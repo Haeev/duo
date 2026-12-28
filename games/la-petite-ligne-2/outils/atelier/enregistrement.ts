@@ -15,7 +15,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import * as prettier from 'prettier';
 import type { SourceOperation } from '../../src/atelier/types';
-import { enregistrer } from '../lieu/chaine.ts';
+import { appliquer, fabriquer } from '../lieu/chaine.ts';
 import { dans as dansPolygone } from '../lieu/geometrie.ts';
 import {
   appliquerOperations,
@@ -23,7 +23,15 @@ import {
   type Operation as OperationPlan,
 } from '../lieu/operations.ts';
 import { ErreurPlan, type PlanSource } from '../lieu/schema.ts';
-import { chargerContexte, dossierPlan, lirePlan, PAQUET } from '../lieu/source.ts';
+import {
+  chargerContexte,
+  dossierLieu,
+  dossierPlan,
+  ecrirePlan,
+  lirePlan,
+  PAQUET,
+  textesAEcrire,
+} from '../lieu/source.ts';
 import {
   type CibleControle,
   chargerFiches,
@@ -429,24 +437,27 @@ export async function enregistrerOperations(
   const textes = new Map<string, string>();
   for (const [fichier, doc] of traduction.logements)
     textes.set(fichier, await texteJson(paquet, fichier, doc));
-  let source: string[] = [];
+  const source: string[] = [];
   let fabriques: string[] = [];
-  if (traduction.plan.length > 0) {
-    let resultat: Awaited<ReturnType<typeof enregistrer>>;
+  const dossier = dossierPlan(traduction.lieu, paquet);
+  const aEcrire = textesAEcrire(dossier, apres);
+  if (aEcrire.size > 0) {
+    let fabrication: Awaited<ReturnType<typeof fabriquer>>;
     try {
-      resultat = await enregistrer(traduction.lieu, traduction.plan, { paquet });
+      fabrication = await fabriquer(apres, chargerContexte(traduction.lieu, paquet), paquet);
     } catch (error) {
       if (error instanceof ErreurPlan) return refus(error.fautes, controle);
       throw error;
     }
-    if (resultat.fabrication.rapport.erreurs.length > 0)
+    if (fabrication.rapport.erreurs.length > 0)
       return refus(
-        resultat.fabrication.rapport.erreurs.map((e) => `fabrication: ${e}`),
+        fabrication.rapport.erreurs.map((e) => `fabrication: ${e}`),
         controle,
       );
-    const planDir = path.relative(paquet, dossierPlan(traduction.lieu, paquet));
-    source = resultat.source.map((chemin) => path.join(planDir, chemin).split(path.sep).join('/'));
-    fabriques = resultat.changements
+    const planDir = path.relative(paquet, dossier);
+    for (const chemin of ecrirePlan(dossier, apres, aEcrire))
+      source.push(path.join(planDir, chemin).split(path.sep).join('/'));
+    fabriques = appliquer(dossierLieu(traduction.lieu, paquet), fabrication.fichiers, true)
       .filter((c) => c.etat !== 'inchangé')
       .map((c) => `donnees/lieux/${traduction.lieu}/${c.chemin}`);
   }

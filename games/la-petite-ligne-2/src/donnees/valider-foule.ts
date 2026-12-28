@@ -8,7 +8,7 @@
  */
 import {
   corridorPath,
-  crowdGround,
+  groundSteps,
   GROUND,
   groundAt,
   railGap,
@@ -16,7 +16,8 @@ import {
   type CrowdGround,
 } from '../simulation/foule/carte';
 import { CROWD } from '../simulation/foule/reglages';
-import { buildLane, prepareLanes, wantsLanes } from '../simulation/foule/trottoirs';
+import { buildLane, laneSteps, wantsLanes } from '../simulation/foule/trottoirs';
+import { drain, type Steps } from './etapes';
 import type { CrowdDef } from './schemas/foule';
 import type { MapDef } from './schemas/lieu';
 
@@ -52,9 +53,20 @@ export function crowdProblems(
   crowd: CrowdDef,
   solids: readonly CrowdBox[] = [],
 ): string[] {
+  return drain(crowdChecks(path, map, crowd, solids));
+}
+
+/** Les mêmes contrôles, qui cèdent la main entre deux files (le plus long du chargement d'un lieu). */
+export function* crowdChecks(
+  path: string,
+  map: MapDef,
+  crowd: CrowdDef,
+  solids: readonly CrowdBox[],
+): Steps<string[]> {
   const problems: string[] = [];
   const doors = Object.entries(map.doors ?? {});
-  const ground = map.terrain === undefined ? null : crowdGround(map, solids);
+  const ground = map.terrain === undefined ? null : yield* groundSteps(map, solids);
+  yield;
   for (const [id, corridor] of Object.entries(crowd.corridors)) {
     const at = `${path}, corridors.${id}`;
     if (!(corridor.zone in crowd.zones))
@@ -93,7 +105,8 @@ export function crowdProblems(
         }
       }
     }
-    problems.push(...laneProblems(at, map, ground, crowd, corridor, route));
+    problems.push(...(yield* laneProblems(at, map, ground, crowd, corridor, route)));
+    yield;
   }
   return problems;
 }
@@ -156,14 +169,14 @@ function fault(
  * tracées comme les passants les tracent, coins, biais et places d'attente compris) sont sondées
  * tous les 0,5 m: ni mur, ni meuble, ni voie ferrée, ni voie de tram longée.
  */
-function laneProblems(
+function* laneProblems(
   at: string,
   map: MapDef,
   ground: CrowdGround | null,
   crowd: CrowdDef,
   corridor: CrowdDef['corridors'][string],
   route: NonNullable<ReturnType<typeof corridorPath>['path']>,
-): string[] {
+): Steps<string[]> {
   const problems: string[] = [];
   const legs = corridor.nodes.length - 1;
   for (const [name, value] of [
@@ -191,7 +204,7 @@ function laneProblems(
     cum[i] =
       (cum[i - 1] ?? 0) +
       Math.hypot((xs[i] ?? 0) - (xs[i - 1] ?? 0), (ys[i] ?? 0) - (ys[i - 1] ?? 0));
-  const lanes = prepareLanes(
+  const lanes = yield* laneSteps(
     corridor,
     crowd,
     map,
@@ -203,6 +216,7 @@ function laneProblems(
     cum,
     CROWD,
   );
+  yield;
   const name = (i: number): string =>
     `tronçon ${route.nodes[i] ?? ''} - ${route.nodes[i + 1] ?? ''}`;
   const both = lanes.sideOf.some((side) => side === 0);
@@ -258,6 +272,7 @@ function laneProblems(
   // puis, pour chaque place des bouts, le morceau qui la rejoint.
   for (const own of both ? [1, -1] : [1])
     for (let t = 0; t < 2 * tries; t++) {
+      yield;
       const dir = t % 2;
       const k3 = Math.floor(t / 2);
       const full = k3 < 3;

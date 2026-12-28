@@ -16,8 +16,16 @@ import { VillagerLifeStateSchema } from './habitants';
 import { BodySchema, StackSchema, withoutFields } from './joueur';
 import { HousingStateSchema } from './logement';
 import { FishingPlaceStateSchema } from './peche';
+import { ArchiveStatesSchema } from './rapprochements';
 import { ServiceStateSchema } from './service';
 import { RailVehiclesSchema } from './vehicules';
+
+/**
+ * Meubles posés au plus par lieu, tous logements confondus. Tenue avant la pose par le mode déco et
+ * les meubles de départ (`simulation/logement/`): le schéma refuserait le lieu entier au-delà. Une
+ * partie de la 0.24.0, sans cette règle, peut la dépasser: `sauvegarde/format.ts` range le surplus.
+ */
+export const PLACED_MAX = 200;
 
 const villagerSlow = {
   /** Déjà rencontré par chaque joueur. */
@@ -68,7 +76,7 @@ const placeSlow = {
   /** Jour du départ des joueurs, pour le rattrapage au retour; `null`: ils y sont. */
   leftOn: v.nullable(v.pipe(IntSchema, v.minValue(1))),
   /** Meubles posés par les joueurs. */
-  placed: v.pipe(v.array(PlacedPropSchema), v.maxLength(200)),
+  placed: v.pipe(v.array(PlacedPropSchema), v.maxLength(PLACED_MAX)),
   nextPlacedId: v.pipe(IntSchema, v.minValue(0)),
   /** État des briques de chaque meuble (carte et joueurs), par identifiant d'instance. */
   objects: v.record(IdSchema, BrickStatesSchema),
@@ -89,6 +97,8 @@ const placeSlow = {
   vehicles: v.exactOptional(RailVehiclesSchema),
   /** Service de restaurant en cours (`simulation/service/`), absent hors service. */
   service: v.exactOptional(ServiceStateSchema),
+  /** Dossiers d'archives ouverts (`simulation/rapprochements/`), absent: aucun. */
+  archives: v.exactOptional(ArchiveStatesSchema),
 } as const;
 
 /** Ce qui part dans la tranche « lieu »: tout, sauf les positions des habitants (canal rapide). */

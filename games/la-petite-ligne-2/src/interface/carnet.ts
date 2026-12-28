@@ -25,6 +25,7 @@ import {
 } from './modeles';
 import { createCarnetTabs, type CarnetTabsOptions, type TabId } from './carnet/index';
 import { CLOSE_KEYS, swallowedAtOpening } from './carnet/onglet';
+import { hasBoard } from './carnet/enquete';
 import { MUSIC_TEXTS } from './musique/textes';
 import { itemThumb } from './pictos';
 import { UI_TUNING } from './reglages';
@@ -37,6 +38,7 @@ const TABS = [
   ['villagers', 'gens'],
   ['collections', 'album'],
   ['strolls', 'losange'],
+  ['board', 'info'],
   ['map', 'carte'],
   ['outfits', 'tenue'],
   ['settings', 'rouage'],
@@ -131,6 +133,9 @@ export function createNotebook(
       redraw();
     },
   });
+  /** L'onglet Enquête n'existe qu'une fois un dossier d'archives entamé. */
+  const hiddenTab = (at: number, world: ReadonlyWorld): boolean =>
+    TABS[at]?.[0] === 'board' && !hasBoard(content, world);
   const tabId = (): TabId | null => {
     const id = TABS[tab]?.[0];
     return id === undefined || id === 'bag' ? null : id;
@@ -424,6 +429,7 @@ export function createNotebook(
       'aria-label': TEXTS.notebook.label,
     });
     TABS.forEach(([id, ic], i) => {
+      if (hiddenTab(i, world)) return;
       const node = el(
         'button',
         {
@@ -609,6 +615,8 @@ export function createNotebook(
     open(now, target) {
       const wanted = TABS.findIndex(([id]) => id === target);
       if (wanted >= 0) tab = wanted;
+      // L'onglet laissé ouvert n'existe peut-être plus (autre partie, aucun dossier): retour au Sac.
+      if (last !== null && hiddenTab(tab, last.world)) tab = 0;
       entering = true;
       mode = { kind: 'notebook' };
       side = 'mine';
@@ -741,7 +749,9 @@ export function createNotebook(
       }
       if (mode.kind === 'store') return true;
       if (pad.is('camera-left', code) || pad.is('camera-right', code)) {
-        tab = (tab + (pad.is('camera-right', code) ? 1 : TABS.length - 1)) % TABS.length;
+        const turn = pad.is('camera-right', code) ? 1 : TABS.length - 1;
+        do tab = (tab + turn) % TABS.length;
+        while (hiddenTab(tab, world));
         redraw();
         return true;
       }

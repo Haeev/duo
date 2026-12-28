@@ -184,6 +184,23 @@ export const CheminsSchema = v.strictObject({
       trottoir: v.exactOptional(v.pipe(Num, v.minValue(0.5), v.maxValue(6))),
     }),
   ),
+  /**
+   * Liaisons entre deux arrêts qu'aucun chemin à pied ne relie (le tram d'un quartier à l'autre).
+   * Pas une arête: rien ne se dessine, personne n'y marche. Le contrôle d'accès repart de l'autre
+   * bout quand l'un est atteint; `verrou`: fermée tant qu'il n'est pas levé.
+   */
+  liaisons: v.exactOptional(
+    v.array(
+      v.strictObject({
+        id: Id,
+        a: Id,
+        b: Id,
+        ligne: Texte,
+        verrou: v.nullable(Id),
+        pourquoi: Pourquoi,
+      }),
+    ),
+  ),
   /** Verrous d'histoire: l'obstacle, ce qui le lève, l'objet posé et la phrase « pas encore ». */
   verrous: v.record(
     Id,

@@ -347,13 +347,18 @@ export function createAudioEngine(options: AudioEngineOptions): AudioEngine {
   // --- Babil ------------------------------------------------------------------------------------
   const babbler = new Babbler(tables.voices, random);
   const voiceOfVillager = new Map<string, string>();
-  for (const placeContent of Object.values(view.content.places)) {
-    for (const villager of placeContent.villagers) voiceOfVillager.set(villager.id, villager.voice);
+  /** Voix d'un habitant, cherchée à sa première syllabe: son lieu a pu arriver depuis le démarrage. */
+  function voiceOf(id: string): string | undefined {
+    const known = voiceOfVillager.get(id);
+    if (known !== undefined) return known;
+    for (const place of Object.values(view.content.places))
+      for (const villager of place.villagers) voiceOfVillager.set(villager.id, villager.voice);
+    return voiceOfVillager.get(id);
   }
 
   function onBabble(info: BabbleInfo): void {
     if (disposed) return;
-    const voiceId = voiceOfVillager.get(info.villager) ?? tables.voices.fallback;
+    const voiceId = voiceOf(info.villager) ?? tables.voices.fallback;
     const syllable = babbler.syllable(info.villager, voiceId, info.char, now());
     if (syllable === null) return;
     const buffer = buffers.get(syllable.timbreFile);

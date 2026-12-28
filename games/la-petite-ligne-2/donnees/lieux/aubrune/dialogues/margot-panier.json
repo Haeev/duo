@@ -29,10 +29,19 @@
         "item": "soupe-de-legumes",
         "count": 1
       }
+    },
+    {
+      "type": "not",
+      "condition": {
+        "type": "days_since",
+        "key": "aubrune.concours.panier-bis",
+        "of": "actor",
+        "atMost": 0
+      }
     }
   ],
   "once": null,
-  "start": "prise",
+  "start": "debut",
   "nodes": {
     "a1": {
       "kind": "line",
@@ -65,6 +74,13 @@
           "type": "give_item",
           "item": "pomme-de-terre",
           "count": 1
+        },
+        {
+          "type": "remember",
+          "key": "aubrune.concours.panier",
+          "value": true,
+          "by": "actor",
+          "of": "actor"
         }
       ],
       "next": "a1",
@@ -76,6 +92,59 @@
       "text": "Tes poches débordent. Fais-y trois places: je te garde le panier du concours.",
       "emote": null,
       "next": null
+    },
+    "second": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "give_item",
+          "item": "carotte",
+          "count": 1
+        },
+        {
+          "type": "give_item",
+          "item": "poireau",
+          "count": 1
+        },
+        {
+          "type": "give_item",
+          "item": "pomme-de-terre",
+          "count": 1
+        },
+        {
+          "type": "remember",
+          "key": "aubrune.concours.panier-bis",
+          "value": true,
+          "by": "actor",
+          "of": "actor"
+        }
+      ],
+      "next": "dernier",
+      "otherwise": "plein"
+    },
+    "dernier": {
+      "kind": "line",
+      "speaker": "margot",
+      "text": "Un second panier, le dernier: Paulin l'a rempli en râlant deux fois plus fort.",
+      "emote": null,
+      "next": "a2"
+    },
+    "debut": {
+      "kind": "branch",
+      "cases": [
+        {
+          "when": [
+            {
+              "type": "days_since",
+              "key": "aubrune.concours.panier",
+              "of": "actor",
+              "atMost": 0
+            }
+          ],
+          "next": "second"
+        }
+      ],
+      "otherwise": "prise"
     }
   }
 }

@@ -8,7 +8,7 @@
 import type { Brick } from '../../donnees/schemas/briques';
 import type { PlayerIndex } from '../../donnees/schemas/communs';
 import type { CropDef } from '../../donnees/schemas/recolte';
-import type { FieldState, Plot } from '../../donnees/schemas/recolte-briques';
+import type { FieldState, Plot, Tilling } from '../../donnees/schemas/recolte-briques';
 import type { DeepReadonly } from '../../etat/monde';
 import type { BrickBehaviour, BrickView, Look } from '../briques/types';
 import { findProp, footprintOf } from '../noyau/obstacles';
@@ -269,6 +269,10 @@ function cellsOfField(sim: SimContext, target: BrickView<FieldBrick>): (Plot | n
   return field.cells;
 }
 
+function setWork(field: FieldState, work: Tilling[]): void {
+  field.work = work.length === 0 ? null : work;
+}
+
 function till(sim: SimContext, player: PlayerIndex, target: BrickView<FieldBrick>): void {
   const held = heldOf(sim, player);
   const states = sim.world.places[sim.world.common.place]?.objects[target.id];
@@ -279,9 +283,11 @@ function till(sim: SimContext, player: PlayerIndex, target: BrickView<FieldBrick
   const first = aimedCell(sim, player, target);
   const { till: rule } = HARVEST_TUNING;
   strike(sim, player, held.slot, rule.effort, rule.dirty);
-  const points = (field.work?.cell === first ? field.work.points : 0) + powerOf(held);
+  const begun = field.work ?? [];
+  const points = (begun.find((one) => one.cell === first)?.points ?? 0) + powerOf(held);
   const done = points >= rule.work;
-  field.work = done ? null : { cell: first, points };
+  const others = begun.filter((one) => one.cell !== first);
+  setWork(field, done ? others : [...others, { cell: first, points }]);
   sim.emit({
     type: 'work_hit',
     player,
@@ -301,6 +307,11 @@ function till(sim: SimContext, player: PlayerIndex, target: BrickView<FieldBrick
     count += 1;
     sim.emit({ type: 'plot_changed', player, target: target.id, cell, action: 'till' });
   }
+  // Un coup large finit aussi les cases que l'autre avait commencées.
+  setWork(
+    field,
+    others.filter((one) => cells[one.cell] === null),
+  );
 }
 
 function sow(sim: SimContext, player: PlayerIndex, target: BrickView<FieldBrick>): void {

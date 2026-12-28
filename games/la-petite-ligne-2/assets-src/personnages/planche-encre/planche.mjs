@@ -7,14 +7,14 @@
  */
 import { AnimationMixer, WebGLRenderer } from 'three';
 import { loadContent } from '../../../src/donnees/charger';
-import { DATA_FILES } from '../../../src/donnees/fichiers';
+import { ALL_DATA_FILES } from '../../../src/donnees/fichiers-outils';
 import { createCharacterPreview } from '../../../src/rendu/personnages/apercu';
 import { loadCharacterLibrary } from '../../../src/rendu/personnages/chargement';
 import { heldToolFor, loadHeldTools } from '../../../src/rendu/personnages/outils-en-main';
 
 const DEG = Math.PI / 180;
 const canvas = document.getElementById('scene');
-const content = loadContent(DATA_FILES);
+const content = loadContent(ALL_DATA_FILES);
 const library = await loadCharacterLibrary(content.catalogue, content.morphologies);
 // Outil en main pendant un geste, comme en jeu mains vides (objet montré d'office, `held.fallback`).
 const tools = await loadHeldTools();

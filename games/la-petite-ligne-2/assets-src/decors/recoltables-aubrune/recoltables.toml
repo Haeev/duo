@@ -197,6 +197,14 @@ cendre = ["#9A938B", "#B1AAA1"]
 # Trophées de collection (2026-12-04).
 noyer = ["#6B4A32", "#5E3F2B", "#7A5638"]
 
+# Ligne oubliée et cimetière (lot K, 2026-12-28).
+rouille_wagon = ["#8A5A42"]
+pierre_dalle = ["#A8A69E", "#96948C", "#BAB8AE"]
+grave_dalle = ["#55524C"]
+gravier_tombe = ["#B9AE98"]
+terre_cuite_pot = ["#B8704C"]
+feuille_dahlia = ["#5F8447"]
+dahlia = ["#C5443D", "#D9919F", "#E3A23E"]
 peint_vert = ["#557C69"]
 peint_rouge = ["#B0604C"]
 peint_bleu = ["#7C9DB0"]
@@ -1793,6 +1801,88 @@ graine = 1433
 pourquoi = "lisse de passage à niveau relevable (5 x 1 cases, fiche lisse-de-passage-a-niveau): poteau à l'ouest et sa lanterne, lisse rayée rouge et blanc de 4 m dans le nœud `lisse` (axe z au pivot, 0 baissée en travers de la route, 80 degrés levée), contrepoids, fourche d'appui à l'est"
 
 [[modeles]]
+id = "crossing-sign"
+famille = "mobilier"
+sorte = "croix-saint-andre"
+graine = 2509
+budget = 200
+pourquoi = "croix de Saint-André du passage à niveau non gardé (2,75 m): deux planches blanches à bouts rouges croisées à 2,20 m, au-dessus des têtes, tournées vers qui arrive par la route et lisibles des deux côtés"
+
+[[modeles]]
+id = "forgotten-wagon"
+famille = "mobilier"
+sorte = "wagon-oublie"
+graine = 2521
+budget = 1100
+pourquoi = "le wagon oublié de la voie de garage (6,5 m tampons compris): caisse de planches délavées, montants rouillés, lierre au coin sud-ouest, porte roulante ouverte au sud (1,5 x 1,8 m); dedans, une couverture, trois caramels et quarante et un bâtons à la craie au fond, à hauteur d'enfant assise"
+
+[[modeles]]
+id = "grave-lacombe"
+famille = "mobilier"
+sorte = "dalle-des-lacombe"
+graine = 2527
+budget = 400
+pourquoi = "la dalle des Lacombe (2 x 2,6 m): LACOMBE en capitales lisibles à plat, cinq prénoms en blocs qu'on devine, la place nue dessous, des dahlias frais; on la lit du pied, depuis l'allée"
+
+[[modeles]]
+id = "grave-square"
+famille = "mobilier"
+sorte = "tombe-droite"
+graine = 2533
+budget = 120
+pourquoi = "tombe simple (1 x 2 m) à stèle droite, en bâtière: bordure de pierre, gravier"
+
+[[modeles]]
+id = "grave-rounded"
+famille = "mobilier"
+sorte = "tombe-arrondie"
+graine = 2539
+budget = 120
+pourquoi = "tombe simple (1 x 2 m) à stèle arrondie, de pierre blonde"
+
+[[modeles]]
+id = "grave-cross"
+famille = "mobilier"
+sorte = "tombe-croix"
+graine = 2545
+budget = 120
+pourquoi = "tombe simple (1 x 2 m) à croix de pierre"
+
+[[modeles]]
+id = "lost-axle"
+famille = "mobilier"
+sorte = "essieu-perdu"
+graine = 2557
+budget = 260
+pourquoi = "essieu de wagon dételé dans l'herbe (1,6 m): deux roues à boudin à l'écartement de la voie, rouillées, une cale de bois"
+
+[[modeles]]
+id = "stone-wall-3"
+famille = "mobilier"
+sorte = "muret"
+longueur = 3.0
+graine = 2563
+budget = 60
+pourquoi = "pan de muret de 3 m, même appareil que le module de 1 m: un mur long en peu d'appels de dessin"
+
+[[modeles]]
+id = "stone-wall-5"
+famille = "mobilier"
+sorte = "muret"
+longueur = 5.0
+graine = 2569
+budget = 60
+pourquoi = "pan de muret de 5 m, même appareil que le module de 1 m"
+
+[[modeles]]
+id = "stone-wall-corner"
+famille = "mobilier"
+sorte = "muret-d-angle"
+graine = 2579
+budget = 60
+pourquoi = "angle de deux pans de muret, dans une case de 1 m"
+
+[[modeles]]
 id = "music-stand"
 famille = "mobilier"
 sorte = "pupitre"
@@ -1810,8 +1900,9 @@ pourquoi = "module de 2 m de la barrière qui longe la voie (`decor.fenceModel`)
 id = "platform-sign"
 famille = "mobilier"
 sorte = "poteau-quai"
+texte = "AUBRUNE"
 graine = 1381
-pourquoi = "poteau de quai: deux colonnettes de fonte et la plaque émaillée du nom de la halte, à 2,2 m (on la lit du train)"
+pourquoi = "poteau de quai: deux colonnettes de fonte et la plaque émaillée du nom de la halte (`texte`, une autre gare copie l'entrée et change le nom), à 2,2 m (on la lit du train)"
 
 [[modeles]]
 id = "water-pump"

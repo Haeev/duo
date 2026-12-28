@@ -130,11 +130,20 @@
       "seconds": null
     },
     {
+      "do": "say",
+      "who": "narrator",
+      "text": "Les valises pèsent. La consigne est au bout du quai, côté hall: c'est là qu'on les laisse.",
+      "emote": null,
+      "sound": null,
+      "to": "both",
+      "seconds": null
+    },
+    {
       "do": "await",
       "parts": [
         {
           "role": "any",
-          "hint": "Porte ta valise jusqu'à la consigne, au bout du quai.",
+          "hint": "Porte ta valise à la consigne, au bout du quai, côté hall.",
           "done": [
             {
               "type": "reach",

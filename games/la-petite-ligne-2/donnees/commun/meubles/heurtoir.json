@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "heurtoir",
+  "name": "Heurtoir",
+  "model": "buffer-stop",
+  "size": {
+    "w": 2,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "gare",
+  "pourquoi": "Au bout de la voie de garage d'Aubrune: il arrête ce qu'on pousse. Même modèle que le butoir d'Hautefonte, dont la fiche ne se charge que là-bas.",
+  "bricks": [],
+  "placement": {
+    "family": "exterieur"
+  }
+}

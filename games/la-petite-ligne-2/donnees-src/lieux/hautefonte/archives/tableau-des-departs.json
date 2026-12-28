@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "type": "piece",
+  "id": "tableau-des-departs",
+  "title": "Tableau des départs",
+  "look": "printed",
+  "from": "Gare de Hautefonte, service des horaires",
+  "date": "Service de 1987",
+  "lines": [
+    "Premier départ de voyageurs: {premier}, banlieue ouest, voie 9.",
+    "Voies 1 à 7, grandes lignes: à partir de {grandes-lignes}.",
+    "Voie 9 bis: {voie-9-bis}.",
+    "Dernier départ: {dernier}, voie 4.",
+    "Tout voyageur doit être muni d'un titre. Tout train aussi."
+  ],
+  "fields": [
+    {
+      "id": "premier",
+      "kind": "hour",
+      "text": "6 h 55",
+      "value": "06:55",
+      "zoom": null
+    },
+    {
+      "id": "grandes-lignes",
+      "kind": "hour",
+      "text": "7 h 10",
+      "value": "07:10",
+      "zoom": null
+    },
+    {
+      "id": "voie-9-bis",
+      "kind": "mention",
+      "text": "aucun train",
+      "value": "aucun-train",
+      "zoom": "L'encre est plus noire ici. On a repassé dessus."
+    },
+    {
+      "id": "dernier",
+      "kind": "hour",
+      "text": "22 h 05",
+      "value": "22:05",
+      "zoom": null
+    }
+  ],
+  "stamp": {
+    "text": "Affiché",
+    "ink": "blue"
+  },
+  "note": "Un tableau ne ment pas. Il se tait très bien, en revanche.",
+  "onSite": false,
+  "misleading": false
+}

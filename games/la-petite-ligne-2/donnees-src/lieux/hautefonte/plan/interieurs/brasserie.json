@@ -6,7 +6,7 @@
  "largeur": 24,
  "hauteur": 14,
  "niveau": 0,
- "annexe": {"x": 2, "y": 171},
+ "annexe": {"x": 2, "y": 515},
  "note": "rez-de-chaussée: salle de 8 tables (32 couverts) côté place, porte au milieu du mur ouest (au droit de la terrasse); cuisine et réserve à l'est derrière la cloison, le passe-plat de 2 m (y 5 à 7) entre les deux pour Midi pile. Le comptoir du plan (x 13 à 15) attend une fiche: les comptoirs du catalogue portent le commerce d'un autre lieu",
  "pieces": [
   ["salle", [0, 0, 16, 14]],

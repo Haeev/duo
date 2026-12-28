@@ -13,7 +13,7 @@ import { FISHING } from './reglages';
 export type Season = (typeof SEASONS)[number];
 
 export interface Shadow {
-  /** `<vague>-<rang>`: unique dans la vague. */
+  /** `<vague>-<coin>-<rang>`: unique dans le lieu, tous coins confondus (`etat/peche.ts`). */
   readonly id: string;
   readonly spot: string;
   readonly catch: string;
@@ -108,7 +108,7 @@ export function spotShadows(content: Content, spot: FishingSpot, when: ShadowCon
     const def = fishOf(content, picked);
     const nervous = def?.fish.nervousness ?? 0.5;
     const speed = (random.chance(0.5) ? 1 : -1) * (0.15 + 0.35 * nervous);
-    const id = `${String(wave)}-${String(slot)}`;
+    const id = `${String(wave)}-${spot.id}-${String(slot)}`;
     if (!present || def === null || when.taken.includes(id)) continue;
     out.push({
       id,

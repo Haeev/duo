@@ -5,10 +5,12 @@
  * pendant l'écriture (classe `parle`). L'expression se choisit par `mood`, ou par un ancêtre:
  * `data-expr="<humeur>"`, ou l'humeur du marchand (`shop-bust--joy`, `--yes`, `--no`); voir
  * `plume.css`. L'émotion d'une réplique (`emote` des données) donne l'humeur par `moodOfEmote`.
- * Les dessins se chargent à part (`loadPortraits()`, attendu au démarrage). Sans dessin, un substitut est généré depuis l'identifiant (teintes stables) et se marque
+ * Les dessins se chargent à part: ceux du démarrage (`loadStartPortraits()`, attendu par `main.ts`),
+ * puis ceux de chaque lieu à lots quand on y va (`loadPlacePortraits()`, ADR 0029). Sans dessin, un substitut est généré depuis l'identifiant (teintes stables) et se marque
  * « provisoire »; `tests/portraits-habitants.test.ts` veille à ce qu'aucun personnage qui parle
  * n'en ait besoin.
  */
+import lots from 'virtual:lots/lieux';
 import { hueOf } from './pictos';
 import './plume.css';
 
@@ -31,20 +33,32 @@ export function moodOfEmote(emote: string | null): PortraitMood {
   return (emote === null ? undefined : MOOD_OF_EMOTE[emote]) ?? 'neutre';
 }
 
-/** Portraits dessinés, vides jusqu'à la fin de `loadPortraits()`. */
-let DRAWN_BY_ID: ReadonlyMap<string, string> = new Map();
-let loading: Promise<void> | null = null;
+/** Portraits dessinés déjà chargés, par identifiant. */
+const DRAWN_BY_ID = new Map<string, string>();
+
+function keep(drawings: Readonly<Record<string, string>>): void {
+  for (const [path, svg] of Object.entries(drawings))
+    DRAWN_BY_ID.set(path.slice(path.lastIndexOf('/') + 1, -'.svg'.length), svg);
+}
 
 /**
- * Charge les portraits dessinés (lot à part, `portraits-dessins.ts`). Le jeu l'attend avant de
+ * Charge les portraits du démarrage (lot à part, `portraits-dessins.ts`). Le jeu l'attend avant de
  * créer son interface (`main.ts`): aucun portrait n'est affiché avant, donc jamais de substitut
- * provisoire à la place d'un dessin. Les appels suivants rendent la même promesse.
+ * provisoire à la place d'un dessin.
  */
-export function loadPortraits(): Promise<void> {
-  loading ??= import('./portraits-dessins').then((m) => {
-    DRAWN_BY_ID = m.DRAWN_PORTRAITS;
-  });
-  return loading;
+export async function loadStartPortraits(): Promise<void> {
+  keep((await import('./portraits-dessins')).DRAWN_PORTRAITS);
+}
+
+/** Charge les portraits du lot d'un lieu: attendu avant que ce lieu s'affiche. */
+export async function loadPlacePortraits(place: string): Promise<void> {
+  const lot = lots[place];
+  if (lot !== undefined) keep(await lot.portraits());
+}
+
+/** Tous les portraits, lots des lieux compris: pages de démonstration et tests. */
+export async function loadPortraits(): Promise<void> {
+  await Promise.all([loadStartPortraits(), ...Object.keys(lots).map(loadPlacePortraits)]);
 }
 
 /** Les joueurs partagent le portrait d'essai `joueur` tant que l'éditeur n'en dessine pas. */
@@ -52,7 +66,7 @@ const PLAYER_IDS = /^(joueur|player)(-\d+)?$/;
 
 let serial = 0;
 
-/** Vrai si l'identifiant a un portrait dessiné (sinon: substitut provisoire). Après `loadPortraits()`. */
+/** Vrai si l'identifiant a un portrait dessiné (sinon: substitut provisoire), une fois son lot chargé. */
 export function hasDrawnPortrait(id: string): boolean {
   return DRAWN_BY_ID.has(PLAYER_IDS.test(id) ? 'joueur' : id);
 }

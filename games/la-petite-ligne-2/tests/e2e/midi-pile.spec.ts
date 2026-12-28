@@ -5,14 +5,12 @@
 // (`tests/aides-e2e/fabrique-sauvegardes-midi.prep.ts`).
 //
 // Hautefonte n'est pas livrée: le parcours ne tourne que si le lieu est monté et ouvert dans
-// `donnees/lieux/hautefonte/` (README de `donnees-src/lieux/hautefonte/`). Le jeu y est servi par le
-// serveur de développement de Vite: le paquet livré, lui, ne contient pas le lieu et garde son budget.
-// `dist/` reste nécessaire au faux hôte (coque et manifeste): `pnpm build` avant de monter le lieu.
+// `donnees/lieux/hautefonte/` (README de `donnees-src/lieux/hautefonte/`), puis le jeu fabriqué
+// (`pnpm build`): c'est la vraie fabrication qui se joue, le lieu arrivant par ses lots (ADR 0029).
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Browser } from '@playwright/test';
-import { createServer, type ViteDevServer } from 'vite';
 import { startDuo, type Duo, type ProbeWorld, type Side } from '../aides-e2e/duo';
 import { aimAt, loadMapWithInteriors, settle, uiText, walk } from '../aides-e2e/contenu';
 import {
@@ -36,10 +34,7 @@ test.skip(
   'Hautefonte n’est pas montée dans donnees/ (lieu pas encore livré)',
 );
 
-let vite: ViteDevServer | undefined;
-let viteUrl = '';
-
-test.beforeAll(async () => {
+test.beforeAll(() => {
   test.setTimeout(120_000);
   const made = spawnSync(
     'pnpm',
@@ -54,46 +49,7 @@ test.beforeAll(async () => {
     { cwd: ROOT, encoding: 'utf8' },
   );
   if (made.status !== 0) throw new Error(`sauvegardes en échec:\n${made.stdout}\n${made.stderr}`);
-  vite = await createServer({
-    root: ROOT,
-    base: '/jeu/',
-    logLevel: 'error',
-    // Le cadre du jeu est isolé (origine nulle): ses modules passent par CORS.
-    server: { cors: true, port: 0, hmr: false, watch: null },
-  });
-  await vite.listen();
-  const address = vite.httpServer?.address();
-  if (typeof address !== 'object' || address === null) throw new Error('Vite ne répond pas');
-  viteUrl = `http://localhost:${String(address.port)}`;
 });
-
-test.afterAll(async () => {
-  await vite?.close();
-});
-
-/** Le navigateur, dont le cadre du jeu vient du serveur de développement. */
-function onDevServer(browser: Browser): Browser {
-  return new Proxy(browser, {
-    get(target, key) {
-      if (key !== 'newContext') {
-        const value: unknown = Reflect.get(target, key, target);
-        return typeof value === 'function' ? (value.bind(target) as unknown) : value;
-      }
-      return async (...args: Parameters<Browser['newContext']>) => {
-        const context = await target.newContext(...args);
-        const route = context.route.bind(context);
-        // Le cadre du jeu part chez Vite, sonde comprise; `startDuo` pose sa propre redirection vers
-        // `dist/` après celle-ci: elle est ignorée.
-        await route(
-          (url) => url.pathname === '/jeu/' && url.search === '',
-          (r) => r.fulfill({ status: 302, headers: { location: `${viteUrl}/jeu/?sonde=1` } }),
-        );
-        context.route = () => Promise.resolve(undefined as never);
-        return context;
-      };
-    },
-  });
-}
 
 interface ServiceProbe {
   readonly phase: string;
@@ -120,7 +76,7 @@ const serviceOf = (w: ProbeWorld): ServiceProbe | undefined =>
   (w.places.hautefonte as { readonly service?: ServiceProbe } | undefined)?.service;
 
 async function open(browser: Browser, save: string): Promise<Duo> {
-  const duo = await startDuo(onDevServer(browser), save, { save });
+  const duo = await startDuo(browser, save, { save });
   await settle(duo, 'hautefonte', 18);
   return duo;
 }

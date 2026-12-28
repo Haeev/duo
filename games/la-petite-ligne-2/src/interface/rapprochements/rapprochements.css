@@ -1,0 +1,767 @@
+/*
+ * Écran des Rapprochements: un bureau la nuit, une lampe, deux papiers. Tout est dessiné ici, sans
+ * image ni filtre (PC de référence: graphique intégré). Conçu pour 1536 x 864; seuls transform et
+ * opacity s'animent. Police machine: Courier Prime; main: Caveat (voir `CREDITS.md`).
+ */
+@font-face {
+  font-family: 'Courier Prime';
+  font-weight: 400;
+  font-display: swap;
+  src: url('../polices/courier-prime-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Courier Prime';
+  font-weight: 700;
+  font-display: swap;
+  src: url('../polices/courier-prime-latin-700-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Caveat Variable';
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('../polices/caveat-latin-wght-normal.woff2') format('woff2');
+}
+.lpl-archives {
+  --main: 'Caveat Variable', cursive;
+  --machine: 'Courier Prime', 'Courier New', monospace;
+  --encre: #2b2621;
+  --crayon: #b3322a;
+  position: absolute;
+  inset: 0;
+  /* Au-dessus de l'horloge et des avis: le bureau prend tout l'écran. */
+  z-index: 55;
+  display: grid;
+  grid-template:
+    'tete tete tete tete' auto 'cote un deux fils' minmax(0, 1fr)
+    'pied pied pied pied' auto / 14rem minmax(0, 1fr) minmax(0, 1fr) 12.5rem;
+  gap: 0.75rem 1.25rem;
+  padding: 1rem 1.25rem 0.75rem;
+  background:
+    radial-gradient(ellipse 62% 78% at 50% 44%, rgb(255 206 122 / 0.34), transparent 72%),
+    repeating-linear-gradient(91deg, rgb(0 0 0 / 0.1) 0 2px, transparent 2px 13px),
+    repeating-linear-gradient(90deg, #3b2518 0 11rem, #352115 11rem 22rem);
+  color: #f3e6c9;
+  pointer-events: auto;
+}
+.lpl-archives h2,
+.lpl-archives h3,
+.lpl-archives h4,
+.lpl-archives p {
+  margin: 0;
+}
+.lpl-archives ul,
+.lpl-archives ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lpl-archives kbd {
+  display: inline-block;
+  min-width: 1.625rem;
+  margin-right: 0.1875rem;
+  padding: 0.0625rem 0.375rem;
+  background: #f3e6c9;
+  border-radius: 0.1875rem;
+  box-shadow: 0 0.125rem 0 #a08a62;
+  color: #2b2621;
+  font: 800 0.9375rem/1.4 var(--font-text);
+  text-align: center;
+}
+
+/* En-tête */
+.lpl-archives__tete {
+  grid-area: tete;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+.lpl-archives__tete .titre {
+  flex: 1;
+}
+.lpl-archives__tete small {
+  color: #d3bf95;
+  font-size: 1rem;
+}
+.lpl-archives__tete h2 {
+  font-family: var(--font-display);
+  font-size: 1.875rem;
+  line-height: 1.15;
+}
+.lpl-archives__tete .perles {
+  display: flex;
+  gap: 0.4375rem;
+}
+.lpl-archives__tete .perles i {
+  width: 1rem;
+  height: 1rem;
+  border: 0.125rem solid #d3bf95;
+  border-radius: 50%;
+}
+.lpl-archives__tete .perles .fait {
+  background: #e2574c;
+  border-color: #ffd9c9;
+}
+.lpl-archives__tete .voyant {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-width: 17rem;
+  padding: 0.5rem 0.875rem;
+  background: rgb(18 11 7 / 0.72);
+  border: 0.0625rem solid #7a6040;
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+.lpl-archives__tete .voyant i {
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: 50%;
+  background: #4a3b2c;
+  box-shadow: inset 0 0 0 0.125rem #8a7354;
+}
+.lpl-archives__tete .voyant.reading i {
+  background: #8a7354;
+}
+.lpl-archives__tete .voyant.picked i {
+  background: #f2b63c;
+}
+.lpl-archives__tete .voyant.ready {
+  border-color: #8fd694;
+}
+.lpl-archives__tete .voyant.ready i {
+  background: #7ed486;
+}
+
+/* L'heure du jeu, qui tourne pendant qu'on lit; le rendez-vous s'annonce sous les papiers. */
+.lpl-archives__tete .heure {
+  min-width: 6rem;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  text-align: right;
+}
+.lpl-archives__rendez-vous {
+  position: absolute;
+  right: 1.25rem;
+  bottom: 4.25rem;
+  width: 12.5rem;
+  padding: 0.625rem 0.75rem;
+  background: #ffe9a6;
+  border-left: 0.375rem solid #b3322a;
+  color: #2b2621;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+/* Colonne de gauche: la chemise cartonnée, puis la bouche du tube. */
+.lpl-archives__cote {
+  grid-area: cote;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-height: 0;
+}
+.lpl-archives__cote section {
+  padding: 0.75rem;
+}
+.lpl-archives__cote h3 {
+  margin-bottom: 0.5rem;
+  font-family: var(--font-display);
+  font-size: 1.1875rem;
+}
+.lpl-archives__cote h3 small {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.lpl-archives__cote .chemise {
+  background: #c79a5b;
+  border-top: 0.375rem solid #a87c41;
+  border-radius: 0 0.75rem 0 0;
+  box-shadow: 0.1875rem 0.25rem 0 rgb(0 0 0 / 0.35);
+  color: #2b1d10;
+}
+.lpl-archives__cote .tube {
+  background: linear-gradient(90deg, #a88b4f, #dcc284 22%, #cdb06c 70%, #a88b4f);
+  border-radius: 0.875rem;
+  box-shadow: 0.1875rem 0.25rem 0 rgb(0 0 0 / 0.35);
+  color: #1f170b;
+}
+.lpl-archives__cote li + li {
+  margin-top: 0.375rem;
+}
+.lpl-archives__cote button {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 0.4375rem 0.625rem;
+  background: #f7efdb;
+  border: 0;
+  color: var(--encre);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: left;
+}
+.lpl-archives__cote button.route {
+  opacity: 0.6;
+}
+.lpl-archives__cote button.arrive small {
+  color: #a3261d;
+}
+.lpl-archives button.vise:not(.lpl-papier__champ) {
+  outline: 0.1875rem solid #ffd34d;
+  outline-offset: 0.125rem;
+}
+.lpl-archives__cote .parti {
+  margin-top: 0.5rem;
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+/* Colonne de droite: les ficelles. */
+.lpl-archives__fils {
+  grid-area: fils;
+  align-self: start;
+  padding: 0.75rem;
+  background: #b98d5a radial-gradient(rgb(90 58 28 / 0.4) 12%, transparent 14%) 0 0 / 0.625rem
+    0.625rem;
+  border: 0.375rem solid #6b4727;
+  color: #2b1d10;
+}
+.lpl-archives__fils h3 {
+  font-family: var(--font-display);
+  font-size: 1.1875rem;
+}
+.lpl-archives__fils li {
+  position: relative;
+  margin-top: 0.625rem;
+  padding: 0.4375rem 0.5rem 0.4375rem 1.5rem;
+  background: #f7efdb;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.lpl-archives__fils li i {
+  position: absolute;
+  top: 0.625rem;
+  left: 0.5rem;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background: var(--crayon);
+}
+
+/* Les deux places du pupitre */
+.lpl-archives__place {
+  min-width: 0;
+  min-height: 0;
+}
+.lpl-archives__place .libre {
+  display: grid;
+  place-content: center;
+  height: 70%;
+  border: 0.125rem dashed rgb(243 230 201 / 0.35);
+  color: rgb(243 230 201 / 0.75);
+  text-align: center;
+}
+.lpl-archives__place .feuille {
+  transform: rotate(-0.35deg);
+}
+.lpl-archives__place + .lpl-archives__place .feuille {
+  transform: rotate(0.4deg);
+}
+.lpl-archives__place .bas {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 0.625rem;
+  font-size: 1.0625rem;
+}
+.lpl-archives__place .envoyer {
+  padding: 0.375rem 0.875rem;
+  background: #e8d3a0;
+  border: 0;
+  color: #2b1d10;
+  font-weight: 750;
+}
+.lpl-archives__place .sur-place {
+  padding: 0.25rem 0.625rem;
+  border: 0.125rem solid #e2867c;
+  color: #ffb9ae;
+  font-weight: 750;
+}
+
+/* Un papier */
+.lpl-papier {
+  position: relative;
+  min-height: 27rem;
+  padding: 1.375rem 1.625rem 1.25rem;
+  background: #f8f1de;
+  box-shadow:
+    0 0 0 0.0625rem rgb(60 40 20 / 0.25),
+    0.3125rem 0.4375rem 0 rgb(0 0 0 / 0.36);
+  color: var(--encre);
+  font-size: 1.1875rem;
+  line-height: 1.5;
+}
+.feuille:not(.active) .lpl-papier {
+  background-color: #ece3cc;
+}
+.lpl-papier header {
+  margin-bottom: 0.875rem;
+}
+.lpl-papier header small,
+.lpl-papier header time {
+  display: block;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+.lpl-papier h3 {
+  font-size: 1.5625rem;
+  line-height: 1.2;
+}
+.lpl-papier__texte p + p {
+  margin-top: 0.4375rem;
+}
+.lpl-papier__champ {
+  position: relative;
+  display: inline;
+  margin: 0;
+  padding: 0 0.1875rem;
+  background: none;
+  border: 0;
+  border-bottom: 0.125rem solid currentcolor;
+  font: inherit;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: left;
+}
+.lpl-papier__champ.vise {
+  background: #ffdf6b;
+  outline: 0.125rem solid #8a6100;
+  outline-offset: -0.0625rem;
+}
+.lpl-papier__champ.choisi {
+  border-bottom-color: transparent;
+  border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+  /* Un contour, pas une bordure: entourer un détail ne doit pas déplacer les lignes. */
+  outline: 0.1875rem solid var(--crayon);
+  outline-offset: -0.0625rem;
+}
+.lpl-papier__champ[data-valide]::after {
+  content: attr(data-valide);
+  position: absolute;
+  top: -1.0625rem;
+  right: -0.5rem;
+  padding: 0 0.375rem;
+  background: var(--crayon);
+  color: #fff8ea;
+  font: 750 0.875rem/1.3 var(--font-text);
+}
+.lpl-papier.entier {
+  outline: 0.25rem solid var(--crayon);
+  outline-offset: 0.1875rem;
+}
+.lpl-papier__champ.luit,
+.lpl-papier.luit h3 {
+  animation: lpl-luit 1.6s ease-in-out infinite;
+}
+@keyframes lpl-luit {
+  50% {
+    opacity: 0.35;
+  }
+}
+.lpl-papier__champ.main {
+  display: inline-block;
+  padding: 0 0.5rem 0.375rem;
+  border-bottom-color: transparent;
+  color: #27345f;
+  font: 600 2.25rem/1.1 var(--main);
+  transform: rotate(-3deg);
+}
+.lpl-papier__paraphe {
+  position: absolute;
+  bottom: -0.125rem;
+  left: 0;
+  width: 100%;
+  height: 1.125rem;
+  fill: none;
+  stroke: #27345f;
+  stroke-width: 2;
+}
+.lpl-papier__tampon {
+  position: absolute;
+  top: 1.125rem;
+  right: 1.125rem;
+  padding: 0.25rem 0.625rem;
+  border: 0.1875rem double currentcolor;
+  font: 700 1.0625rem/1.2 var(--machine);
+  letter-spacing: 0.06em;
+  opacity: 0.8;
+  text-transform: uppercase;
+  transform: rotate(7deg);
+}
+.lpl-papier__tampon.red {
+  color: #b3261e;
+}
+.lpl-papier__tampon.violet {
+  color: #6a3f96;
+}
+.lpl-papier__tampon.blue {
+  color: #24508f;
+}
+.lpl-papier__marge {
+  margin-top: 1.125rem !important;
+  padding-left: 1.5rem;
+  color: #4d4a45;
+  font: 500 1.4375rem/1.15 var(--main);
+  transform: rotate(-1deg);
+}
+.lpl-papier.tamponne header {
+  padding-right: 10rem;
+}
+
+/* Machine à écrire */
+.lpl-papier--typed {
+  font-family: var(--machine);
+  font-size: 1.125rem;
+}
+.lpl-papier--typed h3 {
+  text-decoration: underline;
+}
+/* Imprimé: double filet, titres gras. */
+.lpl-papier--printed {
+  border: 0.3125rem double #2b2621;
+  background: #f6f3ea;
+}
+.lpl-papier--printed h3 {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+}
+.lpl-papier--printed .lpl-papier__texte p {
+  padding-bottom: 0.3125rem;
+  border-bottom: 0.0625rem solid rgb(43 38 33 / 0.4);
+}
+/* Carnet: réglures et marge rouge. */
+.lpl-papier--notebook {
+  padding-left: 4rem;
+  background:
+    linear-gradient(90deg, transparent 3.25rem, #d98d86 3.25rem 3.375rem, transparent 3.375rem),
+    repeating-linear-gradient(transparent 0 1.9375rem, #b9cbd4 1.9375rem 2rem), #f5f0df;
+  padding-top: 0.5rem;
+  background-position: 0 0;
+  font: 500 1.625rem/2rem var(--main);
+}
+/* Chaque ligne tient dans un pas de réglure (2 rem): en-tête, texte et marginale compris. */
+.lpl-papier--notebook header {
+  margin-bottom: 0;
+}
+.lpl-papier--notebook header small,
+.lpl-papier--notebook header time,
+.lpl-papier--notebook h3,
+.lpl-papier--notebook .lpl-papier__champ,
+.lpl-papier--notebook .lpl-papier__marge {
+  line-height: 2rem;
+}
+.lpl-papier--notebook header small,
+.lpl-papier--notebook header time {
+  font-size: 1.3125rem;
+}
+.lpl-papier--notebook h3 {
+  font-size: 1.875rem;
+}
+.lpl-papier--notebook .lpl-papier__texte p + p {
+  margin-top: 0;
+}
+.lpl-papier--notebook .lpl-papier__marge {
+  margin-top: 2rem !important;
+  transform: none;
+}
+.lpl-papier--notebook .lpl-papier__champ {
+  border-bottom-width: 0;
+  box-shadow: inset 0 -0.3125rem 0 -0.1875rem currentcolor;
+}
+/* Entouré au crayon: le trait du dessous dépasserait des coins arrondis. */
+.lpl-papier--notebook .lpl-papier__champ.choisi {
+  box-shadow: none;
+}
+/* Fiche cartonnée: coin percé, filet rouge. */
+.lpl-papier--card {
+  background: #efdcb0;
+  border-top: 2rem solid #dcc18a;
+  font-family: var(--machine);
+}
+.lpl-papier--card::before {
+  content: '';
+  position: absolute;
+  top: -1.4375rem;
+  left: 50%;
+  width: 0.875rem;
+  height: 0.875rem;
+  border-radius: 50%;
+  background: #3b2518;
+}
+.lpl-papier--card header {
+  border-bottom: 0.125rem solid #b3261e;
+}
+/* Lettre à la main: un pli au milieu. */
+.lpl-papier--letter {
+  background:
+    linear-gradient(transparent 49.8%, rgb(80 50 20 / 0.16) 50%, transparent 50.4%), #fbf4e2;
+  color: #27345f;
+  font: 500 1.6875rem/1.25 var(--main);
+}
+.lpl-papier--letter header small,
+.lpl-papier--letter header time {
+  font-size: 1.25rem;
+  line-height: 1.1;
+}
+.lpl-papier--letter h3 {
+  font-size: 1.9375rem;
+}
+/* Formulaire: papier vert, cadre fin, machine. */
+.lpl-papier--form {
+  background: #e4ecd9;
+  font-family: var(--machine);
+}
+.lpl-papier--form header {
+  padding-bottom: 0.5rem;
+  border-bottom: 0.125rem solid #3f5a3c;
+}
+.lpl-papier--form header small,
+.lpl-papier--form header h3 {
+  color: #2f4a2d;
+  font-family: var(--font-text);
+}
+.lpl-papier--form .lpl-papier__texte p {
+  padding-bottom: 0.25rem;
+  border-bottom: 0.0625rem dotted #3f5a3c;
+}
+.feuille:not(.active) .lpl-papier--form {
+  background-color: #d8e0cc;
+}
+.feuille:not(.active) .lpl-papier--card {
+  background-color: #e3cf9f;
+}
+
+/* Billet du bas, choix du mot, touches */
+.lpl-archives__billet,
+.lpl-archives__mot {
+  position: absolute;
+  bottom: 4.25rem;
+  left: 50%;
+  width: max-content;
+  max-width: 54rem;
+  transform: translateX(-50%);
+}
+.lpl-archives__billet > * {
+  padding: 0.5rem 1.25rem 0;
+  background: #fdf6df;
+  color: #2b2621;
+  font-size: 1.1875rem;
+  text-align: center;
+}
+.lpl-archives__billet > :last-child {
+  padding-bottom: 0.625rem;
+}
+.lpl-archives__billet {
+  box-shadow: 0.25rem 0.3125rem 0 rgb(0 0 0 / 0.45);
+}
+.lpl-archives__billet .marginale {
+  font: 600 1.75rem/1.15 var(--main);
+}
+.lpl-archives__billet > small {
+  display: block;
+  color: #5b4d40;
+  font-size: 1rem;
+}
+.lpl-archives__billet .attente {
+  background: #d9efd3;
+  font-weight: 700;
+}
+.lpl-archives__billet .accord {
+  margin-top: 0.25rem;
+  font-weight: 750;
+}
+.lpl-archives__billet .lecon {
+  background: #ffe9a6;
+  font-weight: 700;
+}
+.lpl-archives__billet .indice h4 {
+  color: #a3261d;
+  font-size: 1rem;
+}
+.lpl-archives__mot {
+  padding: 0.875rem 1.25rem 1.125rem;
+  background: #fdf6df;
+  box-shadow: 0.25rem 0.3125rem 0 rgb(0 0 0 / 0.45);
+  color: #2b2621;
+  text-align: center;
+}
+.lpl-archives__mot > p {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+.lpl-archives__mot > div {
+  display: grid;
+  grid-template-columns: repeat(3, 15rem);
+  gap: 0.75rem;
+  margin-top: 0.625rem;
+}
+.lpl-archives__mot button {
+  padding: 0.625rem;
+  background: #f1e3bd;
+  border: 0.125rem solid #8a6a43;
+  line-height: 1.25;
+}
+.lpl-archives__mot b {
+  display: inline-block;
+  margin-left: 0.25rem;
+  font-size: 1.375rem;
+}
+.lpl-archives__mot small {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 1rem;
+}
+.lpl-archives__pied {
+  grid-area: pied;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.375rem 1.25rem;
+  min-height: 1.875rem;
+  font-size: 1rem;
+  font-weight: 650;
+}
+
+/* Loupe, Tableau, cartes */
+.lpl-archives__loupe,
+.lpl-archives__tableau,
+.lpl-archives__carte {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 0.75rem;
+  background: rgb(16 10 6 / 0.82);
+}
+.lpl-archives__loupe .lpl-papier {
+  width: 62rem;
+  min-height: 0;
+  zoom: 1.2;
+  max-width: 60rem;
+}
+.lpl-archives__loupe .detail {
+  max-width: 54rem;
+  padding: 0.75rem 1.5rem;
+  background: #fdf6df;
+  border: 0.375rem solid #b88a36;
+  border-radius: 2.5rem;
+  color: #2b2621;
+  font-size: 1.375rem;
+  font-weight: 650;
+}
+.lpl-archives .touches span + span {
+  margin-left: 1.25rem;
+}
+.lpl-archives .touches {
+  font-size: 1.0625rem;
+  font-weight: 650;
+}
+.lpl-archives__tableau {
+  background: #b98d5a radial-gradient(rgb(90 58 28 / 0.4) 12%, transparent 14%) 0 0 / 0.75rem
+    0.75rem;
+  border: 0.75rem solid #6b4727;
+  color: #2b1d10;
+}
+.lpl-archives__tableau h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 2rem;
+}
+.lpl-archives__tableau .lpl-tableau__page {
+  width: 84rem;
+}
+.lpl-archives__tableau .lpl-tableau__fils {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.125rem 2.5rem;
+}
+.lpl-archives__carte > div {
+  position: relative;
+  width: 46rem;
+  padding: 1.75rem 2.25rem 1.5rem;
+  background: #fdf6df;
+  box-shadow: 0.4375rem 0.5625rem 0 rgb(0 0 0 / 0.5);
+  color: #2b2621;
+  text-align: center;
+  animation: lpl-pose 0.22s ease-out;
+}
+@keyframes lpl-pose {
+  from {
+    opacity: 0;
+    transform: translateY(-1.25rem) rotate(-1.5deg);
+  }
+}
+.lpl-archives__carte h2 {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+}
+.lpl-archives__carte .lpl-fil {
+  margin: 1.25rem 0;
+}
+.lpl-archives__carte .lpl-fil__fait {
+  margin-top: 1rem;
+  font-size: 1.3125rem;
+  font-weight: 650;
+}
+.lpl-archives__carte .conclu p:not(.touches) {
+  margin-top: 0.75rem;
+  font-size: 1.3125rem;
+  line-height: 1.4;
+}
+.lpl-archives__carte .trouve > small {
+  color: #a3261d;
+  font-size: 1.0625rem;
+  font-weight: 750;
+}
+/* La conclusion se pose sur le Tableau, ses ficelles au-dessus d'elle. */
+.lpl-archives__carte:has(.conclu) {
+  background: #b98d5a radial-gradient(rgb(90 58 28 / 0.4) 12%, transparent 14%) 0 0 / 0.75rem
+    0.75rem;
+  border: 0.75rem solid #6b4727;
+}
+.lpl-archives__carte > .conclu {
+  width: 60rem;
+  padding: 4.5rem 3rem 1.75rem;
+}
+.lpl-archives__carte .conclu h2 {
+  font-size: 2.25rem;
+}
+.lpl-archives__carte .conclu ol {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.625rem 0.875rem;
+  margin: 1.25rem 0 1.5rem;
+}
+.lpl-archives__carte .conclu li {
+  padding: 0.375rem 0.75rem;
+  background: #f1e3bd;
+  border-top: 0.1875rem solid var(--crayon);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+.lpl-archives__carte .conclu .lpl-papier__tampon {
+  font-size: 1.5rem;
+}
+.lpl-archives__carte .touches {
+  margin-top: 1.25rem;
+}
+.lpl-ui[data-motion='reduced'] .lpl-archives * {
+  animation: none;
+}
+.lpl-ui[data-motion='reduced'] .lpl-archives .luit {
+  background: #ffc2b8;
+}

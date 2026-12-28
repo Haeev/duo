@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "halte",
   "nom": "la halte",
-  "detail": "bâtiment voyageurs de la Compagnie: un seul niveau haut, toit à croupes, auvent sur poteaux côté quai, pendule sur le mur est, plaque de gare vierge au-dessus de la porte",
+  "detail": "bâtiment voyageurs de la Compagnie: un seul niveau haut, toit à croupes, auvent sur poteaux côté quai, pendule de quai dans un fronton au-dessus de l'auvent, face au quai, arrêtée sur 5 h 12, plaque de gare vierge au-dessus de la porte",
   "emprise": {
     "largeur": 10,
     "profondeur": 6
@@ -41,7 +41,7 @@
         {
           "type": "fenetre-nue",
           "position": 0.3,
-          "raison": "la pendule de la Compagnie occupe la moitié nord du mur, côté quai: la fenêtre du bureau se range dans l'autre moitié"
+          "raison": "au droit de la consigne, qu'elle éclaire: l'autre moitié du mur porte, dedans, l'horloge du bureau de Firmin"
         }
       ]
     }
@@ -56,9 +56,11 @@
     },
     {
       "piece": "pendule",
-      "facade": "est",
-      "position": 0.72,
-      "hauteur": 2.35
+      "forme": "fronton",
+      "facade": "ouest",
+      "position": 0.5,
+      "diametre": 0.9,
+      "heure": "5:12"
     },
     {
       "piece": "enseigne",

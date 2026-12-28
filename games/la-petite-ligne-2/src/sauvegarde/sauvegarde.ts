@@ -7,6 +7,7 @@ import type { LoadedSave, SaveSnapshot } from '@duo/sdk';
 import type { Content } from '../donnees/charger';
 import { DATA_SCHEMA, type WorldState } from '../etat/monde';
 import type { Member } from '../simulation/noyau/monde';
+import { bearsOthers } from './support';
 import { readSave, type ReadFailure } from './format';
 import { matchMembers, seatMembers, settleForResume } from './reprise';
 import { storyProgress } from './seance';
@@ -91,6 +92,18 @@ function refusal(kind: keyof typeof REFUSAL_TEXT, reason: string): RestoreResult
 }
 
 /**
+ * Les lieux dont une sauvegarde a besoin avant d'être reprise: celui où l'on joue et tous ceux où
+ * l'on est allé (le carnet et les contrôles de reprise les lisent), dans l'ordre
+ * des voyages: un lieu peut citer ceux d'avant. Vide si elle est illisible.
+ */
+export function savedPlaces(loaded: Pick<LoadedSave, 'dataSchema' | 'data'>): string[] {
+  const read = readSave(loaded);
+  if (!read.ok) return [];
+  const { common, progress, places } = read.world;
+  return [...progress.opened, ...Object.keys(places), common.place];
+}
+
+/**
  * Relit une sauvegarde pour ces deux joueurs. Ne lève jamais: un refus dit pourquoi (`reason`, pour
  * le journal) et ce qu'il faut dire aux joueurs (`notice`). Un seul joueur connu de la sauvegarde:
  * l'autre prend la place du personnage absent (voir `matchMembers`).
@@ -100,12 +113,16 @@ export function restoreWorld(
   loaded: Pick<LoadedSave, 'dataSchema' | 'data'>,
   members: readonly [Member, Member],
 ): RestoreResult {
-  const read = readSave(loaded);
+  const read = readSave(loaded, undefined, undefined, undefined, (prop, placed) =>
+    bearsOthers(content, prop, placed),
+  );
   if (!read.ok) return refusal(read.kind, read.reason);
   const world = read.world;
   const match = matchMembers(world, members);
   if (match.kind === 'other-duo') return refusal('other-duo', 'sauvegarde d’un autre duo');
   const place = world.common.place;
+  // Jamais un refus pour un lot oublié: la partie serait perdue pour une faute du jeu.
+  if (place in content.awaited) throw new Error(`reprise avant les lots de « ${place} »`);
   if (!(place in content.places) || !(place in world.places))
     return refusal('unknown-place', `lieu inconnu: ${place}`);
   const replaced = seatMembers(world, members, match);

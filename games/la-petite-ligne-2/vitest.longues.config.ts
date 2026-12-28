@@ -2,8 +2,10 @@
 //   pnpm test:longues
 // Elle ne part pas de la configuration commune: `mergeConfig` ajouterait tous les tests du jeu.
 import { defineConfig } from 'vitest/config';
+import { placeLots } from './outils/lots-lieux.ts';
 
 export default defineConfig({
+  plugins: [placeLots()],
   test: {
     include: ['tests/longues/**/*.longue.ts'],
     environment: 'node',

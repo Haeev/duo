@@ -30,7 +30,9 @@ import numpy as np
 
 from amenagements import _modele, _table, barre, boite, colonne, glace_reflet, orientees, prisme
 from formes import Atelier, at, entre, penche, ton
-from decor_bourg import DECOR_BOURG
+from decor_bourg import DECOR_BOURG, muret
+from lettres import GLYPHES
+from ligne_oubliee import LIGNE_OUBLIEE
 from decors_revue2 import DECORS_REVUE2
 from decors_revue2b import DECORS_REVUE2B
 from decors_revue3 import DECORS_REVUE3
@@ -234,7 +236,7 @@ def _barriere(s, ctx):
         boite(s, -1.0, 1.0, y, y + 0.1, 0.05, 0.085, "bois", bois[(k + 1) % len(bois)], tremble=0.0)
 
 
-def _poteau_quai(s, ctx):
+def _poteau_quai(s, ctx, entree):
     fonte = ctx.un("peint_vert")
     for sx in (-1, 1):
         x = sx * 0.4
@@ -248,9 +250,39 @@ def _poteau_quai(s, ctx):
         sgn = 1 if z > 0 else -1
         v = [(-0.44, 2.27, z + sgn * 0.002), (0.44, 2.27, z + sgn * 0.002), (0.44, 2.57, z + sgn * 0.002), (-0.44, 2.57, z + sgn * 0.002)]
         s.morceau(v, [(0, 1, 2, 3)], "metal", ctx.un("email"), coeur=(0, 2.4, z - sgn))
-        v = [(-0.36, 2.38, z + sgn * 0.003), (0.36, 2.38, z + sgn * 0.003), (0.36, 2.46, z + sgn * 0.003), (-0.36, 2.46, z + sgn * 0.003)]
+        # Le nom (`texte` du modèle), lisible des deux côtés: au dos, x va dans l'autre sens.
+        nom = entree["texte"]
+        pas = min(0.12, 0.84 / len(nom))
+        l = pas * 0.72
+        for k, lettre in enumerate(nom):
+            x0 = (k - len(nom) / 2) * pas + (pas - l) / 2
+            for a, b, c, d in GLYPHES[lettre]:
+                xs = [sgn * (x0 + a * l), sgn * (x0 + c * l)]
+                y0, y1 = 2.42 + (b / 1.6 - 0.5) * 0.19, 2.42 + (d / 1.6 - 0.5) * 0.19
+                s.morceau([(xs[0], y0, z + sgn * 0.004), (xs[1], y0, z + sgn * 0.004), (xs[1], y1, z + sgn * 0.004), (xs[0], y1, z + sgn * 0.004)], [(0, 1, 2, 3)], "metal", ctx.un("ardoise"), coeur=(0, 2.4, z - sgn))
 
-        s.morceau(v, [(0, 1, 2, 3)], "metal", ctx.un("ardoise"), coeur=(0, 2.4, z - sgn))
+
+def _croix_saint_andre(s, ctx):
+    """Croix de Saint-André d'un passage à niveau non gardé (2,75 m): poteau de bois blanchi sur
+    son dé de pierre, deux planches de 1,14 m croisées à 2,20 m, blanches à bouts rouges, au-dessus
+    des têtes. Les bouts rouges et le croisement se lisent des deux côtés de la route. Un X vu de
+    face (+z): la croix se tourne vers qui arrive par la route."""
+    blanc, rouge, fer = ctx.un("creme"), ctx.un("feu_rouge"), ctx.un("fer")
+    boite(s, -0.15, 0.15, 0, 0.14, -0.15, 0.15, "pierre", ctx.un("pierre", 1), tremble=0.004, dessus=ctx.un("pierre_dessus"))
+    boite(s, -0.055, 0.055, 0.141, 2.75, -0.055, 0.055, "bois", ctx.un("peint_creme"), tremble=0.002)
+    # Pied goudronné: le bois qui touche la pierre mouillée.
+    boite(s, -0.062, 0.062, 0.141, 0.42, -0.062, 0.062, "bois", fer, tremble=0.0)
+    y, demi, bout = 2.2, 0.57, 0.21
+    # Une planche devant le poteau, l'autre derrière: elles ne se traversent pas.
+    for angle, z in ((math.radians(38), 0.0725), (-math.radians(38), -0.0725)):
+        with s.groupe(at(0, y, z, 0, 0, angle)):
+            boite(s, -demi + bout, demi - bout, -0.07, 0.07, -0.0165, 0.0165, "bois", blanc, tremble=0.0, sans="x-x+")
+            for c in (-1, 1):
+                x0, x1 = sorted((c * (demi - bout), c * demi))
+                boite(s, x0, x1, -0.07, 0.07, -0.0165, 0.0165, "bois", rouge, tremble=0.0, sans="x-" if c > 0 else "x+")
+        # Le boulon qui la tient au poteau.
+        sens = 1 if z > 0 else -1
+        barre(s, (0, y, z + sens * 0.017), (0, y, z + sens * 0.03), 0.025, 6, "metal", fer)
 
 
 def _pompe(s, ctx):
@@ -1463,7 +1495,7 @@ def _un_meuble(sorte: str, entree: dict, ctx, vide: bool):
     elif sorte == "barriere":
         _barriere(s, ctx)
     elif sorte == "poteau-quai":
-        _poteau_quai(s, ctx)
+        _poteau_quai(s, ctx, entree)
     elif sorte == "pompe":
         _pompe(s, ctx)
         notice["top"] = 0.34
@@ -1535,6 +1567,8 @@ def _un_meuble(sorte: str, entree: dict, ctx, vide: bool):
             _galets_veines(s, ctx)
     elif sorte == "lisse":
         _lisse(s, ctx)
+    elif sorte == "croix-saint-andre":
+        _croix_saint_andre(s, ctx)
     elif sorte == "pupitre":
         _pupitre(s, ctx)
     elif sorte == "tableau-noir":
@@ -1547,8 +1581,12 @@ def _un_meuble(sorte: str, entree: dict, ctx, vide: bool):
         _leviers(s, ctx)
     elif sorte == "meules":
         _meules(s, ctx)
+    elif sorte == "muret":
+        muret(s, ctx, entree.get("longueur", 1.0))
     elif sorte in DECOR_BOURG:
         DECOR_BOURG[sorte](s, ctx)
+    elif sorte in LIGNE_OUBLIEE:
+        LIGNE_OUBLIEE[sorte](s, ctx)
     elif sorte in DECORS_REVUE2:
         notice.update(DECORS_REVUE2[sorte](s, ctx))
     elif sorte in DECORS_REVUE2B:

@@ -7,6 +7,8 @@
  * personne à qui parler.
  */
 import type { Content, PlaceContent } from '../../donnees/charger';
+import type { Steps } from '../../donnees/etapes';
+import { placeIsKnown } from '../../donnees/lieux';
 import type {
   QuestLineDef,
   QuestStepDef,
@@ -18,6 +20,7 @@ import type { SceneDef } from '../../donnees/schemas/scene';
 import { firstBuyKey, shopFacts, soldKey } from '../commerces/faits';
 import { checkAgreementTags } from '../dialogues/accords';
 import { housingFacts } from '../logement/faits';
+import { archiveFacts, ARCHIVE_FACT_HEAD } from '../rapprochements/faits';
 import { serviceFacts, SERVICE_FACT_HEAD } from '../service/faits';
 import { playerFactKey } from '../regles/memoire';
 import { isStoryCondition } from './conditions';
@@ -79,7 +82,7 @@ export function collectFacts(content: Content): Map<string, FactValues> {
     if (known === null || values === null) facts.set(key, null);
     else facts.set(key, new Set([...(known ?? []), ...values]));
   };
-  walk([content.items, content.props, content.places], (node) => {
+  walk([content.items, content.props, content.places, content.book.archives], (node) => {
     if ((node.type !== 'remember' && node.type !== 'bump') || typeof node.key !== 'string') return;
     const value = node.value;
     let values: FactValues;
@@ -105,6 +108,9 @@ export function collectFacts(content: Content): Map<string, FactValues> {
       for (const [key, values] of shopFacts(content, shop)) add(key, values);
     for (const def of Object.values(place.services))
       for (const [key, values] of serviceFacts(def)) add(key, values);
+    const archives = content.book.archives[place.def.id];
+    if (archives !== undefined)
+      for (const [key, values] of archiveFacts(archives)) add(key, values);
     for (const line of Object.values(place.quests))
       for (const chapter of line.chapters)
         for (const step of chapter.steps) {
@@ -130,6 +136,7 @@ function checkedHeads(content: Content): Set<string> {
   heads.add(firstBuyKey('x').split('.')[0] ?? '');
   heads.add(soldKey('x', 'y').split('.')[0] ?? '');
   heads.add(SERVICE_FACT_HEAD);
+  heads.add(ARCHIVE_FACT_HEAD);
   return heads;
 }
 
@@ -324,7 +331,7 @@ function checkEffects(env: Env, effects: readonly StepEffect[], at: string): voi
         break;
       case 'travel_to':
         if (e.place === place.def.id) problems.push(`${at}: départ vers le lieu même`);
-        if (!(e.place in env.content.places) && e.ending === undefined)
+        if (!placeIsKnown(env.content, e.place) && e.ending === undefined)
           problems.push(
             `${at}: lieu « ${e.place} » absent du jeu et pas d'écran de fin (\`ending\`)`,
           );
@@ -564,10 +571,12 @@ function checkSagas(content: Content, problems: string[]): void {
     }
 }
 
-export function validateStory(content: Content, base: BaseCheckers): string[] {
+/** Cède la main entre deux suites et deux scènes (contrôle d'un lieu qui arrive, ADR 0029). */
+export function* storyChecks(content: Content, base: BaseCheckers): Steps<string[]> {
   const problems: string[] = [];
   const facts = collectFacts(content);
   const heads = checkedHeads(content);
+  yield;
   const owner = new Map<string, string>();
   for (const place of Object.values(content.places)) {
     const env: Env = {
@@ -586,9 +595,16 @@ export function validateStory(content: Content, base: BaseCheckers): string[] {
         problems.push(`lieu ${place.def.id}, quête ${line.id}: identifiant déjà pris à ${first}`);
       owner.set(line.id, place.def.id);
       checkQuest(env, line);
+      yield;
     }
     for (const scene of Object.values(place.scenes)) checkScene(env, scene);
+    yield;
+    for (const def of Object.values(content.book.archives[place.def.id]?.cases ?? {}))
+      for (const c of def.when)
+        checkCondition(env, c, `lieux/${place.def.id}/archives/${def.id}.json`, null);
+    yield;
     checkMapFacts(env);
+    yield;
   }
   checkSagas(content, problems);
   return problems;

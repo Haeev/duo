@@ -87,11 +87,11 @@ Le canal, la brique, le zinc. Un quartier qui sent la friture et l'encre. On s'y
 | l'imprimerie | 84 m | 56 s | 27 min |
 | la passementerie | 91 m | 1 min 01 s | 29 min |
 | l'écluse | 94 m | 1 min 03 s | 30 min |
-| l'esplanade | 72 m | 48 s | 23 min |
+| l'esplanade | 85 m | 57 s | 27 min |
 | le circuit des Tanneurs | 67 m | 45 s | 22 min |
 | la rue du Port (80 m en haut de la rue, ordre de grandeur non relevé au plan) | 80 m | 53 s | 26 min |
 
-**La Tournée, parcours** (étape `tournee`, fichier 05). Créneau unique de 6 h à 8 h. Le triporteur part du garage de l'imprimerie, longe le quai aux Ormes (premiers abonnés des péniches), passe devant le pont tournant, prend le **chemin de halage** (303 m de l'arrêt « Port » à la place de la Gare, 413 m du garage à la boîte jaune) et arrive place de la Gare, où la boîte jaune est atteinte à 6 h 55 (Corbière y poste puis entre au siège vers 7 h 20, 79 m plus loin); retour par le halage avant la levée de 8 h. Le triporteur roule à trois fois la marche (4,5 m/s, hors V1, A24): 413 m font 92 s réelles, 44 minutes de jeu sans les arrêts aux péniches, ce qui tient dans le créneau (départ du garage vers 6 h 10 pour la boîte à 6 h 55). **Imprimerie et halage sont sur la même rive nord**: la tournée passe devant le pont tournant sans le franchir. Hors créneau, Clovis: « Demain, six heures, au garage des triporteurs. » La mécanique de la Tournée est marquée « à repenser » (fichier 02): l'histoire la joue en variante scène, et ce parcours en fixe les lieux et les heures.
+**La Tournée, parcours** (étape `tournee`, fichier 05). Créneau unique de 6 h à 8 h. Le triporteur part du garage de l'imprimerie, longe le quai aux Ormes (premiers abonnés des péniches), passe devant le pont tournant, prend le **chemin de halage** (284 m de l'arrêt « Port » à la place de la Gare, 395 m du garage à la boîte jaune) et arrive place de la Gare, où la boîte jaune est atteinte à 6 h 55 (Corbière y poste puis entre au siège vers 7 h 20, 79 m plus loin); retour par le halage avant la levée de 8 h. Le triporteur roule à trois fois la marche (4,5 m/s, hors V1, A24): 395 m font 88 s réelles, 42 minutes de jeu sans les arrêts aux péniches, ce qui tient dans le créneau (départ du garage vers 6 h 13 pour la boîte à 6 h 55). **Imprimerie et halage sont sur la même rive nord**: la tournée passe devant le pont tournant sans le franchir. Hors créneau, Clovis: « Demain, six heures, au garage des triporteurs. » La mécanique de la Tournée est marquée « à repenser » (fichier 02): l'histoire la joue en variante scène, et ce parcours en fixe les lieux et les heures.
 
 ### 2.3 Les Arcades
 
@@ -142,17 +142,17 @@ La colline au nord, avec sa tour de radio, son parc et ses villas aux glycines. 
 | `hauteurs-valcourt` | Maison de Valcourt, à l'orée du parc, côté arrêt | **Valcourt** (le soir et le dimanche; un lumignon à sa fenêtre, voir son secret au fichier 04) | un directeur qui rentre par la Ceinture loge à quelques pas de l'arrêt; le lumignon à la fenêtre se voit depuis le parc | toujours (Valcourt y est de 19 h 30 à 7 h et le dimanche) |
 | `hauteurs-maison-edith` | Maison d'Édith Sauvage, sous les glycines, à deux maisons de celle d'Édouard Lamy | **Édith Sauvage** (ancienne voix de Mme Valentine, connue d'Édouard); **Édouard** voisin, qui lui écrit la nuit « pour la réentendre lire » | Édith lit le journal à voix haute chaque matin; Édouard s'est installé près d'elle: la rue des Glycines réunit ceux qui se parlent par lettres | 8 h à 20 h |
 
-**Raison de la disposition**: la tour est sur le sommet (60 m au-dessus de l'arrêt), le parc au milieu de la pente, la rue des Glycines à l'ouest. De la rue des Glycines on voit la Gare, ce qui fait de Corbière un voisin de loin du siège où il travaille.
+**Raison de la disposition**: la tour est sur le sommet, et son antenne culmine à 60 m au-dessus de l'arrêt (15 m de colline, 45 m d'antenne), le parc au milieu de la pente, la rue des Glycines à l'ouest. De la rue des Glycines on voit la Gare, ce qui fait de Corbière un voisin de loin du siège où il travaille.
 
 **Trajets à pied depuis l'arrêt « Hauteurs »** (plan, section 6; mètres, temps réel, temps de jeu):
 
 | Vers | Distance | Marche (réel) | Horloge du jeu |
 |---|---|---|---|
-| la tour hertzienne (187 m de chemin en lacets, 60 m de dénivelé) | 187 m | 2 min 05 s | 1 h 00 |
+| la tour hertzienne (187 m de chemin en lacets à 12 %; 60 m en tout: 15 m de colline et 45 m d'antenne) | 187 m | 2 min 05 s | 1 h 00 |
 | le parc | 13 m | 9 s | 4 min |
 | le pigeonnier | 90 m | 1 min 00 s | 29 min |
 | l'herboristerie | 42 m | 28 s | 14 min |
-| le belvédère | 120 m | 1 min 20 s | 38 min |
+| le belvédère | 143 m | 1 min 35 s | 46 min |
 | la rue des Glycines (villa de Saint-Vallier) | 82 m | 55 s | 26 min |
 | la maison d'Édith | 103 m | 1 min 09 s | 33 min |
 | la maison de Valcourt (« quelques pas ») | 13 m | 9 s | 4 min |
@@ -175,7 +175,7 @@ La colline au nord, avec sa tour de radio, son parc et ses villas aux glycines. 
 
 **La marche en amont compte** (plan, section 6): de la porte du siège à l'arrêt « Gare », 182 m, 2 min 01 s réelles, **58 minutes de jeu**. Pour prendre la Rapide de 21 h 20 ou la Ceinture de 21 h 12, on part donc du siège **avant 20 h 20** (Valcourt vers 20 h 15, Corbière vers 20 h 10), et le voleur qui sort de la salle de lecture à 20 h 45 arrive à l'arrêt vers 21 h 43, à temps pour la Ceinture de 21 h 48. La grille elle-même ne change pas.
 
-**Le sens unique est volontaire.** De la Gare aux Hauteurs, la Ceinture prend 30 minutes; en changeant aux Arcades (Rapide puis Ceinture), 8 plus 3 de correspondance plus 10: 21 minutes plus l'attente. Des Hauteurs à la Gare, un seul segment: 10 minutes. Des Quais à la Gare: 30 minutes (le long tour), ou 10 plus 3 plus 8 en passant par les Arcades (21), ou à pied par le chemin de halage (303 m, 3 min 22 s réelles, **1 h 37 de jeu**: le halage est toujours plus long que le tram, c'est la promenade et non le raccourci). Cette asymétrie crée les correspondances intéressantes et les petites tragédies de quartier.
+**Le sens unique est volontaire.** De la Gare aux Hauteurs, la Ceinture prend 30 minutes; en changeant aux Arcades (Rapide puis Ceinture), 8 plus 3 de correspondance plus 10: 21 minutes plus l'attente. Des Hauteurs à la Gare, un seul segment: 10 minutes. Des Quais à la Gare: 30 minutes (le long tour), ou 10 plus 3 plus 8 en passant par les Arcades (21), ou à pied par le chemin de halage (284 m, 3 min 10 s réelles, **1 h 31 de jeu**: le halage est toujours plus long que le tram, c'est la promenade et non le raccourci). Cette asymétrie crée les correspondances intéressantes et les petites tragédies de quartier.
 
 **Le tram garde son horaire, le trajet se joue en scène.** Tenir 10 minutes de jeu par tronçon de la Ceinture (8 pour la Rapide) sur 215 à 344 m demanderait de rouler à 37 jusqu'à 60 km/h dans la rue; un tram visible à vitesse de rue (7 m/s, 25 km/h) mettrait 31 à 49 s réelles. On garde donc l'horaire (l'énigme des alibis en dépend) et on joue le trajet **en scène de voyage** de 17 à 21 secondes réelles par tronçon (21 s pour les 10 minutes de jeu de la Ceinture, 17 s pour les 8 de la Rapide), sautable: sauter raccourcit la scène, **l'heure d'arrivée ne change pas** (cahier 4.1 bis, A29). Le tram ne se voit à vitesse de rue qu'à l'approche des arrêts (entrée et sortie de l'arrêt), jamais sur la distance entre deux quartiers.
 
@@ -192,7 +192,7 @@ La colline au nord, avec sa tour de radio, son parc et ses villas aux glycines. 
 | De \ vers | Gare | Quais | Arcades | Hauteurs |
 |---|---|---|---|---|
 | Gare | | 10 (A) | 8 (B) | 21 (B puis A) |
-| Quais | 21 (A+B) ou 1 h 37 à pied (halage) | | 10 (A) | 20 (A) |
+| Quais | 21 (A+B) ou 1 h 31 à pied (halage) | | 10 (A) | 20 (A) |
 | Arcades | 8 (B) | 18 (B puis A) | | 10 (A) |
 | Hauteurs | 10 (A) | 20 (A) | 1 h 31 à pied par les Escaliers (de la place à l'arrêt « Hauteurs »), 18 min en tram (A puis B) | |
 
@@ -200,7 +200,7 @@ La colline au nord, avec sa tour de radio, son parc et ses villas aux glycines. 
 
 | Passage | Distance | Marche (réel) | Horloge du jeu | Course, Maj (réel) |
 |---|---|---|---|---|
-| **Le chemin de halage** (Gare et Quais): de la place de la Gare à l'arrêt « Port » | 303 m | 3 min 22 s | 1 h 37 | 1 min 35 s |
+| **Le chemin de halage** (Gare et Quais): de la place de la Gare à l'arrêt « Port » | 284 m | 3 min 10 s | 1 h 31 | 1 min 29 s |
 | **La montée des Escaliers** (Arcades et Hauteurs): de la place des Arcades à l'arrêt « Hauteurs » (dont 151 m de marches, 140 marches) | 283 m | 3 min 09 s | 1 h 31 | 1 min 29 s |
 
 Le halage est bordé de péniches, interdit au tramway par le canal; les Escaliers ont leur rampe de fonte. **Aucun des deux n'est un raccourci**: le tram met 21 secondes réelles par tronçon, les passages 3 minutes. On les prend pour la promenade, pour rêver, pour pêcher en chemin, ou parce qu'on n'a pas de ticket. La course (Maj) consomme l'endurance; montée et descente se marchent à la même vitesse.
@@ -209,7 +209,7 @@ Le halage est bordé de péniches, interdit au tramway par le canal; les Escalie
 
 **Les ouvrages du tram sont fermés aux piétons.** Le pont de la Mirande, le pont du Port, le pont des Tramways et le tunnel de la Colline appartiennent à la Compagnie, qui exploite aussi le tram (c'est elle qui délivre le badge de libre circulation): ni trottoir ni passage, une grille à chaque tête, une plaque « Règlement 14 bis: ouvrage réservé au service des tramways », et une réplique de Jo ou d'une conductrice si on s'en approche. C'est ce qui rend vraie la règle « pas de passage à pied » dans une ville où un pont aurait d'ordinaire ses trottoirs.
 
-**Retour de nuit.** Après la dernière rame de la Ceinture (départ de la Gare à 23 h, Arcades à 23 h 20, Hauteurs à 23 h 30), il n'y a plus de tram, et aucun passage à pied des Arcades ou des Hauteurs vers la Gare. Les joueurs encore dehors (feuilleton de minuit, `le-direct` jusqu'à 0 h 20, `trois-poses` jusqu'à 0 h 30, cabaret jusqu'à 1 h) **dorment sur place**: canapé du studio de la radio (Hauteurs) et banquette de la loge du Moineau Gris (Arcades). Comme au lit de l'appartement, le sommeil passe à 6 h, sans pénalité et sans rien de rare perdu, et la première rame du matin les ramène. Depuis les Quais, la Gare reste à pied par le halage: 303 m, 3 min 22 s réelles, 1 h 37 de jeu. De la voie 9 bis, la Cité des cheminots se rejoint à pied par la rue de la Lampisterie: 195 m, 2 min 10 s réelles, 1 h 02 de jeu.
+**Retour de nuit.** Après la dernière rame de la Ceinture (départ de la Gare à 23 h, Arcades à 23 h 20, Hauteurs à 23 h 30), il n'y a plus de tram, et aucun passage à pied des Arcades ou des Hauteurs vers la Gare. Les joueurs encore dehors (feuilleton de minuit, `le-direct` jusqu'à 0 h 20, `trois-poses` jusqu'à 0 h 30, cabaret jusqu'à 1 h) **dorment sur place**: canapé du studio de la radio (Hauteurs) et banquette de la loge du Moineau Gris (Arcades; après la pose de 0 h 30, Zita laisse la porte de la cave ouverte et la lampe de la venelle allumée). Comme au lit de l'appartement, le sommeil passe à 6 h, sans pénalité et sans rien de rare perdu, et la première rame du matin les ramène. Depuis les Quais, la Gare reste à pied par le halage: 284 m, 3 min 10 s réelles, 1 h 31 de jeu. De la voie 9 bis, la Cité des cheminots se rejoint à pied par la rue de la Lampisterie: 195 m, 2 min 10 s réelles, 1 h 02 de jeu.
 
 **Ce qui se voit du tram** (pour la scène de trajet: la caméra de scène y montre la tour de l'Horloge en entier, ce que la caméra de jeu ne fait jamais): la tour de l'Horloge depuis les Quais, la Mirande depuis le pont, le canal depuis la Ceinture, les glycines depuis les Hauteurs. Chaque segment a trois phrases de la conductrice, et une affichette d'actualité tirée du courrier.
 
@@ -284,3 +284,17 @@ Les répliques de foule sont écrites au fichier 04 (section 4).
 3. **Le chemin de halage et la montée des Escaliers** sont des passages entre zones d'un même lieu: aucun chargement, les tuiles se chargent en marchant (ADR 0022).
 4. **Les zones qui s'ouvrent** (cahier 4.10): Hautefonte ne se ferme par aucun verrou après l'acte 1: l'histoire guide, elle n'enferme pas. Le seul lieu fermé au départ est l'étage 5 du siège (par l'ascenseur, pas par l'escalier).
 5. **Rien d'inutile**: chaque lieu de cette liste a une raison d'être dans une suite, une activité ou une fête (fichiers 05, 06, 08); sinon on le retire du plan.
+
+## Corrections du 2026-12-28
+
+Report des incohérences de `plan/quartiers/README.md` (section 7), variante la plus proche retenue par le manager.
+
+| N° | Avant | Après |
+|---|---|---|
+| A3 | banquette rejointe vers 1 h 30, cabaret fermé à 1 h | porte de la cave ouverte, lampe de la venelle allumée |
+| H1 | 187 m de lacets, 60 m de dénivelé | lacets à 12 %, 15 m de colline et 45 m d'antenne |
+| H1 | sommet à 60 m au-dessus de l'arrêt | antenne à 60 m (15 + 45 m) |
+| H2 | 120 m, 1 min 20 s, 38 min | 143 m, 1 min 35 s, 46 min |
+| Q1 | 72 m, 48 s, 23 min | 85 m, 57 s, 27 min |
+| Q2 (halage) | 303 m, 3 min 22 s, 1 h 37, course 1 min 35 s | 284 m, 3 min 10 s, 1 h 31, course 1 min 29 s (calcul du graphe du plan, `dessiner_plan.py`) |
+| Tournée | 413 m, à pied 2 h 12, triporteur 44 min (92 s), départ vers 6 h 10 | 395 m, à pied 2 h 06, triporteur 42 min (88 s), départ vers 6 h 13 (calcul du graphe du plan) |
