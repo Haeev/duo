@@ -1166,7 +1166,8 @@ html[data-motion='reduced'] *::after {
   color: var(--color-error);
 }
 
-.choix-sauvegarde .lien {
+.choix-sauvegarde .lien,
+.carte-historique .lien {
   align-self: flex-start;
 }
 
