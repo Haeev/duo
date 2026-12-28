@@ -8,7 +8,7 @@ import { BufferAttribute, BufferGeometry, Color, Mesh, type Material } from 'thr
 import { inkCode, KIND, LAYER } from '../encre/couches';
 import { packBays } from './codes-de-travee';
 import type { BoxItem, FacadeQuad } from './terrain-rendu';
-import { boundsSteps, copySteps, drain } from './etapes';
+import { boundsSteps, drain, Numbers } from './etapes';
 import {
   CITY_SETTINGS,
   EDIFICE_SHIFT,
@@ -25,12 +25,12 @@ function fractOf(x: number): number {
 }
 
 export class GeometryBuilder {
-  private readonly positions: number[] = [];
-  private readonly normals: number[] = [];
-  private readonly colors: number[] = [];
-  private readonly indices: number[] = [];
+  private readonly positions = new Numbers();
+  private readonly normals = new Numbers();
+  private readonly colors = new Numbers();
+  private readonly indices = new Numbers();
   /** Rendu encré (`aInk`): couche, code de pièce, nature, code de morceau, par sommet. */
-  private readonly inks: number[] = [];
+  private readonly inks = new Numbers();
   private layer = 0;
   private kind = 0;
   private pieceCode = 0;
@@ -46,14 +46,14 @@ export class GeometryBuilder {
    * tirage du lot et codes de ses travées marchandes (`aSpan`). Tout sommet en porte: les
    * attributs restent alignés.
    */
-  private readonly facadeData: number[] | null;
-  private readonly spanData: number[] | null;
+  private readonly facadeData: Numbers | null;
+  private readonly spanData: Numbers | null;
   private facadeNow: readonly [number, number, number, number] = [0, 0, 0, 0];
   private spanNow: readonly [number, number, number, number] = [0, -1, 0, 0];
 
   constructor(withFacades = false) {
-    this.facadeData = withFacades ? [] : null;
-    this.spanData = withFacades ? [] : null;
+    this.facadeData = withFacades ? new Numbers() : null;
+    this.spanData = withFacades ? new Numbers() : null;
   }
 
   /** Attributs de façade des sommets qui suivent (constructeur à façades seulement). */
@@ -147,7 +147,7 @@ export class GeometryBuilder {
     const hi = [-Infinity, -Infinity, -Infinity];
     for (let i = from; i < to; i++)
       for (let a = 0; a < 3; a++) {
-        const value = this.positions[i * 3 + a] ?? 0;
+        const value = this.positions.at(i * 3 + a);
         lo[a] = Math.min(lo[a] ?? value, value);
         hi[a] = Math.max(hi[a] ?? value, value);
       }
@@ -157,7 +157,7 @@ export class GeometryBuilder {
       (hi[2] ?? 0) - (lo[2] ?? 0),
     );
     const code = inkCode(this.pieces++, diagonal);
-    for (let i = from; i < to; i++) this.inks[i * 4 + 1] = code;
+    for (let i = from; i < to; i++) this.inks.set(i * 4 + 1, code);
   }
 
   end(): void {
@@ -659,10 +659,10 @@ export class GeometryBuilder {
       ['aSpan', this.spanData, 4],
     ] as const) {
       if (list === null) continue;
-      const array = yield* copySteps(list, new Float32Array(list.length));
+      const array = yield* list.copyTo(new Float32Array(list.length));
       geometry.setAttribute(name, new BufferAttribute(array, size));
     }
-    const faces = yield* copySteps(this.indices, new Uint32Array(this.indices.length));
+    const faces = yield* this.indices.copyTo(new Uint32Array(this.indices.length));
     geometry.setIndex(new BufferAttribute(faces, 1));
     yield* boundsSteps(geometry);
     return geometry;

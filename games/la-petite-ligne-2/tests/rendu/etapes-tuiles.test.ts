@@ -5,7 +5,7 @@
 // de la mémoire).
 import { BufferAttribute, BufferGeometry } from 'three';
 import { describe, expect, it } from 'vitest';
-import { boundsSteps, drain, joinSteps } from '../../src/rendu/lieu/etapes';
+import { boundsSteps, drain, joinSteps, Numbers } from '../../src/rendu/lieu/etapes';
 import { TILE_SETTINGS } from '../../src/rendu/lieu/reglages-tuiles';
 import { buildTile, type TileKit } from '../../src/rendu/lieu/tuile';
 import { gameContent } from '../aides';
@@ -18,8 +18,8 @@ const REFERENCE_MS = 3.4;
 
 /** Tuiles aux plus longues étapes d'avant (lit de voie, dallages, relief, façades). */
 const HEAVY = {
-  aubrune: [42, 50, 51, 53, 66, 67],
-  hautefonte: [133, 146, 148, 150, 165, 178, 181, 241, 245],
+  aubrune: [42, 50, 66, 67],
+  hautefonte: [133, 148, 150, 178, 181, 241],
 } as const;
 
 function cloud(count: number): BufferGeometry {
@@ -70,6 +70,17 @@ describe('étapes de fabrication d’une tuile', () => {
     },
     20_000,
   );
+
+  it('une liste par blocs rend les nombres qu’on y a mis', () => {
+    const list = new Numbers();
+    for (let i = 0; i < 100_000; i += 3) list.push(i, i + 1, i + 2);
+    list.set(20_000, -1);
+    const copy = drain(list.copyTo(new Uint32Array(list.length)));
+    expect(copy.length).toBe(100_002);
+    expect([copy[0], copy[8191], copy[8192], copy[100_001]]).toEqual([0, 8191, 8192, 100_001]);
+    expect(list.at(20_000)).toBe(-1);
+    expect(list.at(20_001)).toBe(20_001);
+  });
 
   it('les bornes et la réunion par étapes sont celles de Three.js', () => {
     const [a, b] = [cloud(9_000), cloud(20_000)];

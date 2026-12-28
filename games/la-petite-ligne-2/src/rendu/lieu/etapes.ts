@@ -5,8 +5,8 @@
  */
 import { Box3, BufferAttribute, type BufferGeometry, Sphere, Vector3 } from 'three';
 
-/** Nombres recopiés, et sommets parcourus, entre deux pauses (bien moins d'une milliseconde ici). */
-const NUMBERS_PER_STEP = 30_000;
+/** Blocs de nombres recopiés, et sommets parcourus, entre deux pauses (moins d'une milliseconde ici). */
+const BLOCKS_PER_STEP = 8;
 const VERTICES_PER_STEP = 8_000;
 
 const point = new Vector3();
@@ -19,16 +19,44 @@ export function drain<T>(work: Generator<void, T>): T {
   }
 }
 
-/** Recopie une liste de nombres dans un tableau typé. */
-export function* copySteps<T extends Float32Array | Uint32Array>(
-  from: ArrayLike<number>,
-  to: T,
-): Generator<void, T> {
-  for (let i = 0; i < from.length; i++) {
-    to[i] = from[i] ?? 0;
-    if (i % NUMBERS_PER_STEP === NUMBERS_PER_STEP - 1) yield;
+const BLOCK = 8192;
+
+/**
+ * Liste de nombres qui grandit par blocs: un tableau ordinaire se recopie en entier chaque fois
+ * qu'il déborde, d'un coup, et les listes d'un maillage débordent toutes à la même étape.
+ */
+export class Numbers {
+  private readonly blocks: Float64Array[] = [];
+  length = 0;
+
+  push(...values: readonly number[]): void {
+    for (const value of values) {
+      const at = this.length % BLOCK;
+      if (at === 0) this.blocks.push(new Float64Array(BLOCK));
+      const block = this.blocks[this.blocks.length - 1];
+      if (block !== undefined) block[at] = value;
+      this.length += 1;
+    }
   }
-  return to;
+
+  at(i: number): number {
+    return this.blocks[Math.floor(i / BLOCK)]?.[i % BLOCK] ?? 0;
+  }
+
+  set(i: number, value: number): void {
+    const block = this.blocks[Math.floor(i / BLOCK)];
+    if (block !== undefined) block[i % BLOCK] = value;
+  }
+
+  /** Recopie tout dans un tableau typé, quelques blocs à la fois. */
+  *copyTo<T extends Float32Array | Uint32Array>(to: T): Generator<void, T> {
+    for (const [k, block] of this.blocks.entries()) {
+      const from = k * BLOCK;
+      to.set(from + BLOCK > this.length ? block.subarray(0, this.length - from) : block, from);
+      if (k % BLOCKS_PER_STEP === BLOCKS_PER_STEP - 1) yield;
+    }
+    return to;
+  }
 }
 
 /** Boîte et sphère englobantes, les mêmes que celles de Three.js; `box`: la boîte déjà connue. */
