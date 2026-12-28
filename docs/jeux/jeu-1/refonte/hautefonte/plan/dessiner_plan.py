@@ -3790,11 +3790,6 @@ DENSITE_TYPE = {
     # VOIR et INTERAGIR); leurs fiches proposées sont dans plan/fiches-rue/.
     'colonne-d-affiches': (1, 0, 1, 'brique read (fiche proposée: plan/fiches-rue/)', "colonne d'affiches: on lit (E21)"),
     'abri-de-tram': (1, 0, 1, 'brique wait (fiche proposée: plan/fiches-rue/)', "abri du tram: on attend la rame (E23)"),
-    # Mobilier du 2026-12-28 (accord de la maître; raisons dans 12-densite.md, 1.5): des choses à voir, sans action.
-    'chariot-a-bagages': (1, 0, 0, None, 'chariot chargé de malles: une arrivée se prépare'),
-    'horloge-sur-pied': (1, 0, 0, None, "horloge à quatre cadrans: l'heure se lit"),
-    'etal-bache': (1, 0, 0, None, "étal sous sa bâche: le marché reviendra demain"),
-    'palissade-aux-affiches': (1, 0, 0, None, 'affiches de Belair et avis collés: on les lit de la rue'),
     'fiacre': (1, 0, 1, 'brique feed (fiche proposée: plan/fiches-rue/)', "fiacre attelé: le cheval vit, on lui donne une carotte"),
 }
 # Par identifiant (préfixe terminé par « - » ou identifiant entier): ce que la fiche du type ne dit pas.
@@ -3807,8 +3802,7 @@ DENSITE_ID = {
 DENSITE_POINT = {'commerce': (1, 1, 1, 'un commerce de Hautefonte'), 'histoire': (0, 1, 1, "l'étape de quête"),
                  'service': (0, 1, 1, 'la donnée du service')}
 # Heures d'activité (minutes de jeu) des éléments qui en ont une: identifiant ou préfixe d'identifiant.
-HORAIRES_DENSITE = {**{'ville-' + pid: (420, 1140) for pid in QUAND}, 'ville-nuit-': (1140, 1440), 'ville-compagnie-ardoise-soir': (840, 1140), 'ville-compagnie-etal-soir': (840, 1140),    # conditions.json: étals garnis, puis bâchés
-                    'kiosque': (330, 1260), 'brasserie': (420, 1380), 'terrasse-': (420, 1380),
+HORAIRES_DENSITE = {'kiosque': (330, 1260), 'brasserie': (420, 1380), 'terrasse-': (420, 1380),
                     'arret-': (300, 1440)}
 
 
