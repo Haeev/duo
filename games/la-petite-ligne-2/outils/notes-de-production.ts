@@ -29,8 +29,8 @@ export const NOTES: readonly Notes[] = [
   },
 ];
 
-/** Carte et intérieurs d'un lieu: le « pourquoi » de chaque élément, à toute profondeur. */
-const PLACE_MAP = /\/donnees\/lieux\/[^/]+\/(carte|interieurs\/[^/]+)\.json$/;
+/** Plan, carte et intérieurs d'un lieu: le « pourquoi » de chaque élément, à toute profondeur. */
+const PLACE_MAP = /\/donnees\/lieux\/[^/]+\/(plan|carte|interieurs\/[^/]+)\.json$/;
 
 function withoutReasons(node: unknown): unknown {
   if (Array.isArray(node)) return node.map(withoutReasons);

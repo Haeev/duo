@@ -12,6 +12,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { NOTES, stripNotes } from '../outils/notes-de-production';
 import { BuildingManifestSchema } from '../src/donnees/schemas/batiment';
 import { loadContent } from '../src/donnees/charger';
+import { plansOf } from '../src/interface/carnet/plan';
 import { DecorManifestSchema } from '../src/rendu/lieu/decors-manifeste';
 import { hautefonteFiles } from './aides-hautefonte';
 
@@ -59,9 +60,13 @@ describe('notes de production', () => {
         stripNotes(`/donnees/${file}`, JSON.stringify(data)) ?? data,
       ]),
     );
-    const maps = Object.keys(files).filter((f) => /^lieux\/[^/]+\/(carte|interieurs\/)/.test(f));
+    const maps = Object.keys(files).filter((f) =>
+      /^lieux\/[^/]+\/((carte|plan)\.json|interieurs\/)/.test(f),
+    );
     expect(maps.some((f) => f.includes('/hautefonte/interieurs/'))).toBe(true);
     for (const file of maps) expect(JSON.stringify(light[file]), file).not.toContain('"pourquoi":');
+    expect(plansOf(files).aubrune).toBeDefined();
+    expect(plansOf(light)).toEqual(plansOf(files));
     const whole = loadContent(files);
     const played = loadContent(light);
     const bare = (map: unknown): unknown =>
@@ -123,14 +128,15 @@ describe('vraie fabrication', () => {
       .filter((name) => name.endsWith('.js') || name.endsWith('.css'))
       .map((name) => readFileSync(path.join(out, 'assets', name), 'utf8'))
       .join('\n');
-    expect(code).not.toMatch(/data:[\w/.+-]+;base64,[A-Za-z0-9+/=]{64}/);
+    expect(/data:[\w/.+-]+;base64,[A-Za-z0-9+/=]{64}/.exec(code)?.[0] ?? null).toBeNull();
     const note = (
       JSON.parse(readFileSync(DECORS, 'utf8')) as {
         models: Record<string, { pourquoi?: string }>;
       }
     ).models['advertising-column']?.pourquoi;
     expect(note?.length).toBeGreaterThan(20);
-    expect(code).not.toContain(note);
+    // En booléen: un échec n'imprime pas toute la fabrication.
+    expect(code.includes(note ?? ''), 'note de décor').toBe(false);
     const aubrune = readFileSync(
       path.join(PKG, 'donnees', 'lieux', 'aubrune', 'carte.json'),
       'utf8',
@@ -139,7 +145,7 @@ describe('vraie fabrication', () => {
       .map((object) => object.pourquoi ?? '')
       .find((text) => /^[a-z ]{20,}/.test(text));
     expect(reason).toBeDefined();
-    expect(code).not.toContain(reason);
+    expect(code.includes(reason ?? ''), 'pourquoi de la carte').toBe(false);
     expect(NOTES.flatMap((entry) => entry.fields)).not.toContain('triangles');
   });
 
