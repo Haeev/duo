@@ -58,6 +58,24 @@ test('l’autre joueur relit au carnet la conversation qu’il a manquée', asyn
   await expect(guest.game().locator('.lpl-ui .notice')).toContainText('À relire au carnet');
   await expect(host.game().locator('.lpl-ui .notice')).not.toContainText('Étape franchie');
 
+  // Caché par un écran, l'avis garde son temps (CK01). Les vraies feuilles de style décident: on
+  // pose ici le fond des écrans pleins (celui des archives n'est pas chargé dans ce lieu) et la
+  // règle du mode déco, plus longtemps qu'il ne dure.
+  const notice = guest.game().locator('.lpl-ui .notice');
+  for (const screen of ['lpl-ed', 'lpl-coop', 'fin', 'deco']) {
+    await guest.game().evaluate((name) => {
+      const cover = document.createElement(name === 'deco' ? 'style' : 'div');
+      if (name === 'deco') cover.textContent = '.lpl-ui .notice { visibility: hidden !important }';
+      cover.className = name;
+      cover.id = 'cache-essai';
+      document.querySelector('.lpl-ui')?.append(cover);
+    }, screen);
+    await guest.page.waitForTimeout(3000);
+    await guest.game().evaluate(() => document.getElementById('cache-essai')?.remove());
+  }
+  await expect(notice, 'l’avis attendait').toBeVisible();
+  await expect(notice, 'puis son temps court').toBeHidden({ timeout: 30_000 });
+
   await guest.press('KeyC');
   const book = guest.game().locator('.lpl-ui .carnet');
   await expect(book).toBeVisible();

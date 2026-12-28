@@ -170,7 +170,7 @@ describe('ligne « Étape franchie »', () => {
     const frame = async (): Promise<string | null> => {
       const line = lines.frame(sim.world, 1);
       await vi.dynamicImportSettled();
-      return line?.text ?? null;
+      return line?.text() ?? null;
     };
     expect(await frame()).toBeNull();
     // Échec: pas de nouvel essai à chaque image, un seul plus tard.

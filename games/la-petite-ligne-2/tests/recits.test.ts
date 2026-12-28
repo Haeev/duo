@@ -2,7 +2,7 @@
 // un seul joueur se relit chez l'autre au carnet, comme les scènes; rien n'est imposé aux deux.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createStoryReader } from '../src/interface/carnet/recits';
-import { stepLine } from '../src/interface/etape-franchie';
+import { announceStory, stepLine } from '../src/interface/etape-franchie';
 import { createNotebook } from '../src/interface/carnet';
 import { azertyLabel } from '../src/interface/index';
 import type { PlayerIndex } from '../src/donnees/schemas/communs';
@@ -12,6 +12,7 @@ import type { Intent } from '../src/simulation/noyau/entrees';
 import type { Sim } from '../src/simulation/noyau/pas';
 import { missedBy, toldLines, toldStories, type ToldLine } from '../src/simulation/quetes/recits';
 import { remember } from '../src/simulation/regles/memoire';
+import { giveItem } from '../src/simulation/sac/actions';
 import { AUBRUNE, afterStory, aubruneContent, placeOf } from './aides-fetes';
 import { installDom } from './aides-dom';
 import { act, contextOf, wait } from './aides-l3';
@@ -209,6 +210,46 @@ describe('C43: ce qui a été raconté se relit au carnet', () => {
     expect(story?.heard).toEqual([false, false]);
   });
 
+  it('l’un demande, l’autre remet l’œuf: le récit est à celui qui l’a remis (CR03)', () => {
+    for (const giver of [0, 1] as const) {
+      const asker: PlayerIndex = giver === 0 ? 1 : 0;
+      const sim = afterStory(content, []);
+      const quest = sim.world.progress.quests['la-minute-d-ecart'];
+      const step = placeOf(content)
+        .quests['la-minute-d-ecart']?.chapters.flatMap((c) => c.steps)
+        .find((s) => s.done.some((c) => c.type === 'deliver' && c.villager === 'marthe'));
+      const wanted = step?.done.find((c) => c.type === 'deliver');
+      if (quest?.passed === undefined || step === undefined || wanted === undefined)
+        throw new Error('étape');
+      quest.done = false;
+      quest.passed = quest.passed.filter((s) => s !== step.id);
+      for (const e of step.onStart)
+        if (e.type === 'remember') remember(contextOf(sim), e.key, e.value, 'duo');
+      const dialogue = placeOf(content).dialogues.find((d) => d.id === 'marthe-oeuf');
+      const open = (player: PlayerIndex): void => {
+        expect(startTalk(contextOf(sim), player, 'marthe', dialogue)).toBe(true);
+        wait(sim, 0.4);
+        act(sim, player, { type: 'talk_close' });
+        wait(sim, 0.4);
+      };
+      const told = () =>
+        toldStories(sim.world, content, 'la-minute-d-ecart').find((s) => s.id === 'marthe-oeuf');
+      open(asker);
+      expect(quest.passed).not.toContain(step.id);
+      expect(giveItem(contextOf(sim), giver, wanted.item, wanted.count)).toBe(wanted.count);
+      open(giver);
+      expect(quest.passed).toContain(step.id);
+      expect(told()?.heard).toEqual([giver === 0, giver === 1]);
+      const line = stepLine(sim.world, content, asker, {
+        type: 'quest_step_done',
+        quest: 'la-minute-d-ecart',
+        step: step.id,
+        by: giver,
+      });
+      expect(line?.text).toContain('À relire au carnet');
+    }
+  });
+
   it('au retour d’une fête, le vote relu est celui de la première année', () => {
     const sim = afterStory(content, []);
     for (const [quest, dialogue] of [
@@ -314,6 +355,9 @@ describe('C43: ce qui a été raconté se relit au carnet', () => {
       by: 0,
     });
     expect(told?.text).toContain('À relire');
+    const missedStory = told?.story ?? null;
+    if (missedStory === null) throw new Error('récit à relire');
+    announceStory(missedStory);
     // À peine ouvert, il n'est pas compté comme relu.
     expect(open(200)).toBe('talk:honorine-confidence');
     expect(missed()).toBe(3);

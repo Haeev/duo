@@ -22,7 +22,7 @@ import { evaluateAll } from '../regles/conditions';
 import { recall } from '../regles/memoire';
 import { beforeDecision, decisionTaken, previousDecision } from './decisions';
 import { sceneSeenOn } from './faits';
-import { storyReadKey } from './index';
+import { handedKey, storyReadKey } from './index';
 import { findQuest } from './moteur';
 
 /** Un récit de la suite: une conversation ou une scène, dans l'ordre des étapes franchies. */
@@ -88,18 +88,22 @@ function heardBy(
 }
 
 /**
- * À qui le récit a été dit. Une livraison ouverte par les deux: l'un a pu n'entendre que la
- * demande, et le moteur ne retient pas qui a remis l'objet. On ne l'attribue alors à personne.
+ * À qui le récit a été dit. Une livraison ouverte par les deux: l'un n'a entendu que la demande,
+ * le récit est à celui qui a remis l'objet. Une partie d'avant ce souvenir ne le dit pas: on ne
+ * l'attribue alors à personne.
  */
 function toldTo(
   world: ReadonlyWorld,
   place: string,
+  quest: string,
   step: QuestStepDef,
   dialogue: DialogueDef,
 ): readonly [boolean, boolean] {
   const heard = heardBy(world, place, dialogue);
   const delivery = step.done.some((c) => c.type === 'deliver' && c.villager === dialogue.villager);
-  return delivery && heard[0] && heard[1] ? [false, false] : heard;
+  if (!delivery || !heard[0] || !heard[1]) return heard;
+  const by = recall(world, handedKey(quest, step.id))?.by;
+  return [by === 0, by === 1];
 }
 
 function stepTalks(
@@ -153,7 +157,7 @@ export function toldStories(world: ReadonlyWorld, content: Content, quest: strin
         kind: 'talk',
         id: d.id,
         title: place.villagers.find((v) => v.id === d.villager)?.name ?? d.villager,
-        heard: toldTo(world, found.place, step, d),
+        heard: toldTo(world, found.place, quest, step, d),
       });
     for (const s of stepScenes(world, place, step))
       add({ ...at, kind: 'scene', id: s.id, title: s.title, heard: [true, true] });
@@ -163,21 +167,9 @@ export function toldStories(world: ReadonlyWorld, content: Content, quest: strin
 
 /**
  * Ce joueur l'a relu au carnet: retenu dans la partie (`story_read`), donc d'une séance à l'autre.
- * La conversation d'une fête se rejoue chaque année: il faut l'avoir relue depuis.
  */
-export function readBy(
-  world: ReadonlyWorld,
-  content: Content,
-  story: ToldStory,
-  player: PlayerIndex,
-): boolean {
-  const read = recall(world, storyReadKey(story.place, story.id, player));
-  const dialogue = content.places[story.place]?.dialogues.find((d) => d.id === story.id);
-  if (read === null || dialogue === undefined) return false;
-  if (!dialogue.when.some((c) => c.type === 'event_is')) return true;
-  const other: PlayerIndex = player === 0 ? 1 : 0;
-  const key = dialogue.once === null ? heardKey : onceKey;
-  return read.day >= (recall(world, key(story.place, dialogue, other))?.day ?? 0);
+export function readBy(world: ReadonlyWorld, story: ToldStory, player: PlayerIndex): boolean {
+  return recall(world, storyReadKey(story.place, story.id, player)) !== null;
 }
 
 /** Ce joueur ne l'a pas entendu, l'autre oui. */
