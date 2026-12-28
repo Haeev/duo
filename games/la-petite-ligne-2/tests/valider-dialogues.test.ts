@@ -42,6 +42,16 @@ describe('contrôle des dialogues au chargement', () => {
     ).toContain('odette-graines (don-repetable)');
   });
 
+  it('accepte une paie qui revient à intervalle: son fait daté la referme', () => {
+    expect(
+      problems((d) => {
+        const seeds = d('odette-graines');
+        seeds.when.pop();
+        seeds.when.push({ type: 'days_since', key: 'aubrune.acte1.graines-recues', atLeast: 7 });
+      }),
+    ).toBe('');
+  });
+
   it('refuse un don dans une conversation que l’étape franchit d’elle-même', () => {
     expect(
       problems((d) => {

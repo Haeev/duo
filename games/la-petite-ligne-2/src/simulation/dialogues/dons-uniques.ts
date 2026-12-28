@@ -13,10 +13,17 @@ export function givesSomething(effects: readonly Effect[]): boolean {
   );
 }
 
-/** Cette condition devient fausse dès que l'effet a écrit son fait (`not remembered`, `not days_since`). */
+/**
+ * Cette condition devient fausse dès que l'effet a écrit son fait: `not remembered`, `not
+ * days_since`, ou `days_since` au moins un jour après (la paie de chaque semaine).
+ */
 export function guardsAgainst(condition: Condition, effect: Effect): boolean {
-  if (condition.type !== 'not') return false;
   if (effect.type !== 'remember' && effect.type !== 'bump') return false;
+  if (condition.type === 'days_since')
+    return (
+      condition.key === effect.key && condition.of === effect.of && (condition.atLeast ?? 0) >= 1
+    );
+  if (condition.type !== 'not') return false;
   const { condition: inner } = condition;
   if (inner.type !== 'remembered' && inner.type !== 'days_since') return false;
   if (inner.key !== effect.key || inner.of !== effect.of) return false;
