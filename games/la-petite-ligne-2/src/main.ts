@@ -10,9 +10,7 @@ import { loadContent } from './donnees/charger';
 import { createPlaceLoader } from './donnees/lieux-a-la-demande';
 import { lotPlaces, placeFiles } from './donnees/lots';
 import { createControls } from './entrees/commandes';
-import { drawTestMarkers } from './entrees/repere-essai';
 import { showNetAlert } from './plateforme/alerte-reseau';
-import { drawBaseScreen } from './plateforme/ecran-socle';
 import { createInterface } from './interface/index';
 import { loadPlacePortraits, loadStartPortraits } from './interface/portrait';
 import { createRenderer, gameDecorModels } from './rendu/index';
@@ -99,6 +97,14 @@ const renderer = createRenderer({
   skittles,
 });
 if (renderer === null) duo.log.warn('WebGL2 indisponible: plan 2D de repli');
+/** Plan 2D du socle et ses repères: un lot lu seulement sans WebGL2. */
+const fallback =
+  renderer !== null
+    ? null
+    : await Promise.all([
+        import('./plateforme/ecran-socle'),
+        import('./entrees/repere-essai'),
+      ]).then(([base, markers]) => ({ ...base, ...markers }));
 // Son et musique: nés des événements de l'hôte et de l'état, entendus chez les deux joueurs.
 const sound = createGameAudio({
   audio: duo.audio,
@@ -268,8 +274,8 @@ duo.loop.start({
     }
     // L'image lit l'état à afficher (interpolé et prédit chez l'invité), pas l'état logique.
     shown.alpha = frame.alpha;
-    drawBaseScreen(canvas, shown, colors);
-    drawTestMarkers(canvas, shown, colors);
+    fallback?.drawBaseScreen(canvas, shown, colors);
+    fallback?.drawTestMarkers(canvas, shown, colors);
   },
 });
 
