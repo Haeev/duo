@@ -9342,6 +9342,192 @@
     "vitre": 4
    }
   },
+  "tram-city-motor": {
+   "bottom": 0.0,
+   "budget": 1500,
+   "family": "vehicule",
+   "file": "ville-tramway.glb",
+   "light": {
+    "at": [
+     0.0,
+     2.1,
+     0.0
+    ],
+    "gain": 0.55,
+    "radius": 4.5
+   },
+   "nodes": {
+    "girouette-a": {
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "girouette-b": {
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "marchepied-droite": {
+     "axe": "x",
+     "course": -0.7,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "marchepied-gauche": {
+     "axe": "x",
+     "course": 0.7,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "numero-7": {
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "pantographe": {
+     "axe": "y",
+     "hauteur": 1.0,
+     "pivot": [
+      0.0,
+      3.05,
+      0.0
+     ]
+    },
+    "portes-droite": {
+     "axe": "z",
+     "course": -0.8,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "portes-gauche": {
+     "axe": "z",
+     "course": -0.8,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "pourquoi": "motrice de tête du tramway d'Hautefonte, celle qui roule dans la rue (6,60 m de tampon à tampon, caisse de 2,30 m, plancher à 0,55 m): cabine vitrée en trois pans à l'avant, girouette de ligne (A ou B), numéro 7 que le jeu peut cacher, deux portières par flanc, archet au toit",
+   "size": {
+    "d": 6.6,
+    "h": 4.05,
+    "w": 2.44
+   },
+   "source": "tramway-ville",
+   "triangles": 1498,
+   "trianglesParMateriau": {
+    "bois": 88,
+    "flamme": 12,
+    "metal": 1344,
+    "vitrage": 48,
+    "vitre": 6
+   }
+  },
+  "tram-city-trailer": {
+   "bottom": 0.0,
+   "budget": 1300,
+   "family": "vehicule",
+   "file": "ville-tramway.glb",
+   "light": {
+    "at": [
+     0.0,
+     2.1,
+     0.0
+    ],
+    "gain": 0.55,
+    "radius": 4.5
+   },
+   "nodes": {
+    "marchepied-droite": {
+     "axe": "x",
+     "course": -0.7,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "marchepied-gauche": {
+     "axe": "x",
+     "course": 0.7,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "portes-droite": {
+     "axe": "z",
+     "course": -0.8,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "portes-gauche": {
+     "axe": "z",
+     "course": -0.8,
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "pourquoi": "caisse de queue de la rame: mêmes mesures et mêmes portières que la motrice; poste de conduite et feux à l'arrière, car la rame rebrousse au bout de la ligne",
+   "size": {
+    "d": 6.6,
+    "h": 3.05,
+    "w": 2.44
+   },
+   "source": "tramway-ville",
+   "triangles": 1298,
+   "trianglesParMateriau": {
+    "bois": 88,
+    "flamme": 20,
+    "metal": 1138,
+    "vitrage": 46,
+    "vitre": 6
+   }
+  },
+  "tram-depot-door": {
+   "bottom": 0.0,
+   "budget": 200,
+   "family": "mobilier",
+   "file": "ville-tramway.glb",
+   "pourquoi": "porte cochère du dépôt, ouverte: les rames y rentrent; deux vantaux de bois vert roulés de chaque côté, à plat contre la façade de brique, sous leur rail",
+   "size": {
+    "d": 0.2,
+    "h": 4.5,
+    "w": 7.2
+   },
+   "source": "tramway-ville",
+   "triangles": 136,
+   "trianglesParMateriau": {
+    "bardage": 16,
+    "bois": 32,
+    "metal": 80,
+    "vitre": 8
+   }
+  },
   "tram-motor-car": {
    "bottom": 0.02,
    "budget": 900,
@@ -9360,6 +9546,25 @@
     "flamme": 10,
     "metal": 339,
     "vitrage": 16
+   }
+  },
+  "tram-portal": {
+   "bottom": 0.0,
+   "budget": 260,
+   "family": "mobilier",
+   "file": "ville-tramway.glb",
+   "pourquoi": "tête de la rampe couverte d'où sort le tram: arche de pierre grise de 3,10 x 3,85 m sur un fond de tunnel, adossée au mur; un module par voie, côte à côte à 4 m d'entraxe",
+   "size": {
+    "d": 0.6,
+    "h": 4.6,
+    "w": 4.0
+   },
+   "source": "tramway-ville",
+   "triangles": 233,
+   "trianglesParMateriau": {
+    "flamme": 12,
+    "metal": 49,
+    "pierre": 172
    }
   },
   "tram-shelter": {
