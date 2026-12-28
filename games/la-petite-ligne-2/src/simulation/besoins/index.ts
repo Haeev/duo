@@ -11,6 +11,7 @@ import type { GameSystem, SimContext } from '../noyau/systemes';
 import { stackAt, takeOne } from '../sac/inventaire';
 import { applyFoodStamina, stepStamina, type StaminaPosture } from './endurance';
 import { clampGauge, decayFor, modifiersOf, neutralModifiers, tierFor } from './jauges';
+import { eatFrom } from './manger';
 import { expireMealPerks, shareSpecialMeal } from './repas';
 import { expireScents } from './parfum';
 import type { SlotRef } from '../sac/cases';
@@ -130,19 +131,7 @@ function onIntent(sim: SimContext, player: PlayerIndex, intent: Intent): void {
     serveMeal(sim, player, intent.from, intent.target);
     return;
   }
-  if (intent.type !== 'eat') return;
-  const state = sim.world.players[player];
-  const stack = stackAt(state, intent.from);
-  const food = stack === null ? null : (sim.content.items[stack.item]?.food ?? null);
-  if (stack === null || food === null) {
-    sim.emit({ type: 'refused', player, reason: 'not-edible', target: null });
-    return;
-  }
-  takeOne(state, intent.from);
-  relieveNeed(sim, player, 'hunger', food.hunger);
-  if (food.stamina !== undefined) applyFoodStamina(sim, player, food.stamina);
-  sim.touch('players');
-  sim.emit({ type: 'ate', player, item: stack.item });
+  if (intent.type === 'eat') eatFrom(sim, player, intent.from);
 }
 
 export const needsSystem: GameSystem = {

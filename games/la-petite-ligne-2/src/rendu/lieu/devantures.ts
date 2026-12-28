@@ -184,8 +184,12 @@ export interface ShopFace {
   readonly uy: number;
   readonly nx: number;
   readonly ny: number;
-  /** Travées de chaque lot, et largeur d'une travée (m). */
-  readonly lots: readonly { readonly bays: number; readonly bay: number }[];
+  /** Travées de chaque lot, largeur d'une travée (m), ou celle de chacune si elles diffèrent. */
+  readonly lots: readonly {
+    readonly bays: number;
+    readonly bay: number;
+    readonly widths?: readonly number[];
+  }[];
   /** Place de la porte de l'immeuble le long de la face (m), négative si elle est ailleurs. */
   readonly door: number;
 }
@@ -207,14 +211,15 @@ export function assignShops(
   let at = 0;
   for (const lot of face.lots)
     for (let b = 0; b < lot.bays; b++) {
-      const mid = at + lot.bay / 2;
+      const wide = lot.widths?.[b] ?? lot.bay;
+      const mid = at + wide / 2;
       spots.push({
         x: face.x + face.ux * mid,
         y: face.y + face.uy * mid,
         from: at,
-        to: at + lot.bay,
+        to: at + wide,
       });
-      at += lot.bay;
+      at += wide;
     }
   const rank = new Map(kinds.map((k, i) => [k.id, i] as const));
   const codes: (number | null)[] = spots.map((p) =>
@@ -230,7 +235,7 @@ export function assignShops(
       if (along < 0 || along >= at) continue;
       let best = -1;
       // Au plus à une travée et demie: la travée d'à côté si le meuble est devant une porte.
-      let gap = 1.5 * face.lots.reduce((w, lot) => Math.max(w, lot.bay), 0);
+      let gap = 1.5 * spots.reduce((w, p) => Math.max(w, p.to - p.from), 0);
       spots.forEach((p, i) => {
         if (codes[i] === ENTRY_CODE) return;
         const d = Math.abs((p.from + p.to) / 2 - along);

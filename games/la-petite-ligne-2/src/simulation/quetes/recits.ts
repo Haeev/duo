@@ -1,0 +1,327 @@
+/**
+ * Ce que l'histoire a déjà raconté, à relire au carnet (cahier 4.10 et CA-32): les conversations
+ * d'une suite, entendues par un seul des deux joueurs, et ses scènes. Rien n'est écrit dans l'état:
+ * tout se déduit des étapes franchies, des faits « entendu » et des fiches, donc une partie d'avant
+ * cette page s'y retrouve entière, chez l'hôte comme chez l'invité.
+ *
+ * Le chemin pris dans une conversation n'est pas retenu par le moteur. Un objet que l'étape a fait
+ * remettre l'a été: on relit la remise, jamais une variante qui dépendrait des poches de qui lit. Une décision à deux et un
+ * choix qui a laissé un fait se relisent tels qu'ils ont été tranchés; les autres questions au
+ * choix (deux façons de répondre qui se rejoignent) se montrent toutes, chacune avec sa réponse.
+ */
+import type { Content, PlaceContent } from '../../donnees/charger';
+import type { PlayerIndex } from '../../donnees/schemas/communs';
+import type { DialogueDef, DialogueNode } from '../../donnees/schemas/dialogue';
+import type { Condition } from '../../donnees/schemas/regles';
+import type { QuestStepDef } from '../../donnees/schemas/quete';
+import type { SceneDef } from '../../donnees/schemas/scene';
+import type { ReadonlyWorld } from '../../etat/monde';
+import { agreeFor } from '../dialogues/accords';
+import { heardKey, onceKey } from '../dialogues/conversation';
+import { evaluateAll } from '../regles/conditions';
+import { recall } from '../regles/memoire';
+import { decisionTaken, previousDecision } from './decisions';
+import { sceneSeenOn } from './faits';
+import { findQuest } from './moteur';
+
+/** Un récit de la suite: une conversation ou une scène, dans l'ordre des étapes franchies. */
+export interface ToldStory {
+  readonly kind: 'talk' | 'scene';
+  /** Identifiant du dialogue ou de la scène. */
+  readonly id: string;
+  readonly place: string;
+  readonly quest: string;
+  /** Étape franchie à laquelle il tient. */
+  readonly step: string;
+  /** L'habitant de la conversation, ou le titre de la scène. */
+  readonly title: string;
+  /** Qui l'a entendu; les deux à faux: une partie d'avant ce suivi ne le dit pas. */
+  readonly heard: readonly [boolean, boolean];
+}
+
+export type ToldLine =
+  /** `speaker`: nom affiché; `player`: un joueur (lequel: `heard` du récit); `null`: le récit. */
+  | {
+      readonly kind: 'line';
+      readonly speaker: { readonly name: string } | 'player' | null;
+      readonly text: string;
+    }
+  /** Questions au choix, chacune avec ce qu'elle fait dire. */
+  | {
+      readonly kind: 'choice';
+      readonly options: readonly { readonly text: string; readonly lines: readonly ToldLine[] }[];
+    };
+
+/** Faits qu'une étape écrit en s'ouvrant: ce que lisent ses dialogues et ses scènes. */
+function opens(
+  step: QuestStepDef,
+  when: readonly { readonly type: string; readonly key?: unknown; readonly equals?: unknown }[],
+): boolean {
+  return step.onStart.some(
+    (e) =>
+      e.type === 'remember' &&
+      when.some((c) => c.type === 'remembered' && c.key === e.key && c.equals === e.value),
+  );
+}
+
+function offers(dialogue: DialogueDef, decision: string): boolean {
+  return Object.values(dialogue.nodes).some(
+    (n) =>
+      n.kind === 'choice' &&
+      n.options.some((o) => o.effects.some((e) => e.type === 'choose' && e.decision === decision)),
+  );
+}
+
+/** Qui a entendu ce dialogue, d'après les faits du moteur de conversation. */
+function heardBy(
+  world: ReadonlyWorld,
+  place: string,
+  dialogue: DialogueDef,
+): readonly [boolean, boolean] {
+  const by = (player: PlayerIndex): boolean => {
+    if (dialogue.once === null) return recall(world, heardKey(place, dialogue, player)) !== null;
+    const fact = recall(world, onceKey(place, dialogue, player));
+    return fact !== null && (dialogue.once === 'player' || fact.by === player);
+  };
+  return [by(0), by(1)];
+}
+
+function stepTalks(
+  world: ReadonlyWorld,
+  place: PlaceContent,
+  step: QuestStepDef,
+): readonly DialogueDef[] {
+  const awaited = new Set(step.done.flatMap((c) => (c.type === 'talked' ? [c.dialogue] : [])));
+  const decision = step.decision?.id;
+  return place.dialogues.filter((d) => {
+    // L'étape l'attendait: il a été joué, même si aucun fait ne dit par qui.
+    if (awaited.has(d.id)) return true;
+    if (!opens(step, d.when) && (decision === undefined || !offers(d, decision))) return false;
+    return heardBy(world, place.def.id, d).includes(true);
+  });
+}
+
+function stepScenes(
+  world: ReadonlyWorld,
+  place: PlaceContent,
+  step: QuestStepDef,
+): readonly SceneDef[] {
+  const named = new Set([
+    ...step.done.flatMap((c) => (c.type === 'scene_seen' ? [c.scene] : [])),
+    ...[...step.onStart, ...step.onDone].flatMap((e) => (e.type === 'play_scene' ? [e.scene] : [])),
+  ]);
+  return Object.values(place.scenes).filter(
+    (s) =>
+      (named.has(s.id) || opens(step, s.trigger?.when ?? [])) &&
+      sceneSeenOn(world, place.def.id, s.id) !== null,
+  );
+}
+
+/** Les récits d'une suite, dans l'ordre de ses étapes; seulement ceux des étapes franchies. */
+export function toldStories(world: ReadonlyWorld, content: Content, quest: string): ToldStory[] {
+  const passed = world.progress.quests[quest]?.passed ?? [];
+  const found = findQuest(content, quest);
+  const place = found === null ? undefined : content.places[found.place];
+  if (found === null || place === undefined) return [];
+  const out = new Map<string, ToldStory>();
+  const add = (story: ToldStory): void => {
+    const key = `${story.kind}:${story.id}`;
+    if (!out.has(key)) out.set(key, story);
+  };
+  for (const step of found.line.chapters.flatMap((c) => c.steps)) {
+    if (!passed.includes(step.id)) continue;
+    const at = { place: found.place, quest, step: step.id };
+    for (const d of stepTalks(world, place, step))
+      add({
+        ...at,
+        kind: 'talk',
+        id: d.id,
+        title: place.villagers.find((v) => v.id === d.villager)?.name ?? d.villager,
+        heard: heardBy(world, found.place, d),
+      });
+    for (const s of stepScenes(world, place, step))
+      add({ ...at, kind: 'scene', id: s.id, title: s.title, heard: [true, true] });
+  }
+  return [...out.values()];
+}
+
+/** Ce joueur ne l'a pas entendu, l'autre oui. */
+export function missedBy(story: ToldStory, player: PlayerIndex): boolean {
+  return !story.heard[player] && story.heard[player === 0 ? 1 : 0];
+}
+
+/** Le texte entier d'un récit, accordé pour le joueur qui lit. */
+export function toldLines(
+  world: ReadonlyWorld,
+  content: Content,
+  player: PlayerIndex,
+  story: ToldStory,
+): readonly ToldLine[] {
+  const place = content.places[story.place];
+  if (place === undefined) return [];
+  const nameOf = (id: string): string => place.villagers.find((v) => v.id === id)?.name ?? id;
+  if (story.kind === 'scene') {
+    const scene = place.scenes[story.id];
+    return (scene?.beats ?? []).flatMap((beat): ToldLine[] => {
+      if (beat.do !== 'say') return [];
+      const role = beat.who === 'a' || beat.who === 'b' ? beat.who : null;
+      const name = role === null ? nameOf(beat.who) : (scene?.roles?.[role] ?? null);
+      return [
+        {
+          kind: 'line',
+          speaker: beat.who === 'narrator' || name === null ? null : { name },
+          text: agreeFor(world, player, beat.text),
+        },
+      ];
+    });
+  }
+  const dialogue = place.dialogues.find((d) => d.id === story.id);
+  if (dialogue === undefined) return [];
+  const step = findQuest(content, story.quest)
+    ?.line.chapters.flatMap((c) => c.steps)
+    .find((s) => s.id === story.step);
+  const delivered = new Set(
+    (step?.done ?? []).flatMap((c) => (c.type === 'deliver' ? [c.item] : [])),
+  );
+  return dialogueLines(world, content, player, dialogue, nameOf, {
+    delivered,
+    // Celui qui a parlé, pas celui qui lit: le texte est le même pour les deux.
+    actor: story.heard[1] && !story.heard[0] ? 1 : 0,
+  });
+}
+
+/** Nœuds qui suivent celui-ci, tous les cas confondus. */
+function nexts(node: DialogueNode): (string | null)[] {
+  if (node.kind === 'choice') return node.options.map((o) => o.next);
+  if (node.kind === 'branch') return [...node.cases.map((c) => c.next), node.otherwise];
+  return [node.next];
+}
+
+/** Ce qu'on sait du moment où la conversation s'est dite, le présent ne le disant plus. */
+interface ToldAt {
+  /** Objets que l'étape a fait remettre: ils étaient dans les poches, ils n'y sont plus. */
+  readonly delivered: ReadonlySet<string>;
+  readonly actor: PlayerIndex;
+}
+
+function dialogueLines(
+  world: ReadonlyWorld,
+  content: Content,
+  player: PlayerIndex,
+  dialogue: DialogueDef,
+  nameOf: (id: string) => string,
+  at: ToldAt,
+): ToldLine[] {
+  const { nodes } = dialogue;
+  const say = (text: string): string => agreeFor(world, player, text);
+
+  /** Nœuds atteints depuis `from`, le plus proche d'abord. */
+  function reached(from: string | null): readonly string[] {
+    const seen = from === null ? [] : [from];
+    for (const id of seen) {
+      const node = nodes[id];
+      if (node === undefined) continue;
+      for (const next of nexts(node)) if (next !== null && !seen.includes(next)) seen.push(next);
+    }
+    return seen;
+  }
+
+  /** Le nœud de fin convenu des fiches: une branche qui n'y mène pas n'a pas conclu. */
+  const concludes = (from: string | null): boolean => reached(from).includes('fin');
+
+  /** La décision telle qu'elle a été prise, même rouverte depuis (une fête, l'an suivant). */
+  const decided = (decision: string): string | null =>
+    decisionTaken(world, decision) ?? previousDecision(world, decision);
+
+  /**
+   * La condition telle qu'elle était quand la conversation a conclu l'étape. Rien ne se lit dans
+   * les poches du présent. Une décision se relit prise: qui l'a conclue avait déjà le choix de
+   * l'autre, et l'an dernier n'existe pas pour celle qui attend d'être reprise.
+   */
+  function held(c: Condition): boolean {
+    if (c.type === 'not') return !held(c.condition);
+    if (c.type === 'all') return c.conditions.every(held);
+    if (c.type === 'any') return c.conditions.some(held);
+    if (c.type === 'item_in_bag') return at.delivered.has(c.item);
+    if (c.type !== 'decision_is') return now(c);
+    const option = decided(c.decision);
+    if (c.state === 'split') return false;
+    if (c.state === 'last') return decisionTaken(world, c.decision) !== null && now(c);
+    if (option === null) return now(c);
+    return c.option === undefined || c.option === option;
+  }
+
+  const now = (c: Condition): boolean => evaluateAll({ world, content, actor: at.actor }, [c]);
+  const holds = (when: readonly Condition[]): boolean => when.every(held);
+
+  /** L'option contredit ce que la partie a retenu (décision prise, fait écrit). */
+  function contradicted(option: Extract<DialogueNode, { kind: 'choice' }>['options'][number]) {
+    return option.effects.some((e) => {
+      if (e.type === 'choose') {
+        const taken = decided(e.decision);
+        return taken !== null && taken !== e.option;
+      }
+      if (e.type !== 'remember' || e.of !== undefined) return false;
+      const fact = recall(world, e.key);
+      return fact !== null && fact.v !== e.value;
+    });
+  }
+
+  function walk(from: string | null, until: string | null, seen: Set<string>): ToldLine[] {
+    const out: ToldLine[] = [];
+    let id = from;
+    while (id !== null && id !== until && !seen.has(id)) {
+      seen.add(id);
+      const node: DialogueNode | undefined = nodes[id];
+      if (node === undefined) break;
+      // Une fin existe encore devant: on n'emprunte pas une branche qui l'aurait manquée.
+      const onward = nexts(node).some(concludes);
+      const leads = (next: string | null): boolean => !onward || concludes(next);
+      switch (node.kind) {
+        case 'line':
+          out.push({
+            kind: 'line',
+            speaker: node.speaker === 'player' ? 'player' : { name: nameOf(node.speaker) },
+            text: say(node.text),
+          });
+          id = node.next;
+          break;
+        case 'effects':
+          id = node.next;
+          break;
+        case 'branch': {
+          const real = node.cases.find((c) => holds(c.when))?.next ?? node.otherwise;
+          id = leads(real) ? real : (nexts(node).find(leads) ?? real);
+          break;
+        }
+        case 'choice': {
+          const possible = node.options.filter((o) => leads(o.next));
+          const kept = possible.filter((o) => !contradicted(o));
+          const options = kept.length === 0 ? possible : kept;
+          const [first] = options;
+          if (first === undefined) return out;
+          if (options.length === 1) {
+            out.push({ kind: 'line', speaker: 'player', text: say(first.text) });
+            id = first.next;
+            break;
+          }
+          // Les réponses se rejoignent: chacune jusqu'au premier nœud commun, puis la suite.
+          const others = options.slice(1).map((o) => reached(o.next));
+          const merge = reached(first.next).find((n) => others.every((o) => o.includes(n))) ?? null;
+          out.push({
+            kind: 'choice',
+            options: options.map((o) => ({
+              text: say(o.text),
+              lines: walk(o.next, merge, new Set(seen)),
+            })),
+          });
+          id = merge;
+          break;
+        }
+      }
+    }
+    return out;
+  }
+
+  return walk(dialogue.start, null, new Set());
+}

@@ -50,6 +50,11 @@ export interface FishingOverlayOptions {
   readonly keysOf?: KeysOf;
   readonly projectToScreen?: ProjectToScreen;
   readonly keyTarget: Pick<Window, 'addEventListener' | 'removeEventListener'>;
+  /**
+   * Un écran s'est ouvert au-dessus de la pêche (menu du jeu, carnet, réplique): il a les touches,
+   * la ligne n'en lit aucune et ne garde rien d'enfoncé. Absent: jamais.
+   */
+  readonly blocked?: () => boolean;
   /** Signal sonore de l'interface (`peche-moulinet` pendant la tirée). */
   readonly onCue?: (cue: string) => void;
 }
@@ -198,6 +203,8 @@ export function createFishingOverlay(options: FishingOverlayOptions): FishingOve
   let reelCueIn = 0;
   let zoneDrawn = -1;
   const keys = { left: false, right: false, space: false };
+  /** Touches enfoncées sous un autre écran: elles ne comptent qu'une fois relâchées puis rappuyées. */
+  const swallowed = new Set<string>();
   /** À l'épuisette: couloir visé et position affichée (glisse d'un couloir à l'autre). */
   let netLane: Lane = 0;
   let netPos = 0;
@@ -205,6 +212,12 @@ export function createFishingOverlay(options: FishingOverlayOptions): FishingOve
   /** Message d'un plongeon raté ou d'un poisson parti, sur les deux écrans (s). */
   let noticeLeft = 0;
   const phaseOut: PairPhase = { kind: 'pull', side: 0, into: 0, length: 1, warn: 0 };
+
+  function releaseKeys(): void {
+    keys.left = false;
+    keys.right = false;
+    keys.space = false;
+  }
 
   function steer(): -1 | 0 | 1 {
     return keys.left === keys.right ? 0 : keys.left ? -1 : 1;
@@ -224,6 +237,17 @@ export function createFishingOverlay(options: FishingOverlayOptions): FishingOve
   const onKey = (raw: Event): void => {
     if (!(raw instanceof KeyboardEvent)) return;
     const down = raw.type === 'keydown';
+    if (!down) swallowed.delete(raw.code);
+    else if (options.blocked?.() === true) {
+      swallowed.add(raw.code);
+      releaseKeys();
+      return;
+    } else if (swallowed.has(raw.code)) {
+      // Un appui neuf (pas une répétition) compte: le relâchement a pu se perdre dans Duo, qui
+      // prend le clavier quand le menu mène à la pause ou aux réglages.
+      if (raw.repeat) return;
+      swallowed.delete(raw.code);
+    }
     const is = (action: GameAction): boolean => pad.is(action, raw.code);
     if (is('left')) keys.left = down;
     else if (is('right')) keys.right = down;
@@ -408,6 +432,7 @@ export function createFishingOverlay(options: FishingOverlayOptions): FishingOve
         }
       }
       if (noticeLeft > 0) noticeLeft -= dt;
+      if (options.blocked?.() === true) releaseKeys();
       const world = options.world();
       const me = options.local();
       // À l'épuisette d'une pêche à deux: l'eau, sans la canne.
@@ -455,9 +480,7 @@ export function createFishingOverlay(options: FishingOverlayOptions): FishingOve
     onEvent(event) {
       // Pause: le clavier passe à la plateforme, un relâchement ne nous parviendrait pas.
       if (event.type === 'session_paused') {
-        keys.left = false;
-        keys.right = false;
-        keys.space = false;
+        releaseKeys();
         return;
       }
       const me = options.local();

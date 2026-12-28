@@ -15,7 +15,13 @@ import {
 import { inkCode, KIND, LAYER } from '../encre/couches';
 import { packBays } from './devantures';
 import type { BoxItem, FacadeQuad } from './terrain-rendu';
-import { EDIFICE_SHIFT, PAINTED_KIND, STATION_SHIFT } from './reglages-immeubles';
+import {
+  CITY_SETTINGS,
+  EDIFICE_SHIFT,
+  PAINTED_KIND,
+  SHOP_SETTINGS,
+  STATION_SHIFT,
+} from './reglages-immeubles';
 
 const scratch = new Color();
 
@@ -254,27 +260,58 @@ export class GeometryBuilder {
       this.partCode = savedPart;
       return;
     }
+    /** Un morceau de la face, de `from` à `to` (m); `u`: place peinte de son bout gauche. */
+    const strip = (from: number, to: number, u = 0): void => {
+      const at = (d: number, y: number): [number, number, number] => [
+        quad.x0 + ((quad.x1 - quad.x0) * d) / length,
+        y,
+        quad.z0 + ((quad.z1 - quad.z0) * d) / length,
+      ];
+      this.quad(
+        [at(from, quad.top), at(from, bottom), at(to, bottom), at(to, quad.top)],
+        [quad.nx, 0, quad.nz],
+        [color],
+        [u, u, u + to - from, u + to - from],
+      );
+    };
+    const [opens, closes] = quad.hours ?? [SHOP_SETTINGS.night.opens, SHOP_SETTINGS.night.closes];
+    // Heures par dizaines de minutes dans la partie entière, tirage du lot sur 8 bits: 24 bits,
+    // un flottant exact.
+    const hours = Math.round(closes / 10) * 256 + Math.round(opens / 10);
     if (quad.dial !== undefined) {
       // Face de tour: cadran (hauteur du centre, rayon), largeur de la face, tirage.
       this.facadeNow = [PAINTED_KIND.tower, quad.dial.y, quad.dial.radius, quad.seed];
       this.spanNow = [0, length, 0, 0];
+      strip(0, length);
+    } else if (quad.plaque !== undefined) {
+      // Le nom se lit comme celui d'un fronton, dont on compense les marges.
+      const { margin, inset } = CITY_SETTINGS.station.fronton.band;
+      const high = quad.top - bottom + inset * 2;
+      this.facadeNow = [PAINTED_KIND.plaque, bottom - inset, high, quad.plaque.sign];
+      this.spanNow = [0, length + margin * 2, hours, 0];
+      strip(0, length, margin);
     } else {
       const shift =
         quad.station === true ? STATION_SHIFT : quad.edifice === true ? EDIFICE_SHIFT : 0;
-      this.facadeNow = [quad.variant + shift, quad.ground, quad.floor, quad.bay];
-      this.spanNow = [0, quad.door, quad.seed, packBays(quad.bays ?? [])];
+      const codes = quad.bays ?? [];
+      let from = 0;
+      let first = 0;
+      const runs = quad.runs ?? [{ bays: Math.max(1, codes.length), bay: quad.bay, door: true }];
+      runs.forEach((run, k) => {
+        const to = k === runs.length - 1 ? length : from + run.bay * run.bays;
+        const draw = Math.floor(((quad.seed + k * 0.37) % 1) * 256) / 256;
+        this.facadeNow = [quad.variant + shift, quad.ground, quad.floor, run.bay];
+        this.spanNow = [
+          0,
+          run.door && quad.door >= 0 ? quad.door - from : -1,
+          hours + draw,
+          packBays(codes.slice(first, first + run.bays)),
+        ];
+        strip(from, to);
+        from = to;
+        first += run.bays;
+      });
     }
-    this.quad(
-      [
-        [quad.x0, quad.top, quad.z0],
-        [quad.x0, bottom, quad.z0],
-        [quad.x1, bottom, quad.z1],
-        [quad.x1, quad.top, quad.z1],
-      ],
-      [quad.nx, 0, quad.nz],
-      [color],
-      [0, 0, length, length],
-    );
     this.partCode = savedPart;
   }
 
