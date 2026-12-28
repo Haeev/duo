@@ -24,7 +24,7 @@ import {
   FACADE_ROW_COUNT,
   FACADE_ROWS,
 } from '../../src/rendu/lieu/reglages-immeubles';
-import { cityShape } from '../../src/rendu/lieu/terrain-rendu';
+import { cityShape } from '../../src/rendu/lieu/immeubles-ville';
 import { fautesImmeuble, formeVille, genresDeCommerce } from '../../outils/lieu/immeubles';
 import { stripComments } from '../../outils/nouveau';
 

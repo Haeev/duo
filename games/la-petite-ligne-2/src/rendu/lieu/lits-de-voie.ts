@@ -14,8 +14,8 @@
  *
  * Données: `TRACK_BED` de `reglages-files.ts` (sortes, natures, enfoncements). Aucune voie nommée.
  */
-import { type BufferGeometry, Color } from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { BufferGeometry, Color } from 'three';
+import { joinSteps } from './etapes';
 import type { MapDef } from '../../donnees/schemas/lieu';
 import { KIND } from '../encre/couches';
 import { DECOR_MANIFEST, type DecorManifest, variantOf } from './decors-manifeste';
@@ -539,9 +539,7 @@ export function* trackBedSteps(
     yield;
   }
   if (parts.length === 0) return null;
-  const merged = mergeGeometries(parts);
-  for (const part of parts) part.dispose();
-  merged.computeBoundingBox();
-  merged.computeBoundingSphere();
+  const merged = new BufferGeometry();
+  yield* joinSteps(parts, merged);
   return merged;
 }

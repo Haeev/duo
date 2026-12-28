@@ -4,10 +4,10 @@
 import { InstancedMesh, Mesh, type Object3D } from 'three';
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { PlaceContent } from '../../src/donnees/charger';
-import { INK_SETTINGS } from '../../src/rendu/encre/reglages';
 import { Spaces } from '../../src/rendu/lieu/espaces';
 import { outdoorExits } from '../../src/rendu/lieu/sorties';
 import { openHautefonte } from '../aides-hautefonte';
+import { DECOR_CALLS, DECOR_CEILING } from './plafonds';
 import { buildPlaceView, type PlaceView } from './vue-aubrune';
 
 /** Place, parvis, rues, consigne, et les points du plan les plus chargés (relevé du 2026-12-28). */
@@ -34,12 +34,14 @@ beforeAll(async () => {
 }, 20_000);
 
 describe('Hautefonte: budget par vue', () => {
-  it('tient le budget d’Aubrune: triangles, appels et écrans calculés, hors personnages', () => {
+  it('tient les plafonds du décor: triangles, appels et écrans calculés', () => {
     const over: string[] = [];
     const screens: number[] = [];
     for (const [name, x, y] of SPOTS)
       for (const [width, minutes] of [
         [18, 735],
+        [28, 450],
+        [28, 1350],
         [28, 735],
         [28, 1080],
       ] as const) {
@@ -47,13 +49,11 @@ describe('Hautefonte: budget par vue', () => {
         const { triangles, calls } = city.count();
         screens.push(city.shaded().total);
         const at = `${name}, ${String(width)} m, ${String(minutes)}`;
-        if (triangles > INK_SETTINGS.budget.triangles) over.push(`${at}: ${String(triangles)}`);
-        // Les habitants et la foule ont le reste des appels, comme à Aubrune.
-        if (calls > INK_SETTINGS.budget.calls - 21 * 2 * 2)
-          over.push(`${at}: ${String(calls)} appels`);
+        if (triangles > (DECOR_CEILING.hautefonte ?? 0)) over.push(`${at}: ${String(triangles)}`);
+        if (calls > DECOR_CALLS) over.push(`${at}: ${String(calls)} appels`);
       }
     expect(over).toEqual([]);
-    // Le même plafond que les vues d'Aubrune (`ordre-des-sols.test.ts`).
+    // Le même plafond que les vues d'Aubrune (`budget-vues.test.ts`).
     expect(screens.reduce((a, b) => a + b, 0) / screens.length).toBeLessThan(1.7);
   });
 });
@@ -82,7 +82,7 @@ describe('Hautefonte: rien ne fige à l’arrivée ni aux portes', () => {
     const primers = (named('amorces')?.children ?? []) as Mesh[];
     const family = (mesh: Mesh): string => {
       const [material] = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
-      return `${material?.name ?? ''}:${mesh instanceof InstancedMesh ? 'i' : ''}`;
+      return `${material?.name ?? ''}:${mesh instanceof InstancedMesh ? 'i' : ''}${material?.transparent === true ? 't' : ''}`;
     };
     const ready = new Set(primers.map(family));
     const needed = new Set<string>();
@@ -93,6 +93,8 @@ describe('Hautefonte: rien ne fige à l’arrivée ni aux portes', () => {
     needed.delete('volume:');
     expect(needed).toContain('facade:');
     needed.add('crowd:i');
+    // Un immeuble effacé devant le joueur: le même matériau, transparent, un autre programme.
+    needed.add('facade:t');
     expect([...needed].filter((name) => !ready.has(name))).toEqual([]);
   });
 });
