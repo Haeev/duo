@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "tombe-a-croix",
+  "name": "Tombe à croix",
+  "model": "grave-cross",
+  "size": {
+    "w": 1,
+    "h": 2
+  },
+  "solid": true,
+  "placeable": false,
+  "series": null,
+  "pourquoi": "Une tombe du cimetière d'Aubrune, à croix de pierre: les plus anciennes.",
+  "bricks": [],
+  "placement": {
+    "family": "exterieur"
+  }
+}

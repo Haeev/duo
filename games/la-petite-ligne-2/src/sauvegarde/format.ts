@@ -49,6 +49,12 @@ function revealBothLooks(data: unknown): unknown {
 /** `MIGRATIONS[n]`: de la version `n` à `n + 1`. */
 export const MIGRATIONS: MigrationTable = { 1: revealBothLooks };
 
+/**
+ * Ce meuble en porte-t-il d'autres (une lampe sur une table) ? Il faut le contenu du jeu pour le
+ * savoir: `restoreWorld` le donne. Les données viennent du disque, pas encore validées.
+ */
+export type BearsOthers = (prop: unknown, placed: readonly unknown[]) => boolean;
+
 /** Un meuble que l'on peut ranger sans rien perdre: ni contenu, ni joueur dessus. */
 function isIdle(states: unknown): boolean {
   if (!isRecord(states)) return true;
@@ -61,9 +67,10 @@ function isIdle(states: unknown): boolean {
 /**
  * Jusqu'à la 0.24.0, rien n'arrêtait le mode déco à `PLACED_MAX` meubles: une telle partie est
  * valide, mais le schéma la refuserait entière. Les derniers posés retournent à l'inventaire du
- * logement du lieu, rien n'est perdu. Sans effet sous la limite, et ne modifie pas `data`.
+ * logement du lieu, rien n'est perdu. Un meuble qui en porte d'autres attend qu'ils soient rangés:
+ * sans lui, ils tomberaient au sol. Sans effet sous la limite, et ne modifie pas `data`.
  */
-function stowSurplus(data: unknown): unknown {
+function stowSurplus(data: unknown, bears: BearsOthers): unknown {
   if (!isRecord(data) || !isRecord(data.places)) return data;
   const places: Record<string, unknown> = { ...data.places };
   let changed = false;
@@ -81,13 +88,15 @@ function stowSurplus(data: unknown): unknown {
     const objects: Record<string, unknown> = isRecord(place.objects) ? { ...place.objects } : {};
     const placed: unknown[] = [...(place.placed as unknown[])];
     for (let i = placed.length - 1; i >= 0 && placed.length > PLACED_MAX; i--) {
-      const prop = placed[i];
+      const prop: unknown = placed[i];
       if (!isRecord(prop) || typeof prop.id !== 'string' || typeof prop.type !== 'string') continue;
-      if (held.has(prop.id) || !isIdle(objects[prop.id])) continue;
+      if (held.has(prop.id) || !isIdle(objects[prop.id]) || bears(prop, placed)) continue;
       const count = stock[prop.type];
       stock[prop.type] = (typeof count === 'number' ? count : 0) + 1;
       Reflect.deleteProperty(objects, prop.id);
       placed.splice(i, 1);
+      // Il était peut-être posé sur un meuble déjà passé: on reprend du début.
+      i = placed.length;
     }
     const housing = { ...(place.housing as object), [home[0]]: { ...home[1], stock } };
     places[id] = { ...place, placed, objects, housing };
@@ -110,6 +119,7 @@ export function readSave(
   table: MigrationTable = MIGRATIONS,
   current: number = DATA_SCHEMA,
   floor: number = STAGE_FLOOR,
+  bears: BearsOthers = () => false,
 ): ReadResult {
   const from = loaded.dataSchema;
   if (!Number.isInteger(from) || from < 1)
@@ -141,7 +151,7 @@ export function readSave(
       };
     }
   }
-  const parsed = v.safeParse(WorldSchema, stowSurplus(data));
+  const parsed = v.safeParse(WorldSchema, stowSurplus(data, bears));
   if (!parsed.success) {
     const issue = parsed.issues[0];
     return {

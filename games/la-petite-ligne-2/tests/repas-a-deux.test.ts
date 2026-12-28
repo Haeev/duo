@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Content } from '../src/donnees/charger';
 import type { PlayerIndex } from '../src/donnees/schemas/communs';
-import { waitAfter, type WaitState } from '../src/interface/cuisine/attente';
+import { dishTakesScreen, waitAfter, type WaitState } from '../src/interface/cuisine/attente';
 import { cookingOf } from '../src/simulation/cuisine/index';
 import { botAct, createMinigame } from '../src/simulation/cuisine/minijeu';
 import { partOf } from '../src/simulation/cuisine/recettes';
@@ -315,6 +315,38 @@ describe('repas à deux: celui qui attend est prévenu', () => {
     screen.hear(act(sim, 1, { type: 'cook_cancel' }));
     screen.hear(start(sim, 1, CAFE.stove, 'omelette-aux-herbes'));
     expect(screen.state()).toBe('wait');
+  });
+
+  it('la première part finie se refait par son auteur seulement: l’autre lit « pas le bon poste »', () => {
+    const sim = kitchenSim();
+    cookPart(sim, 0, CAFE.plan);
+    // Sans les légumes (DR05), puis avec (DR02): le plan n'est pas son poste.
+    expect(refusals(start(sim, 1, CAFE.plan))).toEqual(['wrong-station']);
+    give(sim, 1, 'carotte', 2);
+    give(sim, 1, 'poireau', 1);
+    expect(refusals(start(sim, 1, CAFE.plan))).toEqual(['wrong-station']);
+    expect(startedPart(start(sim, 1, CAFE.stove))).toBe(1);
+    expect(dishes(play(sim, 1))).toHaveLength(2);
+  });
+
+  it('première part relancée puis abandonnée, la seconde finie entre-temps: le plat se sert (DR04)', () => {
+    for (const leave of ['cancel', 'walk'] as const) {
+      const sim = kitchenSim();
+      cookPart(sim, 0, CAFE.plan);
+      expect(startedPart(start(sim, 0, CAFE.plan))).toBe(0);
+      cookPart(sim, 1, CAFE.stove);
+      if (leave === 'walk') Object.assign(sim.world.players[0].body, { x: 250, y: 100 });
+      const events = leave === 'walk' ? wait(sim, 1) : act(sim, 0, { type: 'cook_cancel' });
+      expect(dishes(events), leave).toHaveLength(2);
+      expect(countItem(sim.world.players[1], 'pot-au-feu')).toBe(1);
+      expect(stock(sim)).toEqual([0, 0, 0, 0]);
+    }
+  });
+
+  it('plat servi pendant une autre préparation: le mini-jeu en cours reste à l’écran (DR06)', () => {
+    expect(dishTakesScreen('omelette-aux-herbes', MEAL)).toBe(false);
+    expect(dishTakesScreen(MEAL, MEAL)).toBe(true);
+    expect(dishTakesScreen(null, MEAL)).toBe(true);
   });
 
   it('occupé à une autre recette, l’auteur d’une part oubliée garde son mini-jeu', () => {
