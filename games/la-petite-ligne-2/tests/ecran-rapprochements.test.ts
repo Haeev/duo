@@ -60,6 +60,7 @@ describe.skipIf(!available)('écran des Rapprochements', () => {
           const { charge: load } = globalThis as unknown as {
             charge: (file: string) => Promise<Record<string, CallableFunction>>;
           };
+          await load('/src/simulation/noyau/systemes-de-lieu-tous.ts');
           const { loadContent: read } = await load('/src/donnees/charger.ts');
           const { createArchiveScreen } = await load('/src/interface/rapprochements/index.ts');
           let world = before;
