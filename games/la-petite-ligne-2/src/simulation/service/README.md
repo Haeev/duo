@@ -73,7 +73,7 @@ Duo attentif, 28 graines par étoile, réflexion de 0,7 s entre deux gestes, mar
 | 5       | 24      | 5      | 5,8                | 89 %, 75 %             | 9,75 €, 12,46 €, 14,40 €          | 0 s, 2 s                              |
 
 - À une étoile, le duo du tutoriel (5 graines) sert aussi tout le monde, pour 3,90 € à 4,55 €.
-- Cinq étoiles: 26 services sur 28 servent au moins 80 % des clients (25 à quatre étoiles); les perdus sont les clients difficiles (pressé, critique, dame au chapeau). Le critique repart content plus d'une fois sur deux.
+- Cinq étoiles: 27 services sur 28 servent au moins 80 % des clients (27 aussi à trois et à quatre étoiles), le pire 75 %; les perdus sont les clients difficiles (critique, pressé, dame au chapeau). Le critique repart content une fois sur deux. Un duo plus lent (1,2 s de réflexion) sert 69 % des clients en moyenne, 58 % au pire: l'aide de patience est faite pour lui.
 - Temps mort: rien d'utile à faire, où que soit le joueur. Il est nul dès deux étoiles parce qu'il reste toujours une serviette à plier ou une assiette à laver.
 - Cinq étoiles pressent plus que quatre à l'ouverture: cinq clients poussent la porte en douze secondes, au lieu de trois.
 - Toucher à `SERVICE.arrivals`, `client.eat`, `tip` ou au rythme d'un niveau demande de relancer `tests/service-rythme.test.ts` et `tests/service-rythme-etoiles.test.ts`.
