@@ -229,7 +229,12 @@ export class AubruneView {
    * Points opaques calculés pour cette vue, en écrans: un tampon de profondeur logiciel reçoit les
    * maillages dans l'ordre de dessin; chaque point qui passe le test a coûté son nuanceur.
    */
-  shaded(width = 240): { total: number; of(name: (mesh: Mesh) => boolean): number } {
+  shaded(width = 240): {
+    readonly total: number;
+    of(keep: (mesh: Mesh) => boolean): number;
+    /** Profondeur de chaque point de l'image finie. */
+    readonly depth: Float32Array;
+  } {
     const height = Math.round(width / ASPECT);
     const depth = new Float32Array(width * height).fill(Infinity);
     const costs = new Map<Mesh, number>();
@@ -283,7 +288,7 @@ export class AubruneView {
       for (const [mesh, cost] of costs) if (keep(mesh)) points += cost;
       return points / (width * height);
     };
-    return { total: sum(() => true), of: sum };
+    return { total: sum(() => true), of: sum, depth };
   }
 }
 
@@ -357,5 +362,7 @@ export async function buildAubruneView(): Promise<AubruneView> {
   );
   const spaces = new Spaces(map, place.interiors);
   scene.showWhere((v) => spaces.shows(null, v.x, v.y));
-  return new AubruneView(tiled, scene, createTable(volume, true));
+  const view = new AubruneView(tiled, scene, createTable(volume, true));
+  tiled.eye.camera = view.camera;
+  return view;
 }

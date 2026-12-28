@@ -10,6 +10,7 @@
  */
 import {
   BatchedMesh,
+  Box3,
   BufferAttribute,
   BufferGeometry,
   Color,
@@ -67,6 +68,7 @@ import {
   type TreeItem,
 } from './terrain-rendu';
 import { GROUND_ORDER } from '../table';
+import { type Eye, type FusedPiece, trimFused } from './tri-exemplaires';
 import { tileRect } from './tuiles';
 
 export interface TileMaterials {
@@ -144,6 +146,8 @@ export interface TileKit {
   readonly runs?: RunLayout | null;
   /** Rendu encré: lits de voie (ballast, fossés, tranchée) en modules livrés (`lits-de-voie.ts`). */
   readonly beds?: TrackBedLayout | null;
+  /** Caméra de la vue: la végétation fusionnée ne dessine que ses exemplaires vus. Absent: tout. */
+  readonly eye?: Eye;
 }
 
 /** État d'une tuile avant sa végétation (`TileView.mark`). */
@@ -985,7 +989,8 @@ function* fusePlantings(kit: TileKit, view: TileView, planted: Plantings): Gener
   const manifest = kit.manifest ?? DECOR_MANIFEST;
   const { shown, cast } = plantEntries(kit, planted, true);
   const material = kit.materials.instanced;
-  const visible = yield* fuse(view, shown, material, 'vegetation', false, (slot, entry) => {
+  const { eye } = kit;
+  const visible = yield* fuse(view, shown, material, 'vegetation', false, eye, (slot, entry) => {
     const tree = entry.item.tree;
     if (tree === null) return;
     view.crownSlots[tree] = {
@@ -999,7 +1004,7 @@ function* fusePlantings(kit: TileKit, view: TileView, planted: Plantings): Gener
   // L'ombre est portée par l'autre maillage: celui-ci n'en porte jamais.
   if (visible !== null) visible.userData.shadowTwin = true;
   yield;
-  yield* fuse(view, cast, material, 'vegetation-ombre', true, (slot, entry) => {
+  yield* fuse(view, cast, material, 'vegetation-ombre', true, eye, (slot, entry) => {
     if (entry.item.tree !== null) view.shadowSlots[entry.item.tree] = slot;
   });
 }
@@ -1020,6 +1025,7 @@ function* fuse(
   material: Material,
   name: string,
   shadowOnly: boolean,
+  eye: Eye | undefined,
   each: (slot: FusedSlot, entry: PlantEntry) => void,
 ): Generator<void, Mesh | null> {
   if (entries.length === 0) return null;
@@ -1040,8 +1046,10 @@ function* fuse(
   let v = 0;
   let f = 0;
   let triangles = 0;
+  const pieces: FusedPiece[] = [];
   for (const [n, entry] of entries.entries()) {
     const { geometry, item } = entry;
+    const box = new Box3();
     const p = geometry.getAttribute('position').array as Float32Array;
     const q = geometry.getAttribute('normal').array as Float32Array;
     const count = p.length / 3;
@@ -1059,6 +1067,7 @@ function* fuse(
       positions[o] = item.x + k * (lx * c + lz * s);
       positions[o + 1] = item.y + k * ly;
       positions[o + 2] = item.z + k * (lz * c - lx * s);
+      box.expandByPoint(position.fromArray(positions, o));
       const nx = q[a] ?? 0;
       const nz = q[a + 2] ?? 0;
       normals[o] = nx * c + nz * s;
@@ -1076,6 +1085,7 @@ function* fuse(
     const index = geometry.index?.array ?? [];
     for (let j = 0; j < index.length; j++) faces[f + j] = (index[j] ?? 0) + v;
     each(new FusedSlot(flags, v, count, k), entry);
+    pieces.push({ start: f, count: index.length, box });
     v += count;
     f += index.length;
     triangles += index.length / 3;
@@ -1095,6 +1105,9 @@ function* fuse(
   mesh.name = name;
   mesh.userData.fused = true;
   mesh.receiveShadow = true;
+  // L'ombre des arbres sert aussi à la carte d'abri, qui la veut entière.
+  if (eye !== undefined)
+    trimFused(mesh, pieces, eye, { view: !shadowOnly, sun: shadowOnly, others: shadowOnly });
   view.count(mesh, triangles, shadowOnly);
   return mesh;
 }

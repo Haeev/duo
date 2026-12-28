@@ -91,6 +91,7 @@ import {
   type TilePlants,
   TileView,
 } from './tuile';
+import type { Eye } from './tri-exemplaires';
 import { TileRing, tileDistance, tileRect } from './tuiles';
 
 /** Compteurs du rendu par tuiles (construits, pas dessinés: la vue n'en montre qu'une partie). */
@@ -309,6 +310,8 @@ export class TiledPlace {
   private maxStepMs = 0;
   /** Bascule du chemin de la végétation vue à la dernière image (`vegetationRevision`). */
   private pathSeen = vegetationRevision();
+  /** Caméra de la vue, posée par le moteur: les maillages fusionnés ne dessinent que ce qu'elle voit. */
+  readonly eye: Eye = { camera: null };
   /**
    * Version du décor dessiné: elle change quand une tuile arrive ou part, ou qu'une pièce se
    * montre (la carte d'abri du rendu encré se redessine alors).
@@ -519,6 +522,7 @@ export class TiledPlace {
       fences: !(ink !== null && modelledFences),
       runs,
       beds,
+      eye: this.eye,
       // Rien ne se sème dans un meuble (un potager en est un), un repère ou un bâtiment.
       keepOut:
         ink === null

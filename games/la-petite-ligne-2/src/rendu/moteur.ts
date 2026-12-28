@@ -1130,6 +1130,7 @@ class Engine implements GameRenderer {
           ? { ...HARVEST_LOOK, semis: { ...HARVEST_LOOK.semis, minPitchDeg: null } }
           : HARVEST_LOOK,
       );
+      this.tiled.eye.camera = this.camera;
       this.scene.add(this.tiled.root);
     }
     this.place = new PlaceScene(
