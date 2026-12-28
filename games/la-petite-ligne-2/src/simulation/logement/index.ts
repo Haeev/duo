@@ -10,6 +10,7 @@ import { initialBrickStates } from '../../etat/briques';
 import type { PlayerState } from '../../etat/joueur';
 import type { HousingState } from '../../etat/logement';
 import { PLACED_MAX, type PlaceState } from '../../etat/lieu';
+import { relieveNeed } from '../besoins/soins';
 import { postureOf } from '../briques/postures';
 import { SIM_HZ } from '../noyau/constantes';
 import type { Intent } from '../noyau/entrees';
@@ -366,21 +367,20 @@ function stepWork(sim: SimContext, ctx: Ctx): void {
   }
 }
 
-/** Petit bonus de sommeil au réveil, dans un lit du logement, selon le palier de confort. */
+/**
+ * Confort de la maison: une sieste dans un lit du logement repose plus vite, selon le palier. Le
+ * réveil d'une nuit sautée est déjà plein (cahier 4.4), un bonus à l'aube ne donnerait rien. Les
+ * jauges partent sur le canal rapide: aucun `touch`.
+ */
 function stepSleep(sim: SimContext, ctx: Ctx): void {
-  const day = sim.world.common.day;
-  if (ctx.state.sleptDay === day) return;
-  ctx.state.sleptDay = day;
-  sim.touch('place');
-  const bonus = ctx.state.level * HOUSING_TUNING.comfort.sleepBonusPerLevel;
-  if (bonus <= 0) return;
+  const perMinute = ctx.state.level * HOUSING_TUNING.comfort.napBonusPerLevel;
+  if (perMinute <= 0) return;
   for (const p of [0, 1] as const) {
     const posture = postureOf(ctx.pstate, p);
     if (posture?.kind !== 'sleep') continue;
     const bed = findProp(ctx.place, ctx.pstate, posture.object);
     if (bed === null || housingAt(ctx.place, ctx.pstate, bed.x, bed.y)?.id !== ctx.def.id) continue;
-    const needs = sim.world.players[p].needs;
-    needs.sleep = Math.min(100, needs.sleep + bonus);
+    relieveNeed(sim, p, 'sleep', (perMinute / 60) * sim.dt);
   }
 }
 
