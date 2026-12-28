@@ -16,6 +16,7 @@
  *   `sourcils`: { `couleur`, `epais` }; `iris`; `nez` (rond, pointu, fort);
  * - `haut`: { `type` (pull, col-roule, tee, debardeur, robe, veste), `couleur`, `col` (robe: couleur
  *   du col claudine; veste: couleur de la chemise) }; `gilet`: couleur ou null; `bonnet`: { `couleur`, `bas` (cache les yeux) };
+ *   `casquette`: { `couleur`, `lisere`, `bas` };
  * - `bouche`: humeur de repos (sourire, coin, plat); `yeux`: ouverts, mi-clos (endormi), caches;
  *   `content`: rire ou clin (clin d'oeil); `pilosite`: moustache, barbe, trois-jours;
  *   `lunettes`: rondes; `joues`: rougeur au repos; `accessoires`: noms de `PROPS` (le métier);
@@ -609,6 +610,28 @@ function SHINE_FABRIC(c) {
   return up === undefined ? c : up[0];
 }
 
+/** Casquette plate de contrôleur, visière courte et liseré; `bas`: enfoncée, la visière cache les yeux. */
+function cap(g, b, hairColor) {
+  const { L, R, T, ey, eL, eR } = g;
+  const c = tissu(b.couleur);
+  const trim = tissu(b.lisere);
+  const y = b.bas ? ey - 8 : T + 36;
+  const out = [];
+  if (hairColor !== null)
+    out.push(
+      `<path d="${P`M${L - 1} ${y - 6} Q${L - 3} ${y + 14} ${L + 3} ${y + 22} L${L + 9} ${y - 2} Z`}" fill="${hairColor}" data-w="0.5"/>`,
+      `<path d="${P`M${R + 1} ${y - 6} Q${R + 3} ${y + 14} ${R - 3} ${y + 22} L${R - 9} ${y - 2} Z`}" fill="${shade(hairColor)}" data-w="0.5"/>`,
+    );
+  out.push(
+    `<path id="calotte" d="${P`M${L - 3} ${y - 16} Q${L - 14} ${y - 28} ${L - 8} ${y - 36} Q${L + 6} ${T - 16} ${C} ${T - 16} Q${R - 6} ${T - 16} ${R + 8} ${y - 36} Q${R + 14} ${y - 28} ${R + 3} ${y - 16} Z`}" fill="${c}"/>`,
+    `<path data-clip="calotte" data-w="0" d="${P`M${C + 24} ${T - 24} Q${R + 8} ${y - 36} ${C + 30} ${y - 16} L${R + 30} ${y - 16} L${R + 30} ${T - 24} Z`}" fill="${shade(c)}"/>`,
+    `<path d="${P`M${L - 3} ${y - 17} Q${C} ${y - 25} ${R + 3} ${y - 17} L${R + 2} ${y - 3} Q${C} ${y - 11} ${L - 2} ${y - 3} Z`}" fill="${c}"/>`,
+    `<path d="${P`M${L - 3} ${y - 17} Q${C} ${y - 25} ${R + 3} ${y - 17} L${R + 3} ${y - 12} Q${C} ${y - 20} ${L - 3} ${y - 12} Z`}" fill="${trim}" data-w="0.4"/>`,
+    `<path id="visiere" d="${P`M${eL - 17} ${y - 5} Q${C} ${y - 13} ${eR + 17} ${y - 5} Q${eR + 14} ${y + 13} ${C} ${y + 15} Q${eL - 14} ${y + 13} ${eL - 17} ${y - 5} Z`}" fill="${LEATHER_DARK}"/>`,
+  );
+  return out;
+}
+
 /* ------------------------------------------------------------------------------------------ */
 /* Buste                                                                                       */
 /* ------------------------------------------------------------------------------------------ */
@@ -780,6 +803,10 @@ function compose(id, f) {
   if (f.bonnet !== null && f.bonnet !== undefined)
     base.push(
       ...beanie(g, f.bonnet, h.couleur === null ? poil(f.sous_bonnet ?? 'noir') : h.couleur),
+    );
+  if (f.casquette !== null && f.casquette !== undefined)
+    base.push(
+      ...cap(g, f.casquette, h.couleur === null ? poil(f.sous_bonnet ?? 'noir') : h.couleur),
     );
   if (f.lunettes === 'rondes')
     base.push(

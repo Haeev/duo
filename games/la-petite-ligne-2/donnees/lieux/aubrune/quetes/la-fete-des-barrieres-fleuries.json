@@ -18,7 +18,7 @@
       "steps": [
         {
           "id": "ouverture",
-          "objective": "C'est la fête des barrières fleuries: retrouve ta moitié au passage à niveau, Firmin vous y attend pour baisser les lisses.",
+          "objective": "C'est la fête des barrières fleuries: retrouve ta moitié au passage à niveau avant 17 h, Firmin vous y attend pour baisser les lisses.",
           "target": {
             "point": "pn-s"
           },
