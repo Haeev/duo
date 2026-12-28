@@ -966,7 +966,6 @@ export function createInterface(options: InterfaceOptions): GameInterface {
     input,
   }: NonNullable<InterfaceOptions['skittles']>): SkittlesOverlay =>
     late.skittles(
-      TEXTS.notices.screen.names.skittles,
       table,
       (lot) =>
         lot.createSkittlesOverlay({
@@ -984,8 +983,11 @@ export function createInterface(options: InterfaceOptions): GameInterface {
           onCue: (cue: string) => options.onCue?.(cue),
           blocked: covered,
         }),
-      () => {
-        send({ type: 'skittles_quit' });
+      {
+        name: TEXTS.notices.screen.names.skittles,
+        quit: () => {
+          send({ type: 'skittles_quit' });
+        },
       },
     );
   const skittles = options.skittles === undefined ? null : createSkittles(options.skittles);

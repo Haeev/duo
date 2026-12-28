@@ -55,7 +55,7 @@ export interface LateScreensOptions {
   readonly local: () => PlayerIndex | null;
   readonly pad: KeyReader;
   /** Temps laissé au joueur pour voir un écran attendu avant qu'une touche y valide (ms). */
-  readonly openGuardMs: number;
+  readonly openGuardMs?: number;
   readonly onTrouble: (kind: 'retry' | 'lost', name: string) => void;
 }
 
@@ -100,10 +100,9 @@ export interface LateScreens {
   fishing(name: string, options: FishingOverlayOptions): FishingOverlay;
   /** `quit`: rend la partie (et la mise avant la première boule) faute d'écran pour la jouer. */
   skittles(
-    name: string,
     table: SkittlesTable,
     create: (lot: ScreenLot) => SkittlesOverlay,
-    quit: () => void,
+    lost?: { readonly name: string; readonly quit: () => void },
   ): SkittlesOverlay;
   /** Une image du jeu, le monde étant là. */
   frame(): void;
@@ -114,7 +113,7 @@ export interface LateScreens {
 }
 
 export function createLateScreens(options: LateScreensOptions): LateScreens {
-  const { lot, world, local, pad, openGuardMs } = options;
+  const { lot, world, local, pad, openGuardMs = 0 } = options;
   const group = createLateGroup<ScreenLot>(options);
   let drawn = false;
 
@@ -356,12 +355,12 @@ export function createLateScreens(options: LateScreensOptions): LateScreens {
       };
     },
 
-    skittles(name, table, create, quit) {
+    skittles(table, create, lost) {
       const late = group.add<SkittlesOverlay>({
-        name,
+        name: lost?.name ?? '',
         create,
         advance: () => undefined,
-        loud: true,
+        loud: lost !== undefined,
       });
       /** Partie ou invitation déjà rendue, faute d'écran. */
       let returned = false;
@@ -381,7 +380,7 @@ export function createLateScreens(options: LateScreensOptions): LateScreens {
           // Personne ne joue sans jauge ni touches: la mise est rendue, la caméra aussi.
           if (playing && !returned) {
             returned = true;
-            quit();
+            lost?.quit();
           }
           if (table.ended() !== null) {
             table.dismissEnd();
