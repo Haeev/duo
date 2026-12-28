@@ -41,7 +41,7 @@
   {"id": "bouche", "x": 2.5, "y": 35.5, "regard": 2, "dehors": {"x": 362.5, "y": 50.5, "regard": 0}, "noeud": "portail", "largeur": 3, "pourquoi": "la bouche du tunnel, sous l'arc du portail, dans l'axe des rails"},
   {"id": "escalier", "x": 4.5, "y": 14.5, "regard": 3, "dehors": {"x": 358.5, "y": 30.5, "regard": 3}, "noeud": "es", "verrou": "V10", "refus": "La porte de l'escalier de service est fermée. Pas encore: la cachette d'Émile d'abord, au fond, à deux.", "pourquoi": "l'escalier de service, dans la deuxième niche, entre la première et la cachette: sa porte a le verrou de ce côté; il tourne par-dessus la voûte et sort dans la courette du belvédère, à l'ouest"}
  ],
- "jeu": {"style": "cave", "above": {"x": 360, "y": 12, "w": 7, "h": 38}},
+ "jeu": {"style": "tunnel", "above": {"x": 360, "y": 12, "w": 7, "h": 38}},
  "exceptions": [
   {"regle": "porte-encombree", "sujet": "tunnel-voie-8", "raison": "la voie entre par la bouche: elle est à fleur de dalle (9 cm au plus), on marche dessus"},
   {"regle": "porte-encombree", "sujet": "tunnel-niche-2", "raison": "l'arc encadre la porte de l'escalier: on passe dessous, il ne prend que l'épaisseur du mur"},

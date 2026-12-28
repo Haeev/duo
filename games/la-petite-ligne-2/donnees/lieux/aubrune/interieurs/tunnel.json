@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "tunnel",
   "name": "Le tunnel",
-  "style": "cave",
+  "style": "tunnel",
   "width": 5,
   "height": 36,
   "at": {
