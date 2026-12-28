@@ -437,6 +437,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
     },
   );
   let editorShown = options.editorAtStart === false;
+  let editorExpected = false;
   // Mode déco (touche B dans le logement): la vraie pièce au rendu du jeu, vue d'au-dessus.
   const deco = late.deco(TEXTS.notices.screen.names.deco, (lot) =>
     lot.createDecoMode({
@@ -1009,6 +1010,9 @@ export function createInterface(options: InterfaceOptions): GameInterface {
         quit: () => {
           send({ type: 'skittles_quit' });
         },
+        refunded: () => {
+          hud.notice(now, 'info', TEXTS.notices.screen.refunded);
+        },
       },
     );
   const skittles = options.skittles === undefined ? null : createSkittles(options.skittles);
@@ -1156,11 +1160,16 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       layer.hidden = world === null || me === null;
       if (world === null || me === null) return;
       late.frame();
-      // Dès que l'éditeur peut s'ouvrir sans attendre, et que rien d'autre n'a la main.
-      if (!editorShown && late.ready() && !covered()) {
-        editorShown = true;
-        if (lookRevealed(world, me) && world.players[me].look === null)
+      // Visage à composer: l'éditeur s'ouvre dès que son code est là et que rien d'autre n'a la main.
+      if (!editorShown) {
+        if (!lookRevealed(world, me) || world.players[me].look !== null) editorShown = true;
+        else if (!late.ready()) {
+          if (!editorExpected) editor.expect();
+          editorExpected = true;
+        } else if (!covered()) {
+          editorShown = true;
           editor.open('create', world, me);
+        }
       }
       // Cran d'aide de ce joueur: redit à l'hôte tant que son état ne le porte pas.
       const assistIntent = assistSync.frame(now, world, me, settingsUi().assist);

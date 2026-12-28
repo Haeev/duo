@@ -1,6 +1,7 @@
 // Écrans à la demande, lot lent ou perdu: relecture contradictoire du 28 décembre 2026 (constats
 // EP01 à EP05, EA01 à EA07, ED01 à ED05). Rien ne s'achète sans avoir été vu, l'attente se voit et
 // se quitte, un lot perdu ne fige personne et se retente.
+import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SLOW_RETRY_MS, TRY_TIMEOUT_MS } from '../src/interface/a-la-demande';
 import { createLateScreens, screenLot, type Counter } from '../src/interface/ecrans-tardifs';
@@ -29,7 +30,12 @@ import {
   shop,
   type Machine,
 } from './aides-ecrans-tardifs';
-import { act, contextOf, wait } from './aides-l3';
+import { plan } from '../outils/nouveau';
+import { matchOf } from '../src/simulation/quilles/index';
+import { tillOf } from '../src/simulation/quilles/lecture';
+import { act, contentWith, contextOf, wait } from './aides-l3';
+
+const TEMPLATE_DIR = fileURLToPath(new URL('../donnees/_gabarits/', import.meta.url));
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -215,19 +221,30 @@ describe('écrans à la demande: lot perdu', () => {
     expect(held.lot.lost()).toBe(true);
   }
 
-  it('EP01: après les essais rapides, le lot se retente lentement, sans fin', async () => {
+  it('EP01: lot perdu, rien ne se charge si personne ne demande; attendu, il se retente lentement', async () => {
     installDom();
     const held = heldLot();
     const m = machine(newSim(kitchenContent), 0, held.lot);
     m.frames(2);
     await lost(m, held);
     const before = held.reads.count;
-    for (let i = 1; i <= 3; i++) {
-      m.frames(5);
-      expect(held.reads.count).toBe(before + i - 1);
+    for (let i = 0; i < 10; i++) {
       held.clock.now += SLOW_RETRY_MS;
       m.frames();
-      expect(held.reads.count).toBe(before + i);
+    }
+    expect(held.reads.count, 'aucune requête pour personne').toBe(before);
+
+    // Un avis à montrer: une série rapide, puis un essai par attente lente.
+    m.emit({ type: 'wish_noted', player: 1, item: 'pomme', on: true } as unknown as GameEvent);
+    await lost(m, held);
+    const after = held.reads.count;
+    expect(after).toBe(before + 3);
+    for (let i = 1; i <= 3; i++) {
+      m.frames(5);
+      expect(held.reads.count).toBe(after + i - 1);
+      held.clock.now += SLOW_RETRY_MS;
+      m.frames();
+      expect(held.reads.count).toBe(after + i);
       if (i < 3) await held.fail();
     }
     await held.arrive();
@@ -311,12 +328,88 @@ describe('écrans à la demande: lot perdu', () => {
     m.emit(ended);
     m.frames();
     expect(table.holdsCamera(0)).toBe(false);
-    // L'écran arrivé plus tard n'ouvre pas la carte d'une vieille partie.
-    held.clock.now += SLOW_RETRY_MS;
+    // L'écran arrivé plus tard, avec une autre demande, n'ouvre pas la carte d'une vieille partie.
+    m.emit(shop(0));
     m.frames();
     await held.arrive();
     m.frames(13);
+    m.key('Backspace');
+    m.frames();
     expect(m.ui.capturing()).toBe(false);
+  });
+
+  it('mise des quilles rendue au centime, une fois, et dite aux deux: lot perdu chez l’hôte, puis chez l’invité', async () => {
+    const quilles = contentWith((files) => {
+      for (const file of plan(TEMPLATE_DIR, 'jeu-de-cafe', 'quilles-essai', 'essai-gare'))
+        files[file.path] = file.value as Record<string, unknown>;
+      files['commun/meubles/tonneau-essai.json'] = {
+        schema: 1,
+        id: 'tonneau-essai',
+        name: 'Tonneau',
+        model: 'barrel',
+        size: { w: 1, h: 1 },
+        solid: true,
+        placeable: false,
+        series: null,
+        bricks: [{ brick: 'skittles', game: 'quilles-essai' }],
+      };
+      const objects = files['lieux/essai-gare/carte.json']?.objects as Record<string, unknown>[];
+      objects.push({ id: 'tonneau-essai', type: 'tonneau-essai', x: 20, y: 21.5, rotation: 0 });
+    });
+    for (const without of [0, 1] as const) {
+      installDom();
+      const sim = newSim(quilles);
+      const game = sim.content.places['essai-gare']?.games['quilles-essai'];
+      if (game === undefined) throw new Error('jeu factice absent');
+      Object.assign(sim.world.players[0].body, { x: 19.4, y: 20.6, facing: Math.PI / 2 });
+      Object.assign(sim.world.players[1].body, { x: 20.6, y: 20.6, facing: Math.PI / 2 });
+      sim.world.players[0].money = 500;
+      sim.world.players[1].money = 301;
+      const till = tillOf(sim.world, game);
+      const held = heldLot();
+      const both = ([0, 1] as const).map((p) => {
+        const table = createSkittlesTable(sim.content, () => p);
+        return machine(sim, p, p === without ? held.lot : screenLot, new Keys(), {
+          table,
+          input: null,
+        });
+      });
+      const mine = both[without];
+      if (mine === undefined) throw new Error('machine absente');
+      const ended: GameEvent[] = [];
+      const tell = (events: readonly GameEvent[]): void => {
+        ended.push(...events.filter((e) => e.type === 'skittles_ended'));
+        for (const m of both) m.emit(...events);
+      };
+      /** Une image partout; les intentions vont à l'hôte. */
+      const turn = (): void => {
+        for (const [p, m] of both.entries()) {
+          m.frames();
+          tell(act(sim, p === 0 ? 0 : 1, ...m.sent.splice(0)));
+        }
+      };
+      turn();
+      turn();
+      await held.lose(turn);
+      tell(act(sim, 0, { type: 'skittles_start', game: 'quilles-essai', pair: true }));
+      tell(act(sim, 1, { type: 'skittles_join' }));
+      expect([sim.world.players[0].money, sim.world.players[1].money], 'mises prises').toEqual([
+        400, 201,
+      ]);
+      turn();
+      await held.lose(turn);
+      for (let i = 0; i < 10; i++) turn();
+      expect(ended).toHaveLength(1);
+      expect(ended[0]).toMatchObject({ refund: true });
+      expect([sim.world.players[0].money, sim.world.players[1].money]).toEqual([500, 301]);
+      expect(tillOf(sim.world, game)).toBe(till);
+      expect(matchOf(sim.world)).toBeNull();
+      // Sans écran: un avis. Avec: la carte de fin le dit.
+      expect(mine.notice()).toBe(TEXTS.notices.screen.refunded);
+      const other = both[without === 0 ? 1 : 0];
+      expect(other?.root.querySelector('.lpl-quilles-carte')?.textContent).toContain('Mise rendue');
+      vi.unstubAllGlobals();
+    }
   });
 
   it('EA01: l’invitation reçue lot perdu paraît à son arrivée', async () => {

@@ -95,14 +95,23 @@ export interface LateScreens {
     name: string,
     create: (lot: ScreenLot) => CharacterEditor,
     onMissed: () => void,
-  ): Omit<CharacterEditor, 'draft'> & { missed(): boolean };
+  ): Omit<CharacterEditor, 'draft'> & {
+    missed(): boolean;
+    /** Il va falloir l'ouvrir de soi-même dès qu'il sera là: son lot se charge jusqu'au bout. */
+    expect(): void;
+  };
   deco(name: string, create: (lot: ScreenLot) => DecoMode): Omit<DecoMode, 'close'>;
   fishing(name: string, options: FishingOverlayOptions): FishingOverlay;
   /** `quit`: rend la partie (et la mise avant la première boule) faute d'écran pour la jouer. */
   skittles(
     table: SkittlesTable,
     create: (lot: ScreenLot) => SkittlesOverlay,
-    lost?: { readonly name: string; readonly quit: () => void },
+    lost?: {
+      readonly name: string;
+      readonly quit: () => void;
+      /** La partie s'est arrêtée sans écran pour le dire: la mise est rendue. */
+      readonly refunded: () => void;
+    },
   ): SkittlesOverlay;
   /** Une image du jeu, le monde étant là. */
   frame(): void;
@@ -241,6 +250,9 @@ export function createLateScreens(options: LateScreensOptions): LateScreens {
           return true;
         },
         missed: () => late.missed(),
+        expect() {
+          late.need(() => undefined);
+        },
         frame(dt, w, me) {
           late.screen()?.frame(dt, w, me);
         },
@@ -391,7 +403,12 @@ export function createLateScreens(options: LateScreensOptions): LateScreens {
         onEvent(event) {
           // Partie finie avant l'écran: seule sa fin compte. Rejouer son début effacerait la fin
           // que la table porte déjà, et la carte de fin ne se fermerait plus.
-          if (event.type === 'skittles_ended') late.forget();
+          if (event.type === 'skittles_ended') {
+            late.forget();
+            const me = local();
+            const mine = me !== null && event.players.includes(me);
+            if (lot.lost() && mine && event.refund && !event.honor) lost?.refunded();
+          }
           if (late.screen() === null && !event.type.startsWith('skittles_')) return;
           const give = (s: SkittlesOverlay): void => {
             s.onEvent(event);

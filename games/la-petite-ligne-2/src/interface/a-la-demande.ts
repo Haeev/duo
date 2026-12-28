@@ -6,7 +6,8 @@
  * les rejoue à l'écran neuf comme s'il avait été là: un écran demandé trop tôt s'ouvre dès que son
  * code arrive, et se dit déjà ouvert pour que le personnage ne parte pas entre-temps. Un chargement
  * raté est retenté vite, un nombre borné de fois; au-delà le lot est dit perdu: ce qui attendait est
- * lâché, le joueur l'apprend, et les essais continuent lentement. Une demande les relance aussitôt.
+ * lâché, le joueur l'apprend, et plus rien ne se charge tant que personne n'a besoin d'un écran. Une
+ * demande relance aussitôt une série rapide; un événement gardé, lui, attend au rythme lent.
  */
 
 /** Attente avant chaque nouvel essai rapide (ms); un essai de plus que d'attentes. */
@@ -18,8 +19,11 @@ export const TRY_TIMEOUT_MS = 10_000;
 
 export interface Lot<T> {
   get(): T | null;
-  /** À chaque image: charge le lot s'il le faut; sans effet pendant un essai ou une attente. */
-  want(): void;
+  /**
+   * À chaque image: charge le lot s'il le faut; sans effet pendant un essai ou une attente.
+   * `needed`: un écran manque vraiment. Sans cela, un lot perdu ne se retente pas.
+   */
+  want(needed?: boolean): void;
   /** Essais ratés de la série en cours. */
   failures(): number;
   /** Tous les essais rapides ont échoué: il ne reste que les essais lents. */
@@ -68,13 +72,13 @@ export function createLot<T>(
   return {
     get: () => lot,
     load,
-    want() {
+    want(needed = false) {
       if (lot !== null) return;
       if (current !== null) {
         if (now() - current.since > TRY_TIMEOUT_MS) missed();
         return;
       }
-      if (now() < retryAt) return;
+      if (now() < retryAt || (lost() && !needed)) return;
       // L'échec se lit dans `failures`: rien d'autre à en faire ici.
       load().catch(() => undefined);
     },
@@ -300,7 +304,7 @@ export function createLateGroup<T>(options: LateGroupOptions<T>): LateGroup<T> {
         for (const m of asked.length > 0 ? asked : missing.slice(0, 1)) m.create();
         return;
       }
-      lot.want();
+      lot.want(missing.some((m) => m.wanted()));
       const stage = lot.lost() ? 'lost' : lot.failures() > 0 ? 'retry' : null;
       const name = missing.find((m) => m.told())?.name;
       if (stage === 'lost') for (const m of missing) m.giveUp();

@@ -214,6 +214,7 @@ export const TEXTS = {
       giveUp: '{touche} : laisser tomber',
       retry: 'Ça tarde à s’ouvrir : nouvel essai',
       lost: 'Impossible d’ouvrir {quoi}. La partie continue : réessaie dans un moment',
+      refunded: 'La partie de quilles s’arrête : ta mise est rendue',
       names: {
         shop: 'la boutique',
         workshop: 'l’atelier',
