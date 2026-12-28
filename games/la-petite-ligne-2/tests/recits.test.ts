@@ -8,6 +8,7 @@ import { azertyLabel } from '../src/interface/index';
 import type { PlayerIndex } from '../src/donnees/schemas/communs';
 import type { DialogueDef } from '../src/donnees/schemas/dialogue';
 import { heardKey, onceKey, startTalk } from '../src/simulation/dialogues/conversation';
+import type { Intent } from '../src/simulation/noyau/entrees';
 import type { Sim } from '../src/simulation/noyau/pas';
 import { missedBy, toldLines, toldStories, type ToldLine } from '../src/simulation/quetes/recits';
 import { remember } from '../src/simulation/regles/memoire';
@@ -288,9 +289,11 @@ describe('C43: ce qui a été raconté se relit au carnet', () => {
     for (const id of ['firmin-occupation', 'honorine-confidence', 'firmin-farce'])
       remember(contextOf(sim), `entendu.aubrune.${id}.j0`, 1, 0);
     let clock = 0;
+    const sent: Intent[] = [];
     const reader = createStoryReader(
       { invalidate: () => undefined, goto: () => undefined, keyLabel: azertyLabel },
       content,
+      (intent) => sent.push(intent),
       () => clock,
     );
     const missed = (): number => reader.counts(sim.world, 1, quest).missed;
@@ -319,6 +322,14 @@ describe('C43: ce qui a été raconté se relit au carnet', () => {
     expect(open(3000)).toBe('talk:firmin-occupation');
     expect(open(3000)).toBe('talk:firmin-farce');
     expect(missed()).toBe(0);
+    // Chacun part une fois vers l'hôte, dans l'ordre où il a été lu.
+    expect(sent).toEqual(
+      ['honorine-confidence', 'firmin-occupation', 'firmin-farce'].map((dialogue) => ({
+        type: 'story_read',
+        place: AUBRUNE,
+        dialogue,
+      })),
+    );
   });
 
   it('au carnet de l’autre joueur: compté comme manqué, ouvert par D, refermé par Q', async () => {
@@ -326,7 +337,8 @@ describe('C43: ce qui a été raconté se relit au carnet', () => {
     if (sim.world.common.story) sim.world.common.story.tracked = [null, 'la-minute-d-ecart'];
     const page = installDom();
     const root = page.body as unknown as HTMLElement;
-    const book = createNotebook(root, content, () => undefined, azertyLabel, 0, {
+    const sent: Intent[] = [];
+    const book = createNotebook(root, content, (intent) => sent.push(intent), azertyLabel, 0, {
       follow: { get: () => 'la-minute-d-ecart', set: () => undefined },
     });
     const shown = (): string => page.body.textContent;
@@ -351,6 +363,7 @@ describe('C43: ce qui a été raconté se relit au carnet', () => {
     expect(shown()).not.toContain('Et il est parti derrière. À pied, sur la voie.');
     book.key('KeyA', false, 1200);
     expect(shown()).not.toContain('Déjà raconté');
+    expect(sent).toEqual([{ type: 'story_read', place: AUBRUNE, dialogue: 'honorine-confidence' }]);
     // Relue, elle n'est plus comptée.
     expect(shown()).not.toContain('sans toi');
     // A et E restent les touches d'onglet, même pendant la relecture.

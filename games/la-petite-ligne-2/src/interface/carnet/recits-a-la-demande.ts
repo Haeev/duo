@@ -6,6 +6,7 @@
 import type { Content } from '../../donnees/charger';
 import type { PlayerIndex } from '../../donnees/schemas/communs';
 import type { ReadonlyWorld } from '../../etat/monde';
+import type { Intent } from '../../simulation/noyau/entrees';
 import type { GameEvent } from '../../simulation/noyau/evenements';
 import type { StepLine } from '../etape-franchie';
 import type { TabDeps } from './onglet';
@@ -57,13 +58,14 @@ export const storyLot = createStoryLot();
 export function createStoryReaderOnDemand(
   deps: TabDeps,
   content: Content,
+  send: (intent: Intent) => void,
   lot: StoryLot = storyLot,
 ): StoryReader {
   let reader: StoryReader | null = null;
   const ready = (): StoryReader | null => {
     if (reader !== null) return reader;
     lot.load();
-    return (reader = lot.get()?.createStoryReader(deps, content) ?? null);
+    return (reader = lot.get()?.createStoryReader(deps, content, send) ?? null);
   };
   return {
     isOpen: () => reader?.isOpen() ?? false,

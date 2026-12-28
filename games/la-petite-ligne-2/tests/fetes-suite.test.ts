@@ -2,6 +2,8 @@
 // conversation juste après le vote à deux, et le carnet ne demande plus une chose impossible une
 // fois la fête passée.
 import { describe, expect, it, vi } from 'vitest';
+import { decisionTaken } from '../src/simulation/quetes/decisions';
+import { toldLines, toldStories } from '../src/simulation/quetes/recits';
 import { decisionReminders, glanceTarget, journal } from '../src/simulation/quetes/lecture';
 import { remember } from '../src/simulation/regles/memoire';
 import { giveItem } from '../src/simulation/sac/actions';
@@ -213,6 +215,42 @@ describe('C45: une fête passée ne demande plus rien au carnet', () => {
     expect(passed(sim, quest)).toContain(step);
   });
 
+  it('la troisième année, chaque vote relu est celui de l’an dernier, rappel compris (CR05)', () => {
+    for (const [quest, day, scene, judge, second, step] of FEASTS) {
+      const sim = opened(quest, day, scene);
+      const decision = placeOf(content)
+        .quests[quest]?.chapters.flatMap((c) => c.steps)
+        .find((s) => s.id === step)?.decision;
+      const first = decision?.options.find((o) => o !== second);
+      if (decision === undefined || first === undefined) throw new Error(quest);
+      const vote = (option: string): string => {
+        talk(sim, 0, judge, option);
+        return talk(sim, 1, judge, option)[0]?.split('#')[0] ?? '';
+      };
+      const dialogue = vote(first);
+      const read = (): string => {
+        const story = toldStories(sim.world, content, quest).find((s) => s.id === dialogue);
+        if (story === undefined) throw new Error(dialogue);
+        return JSON.stringify(toldLines(sim.world, content, 1, story));
+      };
+      const year1 = read();
+      const again = (year: number): void => {
+        dayAt(sim, day + year * YEAR, 640);
+        remember(contextOf(sim), `scenes.aubrune.${scene}`, day + year * YEAR, 'duo');
+        wait(sim, 0.4);
+      };
+      again(1);
+      expect(read(), `${quest}, an 2 rouvert`).toBe(year1);
+      vote(second);
+      expect(decisionTaken(sim.world, decision.id), quest).toBe(second);
+      const year2 = read();
+      expect(year2).not.toBe(year1);
+      again(2);
+      expect(decisionTaken(sim.world, decision.id)).toBeNull();
+      expect(read(), `${quest}, an 3 rouvert`).toBe(year2);
+    }
+  });
+
   it('lue d’un autre lieu, une fête en cours n’est pas dite finie (CJ08)', () => {
     const [quest, day] = FEASTS[0];
     const sim = afterStory(content, QUESTS);
@@ -221,10 +259,7 @@ describe('C45: une fête passée ne demande plus rien au carnet', () => {
     sim.world.common.place = 'essai-halte';
     expect(asked(sim, quest)).toBe(here);
     // Le duo était déjà parti quand elle a commencé: aucun fait du jour ne le dit.
-    Reflect.deleteProperty(
-      sim.world.progress.memory,
-      `agenda.aubrune.fete-des-barrieres-fleuries`,
-    );
+    Reflect.deleteProperty(sim.world.progress.memory, `agenda.aubrune.fete-des-barrieres-fleuries`);
     expect(asked(sim, quest)).toBe(here);
     sim.world.minutes = 590;
     expect(asked(sim, quest)).toContain(DATES[0]);

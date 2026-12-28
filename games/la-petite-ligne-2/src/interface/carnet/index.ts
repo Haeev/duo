@@ -6,6 +6,7 @@
 import type { Content } from '../../donnees/charger';
 import type { PlayerIndex } from '../../donnees/schemas/communs';
 import type { ReadonlyWorld } from '../../etat/monde';
+import type { Intent } from '../../simulation/noyau/entrees';
 import { DEFAULT_GRAPHICS_OPTIONS, type GraphicsOptions } from '../../rendu/options';
 import { createCollectionsTab, type ListenPort } from './collections';
 import { createMapTab } from './carte';
@@ -41,6 +42,8 @@ export interface CarnetTabsOptions {
   readonly invalidate: () => void;
   /** Passe à un autre onglet. */
   readonly goto: (tab: TabId) => void;
+  /** Envoie une intention (conversation relue); absent: rien n'est retenu (démonstration). */
+  readonly send?: (intent: Intent) => void;
   /** Sources de lecture; par défaut l'état réel (`worldSources`), les manques en vide. */
   readonly sources?: CarnetSources;
   readonly sourcesExtras?: WorldSourcesExtras;
@@ -100,7 +103,7 @@ export function createCarnetTabs(options: CarnetTabsOptions): CarnetTabs {
         ];
       },
       (w) => agendaLines(options.content, w),
-      createStoryReaderOnDemand(deps, options.content),
+      createStoryReaderOnDemand(deps, options.content, options.send ?? (() => undefined)),
     ),
     villagers: createVillagersTab(deps, (w, l) => sources.villagers(w, l), shared),
     collections: createCollectionsTab(

@@ -1,6 +1,6 @@
 /**
  * Ce que l'histoire a déjà raconté, à relire au carnet (cahier 4.10 et CA-32): les conversations
- * d'une suite, entendues par un seul des deux joueurs, et ses scènes. Rien n'est écrit dans l'état:
+ * d'une suite, entendues par un seul des deux joueurs, et ses scènes. Aucun texte n'est retenu:
  * tout se déduit des étapes franchies, des faits « entendu » et des fiches, donc une partie d'avant
  * cette page s'y retrouve entière, chez l'hôte comme chez l'invité.
  *
@@ -20,8 +20,9 @@ import { agreeFor } from '../dialogues/accords';
 import { heardKey, onceKey } from '../dialogues/conversation';
 import { evaluateAll } from '../regles/conditions';
 import { recall } from '../regles/memoire';
-import { decisionTaken, previousDecision } from './decisions';
+import { beforeDecision, decisionTaken, previousDecision } from './decisions';
 import { sceneSeenOn } from './faits';
+import { storyReadKey } from './index';
 import { findQuest } from './moteur';
 
 /** Un récit de la suite: une conversation ou une scène, dans l'ordre des étapes franchies. */
@@ -160,6 +161,25 @@ export function toldStories(world: ReadonlyWorld, content: Content, quest: strin
   return [...out.values()];
 }
 
+/**
+ * Ce joueur l'a relu au carnet: retenu dans la partie (`story_read`), donc d'une séance à l'autre.
+ * La conversation d'une fête se rejoue chaque année: il faut l'avoir relue depuis.
+ */
+export function readBy(
+  world: ReadonlyWorld,
+  content: Content,
+  story: ToldStory,
+  player: PlayerIndex,
+): boolean {
+  const read = recall(world, storyReadKey(story.place, story.id, player));
+  const dialogue = content.places[story.place]?.dialogues.find((d) => d.id === story.id);
+  if (read === null || dialogue === undefined) return false;
+  if (!dialogue.when.some((c) => c.type === 'event_is')) return true;
+  const other: PlayerIndex = player === 0 ? 1 : 0;
+  const key = dialogue.once === null ? heardKey : onceKey;
+  return read.day >= (recall(world, key(story.place, dialogue, other))?.day ?? 0);
+}
+
 /** Ce joueur ne l'a pas entendu, l'autre oui. */
 export function missedBy(story: ToldStory, player: PlayerIndex): boolean {
   return !story.heard[player] && story.heard[player === 0 ? 1 : 0];
@@ -276,7 +296,12 @@ function dialogueLines(
     if (c.type !== 'decision_is') return now(c);
     const option = decided(c.decision);
     if (c.state === 'split') return false;
-    if (c.state === 'last') return decisionTaken(world, c.decision) !== null && now(c);
+    if (c.state === 'last') {
+      if (decisionTaken(world, c.decision) !== null) return now(c);
+      // Rouverte et pas encore reprise: l'an dernier d'alors est l'année d'avant.
+      const before = beforeDecision(world, c.decision);
+      return before !== null && (c.option === undefined || c.option === before);
+    }
     if (option === null) return now(c);
     return c.option === undefined || c.option === option;
   }

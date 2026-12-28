@@ -6,9 +6,11 @@
 import type { Content } from '../../donnees/charger';
 import type { PlayerIndex } from '../../donnees/schemas/communs';
 import type { ReadonlyWorld } from '../../etat/monde';
+import type { Intent } from '../../simulation/noyau/entrees';
 import { stepText } from '../../simulation/quetes/lecture';
 import {
   missedBy,
+  readBy,
   toldLines,
   toldStories,
   type ToldLine,
@@ -49,18 +51,20 @@ export function announceStory(story: ToldStory): void {
 export function createStoryReader(
   deps: TabDeps,
   content: Content,
+  send: (intent: Intent) => void,
   now: () => number = () => performance.now(),
 ): StoryReader {
   let quest: string | null = null;
   let index = 0;
   /**
-   * Récits déjà ouverts ici, le temps de la séance: rien dans l'état partagé, et le stockage du
-   * navigateur ne survit pas à la partie (Duo l'efface).
+   * Récits relus ici, en attendant que l'état de l'hôte le dise: c'est la partie qui les retient
+   * (`story_read`), le stockage du navigateur ne survit pas à la séance (Duo l'efface).
    */
   const read = new Set<string>();
-  let shown: { readonly key: string; readonly at: number } | null = null;
-  const unread = (s: ToldStory, local: PlayerIndex): boolean =>
-    missedBy(s, local) && !read.has(keyOf(s));
+  let shown: { readonly key: string; readonly at: number; readonly mark: Intent | null } | null =
+    null;
+  const unread = (world: ReadonlyWorld, s: ToldStory, local: PlayerIndex): boolean =>
+    missedBy(s, local) && !read.has(keyOf(s)) && !readBy(world, content, s, local);
 
   const list = (world: ReadonlyWorld): readonly ToldStory[] =>
     quest === null ? [] : toldStories(world, content, quest);
@@ -112,15 +116,15 @@ export function createStoryReader(
     isOpen: () => quest !== null,
     counts(world, local, id) {
       const all = toldStories(world, content, id);
-      return { all: all.length, missed: all.filter((s) => unread(s, local)).length };
+      return { all: all.length, missed: all.filter((s) => unread(world, s, local)).length };
     },
     open(world, local, id) {
       const all = toldStories(world, content, id);
       if (all.length === 0) return;
       quest = id;
       // D'abord ce qu'on a manqué et pas encore relu, sinon le dernier récit.
-      const fresh = all.findIndex((s) => unread(s, local) && announced.get(id) === keyOf(s));
-      const missed = fresh >= 0 ? fresh : all.findIndex((s) => unread(s, local));
+      const fresh = all.findIndex((s) => unread(world, s, local) && announced.get(id) === keyOf(s));
+      const missed = fresh >= 0 ? fresh : all.findIndex((s) => unread(world, s, local));
       index = missed >= 0 ? missed : all.length - 1;
       deps.invalidate();
     },
@@ -133,9 +137,15 @@ export function createStoryReader(
       index = Math.max(0, Math.min(all.length - 1, index));
       const story = all[index];
       if (story !== undefined && shown?.key !== keyOf(story))
-        shown = { key: keyOf(story), at: now() };
+        shown = {
+          key: keyOf(story),
+          at: now(),
+          mark: unread(world, story, local)
+            ? { type: 'story_read', place: story.place, dialogue: story.id }
+            : null,
+        };
       const rows = all.map((story, i) => {
-        const missed = unread(story, local);
+        const missed = unread(world, story, local);
         const row = el(
           'button',
           {
@@ -185,7 +195,10 @@ export function createStoryReader(
     },
     signature(world) {
       // Appelée à chaque image, carnet ouvert: c'est elle qui voit le temps passer.
-      if (shown !== null && now() - shown.at >= READ_MS) read.add(shown.key);
+      if (shown !== null && now() - shown.at >= READ_MS && !read.has(shown.key)) {
+        read.add(shown.key);
+        if (shown.mark !== null) send(shown.mark);
+      }
       return JSON.stringify([quest, index, list(world), read.size]);
     },
     key(code, world) {
