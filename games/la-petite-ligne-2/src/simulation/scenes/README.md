@@ -13,6 +13,7 @@ Une scène (`donnees/lieux/<lieu>/scenes/<id>.json`, schéma `src/donnees/schema
 - Recette: dans la scène (copiée de `donnees/_gabarits/scene.jsonc`), une partie par rôle avec `gesture` et `done: []`, plus `together` si c'est à faire ensemble. Test: `tests/manques-histoire.test.ts`.
 
 Événements: `scene_started`, `scene_beat` (chaque temps, même instantané), `scene_gesture` (`start`, `stop`, `expired`, `done`, `lost`, par partie et par joueur), `scene_ended` (`completed`). Intention: `scene_next`.
+
 - `distribution.ts`: tant qu'une scène se joue, ceux qui y parlent ou y marchent ne suivent plus leur planning (`habitants/index.ts` lit `sceneHold`); ils le reprennent à la fin. Une scène qui attend encore les joueurs, ou délaissée, ne retient personne. Règle de données: à chaque réplique, celui qui parle est à moins de 12 m d'un joueur; sinon un temps `walk` l'amène (`tests/scenes-voix-presentes.test.ts` joue toutes les scènes à déclencheur).
 - Temps `train` (`trains.ts`): la scène fait entrer en gare la rame d'un événement (`arrive`), l'attend (`wait`), la renvoie (`leave`). Sans `leave`, elle part à la fin de la scène, ou quand le fait `while` n'est plus vrai. Un événement `called` ne sert qu'à décrire une telle rame. Test: `tests/scenes-trains.test.ts`.
 - Pendant un geste demandé, la touche d'action ne vise rien d'autre (`gestureTakesKey`, lu par `entrees/commandes.ts`).
