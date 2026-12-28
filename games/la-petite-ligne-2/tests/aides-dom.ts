@@ -21,6 +21,12 @@ export class FakeNode extends EventTarget {
   set textContent(_value: string) {
     /* redéfini par les nœuds qui portent du texte */
   }
+  replaceWith(...nodes: FakeNode[]): void {
+    const parent = this.parentNode;
+    if (parent === null) return;
+    for (const node of nodes) parent.insertBefore(node, this);
+    this.remove();
+  }
   remove(): void {
     const parent = this.parentNode;
     if (parent === null) return;
@@ -380,6 +386,7 @@ export function installDom(): FakePage {
     SVGElement: FakeSvg,
     SVGSVGElement: FakeSvgRoot,
     KeyboardEvent: FakeKeyboardEvent,
+    getComputedStyle: () => ({ getPropertyValue: () => '' }),
   };
   for (const tag of ['Div', 'Span', 'Paragraph', 'Heading', 'UList', 'LI', 'Image', 'Select'])
     globals[`HTML${tag}Element`] = FakeHtml;

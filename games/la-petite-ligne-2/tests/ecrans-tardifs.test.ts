@@ -3,160 +3,32 @@
 // trop tôt s'ouvre quand même, aucune touche ne part ailleurs, un échec se dit et se retente un
 // nombre borné de fois.
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { PlayerIndex } from '../src/donnees/schemas/communs';
-import { createLot, RETRY_DELAYS_MS, type Lot } from '../src/interface/a-la-demande';
-import { screenLot, type ScreenLot } from '../src/interface/ecrans-tardifs';
-import { createInterface, type GameInterface, type InterfaceOptions } from '../src/interface/index';
+import { RETRY_DELAYS_MS } from '../src/interface/a-la-demande';
+import { screenLot } from '../src/interface/ecrans-tardifs';
 import { TEXTS } from '../src/interface/textes';
 import { restoreWorld, snapshotOf } from '../src/sauvegarde/sauvegarde';
-import { aimOf } from '../src/simulation/briques/visee';
-import type { Intent } from '../src/simulation/noyau/entrees';
 import type { GameEvent } from '../src/simulation/noyau/evenements';
 import { SIM_DT } from '../src/simulation/noyau/constantes';
 import type { Sim } from '../src/simulation/noyau/pas';
 import { createLocalFishing } from '../src/simulation/peche/local';
 import { createSkittlesTable } from '../src/simulation/quilles/table';
 import { gameContent, MEMBERS, newSim } from './aides';
-import { installDom, type FakeElement } from './aides-dom';
-import { act, contentWith, wait } from './aides-l3';
+import { installDom } from './aides-dom';
+import {
+  heldLot,
+  Keys,
+  kitchen,
+  kitchenContent,
+  machine,
+  shop,
+  type Machine,
+} from './aides-ecrans-tardifs';
+import { act, wait } from './aides-l3';
 import { rodInHand } from './aides-peche-a-deux';
-
-const FRAME = 1 / 30;
-const SHOP = 'buvette-de-la-gare';
-const kitchenContent = contentWith((files) => {
-  const objects = files['lieux/essai-gare/carte.json']?.objects as Record<string, unknown>[];
-  objects.push({ id: 'cuisiniere-1', type: 'cuisiniere', x: 21.5, y: 21.5, rotation: 0 });
-});
 
 afterEach(() => {
   vi.unstubAllGlobals();
 });
-
-/** Un lot tenu à la main: chaque essai attend `arrive` ou `fail`; l'heure avance avec `clock`. */
-function heldLot() {
-  const clock = { now: 0 };
-  let settle: { yes: (lot: ScreenLot) => void; no: (reason: Error) => void } | null = null;
-  const reads = { count: 0 };
-  const lot = createLot<ScreenLot>(
-    () => {
-      reads.count += 1;
-      return new Promise((yes, no) => {
-        settle = { yes, no };
-      });
-    },
-    () => clock.now,
-  );
-  const flush = async (): Promise<void> => {
-    for (let i = 0; i < 5; i++) await Promise.resolve();
-  };
-  return {
-    lot,
-    clock,
-    reads,
-    async arrive() {
-      const real = screenLot.get();
-      if (real === null || settle === null) throw new Error('aucun chargement en cours');
-      settle.yes(real);
-      await flush();
-    },
-    async fail() {
-      if (settle === null) throw new Error('aucun chargement en cours');
-      settle.no(new Error('fichier absent'));
-      settle = null;
-      await flush();
-    },
-  };
-}
-
-/** Compte les écouteurs posés: une partie quittée n'en laisse aucun. */
-class Keys extends EventTarget {
-  listening = 0;
-  override addEventListener(...args: Parameters<EventTarget['addEventListener']>): void {
-    this.listening += 1;
-    super.addEventListener(...args);
-  }
-  override removeEventListener(...args: Parameters<EventTarget['removeEventListener']>): void {
-    this.listening -= 1;
-    super.removeEventListener(...args);
-  }
-}
-
-interface Machine {
-  readonly ui: GameInterface;
-  readonly root: FakeElement;
-  readonly keys: Keys;
-  readonly sent: Intent[];
-  emit(...events: GameEvent[]): void;
-  frames(count?: number): void;
-  key(code: string, type?: 'keydown' | 'keyup'): boolean;
-  shows(selector: string): boolean;
-  notice(): string;
-}
-
-/** Une machine: l'interface de ce joueur, son clavier, et le lot qu'on lui donne. */
-function machine(
-  sim: Sim,
-  me: PlayerIndex,
-  lot: Lot<ScreenLot>,
-  keys = new Keys(),
-  skittles?: InterfaceOptions['skittles'],
-): Machine {
-  const root = document.createElement('div') as unknown as FakeElement;
-  const sent: Intent[] = [];
-  const listeners = new Set<(event: GameEvent) => void>();
-  const ui = createInterface({
-    root: root as unknown as HTMLElement,
-    view: {
-      content: sim.content,
-      world: () => sim.world,
-      localIndex: () => me,
-      aim: (player) => aimOf(sim, player),
-      onEvent(listener) {
-        listeners.add(listener);
-        return () => listeners.delete(listener);
-      },
-    },
-    send: (intent) => sent.push(intent),
-    cameraYaw: () => 0,
-    editorAtStart: false,
-    keyTarget: keys,
-    screenLot: lot,
-    ...(skittles === undefined ? {} : { skittles }),
-  });
-  return {
-    ui,
-    root,
-    keys,
-    sent,
-    emit(...events) {
-      for (const event of events) for (const listener of [...listeners]) listener(event);
-    },
-    frames(count = 1) {
-      for (let i = 0; i < count; i++) ui.frame(FRAME);
-    },
-    key(code, type = 'keydown') {
-      const event = new KeyboardEvent(type, { code });
-      keys.dispatchEvent(event);
-      return event.defaultPrevented;
-    },
-    shows(selector) {
-      const node = root.querySelector(selector);
-      return node !== null && !node.hidden;
-    },
-    notice() {
-      const node = root.querySelector('.notice');
-      return node === null || node.hidden ? '' : node.textContent;
-    },
-  };
-}
-
-const kitchen = (player: PlayerIndex): GameEvent => ({
-  type: 'kitchen_opened',
-  player,
-  target: 'cuisiniere-1',
-  station: 'stove',
-});
-const shop = (player: PlayerIndex): GameEvent => ({ type: 'shop_opened', player, shop: SHOP });
 
 describe('écrans à la demande', () => {
   it('le lot part après la première image, une seule fois, et les écrans se créent un par image', async () => {
@@ -290,11 +162,10 @@ describe('écrans à la demande', () => {
     expect(held.reads.count).toBe(RETRY_DELAYS_MS.length + 1);
     expect(m.ui.capturing()).toBe(false);
     // L'hôte croyait ce joueur au cahier de musique: on lui dit qu'il l'a quitté.
-    expect(m.sent).toEqual([{ type: 'music_leave' }]);
-    held.clock.now += 60_000;
-    expect(m.notice()).toContain(TEXTS.notices.screen.lost);
+    expect(m.sent).toEqual([{ type: 'music_wait', on: true }, { type: 'music_leave' }]);
+    expect(m.notice()).toContain(TEXTS.notices.screen.names.stage);
     m.frames(200);
-    expect(held.reads.count, 'essais bornés').toBe(RETRY_DELAYS_MS.length + 1);
+    expect(held.reads.count, 'essais rapides bornés').toBe(RETRY_DELAYS_MS.length + 1);
 
     m.emit(shop(0));
     m.frames();

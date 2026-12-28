@@ -1,0 +1,503 @@
+// Écrans à la demande, lot lent ou perdu: relecture contradictoire du 28 décembre 2026 (constats
+// EP01 à EP05, EA01 à EA07, ED01 à ED05). Rien ne s'achète sans avoir été vu, l'attente se voit et
+// se quitte, un lot perdu ne fige personne et se retente.
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { SLOW_RETRY_MS, TRY_TIMEOUT_MS } from '../src/interface/a-la-demande';
+import { createLateScreens, screenLot, type Counter } from '../src/interface/ecrans-tardifs';
+import { createDialogueScreens } from '../src/interface/ecrans-dialogue';
+import { TEXTS } from '../src/interface/textes';
+import { createKeyReader } from '../src/interface/touches';
+import { startTalk, type TalkView } from '../src/simulation/dialogues/conversation';
+import type { Intent } from '../src/simulation/noyau/entrees';
+import type { GameEvent } from '../src/simulation/noyau/evenements';
+import { lookRevealedKey } from '../src/simulation/regles/apparence';
+import { giveEntry } from '../src/simulation/regles/recompenses';
+import { remember } from '../src/simulation/regles/memoire';
+import { sitIn } from '../src/simulation/musique/index';
+import { createSkittlesTable, type SkittlesTable } from '../src/simulation/quilles/table';
+import { loadContent } from '../src/donnees/charger';
+import { createWorld } from '../src/simulation/noyau/monde';
+import { createSim } from '../src/simulation/noyau/pas';
+import { gameContent, gameDataFiles, MEMBERS, newSim, SEED } from './aides';
+import { installDom } from './aides-dom';
+import {
+  heldLot,
+  Keys,
+  kitchen,
+  kitchenContent,
+  machine,
+  shop,
+  type Machine,
+} from './aides-ecrans-tardifs';
+import { act, contextOf, wait } from './aides-l3';
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+const intents = (m: Machine, type: string): Intent[] => m.sent.filter((i) => i.type === type);
+const sign = (m: Machine): string =>
+  m.shows('.lpl-attente') ? (m.root.querySelector('.lpl-attente')?.textContent ?? '') : '';
+
+/** Au comptoir, assez riche pour acheter. */
+function atShop(): ReturnType<typeof newSim> {
+  const sim = newSim(kitchenContent);
+  sim.world.minutes = 600;
+  sim.world.players[0].money = 50_000;
+  Object.assign(sim.world.players[0].body, { x: 20, y: 17.3 });
+  return sim;
+}
+
+describe('écrans à la demande: l’écran vient de paraître', () => {
+  it('EP02, EA02, EA05: la garde part de l’arrivée, une touche tenue ne remplit pas le panier', async () => {
+    installDom();
+    const held = heldLot();
+    const m = machine(atShop(), 0, held.lot);
+    m.frames(2);
+    m.emit(shop(0));
+    m.frames(12);
+    m.key('KeyD');
+    for (let i = 0; i < 30; i++) {
+      m.frames();
+      m.key('KeyD', 'keydown', true);
+    }
+    await held.arrive();
+    m.frames();
+    expect(m.shows('.shop-layer')).toBe(true);
+    m.key('Space');
+    m.frames();
+    expect(intents(m, 'shop_buy'), 'appui d’impatience').toEqual([]);
+    m.frames(12);
+    m.key('Space');
+    expect(intents(m, 'shop_buy')).toHaveLength(1);
+    // L'appui neuf sur D compte (deux exemplaires), pas ses trente répétitions.
+    expect(intents(m, 'shop_buy')[0]).toMatchObject({ count: 2 });
+  });
+
+  it('EA06: une touche qui engage, propre à un écran, n’est pas rejouée', async () => {
+    installDom();
+    const held = heldLot();
+    const pressed: string[] = [];
+    const sim = newSim(kitchenContent);
+    const layer = document.createElement('div');
+    const late = createLateScreens({
+      lot: held.lot,
+      layer,
+      now: () => 0,
+      world: () => sim.world,
+      local: () => 0,
+      pad: createKeyReader(undefined, (code) => code),
+      openGuardMs: 0,
+      onTrouble: () => undefined,
+    });
+    const counter: Counter<undefined> = late.counter({
+      name: 'la commande',
+      create: () => ({
+        isOpen: () => true,
+        onEvent: () => undefined,
+        frame: () => undefined,
+        key: (code) => pressed.push(code) > 0,
+        dispose: () => undefined,
+      }),
+      opening: ['order_opened'],
+      engages: ['KeyT'],
+      early: () => undefined,
+    });
+    late.frame();
+    late.frame();
+    counter.onEvent({ type: 'order_opened', player: 0, place: 'aubrune' }, 0, 0);
+    for (const code of ['KeyT', 'Space', 'Enter', 'KeyS']) counter.key(code, 0);
+    await held.arrive();
+    late.frame();
+    expect(pressed).toEqual(['KeyS']);
+  });
+
+  it('EP04: au cahier de musique, le choix fait pendant l’attente est gardé', async () => {
+    installDom();
+    const sim = newSim(gameContent());
+    sim.world.players[0].toolbar[0] = { item: 'cornet', count: 1 };
+    sim.world.players[0].selected = 0;
+    for (const air of ['air-canon-de-la-repetition', 'air-marche-de-la-halte'])
+      giveEntry(contextOf(sim), 0, air);
+    const opened = {
+      type: 'music_opened',
+      player: 0,
+      target: 'x',
+      leader: 0,
+      airs: ['air-canon-de-la-repetition', 'air-marche-de-la-halte'],
+    } as unknown as GameEvent;
+    const chosen = (m: Machine): number =>
+      (m.root.querySelector('.lpl-mus-book')?.querySelectorAll('li') ?? []).findIndex(
+        (li) => li.classList.contains('on') || li.classList.contains('sel'),
+      );
+    const direct = machine(sim, 0, screenLot);
+    direct.frames(2);
+    direct.emit(opened);
+    direct.frames(15);
+    const first = chosen(direct);
+    direct.key('KeyS');
+    direct.frames();
+
+    const held = heldLot();
+    const m = machine(sim, 0, held.lot);
+    m.frames(2);
+    m.emit(opened);
+    m.frames(30);
+    m.key('KeyS');
+    await held.arrive();
+    m.frames();
+    expect(chosen(direct)).not.toBe(first);
+    expect(chosen(m)).toBe(chosen(direct));
+  });
+});
+
+describe('écrans à la demande: l’attente se voit et se quitte', () => {
+  it('EA04, ED04: un signe après 300 ms, sans bulle d’action; Échap rend la main', async () => {
+    installDom();
+    for (const event of [
+      shop(0),
+      kitchen(0),
+      { type: 'mirror_opened', player: 0 } as unknown as GameEvent,
+    ]) {
+      const held = heldLot();
+      const sim = newSim(kitchenContent);
+      remember(contextOf(sim), lookRevealedKey(0), true, 0);
+      const m = machine(sim, 0, held.lot);
+      m.frames(2);
+      m.emit(event);
+      m.frames(3);
+      expect(sign(m), 'pas de clignotement').toBe('');
+      m.frames(9);
+      expect(sign(m), event.type).toContain(TEXTS.notices.screen.waiting);
+      expect(m.shows('.prompt')).toBe(false);
+      expect(m.ui.capturing()).toBe(true);
+      m.ui.escape();
+      m.frames();
+      expect(m.ui.capturing(), event.type).toBe(false);
+      expect(sign(m)).toBe('');
+      await held.arrive();
+      m.frames(15);
+      expect(m.ui.capturing(), 'rien après coup').toBe(false);
+    }
+  });
+
+  it('ED04: un chargement sans réponse compte comme un échec, et peut encore aboutir', async () => {
+    installDom();
+    const held = heldLot();
+    const m = machine(newSim(kitchenContent), 0, held.lot);
+    m.frames(2);
+    held.clock.now += TRY_TIMEOUT_MS + 1;
+    m.frames(2);
+    expect(held.lot.failures()).toBe(1);
+    await held.arrive();
+    expect(held.lot.get()).not.toBeNull();
+  });
+
+  it('EA07: l’échec dit quoi, et que la partie continue', async () => {
+    installDom();
+    const held = heldLot();
+    const m = machine(newSim(kitchenContent), 0, held.lot);
+    m.frames(2);
+    m.emit(kitchen(0));
+    await held.lose(() => {
+      m.frames();
+    });
+    expect(m.notice()).toContain(TEXTS.notices.screen.names.kitchen);
+    expect(m.notice()).toContain('La partie continue');
+  });
+});
+
+describe('écrans à la demande: lot perdu', () => {
+  async function lost(m: Machine, held: ReturnType<typeof heldLot>): Promise<void> {
+    await held.lose(() => {
+      m.frames();
+    });
+    expect(held.lot.lost()).toBe(true);
+  }
+
+  it('EP01: après les essais rapides, le lot se retente lentement, sans fin', async () => {
+    installDom();
+    const held = heldLot();
+    const m = machine(newSim(kitchenContent), 0, held.lot);
+    m.frames(2);
+    await lost(m, held);
+    const before = held.reads.count;
+    for (let i = 1; i <= 3; i++) {
+      m.frames(5);
+      expect(held.reads.count).toBe(before + i - 1);
+      held.clock.now += SLOW_RETRY_MS;
+      m.frames();
+      expect(held.reads.count).toBe(before + i);
+      if (i < 3) await held.fail();
+    }
+    await held.arrive();
+    m.frames(13);
+    m.emit(shop(0));
+    m.frames();
+    expect(m.shows('.shop-layer')).toBe(true);
+  });
+
+  it('EP01: un avis de rue né lot perdu relance le lot et se lit à son arrivée', async () => {
+    installDom();
+    const held = heldLot();
+    const m = machine(newSim(kitchenContent), 0, held.lot);
+    m.frames(2);
+    await lost(m, held);
+    const before = held.reads.count;
+    m.emit({ type: 'wish_noted', player: 1, item: 'pomme', on: true } as unknown as GameEvent);
+    m.frames();
+    expect(held.reads.count).toBe(before + 1);
+    await held.arrive();
+    m.frames(13);
+    expect(m.notice()).not.toBe('');
+  });
+
+  const started = (players: readonly (number | null)[]): GameEvent =>
+    ({
+      type: 'skittles_started',
+      game: 'quilles-de-la-halte',
+      players,
+      slope: 0,
+      help: false,
+      till: 1000,
+      stakes: [100, 100],
+      honor: false,
+    }) as unknown as GameEvent;
+  const ended = {
+    type: 'skittles_ended',
+    game: 'quilles-de-la-halte',
+    players: [0, 1],
+    total: 0,
+    prize: 0,
+    shares: [0, 0],
+    refund: true,
+    honor: false,
+    record: null,
+    reward: null,
+    offerHelp: false,
+  } as unknown as GameEvent;
+
+  async function lostAtSkittles(): Promise<{
+    m: Machine;
+    table: SkittlesTable;
+    held: ReturnType<typeof heldLot>;
+  }> {
+    installDom();
+    const sim = newSim(gameContent());
+    const table = createSkittlesTable(sim.content, () => 0);
+    const held = heldLot();
+    const m = machine(sim, 0, held.lot, new Keys(), { table, input: null });
+    m.frames(2);
+    await lost(m, held);
+    return { m, table, held };
+  }
+
+  it('EA01, ED01: quilles sans écran: le lot repart, la mise est rendue, la caméra aussi', async () => {
+    const { m, table, held } = await lostAtSkittles();
+    const before = held.reads.count;
+    m.emit(started([0, 1]));
+    m.frames();
+    expect(held.reads.count, 'relancé').toBe(before + 1);
+    expect(intents(m, 'skittles_quit'), 'on attend d’abord l’écran').toEqual([]);
+    await held.fail();
+    for (let i = 0; i < 2; i++) {
+      held.clock.now += 3000;
+      m.frames();
+      await held.fail();
+    }
+    m.frames(5);
+    expect(m.notice()).toContain(TEXTS.notices.screen.names.skittles);
+    expect(intents(m, 'skittles_quit'), 'rendue une seule fois').toHaveLength(1);
+    m.emit(ended);
+    m.frames();
+    expect(table.holdsCamera(0)).toBe(false);
+    // L'écran arrivé plus tard n'ouvre pas la carte d'une vieille partie.
+    held.clock.now += SLOW_RETRY_MS;
+    m.frames();
+    await held.arrive();
+    m.frames(13);
+    expect(m.ui.capturing()).toBe(false);
+  });
+
+  it('EA01: l’invitation reçue lot perdu paraît à son arrivée', async () => {
+    const { m, held } = await lostAtSkittles();
+    m.emit({
+      type: 'skittles_invited',
+      game: 'quilles-de-la-halte',
+      by: 1,
+      seconds: 60,
+    } as unknown as GameEvent);
+    m.frames();
+    await held.arrive();
+    m.frames(13);
+    expect(m.shows('.lpl-quilles-invitation')).toBe(true);
+  });
+
+  it('EA03, ED02: nommé à l’épuisette sans écran, le joueur marche encore et le lot repart', async () => {
+    installDom();
+    const sim = newSim(gameContent());
+    const held = heldLot();
+    const m = machine(sim, 0, held.lot);
+    m.frames(2);
+    await lost(m, held);
+    const before = held.reads.count;
+    const place = sim.world.places[sim.world.common.place];
+    if (place === undefined) throw new Error('lieu absent');
+    place.fishing = {
+      lines: [null, { pair: { netter: 0 } }],
+      taken: [],
+    } as unknown as NonNullable<typeof place.fishing>;
+    m.frames(2);
+    expect(m.ui.capturing()).toBe(false);
+    expect(held.reads.count).toBe(before + 1);
+    await held.fail();
+    for (let i = 0; i < 2; i++) {
+      held.clock.now += 3000;
+      m.frames();
+      await held.fail();
+    }
+    m.frames(2);
+    expect(m.notice()).toContain(TEXTS.notices.screen.names.fishing);
+  });
+});
+
+describe('écrans à la demande: ce que l’attente ne doit pas défaire', () => {
+  it('EP03, ED03: l’éditeur jamais arrivé ne fait pas avancer le dialogue, et se redemande', () => {
+    const sent: Intent[] = [];
+    const state = { open: false, missed: false, asked: 0 };
+    const page = {
+      villager: 'controleur',
+      node: 'photo',
+      opens: 'character-editor',
+    } as unknown as TalkView;
+    const screens = createDialogueScreens(
+      {
+        'character-editor': {
+          open: () => {
+            state.open = true;
+            state.missed = false;
+            state.asked += 1;
+            return true;
+          },
+          isOpen: () => state.open,
+          missed: () => state.missed,
+        },
+      },
+      () => page,
+      (intent) => sent.push(intent),
+    );
+    screens.send({ type: 'talk_next' });
+    state.open = false;
+    state.missed = true;
+    screens.frame();
+    expect(sent).toEqual([]);
+    screens.send({ type: 'talk_next' });
+    expect(state.asked).toBe(2);
+    state.open = false;
+    screens.frame();
+    expect(sent).toEqual([{ type: 'talk_next' }]);
+  });
+
+  it('EP03: dans le vrai dialogue, l’éditeur perdu laisse la réplique, la touche le redemande', async () => {
+    installDom();
+    // Le vrai lieu de départ: le train de nuit et son contrôleur.
+    const content = loadContent(gameDataFiles());
+    const sim = createSim(content, createWorld(content, SEED, MEMBERS));
+    wait(sim, 0.5);
+    let node: string | null = null;
+    let villager = '';
+    for (const dialogue of content.places[sim.world.common.place]?.dialogues ?? [])
+      for (const [id, def] of Object.entries(dialogue.nodes))
+        if (def.kind === 'line' && def.opens === 'character-editor') {
+          node = id;
+          villager = dialogue.villager;
+        }
+    if (node === null) throw new Error('aucune réplique n’ouvre l’éditeur');
+    startTalk(contextOf(sim), 0, villager);
+    for (let i = 0; i < 8 && sim.world.players[0].talk?.node !== node; i++)
+      act(sim, 0, { type: 'talk_next' });
+    const held = heldLot();
+    const m = machine(sim, 0, held.lot);
+    m.frames(200);
+    m.key('Space');
+    m.frames(20);
+    m.key('Space');
+    m.frames();
+    await held.lose(() => {
+      m.frames();
+    });
+    m.frames(3);
+    expect(intents(m, 'talk_next')).toEqual([]);
+    m.key('Space');
+    m.frames();
+    await held.arrive();
+    m.frames(2);
+    expect(m.shows('.lpl-ed')).toBe(true);
+  });
+
+  it('EP03: au début de la séance, l’éditeur attend son lot sans figer, puis s’ouvre', async () => {
+    installDom();
+    const sim = newSim(kitchenContent);
+    remember(contextOf(sim), lookRevealedKey(0), true, 0);
+    sim.world.players[0].look = null;
+    const held = heldLot();
+    const m = machine(sim, 0, held.lot, new Keys(), undefined, true);
+    m.frames(2);
+    await held.lose(() => {
+      m.frames();
+    });
+    expect(m.ui.capturing()).toBe(false);
+    held.clock.now += SLOW_RETRY_MS;
+    m.frames();
+    await held.arrive();
+    m.frames(15);
+    expect(m.shows('.lpl-ed')).toBe(true);
+  });
+
+  it('EP05: chantier en attente, l’avis d’une autre pièce se dit tout de suite', () => {
+    installDom();
+    const held = heldLot();
+    const m = machine(newSim(kitchenContent), 0, held.lot);
+    m.frames(2);
+    m.emit({ type: 'worksite_opened', player: 0, housing: 'maison', room: 'chambre' } as GameEvent);
+    m.emit({
+      type: 'room_supplied',
+      player: 1,
+      housing: 'maison',
+      room: 'cuisine',
+      item: 'planche',
+      count: 2,
+    } as unknown as GameEvent);
+    m.frames();
+    expect(m.notice()).toContain('Planche');
+  });
+
+  it('ED05: le meneur ne lance pas l’air tant que l’autre attend son écran', async () => {
+    installDom();
+    const sim = newSim(gameContent());
+    for (const player of sim.world.players) {
+      player.toolbar[0] = { item: 'cornet', count: 1 };
+      player.selected = 0;
+    }
+    giveEntry(contextOf(sim), 0, 'air-canon-de-la-repetition');
+    const at = { id: 'pupitre', x: 20, y: 20 };
+    for (const p of [0, 1] as const) Object.assign(sim.world.players[p].body, { x: 20, y: 20 });
+    const held = heldLot();
+    const guest = machine(sim, 1, held.lot);
+    guest.frames(2);
+    sitIn(contextOf(sim), 0, at);
+    sim.events.length = 0;
+    sitIn(contextOf(sim), 1, at);
+    guest.emit(...sim.events);
+    const go = (): readonly GameEvent[] =>
+      act(sim, 0, { type: 'music_go', air: 'air-canon-de-la-repetition', startAtMs: 4000 });
+    act(sim, 1, ...guest.sent.splice(0));
+    expect(go()).toContainEqual(
+      expect.objectContaining({ type: 'refused', player: 0, reason: 'partner-loading' }),
+    );
+    await held.arrive();
+    guest.frames();
+    act(sim, 1, ...guest.sent.splice(0));
+    expect(go().some((e) => e.type === 'music_started')).toBe(true);
+  });
+});

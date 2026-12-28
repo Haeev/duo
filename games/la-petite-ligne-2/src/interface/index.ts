@@ -37,6 +37,7 @@ import { CHARACTER_SETTINGS } from '../rendu/personnages/reglages';
 import { createChapterEnd } from './histoire/fin-chapitre';
 import { createSceneOverlay } from './histoire/scene';
 import { createSceneLine } from './histoire/replique';
+import { el, show } from './dom';
 import { createHud, type ProjectToScreen } from './hud';
 import { createVehicleGauge } from './vehicule';
 import { createKeyReader, type KeysOf } from './touches';
@@ -259,6 +260,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
           return true;
         },
         isOpen: () => editor.isOpen(),
+        missed: () => editor.missed(),
       },
     },
     () => {
@@ -322,11 +324,19 @@ export function createInterface(options: InterfaceOptions): GameInterface {
     world: view.world,
     local,
     pad,
-    onTrouble: (kind) => {
-      hud.notice(now, 'info', TEXTS.notices.screen[kind]);
+    openGuardMs: UI_TUNING.openGuardMs,
+    onTrouble: (kind, name) => {
+      hud.notice(now, 'info', fill(TEXTS.notices.screen[kind], { quoi: name }));
     },
   });
+  const awaitedSign = el('div', { class: 'lpl-attente', role: 'status' }, [
+    el('b', { text: TEXTS.notices.screen.waiting }),
+    el('span', { text: fill(TEXTS.notices.screen.giveUp, { touche: pad.label('back') }) }),
+  ]);
+  awaitedSign.hidden = true;
+  layer.append(awaitedSign);
   const shop = late.counter({
+    name: TEXTS.notices.screen.names.shop,
     create: (lot) =>
       lot.createShopScreen(
         layer,
@@ -342,6 +352,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
     early: () => undefined,
   });
   const workshop = late.counter({
+    name: TEXTS.notices.screen.names.workshop,
     create: (lot) =>
       lot.createWorkshopScreen(
         layer,
@@ -357,13 +368,17 @@ export function createInterface(options: InterfaceOptions): GameInterface {
   });
   // Commande de la semaine: écran ouvert par « Livrer la commande » (événement `order_opened`).
   const orderScreen = late.counter({
+    name: TEXTS.notices.screen.names.order,
     create: (lot) =>
       lot.createOrderScreen(layer, view.content, send, keyLabel, UI_TUNING.openGuardMs, keysOf),
     opening: ['order_opened'],
+    // « Livrer tout ».
+    engages: ['KeyT'],
     early: () => undefined,
   });
   // Chantier d'une pièce du logement (touche d'action devant son ardoise).
   const worksite = late.counter({
+    name: TEXTS.notices.screen.names.worksite,
     create: (lot) =>
       lot.createWorksiteScreen(
         layer,
@@ -375,10 +390,11 @@ export function createInterface(options: InterfaceOptions): GameInterface {
         keysOf,
       ),
     opening: ['worksite_opened'],
-    early: (waiting) => waiting,
+    early: () => false,
   });
   // Briques de la rue: carte de lecture, vitrine, compte à rebours de l'attente.
   const street = late.counter({
+    name: TEXTS.notices.screen.names.street,
     create: (lot) =>
       lot.createStreetScreen(
         layer,
@@ -390,32 +406,38 @@ export function createInterface(options: InterfaceOptions): GameInterface {
         keysOf,
       ),
     opening: ['read_opened', 'browse_opened'],
+    announces: ['listened', 'fed', 'wait_ended', 'wish_noted'],
     early: () => null,
     onLate: streetSays,
   });
   layer.dataset.motion = reduced() ? 'reduced' : 'full';
   const playerColors = options.playerColors ?? EDITOR_SETTINGS.fallbackAccents;
-  const editor = late.editor((lot) =>
-    lot.createCharacterEditor(layer, {
-      data: view.content,
-      send,
-      keyLabel,
-      reduced,
-      ...(options.characterPreview === undefined ? {} : { preview: options.characterPreview }),
-      starter: (player, gender) =>
-        defaultPlayerLook(
-          player,
-          gender,
-          view.content.settings.start.shapes,
-          playerColors[player],
-          view.content.catalogue,
-        ),
-      defaultGender: (player) => CHARACTER_SETTINGS.defaultGenders[player],
-    }),
+  const editor = late.editor(
+    TEXTS.notices.screen.names.editor,
+    (lot) =>
+      lot.createCharacterEditor(layer, {
+        data: view.content,
+        send,
+        keyLabel,
+        reduced,
+        ...(options.characterPreview === undefined ? {} : { preview: options.characterPreview }),
+        starter: (player, gender) =>
+          defaultPlayerLook(
+            player,
+            gender,
+            view.content.settings.start.shapes,
+            playerColors[player],
+            view.content.catalogue,
+          ),
+        defaultGender: (player) => CHARACTER_SETTINGS.defaultGenders[player],
+      }),
+    () => {
+      dialogue.unlock();
+    },
   );
   let editorShown = options.editorAtStart === false;
   // Mode déco (touche B dans le logement): la vraie pièce au rendu du jeu, vue d'au-dessus.
-  const deco = late.deco((lot) =>
+  const deco = late.deco(TEXTS.notices.screen.names.deco, (lot) =>
     lot.createDecoMode({
       layer,
       content: view.content,
@@ -816,6 +838,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
     },
   } as Pick<Window, 'addEventListener' | 'removeEventListener'>;
   const kitchen = late.station({
+    name: TEXTS.notices.screen.names.kitchen,
     keyTarget: screenKeys,
     opening: 'kitchen_opened',
     create: (lot, keys) =>
@@ -831,6 +854,14 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       }),
   });
   const stage = late.station({
+    name: TEXTS.notices.screen.names.stage,
+    needs: ['music_started'],
+    onWait: () => {
+      send({ type: 'music_wait', on: true });
+    },
+    onArrive: () => {
+      send({ type: 'music_wait', on: false });
+    },
     keyTarget: screenKeys,
     opening: 'music_opened',
     // Au cahier, l'hôte compte ce joueur au poste: il faut lui dire qu'il s'en va.
@@ -853,6 +884,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       }),
   });
   const coop = late.station({
+    name: TEXTS.notices.screen.names.coop,
     keyTarget: screenKeys,
     opening: 'shelter_opened',
     create: (lot, keys) =>
@@ -912,7 +944,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       coop.isOpen() ||
       chapterEnd.isOpen(),
   });
-  const fishing = late.fishing({
+  const fishing = late.fishing(TEXTS.notices.screen.names.fishing, {
     ...{
       layer,
       content: view.content,
@@ -933,22 +965,28 @@ export function createInterface(options: InterfaceOptions): GameInterface {
     table,
     input,
   }: NonNullable<InterfaceOptions['skittles']>): SkittlesOverlay =>
-    late.skittles(table, (lot) =>
-      lot.createSkittlesOverlay({
-        layer,
-        content: view.content,
-        world: view.world,
-        local,
-        table,
-        input,
-        send,
-        keyLabel,
-        ...(options.projectToScreen === undefined
-          ? {}
-          : { projectToScreen: options.projectToScreen }),
-        onCue: (cue: string) => options.onCue?.(cue),
-        blocked: covered,
-      }),
+    late.skittles(
+      TEXTS.notices.screen.names.skittles,
+      table,
+      (lot) =>
+        lot.createSkittlesOverlay({
+          layer,
+          content: view.content,
+          world: view.world,
+          local,
+          table,
+          input,
+          send,
+          keyLabel,
+          ...(options.projectToScreen === undefined
+            ? {}
+            : { projectToScreen: options.projectToScreen }),
+          onCue: (cue: string) => options.onCue?.(cue),
+          blocked: covered,
+        }),
+      () => {
+        send({ type: 'skittles_quit' });
+      },
     );
   const skittles = options.skittles === undefined ? null : createSkittles(options.skittles);
   // Service de restaurant (Midi pile): ce que le poste de ce joueur a le droit de voir.
@@ -1005,7 +1043,9 @@ export function createInterface(options: InterfaceOptions): GameInterface {
     // Les quilles lisent leurs touches par les actions du manifeste: rien d'autre ne s'ouvre. Une
     // invitation reçue écran ouvert attend: les touches restent à l'écran.
     if (skittles?.capturing() === true && !closableOpen()) return;
-    if (raw.repeat && (raw.code === 'Space' || raw.code === 'Enter')) return;
+    // Pendant l'attente d'un écran, une touche tenue ne compte qu'une fois.
+    if (raw.repeat && (raw.code === 'Space' || raw.code === 'Enter' || late.awaited() !== null))
+      return;
     let used = false;
     if (editor.isOpen()) used = editor.key(raw);
     else if (deco.isOpen()) used = deco.key(raw);
@@ -1093,7 +1133,8 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       layer.hidden = world === null || me === null;
       if (world === null || me === null) return;
       late.frame();
-      if (!editorShown) {
+      // Dès que l'éditeur peut s'ouvrir sans attendre, et que rien d'autre n'a la main.
+      if (!editorShown && late.ready() && !covered()) {
         editorShown = true;
         if (lookRevealed(world, me) && world.players[me].look === null)
           editor.open('create', world, me);
@@ -1132,7 +1173,9 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       sceneOverlay.frame(world, me, now);
       sceneLine.frame(world, me, now, dtMs);
       // Un écran attendu n'a encore rien à montrer: ni voile ni affichage retiré d'ici là.
-      const awaited = late.waiting();
+      const waitedMs = late.awaited();
+      const awaited = waitedMs !== null;
+      show(awaitedSign, waitedMs !== null && waitedMs >= UI_TUNING.awaitedSignMs);
       const shopOpen =
         !awaited &&
         (shop.isOpen() ||
@@ -1151,7 +1194,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       // Pendant une scène (hors attente) ou un geste de scène, la touche d'action sert à la
       // scène: pas de bulle d'action.
       const prompt =
-        menu || sceneOverlay.active() || sceneLine.hidesPrompt()
+        menu || awaited || sceneOverlay.active() || sceneLine.hidesPrompt()
           ? null
           : (promptModel(view.content, world, me, view.aim(me), {
               act: keyLabel('Space'),

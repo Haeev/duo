@@ -351,6 +351,24 @@
   }
 }
 
+/* Écran demandé dont le code arrive (`a-la-demande.ts`) */
+.lpl-ui .lpl-attente {
+  position: absolute;
+  left: 50%;
+  bottom: 6.5rem;
+  z-index: 40;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  white-space: nowrap;
+  padding: 0.5rem 0.875rem;
+  background: var(--paper-raised);
+  border: 0.125rem solid var(--ink);
+  border-radius: 0.5rem;
+  box-shadow: var(--shadow-2);
+}
+
 /* Bulle d'action */
 .lpl-ui .prompt {
   position: absolute;
