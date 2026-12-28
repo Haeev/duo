@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "id": "honorine-attend",
+  "villager": "honorine",
+  "priority": 44,
+  "when": [
+    {
+      "type": "remembered",
+      "key": "aubrune.voisins.honorine",
+      "equals": "ouvert"
+    },
+    {
+      "type": "remembered",
+      "key": "aubrune.voisins.honorine-moitie",
+      "of": "actor"
+    }
+  ],
+  "once": null,
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "kind": "line",
+      "speaker": "honorine",
+      "text": "Non, non, non. La fin, c'est pour ta moitié. Envoie-la-moi, je ne bouge pas. Je n'ai que cent douze ans.",
+      "emote": null,
+      "next": null
+    }
+  }
+}

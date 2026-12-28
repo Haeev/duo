@@ -14,6 +14,7 @@ import { sceneView } from '../src/simulation/scenes/lecture';
 import { faceObject, holdFromToolbar, strikeUntilHarvested } from './aides-geste';
 import { act, contentWith, contextOf, wait } from './aides-l3';
 import { run, send } from './aides-noyau';
+import { CELLS, workCell } from './aides-potager';
 import { lieDown, propsWithBrick } from './aides-prologue';
 import { visit } from './aides-visite';
 import { newSim } from './aides';
@@ -252,7 +253,11 @@ describe('écriture du prologue et de l’acte 1', () => {
     setNeed(sim, 'hygiene', 60);
     wait(sim, 0.5);
     expect(talk(sim, 0, 'odette', 'merci')).toContain('odette-souper#fin');
+    // Une nuit, pas une sieste: la jauge pleine ne suffit pas.
     setNeed(sim, 'sleep', 100);
+    wait(sim, 0.5);
+    expect(passed(sim, 'le-train-de-5h12')).not.toContain('nuit-pension');
+    sim.world.common.day += 1;
     wait(sim, 0.5);
     expect(passed(sim, 'le-train-de-5h12')).toEqual([
       'quai',
@@ -300,6 +305,9 @@ describe('écriture du prologue et de l’acte 1', () => {
     wait(sim, 0.5);
     both(sim, 'jd');
     wait(sim, 0.5);
+    // Sous les ronces parties, les arrosoirs d'Émile: un chacun.
+    playScene(sim);
+    for (const p of [0, 1] as const) expect(countHeld(sim.world.players[p], 'arrosoir')).toBe(1);
     // Passer au jardin ne suffit plus: une case bêchée, puis semée de radis (le vrai geste).
     expect(passed(sim, 'le-train-de-5h12')).not.toContain('potager');
     holdFromToolbar(sim, 0, 'beche');
@@ -328,6 +336,22 @@ describe('écriture du prologue et de l’acte 1', () => {
     holdFromToolbar(sim, 0, 'graines-radis');
     send(sim, 0, { type: 'act' });
     run(sim, 1.6);
+    wait(sim, 0.5);
+    // Une case ne suffit pas: les cinq autres, bêchées puis semées des graines d'Odette.
+    expect(passed(sim, 'le-train-de-5h12')).not.toContain('potager');
+    const sown = (): number =>
+      (sim.world.places[AUBRUNE]?.objects.potager?.field?.cells ?? []).filter(
+        (c) => c?.crop === 'radis',
+      ).length;
+    for (const [column, row] of CELLS) {
+      if (sown() === 6) break;
+      holdFromToolbar(sim, 0, 'beche');
+      workCell(sim, column, row, 2);
+      holdFromToolbar(sim, 0, 'graines-radis');
+      workCell(sim, column, row, 1);
+    }
+    expect(sown()).toBe(6);
+    expect(countHeld(sim.world.players[0], 'graines-radis')).toBe(0);
     wait(sim, 0.5);
     expect(passed(sim, 'le-train-de-5h12')).toContain('potager');
     talk(sim, 0, 'odette', 'oui');

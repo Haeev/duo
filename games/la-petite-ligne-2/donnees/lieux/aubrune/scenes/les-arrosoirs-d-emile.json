@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "id": "les-arrosoirs-d-emile",
+  "title": "Les arrosoirs d'Émile",
+  "together": false,
+  "roles": null,
+  "trigger": {
+    "at": null,
+    "when": [
+      {
+        "type": "remembered",
+        "key": "aubrune.acte1.debroussailler",
+        "equals": "fait"
+      },
+      {
+        "type": "remembered",
+        "key": "aubrune.acte1.besaces",
+        "equals": "fait"
+      },
+      {
+        "type": "remembered",
+        "key": "aubrune.acte1.graines",
+        "equals": "fait"
+      },
+      {
+        "type": "time_is",
+        "from": 360,
+        "to": 1230
+      },
+      {
+        "type": "reach",
+        "point": "jd",
+        "who": "one",
+        "radius": 5
+      }
+    ],
+    "repeat": "once"
+  },
+  "beats": [
+    {
+      "do": "camera",
+      "focus": {
+        "point": "jd"
+      },
+      "seconds": 3
+    },
+    {
+      "do": "say",
+      "who": "narrator",
+      "text": "Sous les ronces du jardin, il y avait des arrosoirs de zinc, emboîtés l'un dans l'autre. Émile n'en jetait aucun.",
+      "emote": null,
+      "sound": null,
+      "to": "both",
+      "seconds": null
+    },
+    {
+      "do": "say",
+      "who": "narrator",
+      "text": "L'un est percé: il reste au bord du potager. Les deux autres ont l'anse usée du même côté. Chacun le sien.",
+      "emote": null,
+      "sound": null,
+      "to": "both",
+      "seconds": null
+    },
+    {
+      "do": "effects",
+      "effects": [
+        {
+          "type": "give_item",
+          "item": "arrosoir",
+          "count": 1,
+          "to": "duo"
+        },
+        {
+          "type": "remember",
+          "key": "aubrune.acte1.arrosoirs",
+          "value": true,
+          "by": "duo"
+        }
+      ]
+    },
+    {
+      "do": "say",
+      "who": "narrator",
+      "text": "Un tour de potager chaque matin: arrosé, un radis pousse deux fois plus vite. Arrosé tous les jours, il croque.",
+      "emote": null,
+      "sound": null,
+      "to": "both",
+      "seconds": null
+    }
+  ]
+}

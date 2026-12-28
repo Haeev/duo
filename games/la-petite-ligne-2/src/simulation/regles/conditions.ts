@@ -11,6 +11,7 @@ import { bondKey, type Fact } from '../../etat/progression';
 import { calendarOf, eventDayKey, inHours, occursOn } from '../monde/calendrier';
 import { choiceOf, decisionState, decisionTaken, previousDecision } from '../quetes/decisions';
 import { worstTune } from '../musique/accord';
+import { countAccepted } from './belle-qualite';
 import { otherPlayer, playerFactKey } from './memoire';
 
 export interface RuleContext {
@@ -94,7 +95,10 @@ export function evaluate(ctx: RuleContext, condition: Condition): boolean {
     case 'need_at_least':
       return forActor(ctx, (p) => world.players[p].needs[condition.need] >= condition.value);
     case 'item_in_bag':
-      return forActor(ctx, (p) => countHeld(world.players[p], condition.item) >= condition.count);
+      return forActor(
+        ctx,
+        (p) => countAccepted(ctx.content, world.players[p], condition.item) >= condition.count,
+      );
     case 'item_owned': {
       const stored = condition.items.reduce((n, item) => n + countStored(world, item), 0);
       return forActor(

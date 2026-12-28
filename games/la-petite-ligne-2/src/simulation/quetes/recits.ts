@@ -21,8 +21,8 @@ import { heardKey, onceKey } from '../dialogues/conversation';
 import { evaluateAll } from '../regles/conditions';
 import { recall } from '../regles/memoire';
 import { beforeDecision, decisionTaken, previousDecision } from './decisions';
-import { sceneSeenOn } from './faits';
-import { handedKey, storyReadKey } from './index';
+import { deliveredBy, sceneSeenOn } from './faits';
+import { storyReadKey } from './index';
 import { findQuest } from './moteur';
 
 /** Un récit de la suite: une conversation ou une scène, dans l'ordre des étapes franchies. */
@@ -102,7 +102,7 @@ function toldTo(
   const heard = heardBy(world, place, dialogue);
   const delivery = step.done.some((c) => c.type === 'deliver' && c.villager === dialogue.villager);
   if (!delivery || !heard[0] || !heard[1]) return heard;
-  const by = recall(world, handedKey(quest, step.id))?.by;
+  const by = deliveredBy(world, quest, step.id);
   return [by === 0, by === 1];
 }
 

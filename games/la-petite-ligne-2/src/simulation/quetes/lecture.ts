@@ -139,6 +139,12 @@ function hourText(minutes: number): string {
   return m === 0 ? h : `${h}${nbsp}${String(m).padStart(2, '0')}`;
 }
 
+/** L'objectif de l'étape là où elle en est (`objectives`), avant remplacement de ses mots. */
+function currentObjective(world: ReadonlyWorld, content: Content, step: QuestStepDef): string {
+  const context = { world, content, actor: null };
+  return step.objectives?.find((o) => evaluateStepAll(context, o.when))?.text ?? step.objective;
+}
+
 /** Texte d'un objectif pour ce joueur: accordé, ses mots remplacés (`OBJECTIVE_TOKENS`). */
 export function objectiveText(
   world: ReadonlyWorld,
@@ -299,7 +305,13 @@ export function journal(
           ? [{ id: state.step, objective: restingText(feast.event), together: false }]
           : (feast.kind === 'open' ? feast.steps : activeSteps(line, passed)).map((s) => ({
               id: s.id,
-              objective: objectiveText(world, content, player, s.objective, place),
+              objective: objectiveText(
+                world,
+                content,
+                player,
+                currentObjective(world, content, s),
+                place,
+              ),
               together: s.together,
             })),
       passed: passed.length,
@@ -331,7 +343,7 @@ export function stepText(
   const def = found?.line.chapters.flatMap((c) => c.steps).find((s) => s.id === step);
   return found === null || def === undefined
     ? null
-    : objectiveText(world, content, player, def.objective, found.place);
+    : objectiveText(world, content, player, currentObjective(world, content, def), found.place);
 }
 
 /** Scènes vues, à relire au carnet. */
@@ -383,7 +395,13 @@ export function glanceTarget(
     const head = {
       quest,
       step: step.id,
-      objective: objectiveText(world, content, player, step.objective, found.place),
+      objective: objectiveText(
+        world,
+        content,
+        player,
+        currentObjective(world, content, step),
+        found.place,
+      ),
     };
     // Le but est dans une autre pièce (un commerçant derrière son comptoir): le repère mène à la
     // porte à prendre, pas à travers les murs.

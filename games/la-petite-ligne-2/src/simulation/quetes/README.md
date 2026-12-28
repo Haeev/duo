@@ -4,6 +4,12 @@ Une suite (`donnees/lieux/<lieu>/quetes/<id>.json`, schéma `src/donnees/schemas
 
 - `moteur.ts`: ouverture (`requires` ou effet `open_quest`), étapes ouvertes, passage d'une étape (effets `onStart` à l'ouverture, `onDone` au passage, objets `deliver` remis), fin de suite, suivi (`quest_track`). État: `progress.quests[<suite>]` (`passed`: étapes franchies; `chapter`, `step`: la ligne affichée).
 - `conditions.ts`: conditions des règles communes (`regles/conditions.ts`, réutilisé) plus celles de l'histoire: `deliver` (on parle à l'habitant en tenant les objets), `reach` (point de la carte, un ou les deux), `talked` (dialogue affiché, au nœud donné), `together`, `posture` (assis ou couché sur un meuble du lieu, un ou les deux), `scene_seen`, `quest_step`.
+- `deliver`, `item_in_bag` et `take_item` acceptent la belle qualité d'une récolte (`regles/belle-qualite.ts`, lue dans `qualities` de la culture): des radis croquants valent des radis, les simples partent d'abord.
+- Une étape ouverte réécrit au besoin les faits de son ouverture (`remember` de `onStart`): changer l'ordre des étapes ne coupe pas une sauvegarde d'avant.
+- Un don d'histoire se donne une fois: le bloc qui donne écrit un fait, le `when` du dialogue l'exclut, et l'étape attend ce fait plutôt que la dernière réplique. Exemple: `odette-graines`. Un don d'étape `deliver` va dans son `onDone`. Contrôles et exceptions: `valider-dialogues.ts`; test: `tests/valider-dialogues.test.ts`.
+- « Va dormir » s'écrit `days_since` sur le fait d'ouverture de l'étape, `atLeast: 1`: une sieste ne suffit pas.
+- Scène à heure fixe avant l'aube, avec un `reach`: le coucher à deux réveille le duo `STORY.wakeBeforeMinutes` avant `trigger.at` (`scenes/reveil.ts`). Garder `at` dans le déclencheur; un `time_is` en plus ne gêne pas. Étape qu'on finit « quand on voudra » (le départ): `"alarm": "asked"`, le réveil ne sonne alors que mis au lit par la brique `alarm`, une nuit à la fois.
+- L'objectif d'une étape faite en plusieurs fois change en chemin: `"objectives": [{ "when": [...], "text": "..." }]`, le premier vrai remplace `objective` au carnet et au suivi. Exemple: `commande-jardin`, une fois les légumes remis.
 - `effets.ts`: effets communs (`regles/effets.ts`, réutilisé) plus `unlock_zone`, `villager_arrives`, `open_quest`, `play_scene`, `travel_to`.
 - `travel_to` (lieu, `ending` facultatif): départ des deux en train une fois la scène en cours finie (`voyage/`). Vers un lieu absent du jeu, l'écran de fin de chapitre `ending` (`id` unique dans le lieu, `title`, `lines`) s'affiche: état `common.story.ending`, lecture `chapterEndView`, intention `chapter_end_close` (chacun ferme le sien). Le validateur exige `ending` quand le lieu n'existe pas.
 - `saga` (facultatif) d'une suite: `{ id, title, act }`, les suites d'une même histoire au carnet (`journal`: champ `saga`). Le validateur veut un même titre et un acte par suite.
@@ -12,7 +18,7 @@ Une suite (`donnees/lieux/<lieu>/quetes/<id>.json`, schéma `src/donnees/schemas
 - `valider.ts`: branché dans `donnees/valider.ts`; refuse toute suite qui peut se bloquer (voir l'en-tête du fichier).
 - `reglages.ts`: rayons, délais, vitesses (à migrer dans `reglages.json`).
 
-Événements: `quest_opened`, `quest_step_done` (`by`: le joueur au nom de qui elle passe), `quest_done`, `chapter_ended`. Intentions: `quest_track`, `chapter_end_close`, `story_read` (conversation relue au carnet: fait `relu.<lieu>.<dialogue>.j<n>` de celui qui l'envoie). Une livraison franchie retient qui a remis l'objet (`remis.<suite>.<étape>`, auteur du fait): le récit lui revient au carnet. Le système n'évalue que les suites du lieu où l'on joue, tous les `checkEveryTicks` pas.
+Événements: `quest_opened`, `quest_step_done` (`by`: le joueur dont le geste l'a remplie, `null` sans auteur; `auteurs.ts`), `quest_done`, `chapter_ended`. Intentions: `quest_track`, `chapter_end_close`, `story_read` (conversation relue au carnet: fait `relu.<lieu>.<dialogue>.j<n>` de celui qui l'envoie). Le système n'évalue que les suites du lieu où l'on joue, tous les `checkEveryTicks` pas. Qui a remis les objets d'une étape `deliver`: `deliveredBy` de `faits.ts` (le carnet lui rend le récit et le signale à relire à l'autre).
 
 ## Décision à deux (recette)
 

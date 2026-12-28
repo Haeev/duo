@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "mado-voisinage-apres",
+  "villager": "mado",
+  "priority": 40,
+  "when": [
+    {
+      "type": "remembered",
+      "key": "aubrune.voisins.soufflet",
+      "equals": "fait"
+    }
+  ],
+  "once": "player",
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "kind": "line",
+      "speaker": "mado",
+      "text": "Ha ! À deux, vous m'avez fait un feu de locomotive. Le fer a rougi avant moi. Revenez quand il tousse.",
+      "emote": "joy",
+      "next": null
+    }
+  }
+}
