@@ -109,6 +109,22 @@ export const QuestStepSchema = v.strictObject({
   id: IdSchema,
   /** Ligne du carnet: ce qu'il faut faire, en une phrase (R70). */
   objective: TextSchema,
+  /**
+   * L'étape à moitié faite: la première ligne dont tout le `when` est vrai remplace `objective`, pour
+   * ne plus demander ce qui est déjà remis.
+   */
+  objectives: v.exactOptional(
+    v.pipe(
+      v.array(
+        v.strictObject({
+          when: v.pipe(v.array(StepConditionSchema), v.minLength(1)),
+          text: TextSchema,
+        }),
+      ),
+      v.minLength(1),
+      v.maxLength(4),
+    ),
+  ),
   /** Où mène le repère affiché 3 secondes à la demande (réponse 68), `null`: aucun. */
   target: v.nullable(
     v.union([v.strictObject({ point: IdSchema }), v.strictObject({ villager: IdSchema })]),
@@ -141,6 +157,11 @@ export const QuestStepSchema = v.strictObject({
       reopens: v.exactOptional(v.pipe(v.array(IdSchema), v.minLength(1), v.maxLength(8))),
     }),
   ),
+  /**
+   * L'étape attend une scène d'avant l'aube (`scene_seen`) que le duo rejoint quand il veut: le réveil
+   * ne sonne que s'il est mis au coucher (brique `alarm` du lit). Absent: il sonne d'office.
+   */
+  alarm: v.exactOptional(v.literal('asked')),
   /** Exige les deux joueurs ensemble (réponse 9); sinon, faisable seul. */
   together: v.boolean(),
   onStart: v.array(StepEffectSchema),

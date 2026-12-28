@@ -35,6 +35,7 @@ const SHOPS: Readonly<Record<string, string | null>> = {
 /** Faits d'histoire qui font venir les commerçants et ouvrent les articles verrouillés. */
 const STORY: readonly (readonly [string, string | boolean])[] = [
   ['aubrune.acte1.besaces', 'fait'],
+  ['aubrune.acte1.arrosoirs', true],
   ['aubrune.acte2.train', true],
   ['aubrune.maison.rechaud', true],
   ['aubrune.acte3.train2', true],
@@ -204,6 +205,19 @@ describe('commerces d’Aubrune', () => {
     expect(sold).toBeGreaterThanOrEqual(40);
   });
 
+  it('l’arrosoir de la forge: verrouillé avant la scène d’Émile, en vente après', () => {
+    const sim = newSim(content);
+    wait(sim, 0.2);
+    const forge = aubrune().shops['forge-cazals'];
+    if (forge === undefined) throw new Error('forge absente');
+    goTo(sim, 0, forge);
+    sim.world.players[0].money = 10_000;
+    const intent = { type: 'shop_buy', shop: forge.id, item: 'arrosoir', count: 1 } as const;
+    expect(refusals(act(sim, 0, { ...intent, chest: false }))).toEqual([`locked (${forge.id})`]);
+    remember(contextOf(sim), 'aubrune.acte1.arrosoirs', true, 'duo');
+    expect(refusals(act(sim, 0, { ...intent, chest: false }))).toEqual([]);
+  });
+
   it('pas assez d’argent, article verrouillé par l’histoire, plafond du jour', () => {
     const sim = newSim(content);
     wait(sim, 0.2);
@@ -354,16 +368,9 @@ describe('économie d’Aubrune: aucune boucle d’argent', () => {
   });
 
   it('un don répétable d’objet rachetable retient un fait qui le referme', () => {
-    // Restes connus, hors de ce lot (C12): les dons d'Odette, à retirer d'ici quand ils se ferment.
-    const elsewhere = new Set([
-      'odette-poules',
-      'odette-graines',
-      'odette-souper',
-      'odette-pommes',
-    ]);
     const open: string[] = [];
     for (const dialogue of aubrune().dialogues) {
-      if (dialogue.once !== null || elsewhere.has(dialogue.id)) continue;
+      if (dialogue.once !== null) continue;
       const reads = JSON.stringify([
         dialogue.when,
         Object.values(dialogue.nodes).map((n) => (n.kind === 'branch' ? n.cases : [])),

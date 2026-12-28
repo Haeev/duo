@@ -12,6 +12,7 @@ import type { ReadonlyWorld } from '../../etat/monde';
 import type { Content } from '../../donnees/charger';
 import type { SimContext } from '../noyau/systemes';
 import { evaluateAll, type RuleContext } from '../regles/conditions';
+import { noteSpoken } from '../quetes/auteurs';
 import { applyEffects } from '../regles/effets';
 import { recall, remember } from '../regles/memoire';
 import { RULES } from '../regles/reglages';
@@ -20,6 +21,7 @@ import { agreeFor } from './accords';
 import { greet } from './amitie';
 import { faceToFace, shopClosedLine, shopOffered, talkingShop } from './commerce';
 import { exchangeRefusal, type ExchangeRefusal } from './echanges';
+import { giftGuards, givesSomething, guardsAgainst } from './dons-uniques';
 import { DIALOGUES } from './reglages';
 import { orderOffered } from '../commandes/lecture';
 import { todaysRequest } from '../demandes/lecture';
@@ -296,6 +298,37 @@ function chainRequest(sim: SimContext, player: PlayerIndex, ended: DialogueDef):
   return true;
 }
 
+/**
+ * Un don d'histoire se retient par un fait que le `when` du dialogue exclut. Ce `when` n'est lu qu'à
+ * l'ouverture, un embranchement qu'au passage: quand les deux joueurs lisent le même don en même
+ * temps, ou qu'une conversation reprend en son milieu, tout se relit au moment de donner. Vrai: l'autre l'a déjà reçu, ces effets ne s'appliquent plus.
+ */
+function alreadyGiven(
+  sim: SimContext,
+  player: PlayerIndex,
+  dialogue: DialogueDef,
+  effects: readonly Effect[],
+): boolean {
+  if (!givesSomething(effects)) return false;
+  const guards = giftGuards(dialogue).filter((c) => effects.some((e) => guardsAgainst(c, e)));
+  return !evaluateAll(ruleContext(sim, player), guards);
+}
+
+/** Le don est déjà parti: l'habitant n'a plus rien à ajouter, la conversation se ferme. */
+function closeGiven(sim: SimContext, player: PlayerIndex, dialogue: DialogueDef): void {
+  const villager = sim.world.players[player].talk?.villager ?? null;
+  sim.emit({ type: 'refused', player, reason: 'nothing-to-say', target: villager });
+  // Sans quoi un dialogue `once` reprendrait sans fin à la page d'avant le don.
+  if (dialogue.once !== null)
+    remember(
+      sim,
+      onceKey(sim.world.common.place, dialogue, player),
+      true,
+      onceAuthor(dialogue, player),
+    );
+  endTalk(sim, player);
+}
+
 /** Avance jusqu'à la prochaine réplique ou au prochain choix; `null`: fin du dialogue. */
 function enter(
   sim: SimContext,
@@ -313,6 +346,10 @@ function enter(
         id = node.cases.find((c) => evaluateAll(ctx, c.when))?.next ?? node.otherwise;
         continue;
       case 'effects': {
+        if (alreadyGiven(sim, player, dialogue, node.effects)) {
+          closeGiven(sim, player, dialogue);
+          return;
+        }
         const refused = exchangeRefusal(sim, player, node.effects);
         if (refused !== null && (node.otherwise !== undefined || isGiftRefusal(refused))) {
           const villager = sim.world.players[player].talk?.villager ?? null;
@@ -326,6 +363,7 @@ function enter(
           continue;
         }
         applyEffects(sim, player, node.effects);
+        noteSpoken(sim, player, node.effects);
         id = node.next;
         continue;
       }
@@ -457,6 +495,10 @@ export function talkChoose(sim: SimContext, player: PlayerIndex, optionId: strin
   if (node?.kind !== 'choice') return;
   const option = node.options.find((o) => o.id === optionId);
   if (option === undefined || !evaluateAll(ruleContext(sim, player), option.when)) return;
+  if (alreadyGiven(sim, player, dialogue, option.effects)) {
+    closeGiven(sim, player, dialogue);
+    return;
+  }
   if (failsForHygiene(sim.world, player, option.effects)) {
     sim.emit({ type: 'refused', player, reason: 'too-dirty', target: talk.villager });
     return;
@@ -468,6 +510,7 @@ export function talkChoose(sim: SimContext, player: PlayerIndex, optionId: strin
     return;
   }
   applyEffects(sim, player, option.effects);
+  noteSpoken(sim, player, option.effects);
   enter(sim, player, dialogue, option.next);
 }
 

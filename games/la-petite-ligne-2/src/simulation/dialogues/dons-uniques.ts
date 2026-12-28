@@ -1,0 +1,50 @@
+/**
+ * Dons d'histoire donnés une seule fois: le bloc d'effets qui donne écrit un fait, et le `when` du
+ * dialogue exclut ce fait. Lu par la conversation (deux joueurs devant le même don) et par le
+ * contrôle au chargement (`quetes/valider-dialogues.ts`).
+ */
+import type { DialogueDef } from '../../donnees/schemas/dialogue';
+import type { Condition, Effect } from '../../donnees/schemas/regles';
+
+/** Le bloc met un objet ou de l'argent dans une poche sans rien reprendre en échange. */
+export function givesSomething(effects: readonly Effect[]): boolean {
+  return (
+    effects.some((e) => e.type === 'give_item' || e.type === 'give_money') &&
+    !effects.some((e) => e.type === 'take_item' || e.type === 'take_money')
+  );
+}
+
+/**
+ * Cette condition devient fausse dès que l'effet a écrit son fait: `not remembered`, `not
+ * days_since`, ou `days_since` au moins un jour après (la paie de chaque semaine).
+ */
+export function guardsAgainst(condition: Condition, effect: Effect): boolean {
+  if (effect.type !== 'remember' && effect.type !== 'bump') return false;
+  if (condition.type === 'days_since')
+    return (
+      condition.key === effect.key && condition.of === effect.of && (condition.atLeast ?? 0) >= 1
+    );
+  if (condition.type !== 'not') return false;
+  const { condition: inner } = condition;
+  if (inner.type !== 'remembered' && inner.type !== 'days_since') return false;
+  if (inner.key !== effect.key || inner.of !== effect.of) return false;
+  if (inner.type === 'days_since') return (inner.atLeast ?? 0) === 0;
+  return (
+    inner.equals === undefined || (effect.type === 'remember' && inner.equals === effect.value)
+  );
+}
+
+/**
+ * Ce qui peut fermer un don de ce dialogue: son `when`, et chaque condition d'embranchement telle
+ * qu'elle est (elle mène au don) ou niée (elle en détourne). À filtrer par `guardsAgainst`.
+ */
+export function giftGuards(dialogue: DialogueDef): Condition[] {
+  const turns = Object.values(dialogue.nodes).flatMap((node) =>
+    node.kind === 'branch' ? node.cases.flatMap((c) => c.when) : [],
+  );
+  return [
+    ...dialogue.when,
+    ...turns,
+    ...turns.map((condition): Condition => ({ type: 'not', condition })),
+  ];
+}

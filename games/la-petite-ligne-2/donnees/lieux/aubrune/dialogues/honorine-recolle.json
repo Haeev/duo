@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "id": "honorine-recolle",
+  "villager": "honorine",
+  "priority": 45,
+  "when": [
+    {
+      "type": "remembered",
+      "key": "aubrune.voisins.recolle",
+      "equals": "ouvert"
+    },
+    {
+      "type": "not",
+      "condition": {
+        "type": "remembered",
+        "key": "aubrune.voisins.recolle-dit"
+      }
+    }
+  ],
+  "once": null,
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "kind": "line",
+      "speaker": "honorine",
+      "text": "Alors, recollée ? Qui l'attendait, sur ce banc, l'homme à la valise ?",
+      "emote": null,
+      "next": "choix"
+    },
+    "choix": {
+      "kind": "choice",
+      "options": [
+        {
+          "id": "toi",
+          "text": "Toi, Honorine.",
+          "when": [],
+          "effects": [
+            {
+              "type": "remember",
+              "key": "aubrune.voisins.recolle-dit",
+              "value": true,
+              "by": "duo"
+            }
+          ],
+          "next": "toi"
+        },
+        {
+          "id": "prefet",
+          "text": "Le préfet ?",
+          "when": [],
+          "effects": [
+            {
+              "type": "remember",
+              "key": "aubrune.voisins.recolle-dit",
+              "value": true,
+              "by": "duo"
+            }
+          ],
+          "next": "prefet"
+        }
+      ]
+    },
+    "toi": {
+      "kind": "line",
+      "speaker": "honorine",
+      "text": "Moi. Il a pris la tasse bleue. ... Ou c'était un autre homme, et une autre valise. Mais le banc, c'est vrai.",
+      "emote": "joy",
+      "next": null
+    },
+    "prefet": {
+      "kind": "line",
+      "speaker": "honorine",
+      "text": "Le préfet ! Non, lui, il valsait. ... C'était moi, sur le banc. Mais j'aime mieux ta version, je la garde.",
+      "emote": "joy",
+      "next": null
+    }
+  }
+}

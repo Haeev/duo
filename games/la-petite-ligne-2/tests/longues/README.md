@@ -1,3 +1,7 @@
 # Tests longs
 
 Fichiers `*.longue.ts`, hors de `pnpm test`: parties de plus d'une journée de jeu, bancs de mesure. À lancer à la demande: `pnpm test:longues`.
+
+`commande-radis.longue.ts`: actes 1 et 2 par de vrais gestes, potager arrosé ou non. Côte à côte: `RADIS_ARROSE=0` et `RADIS_ARROSE=1`; `RADIS_ACTE_1=1` pour les premiers jours seulement. Échoue si le temps mort (rien au carnet avant 15 h) atteint 4 minutes réelles le jour de l'arrivée, 10 le lendemain. Journaux: `.atelier/robot/radis-*.txt`.
+
+`reprise-0-24.longue.ts`: deux parties de la 0.24.0 menées au bout de l'acte 1 et de l'acte 3. Journaux: `.atelier/robot/reprise-*.txt`.

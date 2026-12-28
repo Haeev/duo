@@ -10,6 +10,7 @@ Le moteur ne connaît aucun meuble. La touche d'action vise un objet visible (un
 | `geste.ts`                             | geste d'une action, lu sans rien modifier (lancement chez l'hôte, prédiction chez l'invité)        |
 | `index.ts`                             | le système: intentions `act`, `use_brick`, `store_put`, `store_take`; fin des gestes; `player.aim` |
 | `asseoir.ts`, `dormir.ts`, `ranger.ts` | briques `sit`, `sleep`, `store`                                                                    |
+| `reveil.ts`                            | brique `alarm` d'un lit: couché, mettre ou couper le réveil d'un train d'avant l'aube              |
 | `guichet.ts`                           | brique `desk`: parler par-dessus un guichet à qui le tient (test: `tests/guichet-tenu.test.ts`)    |
 | `ramasser.ts`, `parler.ts`             | actions `pickup` (objet au sol, avec geste) et `talk` (habitant)                                   |
 | `postures.ts`, `piles.ts`              | places assises ou couchées; piles dans des cases                                                   |
@@ -24,4 +25,4 @@ Une brique déclarée sans comportement est inerte: son meuble n'est pas une cib
 
 ## Règles de la visée
 
-Portée et cône dans `reglages.json` (`reach`). À portée et dans le cône: d'abord ce qui sert l'outil en main (champ `tool` ou `tools` de la brique), puis ce qui peut servir, enfin ce qui est refusé (l'interface montre ce qui manque); à rang égal, le plus proche de l'axe du regard. Jamais de cible derrière un mur, ni sans objet. Assis, couché, en geste, en dialogue ou sur le marchepied: pas de cible.
+Portée et cône dans `reglages.json` (`reach`). À portée et dans le cône: d'abord ce qui sert l'outil en main (champ `tool` ou `tools` de la brique), puis ce qui peut servir, enfin ce qui est refusé (l'interface montre ce qui manque); à rang égal, le plus proche de l'axe du regard. Jamais de cible derrière un mur, ni sans objet. Assis, couché, en geste, en dialogue ou sur le marchepied: pas de cible, sauf couché son propre lit quand sa brique `alarm` a un réveil à proposer.

@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "id": "honorine-suite",
+  "villager": "honorine",
+  "priority": 45,
+  "when": [
+    {
+      "type": "remembered",
+      "key": "aubrune.voisins.honorine",
+      "equals": "ouvert"
+    },
+    {
+      "type": "remembered",
+      "key": "aubrune.voisins.honorine-debut"
+    },
+    {
+      "type": "not",
+      "condition": {
+        "type": "remembered",
+        "key": "aubrune.voisins.honorine-suite"
+      }
+    },
+    {
+      "type": "not",
+      "condition": {
+        "type": "remembered",
+        "key": "aubrune.voisins.honorine-moitie",
+        "of": "actor"
+      }
+    }
+  ],
+  "once": null,
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "kind": "line",
+      "speaker": "honorine",
+      "text": "Toi, tu as la fin. La valise était vide exprès: on y a mis deux tasses, et elle n'est jamais repartie.",
+      "emote": null,
+      "next": "dit"
+    },
+    "dit": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "remember",
+          "key": "aubrune.voisins.honorine-suite",
+          "value": true,
+          "by": "duo"
+        }
+      ],
+      "next": "n2"
+    },
+    "n2": {
+      "kind": "line",
+      "speaker": "honorine",
+      "text": "Le début ? Demande à ta moitié. Au banc de la berge, c'est là que ça se recolle.",
+      "emote": null,
+      "next": null
+    }
+  }
+}
