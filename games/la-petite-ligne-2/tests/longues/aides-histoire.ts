@@ -300,7 +300,8 @@ export class Story {
     for (const part of beat.parts)
       if (part.gesture?.type === 'choose')
         r.send(playerOf(part.role), { type: 'scene_choose', option: part.gesture.answer });
-    if (r.world.common.story?.scene?.beat !== run.beat) return;
+    const going = r.world.common.story?.scene ?? null;
+    if (going?.beat !== run.beat) return;
     const gestures = beat.parts
       .map((part, index) => ({ part, index, player: playerOf(part.role) }))
       .filter(

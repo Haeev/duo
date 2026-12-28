@@ -6,12 +6,8 @@ import type { Content } from '../src/donnees/charger';
 import type { PlayerIndex } from '../src/donnees/schemas/communs';
 import { worldSources } from '../src/interface/carnet/lectures';
 import { questsModel, turnQuestPage, orderQuests } from '../src/interface/carnet/quetes';
-import {
-  chapterEndModel,
-  sceneCardModel,
-  shownProgress,
-  shownState,
-} from '../src/interface/histoire/modele';
+import { shownProgress, shownState } from '../src/interface/histoire/echo';
+import { chapterEndModel, sceneCardModel } from '../src/interface/histoire/modele';
 import { HISTOIRE_SETTINGS } from '../src/interface/histoire/reglages';
 import { blockedText, TEXTS } from '../src/interface/textes';
 import { startTalk, talkView } from '../src/simulation/dialogues/conversation';
