@@ -102,7 +102,7 @@ Le plafond du lot `index` (2 700 000) ne change pas, mais il ne dit pas tout: `i
 
 - **Budget du démarrage** (`STARTUP_BUDGET`, `vite.config.ts`): `index` plus tout ce qu'il importe d'office. Valeur provisoire 2 700 000 octets, à valider par le client.
 - **Aucun média recopié en base64**: 14 petits sons (moins de 4 Ko) l'étaient; ils sont servis en fichiers du paquet, comme les autres. La fabrication refuse désormais tout média recopié.
-- **Notes de production** (`outils/notes-de-production.ts`): ôtées des manifestes à la fabrication seulement, les fichiers sources restent entiers. Décors: `pourquoi`, `source`, `budget`. Bâtiments: `trianglesParMateriau`. Restent parce que le jeu les lit: `trianglesParMateriau` des décors (les modèles à braise éclairent, `burnsEmbers`) et `budget` des bâtiments (exigé par le schéma). `tests/notes-de-production.test.ts` vérifie que le jeu lit le même manifeste avec et sans.
+- **Notes de production** (`outils/notes-de-production.ts`): ôtées des manifestes à la fabrication seulement, les fichiers sources restent entiers. Décors: `pourquoi`, `source`, `budget`. Bâtiments: `trianglesParMateriau`. Plans, cartes et intérieurs des lieux: chaque `pourquoi` (facultatif au schéma, lu par l'Atelier seul). Restent parce que le jeu les lit: `trianglesParMateriau` des décors (les modèles à braise éclairent, `burnsEmbers`) et `budget` des bâtiments (exigé par le schéma). `tests/notes-de-production.test.ts` vérifie que le jeu lit le même manifeste avec et sans.
 
 | Relevé (octets, Hautefonte fermée) | Avant | Après |
 |---|---|---|
