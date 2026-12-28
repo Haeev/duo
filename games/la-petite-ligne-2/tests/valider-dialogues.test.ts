@@ -95,6 +95,31 @@ describe('contrôle des dialogues au chargement', () => {
     expect(load).toThrow(/attend « marthe-pour-qui » par `talked`, que l'accord/);
   });
 
+  it('refuse un fait dont le premier mot est mal écrit (BU04)', () => {
+    expect(
+      problems((d) => {
+        d('firmin-radis-merci').when.push({ type: 'remembered', key: 'aubrnue.acte2.essai' });
+      }),
+    ).toContain('famille de fait inconnue « aubrnue »');
+  });
+
+  it('refuse une ligne `objectives` mal écrite, sur sa propre étape ou cachée (BU06)', () => {
+    const load = (when: unknown[]) => (): unknown =>
+      contentWith((files: Record<string, Json>) => {
+        const line = files['lieux/aubrune/quetes/la-minute-d-ecart.json'] as unknown as {
+          chapters: { steps: { id: string; objectives?: unknown[] }[] }[];
+        };
+        for (const step of line.chapters.flatMap((c) => c.steps))
+          if (step.id === 'commande-jardin') step.objectives?.push({ when, text: 'Essai.' });
+      });
+    const given = { type: 'remembered', key: 'aubrune.acte2.legumes-donnes' };
+    expect(load([{ ...given, type: 'remembred' }])).toThrow(/when\.0\.type.*"remembred"/s);
+    expect(
+      load([{ type: 'quest_step', quest: 'la-minute-d-ecart', step: 'commande-jardin' }]),
+    ).toThrow(/« commande-jardin » qui vient après/);
+    expect(load([given, { type: 'season_is', seasons: ['spring'] }])).toThrow(/jamais montré/);
+  });
+
   it('refuse un réveil au choix sans scène d’avant l’aube', () => {
     const load = (): unknown =>
       contentWith((files: Record<string, Json>) => {
