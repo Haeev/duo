@@ -7,7 +7,13 @@
  * rejouer; sinon elle attend le retour. Une scène qui attend une venue cède la place (`attente.ts`).
  */
 import type { PlayerIndex } from '../../donnees/schemas/communs';
-import type { BeatDef, GestureDef, GestureRun, SceneDef, SceneRun } from '../../donnees/schemas/scene';
+import type {
+  BeatDef,
+  GestureDef,
+  GestureRun,
+  SceneDef,
+  SceneRun,
+} from '../../donnees/schemas/scene';
 import { stepOut } from '../habitants/rentrer';
 import { isOffstage } from '../../etat/habitants';
 import { doorChain } from '../lieux/traversee';

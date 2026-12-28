@@ -51,4 +51,8 @@ export interface SceneWaitingSettings {
   readonly max: number;
 }
 
-export const SCENE_WAITING: SceneWaitingSettings = { idleSeconds: 60, releaseGraceSeconds: 0.4, max: 8 };
+export const SCENE_WAITING: SceneWaitingSettings = {
+  idleSeconds: 60,
+  releaseGraceSeconds: 0.4,
+  max: 8,
+};
