@@ -53,6 +53,7 @@ describe('le premier jour', () => {
         .includes(id),
     );
     const sim = aubruneAt(content, { [ACT_1]: day1 });
+    for (const p of [0, 1] as const) sim.world.players[p].needs.sleep = 100;
     wait(sim, 0.3);
     const open = journal(sim.world, sim.content, 0).find((q) => q.quest === ACT_1)?.steps;
     expect(open?.map((s) => s.id)).toEqual(['nuit-pension']);
@@ -99,6 +100,17 @@ describe('le réveil de 5 h', () => {
       expect(objective(ACT_3, step)).toMatch(/couche.* à deux.*réveil sonnera à 5 h\./);
     });
   }
+
+  it('qui se recouche après le réveil ne paie pas la nuit deux fois, et se lève à 6 h', () => {
+    const sim = evening('depart', 'aubrune.acte3.depart');
+    toBed(sim);
+    const { hunger, hygiene } = sim.world.players[0].needs;
+    const day = sim.world.common.day;
+    toBed(sim);
+    expect(sim.world.common.day).toBe(day + 1);
+    expect(hunger - sim.world.players[0].needs.hunger).toBeLessThan(3);
+    expect(hygiene - sim.world.players[0].needs.hygiene).toBeLessThan(3);
+  });
 
   it('l’aube qui suit n’est pas une nuit blanche', () => {
     const sim = evening('veillee', 'aubrune.acte3.veillee');

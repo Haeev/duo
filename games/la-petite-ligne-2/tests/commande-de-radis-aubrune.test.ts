@@ -10,15 +10,15 @@ import { restoreWorld } from '../src/sauvegarde/sauvegarde';
 import { fieldView } from '../src/simulation/cultures/potager';
 import { skipToMorning } from '../src/simulation/noyau/horloge';
 import { createSim, type Sim } from '../src/simulation/noyau/pas';
-import { HARVEST_TUNING } from '../src/simulation/outils/reglages';
 import { countHeld } from '../src/simulation/regles/conditions';
 import { giveItem } from '../src/simulation/sac/actions';
 import { MEMBERS } from './aides';
-import { act, contextOf, wait } from './aides-l3';
+import { CELLS, hold, workCell } from './aides-potager';
+import { contextOf, wait } from './aides-l3';
 import {
   ACT_1,
   ACT_2,
-  AUBRUNE,
+  ACT_3,
   aubruneAt,
   aubruneContent,
   moveTo,
@@ -41,39 +41,6 @@ function load(name: string): Sim {
 
 const cansOf = (world: WorldState): number[] =>
   world.players.map((p) => CANS.reduce((n, item) => n + countHeld(p, item), 0));
-
-/** L'objet en main: dans la barre, à la place d'autre chose qui part au sac ou se perd. */
-function hold(sim: Sim, item: string, count = 1): void {
-  const me = sim.world.players[0];
-  me.toolbar[0] = { item, count };
-  me.selected = 0;
-}
-
-/** Devant la case (colonne, rangée) du potager, tourné vers elle, `strokes` appuis. */
-function workCell(sim: Sim, column: number, row: number, strokes: number): void {
-  const field = content.places[AUBRUNE]?.map.objects.find((o) => o.id === 'potager');
-  if (field === undefined) throw new Error('potager');
-  sim.world.players[0].body = {
-    x: field.x - 3 + column + 0.5 - HARVEST_TUNING.cellAhead,
-    y: field.y - 2 + row + 0.5,
-    facing: 0,
-    speed: 0,
-  };
-  wait(sim, 0.1);
-  for (let i = 0; i < strokes; i++) {
-    act(sim, 0, { type: 'act' });
-    wait(sim, 1.6);
-  }
-}
-
-const CELLS = [
-  [2, 1],
-  [3, 1],
-  [4, 1],
-  [2, 2],
-  [3, 2],
-  [4, 2],
-] as const;
 
 function sowSix(sim: Sim): void {
   for (const [c, r] of CELLS) {
@@ -160,8 +127,8 @@ describe('la commande de radis', () => {
     const step = content.places.aubrune?.quests[ACT_1]?.chapters[0]?.steps.find(
       (s) => s.id === 'potager',
     );
-    expect(step?.done).toEqual([expect.objectContaining({ type: 'sown', count: 6 })]);
-    expect(step?.objective).toMatch(/six graines.*quatre jours/);
+    expect(step?.done).toEqual([{ type: 'sown', objects: ['potager'], count: 6 }]);
+    expect(step?.objective).toMatch(/six cases.*quatre jours/);
   });
 
   for (const watered of [false, true])
@@ -248,6 +215,47 @@ describe('reprise d’une partie de la 0.24.0', () => {
       deliver(sim);
       expect(passed(sim, ACT_2)).toContain('commande-jardin');
     });
+
+  it('souper-ouvert: les outils et le souper ensemble, puis une nuit ouvre le bois', () => {
+    const sim = load('souper-ouvert');
+    wait(sim, 0.5);
+    talk(sim, 0, 'odette', 'merci');
+    expect(passed(sim, ACT_1)).toContain('souper');
+    talk(sim, 0, 'basile', 'merci');
+    expect(passed(sim, ACT_1)).toContain('outils');
+    expect(sim.world.progress.quests['faire-connaissance']?.done).toBe(false);
+    skipToMorning(contextOf(sim));
+    wait(sim, 0.5);
+    expect(passed(sim, ACT_1)).toContain('nuit-pension');
+  });
+
+  it('jour-1-nuit-pension: la nuit passe au lendemain', () => {
+    const sim = load('jour-1-nuit-pension');
+    wait(sim, 0.5);
+    expect(passed(sim, ACT_1)).not.toContain('nuit-pension');
+    skipToMorning(contextOf(sim));
+    wait(sim, 0.5);
+    expect(passed(sim, ACT_1)).toContain('nuit-pension');
+  });
+
+  it('poules-ouvert: six œufs, une fois, et la vente s’ouvre', () => {
+    const sim = load('poules-ouvert');
+    wait(sim, 0.5);
+    readScenes(sim);
+    talk(sim, 0, 'odette', 'oui');
+    expect(passed(sim, ACT_1)).toContain('poules');
+    expect(countHeld(sim.world.players[0], 'oeuf')).toBe(6);
+  });
+
+  it('nuit-du-train: la jauge pleine ne suffit plus, la nuit oui', () => {
+    const sim = load('nuit-du-train');
+    for (const p of sim.world.players) p.needs.sleep = 100;
+    wait(sim, 0.5);
+    expect(passed(sim, ACT_3)).not.toContain('nuit-du-train');
+    skipToMorning(contextOf(sim));
+    wait(sim, 0.5);
+    expect(passed(sim, ACT_3)).toContain('nuit-du-train');
+  });
 
   it('commande-apres: rien ne se redemande', () => {
     const sim = load('commande-apres');

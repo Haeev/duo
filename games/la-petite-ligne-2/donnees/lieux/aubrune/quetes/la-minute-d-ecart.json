@@ -827,17 +827,15 @@
         },
         {
           "id": "commande-jardin",
-          "objective": "Pour la commande: quatre radis du potager (les croquants comptent) et quatre œufs, à porter à Firmin sur le quai.",
+          "objective": "Pour la commande, à Firmin: quatre radis et quatre œufs. Radis hors saison, ou trop longs à venir: quatre pommes d'Odette.",
           "target": {
             "villager": "firmin"
           },
           "after": [],
           "done": [
             {
-              "type": "deliver",
-              "item": "radis",
-              "count": 4,
-              "villager": "firmin"
+              "type": "remembered",
+              "key": "aubrune.acte2.legumes-donnes"
             },
             {
               "type": "deliver",

@@ -70,6 +70,12 @@
           "item": "arrosoir",
           "count": 1,
           "to": "duo"
+        },
+        {
+          "type": "remember",
+          "key": "aubrune.acte1.arrosoirs",
+          "value": true,
+          "by": "duo"
         }
       ]
     },

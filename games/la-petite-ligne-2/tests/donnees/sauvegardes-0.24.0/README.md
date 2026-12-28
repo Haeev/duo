@@ -2,11 +2,15 @@
 
 ## Le robot de l'histoire
 
-États du monde (`WorldState`) écrits par le code de la 0.24.0 (commit `a8a240a`), relus par `tests/commande-de-radis-aubrune.test.ts`. Joueurs fictifs (Ada, Bob). Fabriqués par le robot de l'histoire (`tests/longues/partie.ts`, `saveOf` à chaque étape franchie) dans un arbre de travail de cette version: ne pas les régénérer avec le code actuel.
+États du monde (`WorldState`) écrits par le commit `a8a240a`; il porte le numéro 0.24.0 mais suit de quelques semaines le passage en 0.24.0 (`523a3587`); `DATA_SCHEMA` 2 des deux côtés, et les champs ajoutés entre les deux sont facultatifs. Relus par `tests/commande-de-radis-aubrune.test.ts` et `tests/potager-sans-impasse.test.ts`. Joueurs fictifs (Ada, Bob). Fabriqués par le robot de l'histoire (`tests/longues/partie.ts`, `saveOf` à chaque étape franchie) dans un arbre de travail de cette version: ne pas les régénérer avec le code actuel.
 
 | Fichier | Où en est le duo |
 |---|---|
 | `jour-1-nuit-pension.json` | Jour 2, souper pris, « Dors à la pension »: les outils ne sont pas encore ouverts |
+| `souper-ouvert.json` | Jour 2, toilette faite, « Va souper chez Odette » |
+| `acte-1-graines-recues.json` | Jour 3, six graines de radis en poche, potager vide |
+| `poules-ouvert.json` | Jour 3, potager semé, « Odette a deux poules de trop » |
+| `nuit-du-train.json` | Acte 3, « Le train des cinq est annoncé pour demain: va dormir » |
 | `acte-1-ventes.json` | Jour 3, potager semé, poules reçues, œufs vendus à Odette |
 | `commande-avant.json` | Acte 2, cuisine refaite: la commande n'est pas ouverte |
 | `commande-pendant.json` | Jour 5, commande ouverte, aucun radis en poche |

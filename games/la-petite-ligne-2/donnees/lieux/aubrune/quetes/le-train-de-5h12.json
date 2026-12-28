@@ -271,7 +271,7 @@
         },
         {
           "id": "potager",
-          "objective": "Au potager, derrière la maison: bêche six cases, sème tes six graines. Un radis met quatre jours, deux si on l'arrose. Le bourg en voudra.",
+          "objective": "Au potager, derrière la maison: bêche et sème six cases. Un radis met quatre jours, deux si on l'arrose. Hors saison, toute graine compte.",
           "target": {
             "point": "jd"
           },
@@ -280,7 +280,6 @@
             {
               "type": "sown",
               "objects": ["potager"],
-              "crop": "radis",
               "count": 6
             }
           ],
@@ -335,20 +334,27 @@
         },
         {
           "id": "nuit-pension",
-          "objective": "Dors à la pension, à l'étage de l'épicerie. On se couche à deux dès {coucher}. D'ici là: le jardin, le bois pour Basile, ou une sieste.",
+          "objective": "Dors à la pension, à l'étage de l'épicerie. On se couche à deux dès {coucher}. D'ici là: le jardin, le bois à couper, les voisins.",
           "target": {
             "point": "pension-lit-a"
           },
           "after": ["souper"],
           "done": [
             {
-              "type": "need_at_least",
-              "need": "sleep",
-              "value": 95
+              "type": "days_since",
+              "key": "aubrune.acte1.nuit-pension",
+              "atLeast": 1
             }
           ],
           "together": false,
-          "onStart": [],
+          "onStart": [
+            {
+              "type": "remember",
+              "key": "aubrune.acte1.nuit-pension",
+              "value": "ouvert",
+              "by": "duo"
+            }
+          ],
           "onDone": [
             {
               "type": "remember",
@@ -466,7 +472,7 @@
         },
         {
           "id": "vente-odette",
-          "objective": "Vends trois œufs à Odette.",
+          "objective": "Vends trois œufs à Odette. Garde les trois autres: Achille en veut aussi.",
           "target": {
             "villager": "odette"
           },

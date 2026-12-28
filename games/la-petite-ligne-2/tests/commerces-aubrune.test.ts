@@ -35,6 +35,7 @@ const SHOPS: Readonly<Record<string, string | null>> = {
 /** Faits d'histoire qui font venir les commerçants et ouvrent les articles verrouillés. */
 const STORY: readonly (readonly [string, string | boolean])[] = [
   ['aubrune.acte1.besaces', 'fait'],
+  ['aubrune.acte1.arrosoirs', true],
   ['aubrune.acte2.train', true],
   ['aubrune.maison.rechaud', true],
   ['aubrune.acte3.train2', true],
