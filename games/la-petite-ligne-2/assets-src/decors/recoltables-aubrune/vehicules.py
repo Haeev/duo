@@ -148,15 +148,15 @@ def fanal(s: Atelier, ctx, x: float, y: float, z: float, e: int, r=0.1):
 
 # ====================================================================== véhicules
 def _autorail(s: Atelier, ctx, entree):
-    """Autorail court à une caisse, deux cabines: nez anguleux, pare-brise incliné, bande crème
-    des fenêtres, radiateur sur le toit. Deux portes par flanc, près des cabines."""
+    """Autorail court à une caisse, deux cabines: nez anguleux, pare-brise incliné, bandeau de couleur
+    aux fenêtres, radiateur sur le toit. Deux portes par flanc, près des cabines."""
     L = 6.8
-    bas, creme, toit = ctx.un("livree_autorail"), ctx.un("livree_creme"), ctx.un("toit_train")
+    bas, bandeau, toit = ctx.un("livree_autorail"), ctx.un("livree_bandeau"), ctx.un("toit_train")
     laiton = ctx.un("laiton")
     profil = [(DEMI_LARGE, PLANCHER), (DEMI_LARGE, 1.95), (DEMI_LARGE, 2.75), (DEMI_LARGE, 3.0), (1.2, 3.32), (0.62, 3.48)]
-    pans = [bas, creme, bas, toit, toit, toit, toit, toit, bas, creme, bas]
+    pans = [bas, bandeau, bas, toit, toit, toit, toit, toit, bas, bandeau, bas]
     k, pli = 0.32, 1.95
-    caisse(s, L, profil, k, pli, pans, bas, creme)
+    caisse(s, L, profil, k, pli, pans, bas, bandeau)
     for c in (-1, 1):
         # Sept baies de voyageurs, une vitre de cabine à chaque bout.
         for i in range(7):
