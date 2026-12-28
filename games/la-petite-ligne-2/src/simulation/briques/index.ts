@@ -8,6 +8,7 @@ import type { BrickId } from '../../donnees/schemas/briques';
 import type { PlayerIndex } from '../../donnees/schemas/communs';
 import type { Stack } from '../../etat/joueur';
 import { exhaustedActionRefusal } from '../besoins/blocage';
+import { eatFrom, heldMeal } from '../besoins/manger';
 import { isObjectAbsent } from '../lieux/presents';
 import { startGesture } from '../noyau/gestes';
 import { findProp, footprintOf, type PropInstance } from '../noyau/obstacles';
@@ -211,8 +212,13 @@ export const brickSystem: GameSystem = {
       const aboard = sim.world.common.travel?.boarded[player] === true;
       if (!aboard && !canAct(sim, player)) return;
       const aim = aimOf(sim, player);
-      // Sans cible, la touche d'action revient aux autres systèmes (manger un plat en main, L3).
-      if (aim === null) return;
+      // Sans cible: un plat en main se mange (cahier 5, CA-09). Le reste (filet, appareil) revient
+      // aux autres systèmes.
+      if (aim === null) {
+        const meal = heldMeal(sim, player);
+        if (meal !== null) eatFrom(sim, player, meal.from);
+        return;
+      }
       if (aim.refusal !== null)
         sim.emit({ type: 'refused', player, reason: aim.refusal, target: aim.id });
       else begin(sim, player, aim.kind, aim.id, aim.action, aim.x, aim.y);

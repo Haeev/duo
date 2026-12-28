@@ -39,6 +39,8 @@ export const TEXTS = {
     boardTo: 'Monter vers {lieu}',
     unboard: 'Descendre',
     skipTrip: 'Passer le trajet',
+    /** Un plat en main et rien à viser: la touche d'action le mange. */
+    eat: 'Manger',
     waitOther: 'On attend {nom}',
   },
   /** Raison d'un refus (clé de la simulation): 4 mots au plus. */
@@ -125,6 +127,7 @@ export const TEXTS = {
     'not-enough-money': 'Pas assez d’argent',
     'not-furniture': 'Pas un meuble',
     'not-here': 'Pas à ce poste',
+    'not-hungry': 'Tu n’as plus faim',
     'not-needed': 'Pas besoin',
     'not-on-platform': 'Va sur le quai',
     'not-ripe': 'Pas encore mûr',
