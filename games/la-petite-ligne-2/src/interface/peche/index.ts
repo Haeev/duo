@@ -26,12 +26,12 @@ import {
 } from '../../simulation/peche/a-deux';
 import {
   baitChoices,
-  canStartFishing,
   createLocalFishing,
   defaultBait,
   type LocalFishing,
   type LocalPhase,
 } from '../../simulation/peche/local';
+import { canStartFishing } from '../../simulation/peche/lecture';
 import { FISHING } from '../../simulation/peche/reglages';
 import type { ProjectToScreen } from '../hud';
 import { FISHING_TEXTS, formatSize } from './textes';

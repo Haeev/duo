@@ -215,8 +215,9 @@ export interface StartOptions {
    * d'essai (`essai-gare`, terrain des règles); `null`: vraie partie neuve (le prologue).
    */
   readonly save?: string | null;
-  /** Appelé avant la première navigation de l'invité (écoute de la WebSocket). */
-  readonly onGuestPage?: (page: Page) => void;
+  /** Appelés avant la première navigation (écoute de la WebSocket, fichiers retenus ou refusés). */
+  readonly onHostPage?: (page: Page) => void | Promise<void>;
+  readonly onGuestPage?: (page: Page) => void | Promise<void>;
   /**
    * Reprise (quitter puis reprendre): faux hôte et dossier de données d'un démarrage précédent.
    * L'accueil propose alors « Héberger et continuer ». Le faux hôte n'est pas arrêté par `close`
@@ -244,7 +245,7 @@ export async function startDuo(
   slug: string,
   options: StartOptions = {},
 ): Promise<Duo> {
-  const { onGuestPage } = options;
+  const { onHostPage, onGuestPage } = options;
   const resumed = options.server !== undefined;
   const save = options.save === undefined ? 'essai-gare' : (options.save ?? undefined);
   // Un faux hôte à soi (port et dossier de données propres): chaque parcours part d'une partie
@@ -277,7 +278,8 @@ export async function startDuo(
     });
   });
   const [hostPage, guestPage] = pages;
-  onGuestPage?.(guestPage);
+  await onHostPage?.(hostPage);
+  await onGuestPage?.(guestPage);
   await hostPage.goto('/');
   await hostPage.getByLabel('Ton pseudo').fill('Alix');
   await hostPage
