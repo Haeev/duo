@@ -1358,7 +1358,7 @@
         },
         {
           "id": "depart",
-          "objective": "Quand vous voudrez: sur le quai, à deux, à 5 h 12, le train s'arrête pour vous. Si vous vous couchez à deux, le réveil sonnera à 5 h.",
+          "objective": "Quand vous voudrez: sur le quai, à deux, à 5 h 12, le train s'arrête pour vous. Ce soir-là, mets le réveil une fois au lit: il sonne à 5 h.",
           "target": {
             "point": "quai"
           },
@@ -1384,7 +1384,8 @@
               "value": "fait",
               "by": "duo"
             }
-          ]
+          ],
+          "alarm": "asked"
         }
       ]
     }

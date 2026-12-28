@@ -49,7 +49,8 @@ import { handleEscape } from './menu-jeu/echap';
 import { createRunHint } from './astuce-course';
 import { createDecisionBanner } from './rappel-decision';
 import { createAgendaHud } from './annonce';
-import { fitScale, promptModel } from './modeles';
+import { findProp } from '../simulation/noyau/obstacles';
+import { fitScale, formatClock, promptModel } from './modeles';
 import { createFishingOverlay } from './peche/index';
 import { createArchiveScreenOnDemand } from './rapprochements/a-la-demande';
 import { createServiceScreenOnDemand } from './service/a-la-demande';
@@ -508,6 +509,26 @@ export function createInterface(options: InterfaceOptions): GameInterface {
           }),
         );
         break;
+      case 'alarm_set': {
+        const world = view.world();
+        const here = world?.common.place ?? '';
+        const map = view.content.places[here];
+        const state = world?.places[here];
+        const bed = map && state ? findProp(map, state, event.target) : null;
+        const says = view.content.props[bed?.type ?? '']?.bricks.find(
+          (b) => b.brick === 'alarm',
+        )?.says;
+        if (says !== undefined)
+          hud.notice(
+            now,
+            'lit',
+            fill(event.on ? says.set : says.off, {
+              nom: nameOf(event.player),
+              heure: formatClock(event.minutes),
+            }),
+          );
+        break;
+      }
       case 'item_given':
         if (event.to === me)
           hud.notice(

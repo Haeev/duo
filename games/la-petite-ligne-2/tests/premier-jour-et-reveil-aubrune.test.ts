@@ -1,13 +1,17 @@
 // Audit du 28 décembre, C40 et C41: le premier jour a de quoi faire avant le lit, et le coucher à
 // deux ne fait plus manquer une scène de 5 h 12.
 import { describe, expect, it } from 'vitest';
+import { promptModel } from '../src/interface/modeles';
 import { journal } from '../src/simulation/quetes/lecture';
 import { countHeld } from '../src/simulation/regles/conditions';
 import { recall, playerFactKey } from '../src/simulation/regles/memoire';
 import { RULES } from '../src/simulation/regles/reglages';
 import type { Sim } from '../src/simulation/noyau/pas';
+import { aimOf } from '../src/simulation/briques/visee';
+import { alarmIsSet } from '../src/simulation/scenes/reveil';
 import { isLying, lieDown } from './aides-prologue';
-import { wait } from './aides-l3';
+import { standUp } from '../src/simulation/briques/postures';
+import { act, contextOf, wait } from './aides-l3';
 import {
   ACT_1,
   ACT_3,
@@ -87,8 +91,12 @@ describe('le réveil de 5 h', () => {
     sim.world.minutes = 21 * 60;
     return sim;
   }
-  function toBed(sim: Sim): void {
-    for (const p of [0, 1] as const) lieDown(sim, p, `lit-pension-${String(p + 1)}`);
+  /** Se couche à deux; `alarm`: le premier couché, ce joueur, met le réveil avant que l'autre s'allonge. */
+  function toBed(sim: Sim, alarm: 0 | 1 | null = null): void {
+    for (const p of alarm === 1 ? ([1, 0] as const) : ([0, 1] as const)) {
+      lieDown(sim, p, `lit-pension-${String(p + 1)}`);
+      if (p === alarm) act(sim, p, { type: 'act' });
+    }
     wait(sim, 0.3);
   }
 
@@ -96,7 +104,8 @@ describe('le réveil de 5 h', () => {
     it(`${step}: couchés à deux, debout à 5 h, et la scène se joue à 5 h 12`, () => {
       const sim = evening(step, key);
       const day = sim.world.common.day;
-      toBed(sim);
+      // Le départ se choisit: le réveil se met au coucher.
+      toBed(sim, step === 'depart' ? 0 : null);
       expect(Math.floor(sim.world.minutes)).toBe(5 * 60);
       expect(sim.world.common.day).toBe(day);
       for (const p of [0, 1] as const) {
@@ -109,19 +118,85 @@ describe('le réveil de 5 h', () => {
     });
 
     it(`${step}: l’objectif dit qu’on peut dormir et à quelle heure sonne le réveil`, () => {
-      expect(objective(ACT_3, step)).toMatch(/couche.* à deux.*réveil sonnera à 5 h\./);
+      expect(objective(ACT_3, step)).toMatch(
+        step === 'depart'
+          ? /mets le réveil une fois au lit: il sonne à 5 h\./
+          : /couche.* à deux.*réveil sonnera à 5 h\./,
+      );
     });
   }
 
   it('qui se recouche après le réveil ne paie pas la nuit deux fois, et se lève à 6 h', () => {
     const sim = evening('depart', 'aubrune.acte3.depart');
-    toBed(sim);
-    const { hunger, hygiene } = sim.world.players[0].needs;
+    toBed(sim, 0);
+    const before = sim.world.players.map((p) => ({ ...p.needs }));
     const day = sim.world.common.day;
     toBed(sim);
     expect(sim.world.common.day).toBe(day + 1);
-    expect(hunger - sim.world.players[0].needs.hunger).toBeLessThan(3);
-    expect(hygiene - sim.world.players[0].needs.hygiene).toBeLessThan(3);
+    for (const p of [0, 1] as const) {
+      const { hunger, hygiene } = sim.world.players[p].needs;
+      expect((before[p]?.hunger ?? 0) - hunger).toBeLessThan(3);
+      expect((before[p]?.hygiene ?? 0) - hygiene).toBeLessThan(3);
+    }
+  });
+
+  for (const first of [0, 1] as const)
+    it(`départ, deux soirs de suite: J${String(first + 1)} se couche d’abord et choisit`, () => {
+      const sim = evening('depart', 'aubrune.acte3.depart');
+      const beds = ['lit-pension-1', 'lit-pension-2'] as const;
+      const other = first === 0 ? 1 : 0;
+      const evenings = (): void => {
+        // Le matin, encore au lit: aucune question, elle ne se pose qu'au coucher.
+        for (const p of [0, 1] as const) {
+          if (isLying(sim, p)) expect(aimOf(sim, p)).toBeNull();
+          standUp(contextOf(sim), p);
+        }
+        sim.world.minutes = 21 * 60;
+        wait(sim, 0.1);
+      };
+      // Premier soir: la question se pose à qui est couché, pas à qui est debout; on la laisse.
+      let day = sim.world.common.day;
+      lieDown(sim, first, beds[first]);
+      expect(aimOf(sim, first)).toMatchObject({ action: 'alarm', verb: 'Réveil pour le train' });
+      expect(aimOf(sim, other)?.action).not.toBe('alarm');
+      const keys = { act: 'Espace', board: 'Espace' };
+      const bubble = promptModel(content, sim.world, first, aimOf(sim, first), keys);
+      expect(bubble).toMatchObject({ verb: 'Réveil pour le train', refusal: null });
+      lieDown(sim, other, beds[other]);
+      wait(sim, 0.3);
+      expect(sim.world.common.day).toBe(day + 1);
+      expect(Math.floor(sim.world.minutes)).toBe(6 * 60);
+      // Second soir: mis, coupé, remis; l'événement part aux deux, et 5 h sonnent.
+      evenings();
+      day = sim.world.common.day;
+      lieDown(sim, first, beds[first]);
+      const set = act(sim, first, { type: 'act' });
+      expect(set).toContainEqual(
+        expect.objectContaining({ type: 'alarm_set', player: first, on: true, minutes: 300 }),
+      );
+      expect(isLying(sim, first)).toBe(true);
+      expect(aimOf(sim, first)?.verb).toBe('Couper le réveil');
+      act(sim, first, { type: 'act' });
+      expect(alarmIsSet(sim)).toBe(false);
+      act(sim, first, { type: 'act' });
+      lieDown(sim, other, beds[other]);
+      wait(sim, 0.3);
+      expect(sim.world.common.day).toBe(day);
+      expect(Math.floor(sim.world.minutes)).toBe(5 * 60);
+      // Il ne vaut que pour une nuit: le troisième soir, on dort jusqu'à 6 h.
+      expect(alarmIsSet(sim)).toBe(false);
+      toBed(sim);
+      evenings();
+      day = sim.world.common.day;
+      toBed(sim);
+      expect(sim.world.common.day).toBe(day + 1);
+      expect(Math.floor(sim.world.minutes)).toBe(6 * 60);
+    });
+
+  it('sans scène au choix, un lit ne propose aucun réveil', () => {
+    const sim = evening('veillee', 'aubrune.acte3.veillee');
+    lieDown(sim, 0, 'lit-pension-1');
+    expect(aimOf(sim, 0)).toBeNull();
   });
 
   it('l’aube qui suit n’est pas une nuit blanche', () => {

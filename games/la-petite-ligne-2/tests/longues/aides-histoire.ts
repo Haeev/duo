@@ -15,6 +15,8 @@ import type { QuestStepDef, StepCondition } from '../../src/donnees/schemas/quet
 import type { BeatDef, SceneRun } from '../../src/donnees/schemas/scene';
 import type { Stack } from '../../src/etat/joueur';
 import { postureOf } from '../../src/simulation/briques/postures';
+import { aimOf } from '../../src/simulation/briques/visee';
+import { alarmIsSet } from '../../src/simulation/scenes/reveil';
 import { isOpen } from '../../src/simulation/commerces/prix';
 import { playableDialogues } from '../../src/simulation/dialogues/conversation';
 import { DIALOGUES } from '../../src/simulation/dialogues/reglages';
@@ -398,6 +400,12 @@ export class Story {
         const bed = pair[p];
         const used = r.use(p, bed);
         r.wait(0.4);
+        // Le train attend et le réveil se choisit: le premier couché le met, comme le dit l'objectif.
+        if (aimOf(r.sim, p)?.action === 'alarm' && !alarmIsSet(r.sim)) {
+          r.send(p, { type: 'act' });
+          r.wait(0.2);
+          r.note(`j${String(p)} met le réveil pour le train`);
+        }
         if (!this.lying(p))
           failure = `j${String(p)} ne peut pas se coucher dans ${bed}: ${used.failure ?? 'aucune posture'}`;
       }

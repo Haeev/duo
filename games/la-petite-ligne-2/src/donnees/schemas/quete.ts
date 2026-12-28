@@ -141,6 +141,11 @@ export const QuestStepSchema = v.strictObject({
       reopens: v.exactOptional(v.pipe(v.array(IdSchema), v.minLength(1), v.maxLength(8))),
     }),
   ),
+  /**
+   * L'étape attend une scène d'avant l'aube (`scene_seen`) que le duo rejoint quand il veut: le réveil
+   * ne sonne que s'il est mis au coucher (brique `alarm` du lit). Absent: il sonne d'office.
+   */
+  alarm: v.exactOptional(v.literal('asked')),
   /** Exige les deux joueurs ensemble (réponse 9); sinon, faisable seul. */
   together: v.boolean(),
   onStart: v.array(StepEffectSchema),

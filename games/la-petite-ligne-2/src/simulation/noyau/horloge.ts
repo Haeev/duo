@@ -8,7 +8,7 @@
 import type { Settings } from '../../donnees/schemas/reglages';
 import { standUp } from '../briques/postures';
 import { remember } from '../regles/memoire';
-import { earlyWake } from '../scenes/reveil';
+import { ALARM_KEY, alarmIsSet, earlyWake } from '../scenes/reveil';
 import { MINUTES_PER_DAY } from './constantes';
 import type { SimContext } from './systemes';
 
@@ -58,6 +58,8 @@ export const EARLY_WAKE_KEY = 'sommeil.reveil-tot';
  */
 export function skipToMorning(sim: SimContext): void {
   const early = earlyWake(sim);
+  // Un réveil mis vaut pour une nuit: le lendemain soir, on choisit à nouveau.
+  if (alarmIsSet(sim)) remember(sim, ALARM_KEY, false, 'duo');
   if (early === null) {
     sim.world.minutes = sim.content.settings.clock.dayStart;
     startDay(sim, true);
