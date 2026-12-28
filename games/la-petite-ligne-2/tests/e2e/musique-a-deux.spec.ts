@@ -123,7 +123,7 @@ test('musique à deux: duo sur l’estrade, chacun joue sa voix, mot de la fin c
     // Chez l'hôte, le cahier annonce le duo; chez l'invité, l'attente dit qui choisit et sa voix.
     await expect
       .poll(async () => await uiText(host, '.lpl-mus-duo.on'), { timeout: 20_000 })
-      .toContain('Zoé');
+      .toContain('Noa');
     await expect
       .poll(async () => await uiText(guest, '.lpl-mus-wait'), { timeout: 20_000 })
       .toContain('seconde voix');

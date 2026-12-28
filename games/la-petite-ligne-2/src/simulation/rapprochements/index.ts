@@ -62,6 +62,17 @@ function newState(def: ArchiveCaseDef, tick: number): ArchiveState {
   };
 }
 
+/** Ce que le Tableau retient du dossier, à l'ouverture puis à chaque rapprochement. */
+function keepThreads(
+  sim: SimContext,
+  def: ArchiveCaseDef,
+  links: ArchiveState['links'],
+  rank: number,
+): void {
+  const key = `${caseKey(def.id)}.${ARCHIVES.memory.threads}`;
+  remember(sim, key, threadMemo(rank, def, links), 'duo');
+}
+
 /** S'installer à ce meuble (touche d'action); le dossier s'ouvre au premier arrivé. */
 export function takeDesk(sim: SimContext, player: PlayerIndex, object: string): void {
   const place = sim.world.places[sim.world.common.place];
@@ -76,11 +87,23 @@ export function takeDesk(sim: SimContext, player: PlayerIndex, object: string): 
     return;
   }
   place.archives ??= {};
-  const state = (place.archives[def.id] ??= newState(def, sim.world.tick));
+  const known = place.archives[def.id];
+  const state = known ?? newState(def, sim.world.tick);
+  if (known === undefined) {
+    place.archives[def.id] = state;
+    keepThreads(sim, def, state.links, 0);
+  }
   Object.assign(state.desks[desk], { player, since: sim.world.tick });
   stopPlayer(sim, player);
   sim.touch('place');
   sim.emit({ type: 'archive_seated', case: def.id, player });
+}
+
+/** Quitte ce pupitre: les papiers et les choix restent, mais personne ne nomme plus à distance. */
+function leaveDesk(state: ArchiveState, desk: DeskIndex): void {
+  state.desks[desk].player = null;
+  state.hint.rescue = null;
+  if (state.naming === desk) state.naming = null;
 }
 
 /** Retire un choix validé: rien ne se nomme plus tant que les deux ne sont pas prêts. */
@@ -164,6 +187,7 @@ function establish(
   for (const desk of state.desks) desk.since = tick;
   sim.emit({ type: 'archive_linked', case: def.id, link: link.id, way, helped });
   if (state.links.length < def.links.length) {
+    keepThreads(sim, def, state.links, 0);
     for (const p of def.pieces)
       if (p.arrives <= state.links.length && !state.papers.some((x) => x.id === p.piece))
         state.papers.push({
@@ -179,8 +203,7 @@ function establish(
     Reflect.deleteProperty(place.archives, def.id);
     if (Object.keys(place.archives).length === 0) delete place.archives;
   }
-  const memo = threadMemo(nextRank(sim), def, state.links);
-  remember(sim, `${caseKey(def.id)}.${ARCHIVES.memory.threads}`, memo, 'duo');
+  keepThreads(sim, def, state.links, nextRank(sim));
   remember(sim, caseKey(def.id), ARCHIVES.memory.done, 'duo');
   applyEffects(sim, actor, def.effects);
   sim.emit({ type: 'archive_closed', case: def.id });
@@ -225,9 +248,8 @@ function changeSide(sim: SimContext, player: PlayerIndex, seat: Seated): void {
     refuse(sim, player, 'archive-desk-taken');
     return;
   }
-  state.desks[seat.desk].player = null;
+  leaveDesk(state, seat.desk);
   Object.assign(state.desks[other], { player, since: sim.world.tick });
-  state.hint.rescue = null;
 }
 
 /** Le joueur s'éloigne, parle ou prend le train: sa place se libère, ses papiers restent. */
@@ -249,8 +271,7 @@ function stepSeats(sim: SimContext): void {
         at !== null &&
         at.distance <= ARCHIVES.leaveDistance;
       if (there) continue;
-      state.desks[desk].player = null;
-      state.hint.rescue = null;
+      leaveDesk(state, desk);
       sim.touch('place');
     }
   }
@@ -325,8 +346,7 @@ export const archiveSystem: GameSystem = {
         changeSide(sim, player, seat);
         return;
       case 'archive_leave':
-        mine.player = null;
-        state.hint.rescue = null;
+        leaveDesk(state, desk);
     }
   },
 };

@@ -46,28 +46,36 @@ export function isCaseClosed(world: ReadonlyWorld, id: string): boolean {
 
 type Found = ReadonlyArchive['links'][number];
 
-/** Souvenir d'un dossier conclu: son rang de conclusion, et la paire de chaque rapprochement. */
+/**
+ * Souvenir d'un dossier, dans la progression du duo: son rang de conclusion (0: en cours), puis un
+ * signe par rapprochement du dossier, la paire qui l'a établi ou « - ». L'invité ne reçoit que l'état
+ * du lieu courant: c'est ce souvenir, et non l'état du dossier, que lit le Tableau.
+ */
 export function threadMemo(rank: number, def: ArchiveCaseDef, found: readonly Found[]): string {
-  const way = (id: string): number => found.find((f) => f.id === id)?.way ?? 0;
-  return `${String(rank)}:${def.links.map((l) => String(way(l.id))).join('')}`;
+  const sign = (id: string): string => String(found.find((f) => f.id === id)?.way ?? '-');
+  return `${String(rank)}:${def.links.map((l) => sign(l.id)).join('')}`;
 }
 
 function readMemo(
   world: ReadonlyWorld,
   def: ArchiveCaseDef,
-): { readonly rank: number; readonly found: readonly Found[] } {
+): { readonly rank: number; readonly found: readonly Found[] } | null {
   const value = recall(world, `${caseKey(def.id)}.${ARCHIVES.memory.threads}`)?.v;
-  const [rank, ways] = typeof value === 'string' ? value.split(':') : [];
+  if (typeof value !== 'string') return null;
+  const [rank, ways] = value.split(':');
   return {
-    rank: Number(rank ?? 0) || 0,
-    found: def.links.map((l, i) => ({ id: l.id, way: Number(ways?.[i] ?? 0) || 0 })),
+    rank: Number(rank) || 0,
+    found: def.links.flatMap((l, i) => {
+      const way = Number.parseInt(ways?.[i] ?? '', 10);
+      return Number.isNaN(way) ? [] : [{ id: l.id, way }];
+    }),
   };
 }
 
 /** Rang de la prochaine conclusion: après toutes celles déjà retenues, dans tous les lieux. */
 export function nextRank(look: ArchiveLook): number {
   const defs = Object.values(look.content.book.archives).flatMap((a) => Object.values(a.cases));
-  return 1 + Math.max(0, ...defs.map((def) => readMemo(look.world, def).rank));
+  return 1 + Math.max(0, ...defs.map((def) => readMemo(look.world, def)?.rank ?? 0));
 }
 
 /** Dossiers du lieu courant que l'on peut ouvrir ou reprendre. */
@@ -380,16 +388,15 @@ export interface BoardPage {
 
 /**
  * Le Tableau, tous lieux connus de la séance: les dossiers entamés, puis les conclus, du plus récent
- * au plus ancien.
+ * au plus ancien. Tout vient de la progression: les deux machines lisent la même chose, où qu'elles
+ * soient.
  */
 export function boardPages(look: ArchiveLook): readonly BoardPage[] {
-  const pages = Object.entries(look.content.book.archives).flatMap(([placeId, archives]) =>
+  const pages = Object.values(look.content.book.archives).flatMap((archives) =>
     Object.values(archives.cases).flatMap((def): (BoardPage & { readonly rank: number })[] => {
-      const closed = isCaseClosed(look.world, def.id);
-      const state = look.world.places[placeId]?.archives?.[def.id];
-      if (!closed && state === undefined) return [];
       const memo = readMemo(look.world, def);
-      const found = closed ? memo.found : (state?.links ?? []);
+      if (memo === null) return [];
+      const closed = isCaseClosed(look.world, def.id);
       return [
         {
           rank: closed ? memo.rank : Number.POSITIVE_INFINITY,
@@ -398,7 +405,7 @@ export function boardPages(look: ArchiveLook): readonly BoardPage[] {
           question: def.question,
           closed,
           total: def.links.length,
-          threads: threadsOf(archives, def, found),
+          threads: threadsOf(archives, def, memo.found),
           conclusion: closed ? def.conclusion : [],
         },
       ];
