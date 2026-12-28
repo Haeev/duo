@@ -61,12 +61,25 @@ function eligible(
   const ctx: RuleContext = { world: sim.world, content: sim.content, actor: null };
   const last = recall(sim.world, requestKey(placeId, REQUESTS.facts.last));
   const here = sim.world.places[placeId]?.villagers ?? {};
+  // Arrivé et pas reparti: les conditions de sa fiche, et sa présence (« inside » reste permis, le
+  // tirage se fait à l'aube).
+  const around = (id: string): boolean => {
+    const state = here[id];
+    const def = place.villagers.find((v) => v.id === id);
+    if (state === undefined || def === undefined) return false;
+    const life = def.life;
+    const presence = state.life?.presence;
+    if (presence === 'away' || presence === 'leaving') return false;
+    if (life === undefined) return true;
+    if (life.arrives !== null && !evaluateAll(ctx, life.arrives)) return false;
+    return life.leaves === null || !evaluateAll(ctx, life.leaves);
+  };
   return requests.list.filter((request) => {
-    if (!(request.villager in here) || mobilized.has(request.villager)) return false;
+    if (!around(request.villager) || mobilized.has(request.villager)) return false;
     if (last?.v === request.villager && today - last.day < settings.villagerGapDays) return false;
     const seen = recall(sim.world, requestSeenKey(placeId, request.id))?.v;
     if (typeof seen === 'number' && today - seen < settings.repeatAfterDays) return false;
-    return evaluateAll(ctx, request.when) && place.villagers.some((v) => v.id === request.villager);
+    return evaluateAll(ctx, request.when);
   });
 }
 

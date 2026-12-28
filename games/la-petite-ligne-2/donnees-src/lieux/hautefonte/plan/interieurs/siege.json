@@ -6,7 +6,7 @@
  "largeur": 20,
  "hauteur": 12,
  "niveau": 0,
- "annexe": {"x": 30, "y": 171},
+ "annexe": {"x": 30, "y": 515},
  "note": "la salle des pas perdus, au rez-de-chaussée: on entre par le sud, face au guichet des badges qui ferme le fond du hall; on attend à l'ouest, on monte à l'est (escalier, ascenseur). Derrière les guichets, le bureau de Prudence et ses classeurs; elle en sort par le passage de service, à l'est de la ligne",
  "pieces": [
   ["guichet des badges", [6, 0, 8, 5]],

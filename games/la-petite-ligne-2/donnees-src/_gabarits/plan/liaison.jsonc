@@ -1,0 +1,20 @@
+// GABARIT: une liaison (ADR 0022, amendement du 2026-12-28): deux arrêts que rien ne relie à pied, un
+// tram d'un quartier à l'autre. Ce n'est pas une arête: rien ne se dessine, personne n'y marche. Le
+// contrôle d'accès de `pnpm lieu` repart de l'autre bout quand l'un des deux est atteint; sans chemin
+// ni liaison, un quartier reste une erreur (« nœud coupé du quai »).
+// Ajouter: copier la ligne dans "liaisons" de donnees-src/lieux/<lieu>/plan/dehors/chemins.json (liste à
+// créer entre "aretes" et "verrous", un élément par ligne), retirer les commentaires, remplir, puis
+// `pnpm lieu <lieu>`. Schéma: outils/lieu/schema.ts. Test court: tests/liaisons.test.ts.
+{
+  // Identifiant: il ne change plus.
+  "id": "exemple-tram-place-port",
+  // Les deux arrêts: des nœuds de "noeuds", posés sur le quai où l'on attend.
+  "a": "arret-place",
+  "b": "arret-port",
+  // La ligne, telle que les joueurs la nomment. Une ligne à plusieurs arrêts: une liaison par tronçon.
+  "ligne": "la Ceinture (A)",
+  // null, ou un verrou de "verrous": la liaison ne passe pas tant qu'il n'est pas levé.
+  "verrou": null,
+  // Pourquoi cette liaison: ce que l'on ne peut pas faire à pied.
+  "pourquoi": "la rivière sépare la place du port: aucun pont à pied, le tram passe sur le sien"
+}

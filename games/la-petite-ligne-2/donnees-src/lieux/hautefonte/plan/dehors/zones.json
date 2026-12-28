@@ -1,9 +1,9 @@
 {
  "schema": 1,
  "zones": {
-  "E": {"nom": "L'emprise des voies (hors prototype)", "acte": 9, "couleur": "#C9C2B4", "poly": [[0, 0], [224, 0], [224, 36], [218, 36], [218, 21.75], [108, 21.75], [108, 26], [96, 26], [96, 29], [63, 29], [63, 28], [48.5, 28], [48.5, 1], [45, 1], [45, 40], [0, 40]]},
-  "Q": {"nom": "Le quai 9 bis, le quai 9 et la cour du siège", "acte": 1, "couleur": "#D8CBB0", "poly": [[45, 1], [48.5, 1], [48.5, 29], [96, 29], [96, 26], [108, 26], [108, 21.75], [218, 21.75], [218, 36], [96, 36], [96, 34], [48.5, 34], [48.5, 39], [45, 39]]},
-  "G": {"nom": "La Gare: le hall, la place, les rues", "acte": 1, "couleur": "#E8D9B5", "poly": [[0, 40], [45, 40], [45, 39], [48.5, 39], [48.5, 34], [96, 34], [96, 36], [224, 36], [224, 168], [0, 168]]}
+  "E": {"nom": "L'emprise des voies (hors prototype)", "acte": 9, "couleur": "#C9C2B4", "poly": [[0, 280], [224, 280], [224, 316], [218, 316], [218, 301.75], [108, 301.75], [108, 306], [96, 306], [96, 309], [63, 309], [63, 308], [48.5, 308], [48.5, 281], [45, 281], [45, 320], [0, 320]]},
+  "Q": {"nom": "Le quai 9 bis, le quai 9 et la cour du siège", "acte": 1, "couleur": "#D8CBB0", "poly": [[45, 281], [48.5, 281], [48.5, 309], [96, 309], [96, 306], [108, 306], [108, 301.75], [218, 301.75], [218, 316], [96, 316], [96, 314], [48.5, 314], [48.5, 319], [45, 319]]},
+  "G": {"nom": "La Gare: le hall, la place, les rues", "acte": 1, "couleur": "#E8D9B5", "poly": [[0, 320], [45, 320], [45, 319], [48.5, 319], [48.5, 314], [96, 314], [96, 316], [224, 316], [224, 448], [0, 448]]}
  },
- "bordures": {"habillages": {"grille": "grille de fer de la Compagnie: quai 9 bis, quai 9, cour du siège et emprise des voies; on voit au travers, on ne passe pas", "cloture": "palissade de chantier de Belair Promotion au bout des rues (la ville continue derrière): on voit au travers, on ne passe pas"}, "rendus": ["grille", "cloture"], "defaut": "cloture", "regle": {"E|Q": "grille", "E|G": "grille", "E|bord": "grille", "Q|E": "grille", "G|E": "grille", "Q|hors": "cloture", "Q|bord": "cloture", "G|hors": "cloture", "G|bord": "cloture"}, "exceptions": []}
+ "bordures": {"habillages": {"grille": "grille de fer de la Compagnie: quai 9 bis, quai 9, cour du siège et emprise des voies; on voit au travers, on ne passe pas", "cloture": "palissade de chantier de Belair Promotion au bout des rues (la ville continue derrière): on voit au travers, on ne passe pas"}, "rendus": ["grille", "cloture"], "defaut": "cloture", "regle": {"E|Q": "grille", "E|G": "grille", "E|bord": "grille", "E|hors": "grille", "Q|E": "grille", "G|E": "grille", "Q|hors": "cloture", "Q|bord": "cloture", "G|hors": "cloture", "G|bord": "cloture"}, "exceptions": []}
 }
