@@ -2,7 +2,7 @@
 import type { BoardLine } from '../../simulation/tramway/lecture';
 import { el } from '../dom';
 import { fill } from '../textes';
-import { clock, TRAM_TEXTS } from './textes';
+import { bound, clock, TRAM_TEXTS } from './textes';
 
 const T = TRAM_TEXTS.board;
 
@@ -42,6 +42,6 @@ export function timetable(lines: readonly BoardLine[]): HTMLElement {
         ),
       ]),
     ),
-    ...notes.map((text) => el('p', { class: 'lpl-tram-note', text })),
+    ...notes.map((text) => el('p', { class: 'lpl-tram-note', text: bound(text) })),
   ]);
 }

@@ -106,6 +106,11 @@ const ridesOf = (w: ProbeWorld): readonly (RideProbe | null)[] =>
   )?.tramway?.rides ?? [null, null];
 const strip = (side: Side): Promise<string> => uiText(side, '.lpl-tram-strip');
 
+/** En route entre deux arrêts (lequel dépend du temps de chargement). */
+async function rolling(side: Side): Promise<void> {
+  await expect.poll(() => strip(side), { timeout: 30_000 }).toContain('Prochain arrêt');
+}
+
 /** Un appui de `code`, répété jusqu'à ce que l'écran réponde (un appui entre deux images se perd). */
 async function pressUntil(side: Side, code: string, done: () => Promise<boolean>): Promise<void> {
   await expect
@@ -145,12 +150,12 @@ test('le voyage à deux: la ville défile, l’heure file, on descend à la Gare
   const duo = await open(browser, 'tram-voyage');
   const { host, guest } = duo;
   try {
-    await expect.poll(() => strip(host), { timeout: 30_000 }).toContain('Port');
+    await rolling(host);
     await shot(host, 'tram-voyage');
     for (const side of [host, guest])
       await pressUntil(side, 'Space', async () => {
         const text = await strip(side);
-        return !text.includes('Port') || text.includes('regarder la ville');
+        return text === '' || text.includes('regarder la ville');
       });
     // Au terminus, chacun est reposé sur le quai.
     await duo.until(host, 'descendus', (w) => ridesOf(w).every((r) => r === null), 200_000);
@@ -166,7 +171,7 @@ test('l’un en tram, l’autre à quai: chacun sa vue, une seule heure', async 
   const duo = await open(browser, 'tram-seul');
   const { host, guest } = duo;
   try {
-    await expect.poll(() => strip(guest), { timeout: 30_000 }).toContain('Port');
+    await rolling(guest);
     expect(await host.page.frames().at(-1)?.locator('.lpl-tram-strip').isVisible()).toBe(false);
     await shot(guest, 'tram-seul-a-bord');
     await shot(host, 'tram-seul-a-quai');
@@ -182,7 +187,7 @@ test('la nuit, à bord', async ({ browser }) => {
   test.setTimeout(200_000);
   const duo = await open(browser, 'tram-nuit');
   try {
-    await expect.poll(() => strip(duo.host), { timeout: 30_000 }).toContain('Hauteurs');
+    await rolling(duo.host);
     await shot(duo.host, 'tram-voyage-nuit');
     expect(duo.errors).toEqual([]);
   } finally {

@@ -212,7 +212,10 @@ describe('scène du tramway', () => {
       return count;
     };
     expect(lit(['rue'])).toBe(0);
+    expect(scene.lamps.some((lamp) => lamp.always === true)).toBe(false);
     expect(lit(['tunnel'])).toBeGreaterThan(1);
+    // Les deux caisses aussi; dehors, elles s'allument avec la rue.
+    expect(scene.lamps.filter((lamp) => lamp.always === true)).toHaveLength(2);
     scene.dispose();
   });
 

@@ -52,6 +52,7 @@ interface RideLamp extends Lamp {
   y: number;
   z: number;
   share: number;
+  always: boolean;
 }
 
 interface Car {
@@ -218,6 +219,7 @@ export class RideScene {
         // Bord fondu: une flaque nette dessinait un grand cercle sur les façades.
         soft: true,
         shadow: false,
+        always: false,
         share: 1,
       };
       this.street.push(lamp);
@@ -324,6 +326,9 @@ export class RideScene {
         radius: sheet === undefined ? car.radius : sheet.radius * INK_SETTINGS.lamps.vehicle.radius,
         gain: sheet === undefined ? car.gain : (sheet.gain ?? 1) * INK_SETTINGS.lamps.vehicle.gain,
         shadow: false,
+        // Comme dans la rue: allumée à la tombée du jour. Et dans le tunnel (`placeTram`).
+        phase: 0,
+        always: false,
         share: 1,
         ...(glass === null ? {} : { glass }),
       };
@@ -402,7 +407,7 @@ export class RideScene {
     this.placeCity(plan, distance);
     this.placeTower(plan, distance, minutes);
     this.placeWalkers(plan, distance, minutes);
-    const lift = this.placeTram(moment, distance, dt);
+    const lift = this.placeTram(plan, moment, distance, dt);
 
     const camera = this.frame.camera;
     camera.width = width;
@@ -502,7 +507,7 @@ export class RideScene {
   }
 
   /** Balancement, portes et lampes de la rame; rend la hauteur ajoutée aux pieds des joueurs (m). */
-  private placeTram(moment: RideMoment, distance: number, dt: number): number {
+  private placeTram(plan: RidePlan, moment: RideMoment, distance: number, dt: number): number {
     const s = this.settings;
     const k = Math.PI * 2;
     // Nul aux deux arrêts: la distance d'un tronçon compte un nombre quelconque d'ondes.
@@ -523,6 +528,7 @@ export class RideScene {
       car.lamp.x = car.root.position.x + car.light[0];
       car.lamp.y = car.light[1] + lift;
       car.lamp.z = car.light[2];
+      car.lamp.always = this.town.chunkUnder(plan, distance + car.center, s).scenery === 'tunnel';
     }
     return lift;
   }

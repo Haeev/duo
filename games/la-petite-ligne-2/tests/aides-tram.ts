@@ -6,7 +6,7 @@ import type { Sim } from '../src/simulation/noyau/pas';
 import { newSim } from './aides';
 import { contextOf, wait } from './aides-l3';
 import { put } from './aides-noyau';
-import { HAUTEFONTE, openHautefonte } from './aides-hautefonte';
+import { HAUTEFONTE, openHautefonte, QUEST } from './aides-hautefonte';
 
 type Json = Record<string, unknown>;
 
@@ -26,7 +26,11 @@ export function inTown(content: Content, minutes: number, open = true): Sim {
   const sim = newSim(content);
   const ctx = contextOf(sim);
   if (open) remember(ctx, 'hautefonte.acte1.kiosque', 'fait', 'duo');
-  wait(sim, 0.1);
+  // La suite s'ouvre au bout de quelques pas, avec la scène de l'arrivée: on la dit jouée.
+  wait(sim, 0.5);
+  const quest = sim.world.progress.quests[QUEST];
+  if (open && quest !== undefined)
+    Object.assign(quest, { step: 'guichet', passed: ['arrivee', 'kiosque'] });
   const { story } = sim.world.common;
   if (story !== undefined) {
     story.scene = null;

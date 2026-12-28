@@ -8,6 +8,7 @@ export { RIDE_SETTINGS } from './voyage-reglages';
 export {
   cameraDepth,
   chunkAt,
+  chunkUnder,
   createRideFrame,
   layerShare,
   planRide,

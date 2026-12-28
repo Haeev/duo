@@ -55,3 +55,13 @@ export function clock(minutes: number): string {
   const m = ((Math.floor(minutes) % 1440) + 1440) % 1440;
   return `${String(Math.floor(m / 60))} h ${String(m % 60).padStart(2, '0')}`;
 }
+
+/** Guillemets, « ? » et heures ne se séparent pas de leur mot en bout de ligne. */
+export function bound(text: string): string {
+  return text
+    .replace(/(\d) h\b(?: (?=\d))?/g, (hit, digit: string) =>
+      hit.endsWith(' ') ? `${digit}\u00a0h\u00a0` : `${digit}\u00a0h`,
+    )
+    .replace(/« /g, '«\u00a0')
+    .replace(/ ([»?!])/g, '\u00a0$1');
+}

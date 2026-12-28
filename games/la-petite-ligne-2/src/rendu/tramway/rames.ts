@@ -50,6 +50,10 @@ export const TRAM_LOOK = {
   catchUp: 0.1,
   halfWidth: 1.15,
   height: 3.05,
+  /** Rame effacée devant un joueur: on y est monté, on doit encore la voir autour de soi. */
+  faded: 0.42,
+  /** Part de la lueur de visée: sur 13 m de tôle crème, la lueur entière éblouit. */
+  glow: 0.35,
   /** Fil et consoles: rayon (m), teintes. */
   wire: { radius: 0.022, arm: 0.045, color: '#2a2c30', iron: '#2f4a3e' },
   /** Pantographe: échelles extrêmes de son nœud. */
@@ -365,8 +369,7 @@ export class TramLayer {
       }
     for (const id of this.occlusion.update(dt, subjects, toCamera))
       for (const view of this.views)
-        for (const car of view.cars)
-          if (car.key === id) car.fadable.apply(this.occlusion.opacity(id), 0);
+        for (const car of view.cars) if (car.key === id) car.fadable.apply(this.opacityOf(car), 0);
   }
 
   /** Est-ce la rame qui porte son numéro (la 7, Gisèle) ? Une même rame revient tous les `cycle` départs. */
@@ -429,6 +432,10 @@ export class TramLayer {
     });
   }
 
+  private opacityOf(car: Car): number {
+    return car.occluding ? Math.max(TRAM_LOOK.faded, this.occlusion.opacity(car.key)) : 1;
+  }
+
   /** La rame visée, pour son liseré. */
   aimable(id: string): Aimable | null {
     for (const view of this.views)
@@ -438,7 +445,7 @@ export class TramLayer {
         return {
           object: car.object,
           setGlow: (glow: number): void => {
-            car.fadable.apply(car.occluding ? this.occlusion.opacity(car.key) : 1, glow);
+            car.fadable.apply(this.opacityOf(car), glow * TRAM_LOOK.glow);
           },
         };
       }

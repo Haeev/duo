@@ -11,7 +11,7 @@ import type { TabPages } from '../carnet/onglet';
 import { el } from '../dom';
 import { fill } from '../textes';
 import { timetable } from './horaire';
-import { clock, TRAM_TEXTS } from './textes';
+import { bound, clock, TRAM_TEXTS } from './textes';
 import './tramway.css';
 
 const T = TRAM_TEXTS.book;
@@ -81,7 +81,7 @@ export function createIndicator(content: Content, invalidate: () => void): Indic
                 el('article', { class: 'lpl-tram-half' }, [
                   el('h3', { text: m.half.title }),
                   el('p', { class: 'lpl-tram-when', text: m.inDays === 0 ? T.today : T.tomorrow }),
-                  ...m.half.lines.map((text) => el('p', { text })),
+                  ...m.half.lines.map((text) => el('p', { text: bound(text) })),
                   m.late ? el('p', { class: 'lpl-tram-note', text: T.late }) : null,
                   el('p', { class: 'lpl-tram-tell', text: fill(T.half, { nom: other }) }),
                 ]),

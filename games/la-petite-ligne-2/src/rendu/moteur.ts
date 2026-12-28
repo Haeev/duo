@@ -995,7 +995,9 @@ class Engine implements GameRenderer {
   /** Montre ou cache tout ce qui est dans la rue. */
   private showStreet(shown: boolean): void {
     if (this.place !== null) this.place.root.visible = shown;
+    if (this.tiled !== null) this.tiled.root.visible = shown;
     if (this.trains !== null) this.trains.root.visible = shown;
+    if (this.smoke !== null) this.smoke.mesh.visible = shown && this.smokeOn;
     if (this.trams !== null) this.trams.root.visible = shown;
     if (this.crowd !== null) this.crowd.mesh.visible = shown;
     if (this.vehicles !== null) this.vehicles.root.visible = shown;

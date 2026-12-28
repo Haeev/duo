@@ -20,6 +20,7 @@ const version = (
 ).version;
 
 function write(name: string, world: WorldState): void {
+  expect(world.common.story?.scene ?? null, `${name}: une scène couvre l'écran`).toBeNull();
   mkdirSync(FIXTURES, { recursive: true });
   const save = {
     slot: 1,
@@ -58,16 +59,17 @@ it('fabrique « tram-quai »: la rame vient de s’arrêter, chacun devant une p
   write('tram-quai', sim.world);
 });
 
+// Au départ même: ici, le chargement à deux prend une bonne part du trajet.
 it('fabrique « tram-voyage », « tram-seul » et « tram-nuit »', () => {
   const both = boarded(h(10, 6), [0, 1]);
-  until(both, h(10, 15));
+  until(both, h(10, 12.5));
   write('tram-voyage', both.world);
   const alone = boarded(h(10, 6), [1]);
   put(alone, 0, 208.9, 89.3, Math.PI / 2);
-  until(alone, h(10, 13));
+  until(alone, h(10, 12.5));
   write('tram-seul', alone.world);
   const night = boarded(h(21, 29), [0, 1]);
-  until(night, h(21, 51));
+  until(night, h(21, 36.5));
   write('tram-nuit', night.world);
 });
 
