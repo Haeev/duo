@@ -3,6 +3,7 @@ export const COOK_TEXTS = {
   marks: { 1: 'Pas mal', 2: 'Bien', 3: 'Parfait !' } as Readonly<Record<number, string>>,
   newDish: 'Nouveau plat !',
   waitPartner: 'On attend l’autre part',
+  partLost: 'Ta part est à refaire',
   learned: 'Recette apprise',
   meal: 'Bon appétit !',
   hints: {

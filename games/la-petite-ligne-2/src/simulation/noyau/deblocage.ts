@@ -15,11 +15,15 @@ import {
   type Blockers,
   type Vec2,
 } from './grille';
+import { doorsAndTrams } from '../tramway/liaisons';
 import { currentBlockers } from './obstacles';
 
 const anchor: Vec2 = { x: 0, y: 0 };
 
-/** Les portes d'une carte (`map.doors`): elles relient les pièces d'un lieu sur la même grille. */
+/**
+ * Les portes d'une carte (`map.doors`), qui relient les pièces d'un lieu sur la même grille, et les
+ * quais que relie le tramway (`tramway/liaisons.ts`), sous la même forme.
+ */
 export type Doors = Readonly<
   Record<string, { readonly x: number; readonly y: number; readonly to: string }>
 >;
@@ -35,7 +39,8 @@ const AROUND = [
 /**
  * Cases reliées au point d'arrivée du lieu (le quai): de là, on rejoint tout ce qui se joue. Une
  * porte atteinte relie la pièce de sa jumelle, même fermée à clé: qui est entré dans une maison
- * n'y est pas coincé (on ressort toujours), il y reparaît donc à la reprise.
+ * n'y est pas coincé (on ressort toujours), il y reparaît donc à la reprise. Un quartier que seul le
+ * tramway relie suit la même règle, de quai à quai.
  */
 function connected(b: Blockers, arrivalX: number, arrivalY: number, doors?: Doors): Set<number> {
   const blocked = isBlockedCell(b, Math.floor(arrivalX), Math.floor(arrivalY));
@@ -121,7 +126,7 @@ export function freePlayer(content: Content, world: WorldState, player: PlayerIn
   if (b === null || arrival === undefined) return false;
   const body = world.players[player].body;
   const radius = content.settings.movement.radius;
-  const doors = place?.map.doors;
+  const doors = doorsAndTrams(content, world.common.place);
   if (!isStuck(b, body.x, body.y, radius, arrival.x, arrival.y, doors)) return false;
   if (!unstickSpot(b, body.x, body.y, arrival.x, arrival.y, spot, doors)) return false;
   body.x = spot.x;

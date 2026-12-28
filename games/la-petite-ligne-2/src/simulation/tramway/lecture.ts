@@ -27,8 +27,11 @@ import {
   passagesAt,
   type HourBand,
 } from './horaires';
+import { stopOpen } from './liaisons';
 import { rideOf } from './places';
 import { TRAMWAY } from './reglages';
+
+export { stopOpen };
 
 const DAY = 1440;
 
@@ -44,11 +47,6 @@ export function absoluteMinutes(content: Content, day: number, minutes: number):
 
 export function lineOpen(look: Look, line: TramLineDef): boolean {
   return evaluateAll({ world: look.world, content: look.content, actor: null }, line.open);
-}
-
-/** On peut descendre à cet arrêt: son quai est sur la carte et rien ne le tient fermé. */
-export function stopOpen(stop: TramStopDef | undefined): boolean {
-  return stop !== undefined && stop.platform !== null && stop.closed === null;
 }
 
 /** Où en est un trajet. */

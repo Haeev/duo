@@ -198,6 +198,16 @@ export function validerPlan(src: PlanSource, ctx: Contexte): void {
     if (a.verrou !== null && !verrous.has(a.verrou))
       dire(`${chemins}: arête ${a.a} - ${a.b}: verrou inconnu « ${a.verrou} »`);
   }
+  const liaisons = src.chemins.liaisons ?? [];
+  for (const id of doublons(liaisons.map((l) => l.id)))
+    dire(`${chemins}: identifiant en double « ${id} » (liaisons)`);
+  for (const l of liaisons) {
+    noeud(l.a, chemins, `liaison « ${l.id} »`);
+    noeud(l.b, chemins, `liaison « ${l.id} »`);
+    if (l.a === l.b) dire(`${chemins}: liaison « ${l.id} »: ses deux bouts sont le même nœud`);
+    if (l.verrou !== null && !verrous.has(l.verrou))
+      dire(`${chemins}: liaison « ${l.id} »: verrou inconnu « ${l.verrou} »`);
+  }
   for (const [id, verrou] of Object.entries(src.chemins.verrous)) {
     if (verrou.modele === null && verrou.sous === undefined)
       dire(`${chemins}: verrou « ${id} »: sans modèle, c'est le sol qui barre: « sous » est dû`);

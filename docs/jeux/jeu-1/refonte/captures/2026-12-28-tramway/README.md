@@ -13,6 +13,8 @@ Mesures: rame de 2,3 m de large et 3,05 m de haut, deux caisses; 2 800 triangles
 
 ## Demandes au plan d'Hautefonte (rien n'y a été touché)
 
+Coordonnées d'avant le décalage de la Gare: ajouter 280 à chaque y.
+
 - Bord du quai de l'arrêt: le passer de x 208 à x 207,4 (axe de la voie: x 206). Les 85 cm d'écart sont comblés aujourd'hui par le marchepied des rames, à 13 cm près.
 - Passage piéton de l'arrêt (y 86): la rame à quai le barre 8 minutes sur 12. Le mettre au sud du quai (y 94 ou plus) et relier `bd-arret` à `bd-o-arret` dans le graphe des piétons.
 - `rampe-tram`: un bâtiment fermé à toit plat. Il faut une vraie rampe; les portails posés par le rendu en masquent la tête. Pour la Rapide, seule la porte avant dépasse.
@@ -25,5 +27,5 @@ Mesures: rame de 2,3 m de large et 3,05 m de haut, deux caisses; 2 800 triangles
 - Le rendez-vous d'Isma demande les Quais: remplacé par « Neuf secondes », qui tient dans le quartier de la Gare.
 - Aide: la tolérance du rendez-vous s'élargit; les attentes ne sont pas réduites. Pas de filature.
 - La Rapide roule mais reste fermée: rien ne donne encore les visas complets, donc le badge.
-- Jo ne parle à quai qu'entre 14 h et 15 h, et remercie le lendemain. Pas encore de portrait.
+- Jo ne parle à quai qu'entre 14 h et 15 h, et remercie le lendemain.
 - Foule: elle monte à une rame toutes les 6 minutes (`tests/foule-ville.test.ts`), l'horaire en donne une toutes les 12: une fois sur deux, elle attend.

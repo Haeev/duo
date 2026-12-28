@@ -23,6 +23,7 @@ import { createSettingsTab, memorySettings } from './options';
 import { createQuestsTab, memoryFollow, type FollowStore } from './quetes';
 import { createOutfitsTab } from './tenues';
 import { createStrollsTab } from './flaneries';
+import { createBoardTab } from './enquete';
 import { decisionReminderTexts } from '../rappel-decision';
 import { agendaLines } from '../annonce';
 import { orderReminder } from '../commande/modele';
@@ -107,6 +108,7 @@ export function createCarnetTabs(options: CarnetTabsOptions): CarnetTabs {
       options.listen ?? null,
     ),
     strolls: createStrollsTab(deps, options.content, (i, w) => w.players[i].name),
+    board: createBoardTab(options.content),
     map: createMapTab(deps, {
       timetable: (w) =>
         options.content.time.trams[w.common.place] === undefined

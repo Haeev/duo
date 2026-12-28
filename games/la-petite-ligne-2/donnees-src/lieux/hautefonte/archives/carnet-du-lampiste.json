@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "type": "piece",
+  "id": "carnet-du-lampiste",
+  "title": "Carnet du lampiste",
+  "look": "notebook",
+  "from": "Lampisterie de la gare",
+  "date": "Février 1987",
+  "lines": [
+    "Lundi. Lanterne allumée à {allumee}.",
+    "Il est passé à {passage}. Le mécanicien a levé deux doigts.",
+    "Lanterne éteinte à {eteinte}. Rangée, encore chaude.",
+    "Mardi: pareil. Mercredi: pareil, avec du brouillard.",
+    "Huile: {huile} par nuit. Je note, je ne demande pas."
+  ],
+  "fields": [
+    {
+      "id": "allumee",
+      "kind": "hour",
+      "text": "5 h 05",
+      "value": "05:05",
+      "zoom": null
+    },
+    {
+      "id": "passage",
+      "kind": "hour",
+      "text": "5 h 12",
+      "value": "05:12",
+      "zoom": "Souligné à la règle. Le reste du carnet ne l'est pas."
+    },
+    {
+      "id": "eteinte",
+      "kind": "hour",
+      "text": "5 h 20",
+      "value": "05:20",
+      "zoom": null
+    },
+    {
+      "id": "huile",
+      "kind": "amount",
+      "text": "deux décilitres",
+      "value": "2-dl",
+      "zoom": null
+    }
+  ],
+  "stamp": null,
+  "note": "« Il ». Un pronom, et trois pages plus loin, toujours pas de nom.",
+  "onSite": false,
+  "misleading": false
+}

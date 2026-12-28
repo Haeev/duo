@@ -2,7 +2,7 @@
 
 Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-2`): ne pas retoucher à la main, un test vérifie qu'il est à jour. Outil C2 de l'Atelier (`docs/production/atelier.md`). Planches à l'échelle: `pnpm atelier catalogue --famille <famille>`, une fiche: `pnpm atelier catalogue --fiche <identifiant>`.
 
-- 291 fiches de `donnees/commun/meubles/`, rangées par famille de pose (`donnees-src/pose/familles.json`).
+- 293 fiches de `donnees/commun/meubles/`, rangées par famille de pose (`donnees-src/pose/familles.json`).
 - Modèle: largeur le long de la façade x profondeur x hauteur, en mètres, mesurées sur le modèle livré (`assets/commun/decors/decors.json`).
 - Emprise: cases de 1 m déclarées par la fiche (largeur x profondeur), façade au sud.
 - Poses: exemplaires posés dans Aubrune (carte, intérieurs, mobilier de départ des logements).
@@ -171,7 +171,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `balai` | Balai | appoint | 0,24 x 0,24 x 1,4 | 1 x 1 | - | 13 | 0 |
 | `baratte-a-beurre` | Baratte à beurre | appoint | 0,38 x 0,39 x 0,9 | 1 x 1 | - | 1 | 0 |
 | `buches-d-interieur` | Bûches rangées | appoint | 0,5 x 0,6 x 0,31 | 1 x 1 | - | 13 | 0 |
-| `caisse` | Caisse | appoint | 0,74 x 0,54 x 0,6 | 1 x 1 | - | 17 | 0 |
+| `caisse` | Caisse | appoint | 0,74 x 0,54 x 0,6 | 1 x 1 | - | 18 | 0 |
 | `caisse-de-legumes` | Cagette de légumes | appoint | 0,63 x 0,43 x 0,27 | 1 x 1 | - | 13 | 0 |
 | `cartons-d-archives` | Cartons d'archives | appoint | 0,93 x 0,73 x 0,87 | 1 x 1 | - | 0 | 0 |
 | `palmier-en-pot` | Palmier en pot | appoint | 0,86 x 0,84 x 1,42 | 1 x 1 | - | 0 | 0 |
@@ -229,6 +229,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `cloture` | Clôture | exterieur | 2 x 0,14 x 1,1 | 2 x 1 | - | 38 | 0 |
 | `colonne-d-affiches` | Colonne d'affiches | exterieur | 1,04 x 1,04 x 3,62 | 1 x 1 | read | 0 | 1 |
 | `corde-a-linge` | Corde à linge | exterieur | 3,08 x 0,09 x 1,85 | 4 x 1 | - | 1 | 0 |
+| `croix-de-saint-andre` | Croix de Saint-André | exterieur | 1,11 x 0,31 x 2,75 | 1 x 1 | - | 1 | 1 |
 | `enseigne-de-consigne` | Enseigne de la consigne | exterieur | 1,9 x 0,25 x 2,26 | 2 x 1 | - | 0 | 0 |
 | `epouvantail` | Épouvantail | exterieur | 0,99 x 0,42 x 1,7 | 1 x 1 | - | 1 | 0 |
 | `etabli-de-depot` | Établi du dépôt | exterieur | 1,84 x 0,83 x 1,13 | 2 x 1 | - | 0 | 0 |
@@ -240,6 +241,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `muret` | Muret de pierre | exterieur | 1 x 0,46 x 1 | 1 x 1 | - | 4 | 0 |
 | `nichoir` | Nichoir | exterieur | 0,36 x 0,32 x 1,66 | 1 x 1 | - | 0 | 0 |
 | `obstacle-de-verrou` | Obstacle | exterieur | 2 x 0,14 x 1,1 | 2 x 1 | passage | 37 | 0 |
+| `panneau-de-gare` | Panneau de gare | exterieur | 0,98 x 0,17 x 2,79 | 1 x 1 | - | 1 | 0 |
 | `pile-de-traverses` | Pile de traverses | exterieur | 2,73 x 1,21 x 0,61 | 3 x 2 | - | 0 | 0 |
 | `pompe` | Pompe à eau | exterieur | 0,81 x 0,95 x 1,25 | 1 x 1 | relieve | 3 | 0 |
 | `portillon-a-deux-vantaux` | Portillon à deux vantaux | exterieur | 1,99 x 0,52 x 1,1 | 2 x 1 | - | 2 | 0 |

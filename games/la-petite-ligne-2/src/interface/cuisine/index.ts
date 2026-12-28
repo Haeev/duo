@@ -26,6 +26,7 @@ import type { GameEvent } from '../../simulation/noyau/evenements';
 import { itemThumb } from '../pictos';
 import { isBack, type KeysOf } from '../touches';
 import { cookPicto as picto, gaugeHtml, PICTOS } from './jauge';
+import { waitAfter } from './attente';
 import { COOK_TEXTS } from './textes';
 import './cuisine.css';
 
@@ -74,6 +75,8 @@ type Screen =
       readonly target: string;
     }
   | { readonly kind: 'wait'; readonly recipe: RecipeDef }
+  /** Part oubliée pendant l'attente: dit un instant, puis l'écran se ferme. */
+  | { readonly kind: 'lost'; readonly recipe: RecipeDef; age: number }
   | {
       readonly kind: 'result';
       readonly item: string;
@@ -215,6 +218,9 @@ export function createKitchen(
       case 'wait':
         html = `<div class="lpl-cook-result">${thumb(screen.recipe.output.item)}${picto('duo', 'big')}<p>${COOK_TEXTS.waitPartner}</p></div>`;
         break;
+      case 'lost':
+        html = `<div class="lpl-cook-result" role="status">${thumb(screen.recipe.output.item)}${picto('duo', 'big')}<p>${COOK_TEXTS.partLost}</p></div>`;
+        break;
       case 'result':
         html = `<div class="lpl-cook-result${screen.first ? ' first' : ''}">${screen.first ? `<p class="new">${COOK_TEXTS.newDish}</p>` : ''}<div class="dish">${thumb(screen.item)}</div><div class="lpl-cook-stars big">${stars(screen.quality)}</div><p>${nameOf(screen.item)}</p></div>`;
         break;
@@ -280,7 +286,10 @@ export function createKitchen(
       else if (isBack(code, options.keysOf)) screen = { kind: 'closed' };
       return;
     }
-    if (screen.kind === 'result' && (code === 'Space' || isBack(code, options.keysOf)))
+    if (
+      (screen.kind === 'result' || screen.kind === 'lost') &&
+      (code === 'Space' || isBack(code, options.keysOf))
+    )
       screen = { kind: 'closed' };
     if (screen.kind === 'wait' && isBack(code, options.keysOf)) screen = { kind: 'closed' };
   }
@@ -296,6 +305,11 @@ export function createKitchen(
   function onEvent(event: GameEvent): void {
     const me = view.localIndex();
     if (me === null) return;
+    if (screen.kind === 'wait') {
+      const next = waitAfter(event, me, screen.recipe.id);
+      if (next === 'closed') screen = { kind: 'closed' };
+      else if (next === 'lost') screen = { kind: 'lost', recipe: screen.recipe, age: 0 };
+    }
     switch (event.type) {
       case 'kitchen_opened':
         if (event.player === me && screen.kind === 'closed')
@@ -348,8 +362,6 @@ export function createKitchen(
         }
         break;
       case 'refused':
-        if (event.player === me && screen.kind === 'play' && event.reason === 'too-fast')
-          screen = { kind: 'closed' };
         break;
       case 'meal_shared':
         if (event.player === me) mealTime = 0;
@@ -408,6 +420,14 @@ export function createKitchen(
       case 'rendezvous_opened':
       case 'rendezvous_met':
       case 'rendezvous_missed':
+      case 'archive_closed':
+      case 'archive_hinted':
+      case 'archive_linked':
+      case 'archive_missed':
+      case 'archive_ready':
+      case 'archive_rescue':
+      case 'archive_seated':
+      case 'archive_sent':
       case 'ate':
       case 'bag_changed':
       case 'brick_used':
@@ -525,7 +545,7 @@ export function createKitchen(
         if (after.lastMark !== null && after.lastMarkAge < before.lastMarkAge)
           options.onCue?.({ type: 'mark', kind: before.kind, grade: after.lastMark });
         if (grade !== null) send({ type: 'cook_step', grade });
-      } else if (screen.kind === 'result') {
+      } else if (screen.kind === 'result' || screen.kind === 'lost') {
         screen.age += dt;
         if (screen.age > 3) screen = { kind: 'closed' };
       }

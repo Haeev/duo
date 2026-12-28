@@ -8,6 +8,7 @@
  * provisoire), `bande=1` (montre la bande de l'interface), `joue=0` (temps arrêté: la page n'avance
  * que par `demoTramway.show`).
  */
+import '../tramway/emprunts';
 import { OrthographicCamera, Scene, WebGLRenderer } from 'three';
 import { loadContent } from '../../donnees/charger';
 import { DATA_FILES } from '../../donnees/fichiers';
@@ -18,7 +19,6 @@ import { InkKit } from '../encre/index';
 import { gameDecorModels } from '../lieu/decors';
 import { gameCharacters } from '../personnages/index';
 import { RENDER_SETTINGS } from '../reglages';
-import * as Town from '../tramway/voyage-ville';
 import { type RideMoment, RideScene, SCENERY, type Scenery } from '../tramway/voyage-scene';
 
 export interface RideDemoStats {
@@ -99,7 +99,7 @@ const CONSIST = [
 ];
 const source = params.get('modeles') === '0' ? null : models;
 const began = performance.now();
-const ride = new RideScene(Town, ink.volume, true, source, CONSIST);
+const ride = new RideScene(ink.volume, true, source, CONSIST);
 const buildMs = performance.now() - began;
 scene.add(ride.root);
 
@@ -204,7 +204,7 @@ const api: RideDemoApi = {
     const before = renderer.info.memory.geometries;
     for (let i = 0; i < times; i += 1) {
       const start = performance.now();
-      const other = new RideScene(Town, ink.volume, true, source, CONSIST);
+      const other = new RideScene(ink.volume, true, source, CONSIST);
       ms.push(performance.now() - start);
       scene.add(other.root);
       other.apply(moment, 0, minutes);

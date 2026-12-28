@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "type": "piece",
+  "id": "fiche-de-paie",
+  "title": "Fiche de paie",
+  "look": "form",
+  "from": "Compagnie de la Petite Ligne, personnel",
+  "date": "Cette semaine",
+  "lines": [
+    "Garde de ligne, badge n° {badge}.",
+    "Rubrique: {rubrique}. (Aucune autre ne convenait.)",
+    "Net à payer: {montant}, en pièces et en enveloppe.",
+    "Réglé par la {caisse}.",
+    "Bon pour paiement: {signature}"
+  ],
+  "fields": [
+    {
+      "id": "badge",
+      "kind": "number",
+      "text": "511",
+      "value": "511",
+      "zoom": null
+    },
+    {
+      "id": "rubrique",
+      "kind": "mention",
+      "text": "« Divers »",
+      "value": "divers",
+      "zoom": null
+    },
+    {
+      "id": "montant",
+      "kind": "amount",
+      "text": "30 €",
+      "value": "30-euros",
+      "zoom": null
+    },
+    {
+      "id": "caisse",
+      "kind": "number",
+      "text": "caisse 512/D",
+      "value": "caisse-512-d",
+      "zoom": "Le tampon a bavé, mais on lit bien: 512, barre, D."
+    },
+    {
+      "id": "signature",
+      "kind": "hand",
+      "text": "É. Lacombe",
+      "value": "main-d-emile",
+      "zoom": "Le L fait une boucle, haute et ronde. Le É est cassé en haut, comme un accent posé trop vite."
+    }
+  ],
+  "stamp": {
+    "text": "Caisse 512/D",
+    "ink": "violet"
+  },
+  "note": "Il n'y a pas de caisse 512/D. Vérifié trois fois. P. L.",
+  "onSite": false,
+  "misleading": false
+}

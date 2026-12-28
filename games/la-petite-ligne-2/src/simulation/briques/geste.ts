@@ -24,7 +24,13 @@ export function gestureOf(
   if (kind === 'villager') return ENTITY_BEHAVIOURS.talk.gesture?.(look, player, id) ?? null;
   if (action === 'tram') return null;
   if (action === 'service') return serviceGesture(look, player, id);
-  if (kind === 'vehicle' || action === 'pickup' || action === 'talk' || action === 'vehicle')
+  if (
+    kind === 'vehicle' ||
+    action === 'pickup' ||
+    action === 'talk' ||
+    action === 'vehicle' ||
+    action === 'archive'
+  )
     return null;
   const placeContent = look.content.places[look.world.common.place];
   const place = look.world.places[look.world.common.place];

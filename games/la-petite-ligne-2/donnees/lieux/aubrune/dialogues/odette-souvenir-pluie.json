@@ -41,7 +41,7 @@
     "moitie": {
       "kind": "line",
       "speaker": "odette",
-      "text": "Ta moitié est entrée ici sous l'averse. J'ai tout su en deux minutes: où, pourquoi, avec quoi dans le sac. Toi, tu es plus dur à lire.",
+      "text": "Ta moitié est entrée ici sous l'averse. J'ai tout su en deux minutes: où, pourquoi, avec quoi dans le sac. Toi, tu es plus [[dure|dur]] à lire.",
       "emote": null,
       "next": null
     }

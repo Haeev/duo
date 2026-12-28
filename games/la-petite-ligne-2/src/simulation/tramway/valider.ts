@@ -3,6 +3,7 @@
  * objets et habitantes nommés existent; aucune course ne passe minuit; chaque quai laisse sa rame
  * repartir avant la suivante. Une faute nomme son fichier.
  */
+import { TRAMWAY } from './reglages';
 import type { Content } from '../../donnees/charger';
 import type { Condition, Effect } from '../../donnees/schemas/regles';
 import { trackOf } from '../monde/trains';
@@ -104,6 +105,14 @@ export function validateTrams(content: Content, check: TramCheckers): string[] {
           if (quay.comesFrom !== 'start')
             problems.push(`${where}: le dépôt demande une arrivée par le début de la voie`);
         }
+        // En route, les portes s'ouvrent puis se referment pendant l'arrêt: trop court, on ne descend pas.
+        const passing = line.services.some((service) =>
+          service.calls.slice(1, -1).some((call) => call.stop === stop.id),
+        );
+        if (passing && stop.closed === null && line.dwell < TRAMWAY.doors.leastDwell)
+          problems.push(
+            `${where}: ${String(line.dwell)} min d'arrêt en route, ${String(TRAMWAY.doors.leastDwell)} au moins pour descendre (\`dwell\`)`,
+          );
         const visits = visitsAt(line, stop.id);
         if (visits.length === 0) problems.push(`${where}: la ligne ne passe pas ici`);
         // Deux rames ne sont jamais au même quai: la suivante se présente après le départ.

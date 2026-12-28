@@ -56,7 +56,7 @@ export const HousingStateSchema = v.strictObject({
   /** Confort actuel et son palier (indicateur doux, jamais une sanction). */
   comfort: v.pipe(IntSchema, v.minValue(0)),
   level: v.pipe(IntSchema, v.minValue(0), v.maxValue(9)),
-  /** Jour du dernier bonus de sommeil versé. */
+  /** Plus lu: jour du dernier bonus de sommeil au réveil (0.24.0 et avant), gardé pour ces sauvegardes. */
   sleptDay: v.pipe(IntSchema, v.minValue(0)),
 });
 export type HousingState = v.InferOutput<typeof HousingStateSchema>;

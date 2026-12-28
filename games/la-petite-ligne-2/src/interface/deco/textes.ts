@@ -37,6 +37,8 @@ export const DECO_TEXTS = {
   heldByAdvice: 'Attends que {nom} le pose, ou prends-en un autre.',
   inUse: 'Quelqu’un s’en sert',
   inUseAdvice: 'Attends qu’il soit libre.',
+  houseFull: 'La maison est pleine',
+  houseFullAdvice: 'Range un meuble avant d’en poser un autre.',
   stowedList: 'Sorti de ton sac : {meubles}',
   stowed: '{meuble} : rangé à la maison',
   trophy: 'Collection complète : {meuble} t’attend dans l’inventaire de la maison',

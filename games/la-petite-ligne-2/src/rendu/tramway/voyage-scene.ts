@@ -5,29 +5,13 @@
  * matériau, celui du moteur. Rien n'y tient une horloge: la place de chaque chose vient du
  * `RideMoment` et de l'heure du jeu, donc l'hôte et l'invité voient la même image.
  */
-import {
-  BufferAttribute,
-  BufferGeometry,
-  Color,
-  Group,
-  InstancedMesh,
-  type Material,
-  Matrix4,
-  Mesh,
-  type Object3D,
-  Quaternion,
-  Vector3,
-  Vector4,
-} from 'three';
-import { inkifyModel } from '../encre/conversion';
-import { INK_INNER, type Lamp } from '../encre/matiere';
-import { INK_SETTINGS } from '../encre/reglages';
-import { Fadable, isMesh } from '../fondu';
-import { DECOR_MANIFEST, type DecorManifest } from '../lieu/decors-manifeste';
+import type * as THREE from 'three';
+import type { Lamp } from '../encre/matiere';
+import type { Fadable as FadableModel } from '../fondu';
+import type { DecorManifest } from '../lieu/decors-manifeste';
 import type { ModelSource } from '../lieu/lieu';
 import type { Vec3 } from '../occultation';
-import { RENDER_SETTINGS } from '../reglages';
-import type { RideDecor } from './voyage-decor';
+import { borrowedTools } from './outils';
 import type { Shape } from './voyage-formes';
 import type { RideSettings } from './voyage-reglages';
 import type {
@@ -38,13 +22,54 @@ import type {
   RidePlan,
   Scenery,
 } from './voyage-sequence';
-import type * as Town from './voyage-ville';
+import {
+  cameraDepth,
+  chunkAt,
+  chunkUnder,
+  clearBench,
+  createRideFrame,
+  layerShare,
+  planRide,
+  quietHour,
+  RIDE_SETTINGS,
+  RideDecor,
+  rideMotion,
+  sceneryModels,
+  seeded,
+  viewWidth,
+  walkerShare,
+  wrap,
+} from './voyage-ville';
 
 export { SCENERY } from '../../donnees/schemas/tramway';
 export type { RideFrame, RideMoment, Scenery } from './voyage-sequence';
 
-/** La ville du voyage (`voyage-ville.ts`), un lot chargé à l'entrée du lieu. */
-export type RideTown = typeof Town;
+const {
+  BufferAttribute,
+  BufferGeometry,
+  Color,
+  DECOR_MANIFEST,
+  Fadable,
+  Group,
+  INK_INNER,
+  INK_SETTINGS,
+  inkifyModel,
+  InstancedMesh,
+  isMesh,
+  Matrix4,
+  Mesh,
+  Quaternion,
+  RENDER_SETTINGS,
+  Vector3,
+  Vector4,
+} = borrowedTools();
+type BufferGeometry = THREE.BufferGeometry;
+type Fadable = FadableModel;
+type Group = THREE.Group;
+type InstancedMesh = THREE.InstancedMesh;
+type Material = THREE.Material;
+type Mesh = THREE.Mesh;
+type Object3D = THREE.Object3D;
 
 /** Lampe de la scène: sa place et sa part sont réécrites à chaque image. */
 interface RideLamp extends Lamp {
@@ -157,19 +182,18 @@ export class RideScene {
   private readonly size = new Vector3();
 
   constructor(
-    private readonly town: RideTown,
     private readonly material: Material,
     inked: boolean,
     models: ModelSource | null,
     consist: readonly { model: string; front: number; back: number }[],
     manifest: DecorManifest = DECOR_MANIFEST,
   ) {
-    this.settings = town.RIDE_SETTINGS;
-    this.frame = town.createRideFrame();
+    this.settings = RIDE_SETTINGS;
+    this.frame = createRideFrame();
     const s = this.settings;
-    const decor = new town.RideDecor(s);
+    const decor = new RideDecor(s);
     this.root.name = 'voyage-tramway';
-    const shapes = town.sceneryModels(decor);
+    const shapes = sceneryModels(decor);
     const built = (scenery: Scenery): readonly BufferGeometry[] =>
       shapes[scenery].map((shape) => this.own(shape));
     this.models = {
@@ -208,7 +232,7 @@ export class RideScene {
     this.buildTram(decor, inked, models, consist, manifest);
     this.showLine('A');
     this.buildCrowd(decor);
-    town.clearBench();
+    clearBench();
     for (let i = 0; i < s.chunk.slots; i += 1) {
       const lamp: RideLamp = {
         x: 0,
@@ -349,7 +373,7 @@ export class RideScene {
 
   private buildCrowd(decor: RideDecor): void {
     const w = this.settings.walkers;
-    const random = this.town.seeded(this.settings.seed + 31);
+    const random = seeded(this.settings.seed + 31);
     for (let look = 0; look < w.looks; look += 1) {
       const mesh = new InstancedMesh(this.own(decor.walker(look)), this.material, w.perLook);
       mesh.castShadow = true;
@@ -392,18 +416,18 @@ export class RideScene {
       moment.seconds !== this.legSeconds ||
       !sameScenery(moment.scenery, this.legScenery)
     ) {
-      plan = this.town.planRide(moment, s);
+      plan = planRide(moment, s);
       this.plan = plan;
       this.leg = moment.leg;
       this.legSeed = moment.seed;
       this.legSeconds = moment.seconds;
       this.legScenery = moment.scenery;
-      this.quiet = this.town.quietHour(minutes, s);
-      this.midShare = this.town.layerShare(plan.distance, s.mid.period, s.mid.share);
-      this.farShare = this.town.layerShare(plan.distance, s.far.period, s.far.share);
+      this.quiet = quietHour(minutes, s);
+      this.midShare = layerShare(plan.distance, s.mid.period, s.mid.share);
+      this.farShare = layerShare(plan.distance, s.far.period, s.far.share);
     }
-    const { distance } = this.town.rideMotion(moment.progress, moment.seconds, this.motion, s);
-    const width = this.town.viewWidth(plan, distance, s);
+    const { distance } = rideMotion(moment.progress, moment.seconds, this.motion, s);
+    const width = viewWidth(plan, distance, s);
     this.placeCity(plan, distance);
     this.placeTower(plan, distance, minutes);
     this.placeWalkers(plan, distance, minutes);
@@ -411,7 +435,7 @@ export class RideScene {
 
     const camera = this.frame.camera;
     camera.width = width;
-    camera.y = this.town.cameraDepth(width, s);
+    camera.y = cameraDepth(width, s);
     const motor = this.cars[0];
     for (const i of PLAYERS) {
       const actor = this.frame.players[i];
@@ -432,9 +456,9 @@ export class RideScene {
     let joint = 0;
     for (let i = 0; i < s.chunk.slots; i += 1) {
       const index = first + i;
-      const chunk = this.town.chunkAt(plan, index);
+      const chunk = chunkAt(plan, index);
       // Chaque morceau garde son maillage tant qu'il est là: seul celui qui sort change.
-      const rank = this.town.wrap(index, s.chunk.slots);
+      const rank = wrap(index, s.chunk.slots);
       const mesh = this.slots[rank];
       const lamp = this.street[rank];
       const x = index * size - distance;
@@ -454,7 +478,7 @@ export class RideScene {
           chunk.scenery === 'pont' || chunk.scenery === 'viaduc' || chunk.scenery === 'tunnel';
         lamp.share = dark ? 0 : 1;
       }
-      const kind = jointBetween(chunk, this.town.chunkAt(plan, index + 1));
+      const kind = jointBetween(chunk, chunkAt(plan, index + 1));
       const mark = kind === null ? undefined : this.joints[joint];
       if (kind === null || mark === undefined) continue;
       const geometry = kind === 'portal' ? this.portal : this.pier;
@@ -467,9 +491,8 @@ export class RideScene {
       const mark = this.joints[joint];
       if (mark !== undefined) mark.visible = false;
     }
-    this.mid.position.x =
-      -this.town.wrap(distance * this.midShare, s.mid.period) - s.mid.period / 2;
-    this.far.position.x = -this.town.wrap(distance * this.farShare, s.far.period) - s.far.period;
+    this.mid.position.x = -wrap(distance * this.midShare, s.mid.period) - s.mid.period / 2;
+    this.far.position.x = -wrap(distance * this.farShare, s.far.period) - s.far.period;
   }
 
   private placeTower(plan: RidePlan, distance: number, minutes: number): void {
@@ -490,10 +513,9 @@ export class RideScene {
     for (const walker of this.walkers) {
       const mesh = this.crowd[walker.mesh];
       if (mesh === undefined) continue;
-      const x =
-        this.town.wrap(walker.home + walker.pace * seconds - distance, w.window) - w.window / 2;
+      const x = wrap(walker.home + walker.pace * seconds - distance, w.window) - w.window / 2;
       const out = this.quiet && walker.rank > w.nightShare;
-      const share = out ? 0 : this.town.walkerShare(plan, x + distance, s);
+      const share = out ? 0 : walkerShare(plan, x + distance, s);
       const step = seconds * Math.abs(walker.pace) * 4.2 + walker.home;
       this.place.set(x, foot + Math.abs(Math.sin(step)) * 0.035, walker.z);
       this.turn.setFromAxisAngle(
@@ -528,7 +550,7 @@ export class RideScene {
       car.lamp.x = car.root.position.x + car.light[0];
       car.lamp.y = car.light[1] + lift;
       car.lamp.z = car.light[2];
-      car.lamp.always = this.town.chunkUnder(plan, distance + car.center, s).scenery === 'tunnel';
+      car.lamp.always = chunkUnder(plan, distance + car.center, s).scenery === 'tunnel';
     }
     return lift;
   }

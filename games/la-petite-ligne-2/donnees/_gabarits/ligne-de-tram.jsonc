@@ -36,7 +36,7 @@
   ],
   // Minutes de jeu: à quai avant l'heure à un arrêt de passage; attente la plus longue au terminus;
   // mise en place avant un premier départ; descente avant de rentrer.
-  "dwell": 1,
+  "dwell": 3,
   "layover": 12,
   "lead": 2,
   "rest": 3,

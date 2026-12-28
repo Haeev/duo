@@ -13,7 +13,10 @@ import {
   shelterPassage,
 } from '../src/simulation/tramway/lecture';
 import { hourBands, passagesAt, visitsAt } from '../src/simulation/tramway/horaires';
-import { ramePoses, type RamePose } from '../src/simulation/tramway/rames';
+import { findRoute } from '../src/simulation/habitants/chemins';
+import { zoneViews } from '../src/simulation/lieux/zones';
+import { tramLinks } from '../src/simulation/tramway/liaisons';
+import { eachDoor, ramePoses, type RamePose } from '../src/simulation/tramway/rames';
 import type { TramLineDef } from '../src/donnees/schemas/tramway';
 import { remember } from '../src/simulation/regles/memoire';
 import { stripComments } from '../outils/nouveau';
@@ -257,7 +260,7 @@ describe('la foule et les rames', () => {
 function board(sim: Sim, player: 0 | 1, door = 0): void {
   atDoor(sim, player, door);
   wait(sim, 0.1);
-  expect(aimOf(sim, player)).toMatchObject({ id: 'tram-ceinture', verb: 'Monter', refusal: null });
+  expect(aimOf(sim, player)).toMatchObject({ id: 'tram-ceinture-gare', verb: 'Monter', refusal: null });
   const events = act(sim, player, { type: 'act' });
   expect(events).toContainEqual(expect.objectContaining({ type: 'tram_boarded', player }));
   expect(events).toContainEqual(expect.objectContaining({ type: 'tram_punched', player }));
@@ -422,17 +425,17 @@ describe('un trajet', () => {
     const sim = inTown(content, h(10, 5), false);
     atDoor(sim, 0);
     wait(sim, 0.1);
-    expect(aimOf(sim, 0)).toMatchObject({ id: 'tram-ceinture', refusal: 'tram-line-closed' });
+    expect(aimOf(sim, 0)).toMatchObject({ id: 'tram-ceinture-gare', refusal: 'tram-line-closed' });
     sim.world.minutes = h(10, 10);
     putByStop(sim, 0, -8.5, -5.3, 0);
     wait(sim, 0.1);
-    expect(aimOf(sim, 0)).toMatchObject({ id: 'tram-rapide', refusal: 'tram-line-closed' });
+    expect(aimOf(sim, 0)).toMatchObject({ id: 'tram-rapide-gare', refusal: 'tram-line-closed' });
   });
 
   it('reprise d’une sauvegarde faite à bord: le trajet continue, puis finit', () => {
     const sim = inTown(content, h(10, 5));
     board(sim, 0);
-    until(sim, h(10, 30));
+    until(sim, h(10, 27));
     const again = resumed(sim);
     wait(again, 0.2);
     expect(rideNow(again, 0)?.view).toMatchObject({ phase: 'rolling', rank: 2 });
@@ -575,5 +578,199 @@ describe('ce qui se lit', () => {
       player: 0,
       stop: 'gare',
     });
+  });
+});
+
+// Le quartier du port n'existe pas encore: un quai factice, sur sa voie, dans une cour murée que
+// rien ne relie à pied à la Gare. Seul le tour de la Ceinture y mène.
+describe('d’un quartier à l’autre', () => {
+  const YARD = { x: 300, y: 60, w: 40, h: 100 };
+  let two: Content;
+  let town: PlaceContent;
+
+  beforeAll(async () => {
+    two = await tramContent((files) => {
+      const at = `lieux/${HAUTEFONTE}`;
+      const map = files[`${at}/carte.json`] as unknown as {
+        blocked: { x: number; y: number; w: number; h: number }[];
+        points: Record<string, { x: number; y: number }>;
+        rails: { id: string; points: [number, number][] }[];
+        zones: Record<string, Record<string, unknown>>;
+        graph: {
+          nodes: Record<string, Record<string, unknown>>;
+          edges: Record<string, unknown>[];
+        };
+      };
+      // La cour: percée dans le plus grand mur, au nord de la Gare.
+      const wall = map.blocked.find((r) => r.x === 0 && r.y === 0 && r.w === 512);
+      if (wall === undefined) throw new Error('mur du nord absent');
+      const [right, bottom] = [YARD.x + YARD.w, YARD.y + YARD.h];
+      map.blocked.splice(
+        map.blocked.indexOf(wall),
+        1,
+        { x: 0, y: 0, w: 512, h: YARD.y },
+        { x: 0, y: YARD.y, w: YARD.x, h: YARD.h },
+        { x: right, y: YARD.y, w: 512 - right, h: YARD.h },
+        { x: 0, y: bottom, w: 512, h: wall.h - bottom },
+      );
+      const track = map.rails.find((r) => r.id === 'tram-ceinture');
+      const node = map.graph.nodes['arret-gare'];
+      const [zone] = Object.values(map.zones);
+      const edge = map.graph.edges.find((e) => e.kind === 'rue');
+      if (track === undefined || node === undefined || zone === undefined || edge === undefined)
+        throw new Error('modèles absents de la carte');
+      map.rails.push({
+        ...track,
+        id: 'tram-port',
+        points: [
+          [310, 62],
+          [310, 158],
+        ],
+      });
+      map.points['arret-port'] = { x: 312.5, y: 110 };
+      map.graph.nodes['arret-port'] = { ...node, x: 312.5, y: 110 };
+      map.graph.nodes['fond-port'] = { ...node, x: 330, y: 110 };
+      map.graph.edges.push({ ...edge, a: 'arret-port', b: 'fond-port', kind: 'rue', lock: null });
+      map.zones.port = {
+        ...zone,
+        name: 'Le port (essai)',
+        polygon: [
+          [YARD.x, YARD.y],
+          [right, YARD.y],
+          [right, bottom],
+          [YARD.x, bottom],
+        ],
+      };
+      const port = files[`${at}/tramway/port.json`] as Record<string, unknown>;
+      port.closed = null;
+      port.platform = {
+        point: 'arret-port',
+        boards: [],
+        shelter: null,
+        quays: [
+          {
+            line: 'ceinture',
+            pourquoi: 'Quai d’essai.',
+            track: 'tram-port',
+            comesFrom: 'start',
+            leavesTo: 'end',
+            align: { point: 'arret-port', vehicle: 0, shift: 3.3 },
+            approach: 20,
+            exit: 20,
+            doors: 'left',
+            depot: null,
+          },
+        ],
+      };
+    });
+    const found = two.places[HAUTEFONTE];
+    if (found === undefined) throw new Error('lieu');
+    town = found;
+  }, 60_000);
+
+  const inYard = (sim: Sim, p: 0 | 1): boolean => {
+    const { x, y } = sim.world.players[p].body;
+    return x > YARD.x && x < YARD.x + YARD.w && y > YARD.y && y < YARD.y + YARD.h;
+  };
+
+  it('on descend à un second quai, l’autre joueur reste à la Gare; on en repart', () => {
+    const sim = inTown(two, h(10, 5));
+    board(sim, 0);
+    const before = { ...sim.world.players[1].body };
+    until(sim, h(10, 21));
+    expect(rideNow(sim, 0)?.view).toMatchObject({ phase: 'stopped', rank: 1 });
+    expect(act(sim, 0, { type: 'act' })).toContainEqual({
+      type: 'tram_alighted',
+      player: 0,
+      stop: 'port',
+    });
+    expect(rideNow(sim, 0)).toBeNull();
+    expect(inYard(sim, 0)).toBe(true);
+    // Sur le quai, à une portière: ni dans la rame, ni loin d'elle.
+    expect(sim.world.players[0].body.x - 310).toBeGreaterThan(1.3);
+    expect(sim.world.players[0].body.x - 310).toBeLessThan(4);
+    const still = sim.world.players[1].body;
+    expect(Math.hypot(still.x - before.x, still.y - before.y)).toBeLessThan(2);
+    // Il n'est pas coincé: ni la reprise ni la demande de déblocage ne le ramènent à la Gare.
+    act(sim, 0, { type: 'unstick' });
+    expect(inYard(sim, 0)).toBe(true);
+    const again = resumed(sim);
+    wait(again, 0.5);
+    expect(inYard(again, 0)).toBe(true);
+    // La rame suivante le ramène: le tour finit à la Gare.
+    until(again, h(10, 32));
+    const next = ramesNow(again, town).find((r) => r.stop === 'port' && r.phase === 'stopped');
+    if (next === undefined) throw new Error('pas de rame au port');
+    const places: { x: number; y: number }[] = [];
+    eachDoor(two.time.trams[HAUTEFONTE]?.lines.ceinture ?? line('ceinture'), next, 1.4, (d) =>
+      places.push({ x: d.x, y: d.y }),
+    );
+    const [door] = places;
+    if (door === undefined) throw new Error('pas de portière');
+    put(again, 0, door.x, door.y, Math.PI);
+    wait(again, 0.1);
+    expect(act(again, 0, { type: 'act' })).toContainEqual(
+      expect.objectContaining({ type: 'tram_boarded', player: 0, stop: 'port' }),
+    );
+    until(again, h(11, 6));
+    expect(rideNow(again, 0)).toBeNull();
+    const home = byStop(two, 0, 0);
+    expect(
+      Math.hypot(again.world.players[0].body.x - home.x, again.world.players[0].body.y - home.y),
+    ).toBeLessThan(10);
+  });
+
+  it('sans liaison, le même quartier est un cul-de-sac dont on est tiré', () => {
+    const cut: Content = {
+      ...two,
+      time: { ...two.time, trams: { ...content.time.trams } },
+    };
+    const sim = inTown(cut, h(10, 5));
+    put(sim, 0, 330, 110, 0);
+    act(sim, 0, { type: 'unstick' });
+    expect(inYard(sim, 0)).toBe(false);
+  });
+
+  it('la zone s’ouvre avec la ligne, sans verrou levé', () => {
+    const open = (sim: Sim): boolean | undefined =>
+      zoneViews(sim).find((z) => z.id === 'port')?.open;
+    const sim = inTown(two, h(10, 5), false);
+    expect(open(sim)).toBe(false);
+    remember(contextOf(sim), 'hautefonte.acte1.kiosque', 'fait', 'duo');
+    expect(open(sim)).toBe(true);
+  });
+
+  it('un habitant y va par le tram, quai à quai, jamais en ligne droite', () => {
+    const sim = inTown(two, h(10, 5));
+    const state = sim.world.places[HAUTEFONTE];
+    if (state === undefined) throw new Error('lieu');
+    const stop = byStop(two, 0, 0);
+    const { points } = findRoute(two, town, state, stop.x, stop.y + 20, 330, 110);
+    const jumps = points.flatMap((p, i) => (p.jump === true ? [i] : []));
+    expect(jumps).toHaveLength(1);
+    expect(points[(jumps[0] ?? 0) - 1]).toMatchObject(stop);
+    expect(points[jumps[0] ?? 0]).toMatchObject({ x: 312.5, y: 110 });
+    expect(points.at(-1)).toEqual({ x: 330, y: 110 });
+    // À pied quand on le peut: aucun trajet de la Gare ne prend le tram.
+    const near = findRoute(two, town, state, stop.x, stop.y, stop.x - 14, stop.y + 24);
+    expect(near.points.some((p) => p.jump === true)).toBe(false);
+  });
+
+  it('les liaisons viennent des lignes; la table du plan dit la même chose', () => {
+    expect(tramLinks(two, HAUTEFONTE).map((l) => [l.from, l.to])).toEqual([
+      ['arret-gare', 'arret-port'],
+    ]);
+    const plan = JSON.parse(
+      readFileSync(
+        new URL(`../donnees-src/lieux/${HAUTEFONTE}/plan/dehors/chemins.json`, import.meta.url),
+        'utf8',
+      ),
+    ) as { liaisons?: { a: string; b: string }[] };
+    const pair = (a: string, b: string): string => [a, b].sort().join(' ');
+    expect((plan.liaisons ?? []).map((l) => pair(l.a, l.b)).sort()).toEqual(
+      tramLinks(content, HAUTEFONTE)
+        .map((l) => pair(l.from, l.to))
+        .sort(),
+    );
   });
 });

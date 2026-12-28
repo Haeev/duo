@@ -1,7 +1,10 @@
 /** Réglages communs à toutes les lignes; ce qui est propre à une ligne est dans sa fiche. */
 export const TRAMWAY = {
-  /** Portes: ouvertes tant de minutes de jeu après l'arrêt, fermées tant avant le départ. */
-  doors: { openAfter: 0.4, closeBefore: 0.5, moveMinutes: 0.4 },
+  /**
+   * Portes: ouvertes tant de minutes de jeu après l'arrêt, fermées tant avant le départ. `leastDwell`:
+   * arrêt en route le plus court où l'on a le temps de passer.
+   */
+  doors: { openAfter: 0.4, closeBefore: 0.5, moveMinutes: 0.4, leastDwell: 3 },
   /** Coup de sonnette avant le départ (minutes de jeu). */
   bellBefore: 1,
   /** Au terminus, chacun descend de lui-même après ces minutes. */

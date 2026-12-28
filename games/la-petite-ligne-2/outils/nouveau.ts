@@ -181,6 +181,17 @@ export const TEMPLATES: Readonly<Record<string, Template>> = {
     folder: 'lieux/<lieu>/tramway',
     inPlace: true,
   },
+  // Enquête dans les archives (src/simulation/rapprochements/): un dossier et ses pièces.
+  'dossier-d-archives': {
+    files: [{ from: 'dossier-d-archives.jsonc', to: '<id>.json' }],
+    folder: 'lieux/<lieu>/archives',
+    inPlace: true,
+  },
+  'piece-d-archives': {
+    files: [{ from: 'piece-d-archives.jsonc', to: '<id>.json' }],
+    folder: 'lieux/<lieu>/archives',
+    inPlace: true,
+  },
   logement: {
     files: [{ from: 'logement.jsonc', to: '<id>.json' }],
     folder: 'lieux/<lieu>/logements',

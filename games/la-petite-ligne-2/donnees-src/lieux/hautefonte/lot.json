@@ -1,0 +1,6 @@
+{
+  "schema": 1,
+  "series": ["ville"],
+  "portraits": ["corbiere", "gaspard", "jo", "leonce", "marchande", "nanou", "prudence"],
+  "pourquoi": "Ce qui ne sert qu'à Hautefonte et se charge à l'arrivée (ADR 0029): les meubles de la série « ville » (rue, gare, siège, brasserie et son service) et les visages qu'on n'y rencontre que là. Anatole n'y est pas: il fait le voyage depuis Aubrune, son portrait reste au démarrage."
+}

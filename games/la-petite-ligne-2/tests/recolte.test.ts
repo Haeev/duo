@@ -350,7 +350,8 @@ describe('potager', () => {
     expect(aimOf(sim, 0)?.refusal).toBe('already-watered');
 
     nextDay(sim);
-    expect(fieldView(sim, 'potager')?.[0]).toMatchObject({ stage: 1, thirsty: true });
+    // Il pleut ce matin-là (graine 7, jour 2): la plante est déjà arrosée.
+    expect(fieldView(sim, 'potager')?.[0]).toMatchObject({ stage: 1, thirsty: false });
     stroke(sim);
     nextDay(sim);
     expect(fieldView(sim, 'potager')?.[0]).toMatchObject({ state: 'ripe', stage: 2 });

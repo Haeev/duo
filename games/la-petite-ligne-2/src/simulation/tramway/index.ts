@@ -64,7 +64,7 @@ export function useTram(sim: SimContext, player: PlayerIndex, id: string): void 
   }
   const place = here(sim);
   const state = sim.world.places[sim.world.common.place];
-  const rame = place === undefined ? null : rameAt(sim, place, line.id);
+  const rame = place === undefined ? null : rameAt(sim, place, id);
   const refusal = rame === null ? 'gone' : refuseRame(sim, player, line, rame);
   const paid = fareOf(sim, player, line);
   const call = rame?.visit.leaving ?? null;
@@ -164,7 +164,7 @@ function actAboard(sim: SimContext, player: PlayerIndex, ride: TramRide, view: R
   }
   const place = here(sim);
   const rame = place === undefined ? null : rameOf(sim, place, ride);
-  if (rame !== null && rame.open < 1) {
+  if (rame !== null && rame.open <= 0) {
     sim.emit({ type: 'refused', player, reason: 'tram-doors', target: view.stop.id });
     return;
   }

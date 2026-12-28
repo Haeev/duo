@@ -23,6 +23,8 @@ import {
   type ReadPlace,
 } from '../noyau/obstacles';
 import { CORE_TUNING } from '../noyau/reglages-noyau';
+import { seatOf } from '../rapprochements/lecture';
+import { eachArchiveDesk } from '../rapprochements/visee';
 import { serviceAim } from '../service/visee';
 import { eachVehicleAim } from '../vehicules/cible';
 import { boardStop, eachRameAim, TRAM_VERBS } from '../tramway/cible';
@@ -136,6 +138,8 @@ export function aimOf(
   // En service, seuls les meubles de son poste se visent.
   const serving = serviceAim(look, player);
   if (serving !== undefined) return serving;
+  // Installé à un pupitre d'archives: c'est son écran qui lit les touches.
+  if (seatOf(look, player) !== null) return null;
 
   const { x: px, y: py, facing } = actor.body;
   const reach = content.settings.reach.action;
@@ -193,6 +197,11 @@ export function aimOf(
       return { action: brick.brick, verb, refusal, tool };
     });
   };
+  // Avant les briques du même meuble: une table nommée par un dossier ouvert est un pupitre.
+  if (!boarded)
+    eachArchiveDesk(look, player, (id, x, y, offer) => {
+      consider('prop', id, x, y, () => ({ action: 'archive', ...offer(), tool: false }));
+    });
   for (const object of placeContent.map.objects)
     if (!isPosed(object) && isObjectPresent(look, object)) considerProp(object);
   for (const placed of place.placed) considerProp(placed);

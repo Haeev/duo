@@ -36,4 +36,4 @@ Le plat obtenu porte le bonus exclusif (`meal.perk` de l'objet). On le sert à t
 
 ## Réseau
 
-Le mini-jeu se joue sur la machine du joueur, avec la graine que l'hôte envoie au départ (`cook_started`). Chaque étape finie part en intention (`cook_step`, note de 1 à 3); l'hôte borne la note, refuse une part finie trop vite (moins de 40 % de la durée visée), retire les ingrédients à la fin seulement (quitter ne coûte rien) et donne le plat. Le partenaire voit chaque étape par l'événement `cook_step_done`.
+Le mini-jeu se joue sur la machine du joueur, avec la graine que l'hôte envoie au départ (`cook_started`). Chaque étape finie part en intention (`cook_step`, note de 1 à 3); l'hôte borne la note, donne la note 1 à toutes les étapes d'une part finie trop vite (moins de 40 % de la durée visée: un plat simple, jamais de plat perdu), retire les ingrédients à la fin seulement (quitter ne coûte rien) et donne le plat. Le partenaire voit chaque étape par l'événement `cook_step_done`.

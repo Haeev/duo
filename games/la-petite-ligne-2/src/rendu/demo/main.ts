@@ -13,7 +13,7 @@
  * `qualite` (auto, high, medium, low), `vise` (identifiant visé imposé), `panneau=0`.
  */
 import { loadContent } from '../../donnees/charger';
-import { DATA_FILES } from '../../donnees/fichiers';
+import { ALL_DATA_FILES } from '../../donnees/fichiers-outils';
 import type { WorldState } from '../../etat/monde';
 import type { GameView } from '../../session';
 import { createPlaceState, createWorld } from '../../simulation/noyau/monde';
@@ -129,7 +129,7 @@ const numberParam = (name: string): number | null => {
   return Number.isFinite(value) ? value : null;
 };
 
-const content = loadContent(DATA_FILES);
+const content = loadContent(ALL_DATA_FILES);
 const world: WorldState = createWorld(content, SEED, [
   { id: 'demo-a', name: 'Joueur 1' },
   { id: 'demo-b', name: 'Joueur 2' },

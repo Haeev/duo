@@ -19,8 +19,9 @@ import { TRAMWAY } from './reglages';
 const RAME = 'tram-';
 export const TRAM_VERBS = { board: 'Monter', read: 'Lire l’horaire' } as const;
 
-export function rameAimId(line: string): string {
-  return RAME + line;
+/** La même ligne a une rame à plusieurs arrêts à la fois: la cible nomme aussi le sien. */
+export function rameAimId(line: string, stop: string): string {
+  return `${RAME}${line}-${stop}`;
 }
 
 /** Comment ce joueur paierait: libre passage, ticket en poche, pièces; `null`: il n'a rien. */
@@ -37,8 +38,11 @@ export function fareOf(look: Look, player: PlayerIndex, line: TramLineDef): Fare
 }
 
 /** La rame à quai que désigne cette cible, `null` si elle n'est plus là. */
-export function rameAt(look: Look, place: PlaceContent, line: string): RamePose | null {
-  return ramesNow(look, place).find((r) => r.line === line && r.phase === 'stopped') ?? null;
+export function rameAt(look: Look, place: PlaceContent, id: string): RamePose | null {
+  return (
+    ramesNow(look, place).find((r) => r.phase === 'stopped' && rameAimId(r.line, r.stop) === id) ??
+    null
+  );
 }
 
 export function refuseRame(
@@ -49,7 +53,8 @@ export function refuseRame(
 ): string | null {
   if (!lineOpen(look, line)) return 'tram-line-closed';
   if (rame.visit.leaving === null) return 'tram-to-depot';
-  if (rame.open < 1) return 'tram-doors';
+  // Dès qu'elles s'ouvrent: à un arrêt en route, elles ne restent grandes ouvertes qu'un instant.
+  if (rame.open <= 0) return 'tram-doors';
   return fareOf(look, player, line) === null ? 'tram-no-fare' : null;
 }
 
@@ -71,7 +76,7 @@ export function eachRameAim(
     const line = network.lines[rame.line];
     if (line === undefined || rame.phase !== 'stopped') continue;
     eachDoor(line, rame, TRAMWAY.doorSide, (door) => {
-      visit(rameAimId(line.id), door.x, door.y, () => ({
+      visit(rameAimId(line.id, rame.stop), door.x, door.y, () => ({
         verb: TRAM_VERBS.board,
         refusal: refuseRame(look, player, line, rame),
       }));
@@ -89,5 +94,9 @@ export function boardStop(look: Look, object: string): string | null {
 /** La ligne visée par cet identifiant, `null` si ce n'est pas une rame. */
 export function parseRameAim(look: Look, id: string): TramLineDef | null {
   if (!id.startsWith(RAME)) return null;
-  return networkOf(look)?.lines[id.slice(RAME.length)] ?? null;
+  const network = networkOf(look);
+  for (const stop of Object.values(network?.stops ?? {}))
+    for (const quay of stop.platform?.quays ?? [])
+      if (rameAimId(quay.line, stop.id) === id) return network?.lines[quay.line] ?? null;
+  return null;
 }

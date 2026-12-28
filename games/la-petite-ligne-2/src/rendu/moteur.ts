@@ -123,12 +123,11 @@ import { occlusionSubject } from './occultation';
 import { RENDER_SETTINGS } from './reglages';
 import { TRIP_SETTINGS } from './voyage/reglages';
 import {
-  CrowdYield,
-  loadTown,
-  rideMoment,
-  RideScene,
-  type RideTown,
-  TramLayer,
+  type CrowdYield,
+  loadTramRender,
+  type RideScene,
+  type TramLayer,
+  type TramRender,
   type TramStats,
 } from './tramway/index';
 import { TripScene } from './voyage/scene';
@@ -481,10 +480,10 @@ class Engine implements GameRenderer {
   private tiled: TiledPlace | null = null;
   /** Trains des événements du lieu (grand lieu dont un événement amène un train), `null` sinon. */
   private trains: TrainLayer | null = null;
-  /** Tramway du lieu (`tramway/`), et la scène du voyage de ce joueur. */
+  /** Tramway du lieu (`tramway/`, lot chargé à l'entrée), et la scène du voyage de ce joueur. */
   private trams: TramLayer | null = null;
   private tramsLoading = false;
-  private rideTown: RideTown | null = null;
+  private tramKit: TramRender | null = null;
   private ride: RideScene | null = null;
   /** Passants arrêtés au bord de la voie quand une rame roule. */
   private crowdYield: CrowdYield | null = null;
@@ -890,23 +889,32 @@ class Engine implements GameRenderer {
     this.cutFade = TRIP_SETTINGS.fadeSeconds;
   }
 
-  /** Pose les rames du lieu, et charge les morceaux de ville du voyage avant qu'on y monte. */
-  private loadTrams(place: PlaceContent): void {
-    this.trams = new TramLayer(
+  /** Demande le lot du tramway, puis pose ses rames si l'on est toujours dans ce lieu. */
+  private loadTrams(id: string, place: PlaceContent): void {
+    if (this.tramKit !== null) {
+      this.placeTrams(this.tramKit, place);
+      return;
+    }
+    this.tramsLoading = true;
+    void loadTramRender().then((kit) => {
+      this.tramsLoading = false;
+      this.tramKit = kit;
+      if (this.disposed || this.place?.description.id !== id || this.trams !== null) return;
+      this.placeTrams(kit, place);
+      this.refreshLights(this.place);
+    });
+  }
+
+  private placeTrams(kit: TramRender, place: PlaceContent): void {
+    this.trams = new kit.TramLayer(
       place,
       this.options.view.content,
       this.options.models ?? null,
       { standIn: this.standInMaterial, ink: this.ink?.volume ?? null },
       this.groundAt,
     );
-    this.crowdYield = new CrowdYield(place);
+    this.crowdYield = new kit.CrowdYield(place);
     this.scene.add(this.trams.root);
-    if (this.rideTown !== null) return;
-    this.tramsLoading = true;
-    void loadTown().then((town) => {
-      this.tramsLoading = false;
-      this.rideTown = town;
-    });
   }
 
   private dropTrams(): void {
@@ -928,21 +936,20 @@ class Engine implements GameRenderer {
    * joueur, resté à quai, voit toujours la sienne).
    */
   private drawRide(dt: number, world: ReadonlyWorld, local: 0 | 1): boolean {
-    const town = this.rideTown;
+    const kit = this.tramKit;
     const state = world.places[world.common.place];
     const { content } = this.options.view;
     const moment =
-      town === null || this.trams === null || this.imposed !== null
+      kit === null || this.trams === null || this.imposed !== null
         ? null
-        : rideMoment(content, world, this.trams, local);
-    if (town === null || moment === null || state === undefined) {
+        : kit.rideMoment(content, world, this.trams, local);
+    if (kit === null || moment === null || state === undefined) {
       this.endRide();
       return false;
     }
     if (this.ride === null) {
       const line = content.time.trams[world.common.place]?.lines[moment.line];
-      this.ride = new RideScene(
-        town,
+      this.ride = new kit.RideScene(
         this.standInMaterial,
         this.ink !== null,
         this.options.models ?? null,
@@ -1332,7 +1339,7 @@ class Engine implements GameRenderer {
       );
       this.scene.add(this.trains.root);
     }
-    if (tiled && content.time.trams[id] !== undefined) this.loadTrams(place);
+    if (tiled && content.time.trams[id] !== undefined) this.loadTrams(id, place);
     // Foule d'ambiance (rendu encré): un lieu sans `foule.json` n'en crée rien.
     if (this.ink !== null && CrowdLayer.wanted(place)) {
       this.crowd = new CrowdLayer(place, content, this.ink, this.groundAt);

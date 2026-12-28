@@ -1,10 +1,10 @@
 // Scène de voyage du tramway: tout se déduit du moment du tronçon et de l'heure du jeu, donc
 // l'hôte et l'invité voient la même ville; deux tronçons se raccordent sans saut à l'arrêt.
+import '../../src/rendu/tramway/emprunts';
 import { InstancedMesh, Mesh, MeshBasicMaterial, type Object3D } from 'three';
 import { describe, expect, it } from 'vitest';
 import { INK_INNER } from '../../src/rendu/encre/matiere';
 import { RENDER_SETTINGS } from '../../src/rendu/reglages';
-import * as Town from '../../src/rendu/tramway/voyage-ville';
 import { RIDE_SETTINGS } from '../../src/rendu/tramway/voyage-reglages';
 import {
   type RideMoment,
@@ -45,7 +45,7 @@ function moment(change: Partial<RideMoment> = {}): RideMoment {
 }
 
 function ride(): RideScene {
-  return new RideScene(Town, new MeshBasicMaterial(), true, null, CONSIST);
+  return new RideScene(new MeshBasicMaterial(), true, null, CONSIST);
 }
 
 /** Tout ce qui se voit: maillage, géométrie (rang dans la scène), place et instances. */

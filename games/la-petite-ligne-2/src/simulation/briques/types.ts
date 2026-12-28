@@ -74,9 +74,12 @@ export interface EntityBehaviour {
 }
 
 export type AimKind = 'prop' | 'ground' | 'villager' | 'vehicle';
-/** `service`: ce qu'offre un meuble au poste de ce joueur pendant un service (`simulation/service/`);
- *  `tram`: la portière d'une rame à quai, le panneau d'un arrêt (`simulation/tramway/`). */
-export type ActionId = BrickId | 'pickup' | 'talk' | 'vehicle' | 'service' | 'tram';
+/**
+ * `service`: ce qu'offre un meuble au poste de ce joueur pendant un service (`simulation/service/`);
+ * `archive`: le meuble est le pupitre d'un dossier ouvert (`simulation/rapprochements/`);
+ * `tram`: la portière d'une rame à quai, le panneau d'un arrêt (`simulation/tramway/`).
+ */
+export type ActionId = BrickId | 'pickup' | 'talk' | 'vehicle' | 'service' | 'archive' | 'tram';
 
 /** La cible de la touche d'action d'un joueur et ce que fera l'appui. */
 export interface Aim {

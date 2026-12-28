@@ -134,7 +134,7 @@ export function poseRame(
   const head = stopHead + direction * run;
   const goal = leaving ? stopHead + direction * leg.distance : stopHead;
   const tail = facing * length;
-  out.event = `tram-${line.id}`;
+  out.event = `tram-${line.id}-${stop.id}`;
   out.phase = arriving ? 'arriving' : leaving ? 'leaving' : 'stopped';
   out.moving = arriving || leaving;
   out.head = head;

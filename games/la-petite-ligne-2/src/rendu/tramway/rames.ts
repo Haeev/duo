@@ -6,22 +6,9 @@
  * - Heure: celle de l'état, lissée d'une image à l'autre; les deux machines voient la même pose.
  * - Parties mobiles, lues au manifeste (`nodes`): portières du quai et marchepied glissent de leur
  *   `course`; le pantographe monte jusqu'au fil au-dessus de lui.
- * - Coût: deux rames par ligne au plus, clonées à l'entrée du lieu; fil et consoles en un maillage.
+ * - Coût: deux rames par quai au plus, clonées à l'entrée du lieu; fil et consoles en un maillage.
  */
-import {
-  BoxGeometry,
-  type BufferGeometry,
-  Color,
-  CylinderGeometry,
-  Float32BufferAttribute,
-  Group,
-  Mesh,
-  type Object3D,
-  Quaternion,
-  Vector3,
-  Vector4,
-} from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import type * as THREE from 'three';
 import type { Content, PlaceContent } from '../../donnees/charger';
 import type { TramLineDef } from '../../donnees/schemas/tramway';
 import type { ReadonlyWorld } from '../../etat/monde';
@@ -31,20 +18,45 @@ import { rideOf } from '../../simulation/tramway/places';
 import { ramePoses, serves, type RamePose } from '../../simulation/tramway/rames';
 import { TRAMWAY } from '../../simulation/tramway/reglages';
 import type { Aimable } from '../cible';
-import { inkifyModel, inkTag } from '../encre/conversion';
 import { LAYER } from '../encre/couches';
-import { INK_INNER, type Lamp } from '../encre/matiere';
-import { INK_SETTINGS } from '../encre/reglages';
-import { Fadable, isMesh } from '../fondu';
-import { DECOR_MANIFEST, type DecorManifest } from '../lieu/decors-manifeste';
+import type { Lamp } from '../encre/matiere';
+import type { Fadable as FadableModel } from '../fondu';
+import type { DecorManifest } from '../lieu/decors-manifeste';
 import type { ModelSource } from '../lieu/lieu';
-import { buildVehicleBody, vehicleBox, type VehicleMaterials } from '../lieu/trains';
-import { Occlusion, type Vec3 } from '../occultation';
-import { RENDER_SETTINGS } from '../reglages';
-import { ResourceTracker } from '../ressources';
+import type { VehicleMaterials } from '../lieu/trains';
+import type { Vec3 } from '../occultation';
+import { borrowedTools } from './outils';
+
+const {
+  BoxGeometry,
+  buildVehicleBody,
+  Color,
+  CylinderGeometry,
+  DECOR_MANIFEST,
+  Fadable,
+  Float32BufferAttribute,
+  Group,
+  INK_INNER,
+  INK_SETTINGS,
+  inkifyModel,
+  inkTag,
+  isMesh,
+  mergeGeometries,
+  Mesh,
+  Occlusion,
+  Quaternion,
+  RENDER_SETTINGS,
+  ResourceTracker,
+  Vector3,
+  Vector4,
+  vehicleBox,
+} = borrowedTools();
+type BufferGeometry = THREE.BufferGeometry;
+type Fadable = FadableModel;
+type Object3D = THREE.Object3D;
 
 export const TRAM_LOOK = {
-  /** Rames prêtes par ligne: une part encore quand la suivante arrive. */
+  /** Rames prêtes par quai: une part encore quand la suivante arrive. */
   spare: 2,
   snapMinutes: 0.5,
   catchUp: 0.1,
@@ -85,6 +97,7 @@ interface Car {
 
 interface RameView {
   readonly line: string;
+  readonly stop: string;
   readonly cars: readonly Car[];
   shown: boolean;
 }
@@ -145,14 +158,12 @@ export class TramLayer {
   ) {
     this.root.name = 'tramway';
     const network = content.time.trams[place.def.id];
-    const seen = new Set<string>();
     const brackets: [WirePath[number], WirePath[number]][] = [];
     for (const stop of Object.values(network?.stops ?? {})) {
       for (const quay of stop.platform?.quays ?? []) {
         const line = network?.lines[quay.line];
-        if (line === undefined || seen.has(line.id)) continue;
-        seen.add(line.id);
-        for (let i = 0; i < TRAM_LOOK.spare; i++) this.views.push(this.buildRame(line, i));
+        if (line === undefined) continue;
+        for (let i = 0; i < TRAM_LOOK.spare; i++) this.views.push(this.buildRame(line, stop.id, i));
       }
       if (stop.works === undefined) continue;
       const origin = place.map.points[stop.works.origin];
@@ -216,9 +227,9 @@ export class TramLayer {
     this.root.add(mesh);
   }
 
-  private buildRame(line: TramLineDef, index: number): RameView {
+  private buildRame(line: TramLineDef, stop: string, index: number): RameView {
     const cars = line.consist.map((vehicle, i): Car => {
-      const key = `tram-${line.id}-${String(index)}-${String(i)}`;
+      const key = `${rameAimId(line.id, stop)}-${String(index)}-${String(i)}`;
       const sheet = this.manifest.models[vehicle.model];
       const { object, delivered } = buildVehicleBody(
         this.models,
@@ -275,7 +286,7 @@ export class TramLayer {
         occluding: false,
       };
     });
-    return { line: line.id, cars, shown: false };
+    return { line: line.id, stop, cars, shown: false };
   }
 
   private clock(dt: number, minutes: number): number {
@@ -362,7 +373,7 @@ export class TramLayer {
       const pose = this.pool[i];
       if (pose === undefined) continue;
       // Une même rame garde son exemplaire: les séjours se suivent, un sur deux.
-      const mine = this.views.filter((v) => v.line === pose.line);
+      const mine = this.views.filter((v) => v.line === pose.line && v.stop === pose.stop);
       const slot = Math.round(pose.visit.depart / 2) % Math.max(1, mine.length);
       const view = mine[slot]?.shown === false ? mine[slot] : mine.find((v) => !v.shown);
       if (view !== undefined) this.poseRame(view, pose);
@@ -448,7 +459,7 @@ export class TramLayer {
   /** La rame visée, pour son liseré. */
   aimable(id: string): Aimable | null {
     for (const view of this.views)
-      if (view.shown && rameAimId(view.line) === id) {
+      if (view.shown && rameAimId(view.line, view.stop) === id) {
         const car = view.cars[0];
         if (car === undefined) return null;
         return {

@@ -11,6 +11,7 @@ import { exhaustedActionRefusal } from '../besoins/blocage';
 import { isObjectAbsent } from '../lieux/presents';
 import { startGesture } from '../noyau/gestes';
 import { findProp, footprintOf, type PropInstance } from '../noyau/obstacles';
+import { takeDesk } from '../rapprochements/index';
 import { useService } from '../service/index';
 import { refuseVehicle, useVehicle } from '../vehicules/cible';
 import { useTram } from '../tramway/index';
@@ -91,7 +92,8 @@ function perform(
       action === 'talk' ||
       action === 'vehicle' ||
       action === 'service' ||
-      action === 'tram'
+      action === 'tram' ||
+      action === 'archive'
         ? null
         : propBrick(sim, id, action);
     const behaviour =
@@ -150,6 +152,10 @@ function begin(
   }
   if (action === 'tram') {
     useTram(sim, player, id);
+    return;
+  }
+  if (action === 'archive') {
+    takeDesk(sim, player, id);
     return;
   }
   const spec = gestureOf(sim, player, kind, id, action);
