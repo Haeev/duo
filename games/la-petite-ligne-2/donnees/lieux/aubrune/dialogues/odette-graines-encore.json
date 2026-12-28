@@ -85,7 +85,7 @@
     "n1": {
       "kind": "line",
       "speaker": "odette",
-      "text": "Plus une graine en poche ? Un potager à moitié semé, ça se raconte jusqu'à la halte. Tiens, trois de plus.",
+      "text": "Rien dans tes poches ? Regarde dans celles de ta moitié. ... Allez, trois graines de plus. Un potager, ça se sème à deux.",
       "emote": null,
       "next": "tri"
     },

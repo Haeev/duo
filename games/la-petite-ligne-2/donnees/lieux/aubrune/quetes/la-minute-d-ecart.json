@@ -827,7 +827,7 @@
         },
         {
           "id": "commande-jardin",
-          "objective": "Pour la commande, à Firmin: quatre radis et quatre œufs. Radis hors saison, ou trop longs à venir: quatre pommes d'Odette.",
+          "objective": "À Firmin, en une ou deux fois: quatre œufs, et quatre radis. Sans radis au bout de deux jours, ou hors saison: quatre pommes d'Odette.",
           "target": {
             "villager": "firmin"
           },

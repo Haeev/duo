@@ -34,20 +34,8 @@
           "id": "prendre",
           "text": "Je prends les graines.",
           "when": [],
-          "effects": [
-            {
-              "type": "give_item",
-              "item": "graines-radis",
-              "count": 6
-            },
-            {
-              "type": "remember",
-              "key": "aubrune.acte1.graines-recues",
-              "value": true,
-              "by": "duo"
-            }
-          ],
-          "next": "fin"
+          "effects": [],
+          "next": "tri"
         },
         {
           "id": "plus-tard",
@@ -62,6 +50,88 @@
       "kind": "line",
       "speaker": "odette",
       "text": "Bêche d'abord, sème ensuite, arrose toujours. Et parle-leur, ça les vexe moins.",
+      "emote": null,
+      "next": null
+    },
+    "tri": {
+      "kind": "branch",
+      "cases": [
+        {
+          "when": [
+            {
+              "type": "season_is",
+              "seasons": ["summer"]
+            }
+          ],
+          "next": "ete"
+        },
+        {
+          "when": [
+            {
+              "type": "season_is",
+              "seasons": ["winter"]
+            }
+          ],
+          "next": "hiver"
+        }
+      ],
+      "otherwise": "radis"
+    },
+    "radis": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "give_item",
+          "item": "graines-radis",
+          "count": 6
+        },
+        {
+          "type": "remember",
+          "key": "aubrune.acte1.graines-recues",
+          "value": true,
+          "by": "duo"
+        }
+      ],
+      "next": "fin"
+    },
+    "ete": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "give_item",
+          "item": "graines-carotte",
+          "count": 6
+        },
+        {
+          "type": "remember",
+          "key": "aubrune.acte1.graines-recues",
+          "value": true,
+          "by": "duo"
+        }
+      ],
+      "next": "saison"
+    },
+    "hiver": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "give_item",
+          "item": "graines-poireau",
+          "count": 6
+        },
+        {
+          "type": "remember",
+          "key": "aubrune.acte1.graines-recues",
+          "value": true,
+          "by": "duo"
+        }
+      ],
+      "next": "saison"
+    },
+    "saison": {
+      "kind": "line",
+      "speaker": "odette",
+      "text": "Pour les radis, ce n'est pas la saison: sème ça. Bêche d'abord, arrose toujours. Et parle-leur, ça les vexe moins.",
       "emote": null,
       "next": null
     }
