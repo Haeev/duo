@@ -18,6 +18,15 @@ export interface Blocage {
   /** Plus longue image pendant l'attente (trajet, pièce): la préparation ne doit pas s'y voir. */
   readonly attente: number;
   readonly tuilesAttente: number;
+  /** Les images les plus longues: leur rang, leur durée, les programmes compilés pendant elles. */
+  readonly pires: readonly Lente[];
+  readonly piresAttente: readonly Lente[];
+}
+
+interface Lente {
+  readonly rang: number;
+  readonly ms: number;
+  readonly programmes: number;
 }
 
 export interface Fuite {
@@ -92,18 +101,24 @@ async function jouer(
   r: GameRenderer,
   images: number,
   avant: () => void = () => undefined,
-): Promise<{ image: number; tuiles: number }> {
+): Promise<{ image: number; tuiles: number; pires: readonly Lente[] }> {
+  const lentes: Lente[] = [];
+  let programmes = r.stats().programs;
   let image = 0;
   let tuiles = 0;
   for (let i = 0; i < images; i++) {
     avant();
     const debut = performance.now();
     r.frame(DT);
-    image = Math.max(image, performance.now() - debut);
-    tuiles = Math.max(tuiles, r.stats().tiles?.buildMs ?? 0);
+    const ms = performance.now() - debut;
+    image = Math.max(image, ms);
+    const stats = r.stats();
+    tuiles = Math.max(tuiles, stats.tiles?.buildMs ?? 0);
+    lentes.push({ rang: i, ms: Math.round(ms), programmes: stats.programs - programmes });
+    programmes = stats.programs;
     await pause();
   }
-  return { image, tuiles };
+  return { image, tuiles, pires: lentes.sort((a, b) => b.ms - a.ms).slice(0, 6) };
 }
 
 window.scenarios = {
@@ -123,7 +138,12 @@ window.scenarios = {
     w.common.travel = null;
     const apres = await jouer(r, 30);
     r.dispose();
-    return { ...apres, attente: attente.image, tuilesAttente: attente.tuiles };
+    return {
+      ...apres,
+      attente: attente.image,
+      tuilesAttente: attente.tuiles,
+      piresAttente: attente.pires,
+    };
   },
   async sortie() {
     await gameDecorModels().ready;
@@ -140,7 +160,12 @@ window.scenarios = {
     w.players[0].body.y = porte.y;
     const apres = await jouer(r, 90);
     r.dispose();
-    return { ...apres, attente: attente.image, tuilesAttente: attente.tuiles };
+    return {
+      ...apres,
+      attente: attente.image,
+      tuilesAttente: attente.tuiles,
+      piresAttente: attente.pires,
+    };
   },
   async fuites(tours) {
     await gameDecorModels().ready;
@@ -160,18 +185,18 @@ window.scenarios = {
     for (let tour = 0; tour < tours; tour++) {
       w.common.place = 'aubrune';
       poser(204, 102.5);
-      await jouer(r, 40);
-      for (const piece of pieces.slice(0, 3)) {
+      await jouer(r, 4);
+      for (const piece of pieces.slice(tour % 4, (tour % 4) + 1)) {
         poser(piece.at.x + piece.width / 2, piece.at.y + piece.height / 2);
-        await jouer(r, 40);
+        await jouer(r, 4);
         poser(204, 116);
-        await jouer(r, 40);
+        await jouer(r, 4);
       }
       const { geometries, textures } = r.stats();
       out.push({ tour, geometries, textures });
       w.common.place = 'essai-gare';
       poser(10, 10);
-      await jouer(r, 5);
+      await jouer(r, 2);
     }
     r.dispose();
     return out;

@@ -76,6 +76,7 @@ function scene(): PlaceScene {
   const made = new PlaceScene(description, { ground: ink, standIn: ink, ink }, source, false);
   made.groupFixed({ camera: null }, outdoor);
   made.showWhere(outdoor);
+  while (made.regroup());
   return made;
 }
 
@@ -172,10 +173,37 @@ describe('meubles fixes réunis par carré', () => {
     );
     expect(shown(s, 'a', 2)).toEqual(APART);
     expect(shown(s, 'b', 4).square).toBe(false);
-    s.showWhere(outdoor);
+    expect(s.regroup()).toBe(true);
+    expect(s.regroup()).toBe(false);
     expect(shown(s, 'a', 2)).toEqual(JOINED);
     expect(shown(s, 'b', 4).square).toBe(false);
     expect(shown(s, 'c', 6)).toEqual(JOINED);
+  });
+
+  it('attend qu’un meuble visé revienne au repos pour refaire son carré', () => {
+    const s = scene();
+    s.setStates(new Map([['a', 'chipped']]));
+    s.aimable('b')?.setGlow(0.1);
+    expect(s.regroup()).toBe(false);
+    expect(shown(s, 'b', 4)).toEqual(APART);
+    s.aimable('b')?.setGlow(0);
+    expect(s.regroup()).toBe(true);
+    for (const [id, x] of [
+      ['a', 2],
+      ['b', 4],
+      ['c', 6],
+    ] as const)
+      expect(shown(s, id, x), id).toEqual(JOINED);
+  });
+
+  it('ne montre pas dans une pièce un carré refait pendant qu’on y est', () => {
+    const s = scene();
+    s.showWhere((v) => !outdoor(v));
+    s.setStates(new Map([['a', 'chipped']]));
+    expect(s.regroup()).toBe(true);
+    expect(shown(s, 'a', 2)).toEqual(HIDDEN);
+    s.showWhere(outdoor);
+    expect(shown(s, 'a', 2)).toEqual(JOINED);
   });
 
   it('libère les géométries réunies, jamais les modèles', () => {
@@ -188,7 +216,7 @@ describe('meubles fixes réunis par carré', () => {
     const first = square(s)?.geometry;
     watch(first);
     s.setStates(new Map([['a', 'chipped']]));
-    s.showWhere(outdoor);
+    s.regroup();
     expect(freed.has(first)).toBe(true);
     const second = square(s)?.geometry;
     watch(second);

@@ -4,8 +4,7 @@
  * construit depuis ses données (ADR 0018). Le moteur ne nomme aucun contenu: tout vient des
  * données et des réglages.
  */
-import type {
-  Mesh} from 'three';
+import type { Mesh } from 'three';
 import {
   ACESFilmicToneMapping,
   AgXToneMapping,
@@ -92,6 +91,7 @@ import { type ModelSource, PlaceScene } from './lieu/lieu';
 import { ChimneySmoke, smokeSources } from './lieu/fumees';
 import { ShopSlateLayer } from './lieu/ardoises-dessin';
 import { buildingStates, mapSignature, mapStates } from './lieu/presents';
+import { outdoorExits, type Spot } from './lieu/sorties';
 import { openGroundLocks } from './lieu/verrous';
 import { LockTransitions } from './lieu/verrous-transition';
 import {
@@ -625,6 +625,8 @@ class Engine implements GameRenderer {
   private spaces: Spaces | null = null;
   /** Espace dessiné: la pièce du joueur local, `null` dehors; `undefined`: pas encore posé. */
   private room: string | null | undefined = undefined;
+  /** Portes du dehors où mène la pièce affichée: les tuiles s'y construisent d'avance. */
+  private exits: readonly Spot[] = [];
   private bounds: MapBounds = { width: 1, height: 1 };
   /** Fondu des passages de porte: le joueur local déplacé d'un coup. */
   private readonly passage = new PassageFade();
@@ -833,6 +835,10 @@ class Engine implements GameRenderer {
     this.characters.update({ dt, world: cast.world, place: cast.place, cameraYaw: pose.yaw });
     this.poseCamera(pose);
     this.trip.fade(dt, frame.players, this.toCamera);
+    // Le bourg se construit derrière, autour du quai où l'on descendra: rien ne fige à l'arrivée.
+    const landing = world.players[this.options.view.localIndex() ?? 0].body;
+    this.prepareOutside([landing]);
+    this.place?.regroup();
     this.highlight.update(dt, null, this.resolveAim);
     this.daylight.update(world.minutes, pose.x, pose.y, viewRadius(pose, this.aspect));
     this.background.copy(this.daylight.tableColor);
@@ -843,6 +849,11 @@ class Engine implements GameRenderer {
     this.draw(dt, world, pose.x, pose.y, viewRadius(pose, this.aspect), this.tripLights);
     this.measure(dt);
     return true;
+  }
+
+  /** Construit d'avance, un peu par image, les tuiles de la première image dehors. */
+  private prepareOutside(spots: readonly Spot[]): void {
+    if (spots.length > 0) this.tiled?.prepare(spots, viewRadius(this.rig.pose(), this.aspect));
   }
 
   /** Arrivée: le train disparaît, le lieu revient, les personnages se posent au quai d'arrivée. */
@@ -870,6 +881,11 @@ class Engine implements GameRenderer {
   private showSpace(room: string | null, place: PlaceScene): void {
     this.room = room;
     this.bounds = this.spaces?.bounds(room) ?? place.description;
+    const map = this.options.view.content.places[place.description.id]?.map;
+    this.exits =
+      room === null || this.spaces === null || map === undefined
+        ? []
+        : outdoorExits(map, this.spaces, room);
     place.showWhere(this.spaces === null ? null : this.volumeShown);
     this.tiled?.showRoom(room);
     this.refreshLights(place);
@@ -1079,6 +1095,7 @@ class Engine implements GameRenderer {
     );
     this.spaces = null;
     this.room = undefined;
+    this.exits = [];
     this.forgetPassage();
     this.ink?.setGround(null, 1, 1);
     this.ink?.setShelterRoots([]);
@@ -1517,6 +1534,7 @@ class Engine implements GameRenderer {
       subject.z = feet.y;
     }
     place.applyOcclusion(place.occlusion.update(dt, subjects, this.toCamera));
+    place.regroup();
     const radius = imposed?.reach ?? viewRadius(pose, this.aspect);
     this.held.x = pose.x;
     this.held.y = pose.y;
@@ -1527,6 +1545,7 @@ class Engine implements GameRenderer {
       this.tiled?.viewRoom(this.toCamera);
       if (this.tiled !== null) place.cutDoors(this.toCamera, ROOM_SETTINGS.frontDot);
       this.lightRoom(room, world, placeContent);
+      this.prepareOutside(this.exits);
     } else {
       this.tiled?.update(
         dt,

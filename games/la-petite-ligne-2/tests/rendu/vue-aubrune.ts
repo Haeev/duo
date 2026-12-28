@@ -363,6 +363,7 @@ export async function buildAubruneView(): Promise<AubruneView> {
   const spaces = new Spaces(map, place.interiors);
   scene.groupFixed(tiled.eye, (v) => spaces.shows(null, v.x, v.y));
   scene.showWhere((v) => spaces.shows(null, v.x, v.y));
+  while (scene.regroup());
   const view = new AubruneView(tiled, scene, createTable(volume, true));
   tiled.eye.camera = view.camera;
   return view;

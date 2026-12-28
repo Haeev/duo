@@ -78,7 +78,7 @@ interface Batch {
   readonly volumes: readonly SceneVolume[];
 }
 
-/** Meubles fixes réunis d'un carré de la carte; `stale`: à refaire au prochain `showWhere`. */
+/** Meubles fixes réunis d'un carré de la carte; `stale`: à refaire (`regroup`). */
 interface Square {
   mesh: Mesh | null;
   stale: boolean;
@@ -163,6 +163,11 @@ class VolumeView implements Aimable {
     this.settle();
   }
 
+  /** Visé ou en fondu: il a ses propres matériaux le temps que cela dure. */
+  get busy(): boolean {
+    return this.opacity < 1 || this.glow > 0;
+  }
+
   get isHeld(): boolean {
     return this.held;
   }
@@ -176,7 +181,7 @@ class VolumeView implements Aimable {
 
   /** Montré par son objet, ou par son exemplaire: jamais les deux, jamais aucun. */
   private settle(): void {
-    const apart = this.range === null || this.held || this.opacity < 1 || this.glow > 0;
+    const apart = this.range === null || this.held || this.busy;
     if (apart !== this.apart && this.range !== null) showFused(this.range, !apart);
     this.apart = apart;
     this.object.visible = this.inSpace && apart;
@@ -207,6 +212,8 @@ export class PlaceScene {
     readonly outdoor: (volume: SceneVolume) => boolean;
   } | null = null;
   private readonly squares = new Map<string, Square>();
+  /** Le dehors est l'espace affiché (les carrés réunis se montrent). */
+  private outside = true;
   /** Verre des lampes posées (modèles à lumière déclarée), par identifiant de volume. */
   private readonly glasses = new Map<string, InkInner>();
 
@@ -318,8 +325,8 @@ export class PlaceScene {
   }
 
   /**
-   * Réunit les meubles fixes du dehors par carré de la carte, au prochain `showWhere`: un appel de
-   * dessin par carré. `eye`: caméra de la vue; `outdoor`: ce volume est-il dehors ?
+   * Réunit les meubles fixes du dehors par carré de la carte: un appel de dessin par carré, fait
+   * peu à peu par `regroup`. `eye`: caméra de la vue; `outdoor`: ce volume est-il dehors ?
    */
   groupFixed(eye: Eye, outdoor: (volume: SceneVolume) => boolean): void {
     this.grouping = { eye, outdoor };
@@ -336,46 +343,57 @@ export class PlaceScene {
   }
 
   /**
-   * Refait les carrés à refaire. Appelé quand l'espace affiché change (arrivée, porte): entre deux,
-   * un meuble qui a changé d'état se dessine à part, rien ne se reconstruit en pleine promenade.
+   * Refait un carré à refaire, s'il y en a: une image en porte un seul, rien ne se fige. D'ici
+   * là, chaque meuble se dessine à part, à la même place: l'image est la même. Un carré dont un
+   * meuble est visé ou à demi effacé attend son retour au repos. Vrai si un carré a été refait.
    */
-  private regroup(): void {
+  regroup(): boolean {
     const { grouping, inked } = this;
-    if (grouping === null || inked === null) return;
-    const members = new Map<string, { views: VolumeView[]; shapes: Shape[] }>();
-    for (const view of this.fixed.values()) {
-      if (!grouping.outdoor(view.volume)) continue;
-      const key = squareOf(view.volume.x, view.volume.y);
-      if (this.squares.get(key)?.stale !== true) continue;
-      view.join(null);
-      const shape =
-        view.empty || view.isHeld || view.volume.shape === 'door'
-          ? null
-          : fusableShape(view.object, inked);
-      if (shape === null) continue;
-      const list = members.get(key) ?? { views: [], shapes: [] };
-      list.views.push(view);
-      list.shapes.push(shape);
-      members.set(key, list);
-    }
+    if (grouping === null || inked === null) return false;
     for (const [key, square] of this.squares) {
       if (!square.stale) continue;
-      square.stale = false;
-      if (square.mesh !== null) {
-        square.mesh.removeFromParent();
-        this.tracker.release(square.mesh.geometry);
-        square.mesh = null;
-      }
-      const list = members.get(key);
-      if (list === undefined || list.views.length < 2) continue;
-      const { mesh, ranges } = fuseShapes(list.shapes, inked, grouping.eye, this.tracker);
-      mesh.name = `meubles-${key}`;
-      this.root.add(mesh);
-      square.mesh = mesh;
-      list.views.forEach((view, i) => {
-        view.join(ranges[i] ?? null);
-      });
+      const views = [...this.fixed.values()].filter(
+        ({ volume }) => squareOf(volume.x, volume.y) === key && grouping.outdoor(volume),
+      );
+      if (views.some((view) => view.busy)) continue;
+      this.fillSquare(key, square, views, inked, grouping.eye);
+      return true;
     }
+    return false;
+  }
+
+  private fillSquare(
+    key: string,
+    square: Square,
+    views: readonly VolumeView[],
+    material: Material,
+    eye: Eye,
+  ): void {
+    square.stale = false;
+    for (const view of views) view.join(null);
+    if (square.mesh !== null) {
+      square.mesh.removeFromParent();
+      this.tracker.release(square.mesh.geometry);
+      square.mesh = null;
+    }
+    const joined: VolumeView[] = [];
+    const shapes: Shape[] = [];
+    for (const view of views) {
+      if (view.empty || view.isHeld || view.volume.shape === 'door') continue;
+      const shape = fusableShape(view.object, material);
+      if (shape === null) continue;
+      joined.push(view);
+      shapes.push(shape);
+    }
+    if (joined.length < 2) return;
+    const { mesh, ranges } = fuseShapes(shapes, material, eye, this.tracker);
+    mesh.name = `meubles-${key}`;
+    mesh.visible = this.outside;
+    this.root.add(mesh);
+    square.mesh = mesh;
+    joined.forEach((view, i) => {
+      view.join(ranges[i] ?? null);
+    });
   }
 
   /**
@@ -507,12 +525,11 @@ export class PlaceScene {
     for (const map of [this.fixed, this.dynamic])
       for (const view of map.values()) view.setInSpace(test?.(view.volume) ?? true);
     const { grouping } = this;
-    const outside =
+    this.outside =
       grouping !== null &&
       (test === null || this.description.volumes.some((v) => grouping.outdoor(v) && test(v)));
-    if (outside) this.regroup();
     for (const square of this.squares.values())
-      if (square.mesh !== null) square.mesh.visible = outside;
+      if (square.mesh !== null) square.mesh.visible = this.outside;
     for (const batch of this.batches)
       batch.mesh.visible = test === null || batch.volumes.some(test);
   }

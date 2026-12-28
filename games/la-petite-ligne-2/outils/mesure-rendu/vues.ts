@@ -9,6 +9,9 @@ export interface VueFixe {
   /** Largeur de vue au sol (m): 14 (la vue du jeu), 28 (la plus large); absente: celle du jeu. */
   readonly largeur?: number;
   readonly heure: string;
+  /** Lacet de la caméra (degrés); absent: celui du jeu. */
+  readonly lacet?: number;
+  readonly meteo?: 'clair' | 'pluie' | 'neige';
 }
 
 export const VUES: readonly VueFixe[] = [
@@ -32,6 +35,43 @@ export const VUES: readonly VueFixe[] = [
   { nom: 'voie-ouest', lieu: 'aubrune', cible: { x: 44, y: 97.5 }, largeur: 28, heure: '12:00' },
   { nom: 'interieur-cafe', lieu: 'cafe', heure: '12:00' },
   { nom: 'nuit-lampes', lieu: 'aubrune', cible: { x: 204, y: 112 }, largeur: 28, heure: '22:00' },
+];
+
+/** Ce que les huit vues ne montrent pas: carte d'abri (pluie, neige), soleil bas, caméra tournée. */
+export const CONTROLES: readonly VueFixe[] = [
+  {
+    nom: 'pluie-bourg',
+    lieu: 'aubrune',
+    cible: { x: 259.5, y: 108 },
+    largeur: 28,
+    heure: '10:00',
+    meteo: 'pluie',
+  },
+  {
+    nom: 'neige-ferme',
+    lieu: 'aubrune',
+    cible: { x: 204, y: 156 },
+    largeur: 20,
+    heure: '15:00',
+    lacet: 200,
+    meteo: 'neige',
+  },
+  {
+    nom: 'matin-bois',
+    lieu: 'aubrune',
+    cible: { x: 34, y: 100 },
+    largeur: 14,
+    heure: '07:30',
+    lacet: 120,
+  },
+  {
+    nom: 'soir-cote',
+    lieu: 'aubrune',
+    cible: { x: 188, y: 47 },
+    largeur: 28,
+    heure: '18:30',
+    lacet: 300,
+  },
 ];
 
 /** Taille des images et du canevas mesuré: la fenêtre du PC de référence (points CSS). */

@@ -3,6 +3,7 @@
  * retouche de coût ne change pas l'image et dire ce qu'elle épargne.
  *
  *   node outils/mesure-rendu/banc.ts images <dossier>      huit vues d'Aubrune (PNG) et releves.json
+ *   node outils/mesure-rendu/banc.ts images <dossier> controles   pluie, neige, soleil bas
  *   node outils/mesure-rendu/banc.ts arrivee [essais]      plus longue image à l'arrivée du train (ms)
  *   node outils/mesure-rendu/banc.ts sortie [essais]       la même à la première sortie d'une pièce
  *   node outils/mesure-rendu/banc.ts fuites [tours]        géométries et textures tour après tour
@@ -17,7 +18,7 @@ import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { type Browser, chromium, type Page } from '@playwright/test';
 import { createServer, type Plugin, type ViteDevServer } from 'vite';
-import { TAILLE, VUES } from './vues.ts';
+import { CONTROLES, TAILLE, VUES, type VueFixe } from './vues.ts';
 
 const PAQUET = path.resolve(import.meta.dirname, '..', '..');
 const CHROMIUM = '/opt/pw-browsers/chromium';
@@ -102,14 +103,14 @@ async function avecPages<T>(
   }
 }
 
-async function images(dossier: string): Promise<void> {
+async function images(dossier: string, vues: readonly VueFixe[]): Promise<void> {
   mkdirSync(dossier, { recursive: true });
   const parts = await avecPages('/atelier.html?pilote=1', PAGES, async (page, tranche) => {
     await page.waitForFunction(() => window.atelier !== undefined, null, { timeout: 120_000 });
     await page.addScriptTag({ type: 'module', url: '/outils/mesure-rendu/sonde.ts' });
     await page.waitForFunction(() => window.sondeScene !== undefined);
     const out: Record<string, unknown> = {};
-    for (const { nom, lieu, heure, cible, largeur } of VUES.filter(
+    for (const { nom, lieu, heure, cible, largeur, lacet, meteo } of vues.filter(
       (_, rang) => rang % PAGES === tranche,
     )) {
       const vue = await page.evaluate(
@@ -125,11 +126,12 @@ async function images(dossier: string): Promise<void> {
         },
         {
           lieu,
-          moment: { heure },
+          moment: { heure, meteo: meteo ?? ('clair' as const) },
           camera: {
             vue: 'jeu' as const,
             ...(cible === undefined ? {} : { cible }),
             ...(largeur === undefined ? {} : { largeur }),
+            ...(lacet === undefined ? {} : { lacet }),
           },
           calques: [],
           taille: TAILLE,
@@ -169,12 +171,15 @@ async function scenario(nom: 'arrivee' | 'sortie' | 'fuites', tours: number): Pr
   process.stdout.write(`${JSON.stringify(resultat, null, 1)}\n`);
 }
 
-const [commande, premier] = process.argv.slice(2);
-if (commande === 'images' && premier !== undefined) await images(path.resolve(premier));
-else if (commande === 'arrivee' || commande === 'sortie')
+const [commande, premier, second] = process.argv.slice(2);
+if (commande === 'images' && premier !== undefined) {
+  await images(path.resolve(premier), second === 'controles' ? CONTROLES : VUES);
+} else if (commande === 'arrivee' || commande === 'sortie')
   await scenario(commande, Number(premier ?? 2));
 else if (commande === 'fuites') await scenario('fuites', Number(premier ?? 20));
 else {
-  process.stderr.write('usage: banc.ts images <dossier> | arrivee | sortie | fuites [tours]\n');
+  process.stderr.write(
+    'usage: banc.ts images <dossier> [controles] | arrivee | sortie | fuites [tours]\n',
+  );
   process.exitCode = 2;
 }
