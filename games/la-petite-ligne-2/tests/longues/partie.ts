@@ -22,6 +22,7 @@ import {
   savingsGoal,
   tendField,
   tradeFor,
+  waterField,
   workForMoney,
   type SavingsGoal,
 } from './aides-metiers';
@@ -87,6 +88,8 @@ export interface GameOptions {
   readonly onMoment?: (name: string, robot: Robot, story: Story) => void;
   /** Suites à jouer après le prologue (défaut: tout). */
   readonly lines?: readonly string[];
+  /** Le duo arrose son potager chaque jour (défaut: jamais, la pluie seule). */
+  readonly waters?: boolean;
   /** Reprise d'un instantané (mise au point): la partie continue de là. */
   readonly from?: Pick<StoredSave, 'dataSchema' | 'data'> | undefined;
 }
@@ -217,6 +220,11 @@ export function createGame(options: GameOptions = {}): Game {
       story.pendingMoments.push('samedi-de-commande');
     }
   };
+  if (options.waters === true)
+    story.water = () => {
+      const strokes = waterField(story, 'potager');
+      if (strokes > 0) robot.note(`potager arrosé en ${String(strokes)} coup(s)`);
+    };
   const lines: Record<string, boolean> = {};
   const durations: Record<string, number> = {};
   const play = (line: string, maxDays: number, moment: string | null): void => {
@@ -233,7 +241,7 @@ export function createGame(options: GameOptions = {}): Game {
     lines,
     durations,
     play: (wanted) => {
-      if (!(PROLOGUE in lines)) {
+      if (!(PROLOGUE in lines) && options.from === undefined) {
         story.reading('depart');
         play(PROLOGUE, 3, null);
       }

@@ -7,6 +7,8 @@
  * Règle du client: quand une étape résiste, le robot consigne pourquoi (ce que le jeu a refusé,
  * mot pour mot), et seulement alors se donne le strict nécessaire, compté comme une triche.
  */
+import { fieldView } from '../../src/simulation/cultures/potager';
+import { EARLY_WAKE_KEY } from '../../src/simulation/noyau/horloge';
 import type { PlayerIndex } from '../../src/donnees/schemas/communs';
 import type { DialogueDef } from '../../src/donnees/schemas/dialogue';
 import type { QuestStepDef, StepCondition } from '../../src/donnees/schemas/quete';
@@ -127,6 +129,8 @@ export class Story {
    * ce qui manquait est fait (la pièce est payée), l'étape se retente le jour même.
    */
   idle: (() => boolean) | null = null;
+  /** Le tour de potager du matin, arrosoir en main (`null`: ce duo n'arrose jamais). */
+  water: (() => void) | null = null;
 
   constructor(
     readonly robot: Robot,
@@ -406,7 +410,10 @@ export class Story {
       this.settle();
       return;
     }
-    const slept = lain === OK && r.waitUntil(() => r.world.common.day !== day, 40);
+    // Le réveil d'une scène de 5 h 12 sonne avant l'aube: nuit dormie, le jour change plus tard.
+    const slept =
+      lain === OK &&
+      r.waitUntil(() => r.world.common.day !== day || r.world.progress.memory[EARLY_WAKE_KEY]?.day === day, 40);
     if (!slept) {
       r.block('quotidien.dormir', `la nuit ne passe pas en se couchant (${lain})`);
       r.waitUntil(() => r.world.common.day !== day, r.secondsUntil(360) + 30);
@@ -1450,6 +1457,10 @@ export class Story {
         if (c.need === 'sleep' && BOTH.some((p) => r.world.players[p].needs.sleep < c.value)) this.sleepNight();
         return OK;
       }
+      case 'days_since':
+        // « Va dormir »: une nuit doit passer depuis l'ouverture de l'étape.
+        this.sleepNight();
+        return OK;
       case 'harvested': {
         for (const id of c.objects) {
           const worked = this.work(0, id);
@@ -1460,7 +1471,10 @@ export class Story {
       case 'sown':
       {
         const field = c.objects[0] ?? 'potager';
-        const sown = this.sow(0, field, c.crop ?? 'radis', done);
+        // La première case ici, les suivantes par `onSown` (le carré entier).
+        const cells = (): number => (fieldView(r.sim, field) ?? []).filter((x) => x.crop !== null).length;
+        const before = cells();
+        const sown = this.sow(0, field, c.crop ?? 'radis', () => done() || cells() > before);
         if (sown === OK) this.onSown?.(field, `graines-${c.crop ?? 'radis'}`);
         return sown;
       }
@@ -1508,6 +1522,13 @@ export class Story {
     if (this.keptFor !== quest) {
       this.kept.clear();
       this.keptFor = quest;
+      // Ce qu'une vente de l'histoire reprendra (les œufs d'Odette) ne se mange pas avant elle.
+      const line = r.place.quests[quest];
+      for (const s of line?.chapters.flatMap((ch) => ch.steps) ?? [])
+        for (const c of s.done)
+          if (c.type === 'remembered')
+            for (const source of this.dialoguesWith((e) => e.type === 'remember' && e.key === c.key))
+              for (const need of source.needs) this.kept.add(need.item);
     }
     for (const c of step.done) if (c.type === 'deliver' || c.type === 'item_in_bag') this.kept.add(c.item);
     const target = step.target;
@@ -1637,6 +1658,7 @@ export class Story {
       for (const p of BOTH)
         if (r.world.common.story?.tracked[p] !== quest) r.send(p, { type: 'quest_track', quest });
       this.upkeep();
+      this.water?.();
       const steps = activeSteps(found.line, state.passed ?? []);
       if (steps.length === 0) {
         r.wait(2);
