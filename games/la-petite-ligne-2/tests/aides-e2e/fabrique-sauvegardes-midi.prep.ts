@@ -102,6 +102,13 @@ it('fabrique « midi-deux-buts »: le cinquième étage et les visas ouverts ens
 
 // ---- Trois étoiles: un même service, arrêté là où il y a quelque chose à voir.
 
+it('fabrique « etoiles-debut »: trois étoiles, midi, chacun devant son crochet', () => {
+  const sim = brasserieAt(content, 720, { wins: STARS_AT[3], seed: 4 });
+  standAt(sim, 0, HOOKS.salle);
+  standAt(sim, 1, HOOKS.cuisine);
+  write('etoiles-debut', sim.world);
+});
+
 /** Un service à trois étoiles, arrêté dès que `until` est vrai, les deux joueurs où ils sont. */
 function threeStars(
   name: string,

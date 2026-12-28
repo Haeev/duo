@@ -11,8 +11,10 @@ import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Browser } from '@playwright/test';
+import { createServer } from 'vite';
 import { startDuo, type Duo, type ProbeWorld, type Side } from '../aides-e2e/duo';
-import { aimAt, loadMapWithInteriors, settle, uiText, walk } from '../aides-e2e/contenu';
+import type * as Pilot from '../aides-e2e/pilote-service';
+import { agreedAim, aimAt, loadMapWithInteriors, settle, uiText, walk } from '../aides-e2e/contenu';
 import {
   calibrateYaw,
   Journal,
@@ -197,7 +199,11 @@ test('un client de bout en bout, au clavier: commande, plat, passe-plat, table',
       s.tickets.find((t) => t.id === ticket.id);
     const station = cold ? 'brasserie-plan-2' : 'brasserie-cuisiniere-2';
     await go('brasserie-passe-plat', cold ? station : null);
-    await face(cuisine, station);
+    // Trois feux côte à côte offrent le même ticket: le cuisinier vise celui qu'il a devant lui.
+    const stoves = map.objects.filter((o) => o.type === 'cuisiniere').map((o) => o.id);
+    const aimed = await aimAt(duo, cuisine, at(station), station, journal);
+    const facing = (await agreedAim(duo, cuisine))?.id ?? '';
+    expect(aimed || (!cold && stoves.includes(facing)), `vise « ${facing} »`).toBe(true);
     await act(guest, (s) => mine(s)?.state !== 'todo');
     await act(guest, (s) => !['todo', 'gesture'].includes(mine(s)?.state ?? ''));
     await act(guest, (s) => mine(s)?.state === 'plated');
@@ -367,6 +373,55 @@ async function openStars(browser: Browser, save: string): Promise<Duo> {
   await anonymous(duo.guest);
   return duo;
 }
+
+test('un service à trois étoiles joué en entier aux touches, des tabliers à la carte finale', async ({
+  browser,
+}) => {
+  test.setTimeout(900_000);
+  const duo = await openStars(browser, 'etoiles-debut');
+  const { host, guest } = duo;
+  const journal = new Journal('etoiles-entier.txt');
+  const vite = await createServer({
+    root: ROOT,
+    configFile: false,
+    logLevel: 'error',
+    appType: 'custom',
+    optimizeDeps: { noDiscovery: true },
+    server: { middlewareMode: true, hmr: false, watch: null },
+  });
+  try {
+    await host.press('Space');
+    await expect
+      .poll(() => text(guest, 'bandeau'), { timeout: 20_000 })
+      .toContain('a pris la salle');
+    await guest.press('Space');
+    await duo.until(guest, 'service ouvert', (w) => serviceOf(w)?.phase === 'open');
+    // Par Vite: le pilote lit la simulation, dont les réglages en JSON, que Playwright ne charge pas.
+    const pilot = (await vite.ssrLoadModule('/tests/aides-e2e/pilote-service.ts')) as typeof Pilot;
+    const done = await pilot.playServiceByKeys(
+      duo,
+      pilot.pilotContent(),
+      await seats(duo),
+      (line) => {
+        journal.log(line);
+      },
+    );
+    for (const side of [host, guest])
+      await expect
+        .poll(() => text(side, 'fin'), { timeout: 60_000 })
+        .toMatch(/Fin du service.*clients servis sur 20/s);
+    const end = await text(host, 'fin');
+    journal.log(end);
+    // Chacun a tenu les deux postes, casquettes échangées à la mi-service.
+    for (const acts of done) expect(acts).toEqual(expect.arrayContaining(['serve', 'put-plate']));
+    expect(Number(/(\d+) clients servis/.exec(end)?.[1])).toBeGreaterThanOrEqual(8);
+    await shot(host, 'etoiles-service-entier');
+    expect(duo.errors).toEqual([]);
+  } finally {
+    await vite.close();
+    await duo.close();
+  }
+});
 
 test('pendant le service, chacun porte le tablier de son poste', async ({ browser }) => {
   test.setTimeout(240_000);
