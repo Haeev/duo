@@ -8,11 +8,12 @@ import type { PlayerIndex } from '../../donnees/schemas/communs';
 import type { ReadonlyWorld } from '../../etat/monde';
 import { el, icon } from '../dom';
 import { itemThumb } from '../pictos';
-import { fill } from '../textes';
+import { fill, TEXTS } from '../textes';
 import { CARNET_TUNING } from './parametres';
 import type { QuestLineRead } from './lectures';
 import { AGENDA_UI, agendaLineNode, type AgendaLine } from '../annonce';
 import { DIRECTION_KEYS, type Tab, type TabDeps } from './onglet';
+import type { StoryReader } from './recits';
 import { CARNET_TEXTS } from './textes';
 
 const T = CARNET_TEXTS.quests;
@@ -471,6 +472,25 @@ function checklistNode(lines: NonNullable<QuestLineRead['checklist']>): HTMLElem
   );
 }
 
+/** Le bouton « Relire » d'une suite, et combien de conversations l'autre a entendues sans ce joueur. */
+function relireNode(told: { all: number; missed: number }, open: () => void): HTMLElement {
+  const button = el('button', { class: 'btn', tabindex: '-1' }, [
+    icon('plume'),
+    fill(TEXTS.told.open, { n: told.all }),
+  ]);
+  button.addEventListener('click', open);
+  return el('div', { class: 'relire' }, [
+    button,
+    told.missed === 0
+      ? null
+      : el('p', {
+          class: 'relire__manque',
+          text:
+            told.missed === 1 ? TEXTS.told.missedOne : fill(TEXTS.told.missed, { n: told.missed }),
+        }),
+  ]);
+}
+
 export function createQuestsTab(
   deps: TabDeps,
   lines: (world: ReadonlyWorld, local: PlayerIndex) => readonly QuestLineRead[],
@@ -478,7 +498,11 @@ export function createQuestsTab(
   reminders: (world: ReadonlyWorld, local: PlayerIndex) => readonly QuestReminder[] = () => [],
   /** Événements annoncés (`../annonce.ts`): une ligne en tête, jusqu'à la fin de l'événement. */
   agenda: (world: ReadonlyWorld) => readonly AgendaLine[] = () => [],
+  /** « Déjà raconté »: relecture des conversations et des scènes (`recits.ts`); absent: rien à relire. */
+  stories: StoryReader | null = null,
 ): Tab {
+  /** La suite choisie a de quoi relire (dernier dessin): le pied de page le dit. */
+  let readable = false;
   let selected: string | null = null;
   const current = (world: ReadonlyWorld, local: PlayerIndex): QuestsModel =>
     questsModel(lines(world, local), follow.get(), selected);
@@ -487,6 +511,9 @@ export function createQuestsTab(
     render(world, local) {
       const all = lines(world, local);
       const model = questsModel(all, follow.get(), selected);
+      if (stories?.isOpen() === true)
+        return stories.render(world, local, model.detail?.title ?? '');
+      readable = false;
       const left: (HTMLElement | null)[] = [
         ...agenda(world)
           .slice(0, AGENDA_UI.maxLines)
@@ -525,6 +552,8 @@ export function createQuestsTab(
       const d = model.detail;
       const right: (HTMLElement | null)[] = [];
       if (d !== null) {
+        const told = stories?.counts(world, local, d.id) ?? { all: 0, missed: 0 };
+        readable = told.all > 0;
         const art = el('div', { class: 'v3d quete__image' });
         art.insertAdjacentHTML('beforeend', itemThumb(d.id, d.title));
         const follow_ = el(
@@ -567,6 +596,7 @@ export function createQuestsTab(
                 ])
               : null,
             follow_,
+            told.all === 0 ? null : relireNode(told, () => stories?.open(world, local, d.id)),
           ]),
         );
       }
@@ -574,6 +604,7 @@ export function createQuestsTab(
     },
     signature(world, local) {
       return JSON.stringify([
+        stories?.isOpen() === true ? stories.signature(world) : null,
         lines(world, local),
         reminders(world, local),
         agenda(world).map((l) => l.sentence),
@@ -582,12 +613,21 @@ export function createQuestsTab(
       ]);
     },
     key(code, _shift, world, local) {
+      if (stories?.isOpen() === true) {
+        // A et E changent d'onglet: la relecture se referme avec eux.
+        if (code === 'KeyQ' || code === 'KeyE') stories.close();
+        return stories.key(code, world);
+      }
       const all = lines(world, local);
       const dir = DIRECTION_KEYS[code];
       const model = current(world, local);
       if (dir === 'up' || dir === 'down') {
         selected = moveQuest(all, model.selected, dir === 'down' ? 1 : -1);
         deps.invalidate();
+        return true;
+      }
+      if (dir === 'right' && model.selected !== null && stories !== null) {
+        stories.open(world, local, model.selected);
         return true;
       }
       if (code === 'Enter' && model.selected !== null) {
@@ -605,12 +645,15 @@ export function createQuestsTab(
       return false;
     },
     hints() {
+      if (stories?.isOpen() === true) return stories.hints();
       return [
         { codes: ['KeyW', 'KeyS'], label: T.pickKeys },
         { codes: ['Enter'], label: T.followKeys },
+        ...(readable ? [{ codes: ['KeyD'], label: TEXTS.told.openKeys }] : []),
       ];
     },
     closed() {
+      stories?.close();
       selected = null;
     },
   };

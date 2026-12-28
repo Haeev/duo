@@ -60,6 +60,7 @@ import { passageSays } from '../simulation/lieux/index';
 import { parseVehicleAim } from '../simulation/vehicules/cible';
 import { hydrateThumbnails, type ObjectViewer } from '../rendu/objets/index';
 import { glanceTarget } from '../simulation/quetes/lecture';
+import { missedBy, toldStories } from '../simulation/quetes/recits';
 import { lookRevealed } from '../simulation/regles/apparence';
 
 import './interface.css';
@@ -535,6 +536,21 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       case 'order_renewed':
         hud.notice(now, 'info', ORDER_TEXTS.notice);
         break;
+      case 'quest_step_done': {
+        // L'autre a franchi l'étape dans une conversation: ce joueur sait où la retrouver.
+        const world = view.world();
+        if (event.by === me || world === null) break;
+        const told = toldStories(world, view.content, event.quest).find(
+          (s) => s.step === event.step && s.kind === 'talk' && missedBy(s, me),
+        );
+        if (told !== undefined)
+          hud.notice(
+            now,
+            'plume',
+            fill(TEXTS.notices.toldElsewhere, { nom: nameOf(other), habitant: told.title }),
+          );
+        break;
+      }
       case 'mirror_opened': {
         const world = view.world();
         if (event.player === me && world !== null && lookRevealed(world, me))
@@ -614,7 +630,6 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       case 'need_tier':
       case 'quest_done':
       case 'quest_opened':
-      case 'quest_step_done':
       case 'scene_beat':
       case 'scene_ended':
       case 'scene_gesture':

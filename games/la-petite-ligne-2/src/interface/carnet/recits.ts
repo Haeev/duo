@@ -1,0 +1,176 @@
+/**
+ * « Déjà raconté » (cahier 4.10, CA-32): les conversations et les scènes d'une suite, à relire au
+ * carnet depuis l'onglet Quêtes. À gauche la liste des récits de la suite choisie, à droite le
+ * texte. Celui qui n'a pas entendu une conversation la retrouve ici; rien ne s'impose à lui.
+ */
+import type { Content } from '../../donnees/charger';
+import type { PlayerIndex } from '../../donnees/schemas/communs';
+import type { ReadonlyWorld } from '../../etat/monde';
+import { stepText } from '../../simulation/quetes/lecture';
+import {
+  missedBy,
+  toldLines,
+  toldStories,
+  type ToldLine,
+  type ToldStory,
+} from '../../simulation/quetes/recits';
+import { el, icon } from '../dom';
+import { fill, TEXTS } from '../textes';
+import { DIRECTION_KEYS, type TabDeps, type TabHint, type TabPages } from './onglet';
+import './recits.css';
+
+const T = TEXTS.told;
+
+export interface StoryReader {
+  /** La page de relecture est ouverte (elle remplace alors les deux pages de l'onglet). */
+  isOpen(): boolean;
+  /** Combien de récits cette suite a déjà, et combien ce joueur n'a pas entendus. */
+  counts(world: ReadonlyWorld, local: PlayerIndex, quest: string): { all: number; missed: number };
+  open(world: ReadonlyWorld, local: PlayerIndex, quest: string): void;
+  close(): void;
+  render(world: ReadonlyWorld, local: PlayerIndex, title: string): TabPages;
+  signature(world: ReadonlyWorld): string;
+  /** Vrai si la touche a servi; A et E restent au carnet. */
+  key(code: string, world: ReadonlyWorld): boolean;
+  hints(): readonly TabHint[];
+}
+
+export function createStoryReader(deps: TabDeps, content: Content): StoryReader {
+  let quest: string | null = null;
+  let index = 0;
+
+  const list = (world: ReadonlyWorld): readonly ToldStory[] =>
+    quest === null ? [] : toldStories(world, content, quest);
+
+  function heardText(world: ReadonlyWorld, story: ToldStory): string {
+    const [a, b] = story.heard;
+    if (story.kind === 'scene') return T.scene;
+    if (a && b) return T.heardBoth;
+    if (!a && !b) return T.talk;
+    return fill(T.heardBy, { nom: world.players[a ? 0 : 1].name });
+  }
+
+  /** Le joueur qui parlait dans une conversation: celui qui l'a entendue, sinon « l'un de vous ». */
+  function playerName(world: ReadonlyWorld, local: PlayerIndex, story: ToldStory): string {
+    const [a, b] = story.heard;
+    if (a === b) return T.oneOfYou;
+    const who = a ? 0 : 1;
+    return who === local ? TEXTS.dialogue.speakerPlayer : world.players[who].name;
+  }
+
+  function lineNodes(lines: readonly ToldLine[], player: string): HTMLElement[] {
+    let last: string | null = null;
+    return lines.map((line) => {
+      if (line.kind === 'choice') {
+        last = null;
+        return el('div', { class: 'recit__choix' }, [
+          el('p', { class: 'recit__au-choix', text: T.eitherOr }),
+          ...line.options.map((o) =>
+            el('div', { class: 'recit__option' }, [
+              el('p', { class: 'recit__question', text: `«\u00a0${o.text}\u00a0»` }),
+              ...lineNodes(o.lines, player),
+            ]),
+          ),
+        ]);
+      }
+      const name =
+        line.speaker === null ? null : line.speaker === 'player' ? player : line.speaker.name;
+      // Le nom ne se répète pas tant que la même personne parle.
+      const shown = name !== null && name !== last;
+      last = name;
+      return el('div', { class: `recit__ligne${name === null ? ' recit__ligne--voix' : ''}` }, [
+        shown ? el('b', { class: 'recit__nom', text: name }) : null,
+        el('p', { text: line.text }),
+      ]);
+    });
+  }
+
+  return {
+    isOpen: () => quest !== null,
+    counts(world, local, id) {
+      const all = toldStories(world, content, id);
+      return { all: all.length, missed: all.filter((s) => missedBy(s, local)).length };
+    },
+    open(world, local, id) {
+      const all = toldStories(world, content, id);
+      if (all.length === 0) return;
+      quest = id;
+      // D'abord ce qu'on a manqué, sinon le dernier récit.
+      const missed = all.findIndex((s) => missedBy(s, local));
+      index = missed >= 0 ? missed : all.length - 1;
+      deps.invalidate();
+    },
+    close() {
+      quest = null;
+    },
+    render(world, local, title) {
+      const all = list(world);
+      index = Math.max(0, Math.min(all.length - 1, index));
+      const rows = all.map((story, i) => {
+        const missed = missedBy(story, local);
+        const row = el(
+          'button',
+          {
+            class: `recit${i === index ? ' focus' : ''}${missed ? ' recit--manque' : ''}`,
+            tabindex: '-1',
+            'aria-pressed': i === index ? 'true' : 'false',
+          },
+          [
+            icon(story.kind === 'scene' ? 'album' : 'gens'),
+            el('span', { class: 'recit__corps' }, [
+              el('b', { class: 'recit__titre', text: story.title }),
+              el('span', { class: 'recit__qui', text: heardText(world, story) }),
+            ]),
+          ],
+        );
+        row.addEventListener('click', () => {
+          index = i;
+          deps.invalidate();
+        });
+        return row;
+      });
+      const story = all[index];
+      const step =
+        story === undefined || quest === null
+          ? null
+          : stepText(world, content, local, quest, story.step);
+      return {
+        left: [
+          el('h2', { class: 'recits__titre', text: T.title }),
+          el('p', { class: 'recits__suite', text: title }),
+          el('div', { class: 'recits', role: 'list' }, rows),
+        ],
+        right:
+          story === undefined
+            ? [null]
+            : [
+                el('article', { class: 'recit-page', 'data-page': `${story.kind}:${story.id}` }, [
+                  el('h2', { text: story.title }),
+                  step === null ? null : el('p', { class: 'recit-page__etape', text: step }),
+                  ...lineNodes(
+                    toldLines(world, content, local, story),
+                    playerName(world, local, story),
+                  ),
+                ]),
+              ],
+        full: false,
+      };
+    },
+    signature: (world) => JSON.stringify([quest, index, list(world)]),
+    key(code, world) {
+      const dir = DIRECTION_KEYS[code];
+      if (dir === undefined) return false;
+      if (dir === 'left') quest = null;
+      else if (dir !== 'right') {
+        const count = list(world).length;
+        index = Math.max(0, Math.min(count - 1, index + (dir === 'down' ? 1 : -1)));
+      }
+      deps.invalidate();
+      return true;
+    },
+    hints: () => [
+      { codes: ['KeyW', 'KeyS'], label: T.pickKeys },
+      { codes: ['KeyA'], label: T.backKeys },
+    ],
+  };
+}

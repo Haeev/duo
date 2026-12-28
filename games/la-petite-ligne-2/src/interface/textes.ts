@@ -235,6 +235,8 @@ export const TEXTS = {
       plan: 'Nouveau plan : {nom}',
       piece: 'Nouvelle pièce dans ta garde-robe : {nom}',
     },
+    /** Étape franchie par l'autre dans une conversation que ce joueur n'a pas entendue. */
+    toldElsewhere: '{nom} a parlé avec {habitant} : à relire au carnet',
     /** Rappel de la course, une fois (`astuce-course.ts`); `{touche}` selon le clavier réel. */
     runHint: 'Maintiens {touche} pour courir (ça creuse un peu l’appétit)',
   },
@@ -340,6 +342,25 @@ export const TEXTS = {
     deposit: 'Verser',
     withdraw: 'Retirer',
     nothing: 'Choisis une case',
+  },
+  /** « Déjà raconté »: relecture des conversations et des scènes, onglet Quêtes (`carnet/recits.ts`). */
+  told: {
+    title: 'Déjà raconté',
+    open: 'Relire ({n})',
+    /** Conversations que l'autre a entendues sans toi. */
+    missedOne: '1 conversation entendue sans toi',
+    missed: '{n} conversations entendues sans toi',
+    heardBy: 'Entendu par {nom}',
+    heardBoth: 'Entendu par vous deux',
+    talk: 'Conversation',
+    scene: 'Scène à deux',
+    /** Qui parlait, quand la partie ne l'a pas retenu. */
+    oneOfYou: 'L’un de vous',
+    /** Plusieurs réponses étaient possibles: elles sont toutes montrées. */
+    eitherOr: 'On pouvait dire :',
+    openKeys: 'relire',
+    pickKeys: 'choisir',
+    backKeys: 'retour aux quêtes',
   },
   store: {
     label: 'Rangement',

@@ -117,7 +117,10 @@ export function createNotebook(
   /** Réponse à la dernière demande « Équiper »; s'efface dès qu'on change de case. */
   let equipNote: { readonly ok: boolean; readonly text: string } | null = null;
   /** Défilement des zones, gardé d'un dessin à l'autre pour la même page. */
-  let scrolls: { readonly key: string; readonly tops: readonly number[] } | null = null;
+  let scrolls: {
+    readonly key: string;
+    readonly tops: readonly { readonly top: number; readonly page: string }[];
+  } | null = null;
   let shownKey = '';
   let last: { world: ReadonlyWorld; local: PlayerIndex } | null = null;
 
@@ -525,9 +528,13 @@ export function createNotebook(
   /** Identifie la page affichée: le défilement ne se garde que pour elle. */
   const scrollKey = (): string => `${mode.kind}:${tab}`;
 
+  /** Texte affiché dans une zone (`data-page`): un autre texte se lit depuis le haut. */
+  const pageOf = (z: HTMLElement): string =>
+    z.querySelector<HTMLElement>('[data-page]')?.dataset.page ?? '';
+
   /** Mémorise le défilement avant que le dessin soit refait. */
   function rememberScroll(): void {
-    scrolls = { key: shownKey, tops: zones().map((z) => z.scrollTop) };
+    scrolls = { key: shownKey, tops: zones().map((z) => ({ top: z.scrollTop, page: pageOf(z) })) };
   }
 
   /** Remet le défilement, puis fait suivre la case ou la carte au focus (au clavier comme au clic). */
@@ -541,7 +548,8 @@ export function createNotebook(
         ?.append(keys(['PageUp', 'PageDown'], TEXTS.notebook.scrollKeys));
     const saved = scrolls !== null && scrolls.key === scrollKey() ? scrolls.tops : [];
     all.forEach((z, i) => {
-      z.scrollTop = saved[i] ?? 0;
+      const before = saved[i];
+      z.scrollTop = before?.page === pageOf(z) ? before.top : 0;
       const target = z.querySelector<HTMLElement>('.focus');
       if (target === null) return;
       const margin = 8;
