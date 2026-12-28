@@ -5,6 +5,7 @@
  */
 import type { SceneDef } from '../../donnees/schemas/scene';
 import type { SimContext } from '../noyau/systemes';
+import { idleFor } from './attente';
 import { SCENE_WAITING } from './reglages';
 
 /**
@@ -39,8 +40,7 @@ export function sceneHold(
   const walksAt = scene === undefined ? undefined : castOf(scene).get(villager);
   if (scene === undefined || walksAt === undefined) return 'free';
   if (scene.beats[run.beat]?.do === 'await') {
-    const waited = (look.world.tick - run.since) * look.dt;
-    if (run.beat === 0 || waited >= SCENE_WAITING.idleSeconds) return 'free';
+    if (run.beat === 0 || idleFor(look, run) >= SCENE_WAITING.idleSeconds) return 'free';
   }
   return walksAt <= run.beat ? 'placed' : 'cast';
 }

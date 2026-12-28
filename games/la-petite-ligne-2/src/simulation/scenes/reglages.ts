@@ -38,10 +38,12 @@ export const SCENE_STAGING: SceneStaging = {
 /** Réglages des scènes qui attendent les joueurs (`attente.ts`). */
 export interface SceneWaitingSettings {
   /**
-   * Une attente que personne ne fait depuis ce délai (s) est tenue pour délaissée: elle peut
+   * Une attente où personne n'est présent depuis ce délai (s) est tenue pour délaissée: elle peut
    * céder la place à une autre scène, et rend leur liberté aux habitants qu'elle retenait.
    */
   readonly idleSeconds: number;
+  /** Un joueur à moins de cela (m) d'un point où la scène se joue y est présent. */
+  readonly stageRadius: number;
   /**
    * Touche lue relâchée moins longtemps que cela (s): le geste tenu continue. L'hôte ne devine
    * jamais la touche de l'invité: sans cette marge, chaque message en retard le remettait à zéro.
@@ -53,6 +55,7 @@ export interface SceneWaitingSettings {
 
 export const SCENE_WAITING: SceneWaitingSettings = {
   idleSeconds: 60,
+  stageRadius: 10,
   releaseGraceSeconds: 0.4,
   max: 8,
 };

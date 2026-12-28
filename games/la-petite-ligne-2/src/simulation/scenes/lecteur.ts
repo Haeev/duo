@@ -28,7 +28,14 @@ import { applyStepEffects, type StoryHooks } from '../quetes/effets';
 import { sceneKey, sceneSeenOn, storyOf } from '../quetes/faits';
 import { STORY } from '../quetes/reglages';
 import type { Spot } from '../voyage/arrivee';
-import { canYield, inWindow, missedItsHour, peopleThere, returningScene } from './attente';
+import {
+  canYield,
+  inWindow,
+  missedItsHour,
+  notePresence,
+  peopleThere,
+  returningScene,
+} from './attente';
 import { SCENE_STAGING, SCENE_WAITING } from './reglages';
 import { audienceOf, playerOfRole } from './roles';
 import { callTrain, releaseTrain, stepCalledTrain, trainIsStopped } from './trains';
@@ -572,6 +579,7 @@ function dropMissed(sim: SimContext): void {
   if (story === undefined) return;
   const missed = (run: SceneRun): boolean => {
     const def = sceneDef(sim, run);
+    if (def !== null) notePresence(sim, def, run);
     return def === null || missedItsHour(sim, def, run);
   };
   for (let i = (story.paused?.length ?? 0) - 1; i >= 0; i--) {

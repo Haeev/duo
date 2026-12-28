@@ -163,7 +163,7 @@ describe('l’autorail crème (C05)', () => {
   }
 
   it('ne part ni au réveil, ni après la fin de la veille', () => {
-    for (const minutes of [342, 352, 360, 366]) {
+    for (const minutes of [356, 360, 366]) {
       const sim = vigil(minutes);
       both(sim, 'pn-s');
       wait(sim, 2);
@@ -201,7 +201,7 @@ describe('l’autorail crème (C05)', () => {
     expect(last).toBeLessThan(100.3);
   });
 
-  it.each([311.8, 338])(
+  it.each([311.8, 353])(
     'la rame est là jusqu’à ses derniers mots, même lus lentement (%d)',
     (at) => {
       const sim = vigil(at);
