@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "signal-carre",
+  "name": "Signal carré",
+  "model": "square-signal",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": null,
+  "pourquoi": "Il protège l'entrée du tunnel: « on ne passe pas ».",
+  "bricks": [],
+  "placement": {
+    "family": "exterieur"
+  }
+}
