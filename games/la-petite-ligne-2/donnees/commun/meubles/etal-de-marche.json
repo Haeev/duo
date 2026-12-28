@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "etal-de-marche",
+  "name": "Étal de marché",
+  "model": "market-stall",
+  "size": {
+    "w": 3,
+    "h": 2
+  },
+  "solid": true,
+  "placeable": false,
+  "pourquoi": "Un étal du marché: les cagettes au sud vers le chaland, le marchand debout derrière, au nord.",
+  "series": "ville",
+  "bricks": [],
+  "placement": {
+    "family": "exterieur"
+  }
+}

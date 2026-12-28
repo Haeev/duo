@@ -65,8 +65,16 @@ describe('notes de production', () => {
     );
     expect(maps.some((f) => f.includes('/hautefonte/interieurs/'))).toBe(true);
     for (const file of maps) expect(JSON.stringify(light[file]), file).not.toContain('"pourquoi":');
-    expect(plansOf(files).aubrune).toBeDefined();
-    expect(plansOf(light)).toEqual(plansOf(files));
+    const plans = plansOf(files);
+    expect(Object.keys(plans)).toEqual(expect.arrayContaining(['aubrune', 'hautefonte']));
+    expect(plansOf(light)).toEqual(plans);
+    // La part lue est petite: un plan de nouveau entier se verrait ici.
+    const size = (file: string, table: Record<string, unknown>): number =>
+      JSON.stringify(table[file]).length;
+    for (const id of Object.keys(plans)) {
+      const file = `lieux/${id}/plan.json`;
+      expect(size(file, light), file).toBeLessThan(size(file, files) / 4);
+    }
     const whole = loadContent(files);
     const played = loadContent(light);
     const bare = (map: unknown): unknown =>
@@ -147,6 +155,25 @@ describe('vraie fabrication', () => {
     expect(reason).toBeDefined();
     expect(code.includes(reason ?? ''), 'pourquoi de la carte').toBe(false);
     expect(NOTES.flatMap((entry) => entry.fields)).not.toContain('triangles');
+  });
+
+  it('ce qui ne sert pas au départ est hors des lots du démarrage', () => {
+    const folder = path.join(out, 'assets');
+    const read = (name: string): string => readFileSync(path.join(folder, name), 'utf8');
+    const html = readFileSync(path.join(out, 'index.html'), 'utf8');
+    const startup = new Set([/assets\/(index-[^"]+\.js)/.exec(html)?.[1] ?? '']);
+    for (const name of startup)
+      for (const match of read(name).matchAll(/(?:from|import)\s*["`]\.\/([^"`]+\.js)["`]/g))
+        startup.add(match[1] ?? '');
+    expect(startup.size).toBeGreaterThan(1);
+    // Plan de repli sans WebGL2, écran du service, les douze écrans d'activité.
+    for (const late of ['ecran-socle', 'repere-essai', 'service', 'ecrans-lot'])
+      expect(
+        readdirSync(folder).filter((n) => n.startsWith(`${late}-`) && n.endsWith('.js')).length,
+        `lot « ${late} »`,
+      ).toBeGreaterThan(0);
+    for (const name of startup)
+      expect(name).not.toMatch(/^(ecran-socle|repere-essai|service|ecrans-lot|fiches|portraits)-/);
   });
 
   it.skipIf(!available)(

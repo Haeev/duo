@@ -11,7 +11,7 @@ import type {
   Slot,
 } from '../../donnees/schemas/personnage';
 import { GENDERS } from '../../donnees/schemas/personnage';
-import { hashString, prng } from '../../rendu/personnages/apparence';
+import { hashString, prng } from '../../rendu/personnages/hasard';
 import { EDITOR_SETTINGS, type EditorCategory, type EditorSettings } from './reglages';
 
 export interface CharacterData {

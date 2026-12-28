@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "palissade-de-chantier",
+  "name": "Palissade de chantier",
+  "model": "site-hoarding",
+  "size": {
+    "w": 2,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "pourquoi": "Ferme un chantier ou une rue en travaux; panneaux de 2 m bout à bout, contrefiches côté chantier (nord).",
+  "series": "ville",
+  "bricks": [],
+  "placement": {
+    "family": "exterieur"
+  }
+}

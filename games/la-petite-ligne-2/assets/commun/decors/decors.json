@@ -553,6 +553,19 @@
     "metal": 46
    }
   },
+  "arcade-fountain": {
+   "budget": 1400,
+   "family": "mobilier",
+   "file": "ville-places.glb",
+   "pourquoi": "centre de la place des Arcades, on s'assoit au bord",
+   "size": {
+    "d": 5.335,
+    "h": 2.94,
+    "w": 5.335
+   },
+   "source": "mobilier-ville-2",
+   "triangles": 918
+  },
   "archive-boxes": {
    "bottom": 0.0,
    "budget": 280,
@@ -2700,6 +2713,19 @@
     "etoffe": 16,
     "metal": 8
    }
+  },
+  "covered-barrow": {
+   "budget": 500,
+   "family": "mobilier",
+   "file": "ville-places.glb",
+   "pourquoi": "market-barrow fermée pour la nuit",
+   "size": {
+    "d": 1.04,
+    "h": 1.117,
+    "w": 1.824
+   },
+   "source": "mobilier-ville-2",
+   "triangles": 458
   },
   "crate": {
    "bottom": 0.0,
@@ -4915,6 +4941,149 @@
     "metal": 12
    }
   },
+  "door-plate-501": {
+   "budget": 60,
+   "family": "mobilier",
+   "file": "ville-places.glb",
+   "pourquoi": "plaque du bureau 501",
+   "size": {
+    "d": 0.031,
+    "h": 1.9,
+    "w": 0.62
+   },
+   "source": "mobilier-ville-2",
+   "triangles": 34
+  },
+  "door-plate-502": {
+   "budget": 60,
+   "family": "mobilier",
+   "file": "ville-places.glb",
+   "pourquoi": "plaque du bureau 502",
+   "size": {
+    "d": 0.031,
+    "h": 1.9,
+    "w": 0.62
+   },
+   "source": "mobilier-ville-2",
+   "triangles": 40
+  },
+  "door-plate-503": {
+   "budget": 60,
+   "family": "mobilier",
+   "file": "ville-places.glb",
+   "pourquoi": "plaque du bureau 503",
+   "size": {
+    "d": 0.031,
+    "h": 1.9,
+    "w": 0.62
+   },
+   "source": "mobilier-ville-2",
+   "triangles": 38
+  },
+  "door-plate-504": {
+   "budget": 60,
+   "family": "mobilier",
+   "file": "ville-places.glb",
+   "pourquoi": "plaque du bureau 504",
+   "size": {
+    "d": 0.031,
+    "h": 1.9,
+    "w": 0.62
+   },
+   "source": "mobilier-ville-2",
+   "triangles": 36
+  },
+  "door-plate-505": {
+   "budget": 60,
+   "family": "mobilier",
+   "file": "ville-places.glb",
+   "pourquoi": "plaque du bureau 505",
+   "size": {
+    "d": 0.031,
+    "h": 1.9,
+    "w": 0.62
+   },
+   "source": "mobilier-ville-2",
+   "triangles": 40
+  },
+  "door-plate-506": {
+   "budget": 60,
+   "family": "mobilier",
+   "file": "ville-places.glb",
+   "pourquoi": "plaque du bureau 506",
+   "size": {
+    "d": 0.031,
+    "h": 1.9,
+    "w": 0.62
+   },
+   "source": "mobilier-ville-2",
+   "triangles": 40
+  },
+  "door-plate-507": {
+   "budget": 60,
+   "family": "mobilier",
+   "file": "ville-places.glb",
+   "pourquoi": "plaque du bureau 507",
+   "size": {
+    "d": 0.031,
+    "h": 1.9,
+    "w": 0.62
+   },
+   "source": "mobilier-ville-2",
+   "triangles": 34
+  },
+  "door-plate-508": {
+   "budget": 60,
+   "family": "mobilier",
+   "file": "ville-places.glb",
+   "pourquoi": "plaque du bureau 508",
+   "size": {
+    "d": 0.031,
+    "h": 1.9,
+    "w": 0.62
+   },
+   "source": "mobilier-ville-2",
+   "triangles": 40
+  },
+  "door-plate-509": {
+   "budget": 60,
+   "family": "mobilier",
+   "file": "ville-places.glb",
+   "pourquoi": "plaque du bureau 509",
+   "size": {
+    "d": 0.031,
+    "h": 1.9,
+    "w": 0.62
+   },
+   "source": "mobilier-ville-2",
+   "triangles": 40
+  },
+  "door-plate-510": {
+   "budget": 60,
+   "family": "mobilier",
+   "file": "ville-places.glb",
+   "pourquoi": "plaque du bureau 510",
+   "size": {
+    "d": 0.031,
+    "h": 1.9,
+    "w": 0.62
+   },
+   "source": "mobilier-ville-2",
+   "triangles": 34
+  },
+  "door-plate-511": {
+   "budget": 60,
+   "family": "mobilier",
+   "file": "ville-places.glb",
+   "pourquoi": "plaque du bureau 511",
+   "size": {
+    "d": 0.031,
+    "h": 1.9,
+    "w": 0.62
+   },
+   "source": "mobilier-ville-2",
+   "triangles": 30
+  },
   "douche": {
    "bottom": 0.0,
    "budget": 600,
@@ -6363,6 +6532,23 @@
     "vitre": 48
    }
   },
+  "kilometre-stone": {
+   "bottom": 0.0,
+   "budget": 60,
+   "family": "mobilier",
+   "file": "aubrune-mobilier.glb",
+   "pourquoi": "borne kilométrique 5, pierre blanchie",
+   "size": {
+    "d": 0.264,
+    "h": 0.8,
+    "w": 0.48
+   },
+   "source": "recoltables-aubrune",
+   "triangles": 42,
+   "trianglesParMateriau": {
+    "pierre": 42
+   }
+  },
   "kitchen-bins": {
    "bottom": 0.0,
    "budget": 480,
@@ -6785,6 +6971,30 @@
     "ecorce": 544
    }
   },
+  "lineman-hut": {
+   "bottom": 0.0,
+   "budget": 500,
+   "family": "mobilier",
+   "file": "aubrune-mobilier.glb",
+   "pourquoi": "la guérite du cantonnier: abri de moellons de 2,5 x 2 m, baie d'1,2 m, étagère, gamelle, sifflet, calendrier; la consigne émaillée dehors",
+   "size": {
+    "d": 1.94,
+    "h": 2.57,
+    "w": 2.95
+   },
+   "source": "recoltables-aubrune",
+   "triangles": 280,
+   "trianglesParMateriau": {
+    "bois": 36,
+    "etoffe": 24,
+    "metal": 60,
+    "moellon": 54,
+    "mousse": 72,
+    "pierre": 12,
+    "terre": 10,
+    "tuile": 12
+   }
+  },
   "log-pile": {
    "bottom": 0.0,
    "budget": 900,
@@ -6969,6 +7179,19 @@
     "fruit": 160,
     "metal": 144
    }
+  },
+  "market-stall": {
+   "budget": 700,
+   "family": "mobilier",
+   "file": "ville-places.glb",
+   "pourquoi": "étal du marché, marchand au nord",
+   "size": {
+    "d": 1.801,
+    "h": 2.42,
+    "w": 2.92
+   },
+   "source": "mobilier-ville-2",
+   "triangles": 650
   },
   "marmite": {
    "bottom": 0.0,
@@ -8723,6 +8946,32 @@
     "vitre": 26
    }
   },
+  "site-hoarding": {
+   "budget": 160,
+   "family": "mobilier",
+   "file": "ville-places.glb",
+   "pourquoi": "ferme un chantier, bout à bout, finie des deux côtés",
+   "size": {
+    "d": 0.23,
+    "h": 1.9,
+    "w": 2.0
+   },
+   "source": "mobilier-ville-2",
+   "triangles": 122
+  },
+  "site-hoarding-posters": {
+   "budget": 220,
+   "family": "mobilier",
+   "file": "ville-places.glb",
+   "pourquoi": "la palissade où la ville colle ses affiches",
+   "size": {
+    "d": 0.23,
+    "h": 1.9,
+    "w": 2.0
+   },
+   "source": "mobilier-ville-2",
+   "triangles": 192
+  },
   "sleeper-stack": {
    "bottom": 0.0,
    "budget": 180,
@@ -8775,6 +9024,46 @@
     "bois": 88,
     "metal": 48,
     "terre": 21
+   }
+  },
+  "spring-shrine": {
+   "bottom": 0.0,
+   "budget": 260,
+   "family": "mobilier",
+   "file": "aubrune-mobilier.glb",
+   "pourquoi": "l'oratoire de la source: niche de pierre, bassin au pied, un bouquet",
+   "size": {
+    "d": 0.98,
+    "h": 1.98,
+    "w": 1.24
+   },
+   "source": "recoltables-aubrune",
+   "triangles": 170,
+   "trianglesParMateriau": {
+    "moellon": 12,
+    "mousse": 48,
+    "pierre": 76,
+    "terre": 16,
+    "tuile": 8,
+    "vitre": 10
+   }
+  },
+  "square-signal": {
+   "bottom": 0.0,
+   "budget": 420,
+   "family": "mobilier",
+   "file": "aubrune-mobilier.glb",
+   "pourquoi": "signal carré mécanique (4,5 m), cocarde à damier rouge et blanc rouillée, fermée",
+   "size": {
+    "d": 0.759,
+    "h": 4.5,
+    "w": 0.98
+   },
+   "source": "recoltables-aubrune",
+   "triangles": 200,
+   "trianglesParMateriau": {
+    "metal": 190,
+    "pierre": 10
    }
   },
   "staff-board": {
@@ -8840,6 +9129,26 @@
     "tuile": 12
    }
   },
+  "stair-head": {
+   "bottom": 0.0,
+   "budget": 260,
+   "family": "mobilier",
+   "file": "aubrune-mobilier.glb",
+   "pourquoi": "tête de l'escalier de service du tunnel, prise dans le talus: trois marches, puis le noir",
+   "size": {
+    "d": 2.58,
+    "h": 2.25,
+    "w": 2.82
+   },
+   "source": "recoltables-aubrune",
+   "triangles": 180,
+   "trianglesParMateriau": {
+    "moellon": 44,
+    "mousse": 84,
+    "pierre": 42,
+    "terre": 10
+   }
+  },
   "standing-clock": {
    "bottom": 0.0,
    "budget": 980,
@@ -8867,6 +9176,37 @@
     "metal": 482,
     "vitre": 10
    }
+  },
+  "standing-stone": {
+   "bottom": 0.0,
+   "budget": 160,
+   "family": "mobilier",
+   "file": "aubrune-mobilier.glb",
+   "pourquoi": "la Pierre Levée de la Côte: un bloc dressé de 2,6 m",
+   "size": {
+    "d": 1.395,
+    "h": 2.667,
+    "w": 1.569
+   },
+   "source": "recoltables-aubrune",
+   "triangles": 115,
+   "trianglesParMateriau": {
+    "mousse": 48,
+    "pierre": 67
+   }
+  },
+  "station-arch": {
+   "budget": 900,
+   "family": "mobilier",
+   "file": "ville-places.glb",
+   "pourquoi": "dit « gare » au-dessus du porche, on passe dessous",
+   "size": {
+    "d": 0.9,
+    "h": 6.66,
+    "w": 8.0
+   },
+   "source": "mobilier-ville-2",
+   "triangles": 656
   },
   "station-bench": {
    "bottom": 0.0,
@@ -9257,6 +9597,25 @@
     "bois": 160,
     "metal": 220,
     "vitre": 99
+   }
+  },
+  "telegraph-pole": {
+   "bottom": 0.0,
+   "budget": 160,
+   "family": "mobilier",
+   "file": "aubrune-mobilier.glb",
+   "pourquoi": "poteau du télégraphe (6 m) un peu penché, quatre isolateurs, deux bouts de fil cassés",
+   "size": {
+    "d": 0.442,
+    "h": 6.0,
+    "w": 0.97
+   },
+   "source": "recoltables-aubrune",
+   "triangles": 137,
+   "trianglesParMateriau": {
+    "bois": 45,
+    "metal": 28,
+    "pierre": 64
    }
   },
   "telephone-booth": {
@@ -9710,6 +10069,19 @@
     "vitre": 8
    }
   },
+  "tram-gate": {
+   "budget": 520,
+   "family": "mobilier",
+   "file": "ville-places.glb",
+   "pourquoi": "la voie du tram passe entre ses vantaux ouverts",
+   "size": {
+    "d": 2.17,
+    "h": 2.16,
+    "w": 4.0
+   },
+   "source": "mobilier-ville-2",
+   "triangles": 288
+  },
   "tram-motor-car": {
    "bottom": 0.02,
    "budget": 900,
@@ -10038,6 +10410,44 @@
     "metal": 538
    }
   },
+  "tunnel-niche": {
+   "bottom": 0.0,
+   "budget": 260,
+   "family": "mobilier",
+   "file": "aubrune-mobilier.glb",
+   "pourquoi": "niche de cheminot: arc de pierre, creux noir, assise, lampe de mineur au clou",
+   "size": {
+    "d": 0.32,
+    "h": 1.92,
+    "w": 1.64
+   },
+   "source": "recoltables-aubrune",
+   "triangles": 212,
+   "trianglesParMateriau": {
+    "braise": 22,
+    "metal": 52,
+    "pierre": 138
+   }
+  },
+  "tunnel-niche-box": {
+   "bottom": 0.0,
+   "budget": 300,
+   "family": "mobilier",
+   "file": "aubrune-mobilier.glb",
+   "pourquoi": "la dernière niche: la même, avec la boîte en fer d'Émile sur l'assise",
+   "size": {
+    "d": 0.32,
+    "h": 1.92,
+    "w": 1.64
+   },
+   "source": "recoltables-aubrune",
+   "triangles": 246,
+   "trianglesParMateriau": {
+    "braise": 22,
+    "metal": 86,
+    "pierre": 138
+   }
+  },
   "tunnel-portal": {
    "bottom": 0.0,
    "budget": 2500,
@@ -10058,6 +10468,44 @@
     "moellon": 124,
     "pierre": 861,
     "terre": 6
+   }
+  },
+  "tunnel-rubble": {
+   "bottom": 0.0,
+   "budget": 900,
+   "family": "mobilier",
+   "file": "aubrune-mobilier.glb",
+   "pourquoi": "éboulis qui ferme le tunnel (5 x 4 m); le rail de droite brille au pied",
+   "size": {
+    "d": 3.95,
+    "h": 2.166,
+    "w": 4.8
+   },
+   "source": "recoltables-aubrune",
+   "triangles": 504,
+   "trianglesParMateriau": {
+    "bois": 30,
+    "metal": 20,
+    "pierre": 434,
+    "terre": 20
+   }
+  },
+  "tunnel-track": {
+   "bottom": 0.0,
+   "budget": 140,
+   "family": "mobilier",
+   "file": "aubrune-mobilier.glb",
+   "pourquoi": "coupon de voie de 4 m posé sur la dalle du tunnel: on marche dessus (9 cm au plus)",
+   "size": {
+    "d": 4.0,
+    "h": 0.09,
+    "w": 2.408
+   },
+   "source": "recoltables-aubrune",
+   "triangles": 100,
+   "trianglesParMateriau": {
+    "bois": 80,
+    "metal": 20
    }
   },
   "typewriter": {

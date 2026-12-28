@@ -11,27 +11,27 @@ import { talkView } from '../simulation/dialogues/conversation';
 import type { Intent } from '../simulation/noyau/entrees';
 import type { GameEvent } from '../simulation/noyau/evenements';
 import { formatEuros } from '../simulation/sac/argent';
-import { createShopScreen } from './boutique/ecran';
-import { createWorkshopScreen } from './atelier/ecran';
-import { createOrderScreen } from './commande/ecran';
-import { createStreetScreen } from './rue/ecran';
 import { ORDER_REFUSALS, ORDER_TEXTS } from './commande/textes';
 import { shopRefusalText } from './boutique/textes';
 import { createNotebook, type NotebookExtras } from './carnet';
 import { UI_SCALE_FACTOR } from './carnet/lectures';
-import { createKitchen } from './cuisine/index';
-import { createCoopScreen } from './basse-cour/ecran';
-import { createWorksiteScreen } from './chantier/ecran';
+import { COOP_TEXTS } from './basse-cour/textes';
 import { SITE_TEXTS } from './chantier/textes';
 import { DECO_TEXTS } from './deco/textes';
-import { createDecoMode, decoHousingFor, type DecoRenderPort } from './deco/deco';
+import type { DecoRenderPort } from './deco/deco';
+import { decoHousingFor } from './deco/logement';
 import type { GameAction } from '../actions';
 import { createDialogue, type BabbleInfo } from './dialogue';
 import { createDialogueScreens } from './ecrans-dialogue';
 import { isDecisionChoice } from './garde-choix';
+import { createStepLines } from './carnet/recits-a-la-demande';
+import { eatPrompt } from './manger';
+import { notebookCue } from './sons-carnet';
 import type { UiSettings } from './carnet/lectures';
-import { createCharacterEditor, type EditorPreviewFactory } from './editeur/editeur';
+import { createLateScreens, screenLot, type ScreenLot } from './ecrans-tardifs';
+import type { EditorPreviewFactory } from './editeur/editeur';
 import { EDITOR_SETTINGS } from './editeur/reglages';
+import { DECOR_MANIFEST } from '../rendu/lieu/decors-manifeste';
 import { defaultPlayerLook } from '../rendu/personnages/apparence';
 import { CHARACTER_SETTINGS } from '../rendu/personnages/reglages';
 import { createChapterEnd } from './histoire/fin-chapitre';
@@ -40,19 +40,19 @@ import { createSceneLine } from './histoire/replique';
 import { createHud, type ProjectToScreen } from './hud';
 import { createVehicleGauge } from './vehicule';
 import { createKeyReader, type KeysOf } from './touches';
+import type { Lot } from './a-la-demande';
 import { createGameMenu, type GameMenuPlatform } from './menu-jeu/ecran';
 import { handleEscape } from './menu-jeu/echap';
 import { createRunHint } from './astuce-course';
 import { createDecisionBanner } from './rappel-decision';
 import { createAgendaHud } from './annonce';
 import { fitScale, promptModel } from './modeles';
-import { createFishingOverlay } from './peche/index';
 import { createArchiveScreenOnDemand } from './rapprochements/a-la-demande';
 import { createServiceScreenOnDemand } from './service/a-la-demande';
 import { createTramScreenOnDemand } from './tramway/a-la-demande';
-import { createSkittlesOverlay, type SkittlesInput } from './quilles/index';
+import type { SkittlesInput, SkittlesOverlay } from './quilles/index';
 import type { SkittlesTable } from '../simulation/quilles/table';
-import { createStage, type StageSoundPort } from './musique/index';
+import type { StageSoundPort } from './musique/index';
 import { spriteMarkup } from './pictos';
 import { UI_TUNING } from './reglages';
 import { fill, refusalText, TEXTS } from './textes';
@@ -66,6 +66,23 @@ import './interface.css';
 import './carnet/carnet.css';
 import './encre/cadres.css';
 import './encre/encre.css';
+// Les feuilles des écrans à la demande restent ici: un écran ne paraît jamais sans son habit, et
+// l'ordre des règles ne dépend pas du chargement.
+import './boutique/boutique.css';
+import './atelier/atelier.css';
+import './commande/commande.css';
+import './rue/rue.css';
+import './cuisine/cuisine.css';
+import './basse-cour/basse-cour.css';
+import './chantier/chantier.css';
+import './deco/deco.css';
+import './editeur/editeur.css';
+import './peche/peche.css';
+import './quilles/quilles.css';
+import './musique/musique.css';
+
+/** Refus propres à la basse-cour (nom d'une poule): leurs phrases vivent dans son dossier. */
+const COOP_REFUSALS: Readonly<Record<string, string>> = COOP_TEXTS.refusals;
 
 /** Refus d'un passage fermé: la phrase `says` du verrou ou de la porte remplace le texte générique. */
 const PASSAGE_REASONS: ReadonlySet<string> = new Set(['not-yet', 'door-locked', 'shop-closed']);
@@ -142,6 +159,8 @@ export interface InterfaceOptions {
     readonly render: DecoRenderPort | null;
     readonly keysOf?: (action: GameAction) => readonly string[];
   };
+  /** Le lot des écrans d'activité (essais d'un chargement lent ou raté). Défaut: celui du jeu. */
+  readonly screenLot?: Lot<ScreenLot>;
 }
 
 export interface GameInterface {
@@ -208,6 +227,8 @@ export function createInterface(options: InterfaceOptions): GameInterface {
 
   let now = 0;
   const hud = createHud(layer, view.content, keyLabel, options.projectToScreen);
+  // Étapes franchies par l'autre joueur: une ligne chacune.
+  const stepLines = createStepLines(view.content);
   const decisionBanner = createDecisionBanner(layer, view.content);
   // Indicateur de rythme de la draisine, pour qui est à bord.
   const vehicleGauge = createVehicleGauge(
@@ -294,54 +315,85 @@ export function createInterface(options: InterfaceOptions): GameInterface {
     },
     keysOf,
   );
-  const shop = createShopScreen(
+  // Écrans d'activité: leur code arrive après la première image (`ecrans-tardifs.ts`).
+  const late = createLateScreens({
+    lot: options.screenLot ?? screenLot,
     layer,
-    view.content,
-    send,
-    keyLabel,
-    UI_TUNING.openGuardMs,
-    reduced,
-    options.characterPreview,
-    keysOf,
-  );
-  const workshop = createWorkshopScreen(
-    layer,
-    view.content,
-    send,
-    keyLabel,
-    UI_TUNING.openGuardMs,
-    reduced,
-    keysOf,
-  );
+    now: () => now,
+    world: view.world,
+    local,
+    pad,
+    onTrouble: (kind) => {
+      hud.notice(now, 'info', TEXTS.notices.screen[kind]);
+    },
+  });
+  const shop = late.counter({
+    create: (lot) =>
+      lot.createShopScreen(
+        layer,
+        view.content,
+        send,
+        keyLabel,
+        UI_TUNING.openGuardMs,
+        reduced,
+        options.characterPreview,
+        keysOf,
+      ),
+    opening: ['shop_opened'],
+    early: () => undefined,
+  });
+  const workshop = late.counter({
+    create: (lot) =>
+      lot.createWorkshopScreen(
+        layer,
+        view.content,
+        send,
+        keyLabel,
+        UI_TUNING.openGuardMs,
+        reduced,
+        keysOf,
+      ),
+    opening: ['workshop_opened'],
+    early: () => undefined,
+  });
   // Commande de la semaine: écran ouvert par « Livrer la commande » (événement `order_opened`).
-  const orderScreen = createOrderScreen(
-    layer,
-    view.content,
-    send,
-    keyLabel,
-    UI_TUNING.openGuardMs,
-    keysOf,
-  );
+  const orderScreen = late.counter({
+    create: (lot) =>
+      lot.createOrderScreen(layer, view.content, send, keyLabel, UI_TUNING.openGuardMs, keysOf),
+    opening: ['order_opened'],
+    early: () => undefined,
+  });
   // Chantier d'une pièce du logement (touche d'action devant son ardoise).
-  const worksite = createWorksiteScreen(
-    layer,
-    view.content,
-    send,
-    keyLabel,
-    UI_TUNING.openGuardMs,
-    (player) => nameOf(player),
-    keysOf,
-  );
+  const worksite = late.counter({
+    create: (lot) =>
+      lot.createWorksiteScreen(
+        layer,
+        view.content,
+        send,
+        keyLabel,
+        UI_TUNING.openGuardMs,
+        (player) => nameOf(player),
+        keysOf,
+      ),
+    opening: ['worksite_opened'],
+    early: (waiting) => waiting,
+  });
   // Briques de la rue: carte de lecture, vitrine, compte à rebours de l'attente.
-  const street = createStreetScreen(
-    layer,
-    view.content,
-    send,
-    keyLabel,
-    UI_TUNING.openGuardMs,
-    (player) => nameOf(player),
-    keysOf,
-  );
+  const street = late.counter({
+    create: (lot) =>
+      lot.createStreetScreen(
+        layer,
+        view.content,
+        send,
+        keyLabel,
+        UI_TUNING.openGuardMs,
+        (player) => nameOf(player),
+        keysOf,
+      ),
+    opening: ['read_opened', 'browse_opened'],
+    early: () => null,
+    onLate: streetSays,
+  });
   // Tramway: panneau d'arrêt, bandeau du voyageur (lot chargé à la demande).
   const tram = createTramScreenOnDemand({
     root: layer,
@@ -354,38 +406,47 @@ export function createInterface(options: InterfaceOptions): GameInterface {
   });
   layer.dataset.motion = reduced() ? 'reduced' : 'full';
   const playerColors = options.playerColors ?? EDITOR_SETTINGS.fallbackAccents;
-  const editor = createCharacterEditor(layer, {
-    data: view.content,
-    send,
-    keyLabel,
-    reduced,
-    ...(options.characterPreview === undefined ? {} : { preview: options.characterPreview }),
-    starter: (player, gender) =>
-      defaultPlayerLook(
-        player,
-        gender,
-        view.content.settings.start.shapes,
-        playerColors[player],
-        view.content.catalogue,
-      ),
-    defaultGender: (player) => CHARACTER_SETTINGS.defaultGenders[player],
-  });
+  const editor = late.editor((lot) =>
+    lot.createCharacterEditor(layer, {
+      data: view.content,
+      send,
+      keyLabel,
+      reduced,
+      ...(options.characterPreview === undefined ? {} : { preview: options.characterPreview }),
+      starter: (player, gender) =>
+        defaultPlayerLook(
+          player,
+          gender,
+          view.content.settings.start.shapes,
+          playerColors[player],
+          view.content.catalogue,
+        ),
+      defaultGender: (player) => CHARACTER_SETTINGS.defaultGenders[player],
+    }),
+  );
   let editorShown = options.editorAtStart === false;
   // Mode déco (touche B dans le logement): la vraie pièce au rendu du jeu, vue d'au-dessus.
-  const deco = createDecoMode({
-    layer,
-    content: view.content,
-    world: view.world,
-    localIndex: view.localIndex,
-    send,
-    keyLabel,
-    render: options.deco?.render ?? null,
-    ...(options.deco?.keysOf === undefined ? {} : { keysOf: options.deco.keysOf }),
-    storage: typeof localStorage === 'undefined' ? null : localStorage,
-  });
+  const deco = late.deco((lot) =>
+    lot.createDecoMode({
+      layer,
+      content: view.content,
+      world: view.world,
+      localIndex: view.localIndex,
+      send,
+      keyLabel,
+      render: options.deco?.render ?? null,
+      modelHeight: (model) => DECOR_MANIFEST.models[model]?.size.h ?? null,
+      ...(options.deco?.keysOf === undefined ? {} : { keysOf: options.deco.keysOf }),
+      storage: typeof localStorage === 'undefined' ? null : localStorage,
+    }),
+  );
 
   function local(): PlayerIndex | null {
     return view.localIndex();
+  }
+
+  function streetSays(notice: string | null): void {
+    if (notice !== null) hud.notice(now, 'info', notice);
   }
 
   function nameOf(player: PlayerIndex): string {
@@ -439,6 +500,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       tramRefusal(reason, target) ??
       ORDER_REFUSALS[reason] ??
       shopRefusalText(reason) ??
+      COOP_REFUSALS[reason] ??
       refusalText(reason)
     );
   }
@@ -460,8 +522,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
     const shownInNotebook = notebook.onEvent(event, me);
     const vehicleNotice = vehicleGauge.onEvent(event, me, now);
     if (vehicleNotice !== null) hud.notice(now, 'train', vehicleNotice);
-    const streetNotice = street.onEvent(event, me, now);
-    if (streetNotice !== null) hud.notice(now, 'info', streetNotice);
+    streetSays(street.onEvent(event, me, now));
     const tramNotice = tram.onEvent(event, me, now);
     if (tramNotice !== null) hud.notice(now, 'train', tramNotice);
     switch (event.type) {
@@ -567,6 +628,9 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       case 'order_renewed':
         hud.notice(now, 'info', ORDER_TEXTS.notice);
         break;
+      case 'quest_step_done':
+        stepLines.onEvent(event);
+        break;
       case 'mirror_opened': {
         const world = view.world();
         if (event.player === me && world !== null && lookRevealed(world, me))
@@ -646,7 +710,6 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       case 'need_tier':
       case 'quest_done':
       case 'quest_opened':
-      case 'quest_step_done':
       case 'scene_beat':
       case 'scene_ended':
       case 'scene_gesture':
@@ -789,38 +852,49 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       keyTarget.removeEventListener(type, listener as EventListener, opts as boolean);
     },
   } as Pick<Window, 'addEventListener' | 'removeEventListener'>;
-  const kitchen = createKitchen(layer, view, send, keyLabel, screenKeys, {
-    onCue: (cue) => {
-      if (cue.type === 'mark')
-        options.onCue?.(
-          cue.kind === 'season' || cue.kind === 'plate' ? 'choix' : `cuisine-${cue.kind}`,
-        );
-      else if (cue.type === 'dish') options.onCue?.('poser');
-    },
-    ...(keysOf === undefined ? {} : { keysOf }),
-  });
-  const stage = createStage({
-    layer,
-    content: view.content,
-    world: view.world,
-    local,
-    send,
-    keyLabel,
-    ...(keysOf === undefined ? {} : { keysOf }),
+  const kitchen = late.station({
     keyTarget: screenKeys,
-    reduced,
-    openGuardMs: UI_TUNING.openGuardMs,
-    ...(options.stage ?? {}),
+    opening: 'kitchen_opened',
+    create: (lot, keys) =>
+      lot.createKitchen(layer, view, send, keyLabel, keys, {
+        onCue: (cue) => {
+          if (cue.type === 'mark')
+            options.onCue?.(
+              cue.kind === 'season' || cue.kind === 'plate' ? 'choix' : `cuisine-${cue.kind}`,
+            );
+          else if (cue.type === 'dish') options.onCue?.('poser');
+        },
+        ...(keysOf === undefined ? {} : { keysOf }),
+      }),
   });
-  const coop = createCoopScreen(
-    layer,
-    view,
-    send,
-    keyLabel,
-    screenKeys,
-    UI_TUNING.openGuardMs,
-    keysOf,
-  );
+  const stage = late.station({
+    keyTarget: screenKeys,
+    opening: 'music_opened',
+    // Au cahier, l'hôte compte ce joueur au poste: il faut lui dire qu'il s'en va.
+    abandon: () => {
+      send({ type: 'music_leave' });
+    },
+    create: (lot, keys) =>
+      lot.createStage({
+        layer,
+        content: view.content,
+        world: view.world,
+        local,
+        send,
+        keyLabel,
+        ...(keysOf === undefined ? {} : { keysOf }),
+        keyTarget: keys,
+        reduced,
+        openGuardMs: UI_TUNING.openGuardMs,
+        ...(options.stage ?? {}),
+      }),
+  });
+  const coop = late.station({
+    keyTarget: screenKeys,
+    opening: 'shelter_opened',
+    create: (lot, keys) =>
+      lot.createCoopScreen(layer, view, send, keyLabel, keys, UI_TUNING.openGuardMs, keysOf),
+  });
   const gameMenu =
     options.gameMenu === undefined
       ? null
@@ -838,6 +912,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
     keyTarget,
     busy: () =>
       editor.isOpen() ||
+      gameMenu?.isOpen() === true ||
       deco.isOpen() ||
       dialogue.isOpen() ||
       shop.isOpen() ||
@@ -874,7 +949,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       coop.isOpen() ||
       chapterEnd.isOpen(),
   });
-  const fishing = createFishingOverlay({
+  const fishing = late.fishing({
     ...{
       layer,
       content: view.content,
@@ -885,27 +960,34 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       keyLabel,
       keyTarget,
       onCue: (cue: string) => options.onCue?.(cue),
+      // Une réplique ou un geste de scène prend aussi la touche d'action, canne en main ou non.
+      blocked: () => covered() || sceneLine.capturing() || sceneOverlay.active(),
     },
     ...(keysOf === undefined ? {} : { keysOf }),
     ...(options.projectToScreen === undefined ? {} : { projectToScreen: options.projectToScreen }),
   });
-  const skittles =
-    options.skittles === undefined
-      ? null
-      : createSkittlesOverlay({
-          layer,
-          content: view.content,
-          world: view.world,
-          local,
-          table: options.skittles.table,
-          input: options.skittles.input,
-          send,
-          keyLabel,
-          ...(options.projectToScreen === undefined
-            ? {}
-            : { projectToScreen: options.projectToScreen }),
-          onCue: (cue: string) => options.onCue?.(cue),
-        });
+  const createSkittles = ({
+    table,
+    input,
+  }: NonNullable<InterfaceOptions['skittles']>): SkittlesOverlay =>
+    late.skittles(table, (lot) =>
+      lot.createSkittlesOverlay({
+        layer,
+        content: view.content,
+        world: view.world,
+        local,
+        table,
+        input,
+        send,
+        keyLabel,
+        ...(options.projectToScreen === undefined
+          ? {}
+          : { projectToScreen: options.projectToScreen }),
+        onCue: (cue: string) => options.onCue?.(cue),
+        blocked: covered,
+      }),
+    );
+  const skittles = options.skittles === undefined ? null : createSkittles(options.skittles);
   // Service de restaurant (Midi pile): ce que le poste de ce joueur a le droit de voir.
   const service = createServiceScreenOnDemand({
     layer,
@@ -957,8 +1039,9 @@ export function createInterface(options: InterfaceOptions): GameInterface {
     }
     if (kitchen.isOpen() || coop.isOpen() || stage.isOpen() || service.isOpen()) return;
     if (archives.isOpen()) return;
-    // Les quilles lisent leurs touches par les actions du manifeste: rien d'autre ne s'ouvre.
-    if (skittles?.capturing() === true) return;
+    // Les quilles lisent leurs touches par les actions du manifeste: rien d'autre ne s'ouvre. Une
+    // invitation reçue écran ouvert attend: les touches restent à l'écran.
+    if (skittles?.capturing() === true && !closableOpen()) return;
     if (raw.repeat && (raw.code === 'Space' || raw.code === 'Enter')) return;
     let used = false;
     if (editor.isOpen()) used = editor.key(raw);
@@ -989,23 +1072,34 @@ export function createInterface(options: InterfaceOptions): GameInterface {
   keyTarget.addEventListener('keydown', onKey);
 
   /** Un écran de l'interface qui se ferme par Retour ou Échap est ouvert (hors menu du jeu). */
-  const closableOpen = (): boolean =>
-    editor.isOpen() ||
-    deco.isOpen() ||
-    dialogue.isOpen() ||
-    shop.isOpen() ||
-    workshop.isOpen() ||
-    orderScreen.isOpen() ||
-    worksite.isOpen() ||
-    street.isOpen() ||
-    tram.isOpen() ||
-    notebook.isOpen() ||
-    kitchen.isOpen() ||
-    stage.isOpen() ||
-    service.isOpen() ||
-    archives.isOpen() ||
-    coop.isOpen() ||
-    chapterEnd.isOpen();
+  function closableOpen(): boolean {
+    return (
+      editor.isOpen() ||
+      deco.isOpen() ||
+      dialogue.isOpen() ||
+      shop.isOpen() ||
+      workshop.isOpen() ||
+      orderScreen.isOpen() ||
+      worksite.isOpen() ||
+      street.isOpen() ||
+      tram.isOpen() ||
+      notebook.isOpen() ||
+      kitchen.isOpen() ||
+      stage.isOpen() ||
+      service.isOpen() ||
+      archives.isOpen() ||
+      coop.isOpen() ||
+      chapterEnd.isOpen()
+    );
+  }
+
+  /**
+   * Un écran couvre l'activité en cours (pêche, quilles): il lui prend toutes les touches. Aucune
+   * touche ne fait deux choses à la fois.
+   */
+  function covered(): boolean {
+    return gameMenu?.isOpen() === true || closableOpen();
+  }
 
   /** Rend Échap à l'écran ouvert, par le chemin de ses touches (`isBack`), sans passer par le DOM. */
   const closeScreen = (): void => {
@@ -1014,7 +1108,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
     for (const listener of [...ownKeyListeners]) listener(back);
   };
 
-  let notebookWasOpen = false;
+  let notebookWas = notebook.opened();
   const assistSync = createAssistSync();
   return {
     notice(text) {
@@ -1037,6 +1131,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       const me = local();
       layer.hidden = world === null || me === null;
       if (world === null || me === null) return;
+      late.frame();
       if (!editorShown) {
         editorShown = true;
         if (lookRevealed(world, me) && world.players[me].look === null)
@@ -1060,15 +1155,14 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       );
       dialogue.frame(dtMs);
       notebook.frame(world, me);
-      if (notebook.isOpen() !== notebookWasOpen) {
-        notebookWasOpen = notebook.isOpen();
-        options.onCue?.(notebookWasOpen ? 'carnet-ouvre' : 'carnet-ferme');
-      }
+      const cue = notebookCue(notebookWas, notebook.opened());
+      notebookWas = notebook.opened();
+      if (cue !== null) options.onCue?.(cue);
       shop.frame(world, me, now);
       workshop.frame(world, me, now);
       orderScreen.frame(world, me, now);
       worksite.frame(world, me, now);
-      street.frame(world, me);
+      street.frame(world, me, now);
       tram.frame(world, me, notebook.isOpen());
       kitchen.frame(dtMs);
       stage.frame(dtMs);
@@ -1077,13 +1171,16 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       chapterEnd.frame(world, me, now);
       sceneOverlay.frame(world, me, now);
       sceneLine.frame(world, me, now, dtMs);
+      // Un écran attendu n'a encore rien à montrer: ni voile ni affichage retiré d'ici là.
+      const awaited = late.waiting();
       const shopOpen =
-        shop.isOpen() ||
-        workshop.isOpen() ||
-        orderScreen.isOpen() ||
-        worksite.isOpen() ||
-        street.isOpen() ||
-        tram.isOpen();
+        !awaited &&
+        (shop.isOpen() ||
+          workshop.isOpen() ||
+          orderScreen.isOpen() ||
+          worksite.isOpen() ||
+          street.isOpen() ||
+          tram.isOpen());
       const menu =
         notebook.isOpen() ||
         dialogue.isOpen() ||
@@ -1097,10 +1194,14 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       const prompt =
         menu || sceneOverlay.active() || sceneLine.hidesPrompt()
           ? null
-          : promptModel(view.content, world, me, view.aim(me), {
+          : (promptModel(view.content, world, me, view.aim(me), {
               act: keyLabel('Space'),
               board: keyLabel('Space'),
-            });
+            }) ??
+            (fishing.capturing() ? null : eatPrompt(view.content, world, me, pad.label('act'))));
+      const stepped = stepLines.frame(world, me);
+      // Un avis dure depuis l'heure qu'on lui donne: la phrase reste le temps de se lire.
+      if (stepped !== null) hud.notice(now + stepped.extraMs, 'plume', stepped.text);
       hud.frame({
         now,
         world,
@@ -1130,7 +1231,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
         hud.notice(now, 'info', fill(TEXTS.notices.runHint, { touche: keyLabel('ShiftLeft') }));
       layer.classList.toggle('lpl-ui--menu', notebook.isOpen() || shopOpen);
       layer.classList.toggle('lpl-ui--scene', sceneLine.inScene());
-      layer.classList.toggle('lpl-ui--deco', deco.isOpen());
+      layer.classList.toggle('lpl-ui--deco', !awaited && deco.isOpen());
       layer.classList.toggle('lpl-ui--service', service.active());
       layer.classList.toggle('lpl-ui--tram', tram.riding());
       layer.classList.toggle('lpl-ui--archives', archives.isOpen());
@@ -1144,8 +1245,8 @@ export function createInterface(options: InterfaceOptions): GameInterface {
         workshop.isOpen() ||
         orderScreen.isOpen() ||
         worksite.isOpen() ||
-        tram.isOpen() ||
         street.isOpen() ||
+        tram.isOpen() ||
         kitchen.isOpen() ||
         stage.isOpen() ||
         deco.isOpen() ||

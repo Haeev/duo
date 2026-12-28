@@ -10,8 +10,9 @@ Ne comptent pas: les décors de fête ou d'histoire (conditionnels), les arbres 
 d'habillage, les rails, les lisières, les repères de quête sans objet. La mesure est donc sévère.
 Deux nombres par secteur: la plus grande surface d'un seul tenant de cases au cadre vide (m²), et le
 total de ces cases. Le calcul lit la carte fabriquée; « après » y ajoute `ajouts.json`.
-Les secteurs déjà posés (CONSTRUITS) gardent leurs deux mesures d'avant la pose, relues de mesures.json,
-et en reçoivent une troisième, « construit »: la carte seule, ses meubles solides fermés au pas.
+Les objets de ce lot déjà posés (POSES) sont ôtés de la carte pour ces deux mesures. Les secteurs
+construits gardent ces deux mesures, relues de mesures.json (le sol a pu changer depuis), et en reçoivent une
+troisième, « construit »: la carte entière, ses meubles solides fermés au pas.
 """
 import json
 import math
@@ -23,7 +24,11 @@ import numpy as np
 ICI = os.path.dirname(os.path.abspath(__file__))
 JEU = os.path.join(ICI, '..', '..', '..', '..', '..', '..', 'games', 'la-petite-ligne-2')
 LARGE, PROFOND = 18.0, 18.0 * 9 / 16 / math.sin(math.radians(50))
-CONSTRUITS = ('voie', 'cimetiere')
+CONSTRUITS = ('voie', 'cimetiere', 'ligne-morte', 'tunnel')
+# Débuts des identifiants posés par ce lot, à compléter à chaque pose.
+POSES = ('wagon-', 'garage-', 'dalle-des-lacombe', 'tombe-', 'mur-cimetiere-', 'cimetiere-',
+         'escalier-du-tunnel', 'guerite-', 'fil-', 'depot-traverses', 'borne-kilometre-5', 'signal-carre', 'fond-',
+         'pierre-levee', 'oratoire-', 'roche-aux-fossiles', 'coupe-chevalet', 'abreuvoir-du-haut')
 PLEINS = ('hors-jeu', 'eau', 'batiment', 'lisiere')
 
 
@@ -91,10 +96,11 @@ def atteintes(plein, depart=(204, 102)):
     return vu
 
 
-def presents():
+def presents(construit=False):
     """Points à voir: chaque chose est échantillonnée tous les mètres sur son emprise."""
     pts = [(o['x'], o['y']) for o in CARTE['objects']
-           if not o.get('when') and o['type'] not in ('obstacle-de-verrou', 'terre-cultivable')]
+           if not o.get('when') and o['type'] not in ('obstacle-de-verrou', 'terre-cultivable')
+           and (construit or not o['id'].startswith(POSES))]
     pts += [(r['x'], r['y']) for r in PLAN['reperes']]
     for b in PLAN['batiments']:
         x, y, w, h = b['rect']
@@ -149,16 +155,18 @@ def calculer():
     pts = presents()
     ferme = np.zeros((H, L), bool)
     for c in AJOUTS['contours']:
+        if c['secteur'] == 'tunnel':
+            continue  # posé: le sol de la zone T s'arrête déjà au portail
         ferme |= polygone(c['poly'])
     for m in AJOUTS['meubles']:
-        if m.get('dans') is None and m['solide'] and m['secteur'] not in CONSTRUITS:
+        if m.get('dans') is None and m['solide'] and m['secteur'] != 'tunnel':
             ferme |= rectangles([(m['x'] - m['w'] / 2 + 0.01, m['y'] - m['h'] / 2 + 0.01, m['w'] - 0.02, m['h'] - 0.02)])
     apres_libre = atteintes(plein | ferme)
-    plus = [(m['x'], m['y']) for m in AJOUTS['meubles'] if m.get('dans') is None and not m.get('quand') and m['secteur'] not in CONSTRUITS]
+    plus = [(m['x'], m['y']) for m in AJOUTS['meubles'] if m.get('dans') is None and not m.get('quand')]
     construit_libre = atteintes(plein | solides())
     av, ap = cadre_vide(avant_libre, pts), cadre_vide(apres_libre, pts + plus)
     return dict(avant_libre=avant_libre, apres_libre=apres_libre, construit_libre=construit_libre,
-                avant=av, apres=ap, construit=cadre_vide(construit_libre, pts), ferme=ferme)
+                avant=av, apres=ap, construit=cadre_vide(construit_libre, presents(True)), ferme=ferme)
 
 
 def resume(r):
@@ -192,6 +200,10 @@ if __name__ == '__main__':
             c = v['construit']
             print('%-10s construit: praticable %5d, plus grand vide %4d m² %s, total %4d %s' % (
                 k, c['praticable'], c['plus_grand_vide'], c['ou'], c['vide_total'], c['suivants']))
+    cote = polygone(PLAN['zones']['C']['poly'])
+    for quand in ('avant', 'construit'):
+        v = res[quand] & cote
+        print('la Côte, %s: vide %d m² sur %d, plus grand %s' % (quand, v.sum(), (res[quand + '_libre'] & cote).sum(), morceaux(v)[:4]))
     # Rien ne doit être coupé: les nœuds et les points du plan atteints avant le restent.
     perdus = [n for n, p in CARTE['points'].items() if p['y'] < H and res['avant_libre'][int(p['y']), int(p['x'])]
               and not (res['apres_libre'] & res['construit_libre'])[int(p['y']), int(p['x'])]]

@@ -59,6 +59,7 @@
  "points": [
   {"id": "maison-lit-g", "x": 8.5, "y": 2.5, "role": "lit", "qui": null},
   {"id": "maison-lit-d", "x": 8.5, "y": 5.5, "role": "lit", "qui": null},
+  {"id": "maison-trappe", "x": 1.5, "y": 2.5, "role": "histoire", "qui": null},
   {"id": "maison-cuisine", "x": 7.5, "y": 5.5, "role": "poste", "qui": null}
  ],
  "porte": {"x": 9.5, "y": 1.5, "regard": 3},

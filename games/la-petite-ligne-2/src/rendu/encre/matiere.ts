@@ -1547,6 +1547,17 @@ vec3 frontonPaint(float pxU, float pxY, vec2 signDx, vec2 signDy, vec2 signAt, o
   dialPaint(p, R, px, c, ink, lit);
   return c;
 }
+// Étalage ou enseigne sous la lumière du dedans.
+vec3 shopGlow(vec3 c) {
+  return min(c * vec3(${SHOP_SETTINGS.night.tint.map((x) => x.toFixed(3)).join(', ')}) + uWindowGlow.rgb * ${SHOP_SETTINGS.night.warmth.toFixed(3)}, 1.0);
+}
+// Emprise d'un immeuble effacé: pierre sombre hachurée en biais, comme un plan coupé.
+vec3 hollowPaint(float pxGrain, out float ink) {
+  float pas = ${CITY_SETTINGS.hollow.hatch.step.toFixed(2)};
+  float d = abs(fract(dot(vWorld.xz, vec2(0.95, 0.31)) / pas + 0.5) - 0.5) * pas;
+  ink = paintLine(d, 0.035, pxGrain * ${CITY_SETTINGS.terrace.gravel.grain.toFixed(3)}) * ${CITY_SETTINGS.hollow.hatch.ink.toFixed(2)};
+  return vColor;
+}
 // Couleur peinte du point d'une façade: la travée et l'étage où il tombe choisissent la case de
 // l'atlas (vitrine ou porte au rez-de-chaussée, balcon au premier, étage courant au-dessus); une
 // seule lecture. « lit »: 1 sur une vitre allumée (masque de l'atlas, tirage par fenêtre).
@@ -1585,6 +1596,18 @@ vec3 facadePaint(out float lit, out float ink, out vec3 glow) {
   vec2 signCell = vec2(fract(bandU * strips), (strips - 1.0 - strip + clamp(bandV, 0.04, 0.96)) / strips);
   vec2 signAt = (vec2(max(vFacade.w, 0.0), ${String(FACADE_ROWS.sign)}.0) + clamp(signCell, vec2(uFacadeAtlas.z), vec2(1.0 - uFacadeAtlas.z))) / uFacadeAtlas.xy;
   float kind = vFacade.x;
+  // Heures du commerce (\`GeometryBuilder.facade\`), et tirage du lot.
+  float hours = floor(vFacadeKey.y);
+  float draw = vFacadeKey.y - hours;
+  float open = step(mod(hours, 256.0) * 10.0, uClock.x) * step(uClock.x + 0.01, floor(hours / 256.0) * 10.0);
+  if (kind < ${(PAINTED_KIND.hollow + 0.5).toFixed(1)}) return hollowPaint(pxGrain, ink);
+  if (kind < ${(PAINTED_KIND.plaque + 0.5).toFixed(1)}) {
+    lit = open * uWindowGlow.a;
+    if (vFacade.w < 0.0) return vColor;
+    vec3 name = textureGrad(uFacades, signAt, signDx, signDy).rgb;
+    glow = shopGlow(name);
+    return name;
+  }
   if (kind < ${(PAINTED_KIND.fronton + 0.5).toFixed(1)}) return frontonPaint(pxU, pxY, signDx, signDy, signAt, ink, lit);
   if (kind < ${(PAINTED_KIND.plain + 0.5).toFixed(1)}) return vColor;
   if (kind < ${(PAINTED_KIND.tower + 0.5).toFixed(1)}) return towerPaint(pxU, pxY, ink, lit);
@@ -1622,14 +1645,12 @@ vec3 facadePaint(out float lit, out float ink, out vec3 glow) {
   vec2 cell = clamp(vec2(fract(s), t), vec2(uFacadeAtlas.z), vec2(1.0 - uFacadeAtlas.z));
   vec2 uv = (vec2(column, row) + cell) / uFacadeAtlas.xy;
   vec4 texel = textureGrad(uFacades, uv, contDx, contDy);
-  float pick = cellHash(vec2(nb * 1.31 + vFacadeKey.y * 53.0, level * 7.13 + vFacadeKey.y * 11.0));
+  float pick = cellHash(vec2(nb * 1.31 + draw * 53.0, level * 7.13 + draw * 11.0));
   // Une vitrine: toutes éclairées jusqu'à la fermeture, puis quelques veilleuses; l'étalage reste
   // lisible sous la lumière du dedans, sans autre lecture que celle de la case.
-  float open = step(${SHOP_SETTINGS.night.opens.toFixed(1)}, uClock.x) * step(uClock.x, ${SHOP_SETTINGS.night.closes.toFixed(1)});
   float share = shop > 0.5 ? mix(${SHOP_SETTINGS.night.late.toFixed(3)}, 1.01, open) : uFacadeAtlas.w;
   lit = step(0.5, texel.a) * step(pick, share * uWindowGlow.a);
-  if (shop > 0.5)
-    glow = min(texel.rgb * vec3(${SHOP_SETTINGS.night.tint.map((x) => x.toFixed(3)).join(', ')}) + uWindowGlow.rgb * ${SHOP_SETTINGS.night.warmth.toFixed(3)}, 1.0);
+  if (shop > 0.5) glow = shopGlow(texel.rgb);
   return texel.rgb;
 }
 #endif

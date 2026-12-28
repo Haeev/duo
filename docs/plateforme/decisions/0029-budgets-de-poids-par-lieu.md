@@ -102,9 +102,26 @@ Le plafond du lot `index` (2 700 000) ne change pas, mais il ne dit pas tout: `i
 
 - **Budget du démarrage** (`STARTUP_BUDGET`, `vite.config.ts`): `index` plus tout ce qu'il importe d'office. Valeur provisoire 2 700 000 octets, à valider par le client.
 - **Aucun média recopié en base64**: 14 petits sons (moins de 4 Ko) l'étaient; ils sont servis en fichiers du paquet, comme les autres. La fabrication refuse désormais tout média recopié.
-- **Notes de production** (`outils/notes-de-production.ts`): ôtées des manifestes à la fabrication seulement, les fichiers sources restent entiers. Décors: `pourquoi`, `source`, `budget`. Bâtiments: `trianglesParMateriau`. Plans, cartes et intérieurs des lieux: chaque `pourquoi` (facultatif au schéma, lu par l'Atelier seul). Restent parce que le jeu les lit: `trianglesParMateriau` des décors (les modèles à braise éclairent, `burnsEmbers`) et `budget` des bâtiments (exigé par le schéma). `tests/notes-de-production.test.ts` vérifie que le jeu lit le même manifeste avec et sans.
+- **Notes de production** (`outils/notes-de-production.ts`): ôtées des manifestes à la fabrication seulement, les fichiers sources restent entiers. Décors: `pourquoi`, `source`, `budget`. Bâtiments: `trianglesParMateriau`. Cartes et intérieurs des lieux: chaque `pourquoi` (facultatif au schéma, lu par l'Atelier seul). Plans des lieux: tout ce que la carte du carnet ne lit pas (`PlanSchema` décide), environ les neuf dixièmes. Restent parce que le jeu les lit: `trianglesParMateriau` des décors (les modèles à braise éclairent, `burnsEmbers`) et `budget` des bâtiments (exigé par le schéma). `tests/notes-de-production.test.ts` vérifie que le jeu lit le même manifeste avec et sans.
 
 | Relevé (octets, Hautefonte fermée) | Avant | Après |
 |---|---|---|
 | démarrage | 2 816 121 | 2 676 346 |
 | dont `index` | 2 671 436 | 2 531 661 |
+
+## Amendement du 2026-12-28 (nuit): les écrans d'activité à la demande
+
+Les douze écrans d'activité (boutique, atelier, commande, chantier, rue, éditeur, déco, cuisine, musique, basse-cour, pêche, quilles) quittent le démarrage pour un seul lot, `src/interface/ecrans-lot.ts`. Un par un, ils partageraient de gros morceaux communs et ne gagneraient presque rien.
+
+- **Un seul mécanisme**: `src/interface/a-la-demande.ts` (lot, remplaçant de chaque écran, essais), `ecrans-tardifs.ts` (les douze). Le lot se charge après la première image, puis un écran se crée par image.
+- **Demandé trop tôt**: l'écran se dit ouvert pour le clavier (le personnage ne part pas), l'affichage du jeu reste, et il s'ouvre à l'arrivée du lot. Les événements et les touches gardés sont rejoués à leur heure. Exceptions voulues: la touche qui ferme renonce tout de suite, celle qui valide n'est pas rejouée (elle achèterait ce que le joueur n'a pas vu).
+- **Échec**: trois essais (1 s puis 3 s d'attente), dits au joueur si un écran est demandé; ensuite il est rendu libre, et une nouvelle demande relance trois essais.
+- **Styles**: les feuilles des écrans restent au démarrage (l'ordre des règles ne dépend pas du chargement, un écran ne paraît jamais sans son habit).
+- **Un écran de plus**: l'ajouter à `ecrans-lot.ts` et lui donner son remplaçant dans `ecrans-tardifs.ts` (`counter` ou `station` suffisent d'ordinaire). Il ne doit pas lire une fiche lourde du rendu: elle passerait dans un morceau partagé (c'était le cas des 127 Ko de `decors.json`, lus par la déco pour une hauteur).
+
+| Relevé (octets, Hautefonte fermée) | Avant | Après |
+|---|---|---|
+| démarrage | 2 693 398 | 2 545 632 |
+| lot des écrans | | 162 086 |
+
+Le son de la musique jouée reste au démarrage: le sortir ne gagnerait que 7 474 octets.

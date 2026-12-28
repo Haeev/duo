@@ -12,6 +12,7 @@ import type { Intent } from '../simulation/noyau/entrees';
 import { el, icon, onPointerHover } from './dom';
 import { equipModel, equippedText } from './equiper';
 import { stowedText, stowModel } from './ranger-maison';
+import { eatRefusal } from '../simulation/besoins/manger';
 import { stowedWasher } from '../simulation/logement/etat';
 import {
   chestModel,
@@ -58,6 +59,8 @@ export type NotebookExtras = Pick<
 
 export interface Notebook {
   isOpen(): boolean;
+  /** Ce qui est ouvert: le carnet ou un rangement (leurs sons diffèrent), `closed`: rien. */
+  opened(): Mode['kind'];
   /** Ouvre le carnet; `tab` choisit l'onglet (identifiant), sinon le dernier ouvert. */
   open(now: number, tab?: string): void;
   /** Réglages de la machine et suite suivie, tenus par les onglets. */
@@ -116,7 +119,10 @@ export function createNotebook(
   /** Réponse à la dernière demande « Équiper »; s'efface dès qu'on change de case. */
   let equipNote: { readonly ok: boolean; readonly text: string } | null = null;
   /** Défilement des zones, gardé d'un dessin à l'autre pour la même page. */
-  let scrolls: { readonly key: string; readonly tops: readonly number[] } | null = null;
+  let scrolls: {
+    readonly key: string;
+    readonly tops: readonly { readonly top: number; readonly page: string }[];
+  } | null = null;
   let shownKey = '';
   let last: { world: ReadonlyWorld; local: PlayerIndex } | null = null;
 
@@ -291,7 +297,9 @@ export function createNotebook(
       );
       const row = el('div', { class: 'row' });
       const equip = equipModel(content, model.item, world.players[local].bag?.id ?? null);
-      if (model.edible) row.append(button(first('confirm'), TEXTS.notebook.eat, true));
+      const full = model.edible ? eatRefusal({ content, world }, local, model.item) : null;
+      if (model.edible)
+        row.append(button(first('confirm'), TEXTS.notebook.eat, true, full !== null));
       if (equip.kind !== 'none')
         row.append(button(first('confirm'), TEXTS.notebook.equip, true, equip.kind === 'refused'));
       // Un meuble (objet à fiche de meuble) se range dans l'inventaire de la maison, chez soi.
@@ -304,6 +312,7 @@ export function createNotebook(
       );
       page.append(row);
       // Un bouton refusé dit toujours pourquoi.
+      if (full !== null) refusedNote = refusalText(full);
       if (equip.kind === 'refused') refusedNote = equip.text;
       if (stow.kind === 'refused') refusedNote = stow.text;
     }
@@ -525,9 +534,13 @@ export function createNotebook(
   /** Identifie la page affichée: le défilement ne se garde que pour elle. */
   const scrollKey = (): string => `${mode.kind}:${tab}`;
 
+  /** Texte affiché dans une zone (`data-page`): un autre texte se lit depuis le haut. */
+  const pageOf = (z: HTMLElement): string =>
+    z.querySelector<HTMLElement>('[data-page]')?.dataset.page ?? '';
+
   /** Mémorise le défilement avant que le dessin soit refait. */
   function rememberScroll(): void {
-    scrolls = { key: shownKey, tops: zones().map((z) => z.scrollTop) };
+    scrolls = { key: shownKey, tops: zones().map((z) => ({ top: z.scrollTop, page: pageOf(z) })) };
   }
 
   /** Remet le défilement, puis fait suivre la case ou la carte au focus (au clavier comme au clic). */
@@ -541,7 +554,8 @@ export function createNotebook(
         ?.append(keys(['PageUp', 'PageDown'], TEXTS.notebook.scrollKeys));
     const saved = scrolls !== null && scrolls.key === scrollKey() ? scrolls.tops : [];
     all.forEach((z, i) => {
-      z.scrollTop = saved[i] ?? 0;
+      const before = saved[i];
+      z.scrollTop = before?.page === pageOf(z) ? before.top : 0;
       const target = z.querySelector<HTMLElement>('.focus');
       if (target === null) return;
       const margin = 8;
@@ -611,6 +625,7 @@ export function createNotebook(
     isOpen() {
       return mode.kind !== 'closed';
     },
+    opened: () => mode.kind,
     tabs,
     open(now, target) {
       const wanted = TABS.findIndex(([id]) => id === target);
@@ -671,6 +686,12 @@ export function createNotebook(
       const shown = tabId();
       const tabSignature =
         shown === null || mode.kind !== 'notebook' ? '' : tabs.signature(shown, world, local);
+      // Le bouton « Manger » se grise ou se rouvre avec les jauges, qui ne sont pas dans la barre.
+      const chosen = mode.kind === 'notebook' && shown === null ? focusedModel(world, local) : null;
+      const eating =
+        chosen?.model.edible === true
+          ? eatRefusal({ content, world }, local, chosen.model.item)
+          : null;
       const signature = JSON.stringify([
         mode,
         tab,
@@ -683,6 +704,7 @@ export function createNotebook(
         me.money,
         me.tiers,
         equipNote,
+        eating,
         world.common.chest,
         store,
         tabSignature,
@@ -758,7 +780,12 @@ export function createNotebook(
       if (tab !== 0) return true;
       const chosen = focusedModel(world, local);
       if (chosen !== null) {
-        if (pad.is('confirm', code) && chosen.model.edible) send({ type: 'eat', from: chosen.ref });
+        if (
+          pad.is('confirm', code) &&
+          chosen.model.edible &&
+          eatRefusal({ content, world }, local, chosen.model.item) === null
+        )
+          send({ type: 'eat', from: chosen.ref });
         if (pad.is('confirm', code) && !chosen.model.edible)
           equip(chosen.ref, chosen.model.item, world, local);
         if (code === 'KeyP') send({ type: 'drop', from: chosen.ref });

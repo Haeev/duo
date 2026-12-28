@@ -18,6 +18,8 @@ import type { Contexte } from './source.ts';
 
 /** Tolérance des comparaisons de longueurs (m). */
 const EPSILON = 1e-6;
+/** Pas auquel le contrôle des voies suit un rail (m). */
+const PAS_VOIE = 0.1;
 
 function fr(n: number): string {
   return String(n).replace('.', ',');
@@ -43,7 +45,10 @@ function fautesInterieur(
   const fichier = cheminInterieur(cle);
   if (it.id !== cle) dire(`${fichier}: « id » vaut « ${it.id} », le fichier s'appelle « ${cle} »`);
   const batiment = src.batiments.batiments.find((b) => b.id === it.batiment);
-  if (batiment === undefined)
+  if (it.batiment === null) {
+    if (it.porte !== null)
+      dire(`${fichier}: une pièce sans bâtiment n'a pas de « porte », mais des « passages »`);
+  } else if (batiment === undefined)
     dire(`${fichier}: bâtiment inconnu « ${it.batiment} » (dehors/batiments.json)`);
   else if (it.porte !== null && batiment.porte === null)
     dire(`${fichier}: porte vers le dehors, mais le bâtiment « ${it.batiment} » n'a pas de porte`);
@@ -96,8 +101,18 @@ function fautesInterieur(
         `${fichier}: l'escalier vers « ${e.vers} » n'a pas son retour dans ${cheminInterieur(e.vers)}`,
       );
   }
-  if (it.porte === null && it.escaliers.length === 0)
-    dire(`${fichier}: ni porte ni escalier, on n'y entre pas`);
+  for (const p of it.passages ?? []) {
+    if (!dedans(p.x, p.y)) dire(`${fichier}: le passage « ${p.id} » est hors des murs`);
+    const { x, y } = p.dehors;
+    if (x < 0 || x >= src.lieu.taille.largeur || y < 0 || y >= src.lieu.taille.hauteur)
+      dire(`${fichier}: le passage « ${p.id} » sort hors de la carte (${fr(x)}; ${fr(y)})`);
+    if (!Object.hasOwn(src.chemins.noeuds, p.noeud))
+      dire(`${fichier}: le passage « ${p.id} » mène à un nœud inconnu « ${p.noeud} »`);
+    if (p.verrou !== undefined && !Object.hasOwn(src.chemins.verrous, p.verrou))
+      dire(`${fichier}: le passage « ${p.id} » a un verrou inconnu « ${p.verrou} »`);
+  }
+  if (it.porte === null && it.escaliers.length === 0 && (it.passages ?? []).length === 0)
+    dire(`${fichier}: ni porte, ni escalier, ni passage: on n'y entre pas`);
   const { largeur, hauteur } = src.lieu.taille;
   if (
     it.annexe.x < 0 ||
@@ -172,6 +187,54 @@ function validerModelesVerrous(
   }
 }
 
+/**
+ * Rien sur les rails: aucun meuble ni arbre du dehors n'empiète sur l'emprise d'une voie de train ou
+ * de tram, sauf ce qui en fait partie (`donnees-src/pose/voies.json`). Une voie en tunnel passe dessous.
+ */
+function validerVoies(src: PlanSource, ctx: Contexte, dire: (faute: string) => void): void {
+  const regles = ctx.voies;
+  if (regles === undefined) return;
+  const poses = [
+    ...src.mobilier.meubles.map((m) => ({ ...m, fichier: FICHIERS.mobilier.chemin })),
+    ...src.nature.arbres.map((a) => ({ ...a, rotation: 0, fichier: FICHIERS.nature.chemin })),
+  ];
+  for (const pose of poses) {
+    if (pose.type !== null && regles.permis.has(pose.type)) continue;
+    const fiche = pose.type === null ? undefined : ctx.meubles.get(pose.type);
+    const [l, h] = [fiche?.w ?? 1, fiche?.h ?? 1];
+    const demiX = (pose.rotation % 2 === 1 ? h : l) / 2;
+    const demiY = (pose.rotation % 2 === 1 ? l : h) / 2;
+    for (const voie of src.eauRail.rails) {
+      if (voie.tunnel === true) continue;
+      const demi = voie.noyee === true ? regles.tram : regles.train;
+      let ecart = Number.POSITIVE_INFINITY;
+      for (const [i, b] of voie.pts.entries()) {
+        const a = voie.pts[i - 1];
+        if (
+          a === undefined ||
+          Math.min(a[0], b[0]) - pose.x > demiX + demi ||
+          pose.x - Math.max(a[0], b[0]) > demiX + demi ||
+          Math.min(a[1], b[1]) - pose.y > demiY + demi ||
+          pose.y - Math.max(a[1], b[1]) > demiY + demi
+        )
+          continue; // loin de ce tronçon: rien à mesurer
+        const pas = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / PAS_VOIE));
+        for (let k = 0; k <= pas; k++) {
+          const x = a[0] + ((b[0] - a[0]) * k) / pas;
+          const y = a[1] + ((b[1] - a[1]) * k) / pas;
+          const dx = Math.max(0, Math.abs(x - pose.x) - demiX);
+          const dy = Math.max(0, Math.abs(y - pose.y) - demiY);
+          ecart = Math.min(ecart, Math.hypot(dx, dy));
+        }
+      }
+      if (ecart < demi - EPSILON)
+        dire(
+          `${pose.fichier}: « ${pose.id} » (${fr(pose.x)}; ${fr(pose.y)}) est sur l'emprise de la voie « ${voie.id} »: ${fr(Math.round(ecart * 100) / 100)} m de l'axe, il en faut ${fr(demi)}`,
+        );
+    }
+  }
+}
+
 /** Lève `ErreurPlan` avec toutes les fautes de fond du plan. */
 export function validerPlan(src: PlanSource, ctx: Contexte): void {
   const fautes: string[] = [];
@@ -193,6 +256,10 @@ export function validerPlan(src: PlanSource, ctx: Contexte): void {
   const chemins = FICHIERS.chemins.chemin;
   for (const [id, n] of Object.entries(src.chemins.noeuds)) {
     zone(n.zone, chemins, `nœud « ${id} »`);
+    if (n.dans !== undefined && !src.interieurs[n.dans]?.points.some((p) => p.id === idJeu(id)))
+      dire(
+        `${chemins}: nœud « ${id} »: « dans » veut un point du même nom dans l'intérieur « ${n.dans} »`,
+      );
     // Les contrôles d'accès lisent la case du nœud: hors de la carte, il n'en a pas.
     if (n.x < 0 || n.x >= largeur || n.y < 0 || n.y >= hauteur)
       dire(
@@ -367,6 +434,8 @@ export function validerPlan(src: PlanSource, ctx: Contexte): void {
       );
   }
 
+  validerVoies(src, ctx, dire);
+
   // ---- intérieurs
   if (src.lieu.interieurs.includes('dehors'))
     dire(`${FICHIERS.lieu.chemin}: « dehors » est réservé, un intérieur ne peut pas porter ce nom`);
@@ -400,7 +469,10 @@ export function validerPlan(src: PlanSource, ctx: Contexte): void {
       `identifiant de meuble en double dans le lieu: « ${id} » (dehors et intérieurs confondus)`,
     );
   const points = [
-    ...Object.keys(src.chemins.noeuds).map(idJeu),
+    // Un nœud souterrain (`dans`) et son point dans la pièce sont le même lieu.
+    ...Object.entries(src.chemins.noeuds)
+      .filter(([, n]) => n.dans === undefined)
+      .map(([id]) => idJeu(id)),
     ...src.reperes.points_nommes.map((p) => p.id),
     ...src.nature.ressources.filter((r) => r.x !== undefined).map((r) => idJeu(r.id)),
     ...places.flatMap((it) => it.points.map((p) => p.id)),

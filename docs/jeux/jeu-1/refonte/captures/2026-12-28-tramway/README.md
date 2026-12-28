@@ -8,6 +8,8 @@ Vrai rendu du jeu. 01 à 03: Atelier (`pnpm atelier voir hautefonte`). 04 à 10:
 - 06, 07: scène de voyage, jour et nuit. La motrice s'ouvre en coupe sur les deux joueurs.
 - 08: panneau de l'arrêt « Gare ».
 - 09, 10: l'Indicateur du carnet au même instant ou presque: chaque joueur n'a que sa moitié du billet.
+- 11: la Ceinture passe le portail de la palissade (10 h 19); les vantaux ouverts la bordent sans la toucher, le fil continue avec la voie.
+- 12: le passage piéton au sud du quai (7 h 59): la rame à quai ne le barre pas, l'aiguillage du dépôt et son fil partent ensemble.
 
 Mesures: rame de 2,3 m de large et 3,05 m de haut, deux caisses; 2 800 triangles par rame. À l'écran de l'arrêt, trois rames, le fil et les portails ajoutent 11 000 à 12 600 triangles (sur 92 000) et 35 à 40 appels de dessin (sur 59), ombres comprises.
 
@@ -15,13 +17,10 @@ Mesures: rame de 2,3 m de large et 3,05 m de haut, deux caisses; 2 800 triangles
 
 Coordonnées d'avant le décalage de la Gare: ajouter 280 à chaque y.
 
-- Bord du quai de l'arrêt: le passer de x 208 à x 207,4 (axe de la voie: x 206). Les 85 cm d'écart sont comblés aujourd'hui par le marchepied des rames, à 13 cm près.
-- Passage piéton de l'arrêt (y 86): la rame à quai le barre 8 minutes sur 12. Le mettre au sud du quai (y 94 ou plus) et relier `bd-arret` à `bd-o-arret` dans le graphe des piétons.
 - `rampe-tram`: un bâtiment fermé à toit plat. Il faut une vraie rampe; les portails posés par le rendu en masquent la tête. Pour la Rapide, seule la porte avant dépasse.
-- Grille du tram (x 204 à 208, y 448): le plan dit qu'elle s'ouvre devant la rame, le rendu en fait une grille fixe avec son muret de pierre. La rame de la Ceinture passe au travers à chaque départ. Il faut un portail à deux vantaux, sans muret sur les rails. `tests/tramway.test.ts` ne voit pas les lisières: il n'en dit rien.
-- `ville-suite-bd-caisse` (206,5; 470,5): posée sur la voie `tram-ceinture-sud`. La déplacer, puis allonger `exit` dans `gare.json`: la rame disparaît aujourd'hui quelques mètres derrière la grille, à la vue de qui s'y tient.
 - Poteaux ou consoles du fil: absents du plan, dessinés par le rendu sur les façades.
-- `ville-depot-lanterne-1`: devant le vantail de la halle 1 du dépôt, à déplacer.
+
+Fait dans le plan depuis: bord du quai à x 207,4; passage piéton au sud du quai (y 375,5); portail à deux vantaux ouverts; caisse du boulevard et lanterne du dépôt hors de la voie. La foule reprend ce passage pour les correspondances et laisse passer la rame qui roule ou ferme ses portes.
 
 ## Écarts au dossier
 

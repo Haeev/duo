@@ -15,55 +15,37 @@
       {
         "slot": "head",
         "id": "head-round",
-        "colors": [
-          0,
-          0
-        ]
+        "colors": [0, 0]
       },
       {
         "slot": "hair",
         "id": "hair-bun",
-        "colors": [
-          0
-        ]
+        "colors": [0]
       },
       {
         "slot": "hat",
         "id": "hat-cap",
-        "colors": [
-          3
-        ]
+        "colors": [3]
       },
       {
         "slot": "top",
         "id": "top-sweater",
-        "colors": [
-          0
-        ]
+        "colors": [0]
       },
       {
         "slot": "accessory",
         "id": "accessory-vest",
-        "colors": [
-          17,
-          0,
-          4
-        ]
+        "colors": [17, 0, 4]
       },
       {
         "slot": "bottom",
         "id": "bottom-trousers",
-        "colors": [
-          23
-        ]
+        "colors": [23]
       },
       {
         "slot": "shoes",
         "id": "shoes-boots",
-        "colors": [
-          2,
-          0
-        ]
+        "colors": [2, 0]
       }
     ]
   },
@@ -124,10 +106,7 @@
     ],
     "gifts": {
       "loved": [],
-      "liked": [
-        "pain",
-        "oeuf"
-      ],
+      "liked": ["pain", "oeuf"],
       "disliked": []
     },
     "arrives": null,

@@ -21,6 +21,7 @@ import {
   type FacadeLook,
   SHOP_SETTINGS,
 } from './reglages-immeubles';
+import type { PaintedSign } from './terrain-rendu';
 import { atlasRows, SHOP_KINDS, type ShopKind, shopCellAt } from './devantures';
 import { paintShop } from './devantures-peintes';
 import { BAND_UNITS, strokeText, textUnits } from './lettres-peintes';
@@ -880,16 +881,11 @@ function stationFloorCell(b: Brush): void {
  * bandeau tel qu'il est posé), puis la range en `strips` bandes d'une case de l'atlas: la
  * première en haut de la case, la suivante dessous. Lettres crème sur fond sombre.
  */
-function paintSign(
-  ctx: Ctx,
-  x: number,
-  y: number,
-  size: number,
-  text: string,
-  aspect: number,
-): void {
-  const sign = CITY_SETTINGS.station.sign;
-  const strips = sign.strips;
+function paintSign(ctx: Ctx, x: number, y: number, size: number, painted: PaintedSign): void {
+  const { strips, ...station } = CITY_SETTINGS.station.sign;
+  const sign =
+    typeof painted === 'string' ? { ...station, text: painted, aspect: signAspect() } : painted;
+  const { text, aspect } = sign;
   const band = canvas(size * strips, Math.round(size / strips));
   band.fillStyle = sign.band;
   band.fillRect(0, 0, band.canvas.width, band.canvas.height);
@@ -950,7 +946,7 @@ function cellHeight(row: number): number {
  * l'ordre de `placeSigns`).
  */
 export function paintFacadeAtlas(
-  signs: readonly string[] = [],
+  signs: readonly PaintedSign[] = [],
   kinds: readonly ShopKind[] = SHOP_KINDS,
 ): {
   data: Uint8Array;
@@ -980,7 +976,7 @@ export function paintFacadeAtlas(
       if (row === FACADE_ROWS.sign) {
         const text = signs[col];
         const y = (rows - 1 - row) * size;
-        if (text !== undefined) paintSign(paint, col * size, y, size, text, signAspect());
+        if (text !== undefined) paintSign(paint, col * size, y, size, text);
         else {
           paint.fillStyle = CITY_SETTINGS.station.sign.band;
           paint.fillRect(col * size, y, size, size);

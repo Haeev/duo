@@ -6,6 +6,7 @@ import * as v from 'valibot';
 import { describe, expect, it } from 'vitest';
 import { decodeTerrain } from '../src/donnees/carte';
 import { MapSchema } from '../src/donnees/schemas/lieu';
+import { CheminsSchema } from '../outils/lieu/schema';
 import { planToMap } from '../outils/plan-vers-lieu';
 
 const PLAN = fileURLToPath(new URL('../donnees/lieux/aubrune/plan.json', import.meta.url));
@@ -75,9 +76,11 @@ describe('plan vers lieu: largeur des rues et habillage des lisières', () => {
     b: string;
     largeur?: number;
     trottoir?: number;
+    peint?: boolean;
   }
   interface Dressed {
     aretes: Edge[];
+    rails: { pts: [number, number][]; noyee?: boolean }[];
     habillages_rendus?: string[];
   }
   const untouched = (): void => undefined;
@@ -117,6 +120,45 @@ describe('plan vers lieu: largeur des rues et habillage des lisières', () => {
     expect(at(283.5, 114.5)).toBe('route');
     expect(at(283.5, 115.5)).toBe('trottoir');
     expect(at(283.5, 118.5)).not.toBe('trottoir');
+  });
+
+  it('une arête « peint: false » se marche sans changer le sol: ni chaussée ni trottoir', () => {
+    const plain = converted(widen({ largeur: 14, trottoir: 2 }));
+    const { at } = converted(widen({ largeur: 14, trottoir: 2, peint: false }));
+    expect(plain.at(283.5, 113.5)).toBe('route');
+    expect(at(283.5, 113.5)).not.toBe('route');
+    expect(at(283.5, 115.5)).not.toBe('trottoir');
+    const copy = structuredClone(plan) as unknown as Dressed;
+    widen({ peint: false })(copy);
+    const edges = v.parse(
+      MapSchema,
+      JSON.parse(JSON.stringify(planToMap(copy, { place: 'aubrune', annex: 48 }).map)),
+    ).graph?.edges;
+    expect(edges?.some((e) => e.a === 'gr7' && e.b === 'gr8')).toBe(true);
+  });
+
+  it('gabarit: la ligne à copier se relit au schéma du plan, une valeur inconnue est refusée', () => {
+    const url = new URL('../donnees-src/_gabarits/plan/arete.jsonc', import.meta.url);
+    const text = readFileSync(fileURLToPath(url), 'utf8').replace(/^\s*\/\/.*$/gm, '');
+    const edge = JSON.parse(text) as Record<string, unknown>;
+    const file = (e: unknown): unknown => ({ schema: 1, noeuds: {}, aretes: [e], verrous: {} });
+    expect(v.safeParse(CheminsSchema, file(edge)).success).toBe(true);
+    expect(v.safeParse(CheminsSchema, file({ ...edge, peint: 'non' })).success).toBe(false);
+  });
+
+  it('une voie noyée court dans le sol qu’elle traverse, sans ballast', () => {
+    const rail = (noyee: boolean) => (copy: Dressed) => {
+      for (const r of copy.rails) r.noyee = noyee;
+    };
+    const { width } = v.parse(MapSchema, JSON.parse(JSON.stringify(map)));
+    const ballast = (edit: (copy: Dressed) => void): number => {
+      const { at } = converted(edit);
+      let n = 0;
+      for (let y = 0; y < 208; y++) for (let x = 0; x < width; x++) if (at(x, y) === 'voie') n++;
+      return n;
+    };
+    // Les sols « voie » qui restent sont ceux du tunnel et des arêtes, pas du ballast.
+    expect(ballast(rail(false)) - ballast(rail(true))).toBeGreaterThan(150);
   });
 
   it('sans trottoir demandé, la légende n’en ajoute pas', () => {

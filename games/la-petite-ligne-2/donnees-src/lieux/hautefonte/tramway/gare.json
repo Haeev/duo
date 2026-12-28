@@ -53,19 +53,19 @@
   "closed": null,
   "works": {
     "origin": "arret-gare",
-    "pourquoi": "Le fil descend sous l'arche de la rampe et remonte à 4,60 m dans la rue. Il tient par des consoles scellées dans les façades de l'est (l'atelier, le dépôt, l'immeuble du 4): aucun poteau sur le trottoir. Une barre rigide porte celui de la Rapide jusqu'au butoir.",
+    "pourquoi": "Le fil descend sous l'arche de la rampe et remonte à 4,60 m dans la rue. Il tient par des consoles scellées dans les façades de l'est (l'atelier, le dépôt, l'immeuble du 4): aucun poteau sur le trottoir. Une barre rigide porte celui de la Rapide jusqu'au butoir. Au sud, il passe le portail et continue avec la voie.",
     "wires": [
       [
         [-2.5, -9, 3.7],
         [-2.5, -3, 4.6],
-        [-2.5, 81.5, 4.6]
+        [-2.5, 120, 4.6]
       ],
       [
-        [-2.5, 15.75, 4.6],
-        [-2.26, 17.3, 4.6],
-        [-1.55, 18.69, 4.6],
-        [-0.44, 19.8, 4.6],
-        [0.95, 20.51, 4.3],
+        [-2.5, 14.75, 4.6],
+        [-2.21, 16.6, 4.6],
+        [-1.35, 18.28, 4.6],
+        [-0.03, 19.6, 4.6],
+        [1.65, 20.46, 4.3],
         [2.5, 20.75, 4.3],
         [3.5, 20.75, 4.3]
       ],
@@ -102,6 +102,18 @@
       [
         [-0.5, 74, 5.0],
         [-2.5, 74, 4.6]
+      ],
+      [
+        [-0.5, 86, 5.0],
+        [-2.5, 86, 4.6]
+      ],
+      [
+        [-0.5, 98, 5.0],
+        [-2.5, 98, 4.6]
+      ],
+      [
+        [-0.5, 110, 5.0],
+        [-2.5, 110, 4.6]
       ]
     ],
     "portals": [

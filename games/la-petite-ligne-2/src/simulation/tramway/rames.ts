@@ -25,6 +25,8 @@ export interface RamePose extends TrainPose {
   speed: number;
   /** Mètres depuis (ou avant) l'arrêt. */
   run: number;
+  /** À quai: secondes avant le départ (`Infinity` en marche). */
+  leavesIn: number;
 }
 
 /** Durée (s) pour faire `distance` en partant de l'arrêt: accélérer, puis tenir l'allure. */
@@ -147,6 +149,7 @@ export function poseRame(
   out.quay = quay;
   out.run = run;
   out.speed = out.moving ? Math.min(leg.cruise, line.speed.accel * since * spm) : 0;
+  out.leavesIn = out.moving ? Infinity : (visit.depart - minutes) * spm;
   out.open = out.moving ? 0 : doorsOf(visit, minutes);
   out.vehicles.length = line.consist.length;
   let behind = 0;
@@ -180,6 +183,7 @@ function freshRame(quay: TramQuay, visit: Visit): RamePose {
     open: 0,
     speed: 0,
     run: 0,
+    leavesIn: Infinity,
   };
 }
 

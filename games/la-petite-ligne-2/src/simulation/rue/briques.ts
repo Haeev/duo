@@ -153,7 +153,8 @@ export const STREET_BRICKS: BrickRegistry = {
     },
     use(sim, player, target) {
       // L'abri d'un arrêt suit l'horaire de sa ligne; ailleurs, celui de la fiche du meuble.
-      const at = tram.now()?.shelterPassage(sim, target.id) ?? nextPassage(target.params, sim.world.minutes);
+      const at =
+        tram.now()?.shelterPassage(sim, target.id) ?? nextPassage(target.params, sim.world.minutes);
       const waiting = (target.states.wait ??= [null, null]);
       waiting[player] = at;
       sim.touch('place');

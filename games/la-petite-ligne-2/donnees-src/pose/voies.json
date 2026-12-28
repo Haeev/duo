@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "dit": "Aucun meuble, arbre ni décor du dehors sur l'emprise d'une voie (outils/lieu/valider.ts). Demi-largeurs depuis l'axe, en mètres: la caisse la plus large et un peu d'air. Ce qui fait partie de la voie s'inscrit dans « permis », avec sa raison.",
+  "demi_largeur": {"train": 1.5, "tram": 1.3},
+  "permis": {
+    "butoir-de-voie": "il ferme le bout de la voie: c'est sa place",
+    "heurtoir": "il ferme le bout de la voie: c'est sa place",
+    "portail-du-tram": "ses vantaux ouverts laissent 3,3 m: la voie passe au milieu",
+    "wagon-oublie": "il est posé sur les rails de la voie de garage: c'est un wagon"
+  }
+}

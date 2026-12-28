@@ -5,7 +5,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type * as v from 'valibot';
+import * as v from 'valibot';
 import { EnsembleSchema, type Ensemble } from './ensembles.ts';
 import { mettreEnForme } from './format.ts';
 import { retoucher } from './retouche.ts';
@@ -188,6 +188,15 @@ export interface HabillageBatiment {
   readonly fumee: boolean;
 }
 
+/** L'emprise des voies ferrées et du tram, et ce qui a le droit d'y être (`donnees-src/pose/voies.json`). */
+export interface ReglesVoies {
+  /** Demi-largeur depuis l'axe (m). */
+  readonly train: number;
+  readonly tram: number;
+  /** Types de meubles admis sur une voie. */
+  readonly permis: ReadonlySet<string>;
+}
+
 /** Les données du jeu dont dépend la fabrication d'un lieu. */
 export interface Contexte {
   readonly meubles: ReadonlyMap<string, FicheMeuble>;
@@ -198,6 +207,8 @@ export interface Contexte {
    * (contexte de test): ces citations ne se contrôlent pas.
    */
   readonly habillages?: ReadonlyMap<string, HabillageBatiment>;
+  /** Absent (contexte de test): l'emprise des voies ne se contrôle pas. */
+  readonly voies?: ReglesVoies;
   /** Ensembles de meubles (`donnees-src/ensembles/<id>.json`), pour l'opération `poser-ensemble`. */
   readonly ensembles?: ReadonlyMap<string, Ensemble>;
   /**
@@ -266,6 +277,23 @@ function fichiersJson(dossier: string): string[] {
     : [];
 }
 
+const VoiesSchema = v.strictObject({
+  schema: v.literal(1),
+  dit: v.string(),
+  demi_largeur: v.strictObject({ train: v.number(), tram: v.number() }),
+  permis: v.record(v.string(), v.pipe(v.string(), v.minLength(10))),
+});
+
+/** Les règles d'emprise des voies; un paquet sans ce fichier n'en a pas. Lève `ErreurPlan`. */
+function chargerVoies(paquet: string): ReglesVoies | undefined {
+  const file = path.join(paquet, 'donnees-src', 'pose', 'voies.json');
+  if (!existsSync(file)) return undefined;
+  const lu = v.safeParse(VoiesSchema, lireJson(file, 'donnees-src/pose/voies.json'));
+  if (!lu.success)
+    throw new ErreurPlan(lu.issues.map((i) => `donnees-src/pose/voies.json: ${i.message}`));
+  return { ...lu.output.demi_largeur, permis: new Set(Object.keys(lu.output.permis)) };
+}
+
 export function chargerContexte(lieu: string, paquet: string = PAQUET): Contexte {
   const meubles = new Map<string, FicheMeuble>();
   const dossier = path.join(paquet, 'donnees', 'commun', 'meubles');
@@ -299,7 +327,9 @@ export function chargerContexte(lieu: string, paquet: string = PAQUET): Contexte
     });
   }
   const fichesBatiments = new Set(habillages.keys());
+  const voies = chargerVoies(paquet);
   return {
+    ...(voies === undefined ? {} : { voies }),
     meubles,
     fichesBatiments,
     habillages,

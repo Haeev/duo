@@ -40,16 +40,16 @@ export interface CrowdStats {
 
 /** Vue courante, en coordonnées de la carte: milieu et rayon (m). */
 export interface CrowdHold {
-  /** De combien (m) un passant recule le long de sa marche: il laisse passer une rame. */
-  lagOf(
-    id: number,
-    x: number,
-    y: number,
-    fx: number,
-    fy: number,
-    speed: number,
-    dt: number,
-  ): number;
+  /** Écrit dans `out` où montrer ce passant (il laisse passer une rame) et rend son retard (m). */
+  show(walker: CrowdWalker, dt: number, out: ShownWalker): number;
+}
+
+/** Où et comment un passant se montre: sa place, son regard, l'ampleur de son pas. */
+export interface ShownWalker {
+  x: number;
+  y: number;
+  yaw: number;
+  moving: number;
 }
 
 export interface CrowdView {
@@ -66,6 +66,7 @@ const YIELD_MEMORY = 240;
 export class CrowdLayer {
   readonly mesh: InstancedMesh;
   readonly stats: CrowdStats = { shown: 0, triangles: 0 };
+  private readonly shownAt: ShownWalker = { x: 0, y: 0, yaw: 0, moving: 1 };
   private readonly engine: NonNullable<ReturnType<typeof crowdSystem.now>>;
   private plan: CrowdPlan | null = null;
   private terraces: TerracePlan | null = null;
@@ -323,17 +324,22 @@ export class CrowdLayer {
       const target = sidestep(w, this.obstacles, obstacles, avoid, spacing);
       const side = approach(this.memory.previous(w.id), target, avoid.sideSpeed * dt);
       this.memory.keep(w.id, side);
-      const pace = (w.moving ?? 1) * w.speed;
-      const lag = hold === null ? 0 : hold.lagOf(w.id, w.x, w.y, w.fx, w.fy, pace, dt);
-      const x = w.x + w.nx * side - w.fx * lag;
-      const y = w.y + w.ny * side - w.fy * lag;
+      const { shownAt } = this;
+      if (hold === null) {
+        shownAt.x = w.x;
+        shownAt.y = w.y;
+        shownAt.yaw = w.yaw;
+        shownAt.moving = w.moving ?? 1;
+      } else hold.show(w, dt, shownAt);
+      const x = shownAt.x + w.nx * side;
+      const y = shownAt.y + w.ny * side;
       const shape = this.engine.mixHash(w.look ^ 0x5bd1e995);
       const wide = build.width[0] + ((shape & 255) / 255) * (build.width[1] - build.width[0]);
       const tall =
         build.height[0] + (((shape >>> 8) & 255) / 255) * (build.height[1] - build.height[0]);
       // Matrice colonne par colonne: rotation de `yaw` autour de y, corpulence, place au sol.
-      const c = Math.cos(w.yaw);
-      const s = Math.sin(w.yaw);
+      const c = Math.cos(shownAt.yaw);
+      const s = Math.sin(shownAt.yaw);
       const m = shown * 16;
       matrices[m] = c * wide;
       matrices[m + 1] = 0;
@@ -354,7 +360,7 @@ export class CrowdLayer {
       const k = shown * 4;
       steps[k] = w.cycle;
       // Ampleur du pas: 0 devant une vitrine ou à l'arrêt du tram, le pied d'appui au sol.
-      steps[k + 1] = w.moving ?? 1;
+      steps[k + 1] = shownAt.moving;
       steps[k + 2] = ((shape >>> 16) & 255) / 256 < this.look.hatShare ? 1 : 0;
       steps[k + 3] = sitting;
       looks[k] = palette.coats[w.look % palette.coats.length] ?? 0;

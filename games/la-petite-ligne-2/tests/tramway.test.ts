@@ -35,6 +35,9 @@ import { put } from './aides-noyau';
 import { HAUTEFONTE, owned, recall, resumed } from './aides-hautefonte';
 import { atDoor, byStop, inTown, putByStop, tramContent, until } from './aides-tram';
 
+/** Passage libre entre les vantaux ouverts du portail (m; fiche `portail-du-tram`). */
+const GATE_OPENING = 3.3;
+
 let content: Content;
 let place: PlaceContent;
 const line = (id: string): TramLineDef => {
@@ -174,6 +177,17 @@ describe('les rames visibles', () => {
           y0: b.rect.y,
           y1: b.rect.y + b.rect.h,
         });
+    // Le portail du tram: la rame passe entre ses vantaux ouverts, elle n'en touche aucun.
+    const gate = solids.findIndex((s) => s.id === 'ville-portail-tram');
+    const frame = solids[gate];
+    if (frame === undefined) throw new Error('portail du tram absent');
+    const middle = (frame.x0 + frame.x1) / 2;
+    solids.splice(
+      gate,
+      1,
+      { ...frame, id: 'vantail ouest', x1: middle - GATE_OPENING / 2 },
+      { ...frame, id: 'vantail est', x0: middle + GATE_OPENING / 2 },
+    );
     const hits = new Set<string>();
     const inside = (
       car: RamePose['vehicles'][number],
@@ -220,6 +234,7 @@ describe('la foule et les rames', () => {
     const rect = { minX: near.x, minY: near.y, maxX: far.x, maxY: far.y };
     const dt = 1 / 20;
     const perStep = (dt * 60) / content.settings.clock.secondsPerHour;
+    const shown = { x: 0, y: 0, yaw: 0, moving: 1 };
     const hits: string[] = [];
     let waited = 0;
     // Deux tours de grille: huit heures, puis dix-huit heures et la rentrée d'une rame au dépôt.
@@ -234,10 +249,8 @@ describe('la foule et les rames', () => {
         hold.begin(now);
         const n = crowdAtTime(plan, 5 * 1440 + minutes, rect, walkers);
         for (const w of walkers.slice(0, n)) {
-          const lag = hold.lagOf(w.id, w.x, w.y, w.fx, w.fy, (w.moving ?? 1) * w.speed, dt);
-          if (lag > 0.3) waited += 1;
-          const x = w.x - w.fx * lag;
-          const y = w.y - w.fy * lag;
+          if (hold.show(w, dt, shown) > 0.3) waited += 1;
+          const { x, y } = shown;
           for (const rame of now)
             for (const car of rame.vehicles) {
               const dx = x - car.x;
@@ -261,7 +274,11 @@ describe('la foule et les rames', () => {
 function board(sim: Sim, player: 0 | 1, door = 0): void {
   atDoor(sim, player, door);
   wait(sim, 0.1);
-  expect(aimOf(sim, player)).toMatchObject({ id: 'tram-ceinture-gare', verb: 'Monter', refusal: null });
+  expect(aimOf(sim, player)).toMatchObject({
+    id: 'tram-ceinture-gare',
+    verb: 'Monter',
+    refusal: null,
+  });
   const events = act(sim, player, { type: 'act' });
   expect(events).toContainEqual(expect.objectContaining({ type: 'tram_boarded', player }));
   expect(events).toContainEqual(expect.objectContaining({ type: 'tram_punched', player }));
@@ -571,7 +588,7 @@ describe('ce qui se lit', () => {
     expect(nextTram(sim, 0)?.lines).toEqual([{ name: 'la Ceinture', at: h(10, 24) }]);
     // Sous l'abri, on attend la rame qui se présente: elle repart à l'heure dite.
     expect(shelterPassage(sim, 'ville-abri-arret')).toBe(h(10, 16));
-    putByStop(sim, 0, 0.1, 5.5, 0);
+    putByStop(sim, 0, 1.1, 5.5, 0);
     wait(sim, 0.1);
     expect(aimOf(sim, 0)).toMatchObject({ id: 'arret-horaires', verb: 'Lire l’horaire' });
     expect(act(sim, 0, { type: 'act' })).toContainEqual({

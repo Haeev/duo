@@ -511,10 +511,98 @@
   {
    "id": "c5-plan",
    "type": "plan-du-cinquieme",
-   "x": 2.5,
+   "x": 32.5,
    "y": 5.5,
+   "rotation": 3,
+   "pourquoi": "le plan de l'étage, au mur est, au bout du couloir, à côté de l'horloge: on a compté les portes en venant, on compare; l'ancien mur était coupé par la caméra et le plan flottait"
+  },
+  {
+   "id": "c5-plaque-501",
+   "type": "plaque-501",
+   "x": 1.5,
+   "y": 0.5,
    "rotation": 0,
-   "pourquoi": "le plan de l'étage, à la sortie de l'escalier, adossé au mur du bureau 501 et tourné vers le couloir: on le lit avant de compter les portes"
+   "pourquoi": "le numéro 501 peint au mur du fond du bureau, lu du couloir par la porte ouverte: les portes se comptent"
+  },
+  {
+   "id": "c5-plaque-502",
+   "type": "plaque-502",
+   "x": 4.5,
+   "y": 0.5,
+   "rotation": 0,
+   "pourquoi": "le numéro 502 peint au mur du fond du bureau, lu du couloir par la porte ouverte: les portes se comptent"
+  },
+  {
+   "id": "c5-plaque-503",
+   "type": "plaque-503",
+   "x": 7.5,
+   "y": 0.5,
+   "rotation": 0,
+   "pourquoi": "le numéro 503 peint au mur du fond du bureau, lu du couloir par la porte ouverte: les portes se comptent"
+  },
+  {
+   "id": "c5-plaque-504",
+   "type": "plaque-504",
+   "x": 9.5,
+   "y": 0.5,
+   "rotation": 0,
+   "pourquoi": "le numéro 504 peint au mur du fond du bureau, lu du couloir par la porte ouverte: les portes se comptent"
+  },
+  {
+   "id": "c5-plaque-505",
+   "type": "plaque-505",
+   "x": 13.5,
+   "y": 0.5,
+   "rotation": 0,
+   "pourquoi": "le numéro 505 peint au mur du fond du bureau, lu du couloir par la porte ouverte: les portes se comptent"
+  },
+  {
+   "id": "c5-plaque-506",
+   "type": "plaque-506",
+   "x": 15.5,
+   "y": 0.5,
+   "rotation": 0,
+   "pourquoi": "le numéro 506 peint au mur du fond du bureau, lu du couloir par la porte ouverte: les portes se comptent"
+  },
+  {
+   "id": "c5-plaque-507",
+   "type": "plaque-507",
+   "x": 19.5,
+   "y": 0.5,
+   "rotation": 0,
+   "pourquoi": "le numéro 507 peint au mur du fond du bureau, lu du couloir par la porte ouverte: les portes se comptent"
+  },
+  {
+   "id": "c5-plaque-508",
+   "type": "plaque-508",
+   "x": 22.5,
+   "y": 0.5,
+   "rotation": 0,
+   "pourquoi": "le numéro 508 peint au mur du fond du bureau, lu du couloir par la porte ouverte: les portes se comptent"
+  },
+  {
+   "id": "c5-plaque-509",
+   "type": "plaque-509",
+   "x": 24.5,
+   "y": 0.5,
+   "rotation": 0,
+   "pourquoi": "le numéro 509 peint au mur du fond du bureau, lu du couloir par la porte ouverte: les portes se comptent"
+  },
+  {
+   "id": "c5-plaque-510",
+   "type": "plaque-510",
+   "x": 28.5,
+   "y": 0.5,
+   "rotation": 0,
+   "pourquoi": "le numéro 510 peint au mur du fond du bureau, lu du couloir par la porte ouverte: les portes se comptent"
+  },
+  {
+   "id": "c5-plaque-511",
+   "type": "plaque-511",
+   "x": 32.5,
+   "y": 3.5,
+   "rotation": 3,
+   "pourquoi": "le numéro 511 peint au mur du fond du bureau, lu du couloir par la porte ouverte: les portes se comptent"
   },
   {
    "id": "c5-502",
@@ -558,7 +646,7 @@
   }
  ],
  "jeu": {
-  "style": "aubrune"
+  "style": "administration"
  },
  "exceptions": [
   {

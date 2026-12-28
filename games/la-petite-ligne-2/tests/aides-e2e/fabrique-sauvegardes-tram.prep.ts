@@ -75,8 +75,8 @@ it('fabrique « tram-voyage », « tram-seul » et « tram-nuit »', () => {
 it('fabrique « tram-horaires »: devant le panneau, un rendez-vous donné', () => {
   const sim = inTown(content, h(16, 30));
   remember(contextOf(sim), 'rendez-vous.neuf-secondes.ouvert', true, 'duo');
-  putByStop(sim, 0, 0.1, 5.5, 0);
-  putByStop(sim, 1, 1.9, 5.5, Math.PI);
+  putByStop(sim, 0, 1.1, 5.5, 0);
+  putByStop(sim, 1, 0.6, 4.2, 0);
   wait(sim, 0.2);
   write('tram-horaires', sim.world);
 });
