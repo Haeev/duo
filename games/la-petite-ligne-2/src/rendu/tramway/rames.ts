@@ -450,6 +450,11 @@ export class TramLayer {
     ];
   }
 
+  /** L'heure des rames affichées, sans à-coups: `tramHour`, lissée comme leurs poses. */
+  get hour(): number {
+    return Math.max(this.minutes, this.lead ?? this.minutes);
+  }
+
   /** Avant les personnages: où sont les rames à cette image, et qui n'est pas à dessiner. */
   advance(dt: number, world: ReadonlyWorld): void {
     this.minutes = this.clock.advance(dt, world.minutes);

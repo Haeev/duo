@@ -8,7 +8,7 @@ import type { Sim } from '../src/simulation/noyau/pas';
 import { ramesNow, type TrainPose } from '../src/simulation/monde/trains';
 import { TRAMWAY } from '../src/simulation/tramway/reglages';
 import { boardOf } from '../src/simulation/tramway/lecture';
-import type { RamePose } from '../src/simulation/tramway/rames';
+import { type RamePose, tramHour } from '../src/simulation/tramway/rames';
 import { HOOKS } from '../src/simulation/quetes/crochets';
 import { queueScene } from '../src/simulation/scenes/lecteur';
 import { clockStands, sceneHolds } from '../src/simulation/scenes/tenue';
@@ -233,6 +233,8 @@ describe('l’horloge figée par une scène', () => {
           expect(run).toBeLessThan(1);
           break;
         }
+        // L'heure des rames est la sienne tant qu'elle roule.
+        expect(tramHour(sim.world.minutes, pauses(sim))).toBeCloseTo(rame.time, 6);
         const moved = Math.abs(rame.run - run);
         // À son allure: ce que dit sa vitesse, au dixième de seconde près.
         expect(moved, `à ${t.toFixed(1)} s`).toBeLessThan(

@@ -670,7 +670,10 @@ function fittingRoleA(sim: SimContext, scene: SceneDef): PlayerIndex {
   return score(1) > score(0) ? 1 : 0;
 }
 
-/** Déclencheurs de monde des scènes du lieu: heure, histoire, présence des deux. */
+/**
+ * Déclencheurs de monde des scènes du lieu: heure, histoire, présence des deux. Pendant un voyage en
+ * tram, celui qui vaut met sa scène en file: elle se joue à la descente, même s'il ne vaut plus.
+ */
 function checkTriggers(sim: SimContext, hooks: StoryHooks): void {
   const place = sim.content.places[sim.world.common.place];
   if (place === undefined) return;
@@ -697,7 +700,9 @@ function takeFromQueue(sim: SimContext, hooks: StoryHooks): void {
     if (def !== undefined && !ready) continue;
     story.queue = story.queue.filter((queued) => queued !== id);
     sim.touch('common');
-    if (def !== undefined && takeStage(sim, def, 0, hooks)) return;
+    if (def === undefined) continue;
+    // Déclenchée par le monde pendant un voyage: ses rôles vont à qui est déjà à sa place.
+    if (takeStage(sim, def, def.trigger === null ? 0 : fittingRoleA(sim, def), hooks)) return;
   }
 }
 
@@ -736,7 +741,7 @@ export function stepScenes(sim: SimContext, hooks: StoryHooks, checkNow: boolean
     mendTrains(sim);
     stepCalledTrain(sim);
     dropMissed(sim);
-    if (stageFree(sim)) checkTriggers(sim, hooks);
+    if (stageFree(sim) || someoneRiding(sim)) checkTriggers(sim, hooks);
     // Un départ demandé passe d'abord: une scène rangée le retiendrait jusqu'à ce qu'on y aille.
     if (story?.paused !== undefined && story.departure === undefined && !someoneRiding(sim)) {
       const back = returningScene(sim, (run) => sceneDef(sim, run));

@@ -486,6 +486,8 @@ describe('une scène fige l’heure pendant qu’une rame roule', () => {
         layer.advance(1 / 60, sim.world);
         const rame = rolling();
         if (rame === undefined || t < 3) continue;
+        // L'heure des rames, pour qui veut les éviter: celle de toute rame en marche.
+        expect(layer.hour).toBeCloseTo(rame.time, 6);
         if (last !== null && last.speed > 2) {
           const pace = ((rame.run - last.run) * 60) / rame.speed;
           slowest = Math.min(slowest, pace);
