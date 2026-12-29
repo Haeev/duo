@@ -10,6 +10,11 @@
       "equals": "fait"
     },
     {
+      "type": "remembered",
+      "key": "hautefonte.acte1.kiosque",
+      "equals": "fait"
+    },
+    {
       "type": "not",
       "condition": {
         "type": "remembered",

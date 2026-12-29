@@ -14,15 +14,15 @@ import type { AudioBus } from '@duo/sdk';
 import type { RandomSource } from '@duo/sdk/sim';
 import type { GameView } from '../../session';
 import type { GameEvent } from '../../simulation/noyau/evenements';
-import { activeEvents } from '../../simulation/monde/agenda';
-import { calendarOf } from '../../simulation/monde/calendrier';
+import { calendarOf, occursOn } from '../../simulation/monde/calendrier';
+import { evaluate } from '../../simulation/regles/conditions';
 import { dbToGain } from '../espace';
 import { generalVolumeOf } from '../general';
 import { choose, jingleForEvent, type MusicChoice, type MusicContext } from './choix';
 import { loadMusicSettings, saveMusicSettings, type MusicSettings } from './reglages';
 import { Pacer } from './rythme';
 import type { MusicTable } from './schemas';
-import { ZoneFollower, zoneIn } from './zones';
+import { areaIn, ZoneFollower } from './zones';
 
 export interface MusicHost {
   readonly context: BaseAudioContext;
@@ -36,7 +36,7 @@ export interface MusicOptions {
   /** Adresse servie d'un fichier sous `assets/commun/son/`, `null` s'il manque. */
   readonly assetUrl: (file: string) => string | null;
   readonly random: RandomSource;
-  readonly storage?: Storage | null;
+  readonly storage?: Pick<Storage, 'getItem' | 'setItem'> | null;
   readonly warn?: (message: string, data?: unknown) => void;
   /** Charge un fichier (tests: tampon fabriqué). Par défaut `fetch` puis décodage à `decodeRate`. */
   readonly load?: (url: string) => Promise<AudioBuffer>;
@@ -96,6 +96,9 @@ interface Loaded {
 interface Voice {
   readonly track: string;
   readonly gain: GainNode;
+  /** Départ sur l'horloge du contexte, et position dans la boucle à ce moment (s). */
+  readonly startedAt: number;
+  readonly from: number;
   readonly stems: ReadonlyMap<
     string,
     { readonly gain: GainNode; readonly source: AudioBufferSourceNode }
@@ -104,6 +107,10 @@ interface Voice {
 
 const OPEN_HZ = 20000;
 const REMOVED_DB = -60;
+/** Marge avant un départ (s): toutes les tiges partent au même instant. */
+const START_DELAY = 0.05;
+/** Un fondu de sortie est éteint après ce multiple de sa durée. */
+const RELEASE_STRETCH = 1.5;
 
 export function createMusicDirector(options: MusicOptions): MusicDirector {
   const { host, view, table, random } = options;
@@ -214,6 +221,11 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
   let active: Voice | null = null;
   const leaving: Voice[] = [];
   const starting = new Set<string>();
+  /** Morceaux d'ambiance quittés: où ils en étaient (des nombres: le son décodé peut partir). */
+  const left = new Map<
+    string,
+    Pick<Voice, 'startedAt' | 'from'> & { readonly at: number; readonly fade: number }
+  >();
   /**
    * Écoute d'un air du carnet: la voix (nulle pendant le décodage) et l'instant de fin, sur
    * l'horloge des images. Elle passe après le recul des jingles, avant le niveau du joueur, sans
@@ -229,10 +241,11 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
     loaded: Loaded,
     fadeSeconds: number,
     out: AudioNode = sum,
+    from = 0,
   ): Voice | null {
     const def = table.tracks[id];
     if (def === undefined) return null;
-    const t = ctx.currentTime + 0.05;
+    const t = ctx.currentTime + START_DELAY;
     const gain = ctx.createGain();
     gain.gain.setValueAtTime(0, t);
     gain.gain.setTargetAtTime(1, t, fadeSeconds / 3);
@@ -253,17 +266,44 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
       source.connect(stemGain);
       stemGain.connect(panner);
       panner.connect(gain);
-      source.start(t, timing.preroll);
+      source.start(t, timing.preroll + from);
       stems.set(role, { gain: stemGain, source });
     }
-    return { track: id, gain, stems };
+    return { track: id, gain, startedAt: t, from, stems };
+  }
+
+  /** Où reprendre ce morceau (s dans la boucle): où il en était, s'il a été quitté depuis peu. */
+  function resumeAt(id: string): number {
+    const last = left.get(id);
+    left.delete(id);
+    const seconds = table.tracks[id]?.seconds;
+    if (last === undefined || seconds === undefined) return 0;
+    const now = ctx.currentTime;
+    if (now - last.at > timing.resumeSeconds) return 0;
+    // Encore dans son fondu de sortie, il s'entend: on se cale sur lui, sans deux copies décalées.
+    const until = now - last.at < last.fade ? now + START_DELAY : last.at;
+    return (last.from + Math.max(0, until - last.startedAt)) % seconds;
+  }
+
+  /** Efface la voix d'ambiance; `keep`: elle reprendra où elle en est si elle revient bientôt. */
+  function leave(voice: Voice, seconds: number, keep: boolean): void {
+    const { startedAt, from } = voice;
+    if (keep)
+      left.set(voice.track, {
+        startedAt,
+        from,
+        at: ctx.currentTime,
+        fade: seconds * RELEASE_STRETCH,
+      });
+    else left.delete(voice.track);
+    release(voice, seconds);
   }
 
   function release(voice: Voice, seconds: number): void {
     const t = ctx.currentTime;
     voice.gain.gain.cancelScheduledValues(t);
     voice.gain.gain.setTargetAtTime(0, t, seconds / 3);
-    for (const { source } of voice.stems.values()) source.stop(t + seconds * 1.5);
+    for (const { source } of voice.stems.values()) source.stop(t + seconds * RELEASE_STRETCH);
     leaving.push(voice);
     const source = voice.stems.values().next().value?.source;
     if (source === undefined) return;
@@ -339,12 +379,15 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
   let quiet = false;
   let tickClock = 0;
 
-  const follower = new ZoneFollower(timing.zoneHoldSeconds);
+  const follower = new ZoneFollower(timing.zoneHoldSeconds, timing.doorHoldSeconds);
 
   /** Zone du joueur de cette machine, du nom que la table lui donne. */
   function zoneNow(dt: number, place: string, at: { x: number; y: number } | null): string | null {
-    const id = at === null ? null : zoneIn(view.content.places[place]?.map.zones, at.x, at.y);
-    return follower.update(dt, place, id === null ? null : (table.zones[place]?.[id] ?? null));
+    const here = view.content.places[place];
+    const { id, indoor } =
+      at === null || here === undefined ? { id: null, indoor: false } : areaIn(here, at.x, at.y);
+    const zone = id === null ? null : (table.zones[place]?.[id] ?? null);
+    return follower.update(dt, place, { zone, indoor });
   }
 
   function contextNow(dt: number): MusicContext | null {
@@ -361,7 +404,19 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
       phase: world.common.phase,
       scene: world.common.story?.scene?.id ?? null,
       // Lus dans l'état, jamais retenus des annonces: une reprise ou un invité qui rejoint n'en a pas.
-      events: activeEvents({ world, content: view.content }).map((e) => e.id),
+      // Commencé, un événement dure jusqu'à son heure de fin, même si la scène vécue a retiré une
+      // de ses conditions (la première veillée).
+      events: (view.content.time.events[world.common.place] ?? [])
+        .filter(
+          (event) =>
+            occursOn(view.content, event, world.common.day) &&
+            evaluate(
+              { world, content: view.content, actor: null },
+              { type: 'event_is', events: [event.id], when: 'on' },
+            ),
+        )
+        .map((event) => event.id),
+      own: view.content.places[world.common.place]?.def.music ?? null,
     };
   }
 
@@ -395,7 +450,7 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
   function follow(wanted: string | null): void {
     if (wanted === null) {
       if (active !== null) {
-        release(active, timing.fadeSeconds);
+        leave(active, timing.fadeSeconds, !quiet);
         active = null;
       }
       return;
@@ -409,9 +464,9 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
       if (pacerTrackNow() !== wanted) return;
       const previous = active;
       const seconds = previous === null ? timing.fadeSeconds : timing.crossfadeSeconds;
-      const voice = startVoice(wanted, loaded, seconds);
+      const voice = startVoice(wanted, loaded, seconds, sum, resumeAt(wanted));
       if (voice === null) return;
-      if (previous !== null) release(previous, seconds);
+      if (previous !== null) leave(previous, seconds, true);
       active = voice;
       stemTargets(voice, lastChoice);
       evict();
@@ -427,7 +482,7 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
     if (disposed || def === undefined) return false;
     stopListening(false);
     if (active !== null) {
-      release(active, listenFade);
+      leave(active, listenFade, true);
       active = null;
     }
     const mine = { track: trackId, voice: null as Voice | null, endsAt: Infinity };
@@ -495,7 +550,7 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
       hushed = on;
       if (!on) follow(pacerTrackNow());
       else if (active !== null) {
-        release(active, listenFade);
+        leave(active, listenFade, true);
         active = null;
       }
     },

@@ -425,6 +425,7 @@ export function createKitchen(
       case 'tram_moved':
       case 'tram_boarded':
       case 'tram_punched':
+      case 'tram_sight':
       case 'tram_alighted':
       case 'tram_board_read':
       case 'tram_hurry':

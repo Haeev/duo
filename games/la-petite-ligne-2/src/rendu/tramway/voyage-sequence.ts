@@ -6,9 +6,23 @@
  */
 import type { RideCast } from './equipage';
 import type { Scenery } from '../../donnees/schemas/tramway';
+import {
+  legDistance,
+  rideMotion,
+  type RideMotion,
+  sceneryRow,
+  smooth,
+} from '../../simulation/tramway/parcours';
 import { RIDE_SETTINGS, type RideSettings } from './voyage-reglages';
 
-export type { Scenery };
+export { legDistance, rideMotion };
+export type { RideMotion, Scenery };
+
+/** Un arrêt vu du tram: le décor de son quartier, et le nom écrit sur ses plaques. */
+export interface StopLook {
+  readonly scenery: Scenery;
+  readonly name: string;
+}
 
 export interface RideMoment {
   /** Clé stable du tronçon (ligne, service, rang). */
@@ -23,6 +37,10 @@ export interface RideMoment {
   doorsOpen: boolean;
   /** Nom de l'arrêt où l'on arrive. */
   stopName: string;
+  /** L'arrêt quitté, puis l'arrêt atteint; absent: deux fois `stopName`, dans une rue. */
+  ends?: readonly [StopLook, StopLook];
+  /** On croise la rame d'en face sur l'ouvrage du tronçon. */
+  crosses?: boolean;
   seed: number;
   aboard: readonly [boolean, boolean];
   /** Qui est à bord avec eux; absent: la scène garde les siens (démonstration, tests). */
@@ -48,70 +66,9 @@ export function legSeed(leg: string, seed: number): number {
   return h;
 }
 
-function clamp01(value: number): number {
-  return Math.min(1, Math.max(0, value));
-}
-
-function smooth(value: number): number {
-  const t = clamp01(value);
-  return t * t * (3 - 2 * t);
-}
-
 /** Reste positif d'une division (les décors défilent aussi pour des abscisses négatives). */
 export function wrap(value: number, period: number): number {
   return value - Math.floor(value / period) * period;
-}
-
-/** Durée d'une rampe (s): celle voulue, bornée à une part d'un tronçon très court. */
-function ramp(wanted: number, seconds: number, s: RideSettings): number {
-  return Math.min(wanted, seconds * s.motion.maxRampShare);
-}
-
-/** Longueur du tronçon (m): la croisière visée, arrondie au pas qui raccorde deux tronçons. */
-export function legDistance(seconds: number, s: RideSettings = RIDE_SETTINGS): number {
-  const start = ramp(s.motion.startSeconds, seconds, s);
-  const brake = ramp(s.motion.brakeSeconds, seconds, s);
-  const wanted = s.motion.cruise * (seconds - (start + brake) / 2);
-  return Math.max(2, Math.round(wanted / s.motion.distanceStep)) * s.motion.distanceStep;
-}
-
-/** Surface sous une rampe douce de durée 1, de 0 à `u`: la distance d'un démarrage. */
-function rampArea(u: number): number {
-  return u * u * u - (u * u * u * u) / 2;
-}
-
-/** Mouvement à un instant: distance parcourue (m) et vitesse (m/s). */
-export interface RideMotion {
-  distance: number;
-  speed: number;
-}
-
-/** Démarrage doux, croisière, freinage doux: position et vitesse à `progress`, sans allocation. */
-export function rideMotion(
-  progress: number,
-  seconds: number,
-  out: RideMotion,
-  s: RideSettings = RIDE_SETTINGS,
-): RideMotion {
-  const total = Math.max(1, seconds);
-  const p = clamp01(progress);
-  const length = legDistance(total, s);
-  const start = ramp(s.motion.startSeconds, total, s);
-  const brake = ramp(s.motion.brakeSeconds, total, s);
-  const top = length / (total - (start + brake) / 2);
-  const t = p * total;
-  const left = total - t;
-  if (t < start) {
-    out.distance = top * start * rampArea(t / start);
-    out.speed = top * smooth(t / start);
-  } else if (left < brake) {
-    out.distance = length - top * brake * rampArea(left / brake);
-    out.speed = top * smooth(left / brake);
-  } else {
-    out.distance = top * (t - start / 2);
-    out.speed = top;
-  }
-  return out;
 }
 
 /** Vitesse d'un plan lointain, en part de celle de la rame: un nombre entier de périodes par tronçon. */
@@ -128,57 +85,97 @@ export interface RideChunk {
   variant: number;
 }
 
+/** Ce qui roule à côté de la rame: où elle le croise (m), sa file (z), sa vitesse signée (m/s). */
+export interface RideTraffic {
+  readonly kind: 'fiacre' | 'charrette' | 'rame';
+  readonly at: number;
+  readonly z: number;
+  readonly pace: number;
+}
+
 /** La ville d'un tronçon. Le morceau 0 est centré sur l'arrêt de départ, `last` sur celui d'arrivée. */
 export interface RidePlan {
   readonly distance: number;
   readonly last: number;
   readonly chunks: readonly RideChunk[];
+  /** Les abords des deux arrêts, hors du tronçon. */
+  readonly before: RideChunk;
+  readonly after: RideChunk;
   /** Milieu du décor de la tour (m depuis le départ), `null` si elle ne se voit pas. */
   readonly tower: number | null;
+  readonly traffic: readonly RideTraffic[];
 }
+
+type PlannedLeg = Pick<RideMoment, 'leg' | 'seed' | 'seconds' | 'scenery' | 'ends' | 'crosses'>;
 
 /** Tire la ville d'un tronçon (une fois, au changement de tronçon). */
-export function planRide(
-  moment: Pick<RideMoment, 'leg' | 'seed' | 'seconds' | 'scenery'>,
-  s: RideSettings = RIDE_SETTINGS,
-): RidePlan {
+export function planRide(moment: PlannedLeg, s: RideSettings = RIDE_SETTINGS): RidePlan {
   const size = s.chunk.length;
-  const distance = legDistance(moment.seconds, s);
-  const last = Math.round(distance / size);
+  const distance = legDistance(moment.seconds, s.motion);
   const random = seeded(legSeed(moment.leg, moment.seed));
   const first = Math.floor(random() * 64);
-  const scenery = moment.scenery.length === 0 ? (['rue'] as const) : moment.scenery;
-  // Entre les deux zones d'arrêt (trois morceaux chacune), les décors se partagent la route.
-  const free = last - 3;
-  const chunks: RideChunk[] = [];
-  for (let i = 0; i <= last; i += 1) {
-    if (i <= 1) chunks.push({ scenery: 'rue', stop: i === 0 ? 0 : 1, variant: 0 });
-    else if (i >= last - 1) chunks.push({ scenery: 'rue', stop: i === last ? 0 : -1, variant: 0 });
-    else {
-      const rank = Math.min(
-        scenery.length - 1,
-        Math.floor(((i - 2) * scenery.length) / Math.max(1, free)),
-      );
-      chunks.push({ scenery: scenery[rank] ?? 'rue', stop: null, variant: first + i });
-    }
-  }
-  let from = -1;
-  let to = -1;
-  chunks.forEach((chunk, i) => {
-    if (chunk.scenery !== 'tour') return;
-    if (from < 0) from = i;
-    to = i;
+  const [from, to] = [moment.ends?.[0].scenery ?? 'rue', moment.ends?.[1].scenery ?? 'rue'];
+  const row = sceneryRow(
+    { seconds: moment.seconds, scenery: moment.scenery, ends: [from, to] },
+    s.motion,
+  );
+  const last = row.length - 1;
+  const chunks = row.map((scenery, i): RideChunk => {
+    if (i <= 1) return { scenery, stop: i === 0 ? 0 : 1, variant: 0 };
+    if (i >= last - 1) return { scenery, stop: i === last ? 0 : -1, variant: 0 };
+    return { scenery, stop: null, variant: first + i };
   });
-  return { distance, last, chunks, tower: from < 0 ? null : ((from + to) / 2) * size };
+  // Au bout d'un tronçon, la tour est toujours au droit de l'arrêt: elle ne saute pas au suivant.
+  const seen = row.flatMap((scenery, i) => (scenery === 'tour' ? [i] : []));
+  const middle = ((seen[0] ?? 0) + (seen[seen.length - 1] ?? 0)) / 2;
+  const tower = to === 'tour' ? last : from === 'tour' ? 0 : seen.length > 0 ? middle : null;
+  return {
+    distance,
+    last,
+    chunks,
+    before: { scenery: from, stop: -1, variant: 0 },
+    after: { scenery: to, stop: 1, variant: 0 },
+    tower: tower === null ? null : tower * size,
+    traffic: trafficOf(chunks, moment.crosses === true, first, s),
+  };
 }
 
-const BEFORE: RideChunk = { scenery: 'rue', stop: -1, variant: 0 };
-const AFTER: RideChunk = { scenery: 'rue', stop: 1, variant: 0 };
+/**
+ * La circulation d'un tronçon. Chaque attelage croise la rame au milieu d'une rue dont les deux
+ * voisines sont aussi des rues: tant qu'on le voit, il n'atteint jamais le bord d'un ouvrage. La
+ * rame d'en face passe au milieu du premier ouvrage de fer.
+ */
+function trafficOf(
+  chunks: readonly RideChunk[],
+  crosses: boolean,
+  first: number,
+  s: RideSettings,
+): RideTraffic[] {
+  const size = s.chunk.length;
+  const t = s.traffic;
+  const traffic: RideTraffic[] = [];
+  chunks.forEach((chunk, i) => {
+    const around = [chunks[i - 1], chunk, chunks[i + 1]];
+    if (chunk.stop !== null || !around.every((c) => c !== undefined && walkable(c))) return;
+    const lane = t.lanes[(first + i) % t.lanes.length] ?? t.lanes[0];
+    const kind = (first + i) % 2 === 0 ? 'fiacre' : 'charrette';
+    traffic.push({ kind, at: i * size, z: lane.z, pace: lane.pace });
+  });
+  const iron = chunks.flatMap((c, i) =>
+    c.scenery === 'viaduc' || c.scenery === 'pont' ? [{ i, scenery: c.scenery }] : [],
+  );
+  const span = iron.filter((c) => c.scenery === iron[0]?.scenery).map((c) => c.i);
+  if (crosses && span.length > 0) {
+    const middle = ((span[0] ?? 0) + (span[span.length - 1] ?? 0)) / 2;
+    traffic.push({ kind: 'rame', at: middle * size, z: s.street.secondTrack, pace: t.tram });
+  }
+  return traffic;
+}
 
 /** Morceau de rang `index`, y compris hors du tronçon (les abords des deux arrêts). */
 export function chunkAt(plan: RidePlan, index: number): RideChunk {
-  if (index < 0) return BEFORE;
-  return plan.chunks[index] ?? AFTER;
+  if (index < 0) return plan.before;
+  return plan.chunks[index] ?? plan.after;
 }
 
 /** Morceau sous l'abscisse `along` (m depuis le départ). */

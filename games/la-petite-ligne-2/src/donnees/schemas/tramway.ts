@@ -36,6 +36,7 @@ export const SCENERY = [
   'tunnel',
   'jardins',
   'tour',
+  'arcades',
 ] as const;
 export type Scenery = (typeof SCENERY)[number];
 
@@ -50,6 +51,8 @@ const SaidSchema = v.union([
     scenery: v.exactOptional(v.picklist(SCENERY)),
     from: v.exactOptional(Minute),
     to: v.exactOptional(Minute),
+    /** Dite seulement quand il pleut. */
+    rain: v.exactOptional(v.literal(true)),
   }),
 ]);
 export type Said = v.InferOutput<typeof SaidSchema>;
@@ -69,6 +72,10 @@ const CallSchema = v.strictObject({
       scenery: v.pipe(v.array(v.picklist(SCENERY)), v.minLength(1), v.maxLength(4)),
       /** Phrases des voyageurs, tirées au fil du trajet. */
       riders: Lines,
+      /** Un détail à voir par la vitre: noté à l'Indicateur du carnet la première fois. */
+      sight: v.exactOptional(TextSchema),
+      /** On croise une rame sur l'autre voie du pont ou du viaduc; absent: elle est à sens unique. */
+      crosses: v.exactOptional(v.literal(true)),
     }),
   ),
 });
@@ -94,6 +101,8 @@ const CrewSchema = v.strictObject({
   from: Minute,
   to: v.pipe(IntSchema, v.minValue(1), v.maxValue(1440)),
   name: LabelSchema,
+  /** Une personne par rame (rang dans le `cycle` de la ligne): jamais la même dans deux rames. */
+  names: v.exactOptional(v.pipe(v.array(LabelSchema), v.minLength(1), v.maxLength(24))),
   villager: v.nullable(IdSchema),
   /** Elle ne conduit que la rame qui porte son numéro (`numbered` de la ligne): une seule à la fois. */
   numbered: v.exactOptional(v.literal(true)),
@@ -236,6 +245,8 @@ export const TramStopSchema = v.strictObject({
   /** Nom peint sur la plaque: « Gare ». */
   name: LabelSchema,
   district: LabelSchema,
+  /** Ce qu'on voit du quartier en y arrivant (scène du voyage); absent: une rue. */
+  scenery: v.exactOptional(v.picklist(SCENERY)),
   /** `null`: à l'horaire, mais son quartier n'est pas dans la carte. */
   platform: v.nullable(
     v.strictObject({

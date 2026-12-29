@@ -344,6 +344,8 @@ function updatePresence(
       else if (
         state.presence !== 'leaving' &&
         !aboard &&
+        // Une scène se joue: sa phrase tomberait par-dessus une réplique.
+        (sim.world.common.story?.scene ?? null) === null &&
         Math.hypot(sim.world.players[p].body.x - body.x, sim.world.players[p].body.y - body.y) <=
           VILLAGERS.farewellRadius
       )

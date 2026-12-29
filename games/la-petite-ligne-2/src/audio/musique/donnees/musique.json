@@ -1,5 +1,4 @@
 {
-  "plannedPlaces": ["aubrune"],
   "timing": {
     "decodeRate": 24000,
     "preroll": 1,
@@ -7,7 +6,9 @@
     "fadeSeconds": 4,
     "listenFadeSeconds": 0.8,
     "arrivalHoldSeconds": 5,
-    "zoneHoldSeconds": 3,
+    "zoneHoldSeconds": 18,
+    "doorHoldSeconds": 2,
+    "resumeSeconds": 180,
     "jingleCooldownSeconds": 2,
     "otherPlayerDb": -3,
     "residentTracks": 1,
@@ -211,7 +212,7 @@
   "rules": [
     {
       "id": "sonnerie-mystere",
-      "when": { "scenes": ["sonnerie"] },
+      "when": { "scenes": ["la-sonnerie-de-5h12", "sonnerie"] },
       "play": "mystere",
       "pacing": "steady"
     },
@@ -358,6 +359,7 @@
       "pacing": "rare"
     }
   ],
+  "placeMusic": { "nightBands": ["nuit"], "pacing": "normal" },
   "modifiers": [
     {
       "id": "temps-couvert",
