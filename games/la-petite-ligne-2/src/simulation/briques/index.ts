@@ -10,7 +10,6 @@ import type { Stack } from '../../etat/joueur';
 import { exhaustedActionRefusal } from '../besoins/blocage';
 import { eatFrom, heldMeal } from '../besoins/manger';
 import { isObjectAbsent } from '../lieux/presents';
-import { SIM_HZ } from '../noyau/constantes';
 import { startGesture } from '../noyau/gestes';
 import { findProp, footprintOf, type PropInstance } from '../noyau/obstacles';
 import { takeDesk } from '../rapprochements/index';
@@ -19,6 +18,7 @@ import { refuseVehicle, useVehicle } from '../vehicules/cible';
 import { tram } from '../tramway/porte';
 import { isAboard } from '../tramway/places';
 import type { GameSystem, SimContext } from '../noyau/systemes';
+import { judgePress, noteGroundPicked, noteGroundTaken } from './appui';
 import { sleepThroughNight } from './dormir';
 import { gestureOf, gestureTicks } from './geste';
 import { postureOf } from './postures';
@@ -49,41 +49,6 @@ function pendingOf(world: object): [Pending | null, Pending | null] {
 }
 
 const PLAYERS: readonly PlayerIndex[] = [0, 1];
-
-/** Prise d'un objet au sol qu'un joueur visait, par lui ou par l'autre: le pas, et ce qu'il vise depuis. */
-interface Taken {
-  readonly tick: number;
-  readonly next: string | null;
-}
-const taken = new WeakMap<object, [Taken | null, Taken | null]>();
-
-function takenOf(world: object): [Taken | null, Taken | null] {
-  let both = taken.get(world);
-  if (both === undefined) {
-    both = [null, null];
-    taken.set(world, both);
-  }
-  return both;
-}
-
-/**
- * Appui parti pour un objet au sol qui vient de disparaître: il ne sert à rien d'autre. `gone`: l'écran
- * montrait encore l'objet; `late`: il montre depuis moins de `pickGraceSeconds` ce que la prise a
- * découvert (`aim`), le doigt était déjà parti. Une cible venue autrement (on s'est tourné vers un
- * habitant) n'est pas retenue. `shown`: le pas que l'écran du joueur montrait à l'appui.
- */
-function pressForGround(
-  sim: SimContext,
-  player: PlayerIndex,
-  shown: number,
-  aim: string | null,
-): 'gone' | 'late' | null {
-  const last = takenOf(sim.world)[player];
-  if (last === null) return null;
-  if (shown < last.tick) return 'gone';
-  const grace = sim.content.settings.gestures.pickGraceSeconds * SIM_HZ;
-  return shown < last.tick + grace && aim === last.next ? 'late' : null;
-}
 
 /** Le meuble de cet identifiant et sa brique, avec l'état modifiable de ses briques. */
 function propBrick(
@@ -251,7 +216,10 @@ function finishGestures(sim: SimContext): [boolean, boolean] {
     if (mine === null) continue;
     perform(sim, player, mine.kind, mine.id, mine.action, mine.clip);
     // Ramassage partiel ou refusé: l'objet est toujours là, rien n'a disparu.
-    if (mine.kind === 'ground' && isGroundGone(sim, mine.id)) justTook[player] = true;
+    if (mine.kind === 'ground' && isGroundGone(sim, mine.id)) {
+      justTook[player] = true;
+      noteGroundPicked(sim, player, mine.id);
+    }
   }
   return justTook;
 }
@@ -262,7 +230,7 @@ function updateAims(sim: SimContext, justTook: readonly [boolean, boolean]): voi
     const actor = sim.world.players[player];
     const aim = aimOf(sim, player)?.id ?? null;
     if (justTook[player] || (actor.aim !== null && isGroundGone(sim, actor.aim)))
-      takenOf(sim.world)[player] = { tick: sim.world.tick, next: aim };
+      noteGroundTaken(sim, player, aim);
     if (aim === actor.aim) continue;
     actor.aim = aim;
     sim.touch('players');
@@ -275,21 +243,19 @@ export const brickSystem: GameSystem = {
     if (intent.type === 'act') {
       // À bord, la visée ne garde que le poteau du quai (pour redescendre): `aimOf` filtre.
       const aboard = sim.world.common.travel?.boarded[player] === true;
-      const aim = aimOf(sim, player);
+      const seen = aimOf(sim, player);
       // Couché, une seule action: le réveil de son lit, sans se relever ni se tourner.
-      if (aim?.action === 'alarm') {
-        perform(sim, player, aim.kind, aim.id, aim.action, null);
+      if (seen?.action === 'alarm') {
+        perform(sim, player, seen.kind, seen.id, seen.action, null);
         return;
       }
       if (!aboard && !canAct(sim, player)) return;
-      const press = pressForGround(sim, player, intent.tick ?? sim.world.tick, aim?.id ?? null);
-      if (press !== null && aim?.kind !== 'ground') {
-        // En retard: l'écran montre déjà la cible suivante, sa bulle clignote et le prochain appui agit.
-        // En retard et sans rien de découvert: aucune bulle à montrer, donc ni refus ni son.
-        if (press === 'gone' || aim !== null)
-          sim.emit({ type: 'refused', player, reason: press, target: aim?.id ?? null });
+      const verdict = judgePress(sim, player, { shown: intent.tick ?? sim.world.tick }, seen);
+      if (!verdict.act) {
+        if (verdict.refusal !== null) sim.emit({ type: 'refused', player, ...verdict.refusal });
         return;
       }
+      const { aim } = verdict;
       // Sans cible: un plat en main se mange (cahier 5, CA-09). Le reste (filet, appareil) revient
       // aux autres systèmes.
       if (aim === null) {
