@@ -70,3 +70,5 @@ Quand l'heure se met à filer (8 fois l'allure), l'heure affichée met un instan
 - La Rapide roule mais reste fermée: rien ne donne encore les visas complets, donc le badge.
 - Jo ne parle à quai qu'entre 14 h et 15 h, et remercie le lendemain.
 - Foule: elle monte à une rame toutes les 6 minutes (`tests/foule-ville.test.ts`), l'horaire en donne une toutes les 12: une fois sur deux, elle attend.
+- Horaire: une rame de plus à 22 h 30 (décision de la conversation maître, 2026-12-29); l'avis des Tramways la dit aussi.
+- Tant que Port, Arcades et Hauteurs sont fermés, la Ceinture s'annonce comme une promenade (durée et prix avant de payer); chaque tronçon a un détail à voir par la vitre, noté à l'Indicateur.

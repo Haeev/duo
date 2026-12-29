@@ -2,7 +2,7 @@
   "schema": 1,
   "kind": "ligne-de-tram",
   "id": "ceinture",
-  "pourquoi": "Le tour de la ville, à sens unique (03, section 3): dix minutes par quartier, une rame toutes les douze minutes de 6 h à 22 h, puis la dernière à 23 h. Quatre rames tournent; la nuit elles dorment au dépôt, en face de l'arrêt. Au dépôt, 4 m/s (`speed.depot`): à 3, celle de 6 h 24 sortirait de la halle 2 dans la rame partie à 6 h 12.",
+  "pourquoi": "Le tour de la ville, à sens unique (03, section 3): dix minutes par quartier, une rame toutes les douze minutes de 6 h à 22 h, puis à 22 h 30 (une métropole n'attend pas une heure) et la dernière à 23 h. Quatre rames tournent; la nuit elles dorment au dépôt, en face de l'arrêt. Au dépôt, 4 m/s (`speed.depot`): à 3, celle de 6 h 24 sortirait de la halle 2 dans la rame partie à 6 h 12.",
   "name": "la Ceinture",
   "letter": "A",
   "color": "#2F6B4F",
