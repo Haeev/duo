@@ -17,8 +17,10 @@ import { MEMBERS } from './aides';
 import { put } from './aides-noyau';
 import { createVirtualLink, memoryLog } from './aides-reseau';
 import { aubruneAt, aubruneContent } from './aides-suites-aubrune';
+import { stationOnly } from './aides-scenes';
 
-const content = aubruneContent();
+// Les deux joueurs restent à moins de 45 m de la gare: le reste du bourg est retiré.
+const content = stationOnly(aubruneContent());
 
 function calme(sim: Sim): void {
   const { story } = sim.world.common;
