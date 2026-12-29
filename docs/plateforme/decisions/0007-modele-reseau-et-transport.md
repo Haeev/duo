@@ -128,7 +128,7 @@ Essais jetables du 2026-10-30 (`reseau.md`, section 20): deux espaces de noms r�
 - À la formation du duo (ADR 0009), échange X25519 sur la liaison, clé dérivée par HKDF-SHA256 (sel: identifiant du duo). À chaque connexion, preuve HMAC-SHA256 de chaque côté sur les deux nonces et les deux identifiants de machine, comparée en temps constant; la reprise et la connexion de transfert sont couvertes par la même clé.
 - Une liaison non appairée (première rencontre, rattachement d'une machine réinstallée) ne porte que présence, versions, formation et rattachement.
 - Clé et adresses retenues dans `<userData>/reseau.json`, propre à la machine, jamais répliqué.
-- Pas de chiffrement en version 1. Les paquets de jeux restent protégés par leur signature (ADR 0010).
+- Pas de chiffrement en version 1 (point à remplacer par l'amendement en fin de page, s'il est accepté). Les paquets de jeux restent protégés par leur signature (ADR 0010).
 
 ## Conséquences
 
@@ -147,3 +147,21 @@ Essais jetables du 2026-10-30 (`reseau.md`, section 20): deux espaces de noms r�
 - Pause affichée en moins de 500 ms avec R1 quand le message de pause lui-même se perd (CA-PF-035): à mesurer au banc; parade prête (trois petits battements après un message de pause).
 - Battements d'un Duo caché sous macOS (App Nap), au repos et pendant une invitation (ADR 0008).
 - Retard de la boucle d'événements du principal sur le PC de référence pendant une écriture de sauvegarde (ADR 0003, 0009).
+
+## Amendement du 2026-12-29: trames scellées (proposé, à valider avant tout code)
+
+**Défaut (HP02).** La preuve ne protège que l'ouverture. Un appareil du réseau qui s'annonce au nom de B reçoit l'appel de A, ouvre une connexion vers le vrai B et recopie les trames: les preuves sont bonnes des deux côtés, aucune fenêtre ne s'ouvre, puis il lit tout et peut remplacer un message. Pendant un rattachement, il recopie de même l'échange du code, qui concorde.
+
+**Décision proposée.** Dès que les deux Duo savent le faire, tout ce qui suit `welcome` (`auth` et `ready` compris) voyage chiffré et authentifié. Le relais ne transporte plus que des octets qu'il ne peut ni lire ni changer; il peut seulement couper.
+
+1. **Clés.** Deux clés par connexion, une par sens: HKDF-SHA256 de la clé du duo (ou de la clé neuve, pendant une formation ou un rattachement), sel égal au SHA-256 des trames `hello` et `welcome` telles qu'elles ont circulé, informations `duo/sceau/1/appelant` et `duo/sceau/1/appele`. Les deux tirages y sont, donc deux connexions n'ont jamais la même clé. Tout le reste de l'ouverture y est aussi (reprise, versions, joueurs): une trame retouchée en route donne des clés différentes.
+2. **Trames.** AES-256-GCM (`node:crypto`, aucune dépendance), numéro unique égal au rang de la trame dans son sens, à partir de zéro et jamais transmis: WebSocket garde l'ordre, donc une trame rejouée, retirée ou déplacée ne se déchiffre pas. Une trame scellée est binaire: un octet dit texte ou binaire, dans la partie chiffrée, puis le contenu et 16 octets de contrôle. Coût: 17 octets par trame; le plafond de 128 Kio s'entend avant scellement.
+3. **Échec.** Une trame qui ne s'ouvre pas ferme la connexion aussitôt, sans rien livrer. `auth` et `ready` étant scellés, une ouverture retouchée échoue avant qu'une liaison ne soit installée ou reprise. La liaison se reprend ensuite comme après une coupure; la réémission garde les messages en clair en mémoire et les scelle avec la clé de la nouvelle connexion.
+4. **Capacité annoncée, sans retour en arrière possible.** Un champ à part ne suffirait pas: face à un Duo 0.4, la preuve doit garder sa forme d'avant, et un relais pourrait donc retirer ce champ dans les deux sens pour que chacun croie parler à un Duo 0.4. La capacité s'annonce dans le tirage lui-même (`nonce` de `hello` et de `welcome`): ses 4 derniers octets sur 16 valent une marque fixe, les 12 autres restent tirés au hasard. Duo 0.4 y voit un tirage ordinaire, et la preuve, inchangée, le couvre déjà. Marque des deux côtés: trames scellées, obligatoires. Marque d'un seul côté: ancien format. Un relais qui touche à la marque fausse les deux preuves.
+5. **Où dans le code.** Une enveloppe de l'interface `Connection` (`seal.ts`), posée par la poignée de main après `welcome`. `Link`, la reprise, les messages et les jeux ne changent pas; la future connexion de transfert prendra la même enveloppe. Numéro de protocole inchangé.
+
+**Ce que cela ne couvre pas** (à dire dans `reseau.md`, 6.3 et 15): un partenaire resté en 0.4 (ancien comportement: un relais lit et réécrit le salon et le jeu; les sauvegardes et l'historique ne se partagent pas avec lui); la toute première rencontre, sans fenêtre, où un appareil placé entre les deux au bon moment garde deux clés différentes; le contenu de `hello` et `welcome` et les balises, en clair (pseudo, nom d'ordinateur, versions, jeux installés); l'adieu UDP, sans preuve, qui ne vaut que pendant une coupure et ne retire que la présence. Les clés dépendent de celle du duo: qui volerait `reseau.json` après avoir enregistré les échanges pourrait les lire.
+
+**Essais prévus.** Relais transparent entre deux Duo neufs: rien de lisible, une trame changée, rejouée, retirée ou déplacée ferme sans rien livrer; pendant un rattachement aussi; marque retirée dans un sens ou dans les deux: refus; `resume` ou `received` retouchés: refus avant reprise; Duo 0.4 d'un côté ou de l'autre: tout marche comme avant; coupure et reprise sans perte ni doublon; plafond de taille; vrais sockets sous Electron; temps par trame mesuré.
+
+**Écartés.** TLS: certificats à fabriquer sans bibliothèque native. HMAC seul: même travail, et la lecture reste ouverte. Un champ `seal` seul: voir le point 4. Mémoriser que le partenaire sait sceller: inutile avec la marque, et bloquerait un retour à une version plus ancienne.
