@@ -3,7 +3,7 @@
   Léonce Bardet, 56 ans, patron de la brasserie du Terminus: tonnant et généreux, tête carrée, joues rougies par les fourneaux, cheveux châtains en boucles relevées, veste de travail bleue sur chemise craie et tablier de lin de sa fiche, la louche brandie comme un bâton de chef. Peau pêche.
   Calques d'expression: neutre, content, soucieux, surpris, fache.
 -->
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 190 230" data-trait="6" data-pas="1.1" data-tremble="0.45" data-halo="4" data-compact="1">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 190 230" data-trait="6" data-pas="4.4" data-tremble="0.45" data-halo="4" data-compact="1">
   <path id="haut" d="M2 232 Q6 180 48 164 L142 164 Q184 180 188 232 Z" fill="#44618A"/>
   <path data-clip="haut" data-w="0" d="M138 154 Q196 182 162 232 L190 232 L190 154 Z" fill="#2C3B57"/>
   <path id="cou" d="M76 134 L114 134 L114 168 Q95 176 76 168 Z" fill="#EFC7A6"/>

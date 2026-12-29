@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "etal-de-tourtes",
+  "name": "Étal de tourtes",
+  "model": "etal",
+  "pourquoi": "La table de la marchande de tourtes: au parvis le jour, rue de la Lampisterie le soir. Elle n'est là que quand la marchande y est.",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "metropole",
+  "bricks": [
+    {
+      "brick": "shop",
+      "shop": "tourtes-de-paulette",
+      "held": true
+    }
+  ],
+  "placement": {
+    "family": "etal"
+  }
+}
