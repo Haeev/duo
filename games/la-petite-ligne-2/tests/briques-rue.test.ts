@@ -35,6 +35,9 @@ import { GameEventSchema, type GameEvent } from '../src/simulation/noyau/eveneme
 import { SIM_HZ } from '../src/simulation/noyau/constantes';
 import { createSim, step, type Sim } from '../src/simulation/noyau/pas';
 import { createWorld } from '../src/simulation/noyau/monde';
+import { HOOKS } from '../src/simulation/quetes/crochets';
+import { queueScene } from '../src/simulation/scenes/lecteur';
+import { sceneHolds } from '../src/simulation/scenes/tenue';
 import { densityOf } from '../src/simulation/rue/densite';
 import { streetEarn, streetEarnedToday } from '../src/simulation/rue/gains';
 import { readVariant, wishesOf } from '../src/simulation/rue/lecture';
@@ -103,8 +106,11 @@ const BENCH_PROPS: typeof STREET_PROPS = {
 };
 
 /** Le contenu du jeu, plus les meubles tirés du gabarit et posés sur la gare d'essai. */
-function streetContent(props: typeof STREET_PROPS = STREET_PROPS): Content {
-  const files = dataFiles() as Record<string, Json>;
+function streetContent(
+  props: typeof STREET_PROPS = STREET_PROPS,
+  more: Record<string, Json> = {},
+): Content {
+  const files = { ...(dataFiles() as Record<string, Json>), ...more };
   for (const [id, { at, bricks }] of Object.entries(props)) {
     for (const file of plan(TEMPLATE_DIR, 'meuble', id, null)) {
       expect(files[file.path], `${file.path} existe déjà`).toBeUndefined();
@@ -263,6 +269,47 @@ describe('briques de la rue', () => {
     expect(sim.world.minutes).toBeCloseTo(612, 0);
     expect(events.filter((e) => e.type === 'wait_ended' && e.arrived)).toHaveLength(2);
     expect(sim.world.places['essai-gare']?.objects['abri-essai']?.wait).toEqual([null, null]);
+  });
+
+  it('attendre à deux: pendant une scène, l’heure ne file pas; elle reprend ensuite (JF02)', () => {
+    const scene = {
+      schema: 1,
+      id: 'annonce',
+      title: 'Une annonce',
+      together: false,
+      roles: { a: 'Au banc', b: 'Au banc' },
+      trigger: null,
+      beats: [
+        {
+          do: 'say',
+          who: 'narrator',
+          text: 'Une voix, au loin.',
+          emote: null,
+          sound: null,
+          to: 'both',
+          seconds: 3,
+        },
+      ],
+    };
+    const told = streetContent(STREET_PROPS, { 'lieux/essai-gare/scenes/annonce.json': scene });
+    const sim = createSim(told, createWorld(told, SEED, MEMBERS));
+    sim.world.minutes = 600.5;
+    for (const [player, shift] of [
+      [0, 0],
+      [1, 0.4],
+    ] as const) {
+      before(sim, player, 'abri-essai', shift);
+      press(sim, player);
+    }
+    queueScene(contextOf(sim), 'annonce', 0, HOOKS);
+    run(sim, 0.1);
+    expect(sceneHolds(contextOf(sim))).toBe(true);
+    const { minutes } = sim.world;
+    run(sim, 1.5);
+    expect(sim.world.minutes).toBe(minutes);
+    const events = run(sim, 5);
+    expect(sim.world.common.story?.scene ?? null).toBeNull();
+    expect(events.filter((e) => e.type === 'wait_ended' && e.arrived)).toHaveLength(2);
   });
 
   it('attendre: qui repart n’attend plus, et l’autre ne voit aucun saut d’heure', () => {

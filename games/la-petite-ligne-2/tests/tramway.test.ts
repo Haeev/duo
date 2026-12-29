@@ -25,6 +25,9 @@ import { placeSystems } from '../src/simulation/noyau/systemes-de-lieu';
 import { eatPrompt } from '../src/interface/manger';
 import { playableDialogues } from '../src/simulation/dialogues/conversation';
 import { remember } from '../src/simulation/regles/memoire';
+import { HOOKS } from '../src/simulation/quetes/crochets';
+import { queueScene } from '../src/simulation/scenes/lecteur';
+import { sceneHolds } from '../src/simulation/scenes/tenue';
 import { stripComments } from '../outils/nouveau';
 import {
   crowdAtTime,
@@ -724,6 +727,54 @@ describe('un trajet', () => {
     expect(rideNow(sim, 0)?.ride.hurry).toBe(false);
     act(sim, 0, { type: 'act', tick: sim.world.tick });
     expect(rideNow(sim, 0)?.ride.hurry).toBe(true);
+  });
+
+  it('à bord à deux, pressés: une scène qui se joue garde l’heure à son allure (JF02)', () => {
+    const place = content.places[HAUTEFONTE];
+    const some = Object.values(place?.scenes ?? {})[0];
+    if (place === undefined || some === undefined) throw new Error('ville sans scène');
+    // Une voix que l'on entend de partout: elle tient aussi ceux qui sont à bord.
+    const voice: typeof some = {
+      ...some,
+      id: 'annonce',
+      trigger: null,
+      beats: [
+        {
+          do: 'say',
+          who: 'narrator',
+          text: 'Une voix, au loin.',
+          emote: null,
+          sound: null,
+          to: 'both',
+          seconds: 5,
+        },
+      ],
+    };
+    const scenes = { ...place.scenes, annonce: voice };
+    const town = { ...content, places: { ...content.places, [HAUTEFONTE]: { ...place, scenes } } };
+    const sim = inTown(town, h(10, 5));
+    // Aucune scène ne s'ouvre à bord: celle-ci est partie avant, et dure encore.
+    queueScene(contextOf(sim), 'annonce', 0, HOOKS);
+    wait(sim, 0.1);
+    const run = structuredClone(sim.world.common.story?.scene ?? null);
+    if (run === null) throw new Error('la voix ne s’est pas fait entendre');
+    Object.assign(sim.world.common.story ?? {}, { scene: null });
+    for (const p of [0, 1] as const) board(sim, p);
+    until(sim, h(10, 13.5));
+    for (const p of [0, 1] as const) act(sim, p, { type: 'act', tick: sim.world.tick });
+    expect(rideNow(sim, 0)?.ride.hurry).toBe(true);
+    const passed = (seconds: number): number => {
+      const { minutes } = sim.world;
+      wait(sim, seconds);
+      return sim.world.minutes - minutes;
+    };
+    const natural = (0.3 * 60) / content.settings.clock.secondsPerHour;
+    const scene = { ...run, since: sim.world.tick };
+    Object.assign(sim.world.common.story ?? {}, { scene });
+    expect(sceneHolds(contextOf(sim))).toBe(true);
+    expect(passed(0.3)).toBeLessThan(natural * 1.1);
+    Object.assign(sim.world.common.story ?? {}, { scene: null, queue: [] });
+    expect(passed(0.3)).toBeGreaterThan(natural * 2);
   });
 
   it('l’autre attend sur le marchepied du train: le tour continue et l’on descend; un départ d’histoire l’oublie', () => {
