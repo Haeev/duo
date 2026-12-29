@@ -431,7 +431,7 @@ describe('au lecteur d’écran', () => {
     const stops: string[] = [];
     const lines: string[] = [];
     const hear = (heard: string[], name: string): void => {
-      const text = plain(zone(name).textContent;
+      const text = plain(zone(name).textContent);
       if (text !== '' && text !== heard.at(-1)) heard.push(text);
     };
     while (sim.world.minutes < h(10, 53)) {
