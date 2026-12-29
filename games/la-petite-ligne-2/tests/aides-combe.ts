@@ -17,7 +17,8 @@ export interface Combe {
   readonly made: Fabrication;
 }
 
-export async function buildCombe(): Promise<Combe> {
+/** Le lieu fabriqué; `extra`: fichiers d'essai de plus (un habitant), par chemin de `donnees/`. */
+export async function buildCombe(extra: Record<string, unknown> = {}): Promise<Combe> {
   const made = await fabriquer(lirePlan(dossierPlan(COMBE)), chargerContexte(COMBE));
   const files: Record<string, unknown> = { ...gameDataFiles() };
   for (const [file, text] of made.fichiers)
@@ -25,6 +26,7 @@ export async function buildCombe(): Promise<Combe> {
   files[`lieux/${COMBE}/lieu.json`] = JSON.parse(
     readFileSync(path.join(dossierPlan(COMBE), '..', 'lieu-du-jeu.json'), 'utf8'),
   ) as unknown;
+  Object.assign(files, extra);
   const content = loadContent(files);
   const place = content.places[COMBE];
   if (place === undefined) throw new Error('Combe-Veilleuse absente du contenu');

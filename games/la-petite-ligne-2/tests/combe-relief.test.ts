@@ -3,6 +3,8 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { PlaceContent } from '../src/donnees/charger';
 import { type AltitudeField, altitudeOf } from '../src/donnees/schemas/altitude';
+import { VILLAGERS } from '../src/simulation/habitants/reglages';
+import { SIM_DT } from '../src/simulation/noyau/constantes';
 import { idleInput } from '../src/simulation/noyau/entrees';
 import { createPlaceState } from '../src/simulation/noyau/monde';
 import { step } from '../src/simulation/noyau/pas';
@@ -29,8 +31,31 @@ function wallsOf({ map }: PlaceContent): Blockers {
   return { width: map.width, height: map.height, fixed, props: new Uint8Array(fixed.length) };
 }
 
+/** Un habitant d'essai: au quai le matin, à la placette dès midi. */
+const WALKER = {
+  schema: 1,
+  id: 'marcheur',
+  name: 'Marcheur d’essai',
+  temper: 'chatty',
+  look: null,
+  stands: 'quai',
+  voice: 'low',
+  life: {
+    home: 'quai',
+    schedule: [
+      { from: 0, to: 720, at: { point: 'quai' }, activity: 'attendre', gesture: null },
+      { from: 720, to: 0, at: { point: 'placette' }, activity: 'attendre', gesture: null },
+    ],
+    greeting: 'joy',
+    reactions: [],
+    gifts: { loved: [], liked: [], disliked: [] },
+    arrives: null,
+    leaves: null,
+  },
+};
+
 beforeAll(async () => {
-  combe = await buildCombe();
+  combe = await buildCombe({ [`lieux/${COMBE}/habitants/marcheur.json`]: WALKER });
   const read = altitudeOf(combe.place.map);
   if (read === null) throw new Error('carte sans altitude');
   field = read;
@@ -103,6 +128,42 @@ describe('marcher dans la pente', () => {
     }
     expect(steps).toBeGreaterThan(100);
     expect(world.players[1].body.y).toBeLessThanOrEqual(165);
+  });
+
+  it('un habitant monte les marches plus lentement que la rue, et arrive à la placette', () => {
+    const { content, place } = combe;
+    const sim = newSim(content);
+    const { world } = sim;
+    world.places[COMBE] = createPlaceState(content, place);
+    world.common.place = COMBE;
+    world.common.phase = 'day';
+    world.common.travel = null;
+    world.minutes = 600;
+    put(sim, 0, 20, 221, 0);
+    put(sim, 1, 22, 221, 0);
+    const idle = (k: number): void => {
+      step(sim, [idleInput(k), idleInput(k)], []);
+    };
+    for (let k = 0; k < 20; k++) idle(k);
+    world.minutes = 721;
+    const body = (): { x: number; y: number; speed: number } => {
+      const villager = world.places[COMBE]?.villagers.marcheur;
+      if (villager === undefined) throw new Error('marcheur absent');
+      return villager.body;
+    };
+    // De loin, il n'avance pas à chaque pas: son allure se mesure d'un bout à l'autre des marches.
+    let [from, to] = [-1, -1];
+    let [low, high] = [0, 0];
+    for (let k = 0; k < 2400 && Math.hypot(body().x - 40, body().y - 156) > 0.5; k++) {
+      idle(k);
+      const { y } = body();
+      if (from < 0 && y < 182) [from, low] = [k, y];
+      if (to < 0 && y < 168) [to, high] = [k, y];
+    }
+    expect(Math.hypot(body().x - 40, body().y - 156)).toBeLessThan(0.6);
+    const pace = (low - high) / ((to - from) * SIM_DT);
+    const wanted = VILLAGERS.walkSpeed * STAIRS.pace * STAIRS.plan;
+    expect(Math.abs(pace / wanted - 1)).toBeLessThan(0.03);
   });
 
   it('le haut ne se rejoint que par l’escalier et la rampe', () => {

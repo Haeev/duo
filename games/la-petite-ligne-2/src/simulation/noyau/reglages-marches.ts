@@ -1,5 +1,12 @@
+export interface StairTuning {
+  readonly nature: string;
+  readonly pace: number;
+  readonly plan: number;
+  readonly run: boolean;
+}
+
 /** Marche dans les escaliers du dehors (ADR 0028, question 3): ressenti raide, sans être lent. */
-export const STAIRS = {
+export const STAIRS: StairTuning = {
   /** Nature de sol des marches. */
   nature: 'escalier',
   /** Part du pas de marche, le long de la pente. */
@@ -12,4 +19,4 @@ export const STAIRS = {
   plan: 0.895,
   /** On ne court pas dans les marches. */
   run: false,
-} as const;
+};
