@@ -55,7 +55,7 @@ describe('silences annoncés par l’hôte', () => {
           if (host !== isCalm(line[i - lag] ?? null, time)) apart += DT;
         }
         // Au moins deux silences de fête, de 40 s au plus court.
-      expect(silent).toBeGreaterThanOrEqual(78);
+        expect(silent).toBeGreaterThanOrEqual(78);
         // Seule une soirée qui coupe un silence, ou un changement de rythme, se voit en retard.
         expect(apart, `graine ${String(seed)}`).toBeLessThanOrEqual(2 * 2);
       }
