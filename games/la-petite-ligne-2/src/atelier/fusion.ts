@@ -42,8 +42,8 @@ export const asQuarterTurn = (rotation: number): Quarter =>
 /**
  * Le rang d'un meuble de départ, qui n'a pas d'identifiant: celui que la page a vu s'il y est
  * encore, sinon l'unique meuble du même type à la même place (la liste a bougé), sinon, pour un
- * déplacement, le même rang et le même type (il a été déplacé). -1: ce n'est plus lui, ou des
- * jumeaux décalés qu'on ne peut pas distinguer.
+ * déplacement, le seul de son type, hier comme aujourd'hui (il a été déplacé). -1: ce n'est plus
+ * lui, ou des jumeaux qu'on ne peut pas distinguer.
  */
 export function startRank(list: readonly unknown[], op: Starting): number {
   if (op.prop === undefined) return op.index;
@@ -56,5 +56,7 @@ export function startRank(list: readonly unknown[], op: Starting): number {
   if (isIt(list[index], true)) return index;
   const elsewhere = list.flatMap((item, rank) => (isIt(item, true) ? [rank] : []));
   if (elsewhere.length > 0) return elsewhere.length === 1 ? (elsewhere[0] ?? -1) : -1;
-  return op.op === 'deplacer' && isIt(list[index], false) ? index : -1;
+  const sameType = list.flatMap((item, rank) => (isIt(item, false) ? [rank] : []));
+  const alone = op.jumeaux !== true && sameType.length === 1;
+  return op.op === 'deplacer' && alone ? (sameType[0] ?? -1) : -1;
 }

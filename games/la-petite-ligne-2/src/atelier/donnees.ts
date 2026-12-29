@@ -428,8 +428,13 @@ export function resolveOperation(
     throw new AtelierError(`${op.op} ${op.id}: entrée illisible dans ${source.fichier}`);
   const current = { x: raw.x, y: raw.y, rotation: asQuarter(Number(raw.rotation ?? 0)) };
   // Sans identifiant dans son fichier, un meuble de départ se reconnaît à son type et à sa place.
+  const twins = listOf(files, source.fichier, source.liste).filter(
+    (item) => isRecord(item) && item.prop === raw.prop,
+  );
   const depart =
-    source.liste === 'furnished' && typeof raw.prop === 'string' ? { prop: raw.prop } : {};
+    source.liste === 'furnished' && typeof raw.prop === 'string'
+      ? { prop: raw.prop, ...(twins.length > 1 ? { jumeaux: true as const } : {}) }
+      : {};
   if (op.op === 'retirer')
     return {
       op: 'retirer',

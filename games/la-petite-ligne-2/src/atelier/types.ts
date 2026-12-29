@@ -341,6 +341,8 @@ export type SourceOperation =
       readonly avant?: { readonly x: number; readonly y: number; readonly rotation: Quarter };
       /** Meuble de départ d'un logement: son type, pour le reconnaître si la liste a bougé. */
       readonly prop?: string;
+      /** Meuble de départ: la page en montrait d'autres du même type. */
+      readonly jumeaux?: true;
       /** Nouveau « pourquoi » (meubles de `objects` seulement). */
       readonly pourquoi?: string;
       /** Condition de présence nommée du plan (dehors seulement), pour l'enregistrement. */
@@ -354,6 +356,7 @@ export type SourceOperation =
       readonly index: number;
       /** Meuble de départ d'un logement: son type, pour le reconnaître si la liste a bougé. */
       readonly prop?: string;
+      readonly jumeaux?: true;
       /** Meuble de départ: où la page le montrait. */
       readonly avant?: { readonly x: number; readonly y: number; readonly rotation: Quarter };
     };

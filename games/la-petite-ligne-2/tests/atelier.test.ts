@@ -7,6 +7,7 @@ import {
   AtelierError,
   type Files,
   objectSources,
+  resolveOperation,
   replayOperations,
   writeOperation,
   resolveSpace,
@@ -181,6 +182,39 @@ describe('atelier: espaces et opérations en mémoire', () => {
     expect(startRank([lit, lit], op), 'jumeaux: celui du rang vu').toBe(0);
     expect(startRank([table, lit, lit], op), 'jumeaux décalés: on ne devine pas').toBe(-1);
     expect(() => joue(table, lit, lit)).toThrow(/pose-0.*n’est plus/);
+  });
+
+  it('FE06, FD06: la page dit le type, la place et les jumeaux d’un meuble de départ', () => {
+    const lit = { prop: 'lit', x: 1.5, y: 1.5, rotation: 0 };
+    const jumeau = { ...lit, x: 4.5 };
+    const op: SourceOperation = {
+      ...{ op: 'deplacer', fichier: 'f', liste: 'furnished', id: 'pose-0', index: 0, prop: 'lit' },
+      ...{ x: 1.5, y: 1.5, rotation: 1, avant: { x: 1.5, y: 1.5, rotation: 0 } },
+    };
+    // Le premier retiré ailleurs, son jumeau est à son rang: ce n'est pas lui qu'on tourne.
+    expect(startRank([jumeau], { ...op, jumeaux: true })).toBe(-1);
+    expect(startRank([jumeau], op), 'seul de son type: il a été déplacé').toBe(0);
+    expect(startRank([jumeau, { ...lit, y: 9.5 }], op), 'deux aujourd’hui: on ne devine pas').toBe(
+      -1,
+    );
+
+    const depart = Object.values(content.places).flatMap((place) =>
+      Object.values(place.housings).flatMap((h) =>
+        (h.furnished ?? []).map((piece, index) => ({ place: place.def.id, piece, index })),
+      ),
+    )[0];
+    if (depart === undefined) throw new Error('aucun meuble de départ');
+    const { piece, place } = depart;
+    const ici = resolveSpace(content, place);
+    for (const geste of [
+      { op: 'tourner', id: 'pose-0', quarts: 1 },
+      { op: 'deplacer', id: 'pose-0', dx: 0.5 },
+      { op: 'retirer', id: 'pose-0' },
+    ] as const)
+      expect(resolveOperation({ ...base }, content, ici, geste), geste.op).toMatchObject({
+        ...{ liste: 'furnished', index: 0, prop: piece.prop },
+        avant: { x: piece.x, y: piece.y, rotation: piece.rotation },
+      });
   });
 
   it('pose et retire, et refuse ce que les données ne tiennent pas', () => {

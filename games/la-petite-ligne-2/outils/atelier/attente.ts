@@ -42,6 +42,7 @@ const OperationSchema = v.variant('op', [
     rotation: Quart,
     avant: v.exactOptional(Vu),
     prop: v.exactOptional(v.string()),
+    jumeaux: v.exactOptional(v.literal(true)),
     pourquoi: v.exactOptional(v.string()),
     quand: v.exactOptional(v.string()),
   }),
@@ -53,6 +54,7 @@ const OperationSchema = v.variant('op', [
     index: Rang,
     avant: v.exactOptional(Vu),
     prop: v.exactOptional(v.string()),
+    jumeaux: v.exactOptional(v.literal(true)),
   }),
 ]);
 const AttenteSchema = v.object({
