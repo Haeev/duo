@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "seau-de-violettes",
   "name": "Fleurs d'hier: des violettes",
-  "model": "flower-bucket",
+  "model": "flower-bucket-violet",
   "pourquoi": "Le second seau du fleuriste, une autre fleur: à deux, chacun la sienne.",
   "size": {
     "w": 1,

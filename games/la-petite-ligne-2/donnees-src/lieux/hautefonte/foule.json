@@ -313,7 +313,8 @@
         "lamp-voyageurs",
         "lamp-404",
         "lamp-terminus",
-        "lamp-s"
+        "lamp-cite",
+        "porte-g-terminus-2-e"
       ],
       "width": 10,
       "capacity": 30,
@@ -343,18 +344,18 @@
           "node": "lamp-404",
           "offset": 7,
           "minutes": [1.2, 4],
-          "pourquoi": "Librairie-papeterie."
+          "pourquoi": "Le tabac et le primeur d'un côté, le bazar de l'autre."
         },
         {
           "node": "lamp-terminus",
-          "offset": -6,
+          "offset": 8,
           "minutes": [1.2, 4],
-          "pourquoi": "Horlogerie, au coin de la rue du Terminus."
+          "pourquoi": "L'horlogerie de la Cité et la mercerie d'en face, premières vitrines au sud du carrefour."
         }
       ],
       "ends": {
         "from": "Bout est du quai 9, au pied des heurtoirs des voies 10 et 11 (caché par la gare).",
-        "to": "Palissade Belair au sud de la rue de la Lampisterie: vers la Cité et le halage, hors du prototype."
+        "to": "Porte de l'immeuble du bout de la rue, trottoir ouest: les logements au-dessus de la crémerie. La rue est barrée plus bas, on n'y va pas."
       },
       "pourquoi": "La rue témoin, la rue commerçante: la Lampisterie dans les deux sens (plan.md 5.1), depuis le quai par le porche et l'allée du porche, qui traverse la place; les vitrines arrêtent les flâneurs."
     },
@@ -431,7 +432,7 @@
         "comp-terminus",
         "aig-terminus",
         "terminus-24",
-        "terminus-o"
+        "porte-g-aiguilleurs-o-s"
       ],
       "width": 8,
       "capacity": 24,
@@ -448,9 +449,9 @@
       ],
       "ends": {
         "from": "Le hall: on sort du train.",
-        "to": "Palissade à l'ouest de la rue du Terminus: vers la ville basse."
+        "to": "Porte de l'immeuble du coin de la rue des Aiguilleurs, trottoir nord: des logements d'employés, avant la palissade."
       },
-      "pourquoi": "La rue de l'Horloge devant la tour et l'hôtel, le boulevard (plan.md 5.1), puis la rue du Terminus vers la ville basse. Trottoir de droite: le sud de la rue de l'Horloge, l'ouest du boulevard derrière ses tilleuls (le côté est porte la rampe, la Ceinture et la voie du dépôt), le nord de la rue du Terminus."
+      "pourquoi": "La rue de l'Horloge devant la tour et l'hôtel, le boulevard (plan.md 5.1), puis la rue du Terminus jusqu'aux logements du bout. Trottoir de droite: le sud de la rue de l'Horloge, l'ouest du boulevard derrière ses tilleuls (le côté est porte la rampe, la Ceinture et la voie du dépôt), le nord de la rue du Terminus."
     },
     "siege": {
       "zone": "bureaux",
@@ -533,7 +534,7 @@
     "terminus": {
       "zone": "lampisterie",
       "nodes": [
-        "terminus-o",
+        "porte-g-aiguilleurs-o-s",
         "terminus-24",
         "aig-terminus",
         "comp-terminus",
@@ -557,14 +558,14 @@
           "phase": 1,
           "spread": 1,
           "tram": { "stop": "gare", "line": "ceinture" },
-          "pourquoi": "Arrêt « Gare »: les gens de la ville basse prennent le tram, ou en descendent pour rentrer."
+          "pourquoi": "Arrêt « Gare »: les gens du bout de la rue prennent le tram, ou en descendent pour rentrer."
         }
       ],
       "ends": {
-        "from": "Palissade à l'ouest de la rue du Terminus: la ville basse.",
+        "from": "Porte de l'immeuble du coin de la rue des Aiguilleurs, trottoir nord: ceux qui y logent, avant la palissade.",
         "to": "Le fond du quai de l'arrêt « Gare »."
       },
-      "pourquoi": "La rue du Terminus, la traverse de la ville basse, puis le boulevard jusqu'à l'arrêt: trottoir nord de la rue, ouest du boulevard, et le passage piéton au sud du quai (on ne traverse la Ceinture que là, jamais devant une rame à quai)."
+      "pourquoi": "La rue du Terminus, depuis les logements du bout, puis le boulevard jusqu'à l'arrêt: trottoir nord de la rue, ouest du boulevard, et le passage piéton au sud du quai (on ne traverse la Ceinture que là, jamais devant une rame à quai)."
     },
     "cite-gare": {
       "zone": "gare",
@@ -584,7 +585,7 @@
           "node": "lamp-404",
           "offset": -7,
           "minutes": [1.2, 4],
-          "pourquoi": "Librairie-papeterie (7 m au sud du nœud: ce couloir monte vers le nord)."
+          "pourquoi": "Le primeur et le bazar (7 m au sud du nœud: ce couloir monte vers le nord)."
         },
         {
           "node": "lamp-voyageurs",

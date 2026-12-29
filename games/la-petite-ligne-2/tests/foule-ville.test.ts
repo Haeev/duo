@@ -82,7 +82,7 @@ describe('foule d’Hautefonte: le fichier du lieu', () => {
     const lampisterie = source.corridors['quais-lampisterie'];
     if (lampisterie === undefined) throw new Error('couloir absent');
     // Une chaussée de 14 m dans une rue de 14 m: les trottoirs passent dans les façades.
-    lampisterie.roadway = [0, 0, 0, 0, 0, 14, 14, 14, 14];
+    lampisterie.roadway = [0, 0, 0, 0, 0, 14, 14, 14, 14, 0];
     lampisterie.kinds = ['fantome'];
     const fab = await fabriquer(lirePlan(dossierPlan(LIEU)), { ...ctx, foule: source });
     const erreurs = fab.rapport.erreurs.join('\n');
@@ -94,6 +94,58 @@ describe('foule d’Hautefonte: le fichier du lieu', () => {
     delete lampisterie.windows;
     const fab3 = await fabriquer(lirePlan(dossierPlan(LIEU)), { ...ctx, foule: source });
     expect(fab3.rapport.erreurs.join('\n')).toMatch(/quais-lampisterie.*trottoir dans un mur/);
+  });
+});
+
+describe('foule d’Hautefonte: où l’on va', () => {
+  it('chaque couloir part d’un vrai lieu et y arrive: une porte, un quai, jamais une palissade', () => {
+    const place = placeOf(content);
+    // Toute porte d'immeuble, qu'elle s'ouvre aux joueurs ou non.
+    const doors = Object.values(place.map.buildings ?? {}).flatMap((b) => b.door ?? []);
+    const corridors = Object.entries(place.crowd?.corridors ?? {});
+    const at = (id: string): { x: number; y: number } => {
+      const node = place.map.graph?.nodes[id];
+      if (node === undefined) throw new Error(`nœud absent: ${id}`);
+      return node;
+    };
+    // Un quai ou un arrêt: on y monte, on en descend.
+    const stops = new Set(
+      corridors.flatMap(([, c]) =>
+        (c.stops ?? []).map((stop) => (stop.end === 'from' ? c.nodes[0] : c.nodes.at(-1))),
+      ),
+    );
+    const nowhere = corridors.flatMap(([id, c]) =>
+      [c.nodes[0], c.nodes.at(-1)].flatMap((end) => {
+        if (end === undefined || stops.has(end)) return [];
+        const { x, y } = at(end);
+        const door = doors.some((d) => Math.hypot(d.x - x, d.y - y) <= 2);
+        return door ? [] : [`${id}: ${end} (${String(x)}; ${String(y)})`];
+      }),
+    );
+    expect(nowhere).toEqual([]);
+  });
+
+  it('aucun segment d’un couloir ne coupe une palissade', () => {
+    const place = placeOf(content);
+    const fences = place.map.objects.filter((o) => o.type.startsWith('palissade'));
+    expect(fences.length).toBeGreaterThan(20);
+    const cut: string[] = [];
+    for (const [id, corridor] of Object.entries(place.crowd?.corridors ?? {}))
+      corridor.nodes.slice(1).forEach((to, i) => {
+        const a = place.map.graph?.nodes[corridor.nodes[i] ?? ''];
+        const b = place.map.graph?.nodes[to];
+        if (a === undefined || b === undefined) throw new Error(`nœud absent: ${id}`);
+        const steps = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 0.25);
+        for (let k = 0; k <= steps; k++) {
+          const [x, y] = [a.x + ((b.x - a.x) * k) / steps, a.y + ((b.y - a.y) * k) / steps];
+          const hit = fences.find((f) => {
+            const across = f.rotation % 2 === 1;
+            return Math.abs(f.x - x) < (across ? 0.5 : 1) && Math.abs(f.y - y) < (across ? 1 : 0.5);
+          });
+          if (hit !== undefined) cut.push(`${id}: ${hit.id}`);
+        }
+      });
+    expect([...new Set(cut)]).toEqual([]);
   });
 });
 
@@ -289,10 +341,13 @@ describe('foule d’Hautefonte: passants', () => {
 
   it('s’écarte d’un joueur posé sur sa ligne sans quitter son trottoir, et ne ralentit pas', () => {
     const plan = planOf(content);
-    const walkers = at(plan, 1080, { minX: 112, minY: 398, maxX: 130, maxY: 412 }).filter(
-      (w) => (w.moving ?? 1) === 1,
+    // Sept instants autour de 18 h: un seul peut tomber dans un creux.
+    const walkers = [1065, 1070, 1075, 1080, 1085, 1090, 1095].flatMap((minutes) =>
+      at(plan, minutes, { minX: 112, minY: 398, maxX: 130, maxY: 412 }).filter(
+        (w) => (w.moving ?? 1) === 1,
+      ),
     );
-    expect(walkers.length).toBeGreaterThan(3);
+    expect(walkers.length).toBeGreaterThan(21);
     for (const w of walkers) {
       // Un joueur 1 m devant lui, pile sur sa ligne.
       const player = { x: w.x + w.fx, y: w.y + w.fy };

@@ -3,6 +3,8 @@
 import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { Content, PlaceContent } from '../src/donnees/charger';
+import { promptModel } from '../src/interface/modeles';
+import { aimOf } from '../src/simulation/briques/visee';
 import { isObjectPresent } from '../src/simulation/lieux/presents';
 import type { Sim } from '../src/simulation/noyau/pas';
 import { HAUTEFONTE, openHautefonte, resumed, throughArrival } from './aides-hautefonte';
@@ -57,6 +59,13 @@ function held(sim: Sim, items: readonly string[]): number {
     .reduce((sum, slot) => sum + (slot?.count ?? 0), 0);
 }
 
+/** Ce que la bulle du second joueur dit devant ce que le premier a pris. */
+function toldToSecond(sim: Sim, id: string): string | null {
+  visitObject(sim, 1, id);
+  const model = promptModel(content, sim.world, 1, aimOf(sim, 1), { act: 'E', board: 'E' });
+  return model?.kind === 'act' ? model.refusal : null;
+}
+
 function presentIn(sim: Sim, id: string): boolean {
   const object = place.map.objects.find((o) => o.id === id);
   if (object === undefined) throw new Error(`absent: ${id}`);
@@ -75,7 +84,7 @@ describe('la rue de la Lampisterie', () => {
     wait(sim, 2);
     expect(held(sim, items)).toBe(before + 1);
     // Une fois par jour pour les deux: le second joueur ne trouve plus rien avant le lendemain.
-    visitObject(sim, 1, id);
+    expect(toldToSecond(sim, id)).toMatch(/demain/);
     expect(act(sim, 1, { type: 'act' })).toContainEqual(
       expect.objectContaining({ type: 'refused', player: 1, reason: 'not-yet-back' }),
     );
@@ -88,7 +97,8 @@ describe('la rue de la Lampisterie', () => {
     act(sim, 0, { type: 'act' });
     wait(sim, 2);
     expect(held(sim, items)).toBe(before + 1);
-    visitObject(sim, 1, id);
+    // Le trou reste dessiné, retourné: la bulle ne flotte pas sur du vide.
+    expect(toldToSecond(sim, id)).toMatch(/demain/);
     expect(act(sim, 1, { type: 'act' })).not.toContainEqual(
       expect.objectContaining({ type: 'harvested' }),
     );
@@ -128,16 +138,31 @@ describe('la rue de la Lampisterie', () => {
     ).toBe(true);
   });
 
-  it.each([
-    ['depot-pain-lampisterie', 'boulangerie-du-terminus'],
-    ['depot-presse-lampisterie', 'kiosque-de-la-gare'],
-  ])('%s vend sans personne derrière', (id, shop) => {
-    const sim = at(10);
-    visitObject(sim, 0, id);
-    expect(act(sim, 0, { type: 'act' })).toContainEqual(
-      expect.objectContaining({ player: 0, shop }),
-    );
+  it('chaque prise de la ville a sa phrase, et pas deux fois la même', () => {
+    const texts = new Map<string, string | undefined>();
+    for (const { type } of place.map.objects)
+      for (const brick of content.props[type]?.bricks ?? [])
+        if (brick.brick === 'harvest') {
+          const resource = content.resources[brick.resource];
+          if (resource !== undefined && content.props[type]?.series === 'metropole')
+            texts.set(brick.resource, resource.takenText);
+        }
+    expect(texts.size).toBeGreaterThanOrEqual(10);
+    expect([...texts].filter(([, text]) => text === undefined)).toEqual([]);
+    expect(new Set(texts.values()).size).toBe(texts.size);
   });
+
+  it.each(['depot-pain-lampisterie', 'depot-presse-lampisterie'])(
+    '%s ne fait pas parler un vendeur absent, et se rentre la nuit',
+    (id) => {
+      const object = place.map.objects.find((o) => o.id === id);
+      const bricks = content.props[object?.type ?? '']?.bricks ?? [];
+      // Une brique `shop` ouvrirait la boutique de qui se tient à 45 m, avec sa voix.
+      expect(bricks.some((b) => b.brick === 'shop')).toBe(false);
+      expect(presentIn(at(10), id)).toBe(true);
+      expect(presentIn(at(3), id)).toBe(false);
+    },
+  );
 
   it('les boutiques rentrent leurs étals la nuit, la pompe reste', () => {
     const sim = at(21);

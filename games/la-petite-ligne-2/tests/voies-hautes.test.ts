@@ -2,13 +2,20 @@
 // passage à pied sous le viaduc et sous une arche, passage autour des piles.
 import { describe, expect, it } from 'vitest';
 import type { PlanSource } from '../outils/lieu/schema';
-import { chargerVoies, dossierPlan, lirePlan } from '../outils/lieu/source';
+import { chargerContexte, chargerVoies, dossierPlan, lirePlan } from '../outils/lieu/source';
+import { validerPlan } from '../outils/lieu/valider';
 import { fautesVoiesHautes, mesurerVoiesHautes } from '../outils/lieu/voies-hautes';
 
 const plan = lirePlan(dossierPlan('hautefonte'));
 const regles = chargerVoies()?.hauteurs;
 if (regles === undefined) throw new Error('hauteurs absentes de voies.json');
 type Hautes = NonNullable<PlanSource['eauRail']['voies_hautes']>;
+
+function hautesDuPlan(): Hautes {
+  const hautes = plan.eauRail.voies_hautes;
+  if (hautes === undefined) throw new Error('voies en hauteur absentes');
+  return hautes;
+}
 
 /** Les fautes du plan, ses voies en hauteur modifiées. */
 function avec(change: (hautes: Hautes) => Hautes): string[] {
@@ -62,5 +69,52 @@ describe('voies en hauteur', () => {
       voies: h.voies.map((v) => ({ ...v, suite_de: 'tram-depot' })),
     }));
     expect(faute).toMatch(/ne part pas du bout/);
+  });
+
+  it('la largeur du tablier compte: un quai sous son bord, pas sous le rail, est mesuré', () => {
+    const sous = (demi: number): number =>
+      mesurerVoiesHautes(
+        {
+          ...plan,
+          batiments: {
+            ...plan.batiments,
+            // Un quai étroit, 1,2 m à l’est de la voie est, le long de la rampe.
+            batiments: plan.batiments.batiments
+              .filter((b) => b.id === 'quai-9')
+              .map((b) => ({ ...b, rect: [207.2, 340, 0.9, 4] as const })),
+          },
+          eauRail: {
+            ...plan.eauRail,
+            voies_hautes: { ...hautesDuPlan(), demi_largeur: demi },
+          },
+        },
+        regles,
+      ).filter((m) => m.dit.startsWith('sous le tablier')).length;
+    expect(sous(4)).toBe(1);
+    expect(sous(1)).toBe(0);
+  });
+
+  it('`pnpm lieu` refuse un plan dont la rampe ne tient pas', () => {
+    const ctx = chargerContexte('hautefonte');
+    expect(() => {
+      validerPlan(plan, ctx);
+    }).not.toThrow();
+    const hautes = hautesDuPlan();
+    const fautif: PlanSource = {
+      ...plan,
+      eauRail: {
+        ...plan.eauRail,
+        voies_hautes: {
+          ...hautes,
+          voies: hautes.voies.map((v) => ({
+            ...v,
+            pts: v.pts.map(([x, y, z]) => [x, y, z * 0.8] as [number, number, number]),
+          })),
+        },
+      },
+    };
+    expect(() => {
+      validerPlan(fautif, ctx);
+    }).toThrow(/rail au-dessus/);
   });
 });

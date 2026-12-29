@@ -441,21 +441,21 @@ Lecture: les vides et les trajets baissent partout, aucun type ne tient encore s
 | place | 6, 2, 4; 12 m; 8 m | 12 h 15 | 0 % / 0 % | 8,6 m (112; 350) | 32 m² | 24 m |
 | place | 6, 2, 4; 12 m; 8 m | 15 h | 0 % / 0 % | 8,6 m (112; 350) | 32 m² | 24 m |
 | place | 6, 2, 4; 12 m; 8 m | 18 h | 0 % / 0 % | 8,6 m (112; 350) | 32 m² | 24 m |
-| place | 6, 2, 4; 12 m; 8 m | 22 h (nuit) | 8 % / 0 % | 10,8 m (124; 346) | 256 m² | 37 m |
+| place | 6, 2, 4; 12 m; 8 m | 22 h (nuit) | 6 % / 0 % | 10,8 m (124; 346) | 256 m² | 37 m |
 | boulevard | 5, 1, 3; 15 m; 9 m | 8 h 15 | 5 % / 0 % | 15,6 m (208; 448) | 107 m² | 14 m |
 | boulevard | 5, 1, 3; 15 m; 9 m | 12 h 15 | 5 % / 0 % | 15,6 m (208; 448) | 107 m² | 14 m |
 | boulevard | 5, 1, 3; 15 m; 9 m | 15 h | 4 % / 0 % | 15,6 m (208; 448) | 107 m² | 15 m |
 | boulevard | 5, 1, 3; 15 m; 9 m | 18 h | 5 % / 0 % | 15,6 m (208; 448) | 107 m² | 14 m |
 | boulevard | 5, 1, 3; 15 m; 9 m | 22 h (nuit) | 12 % / 0 % | 15,6 m (208; 448) | 358 m² | 21 m |
-| rue commerçante | 6, 2, 5; 8 m; 6 m | 8 h 15 | 12 % / 0 % | 4,6 m (116; 416) | 0 m² | 5 m |
-| rue commerçante | 6, 2, 5; 8 m; 6 m | 12 h 15 | 12 % / 0 % | 4,6 m (116; 416) | 0 m² | 5 m |
-| rue commerçante | 6, 2, 5; 8 m; 6 m | 15 h | 12 % / 0 % | 4,6 m (116; 416) | 0 m² | 5 m |
-| rue commerçante | 6, 2, 5; 8 m; 6 m | 18 h | 12 % / 0 % | 4,6 m (116; 416) | 0 m² | 5 m |
-| rue commerçante | 6, 2, 5; 8 m; 6 m | 22 h (nuit) | 33 % / 0 % | 7,8 m (122; 390) | 16 m² | 10 m |
-| rue secondaire | 3, 1, 2; 20 m; 9 m | 8 h 15 | 18 % / 0 % | 16,8 m (210; 448) | 980 m² | 56 m |
-| rue secondaire | 3, 1, 2; 20 m; 9 m | 12 h 15 | 18 % / 0 % | 16,8 m (210; 448) | 980 m² | 56 m |
+| rue commerçante | 6, 2, 5; 8 m; 6 m | 8 h 15 | 8 % / 0 % | 4,6 m (116; 416) | 0 m² | 7 m |
+| rue commerçante | 6, 2, 5; 8 m; 6 m | 12 h 15 | 8 % / 0 % | 4,6 m (116; 416) | 0 m² | 7 m |
+| rue commerçante | 6, 2, 5; 8 m; 6 m | 15 h | 8 % / 0 % | 4,6 m (116; 416) | 0 m² | 7 m |
+| rue commerçante | 6, 2, 5; 8 m; 6 m | 18 h | 8 % / 0 % | 4,6 m (116; 416) | 0 m² | 7 m |
+| rue commerçante | 6, 2, 5; 8 m; 6 m | 22 h (nuit) | 30 % / 0 % | 10,0 m (120; 420) | 79 m² | 12 m |
+| rue secondaire | 3, 1, 2; 20 m; 9 m | 8 h 15 | 17 % / 0 % | 16,8 m (210; 448) | 980 m² | 56 m |
+| rue secondaire | 3, 1, 2; 20 m; 9 m | 12 h 15 | 17 % / 0 % | 16,8 m (210; 448) | 980 m² | 56 m |
 | rue secondaire | 3, 1, 2; 20 m; 9 m | 15 h | 15 % / 0 % | 16,8 m (210; 448) | 1254 m² | 56 m |
-| rue secondaire | 3, 1, 2; 20 m; 9 m | 18 h | 18 % / 0 % | 16,8 m (210; 448) | 980 m² | 56 m |
+| rue secondaire | 3, 1, 2; 20 m; 9 m | 18 h | 17 % / 0 % | 16,8 m (210; 448) | 980 m² | 56 m |
 | rue secondaire | 3, 1, 2; 20 m; 9 m | 22 h (nuit) | 32 % / 0 % | 16,8 m (210; 448) | 1753 m² | 56 m |
 | cour d'îlot | 3, 1, 2; 15 m; 8 m | 8 h 15 | 0 % / 0 % | 8,9 m (64; 378) | 17 m² | 7 m |
 | cour d'îlot | 3, 1, 2; 15 m; 8 m | 12 h 15 | 0 % / 0 % | 8,9 m (64; 378) | 17 m² | 7 m |
@@ -522,11 +522,11 @@ La rue commerçante de jour est commentée dans `12-densite.md`, section 8.
 | 8 h 15, 12 h 15, 15 h, 18 h | hall et quai de gare | creux | 118 m² de x 105 à 131, y 303 à 316 |
 | 8 h 15, 12 h 15, 15 h, 18 h | hall et quai de gare | trajet | 45 m de (169,0; 309,0) à (214,0; 309,0), seuil 20 m |
 | 8 h 15, 12 h 15, 15 h, 18 h | hall et quai de gare | cadres | 1 % des centres tiennent (seuil 95 %); il manque surtout voir (384 centres, par ex. (168,5; 314,5)) |
-| 8 h 15, 12 h 15, 15 h, 18 h | rue commerçante | cadres | 12 % des centres tiennent (seuil 95 %); il manque surtout voir (194 centres, par ex. (124,5; 416,5)) |
+| 8 h 15, 12 h 15, 15 h, 18 h | rue commerçante | cadres | 8 % des centres tiennent (seuil 95 %); il manque surtout voir (202 centres, par ex. (124,5; 416,5)) |
 | 8 h 15, 12 h 15, 15 h, 18 h | rue secondaire | vide | 16,8 m en (209,5; 447,5), seuil 9 m |
 | 8 h 15, 12 h 15, 15 h, 18 h | rue secondaire | creux | 980 m² de x 6 à 95, y 326 à 416 |
 | 8 h 15, 12 h 15, 15 h, 18 h | rue secondaire | trajet | 56 m de (84,5; 357,2) à (84,5; 394,2), seuil 20 m |
-| 8 h 15, 12 h 15, 15 h, 18 h | rue secondaire | cadres | 18 % des centres tiennent (seuil 95 %); il manque surtout voir (1391 centres, par ex. (32,5; 330,5)) |
+| 8 h 15, 12 h 15, 15 h, 18 h | rue secondaire | cadres | 17 % des centres tiennent (seuil 95 %); il manque surtout voir (1405 centres, par ex. (32,5; 330,5)) |
 <!-- genere:densite-depassements:fin -->
 
 <!-- genere:densite-vides-voulus:debut -->
@@ -557,7 +557,6 @@ La rue commerçante de jour est commentée dans `12-densite.md`, section 8.
 | ville-feu-terminus | brasero | 98,5; 426,5 | 1, 1, 1 | un commerce de Hautefonte (marchand de marrons, E13) |
 | ville-buvette-quai-9 | buvette-de-quai | 143,0; 304,5 | 0, 1, 1 | un commerce de Hautefonte (gabarit commerce) |
 | caisse-tout-a-un-euro | caisse-a-un-euro | 114,5; 391,5 | 1, 1, 1 | une fiche de ressource « caisse tout à 1 € » (brique harvest existante, E45) |
-| colonne-carrefour-terminus | colonne-d-affiches | 120,0; 419,0 | 1, 0, 1 | brique read (fiche proposée: plan/fiches-rue/) |
 | colonne-lampisterie-voyageurs | colonne-d-affiches | 131,5; 383,5 | 1, 0, 1 | brique read (fiche proposée: plan/fiches-rue/) |
 | ville-aiguilleurs-colonne-53-150 | colonne-d-affiches | 53,5; 430,5 | 1, 0, 1 | brique read (fiche proposée: plan/fiches-rue/) |
 | ville-aiguilleurs-colonne-53-86 | colonne-d-affiches | 53,5; 366,5 | 1, 0, 1 | brique read (fiche proposée: plan/fiches-rue/) |
@@ -582,8 +581,6 @@ La rue commerçante de jour est commentée dans `12-densite.md`, section 8.
 | ville-terminus-refuge-colonne | colonne-d-affiches | 97,5; 420,0 | 1, 0, 1 | brique read (fiche proposée: plan/fiches-rue/) |
 | ville-voyageurs-colonne-166-104 | colonne-d-affiches | 166,5; 384,5 | 1, 0, 1 | brique read (fiche proposée: plan/fiches-rue/) |
 | ville-cafe-lampisterie-comptoir | comptoir-du-cafe-de-ville | 127,5; 396,5 | 0, 1, 1 | un commerce de Hautefonte (gabarit commerce) |
-| depot-pain-lampisterie | depot-de-pain | 114,5; 426,5 | 0, 1, 1 | un commerce de Hautefonte (gabarit commerce) |
-| depot-presse-lampisterie | depot-de-presse | 114,5; 410,5 | 0, 1, 1 | un commerce de Hautefonte (gabarit commerce) |
 | ville-boulangerie-terminus | etal-de-la-boulangerie | 70,5; 413,5 | 0, 1, 1 | un commerce de Hautefonte (gabarit commerce) |
 | etal-lampisterie | etal-de-lampes | 114,5; 401,0 | 1, 1, 1 | un commerce de Hautefonte (gabarit commerce), brique browse |
 | ville-gateaux-parvis | etal-de-tourtes | 129,5; 332,5 | 0, 1, 1 | un commerce de Hautefonte (gabarit commerce) |
@@ -653,17 +650,19 @@ Le tableau suppose les objets lisibles (texte par objet posé) et compte les ard
 
 | Heure | Centres qui tiennent, aujourd'hui | Plan entier, s'il se lit | Plan entier, hors carrefour |
 |---|---|---|---|
-| 8 h 15 | 28 sur 224 (12 %) | 168 sur 224 (75 %) | 122 sur 168 (73 %) |
-| 12 h 15 | 28 sur 224 (12 %) | 168 sur 224 (75 %) | 122 sur 168 (73 %) |
-| 18 h | 28 sur 224 (12 %) | 168 sur 224 (75 %) | 122 sur 168 (73 %) |
+| 8 h 15 | 19 sur 224 (8 %) | 131 sur 224 (58 %) | 123 sur 168 (73 %) |
+| 12 h 15 | 19 sur 224 (8 %) | 131 sur 224 (58 %) | 123 sur 168 (73 %) |
+| 18 h | 19 sur 224 (8 %) | 131 sur 224 (58 %) | 123 sur 168 (73 %) |
 
-- **Posé le 2026-12-29** (cerclé de vert au plan): les deux seaux et les pots du fleuriste, la table des invendus, le tonneau du bazar, les fruits tachés, la boîte à livres, le panier de bobines, les deux tables du café, le feu des livreurs, la pompe, une colonne, une voiture; puis la borne-fontaine et la colonne du refuge, les dépôts de presse et de pain, le caniveau, les gravats, la voiture du carrefour, les caisses du chapelier et de Suzon, les cagettes de la Brasserie, les seaux du bazar, les cartons de la librairie, les bidons du crémier. Le reste est à lire et attend le texte par objet posé: `textes-par-objet-lampisterie.json`, 21 objets, 47 textes, prêts.
-- **Les 95 % ne sont pas tenus, même tout posé: 75 %.** La première version annonçait 95 % avec des « cagettes » génériques que la mesure compte; devenues de vrais objets, dont elle ne connaît pas les noms, elles l'ont ramenée à 82 %. Les objets remis devant leur vraie boutique la ramènent à 75 %. On ne déplace pas une ardoise devant la mauvaise vitrine pour un chiffre.
-- **Ce qui manque aux 56 centres restants**: « voir » pour 42 (trottoir ouest, y 402 à 410 et 428 à 446, bout sud), « faire » pour 8 (le centre du carrefour), « toucher » pour 6.
+- **Posé le 2026-12-29** (cerclé de vert au plan): les deux seaux et les pots du fleuriste, la table des invendus, le tonneau du bazar, les fruits tachés, la boîte à livres, le panier de bobines, les deux tables du café, le feu des livreurs, la pompe, une colonne, une voiture; puis la borne-fontaine, les dépôts de presse et de pain, le caniveau, les gravats, la voiture du carrefour, les caisses du chapelier et de Suzon, les seaux du bazar, les cartons de la librairie, les bidons du crémier. Le reste est à lire et attend le texte par objet posé: `textes-par-objet-lampisterie.json`, 20 objets, 44 textes, prêts.
+- **Les 95 % ne sont pas tenus, même tout posé: 58 %** (73 % hors carrefour). La première version annonçait 95 % avec des « cagettes » génériques; de vrais objets devant leur vraie boutique donnent 75 %, et le carrefour dégagé pour les voitures 58 %. Ce qui doit y faire « voir » et « faire », ce sont des voitures et des gens, pas des meubles (5.7).
+- **Ce qui manque aux 93 centres restants**: « voir » pour 82, « toucher » pour 7, « faire » pour 4.
 - **Chaque objet a sa vitrine derrière lui** (relecture PA01 et PA02): 19 sur 21 étaient devant une autre boutique, parce que la liste d'un immeuble repart à chaque face et saute les portes tirées au sort. Listes refaites pour sept immeubles, objets du sud échangés; `donnees-src/pose/vitrines.json` dit ce que chaque objet annonce, `tests/vitrines-hautefonte.test.ts` le vérifie.
 - **Ce que l'on prend laisse son contenant**: seau, tonneau, cagette, caisse ou table restent, vides, jusqu'au lendemain.
 - **La chaussée reste un vide de 8 m à midi**: y faire passer charrettes, fiacres et livreurs est au lot Foule.
-- **Le refuge est agrandi**, de 2 m à 4 m de côté (x 119 à 123, y 418 à 422): borne-fontaine au bord est, colonne au nord-ouest, tout le sud libre. Le nœud `lamp-terminus` **reste** en (121; 421): déplacé, à trois endroits essayés, la foule n'avait plus de trottoir continu. Rien ne doit occuper sa case: la borne-fontaine l'a d'abord prise, et des passants s'arrêtaient dans la chaussée.
+- **Le refuge revient à 2 m** (x 120 à 122, y 419 à 421), son candélabre seul: à 4 m, il ne laissait que 2 m de chaussée de chaque côté, et une voiture ne tournait pas. La borne-fontaine passe contre la façade nord-est, au-dessus du caniveau; la colonne est retirée, il y en a déjà deux au carrefour.
+- **On va quelque part**: les trois couloirs de foule qui finissaient devant une palissade mènent à une porte d'immeuble. Un nœud `lamp-cite` (121; 443,5) les y amène sans couper la chaussée en biais. La vitrine de l'horlogerie, qui arrêtait les gens au milieu du carrefour, est devant l'horlogerie.
+- **Les deux dépôts ne vendent pas encore**: la vraie boutique ferait parler Nanou et Eustache à 45 m d'eux. Il faut au moteur un commerce sans vendeur.
 - **Dette**: le dépôt de pain porte le même étal que la boulangerie, qui montre une tourte.
 - **Ce que « Terminus » veut dire** (proposition, à relire par le game-designer): l'omnibus à chevaux finissait là, avant que la Ceinture ne fasse le tour de la ville. Le refuge du carrefour est ce qui en reste: le dernier horaire, la borne-fontaine où buvaient les chevaux, le poteau. Le banc du terminus est celui de l'angle nord-ouest, déjà posé, et une plaque dit l'histoire à l'angle sud-ouest. La Brasserie, la boulangerie et la rue ont gardé le nom. **Pas d'abri**: il fait 2 m de profondeur et le trottoir 2,5 m. Pas d'horloge de carrefour, faute de fiche que l'on puisse accrocher à une façade du dehors; pas d'avertisseur d'incendie, faute de modèle.
 - **Pas de figure nouvelle.** Un commerçant demande un portrait (26 ko), il reste 18 ko sous le plafond. Aux angles, deux dépôts vendent pour des commerces qui existent: le journal de Nanou, le pain d'Eustache.
