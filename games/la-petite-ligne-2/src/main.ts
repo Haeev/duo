@@ -31,7 +31,12 @@ import { loadUiSettings, saveUiSettings } from './interface/carnet/memoire';
 import { shakeSecondsFor, shakeWanted } from './interface/secousse';
 import { requestCameraShake } from './rendu/camera';
 import { plansOf } from './interface/carnet/plan';
-import { DEFAULT_GRAPHICS_OPTIONS } from './rendu/options';
+import { graphicsStorageOn, machineStorage } from './plateforme/reglages-machine';
+import {
+  DEFAULT_GRAPHICS_OPTIONS,
+  loadGraphicsOptions,
+  saveGraphicsOptions,
+} from './rendu/options';
 import { SIM_HZ } from './simulation/noyau/constantes';
 import { loadPlaceSystems, systemsWanted } from './simulation/noyau/systemes-de-lieu';
 import { createSkittlesTable } from './simulation/quilles/table';
@@ -104,7 +109,14 @@ const probed = new URLSearchParams(location.search).get('sonde') === '1';
 await Promise.all([gameDecorModels().ready, portraitsLoaded]);
 // Quilles: la partie vue de cette machine, partagée par le rendu et l'interface.
 const skittles = createSkittlesTable(content, () => session.view.localIndex());
+// Réglages gardés d'une partie à l'autre par Duo (volume, qualité graphique, aide...).
+const storage = machineStorage(
+  duo.storage,
+  typeof localStorage === 'undefined' ? null : localStorage,
+);
+const graphicsMemory = graphicsStorageOn(storage);
 const renderer = createRenderer({
+  graphics: loadGraphicsOptions(graphicsMemory),
   canvas,
   view: session.view,
   playerColors: colors,
@@ -121,6 +133,7 @@ const fallback =
       ]).then(([base, markers]) => ({ ...base, ...markers }));
 // Son et musique: nés des événements de l'hôte et de l'état, entendus chez les deux joueurs.
 const sound = createGameAudio({
+  storage,
   audio: duo.audio,
   view: session.view,
   random: duo.random('son'),
@@ -131,6 +144,7 @@ const sound = createGameAudio({
   },
 });
 const music = createGameMusic({
+  storage,
   audio: duo.audio,
   view: session.view,
   random: duo.random('musique'),
@@ -152,12 +166,12 @@ const stageSound = createGameStage({
 // Vignettes 3D des objets dans les menus (sac, barre, boutique).
 const objectViewer = createGameObjectViewer(content.items, { reducedMotion: duo.ui.reducedMotion });
 if (plans.aubrune === undefined) duo.log.warn('plan d’Aubrune illisible: onglet Carte vide');
-const storage = typeof localStorage === 'undefined' ? null : localStorage;
 const settings = memorySettings(
   {
     get: () => renderer?.graphics() ?? DEFAULT_GRAPHICS_OPTIONS,
     set: (options) => {
       renderer?.setGraphics(options);
+      saveGraphicsOptions(graphicsMemory, options);
     },
   },
   // Réglages gardés d'une séance à l'autre (aide, barre, vibration...); le volume est celui du son.
