@@ -36,6 +36,21 @@ describe.each(['aubrune', 'hautefonte'])('%s: tous les points du graphe, vue de 
     process.stdout.write(
       `${id}: ${String(nodes.length)} points, ${String(over.size)} au-dessus de ${String(share)} triangles\n${list('triangles')}\n${list('appels')}\n`,
     );
+    // Un tour complet aux points les plus chargés (JH03): le tri d'une rotation garde de l'avance.
+    const turning = [...new Set(worst('triangles').map((row) => row.point))].map((point) => {
+      const row = worst('triangles').find((r) => r.point === point);
+      const at = map.graph?.nodes[point];
+      if (row === undefined || at === undefined) throw new Error(point);
+      const turn = [...view.spin(at.x, at.y, 28, row.minutes)].map((c) => c.triangles);
+      return { point, triangles: Math.round(Math.max(...turn)) };
+    });
+    process.stdout.write(
+      `caméra qui tourne:\n${turning.map((t) => `  ${t.point}: ${String(t.triangles)} triangles`).join('\n')}\n`,
+    );
+    for (const { point, triangles } of turning)
+      expect(triangles, `${point}, caméra qui tourne`).toBeLessThanOrEqual(
+        DECOR_CEILING[id] ?? share,
+      );
     expect(worst('triangles')[0]?.triangles).toBeLessThanOrEqual(DECOR_CEILING[id] ?? share);
     expect(worst('appels')[0]?.appels).toBeLessThanOrEqual(DECOR_CALLS);
   });

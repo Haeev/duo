@@ -46,7 +46,7 @@ export const TRIM_SETTINGS = {
    * couvre part pour rien: à 3 m, la vue de 28 m envoyait deux tiers de surface en trop. Un tri
    * prend moins d'une demi-milliseconde, un ou deux par seconde en marchant.
    */
-  margin: 1.5,
+  margin: 1.35,
   /**
    * Écart de marge d'un maillage à l'autre (part de `margin`): tous choisis à l'ouverture d'un
    * lieu, ils sortaient tous de la même marge, et se refaisaient tous à la même image.
@@ -54,11 +54,13 @@ export const TRIM_SETTINGS = {
   spread: 0.35,
   /**
    * Caméra qui tourne: les coins de la vue balaient vite, et tous les maillages sortaient de leur
-   * marge ensemble, toutes les trois images. Un tri que la rotation demande prend donc une marge
-   * bien plus large, tirée entre ces bornes (m) à chaque fois; la vue arrêtée, chaque maillage
-   * revient à sa marge ordinaire, étalés sur `settle` images.
+   * marge ensemble, toutes les trois images. Un tri que la rotation demande garde donc aussi ce que
+   * montreront les images suivantes: la vue tournée d'avance, jusqu'à un angle tiré entre `from` et
+   * `to` (rad), par pas de `step` au plus. Une marge élargie de tous les côtés (2,5 à
+   * 7 m) envoyait un tiers de triangles en plus (JH03). La vue arrêtée, chaque maillage revient à
+   * la seule vue du moment, étalés sur `settle` images. `pivot`: hauteur du point visé (m).
    */
-  turning: { from: 2.5, to: 7, settle: 30, angle: 0.02 },
+  turning: { from: 0.05, to: 0.34, step: 0.115, settle: 30, angle: 0.02, pivot: 1 },
   /** Vue gardée plus large que la vue actuelle, de tant de fois: un zoom avant refait le tri. */
   zoom: 1.3,
   /** Ce dont le vent peut écarter un sommet de sa boîte (m). */
@@ -84,6 +86,22 @@ class Screen {
     this.v = corner.dot(this.up) + (camera.top + camera.bottom) / 2;
     this.halfWidth = (camera.right - camera.left) / 2 / camera.zoom;
     this.halfHeight = (camera.top - camera.bottom) / 2 / camera.zoom;
+  }
+
+  /** `other`, la caméra ayant tourné de `angle` autour du point qu'elle vise. */
+  turn(other: Screen, angle: number): void {
+    this.copy(other);
+    const slope = other.back.y;
+    if (slope < 0.05) return;
+    const y = TRIM_SETTINGS.turning.pivot;
+    corner
+      .copy(other.right)
+      .multiplyScalar(other.u)
+      .addScaledVector(other.up, other.v)
+      .addScaledVector(other.back, (y - other.v * other.up.y) / slope);
+    for (const axis of [this.right, this.up, this.back]) axis.applyAxisAngle(VERTICAL, angle);
+    this.u = corner.dot(this.right);
+    this.v = corner.dot(this.up);
   }
 
   copy(other: Screen): void {
@@ -123,12 +141,12 @@ class Screen {
 /** Un choix gardé d'une image à l'autre: pour quelle vue et quel soleil, et sa plage d'index. */
 interface Pick {
   readonly offset: number;
-  readonly screen: Screen;
+  /** La vue du choix, puis celles où la rotation la mène; seules les `used` premières comptent. */
+  readonly screens: readonly Screen[];
+  used: number;
   readonly toSun: Vector3;
   count: number;
   valid: boolean;
-  /** Marge de ce choix (m); plus large que celle du maillage tant que la vue tourne. */
-  margin: number;
   /** Axe droit de la vue au dernier dessin, et depuis combien d'images il ne bouge plus. */
   readonly seen: Vector3;
   still: number;
@@ -139,12 +157,44 @@ const centre = new Vector3();
 const half = new Vector3();
 const sun = new Vector3();
 const now = new Screen();
+const VERTICAL = new Vector3(0, 1, 0);
+/** Vues gardées d'avance, au plus. */
+const AHEAD_VIEWS = Math.ceil(TRIM_SETTINGS.turning.to / TRIM_SETTINGS.turning.step);
 
 /** Tirage d'un maillage, de 0 à 1, d'après sa place: toujours le même, rarement celui du voisin. */
 function drawOf(pieces: readonly FusedPiece[]): number {
   const at = pieces[0]?.box.min;
   const draw = at === undefined ? 0.5 : Math.sin(at.x * 12.9898 + at.z * 78.233) * 43758.5453;
   return draw - Math.floor(draw);
+}
+
+/** Longueur du rayon du soleil d'une hauteur `y` jusqu'au plus bas point visible (m). */
+function sunReach(y: number, toSun: Vector3): number {
+  const s = INK_SETTINGS.sunShadow;
+  const rise = Math.max(0, y - TRIM_SETTINGS.floor);
+  return Math.min(s.maxRadius * 2, rise / Math.max(toSun.y, s.cullMinSine));
+}
+
+/** La boîte (`toSun` nul), ou son ombre, peut-elle paraître dans la vue élargie de `margin` ? */
+function shows(screen: Screen, box: Box3, toSun: Vector3 | null, margin: number): boolean {
+  const { sway } = TRIM_SETTINGS;
+  box.getCenter(centre);
+  box.getSize(half).multiplyScalar(0.5).addScalar(sway);
+  const { right, up } = screen;
+  const spread = (axis: Vector3): number =>
+    half.x * Math.abs(axis.x) + half.y * Math.abs(axis.y) + half.z * Math.abs(axis.z);
+  const u = centre.dot(right) - screen.u;
+  const v = centre.dot(up) - screen.v;
+  const reachU = screen.halfWidth + margin + spread(right);
+  const reachV = screen.halfHeight + margin + spread(up);
+  if (toSun === null) return Math.abs(u) <= reachU && Math.abs(v) <= reachV;
+  // L'ombre: la boîte traînée le long du rayon, donc un segment épais à l'écran.
+  const length = sunReach(box.max.y + sway, toSun);
+  const du = -length * toSun.dot(right);
+  const dv = -length * toSun.dot(up);
+  if (Math.min(u, u + du) > reachU || Math.max(u, u + du) < -reachU) return false;
+  if (Math.min(v, v + dv) > reachV || Math.max(v, v + dv) < -reachV) return false;
+  return Math.abs(u * dv - v * du) <= reachU * Math.abs(dv) + reachV * Math.abs(du);
 }
 
 export class FusedTrim {
@@ -183,11 +233,11 @@ export class FusedTrim {
       wanted
         ? {
             offset: size * slots++,
-            screen: new Screen(),
+            screens: Array.from({ length: 1 + AHEAD_VIEWS }, () => new Screen()),
+            used: 1,
             toSun: new Vector3(),
             count: size,
             valid: false,
-            margin: this.margin,
             seen: new Vector3(),
             still: 0,
           }
@@ -203,6 +253,16 @@ export class FusedTrim {
     (index as { count: number }).count = array.length;
     this.index = index;
     geometry.setDrawRange(0, size);
+  }
+
+  /** Oublie ses choix: le prochain dessin les refait. */
+  forget(): void {
+    for (const pick of [this.view, this.shadow]) if (pick !== null) pick.valid = false;
+  }
+
+  /** Ses triangles à elle, sans les plages que le tri a ajoutées à l'index. */
+  get triangles(): number {
+    return this.source.length / 3;
   }
 
   /** Règle ce que la passe de `camera` va dessiner. À appeler juste avant le dessin. */
@@ -241,25 +301,34 @@ export class FusedTrim {
   }
 
   private draw(pick: Pick, toSun: Vector3 | null): void {
-    const { floor, zoom } = TRIM_SETTINGS;
-    const { turning } = TRIM_SETTINGS;
-    pick.still = pick.seen.distanceToSquared(now.right) > 1e-10 ? 0 : pick.still + 1;
+    const { floor, zoom, turning } = TRIM_SETTINGS;
+    const { margin } = this;
+    // De combien la vue a tourné depuis l'image d'avant (rad, signé).
+    const spin = Math.asin(Math.max(-1, Math.min(1, corner.crossVectors(pick.seen, now.right).y)));
+    pick.still = Math.abs(spin) > 1e-5 ? 0 : pick.still + 1;
     pick.seen.copy(now.right);
-    // La vue ne tourne plus: ce maillage reprend sa marge, à son tour.
-    if (pick.margin > this.margin && pick.still > 1 + this.lot * turning.settle) pick.valid = false;
-    const { margin } = pick;
+    // La vue ne tourne plus: ce maillage revient à la seule vue du moment, à son tour.
+    if (pick.used > 1 && pick.still > 1 + this.lot * turning.settle) pick.valid = false;
     // Un soleil qui tourne déplace le bout des ombres: autant de marge en moins.
-    const drift = toSun === null ? 0 : this.reach(this.top, toSun) * pick.toSun.distanceTo(toSun);
-    const loose = pick.screen.halfWidth > now.halfWidth * zoom + margin;
-    if (!pick.valid || loose || !pick.screen.holds(now, floor, this.top, margin - drift)) {
+    const drift = toSun === null ? 0 : sunReach(this.top, toSun) * pick.toSun.distanceTo(toSun);
+    const [first] = pick.screens;
+    const loose = first === undefined || first.halfWidth > now.halfWidth * zoom + margin;
+    if (!pick.valid || loose || !this.holds(pick, floor, margin - drift)) {
       const turned =
-        pick.valid && pick.still === 0 && pick.screen.right.distanceTo(now.right) > turning.angle;
+        pick.valid && pick.still === 0 && (first?.right.distanceTo(now.right) ?? 0) > turning.angle;
+      pick.used = 1;
+      let step = 0;
       if (turned) {
-        // Suite du nombre d'or: les marges d'un même maillage ne se répètent pas.
+        // Suite du nombre d'or: les avances d'un même maillage ne se répètent pas.
         this.lot = (this.lot + 0.618034) % 1;
-        pick.margin = turning.from + (turning.to - turning.from) * this.lot;
-      } else pick.margin = this.margin;
-      pick.screen.copy(now);
+        const ahead = turning.from + (turning.to - turning.from) * this.lot;
+        const views = Math.ceil(ahead / turning.step);
+        pick.used += views;
+        step = (Math.sign(spin) * ahead) / views;
+      }
+      pick.screens.forEach((screen, ahead) => {
+        if (ahead < pick.used) screen.turn(now, step * ahead);
+      });
       if (toSun !== null) pick.toSun.copy(toSun);
       pick.valid = true;
       this.select(pick, toSun);
@@ -267,11 +336,11 @@ export class FusedTrim {
     this.geometry.setDrawRange(pick.offset, pick.count);
   }
 
-  /** Longueur du rayon du soleil d'une hauteur `y` jusqu'au plus bas point visible (m). */
-  private reach(y: number, toSun: Vector3): number {
-    const s = INK_SETTINGS.sunShadow;
-    const rise = Math.max(0, y - TRIM_SETTINGS.floor);
-    return Math.min(s.maxRadius * 2, rise / Math.max(toSun.y, s.cullMinSine));
+  /** Une des vues du choix tient-elle encore tout ce que la caméra montre ? */
+  private holds(pick: Pick, low: number, margin: number): boolean {
+    for (let i = 0; i < pick.used; i++)
+      if (pick.screens[i]?.holds(now, low, this.top, margin) === true) return true;
+    return false;
   }
 
   private select(pick: Pick, toSun: Vector3 | null): void {
@@ -285,7 +354,12 @@ export class FusedTrim {
       at += to - from;
     };
     for (const piece of this.pieces) {
-      if (!this.shows(pick, piece.box, toSun)) continue;
+      let shown = false;
+      for (let i = 0; i < pick.used && !shown; i++) {
+        const screen = pick.screens[i];
+        shown = screen !== undefined && shows(screen, piece.box, toSun, this.margin);
+      }
+      if (!shown) continue;
       if (piece.start !== to) {
         flush();
         from = piece.start;
@@ -302,29 +376,6 @@ export class FusedTrim {
     this.index.addUpdateRange(pick.offset, count);
     this.index.needsUpdate = true;
   }
-
-  /** L'exemplaire (`toSun` nul), ou son ombre, peut-il paraître dans le rectangle et sa marge ? */
-  private shows(pick: Pick, box: Box3, toSun: Vector3 | null): boolean {
-    const { sway } = TRIM_SETTINGS;
-    const { margin, screen } = pick;
-    box.getCenter(centre);
-    box.getSize(half).multiplyScalar(0.5).addScalar(sway);
-    const { right, up } = screen;
-    const spread = (axis: Vector3): number =>
-      half.x * Math.abs(axis.x) + half.y * Math.abs(axis.y) + half.z * Math.abs(axis.z);
-    const u = centre.dot(right) - screen.u;
-    const v = centre.dot(up) - screen.v;
-    const reachU = screen.halfWidth + margin + spread(right);
-    const reachV = screen.halfHeight + margin + spread(up);
-    if (toSun === null) return Math.abs(u) <= reachU && Math.abs(v) <= reachV;
-    // L'ombre: la boîte traînée le long du rayon, donc un segment épais à l'écran.
-    const length = this.reach(box.max.y + sway, toSun);
-    const du = -length * toSun.dot(right);
-    const dv = -length * toSun.dot(up);
-    if (Math.min(u, u + du) > reachU || Math.max(u, u + du) < -reachU) return false;
-    if (Math.min(v, v + dv) > reachV || Math.max(v, v + dv) < -reachV) return false;
-    return Math.abs(u * dv - v * du) <= reachU * Math.abs(dv) + reachV * Math.abs(du);
-  }
 }
 
 /** Branche le tri sur un maillage fusionné. */
@@ -337,5 +388,47 @@ export function trimFused(
   const trim = new FusedTrim(mesh.geometry, pieces, eye, passes);
   mesh.onBeforeRender = (_renderer, _scene, camera): void => {
     trim.apply(camera);
+  };
+}
+
+/** Le tri de chaque géométrie de bâtiment: une tuile refaite, ou un état déjà vu, la retrouve. */
+const trims = new WeakMap<BufferGeometry, FusedTrim>();
+
+/** Triangles d'une géométrie, triée comme un bâtiment ou non. */
+export function trianglesOf(geometry: BufferGeometry): number {
+  return (
+    trims.get(geometry)?.triangles ??
+    (geometry.index?.count ?? geometry.getAttribute('position').count) / 3
+  );
+}
+
+/**
+ * Trie un bâtiment livré par morceaux (`spansOf`). Three.js le garde d'après sa sphère, bien plus
+ * large que lui: une église partait entière, dans la vue et dans l'ombre, pour un coin de vue
+ * qu'elle ne touche pas (JH03). Sa géométrie doit être à lui seul; l'histoire peut la remplacer.
+ */
+export function trimBuilding(
+  mesh: Mesh,
+  eye: Eye,
+  spansOf: (geometry: BufferGeometry) => readonly FusedPiece[],
+): void {
+  const trimOf = (geometry: BufferGeometry): FusedTrim | null => {
+    const known = trims.get(geometry);
+    if (known !== undefined) return known;
+    if (geometry.index === null) return null;
+    mesh.updateWorldMatrix(true, false);
+    const pieces = spansOf(geometry).map((piece) => ({
+      ...piece,
+      box: piece.box.clone().applyMatrix4(mesh.matrixWorld),
+    }));
+    const trim = new FusedTrim(geometry, pieces, eye, { view: true, sun: true, others: true });
+    trims.set(geometry, trim);
+    return trim;
+  };
+  mesh.userData.trimmed = true;
+  // Une tuile refaite repart d'un choix neuf.
+  trimOf(mesh.geometry)?.forget();
+  mesh.onBeforeRender = (_renderer, _scene, camera): void => {
+    trimOf(mesh.geometry)?.apply(camera);
   };
 }
