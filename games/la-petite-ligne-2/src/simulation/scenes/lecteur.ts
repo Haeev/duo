@@ -50,6 +50,8 @@ import { callTrain, releaseTrain, stepCalledTrain, trainIsStopped } from './trai
 
 /** Au-delà, une suite de temps instantanés est une faute de données: on reprend au pas suivant. */
 const MAX_INSTANT_BEATS = 64;
+/** Scènes en file au plus (`StoryStateSchema`). */
+const QUEUE_MAX = 4;
 
 function sceneDef(sim: SimContext, run: SceneRun): SceneDef | null {
   return sim.content.places[run.place]?.scenes[run.id] ?? null;
@@ -155,7 +157,7 @@ export function queueScene(
     takeStage(sim, def, by, hooks)
   )
     return true;
-  if (story.queue.length >= 4) return false;
+  if (story.queue.length >= QUEUE_MAX && !makeRoom(sim)) return false;
   story.queue.push(scene);
   sim.touch('common');
   return true;
@@ -684,21 +686,43 @@ function fittingRoleA(sim: SimContext, scene: SceneDef): PlayerIndex {
 }
 
 /**
- * Une scène en file a-t-elle encore sa raison ? Celle d'un lieu l'introduit: elle attend qu'on y soit
- * (`wait`), et s'oublie si l'histoire est passée à la suite (`past`). Une scène sans lieu se joue où
- * l'on est, même si son déclencheur ne vaut plus.
+ * Une scène en file a-t-elle encore sa raison ? Celle d'un lieu l'introduit. Elle attend qu'on y soit
+ * (`wait`) et s'oublie (`past`) si l'histoire est passée à la suite, ou si son heure passe pendant qu'on
+ * est ailleurs: son déclencheur la rejouera s'il vaut de nouveau. Une scène sans lieu se joue où l'on
+ * est, même si son déclencheur ne vaut plus.
  */
 function queuedState(sim: SimContext, scene: SceneDef): 'ready' | 'wait' | 'past' {
   const there = atTrigger(sim, scene, null);
-  if (there !== null) {
-    const story = (scene.trigger?.when ?? []).filter(
-      (c) => c.type === 'remembered' || c.type === 'quest_step',
+  if (scene.trigger !== null && there !== null) {
+    const { at, when } = scene.trigger;
+    // Sur place, une réplique de trop avant elle ne lui coûte pas son heure.
+    const kept = when.filter((c) =>
+      there ? c.type === 'remembered' || c.type === 'quest_step' : c.type !== 'reach',
     );
-    if (!evaluateStepAll({ world: sim.world, content: sim.content, actor: null }, story))
+    if (!evaluateStepAll({ world: sim.world, content: sim.content, actor: null }, kept))
       return 'past';
-    if (!there) return 'wait';
+    if (!there) return at === null || inWindow(sim.world.minutes, at) ? 'wait' : 'past';
   }
   return !scene.together || playersTogether(sim.world) ? 'ready' : 'wait';
+}
+
+/**
+ * Fait une place dans la file pleine: la première scène qui attend son lieu la cède. Rien n'est perdu,
+ * son déclencheur vaut encore et la rejouera quand on y viendra. `false`: toutes attendent leur tour.
+ */
+function makeRoom(sim: SimContext): boolean {
+  const story = storyOf(sim.world);
+  const scenes = sim.content.places[sim.world.common.place]?.scenes;
+  const spare = story.queue.find((id) => {
+    const def = scenes?.[id];
+    return (
+      def === undefined ||
+      (atTrigger(sim, def, null) === false && queuedState(sim, def) !== 'ready')
+    );
+  });
+  if (spare === undefined) return false;
+  story.queue = story.queue.filter((id) => id !== spare);
+  return true;
 }
 
 /**

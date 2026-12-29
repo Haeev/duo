@@ -177,6 +177,8 @@ describe('la tour de l’Horloge vue du Port', () => {
         if (plan.tower !== null && d >= from) expect(d - plan.tower).toBeGreaterThan(20);
       }
       if (name.endsWith('vers gare')) expect(seen, name).toBe(0);
+      // Douze mètres et non vingt: elle est plus près du centre de l'arrêt (TC02, elle ne passe plus
+      // derrière puis devant la rame), donc son avenue entre dans l'image plus tard.
       if (name === 'ceinture, gare vers port') expect(seen).toBeGreaterThan(12);
     }
   });
@@ -385,6 +387,7 @@ describe('les arrêts', () => {
     const stop = decor.stop(0, 'tour', 'Gare');
     const brass = points(stop, S.colors.brass).filter(([x, y]) => x > 4 && x < 5.2 && y < WALK + 2);
     expect(top(brass)).toBeGreaterThan(WALK + 1.5);
+    // La cuvette, et toujours pas de grand bassin.
     const bowl = points(stop, S.colors.waterLight);
     expect(bowl.length).toBeGreaterThan(5);
     expect(bowl.length).toBeLessThan(60);
