@@ -171,18 +171,17 @@ function begun(world: WorldState, content: Content, place: string, c: StepCondit
 
 /**
  * Une partie de la version 2 ne dit pas qui a fait la part déjà faite: elle est aux deux, jamais à un
- * seul à tort. La migration a laissé `work` vide pour le demander; une partie d'aujourd'hui ne l'est jamais.
+ * seul à tort. Seules les étapes ouvertes et entamées sont touchées; les autres suites restent telles
+ * quelles, sans `work`.
  */
 export function creditOldWork(world: WorldState, content: Content): void {
   for (const [place, { quests }] of Object.entries(content.places))
     for (const line of Object.values(quests)) {
       const state = world.progress.quests[line.id];
-      if (state?.work === undefined || Object.keys(state.work).length > 0) continue;
-      const steps = state.done ? [] : activeSteps(line, state.passed ?? []);
-      const old = steps.filter((s) => flat(s.done).some((c) => begun(world, content, place, c)));
-      state.work = Object.fromEntries(old.map((s) => [s.id, [0, 1]]));
+      if (state === undefined || state.done) continue;
+      const old = activeSteps(line, state.passed ?? []).filter((s) =>
+        flat(s.done).some((c) => begun(world, content, place, c)),
+      );
+      if (old.length > 0) state.work = Object.fromEntries(old.map((s) => [s.id, [0, 1]]));
     }
-  // Rien d'entamé, ou une suite que le jeu n'a plus: la question posée par la migration s'efface.
-  for (const state of Object.values(world.progress.quests))
-    if (state.work !== undefined && Object.keys(state.work).length === 0) delete state.work;
 }

@@ -57,19 +57,10 @@ describe('format et migrations', () => {
     if (!read.ok) throw new Error(read.reason);
     expect(read.from).toBe(2);
     const written = old.data as {
-      progress: { quests: Record<string, { done: boolean }>; memory: unknown };
+      progress: { quests: unknown; memory: unknown };
       players: unknown[];
     };
-    // Seul ajout: un `work` vide aux suites en cours, qui demande à la reprise de dire à qui est la
-    // part déjà faite. Il n'en reste rien une fois la partie rouverte.
-    const quests = Object.entries(written.progress.quests);
-    expect(quests.some(([, quest]) => !quest.done)).toBe(true);
-    expect(viaJson(read.world.progress.quests)).toEqual(
-      Object.fromEntries(quests.map(([id, q]) => [id, q.done ? q : { ...q, work: {} }])),
-    );
-    const resumed = restoreWorld(content, old, MEMBERS);
-    if (!resumed.ok) throw new Error(resumed.reason);
-    expect(viaJson(resumed.world.progress.quests)).toEqual(written.progress.quests);
+    expect(viaJson(read.world.progress.quests)).toEqual(written.progress.quests);
     expect(viaJson(read.world.progress.memory)).toEqual(written.progress.memory);
     // Un jeu resté à la version 2 dit « plus récente », pas « abîmée ».
     const late = readSave({ dataSchema: DATA_SCHEMA, data: viaJson(read.world) }, MIGRATIONS, 2);
