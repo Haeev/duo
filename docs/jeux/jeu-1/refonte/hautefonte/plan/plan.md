@@ -288,10 +288,16 @@ Source: `dessiner_rampe.py`, qui contrôle ses valeurs et s'arrête si l'une ne 
 | Pente | **9,5 %**, du pied (y **357,7**) à 4,0 m (y 316); demandé: 9,3 %, y 357, 3,8 m | à 3,8 m, le rail passe à 5,3 m au bord de la voie 9 pour 5,5 exigés; 9,5 % est le plus raide admis; les 0,7 m de plus (7 cm de pavé) s'arrêtent au quai de l'arrêt |
 | Voies | x 202 (Rapide), x 206 (Ceinture), puis une courbe d'un seul centre (226; 316), rayons 24 et 20 m, sortie à 48,6 degrés | les tracés actuels tournent sur un angle vif en y 316; un seul centre garde 4 m entre les voies, donc deux rames s'y croisent |
 | Viaduc | tablier de 0,5 m entre deux poutres qui servent de garde-corps, à plat à 6 m | la hauteur de la rue Neuve, où il arrive |
-| Piles | (206,4; 306) quai 9, (223,7; 290) quai 7-8, (238,4; 277) quai 5-6 | sur les quais seulement: entre deux voies, un train ne laisserait que 0,3 m; celle du quai 9 est au nord du chemin (y 309), à côté du banc |
+| Piles | (206,4; 306) quai 9, (223,7; 290) quai 7-8, (239,35; 276,2) quai 5-6 | sur les quais seulement: entre deux voies, un train ne laisserait que 0,3 m; celle du quai 9 est au nord du chemin (y 309), à côté du banc |
 | Sous le tablier | 2,9 m au bord sud du quai 9, 5,0 m au bord de la voie 9 | on passe à pied dessous, les bancs et les pigeons restent; le plus haut train fait 3,95 m |
 | Pied de la rampe | une grille au ras du pavé, toute la largeur, y 357 à 357,6 | la rame passe, pas les piétons: c'est ce que dit l'avis de la rampe |
 | Fin des voies | (248; 264,6) et (250,6; 267,6) | 50 m après le bord nord du quai 9, dernier endroit où l'on marche (40 demandés). Les quais 1 à 8 sont hors jeu dans le prototype |
+
+**À pied, du boulevard à la maison des Tramways.** Pas de traversée au pied de la rampe: au sud de la grille, la Rapide s'arrête contre son butoir et la Ceinture descend. Aujourd'hui on fait le tour par le passage de l'arrêt (y 379,4): 74 m du candélabre du boulevard à la porte (212; 344). Proposition: une **arche** sous la rampe, y 317,9 à 320,4 (2,5 m de large, 2,6 m à la clé, 0,9 m de matière au-dessus), là où le tablier est le plus haut. Le trajet passe à 72 m, donc elle ne raccourcit rien; sa raison est ailleurs: le fond du boulevard et le bout de la ruelle ne sont plus deux impasses, et l'on entend le tram passer au-dessus de soi. À vérifier avant le volume: la caméra sous un passage couvert de 8 m.
+
+**Le long du mur.** Côté boulevard (la face que la caméra voit), jamais plus de 5,5 m sans rien, du nord au sud: arche, pigeons, affiches (324,5), banc en niche (328,5), tarif des voitures (332), abreuvoir, feu des cochers, escalier de service (344: porte fermée, « service de la voie »), avis de la rampe, banc adossé (352,5). Côté ruelle, la rampe cache le bas du mur à la caméra: trois choses seulement, de vieilles affiches (326), une caisse de pièces de l'atelier à fouiller (335,5) et un banc adossé (353); le reste est en face, contre la façade, déjà posé (avis, plan, tarifs, banc). Il reste 2 m de passage entre les deux.
+
+**Les piles et les voyageurs.** Quai 9: 3,8 m libres au nord, 9,5 m au sud, où passe le chemin. Quai 7-8: 3,3 m de chaque côté. Quai 5-6: la pile prévue ne laissait que 0,8 m au sud, elle est déplacée: 1,6 m au sud, 5,0 m au nord.
 
 À reprendre avec le volume: `TRAM['A4']` et `TRAM['B']` (leurs points entre y 316 et 252), qui arrivent quelques mètres plus à l'est qu'aujourd'hui avant de rejoindre la rue Neuve; `RAILS_TRAM`, avec une altitude par point; le bâtiment `rampe-tram`, que citent `tests/tramway.test.ts` et `pose/voies.json`.
 
@@ -607,24 +613,26 @@ La rue commerçante de jour est commentée dans `12-densite.md`, section 8.
 | quilles-cour-loge | tonneau-des-quilles | 69,5; 398,5 | 0, 1, 1 | une fiche de jeu de la cour (gabarit jeu-de-cafe) |
 <!-- genere:densite-attente:fin -->
 
-### 5.6 La rue commerçante tient ses seuils de jour: proposition du 2026-12-29, rien de posé
+### 5.6 La rue commerçante tient ses seuils de jour: plan du 2026-12-29, deuxième passe
 
 ![La rue de la Lampisterie, vue du dessus](rue-de-la-lampisterie.png)
 
-Source: `dessiner_lampisterie.py`, avec la mesure de `dessiner_plan.py` telle qu'elle est. Relevé des huit cadres aux trois heures et raison de chaque objet: `rue-de-la-lampisterie-releve.md`.
+Source: `dessiner_lampisterie.py`, avec la mesure de `dessiner_plan.py` telle qu'elle est. Relevé des huit cadres aux trois heures, raison de chaque objet et liste de ce qui est gratuit: `rue-de-la-lampisterie-releve.md`.
 
 | Heure | Centres qui tiennent, avant | Après | Après, hors carrefour |
 |---|---|---|---|
-| 8 h 15 | 6 sur 224 (3 %) | 155 sur 224 (69 %) | 131 sur 168 (78 %) |
-| 12 h 15 | 6 sur 224 (3 %) | 155 sur 224 (69 %) | 131 sur 168 (78 %) |
-| 18 h | 6 sur 224 (3 %) | 155 sur 224 (69 %) | 131 sur 168 (78 %) |
+| 8 h 15 | 6 sur 224 (3 %) | 213 sur 224 (95 %) | 161 sur 168 (96 %) |
+| 12 h 15 | 6 sur 224 (3 %) | 213 sur 224 (95 %) | 161 sur 168 (96 %) |
+| 18 h | 6 sur 224 (3 %) | 213 sur 224 (95 %) | 161 sur 168 (96 %) |
 
-- **Pas de figure nouvelle.** Un commerçant demande un portrait (26 ko), il reste 18 ko sous le plafond des portraits. On y fait donc ce qui se passe de vendeur: commander aux deux guéridons de Suzon, fouiller ou prendre dans cinq caisses et deux seaux, se réchauffer, boire à la pompe.
-- **Le carrefour ne tient pas** (24 centres sur 56). On ne pose rien sur la chaussée; le refuge ne porte que deux choses à lire. Les 95 % du cahier sont donc hors d'atteinte avec la mesure actuelle, qui compte le carrefour comme une rue commerçante.
-- **La mesure ne lit pas les heures**: ses trois lignes sont les mêmes parce que tout ce qui est proposé est sorti à ces trois heures. Le relevé par cadre, lui, tient compte des heures.
-- **Quatre objets déjà posés** (ardoise du tabac, présentoir, avis du dortoir, avis de Belair) se lisent mais ont un type que la mesure ne voit pas. Le plan les compte sous leur ancien type: il faut pour cela que le texte se pose objet par objet (travail du senior). Les ardoises et affiches proposées en dépendent aussi pour répondre.
-- **À faire avant la pose**: une fiche de fouille par caisse et par seau, avec des trouvailles de peu de valeur et une fois par jour; la brique « commander » sur les guéridons; les quatre journaux posés sur une caisse, pas au sol. Déplacer le banc de la Cité d'un mètre au sud (y 431) et l'horloge de 0,4 m (y 432,9), pour laisser 1,7 m au feu.
-- **Pas compté, à demander au lot Foule**: livreurs, chalands qui entrent et sortent, crieur de journaux en personne, banc occupé.
+- **Les 95 % du cahier sont tenus**, carrefour compris. Il reste onze centres sur 224: au milieu du carrefour une seule chose à faire au lieu de deux (la borne-fontaine), et quelques centres dans l'allée de la gare, laissée libre pour la foule.
+- **Ce que « Terminus » veut dire** (proposition, à relire par le game-designer): l'omnibus à chevaux finissait là, avant que la Ceinture ne fasse le tour de la ville. Le refuge du carrefour est ce qui en reste: le dernier horaire, la borne-fontaine où buvaient les chevaux, le poteau. Le banc du terminus est celui de l'angle nord-ouest, déjà posé, et une plaque dit l'histoire à l'angle sud-ouest. La Brasserie, la boulangerie et la rue ont gardé le nom. **Pas d'abri**: il fait 2 m de profondeur et le trottoir 2,5 m. Pas d'horloge de carrefour, faute de fiche que l'on puisse accrocher à une façade du dehors; pas d'avertisseur d'incendie, faute de modèle.
+- **Pas de figure nouvelle.** Un commerçant demande un portrait (26 ko), il reste 18 ko sous le plafond. Aux angles, deux dépôts vendent pour des commerces qui existent: le journal de Nanou, le pain d'Eustache.
+- **Une fois par jour, mais pour deux**: la fouille du moteur est commune aux joueurs, ce que l'un prend, l'autre ne l'a pas. Les seaux du fleuriste vont par deux pour cela. « Par jour et par joueur » demande une brique du moteur.
+- **La mesure ne lit pas les heures**: ses trois lignes sont les mêmes parce que tout est sorti à ces trois heures. Le relevé par cadre, lui, en tient compte.
+- **Dépend du texte par objet posé** (travail du senior): toutes les ardoises, affiches et poteaux, dont quatre objets déjà posés que la mesure ne voit plus. Le chiffre les suppose lisibles.
+- **À déplacer**: le banc de la Cité d'un mètre au sud (y 431) et l'horloge de 0,4 m (y 432,9), pour laisser 1,7 m au feu.
+- **Au lot Foule**: livreurs, chalands qui entrent et sortent, crieur en personne, banc occupé.
 
 ## 6. Distances et temps de marche, confrontés à l'horloge
 

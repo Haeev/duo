@@ -23,7 +23,16 @@ SORTIE = 50                            # m de voie après le dernier endroit où
 QUAI_9 = (108, 301.75, 110, 14.25)
 TABLIER = 0.5                          # épaisseur du tablier du viaduc
 PILES = [(206.4, 306.0, 'sur le quai 9, au nord du chemin (y 309), contre le banc'), (223.7, 290.0, 'sur le quai 7-8'),
-         (238.4, 277.0, 'au bout du quai 5-6')]     # jamais entre deux voies: il n'y aurait que 0,3 m avec un train
+         (239.35, 276.2, 'au bout du quai 5-6')]     # jamais entre deux voies: il n'y aurait que 0,3 m avec un train
+
+QUAIS = [QUAI_9, (118, 286.25, 122, 7.5), (118, 270.75, 122, 7.5)]
+ARCHE = (317.9, 320.4)                 # passage à pied sous la rampe: 2,5 m de large, là où le tablier est le plus haut
+CLE = 2.6                              # hauteur de l'arche à la clé
+# Le long du mur: (côté, y, nom, ce qu'on y fait, posé aujourd'hui ?)
+MUR_OUEST = [(320.9, 'pigeons', 'nourrir', True), (324.5, 'affiches', 'lire', False), (328.5, 'banc en niche', "s'asseoir", False),
+             (332, 'tarif des voitures', 'lire', False), (335, 'abreuvoir', 'voir boire les chevaux', True), (338.5, 'feu des cochers', 'se réchauffer (nuit)', True),
+             (344, 'escalier de service', 'porte fermée, écriteau', False), (348.5, 'avis de la rampe', 'lire', True), (352.5, 'banc adossé', "s'asseoir", False)]
+MUR_EST = [(326, 'vieilles affiches', 'lire', False), (335.5, 'caisse de pièces', 'fouiller', False), (353, 'banc adossé', "s'asseoir", False)]
 
 
 def axe(x0, pas=0.5):
@@ -62,6 +71,9 @@ def au_passage(pts, y):
 FLECHE = LONGUEUR ** 2 / (8 * (CENTRE[0] - 206))      # ce que la caisse mord en courbe
 DEMI_LIBRE = CAISSE / 2 + FLECHE + 0.5
 CONTROLES = [
+    ("passage au nord et au sud des piles, le plus étroit", min(min(y - 0.45 - q[1], q[1] + q[3] - y - 0.45) for (x, y, _), q in zip(PILES, QUAIS)), 1.5),
+    ("matière au-dessus de l'arche, côté le plus bas", (PIED - ARCHE[1]) * PENTE - CLE, 0.5),
+    ('mur ouest: plus long morceau nu (10 au plus)', -max(b - a for a, b in zip([ARCHE[1]] + [m[0] for m in MUR_OUEST], [m[0] for m in MUR_OUEST] + [357])), -10),
     ('jeu entre la caisse et le mur, en ligne', 202 - CAISSE / 2 - (200 + MUR), 0.5),
     ('jeu entre deux caisses qui se croisent, en courbe', 4 - CAISSE - 2 * FLECHE, 0.5),
     ('hauteur libre sous le tablier, au bord sud du quai 9 (sol à 0,55)', HAUT - TABLIER - 0.55, 2.2),
@@ -102,7 +114,7 @@ def cote(pts, d):
 
 
 def dessin():
-    L, H = 1560, 1330
+    L, H = 1560, 1350
     o = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d"><rect width="%d" height="%d" fill="#F6F0E2"/>' % (L, H, L, H),
          '<text x="20" y="34" font-size="22" font-weight="bold" font-family="sans-serif" fill="#231A17">Rampe du tram à ciel ouvert: proposition (vue du dessus, nord en haut)</text>']
     o.append('<clipPath id="c"><rect x="20" y="60" width="800" height="1240"/></clipPath><g clip-path="url(#c)">')
@@ -128,6 +140,15 @@ def dessin():
     for y in range(320, 357, 6):
         o.append(texte(203.1, y + 0.4, ('%.1f m' % ((PIED - y) * PENTE)).replace('.', ','), 11))
         o.append(ligne([(200.5, y), (202.9, y)], 'stroke="#A58C62" stroke-width="1"'))
+    o.append(rect((200, ARCHE[0], 8, ARCHE[1] - ARCHE[0]), 'fill="#A9C6D8" stroke="#3E5A6B" stroke-dasharray="5 4"'))
+    o.append(ligne([(198, 352), (198, 319.2), (210, 319.2), (210, 344), (212, 344)], 'stroke="#3E5A6B" stroke-width="3" stroke-dasharray="3 5"'))
+    o.append(ligne([(198, 352), (198, 366)], 'stroke="#8A8070" stroke-width="3" stroke-dasharray="3 5"'))
+    o.append(ligne([(210, 366), (210, 344)], 'stroke="#8A8070" stroke-width="3" stroke-dasharray="3 5"'))
+    for x, lot in ((199.5, MUR_OUEST), (208.6, MUR_EST)):
+        for y, t, _, deja in lot:
+            if not deja:
+                cx, cy = P(x, y).split(',')
+                o.append('<circle cx="%s" cy="%s" r="5" fill="#A9C6D8" stroke="#231A17"/>' % (cx, cy))
     for nom, pts in AXES.items():
         o.append(ligne([(p[0], p[1]) for p in pts], 'stroke="%s" stroke-width="3.5"' % ('#B5452F' if 'B' in nom else '#2F6B4F')))
     o.append(ligne([(206, 357), (206, 366)], 'stroke="#2F6B4F" stroke-width="3.5"'))
@@ -167,12 +188,29 @@ def dessin():
     # contrôles
     y = 720
     o.append('<text x="860" y="%d" font-size="18" font-weight="bold" font-family="sans-serif" fill="#231A17">Contrôles (valeur, minimum)</text>' % y)
-    for nom, v, m_ in CONTROLES + [('pente (au plus 9,5 %)', PENTE * 100, None)]:
+    for nom, v, m_ in [c for c in CONTROLES if c[1] >= 0] + [('pente (au plus 9,5 %)', PENTE * 100, None)]:
         y += 24
         t = ('%s: %.2f%s' % (nom, v, '' if m_ is None else ', %.2f' % m_)).replace('.', ',')
         o.append('<text x="860" y="%d" font-size="13" font-family="sans-serif" fill="#231A17">%s</text>' % (y, t))
-    y += 44
-    for t in ('Vert: Ceinture, voie est. Rouge: Rapide, voie ouest.', 'Noir: piles. Bleu: grille au ras du pavé, au pied.', 'Jaune: ce qui est déjà posé et ne bouge pas.'):
+    # élévation du mur, vue du boulevard
+    y += 60
+    U, V, F = 870, y + 150, 15.5
+    e = lambda yy, h: '%.1f,%.1f' % (U + (yy - 316) * F, V - h * F)
+    o.append('<text x="860" y="%d" font-size="18" font-weight="bold" font-family="sans-serif" fill="#231A17">Le mur vu du boulevard (nord à gauche)</text>' % y)
+    o.append('<polygon points="%s %s %s %s" fill="#D9C39B" stroke="#231A17"/>' % (e(316, 0), e(316, HAUT + 1), e(357, 1), e(357, 0)))
+    o.append('<polyline points="%s %s" stroke="#6E6257" fill="none" stroke-dasharray="5 4"/>' % (e(316, HAUT), e(357.7, 0)))
+    o.append('<path d="M%s L%s A%.1f %.1f 0 0 1 %s L%s Z" fill="#5B5248"/>' % (e(ARCHE[0], 0), e(ARCHE[0], CLE - 1.25), 1.25 * F, 1.25 * F, e(ARCHE[1], CLE - 1.25), e(ARCHE[1], 0)))
+    for k, (yy, t, quoi, deja) in enumerate(MUR_OUEST):
+        cx = U + (yy - 316) * F
+        o.append('<circle cx="%.1f" cy="%.1f" r="9" fill="%s" stroke="#231A17"/><text x="%.1f" y="%.1f" font-size="11" text-anchor="middle" font-family="sans-serif" fill="#231A17">%d</text>' % (cx, V - 9, '#E0A53A' if deja else '#A9C6D8', cx, V - 5, k + 1))
+    y = V + 22
+    for lot, deb in ((MUR_OUEST, 'Côté boulevard: '), (MUR_EST, 'Côté ruelle: ')):
+        mots = ['%s%s (%s)' % ('%d ' % (k + 1) if lot is MUR_OUEST else '', t, q) for k, (_, t, q, _) in enumerate(lot)]
+        for i in range(0, len(mots), 3):
+            o.append('<text x="860" y="%d" font-size="13" font-family="sans-serif" fill="#231A17">%s%s</text>' % (y, deb if i == 0 else '', ', '.join(mots[i:i + 3])))
+            y += 20
+    y += 14
+    for t in ('Vert: Ceinture, voie est. Rouge: Rapide, voie ouest.', 'Noir: piles. Bleu: grille au ras du pavé, au pied.', 'Jaune: déjà posé, ne bouge pas. Bleu clair: proposé (arche comprise).', 'Pointillé bleu: à pied par l\'arche. Pointillé gris: à pied par le passage de l\'arrêt (y 379).'):
         o.append('<text x="860" y="%d" font-size="13" font-family="sans-serif" fill="#231A17">%s</text>' % (y, t))
         y += 22
     return '\n'.join(o + ['</svg>'])

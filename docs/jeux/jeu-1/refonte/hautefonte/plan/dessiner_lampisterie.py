@@ -38,7 +38,7 @@ NEUFS = [
     ('affiche du chapelier', 'panneau-d-affichage', 114.5, 393.5, 1, 0, 1, JOUR, 'lire', 'la vitrine est cachée à la caméra: son annonce sort sur le trottoir'),
     ('caisse du chapelier', 'caisse-de-legumes', 114.5, 395.5, 1, 0, 0, BOUTIQUE, '', 'livraison du matin, avant la porte cochère (y 398,5), laissée libre'),
     ('invendus du matin', 'caisse-a-un-euro', 126.6, 383.3, 0, 1, 1, (390, 1140), 'prendre un journal', "à la sortie de la place, au bord de l'allée où passe toute la gare: le crieur y laisse sa pile"),
-    ('manchette', 'journal', 128.3, 384, 1, 0, 1, (390, 1140), 'lire', "la une, contre la pile: on la lit avant de prendre le journal"),
+    ('manchette', 'journal', 127.2, 385, 1, 0, 1, (390, 1140), 'lire', "la une d'hier au-dessus de la pile, à l'angle: « Invendus d'hier, servez-vous »"),
     ("colonne d'affiches", 'colonne-d-affiches', 131.5, 383.3, 1, 0, 1, JOUR, 'lire', "à l'angle de la rue des Voyageurs, tournée vers ceux qui sortent"),
     ('cagettes pour la brasserie', 'caisse-de-legumes', 130, 384.5, 1, 0, 0, (360, 1140), '', 'déposées au coin par les Halles, près de la cuisine'),
     ('voiture à l\'arrêt', 'fiacre', 131.5, 387, 1, 0, 1, (360, 1320), 'écouter le cocher', 'au bord de la rue des Voyageurs, elle guette la sortie de la gare'),
@@ -51,12 +51,23 @@ NEUFS = [
     ('journaux de la librairie', 'journal', 114.5, 411.5, 1, 0, 1, BOUTIQUE, 'lire', "au coin de la rue du Terminus, dernier commerce avant le carrefour"),
     ('cagettes du primeur', 'caisse-de-legumes', 127.5, 410, 1, 0, 0, BOUTIQUE, '', 'la boutique du coin est un primeur'),
     ('fruits tachés', 'caisse-a-un-euro', 127.5, 411.5, 0, 1, 1, BOUTIQUE, 'prendre un fruit', 'ce que le primeur ne vend plus, au bout de ses cagettes'),
-    ('plan du quartier', 'poteau-indicateur', 121, 418.4, 1, 0, 1, JOUR, 'lire', 'sur le refuge du carrefour, au nord du candélabre: quatre rues, quatre flèches'),
-    ('colonne du refuge', 'colonne-d-affiches', 121, 421.6, 1, 0, 1, JOUR, 'lire', "au sud du candélabre, dans l'axe de la rue"),
+    ('poteau du carrefour', 'poteau-indicateur', 121, 418.6, 1, 0, 1, JOUR, 'lire', 'sur le refuge, au nord du candélabre: quatre rues, quatre flèches'),
+    ("dernier horaire de l'omnibus", 'panneau-d-affichage', 119.6, 420, 1, 0, 1, JOUR, 'lire', "resté sur le refuge où l'omnibus tournait: « Départ toutes les vingt minutes, chevaux permettant »"),
+    ("borne-fontaine de l'omnibus", 'pompe', 122.4, 420, 0, 1, 1, JOUR, 'se rafraîchir', "les chevaux de l'omnibus y buvaient entre deux tours; les cochers y remplissent encore leur seau"),
+    ('colonne du refuge', 'colonne-d-affiches', 121, 421.4, 1, 0, 1, JOUR, 'lire', "au sud du candélabre, dans l'axe de la rue"),
+    ('titres du dépôt de presse', 'journal', 114.6, 414, 1, 0, 1, JOUR, 'lire', "angle nord-ouest: on lit les titres même quand le dépôt est fermé"),
+    ('dépôt de presse de Nanou', 'depot-du-kiosque', 112.9, 415, 0, 1, 1, (420, 1200), 'acheter le journal', "même commerce que le kiosque de la gare, on laisse sa pièce dans le tronc; à côté du banc du terminus (112; 413,5), déjà posé"),
+    ("dépôt de pain d'Eustache", 'depot-de-pain', 114.4, 426.4, 0, 1, 1, (420, 1140), 'acheter du pain', "angle sud-ouest: la boulangerie du Terminus est 44 m plus à l'ouest, elle vend aussi au carrefour"),
+    ('plaque de la rue', 'panneau-d-affichage', 112.7, 426.4, 1, 0, 1, JOUR, 'lire', "angle sud-ouest, au mur: pourquoi la rue s'appelle Terminus"),
+    ('pièce au caniveau', 'point-de-fouille', 128, 415.4, 0, 1, 1, JOUR, 'chercher', "angle nord-est: la rue descend vers le carrefour, l'eau y pousse ce que les passants perdent"),
+    ('ardoise du primeur', 'ardoise-de-boutique', 130.1, 413.6, 1, 0, 1, JOUR, 'lire', "angle nord-est: « Fruits tachés, pour qui veut », et les prix des beaux"),
+    ("voiture à l'angle sud-est", 'fiacre', 131, 423, 1, 0, 1, (360, 1320), 'écouter le cocher', "au bord du trottoir sud, à 1,5 m du passage piéton: les cochers ont gardé la place de l'omnibus"),
+    ('ardoise du café, côté Voyageurs', 'ardoise-de-boutique', 129.3, 395.3, 1, 0, 1, JOUR, 'lire', "au débouché de la place: le café se voit aussi de la rue des Voyageurs"),
     ('feu des livreurs', 'brasero', 127.5, 429.2, 1, 1, 1, (420, 1140), 'se réchauffer', "contre la Cité, à côté du banc: on y attend la charrette; la nuit, le feu d'Yvonne prend le relais"),
     ('livres à prendre', 'caisse-a-un-euro', 114.5, 428.5, 0, 1, 1, BOUTIQUE, 'prendre un livre', "la librairie du sud vide ses étagères sur le trottoir"),
     ('journaux du sud', 'journal', 114.5, 430.2, 1, 0, 1, BOUTIQUE, 'lire', 'à côté des livres'),
     ('ardoise de la pharmacie sud', 'ardoise-de-boutique', 114.5, 432.5, 1, 0, 1, JOUR, 'lire', 'entre la librairie et son présentoir'),
+    ('cartons de la librairie', 'caisse-de-legumes', 114.5, 434, 1, 0, 0, BOUTIQUE, '', "à côté du présentoir: ce que l'on range encore"),
     ('boutons et rubans', 'caisse-a-un-euro', 114.5, 437.5, 0, 1, 1, BOUTIQUE, 'fouiller', 'la mercerie du sud, en face du dortoir: on y recoud ses boutons'),
     ('bidons du crémier', 'caisse-de-legumes', 114.5, 439.2, 1, 0, 0, BOUTIQUE, '', 'rendus vides, repris le soir'),
     ('ardoise du crémier', 'ardoise-de-boutique', 114.5, 441, 1, 0, 1, BOUTIQUE, 'lire', 'avant la porte de l\'immeuble (y 443,5), laissée libre'),
@@ -64,6 +75,20 @@ NEUFS = [
     ('pompe de la Cité', 'pompe', 127.5, 446.5, 0, 1, 1, JOUR, 'se rafraîchir', "la Cité n'a pas l'eau à l'étage: on la prend au bout de la rue"),
     ('plan de Belair', 'poteau-indicateur', 125, 446.8, 1, 0, 1, JOUR, 'lire', 'contre la palissade: ce que la rue deviendra'),
     ('affiches de Belair', 'colonne-d-affiches', 117.5, 446.8, 1, 0, 1, JOUR, 'lire', "à l'autre bout de la palissade"),
+    ('gravats du chantier', 'point-de-fouille', 114.5, 446.5, 0, 1, 1, JOUR, 'chercher', "au pied de la palissade: le chantier rejette ce qu'il trouve sous la rue"),
+    ('caisse du chantier', 'caisse-de-legumes', 115.6, 446.9, 1, 0, 0, BOUTIQUE, '', "ce que le chantier n'a pas rentré"),
+]
+# Ce qui est gratuit: (objet, pourquoi, écrit sur place, ce qu'on trouve). Prix de revente relevés dans les commerces.
+GRATUIT = [
+    ('fleuriste, seau 1', "« Fleurs d'hier, à qui veut »", 'bleuet', 'personne ne le rachète'),
+    ('fleuriste, seau 2', "« Fleurs d'hier, à qui veut »", 'violette', 'personne ne la rachète'),
+    ('invendus du matin', "« Invendus d'hier, servez-vous »", 'journal', 'personne ne le rachète'),
+    ('caisse du bazar', "« Fins de série, une par jour »", "ficelle, rarement une bille d'agate", 'personne ne les rachète'),
+    ('fruits tachés', "« Fruits tachés, pour qui veut »", 'pomme', '0,50 € à la charrette des quatre-saisons'),
+    ('livres à prendre', "« Boîte à livres: prends-en un, rends-en un »", 'pile de livres', 'personne ne la rachète'),
+    ('boutons et rubans', "« Bouts de bobine, pour recoudre »", 'bobine de fil, rarement un bouton de livrée', 'personne ne les rachète'),
+    ('pièce au caniveau', 'perdu par les passants', 'jeton de cantine, rarement une vieille pièce', 'vieille pièce: 2,00 € à la mercerie d\'Aubrune'),
+    ('gravats du chantier', 'jeté par le chantier', 'pierre, tesson de faïence', 'pierre 0,60 €, tesson 1,00 €, à Aubrune seulement'),
 ]
 A_DEPLACER = "le banc de la Cité d'un mètre au sud (y 431) et l'horloge de 0,4 m (y 432,9), pour laisser 1,7 m au feu"
 CENTRES = [(121, y) for y in range(388, 445, 8)]
@@ -152,7 +177,8 @@ def controler():
     for e in AJOUTS:
         if any(math.hypot(e['x'] - d[0], e['y'] - d[1]) < 1.5 for d in portes):
             fautes.append('%s: devant une porte' % e['id'])
-        if 378 <= e['y'] < 446 and 116 < e['x'] < 126 and e['x'] != 121 and e['id'] != 'avis de Belair':
+        refuge = 119 < e['x'] < 123 and 418 < e['y'] < 422       # 4 m de chaussée libre dans les angles: on tourne autour
+        if 378 <= e['y'] < 446 and 116 < e['x'] < 126 and not refuge and e['id'] != 'avis de Belair':
             fautes.append('%s: dans le passage de la foule' % e['id'])
     for p in CENTRES:
         n = sum(e['v'] for e in BASE + AJOUTS if dans_cadre(e, p))
@@ -169,7 +195,7 @@ def P(x, y):
 
 
 def dessin(r):
-    larg, haut = 960, 1060
+    larg, haut = 960, 1190
     o = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" font-family="sans-serif" fill="#231A17"><rect width="%d" height="%d" fill="#F6F0E2"/>' % (larg, haut, larg, haut),
          '<text x="20" y="34" font-size="21" font-weight="bold">Rue de la Lampisterie: proposition, rien de posé (vue du dessus, nord en haut, 8 h 15)</text>']
 
@@ -204,7 +230,7 @@ def dessin(r):
     y = 84
     o.append('<text x="540" y="%d" font-size="16" font-weight="bold">Les objets, du nord au sud et trottoir par trottoir</text>' % y)
     for n, e in enumerate(NEUFS):
-        y += 21
+        y += 20
         o.append('<text x="540" y="%d" font-size="13">%d. %s%s</text>' % (y, n + 1, e[0], ': ' + e[8] if e[8] else ' (à voir)'))
     y += 34
     for c, t in (('#E0A53A', 'on y fait quelque chose'), ('#A9C6D8', 'on le lit ou on le touche'), ('#fff', 'à voir seulement (petit: déjà posé)'), ('#2F6B4F', 'petit point vert: un centre de cadre qui tient les trois seuils'), ('#B5452F', 'petit point rouge: un centre qui ne tient pas'), ('#3E5A6B', 'cadres relevés (1 à 8); le tireté montre les cadres 2 et 7')):
@@ -233,6 +259,7 @@ def tableaux(avant, apres):
     for n, e in enumerate(NEUFS):
         h = 'toujours' if e[7] == JOUR else '%d h%s à %d h' % (e[7][0] // 60, ' %02d' % (e[7][0] % 60) if e[7][0] % 60 else '', e[7][1] // 60)
         out.append('| %d | %s | %s; %s | %s | %s | %s |' % (n + 1, e[0], s(e[2]), s(e[3]), h, e[8] or 'voir', e[9]))
+    out += ['', '| Gratuit | Écrit sur place, ou d\'où cela vient | On trouve | Revente |', '|---|---|---|---|'] + ['| %s | %s | %s | %s |' % g for g in GRATUIT]
     return '\n'.join(out)
 
 
