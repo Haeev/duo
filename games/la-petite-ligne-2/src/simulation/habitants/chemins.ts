@@ -16,6 +16,7 @@ import { edgePassable } from '../lieux/chemins';
 import { areaAt, doorChain } from '../lieux/traversee';
 import type { TramLink } from '../tramway/liaisons';
 import { tram } from '../tramway/porte';
+import { VILLAGERS } from './reglages';
 
 const NONE: ReadonlySet<string> = new Set();
 
@@ -243,9 +244,6 @@ function gridRoute(g: Grid, fx: number, fy: number, tx: number, ty: number): Rou
   return { points, doors };
 }
 
-/** Coût d'un trajet en tramway (m): plus que tout chemin à pied, il ne sert que sans lui. */
-const TRAM_COST = 1e6;
-
 /**
  * Dijkstra sur le graphe des chemins, du nœud le plus proche du départ à celui de l'arrivée.
  * `trams`: quais reliés par une ligne, chacun rejoint par le nœud le plus proche de lui.
@@ -342,7 +340,7 @@ function graphRoute(
     for (const { a, b } of rides) {
       const other = a === cur ? b : b === cur ? a : null;
       if (other === null || done.has(other)) continue;
-      const d = curD + TRAM_COST;
+      const d = curD + VILLAGERS.tramCost;
       if (d >= (dist.get(other) ?? Number.POSITIVE_INFINITY)) continue;
       dist.set(other, d);
       prev.set(other, cur);

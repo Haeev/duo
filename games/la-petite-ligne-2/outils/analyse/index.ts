@@ -5,6 +5,7 @@
  */
 import type { Content } from '../../src/donnees/charger.ts';
 import { Acces } from './acces.ts';
+import { tram } from '../../src/simulation/tramway/porte.ts';
 import { Chronologie, JAMAIS, cleEtape, type Jour } from './chronologie.ts';
 import { controler, type Constat } from './controles.ts';
 import type { Reglages } from './regles.ts';
@@ -60,7 +61,15 @@ export function analyserQuetes(
   const a = new Chronologie(content, 'saisons', horizon).calculer();
   const b = new Chronologie(content, 'aveugle', horizon).calculer();
   const constats = controler(
-    { content, place, lieu, reglages, a, b, acces: new Acces(place) },
+    {
+      content,
+      place,
+      lieu,
+      reglages,
+      a,
+      b,
+      acces: new Acces(place, tram.now()?.tramLinks(content, lieu) ?? []),
+    },
     quete,
   );
   const suites = Object.values(place.quests)

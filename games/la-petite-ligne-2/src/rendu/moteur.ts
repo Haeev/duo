@@ -4,6 +4,7 @@
  * construit depuis ses données (ADR 0018). Le moteur ne nomme aucun contenu: tout vient des
  * données et des réglages.
  */
+import { LATE_DECORS } from './lieu/decors-manifeste';
 import type { Mesh } from 'three';
 import {
   ACESFilmicToneMapping,
@@ -899,7 +900,8 @@ class Engine implements GameRenderer {
       return;
     }
     this.tramsLoading = true;
-    void loadTramRender().then((kit) => {
+    const models = this.options.models?.need?.(LATE_DECORS);
+    void Promise.all([loadTramRender(), models]).then(([kit]) => {
       this.tramsLoading = false;
       this.tramKit = kit;
       if (this.disposed || this.place?.description.id !== id || this.trams !== null) return;
@@ -968,7 +970,7 @@ class Engine implements GameRenderer {
     const cast = this.tripCast;
     if (cast === null) return false;
     this.showStreet(false);
-    const frame = this.ride.apply(moment, dt, world.minutes);
+    const frame = this.ride.apply(moment, dt, this.trams?.minutes ?? world.minutes);
     for (const index of PLAYER_INDICES) {
       const actor = frame.players[index];
       const body = cast.bodies[index];

@@ -17,6 +17,7 @@ import { markLookRevealed } from '../../simulation/regles/apparence';
 import { towardCamera, viewRadius } from '../camera';
 import { InkKit } from '../encre/index';
 import { gameDecorModels } from '../lieu/decors';
+import { LATE_DECORS } from '../lieu/decors-manifeste';
 import { gameCharacters } from '../personnages/index';
 import { RENDER_SETTINGS } from '../reglages';
 import { type RideMoment, RideScene, SCENERY, type Scenery } from '../tramway/voyage-scene';
@@ -78,6 +79,7 @@ place.villagers = {};
 place.objects = {};
 
 const models = gameDecorModels();
+await models.need(LATE_DECORS);
 await models.ready;
 const renderer = new WebGLRenderer({ canvas, powerPreference: 'high-performance' });
 const width = window.innerWidth;

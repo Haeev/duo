@@ -6,6 +6,7 @@ import { aimOf } from '../src/simulation/briques/visee';
 import { ramesNow } from '../src/simulation/monde/trains';
 import type { Sim } from '../src/simulation/noyau/pas';
 import {
+  awayOf,
   boardOf,
   meetingsOf,
   nextTram,
@@ -18,9 +19,18 @@ import { zoneViews } from '../src/simulation/lieux/zones';
 import { tramLinks } from '../src/simulation/tramway/liaisons';
 import { eachDoor, ramePoses, type RamePose } from '../src/simulation/tramway/rames';
 import type { TramLineDef } from '../src/donnees/schemas/tramway';
+import { placeSystems } from '../src/simulation/noyau/systemes-de-lieu';
+import { eatPrompt } from '../src/interface/manger';
 import { remember } from '../src/simulation/regles/memoire';
 import { stripComments } from '../outils/nouveau';
-import { crowdAtTime, prepareCrowd, type CrowdWalker } from '../src/simulation/foule';
+import {
+  crowdAtTime,
+  prepareCrowd,
+  type CrowdPlan,
+  type CrowdWalker,
+} from '../src/simulation/foule';
+import { crowdPassages } from '../src/simulation/tramway/foule';
+import { CrowdPlacer } from '../src/rendu/foule/placement';
 import { RENDER_SETTINGS } from '../src/rendu/reglages';
 import { CrowdYield } from '../src/rendu/tramway/passants';
 import type { WorldState } from '../src/etat/monde';
@@ -33,7 +43,7 @@ import { MEMBERS } from './aides';
 import { createVirtualLink, memoryLog } from './aides-reseau';
 import { act, contextOf, wait } from './aides-l3';
 import { put } from './aides-noyau';
-import { HAUTEFONTE, owned, recall, resumed } from './aides-hautefonte';
+import { HAUTEFONTE, hautefonteFiles, owned, recall, resumed } from './aides-hautefonte';
 import { atDoor, byStop, inTown, putByStop, tramContent, until } from './aides-tram';
 
 /** Passage libre entre les vantaux ouverts du portail (m; fiche `portail-du-tram`). */
@@ -245,50 +255,177 @@ describe('la rame qui s’en va', () => {
 });
 
 describe('la foule et les rames', () => {
-  it('aucun passant affiché n’est dans une rame, à quai ou en marche, aux heures de pointe', () => {
-    const plan = prepareCrowd(place, 7, content.settings.clock.secondsPerHour);
+  /** La foule de l'arrêt comme le jeu la montre, image par image; rend les heures jouées. */
+  const show = (
+    spans: readonly (readonly [number, number])[],
+    look: (shown: readonly CrowdWalker[], rames: readonly RamePose[], minutes: number) => void,
+    players: readonly { x: number; y: number }[] = [],
+  ): CrowdPlan => {
+    const plan = prepareCrowd(
+      place,
+      7,
+      content.settings.clock.secondsPerHour,
+      undefined,
+      crowdPassages(content, HAUTEFONTE),
+    );
     if (plan === null) throw new Error('foule absente');
-    const hold = new CrowdYield(place);
-    const rames: RamePose[] = [];
-    const walkers: CrowdWalker[] = [];
-    const near = byStop(content, -10.5, -8.4);
-    const far = byStop(content, 3.5, 82);
+    const near = byStop(content, -14, -12);
+    const far = byStop(content, 6, 82);
     const rect = { minX: near.x, minY: near.y, maxX: far.x, maxY: far.y };
+    const order = new Int32Array(200).map((_, k) => k);
     const dt = 1 / 20;
     const perStep = (dt * 60) / content.settings.clock.secondsPerHour;
-    const shown = { x: 0, y: 0, yaw: 0, moving: 1 };
-    const hits: string[] = [];
-    let waited = 0;
-    // Deux tours de grille: huit heures, puis dix-huit heures et la rentrée d'une rame au dépôt.
-    for (const [from, to] of [
-      [h(7, 58), h(8, 26)],
-      [h(17, 58), h(18, 14)],
-      [h(22, 0), h(22, 12)],
-    ] as const) {
+    for (const [from, to] of spans) {
+      const hold = new CrowdYield(place);
+      const placer = new CrowdPlacer(200);
+      const rames: RamePose[] = [];
+      const walkers: CrowdWalker[] = [];
       for (let minutes = from; minutes < to; minutes += perStep) {
-        const count = ramePoses(content, HAUTEFONTE, minutes, rames);
-        const now = rames.slice(0, count);
+        const now = rames.slice(0, ramePoses(content, HAUTEFONTE, minutes, rames));
         hold.begin(now);
         const n = crowdAtTime(plan, 5 * 1440 + minutes, rect, walkers);
-        for (const w of walkers.slice(0, n)) {
-          if (hold.show(w, dt, shown) > 0.3) waited += 1;
-          const { x, y } = shown;
-          for (const rame of now)
-            for (const car of rame.vehicles) {
-              const dx = x - car.x;
-              const dy = y - car.y;
-              const along = dx * Math.sin(car.yaw) + dy * Math.cos(car.yaw);
-              const side = dx * Math.cos(car.yaw) - dy * Math.sin(car.yaw);
-              if (Math.abs(side) < 1.3 && along < car.front && along > -car.back)
-                hits.push(
-                  `${String(w.corridor)}:${plan.corridors[w.corridor]?.id ?? ''} ${String(w.moving)} ${w.fx.toFixed(1)},${w.fy.toFixed(1)} ${w.along.toFixed(0)}/${w.length.toFixed(0)} ${rame.phase} ${minutes.toFixed(1)} (${x.toFixed(1)}, ${y.toFixed(1)})`,
-                );
-            }
-        }
+        const count = placer.place(
+          walkers,
+          order,
+          n,
+          players,
+          players.length,
+          plan.settings.stride,
+          dt,
+          hold,
+        );
+        look(placer.shown.slice(0, count), now, minutes);
       }
     }
+    return plan;
+  };
+
+  // Deux tours de grille: huit heures, puis dix-huit heures et la rentrée d'une rame au dépôt.
+  const RUSH = [
+    [h(7, 58), h(8, 26)],
+    [h(17, 58), h(18, 14)],
+    [h(22, 0), h(22, 12)],
+  ] as const;
+
+  it('aucun passant affiché n’est dans une rame, à quai ou en marche, aux heures de pointe', () => {
+    const hits: string[] = [];
+    let waited = 0;
+    show(RUSH, (shown, rames, minutes) => {
+      for (const w of shown) {
+        // Arrêté au bord du passage piéton pendant qu'une rame roule.
+        if ((w.moving ?? 1) < 0.1 && w.y > byStop(content, 0, 8.4).y) waited += 1;
+        for (const rame of rames)
+          for (const car of rame.vehicles) {
+            const dx = w.x - car.x;
+            const dy = w.y - car.y;
+            const along = dx * Math.sin(car.yaw) + dy * Math.cos(car.yaw);
+            const side = dx * Math.cos(car.yaw) - dy * Math.sin(car.yaw);
+            if (Math.abs(side) < 1.3 && along < car.front && along > -car.back)
+              hits.push(
+                `${rame.phase} ${minutes.toFixed(1)} (${w.x.toFixed(1)}, ${w.y.toFixed(1)})`,
+              );
+          }
+      }
+    });
     expect(hits.slice(0, 5)).toEqual([]);
     expect(waited).toBeGreaterThan(0);
+  });
+
+  it('on monte et on descend par une portière ouverte: personne ne s’évapore au quai', () => {
+    const quay = { x0: byStop(content, -1.2, 0).x, y1: byStop(content, 0, 8).y };
+    let before = new Map<number, CrowdWalker>();
+    const wrong: string[] = [];
+    let boarded = 0;
+    let landed = 0;
+    show([[h(7, 58), h(8, 26)]], (shown, rames, minutes) => {
+      const now = new Map(shown.map((w) => [w.id, { ...w }]));
+      const open = rames.some((r) => r.line === 'ceinture' && r.open > 0.9);
+      const check = (w: CrowdWalker, what: string): boolean => {
+        if (w.x < quay.x0 || w.y > quay.y1) return false;
+        const door = Math.min(
+          ...(crowdPassages(content, HAUTEFONTE)('gare', 'ceinture')[0]?.doors ?? []).map((d) =>
+            Math.hypot(d.x - w.x, d.y - w.y),
+          ),
+        );
+        if (!open || door > 0.6)
+          wrong.push(
+            `${what} ${minutes.toFixed(2)} (${w.x.toFixed(1)}, ${w.y.toFixed(1)}) ${String(open)}`,
+          );
+        return true;
+      };
+      if (before.size > 0) {
+        for (const [id, w] of before) if (!now.has(id) && check(w, 'disparu')) boarded += 1;
+        for (const [id, w] of now) if (!before.has(id) && check(w, 'apparu')) landed += 1;
+      }
+      before = now;
+    });
+    expect(wrong).toEqual([]);
+    expect(boarded).toBeGreaterThan(4);
+    expect(landed).toBeGreaterThan(2);
+  });
+
+  it('un joueur qui attend au bord du passage n’est pas pris dans ceux qui attendent', () => {
+    // Pile à l'écart où s'arrêtent les passants venus du terre-plein.
+    const player = byStop(content, -4.25, 8.8);
+    const close: string[] = [];
+    let around = 0;
+    show(
+      RUSH.slice(0, 2),
+      (shown, _rames, minutes) => {
+        for (const w of shown) {
+          if ((w.moving ?? 1) >= 0.1) continue;
+          const d = Math.hypot(w.x - player.x, w.y - player.y);
+          if (d < 2) around += 1;
+          if (d < 0.45) close.push(`${minutes.toFixed(2)} ${d.toFixed(2)}`);
+        }
+      },
+      [player],
+    );
+    expect(around).toBeGreaterThan(0);
+    expect(close).toEqual([]);
+  });
+
+  it('retenu, un passant marche avec ses jambes, sans saut, et ne se mêle pas aux autres', () => {
+    const jumps: string[] = [];
+    const pairs = new Set<string>();
+    let seen = 0;
+    let before = new Map<number, CrowdWalker>();
+    const plan = show(RUSH.slice(0, 2), (shown, _rames, minutes) => {
+      const now = new Map(shown.map((w) => [w.id, { ...w }]));
+      for (const [id, w] of now) {
+        const was = before.get(id);
+        if (was === undefined) continue;
+        const moved = Math.hypot(w.x - was.x, w.y - was.y);
+        let turned = w.cycle - was.cycle;
+        turned -= Math.round(turned);
+        // 5 m/s au plus: allure, rattrapage et pas de côté ajoutés.
+        if (moved > 0.25)
+          jumps.push(
+            `${minutes.toFixed(2)} ${String(id)} ${moved.toFixed(2)} (${was.x.toFixed(1)}, ${was.y.toFixed(1)}) (${w.x.toFixed(1)}, ${w.y.toFixed(1)})`,
+          );
+        // Il avance nettement sans que son cycle tourne: il glisse.
+        const forward = (w.x - was.x) * w.fx + (w.y - was.y) * w.fy;
+        if (forward > 0.08 && Math.abs(turned) < 0.01) jumps.push(`glisse ${minutes.toFixed(2)}`);
+      }
+      const list = [...now.values()].filter((w) => w.y > byStop(content, 0, 8.2).y);
+      list.forEach((a, i) => {
+        for (const b of list.slice(i + 1)) {
+          seen += 1;
+          // En marche, deux passants qui se croisent se frôlent (`foule-ville.test.ts` le borne);
+          // arrêtés au bord de la voie, ils ont chacun leur place.
+          const still = (a.moving ?? 1) < 0.1 && (b.moving ?? 1) < 0.1;
+          if (still && Math.hypot(a.x - b.x, a.y - b.y) < 0.5)
+            pairs.add(
+              `${minutes.toFixed(2)} ${String(a.id)}-${String(b.id)} (${a.x.toFixed(1)}, ${a.y.toFixed(1)}) (${b.x.toFixed(1)}, ${b.y.toFixed(1)})`,
+            );
+        }
+      });
+      before = now;
+    });
+    expect(plan.corridors.length).toBeGreaterThan(0);
+    expect(jumps).toEqual([]);
+    expect(seen).toBeGreaterThan(1000);
+    expect([...pairs]).toEqual([]);
   });
 });
 
@@ -449,6 +586,7 @@ describe('un trajet', () => {
     board(sim, 0);
     expect(owned(sim, 0, 'ticket-de-tramway')).toBe(0);
     expect(me.money).toBe(500);
+    wait(sim, 0.6);
     expect(act(sim, 0, { type: 'act' })).toContainEqual({
       type: 'tram_alighted',
       player: 0,
@@ -494,6 +632,173 @@ describe('un trajet', () => {
     atDoor(late, 0);
     wait(late, 0.1);
     expect(aimOf(late, 0)?.refusal).toBe('tram-to-depot');
+  });
+
+  it('un appui ne sert qu’une fois: descendre un plat en main le laisse intact, à bord rien ne part de la main', () => {
+    const sim = inTown(content, h(10, 5));
+    const me = sim.world.players[0];
+    me.toolbar[0] = { item: 'tartine', count: 2 };
+    me.toolbar[1] = { item: 'filet', count: 1 };
+    me.toolbar[2] = { item: 'appareil-photo', count: 1 };
+    me.selected = 0;
+    me.needs.hunger = 40;
+    board(sim, 0);
+    wait(sim, 0.6);
+    expect(eatPrompt(content, sim.world, 0, 'Espace')).toBeNull();
+    const down = act(sim, 0, { type: 'act' }).map((e) => e.type);
+    expect(down).toContain('tram_alighted');
+    expect(down.filter((t) => t === 'ate' || t === 'refused')).toEqual([]);
+    expect(me.toolbar[0]).toEqual({ item: 'tartine', count: 2 });
+    wait(sim, 0.6);
+    // À bord et en route: la touche fait filer l'heure, le filet et l'appareil restent en main.
+    atDoor(sim, 0);
+    wait(sim, 0.1);
+    act(sim, 0, { type: 'act' });
+    until(sim, h(10, 15));
+    for (const [slot, own] of [
+      [1, { type: 'net_swing' }],
+      [2, { type: 'photo_take' }],
+    ] as const) {
+      me.selected = slot;
+      wait(sim, 0.6);
+      const kinds = [...act(sim, 0, { type: 'act' }), ...act(sim, 0, own)].map((e) => e.type);
+      expect(kinds).toContain('tram_hurry');
+      expect(kinds.filter((t) => t !== 'tram_hurry' && t !== 'tram_moved')).toEqual([]);
+    }
+  });
+
+  it('un double appui ne fait pas redescendre; un appui d’avant le départ ne fait pas filer l’heure', () => {
+    const sim = inTown(content, h(10, 5));
+    board(sim, 0);
+    wait(sim, 0.1);
+    act(sim, 0, { type: 'act' });
+    expect(rideNow(sim, 0)?.view.phase).toBe('waiting');
+    until(sim, h(10, 11.9));
+    const { tick } = sim.world;
+    until(sim, h(10, 13.5));
+    expect(rideNow(sim, 0)?.view.phase).toBe('rolling');
+    // Parti de l'autre machine avant le départ (« descendre »), reçu bien après.
+    act(sim, 0, { type: 'act', tick });
+    expect(rideNow(sim, 0)?.ride.hurry).toBe(false);
+    act(sim, 0, { type: 'act', tick: sim.world.tick });
+    expect(rideNow(sim, 0)?.ride.hurry).toBe(true);
+  });
+
+  it('l’autre attend sur le marchepied du train: le tour continue et l’on descend; un départ d’histoire l’oublie', () => {
+    const sim = inTown(content, h(10, 5));
+    board(sim, 0);
+    until(sim, h(10, 20));
+    sim.world.common.phase = 'boarding';
+    sim.world.common.travel = {
+      to: 'aubrune',
+      boarded: [false, true],
+      loaded: [false, false],
+      since: null,
+    };
+    until(sim, h(10, 54));
+    expect(rideNow(sim, 0)).toBeNull();
+    const away = inTown(content, h(10, 5));
+    board(away, 0);
+    until(away, h(10, 20));
+    const town = away.world.places[HAUTEFONTE];
+    if (town === undefined) throw new Error('lieu');
+    placeSystems.leave?.(contextOf(away), town);
+    expect(town.tramway?.rides).toEqual([null, null]);
+  });
+
+  it('la Rapide ne s’offre jamais aujourd’hui: aucune fiche n’écrit le fait qui l’ouvre', async () => {
+    const rapide = line('rapide');
+    const keys = rapide.open.flatMap((c) => (c.type === 'remembered' ? [c.key] : []));
+    expect(keys).toEqual(['hautefonte.acte1.visas-complets']);
+    const writers: string[] = [];
+    const visit = (value: unknown, file: string): void => {
+      if (typeof value !== 'object' || value === null) return;
+      const { type, key } = value as { type?: unknown; key?: unknown };
+      // Une condition lit (`remembered`); tout le reste qui nomme ce fait pourrait l'écrire.
+      if (typeof key === 'string' && keys.includes(key) && type !== 'remembered')
+        writers.push(file);
+      for (const inner of Object.values(value)) visit(inner, file);
+    };
+    for (const [file, sheet] of Object.entries(await hautefonteFiles())) visit(sheet, file);
+    expect(writers).toEqual([]);
+    // Toute la journée, à sa portière: réservée, et on ne monte pas.
+    for (const minutes of [h(6, 0), h(10, 10), h(21, 40)]) {
+      const sim = inTown(content, minutes);
+      putByStop(sim, 0, -8.5, -5.3, 0);
+      wait(sim, 0.1);
+      const aim = aimOf(sim, 0);
+      if (aim !== null) expect(aim.refusal, String(minutes)).toBe('tram-line-closed');
+      act(sim, 0, { type: 'act' });
+      expect(rideNow(sim, 0)).toBeNull();
+    }
+  });
+
+  it('une ligne qui ne mène à aucun arrêt ouvert ne se prend pas, même ouverte par l’histoire', () => {
+    const sim = inTown(content, h(10, 10));
+    remember(contextOf(sim), 'hautefonte.acte1.visas-complets', 'fait', 'duo');
+    putByStop(sim, 0, -8.5, -5.3, 0);
+    wait(sim, 0.1);
+    expect(aimOf(sim, 0)).toMatchObject({ id: 'tram-rapide-gare', refusal: 'tram-nowhere' });
+    expect(act(sim, 0, { type: 'act' })).toContainEqual(
+      expect.objectContaining({ type: 'refused', reason: 'tram-nowhere' }),
+    );
+    expect(rideNow(sim, 0)).toBeNull();
+  });
+
+  it('sous l’abri, on attend la rame qui ramène l’autre', () => {
+    const sim = inTown(content, h(10, 5));
+    expect(shelterPassage(sim, 'ville-abri-arret')).toBe(h(10, 16));
+    board(sim, 0);
+    until(sim, h(10, 20));
+    expect(shelterPassage(sim, 'ville-abri-arret')).toBe(h(10, 52));
+    // Hors de vue, l'autre n'est nulle part dans la rue: on dit où et quand il revient.
+    until(sim, h(10, 25));
+    expect(awayOf(sim, 0)).toMatchObject({ stop: { id: 'gare' }, at: h(10, 52) });
+    expect(awayOf(sim, 1)).toBeNull();
+  });
+
+  it('une partie reprise entre deux quartiers laisse le corps du voyageur où il est, sans gêner l’autre', () => {
+    const sim = inTown(content, h(10, 5));
+    board(sim, 0);
+    until(sim, h(10, 25));
+    const { x, y } = sim.world.players[0].body;
+    const again = resumed(sim);
+    expect(again.world.players[0].body).toMatchObject({ x, y });
+    // L'autre passe au même endroit sans buter sur lui.
+    putByStop(again, 1, 1, 5, 0);
+    const spot = again.world.players[1].body;
+    Object.assign(again.world.players[0].body, { x: spot.x + 0.1, y: spot.y });
+    const before = { x: spot.x, y: spot.y };
+    wait(again, 0.3);
+    expect(again.world.players[1].body).toMatchObject(before);
+  });
+
+  it('une ligne lente se voit jusqu’au bout de son parcours', async () => {
+    const slow = await tramContent((files) => {
+      const sheet = files[`lieux/${HAUTEFONTE}/tramway/ceinture.json`] as {
+        speed: { cruise: number };
+      };
+      sheet.speed.cruise = 1.5;
+    });
+    const pool: RamePose[] = [];
+    let last = 0;
+    for (let minutes = h(10, 12); minutes < h(11, 0); minutes += 0.1) {
+      const count = ramePoses(slow, HAUTEFONTE, minutes, pool);
+      for (const r of pool.slice(0, count))
+        if (r.line === 'ceinture' && r.visit.depart === h(10, 12)) last = r.run;
+    }
+    expect(last).toBeGreaterThan(119);
+  });
+
+  it('un joueur surpris au milieu de la chaussée est rangé de côté, une seule fois', () => {
+    const sim = inTown(content, h(10, 11.5));
+    const start = byStop(content, -2.5, 30);
+    putByStop(sim, 0, -2.5, 30, 0);
+    const moved = until(sim, h(10, 24)).filter((e) => e.type === 'unstuck');
+    expect(moved).toHaveLength(1);
+    const { x, y } = sim.world.players[0].body;
+    expect(Math.hypot(x - start.x, y - start.y)).toBeLessThan(4);
+    expect(Math.abs(y - start.y)).toBeLessThan(0.6);
   });
 
   it('un joueur surpris sur la voie est écarté, jamais traversé', () => {

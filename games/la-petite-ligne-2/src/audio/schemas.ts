@@ -32,6 +32,8 @@ export const SoundDefSchema = v.strictObject({
    * Son tenu (une sonnerie): après une lecture jusqu'à `to`, il reprend de `from` à `to` (s, sur
    * des attaques du fichier) jusqu'à ce qu'une règle `stop` le fasse taire.
    */
+  /** Système de lieu (ADR 0031) sans lequel il ne sert pas: ses fichiers se chargent avec lui. */
+  system: v.exactOptional(IdSchema),
   loop: v.exactOptional(
     v.strictObject({
       from: v.pipe(FiniteSchema, v.minValue(0)),

@@ -15,6 +15,7 @@ import { freePlayer } from './deblocage';
 import { movePlayers, stopPlayer } from './deplacement';
 import { revealLook } from '../regles/apparence';
 import { lockedPieceOf } from '../regles/recompenses';
+import { rideOf } from '../tramway/places';
 import { idleInput, type Intent, type StepInput } from './entrees';
 import type { GameEvent } from './evenements';
 import { advanceClock } from './horloge';
@@ -42,7 +43,9 @@ export function createSim(content: Content, world: WorldState): Sim {
   const place = world.places[world.common.place];
   if (place !== undefined) {
     for (const player of [0, 1] as const)
-      if (postureOf(place, player) === null) freePlayer(content, world, player);
+      // À bord d'une rame entre deux quartiers, son corps attend hors de la rue: il n'est pas coincé.
+      if (postureOf(place, player) === null && rideOf(place, player) === null)
+        freePlayer(content, world, player);
   }
   return { content, world, random: createRandom(world.rng), events: [], revisions };
 }
@@ -133,7 +136,7 @@ export function step(
       continue;
     }
     coreIntent(context, player, intent);
-    for (const system of SYSTEMS) system.intent?.(context, player, intent);
+    for (const system of SYSTEMS) if (system.intent?.(context, player, intent) === true) break;
   }
   advanceClock(context);
   movePlayers(context);

@@ -1226,6 +1226,7 @@
     "minIntervalMs": 1000
   },
   "rue-tram-sonnette": {
+    "system": "tramway",
     "files": ["effets/rue-tram-sonnette.ogg"],
     "category": "effects",
     "volumeDb": -9,
@@ -1236,6 +1237,7 @@
     "minIntervalMs": 900
   },
   "rue-tram-freinage": {
+    "system": "tramway",
     "files": ["effets/rue-tram-freinage.ogg"],
     "category": "effects",
     "volumeDb": -12,
@@ -1246,6 +1248,7 @@
     "minIntervalMs": 2000
   },
   "rue-tram-depart": {
+    "system": "tramway",
     "files": ["effets/rue-tram-depart.ogg"],
     "category": "effects",
     "volumeDb": -14,
@@ -1256,6 +1259,7 @@
     "minIntervalMs": 2000
   },
   "rue-tram-courbe": {
+    "system": "tramway",
     "files": ["effets/rue-tram-courbe.ogg"],
     "category": "effects",
     "volumeDb": -12,
@@ -1266,6 +1270,7 @@
     "minIntervalMs": 2000
   },
   "rue-tram-portes": {
+    "system": "tramway",
     "files": ["effets/rue-tram-portes-1.ogg", "effets/rue-tram-portes-2.ogg"],
     "category": "effects",
     "volumeDb": -12,
@@ -1276,6 +1281,7 @@
     "minIntervalMs": 600
   },
   "rue-tram-perche": {
+    "system": "tramway",
     "files": ["effets/rue-tram-perche-1.ogg", "effets/rue-tram-perche-2.ogg"],
     "category": "effects",
     "volumeDb": -16,
@@ -1286,6 +1292,7 @@
     "minIntervalMs": 400
   },
   "rue-tram-poincon": {
+    "system": "tramway",
     "files": ["effets/rue-tram-poincon-1.ogg", "effets/rue-tram-poincon-2.ogg"],
     "category": "effects",
     "volumeDb": -11,
@@ -1296,6 +1303,7 @@
     "minIntervalMs": 100
   },
   "rue-tram-trajet": {
+    "system": "tramway",
     "files": ["effets/rue-tram-trajet.ogg"],
     "category": "effects",
     "volumeDb": -16,
@@ -1307,6 +1315,7 @@
     "loop": { "from": 0.5, "to": 7.7 }
   },
   "rue-tram-rendez-vous": {
+    "system": "tramway",
     "files": ["effets/rue-tram-rendez-vous.ogg"],
     "category": "effects",
     "volumeDb": -9,
@@ -1317,6 +1326,7 @@
     "minIntervalMs": 0
   },
   "rue-tram-tableau": {
+    "system": "tramway",
     "files": ["effets/rue-tram-tableau.ogg"],
     "category": "effects",
     "volumeDb": -13,

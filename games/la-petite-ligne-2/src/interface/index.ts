@@ -49,6 +49,7 @@ import { createAgendaHud } from './annonce';
 import { fitScale, promptModel } from './modeles';
 import { createArchiveScreenOnDemand } from './rapprochements/a-la-demande';
 import { createServiceScreenOnDemand } from './service/a-la-demande';
+import { tram as tramDoor } from '../simulation/tramway/porte';
 import { createTramScreenOnDemand } from './tramway/a-la-demande';
 import type { SkittlesInput, SkittlesOverlay } from './quilles/index';
 import type { SkittlesTable } from '../simulation/quilles/table';
@@ -480,6 +481,12 @@ export function createInterface(options: InterfaceOptions): GameInterface {
     const network = view.content.time.trams[view.world()?.common.place ?? ''];
     if (network === undefined || target === null) return null;
     if (reason === 'tram-stop-closed') return network.stops[target]?.closed ?? null;
+    if (reason === 'tram-nowhere') {
+      // Ce que dit l'arrêt où elle irait: c'est lui qui est fermé.
+      const line = Object.values(network.lines).find((l) => target.startsWith(`tram-${l.id}-`));
+      const last = line?.services[0]?.calls.at(-1)?.stop;
+      return last === undefined ? null : (network.stops[last]?.closed ?? null);
+    }
     if (reason === 'tram-line-closed')
       // La cible nomme la ligne et l'arrêt (`rameAimId`).
       return (
@@ -1212,6 +1219,8 @@ export function createInterface(options: InterfaceOptions): GameInterface {
         needsAlways: settingsUi().needsAlways,
         toolbarAlways: settingsUi().toolbarAlways,
         questTarget: questMarker(world, me),
+        otherAway:
+          tramDoor.now()?.awayOf({ content: view.content, world }, me === 0 ? 1 : 0) ?? null,
       });
       vehicleGauge.frame(now, world, me, menu);
       // Rappel durable d'une décision à deux: caché sous un menu, visible pendant le dialogue.

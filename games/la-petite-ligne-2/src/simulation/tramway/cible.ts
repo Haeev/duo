@@ -5,6 +5,7 @@
  */
 import type { PlaceContent } from '../../donnees/charger';
 import type { PlayerIndex } from '../../donnees/schemas/communs';
+import type { TramNetwork } from '../../donnees/charger-temps';
 import type { TramLineDef } from '../../donnees/schemas/tramway';
 import type { Fare } from '../../etat/tramway';
 import type { Look } from '../briques/types';
@@ -12,7 +13,7 @@ import { ramesNow } from '../monde/trains';
 import { evaluateAll } from '../regles/conditions';
 import { countItem } from '../sac/inventaire';
 import type { PlayerState } from '../../etat/joueur';
-import { lineOpen, networkOf } from './lecture';
+import { leadsSomewhere, lineOpen, networkOf } from './lecture';
 import { eachDoor, type RamePose } from './rames';
 import { TRAMWAY } from './reglages';
 
@@ -53,6 +54,8 @@ export function refuseRame(
 ): string | null {
   if (!lineOpen(look, line)) return 'tram-line-closed';
   if (rame.visit.leaving === null) return 'tram-to-depot';
+  if (!leadsSomewhere(networkOf(look), rame.visit.leaving.service, rame.visit.leaving.rank))
+    return 'tram-nowhere';
   // Dès qu'elles s'ouvrent: à un arrêt en route, elles ne restent grandes ouvertes qu'un instant.
   if (rame.open <= 0) return 'tram-doors';
   return fareOf(look, player, line) === null ? 'tram-no-fare' : null;
@@ -84,11 +87,21 @@ export function eachRameAim(
   }
 }
 
+/** Objet de la carte vers arrêt, une fois par réseau: la visée le demande pour chaque meuble. */
+const boards = new WeakMap<TramNetwork, Map<string, string>>();
+
 /** L'arrêt dont cet objet de la carte affiche l'horaire, `null` si aucun. */
 export function boardStop(look: Look, object: string): string | null {
-  for (const stop of Object.values(networkOf(look)?.stops ?? {}))
-    if (stop.platform?.boards.includes(object) === true) return stop.id;
-  return null;
+  const network = networkOf(look);
+  if (network === null) return null;
+  let stops = boards.get(network);
+  if (stops === undefined) {
+    stops = new Map();
+    for (const stop of Object.values(network.stops))
+      for (const id of stop.platform?.boards ?? []) stops.set(id, stop.id);
+    boards.set(network, stops);
+  }
+  return stops.get(object) ?? null;
 }
 
 /** La ligne visée par cet identifiant, `null` si ce n'est pas une rame. */

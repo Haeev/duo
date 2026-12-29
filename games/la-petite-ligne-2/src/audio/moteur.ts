@@ -8,6 +8,7 @@
  * `effects` (effets, babil, ambiance) ou `interface`.
  * Boucles par `AudioBufferSourceNode` (jamais `<audio loop>`, qui marque le raccord).
  */
+import { PLACE_SYSTEMS } from '../simulation/noyau/systemes-de-lieu';
 import type { AudioBus } from '@duo/sdk';
 import type { RandomSource } from '@duo/sdk/sim';
 import type { GameView } from '../session';
@@ -127,26 +128,41 @@ export function createAudioEngine(options: AudioEngineOptions): AudioEngine {
       return ctx.decodeAudioData(await response.arrayBuffer());
     });
   const wanted = new Set<string>();
-  for (const sound of Object.values(tables.sounds))
-    for (const file of sound.files) wanted.add(file);
+  /** Fichiers d'un système de lieu, par son nom: chargés à son arrivée. */
+  const late = new Map<string, Set<string>>();
+  for (const { files, system } of Object.values(tables.sounds)) {
+    if (system === undefined) for (const file of files) wanted.add(file);
+    else late.set(system, new Set([...(late.get(system) ?? []), ...files]));
+  }
   for (const timbre of Object.values(tables.voices.timbres)) wanted.add(timbre.file);
   for (const layer of Object.values(tables.ambience.layers)) wanted.add(layer.file);
-  const loading = Promise.all(
-    [...wanted].map(async (file) => {
-      const url = options.assetUrl(file);
-      if (url === null) {
-        missing.push(file);
-        warn('audio: fichier absent', { file });
-        return;
-      }
-      try {
-        buffers.set(file, await load(url));
-      } catch (error) {
-        missing.push(file);
-        warn('audio: fichier illisible', { file, error: String(error) });
-      }
-    }),
-  ).then(() => undefined);
+  const fetchAll = (files: Iterable<string>): Promise<void> =>
+    Promise.all(
+      [...files].map(async (file) => {
+        const url = options.assetUrl(file);
+        if (url === null) {
+          missing.push(file);
+          warn('audio: fichier absent', { file });
+          return;
+        }
+        try {
+          buffers.set(file, await load(url));
+        } catch (error) {
+          missing.push(file);
+          warn('audio: fichier illisible', { file, error: String(error) });
+        }
+      }),
+    ).then(() => undefined);
+  const loading = fetchAll(wanted);
+
+  /** Les sons des systèmes de lieu qui viennent d'arriver. */
+  function fetchLate(): void {
+    for (const [system, files] of late) {
+      if (PLACE_SYSTEMS.get(system)?.now() === null) continue;
+      late.delete(system);
+      void fetchAll(files);
+    }
+  }
 
   // --- Lecture ----------------------------------------------------------------------------
   const pool = new VoicePool(tables.tuning.maxVoices);
@@ -450,6 +466,7 @@ export function createAudioEngine(options: AudioEngineOptions): AudioEngine {
     if (disposed) return;
     const world = view.world();
     const local = view.localIndex();
+    if (late.size > 0) fetchLate();
     updateHeld(world);
     if (world === null || local === null) return;
     if (world.common.phase === 'day') {

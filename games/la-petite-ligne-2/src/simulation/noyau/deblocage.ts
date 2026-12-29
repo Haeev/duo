@@ -134,3 +134,33 @@ export function freePlayer(content: Content, world: WorldState, player: PlayerIn
   body.speed = 0;
   return true;
 }
+
+/**
+ * Pose ce joueur à la première de ces places où il tient et d'où il rejoint le quai d'arrivée. Faux
+ * si aucune ne convient.
+ */
+export function movePlayerTo(
+  content: Content,
+  world: WorldState,
+  player: PlayerIndex,
+  spots: readonly Vec2[],
+): boolean {
+  if (spots.length === 0) return false;
+  const place = content.places[world.common.place];
+  const arrival = place?.map.points[place.def.station.arrival];
+  const b = currentBlockers(content, world);
+  if (b === null || arrival === undefined) return false;
+  const radius = content.settings.movement.radius;
+  const doors = tram.now()?.doorsAndTrams(content, world.common.place) ?? place?.map.doors;
+  const reached = connected(b, arrival.x, arrival.y, doors);
+  const found = spots.find(
+    ({ x, y }) =>
+      !bodyCollides(b, x, y, radius) && reached.has(Math.floor(y) * b.width + Math.floor(x)),
+  );
+  if (found === undefined) return false;
+  const { body } = world.players[player];
+  body.x = found.x;
+  body.y = found.y;
+  body.speed = 0;
+  return true;
+}

@@ -19,6 +19,7 @@ import {
   type DecorMaterial,
   decorFiles,
   jitterOf,
+  LATE_DECORS,
   shownModel,
 } from './decors-manifeste';
 
@@ -228,44 +229,58 @@ export class DecorModels implements ModelSource {
 
   constructor(
     private readonly manifest: DecorManifest = DECOR_MANIFEST,
-    load: (file: string) => Promise<GLTF> = loadFromAssets,
+    private readonly load: (file: string) => Promise<GLTF> = loadFromAssets,
     /** Autre chargement à attendre avec les décors (bâtiments des lieux). */
     also: Promise<void> = Promise.resolve(),
+    /** Fichiers que `ready` n'attend pas: ils se demandent (`need`). */
+    late: ReadonlySet<string> = new Set(),
   ) {
-    this.ready = Promise.all(
-      decorFiles(manifest).map(async (file) => {
-        const gltf = await load(file);
-        floatAttributes(gltf.scene);
-        // Deux modèles d'un même fichier peuvent nommer pareil leurs parties (les portières des deux
-        // caisses d'une rame): le chargeur renomme la seconde, on lui rend son nom du manifeste.
-        gltf.scene.traverse((node) => {
-          const { name } = node.userData as { name?: unknown };
-          if (typeof name === 'string') node.name = name;
-        });
-        for (const node of gltf.scene.children) {
-          const sheet = manifest.models[node.name];
-          if (sheet === undefined) continue;
-          const parts = Object.entries(sheet.nodes ?? {});
-          const merged =
-            manifest.materials === undefined
-              ? null
-              : mergeNamed(
-                  node,
-                  this.prototypes.size,
-                  manifest.materials,
-                  parts.map(([name]) => name),
-                  parts.filter(([, part]) => part.uv === true).map(([name]) => name),
-                );
-          this.prototypes.set(node.name, merged ?? node);
+    this.ready = this.need(decorFiles(manifest).filter((file) => !late.has(file))).then(() => also);
+  }
+
+  private readonly asked = new Map<string, Promise<void>>();
+
+  /** Charge ces fichiers, une fois chacun. Se résout toujours. */
+  need(files: Iterable<string>): Promise<void> {
+    return Promise.all(
+      [...files].map((file) => {
+        let one = this.asked.get(file);
+        if (one === undefined) {
+          // Un fichier manquant ou abîmé: ses modèles restent en formes provisoires.
+          one = this.read(file).catch(() => undefined);
+          this.asked.set(file, one);
         }
+        return one;
       }),
-    )
-      .then(
-        () => undefined,
-        // Un fichier manquant ou abîmé: ses modèles restent en formes provisoires, la partie continue.
-        () => undefined,
-      )
-      .then(() => also);
+    ).then(() => undefined);
+  }
+
+  private async read(file: string): Promise<void> {
+    const { manifest } = this;
+    const gltf = await this.load(file);
+    floatAttributes(gltf.scene);
+    // Deux modèles d'un même fichier peuvent nommer pareil leurs parties (les portières des deux
+    // caisses d'une rame): le chargeur renomme la seconde, on lui rend son nom du manifeste.
+    gltf.scene.traverse((node) => {
+      const { name } = node.userData as { name?: unknown };
+      if (typeof name === 'string') node.name = name;
+    });
+    for (const node of gltf.scene.children) {
+      const sheet = manifest.models[node.name];
+      if (sheet === undefined) continue;
+      const parts = Object.entries(sheet.nodes ?? {});
+      const merged =
+        manifest.materials === undefined
+          ? null
+          : mergeNamed(
+              node,
+              this.prototypes.size,
+              manifest.materials,
+              parts.map(([name]) => name),
+              parts.filter(([, part]) => part.uv === true).map(([name]) => name),
+            );
+      this.prototypes.set(node.name, merged ?? node);
+    }
   }
 
   /**
@@ -327,6 +342,7 @@ export function gameDecorModels(): DecorModels {
     DECOR_MANIFEST,
     loadFromAssets,
     Promise.all([gamePlaceBuildings().ready, loadFacadePainter()]).then(() => undefined),
+    LATE_DECORS,
   );
   return shared;
 }

@@ -166,7 +166,7 @@ export function poseRame(
 }
 
 /** Une rame vide, à remplir par `poseRame`. */
-function freshRame(quay: TramQuay, visit: Visit): RamePose {
+export function freshRame(quay: TramQuay, visit: Visit): RamePose {
   return {
     event: '',
     phase: 'stopped',
@@ -204,6 +204,24 @@ export function eachQuay(
   }
 }
 
+const windows = new WeakMap<TramQuay, number>();
+
+/** Minutes où une rame peut se voir à ce quai avant ou après son séjour, au plus long. */
+function windowOf(line: TramLineDef, quay: TramQuay, spm: number): number {
+  let window = windows.get(quay);
+  if (window === undefined) {
+    const ways = quay.depot === null ? (['line'] as const) : (['line', 'depot'] as const);
+    window = Math.max(
+      ...ways.flatMap((way) => [
+        stretch(line, quay, way, 'in', spm).minutes,
+        stretch(line, quay, way, 'out', spm).minutes,
+      ]),
+    );
+    windows.set(quay, window);
+  }
+  return window;
+}
+
 /** Les rames en vue du lieu à l'heure `minutes`, écrites dans `pool` (réutilisé); rend leur nombre. */
 export function ramePoses(
   content: Content,
@@ -216,10 +234,10 @@ export function ramePoses(
   const spm = secondsPerMinute(content);
   let count = 0;
   eachQuay(content, placeId, (line, stop, quay) => {
+    const window = windowOf(line, quay, spm);
     for (const visit of visitsAt(line, stop.id)) {
-      // Aucun parcours en vue ne dure une demi-heure: les autres séjours du jour sont loin.
-      if (visit.arrive - 30 > minutes) break;
-      if (visit.depart + 30 < minutes) continue;
+      if (visit.arrive - window > minutes) break;
+      if (visit.depart + window < minutes) continue;
       const out = (pool[count] ??= freshRame(quay, visit));
       if (poseRame(place, line, stop, quay, visit, minutes, spm, out)) count += 1;
     }

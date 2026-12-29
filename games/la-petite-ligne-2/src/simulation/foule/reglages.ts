@@ -85,6 +85,11 @@ export const CROWD = {
      * jamais.
      */
     queue: { count: 160, gap: 0.7, radius: 10 },
+    /**
+     * Arrêt accordé aux vraies rames: qui n'en aurait pas dans ces minutes de jeu ne vient pas (la
+     * nuit, on n'attend pas le tram du matin), et l'on ne part pas tous ensemble vers les portes. À `doorRoom` m d'elles, on marche droit.
+     */
+    tram: { patience: 14, boardSpread: 1.5, doorRoom: 0.8 },
     /** Pas (m) entre deux places voisines devant une même vitrine. */
     windowGap: 0.9,
     /**

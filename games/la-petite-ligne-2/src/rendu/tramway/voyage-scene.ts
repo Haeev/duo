@@ -116,7 +116,7 @@ const NO_INNER = new Vector4(0, 0, 0, 0);
 const ALWAYS_LIT = new Vector4(2, 1, 1, 1);
 
 /** La géométrie d'une forme, sa sphère calculée (les morceaux hors champ ne se dessinent pas). */
-function geometryOf(shape: Shape): BufferGeometry {
+export function geometryOf(shape: Shape): BufferGeometry {
   const geometry = new BufferGeometry();
   geometry.setAttribute('position', new BufferAttribute(shape.position, 3));
   geometry.setAttribute('normal', new BufferAttribute(shape.normal, 3));

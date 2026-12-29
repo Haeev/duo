@@ -2,4 +2,4 @@
 import { placeSystem } from '../noyau/systeme-de-lieu';
 import type * as Engine from './moteur';
 
-export const tram = placeSystem<typeof Engine>('tramway', () => import('./moteur'));
+export const tram = placeSystem<typeof Engine>('tramway', () => import('./moteur'), /^tramway\//);

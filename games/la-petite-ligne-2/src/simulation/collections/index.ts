@@ -10,6 +10,7 @@ import { exhaustedIntentRefusal } from '../besoins/blocage';
 import type { Intent } from '../noyau/entrees';
 import type { GameSystem, SimContext } from '../noyau/systemes';
 import { currentPlace } from '../sac/actions';
+import { rideOf } from '../tramway/places';
 import { stepInsects, swingNet } from './insectes';
 import { takePhoto } from './photo';
 import { isFound, recordFind } from './registre';
@@ -73,6 +74,8 @@ function intent(sim: SimContext, player: PlayerIndex, intent: Intent): void {
   if (place === null) return;
   const actor = sim.world.players[player];
   if (actor.gesture !== null || actor.talk !== null) return;
+  // Dans une rame, son corps n'est pas là où il la voit: ni filet ni photo depuis la rue.
+  if (rideOf(sim.world.places[sim.world.common.place], player) !== null) return;
   let kind: 'net' | 'camera' | null = null;
   if (intent.type === 'net_swing') kind = 'net';
   else if (intent.type === 'photo_take') kind = 'camera';

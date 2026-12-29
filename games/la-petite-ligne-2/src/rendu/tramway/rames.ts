@@ -24,8 +24,11 @@ import type { Fadable as FadableModel } from '../fondu';
 import type { DecorManifest } from '../lieu/decors-manifeste';
 import type { ModelSource } from '../lieu/lieu';
 import type { VehicleMaterials } from '../lieu/trains';
+import { ShownClock } from '../horloge-affichee';
 import type { Vec3 } from '../occultation';
 import { borrowedTools } from './outils';
+import { geometryOf } from './voyage-scene';
+import { RIDE_SETTINGS, RideDecor } from './voyage-ville';
 
 const {
   BoxGeometry,
@@ -58,8 +61,6 @@ type Object3D = THREE.Object3D;
 export const TRAM_LOOK = {
   /** Rames prêtes par quai: une part encore quand la suivante arrive. */
   spare: 2,
-  snapMinutes: 0.5,
-  catchUp: 0.1,
   halfWidth: 1.15,
   height: 3.05,
   /** Rame effacée devant un joueur: on y est monté, on doit encore la voir autour de soi. */
@@ -93,6 +94,8 @@ interface Car {
   readonly min: { x: number; y: number; z: number };
   readonly max: { x: number; y: number; z: number };
   occluding: boolean;
+  /** Plancher, banquettes et voyageurs: pleins, montrés quand la caisse s'efface. */
+  readonly inside: Object3D;
 }
 
 interface RameView {
@@ -142,7 +145,9 @@ export class TramLayer {
   private readonly views: RameView[] = [];
   private readonly pool: RamePose[] = [];
   private count = 0;
-  private shownMinutes = Number.NaN;
+  private readonly clock: ShownClock;
+  /** Heure affichée (minutes du jour): celle des rames, et de la scène du voyage. */
+  minutes = 0;
   private readonly occlusion = new Occlusion();
   private readonly tracker = new ResourceTracker();
   private readonly glow = new Color(RENDER_SETTINGS.target.rimColor);
@@ -157,6 +162,7 @@ export class TramLayer {
     private readonly manifest: DecorManifest = DECOR_MANIFEST,
   ) {
     this.root.name = 'tramway';
+    this.clock = new ShownClock(60 / content.settings.clock.secondsPerHour, MINUTES_PER_DAY);
     const network = content.time.trams[place.def.id];
     const brackets: [WirePath[number], WirePath[number]][] = [];
     for (const stop of Object.values(network?.stops ?? {})) {
@@ -227,6 +233,24 @@ export class TramLayer {
     this.root.add(mesh);
   }
 
+  private readonly insides = new Map<string, BufferGeometry>();
+
+  /** L'intérieur d'une caisse, le même que dans la scène du voyage, l'avant vers +z. */
+  private insideOf(vehicle: TramLineDef['consist'][number], rank: number): BufferGeometry {
+    const key = `${vehicle.model} ${String(Math.min(rank, RIDE_SETTINGS.riders.length - 1))}`;
+    let geometry = this.insides.get(key);
+    if (geometry === undefined) {
+      const seats = RIDE_SETTINGS.riders[Math.min(rank, RIDE_SETTINGS.riders.length - 1)] ?? [];
+      geometry = geometryOf(
+        new RideDecor(RIDE_SETTINGS).carInterior(vehicle.front + vehicle.back, seats),
+      );
+      geometry.rotateY(-Math.PI / 2);
+      geometry.translate(0, TRAMWAY.seat.floor, (vehicle.front - vehicle.back) / 2);
+      this.insides.set(key, this.tracker.track(geometry));
+    }
+    return geometry;
+  }
+
   private buildRame(line: TramLineDef, stop: string, index: number): RameView {
     const cars = line.consist.map((vehicle, i): Car => {
       const key = `${rameAimId(line.id, stop)}-${String(index)}-${String(i)}`;
@@ -251,6 +275,10 @@ export class TramLayer {
       object.name = key;
       object.visible = false;
       this.root.add(object);
+      const inside = new Mesh(this.insideOf(vehicle, i), this.materials.standIn);
+      inside.receiveShadow = true;
+      inside.visible = false;
+      this.root.add(inside);
       const lamp: TramLamp | null =
         light === undefined
           ? null
@@ -284,32 +312,16 @@ export class TramLayer {
         min: { x: 0, y: 0, z: 0 },
         max: { x: 0, y: 0, z: 0 },
         occluding: false,
+        inside,
       };
     });
     return { line: line.id, stop, cars, shown: false };
   }
 
-  private clock(dt: number, minutes: number): number {
-    const rate = 60 / this.content.settings.clock.secondsPerHour;
-    if (Number.isNaN(this.shownMinutes)) this.shownMinutes = minutes;
-    else this.shownMinutes += dt * rate;
-    let gap = minutes - this.shownMinutes;
-    if (gap > MINUTES_PER_DAY / 2) gap -= MINUTES_PER_DAY;
-    if (gap < -MINUTES_PER_DAY / 2) gap += MINUTES_PER_DAY;
-    if (Math.abs(gap) > TRAM_LOOK.snapMinutes) this.shownMinutes = minutes;
-    else this.shownMinutes += gap * TRAM_LOOK.catchUp;
-    this.shownMinutes = (this.shownMinutes + MINUTES_PER_DAY) % MINUTES_PER_DAY;
-    return this.shownMinutes;
-  }
-
   /** Avant les personnages: où sont les rames à cette image, et qui n'est pas à dessiner. */
   advance(dt: number, world: ReadonlyWorld): void {
-    this.count = ramePoses(
-      this.content,
-      this.place.def.id,
-      this.clock(dt, world.minutes),
-      this.pool,
-    );
+    this.minutes = this.clock.advance(dt, world.minutes);
+    this.count = ramePoses(this.content, this.place.def.id, this.minutes, this.pool);
     for (const p of [0, 1] as const) {
       const ride = rideOf(world.places[this.place.def.id], p);
       this.away[p] =
@@ -381,6 +393,7 @@ export class TramLayer {
     for (const view of this.views)
       for (const car of view.cars) {
         car.object.visible = view.shown;
+        car.inside.visible = view.shown && this.opacityOf(car) < 1;
         if (car.lamp !== null) car.lamp.share = view.shown ? 1 : 0;
         if (view.shown || !car.occluding) continue;
         this.occlusion.remove(car.key);
@@ -415,6 +428,8 @@ export class TramLayer {
       const { object } = car;
       object.position.set(vehicle.x, ground, vehicle.y);
       object.rotation.y = vehicle.yaw;
+      car.inside.position.copy(object.position);
+      car.inside.rotation.y = vehicle.yaw;
       for (const side of ['left', 'right'] as const) {
         const open = side === pose.quay.doors ? pose.open : 0;
         const suffix = side === 'left' ? 'gauche' : 'droite';

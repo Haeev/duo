@@ -7,6 +7,7 @@
  *   import { placeSystem } from '../noyau/systeme-de-lieu';
  *   import type * as Engine from './moteur';
  *   export const exemple = placeSystem<typeof Engine>('exemple', () => import('./moteur'));
+ *   // avec des fiches à lui: un troisième argument, leur motif dans le dossier du lieu (/^exemple\//)
  *
  * Le reste du jeu l'appelle par sa porte, et prévoit qu'elle soit fermée:
  * `exemple.now()?.greet(sim) ?? null`. Il n'importe du moteur que des types.

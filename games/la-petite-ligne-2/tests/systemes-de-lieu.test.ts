@@ -12,11 +12,12 @@ import { snapshotOf, savedPlaces } from '../src/sauvegarde/sauvegarde';
 import { createSession, type Session } from '../src/session';
 import * as gabarit from '../src/simulation/noyau/_gabarit-systeme-de-lieu';
 import { idleInput } from '../src/simulation/noyau/entrees';
-import type { Sim } from '../src/simulation/noyau/pas';
+import { step, type Sim } from '../src/simulation/noyau/pas';
 import { placeSystem, type PlaceEngine } from '../src/simulation/noyau/systeme-de-lieu';
 import {
   loadPlaceSystems,
   PLACE_SYSTEMS,
+  registerPlaceSystem,
   systemsWanted,
 } from '../src/simulation/noyau/systemes-de-lieu';
 import { SYSTEMS } from '../src/simulation/noyau/systemes';
@@ -193,19 +194,19 @@ describe('systèmes de lieu', () => {
 
   it('chaque lieu déclare les systèmes dont il a les fiches', async () => {
     const files = await hautefonteFiles();
-    const FILES: Readonly<Record<string, RegExp>> = {
-      foule: /\/foule\.json$/,
-      tramway: /\/tramway\//,
-    };
-    expect(Object.keys(FILES).sort()).toEqual([...PLACE_SYSTEMS.keys()].sort());
     for (const card of Object.keys(files).filter((file) =>
       /^lieux\/[^/]+\/lieu\.json$/.test(file),
     )) {
       const folder = card.slice(0, -'lieu.json'.length);
-      const used = Object.keys(FILES).filter((id) =>
-        Object.keys(files).some((file) => file.startsWith(folder) && FILES[id]?.test(file)),
-      );
-      expect((files[card] as { systems?: string[] }).systems ?? [], card).toEqual(used);
+      const declared = (files[card] as { systems?: string[] }).systems ?? [];
+      // Chaque porte dit quelles fiches sont à elle: un lieu qui les a la déclare, et l'inverse.
+      for (const { id, sheets } of PLACE_SYSTEMS.values()) {
+        if (sheets === null) continue;
+        const used = Object.keys(files).some(
+          (file) => file.startsWith(folder) && sheets.test(file.slice(folder.length)),
+        );
+        expect(declared.includes(id), `${card}: ${id}`).toBe(used);
+      }
     }
   });
 
@@ -242,31 +243,68 @@ describe('systèmes de lieu', () => {
     );
   });
 
-  it('le gabarit suffit: porte fermée, rien; ouverte, son moteur s’exécute à son rang', async () => {
-    let steps = 0;
+  it('le gabarit suffit: un exemplaire factice, déclaré par un lieu, s’exécute en jeu à son rang', async () => {
+    const seen: string[] = [];
     const engine: typeof gabarit = {
       ...gabarit,
       system: {
         ...gabarit.system,
         step: (sim) => {
-          steps += 1;
+          seen.push(gabarit.greet(sim));
           gabarit.system.step?.(sim);
         },
       },
     };
+    // Ce que fait la recette: une porte, une ligne dans la liste des portes, un mot dans `lieu.json`.
     const door = placeSystem<typeof gabarit>('exemple', () => Promise.resolve(engine));
-    const sim = contextOf(newSim(loadContent(gameDataFiles())));
-    expect(door.now()).toBeNull();
-    door.system.step?.(sim);
-    expect(steps).toBe(0);
-    await loadPlaceSystems(['exemple'], new Map([[door.id, door]]));
-    door.system.step?.(sim);
-    expect(steps).toBe(1);
-    expect(door.now()?.greet(sim)).toBe('jour 1');
-    // Chaque porte dont le moteur agit à chaque pas a sa place dans leur ordre, et elle seule.
-    await loadPlaceSystems(PLACE_SYSTEMS.keys());
-    for (const door of PLACE_SYSTEMS.values())
-      expect(SYSTEMS.includes(door.system), door.id).toBe(door.now()?.system !== undefined);
+    const remove = registerPlaceSystem(door);
+    try {
+      // Un lieu du démarrage, lu comme le fait `src/main.ts`.
+      const files = structuredClone(gameDataFiles()) as Files;
+      const card = files['lieux/aubrune/lieu.json'] as { systems?: string[] };
+      expect(() => loadContent(files)).not.toThrow();
+      const quiet = newSim(loadContent(files));
+      wait(quiet, 0.1);
+      expect(seen).toEqual([]);
+      card.systems = ['exemple'];
+      await loadPlaceSystems(systemsWanted(files, new Set()));
+      const sim = newSim(loadContent(files));
+      step(sim, [idleInput(1), idleInput(1)], []);
+      expect(seen).toEqual(['jour 1']);
+
+      // Un lieu à la demande: le chargeur du jeu amène aussi son moteur.
+      door.provide(null as unknown as typeof gabarit);
+      const town = structuredClone(start);
+      (town[`lieux/${HAUTEFONTE}/lieu.json`] as { systems: string[] }).systems.push('exemple');
+      const content = loadContent(town, new Set([HAUTEFONTE]));
+      await createPlaceLoader({ content, read: () => Promise.resolve(lot) }).load([HAUTEFONTE]);
+      expect(content.places[HAUTEFONTE]).toBeDefined();
+      expect(door.now()).toBe(engine);
+    } finally {
+      remove();
+    }
+    // À son rang: après les véhicules, avant les briques, sans ligne à lui dans `SYSTEMS`.
+    const rank = SYSTEMS.map((s) => s.id);
+    expect(rank.indexOf('systemes-de-lieu')).toBeGreaterThan(rank.indexOf('courses'));
+    expect(rank.indexOf('systemes-de-lieu')).toBeLessThan(rank.indexOf('briques'));
+  });
+
+  it('un appui qu’un système de lieu a servi n’atteint pas les suivants', () => {
+    const door = placeSystem<PlaceEngine>('avaleur', () => Promise.reject(new Error('inutile')));
+    door.provide({ system: { id: 'avaleur', intent: (_sim, _p, i) => i.type === 'act' } });
+    const remove = registerPlaceSystem(door);
+    try {
+      const sim = newSim(loadContent(gameDataFiles()));
+      const me = sim.world.players[0];
+      me.toolbar[0] = { item: 'pain', count: 1 };
+      me.selected = 0;
+      me.needs.hunger = 10;
+      step(sim, [idleInput(1), idleInput(1)], [{ player: 0, intent: { type: 'act' } }]);
+      expect(sim.events.filter((e) => e.type === 'ate' || e.type === 'refused')).toEqual([]);
+      expect(me.toolbar[0]).toEqual({ item: 'pain', count: 1 });
+    } finally {
+      remove();
+    }
   });
 });
 

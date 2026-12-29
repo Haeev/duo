@@ -373,6 +373,7 @@
           "every": 6,
           "phase": 1,
           "spread": 1,
+          "tram": { "stop": "gare", "line": "ceinture" },
           "pourquoi": "Arrêt « Gare » de la Ceinture et de la Rapide: on y attend chaque passage, chacun à sa place sur le quai; ceux qui descendent du tram vont prendre leur train."
         }
       ],
@@ -525,6 +526,7 @@
           "every": 6,
           "phase": 1,
           "spread": 1,
+          "tram": { "stop": "gare", "line": "ceinture" },
           "pourquoi": "Arrêt « Gare »: les gens de la ville basse prennent le tram, ou en descendent pour rentrer."
         }
       ],

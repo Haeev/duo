@@ -125,7 +125,7 @@
           "Regardez devant. C'est là que nous allons."
         ]
       },
-      "terminus": "Gare. Terminus. Descendez dans l'ordre où vous êtes montés."
+      "terminus": "{arret}. Terminus. Descendez dans l'ordre où vous êtes montés."
     }
   ]
 }

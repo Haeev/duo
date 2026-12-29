@@ -11,6 +11,7 @@ import { el, icon, setAttr, setText, show, toggle } from './dom';
 import { createStaminaGauge } from './endurance';
 import {
   clockModel,
+  formatClock,
   GlanceTimer,
   NeedsWatcher,
   otherDirection,
@@ -61,6 +62,8 @@ export interface HudFrame {
   /** Réglage « barre d'outils toujours visible »: elle ne se replie plus (CA-17). */
   readonly toolbarAlways?: boolean;
   /** Repère de l'étape suivie (`glanceTarget`), montré par le coup d'œil; absent: rien. */
+  /** L'autre est à bord, entre deux quartiers: l'arrêt et l'heure où il descendra; sinon `null`. */
+  readonly otherAway?: { readonly x: number; readonly y: number; readonly at: number } | null;
   readonly questTarget?: { readonly x: number; readonly y: number; readonly label: string } | null;
 }
 
@@ -322,13 +325,17 @@ export function createHud(
       show(glanceLayer, glancing && !menu);
       if (glancing) {
         const other = world.players[local === 0 ? 1 : 0];
-        const dir = otherDirection(me.body, other.body, yaw);
-        const projected = project?.(other.body.x, other.body.y, TOKEN_HEIGHT) ?? null;
+        const away = f.otherAway ?? null;
+        const at = away ?? other.body;
+        const dir = otherDirection(me.body, at, yaw);
+        const projected = project?.(at.x, at.y, TOKEN_HEIGHT) ?? null;
         const label = otherToken.lastElementChild;
         if (label !== null)
           setText(
             label,
-            fill(TEXTS.glance.other, { nom: other.name, n: Math.round(dir.distance) }),
+            away === null
+              ? fill(TEXTS.glance.other, { nom: other.name, n: Math.round(dir.distance) })
+              : fill(TEXTS.glance.otherAway, { nom: other.name, heure: formatClock(away.at) }),
           );
         if (projected !== null) {
           otherToken.style.left = `${Math.round(projected.x)}px`;

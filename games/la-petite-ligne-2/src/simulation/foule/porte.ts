@@ -2,4 +2,8 @@
 import { placeSystem } from '../noyau/systeme-de-lieu';
 import type * as Engine from './moteur';
 
-export const crowdSystem = placeSystem<typeof Engine>('foule', () => import('./moteur'));
+export const crowdSystem = placeSystem<typeof Engine>(
+  'foule',
+  () => import('./moteur'),
+  /^foule\.json$/,
+);

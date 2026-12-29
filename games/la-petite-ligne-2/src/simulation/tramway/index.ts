@@ -45,6 +45,43 @@ function rameOf(sim: SimContext, place: PlaceContent, ride: TramRide): RamePose 
   return rameOfTrip(ramesNow(sim, place), ride);
 }
 
+// ---- L'appui qui compte
+
+/**
+ * Dernier pas où la situation de chaque joueur a changé (montée, départ, arrêt, descente), et cette
+ * situation. Hors de l'état: ni transmis ni sauvegardé.
+ */
+interface Turn {
+  readonly at: [number, number];
+  readonly where: [string, string];
+}
+const turns = new WeakMap<object, Turn>();
+
+function turnOf(world: object): Turn {
+  let turn = turns.get(world);
+  if (turn === undefined) {
+    turn = { at: [-Infinity, -Infinity], where: ['', ''] };
+    turns.set(world, turn);
+  }
+  return turn;
+}
+
+/** Note un changement de situation: `where` nomme la nouvelle ('': à pied). */
+function noteTurn(sim: SimContext, player: PlayerIndex, where: string): void {
+  const turn = turnOf(sim.world);
+  if (turn.where[player] === where) return;
+  // Le premier relevé d'une partie reprise à bord n'est pas un changement.
+  const first = turn.where[player] === '' && turn.at[player] === -Infinity;
+  turn.where[player] = where;
+  if (!first || where === 'waiting') turn.at[player] = sim.world.tick;
+}
+
+/** Cet appui répond-il à une situation déjà passée (double appui, ou retard du réseau) ? */
+function stalePress(sim: SimContext, player: PlayerIndex, tick: number | undefined): boolean {
+  const at = turnOf(sim.world).at[player];
+  return sim.world.tick - at < TRAMWAY.pressGuard / sim.dt || (tick !== undefined && tick < at);
+}
+
 // ---- Monter, descendre
 
 /** La touche d'action sur une cible du tramway (portière ou panneau). */
@@ -86,6 +123,7 @@ export function useTram(sim: SimContext, player: PlayerIndex, id: string): void 
     hurry: false,
   };
   sim.touch('place');
+  noteTurn(sim, player, 'waiting');
   sim.emit({ type: 'tram_boarded', player, line: line.id, stop: rame.stop });
   sim.emit({ type: 'tram_punched', player, paid });
 }
@@ -111,6 +149,7 @@ function setDown(sim: SimContext, player: PlayerIndex, ride: TramRide, stopId: s
   if (place === undefined || state?.tramway === undefined) return;
   const rame = rameOf(sim, place, ride);
   state.tramway.rides[player] = null;
+  noteTurn(sim, player, '');
   sim.touch('place');
   sim.emit({ type: 'tram_alighted', player, stop: stopId });
   const blockers = currentBlockers(sim.content, sim.world);
@@ -138,7 +177,9 @@ function setDown(sim: SimContext, player: PlayerIndex, ride: TramRide, stopId: s
     : Object.values(network?.stops ?? {}).find((candidate) => stopOpen(candidate));
   const point = place.map.points[open?.platform?.point ?? ''];
   const spot = { x: 0, y: 0 };
-  if (point === undefined || !nearestFreeCell(blockers, point.x, point.y, spot)) return;
+  // Chacun sa place: l'un au point de l'arrêt, l'autre deux pas plus loin.
+  if (point === undefined || !nearestFreeCell(blockers, point.x, point.y + player * 2, spot))
+    return;
   body.x = spot.x;
   body.y = spot.y;
 }
@@ -181,8 +222,9 @@ function seat(sim: SimContext, place: PlaceContent, player: PlayerIndex, ride: T
     const x = door.x + Math.sin(car.yaw) * along;
     const y = door.y + Math.cos(car.yaw) * along;
     // Jamais hors du dehors de la carte: au-delà, la grille est celle des intérieurs.
-    body.x = Math.min(area.x + area.w - 1, Math.max(area.x + 1, x));
-    body.y = Math.min(area.y + area.h - 1, Math.max(area.y + 1, y));
+    const { edge } = TRAMWAY;
+    body.x = Math.min(area.x + area.w - edge, Math.max(area.x + edge, x));
+    body.y = Math.min(area.y + area.h - edge, Math.max(area.y + edge, y));
     body.facing = Math.atan2(door.ny, door.nx);
     body.speed = 0;
   });
@@ -265,6 +307,11 @@ function stepRides(sim: SimContext, place: PlaceContent): void {
       );
       continue;
     }
+    noteTurn(
+      sim,
+      player,
+      view.phase === 'waiting' ? 'waiting' : `${view.phase} ${String(view.rank)}`,
+    );
     if (view.phase === 'terminus' && view.over >= TRAMWAY.terminusMinutes) {
       setDown(sim, player, ride, view.stop.id);
       continue;
@@ -281,7 +328,7 @@ function momentsOf(rame: RamePose, before: number): [RameMoment, number][] {
   const { visit } = rame;
   const { openAfter, closeBefore, moveMinutes } = TRAMWAY.doors;
   const out: [RameMoment, number][] = [
-    ['approach', visit.arrive - before],
+    ['approach', visit.arrive - Math.min(before, TRAMWAY.brakeBefore)],
     ['stopped', visit.arrive],
     ['doors-open', visit.arrive + openAfter],
     ['bell', visit.depart - TRAMWAY.bellBefore],
@@ -297,7 +344,8 @@ function announce(sim: SimContext, place: PlaceContent): void {
   const previous = lastMinutes.get(sim.world);
   lastMinutes.set(sim.world, minutes);
   // Reprise, nuit sautée ou minuit: rien à rattraper.
-  if (previous === undefined || minutes <= previous || minutes - previous > 1) return;
+  if (previous === undefined || minutes <= previous || minutes - previous > TRAMWAY.quietJump)
+    return;
   const network = networkOf(sim);
   const spm = secondsPerMinute(sim.content);
   for (const rame of ramesNow(sim, place)) {
@@ -319,18 +367,33 @@ function announce(sim: SimContext, place: PlaceContent): void {
   }
 }
 
+/** Les rames roulent aussi pendant que l'autre joueur attend sur le marchepied du train. */
+function running(sim: SimContext): boolean {
+  const { phase } = sim.world.common;
+  return phase === 'day' || phase === 'boarding';
+}
+
 export const tramSystem: GameSystem = {
   id: 'tramway',
   intent(sim, player, intent) {
-    if (intent.type !== 'act' || sim.world.common.phase !== 'day') return;
+    if (intent.type !== 'act' || !running(sim)) return false;
     const ride = sim.world.places[sim.world.common.place]?.tramway?.rides[player] ?? null;
-    const view = ride === null ? null : rideView(sim, ride);
-    if (ride !== null && view !== null) actAboard(sim, player, ride, view);
+    const stale = stalePress(sim, player, intent.tick);
+    if (ride === null) return stale;
+    const view = rideView(sim, ride);
+    if (view !== null && !stale) actAboard(sim, player, ride, view);
+    // À bord, la touche d'action est au tram: jamais au plat, au filet ni à l'appareil en main.
+    return true;
+  },
+  leave(sim, place) {
+    // Un départ d'histoire peut surprendre un voyageur: son trajet ne l'attend pas au retour.
+    if (place.tramway !== undefined) place.tramway.rides = [null, null];
+    for (const player of PLAYERS) noteTurn(sim, player, '');
   },
   step(sim) {
     const place = here(sim);
     if (place === undefined || networkOf(sim) === null) return;
-    if (sim.world.common.phase !== 'day') return;
+    if (!running(sim)) return;
     announce(sim, place);
     stepRides(sim, place);
     stepMeetings(sim);

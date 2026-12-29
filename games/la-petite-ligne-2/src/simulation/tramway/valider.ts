@@ -30,6 +30,15 @@ export function validateTrams(content: Content, check: TramCheckers): string[] {
       if (!known) problems.push(`${at}: objet de carte inconnu « ${id} »`);
       return known;
     };
+    for (const [id, corridor] of Object.entries(place.crowd?.corridors ?? {}))
+      for (const { tram } of corridor.stops ?? []) {
+        if (tram === undefined) continue;
+        const quays = network.stops[tram.stop]?.platform?.quays ?? [];
+        if (!quays.some((quay) => quay.line === tram.line))
+          problems.push(
+            `lieux/${placeId}/foule.json, corridors.${id}: pas de quai « ${tram.line} » à l'arrêt « ${tram.stop} »`,
+          );
+      }
     for (const line of Object.values(network.lines)) {
       const at = file(line.id);
       for (const c of [...line.open, ...(line.fare.free ?? [])])

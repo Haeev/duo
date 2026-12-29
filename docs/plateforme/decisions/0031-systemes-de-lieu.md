@@ -22,14 +22,14 @@ L'ADR 0029 fait arriver les fiches et les portraits d'un lieu avec lui, mais son
 
 Option 3.
 
-- **La porte** (`placeSystem(id, lire)`) est tout ce que le démarrage connaît d'un système: son nom, de quoi le charger, son moteur ou `null` (`now()`), et, s'il agit à chaque pas, sa place dans `SYSTEMS`, donc son rang, qui ne dépend pas de l'ordre d'arrivée.
+- **La porte** (`placeSystem(id, lire)`) est tout ce que le démarrage connaît d'un système: son nom, de quoi le charger, son moteur ou `null` (`now()`), et, s'il agit à chaque pas, son tour dans le pas (`placeSystems`, une seule ligne de `SYSTEMS` pour tous), qui ne dépend pas de l'ordre d'arrivée.
 - **Le lieu déclare** ses systèmes dans `lieu.json` (`"systems": ["foule", "tramway"]`), fiche lue au démarrage même quand le lieu attend.
 - **Le chargeur de lieux** (`lieux-a-la-demande.ts`) charge moteurs et fiches ensemble, et ne contrôle les fiches qu'ensuite. Le lieu n'entre dans `content` qu'après: ni l'hôte ni l'invité ne peuvent y jouer un pas sans son moteur. La reprise d'une partie passe par le même chemin.
 - **Un échec** laisse le lieu hors du contenu; la séance s'arrête en nommant le lieu et le système, comme pour une fiche fausse (ADR 0029).
 - **Un lieu du démarrage** peut en déclarer aussi: `src/main.ts` les charge avant de lire le contenu.
 - **L'Atelier, les démonstrations et les tests**, qui lisent tout d'un coup, importent `systemes-de-lieu-tous.ts`. Le jeu ne l'importe jamais.
 
-Restent au démarrage, exprès: le schéma d'état et les événements d'un système (la sauvegarde et le réseau les lisent avant tout lieu), et les images, sons et textes d'annonce qui sont dans des tables communes.
+Restent au démarrage, exprès: le schéma d'état et les événements d'un système (la sauvegarde et le réseau les lisent avant tout lieu), et les textes d'annonce qui sont dans des tables communes. Les sons et les modèles d'un seul système se chargent avec lui.
 
 ## Mesures (2026-12-28)
 
@@ -50,13 +50,26 @@ Le moteur du tramway pèse 11 394 octets et celui de la foule 36 180; ils se cha
 
 ## Recette: ajouter un système de lieu
 
-1. Copier `src/simulation/noyau/_gabarit-systeme-de-lieu.ts` dans `src/simulation/<systeme>/`.
-2. `moteur.ts`: exporte `system` (`undefined` s'il ne fait rien à chaque pas, comme la foule), et ce que les autres lui demandent.
-3. `porte.ts`: une ligne, `placeSystem<typeof Engine>('<systeme>', () => import('./moteur'))`.
-4. `noyau/systemes-de-lieu.ts`: la porte dans `DOORS`.
+1. Copier `src/simulation/noyau/_gabarit-systeme-de-lieu.ts` dans `src/simulation/<systeme>/`, en `moteur.ts` et `porte.ts`.
+2. `moteur.ts`: exporte `system` (`undefined` s'il ne fait rien à chaque pas, comme la foule), et ce que les autres lui demandent. `intent` rend vrai quand l'appui a servi; `leave` range ce qui ne doit pas attendre le duo au retour.
+3. `porte.ts`: `placeSystem<typeof Engine>('<systeme>', () => import('./moteur'), /^<fiches>/)`; sans le motif s'il n'a pas de fiches à lui.
+4. `noyau/systemes-de-lieu.ts`: la porte dans `DOORS`. `noyau/systemes.ts` ne change pas: il s'exécute au rang des systèmes de lieu, après les véhicules et avant les briques.
 5. `noyau/systemes-de-lieu-tous.ts`: `porte.provide(moteur)`.
-6. `noyau/systemes.ts`: `porte.system` à son rang dans `SYSTEMS`, s'il en a un.
-7. Ailleurs, remplacer les imports du moteur par `porte.now()?.`.
-8. Chaque lieu qui s'en sert: `"systems": ["<systeme>"]` dans son `lieu.json`.
-9. `pnpm vitest run tests/systemes-de-lieu.test.ts`, puis `pnpm build`.
-10. `src/main.ts` et le chargeur ne changent pas.
+6. Chaque lieu qui s'en sert: `"systems": ["<systeme>"]` dans son `lieu.json`.
+7. Ailleurs, l'appeler par `porte.now()?.`, jamais par un import de son moteur.
+8. `pnpm vitest run tests/systemes-de-lieu.test.ts`, puis `pnpm build`.
+
+Il tourne déjà. Selon ce qu'il apporte, et seulement alors, ces fichiers communs changent aussi:
+
+| Il a | Fichiers |
+|---|---|
+| des fiches à lui | `donnees/charger-temps.ts` ou `donnees/charger.ts` (les lire), `donnees/valider.ts` (les contrôler) |
+| un état sauvegardé | `etat/lieu.ts` |
+| des événements | `simulation/noyau/evenements.ts`, `src/interface/index.ts` (les dire), `src/audio/donnees/evenements.json` |
+| une cible de la touche d'action | `simulation/briques/{types,visee,index,geste}.ts` |
+| des faits que les quêtes lisent | `simulation/quetes/valider.ts` |
+| un écran | `src/interface/<systeme>/` (chargé à la demande) et `src/interface/index.ts` |
+| un rendu | `src/rendu/<systeme>/` (lot à part) et `src/rendu/moteur.ts` |
+| des sons ou des modèles à lui seul | `"system"` dans `src/audio/donnees/sons.json`; `LATE_DECORS` dans `src/rendu/lieu/decors-manifeste.ts` |
+
+Faire porter ces branchements par la porte elle-même est possible; on le fera au troisième système qui en a besoin.

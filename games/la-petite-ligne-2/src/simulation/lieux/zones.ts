@@ -101,7 +101,7 @@ export function fillReach(
   place: PlaceContent,
   locks: Uint8Array,
   out: Uint8Array,
-  trams: readonly TramLink[] = [],
+  trams: readonly TramLink[],
 ): void {
   const { width, height } = place.map;
   out.fill(0);

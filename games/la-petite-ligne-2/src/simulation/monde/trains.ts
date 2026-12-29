@@ -340,13 +340,24 @@ interface Seen {
   readonly pool: TrainPose[];
   readonly trains: TrainPose[];
   readonly rames: RamePose[];
+  /** Les rames en vue, et elles seules (les premières de `rames`). */
+  readonly shown: RamePose[];
 }
 const seen = new WeakMap<PlaceContent, Seen>();
 
 function current(look: Look, place: PlaceContent): Seen {
   let memo = seen.get(place);
   if (memo === undefined) {
-    memo = { world: null, minutes: Number.NaN, day: 0, count: 0, pool: [], trains: [], rames: [] };
+    memo = {
+      world: null,
+      minutes: Number.NaN,
+      day: 0,
+      count: 0,
+      pool: [],
+      trains: [],
+      rames: [],
+      shown: [],
+    };
     seen.set(place, memo);
   }
   const { world } = look;
@@ -356,9 +367,19 @@ function current(look: Look, place: PlaceContent): Seen {
     memo.day = world.common.day;
     const trains = trainPoses(look, place.def.id, world.minutes, memo.trains);
     const rames = tram.now()?.ramePoses(look.content, place.def.id, world.minutes, memo.rames) ?? 0;
-    memo.pool.length = 0;
-    memo.pool.push(...memo.trains.slice(0, trains), ...memo.rames.slice(0, rames));
-    memo.count = memo.pool.length;
+    let count = 0;
+    for (let i = 0; i < trains; i++) {
+      const pose = memo.trains[i];
+      if (pose !== undefined) memo.pool[count++] = pose;
+    }
+    memo.shown.length = 0;
+    for (let i = 0; i < rames; i++) {
+      const pose = memo.rames[i];
+      if (pose === undefined) continue;
+      memo.pool[count++] = pose;
+      memo.shown.push(pose);
+    }
+    memo.count = count;
   }
   return memo;
 }
@@ -477,8 +498,47 @@ export function minutesToTrain(look: Look, placeId: string, track: string): numb
 
 /** Les rames du tramway en vue du lieu à l'heure de l'état (à lire tout de suite: réécrites au pas suivant). */
 export function ramesNow(look: Look, place: PlaceContent): readonly RamePose[] {
-  const memo = current(look, place);
-  return memo.pool.slice(0, memo.count).filter((pose): pose is RamePose => 'visit' in pose);
+  return current(look, place).shown;
+}
+
+/**
+ * Où ranger un corps surpris devant une rame de rue: de côté, d'équerre à la voie, du plus près au
+ * plus loin, hors du passage de toute rame. Vide s'il n'en touche aucune (un train d'événement garde
+ * sa règle: la case libre la plus proche).
+ */
+export function asideOfRame(
+  look: Look,
+  place: PlaceContent,
+  x: number,
+  y: number,
+  radius: number,
+  settings: TrainSettings = TRAINS,
+): { x: number; y: number }[] {
+  const out: { x: number; y: number; d: number }[] = [];
+  for (const rame of current(look, place).shown) {
+    const track = trackOf(place, rame.track);
+    if (track === null) continue;
+    const s = project(track, x, y);
+    pointOn(track, s, front);
+    const at = { x: front.x, y: front.y };
+    if (Math.hypot(at.x - x, at.y - y) >= settings.halfWidth + radius) continue;
+    if (s < rame.reachFrom - radius || s > rame.reachTo + radius) continue;
+    // Le long de la voie, pris de part et d'autre du point.
+    pointOn(track, Math.max(0, s - 0.5), front);
+    const back = { x: front.x, y: front.y };
+    pointOn(track, Math.min(track.length, s + 0.5), front);
+    const span = Math.hypot(front.x - back.x, front.y - back.y) || 1;
+    const nx = (front.y - back.y) / span;
+    const ny = -(front.x - back.x) / span;
+    const { reach, step } = settings.aside;
+    for (let k = settings.halfWidth + radius + 0.05; k <= reach; k += step)
+      for (const side of [1, -1]) {
+        const spot = { x: at.x + nx * k * side, y: at.y + ny * k * side };
+        if (inTrainWay(look, place, spot.x, spot.y, radius, settings)) continue;
+        out.push({ ...spot, d: Math.hypot(spot.x - x, spot.y - y) });
+      }
+  }
+  return out.sort((a, b) => a.d - b.d);
 }
 
 /** Un train est-il là (arrivée, quai ou départ) dans ce lieu, à l'heure de l'état ? */

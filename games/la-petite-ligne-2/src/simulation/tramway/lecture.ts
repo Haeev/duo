@@ -17,6 +17,8 @@ import type { DeepReadonly } from '../../etat/monde';
 import type { TramRide } from '../../etat/tramway';
 import type { Look } from '../briques/types';
 import { calendarOf } from '../monde/calendrier';
+import { ramesNow } from '../monde/trains';
+import { MINUTES_PER_DAY } from '../noyau/constantes';
 import { evaluateAll } from '../regles/conditions';
 import {
   callTime,
@@ -29,11 +31,12 @@ import {
 } from './horaires';
 import { stopOpen } from './liaisons';
 import { rideOf } from './places';
+import { rameOfTrip } from './rames';
 import { TRAMWAY } from './reglages';
 
 export { stopOpen };
 
-const DAY = 1440;
+const DAY = MINUTES_PER_DAY;
 
 export function networkOf(look: Look): TramNetwork | null {
   return look.content.time.trams[look.world.common.place] ?? null;
@@ -47,6 +50,15 @@ export function absoluteMinutes(content: Content, day: number, minutes: number):
 
 export function lineOpen(look: Look, line: TramLineDef): boolean {
   return evaluateAll({ world: look.world, content: look.content, actor: null }, line.open);
+}
+
+/** Après l'arrêt de rang `rank`, y a-t-il un arrêt où descendre ? Sinon, on n'y monte pas. */
+export function leadsSomewhere(
+  network: TramNetwork | null,
+  service: TramServiceDef,
+  rank: number,
+): boolean {
+  return service.calls.slice(rank + 1).some((call) => stopOpen(network?.stops[call.stop]));
 }
 
 /** Où en est un trajet. */
@@ -139,7 +151,7 @@ export function rideLine(
   const turn = ride.day + Math.floor(ride.departure / Math.max(1, view.service.every));
   const say = (text: string | undefined): RideLine | null =>
     text === undefined ? null : { speaker: crew.name, text };
-  if (view.phase === 'terminus') return say(crew.terminus);
+  if (view.phase === 'terminus') return say(crew.terminus.replaceAll('{arret}', view.stop.name));
   if (view.phase === 'waiting') {
     const { weekday } = calendarOf(look.content, ride.day);
     if (crew.weekday?.day === weekday) return say(crew.weekday.line);
@@ -240,9 +252,59 @@ export function shelterPassage(look: Look, object: string): number | null {
     const shelter = stop.platform?.shelter;
     if (shelter?.object !== object) continue;
     const line = network?.lines[shelter.line];
+    const back = [0, 1].flatMap((p) => {
+      const landing = landingOf(look, p as PlayerIndex);
+      return landing?.stop.id === stop.id && landing.line === shelter.line ? [landing.at] : [];
+    });
+    // L'autre est à bord d'une rame qui revient ici: on attend la sienne, pas la première venue.
+    if (back.length > 0) return Math.min(...back);
     return line === undefined ? null : nextBoarding(line, stop.id, look.world.minutes);
   }
   return null;
+}
+
+/** Où et quand ce voyageur pourra descendre; `null` s'il est à pied ou déjà à un arrêt ouvert. */
+export function landingOf(
+  look: Look,
+  player: PlayerIndex,
+): { readonly stop: TramStopDef; readonly line: string; readonly at: number } | null {
+  const now = rideNow(look, player);
+  const network = networkOf(look);
+  if (now === null || network === null || now.view.phase === 'terminus') return null;
+  const { ride, view } = now;
+  const { calls } = view.service;
+  for (
+    let rank = view.phase === 'rolling' ? view.rank : view.rank + 1;
+    rank < calls.length;
+    rank++
+  ) {
+    const stop = network.stops[calls[rank]?.stop ?? ''];
+    if (stop === undefined || !stopOpen(stop)) continue;
+    const dwell = rank === calls.length - 1 ? 0 : view.line.dwell;
+    return { stop, line: ride.line, at: callTime(view.service, ride.departure, rank) - dwell };
+  }
+  return null;
+}
+
+/** Ce voyageur est entre deux quartiers: sa rame n'est plus dans la rue, son corps n'est nulle part. */
+export function awayOf(
+  look: Look,
+  player: PlayerIndex,
+): {
+  readonly x: number;
+  readonly y: number;
+  readonly at: number;
+  readonly stop: TramStopDef;
+} | null {
+  const place = look.content.places[look.world.common.place];
+  const ride = rideOf(look.world.places[look.world.common.place], player);
+  if (place === undefined || ride === null) return null;
+  if (rameOfTrip(ramesNow(look, place), ride) !== null) return null;
+  const landing = landingOf(look, player);
+  const point = place.map.points[landing?.stop.platform?.point ?? ''];
+  return landing === null || point === undefined
+    ? null
+    : { x: point.x, y: point.y, at: landing.at, stop: landing.stop };
 }
 
 // ---- Rendez-vous
