@@ -1,14 +1,21 @@
 // Aides des parcours de recette à deux (Playwright): deux contextes reliés par `servir` (hôte et
 // invité, comme le Mac et le PC), la sonde du jeu (`?sonde=1`, `src/plateforme/sonde-essai.ts`)
 // et les captures aux moments clés.
-import { mkdirSync } from 'node:fs';
+import { appendFileSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, type Browser, type BrowserContext, type Frame, type Page } from '@playwright/test';
+import { TRIP_SETTINGS } from '../../src/rendu/voyage/reglages';
 import { startServer, type Serveur } from './serveur';
 
 /** Dossier des captures (`LPL2_CAPTURES` pour le changer). */
 export const CAPTURES = process.env.LPL2_CAPTURES ?? join(tmpdir(), 'lpl2-captures');
+
+/**
+ * Plus long noir admis (s): le délai du jeu et son fondu, plus l'image qui charge le lieu, qui ne
+ * compte pas dans le délai et dure plusieurs secondes en rendu logiciel.
+ */
+const LONGEST_DARK = TRIP_SETTINGS.holdSeconds + TRIP_SETTINGS.fadeSeconds + 6;
 
 export type Need = 'hunger' | 'sleep' | 'hygiene';
 
@@ -182,17 +189,21 @@ function side(page: Page, who: 'hôte' | 'invité', slug: string): Side {
       await page.keyboard.up(key);
     },
     async untilLit() {
-      await expect
-        .poll(
+      const start = Date.now();
+      const lit = (): Promise<boolean> =>
+        gameFrame(page).evaluate(
           () =>
-            gameFrame(page).evaluate(
-              () =>
-                (window as unknown as { __lplSonde?: { lit(): boolean } }).__lplSonde?.lit() ??
-                false,
-            ),
-          { message: 'image éclairée', timeout: 30_000 },
-        )
+            (window as unknown as { __lplSonde?: { lit(): boolean } }).__lplSonde?.lit() ?? false,
+        );
+      await expect
+        .poll(lit, { message: 'image éclairée', timeout: 60_000, intervals: [100] })
         .toBe(true);
+      const seconds = (Date.now() - start) / 1000;
+      appendFileSync(join(CAPTURES, 'mesures.txt'), `${slug}: noir de ${seconds.toFixed(1)} s\n`);
+      expect(
+        seconds,
+        'le noir est borné: délai, fondu, et l’image qui charge le lieu',
+      ).toBeLessThan(LONGEST_DARK);
     },
     async shot(name) {
       const path = join(CAPTURES, `${slug}-${name}.png`);
