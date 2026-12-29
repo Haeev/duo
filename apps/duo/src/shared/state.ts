@@ -274,6 +274,8 @@ export interface SalonView {
   /** D'autres copies, plus anciennes, restent sur le disque sans être montrées. */
   readonly moreCopies: boolean;
   readonly saveNote: SaveNoteView | null;
+  /** Note `choice`: empreintes des deux parties montrées, que le choix de l'hôte renvoie. */
+  readonly choiceIds?: { readonly here: string; readonly there: string };
   /** Avancement de la partie proposée (0 à 1); `null` si le jeu n'en donne pas. */
   readonly saveProgress: number | null;
   /** Les deux ordinateurs comparent encore leurs sauvegardes de ce jeu. */
@@ -435,7 +437,11 @@ export type ToastKind =
   | 'saved-late'
   /** Rattachement: les deux ont confirmé le même code, ou l'un a dit qu'il différait. */
   | 'paired'
+  /** Relié, mais ce Duo a des parties faites avec un autre ordinateur: elles n'ont pas suivi. */
+  | 'paired-apart'
   | 'pairing-refused'
+  /** L'autre ordinateur est parti après l'accord donné ici. */
+  | 'pairing-gone'
   | 'back'
   | 'stopped-match'
   | 'quit-duo';

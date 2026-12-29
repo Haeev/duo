@@ -9,6 +9,7 @@ import { send } from '../bridge';
 import { t } from '../textes';
 import { ColorPicker, Icon, PlayerCard, PlayerSymbol, Sky } from '../ui/components';
 import { useEscape, useInitialFocus } from '../ui/keyboard';
+import { PairingReminder } from './pairing-dialog';
 
 type Step = 'welcome' | 'profile' | 'network' | 'peer';
 
@@ -230,18 +231,28 @@ function PeerStep({ state, profile }: { state: AppState; profile: Profile }): JS
     return (
       <section class="ecran-centre" data-testid="ecran-recherche">
         <Steps current={3} />
-        <h1 class="titre-1">{t.recherche.titre}</h1>
-        <p class="corps-grand">{t.recherche.texte}</p>
-        <div class="attente-orbite" role="status">
-          <span class="orbite" aria-hidden="true">
-            <span class="orbite-astre" />
-          </span>
-          <span>{t.recherche.etat}</span>
-        </div>
-        {elapsed >= 30 && (
-          <p class="texte-second" data-message="M-08">
-            {t.recherche.apres30s}
-          </p>
+        {state.pairing === null ? (
+          <>
+            <h1 class="titre-1">{t.recherche.titre}</h1>
+            <p class="corps-grand">{t.recherche.texte}</p>
+            <div class="attente-orbite" role="status">
+              <span class="orbite" aria-hidden="true">
+                <span class="orbite-astre" />
+              </span>
+              <span>{t.recherche.etat}</span>
+            </div>
+            {elapsed >= 30 && (
+              <p class="texte-second" data-message="M-08">
+                {t.recherche.apres30s}
+              </p>
+            )}
+          </>
+        ) : (
+          // Trouvé, mais à confirmer: chercher encore, ou vérifier le Wi-Fi, n'y ferait rien.
+          <>
+            <h1 class="titre-1">{t.recherche.aConfirmer}</h1>
+            <PairingReminder request={state.pairing} />
+          </>
         )}
         <p class="lien-aide">
           <button

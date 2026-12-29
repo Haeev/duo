@@ -187,9 +187,15 @@ export const TramLineSchema = v.strictObject({
     /** Gratuit quand ces conditions sont vraies; `null`: jamais. */
     free: v.nullable(v.array(ConditionSchema)),
   }),
-  /** À qui a vu tous les détails de la ligne: des tickets, et le mot de la Compagnie. */
+  /**
+   * À qui a vu tous les détails de la ligne: des tickets, et le mot de la Compagnie. `{cadeau}` y dit ce
+   * qui a vraiment été donné: les tickets, ou leur prix si le sac est plein.
+   */
   gift: v.exactOptional(
-    v.strictObject({ tickets: v.pipe(IntSchema, v.minValue(1), v.maxValue(5)), said: Line }),
+    v.strictObject({
+      tickets: v.pipe(IntSchema, v.minValue(1), v.maxValue(5)),
+      said: v.pipe(Line, v.includes('{cadeau}', 'le mot du cadeau dit {cadeau}')),
+    }),
   ),
   /** Ligne ouverte aux joueurs quand ces conditions sont vraies; sinon la phrase `closed`. */
   open: v.array(ConditionSchema),

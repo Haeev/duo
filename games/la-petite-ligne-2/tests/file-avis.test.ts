@@ -1130,6 +1130,39 @@ describe('file des avis', () => {
     );
   });
 
+  it('la zone d’annonce est là avant l’avis, reçoit son texte, puis se vide (CZ08)', () => {
+    const h = hudOf();
+    h.run(500);
+    const zones = h.root.querySelectorAll('.avis-dit');
+    expect(zones).toHaveLength(1);
+    const [zone] = zones;
+    if (zone === undefined) throw new Error('zone');
+    expect(zone.getAttribute('role')).toBe('status');
+    expect(zone.getAttribute('aria-live')).toBe('polite');
+    // Le cadre visible se tait: sinon l'avis se dirait deux fois.
+    const notice = h.root.querySelector('.notice');
+    expect(notice?.getAttribute('aria-hidden')).toBe('true');
+    expect(notice?.getAttribute('role')).toBeNull();
+    const heard: string[] = [];
+    const listen = (ms: number, menu = false): void => {
+      for (let t = 0; t < ms; t += FRAME) {
+        h.run(FRAME, menu);
+        expect(zone.hidden).toBe(false);
+        if (zone.textContent !== (heard.at(-1) ?? '')) heard.push(zone.textContent);
+      }
+    };
+    h.hud.queueNotice('plume', 'Une');
+    h.hud.queueNotice('plume', 'Deux');
+    h.hud.notice(h.now(), 'sac', 'Poches pleines');
+    listen(20_000);
+    // Vidée entre deux: le même texte, redit plus tard, s'entend de nouveau.
+    expect(heard).toEqual(['Poches pleines', '', 'Une', '', 'Deux', '']);
+    h.hud.queueNotice('plume', 'Une');
+    listen(1000);
+    listen(1000, true);
+    expect(heard.slice(-2)).toEqual(['Une', '']);
+  });
+
   it('un désaccord dépassé ne se lit pas: la décision prend sa place (CP01)', () => {
     for (const read of [true, false]) {
       const h = hudOf();

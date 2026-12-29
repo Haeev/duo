@@ -80,7 +80,8 @@ describe('les annonces', () => {
           const view = rideNow(sim, 0)?.view;
           if (view?.phase !== 'rolling') continue;
           const text = rideLine(sim, ride, view)?.text ?? '';
-          // Jamais plus d'une seconde et demie sans un mot (un pas: 0,83 s).
+          // À ce pas grossier (0,83 s), deux relevés muets de suite au plus; le vrai chiffre, 1,2 s, est
+          // gardé plus bas, au dixième de seconde.
           quiet = text === '' ? quiet + 0.4 * (125 / 60) : 0;
           longest = Math.max(longest, quiet);
           const network = content.time.trams[HAUTEFONTE] ?? null;
@@ -130,6 +131,46 @@ describe('les annonces', () => {
     expect(silences).toBeGreaterThan(0);
     expect(longest).toBeLessThanOrEqual(1.7);
   });
+
+  it('le silence entre deux phrases: jamais plus de 1,2 s, sur les deux lignes, détails vus ou non', () => {
+    const step = 0.05;
+    const second = 125 / 60;
+    let longest = { seconds: 0, at: '' };
+    for (const known of [false, true]) {
+      const sim = inTown(content, h(10));
+      const state = sim.world.places[HAUTEFONTE];
+      if (state === undefined) throw new Error('lieu');
+      if (known)
+        for (const stop of ['port', 'arcades', 'hauteurs', 'gare'])
+          remember(contextOf(sim), `tram.vu.${stop}.j0`, 'fait', 0);
+      for (const line of Object.values(content.time.trams[HAUTEFONTE]?.lines ?? {}))
+        for (const service of line.services)
+          for (const departure of departures(service))
+            for (const day of [1, 2]) {
+              sim.world.common.day = day;
+              const trip = { line: line.id, service: service.id, departure, day, from: 0 };
+              const ride = { ...trip, paid: 'cash' as const, hurry: false };
+              state.tramway = { rides: [ride, null], meetings: {} };
+              let quiet = 0;
+              for (let minutes = departure; minutes < departure + 40; minutes += step) {
+                sim.world.minutes = minutes;
+                const view = rideNow(sim, 0)?.view;
+                const silent =
+                  view?.phase === 'rolling' && (rideLine(sim, ride, view)?.text ?? '') === '';
+                quiet = silent ? quiet + step * second : 0;
+                if (quiet > longest.seconds)
+                  longest = {
+                    seconds: quiet,
+                    at: `${line.id}, ${String(departure)}, minute ${minutes.toFixed(2)}, ${known ? 'vus' : 'jamais vus'}`,
+                  };
+              }
+            }
+    }
+    process.stdout.write(`plus long silence: ${longest.seconds.toFixed(2)} s (${longest.at})\n`);
+    // Le cas existe: sans lui, la règle ne serait pas éprouvée.
+    expect(longest.seconds).toBeGreaterThan(0);
+    expect(longest.seconds, longest.at).toBeLessThanOrEqual(1.2);
+  }, 60_000);
 
   it('dans un tronçon, personne ne se répète, et la nuit ne se dit pas en plein jour', () => {
     const sim = inTown(content, h(10));

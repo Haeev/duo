@@ -57,6 +57,7 @@ export function requestDialogue(
         when: [{ type: 'item_in_bag', item: request.item, count: request.count }],
         effects: handOverEffects(place, request),
         next: 'merci',
+        otherwise: 'deja',
       },
       { id: 'plus-tard', text: settings.laterText, when: [], effects: [], next: null },
     ],
@@ -66,6 +67,13 @@ export function requestDialogue(
     speaker: request.villager,
     text: request.thanks,
     emote: 'joy',
+    next: null,
+  };
+  nodes.deja = {
+    kind: 'line',
+    speaker: request.villager,
+    text: settings.givenText,
+    emote: null,
     next: null,
   };
   return {

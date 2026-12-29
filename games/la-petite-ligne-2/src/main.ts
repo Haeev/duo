@@ -11,6 +11,7 @@ import { createPlaceLoader } from './donnees/lieux-a-la-demande';
 import { loadService } from './simulation/service/index';
 import { lotPlaces, placeFiles, reservedResources } from './donnees/lots';
 import { createShownTarget } from './entrees/cible-montree';
+import { createPressJournal } from './entrees/journal-des-touches';
 import { createControls } from './entrees/commandes';
 import { showNetAlert } from './plateforme/alerte-reseau';
 import { createInterface } from './interface/index';
@@ -275,6 +276,7 @@ if (probed)
   void import('./plateforme/sonde-essai').then((m) => m.installTestProbe({ session, renderer }));
 const controls = createControls({
   input: duo.input,
+  journal: createPressJournal(duo.input),
   view: session.view,
   shownTarget: createShownTarget(session.view),
   camera: renderer,

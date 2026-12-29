@@ -326,6 +326,55 @@ describe('avant de monter', () => {
   });
 });
 
+describe('vu par la vitre', () => {
+  /** Le cadeau du dernier détail, avec tant de places libres pour les tickets. */
+  const gift = (room: number): { notices: readonly string[]; money: number; tickets: number } => {
+    const sim = inTown(content, h(10, 5));
+    const seats = screens(sim);
+    for (const stop of ['port', 'arcades', 'hauteurs'])
+      remember(contextOf(sim), `tram.vu.${stop}.j0`, 'fait', 0);
+    atDoor(sim, 0);
+    wait(sim, 0.1);
+    play(seats, sim, act(sim, 0, { type: 'act' }));
+    const me = sim.world.players[0];
+    const slots = [me.toolbar, me.bag?.slots ?? []];
+    for (const list of slots) list.forEach((_, i) => (list[i] = { item: 'filet', count: 1 }));
+    const pile = content.items['ticket-de-tramway']?.stack ?? 1;
+    if (room > 0) me.toolbar[0] = { item: 'ticket-de-tramway', count: pile - room };
+    const before = me.money;
+    run(seats, sim, h(10, 53));
+    // L'autre n'était pas à bord: rien ne lui est annoncé.
+    expect(seats[1].notices.filter((n) => /vitre|Compagnie/.test(n))).toEqual([]);
+    const tickets = me.toolbar[0]?.item === 'ticket-de-tramway' ? me.toolbar[0].count : 0;
+    return {
+      notices: seats[0].notices,
+      money: me.money - before,
+      tickets: room > 0 ? tickets - (pile - room) : 0,
+    };
+  };
+
+  it('chaque détail noté se compte, chez celui qui l’a vu', () => {
+    expect(gift(2).notices).toContain(
+      'Vu par la vitre : 4 sur 4, noté au carnet (Carte, l’Indicateur)',
+    );
+  });
+
+  it('le cadeau dit ce qui a été donné: des tickets, un ticket et des pièces, ou des pièces', () => {
+    const said = (one: ReturnType<typeof gift>): string =>
+      one.notices.find((n) => n.includes('Compagnie')) ?? '';
+    const both = gift(2);
+    expect([both.tickets, both.money]).toEqual([2, 0]);
+    expect(said(both)).toMatch(/t’offre deux tickets\.$/);
+    const half = gift(1);
+    expect([half.tickets, half.money]).toEqual([1, 50]);
+    expect(said(half)).toMatch(/t’offre un ticket, et 0,50 € en pièces : ton sac est plein\.$/);
+    const none = gift(0);
+    expect([none.tickets, none.money]).toEqual([0, 100]);
+    expect(said(none)).toMatch(/t’offre 1,00 € en pièces : /);
+    expect(said(none)).not.toContain('deux tickets');
+  });
+});
+
 describe('les portes', () => {
   it('au terminus et avant le départ, on dit où elles en sont au lieu de proposer de descendre', () => {
     const sim = inTown(content, h(10, 5));

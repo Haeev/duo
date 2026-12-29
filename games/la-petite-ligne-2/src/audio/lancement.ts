@@ -61,7 +61,7 @@ function withoutBadSurfaces(raw: unknown): { readonly raw: unknown; readonly bad
   const copy = structuredClone(raw) as { steps?: { surfaces?: Record<string, unknown> } } | null;
   const surfaces = copy?.steps?.surfaces;
   const bad: string[] = [];
-  if (typeof surfaces === 'object')
+  if (typeof surfaces === 'object' && (surfaces as unknown) !== null)
     for (const [surface, sound] of Object.entries(surfaces))
       if (typeof sound !== 'string') {
         bad.push(`reglages.json: steps.surfaces.${surface}: son attendu`);
