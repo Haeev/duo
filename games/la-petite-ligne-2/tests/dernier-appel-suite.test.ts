@@ -33,10 +33,12 @@ import {
   quietAubrune,
   sceneNow,
   speakersOf,
+  stationOnly,
   stepHeld,
 } from './aides-scenes';
 
-const content = aubruneContent();
+// Rien ici ne quitte la voie: les meubles de la gare suffisent, un pas coûte quatre fois moins.
+const content = stationOnly(aubruneContent());
 const VEILLEE = 55;
 /** Au pire, « commun » laisse 35 octets avant sa réserve de 15 % (`tailles.test.ts`). */
 const CALLED_BYTES = 24;
@@ -327,7 +329,7 @@ describe('le même avis sur les deux machines, et une promesse tenue (AO01, AO02
     expect(ended).toMatch(/La veillée du quai/);
     expect(ended).toMatch(/La lanterne et la cloche/);
     expect(ended).not.toMatch(/bientôt/);
-  }, 60_000);
+  });
 });
 
 describe('l’annonce d’abandon dit vrai sans geste (AO06)', () => {
@@ -353,7 +355,7 @@ describe('une scène du soir rangée garde ses habitants pendant son appel (AO05
       const at = pointOf(sim, 'quai');
       expect(Math.hypot(body.x - at.x, body.y - at.y), id).toBeLessThan(12);
     }
-  }, 60_000);
+  });
 });
 
 describe('une file: rien ne s’efface sans avoir été lisible (AM05, AM06, AN08)', () => {
@@ -466,7 +468,7 @@ describe('qui répond au dernier appel retrouve les habitants (AM04)', () => {
     wait(sim, 75);
     expect(sceneNow(sim)).toBeNull();
     for (const id of cast) expect(far(id), id).toBeGreaterThan(12);
-  }, 60_000);
+  });
 });
 
 describe('Honorine et la lanterne: d’où elle parle', () => {
@@ -477,7 +479,7 @@ describe('Honorine et la lanterne: d’où elle parle', () => {
     sim.world.minutes = 1318;
     queueScene(contextOf(sim), 'la-lanterne-et-la-cloche', 0, HOOKS);
     expect(speakersOf(sim, 'la-lanterne-et-la-cloche', 4)).toEqual([]);
-  }, 60_000);
+  });
 
   it('l’heure sautée d’un coup: elle est encore en chemin, c’est l’essai qui la met si loin', () => {
     const sim = quietAubrune(content, 640, VEILLEE, ['acte3.fini', 'soupe.fini']);
