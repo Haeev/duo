@@ -429,7 +429,7 @@ export class RideScene {
         inside,
         length,
       });
-      const roof = shelterRoof(length, t.halfWidth * 2);
+      const roof = shelterRoof(length, t.roofWidth);
       roof.position.set(center + middle, t.roof - t.floor, 0);
       this.shelter.add(roof);
     });

@@ -66,7 +66,8 @@ type Object3D = THREE.Object3D;
 export const TRAM_LOOK = {
   /** Rames prêtes par quai: une part encore quand la suivante arrive. */
   spare: 2,
-  halfWidth: 1.15,
+  /** Demi-largeur hors tout du modèle livré (moulures et toit compris). */
+  halfWidth: 1.22,
   height: 3.05,
   /** Rame effacée devant un joueur: on y est monté, on doit encore la voir autour de soi. */
   faded: 0.42,

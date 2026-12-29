@@ -167,7 +167,7 @@ describe('les rames visibles', () => {
   });
 
   it('ne traverse rien: ni meuble, ni bâtiment (hors des portails), ni une autre rame', () => {
-    const half = 1.15;
+    const half = 1.22;
     const solids = place.map.objects.flatMap((o) => {
       // La grille du portail est posée sous les rails: la rame roule dessus, exprès.
       if (o.id === 'ville-portail-grille') return [];
@@ -826,7 +826,7 @@ describe('un trajet', () => {
       const { x, y } = sim.world.players[0].body;
       for (const rame of ramesNow(sim, place))
         for (const car of rame.vehicles)
-          expect(Math.abs(x - car.x) > 1.15 || Math.abs(y - car.y) > 3.3).toBe(true);
+          expect(Math.abs(x - car.x) > 1.22 || Math.abs(y - car.y) > 3.3).toBe(true);
     }
   });
 });

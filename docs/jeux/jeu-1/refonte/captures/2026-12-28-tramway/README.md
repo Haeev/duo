@@ -14,11 +14,12 @@ Vrai rendu du jeu. 01 à 03: Atelier (`pnpm atelier voir hautefonte`). 04 à 10:
 - 15 à 17 (2026-12-29): page d'essai `src/rendu/demo-tramway`, 1152x648. Pluie à la pointe (rien ne tombe dans la caisse; quatre voyageurs debout, silhouette au pupitre), pluie et tunnel (sec d'un bout à l'autre), nuit devant la tour (deux voyageurs, une seule flaque de lumière pour la rame).
 - 18: 22 h 25, Gisèle dans la halle 2; halle 3 ouverte, voie et fil posés.
 - 19: 22 h 06, la rame qui rentre au dépôt: salle et girouette éteintes, plus personne à bord que qui conduit.
+- 20 à 24: les décors du voyage un par un, de jour (boulevard, pont, quai, viaduc, jardins); rue, tunnel et tour sont en 15 à 17. Rien ne flotte ni ne se traverse. 25: neige sur le quai, aucun flocon dans la caisse. 26: les raccords de la rue au pont, puis du quai au viaduc.
 - 14: le carrefour de la rue du Terminus (21 h 29): candélabres sur leurs terre-pleins, rien sur la voie.
 
 Fin de course au sud: la Ceinture roule 120 m après l'arrêt; sa queue est alors à 31 m de la palissade, pour 26,4 m de vue au plus large (`tests/tramway.test.ts`).
 
-Mesures: rame de 2,44 m de large hors tout (le code compte 2,3 m) et 3,05 m de haut, deux caisses; 2 800 triangles par rame. À l'écran de l'arrêt, trois rames, le fil et les portails ajoutent 11 000 à 12 600 triangles (sur 92 000) et 35 à 40 appels de dessin (sur 59), ombres comprises. Relevé du 2026-12-29, rames dans la mesure, tous les points du graphe à 7 h 30 et 18 h 17, vue de 28 m: au pire 113 404 triangles (ouest du quai 9), 81 347 triangles et 108 appels à l'arrêt, pour un plafond de 136 000 (`tests/rendu/tramway-rames.test.ts` garde les points de l'arrêt).
+Mesures: rame de 2,44 m de large hors tout (le rendu et les essais de collision comptent la même; pour bloquer un joueur, le jeu prend 2,94 m, comme pour tout train) et 3,05 m de haut, deux caisses; 2 800 triangles par rame. À l'écran de l'arrêt, trois rames, le fil et les portails ajoutent 11 000 à 12 600 triangles (sur 92 000) et 35 à 40 appels de dessin (sur 59), ombres comprises. Relevé du 2026-12-29, rames dans la mesure, tous les points du graphe à 7 h 30 et 18 h 17, vue de 28 m: au pire 113 404 triangles (ouest du quai 9), 81 347 triangles et 108 appels à l'arrêt, pour un plafond de 136 000 (`tests/rendu/tramway-rames.test.ts` garde les points de l'arrêt).
 
 ## Demandes au plan d'Hautefonte (rien n'y a été touché)
 

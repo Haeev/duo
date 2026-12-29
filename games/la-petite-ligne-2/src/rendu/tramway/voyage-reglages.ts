@@ -61,6 +61,8 @@ export const RIDE_SETTINGS = {
   /** Rame provisoire et commune: demi-largeur, plancher au-dessus de la rue, hauteurs (m). */
   tram: {
     halfWidth: 1.15,
+    /** Largeur hors tout du modèle livré: ce que son toit abrite. */
+    roofWidth: 2.44,
     floor: 0.55,
     roof: 3.05,
     wire: 4.6,
