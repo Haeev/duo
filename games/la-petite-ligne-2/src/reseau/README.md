@@ -81,6 +81,18 @@ Rien à coder dans le réseau. Le système:
 
 Préférer un dictionnaire par identifiant à un grand tableau sans `id`: il part entité par entité. Une seule entité doit rester petite (un coffre plein fait 1,2 Ko). Le test « système factice » de `tests/etat-lieu.test.ts` ajoute un dictionnaire, une liste et une valeur sans une ligne de réseau.
 
+## Pires cas, calculés depuis le contenu
+
+`tests/tailles-reelles.test.ts` (CE03, AA05, IP04) lit les fiches et les schémas, sans liste écrite à la main: un dialogue ou un champ de plus compte de lui-même. Ce sont des bornes hautes (des réponses qui s'excluent y sont ensemble).
+
+| État au pire               | Octets  | Voyage en   | Autre borne                                     |
+| -------------------------- | ------- | ----------- | ----------------------------------------------- |
+| progression, Aubrune finie | 286 958 | 29 morceaux | 3 887 faits sur 4 000 (`RULES.memory.maxFacts`) |
+| lieu, Aubrune              | 102 999 | 11 morceaux | meubles: 53 784 sur 65 536                      |
+| sauvegarde                 | 421 889 |             | 524 288                                         |
+
+Les 32 768 octets de `BUDGET_BYTES.progress` et `BUDGET_BYTES.place` ne bornent donc que les états fabriqués de `tailles.test.ts`, pas une vraie fin de partie; aucun message n'a cette taille.
+
 ## Débit
 
 Une minute chargée au pire (`tests/etat-lieu.test.ts`, 80 ms, 20 ms de gigue, 2 % de pertes): 11,5 Ko/s en tout sur le lieu d'essai, dont 6 sur le canal rapide et 5,3 sur l'état du lieu. Avec les 32 habitants d'un grand lieu en marche, le canal rapide seul monte à 30,6 Ko/s (habitants au centième: cm, centièmes de radian), 36 Ko/s en tout, soit 0,3 Mbit/s, moins de 2 % d'un Wi-Fi lent. Le levier suivant, s'il faut descendre sous 30 Ko/s, est le canal rapide (habitants loin des deux joueurs envoyés moins souvent, ce qui touche `FastSchema`), pas l'état lent.
