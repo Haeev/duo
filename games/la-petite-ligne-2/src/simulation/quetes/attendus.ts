@@ -21,12 +21,17 @@ function asks(look: Look, condition: StepCondition, item: string): boolean {
   );
 }
 
-/** Une condition de mémoire: elle dit si le plat a déjà été donné, pas l'heure ni la poche. */
-function remembers(condition: Condition): boolean {
-  return (
-    condition.type === 'remembered' ||
-    (condition.type === 'not' && condition.condition.type === 'remembered')
-  );
+/**
+ * Une condition qui dit si l'habitant prendrait le plat: déjà donné, trop tôt, hors saison, ou un autre
+ * plat déjà en poche (il prendrait celui-là). L'heure, la fête et le nombre n'en sont pas: le plat se
+ * garde le matin d'une fête, et quand on n'en a pas encore assez.
+ */
+function decides(condition: Condition): boolean {
+  if (condition.type === 'not')
+    return condition.condition.type === 'item_in_bag' || decides(condition.condition);
+  if (condition.type === 'any' || condition.type === 'all')
+    return condition.conditions.every(decides);
+  return ['remembered', 'days_since', 'season_is'].includes(condition.type);
 }
 
 export function awaitedByQuest(look: Look, player: PlayerIndex, item: string): boolean {
@@ -38,7 +43,7 @@ export function awaitedByQuest(look: Look, player: PlayerIndex, item: string): b
         mealsAsked(look.content, place, step).some(
           (ask) =>
             acceptedFor(look.content, ask.item).includes(item) &&
-            evaluateAll({ ...look, actor: player }, ask.dialogue.when.filter(remembers)),
+            evaluateAll({ ...look, actor: player }, ask.when.filter(decides)),
         ),
     );
   });

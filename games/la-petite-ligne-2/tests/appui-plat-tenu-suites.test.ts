@@ -120,6 +120,30 @@ describe('KK02: la grâce des objets au sol vaut pour le plat tenu', () => {
     expect(raisons(events)).toEqual(refus);
   });
 
+  it.each([
+    ['sans bulle', { target: null }],
+    ['l’écran nommait encore la cible', { target: 'sol-901' }],
+  ] as const)(
+    'QB03: un plat gardé n’a pas de bulle à faire clignoter: la raison se dit, %s',
+    (_n, dit) => {
+      const { sim, refus } = oeufDesLumignons();
+      expect(ANNEE.some((jour) => refus(jour) === 'quest-meal')).toBe(true);
+      put(sim, 0, 360.5, 90.5, 0);
+      const { body } = sim.world.players[0];
+      const pile = { id: 901, stack: { item: 'buche', count: 1 }, x: body.x + 0.7, y: body.y };
+      sim.world.places.aubrune?.ground.push(pile);
+      wait(sim, 0.2);
+      expect(sim.world.players[0].aim).toBe('sol-901');
+      if (dit.target === null) pile.x += 30;
+      else body.facing += Math.PI;
+      wait(sim, 0.1);
+      expect(raisons(act(sim, 0, { type: 'act', tick: sim.world.tick, ...dit }))).toEqual([
+        'quest-meal',
+      ]);
+      expect(reste(sim)).toBe(2);
+    },
+  );
+
   it('l’appui nommait une cible sortie du regard: il se perd, et la bulle « Manger » le montre', () => {
     const { sim } = devantLaBuche();
     sim.world.players[0].body.facing += Math.PI;

@@ -16,7 +16,8 @@ Une demande est une fiche JSON de ce dossier: un habitant, un objet courant, une
 
 - Une demande par jour au plus, six jours sur dix; jamais le même habitant deux jours de suite; jamais un habitant mobilisé par une scène d'histoire (en cours, en file, ou qui va partir aujourd'hui); si une scène le prend en cours de journée, sa demande attend.
 - Elle vaut jusqu'à l'aube suivante, sans pénalité si on la laisse passer; elle ne ressort pas avant 28 jours.
-- Les bouquets de Marthe et de Lucie (`when` de leurs fiches): jamais un jour de fête, et seulement si la planche porte ses fleurs ce matin-là ou si un joueur en a déjà trois.
+- Jamais un jour de fête (`feastKinds` de `src/simulation/demandes/reglages.ts`): rien à écrire dans la fiche. Une demande ouverte se remet toujours: qui a l'objet en poche passe avant la réplique de fête ou de veillée de l'habitant, jamais avant l'histoire.
+- Les bouquets de Marthe et de Lucie (`when` de leurs fiches): seulement si la planche porte ses fleurs ce matin-là ou si un joueur en a déjà trois.
 - Marthe attend la deuxième année: ses violettes sont de printemps, et la grille du tunnel s'ouvre après le premier. C'est accepté.
 - La bulle est celle de l'habitant qui « a quelque chose pour toi » (`hasSomethingFor`). On remet l'objet depuis le dialogue (« Tiens, c'est pour toi. », visible si l'objet est en main).
 
