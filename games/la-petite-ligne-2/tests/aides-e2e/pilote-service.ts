@@ -7,7 +7,7 @@
  * de 0,6 à 1,1 s à se voir chez l'hôte (51 ms à soixante images par seconde, mesuré le 2026-12-29).
  * Un joueur voit son personnage répondre tout de suite; le pilote, lui, ne lit que l'hôte. Il mesure
  * donc ce retard, se voit là où ses touches l'auront mené, et n'appuie qu'une fois arrêté, quand son
- * propre écran montre la cible: le jeu refuse exprès un appui donné sur une autre bulle.
+ * propre écran montre la cible et le bon geste: le jeu refuse exprès un appui donné sur une autre bulle.
  */
 import { loadContent, type Content } from '../../src/donnees/charger';
 import type { PlayerIndex } from '../../src/donnees/schemas/communs';
@@ -238,6 +238,8 @@ export async function playServiceByKeys(
     let goal = '';
     /** Depuis quand il attend, arrêté, que son écran montre ce que l'hôte vise déjà. */
     let blind: number | null = null;
+    /** Sa place chez l'hôte à la dernière lecture, et depuis quand elle n'a plus bougé. */
+    let still = { x: Number.NaN, y: Number.NaN, facing: 0, since: 0 };
     let path: { x: number; y: number }[] = [];
     await side.game().evaluate(() => {
       window.focus();
@@ -278,16 +280,25 @@ export async function playServiceByKeys(
       }
       const seen = sim.world.players[player].body;
       learn(seen);
+      if (seen.x !== still.x || seen.y !== still.y || seen.facing !== still.facing)
+        still = { x: seen.x, y: seen.y, facing: seen.facing, since: Date.now() };
       const body = ahead(seen, speeds);
       while (path.length > 1 && isStraight(sim, body, path[1])) path.shift();
       const next = path[0];
       const last = path.length <= 1;
       const distance = next === undefined ? 0 : Math.hypot(next.x - body.x, next.y - body.y);
       const target = objectAt(sim, wanted.object);
-      const aimed = aimOf(sim, player)?.id === wanted.object;
+      const offered = aimOf(sim, player);
+      const aimed = offered?.id === wanted.object;
       // Il remarche, ou l'hôte ne vise plus: l'attente devant la bulle repart de zéro.
       if (!aimed || held.length > 0) blind = null;
-      if (aimed && held.length === 0 && !settled()) {
+      // Touches lâchées, l'hôte peut encore le mener de deux pas (commandes devinées, `file-commandes`):
+      // arrêté veut dire que l'hôte ne le bouge plus, et que son écran a eu le temps de le savoir.
+      if (
+        aimed &&
+        held.length === 0 &&
+        (!settled() || Date.now() - still.since < Math.max(lag, PILOT.think))
+      ) {
         await side.page.waitForTimeout(40);
         continue;
       }
@@ -297,7 +308,8 @@ export async function playServiceByKeys(
           continue;
         }
         const shown = await side.aim(player);
-        if (shown?.id !== wanted.object) {
+        // Un joueur lit sa bulle: le bon meuble ne suffit pas, il faut aussi le bon geste.
+        if (shown?.id !== wanted.object || shown.verb !== offered.verb) {
           blind ??= Date.now();
           if (Date.now() - blind > PILOT.shown) {
             blind = null;
@@ -310,7 +322,7 @@ export async function playServiceByKeys(
                 : `${at.x.toFixed(3)},${at.y.toFixed(3)} cap ${at.facing.toFixed(2)} pas ${String(w?.tick)} vise ${w === null ? '?' : (aimOf({ content, world: w }, player)?.id ?? 'rien')}`;
             };
             log(
-              `joueur ${String(player)}, arrêté devant ${wanted.object} (${wanted.offer}): son écran montre toujours ${shown?.id ?? 'rien'}; chez l'hôte ${spot(sim.world)}; reçu chez lui ${spot(own)}`,
+              `joueur ${String(player)}, arrêté devant ${wanted.object} (${wanted.offer}): son écran montre toujours ${shown?.id ?? 'rien'} (${shown?.verb ?? 'rien'} au lieu de ${offered.verb}); chez l'hôte ${spot(sim.world)}; reçu chez lui ${spot(own)}`,
             );
           }
           await side.page.waitForTimeout(40);
