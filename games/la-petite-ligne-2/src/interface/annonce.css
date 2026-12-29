@@ -31,7 +31,8 @@
 .lpl-ui .annonce {
   position: absolute;
   right: 0.75rem;
-  top: 4.75rem;
+  /* Un avis d'étape tient plusieurs lignes: le HUD dit où il finit. */
+  top: max(4.75rem, var(--avis-bas, 0px) + 0.5rem);
   z-index: 40;
   display: flex;
   align-items: flex-start;

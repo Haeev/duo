@@ -22,6 +22,8 @@ export function drain<T>(work: Generator<void, T>): T {
 }
 
 const BLOCK = 8192;
+/** Premier bloc: un mur ou une grille d'une case tient dedans, ou presque. */
+const FIRST_BLOCK = 256;
 
 /**
  * Liste de nombres qui grandit par blocs: un tableau ordinaire se recopie en entier chaque fois
@@ -34,11 +36,25 @@ export class Numbers {
   push(...values: readonly number[]): void {
     for (const value of values) {
       const at = this.length % BLOCK;
-      if (at === 0) this.blocks.push(new Float64Array(BLOCK));
+      if (at === 0) this.blocks.push(new Float64Array(this.length === 0 ? FIRST_BLOCK : BLOCK));
       const block = this.blocks[this.blocks.length - 1];
-      if (block !== undefined) block[at] = value;
+      if (block !== undefined && at < block.length) block[at] = value;
+      else this.widen(at, value);
       this.length += 1;
     }
+  }
+
+  /** Le premier bloc double jusqu'à la taille des suivants: une petite liste reste petite. */
+  private widen(at: number, value: number): void {
+    const wider = new Float64Array(Math.min(BLOCK, at * 2));
+    wider.set(this.blocks[0] ?? []);
+    wider[at] = value;
+    this.blocks[0] = wider;
+  }
+
+  /** Mémoire réservée (contrôle). */
+  get bytes(): number {
+    return this.blocks.reduce((sum, block) => sum + block.byteLength, 0);
   }
 
   at(i: number): number {
@@ -54,7 +70,10 @@ export class Numbers {
   *copyTo<T extends Float32Array | Uint32Array>(to: T): Generator<void, T> {
     for (const [k, block] of this.blocks.entries()) {
       const from = k * BLOCK;
-      to.set(from + BLOCK > this.length ? block.subarray(0, this.length - from) : block, from);
+      to.set(
+        from + block.length > this.length ? block.subarray(0, this.length - from) : block,
+        from,
+      );
       if (k % BLOCKS_PER_STEP === BLOCKS_PER_STEP - 1) yield;
     }
     return to;

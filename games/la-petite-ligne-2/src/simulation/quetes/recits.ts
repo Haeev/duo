@@ -21,7 +21,7 @@ import { heardKey, onceKey } from '../dialogues/conversation';
 import { evaluateAll } from '../regles/conditions';
 import { recall } from '../regles/memoire';
 import { beforeDecision, decisionTaken, previousDecision } from './decisions';
-import { deliveredBy, sceneSeenOn } from './faits';
+import { deliveredBy, deliveryKey, sceneSeenOn } from './faits';
 import { storyReadKey } from './index';
 import { findQuest } from './moteur';
 
@@ -88,9 +88,31 @@ function heardBy(
 }
 
 /**
- * À qui le récit a été dit. Une livraison ouverte par les deux: l'un n'a entendu que la demande,
- * le récit est à celui qui a remis l'objet. Une partie d'avant ce souvenir ne le dit pas: on ne
- * l'attribue alors à personne.
+ * Cette conversation change selon l'objet que l'étape attend: la même porte la demande et la remise.
+ */
+function turnsOnDelivery(step: QuestStepDef, dialogue: DialogueDef): boolean {
+  const wanted = new Set(
+    step.done.flatMap((c) =>
+      c.type === 'deliver' && c.villager === dialogue.villager ? [c.item] : [],
+    ),
+  );
+  return Object.values(dialogue.nodes).some(
+    (n) =>
+      n.kind === 'branch' &&
+      n.cases.some((c) => c.when.some((w) => w.type === 'item_in_bag' && wanted.has(w.item))),
+  );
+}
+
+/** Les deux ont remis ensemble les objets de cette étape: chacun y était. */
+export function deliveredTogether(world: ReadonlyWorld, quest: string, step: string): boolean {
+  return recall(world, deliveryKey(quest, step))?.by === 'duo';
+}
+
+/**
+ * À qui le récit a été dit. Une conversation qui porte la demande et la remise, ouverte par les
+ * deux: l'un n'a entendu que la demande, le récit est à celui qui a remis l'objet, ou aux deux
+ * s'ils l'ont fait ensemble. Une partie d'avant ce souvenir ne le dit pas: on ne l'attribue alors à
+ * personne. Une demande sans branche se dit pareil à chacun: qui l'a ouverte l'a entendue.
  */
 function toldTo(
   world: ReadonlyWorld,
@@ -100,8 +122,8 @@ function toldTo(
   dialogue: DialogueDef,
 ): readonly [boolean, boolean] {
   const heard = heardBy(world, place, dialogue);
-  const delivery = step.done.some((c) => c.type === 'deliver' && c.villager === dialogue.villager);
-  if (!delivery || !heard[0] || !heard[1]) return heard;
+  if (!heard[0] || !heard[1] || !turnsOnDelivery(step, dialogue)) return heard;
+  if (deliveredTogether(world, quest, step.id)) return [true, true];
   const by = deliveredBy(world, quest, step.id);
   return [by === 0, by === 1];
 }

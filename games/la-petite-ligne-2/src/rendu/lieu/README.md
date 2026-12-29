@@ -229,3 +229,5 @@ La frontière entre deux natures de sol ne suit plus les arêtes des cases. `lis
 8. Regarde le résultat: `pnpm exec vite build`, puis `LPL2_VUES=moulin,talus,ferme pnpm exec playwright test --config tests/rendu-encre/playwright.config.ts ensemble`.
 
 Fabrique par étapes (`etapes.ts`): une tuile se construit pendant qu'on joue, 4 ms par image. Le moteur ne relit l'horloge qu'entre deux `yield`: tout travail long (recopie de sommets, réunion, dallage) se coupe en morceaux. `tests/rendu/etapes-tuiles.test.ts` refuse une étape plus longue que la limite.
+
+Horloges: les aiguilles des modèles livrés suivent l'heure du monde (`aiguilles.ts`). Une horloge de plus: une ligne par cadran dans `CLOCK_FACES` (centre, rayon, côté d'où on la lit); ses deux aiguilles doivent partir du centre, la plus longue dit les minutes. Pour une horloge arrêtée exprès: un modèle à elle, absent de la table. Fenêtres de ville la nuit: part allumée selon l'heure, `CITY_SETTINGS.litHours`. Tests: `tests/rendu/aiguilles.test.ts`, `tests/rendu/facades-de-ville.test.ts`.

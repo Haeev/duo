@@ -1866,7 +1866,8 @@ void main() {
     #else
       vec4 drawn = texture(uLayers, vec3(tuv, layer));
     #endif
-    drawn *= 1.0 - bare;
+    // Neutre, pas nul: B et A portent la pente du relief, dont le plat vaut 0,5.
+    drawn = mix(drawn, vec4(0.0, 0.0, 0.5, 0.5), bare);
     if (flatGround < 0.5 && water < 0.5) {
       // Saison des volumes: feuillage (deux teintes, choisies par objet d'après son numéro de
       // pièce, qui change d'une place à l'autre) et tiges comme l'herbe; neige sur le dessus des
