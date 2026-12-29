@@ -8,7 +8,7 @@
 import { readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
-import { readLots } from '../outils/lots-lieux';
+import { missingSheets, readLots } from '../outils/lots-lieux';
 
 const ROOT = path.join(import.meta.dirname, '..');
 const MO = 1024 * 1024;
@@ -215,6 +215,14 @@ describe('poids du paquet', () => {
   afterAll(() => {
     // Relevé pour les comptes rendus (lu par `vitest run tests/poids-paquet.test.ts`).
     process.stdout.write(`poids par famille: ${JSON.stringify(measured)}\n`);
+    // Fabriqué sans ses sources, un lieu paraît léger: le relevé le dit (README du lieu, étape 4).
+    for (const place of LOTS.keys()) {
+      const missing = missingSheets(ROOT, place);
+      if (missing.length > 0)
+        process.stdout.write(
+          `lieu incomplet: ${place}, fiches sous-comptées (${String(missing.length)} absentes, dont ${missing.slice(0, 3).join(', ')})\n`,
+        );
+    }
   });
 
   it('chaque lieu à lots a ses budgets', () => {
