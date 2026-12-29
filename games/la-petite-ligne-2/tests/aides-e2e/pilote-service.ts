@@ -6,8 +6,8 @@
  * Deux navigateurs en rendu logiciel tournent à dix images par seconde: une touche de l'invité met
  * de 0,6 à 1,1 s à se voir chez l'hôte (51 ms à soixante images par seconde, mesuré le 2026-12-29).
  * Un joueur voit son personnage répondre tout de suite; le pilote, lui, ne lit que l'hôte. Il mesure
- * donc ce retard, se voit là où ses touches l'auront mené, et n'appuie qu'une fois arrêté, quand son
- * propre écran montre la cible et le bon geste: le jeu refuse exprès un appui donné sur une autre bulle.
+ * donc ce retard, se voit là où ses touches l'auront mené, et n'appuie qu'une fois arrêté chez l'hôte comme sur
+ * son écran, quand celui-ci montre la cible et le bon geste: le jeu refuse exprès un appui donné sur une autre bulle.
  */
 import { loadContent, type Content } from '../../src/donnees/charger';
 import type { PlayerIndex } from '../../src/donnees/schemas/communs';
@@ -19,6 +19,7 @@ import { serviceOf, type ReadonlyService } from '../../src/simulation/service/le
 import { gameDataFiles } from '../aides';
 import { ATTENTIVE, createRobots, gapTo, isStraight, objectAt, pathTo } from '../robots-service';
 import type { Duo, Side } from './duo';
+import type { Refusal, SentPress, Spot, Traffic } from './trafic';
 import { changeKeys, type Seat } from './prologue';
 
 const PILOT = {
@@ -39,6 +40,8 @@ const PILOT = {
   answer: 3_500,
   /** Arrêté devant la bonne cible, son écran doit la montrer dans ce délai (ms): sinon, un défaut. */
   shown: 3_000,
+  /** Arrêté: la même place depuis ce temps (ms), le moins qu'un œil demande. */
+  glance: 150,
   /** Retard supposé entre une touche et son effet chez l'hôte, puis bornes de ce qu'on mesure (ms). */
   lag: [300, 900],
   lagRange: [100, 1_500],
@@ -126,12 +129,42 @@ export interface Played {
   readonly lost: readonly LostPress[];
 }
 
+/** Un appui donné dès que l'écran du joueur le montre arrêté, et ce que l'hôte en a fait. */
+export interface SwiftPress {
+  readonly offer: string;
+  readonly object: string;
+  /** Depuis l'arrêt sur son écran, et depuis les touches lâchées (ms). */
+  readonly sinceStop: number;
+  readonly sinceRelease: number;
+  /** Sa place à l'appui, sur son écran puis chez l'hôte. */
+  readonly own: Spot;
+  readonly host: Spot;
+  readonly sent: SentPress | null;
+  /** L'état a changé dans le délai; `refusal`: l'hôte a refusé, donc perdu quoi qu'il en soit. */
+  readonly answered: boolean;
+  readonly refusal: Refusal | null;
+  /** Sa place chez l'hôte au pas du refus, et la distance au meuble au-delà de la portée (m; négative: à portée). */
+  readonly refusedAt: Spot | null;
+  readonly beyond: number | null;
+}
+
+/**
+ * L'invité appuie dès l'arrêt à l'écran, comme un vrai joueur: rien n'est lu chez l'hôte avant
+ * l'appui. Sert à mesurer, pas à garder: `pressed` se remplit, et ces appuis ne vont pas dans `lost`.
+ */
+export interface Swift {
+  readonly pressed: SwiftPress[];
+}
+
 /** Joue le service ouvert jusqu'à sa fermeture. */
 export async function playServiceByKeys(
   duo: Duo,
   content: Content,
   seats: readonly [Seat, Seat],
   log: (text: string) => void,
+  /** Ce que l'invité envoie et reçoit: la date et la raison d'un refus s'y lisent. */
+  traffic: Traffic,
+  swift?: Swift,
 ): Promise<readonly [Played, Played]> {
   const done: [string[], string[]] = [[], []];
   /** Les mêmes gestes, chacun à sa seconde de service, pour le journal. */
@@ -195,10 +228,11 @@ export async function playServiceByKeys(
       return out;
     };
     // Un appui entre deux images longues se perd: tenu, puis on attend que l'hôte réponde.
-    const act = async (code: string, name: string, state: ReadonlyService): Promise<void> => {
+    const act = async (code: string, name: string, state: ReadonlyService): Promise<boolean> => {
       const before = signature(state, player);
       const [from, shownFrom] = await Promise.all([look(), side.aim(player)]);
       await side.press(code, PILOT.press);
+      const pressedAt = Date.now() - PILOT.press;
       const until = Date.now() + PILOT.answer;
       let answered = false;
       const offered = offerOf(from, player);
@@ -213,7 +247,10 @@ export async function playServiceByKeys(
         const after = now === null ? null : serviceOf(now);
         answered = after === null || signature(after.state, player) !== before;
         const offer = offerOf(now, player);
-        if (Date.now() < arrived && offer?.id === offered?.id && offer?.key !== offered?.key)
+        // L'appui de l'invité est jugé quand l'hôte le refuse, pas à une heure devinée.
+        const refusal = refusalSince(pressedAt);
+        const judged = refusal !== null ? refusal.reason === 'late' : Date.now() < arrived;
+        if (judged && offer?.id === offered?.id && offer?.key !== offered?.key)
           instead ??= offer?.key ?? null;
       }
       if (answered) {
@@ -234,10 +271,97 @@ export async function playServiceByKeys(
           `joueur ${String(player)}, appui perdu: ${name} (${why}), ${at(from, shownFrom)}, puis ${at(to, shownTo)}; proposé ${offered?.key ?? 'rien'}, à l'arrivée ${instead ?? 'pareil'}, enfin ${offerOf(to, player)?.key ?? 'rien'}; son écran proposait ${shownFrom?.verb ?? 'rien'} et ${played ? 'a' : "n'a pas"} joué l'appui; ${String((to?.world.tick ?? 0) - (from?.world.tick ?? 0))} pas chez l'hôte`,
         );
       }
+      return answered;
     };
+    /** Le premier refus reçu par l'invité depuis cet instant. */
+    const refusalSince = (at: number): Refusal | null =>
+      side === duo.guest ? (traffic.refusals.find((q) => q.at >= at) ?? null) : null;
+    /** Son écran: où il s'y voit, ce que sa bulle propose. */
+    const screen = async (): Promise<{ body: Spot; aim: { id: string; key: string } | null }> =>
+      await side.game().evaluate((p) => {
+        const probe = (
+          window as unknown as {
+            __lplSonde: {
+              body(q: number): { x: number; y: number; facing: number };
+              aim(q: number): { id: string; key?: string; verb: string } | null;
+            };
+          }
+        ).__lplSonde;
+        const aim = probe.aim(p);
+        return {
+          body: probe.body(p),
+          aim: aim === null ? null : { id: aim.id, key: aim.key ?? aim.verb },
+        };
+      }, player);
+    let ownStill = { x: Number.NaN, y: Number.NaN, facing: 0, since: 0 };
+    /** L'appui dès l'arrêt à l'écran. Faux: son écran ne montre pas encore ce qu'il veut. */
+    const pressAtOnce = async (
+      measured: Swift,
+      wanted: { readonly offer: string; readonly object: string },
+      state: ReadonlyService,
+    ): Promise<boolean> => {
+      const { body, aim } = await screen();
+      if (body.x !== ownStill.x || body.y !== ownStill.y || body.facing !== ownStill.facing)
+        ownStill = { ...body, since: Date.now() };
+      const right =
+        aim?.id === wanted.object && new RegExp(`^service-${wanted.offer}(-\\d+)*$`).test(aim.key);
+      if (!right) return false;
+      if (held.length > 0) {
+        await hold([]);
+        ownStill = { ...body, since: Date.now() };
+        return true;
+      }
+      if (Date.now() - ownStill.since < PILOT.glance) {
+        await side.page.waitForTimeout(20);
+        return true;
+      }
+      const at = Date.now();
+      const host = (await look())?.world.players[player].body;
+      const before = lost[player].length;
+      const answered = await act('Space', wanted.offer, state);
+      lost[player].length = before;
+      const { presses, seen } = traffic;
+      const sent = presses.find((p) => p.at >= at) ?? null;
+      const refusal = refusalSince(at);
+      const refusedAt = refusal === null ? null : (seen.get(refusal.tick) ?? null);
+      const sim = await look();
+      const gap =
+        sim === null || refusedAt === null
+          ? null
+          : gapTo(objectAt(sim, wanted.object), refusedAt.x, refusedAt.y);
+      const press: SwiftPress = {
+        offer: wanted.offer,
+        object: wanted.object,
+        sinceStop: at - ownStill.since,
+        sinceRelease: at - (orders.at(-1)?.at ?? at),
+        own: body,
+        host: { x: host?.x ?? NaN, y: host?.y ?? NaN, facing: host?.facing ?? NaN },
+        sent,
+        answered,
+        refusal,
+        refusedAt,
+        beyond: gap === null ? null : gap - content.settings.reach.action,
+      };
+      measured.pressed.push(press);
+      log(`appui dès l'arrêt: ${JSON.stringify(press)}`);
+      return true;
+    };
+    await side.game().evaluate(() => {
+      const w = window as unknown as { __images: number };
+      w.__images = 0;
+      const count = (): void => {
+        w.__images += 1;
+        requestAnimationFrame(count);
+      };
+      requestAnimationFrame(count);
+    });
+    const opened = Date.now();
     let goal = '';
     /** Depuis quand il attend, arrêté, que son écran montre ce que l'hôte vise déjà. */
     let blind: number | null = null;
+    /** Bulle au bon meuble mais au geste d'avant: depuis quand, et le pire vu (ms). */
+    let staleSince: number | null = null;
+    let stalest = 0;
     /** Sa place chez l'hôte à la dernière lecture, et depuis quand elle n'a plus bougé. */
     let still = { x: Number.NaN, y: Number.NaN, facing: 0, since: 0 };
     let path: { x: number; y: number }[] = [];
@@ -290,17 +414,30 @@ export async function playServiceByKeys(
       const target = objectAt(sim, wanted.object);
       const offered = aimOf(sim, player);
       const aimed = offered?.id === wanted.object;
+      if (swift !== undefined && side === duo.guest) {
+        if (wanted.offer === 'swap' && state.swap?.by === player) {
+          await side.page.waitForTimeout(150);
+          continue;
+        }
+        if (await pressAtOnce(swift, wanted, state)) {
+          if (held.length === 0 && Date.now() - ownStill.since >= PILOT.glance) goal = '';
+          continue;
+        }
+      }
       // Il remarche, ou l'hôte ne vise plus: l'attente devant la bulle repart de zéro.
       if (!aimed || held.length > 0) blind = null;
       // Touches lâchées, l'hôte peut encore le mener de deux pas (commandes devinées, `file-commandes`):
-      // arrêté veut dire que l'hôte ne le bouge plus, et que son écran a eu le temps de le savoir.
-      if (
-        aimed &&
-        held.length === 0 &&
-        (!settled() || Date.now() - still.since < Math.max(lag, PILOT.think))
-      ) {
-        await side.page.waitForTimeout(40);
-        continue;
+      // arrêté veut dire que l'hôte ne le bouge plus et que son écran le montre à la même place (il ne
+      // lui reste donc aucun pas en route).
+      if (aimed && held.length === 0) {
+        const own = (await screen()).body;
+        const together =
+          Math.hypot(own.x - seen.x, own.y - seen.y) < 0.01 &&
+          Math.abs(Math.sin((own.facing - seen.facing) / 2)) < 0.01;
+        if (!settled() || !together || Date.now() - still.since < PILOT.glance) {
+          await side.page.waitForTimeout(25);
+          continue;
+        }
       }
       if (aimed && held.length === 0 && (last || gapTo(target, body.x, body.y) < 1)) {
         if (wanted.offer === 'swap' && state.swap?.by === player) {
@@ -309,6 +446,11 @@ export async function playServiceByKeys(
         }
         const shown = await side.aim(player);
         // Un joueur lit sa bulle: le bon meuble ne suffit pas, il faut aussi le bon geste.
+        if (shown?.id === wanted.object) {
+          if (shown.verb !== offered.verb) staleSince ??= Date.now();
+          if (staleSince !== null) stalest = Math.max(stalest, Date.now() - staleSince);
+          if (shown.verb === offered.verb) staleSince = null;
+        } else staleSince = null;
         if (shown?.id !== wanted.object || shown.verb !== offered.verb) {
           blind ??= Date.now();
           if (Date.now() - blind > PILOT.shown) {
@@ -363,8 +505,12 @@ export async function playServiceByKeys(
     }
     await hold([]);
     const changed = lost[player].filter((l) => l.why === 'changed').length;
+    const images = await side
+      .game()
+      .evaluate(() => (window as unknown as { __images: number }).__images);
+    const pace = ((images * 1000) / (Date.now() - opened)).toFixed(1);
     log(
-      `joueur ${String(player)}: ${told[player].join(' ')} (appuis perdus: ${lost[player].map((l) => `${l.offer} ${l.why}`).join(', ') || 'aucun'}; proposition changée sous le doigt: ${String(changed)})`,
+      `joueur ${String(player)}: ${told[player].join(' ')} (appuis perdus: ${lost[player].map((l) => `${l.offer} ${l.why}`).join(', ') || 'aucun'}; proposition changée sous le doigt: ${String(changed)}; bulle au geste d'avant: ${String(stalest)} ms au pire; ${pace} images par seconde, retard ${lag.toFixed(0)} ms)`,
     );
   }
 

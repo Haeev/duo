@@ -10,10 +10,11 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { expect, test, type Browser } from '@playwright/test';
+import { expect, test, type Browser, type Page } from '@playwright/test';
 import { createServer } from 'vite';
 import { startDuo, type Duo, type ProbeWorld, type Side } from '../aides-e2e/duo';
 import type * as Pilot from '../aides-e2e/pilote-service';
+import { listenGuest, type Traffic } from '../aides-e2e/trafic';
 import { agreedAim, aimAt, loadMapWithInteriors, settle, uiText, walk } from '../aides-e2e/contenu';
 import {
   calibrateYaw,
@@ -77,8 +78,15 @@ interface ServiceProbe {
 const serviceOf = (w: ProbeWorld): ServiceProbe | undefined =>
   (w.places.hautefonte as { readonly service?: ServiceProbe } | undefined)?.service;
 
-async function open(browser: Browser, save: string): Promise<Duo> {
-  const duo = await startDuo(browser, save, { save });
+async function open(
+  browser: Browser,
+  save: string,
+  onGuestPage?: (page: Page) => void,
+): Promise<Duo> {
+  const duo = await startDuo(browser, save, {
+    save,
+    ...(onGuestPage === undefined ? {} : { onGuestPage }),
+  });
   await settle(duo, 'hautefonte', 18);
   return duo;
 }
@@ -383,8 +391,18 @@ async function anonymous(side: Side): Promise<void> {
     });
 }
 
-async function openStars(browser: Browser, save: string): Promise<Duo> {
-  const duo = await open(browser, save);
+/** Le trafic branché à l'ouverture. */
+function heard(traffic: Traffic | null): Traffic {
+  if (traffic === null) throw new Error('trafic de l’invité non branché');
+  return traffic;
+}
+
+async function openStars(
+  browser: Browser,
+  save: string,
+  onGuestPage?: (page: Page) => void,
+): Promise<Duo> {
+  const duo = await open(browser, save, onGuestPage);
   await anonymous(duo.host);
   await anonymous(duo.guest);
   return duo;
@@ -395,13 +413,14 @@ async function openStars(browser: Browser, save: string): Promise<Duo> {
 // jeu tourne à dix images par seconde et une touche de l'invité met près d'une seconde à agir, donc le
 // nombre de clients servis ne dit rien du jeu. Qu'un service se réussisse est gardé par la simulation:
 // à une étoile, 75 % des clients même par des débutants (`tests/longues/service-tenue.longue.ts`).
-test('le déroulé complet d’un service aux touches: tabliers, postes échangés, carte finale', async ({
-  browser,
-}) => {
-  test.setTimeout(900_000);
-  const duo = await openStars(browser, 'etoiles-debut');
+/** Un service à une étoile, joué en entier aux touches, jusqu'à la carte de fin. */
+async function playOneStar(
+  duo: Duo,
+  journal: Journal,
+  traffic: Traffic,
+  swift?: Pilot.Swift,
+): Promise<Awaited<ReturnType<typeof Pilot.playServiceByKeys>>> {
   const { host, guest } = duo;
-  const journal = new Journal('etoiles-entier.txt');
   const vite = await createServer({
     root: ROOT,
     configFile: false,
@@ -430,6 +449,8 @@ test('le déroulé complet d’un service aux touches: tabliers, postes échang�
       (line) => {
         journal.log(line);
       },
+      traffic,
+      swift,
     );
     for (const side of [host, guest])
       await expect
@@ -437,6 +458,24 @@ test('le déroulé complet d’un service aux touches: tabliers, postes échang�
         .toMatch(/Fin du service.*clients? servis? sur 8/s);
     const end = await text(host, 'fin');
     journal.log(end);
+    return done;
+  } finally {
+    await vite.close();
+  }
+}
+
+test('le déroulé complet d’un service aux touches: tabliers, postes échangés, carte finale', async ({
+  browser,
+}) => {
+  test.setTimeout(900_000);
+  let traffic: Traffic | null = null;
+  const duo = await openStars(browser, 'etoiles-debut', (page) => {
+    traffic = listenGuest(page, 1);
+  });
+  const { host } = duo;
+  const journal = new Journal('etoiles-entier.txt');
+  try {
+    const done = await playOneStar(duo, journal, heard(traffic));
     // L'hôte ouvre en salle, l'invité y passe à l'échange: chacun y sert au moins un client, l'un
     // avant, l'autre après, et chacun pose au moins une assiette de l'autre côté.
     const [first, second] = done;
@@ -449,17 +488,49 @@ test('le déroulé complet d’un service aux touches: tabliers, postes échang�
     expect(since(second.acts), 'l’invité sert après l’échange').toContain('serve');
     expect(until(second.acts), 'l’invité envoie une assiette').toContain('put-plate');
     expect(since(first.acts), 'l’hôte envoie une assiette').toContain('put-plate');
-    // Un appui agit toujours sur ce que montrait la bulle, à l'arrêt comme en marche, chez l'un comme
-    // chez l'autre. Deux excuses: la cible n'était plus à faire (le client est parti), ou le meuble
+    // Un appui donné à l'arrêt agit toujours sur ce que montrait la bulle, chez l'un comme chez
+    // l'autre (en marche: `tests/appui-invite-en-marche.test.ts`). Deux excuses: la cible n'était plus à faire (le client est parti), ou le meuble
     // proposait déjà autre chose (le jeu refuse exprès, la bulle clignote). La seconde, une fois par
     // service au plus: une bulle qui change souvent sous le doigt est un défaut du jeu.
     const lost = done.flatMap((d) => d.lost);
     expect(lost.filter((l) => l.why !== 'gone' && l.why !== 'changed')).toEqual([]);
     expect(lost.filter((l) => l.why === 'changed').length).toBeLessThanOrEqual(1);
+    // Un refus de l'hôte que le pilote n'aurait pas compté est un appui perdu lui aussi.
+    const refusals = heard(traffic).refusals;
+    journal.log(`refus reçus par l'invité: ${JSON.stringify(refusals)}`);
+    expect(refusals.length).toBeLessThanOrEqual(second.lost.length);
     await shot(host, 'etoiles-service-entier');
     expect(duo.errors).toEqual([]);
   } finally {
-    await vite.close();
+    await duo.close();
+  }
+});
+
+// Mesure, pas garde: l'invité appuie dès que son écran le montre arrêté devant la bonne bulle, comme
+// un vrai joueur. Chez l'hôte il peut glisser encore de deux pas (KF04, KF07). Ces appuis perdus se
+// comptent au journal et ne font pas rougir le service; seul un parcours qui ne mesure rien échoue.
+test('l’invité appuie dès l’arrêt à l’écran: appuis perdus comptés au journal', async ({
+  browser,
+}) => {
+  test.setTimeout(900_000);
+  let traffic: Traffic | null = null;
+  const duo = await openStars(browser, 'etoiles-debut', (page) => {
+    traffic = listenGuest(page, 1);
+  });
+  const journal = new Journal('etoiles-appui-des-l-arret.txt');
+  try {
+    const seen = heard(traffic);
+    const swift: Pilot.Swift = { pressed: [] };
+    await playOneStar(duo, journal, seen, swift);
+    const lost = swift.pressed.filter((p) => p.refusal !== null || !p.answered);
+    journal.log(
+      `dès l'arrêt: ${String(swift.pressed.length)} appuis, ${String(lost.length)} perdus`,
+    );
+    expect(swift.pressed.length).toBeGreaterThan(5);
+    expect(seen.presses.length).toBeGreaterThan(5);
+    expect(seen.seen.size).toBeGreaterThan(1000);
+    expect(duo.errors).toEqual([]);
+  } finally {
     await duo.close();
   }
 });
