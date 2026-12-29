@@ -63,9 +63,49 @@ export async function withRetries<T>(
   }
 }
 
-/** Comme `withRetries`, et le disque qui ne répond pas du tout compte aussi dans l'attente. */
-export function patiently<T>(operation: () => Promise<T>, patienceMs: number): Promise<T> {
-  return within(withRetries(operation, patienceMs), patienceMs + RETRY_WINDOW_MS);
+/** Opérations sur le disque qui n'ont pas encore répondu, par nom. */
+const pending = new Map<string, Promise<unknown>>();
+
+/**
+ * Une seule opération `name` en suspens à la fois: qui la redemande attend la même réponse. Une
+ * lecture muette garde un fil d'entrées et sorties de Node (quatre en tout): répétée, elle les
+ * prendrait tous, et plus rien ne s'écrirait.
+ */
+export function single<T>(name: string, operation: () => Promise<T>): Promise<T> {
+  const known = pending.get(name) as Promise<T> | undefined;
+  if (known !== undefined) return known;
+  const work = operation();
+  pending.set(name, work);
+  const done = (): void => {
+    if (pending.get(name) === work) pending.delete(name);
+  };
+  work.then(done, done);
+  return work;
+}
+
+/** Fichiers de `dir` remplacés: ce qui attendait les anciens ne vaut plus pour les neufs. */
+export function forgetPending(dir: string): void {
+  for (const name of [...pending.keys()])
+    if (name.endsWith(dir) || name.includes(`${dir}${path.sep}`)) pending.delete(name);
+}
+
+export function readText(file: string): Promise<string> {
+  return single(`texte ${file}`, () => readFile(file, 'utf8'));
+}
+
+/**
+ * Comme `withRetries`, et le disque qui ne répond pas du tout compte aussi dans l'attente. `name`: une
+ * seule opération de ce nom à la fois.
+ */
+export function patiently<T>(
+  name: string,
+  operation: () => Promise<T>,
+  patienceMs: number,
+): Promise<T> {
+  return within(
+    withRetries(() => single(name, operation), patienceMs),
+    patienceMs + RETRY_WINDOW_MS,
+  );
 }
 
 /** Attente commune à plusieurs lectures: rend ce qu'il en reste. */
@@ -103,12 +143,42 @@ const NO_ANSWER = 'ESTALL';
 export function within<T>(work: Promise<T>, ms: number): Promise<T> {
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => {
+      abandon(work);
       reject(noAnswer());
     }, ms);
     work.then(resolve, reject).finally(() => {
       clearTimeout(timer);
     });
   });
+}
+
+/** Travaux que plus personne n'attend, et qui n'ont pas répondu. */
+const abandoned = new Set<Promise<unknown>>();
+
+export function abandon(work: Promise<unknown>): void {
+  abandoned.add(work);
+  const done = (): void => {
+    abandoned.delete(work);
+  };
+  work.then(done, done);
+}
+
+/** Compte `work` parmi les travaux abandonnés s'il n'a pas répondu au bout de `ms`. */
+export function watch<T>(work: Promise<T>, ms = RETRY_WINDOW_MS): Promise<T> {
+  const timer = setTimeout(() => {
+    abandon(work);
+  }, ms);
+  const done = (): void => {
+    clearTimeout(timer);
+  };
+  work.then(done, done);
+  return work;
+}
+
+/** Le système retient peut-être encore le processus: une sortie ordinaire ne finirait pas. */
+export function hasAbandonedWork(): boolean {
+  // Une lecture encore ouverte à la sortie n'intéresse plus personne, si récente soit-elle.
+  return abandoned.size > 0 || pending.size > 0;
 }
 
 export function noAnswer(): Error {
@@ -172,9 +242,9 @@ export async function writeJsonTwice(file: string, value: unknown): Promise<void
 /** Refait `.bak` s'il manque ou diffère de `file`. */
 export async function ensureCopy(file: string): Promise<void> {
   const copy = `${file}.bak`;
-  const text = await withRetries(() => readFile(file, 'utf8'));
+  const text = await withRetries(() => readText(file));
   const same = async (): Promise<boolean> =>
-    (await withRetries(() => readFile(copy, 'utf8')).catch(() => null)) === text;
+    (await withRetries(() => readText(copy)).catch(() => null)) === text;
   if (await same()) return;
   await writeFileSafe(copy, text, { backup: false });
   if (!(await same())) throw new Error('copie de secours différente de son original');
@@ -192,7 +262,7 @@ async function tryRead<T>(
 ): Promise<{ kind: 'ok'; value: T } | { kind: 'missing' } | { kind: 'invalid' }> {
   let text: string;
   try {
-    text = await withRetries(() => readFile(file, 'utf8'), patienceMs);
+    text = await withRetries(() => readText(file), patienceMs);
   } catch (error) {
     if (errorCode(error) === 'ENOENT') return { kind: 'missing' };
     throw error;

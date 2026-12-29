@@ -2566,9 +2566,9 @@
       "id": "fouille_est",
       "nom": "fouilles de la courbe (avec Jeanne)",
       "type": "collecte",
-      "noeud": "te3",
-      "x": 347,
-      "y": 86,
+      "noeud": "te4",
+      "x": 358,
+      "y": 77.6,
       "acte": 3
     },
     {
@@ -3076,7 +3076,7 @@
   "densite": {
     "pire_m": 28,
     "pire_arete": ["trav", "pne"],
-    "moyenne_m": 7,
+    "moyenne_m": 7.1,
     "longueur_reseau_m": 2143,
     "points": 96,
     "metres_par_point": 22.3
@@ -4049,6 +4049,17 @@
       "acte": 2
     },
     {
+      "id": "ouest-caillou",
+      "type": "caillou",
+      "modele": "stone",
+      "x": 314.5,
+      "y": 81.5,
+      "rotation": 0,
+      "pourquoi": "une pierre du ballast, jetée côté coteau en posant la courbe",
+      "regarde": null,
+      "acte": 3
+    },
+    {
       "id": "ronces-tranchee-1",
       "type": "ronces",
       "modele": "bramble",
@@ -4143,7 +4154,7 @@
       "x": 369.5,
       "y": 88.5,
       "rotation": 0,
-      "pourquoi": "une trouée de terre nue dans l'herbe",
+      "pourquoi": "le gravier nu, entre l'herbe du creux et le bois",
       "regarde": null,
       "acte": 3
     },
@@ -5469,8 +5480,8 @@
       "id": "jardin-tonneau",
       "type": "tonneau",
       "modele": "barrel",
-      "x": 326.6,
-      "y": 89.26,
+      "x": 326.58,
+      "y": 89.18,
       "rotation": 0,
       "pourquoi": "le tonneau d'eau de pluie du cantonnier: le bec de la gouttière tombe dedans, d'où le chevauchement voulu avec la guérite",
       "regarde": null,
@@ -5771,7 +5782,7 @@
       "x": 368,
       "y": 75,
       "rotation": 0,
-      "pourquoi": "un bloc du coteau resté au milieu de la friche, moussu: le repère du creux, à l'est de la courbe",
+      "pourquoi": "un bloc du coteau, moussu, au pied du bois de l'est: le repère du creux",
       "regarde": null,
       "acte": 3
     },
@@ -9577,7 +9588,7 @@
       "x": 367.5,
       "y": 84.5,
       "rotation": 0,
-      "pourquoi": "un bouleau: le premier arbre à prendre dans un ballast abandonné",
+      "pourquoi": "un bouleau dans l'herbe du creux: le premier arbre à prendre là où l'on ne passe plus",
       "regarde": null,
       "acte": 3
     },
@@ -9588,7 +9599,7 @@
       "x": 356,
       "y": 78,
       "rotation": 0,
-      "pourquoi": "sortie des rails pour laisser passer la draisine, au bord de la voie, près des traverses à poser",
+      "pourquoi": "sorti des rails pour laisser passer la draisine, au bord de la voie, près des traverses à poser",
       "regarde": null,
       "acte": 3
     },
@@ -9611,6 +9622,17 @@
       "y": 94.5,
       "rotation": 0,
       "pourquoi": "le bois mort que le coteau laisse tomber dans l'herbe du sud",
+      "regarde": null,
+      "acte": 3
+    },
+    {
+      "id": "ouest-branches",
+      "type": "branches",
+      "modele": "dead-branches",
+      "x": 317.5,
+      "y": 71.5,
+      "rotation": 0,
+      "pourquoi": "le bois mort tombé des arbres de la Côte",
       "regarde": null,
       "acte": 3
     },

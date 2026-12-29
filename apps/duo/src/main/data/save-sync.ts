@@ -1146,6 +1146,7 @@ export class SaveSync {
             rescued: reason === 'previous',
             clock: theirs.clock === true,
             sureAt: sureDateOf(theirs),
+            checkedAt: theirs.checkedAt,
           }),
     );
     if (written?.sha256 !== theirs.sha256 || this.epoch !== epoch) return;

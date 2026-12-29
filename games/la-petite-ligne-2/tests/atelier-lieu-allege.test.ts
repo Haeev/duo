@@ -1,7 +1,7 @@
 // L'Atelier devant un lieu à lots (ADR 0029): il lit les textes entiers par-dessus les fichiers
 // livrés, refuse un lieu dont la copie est périmée, et une page ouverte relit ce qui a changé.
 import { EventEmitter } from 'node:events';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -14,7 +14,7 @@ import {
   openSpace,
   replayOperations,
 } from '../src/atelier/donnees';
-import { keepSaved, readSaved } from '../src/atelier/enregistre';
+import { keepSaved, readSaved, reasonQuestion } from '../src/atelier/enregistre';
 import type { WitnessOptions } from '../src/atelier/types';
 import { dataFiles, gameContent } from './aides';
 
@@ -127,6 +127,22 @@ describe('lieu à lots dans l’Atelier', () => {
     expect(readSaved(garde), 'une seule fois').toBe('');
     keepSaved(garde, { operations: { page: 1 } });
     expect(readSaved(garde)).toBe('Enregistré: 1 opération(s).');
+  });
+
+  it('FE02: la demande de raison dit aussi la place que l’enregistrement remplacerait', () => {
+    const controle = [
+      { niveau: 'erreur', message: 'le banc barre la porte' },
+      { niveau: 'alerte', message: 'un peu juste' },
+    ];
+    const question = reasonQuestion({ controle, avis: ['« banc »: ta place la remplace'] });
+    expect(question).toMatch(/1 erreur.*barre la porte.*« banc »: ta place la remplace.*raison:$/s);
+    expect(question).not.toContain('un peu juste');
+    expect(reasonQuestion({ controle })).not.toContain('À savoir');
+    // Le branchement: la page demande avec tout ce que l'enregistrement a répondu.
+    const page = readFileSync(new URL('../src/atelier/main.ts', import.meta.url), 'utf8');
+    expect(page.match(/window\.prompt\([^;]*;/g)).toEqual([
+      'window.prompt(reasonQuestion(result));',
+    ]);
   });
 
   it('EY08: la page est prévenue pour tout ce que couvre l’empreinte, et pour rien d’autre', () => {

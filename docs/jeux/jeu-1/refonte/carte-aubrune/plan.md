@@ -1803,16 +1803,23 @@ Les six ardoises de chantier (`maison-chantier-*`) avaient été ajoutées à la
 
 ## 21. La friche du tunnel: son bord, ses vides et ses bancs (2026-12-29)
 
-**Le bord est.** La friche s'arrête vers x 372 (elle allait à 379) et le coteau boisé a 12 m d'épaisseur jusqu'au bout de la carte. Raison: à la vue la plus large (28 m), caméra tournée vers l'est, on voyait le bord du monde par-dessus cinq mètres d'arbres, et un trou vers y 66 à 69. Le bois est semé par le rendu, comme les autres bois hors jeu: il n'ajoute aucune donnée. Le contrôle: `tests/friche-du-tunnel.test.ts` (KL02), images avant et après dans `captures/2026-12-28-aubrune-lot-k/tranche16-bord-est.webp`.
+**Le bord est.** La friche s'arrête vers x 372 (elle allait à 379) et le coteau boisé a 12 m d'épaisseur jusqu'au bout de la carte. Raison: à la vue la plus large (28 m), caméra tournée vers l'est, on voyait le bord du monde par-dessus cinq mètres d'arbres, et un trou vers y 66 à 69. Le bois est semé par le rendu, comme les autres bois hors jeu: il n'ajoute aucune donnée. Le contrôle: `tests/friche-du-tunnel.test.ts` (KL02), images avant et après dans `captures/2026-12-28-aubrune-lot-k/tranche16-bord-est.webp`. Limite connue: de biais (lacet de 45 ou 135 degrés) et à la vue la plus large, un coin de l'image dépasse encore la carte derrière les arbres (`tranche17-bord-est-lacets.webp`). **Dû au rendu:** au nord-est (x 372 à 378, y 53 à 62), le bois hors jeu n'a pas d'arbres et l'on voit une pelouse nue infranchissable. Étendre ce semis ferme aussi ces coins, sans un octet de données (décision du 2026-12-29: au semis, pas à la carte).
 
 Mesuré case par case sur la friche marchable, avec un cadre de jeu de 14 m centré sur le joueur.
 
-| Mesure | Printemps | Été | Automne | Hiver |
-|---|---|---|---|---|
-| Cadres sans rien à faire, toute la friche (cibles 40 l'été, 55 l'hiver) | 40,7 % | 28,1 % | 31,0 % | 46,8 % |
-| Cadres sans rien à faire, quart sud-est | 10,7 % | 10,7 % | 17,5 % | 17,5 % |
+**Cible:** 45 % au plus de cadres sans rien à faire dans chaque quart (coupe en x 341 et y 80), à chaque saison. Contrôle: `tests/friche-du-tunnel.test.ts` (QC01).
 
-Plus grand vide (distance au meuble, à la voie ou à la lisière la plus proche): 6,7 m, en (360,5; 87,5) et en (334,5; 73,5). Cadres sans aucun meuble: 4,1 %.
+| Cadres sans rien à faire | Printemps | Été | Automne | Hiver |
+|---|---|---|---|---|
+| Nord-ouest, avant puis après | 80,1 → 43,1 % | 51,5 → 36,3 % | 45,1 → 30,0 % | 81,0 → 44,0 % |
+| Sud-ouest, avant puis après | 45,2 → 34,2 % | 40,1 → 29,1 % | 36,5 → 25,5 % | 45,2 → 34,2 % |
+| Nord-est | 25,5 % | 17,0 % | 26,0 % | 34,4 % |
+| Sud-est | 22,8 % | 11,4 % | 20,7 % | 34,9 % |
+| Toute la friche | 30,5 % | 22,3 % | 25,3 % | 36,5 % |
+
+« Après »: deux raisons d'aller à l'ouest toute l'année, le bois mort au pied de la Côte (317,5; 71,5) et une pierre du ballast à ramasser, jetée côté coteau en posant la courbe (314,5; 81,5). Pas une fouille: elle avançait la troisième pièce de la maison d'un jour (20 au lieu des 21 du cahier 4.6).
+
+Plus grand vide (distance au meuble, à la voie ou à la lisière la plus proche): 6,7 m, en (360,5; 87,5) et en (334,5; 73,5). Cadres sans aucun meuble: 3,2 %.
 
 **Vide voulu.** Le gravier entre la halte des poseurs et la cabane reste nu: c'est l'aire où l'on posait le ballast et tournait les traverses, et rien n'y repousse encore. La ligne est abandonnée: on doit y sentir que le travail s'est arrêté. L'herbe autour n'a que des touffes et des pierres pour la même raison, et chaque vide se traverse en moins de dix secondes.
 
@@ -1827,4 +1834,4 @@ Plus grand vide (distance au meuble, à la voie ou à la lisière la plus proche
 
 Le banc du signal était en (338,5; 75), d'où l'on ne voyait que le bord du ballast; celui du tunnel remplace celui de la Côte (316,5; 75), à 20 m de la voie. L'écart d'hiver accepté pour avancer le premier (55,8 % pour 55) n'a plus lieu d'être depuis que le bord est a reculé.
 
-**Le tonneau de la guérite** est sous le bec de la gouttière: sa boîte chevauche celle de la guérite, c'est voulu, les volumes ne se touchent pas.
+**Le tonneau de la guérite** est sous le bec de la gouttière, qui tombe dans son ouverture; le pilier droit de la façade recule de 9 cm pour lui faire place. Sa boîte chevauche celle de la guérite, c'est voulu, les volumes ne se touchent pas.

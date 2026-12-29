@@ -1,7 +1,7 @@
 // Démarrage qui échoue avant la première fenêtre: sans ceci, Duo resterait invisible en gardant son
 // verrou d'instance, et le relancer ne montrerait rien.
 import { fr } from '../renderer/textes';
-import { writeFailureOf } from './data/safe-write';
+import { hasAbandonedWork, within, writeFailureOf } from './data/safe-write';
 
 export interface StartupExits {
   /** Écrit au journal, et attend que ce soit sur le disque. */
@@ -14,15 +14,21 @@ export interface StartupExits {
 /** Au-delà, un écran vide passerait pour un double-clic manqué. */
 const SAY_AFTER_MS = 3000;
 
+/** Referme le signe; `visible`: faux si le joueur l'a fermé lui-même. */
+export type ShownSign = (() => void) & { readonly visible?: () => boolean };
+
+/** Le journal est peut-être sur le disque qui ne répond pas. */
+const JOURNAL_MS = 2000;
+
 /** Signe d'attente du lancement: seul, il attend `SAY_AFTER_MS`; relancé par le joueur, il vient aussitôt. */
 export class StartupSign {
-  private close: (() => void) | null = null;
+  private close: ShownSign | null = null;
   private over = false;
   private readonly timer: ReturnType<typeof setTimeout>;
 
   constructor(
     /** Le montre à l'écran; rend de quoi le refermer. */
-    private readonly wait: (text: string) => () => void,
+    private readonly wait: (text: string) => ShownSign,
     afterMs = SAY_AFTER_MS,
   ) {
     this.timer = setTimeout(() => {
@@ -31,7 +37,8 @@ export class StartupSign {
   }
 
   show(): void {
-    if (this.over || this.close !== null) return;
+    // Fermé à la croix, il se remontre à qui insiste.
+    if (this.over || (this.close !== null && this.close.visible?.() !== false)) return;
     this.close = this.wait(fr`Duo attend qu'un autre programme libère ses fichiers.`);
   }
 
@@ -66,11 +73,17 @@ export async function startSafely(
     sign?.end();
   } catch (error) {
     sign?.end();
-    await exits.journal(error instanceof Error ? (error.stack ?? error.message) : String(error));
+    const written = await within(
+      exits.journal(error instanceof Error ? (error.stack ?? error.message) : String(error)),
+      JOURNAL_MS,
+    ).then(
+      () => true,
+      () => false,
+    );
     exits.tell(
       fr`Duo n'a pas pu démarrer`,
       `${reasonOf(error)}\n\n${fr`Tes sauvegardes n'ont pas été touchées.`}`,
     );
-    exits.leave(writeFailureOf(error) === 'stuck');
+    exits.leave(!written || writeFailureOf(error) === 'stuck' || hasAbandonedWork());
   }
 }

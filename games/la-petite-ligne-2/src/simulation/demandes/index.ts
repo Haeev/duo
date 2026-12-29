@@ -99,7 +99,10 @@ export function drawRequest(sim: SimContext, placeId: string): void {
   };
   if (
     today < settings.firstDay ||
-    eventsOn(sim, placeId, today).some((e) => REQUESTS.feastKinds.includes(e.kind)) ||
+    // Une fête a sa date; la première veillée du quai, elle, revient chaque soir jusqu'à ce qu'on y aille.
+    eventsOn(sim, placeId, today).some(
+      (e) => e.when.type === 'date' && REQUESTS.feastKinds.includes(e.kind),
+    ) ||
     unitHash(sim.world.seed, where, today, REQUESTS.salts.chance) >= settings.chance
   ) {
     none();

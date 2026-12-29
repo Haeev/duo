@@ -35,6 +35,7 @@ export class HostCalm {
   private readonly shared: SharedQuiet;
   private readonly reader: ContextReader;
   private place: string | null = null;
+  private riding = false;
   private holdUntil = 0;
   private slot = Number.NaN;
   private calm: Calm = [];
@@ -58,12 +59,15 @@ export class HostCalm {
     this.replay(time);
     const now = this.reader.read(world, null, time);
     this.last = { context: now, time };
-    if (now.place !== this.place && !isAboard(now.phase)) {
+    const rode = this.riding;
+    this.riding = isAboard(now.phase);
+    if (now.place !== this.place && !this.riding) {
       this.place = now.place;
       this.shared.arrive();
       // Le thème d'arrivée joue d'abord: la musique garantie ne compte qu'après lui. L'annonce part
       // tout de suite: une pause pendant le thème ne doit pas la trouver vide.
-      this.holdUntil = now.place in arrivals ? time + timing.arrivalHoldSeconds : time;
+      const stop = rode ? timing.trainStopSeconds : 0;
+      this.holdUntil = now.place in arrivals ? time + stop + timing.arrivalHoldSeconds : time;
       return this.tell(this.shared.upcoming(now, this.holdUntil, CALM_AHEAD));
     }
     return time < this.holdUntil
