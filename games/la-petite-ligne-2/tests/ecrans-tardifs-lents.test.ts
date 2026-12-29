@@ -369,6 +369,8 @@ describe('écrans à la demande: lot perdu', () => {
     money: readonly [number, number] = [500, 301],
     /** Touches tenues par l'invité. */
     down = new Set<string>(),
+    /** Touches tenues par l'hôte. */
+    hostDown = new Set<string>(),
   ) {
     installDom();
     const sim = newSim(quilles);
@@ -384,7 +386,14 @@ describe('écrans à la demande: lot perdu', () => {
       createSkittlesTable(sim.content, () => 1),
     ] as const;
     const screens = [
-      machine(sim, 0, lots[0], new Keys(), { table: tables[0], input: null }),
+      machine(sim, 0, lots[0], new Keys(), {
+        table: tables[0],
+        input: {
+          isDown: (action) => hostDown.has(action),
+          keysOf: () => [],
+          pointer: { x: 0, y: 0, left: false },
+        },
+      }),
       machine(sim, 1, lots[1], new Keys(), {
         table: tables[1],
         input: {
@@ -725,6 +734,129 @@ describe('écrans à la demande: lot perdu', () => {
       'Ça arrive chez',
     );
     expect(sign(duo.screens[1])).toContain('ta mise reste en jeu');
+  });
+
+  it('ET01: le joueur attendu sort après la première boule: celui qui reste lance la suite', async () => {
+    for (const gone of ['renonce', 'lot perdu'] as const) {
+      const held = heldLot();
+      const down = new Set<string>();
+      const duo = skittlesDuo([screenLot, held.lot], undefined, new Set(), down);
+      const [host, guest] = duo.screens;
+      const says = (): string =>
+        host.root.querySelector('.lpl-quilles-consigne')?.textContent ?? '';
+      duo.turns(2);
+      duo.start();
+      duo.play(0, THROW);
+      duo.turns(12);
+      expect(says(), gone).toContain('Ça arrive chez');
+      if (gone === 'renonce') guest.key('Backspace');
+      else await held.lose(duo.turn);
+      duo.turns(3);
+      expect(matchOf(duo.sim.world)?.present, gone).toEqual([true, false]);
+      expect(matchOf(duo.sim.world)?.waiting, gone).toEqual([false, false]);
+      expect(duo.tables[0].waiting(), gone).toBeNull();
+      expect(says(), gone).not.toContain('Ça arrive');
+      expect(says(), 'le départ se dit').toContain(duo.sim.world.players[1].name);
+      // La boule d'avant finit de rouler, chez l'hôte comme à l'écran.
+      wait(duo.sim, 12);
+      duo.turns(300);
+      expect(duo.tables[0].ball(), gone).toBe(1);
+      down.add('act');
+      duo.turns(8);
+      down.clear();
+      duo.turns(3);
+      expect(duo.tables[0].ball(), `${gone}: deuxième boule partie`).toBe(2);
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('ET02: partie arrêtée pendant qu’on dose: après « Rejouer », rien ne part tout seul', () => {
+    installDom();
+    const sim = newSim(gameContent());
+    const table = createSkittlesTable(sim.content, () => 0);
+    const down = new Set<string>();
+    const m = machine(sim, 0, screenLot, new Keys(), {
+      table,
+      input: {
+        isDown: (action) => down.has(action),
+        keysOf: () => [],
+        pointer: { x: 0, y: 0, left: false },
+      },
+    });
+    m.frames(2);
+    m.emit(started([0, 1]));
+    m.frames(3);
+    down.add('act');
+    m.frames(6);
+    expect(table.gauge(), 'il dose').not.toBeNull();
+    m.emit(ended);
+    m.frames(2);
+    down.clear();
+    m.frames(20);
+    down.add('act');
+    m.frames();
+    expect(intents(m, 'skittles_start'), 'Rejouer').toHaveLength(1);
+    m.emit(started([0, 1]));
+    m.frames(2);
+    down.clear();
+    m.frames(5);
+    expect(intents(m, 'skittles_throw'), 'aucune boule').toEqual([]);
+    expect(table.gauge()).toBeNull();
+    // Une vraie boule, elle, part.
+    down.add('act');
+    m.frames(6);
+    down.clear();
+    m.frames(2);
+    expect(intents(m, 'skittles_throw')).toHaveLength(1);
+  });
+
+  it('ET02: une partie qui enchaîne sans une image entre les deux ne garde pas la jauge non plus', () => {
+    installDom();
+    const sim = newSim(gameContent());
+    const table = createSkittlesTable(sim.content, () => 0);
+    const down = new Set<string>();
+    const m = machine(sim, 0, screenLot, new Keys(), {
+      table,
+      input: {
+        isDown: (action) => down.has(action),
+        keysOf: () => [],
+        pointer: { x: 0, y: 0, left: false },
+      },
+    });
+    m.frames(2);
+    m.emit(started([0, 1]));
+    m.frames(3);
+    down.add('act');
+    m.frames(6);
+    m.emit(ended, started([0, 1]));
+    m.frames(2);
+    down.clear();
+    m.frames(3);
+    expect(intents(m, 'skittles_throw')).toEqual([]);
+  });
+
+  it('ET03: dernier à renoncer sans avoir vu son écran: un avis, la caméra rendue, pas de carte en retard', async () => {
+    const held = heldLot();
+    const down = new Set<string>();
+    const duo = skittlesDuo([screenLot, held.lot], undefined, new Set(), down);
+    const guest = duo.screens[1];
+    duo.turns(2);
+    duo.start();
+    duo.play(0, THROW);
+    duo.turns(12);
+    down.add('back');
+    duo.turns(2);
+    down.clear();
+    expect(matchOf(duo.sim.world)?.present).toEqual([false, true]);
+    guest.key('Backspace');
+    duo.turns(3);
+    expect(matchOf(duo.sim.world)).toBeNull();
+    expect(duo.tables[1].holdsCamera(1), 'caméra rendue').toBe(false);
+    expect(guest.notice()).not.toBe('');
+    await held.arrive();
+    duo.turns(14);
+    expect(guest.root.querySelector('.lpl-quilles-carte')?.textContent ?? '').toBe('');
+    expect(guest.ui.capturing()).toBe(false);
   });
 
   it('ES05, ES06: à l’arrivée de l’écran, Retour quitte tout de suite, et nul ne s’attend soi-même', async () => {

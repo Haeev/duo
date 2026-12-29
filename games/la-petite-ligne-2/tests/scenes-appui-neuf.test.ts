@@ -10,7 +10,7 @@ import { createHost } from '../src/reseau/hote';
 import { NET_SETTINGS } from '../src/reseau/reglages';
 import type { GameView } from '../src/session';
 import { idleInput, type StepInput } from '../src/simulation/noyau/entrees';
-import { step, type Sim } from '../src/simulation/noyau/pas';
+import { createSim, step, type Sim } from '../src/simulation/noyau/pas';
 import { HOOKS } from '../src/simulation/quetes/crochets';
 import { queueScene } from '../src/simulation/scenes/lecteur';
 import { contextOf, wait } from './aides-l3';
@@ -217,6 +217,54 @@ describe('appui neuf au rendez-vous', () => {
     // Une vraie coupure, elle, finit par lâcher.
     link.cut(true);
     expect(run(90, { host: idleInput(0) })).toEqual(['stop', 'lost']);
+  });
+});
+
+describe('silence de l’invité pendant un geste tenu', () => {
+  const GUESSED = { ...idleInput(0), guessed: true } as const;
+  /** La mèche tenue par l'invité (3 s); rend ce que l'hôte dit de lui. */
+  const play = (sim: Sim, steps: number, input: StepInput): string[] => {
+    const heard: string[] = [];
+    for (let i = 0; i < steps; i++) {
+      step(sim, [idleInput(0), input], []);
+      heard.push(...said(sim, 1));
+    }
+    return heard;
+  };
+  const candle = (): Sim => {
+    const sim = wax(1);
+    playThrough(sim, 'la-cire-et-la-meche', { until: 4 });
+    return sim;
+  };
+
+  it('partie rouverte, invité pas encore entendu: son geste ne commence pas (BB01)', () => {
+    const sim = candle();
+    const again = createSim(content, structuredClone(sim.world));
+    expect(play(again, 150, GUESSED)).toEqual([]);
+    expect(sceneNow(again)?.beat).toBe(4);
+    // Sa vraie touche, elle, commence le geste.
+    expect(play(again, 100, HOLD)).toEqual(['start', 'done']);
+  });
+
+  it('rien ne s’achève sans nouvelles, et deux secondes sont deux secondes (BB02)', () => {
+    const sim = candle();
+    play(sim, 5, idleInput(0));
+    // Deux secondes tenues, une en silence passée l'échéance: la commande suivante décide.
+    expect(play(sim, 60, HOLD)).toEqual(['start']);
+    expect(play(sim, 40, GUESSED)).toEqual([]);
+    expect(play(sim, 1, HOLD)).toEqual(['done']);
+
+    const released = candle();
+    play(released, 5, idleInput(0));
+    play(released, 60, HOLD);
+    expect(play(released, 40, GUESSED)).toEqual([]);
+    expect(play(released, 1, idleInput(0))).toEqual(['stop']);
+
+    const silent = candle();
+    play(silent, 5, idleInput(0));
+    play(silent, 5, HOLD);
+    expect(play(silent, 59, GUESSED)).toEqual([]);
+    expect(play(silent, 3, GUESSED)).toEqual(['stop']);
   });
 });
 

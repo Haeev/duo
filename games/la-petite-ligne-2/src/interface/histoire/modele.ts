@@ -10,9 +10,10 @@ import { chapterEndView } from '../../simulation/quetes/lecture';
 import { doorChain } from '../../simulation/lieux/traversee';
 import { STORY } from '../../simulation/quetes/reglages';
 import { lookRevealed } from '../../simulation/regles/apparence';
-import { gestureSpot } from '../../simulation/scenes/attente';
+import { gestureSpot, lastCall } from '../../simulation/scenes/attente';
 import { sceneView } from '../../simulation/scenes/lecture';
 import { moodOfEmote, type PortraitMood } from '../portrait';
+import { HISTOIRE_TEXTS } from './textes';
 
 function otherOf(player: PlayerIndex): PlayerIndex {
   return player === 0 ? 1 : 0;
@@ -221,6 +222,8 @@ export function sceneCardModel(
   const rows = [...mine, ...theirs];
   const gestures = rows.filter((row) => row.gesture !== null);
   const together = view.beat.together;
+  const def = content.places[run.place]?.scenes[run.id];
+  const late = def !== undefined && lastCall({ world, content }, def, run);
   return {
     scene: view.scene,
     beat: run.beat,
@@ -232,7 +235,7 @@ export function sceneCardModel(
       together !== null &&
       gestures.length >= 2 &&
       gestures.every((row) => row.done || row.gesture?.down === true),
-    note: view.beat.note,
+    note: late ? HISTOIRE_TEXTS.scene.lastCall : view.beat.note,
     allDone: rows.length > 0 && rows.every((row) => row.done),
   };
 }

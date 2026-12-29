@@ -582,3 +582,36 @@ test('« C’est parti » pendant la comparaison: la raison est dite, puis le bo
   await expect.poll(() => intentions(page)).toContain('salon:ready');
   await page.close();
 });
+
+test('HH03: sauvegarde d’avant, aux dates douteuses: les deux se montrent, le départ reste libre', async () => {
+  const page = await open('salon-sauvegarde-doute', { width: 1280, height: 900 });
+  const note = page.getByTestId('sauvegarde-note');
+  await expect(note).toContainText('Les dates ne suffisent pas');
+  await expect(note).toContainText('Sans choix, vous continuez la partie proposée');
+  await expect(page.getByTestId('choix-partie')).toHaveCount(2);
+  await expect(page.getByTestId('choix-parties')).toContainText('Sauvegarde sans nom');
+  await expect(page.getByTestId('choix-parties')).not.toContainText('la plus récente');
+  await expect(page.getByTestId('salon-pret')).toBeEnabled();
+  await fits(page);
+  await shot(page, '49-sauvegarde-aux-dates-douteuses');
+  await page.close();
+  const guest = await open('salon-sauvegarde-doute-invite', { width: 1280, height: 900 });
+  await expect(guest.getByTestId('sauvegarde-note')).toContainText('C’est à Sacha de choisir');
+  await fits(guest);
+  await guest.close();
+  const fresh = await open('salon-sauvegarde-doute-neuve', { width: 1280, height: 900 });
+  await expect(fresh.getByTestId('sauvegarde-note')).toContainText('vous commencez une nouvelle');
+  await fresh.close();
+});
+
+test('« Jouer sans elle » puis une retrouvée: « Réessayer » et « l’attendre » restent là', async () => {
+  const page = await open('salon-retrouvee-sans-elle', { width: 1280, height: 900 });
+  await expect(page.getByTestId('sauvegarde-retrouvee')).toBeVisible();
+  await expect(page.getByTestId('sauvegarde-reessayer')).toBeVisible();
+  await expect(page.getByTestId('sauvegarde-aussi-sans')).toContainText('l’ordinateur de Sacha');
+  await fits(page);
+  await shot(page, '50-retrouvee-sans-la-partie-d-en-face');
+  await page.getByTestId('sauvegarde-attendre').click();
+  expect(await intentions(page)).toContain('salon:await-older');
+  await page.close();
+});

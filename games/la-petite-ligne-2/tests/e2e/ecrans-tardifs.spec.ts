@@ -161,6 +161,11 @@ test('quilles: la première boule attend l’écran de l’invité, et cela se l
     expect(sign.y + sign.height, 'signe au-dessus des touches').toBeLessThanOrEqual(keys.y);
     await expect(host.game().locator('.lpl-quilles-jauge')).toBeHidden();
     await shot(host, '1-attend-l-autre');
+    // Le même regard à la taille du PC, sans attente dessus.
+    await host.page.setViewportSize({ width: 1536, height: 864 });
+    await host.page.waitForTimeout(800);
+    await shot(host, '1-attend-l-autre-1536');
+    await host.page.setViewportSize({ width: 640, height: 360 });
     // L'hôte dose et lâche: rien ne part.
     await host.press('Space', 1100);
     await host.page.waitForTimeout(1500);

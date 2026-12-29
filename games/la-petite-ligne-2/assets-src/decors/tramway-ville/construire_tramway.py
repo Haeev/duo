@@ -22,10 +22,12 @@ import tomllib
 sys.dont_write_bytecode = True  # les dossiers voisins sont en lecture seule pour cette chaîne
 ICI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ICI)
+sys.path.insert(0, os.path.join(ICI, "..", ".."))
 
 import bpy  # noqa: E402, F401
 import numpy as np  # noqa: E402
 
+import manifestes  # noqa: E402  (`assets-src/`)
 import tramway as tr  # noqa: E402  (pose les chemins des chaînes voisines)
 from compacter import SEPARATEUR, _lire, compacter  # noqa: E402
 from construire import exporter, objet, vider  # noqa: E402  (chaîne des récoltables)
@@ -161,9 +163,7 @@ def main():
     if pris:
         raise SystemExit(f"identifiants déjà pris par une autre chaîne: {pris}")
     manifeste["models"] = {**modeles, **fiches}
-    with open(chemin, "w", encoding="utf8") as f:
-        json.dump(manifeste, f, ensure_ascii=False, indent=1, sort_keys=True)
-        f.write("\n")
+    manifestes.ecrire(chemin, manifeste, trier=True)
     print(f"CONSTRUCTION tramway-ville: {len(fiches)} modèles, {sum(f['triangles'] for f in fiches.values())} triangles, 0 erreur(s)")
 
 

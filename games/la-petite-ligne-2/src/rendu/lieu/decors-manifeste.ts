@@ -5,6 +5,7 @@
  */
 import * as v from 'valibot';
 import manifestJson from '../../../assets/commun/decors/decors.json';
+import { emberSheet } from './braises';
 import { LAYER, type LayerName } from '../encre/couches';
 
 const Size = v.object({ w: v.number(), d: v.number(), h: v.number() });
@@ -87,7 +88,7 @@ const DecorMaterialSchema = v.object({
 });
 export type DecorMaterial = v.InferOutput<typeof DecorMaterialSchema>;
 
-export const DecorManifestSchema = v.object({
+const ManifestSchema = v.object({
   format: v.literal('duo-decors/1'),
   models: v.record(v.string(), DecorModelSchema),
   /** Matériaux aux noms stables (récoltables); un modèle sans ces noms est converti par sa teinte. */
@@ -100,6 +101,20 @@ export const DecorManifestSchema = v.object({
     ),
   ),
 });
+
+/** Le manifeste tel que le jeu le retient: des comptes par matériau, la braise seule. */
+export const DecorManifestSchema = v.pipe(
+  ManifestSchema,
+  v.transform((manifest) => ({
+    ...manifest,
+    models: Object.fromEntries(
+      Object.entries(manifest.models).map(([id, model]) => [
+        id,
+        emberSheet(model, manifest.materials),
+      ]),
+    ),
+  })),
+);
 export type DecorManifest = v.InferOutput<typeof DecorManifestSchema>;
 
 /** Le manifeste livré, contrôlé à l'exécution (fichier produit hors du code). */

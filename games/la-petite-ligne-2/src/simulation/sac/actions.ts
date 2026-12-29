@@ -16,13 +16,24 @@ export function currentPlace(sim: SimContext): PlaceState | null {
   return sim.world.places[sim.world.common.place] ?? null;
 }
 
-/** Pose une pile au sol, aux pieds du joueur. */
-export function dropStack(sim: SimContext, player: PlayerIndex, stack: Stack): void {
+/** Pose une pile au sol, aux pieds du joueur; `onPurpose`: il s'en défait, elle garde son nom. */
+export function dropStack(
+  sim: SimContext,
+  player: PlayerIndex,
+  stack: Stack,
+  onPurpose = false,
+): void {
   const place = currentPlace(sim);
   if (place === null) return;
   const { x, y } = sim.world.players[player].body;
   while (place.ground.length >= GROUND_MAX) place.ground.shift();
-  place.ground.push({ id: place.nextGroundId, stack: { ...stack }, x, y });
+  place.ground.push({
+    id: place.nextGroundId,
+    stack: { ...stack },
+    x,
+    y,
+    ...(onPurpose ? { by: player } : {}),
+  });
   place.nextGroundId += 1;
   sim.touch('place');
 }

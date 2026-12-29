@@ -575,6 +575,7 @@ export class SaveSync {
           message.game,
           message.aside ? 'aside' : message.kept === true ? 'kept' : 'current',
         );
+        if (message.kept === true) this.arrived(message.game);
         this.changed();
         return;
       case 'slot':
@@ -1014,6 +1015,9 @@ export class SaveSync {
     cause: MissCause,
     mine: SaveHead | null,
   ): void {
+    // L'autre a repris entre-temps, exprès, une partie faite avec un autre ordinateur: celle-ci n'est
+    // plus proposée, elle ne manque à personne.
+    if (this.foreignThere.get(gameId) === 'kept') return;
     const other = mine !== null && mergeHeads(mine, theirs).relation === 'diverged';
     this.miss(gameId, { head: theirs, cause, other });
     this.deps.send({ k: 'have', game: gameId, sha: mine?.sha256 ?? null, ok: false, cause });

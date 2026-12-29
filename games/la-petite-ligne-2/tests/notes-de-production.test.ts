@@ -13,7 +13,8 @@ import { NOTES, stripNotes } from '../outils/notes-de-production';
 import { BuildingManifestSchema } from '../src/donnees/schemas/batiment';
 import { loadContent } from '../src/donnees/charger';
 import { plansOf } from '../src/interface/carnet/plan';
-import { DecorManifestSchema } from '../src/rendu/lieu/decors-manifeste';
+import { burnsEmbers } from '../src/rendu/encre/lumieres';
+import { DecorManifestSchema, type DecorManifest } from '../src/rendu/lieu/decors-manifeste';
 import { hautefonteFiles } from './aides-hautefonte';
 
 const PKG = path.join(import.meta.dirname, '..');
@@ -49,6 +50,27 @@ describe('notes de production', () => {
       );
       expect(v.parse(schema, light), file).toEqual(v.parse(schema, JSON.parse(text)));
     }
+  });
+
+  it('ET04: les modèles à braise se reconnaissent encore, sans le compte des autres matériaux', () => {
+    const text = readFileSync(DECORS, 'utf8');
+    // Le fichier tel quel, sans passer par le schéma du jeu, qui réduit lui aussi ce compte.
+    const raw = JSON.parse(text) as DecorManifest;
+    const light = stripNotes(DECORS, text) as DecorManifest;
+    const burning = (manifest: DecorManifest, read: DecorManifest): string[] =>
+      Object.keys(raw.models).filter((id) => {
+        const model = read.models[id];
+        return model !== undefined && burnsEmbers(model, manifest);
+      });
+    const embers = burning(raw, raw);
+    expect(embers.length).toBeGreaterThan(5);
+    expect(burning(light, light)).toEqual(embers);
+    const parsed = v.parse(DecorManifestSchema, light);
+    expect(burning(parsed, parsed)).toEqual(embers);
+    const counted = Object.keys(light.models).filter(
+      (id) => light.models[id]?.trianglesParMateriau !== undefined,
+    );
+    expect(counted, 'seuls les modèles à braise gardent un compte').toEqual(embers);
   });
 
   it('sans les « pourquoi » des cartes, le jeu lit exactement les mêmes lieux', async () => {

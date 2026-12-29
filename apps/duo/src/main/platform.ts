@@ -108,6 +108,26 @@ const HISTORY_SHOWN = 3;
 const HISTORY_FULL = 500;
 /** Première version, après la 0.4.0 publiée, qui tient la même partie sur les deux ordinateurs. */
 const SHARES_SAVES_SINCE = '0.4.1';
+type FoundNote = Extract<SaveNoteView, { kind: 'found' }>;
+
+const dateOf = (card: Card): number | null =>
+  card.writtenAt === null ? null : Date.parse(card.writtenAt);
+
+/** Une date de fichier ne prouve rien seule, et une horloge corrigée la contredit. */
+function doubtOf(
+  dated: boolean | undefined,
+  foundAt: number | null,
+  currentAt: number | null,
+): Pick<FoundNote, 'doubt'> {
+  if (dated === true) return { doubt: 'date' };
+  return foundAt !== null && currentAt !== null && foundAt < currentAt ? { doubt: 'clock' } : {};
+}
+
+/** L'hôte choisit avant de partir, sauf quand seule une date de fichier en fait une question. */
+function mustChoose(note: SaveNoteView | null): boolean {
+  return note?.kind === 'choice' || (note?.kind === 'found' && note.doubt !== 'date');
+}
+
 /** Une séance et sa sauvegarde de sortie s'écrivent à la suite. */
 const SAME_SESSION_MS = 5 * 60_000;
 /** Sauvegardes retrouvées et laissées, retenues par jeu. */
@@ -1232,8 +1252,7 @@ export class Platform {
     return (
       salon.saveSyncing ||
       this.isStalled(salon.game.id) ||
-      note?.kind === 'choice' ||
-      note?.kind === 'found' ||
+      mustChoose(note) ||
       (salon.saveChoice === 'continue' && note?.kind === 'newer') ||
       (note?.kind === 'unreceived' && !note.accepted)
     );
@@ -1289,7 +1308,7 @@ export class Platform {
     return { kind: 'elsewhere', where: elsewhere };
   }
 
-  private foundNoteHere(gameId: string): SaveNoteView | null {
+  private foundNoteHere(gameId: string): FoundNote | null {
     const slot = this.slots.get(gameId);
     const found = this.foundHere(gameId);
     if (found === null || slot?.kind !== 'ok') return null;
@@ -1304,6 +1323,7 @@ export class Platform {
       current: slot.summary.label,
       currentAt: slot.summary.writtenAt,
       currentProgress: slot.fallback ? null : slot.head.progress,
+      ...doubtOf(found.dated, dateOf(found), slot.summary.writtenAt),
     };
   }
 
@@ -1316,9 +1336,19 @@ export class Platform {
     // reste dans la liste, avec cette mention, et n'en cache pas une autre.
     const peer = this.peer?.machineId;
     const common = peer !== undefined && this.ofPeer(head);
+    // L'hôte joue sans la partie d'en face: arrivée ici sans pouvoir s'inscrire, c'est toujours elle.
+    const agreed = this.sync.isAccepted(gameId);
+    const left = agreed
+      ? [this.sync.peerSha(gameId), this.sync.unreceived(gameId)?.head?.sha256]
+      : [];
     const newer =
-      newerAll.find((card) => !common || card.members?.includes(peer) !== false) ?? null;
+      newerAll.find(
+        (card) =>
+          (!common || card.members?.includes(peer) !== false) && !left.includes(card.sha256),
+      ) ?? null;
     if (newer === null || this.keptOver(gameId, newer.sha256)) return null;
+    // Laissée de côté, elle ne dispense plus de dire celle-ci.
+    if (agreed) return newer;
     // La partie d'en face est déjà là, ou plus loin: seule la tête d'ici n'a pas pu la suivre.
     const theirs = this.sync.peerSha(gameId);
     const behind =
@@ -1334,26 +1364,26 @@ export class Platform {
    * La même, sur l'autre ordinateur. L'hôte la mesure à sa propre tête, et y a peut-être déjà
    * répondu; l'invité lit ce que l'hôte dit.
    */
-  private foundThere(gameId: string, self: Role): SaveNoteView | null {
+  private foundThere(gameId: string, self: Role): FoundNote | null {
     const { found } = this.sync.slotThere(gameId);
     if (found === null) return null;
     if (self === 'host') {
       const slot = this.slots.get(gameId);
       if (slot?.kind !== 'ok' || this.keptOver(gameId, found.sha)) return null;
       if (!isNewer(found, slot.head)) return null;
-      return {
-        ...this.foundNote(found),
-        current: slot.summary.label,
-        currentAt: slot.summary.writtenAt,
-        currentProgress: slot.fallback ? null : slot.head.progress,
-      };
+      return this.foundNote({
+        ...found,
+        current: {
+          label: slot.summary.label,
+          writtenAt: slot.summary.writtenAt,
+          progress: slot.fallback ? null : slot.head.progress,
+        },
+      });
     }
     return this.foundNote(found);
   }
 
-  private foundNote(
-    found: NonNullable<SlotState['found']>,
-  ): Extract<SaveNoteView, { kind: 'found' }> {
+  private foundNote(found: NonNullable<SlotState['found']>): FoundNote {
     return {
       kind: 'found',
       where: 'there',
@@ -1365,6 +1395,7 @@ export class Platform {
       current: found.current.label,
       currentAt: found.current.writtenAt ?? 0,
       currentProgress: found.current.progress,
+      ...doubtOf(found.dated, found.writtenAt, found.current.writtenAt),
     };
   }
 
@@ -1394,6 +1425,7 @@ export class Platform {
               sha: found.sha256,
               revision: found.revision,
               follows: found.follows ?? null,
+              ...(found.dated === true ? { dated: true } : {}),
               label: found.label ?? '',
               writtenAt: found.writtenAt === null ? null : Date.parse(found.writtenAt),
               progress: found.progress,
@@ -1425,8 +1457,7 @@ export class Platform {
   private holdDeparture(gameId: string): void {
     const { salon } = this.sessions.own;
     if (!this.inSalon(gameId) || salon?.ready.host !== true) return;
-    const kind = this.salonView()?.saveNote?.kind;
-    if (kind === 'found' || kind === 'choice') this.deps.liaison.setReady(false);
+    if (mustChoose(this.salonView()?.saveNote ?? null)) this.deps.liaison.setReady(false);
   }
 
   /** L'hôte garde la partie proposée: la retrouvée ira dans la liste, et ce choix ne se redemande pas. */
@@ -1445,7 +1476,9 @@ export class Platform {
     );
     if (note.where === 'here') this.leaveFound(gameId, note.id);
     this.sync.saySlot(gameId);
-    this.deps.liaison.selectSave(salon.game.saveChoice, salon.game.save, true);
+    // « Continuer celle-ci » nomme la partie proposée, même après « Nouvelle partie ».
+    const save = this.saveSummary(gameId);
+    this.deps.liaison.selectSave(save === null ? 'new' : 'continue', save, true);
     return { ok: true };
   }
 
@@ -1756,17 +1789,20 @@ export class Platform {
       const agreed = note?.kind === 'unreceived' && note.accepted;
       if (note === null || agreed || PASSING_NOTES.includes(note.kind)) {
         const found = (agreed ? this.foundNoteHere(id) : null) ?? this.foundThere(id, self);
-        if (found !== null && this.slotHead(id) !== null) return found;
+        if (found !== null && this.slotHead(id) !== null)
+          return agreed ? { ...found, missing: note.cause } : found;
       }
       return note ?? (cause === 'unread' ? undelivered() : null);
     }
     if (this.sync.slotThere(id).stuck) return { kind: 'stuck', where: 'there' };
     // L'invité ne lance rien: seul le concerne ce qui touche aussi l'autre ordinateur (M-21).
     if (note?.kind === 'choice') return note;
+    const there = this.foundThere(id, self) ?? (note?.kind === 'found' ? note : null);
+    // L'hôte joue sans la partie d'ici, et doit encore choisir: les deux salons disent la même chose.
+    if (without && there !== null && !there.left) return { ...there, missing: cause ?? 'transfer' };
     // L'hôte a pu renoncer à une partie dont il ne sait rien (comparaison sans réponse).
     if (cause !== null || without) return undelivered();
-    const found = this.foundThere(id, self) ?? (note?.kind === 'found' ? note : null);
-    if (found !== null) return found;
+    if (there !== null) return there;
     // Une sauvegarde perdue l'est pour les deux.
     if (note?.kind === 'fallback' && this.slotHead(id)?.rescued === true) return note;
     return note?.kind === 'conflict' || note?.kind === 'unreceived' || note?.kind === 'elsewhere'
@@ -2411,7 +2447,8 @@ export class Platform {
         return 'not-received';
       // « C'est parti » dit juste avant que la note n'arrive. Même règle que le salon: on ne refuse
       // que ce qu'il montre et propose.
-      if (this.noteFor(running.game, 'host')?.kind === 'found') return 'found';
+      const said = this.noteFor(running.game, 'host');
+      if (said?.kind === 'found' && mustChoose(said)) return 'found';
       // Ce soir l'emporte sur la partie laissée en face (ADR 0030, point 3).
       if (missed !== null) this.dateEvening(running, missed.head);
       running.compared = this.sync.phase === 'ready';
