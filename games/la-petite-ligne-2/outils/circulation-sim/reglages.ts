@@ -27,6 +27,8 @@ export const REGLAGES = {
   },
   /** Le temps d'arrêt se règle sur la voiture de devant, entre ces parts du temps prévu. */
   arret: { court: 0.5, long: 2, ecart: 0.6 },
+  /** Borne en amont: arrêtée par un joueur depuis tant de secondes, une voiture retient les suivantes à leur arrêt. */
+  amont: { depuis: 3 },
   patience: { parle: 5, repart: 20, pas: 0.4 },
   passant: { rattrape: 0.9, devant: 0.65, travers: 0.45, retardMax: 26 },
   /** Place d'un passant debout au bord (m²), et longueur de bordure où un coin s'étale (m). */

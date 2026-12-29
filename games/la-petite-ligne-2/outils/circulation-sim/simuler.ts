@@ -54,8 +54,12 @@ export interface Releve {
   readonly msCentile: number;
   readonly msPire: number;
   readonly retardPassant: number;
-  /** Arrêts de plus de 45 s hors arrêt et repos. */
+  /** Attentes de plus de 45 s hors arrêt et repos, sans le temps dû à un joueur occupé. */
   readonly blocages: string[];
+  /** Attentes de plus de 45 s dues de proche en proche à un joueur occupé. */
+  readonly occupes: number;
+  /** Le plus long de toute la journée, par cause. */
+  readonly pires: ReadonlyMap<string, { duree: number; ou: string }>;
   readonly groupes: readonly Groupe[];
   readonly chevauchements: number;
 }
@@ -138,6 +142,8 @@ export async function simuler(options: Options): Promise<Releve> {
   const fenetres: Fenetre[] = options.heures.map((h) => vierge(h * 60));
   const durees: number[] = [];
   const blocages: string[] = [];
+  const dehors = new Set<string>();
+  const pires = new Map<string, { duree: number; ou: string }>();
   let retardPassant = 0;
   let chevauchements = 0;
   const { dt, foulePas } = REGLAGES;
@@ -183,7 +189,12 @@ export async function simuler(options: Options): Promise<Releve> {
         }
       }
       for (const o of c.voitures) {
-        if (o.immobile > 45 && !signales.has(o.numero)) {
+        const reste = o.immobile - o.pourOccupe;
+        if (reste > (pires.get(o.cause)?.duree ?? 0))
+          pires.set(o.cause, { duree: reste, ou: `${heure(minute)}, ${lieuDe(o.x, o.y)}` });
+        if (o.pourOccupe > 45)
+          dehors.add([jour, o.numero, Math.round((pas * dt - o.immobile) / 5)].join(' '));
+        if (reste > 45 && !signales.has(o.numero)) {
           signales.add(o.numero);
           blocages.push(
             `jour ${String(jour)}, ${heure(minute)}, tour ${o.tour.id}${String(o.rang)}: ${o.cause}, ${lieuDe(o.x, o.y)}`,
@@ -201,7 +212,7 @@ export async function simuler(options: Options): Promise<Releve> {
     msMoyen: durees.reduce((s, d) => s + d, 0) / Math.max(1, durees.length),
     msCentile: durees[Math.floor(durees.length * 0.99)] ?? 0,
     msPire: durees[durees.length - 1] ?? 0,
-    ...{ retardPassant, blocages, groupes, chevauchements },
+    ...{ retardPassant, blocages, pires, occupes: dehors.size, groupes, chevauchements },
   };
 }
 
@@ -466,7 +477,8 @@ export function ecrire(r: Releve): string {
     '',
     `Hôte, par pas: ${r.msMoyen.toFixed(3)} ms en moyenne, 99 pas sur 100 sous ${r.msCentile.toFixed(3)} ms, ${r.msPire.toFixed(2)} ms au pire.`,
     `Passants traversés: ${r.fenetres.map((f) => `${heure(f.de)} ${fr(f.traverses)} s`).join(', ')}. Plus long retard d’un passant: ${fr(r.retardPassant)} m.`,
-    `Voitures qui se touchent: ${String(r.chevauchements)} relevé(s). Arrêts de plus de 45 s: ${String(r.blocages.length)}.`,
+    `Voitures qui se touchent: ${String(r.chevauchements)} relevé(s). Arrêts de plus de 45 s: ${String(r.blocages.length)}, plus ${String(r.occupes)} dus à un joueur occupé.`,
+    `Le plus long de la journée, par cause, sans le temps dû à un joueur occupé: ${[...r.pires].map(([cause, p]) => `${cause} ${fr(p.duree)} s (${p.ou})`).join('; ')}.`,
     ...r.blocages.slice(0, 12).map((b) => `- ${b}`),
     '',
     `Passages trouvés (${String(r.groupes.length)}): ${r.groupes.map((g) => g.lieu).join('; ')}.`,

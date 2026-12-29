@@ -23,4 +23,10 @@ describe('simulateur de circulation', () => {
     expect(releve.chevauchements).toBe(0);
     expect(releve.fenetres[0]?.arret.duree ?? Infinity).toBeLessThan(60);
   }, 60_000);
+
+  it('deux joueurs en dialogue sur les files ne sont pas touchés, et eux seuls font attendre', async () => {
+    const releve = await simuler({ ...pointe, joueurs: 'occupes' });
+    expect(releve.chevauchements).toBe(0);
+    expect(releve.blocages).toEqual([]);
+  }, 60_000);
 });
