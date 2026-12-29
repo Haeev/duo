@@ -936,6 +936,20 @@
             {
               "when": [
                 {
+                  "type": "event_is",
+                  "events": [
+                    "fete-des-barrieres-fleuries",
+                    "nuit-des-lumignons",
+                    "concours-de-la-soupe"
+                  ],
+                  "when": "begun"
+                }
+              ],
+              "text": "C'est la fête: Firmin et son képi ne sont pas à leur poste. Retrouvez-le demain, à deux, au milieu du quai."
+            },
+            {
+              "when": [
+                {
                   "type": "any",
                   "conditions": [
                     {
@@ -980,6 +994,18 @@
                   "to": 1260
                 }
               ]
+            },
+            {
+              "type": "not",
+              "condition": {
+                "type": "event_is",
+                "events": [
+                  "fete-des-barrieres-fleuries",
+                  "nuit-des-lumignons",
+                  "concours-de-la-soupe"
+                ],
+                "when": "begun"
+              }
             }
           ],
           "together": false,
@@ -1002,7 +1028,7 @@
         },
         {
           "id": "bruit-firmin-constat",
-          "objective": "Vous avez vu le képi, à deux. Dis-le à Firmin: il lui faut un constat.",
+          "objective": "Vous avez vu le képi, à deux. Dis-le à Firmin: il dresse un constat, un exemplaire par témoin.",
           "target": {
             "villager": "firmin"
           },
@@ -1033,7 +1059,7 @@
         },
         {
           "id": "bruit-ambroise-dementi",
-          "objective": "Ambroise chronomètre encore la digestion du képi. Montre-lui le constat, au bout de la Grand-Route. À deux, partagez-vous la tournée.",
+          "objective": "Un constat chacun: partagez-vous la tournée. Ambroise chronomètre encore le képi avalé, fais-lui lire le tien.",
           "target": {
             "villager": "ambroise"
           },
@@ -1064,7 +1090,7 @@
         },
         {
           "id": "bruit-honorine-dementi",
-          "objective": "Honorine raconte déjà le képi avalé à qui veut l'entendre. Montre-lui le constat, Grand-Route.",
+          "objective": "L'autre constat est pour Honorine: elle plaint déjà Firmin à qui veut l'entendre.",
           "target": {
             "villager": "honorine"
           },
@@ -1095,7 +1121,7 @@
         },
         {
           "id": "bruit-jeanne-gagne",
-          "objective": "Le bruit a fait le tour du bourg. Rapporte à Jeanne ce qu'il est devenu.",
+          "objective": "Le constat n'a rien arrêté, au contraire. Rapporte à Jeanne ce que le bruit est devenu.",
           "target": {
             "villager": "jeanne"
           },
