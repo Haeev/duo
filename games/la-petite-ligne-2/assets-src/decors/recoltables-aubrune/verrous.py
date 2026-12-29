@@ -48,6 +48,11 @@ def _chaine(s: Atelier, pts, couleur):
     _tige(s, pts, 0.014, "metal", couleur, pans=3)
 
 
+def _piton(s: Atelier, x, y, z, fer):
+    """Piton de fer planté vers +z: ce qui tient un bout de chaîne."""
+    boite(s, x - 0.014, x + 0.014, y - 0.014, y + 0.014, z, z + 0.04, "metal", fer, tremble=0.0)
+
+
 def _cadenas(s: Atelier, x, y, z, corps, fer, ouvert=False, cote=1):
     """Cadenas de laiton (13 x 15 cm, plus gros que nature pour se lire à la caméra du jeu): le
     corps sous (x, y, z), l'anse en fer au-dessus. `cote`: de quel côté (z) l'anse ouverte
@@ -708,9 +713,9 @@ def _portillon_moulin(s: Atelier, ctx, g, ouvert):
     entre deux piliers de moellons de 0,3 m et 1,45 m: 1,8 m de piliers à piliers, flanqués de murets bas jusqu'aux 3 m de l'emprise, contre 4 m pour le portail
     de la cour (le même modèle posé dans 2,4 m de passage faisait traverser la haie, revue 7 N19).
     Même famille de matériaux que `gate-padlocked`: moellon clair, bois gris, fer et laiton. Fermé
-    d'une chaîne et d'un cadenas côté +z, d'un vantail à l'autre. Ouvert: chacun rabattu vers -z (le
-    pré, côté berge) contre son pilier, dans l'épaisseur de la case que les murets arrêtent: rien de
-    plein ne dépasse là où l'on marche; la chaîne pend au pilier de droite."""
+    d'une chaîne et d'un cadenas côté +z, d'un vantail à l'autre. Ouvert: chacun rabattu vers -z (la
+    cour) contre son pilier, dans l'épaisseur de la case que les murets arrêtent: rien de
+    plein ne dépasse là où l'on marche; la chaîne pend à la face +z du pilier de droite."""
     pierre = ctx.tons("pierre_claire")
     fer = ctx.un("fer")
     laiton = ctx.un("laiton")
@@ -728,13 +733,23 @@ def _portillon_moulin(s: Atelier, ctx, g, ouvert):
         with s.groupe(at(0.0, 0.0, zg)):
             with _ouvre(s, sgn, charniere, ouvert, -1, 0.025):
                 _vantail_plein(s, ctx, sgn, charniere - 0.02, 0.08, 1.15)
+        # Le gond: la penture (y 0,87) rejoint le pilier. Fermée, par devant, scellée dans sa face;
+        # ouverte, par le bout du vantail, scellée dans le côté du passage.
+        x0, x1 = (0.515, 0.625) if ouvert else (charniere - 0.02, 0.66)
+        z0, z1 = (zg, zg + 0.01) if ouvert else (0.14, zg + 0.063)
+        boite(s, *sorted((sgn * x0, sgn * x1)), 0.87, 0.915, z0, z1, "metal", fer, tremble=0.0)
+    face = cote / 2
     if not ouvert:
-        haut = _cadenas(s, 0.1, 0.8, zg + 0.085, laiton, fer)
+        # Au joint des deux vantaux: la chaîne va d'un piton à l'autre, le cadenas pend au milieu.
+        haut = _cadenas(s, 0.0, 0.8, zg + 0.085, laiton, fer)
         for c in (-1, 1):
-            _chaine(s, [(c * 0.06, 0.98, zg + 0.045), (c * 0.08, 0.92, zg + 0.07), haut], fer)
+            _piton(s, c * 0.12, 1.0, zg + 0.02, fer)
+            _chaine(s, [(c * 0.12, 1.0, zg + 0.05), (c * 0.06, 0.93, zg + 0.07), haut], fer)
     else:
-        _chaine(s, [(charniere - 0.004, 0.98, 0.03), (charniere - 0.014, 0.82, 0.035), (charniere - 0.014, 0.66, 0.035)], fer)
-        _cadenas(s, charniere - 0.014, 0.58, 0.035, laiton, fer, ouvert=True)
+        # Pendue à un piton de la face +z du pilier de droite: les vantaux se rabattent derrière.
+        _piton(s, xp, 1.0, face - 0.005, fer)
+        haut = _cadenas(s, xp, 0.6, face + 0.03, laiton, fer, ouvert=True)
+        _chaine(s, [(xp, 1.0, face + 0.025), (xp - 0.01, 0.84, face + 0.02), haut], fer)
 
 
 # ====================================================================== famille

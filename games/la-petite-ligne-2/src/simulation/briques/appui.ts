@@ -5,8 +5,9 @@
  */
 import type { PlayerIndex } from '../../donnees/schemas/communs';
 import { SIM_HZ } from '../noyau/constantes';
+import { doorOfObject } from '../lieux/portes';
 import { isGroundGone } from './ramasser';
-import type { Aim, Look } from './types';
+import { offerKey, type Aim, type Look, type Near } from './types';
 import { aimOf } from './visee';
 
 /** Prise d'un objet au sol qu'un joueur visait, par lui ou par l'autre: le pas, et ce qu'il vise depuis. */
@@ -40,10 +41,14 @@ export function noteGroundPicked(look: Look, player: PlayerIndex, id: string): v
   memoryOf(look.world).picked[player] = id;
 }
 
-/** Ce que dit l'appui: `shown`, le pas que montrait l'écran; `target`, la cible qu'il montrait. */
+/**
+ * Ce que dit l'appui: `shown`, le pas que montrait l'écran; `target`, la cible qu'il montrait
+ * (`null`: aucune; absente: il ne le dit pas); `verb`, ce qu'il en proposait (`offerKey`).
+ */
 export interface Press {
   readonly shown: number;
-  readonly target?: string | undefined;
+  readonly target?: string | null | undefined;
+  readonly verb?: string | undefined;
 }
 
 /** Ce qu'il faut faire: agir sur `aim`, ou refuser (`refusal` nul: l'appui se perd en silence). */
@@ -62,6 +67,18 @@ function late(aim: Aim | null): Verdict {
   return { act: false, refusal: aim === null ? null : { reason: 'late', target: aim.id } };
 }
 
+const SILENT: Verdict = { act: false, refusal: null };
+
+/** Cette porte, le joueur vient de la passer: il est devant celle d'en face. */
+function justCrossed(look: Look, player: PlayerIndex, target: string): boolean {
+  const place = look.content.places[look.world.common.place];
+  const found = place === undefined ? null : doorOfObject(place, target);
+  const arrival = found === null ? undefined : place?.map.doors?.[found.door.to];
+  if (arrival === undefined) return false;
+  const { x, y } = look.world.players[player].body;
+  return Math.hypot(arrival.x - x, arrival.y - y) <= 2 * look.content.settings.reach.action;
+}
+
 /** Juge un appui; `aim`: ce que le joueur vise chez l'hôte à cet instant. */
 export function judgePress(
   look: Look,
@@ -70,17 +87,30 @@ export function judgePress(
   aim: Aim | null,
 ): Verdict {
   const { taken, picked } = memoryOf(look.world);
-  const { shown, target } = press;
-  const gone: Verdict = { act: false, refusal: { reason: 'gone', target: aim?.id ?? null } };
+  const { shown, target, verb } = press;
+  const refuse = (reason: string, on: string | null): Verdict => ({
+    act: false,
+    refusal: { reason, target: on },
+  });
+  const gone = refuse('gone', aim?.id ?? null);
+  // L'écran ne montrait rien: ce que l'hôte voit depuis n'est pas ce que le joueur demande.
+  if (target === null) return { act: true, aim: null };
   if (target !== undefined) {
-    if (target === aim?.id) return { act: true, aim };
     // Celui qui l'a pris sait où il est: jamais « Plus là » pour lui.
     if (isGroundGone(look, target)) return picked[player] === target ? late(aim) : gone;
     // La visée a bougé depuis l'appui: la cible demandée, ou rien; jamais une autre.
-    const asked = aimOf(look, player, undefined, target);
-    return asked?.id !== target
-      ? { act: false, refusal: { reason: 'too-far', target } }
-      : { act: true, aim: asked };
+    const near: Near = { distance: null };
+    const asked = target === aim?.id ? aim : aimOf(look, player, undefined, target, near);
+    if (asked?.id === target)
+      // Même objet, autre proposition (l'autre a rentré la draisine): la bulle le remontre.
+      return verb === undefined || verb === offerKey(asked)
+        ? { act: true, aim: asked }
+        : late(asked);
+    if (near.distance === null || justCrossed(look, player, target)) return SILENT;
+    if (near.distance === Number.POSITIVE_INFINITY) return gone;
+    return near.distance > look.content.settings.reach.action
+      ? refuse('too-far', target)
+      : late(aim);
   }
   const last = taken[player];
   if (last === null || aim?.kind === 'ground') return { act: true, aim };

@@ -12,12 +12,14 @@ export const CORE_INTENTS = [
    * Appui sur la touche d'action: le jeu choisit le geste selon la cible et l'outil en main.
    * `tick`: pas que l'écran du joueur montrait à l'appui (un geste minuté, comme le coup de
    * balancier de la draisine, se juge sur ce pas: `vehicules/pompe.ts`). `target`: la cible que cet
-   * écran montrait; l'hôte agit sur elle ou refuse, jamais sur une autre (`briques/appui.ts`).
+   * écran montrait (`null`: aucune), `verb`: ce qu'il en proposait (`offerKey`); l'hôte fait cela ou
+   * refuse, jamais autre chose (`briques/appui.ts`). `verb` se compare, il ne s'affiche jamais.
    */
   v.strictObject({
     type: v.literal('act'),
     tick: v.exactOptional(TickSchema),
-    target: v.exactOptional(IdSchema),
+    target: v.exactOptional(v.nullable(IdSchema)),
+    verb: v.exactOptional(LabelSchema),
   }),
   /** Case de la barre prise en main, `null`: ranger l'outil. */
   v.strictObject({
