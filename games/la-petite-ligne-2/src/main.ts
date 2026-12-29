@@ -241,8 +241,9 @@ const controls = createControls({
   input: duo.input,
   view: session.view,
   camera: renderer,
+  captured: () => ui?.capturing() ?? false,
   // Au noir, on ne marche ni n'agit à l'aveugle.
-  captured: () => renderer?.veiled() === true || (ui?.capturing() ?? false),
+  veiled: () => renderer?.veiled() ?? false,
 });
 /** La vue telle que la dessine l'écran de repli: son `world()` rend l'état à afficher de l'image. */
 const shown = {

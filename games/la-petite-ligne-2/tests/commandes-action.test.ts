@@ -12,12 +12,12 @@ function setup(): {
   sent: string[];
   down: Set<string>;
   pressed: Set<string>;
-  state: { captured: boolean; time: number };
+  state: { captured: boolean; veiled: boolean; time: number };
 } {
   const down = new Set<string>();
   const pressed = new Set<string>();
   const sent: string[] = [];
-  const state = { captured: false, time: 0 };
+  const state = { captured: false, veiled: false, time: 0 };
   const view = {
     world: () => null,
     localIndex: () => null,
@@ -35,11 +35,28 @@ function setup(): {
     } as never,
     view,
     captured: () => state.captured,
+    veiled: () => state.veiled,
     now: () => state.time,
     tuning: { actReleaseGuardMs: 300 },
   });
   return { step: () => controls.step(), sent, down, pressed, state };
 }
+
+describe('image au noir', () => {
+  it('rien ne part au noir, et la première touche compte dès la lumière', () => {
+    const t = setup();
+    t.state.veiled = true;
+    t.down.add('up');
+    t.pressed.add('act');
+    expect(t.step()).toMatchObject({ moveX: 0, moveY: 0, act: false });
+    expect(t.sent).toEqual([]);
+    t.state.veiled = false;
+    t.pressed.add('act');
+    const step = t.step();
+    expect(Math.hypot(step.moveX, step.moveY)).toBeCloseTo(1);
+    expect(t.sent).toEqual(['act']);
+  });
+});
 
 describe('touche d’action après la fermeture d’un écran', () => {
   it('un appui tardif est avalé, un appui après relâchement et délai passe', () => {

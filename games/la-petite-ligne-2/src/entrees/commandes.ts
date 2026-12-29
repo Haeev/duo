@@ -36,6 +36,11 @@ export interface ControlsOptions {
    * action, ni caméra ne partent à la simulation tant que c'est vrai.
    */
   readonly captured?: () => boolean;
+  /**
+   * L'image de cette machine est au noir: rien ne part non plus, mais dès la lumière la première
+   * touche compte (aucun écran ne vient de se fermer, il n'y a pas d'appui tardif à craindre).
+   */
+  readonly veiled?: () => boolean;
   /** Horloge en temps réel, en millisecondes (essais). */
   readonly now?: () => number;
   readonly tuning?: InputTuning;
@@ -95,7 +100,8 @@ export function createControls(options: ControlsOptions): Controls {
       const local = view.localIndex();
       const me = world === null || local === null ? null : world.players[local];
 
-      const captured = wasCaptured || (options.captured?.() ?? false);
+      const captured =
+        wasCaptured || (options.captured?.() ?? false) || (options.veiled?.() ?? false);
       const nowCaptured = options.captured?.() ?? false;
       if (wasCaptured && !nowCaptured) {
         actLocked = true;
