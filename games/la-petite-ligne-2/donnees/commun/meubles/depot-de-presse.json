@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "depot-de-presse",
+  "name": "Dépôt de presse",
+  "model": "newspaper-table",
+  "pourquoi": "Nanou y laisse ses journaux du jour: on prend, on laisse sa pièce dans le tronc. Le dépôt vend aux heures du kiosque.",
+  "size": {
+    "w": 2,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "metropole",
+  "bricks": [
+    {
+      "brick": "shop",
+      "shop": "kiosque-de-la-gare"
+    }
+  ],
+  "placement": {
+    "family": "installation"
+  }
+}

@@ -40,5 +40,14 @@
     "depot-trams-3": "la halle 3 du dépôt: sa voie entre par la porte cochère",
     "remise": "la remise d'Aubrune: sa voie y entre par le portail",
     "rampe-tram": "la rampe du viaduc: les deux voies en descendent"
+  },
+  "hauteurs": {
+    "dit": "Voies en hauteur (outils/lieu/voies-hautes.ts), en mètres. pente: la plus raide qu'un tram de ville monte. rail: le rail du tram au-dessus d'une voie ferrée, dès « abord » m avant son axe. pied: hauteur libre sous un tablier ou une arche où l'on passe à pied. pile: passage libre entre une pile et chaque bord de son quai. matiere: ce qui reste de maçonnerie entre la clé d'une arche et le rail.",
+    "pente": 0.095,
+    "rail": 5.5,
+    "abord": 1,
+    "pied": 2.2,
+    "pile": 1.6,
+    "matiere": 0.5
   }
 }

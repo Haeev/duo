@@ -77,7 +77,7 @@
     "n4": {
       "kind": "line",
       "speaker": "nanou",
-      "text": "La Ceinture est en révision: gardez vos sous pour un journal. Mon kiosque, c'est la pharmacie des arrivants.",
+      "text": "La Ceinture fait le tour, mais sans visa on n'en descend pas: gardez vos sous pour un journal. Mon kiosque, c'est la pharmacie des arrivants.",
       "emote": null,
       "next": "n5"
     },

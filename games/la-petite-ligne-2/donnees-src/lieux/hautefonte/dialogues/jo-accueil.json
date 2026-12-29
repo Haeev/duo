@@ -24,14 +24,14 @@
     "c": {
       "kind": "line",
       "speaker": "jo",
-      "text": "La Ceinture est en révision: elle fait son tour d'essai et n'ouvre ses portes qu'à la Gare.",
+      "text": "La Ceinture fait le tour, et moi avec. Un badge sans visa, c'est la règle: pour vous, les portes s'ouvrent à la Gare.",
       "emote": null,
       "next": "d"
     },
     "d": {
       "kind": "line",
       "speaker": "jo",
-      "text": "Port, Arcades, Hauteurs: vous les verrez par la vitre. Pour y descendre, il faudra patienter un peu.",
+      "text": "Port, Arcades, Hauteurs: vous les verrez par la vitre. Pour y descendre, il faut le visa du quartier.",
       "emote": null,
       "next": "e"
     },

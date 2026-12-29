@@ -1,0 +1,57 @@
+# Chantier de l'ouest et rue de la Lampisterie (Hautefonte): gabarits (champs décrits en tête de
+# `../mobilier-ville/mobilier-ville.toml`).
+# Construire: bash games/la-petite-ligne-2/assets-src/decors/chantier-ville/construire.sh
+
+[teintes]
+# S'ajoutent aux nuanciers de `mobilier-ville.toml` et de `mobilier-ville-2.toml`.
+corde = ["#C9AE7C"]
+perche = ["#A8804E", "#95703F"]
+verre_rouge = ["#D8402E"]
+terre_fouille = ["#7A5B3C"]
+bois_peint = ["#3F6453", "#35564A"]
+tranche = ["#F0E6CC"]
+dos = ["#7B3B3B", "#4F78A8", "#6B4A3A", "#D4A33E", "#3F6453", "#8C3B4A"]
+
+[[modeles]]
+id = "site-winch"
+sorte = "treuil"
+charge = "seau"
+graine = 4201
+cases = [3, 3]
+budget = 700
+pourquoi = "chèvre à trois perches: on remonte la terre de la fouille au seau"
+
+[[modeles]]
+id = "site-winch-stone"
+sorte = "treuil"
+charge = "pierre"
+graine = 4202
+cases = [3, 3]
+budget = 700
+pourquoi = "la même chèvre, au tronçon qu'on maçonne: elle descend la pierre"
+
+[[modeles]]
+id = "red-lantern"
+sorte = "lanterne-rouge"
+graine = 4203
+cases = [1, 1]
+budget = 260
+pourquoi = "au coin du pont de madriers: la nuit, on voit le trou"
+
+[[modeles]]
+id = "book-box"
+sorte = "boite-a-livres"
+garnie = true
+graine = 4204
+cases = [1, 1]
+budget = 620
+pourquoi = "casier de rue sur pieds, des livres des deux côtés"
+
+[[modeles]]
+id = "book-box-bare"
+sorte = "boite-a-livres"
+garnie = false
+graine = 4204
+cases = [1, 1]
+budget = 620
+pourquoi = "le même casier, vidé: il se regarnit le lendemain"

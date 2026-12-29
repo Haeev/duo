@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "id": "reste-malle-a-livres",
+  "id": "boite-a-livres",
   "name": "Boîte à livres: prends-en un",
   "kind": "dig",
   "verb": "Se servir",
@@ -11,7 +11,7 @@
   "work": 1,
   "dirty": false,
   "effort": 0,
-  "after": "gone",
+  "after": "bare",
   "respawnDays": 1,
   "toGround": false,
   "rolls": 1,

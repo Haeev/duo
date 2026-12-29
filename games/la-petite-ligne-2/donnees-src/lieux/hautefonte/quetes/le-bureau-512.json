@@ -280,7 +280,7 @@
         },
         {
           "id": "visas-restants",
-          "objective": "Trois visas restent à obtenir. La Ceinture n'y mène pas encore: ses rames sont en révision.",
+          "objective": "Trois visas restent à obtenir, hors de la Gare. Sans visa du quartier, la Ceinture passe, mais on n'y descend pas.",
           "target": null,
           "coming": true,
           "done": [

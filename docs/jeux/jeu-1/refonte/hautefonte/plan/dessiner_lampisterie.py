@@ -36,7 +36,7 @@ NEUFS = [
     ('fleuriste, seau 2', 'pot-de-fleurs', 114.5, 387.5, 1, 1, 1, BOUTIQUE, 'prendre une fleur du jour', 'le second seau, une autre fleur: chacun la sienne'),
     ('ardoise de la mercerie', 'ardoise-de-boutique', 114.5, 389.5, 1, 0, 1, JOUR, 'lire', 'annonce la caisse à fouiller, deux pas plus bas'),
     ('affiche du chapelier', 'panneau-d-affichage', 114.5, 393.5, 1, 0, 1, JOUR, 'lire', 'la vitrine est cachée à la caméra: son annonce sort sur le trottoir'),
-    ('caisse du chapelier', 'caisse-de-legumes', 114.5, 395.5, 1, 0, 0, BOUTIQUE, '', 'livraison du matin, avant la porte cochère (y 398,5), laissée libre'),
+    ('caisse du chapelier', 'caisse', 114.5, 395.5, 0, 0, 0, BOUTIQUE, '', 'livraison du matin, avant la porte cochère (y 398,5), laissée libre'),
     ('invendus du matin', 'caisse-a-un-euro', 127.5, 383.5, 0, 1, 1, (390, 1140), 'prendre un journal', "à la sortie de la place, au bord de l'allée où passe toute la gare: le crieur y laisse sa pile"),
     ('trains du jour', 'panneau-d-affichage', 115, 382.4, 1, 0, 1, JOUR, 'lire', "à l'angle ouest du débouché, à côté du candélabre: qui remonte vers la gare lit son train avant d'y entrer"),
     ('manchette', 'journal', 128, 385.4, 1, 0, 1, (390, 1140), 'lire', "la une d'hier au-dessus de la pile, à l'angle: « Invendus d'hier, servez-vous »"),
@@ -48,35 +48,34 @@ NEUFS = [
     ('ardoise du café', 'ardoise-de-boutique', 127.5, 405.3, 1, 0, 1, JOUR, 'lire', 'le plat du jour, au bout des tables, avant le réverbère'),
     ('ardoise de la pharmacie', 'ardoise-de-boutique', 114.5, 404.6, 1, 0, 1, JOUR, 'lire', "à deux pas du tabouret d'Isidore"),
     ('caisse du bazar', 'caisse-a-un-euro', 114.5, 407, 0, 1, 1, BOUTIQUE, 'fouiller', "le bazar sort ses fins de série: autre contenu que la mercerie"),
-    ('marchandises du bazar', 'caisse-de-legumes', 114.5, 408.5, 1, 0, 0, BOUTIQUE, '', 'à côté de la caisse: on voit que la boutique est ouverte'),
-    ('journaux de la librairie', 'journal', 114.5, 411.5, 1, 0, 1, BOUTIQUE, 'lire', "au coin de la rue du Terminus, dernier commerce avant le carrefour"),
-    ('cagettes du primeur', 'caisse-de-legumes', 127.5, 411.6, 1, 0, 0, BOUTIQUE, '', 'la boutique du coin est un primeur'),
+    ('marchandises du bazar', 'seau', 114.5, 408.2, 0, 0, 0, BOUTIQUE, '', 'à côté de la caisse: on voit que la boutique est ouverte'),
+    ('dépôt de presse de Nanou', 'depot-de-presse', 114.5, 410.5, 0, 1, 1, (420, 1260), 'acheter le journal', "au coin de la rue du Terminus, dernier pas avant le carrefour: même commerce que le kiosque de la gare, on laisse sa pièce dans le tronc"),
+    ('titres du jour', 'panneau-d-affichage', 114.6, 413.8, 1, 0, 1, JOUR, 'lire', "à l'angle, à côté du dépôt: on lit les titres des deux rues, même quand il est fermé"),
     ('fruits tachés', 'caisse-a-un-euro', 127.5, 410.4, 0, 1, 1, BOUTIQUE, 'prendre un fruit', 'ce que le primeur ne vend plus, au bout de ses cagettes'),
-    ('poteau du carrefour', 'poteau-indicateur', 121, 418.6, 1, 0, 1, JOUR, 'lire', 'sur le refuge, au nord du candélabre: quatre rues, quatre flèches'),
-    ("dernier horaire de l'omnibus", 'panneau-d-affichage', 119.6, 420, 1, 0, 1, JOUR, 'lire', "resté sur le refuge où l'omnibus tournait: « Départ toutes les vingt minutes, chevaux permettant »"),
-    ("borne-fontaine de l'omnibus", 'pompe', 122.4, 420, 0, 1, 1, JOUR, 'se rafraîchir', "les chevaux de l'omnibus y buvaient entre deux tours; les cochers y remplissent encore leur seau"),
-    ('colonne du refuge', 'colonne-d-affiches', 121, 421.4, 1, 0, 1, JOUR, 'lire', "au sud du candélabre, dans l'axe de la rue"),
-    ('titres du dépôt de presse', 'journal', 114.6, 414, 1, 0, 1, JOUR, 'lire', "angle nord-ouest: on lit les titres même quand le dépôt est fermé"),
-    ('dépôt de presse de Nanou', 'depot-du-kiosque', 112.9, 415, 0, 1, 1, (420, 1200), 'acheter le journal', "même commerce que le kiosque de la gare, on laisse sa pièce dans le tronc; à côté du banc du terminus (112; 413,5), déjà posé"),
-    ("dépôt de pain d'Eustache", 'depot-de-pain', 114.4, 426.4, 0, 1, 1, (420, 1140), 'acheter du pain', "angle sud-ouest: la boulangerie du Terminus est 44 m plus à l'ouest, elle vend aussi au carrefour"),
+    ('poteau du carrefour', 'poteau-indicateur', 121, 418.3, 1, 0, 1, JOUR, 'lire', 'au bord nord du refuge: quatre rues, quatre flèches'),
+    ("dernier horaire de l'omnibus", 'panneau-d-affichage', 122.5, 418.7, 1, 0, 1, JOUR, 'lire', "resté sur le refuge où l'omnibus tournait: « Départ toutes les vingt minutes, chevaux permettant »"),
+    ("borne-fontaine de l'omnibus", 'pompe', 122.1, 421.1, 0, 1, 1, JOUR, 'se rafraîchir', "les chevaux de l'omnibus y buvaient entre deux tours; les cochers y remplissent encore leur seau"),
+    ('colonne du refuge', 'colonne-d-affiches', 119.9, 418.9, 1, 0, 1, JOUR, 'lire', "au coin nord-ouest du refuge; le sud reste libre, la foule y passe"),
+    ("dépôt de pain d'Eustache", 'depot-de-pain', 114.5, 426.5, 0, 1, 1, (420, 1140), 'acheter du pain', "angle sud-ouest: la boulangerie du Terminus est 44 m plus à l'ouest, elle vend aussi au carrefour"),
     ('plaque de la rue', 'panneau-d-affichage', 112.7, 426.4, 1, 0, 1, JOUR, 'lire', "angle sud-ouest, au mur: pourquoi la rue s'appelle Terminus"),
-    ('pièce au caniveau', 'point-de-fouille', 128, 415.4, 0, 1, 1, JOUR, 'chercher', "angle nord-est: la rue descend vers le carrefour, l'eau y pousse ce que les passants perdent"),
+    ('pièce au caniveau', 'point-de-fouille', 131.5, 415.4, 0, 1, 1, JOUR, 'chercher', "angle nord-est: la rue descend vers le carrefour, l'eau y pousse ce que les passants perdent"),
     ('ardoise du primeur', 'ardoise-de-boutique', 130.1, 413.6, 1, 0, 1, JOUR, 'lire', "angle nord-est: « Fruits tachés, pour qui veut », et les prix des beaux"),
     ("voiture à l'angle sud-est", 'fiacre', 131, 423, 1, 0, 1, (360, 1320), 'écouter le cocher', "au bord du trottoir sud, à 1,5 m du passage piéton: les cochers ont gardé la place de l'omnibus"),
     ('ardoise du café, côté Voyageurs', 'ardoise-de-boutique', 129.3, 395.3, 1, 0, 1, JOUR, 'lire', "au débouché de la place: le café se voit aussi de la rue des Voyageurs"),
+    ('livraison du café', 'caisse', 130.6, 395.3, 0, 0, 0, (420, 1140), '', "les caisses de Suzon, rue des Voyageurs: elle livre par le côté pour ne pas traverser ses tables"),
     ('feu des livreurs', 'brasero', 127.5, 429.2, 1, 1, 1, (420, 1140), 'se réchauffer', "contre la Cité, à côté du banc: on y attend la charrette; la nuit, le feu d'Yvonne prend le relais"),
     ('livres à prendre', 'caisse-a-un-euro', 114.5, 428.5, 0, 1, 1, BOUTIQUE, 'prendre un livre', "la librairie du sud vide ses étagères sur le trottoir"),
     ('journaux du sud', 'journal', 114.5, 430.2, 1, 0, 1, BOUTIQUE, 'lire', 'à côté des livres'),
     ('ardoise de la pharmacie sud', 'ardoise-de-boutique', 114.5, 432.5, 1, 0, 1, JOUR, 'lire', 'entre la librairie et son présentoir'),
-    ('cartons de la librairie', 'caisse-de-legumes', 114.5, 434, 1, 0, 0, BOUTIQUE, '', "à côté du présentoir: ce que l'on range encore"),
+    ('cartons de la librairie', 'caisse', 114.5, 434, 0, 0, 0, BOUTIQUE, '', "à côté du présentoir: ce que l'on range encore"),
     ('boutons et rubans', 'caisse-a-un-euro', 114.5, 437.5, 0, 1, 1, BOUTIQUE, 'fouiller', 'la mercerie du sud, en face du dortoir: on y recoud ses boutons'),
-    ('bidons du crémier', 'caisse-de-legumes', 114.5, 439.2, 1, 0, 0, BOUTIQUE, '', 'rendus vides, repris le soir'),
+    ('bidons du crémier', 'tonnelet', 114.5, 439.2, 0, 0, 0, BOUTIQUE, '', 'rendus vides, repris le soir'),
     ('ardoise du crémier', 'ardoise-de-boutique', 114.5, 441, 1, 0, 1, BOUTIQUE, 'lire', 'avant la porte de l\'immeuble (y 443,5), laissée libre'),
-    ('cagettes de la Cité', 'caisse-de-legumes', 127.5, 444.5, 1, 0, 0, BOUTIQUE, '', 'la dernière boutique avant la palissade'),
     ('pompe de la Cité', 'pompe', 127.5, 446.5, 0, 1, 1, JOUR, 'se rafraîchir', "la Cité n'a pas l'eau à l'étage: on la prend au bout de la rue"),
     ('plan de Belair', 'poteau-indicateur', 125, 446.8, 1, 0, 1, JOUR, 'lire', 'contre la palissade: ce que la rue deviendra'),
-    ('gravats du chantier', 'point-de-fouille', 114.5, 446.5, 0, 1, 1, JOUR, 'chercher', "au pied de la palissade: le chantier rejette ce qu'il trouve sous la rue"),
-    ('caisse du chantier', 'caisse-de-legumes', 115.6, 446.9, 1, 0, 0, BOUTIQUE, '', "ce que le chantier n'a pas rentré"),
+    ('rue barrée', 'panneau-d-affichage', 114.5, 445.1, 1, 0, 1, JOUR, 'lire', "au bout du trottoir ouest, après la porte: qui descend jusque-là apprend par où tourner"),
+    ('gravats du chantier', 'point-de-fouille', 114.5, 446.7, 0, 1, 1, JOUR, 'chercher', "au pied de la palissade: le chantier rejette ce qu'il trouve sous la rue"),
+    ('caisse du chantier', 'caisse', 115.6, 446.9, 0, 0, 0, BOUTIQUE, '', "ce que le chantier n'a pas rentré"),
 ]
 # Ce qui est gratuit: (objet, pourquoi, écrit sur place, ce qu'on trouve). Prix de revente relevés dans les commerces.
 GRATUIT = [
@@ -92,7 +91,9 @@ GRATUIT = [
 ]
 A_DEPLACER = "le banc de la Cité d'un mètre au sud (y 431) et l'horloge de 0,4 m (y 432,9), pour laisser 1,7 m au feu"
 # Déjà posé (2026-12-29): compté par le prototype lui-même, donc plus ajouté ici.
-POSES = {'fleuriste, seau 1', 'fleuriste, seau 2', 'invendus du matin', "colonne d'affiches", "voiture à l'arrêt", 'guéridon 1', 'guéridon 2',
+POSES = {'borne-fontaine de l\'omnibus', 'colonne du refuge', 'dépôt de presse de Nanou', "dépôt de pain d'Eustache", 'pièce au caniveau', 'gravats du chantier', "voiture à l'angle sud-est",
+         'caisse du chapelier', 'cagettes pour la brasserie', 'livraison du café', 'marchandises du bazar', 'cartons de la librairie', 'bidons du crémier',
+         'fleuriste, seau 1', 'fleuriste, seau 2', 'invendus du matin', "colonne d'affiches", "voiture à l'arrêt", 'guéridon 1', 'guéridon 2',
          'caisse du bazar', 'fruits tachés', 'feu des livreurs', 'livres à prendre', 'boutons et rubans', 'pompe de la Cité'}
 CENTRES = [(121, y) for y in range(388, 445, 8)]
 CARREFOUR = (412, 428)
@@ -198,7 +199,7 @@ def P(x, y):
 
 
 def dessin(r):
-    larg, haut = 960, 1210
+    larg, haut = 960, 1250
     o = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" font-family="sans-serif" fill="#231A17"><rect width="%d" height="%d" fill="#F6F0E2"/>' % (larg, haut, larg, haut),
          '<text x="20" y="34" font-size="21" font-weight="bold">Rue de la Lampisterie: plan vu du dessus (cerclé de vert: posé)</text>']
 

@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "boite-a-livres",
+  "name": "Boîte à livres: prends-en un",
+  "model": "book-box",
+  "pourquoi": "Le casier de la librairie sur le trottoir: on prend un livre, on en rend un. Vidé, il reste là, nu; il se regarnit le lendemain.",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "metropole",
+  "bricks": [
+    {
+      "brick": "harvest",
+      "resource": "boite-a-livres"
+    }
+  ],
+  "placement": {
+    "family": "exterieur"
+  }
+}

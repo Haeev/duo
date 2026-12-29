@@ -306,6 +306,17 @@ const VoiesSchema = v.strictObject({
   ),
   objets: v.record(v.string(), v.strictObject({ voie: v.string(), raison: Raison })),
   batiments: v.record(v.string(), Raison),
+  hauteurs: v.exactOptional(
+    v.strictObject({
+      dit: v.string(),
+      pente: v.number(),
+      rail: v.number(),
+      abord: v.number(),
+      pied: v.number(),
+      pile: v.number(),
+      matiere: v.number(),
+    }),
+  ),
 });
 
 const Exceptions = v.record(
@@ -338,14 +349,15 @@ function chargerRues(paquet: string): ReglesRues | undefined {
 }
 
 /** Les règles d'emprise des voies; un paquet sans ce fichier n'en a pas. Lève `ErreurPlan`. */
-function chargerVoies(paquet: string): ReglesVoies | undefined {
+export function chargerVoies(paquet: string = PAQUET): ReglesVoies | undefined {
   const file = path.join(paquet, 'donnees-src', 'pose', 'voies.json');
   if (!existsSync(file)) return undefined;
   const lu = v.safeParse(VoiesSchema, lireJson(file, 'donnees-src/pose/voies.json'));
   if (!lu.success)
     throw new ErreurPlan(lu.issues.map((i) => `donnees-src/pose/voies.json: ${i.message}`));
-  const { caisses, bogies, permis, objets, batiments } = lu.output;
+  const { caisses, bogies, permis, objets, batiments, hauteurs } = lu.output;
   return {
+    ...(hauteurs === undefined ? {} : { hauteurs }),
     caisses,
     bogies,
     permis: new Map(Object.entries(permis)),

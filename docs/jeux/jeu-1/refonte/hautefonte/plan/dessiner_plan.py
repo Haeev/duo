@@ -373,6 +373,35 @@ GARE_ENSEIGNE = {'gare-aile-est': ('HAUTEFONTE', "fronton à horloge et nom pein
 # La Rapide (B) et la fin de la Ceinture (A4) partagent le viaduc de la Mirande et la rampe du boulevard
 # (relecture I5): la rampe descend dans la moitié est du boulevard sur 64 m, l'arrêt « Gare » est à son pied.
 
+# La rampe du boulevard et le début du viaduc (plan.md 4.6, `dessiner_rampe.py`): les deux voies tournent autour d'un même
+# centre, donc elles restent à 4 m l'une de l'autre, et montent à 9,5 % du pied (y 357,7) à 6 m.
+RAMPE_PIED, RAMPE_HAUT, RAMPE_PENTE = 357.7, 316.0, 0.095
+RAMPE_CENTRE, RAMPE_ANGLE = (226.0, 316.0), math.asin(15 / 20)
+
+
+def voie_de_rampe(x0, y_fin, arcs=6):
+    """Du pied de la rampe jusqu'à y_fin sur le viaduc: [(x, y, hauteur du rail)], en montant. La hauteur suit la
+    longueur de la ligne brisée, pas celle de l'arc: c'est elle que le contrôle de pente mesure."""
+    rayon = RAMPE_CENTRE[0] - x0
+    pts = [(x0, RAMPE_PIED), (x0, RAMPE_HAUT)]
+    for k in range(1, arcs + 1):
+        a = RAMPE_ANGLE * k / arcs
+        pts.append((round(RAMPE_CENTRE[0] - rayon * math.cos(a), 2), round(RAMPE_CENTRE[1] - rayon * math.sin(a), 2)))
+    ux, uy = math.sin(RAMPE_ANGLE), -math.cos(RAMPE_ANGLE)
+    longueur = lambda: sum(math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(pts, pts[1:]))
+    plat = 6.0 / RAMPE_PENTE - longueur()                 # m de voie droite avant d'être à 6 m
+    x, y = pts[-1]
+    pts.append((round(x + ux * plat, 2), round(y + uy * plat, 2)))
+    x, y = pts[-1]
+    pts.append((round(x + ux * (y - y_fin) / -uy, 2), y_fin))
+    out, d = [(x0, RAMPE_PIED, 0.0)], 0.0
+    for a, b in zip(pts, pts[1:]):
+        d += math.hypot(b[0] - a[0], b[1] - a[1])
+        out.append((b[0], b[1], min(6.0, d * RAMPE_PENTE)))
+    return out
+
+
+VIADUC_A, VIADUC_B = voie_de_rampe(206, 254), voie_de_rampe(202, 252)
 TRAM = {
     # Ceinture (A), un seul sens: Gare, Port, Arcades, Hauteurs, Gare.
     'A1': {'ligne': 'A', 'de': 'Gare', 'a': 'Port',
@@ -391,15 +420,13 @@ TRAM = {
     'A4': {'ligne': 'A', 'de': 'Hauteurs', 'a': 'Gare',
            'pts': [(324, 111, 30), (290, 113, 30), (268, 104, None), (244, 86, None), (238, 62, None),
                    (252, 42, None), (276, 40, None), (288, 58, None), (286, 90, None), (284, 120, None),
-                   (283, 160, None), (283, 215, None), (284, 249, 6), (258, 254, 6), (232, 284, 6), (219, 300, 5.7),
-                   (206, 316, None), (206, 357, 0), (206, 366, 0)],
-           'ouvrage': [(12, 13), (13, 14), (14, 15), (15, 16), (16, 17)], 'souterrain': [(1, 11)]},
+                   (283, 160, None), (283, 215, None), (284, 249, 6)] + VIADUC_A[::-1] + [(206, 366, 0)],
+           'ouvrage': [(k, k + 1) for k in range(12, 12 + len(VIADUC_A))], 'souterrain': [(1, 11)]},
     # Rapide (B), deux sens: Gare et Arcades, par le viaduc de la Mirande. Voitures à deux postes de conduite:
     # elle rebrousse à l'arrêt « Gare ».
     'B': {'ligne': 'B', 'de': 'Gare', 'a': 'Arcades',
-          'pts': [(202, 366, 0), (202, 357, 0), (202, 316, None), (215, 300, 5.7), (228, 284, 6), (256, 252, 6),
-                  (284, 247, 6), (321.5, 247, 6), (321.5, 200, 6)],
-          'ouvrage': [(1, 2), (2, 3), (3, 4), (4, 5), (5, 6)], 'souterrain': []},
+          'pts': [(202, 366, 0)] + VIADUC_B + [(284, 247, 6), (321.5, 247, 6), (321.5, 200, 6)],
+          'ouvrage': [(k, k + 1) for k in range(1, 1 + len(VIADUC_B))], 'souterrain': []},
 }
 
 
@@ -2447,7 +2474,7 @@ PROTO_NOEUDS = {
     'bd-terminus': ((198, 420), 'G', None),
     'bd-s': ((198, 447), 'G', 'le boulevard continue vers le pont des Tramways, hors du prototype: palissade de chantier Belair'),
     'lamp-n': ((121, 384), 'G', None), 'lamp-voyageurs': ((121, 390), 'G', None), 'lamp-404': ((121, 404), 'G', None),
-    'lamp-terminus': ((121, 421), 'G', None),      # au bord sud du refuge: son candélabre est au milieu (121; 420)
+    'lamp-terminus': ((121, 421), 'G', None),      # dans le refuge, au sud du candélabre: ce côté reste libre, la foule passe par l'axe de la rue
     'lamp-s': ((121, 447), 'G', 'la rue de la Lampisterie continue vers la Cité des cheminots, hors du prototype: palissade de chantier Belair'),
     'voyageurs-e': ((182, 390), 'G', None), 'buffet-s': ((182, 413), 'G', None), 'terminus-buffet': ((182, 420), 'G', None),
     'terminus-o': ((7.5, 420), 'G', "la rue du Terminus continue vers l'ouest hors du prototype: palissade de chantier Belair"),
@@ -2756,8 +2783,29 @@ CHAUSSEES = [
     ('entrées des halles du dépôt des trams', [(208, 382, 4, 7), (208, 392, 4, 7), (208, 403, 4, 7)]),
     ('porte cochère de la cour de la loge', [(84, 371, 3, 5)]),      # la bordure s'abaisse devant le passage (y 371,5 à 375,5)
 ]
+# Les voies en hauteur (source du plan seulement, pour le tramway): elles prolongent les rails noyés du pied de la rampe
+# jusqu'à 50 m après le quai 9, dernier endroit où l'on marche. `pnpm lieu` et `pnpm coherence` en contrôlent les hauteurs.
+FIN_VOIES_HAUTES = {'tram-ceinture': 267.6, 'tram-rapide': 264.6}
+PILES_VIADUC = [('pile-quai-9', 206.4, 306.0, (108, 301.75, 110, 14.25), "sur le quai 9, au nord du chemin, à côté du banc"),
+                ('pile-quai-7-8', 223.7, 290.0, (118, 286.25, 122, 7.5), "au milieu du quai 7-8"),
+                ('pile-quai-5-6', 239.35, 276.2, (118, 270.75, 122, 7.5), "au bout du quai 5-6; jamais entre deux voies, un train n'y laisserait que 0,3 m")]
+
+
+def voies_hautes():
+    voies = []
+    for ident, nom, x0 in (('tram-ceinture', 'la Ceinture', 206), ('tram-rapide', 'la Rapide', 202)):
+        pts = voie_de_rampe(x0, FIN_VOIES_HAUTES[ident], arcs=12)
+        voies.append({'id': ident + '-haute', 'suite_de': ident, 'nom': '%s, rampe et viaduc' % nom, 'pts': [_lieu(q) + [round(q[2], 5)] for q in pts],
+                      'raison': "monte à 9,5 %% du pied de la rampe à 6 m, tourne à %d m de rayon, puis file à plat jusqu'à être hors de vue" % (RAMPE_CENTRE[0] - x0)})
+    return {'tablier': 0.5, 'demi_largeur': 4,
+            'voies': voies,
+            'piles': [{'id': i, 'x': x, 'y': round(y - LIEU_DY, 2), 'cote': 0.9, 'quai': [q[0], round(q[1] - LIEU_DY, 2), q[2], q[3]], 'raison': t} for i, x, y, q, t in PILES_VIADUC],
+            'arches': [{'id': 'arche-de-la-rampe', 'rect': [200, 317.9 - LIEU_DY, 8, 2.5], 'cle': 2.6,
+                        'raison': "passage à pied du fond du boulevard au bout de la ruelle des Tramways: ni l'un ni l'autre n'est plus une impasse"}]}
+
+
 REFUGES = [('refuge de la rue du Terminus', [(93, 419, 6, 2)]),
-           ('refuge du carrefour de la Lampisterie', [(120, 419, 2, 2)]),
+           ('refuge du carrefour de la Lampisterie', [(119, 418, 4, 4)]),
            ('terre-plein du boulevard de la Mirande', [(197, 316, 3, 48), (197, 364, 4, 52), (197, 424, 4, 24)])]
 LARGEUR_ARETES = {('porche-n', 'hall'): 8, ('hall', 'porche-s'): 8, ('loge-passage', 'loge-cour'): 4,
                   ('rampe-pied', 'bd-arret'): 5}      # 5 m: sinon une seule case de terre-plein reste isolée au pied du butoir de la Rapide
@@ -3893,7 +3941,7 @@ def exporter_prototype(ecrire=True):
     if conditions:
         _ecrire_liste(J(dehors, 'conditions.json'), [], 'conditions', dict(sorted(conditions.items())), [])
     _ecrire_liste(J(dehors, 'batiments.json'), [], 'batiments', bats, [])
-    _ecrire_liste(J(dehors, 'eau-et-rail.json'), [' "eaux": []', ' "plans_eau": []'], 'rails', rails, [('ouvrages', [])])
+    _ecrire_liste(J(dehors, 'eau-et-rail.json'), [' "eaux": []', ' "plans_eau": []'], 'rails', rails, [('ouvrages', []), ('voies_hautes', voies_hautes())])
     _ecrire_liste(J(dehors, 'sols.json'), [], 'parcelles', parcelles, sols_suite)
     _ecrire_liste(J(dehors, 'nature.json'), [' "vegetation": []'], 'arbres', arbres,
                   [('ressources', ressources), ('type_ressource', {'fouille': 'point-de-fouille', 'bois': 'branches'}), ('peche_lieu', [])])
