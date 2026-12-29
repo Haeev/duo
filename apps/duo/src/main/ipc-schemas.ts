@@ -4,6 +4,7 @@ import type { IntentArgs, IntentChannel } from '../shared/ipc';
 import { ProfileSchema, SettingsSchema } from './data/store';
 
 const NoArgument = v.null();
+const ShaSchema = v.pipe(v.string(), v.regex(/^[0-9a-f]{64}$/));
 
 export const INTENT_SCHEMAS: {
   readonly [C in IntentChannel]: v.GenericSchema<unknown, IntentArgs[C]>;
@@ -21,7 +22,11 @@ export const INTENT_SCHEMAS: {
   'salon:retry-saves': NoArgument,
   'salon:accept-older': NoArgument,
   'salon:await-older': NoArgument,
-  'salon:choose-save': v.object({ keep: v.picklist(['here', 'there']) }),
+  'salon:choose-save': v.object({
+    keep: v.picklist(['here', 'there']),
+    here: v.optional(ShaSchema),
+    there: v.optional(ShaSchema),
+  }),
   'salon:join': NoArgument,
   'salon:leave': NoArgument,
   'salon:ready': v.object({ ready: v.boolean() }),
@@ -31,6 +36,7 @@ export const INTENT_SCHEMAS: {
   'match:panel-close': NoArgument,
   'end:dismiss': NoArgument,
   'notice:dismiss': NoArgument,
+  'toast:dismiss': v.object({ id: v.pipe(v.number(), v.safeInteger()) }),
   'pairing:accept': v.object({ code: v.pipe(v.string(), v.regex(/^\d{6}$/)) }),
   'pairing:refuse': NoArgument,
   'pairing:later': NoArgument,

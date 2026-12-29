@@ -9,6 +9,22 @@ import { Dialog, Icon } from '../ui/components';
 export function PairingDialog({ request }: { request: PairingRequestView }): JSX.Element {
   const texts = t.rattachement;
   const { kind, name, code, accepted, peerAccepted, silent } = request;
+  const later = {
+    label: accepted ? texts.fermer : texts.plusTard,
+    testId: 'rattachement-plus-tard',
+    onClick: () => {
+      void send('pairing:later', null);
+    },
+  };
+  // Un Duo trop ancien n'affichera jamais de code: rien à comparer, une seule chose à faire.
+  if (code === null && silent)
+    return (
+      <Dialog title={texts.muetTitre(name)} message="M-23" back={later}>
+        <p role="status" data-testid="rattachement-attente">
+          {texts.muet(name)}
+        </p>
+      </Dialog>
+    );
   return (
     <Dialog
       title={texts.titre[kind](name)}
@@ -21,20 +37,24 @@ export function PairingDialog({ request }: { request: PairingRequestView }): JSX
           if (code !== null) void send('pairing:accept', { code });
         },
       }}
-      back={{
-        label: texts.plusTard,
-        testId: 'rattachement-plus-tard',
-        onClick: () => {
-          void send('pairing:later', null);
-        },
-      }}
+      other={
+        code === null
+          ? undefined
+          : {
+              label: texts.different,
+              testId: 'rattachement-different',
+              onClick: () => {
+                void send('pairing:refuse', null);
+              },
+            }
+      }
+      back={later}
       focusBack
     >
       <p>{texts.quoi[kind](name)}</p>
       {code === null ? (
         <p class="ligne-icone" role="status" data-testid="rattachement-attente">
-          <Icon name={silent ? 'warning' : 'info'} size="small" />{' '}
-          {silent ? texts.muet(name) : texts.recherche}
+          <Icon name="info" size="small" /> {texts.recherche}
         </p>
       ) : (
         <>
@@ -48,16 +68,6 @@ export function PairingDialog({ request }: { request: PairingRequestView }): JSX
           >
             {`${code.slice(0, 3)} ${code.slice(3)}`}
           </p>
-          <button
-            type="button"
-            class="lien petit"
-            data-testid="rattachement-different"
-            onClick={() => {
-              void send('pairing:refuse', null);
-            }}
-          >
-            {texts.different}
-          </button>
         </>
       )}
       {(accepted || peerAccepted) && (
@@ -65,8 +75,12 @@ export function PairingDialog({ request }: { request: PairingRequestView }): JSX
           {accepted ? texts.attente(name) : texts.autreOui(name)}
         </p>
       )}
-      <p class="petit texte-second">{texts.rien}</p>
-      <p class="petit texte-second">{texts.seul(name)}</p>
+      {!accepted && (
+        <>
+          <p class="petit texte-second">{texts.rien}</p>
+          <p class="petit texte-second">{texts.seul(name)}</p>
+        </>
+      )}
     </Dialog>
   );
 }

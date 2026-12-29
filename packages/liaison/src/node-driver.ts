@@ -1,5 +1,6 @@
 import dgram from 'node:dgram';
 import http from 'node:http';
+import { SEAL_OVERHEAD_BYTES } from './seal.ts';
 import type { IncomingMessage } from 'node:http';
 import type { Duplex } from 'node:stream';
 import os from 'node:os';
@@ -127,7 +128,7 @@ export function createNodeDriver(options: NodeDriverOptions): NetworkDriver {
       const wss = new WebSocketServer({
         noServer: true,
         perMessageDeflate: false,
-        maxPayload: config.maxFrameBytes,
+        maxPayload: config.maxFrameBytes + SEAL_OVERHEAD_BYTES,
         handleProtocols: (protocols) =>
           protocols.has(config.subprotocol) ? config.subprotocol : false,
       });
@@ -230,7 +231,7 @@ export function createNodeDriver(options: NodeDriverOptions): NetworkDriver {
         const url = `ws://${endpoint.host}:${endpoint.port}${config.paths.link}`;
         const socket = new WebSocket(url, config.subprotocol, {
           perMessageDeflate: false,
-          maxPayload: config.maxFrameBytes,
+          maxPayload: config.maxFrameBytes + SEAL_OVERHEAD_BYTES,
           // Notre minuteur sonne d'abord: `timeout` plutôt qu'une erreur sans code de `ws`.
           handshakeTimeout: timeoutMs + 1000,
           followRedirects: false,

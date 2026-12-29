@@ -274,6 +274,7 @@ export class SimNetwork {
   readonly framesSent = new Map<string, number>();
   private readonly hosts = new Map<string, SimHost>();
   private readonly cuts = new Set<string>();
+  private readonly walls = new Set<string>();
   private readonly pipes = new Set<Pipe>();
   private readonly random: RandomSource;
 
@@ -333,6 +334,11 @@ export class SimNetwork {
     for (const pipe of this.pipes) {
       if (pairKey(pipe.from, pipe.to) === pairKey(a, b)) pipe.freeze();
     }
+  }
+
+  /** Pare-feu de `host`: les appels venus de `from` restent sans réponse; les siens passent. */
+  blockIncoming(host: string, from: string): void {
+    this.walls.add(`${from}>${host}`);
   }
 
   restore(a: string, b: string): void {
@@ -497,7 +503,10 @@ export class SimNetwork {
           Math.min(3000, timeoutMs - 1),
         ),
       );
-    } else if (!this.isCut(host.address, target.address)) {
+    } else if (
+      !this.isCut(host.address, target.address) &&
+      !this.walls.has(`${host.address}>${target.address}`)
+    ) {
       timers.push(
         this.clock.setTimeout(() => {
           if (settled || this.isCut(host.address, target.address)) return;

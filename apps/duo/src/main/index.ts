@@ -232,9 +232,18 @@ async function start(): Promise<void> {
   for (const option of options.network.invalid) {
     journal.write('warn', 'app', 'option-invalide', { option: option.split('=')[0] });
   }
+  const saves = new LocalSaves(userData, (event, gameId, error) => {
+    journal.write('warn', 'saves', event, {
+      game: gameId,
+      message: error instanceof Error ? error.message : String(error),
+    });
+  });
+  // Relu une fois, au lancement: les sauvegardes faites ensuite le sont avec un partenaire connu.
+  const played = await saves.any();
   // Réseau local de dev-reseau (ADR 0007 et 0008). Rien n'écoute avant l'accord de E03:
   // `start()` est appelé par `startLiaisonIfAllowed`.
   const liaison = new NetworkLiaison({
+    partnerExpected: () => played,
     journal,
     network: options.network,
     storePath: path.join(userData, 'reseau.json'),
@@ -347,12 +356,7 @@ async function start(): Promise<void> {
   const platform: Platform = new Platform({
     journal,
     store,
-    saves: new LocalSaves(userData, (event, gameId, error) => {
-      journal.write('warn', 'saves', event, {
-        game: gameId,
-        message: error instanceof Error ? error.message : String(error),
-      });
-    }),
+    saves,
     history: new LocalHistory(userData),
     gameStorage: new GameStorageFiles(userData, (gameId, error) => {
       journal.write('error', 'platform', 'game-storage-write-failed', {

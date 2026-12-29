@@ -106,14 +106,14 @@ export function createStageAudio(options: StageAudioOptions): StageAudio {
         try {
           return [role, await load(url)];
         } catch (error) {
-          warn('musique jouée: accompagnement illisible', { file, error: String(error) });
+          warn(`musique jouée: accompagnement illisible: ${file ?? role} (${String(error)})`);
           return [role, null];
         }
       }),
     ).then((entries) => {
       const found = new Map<string, AudioBuffer>();
       for (const [role, buffer] of entries) if (buffer !== null) found.set(role, buffer);
-      if (found.size === 0) warn('musique jouée: air sans accompagnement', { air });
+      if (found.size === 0) warn(`musique jouée: air sans accompagnement: ${air}`);
       return found;
     });
     stems.set(air, pending);
