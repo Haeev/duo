@@ -23,3 +23,17 @@ export function characterColors(
     Object.defineProperty(colors, index, { get: () => colorOf(index), enumerable: true });
   return colors;
 }
+
+/** Joueur de chaque personnage, relu à chaque fois: l'état de l'invité peut encore manquer. */
+export function membersOf(view: {
+  world(): { readonly players: readonly [Member, Member] } | null;
+}): () => readonly [string, string] | null {
+  return () => {
+    const players = view.world()?.players;
+    return players === undefined ? null : [players[0].member, players[1].member];
+  };
+}
+
+interface Member {
+  readonly member: string;
+}

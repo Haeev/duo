@@ -78,6 +78,8 @@ const EntryFileSchema = v.pipe(
   })),
 );
 
+const SettledSchema = v.object({ settled: v.fallback(v.boolean(), false) });
+
 function entryToFile(entry: HistoryEntry, seenAt: string | null = null): object {
   return {
     ...entry,
@@ -368,21 +370,24 @@ export class LocalHistory {
    * Marqueur de la partie en cours (ADR 0009, point 8): ce qu'on inscrirait si Duo s'arrêtait là.
    * `null` l'efface, une fois la vraie fin inscrite.
    */
-  async keepLive(entry: HistoryEntry | null): Promise<void> {
+  async keepLive(entry: HistoryEntry | null, settled = false): Promise<void> {
     await this.exclusive(async () => {
       if (entry === null) await removeFile(this.liveFile());
       else
-        await writeFileSafe(this.liveFile(), JSON.stringify(entryToFile(entry)), { backup: false });
+        await writeFileSafe(this.liveFile(), JSON.stringify({ ...entryToFile(entry), settled }), {
+          backup: false,
+        });
     });
   }
 
-  /** Partie restée ouverte au dernier arrêt (coupure de courant, plantage de Duo): inscrite ici. */
-  async recoverLive(): Promise<HistoryEntry | null> {
+  /** Partie restée ouverte au dernier arrêt (coupure de courant, plantage de Duo): inscrite ici. `settled`: en pause, et déjà enregistrée. */
+  async recoverLive(): Promise<{ entry: HistoryEntry; settled: boolean } | null> {
     const read = await readJsonSafe(this.liveFile(), EntryFileSchema);
     if (read.status !== 'ok') return null;
+    const settled = await readJsonSafe(this.liveFile(), SettledSchema);
     const entry = await this.record(read.value.entry);
     await this.keepLive(null);
-    return entry;
+    return { entry, settled: settled.status === 'ok' && settled.value.settled };
   }
 
   /** Les `limit` dernières entrées d'un jeu, la plus récente d'abord; un fichier abîmé est passé. */
