@@ -235,9 +235,7 @@
           "target": {
             "point": "mado-foyer"
           },
-          "after": [
-            "mado"
-          ],
+          "after": ["mado"],
           "done": [
             {
               "type": "reach",
@@ -309,9 +307,7 @@
           "target": {
             "point": "siege-banc-place"
           },
-          "after": [
-            "solange"
-          ],
+          "after": ["solange"],
           "done": [
             {
               "type": "reach",
@@ -468,9 +464,7 @@
           "target": {
             "point": "siege-banc-berge"
           },
-          "after": [
-            "honorine"
-          ],
+          "after": ["honorine"],
           "done": [
             {
               "type": "reach",
@@ -509,9 +503,7 @@
           "target": {
             "villager": "honorine"
           },
-          "after": [
-            "banc"
-          ],
+          "after": ["banc"],
           "done": [
             {
               "type": "remembered",
@@ -588,9 +580,7 @@
           "target": {
             "villager": "jeanne"
           },
-          "after": [
-            "bruit-demain"
-          ],
+          "after": ["bruit-demain"],
           "done": [
             {
               "type": "remembered",
@@ -622,9 +612,7 @@
           "target": {
             "villager": "marthe"
           },
-          "after": [
-            "bruit-jeanne-lance"
-          ],
+          "after": ["bruit-jeanne-lance"],
           "done": [
             {
               "type": "remembered",
@@ -656,9 +644,7 @@
           "target": {
             "villager": "basile"
           },
-          "after": [
-            "bruit-marthe"
-          ],
+          "after": ["bruit-marthe"],
           "done": [
             {
               "type": "remembered",
@@ -690,9 +676,7 @@
           "target": {
             "villager": "honorine"
           },
-          "after": [
-            "bruit-basile"
-          ],
+          "after": ["bruit-basile"],
           "done": [
             {
               "type": "remembered",
@@ -724,9 +708,7 @@
           "target": {
             "villager": "firmin"
           },
-          "after": [
-            "bruit-honorine"
-          ],
+          "after": ["bruit-honorine"],
           "done": [
             {
               "type": "remembered",
@@ -758,9 +740,7 @@
           "target": {
             "villager": "mado"
           },
-          "after": [
-            "bruit-firmin"
-          ],
+          "after": ["bruit-firmin"],
           "done": [
             {
               "type": "remembered",
@@ -792,9 +772,7 @@
           "target": {
             "villager": "ambroise"
           },
-          "after": [
-            "bruit-mado"
-          ],
+          "after": ["bruit-mado"],
           "done": [
             {
               "type": "remembered",
@@ -826,9 +804,7 @@
           "target": {
             "villager": "solange"
           },
-          "after": [
-            "bruit-ambroise"
-          ],
+          "after": ["bruit-ambroise"],
           "done": [
             {
               "type": "remembered",
@@ -860,9 +836,7 @@
           "target": {
             "villager": "odette"
           },
-          "after": [
-            "bruit-solange"
-          ],
+          "after": ["bruit-solange"],
           "done": [
             {
               "type": "remembered",
@@ -919,9 +893,7 @@
           "target": {
             "villager": "achille"
           },
-          "after": [
-            "bruit-odette"
-          ],
+          "after": ["bruit-odette"],
           "done": [
             {
               "type": "remembered",
@@ -953,9 +925,7 @@
           "target": {
             "villager": "firmin"
           },
-          "after": [
-            "bruit-achille"
-          ],
+          "after": ["bruit-achille"],
           "done": [
             {
               "type": "remembered",
@@ -1023,9 +993,7 @@
           "target": {
             "point": "quai"
           },
-          "after": [
-            "bruit-firmin-outre"
-          ],
+          "after": ["bruit-firmin-outre"],
           "done": [
             {
               "type": "reach",
@@ -1086,9 +1054,7 @@
           "target": {
             "villager": "firmin"
           },
-          "after": [
-            "bruit-temoins"
-          ],
+          "after": ["bruit-temoins"],
           "done": [
             {
               "type": "remembered",
@@ -1120,9 +1086,7 @@
           "target": {
             "villager": "ambroise"
           },
-          "after": [
-            "bruit-firmin-constat"
-          ],
+          "after": ["bruit-firmin-constat"],
           "done": [
             {
               "type": "remembered",
@@ -1154,9 +1118,7 @@
           "target": {
             "villager": "honorine"
           },
-          "after": [
-            "bruit-firmin-constat"
-          ],
+          "after": ["bruit-firmin-constat"],
           "done": [
             {
               "type": "remembered",
@@ -1208,10 +1170,7 @@
           "target": {
             "villager": "jeanne"
           },
-          "after": [
-            "bruit-ambroise-dementi",
-            "bruit-honorine-dementi"
-          ],
+          "after": ["bruit-ambroise-dementi", "bruit-honorine-dementi"],
           "done": [
             {
               "type": "remembered",
@@ -1247,9 +1206,7 @@
           "target": {
             "villager": "jeanne"
           },
-          "after": [
-            "bruit-jeanne-versions"
-          ],
+          "after": ["bruit-jeanne-versions"],
           "done": [
             {
               "type": "remembered",

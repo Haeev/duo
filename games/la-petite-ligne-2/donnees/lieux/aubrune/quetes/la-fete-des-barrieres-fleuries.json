@@ -7,9 +7,7 @@
   "requires": [
     {
       "type": "event_is",
-      "events": [
-        "fete-des-barrieres-fleuries"
-      ],
+      "events": ["fete-des-barrieres-fleuries"],
       "when": "begun"
     }
   ],
@@ -55,9 +53,7 @@
           "target": {
             "villager": "firmin"
           },
-          "after": [
-            "ouverture"
-          ],
+          "after": ["ouverture"],
           "done": [
             {
               "type": "remembered",
@@ -88,9 +84,7 @@
           "target": {
             "villager": "honorine"
           },
-          "after": [
-            "ouverture"
-          ],
+          "after": ["ouverture"],
           "done": [
             {
               "type": "decision_is",
@@ -100,13 +94,8 @@
           ],
           "decision": {
             "id": "premier-passage",
-            "options": [
-              "doyenne",
-              "enfants"
-            ],
-            "reopens": [
-              "fete-des-barrieres-fleuries"
-            ]
+            "options": ["doyenne", "enfants"],
+            "reopens": ["fete-des-barrieres-fleuries"]
           },
           "together": false,
           "onStart": [
@@ -132,10 +121,7 @@
           "target": {
             "point": "pn-s"
           },
-          "after": [
-            "bouquet",
-            "passage"
-          ],
+          "after": ["bouquet", "passage"],
           "done": [
             {
               "type": "scene_seen",

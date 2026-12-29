@@ -162,9 +162,7 @@
           "target": {
             "villager": "basile"
           },
-          "after": [
-            "pompe"
-          ],
+          "after": ["pompe"],
           "done": [
             {
               "type": "remembered",
@@ -197,16 +195,11 @@
           "target": {
             "point": "jd"
           },
-          "after": [
-            "outils"
-          ],
+          "after": ["outils"],
           "done": [
             {
               "type": "harvested",
-              "objects": [
-                "ronces-maison-1",
-                "ronces-maison-2"
-              ]
+              "objects": ["ronces-maison-1", "ronces-maison-2"]
             }
           ],
           "together": false,
@@ -227,9 +220,7 @@
           "target": {
             "villager": "solange"
           },
-          "after": [
-            "outils"
-          ],
+          "after": ["outils"],
           "done": [
             {
               "type": "bag_slots_at_least",
@@ -261,9 +252,7 @@
           "target": {
             "villager": "odette"
           },
-          "after": [
-            "debroussailler"
-          ],
+          "after": ["debroussailler"],
           "done": [
             {
               "type": "remembered",
@@ -295,15 +284,11 @@
           "target": {
             "point": "jd"
           },
-          "after": [
-            "graines"
-          ],
+          "after": ["graines"],
           "done": [
             {
               "type": "sown",
-              "objects": [
-                "potager"
-              ],
+              "objects": ["potager"],
               "count": 6
             }
           ],
@@ -332,9 +317,7 @@
           "target": {
             "villager": "odette"
           },
-          "after": [
-            "pompe"
-          ],
+          "after": ["pompe"],
           "done": [
             {
               "type": "remembered",
@@ -366,9 +349,7 @@
           "target": {
             "point": "pension-lit-a"
           },
-          "after": [
-            "souper"
-          ],
+          "after": ["souper"],
           "done": [
             {
               "type": "days_since",
@@ -401,10 +382,7 @@
           "target": {
             "point": "lis"
           },
-          "after": [
-            "besaces",
-            "nuit-pension"
-          ],
+          "after": ["besaces", "nuit-pension"],
           "done": [
             {
               "type": "deliver",
@@ -442,10 +420,7 @@
           "target": {
             "villager": "basile"
           },
-          "after": [
-            "abattre",
-            "debroussailler"
-          ],
+          "after": ["abattre", "debroussailler"],
           "done": [
             {
               "type": "deliver",
@@ -483,10 +458,7 @@
           "target": {
             "villager": "odette"
           },
-          "after": [
-            "potager",
-            "nuit-pension"
-          ],
+          "after": ["potager", "nuit-pension"],
           "done": [
             {
               "type": "remembered",
@@ -518,9 +490,7 @@
           "target": {
             "villager": "odette"
           },
-          "after": [
-            "poules"
-          ],
+          "after": ["poules"],
           "done": [
             {
               "type": "remembered",
@@ -553,9 +523,7 @@
           "target": {
             "villager": "achille"
           },
-          "after": [
-            "vente-odette"
-          ],
+          "after": ["vente-odette"],
           "done": [
             {
               "type": "remembered",
@@ -587,11 +555,7 @@
           "target": {
             "point": "maison-lit-g"
           },
-          "after": [
-            "toit",
-            "besaces",
-            "vente-achille"
-          ],
+          "after": ["toit", "besaces", "vente-achille"],
           "done": [
             {
               "type": "scene_seen",

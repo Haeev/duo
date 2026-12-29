@@ -55,9 +55,7 @@
           "target": {
             "villager": "leon"
           },
-          "after": [
-            "farine"
-          ],
+          "after": ["farine"],
           "done": [
             {
               "type": "talked",
@@ -90,9 +88,7 @@
           "target": {
             "villager": "jeanne"
           },
-          "after": [
-            "farine"
-          ],
+          "after": ["farine"],
           "done": [
             {
               "type": "talked",
@@ -125,10 +121,7 @@
           "target": {
             "villager": "leon"
           },
-          "after": [
-            "leon",
-            "jeanne"
-          ],
+          "after": ["leon", "jeanne"],
           "done": [
             {
               "type": "remembered",

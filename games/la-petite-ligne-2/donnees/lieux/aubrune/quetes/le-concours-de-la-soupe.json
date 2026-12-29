@@ -7,9 +7,7 @@
   "requires": [
     {
       "type": "event_is",
-      "events": [
-        "concours-de-la-soupe"
-      ],
+      "events": ["concours-de-la-soupe"],
       "when": "begun"
     }
   ],
@@ -55,9 +53,7 @@
           "target": {
             "villager": "honorine"
           },
-          "after": [
-            "ouverture"
-          ],
+          "after": ["ouverture"],
           "done": [
             {
               "type": "deliver",
@@ -67,9 +63,7 @@
             },
             {
               "type": "event_is",
-              "events": [
-                "concours-de-la-soupe"
-              ],
+              "events": ["concours-de-la-soupe"],
               "when": "begun"
             }
           ],
@@ -97,9 +91,7 @@
           "target": {
             "villager": "honorine"
           },
-          "after": [
-            "ouverture"
-          ],
+          "after": ["ouverture"],
           "done": [
             {
               "type": "decision_is",
@@ -109,13 +101,8 @@
           ],
           "decision": {
             "id": "louche-des-gardes",
-            "options": [
-              "meres",
-              "moulin"
-            ],
-            "reopens": [
-              "concours-de-la-soupe"
-            ]
+            "options": ["meres", "moulin"],
+            "reopens": ["concours-de-la-soupe"]
           },
           "together": false,
           "onStart": [
@@ -141,10 +128,7 @@
           "target": {
             "point": "pl"
           },
-          "after": [
-            "marmite",
-            "louche"
-          ],
+          "after": ["marmite", "louche"],
           "done": [
             {
               "type": "scene_seen",

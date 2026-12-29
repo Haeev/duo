@@ -91,9 +91,7 @@
           "target": {
             "villager": "odette"
           },
-          "after": [
-            "defi"
-          ],
+          "after": ["defi"],
           "done": [
             {
               "type": "remembered",
@@ -125,9 +123,7 @@
           "target": {
             "villager": "colette"
           },
-          "after": [
-            "defi"
-          ],
+          "after": ["defi"],
           "done": [
             {
               "type": "deliver",
@@ -203,9 +199,7 @@
           "target": {
             "villager": "odette"
           },
-          "after": [
-            "nuit"
-          ],
+          "after": ["nuit"],
           "done": [
             {
               "type": "talked",
@@ -238,9 +232,7 @@
           "target": {
             "villager": "colette"
           },
-          "after": [
-            "nuit"
-          ],
+          "after": ["nuit"],
           "done": [
             {
               "type": "talked",
@@ -272,10 +264,7 @@
           "target": {
             "point": "siege-tonnelle"
           },
-          "after": [
-            "sel-odette",
-            "sel-colette"
-          ],
+          "after": ["sel-odette", "sel-colette"],
           "done": [
             {
               "type": "scene_seen",
@@ -377,9 +366,7 @@
           "target": {
             "villager": "colette"
           },
-          "after": [
-            "legumes"
-          ],
+          "after": ["legumes"],
           "done": [
             {
               "type": "deliver",
@@ -413,9 +400,7 @@
           "target": {
             "villager": "odette"
           },
-          "after": [
-            "legumes"
-          ],
+          "after": ["legumes"],
           "done": [
             {
               "type": "deliver",
@@ -448,10 +433,7 @@
           "target": {
             "point": "pl"
           },
-          "after": [
-            "soupe-colette",
-            "soupe-odette"
-          ],
+          "after": ["soupe-colette", "soupe-odette"],
           "done": [
             {
               "type": "scene_seen",

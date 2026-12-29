@@ -54,9 +54,7 @@
           "target": {
             "villager": "jeanne"
           },
-          "after": [
-            "legende"
-          ],
+          "after": ["legende"],
           "done": [
             {
               "type": "talked",
@@ -89,9 +87,7 @@
           "target": {
             "villager": "colette"
           },
-          "after": [
-            "legende"
-          ],
+          "after": ["legende"],
           "done": [
             {
               "type": "talked",
@@ -124,10 +120,7 @@
           "target": {
             "villager": "achille"
           },
-          "after": [
-            "heure",
-            "appat"
-          ],
+          "after": ["heure", "appat"],
           "done": [
             {
               "type": "talked",
@@ -214,10 +207,7 @@
           ],
           "decision": {
             "id": "baronne",
-            "options": [
-              "relachee",
-              "friture"
-            ]
+            "options": ["relachee", "friture"]
           },
           "together": false,
           "onStart": [

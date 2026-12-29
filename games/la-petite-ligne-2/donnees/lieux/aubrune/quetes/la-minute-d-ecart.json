@@ -675,9 +675,7 @@
           "target": {
             "villager": "ambroise"
           },
-          "after": [
-            "confidence"
-          ],
+          "after": ["confidence"],
           "done": [
             {
               "type": "talked",
@@ -710,9 +708,7 @@
           "target": {
             "villager": "firmin"
           },
-          "after": [
-            "confidence"
-          ],
+          "after": ["confidence"],
           "done": [
             {
               "type": "talked",
@@ -914,9 +910,7 @@
           "target": {
             "villager": "firmin"
           },
-          "after": [
-            "fosse"
-          ],
+          "after": ["fosse"],
           "done": [
             {
               "type": "deliver",
@@ -950,9 +944,7 @@
           "target": {
             "villager": "firmin"
           },
-          "after": [
-            "degager"
-          ],
+          "after": ["degager"],
           "done": [
             {
               "type": "deliver",

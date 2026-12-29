@@ -221,9 +221,7 @@
           "target": {
             "villager": "marthe"
           },
-          "after": [
-            "jeanne"
-          ],
+          "after": ["jeanne"],
           "done": [
             {
               "type": "talked",
@@ -256,9 +254,7 @@
           "target": {
             "villager": "honorine"
           },
-          "after": [
-            "jeanne"
-          ],
+          "after": ["jeanne"],
           "done": [
             {
               "type": "talked",

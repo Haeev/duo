@@ -421,9 +421,7 @@
           "target": {
             "villager": "paulin"
           },
-          "after": [
-            "train-des-cinq"
-          ],
+          "after": ["train-des-cinq"],
           "done": [
             {
               "type": "deliver",
@@ -479,9 +477,7 @@
           "target": {
             "point": "v1"
           },
-          "after": [
-            "train-des-cinq"
-          ],
+          "after": ["train-des-cinq"],
           "done": [
             {
               "type": "reach",
@@ -553,9 +549,7 @@
           "target": {
             "villager": "leon"
           },
-          "after": [
-            "train-des-cinq"
-          ],
+          "after": ["train-des-cinq"],
           "done": [
             {
               "type": "talked",
@@ -624,11 +618,7 @@
           "target": {
             "villager": "firmin"
           },
-          "after": [
-            "gue",
-            "farine",
-            "pari"
-          ],
+          "after": ["gue", "farine", "pari"],
           "done": [
             {
               "type": "talked",
@@ -832,10 +822,7 @@
           "target": {
             "villager": "colette"
           },
-          "after": [
-            "honorine-prix",
-            "gue"
-          ],
+          "after": ["honorine-prix", "gue"],
           "done": [
             {
               "type": "remembered",
@@ -1278,11 +1265,7 @@
           "target": {
             "point": "pn-s"
           },
-          "after": [
-            "sertir",
-            "marthe-sonne",
-            "saindoux"
-          ],
+          "after": ["sertir", "marthe-sonne", "saindoux"],
           "done": [
             {
               "type": "scene_seen",

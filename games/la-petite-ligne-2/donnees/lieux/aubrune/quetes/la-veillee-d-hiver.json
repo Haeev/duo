@@ -7,9 +7,7 @@
   "requires": [
     {
       "type": "event_is",
-      "events": [
-        "veillee-du-premier-train"
-      ],
+      "events": ["veillee-du-premier-train"],
       "when": "begun"
     }
   ],
@@ -55,9 +53,7 @@
           "target": {
             "villager": "colette"
           },
-          "after": [
-            "ouverture"
-          ],
+          "after": ["ouverture"],
           "done": [
             {
               "type": "deliver",
@@ -67,9 +63,7 @@
             },
             {
               "type": "event_is",
-              "events": [
-                "veillee-du-premier-train"
-              ],
+              "events": ["veillee-du-premier-train"],
               "when": "begun"
             }
           ],
@@ -97,9 +91,7 @@
           "target": {
             "villager": "firmin"
           },
-          "after": [
-            "ouverture"
-          ],
+          "after": ["ouverture"],
           "done": [
             {
               "type": "decision_is",
@@ -109,13 +101,8 @@
           ],
           "decision": {
             "id": "devise-de-la-halte",
-            "options": [
-              "a-l-heure",
-              "de-la-place"
-            ],
-            "reopens": [
-              "veillee-du-premier-train"
-            ]
+            "options": ["a-l-heure", "de-la-place"],
+            "reopens": ["veillee-du-premier-train"]
           },
           "together": false,
           "onStart": [
@@ -141,10 +128,7 @@
           "target": {
             "point": "quai"
           },
-          "after": [
-            "pommes",
-            "devise"
-          ],
+          "after": ["pommes", "devise"],
           "done": [
             {
               "type": "scene_seen",

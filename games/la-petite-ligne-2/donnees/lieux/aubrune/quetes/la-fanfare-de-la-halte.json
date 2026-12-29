@@ -55,9 +55,7 @@
           "target": {
             "villager": "barnabe"
           },
-          "after": [
-            "idee"
-          ],
+          "after": ["idee"],
           "done": [
             {
               "type": "talked",
@@ -90,9 +88,7 @@
           "target": {
             "villager": "mado"
           },
-          "after": [
-            "idee"
-          ],
+          "after": ["idee"],
           "done": [
             {
               "type": "deliver",
@@ -125,9 +121,7 @@
           "target": {
             "point": "peche-fosse"
           },
-          "after": [
-            "idee"
-          ],
+          "after": ["idee"],
           "done": [
             {
               "type": "scene_seen",
@@ -159,9 +153,7 @@
           "target": {
             "villager": "solange"
           },
-          "after": [
-            "caisse"
-          ],
+          "after": ["caisse"],
           "done": [
             {
               "type": "deliver",
