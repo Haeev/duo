@@ -4,8 +4,8 @@
 |---|---|
 | Identifiant | `plateforme` |
 | Statut | validé par le client le 2026-10-30 |
-| Version du document | 1.0 |
-| Dernière mise à jour | 2026-10-30 |
+| Version du document | 1.1 |
+| Dernière mise à jour | 2026-12-29 |
 
 > Rédigé par le manager à partir des réponses du client, complété par l'équipe. Documents liés: parcours et écrans (`docs/plateforme/ux/parcours.md`, wireframes dans `design/maquettes/plateforme-wireframes/`), pistes d'identité visuelle (`docs/plateforme/identite-visuelle-pistes.md`), architecture proposée (`docs/plateforme/architecture.md`), critères d'acceptation (`docs/plateforme/criteres-acceptation.md`). Une fois validé par le client, ce document est le contrat de la plateforme: toute modification passe par le manager et s'inscrit dans l'historique (section 10).
 
@@ -133,4 +133,4 @@ Le jeu témoin est un mini-jeu à deux, très simple, qui éprouve toute la cha�
 | 2026-10-30 | 0.3 | Parcours « Dépanner »; précisions de F01 à F13 d'après la spécification UX et les critères d'acceptation; F13 joue la version la plus récente; règles de conflit par révisions; rédaction neutre et accessibilité; Q4 complétée; soumis au client | ux-ui-designer, qa-testeur, manager |
 | 2026-10-30 | 1.0 | Validation par le client: Q1 (piste B), Q5 (parties interrompues inscrites), Q6 (F14, rapport de diagnostic) | client |
 | 2026-10-30 | 1.0 | F01: symboles des joueurs dessinés en astres, dans l'identité B choisie par le client; la règle ne change pas | manager (proposition du directeur artistique) |
-| 2026-12-29 | 1.0 | F08 et Q5: séances interrompues comptées dès 5 minutes (question 66 du suivi, décision du client du 29 décembre 2026) | client |
+| 2026-12-29 | 1.1 | F08 et Q5: séances interrompues comptées dès 5 minutes (question 66 du suivi, décision du client du 29 décembre 2026) | client |
