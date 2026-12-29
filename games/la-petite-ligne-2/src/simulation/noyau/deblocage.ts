@@ -151,6 +151,29 @@ function roomBelow(
   return false;
 }
 
+/**
+ * À la reprise: ce qui était posé au sol là où une galerie a remplacé le dehors (`above`) la suit,
+ * par la même règle que les joueurs; dans la roche, personne ne pourrait plus le ramasser.
+ */
+export function freeGround(content: Content, world: WorldState): void {
+  const place = content.places[world.common.place];
+  const arrival = place?.map.points[place.def.station.arrival];
+  const ground = world.places[world.common.place]?.ground ?? [];
+  if (place === undefined || arrival === undefined || ground.length === 0) return;
+  if (!place.interiors.some((room) => room.above !== undefined)) return;
+  const b = currentBlockers(content, world);
+  if (b === null) return;
+  const doors = place.map.doors;
+  const shut = closedDoorSet({ content, world }, place, '');
+  const { radius } = content.settings.movement;
+  for (const item of ground) {
+    if (!isStuck(b, item.x, item.y, radius, arrival.x, arrival.y, doors, shut)) continue;
+    if (!roomBelow(place, item, b, arrival, doors, shut)) continue;
+    item.x = spot.x;
+    item.y = spot.y;
+  }
+}
+
 /** Dégage ce joueur s'il est pris. Renvoie vrai s'il a été replacé. */
 export function freePlayer(content: Content, world: WorldState, player: PlayerIndex): boolean {
   const place = content.places[world.common.place];

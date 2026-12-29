@@ -4503,14 +4503,6 @@
       "pourquoi": "la sortie de l'escalier de service, prise dans le talus: on monte par ses marches, on débouche dans la courette face à la porte à la chaîne, puis au belvédère"
     },
     {
-      "id": "escalier-courette",
-      "type": "dallage-de-courette",
-      "x": 358,
-      "y": 30.5,
-      "rotation": 3,
-      "pourquoi": "les marches qui vont de la porte à la bouche de l'escalier: entre les barreaux, on voit un escalier et non un bout de chemin"
-    },
-    {
       "id": "edicule-jambage-n",
       "type": "coeur-de-jambage",
       "x": 356.5,
@@ -4525,6 +4517,14 @@
       "y": 31.5,
       "rotation": 3,
       "pourquoi": "la pierre du jambage sud de l'édicule: la porte ouverte, seule la baie du milieu se passe"
+    },
+    {
+      "id": "escalier-courette",
+      "type": "dallage-de-courette",
+      "x": 357.5,
+      "y": 30.5,
+      "rotation": 3,
+      "pourquoi": "les marches qui vont de la porte à la bouche de l'escalier: entre les barreaux, on voit un escalier et non un bout de chemin"
     },
     {
       "id": "vieux-chene",
@@ -5817,6 +5817,7 @@
       "look": {
         "model": "stair-door-chained",
         "open": "stair-door-chained-open",
+        "fades": true,
         "sites": [
           {
             "object": "verrou-v10",

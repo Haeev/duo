@@ -856,6 +856,7 @@
       "leve": "on tire le verrou depuis le tunnel: raccourci vers le belvédère (acte 3)",
       "objet": "chaîne",
       "modele": "stair-door-chained",
+      "efface": true,
       "emprise": { "largeur": 3, "profondeur": 1 },
       "pas_encore": "La porte de l'escalier est fermée d'une chaîne, de l'autre côté. Pas encore: elle s'ouvre d'en bas."
     },
@@ -8939,17 +8940,6 @@
       "acte": 3
     },
     {
-      "id": "escalier-courette",
-      "type": "dallage-de-courette",
-      "modele": "stair-court-paving",
-      "x": 358,
-      "y": 30.5,
-      "rotation": 3,
-      "pourquoi": "les marches qui vont de la porte à la bouche de l'escalier: entre les barreaux, on voit un escalier et non un bout de chemin",
-      "regarde": null,
-      "acte": 3
-    },
-    {
       "id": "edicule-jambage-n",
       "type": "coeur-de-jambage",
       "modele": "stair-door-core",
@@ -8968,6 +8958,17 @@
       "y": 31.5,
       "rotation": 3,
       "pourquoi": "la pierre du jambage sud de l'édicule: la porte ouverte, seule la baie du milieu se passe",
+      "regarde": null,
+      "acte": 3
+    },
+    {
+      "id": "escalier-courette",
+      "type": "dallage-de-courette",
+      "modele": "stair-court-paving",
+      "x": 357.5,
+      "y": 30.5,
+      "rotation": 3,
+      "pourquoi": "les marches qui vont de la porte à la bouche de l'escalier: entre les barreaux, on voit un escalier et non un bout de chemin",
       "regarde": null,
       "acte": 3
     }
@@ -13338,6 +13339,24 @@
           "pourquoi": "la voie de la ligne, dans l'axe de la galerie, du portail à l'éboulis"
         },
         {
+          "id": "tunnel-sortie",
+          "type": "bouche-de-tunnel",
+          "modele": "tunnel-mouth",
+          "x": 2.5,
+          "y": 35.5,
+          "rotation": 2,
+          "pourquoi": "la sortie, dans l'axe des rails: le seuil et ses deux bornes blanches se voient de loin dans le noir"
+        },
+        {
+          "id": "tunnel-plaque",
+          "type": "plaque-de-tunnel",
+          "modele": "tunnel-mark",
+          "x": 4.5,
+          "y": 28.5,
+          "rotation": 3,
+          "pourquoi": "à mi-chemin des 15 m sans lampe, sur la paroi que voit la caméra: la flèche montre la première niche"
+        },
+        {
           "id": "tunnel-niche-1",
           "type": "niche-de-tunnel",
           "modele": "tunnel-niche",
@@ -13397,6 +13416,7 @@
           "dehors": { "x": 362.5, "y": 50.5, "regard": 0 },
           "noeud": "portail",
           "largeur": 3,
+          "objet": "tunnel-sortie",
           "pourquoi": "la bouche du tunnel, sous l'arc du portail, dans l'axe des rails"
         },
         {
