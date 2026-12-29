@@ -255,16 +255,24 @@ function feastSteps(
   if (event === null) return { kind: 'ordinary' };
   if (!feastIsOn(world, content, event, place)) return { kind: 'resting', event };
   const scenes = content.places[place]?.scenes ?? {};
-  const awaited = (step: QuestStepDef): SceneDef | undefined => {
+  const seenStep = (step: QuestStepDef) => {
     const c = step.done.find((x) => x.type === 'scene_seen');
-    return c?.type === 'scene_seen' ? scenes[c.scene] : undefined;
+    return c?.type === 'scene_seen' ? c : undefined;
+  };
+  const awaited = (step: QuestStepDef): SceneDef | undefined => scenes[seenStep(step)?.scene ?? ''];
+  // Une clôture veut l'ouverture du même jour: manquée, elle ne se lancera plus cette année.
+  const lost = (step: QuestStepDef): boolean => {
+    const first = scenes[seenStep(step)?.since ?? ''];
+    if (first === undefined || sceneSeenOn(world, place, first.id) === world.common.day)
+      return false;
+    return !sceneStillToday(world, content, first);
   };
   const opening = line.chapters[0]?.steps[0];
   const scene = opening === undefined ? undefined : awaited(opening);
   const seen = scene === undefined || sceneSeenOn(world, place, scene.id) === world.common.day;
   const steps = activeSteps(line, world.progress.quests[line.id]?.passed ?? []).filter((step) => {
     const mine = awaited(step);
-    if (step.decision !== undefined && !seen) return false;
+    if ((step.decision !== undefined && !seen) || lost(step)) return false;
     return mine === undefined || sceneStillToday(world, content, mine);
   });
   const again =
