@@ -5,6 +5,7 @@ import type { DialogueDef, DialogueNode } from '../src/donnees/schemas/dialogue'
 import type { Condition } from '../src/donnees/schemas/regles';
 import type { PlayerIndex } from '../src/donnees/schemas/communs';
 import { exchanges, talkView } from '../src/simulation/dialogues/conversation';
+import { DIALOGUES } from '../src/simulation/dialogues/reglages';
 import { idleInput } from '../src/simulation/noyau/entrees';
 import { step as advance, type Sim } from '../src/simulation/noyau/pas';
 import { decisionOffer } from '../src/simulation/quetes/lecture';
@@ -97,6 +98,132 @@ describe('hygiène et échange sans page de plus', () => {
 
 const opening = (c: Condition): c is Extract<Condition, { type: 'remembered' }> =>
   c.type === 'remembered' && c.equals !== undefined && c.of === undefined;
+
+/** L'échange d'histoire se trouve derrière une simple réplique: aucune option pour prévenir. */
+const behindLine = dialogues.flatMap((dialogue) =>
+  Object.entries(dialogue.nodes).flatMap(([id, node]) =>
+    node.kind === 'line' &&
+    silent(dialogue, node.next).some(
+      (b) => exchanges(b.effects) && b.effects.some((e) => e.type === 'remember'),
+    )
+      ? [{ dialogue, id }]
+      : [],
+  ),
+);
+
+describe('hygiène et échange derrière une simple réplique (CG02)', () => {
+  /** Ce que le dialogue exige est vrai, rien de ce qu'il donne n'est encore pris; J1 est sale. */
+  function before(dialogue: DialogueDef, id: string): Sim {
+    const sim = atChoice(dialogue, id, 5);
+    const ctx = contextOf(sim);
+    const facts = (cs: readonly Condition[]): void => {
+      for (const c of cs) {
+        if (opening(c)) remember(ctx, c.key, c.equals ?? true, 'duo');
+        if (c.type === 'not' && 'key' in c.condition) forget(ctx, c.condition.key);
+        if (c.type === 'item_in_bag') giveItem(ctx, 0, c.item, c.count);
+      }
+    };
+    facts(dialogue.when);
+    // Derrière un embranchement, l'échange n'arrive que si son cas est vrai.
+    const at = dialogue.nodes[id];
+    const next = at?.kind === 'line' ? dialogue.nodes[at.next ?? ''] : undefined;
+    if (next?.kind === 'branch' && next.otherwise === null) facts(next.cases[0]?.when ?? []);
+    for (const node of Object.values(dialogue.nodes))
+      if (node.kind === 'effects')
+        for (const e of node.effects)
+          if (e.type === 'remember' && !dialogue.when.some((c) => 'key' in c && c.key === e.key))
+            forget(ctx, e.key);
+    giveItem(ctx, 0, 'constat-du-kepi', 1);
+    return sim;
+  }
+  const pockets = (sim: Sim): string =>
+    JSON.stringify(sim.world.players.map((p) => [p.toolbar, p.bag, p.money]));
+
+  it('le relevé des échanges sans option', () => {
+    expect(behindLine.map((b) => b.dialogue.id).sort()).toEqual([
+      'armand-clarinette',
+      'armand-secret-redactions',
+      'basile-outils-encore',
+      'bruit-ambroise-dementi',
+      'bruit-firmin-constat',
+      'bruit-honorine-dementi',
+      'firmin-radis-merci',
+      'firmin-radis-sinon-pommes',
+      'margot-legumes',
+      'odette-graines-encore',
+    ]);
+  });
+
+  for (const { dialogue, id } of behindLine)
+    it(`${dialogue.id}: rien ne change de main, et l’habitant dit où se laver`, () => {
+      const sim = before(dialogue, id);
+      const held = pockets(sim);
+      expect(act(sim, 0, { type: 'talk_next' })).toContainEqual(
+        expect.objectContaining({ type: 'refused', player: 0, reason: 'too-dirty' }),
+      );
+      expect(pockets(sim)).toBe(held);
+      expect(talkView(content, sim.world, 0)?.text).toMatch(/pompe/i);
+      act(sim, 0, { type: 'talk_next' });
+      expect(sim.world.players[0].talk).toBeNull();
+      // Lavé, le même échange se fait.
+      const clean = before(dialogue, id);
+      clean.world.players[0].needs.hygiene = 90;
+      act(clean, 0);
+      act(clean, 0, { type: 'talk_next' });
+      expect(clean.world.players[0].talk?.node).not.toBe(DIALOGUES.tooDirty.node);
+      expect(pockets(clean)).not.toBe(held);
+    });
+
+  it('chaque habitant qui échange dit où se laver', () => {
+    const speakers = new Set(
+      dialogues
+        .filter((d) =>
+          Object.values(d.nodes).some((n) => n.kind === 'effects' && exchanges(n.effects)),
+        )
+        .map((d) => d.villager),
+    );
+    for (const who of speakers) {
+      const line = dialogues.find((d) => d.id === `${who}-hygiene`);
+      const first = line?.nodes[line.start];
+      expect(first?.kind === 'line' ? first.text : who, who).toMatch(/pompe/i);
+    }
+  });
+
+  it.each([
+    ['bruit-firmin-constat', 'n1', undefined],
+    ['odette-souper', 'choix', 'merci'],
+    ['odette-graines', undefined, undefined],
+  ] as const)(
+    '%s déjà pris par l’autre: le second, sale, n’est pas envoyé se laver',
+    (id, at, pick) => {
+      const dialogue = dialogues.find((d) => d.id === id);
+      if (dialogue === undefined) throw new Error(id);
+      const choice = Object.entries(dialogue.nodes).find(
+        ([, n]) =>
+          n.kind === 'choice' && n.options.some((o) => silent(dialogue, o.next).length > 0),
+      );
+      const node = at ?? choice?.[0] ?? '';
+      const sim = before(dialogue, node);
+      // J2, propre, passe le premier.
+      sim.world.players[0].talk = null;
+      sim.world.players[1].talk = { villager: dialogue.villager, dialogue: id, node };
+      const options = talkView(content, sim.world, 1)?.options ?? [];
+      const option = pick ?? options[0]?.id;
+      const intent =
+        option === undefined
+          ? ({ type: 'talk_next' } as const)
+          : ({ type: 'talk_choose', option } as const);
+      act(sim, 1, intent);
+      sim.world.players[0].talk = { villager: dialogue.villager, dialogue: id, node };
+      expect(talkView(content, sim.world, 0)?.options.map((o) => o.fails) ?? []).not.toContain(
+        'hygiene',
+      );
+      expect(act(sim, 0, intent)).not.toContainEqual(
+        expect.objectContaining({ reason: 'too-dirty' }),
+      );
+    },
+  );
+});
 
 describe('réponse au second', () => {
   /** Les deux devant la même page, puis le même geste au même pas. */
