@@ -101,10 +101,17 @@ export function dueDayOf(look: Look, place: string): number | null {
   return null;
 }
 
-/** L'événement du guichet est-il en cours dans ce lieu, et qui reçoit pas encore appelé à sa rame ? */
-export function deskOpen(look: Look, place: string): boolean {
+/** L'événement du guichet est-il en cours dans ce lieu ? (Le courrier arrive, duo présent ou non.) */
+export function deskEventNow(look: Look, place: string): boolean {
   const event = deskEventOn(look, place, look.world.common.day);
-  if (event === null || !inHours(event.hours, look.world.minutes)) return false;
+  return event !== null && inHours(event.hours, look.world.minutes);
+}
+
+/** Et qui reçoit n'est pas encore appelé à sa rame: il prend la commande. */
+export function deskOpen(look: Look, place: string): boolean {
+  if (!deskEventNow(look, place)) return false;
+  // Son départ se lit avec les événements du lieu courant: d'ailleurs, seul le calendrier compte.
+  if (look.world.common.place !== place) return true;
   const receiver = ordersOf(look.content, place)?.desk.receiver;
   const def = look.content.places[place]?.villagers.find((v) => v.id === receiver);
   return def === undefined || !mustLeave(look, def);

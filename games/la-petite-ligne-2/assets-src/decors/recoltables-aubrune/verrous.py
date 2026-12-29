@@ -703,13 +703,14 @@ def _passerelle_planchee(s: Atelier, ctx, g):
 
 # ====================================================================== N19: le portillon de la berge du moulin
 def _portillon_moulin(s: Atelier, ctx, g, ouvert):
-    """Portillon de la berge du moulin, entre le mur du moulin et le bout de la haie: un seul vantail
-    de planches grises de 1,2 m (celui du portail de la cour, `_vantail_plein`, d'1,07 m de haut)
+    """Portillon de la berge du moulin, entre le mur du moulin et le bout de la haie: deux vantaux de
+    planches grises de 0,58 m (ceux du portail de la cour, `_vantail_plein`, d'1,07 m de haut)
     entre deux piliers de moellons de 0,3 m et 1,45 m: 1,8 m de piliers à piliers, flanqués de murets bas jusqu'aux 3 m de l'emprise, contre 4 m pour le portail
     de la cour (le même modèle posé dans 2,4 m de passage faisait traverser la haie, revue 7 N19).
     Même famille de matériaux que `gate-padlocked`: moellon clair, bois gris, fer et laiton. Fermé
-    d'une chaîne et d'un cadenas côté +z, du piton du pilier de droite au vantail. Ouvert: rabattu
-    vers -z (le pré, côté berge), contre le pilier de gauche; la chaîne pend au pilier de droite."""
+    d'une chaîne et d'un cadenas côté +z, d'un vantail à l'autre. Ouvert: chacun rabattu vers -z (le
+    pré, côté berge) contre son pilier, dans l'épaisseur de la case que les murets arrêtent: rien de
+    plein ne dépasse là où l'on marche; la chaîne pend au pilier de droite."""
     pierre = ctx.tons("pierre_claire")
     fer = ctx.un("fer")
     laiton = ctx.un("laiton")
@@ -721,12 +722,16 @@ def _portillon_moulin(s: Atelier, ctx, g, ouvert):
         # d'un mètre à côté du portillon, que la collision bloquait, est fermé.
         x0, x1 = sorted((sgn * (xp + cote / 2), sgn * 1.5))
         boite(s, x0, x1, 0.0, 0.9, -cote / 2, cote / 2, "moellon", pierre[sgn > 0], tremble=0.0, dessus=ctx.un("pierre_dessus"))
-    with _ouvre(s, -1, charniere, ouvert, -1, 0.025):
-        _vantail_plein(s, ctx, -1, 2 * charniere - 0.01, 0.08, 1.15)
+    # Les gonds sont au ras de la face +z du pilier: le vantail ouvert (0,58 m) finit à z -0,46.
+    zg = 0.12
+    for sgn in (-1, 1):
+        with s.groupe(at(0.0, 0.0, zg)):
+            with _ouvre(s, sgn, charniere, ouvert, -1, 0.025):
+                _vantail_plein(s, ctx, sgn, charniere - 0.02, 0.08, 1.15)
     if not ouvert:
-        haut = _cadenas(s, 0.42, 0.8, 0.085, laiton, fer)
-        _chaine(s, [(charniere - 0.004, 0.98, 0.03), (0.52, 0.92, 0.06), haut], fer)
-        _chaine(s, [haut, (0.38, 0.93, 0.07), (0.34, 0.95, 0.058)], fer)
+        haut = _cadenas(s, 0.1, 0.8, zg + 0.085, laiton, fer)
+        for c in (-1, 1):
+            _chaine(s, [(c * 0.06, 0.98, zg + 0.045), (c * 0.08, 0.92, zg + 0.07), haut], fer)
     else:
         _chaine(s, [(charniere - 0.004, 0.98, 0.03), (charniere - 0.014, 0.82, 0.035), (charniere - 0.014, 0.66, 0.035)], fer)
         _cadenas(s, charniere - 0.014, 0.58, 0.035, laiton, fer, ouvert=True)

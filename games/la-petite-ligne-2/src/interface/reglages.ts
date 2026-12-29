@@ -42,6 +42,8 @@ export interface UiTuning {
   };
   /** Message court sous la bulle (refus) et avis en haut à droite (ms). */
   readonly refusalMs: number;
+  /** Au-delà de tant de signes, un refus est une phrase à lire. */
+  readonly refusalGlance: number;
   /** Bulle d'action éteinte puis rallumée, quand un appui s'est perdu (ms). */
   readonly blinkMs: number;
   readonly noticeMs: number;
@@ -68,8 +70,8 @@ export interface UiTuning {
   /** Temps passé sur un récit du carnet pour qu'il compte comme relu (ms). */
   readonly storyReadMs: number;
   /**
-   * Après un avis « À relire », temps (ms) où la touche du carnet mène à la suite annoncée. Il court
-   * avec celui des avis (`temps-avis.ts`).
+   * Après un avis « À relire », temps (ms) où la touche du carnet mène encore à la suite annoncée. Il
+   * commence quand l'avis est lu, et ne s'arrête qu'en pause.
    */
   readonly storyOpenMs: number;
   /** Jours de jeu, aujourd'hui compris, dont les récits manqués comptent sur l'onglet Quêtes. */
@@ -137,6 +139,7 @@ export const UI_TUNING: UiTuning = {
   decisionHintMs: 1600,
   worksiteFeel: { almostS: 5, littleS: 20, whileS: 60 },
   refusalMs: 1600,
+  refusalGlance: 40,
   blinkMs: 240,
   noticeMs: 4000,
   stepLine: {
@@ -170,6 +173,14 @@ export const UI_TUNING: UiTuning = {
   archiveDeskPx: { width: 1536, height: 864 },
   requestBubble: { height: 2.1, range: 14, stackGap: 16 },
 };
+
+/** Un refus court se lit d'un coup d'œil; une phrase entière (une fiche) reste le temps de se lire. */
+export function refusalTime(length: number): number {
+  const { baseMs, perCharMs, maxMs } = UI_TUNING.stepLine;
+  return length <= UI_TUNING.refusalGlance
+    ? UI_TUNING.refusalMs
+    : Math.min(maxMs, baseMs + length * perCharMs);
+}
 
 /** Temps de lecture en plus de `noticeMs` pour un avis de cette longueur (signes). */
 export function readingExtraMs(length: number): number {

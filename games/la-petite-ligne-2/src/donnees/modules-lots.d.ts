@@ -8,6 +8,14 @@ declare module 'virtual:lots/lieux' {
   const lots: Readonly<Record<string, PlaceLotSource>>;
   export default lots;
 }
+/** Pour les outils seulement: ce que `donnees/` ne garde pas d'un lieu à lots (`outils/lieu/entiers.ts`). */
+declare module 'virtual:lots/entiers' {
+  const entiers: {
+    readonly fichiers: Readonly<Record<string, unknown>>;
+    readonly manques: Readonly<Record<string, string>>;
+  };
+  export default entiers;
+}
 declare module 'virtual:lots/fiches' {
   const files: Readonly<Record<string, unknown>>;
   export default files;

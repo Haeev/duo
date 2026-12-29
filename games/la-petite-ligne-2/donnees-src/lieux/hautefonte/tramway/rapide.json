@@ -116,12 +116,15 @@
       "towards": {
         "arcades": [
           "Direct. Pas d'arrêt. Pas de bavardage.",
-          "Pont. Dévers. Accrochez-vous avant, pas pendant.",
+          {
+            "text": "Pont. Dévers. Accrochez-vous avant, pas pendant.",
+            "scenery": "pont"
+          },
           "Huit minutes. Je ne les arrondis pas."
         ],
         "gare": [
-          "Retour. Même pont. Sens inverse.",
           "Gare dans huit minutes. Sept si vous cessez de me le demander.",
+          "Retour. Même pont. Sens inverse.",
           "Regardez devant. C'est là que nous allons."
         ]
       },

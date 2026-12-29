@@ -70,9 +70,31 @@ export const LieuSchema = v.strictObject({
 
 // ---- dehors/zones.json
 
+const memePoint = (p: readonly [number, number], q: readonly [number, number]): boolean =>
+  p[0] === q[0] && p[1] === q[1];
+
+const ZoneSchema = v.pipe(
+  v.strictObject({
+    nom: Texte,
+    acte: Int,
+    couleur: Texte,
+    poly: v.array(Pt),
+    /** Raison d'un bout du contour, du sommet `de` au sommet `a` en suivant `poly`, s'il surprend. */
+    contours: v.exactOptional(v.array(v.strictObject({ de: Pt, a: Pt, pourquoi: Pourquoi }))),
+  }),
+  v.check(
+    ({ poly, contours = [] }) =>
+      contours.every(
+        ({ de, a }) =>
+          !memePoint(de, a) && [de, a].every((bout) => poly.some((p) => memePoint(p, bout))),
+      ),
+    'contours: « de » et « a » sont deux sommets différents de « poly »',
+  ),
+);
+
 export const ZonesSchema = v.strictObject({
   schema: Version,
-  zones: v.record(Id, v.strictObject({ nom: Texte, acte: Int, couleur: Texte, poly: v.array(Pt) })),
+  zones: v.record(Id, ZoneSchema),
   /** Habillage des lisières: ce qui se voit là où une zone s'arrête (jamais un mur nu). */
   bordures: v.strictObject({
     /** Les habillages possibles, chacun avec son pourquoi. */

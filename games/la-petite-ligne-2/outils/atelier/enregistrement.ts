@@ -456,9 +456,12 @@ export async function enregistrerOperations(
     const planDir = path.relative(paquet, dossier);
     for (const chemin of ecrirePlan(dossier, apres, aEcrire))
       source.push(path.join(planDir, chemin).split(path.sep).join('/'));
-    fabriques = livrer(traduction.lieu, paquet, fabrication.fichiers, true)
-      .filter((c) => c.etat !== 'inchangé')
-      .map((c) => `donnees/lieux/${traduction.lieu}/${c.chemin}`);
+    const { changements, entiers } = livrer(traduction.lieu, paquet, fabrication.fichiers, true);
+    const chemins = (liste: typeof changements, racine: string): string[] =>
+      liste.flatMap((c) =>
+        c.etat === 'inchangé' ? [] : [`${racine}/lieux/${traduction.lieu}/${c.chemin}`],
+      );
+    fabriques = [...chemins(changements, 'donnees'), ...chemins(entiers, '.atelier')];
   }
   const logements: string[] = [];
   for (const [fichier, texte] of textes) {

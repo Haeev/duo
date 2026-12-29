@@ -54,10 +54,15 @@ function alerterCoherence(lieu: string): void {
 
 /** Affiche le relevé de la fabrication et rend le nombre de fichiers qui changent. */
 function relever(lieu: string, resultat: ResultatLieu, verifier: boolean): number {
-  const { fabrication, changements, ms } = resultat;
+  const { fabrication, changements, entiers, avis, ms } = resultat;
   const changes = changements.filter((c) => c.etat !== 'inchangé');
   for (const c of changes)
     dire(`${verifier ? 'changerait' : 'écrit'} (${c.etat}): donnees/lieux/${lieu}/${c.chemin}`);
+  // La copie entière du studio: un lieu à lots n'a pas ses « pourquoi » ni ses pièces dans donnees/.
+  const copies = entiers.filter((c) => c.etat !== 'inchangé');
+  for (const c of copies)
+    dire(`${verifier ? 'changerait' : 'écrit'} (${c.etat}): .atelier/lieux/${lieu}/${c.chemin}`);
+  if (avis !== null) dire(avis);
   const { rapport, durees } = fabrication;
   if (rapport.deplaces.length > 0)
     dire(`points déplacés d'une case pleine vers une case libre: ${rapport.deplaces.join(', ')}`);
@@ -71,7 +76,7 @@ function relever(lieu: string, resultat: ResultatLieu, verifier: boolean): numbe
   dire(
     `${lieu}: ${changements.length} fichiers fabriqués, ${changes.length} ${verifier ? 'à réécrire' : 'réécrits'}, ${rapport.erreurs.length} erreur(s), en ${ms} ms (${etapes})`,
   );
-  return changes.length;
+  return changes.length + copies.length;
 }
 
 async function main(args: readonly string[]): Promise<number> {

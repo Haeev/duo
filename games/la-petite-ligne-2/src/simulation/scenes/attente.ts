@@ -48,7 +48,7 @@ export function isThere(look: Place, run: RoleHolder, part: Part): boolean | nul
 }
 
 /** Parties de cette attente dont le joueur est déjà à son rendez-vous. */
-export function peopleThere(look: Look, run: RoleHolder, beat: AwaitBeat): number {
+export function peopleThere(look: Place, run: RoleHolder, beat: AwaitBeat): number {
   return beat.parts.filter((part) => isThere(look, run, part) === true).length;
 }
 
@@ -253,10 +253,24 @@ function canMiss(def: SceneDef, run: Pick<SceneRun, 'beat'>): boolean {
   return somewhere === true && !def.beats.slice(0, run.beat).some((b) => b.do === 'effects');
 }
 
-/** La scène ne tient plus que par ceux qui essaient, ou presque: la carte les prévient. */
-export function lastCall(look: Place, def: SceneDef, run: Pick<SceneRun, 'beat'>): boolean {
-  if (!canMiss(def, run)) return false;
-  return minutesLate(look, def) > SCENE_WAITING.onStageMinutes - SCENE_WAITING.warningMinutes;
+/**
+ * La scène va s'arrêter: la carte prévient `warningMinutes` avant, selon où sont les joueurs. Sur
+ * place (`stay`), ils finissent; encore dans le secteur ou partis (`back`), ils reviennent.
+ */
+export function lastCall(
+  look: Place,
+  def: SceneDef,
+  run: Pick<SceneRun, 'id' | 'place' | 'beat' | 'roleA'>,
+): 'stay' | 'back' | null {
+  const beat = awaitOf(def, run);
+  if (beat === null || !canMiss(def, run)) return null;
+  const { onStageMinutes, nearbyMinutes, warningMinutes } = SCENE_WAITING;
+  const here =
+    peopleThere(look, run, beat) > 0 || ([0, 1] as const).some((p) => onStage(look, def, run, p));
+  const nearby = ([0, 1] as const).some((p) => whereItBegan(look, def, p));
+  const limit = here ? onStageMinutes : nearby ? nearbyMinutes : 0;
+  if (minutesLate(look, def) <= Math.max(0, limit - warningMinutes)) return null;
+  return here ? 'stay' : 'back';
 }
 
 /** Pourquoi une scène s'abandonne: plus personne n'y est, ou le geste n'est toujours pas fait. */

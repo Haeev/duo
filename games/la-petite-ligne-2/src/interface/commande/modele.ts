@@ -9,6 +9,7 @@ import type { ReadonlyWorld } from '../../etat/monde';
 import {
   atDesk,
   availableFor,
+  deskEventNow,
   deskOpen,
   lettersIn,
   orderView,
@@ -140,8 +141,7 @@ export function orderScreenModel(
             ? 'nothing'
             : 'open';
   const receiver = orders.desk.receiver;
-  const receiverName =
-    content.places[place]?.villagers.find((v) => v.id === receiver)?.name ?? receiver;
+  const receiverName = nameOf(content, place, receiver);
   return {
     receiver,
     receiverName,
@@ -161,6 +161,10 @@ export function orderScreenModel(
   };
 }
 
+function nameOf(content: Content, place: string, villager: string): string {
+  return content.places[place]?.villagers.find((v) => v.id === villager)?.name ?? villager;
+}
+
 /** La ligne du carnet (onglet Quêtes): ce qui est demandé et le courrier qui attend. */
 export function orderReminder(
   content: Content,
@@ -169,7 +173,9 @@ export function orderReminder(
 ): { head: string; body: string } | null {
   const view = orderView(content, world, place);
   if (view === null) return null;
-  const open = view.due === world.common.day && deskOpen({ content, world }, place);
+  const look = { content, world };
+  const today = view.due === world.common.day && deskEventNow(look, place);
+  const receiver = ordersOf(content, place)?.desk.receiver ?? '';
   const parts = view.lines.map((line) => {
     const name = content.items[line.item]?.name ?? line.item;
     const left = line.asked - line.delivered;
@@ -180,7 +186,11 @@ export function orderReminder(
   const waiting = lettersIn(content, world, place, ORDERS.mailWaiting).length;
   if (waiting > 0) parts.push(fill(T.carnet.mail, { n: waiting }));
   return {
-    head: open ? T.carnet.headToday : fill(T.carnet.head, { jour: view.due }),
+    head: !today
+      ? fill(T.carnet.head, { jour: view.due })
+      : deskOpen(look, place)
+        ? T.carnet.headToday
+        : fill(T.carnet.headLate, { nom: nameOf(content, place, receiver) }),
     body: parts.length === 0 ? T.empty : `${parts.join(', ')}.`,
   };
 }

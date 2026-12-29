@@ -10,6 +10,8 @@ Outils A1, A2 et A3 de `docs/production/atelier.md`. Une commande, une image du 
 | Édition (A3) | `src/atelier/relations.ts`, `places.ts`; `outils/atelier/enregistrement.ts`, `controle.ts` | placement par relations, places possibles, écriture dans la source, contrôle de cohérence |
 | Essai        | `outils/atelier/essai.ts`                                                                  | `pnpm atelier:essai`: bout en bout, une minute environ                                    |
 
+**Lieu à lots** (un `lot.json` dans `donnees-src/lieux/<lieu>/`, comme Hautefonte): `donnees/` n'a de son plan, de sa carte et de ses pièces que ce que le jeu lit. L'Atelier lit les textes entiers (pièces nommées, « pourquoi ») dans `.atelier/lieux/<lieu>/`, écrits par `pnpm lieu <lieu>`. Si cette copie manque ou ne va plus avec le plan, l'Atelier refuse d'ouvrir ce lieu et dit quoi lancer; les autres lieux s'ouvrent. Relancer aussi `pnpm lieu <lieu>` après l'ajout d'un `lot.json`.
+
 ## Commandes
 
 `pnpm atelier aide` donne la liste complète. L'essentiel:

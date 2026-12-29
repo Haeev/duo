@@ -4,6 +4,7 @@
  * l'invité calculent la même image. La ville est une suite de morceaux de 16 m tirée une fois au
  * début du tronçon; la rame n'est qu'une distance parcourue sur cette suite.
  */
+import type { RideCast } from './equipage';
 import type { Scenery } from '../../donnees/schemas/tramway';
 import { RIDE_SETTINGS, type RideSettings } from './voyage-reglages';
 
@@ -24,6 +25,8 @@ export interface RideMoment {
   stopName: string;
   seed: number;
   aboard: readonly [boolean, boolean];
+  /** Qui est à bord avec eux; absent: la scène garde les siens (démonstration, tests). */
+  cast?: RideCast;
 }
 
 /** Hasard figé (même ville chez les deux joueurs, sans `Math.random`). */

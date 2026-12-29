@@ -167,7 +167,7 @@ describe('les rames visibles', () => {
   });
 
   it('ne traverse rien: ni meuble, ni bâtiment (hors des portails), ni une autre rame', () => {
-    const half = 1.15;
+    const half = 1.22;
     const solids = place.map.objects.flatMap((o) => {
       // La grille du portail est posée sous les rails: la rame roule dessus, exprès.
       if (o.id === 'ville-portail-grille') return [];
@@ -180,7 +180,15 @@ describe('les rames visibles', () => {
       return [{ id: o.id, x0: o.x - w / 2, x1: o.x + w / 2, y0: o.y - d / 2, y1: o.y + d / 2 }];
     });
     // La halle du dépôt continue vers l'est sous un second bâtiment: la rame y dort en entier.
-    const portals = new Set(['rampe-tram', 'depot-trams', 'suite-depot-trams-e']);
+    const portals = new Set([
+      'rampe-tram',
+      'depot-trams',
+      'suite-depot-trams-e',
+      'depot-trams-2',
+      'suite-depot-trams-2-e',
+      'depot-trams-3',
+      'suite-depot-trams-3-e',
+    ]);
     for (const [id, b] of Object.entries(place.map.buildings ?? {}))
       if (!portals.has(id))
         solids.push({
@@ -818,7 +826,7 @@ describe('un trajet', () => {
       const { x, y } = sim.world.players[0].body;
       for (const rame of ramesNow(sim, place))
         for (const car of rame.vehicles)
-          expect(Math.abs(x - car.x) > 1.15 || Math.abs(y - car.y) > 3.3).toBe(true);
+          expect(Math.abs(x - car.x) > 1.22 || Math.abs(y - car.y) > 3.3).toBe(true);
     }
   });
 });
@@ -857,9 +865,10 @@ describe('les rendez-vous', () => {
       const tower = place.map.points['horloge-tour'];
       if (tower === undefined) throw new Error('point « horloge-tour » absent');
       put(sim, other, tower.x, tower.y, -Math.PI / 2);
-      const early = until(sim, h(16, 46.8));
+      // Tant que la rame est à quai, on peut redescendre: rien n'est joué.
+      const early = until(sim, h(16, 47.9));
       expect(early.some((e) => e.type === 'rendezvous_met')).toBe(false);
-      const events = until(sim, h(16, 47.5));
+      const events = until(sim, h(16, 48.5));
       expect(events).toContainEqual({ type: 'rendezvous_met', id: 'neuf-secondes' });
       expect(done(sim)).toBe('fait');
       expect(meetingsOf(sim, 0)).toEqual([]);

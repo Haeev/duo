@@ -280,7 +280,7 @@
         },
         {
           "id": "visas-restants",
-          "objective": "Trois visas restent à obtenir, hors de la Gare. Sans visa du quartier, la Ceinture passe, mais on n'y descend pas.",
+          "objective": "Trois visas restent à obtenir. Un badge provisoire ne descend encore qu'à la Gare.",
           "target": null,
           "coming": true,
           "done": [

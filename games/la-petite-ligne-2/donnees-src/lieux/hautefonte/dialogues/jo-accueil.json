@@ -24,14 +24,14 @@
     "c": {
       "kind": "line",
       "speaker": "jo",
-      "text": "La Ceinture fait le tour, et moi avec. Un badge sans visa, c'est la règle: pour vous, les portes s'ouvrent à la Gare.",
+      "text": "La Ceinture fait le tour de la ville en quarante minutes. Le ticket, c'est cinquante centimes, au kiosque ou à bord.",
       "emote": null,
       "next": "d"
     },
     "d": {
       "kind": "line",
       "speaker": "jo",
-      "text": "Port, Arcades, Hauteurs: vous les verrez par la vitre. Pour y descendre, il faut le visa du quartier.",
+      "text": "Port, Arcades, Hauteurs: sans badge validé, la Compagnie ne vous y laisse pas descendre. La vitre, elle, est permise.",
       "emote": null,
       "next": "e"
     },

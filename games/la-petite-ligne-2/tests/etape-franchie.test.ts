@@ -107,6 +107,28 @@ function factOf(quest: string, step: string): string {
   return steps.find((s) => s.id === step)?.doneText ?? '?';
 }
 
+/** Le même contenu, sans aucun texte d'étape finie à Aubrune. */
+function withoutDoneText(from: Content): Content {
+  const place = placeOf(from);
+  const quests = Object.fromEntries(
+    Object.entries(place.quests).map(([id, q]) => [
+      id,
+      {
+        ...q,
+        chapters: q.chapters.map((c) => ({
+          ...c,
+          steps: c.steps.map((s) => {
+            const step = { ...s };
+            Reflect.deleteProperty(step, 'doneText');
+            return step;
+          }),
+        })),
+      },
+    ]),
+  );
+  return { ...from, places: { ...from.places, [AUBRUNE]: { ...place, quests } } };
+}
+
 function doneBy(by: PlayerIndex, quest: string, step: string) {
   return { type: 'quest_step_done', quest, step, by } as const;
 }
@@ -147,8 +169,9 @@ describe('ligne « Étape franchie »', () => {
       expect(other.notice()).toBe(
         `À relire au carnet (C), dans « ${placeOf(content).quests[QUEST]?.title ?? '?'} » : ${factOf(QUEST, STEP)}`,
       );
-      expect(screens[speaker].notice()).not.toContain('Étape franchie');
-      expect(other.notice(12)).not.toContain('Étape franchie');
+      const said = factOf(QUEST, STEP);
+      expect(screens[speaker].notice()).not.toContain(said);
+      expect(other.notice(12)).not.toContain(said);
     });
 
   it('branchée dans l’interface: la recette puis chaque étape se lisent, une par une (CJ02, CJ03)', async () => {
@@ -457,6 +480,58 @@ describe('ligne « Étape franchie »', () => {
     expect(read('Honorine Valade')).toContain(`${who} a parlé à Honorine Valade.`);
     expect(read('Le Contrôleur')).toContain(`${who} a parlé au Contrôleur.`);
     expect(read('La cheffe de gare')).toContain(`${who} a parlé à la cheffe de gare.`);
+  });
+
+  it('étape franchie autrement qu’en parlant: l’avis ne dit pas « a parlé à » (CT01)', () => {
+    const sim = afterStory(content, []);
+    // Ada a écouté Berthe, puis ouvert la vanne du moulin au bout de l'Île.
+    remember(contextOf(sim), 'entendu.aubrune.berthe-vanne.j0', 1, 0);
+    const read = (quest: string, step: string): string =>
+      plain(stepLine(sim.world, bare, 1, doneBy(0, quest, step))?.text ?? '');
+    // Sans `doneText`, qu'une donnée peut recevoir un jour: c'est le repli qu'on éprouve.
+    const bare = withoutDoneText(content);
+    const title = placeOf(content).quests['ceux-qui-partent']?.title ?? '?';
+    expect(read('ceux-qui-partent', 'moulin')).toBe(
+      `Étape franchie dans « ${title} ». À relire au carnet (C).`,
+    );
+    // Aucune étape d'Aubrune conclue par un lieu, une remise ou un geste ne dit « a parlé ».
+    for (const d of placeOf(content).dialogues)
+      remember(contextOf(sim), heardKey(AUBRUNE, d, 0), 1, 0);
+    let others = 0;
+    for (const quest of Object.values(placeOf(content).quests))
+      for (const s of quest.chapters.flatMap((c) => c.steps)) {
+        if (!s.done.some((c) => ['reach', 'deliver', 'sown', 'harvested'].includes(c.type)))
+          continue;
+        others += 1;
+        expect(read(quest.id, s.id), `${quest.id}/${s.id}`).not.toContain('a parlé');
+      }
+    expect(others).toBeGreaterThan(25);
+  });
+
+  it('sans texte d’étape finie ni rien à relire: la suite, puis qui a parlé à qui (CT06)', () => {
+    const sim = afterStory(content, []);
+    const quest = placeOf(content).quests['le-train-de-5h12'];
+    const step = quest?.chapters
+      .flatMap((c) => c.steps)
+      .find((s) => s.done.some((c) => c.type === 'talked' && c.dialogue.startsWith('firmin')));
+    if (quest === undefined || step === undefined) throw new Error('étape');
+    const event = doneBy(0, quest.id, step.id);
+    expect(plain(stepLine(sim.world, withoutDoneText(content), 1, event)?.text ?? '')).toBe(
+      `Étape franchie dans « ${quest.title} » : ${sim.world.players[0].name} a parlé à Firmin Lacombe.`,
+    );
+    // Avec son texte, c'est le fait qui se lit.
+    expect(plain(stepLine(sim.world, content, 1, event)?.text ?? '')).toBe(
+      `Étape franchie : ${step.doneText ?? '?'}`,
+    );
+  });
+
+  it('plusieurs conversations: l’avis et D prennent celle qui a conclu l’étape (CT02)', () => {
+    const sim = afterStory(content, []);
+    // Une truite de secours chez Achille, remise ensuite à Colette.
+    for (const id of ['achille-truite-secours', 'colette-truite-merci'])
+      remember(contextOf(sim), `entendu.aubrune.${id}.j0`, 1, 0);
+    const line = stepLine(sim.world, content, 1, doneBy(0, 'la-guerre-de-la-soupe', 'truite'));
+    expect(line?.stories.map((s) => s.id)).toEqual(['colette-truite-merci']);
   });
 
   it('un texte d’étape finie trop long perd le nom de la suite, jamais le fait (CQ08)', () => {

@@ -10,6 +10,7 @@ import type { Intent } from '../../simulation/noyau/entrees';
 import type { GameEvent } from '../../simulation/noyau/evenements';
 import type { StepLine } from '../etape-franchie';
 import { UI_TUNING } from '../reglages';
+import { noticeTime } from '../temps-avis';
 import type { TabDeps } from './onglet';
 import type { StoryReader } from './recits';
 import type * as Recits from './recits-lot';
@@ -122,6 +123,9 @@ export function createStepLines(content: Content, options: StepLinesOptions): St
   let ready: { readonly event: StepDone; readonly at: number }[] = [];
   let given = false;
   let last: { readonly world: ReadonlyWorld; readonly me: PlayerIndex } | null = null;
+  let begun = false;
+  /** Lignes parues et pas encore lues, avec les récits qu'elles annoncent. */
+  let shown: { readonly text: unknown; readonly stories: StepLine['stories'] }[] = [];
 
   function next(lines: Lot): ReadyLine {
     let taken: readonly StepDone[] | null = null;
@@ -148,23 +152,27 @@ export function createStepLines(content: Content, options: StepLinesOptions): St
         notebookKey(),
       );
     };
-    return {
+    const made: ReadyLine = {
       text() {
         const line = write();
         // Elle revient à l'écran: si le carnet s'est ouvert grâce à elle, ou si tout est relu, elle a
-        // servi. Seulement vieillie, elle n'a pas été lue: elle revient, et son délai repart, car
-        // tant que « (C) » est écrit, la touche doit y mener.
+        // servi. Sinon elle n'a pas été lue: elle revient, et tant que « (C) » est écrit, la touche y
+        // mène.
         const stories = (line?.stories ?? []).filter(
           (s) => told === null || lines.stillAnnounced(s),
         );
         if (told !== null && told.length > 0 && stories.length === 0) return '';
-        told ??= stories;
+        if (told === null) {
+          told = stories;
+          if (told.length > 0) shown.push({ text: made.text, stories: told });
+        }
         // La première suite de la ligne en dernier: c'est elle que le carnet ouvre.
         for (const story of stories.reverse()) lines.announceStory(story);
         return line?.text ?? '';
       },
       extraMs: () => write()?.extraMs ?? 0,
     };
+    return made;
   }
 
   return {
@@ -178,6 +186,11 @@ export function createStepLines(content: Content, options: StepLinesOptions): St
         lot.load();
         return null;
       }
+      if (!begun) lines.forgetAnnounced();
+      begun = true;
+      // La ligne a cédé la place: elle est lue, et le délai de la touche commence.
+      for (const s of shown) if (noticeTime.current !== s.text) lines.startStoryDelay(s.stories);
+      shown = shown.filter((s) => noticeTime.current === s.text);
       for (const event of waiting.splice(0)) {
         if (world.progress.quests[event.quest]?.passed?.includes(event.step) !== true)
           waiting.push(event);

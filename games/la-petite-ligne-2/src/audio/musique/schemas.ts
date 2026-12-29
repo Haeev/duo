@@ -40,7 +40,7 @@ export const JingleSchema = v.strictObject({
 /** Conditions d'une règle: chaque champ présent doit convenir, une liste convient si elle contient la valeur. */
 export const WhenSchema = v.strictObject({
   places: v.exactOptional(v.array(IdSchema)),
-  /** Zones du lieu (rivière, voie...), fournies par l'hôte (`zoneAt`). */
+  /** Zone où se tient le joueur de cette machine, du nom donné par `zones` de la table. */
   zones: v.exactOptional(v.array(IdSchema)),
   bands: v.exactOptional(v.array(IdSchema)),
   weathers: v.exactOptional(v.array(v.picklist(WEATHERS))),
@@ -112,6 +112,8 @@ export const MusicTableSchema = v.strictObject({
     listenFadeSeconds: v.exactOptional(v.pipe(FiniteSchema, v.minValue(0.1), v.maxValue(4))),
     /** Après un thème d'arrivée, la musique attend ce délai (s). */
     arrivalHoldSeconds: v.pipe(FiniteSchema, v.minValue(0), v.maxValue(30)),
+    /** Temps (s) passé hors d'une zone avant que la musique en change. */
+    zoneHoldSeconds: v.pipe(FiniteSchema, v.minValue(0), v.maxValue(30)),
     /** Délai minimal (s) entre deux lectures du même jingle. */
     jingleCooldownSeconds: v.pipe(FiniteSchema, v.minValue(0), v.maxValue(20)),
     /** Les gestes de l'autre joueur: jingle un peu plus bas (dB). */
@@ -121,6 +123,11 @@ export const MusicTableSchema = v.strictObject({
     /** Période de réévaluation du contexte (s). */
     tickSeconds: v.pipe(FiniteSchema, v.minValue(0.05), v.maxValue(5)),
   }),
+  /**
+   * Zones de la carte qui comptent pour la musique, par lieu: identifiant de la carte (`r`) vers
+   * le nom que lisent les règles (`riviere`). Une zone absente d'ici ne change rien.
+   */
+  zones: v.record(IdSchema, v.record(IdSchema, IdSchema)),
   /** Tranches horaires (heure de jeu de, à; peut passer minuit), la première qui convient. */
   bands: v.record(IdSchema, v.tuple([Hour, Hour])),
   tracks: v.record(IdSchema, TrackSchema),
@@ -135,7 +142,10 @@ export const MusicTableSchema = v.strictObject({
   defaults: v.strictObject({
     /** Volume de la musique réglé par le joueur (0 à 1), séparé de tout le reste. */
     music: v.pipe(FiniteSchema, v.minValue(0), v.maxValue(1)),
-    /** Niveau de jeu de la musique sous les effets (dB). */
+    /**
+     * Niveau de jeu de la musique sous les effets (dB), avant le volume général: à son réglage
+     * d'origine (0,8, soit -1,94 dB), la musique sort à -6 dB.
+     */
     levelDb: Db,
   }),
   storageKey: v.string(),

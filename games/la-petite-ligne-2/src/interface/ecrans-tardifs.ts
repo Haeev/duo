@@ -509,14 +509,15 @@ export function createLateScreens(options: LateScreensOptions): LateScreens {
             if (missing) late.forget();
             // Sorti ou renoncé faute d'écran, arrêtée avant la première boule, ou lot perdu: pas de carte.
             const absent = event.refund && mateAwaited !== null;
-            if (out || absent || (missing && (returned || event.refund || lot.lost()))) {
+            if (out || absent || returned || (missing && (event.refund || lot.lost()))) {
               out = false;
               conclude(event);
               mateAwaited = null;
               return;
             }
           }
-          if (missing && event.type === 'skittles_left' && event.player === me) {
+          // L'écran a pu arriver entre son renoncement et la réponse de l'hôte.
+          if ((missing || returned) && event.type === 'skittles_left' && event.player === me) {
             out = true;
             late.forget();
             without?.say({ kind: stake > 0 ? 'leftStaked' : 'left' });

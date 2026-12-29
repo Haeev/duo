@@ -223,7 +223,7 @@ export function sceneCardModel(
   const gestures = rows.filter((row) => row.gesture !== null);
   const together = view.beat.together;
   const def = content.places[run.place]?.scenes[run.id];
-  const late = def !== undefined && lastCall({ world, content }, def, run);
+  const late = def === undefined ? null : lastCall({ world, content }, def, run);
   return {
     scene: view.scene,
     beat: run.beat,
@@ -235,7 +235,7 @@ export function sceneCardModel(
       together !== null &&
       gestures.length >= 2 &&
       gestures.every((row) => row.done || row.gesture?.down === true),
-    note: late ? HISTOIRE_TEXTS.scene.lastCall : view.beat.note,
+    note: late === null ? view.beat.note : HISTOIRE_TEXTS.scene.lastCall[late],
     allDone: rows.length > 0 && rows.every((row) => row.done),
   };
 }

@@ -41,6 +41,28 @@ export function minutesSinceDawn(content: Content, minutes: number): number {
   return (((Math.floor(minutes) - dawn) % 1440) + 1440) % 1440;
 }
 
+/**
+ * Le jour où a commencé l'occurrence en cours (ou la dernière possible) d'un événement: après
+ * l'aube et avant son heure, c'est encore celle de la veille.
+ */
+export function occurrenceDay(
+  content: Content,
+  event: Pick<CalendarEventDef, 'hours'>,
+  day: number,
+  minutes: number,
+): number {
+  const { from, to } = event.hours;
+  if (from === to) return day;
+  return minutesSinceDawn(content, from) <= minutesSinceDawn(content, minutes) ? day : day - 1;
+}
+
+/** Sa plage passe-t-elle l'aube, où le jour de jeu change ? (Finir à l'aube pile: non.) */
+export function crossesDawn(content: Content, event: Pick<CalendarEventDef, 'hours'>): boolean {
+  const { from, to } = event.hours;
+  const end = minutesSinceDawn(content, to);
+  return from !== to && end !== 0 && end < minutesSinceDawn(content, from);
+}
+
 /** L'événement a lieu ce jour-là (date ou règle, durée comprise), sans regarder ses conditions. */
 export function occursOn(content: Content, event: CalendarEventDef, day: number): boolean {
   if (event.called === true) return false;
@@ -61,7 +83,7 @@ export function occursOn(content: Content, event: CalendarEventDef, day: number)
 
 /**
  * Fait écrit par le moteur quand un événement commence au lieu courant: le jour de jeu de ce
- * début. Il fait durer l'événement « commencé » jusqu'à l'aube suivante, même si ses conditions
+ * début (de l'occurrence, et non du jour courant: `occurrenceDay`). Il fait durer l'événement « commencé » jusqu'à l'aube suivante, même si ses conditions
  * changent entre-temps (la première veillée vécue n'efface pas la soirée en cours), et il tient
  * dans la sauvegarde et chez l'invité.
  */

@@ -61,6 +61,8 @@ export const RIDE_SETTINGS = {
   /** Rame provisoire et commune: demi-largeur, plancher au-dessus de la rue, hauteurs (m). */
   tram: {
     halfWidth: 1.15,
+    /** Largeur hors tout du modèle livré: ce que son toit abrite. */
+    roofWidth: 2.44,
     floor: 0.55,
     roof: 3.05,
     wire: 4.6,
@@ -83,21 +85,36 @@ export const RIDE_SETTINGS = {
     /** Archet d'un modèle livré: sa hauteur à l'échelle 1 (m); on l'étire jusqu'au fil. */
     pantograph: { node: 'pantographe', height: 1 },
   },
-  /** Les autres voyageurs de chaque caisse: place (part de la demi-longueur), allure, assis ou non. */
-  riders: [
-    [
-      [-0.72, 4, true],
-      [0.78, 7, true],
-      [-0.4, 11, true],
+  /**
+   * Qui est à bord (`equipage.ts`). `places`: places assises de la banquette et places debout de
+   * chaque caisse, en part de la demi-longueur, hors des portes et des deux joueurs. `loads`: combien
+   * en sont prises. `rush` et `night`: minutes du jour, comme la foule de la place (`foule.json`).
+   * `uniforms`: la Compagnie habille qui conduit et n'a pas de fiche d'habitant.
+   */
+  riders: {
+    looks: 12,
+    places: [
+      { seated: [-0.72, -0.44, -0.16, 0.16, 0.44], standing: [-0.3, -0.78] },
+      { seated: [-0.68, -0.42, -0.14, 0.2, 0.62], standing: [0.32, 0.02, -0.3, 0.74] },
     ],
-    [
-      [-0.68, 1, true],
-      [-0.42, 9, true],
-      [0.62, 2, true],
-      [0.32, 6, false],
-      [0.02, 5, false],
+    loads: {
+      night: { seated: 1, standing: 0 },
+      calm: { seated: 3, standing: 0 },
+      rush: { seated: 5, standing: 4 },
+    },
+    rush: [
+      [435, 540],
+      [1020, 1140],
     ],
-  ] as readonly (readonly (readonly [number, number, boolean])[])[],
+    night: [1290, 390],
+    uniforms: [
+      { coat: '#2C3B57', skin: '#C6906C', trousers: '#26282E', hat: '#2C3B57' },
+      { coat: '#2C3B57', skin: '#8A5A3B', trousers: '#3E434D', hat: '#4A4D52' },
+      { coat: '#2C3B57', skin: '#EBC7A8', trousers: '#26282E', hat: '#2C3B57' },
+    ],
+    /** Poste de conduite: recul de la silhouette depuis l'avant de la caisse (m). */
+    post: 0.95,
+  },
   /** Places des deux joueurs dans la motrice, face à la fenêtre sud: écart au centre, puis z (m). */
   spots: [
     { dx: 0, z: 0.5 },
