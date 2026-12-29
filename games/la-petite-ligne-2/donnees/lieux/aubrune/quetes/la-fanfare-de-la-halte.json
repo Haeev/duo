@@ -223,7 +223,7 @@
         {
           "id": "nuit",
           "objective": "Le concert est pour demain: va dormir, les cymbales sous l'oreiller.",
-          "doneText": "La nuit est passée: jour de concert.",
+          "doneText": "La nuit est passée : jour de concert.",
           "target": {
             "point": "maison-lit-g"
           },
@@ -261,7 +261,7 @@
         {
           "id": "trac",
           "objective": "Le train est annoncé et personne n'a vu le chef. Solange fait les cent pas devant la mercerie.",
-          "doneText": "Solange l'a dit: Armand a le trac.",
+          "doneText": "Solange l'a dit : Armand a le trac.",
           "target": {
             "villager": "solange"
           },
@@ -293,7 +293,7 @@
         {
           "id": "lavoir",
           "objective": "Cherche Armand là où il dirige quand il se croit seul: au lavoir, entre la place et la halte.",
-          "doneText": "Armand est retrouvé, au lavoir.",
+          "doneText": "Armand bat la mesure au lavoir, loin du quai.",
           "target": {
             "point": "lv"
           },

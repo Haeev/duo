@@ -10,6 +10,13 @@
       "equals": "ouvert"
     },
     {
+      "type": "not",
+      "condition": {
+        "type": "remembered",
+        "key": "aubrune.barrieres.garniture"
+      }
+    },
+    {
       "type": "event_is",
       "events": ["fete-des-barrieres-fleuries"],
       "when": "begun"

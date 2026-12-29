@@ -13,6 +13,7 @@ import type { Look } from '../briques/types';
 import { mustLeave } from '../habitants/depart';
 import { eventsOn } from '../monde/agenda';
 import { inHours, minutesSinceDawn } from '../monde/calendrier';
+import { MINUTES_PER_DAY } from '../noyau/constantes';
 import { ORDERS } from './reglages';
 
 const F = ORDERS.facts;
@@ -115,6 +116,34 @@ export function deskOpen(look: Look, place: string): boolean {
   const receiver = ordersOf(look.content, place)?.desk.receiver;
   const def = look.content.places[place]?.villagers.find((v) => v.id === receiver);
   return def === undefined || !mustLeave(look, def);
+}
+
+/** Par contenu: chez l'invité, l'état est un nouvel objet à chaque image. */
+const closings = new WeakMap<Content, { readonly key: string; readonly at: number }>();
+
+/**
+ * Minute où le guichet ferme aujourd'hui, `null`: il n'est pas ouvert. Lue dans les données: la fin
+ * de l'événement, ou l'heure où qui reçoit est appelé à sa rame. Relue une fois par minute de jeu.
+ */
+export function deskClosesAt(look: Look, place: string): number | null {
+  const { world } = look;
+  const event = deskEventOn(look, place, world.common.day);
+  if (event === null || !deskOpen(look, place)) return null;
+  const now = Math.floor(world.minutes);
+  const key = `${place}:${String(world.common.day)}:${String(now)}`;
+  const known = closings.get(look.content);
+  if (known?.key === key) return known.at;
+  const { to } = event.hours;
+  let at = to;
+  for (let i = 1; (now + i) % MINUTES_PER_DAY !== to % MINUTES_PER_DAY; i++) {
+    const minutes = (now + i) % MINUTES_PER_DAY;
+    if (i > MINUTES_PER_DAY) break;
+    if (deskOpen({ ...look, world: { ...world, minutes } }, place)) continue;
+    at = minutes;
+    break;
+  }
+  closings.set(look.content, { key, at });
+  return at;
 }
 
 export interface OrderLineView {

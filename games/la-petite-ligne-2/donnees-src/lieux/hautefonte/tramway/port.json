@@ -5,6 +5,7 @@
   "pourquoi": "Rue du Port, au débouché du quai des Tanneurs. Son quartier n'est pas encore dans la carte: `platform` et `closed` suffiront à l'ouvrir.",
   "name": "Port",
   "district": "les Quais",
+  "scenery": "quai",
   "platform": null,
-  "closed": "Port. Ordre de la Compagnie: sans badge validé, on ne descend qu'à la Gare."
+  "closed": "Port. Sans visa des Quais, on ne descend pas: les portes restent fermées pour vous."
 }

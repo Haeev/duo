@@ -61,7 +61,12 @@ export type LiaisonEvent =
   /** Liaison établie ou rétablie avec l'autre Duo: les sauvegardes se comparent (ADR 0030). */
   | { readonly type: 'connected' }
   /** Sauvegardes et historique: message de l'autre machine. */
-  | { readonly type: 'save'; readonly message: DuoDataMessage }
+  | {
+      readonly type: 'save';
+      readonly message: DuoDataMessage;
+      /** Tête reçue et refusée à la validation: `message` dit seulement qu'elle existe. */
+      readonly refused?: true;
+    }
   /** Mesure du lien, chaque seconde tant que l'autre est là, et à chaque perte ou retour. */
   | { readonly type: 'quality'; readonly quality: LinkQualityView };
 

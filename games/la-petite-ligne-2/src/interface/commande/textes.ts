@@ -4,7 +4,9 @@ import type { OrderPay } from '../../donnees/schemas/commande';
 export const ORDER_TEXTS = {
   title: 'Commande de la semaine',
   due: 'À livrer samedi, jour {jour}',
-  dueToday: 'À livrer aujourd’hui, avant que {nom} remonte dans son train',
+  dueToday: 'À livrer aujourd’hui, avant {heure}',
+  /** Le guichet ferme pendant que l'écran est ouvert. */
+  closing: 'C’est l’heure : on ne prend plus la commande. Le reste attendra samedi prochain.',
   pay: {
     chest: 'Payé à la livraison, au coffre commun',
     deliverer: 'Payé à la livraison, dans ta bourse',

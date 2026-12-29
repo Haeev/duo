@@ -16,6 +16,8 @@ export interface MusicContext {
   readonly phase: string;
   readonly scene: string | null;
   readonly events: readonly string[];
+  /** Morceaux du lieu lui-même (`music` de `lieu.json`), quand aucune règle ne convient. */
+  readonly own?: { readonly day: string; readonly night: string } | null;
 }
 
 export interface MusicChoice {
@@ -58,15 +60,21 @@ export function whenMatches(when: When, ctx: MusicContext, band: string | null):
   );
 }
 
-/** Ce qui doit jouer dans ce contexte: première règle qui convient, puis toutes les couches qui conviennent. */
+/**
+ * Ce qui doit jouer dans ce contexte: première règle qui convient, sinon la musique du lieu, puis
+ * toutes les couches qui conviennent.
+ */
 export function choose(table: MusicTable, ctx: MusicContext): MusicChoice {
   const band = bandOf(table, ctx.hour);
   const rule = table.rules.find((r) => whenMatches(r.when, ctx, band)) ?? null;
+  const own = rule === null ? (ctx.own ?? null) : null;
+  const night = band !== null && table.placeMusic.nightBands.includes(band);
+  const track = own === null ? (rule?.play ?? null) : night ? own.night : own.day;
   const stemsDb: Record<string, number> = {};
   let gainDb = 0;
   let lowpassHz: number | null = null;
   const used: string[] = [];
-  if (rule !== null && rule.play !== null) {
+  if (track !== null) {
     for (const modifier of table.modifiers) {
       if (!whenMatches(modifier.when, ctx, band)) continue;
       used.push(modifier.id);
@@ -80,8 +88,8 @@ export function choose(table: MusicTable, ctx: MusicContext): MusicChoice {
   }
   return {
     rule: rule?.id ?? null,
-    track: rule?.play ?? null,
-    pacing: rule?.pacing ?? 'steady',
+    track,
+    pacing: rule?.pacing ?? (own === null ? 'steady' : table.placeMusic.pacing),
     stemsDb,
     gainDb,
     lowpassHz,

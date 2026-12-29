@@ -322,12 +322,43 @@
         }
       }
     ],
-    "farewell": "Je file: le train part, et c'est moi qui le conduis.",
+    "farewell": [
+      {
+        "says": "Je file: le train part, et c'est moi qui le conduis."
+      },
+      {
+        "says": "Georgette siffle, je grimpe. À samedi !"
+      },
+      {
+        "says": "C'est l'heure, et l'heure, c'est ma réputation. À samedi !"
+      }
+    ],
     "leavesOnFoot": {
       "at": {
         "indoors": "epicerie"
       },
-      "says": "Je dors à la pension. Bonne nuit, vous deux."
+      "says": [
+        {
+          "says": "Je dors à la pension. Bonne nuit !",
+          "when": [
+            {
+              "type": "time_is",
+              "from": 1200,
+              "to": 360
+            }
+          ]
+        },
+        {
+          "says": "Tant pis pour le train: je passe la nuit à la pension.",
+          "when": [
+            {
+              "type": "time_is",
+              "from": 360,
+              "to": 1200
+            }
+          ]
+        }
+      ]
     }
   }
 }

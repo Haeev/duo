@@ -39,8 +39,33 @@ export const TRAMWAY = {
   followMinutes: 1.9,
   /** Sous l'abri, on n'attend jamais plus que ces minutes: au-delà, le service dort. */
   longestWait: 60,
+  /**
+   * La scène du voyage (`parcours.ts`): vitesse de croisière visée (m/s; 40 km/h, un tram pressé
+   * entre deux quartiers), démarrage et freinage (s) et la part du tronçon qu'ils ne dépassent pas,
+   * pas de la distance (m: multiple de la zone d'arrêt et des périodes des plans lointains, pour que
+   * la fin d'un tronçon et le début du suivant montrent la même image), longueur d'un morceau de
+   * ville. `halfView`: demi-largeur la plus étroite de la vue (m); un décor est à l'image quand il y
+   * tient sur `glimpse` mètres.
+   */
+  ride: {
+    cruise: 11,
+    startSeconds: 3,
+    brakeSeconds: 3.5,
+    maxRampShare: 0.3,
+    distanceStep: 48,
+    chunk: 16,
+    halfView: 13,
+    glimpse: 4,
+  },
+  /**
+   * Paroles d'un tronçon (`paroles.ts`): jusqu'où va chacun de ses trois temps (part du tronçon), et
+   * combien de secondes au moins une phrase liée à un décor le garde à l'image.
+   */
+  talk: { until: [0.4, 0.72, 1], least: 2.6 },
+  /** Un détail vu par la vitre se note à cette part du tronçon. */
+  sightAt: 0.5,
   /** Son de courbe du dépôt: mètres après le départ. */
   curveAt: 10,
-  /** Faits écrits par un rendez-vous: `<head>.<id>` vaut `done`. */
-  memory: { head: 'rendez-vous', done: 'fait' },
+  /** Faits écrits par un rendez-vous: `<head>.<id>` vaut `done`; par un détail vu: `<sights>.<arrêt>`. */
+  memory: { head: 'rendez-vous', done: 'fait', sights: 'tram.vu' },
 } as const;

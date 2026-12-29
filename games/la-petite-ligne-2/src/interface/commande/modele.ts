@@ -9,6 +9,7 @@ import type { ReadonlyWorld } from '../../etat/monde';
 import {
   atDesk,
   availableFor,
+  deskClosesAt,
   deskEventNow,
   deskOpen,
   lettersIn,
@@ -51,7 +52,10 @@ export interface OrderScreenModel {
   readonly receiver: string;
   readonly receiverName: string;
   readonly due: number | null;
-  readonly dueToday: boolean;
+  /** Livraison attendue aujourd'hui: l'heure où le guichet ferme (minutes), sinon `null`. */
+  readonly closesAt: number | null;
+  /** Le guichet a fermé (l'écran l'annonce avant de se fermer). */
+  readonly closed: boolean;
   readonly pay: OrderPay;
   readonly rows: readonly OrderRow[];
   readonly waiting: readonly LetterDef[];
@@ -146,7 +150,8 @@ export function orderScreenModel(
     receiver,
     receiverName,
     due: view?.due ?? null,
-    dueToday: view?.due === world.common.day && deskOpen(look, place),
+    closesAt: view?.due === world.common.day ? deskClosesAt(look, place) : null,
+    closed: !deskOpen(look, place),
     pay: orders.desk.pay,
     rows,
     waiting,

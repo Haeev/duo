@@ -15,11 +15,34 @@ Vrai rendu du jeu. 01 à 03: Atelier (`pnpm atelier voir hautefonte`). 04 à 10:
 - 18: 22 h 25, Gisèle dans la halle 2; halle 3 ouverte, voie et fil posés.
 - 19: 22 h 06, la rame qui rentre au dépôt: salle et girouette éteintes, plus personne à bord que qui conduit.
 - 20 à 24: les décors du voyage un par un, de jour (boulevard, pont, quai, viaduc, jardins); rue, tunnel et tour sont en 15 à 17. Rien ne flotte ni ne se traverse. 25: neige sur le quai, aucun flocon dans la caisse. 26: les raccords de la rue au pont, puis du quai au viaduc.
+- 27 à 30 (tranche 3): les quatre tronçons de la Ceinture, avant (en haut) et après (en bas), aux mêmes instants (55 %, 70 % et 94 % du trajet). Chaque décor remplit l'écran; l'arrivée montre le quartier de l'arrêt (canal, arcades, jardins, tour) et son nom; l'abri est passé au nord et ne cache plus les joueurs; fiacres et charrettes sur la chaussée et la seconde voie; couloirs des passants libres.
+- 31 à 33: la rame visée, de jour, de nuit et de dessus. Une ligne continue fait le tour des deux caisses, au toit et au bas de caisse; elle tient quand la rame s'efface. Atelier, visée imposée le temps de la capture.
+- 34: les Arcades la nuit, plaque éclairée. 35: la rame d'en face sur le viaduc, et les aiguilleurs aux boules dessous.
 - 14: le carrefour de la rue du Terminus (21 h 29): candélabres sur leurs terre-pleins, rien sur la voie.
 
 Fin de course au sud: la Ceinture roule 120 m après l'arrêt; sa queue est alors à 31 m de la palissade, pour 26,4 m de vue au plus large (`tests/tramway.test.ts`).
 
 Mesures: rame de 2,44 m de large hors tout (le rendu et les essais de collision comptent la même; pour bloquer un joueur, le jeu prend 2,94 m, comme pour tout train) et 3,05 m de haut, deux caisses; 2 800 triangles par rame. À l'écran de l'arrêt, trois rames, le fil et les portails ajoutent 11 000 à 12 600 triangles (sur 92 000) et 35 à 40 appels de dessin (sur 59), ombres comprises. Relevé du 2026-12-29, rames dans la mesure, tous les points du graphe à 7 h 30 et 18 h 17, vue de 28 m: au pire 113 404 triangles (ouest du quai 9), 81 347 triangles et 108 appels à l'arrêt, pour un plafond de 136 000 (`tests/rendu/tramway-rames.test.ts` garde les points de l'arrêt).
+
+## Annonces liées à un décor (tranche 3)
+
+Relevé sur toutes les courses des deux lignes, trois jours, temps clair et pluie: chaque phrase commence après l'entrée de son décor et finit avant sa sortie. Silence entre deux phrases: 1 % du temps, 1,1 s au plus. Contrôlé par `tests/tramway-paroles.test.ts`.
+
+| Trajet | Annonce | Dite | Décor à l'image |
+| --- | --- | --- | --- |
+| ceinture vers Port (14.6 s) | Port en vue. Le canal est mouillé. Je n'ai rien d'autre à signaler. | 10.5 à 14.6 s | quai: 10.2 à 14.6 s |
+| ceinture vers Arcades (14.6 s) | Arcades. Commerces. Gardez vos sous: ils sont mieux chez vous. | 10.5 à 14.6 s | arcades: 10.2 à 14.6 s |
+| ceinture vers Hauteurs (14.6 s) | Les glycines empiètent sur le gabarit. J'ai écrit trois fois. | 10.5 à 14.6 s | jardins: 10.2 à 14.6 s |
+| ceinture vers Gare (20.8 s) | Arrivée prévue. Arrivée effective. Aucun commentaire. | 16.1 à 20.8 s | tour: 16.1 à 20.8 s |
+| ceinture vers Hauteurs (14.6 s) | Hauteurs. Vue dégagée. Je regarde les rails. | 10.5 à 14.6 s | jardins: 10.2 à 14.6 s |
+| ceinture vers Gare (20.8 s) | Gare. Douze horloges. Choisissez-en une et tenez-vous-y. | 16.1 à 20.8 s | tour: 16.1 à 20.8 s |
+| ceinture vers Arcades (14.6 s) | Gisèle ralentit toute seule devant les vitrines. Je l'ai prise sur le fait. | 10.5 à 14.6 s | arcades: 10.2 à 14.6 s |
+| ceinture vers Hauteurs (14.6 s) | Les glycines des Hauteurs. Quand la fenêtre est ouverte, on les a gratuitement. | 10.5 à 14.6 s | jardins: 10.2 à 14.6 s |
+| ceinture vers Gare (20.8 s) | La boucle est bouclée. Elle a tenu. Je lui dirai bravo quand elle n'écoutera pas. | 16.1 à 20.8 s | tour: 16.1 à 20.8 s |
+| ceinture vers Arcades (14.6 s) | Les Arcades arrivent: tout y brille, surtout ce qu'on ne peut pas payer. | 10.5 à 14.6 s | arcades: 10.2 à 14.6 s |
+| ceinture vers Gare (20.8 s) | La Gare approche. Vos valises aussi, si vous les avez oubliées à la consigne. | 16.1 à 20.8 s | tour: 16.1 à 20.8 s |
+| ceinture vers Port (14.6 s) | Voilà le pont tournant. Il s'ouvre le soir pour une péniche. Elle ne dit jamais merci. | 6.6 à 10.4 s | pont: 6.5 à 11.7 s |
+| rapide vers Arcades (16.7 s) | Pont. Dévers. Accrochez-vous avant, pas pendant. | 7.4 à 12.0 s | pont: 7.4 à 13.5 s |
 
 ## Demandes au plan d'Hautefonte (rien n'y a été touché)
 
@@ -43,7 +66,9 @@ Quand l'heure se met à filer (8 fois l'allure), l'heure affichée met un instan
 
 - Le rendez-vous d'Isma demande les Quais: remplacé par « Neuf secondes », qui tient dans le quartier de la Gare.
 - Aide: la tolérance du rendez-vous s'élargit; les attentes ne sont pas réduites. Pas de filature.
-- La raison de ne descendre qu'à la Gare est le badge non validé, pas le visa: le visa se gagne dans les quartiers (05-suite-principale, étape 5). Une phrase `closed` par arrêt; elle s'enlève quand le quartier ouvre.
+- La raison de ne descendre qu'à la Gare: « sans visa du quartier » (phrases de la conversation maître, 2026-12-29). À trancher: dans 05-suite-principale, le visa se gagne dans le quartier même; Jo, lui, parle du badge non validé. Une phrase `closed` par arrêt; elle s'enlève quand le quartier ouvre.
 - La Rapide roule mais reste fermée: rien ne donne encore les visas complets, donc le badge.
 - Jo ne parle à quai qu'entre 14 h et 15 h, et remercie le lendemain.
 - Foule: elle monte à une rame toutes les 6 minutes (`tests/foule-ville.test.ts`), l'horaire en donne une toutes les 12: une fois sur deux, elle attend.
+- Horaire: une rame de plus à 22 h 30 (décision de la conversation maître, 2026-12-29); l'avis des Tramways la dit aussi.
+- Tant que Port, Arcades et Hauteurs sont fermés, la Ceinture s'annonce comme une promenade (durée et prix avant de payer); chaque tronçon a un détail à voir par la vitre, noté à l'Indicateur.

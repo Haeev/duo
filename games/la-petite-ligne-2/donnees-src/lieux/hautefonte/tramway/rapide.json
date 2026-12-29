@@ -18,12 +18,13 @@
           "stop": "arcades",
           "leg": {
             "minutes": 8,
-            "scenery": ["viaduc", "pont", "rue"],
+            "scenery": ["viaduc", "pont"],
             "riders": [
               "Sur la Mirande, je regarde mes chaussures. Au moins, j'ai les deux.",
               "Avec la Rapide, on gagne du temps. Personne ne sait où il le range.",
               "Le vent secoue le pont. Ma voisine récite l'horaire pour se calmer."
-            ]
+            ],
+            "crosses": true
           }
         }
       ],
@@ -44,12 +45,16 @@
           "stop": "gare",
           "leg": {
             "minutes": 8,
-            "scenery": ["rue", "pont", "viaduc"],
+            "scenery": ["pont", "viaduc"],
             "riders": [
               "Les vitrines des Arcades, ça coûte cher même à regarder.",
               "La statue aurait salué la dernière rame. Ou bien c'était le vin.",
-              "Averse sur la Mirande: on voit la ville à travers une carafe."
-            ]
+              {
+                "text": "Averse sur la Mirande: on voit la ville à travers une carafe.",
+                "rain": true
+              }
+            ],
+            "crosses": true
           }
         }
       ],

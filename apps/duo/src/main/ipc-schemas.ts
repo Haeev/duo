@@ -16,7 +16,7 @@ export const INTENT_SCHEMAS: {
   'salon:close': NoArgument,
   'salon:save-choice': v.object({ choice: v.picklist(['continue', 'new']) }),
   'salon:restore-save': v.object({ id: v.pipe(v.string(), v.regex(/^[0-9a-f]{64}$/)) }),
-  'salon:keep-save': NoArgument,
+  'salon:keep-save': v.nullable(v.object({ id: v.pipe(v.string(), v.regex(/^[0-9a-f]{64}$/)) })),
   'salon:history': v.object({ open: v.boolean() }),
   'salon:retry-saves': NoArgument,
   'salon:accept-older': NoArgument,
