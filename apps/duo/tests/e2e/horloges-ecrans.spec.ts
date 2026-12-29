@@ -48,12 +48,13 @@ test.afterAll(async () => {
   server.close();
 });
 
-async function open(scenario: string): Promise<Page> {
+async function open(scenario: string, manualClock = false): Promise<Page> {
   const page = await browser.newPage({
     viewport: { width: 1280, height: 720 },
     deviceScaleFactor: 2,
   });
   await page.emulateMedia({ reducedMotion: 'reduce' });
+  if (manualClock) await page.clock.install();
   await page.goto(`${origin}/?scenario=${scenario}`);
   await page.evaluate(() => document.fonts.ready);
   expect(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)).toBe(
@@ -81,5 +82,21 @@ test('fichier du réseau refait: dit une fois, jusqu’à « J’ai compris »',
   const page = await open('memoire-refaite');
   await expect(page.getByRole('alert')).toContainText('en a refait un');
   await expect(page.getByRole('alert').getByRole('button')).toHaveText('J’ai compris');
+  await page.close();
+});
+
+test('les deux heures avancent à l’écran', async () => {
+  const page = await open('horloge-ici', true);
+  const card = page.getByTestId('ecart-horloge');
+  await expect(card).toContainText('11:04');
+  await page.clock.fastForward('02:00');
+  await expect(card).toContainText('11:06');
+  await expect(card).toContainText('18:42');
+  await page.close();
+});
+
+test('invité sorti du salon pendant une coupure: la fin ramène à l’accueil', async () => {
+  const page = await open('fin-sans-salon');
+  await expect(page.getByTestId('fin-retour-salon')).toHaveText('Retour à l’accueil');
   await page.close();
 });

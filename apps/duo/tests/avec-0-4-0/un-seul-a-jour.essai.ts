@@ -4,7 +4,7 @@ import { mkdir, readFile, readdir, utimes, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { SimNetwork } from '@duo/liaison/sim';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { LocalSaves } from '../../src/main/data/local-saves';
+import { LocalSaves, type SaveWrite } from '../../src/main/data/local-saves';
 import type { Journal } from '../../src/main/journal';
 import { NetworkLiaison } from '../../src/main/liaison/network-liaison';
 import type { AppWindow } from '../../src/main/window';
@@ -217,4 +217,24 @@ describe('un seul ordinateur mis à jour', () => {
       expect(again.map((machine) => machine.state().salon?.total?.sessions)).toEqual([2, 2]);
       expect(asked).toEqual([]);
     });
+
+  it('tête d’aujourd’hui, avec ses champs neufs: la 0.4.0 la relit et continue la partie', async () => {
+    const dir = await restore('Camille');
+    const save = (count: number): SaveWrite => ({
+      label: `Compteur ${String(count)}`,
+      progress: 0.5,
+      dataSchema: 7,
+      gameVersion: '1.0.0',
+      data: new TextEncoder().encode(JSON.stringify({ count })),
+    });
+    const today = await new LocalSaves(dir).write(GAME_ID, save(6), { clocks: 'agree' });
+    expect(today.checkedAt).toBe(today.writtenAt);
+    const before = new old.LocalSaves(dir);
+    expect((await before.summary(GAME_ID))?.label).toBe('Compteur 6');
+    await before.write(GAME_ID, save(7));
+    // Puis Duo se remet à jour: rien n'est perdu.
+    const again = new LocalSaves(dir);
+    expect((await again.head(GAME_ID))?.label).toBe('Compteur 7');
+    expect(await counts(dir)).toEqual([1, 2, 3, 4, 5, 6, 7]);
+  });
 });

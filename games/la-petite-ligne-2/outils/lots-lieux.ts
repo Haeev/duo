@@ -12,11 +12,21 @@
  *   virtual:lots/fiches-<lieu>, virtual:lots/portraits-<lieu>
  *   virtual:lots/entiers             pour les outils seulement: plans et cartes entiers (`lieu/entiers.ts`)
  */
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import * as v from 'valibot';
 import type { Plugin } from 'vite';
-import { citationsDe, meublesReserves } from './lieu/citations.ts';
+import {
+  citationsDe,
+  direOu,
+  direQuoiFaire,
+  fauteDeReclame,
+  fichesDeLot,
+  IdDeLot as Id,
+  lireJson as readJson,
+  meublesParSerie,
+  reservesDuPaquet,
+} from './lieu/citations.ts';
 import { entiersDuPaquet, toucheLesEntiers } from './lieu/entiers.ts';
 
 const PREFIX = 'virtual:lots/';
@@ -26,8 +36,6 @@ const PORTRAITS = '/assets/commun/interface/portraits';
 const PROPS = '/donnees/commun/meubles';
 const RESOURCES = '/donnees/commun/ressources';
 const drawing = (id: string): string => `${PORTRAITS}/${id}.svg`;
-
-const Id = v.pipe(v.string(), v.regex(/^[a-z0-9]+(-[a-z0-9]+)*$/));
 
 /** `lot.json` d'un lieu: ce qui, hors de son dossier, ne sert qu'à lui. */
 const LotSchema = v.strictObject({
@@ -50,32 +58,20 @@ export interface PlaceLot {
   readonly portraits: readonly string[];
 }
 
-function readJson(file: string): unknown {
-  return JSON.parse(readFileSync(file, 'utf8')) as unknown;
-}
-
-/** Le JSON cite-t-il cette ressource (brique `harvest` d'un meuble, `resource` d'un objet de carte) ? */
-function citesResource(node: unknown, id: string): boolean {
-  if (typeof node !== 'object' || node === null) return false;
-  return Object.entries(node).some(
-    ([key, value]) => (key === 'resource' && value === id) || citesResource(value, id),
-  );
-}
-
 /**
  * Un meuble ou une ressource réservés ne sont pas au démarrage: cités hors du lot, ils arrêteraient
  * le jeu livré. Une ressource l'est aussi par un meuble réservé qui la donne. La règle qui dit
- * qu'un JSON cite un meuble est celle du contrôle des lieux (`lieu/citations.ts`).
+ * qu'un JSON les cite est celle du contrôle des lieux (`lieu/citations.ts`).
  */
 function checkReserved(root: string, lots: readonly PlaceLot[], tell: Tell): void {
-  const claims = lots.flatMap((lot) => lot.ressources.map((id) => ({ id, lot })));
-  const reserved = meublesReserves(root);
-  if (claims.length === 0 && reserved.size === 0) return;
+  const reserved = reservesDuPaquet(root);
+  if (reserved.meuble.size === 0 && reserved.ressource.size === 0) return;
   /** Les ressources réservées que donne chaque meuble réservé. */
   const given = new Map(
-    [...reserved.keys()].map((prop) => {
+    [...reserved.meuble.keys()].map((prop) => {
       const sheet = readJson(path.join(root, PROPS, `${prop}.json`));
-      return [prop, claims.filter(({ id }) => citesResource(sheet, id)).map(({ id }) => id)];
+      const resources = citationsDe(sheet, reserved).filter((c) => c.genre === 'ressource');
+      return [prop, new Set(resources.map((c) => c.id))];
     }),
   );
   const data = path.join(root, 'donnees');
@@ -89,25 +85,30 @@ function checkReserved(root: string, lots: readonly PlaceLot[], tell: Tell): voi
   for (const file of files.sort()) {
     const ours = (lot: PlaceLot): boolean =>
       file.startsWith(`/donnees/lieux/${lot.place}/`) || lot.props.includes(file);
-    const json = readJson(path.join(root, file));
-    const props = new Set(citationsDe(json, reserved).map(({ meuble }) => meuble));
+    const citations = citationsDe(readJson(path.join(root, file)), reserved);
+    if (citations.length === 0) continue;
     for (const lot of lots) {
       if (ours(lot)) continue;
       const head = `donnees-src/lieux/${lot.place}/lot.json:`;
-      const cited = [...props].filter((prop) => reserved.get(prop) === lot.place);
+      const cited = citations.filter((c) => c.lieu === lot.place);
+      const props = cited.filter((c) => c.genre === 'meuble');
       for (const id of lot.ressources) {
-        const giver = cited.find((prop) => given.get(prop)?.includes(id) === true);
-        if (giver === undefined && !citesResource(json, id)) continue;
+        const giver = props.find((c) => given.get(c.id)?.has(id) === true);
+        const citation = giver ?? cited.find((c) => c.genre === 'ressource' && c.id === id);
+        if (citation === undefined) continue;
         tell(
-          `${head} ressource « ${id} » réservée au lot de ${lot.place}, mais citée par ${file.slice(1)}${giver === undefined ? '' : ` (meuble « ${giver} »)`}`,
+          `${head} ressource « ${id} » réservée au lot de ${lot.place}, mais citée par ${file.slice(1)}${giver === undefined ? '' : ` (meuble « ${giver.id} »)`}${direOu(citation)}. ${direQuoiFaire(citation)}`,
           `${RESOURCES}/${id}.json`,
         );
       }
-      for (const prop of cited)
+      for (const prop of new Set(props.map((c) => c.id))) {
+        const citation = props.find((c) => c.id === prop);
+        if (citation === undefined) continue;
         tell(
-          `${head} meuble « ${prop} » réservé au lot de ${lot.place}, mais cité par ${file.slice(1)}`,
+          `${head} meuble « ${prop} » réservé au lot de ${lot.place}, mais cité par ${file.slice(1)}${direOu(citation)}. ${direQuoiFaire(citation)}`,
           `${PROPS}/${prop}.json`,
         );
+      }
     }
   }
 }
@@ -143,37 +144,26 @@ function lotsToWorkOn(root: string): { readonly lots: PlaceLot[]; readonly fault
 }
 
 function lotsOf(root: string, tell: Tell): PlaceLot[] {
-  const base = path.join(root, 'donnees-src', 'lieux');
-  if (!existsSync(base)) return [];
-  const seriesOf = new Map<string, string[]>();
-  const props = path.join(root, PROPS);
-  for (const name of existsSync(props) ? readdirSync(props).sort() : []) {
-    if (!name.endsWith('.json')) continue;
-    const { series } = readJson(path.join(props, name)) as { series?: unknown };
-    if (typeof series === 'string')
-      seriesOf.set(series, [...(seriesOf.get(series) ?? []), `${PROPS}/${name}`]);
-  }
+  const cards = fichesDeLot(root);
+  if (cards.length === 0) return [];
+  const seriesOf = meublesParSerie(root);
   const lots: PlaceLot[] = [];
   const owners = new Map<string, string>();
-  for (const place of readdirSync(base).sort()) {
-    const file = path.join(base, place, 'lot.json');
-    if (!existsSync(file)) continue;
+  for (const card of cards) {
+    const { lieu: place, fichier: file } = card;
     const read = v.safeParse(LotSchema, readJson(file));
     if (!read.success)
-      throw new Error(`${file}: ${read.issues.map((issue) => issue.message).join('; ')}`);
+      throw new Error(
+        `${file}: ${read.issues.map((issue) => `« ${v.getDotPath(issue) ?? 'la fiche'} »: ${issue.message}`).join('; ')}`,
+      );
     const { series, portraits, ressources = [] } = read.output;
-    for (const claim of [
+    const claims = [
       ...series.map((id) => `série « ${id} »`),
       ...portraits.map((id) => `portrait « ${id} »`),
       ...ressources.map((id) => `ressource « ${id} »`),
-    ]) {
-      const other = owners.get(claim);
-      if (other !== undefined) throw new Error(`${file}: ${claim} déjà dans le lot de ${other}`);
-      owners.set(claim, place);
-    }
-    for (const id of series)
-      if (!seriesOf.has(id))
-        throw new Error(`${file}: série « ${id} » d'aucun meuble de ${PROPS.slice(1)}/`);
+    ];
+    const fault = fauteDeReclame(card, claims, series, owners, seriesOf);
+    if (fault !== null) throw new Error(fault);
     for (const id of portraits)
       if (!existsSync(path.join(root, drawing(id))))
         throw new Error(`${file}: portrait « ${id} » sans dessin (${drawing(id).slice(1)})`);
@@ -183,7 +173,10 @@ function lotsOf(root: string, tell: Tell): PlaceLot[] {
         tell(`${file}: ressource « ${ressources[i] ?? ''} » sans fiche (${sheet.slice(1)})`, sheet);
     lots.push({
       place,
-      props: [...series.flatMap((id) => seriesOf.get(id) ?? []), ...sheets],
+      props: [
+        ...series.flatMap((id) => (seriesOf.get(id) ?? []).map((prop) => `${PROPS}/${prop}.json`)),
+        ...sheets,
+      ],
       ressources,
       portraits,
     });

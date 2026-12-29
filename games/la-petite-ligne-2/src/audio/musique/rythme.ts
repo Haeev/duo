@@ -101,6 +101,8 @@ export class Silences {
   private quietUntil: number | null = null;
   /** Début (s) de la plage de jeu en cours, quand on l'a vue commencer. */
   private playFrom: number | null = null;
+  /** Le rythme qui prendra la suite, quand le silence commencé sous l'ancien finira. */
+  private following: Pick<Calendar, 'name' | 'rhythm'> | null = null;
   /** Une musique sans silence (une scène, le voyage) vient de jouer. */
   private rested = false;
   private arriving = false;
@@ -146,12 +148,16 @@ export class Silences {
     if (this.calendar?.name !== name || this.rested) {
       // Un silence commencé va à son terme, sauf pour une soirée ou une scène, qui s'entendent tout de suite.
       const cut = openSince !== null || this.rested;
-      if (!cut && this.quietUntil !== null && this.silent(time, position)) return true;
+      if (!cut && this.quietUntil !== null && this.silent(time, position)) {
+        this.following = { name, rhythm };
+        return true;
+      }
       this.calendar = this.next(name, rhythm, time, openSince);
       this.over = null;
       this.quietUntil = null;
     }
     this.rested = false;
+    this.following = null;
     if (this.arriving) this.freeUntil = time + this.arrivalSeconds;
     this.arriving = false;
     return this.silent(time, position);
@@ -166,8 +172,23 @@ export class Silences {
     loopSeconds: number,
     count: number,
   ): readonly (readonly [number, number])[] {
-    if (this.calendar === null || this.rested) return [];
-    const { name, rhythm, from } = this.calendar;
+    if (this.calendar === null || this.rested || count === 0) return [];
+    if (this.following === null)
+      return this.listed(this.calendar, this.over, time, loopSeconds, count);
+    // Du calendrier quitté ne reste que le silence commencé: le suivant s'ouvre à sa fin.
+    const [current] = this.listed(this.calendar, this.over, time, loopSeconds, 1);
+    if (current === undefined) return [];
+    const next = { ...this.following, from: current[1] };
+    return [current, ...this.listed(next, null, current[1], loopSeconds, count - 1)];
+  }
+
+  private listed(
+    { name, rhythm, from }: Calendar,
+    over: number | null,
+    time: number,
+    loopSeconds: number,
+    count: number,
+  ): readonly (readonly [number, number])[] {
     const shape = shapeOf(rhythm);
     const label = from === null ? 'running' : `opening:${name}`;
     // Heure de session où commencerait la période 0.
@@ -176,7 +197,7 @@ export class Silences {
     const found: (readonly [number, number])[] = [];
     // Deux de plus: celui d'avant peut être passé, celui d'après écarté par l'arrivée.
     for (let index = now; index < now + count + 2 && found.length < count; index++) {
-      if (index === this.over) continue;
+      if (index === over) continue;
       const start = origin + startOf(shape, this.seed, label, index);
       const endable = start + shape.shortest;
       const back = loopSeconds > 0 ? Math.ceil(endable / loopSeconds) * loopSeconds : endable;
