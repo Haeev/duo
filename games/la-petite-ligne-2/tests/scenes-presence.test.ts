@@ -386,7 +386,8 @@ describe('présence des joueurs pendant une attente', () => {
     moveTo(sim, 0, 'pn-s');
     moveTo(sim, 1, 'quai');
     sim.world.minutes = 345 + SCENE_WAITING.onStageMinutes + 10;
-    for (let i = 0; i < 30; i++) stepHeld(sim, [0]);
+    // Ils essaient depuis plus d'une minute, un appui toutes les vingt secondes.
+    for (let i = 0; i < 100 * 30; i++) stepHeld(sim, i % 600 < 30 ? [0] : []);
     const back = reopen(sim);
     expect(untilMissed(back, SCENE_WAITING.idleSeconds - 5)).toEqual([]);
     expect(untilMissed(back, 10)).toEqual(['l-autorail-creme']);

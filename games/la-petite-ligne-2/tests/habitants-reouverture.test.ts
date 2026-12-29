@@ -39,8 +39,8 @@ function rosalie(sim: Sim) {
 }
 
 /** Un jour de train, Rosalie arrivée, puis l'heure dite; les joueurs à côté d'elle. */
-function dayAt(day: number, minutes: number): Sim {
-  const sim = quietAubrune(content, 640, day, AFTER);
+function dayAt(day: number, minutes: number, own = content): Sim {
+  const sim = quietAubrune(own, 640, day, AFTER);
   both(sim, 'quai');
   wait(sim, 1);
   if (day !== SATURDAY) {
@@ -145,6 +145,17 @@ describe('les soirs de fête (BA01, BA03, AZ02)', () => {
     const after = reopen(sim);
     wait(after, 1);
     expect(rosalie(after).presence).toBe('away');
+  });
+
+  it('qui n’arrive que rame à quai reste aussi, partie rouverte après le départ de la rame', () => {
+    const strict = aubruneContent((files) => {
+      const { life } = files['lieux/aubrune/habitants/rosalie.json'] as { life: object };
+      Object.assign(life, { arrives: [{ type: 'remembered', key: EN_GARE, equals: true }] });
+    });
+    const sim = reopen(dayAt(13, 1200, strict));
+    expect(recall(sim.world, EN_GARE)?.v).toBe(false);
+    wait(sim, 1);
+    expect(rosalie(sim).presence).toBe('here');
   });
 
   it.each(FEASTS)('%s: tant qu’elle est là, elle tient son dialogue de fête', (feast, day, end) => {
