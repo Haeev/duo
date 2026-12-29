@@ -56,11 +56,12 @@ export function calledTrainMoves(look: Pick<SimContext, 'world' | 'content'>): b
 }
 
 /**
- * Cette scène retient-elle les joueurs à ce pas (besoins figés, cahier 4.3) ? Écart au mot
- * « figés », accord de la maître le 2026-12-29, en attente du client (q70): non quand personne n'est devant elle (une scène partie toute
- * seule), ni quand le geste demandé n'intéresse plus personne depuis `idleSeconds`, même sur
- * place. La nuit ne viendrait plus, et la scène qui a passé son heure ne s'abandonnerait jamais.
- * Un choix affiché fait exception: à leur poste tous les deux, ils cherchent en se parlant.
+ * Cette scène retient-elle les joueurs à ce pas (besoins figés, cahier 4.3) ? Écarts au mot
+ * « figés », accord de la maître le 2026-12-29, en attente du client (q70): non quand personne n'est
+ * devant elle (une scène partie toute seule), ni quand le geste demandé n'intéresse plus personne
+ * depuis `idleSeconds`, même sur place. La nuit ne viendrait plus, et la scène qui a passé son heure
+ * ne s'abandonnerait jamais. Exception à cet écart, elle aussi en attente de q70: un choix affiché
+ * tient l'heure sans limite, car à leur poste tous les deux, ils cherchent en se parlant.
  */
 export function sceneHolds(look: Pick<SimContext, 'world' | 'content' | 'dt'>): boolean {
   if (!sceneIsPlaying(look)) return false;
