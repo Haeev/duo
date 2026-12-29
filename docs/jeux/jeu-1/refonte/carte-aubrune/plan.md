@@ -1803,7 +1803,7 @@ Les six ardoises de chantier (`maison-chantier-*`) avaient été ajoutées à la
 
 ## 21. La friche du tunnel: son bord, ses vides et ses bancs (2026-12-29)
 
-**Le bord est.** La friche s'arrête vers x 372 (elle allait à 379) et le coteau boisé a 12 m d'épaisseur jusqu'au bout de la carte. Raison: à la vue la plus large (28 m), caméra tournée vers l'est, on voyait le bord du monde par-dessus cinq mètres d'arbres, et un trou vers y 66 à 69. Le bois est semé par le rendu, comme les autres bois hors jeu: il n'ajoute aucune donnée. Le contrôle: `tests/friche-du-tunnel.test.ts` (KL02), images avant et après dans `captures/2026-12-28-aubrune-lot-k/tranche16-bord-est.webp`.
+**Le bord est.** La friche s'arrête vers x 372 (elle allait à 379) et le coteau boisé a 12 m d'épaisseur jusqu'au bout de la carte. Raison: à la vue la plus large (28 m), caméra tournée vers l'est, on voyait le bord du monde par-dessus cinq mètres d'arbres, et un trou vers y 66 à 69. Le bois est semé par le rendu, comme les autres bois hors jeu: il n'ajoute aucune donnée. Le contrôle: `tests/friche-du-tunnel.test.ts` (KL02), images avant et après dans `captures/2026-12-28-aubrune-lot-k/tranche16-bord-est.webp`. Limite connue: de biais (lacet de 45 ou 135 degrés) et à la vue la plus large, un coin de l'image dépasse encore la carte derrière les arbres (`tranche17-bord-est-lacets.webp`).
 
 Mesuré case par case sur la friche marchable, avec un cadre de jeu de 14 m centré sur le joueur.
 

@@ -2566,9 +2566,9 @@
       "id": "fouille_est",
       "nom": "fouilles de la courbe (avec Jeanne)",
       "type": "collecte",
-      "noeud": "te3",
-      "x": 347,
-      "y": 86,
+      "noeud": "te4",
+      "x": 358,
+      "y": 77.6,
       "acte": 3
     },
     {
@@ -3076,7 +3076,7 @@
   "densite": {
     "pire_m": 28,
     "pire_arete": ["trav", "pne"],
-    "moyenne_m": 7,
+    "moyenne_m": 7.1,
     "longueur_reseau_m": 2143,
     "points": 96,
     "metres_par_point": 22.3
@@ -4143,7 +4143,7 @@
       "x": 369.5,
       "y": 88.5,
       "rotation": 0,
-      "pourquoi": "une trouée de terre nue dans l'herbe",
+      "pourquoi": "le gravier nu, entre l'herbe du creux et le bois",
       "regarde": null,
       "acte": 3
     },
@@ -5771,7 +5771,7 @@
       "x": 368,
       "y": 75,
       "rotation": 0,
-      "pourquoi": "un bloc du coteau resté au milieu de la friche, moussu: le repère du creux, à l'est de la courbe",
+      "pourquoi": "un bloc du coteau, moussu, au pied du bois de l'est: le repère du creux",
       "regarde": null,
       "acte": 3
     },
@@ -9577,7 +9577,7 @@
       "x": 367.5,
       "y": 84.5,
       "rotation": 0,
-      "pourquoi": "un bouleau: le premier arbre à prendre dans un ballast abandonné",
+      "pourquoi": "un bouleau dans l'herbe du creux: le premier arbre à prendre là où l'on ne passe plus",
       "regarde": null,
       "acte": 3
     },
@@ -9588,7 +9588,7 @@
       "x": 356,
       "y": 78,
       "rotation": 0,
-      "pourquoi": "sortie des rails pour laisser passer la draisine, au bord de la voie, près des traverses à poser",
+      "pourquoi": "sorti des rails pour laisser passer la draisine, au bord de la voie, près des traverses à poser",
       "regarde": null,
       "acte": 3
     },

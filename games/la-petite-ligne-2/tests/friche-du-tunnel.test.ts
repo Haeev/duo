@@ -87,7 +87,8 @@ describe('la friche du tunnel', () => {
       'friche',
     ]);
     // KL02: un coteau boisé ferme le bord est, assez épais pour que la vue la plus
-    // large, depuis le bord de la friche, n'atteigne jamais le bout de la carte (KS01).
+    // large, tournée vers l'est depuis le bord de la friche, n'atteigne pas le bout de la carte (KS01). De
+    // biais (lacet de 45 ou 135 degrés), à 28 m, un coin de l'image le dépasse encore, derrière les arbres.
     const plein = (x: number, y: number): boolean =>
       map.blocked.some((r) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h);
     for (let y = 62; y < 100; y++)
@@ -135,6 +136,35 @@ describe('la friche du tunnel', () => {
       return (Math.min(...z) + Math.max(...z)) / 2;
     };
     expect(cote(1) - cote(-1)).toBeCloseTo(1.44, 2);
+  });
+
+  it.each([
+    ['friche-banc-signal', 1],
+    ['friche-banc-tunnel', 3],
+    ['poseurs-banc', 3],
+  ] as const)('%s: assis, on voit les rails', (id, quart) => {
+    const banc = objet(id);
+    expect(banc.rotation).toBe(quart);
+    // Droit devant, dans le cadre de jeu (14 m de large): 5 m vers le haut ou le bas de l'image.
+    const sens = quart === 1 ? 1 : -1;
+    const devant = [...Array(8).keys()].map((k) => axe(banc.x + sens * (k + 1), banc.y));
+    expect(Math.min(...devant)).toBeLessThan(0.75);
+  });
+
+  it('KS02: la plaque de la guérite dit la consigne que lit la scène', () => {
+    const [plaque] = content.props['guerite-du-cantonnier']?.bricks ?? [];
+    const texte = plaque?.brick === 'read' ? (plaque.texts[0] ?? '') : '';
+    const consigne = /« .* »/.exec(texte)?.[0] ?? 'aucune';
+    const dites =
+      place.scenes['la-guerite']?.beats.map((b) => (b.do === 'say' ? b.text : '')) ?? [];
+    expect(dites.some((d) => d.includes(consigne))).toBe(true);
+  });
+
+  it('QC04: le repère des fouilles est à portée de la fouille', () => {
+    const fouille = objet('fouille-courbe');
+    const repere = map.interests?.['fouille-est'];
+    if (repere === undefined) throw new Error('repère absent');
+    expect(Math.hypot(repere.x - fouille.x, repere.y - fouille.y)).toBeLessThan(2);
   });
 
   it('KS04: l’essieu a une roue au sol et l’autre en l’air', () => {
