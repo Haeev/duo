@@ -642,7 +642,7 @@ function scenarioState(name: string | null): AppState {
           role: name === 'salon-sauvegarde-retrouvee-invite' ? 'guest' : 'host',
           hostChooses: name === 'salon-sauvegarde-retrouvee-invite',
           peerCopy: null,
-          save: { label: 'Aubrune, jour 39, 7 h 30', writtenAt: Date.now() - 170_000_000 },
+          save: { label: 'Aubrune, jour 39, 7 h 30', writtenAt: Date.now() - 2 * 86_400_000 },
           moreCopies: true,
           saveNote: {
             kind: 'found',
@@ -652,10 +652,10 @@ function scenarioState(name: string | null): AppState {
             currentProgress: 0.38,
             id: 'b'.repeat(64),
             label: 'Aubrune, jour 41, 23 h 50',
-            writtenAt: Date.now() - 80_000_000,
+            writtenAt: Date.now() - 86_400_000,
             latest: true,
             current: 'Aubrune, jour 39, 7 h 30',
-            currentAt: Date.now() - 170_000_000,
+            currentAt: Date.now() - 2 * 86_400_000,
           },
         },
       };
