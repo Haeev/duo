@@ -11,6 +11,7 @@ import type { PlayerIndex } from '../../donnees/schemas/communs';
 import type { SceneRun } from '../../donnees/schemas/scene';
 import type { DeepReadonly, ReadonlyWorld } from '../../etat/monde';
 import type { GameEvent } from '../../simulation/noyau/evenements';
+import { watchKeys } from '../clavier-perdu';
 import { el, setAttr, setText, toggle } from '../dom';
 import type { ProjectToScreen } from '../hud';
 import { fill } from '../textes';
@@ -320,12 +321,14 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
     heldAt = null;
     refresh();
   };
-  const onBlur = (): void => {
+  /** Clavier parti ou pause: la levée ira ailleurs, la touche ne reste pas affichée tenue. */
+  const loseKeys = (): void => {
     heldAt = null;
+    refresh();
   };
   keyTarget.addEventListener('keydown', onDown);
   keyTarget.addEventListener('keyup', onUp);
-  keyTarget.addEventListener('blur', onBlur);
+  const watch = watchKeys(keyTarget, loseKeys);
 
   return {
     frame(world, me, now) {
@@ -382,6 +385,7 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
       placePin(shown, model === null);
     },
     onEvent(event, me, now, masked = false) {
+      if (event.type === 'session_paused') loseKeys();
       const world = latest?.world;
       if (event.type === 'talk_ended' && event.farewell !== undefined && event.player === me) {
         const said = { ...event, farewell: event.farewell };
@@ -453,7 +457,7 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
     dispose() {
       keyTarget.removeEventListener('keydown', onDown);
       keyTarget.removeEventListener('keyup', onUp);
-      keyTarget.removeEventListener('blur', onBlur);
+      watch.dispose();
       layer.remove();
       missed.remove();
     },
