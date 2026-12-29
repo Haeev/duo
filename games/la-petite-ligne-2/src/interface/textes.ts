@@ -246,6 +246,10 @@ export const TEXTS = {
     otherAtTrain: '{nom} t’attend au train',
     otherLeftTrain: '{nom} a quitté le train',
     given: '{nom} te donne {objet}',
+    /** Un des dons d'une même ligne, et ce qui n'y tient pas. */
+    givenItem: '{objet} x {n}',
+    givenMore: ' et {n} autres',
+    givenOneMore: ' et un autre',
     toolBlunt: 'Outil émoussé',
     /** Décision à deux (`decision_changed`): l'autre a choisi, deux avis, décision prise. */
     decision: {
@@ -272,15 +276,18 @@ export const TEXTS = {
       plan: 'Nouveau plan : {nom}',
       piece: 'Nouvelle pièce dans ta garde-robe : {nom}',
     },
-    /** Étape franchie par l'autre joueur (`etape-franchie.ts`); `doneMissed`: dans une conversation que celui-ci n'a pas entendue. */
+    /** Étape franchie par l'autre joueur (`etape-franchie.ts`); `missed`: dans une conversation que celui-ci n'a pas entendue. */
     step: {
-      done: 'Étape franchie : {etape}',
+      done: 'Étape franchie dans « {suite} ».',
+      doneFact: 'Étape franchie : {fait}',
+      missed: 'Étape franchie dans « {suite} ». À relire au carnet ({touche}).',
+      missedFact: 'À relire au carnet ({touche}), dans « {suite} » : {fait}',
       /** Les deux l'ont faite ensemble: chacun la lit. */
-      together: 'Étape franchie à deux : {etape}',
-      doneMissed: 'Étape franchie : {etape} À relire au carnet ({touche}), dans « {suite} ».',
+      together: 'Étape franchie à deux dans « {suite} ».',
+      togetherFact: 'Étape franchie à deux : {fait}',
       /** Trop de lignes en attente: une seule pour toutes. */
       several: '{n} étapes franchies : {suites}.',
-      severalMissed: '{n} étapes franchies : {suites}. À relire au carnet ({touche}).',
+      severalMissed: '{n} étapes franchies. À relire au carnet ({touche}) : {suites}.',
       /** Après les premières suites nommées, s'il y en a d'autres. */
       others: ' et d’autres',
     },
@@ -398,6 +405,8 @@ export const TEXTS = {
     /** Conversations que l'autre a entendues sans toi. */
     missedOne: '1 conversation entendue sans toi',
     missed: '{n} conversations entendues sans toi',
+    /** Marque d'une suite dans la liste (`{n}` récits). */
+    toRead: '{n} à relire',
     heardBy: 'Entendu par {nom}',
     heardBoth: 'Entendu par vous deux',
     talk: 'Conversation',

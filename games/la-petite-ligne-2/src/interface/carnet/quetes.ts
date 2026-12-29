@@ -317,6 +317,18 @@ function pearls(
   return wrap;
 }
 
+const toReadLabel = (n: number): string => (n === 0 ? '' : `, ${fill(TEXTS.told.toRead, { n })}`);
+
+/** Marque d'une suite qui a des conversations entendues sans ce joueur: plume et nombre. */
+function toReadNode(n: number): HTMLElement | null {
+  if (n === 0) return null;
+  const text = fill(TEXTS.told.toRead, { n });
+  return el('span', { class: 'pastille a-relire', title: text, 'aria-hidden': 'true' }, [
+    icon('plume'),
+    text,
+  ]);
+}
+
 /**
  * Une histoire en plusieurs actes, réunis en une carte: l'en-tête (titre, un perle par acte), puis
  * une ligne par acte. L'acte en cours est déplié (titre, chapitres, étape en une phrase), les
@@ -326,6 +338,7 @@ function sagaNode(
   model: QuestCardModel,
   selected: string | null,
   big: boolean,
+  toRead: (id: string) => number,
   onPick: (id: string) => void,
 ): HTMLElement {
   const acts = model.acts ?? [];
@@ -344,6 +357,7 @@ function sagaNode(
   if (model.finished) head.append(el('span', { class: 'tampon', text: T.done }));
   const list = el('div', { class: 'saga__actes' });
   for (const act of acts) {
+    const missed = toRead(act.id);
     const row = el(
       'button',
       {
@@ -351,12 +365,13 @@ function sagaNode(
         tabindex: '-1',
         'aria-pressed': act.id === selected ? 'true' : 'false',
         'aria-expanded': act.open ? 'true' : 'false',
-        'aria-label': `${fill(T.actNumber, { n: act.act })}, ${act.title}, ${T.chapterState[act.state]}`,
+        'aria-label': `${fill(T.actNumber, { n: act.act })}, ${act.title}, ${T.chapterState[act.state]}${toReadLabel(missed)}`,
       },
       [
         el('span', { class: 'acte__ligne' }, [
           el('span', { class: 'acte__num', text: fill(T.actNumber, { n: act.act }) }),
           el('b', { class: 'acte__titre', text: act.title }),
+          toReadNode(missed),
           act.state === 'done' ? el('span', { class: 'acte__fait', text: T.actDone }) : null,
           act.followed
             ? el('span', { class: 'ruban ruban--acte', title: T.followed }, [icon('losange')])
@@ -397,6 +412,7 @@ function cardNode(
   model: QuestCardModel,
   focused: boolean,
   big: boolean,
+  toRead: number,
   onPick: () => void,
 ): HTMLElement {
   const node = el(
@@ -404,7 +420,7 @@ function cardNode(
     {
       class: `quete${big ? ' quete--grande' : ''}${focused ? ' focus' : ''}${model.finished ? ' quete--finie' : ''}`,
       tabindex: '-1',
-      'aria-label': `${T.kinds[model.kind]} : ${model.title}`,
+      'aria-label': `${T.kinds[model.kind]} : ${model.title}${toReadLabel(toRead)}`,
       'aria-pressed': focused ? 'true' : 'false',
     },
     [],
@@ -415,7 +431,7 @@ function cardNode(
     art,
     el('div', { class: 'quete__corps' }, [
       el('b', { class: 'quete__titre', text: model.title }),
-      pearls(model.pearls),
+      el('span', { class: 'quete__suivi' }, [pearls(model.pearls), toReadNode(toRead)]),
     ]),
   );
   if (model.followed)
@@ -491,6 +507,11 @@ function relireNode(told: { all: number; missed: number }, open: () => void): HT
   ]);
 }
 
+export interface QuestsTab extends Tab {
+  /** Choisit la suite d'un récit qu'un avis vient d'annoncer; vrai: il y en avait une. */
+  showAnnounced(world: ReadonlyWorld, local: PlayerIndex): boolean;
+}
+
 export function createQuestsTab(
   deps: TabDeps,
   lines: (world: ReadonlyWorld, local: PlayerIndex) => readonly QuestLineRead[],
@@ -500,15 +521,12 @@ export function createQuestsTab(
   agenda: (world: ReadonlyWorld) => readonly AgendaLine[] = () => [],
   /** « Déjà raconté »: relecture des conversations et des scènes (`recits.ts`); absent: rien à relire. */
   stories: StoryReader | null = null,
-): Tab {
+): QuestsTab {
   /** La suite choisie a de quoi relire (dernier dessin): le pied de page le dit. */
   let readable = false;
   let selected: string | null = null;
-  /** Rien de choisi: la suite d'un récit annoncé et pas encore relu, avant la suite suivie. */
-  const chosen = (world: ReadonlyWorld, local: PlayerIndex): string | null =>
-    selected ?? stories?.announced(world, local) ?? null;
   const current = (world: ReadonlyWorld, local: PlayerIndex): QuestsModel =>
-    questsModel(lines(world, local), follow.get(), chosen(world, local));
+    questsModel(lines(world, local), follow.get(), selected);
   /** Ouvre la relecture; la suite reste choisie au retour, son récit relu ou non. */
   const reread = (world: ReadonlyWorld, local: PlayerIndex, id: string): void => {
     selected = id;
@@ -516,9 +534,15 @@ export function createQuestsTab(
   };
 
   return {
+    showAnnounced(world, local) {
+      const id = stories?.takeAnnounced(world, local) ?? null;
+      if (id === null) return false;
+      selected = id;
+      return true;
+    },
     render(world, local) {
       const all = lines(world, local);
-      const model = questsModel(all, follow.get(), chosen(world, local));
+      const model = questsModel(all, follow.get(), selected);
       if (stories?.isOpen() === true)
         return stories.render(world, local, model.detail?.title ?? '');
       readable = false;
@@ -540,10 +564,11 @@ export function createQuestsTab(
         selected = id;
         deps.invalidate();
       };
+      const toRead = (id: string): number => stories?.counts(world, local, id).missed ?? 0;
       const draw = (c: QuestCardModel, big: boolean): HTMLElement =>
         c.acts === null
-          ? cardNode(c, model.selected === c.id, big, pick(c.id))
-          : sagaNode(c, model.selected, big, (id) => {
+          ? cardNode(c, model.selected === c.id, big, toRead(c.id), pick(c.id))
+          : sagaNode(c, model.selected, big, toRead, (id) => {
               pick(id)();
             });
       if (model.main !== null) left.push(draw(model.main, true));
@@ -621,7 +646,9 @@ export function createQuestsTab(
         reminders(world, local),
         agenda(world).map((l) => l.sentence),
         follow.get(),
-        chosen(world, local),
+        selected,
+        // Les marques « à relire »: ce que chacun a entendu ou relu passe par la mémoire des faits.
+        Object.keys(world.progress.memory).length,
       ]);
     },
     key(code, _shift, world, local) {
