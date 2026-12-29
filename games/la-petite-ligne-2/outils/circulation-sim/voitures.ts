@@ -44,9 +44,13 @@ export interface Voiture {
 }
 export type Cause = 'rien' | 'voiture' | 'joueur' | 'bloc' | 'prevenir';
 
+type Gabarit = Pick<Voiture, 'tour' | 'x' | 'y' | 'ux' | 'uy'>;
+
 /** Un passage vu par les piétons. */
 export interface EtatPassage {
   par: Voiture | null;
+  /** Combien de temps avant elle la foule est prévenue (s). */
+  readonly prevenir: number;
   /** Fermé depuis (s de simulation), `null`: ouvert. */
   ferme: number | null;
   ouvert: number;
@@ -58,6 +62,25 @@ export interface EtatPassage {
 const avantDe = (t: Tour, de: number, a: number): number => boucle(a - de, t.tour);
 const point = { x: 0, y: 0 };
 
+/** Mètres libres entre deux gabarits orientés. */
+export function ecart(a: Gabarit, b: Gabarit): number {
+  let pire = -Infinity;
+  for (const [p, q] of [
+    [a, b],
+    [b, a],
+  ] as const) {
+    const c = Math.abs(p.ux * q.ux + p.uy * q.uy);
+    const t = Math.abs(p.ux * q.uy - p.uy * q.ux);
+    const long = Math.abs((q.x - p.x) * p.ux + (q.y - p.y) * p.uy);
+    const travers = Math.abs((q.x - p.x) * p.uy - (q.y - p.y) * p.ux);
+    pire = Math.max(
+      ...[pire, long - p.tour.longueur / 2 - (q.tour.longueur * c + q.tour.largeur * t) / 2],
+      travers - p.tour.largeur / 2 - (q.tour.longueur * t + q.tour.largeur * c) / 2,
+    );
+  }
+  return pire;
+}
+
 export class Circulation {
   readonly voitures: Voiture[] = [];
   readonly passages: EtatPassage[];
@@ -66,8 +89,9 @@ export class Circulation {
   sonne: (voiture: Voiture, groupe: number) => void = () => undefined;
   temps = 0;
 
-  constructor(tours: readonly Tour[], groupes: number, zones: number) {
-    this.passages = Array.from({ length: groupes }, () => ({
+  constructor(tours: readonly Tour[], prevenir: readonly number[], zones: number) {
+    this.passages = prevenir.map((delai) => ({
+      prevenir: delai,
       par: null,
       ferme: null,
       ouvert: -99,
@@ -149,6 +173,34 @@ export class Circulation {
       }
     }
     return mieux;
+  }
+
+  private readonly essai = { tour: null as unknown as Tour, x: 0, y: 0, ux: 0, uy: 1 };
+
+  /**
+   * Son gabarit, là où elle s'arrêterait, toucherait-il une autre ? `devant` suit l'axe de la file:
+   * il ne voit pas le flanc de celle qu'on double en tournant.
+   */
+  private accroche(c: Voiture): boolean {
+    const { essai } = this;
+    const s = c.s + (c.v * c.v) / (2 * REGLAGES.voiture.freine) + 0.15;
+    essai.tour = c.tour;
+    pointDe(c.tour, s + 0.5, point);
+    const { x: ax, y: ay } = point;
+    pointDe(c.tour, s - 0.5, point);
+    const l = Math.hypot(ax - point.x, ay - point.y) || 1;
+    essai.ux = (ax - point.x) / l;
+    essai.uy = (ay - point.y) / l;
+    pointDe(c.tour, s, point);
+    essai.x = point.x;
+    essai.y = point.y;
+    for (const o of this.voitures) {
+      if (o === c || o.repos || Math.hypot(o.x - c.x, o.y - c.y) > 12) continue;
+      const apres = ecart(essai, o);
+      // S'en éloigner reste permis, sinon deux voitures trop proches ne se quitteraient plus.
+      if (apres < 0.2 && apres < ecart(c, o)) return true;
+    }
+    return false;
   }
 
   private joueurDevant(
@@ -315,7 +367,7 @@ export class Circulation {
   }
 
   pas(minute: number, joueurs: readonly Joueur[]): void {
-    const { dt, voiture: r, passage, arret, patience } = REGLAGES;
+    const { dt, voiture: r, arret, patience } = REGLAGES;
     this.temps += dt;
     for (const etat of this.passages)
       if (etat.par === null && etat.ferme !== null && etat.relais < this.temps) this.ouvrir(etat);
@@ -426,24 +478,26 @@ export class Circulation {
               etat.ferme = this.temps;
               etat.debut = this.temps;
             }
-            if (this.temps - etat.ferme < passage.prevenir && etat.ferme === etat.debut)
-              auPas ||= c.v <= patience.pas;
+            // Arrêtée dessus, elle n'en repart que lorsque la foule a fini.
+            if (this.temps - etat.ferme < etat.prevenir && etat.ferme === etat.debut)
+              if (c.v < 0.05) jusqua(0, 'prevenir');
+              else auPas = true;
             continue;
           }
-          if (etat.ferme === null && d / tour.allure <= passage.prevenir) {
+          if (etat.ferme === null && d / tour.allure <= etat.prevenir) {
             etat.ferme = this.temps;
             etat.debut = this.temps;
             this.sonne(c, p.groupe);
           }
-          if (etat.ferme === null || this.temps - etat.ferme < passage.prevenir) {
+          if (etat.ferme === null || this.temps - etat.ferme < etat.prevenir) {
             // Elle arrive juste quand le délai finit: elle ralentit au lieu de piler.
-            const reste = passage.prevenir - (etat.ferme === null ? 0 : this.temps - etat.ferme);
+            const reste = etat.prevenir - (etat.ferme === null ? 0 : this.temps - etat.ferme);
             if (d / tour.allure < reste - 0.4) jusqua(Math.max(0, d - 0.5), 'prevenir');
           }
         }
       const bloc = this.prochain(c);
       if (bloc !== null) {
-        const pres = bloc.d < tour.allure * passage.prevenir + 2;
+        const pres = bloc.d < tour.allure * this.delai(bloc.bloc) + 2;
         // On ne demande rien d'un arrêt ou d'une place de repos encore devant.
         const avant = halte < bloc.d;
         // Un joueur occupé est dans le bloc: elle attend dehors, et sans prendre rang, sinon elle
@@ -466,6 +520,7 @@ export class Circulation {
           occupee = barre || this.geneOccupee();
         }
       }
+      if (this.accroche(c)) jusqua(0, 'voiture');
       const max = pousse || auPas ? patience.pas : tour.allure;
       const voulu = Math.min(max, Math.sqrt(2 * r.freine * Math.max(0, limite)));
       c.v =
@@ -485,6 +540,13 @@ export class Circulation {
       if (pousse && joueur !== null) this.ecarter(c, joueur);
       this.rendre(c);
     }
+  }
+
+  private delai(bloc: Bloc): number {
+    return Math.max(
+      REGLAGES.passage.prevenir,
+      ...bloc.passages.map((p) => this.passages[p.groupe]?.prevenir ?? 0),
+    );
   }
 
   private geneOccupee(): boolean {

@@ -85,8 +85,8 @@ export class Passants {
             if (devant > 0 && devant < r.devant && cote < r.travers) groupe = this.groupeDe(o);
           }
       }
-      const loin = s.retard * s.vitesse * dt > r.retardMax;
-      if (groupe >= 0 && !loin) {
+      // Jamais lâché devant un passage fermé, si en retard soit-il: il irait sous la voiture.
+      if (groupe >= 0) {
         s.retenu = true;
         s.attente += dt;
         s.retard = Math.min(dernier, dernier - Math.max(0, ici));
