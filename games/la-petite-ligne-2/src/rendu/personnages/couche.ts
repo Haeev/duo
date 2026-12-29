@@ -31,6 +31,7 @@ import {
 import { DECOR_MANIFEST } from '../lieu/decors-manifeste';
 import { clampAlongSeat, type Leg, LegPose, solveLeg } from './assise';
 import type { Look, Slot } from '../../donnees/schemas/personnage';
+import type { Post } from '../../donnees/schemas/service';
 import type { DeepReadonly, ReadonlyWorld } from '../../etat/monde';
 import type { Body, PlayerState } from '../../etat/joueur';
 import type { GameEvent } from '../../simulation/noyau/evenements';
@@ -81,11 +82,18 @@ import { ActivityWatch, GestureIndex } from './activites';
 import type { GestureDef } from '../../donnees/schemas/geste';
 import { villagerView } from '../../simulation/habitants/lecture';
 import { clientLook } from '../service/clients';
+import { apronPost, withApron } from '../service/tablier';
 import { lookRevealed } from '../../simulation/regles/apparence';
 
 interface Shared {
   readonly geometry: AssembledGeometry;
   users: number;
+}
+
+/** Une tenue de joueur sous le tablier d'un poste. */
+interface Aproned {
+  readonly own: unknown;
+  readonly apron: Post;
 }
 
 interface Figure extends Aimable {
@@ -250,6 +258,7 @@ export class AssembledCharacters implements CharacterLayer {
   private readonly geometries = new Map<string, Shared>();
   private readonly composed = new Map<string, Look>();
   private readonly players: [Figure | null, Figure | null] = [null, null];
+  private readonly aprons: [Aproned | null, Aproned | null] = [null, null];
   private readonly villagers = new Map<string, Figure>();
   /** Hauteur du sol affiché (relief d'un grand lieu), donnée par le moteur à chaque image. */
   private ground: ((x: number, y: number) => number) | null = null;
@@ -583,6 +592,15 @@ export class AssembledCharacters implements CharacterLayer {
       this.composed.set(key, look);
     }
     return look;
+  }
+
+  /** Repère stable de « cette tenue sous ce tablier »: le même objet tant que rien ne change. */
+  private apronRef(index: 0 | 1, own: unknown, apron: Post): Aproned {
+    const last = this.aprons[index];
+    if (last !== null && last.own === own && last.apron === apron) return last;
+    const next = { own, apron };
+    this.aprons[index] = next;
+    return next;
   }
 
   /** La silhouette commune des joueurs pas encore révélés (composée une fois). */
@@ -973,13 +991,16 @@ export class AssembledCharacters implements CharacterLayer {
       const player = frame.world.players[index];
       // Avant la photo (fait « apparence révélée » absent): une silhouette, la même pour les deux.
       const revealed = lookRevealed(frame.world, index);
+      // En service: le tablier de son poste, par-dessus sa tenue.
+      const apron = apronPost(this.view.content, frame.world, index);
+      const own = player.look ?? `default-${player.gender ?? ''}`;
       const dress = (strip: readonly Slot[]): Figure =>
         revealed
           ? this.ensure(
               this.players[index],
               `player-${String(index)}`,
-              player.look ?? `default-${player.gender ?? ''}`,
-              () => this.playerLook(index, player, library),
+              apron === null ? own : this.apronRef(index, own, apron),
+              () => withApron(this.playerLook(index, player, library), apron),
               library,
               null,
               strip,

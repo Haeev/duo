@@ -208,6 +208,45 @@ GESTES = {
          "W": {"R": V(-0.13, -0.48, 1.16), "L": V(0.25, 0.07, 0.86)}, "P": {"R": V(-1, 0.2, -1)}, "ease": True},
         {"t": 24, **REPOS},
     ],
+    # Servir (service d'un restaurant): on se penche à peine et la main droite avance à plat au-dessus de la
+    # table (noter, poser le pain), sans rien saisir ni tirer comme `reach`.
+    # Trois clips du service sans jambes ni tête: le buste seul se penche, pour le poids (budget des
+    # personnages, `tests/poids-paquet.test.ts`).
+    "servir": [
+        {"t": 0, **REPOS},
+        {"t": 5, "rot": {"Spine02": (2, 0, -3)}, "W": {"R": V(-0.20, -0.14, 0.98)}, "P": {"R": V(-1, 0.7, -0.4)}, "ease": True},
+        {"t": 11, "rot": {"Spine02": (35, 0, 10)},
+         "W": {"R": V(-0.12, -0.75, 0.90)}, "P": {"R": V(-1, 0.4, -0.5)}, "H": {"R": V(0.1, -1, -0.1)}},
+        {"t": 17, "rot": {"Spine02": (35, 0, 5)},
+         "W": {"R": V(-0.02, -0.73, 0.89)}, "P": {"R": V(-1, 0.4, -0.5)}, "H": {"R": V(0.1, -1, -0.1)}, "ease": True},
+        {"t": 25, **REPOS},
+    ],
+    # Dresser ou débarrasser une table, garnir une assiette: les deux mains posent à plat, puis s'écartent.
+    "dresser": [
+        {"t": 0, **REPOS},
+        {"t": 5, "rot": {"Spine02": (3, 0, 0)}, "W": both(V(0.13, -0.22, 1.04)), "P": pole(1, 0.5, -0.5), "ease": True},
+        {"t": 11, "rot": {"Spine02": (35, 0, 0)},
+         "W": both(V(0.11, -0.72, 0.89)), "P": pole(1, 0.4, -0.4), "H": both(V(0.1, -1, -0.1))},
+        {"t": 17, "rot": {"Spine02": (34, 0, 0)},
+         "W": both(V(0.21, -0.69, 0.90)), "P": pole(1, 0.4, -0.4), "H": both(V(0.1, -1, -0.1)), "ease": True},
+        {"t": 25, **REPOS},
+    ],
+    # Laver une assiette à la plonge: la gauche la tient dans le bac, la droite frotte en rond. Rien ne
+    # monte au visage, au contraire de `wash`.
+    "laver-assiette": [
+        {"t": 0, **REPOS},
+        {"t": 6, "rot": {"Spine02": (30, 0, 0)},
+         "W": {"L": V(0.12, -0.50, 0.86), "R": V(-0.02, -0.53, 0.88)}, "P": pole(1, 0.4, -0.3)},
+        {"t": 11, "rot": {"Spine02": (30, 0, 0)},
+         "W": {"L": V(0.12, -0.50, 0.86), "R": V(0.05, -0.48, 0.88)}, "P": pole(1, 0.4, -0.3)},
+        {"t": 16, "rot": {"Spine02": (30, 0, 0)},
+         "W": {"L": V(0.12, -0.50, 0.86), "R": V(-0.05, -0.46, 0.88)}, "P": pole(1, 0.4, -0.3)},
+        {"t": 21, "rot": {"Spine02": (30, 0, 0)},
+         "W": {"L": V(0.12, -0.50, 0.86), "R": V(-0.02, -0.53, 0.88)}, "P": pole(1, 0.4, -0.3)},
+        {"t": 26, "rot": {"Spine02": (30, 0, 0)},
+         "W": {"L": V(0.12, -0.50, 0.86), "R": V(0.05, -0.48, 0.88)}, "P": pole(1, 0.4, -0.3)},
+        {"t": 34, **REPOS},
+    ],
     # Cueillir en haut (pomme): sur la pointe des pieds, la main droite au-dessus de la tête, un petit coup
     # sec vers le bas pour détacher le fruit.
     "reach-up": [
@@ -431,6 +470,9 @@ OPTIONS = {
     "pump": {"step": 3},
     "fish-cast": {"step": 2},
     "wash": {"step": 2},
+    "servir": {"step": 4},
+    "dresser": {"step": 4},
+    "laver-assiette": {"step": 4},
 }
 
 

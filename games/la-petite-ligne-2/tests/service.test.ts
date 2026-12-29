@@ -11,7 +11,7 @@ import type { ServiceState } from '../src/etat/service';
 import { recall } from '../src/simulation/regles/memoire';
 import type { GameEvent } from '../src/simulation/noyau/evenements';
 import type { Sim } from '../src/simulation/noyau/pas';
-import { arrivalPlan, tipFor } from '../src/simulation/service/index';
+import { arrivalPlan, tipFor } from '../src/simulation/service/moteur';
 import { withClients } from '../src/rendu/service/clients';
 import { closedReason, serviceOf, serviceView } from '../src/simulation/service/lecture';
 import { SERVICE } from '../src/simulation/service/reglages';
@@ -222,7 +222,7 @@ describe('l’échange de postes', () => {
     expect(SERVICE.swapSeconds).toBe(5);
     act(sim, 0, { type: 'act' });
     const events = wait(sim, SERVICE.swapSeconds + 0.1);
-    expect(of(events, 'service_swap').map((e) => e.what)).toEqual(['cancelled']);
+    expect(of(events, 'service_swap').map((e) => e.what)).toEqual(['expired']);
     // L'appui en retard ne fait que relancer une demande.
     expect(of(act(sim, 1, { type: 'act' }), 'service_swap').map((e) => e.what)).toEqual(['asked']);
     expect(stateOf(sim).posts).toEqual(['salle', 'cuisine']);
@@ -311,7 +311,7 @@ describe('règles', () => {
   it('se refuse hors du créneau, trop tard, sans la consigne, et deux fois le même jour', () => {
     const reason = (sim: Sim): string | null => closedReason(sim, def());
     expect(reason(brasserieAt(content, 600))).toBe('service-hours');
-    expect(reason(brasserieAt(content, 760))).toBe('service-too-late');
+    expect(reason(brasserieAt(content, 790))).toBe('service-too-late');
     expect(reason(brasserieAt(content, NOON, { briefed: false }))).toBe('service-locked');
     const early = brasserieAt(content, 600);
     standAt(early, 0, HOOKS.salle);

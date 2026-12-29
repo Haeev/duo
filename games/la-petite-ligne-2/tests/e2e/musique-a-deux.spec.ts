@@ -62,6 +62,8 @@ async function play(
   inked: Map<number, string>,
   /** Heure du dernier relevé où chaque note était à l'écran. */
   seen = new Map<number, number>(),
+  /** Le premier verdict montré, avant que l'hôte n'ait pu le corriger. */
+  firstInked = new Map<number, string>(),
 ): Promise<void> {
   await side.game().evaluate(() => {
     window.focus();
@@ -82,6 +84,7 @@ async function play(
     for (const n of now.notes) {
       if (n.v === '') continue;
       inked.set(n.i, n.v);
+      if (!firstInked.has(n.i)) firstInked.set(n.i, n.v);
       seen.set(n.i, readAt);
     }
     const speed =
@@ -167,6 +170,7 @@ test('musique à deux: duo sur l’estrade, chacun joue sa voix, mot de la fin c
     const hostInk = new Map<number, string>();
     const guestInk = new Map<number, string>();
     const guestSeen = new Map<number, number>();
+    const guestFirst = new Map<number, string>();
     let ended = false;
     const resultShown = async (): Promise<boolean> =>
       (await uiText(host, '.lpl-mus-result')) !== '' &&
@@ -179,7 +183,7 @@ test('musique à deux: duo sur l’estrade, chacun joue sa voix, mot de la fin c
     })();
     await Promise.all([
       play(host, () => ended, hostHits, hostInk),
-      play(guest, () => ended, guestHits, guestInk, guestSeen),
+      play(guest, () => ended, guestHits, guestInk, guestSeen, guestFirst),
       watcher,
     ]);
     journal.log(
@@ -216,10 +220,21 @@ test('musique à deux: duo sur l’estrade, chacun joue sa voix, mot de la fin c
     };
     for (let i = 0; i < 25 && !guestHits.every((n) => verdicts().has(n)); i++)
       await guest.page.waitForTimeout(200);
+    const received = verdicts();
+    expect(
+      guestHits.filter((n) => !received.has(n)),
+      'chaque frappe de l’invité a son verdict',
+    ).toEqual([]);
+    const corrected = [...received].filter(
+      ([index, { verdict }]) => (guestFirst.get(index) ?? verdict) !== verdict,
+    ).length;
+    journal.log(
+      `verdicts reçus par l'invité: ${String(received.size)}, dont ${String(corrected)} corrigés par l'hôte`,
+    );
     // L'encre réelle de sa portée suit ces verdicts: comparée note à note, pour celles restées à
     // l'écran assez longtemps après l'arrivée du verdict (la portée tourne sa page, et ne montre
     // plus la correction d'une note partie avec la ligne d'avant).
-    const settled = [...verdicts()].filter(
+    const settled = [...received].filter(
       ([index, { at }]) => (guestSeen.get(index) ?? 0) > at + SETTLE_MS,
     );
     const wrong = settled.filter(([index, { verdict }]) => guestInk.get(index) !== verdict);

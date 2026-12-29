@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "id": "leonce-service-du-soir",
+  "villager": "leonce",
+  "priority": 50,
+  "when": [
+    {
+      "type": "fact_at_least",
+      "key": "services.midi-pile.reussis",
+      "value": 7
+    }
+  ],
+  "once": "duo",
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "kind": "line",
+      "speaker": "leonce",
+      "text": "Vous tenez le midi ? Alors essayez le soir: dix-neuf heures, en semaine. Les mêmes assiettes, mais avec des bougies.",
+      "emote": "joy",
+      "next": "n2"
+    },
+    "n2": {
+      "kind": "line",
+      "speaker": "leonce",
+      "text": "Et le quatorze de chaque saison, c'est la fête: soirée spéciale ! Je porte un toast, et tout le monde reprend patience.",
+      "emote": null,
+      "next": null
+    }
+  }
+}

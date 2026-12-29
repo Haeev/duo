@@ -11,11 +11,15 @@ import type { DeepReadonly, ReadonlyWorld } from '../../etat/monde';
 import { postOf, serviceOf } from '../../simulation/service/lecture';
 
 const PREFIX = 'client';
-/** À l'entrée, faute de table: une file le long du mur, à partir de la porte (m). */
-const QUEUE = { first: 1.6, step: 0.9 } as const;
+/** File d'attente (m): écart entre deux clients, et celui d'un couple, côte à côte. */
+const QUEUE = { step: 0.9, beside: 0.7 } as const;
+const TOWARD = { north: [0, -1], east: [1, 0], south: [0, 1], west: [-1, 0] } as const;
 
-function clientId(kind: string, order: number): string {
-  return `${PREFIX}.${kind}.${String(order)}`;
+const COMPANION = 'compagnon';
+
+function clientId(kind: string, order: number, companion = false): string {
+  const id = `${PREFIX}.${kind}.${String(order)}`;
+  return companion ? `${id}.${COMPANION}` : id;
 }
 
 /** L'apparence d'un client d'après son identifiant de personnage, `null`: ce n'en est pas un. */
@@ -24,9 +28,10 @@ export function clientLook(
   place: string,
   id: string,
 ): { readonly look: Look | null; readonly kind: string } | null {
-  const [head, kind] = id.split('.');
+  const [head, kind, , who] = id.split('.');
   if (head !== PREFIX || kind === undefined) return null;
-  return { kind, look: content.places[place]?.clients[kind]?.look ?? null };
+  const type = content.places[place]?.clients[kind];
+  return { kind, look: (who === COMPANION ? type?.companion : type?.look) ?? null };
 }
 
 function figure(x: number, y: number, facing: number, seat: string | null): VillagerState {
@@ -63,24 +68,40 @@ export function withClients(
   const { state, def } = found;
   const guests: Record<string, VillagerState> = {};
   const interior = content.places[world.common.place]?.interiors.find((i) => i.id === def.interior);
+  const clients = content.places[world.common.place]?.clients;
   let waiting = 0;
   for (const client of state.clients) {
     if (client.state === 'expected' || client.state === 'gone') continue;
     const id = clientId(client.type, client.id);
+    const pair = clients?.[client.type]?.companion !== undefined;
     if (client.table === null) {
       if (interior === undefined) continue;
-      // La porte est au milieu du mur ouest: la file s'allonge vers le sud, dos au mur.
-      const y = interior.at.y + interior.height / 2 + QUEUE.first + waiting * QUEUE.step;
-      guests[id] = figure(interior.at.x + 0.9, y, 0, null);
+      // Où l'on attend et vers où la file s'allonge: la fiche du service le dit.
+      const { queue } = def.room;
+      const [dx, dy] = TOWARD[queue.toward];
+      const x = interior.at.x + queue.x + dx * waiting * QUEUE.step;
+      const y = interior.at.y + queue.y + dy * waiting * QUEUE.step;
+      guests[id] = figure(x, y, 0, null);
+      if (pair)
+        guests[clientId(client.type, client.id, true)] = figure(
+          x + Math.abs(dy) * QUEUE.beside,
+          y + Math.abs(dx) * QUEUE.beside,
+          0,
+          null,
+        );
       waiting += 1;
       continue;
     }
-    const seat = def.room.tables[client.table - 1]?.seat;
-    const chair = map.objects.find((o) => o.id === seat);
-    if (chair === undefined) continue;
-    // Façade de la chaise: 0 au sud, puis est, nord, ouest.
-    const facing = Math.PI / 2 - (chair.rotation * Math.PI) / 2;
-    guests[id] = figure(chair.x, chair.y, facing, chair.id);
+    const { seat, across } = def.room.tables[client.table - 1] ?? {};
+    const sit = (who: string, on: string | undefined): void => {
+      const chair = map.objects.find((o) => o.id === on);
+      if (chair === undefined) return;
+      // Façade de la chaise: 0 au sud, puis est, nord, ouest.
+      const facing = Math.PI / 2 - (chair.rotation * Math.PI) / 2;
+      guests[who] = figure(chair.x, chair.y, facing, chair.id);
+    };
+    sit(id, seat);
+    if (pair) sit(clientId(client.type, client.id, true), across);
   }
   return { ...place, villagers: { ...place.villagers, ...guests } };
 }

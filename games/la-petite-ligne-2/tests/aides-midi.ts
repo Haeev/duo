@@ -12,6 +12,9 @@ import { enterBrasserie, standAt } from './aides-service';
 export const SERVICE_ID = 'midi-pile';
 export const HOOKS = { salle: 'brasserie-crochet-salle', cuisine: 'brasserie-crochet-cuisine' };
 const TUESDAY = 9;
+/** Services réussis qu'il faut pour chaque étoile (1 à 5). */
+export const STARS_AT = { 1: 0, 2: 2, 3: 4, 4: 7, 5: 11 } as const;
+export type Stars = keyof typeof STARS_AT;
 
 /**
  * Hautefonte un mardi à cette heure, les quatre premières étapes de la suite franchies, l'étape du
@@ -25,6 +28,10 @@ export function brasserieAt(
     readonly seed?: number;
     /** Faux: Corbière n'a pas encore été vu, l'étape `escalier` est ouverte à côté des visas. */
     readonly climbed?: boolean;
+    /** Services déjà réussis: ce sont eux qui ouvrent les étoiles (`STARS_AT`). */
+    readonly wins?: number;
+    /** Jour de jeu (un mardi sans précision). */
+    readonly day?: number;
   } = {},
 ): Sim {
   const place = content.places[HAUTEFONTE];
@@ -34,7 +41,7 @@ export function brasserieAt(
   const { world } = sim;
   world.places[HAUTEFONTE] = createPlaceState(content, place);
   world.common.place = HAUTEFONTE;
-  world.common.day = TUESDAY;
+  world.common.day = options.day ?? TUESDAY;
   world.minutes = minutes;
   world.progress.opened.push(HAUTEFONTE);
   const facts: Record<string, string> = {
@@ -42,14 +49,24 @@ export function brasserieAt(
     ...(options.briefed === false ? {} : { 'hautefonte.acte1.leonce-consigne': 'fait' }),
   };
   const passed = ['arrivee', 'kiosque', 'guichet', 'visas'];
+  // Des services déjà faits: le visa est donné depuis longtemps, sa scène ne vient plus.
+  const licensed = (options.wins ?? 0) > 0;
+  if (licensed) {
+    facts['hautefonte.acte1.visa-brasserie'] = 'fait';
+    facts['hautefonte.acte1.leonce-visa'] = 'fait';
+    passed.push('visa-brasserie');
+  }
   if (options.climbed === false) facts['hautefonte.acte1.escalier'] = 'ouvert';
   else passed.push('escalier');
   for (const step of passed) facts[`hautefonte.acte1.${step}`] = 'fait';
   for (const [key, value] of Object.entries(facts)) remember(contextOf(sim), key, value, 'duo');
+  if (options.wins !== undefined)
+    for (const key of ['faits', 'reussis'])
+      remember(contextOf(sim), `services.${SERVICE_ID}.${key}`, options.wins, 'duo');
   world.progress.quests = {
     [QUEST]: {
       chapter: 'quatre-visas',
-      step: options.climbed === false ? 'escalier' : 'visa-brasserie',
+      step: options.climbed === false ? 'escalier' : licensed ? 'visas-restants' : 'visa-brasserie',
       done: false,
       passed,
     },

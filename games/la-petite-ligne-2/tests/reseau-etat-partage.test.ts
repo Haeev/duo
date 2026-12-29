@@ -429,13 +429,16 @@ function fillEverything(sim: Sim): void {
   // sur le feu, et la cuisine qui demande l'échange.
   place.service = {
     id: 'service-essai',
+    session: 'soir',
     phase: 'open',
     posts: ['salle', 'cuisine'],
     stars: 1,
     start: 1000,
     end: 8500,
     halfTold: true,
+    toasted: false,
     menu: ['soupe-de-legumes', 'tartine-grillee', 'pomme-cuite'],
+    imposed: 'pomme-cuite',
     tables: [
       { id: 1, state: 'taken' },
       { id: 2, state: 'taken' },
@@ -452,6 +455,8 @@ function fillEverything(sim: Sim): void {
         until: 6200,
         since: 4550,
         bread: true,
+        copies: null,
+        refused: [6],
       },
       {
         id: 2,
@@ -463,6 +468,8 @@ function fillEverything(sim: Sim): void {
         until: 6500,
         since: 5000,
         bread: false,
+        copies: 1,
+        refused: [],
       },
     ],
     tickets: [
@@ -477,6 +484,8 @@ function fillEverything(sim: Sim): void {
         garnished: true,
         until: 5900,
         orphan: false,
+        changed: true,
+        rushed: true,
       },
       {
         id: 6,
@@ -489,6 +498,8 @@ function fillEverything(sim: Sim): void {
         garnished: false,
         until: 5950,
         orphan: false,
+        changed: true,
+        rushed: true,
       },
       {
         id: 7,
@@ -501,11 +512,14 @@ function fillEverything(sim: Sim): void {
         garnished: false,
         until: 5400,
         orphan: true,
+        changed: false,
+        rushed: false,
       },
     ],
     nextTicket: 8,
     plates: { clean: 4, dirty: 9 },
     garnishes: 2,
+    napkins: 3,
     carry: [
       { what: 'plate', ticket: 5 },
       { what: 'dirty', table: 3 },
@@ -517,6 +531,9 @@ function fillEverything(sim: Sim): void {
     swap: { by: 1, until: 5300 },
     outSince: [null, 5150],
     tally: { served: 3, lost: 1, calm: 2, tips: 185, swaps: 1 },
+    bell: { dish: 'tartine-grillee', state: 'pass' },
+    help: { tables: 5400, dishes: 5420, garnishes: 5440 },
+    review: { type: 'gourmand', good: true },
     patience: 1.25,
   };
   // Dossier d'archives en cours: un choix validé, l'autre pupitre qui nomme, un papier en route.

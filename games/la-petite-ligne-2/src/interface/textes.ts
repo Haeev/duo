@@ -170,7 +170,7 @@ export const TEXTS = {
     'service-cooking': 'Ça cuit encore',
     'service-done-today': 'Déjà fait aujourd’hui',
     'service-hands-full': 'Mains prises',
-    'service-hours': 'Reviens à midi',
+    'service-hours': 'Pas à cette heure-ci',
     'service-locked': 'Parle d’abord au patron',
     'service-no-garnish': 'Plus de garniture coupée',
     'service-no-plate': 'Plus d’assiette propre',
@@ -224,8 +224,11 @@ export const TEXTS = {
       skittles: {
         refunded: 'La partie de quilles s’arrête : ta mise est rendue',
         stopped: 'La partie de quilles s’arrête',
-        leftStaked: 'La partie de quilles continue sans toi : ta mise reste en jeu',
-        left: 'La partie de quilles continue sans toi',
+        refundedHere: 'Le jeu de quilles ne s’ouvre pas chez toi : ta mise est rendue',
+        stoppedHere: 'Le jeu de quilles ne s’ouvre pas chez toi : la partie s’arrête',
+        leftStaked:
+          'Le jeu de quilles ne s’ouvre pas chez toi : la partie continue, ta mise reste en jeu',
+        left: 'Le jeu de quilles ne s’ouvre pas chez toi : la partie continue sans toi',
         over: 'La partie de quilles est finie, sans lot cette fois',
         won: 'La partie de quilles est finie : ta part du lot, {montant}',
       },

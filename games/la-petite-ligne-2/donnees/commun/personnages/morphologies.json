@@ -41,6 +41,9 @@
     "wash": 1.2,
     "shake": 0.933,
     "reach": 0.8,
+    "servir": 0.833,
+    "dresser": 0.833,
+    "laver-assiette": 1.133,
     "reach-up": 0.833,
     "sow": 0.8,
     "water": 1.233,
@@ -155,7 +158,7 @@
     "accessory-apron": [0, 0]
   },
   "files": {
-    "body": 313816,
+    "body": 323384,
     "top": 472240,
     "accessory": 235048,
     "bottom": 413800,

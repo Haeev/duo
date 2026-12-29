@@ -107,3 +107,70 @@ test('cuisine: fichier des écrans refusé, puis lent; la demande attend et s’
     await duo.close();
   }
 });
+
+test('quilles: la première boule attend l’écran de l’invité, et cela se lit chez l’hôte', async ({
+  browser,
+}) => {
+  test.setTimeout(240_000);
+  const journal = new Journal('ecrans-tardifs-quilles-releves.txt');
+  const slow: Route[] = [];
+  const duo = await startDuo(browser, 'ecrans-tardifs-quilles', {
+    save: 'aubrune-recette',
+    onGuestPage: async (page: Page) => {
+      await page.context().route(LOT, (route) => {
+        slow.push(route);
+      });
+    },
+  });
+  const { host, guest } = duo;
+  try {
+    const [h, g] = await seats(duo);
+    await settle(duo, 'aubrune');
+    // Le tonneau du café, sa face côté rue.
+    const barrel = { id: 'tonneau-cafe', x: 256.5, y: 111.5 };
+    await placeAt(duo, journal, h.index, { x: 258, y: 111.5 }, 'au tonneau', Math.PI);
+    await placeAt(duo, journal, g.index, { x: 258, y: 112.6 }, 'au tonneau', Math.PI);
+    const score = (side: typeof host) => side.game().locator('.lpl-quilles-score');
+    const says = host.game().locator('.lpl-quilles-consigne');
+    expect(await aimAt(duo, h, barrel, barrel.id, journal), 'tonneau visé').toBe(true);
+    expect(await aimAt(duo, g, barrel, barrel.id, journal), 'tonneau visé').toBe(true);
+    // L'invité n'a pas la bulle de l'invitation: il rejoint au tonneau, ou l'hôte jouerait seul.
+    await host.press('Space');
+    await guest.press('Space');
+    await expect(score(host)).toContainText('Boule 1 / 6', { timeout: 30_000 });
+    await expect(says).toHaveText('Ça arrive chez Noa…', { timeout: 10_000 });
+    // L'invité, lui, voit que son jeu arrive.
+    const arriving = guest.game().locator('.lpl-ui .lpl-attente');
+    await expect(arriving).toContainText(TEXTS.notices.screen.waiting);
+    await shot(guest, '1-attend-son-ecran');
+    // Lisible aussi en petite fenêtre: rien ne passe devant.
+    const [sign, keys] = [
+      await says.boundingBox(),
+      await host.game().locator('.lpl-quilles-touches').boundingBox(),
+    ];
+    if (sign === null || keys === null) throw new Error('signe ou touches absents');
+    expect(sign.y + sign.height, 'signe au-dessus des touches').toBeLessThanOrEqual(keys.y);
+    await expect(host.game().locator('.lpl-quilles-jauge')).toBeHidden();
+    await shot(host, '1-attend-l-autre');
+    await host.page.setViewportSize({ width: 1536, height: 864 });
+    await host.page.waitForTimeout(2500);
+    await shot(host, '1-attend-l-autre-1536');
+    await host.page.setViewportSize({ width: 640, height: 360 });
+    // L'hôte dose et lâche: rien ne part.
+    await host.press('Space', 1100);
+    await host.page.waitForTimeout(1500);
+    await expect(score(host)).toContainText('Boule 1 / 6');
+    for (const route of slow.splice(0)) await route.continue();
+    await expect(score(guest)).toContainText('Boule 1 / 6', { timeout: 20_000 });
+    await expect(says).not.toContainText('Ça arrive', { timeout: 10_000 });
+    await expect(arriving).toBeHidden();
+    await expect(async () => {
+      await host.press('Space', 1100);
+      await expect(score(host)).toContainText('Boule 2 / 6', { timeout: 6000 });
+    }).toPass({ timeout: 60_000 });
+    await expect(score(guest)).toContainText('Boule 2 / 6', { timeout: 10_000 });
+    expect(duo.errors).toEqual([]);
+  } finally {
+    await duo.close();
+  }
+});

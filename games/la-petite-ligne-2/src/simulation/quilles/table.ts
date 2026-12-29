@@ -72,6 +72,8 @@ export interface SkittlesTable {
   /** Une réplique à montrer (habitant, texte) et son âge (s). */
   line(): { speaker: string; text: string; age: number } | null;
   present(player: PlayerIndex): boolean;
+  /** Le joueur dont la première boule attend l'écran, `null`: personne. */
+  waiting(): PlayerIndex | null;
 }
 
 /** Durée d'une boule à l'écran: roulement, chute, relevoir (s). */
@@ -97,6 +99,7 @@ export function createSkittlesTable(
   let invite: { by: PlayerIndex; game: string; left: number } | null = null;
   let line: { speaker: string; text: string; age: number } | null = null;
   const present: [boolean, boolean] = [false, false];
+  const awaited: [boolean, boolean] = [false, false];
   // Deux tampons: celui qui roule et celui de la suivante (aucune allocation par boule).
   let buffers: [Roll, Roll] | null = null;
   let flip = 0;
@@ -167,6 +170,7 @@ export function createSkittlesTable(
         model = game === null ? null : modelOf(game);
         buffers = model === null ? null : [createRoll(model), createRoll(model)];
         started = event;
+        awaited.fill(false);
         ballNo = 0;
         total = 0;
         aim = { aimTenths: 0, spin: 0 };
@@ -201,11 +205,13 @@ export function createSkittlesTable(
         }
         aim = { aimTenths: 0, spin: 0 };
         gauge = null;
-      } else if (event.type === 'skittles_left') present[event.player] = false;
+      } else if (event.type === 'skittles_waiting') awaited[event.player] = event.on;
+      else if (event.type === 'skittles_left') present[event.player] = false;
       else if (event.type === 'skittles_ended') {
         invite = null;
         ended = event;
         started = null;
+        awaited.fill(false);
         present[0] = false;
         present[1] = false;
         gauge = null;
@@ -304,6 +310,10 @@ export function createSkittlesTable(
     },
     present(player) {
       return present[player];
+    },
+    waiting() {
+      const index = awaited.indexOf(true);
+      return index === 0 || index === 1 ? index : null;
     },
   };
   return table;

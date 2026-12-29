@@ -12,7 +12,7 @@
     {
       "type": "time_is",
       "from": 720,
-      "to": 751
+      "to": 781
     },
     {
       "type": "remembered",
@@ -34,7 +34,7 @@
     "n1": {
       "kind": "line",
       "speaker": "leonce",
-      "text": "Les tabliers, au mur ! Un crochet pour la salle, un crochet pour la cuisine. Avant la demie, sinon c'est moi qui sers.",
+      "text": "Les tabliers, au mur ! Un crochet pour la salle, un crochet pour la cuisine. Avant une heure, sinon c'est moi qui sers.",
       "emote": null,
       "next": "c"
     },

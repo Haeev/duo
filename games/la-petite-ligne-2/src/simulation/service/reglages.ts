@@ -14,13 +14,30 @@ export const SERVICE = {
     served: 'servis',
     record: 'record',
     reward: 'don-',
+    /** Services réussis (`success`), tous créneaux: ce sont eux qui ouvrent les étoiles. */
+    success: 'reussis',
+    /** Plat oublié au passe-plat, et le nombre de services joués alors. */
+    bell: 'cloche',
+    bellAt: 'cloche-au',
   },
+  /** Part des clients du niveau à servir pour qu'un service soit réussi (pris tard, il ne l'est pas). */
+  success: 0.75,
+  /**
+   * L'assiette oubliée au passe-plat à la fermeture: elle ressort tant de services plus tard, passé
+   * cette part du service. Qui n'a rien commandé la mange.
+   */
+  bell: { after: 2, at: 0.3 },
+  /** Le patron annonce le plat imposé tant de secondes après l'ouverture. */
+  imposedAt: 5,
+  /** Part du service où le patron porte son toast (créneaux `toast`). */
+  toastAt: 0.7,
   /**
    * Arrivées: le premier client à `first` s, puis un toutes les `every` s (jamais moins de
    * `atLeast`: on attend alors moins de monde), le dernier au plus tard `tail` s avant la fin. Ils
-   * viennent par vagues de deux: le second de chaque paire a `pull` s d'avance.
+   * viennent par vagues de deux: le second de chaque paire a `pull` s d'avance, au plus `pullShare`
+   * de l'écart; ceux de la vague d'ouverture se suivent à `waveGap` s. Un niveau peut resserrer l'écart (`pace` de sa fiche).
    */
-  arrivals: { first: 4, every: 29, atLeast: 22, tail: 42, pull: 9 },
+  arrivals: { first: 4, every: 29, atLeast: 22, tail: 42, pull: 9, pullShare: 0.4, waveGap: 3 },
   client: {
     /** De la porte à sa chaise, puis il lit l'ardoise avant d'appeler. */
     door: 1.5,
@@ -35,26 +52,40 @@ export const SERVICE = {
     distinctOrders: true as boolean,
     /** Patience rendue par la corbeille de pain (s), une fois par client qui attend son plat. */
     bread: 8,
-    /** Patience perdue quand on lui apporte l'assiette d'un autre. */
+    /** Patience perdue quand on lui apporte l'assiette d'un autre (une fois par assiette). */
     wrongPlate: 6,
+    /**
+     * Un client s'en va: Léonce offre un verre à ceux qui restent (s). Un coup de feu mal parti ne
+     * fait pas fuir toute la salle.
+     */
+    solace: 5,
     /** Humeur: content au-dessus de `calm` de sa patience, inquiet au-dessus de `uneasy`, puis fâché. */
     mood: { calm: 0.5, uneasy: 0.2 },
   },
-  /** Travaux: chacun sa durée et son animation. La vaisselle se quitte en marchant. */
+  /** Pendant un geste: à `gap` m du bord du meuble, et `inset` m en dedans de ses coins. */
+  stand: { gap: 0.32, inset: 0.15 },
+  /**
+   * Travaux: chacun sa durée et son geste. Les clips sont ceux du service (`gestes.py`), jamais
+   * ceux de la récolte ou de la toilette, dont ils prendraient les sons et les feuilles. La vaisselle
+   * se quitte en marchant.
+   */
   work: {
-    order: { seconds: 1.2, clip: 'reach', long: false },
-    bread: { seconds: 1, clip: 'reach', long: false },
-    clear: { seconds: 1, clip: 'reach', long: false },
-    set: { seconds: 1.4, clip: 'reach', long: false },
-    garnish: { seconds: 0.8, clip: 'reach', long: false },
-    wash: { seconds: 3, clip: 'wash', long: true },
+    order: { seconds: 1.2, clip: 'servir', long: false },
+    bread: { seconds: 1, clip: 'servir', long: false },
+    clear: { seconds: 1, clip: 'dresser', long: false },
+    set: { seconds: 1.4, clip: 'dresser', long: false },
+    fold: { seconds: 2, clip: 'servir', long: false },
+    garnish: { seconds: 0.8, clip: 'dresser', long: false },
+    wash: { seconds: 3, clip: 'laver-assiette', long: true },
   },
   gesture: {
     /** Un geste d'Aubrune raccourci: entre `min` et `max` s, au plus près de `aim`. */
     min: 3,
     max: 6,
     aim: 4.5,
-    clip: 'cuisiner',
+    /** Allures essayées quand un niveau vise plus court (bornées par `CookStepSchema`: 1,5). */
+    paces: [1.15, 1.3, 1.45],
+    clip: 'cook-stir',
     /** Au-delà, l'hôte finit le geste avec la plus petite note (joueur parti, machine figée). */
     giveUp: 20,
     /** Part de la durée visée en dessous de laquelle une note n'est pas acceptée. */
@@ -62,9 +93,14 @@ export const SERVICE = {
   },
   /**
    * Mise en place: garnitures prêtes au départ, au plus, et ce que donne un geste au plan de
-   * travail (couper en rythme, `count` coups). C'est ce que fait la cuisine entre deux tickets.
+   * travail (couper en rythme, `count` coups). Le patron s'arrête à `helped`. C'est ce que fait la cuisine entre deux tickets.
    */
-  garnish: { start: 1, max: 5, batch: 2, step: { kind: 'chop', count: 6 } },
+  garnish: { start: 1, max: 5, helped: 3, batch: 2, step: { kind: 'chop', count: 6 } },
+  /**
+   * Ce que fait la salle entre deux tables, au passe-plat: une serviette pliée d'avance (`max` au
+   * plus) donne `patience` secondes au prochain client qui appelle.
+   */
+  napkin: { max: 14, patience: 3 },
   dish: {
     /** Sur le feu après le geste; trop cuit au-delà de `over` (un cran de moins). */
     cook: 6,
@@ -88,6 +124,8 @@ export const SERVICE = {
     patience: 0.5,
     grade: 0.35,
     liked: 0.15,
+    /** Courbe de cette part: au-dessus de 1, le dernier sou se gagne plus cher que le premier. */
+    curve: 1.8,
     /** Garniture oubliée ou de trop, assiette froide: pourboire réduit, jamais une amende. */
     wrongGarnish: 0.5,
     cold: 0.5,

@@ -667,8 +667,8 @@ describe('à l’écran', () => {
     sim.world.minutes = 640;
     expect(nextMeeting(sim)).toMatchObject({ name: 'Midi pile', from: 720, inMinutes: 80 });
     sim.world.minutes = 725;
-    expect(nextMeeting(sim)).toMatchObject({ inMinutes: 0, lastStart: 750 });
-    sim.world.minutes = 751;
+    expect(nextMeeting(sim)).toMatchObject({ inMinutes: 0, lastStart: 780 });
+    sim.world.minutes = 781;
     expect(nextMeeting(sim)).toBeNull();
   });
 });

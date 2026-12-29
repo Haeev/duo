@@ -53,7 +53,7 @@ import { createArchiveScreenOnDemand } from './rapprochements/a-la-demande';
 import { createServiceScreenOnDemand } from './service/a-la-demande';
 import { tram as tramDoor } from '../simulation/tramway/porte';
 import { createTramScreenOnDemand } from './tramway/a-la-demande';
-import type { SkittlesInput, SkittlesOverlay } from './quilles/index';
+import type { SkittlesInput } from './quilles/index';
 import type { SkittlesTable } from '../simulation/quilles/table';
 import type { StageSoundPort } from './musique/index';
 import { spriteMarkup } from './pictos';
@@ -839,6 +839,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       case 'skittles_announced':
       case 'skittles_rolled':
       case 'skittles_left':
+      case 'skittles_waiting':
       case 'skittles_ended':
       case 'skittles_line':
       case 'music_note':
@@ -855,6 +856,9 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       case 'browse_opened':
       case 'wish_noted':
       case 'service_apron':
+      case 'service_bell':
+      case 'service_changed':
+      case 'service_rushed':
       case 'service_client':
       case 'service_ended':
       case 'service_opened':
@@ -1028,10 +1032,10 @@ export function createInterface(options: InterfaceOptions): GameInterface {
   const createSkittles = ({
     table,
     input,
-  }: NonNullable<InterfaceOptions['skittles']>): SkittlesOverlay =>
+  }: NonNullable<InterfaceOptions['skittles']>): ReturnType<typeof late.skittles> =>
     late.skittles(
       table,
-      (lot) =>
+      (lot, fresh) =>
         lot.createSkittlesOverlay({
           layer,
           content: view.content,
@@ -1045,10 +1049,13 @@ export function createInterface(options: InterfaceOptions): GameInterface {
             ? {}
             : { projectToScreen: options.projectToScreen }),
           onCue: (cue: string) => options.onCue?.(cue),
-          blocked: covered,
+          blocked: () => covered() || fresh(),
         }),
       {
         name: TEXTS.notices.screen.names.skittles,
+        wait: (on) => {
+          send({ type: 'skittles_wait', on });
+        },
         quit: () => {
           send({ type: 'skittles_quit' });
         },
@@ -1134,6 +1141,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
     else if (tram.isOpen()) used = tram.key(raw.code, now);
     else if (notebook.isOpen()) used = notebook.key(raw.code, raw.shiftKey, now);
     else if (sceneLine.key(raw.code, now)) used = true;
+    else if (pad.is('back', raw.code) && skittles?.giveUp() === true) used = true;
     // Au lit, la seconde réponse du réveil (« Dormir sans réveil »).
     else if (pad.is('confirm', raw.code) && lyingChoice()) {
       send({ type: 'alarm_decline' });

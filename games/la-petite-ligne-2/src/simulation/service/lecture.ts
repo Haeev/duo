@@ -11,13 +11,24 @@ import type {
   Post,
   ServiceDef,
   ServiceLevelDef,
+  ServiceLines,
+  ServiceSessionDef,
 } from '../../donnees/schemas/service';
 import type { DeepReadonly, ReadonlyWorld } from '../../etat/monde';
 import type { ServiceClient, ServiceState, ServiceTicket } from '../../etat/service';
 import { SIM_HZ } from '../noyau/constantes';
 import { evaluateAll } from '../regles/conditions';
+import { calendarOf } from '../monde/calendrier';
 import { recall } from '../regles/memoire';
-import { dishStation, hintText, ticketText, type DishStation } from './plats';
+import {
+  boardHint,
+  cookSeconds,
+  copyText,
+  dishStation,
+  hintText,
+  ticketText,
+  type DishStation,
+} from './plats';
 import { SERVICE } from './reglages';
 
 export interface ServiceLook {
@@ -42,25 +53,103 @@ export function serviceOf(
   return def === undefined ? null : { state, def };
 }
 
-/** Pourquoi on ne peut pas prendre son tablier maintenant (clé de texte), `null`: on peut. */
-export function closedReason(look: ServiceLook, def: ServiceDef): string | null {
-  const { world, content } = look;
-  if (!evaluateAll({ world, content, actor: null }, def.when)) return 'service-locked';
-  if (recall(world, serviceKey(def.id, SERVICE.memory.day))?.v === world.common.day)
-    return 'service-done-today';
-  if (world.minutes < def.from || world.minutes >= def.to) return 'service-hours';
-  if (world.minutes > def.lastStart) return 'service-too-late';
-  return null;
+/** Clé d'un compteur propre à un créneau: `faits` pour celui de la fiche, `faits-soir` le soir. */
+export function slotKey(service: string, key: string, session: string | null): string {
+  return serviceKey(service, session === null ? key : `${key}-${session}`);
 }
 
-/** Types de clients admis à ce niveau, par identifiant. */
+/** Services menés à leur terme, tous créneaux ensemble. */
+export function servicesPlayed(world: ReadonlyWorld, def: ServiceDef): number {
+  const slots = [null, ...(def.sessions ?? []).map((s) => s.id)];
+  return slots.reduce((sum: number, slot) => {
+    const done = recall(world, slotKey(def.id, SERVICE.memory.done, slot))?.v;
+    return sum + (typeof done === 'number' ? done : 0);
+  }, 0);
+}
+
+/** Le niveau du jour: le dernier de la fiche dont les conditions sont vraies, le premier sinon. */
+export function levelOf(look: ServiceLook, def: ServiceDef): ServiceLevelDef {
+  let level = def.levels[0];
+  for (const candidate of def.levels)
+    if (evaluateAll({ world: look.world, content: look.content, actor: null }, candidate.when))
+      level = candidate;
+  if (level === undefined) throw new Error(`service ${def.id} sans niveau`);
+  return level;
+}
+
+/** Ce créneau a-t-il lieu aujourd'hui (niveau atteint, jour, conditions) ? */
+function isHeld(look: ServiceLook, def: ServiceDef, session: ServiceSessionDef): boolean {
+  const { content, world } = look;
+  if (levelOf(look, def).stars < session.stars) return false;
+  const { dayOfSeason } = calendarOf(content, world.common.day);
+  if (session.seasonDays?.includes(dayOfSeason) === false) return false;
+  return evaluateAll({ world, content, actor: null }, session.when);
+}
+
+/**
+ * Le créneau de cette heure (`session`: `null`, celui de la fiche) et pourquoi on ne peut pas y
+ * prendre son tablier (clé de texte), `null`: on peut.
+ */
+export function currentSlot(
+  look: ServiceLook,
+  def: ServiceDef,
+): { readonly session: ServiceSessionDef | null; readonly reason: string | null } {
+  const { world, content } = look;
+  if (!evaluateAll({ world, content, actor: null }, def.when))
+    return { session: null, reason: 'service-locked' };
+  const { minutes } = world;
+  const at = (slot: { from: number; to: number }): boolean =>
+    minutes >= slot.from && minutes < slot.to;
+  const doneToday = (session: string | null): boolean =>
+    recall(world, slotKey(def.id, SERVICE.memory.day, session))?.v === world.common.day;
+  const session = def.sessions?.find((s) => at(s) && isHeld(look, def, s)) ?? null;
+  const slot = session ?? def;
+  const reason = doneToday(session?.id ?? null)
+    ? 'service-done-today'
+    : !at(slot)
+      ? 'service-hours'
+      : // « Avant une heure » dure tant que l'horloge montre 13 h 00.
+        Math.floor(minutes) > slot.lastStart
+        ? 'service-too-late'
+        : null;
+  return { session, reason };
+}
+
+/** Pourquoi on ne peut pas prendre son tablier maintenant (clé de texte), `null`: on peut. */
+export function closedReason(look: ServiceLook, def: ServiceDef): string | null {
+  return currentSlot(look, def).reason;
+}
+
+/** Ce que crie le patron à ce niveau et à ce créneau: le créneau, puis le niveau, puis la fiche. */
+export function linesOf(def: ServiceDef, stars: number, session: string | null): ServiceLines {
+  const start = def.levels.find((l) => l.stars === stars)?.start;
+  return {
+    ...def.lines,
+    ...(start === undefined ? {} : { start }),
+    ...def.sessions?.find((s) => s.id === session)?.lines,
+  };
+}
+
+/** Types de clients admis à ce niveau, par identifiant; `guests`: ceux du créneau, en plus. */
 export function admittedTypes(
   clients: Readonly<Record<string, ClientTypeDef>>,
-  level: Pick<ServiceLevelDef, 'minPatience'>,
+  level: Pick<ServiceLevelDef, 'minPatience' | 'stars'>,
+  guests: readonly string[] = [],
 ): string[] {
   return Object.keys(clients)
-    .filter((id) => (clients[id]?.patience ?? 0) >= level.minPatience)
+    .filter((id) => {
+      const type = clients[id];
+      if (type === undefined) return false;
+      if (guests.includes(id)) return true;
+      const { from, to } = type.stars ?? { from: 1, to: 5 };
+      return type.patience >= level.minPatience && level.stars >= from && level.stars <= to;
+    })
     .sort();
+}
+
+/** Les manies de ce type de client (vide: aucune). */
+export function quirksOf(look: ServiceLook, type: string): NonNullable<ClientTypeDef['quirks']> {
+  return look.content.places[look.world.common.place]?.clients[type]?.quirks ?? {};
 }
 
 /** Numéros des tables ouvertes à ce niveau, dans l'ordre de la fiche. */
@@ -110,9 +199,23 @@ export interface SalleTable {
   readonly client: SalleClient | null;
 }
 
+/** Une ligne de l'ardoise du jour, dite comme ce poste la connaît. */
+export interface BoardLine {
+  readonly text: string;
+  /** Le plat imposé par le patron. */
+  readonly imposed: boolean;
+}
+
 interface CommonView {
   readonly service: string;
+  /** « Midi pile », ou le nom du créneau joué. */
+  readonly name: string;
   readonly stars: number;
+  /** Patience des clients allongée par l'aide partagée (%), 0: aucune aide. */
+  readonly assist: number;
+  readonly board: readonly BoardLine[];
+  /** L'assiette oubliée attend au passe-plat, sous sa cloche. */
+  readonly bell: boolean;
   /** Avancement du service, de 0 à 1, et secondes réelles qui restent. */
   readonly progress: number;
   readonly secondsLeft: number;
@@ -131,9 +234,14 @@ export interface SalleView extends CommonView {
   /** Les assiettes du passe-plat: leur numéro, rien d'autre. */
   readonly pass: readonly number[];
   readonly carry:
-    { readonly what: 'plate'; readonly ticket: number } | { readonly what: 'dirty' } | null;
+    | { readonly what: 'plate'; readonly ticket: number }
+    | { readonly what: 'dirty' }
+    | { readonly what: 'bell' }
+    | null;
   readonly served: number;
   readonly tips: number;
+  /** Serviettes pliées d'avance. */
+  readonly napkins: number;
 }
 
 // ---------- Ce que voit la cuisine
@@ -152,6 +260,10 @@ export interface CuisineTicket {
   /** Garniture du plat, et si l'assiette l'a reçue. */
   readonly garnish: string;
   readonly garnished: boolean;
+  /** Le client a changé d'avis: le papier n'est plus celui d'avant. */
+  readonly changed: boolean;
+  /** La salle l'a relancé: à faire avant les autres. */
+  readonly rushed: boolean;
 }
 
 export interface CuisineView extends CommonView {
@@ -171,13 +283,20 @@ function clientSays(
   content: Content,
   place: string,
   client: DeepReadonly<ServiceClient>,
+  changed: boolean,
   tick: number,
 ): string | null {
   const type = content.places[place]?.clients[client.type];
   if (type === undefined) return null;
   if (client.state === 'reading') return type.arrival;
-  if (client.state === 'waiting' && moodOf(client, tick) !== 'calm') return type.tic;
-  return null;
+  if (client.state === 'waiting') {
+    if (moodOf(client, tick) !== 'calm') return type.tic;
+    return changed ? (type.whim ?? null) : null;
+  }
+  // À table: la première bouchée, puis le mot de la fin.
+  if (client.state !== 'eating') return null;
+  const half = (client.since + client.until) / 2;
+  return tick < half ? (type.served ?? null) : type.departure;
 }
 
 /** Ce que ce joueur voit du service, d'après son poste; `null`: il n'y est pas. */
@@ -191,9 +310,19 @@ export function serviceView(look: ServiceLook, player: PlayerIndex): ServiceView
   const tick = world.tick;
   const span = Math.max(1, state.end - state.start);
   const progress = Math.max(0, Math.min(1, (tick - state.start) / span));
+  const board = state.menu.flatMap((id) => {
+    const recipe = content.recipes[id];
+    if (recipe === undefined) return [];
+    const text = post === 'salle' ? boardHint(recipe) : recipe.name;
+    return [{ text, imposed: id === state.imposed }];
+  });
   const common: CommonView = {
     service: def.id,
+    name: def.sessions?.find((s) => s.id === state.session)?.name ?? def.name,
     stars: state.stars,
+    assist: Math.round((state.patience - 1) * 100),
+    board,
+    bell: state.bell?.state === 'pass',
     progress,
     secondsLeft: Math.max(0, (state.end - tick) / SIM_HZ),
     partner: player === 0 ? 1 : 0,
@@ -210,7 +339,7 @@ export function serviceView(look: ServiceLook, player: PlayerIndex): ServiceView
   const carry = state.carry[player];
   return post === 'salle'
     ? salleView(look, state, def, common, onPass, carry)
-    : cuisineView(content, state, common, onPass, carry, tick, state.carry[common.partner]);
+    : cuisineView(content, state, def, common, onPass, carry, tick, state.carry[common.partner]);
 }
 
 function salleView(
@@ -231,13 +360,24 @@ function salleView(
     const name = types[client.type]?.name ?? client.type;
     const recipe = content.recipes[client.dish];
     const ordered = at === 'waiting' || at === 'eating';
+    const changed = state.tickets.some((t) => t.client === client.id && t.changed);
+    // Son modèle parti, la vignette redit le plat: personne n'a à s'en souvenir.
+    const model = state.clients.find(
+      (c) => c.id === client.copies && c.table !== null && c.state !== 'gone',
+    );
+    const order =
+      recipe === undefined
+        ? null
+        : model === undefined
+          ? hintText(recipe, client.plain, name)
+          : copyText(recipe, client.plain, types[model.type]?.name ?? model.type, name);
     return {
       key: client.id,
       name,
       state: at,
       mood: moodOf(client, world.tick),
-      says: clientSays(content, place, client, world.tick),
-      order: ordered && recipe !== undefined ? hintText(recipe, client.plain, name) : null,
+      says: clientSays(content, place, client, changed, world.tick),
+      order: ordered ? order : null,
     };
   };
   return {
@@ -256,22 +396,24 @@ function salleView(
         ? null
         : carry.what === 'plate'
           ? { what: 'plate', ticket: carry.ticket }
-          : { what: 'dirty' },
+          : { what: carry.what },
     served: state.tally.served,
     tips: state.tally.tips,
+    napkins: state.napkins,
   };
 }
 
 function cuisineView(
   content: Content,
   state: ReadonlyService,
+  def: ServiceDef,
   common: CommonView,
   pass: readonly number[],
   carry: ReadonlyService['carry'][number],
   tick: number,
   taken: ReadonlyService['carry'][number],
 ): CuisineView {
-  const cookTicks = SERVICE.dish.cook * SIM_HZ;
+  const cookTicks = cookSeconds(def, state.stars) * SIM_HZ;
   const tickets: CuisineTicket[] = [];
   for (const t of state.tickets) {
     const recipe = content.recipes[t.dish];
@@ -280,7 +422,11 @@ function cuisineView(
     if (taken?.what === 'plate' && taken.ticket === t.id) continue;
     tickets.push({
       number: t.id,
-      text: ticketText(recipe, t.plain),
+      // Le papier corrigé dit aussi ce qu'il faut remettre.
+      text:
+        t.changed && !t.plain
+          ? `${recipe.name}, avec ${recipe.service?.garnish ?? ''}`
+          : ticketText(recipe, t.plain),
       at: dishStation(recipe),
       state: t.state,
       station: t.station,
@@ -289,6 +435,8 @@ function cuisineView(
       over: t.state === 'cooking' && tick > t.until + SERVICE.dish.over * SIM_HZ,
       garnish: recipe.service?.garnish ?? '',
       garnished: t.garnished,
+      changed: t.changed,
+      rushed: t.rushed,
     });
   }
   return {
