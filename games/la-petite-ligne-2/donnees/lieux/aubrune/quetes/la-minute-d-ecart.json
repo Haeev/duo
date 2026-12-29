@@ -243,7 +243,7 @@
         {
           "id": "hache-forgee",
           "objective": "Porte à Mado trois pierres des grèves et deux bûches: elle reforge ta hache.",
-          "doneText": "Mado a reforgé une hache. L'autre attend ses pierres.",
+          "doneText": "Mado a reforgé une hache. Reste la seconde.",
           "target": {
             "villager": "mado"
           },
@@ -646,7 +646,7 @@
         {
           "id": "confidence",
           "objective": "Raconte à Honorine la tête de Marthe: elle te doit une minute.",
-          "doneText": "Un ordre de la Compagnie à Ambroise : avancer la pendule.",
+          "doneText": "Ambroise avait l'ordre d'avancer la pendule.",
           "target": {
             "villager": "honorine"
           },

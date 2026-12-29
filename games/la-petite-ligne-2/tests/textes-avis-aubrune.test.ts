@@ -17,11 +17,11 @@ const facts = new Map<string, string>(
 
 /** Remplis par un seul joueur: l'avis ne dit pas à l'autre que c'est fait pour lui. */
 const FOR_ONE = {
-  'le-train-de-5h12/pompe': "L'un de vous est propre. La pompe sert aux deux.",
+  'le-train-de-5h12/pompe': 'La toilette est faite. La pompe sert aux deux.',
   'le-train-de-5h12/outils': 'Basile prête hache et bêche à qui passe le voir.',
-  'le-train-de-5h12/besaces': "Une besace est donnée. L'autre attend chez Solange.",
+  'le-train-de-5h12/besaces': 'Une besace est donnée. La seconde est chez Solange.',
   'la-minute-d-ecart/veille-du-train': 'Avant le train, que chacun ait dormi et fait sa toilette.',
-  'la-minute-d-ecart/hache-forgee': "Mado a reforgé une hache. L'autre attend ses pierres.",
+  'la-minute-d-ecart/hache-forgee': 'Mado a reforgé une hache. Reste la seconde.',
   'faire-connaissance/honorine': "Honorine a donné une moitié d'histoire à chacun.",
   'faire-connaissance/mado': 'Mado attend deux paires de bras à son soufflet.',
   'faire-connaissance/bruit-demain': 'Jeanne tient un autre pari : va le lui demander.',
@@ -31,7 +31,7 @@ const FOR_ONE = {
 const TOLD = {
   'la-minute-d-ecart/version-ambroise': "Ambroise jure que sa pendule n'a jamais varié.",
   'la-minute-d-ecart/version-firmin': "Firmin l'a vu : la pendule avançait d'une minute.",
-  'la-minute-d-ecart/confidence': 'Un ordre de la Compagnie à Ambroise : avancer la pendule.',
+  'la-minute-d-ecart/confidence': "Ambroise avait l'ordre d'avancer la pendule.",
   'la-minute-d-ecart/marthe-oeuf': "Pour Honorine : Marthe dit qu'il manquait de sel.",
   'la-minute-d-ecart/aveu-firmin': "Firmin n'en veut plus à Ambroise, mais à la Compagnie.",
   'la-minute-d-ecart/wagon': "Quelqu'un a dormi dans le wagon, et compté les jours.",
