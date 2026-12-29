@@ -81,6 +81,8 @@ export interface MusicDirector {
   listen(trackId: string): boolean;
   /** Arrête l'écoute (fermer le carnet, « Arrêter »); l'ambiance revient. Sans écoute: rien. */
   stopListening(): void;
+  /** Des coups de cloche sonnent à nu: `listen` ne lance rien d'ici leur fin. */
+  tolling(): boolean;
   /** Air écouté, `null`: aucun (l'écoute finie d'elle-même revient à `null`). */
   listening(): string | null;
   /**
@@ -501,10 +503,12 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
     return quiet || clock < holdUntil || listened !== null || hushed ? null : lastChoice.track;
   }
 
+  const tolling = (): boolean => lastChoice.clearSeconds !== null;
+
   function listen(trackId: string): boolean {
     const def = table.tracks[trackId];
     // Pendant des coups de cloche à nu, rien ne se lance.
-    if (disposed || def === undefined || lastChoice.clearSeconds !== null) return false;
+    if (disposed || def === undefined || tolling()) return false;
     stopListening(false);
     if (active !== null) {
       release(active, listenFade);
@@ -580,6 +584,7 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
     stopListening: () => {
       stopListening();
     },
+    tolling,
     listening: () => listened?.track ?? null,
     hush(on) {
       if (disposed || hushed === on) return;

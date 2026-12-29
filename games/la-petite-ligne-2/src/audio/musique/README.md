@@ -31,9 +31,17 @@ Fichiers sonores: `assets/commun/son/musique/` (OGG Opus). Partitions, rendu et 
 
 Chaque morceau = deux tiges mono qui bouclent ensemble (`fond`: basse, accompagnement, rythme; `air`: mélodie, contrechant, éclats). Fichier: amorce de `preroll` s, boucle, amorce; lecture avec `loopStart` et `loopEnd` (jamais `<audio loop>`, qui marque le raccord). Décodage à la demande à `decodeRate` (24 kHz: environ 96 Ko par seconde et par tige); au plus `residentTracks` morceaux gardés en plus de celui qui joue.
 
+## Silences annoncés par l'hôte (pas encore branché)
+
+`simulation/ambiance/` calcule les quatre prochains silences (`CALM_AHEAD`), à porter par la tranche « lieu »: `calm: [[début, fin], ...]`, en secondes de session.
+
+- **Renouvellement**: recalculés toutes les 0,5 s de pas de l'hôte. Dès qu'un silence finit, un quatrième s'ajoute au bout: en jeu, l'annonce ne descend jamais sous trois silences à venir.
+- **Pause de Duo**: les pas s'arrêtent, l'annonce reste. Au pire, le quatrième silence finit 12 minutes après la pause, et la musique ne s'écarte du calendrier qu'après 14 minutes (200 graines par rythme: normal 12,8 et 16,2; `rare` 12,3 et 14,2; fêtes 17,1 et 22,3). Au-delà, elle joue sans silence jusqu'à la reprise. En heure du jeu, une pause ne coûte rien: l'horloge est arrêtée.
+- **Poids** (octets de JSON): 105 dans l'état, 200 environ par message, à chaque silence fini. Tranche « lieu » au pire: 25 502 (`tests/tailles.test.ts`), plus 1 200 estimés pour le tram (deux joueurs à bord, dix rendez-vous, huit arrêts d'horloge), plus 105, soit 26 807 sur 32 768. La foule ne garde rien dans l'état.
+
 ## Écouter un air depuis le carnet
 
-`listen(trackId)` joue un morceau de la table une fois en entier, pour ce joueur seulement: l'ambiance s'efface (`timing.listenFadeSeconds`), l'air passe sans couches ni passe-bas, puis l'ambiance revient. `stopListening()` l'arrête (bouton « Arrêter », fermeture du carnet); `listening()` dit l'air en cours, `listenable(id)` s'il existe. Un air de la collection porte l'identifiant de sa fiche: rien d'autre à brancher.
+`listen(trackId)` joue un morceau de la table une fois en entier, pour ce joueur seulement: l'ambiance s'efface (`timing.listenFadeSeconds`), l'air passe sans couches ni passe-bas, puis l'ambiance revient. `stopListening()` l'arrête (bouton « Arrêter », fermeture du carnet); `listening()` dit l'air en cours, `listenable(id)` s'il existe. Pendant des coups de cloche à nu (`tolling()`), l'écoute s'arrête et `listen` ne lance rien: le bouton du carnet s'éteint et le dit (`ListenPort.waits`). Un air de la collection porte l'identifiant de sa fiche: rien d'autre à brancher.
 
 ## Musique jouée à l'instrument
 

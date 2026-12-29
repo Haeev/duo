@@ -793,6 +793,17 @@
   border: 0;
   background: currentColor;
 }
+/* Éteint: papier, cadre en tirets, encre pâle; la raison est écrite dessous. */
+.lpl-ui .ecoute:disabled {
+  border-style: dashed;
+  box-shadow: none;
+  color: var(--ink-muted);
+  cursor: default;
+}
+[data-lpl-style='encre'] .lpl-ui .ecoute:disabled {
+  border-style: solid;
+  border-image: var(--cadre-petit-tirets) var(--bi-petit);
+}
 .lpl-ui .ecoute:disabled .ecoute__ic {
   border-left-style: dashed;
   opacity: 0.6;

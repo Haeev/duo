@@ -80,6 +80,7 @@ export const CARNET_TEXTS = {
     listen: 'Écouter',
     stop: 'Arrêter',
     playing: 'Il joue chez toi seulement.',
+    listenWaits: 'La cloche sonne. Tu pourras écouter juste après.',
     noRecording: 'Cet air n’a pas encore d’enregistrement.',
     familyKeys: 'famille',
     listenKeys: 'écouter',
