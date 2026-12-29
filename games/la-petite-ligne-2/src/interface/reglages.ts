@@ -70,7 +70,7 @@ export interface UiTuning {
   /** Temps passé sur un récit du carnet pour qu'il compte comme relu (ms). */
   readonly storyReadMs: number;
   /**
-   * Après un avis « À relire », temps (ms) où la touche du carnet mène encore à la suite annoncée. Il
+   * Après un avis « À lire », temps (ms) où la touche du carnet mène encore à la suite annoncée. Il
    * commence quand l'avis est lu, et ne s'arrête qu'en pause et image au noir.
    */
   readonly storyOpenMs: number;
