@@ -16,12 +16,18 @@ export const SERVICE = {
     reward: 'don-',
     /** Services réussis (`success`), tous créneaux: ce sont eux qui ouvrent les étoiles. */
     success: 'reussis',
+    /** Étoiles du dernier service joué, du dernier réussi, et services ratés de suite. */
+    played: 'jouee',
+    won: 'reussie',
+    failed: 'rates',
     /** Plat oublié au passe-plat, et le nombre de services joués alors. */
     bell: 'cloche',
     bellAt: 'cloche-au',
   },
   /** Part des clients du niveau à servir pour qu'un service soit réussi (pris tard, il ne l'est pas). */
   success: 0.75,
+  /** Après tant de services ratés de suite, le patron propose une étoile de moins. */
+  easeAfter: 2,
   /**
    * L'assiette oubliée au passe-plat à la fermeture: elle ressort tant de services plus tard, passé
    * cette part du service. Qui n'a rien commandé la mange.
@@ -132,7 +138,12 @@ export const SERVICE = {
     /** Arrondi (centimes). */
     round: 5,
   },
-  /** Premier numéro de ticket: tiré entre ces bornes. */
-  firstTicket: { from: 4, to: 9 },
+  /** Ligne de fierté de la carte de fin: ce que pèse chaque compte pour choisir le plus beau. */
+  feats: { perfect: 3, smiles: 3, served: 2, dishes: 2, orders: 1.5, washed: 1 },
+  /**
+   * Numéros de ticket: un paquet mélangé entre ces bornes, sans ceux des tables. Le numéro n'apprend
+   * rien sur l'ordre des commandes: il faut écouter la cuisine.
+   */
+  tickets: { from: 6, to: 40 },
 } as const;
 export type ServiceSettings = typeof SERVICE;

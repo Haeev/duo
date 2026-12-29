@@ -20,8 +20,9 @@ export const SERVICE_TEXTS = {
   },
   /** À partir de trois étoiles, ce qui est nouveau à chaque poste. */
   tricks: {
-    salle: 'Un client s’impatiente ? Relance la cuisine depuis sa table.',
-    cuisine: 'Deux tickets du même plat partent ensemble sur un feu. Les tickets pressés d’abord !',
+    salle: 'Dis à la cuisine qui passe d’abord. Tu peux aussi la relancer depuis une table.',
+    cuisine:
+      'Deux tickets du même plat partent ensemble sur un feu. Demande à la salle qui presse !',
   },
   /** Taille unique: elle ne va jamais aux deux. */
   tooBig: 'Il est trop grand pour toi. Léonce dit: « Tu grandiras. »',
@@ -58,6 +59,14 @@ export const SERVICE_TEXTS = {
   carryPlate: 'En main: le {n}',
   carryDirty: 'En main: vaisselle sale',
   carryBell: 'En main: l’assiette oubliée. Trouve quelqu’un qui n’a rien commandé.',
+  /** Les flèches choisissent. */
+  pick: { salle: 'choisir l’assiette', cuisine: 'choisir le ticket', etoiles: 'changer' },
+  stars: { one: 'Service à 1 étoile', many: 'Service à {n} étoiles' },
+  stale: 'client parti',
+  orphans: {
+    started: 'Le {n} n’a plus de client. Retire-le, ou garde-le au cas où.',
+    crossed: 'Le {n} est rayé: le client est parti.',
+  },
   drop: 'lâcher',
   mise: 'Garnitures coupées d’avance',
   cancel: 'laisser',
@@ -81,7 +90,7 @@ export const SERVICE_TEXTS = {
   withIt: 'avec {garniture}',
   withoutIt: 'sans {garniture}',
   rushes: {
-    salle: 'Cuisine relancée: le {n} passe en tête.',
+    salle: 'Cuisine relancée pour la table {n}.',
     cuisine: 'La salle réclame le {n} !',
   },
   bellEaten: {
@@ -104,10 +113,28 @@ export const SERVICE_TEXTS = {
     servedNone: 'Personne n’a mangé, sur {max} attendus',
     lost: '{n} partis sans manger',
     lostOne: '1 parti sans manger',
+    left: '{n} encore à table à la fermeture',
+    leftOne: '1 encore à table à la fermeture',
+    won: 'Service réussi !',
+    /** Le seuil, toujours dit; ce n'est jamais une faute. */
+    missed: 'Il fallait servir {n} clients. Rien n’est perdu: on recommence demain.',
+    next: 'Encore {n} services réussis pour la {etoile} étoile.',
+    nextOne: 'Encore 1 service réussi pour la {etoile} étoile.',
+    ordinal: ['', 'première', 'deuxième', 'troisième', 'quatrième', 'cinquième'],
     tips: 'Pourboires',
     bonus: 'dont {sous} de prime de rapidité',
     share: 'Ta part',
-    record: 'Votre meilleur service !',
+    record: { won: 'Votre meilleur service !', tips: 'Record de pourboires' },
+    /** Une ligne pour chacun: ce qu'il a fait de bien, jamais un classement. */
+    feats: {
+      smiles: { one: 'Tu as servi 1 client souriant.', many: 'Tu as servi {n} clients souriants.' },
+      served: { one: 'Tu as servi 1 table.', many: 'Tu as servi {n} tables.' },
+      orders: { one: 'Tu as noté 1 commande.', many: 'Tu as noté {n} commandes.' },
+      perfect: { one: 'Tu as réussi 1 plat parfait.', many: 'Tu as réussi {n} plats parfaits.' },
+      dishes: { one: 'Tu as envoyé 1 assiette.', many: 'Tu as envoyé {n} assiettes.' },
+      washed: { one: 'Tu as lavé 1 assiette.', many: 'Tu as lavé {n} assiettes.' },
+      steady: { one: 'Tu as tenu ton poste.', many: 'Tu as tenu ton poste.' },
+    },
     rise: '{etoiles} La brasserie passe à {n} étoiles !',
     close: 'continuer',
   },

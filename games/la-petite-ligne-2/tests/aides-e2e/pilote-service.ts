@@ -52,6 +52,7 @@ function signature(state: ReadonlyService, player: PlayerIndex): string {
     state.swap,
     state.posts,
     state.tickets.filter((t) => t.rushed).length,
+    state.tickets.length,
   ]);
 }
 

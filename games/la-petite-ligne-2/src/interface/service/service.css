@@ -219,6 +219,43 @@
   color: var(--ink-muted);
 }
 
+/* Ce que l'appui prendra, parmi plusieurs; un client parti raie son numéro. */
+.lpl-service__cote li.ticket.choisi {
+  outline: 0.1875rem solid var(--accent);
+}
+.lpl-service__cote li.ticket.parti {
+  opacity: 0.7;
+}
+.lpl-service__cote li.ticket.parti :is(b, span),
+.lpl-service :is(.lpl-service__pied, .lpl-service__etiquette) .parti {
+  text-decoration: line-through;
+  text-decoration-thickness: 0.1875rem;
+}
+.lpl-service :is(.lpl-service__pied, .lpl-service__etiquette) b.choisi {
+  outline: 0.1875rem solid #962b1b;
+}
+.lpl-service__cote .choix {
+  margin: 0.5rem 0 0;
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+.lpl-service__bandeau .niveau {
+  display: block;
+  margin-bottom: 0.25rem;
+}
+.lpl-service__bandeau .etoiles {
+  color: var(--accent);
+  font-style: normal;
+}
+.lpl-service__fin .manque,
+.lpl-service__fin .fierte {
+  max-width: 24rem;
+  text-align: center;
+}
+.lpl-service__fin .fierte {
+  font-weight: 800;
+}
+
 /* Annonces: une consigne à la fois, sous l'en-tête; le patron en dessous. */
 .lpl-service__bandeau,
 .lpl-service__cri,

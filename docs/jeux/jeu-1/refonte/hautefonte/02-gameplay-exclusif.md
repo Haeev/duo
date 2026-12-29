@@ -57,10 +57,11 @@ Auteur: game-designer, 2026-12-04. Demande du client: « introduire des gameplay
 3. **Poste Salle** (Z Q S D pour se déplacer, Espace pour prendre une commande ou servir une table): il voit les clients, leur humeur (onomatopée au-dessus de la tête), leur table, leur plat quand il est servi, mais la commande n'apparaît que comme une **vignette** (« un poisson, sans citron, pour la dame au chapeau »), qui correspond au ticket de la Cuisine (« Sandre meunière, sans citron »).
 4. **Poste Cuisine** (Z Q S D pour se déplacer entre le gril, la plonge et le plan de travail, Espace pour agir): il voit les **tickets** (le texte exact: « Sandre meunière, sans citron »), le temps de cuisson, les assiettes prêtes, mais pas les tables ni les clients. Chaque plat utilise un geste de cuisine (couper en rythme, retourner à l'heure, dresser, voir `cuisine.md`) réduit à 3 à 6 secondes.
 5. Le **passe-plat** relie les deux: le cuisinier pose l'assiette (« ticket 5 prêt ! », cloche), le serveur la prend à l'appui d'Espace. Les numéros de ticket et les numéros de table sont différents: il faut se les dire (« le 5 c'est la dame au chapeau, table des fenêtres »). La Salle ne voit une assiette au passe que par son numéro seul (« 5 »), jamais son contenu: elle l'attribue à une table en écoutant la Cuisine.
+   **Se parler sert à décider** (décision du 2026-12-29): les numéros sont tirés sans remise dans un paquet mélangé, sans ceux des tables, donc ils ne disent rien de l'ordre des commandes. Dès une étoile, la Cuisine **choisit** le ticket qu'elle cuit et la Salle **choisit** l'assiette qu'elle prend (flèches gauche et droite; le plus ancien par défaut). La relance depuis une table est un rappel visuel: elle ne fait rien passer devant. L'assiette d'un client parti est barrée chez les deux, passe derrière les autres et se retire.
 6. **Échange de postes**: au crochet à tabliers, Espace pour passer sa casquette; l'autre joueur doit le faire aussi dans les 5 secondes, les deux changent ensemble; sans réponse dans les 5 secondes, l'échange est annulé et chacun garde son poste. Aucun coup de feu de la Vitrine ne tombe sur ce créneau (voir section 5).
 7. Fin à 14 h: Léonce compte les **pourboires** (0,20 à 1 € par table servie, plus un petit bonus par tranche de 5 clients sans attente). Un client parti sans manger ne rapporte rien et n'est pas puni; une assiette froide est un pourboire réduit, jamais une amende.
 
-**Touches.** Z Q S D, Espace, Maj pour courir (endurance), X pour lâcher ce qu'on porte. Souris: aucune.
+**Touches.** Z Q S D, Espace, Maj pour courir (endurance), flèches gauche et droite pour choisir (ticket, assiette, étoile à jouer), X pour lâcher ce qu'on porte. Souris: aucune.
 
 **Ce que fait chaque joueur.** L'un voit les gens, l'autre voit les papiers; le plaisir est dans « le 5 ! », « attends, il n'a pas dit sans citron ! ». On s'échange les postes à mi-service.
 
@@ -75,7 +76,13 @@ Auteur: game-designer, 2026-12-04. Demande du client: « introduire des gameplay
 | Après la première suite secondaire | 3 | 20 clients, le critique de la Gazette, plat imposé |
 | Pendant la suite | 4 à 5 | 24 clients, service du soir, « soirée spéciale » aux fêtes |
 
-*En jeu depuis le 2026-12-28 (mesures: `src/simulation/service/README.md`):* une étoile s'ouvre au nombre de services **réussis** (75 % des clients servis): 2, 4, 7 puis 11, tant que l'acte 2 et la première suite secondaire ne sont pas en données; leurs faits s'ajouteront à la condition. Quatre types à deux étoiles (gourmand, dame au chapeau, enfant, amoureux), six à partir de trois (critique et pressé). Service du soir et soirée spéciale (le 14 de chaque saison, 19 h à 21 h, toast de Léonce) à partir de quatre étoiles.
+*En jeu depuis le 2026-12-28 (mesures: `src/simulation/service/README.md`):* une étoile s'ouvre au nombre de services **réussis** (75 % des clients servis): 2, 4, 7 puis 11, tant que l'acte 2 et la première suite secondaire ne sont pas en données; leurs faits s'ajouteront à la condition. Quatre types à deux étoiles (gourmand, dame au chapeau, enfant, amoureux), six à partir de trois (critique et pressé). À trois étoiles, 16 clients au lieu des 20 du tableau: à 20, un duo débutant n'y réussissait jamais.
+
+*Étoile gagnée, étoile jouée (décision du 2026-12-29):* une étoile ouverte est acquise à vie. L'étoile jouée se choisit au crochet parmi celles ouvertes; par défaut, la dernière réussie plus une. Après deux services ratés de suite, Léonce propose de lui-même une étoile de moins. Un service réussi compte pour l'étoile suivante, quelle que soit l'étoile jouée.
+
+*Carte de fin (décision du 2026-12-29):* elle dit si le service est réussi, le seuil, qui était encore à table à la fermeture, les services réussis qui manquent pour l'étoile suivante, et à chacun une ligne sur ce qu'il a bien fait. « Votre meilleur service » seulement s'il est réussi, sinon « Record de pourboires ».
+
+*Horaires:* service du soir et soirée spéciale (le 14 de chaque saison, 19 h à 21 h, toast de Léonce) à partir de quatre étoiles.
 
 **Récompenses.** Pourboires (6 à 14 € par service pour un duo), les 2 recettes de brasserie de Léonce (sandre meunière et croque du Terminus, 08 section 3.5), tablier de brasserie (tenue), amitié de Léonce.
 

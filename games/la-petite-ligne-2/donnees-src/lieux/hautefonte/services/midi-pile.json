@@ -124,16 +124,16 @@
           "value": 4
         }
       ],
-      "clients": 20,
+      "clients": 16,
       "covers": 5,
       "dishes": 3,
       "minPatience": 30,
       "imposed": true,
       "pace": {
-        "every": 10.8,
-        "atLeast": 8.5,
+        "every": 13.5,
+        "atLeast": 10,
         "tail": 38,
-        "wave": 3
+        "wave": 2
       },
       "aim": 3.5,
       "plates": {
@@ -313,6 +313,10 @@
     "bell": [
       "Qu'est-ce qu'il y a sous cette cloche ? Depuis quand ? ... Servez-la à qui n'a rien demandé !",
       "Une assiette oubliée ! Elle a deux services de bouteille. Trouvez-lui quelqu'un !"
+    ],
+    "smaller": [
+      "Hier, la vapeur a manqué. Aujourd'hui, on roule plus petit, et on arrive à l'heure !",
+      "Moins de couverts, plus de sourires ! C'est moi le patron, c'est moi qui rétrécis !"
     ]
   },
   "impose": ["croque-du-terminus", "gratin-de-pommes-de-terre", "tomates-farcies"],

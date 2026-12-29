@@ -127,8 +127,8 @@ describe('les étoiles', () => {
       [1, 8],
       [2, 14],
       [2, 14],
-      [3, 20],
-      [3, 20],
+      [3, 16],
+      [3, 16],
       [4, 24],
       [4, 24],
       [5, 24],
@@ -273,9 +273,19 @@ describe('les clients et leurs manies', () => {
     const ticketOf = (n: number): number =>
       state.tickets.find((t) => t.client === clients[n - 1]?.id)?.id ?? 0;
     const stove = def().room.cook[0] ?? '';
-    expect(offerAt(sim, 1, stove)?.ticket).toBe(ticketOf(2));
-    state.tickets = state.tickets.filter((t) => t.id !== ticketOf(2));
+    // Le pressé est marqué, mais c'est la cuisine qui décide: le plus ancien par défaut.
+    const marked = (): number[] => {
+      const view = serviceView(sim, 1);
+      if (view?.post !== 'cuisine') throw new Error('pas en cuisine');
+      return view.tickets.filter((t) => t.rushed).map((t) => t.number);
+    };
+    expect(marked()).toEqual([ticketOf(2)]);
     expect(offerAt(sim, 1, stove)?.ticket).toBe(ticketOf(1));
+    standAt(sim, 1, stove);
+    act(sim, 1, { type: 'service_pick', step: 1 });
+    expect(offerAt(sim, 1, stove)?.ticket).toBe(ticketOf(2));
+    act(sim, 1, { type: 'service_pick', step: 1 });
+    expect(offerAt(sim, 1, stove)?.ticket).toBe(ticketOf(3));
     const critic = clients[2];
     if (critic === undefined) throw new Error('personne');
     critic.since = sim.world.tick - 30 * SIM_HZ;
@@ -283,7 +293,31 @@ describe('les clients et leurs manies', () => {
     standAt(sim, 0, table(3));
     expect(offerAt(sim, 0, table(3))).toMatchObject({ act: 'rush' });
     expect(of(act(sim, 0, { type: 'act' }), 'service_rushed')[0]).toMatchObject({ to: 1 });
-    expect(offerAt(sim, 1, stove)?.ticket).toBe(ticketOf(3));
+    // La relance se voit en cuisine; elle ne fait rien passer devant.
+    expect(state.tickets.find((t) => t.id === ticketOf(3))?.rushed).toBe(true);
+    expect(marked()).toEqual([ticketOf(2), ticketOf(3)]);
+    state.pick[1] = null;
+    expect(offerAt(sim, 1, stove)?.ticket).toBe(ticketOf(1));
+  });
+
+  it('la cuisine peut cuire le deuxième ticket avant le premier, qui reste offert ensuite', () => {
+    const sim = opened(3);
+    const clients = seatOnly(sim, ['gourmand', 'presse'], 'soupe-de-legumes');
+    for (const n of [1, 2]) order(sim, n);
+    const state = stateOf(sim);
+    const [first, second] = clients.map((c) => state.tickets.find((t) => t.client === c.id));
+    if (first === undefined || second === undefined) throw new Error('tickets absents');
+    // Deux plats: à trois étoiles, deux tickets du même plat partiraient ensemble.
+    second.dish = 'tartine-grillee';
+    const [stove = '', other = ''] = def().room.cook;
+    standAt(sim, 1, stove);
+    act(sim, 1, { type: 'service_pick', step: 1 });
+    act(sim, 1, { type: 'act' });
+    expect([first.state, second.state]).toEqual(['todo', 'gesture']);
+    act(sim, 1, { type: 'service_gesture_cancel' });
+    second.state = 'cooking';
+    second.station = stove;
+    expect(offerAt(sim, 1, other)).toMatchObject({ act: 'start-dish', ticket: first.id });
   });
 
   it('deux tickets du même plat partent d’un seul geste, à partir de trois étoiles', () => {
@@ -490,7 +524,7 @@ describe('à deux machines', () => {
     expect(stateOf(sim)).toEqual(before);
     const second = playService(sim, ATTENTIVE);
     const [end] = of(second.events, 'service_ended');
-    expect(end).toMatchObject({ finished: true, expected: 20, stars: 3 });
+    expect(end).toMatchObject({ finished: true, expected: 16, stars: 3 });
     expect(end?.served).toBeGreaterThanOrEqual(15);
     const served = of([...first.events, ...second.events], 'service_served');
     const bell = of([...first.events, ...second.events], 'service_bell');

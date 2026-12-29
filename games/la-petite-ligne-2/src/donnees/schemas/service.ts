@@ -46,7 +46,7 @@ export const ClientQuirksSchema = v.strictObject({
   copies: v.exactOptional(IdSchema),
   /** Tout ou rien: le plus gros pourboire si tout est parfait, le plus petit sinon. */
   strict: v.exactOptional(v.literal(true)),
-  /** Il parle si fort que la cuisine l'entend: son ticket passe en tête sans qu'on le relance. */
+  /** Il parle si fort que la cuisine l'entend: son ticket est marqué pressé sans qu'on le relance. */
   loud: v.exactOptional(v.literal(true)),
 });
 
@@ -114,7 +114,7 @@ export const ServiceLevelSchema = v.strictObject({
   cook: v.exactOptional(v.pipe(FiniteSchema, v.minValue(2), v.maxValue(12))),
   /** Deux tickets du même plat à cuire partent ensemble sur un feu, d'un seul geste. */
   batch: v.exactOptional(v.literal(true)),
-  /** La salle peut relancer la cuisine depuis une table: son ticket passe en tête. */
+  /** La salle peut relancer la cuisine depuis une table: son ticket est marqué, la cuisine décide. */
   rush: v.exactOptional(v.literal(true)),
   /** Durée visée d'un geste de cuisine (s). */
   aim: v.exactOptional(v.pipe(FiniteSchema, v.minValue(3), v.maxValue(6))),
@@ -155,6 +155,8 @@ export const ServiceLinesSchema = v.strictObject({
   lost: v.exactOptional(Shouts),
   bell: v.exactOptional(Shouts),
   toast: v.exactOptional(Shouts),
+  /** Il propose plus petit, après deux services ratés de suite. */
+  smaller: v.exactOptional(Shouts),
 });
 export type ServiceLines = v.InferOutput<typeof ServiceLinesSchema>;
 

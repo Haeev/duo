@@ -77,7 +77,7 @@ export const TicketSchema = v.strictObject({
   orphan: v.boolean(),
   /** Son client a changé d'avis (une fois au plus): la cuisine le voit sur le papier. */
   changed: v.boolean(),
-  /** La salle l'a relancé: il passe avant les autres. */
+  /** La salle l'a relancé: la cuisine le voit marqué. */
   rushed: v.boolean(),
 });
 export type ServiceTicket = v.InferOutput<typeof TicketSchema>;
@@ -143,7 +143,11 @@ export const ServiceStateSchema = v.strictObject({
   ),
   clients: v.pipe(v.array(ClientSchema), v.maxLength(24)),
   tickets: v.pipe(v.array(TicketSchema), v.maxLength(24)),
+  /** Le prochain numéro crié, et ceux qui restent dans le paquet mélangé: rien n'y suit l'ordre des commandes. */
   nextTicket: Number_,
+  deck: v.pipe(v.array(Number_), v.maxLength(60)),
+  /** Ce que chacun a choisi aux flèches: un ticket à cuire, une assiette à prendre; `null`: le premier. */
+  pick: Pair(v.nullable(Number_)),
   plates: v.strictObject({ clean: Count, dirty: Count }),
   /** Garnitures coupées d'avance, prêtes à poser. */
   garnishes: Count,
@@ -163,6 +167,17 @@ export const ServiceStateSchema = v.strictObject({
     calm: Count,
     tips: CentsSchema,
     swaps: Count,
+    /** Ce que chacun a fait de bien, pour sa ligne de la carte de fin. */
+    by: Pair(
+      v.strictObject({
+        orders: Count,
+        served: Count,
+        smiles: Count,
+        dishes: Count,
+        perfect: Count,
+        washed: Count,
+      }),
+    ),
   }),
   /** L'assiette oubliée qui ressort aujourd'hui. */
   bell: v.nullable(v.strictObject({ dish: IdSchema, state: v.picklist(BELL_STATES) })),

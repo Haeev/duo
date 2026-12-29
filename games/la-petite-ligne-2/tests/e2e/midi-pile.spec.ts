@@ -37,7 +37,7 @@ test.skip(
 );
 
 test.beforeAll(() => {
-  test.setTimeout(120_000);
+  test.setTimeout(240_000);
   const made = spawnSync(
     'pnpm',
     [
@@ -416,7 +416,7 @@ test('le déroulé complet d’un service aux touches: tabliers, postes échang�
     for (const side of [host, guest])
       await expect
         .poll(() => text(side, 'fin'), { timeout: 60_000 })
-        .toMatch(/Fin du service.*clients servis sur 20/s);
+        .toMatch(/Fin du service.*clients servis sur 16/s);
     const end = await text(host, 'fin');
     journal.log(end);
     // Chacun a tenu les deux postes, casquettes échangées à la mi-service: des gestes de salle et des

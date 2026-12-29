@@ -20,6 +20,10 @@ Contrat: `docs/jeux/jeu-1/refonte/hautefonte/02-gameplay-exclusif.md`, section 3
 
 ## Règles à savoir
 
+- **Choisir** (`service_pick`, flèches gauche et droite): en cuisine le ticket à cuire, en salle l'assiette à prendre, au crochet l'étoile à jouer. Sans choix, le plus ancien. `ticketsToStart`, `platesToTake` et `chosenOf` (`lecture.ts`) disent quoi et lequel; `state.pick` retient le choix de chacun.
+- **Numéros**: un paquet mélangé par la graine de la partie (`SERVICE.tickets`), sans ceux des tables. Rien à l'écran de la salle ne donne le numéro d'une table.
+- **Assiette orpheline** (`isWanted`): son client est parti et personne d'autre n'attend ce plat. Barrée chez les deux, elle passe après les autres, ne compte pas dans la place du passe-plat, et se retire au passe-plat, sur le feu ou à la plonge.
+- **Étoile gagnée, étoile jouée**: les étoiles ouvertes (`levelOf`) ne se perdent jamais. `proposedStars` propose la dernière réussie plus une, ou une de moins après `SERVICE.easeAfter` ratés de suite. Un service pris trop tard pour réussir ne compte pas comme raté.
 - **Heures**: on prend son tablier de 12 h à 13 h (`lastStart`), le soir de 19 h à 20 h. Pris tard, il reste moins de clients, donc le service ne compte pas toujours comme réussi: la part se compte sur les clients du niveau.
 - **Besoins**: un joueur à bout (faim, sommeil) ne peut pas prendre un tablier, mais un service commencé va au bout. La visée du service passe avant le contrôle des besoins, exprès: personne ne reste bloqué en plein coup de feu.
 - **Un client perdu** rend 5 s de patience à tous ceux qui attendent (`client.solace`): un coup de feu mal parti ne vide pas la salle.
@@ -55,8 +59,8 @@ Un niveau (`levels`) est une ligne de champs: conditions, clients, tables ouvert
 - **Ce qui ouvre une étoile**: le nombre de services réussis (`reussis`: au moins 75 % des clients attendus servis), tous créneaux ensemble. Un service raté ne compte pas et ne coûte rien. **Provisoire** (2, 4, 7 et 11 services réussis): le cahier ouvre les étoiles par l'histoire; quand l'acte 2 et la première suite secondaire seront en données, leurs faits s'ajoutent au `when` du niveau (`any`).
 - **Plat imposé** (`imposed`, `impose`): un quatrième plat, connu du duo ou non. On le commande et on le paie comme un plat aimé.
 - **Coups de main** (`help`): les « deux serveurs de trop » refont une table, lavent une assiette, notent la commande de qui appelle depuis longtemps; Léonce coupe une garniture. Chacun à son allure, donc les joueurs gagnent à les devancer.
-- **Cuisine chargée**: `batch`, deux tickets du même plat partent d'un geste; `rush`, la salle relance un ticket qui passe en tête.
-- **Manies** (`quirks`): `whim` corrige un ticket en cours, `copies` commande comme un voisin à la garniture près, `strict` paie tout ou rien, `loud` passe en tête d'office, `read` et `eat` changent ses durées.
+- **Cuisine chargée**: `batch`, deux tickets du même plat partent d'un geste; `rush`, la salle relance un ticket: il est marqué, la cuisine décide.
+- **Manies** (`quirks`): `whim` corrige un ticket en cours, `copies` commande comme un voisin à la garniture près, `strict` paie tout ou rien, `loud` est marqué pressé d'office, `read` et `eat` changent ses durées.
 - **L'assiette oubliée**: ce qui reste au passe-plat à la fermeture ressort deux services plus tard sous une cloche. La salle la sert à qui n'a pas encore commandé. Lâchée, elle retourne au passe-plat.
 - **Tablier**: `rendu/service/tablier.ts` le pose sur la tenue des deux joueurs, d'après leur poste, sans rien écrire dans leur apparence.
 - **Entre deux tables**, la salle plie des serviettes (3 s de patience pour le prochain client); entre deux tickets, la cuisine lave et coupe.
