@@ -95,7 +95,7 @@ export class PlaceView {
 
   /**
    * Même départ pour chaque vue: les tuiles gardées de la précédente sont rendues, et les tris
-   * d'exemplaires refaits (un tri reste valable 3 m autour de la vue qui l'a fait). Sans cela le
+   * d'exemplaires refaits (un tri reste valable 1,5 m autour de la vue qui l'a fait). Sans cela le
    * compte d'un point dépendait du chemin suivi, de 13 % au pire.
    */
   private forget(key: string): void {
@@ -153,6 +153,35 @@ export class PlaceView {
     // Mise en route étalée des programmes: une famille de maillages par image.
     do this.stage.sort(this.scene, { camera, toSun: this.toSun, sun: true });
     while (this.stage.pending);
+  }
+
+  /**
+   * Volumes d'une pièce écartés de la passe d'ombre à cette vue, et ceux dont un sommet porterait
+   * pourtant une ombre dans le cadre: chaque sommet est suivi le long du rayon jusqu'au sol.
+   */
+  droppedShadows(): { readonly dropped: number; readonly wrong: readonly string[] } {
+    const point = new Vector3();
+    const at = new Vector3();
+    const wrong: string[] = [];
+    let dropped = 0;
+    this.scene.traverseVisible((object) => {
+      const mesh = object as Mesh & Partial<InstancedMesh>;
+      if (!(mesh as Partial<Mesh>).isMesh || mesh.isInstancedMesh === true) return;
+      if (!mesh.castShadow || mesh.layers.isEnabled(SUN_LAYER)) return;
+      dropped += 1;
+      const vertices = mesh.geometry.getAttribute('position');
+      for (let i = 0; i < vertices.count; i += 5) {
+        point.fromBufferAttribute(vertices, i).applyMatrix4(mesh.matrixWorld);
+        const length = Math.min(60, Math.max(0, point.y + 0.6) / Math.max(this.toSun.y, 0.05));
+        for (let s = 0; s <= length; s += 0.5) {
+          at.copy(point).addScaledVector(this.toSun, -s).project(this.camera);
+          if (Math.abs(at.x) > 1 || Math.abs(at.y) > 1) continue;
+          wrong.push(mesh.name);
+          return;
+        }
+      }
+    });
+    return { dropped, wrong };
   }
 
   /** Ce que Three.js dessinerait par cette caméra, dans son ordre. */

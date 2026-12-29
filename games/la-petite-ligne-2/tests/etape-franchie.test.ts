@@ -1,6 +1,7 @@
 // Cahier 4.10 et CA-32: une étape franchie par l'un, l'autre en reçoit une ligne, une seule fois;
 // celui qui l'a franchie n'a rien, et rien ne paraît au chargement d'une partie.
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { Content } from '../src/donnees/charger';
 import type { PlayerIndex } from '../src/donnees/schemas/communs';
 import { stepLine } from '../src/interface/etape-franchie';
 import { createStepLines, createStoryLot } from '../src/interface/carnet/recits-a-la-demande';
@@ -8,10 +9,14 @@ import { createInterface } from '../src/interface/index';
 import type { GameEvent } from '../src/simulation/noyau/evenements';
 import type { Sim } from '../src/simulation/noyau/pas';
 import { startTalk } from '../src/simulation/dialogues/conversation';
+import { TEXTS } from '../src/interface/textes';
+import { deliveryKey } from '../src/simulation/quetes/faits';
+import { giveItem } from '../src/simulation/sac/actions';
 import { stepText } from '../src/simulation/quetes/lecture';
 import { remember } from '../src/simulation/regles/memoire';
 import { installDom, type FakeElement, type FakePage } from './aides-dom';
-import { afterStory, aubruneContent, placeOf } from './aides-fetes';
+import { AUBRUNE, afterStory, aubruneContent, placeOf } from './aides-fetes';
+import { visit } from './aides-visite';
 import { act, contextOf, wait } from './aides-l3';
 
 const content = aubruneContent();
@@ -67,6 +72,19 @@ function screen(page: FakePage, sim: Sim, me: PlayerIndex) {
   };
 }
 
+/** Le même contenu, où cette étape a un texte d'étape finie. */
+function withDoneText(from: Content, quest: string, step: string, doneText: string): Content {
+  const place = placeOf(from);
+  const line = place.quests[quest];
+  if (line === undefined) throw new Error(quest);
+  const chapters = line.chapters.map((c) => ({
+    ...c,
+    steps: c.steps.map((s) => (s.id === step ? { ...s, doneText } : s)),
+  }));
+  const quests = { ...place.quests, [quest]: { ...line, chapters } };
+  return { ...from, places: { ...from.places, [AUBRUNE]: { ...place, quests } } };
+}
+
 function doneBy(by: PlayerIndex, quest: string, step: string) {
   return { type: 'quest_step_done', quest, step, by } as const;
 }
@@ -105,7 +123,9 @@ describe('ligne « Étape franchie »', () => {
 
       const objective = stepText(sim.world, content, speaker === 0 ? 1 : 0, QUEST, STEP) ?? '?';
       // Une ligne pour les deux choses: l'étape, et la conversation à relire.
-      expect(other.notice()).toBe(`Étape franchie : ${objective} À relire au carnet.`);
+      expect(other.notice()).toBe(
+        `Étape franchie : ${objective} À relire au carnet (C), dans « ${placeOf(content).quests[QUEST]?.title ?? '?'} ».`,
+      );
       expect(screens[speaker].notice()).not.toContain('Étape franchie');
       expect(other.notice(12)).not.toContain('Étape franchie');
     });
@@ -167,18 +187,92 @@ describe('ligne « Étape franchie »', () => {
     expect(seen[2]).toContain(prop.name);
   });
 
-  it('après une remise en deux fois, l’avis dit l’objectif courant (BU07)', () => {
-    const sim = afterStory(content, []);
-    const step = placeOf(content)
+  it('la commande livrée à Firmin: l’avis et le récit parlent d’une étape finie (CM02, CN02)', () => {
+    const at = placeOf(content)
       .quests[QUEST]?.chapters.flatMap((c) => c.steps)
       .find((s) => s.objectives !== undefined);
-    const [part] = step?.objectives ?? [];
-    if (step === undefined || part === undefined) throw new Error('étape en deux fois');
-    for (const c of part.when)
-      if (c.type === 'remembered') remember(contextOf(sim), c.key, true, 1);
-    const line = stepLine(sim.world, content, 1, doneBy(0, QUEST, step.id));
-    expect(line?.text).toContain(part.text);
-    expect(line?.text).not.toContain(step.objective);
+    if (at === undefined) throw new Error('étape en deux fois');
+    // En une visite, ou les légumes puis les œufs.
+    for (const visits of [
+      [
+        ['radis', 4],
+        ['oeuf', 4],
+      ],
+      [['radis', 4]],
+    ] as const) {
+      const sim = afterStory(content, []);
+      const quest = sim.world.progress.quests[QUEST];
+      if (quest?.passed === undefined) throw new Error(QUEST);
+      quest.done = false;
+      quest.passed = quest.passed.filter((s) => s !== at.id);
+      Reflect.deleteProperty(sim.world.progress.memory, 'aubrune.acte2.legumes-donnes');
+      remember(contextOf(sim), 'aubrune.acte2.commande-jardin', 'ouvert', 'duo');
+      for (const [item, count] of visits)
+        expect(giveItem(contextOf(sim), 0, item, count)).toBe(count);
+      const events: GameEvent[] = [];
+      /** Le temps de lire: le moteur des quêtes voit la conversation ouverte. */
+      const speak = (): void => {
+        visit(sim, 0, 'firmin');
+        expect(startTalk(contextOf(sim), 0, 'firmin')).toBe(true);
+        events.push(...wait(sim, 0.4));
+        act(sim, 0, { type: 'talk_close' });
+        events.push(...wait(sim, 0.4));
+      };
+      speak();
+      if (visits.length === 1) {
+        expect(quest.passed).not.toContain(at.id);
+        expect(giveItem(contextOf(sim), 0, 'oeuf', 4)).toBe(4);
+      }
+      if (!quest.passed.includes(at.id)) speak();
+      const done = events.find((e) => e.type === 'quest_step_done' && e.step === at.id);
+      if (done?.type !== 'quest_step_done') throw new Error('commande non livrée');
+      const text = stepLine(sim.world, content, 1, done)?.text ?? '';
+      expect(text).toMatch(/^Étape franchie/);
+      for (const { text: partial } of at.objectives ?? []) expect(text).not.toContain(partial);
+      // Le texte d'étape finie, dès que la suite en a un.
+      const told = withDoneText(content, QUEST, at.id, 'La commande est livrée.');
+      expect(stepLine(sim.world, told, 1, done)?.text).toContain('La commande est livrée.');
+      expect(stepText(sim.world, told, 1, QUEST, at.id)).toBe('La commande est livrée.');
+    }
+  });
+
+  it('remis ensemble (`remises` au nom du duo): aucune ligne, chez personne (CN04)', () => {
+    const sim = afterStory(content, []);
+    const event = {
+      type: 'quest_step_done',
+      quest: QUEST,
+      step: 'hache-forgee',
+      by: null,
+    } as const;
+    remember(contextOf(sim), deliveryKey(QUEST, event.step), true, 'duo');
+    for (const me of [0, 1] as const) expect(stepLine(sim.world, content, me, event)).toBeNull();
+  });
+
+  it('don, pièce finie et décision: lus après le carnet; une simple avancée, non (CM03)', () => {
+    const page = installDom();
+    const sim = afterStory(content, []);
+    const guest = screen(page, sim, 1);
+    guest.notice();
+    page.key('keydown', 'KeyC');
+    const gift = { type: 'item_given', from: 0, to: 1, item: 'oeuf' };
+    const room = { type: 'room_progress', housing: 'maison-du-garde', room: 'cuisine' };
+    guest.emit([
+      gift,
+      gift,
+      { ...room, done: false },
+      { ...room, done: true },
+      { type: 'decision_changed', state: 'agreed', player: 0 },
+    ] as unknown as GameEvent[]);
+    expect(guest.notice(15)).toBe('');
+    page.key('keydown', 'KeyC');
+    const seen: string[] = [];
+    for (let i = 0; i < 300; i++) {
+      const text = guest.notice();
+      if (text !== '' && text !== seen.at(-1)) seen.push(text);
+    }
+    expect(seen).toHaveLength(3);
+    expect(seen[0]).toContain(content.items.oeuf?.name ?? '?');
+    expect(seen[2]).toBe(TEXTS.notices.decision.agreed);
   });
 
   it('chez l’invité, l’événement précède la progression: la ligne attend l’état et dit tout', async () => {
@@ -191,7 +285,7 @@ describe('ligne « Étape franchie »', () => {
     expect(guest.notice(0.5)).not.toContain('Étape franchie');
     remember(contextOf(sim), 'entendu.aubrune.honorine-confidence.j0', 1, 0);
     sim.world.progress.quests[QUEST]?.passed?.push(STEP);
-    expect(guest.notice()).toContain('À relire au carnet.');
+    expect(guest.notice()).toContain('À relire au carnet (C)');
   });
 
   it('lot pas encore là, ou en échec: la ligne attend, on réessaie, elle paraît une fois', async () => {
@@ -207,7 +301,7 @@ describe('ligne « Étape franchie »', () => {
       },
       () => clock,
     );
-    const lines = createStepLines(content, lot);
+    const lines = createStepLines(content, { lot, now: () => clock, notebookKey: () => 'C' });
     lines.onEvent(doneBy(0, QUEST, STEP));
     const frame = async (): Promise<string | null> => {
       const line = lines.frame(sim.world, 1);

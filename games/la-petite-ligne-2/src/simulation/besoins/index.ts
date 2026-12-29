@@ -11,7 +11,7 @@ import type { GameSystem, SimContext } from '../noyau/systemes';
 import { stackAt, takeOne } from '../sac/inventaire';
 import { applyFoodStamina, stepStamina, type StaminaPosture } from './endurance';
 import { clampGauge, decayFor, modifiersOf, neutralModifiers, tierFor } from './jauges';
-import { eatFrom } from './manger';
+import { eatFrom, sceneHasKey } from './manger';
 import { expireMealPerks, shareSpecialMeal } from './repas';
 import { expireScents } from './parfum';
 import type { SlotRef } from '../sac/cases';
@@ -75,7 +75,7 @@ function postureOf(
   return speed > walkTop + 1e-6 ? 'run' : 'walk';
 }
 
-function stepPlayer(sim: SimContext, player: PlayerIndex): void {
+function stepPlayer(sim: SimContext, player: PlayerIndex, held: boolean): void {
   const state = sim.world.players[player];
   const rest = restOf(sim, player);
   const posture = postureOf(sim, player, rest);
@@ -88,6 +88,7 @@ function stepPlayer(sim: SimContext, player: PlayerIndex): void {
       state.needs.sleep = clampGauge(state.needs.sleep + (rest.perMinute / 60) * sim.dt);
       continue;
     }
+    if (held) continue;
     state.needs[need] = clampGauge(state.needs[need] - decayFor(sim.content, need, sim.dt, effort));
   }
   let changed = false;
@@ -138,8 +139,12 @@ export const needsSystem: GameSystem = {
   id: 'besoins',
   intent: onIntent,
   step(sim) {
-    stepPlayer(sim, 0);
-    stepPlayer(sim, 1);
+    // Une scène d'histoire se joue: les besoins ne baissent pas (cahier 4.3). Tant qu'elle n'attend
+    // qu'une venue (« allez à la remise »), la journée continue et eux aussi. L'horloge, elle,
+    // avance toujours: la rame appelée par une scène arrive en minutes de jeu.
+    const held = sceneHasKey(sim);
+    stepPlayer(sim, 0, held);
+    stepPlayer(sim, 1, held);
     expireMealPerks(sim);
     expireScents(sim);
   },

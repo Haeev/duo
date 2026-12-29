@@ -20,6 +20,7 @@ const SPOTS = [
   ['consigne', 104, 322],
   ['quai 9', 114, 309],
   ['dépôt des trams', 210, 386],
+  ['quais, au nord de la consigne', 125, 309],
 ] as const;
 
 let city: PlaceView;
@@ -95,6 +96,8 @@ describe('Hautefonte: rien ne fige à l’arrivée ni aux portes', () => {
     needed.add('crowd:i');
     // Un immeuble effacé devant le joueur: le même matériau, transparent, un autre programme.
     needed.add('facade:t');
+    // Un arbre, un meuble ou une maison livrée qui s'efface.
+    needed.add('volume:t');
     expect([...needed].filter((name) => !ready.has(name))).toEqual([]);
   });
 });

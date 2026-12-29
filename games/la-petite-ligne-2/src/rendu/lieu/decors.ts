@@ -10,9 +10,10 @@ import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { inkTag } from '../encre/conversion';
 import { inkCode, KIND, LAYER } from '../encre/couches';
-import { loadCityCode } from './atlas-facades';
 import { gamePlaceBuildings } from './batiments';
 import type { ModelSource } from './lieu';
+import { isMesh } from '../fondu';
+import { gameClocks } from './aiguilles';
 import {
   DECOR_MANIFEST,
   type DecorManifest,
@@ -265,7 +266,11 @@ export class DecorModels implements ModelSource {
               parts.map(([name]) => name),
               parts.filter(([, part]) => part.uv === true).map(([name]) => name),
             );
-      this.prototypes.set(node.name, merged ?? node);
+      const model = merged ?? node;
+      this.prototypes.set(node.name, model);
+      model.traverse((object) => {
+        if (isMesh(object)) gameClocks.add(node.name, object.geometry);
+      });
     }
   }
 
@@ -323,11 +328,6 @@ let shared: DecorModels | null = null;
 export function gameDecorModels(): DecorModels {
   // Le jeu attend `ready` avant d'entrer dans le premier lieu: les bâtiments livrés des lieux
   // (rendu encré) se chargent dans la même attente, sinon ils resteraient en volumes provisoires.
-  // Le code de ville aussi (lot à part): sinon la première vue serait un mur uni.
-  shared ??= new DecorModels(
-    DECOR_MANIFEST,
-    loadFromAssets,
-    Promise.all([gamePlaceBuildings().ready, loadCityCode()]).then(() => undefined),
-  );
+  shared ??= new DecorModels(DECOR_MANIFEST, loadFromAssets, gamePlaceBuildings().ready);
   return shared;
 }

@@ -78,6 +78,18 @@ describe('budget par vue d’Aubrune', () => {
     expect(measure(208.5, 92, 450)).toBe(first);
   });
 
+  it('n’écarte de la passe d’ombre que des volumes dont l’ombre tombe hors du cadre', () => {
+    let dropped = 0;
+    for (const [name, x, y] of HOT)
+      for (const minutes of [420, 720, 1080, 1170]) {
+        aubrune.look(x, y, 28, minutes);
+        const found = aubrune.droppedShadows();
+        expect(found.wrong, `${name} à ${String(minutes)}`).toEqual([]);
+        dropped += found.dropped;
+      }
+    expect(dropped).toBeGreaterThan(100);
+  });
+
   it('ne perd aucun point de l’image en écartant les exemplaires hors du champ', () => {
     for (const [, x, y] of HOT.slice(0, 8)) {
       aubrune.look(x, y, 28);
@@ -225,6 +237,25 @@ describe('tri des exemplaires d’un maillage fusionné', () => {
     }
     // Le tri tient plusieurs images: il n'est pas refait à chacune.
     expect(refreshed).toBeLessThan(120);
+  });
+
+  it('refait le choix après un zoom avant, sur place', () => {
+    const eye: Eye = { camera: camera(30, 30, 0.8, 0.8, 28) };
+    const { mesh } = field(eye);
+    const wide = eye.camera;
+    if (wide === null) throw new Error('caméra absente');
+    const large = drawn(mesh, wide).size;
+    const close = camera(30, 30, 0.8, 0.7, 8);
+    eye.camera = close;
+    const kept = drawn(mesh, close).size;
+    const fresh = field({ camera: close });
+    expect(kept).toBe(drawn(fresh.mesh, close).size);
+    expect(kept).toBeLessThan(large / 3);
+    // Un zoom léger, lui, ne refait rien.
+    const version = mesh.geometry.index?.version;
+    eye.camera = camera(30, 30, 0.8, 0.7, 7.6);
+    drawn(mesh, eye.camera);
+    expect(mesh.geometry.index?.version).toBe(version);
   });
 
   it('laisse le maillage entier à une passe inconnue, et sans caméra de vue', () => {

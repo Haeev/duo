@@ -75,6 +75,13 @@ describe('tuiles construites d’avance', () => {
     expect(primer?.parent).toBe(aubrune.place.root);
     walk(QUAY.x, QUAY.y);
     expect(primer?.visible).toBe(false);
+    // Partie reprise dehors: rien n'a été préparé, elles servent tant que le noir tient.
+    aubrune.place.dark = true;
+    walk(QUAY.x, QUAY.y);
+    expect(primer?.visible).toBe(true);
+    aubrune.place.dark = false;
+    walk(QUAY.x, QUAY.y);
+    expect(primer?.visible).toBe(false);
   });
 
   it('reprend une préparation inachevée, et rend les tuiles qui ne servent plus', () => {

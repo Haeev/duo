@@ -32,6 +32,7 @@ import { createWorld } from '../../src/simulation/noyau/monde';
 import { buildPlace } from './tuiles-aubrune';
 import { openHautefonte } from '../aides-hautefonte';
 import { Color } from 'three';
+import { litWindows } from '../../src/rendu/lieu/atlas-facades';
 
 let content: Content;
 let place: PlaceContent;
@@ -296,5 +297,23 @@ describe('immeuble effacé', () => {
     const stone = new Color(CITY_SETTINGS.hollow.color);
     expect(stone.g).toBeGreaterThan(new Color('#2E2A27').g * 4);
     expect(new Set(Object.values(PAINTED_KIND)).size).toBe(Object.keys(PAINTED_KIND).length);
+  });
+});
+
+describe('fenêtres allumées la nuit', () => {
+  it('s’éteignent peu à peu de 19 h à 1 h, jamais toutes, sans saut à minuit', () => {
+    let last = 1;
+    for (let minutes = 1140; minutes <= 1500; minutes += 5) {
+      const share = litWindows(minutes % 1440);
+      expect(share).toBeLessThan(last);
+      expect(last - share).toBeLessThan(0.25);
+      last = share;
+    }
+    for (let minutes = 0; minutes < 1440; minutes++) {
+      expect(litWindows(minutes)).toBeGreaterThan(0.1);
+      expect(litWindows(minutes)).toBeLessThan(0.8);
+    }
+    expect(litWindows(1350)).toBeGreaterThan(0.6);
+    expect(litWindows(1439.99)).toBeCloseTo(litWindows(0), 2);
   });
 });
