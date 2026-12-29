@@ -38,6 +38,13 @@ function facingOldDuo(duo: Host): Host {
   });
 }
 
+function guestOnOldDuo<T extends object>(duo: T): T {
+  return new Proxy(duo, {
+    get: (target, key) =>
+      key === 'savesGuarded' ? false : (Reflect.get(target, key) as unknown),
+  });
+}
+
 function hostOf(duo: { hostGame: unknown }): Host {
   return duo.hostGame as Host;
 }
@@ -158,6 +165,50 @@ describe('écriture en échec (C18)', () => {
       duo.dispose();
     }
   });
+
+  // HB01: un Duo 0.4 ne porte pas l'avis de l'autre, quelle que soit sa place.
+  for (const [who, oldHost, oldGuest, seenByGuest] of [
+    ['hôte ancien', true, false, 1],
+    ['invité ancien', false, true, 1],
+    ['deux anciens', true, true, 1],
+    ['deux neufs: Duo le dit déjà', false, false, 0],
+  ] as const)
+    it(`échec d’écriture dit à l’invité: ${who}`, async () => {
+      const store = createMemoryStore();
+      store.write = () => Promise.reject(new Error('disque plein'));
+      const duo = await startLocalDuo<GameAction>({ manifest, seed: 5, store });
+      try {
+        const host = createSession({
+          duo: oldHost ? facingOldDuo(hostOf(duo)) : duo.hostGame,
+          content,
+        });
+        const guest = createSession({
+          duo: oldGuest ? guestOnOldDuo(duo.guestGame) : duo.guestGame,
+          content,
+        });
+        const heard: string[] = [];
+        guest.onAlert((alert) => heard.push(alert.text));
+        const mine: string[] = [];
+        host.onAlert((alert) => mine.push(alert.text));
+        await duo.start();
+        expect(await host.saveNow()).toBe('write-error');
+        if (seenByGuest > 0)
+          await vi.waitFor(() => {
+            expect(heard).toHaveLength(1);
+          });
+        else await new Promise((resolve) => setTimeout(resolve, 200));
+        expect(heard).toHaveLength(seenByGuest);
+        for (const text of heard) {
+          expect(text).toContain('chez l’hôte');
+          expect(text).not.toContain('cet ordinateur');
+        }
+        expect(mine).toHaveLength(oldHost ? 1 : 0);
+        host.dispose();
+        guest.dispose();
+      } finally {
+        duo.dispose();
+      }
+    });
 
   it('Duo 1.3: Duo le dit, le jeu ne le répète pas', async () => {
     expect(await alertsWith(false)).toEqual([]);

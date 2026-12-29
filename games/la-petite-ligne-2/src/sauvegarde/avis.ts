@@ -13,17 +13,21 @@ export const SAVE_NOTICE_CHANNEL = 10;
 const SaveNoticeSchema = v.variant('kind', [
   v.strictObject({ kind: v.literal('unsaved') }),
   v.strictObject({ kind: v.literal('unprepared') }),
+  /** Échec d'écriture chez l'hôte. `guarded`: son Duo le dit à celui de l'invité. */
+  v.strictObject({ kind: v.literal('failed'), guarded: v.boolean() }),
   /** Ce que la reprise a changé (personnage à recréer), déjà écrit par l'hôte. */
   v.strictObject({ kind: v.literal('resumed'), text: v.pipe(v.string(), v.maxLength(300)) }),
 ]);
 export type SaveNoticeMessage = v.InferOutput<typeof SaveNoticeSchema>;
-export type SaveNoticeKind = Exclude<SaveNoticeMessage['kind'], 'resumed'>;
+export type SaveNoticeKind = Exclude<SaveNoticeMessage['kind'], 'resumed' | 'failed'>;
 
 export interface SaveNotice {
   /** Hôte: le dit ici et chez l'invité. */
   announce(kind: SaveNoticeKind): void;
   /** Hôte: chez l'invité seulement, l'hôte l'a lu en reprenant la partie. */
   tellGuest(text: string): void;
+  /** Hôte: écriture en échec, chez l'invité seulement; `guarded`: ce que l'hôte sait de son Duo. */
+  tellFailure(guarded: boolean): void;
   dispose(): void;
 }
 
@@ -37,6 +41,9 @@ export function createSaveNotice(net: Net, show: (message: SaveNoticeMessage) =>
     },
     tellGuest(text) {
       channel.send({ kind: 'resumed', text: text.slice(0, 300) });
+    },
+    tellFailure(guarded) {
+      channel.send({ kind: 'failed', guarded });
     },
     dispose: off,
   };

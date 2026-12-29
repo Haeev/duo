@@ -500,6 +500,11 @@ export interface HostContext<TAction extends string = string> extends DuoContext
 
 export interface GuestContext<TAction extends string = string> extends DuoContextBase<TAction> {
   readonly role: 'guest';
+  /**
+   * Le Duo de cette machine dit lui-même les échecs de sauvegarde de l'hôte (pont 1.3), si celui de
+   * l'hôte sait les lui envoyer. Sinon, c'est au jeu de les porter à l'invité.
+   */
+  readonly savesGuarded: boolean;
 }
 
 /** Contexte du jeu, typé par rôle: chez l'invité, `saves` et `results` n'existent pas. */

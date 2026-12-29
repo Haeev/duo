@@ -227,4 +227,14 @@ describe('résumé de la séance avec chaque sauvegarde (HR13)', () => {
         });
     }
   });
+
+  it('l’invité sait si son Duo porte les avis de sauvegarde', async () => {
+    for (const [bridge, expected] of [
+      ['1.1', false],
+      ['1.3', true],
+    ] as const) {
+      const { duo } = await open(init('guest', { bridge }));
+      expect(duo.role === 'guest' && duo.savesGuarded).toBe(expected);
+    }
+  });
 });
