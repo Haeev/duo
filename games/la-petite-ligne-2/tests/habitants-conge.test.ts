@@ -10,7 +10,15 @@ import type { Sim } from '../src/simulation/noyau/pas';
 import { storyOf } from '../src/simulation/quetes/faits';
 import { remember } from '../src/simulation/regles/memoire';
 import { contextOf, wait } from './aides-l3';
-import { AUBRUNE, aubruneContent, both, quietAubrune, sceneNow, stepHeld } from './aides-scenes';
+import {
+  AUBRUNE,
+  aubruneContent,
+  both,
+  quietAubrune,
+  reopen,
+  sceneNow,
+  stepHeld,
+} from './aides-scenes';
 import { HOOKS } from '../src/simulation/quetes/crochets';
 import { queueScene } from '../src/simulation/scenes/lecteur';
 
@@ -205,6 +213,45 @@ describe('les soirs de fête, elle rentre à pied (AZ02)', () => {
     }
     expect(turns).toEqual([0, 1, 2]);
   });
+
+  it.each([2, 7])(
+    'chaque samedi, %d variantes: jamais deux fois la même, partie rouverte comprise (BK07)',
+    (n) => {
+      const own = aubruneContent((files) => {
+        const { life } = files['lieux/aubrune/habitants/rosalie.json'] as { life: object };
+        const farewell = Array.from({ length: n }, (_, i) => ({ says: `Variante ${String(i)}.` }));
+        Object.assign(life, { farewell });
+      });
+      let sim = quietAubrune(own, 700, SATURDAY);
+      both(sim, 'quai');
+      const heard: string[] = [];
+      // Un samedi de plus que de variantes, sans fête (l'histoire n'est pas finie).
+      for (let week = 0; week <= n; week++) {
+        sim.world.common.day = SATURDAY + 7 * week;
+        sim.world.minutes = 700;
+        wait(sim, 25);
+        sim = reopen(sim);
+        sim.world.minutes = 874.5;
+        const read: string[] = [];
+        for (let i = 0; i < 20 * 30 && rosalie(sim).presence !== 'away'; i++) {
+          // Ils marchent à ses côtés: la partie rouverte l'a posée là où elle doit être à cette heure.
+          const at = rosalie(sim);
+          for (const p of [0, 1] as const)
+            Object.assign(sim.world.players[p].body, { x: at.x + p + 1, y: at.y });
+          stepHeld(sim, []);
+          for (const e of sim.events)
+            if (e.type === 'talk_ended' && e.farewell !== undefined)
+              read.push(farewellText(own, AUBRUNE, e.villager, e.farewell, sim.world, e.turn));
+        }
+        // Les deux joueurs lisent la même phrase.
+        expect(read).toHaveLength(2);
+        expect(read[0]).toBe(read[1]);
+        heard.push(read[0] ?? '');
+      }
+      const cycle = Array.from({ length: n + 1 }, (_, i) => `Variante ${String(i % n)}.`);
+      expect(heard.map((text) => /Variante \d\./.exec(text)?.[0])).toEqual(cycle);
+    },
+  );
 
   it('dit au revoir sans parler d’un train', () => {
     expect(farewellText(content, AUBRUNE, 'rosalie', 'foot')).toMatch(/pension/);
