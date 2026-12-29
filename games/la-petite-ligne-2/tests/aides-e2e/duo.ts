@@ -448,7 +448,11 @@ export async function startDuo(
     errors,
     async teleport(player, x, y, facing) {
       await hostProbe('teleport', [player, x, y, facing]);
-      await Promise.all([host, guest].map(async (one) => { await afterJump(one, player, x, y); }));
+      await Promise.all(
+        [host, guest].map(async (one) => {
+          await afterJump(one, player, x, y);
+        }),
+      );
     },
     setNeed: (player, need, value) => hostProbe('setNeed', [player, need, value]),
     setMinutes: (minutes) => hostProbe('setMinutes', [minutes]),
