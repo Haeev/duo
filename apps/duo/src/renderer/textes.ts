@@ -189,6 +189,7 @@ export const t = {
     titre: fr`Cherchons l'autre ordinateur`,
     texte: fr`Ouvre Duo sur l'autre ordinateur : il apparaîtra ici tout seul.`,
     etat: 'Recherche en cours…',
+    aConfirmer: fr`L'autre ordinateur est là, à confirmer`,
     apres30s: fr`Toujours rien ? Vérifie que Duo est ouvert sur l'autre ordinateur et que les deux sont sur le même Wi-Fi.`,
     terminerSans: fr`Terminer sans l'autre ordinateur`,
     aideTerminerSans: fr`Tu pourras le retrouver plus tard depuis l'accueil.`,
@@ -217,21 +218,29 @@ export const t = {
       fr`Compare avec l'écran ${de(name)} : le même code doit s'afficher.`,
     code: 'Code à comparer',
     recherche: fr`Duo demande le code à l'autre ordinateur...`,
+    muetTitre: (name: string): string => fr`Le Duo ${de(name)} est à mettre à jour`,
     muet: (name: string): string =>
-      fr`Mets Duo à jour sur l'ordinateur ${de(name)} : sa version ne sait pas se relier.`,
+      fr`Mets Duo à jour sur l'ordinateur ${de(name)} : sa version ne sait pas se relier à celui-ci. Il n'y a pas de code à comparer d'ici là.`,
     rien: fr`Rien ne passe entre les deux ordinateurs avant vos deux accords.`,
     seul: (name: string): string =>
-      fr`Si ${name} n'est pas là, choisis « Plus tard » : rien ne change, et l'accueil te le rappellera.`,
+      fr`Si ${name} n'est pas là, choisis « Plus tard » : l'accueil te le rappellera. Vous ne pourrez pas jouer ensemble avant d'avoir comparé.`,
     meme: fr`C'est le même code`,
     plusTard: 'Plus tard',
     different: fr`Ce n'est pas le même code`,
-    attente: (name: string): string => fr`En attente ${de(name)}...`,
+    attente: (name: string): string =>
+      fr`En attente ${de(name)}, qui doit répondre sur son écran. Tu peux fermer cette fenêtre : ton accord est gardé.`,
+    fermer: 'Fermer',
     autreOui: (name: string): string => fr`${name} a dit que c'est le même code.`,
     rappel: (name: string): string =>
       fr`Un ordinateur au nom ${de(name)} attend d'être relié à celui-ci.`,
     rouvrir: 'Comparer les codes',
     relies: fr`Vos deux ordinateurs sont reliés.`,
-    refuse: fr`Les codes sont différents : rien n'a été envoyé ni effacé. L'accueil te reproposera la comparaison dans une minute.`,
+    reliesApart: (name: string): string =>
+      fr`Vos deux ordinateurs sont reliés. Les parties faites avec un ordinateur d'avant restent sur celui-ci seulement : pour en continuer une avec ${name}, c'est à toi d'héberger.`,
+    refuse: fr`Codes déclarés différents : les deux ordinateurs ne sont pas reliés. Rien n'a été envoyé ni effacé. Si c'était une erreur, l'accueil vous reproposera la comparaison dans une minute.`,
+    parti: (name: string): string =>
+      fr`L'ordinateur ${de(name)} n'est plus visible. Rien n'a été envoyé. À son retour, Duo reprendra où vous en étiez.`,
+    compris: fr`J'ai compris`,
   },
   presence: {
     la: (name: string): string => `${name} est là`,
@@ -374,6 +383,7 @@ export const t = {
     copie: {
       aJour: (name: string): string =>
         fr`La même partie est aussi chez ${name} : vous pouvez héberger depuis l'un ou l'autre ordinateur.`,
+      reessayer: (name: string): string => `Renvoyer la copie de la partie à ${name}`,
       enCours: (name: string): string => `Copie de la partie vers l’ordinateur ${de(name)}…`,
       echec: (name: string): string =>
         fr`La copie de la partie n'a pas pu s'enregistrer sur l'ordinateur ${de(name)}. Réessaie, ou héberge depuis ici la prochaine fois.`,
@@ -595,7 +605,7 @@ export const t = {
       anciennes: 'Autres parties gardées',
       davantage: fr`D'autres sauvegardes sont gardées sur cet ordinateur sans être montrées ici.`,
       sansNom: (at: string): string => fr`Sauvegarde sans nom, ${at}`,
-      sansNomNi: (rank: number): string => fr`Sauvegarde sans nom ni date, n° ${rank}`,
+      sansNomNi: (mark: string): string => fr`Sauvegarde sans nom ni date, repère ${mark}`,
       autresSansNom: (count: number): string =>
         fr`Montrer les ${count} autres sauvegardes sans nom`,
       ailleurs: 'avec un autre ordinateur',
@@ -915,8 +925,12 @@ export function toastText(kind: ToastKind, name: string, save?: string | null): 
         : fr`${name} a choisi « ${save} ». Redis « C'est parti » quand tu es d'accord.`;
     case 'paired':
       return t.rattachement.relies;
+    case 'paired-apart':
+      return t.rattachement.reliesApart(name);
     case 'pairing-refused':
       return t.rattachement.refuse;
+    case 'pairing-gone':
+      return t.rattachement.parti(name);
     case 'save-changed':
       return save === undefined || save === null
         ? fr`La partie proposée a changé : c'est une nouvelle partie. Dites « C'est parti » quand vous êtes d'accord.`

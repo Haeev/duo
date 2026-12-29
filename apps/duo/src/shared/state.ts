@@ -234,6 +234,8 @@ export type SaveNoteView =
 
 /** L'une des deux parties entre lesquelles l'hôte choisit. */
 export interface SaveChoiceView {
+  /** Empreinte: l'hôte ne choisit que ce qu'il a sous les yeux. */
+  readonly id?: string;
   readonly label: string;
   readonly progress: number | null;
   /** Dernière sauvegarde; `null`: date inconnue. */
@@ -435,7 +437,11 @@ export type ToastKind =
   | 'saved-late'
   /** Rattachement: les deux ont confirmé le même code, ou l'un a dit qu'il différait. */
   | 'paired'
+  /** Relié, mais ce Duo a des parties faites avec un autre ordinateur: elles n'ont pas suivi. */
+  | 'paired-apart'
   | 'pairing-refused'
+  /** L'autre ordinateur est parti après l'accord donné ici. */
+  | 'pairing-gone'
   | 'back'
   | 'stopped-match'
   | 'quit-duo';

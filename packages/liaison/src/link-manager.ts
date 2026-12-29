@@ -51,6 +51,8 @@ export interface LinkManagerEvents {
 
 /** Clé qu'une poignée de main vient de former, sans preuve d'un duo connu. */
 interface FreshKey {
+  /** Adresse d'en face. */
+  readonly host: string;
   readonly duo: string;
   readonly key: Uint8Array;
 }
@@ -58,6 +60,7 @@ interface FreshKey {
 /** Rattachement en cours: la liaison existe, et vaut « personne » pour tout le reste de Duo. */
 interface Confirmation extends FreshKey {
   readonly link: Link;
+  readonly host: string;
   readonly kind: PairingView['kind'];
   readonly nonce: string;
   peerCommit: string | null;
@@ -71,15 +74,30 @@ interface Confirmation extends FreshKey {
 /** Sans réponse de l'autre à la demande: son Duo ne la connaît pas. */
 const PAIRING_SILENT_MS = 5000;
 
-/** L'identifiant refusé est peut-être celui du vrai partenaire, emprunté: il ne reste pas dehors. */
+/** Codes déclarés différents: cette adresse attend. L'identifiant, lui, est peut-être emprunté. */
 const REFUSED_MS = 60_000;
+
+/**
+ * Demandes arrêtées avant le code: une machine placée entre les deux ordinateurs calcule son code la
+ * première, et recommencerait sans bruit jusqu'à en trouver deux égaux. Les premières ne coûtent rien
+ * (Wi-Fi hésitant), les suivantes se font attendre, d'où qu'elles viennent.
+ */
+const FREE_BREAKS = 3;
+const BREAK_DELAY_MS = 5000;
+const BREAK_DELAY_MAX_MS = 60_000;
+
+/** Empreintes de duos annoncées: au-delà, `hello` ne serait plus valide. */
+export const MAX_DUOS_TOLD = 8;
 
 export interface LinkManagerOptions {
   readonly config: NetworkConfig;
   readonly clock: Clock;
   readonly random: RandomSource;
   readonly dialer: Dialer;
-  readonly self: () => SelfIdentity;
+  /** `machine`: celle à qui l'on parle, dont les duos passent en tête. */
+  readonly self: (machine?: string | null) => SelfIdentity;
+  /** Un partenaire a existé, même si sa clé est perdue: rien ne vaut plus une première rencontre. */
+  readonly partnerExpected: () => boolean;
   readonly memory: () => LinkMemory;
   readonly remember: (update: (memory: LinkMemory) => LinkMemory) => void;
   readonly pairingPolicy: PairingPolicy;
@@ -131,8 +149,12 @@ export class LinkManager {
   private confirming: Confirmation | null = null;
   /** Clé de la liaison en cours, si elle vient d'être formée: l'autre peut encore demander un accord. */
   private fresh: (FreshKey & { readonly link: Link }) | null = null;
-  /** Machines dont un joueur a dit ici que le code différait, et jusqu'à quand on les écarte. */
+  /** Adresses dont un joueur a dit ici que le code différait, et jusqu'à quand on les écarte. */
   private readonly refused = new Map<string, number>();
+  /** Adresses qui ont répondu sans la clé au nom d'un partenaire: appelées après les autres. */
+  private readonly doubted = new Map<string, number>();
+  private breaks = 0;
+  private nextAskAt = -Infinity;
 
   constructor(options: LinkManagerOptions) {
     this.options = options;
@@ -169,7 +191,7 @@ export class LinkManager {
   refusePairing(): void {
     const asking = this.confirming;
     if (asking === null) return;
-    this.refused.set(asking.link.peer.machine, this.options.clock.now() + REFUSED_MS);
+    this.refused.set(asking.host, this.options.clock.now() + REFUSED_MS);
     asking.link.sendReliable('pair.refuse');
     this.dropPairing(asking, 'refused');
   }
@@ -181,15 +203,19 @@ export class LinkManager {
   }
 
   /** Une machine Duo a été vue sur le réseau: on l'appelle si rien ne nous relie encore. */
-  noteSighting(machine: string, endpoints: readonly Endpoint[]): void {
+  noteSighting(machine: string, seen: readonly Endpoint[]): void {
     if (this.stopped) return;
-    this.setCandidates(machine, [...endpoints, ...(this.candidates.get(machine) ?? [])]);
+    this.setCandidates(machine, [...seen, ...(this.candidates.get(machine) ?? [])]);
     const link = this.linkValue;
     // Un inconnu à confirmer ne doit pas tenir le vrai partenaire à l'écart.
     const known = this.options.memory().pairings.some((pairing) => pairing.partner === machine);
-    if (link !== null && (this.confirming === null || !known || link.peer.machine === machine))
-      return;
-    if (this.isRefused(machine)) return;
+    if (link !== null && (this.confirming === null || !known)) return;
+    if (!known && this.isHeldBack()) return;
+    // Le même nom a peut-être deux adresses, celle du vrai et celle d'un faux: l'autre s'essaie aussi.
+    const endpoints = this.endpointsFor(machine).filter(
+      ({ host }) => !this.isRefused(host) && host !== this.confirming?.host,
+    );
+    if (endpoints.length === 0) return;
     if (!this.mayPairOrKnows(machine)) return;
     // Une seule poignée de main à la fois: deux liaisons établies en parallèle se remplaceraient.
     if (this.attempts.size > 0 || this.incoming.size > 0) return;
@@ -199,7 +225,7 @@ export class LinkManager {
     this.lastDialAt.set(machine, now);
     this.dialTarget({
       machine,
-      endpoints: this.endpointsFor(machine),
+      endpoints,
       staggerMs: this.options.config.dialStaggerMs,
       dialTimeoutMs: this.options.config.dialTimeoutMs,
       onResult: () => undefined,
@@ -279,7 +305,7 @@ export class LinkManager {
       config: this.options.config,
       random: this.options.random,
       self: this.options.self(),
-      decide: (hello) => this.decideIncoming(hello),
+      decide: (hello) => this.decideIncoming(hello, host),
       onIncompatible: (peer) => {
         this.events.emit('incompatible', { peer });
       },
@@ -296,7 +322,7 @@ export class LinkManager {
           connection.close(4003, 'not-paired');
           return;
         }
-        if (!newDuo) this.proved(duo);
+        if (!newDuo) this.proved({ duo, key });
         const peer = peerFromHello(hello);
         const resumeReceived = resumed ? (hello.resume?.received ?? 0) : 0;
         this.install(
@@ -307,7 +333,7 @@ export class LinkManager {
           'callee',
           resumeReceived,
           null,
-          newDuo ? { duo, key } : null,
+          newDuo ? { duo, key, host } : null,
         );
       },
     });
@@ -365,16 +391,21 @@ export class LinkManager {
       .memory()
       .addresses.filter((address) => address.partner === machine)
       .map((address) => ({ host: address.host, port: address.port }));
-    return dedupe([...fromLink, ...(this.candidates.get(machine) ?? []), ...retained]);
+    const all = dedupe([...fromLink, ...(this.candidates.get(machine) ?? []), ...retained]);
+    const doubt = ({ host }: Endpoint): number => this.doubted.get(host) ?? -Infinity;
+    return all.sort((a, b) => (doubt(a) === doubt(b) ? 0 : doubt(a) - doubt(b)));
   }
 
   private quarantineHost(host: string): void {
     this.quarantine.set(host, this.options.clock.now() + this.options.config.badProofQuarantineMs);
   }
 
-  /** Duos qui ont servi: une machine sans leur clé ne se relie plus d'elle-même. */
+  /** Un duo a déjà servi ici: une machine sans sa clé ne se relie plus d'elle-même. */
   private hasPartner(): boolean {
-    return this.options.memory().pairings.some((pairing) => pairing.pending !== true);
+    return (
+      this.options.partnerExpected() ||
+      this.options.memory().pairings.some((pairing) => pairing.pending !== true)
+    );
   }
 
   /** Une liaison prouvée ne cède pas sa place à un appel sans preuve, sauf perdue et au repos. */
@@ -388,15 +419,17 @@ export class LinkManager {
   }
 
   /** Demande aux deux joueurs de comparer leur code; `demoted`: la liaison passait déjà pour sûre. */
-  private askPairing(link: Link, { duo, key }: FreshKey, demoted: boolean): void {
+  private askPairing(link: Link, { duo, key, host }: FreshKey, demoted: boolean): void {
     const { clock, random } = this.options;
     const { machine } = link.peer;
     const known = this.options
       .memory()
       .pairings.some((pairing) => pairing.partner === machine && pairing.pending !== true);
+    if (known) this.doubted.set(host, clock.now());
     const nonce = toBase64Url(random.bytes(32));
     const asking: Confirmation = {
       link,
+      host,
       duo,
       key,
       kind: known ? 'known' : this.hasPartner() ? 'unknown' : 'asked',
@@ -427,16 +460,32 @@ export class LinkManager {
   private endPairing(end: PairingEnd): void {
     if (this.confirming === null) return;
     this.confirming.stopTimer();
+    // Sans son engagement, celui d'en face n'a rien pu apprendre: Duo 0.4, ou lien coupé trop tôt.
+    const { code, peerCommit } = this.confirming;
+    if (end === 'done') this.breaks = 0;
+    else if (code === null && peerCommit !== null) this.noteBreak();
     this.confirming = null;
     this.options.log('rattachement-fini', { end });
     this.sayPairing(end);
+  }
+
+  private noteBreak(): void {
+    this.breaks += 1;
+    if (this.breaks <= FREE_BREAKS) return;
+    const delay = BREAK_DELAY_MS * 2 ** Math.min(10, this.breaks - FREE_BREAKS - 1);
+    this.nextAskAt = this.options.clock.now() + Math.min(BREAK_DELAY_MAX_MS, delay);
+  }
+
+  /** Trop de demandes interrompues: qui n'a pas de clé attend. */
+  private isHeldBack(): boolean {
+    return this.hasPartner() && this.options.clock.now() < this.nextAskAt;
   }
 
   private dropPairing(asking: Confirmation, end: PairingEnd): void {
     if (this.linkValue === asking.link) this.linkValue = null;
     this.stopReconnect();
     asking.link.close('reset', true);
-    if (end === 'refused') this.forget(asking.duo);
+    if (end === 'refused') this.forget(asking);
     this.endPairing(end);
   }
 
@@ -445,8 +494,8 @@ export class LinkManager {
       this.sayPairing(null);
       return;
     }
-    const { link, duo } = asking;
-    this.proved(duo);
+    const { link } = asking;
+    this.proved(asking);
     this.endPairing('done');
     this.events.emit('established', { link, resumed: false, replaced: null });
   }
@@ -456,7 +505,7 @@ export class LinkManager {
       // Seulement sur une clé toute neuve: un partenaire qui a prouvé la sienne ne le demande jamais.
       const fresh = this.fresh;
       if (fresh?.link !== link) return;
-      this.forget(fresh.duo);
+      this.forget(fresh);
       this.askPairing(link, fresh, true);
     }
     const asking = this.confirming;
@@ -492,32 +541,35 @@ export class LinkManager {
 
   /** L'autre a installé la liaison: il a donc retenu la clé, lui aussi. */
   private confirmFresh(link: Link): void {
-    if (this.fresh?.link === link) this.proved(this.fresh.duo);
+    if (this.fresh?.link === link) this.proved(this.fresh);
   }
 
-  /** L'autre a cette clé: elle n'est plus provisoire, et remplace les précédentes de cette machine. */
-  private proved(duo: string): void {
-    const record = this.options.memory().pairings.find((pairing) => pairing.duo === duo);
-    if (record?.pending !== true) return;
-    const { partner, key, createdAt } = record;
+  /** L'autre a cette clé: elle n'est plus provisoire, et remplace toutes les autres de cette machine. */
+  private proved(proof: Pick<FreshKey, 'duo' | 'key'>): void {
+    const { pairings } = this.options.memory();
+    const record = pairings.find((pairing) => isKey(pairing, proof));
+    if (record === undefined) return;
+    const { duo, partner, key, createdAt } = record;
+    const others = pairings.filter((pairing) => pairing.partner !== partner);
+    // Déjà en tête, seule et sûre: rien à réécrire à chaque connexion.
+    if (record.pending !== true && pairings[0] === record && others.length === pairings.length - 1)
+      return;
     this.options.remember((memory) => ({
       ...memory,
-      pairings: [
-        { duo, partner, key, createdAt },
-        ...memory.pairings.filter((pairing) => pairing.partner !== partner),
-      ],
+      pairings: [{ duo, partner, key, createdAt }, ...others],
     }));
   }
 
-  private forget(duo: string): void {
+  /** Cette clé, et elle seule: l'identifiant du duo a circulé en clair, un autre peut le citer. */
+  private forget(dropped: Pick<FreshKey, 'duo' | 'key'>): void {
     this.options.remember((memory) => ({
       ...memory,
-      pairings: memory.pairings.filter((pairing) => pairing.duo !== duo),
+      pairings: memory.pairings.filter((pairing) => !isKey(pairing, dropped)),
     }));
   }
 
-  private isRefused(machine: string): boolean {
-    return (this.refused.get(machine) ?? -Infinity) > this.options.clock.now();
+  private isRefused(host: string): boolean {
+    return (this.refused.get(host) ?? -Infinity) > this.options.clock.now();
   }
 
   private savePairing(duo: string, partner: string, key: Uint8Array): void {
@@ -532,9 +584,7 @@ export class LinkManager {
       ...memory,
       pairings: [
         record,
-        ...memory.pairings.filter(
-          (entry) => entry.partner !== partner || (entry.duo !== duo && entry.pending !== true),
-        ),
+        ...memory.pairings.filter((entry) => entry.partner !== partner || entry.pending !== true),
       ].slice(0, 16),
     }));
     this.options.log('duo-forme', { duo: duo.slice(0, 8) });
@@ -553,7 +603,7 @@ export class LinkManager {
   }
 
   /** Règles de l'appelé: soi-même, occupé, appel croisé, reprise, clé (reseau.md, sections 5.4 et 8.3). */
-  private decideIncoming(hello: Hello): CalleeDecision {
+  private decideIncoming(hello: Hello, host: string): CalleeDecision {
     const self = this.options.self();
     const link = this.linkValue;
     const known = this.knownKey(hello.machine, hello.duos);
@@ -562,7 +612,7 @@ export class LinkManager {
     if (link !== null && link.peer.machine !== hello.machine && !proven) {
       return { kind: 'reject', reason: 'busy' };
     }
-    if (known === null && (this.isRefused(hello.machine) || !this.mayDisplace())) {
+    if (known === null && (this.isRefused(host) || this.isHeldBack() || !this.mayDisplace())) {
       return { kind: 'reject', reason: 'not-paired' };
     }
     const ours = this.attemptFor(hello.machine);
@@ -608,14 +658,18 @@ export class LinkManager {
     };
   }
 
-  private decideKeyAsCaller(welcome: Welcome): CallerKeyDecision {
+  private decideKeyAsCaller(welcome: Welcome, host: string): CallerKeyDecision {
     const known = this.knownKey(welcome.machine, welcome.duos);
     if (welcome.pairing === undefined) {
       return known === null
         ? { kind: 'refuse', reason: 'not-paired' }
         : { kind: 'existing', ...known };
     }
-    if (this.isRefused(welcome.machine) || !this.mayDisplace())
+    const { duo } = welcome.pairing;
+    // L'appelé tire toujours un identifiant neuf: le nôtre, ici, a été relevé sur le réseau.
+    if (this.options.memory().pairings.some((pairing) => pairing.duo === duo))
+      return { kind: 'refuse', reason: 'malformed' };
+    if (this.isRefused(host) || this.isHeldBack() || !this.mayDisplace())
       return { kind: 'refuse', reason: 'not-paired' };
     if (known !== null || this.mayPairOrKnows(welcome.machine)) return { kind: 'new-duo-allowed' };
     return { kind: 'refuse', reason: 'not-paired' };
@@ -677,6 +731,7 @@ export class LinkManager {
                 this.runOutgoing(
                   connection,
                   endpoint,
+                  target.machine,
                   (result) => {
                     finish(result);
                   },
@@ -695,6 +750,8 @@ export class LinkManager {
   private runOutgoing(
     connection: Connection,
     endpoint: Endpoint,
+    /** Machine attendue: ses duos s'annoncent les premiers. */
+    machine: string | null,
     onResult: (result: HandshakeResult<Link>) => void,
     setAbort: (abort: () => void) => void,
   ): void {
@@ -708,9 +765,9 @@ export class LinkManager {
       clock: this.options.clock,
       config: this.options.config,
       random: this.options.random,
-      self: this.options.self(),
+      self: this.options.self(machine),
       ...(resume === undefined ? {} : { resume }),
-      decideKey: (welcome) => this.decideKeyAsCaller(welcome),
+      decideKey: (welcome) => this.decideKeyAsCaller(welcome, endpoint.host),
       onDone: (result) => {
         if (!result.ok) {
           if (result.failure === 'bad-proof') this.quarantineHost(endpoint.host);
@@ -732,7 +789,7 @@ export class LinkManager {
           onResult({ ok: false, failure: 'not-paired' });
           return;
         }
-        if (!newDuo) this.proved(duo);
+        if (!newDuo) this.proved({ duo, key });
         this.options.remember((memory) => ({
           ...memory,
           addresses: [
@@ -756,7 +813,7 @@ export class LinkManager {
           'caller',
           welcome.received,
           endpoint,
-          newDuo ? { duo, key } : null,
+          newDuo ? { duo, key, host: endpoint.host } : null,
         );
         onResult({ ok: true, value: link });
       },
@@ -835,6 +892,8 @@ export class LinkManager {
         },
         onHealth: (health) => {
           if (this.confirming === null) this.events.emit('health', { link, health });
+          // Plus personne en face: un code affiché ne se comparerait plus. Un accord déjà donné reste.
+          else if (health === 'lost') this.closeLink(link, 'reset');
         },
         onConnectionTrouble: (kind) => {
           this.onTrouble(link, kind);
@@ -870,6 +929,10 @@ export class LinkManager {
   private onTrouble(link: Link, kind: 'closed' | 'silent'): void {
     if (this.stopped || this.linkValue !== link) return;
     this.options.log('liaison-trouble', { link: link.id, kind });
+    if (kind === 'closed' && this.confirming?.code === null) {
+      this.closeLink(link, 'reset');
+      return;
+    }
     if (this.reconnectTimer !== null) return;
     const delay = link.connectionRole === 'caller' ? 0 : this.options.config.calleeRedialDelayMs;
     this.reconnectStartedAt = this.options.clock.now();
@@ -983,3 +1046,7 @@ function peerFromWelcome(welcome: Welcome): PeerInfo {
 }
 
 export type { RejectReason };
+
+function isKey(pairing: PairingRecord, { duo, key }: Pick<FreshKey, 'duo' | 'key'>): boolean {
+  return pairing.duo === duo && pairing.key === toBase64Url(key);
+}

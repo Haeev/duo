@@ -1,4 +1,7 @@
 // Rattachement (reseau.md, 6.3): aucun duo d'office quand un partenaire est déjà connu.
+import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   MAC,
@@ -18,6 +21,9 @@ import { DEFAULT_CONFIG } from '../src/config.ts';
 import { runCalleeHandshake, runCallerHandshake } from '../src/handshake.ts';
 import type { CallerSuccess, SelfIdentity } from '../src/handshake.ts';
 import { Link } from '../src/link.ts';
+import { createFileStore } from '../src/store.ts';
+import type { LinkMemory } from '../src/store.ts';
+import type { Connection, NetworkDriver } from '../src/transport.ts';
 import { PROFILE_R1, SimNetwork } from '../src/sim/network.ts';
 import type { LinkProfile } from '../src/sim/network.ts';
 
@@ -427,6 +433,246 @@ describe('première rencontre', () => {
       net.restore(MAC, PC);
       advanceUntil(net, () => isPresent(mac) && isPresent(pc), 30_000);
       expect([mac.liaison.pairing.view(), pc.liaison.pairing.view()]).toEqual([null, null]);
+    }
+  });
+});
+
+/** Répond aux appels à cette adresse, au nom du PC et sans sa clé, avec cet identifiant de duo. */
+async function fakeCallee(
+  net: SimNetwork,
+  host: string,
+  duo: string,
+  then: (connection: Connection) => void,
+): Promise<NetworkDriver> {
+  const driver = net.addHost(host);
+  await driver.listen({
+    port: DEFAULT_CONFIG.basePort,
+    onConnection: (connection) => {
+      runCalleeHandshake({
+        clock: net.clock,
+        config: DEFAULT_CONFIG,
+        random: driver.random,
+        connection,
+        self: impostor,
+        decide: () => ({
+          kind: 'accept',
+          link: 'f'.repeat(32),
+          resumed: false,
+          received: 0,
+          key: { kind: 'new-duo', duo },
+        }),
+        onIncompatible: () => undefined,
+        onDone: (result) => {
+          if (result.ok) then(connection);
+        },
+      });
+    },
+  });
+  return driver;
+}
+
+describe('HP: un faux partenaire ne gagne rien à insister', () => {
+  it('HP01: l’identifiant du vrai duo réutilisé, puis un refus: la vraie clé reste', async () => {
+    const pair = createPair();
+    await startPair(pair, 1000);
+    const { net, mac } = pair;
+    const real = mac.store.current().pairings;
+    const duo = real[0]?.duo ?? '';
+    await stopMachine(net, pair.pc);
+    net.removeHost(PC);
+    let reached = 0;
+    await fakeCallee(net, PC, duo, (connection) => {
+      reached += 1;
+      connection.send(JSON.stringify({ type: 'pair.refuse', seq: 1 }));
+    });
+    net.clock.advance(20_000);
+    expect(mac.store.current().pairings).toEqual(real);
+    expect(reached).toBe(0);
+    expect(isPresent(mac)).toBe(false);
+    net.removeHost(PC);
+    const fake = createMachine(net, PC, PC_ID, 'Sacha');
+    await fake.liaison.start();
+    advanceUntil(net, () => code(mac) !== null, 20_000);
+    expect(isPresent(mac)).toBe(false);
+  });
+
+  it('HP03: des demandes interrompues avant le code se font attendre de plus en plus', async () => {
+    const pair = createPair();
+    await startPair(pair, 1000);
+    const { net, mac } = pair;
+    await stopMachine(net, pair.pc);
+    net.removeHost(PC);
+    let asks = 0;
+    let turn = 0;
+    // Une adresse et un identifiant de machine neufs à chaque essai: rien d'autre ne les relie.
+    const attempt = (): void => {
+      turn += 1;
+      const driver = net.addHost(`192.168.1.${String(30 + (turn % 200))}`);
+      const machine = `cccccccc-0000-4000-8000-${String(turn).padStart(12, '0')}`;
+      driver.dialer.dial({ host: MAC, port: DEFAULT_CONFIG.basePort }, 1000, {
+        onFail: () => undefined,
+        onOpen: (connection) => {
+          runCallerHandshake({
+            clock: net.clock,
+            config: DEFAULT_CONFIG,
+            random: driver.random,
+            connection,
+            self: { ...impostor, machine },
+            decideKey: () => ({ kind: 'new-duo-allowed' }),
+            onDone: (result) => {
+              if (!result.ok) return;
+              // Il a le tirage de l'autre, calcule son code, et s'en va s'il ne convient pas.
+              connection.setHandlers({
+                onClose: () => undefined,
+                onFrame: (frame) => {
+                  if (typeof frame !== 'string' || !frame.includes('pair.open')) return;
+                  asks += 1;
+                  connection.close(1000, 'interrompu');
+                },
+              });
+              connection.send(JSON.stringify({ type: 'pair.ask', seq: 1, commit: 'A'.repeat(43) }));
+            },
+          });
+        },
+      });
+    };
+    for (let second = 0; second < 600; second += 1) {
+      attempt();
+      net.clock.advance(1000);
+      net.removeHost(`192.168.1.${String(30 + (turn % 200))}`);
+    }
+    // Dix minutes: quelques essais, pas six cents. À une demande par minute, un million prend deux ans.
+    expect(asks).toBeGreaterThan(0);
+    expect(asks).toBeLessThan(20);
+    expect(mac.liaison.pairing.view()).toBeNull();
+  });
+
+  it('HP05: la bonne clé prouvée retire les autres du même partenaire', async () => {
+    const pair = createPair();
+    await startPair(pair, 1000);
+    const { net } = pair;
+    const good = pair.mac.store.current();
+    const memory = pair.pc.store.current();
+    for (const machine of [pair.mac, pair.pc]) await stopMachine(net, machine);
+    const stolen = { duo: 'e'.repeat(32), partner: PC_ID, key: 'B'.repeat(43), createdAt: 'x' };
+    const mac = createMachine(
+      net,
+      MAC,
+      MAC_ID,
+      'Camille',
+      {},
+      { ...good, pairings: [stolen, ...good.pairings] },
+    );
+    const pc = createMachine(net, PC, PC_ID, 'Sacha', {}, memory);
+    await startPair({ net, mac, pc }, 3000);
+    expect(isPresent(mac)).toBe(true);
+    expect(mac.store.current().pairings).toEqual(good.pairings);
+  });
+
+  it('HP06: seul le Mac peut appeler, et un faux répond avant le vrai: le vrai passe', async () => {
+    const pair = createPair();
+    await startPair(pair, 1000);
+    const { net, mac } = pair;
+    const memory = pair.pc.store.current();
+    await stopMachine(net, pair.pc);
+    const fake = createMachine(net, '192.168.1.66', PC_ID, 'Sacha');
+    await fake.liaison.start();
+    advanceUntil(net, () => mac.liaison.pairing.view() !== null, 10_000);
+    // Le pare-feu du PC, ou du Mac: aucun appel n'entre chez le Mac.
+    const real = createMachine(net, PC, PC_ID, 'Sacha', { peers: [] }, memory);
+    net.blockIncoming(MAC, PC);
+    await real.liaison.start();
+    advanceUntil(net, () => isPresent(mac) && isPresent(real), 60_000);
+    expect(mac.liaison.pairing.view()).toBeNull();
+  });
+
+  it('HP07: douze clés retenues, et Duo se relie encore', async () => {
+    const pair = createPair();
+    await startPair(pair, 1000);
+    const { net } = pair;
+    const good = pair.mac.store.current();
+    const memory = pair.pc.store.current();
+    for (const machine of [pair.mac, pair.pc]) await stopMachine(net, machine);
+    const others = Array.from({ length: 12 }, (_, index) => ({
+      duo: String(index).padStart(32, '0'),
+      partner: `dddddddd-0000-4000-8000-${String(index).padStart(12, '0')}`,
+      key: 'B'.repeat(43),
+      createdAt: 'x',
+    }));
+    const mac = createMachine(
+      net,
+      MAC,
+      MAC_ID,
+      'Camille',
+      {},
+      { ...good, pairings: [...others, ...good.pairings] },
+    );
+    const pc = createMachine(net, PC, PC_ID, 'Sacha', {}, memory);
+    await startPair({ net, mac, pc }, 5000);
+    expect([isPresent(mac), isPresent(pc)]).toEqual([true, true]);
+    expect(mac.liaison.pairing.view()).toBeNull();
+  });
+
+  it('HP08: refuser un faux n’écarte pas le vrai, qui se présente d’une autre adresse', async () => {
+    const pair = createPair();
+    await startPair(pair, 1000);
+    const { net, mac } = pair;
+    await stopMachine(net, pair.pc);
+    const fake = createMachine(net, '192.168.1.66', PC_ID, 'Sacha');
+    await fake.liaison.start();
+    advanceUntil(net, () => code(mac) !== null, 10_000);
+    mac.liaison.pairing.refuse();
+    const pc = createMachine(net, PC, PC_ID, 'Sacha');
+    await pc.liaison.start();
+    advanceUntil(net, () => asked({ net, mac, pc }), 15_000);
+    expect(code(pc)).toBe(code(mac));
+  });
+});
+
+describe('HP04, HQ03: la mémoire de la liaison ne se perd pas en silence', () => {
+  async function folder(): Promise<string> {
+    return path.join(await mkdtemp(path.join(os.tmpdir(), 'duo-liaison-')), 'reseau.json');
+  }
+  const paired = async (): Promise<LinkMemory> => {
+    const pair = createPair();
+    await startPair(pair, 1000);
+    return pair.mac.store.current();
+  };
+
+  it('abîmé, reseau.json reprend sa copie, et le fichier abîmé est gardé à part', async () => {
+    const file = await folder();
+    const memory = await paired();
+    const store = createFileStore(file);
+    await store.save(memory);
+    await store.save(memory);
+    await writeFile(file, '{ "format": 1, "pair');
+    const again = createFileStore(file);
+    expect(await again.load()).toEqual(memory);
+    expect(again.damaged?.()).toBe(false);
+    await again.save(memory);
+    expect(await readFile(`${file}.abime`, 'utf8')).toBe('{ "format": 1, "pair');
+    expect(JSON.parse(await readFile(`${file}.bak`, 'utf8'))).toMatchObject({ format: 1 });
+  });
+
+  it('abîmé sans copie, ou des sauvegardes sans clé: le premier venu passe par le code', async () => {
+    const file = await folder();
+    await mkdir(path.dirname(file), { recursive: true });
+    await writeFile(file, 'illisible');
+    for (const overrides of [{ store: createFileStore(file) }, { partnerExpected: () => true }]) {
+      const net = new SimNetwork();
+      const mac = createMachine(net, MAC, MAC_ID, 'Camille', overrides);
+      const pc = createMachine(net, PC, PC_ID, 'Sacha');
+      await startPair({ net, mac, pc }, 0);
+      for (let turn = 0; turn < 200 && code(mac) === null; turn += 1) {
+        net.clock.advance(50);
+        await Promise.resolve();
+      }
+      expect(code(pc)).toBe(code(mac));
+      expect(code(mac)).toMatch(/^\d{6}$/);
+      expect([isPresent(mac), isPresent(pc)]).toEqual([false, false]);
+      yes(mac);
+      yes(pc);
+      advanceUntil(net, () => isPresent(mac) && isPresent(pc), 2000);
     }
   });
 });

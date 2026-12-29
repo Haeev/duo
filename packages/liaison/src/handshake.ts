@@ -1,7 +1,13 @@
 import * as v from 'valibot';
 import type { Clock, CancelTimer } from './clock.ts';
 import type { NetworkConfig } from './config.ts';
-import { computeProof, deriveDuoKey, generatePairKey, verifyProof } from './crypto.ts';
+import {
+  computeProof,
+  duoFingerprint,
+  deriveDuoKey,
+  generatePairKey,
+  verifyProof,
+} from './crypto.ts';
 import type { ProofContext } from './crypto.ts';
 import {
   AuthSchema,
@@ -377,6 +383,11 @@ export function runCalleeHandshake(options: CalleeHandshakeOptions): () => void 
           proof: computeProof(key, 'appele', context),
         };
         if (pairing !== undefined) welcome.pairing = pairing;
+        else {
+          // Au-delà de huit duos, la liste annoncée est coupée: celui-ci y est toujours.
+          const used = duoFingerprint(decision.key.duo);
+          welcome.duos = [used, ...self.duos.filter((duo) => duo !== used)].slice(0, 8);
+        }
         expected = {
           context,
           success: {

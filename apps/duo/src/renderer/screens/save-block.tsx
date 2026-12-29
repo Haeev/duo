@@ -423,7 +423,7 @@ function PeerCopyLine({
             void send('salon:retry-saves', null);
           }}
         >
-          {t.sauvegardes.pasRecue.reessayer}
+          {texts.reessayer(peerName)}
         </button>
       </div>
     </>
@@ -500,7 +500,7 @@ function ChoiceList({
   const { progress, waiting, run } = useSlowGesture(salon);
   const texts = t.sauvegardes.choix;
   const choose = (keep: 'here' | 'there') => (): void => {
-    run(send('salon:choose-save', { keep }));
+    run(send('salon:choose-save', { keep, here: note.here.id, there: note.there.id }));
   };
   const here = (
     <ChoiceRow
@@ -838,12 +838,12 @@ function copyDate(copy: SaveCopyView): string {
   return copy.writtenAt === null ? t.sauvegardes.sansDate : when(copy.writtenAt);
 }
 
-/** Des lignes au même nom ne se distinguent que par leur heure, ou par leur rang. */
-function copyName(copy: SaveCopyView, rank: number): string {
+/** Des lignes au même nom ne se distinguent que par leur heure, ou par un repère qui les suit partout. */
+function copyName(copy: SaveCopyView): string {
   if (!unnamed(copy)) return copy.label;
   const texts = t.sauvegardes.fenetreCopies;
   return copy.writtenAt === null || copy.clock === true
-    ? texts.sansNomNi(rank)
+    ? texts.sansNomNi(copy.id.slice(0, 4).toUpperCase())
     : texts.sansNom(copyDate(copy));
 }
 
@@ -917,7 +917,6 @@ export function CopiesDialog({
   }, [chosen, all]);
   const listed = otherCopies(salon);
   const nameless = listed.filter(unnamed);
-  const nameOf = (copy: SaveCopyView): string => copyName(copy, nameless.indexOf(copy) + 1);
   const { progress, waiting, run } = useSlowGesture(salon);
   const texts = t.sauvegardes.fenetreCopies;
   const going = progress === 'busy' || progress === 'late';
@@ -929,7 +928,7 @@ export function CopiesDialog({
     wasStuck.current = stuck;
   }, [stuck, progress]);
   if (chosen !== null) {
-    const label = nameOf(chosen);
+    const label = copyName(chosen);
     const current = salon.save;
     const wrong = salon.saveNote?.kind === 'found' && salon.saveNote.doubt === 'clock';
     return (
@@ -975,7 +974,7 @@ export function CopiesDialog({
     <CopyRow
       key={copy.id}
       copy={copy}
-      name={nameOf(copy)}
+      name={copyName(copy)}
       onRestore={(picked) => {
         last.current = picked.id;
         setChosen(picked);

@@ -7,6 +7,7 @@ import type { AppUpdateView } from '../shared/app-update';
 import {
   COMPARING,
   DISK_BUSY,
+  LASTING_TOASTS,
   SAVE_CHANGED,
   STILL_RUNNING,
   type IntentArgs,
@@ -103,6 +104,8 @@ import { PLAYER_APPEARANCES } from '../shared/players';
 import type { AppWindow, PlatformLayer } from './window';
 
 const TOAST_MS = 6000;
+/** Après des codes déclarés différents, les demandes suivantes attendent à l'accueil. */
+const PAIRING_QUIET_MS = 10 * 60_000;
 const HINT_MS = 4000;
 const PLATFORM_MAX_SAVE_BYTES = 33_554_432;
 /** Parties ou séances montrées dans le salon (« Dernières séances »). */
@@ -388,6 +391,7 @@ export class Platform {
   private pairing: PairingRequest | null = null;
   /** Ordinateurs que le joueur a remis à plus tard: l'accueil les rappelle, sans rouvrir la fenêtre. */
   private readonly postponed = new Set<string>();
+  private quietUntil = 0;
   private lastIdle = true;
   private updates: UpdatesSnapshot = { check: { kind: 'never' }, games: new Map() };
   private appUpdate: AppUpdateView | null = null;
@@ -965,7 +969,7 @@ export class Platform {
       }
       case 'salon:choose-save':
         return this.whole((gameId) =>
-          this.chooseSave(gameId, (arg as IntentArgs['salon:choose-save']).keep),
+          this.chooseSave(gameId, arg as IntentArgs['salon:choose-save']),
         );
       case 'salon:join': {
         this.deps.updates?.checkIfStale();
@@ -1013,6 +1017,11 @@ export class Platform {
         this.end = null;
         this.readFate(this.endMatchId);
         return { ok: true };
+      case 'toast:dismiss': {
+        const { id } = arg as IntentArgs['toast:dismiss'];
+        this.toasts = this.toasts.filter((toast) => toast.id !== id);
+        return { ok: true };
+      }
       case 'pairing:accept':
         liaison.pairing?.accept((arg as IntentArgs['pairing:accept']).code);
         return { ok: true };
@@ -1581,6 +1590,7 @@ export class Platform {
       (item) => Math.abs(item.endedAt - writtenAt) <= SAME_SESSION_MS,
     );
     return {
+      id: head.sha256,
       label: head.label,
       progress: head.progress,
       writtenAt,
@@ -1652,7 +1662,17 @@ export class Platform {
     this.publish();
   }
 
-  private async chooseSave(gameId: string, keep: 'here' | 'there'): Promise<IntentResult> {
+  private async chooseSave(
+    gameId: string,
+    { keep, here, there }: IntentArgs['salon:choose-save'],
+  ): Promise<IntentResult> {
+    // Une tête neuve a pu arriver d'en face pendant la lecture.
+    const [mine, theirs] = [this.slotHead(gameId), this.sync.choice(gameId)];
+    if (
+      (here !== undefined && here !== mine?.sha256) ||
+      (there !== undefined && there !== theirs?.sha256)
+    )
+      return { ok: false, error: SAVE_CHANGED };
     const head = await this.sync.choose(gameId, keep);
     if (head === null) return { ok: false, error: 'rien à choisir' };
     this.deps.journal.write('info', 'saves', 'chosen', { game: gameId, keep });
@@ -2071,12 +2091,19 @@ export class Platform {
   private onPairing(request: PairingRequest | null, end: 'done' | 'refused' | 'gone' | null): void {
     const before = this.pairing;
     this.pairing = request;
-    if (end === 'done') this.toast('paired');
-    else if (end === 'refused' && before !== null) {
-      // Redemandé plus tard: à l'accueil, sans que la fenêtre surgisse de nouveau.
+    // Après un refus, qui se représente (sous ce nom ou un autre) attend à l'accueil: la fenêtre ne
+    // surgit plus toute seule.
+    if (request !== null && before === null && this.now() < this.quietUntil)
+      this.postponed.add(request.machineId);
+    if (before !== null && end === 'done') {
+      this.quietUntil = 0;
+      this.toast(before.kind === 'unknown' ? 'paired-apart' : 'paired', { name: before.name });
+    } else if (before !== null && end === 'refused') {
       this.postponed.add(before.machineId);
-      this.toast('pairing-refused');
-    }
+      this.quietUntil = this.now() + PAIRING_QUIET_MS;
+      this.toast('pairing-refused', { name: before.name });
+    } else if (before?.accepted === true && end === 'gone')
+      this.toast('pairing-gone', { name: before.name });
     this.publish();
   }
 
@@ -3736,17 +3763,15 @@ export class Platform {
   }
 
   /** `save`: partie proposée maintenant; `null`: partie neuve. */
-  private toast(kind: ToastKind, save?: string | null): void {
-    const name = this.peerName();
-    if (
-      name === '' &&
-      !['save-changed', 'save-unchanged', 'saved-late', 'paired', 'pairing-refused'].includes(kind)
-    )
-      return;
+  private toast(kind: ToastKind, about?: string | null | { readonly name: string }): void {
+    const save = typeof about === 'object' && about !== null ? undefined : about;
+    const name = typeof about === 'object' && about !== null ? about.name : this.peerName();
+    if (name === '' && !['save-changed', 'save-unchanged', 'saved-late'].includes(kind)) return;
     this.toastId += 1;
     const id = this.toastId;
     const toast: Toast = { id, kind, name, ...(save === undefined ? {} : { save }) };
     this.toasts = [...this.toasts, toast].slice(-3);
+    if (LASTING_TOASTS.includes(kind)) return;
     setTimeout(() => {
       this.toasts = this.toasts.filter((item) => item.id !== id);
       this.publish();

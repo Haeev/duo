@@ -6,7 +6,9 @@ import cielSvg from '../../../../../design/identite/b/ciel.svg?raw';
 import iconesSvg from '../../../../../design/identite/b/icones/icones.svg?raw';
 import logoUrl from '../../../../../design/identite/b/logo/logo.svg';
 import { PLAYER_APPEARANCES, PLAYER_COLORS, type PlayerColor } from '../../shared/players';
+import { LASTING_TOASTS } from '../../shared/ipc';
 import type { GameAction, Profile, Toast } from '../../shared/state';
+import { send } from '../bridge';
 import { MOUSE_NAMES, gameToastText, keyLabel, t, toastText } from '../textes';
 import { readKeyboardLayout, useEscape, useFocusTrap, useInitialFocus } from './keyboard';
 
@@ -155,6 +157,8 @@ export function Dialog(props: {
   /** `disabled`: geste déjà en route; le bouton garde sa place et le focus. */
   action?: { label: string; onClick: () => void; testId: string; disabled?: boolean } | undefined;
   back: { label: string; onClick: () => void; testId: string };
+  /** Réponse contraire à `action`, qui n'est pas un simple retour. */
+  other?: { label: string; onClick: () => void; testId: string } | undefined;
   message?: string | undefined;
   /** Le bouton sûr a le focus quand l'action fait perdre quelque chose. */
   focusBack?: boolean;
@@ -195,6 +199,16 @@ export function Dialog(props: {
               }}
             >
               {props.action.label}
+            </button>
+          )}
+          {props.other !== undefined && (
+            <button
+              type="button"
+              class="bouton bouton-secondaire"
+              data-testid={props.other.testId}
+              onClick={props.other.onClick}
+            >
+              {props.other.label}
             </button>
           )}
           <button
@@ -272,11 +286,19 @@ export function ActionList({
   );
 }
 
+const lasting = (toast: Toast): boolean =>
+  !('game' in toast) && LASTING_TOASTS.includes(toast.kind);
+
 export function Toasts({ toasts }: { toasts: readonly Toast[] }): JSX.Element {
   return (
     <div class="notifications" aria-live="polite" role="status">
       {toasts.map((toast) => (
-        <div class="notification" key={toast.id} data-testid="notification">
+        <div
+          class={`notification${lasting(toast) ? ' notification-durable' : ''}`}
+          key={toast.id}
+          role={lasting(toast) ? 'alert' : undefined}
+          data-testid="notification"
+        >
           <Icon
             name={
               toast.kind === 'joined' ||
@@ -293,6 +315,18 @@ export function Toasts({ toasts }: { toasts: readonly Toast[] }): JSX.Element {
               ? gameToastText(toast.kind, toast.game, toast.version)
               : toastText(toast.kind, toast.name, toast.save)}
           </span>
+          {lasting(toast) && (
+            <button
+              type="button"
+              class="lien"
+              data-testid="notification-compris"
+              onClick={() => {
+                void send('toast:dismiss', { id: toast.id });
+              }}
+            >
+              {t.rattachement.compris}
+            </button>
+          )}
         </div>
       ))}
     </div>

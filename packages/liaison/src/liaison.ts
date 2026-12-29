@@ -12,7 +12,7 @@ import { Emitter } from './emitter.ts';
 import type { Unsubscribe } from './emitter.ts';
 import type { SelfIdentity } from './handshake.ts';
 import type { ChannelMode, GamePayload, LinkHealth, LinkQuality, PeerInfo } from './link.ts';
-import { LinkManager } from './link-manager.ts';
+import { LinkManager, MAX_DUOS_TOLD } from './link-manager.ts';
 import type { ManualConnectResult, PairingPolicy } from './link-manager.ts';
 import { createNodeDriver } from './node-driver.ts';
 import { GamesUpdateSchema, ProfileUpdateSchema } from './protocol.ts';
@@ -29,7 +29,7 @@ import type {
 } from './session.ts';
 import { EMPTY_MEMORY, createMemoryStore } from './store.ts';
 import type { PairingApi } from './pairing.ts';
-import type { LinkMemory, LinkStore } from './store.ts';
+import type { LinkMemory, LinkStore, PairingRecord } from './store.ts';
 import type { DatagramSocket, NetworkDriver, StreamServer } from './transport.ts';
 
 /** Identité de cette machine, fournie par le principal (`machine.json`, ADR 0009). */
@@ -62,6 +62,8 @@ export interface LiaisonOptions {
   readonly profile: LiaisonProfile;
   readonly games?: readonly InstalledGame[];
   readonly setup?: 'done' | 'in-progress';
+  /** Ce Duo a déjà des données d'un duo (sauvegardes): sans clé connue, la suite demande un code. */
+  readonly partnerExpected?: () => boolean;
   /** Clés des duos et adresses retenues (`createFileStore(<userData>/reseau.json)` en production). */
   readonly store?: LinkStore;
   /** Port UDP et TCP de base (`--duo-port`). */
@@ -237,8 +239,16 @@ export function createLiaison(options: LiaisonOptions): Liaison {
     log('erreur-ecouteur', { error: String(error) });
   });
 
-  const duos = (): string[] => memory.pairings.map((pairing) => duoFingerprint(pairing.duo));
-  const self = (): SelfIdentity => {
+  /** Celui de `machine`, puis les partenaires, puis les clés provisoires; les plus récents d'abord. */
+  const duos = (machine: string | null = null): string[] => {
+    const rank = ({ partner, pending }: PairingRecord): number =>
+      partner === machine ? 0 : pending === true ? 2 : 1;
+    return [...memory.pairings]
+      .sort((a, b) => rank(a) - rank(b))
+      .slice(0, MAX_DUOS_TOLD)
+      .map((pairing) => duoFingerprint(pairing.duo));
+  };
+  const self = (machine: string | null = null): SelfIdentity => {
     const identity = options.identity;
     return {
       machine: identity.machine,
@@ -248,7 +258,7 @@ export function createLiaison(options: LiaisonOptions): Liaison {
       color: profile.color.slice(0, 16),
       computer: identity.computer.slice(0, 32),
       games,
-      duos: duos(),
+      duos: duos(machine),
       ...(identity.bridge === undefined ? {} : { bridge: identity.bridge }),
       ...(identity.electron === undefined ? {} : { electron: identity.electron }),
       ...(identity.dataFormat === undefined ? {} : { dataFormat: identity.dataFormat }),
@@ -271,6 +281,7 @@ export function createLiaison(options: LiaisonOptions): Liaison {
       });
     },
     pairingPolicy: options.pairingPolicy ?? 'any',
+    partnerExpected: () => store.damaged?.() === true || options.partnerExpected?.() === true,
     log,
   });
 

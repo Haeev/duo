@@ -145,6 +145,8 @@ const CardSchema = v.object({
   clock: v.optional(v.boolean()),
   /** L'hôte a repris une sauvegarde écrite après elle, à la suite de la même tête. */
   settled: v.optional(v.boolean()),
+  /** Écrite par une partie hébergée ici, et non reçue. */
+  own: v.optional(v.boolean()),
 });
 export type Card = v.InferOutput<typeof CardSchema>;
 
@@ -184,6 +186,17 @@ export class LocalSaves {
       undefined,
     private readonly archiveWarnBytes = ARCHIVE_WARN_BYTES,
   ) {}
+
+  /** Une partie, lisible ou non, existe déjà ici: un partenaire aussi. */
+  async any(): Promise<boolean> {
+    const root = path.join(this.dir, 'sauvegardes-locales');
+    for (const game of await readdir(root).catch(() => [] as string[])) {
+      const names = await readdir(path.join(root, game, '1')).catch(() => [] as string[]);
+      if (names.some((name) => name.startsWith('head.json') || REVISION_FILE.test(name)))
+        return true;
+    }
+    return false;
+  }
 
   private slotDir(gameId: string): string {
     return path.join(this.dir, 'sauvegardes-locales', v.parse(GameIdSchema, gameId), '1');
@@ -230,7 +243,13 @@ export class LocalSaves {
     // Tête de Duo 0.4, qui n'effaçait rien: une partie recouverte par erreur (C17) peut être sa
     // courante ou l'une de ses précédentes, qui sortiraient des places en quelques écritures.
     const legacy = read.value.backups === undefined;
-    if (legacy) await this.adoptOrphans(gameId, head, read.value.previous);
+    if (legacy) {
+      // Ses précédentes ne disent que leur empreinte: le format de la courante n'est pas le leur si
+      // le jeu a été mis à jour entre-temps.
+      for (const copy of head.backups)
+        copy.dataSchema = await this.formatOf(gameId, copy.sha256, copy.dataSchema);
+      await this.adoptOrphans(gameId, head, read.value.previous);
+    }
     return {
       head,
       keepUncited: legacy || read.value.keepUncited === true,
@@ -373,9 +392,16 @@ export class LocalSaves {
     };
     const cited = new Set([head.sha256, ...head.backups.map((copy) => copy.sha256)]);
     const leaving = (open.head?.backups ?? []).filter(
-      (copy) => copy.reason !== 'previous' && !cited.has(copy.sha256),
+      (copy) => !ordinary(copy) && !cited.has(copy.sha256),
     );
-    const evicted = leaving.map((copy) => copy.sha256);
+    // Reprise ici ou en face, ou partie mise de côté qui redevient une sauvegarde de la partie: elle
+    // sortirait des places en quelques écritures, donc elle se range dès maintenant.
+    const now = new Set([head.sha256, ...head.backups.filter(ordinary).map((copy) => copy.sha256)]);
+    const taken = (open.head?.backups ?? []).filter(
+      (copy) => copy.reason !== 'previous' && now.has(copy.sha256),
+    );
+    const evicted = [...leaving, ...taken].map((copy) => copy.sha256);
+    if (head.restored === true && open.head?.sha256 !== head.sha256) evicted.push(head.sha256);
     await this.keepCards(gameId, head, open, leaving, card);
     const wanted = [...new Set([...open.toArchive, ...evicted])];
     // Copiées, pas déplacées: si la tête ne s'écrit pas, l'ancienne les cite encore. Le ménage qui la
@@ -405,7 +431,7 @@ export class LocalSaves {
       [
         // Rattrapage: la courante d'hier est un ancêtre de celle d'aujourd'hui.
         head.sha256,
-        ...head.backups.filter((copy) => copy.reason === 'previous').map((copy) => copy.sha256),
+        ...head.backups.filter(ordinary).map((copy) => copy.sha256),
       ].filter((sha256) => !cited.has(sha256) && !kept.has(sha256)),
     );
   }
@@ -691,6 +717,8 @@ export class LocalSaves {
         ...((options.over ?? null) === null ? {} : { over: options.over?.toISOString() ?? '' }),
         ...(options.unsure === undefined ? {} : { unsure: options.unsure }),
         unread: current !== null && options.unread?.() === current.sha256,
+        // L'horloge a changé entre les deux: rien ne dit laquelle des deux dates est la vraie.
+        clock: current !== null && content.writtenAt < current.writtenAt,
       });
       // La fiche d'abord: disque plein ou Duo tué entre les deux, une révision sans fiche ne se
       // proposerait plus jamais. Une fiche seule, elle, ne montre rien et part au ménage.
@@ -701,8 +729,8 @@ export class LocalSaves {
         ...backupOf(head, known?.reason ?? 'previous', head.revision),
         ...(known?.lost === true ? { lost: true } : {}),
         ...(current === null ? {} : { follows: current.sha256 }),
-        ...(current !== null && head.writtenAt < current.writtenAt ? { clock: true } : {}),
         order: await this.nextOrder(gameId),
+        own: true,
       };
       await writeFileSafe(file, JSON.stringify(card), { backup: false }).catch((error: unknown) => {
         // Seul le dossier des fiches est tenu: la partie, elle, peut s'enregistrer.
@@ -792,8 +820,13 @@ export class LocalSaves {
     const dir = path.join(this.slotDir(gameId), CARDS_DIR);
     const archived = new Set(open.toArchive);
     const known = open.head === null ? [] : [backupOf(open.head, 'previous', open.head.revision)];
+    // Reprise puis dépassée, c'est une partie que les joueurs ont choisie: les sauvegardes ordinaires
+    // ne lui prennent pas sa ligne.
+    const parted = leaving.map((copy) =>
+      copy.reason === 'previous' ? { ...copy, reason: 'replaced' as const } : copy,
+    );
     const cards = [
-      ...leaving,
+      ...parted,
       // Rangées pour ne jamais s'effacer: des parties, pas des sauvegardes ordinaires. Duo 0.4
       // empilait sous ce nom jusqu'à une partie recouverte par erreur (C17). Avant les places de la tête, qui les diraient « précédentes ».
       ...[...known, ...(open.head?.backups ?? [])]
@@ -809,7 +842,7 @@ export class LocalSaves {
       for (const card of cards) {
         const name = `${card.sha256}.json`;
         // Partie mise de côté: sa fiche, écrite quand elle était la courante, dit maintenant pourquoi.
-        if (have.has(name) && !leaving.includes(card)) continue;
+        if (have.has(name) && !parted.some((copy) => copy === card)) continue;
         // Réécrite, elle garde son rang.
         const before = have.has(name)
           ? parseCard(await withRetries(() => readFile(path.join(dir, name), 'utf8')))
@@ -969,16 +1002,14 @@ export class LocalSaves {
           reason: 'replaced',
           floor: Math.max(floor, copy.revision),
           restored: true,
+          clock: copy.clock === true,
           // Personne n'a pu lire celle qu'on quitte: ce choix n'en est pas la suite.
           unread: head !== null && (await this.damaged(gameId, head.sha256)),
           // La soirée jouée sans l'autre partie le reste, même revenue une heure plus tôt.
           ...(head?.over === undefined ? {} : { over: head.over, unsure: head.unsure === true }),
         },
       );
-      // Rangée d'abord: redevenue une sauvegarde ordinaire, elle sortirait de la tête en quelques
-      // écritures, et ce que les joueurs ont choisi de reprendre ne s'effacerait plus sans eux.
-      const kept = { ...open, toArchive: [...new Set([...open.toArchive, sha256])] };
-      await this.writeHead(gameId, restored, kept);
+      await this.writeHead(gameId, restored, open);
       await this.settle(
         gameId,
         copy,
@@ -1014,6 +1045,7 @@ export class LocalSaves {
         // Abîmée ici, elle est peut-être saine en face: elle reste une autre branche, jamais absorbée.
         {
           rescued: true,
+          clock: copy.clock === true,
           unread: true,
           ...(head.over === undefined ? {} : { over: head.over, unsure: head.unsure === true }),
         },
@@ -1021,6 +1053,13 @@ export class LocalSaves {
       await this.writeHead(gameId, next, open);
       return next;
     });
+  }
+
+  /** Sans fiche lisible, dans le doute, oui: elle se range. */
+  private async madeHere(gameId: string, sha256: string): Promise<boolean> {
+    const file = path.join(this.slotDir(gameId), CARDS_DIR, `${sha256}.json`);
+    const card = parseCard(await withRetries(() => readFile(file, 'utf8')).catch(() => ''));
+    return card === null || card.own === true;
   }
 
   /** Révision que rien ne rendra plus lisible ici: absente ou abîmée, et non tenue un instant. */
@@ -1058,10 +1097,13 @@ export class LocalSaves {
       if (next === null) return current;
       if (current !== null && sameHead(current, next)) return current;
       if ((await this.loadRevision(gameId, next.sha256)) === null) return null;
-      // La tête d'ici remplacée sans être citée: rangée, jamais effacée sur la parole de l'autre.
+      // La dernière faite ici, ou une tête que l'autre ne cite pas: rangée, jamais effacée sur la
+      // parole de l'autre, qui pourrait la citer un instant puis la laisser sortir des places.
       const cited = [next.sha256, ...next.backups.map((copy) => copy.sha256)];
       const kept =
-        current === null || cited.includes(current.sha256)
+        current === null ||
+        next.sha256 === current.sha256 ||
+        (cited.includes(current.sha256) && !(await this.madeHere(gameId, current.sha256)))
           ? open
           : { ...open, toArchive: [...new Set([...open.toArchive, current.sha256])] };
       await this.writeHead(gameId, next, kept);
@@ -1090,10 +1132,16 @@ export class LocalSaves {
   }
 }
 
+/** Sauvegarde précédente de la partie: la seule sorte que Duo efface, en perdant sa place. */
+function ordinary(copy: SaveBackup): boolean {
+  return copy.reason === 'previous' && copy.kept !== true;
+}
+
 function summaryOf(copy: SaveHead | SaveBackup): SaveSummary {
   return {
     label: copy.label ?? UNNAMED_SAVE,
-    writtenAt: Date.parse(copy.writtenAt ?? UNKNOWN_DATE),
+    // Une date faussée ne se redonne pas pour vraie une fois la partie choisie.
+    writtenAt: Date.parse(copy.clock === true ? UNKNOWN_DATE : (copy.writtenAt ?? UNKNOWN_DATE)),
   };
 }
 
