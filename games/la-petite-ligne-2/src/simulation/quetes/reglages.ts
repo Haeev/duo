@@ -19,6 +19,10 @@ export interface StorySettings {
    * avant elle (12 avant 5 h 12: 5 h, 25 s réelles pour rejoindre la barrière ou le quai).
    */
   readonly wakeBeforeMinutes: number;
+  /** Une fois couché, délai (s) avant qu'un appui réponde à la question du réveil: le double appui qui couche n'y répond pas. */
+  readonly alarmGuardSeconds: number;
+  /** Couché après l'heure du réveil: délai (s) pour répondre avant qu'il ne sonne d'office. */
+  readonly alarmLateSeconds: number;
   /**
    * Une réplique lue par un seul joueur passe d'elle-même ce délai (s) après sa lecture: filet de
    * sécurité si l'autre s'est absenté, assez long pour qu'il finisse de lire à son rythme.
@@ -26,6 +30,10 @@ export interface StorySettings {
   readonly soloReadSeconds: number;
   /** Plafond d'une réplique, lue ou non (s): un joueur parti ne bloque jamais l'autre. */
   readonly maxLineSeconds: number;
+  /** Longueur du `doneText`: au-delà, l'avis « À relire au carnet » n'a plus la place de le dire. */
+  readonly doneTextMaxChars: number;
+  /** Lieux en chantier: un `doneText` absent n'y est qu'une alerte de `pnpm analyser quetes`. */
+  readonly doneTextPending: readonly string[];
   /** Vitesse de marche d'un habitant dans une scène (m/s). */
   readonly villagerWalkSpeed: number;
   /** Au-delà, une marche de scène se termine en replaçant l'habitant (s). */
@@ -50,8 +58,12 @@ export const STORY: StorySettings = {
   glanceSeconds: 3,
   triggerLateMinutes: 60,
   wakeBeforeMinutes: 12,
+  alarmGuardSeconds: 0.6,
+  alarmLateSeconds: 5,
   soloReadSeconds: 8,
   maxLineSeconds: 20,
+  doneTextMaxChars: 60,
+  doneTextPending: ['hautefonte'],
   villagerWalkSpeed: 1.4,
   maxWalkSeconds: 20,
   departureDelaySeconds: 1,

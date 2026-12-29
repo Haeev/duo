@@ -17,14 +17,12 @@
       "kind": "line",
       "speaker": "firmin",
       "text": "Dans la remise, à la craie sur la planche: 1 min 02. Halte, portail, halte. Émile.",
-      "emote": null,
       "next": "fin"
     },
     "fin": {
       "kind": "line",
       "speaker": "firmin",
       "text": "Personne n'a fait mieux. Personne n'a vraiment essayé. Pompez au battement, à tour de rôle. Je note.",
-      "emote": null,
       "next": null
     }
   }

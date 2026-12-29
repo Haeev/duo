@@ -67,7 +67,6 @@
       "kind": "line",
       "speaker": "solange",
       "text": "Bonjour, bonjour ! Entrée côté cour. Très réussie.",
-      "emote": null,
       "next": "t0"
     },
     "t0": {
@@ -86,7 +85,6 @@
       "kind": "line",
       "speaker": "solange",
       "text": "Te voilà ! Ce col... Non, je plaisante. Enfin, à moitié.",
-      "emote": null,
       "next": "t1"
     },
     "t1": {
@@ -105,7 +103,6 @@
       "kind": "line",
       "speaker": "solange",
       "text": "Bonjour ! J'ai joué « La Dame aux camélias » quarante fois. Je tousse encore, par habitude.",
-      "emote": null,
       "next": "t2"
     },
     "t2": {
@@ -124,7 +121,6 @@
       "kind": "line",
       "speaker": "solange",
       "text": "Ah, mon public ! Approche, la lumière est meilleure de ce côté.",
-      "emote": null,
       "next": "t3"
     },
     "t3": {
@@ -143,7 +139,6 @@
       "kind": "line",
       "speaker": "solange",
       "text": "Bonjour ! Jeanne a encore parié sur quelque chose. Elle a gagné. Comme toujours.",
-      "emote": null,
       "next": "t4"
     },
     "t4": {
@@ -162,7 +157,6 @@
       "kind": "line",
       "speaker": "solange",
       "text": "Te voilà ! Une coiffure, c'est un costume qu'on n'enlève pas le soir. Choisis bien.",
-      "emote": null,
       "next": "t5"
     },
     "t5": {
@@ -275,42 +269,36 @@
       "kind": "line",
       "speaker": "solange",
       "text": "Le matin, je coiffe ces dames. À dix heures, je sais tout. C'est mon vrai métier.",
-      "emote": null,
       "next": null
     },
     "midi": {
       "kind": "line",
       "speaker": "solange",
       "text": "Midi: entracte. Je mange debout, comme en coulisses.",
-      "emote": null,
       "next": null
     },
     "soir": {
       "kind": "line",
       "speaker": "solange",
       "text": "Le soir, je recouds. Le bourg use ses ourlets plus vite que ses souliers.",
-      "emote": null,
       "next": null
     },
     "nuit": {
       "kind": "line",
       "speaker": "solange",
       "text": "Tu rôdes ? Très bien. Les plus belles entrées se font la nuit.",
-      "emote": null,
       "next": null
     },
     "pluie": {
       "kind": "line",
       "speaker": "solange",
       "text": "La pluie défrise tout le monde. Mes affaires reprennent.",
-      "emote": null,
       "next": null
     },
     "brume": {
       "kind": "line",
       "speaker": "solange",
       "text": "Brume: le décor parfait pour une entrée mystérieuse.",
-      "emote": null,
       "next": null
     }
   }

@@ -35,14 +35,12 @@
       "kind": "line",
       "speaker": "lucie",
       "text": "Il pleut et tu sors quand même ? Bienvenue dans le métier. Le courrier ne fond pas, la factrice non plus. Ha !",
-      "emote": null,
       "next": null
     },
     "moitie": {
       "kind": "line",
       "speaker": "lucie",
       "text": "Ta moitié est passée sous la même averse. Deux personnes qui ne fondent pas dans la même maison: je note, bon terrain pour le courrier.",
-      "emote": null,
       "next": null
     }
   }

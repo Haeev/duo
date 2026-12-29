@@ -17,7 +17,6 @@
       "kind": "line",
       "speaker": "margot",
       "text": "Depuis que tu viens à l'étal, je mets les plus belles carottes devant. Paulin dit que c'est de la réclame. C'est de l'amitié avec une botte.",
-      "emote": null,
       "next": "etal"
     },
     "etal": {

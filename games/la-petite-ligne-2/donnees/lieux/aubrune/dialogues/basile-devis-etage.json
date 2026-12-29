@@ -23,21 +23,18 @@
       "kind": "line",
       "speaker": "basile",
       "text": "L'étage. Charpente. Escalier.",
-      "emote": null,
       "next": "n2"
     },
     "n2": {
       "kind": "line",
       "speaker": "basile",
       "text": "Huit cents euros. Dix planches. Six bûches.",
-      "emote": null,
       "next": "n3"
     },
     "n3": {
       "kind": "line",
       "speaker": "basile",
       "text": "Long. Mais beau.",
-      "emote": null,
       "next": "etal"
     },
     "etal": {

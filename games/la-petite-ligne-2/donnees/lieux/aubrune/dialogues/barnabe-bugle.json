@@ -17,7 +17,6 @@
       "kind": "line",
       "speaker": "barnabe",
       "text": "Le bugle de papa ? Il est au grenier, dans un bas de laine. Je le sors à Noël. Je le regarde. Je le range.",
-      "emote": null,
       "next": "n2"
     },
     "n2": {
@@ -31,7 +30,6 @@
       "kind": "line",
       "speaker": "barnabe",
       "text": "Prends-le. Et dis à l'instituteur que je viens avec: il faut quelqu'un au bout de l'instrument, et j'ai du coffre.",
-      "emote": null,
       "next": null
     }
   }

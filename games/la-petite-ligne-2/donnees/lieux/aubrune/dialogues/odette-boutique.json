@@ -54,14 +54,12 @@
       "kind": "line",
       "speaker": "odette",
       "text": "J'achète ce qui se mange: œufs, radis, tomates, mûres. Au prix de l'épicerie: honnête, pas fou.",
-      "emote": null,
       "next": "n3"
     },
     "n3": {
       "kind": "line",
       "speaker": "odette",
       "text": "Et je vends pommes, farine, grain et graines. Les nouvelles du bourg, elles, sont offertes.",
-      "emote": null,
       "next": "choix"
     },
     "choix": {
@@ -123,7 +121,6 @@
       "kind": "line",
       "speaker": "odette",
       "text": "Pas un sou ? Ça arrive aux meilleurs. Apporte-moi des œufs, je te les prends, et on en reparle.",
-      "emote": null,
       "next": null
     }
   }

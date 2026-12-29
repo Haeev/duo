@@ -60,7 +60,6 @@
       "kind": "line",
       "speaker": "achille",
       "text": "La panade de Berthe, c'est mon pain d'hier. Il a une seconde vie. Moi, je n'ai jamais réussi à en avoir une première entière.",
-      "emote": null,
       "next": null
     },
     "e2": {
@@ -79,7 +78,6 @@
       "kind": "line",
       "speaker": "achille",
       "text": "Ta moitié m'a gardé une place à table. Je crois. Je me suis endormi avant de m'asseoir. Dis-lui merci, si c'était bien ça.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -98,7 +96,6 @@
       "kind": "line",
       "speaker": "achille",
       "text": "Une soupe, c'est une pâte qui a renoncé. Je dis ça avec tendresse. Il en faut, du courage, pour renoncer aussi bien.",
-      "emote": null,
       "next": null
     }
   }

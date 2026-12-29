@@ -79,7 +79,6 @@
       "kind": "line",
       "speaker": "odette",
       "text": "Ta moitié a repris de la nôtre. Deux fois. Je ne dis pas que ça doit peser dans le verdict. Je le dis, c'est tout.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -98,7 +97,6 @@
       "kind": "line",
       "speaker": "odette",
       "text": "La panade de Berthe ? Très bien. Pour une panade. C'est du pain mouillé, quand même. Je n'ai rien dit, tu n'as rien entendu.",
-      "emote": null,
       "next": null
     }
   }

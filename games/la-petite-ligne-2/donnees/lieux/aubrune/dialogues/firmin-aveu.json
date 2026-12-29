@@ -31,14 +31,12 @@
       "kind": "line",
       "speaker": "firmin",
       "text": "Par écrit et à l'heure, je parie ? Il les aura. Mais pas de vive voix: je bafouille après 9 h 30.",
-      "emote": null,
       "next": "fin"
     },
     "n3-regard-1": {
       "kind": "line",
       "speaker": "firmin",
       "text": "Parfait. J'ai trente ans d'entraînement à regarder ailleurs.",
-      "emote": null,
       "next": "fin"
     },
     "n3": {
@@ -64,7 +62,6 @@
       "kind": "line",
       "speaker": "firmin",
       "text": "Qu'il vienne le jour du train. Je tiendrai l'échelle. On n'a pas besoin de se voir pour tenir une échelle.",
-      "emote": null,
       "next": null
     }
   }

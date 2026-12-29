@@ -16,14 +16,12 @@
       "kind": "line",
       "speaker": "basile",
       "text": "Chambre finie. Plancher droit.",
-      "emote": null,
       "next": "n2"
     },
     "n2": {
       "kind": "line",
       "speaker": "basile",
       "text": "Dors dessus. Tu verras.",
-      "emote": null,
       "next": "n3"
     },
     "n3": {
@@ -42,7 +40,6 @@
       "kind": "line",
       "speaker": "basile",
       "text": "Une chambre veut une étagère. Le plan. À l'établi.",
-      "emote": null,
       "next": "etal"
     },
     "etal": {

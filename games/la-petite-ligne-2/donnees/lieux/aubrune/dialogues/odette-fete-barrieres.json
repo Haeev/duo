@@ -79,7 +79,6 @@
       "kind": "line",
       "speaker": "odette",
       "text": "Ta moitié a déjà goûté ma tourte ? Non ? Amène-la-moi. Une fête où l'on ne mange pas debout n'est pas une fête.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -98,7 +97,6 @@
       "kind": "line",
       "speaker": "odette",
       "text": "Trente ans que cette barrière restait en l'air. Ça me faisait mal au cou pour elle. Regarde-la: elle a rajeuni.",
-      "emote": null,
       "next": null
     }
   }

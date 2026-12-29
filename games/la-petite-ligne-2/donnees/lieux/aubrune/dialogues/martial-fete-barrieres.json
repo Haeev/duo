@@ -60,7 +60,6 @@
       "kind": "line",
       "speaker": "martial",
       "text": "Six clochers, et c'est ici qu'on fleurit les barrières. J'ai monté la côte avec un géranium sur le porte-bagages. Vent de face.",
-      "emote": null,
       "next": null
     },
     "e2": {
@@ -79,7 +78,6 @@
       "kind": "line",
       "speaker": "martial",
       "text": "Ta moitié m'a doublé à pied dans la montée. Je ne lui en veux pas: je portais le géranium.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -98,7 +96,6 @@
       "kind": "line",
       "speaker": "martial",
       "text": "Je ne bénis pas les barrières, ce n'est pas au programme. Mais je suis passé dessous lentement. Ça revient presque au même.",
-      "emote": null,
       "next": null
     }
   }

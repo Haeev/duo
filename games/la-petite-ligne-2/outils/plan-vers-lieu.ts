@@ -107,6 +107,7 @@ const PlanSchema = v.looseObject({
             modele: v.optional(v.string()),
             modele_ouvert: v.optional(v.nullable(v.string())),
             emprise: v.optional(v.looseObject({ largeur: Num, profondeur: Num })),
+            efface: v.optional(v.string()),
           }),
         ),
       ),
@@ -858,6 +859,7 @@ export function planToMap(
             ...(pied === undefined || (model === undefined && pied.modele_ouvert === undefined)
               ? {}
               : { open: openModel(model ?? lock.modele, pied.modele_ouvert) }),
+            ...(pied?.efface === undefined ? {} : { fades: true }),
           };
         }),
       },

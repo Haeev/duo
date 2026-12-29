@@ -34,14 +34,12 @@
       "kind": "line",
       "speaker": "mado",
       "text": "J'achète la pierre et les bûches, le feu mange les deux. Pose ça là, je paie tout de suite.",
-      "emote": null,
       "next": "n3"
     },
     "n3": {
       "kind": "line",
       "speaker": "mado",
       "text": "Je vends la hache et la bêche. Du solide: si ça casse, c'est toi. Et ma meule, au fond, te remet un outil d'aplomb.",
-      "emote": null,
       "next": "choix"
     },
     "choix": {

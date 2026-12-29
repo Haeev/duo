@@ -60,14 +60,32 @@ function halves(cell: RunCell, links: readonly Side[]): [number, number, number,
   });
 }
 
+/** Cases (m) qu'un pilier compté sur la place laisse avant celui d'un bout ou d'un angle. */
+const PILLAR_GAP = 3;
+
+/** Le pilier de cette case se pose-t-il ? Un pilier compté cède la place à celui d'un bout tout proche. */
+export function standsPillar(layout: RunLayout, cell: RunCell, every: number): boolean {
+  const links = runLinks(layout, cell);
+  if (!hasPillar(links, cell.x, cell.y, every)) return false;
+  if (hasPillar(links, 1, 1, Infinity)) return true;
+  return links.every((side) => {
+    const [dx, dz] = STEP[side];
+    for (let k = 1; k < PILLAR_GAP; k++) {
+      const next = layout.cells.get((cell.y + dz * k) * layout.width + cell.x + dx * k);
+      if (next !== undefined && hasPillar(runLinks(layout, next), 1, 1, Infinity)) return false;
+    }
+    return true;
+  });
+}
+
 function grilleCell(
   b: GeometryBuilder,
   g: BuiltGrille,
   cell: RunCell,
   links: readonly Side[],
   ground: number,
+  piece: boolean,
 ): void {
-  const piece = hasPillar(links, cell.x, cell.y, g.pillar.every);
   const half = piece ? g.pillar.side / 2 : 0;
   const add = (item: Omit<BoxItem, 'yaw'> & { yaw?: number }): void => {
     b.box({ yaw: 0, ...item });
@@ -164,8 +182,8 @@ function wallCell(
   cell: RunCell,
   links: readonly Side[],
   ground: number,
+  pier: boolean,
 ): void {
-  const pier = hasPillar(links, cell.x, cell.y, m.pier.every);
   const t = m.thickness;
   for (const [ax, az, bx, bz] of halves(cell, links)) {
     const alongX = az === bz;
@@ -247,8 +265,9 @@ export function* builtRunSteps(
     b.begin('file');
     const links = runLinks(layout, cell);
     const ground = relief === null ? 0 : relief.heightAt(cell.x + 0.5, cell.y + 0.5);
-    if (built.kind === 'grille') grilleCell(b, built, cell, links, ground);
-    else wallCell(b, built, cell, links, ground);
+    if (built.kind === 'grille')
+      grilleCell(b, built, cell, links, ground, standsPillar(layout, cell, built.pillar.every));
+    else wallCell(b, built, cell, links, ground, standsPillar(layout, cell, built.pier.every));
     b.end();
     const geometry = b.build();
     if (geometry === null) continue;

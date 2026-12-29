@@ -44,14 +44,12 @@
       "kind": "line",
       "speaker": "armand",
       "text": "Oh. Pour moi ? Je... merci. En classe, je saurais faire une phrase. Là, j'ai juste: merci. C'est court, mais c'est entier.",
-      "emote": null,
       "next": null
     },
     "moitie": {
       "kind": "line",
       "speaker": "armand",
       "text": "Ta moitié m'a déjà... et toi aussi... Je vais devoir préparer un discours. Au pupitre. Ne venez pas l'écouter.",
-      "emote": null,
       "next": null
     }
   }

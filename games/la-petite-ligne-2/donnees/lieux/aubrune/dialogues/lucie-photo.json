@@ -24,14 +24,12 @@
       "kind": "line",
       "speaker": "lucie",
       "text": "Des gouttes ! Des gouttes sur l'objectif. Enfin, je crois. Des gouttes carrées, ça existe ?",
-      "emote": null,
       "next": "fin"
     },
     "n2-reflet-1": {
       "kind": "line",
       "speaker": "lucie",
       "text": "Je n'avais pas de lampe. J'avais le hoquet. Le hoquet ne fait pas de reflets.",
-      "emote": null,
       "next": "fin"
     },
     "n2": {
@@ -57,7 +55,6 @@
       "kind": "line",
       "speaker": "lucie",
       "text": "Garde le tirage. Montre-le à Firmin. Moi, j'ai une tournée, et je préfère la faire en plein jour, tout à coup.",
-      "emote": null,
       "next": null
     }
   }

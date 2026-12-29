@@ -36,14 +36,12 @@
       "kind": "line",
       "speaker": "lucie",
       "text": "À cette heure-ci ? Si c'est pour une lettre urgente, c'est non. Si c'est pour regarder les étoiles, j'ai un pied d'appareil.",
-      "emote": null,
       "next": null
     },
     "moitie": {
       "kind": "line",
       "speaker": "lucie",
       "text": "Vous vous relayez, ou quoi ? Ta moitié est passée l'autre nuit. Je vais finir par vous distribuer des horaires.",
-      "emote": null,
       "next": null
     }
   }

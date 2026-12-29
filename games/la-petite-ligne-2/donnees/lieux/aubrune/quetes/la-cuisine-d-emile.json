@@ -19,7 +19,18 @@
         {
           "id": "epargne",
           "objective": "Basile remonte la cuisinière d'Émile pour {devis:maison-du-garde.cuisine}, 4 planches et 4 pierres, à régler à l'ardoise. Vous avez {caisse}.",
-          "doneText": "La cuisinière d'Émile est payée à Basile.",
+          "objectives": [
+            {
+              "when": [
+                {
+                  "type": "remembered",
+                  "key": "aubrune.maison-du-garde.cuisine-payee"
+                }
+              ],
+              "text": "La cuisine est payée. Finissez les travaux à l'ardoise: 4 planches, 4 pierres, puis le marteau, à deux si vous voulez."
+            }
+          ],
+          "doneText": "La cuisinière d'Émile est remontée.",
           "target": {
             "villager": "basile"
           },

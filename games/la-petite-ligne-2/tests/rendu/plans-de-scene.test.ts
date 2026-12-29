@@ -1,0 +1,101 @@
+// Ce que chaque plan de scène montre (relecture JX01, JX03): l'objet montré reste plein pendant son
+// plan, un regard tenu ou un geste demandé ne suspend rien, et le cadran de la halte se voit
+// quels que soient le lacet et le zoom du joueur.
+import { afterEach, describe, expect, it } from 'vitest';
+import { CameraRig, towardCamera } from '../../src/rendu/camera';
+import { CLOCK_FACES } from '../../src/rendu/lieu/aiguilles';
+import { gameCameraSettings } from '../../src/rendu/moteur';
+import { suggestFocus } from '../../src/rendu/regard';
+import { HOOKS } from '../../src/simulation/quetes/crochets';
+import { queueScene } from '../../src/simulation/scenes/lecteur';
+import { sceneView } from '../../src/simulation/scenes/lecture';
+import { contextOf, wait } from '../aides-l3';
+import { AUBRUNE, aubruneContent, both, playThrough, quietAubrune } from '../aides-scenes';
+
+const content = aubruneContent();
+const scenes = content.places[AUBRUNE]?.scenes ?? {};
+const DEG = Math.PI / 180;
+
+afterEach(() => {
+  suggestFocus(null);
+});
+
+describe('objet montré', () => {
+  it.each([
+    ['la-maison-en-ruine', 'maison'],
+    ['le-semaphore-manchot', 'semaphore'],
+    ['le-wagon-oublie', 'wagon-oublie'],
+  ])('%s montre %s, puis plus rien', (scene, shows) => {
+    const sim = quietAubrune(content, 703, 3);
+    queueScene(contextOf(sim), scene, 0, HOOKS);
+    wait(sim, 0.1);
+    expect(sceneView(sim.world, content, 0)?.camera?.shows).toBe(shows);
+    wait(sim, 6);
+    expect(sceneView(sim.world, content, 0)?.camera ?? null).toBeNull();
+  });
+
+  it('un regard tenu et un geste demandé ne montrent aucun objet', () => {
+    for (const scene of Object.values(scenes))
+      for (const beat of scene.beats)
+        if (beat.do === 'camera' && beat.seconds === null)
+          expect([scene.id, beat.shows]).toEqual([scene.id, undefined]);
+    const sim = quietAubrune(content, 703, 3);
+    both(sim, 'quai-e');
+    let awaited = 0;
+    queueScene(contextOf(sim), 'la-pendule-repart', 0, HOOKS);
+    playThrough(sim, 'la-pendule-repart', {
+      visit: () => {
+        const view = sceneView(sim.world, content, 0);
+        if (view?.beat.kind !== 'await') return;
+        awaited += 1;
+        expect(view.camera?.shows ?? null).toBeNull();
+      },
+    });
+    expect(awaited).toBeGreaterThan(0);
+  });
+});
+
+describe('le cadran de la halte (JX03)', () => {
+  const shot = scenes['la-pendule-repart']?.beats.find(
+    (b) => b.do === 'camera' && b.shows === 'halte',
+  );
+  const point = content.places[AUBRUNE]?.map.points['quai-e'];
+  if (shot?.do !== 'camera' || point === undefined) throw new Error('plan de la pendule absent');
+  const at = { x: point.x + (shot.offset?.x ?? 0), y: point.y + (shot.offset?.y ?? 0) };
+  /** Centre du cadran posé, sur la face ouest de la halte (relevé de la relecture JX03). */
+  const DIAL = { x: 214.9, y: 4.44, z: 102 };
+  const RADIUS = 0.6;
+
+  it('est de face et dans l’image pour huit lacets et trois zooms, puis la vue est rendue', () => {
+    expect(CLOCK_FACES['aubrune/halte']).toBeDefined();
+    for (let yaw = 0; yaw < 360; yaw += 45)
+      for (const width of [8, 14, 28]) {
+        const rig = new CameraRig(gameCameraSettings('encre'));
+        rig.set(yaw, width);
+        const target = { x: 212, y: 102, facing: 0, speed: 0 };
+        const bounds = { width: 384, height: 224 };
+        const run = (seconds: number): void => {
+          for (let t = 0; t < seconds; t += 1 / 30) rig.update(1 / 30, {}, target, bounds);
+        };
+        run(0.5);
+        suggestFocus({ ...at, key: yaw * 100 + width, shows: 'halte', view: shot.view ?? null });
+        run(2.5);
+        const pose = rig.pose();
+        const to = towardCamera(pose);
+        const label = `lacet ${String(yaw)}, largeur ${String(width)}`;
+        // La face regarde l'ouest: la caméra doit y être, franchement.
+        expect(-to.x, label).toBeGreaterThan(0.25);
+        const dx = DIAL.x - pose.x;
+        const dz = DIAL.z - pose.y;
+        const right = dx * Math.cos(pose.yaw) + dz * Math.sin(pose.yaw);
+        const back = -dx * Math.sin(pose.yaw) + dz * Math.cos(pose.yaw);
+        const up = DIAL.y * Math.cos(pose.pitch) - back * Math.sin(pose.pitch);
+        expect(Math.abs(right) + RADIUS, label).toBeLessThan(pose.width / 2);
+        expect(Math.abs(up) + RADIUS, label).toBeLessThan((pose.width * 9) / 16 / 2);
+        suggestFocus(null);
+        run(5);
+        expect(Math.cos(rig.yawAngle() - yaw * DEG), label).toBeCloseTo(1, 4);
+        expect(rig.pose().width, label).toBeCloseTo(width, 1);
+      }
+  });
+});

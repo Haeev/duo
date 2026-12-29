@@ -79,7 +79,6 @@
       "kind": "line",
       "speaker": "rosalie",
       "text": "Ta moitié m'a demandé si c'était moi, le 5 h 12. Pas de mon dépôt, mon chou. Moi, je roule de jour, et je fais du bruit.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -98,7 +97,6 @@
       "kind": "line",
       "speaker": "rosalie",
       "text": "Ce soir, je dors à la pension: au lit à dix heures. Après, la voie est libre. Ce qui passe la nuit ne regarde pas mon dépôt.",
-      "emote": null,
       "next": null
     }
   }

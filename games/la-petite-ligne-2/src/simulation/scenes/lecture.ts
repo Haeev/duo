@@ -61,7 +61,17 @@ export interface SceneView {
   readonly roleName: string | null;
   readonly beat: SceneBeatView;
   /** Caméra suggérée tant qu'elle dure, `null`: libre. */
-  readonly camera: { readonly x: number; readonly y: number; readonly key: number } | null;
+  readonly camera: {
+    readonly x: number;
+    readonly y: number;
+    readonly key: number;
+    /** L'habitant filmé, là où il est; `null`: la scène montre un lieu ou un objet. */
+    readonly person: { readonly x: number; readonly y: number } | null;
+    /** L'objet montré, qui reste plein; `null`: aucun, ou un geste est demandé. */
+    readonly shows: string | null;
+    /** Cadrage du plan (lacet en degrés, largeur en m); `null`: celui du joueur. */
+    readonly view: { readonly yaw: number; readonly width: number } | null;
+  } | null;
   readonly fade: 'black' | 'clear';
 }
 
@@ -76,13 +86,16 @@ function focusAt(
   return body === undefined ? null : { x: body.x, y: body.y };
 }
 
-/** Le décalage écrit au dernier temps `camera` joué: il se lit dans les données, pas dans l'état. */
-function offsetOf(def: SceneDef, beat: number): { readonly x: number; readonly y: number } {
+/** Le dernier temps `camera` joué: son cadrage se lit dans les données, pas dans l'état. */
+function shotOf(
+  def: SceneDef,
+  beat: number,
+): Extract<SceneDef['beats'][number], { do: 'camera' }> | null {
   for (let i = Math.min(beat, def.beats.length - 1); i >= 0; i--) {
     const at = def.beats[i];
-    if (at?.do === 'camera') return at.offset ?? { x: 0, y: 0 };
+    if (at?.do === 'camera') return at;
   }
-  return { x: 0, y: 0 };
+  return null;
 }
 
 function gestureView(
@@ -162,9 +175,18 @@ export function sceneView(
   const wanted = run.camera !== null && run.camera.until > world.tick ? run.camera : null;
   const at = wanted === null ? null : focusAt(world, content, run.place, wanted.focus);
   // `until` distingue deux temps `camera`: qui a refusé l'un (il marche) accepte le suivant.
-  const off = offsetOf(def, run.beat);
+  const shot = shotOf(def, run.beat);
   const camera =
-    wanted === null || at === null ? null : { x: at.x + off.x, y: at.y + off.y, key: wanted.until };
+    wanted === null || at === null
+      ? null
+      : {
+          x: at.x + (shot?.offset?.x ?? 0),
+          y: at.y + (shot?.offset?.y ?? 0),
+          key: wanted.until,
+          person: 'villager' in wanted.focus ? at : null,
+          shows: beat.do === 'await' ? null : (shot?.shows ?? null),
+          view: shot?.view ?? null,
+        };
   return {
     scene: def.id,
     title: def.title,

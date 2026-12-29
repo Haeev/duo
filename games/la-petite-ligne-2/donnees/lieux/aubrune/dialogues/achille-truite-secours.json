@@ -44,7 +44,6 @@
       "kind": "line",
       "speaker": "achille",
       "text": "Une truite, ça se mérite, et le mauvais temps te la ferait gratuite. Mais deux jours de soleil, c'est assez. Prends celle-ci, une seule.",
-      "emote": null,
       "next": "choix"
     },
     "choix": {
@@ -70,14 +69,12 @@
       "kind": "line",
       "speaker": "achille",
       "text": "Mmh. Tu me la revaudras en pain mangé chez moi. Porte-la à Colette avant qu'elle ne se réveille, la truite.",
-      "emote": null,
       "next": null
     },
     "plus-tard-1": {
       "kind": "line",
       "speaker": "achille",
       "text": "Bonne idée, le ciel. Je la garde au frais. Elle, au moins, ne s'impatiente pas.",
-      "emote": null,
       "next": null
     },
     "don": {

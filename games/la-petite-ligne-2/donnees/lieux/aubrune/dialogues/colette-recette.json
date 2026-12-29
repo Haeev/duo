@@ -24,28 +24,24 @@
       "kind": "line",
       "speaker": "colette",
       "text": "« Ma grande, tu réclames la tarte du dimanche. La voici, puisque tu ne rentres plus que pour les vacances. »",
-      "emote": null,
       "next": "n3"
     },
     "n3": {
       "kind": "line",
       "speaker": "colette",
       "text": "Trois pommes, la farine du moulin, un œuf. Et tout en bas: « Le secret, c'est de ne pas ouvrir le four pour vérifier. Fais confiance. »",
-      "emote": null,
       "next": "n4"
     },
     "n4-jamais-1": {
       "kind": "line",
       "speaker": "colette",
       "text": "Jamais. Je la refais de mémoire depuis vingt ans. Elle est bonne. Ce n'est pas elle.",
-      "emote": null,
       "next": "fin"
     },
     "n4-four-1": {
       "kind": "line",
       "speaker": "colette",
       "text": "Toutes les cinq minutes. Je tiens ça de mon père.",
-      "emote": null,
       "next": "fin"
     },
     "n4": {
@@ -71,7 +67,6 @@
       "kind": "line",
       "speaker": "colette",
       "text": "Je la fais ce soir. J'ai les pommes, j'ai la farine. Il me manque deux œufs: Achille rafle tout. Tu m'en trouves ?",
-      "emote": null,
       "next": null
     }
   }

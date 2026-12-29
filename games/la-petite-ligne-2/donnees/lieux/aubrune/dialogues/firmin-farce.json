@@ -24,21 +24,18 @@
       "kind": "line",
       "speaker": "firmin",
       "text": "Une farce. Une mauvaise farce. Ou un homonyme: des Lacombe, il y en a plein les annuaires.",
-      "emote": null,
       "next": "n3"
     },
     "n3-cave-1": {
       "kind": "line",
       "speaker": "firmin",
       "text": "Exactement. Pas de cave. Sur aucun plan. Donc l'affaire est close.",
-      "emote": null,
       "next": "fin"
     },
     "n3-ecriture-1": {
       "kind": "line",
       "speaker": "firmin",
       "text": "Je reconnais surtout l'heure: celle de ne plus en parler.",
-      "emote": null,
       "next": "fin"
     },
     "n3": {
@@ -64,7 +61,6 @@
       "kind": "line",
       "speaker": "firmin",
       "text": "Je la garde. Avec l'autre. Ma poche ferme à bouton.",
-      "emote": null,
       "next": null
     }
   }

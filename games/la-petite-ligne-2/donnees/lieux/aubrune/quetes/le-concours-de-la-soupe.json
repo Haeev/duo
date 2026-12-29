@@ -49,6 +49,7 @@
         {
           "id": "marmite",
           "objective": "Honorine veut la soupe des gardes: Margot a le panier, la cuisinière est à la maison. Porte une soupe de légumes à Honorine.",
+          "doneText": "Honorine a sa soupe des gardes.",
           "target": {
             "villager": "honorine"
           },

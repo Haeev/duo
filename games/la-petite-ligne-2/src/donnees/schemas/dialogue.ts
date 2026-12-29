@@ -23,7 +23,8 @@ export const DialogueNodeSchema = v.variant('kind', [
     kind: v.literal('line'),
     speaker: IdSchema,
     text: TextSchema,
-    emote: v.nullable(v.picklist(EMOTES)),
+    /** Absent: `null`, aucune mimique (ne pas l'écrire allège les fiches). */
+    emote: v.optional(v.nullable(v.picklist(EMOTES)), null),
     next: Next,
     /**
      * Écran ouvert chez le joueur qui lit, une fois la réplique lue (la touche qui passerait à la

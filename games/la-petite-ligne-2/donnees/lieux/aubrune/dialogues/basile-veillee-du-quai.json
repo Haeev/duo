@@ -75,7 +75,6 @@
       "kind": "line",
       "speaker": "basile",
       "text": "Bon banc. Bonne soupe. Bonsoir.",
-      "emote": null,
       "next": null
     },
     "e2": {
@@ -94,7 +93,6 @@
       "kind": "line",
       "speaker": "basile",
       "text": "Ta moitié. À côté de toi. C'est bien.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -113,7 +111,6 @@
       "kind": "line",
       "speaker": "basile",
       "text": "Je parle peu. À la veillée, j'écoute. Ça suffit.",
-      "emote": null,
       "next": null
     }
   }

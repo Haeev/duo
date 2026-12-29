@@ -59,14 +59,12 @@
       "kind": "line",
       "speaker": "colette",
       "text": "J'achète tout ce qui finit dans une assiette: poisson, légumes, œufs. Et je paie franc, demande à Achille.",
-      "emote": null,
       "next": "n3"
     },
     "n3": {
       "kind": "line",
       "speaker": "colette",
       "text": "Plat du jour: la soupe de légumes, trois euros. Elle cale jusqu'au soir.",
-      "emote": null,
       "next": "choix"
     },
     "choix": {
@@ -128,7 +126,6 @@
       "kind": "line",
       "speaker": "colette",
       "text": "Trois euros, et tu ne les as pas. Je ne fais pas crédit, mais je rachète ta pêche: reviens les mains pleines.",
-      "emote": null,
       "next": null
     }
   }

@@ -275,6 +275,8 @@ export class TiledPlace {
   readonly root = new Group();
   /** Le dehors (tuiles, sol lointain, repères) et les pièces: un seul des deux est dessiné. */
   private readonly outside = new Group();
+  /** Lumière du dehors par les passages ouverts d'une pièce (`jour-des-passages.ts`), posée par le moteur. */
+  daylight: (room: string) => readonly WindowLight[] = () => [];
   private readonly roomViews = new Map<string, RoomView>();
   private shownRoom: string | null = null;
   /** Façades de chaque pièce (fenêtres), cherchées à la première pièce visitée. */
@@ -817,7 +819,10 @@ export class TiledPlace {
     const view: RoomView = {
       group,
       walls,
-      lights: { lamps: plan.lamps, windows: [] },
+      lights: {
+        lamps: plan.lamps,
+        windows: this.daylight(room.id),
+      },
       blind: plan.walls.every((wall) => wall.openings.every((o) => o.kind !== 'window')),
       inner,
     };
@@ -1531,10 +1536,10 @@ export class TiledPlace {
               break;
             }
           }
-          if (!hit && fade === undefined) continue;
-          seen.add(key);
-          if (fade === undefined) this.startCrownFade(key, view, index);
-          else fade.hidden = hit;
+          // Plusieurs sujets (le joueur, et le point qu'une scène regarde): l'arbre qui cache l'un
+          // d'eux s'efface, quoi qu'en disent les autres. Écrit après eux tous, plus bas.
+          if (hit) seen.add(key);
+          if (hit && fade === undefined) this.startCrownFade(key, view, index);
         }
       }
     }
@@ -1544,7 +1549,7 @@ export class TiledPlace {
         this.dropCrownFade(key, fade);
         continue;
       }
-      if (!seen.has(key)) fade.hidden = false;
+      fade.hidden = seen.has(key);
       const goal = fade.hidden ? s.fadedOpacity : 1;
       const seconds = fade.hidden ? s.fadeOutSeconds : s.fadeInSeconds;
       const stepSize = ((1 - s.fadedOpacity) * dt) / Math.max(0.01, seconds);

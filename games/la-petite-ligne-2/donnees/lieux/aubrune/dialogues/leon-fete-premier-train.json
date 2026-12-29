@@ -79,7 +79,6 @@
       "kind": "line",
       "speaker": "leon",
       "text": "Ta moitié m'a promis de me raconter le train. Toi aussi, promets. Avec les bruits. Jeanne a déjà la version sans les bruits.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -98,7 +97,6 @@
       "kind": "line",
       "speaker": "leon",
       "text": "J'ai dit « présent » le plus fort de tout le quai. Enfin... après Mado. Mais Mado, c'est une grande personne, ça ne compte pas.",
-      "emote": null,
       "next": null
     }
   }
