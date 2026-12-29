@@ -1006,6 +1006,10 @@ def _une_fleur(entree: dict, ctx: Contexte, graine: float) -> Atelier:
                 s.feuille((x, 0.03, z), (math.cos(b), 0.55, math.sin(b)), 0.17, 0.12, "tige", feuilles[(i + k) % len(feuilles)], envers=ton(feuilles[0], 0.75), cambre=0.35)
             tons = corolle if i % 2 == 0 else ctx.tons("capucine")
             _corolle(s, x, 0.15, z, 0.075, 5, tons[i % len(tons)], ton(tons[0], 0.8), graine + i)
+        # Pommes de terre ressorties de la butte, côté caméra: ce qui se cueille à l'automne.
+        patates = ctx.tons("patate")
+        for i, (x, z) in enumerate(((-0.05, 0.31), (0.09, 0.28))):
+            s.octa(0.055, 0.04, 0.045, at(x, 0.035, z, i * 1.9), "fruit", patates[i % len(patates)])
         return s
     _touffe_d_herbe(s, ctx, 0, 0, graine, 0.2, 6)
     for i in range(n):

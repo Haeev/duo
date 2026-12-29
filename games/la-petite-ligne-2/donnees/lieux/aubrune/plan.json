@@ -5829,17 +5829,6 @@
       "acte": 3
     },
     {
-      "id": "friche-m36",
-      "type": "rocher-moussu",
-      "modele": "rock-mossy",
-      "x": 313.5,
-      "y": 73.5,
-      "rotation": 0,
-      "pourquoi": "une pierre descendue de la Côte, avec la lisière",
-      "regarde": null,
-      "acte": 3
-    },
-    {
       "id": "buches-oree",
       "type": "tas-de-buches",
       "modele": "log-pile",
@@ -9424,6 +9413,28 @@
       "acte": 3
     },
     {
+      "id": "friche-banc-cote",
+      "type": "banc-de-ferme",
+      "modele": "bench-farm",
+      "x": 316.5,
+      "y": 75,
+      "rotation": 0,
+      "pourquoi": "un banc de la Compagnie, dos à la Côte: on y voit toute la courbe",
+      "regarde": null,
+      "acte": 3
+    },
+    {
+      "id": "friche-banc-signal",
+      "type": "banc-de-ferme",
+      "modele": "bench-farm",
+      "x": 338.5,
+      "y": 75,
+      "rotation": 1,
+      "pourquoi": "entre la guérite et le signal, face à la voie: les poseurs y attendaient que la ligne soit libre",
+      "regarde": null,
+      "acte": 3
+    },
+    {
       "id": "pierre-levee",
       "type": "pierre-levee",
       "modele": "standing-stone",
@@ -9584,7 +9595,7 @@
       "x": 327.5,
       "y": 82.5,
       "rotation": 0,
-      "pourquoi": "l'ancien jardin du cantonnier, derrière sa guérite: ce qui repousse seul dans la terre bêchée, une chose par saison, au pied de sa bêche",
+      "pourquoi": "l'ancien jardin du cantonnier: ce qui repousse seul au pied de sa bêche, une chose par saison",
       "regarde": null,
       "acte": 3
     },
@@ -9614,8 +9625,8 @@
       "id": "friche-bouleau-n",
       "type": "bouleau",
       "modele": "birch-tree",
-      "x": 376.5,
-      "y": 63.5,
+      "x": 372.5,
+      "y": 75.5,
       "rotation": 0,
       "pourquoi": "un bouleau: le premier arbre à prendre dans un ballast abandonné",
       "regarde": null,
@@ -9625,10 +9636,21 @@
       "id": "friche-lorry",
       "type": "lorry-au-ballast",
       "modele": "ballast-trolley",
-      "x": 373.5,
-      "y": 84,
+      "x": 356,
+      "y": 78,
       "rotation": 0,
-      "pourquoi": "le dépôt de ballast des poseurs, à l'écart de la voie: la lorry y attend encore d'être chargée, l'herbe monte autour",
+      "pourquoi": "sortie des rails pour laisser passer la draisine, au bord de la voie, près des traverses à poser",
+      "regarde": null,
+      "acte": 3
+    },
+    {
+      "id": "poseurs-cabane",
+      "type": "cabane-des-poseurs",
+      "modele": "tool-shed",
+      "x": 361,
+      "y": 79,
+      "rotation": 0,
+      "pourquoi": "les poseurs y rangent pelles et tire-fonds, à deux pas du ballast et des traverses; la porte vers le chantier",
       "regarde": null,
       "acte": 3
     },
@@ -10111,12 +10133,13 @@
     {
       "id": "fouille-courbe",
       "nature": "fouille",
-      "x": 347,
-      "y": 86,
+      "x": 358.5,
+      "y": 78.5,
       "noeud": "te3",
       "acte": 3,
       "heures": "toutes",
-      "pourquoi": "la courbe de la ligne morte, avec Jeanne"
+      "pourquoi": "la courbe de la ligne morte, avec Jeanne: au pied du tas de ballast des poseurs, boulons et plaques",
+      "fiche": "fouille-ballast"
     },
     {
       "id": "fouille-pierre-levee",

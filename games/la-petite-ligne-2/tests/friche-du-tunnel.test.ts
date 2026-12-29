@@ -2,9 +2,12 @@
 // contour libre se peint sans déborder.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { gameContent } from './aides';
+import { aimOf } from '../src/simulation/briques/visee';
+import { act, wait } from './aides-l3';
+import { put } from './aides-noyau';
+import { aubruneAt, aubruneContent } from './aides-suites-aubrune';
 
-const content = gameContent();
+const content = aubruneContent();
 const place = content.places.aubrune;
 if (place === undefined) throw new Error('Aubrune absente');
 const { map } = place;
@@ -78,5 +81,44 @@ describe('la friche du tunnel', () => {
     for (let y = 62; y < 100; y++)
       for (let x = 379; x < 384; x++)
         expect([sol(x, y), plein(x, y)], `${String(x)}; ${String(y)}`).toEqual(['hors-jeu', true]);
+  });
+
+  it.each([
+    ['guerite-du-cantonnier', 'Lire la plaque'],
+    ['signal-carre', 'Lire la plaque'],
+    ['friche-lorry', 'Lire la plaque'],
+    ['fond-essieu', 'Regarder'],
+    ['poseurs-cabane', 'Lire la porte'],
+  ])('KL01: %s se lit à la touche, sans rien rapporter', (id, verbe) => {
+    const sim = aubruneAt(content, {});
+    const { story } = sim.world.common;
+    if (story !== undefined) Object.assign(story, { scene: null, queue: [] });
+    sim.world.minutes = 720;
+    const o = objet(id);
+    const autour = [...Array(16).keys()].flatMap((k) =>
+      [1.4, 1.8, 2.2, 2.6].map((r) => [(k * Math.PI) / 8, r] as const),
+    );
+    const vise = autour.some(([a, r]) => {
+      put(sim, 0, o.x + r * Math.cos(a), o.y + r * Math.sin(a), a + Math.PI);
+      return aimOf(sim, 0)?.id === id;
+    });
+    expect(vise).toBe(true);
+    expect(aimOf(sim, 0)?.verb).toBe(verbe);
+    const avant = structuredClone(sim.world.players[0].toolbar);
+    const argent = sim.world.players[0].money;
+    act(sim, 0, { type: 'act', target: id });
+    const lus = act(sim, 0).concat(wait(sim, 2));
+    expect(lus.filter((e) => e.type === 'refused')).toEqual([]);
+    expect(sim.world.players[0].toolbar).toEqual(avant);
+    expect(sim.world.players[0].money).toBe(argent);
+  });
+
+  it('KL03, KL07: la lorry est au bord de la voie, ses roues à l’écartement des rails', () => {
+    const lorry = objet('friche-lorry');
+    expect(axe(lorry.x, lorry.y)).toBeLessThan(6);
+    const manifeste = JSON.parse(
+      readFileSync(new URL('../assets/commun/decors/decors.json', import.meta.url), 'utf8'),
+    ) as { models: Record<string, { size: { d: number } } | undefined> };
+    expect(manifeste.models['ballast-trolley']?.size.d).toBeGreaterThan(1.44);
   });
 });
