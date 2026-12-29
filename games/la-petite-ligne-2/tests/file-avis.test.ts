@@ -29,7 +29,7 @@ function hudOf() {
   const hud = createHud(root as unknown as HTMLElement, content, azertyLabel, undefined);
   const lot = createStoryLot();
   let now = 0;
-  const lines = createStepLines(content, lot, () => now);
+  const lines = createStepLines(content, { lot, now: () => now, notebookKey: () => 'C' });
   return {
     hud,
     page,
@@ -152,6 +152,76 @@ describe('file des avis', () => {
     }
   });
 
+  it('fenêtre en arrière-plan, conversation, réplique ou noir d’une scène: le temps attend (CM05, CM06, CK05)', () => {
+    const scenes = Object.values(placeOf(content).scenes);
+    const say = scenes.flatMap((s) => {
+      const beat = s.beats.findIndex((b) => b.do === 'say');
+      return beat < 0 ? [] : [{ id: s.id, beat }];
+    })[0];
+    const quiet = scenes.flatMap((s) => {
+      const beat = s.beats.findIndex((b) => b.do === 'await');
+      return beat < 0 ? [] : [{ id: s.id, beat }];
+    })[0];
+    if (say === undefined || quiet === undefined) throw new Error('scènes');
+    const run = (at: { id: string; beat: number }, fade: 'black' | 'clear') => ({
+      ...at,
+      place: AUBRUNE,
+      since: 0,
+      roleA: 0 as const,
+      read: [false, false] as [boolean, boolean],
+      parts: [false, false] as [boolean, boolean],
+      camera: null,
+      fade,
+    });
+    type Bench = ReturnType<typeof hudOf>;
+    const scene =
+      (at: ReturnType<typeof run> | null) =>
+      (h: Bench): void => {
+        if (h.sim.world.common.story) h.sim.world.common.story.scene = at;
+      };
+    const talk =
+      (on: boolean) =>
+      (h: Bench): void => {
+        h.sim.world.players[1].talk = on
+          ? { villager: 'firmin', dialogue: 'firmin-quotidien', node: 'n1' }
+          : null;
+      };
+    const cases: [string, (h: Bench) => void, (h: Bench) => void][] = [
+      [
+        'fenêtre',
+        (h) => {
+          h.page.focus(false);
+        },
+        (h) => {
+          h.page.focus(true);
+        },
+      ],
+      ['conversation', talk(true), talk(false)],
+      ['réplique', scene(run(say, 'clear')), scene(null)],
+      ['noir', scene(run(quiet, 'black')), scene(null)],
+    ];
+    for (const [name, hide, back] of cases) {
+      const h = hudOf();
+      h.hud.queueNotice('plume', 'Étape');
+      h.run(1000);
+      hide(h);
+      h.run(60_000);
+      back(h);
+      const after = h.run(15_000);
+      expect(
+        after.map((s) => s.text),
+        name,
+      ).toEqual(['Étape']);
+      expect(after[0]?.ms, name).toBeGreaterThanOrEqual(UI_TUNING.noticeMs - 1500);
+      expect(after[0]?.ms, name).toBeLessThan(UI_TUNING.noticeMs);
+    }
+    // Une scène qui attend les joueurs, au clair, ne retient rien.
+    const h = hudOf();
+    scene(run(quiet, 'clear'))(h);
+    h.hud.queueNotice('plume', 'Étape');
+    expect(h.run(15_000)[0]?.ms).toBeLessThanOrEqual(UI_TUNING.noticeMs + 2 * FRAME);
+  });
+
   it('un élément du monde sous l’avis ne le cache pas', () => {
     const h = hudOf();
     h.hud.queueNotice('plume', 'Étape');
@@ -177,14 +247,19 @@ describe('file des avis', () => {
     for (const step of allSteps.slice(0, 10)) many.lines.onEvent(step);
     many.run(3000, true);
     const seen = many.run(60_000);
-    expect(seen.map((s) => s.text)).toEqual([expect.stringMatching(/^10 étapes franchies, /)]);
+    expect(seen.map((s) => s.text)).toEqual([expect.stringMatching(/^10 étapes franchies : /)]);
+
+    // Il nomme les suites, et ne promet rien que le carnet n'ait pas (CM04).
+    const first = placeOf(content).quests[allSteps[0]?.quest ?? '']?.title ?? '?';
+    expect(seen[0]?.text).toContain(first);
+    expect(seen[0]?.text).not.toContain('tout est au carnet');
 
     const old = hudOf();
     await old.ready();
     for (const step of allSteps.slice(0, 2)) old.lines.onEvent(step);
     old.run(UI_TUNING.stepLine.staleMs + 1000, true);
     expect(old.run(60_000).map((s) => s.text)).toEqual([
-      expect.stringMatching(/^2 étapes franchies, /),
+      expect.stringMatching(/^2 étapes franchies : /),
     ]);
   });
 
@@ -198,7 +273,7 @@ describe('file des avis', () => {
     for (const step of rest) h.lines.onEvent(step);
     expect(h.run(60_000).map((s) => s.text)).toEqual([
       expect.stringMatching(/^Étape franchie/),
-      expect.stringMatching(/^5 étapes franchies, /),
+      expect.stringMatching(/^5 étapes franchies : /),
     ]);
   });
 

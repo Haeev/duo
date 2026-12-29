@@ -249,10 +249,12 @@ export const TEXTS = {
     /** Étape franchie par l'autre joueur (`etape-franchie.ts`); `doneMissed`: dans une conversation que celui-ci n'a pas entendue. */
     step: {
       done: 'Étape franchie : {etape}',
-      doneMissed: 'Étape franchie : {etape} À relire au carnet.',
+      doneMissed: 'Étape franchie : {etape} À relire au carnet ({touche}), dans « {suite} ».',
       /** Trop de lignes en attente: une seule pour toutes. */
-      several: '{n} étapes franchies, tout est au carnet.',
-      severalMissed: '{n} étapes franchies, à relire au carnet.',
+      several: '{n} étapes franchies : {suites}.',
+      severalMissed: '{n} étapes franchies : {suites}. À relire au carnet ({touche}).',
+      /** Après les premières suites nommées, s'il y en a d'autres. */
+      others: ' et d’autres',
     },
     /** Rappel de la course, une fois (`astuce-course.ts`); `{touche}` selon le clavier réel. */
     runHint: 'Maintiens {touche} pour courir (ça creuse un peu l’appétit)',

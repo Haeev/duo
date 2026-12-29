@@ -145,6 +145,14 @@ function currentObjective(world: ReadonlyWorld, content: Content, step: QuestSte
   return step.objectives?.find((o) => evaluateStepAll(context, o.when))?.text ?? step.objective;
 }
 
+/**
+ * Ce que dit une étape finie: son `doneText`, sinon l'objectif de départ. Jamais une ligne
+ * d'`objectives`: elle parle de ce qui reste à faire, et sa condition reste vraie après coup.
+ */
+function doneTextOf(step: QuestStepDef & { readonly doneText?: string }): string {
+  return step.doneText ?? step.objective;
+}
+
 /** Texte d'un objectif pour ce joueur: accordé, ses mots remplacés (`OBJECTIVE_TOKENS`). */
 export function objectiveText(
   world: ReadonlyWorld,
@@ -343,7 +351,7 @@ export function stepText(
   const def = found?.line.chapters.flatMap((c) => c.steps).find((s) => s.id === step);
   return found === null || def === undefined
     ? null
-    : objectiveText(world, content, player, currentObjective(world, content, def), found.place);
+    : objectiveText(world, content, player, doneTextOf(def), found.place);
 }
 
 /** Scènes vues, à relire au carnet. */

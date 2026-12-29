@@ -50,6 +50,8 @@ export interface UiTuning {
     readonly maxLines: number;
     /** Attente (ms) au-delà de laquelle deux lignes ou plus se résument aussi. */
     readonly staleMs: number;
+    /** Suites nommées dans ce résumé, au plus. */
+    readonly maxNamed: number;
   };
   /** Coupure (ms) entre deux avis de la file: le second se voit arriver. */
   readonly noticeGapMs: number;
@@ -120,7 +122,7 @@ export const UI_TUNING: UiTuning = {
   worksiteFeel: { almostS: 5, littleS: 20, whileS: 60 },
   refusalMs: 1600,
   noticeMs: 4000,
-  stepLine: { baseMs: 2000, perCharMs: 60, maxMs: 9000, maxLines: 3, staleMs: 60_000 },
+  stepLine: { baseMs: 2000, perCharMs: 60, maxMs: 9000, maxLines: 3, staleMs: 60_000, maxNamed: 3 },
   noticeGapMs: 200,
   noticeSeenMs: 200,
   storyReadMs: 1500,
