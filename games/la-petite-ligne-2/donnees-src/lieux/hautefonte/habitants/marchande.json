@@ -46,7 +46,7 @@
     "home": "cite-o",
     "schedule": [
       {
-        "from": 420,
+        "from": 388,
         "to": 1140,
         "at": {
           "object": "ville-etal-marchande",
@@ -58,7 +58,7 @@
       },
       {
         "from": 1140,
-        "to": 420,
+        "to": 388,
         "at": {
           "indoors": "cite-o"
         },

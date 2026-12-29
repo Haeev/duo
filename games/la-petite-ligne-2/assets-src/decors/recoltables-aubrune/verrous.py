@@ -48,12 +48,13 @@ def _chaine(s: Atelier, pts, couleur):
     _tige(s, pts, 0.014, "metal", couleur, pans=3)
 
 
-def _cadenas(s: Atelier, x, y, z, corps, fer, ouvert=False):
+def _cadenas(s: Atelier, x, y, z, corps, fer, ouvert=False, cote=1):
     """Cadenas de laiton (13 x 15 cm, plus gros que nature pour se lire à la caméra du jeu): le
-    corps sous (x, y, z), l'anse en fer au-dessus. Rend le haut de l'anse (où la chaîne s'accroche)."""
+    corps sous (x, y, z), l'anse en fer au-dessus. `cote`: de quel côté (z) l'anse ouverte
+    s'écarte. Rend le haut de l'anse (où la chaîne s'accroche)."""
     boite(s, x - 0.065, x + 0.065, y - 0.15, y, z - 0.025, z + 0.025, "metal", corps, tremble=0.0, sans="")
     d = 0.06 if ouvert else 0.0
-    pts = [(x - 0.04, y - 0.01, z), (x - 0.04, y + 0.05, z), (x, y + 0.08, z), (x + 0.04 + d, y + 0.05, z + d), (x + 0.04 + d, y - 0.01 + (0.07 if ouvert else 0.0), z + d)]
+    pts = [(x - 0.04, y - 0.01, z), (x - 0.04, y + 0.05, z), (x, y + 0.08, z), (x + 0.04 + d, y + 0.05, z + d * cote), (x + 0.04 + d, y - 0.01 + (0.07 if ouvert else 0.0), z + d * cote)]
     _tige(s, pts, 0.011, "metal", fer, pans=3)
     return (x, y + 0.08, z)
 
@@ -381,8 +382,8 @@ def _grille_compagnie(s: Atelier, ctx, g, ouvert):
 
 # ---------------------------------------------------------------------- V10: la porte de l'escalier
 # Le test de calage (`tests/verrous-obstacles.test.ts`) veut le modèle centré sur son emprise (3 x 1 m)
-# et sorti de 25 cm au plus dans le sens du passage: l'édicule fait donc 1,5 m de profondeur (de -0,75
-# à +0,75), la façade à +0,25..+0,65 (EDI_DZ la décale de sa position locale), le dedans 0,8 m.
+# et sorti de 25 cm au plus dans le sens du passage. Les murs de l'édicule tiennent dans la case (de -0,5 à
+# +0,5, EDI_DZ compris), seul le toit déborde devant (+0,6); la façade fait 0,4 m, le fond 0,2 m.
 EDI_Z = -0.8
 EDI_DZ = 0.3
 EDI_HAUT_AVANT, EDI_HAUT_ARRIERE = 2.47, 2.79
@@ -447,11 +448,12 @@ def _porte_escalier(s: Atelier, ctx, g, ouvert):
             for c in (-1, 1):
                 _chaine(s, [(c * 0.03, 1.32, z0 - 0.012), (c * 0.07, 1.24, zc), haut], fer)
         else:
-            # Pendus à un clou de la façade, hors de la baie: la chaîne défaite, le cadenas ouvert.
-            x, z = 0.8, 0.23
-            _tige(s, [(x, 1.42, 0.19), (x, 1.42, z + 0.02)], 0.012, "metal", fer, pans=3, bouts=(False, True))
-            _chaine(s, [(x, 1.42, z), (x - 0.05, 1.1, z), (x, 0.96, z)], fer)
-            _cadenas(s, x, 0.88, z, laiton, fer, ouvert=True)
+            # Pendus dans l'embrasure du fond (elle a 10 cm de plus que la porte), côté courette, là
+            # où on les a défaits: visibles en montant, hors du passage.
+            with s.groupe(at(0.62, 0.0, EDI_Z + 0.12, ry=DEMI_PI)):
+                _tige(s, [(0.0, 1.86, 0.035), (0.0, 1.86, -0.01)], 0.012, "metal", fer, pans=3, bouts=(False, True))
+                _chaine(s, [(0.0, 1.86, 0.0), (0.03, 1.7, 0.0), (0.0, 1.56, 0.0)], fer)
+                _cadenas(s, 0.0, 1.48, 0.0, laiton, fer, ouvert=True, cote=-1)
 
 
 # ---------------------------------------------------------------------- V11: le portillon du poste

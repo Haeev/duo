@@ -1067,6 +1067,23 @@
 .lpl-ui .signet[aria-selected='true'] span {
   display: inline;
 }
+.lpl-ui .signet__marque {
+  position: absolute;
+  top: -0.375rem;
+  right: -0.375rem;
+  min-width: 1.375rem;
+  padding: 0 0.25rem;
+  font-family: var(--font-text);
+  font-size: 0.8125rem;
+  font-style: normal;
+  font-weight: 800;
+  line-height: 1.25rem;
+  text-align: center;
+  background: var(--ink);
+  color: var(--paper-raised);
+  border: 0.125rem solid var(--paper-raised);
+  border-radius: 62rem;
+}
 .lpl-ui .signet--soon {
   border-style: dashed;
   border-left: 0;

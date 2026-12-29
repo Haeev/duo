@@ -6,7 +6,9 @@
  * Choix: parmi ce qui est à portée et dans le cône devant le personnage, d'abord ce qui sert
  * l'outil en main, puis ce qui peut servir, enfin ce qui est refusé (la bulle dit ce qui manque);
  * à rang égal, ce qui est dans le regard (`aimLookHalfAngleDeg`) avant ce qui n'est que plus
- * proche, puis le plus proche de l'axe du regard.
+ * proche, puis le plus proche de l'axe du regard. Exception: un objet au sol qu'on regarde et qu'on
+ * peut ramasser passe devant une porte ouverte (on la franchit aussi en marchant), même s'il a été
+ * lâché là exprès; poches pleines, il est refusé et la porte redevient la cible.
  */
 import type { PlaceContent } from '../../donnees/charger';
 import type { Brick, BrickId } from '../../donnees/schemas/briques';
@@ -164,6 +166,12 @@ function alongSill(sill: Sill, x: number, y: number): { readonly x: number; read
   return { x: sill.x - sill.ny * t, y: sill.y + sill.nx * t };
 }
 
+/** La meilleure cible d'une famille, et son rang. */
+interface Best {
+  aim: Aim | null;
+  rank: number;
+}
+
 /** La cible de la touche d'action de ce joueur, `null` s'il n'y en a pas. */
 export function aimOf(
   look: Look,
@@ -197,10 +205,15 @@ export function aimOf(
   const lookDeg =
     content.settings.reach.aimLookHalfAngleDeg ?? content.settings.reach.aimHalfAngleDeg;
   const lookHalfAngle = (lookDeg * Math.PI) / 180;
-  let best: Aim | null = null;
-  let bestRank = Number.POSITIVE_INFINITY;
-  /** La meilleure cible est un passage ouvert: un objet au sol qu'on regarde passe devant lui. */
-  let bestIsPassage = false;
+  /** Le meilleur passage ouvert et le meilleur du reste, à part: l'ordre d'examen ne décide pas. */
+  const passage: Best = { aim: null, rank: Number.POSITIVE_INFINITY };
+  const other: Best = { aim: null, rank: Number.POSITIVE_INFINITY };
+  /** Un objet au sol dans le regard se ramasse: aucune porte ouverte ne passe devant. */
+  let groundAhead = false;
+  const chosen = (): Aim | null =>
+    passage.aim === null || (groundAhead && other.aim !== null) || other.rank < passage.rank
+      ? other.aim
+      : passage.aim;
 
   const consider = (
     kind: AimKind,
@@ -220,11 +233,19 @@ export function aimOf(
     const unseen = angle > lookHalfAngle ? 2 : 0;
     const rank =
       tier * 10 + unseen + angle / halfAngle + (CORE_TUNING.aimDistanceWeight * distance) / reach;
-    const overPassage = kind === 'ground' && bestIsPassage && tier === 1 && unseen === 0;
-    if (rank >= bestRank && !overPassage) return;
-    bestRank = rank;
-    bestIsPassage = picked.action === 'passage' && tier === 1;
-    best = { kind, id, action: picked.action, verb: picked.verb, refusal: picked.refusal, x, y };
+    if (kind === 'ground' && tier === 1 && unseen === 0) groundAhead = true;
+    const best = picked.action === 'passage' && tier === 1 ? passage : other;
+    if (rank >= best.rank) return;
+    best.rank = rank;
+    best.aim = {
+      kind,
+      id,
+      action: picked.action,
+      verb: picked.verb,
+      refusal: picked.refusal,
+      x,
+      y,
+    };
   };
 
   const considerProp = (prop: PropInstance): void => {
@@ -239,9 +260,9 @@ export function aimOf(
     const sill = x === px && y === py ? namedDoorSill(placeContent, prop.id) : null;
     const at = sill === null ? { x, y } : alongSill(sill, px, py);
     consider('prop', prop.id, at.x, at.y, () => {
-      const chosen = chooseBrick(look, player, place, prop, def, registry);
-      if (chosen === null) return null;
-      const { brick, behaviour, refusal, tool } = chosen;
+      const found = chooseBrick(look, player, place, prop, def, registry);
+      if (found === null) return null;
+      const { brick, behaviour, refusal, tool } = found;
       if (boarded && brick.brick !== 'travel') return null;
       const verb =
         behaviour.verbOf?.(look, player, brickView(place, prop, brick)) ??
@@ -258,7 +279,7 @@ export function aimOf(
     if (!isPosed(object) && isObjectPresent(look, object)) considerProp(object);
   for (const placed of place.placed) considerProp(placed);
 
-  if (boarded) return best;
+  if (boarded) return chosen();
   eachVehicleAim(look, placeContent, px, py, (id, x, y, offer) => {
     consider('vehicle', id, x, y, () => {
       const offered = offer();
@@ -285,5 +306,5 @@ export function aimOf(
       tool: false,
     }));
   }
-  return best;
+  return chosen();
 }

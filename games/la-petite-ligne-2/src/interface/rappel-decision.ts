@@ -50,6 +50,15 @@ export function decisionReminderTexts(
   }));
 }
 
+/** Le titre de la suite d'une décision, comme en tête du rappel; inconnue: son identifiant. */
+export function decisionTitle(content: Content, decision: string): string {
+  for (const place of Object.values(content.places))
+    for (const line of Object.values(place.quests))
+      if (line.chapters.some((c) => c.steps.some((s) => s.decision?.id === decision)))
+        return line.title;
+  return decision;
+}
+
 export interface DecisionBanner {
   /** `hidden`: un menu couvre l'écran; `now`: horloge de l'interface (ms). */
   frame(world: ReadonlyWorld, me: PlayerIndex, hidden: boolean, now: number): void;
