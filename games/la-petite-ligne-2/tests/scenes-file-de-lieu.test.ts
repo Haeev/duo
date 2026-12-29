@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import type { Sim } from '../src/simulation/noyau/pas';
 import { HOOKS } from '../src/simulation/quetes/crochets';
 import { remember } from '../src/simulation/regles/memoire';
+import { isCalling } from '../src/simulation/scenes/attente';
 import { queueScene } from '../src/simulation/scenes/lecteur';
 import { contextOf, wait } from './aides-l3';
 import {
@@ -119,5 +120,62 @@ describe('une scène de lieu en file, à Aubrune', () => {
     both(sim, 'peche-fosse');
     wait(sim, 1.2);
     expect(sceneNow(sim)?.id).toBe(SECOND);
+  });
+});
+
+describe('avec le dernier appel', () => {
+  // « L'autorail crème » a les deux: un déclencheur de lieu (la barrière), et des rendez-vous. Rangée,
+  // elle est hors de la file: la règle de la file ne la touche pas, seuls ses rendez-vous la rouvrent.
+  const FINAL = 'l-autorail-creme';
+  const WAITING = 'les-arrosoirs-d-emile';
+
+  it('une scène de lieu rangée garde son appel, et se rouvre à son temps pendant qu’une autre attend', () => {
+    const sim = quietAubrune(content, 311.8, 3);
+    open(sim, 'aubrune.acte3.veillee');
+    both(sim, 'pn-s');
+    wait(sim, 1);
+    playThrough(sim, FINAL, { until: 2 });
+    const { story } = sim.world.common;
+    const run = sceneNow(sim);
+    if (story === undefined || run === null) throw new Error('scène');
+    // Rangée, les joueurs partis; et une scène du jardin d'Émile attend en file qu'on y aille.
+    Object.assign(story, { paused: [run], scene: null });
+    both(sim, 'portail');
+    expect(launch(sim, 'les-leviers')).toBe(true);
+    for (const key of ['debroussailler', 'besaces', 'graines'])
+      remember(contextOf(sim), `aubrune.acte1.${key}`, 'fait', 'duo');
+    story.queue.push(WAITING);
+    sim.world.minutes = 362;
+    wait(sim, 0.5);
+    expect(isCalling(run)).toBe(true);
+    // Ni relancée, ni doublée par son déclencheur, ni oubliée parce qu'on est loin de la barrière.
+    expect(launch(sim, FINAL)).toBe(false);
+    expect(story.paused?.map((one) => one.id)).toEqual([FINAL]);
+    expect(queue(sim)).toEqual([WAITING]);
+    // On répond à l'appel: elle reprend là où elle en était, et l'autre attend toujours son jardin.
+    both(sim, 'pn-s');
+    wait(sim, 1.2);
+    expect(sceneNow(sim)).toMatchObject({ id: FINAL, beat: run.beat });
+    expect(isCalling(run)).toBe(false);
+    expect(queue(sim)).toEqual([WAITING]);
+  });
+
+  it('sans réponse, elle s’abandonne comme avant; la file n’en garde rien', () => {
+    const sim = quietAubrune(content, 311.8, 3);
+    open(sim, 'aubrune.acte3.veillee');
+    both(sim, 'pn-s');
+    wait(sim, 1);
+    playThrough(sim, FINAL, { until: 2 });
+    const { story } = sim.world.common;
+    if (story === undefined || story.scene === null) throw new Error('scène');
+    Object.assign(story, { paused: [story.scene], scene: null });
+    both(sim, 'portail');
+    launch(sim, 'les-leviers');
+    sim.world.minutes = 420;
+    wait(sim, 0.5);
+    for (let i = 0; i < 90 && story.paused !== undefined; i += 1) wait(sim, 1);
+    expect(story.paused).toBeUndefined();
+    expect(queue(sim)).toEqual([]);
+    expect(seen(sim, FINAL)).toBe(false);
   });
 });
