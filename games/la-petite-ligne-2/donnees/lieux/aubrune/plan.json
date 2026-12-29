@@ -9615,6 +9615,17 @@
       "acte": 3
     },
     {
+      "id": "ouest-branches",
+      "type": "branches",
+      "modele": "dead-branches",
+      "x": 317.5,
+      "y": 71.5,
+      "rotation": 0,
+      "pourquoi": "le bois mort tombé des arbres de la Côte",
+      "regarde": null,
+      "acte": 3
+    },
+    {
       "id": "portillon-muret-e",
       "type": "coeur-de-muret",
       "modele": "wicket-mill-core",
@@ -10099,6 +10110,17 @@
       "acte": 3,
       "heures": "toutes",
       "pourquoi": "la courbe de la ligne morte, avec Jeanne: au pied du tas de ballast des poseurs, boulons et plaques",
+      "fiche": "fouille-ballast"
+    },
+    {
+      "id": "fouille-ouest",
+      "nature": "fouille",
+      "x": 314.5,
+      "y": 81.5,
+      "noeud": "te2",
+      "acte": 3,
+      "heures": "toutes",
+      "pourquoi": "ce qu'on a jeté côté coteau en posant la courbe: boulons et plaques",
       "fiche": "fouille-ballast"
     },
     {

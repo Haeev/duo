@@ -512,6 +512,7 @@
   {"id": "friche-lorry", "type": "lorry-au-ballast", "x": 356, "y": 78, "rotation": 0, "pourquoi": "sorti des rails pour laisser passer la draisine, au bord de la voie, près des traverses à poser", "acte": 3},
   {"id": "poseurs-cabane", "type": "cabane-des-poseurs", "x": 361, "y": 79, "rotation": 3, "pourquoi": "les poseurs y rangent pelles et tire-fonds, à deux pas du ballast et des traverses; la porte vers le chantier", "acte": 3},
   {"id": "friche-branches", "type": "branches", "x": 362.5, "y": 94.5, "rotation": 0, "pourquoi": "le bois mort que le coteau laisse tomber dans l'herbe du sud", "acte": 3},
+  {"id": "ouest-branches", "type": "branches", "x": 317.5, "y": 71.5, "rotation": 0, "pourquoi": "le bois mort tombé des arbres de la Côte", "acte": 3},
   {"id": "portillon-muret-e", "type": "coeur-de-muret", "x": 144.5, "y": 124.5, "rotation": 0, "pourquoi": "la pierre du muret est du portillon de la berge: ouvert, seule la baie du milieu se passe", "acte": 3}
  ]
 }

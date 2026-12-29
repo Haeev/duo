@@ -422,6 +422,7 @@
     "fouille-ballast": { "x": 112, "y": 99.8 },
     "fouille-talus": { "x": 288, "y": 95 },
     "fouille-courbe": { "x": 358.5, "y": 78.5 },
+    "fouille-ouest": { "x": 314.5, "y": 81.5 },
     "fouille-pierre-levee": { "x": 119, "y": 26 },
     "fouille-roche": { "x": 268, "y": 51 },
     "fouille-borne": { "x": 185, "y": 185 },
@@ -4960,6 +4961,14 @@
       "pourquoi": "le bois mort que le coteau laisse tomber dans l'herbe du sud"
     },
     {
+      "id": "ouest-branches",
+      "type": "branches",
+      "x": 317.5,
+      "y": 71.5,
+      "rotation": 0,
+      "pourquoi": "le bois mort tombé des arbres de la Côte"
+    },
+    {
       "id": "portillon-muret-e",
       "type": "coeur-de-muret",
       "x": 144.5,
@@ -5128,6 +5137,15 @@
       "rotation": 0,
       "resource": "fouille-ballast",
       "pourquoi": "la courbe de la ligne morte, avec Jeanne: au pied du tas de ballast des poseurs, boulons et plaques"
+    },
+    {
+      "id": "fouille-ouest",
+      "type": "point-de-fouille",
+      "x": 314.5,
+      "y": 81.5,
+      "rotation": 0,
+      "resource": "fouille-ballast",
+      "pourquoi": "ce qu'on a jeté côté coteau en posant la courbe: boulons et plaques"
     },
     {
       "id": "fouille-pierre-levee",

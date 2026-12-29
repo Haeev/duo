@@ -185,6 +185,43 @@ describe('la friche du tunnel', () => {
     for (const id of ['friche-lorry', 'fond-traverses']) expect(objet(id).x).toBeLessThan(cabane.x);
   });
 
+  it('QC01: dans chaque quart, à chaque saison, 45 % au plus des cadres n’ont rien à faire', () => {
+    const donne = (type: string, saison: string): boolean =>
+      content.props[type]?.bricks.some(
+        (b) =>
+          b.brick !== 'harvest' ||
+          content.resources[b.resource]?.loot.some(
+            (l) => l.seasons.length === 0 || (l.seasons as readonly string[]).includes(saison),
+          ) === true,
+      ) === true;
+    const plein = (x: number, y: number): boolean =>
+      map.blocked.some((r) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h);
+    // Les cases où l'on marche, coupées en quatre au jardin et au signal.
+    const quarts = new Map<string, [number, number][]>();
+    for (let x = 310; x < 373; x++)
+      for (let y = 57; y < 101; y++) {
+        if (!['friche', 'friche-rocheuse', 'potager'].includes(sol(x, y) ?? '') || plein(x, y))
+          continue;
+        const quart = `${y < 80 ? 'nord' : 'sud'}-${x < 341 ? 'ouest' : 'est'}`;
+        quarts.set(quart, [...(quarts.get(quart) ?? []), [x + 0.5, y + 0.5]]);
+      }
+    expect(quarts.size).toBe(4);
+    const biais = Math.SQRT1_2;
+    for (const saison of ['spring', 'summer', 'autumn', 'winter']) {
+      const buts = map.objects.filter((o) => donne(o.type, saison));
+      // Un cadre de jeu de 14 m, tourné de 45 degrés, centré sur le joueur.
+      const vide = ([x, y]: [number, number]): boolean =>
+        !buts.some((o) => {
+          const [dx, dy] = [o.x - x, o.y - y];
+          return Math.abs(dx + dy) * biais <= 7 && Math.abs(dx - dy) * biais <= 5.14;
+        });
+      for (const [quart, cases] of quarts)
+        expect(cases.filter(vide).length / cases.length, `${quart}, ${saison}`).toBeLessThanOrEqual(
+          0.45,
+        );
+    }
+  });
+
   it('KS08: au sud-est, il y a de quoi faire à chaque saison', () => {
     const donne = (type: string, saison: string): boolean =>
       content.props[type]?.bricks.some(
