@@ -18,12 +18,15 @@ import {
   quietAubrune,
   reopen,
   sceneNow,
+  stationOnly,
   stepHeld,
 } from './aides-scenes';
 import { HOOKS } from '../src/simulation/quetes/crochets';
 import { queueScene } from '../src/simulation/scenes/lecteur';
 
 const content = aubruneContent();
+/** Pour les longs essais qui ne quittent pas la gare: un pas y coûte bien moins. */
+const station = stationOnly(content);
 const SATURDAY = 6;
 
 function rosalie(sim: Sim) {
@@ -39,9 +42,9 @@ function phase(sim: Sim): string | null {
 }
 
 /** Les joueurs à côté d'elle, un peu avant l'heure. */
-function beside(day: number, minutes: number): Sim {
+function beside(day: number, minutes: number, town = content): Sim {
   const after = ['acte3.fini', 'soupe.fini', 'veillee.premiere'];
-  const sim = quietAubrune(content, 640, day, after);
+  const sim = quietAubrune(town, 640, day, after);
   alreadyPlayed(sim, 'l-appel-du-registre', 'la-lanterne-et-la-cloche');
   both(sim, 'quai');
   wait(sim, 1);
@@ -218,7 +221,7 @@ describe('les soirs de fête, elle rentre à pied (AZ02)', () => {
   });
 
   it('un visiteur de quatorze en quatorze jours ne redit pas la même phrase (BK07)', () => {
-    const sim = beside(SATURDAY, 874);
+    const sim = beside(SATURDAY, 874, station);
     const turns: unknown[] = [];
     // Deux samedis sans fête, à quatorze jours: un tour lu sur le jour retomberait sur le même.
     for (const day of [SATURDAY, SATURDAY + 14, SATURDAY + 28]) {
@@ -240,11 +243,15 @@ describe('les soirs de fête, elle rentre à pied (AZ02)', () => {
   it.each([2, 7])(
     'chaque samedi, %d variantes: jamais deux fois la même, partie rouverte comprise (BK07)',
     (n) => {
-      const own = aubruneContent((files) => {
-        const { life } = files['lieux/aubrune/habitants/rosalie.json'] as { life: object };
-        const farewell = Array.from({ length: n }, (_, i) => ({ says: `Variante ${String(i)}.` }));
-        Object.assign(life, { farewell });
-      });
+      const own = stationOnly(
+        aubruneContent((files) => {
+          const { life } = files['lieux/aubrune/habitants/rosalie.json'] as { life: object };
+          const farewell = Array.from({ length: n }, (_, i) => ({
+            says: `Variante ${String(i)}.`,
+          }));
+          Object.assign(life, { farewell });
+        }),
+      );
       let sim = quietAubrune(own, 700, SATURDAY);
       both(sim, 'quai');
       const heard: string[] = [];
