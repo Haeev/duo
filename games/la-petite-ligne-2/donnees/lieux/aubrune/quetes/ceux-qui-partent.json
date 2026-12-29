@@ -138,7 +138,7 @@
         {
           "id": "registre",
           "objective": "Montre le registre de nuit à Firmin. Surtout les six dernières semaines.",
-          "doneText": "Firmin l'avoue : six semaines sont de sa main.",
+          "doneText": "Firmin avoue : six semaines du registre, c'est lui.",
           "target": {
             "villager": "firmin"
           },
@@ -723,7 +723,7 @@
         {
           "id": "marthe-manque",
           "objective": "Dis à Marthe ce qui manque sur la dalle.",
-          "doneText": "Marthe l'a dit : on ne grave pas Émile, on attend.",
+          "doneText": "Émile n'est pas gravé : Marthe dit qu'on l'attend.",
           "target": {
             "villager": "marthe"
           },

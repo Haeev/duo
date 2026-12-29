@@ -16,6 +16,17 @@ export function sceneTitleUp(root: HTMLElement): boolean {
   return up(root, '.scene-title');
 }
 
+/** Le menu d'Échap est ouvert: l'avis reste visible à côté, mais un lecteur d'écran lit le menu. */
+export function gameMenuUp(root: HTMLElement): boolean {
+  return up(root, '.lpl-gmenu-layer');
+}
+
+/** Le rappel affiché est celui de cette suite. */
+export function bannerSays(root: HTMLElement, title: string): boolean {
+  const head = root.querySelector('.decision-rappel__titre')?.textContent ?? '';
+  return up(root, '.decision-rappel') && head.endsWith(title);
+}
+
 /** Une partie de quilles tient tout le haut de l'écran: score au centre, tronc et répliques à gauche. */
 export function skittlesUp(root: HTMLElement): boolean {
   return up(root, '.lpl-quilles') && up(root, '.lpl-quilles-haut');

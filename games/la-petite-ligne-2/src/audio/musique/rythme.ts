@@ -2,7 +2,9 @@
  * Rythme de la musique: elle ne joue pas en continu. Après une plage de jeu, un silence voulu où
  * seule l'ambiance reste, puis elle revient. Les deux joueurs sont dans la même pièce: le
  * calendrier des silences se déduit de l'heure commune et de la graine de la partie, sans rien
- * échanger, et les deux machines se taisent ensemble. Tous ses temps sont en heure de session (s):
+ * échanger. Limite connue: son origine est l'instant où chaque machine voit une scène finir ou un
+ * rythme changer; deux machines qui le voient décalé peuvent se séparer, jusqu'à ce que l'hôte annonce
+ * les silences (`simulation/ambiance/`, pas encore branché). Tous ses temps sont en heure de session (s):
  * l'horloge du jeu s'arrête pendant une scène, un silence compté dessus ne finirait pas.
  * Logique pure (testée dans Node).
  */
@@ -158,26 +160,32 @@ export class Silences {
   }
 
   /**
-   * Le silence en cours, ou le prochain si rien ne change d'ici là: son début et sa fin (heure de
-   * session, s). `loopSeconds`: durée de l'air de référence, sur un début de laquelle il finit.
+   * Le silence en cours et les suivants, si rien ne change d'ici là: leur début et leur fin (heure
+   * de session, s). `loopSeconds`: durée de l'air de référence, sur un début de laquelle ils finissent.
    */
-  upcoming(time: number, loopSeconds: number): readonly [number, number] | null {
-    if (this.calendar === null || this.rested) return null;
+  upcoming(
+    time: number,
+    loopSeconds: number,
+    count: number,
+  ): readonly (readonly [number, number])[] {
+    if (this.calendar === null || this.rested) return [];
     const { name, rhythm, from } = this.calendar;
     const shape = shapeOf(rhythm);
     const label = from === null ? 'running' : `opening:${name}`;
     // Heure de session où commencerait la période 0.
     const origin = from === null ? 0 : from - opened(shape, 0);
     const now = Math.floor((time - origin) / shape.period);
-    for (let index = now; index < now + 4; index++) {
+    const found: (readonly [number, number])[] = [];
+    // Deux de plus: celui d'avant peut être passé, celui d'après écarté par l'arrivée.
+    for (let index = now; index < now + count + 2 && found.length < count; index++) {
       if (index === this.over) continue;
       const start = origin + startOf(shape, this.seed, label, index);
       const endable = start + shape.shortest;
       const back = loopSeconds > 0 ? Math.ceil(endable / loopSeconds) * loopSeconds : endable;
       const end = Math.min(back, start + shape.longest);
-      if (end > time && start >= this.freeUntil) return [start, end];
+      if (end > time && start >= this.freeUntil) found.push([start, end]);
     }
-    return null;
+    return found;
   }
 
   private planned(time: number): Silence | null {

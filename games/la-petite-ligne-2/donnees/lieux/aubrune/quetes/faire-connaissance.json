@@ -1190,6 +1190,7 @@
             }
           ],
           "doneText": "Ambroise a lu : le képi, « avalé d'un trait ».",
+          "readHint": false,
           "target": {
             "villager": "ambroise"
           },
@@ -1255,6 +1256,7 @@
             }
           ],
           "doneText": "Honorine l'a lu : Firmin a recraché son képi.",
+          "readHint": false,
           "target": {
             "villager": "honorine"
           },
