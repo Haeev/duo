@@ -96,10 +96,13 @@ export function contentFaults(
     }
   }
   // Fautes des fiches du lieu, hors de la table: `at` vide.
+  const reads = (when: When, id: string, name: string): boolean =>
+    (when.places?.includes(id) ?? true) &&
+    (when.zones?.includes(name) === true || when.outside?.includes(name) === true);
   const whens = [...table.rules, ...table.modifiers].map((entry) => entry.when);
   for (const [id, place] of Object.entries(content.places)) {
     for (const { name } of place.map.musicZones ?? [])
-      if (!whens.some((w) => w.zones?.includes(name) && (w.places?.includes(id) ?? true)))
+      if (!whens.some((w) => reads(w, id, name)))
         faults.push({
           at: [],
           text: `lieux/${id}/carte.json: musicZones: aucune règle ne lit « ${name} »`,

@@ -43,6 +43,8 @@ export interface MusicOptions {
    */
   readonly sessionNow?: () => number;
   readonly warn?: (message: string, data?: unknown) => void;
+  /** Arrivée dans un lieu (et au début de la partie). */
+  readonly onPlace?: (place: string) => void;
   /** Charge un fichier (tests: tampon fabriqué). Par défaut `fetch` puis décodage à `decodeRate`. */
   readonly load?: (url: string) => Promise<AudioBuffer>;
 }
@@ -427,6 +429,7 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
     if (now.place !== lastPlace) {
       // Arrivée dans un lieu: son thème court, puis la musique reprend après un instant.
       lastPlace = now.place;
+      options.onPlace?.(now.place);
       pacer = new Pacer(random);
       const arrival = table.arrivals[now.place];
       if (arrival !== undefined) {
