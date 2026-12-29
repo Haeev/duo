@@ -19,6 +19,7 @@
         {
           "id": "felee",
           "objective": "Marthe est contrariée: une cloche sonne sans elle. Va la voir sur le parvis.",
+          "doneText": "Marthe accuse Honorine de sonner la Fêlée.",
           "target": {
             "villager": "marthe"
           },
@@ -50,6 +51,7 @@
         {
           "id": "honorine",
           "objective": "Marthe accuse sa sœur. Va demander à Honorine ce qu'elle fait de ses nuits.",
+          "doneText": "Honorine a donné sa version de la robe.",
           "target": {
             "villager": "honorine"
           },
@@ -81,6 +83,7 @@
         {
           "id": "version",
           "objective": "Quarante ans de brouille pour une robe: demande à Marthe sa version. Elle est courte.",
+          "doneText": "Marthe a donné sa version de la robe.",
           "target": {
             "villager": "marthe"
           },
@@ -182,6 +185,7 @@
         {
           "id": "jeanne",
           "objective": "Une ficelle, des miettes de biscuit, deux enfants qui regardent ailleurs: va parler à Jeanne.",
+          "doneText": "Jeanne l'a dit: Léon tire la ficelle.",
           "target": {
             "villager": "jeanne"
           },
@@ -213,10 +217,13 @@
         {
           "id": "mot-marthe",
           "objective": "Porte à Marthe le mot de sa mère, trouvé sur la robe.",
+          "doneText": "Marthe a lu le mot de sa mère.",
           "target": {
             "villager": "marthe"
           },
-          "after": ["jeanne"],
+          "after": [
+            "jeanne"
+          ],
           "done": [
             {
               "type": "talked",
@@ -245,10 +252,13 @@
         {
           "id": "mot-honorine",
           "objective": "Porte à Honorine le mot de sa mère, trouvé sur la robe.",
+          "doneText": "Honorine a lu le mot de sa mère.",
           "target": {
             "villager": "honorine"
           },
-          "after": ["jeanne"],
+          "after": [
+            "jeanne"
+          ],
           "done": [
             {
               "type": "talked",
@@ -283,6 +293,7 @@
         {
           "id": "bois",
           "objective": "Un prétexte pour les réunir: refondre la Fêlée. Mado demande quatre bûches pour un feu de deux jours.",
+          "doneText": "Mado a son bois pour refondre la Fêlée.",
           "target": {
             "villager": "mado"
           },

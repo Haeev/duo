@@ -23,6 +23,7 @@
         {
           "id": "chambre",
           "objective": "« Il reste la cave. » La maison n'en a pas. Demande à Basile, qui la refait pièce par pièce.",
+          "doneText": "Basile refait la chambre, contre huit bûches.",
           "target": {
             "villager": "basile"
           },
@@ -70,6 +71,7 @@
         {
           "id": "coupe",
           "objective": "Monte à la coupe de Basile, sur la Côte, et rapporte-lui huit bûches pour le plancher de la chambre.",
+          "doneText": "Basile a le bois du plancher.",
           "target": {
             "point": "c2"
           },
@@ -136,6 +138,7 @@
         {
           "id": "registre",
           "objective": "Montre le registre de nuit à Firmin. Surtout les six dernières semaines.",
+          "doneText": "Firmin a revu les pages du registre de nuit.",
           "target": {
             "villager": "firmin"
           },
@@ -173,6 +176,7 @@
         {
           "id": "lucie",
           "objective": "Une lueur, ça se photographie. La factrice a un appareil et pas une minute: tente ta chance.",
+          "doneText": "Lucie photographiera la voie à 5 h 12.",
           "target": {
             "villager": "lucie"
           },
@@ -234,6 +238,7 @@
         {
           "id": "developpement",
           "objective": "Au matin, retrouve Lucie sur la place: la photo est développée.",
+          "doneText": "La photo est développée: neuf carrés clairs.",
           "target": {
             "villager": "lucie"
           },
@@ -269,6 +274,7 @@
         {
           "id": "tirage",
           "objective": "Montre la photo à Firmin.",
+          "doneText": "Firmin a vu la photo, et donné la clé.",
           "target": {
             "villager": "firmin"
           },
@@ -316,6 +322,7 @@
         {
           "id": "compte",
           "objective": "Vingt âmes au registre de la halte: demande à Firmin où en est le compte.",
+          "doneText": "Firmin a compté: il manque cinq âmes.",
           "target": {
             "villager": "firmin"
           },
@@ -348,6 +355,7 @@
         {
           "id": "nuit-du-train",
           "objective": "Le train des cinq est annoncé pour demain: va dormir.",
+          "doneText": "La nuit est passée, le train est annoncé.",
           "target": {
             "point": "maison-lit-g"
           },
@@ -409,10 +417,13 @@
         {
           "id": "gue",
           "objective": "Paulin ne signera pas tant que sa charrette ne passe pas le gué: porte-lui six pierres plates.",
+          "doneText": "Paulin a ses pierres pour le gué.",
           "target": {
             "villager": "paulin"
           },
-          "after": ["train-des-cinq"],
+          "after": [
+            "train-des-cinq"
+          ],
           "done": [
             {
               "type": "deliver",
@@ -464,10 +475,13 @@
         {
           "id": "moulin",
           "objective": "Berthe signera quand sa meule aura tourné: ouvre la vanne du bief, au bout de l'Île, à l'ouest.",
+          "doneText": "La vanne est ouverte: la roue tourne.",
           "target": {
             "point": "v1"
           },
-          "after": ["train-des-cinq"],
+          "after": [
+            "train-des-cinq"
+          ],
           "done": [
             {
               "type": "reach",
@@ -503,6 +517,7 @@
         {
           "id": "farine",
           "objective": "La roue tourne ! Retourne voir Berthe, dans la cour du moulin.",
+          "doneText": "Berthe a signé le registre, avec un grand M.",
           "target": {
             "villager": "berthe"
           },
@@ -534,10 +549,13 @@
         {
           "id": "leon",
           "objective": "Firmin exige « toute âme sachant l'heure ». Léon a onze ans: va voir s'il la sait.",
+          "doneText": "Léon ne sait pas lire l'heure.",
           "target": {
             "villager": "leon"
           },
-          "after": ["train-des-cinq"],
+          "after": [
+            "train-des-cinq"
+          ],
           "done": [
             {
               "type": "talked",
@@ -566,6 +584,7 @@
         {
           "id": "pari",
           "objective": "Il lui faut quelqu'un de sa taille. Jeanne parie sur tout: propose-lui un pari.",
+          "doneText": "Jeanne a parié que Léon lira l'heure à midi.",
           "target": {
             "villager": "jeanne"
           },
@@ -601,10 +620,15 @@
         {
           "id": "registre-plein",
           "objective": "Les signatures y sont: porte le registre de la halte à Firmin.",
+          "doneText": "Vingt âmes au registre: Firmin a compté.",
           "target": {
             "villager": "firmin"
           },
-          "after": ["gue", "farine", "pari"],
+          "after": [
+            "gue",
+            "farine",
+            "pari"
+          ],
           "done": [
             {
               "type": "talked",
@@ -633,6 +657,7 @@
         {
           "id": "lumignon",
           "objective": "« Pour ceux qui partent »: demande à Marthe, sur le parvis, ce qu'était ce lumignon à la barrière.",
+          "doneText": "Marthe a confié la clé du cimetière.",
           "target": {
             "villager": "marthe"
           },
@@ -671,6 +696,7 @@
         {
           "id": "dalle",
           "objective": "Monte au cimetière par la rue de l'Église et lis la dalle des Lacombe.",
+          "doneText": "La dalle des Lacombe est lue.",
           "target": {
             "point": "ci"
           },
@@ -707,6 +733,7 @@
         {
           "id": "marthe-manque",
           "objective": "Dis à Marthe ce qui manque sur la dalle.",
+          "doneText": "Marthe l'a dit: on attend Émile.",
           "target": {
             "villager": "marthe"
           },
@@ -743,6 +770,7 @@
         {
           "id": "honorine-prix",
           "objective": "Demande à Honorine si elle a vraiment vu le train de 5 h 12.",
+          "doneText": "Honorine veut un pot-au-feu, à deux cuillères.",
           "target": {
             "villager": "honorine"
           },
@@ -804,7 +832,10 @@
           "target": {
             "villager": "colette"
           },
-          "after": ["honorine-prix", "gue"],
+          "after": [
+            "honorine-prix",
+            "gue"
+          ],
           "done": [
             {
               "type": "remembered",
@@ -843,6 +874,7 @@
         {
           "id": "le-train-d-honorine",
           "objective": "La marmite est vide: Honorine te doit un train.",
+          "doneText": "Honorine a raconté le train de 5 h 12.",
           "target": {
             "villager": "honorine"
           },
@@ -880,6 +912,7 @@
         {
           "id": "jeanne",
           "objective": "Le verre de la lanterne: Jeanne connaît la cachette d'Émile, au bout de la ligne morte.",
+          "doneText": "Jeanne a dit où est la cachette d'Émile.",
           "target": {
             "villager": "jeanne"
           },
@@ -918,6 +951,7 @@
         {
           "id": "grille",
           "objective": "Suis la ligne morte vers l'est et ouvre la grille de la Compagnie avec la clé de Firmin.",
+          "doneText": "La grille de la Compagnie est ouverte.",
           "target": {
             "point": "te1"
           },
@@ -950,6 +984,7 @@
         {
           "id": "guerite",
           "objective": "Continue le long de la courbe, jusqu'à la guérite du cantonnier.",
+          "doneText": "La guérite du cantonnier est atteinte.",
           "target": {
             "point": "te2"
           },
@@ -986,6 +1021,7 @@
         {
           "id": "tunnel",
           "objective": "Le portail du tunnel est au bout de la courbe. Entre, jusqu'à la première niche.",
+          "doneText": "La première niche du tunnel est atteinte.",
           "target": {
             "point": "tu1"
           },
@@ -1060,6 +1096,7 @@
         {
           "id": "belvedere",
           "objective": "Prends l'escalier de la deuxième niche et monte au belvédère de l'Éperon.",
+          "doneText": "Le belvédère de l'Éperon est atteint.",
           "target": {
             "point": "bv"
           },
@@ -1096,6 +1133,7 @@
         {
           "id": "sertir",
           "objective": "Redescends par le cimetière et porte le verre à Mado: elle le sertira dans la lanterne.",
+          "doneText": "Mado a serti le verre dans la lanterne.",
           "target": {
             "villager": "mado"
           },
@@ -1133,6 +1171,7 @@
         {
           "id": "heure-juste",
           "objective": "La cloche doit sonner à l'heure juste: demande à Ambroise de combien elle se trompe.",
+          "doneText": "La cloche retarde de quatre minutes.",
           "target": {
             "villager": "ambroise"
           },
@@ -1165,6 +1204,7 @@
         {
           "id": "marthe-sonne",
           "objective": "Porte à Marthe l'heure certifiée par Ambroise.",
+          "doneText": "Marthe sonnera à 5 h 12, la vraie.",
           "target": {
             "villager": "marthe"
           },
@@ -1202,6 +1242,7 @@
         {
           "id": "saindoux",
           "objective": "La barrière grince depuis trente ans: demande de la graisse à Odette.",
+          "doneText": "Odette a donné du saindoux pour la barrière.",
           "target": {
             "villager": "odette"
           },
@@ -1237,7 +1278,11 @@
           "target": {
             "point": "pn-s"
           },
-          "after": ["sertir", "marthe-sonne", "saindoux"],
+          "after": [
+            "sertir",
+            "marthe-sonne",
+            "saindoux"
+          ],
           "done": [
             {
               "type": "scene_seen",
@@ -1309,6 +1354,7 @@
         {
           "id": "matin",
           "objective": "Au matin, va voir Firmin sur le quai. Il a la tête de quelqu'un qui n'a pas dormi non plus.",
+          "doneText": "La montre d'Émile est repartie.",
           "target": {
             "villager": "firmin"
           },
@@ -1350,6 +1396,7 @@
         {
           "id": "troisieme-lettre",
           "objective": "Lucie te cherche partout: elle a une lettre pour toi, postée à Hautefonte.",
+          "doneText": "La lettre de Hautefonte est remise.",
           "target": {
             "villager": "lucie"
           },

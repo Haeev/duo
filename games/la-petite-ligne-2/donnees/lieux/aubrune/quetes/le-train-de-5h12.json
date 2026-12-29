@@ -39,6 +39,7 @@
         {
           "id": "lettre",
           "objective": "Montre ta lettre d'embauche à Firmin.",
+          "doneText": "Firmin a gardé la lettre d'embauche.",
           "target": {
             "villager": "firmin"
           },
@@ -70,6 +71,7 @@
         {
           "id": "maison",
           "objective": "Va voir le « logement fourni », la maison du garde-barrière.",
+          "doneText": "La maison du garde est trouvée. En ruine.",
           "target": {
             "point": "hd"
           },
@@ -99,6 +101,7 @@
         {
           "id": "pension",
           "objective": "Odette vous loge ce soir: passe à l'épicerie-pension.",
+          "doneText": "Odette a deux lits pour la nuit.",
           "target": {
             "villager": "odette"
           },
@@ -130,6 +133,7 @@
         {
           "id": "pompe",
           "objective": "Débarbouille-toi à la pompe de la place.",
+          "doneText": "La toilette est faite, à la pompe.",
           "target": {
             "point": "pl"
           },
@@ -154,10 +158,13 @@
         {
           "id": "outils",
           "objective": "Basile prête des outils: passe à son atelier, de l'autre côté de la voie.",
+          "doneText": "Basile a prêté ses outils.",
           "target": {
             "villager": "basile"
           },
-          "after": ["pompe"],
+          "after": [
+            "pompe"
+          ],
           "done": [
             {
               "type": "remembered",
@@ -186,14 +193,20 @@
         {
           "id": "debroussailler",
           "objective": "Bêche en main, arrache les ronces de la maison: au pignon ouest et au jardin.",
+          "doneText": "Les ronces de la maison sont arrachées.",
           "target": {
             "point": "jd"
           },
-          "after": ["outils"],
+          "after": [
+            "outils"
+          ],
           "done": [
             {
               "type": "harvested",
-              "objects": ["ronces-maison-1", "ronces-maison-2"]
+              "objects": [
+                "ronces-maison-1",
+                "ronces-maison-2"
+              ]
             }
           ],
           "together": false,
@@ -210,10 +223,13 @@
         {
           "id": "besaces",
           "objective": "Solange a quelque chose pour vous, à la mercerie.",
+          "doneText": "Solange a donné les besaces.",
           "target": {
             "villager": "solange"
           },
-          "after": ["outils"],
+          "after": [
+            "outils"
+          ],
           "done": [
             {
               "type": "bag_slots_at_least",
@@ -241,10 +257,13 @@
         {
           "id": "graines",
           "objective": "Demande des graines à Odette pour le potager.",
+          "doneText": "Odette a donné des graines.",
           "target": {
             "villager": "odette"
           },
-          "after": ["debroussailler"],
+          "after": [
+            "debroussailler"
+          ],
           "done": [
             {
               "type": "remembered",
@@ -272,14 +291,19 @@
         {
           "id": "potager",
           "objective": "Au potager, derrière la maison: bêche et sème six cases, toutes à la fois. Un radis met quatre jours, deux arrosé. Odette redonne des graines.",
+          "doneText": "Les six cases du potager sont semées.",
           "target": {
             "point": "jd"
           },
-          "after": ["graines"],
+          "after": [
+            "graines"
+          ],
           "done": [
             {
               "type": "sown",
-              "objects": ["potager"],
+              "objects": [
+                "potager"
+              ],
               "count": 6
             }
           ],
@@ -304,10 +328,13 @@
         {
           "id": "souper",
           "objective": "Ce soir, va souper chez Odette, sous la tonnelle. D'ici là, la journée est à vous.",
+          "doneText": "Le souper d'Odette est servi.",
           "target": {
             "villager": "odette"
           },
-          "after": ["pompe"],
+          "after": [
+            "pompe"
+          ],
           "done": [
             {
               "type": "remembered",
@@ -335,10 +362,13 @@
         {
           "id": "nuit-pension",
           "objective": "Dors à la pension, à l'étage de l'épicerie. On se couche à deux dès {coucher}. D'ici là: le jardin, le bois à couper, les voisins.",
+          "doneText": "La nuit à la pension est passée.",
           "target": {
             "point": "pension-lit-a"
           },
-          "after": ["souper"],
+          "after": [
+            "souper"
+          ],
           "done": [
             {
               "type": "days_since",
@@ -367,10 +397,14 @@
         {
           "id": "abattre",
           "objective": "Besace au dos, porte six bûches à Basile. Les chênes de la lisière en donnent à la hache; les tas de bois, quelques-unes par jour.",
+          "doneText": "Basile a ses six bûches.",
           "target": {
             "point": "lis"
           },
-          "after": ["besaces", "nuit-pension"],
+          "after": [
+            "besaces",
+            "nuit-pension"
+          ],
           "done": [
             {
               "type": "deliver",
@@ -408,7 +442,10 @@
           "target": {
             "villager": "basile"
           },
-          "after": ["abattre", "debroussailler"],
+          "after": [
+            "abattre",
+            "debroussailler"
+          ],
           "done": [
             {
               "type": "deliver",
@@ -442,10 +479,14 @@
         {
           "id": "poules",
           "objective": "Odette a deux poules de trop. Va les chercher.",
+          "doneText": "Les deux poules d'Odette sont adoptées.",
           "target": {
             "villager": "odette"
           },
-          "after": ["potager", "nuit-pension"],
+          "after": [
+            "potager",
+            "nuit-pension"
+          ],
           "done": [
             {
               "type": "remembered",
@@ -473,10 +514,13 @@
         {
           "id": "vente-odette",
           "objective": "Vends trois œufs à Odette. Garde les trois autres: Achille en veut aussi.",
+          "doneText": "Odette a acheté ses trois œufs.",
           "target": {
             "villager": "odette"
           },
-          "after": ["poules"],
+          "after": [
+            "poules"
+          ],
           "done": [
             {
               "type": "remembered",
@@ -505,10 +549,13 @@
         {
           "id": "vente-achille",
           "objective": "Va voir si Achille paie vraiment « n'importe quoi »: porte-lui les trois œufs qui te restent.",
+          "doneText": "Achille a acheté ses trois œufs.",
           "target": {
             "villager": "achille"
           },
-          "after": ["vente-odette"],
+          "after": [
+            "vente-odette"
+          ],
           "done": [
             {
               "type": "remembered",
@@ -540,7 +587,11 @@
           "target": {
             "point": "maison-lit-g"
           },
-          "after": ["toit", "besaces", "vente-achille"],
+          "after": [
+            "toit",
+            "besaces",
+            "vente-achille"
+          ],
           "done": [
             {
               "type": "scene_seen",
@@ -568,6 +619,7 @@
         {
           "id": "reponse",
           "objective": "Raconte la nuit à Firmin.",
+          "doneText": "Firmin l'a dit: c'était le vent. Sûrement.",
           "target": {
             "villager": "firmin"
           },

@@ -14,6 +14,7 @@ import type {
 import type { Effect } from '../../src/donnees/schemas/regles.ts';
 import { onceKey } from '../../src/simulation/dialogues/conversation.ts';
 import { prerequisites } from '../../src/simulation/quetes/moteur.ts';
+import { doneTextProblem } from '../../src/simulation/quetes/valider.ts';
 import { doorstepOf } from '../../src/simulation/habitants/planning.ts';
 import { areaAt } from '../../src/simulation/lieux/traversee.ts';
 import { playerFactKey } from '../../src/simulation/regles/memoire.ts';
@@ -727,6 +728,21 @@ function regleADeux(ctx: Contexte, line: QuestLineDef, step: QuestStepDef, noter
   });
 }
 
+// ---- avis
+
+function regleAvisMuet(line: QuestLineDef, step: QuestStepDef, noter: Noter): void {
+  const probleme = doneTextProblem(step);
+  if (probleme === null) return;
+  noter('avis-muet', line.kind === 'main', {
+    quete: line.id,
+    etape: step.id,
+    sujet: null,
+    quoi: probleme,
+    pourquoi: `« ${step.objective} » une fois fait, l'avis « Étape franchie » n'a rien à dire`,
+    comment: 'écrire `doneText`: un fait du monde, au passé, 60 signes au plus, sans « tu »',
+  });
+}
+
 // ---- dons
 
 /** Ce qu'un joueur a sûrement sur lui à un moment: cases de sac assurées, objets gardés. */
@@ -1359,6 +1375,7 @@ export function controler(ctx: Contexte, filtre: string | null): Constat[] {
         regleCible(ctx, line, step, noter);
         regleHabitant(ctx, line, step, noter);
         regleADeux(ctx, line, step, noter);
+        regleAvisMuet(line, step, noter);
       }
   }
   reglePlace(ctx, filtre, lus, noter);

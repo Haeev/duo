@@ -7,7 +7,9 @@
   "requires": [
     {
       "type": "event_is",
-      "events": ["nuit-des-lumignons"],
+      "events": [
+        "nuit-des-lumignons"
+      ],
       "when": "begun"
     }
   ],
@@ -49,10 +51,13 @@
         {
           "id": "coquilles",
           "objective": "Il manque des coquilles pour les lumignons des derniers arrivés: porte deux œufs à Marthe, sur le parvis.",
+          "doneText": "Marthe a ses coquilles.",
           "target": {
             "villager": "marthe"
           },
-          "after": ["ouverture"],
+          "after": [
+            "ouverture"
+          ],
           "done": [
             {
               "type": "deliver",
@@ -62,7 +67,9 @@
             },
             {
               "type": "event_is",
-              "events": ["nuit-des-lumignons"],
+              "events": [
+                "nuit-des-lumignons"
+              ],
               "when": "begun"
             }
           ],
@@ -90,7 +97,9 @@
           "target": {
             "villager": "marthe"
           },
-          "after": ["ouverture"],
+          "after": [
+            "ouverture"
+          ],
           "done": [
             {
               "type": "decision_is",
@@ -100,8 +109,13 @@
           ],
           "decision": {
             "id": "lumignon-des-gardes",
-            "options": ["partent", "reviennent"],
-            "reopens": ["nuit-des-lumignons"]
+            "options": [
+              "partent",
+              "reviennent"
+            ],
+            "reopens": [
+              "nuit-des-lumignons"
+            ]
           },
           "together": false,
           "onStart": [
@@ -127,7 +141,10 @@
           "target": {
             "point": "pn-s"
           },
-          "after": ["coquilles", "pour-qui"],
+          "after": [
+            "coquilles",
+            "pour-qui"
+          ],
           "done": [
             {
               "type": "scene_seen",

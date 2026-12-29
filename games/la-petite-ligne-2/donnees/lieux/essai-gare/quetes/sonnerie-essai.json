@@ -19,6 +19,7 @@
         {
           "id": "parler",
           "objective": "Parle à la cheffe de gare, au guichet.",
+          "doneText": "La cheffe de gare a raconté la sonnerie.",
           "target": {
             "villager": "cheffe-de-gare"
           },
@@ -50,6 +51,7 @@
         {
           "id": "buche",
           "objective": "Rapporte une bûche du tas de bois à la cheffe de gare.",
+          "doneText": "La cheffe de gare a sa bûche.",
           "target": {
             "point": "bois"
           },
@@ -101,6 +103,7 @@
         {
           "id": "raconter",
           "objective": "Raconte à la cheffe de gare ce que vous avez vu.",
+          "doneText": "La cheffe de gare sait tout.",
           "target": {
             "villager": "cheffe-de-gare"
           },
@@ -129,6 +132,7 @@
         {
           "id": "voie",
           "objective": "Allez tous les deux voir le quai du nord, enfin ouvert.",
+          "doneText": "Le quai du nord est visité.",
           "target": {
             "point": "quai"
           },

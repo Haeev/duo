@@ -19,6 +19,7 @@
         {
           "id": "vexee",
           "objective": "Odette a appris pour le pot-au-feu cuisiné au café. Va la voir à l'épicerie. Prépare-toi.",
+          "doneText": "Odette défie Colette à la soupe.",
           "target": {
             "villager": "odette"
           },
@@ -54,6 +55,7 @@
         {
           "id": "defi",
           "objective": "Porte le défi d'Odette à Colette, au café: deux marmites sur la place, et le bourg vote.",
+          "doneText": "Colette a relevé le défi d'Odette.",
           "target": {
             "villager": "colette"
           },
@@ -85,10 +87,13 @@
         {
           "id": "radis",
           "objective": "Pour la marmite d'Odette: quatre radis du potager. Hors saison des radis (l'été et l'hiver), quatre carottes des Delmas.",
+          "doneText": "La marmite d'Odette a ses légumes.",
           "target": {
             "villager": "odette"
           },
-          "after": ["defi"],
+          "after": [
+            "defi"
+          ],
           "done": [
             {
               "type": "remembered",
@@ -116,10 +121,13 @@
         {
           "id": "truite",
           "objective": "Pour Colette: une truite de l'aval, là où la berge tourne. Elle ne mord que par temps gris (pluie, brume, ciel couvert), jamais l'hiver.",
+          "doneText": "Colette a sa truite de l'aval.",
           "target": {
             "villager": "colette"
           },
-          "after": ["defi"],
+          "after": [
+            "defi"
+          ],
           "done": [
             {
               "type": "deliver",
@@ -159,6 +167,7 @@
         {
           "id": "nuit",
           "objective": "Les deux marmites mijotent dehors toute la nuit: va dormir, le bourg goûtera demain.",
+          "doneText": "La nuit est passée sur les marmites.",
           "target": {
             "point": "maison-lit-g"
           },
@@ -190,10 +199,13 @@
         {
           "id": "sel-odette",
           "objective": "Au matin, Odette hurle sous sa tonnelle. Va voir ce qu'elle a trouvé dans sa marmite.",
+          "doneText": "La soupe d'Odette est salée. Trop.",
           "target": {
             "villager": "odette"
           },
-          "after": ["nuit"],
+          "after": [
+            "nuit"
+          ],
           "done": [
             {
               "type": "talked",
@@ -222,10 +234,13 @@
         {
           "id": "sel-colette",
           "objective": "Au matin, Colette fait la grimace sur sa terrasse. Va goûter. Ou plutôt, ne goûte pas.",
+          "doneText": "La soupe de Colette est salée. Trop.",
           "target": {
             "villager": "colette"
           },
-          "after": ["nuit"],
+          "after": [
+            "nuit"
+          ],
           "done": [
             {
               "type": "talked",
@@ -257,7 +272,10 @@
           "target": {
             "point": "siege-tonnelle"
           },
-          "after": ["sel-odette", "sel-colette"],
+          "after": [
+            "sel-odette",
+            "sel-colette"
+          ],
           "done": [
             {
               "type": "scene_seen",
@@ -291,6 +309,7 @@
         {
           "id": "aveu",
           "objective": "Honorine t'attend chez elle, au bout de la Grand-Route. Pas un mot aux cuisinières.",
+          "doneText": "Honorine a avoué, et sorti le cahier.",
           "target": {
             "villager": "honorine"
           },
@@ -322,6 +341,7 @@
         {
           "id": "legumes",
           "objective": "Les légumes du cahier poussent à la ferme: demande-les à Margot, de la part d'Honorine.",
+          "doneText": "Margot a donné les légumes du cahier.",
           "target": {
             "villager": "margot"
           },
@@ -353,10 +373,13 @@
         {
           "id": "soupe-colette",
           "objective": "Cuisine la soupe du cahier à la cuisinière de la maison, et porte une marmite à Colette.",
+          "doneText": "Colette a sa marmite de soupe.",
           "target": {
             "villager": "colette"
           },
-          "after": ["legumes"],
+          "after": [
+            "legumes"
+          ],
           "done": [
             {
               "type": "deliver",
@@ -386,10 +409,13 @@
         {
           "id": "soupe-odette",
           "objective": "Cuisine la soupe du cahier à la cuisinière de la maison, et porte une marmite à Odette.",
+          "doneText": "Odette a sa marmite de soupe.",
           "target": {
             "villager": "odette"
           },
-          "after": ["legumes"],
+          "after": [
+            "legumes"
+          ],
           "done": [
             {
               "type": "deliver",
@@ -422,7 +448,10 @@
           "target": {
             "point": "pl"
           },
-          "after": ["soupe-colette", "soupe-odette"],
+          "after": [
+            "soupe-colette",
+            "soupe-odette"
+          ],
           "done": [
             {
               "type": "scene_seen",

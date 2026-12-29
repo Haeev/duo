@@ -88,6 +88,12 @@ function withDoneText(from: Content, quest: string, step: string, doneText: stri
   return { ...from, places: { ...from.places, [AUBRUNE]: { ...place, quests } } };
 }
 
+/** Le `doneText` livré de cette étape. */
+function factOf(quest: string, step: string): string {
+  const steps = placeOf(content).quests[quest]?.chapters.flatMap((c) => c.steps) ?? [];
+  return steps.find((s) => s.id === step)?.doneText ?? '?';
+}
+
 function doneBy(by: PlayerIndex, quest: string, step: string) {
   return { type: 'quest_step_done', quest, step, by } as const;
 }
@@ -126,7 +132,7 @@ describe('ligne « Étape franchie »', () => {
 
       // Une ligne pour les deux choses: l'étape, et la conversation à relire.
       expect(other.notice()).toBe(
-        `Étape franchie dans « ${placeOf(content).quests[QUEST]?.title ?? '?'} ». À relire au carnet (C).`,
+        `À relire au carnet (C), dans « ${placeOf(content).quests[QUEST]?.title ?? '?'} » : ${factOf(QUEST, STEP)}`,
       );
       expect(screens[speaker].notice()).not.toContain('Étape franchie');
       expect(other.notice(12)).not.toContain('Étape franchie');
@@ -156,8 +162,8 @@ describe('ligne « Étape franchie »', () => {
     }
     expect(seen[0]).toContain(recipe.name);
     expect(seen.slice(1)).toHaveLength(3);
-    steps.forEach(({ quest }, k) => {
-      expect(seen[k + 1]).toContain(placeOf(content).quests[quest]?.title ?? '?');
+    steps.forEach(({ quest, s }, k) => {
+      expect(seen[k + 1]).toContain(factOf(quest, s.id));
     });
   });
 
@@ -297,17 +303,31 @@ describe('ligne « Étape franchie »', () => {
       remember(contextOf(sim), `entendu.aubrune.mado-forge.j${String(p)}`, 1, p);
     remember(contextOf(sim), deliveryKey(QUEST, 'hache-forgee'), true, 'duo');
     const [one, two] = lines(QUEST, 'hache-forgee');
-    expect(one).toMatch(/^Étape franchie à deux dans « /);
+    expect(one).toBe(`Étape franchie à deux : ${factOf(QUEST, 'hache-forgee')}`);
     expect(two).toBe(one);
     // Un geste à deux, avec ou sans texte d'étape finie; jamais l'ordre qu'on vient d'exécuter (AZ04).
     for (const text of lines('faire-connaissance', 'bruit-temoins'))
       expect(text).toBe('Étape franchie à deux : Le képi de Firmin a ses deux témoins.');
     for (const step of ['pose', 'soufflet', 'banc'])
       for (const text of lines('faire-connaissance', step))
-        expect(text, step).toMatch(/^Étape franchie à deux dans « /);
+        expect(text, step).toBe(`Étape franchie à deux : ${factOf('faire-connaissance', step)}`);
     // Personne en particulier (une nuit passée): l'avis ordinaire.
     for (const text of lines('le-train-de-5h12', 'nuit-pension'))
-      expect(text).toMatch(/^Étape franchie dans « /);
+      expect(text).toBe(`Étape franchie : ${factOf('le-train-de-5h12', 'nuit-pension')}`);
+  });
+
+  it('un fait trop long pour la ligne: elle dit seulement la suite, une étape ou à deux', () => {
+    const sim = afterStory(content, []);
+    const title = placeOf(content).quests[QUEST]?.title ?? '?';
+    const long = withDoneText(content, QUEST, 'hache-forgee', 'Mado a tapé. '.repeat(9));
+    const alone = doneBy(0, QUEST, 'hache-forgee');
+    expect(stepLine(sim.world, long, 1, alone)?.text).toBe(`Étape franchie dans « ${title} ».`);
+    remember(contextOf(sim), deliveryKey(QUEST, 'hache-forgee'), true, 'duo');
+    const shared = { ...alone, by: null };
+    for (const me of [0, 1] as const)
+      expect(stepLine(sim.world, long, me, shared)?.text).toBe(
+        `Étape franchie à deux dans « ${title} ».`,
+      );
   });
 
   it('la hache remise ensemble à Mado: un avis commun, un récit entendu par les deux (CN04, BW02)', async () => {
@@ -328,9 +348,8 @@ describe('ligne « Étape franchie »', () => {
     for (const p of [0, 1] as const) events.push(...act(sim, p, { type: 'talk_close' }));
     wait(sim, 0.5);
     for (const s of screens) s.emit(events.filter((e) => e.type === 'quest_step_done'));
-    const title = placeOf(content).quests[QUEST]?.title ?? '?';
     for (const s of screens) {
-      expect(s.notice(0.5)).toBe(`Étape franchie à deux dans « ${title} ».`);
+      expect(s.notice(0.5)).toBe(`Étape franchie à deux : ${factOf(QUEST, 'hache-forgee')}`);
       expect(s.notice(15)).toBe('');
     }
     const story = toldStories(sim.world, content, QUEST).find((s) => s.id === 'mado-forge');
@@ -341,8 +360,8 @@ describe('ligne « Étape franchie »', () => {
     const sim = afterStory(content, []);
     for (const [quest, step, text] of [
       [QUEST, 'commande-jardin', 'La commande du jardin est livrée à Firmin.'],
-      ['la-salle-d-eau', 'epargne', 'La douche est payée à Basile.'],
-      ['la-cuisine-d-emile', 'epargne', "La cuisinière d'Émile est payée à Basile."],
+      ['la-salle-d-eau', 'epargne', 'La douche est montée dans la troisième pièce.'],
+      ['la-cuisine-d-emile', 'epargne', "La cuisinière d'Émile est remontée."],
     ] as const) {
       expect(stepText(sim.world, content, 1, quest, step), quest).toBe(text);
       expect(stepLine(sim.world, content, 1, doneBy(0, quest, step))?.text, quest).toBe(

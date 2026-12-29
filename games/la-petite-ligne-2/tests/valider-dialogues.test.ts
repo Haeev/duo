@@ -153,6 +153,25 @@ describe('contrôle des dialogues au chargement', () => {
     expect(without('la-salle-d-eau', 'epargne')).toThrow(/`doneText` manque/);
   });
 
+  it('réclame un `doneText` court à toute étape qui donne un avis, pas aux étapes vécues à deux', () => {
+    const load = (id: string, text: string | null) => (): unknown =>
+      contentWith((files: Record<string, Json>) => {
+        const line = files['lieux/aubrune/quetes/faire-connaissance.json'] as unknown as {
+          chapters: { steps: { id: string; doneText?: string; together: boolean }[] }[];
+        };
+        for (const step of line.chapters.flatMap((c) => c.steps)) {
+          if (step.id !== id) continue;
+          delete step.doneText;
+          if (text === null) step.together = true;
+          else if (text !== '') step.doneText = text;
+        }
+      });
+    expect(load('bruit-mado', '')).toThrow(/étape bruit-mado: `doneText` manque: l'avis/);
+    expect(load('bruit-mado', 'a'.repeat(61))).toThrow(/`doneText` fait 61 signes, 60 au plus/);
+    expect(load('bruit-mado', 'a'.repeat(60))).not.toThrow();
+    expect(load('soufflet', null)).not.toThrow();
+  });
+
   it('refuse un réveil au choix sans scène d’avant l’aube', () => {
     const load = (): unknown =>
       contentWith((files: Record<string, Json>) => {

@@ -28,6 +28,10 @@ export interface StorySettings {
   readonly soloReadSeconds: number;
   /** Plafond d'une réplique, lue ou non (s): un joueur parti ne bloque jamais l'autre. */
   readonly maxLineSeconds: number;
+  /** Longueur du `doneText`: au-delà, l'avis « À relire au carnet » n'a plus la place de le dire. */
+  readonly doneTextMaxChars: number;
+  /** Lieux en chantier: un `doneText` absent n'y est qu'une alerte de `pnpm analyser quetes`. */
+  readonly doneTextPending: readonly string[];
   /** Vitesse de marche d'un habitant dans une scène (m/s). */
   readonly villagerWalkSpeed: number;
   /** Au-delà, une marche de scène se termine en replaçant l'habitant (s). */
@@ -55,6 +59,8 @@ export const STORY: StorySettings = {
   alarmGuardSeconds: 0.6,
   soloReadSeconds: 8,
   maxLineSeconds: 20,
+  doneTextMaxChars: 60,
+  doneTextPending: ['hautefonte'],
   villagerWalkSpeed: 1.4,
   maxWalkSeconds: 20,
   departureDelaySeconds: 1,

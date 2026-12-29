@@ -329,18 +329,37 @@ describe('file des avis', () => {
     }
   });
 
-  it('deux étapes d’une même suite: une ligne, avec leur nombre; D ouvre la première', async () => {
+  it('deux étapes d’une même suite: deux lignes, chacune son fait', async () => {
     const h = hudOf();
     await h.ready();
     const quest = 'la-minute-d-ecart';
-    const title = placeOf(content).quests[quest]?.title ?? '?';
+    const line = placeOf(content).quests[quest];
+    const steps = line?.chapters.flatMap((c) => c.steps) ?? [];
     const talks = allTalks(quest).slice(0, 2);
     for (const { step, dialogue } of talks) {
       remember(contextOf(h.sim), `entendu.${AUBRUNE}.${dialogue}.j0`, 1, 0);
       h.lines.onEvent({ type: 'quest_step_done', quest, step, by: 0 });
     }
+    expect(h.run(30_000).map((s) => s.text)).toEqual(
+      talks.map(({ step }) => {
+        const fact = steps.find((s) => s.id === step)?.doneText ?? '?';
+        return `À relire au carnet (C), dans « ${line?.title ?? '?'} » : ${fact}`;
+      }),
+    );
+  });
+
+  it('quatre étapes d’une même suite: une ligne, avec leur nombre; D ouvre la première', async () => {
+    const h = hudOf();
+    await h.ready();
+    const quest = 'la-minute-d-ecart';
+    const title = placeOf(content).quests[quest]?.title ?? '?';
+    const talks = allTalks(quest).slice(0, 4);
+    for (const { step, dialogue } of talks) {
+      remember(contextOf(h.sim), `entendu.${AUBRUNE}.${dialogue}.j0`, 1, 0);
+      h.lines.onEvent({ type: 'quest_step_done', quest, step, by: 0 });
+    }
     expect(h.run(30_000).map((s) => s.text)).toEqual([
-      `2 étapes franchies. À relire au carnet (C) : ${title}.`,
+      `4 étapes franchies. À relire au carnet (C) : ${title}.`,
     ]);
     const reader = createStoryReader(
       { invalidate: () => undefined, goto: () => undefined, keyLabel: azertyLabel },

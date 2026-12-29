@@ -18,6 +18,7 @@
         {
           "id": "legende",
           "objective": "Achille a parlé d'une perche qu'on appelle la Baronne. Demande-lui toute l'histoire, au fournil.",
+          "doneText": "Achille a raconté la Baronne.",
           "target": {
             "villager": "achille"
           },
@@ -49,10 +50,13 @@
         {
           "id": "heure",
           "objective": "L'heure de la Baronne: Jeanne traîne au bief et note tout. Fais-la parler.",
+          "doneText": "La Baronne monte entre 19 h et 21 h.",
           "target": {
             "villager": "jeanne"
           },
-          "after": ["legende"],
+          "after": [
+            "legende"
+          ],
           "done": [
             {
               "type": "talked",
@@ -81,10 +85,13 @@
         {
           "id": "appat",
           "objective": "L'appât de la Baronne: le café a tout vu passer. Demande à Colette.",
+          "doneText": "Colette l'a dit: il faut un goujon vif.",
           "target": {
             "villager": "colette"
           },
-          "after": ["legende"],
+          "after": [
+            "legende"
+          ],
           "done": [
             {
               "type": "talked",
@@ -113,10 +120,14 @@
         {
           "id": "goujons",
           "objective": "Deux goujons du ponton, un par ligne: pêche-les au ponton de la berge et montre-les à Achille. Garde-les: ce sont les appâts.",
+          "doneText": "Achille a approuvé les deux goujons.",
           "target": {
             "villager": "achille"
           },
-          "after": ["heure", "appat"],
+          "after": [
+            "heure",
+            "appat"
+          ],
           "done": [
             {
               "type": "talked",
@@ -151,6 +162,7 @@
         {
           "id": "affut",
           "objective": "Ce soir, entre 19 h et 21 h, à deux à la fosse du bief: l'un à la canne amorcée d'un goujon, l'autre à l'épuisette.",
+          "doneText": "L'affût de la Baronne a eu lieu.",
           "target": {
             "point": "peche-fosse"
           },
@@ -202,7 +214,10 @@
           ],
           "decision": {
             "id": "baronne",
-            "options": ["relachee", "friture"]
+            "options": [
+              "relachee",
+              "friture"
+            ]
           },
           "together": false,
           "onStart": [
@@ -225,6 +240,7 @@
         {
           "id": "epilogue",
           "objective": "Va raconter la fin de l'histoire à Colette: son mur attend depuis 1934.",
+          "doneText": "Colette connaît la fin de l'histoire.",
           "target": {
             "villager": "colette"
           },

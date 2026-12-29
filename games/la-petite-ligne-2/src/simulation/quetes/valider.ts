@@ -28,6 +28,7 @@ import { isStoryCondition } from './conditions';
 import { decisionKey, previousDecisionKey } from './decisions';
 import { OBJECTIVE_TOKENS, objectiveTokens } from './lecture';
 import { prerequisites } from './moteur';
+import { STORY } from './reglages';
 import { checkDialogues } from './valider-dialogues';
 
 /** Les contrôles de référence des conditions et effets communs (`donnees/valider.ts`). */
@@ -526,6 +527,30 @@ function checkComing(
     env.problems.push(`${where}: \`done\` peut être vrai, retire \`coming\``);
 }
 
+/**
+ * L'étape peut donner un avis « Étape franchie » (`interface/etape-franchie.ts`): ni étape vue des
+ * deux (réunis, scène, décision), ni étape qu'on ne peut pas encore finir.
+ */
+export function givesNotice(step: QuestStepDef): boolean {
+  return (
+    !step.together &&
+    step.decision === undefined &&
+    step.coming !== true &&
+    !step.done.some((c) => c.type === 'scene_seen')
+  );
+}
+
+/** Ce qui manque au `doneText` d'une étape qui donne un avis; `null`: rien. */
+export function doneTextProblem(step: QuestStepDef): string | null {
+  if (!givesNotice(step)) return null;
+  const { doneText } = step;
+  if (doneText === undefined)
+    return "`doneText` manque: l'avis « Étape franchie » ne dirait pas ce qui vient d'être fait";
+  if (doneText.length > STORY.doneTextMaxChars)
+    return `\`doneText\` fait ${String(doneText.length)} signes, ${String(STORY.doneTextMaxChars)} au plus`;
+  return null;
+}
+
 function checkQuest(env: Env, line: QuestLineDef): void {
   const { place, problems } = env;
   const at = `lieu ${place.def.id}, quête ${line.id}`;
@@ -587,6 +612,10 @@ function checkQuest(env: Env, line: QuestLineDef): void {
         problems.push(
           `${where}: \`doneText\` manque (l'objectif change en chemin ou cite une somme)`,
         );
+      else if (!STORY.doneTextPending.includes(place.def.id)) {
+        const problem = doneTextProblem(step);
+        if (problem !== null) problems.push(`${where}: ${problem}`);
+      }
       for (const text of [
         step.objective,
         ...(step.objectives ?? []).map((o) => o.text),
