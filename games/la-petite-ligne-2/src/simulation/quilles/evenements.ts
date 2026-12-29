@@ -65,6 +65,12 @@ export const SKITTLES_EVENTS = [
     total: Score,
     special: v.array(v.picklist(BALL_SPECIALS)),
   }),
+  /** La première boule attend l'écran de ce joueur (`on`), ou ne l'attend plus. */
+  v.strictObject({
+    type: v.literal('skittles_waiting'),
+    player: PlayerIndexSchema,
+    on: v.boolean(),
+  }),
   /** Un joueur quitte la partie; l'autre, s'il reste, lance les boules restantes. */
   v.strictObject({ type: v.literal('skittles_left'), game: IdSchema, player: PlayerIndexSchema }),
   /**

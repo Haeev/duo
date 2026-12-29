@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "id": "leonce-cinq-etoiles",
+  "villager": "leonce",
+  "priority": 51,
+  "when": [
+    {
+      "type": "fact_at_least",
+      "key": "services.midi-pile.reussis",
+      "value": 11
+    }
+  ],
+  "once": "duo",
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "kind": "line",
+      "speaker": "leonce",
+      "text": "Cinq étoiles. J'ai recompté, avec les doigts, puis avec les vôtres.",
+      "emote": "surprise",
+      "next": "n2"
+    },
+    "n2": {
+      "kind": "line",
+      "speaker": "leonce",
+      "text": "En vingt ans de locomotive, je n'en ai jamais vu cinq d'un coup. Il y avait trop de fumée. C'était la mienne.",
+      "emote": "joy",
+      "next": null
+    }
+  }
+}

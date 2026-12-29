@@ -192,6 +192,8 @@ export function createLateGroup<T>(options: LateGroupOptions<T>): LateGroup<T> {
       let missed = false;
       const has = (kind: Kept<S>['kind']): boolean => kept.some((k) => k.kind === kind);
       const isWaiting = (): boolean => has('open');
+      /** Son absence se dit: le joueur l'a demandé, ou se trouve pris sans lui. */
+      const isTold = (): boolean => isWaiting() || (spec.loud === true && has('need'));
 
       const there = lot.get();
       // Partie suivante de la même séance: le lot est là, l'écran se crée comme les autres.
@@ -209,6 +211,7 @@ export function createLateGroup<T>(options: LateGroupOptions<T>): LateGroup<T> {
         anchor.remove();
         const calls = kept;
         const wasAwaited = isWaiting();
+        if (wasAwaited || has('need')) shownAt = now();
         kept = [];
         let clock = calls[0]?.at ?? now();
         for (const { kind, call, at } of calls) {
@@ -218,9 +221,7 @@ export function createLateGroup<T>(options: LateGroupOptions<T>): LateGroup<T> {
           // L'écran constate son ouverture à son heure: ses propres gardes partent de là.
           if (kind === 'open') spec.advance(screen, 0, at);
         }
-        if (!wasAwaited) return;
-        shownAt = now();
-        spec.onArrive?.();
+        if (wasAwaited) spec.onArrive?.();
       }
 
       /** Lot perdu: une demande n'attend pas l'essai lent. */
@@ -242,8 +243,9 @@ export function createLateGroup<T>(options: LateGroupOptions<T>): LateGroup<T> {
         const first = kind === 'open' && !isWaiting();
         kept.push({ kind, call, at: now() });
         if (lot.lost() && kept.length > KEPT_WHEN_LOST) {
+          const told = isTold();
           kept = [];
-          options.onTrouble('lost', spec.name);
+          if (told) options.onTrouble('lost', spec.name);
         }
         if (first) spec.onWait?.();
       };
@@ -260,7 +262,7 @@ export function createLateGroup<T>(options: LateGroupOptions<T>): LateGroup<T> {
         created: () => screen !== null || disposed,
         since: () => kept.find((k) => k.kind === 'open')?.at ?? null,
         wanted: () => isWaiting() || has('need'),
-        told: () => isWaiting() || (spec.loud === true && has('need')),
+        told: isTold,
         create,
         giveUp() {
           cancel();

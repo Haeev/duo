@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "id": "croque-du-terminus",
+  "name": "Croque du Terminus",
+  "family": "food",
+  "stack": 3,
+  "food": {
+    "hunger": 45
+  },
+  "tool": null
+}

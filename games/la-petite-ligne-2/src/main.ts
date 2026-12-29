@@ -8,6 +8,7 @@ import manifest from '../duo-game.json';
 import type { GameAction } from './actions';
 import { loadContent } from './donnees/charger';
 import { createPlaceLoader } from './donnees/lieux-a-la-demande';
+import { loadService } from './simulation/service/index';
 import { lotPlaces, placeFiles } from './donnees/lots';
 import { createControls } from './entrees/commandes';
 import { showNetAlert } from './plateforme/alerte-reseau';
@@ -52,13 +53,20 @@ const plans = plansOf(DATA_FILES);
 const places = createPlaceLoader({
   content,
   read: async (place) => {
-    const [files] = await Promise.all([placeFiles(place), loadPlacePortraits(place)]);
+    const [files] = await Promise.all([
+      placeFiles(place),
+      loadPlacePortraits(place),
+      loadService(),
+    ]);
     return files;
   },
   onLoaded: (_place, files) => {
     Object.assign(plans, plansOf(files));
   },
 });
+// Un restaurant dans un lieu du démarrage: son moteur aussi.
+if (Object.values(content.places).some((place) => Object.keys(place.services).length > 0))
+  await loadService();
 // Partie reprise (ou neuve) dans un lieu à lots: ils sont là avant la séance, donc avant l'image.
 if (duo.role === 'host') {
   const saved = duo.saves.loaded;

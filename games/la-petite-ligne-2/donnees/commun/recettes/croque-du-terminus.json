@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "id": "croque-du-terminus",
+  "name": "Croque du Terminus",
+  "station": "kitchen",
+  "inputs": [
+    {
+      "item": "pain",
+      "count": 2
+    },
+    {
+      "item": "oeuf",
+      "count": 1
+    },
+    {
+      "item": "farine",
+      "count": 1
+    }
+  ],
+  "output": {
+    "item": "croque-du-terminus",
+    "count": 1
+  },
+  "seconds": 16,
+  "known": "learned",
+  "steps": [
+    {
+      "kind": "stir",
+      "count": 6
+    },
+    {
+      "kind": "heat",
+      "count": 3
+    },
+    {
+      "kind": "plate",
+      "count": 4
+    }
+  ],
+  "service": {
+    "hint": "un pain qui déborde",
+    "garnish": "moutarde",
+    "chef": true
+  }
+}
