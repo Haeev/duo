@@ -377,7 +377,16 @@ export function validerPlan(src: PlanSource, ctx: Contexte): void {
           `${chemins}: verrou « ${id} »: pied « ${cle} »: aucune arête de ce verrou entre ces nœuds`,
         );
       if (vus.has(cle)) dire(`${chemins}: verrou « ${id} »: pied « ${cle} » décrit deux fois`);
-      if (verrou.efface !== undefined && p.modele !== undefined && p.plein === undefined)
+      if (p.plein !== undefined && p.efface !== undefined)
+        dire(
+          `${chemins}: verrou « ${id} »: pied « ${cle} »: « plein » et « efface » se contredisent: n'en garde qu'un`,
+        );
+      if (
+        verrou.efface !== undefined &&
+        p.modele !== undefined &&
+        p.plein === undefined &&
+        p.efface === undefined
+      )
         dire(
           `${chemins}: verrou « ${id} »: pied « ${cle} »: le verrou s'« efface », mais un pied qui a son propre modèle reste plein: écris pourquoi dans « plein », ou retire son « modele »`,
         );
