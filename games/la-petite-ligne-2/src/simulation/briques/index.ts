@@ -10,6 +10,7 @@ import type { Stack } from '../../etat/joueur';
 import { exhaustedActionRefusal } from '../besoins/blocage';
 import { eatFrom, heldMeal } from '../besoins/manger';
 import { isObjectAbsent } from '../lieux/presents';
+import type { Intent } from '../noyau/entrees';
 import { startGesture } from '../noyau/gestes';
 import { findProp, footprintOf, type PropInstance } from '../noyau/obstacles';
 import { takeDesk } from '../rapprochements/index';
@@ -237,56 +238,64 @@ function updateAims(sim: SimContext, justTook: readonly [boolean, boolean]): voi
   }
 }
 
+/** L'appui sur la touche d'action. Vrai: il s'est perdu ou a été refusé, rien d'autre ne l'emploie. */
+function press(
+  sim: SimContext,
+  player: PlayerIndex,
+  intent: Extract<Intent, { type: 'act' }>,
+): boolean {
+  // À bord, la visée ne garde que le poteau du quai (pour redescendre): `aimOf` filtre.
+  const aboard = sim.world.common.travel?.boarded[player] === true;
+  const seen = aimOf(sim, player);
+  // Couché, une seule action: le réveil de son lit, sans se relever ni se tourner.
+  const alarm =
+    seen?.action === 'alarm' && (intent.target === undefined || intent.target === seen.id);
+  if (!alarm && !aboard && !canAct(sim, player)) return false;
+  const { target, verb, tick = sim.world.tick } = intent;
+  const verdict = judgePress(sim, player, { shown: tick, target, verb }, seen);
+  if (!verdict.act) {
+    if (verdict.refusal !== null) sim.emit({ type: 'refused', player, ...verdict.refusal });
+    // Pris: ni le filet ni l'appareil photo en main ne partent à sa place.
+    return true;
+  }
+  const { aim } = verdict;
+  if (alarm && aim !== null) {
+    perform(sim, player, aim.kind, aim.id, aim.action, null);
+    return false;
+  }
+  // Sans cible: un plat en main se mange (cahier 5, CA-09). Le reste (filet, appareil) revient
+  // aux autres systèmes.
+  if (aim === null) {
+    const meal = heldMeal(sim, player);
+    if (meal !== null) eatFrom(sim, player, meal.from);
+    return false;
+  }
+  if (aim.refusal !== null)
+    sim.emit({ type: 'refused', player, reason: aim.refusal, target: aim.id });
+  else begin(sim, player, aim.kind, aim.id, aim.action, aim.x, aim.y);
+  return false;
+}
+
 export const brickSystem: GameSystem = {
   id: 'briques',
-  intent(sim, player, intent) {
-    if (intent.type === 'act') {
-      // À bord, la visée ne garde que le poteau du quai (pour redescendre): `aimOf` filtre.
-      const aboard = sim.world.common.travel?.boarded[player] === true;
-      const seen = aimOf(sim, player);
-      // Couché, une seule action: le réveil de son lit, sans se relever ni se tourner.
-      if (seen?.action === 'alarm' && (intent.target ?? seen.id) === seen.id) {
-        perform(sim, player, seen.kind, seen.id, seen.action, null);
-        return;
-      }
-      if (!aboard && !canAct(sim, player)) return;
-      const verdict = judgePress(
-        sim,
-        player,
-        { shown: intent.tick ?? sim.world.tick, target: intent.target },
-        seen,
-      );
-      if (!verdict.act) {
-        if (verdict.refusal !== null) sim.emit({ type: 'refused', player, ...verdict.refusal });
-        return;
-      }
-      const { aim } = verdict;
-      // Sans cible: un plat en main se mange (cahier 5, CA-09). Le reste (filet, appareil) revient
-      // aux autres systèmes.
-      if (aim === null) {
-        const meal = heldMeal(sim, player);
-        if (meal !== null) eatFrom(sim, player, meal.from);
-        return;
-      }
-      if (aim.refusal !== null)
-        sim.emit({ type: 'refused', player, reason: aim.refusal, target: aim.id });
-      else begin(sim, player, aim.kind, aim.id, aim.action, aim.x, aim.y);
-    } else if (intent.type === 'alarm_decline' || intent.type === 'alarm_cut') {
+  intent(sim, player, intent): boolean {
+    if (intent.type === 'act') return press(sim, player, intent);
+    if (intent.type === 'alarm_decline' || intent.type === 'alarm_cut') {
       const aim = aimOf(sim, player);
-      if (aim?.action !== 'alarm') return;
+      if (aim?.action !== 'alarm') return false;
       (intent.type === 'alarm_cut' ? cutAlarm : declineAlarm)(sim, player, aim.id);
     } else if (intent.type === 'use_brick') {
-      if (!canAct(sim, player)) return;
+      if (!canAct(sim, player)) return false;
       const found = propBrick(sim, intent.target, intent.brick);
-      if (found === null) return;
+      if (found === null) return false;
       if (distanceToProp(sim, player, found.prop) > sim.content.settings.reach.action) {
         sim.emit({ type: 'refused', player, reason: 'too-far', target: intent.target });
-        return;
+        return false;
       }
       const exhausted = exhaustedActionRefusal(sim, player, intent.brick);
       if (exhausted !== null) {
         sim.emit({ type: 'refused', player, reason: exhausted, target: intent.target });
-        return;
+        return false;
       }
       begin(sim, player, 'prop', intent.target, intent.brick, found.prop.x, found.prop.y);
     } else if (intent.type === 'store_put') {
@@ -296,6 +305,7 @@ export const brickSystem: GameSystem = {
       const slots = storeInReach(sim, player, intent.target);
       if (slots !== null) storeTake(sim, player, intent.target, slots, intent.index);
     }
+    return false;
   },
   step(sim) {
     const justTook = finishGestures(sim);

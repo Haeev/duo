@@ -186,10 +186,11 @@ export function stepActor(
   if (by !== null) return by;
   const taken = step.onDone.filter((e) => e.type === 'take_item');
   if (taken.length === 0) {
-    const gifts = step.onDone.filter((e) => e.type === 'give_item' && e.to === undefined);
-    if (gifts.length === 0 || step.done.some((c) => c.type === 'deliver')) return 0;
+    // Les dons partagés comptent aussi: ils prennent de la place avant ou après celui-ci.
+    const gifts = step.onDone.filter((e) => e.type === 'give_item');
+    if (gifts.every((e) => e.to === 'duo') || step.done.some((c) => c.type === 'deliver')) return 0;
     const turn: PlayerIndex = look.world.common.day % 2 === 0 ? 1 : 0;
-    const hasRoom = exchangeRefusal(look, turn, gifts as Effect[]) === null;
+    const hasRoom = exchangeRefusal(look, turn, gifts) === null;
     return hasRoom ? turn : turn === 0 ? 1 : 0;
   }
   const holds = (p: PlayerIndex): boolean =>

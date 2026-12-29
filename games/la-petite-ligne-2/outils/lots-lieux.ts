@@ -16,7 +16,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import * as v from 'valibot';
 import type { Plugin } from 'vite';
-import { entiersDuPaquet } from './lieu/entiers.ts';
+import { entiersDuPaquet, toucheLesEntiers } from './lieu/entiers.ts';
 
 const PREFIX = 'virtual:lots/';
 /** Nom interne du module des textes entiers: l'Atelier le fait relire quand le disque change. */
@@ -201,6 +201,18 @@ export function placeLots(): Plugin {
     name: 'lpl-lots-lieux',
     configResolved(config) {
       root = config.root;
+    },
+    // Page ouverte (`pnpm dev`): le module des textes entiers se relit dès que le disque change, et la
+    // page se recharge. L'Atelier, lui, recharge la sienne entre deux commandes.
+    configureServer(server) {
+      server.watcher.on('all', (_event, file) => {
+        if (!toucheLesEntiers(path.relative(root, file))) return;
+        const { moduleGraph, hot } = server.environments.client;
+        const module = moduleGraph.getModuleById(STUDIO_MODULE);
+        if (module === undefined) return;
+        moduleGraph.invalidateModule(module);
+        if (server.config.server.hmr !== false) hot.send({ type: 'full-reload' });
+      });
     },
     resolveId(id) {
       return id.startsWith(PREFIX) ? `\0${id}` : null;

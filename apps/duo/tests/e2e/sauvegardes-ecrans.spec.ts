@@ -596,6 +596,9 @@ test('HH03: sauvegarde d’avant, aux dates douteuses: les deux se montrent, le 
   await expect(page.getByTestId('choix-parties')).not.toContainText('la plus récente');
   await expect(page.getByTestId('salon-pret')).toBeEnabled();
   await fits(page);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await fits(page);
+  await page.setViewportSize({ width: 1536, height: 864 });
   await shot(page, '49-sauvegarde-aux-dates-douteuses');
   await page.close();
   const guest = await open('salon-sauvegarde-doute-invite', { width: 1280, height: 900 });
@@ -618,6 +621,9 @@ test('« Jouer sans elle » puis une retrouvée: « Réessayer » et « l’atte
   await expect(page.getByTestId('sauvegarde-aussi-sans')).toContainText('Aubrune, jour 45');
   await expect(page.getByTestId('choix-parties')).not.toContainText('la plus récente');
   await fits(page);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await fits(page);
+  await page.setViewportSize({ width: 1536, height: 864 });
   await shot(page, '50-retrouvee-sans-la-partie-d-en-face');
   await page.getByTestId('sauvegarde-attendre').click();
   expect(await intentions(page)).toContain('salon:await-older');
@@ -666,5 +672,53 @@ test('« Jouer sans elle » et une retrouvée, au clavier et chez l’invité', 
   await expect(guest.getByTestId('sauvegarde-attendre')).toHaveCount(0);
   await fits(guest);
   await shot(guest, '51-retrouvee-sans-elle-vue-de-l-invite');
+  await guest.close();
+});
+
+test('horloge changée: écrite après, sans aucune date, chez l’hôte et chez l’invité', async () => {
+  const page = await open('salon-sauvegarde-horloge', { width: 1536, height: 864 });
+  await expect(page.getByTestId('salon-pret')).toBeDisabled();
+  for (const id of ['sauvegarde-note', 'choix-parties'])
+    for (const word of ['hier', 'décembre', 'aujourd’hui', 'enregistrée'])
+      await expect(page.getByTestId(id)).not.toContainText(word);
+  await expect(page.getByTestId('sauvegarde-note')).toContainText('leurs dates ne valent rien');
+  await expect(page.getByTestId('choix-parties')).toContainText('écrite après la partie proposée');
+  await fits(page);
+  await shot(page, '52-sauvegarde-horloge-changee');
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await fits(page);
+  await page.close();
+  const guest = await open('salon-sauvegarde-horloge-invite', { width: 1536, height: 864 });
+  await expect(guest.getByTestId('salon-sauvegarde-invite')).toContainText('Partie proposée');
+  await expect(guest.getByTestId('salon-sauvegarde-invite')).not.toContainText('hier');
+  await expect(guest.getByTestId('sauvegarde-note')).toContainText('C’est à Sacha de choisir');
+  await fits(guest);
+  await guest.close();
+  const neuve = await open('salon-sauvegarde-horloge-neuve-invite', { width: 1280, height: 900 });
+  await expect(neuve.getByTestId('salon-sauvegarde-invite')).toContainText('Nouvelle partie');
+  await expect(neuve.getByTestId('sauvegarde-note')).toContainText(
+    'Partie déjà enregistrée : « Aubrune, jour 39',
+  );
+  await neuve.close();
+});
+
+test('HM05, HM08: le bloc du choix se dit et se voit; l’invité ne lit pas « choisie »', async () => {
+  const page = await open('salon-sauvegarde-doute', { width: 1536, height: 864 });
+  const block = page.getByTestId('sauvegarde-choix');
+  await expect(block).toBeFocused();
+  await expect(block).toHaveAccessibleName(/Entrée ne lance rien ici/);
+  await expect(block).toHaveAccessibleDescription(/Les dates ne suffisent pas/);
+  const outline = (): Promise<string> =>
+    block.evaluate((node) => getComputedStyle(node).outlineStyle);
+  expect(await outline()).toBe('solid');
+  // Un clic du joueur dans le texte n'y dessine pas de cadre.
+  await page.getByTestId('salon-pret').focus();
+  await page.getByTestId('sauvegarde-note').click();
+  expect(await outline()).toBe('none');
+  await page.close();
+  const guest = await open('salon-retrouvee-sans-elle-invite', { width: 1280, height: 900 });
+  await expect(guest.getByTestId('salon-sauvegarde-invite')).not.toContainText('choisie par');
+  await expect(guest.getByTestId('sauvegarde-aussi-sans')).toContainText('plus avancée');
+  await fits(guest);
   await guest.close();
 });

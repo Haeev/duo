@@ -46,6 +46,8 @@ export interface BrickBehaviour<B extends Brick = Brick> {
   readonly verb: string;
   /** Verbe selon la cible et l'outil en main (bêcher, semer, arroser); absent: `verb`. Pur. */
   verbOf?(look: Look, player: PlayerIndex, target: BrickView<B>): string;
+  /** Clé de la proposition (`Aim.key`), si `verbOf` y met une valeur qui change. Pur. */
+  keyOf?(look: Look, player: PlayerIndex, target: BrickView<B>): string;
   /** Geste joué avant l'effet; absent ou `null`: l'effet est immédiat. */
   gesture?(look: Look, player: PlayerIndex, target: BrickView<B>): GestureSpec | null;
   /** Vrai: la brique n'offre rien en ce moment, son meuble n'est pas une cible (verrou ouvert). Pur. */
@@ -92,6 +94,11 @@ export interface Aim {
   readonly action: ActionId;
   /** Un seul verbe, à montrer avant l'appui. */
   readonly verb: string;
+  /**
+   * Ce que propose la bulle, quand son verbe porte une valeur qui change (un prix, un numéro de
+   * ticket); absente: le verbe suffit. Lue par `offerKey`.
+   */
+  readonly key?: string;
   /** Seconde réponse, à la touche de validation (« Dormir sans réveil »); absente: une seule action. */
   readonly second?: string;
   /** Le verbe se fait à la touche de validation, et non d'action (« Couper le réveil »). */
@@ -101,4 +108,15 @@ export interface Aim {
   /** Point visé (m), pour la bulle et le cap du personnage. */
   readonly x: number;
   readonly y: number;
+}
+
+/** Où est la cible cherchée seule (`only` de la visée): écrit par la visée. */
+export interface Near {
+  /** Distance (m); infinie: elle n'est plus là. `null`: ce joueur ne vise rien en ce moment. */
+  distance: number | null;
+}
+
+/** Ce que propose une bulle, sans prix ni numéro: deux machines y lisent la même chose. */
+export function offerKey(aim: Pick<Aim, 'verb' | 'key'>): string {
+  return aim.key ?? aim.verb;
 }

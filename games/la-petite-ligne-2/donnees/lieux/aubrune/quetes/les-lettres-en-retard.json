@@ -124,7 +124,7 @@
         {
           "id": "basile",
           "objective": "Le pli de B. Cornu: rends-le à Basile, à son atelier. C'est lui qui dit si sa lettre part encore.",
-          "doneText": "Basile a relu sa lettre: elle part.",
+          "doneText": "Basile a relu sa lettre : elle part.",
           "target": {
             "villager": "basile"
           },
@@ -157,7 +157,7 @@
         {
           "id": "odette",
           "objective": "Basile a dit « porte-la »: remets ses quatre pages à Odette. Trente ans de retard, pas un jour de plus.",
-          "doneText": "Odette a lu les quatre pages de Basile.",
+          "doneText": "Odette a lu Basile : dimanche, tourte pour deux.",
           "target": {
             "villager": "odette"
           },
@@ -194,7 +194,7 @@
         {
           "id": "marthe",
           "objective": "Le pli de M. Bousquet: rends-le à Marthe, sur le parvis.",
-          "doneText": "Marthe a retrouvé ses quatre francs vingt.",
+          "doneText": "Marthe avait remboursé sa sœur : quatre francs vingt.",
           "target": {
             "villager": "marthe"
           },
@@ -258,7 +258,7 @@
         {
           "id": "recu",
           "objective": "Porte à Marthe le reçu de sa sœur. Et regarde bien sa tête.",
-          "doneText": "Marthe a le reçu de sa sœur.",
+          "doneText": "Marthe va encadrer le reçu de sa sœur.",
           "target": {
             "villager": "marthe"
           },
@@ -365,7 +365,7 @@
         {
           "id": "firmin",
           "objective": "Le pli de F. Lacombe à la Direction: rends-le à Firmin. Doucement.",
-          "doneText": "Firmin a classé sa demande de mutation.",
+          "doneText": "Firmin voulait partir à Hautefonte. Il est resté.",
           "target": {
             "villager": "firmin"
           },
@@ -398,7 +398,7 @@
         {
           "id": "achille",
           "objective": "« Achille, 8 ans, au Père Noël »: rends sa lettre au boulanger.",
-          "doneText": "Achille a relu sa lettre au Père Noël.",
+          "doneText": "À 8 ans, Achille voulait déjà attraper la Baronne.",
           "target": {
             "villager": "achille"
           },
@@ -437,7 +437,7 @@
         {
           "id": "sixieme",
           "objective": "Cinq lettres rendues. Lucie garde la sixième: va la lui réclamer.",
-          "doneText": "Lucie garde la sixième lettre pour le duo.",
+          "doneText": "La sixième lettre est pour les deux nouveaux gardes.",
           "target": {
             "villager": "lucie"
           },

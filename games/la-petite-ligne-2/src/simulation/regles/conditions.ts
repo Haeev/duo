@@ -101,12 +101,10 @@ export function evaluate(ctx: RuleContext, condition: Condition): boolean {
       );
     case 'item_owned': {
       const stored = condition.items.reduce((n, item) => n + countStored(world, item), 0);
-      return forActor(
-        ctx,
-        (p) =>
-          stored + condition.items.reduce((n, item) => n + countHeld(world.players[p], item), 0) >=
-          condition.count,
-      );
+      const held = (p: PlayerIndex): number =>
+        condition.items.reduce((n, item) => n + countHeld(world.players[p], item), 0);
+      if (condition.of === 'duo') return stored + held(0) + held(1) >= condition.count;
+      return forActor(ctx, (p) => stored + held(p) >= condition.count);
     }
     case 'harvested': {
       const objects = world.places[world.common.place]?.objects;

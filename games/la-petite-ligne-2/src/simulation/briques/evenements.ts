@@ -18,14 +18,14 @@ export const BRICK_EVENTS = [
   v.strictObject({ type: v.literal('sleep_waiting'), player: PlayerIndexSchema }),
   /**
    * Brique `alarm`, lue par les deux. `set`: ce joueur met le réveil de `minutes`; `off`: il le coupe;
-   * `sleep`: il choisit de dormir jusqu'au matin; `rings`: il sonne et lève ce joueur;
+   * `sleep`: il choisit de dormir jusqu'au matin; `rings`: il sonne et lève ce joueur; `both`: il les lève tous les deux;
    * `waits`: les deux sont couchés, la nuit attend leur réponse.
    */
   v.strictObject({
     type: v.literal('alarm_set'),
     player: PlayerIndexSchema,
     target: IdSchema,
-    answer: v.picklist(['set', 'off', 'sleep', 'rings', 'waits']),
+    answer: v.picklist(['set', 'off', 'sleep', 'rings', 'both', 'waits']),
     minutes: v.number(),
   }),
 ] as const;

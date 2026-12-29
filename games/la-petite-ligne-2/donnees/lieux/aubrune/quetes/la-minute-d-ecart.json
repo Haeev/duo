@@ -92,7 +92,7 @@
         {
           "id": "article-7",
           "objective": "Porte le règlement à Firmin, sur le quai.",
-          "doneText": "Firmin a lu l'article 7: zéro sur quatre.",
+          "doneText": "Firmin a lu l'article 7 : zéro sur quatre.",
           "target": {
             "villager": "firmin"
           },
@@ -174,7 +174,7 @@
         {
           "id": "wagon",
           "objective": "Un wagon dort sur la voie de garage. Va voir.",
-          "doneText": "Le wagon de la voie de garage est trouvé.",
+          "doneText": "Passé le wagon, trois frênes barrent la voie.",
           "target": {
             "point": "tw3"
           },
@@ -243,7 +243,7 @@
         {
           "id": "hache-forgee",
           "objective": "Porte à Mado trois pierres des grèves et deux bûches: elle reforge ta hache.",
-          "doneText": "Mado a reforgé la hache pour les frênes.",
+          "doneText": "Mado a reforgé une hache. L'autre attend ses pierres.",
           "target": {
             "villager": "mado"
           },
@@ -286,6 +286,13 @@
               "type": "give_item",
               "item": "hache-forgee",
               "count": 1
+            },
+            {
+              "type": "remember",
+              "key": "aubrune.acte2.hache-recue",
+              "value": true,
+              "by": "actor",
+              "of": "actor"
             }
           ]
         },
@@ -341,7 +348,7 @@
         {
           "id": "semaphore",
           "objective": "Au bout de la voie: le poste d'aiguillage et son signal.",
-          "doneText": "Le poste d'aiguillage est atteint.",
+          "doneText": "Le signal du poste d'aiguillage a perdu son bras.",
           "target": {
             "point": "po"
           },
@@ -478,7 +485,7 @@
         {
           "id": "version-ambroise",
           "objective": "Ambroise, l'ancien régleur, vit au bout de la Grand-Route. Écoute sa version de « la minute ».",
-          "doneText": "Ambroise a donné sa version de la minute.",
+          "doneText": "Ambroise jure que sa pendule n'a jamais varié.",
           "target": {
             "villager": "ambroise"
           },
@@ -510,7 +517,7 @@
         {
           "id": "version-firmin",
           "objective": "Retourne voir Firmin: il a sa version, lui aussi.",
-          "doneText": "Firmin a donné sa version de la minute.",
+          "doneText": "Firmin l'a vu : la pendule avançait d'une minute.",
           "target": {
             "villager": "firmin"
           },
@@ -542,7 +549,7 @@
         {
           "id": "odette-sait",
           "objective": "Deux têtes de mule, deux versions. Odette sait tout: demande-lui.",
-          "doneText": "Odette l'a dit: Honorine a tout vu.",
+          "doneText": "Odette l'a dit : Honorine a tout vu.",
           "target": {
             "villager": "odette"
           },
@@ -574,7 +581,7 @@
         {
           "id": "oeuf",
           "objective": "Cuis un œuf au plat sur le réchaud de la maison, jaune entier, et montre-le à Honorine.",
-          "doneText": "Honorine a admiré l'œuf au plat.",
+          "doneText": "L'œuf est parfait, dit Honorine : il est pour Marthe.",
           "target": {
             "villager": "honorine"
           },
@@ -606,7 +613,7 @@
         {
           "id": "marthe-oeuf",
           "objective": "Porte l'œuf au plat à Marthe, « de la part d'Honorine ». Et regarde bien sa tête.",
-          "doneText": "Marthe a reçu l'œuf d'Honorine.",
+          "doneText": "L'œuf est bon, dit Marthe. Mais il manquait de sel.",
           "target": {
             "villager": "marthe"
           },
@@ -639,7 +646,7 @@
         {
           "id": "confidence",
           "objective": "Raconte à Honorine la tête de Marthe: elle te doit une minute.",
-          "doneText": "Honorine a dit la vérité sur la minute.",
+          "doneText": "La minute était un ordre de la Compagnie.",
           "target": {
             "villager": "honorine"
           },
@@ -671,7 +678,7 @@
         {
           "id": "aveu-ambroise",
           "objective": "Dis à Ambroise ce que tu sais de l'ordre de la Compagnie.",
-          "doneText": "Ambroise a avoué l'ordre de la Compagnie.",
+          "doneText": "Ambroise l'avoue : il a obéi, et il le regrette.",
           "target": {
             "villager": "ambroise"
           },
@@ -1012,7 +1019,7 @@
         {
           "id": "veille-du-train",
           "objective": "Le train passe dans la matinée, entre 8 h et 13 h. D'ici là, sois reposé (au lit s'il le faut) et lavé (la pompe suffit).",
-          "doneText": "Toilette et sommeil: tout est prêt.",
+          "doneText": "L'un de vous est propre et reposé. Et l'autre ?",
           "target": {
             "point": "maison-lit-g"
           },
@@ -1120,7 +1127,7 @@
         {
           "id": "farce",
           "objective": "Une lettre d'É. Lacombe, postée avant-hier. Montre-la à Firmin.",
-          "doneText": "Firmin a empoché la lettre d'É. Lacombe.",
+          "doneText": "Pour Firmin, la lettre d'É. Lacombe est une farce.",
           "target": {
             "villager": "firmin"
           },

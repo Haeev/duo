@@ -25,6 +25,12 @@ export const SKITTLES_BRICKS: BrickRegistry = {
         return 'Jouer pour l’honneur';
       return `Jouer aux quilles (${price(game.stakes.entryCents)})`;
     },
+    // Le prix change d'une planche à l'autre; payer ou jouer pour rien, non.
+    keyOf(look, _player, target) {
+      const game = gameOf(look.content, look.world, target.params.game);
+      const free = game !== null && (tillOf(look.world, game) <= 0 || game.stakes.entryCents === 0);
+      return free ? 'quilles-honneur' : 'quilles';
+    },
     refuse(look, _player, target) {
       const game = gameOf(look.content, look.world, target.params.game);
       if (game === null) return 'gone';

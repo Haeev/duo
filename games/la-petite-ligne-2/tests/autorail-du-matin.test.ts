@@ -3,9 +3,11 @@
 import { describe, expect, it } from 'vitest';
 import type { Sim } from '../src/simulation/noyau/pas';
 import { trainPoses, type TrainPose } from '../src/simulation/monde/trains';
+import { occurrenceDay } from '../src/simulation/monde/calendrier';
 import { alarmPending } from '../src/simulation/scenes/reveil';
 import { recall, remember } from '../src/simulation/regles/memoire';
 import { contextOf, wait } from './aides-l3';
+import { standUp } from '../src/simulation/briques/postures';
 import { isLying, lieDown } from './aides-prologue';
 import { AUBRUNE, aubruneContent, both, PLAYERS, quietAubrune, stepHeld } from './aides-scenes';
 import { ACT_3, aubruneAt, openStep } from './aides-suites-aubrune';
@@ -42,6 +44,8 @@ function phase(sim: Sim): string | null {
 /** Un matin: il descend, puis repart avant que sa rame s'en aille. */
 function morning(sim: Sim, which: string): void {
   live(sim, 335);
+  // Le temps que les plannings soient relus.
+  wait(sim, 3);
   expect(recall(sim.world, EN_GARE)?.v, `${which}: en gare`).toBe(true);
   expect(anatole(sim), `${which}: descendu`).not.toBe('away');
   live(sim, 341.5);
@@ -63,20 +67,54 @@ describe('l’autorail, matin après matin (BA02)', () => {
     morning(sim, 'second matin');
   });
 
-  it('réveil à 5 h deux matins de suite: il repart chaque fois', () => {
-    const sim = quietAubrune(content, 300, 3, ['depart.fait']);
+  it('couchés, levés à 6 h, puis la nuit entière debout: il repart ce matin-là aussi', () => {
+    const sim = quietAubrune(content, 21 * 60, 3, ['depart.fait']);
+    const { day } = sim.world.common;
+    for (const p of PLAYERS) {
+      sim.world.players[p].needs.sleep = 40;
+      lieDown(sim, p, `lit-pension-${String(p + 1)}`);
+      wait(sim, 0.5);
+    }
+    expect(Math.floor(sim.world.minutes), 'levés à l’aube').toBe(360);
+    expect(sim.world.common.day).toBe(day + 1);
+    for (const p of PLAYERS) standUp(contextOf(sim), p);
+    wait(sim, 0.5);
+    for (const p of PLAYERS) expect(isLying(sim, p)).toBe(false);
     both(sim, 'quai');
-    morning(sim, 'premier matin');
-    live(sim, 370);
-    // Couchés le soir, levés à 5 h: même jour de jeu.
-    sim.world.minutes = 1290;
-    stepHeld(sim, []);
-    sim.world.minutes = 300;
-    morning(sim, 'second matin');
+    live(sim, 1200);
+    morning(sim, 'après la veille');
+    live(sim, 350);
+    expect(recall(sim.world, EN_GARE)?.v).toBe(false);
   });
 
-  // Le cas ordinaire de l'histoire: une étape attend le train, personne ne règle le réveil au lit,
-  // il sonne d'office à 5 h. Le lendemain, pareil.
+  // La marque de l'occurrence (`monde/index.ts`), sans l'aide des données: celle du départ peut
+  // porter déjà le jour courant (parties d'avant, quand sa plage passait l'aube).
+  it('une marque en avance d’un jour n’empêche pas un départ vécu', () => {
+    const sim = quietAubrune(content, 300, 3, ['depart.fait']);
+    both(sim, 'quai');
+    remember(contextOf(sim), `agenda.${AUBRUNE}.depart-de-l-autorail`, 3, 'duo');
+    morning(sim, 'marqué d’avance');
+  });
+
+  it('un événement qui passe l’aube garde la marque du jour où il a commencé', () => {
+    const sim = aubruneAt(content, {});
+    openStep(sim, 'aubrune.acte3.depart');
+    const mark = (): unknown => recall(sim.world, `agenda.${AUBRUNE}.autorail-du-depart`)?.v;
+    sim.world.common.day = 5;
+    sim.world.minutes = 330;
+    wait(sim, 0.2);
+    expect(mark()).toBe(5);
+    live(sim, 370, true);
+    expect(sim.world.common.day).toBe(6);
+    expect(mark(), 'six heures passées').toBe(5);
+    const event = content.time.events[AUBRUNE]?.find((e) => e.id === 'autorail-du-depart');
+    if (event === undefined) throw new Error('autorail-du-depart');
+    expect(occurrenceDay(content, event, 6, 370)).toBe(5);
+    expect(occurrenceDay(content, event, 6, 320)).toBe(6);
+  });
+
+  // La sonnerie d'office de 5 h, deux matins de suite. État forcé: en jeu, l'étape du départ (qui
+  // fait sonner) finit quand l'autorail quotidien entre en service.
   it('couchés sans répondre, sonnerie d’office, deux matins de suite: l’autorail part avec Anatole', () => {
     const steps =
       content.places[AUBRUNE]?.quests[ACT_3]?.chapters.flatMap((c) => c.steps.map((s) => s.id)) ??
@@ -97,7 +135,8 @@ describe('l’autorail, matin après matin (BA02)', () => {
       // La nuit passe au lit, à son pas, jusqu'à la sonnerie.
       sim.world.minutes = 296;
       const rung = wait(sim, 9).filter((e) => e.type === 'alarm_set');
-      expect(rung, which).toMatchObject(PLAYERS.map((player) => ({ player, answer: 'rings' })));
+      // Les deux au lit: un seul avis pour eux deux (BF04).
+      expect(rung, which).toMatchObject([{ answer: 'both' }]);
       for (const p of PLAYERS) expect(isLying(sim, p), `${which}: levés`).toBe(false);
       expect(sim.world.common.day, which).toBe(day);
       expect(sim.world.minutes).toBeGreaterThanOrEqual(300);

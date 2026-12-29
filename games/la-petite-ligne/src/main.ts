@@ -5,6 +5,7 @@
  */
 import { connect } from '@duo/sdk';
 import manifest from '../duo-game.json';
+import './plateforme/licences';
 import { loadContent } from './donnees/contenu';
 import { loadMap } from './donnees/carte';
 import { MAP_FILES } from './donnees/cartes-fichiers';
