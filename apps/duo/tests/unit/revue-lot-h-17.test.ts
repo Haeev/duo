@@ -27,7 +27,7 @@ import {
   withRetries,
   writeFileSafe,
 } from '../../src/main/data/safe-write';
-import { scanGames, type Catalog } from '../../src/main/games/catalog';
+import { scanGames, type Catalog, type GameEntry } from '../../src/main/games/catalog';
 import { GameInstaller } from '../../src/main/games/installer';
 import { GameShelf } from '../../src/main/games/shelf';
 import { GameUpdater, type UpdaterDeps } from '../../src/main/games/updater';
@@ -269,6 +269,81 @@ describe('SF02: jeu vraiment abîmé', () => {
       shelf.stop();
     });
 
+  it('pointeur illisible: la version présente à côté sert de plancher', async () => {
+    const { games, installer } = await installed();
+    await writeFile(path.join(games, ID, 'current.json'), '{');
+    const fresh = new GameInstaller({
+      gamesDir: games,
+      trustedKeys: [KEY],
+      effectiveVersion: () => null,
+    });
+    expect(await fresh.install({ archive: archiveOf('1.0.0'), move: false })).toMatchObject({
+      ok: false,
+      reason: 'not-newer',
+      version: '1.1.0',
+    });
+    expect(await installer.install({ archive: archiveOf('1.1.0'), move: false })).toMatchObject({
+      ok: true,
+    });
+  });
+
+  it('abîmé, mais servi aussi récent par le jeu embarqué: rien à réparer ni à dire', async () => {
+    const { games, served } = await installed();
+    const bundled = path.join(await tempDir('ressources'), 'games');
+    await cp(served, path.join(bundled, ID), { recursive: true });
+    await writeFile(path.join(served, 'duo-game.json'), '');
+    const roots = [
+      { source: 'installed', dir: games },
+      { source: 'bundled', dir: bundled },
+    ] as const;
+    const catalog = await scanGames(roots);
+    expect(catalog.games.map((game) => game.source)).toEqual(['bundled']);
+    expect(catalog.broken).toBeUndefined();
+    const manifest = path.join(bundled, ID, 'duo-game.json');
+    const content = JSON.parse(await readFile(manifest, 'utf8')) as Record<string, unknown>;
+    await writeFile(manifest, JSON.stringify({ ...content, version: '1.0.0' }));
+    expect((await scanGames(roots)).broken).toEqual([ID]);
+  });
+
+  it('salon ouvert pendant la réparation: la bibliothèque ne change pas sous les joueurs', async () => {
+    let idle = true;
+    let spoilt = true;
+    let shows = 0;
+    const repaired: string[] = [];
+    const shelf = new GameShelf({
+      scan: () =>
+        Promise.resolve({
+          games: [],
+          problems: [],
+          held: [],
+          ...(spoilt ? { broken: ['un', 'deux'] } : {}),
+        }),
+      show: () => {
+        shows += 1;
+        return Promise.resolve();
+      },
+      idle: () => idle,
+      repair: (id) => {
+        repaired.push(id);
+        idle = false;
+        spoilt = false;
+        return Promise.resolve(true);
+      },
+      broken: () => undefined,
+      journal: quiet,
+      delayMs: 5,
+    });
+    await shelf.refresh();
+    shelf.start();
+    await pause(80);
+    expect([repaired, shows]).toEqual([['un'], 2]);
+    idle = true;
+    await vi.waitFor(() => {
+      expect(shows).toBe(3);
+    });
+    shelf.stop();
+  });
+
   it('jamais une version plus ancienne, même abîmé', async () => {
     const { served, shelf, installer } = await installed();
     await writeFile(path.join(served, 'duo-game.json'), '');
@@ -351,6 +426,36 @@ describe('SF02: jeu vraiment abîmé', () => {
 });
 
 describe('lancement', () => {
+  it('première lecture trop lente pour l’échéance: la bibliothèque se remplit dès l’ouverture', async () => {
+    const game = { manifest: { id: 'jeu', version: '1.0.0' } } as unknown as GameEntry;
+    let reads = 0;
+    const shown: number[] = [];
+    const shelf = new GameShelf({
+      scan: async () => {
+        reads += 1;
+        if (reads === 1) await pause(60);
+        return { games: [game], problems: [], held: [] };
+      },
+      show: (catalog) => {
+        shown.push(catalog.games.length);
+        return Promise.resolve();
+      },
+      idle: () => true,
+      broken: () => undefined,
+      journal: quiet,
+    });
+    expect((await shelf.first(20)).games).toEqual([]);
+    // Rien ne se retélécharge tant que l'on ne sait pas ce qui est là.
+    expect(shelf.isHeld('jeu')).toBe(true);
+    await pause(100);
+    shelf.start();
+    await vi.waitFor(() => {
+      expect(shown).toEqual([1]);
+    });
+    expect(shelf.isHeld('jeu')).toBe(false);
+    shelf.stop();
+  });
+
   it('petite fenêtre fermée à la croix: un second double-clic la remontre', () => {
     vi.useFakeTimers();
     let visible = false;

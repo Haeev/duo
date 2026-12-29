@@ -148,6 +148,9 @@ function answered<T>(work: Promise<T>, ms: number): Promise<T> {
   });
 }
 
+/** Dernière lecture avant de tenir le fichier pour perdu. */
+const LAST_READ_MS = 500;
+
 /** Copies gardées à part, clés comprises: les plus récentes. */
 const MAX_ASIDE = 3;
 
@@ -214,16 +217,35 @@ export function createFileStore(filePath: string, options: FileStoreOptions = {}
   const { heldMs = HELD_MS } = options;
   /** Lectures sans réponse: une seule par fichier, sinon elles prendraient tous les fils du disque. */
   const reading = new Map<string, Promise<string>>();
+  /** Lectures que plus personne n'attendait quand elles ont répondu: la relecture suivante les prend. */
+  const given = new Set<string>();
+  const answers = new Map<string, string>();
   const read: ReadText = (file) => {
+    const late = answers.get(file);
+    if (late !== undefined) {
+      answers.delete(file);
+      return Promise.resolve(late);
+    }
     const known = reading.get(file);
     if (known !== undefined) return known;
     const work = (options.read ?? readText)(file);
     reading.set(file, work);
-    const done = (): void => {
-      reading.delete(file);
-    };
-    work.then(done, done);
+    work.then(
+      (text) => {
+        reading.delete(file);
+        if (given.delete(file)) answers.set(file, text);
+      },
+      () => {
+        reading.delete(file);
+        given.delete(file);
+      },
+    );
     return work;
+  };
+  const readFrom = async (file: string, patienceMs: number): ReturnType<typeof readMemory> => {
+    const found = await readMemory(file, read, patienceMs);
+    if (found === 'held' && reading.has(file)) given.add(file);
+    return found;
   };
   const backup = `${filePath}.bak`;
   /** Présent: le lancement d'avant n'a jamais pu lire le fichier, de toute la soirée. */
@@ -234,6 +256,7 @@ export function createFileStore(filePath: string, options: FileStoreOptions = {}
   let place: 'sound' | 'spoilt' | 'held' = 'sound';
   /** Illisible pour la deuxième fois de suite. */
   let givenUp = false;
+  let asideDone = false;
   let onDisk: Found | null = null;
   let copy: 'unread' | 'held' | 'sound' | 'none' = 'unread';
   let copyKeys: readonly string[] = [];
@@ -260,7 +283,7 @@ export function createFileStore(filePath: string, options: FileStoreOptions = {}
   };
 
   const readAgain = async (patienceMs: number): Promise<void> => {
-    const main = await readMemory(filePath, read, patienceMs);
+    const main = await readFrom(filePath, patienceMs);
     if (main === 'held') return;
     place = main === 'damaged' ? 'spoilt' : 'sound';
     givenUp = false;
@@ -272,7 +295,7 @@ export function createFileStore(filePath: string, options: FileStoreOptions = {}
   };
 
   const readCopy = async (patienceMs: number): Promise<LinkMemory | null> => {
-    const saved = await readMemory(backup, read, patienceMs);
+    const saved = await readFrom(backup, patienceMs);
     if (typeof saved === 'object') {
       copy = 'sound';
       copyKeys = keysOf(saved.memory.pairings);
@@ -300,7 +323,7 @@ export function createFileStore(filePath: string, options: FileStoreOptions = {}
     }
   };
 
-  /** Gardé à part, sous un nom libre: jamais effacé, même illisible (on le déplace alors). */
+  /** Gardé à part, même illisible (on le déplace alors); trois copies au plus. */
   const setAside = async (): Promise<void> => {
     const names = Array.from({ length: MAX_ASIDE }, (_, rank) =>
       rank === 0 ? `${filePath}.abime` : `${filePath}.abime-${String(rank + 1)}`,
@@ -328,7 +351,7 @@ export function createFileStore(filePath: string, options: FileStoreOptions = {}
 
   const write = async (latest: LinkMemory): Promise<void> => {
     // Libéré depuis, il n'est pas perdu: une dernière lecture avant de le mettre de côté.
-    if (place === 'held') await readAgain(givenUp ? 0 : heldMs);
+    if (place === 'held') await readAgain(givenUp ? LAST_READ_MS : heldMs);
     if (place === 'held' && givenUp) place = 'spoilt';
     if (place === 'held') throw new Error('reseau.json tenu par un autre programme');
     if (copy === 'unread' || copy === 'held') await readCopyAgain(BACKUP_HELD_MS);
@@ -351,11 +374,16 @@ export function createFileStore(filePath: string, options: FileStoreOptions = {}
     } else {
       await mkdir(path.dirname(filePath), { recursive: true });
       // Copié et non déplacé: si l'écriture échoue, le lancement suivant le trouve encore abîmé.
-      if (place === 'spoilt') await setAside();
+      // Une fois par lancement: une écriture qui échoue ensuite ne chasse pas les copies d'autres soirs.
+      if (place === 'spoilt' && !asideDone) {
+        await setAside();
+        asideDone = true;
+      }
       const before = onDisk !== null && current(keysOf(onDisk.memory.pairings)) ? onDisk : null;
       // La copie ne vaut que comme secours: tenue, elle n'empêche pas d'écrire la vraie clé.
       if (before !== null) failure = await writeCopy(before.text, keysOf(before.memory.pairings));
       await writeDurable(filePath, text, heldMs);
+      answers.delete(filePath);
       place = 'sound';
       if (givenUp) {
         givenUp = false;
@@ -375,7 +403,7 @@ export function createFileStore(filePath: string, options: FileStoreOptions = {}
     damaged: () => damaged,
     load: () =>
       queue(async () => {
-        const main = await readMemory(filePath, read, heldMs);
+        const main = await readFrom(filePath, heldMs);
         if (typeof main === 'object') {
           onDisk = main;
           damaged = main.lost;

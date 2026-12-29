@@ -446,6 +446,8 @@ export type ToastKind =
   | 'memory-remade'
   /** Ce fichier est tenu ou muet depuis le lancement. */
   | 'memory-held'
+  /** « Rejoindre » pendant que l'hôte ne répond pas. */
+  | 'join-late'
   | 'back'
   | 'stopped-match'
   | 'quit-duo';

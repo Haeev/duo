@@ -6,7 +6,7 @@ import { readdir, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { compareVersions } from '@duo/paquet';
 import { isAbsent, patiently, sharedPatience } from '../data/safe-write';
-import { InvalidPointer, readCurrentPointer } from './installer';
+import { InvalidPointer, presentVersion, readCurrentPointer } from './installer';
 import { bridgeCovers, checkManifest, type GameManifest } from './manifest';
 
 export type GameSource = 'extra' | 'dev' | 'installed' | 'bundled';
@@ -212,5 +212,22 @@ export async function scanGames(
       }
     }
   }
-  return { games: [...games.values()], problems, held, ...(broken.length > 0 ? { broken } : {}) };
+  const missing: string[] = [];
+  for (const folder of broken) {
+    // Une autre source sert ce jeu, aussi récent: rien ne manque aux joueurs.
+    const served = games.get(folder);
+    const dir = roots.find((root) => root.source === 'installed')?.dir ?? '';
+    const present = served === undefined ? null : await presentVersion(path.join(dir, folder));
+    if (
+      served === undefined ||
+      (present !== null && compareVersions(served.manifest.version, present) < 0)
+    )
+      missing.push(folder);
+  }
+  return {
+    games: [...games.values()],
+    problems,
+    held,
+    ...(missing.length > 0 ? { broken: missing } : {}),
+  };
 }

@@ -157,11 +157,10 @@ describe('fichier muet: aucune réponse du disque', () => {
     const file = await folder();
     let calls = 0;
     let answer: (text: string) => void = () => undefined;
-    let sound = false;
     const store = createFileStore(file, {
       heldMs: 60,
       read: (name) => {
-        if (sound || name !== file) return readFile(name, 'utf8');
+        if (name !== file) return readFile(name, 'utf8');
         calls += 1;
         return new Promise((resolve) => {
           answer = resolve;
@@ -173,10 +172,11 @@ describe('fichier muet: aucune réponse du disque', () => {
     for (let turn = 0; turn < 3; turn += 1) await store.recover?.();
     expect(calls).toBe(1);
     await writeFile(file, JSON.stringify({ format: 1, ...memory }));
-    sound = true;
-    answer('');
+    answer(JSON.stringify({ format: 1, ...memory }));
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    // La réponse arrivée entre deux relectures n'est pas perdue.
     expect((await store.recover?.())?.pairings).toEqual(memory.pairings);
-    expect(store.held?.()).toBe(false);
+    expect([store.held?.(), calls]).toEqual([false, 1]);
   });
 
   it('dix secondes sans pouvoir lire: l’avis part une fois, puis se retire', async () => {
@@ -222,6 +222,25 @@ describe('fichier muet: aucune réponse du disque', () => {
 });
 
 describe('SF07: copies gardées à part', () => {
+  it('écriture impossible, retentée: une seule copie de ce soir, les autres soirs restent', async () => {
+    const file = await folder();
+    for (const text of ['lundi', 'mardi']) {
+      await writeFile(file, text);
+      const store = createFileStore(file);
+      await store.load();
+      await store.save(EMPTY);
+    }
+    await writeFile(file, 'mercredi');
+    await mkdir(`${file}.tmp`);
+    const store = createFileStore(file, { heldMs: 60 });
+    await store.load();
+    for (let turn = 0; turn < 3; turn += 1) await expect(store.save(memory)).rejects.toThrow();
+    const texts = await Promise.all(
+      ['', '-2', '-3'].map((rank) => readFile(`${file}.abime${rank}`, 'utf8')),
+    );
+    expect(texts).toEqual(['lundi', 'mardi', 'mercredi']);
+  });
+
   it('trois au plus, les plus récentes', async () => {
     const file = await folder();
     for (const text of ['un', 'deux', 'trois', 'quatre', 'cinq']) {

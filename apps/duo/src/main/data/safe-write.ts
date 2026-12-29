@@ -163,6 +163,18 @@ export function abandon(work: Promise<unknown>): void {
   work.then(done, done);
 }
 
+/** Compte `work` parmi les travaux abandonnés s'il n'a pas répondu au bout de `ms`. */
+export function watch<T>(work: Promise<T>, ms = RETRY_WINDOW_MS): Promise<T> {
+  const timer = setTimeout(() => {
+    abandon(work);
+  }, ms);
+  const done = (): void => {
+    clearTimeout(timer);
+  };
+  work.then(done, done);
+  return work;
+}
+
 /** Le système retient peut-être encore le processus: une sortie ordinaire ne finirait pas. */
 export function hasAbandonedWork(): boolean {
   return abandoned.size > 0;

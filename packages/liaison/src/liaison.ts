@@ -64,6 +64,8 @@ export interface LiaisonOptions {
   readonly setup?: 'done' | 'in-progress';
   /** La mémoire, illisible deux lancements de suite, a été gardée à part et refaite. */
   readonly onMemoryRemade?: () => void;
+  /** Travail du disque que l'arrêt n'attend plus: il retient peut-être encore le processus. */
+  readonly onAbandoned?: (work: Promise<unknown>) => void;
   /** La mémoire ne se lit toujours pas, quelques secondes après le lancement; puis elle se lit. */
   readonly onMemoryHeld?: (held: boolean) => void;
   /** Ce Duo a déjà des données d'un duo (sauvegardes): sans clé connue, la suite demande un code. */
@@ -601,7 +603,16 @@ export function createLiaison(options: LiaisonOptions): Liaison {
         persist();
         return written;
       });
-      await Promise.race([settled, new Promise((resolve) => setTimeout(resolve, STOP_WRITE_MS))]);
+      const late = Symbol('trop tard');
+      const end = await Promise.race([
+        settled,
+        new Promise<symbol>((resolve) =>
+          setTimeout(() => {
+            resolve(late);
+          }, STOP_WRITE_MS),
+        ),
+      ]);
+      if (end === late) options.onAbandoned?.(settled);
       log('arrete', {});
     },
     saveMemory: async () => {

@@ -20,6 +20,7 @@ import {
 } from '@duo/liaison';
 import { DuoDataMessageSchema } from '../data/duo-data-wire';
 import { ProfileSchema } from '../data/store';
+import { abandon, readText, watch } from '../data/safe-write';
 import type { Journal, LogLevel } from '../journal';
 import type { Profile } from '../../shared/state';
 import type {
@@ -194,7 +195,9 @@ export class NetworkLiaison implements Liaison {
     const { options } = this;
     const store =
       options.store ??
-      (options.storePath === undefined ? createMemoryStore() : createFileStore(options.storePath));
+      (options.storePath === undefined
+        ? createMemoryStore()
+        : createFileStore(options.storePath, { read: (file) => watch(readText(file)) }));
     const link = createLiaison({
       identity: {
         machine: identity.machineId,
@@ -215,6 +218,7 @@ export class NetworkLiaison implements Liaison {
       ...(options.partnerExpected === undefined
         ? {}
         : { partnerExpected: options.partnerExpected }),
+      onAbandoned: abandon,
       onMemoryRemade: () => {
         this.remadeListener();
       },
@@ -335,17 +339,19 @@ export class NetworkLiaison implements Liaison {
     this.applyOwn({ type: 'select-save', saveChoice: choice, save, picked });
   }
 
-  joinSalon(): void {
+  joinSalon(): boolean {
     const salon = this.peerSession?.salon;
-    if (salon === undefined || salon === null || salon.guestJoined || this.peer === null) return;
+    if (salon === undefined || salon === null || salon.guestJoined || this.peer === null)
+      return true;
     // Deux salons ouverts: rejoindre celui de l'autre ferme le sien (UX 2.3).
     // L'hôte ne répond plus: la demande partirait à son retour, quand personne ne l'attend.
-    if (this.partnerLink !== 'connected') return;
+    if (this.partnerLink !== 'connected') return false;
     if (this.own.salon !== null) this.applyOwn({ type: 'close' });
     this.leftHere = false;
     this.leaveAsked = false;
     this.joinAsked = true;
     this.sendIntent({ type: 'join' });
+    return true;
   }
 
   leaveSalon(): void {

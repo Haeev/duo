@@ -9,7 +9,7 @@
 //   5. archive gardée en `games/<id>/<version>.duogame` (copie vers l'autre
 //      machine), anciennes versions supprimées.
 // L'appelant garantit qu'aucun salon ni aucune partie n'utilise le jeu.
-import { copyFile, mkdir, readFile, readdir, rename, rm } from 'node:fs/promises';
+import { copyFile, mkdir, open, readFile, readdir, rename, rm } from 'node:fs/promises';
 import path from 'node:path';
 import * as v from 'valibot';
 import {
@@ -34,6 +34,20 @@ export const CurrentPointerSchema = v.object({
   sha256: v.nullable(Sha256Schema),
 });
 export type CurrentPointer = v.InferOutput<typeof CurrentPointerSchema>;
+
+/** Plus haute version présente à côté du pointeur: dossier ou archive. */
+export async function presentVersion(gameDir: string, patienceMs = 0): Promise<string | null> {
+  const names = await patiently(`dossier ${gameDir}`, () => readdir(gameDir), patienceMs).catch(
+    (): string[] => [],
+  );
+  const versions = names
+    .map((name) =>
+      name.endsWith(PACKAGE_EXTENSION) ? name.slice(0, -PACKAGE_EXTENSION.length) : name,
+    )
+    .filter((name) => v.is(SemverSchema, name))
+    .sort(compareVersions);
+  return versions.at(-1) ?? null;
+}
 
 /** Pointeur présent, et qui ne désigne rien: le jeu est là, abîmé. */
 export class InvalidPointer extends Error {}
@@ -122,6 +136,15 @@ function message(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
+async function firstByte(file: string): Promise<void> {
+  const handle = await open(file, 'r');
+  try {
+    await handle.read(Buffer.alloc(1), 0, 1, 0);
+  } finally {
+    await handle.close();
+  }
+}
+
 const fullManifestCheck = (
   raw: unknown,
 ): { ok: true } | { ok: false; problems: readonly string[] } => {
@@ -163,7 +186,7 @@ export class GameInstaller {
       return { ok: false, reason: 'unsupported', name: manifest.name, sdk: manifest.sdk };
     }
     // Abîmé, il se remplace par la même version; jamais par une plus ancienne.
-    const broken = this.deps.isBroken?.(id) === true;
+    let broken = this.deps.isBroken?.(id) === true;
     let installed: string | null;
     try {
       installed = (await readCurrentPointer(path.join(this.deps.gamesDir, id)))?.version ?? null;
@@ -172,7 +195,8 @@ export class GameInstaller {
       // depuis plusieurs essais, le jeu ne reviendra qu'en se réinstallant.
       if (!(error instanceof InvalidPointer) && !broken)
         return { ok: false, reason: 'io', detail: message(error) };
-      installed = null;
+      broken = true;
+      installed = await presentVersion(path.join(this.deps.gamesDir, id));
     }
     const known = this.deps.effectiveVersion(id);
     const previous =
@@ -264,8 +288,15 @@ export class GameInstaller {
       .sort(compareVersions)
       .reverse();
     for (const version of versions) {
+      const archive = path.join(gameDir, `${version}${PACKAGE_EXTENSION}`);
+      // Muette, elle bloquerait la file des installations.
+      const answers = await patiently(`archive ${archive}`, () => firstByte(archive), 0).then(
+        () => true,
+        () => false,
+      );
+      if (!answers) continue;
       const outcome = await this.install({
-        archive: path.join(gameDir, `${version}${PACKAGE_EXTENSION}`),
+        archive,
         move: false,
         expected: { id, version },
       });

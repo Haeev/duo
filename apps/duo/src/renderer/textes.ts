@@ -966,6 +966,8 @@ export function toastText(kind: ToastKind, name: string, save?: string | null): 
       return fr`Le changement de sauvegarde n'a pas pu s'enregistrer. Vous gardez la même partie : essaie encore.`;
     case 'saved-late':
       return fr`Finalement, la fin de la partie est bien enregistrée.`;
+    case 'join-late':
+      return fr`${name} ne répond pas en ce moment. Réessaie dans un instant.`;
     case 'back':
       return `${name} est de retour.`;
     case 'stopped-match':

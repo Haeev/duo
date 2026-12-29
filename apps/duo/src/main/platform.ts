@@ -775,6 +775,7 @@ export class Platform {
       const timer = setTimeout(() => {
         this.deps.journal.write('error', 'platform', 'closing-abandoned', { limitMs });
         // Le marqueur de partie en cours et l'autre machine rendront ce qui n'a pas pu s'écrire.
+        abandon(closing);
         this.closed = true;
         resolve();
       }, limitMs);
@@ -1031,8 +1032,9 @@ export class Platform {
         if (gameId !== undefined && this.blockedByUpdate(gameId)) {
           return { ok: false, error: 'mise à jour du jeu en cours' };
         }
-        liaison.joinSalon();
-        return { ok: true };
+        if (liaison.joinSalon()) return { ok: true };
+        this.toast('join-late');
+        return { ok: false, error: 'hôte injoignable' };
       }
       case 'salon:leave':
         liaison.leaveSalon();

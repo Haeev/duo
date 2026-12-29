@@ -26,6 +26,8 @@ export interface ShelfDeps {
 export class GameShelf {
   private held = new Set<string>();
   private spoilt = new Set<string>();
+  /** Le lancement n'a pas attendu la première lecture: rien n'est encore montré. */
+  private late = false;
   /** Abîmés dont la réparation a déjà été tentée. */
   private readonly mended = new Set<string>();
   private timer: ReturnType<typeof setTimeout> | null = null;
@@ -50,19 +52,20 @@ export class GameShelf {
   }
 
   private mayBeHeld(id: string): boolean {
-    return this.held.has(id) || this.held.has('*');
+    return this.late || this.held.has(id) || this.held.has('*');
   }
 
   /** La plateforme est là: les relectures peuvent lui parler. */
   start(): void {
     this.started = true;
-    if (this.held.size > 0 || this.toMend().length > 0) this.later();
+    if (this.late) this.later(0);
+    else if (this.held.size > 0 || this.toMend().length > 0) this.later();
   }
 
   /** Au lancement: sans réponse dans ce délai, la bibliothèque s'ouvre vide et se relit ensuite. */
   async first(limitMs: number): Promise<Catalog> {
     const catalog = await within(this.read(), limitMs).catch((): Catalog => {
-      this.held = new Set(['*']);
+      this.late = true;
       this.deps.journal.write('warn', 'games', 'game-files-held', { games: ['*'] });
       return { games: [], problems: [], held: ['*'] };
     });
@@ -111,6 +114,7 @@ export class GameShelf {
       this.later();
       return;
     }
+    this.late = false;
     await this.publish(catalog);
     await this.mend();
   }
@@ -128,10 +132,19 @@ export class GameShelf {
     let repaired = false;
     let lost = false;
     for (const id of ids) {
+      // Un salon a pu s'ouvrir: le reste attend que Duo soit de nouveau au repos.
+      if (!this.deps.idle()) {
+        this.later();
+        return;
+      }
       this.mended.add(id);
       const done = id !== '*' && (await this.deps.repair?.(id)) === true;
       if (done) repaired = true;
       else lost = true;
+    }
+    if (repaired && !this.deps.idle()) {
+      this.later();
+      return;
     }
     if (repaired) await this.refresh();
     if (lost) this.deps.broken();
@@ -143,7 +156,7 @@ export class GameShelf {
     this.timer = null;
   }
 
-  private later(): void {
+  private later(delayMs = this.delay): void {
     if (this.timer !== null) clearTimeout(this.timer);
     if (this.stopped) return;
     this.timer = setTimeout(() => {
@@ -159,6 +172,6 @@ export class GameShelf {
         });
         this.later();
       });
-    }, this.delay);
+    }, delayMs);
   }
 }

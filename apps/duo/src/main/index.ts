@@ -53,6 +53,7 @@ import { AppWindow } from './window';
 const APP_USER_MODEL_ID = 'io.github.haeev.duo';
 const GAME_PARTITION = 'duo-jeux';
 const STEP_MIN_MS = 500;
+const NOTEBOOK_MS = 3000;
 
 const options = parseCommandLine(process.argv, process.cwd());
 if (options.dataDir !== null) {
@@ -258,13 +259,6 @@ async function start(shown: () => void): Promise<void> {
 
   Menu.setApplicationMenu(isMac ? buildApplicationMenu() : null);
 
-  const notebook = await within(
-    createNotebookStore({
-      ...notebookRoot(),
-      settingsFile: path.join(userData, 'carnet-de-seance.json'),
-    }),
-    left(),
-  );
   const notebookDetails = (): Record<string, unknown> => ({
     duo: app.getVersion(),
     electron: process.versions.electron,
@@ -283,6 +277,17 @@ async function start(shown: () => void): Promise<void> {
   }
   for (const file of loaded.recovered) journal.write('warn', 'data', 'file-recovered', { file });
 
+  // Après l'indispensable, et sans le retenir: le dossier Documents est parfois sur un réseau.
+  const notebook = await within(
+    createNotebookStore({
+      ...notebookRoot(),
+      settingsFile: path.join(userData, 'carnet-de-seance.json'),
+    }),
+    Math.min(NOTEBOOK_MS, left()),
+  ).catch((error: unknown) => {
+    journal.write('warn', 'app', 'notebook-unavailable', { message: String(error) });
+    return null;
+  });
   let gameRootById = new Map<string, string>();
   const loadCatalog = async (): Promise<Catalog> => {
     const scanned = await scanGames(gameRoots());
@@ -598,8 +603,7 @@ async function start(shown: () => void): Promise<void> {
       events: platform.gameEvents,
       isMac,
       devTools,
-      notebook,
-      notebookDetails,
+      ...(notebook === null ? {} : { notebook, notebookDetails }),
     });
     platform.attachGameHost(gameHost);
     platform.attachWindow(created);

@@ -100,7 +100,8 @@ export interface Liaison {
   /** `picked`: geste de l'hôte, dit à l'autre joueur. */
   selectSave(choice: SalonGame['saveChoice'], save: SalonGame['save'], picked?: boolean): void;
   /** Rejoint le salon de l'autre (vaut « C'est parti »). */
-  joinSalon(): void;
+  /** Faux si l'hôte ne répond pas en ce moment: rien n'est demandé. */
+  joinSalon(): boolean;
   leaveSalon(): void;
   setReady(ready: boolean): void;
 
