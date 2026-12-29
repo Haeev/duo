@@ -123,7 +123,7 @@ export function atGesture(
  * Ce joueur est-il encore là où la scène l'a pris ? Le final part à 25 m de la barrière: un couple
  * devant sa maison lit la consigne, il n'est pas parti.
  */
-function whereItBegan(look: Place, def: SceneDef, player: PlayerIndex): boolean {
+export function whereItBegan(look: Place, def: SceneDef, player: PlayerIndex): boolean {
   const places = (def.trigger?.when ?? []).flatMap((c) =>
     c.type === 'reach'
       ? [
