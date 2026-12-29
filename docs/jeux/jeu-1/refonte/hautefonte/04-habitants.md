@@ -88,7 +88,7 @@ Habitants secondaires: Philomène Rousselot (19, apprentie du Bazar), Hippolyte 
 **5. Léonce Bardet, 56 ans, patron de la brasserie du Terminus** (`gare-brasserie`).
 - **Caractère.** Tonnant, généreux, ancien chauffeur de locomotive passé aux fourneaux. Hurle ses ordres en vieux français de cuisine et pleure à l'oignon. Il engage toujours deux serveurs de trop.
 - **Répliques types.** « Ça sort ! Ça sort, ça sort, ça sort ! ... Oui, ça sort. » / « Mon sandre est meilleur que votre histoire. Mais votre histoire est belle. » / « Chez moi, tout le monde monte et personne ne descend. On dirait un train qui ne bouge pas. »
-- **Journée.** 6 h marché aux Halles; 7 h ouvre; 9 h à 11 h 30 préparation; 12 h à 14 h coup de feu (**Midi pile**); 14 h à 18 h cuisine tranquille; 19 h à 21 h service du soir (semaine); 22 h ferme; dimanche: messe de la gare (il n'y va pas, il y livre).
+- **Journée.** 6 h marché aux Halles; 7 h ouvre; 9 h à 11 h 30 préparation; 12 h à 14 h coup de feu (**Midi pile**); 14 h à 18 h cuisine tranquille; 19 h à 21 h service du soir (semaine); 23 h ferme; dimanche: messe de la gare (il n'y va pas, il y livre).
 - **Adore:** le sandre; aime: tarte aux pommes, œuf roux; déteste: une assiette qui revient en cuisine.
 - **Secret.** (2 cœurs) Il ne sait pas lire les recettes: il les connaît par cœur. (4 cœurs) Chaque nuit il laisse sur la table du fond un couvert et une assiette: « Pour qui arrive en retard. » La table des oubliés; l'assiette est vide chaque matin.
 - **Liens.** Hippolyte (maître d'hôtel) l'adore; Valcourt est son client le plus fidèle; Corbière déjeune à la salle Ouest, pas chez lui. **Avec Aubrune:** il connaît le Contrôleur (« un homme qui ne mange jamais et qui paie toujours »).

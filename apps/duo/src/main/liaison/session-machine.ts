@@ -16,6 +16,21 @@ export interface SalonGame {
   readonly picked?: number | undefined;
 }
 
+/** Partie que le joueur avait sous les yeux en disant « C'est parti ». */
+export interface SeenGame {
+  readonly picked: number;
+  readonly saveChoice: SalonGame['saveChoice'];
+  readonly writtenAt: number | null;
+}
+
+export function seenGame(game: SalonGame): SeenGame {
+  return {
+    picked: game.picked ?? 0,
+    saveChoice: game.saveChoice,
+    writtenAt: game.save?.writtenAt ?? null,
+  };
+}
+
 export interface SalonState {
   readonly game: SalonGame;
   readonly guestJoined: boolean;
@@ -87,7 +102,13 @@ export type SessionInput =
     }
   | { readonly type: 'join' }
   | { readonly type: 'leave' }
-  | { readonly type: 'ready'; readonly seat: Seat; readonly ready: boolean }
+  | {
+      readonly type: 'ready';
+      readonly seat: Seat;
+      readonly ready: boolean;
+      /** Absent: Duo 0.4, qui ne le dit pas. */
+      readonly seen?: SeenGame | undefined;
+    }
   | { readonly type: 'loaded'; readonly seat: Seat }
   | { readonly type: 'pause'; readonly seat: Seat }
   | { readonly type: 'resume'; readonly seat: Seat }
@@ -114,6 +135,10 @@ export interface SessionTools {
 export const EMPTY_SESSION: HostSession = { rev: 0, salon: null, match: null, lastEnd: null };
 
 const BOTH_FALSE = { host: false, guest: false } as const;
+
+function sameSeen(a: SeenGame, b: SeenGame): boolean {
+  return a.picked === b.picked && a.saveChoice === b.saveChoice && a.writtenAt === b.writtenAt;
+}
 
 function freeze(match: MatchState, now: number): MatchState {
   return { ...match, playedMs: playedUntil(match, now), playingSince: null, beatAt: undefined };
@@ -200,13 +225,14 @@ function apply(
       };
     case 'join':
       if (salon === null || salon.guestJoined) return state;
-      // Rejoindre vaut « C'est parti » (UX 2).
+      // Rejoindre vaut « C'est parti » (UX 2), sauf pour une partie que l'hôte a choisie avant: elle
+      // n'est pas celle que l'invité s'attend à trouver.
       return {
         ...state,
         lastEnd: null,
         salon: withSalonReady(
           { ...salon, guestJoined: true },
-          { host: salon.ready.host, guest: true },
+          { host: salon.ready.host, guest: (salon.game.picked ?? 0) === 0 },
           now,
         ),
       };
@@ -226,6 +252,9 @@ function apply(
       if (salon === null || match !== null) return state;
       if (input.seat === 'guest' && !salon.guestJoined) return state;
       if (salon.ready[input.seat] === input.ready) return state;
+      // Croisé sur le réseau avec un changement de partie: ce oui était pour une autre.
+      if (input.ready && input.seen !== undefined && !sameSeen(input.seen, seenGame(salon.game)))
+        return state;
       return {
         ...state,
         salon: withSalonReady(salon, { ...salon.ready, [input.seat]: input.ready }, now),

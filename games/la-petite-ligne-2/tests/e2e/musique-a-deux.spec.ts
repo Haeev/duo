@@ -25,6 +25,8 @@ const SPOTS = [
 /** Touches des quatre voies (`MUSIC.keys`), en noms Playwright. */
 const LANE_KEYS = ['a', 's', 'd', 'f'] as const;
 const ROOT = '.lpl-mus';
+/** Temps laissé à un verdict reçu par la page pour se voir sur la portée (relais, images lentes). */
+const SETTLE_MS = 1200;
 
 interface Sheet {
   readonly t: number;
@@ -58,6 +60,8 @@ async function play(
   over: () => boolean,
   hits: number[],
   inked: Map<number, string>,
+  /** Heure du dernier relevé où chaque note était à l'écran. */
+  seen = new Map<number, number>(),
 ): Promise<void> {
   await side.game().evaluate(() => {
     window.focus();
@@ -67,6 +71,7 @@ async function play(
   let prev: Sheet | null = null;
   const LEAD_MS = 25;
   while (!over()) {
+    const readAt = Date.now();
     const now = await sheetOf(side);
     if (now === null || Number.isNaN(now.cx)) {
       prev = null;
@@ -74,7 +79,11 @@ async function play(
       await side.page.waitForTimeout(80);
       continue;
     }
-    for (const n of now.notes) if (n.v !== '') inked.set(n.i, n.v);
+    for (const n of now.notes) {
+      if (n.v === '') continue;
+      inked.set(n.i, n.v);
+      seen.set(n.i, readAt);
+    }
     const speed =
       prev !== null && now.cx > prev.cx && now.t > prev.t
         ? (now.cx - prev.cx) / (now.t - prev.t)
@@ -105,13 +114,14 @@ test('musique à deux: duo sur l’estrade, chacun joue sa voix, mot de la fin c
   test.setTimeout(300_000);
   const journal = new Journal('musique-a-deux-releves.txt');
   /** Messages de musique reçus par l'invité, bruts: lus une fois l'air fini. */
-  const frames: string[] = [];
+  const frames: { readonly at: number; readonly text: string }[] = [];
   const duo = await startDuo(browser, 'musique-a-deux', {
     save: 'aubrune-musique',
     onGuestPage: (page) => {
       page.on('websocket', (ws) => {
         ws.on('framereceived', ({ payload }) => {
-          if (typeof payload === 'string' && payload.includes('music_note')) frames.push(payload);
+          if (typeof payload === 'string' && payload.includes('music_note'))
+            frames.push({ at: Date.now(), text: payload });
         });
       });
     },
@@ -156,6 +166,7 @@ test('musique à deux: duo sur l’estrade, chacun joue sa voix, mot de la fin c
     const guestHits: number[] = [];
     const hostInk = new Map<number, string>();
     const guestInk = new Map<number, string>();
+    const guestSeen = new Map<number, number>();
     let ended = false;
     const resultShown = async (): Promise<boolean> =>
       (await uiText(host, '.lpl-mus-result')) !== '' &&
@@ -168,7 +179,7 @@ test('musique à deux: duo sur l’estrade, chacun joue sa voix, mot de la fin c
     })();
     await Promise.all([
       play(host, () => ended, hostHits, hostInk),
-      play(guest, () => ended, guestHits, guestInk),
+      play(guest, () => ended, guestHits, guestInk, guestSeen),
       watcher,
     ]);
     journal.log(
@@ -193,28 +204,33 @@ test('musique à deux: duo sur l’estrade, chacun joue sa voix, mot de la fin c
     journal.log(`comptes vus de l’hôte: ${rowsHost.join(' / ')}`);
     journal.log(`comptes vus de l’invité: ${rowsGuest.join(' / ')}`);
     expect(rowsHost).toHaveLength(2);
-    // La portée tourne sa page avant qu'une correction tardive n'arrive: l'encre de l'invité se
-    // compare une fois arrivé le dernier verdict de l'hôte. Une note qu'il n'a pas reçue avant la
-    // fin de l'air est manquée pour les deux.
-    const verdicts = (): Map<number, string> => {
-      const found = new Map<number, string>();
-      for (const frame of frames)
-        for (const [, player, index, verdict = ''] of frame
+    // Les verdicts de l'hôte tels que l'invité les a reçus. Attente bornée du dernier.
+    const verdicts = (): Map<number, { readonly at: number; readonly verdict: string }> => {
+      const found = new Map<number, { at: number; verdict: string }>();
+      for (const { at, text } of frames)
+        for (const [, player, index, verdict = ''] of text
           .replaceAll('\\', '')
           .matchAll(/"music_note","player":(\d),"index":(\d+),"verdict":"(\w+)"/g))
-          if (Number(player) === g.index) found.set(Number(index), verdict);
+          if (Number(player) === g.index) found.set(Number(index), { at, verdict });
       return found;
     };
     for (let i = 0; i < 25 && !guestHits.every((n) => verdicts().has(n)); i++)
       await guest.page.waitForTimeout(200);
-    const received = verdicts();
+    // L'encre réelle de sa portée suit ces verdicts: comparée note à note, pour celles restées à
+    // l'écran assez longtemps après l'arrivée du verdict (la portée tourne sa page, et ne montre
+    // plus la correction d'une note partie avec la ligne d'avant).
+    const settled = [...verdicts()].filter(
+      ([index, { at }]) => (guestSeen.get(index) ?? 0) > at + SETTLE_MS,
+    );
+    const wrong = settled.filter(([index, { verdict }]) => guestInk.get(index) !== verdict);
+    const settledGood = settled.filter(([index]) =>
+      ['just', 'early', 'late'].includes(guestInk.get(index) ?? ''),
+    ).length;
     journal.log(
-      `verdicts reçus par l'invité: ${String(received.size)}, frappes restées sans verdict: ${String(guestHits.filter((n) => !received.has(n)).length)}`,
+      `encre de l'invité comparée au verdict reçu: ${String(settled.length)} notes, ${String(wrong.length)} différentes, ${String(settledGood)} justes ou presque`,
     );
-    expect(received.size, 'verdicts lus sur le réseau').toBeGreaterThan(5);
-    const guestSettled = new Map(
-      [...guestInk].map(([index, v]) => [index, v === '' ? v : (received.get(index) ?? 'missed')]),
-    );
+    expect(settled.length, 'assez de notes à comparer').toBeGreaterThan(10);
+    expect(wrong, 'l’encre à l’écran suit le verdict de l’hôte').toEqual([]);
     // Chaque voix a été jugée en entier: justes + presque + couacs + envolées = ses notes (le
     // jugement de l'hôte fait foi, les chiffres de chacun viennent de lui).
     const total = (row: string | undefined): number =>
@@ -240,7 +256,7 @@ test('musique à deux: duo sur l’estrade, chacun joue sa voix, mot de la fin c
       inkedGood(hostInk),
     );
     expect(good(rowsHost[1]), 'notes justes de l’invité comptées').toBeGreaterThanOrEqual(
-      inkedGood(guestSettled),
+      settledGood,
     );
     expect(total(rowsHost[0]), 'voix de l’hôte jugée en entier').toBeGreaterThan(hostHits.length);
     expect(total(rowsHost[1]), 'voix de l’invité jugée en entier').toBeGreaterThan(

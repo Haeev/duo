@@ -98,6 +98,9 @@ export function isIntentChannel(value: unknown): value is IntentChannel {
 /** Réponse d'une intention: acceptée, ou refusée avec une raison (journalisée). */
 export type IntentResult = { readonly ok: true } | { readonly ok: false; readonly error: string };
 
+/** Raison d'un geste que le disque retarde: ni fait, ni abandonné. */
+export const STILL_RUNNING = 'en route';
+
 /** Canaux internes du preload. */
 export const IPC_INTENT_PREFIX = 'duo:intent:';
 export const IPC_GET_STATE = 'duo:state:get';

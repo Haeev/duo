@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "id": "avis-du-tram",
+  "name": "Avis de la voie du tram",
+  "model": "chalk-board",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "pourquoi": "Le portail de la Ceinture reste ouvert pour la rame seulement: l'avis dit pourquoi l'on s'y arrête.",
+  "series": null,
+  "bricks": [
+    {
+      "brick": "read",
+      "verb": "Lire l'avis",
+      "title": "Voie du tram",
+      "rotation": "season",
+      "texts": [
+        "Voie réservée au tram: passage interdit à pied, en service comme en révision. Au-delà du portail: chantier Belair Promotion."
+      ]
+    }
+  ],
+  "placement": {
+    "family": "panneau"
+  }
+}

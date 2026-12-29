@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "id": "grille-anti-pietons",
+  "name": "Grille de voie",
+  "model": "track-guard-grid",
+  "size": {
+    "w": 4,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "pourquoi": "Entre les piliers du portail du tram: des lames de fer au-dessus d'une fosse. La rame passe, les piétons s'arrêtent, et la grille dit pourquoi.",
+  "series": "ville",
+  "bricks": [
+    {
+      "brick": "read",
+      "verb": "Regarder la grille",
+      "title": "Grille de voie",
+      "rotation": "season",
+      "texts": [
+        "Des lames de fer, un vide dessous, et tout juste la place d'y coincer un soulier. La rame roule dessus. À pied, on ne passe pas."
+      ]
+    }
+  ],
+  "placement": {
+    "family": "structure"
+  }
+}
