@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "caisse-a-un-euro",
+  "name": "Caisse à fouiller",
+  "model": "crate",
+  "pourquoi": "La caisse des fins de série de la mercerie, sur le trottoir: on y fouille une fois par jour, on y trouve de la ficelle, parfois mieux. Fouillée, la mercière la rentre pour la regarnir: elle ressort le lendemain.",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "metropole",
+  "bricks": [
+    {
+      "brick": "harvest",
+      "resource": "fouille-caisse-du-trottoir"
+    }
+  ],
+  "placement": {
+    "family": "appoint"
+  }
+}

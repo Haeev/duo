@@ -16,6 +16,7 @@ import { addMinutes } from '../noyau/horloge';
 import { currentBlockers } from '../noyau/obstacles';
 import type { GameSystem, SimContext } from '../noyau/systemes';
 import { ramesNow } from '../monde/trains';
+import { recall, remember } from '../regles/memoire';
 import { minutesUntil } from '../rue/lecture';
 import { earn, pay } from '../sac/argent';
 import { addItem, removeItem } from '../sac/inventaire';
@@ -26,6 +27,7 @@ import {
   networkOf,
   rideView,
   shelterPassage,
+  sightKey,
   stopOpen,
   type RideView,
 } from './lecture';
@@ -347,6 +349,16 @@ function hurryClock(sim: SimContext): void {
   });
 }
 
+/** Un détail vu par la vitre se note une fois, pour les deux. */
+function noteSight(sim: SimContext, view: RideView): void {
+  if (view.phase !== 'rolling' || view.progress < TRAMWAY.sightAt) return;
+  if (view.service.calls[view.rank]?.leg?.sight === undefined) return;
+  const key = sightKey(view.stop.id);
+  if (recall(sim.world, key) !== null) return;
+  remember(sim, key, TRAMWAY.memory.done, 'duo');
+  sim.emit({ type: 'tram_sight', line: view.line.id, stop: view.stop.id });
+}
+
 function stepRides(sim: SimContext, place: PlaceContent): void {
   const state = sim.world.places[sim.world.common.place];
   if (state?.tramway === undefined) return;
@@ -374,6 +386,7 @@ function stepRides(sim: SimContext, place: PlaceContent): void {
       setDown(sim, player, ride, view.stop.id);
       continue;
     }
+    noteSight(sim, view);
     seat(sim, place, player, ride);
   }
 }

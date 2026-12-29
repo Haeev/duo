@@ -54,7 +54,7 @@
           "by": "duo"
         }
       ],
-      "next": "l1"
+      "next": "v1"
     },
     "l1": {
       "kind": "line",
@@ -91,12 +91,57 @@
           "by": "duo"
         }
       ],
-      "next": "l3"
+      "next": "v3"
     },
     "l3": {
       "kind": "line",
       "speaker": "rosalie",
       "text": "Je vote pour celle qui tient au corps. Une mécanicienne juge la soupe au kilomètre: celle-ci me mène à Hautefonte et retour.",
+      "next": null
+    },
+    "v1": {
+      "kind": "branch",
+      "cases": [
+        {
+          "when": [
+            {
+              "type": "days_since",
+              "key": "scenes.aubrune.tous-premiers",
+              "atMost": 0
+            }
+          ],
+          "next": "l1-apres"
+        }
+      ],
+      "otherwise": "l1"
+    },
+    "v3": {
+      "kind": "branch",
+      "cases": [
+        {
+          "when": [
+            {
+              "type": "days_since",
+              "key": "scenes.aubrune.tous-premiers",
+              "atMost": 0
+            }
+          ],
+          "next": "l3-apres"
+        }
+      ],
+      "otherwise": "l3"
+    },
+    "l1-apres": {
+      "kind": "line",
+      "speaker": "rosalie",
+      "text": "Deux marmites, un palmarès, et plus une goutte au fond. Georgette est rentrée avec le chauffeur. Moi, je dors à la pension.",
+      "emote": "joy",
+      "next": null
+    },
+    "l3-apres": {
+      "kind": "line",
+      "speaker": "rosalie",
+      "text": "J'avais voté pour celle qui tient au corps. Une mécanicienne juge la soupe au kilomètre: je tiens jusqu'à Hautefonte.",
       "next": null
     }
   }

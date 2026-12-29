@@ -69,7 +69,10 @@ export const PlaceSchema = v.strictObject({
   links: v.array(IdSchema),
   /** Activités offertes ici (réponse 28: selon le lieu). */
   activities: v.array(IdSchema),
-  /** Musiques du lieu, de jour et de nuit (`assets/lieux/<id>/son/`), `null` tant qu'elles ne sont pas livrées. */
+  /**
+   * Musique du lieu, de jour et de nuit: morceaux de `audio/musique/donnees/musique.json`, joués
+   * quand aucune de ses règles ne convient; `null`: l'ambiance seule.
+   */
   music: v.nullable(v.strictObject({ day: IdSchema, night: IdSchema })),
   /** Coins de pêche du lieu (`schemas/peche.ts`). */
   fishing: v.exactOptional(v.pipe(v.array(FishingSpotSchema), v.maxLength(12))),
@@ -229,6 +232,13 @@ export const ZoneSchema = v.strictObject({
   polygon: PolygonSchema,
 });
 export type ZoneDef = v.InferOutput<typeof ZoneSchema>;
+
+/**
+ * Où la musique du lieu change sans que la zone de jeu change (la berge du bourg entend la rivière).
+ * Posée par-dessus `zones`, elle passe devant; `name`: le nom que lisent les règles de la musique.
+ */
+export const MusicZoneSchema = v.strictObject({ name: IdSchema, polygon: PolygonSchema });
+export type MusicZoneDef = v.InferOutput<typeof MusicZoneSchema>;
 
 /**
  * Verrou d'histoire: un passage fermé par un obstacle visible (`object`, `null` tant que le décor
@@ -503,6 +513,8 @@ export const MapSchema = v.strictObject({
   terrain: v.optional(TerrainSchema),
   floor: v.optional(FloorSchema),
   zones: v.optional(v.record(IdSchema, ZoneSchema)),
+  /** Dans l'ordre: la première qui contient le joueur l'emporte. */
+  musicZones: v.exactOptional(v.array(MusicZoneSchema)),
   locks: v.optional(v.record(IdSchema, LockSchema)),
   /** Graphe des chemins tiré du plan: les habitants marchent dessus (absent: A* sur la grille). */
   graph: v.optional(PathGraphSchema),

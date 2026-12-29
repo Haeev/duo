@@ -95,8 +95,6 @@ export const JingleRuleSchema = v.strictObject({
 export type JingleRule = v.InferOutput<typeof JingleRuleSchema>;
 
 export const MusicTableSchema = v.strictObject({
-  /** Lieux annoncés dont les données n'existent pas encore (le test ne les exige pas du contenu). */
-  plannedPlaces: v.array(IdSchema),
   timing: v.strictObject({
     /** Fréquence de décodage (Hz): les fichiers sont lus à cette fréquence, la mémoire en dépend. */
     decodeRate: v.picklist([16000, 24000, 32000, 44100, 48000]),
@@ -112,8 +110,19 @@ export const MusicTableSchema = v.strictObject({
     listenFadeSeconds: v.exactOptional(v.pipe(FiniteSchema, v.minValue(0.1), v.maxValue(4))),
     /** Après un thème d'arrivée, la musique attend ce délai (s). */
     arrivalHoldSeconds: v.pipe(FiniteSchema, v.minValue(0), v.maxValue(30)),
-    /** Temps (s) passé hors d'une zone avant que la musique en change. */
+    /**
+     * Temps (s) passé hors d'une zone avant que la musique en change. 18 s: plus long que les
+     * passages de la rivière d'Aubrune, la berge vers le moulin (25,4 m, 17 s à 1,5 m/s) et la
+     * passerelle des Jardins (9 m, 12 s quand un besoin à zéro divise l'allure par deux).
+     */
     zoneHoldSeconds: v.pipe(FiniteSchema, v.minValue(0), v.maxValue(30)),
+    /** Le même temps (s) quand on passe une porte: entrer quelque part est un choix, pas un passage. */
+    doorHoldSeconds: v.pipe(FiniteSchema, v.minValue(0), v.maxValue(30)),
+    /**
+     * Un morceau quitté depuis moins longtemps (s) reprend où il en était, au lieu de repartir du
+     * début. Après un silence voulu, il repart toujours du début.
+     */
+    resumeSeconds: v.pipe(FiniteSchema, v.minValue(0), v.maxValue(1800)),
     /** Délai minimal (s) entre deux lectures du même jingle. */
     jingleCooldownSeconds: v.pipe(FiniteSchema, v.minValue(0), v.maxValue(20)),
     /** Les gestes de l'autre joueur: jingle un peu plus bas (dB). */
@@ -124,8 +133,9 @@ export const MusicTableSchema = v.strictObject({
     tickSeconds: v.pipe(FiniteSchema, v.minValue(0.05), v.maxValue(5)),
   }),
   /**
-   * Zones de la carte qui comptent pour la musique, par lieu: identifiant de la carte (`r`) vers
-   * le nom que lisent les règles (`riviere`). Une zone absente d'ici ne change rien.
+   * Zones de la carte et intérieurs qui comptent pour la musique, par lieu: identifiant de la carte
+   * (`r`) ou de l'intérieur (`eglise`) vers le nom que lisent les règles (`riviere`). Absent d'ici:
+   * rien ne change.
    */
   zones: v.record(IdSchema, v.record(IdSchema, IdSchema)),
   /** Tranches horaires (heure de jeu de, à; peut passer minuit), la première qui convient. */
@@ -135,6 +145,8 @@ export const MusicTableSchema = v.strictObject({
   pacings: v.record(IdSchema, PacingSchema),
   /** Le premier gabarit qui convient gagne: les cas précis d'abord, le général ensuite. */
   rules: v.array(RuleSchema),
+  /** Musique propre à un lieu (`music` de son `lieu.json`): ses tranches de nuit et son rythme. */
+  placeMusic: v.strictObject({ nightBands: v.array(IdSchema), pacing: IdSchema }),
   modifiers: v.array(ModifierSchema),
   jingleRules: v.array(JingleRuleSchema),
   /** Thème court joué à l'arrivée dans un lieu (lieu vers jingle). */

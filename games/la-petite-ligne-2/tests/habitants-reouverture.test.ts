@@ -2,9 +2,16 @@
 // calendrier se posent dans l'ordre des heures, Rosalie tient sa soirée de fête, et le chargement
 // refuse un habitant qui annoncerait un train absent.
 import { describe, expect, it } from 'vitest';
-import { orderReminder } from '../src/interface/commande/modele';
-import { deskEventNow, deskOpen } from '../src/simulation/commandes/lecture';
-import { onceKey, pickDialogue, startTalk } from '../src/simulation/dialogues/conversation';
+import { orderReminder, orderScreenModel } from '../src/interface/commande/modele';
+import { deskOpen, dueKey, lettersIn } from '../src/simulation/commandes/lecture';
+import { ORDERS } from '../src/simulation/commandes/reglages';
+import { createPlaceState } from '../src/simulation/noyau/monde';
+import {
+  onceKey,
+  pickDialogue,
+  startTalk,
+  talkView,
+} from '../src/simulation/dialogues/conversation';
 import { talkBehaviour } from '../src/simulation/briques/parler';
 import { trainPoses, type TrainPose } from '../src/simulation/monde/trains';
 import type { Sim } from '../src/simulation/noyau/pas';
@@ -264,12 +271,109 @@ describe('la commande et le courrier du samedi (BC02, BC04)', () => {
   });
 
   it('le duo est ailleurs: le train du samedi apporte quand même le courrier', () => {
-    const sim = dayAt(SATURDAY, 700);
-    sim.world.common.day += 7;
+    const own = aubruneContent();
+    const sim = quietAubrune(own, 700, SATURDAY - 1, AFTER);
+    const away = own.places['essai-halte'];
+    if (away === undefined) throw new Error('essai-halte');
     remember(contextOf(sim), EN_GARE, false, 'duo');
+    sim.world.places['essai-halte'] = createPlaceState(own, away);
     sim.world.common.place = 'essai-halte';
-    expect(deskEventNow(sim, AUBRUNE)).toBe(true);
+    const mail = (): string[] =>
+      lettersIn(own, sim.world, AUBRUNE, ORDERS.mailWaiting).map((letter) => letter.id);
+    wait(sim, 1.5);
+    expect(mail(), 'vendredi').toEqual([]);
+    sim.world.common.day = SATURDAY;
+    wait(sim, 1.5);
+    expect(sim.world.common.place).toBe('essai-halte');
+    expect(mail().length, 'samedi').toBeGreaterThan(0);
     expect(deskOpen(sim, AUBRUNE)).toBe(true);
+  });
+
+  const CLOSINGS: readonly (readonly [string, number, number])[] = [
+    ['samedi ordinaire', SATURDAY, 876],
+    ...FEASTS.map(([feast, day]) => [feast, day, 880] as const),
+  ];
+  it.each(CLOSINGS)(
+    '%s: l’écran dit l’heure vraie où le guichet ferme (BE01)',
+    (_, day, closes) => {
+      const sim = dayAt(day, 700);
+      remember(contextOf(sim), dueKey(AUBRUNE), day, 'duo');
+      expect(orderScreenModel(content, sim.world, 0, AUBRUNE)?.closesAt).toBe(closes);
+      sim.world.minutes = closes - 1;
+      expect(deskOpen(sim, AUBRUNE)).toBe(true);
+      sim.world.minutes = closes;
+      expect(deskOpen(sim, AUBRUNE)).toBe(false);
+      expect(orderScreenModel(content, sim.world, 0, AUBRUNE)).toMatchObject({
+        closesAt: null,
+        closed: true,
+      });
+      const desk = content.places[AUBRUNE]?.orders?.desk;
+      for (const says of Object.values(desk?.says ?? {})) expect(says).not.toMatch(/je repars/i);
+    },
+  );
+});
+
+describe('ses autres répliques suivent la fête (BE06, BE07)', () => {
+  const texts = (id: string): Record<string, string> =>
+    Object.fromEntries(
+      Object.entries(content.places[AUBRUNE]?.dialogues.find((d) => d.id === id)?.nodes ?? {}).map(
+        ([name, n]) => [name, n.kind === 'line' ? n.text : ''],
+      ),
+    );
+  /** Les nœuds lus en lui parlant, jusqu'au bout. */
+  const read = (sim: Sim, option?: string): string[] => {
+    expect(startTalk(contextOf(sim), 0, 'rosalie')).toBe(true);
+    const seen: string[] = [];
+    for (let i = 0; i < 12; i++) {
+      const talk = sim.world.players[0].talk;
+      if (talk === null) break;
+      seen.push(`${talk.dialogue}#${talk.node}`);
+      const choice = talkView(content, sim.world, 0)?.options.find((o) => o.id === option);
+      act(sim, 0, choice ? { type: 'talk_choose', option: choice.id } : { type: 'talk_next' });
+    }
+    return seen;
+  };
+
+  it('le palmarès passé, elle ne l’attend plus', () => {
+    const sim = dayAt(41, 1100);
+    const all = (): string[] => [1, 2, 3].flatMap(() => read(sim));
+    expect(all()).toEqual(['l1', 'l2', 'l3'].map((n) => `rosalie-fete-soupe#${n}`));
+    remember(contextOf(sim), 'scenes.aubrune.tous-premiers', 41, 'duo');
+    expect(all()).toEqual(['l1-apres', 'l2', 'l3-apres'].map((n) => `rosalie-fete-soupe#${n}`));
+    expect(texts('rosalie-fete-soupe')['l1-apres']).not.toMatch(/je reste jusqu/i);
+  });
+
+  it('la confiture: Georgette n’est au quai que si elle y est', () => {
+    for (const [minutes, node] of [
+      [700, 'merci'],
+      [1200, 'merci-soir'],
+    ] as const) {
+      const sim = dayAt(13, minutes);
+      const gift = content.places[AUBRUNE]?.dialogues.find((d) => d.id === 'rosalie-don-sifflet');
+      if (gift === undefined) throw new Error('rosalie-don-sifflet');
+      remember(contextOf(sim), onceKey(AUBRUNE, gift, 0), true, 0);
+      remember(contextOf(sim), 'aubrune.lettres.interets', 'ouvert', 'duo');
+      sim.world.players[0].money = 1000;
+      expect(read(sim, 'prendre'), String(minutes)).toContain(`rosalie-confiture#${node}`);
+    }
+    const said = texts('rosalie-confiture');
+    for (const node of ['merci-soir', 'refus-soir'])
+      expect(said[node]).not.toMatch(/Georgette|quai/);
+  });
+
+  it('elle n’annonce une veillée que le jour d’une veillée', () => {
+    const picked = (day: number): string | undefined => {
+      const sim = quietAubrune(content, 640, day, ['acte3.fini', 'veillee.premiere']);
+      both(sim, 'quai');
+      sim.world.minutes = 700;
+      wait(sim, 1);
+      const gift = content.places[AUBRUNE]?.dialogues.find((d) => d.id === 'rosalie-don-sifflet');
+      if (gift !== undefined) remember(contextOf(sim), onceKey(AUBRUNE, gift, 0), true, 0);
+      return pickDialogue(sim, 0, 'rosalie')?.id;
+    };
+    // Le samedi 6 de la saison, puis le samedi 13 de l'automne sans concours.
+    expect(picked(6)).toBe('rosalie-veillee-du-quai');
+    expect(picked(41)).not.toBe('rosalie-veillee-du-quai');
   });
 });
 
@@ -303,10 +407,17 @@ describe('de 14 h 36 à 14 h 40 (BA04, BA05)', () => {
           { type: 'talk_ended', player: p, villager: 'rosalie', farewell: 'train' },
         ]);
         // Un cadeau non plus ne la retient pas.
+        const player = sim.world.players[p];
+        player.toolbar[0] = { item: 'pain', count: 1 };
+        player.selected = 0;
         const heard = act(sim, p, { type: 'give_gift', villager: 'rosalie' });
-        expect(heard).toContainEqual(
-          expect.objectContaining({ type: 'refused', player: p, target: 'rosalie' }),
-        );
+        expect(heard).toContainEqual({
+          type: 'refused',
+          player: p,
+          reason: 'nothing-to-say',
+          target: 'rosalie',
+        });
+        expect(player.toolbar[0]).toEqual({ item: 'pain', count: 1 });
         if (rosalie(sim).presence !== 'leaving') break;
       }
     }

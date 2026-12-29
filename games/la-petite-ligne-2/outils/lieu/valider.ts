@@ -390,6 +390,10 @@ export function validerPlan(src: PlanSource, ctx: Contexte): void {
         dire(
           `${chemins}: verrou « ${id} »: pied « ${cle} »: le verrou s'« efface », mais un pied qui a son propre modèle reste plein: écris pourquoi dans « plein », ou retire son « modele »`,
         );
+      if (p.plein !== undefined && p.modele === undefined)
+        dire(
+          `${chemins}: verrou « ${id} »: pied « ${cle} »: « plein » ne vaut que pour un pied qui a son propre « modele »: celui-ci s'efface avec le verrou; donne-lui un « modele », ou retire « plein »`,
+        );
       vus.add(cle);
     }
   }

@@ -55,6 +55,8 @@ interface LaneView {
   readonly ball: Object3D;
   readonly flag: Object3D;
   readonly base: number;
+  /** Temps de la boule à la dernière image: elle tourne de ce qu'elle a avancé, donc pas en pause. */
+  rolledTo: number;
   /** Direction du monde (x, y de la carte) d'un pas le long de `u` et de `v`. */
   readonly ux: number;
   readonly uy: number;
@@ -149,6 +151,7 @@ export class SkittlesLayer {
       ball,
       flag,
       base,
+      rolledTo: 0,
       ux: u1.x - o.x,
       uy: u1.y - o.y,
       vx: v1.x - o.x,
@@ -179,6 +182,7 @@ export class SkittlesLayer {
     this.place(view, view.ball, 0.12, 0, 0);
     view.ball.quaternion.identity();
     view.ball.visible = true;
+    view.rolledTo = 0;
     view.flag.visible = false;
   }
 
@@ -195,7 +199,7 @@ export class SkittlesLayer {
     object.quaternion.setFromAxisAngle(axis, angle);
   }
 
-  update(table: SkittlesTable, frameDt: number): void {
+  update(table: SkittlesTable): void {
     for (const view of this.lanes) {
       const show = table.game?.id === view.game.id ? table.show() : null;
       const model = table.model;
@@ -235,8 +239,12 @@ export class SkittlesLayer {
           this.tilt(view, object, 1, 0, swing);
         } else object.quaternion.identity();
       });
-      this.ballAt(view, model.dt, r, t, end, frameDt);
-      view.flag.visible = false;
+      this.ballAt(view, model.dt, r, t, end, Math.max(0, t - view.rolledTo));
+      view.rolledTo = t;
+      // L'annonce de la boule suivante, dès que sa quille est debout: jamais un fanion en l'air.
+      const next = table.announced();
+      const down = (mask & (1 << next)) !== 0 && reset > 0;
+      this.flag(view, next < 0 || down ? -1 : next);
     }
   }
 

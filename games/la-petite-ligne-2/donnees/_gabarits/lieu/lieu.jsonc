@@ -17,7 +17,9 @@
   "links": [],
   // Activités offertes ici (pêche, insectes...): selon le lieu.
   "activities": [],
-  // Musiques de jour et de nuit: { "day": "...", "night": "..." }, ou null tant qu'elles manquent.
+  // Musique du lieu, de jour et de nuit: { "day": "bourg-aube", "night": "train" }, deux morceaux de
+  // `tracks` (src/audio/musique/donnees/musique.json). Elle joue quand aucune règle de cette table ne
+  // convient (scène, voyage, fête, zone, météo). null: l'ambiance seule hors de ces règles.
   "music": null,
   // Facultatif: coins de pêche (schéma src/donnees/schemas/peche.ts). Exemple:
   // "fishing": [{ "id": "etang", "area": { "x": 10, "y": 10, "w": 6, "h": 4 }, "shadows": 4,

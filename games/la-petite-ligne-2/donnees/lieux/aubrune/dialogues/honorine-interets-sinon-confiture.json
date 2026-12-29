@@ -10,6 +10,13 @@
       "equals": "ouvert"
     },
     {
+      "type": "not",
+      "condition": {
+        "type": "remembered",
+        "key": "aubrune.lettres.interets-payes"
+      }
+    },
+    {
       "type": "item_in_bag",
       "item": "confiture-de-mures",
       "count": 1

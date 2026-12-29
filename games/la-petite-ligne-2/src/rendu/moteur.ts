@@ -464,6 +464,9 @@ function tripCast(world: ReadonlyWorld, place: DeepReadonly<PlaceState>): TripCa
   };
 }
 
+/** Un lot du tramway qui ne s'est pas lu se redemande après ces secondes. */
+const TRAM_RETRY_SECONDS = 5;
+
 class Engine implements GameRenderer {
   private readonly renderer: WebGLRenderer;
   private readonly scene = new Scene();
@@ -502,6 +505,8 @@ class Engine implements GameRenderer {
   /** Tramway du lieu (`tramway/`, lot chargé à l'entrée), et la scène du voyage de ce joueur. */
   private trams: TramLayer | null = null;
   private tramsLoading = false;
+  /** Secondes avant de redemander un lot qui ne s'est pas lu. */
+  private tramsRetry = Infinity;
   private tramKit: TramRender | null = null;
   private ride: RideScene | null = null;
   /** Passants arrêtés au bord de la voie quand une rame roule. */
@@ -913,6 +918,16 @@ class Engine implements GameRenderer {
     this.startCut();
   }
 
+  /** Redemande le lot du tramway après un échec, si l'on est toujours dans un lieu qui a un réseau. */
+  private retryTrams(dt: number, id: string | null): void {
+    if (this.tramsRetry === Infinity) return;
+    this.tramsRetry -= dt;
+    const place = this.options.view.content.places[id ?? ''];
+    if (this.tramsRetry > 0 || id === null || place === undefined) return;
+    this.tramsRetry = Infinity;
+    if (this.options.view.content.time.trams[id] !== undefined) this.loadTrams(id, place);
+  }
+
   /** Demande le lot du tramway, puis pose ses rames si l'on est toujours dans ce lieu. */
   private loadTrams(id: string, place: PlaceContent): void {
     if (this.tramKit !== null) {
@@ -921,13 +936,21 @@ class Engine implements GameRenderer {
     }
     this.tramsLoading = true;
     const models = this.options.models?.need?.(LATE_DECORS);
-    void Promise.all([loadTramRender(), models]).then(([kit]) => {
-      this.tramsLoading = false;
-      this.tramKit = kit;
-      if (this.disposed || this.place?.description.id !== id || this.trams !== null) return;
-      this.placeTrams(kit, place);
-      this.refreshLights(this.place);
-    });
+    void Promise.all([loadTramRender(), models]).then(
+      ([kit]) => {
+        this.tramsLoading = false;
+        this.tramsRetry = Infinity;
+        this.tramKit = kit;
+        if (this.disposed || this.place?.description.id !== id || this.trams !== null) return;
+        this.placeTrams(kit, place);
+        this.refreshLights(this.place);
+      },
+      () => {
+        // Le lot ne s'est pas lu: la partie continue sans ses rames, et on le redemande.
+        this.tramsLoading = false;
+        this.tramsRetry = TRAM_RETRY_SECONDS;
+      },
+    );
   }
 
   private placeTrams(kit: TramRender, place: PlaceContent): void {
@@ -1569,6 +1592,7 @@ class Engine implements GameRenderer {
     this.fade = this.fadeExposure(dt) * this.cut.step(dt, this.ink?.warm() ?? true);
     this.renderer.toneMappingExposure = RENDER_SETTINGS.renderer.exposure * this.fade;
     const placeId = world?.common.place ?? null;
+    this.retryTrams(dt, placeId);
     const placeMap = this.options.view.content.places[placeId ?? '']?.map;
     if (placeId !== (this.place?.description.id ?? null) && cityCodeReady(placeMap)) {
       if (placeId === null) {
@@ -1723,7 +1747,7 @@ class Engine implements GameRenderer {
     }
     if (this.skittles !== null) {
       this.skittles.root.visible = room === null;
-      if (this.options.skittles !== undefined) this.skittles.update(this.options.skittles, dt);
+      if (this.options.skittles !== undefined) this.skittles.update(this.options.skittles);
     }
     this.characters.update({
       dt,

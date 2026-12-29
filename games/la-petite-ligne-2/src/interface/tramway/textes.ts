@@ -9,7 +9,8 @@ export const TRAM_TEXTS = {
     fare: 'Ticket: {prix}, au kiosque ou à bord',
     fareAboard: 'Trajet: {prix}, à payer à bord',
     /** Tant que d'autres quartiers sont fermés: la même tournure que l'Indicateur (`closedStop`). */
-    only: 'Tu fais le tour, mais on ne descend encore qu’à l’arrêt « {arrets} »',
+    only: 'On ne descend encore qu’à l’arrêt « {arrets} »',
+    tour: 'Promenade de {minutes} minutes, retour ici: on ne descend encore qu’à l’arrêt « {arrets} »',
     band: 'de {de} h à {a} h',
     hour: 'à {de} h',
   },
@@ -26,6 +27,9 @@ export const TRAM_TEXTS = {
     stopKeys: 'arrêt',
     open: 'horaires du tram',
     back: 'retour à la carte',
+    sights: 'Vu par la vitre',
+    sightsCount: '{vus} sur {n}',
+    toSee: 'Vers {arret}: à regarder par la vitre du tram.',
     loading: 'Tu cherches la bonne page...',
   },
   ride: {
@@ -57,11 +61,13 @@ export const TRAM_TEXTS = {
     otherStayed: '{nom} est [[restée|resté]] à quai',
     otherHurry: '{nom} aimerait que l’heure file',
     otherHurryAshore: '{nom} veut faire filer l’heure: va attendre sous l’abri du tram',
+    sight: 'Vu par la vitre, vers {arret}: noté au carnet (Carte, l’Indicateur)',
     meeting: 'Un rendez-vous: ta moitié est dans l’Indicateur (carnet, Carte)',
   },
   /** La bulle devant la portière. */
   aim: {
     to: 'Monter, {ligne} vers {arrets} ({prix})',
+    tour: 'Monter, {ligne}: tour de la ville, {minutes} min, retour ici ({prix})',
     closed: 'Monter, {ligne}',
     ticket: '1 ticket',
     free: 'gratuit',

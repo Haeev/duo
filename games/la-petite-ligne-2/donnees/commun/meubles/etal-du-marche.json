@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "etal-du-marche",
+  "name": "Étal du marché",
+  "model": "market-barrow",
+  "pourquoi": "Les deux charrettes du marché du terre-plein, au même maraîcher: il tient l'une le matin, l'autre l'après-midi; l'autre se regarde.",
+  "size": {
+    "w": 2,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "metropole",
+  "bricks": [
+    {
+      "brick": "browse",
+      "shop": "marche-du-terre-plein",
+      "held": true
+    }
+  ],
+  "placement": {
+    "family": "etal"
+  }
+}

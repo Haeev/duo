@@ -16,8 +16,11 @@ import {
   aubruneContent,
   both,
   quietAubrune,
+  sceneNow,
   stepHeld,
 } from './aides-scenes';
+import { HOOKS } from '../src/simulation/quetes/crochets';
+import { queueScene } from '../src/simulation/scenes/lecteur';
 
 const content = aubruneContent();
 const SATURDAY = 6;
@@ -97,6 +100,21 @@ describe('le samedi, elle prend son train (AZ01)', () => {
     expect(untilGone(sim, 20).said).toEqual([]);
   });
 
+  it('une scène se joue: son congé ne tombe pas par-dessus (BF02)', () => {
+    const sim = beside(SATURDAY, 874);
+    queueScene(contextOf(sim), 'le-semaphore-manchot', 0, HOOKS);
+    let playing = 0;
+    const said: unknown[] = [];
+    for (let i = 0; i < 20 * 30 && rosalie(sim).presence !== 'away'; i++) {
+      stepHeld(sim, []);
+      if (sceneNow(sim) !== null) playing += 1;
+      said.push(...sim.events.filter((e) => e.type === 'talk_ended'));
+    }
+    expect(playing).toBeGreaterThan(100);
+    expect(rosalie(sim).presence).toBe('away');
+    expect(said).toEqual([]);
+  });
+
   it('la rame appelée par l’histoire (la farce) l’attend, puis repart', () => {
     const sim = quietAubrune(content, 700, 3);
     both(sim, 'quai');
@@ -151,12 +169,28 @@ describe('les soirs de fête, elle rentre à pied (AZ02)', () => {
     ['veillee-du-premier-train', 55, 1319],
   ])('%s', (_, day, minutes) => {
     const sim = beside(day, minutes);
+    // L'appel du registre, ouvert en passant sur le quai: pendant une scène, pas de congé (BF02).
+    if (sim.world.common.story !== undefined) sim.world.common.story.scene = null;
     expect(startTalk(contextOf(sim), 0, 'rosalie')).toBe(true);
     const { start, last, jump, said } = untilGone(sim, 120);
     expect(said).toEqual(['foot', 'foot']);
     expect(jump).toBeLessThan(0.2);
     expect(Math.hypot(last.x - start.x, last.y - start.y)).toBeGreaterThan(5);
     expect(Math.hypot(last.x - 194, last.y - 116), 'à la porte de la pension').toBeLessThan(3);
+  });
+
+  it('ses mots suivent l’heure et le jour, jamais « vous deux » à un joueur seul (BE04, BE08)', () => {
+    const text = (id: string, how: 'train' | 'foot', day: number, minutes: number): string => {
+      const { world } = quietAubrune(content, minutes, day);
+      return farewellText(content, AUBRUNE, id, how, world);
+    };
+    expect(text('rosalie', 'foot', 13, 1320)).toMatch(/Bonne nuit/);
+    expect(text('rosalie', 'foot', 27, 120)).toMatch(/Bonne nuit/);
+    expect(text('rosalie', 'foot', 6, 881)).not.toMatch(/Bonne nuit/);
+    for (const at of [881, 1320]) expect(text('rosalie', 'foot', 13, at)).not.toMatch(/vous deux/);
+    // Le Contrôleur ne redit pas la même phrase deux matins de suite.
+    const mornings = [3, 4, 5].map((day) => text('anatole', 'train', day, 342));
+    expect(new Set(mornings).size).toBe(3);
   });
 
   it('dit au revoir sans parler d’un train', () => {

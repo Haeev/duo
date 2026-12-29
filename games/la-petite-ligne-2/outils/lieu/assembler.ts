@@ -9,6 +9,7 @@ import * as v from 'valibot';
 import { lockPieces } from '../plan-vers-lieu.ts';
 import { galeriesDuPlan, PAS_DE_PORTE } from './bouches.ts';
 import { dans, debut } from './geometrie.ts';
+import { fautesLargeurs } from './largeurs.ts';
 import { ErreurPlan, ID_MAX, idJeu, nomsDuPassage, type PlanSource } from './schema.ts';
 import type { Contexte } from './source.ts';
 
@@ -47,6 +48,22 @@ const CarteBrute = v.looseObject({
     edges: v.array(v.looseObject({ a: v.string(), b: v.string() })),
   }),
   buildings: v.record(v.string(), v.looseObject({})),
+});
+
+/** La carte ou une pièce, avec ses portes: de quoi mesurer les passages larges. */
+const CarteDesPortes = v.object({
+  width: Num,
+  height: Num,
+  blocked: v.array(RectCases),
+  doors: v.record(
+    v.string(),
+    v.object({
+      x: Num,
+      y: Num,
+      facing: v.picklist([0, 1, 2, 3]),
+      width: v.exactOptional(Num),
+    }),
+  ),
 });
 
 /** Ce que l'assembleur lit du plan composé. */
@@ -639,6 +656,8 @@ export function assembler(
   }
   if (oublies.length > 0) throw new ErreurPlan(oublies);
   carte.doors = portes;
+  if (src.zones.musique !== undefined)
+    carte.musicZones = src.zones.musique.map(({ nom, poly }) => ({ name: nom, polygon: poly }));
   // Les points d'intérêt des nœuds souterrains: leur place sur la colline, leur nœud dans la pièce.
   for (const p of plan.points_interet)
     if (plan.noeuds[p.noeud]?.dans !== undefined)
@@ -730,7 +749,15 @@ export function assembler(
     peche,
     deplaces,
     manquants,
-    erreurs: [...lisieresNues, ...galeriesGardees(src, plan), ...eprouverVerrous(src, plan, carte)],
+    erreurs: [
+      ...lisieresNues,
+      ...galeriesGardees(src, plan),
+      ...eprouverVerrous(src, plan, carte),
+      ...fautesLargeurs('carte.json', v.parse(CarteDesPortes, carte)),
+      ...tries.flatMap((room) =>
+        fautesLargeurs(`interieurs/${room.id}.json`, v.parse(CarteDesPortes, room)),
+      ),
+    ],
   };
 }
 

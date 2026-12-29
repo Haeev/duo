@@ -21,8 +21,15 @@ import { CARNET_TEXTS } from './textes';
 
 const T = CARNET_TEXTS.settings;
 const SCALES: readonly UiScale[] = ['normal', 'large', 'xlarge'];
-/** « Personnalisée » se règle dans le panneau détaillé de Duo: ici on tourne entre les préréglages. */
-const PRESETS: readonly GraphicsPreset[] = GRAPHICS_PRESET_ORDER.filter((p) => p !== 'custom');
+/**
+ * On tourne entre les préréglages qui changent l'image. « Moyenne » rend la même que « Haute » sur
+ * un écran ordinaire (ADR 0023: un seul niveau d'ombres) et n'est plus proposée; « Personnalisée »
+ * n'a pas de ligne ici.
+ */
+const HIDDEN_PRESETS: readonly GraphicsPreset[] = ['medium', 'custom'];
+const PRESETS: readonly GraphicsPreset[] = GRAPHICS_PRESET_ORDER.filter(
+  (p) => !HIDDEN_PRESETS.includes(p),
+);
 
 export type SettingRowId =
   'volume' | 'graphics' | 'assist' | 'needs' | 'toolbar' | 'scale' | 'motion' | 'shake';

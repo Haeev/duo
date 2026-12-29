@@ -1,5 +1,5 @@
 /**
- * Dons d'histoire donnés une seule fois: le bloc d'effets qui donne écrit un fait, et le `when` du
+ * Dons et prises d'histoire faits une seule fois: le bloc d'effets écrit un fait, et le `when` du
  * dialogue exclut ce fait. Lu par la conversation (deux joueurs devant le même don) et par le
  * contrôle au chargement (`quetes/valider-dialogues.ts`).
  */
@@ -14,11 +14,29 @@ export function givesSomething(effects: readonly Effect[]): boolean {
   );
 }
 
+/** Le bloc prend un objet ou de l'argent sans rien rendre, et le retient pour le duo. */
+export function takesForDuo(effects: readonly Effect[]): boolean {
+  return (
+    effects.some((e) => e.type === 'take_item' || e.type === 'take_money') &&
+    !effects.some((e) => e.type === 'give_item' || e.type === 'give_money') &&
+    effects.some((e) => e.type === 'remember' && e.of === undefined)
+  );
+}
+
 /**
  * Cette condition devient fausse dès que l'effet a écrit son fait: `not remembered`, `not
  * days_since`, ou `days_since` au moins un jour après (la paie de chaque semaine).
  */
 export function guardsAgainst(condition: Condition, effect: Effect): boolean {
+  // « Le duo n'en a plus »: faux dès qu'on lui en redonne un.
+  if (effect.type === 'give_item')
+    return (
+      condition.type === 'not' &&
+      condition.condition.type === 'item_owned' &&
+      condition.condition.of === 'duo' &&
+      condition.condition.count <= effect.count &&
+      condition.condition.items.includes(effect.item)
+    );
   if (effect.type !== 'remember' && effect.type !== 'bump') return false;
   if (condition.type === 'days_since')
     return (

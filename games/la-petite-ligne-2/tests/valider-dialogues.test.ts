@@ -180,6 +180,11 @@ describe('contrôle des dialogues au chargement', () => {
     const told = steps.filter(({ s }) => givesNotice(s));
     expect(told.length).toBeGreaterThanOrEqual(165);
     expect(told.filter(({ s }) => (s.doneText ?? '') === '').map(({ id }) => id)).toEqual([]);
+    // Lu dans une ligne d'interface: sa typographie, l'espace insécable avant « : ; ! ? ».
+    const loose = told.filter(({ s }) =>
+      /[^\u00a0][:;!?»](?!\d)|«[^\u00a0]/.test(s.doneText ?? ''),
+    );
+    expect(loose.map(({ s }) => s.doneText)).toEqual([]);
   });
 
   it('refuse un réveil au choix sans scène d’avant l’aube', () => {
@@ -271,6 +276,29 @@ describe('contrôle des dialogues au chargement', () => {
       found,
     );
     expect(found.join('\n')).toContain('achille-decision (fin-injouable)');
+  });
+
+  it('refuse une prise pour le duo que rien ne garde (BG01)', () => {
+    const found = problems((dialogue) => {
+      const leon = dialogue('leon-mures-merci');
+      leon.when = leon.when.filter((c) => c.type !== 'not');
+    });
+    expect(found).toMatch(/leon-mures-merci \(prise-repetable\)/);
+  });
+
+  it('contrôle le deuxième mot des remises, des souvenirs, des objets et des lieux (BU04)', () => {
+    const withKey = (key: string): string =>
+      problems((dialogue) => {
+        dialogue('leon-mures-merci').when.push({ type: 'remembered', key });
+      });
+    expect(withKey('remises.la-minute-d-ecart.hache-forgee')).toBe('');
+    expect(withKey('souvenirs.nuit-blanche.j0')).toBe('');
+    expect(withKey('remises.la-minutte.hache')).toMatch(/suite inconnue « la-minutte »/);
+    expect(withKey('remises.la-minute-d-ecart.hache')).toMatch(/étape inconnue « hache »/);
+    expect(withKey('souvenirs.nuit-blanch')).toMatch(/souvenir inconnu/);
+    expect(withKey('objets.obtenu.brochett')).toMatch(/objet inconnu/);
+    expect(withKey('commande.aubrnue.x')).toMatch(/lieu inconnu « aubrnue »/);
+    expect(withKey('relu.aubrune.leon-mure')).toMatch(/dialogue inconnu/);
   });
 });
 

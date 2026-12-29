@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "id": "bruit-firmin-constat-encore",
+  "villager": "firmin",
+  "priority": 62,
+  "when": [
+    {
+      "type": "any",
+      "conditions": [
+        {
+          "type": "all",
+          "conditions": [
+            {
+              "type": "remembered",
+              "key": "aubrune.bruit.ambroise-dementi",
+              "equals": "ouvert"
+            },
+            {
+              "type": "not",
+              "condition": {
+                "type": "remembered",
+                "key": "aubrune.bruit.ambroise-dementi-dit"
+              }
+            }
+          ]
+        },
+        {
+          "type": "all",
+          "conditions": [
+            {
+              "type": "remembered",
+              "key": "aubrune.bruit.honorine-dementi",
+              "equals": "ouvert"
+            },
+            {
+              "type": "not",
+              "condition": {
+                "type": "remembered",
+                "key": "aubrune.bruit.honorine-dementi-dit"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "not",
+      "condition": {
+        "type": "item_owned",
+        "items": ["constat-du-kepi"],
+        "count": 1,
+        "of": "duo"
+      }
+    }
+  ],
+  "once": null,
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "kind": "line",
+      "speaker": "firmin",
+      "text": "Plus de constat ? Un original se perd toujours. Article 9: j'en garde le modèle.",
+      "next": "donner"
+    },
+    "donner": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "give_item",
+          "item": "constat-du-kepi",
+          "count": 1
+        }
+      ],
+      "next": "n2"
+    },
+    "n2": {
+      "kind": "line",
+      "speaker": "firmin",
+      "text": "Voilà. Présent, non mâché. Porte-le à qui ne l'a pas lu, et ne le range pas trop bien.",
+      "next": null
+    }
+  }
+}

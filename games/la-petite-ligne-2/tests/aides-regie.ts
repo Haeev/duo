@@ -1,5 +1,6 @@
 /** Contexte audio factice qui retient les niveaux demandés, et une régie de musique sur un vrai monde. */
 import { createMusicDirector, type MusicOptions } from '../src/audio/musique/regie';
+import type { MusicTable } from '../src/audio/musique/schemas';
 import { loadMusicTable } from '../src/audio/musique/table';
 import type { Content } from '../src/donnees/charger';
 import type { WorldState } from '../src/etat/monde';
@@ -13,12 +14,17 @@ export interface FakeNode {
 
 export interface FakeAudio {
   readonly host: MusicOptions['host'];
+  /** Départs de source: instant et position dans le fichier (s). */
+  readonly starts: readonly { readonly at: number; readonly offset: number }[];
+  /** Avance l'horloge du contexte. */
+  advance(seconds: number): void;
   /** Gains branchés sur ce bus de la plateforme. */
   into(bus: string): readonly FakeNode[];
 }
 
 export function fakeAudio(): FakeAudio {
   const nodes: FakeNode[] = [];
+  const starts: { at: number; offset: number }[] = [];
   const param = (value: number): Record<string, unknown> => {
     const p: Record<string, unknown> = { value };
     p.setTargetAtTime = (target: number): void => {
@@ -41,7 +47,9 @@ export function fakeAudio(): FakeAudio {
         made.to.push(target);
       },
       disconnect: (): void => undefined,
-      start: (): void => undefined,
+      start: (at: number, offset = 0): void => {
+        starts.push({ at, offset });
+      },
       stop: (): void => undefined,
     };
     nodes.push(made);
@@ -53,14 +61,19 @@ export function fakeAudio(): FakeAudio {
     buses.set(name, known);
     return known;
   };
-  const context = {
+  const clock = {
     currentTime: 0,
     createGain: node,
     createStereoPanner: node,
     createBiquadFilter: node,
     createBufferSource: node,
-  } as unknown as BaseAudioContext;
+  };
+  const context = clock as unknown as BaseAudioContext;
   return {
+    starts,
+    advance: (seconds) => {
+      clock.currentTime += seconds;
+    },
     host: { context, bus: (name) => bus(name) as unknown as AudioNode },
     into: (name) => nodes.filter((n) => n.to.includes(bus(name))),
   };
@@ -79,8 +92,10 @@ export function machine(
   content: Content,
   world: WorldState,
   local: 0 | 1 = 0,
+  table: MusicTable = loadMusicTable(),
 ): {
   readonly director: ReturnType<typeof createMusicDirector>;
+  readonly audio: FakeAudio;
   readonly send: (event: GameEvent) => void;
   /** Laisse passer `seconds` de jeu, puis les décodages. */
   readonly wait: (seconds: number) => Promise<void>;
@@ -95,22 +110,27 @@ export function machine(
       return () => undefined;
     },
   } as unknown as MusicOptions['view'];
+  const audio = fakeAudio();
   const director = createMusicDirector({
-    host: fakeAudio().host,
+    host: audio.host,
     view,
-    table: loadMusicTable(),
+    table,
     assetUrl: (file) => `/${file}`,
     random: fakeRandom,
     load: fakeLoad,
   });
   return {
     director,
+    audio,
     send: (event) => {
       for (const listener of listeners) listener(event);
     },
     wait: async (seconds) => {
-      for (let t = 0; t < seconds; t += 0.5) director.frame(0.5);
-      await new Promise((resolve) => setTimeout(resolve, 0));
+      for (let t = 0; t < seconds; t += 0.5) {
+        audio.advance(0.5);
+        director.frame(0.5);
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      }
     },
   };
 }

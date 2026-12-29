@@ -741,12 +741,13 @@ export function quitSkittles(sim: SimContext, player: PlayerIndex): void {
     refund(sim, match, game);
     return;
   }
+  // Son annonce part avec lui; celle de qui reste tient, pour la boule qu'il va lancer.
+  if (announcer(match) === player) match.announced = -1;
   match.present[player] = false;
   match.waiting[player] = false;
   const mate = other(player);
   if (match.present[mate]) {
     sim.emit({ type: 'skittles_left', game: game.id, player });
-    match.announced = -1;
     // Plus de guetteur: celui qui reste lance, à la ligne.
     if (sim.world.tick >= match.readyTick && match.endTick < 0) placePlayers(sim, match, game);
     return;

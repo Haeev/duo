@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "id": "cafe-de-la-lampisterie",
+  "name": "Café de la Lampisterie",
+  "keeper": "cafetiere",
+  "hours": {
+    "from": 420,
+    "to": 60
+  },
+  "sells": [
+    {
+      "item": "tasse-de-the",
+      "price": 60,
+      "dailyStock": null
+    },
+    {
+      "item": "tartine",
+      "price": 180,
+      "dailyStock": 8
+    },
+    {
+      "item": "tarte-aux-pommes",
+      "price": 480,
+      "dailyStock": 2
+    }
+  ],
+  "buys": [],
+  "refusal": "Je sers, je n'achète pas. Pose ça par terre, pas sur mon zinc.",
+  "lines": {
+    "bought": "Et voilà. Assieds-toi, les chaises ne mordent pas.",
+    "noMoney": "Le compte n'y est pas. Je garde la tasse au chaud."
+  },
+  "talk": {
+    "open": "Qu'est-ce que tu sers ?",
+    "leave": "À tout à l'heure !"
+  }
+}

@@ -9,6 +9,8 @@
   // Le nom de la plaque, et le quartier.
   "name": "Exemple",
   "district": "le quartier d'exemple",
+  // Ce qu'on voit du quartier en y arrivant: rue (par défaut), boulevard, quai, arcades, jardins, tour.
+  "scenery": "rue",
   // null: à l'horaire seulement. Quand le quartier est sur la carte:
   // "platform": {
   //   "point": "arret-exemple",              un point de la carte, sur le quai

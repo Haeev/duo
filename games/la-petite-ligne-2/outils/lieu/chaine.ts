@@ -5,15 +5,7 @@
  * Déterministe: le même plan donne les mêmes octets. `fabriquer` ne touche à aucun fichier (les
  * tests et l'Atelier s'en servent ainsi); `appliquer` écrit ce qui a changé, ou le dit seulement.
  */
-import {
-  existsSync,
-  mkdirSync,
-  readdirSync,
-  readFileSync,
-  renameSync,
-  rmSync,
-  writeFileSync,
-} from 'node:fs';
+import { existsSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import * as prettier from 'prettier';
 import * as v from 'valibot';
@@ -21,7 +13,15 @@ import { installerCrochets } from '../analyse/crochets.ts';
 import { stripNotes } from '../notes-de-production.ts';
 import { planToMap, type Report } from '../plan-vers-lieu.ts';
 import { assembler } from './assembler.ts';
-import { aSesLots, avecEmpreinte, direEntiers, dossierEntier, lireEntiers } from './entiers.ts';
+import { ecrireTout } from './ecriture.ts';
+import {
+  aSesLots,
+  avecEmpreinte,
+  direEntiers,
+  dossierEntier,
+  empreinteDesSources,
+  lireEntiers,
+} from './entiers.ts';
 import { composer, textePlanCompose, type PlanCompose } from './composer.ts';
 import { appliquerOperations } from './operations.ts';
 import { idJeu, type PlanSource } from './schema.ts';
@@ -29,9 +29,9 @@ import {
   chargerContexte,
   dossierLieu,
   dossierPlan,
-  ecrirePlan,
   lirePlan,
   PAQUET,
+  textesAEcrire,
   type Contexte,
 } from './source.ts';
 import { formeVille } from './immeubles.ts';
@@ -278,39 +278,36 @@ export interface Changement {
   readonly etat: Etat;
 }
 
-/**
- * Compare les fichiers fabriqués à ceux du dossier du lieu; avec `ecrire`, écrit ceux qui ont
- * changé et retire les intérieurs qui ne sont plus au plan. Un fichier intact n'est pas réécrit.
- */
-export function appliquer(
-  dossier: string,
-  fichiers: ReadonlyMap<string, string>,
-  ecrire: boolean,
-): Changement[] {
+/** Ce qui change entre des fichiers fabriqués et un dossier, et ce qu'il faut écrire et retirer pour l'y mettre. */
+interface Comparaison {
+  readonly changements: readonly Changement[];
+  /** Textes à écrire, par chemin complet. */
+  readonly textes: ReadonlyMap<string, string>;
+  /** Intérieurs qui ne sont plus au plan, en chemins complets. */
+  readonly retraits: readonly string[];
+}
+
+/** Compare les fichiers fabriqués à ceux d'un dossier. Un fichier intact ne se réécrit pas. */
+function comparer(dossier: string, fichiers: ReadonlyMap<string, string>): Comparaison {
   const changements: Changement[] = [];
-  const essais: [string, string][] = [];
+  const textes = new Map<string, string>();
+  const retraits: string[] = [];
   for (const [chemin, texte] of fichiers) {
     const file = path.join(dossier, chemin);
     const avant = existsSync(file) ? readFileSync(file, 'utf8') : null;
     const etat: Etat = avant === null ? 'créé' : avant === texte ? 'inchangé' : 'modifié';
     changements.push({ chemin, etat });
-    if (ecrire && etat !== 'inchangé') {
-      mkdirSync(path.dirname(file), { recursive: true });
-      writeFileSync(`${file}.essai`, texte);
-      essais.push([`${file}.essai`, file]);
-    }
+    if (etat !== 'inchangé') textes.set(file, texte);
   }
-  // Tout est écrit à côté avant que rien ne prenne sa place: une coupure ne laisse pas de texte tronqué.
-  for (const [essai, file] of essais) renameSync(essai, file);
   const interieurs = path.join(dossier, 'interieurs');
   if (existsSync(interieurs))
     for (const name of readdirSync(interieurs).sort()) {
       const chemin = `interieurs/${name}`;
       if (!name.endsWith('.json') || fichiers.has(chemin)) continue;
       changements.push({ chemin, etat: 'supprimé' });
-      if (ecrire) rmSync(path.join(interieurs, name));
+      retraits.push(path.join(interieurs, name));
     }
-  return changements;
+  return { changements, textes, retraits };
 }
 
 /** Ce que le jeu ne lit qu'en partie: le plan (la carte du carnet), la carte et les pièces (sans « pourquoi »). */
@@ -324,40 +321,65 @@ export interface Livraison {
   readonly avis: string | null;
 }
 
+export interface AvecLaLivraison {
+  /** Empreinte des sources, prise avant de fabriquer (absente: celle du disque, maintenant). */
+  readonly sources?: string;
+  /** Textes du plan à écrire du même geste, par chemin relatif au plan. */
+  readonly plan?: ReadonlyMap<string, string>;
+}
+
 /**
- * Livre les fichiers fabriqués dans le dossier du lieu. Un lieu à lots n'y reçoit de son plan, de
- * sa carte et de ses pièces que ce que le jeu lit (la règle de la fabrication,
- * `notes-de-production.ts`), sur une ligne; les textes entiers vont à côté, pour le studio. Sans
- * `ecrire`, les deux dossiers sont comparés: un « pourquoi » réécrit ne change que le second.
+ * Livre les fichiers fabriqués dans le dossier du lieu, d'un bloc avec le plan s'il change
+ * (`ecriture.ts`). Un lieu à lots n'y reçoit de son plan, de sa carte et de ses pièces que ce que le
+ * jeu lit (la règle de la fabrication, `notes-de-production.ts`), sur une ligne; les textes entiers
+ * vont à côté, pour le studio. Sans `ecrire`, les deux dossiers sont comparés: un « pourquoi »
+ * réécrit ne change que le second.
  */
 export function livrer(
   lieu: string,
   paquet: string,
   fichiers: ReadonlyMap<string, string>,
   ecrire: boolean,
+  { sources, plan = new Map() }: AvecLaLivraison = {},
 ): Livraison {
-  const dossier = dossierLieu(lieu, paquet);
   const studio = dossierEntier(lieu, paquet);
-  if (!aSesLots(lieu, paquet)) {
-    // Un lieu qui n'a plus de lots: sa copie d'avant ne doit plus rien masquer.
-    if (ecrire) rmSync(studio, { recursive: true, force: true });
-    return { changements: appliquer(dossier, fichiers, ecrire), entiers: [], avis: null };
-  }
+  const lots = aSesLots(lieu, paquet);
   const livres = new Map(fichiers);
   const textes = new Map<string, string>();
-  for (const [chemin, texte] of fichiers) {
-    if (!ALLEGES.test(chemin)) continue;
-    textes.set(chemin, texte);
-    const lu = stripNotes(`/donnees/lieux/${lieu}/${chemin}`, texte);
-    livres.set(chemin, `${JSON.stringify(lu)}\n`);
+  if (lots)
+    for (const [chemin, texte] of fichiers) {
+      if (!ALLEGES.test(chemin)) continue;
+      textes.set(chemin, texte);
+      const lu = stripNotes(`/donnees/lieux/${lieu}/${chemin}`, texte);
+      livres.set(chemin, `${JSON.stringify(lu)}\n`);
+    }
+  const livre = comparer(dossierLieu(lieu, paquet), livres);
+  const absente = lots && !ecrire && lireEntiers(lieu, paquet).etat === 'absente';
+  const entiers =
+    !lots || absente
+      ? null
+      : comparer(studio, avecEmpreinte(sources ?? empreinteDesSources(lieu, paquet, plan), textes));
+  if (ecrire) {
+    const dossier = dossierPlan(lieu, paquet);
+    // L'empreinte est le dernier texte: coupée avant elle, l'écriture se voit.
+    ecrireTout(
+      new Map([
+        ...[...plan].map(([chemin, texte]): [string, string] => [
+          path.join(dossier, chemin),
+          texte,
+        ]),
+        ...livre.textes,
+        ...(entiers?.textes ?? []),
+      ]),
+      [...livre.retraits, ...(entiers?.retraits ?? [])],
+    );
+    // Un lieu qui n'a plus de lots: sa copie d'avant ne doit plus rien masquer.
+    if (!lots) rmSync(studio, { recursive: true, force: true });
   }
-  const { etat } = lireEntiers(lieu, paquet);
-  const absente = etat === 'absente' && !ecrire;
-  const entiers = absente ? [] : appliquer(studio, avecEmpreinte(lieu, paquet, textes), ecrire);
   return {
-    changements: appliquer(dossier, livres, ecrire),
-    entiers,
-    avis: absente ? direEntiers(lieu, etat) : null,
+    changements: livre.changements,
+    entiers: entiers?.changements ?? [],
+    avis: absente ? direEntiers(lieu, 'absente') : null,
   };
 }
 
@@ -385,10 +407,11 @@ export async function fabriquerLieu(
 ): Promise<ResultatLieu> {
   const started = performance.now();
   const paquet = options.paquet ?? PAQUET;
+  const sources = empreinteDesSources(lieu, paquet);
   const src = lirePlan(dossierPlan(lieu, paquet));
   const fabrication = await fabriquer(src, chargerContexte(lieu, paquet), paquet);
   const ecrire = options.verifier !== true && fabrication.rapport.erreurs.length === 0;
-  const livraison = livrer(lieu, paquet, fabrication.fichiers, ecrire);
+  const livraison = livrer(lieu, paquet, fabrication.fichiers, ecrire, { sources });
   return { fabrication, ...livraison, ms: Math.round(performance.now() - started) };
 }
 
@@ -412,9 +435,11 @@ export async function enregistrer(
   const dossier = dossierPlan(lieu, paquet);
   const ctx = chargerContexte(lieu, paquet);
   const plan = appliquerOperations(lirePlan(dossier), operations, ctx);
+  const textes = textesAEcrire(dossier, plan);
+  const sources = empreinteDesSources(lieu, paquet, textes);
   const fabrication = await fabriquer(plan, ctx, paquet);
   const ecrire = options.verifier !== true && fabrication.rapport.erreurs.length === 0;
-  const source = ecrire ? ecrirePlan(dossier, plan) : [];
-  const livraison = livrer(lieu, paquet, fabrication.fichiers, ecrire);
+  const livraison = livrer(lieu, paquet, fabrication.fichiers, ecrire, { sources, plan: textes });
+  const source = ecrire ? [...textes.keys()] : [];
   return { fabrication, ...livraison, source, ms: Math.round(performance.now() - started) };
 }

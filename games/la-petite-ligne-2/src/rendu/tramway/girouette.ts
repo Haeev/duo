@@ -32,10 +32,33 @@ const STROKES: Readonly<Record<string, string>> = {
   X: '00 24  04 20',
   Y: '04 12 24  12 10',
   Z: '04 24 00 20',
+  '-': '02 22',
+  '’': '14 13',
+  "'": '14 13',
 };
 
 /** Place de la girouette dans le repère du modèle (m): celle des lettres A et B livrées. */
 const SIGN = { x: 0.13, bottom: 2.775, height: 0.19, z: 3.013, thick: 0.045 } as const;
+
+type Stroke = readonly [number, number, number, number];
+
+/** Les traits de chaque lettre d'un nom, sur la grille de 2 par 4; une espace n'en a pas. */
+export function letters(name: string): readonly (readonly Stroke[])[] {
+  // Capitales sans accent, comme aux plaques d'émail de la Compagnie.
+  const plain = name.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  return Array.from(plain.toUpperCase(), (letter) =>
+    (STROKES[letter] ?? '')
+      .split('  ')
+      .filter((line) => line !== '')
+      .flatMap((line) => {
+        const points = line.split(' ').map((p) => [Number(p[0]), Number(p[1])] as const);
+        return points.slice(1).map(([bx, by], i): Stroke => {
+          const [ax, ay] = points[i] ?? [bx, by];
+          return [ax, ay, bx, by];
+        });
+      }),
+  );
+}
 
 /** La lettre en aplats; `color` et `ink`: ceux des lettres livrées. Vide: lettre inconnue. */
 export function letterShape(

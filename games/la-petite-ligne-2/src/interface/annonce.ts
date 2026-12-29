@@ -183,9 +183,11 @@ function tramLines(content: Content, world: ReadonlyWorld, me: PlayerIndex): Age
   return (tram.now()?.nextTram({ content, world }, me)?.lines ?? []).map((line) => {
     const left = Math.max(1, Math.ceil(line.at - world.minutes));
     const detail =
-      line.tomorrow === true
-        ? `demain à ${formatHour(line.at)}`
-        : `${formatHour(line.at)}, dans ${String(left)}${NBSP}min`;
+      line.asleep === true
+        ? `service fini, reprise à ${formatHour(line.at)}`
+        : line.tomorrow === true
+          ? `demain à ${formatHour(line.at)}`
+          : `${formatHour(line.at)}, dans ${String(left)}${NBSP}min`;
     const name = capitalize(line.name);
     return {
       id: `tram-${line.name}`,

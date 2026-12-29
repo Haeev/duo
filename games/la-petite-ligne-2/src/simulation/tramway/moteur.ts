@@ -12,6 +12,7 @@ export {
   rideNow,
   shelterAsleep,
   shelterPassage,
+  shelterRame,
 } from './lecture';
 export { crowdPassages } from './foule';
 export { doorsAndTrams, tramLinks } from './liaisons';

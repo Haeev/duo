@@ -109,6 +109,8 @@ export interface InterfaceOptions {
   readonly keysOf?: KeysOf;
   /** Animations réduites (`duo.ui.reducedMotion`); le réglage de l'ordinateur compte aussi. */
   readonly reducedMotion?: boolean;
+  /** Avis déjà vus (course, mode déco) gardés sur cette machine; absent: le stockage de la page. */
+  readonly storage?: Pick<Storage, 'getItem' | 'setItem'>;
   /** Branchements des onglets du carnet (sources de lecture, réglages, éditeur de personnage). */
   readonly notebook?: NotebookExtras;
   /** Babil: une syllabe à jouer (lot L9). */
@@ -259,7 +261,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
   let glanceUntil = -1;
   const runHint = createRunHint(
     view.content,
-    typeof localStorage === 'undefined' ? null : localStorage,
+    options.storage ?? (typeof localStorage === 'undefined' ? null : localStorage),
   );
   // Répliques qui ouvrent un écran (`opens` des données): la table des écrans ouvrables.
   const dialogueScreens = createDialogueScreens(
@@ -473,7 +475,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       render: options.deco?.render ?? null,
       modelHeight: (model) => DECOR_MANIFEST.models[model]?.size.h ?? null,
       ...(options.deco?.keysOf === undefined ? {} : { keysOf: options.deco.keysOf }),
-      storage: typeof localStorage === 'undefined' ? null : localStorage,
+      storage: options.storage ?? (typeof localStorage === 'undefined' ? null : localStorage),
     }),
   );
 
@@ -898,6 +900,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       case 'tram_moved':
       case 'tram_boarded':
       case 'tram_punched':
+      case 'tram_sight':
       case 'tram_alighted':
       case 'tram_board_read':
       case 'tram_hurry':
@@ -1092,6 +1095,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
           onCue: (cue: string) => options.onCue?.(cue),
           blocked: covered,
           fresh,
+          keyTarget,
         }),
       {
         name: TEXTS.notices.screen.names.skittles,

@@ -347,7 +347,13 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
       if (event.type === 'talk_ended' && event.farewell !== undefined && event.player === me) {
         setText(
           missed,
-          farewellText(options.content, world?.common.place ?? '', event.villager, event.farewell),
+          farewellText(
+            options.content,
+            world?.common.place ?? '',
+            event.villager,
+            event.farewell,
+            world ?? null,
+          ),
         );
         missed.hidden = missed.textContent === '';
         missedUntil = now + HISTOIRE_SETTINGS.farewellMs;

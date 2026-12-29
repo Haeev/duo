@@ -10,6 +10,13 @@
       "equals": "ouvert"
     },
     {
+      "type": "not",
+      "condition": {
+        "type": "remembered",
+        "key": "aubrune.fantome.mures-payees"
+      }
+    },
+    {
       "type": "item_in_bag",
       "item": "mures",
       "count": 4

@@ -2,19 +2,18 @@
 
 `foule.json` ne connaît que des couloirs et des terrasses: le plan ne peut pas encore y poser quelqu'un qui reste sur place. Ce tableau dit qui garde chaque feu (`FEUX_DE_NUIT` de `dessiner_plan.py`). Chaque feu brûle exactement aux heures de sa figure (`dehors/conditions.json`): aucun ne reste seul une fois les figures posées. D'ici là, les feux brûlent sans gardien. Repère du lieu, en mètres.
 
+**Déjà là (2026-12-29)**, comme habitants du lieu (`habitants/`): Bastien au feu des porteurs (`porteur-de-nuit`), Honoré au feu du marché (`veilleur-du-marche`), Yvonne au feu de la Cité (`cheminote-de-nuit`), Paulette à son étal du soir (`tourtiere`). Le tableau dit ceux qui manquent encore.
+
 | Identifiant | Qui | Place | Tourné vers | Heures | Geste | Pourquoi |
 | --- | --- | --- | --- | --- | --- | --- |
-| `nuit-porteur-1`, `nuit-porteur-2` | deux porteurs | debout, (130,7; 332,5), (129,5; 331,3) | feu (129,5; 332,5) | 20 h à 23 h 30 | se chauffe les mains | ils attendent les derniers voyageurs; la dernière banlieue arrive vers 23 h |
-| `nuit-veilleur-marche` | veilleur du marché | debout, (198,3; 383,5) | feu (199,5; 383,5) | 20 h à 5 h | mains au feu | il garde les étals bâchés |
+| `nuit-porteur-2` | second porteur | debout, (130,7; 332,5) | feu (129,5; 332,5) | 20 h à 23 h 30 | se chauffe les mains | ils attendent les derniers voyageurs; la dernière banlieue arrive vers 23 h |
 | `nuit-cocher-1`, `nuit-cocher-2` | deux cochers | debout, (199,5; 339,7), (198,3; 338,5) | feu (199,5; 338,5) | 21 h à 3 h | parle, se chauffe | leurs voitures sont à côté; après 23 h il n'y a plus de tram |
 | `nuit-gardien-chantier` | gardien de Belair | debout, (198,3; 434) | feu (199,5; 434) | 20 h à 5 h | se chauffe les mains | Belair craint pour ses planches |
 | `nuit-veilleur-siege` | veilleur du siège | debout, (37,7; 320,5) | la porte du siège (40; 320), feu à côté | 20 h à 5 h | debout, sa lanterne à la main | dix étages de dossiers, un seul homme; du feu il ne voit pas le quai 9 bis, caché par le siège |
 | `nuit-rempailleur` | rempailleur | debout, (52,3; 401,5) | feu (53,5; 401,5) | 20 h à 22 h 30 | jette ses chutes au feu | il finit sa journée; ses deux chaises sont à vendre, il ne s'y assoit pas |
 | `nuit-voisin-1`, `nuit-voisin-2` | deux voisins de la cour | assis, chaises `ville-chaise-cour-loge-n2` (69,5; 391,5) et `ville-chaise-cour-loge-s2` (69,5; 393,5) | l'un vers l'autre, la table entre eux, le feu à côté | 20 h à 23 h | parle | la soirée de la cour |
 | `nuit-balayeur` | balayeur | debout, (99,7; 426,5) | feu (98,5; 426,5) | 23 h à 5 h | appuyé sur son balai | sa pause, sur le trottoir, à côté du passage |
-| `nuit-cheminot` | cheminot de la Cité | debout, (126,3; 439,7) | feu (127,5; 439,7) | 21 h à 5 h | se chauffe les mains | il rentre de service, le dortoir est à deux pas; un autre le relaie |
 | `nuit-chef-manoeuvre` | chef de manœuvre | debout, (163,2; 304) | feu (162; 304) | 21 h à 5 h | sa lanterne aux pieds | les wagons se trient la nuit |
-| `nuit-tourtes` | marchande de tourtes | debout, (127,5; 410,6), au sud de sa table | la rue (ouest) | 20 h à 23 h | sert | l'étal du parvis, déplacé le soir; sa table se regarde seulement tant qu'elle n'est pas là |
 
 Un laitier (3 h à 6 h, rue du Buffet) attend son modèle de charrette à bidons: avec la charrette du livreur, au même endroit, on ne voyait pas de différence.
 

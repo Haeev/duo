@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "id": "plaque-du-carillon",
+  "name": "Plaque du carillon",
+  "model": "chalk-board",
+  "pourquoi": "Au pied de la tour: on lève la tête après l'avoir lue.",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "metropole",
+  "bricks": [
+    {
+      "brick": "read",
+      "verb": "Lire la plaque",
+      "title": "Tour de l'Horloge",
+      "rotation": "season",
+      "texts": [
+        "Le carillon sonne les heures. Quatre cadrans, une seule heure: il a fallu onze ans pour les mettre d'accord."
+      ]
+    }
+  ],
+  "placement": {
+    "family": "panneau"
+  }
+}

@@ -419,6 +419,19 @@ describe('présence des joueurs pendant une attente', () => {
     expect(untilMissed(sim, LONG)).toEqual(['l-autorail-creme']);
   });
 
+  it('pas de « point marqué » quand aucun ne l’est: la main dans le sel (BE03)', () => {
+    const sim = quietAubrune(content, 1350, 3);
+    open(sim, 'aubrune.soupe.guet');
+    both(sim, 'gr3');
+    wait(sim, 0.5);
+    playThrough(sim, 'la-main-dans-le-sel', { until: 11 });
+    both(sim, 'portail');
+    sim.world.minutes = 200;
+    const note = sceneCardModel(sim.world, content, 1)?.note ?? '';
+    expect(note).toMatch(/revenez/);
+    expect(note).not.toMatch(/point marqué/);
+  });
+
   it('une veillée de chaque soir ne renvoie pas à la prochaine fête (AW05)', () => {
     const text = missedText(content, AUBRUNE, 'la-veillee-du-quai');
     expect(text).toMatch(/18\sh\s30/);

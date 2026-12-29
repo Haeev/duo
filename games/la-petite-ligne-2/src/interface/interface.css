@@ -356,9 +356,9 @@
   visibility: hidden;
 }
 
-/* Écran demandé dont le code arrive (`a-la-demande.ts`); décor qui se prépare (`voile.ts`) */
+/* Écran demandé dont le code arrive (`a-la-demande.ts`); décor qu'on prépare (`voile.ts`) */
 .lpl-ui .lpl-attente,
-.lpl-ui .lpl-decor-attendu {
+.lpl-ui .lpl-voile {
   position: absolute;
   left: 50%;
   bottom: 6.5rem;

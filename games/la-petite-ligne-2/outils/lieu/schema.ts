@@ -95,6 +95,15 @@ const ZoneSchema = v.pipe(
 export const ZonesSchema = v.strictObject({
   schema: Version,
   zones: v.record(Id, ZoneSchema),
+  /**
+   * Où la musique change sans que la zone de jeu change, posé par-dessus les zones; `nom`: celui que
+   * lisent les règles de la musique (`riviere`). La première qui contient le joueur l'emporte.
+   */
+  musique: v.exactOptional(
+    v.array(
+      v.strictObject({ nom: Id, poly: v.pipe(v.array(Pt), v.minLength(3)), pourquoi: Pourquoi }),
+    ),
+  ),
   /** Habillage des lisières: ce qui se voit là où une zone s'arrête (jamais un mur nu). */
   bordures: v.strictObject({
     /** Les habillages possibles, chacun avec son pourquoi. */
