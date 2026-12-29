@@ -18,6 +18,7 @@ import {
 import { fautesImmeuble } from './immeubles.ts';
 import type { Contexte } from './source.ts';
 import { fautesVoies } from './voies.ts';
+import { fautesVoiesHautes } from './voies-hautes.ts';
 
 /** Tolérance des comparaisons de longueurs (m). */
 const EPSILON = 1e-6;
@@ -520,6 +521,8 @@ export function validerPlan(src: PlanSource, ctx: Contexte): void {
 
   if (ctx.voies !== undefined)
     for (const faute of fautesVoies(src, ctx.meubles, ctx.voies)) dire(faute);
+  if (ctx.voies?.hauteurs !== undefined)
+    for (const faute of fautesVoiesHautes(src, ctx.voies.hauteurs)) dire(faute);
 
   // ---- intérieurs
   if (src.lieu.interieurs.includes('dehors'))
