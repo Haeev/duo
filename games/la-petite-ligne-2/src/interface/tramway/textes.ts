@@ -46,6 +46,11 @@ export const TRAM_TEXTS = {
     hurry: 'faire filer l’heure',
     unhurry: 'ne plus faire filer l’heure',
     hurrying: 'L’heure file',
+    /** Dits au lecteur d'écran: la touche et ce qu'elle fait, le vœu retombé, la descente (même d'office). */
+    keySaid: '{touche}: {action}',
+    slowed: 'L’heure a repris son allure',
+    landed: 'Tu es sur le quai, arrêt « {arret} »',
+    nextSaid: '{arret}, à {heure}',
     waitOther: 'On attend {nom}: sous l’abri du tram, ou à bord et d’accord avec toi',
     opening: 'Les portes s’ouvrent',
     closing: 'Les portes se ferment',
