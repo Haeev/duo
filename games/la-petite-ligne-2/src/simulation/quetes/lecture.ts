@@ -226,8 +226,10 @@ function feastIsOn(
   );
 }
 
-/** La scène qu'attend cette étape peut encore se jouer aujourd'hui (son `time_is` n'est pas passé). */
+/** La scène qu'attend cette étape peut encore se jouer aujourd'hui, ou se joue en ce moment. */
 function sceneStillToday(world: ReadonlyWorld, content: Content, scene: SceneDef): boolean {
+  const { story } = world.common;
+  if ([story?.scene, ...(story?.paused ?? [])].some((run) => run?.id === scene.id)) return true;
   const now = minutesSinceDawn(content, world.minutes);
   return (scene.trigger?.when ?? []).every(
     (c) => c.type !== 'time_is' || now < minutesSinceDawn(content, c.to),

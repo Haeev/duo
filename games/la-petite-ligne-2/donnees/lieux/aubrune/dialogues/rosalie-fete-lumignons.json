@@ -12,7 +12,7 @@
     {
       "type": "time_is",
       "from": 600,
-      "to": 1320
+      "to": 120
     }
   ],
   "once": null,
@@ -59,7 +59,7 @@
     "l1": {
       "kind": "line",
       "speaker": "rosalie",
-      "text": "Je repars à la nuit: Georgette et moi, on verra vos lumignons depuis la cabine, tout le long de la tranchée. Les veinardes.",
+      "text": "Ce soir, le chauffeur ramène Georgette et moi, je dors à la pension. Vos lumignons, je veux les voir de tout près. Veinarde.",
       "emote": "joy",
       "next": null
     },
@@ -120,7 +120,7 @@
     "nuit": {
       "kind": "line",
       "speaker": "rosalie",
-      "text": "Le mien est sur le tampon de Georgette. Pour les lignes fermées. Il y en a plus que d'ouvertes. Celle-ci a de la chance.",
+      "text": "Le mien est parti sur le tampon de Georgette. Pour les lignes fermées. Il y en a plus que d'ouvertes. Celle-ci a de la chance.",
       "emote": null,
       "next": null
     }

@@ -5,20 +5,22 @@
  */
 import type { VillagerDef } from '../../donnees/schemas/habitant';
 import type { WorldState } from '../../etat/monde';
+import type { Look } from '../briques/types';
 import { gameMinutes } from '../monde/trains-appeles';
 import type { SimContext } from '../noyau/systemes';
 import { evaluateAll } from '../regles/conditions';
 import { VILLAGERS } from './reglages';
 
-/** Heure de jeu au dernier pas, et pas du dernier saut. Hors de l'état: chez l'hôte seul. */
-const clocks = new WeakMap<WorldState, { minutes: number; jumpedAt: number }>();
+/** Lieu et heure de jeu au dernier pas, et pas du dernier saut. Hors de l'état: chez l'hôte seul. */
+const clocks = new WeakMap<WorldState, { place: string; minutes: number; jumpedAt: number }>();
 
-/** À appeler à chaque pas: note un saut d'heure. */
+/** À appeler à chaque pas: note un saut d'heure. Une reprise ou un retour dans le lieu en est un. */
 export function watchClock(sim: SimContext): void {
   const now = gameMinutes(sim);
   const known = clocks.get(sim.world);
-  if (known === undefined) {
-    clocks.set(sim.world, { minutes: now, jumpedAt: Number.NEGATIVE_INFINITY });
+  const { place } = sim.world.common;
+  if (known?.place !== place) {
+    clocks.set(sim.world, { place, minutes: now, jumpedAt: sim.world.tick });
     return;
   }
   if (Math.abs(now - known.minutes) > VILLAGERS.jumpMinutes) known.jumpedAt = sim.world.tick;
@@ -32,11 +34,18 @@ export function clockJumped(sim: SimContext): boolean {
 }
 
 /** L'histoire veut-elle qu'il parte ? */
-export function mustLeave(sim: SimContext, def: VillagerDef): boolean {
+export function mustLeave(sim: Look, def: VillagerDef): boolean {
   const leaves = def.life?.leaves ?? null;
   return (
     leaves !== null && evaluateAll({ world: sim.world, content: sim.content, actor: null }, leaves)
   );
+}
+
+/** Il s'en va: on ne lui parle plus, on ne lui donne plus rien, sinon il manquerait sa rame. */
+export function isLeaving(
+  villager: { readonly life?: { readonly presence: string } } | undefined,
+): boolean {
+  return villager?.life?.presence === 'leaving';
 }
 
 /** Quelqu'un doit-il encore monter dans la rame du lieu courant ? Elle l'attend. */

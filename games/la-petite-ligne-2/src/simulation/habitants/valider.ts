@@ -10,6 +10,7 @@ import type { Spot } from '../../donnees/schemas/vie-habitant';
 import { areaAt } from '../lieux/traversee';
 import { findObject, inRange, isUnconditional, placesOf, spotObject } from './planning';
 import { VILLAGERS } from './reglages';
+import { checkDeparture } from './valider-depart';
 
 const DAY = 1440;
 
@@ -81,6 +82,13 @@ function checkVillager(
     for (const [where, list] of lists)
       for (const c of list ?? []) condition(content, c, `${file}, ${where}`, problems);
   }
+
+  if (life.leavesOnFoot !== undefined) {
+    const spot = checkSpot(content, place, life.leavesOnFoot.at, `${file}, leavesOnFoot`);
+    if (spot !== null) problems.push(spot);
+  }
+  const departure = checkDeparture(content, place, life);
+  if (departure !== null) problems.push(`${file}, leaves: ${departure}`);
 
   if (!(life.home in place.map.points) && !(life.home in (place.map.buildings ?? {})))
     problems.push(`${file}: point ou bâtiment « ${life.home} » (chez lui) absent de la carte`);
