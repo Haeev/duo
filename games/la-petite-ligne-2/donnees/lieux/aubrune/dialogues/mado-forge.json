@@ -50,7 +50,7 @@
     "a2": {
       "kind": "line",
       "speaker": "mado",
-      "text": "Une pour deux, pour l'instant. Que ta moitié m'apporte les mêmes pierres, les mêmes bûches et sa hache: je lui fais la sienne.",
+      "text": "Une pour deux, pour l'instant. Que ta moitié m'apporte une hache, trois pierres et deux bûches: je lui fais la sienne.",
       "next": null
     },
     "a-qui": {
@@ -107,6 +107,26 @@
             }
           ],
           "next": "autre"
+        },
+        {
+          "when": [
+            {
+              "type": "item_owned",
+              "items": ["hache-forgee"],
+              "count": 1
+            }
+          ],
+          "next": "autre-forgee"
+        },
+        {
+          "when": [
+            {
+              "type": "remembered",
+              "key": "aubrune.acte1.outils-recus",
+              "of": "actor"
+            }
+          ],
+          "next": "autre-achat"
         }
       ],
       "otherwise": "sans-hache"
@@ -121,6 +141,18 @@
       "kind": "line",
       "speaker": "mado",
       "text": "Celle-là est à ta moitié. Tu n'as pas de hache ? Basile en prête. Reviens avec elle, trois pierres et deux bûches.",
+      "next": null
+    },
+    "autre-forgee": {
+      "kind": "line",
+      "speaker": "mado",
+      "text": "Celle-là est à ta moitié, et tu as déjà la tienne. Deux haches forgées dans la même maison: plaignez les frênes.",
+      "next": null
+    },
+    "autre-achat": {
+      "kind": "line",
+      "speaker": "mado",
+      "text": "Celle-là est à ta moitié. Tu n'as plus de hache ? J'en vends. Rapporte-la-moi avec trois pierres et deux bûches.",
       "next": null
     }
   }

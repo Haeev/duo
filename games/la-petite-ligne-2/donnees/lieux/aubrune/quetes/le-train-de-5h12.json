@@ -133,7 +133,7 @@
         {
           "id": "pompe",
           "objective": "Débarbouille-toi à la pompe de la place.",
-          "doneText": "L'un de vous est propre. La pompe sert aux deux.",
+          "doneText": "La toilette est faite. La pompe sert aux deux.",
           "target": {
             "point": "pl"
           },
@@ -216,7 +216,7 @@
         {
           "id": "besaces",
           "objective": "Solange a quelque chose pour vous, à la mercerie.",
-          "doneText": "Une besace est donnée. L'autre attend chez Solange.",
+          "doneText": "Une besace est donnée. La seconde est chez Solange.",
           "target": {
             "villager": "solange"
           },

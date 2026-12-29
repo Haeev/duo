@@ -61,7 +61,7 @@
               "key": "aubrune.voisins.honorine-debut"
             }
           ],
-          "next": "fin-1"
+          "next": "fin-dit"
         }
       ],
       "otherwise": "dit"
@@ -70,7 +70,7 @@
       "kind": "line",
       "speaker": "honorine",
       "text": "Ta moitié l'a déjà, ce début. Prends la fin: la valise était vide exprès. On y a mis deux tasses, et elle n'est jamais repartie.",
-      "next": "fin-dit"
+      "next": "fin-2"
     },
     "fin-dit": {
       "kind": "effects",
@@ -82,7 +82,7 @@
           "by": "duo"
         }
       ],
-      "next": "fin-2"
+      "next": "fin-1"
     },
     "fin-2": {
       "kind": "line",

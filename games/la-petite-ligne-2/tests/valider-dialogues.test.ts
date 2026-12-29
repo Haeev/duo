@@ -2,6 +2,7 @@
 // défaut remis dans les données est refusé, et le graphe d'Aubrune n'en a plus d'autre.
 import { describe, expect, it } from 'vitest';
 import type { DialogueDef } from '../src/donnees/schemas/dialogue';
+import type { Effect } from '../src/donnees/schemas/regles';
 import { checkDialogues, DIALOGUE_EXCEPTIONS } from '../src/simulation/quetes/valider-dialogues';
 import { givesNotice } from '../src/simulation/quetes/valider';
 import { contentWith } from './aides-l3';
@@ -319,6 +320,107 @@ describe('contrôle des dialogues au chargement', () => {
       delete debut.nodes.tri;
     });
     expect(part).toMatch(/honorine-debut \(part-repetable\)/);
+  });
+
+  /** « Léon et les mûres » sans sa garde, et ce que son bloc fait en plus de prendre. */
+  const openTaking = (extra: readonly Effect[], keep: readonly Effect['type'][]): string =>
+    problems((dialogue) => {
+      const leon = dialogue('leon-mures-merci');
+      leon.when = leon.when.filter((c) => c.type !== 'not');
+      for (const node of Object.values(leon.nodes))
+        if (node.kind === 'effects')
+          node.effects = [...node.effects.filter((e) => keep.includes(e.type)), ...extra];
+    });
+  const bond: Effect = { type: 'change_bond', villager: 'leon', points: 5 };
+
+  it.each([
+    ['une amitié, le fait du duo écrit', [bond], ['take_item', 'remember']],
+    ['une amitié, sans aucun fait', [bond], ['take_item']],
+    [
+      'de l’argent rendu, le fait du duo écrit',
+      [{ type: 'give_money', amount: 100 }],
+      ['take_item', 'remember'],
+    ],
+  ] as const)(
+    'refuse une prise ouverte à deux, quoi que le bloc fasse d’autre: %s (BM02)',
+    (_, extra, keep) => {
+      expect(openTaking(extra, keep)).toMatch(/leon-mures-merci \(prise-repetable\)/);
+    },
+  );
+
+  it('refuse une vente choisie que rien ne ferme au second (BI02)', () => {
+    for (const id of ['odette-vente', 'achille-vente'])
+      expect(
+        problems((dialogue) => {
+          const sale = dialogue(id);
+          sale.when = sale.when.filter((c) => c.type !== 'not');
+          delete sale.nodes.marche;
+          for (const node of Object.values(sale.nodes))
+            if (node.kind === 'choice' && node.options[0] !== undefined)
+              node.options[0].next = 'vente';
+        }),
+      ).toMatch(new RegExp(`${id} \\(prise-repetable\\)`));
+  });
+
+  it('une part gardée par le seul fait du joueur est refusée: l’autre recevrait la même (BJ01)', () => {
+    const part = problems((dialogue) => {
+      const debut = dialogue('honorine-debut');
+      debut.when = [
+        ...debut.when.filter((c) => c.type !== 'not'),
+        {
+          type: 'not',
+          condition: {
+            type: 'remembered',
+            key: 'aubrune.voisins.honorine-moitie',
+            of: 'actor',
+          },
+        },
+      ];
+      const { n1 } = debut.nodes;
+      if (n1?.kind === 'line') n1.next = 'dit';
+      delete debut.nodes.tri;
+    });
+    expect(part).toMatch(/honorine-debut \(part-repetable\)/);
+  });
+
+  it('refuse une étape qui attend un nœud qu’un embranchement contourne (BM01)', () => {
+    const place = contentWith(() => undefined).places.aubrune;
+    const quest = place?.quests['la-guerre-de-la-soupe'];
+    if (place === undefined || quest === undefined) throw new Error('la-guerre-de-la-soupe');
+    const chapters = quest.chapters.map((c) => ({
+      ...c,
+      steps: c.steps.map((s) =>
+        s.id === 'legumes'
+          ? { ...s, done: [{ type: 'talked' as const, dialogue: 'margot-legumes', node: 'fin' }] }
+          : s,
+      ),
+    }));
+    const found: string[] = [];
+    checkDialogues(
+      { ...place, quests: { ...place.quests, [quest.id]: { ...quest, chapters } } },
+      found,
+    );
+    expect(found).toHaveLength(1);
+    expect(found[0]).toMatch(/margot-legumes \(fin-injouable\).*legumes/);
+  });
+
+  it('refuse un habitant ou un point inconnu visé par une ligne d’objectif (BI04)', () => {
+    const aimed =
+      (target: Json): (() => unknown) =>
+      () =>
+        contentWith((files: Record<string, Json>) => {
+          const quest = files['lieux/aubrune/quetes/faire-connaissance.json'] as unknown as {
+            chapters: { steps: { objectives?: Json[] }[] }[];
+          };
+          const line = quest.chapters
+            .flatMap((c) => c.steps)
+            .find((s) => s.objectives !== undefined)?.objectives?.[0];
+          if (line === undefined) throw new Error('objectives');
+          line.target = target;
+        });
+    expect(aimed({ villager: 'firmin' })).not.toThrow();
+    expect(aimed({ villager: 'firmain' })).toThrow(/firmain/);
+    expect(aimed({ point: 'quai-nulle-part' })).toThrow(/quai-nulle-part/);
   });
 });
 

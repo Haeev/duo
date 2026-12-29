@@ -49,7 +49,7 @@
               "count": 1
             }
           ],
-          "next": "a1"
+          "next": "a-dit"
         },
         {
           "when": [
@@ -60,7 +60,7 @@
               "atMost": 0
             }
           ],
-          "next": "deja"
+          "next": "deja-dit"
         }
       ],
       "otherwise": "n1"
@@ -97,7 +97,7 @@
           "of": "actor"
         }
       ],
-      "next": "n3"
+      "next": "dit"
     },
     "n3": {
       "kind": "line",
@@ -122,6 +122,42 @@
       "speaker": "margot",
       "text": "Tu as ton panier: carotte, poireau, pomme de terre. À la cuisinière ! Et si la soupe rate, reviens: j'ai un champ entier d'excuses.",
       "next": null
+    },
+    "dit": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "remember",
+          "key": "aubrune.soupe.legumes-dits",
+          "value": true,
+          "by": "duo"
+        }
+      ],
+      "next": "n3"
+    },
+    "a-dit": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "remember",
+          "key": "aubrune.soupe.legumes-dits",
+          "value": true,
+          "by": "duo"
+        }
+      ],
+      "next": "a1"
+    },
+    "deja-dit": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "remember",
+          "key": "aubrune.soupe.legumes-dits",
+          "value": true,
+          "by": "duo"
+        }
+      ],
+      "next": "deja"
     }
   }
 }
