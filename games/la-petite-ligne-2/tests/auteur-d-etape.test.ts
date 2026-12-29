@@ -176,6 +176,10 @@ describe('l’auteur d’une étape', () => {
       expect(passed(sim, ACT_2)).toContain('hache-forgee');
       expect([held(owner, 'hache'), held(owner, 'hache-forgee')]).toEqual([0, 1]);
       expect([held(other, 'hache'), held(other, 'hache-forgee')]).toEqual([0, 0]);
+      // Chacun lit ce qui est vrai pour lui: la sienne est faite, ou reste à faire (BG02).
+      for (const p of [0, 1] as const) act(sim, p, { type: 'talk_next' });
+      expect(sim.world.players[owner].talk?.node).toBe('a2');
+      expect(sim.world.players[other].talk?.node).toBe('autre');
     });
 
   it('un don après un geste commun: chacun son jour, et toujours à qui a la place (BW02)', () => {
@@ -193,6 +197,23 @@ describe('l’auteur d’une étape', () => {
     expect(stepActor(look, back, null)).toBe(0);
     // L'auteur, s'il y en a un, garde son don.
     expect(stepActor(look, back, 1)).toBe(1);
+  });
+
+  it('à qui a la place: les dons partagés de la même étape comptent aussi (BG03)', () => {
+    const steps =
+      content.places.aubrune?.quests['la-robe-et-la-cloche']?.chapters.flatMap((c) => c.steps) ??
+      [];
+    const cast = steps.find((step) => step.id === 'coulee');
+    if (cast === undefined) throw new Error('coulee');
+    const sim = aubruneAt(content, {});
+    const look = { world: sim.world, content };
+    sim.world.common.day = 8;
+    expect(stepActor(look, cast, null)).toBe(1);
+    // Une seule case libre: les griffes y vont, le cadre n'a plus de place.
+    while (giveItem(contextOf(sim), 1, 'pierre', 1) > 0);
+    const slot = sim.world.players[1].toolbar.findIndex((stack) => stack?.item === 'pierre');
+    sim.world.players[1].toolbar[slot] = null;
+    expect(stepActor(look, cast, null)).toBe(0);
   });
 
   it('chacun ses objets, un seul devant Mado: rien ne passe', () => {

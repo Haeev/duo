@@ -4,6 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Content } from '../src/donnees/charger';
 import type { PlayerIndex } from '../src/donnees/schemas/communs';
+import { countHeld } from '../src/simulation/regles/conditions';
 import { startTalk, talkView } from '../src/simulation/dialogues/conversation';
 import { idleInput, type StepInput } from '../src/simulation/noyau/entrees';
 import type { Sim } from '../src/simulation/noyau/pas';
@@ -598,7 +599,11 @@ describe('écriture des suites secondaires d’Aubrune', () => {
     const money = sim.world.players.map((p) => p.money);
     both(sim, 'quai');
     wait(sim, 1);
+    const seeds = (): number[] => sim.world.players.map((p) => countHeld(p, 'graines-oeillet'));
+    const seedsBefore = seeds();
     playScene(sim, 'le-concert-du-quai');
+    // Deux graines d'œillet chacun, pas trois au même joueur (BW02).
+    expect(seeds().map((n, i) => n - (seedsBefore[i] ?? 0))).toEqual([2, 2]);
     expect(sim.world.progress.quests[Q]?.done).toBe(true);
     expect(fact(sim, 'aubrune.train.en-gare')).toBeUndefined();
     expect(sim.world.players.map((p, i) => p.money - (money[i] ?? 0))).toEqual([1000, 1000]);
@@ -631,8 +636,13 @@ describe('écriture des suites secondaires d’Aubrune', () => {
     sim.world.minutes = 600;
     both(sim, 'mado-enclume');
     wait(sim, 1);
+    const claws = (): number[] => sim.world.players.map((p) => countHeld(p, 'griffes-de-muguet'));
+    const before = claws();
     playScene(sim, 'la-coulee');
     expect(sim.world.progress.quests[Q]?.done).toBe(true);
+    // Une griffe de muguet chacun, un seul cadre pour la maison (BW02).
+    expect(claws().map((n, i) => n - (before[i] ?? 0))).toEqual([1, 1]);
+    expect(sim.world.players.reduce((n, p) => n + countHeld(p, 'cadre-portrait'), 0)).toBe(1);
     expect(fact(sim, 'aubrune.cloche.refondue')).toBe(true);
     for (const p of [0, 1] as const) {
       expect(talk(sim, p, 'jeanne')[0]).toBe('jeanne-pari-gagne#n1');

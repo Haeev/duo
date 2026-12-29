@@ -21,7 +21,7 @@ import { agreeFor } from './accords';
 import { greet } from './amitie';
 import { faceToFace, shopClosedLine, shopOffered, talkingShop } from './commerce';
 import { exchangeRefusal, type ExchangeRefusal } from './echanges';
-import { giftGuards, givesSomething, guardsAgainst } from './dons-uniques';
+import { giftGuards, guardsAgainst } from './dons-uniques';
 import { DIALOGUES } from './reglages';
 import { answerLeaving, isLeaving } from '../habitants/depart';
 import { orderOffered } from '../commandes/lecture';
@@ -305,23 +305,31 @@ function chainRequest(sim: SimContext, player: PlayerIndex, ended: DialogueDef):
   return true;
 }
 
+/** Le bloc fait changer de main un objet ou de l'argent. */
+function exchanges(effects: readonly Effect[]): boolean {
+  return effects.some((e) =>
+    ['give_item', 'give_money', 'take_item', 'take_money'].includes(e.type),
+  );
+}
+
 /**
- * Un don d'histoire se retient par un fait que le `when` du dialogue exclut. Ce `when` n'est lu qu'à
- * l'ouverture, un embranchement qu'au passage: quand les deux joueurs lisent le même don en même
- * temps, ou qu'une conversation reprend en son milieu, tout se relit au moment de donner. Vrai: l'autre l'a déjà reçu, ces effets ne s'appliquent plus.
+ * Un don ou une prise d'histoire se retient par un fait que le `when` du dialogue exclut. Ce `when`
+ * n'est lu qu'à l'ouverture, un embranchement qu'au passage: quand les deux joueurs lisent la même
+ * réplique en même temps, ou qu'une conversation reprend en son milieu, tout se relit au moment de
+ * donner ou de prendre. Vrai: c'est déjà fait avec l'autre, ces effets ne s'appliquent plus.
  */
-function alreadyGiven(
+function alreadyDone(
   sim: SimContext,
   player: PlayerIndex,
   dialogue: DialogueDef,
   effects: readonly Effect[],
 ): boolean {
-  if (!givesSomething(effects)) return false;
+  if (!exchanges(effects)) return false;
   const guards = giftGuards(dialogue).filter((c) => effects.some((e) => guardsAgainst(c, e)));
   return !evaluateAll(ruleContext(sim, player), guards);
 }
 
-/** Le don est déjà parti: l'habitant n'a plus rien à ajouter, la conversation se ferme. */
+/** L'échange est déjà fait: l'habitant n'a plus rien à ajouter, la conversation se ferme. */
 function closeGiven(sim: SimContext, player: PlayerIndex, dialogue: DialogueDef): void {
   const villager = sim.world.players[player].talk?.villager ?? null;
   sim.emit({ type: 'refused', player, reason: 'nothing-to-say', target: villager });
@@ -353,7 +361,7 @@ function enter(
         id = node.cases.find((c) => evaluateAll(ctx, c.when))?.next ?? node.otherwise;
         continue;
       case 'effects': {
-        if (alreadyGiven(sim, player, dialogue, node.effects)) {
+        if (alreadyDone(sim, player, dialogue, node.effects)) {
           closeGiven(sim, player, dialogue);
           return;
         }
@@ -531,7 +539,7 @@ export function talkChoose(sim: SimContext, player: PlayerIndex, optionId: strin
   if (node?.kind !== 'choice') return;
   const option = node.options.find((o) => o.id === optionId);
   if (option === undefined || !evaluateAll(ruleContext(sim, player), option.when)) return;
-  if (alreadyGiven(sim, player, dialogue, option.effects)) {
+  if (alreadyDone(sim, player, dialogue, option.effects)) {
     closeGiven(sim, player, dialogue);
     return;
   }
