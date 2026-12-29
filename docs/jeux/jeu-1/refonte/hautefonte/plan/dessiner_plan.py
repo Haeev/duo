@@ -3258,7 +3258,7 @@ POSES_DENSITE += [
 POSES_DENSITE += [
     ('place-s-fontaine', 'fontaine-de-ville', 127, 381, 0, "fontaine au débouché de la place sur la Lampisterie, à l'est du flot: on y boit en attendant de traverser, elle s'entend quand la place se tait"),
     ('place-s-candelabre', 'candelabre', 125.5, 382.5, 0, "candélabre de la fontaine: le bas de la place, noir la nuit, a son point de lumière"),
-    ('refuge-lamp-candelabre', 'candelabre', 121, 420, 0, "candélabre à trois lanternes au milieu du carrefour, sur son refuge: les voitures tournent autour, il reste 3 m de chaque côté"),
+    ('refuge-lamp-candelabre', 'candelabre', 121, 420, 0, "candélabre à trois lanternes au milieu du carrefour, sur son refuge: les voitures tournent autour, il reste 3 m de chaque côté; il ne bloque pas les pas, par exception: plein, il prend les quatre cases du refuge et chasse sur la chaussée les passants de la Cité"),
     ('palissade-est-316', 'palissade-de-chantier', 224.5, 317, 1, "palissade au bout du trottoir nord de la maison des Tramways: sans elle, on butait sur rien"),
     ('palissade-est-358', 'palissade-de-chantier', 224.5, 359, 1, "palissade au fond du passage entre la maison des Tramways et l'atelier du dépôt: Belair l'a fermé"),
     ('palissade-est-360', 'palissade-de-chantier', 224.5, 361, 1, "seconde travée de la palissade du passage, jusqu'au mur de l'atelier"),
