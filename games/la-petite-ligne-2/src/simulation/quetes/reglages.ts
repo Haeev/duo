@@ -21,6 +21,8 @@ export interface StorySettings {
   readonly wakeBeforeMinutes: number;
   /** Une fois couché, délai (s) avant qu'un appui réponde à la question du réveil: le double appui qui couche n'y répond pas. */
   readonly alarmGuardSeconds: number;
+  /** Couché après l'heure du réveil: délai (s) pour répondre avant qu'il ne sonne d'office. */
+  readonly alarmLateSeconds: number;
   /**
    * Une réplique lue par un seul joueur passe d'elle-même ce délai (s) après sa lecture: filet de
    * sécurité si l'autre s'est absenté, assez long pour qu'il finisse de lire à son rythme.
@@ -57,6 +59,7 @@ export const STORY: StorySettings = {
   triggerLateMinutes: 60,
   wakeBeforeMinutes: 12,
   alarmGuardSeconds: 0.6,
+  alarmLateSeconds: 5,
   soloReadSeconds: 8,
   maxLineSeconds: 20,
   doneTextMaxChars: 60,

@@ -8,6 +8,7 @@ import { recall, playerFactKey } from '../src/simulation/regles/memoire';
 import { RULES } from '../src/simulation/regles/reglages';
 import { step as advance, type Sim } from '../src/simulation/noyau/pas';
 import { aimOf } from '../src/simulation/briques/visee';
+import { STORY } from '../src/simulation/quetes/reglages';
 import { alarmIsSet } from '../src/simulation/scenes/reveil';
 import { isLying, lieDown, standBy } from './aides-prologue';
 import { standUp } from '../src/simulation/briques/postures';
@@ -351,22 +352,55 @@ describe('le réveil de 5 h', () => {
     expect(aimOf(sim, 1)?.verb).toBe('Réveil pour le train');
   });
 
-  it('sans réponse à 5 h, la question tient encore: répondre lève sur-le-champ (BV05)', () => {
+  for (const sleepers of [[0, 1], [0], [1]] as const)
+    it(`sans réponse à 5 h, le réveil sonne d’office (BV05): au lit ${sleepers.map((p) => `J${String(p + 1)}`).join(' et ')}`, () => {
+      const sim = evening('depart', 'aubrune.acte3.depart');
+      for (const p of sleepers) rest(sim, p);
+      const day = sim.world.common.day;
+      // Couchés depuis plus de `alarmLateSeconds` quand 5 h arrive.
+      sim.world.minutes = 296;
+      const rung = wait(sim, 9).filter((e) => e.type === 'alarm_set');
+      expect(rung).toMatchObject(
+        sleepers.map((player) => ({ player, answer: 'rings', minutes: 300 })),
+      );
+      expect(rung).toHaveLength(sleepers.length);
+      for (const p of sleepers) expect(isLying(sim, p)).toBe(false);
+      expect(sim.world.common.day).toBe(day);
+      expect(sim.world.minutes).toBeLessThan(302);
+    });
+
+  it('« sans réveil » dit: rien ne sonne à 5 h, le train passe', () => {
     const sim = evening('depart', 'aubrune.acte3.depart');
-    toBed(sim);
-    const day = sim.world.common.day;
-    // Minuit passé, toujours la même veille.
+    rest(sim, 0);
+    act(sim, 0, { type: 'alarm_decline' });
     sim.world.minutes = 299.9;
-    wait(sim, 2);
-    expect(sim.world.common.day).toBe(day);
-    expect(sim.world.minutes).toBeGreaterThan(300);
-    expect(sim.world.minutes).toBeLessThan(305);
-    const before = sim.world.minutes;
-    act(sim, 1, { type: 'act' });
-    wait(sim, 0.1);
-    for (const p of [0, 1] as const) expect(isLying(sim, p)).toBe(false);
-    expect(sim.world.minutes).toBeGreaterThanOrEqual(before);
-    expect(sim.world.minutes).toBeLessThan(305);
+    expect(wait(sim, 1).some((e) => e.type === 'alarm_set')).toBe(false);
+    expect(isLying(sim, 0)).toBe(true);
+  });
+
+  it('couché à 5 h 04 sans répondre: la question se pose, puis il sonne avant 5 h 12, une fois', () => {
+    const sim = evening('depart', 'aubrune.acte3.depart');
+    sim.world.minutes = 304;
+    rest(sim, 0);
+    expect(aimOf(sim, 0)?.verb).toBe('Réveil pour le train');
+    const rung = wait(sim, STORY.alarmLateSeconds + 1).filter((e) => e.type === 'alarm_set');
+    expect(rung).toEqual([expect.objectContaining({ player: 0, answer: 'rings' })]);
+    expect(sim.world.minutes).toBeLessThan(312);
+    // Recouché après la sonnerie: c'est choisi, il ne sonne plus.
+    rest(sim, 0);
+    expect(wait(sim, 1).some((e) => e.type === 'alarm_set')).toBe(false);
+    expect(isLying(sim, 0)).toBe(true);
+  });
+
+  it('aucune étape n’attend le train: ni question, ni sonnerie', () => {
+    const sim = evening('depart', 'aubrune.acte3.depart');
+    const line = sim.world.progress.quests[ACT_3];
+    if (line !== undefined) line.done = true;
+    rest(sim, 0);
+    expect(aimOf(sim, 0)).toBeNull();
+    sim.world.minutes = 299.9;
+    expect(wait(sim, 30).some((e) => e.type === 'alarm_set')).toBe(false);
+    expect(isLying(sim, 0)).toBe(true);
   });
 
   it('sans scène au choix, un lit ne propose aucun réveil', () => {

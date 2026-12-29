@@ -105,11 +105,15 @@ export function alarmPending(look: WakeLook): boolean {
   return alarmAnswer(look) === null && offeredAlarm(look) !== null;
 }
 
-/** L'heure du réveil mis, une fois atteinte sans que la nuit ait sauté; `null`: rien ne sonne. */
+/**
+ * L'heure du réveil, une fois atteinte sans que la nuit ait sauté; `null`: rien ne sonne. Sans réponse,
+ * il sonne aussi: seul « Dormir sans réveil » laisse passer un train qu'une étape attend.
+ */
 export function alarmDue(look: WakeLook): number | null {
   const { minutes } = look.world;
-  if (!alarmIsSet(look) || minutes >= look.content.settings.clock.dayStart) return null;
-  const at = nextWake(look, true, true);
+  const chosen = alarmAnswer(look);
+  if (chosen === false || minutes >= look.content.settings.clock.dayStart) return null;
+  const at = chosen === true ? nextWake(look, true, true) : offeredAlarm(look);
   return at !== null && minutes >= at ? at : null;
 }
 

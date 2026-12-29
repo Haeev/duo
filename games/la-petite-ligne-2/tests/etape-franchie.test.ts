@@ -3,13 +3,14 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Content } from '../src/donnees/charger';
 import type { PlayerIndex } from '../src/donnees/schemas/communs';
-import { stepLine } from '../src/interface/etape-franchie';
+import { stepLine, stepsLine } from '../src/interface/etape-franchie';
 import { createStepLines, createStoryLot } from '../src/interface/carnet/recits-a-la-demande';
 import { createInterface } from '../src/interface/index';
 import type { GameEvent } from '../src/simulation/noyau/evenements';
 import type { Sim } from '../src/simulation/noyau/pas';
 import { heardKey, startTalk } from '../src/simulation/dialogues/conversation';
 import { UI_TUNING } from '../src/interface/reglages';
+import { fill, TEXTS } from '../src/interface/textes';
 import { deliveryKey } from '../src/simulation/quetes/faits';
 import { giveItem } from '../src/simulation/sac/actions';
 import { stepText } from '../src/simulation/quetes/lecture';
@@ -323,13 +324,29 @@ describe('ligne « Étape franchie »', () => {
     const title = placeOf(content).quests[QUEST]?.title ?? '?';
     const long = withDoneText(content, QUEST, 'hache-forgee', 'Mado a tapé. '.repeat(9));
     const alone = doneBy(0, QUEST, 'hache-forgee');
-    expect(stepLine(sim.world, long, 1, alone)?.text).toBe(`Étape franchie dans « ${title} ».`);
+    expect(stepLine(sim.world, long, 1, alone)?.text).toBe(
+      fill(TEXTS.notices.step.done, { suite: title }),
+    );
     remember(contextOf(sim), deliveryKey(QUEST, 'hache-forgee'), true, 'duo');
     const shared = { ...alone, by: null };
     for (const me of [0, 1] as const)
       expect(stepLine(sim.world, long, me, shared)?.text).toBe(
-        `Étape franchie à deux dans « ${title} ».`,
+        fill(TEXTS.notices.step.together, { suite: title }),
       );
+  });
+
+  it('deux étapes en une ligne: sous le plafond pour toute paire, même les deux faits les plus longs', () => {
+    const sim = afterStory(content, []);
+    const lines = Object.values(placeOf(content).quests)
+      .flatMap((q) => q.chapters.flatMap((c) => c.steps.map((s) => doneBy(0, q.id, s.id))))
+      .flatMap((e) => stepLine(sim.world, content, 1, e) ?? [])
+      .sort((a, b) => (b.fact?.length ?? 0) - (a.fact?.length ?? 0));
+    expect(lines.length).toBeGreaterThan(150);
+    for (const [i, one] of lines.entries())
+      for (const two of lines.slice(i + 1)) {
+        const text = stepsLine([one, two], 'C')?.text ?? '';
+        expect(text.length, text).toBeLessThanOrEqual(UI_TUNING.stepLine.maxChars);
+      }
   });
 
   it('la hache remise ensemble à Mado: un avis commun, un récit entendu par les deux (CN04, BW02)', async () => {

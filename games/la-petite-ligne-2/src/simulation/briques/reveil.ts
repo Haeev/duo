@@ -40,9 +40,13 @@ export function noteLying(sim: SimContext, player: PlayerIndex): void {
   lainAt.set(sim.world, at);
 }
 
-function justLain(sim: SimContext, player: PlayerIndex): boolean {
+function justLain(
+  sim: SimContext,
+  player: PlayerIndex,
+  seconds: number = STORY.alarmGuardSeconds,
+): boolean {
   const at = lainAt.get(sim.world)?.[player] ?? -Infinity;
-  return sim.world.tick - at < STORY.alarmGuardSeconds * SIM_HZ;
+  return sim.world.tick - at < seconds * SIM_HZ;
 }
 
 /** Retient la réponse et la dit aux deux; sans effet si la question n'est plus posée. */
@@ -102,9 +106,15 @@ export function sayNightWaits(sim: SimContext, player: PlayerIndex): void {
   sim.emit({ type: 'alarm_set', player, target: bed, answer: 'waits', minutes });
 }
 
+/** Couché après l'heure du réveil, sans réponse encore: le temps de répondre, tant que la scène attend. */
+function stillAsking(sim: SimContext, minutes: number, player: PlayerIndex): boolean {
+  if (alarmIsSet(sim) || sim.world.minutes >= minutes + STORY.wakeBeforeMinutes - 1) return false;
+  return justLain(sim, player, STORY.alarmLateSeconds);
+}
+
 /**
- * Le réveil mis sonne à son heure même si l'autre a veillé (la nuit n'a pas sauté): qui est couché se
- * lève, et les deux le lisent. Plus personne au lit: la réponse ne vaut plus, elle était pour ce coucher.
+ * Le réveil sonne à son heure, mis ou resté sans réponse, même si l'autre a veillé (la nuit n'a pas
+ * sauté): qui est couché se lève, et les deux le lisent. Plus personne au lit: la réponse ne vaut plus, elle était pour ce coucher.
  */
 export function tendAlarm(sim: SimContext): void {
   const beds = ([0, 1] as const).flatMap((player) => {
@@ -112,6 +122,7 @@ export function tendAlarm(sim: SimContext): void {
     return bed === null ? [] : [{ player, bed }];
   });
   const minutes = beds.length === 0 ? null : alarmDue(sim);
+  if (minutes !== null && beds.some(({ player }) => stillAsking(sim, minutes, player))) return;
   if (minutes === null && (beds.length > 0 || alarmAnswer(sim) === null)) return;
   remember(sim, ALARM_KEY, ALARM_ANSWERS.none, 'duo');
   if (minutes === null) return;
