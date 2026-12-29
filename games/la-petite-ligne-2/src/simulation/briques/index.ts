@@ -12,14 +12,14 @@ import { eatFrom, heldMeal } from '../besoins/manger';
 import { isObjectAbsent } from '../lieux/presents';
 import type { Intent } from '../noyau/entrees';
 import { startGesture } from '../noyau/gestes';
-import { findProp, footprintOf, type PropInstance } from '../noyau/obstacles';
+import { findProp, footprintOf, harvestedAway, type PropInstance } from '../noyau/obstacles';
 import { takeDesk } from '../rapprochements/index';
 import { restaurant } from '../service/porte';
 import { refuseVehicle, useVehicle } from '../vehicules/cible';
 import { tram } from '../tramway/porte';
 import { isAboard } from '../tramway/places';
 import type { GameSystem, SimContext } from '../noyau/systemes';
-import { judgePress, noteGroundPicked, noteGroundTaken } from './appui';
+import { judgePress, notePicked, noteGroundTaken } from './appui';
 import { sleepThroughNight } from './dormir';
 import { gestureOf, gestureTicks } from './geste';
 import { postureOf } from './postures';
@@ -78,6 +78,17 @@ function distanceToProp(sim: SimContext, player: PlayerIndex, prop: PropInstance
   const nx = Math.max(prop.x - size.w / 2, Math.min(x, prop.x + size.w / 2));
   const ny = Math.max(prop.y - size.h / 2, Math.min(y, prop.y + size.h / 2));
   return Math.hypot(x - nx, y - ny);
+}
+
+/** Ce meuble vient de partir avec sa ressource (ronces arrachées pour de bon). */
+function uprooted(sim: SimContext, id: string): boolean {
+  const { common, places } = sim.world;
+  const place = sim.content.places[common.place];
+  const state = places[common.place];
+  const prop = place === undefined || state === undefined ? null : findProp(place, state, id);
+  const def = prop === null ? undefined : sim.content.props[prop.type];
+  if (def === undefined || state === undefined) return false;
+  return harvestedAway(sim.content, def, state, id, common.day);
 }
 
 /** Contrôle puis effet d'une action. `clip`: geste qui vient de finir, `null` pour un effet immédiat. */
@@ -139,6 +150,7 @@ function perform(
     return;
   }
   use();
+  if (kind === 'prop' && uprooted(sim, id)) notePicked(sim, player, id);
   if (clip !== null) sim.emit({ type: 'gesture_done', player, clip, target: id });
 }
 
@@ -219,7 +231,7 @@ function finishGestures(sim: SimContext): [boolean, boolean] {
     // Ramassage partiel ou refusé: l'objet est toujours là, rien n'a disparu.
     if (mine.kind === 'ground' && isGroundGone(sim, mine.id)) {
       justTook[player] = true;
-      noteGroundPicked(sim, player, mine.id);
+      notePicked(sim, player, mine.id);
     }
   }
   return justTook;

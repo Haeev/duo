@@ -184,6 +184,8 @@ export interface Content {
   readonly places: ById<PlaceContent>;
   /** Fiches des lieux dont le contenu attend dans leurs lots, chargés à l'arrivée (`lieux.ts`). */
   readonly awaited: ById<PlaceDef>;
+  /** Ressources réservées à un lot, et son lieu: pour nommer le lot dans une faute. */
+  readonly reserved?: ReadonlyMap<string, string>;
   /** Calendrier, climats et événements des lieux (`charger-temps.ts`). */
   readonly time: TimeContent;
   /** Collections, insectes, sujets de photo, zones de terrain (`charger-temps.ts`). */
@@ -358,9 +360,13 @@ const NO_LOTS: ReadonlySet<string> = new Set();
 /**
  * Lit la table des fichiers (`DATA_FILES`) et lève `ContentError` avec tous les problèmes trouvés.
  * `apart`: les lieux dont seule la fiche `lieu.json` est dans la table; leur contenu viendra de
- * leurs lots (`placeSteps`).
+ * leurs lots (`placeSteps`). `reserved`: les ressources que ces lots gardent, et leur lieu.
  */
-export function loadContent(files: Files, apart: ReadonlySet<string> = NO_LOTS): Content {
+export function loadContent(
+  files: Files,
+  apart: ReadonlySet<string> = NO_LOTS,
+  reserved?: ReadonlyMap<string, string>,
+): Content {
   const problems: string[] = [];
   const settings = parse(SettingsSchema, files, 'commun/reglages.json', problems);
   const needs = parse(NeedsFileSchema, files, 'commun/besoins.json', problems);
@@ -439,6 +445,7 @@ export function loadContent(files: Files, apart: ReadonlySet<string> = NO_LOTS):
     pieces,
     places,
     awaited,
+    ...(reserved === undefined ? {} : { reserved }),
     ...timeAndBook,
   };
   problems.push(...drain(allChecks(content)));

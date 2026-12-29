@@ -32,15 +32,3 @@ export function loadMusicSettings(
     return fallback;
   }
 }
-
-export function saveMusicSettings(
-  table: MusicTable,
-  storage: Pick<Storage, 'setItem'> | null,
-  settings: MusicSettings,
-): void {
-  try {
-    storage?.setItem(table.storageKey, JSON.stringify(settings));
-  } catch {
-    // Stockage plein ou refusé: le réglage reste valable pour la séance.
-  }
-}

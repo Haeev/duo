@@ -8,6 +8,7 @@ import type { RideCast } from './equipage';
 import type { Scenery } from '../../donnees/schemas/tramway';
 import {
   legDistance,
+  middleOf,
   rideMotion,
   type RideMotion,
   sceneryRow,
@@ -101,7 +102,7 @@ export interface RidePlan {
   /** Les abords des deux arrêts, hors du tronçon. */
   readonly before: RideChunk;
   readonly after: RideChunk;
-  /** Milieu du décor de la tour (m depuis le départ), `null` si elle ne se voit pas. */
+  /** Milieu du morceau qui porte la tour (m depuis le départ), `null` s'il n'y en a pas. */
   readonly tower: number | null;
   readonly traffic: readonly RideTraffic[];
 }
@@ -123,12 +124,13 @@ export function planRide(moment: PlannedLeg, s: RideSettings = RIDE_SETTINGS): R
   const chunks = row.map((scenery, i): RideChunk => {
     if (i <= 1) return { scenery, stop: i === 0 ? 0 : 1, variant: 0 };
     if (i >= last - 1) return { scenery, stop: i === last ? 0 : -1, variant: 0 };
-    return { scenery, stop: null, variant: first + i };
+    // Le premier modèle, celui du détail à voir, une seule fois: au milieu de la traversée.
+    const others = s.variants[scenery] - 1;
+    const variant = i === middleOf(row, scenery) ? 0 : 1 + ((first + i) % others);
+    return { scenery, stop: null, variant };
   });
-  // Au bout d'un tronçon, la tour est toujours au droit de l'arrêt: elle ne saute pas au suivant.
-  const seen = row.flatMap((scenery, i) => (scenery === 'tour' ? [i] : []));
-  const middle = ((seen[0] ?? 0) + (seen[seen.length - 1] ?? 0)) / 2;
-  const tower = to === 'tour' ? last : from === 'tour' ? 0 : seen.length > 0 ? middle : null;
+  // La tour n'est que dans un morceau: celui de l'arrêt, ou le milieu de l'esplanade traversée.
+  const tower = to === 'tour' ? last : from === 'tour' ? 0 : middleOf(row, 'tour');
   return {
     distance,
     last,
@@ -206,9 +208,11 @@ export function cameraDepth(width: number, s: RideSettings = RIDE_SETTINGS): num
   return (c.focusHeight * Math.cos(pitch) - c.rail * height) / Math.sin(pitch);
 }
 
+const WORKS: readonly Scenery[] = ['pont', 'viaduc', 'tunnel', 'tournant', 'voies'];
+
 /** Ouvrages fermés aux piétons (règlement 14 bis): aucun passant n'y marche. */
 export function walkable(chunk: RideChunk): boolean {
-  return chunk.scenery !== 'pont' && chunk.scenery !== 'viaduc' && chunk.scenery !== 'tunnel';
+  return !WORKS.includes(chunk.scenery);
 }
 
 /**

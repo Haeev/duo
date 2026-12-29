@@ -108,6 +108,7 @@ export function machine(
   keys = new Keys(),
   skittles?: InterfaceOptions['skittles'],
   editorAtStart = false,
+  projectToScreen?: InterfaceOptions['projectToScreen'],
 ): Machine {
   const root = document.createElement('div') as unknown as FakeElement;
   const sent: Intent[] = [];
@@ -136,6 +137,7 @@ export function machine(
     keyTarget: keys,
     screenLot: lot,
     ...(skittles === undefined ? {} : { skittles }),
+    ...(projectToScreen === undefined ? {} : { projectToScreen }),
   });
   return {
     ui,

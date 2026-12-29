@@ -26,11 +26,20 @@ function aubrune(day: number, minutes: number): WorldState {
   return world;
 }
 
-/** Le bourg se tait vite et longtemps: de quoi arriver au début d'une soirée en plein silence. */
+/**
+ * Le bourg se tait longtemps, `SILENT_AFTER` s après l'arrivée: de quoi commencer une soirée en plein
+ * silence. Avec `IN_PLAY`, on arrive juste après un silence de 500 s.
+ */
+const SILENT_AFTER = 80;
+const IN_PLAY = (elapsed: number): number => 500 + elapsed;
 function silent(): MusicTable {
   const copy = structuredClone(table);
-  copy.pacings.normal = { playSeconds: [10, 10], quietSeconds: [500, 500] };
-  copy.pacings.rare = { playSeconds: [10, 10], quietSeconds: [500, 500] };
+  const rhythm = {
+    playSeconds: [80, 80],
+    quietSeconds: [500, 500],
+  } satisfies MusicTable['pacings'][string];
+  copy.pacings.normal = rhythm;
+  copy.pacings.rare = rhythm;
   return parseMusicTable(copy);
 }
 
@@ -50,13 +59,14 @@ describe('entrée des soirées', () => {
   it.each([
     ['la veillée', 9, 18 * 60 + 29, 18 * 60 + 30, 'air-valse-de-la-minute'],
     ['une fête', 13, 9 * 60 + 59, 10 * 60, 'air-marche-de-la-halte'],
-    ['5 h 12', 9, 4 * 60 + 40, 4 * 60 + 46, 'mystere'],
+    ['le mystère après 5 h 12', 9, 5 * 60 + 14, 5 * 60 + 16, 'mystere'],
   ])('%s coupe le silence en cours', async (_name, day, before, after, track) => {
     const world = aubrune(day, before);
-    const { director, wait } = machine(content, world, 0, silent());
+    const { director, wait } = machine(content, world, 0, silent(), IN_PLAY);
     await director.ready();
-    await wait(hold + 12);
-    expect(director.state()).toMatchObject({ quiet: true, track: null });
+    await wait(hold + SILENT_AFTER);
+    expect(director.state().track).toBeNull();
+    if (before > 6 * 60) expect(director.state().quiet).toBe(true);
     world.minutes = after;
     await wait(1.5);
     expect(director.state()).toMatchObject({ quiet: false, track });
@@ -65,9 +75,9 @@ describe('entrée des soirées', () => {
 
   it("une règle ordinaire n'interrompt pas un silence", async () => {
     const world = aubrune(9, 12 * 60 + 29);
-    const { director, wait } = machine(content, world, 0, silent());
+    const { director, wait } = machine(content, world, 0, silent(), IN_PLAY);
     await director.ready();
-    await wait(hold + 12);
+    await wait(hold + SILENT_AFTER);
     world.minutes = 12 * 60 + 31;
     await wait(1.5);
     expect(director.state()).toMatchObject({ rule: 'bourg-apres-midi', quiet: true });

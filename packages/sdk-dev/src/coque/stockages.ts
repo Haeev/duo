@@ -48,9 +48,24 @@ export function createLocalStorageStore(prefix = 'duo-sdk-dev'): SaveStore {
   };
 }
 
-/** Réglages du jeu gardés par la coque, sous une clé à elle: jamais celles que le jeu écrirait lui-même. */
-export function createLocalGameStorage(gameId: string, prefix = 'duo-sdk-dev'): GameStorageFile {
-  const key = `${prefix}:${gameId}:reglages`;
+/**
+ * `?reglages=gardes` (accueil et deux vues): les réglages du jeu passent par la plateforme, comme
+ * dans Duo (pont 1.3). Sans lui, le SDK les range dans la page, comme face à un Duo plus ancien.
+ */
+export function keepsGameSettings(search: string): boolean {
+  return new URLSearchParams(search).get('reglages') === 'gardes';
+}
+
+/**
+ * Réglages du jeu gardés par la coque, sous une clé à elle: jamais celles que le jeu écrirait
+ * lui-même. `machine`: les deux vues partagent un navigateur, mais chacune a les siens.
+ */
+export function createLocalGameStorage(
+  gameId: string,
+  machine = '',
+  prefix = 'duo-sdk-dev',
+): GameStorageFile {
+  const key = `${prefix}:${gameId}:reglages${machine === '' ? '' : `:${machine}`}`;
   return {
     read() {
       try {

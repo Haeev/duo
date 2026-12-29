@@ -37,6 +37,8 @@ export const SCENERY = [
   'jardins',
   'tour',
   'arcades',
+  'tournant',
+  'voies',
 ] as const;
 export type Scenery = (typeof SCENERY)[number];
 
@@ -72,8 +74,11 @@ const CallSchema = v.strictObject({
       scenery: v.pipe(v.array(v.picklist(SCENERY)), v.minLength(1), v.maxLength(4)),
       /** Phrases des voyageurs, tirées au fil du trajet. */
       riders: Lines,
-      /** Un détail à voir par la vitre: noté à l'Indicateur du carnet la première fois. */
-      sight: v.exactOptional(TextSchema),
+      /**
+       * Un détail à voir par la vitre, au milieu de ce décor du tronçon: un voyageur le montre quand il
+       * passe, puis il se note à l'Indicateur de chacun.
+       */
+      sight: v.exactOptional(v.strictObject({ text: Line, scenery: v.picklist(SCENERY) })),
       /** On croise une rame sur l'autre voie du pont ou du viaduc; absent: elle est à sens unique. */
       crosses: v.exactOptional(v.literal(true)),
     }),
@@ -182,6 +187,10 @@ export const TramLineSchema = v.strictObject({
     /** Gratuit quand ces conditions sont vraies; `null`: jamais. */
     free: v.nullable(v.array(ConditionSchema)),
   }),
+  /** À qui a vu tous les détails de la ligne: des tickets, et le mot de la Compagnie. */
+  gift: v.exactOptional(
+    v.strictObject({ tickets: v.pipe(IntSchema, v.minValue(1), v.maxValue(5)), said: Line }),
+  ),
   /** Ligne ouverte aux joueurs quand ces conditions sont vraies; sinon la phrase `closed`. */
   open: v.array(ConditionSchema),
   closed: Line,

@@ -18,7 +18,7 @@
           "stop": "port",
           "leg": {
             "minutes": 10,
-            "scenery": ["boulevard", "pont"],
+            "scenery": ["boulevard", "tournant"],
             "riders": [
               "On dit que des chaussures gauches disparaissent sur les Quais. Les droites sont vexées.",
               {
@@ -27,20 +27,26 @@
               },
               "La tour est si haute qu'on peut être en retard de très loin."
             ],
-            "sight": "Le pontier fait sécher ses chaussettes sur le pont tournant. Il l'ouvre donc avec beaucoup de précaution."
+            "sight": {
+              "text": "Là, sur le pont: le pontier sèche ses chaussettes. Il l'ouvre avec beaucoup de précaution.",
+              "scenery": "tournant"
+            }
           }
         },
         {
           "stop": "arcades",
           "leg": {
             "minutes": 10,
-            "scenery": ["quai", "pont"],
+            "scenery": ["quai", "voies"],
             "riders": [
               "L'inspectrice cherche une statue qui change de pose. Moi, je change de siège.",
               "Aux Arcades, même la pluie a l'air d'être en vitrine.",
               "Il paraît qu'un perroquet a demandé une fromagère en mariage. Elle réfléchit."
             ],
-            "sight": "Une péniche a un potager sur le toit. Le chat du bord surveille les radis, pas les souris."
+            "sight": {
+              "text": "Regardez, un potager sur une péniche ! Le chat surveille les radis, pas les souris.",
+              "scenery": "quai"
+            }
           }
         },
         {
@@ -53,7 +59,10 @@
               "Ce fameux perroquet ? Il paraît qu'il a une opinion sur tout le monde.",
               "La tour hertzienne clignote. Elle aussi attend une réponse."
             ],
-            "sight": "Dans le tunnel, on voit une cave en coupe: trois tonneaux, et une chaise tournée vers les trams."
+            "sight": {
+              "text": "Dans le mur, une cave: trois tonneaux, et une chaise tournée vers les trams.",
+              "scenery": "tunnel"
+            }
           }
         },
         {
@@ -66,7 +75,10 @@
               "Chaussures gauches, statue, perroquet: l'inspectrice a une semaine chargée.",
               "Le ciel change d'avis. La ville, elle, garde son chapeau."
             ],
-            "sight": "Du viaduc, on voit des aiguilleurs jouer aux boules entre deux trains. Ils s'arrêtent pile à l'heure.",
+            "sight": {
+              "text": "En bas, des aiguilleurs jouent aux boules. Ils s'arrêtent pile à l'heure du train.",
+              "scenery": "viaduc"
+            },
             "crosses": true
           }
         }
@@ -120,6 +132,10 @@
         "equals": "fait"
       }
     ]
+  },
+  "gift": {
+    "tickets": 2,
+    "said": "Quatre détails, quatre bons yeux: la Compagnie t'offre deux tickets."
   },
   "open": [
     {
@@ -203,7 +219,11 @@
           "Direction le Port. Gisèle connaît le chemin, moi je lui tiens compagnie.",
           {
             "text": "Voilà le pont tournant. Il s'ouvre le soir pour une péniche. Elle ne dit jamais merci.",
-            "scenery": "pont"
+            "scenery": "tournant"
+          },
+          {
+            "text": "Voilà le Port. Gisèle sent l'eau avant de la voir.",
+            "scenery": "quai"
           }
         ],
         "arcades": [
@@ -248,26 +268,78 @@
       "to": 1440,
       "name": "Le conducteur du soir",
       "villager": null,
-      "punch": ["Clac. Bonsoir. L'un des deux était pour vous.", "Poinçonné. Le trou est offert."],
+      "punch": [
+        "Clac. L'un des deux trous était pour vous.",
+        "Poinçonné. Le trou est offert.",
+        "Un ticket, un trou, un voyage. Le compte est bon."
+      ],
       "towards": {
         "port": [
-          "Départ. On suit la nuit, elle connaît la ligne.",
-          "Le Port, bientôt. L'eau dort. Pas moi."
+          {
+            "text": "Départ. Le frein est à moi, le paysage est à vous.",
+            "to": 1139
+          },
+          {
+            "text": "Départ. On suit la nuit, elle connaît la ligne.",
+            "from": 1140
+          },
+          {
+            "text": "Port. Attention à la marche: elle est mouillée.",
+            "scenery": "quai"
+          },
+          {
+            "text": "Le Port, bientôt. L'eau dort. Pas moi.",
+            "from": 1140
+          },
+          {
+            "text": "Le Port, bientôt. Ça sent la corde et le café.",
+            "to": 1139
+          }
         ],
         "arcades": [
-          "On repart. Doucement: la voie a eu une longue journée.",
-          "Bientôt les Arcades. Les vitrines ferment, les prix restent."
+          "On repart. Le canal reste à gauche, il est discipliné.",
+          {
+            "text": "Arcades. On regarde, on ne touche pas.",
+            "scenery": "arcades"
+          },
+          {
+            "text": "Bientôt les Arcades. Les vitrines ferment, les prix restent.",
+            "from": 1140
+          },
+          {
+            "text": "Bientôt les Arcades. Gardez une main sur votre bourse.",
+            "to": 1139
+          }
         ],
         "hauteurs": [
           "Ça monte. Elle râle, elle y va quand même.",
-          "Les Hauteurs, bientôt. Il y fera plus frais, et plus calme."
+          {
+            "text": "Hauteurs. Respirez: c'est compris dans le ticket.",
+            "scenery": "jardins"
+          },
+          {
+            "text": "Les Hauteurs, bientôt. Il y fera plus frais, et plus calme.",
+            "from": 1140
+          },
+          {
+            "text": "Les Hauteurs, bientôt. Les jardiniers nous saluent, ou chassent une guêpe.",
+            "to": 1139
+          }
         ],
         "gare": [
           "On redescend. Je freine: c'est la moitié du métier.",
-          "La Gare, bientôt. Quelqu'un vous attend, ou un banc."
+          {
+            "text": "La Gare. Levez la tête: l'heure est tout en haut.",
+            "scenery": "tour"
+          },
+          "La Gare, bientôt. Quelqu'un vous attend, ou un banc.",
+          {
+            "text": "La Gare, bientôt. Le dernier train a votre âge et court moins vite.",
+            "from": 1140
+          }
         ]
       },
-      "terminus": "Gare. Terminus. Bonne soirée, et prenez l'autre trottoir: il est plus sec.",
+      "terminus": "Gare. Terminus. Merci d'avoir tenu la barre: elle en avait besoin.",
       "names": ["Marceau, du soir", "Ginette, du soir", "Roger, du soir", "Simone, du soir"]
     }
   ]

@@ -211,7 +211,7 @@ export type PromptModel =
     };
 
 /** Le texte d'un refus; une ressource prise dit le sien (`takenText`) si sa fiche en a un. */
-function aimRefusal(content: Content, world: ReadonlyWorld, id: string, refusal: string): string {
+export function aimRefusal(content: Content, world: ReadonlyWorld, id: string, refusal: string): string {
   const fallback = refusalText(refusal);
   if (refusal !== 'not-yet-back') return fallback;
   const place = content.places[world.common.place];

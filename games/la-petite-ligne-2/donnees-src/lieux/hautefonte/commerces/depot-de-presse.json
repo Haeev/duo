@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "depot-de-presse",
+  "name": "Dépôt de presse",
+  "unattended": {
+    "label": "Tronc de Nanou",
+    "thanks": "Merci. La monnaie, le tronc ne la rend pas.",
+    "noMoney": "Il manque une pièce. Le journal attendra."
+  },
+  "hours": {
+    "from": 330,
+    "to": 1260
+  },
+  "sells": [
+    {
+      "item": "journal",
+      "price": 50,
+      "dailyStock": null
+    }
+  ],
+  "buys": []
+}

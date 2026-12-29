@@ -8,7 +8,7 @@ import manifest from '../duo-game.json';
 import type { GameAction } from './actions';
 import { loadContent } from './donnees/charger';
 import { createPlaceLoader } from './donnees/lieux-a-la-demande';
-import { lotPlaces, placeFiles } from './donnees/lots';
+import { lotPlaces, placeFiles, reservedResources } from './donnees/lots';
 import { createShownTarget } from './entrees/cible-montree';
 import { createControls } from './entrees/commandes';
 import { showNetAlert } from './plateforme/alerte-reseau';
@@ -56,7 +56,7 @@ duo.reportLoading(0.2);
 const { DATA_FILES } = await import('./donnees/fichiers');
 // Systèmes que déclarent les lieux du démarrage (ADR 0031); les autres arrivent avec leur lieu.
 await loadPlaceSystems(systemsWanted(DATA_FILES, lotPlaces));
-const content = loadContent(DATA_FILES, lotPlaces);
+const content = loadContent(DATA_FILES, lotPlaces, reservedResources);
 // Plans des lieux pour la carte du carnet; ceux des lieux à lots s'ajoutent à leur arrivée.
 const plans = plansOf(DATA_FILES);
 // Lieux à lots (ADR 0029): lus quand on y va, portraits compris, jamais au démarrage sans raison.

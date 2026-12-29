@@ -205,7 +205,7 @@ def _une_fete(sorte: str, entree: dict, ctx, graine: float, vide: bool):
         s.tube([(0, 0.66, 0, 0.18), (0, 0.72, 0, 0.36), (0, 0.9, 0, 0.45), (0, 1.12, 0, 0.44), (0, 1.17, 0, 0.46)], 12, "metal", fer[0], bouts=(True, True), coupe=ctx.un("soupe") if not vide else ctx.un("fond"))
         barre(s, (0.1, 1.1, 0.05), (0.42, 1.48, 0.2), 0.016, 4, "bois", ctx.un("bois_clair"))
         foyer = [0.0, 0.25, 0.0]
-    elif sorte == "brasero":
+    elif sorte in ("brasero", "brasero-eteint"):
         # Brasero de la veillée: corbeille de fer sur trois pieds, pleine de braise jusqu'à 9 cm
         # sous la lèvre; deux bûches croisées dessus, et les langues de flamme qui en montent.
         # La corbeille a un dedans (paroi et lèvre): vue d'en haut, on ne voit pas à travers.
@@ -215,17 +215,22 @@ def _une_fete(sorte: str, entree: dict, ctx, graine: float, vide: bool):
         s.tube([(0, 0.55, 0, 0.2), (0, 0.66, 0, 0.3), (0, 0.84, 0, 0.36), (0, 0.87, 0, 0.375)], 9, "metal", fer[0], bouts=(True, False))
         _couronne(s, 0.87, 0.345, 0.405, 9, "metal", fer[1])
         _paroi_dedans(s, 0.775, 0.322, 0.87, 0.345, 9, "metal", ton(fer[0], 0.7))
-        braise = ctx.tons("braise")
+        # Éteint (la halte des poseurs): de la cendre au lieu des braises, les bûches noircies de
+        # `feu.py`, ni flamme ni lumière.
+        vif = sorte == "brasero"
+        braise = ctx.tons("braise") if vif else [ctx.un("fond"), ton(ctx.un("fond"), 1.25), ton(ctx.un("fond"), 1.1)]
+        lit = "braise" if vif else "pierre"
         # Le lit de braise ferme la corbeille: son bord est le bas de la paroi intérieure.
         v = [(math.cos(i / 9 * math.tau) * 0.322, 0.775, math.sin(i / 9 * math.tau) * 0.322) for i in range(9)] + [(0.0, 0.8, 0.0)]
 
-        s.morceau(v, [(i, (i + 1) % 9, 9) for i in range(9)], "braise", [braise[i % 3] for i in range(9)], coeur=(0, 0.0, 0))
+        s.morceau(v, [(i, (i + 1) % 9, 9) for i in range(9)], lit, [braise[i % 3] for i in range(9)], coeur=(0, 0.0, 0))
         for k in range(5):
             a = graine + k * 1.3
             d = entre(0.08, 0.24, graine + k)
-            s.octa(0.04, 0.025, 0.04, at(math.cos(a) * d, 0.79, math.sin(a) * d, a), "braise", braise[(k + 1) % 3])
-        foyer_bois(s, ctx, 0.0, 0.775, 0.0, 0.22, graine, vif=True, cap=0.6, cendre=False)
-        foyer = [0.0, 0.95, 0.0]
+            s.octa(0.04, 0.025, 0.04, at(math.cos(a) * d, 0.79, math.sin(a) * d, a), lit, braise[(k + 1) % 3])
+        foyer_bois(s, ctx, 0.0, 0.775, 0.0, 0.22, graine, vif=vif, cap=0.6, cendre=False)
+        if vif:
+            foyer = [0.0, 0.95, 0.0]
 
     elif sorte == "lisse-fleurie":
         # Lisse du passage à niveau, baissée en travers de la route: poteau et contrepoids à

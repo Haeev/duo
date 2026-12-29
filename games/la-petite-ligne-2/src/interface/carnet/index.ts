@@ -62,9 +62,9 @@ export interface CarnetTabs {
   key(tab: TabId, code: string, shift: boolean, world: ReadonlyWorld, local: PlayerIndex): boolean;
   hints(tab: TabId): readonly TabHint[];
   closed(world: ReadonlyWorld, local: PlayerIndex): void;
-  /** Une annonce « À relire » attend: l'onglet Quêtes se place dessus (une fois), et l'on rend vrai. */
+  /** Une annonce « À lire » attend: l'onglet Quêtes se place dessus (une fois), et l'on rend vrai. */
   showAnnounced(world: ReadonlyWorld, local: PlayerIndex): boolean;
-  /** Conversations à relire, pour la marque de l'onglet Quêtes. */
+  /** Conversations à lire, pour la marque de l'onglet Quêtes. */
   toRead(world: ReadonlyWorld, local: PlayerIndex): number;
   /** Suite suivie par ce joueur (lue par le coup d'œil). */
   readonly follow: FollowStore;

@@ -800,6 +800,8 @@ export function sceneChoose(
     { down: false, since: null },
   ];
   run.gestures[part.index === 0 ? 0 : 1].tried = option;
+  // Même faux, c'est un essai: l'heure et les besoins les attendent encore.
+  noteGesture(sim, run);
   sim.touch('common');
   if (option !== part.gesture.answer) {
     const { id: scene } = run;

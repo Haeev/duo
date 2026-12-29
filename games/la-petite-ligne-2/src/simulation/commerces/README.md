@@ -34,6 +34,10 @@ Une fois: un dialogue `once` s'épuise; un dialogue à volonté ne repasse pas l
 
 La première écoute du jour d'une réplique d'histoire ou de quête n'est pas suivie de l'offre de la boutique (`shopOffered`), ni une réplique dite par-dessus le comptoir. Réentendue le même jour en parlant au commerçant en face (à portée de la touche d'action), elle débouche sur l'offre comme une conversation ordinaire: le fait « entendu » compte les écoutes du jour, sans champ nouveau dans l'état. Valable pour tout commerce: ajouter `"held": true` à la brique du comptoir. Test court: `tests/comptoir-tenu.test.ts`, `tests/decision-rappel.test.ts`. Test court: `tests/comptoir-tenu.test.ts` (trois dialogues en attente: un seul appui avant la boutique), `tests/decision-rappel.test.ts`.
 
+## Sans vendeur (`unattended`, à la place de `keeper`)
+
+Un dépôt avec son tronc: personne ne parle, ne rachète ni ne marchande. `unattended` porte l'écriteau (`label`), le merci (`thanks`) et le refus (`noMoney`); la validation veut exactement l'un des deux, et refuse avec lui `buys`, `friendship`, `dailyNeeds`, `dailyBuyCap`, `refusal`, `lines` et `talk`. L'écran montre l'enseigne à la place du buste, sans « Vendre » ni « Parler ». Gabarit: `donnees/_gabarits/commerce-sans-vendeur.jsonc`. Test court: `tests/commerce-sans-vendeur.test.ts`.
+
 ## Paiement (`payment` d'un article)
 
 `purse` (défaut): la bourse seule. `purse-or-chest`: au choix, le coffre commun d'abord puis la bourse (meubles). `household`: le coffre commun d'abord, complété par la bourse (pièces de la maison).

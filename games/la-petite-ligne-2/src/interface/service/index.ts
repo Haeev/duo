@@ -29,6 +29,7 @@ import { dishGesture, gestureAim, MISE, ticketText } from '../../simulation/serv
 import { formatEuros } from '../../simulation/sac/argent';
 import { SERVICE } from '../../simulation/service/reglages';
 import { isDrowned, SHOUT } from './cri';
+import { watchKeys } from '../clavier-perdu';
 import { cookPicto, gaugeHtml } from '../cuisine/jauge';
 import { el, setText, show, toggle } from '../dom';
 import type { ProjectToScreen } from '../hud';
@@ -686,11 +687,11 @@ export function createServiceScreen(options: ServiceScreenOptions): ServiceScree
   };
   options.keyTarget.addEventListener('keydown', onDown);
   options.keyTarget.addEventListener('keyup', onUp);
-  /** Fenêtre quittée ou pause: la touche levée ira ailleurs, le plat ne brûle pas pour autant. */
+  /** Clavier parti ou pause: la touche levée ira ailleurs, le plat ne brûle pas pour autant. */
   const loseKeys = (): void => {
     game?.play.drop();
   };
-  options.keyTarget.addEventListener('blur', loseKeys);
+  const watch = watchKeys(options.keyTarget, loseKeys);
 
   function onEvent(event: GameEvent): void {
     if (event.type === 'session_paused') loseKeys();
@@ -805,7 +806,8 @@ export function createServiceScreen(options: ServiceScreenOptions): ServiceScree
       syncGame(world, me);
       if (game !== null) {
         const { kind, lastMarkAge } = game.play.view();
-        const grade = game.play.update(dt);
+        // Clavier parti: le geste attend, aucun ne se note pendant l'absence.
+        const grade = game.play.update(watch.away() ? 0 : dt);
         const after = game.play.view();
         // Chaque coup s'entend, comme à la cuisine de la maison.
         if (after.lastMark !== null && after.lastMarkAge < lastMarkAge)
@@ -833,7 +835,7 @@ export function createServiceScreen(options: ServiceScreenOptions): ServiceScree
     dispose() {
       options.keyTarget.removeEventListener('keydown', onDown);
       options.keyTarget.removeEventListener('keyup', onUp);
-      options.keyTarget.removeEventListener('blur', loseKeys);
+      watch.dispose();
       root.remove();
       card.remove();
     },

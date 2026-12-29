@@ -43,9 +43,11 @@ export function timetable(lines: readonly BoardLine[], street = false): HTMLElem
         ...(street && line.open && line.only !== null && line.only.length > 0
           ? [
               key(
-                fill(line.tour === null ? T.only : T.tour, {
+                fill(line.tour === null || line.next[0] === undefined ? T.only : T.tour, {
                   arrets: line.only.join(' », « '),
                   minutes: line.tour ?? 0,
+                  depart: clock(line.next[0] ?? 0),
+                  heure: clock((line.next[0] ?? 0) + (line.tour ?? 0)),
                 }),
               ),
             ]

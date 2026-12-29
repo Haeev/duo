@@ -142,8 +142,8 @@
       "objet": "lampisterie-lire-poteau",
       "pose": false,
       "type": "poteau-indicateur",
-      "x": 121,
-      "y": 418.3,
+      "x": 115.5,
+      "y": 424.9,
       "title": "Carrefour du Terminus",
       "rotation": "season",
       "texts": [
@@ -154,27 +154,13 @@
       "objet": "lampisterie-lire-omnibus",
       "pose": false,
       "type": "panneau-d-affichage",
-      "x": 122.5,
-      "y": 418.7,
+      "x": 133.3,
+      "y": 413.6,
       "title": "Omnibus à chevaux, dernier horaire",
       "rotation": "season",
       "texts": [
         "Départ toutes les vingt minutes, chevaux permettant. Terminus: tout le monde descend, sauf les chevaux.",
         "Un ancien a écrit dessous, au crayon: « Le dernier est parti plein. Il est revenu vide. Depuis, il y a la Ceinture. »"
-      ]
-    },
-    {
-      "objet": "colonne-carrefour-terminus",
-      "pose": true,
-      "type": "colonne-d-affiches",
-      "x": 119.9,
-      "y": 418.9,
-      "title": "Colonne d'affiches",
-      "rotation": "week",
-      "texts": [
-        "Cabaret de la Mirande: samedi, la revue « Vapeur et dentelles », 21 h.",
-        "Bal du Terminus: on danse sur le refuge, si les voitures veulent bien.",
-        "Perdu: un parapluie vert à manche de corne. Récompense aux objets trouvés."
       ]
     },
     {

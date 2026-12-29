@@ -87,6 +87,8 @@ interface QueuedNotice {
   /** Sa durée (ms) et le temps qu'il lui reste, `null`: pas encore paru. */
   totalMs: number;
   left: number | null;
+  /** Le texte paru, pour qu'un autre, à son retour, ait sa pleine durée. */
+  drawn?: string;
 }
 
 export interface Hud {
@@ -329,7 +331,8 @@ export function createHud(
         return false;
       }
       drawNotice(turn.iconId, text);
-      if (turn.left === null) {
+      if (turn.left === null || turn.drawn !== text) {
+        turn.drawn = text;
         // Jamais moins que le temps de lire le texte, quoi que dise l'appelant.
         turn.totalMs =
           UI_TUNING.noticeMs + Math.max(valueOf(turn.extraMs), readingExtraMs(text.length));

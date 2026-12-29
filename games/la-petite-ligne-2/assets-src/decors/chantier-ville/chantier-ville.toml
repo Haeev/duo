@@ -15,7 +15,8 @@ dos = ["#7B3B3B", "#4F78A8", "#6B4A3A", "#D4A33E", "#3F6453", "#8C3B4A"]
 fond_vide = ["#3A2E26"]
 zinc_seau = ["#8E9AA0"]
 tige = ["#4F7A4A"]
-fleur_coupee = ["#4F6FB8", "#7A5AA8", "#F0E6CC", "#5B86C9"]
+fleur_coupee = ["#4F6FB8", "#5B86C9", "#F0E6CC", "#3E5CA8"]
+fleur_violette = ["#7A4AA0", "#9A62B4", "#D9A33E", "#5E3A86"]
 fruit_tache = ["#B8482F", "#C98A35", "#8FA04A", "#A63B2C"]
 
 [[modeles]]
@@ -71,6 +72,18 @@ graine = 4301
 cases = [1, 1]
 budget = 260
 pourquoi = "seau de zinc du fleuriste: les fleurs d'hier, coupées, pas en pot"
+
+[[modeles]]
+id = "flower-bucket-violet"
+sorte = "don"
+contenu = "fleurs"
+fleurs = "fleur_violette"
+garnie = true
+vide = "flower-bucket-bare"
+graine = 4301
+cases = [1, 1]
+budget = 260
+pourquoi = "le même seau, ses violettes et ses pensées: on sait lequel donne quoi. Même géométrie, écrite une seule fois"
 
 [[modeles]]
 id = "flower-bucket-bare"

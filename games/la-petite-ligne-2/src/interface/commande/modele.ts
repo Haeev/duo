@@ -12,6 +12,7 @@ import {
   deskClosesAt,
   deskEventNow,
   deskOpen,
+  deskTrainAt,
   lettersIn,
   orderView,
   ordersOf,
@@ -54,6 +55,8 @@ export interface OrderScreenModel {
   readonly due: number | null;
   /** Livraison attendue aujourd'hui: l'heure où le guichet ferme (minutes), sinon `null`. */
   readonly closesAt: number | null;
+  /** Départ de la rame du guichet (minutes), `null`: pas de rame, ou guichet fermé. */
+  readonly trainAt: number | null;
   /** Le guichet a fermé (l'écran l'annonce avant de se fermer). */
   readonly closed: boolean;
   readonly pay: OrderPay;
@@ -151,6 +154,7 @@ export function orderScreenModel(
     receiverName,
     due: view?.due ?? null,
     closesAt: view?.due === world.common.day ? deskClosesAt(look, place) : null,
+    trainAt: deskTrainAt(look, place),
     closed: !deskOpen(look, place),
     pay: orders.desk.pay,
     rows,
@@ -163,6 +167,30 @@ export function orderScreenModel(
     expression: RECEIVER_EXPRESSION[mood],
     toReceive: rows.reduce((sum, row) => sum + row.due, 0),
     received: rows.reduce((sum, row) => sum + row.received, 0),
+  };
+}
+
+/**
+ * L'écran au moment où le guichet ferme: la commande telle qu'on la livrait (la suivante est
+ * peut-être déjà tirée), sans rien à livrer ni à prendre; les lettres reçues se lisent encore.
+ */
+export function closedModel(
+  m: OrderScreenModel,
+  letters: readonly LetterDef[],
+  says: string,
+): OrderScreenModel {
+  const mood: ReceiverMood = m.rows.every((row) => row.done) ? 'thanks' : 'partial';
+  return {
+    ...m,
+    closesAt: null,
+    trainAt: null,
+    closed: true,
+    rows: m.rows.map((row) => ({ ...row, deliverable: 0 })),
+    letters,
+    entries: letters.map((letter) => ({ kind: 'letter' as const, id: letter.id })),
+    mood,
+    says,
+    expression: RECEIVER_EXPRESSION[mood],
   };
 }
 
