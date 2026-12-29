@@ -150,6 +150,31 @@ describe('les écarts', () => {
     expect([sceneHolds(contextOf(sim)), clockStands(contextOf(sim))]).toEqual([false, false]);
   });
 
+  it('90 secondes sans essai, pas une de moins: figé à 89 s, reparti à 91 s', () => {
+    // Décision du client, question 70 du suivi, 29 décembre 2026: ce nombre ne change pas sans elle.
+    expect(SCENE_WAITING.untriedSeconds).toBe(90);
+    const sim = quietAubrune(stationOnly(content), 700, 3);
+    queueScene(contextOf(sim), 'la-draisine', 0, HOOKS);
+    both(sim, 'n2');
+    playThrough(sim, 'la-draisine', { until: 4 });
+    const beat = content.places[AUBRUNE]?.scenes['la-draisine']?.beats[4];
+    if (beat?.do !== 'await') throw new Error('la draisine n’attend plus de geste');
+    both(sim, 'n2');
+    // Un essai, relâché aussitôt: le délai part de là.
+    stepHeld(sim, [0, 1]);
+    for (let i = 0; i < 15; i++) stepHeld(sim, []);
+    const { hunger } = sim.world.players[0].needs;
+    const { minutes } = sim.world;
+    wait(sim, 88.8);
+    expect([sceneHolds(contextOf(sim)), clockStands(contextOf(sim))]).toEqual([true, true]);
+    expect(sim.world.minutes).toBe(minutes);
+    expect(sim.world.players[0].needs.hunger).toBe(hunger);
+    wait(sim, 2);
+    expect([sceneHolds(contextOf(sim)), clockStands(contextOf(sim))]).toEqual([false, false]);
+    expect(sim.world.minutes).toBeGreaterThan(minutes);
+    expect(sim.world.players[0].needs.hunger).toBeLessThan(hunger);
+  });
+
   it('un geste que personne n’essaie plus laisse repartir l’heure et les besoins', () => {
     const sim = quietAubrune(content, 600, 3);
     both(sim, 'quai');
@@ -164,7 +189,7 @@ describe('les écarts', () => {
     });
     wait(sim, 0.5);
     expect(clockStands(contextOf(sim))).toBe(true);
-    wait(sim, SCENE_WAITING.idleSeconds + 1);
+    wait(sim, SCENE_WAITING.untriedSeconds + 1);
     expect([sceneHolds(contextOf(sim)), clockStands(contextOf(sim))]).toEqual([false, false]);
   });
 });

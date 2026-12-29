@@ -55,6 +55,11 @@ export interface SceneWaitingSettings {
    */
   readonly idleSeconds: number;
   /**
+   * Sans que personne essaie le geste demandé depuis ce délai (s), l'heure et les besoins repartent,
+   * même si les joueurs sont là (décision du client, question 70, 29 décembre 2026).
+   */
+  readonly untriedSeconds: number;
+  /**
    * L'heure d'une scène passée, un joueur resté dans le secteur de son déclencheur (sans être sur
    * place) la garde encore ce temps, en minutes de jeu: il lisait la consigne, il n'est pas parti.
    */
@@ -82,6 +87,7 @@ export interface SceneWaitingSettings {
 
 export const SCENE_WAITING: SceneWaitingSettings = {
   idleSeconds: 60,
+  untriedSeconds: 90,
   nearbyMinutes: 60,
   nearbyRadius: 25,
   onStageMinutes: 120,
