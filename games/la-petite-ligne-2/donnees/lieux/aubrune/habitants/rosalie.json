@@ -208,42 +208,63 @@
       {
         "type": "not",
         "condition": {
-          "type": "all",
+          "type": "any",
           "conditions": [
             {
-              "type": "any",
+              "type": "all",
               "conditions": [
                 {
-                  "type": "event_is",
-                  "events": ["fete-des-barrieres-fleuries"],
-                  "when": "begun"
+                  "type": "any",
+                  "conditions": [
+                    {
+                      "type": "event_is",
+                      "events": ["fete-des-barrieres-fleuries"],
+                      "when": "begun"
+                    },
+                    {
+                      "type": "event_is",
+                      "events": ["concours-de-la-soupe"],
+                      "when": "begun"
+                    },
+                    {
+                      "type": "event_is",
+                      "events": ["veillee-du-premier-train"],
+                      "when": "begun"
+                    }
+                  ]
                 },
+                {
+                  "type": "time_is",
+                  "from": 600,
+                  "to": 1320
+                }
+              ]
+            },
+            {
+              "type": "all",
+              "conditions": [
                 {
                   "type": "event_is",
                   "events": ["nuit-des-lumignons"],
                   "when": "begun"
                 },
                 {
-                  "type": "event_is",
-                  "events": ["concours-de-la-soupe"],
-                  "when": "begun"
-                },
-                {
-                  "type": "event_is",
-                  "events": ["veillee-du-premier-train"],
-                  "when": "begun"
+                  "type": "time_is",
+                  "from": 600,
+                  "to": 120
                 }
               ]
-            },
-            {
-              "type": "time_is",
-              "from": 600,
-              "to": 1320
             }
           ]
         }
       }
     ],
-    "farewell": "Je file: le train part, et c'est moi qui le conduis."
+    "farewell": "Je file: le train part, et c'est moi qui le conduis.",
+    "leavesOnFoot": {
+      "at": {
+        "indoors": "epicerie"
+      },
+      "says": "Je dors à la pension. Bonne nuit, vous deux."
+    }
   }
 }

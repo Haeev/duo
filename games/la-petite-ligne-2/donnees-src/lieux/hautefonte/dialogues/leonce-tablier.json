@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "leonce-tablier",
+  "villager": "leonce",
+  "priority": 46,
+  "when": [
+    {
+      "type": "remembered",
+      "key": "services.midi-pile.don-tablier"
+    }
+  ],
+  "once": "duo",
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "kind": "line",
+      "speaker": "leonce",
+      "text": "Gardez vos tabliers, ils sont à vous. Taille unique: la mienne. Rentrez dedans, ou faites-y des rideaux.",
+      "emote": "joy",
+      "next": null
+    }
+  }
+}

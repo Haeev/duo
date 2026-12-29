@@ -129,6 +129,8 @@ export interface SaveCopyView {
   readonly progress: number | null;
   /** Jouée avec un autre ordinateur que celui d'en face. */
   readonly elsewhere: boolean;
+  /** Gardée à part, et plus avancée que la partie en cours. */
+  readonly ahead: boolean;
 }
 
 /** Ce que Duo a à dire de la sauvegarde à l'ouverture du salon. */
@@ -157,19 +159,24 @@ export type SaveNoteView =
       readonly there: SaveChoiceView;
     }
   /**
-   * Hôte: une sauvegarde retrouvée est plus récente que celle qui serait continuée (sa tête n'avait
-   * pas pu s'écrire). Dite avant « Continuer », et reprise d'un geste.
+   * Une sauvegarde retrouvée est plus récente que celle qui serait continuée (sa tête n'avait pas pu
+   * s'écrire). L'hôte choisit avant de lancer; `there`: elle est sur l'autre ordinateur.
    */
   | {
       readonly kind: 'found';
+      readonly where: 'here' | 'there';
+      /** Invité, `here`: l'hôte a choisi de continuer la partie proposée. */
+      readonly left: boolean;
       readonly id: string;
       readonly label: string;
       readonly writtenAt: number | null;
+      readonly progress: number | null;
       readonly current: string;
       readonly currentAt: number;
+      readonly currentProgress: number | null;
     }
-  /** Hôte: le disque n'a pas encore répondu à une lecture ou à une reprise. */
-  | { readonly kind: 'stuck' }
+  /** Le disque de l'hôte n'a pas encore répondu à une lecture ou à une reprise. */
+  | { readonly kind: 'stuck'; readonly where: 'here' | 'there' }
   /** La dernière sauvegarde est abîmée: la version précédente sera reprise (M-20). */
   | { readonly kind: 'fallback'; readonly label: string }
   /** Aucune version lisible ici (M-20). */
@@ -202,8 +209,8 @@ export type SaveNoteView =
 export interface SaveChoiceView {
   readonly label: string;
   readonly progress: number | null;
-  /** Dernière sauvegarde. */
-  readonly writtenAt: number;
+  /** Dernière sauvegarde; `null`: date inconnue. */
+  readonly writtenAt: number | null;
   /** Durée de la séance où elle a été écrite; `null`: inconnue. */
   readonly durationMs: number | null;
 }
@@ -343,6 +350,13 @@ export type NoticeView =
   | {
       readonly kind: 'unsaved-end';
       readonly gameName: string;
+      /**
+       * `failed`: l'écriture n'a pas abouti; `sudden`: Duo ou l'ordinateur s'est arrêté d'un coup;
+       * `unconfirmed`: l'hôte a disparu sans rien en dire.
+       */
+      readonly how: 'failed' | 'sudden' | 'unconfirmed';
+      /** Une sauvegarde plus récente a été retrouvée ici: le salon la propose. */
+      readonly found: boolean;
       /** Sur quel ordinateur: celui-ci (hôte), ou l'autre. */
       readonly where: 'here' | 'there';
       readonly cause: SaveTroubleView['cause'] | null;
@@ -360,14 +374,19 @@ export type NoticeView =
       readonly kind: 'save-not-received';
       readonly gameName: string;
       /**
-       * `choice`: deux parties différentes sont apparues entre-temps; `replaced`: une autre partie a
+       * `found`: une sauvegarde retrouvée attend le choix de l'hôte; `choice`: deux parties différentes sont apparues entre-temps; `replaced`: une autre partie a
        * pris la place de celle que le salon montrait.
        */
       readonly cause:
-        Extract<SaveNoteView, { kind: 'unreceived' }>['cause'] | 'choice' | 'replaced';
+        Extract<SaveNoteView, { kind: 'unreceived' }>['cause'] | 'choice' | 'found' | 'replaced';
     }
   /** Chez l'invité: l'hôte n'a pas pu reprendre la partie, rien n'a commencé. */
-  | { readonly kind: 'peer-save-refused'; readonly gameName: string }
+  | {
+      readonly kind: 'peer-save-refused';
+      readonly gameName: string;
+      /** Son disque ne répond pas: il n'a rien à choisir. */
+      readonly stuck: boolean;
+    }
   | { readonly kind: 'load-failed'; readonly gameName: string; readonly where: 'self' | 'peer' };
 
 /** Notification: le texte est choisi par l'interface (fichier de textes unique, ADR 0012). */

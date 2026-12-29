@@ -4,12 +4,14 @@
 import path from 'node:path';
 import * as v from 'valibot';
 import { StorageEntriesSchema, storageFits, type StorageEntries } from '@duo/protocol';
-import { readJsonSafe, writeJsonSafe } from './safe-write';
+import { readJsonSafe, within, writeJsonSafe } from './safe-write';
 
 const FileSchema = v.object({ schema: v.literal(1), entries: StorageEntriesSchema });
 const GameIdSchema = v.pipe(v.string(), v.regex(/^[a-z][a-z0-9-]{1,31}$/));
 /** Un curseur glissé change dix fois par seconde: on écrit quand il se pose. */
 const WRITE_DELAY_MS = 300;
+/** Lecture sans réponse: le jeu part sans ses réglages plutôt que de rester sur « Chargement ». */
+const READ_LIMIT_MS = 10_000;
 
 interface Pending {
   readonly entries: StorageEntries;
@@ -35,11 +37,11 @@ export class GameStorageFiles {
   }
 
   /** Réglages du jeu; vides s'il n'en a pas, ou si le fichier est illisible (gardé à part). */
-  async load(gameId: string): Promise<StorageEntries> {
+  async load(gameId: string, limitMs = READ_LIMIT_MS): Promise<StorageEntries> {
     const waiting = this.pending.get(gameId);
     if (waiting !== undefined) return waiting.entries;
     try {
-      const entries = await this.read(gameId);
+      const entries = await within(this.read(gameId), limitMs);
       this.unread.delete(gameId);
       return entries;
     } catch (error) {

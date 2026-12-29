@@ -8,13 +8,14 @@ import manifest from '../duo-game.json';
 import type { GameAction } from './actions';
 import { loadContent } from './donnees/charger';
 import { createPlaceLoader } from './donnees/lieux-a-la-demande';
+import { loadService } from './simulation/service/index';
 import { lotPlaces, placeFiles } from './donnees/lots';
 import { createControls } from './entrees/commandes';
 import { showNetAlert } from './plateforme/alerte-reseau';
 import { createInterface } from './interface/index';
 import { createVeil } from './interface/voile';
 import { loadPlacePortraits, loadStartPortraits } from './interface/portrait';
-import { characterColors } from './rendu/couleurs-joueurs';
+import { characterColors, membersOf } from './rendu/couleurs-joueurs';
 import { createRenderer, gameDecorModels } from './rendu/index';
 import { createCharacterPreview } from './rendu/personnages/apercu';
 import { createGameObjectViewer } from './rendu/objets/index';
@@ -53,13 +54,20 @@ const plans = plansOf(DATA_FILES);
 const places = createPlaceLoader({
   content,
   read: async (place) => {
-    const [files] = await Promise.all([placeFiles(place), loadPlacePortraits(place)]);
+    const [files] = await Promise.all([
+      placeFiles(place),
+      loadPlacePortraits(place),
+      loadService(),
+    ]);
     return files;
   },
   onLoaded: (_place, files) => {
     Object.assign(plans, plansOf(files));
   },
 });
+// Un restaurant dans un lieu du démarrage: son moteur aussi.
+if (Object.values(content.places).some((place) => Object.keys(place.services).length > 0))
+  await loadService();
 // Partie reprise (ou neuve) dans un lieu à lots: ils sont là avant la séance, donc avant l'image.
 if (duo.role === 'host') {
   const saved = duo.saves.loaded;
@@ -83,14 +91,7 @@ duo.reportLoading(1);
 await duo.ready();
 duo.input.attach(canvas);
 
-const colors = characterColors(
-  () => {
-    const players = session.view.world()?.players;
-    return players === undefined ? null : [players[0].member, players[1].member];
-  },
-  duo.host,
-  duo.guest,
-);
+const colors = characterColors(membersOf(session.view), duo.host, duo.guest);
 /** Parcours de recette (`?sonde=1`): sonde installée, pas d'éditeur de personnage au départ. */
 const probed = new URLSearchParams(location.search).get('sonde') === '1';
 // Rendu 3D; sans WebGL2, repli sur le plan 2D du socle et ses repères d'essai.

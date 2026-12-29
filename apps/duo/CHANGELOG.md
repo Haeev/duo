@@ -30,7 +30,8 @@ Les changements de l'application Duo, version par version, écrits pour les deux
 - La mise en veille de l'ordinateur ne compte plus comme du temps de jeu.
 - « Nouvelle partie » demande confirmation, et l'ancienne partie est mise de côté au lieu d'être recouverte.
 - Si une sauvegarde ne peut pas s'écrire (disque plein, dossier bloqué), Duo le dit pendant la partie aux deux joueurs, et l'écran de fin n'annonce plus un enregistrement qui n'a pas eu lieu. Si la fin de la soirée n'a pas pu s'enregistrer, vous le lisez tous les deux avec l'heure de la dernière sauvegarde, même en relançant Duo.
-- Si une soirée s'est mal enregistrée, ses sauvegardes ne sont plus effacées le lendemain: le salon propose de reprendre la plus récente.
+- Si une soirée s'est mal enregistrée, ses sauvegardes ne sont plus effacées le lendemain: le salon vous montre les deux et l'hôte choisit avant de partir, que la plus récente soit chez l'un ou chez l'autre.
+- Si l'ordinateur de l'hôte s'éteint d'un coup, vous lisez tous les deux de quelle sauvegarde vous repartirez.
 - Un disque qui ne répond plus ne fige plus le chargement: Duo revient au salon et dit pourquoi.
 - L'invitation dit quelle partie t'attend, et « C'est parti » ne vaut que pour la partie affichée: si elle change, chacun le redit.
 - Une sauvegarde abîmée ne fait plus repartir de zéro sans explication: Duo reprend la sauvegarde précédente ou celle de l'autre ordinateur.

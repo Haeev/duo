@@ -648,5 +648,5 @@ bas = 0.60
 largeur = 0.22
 evasement = 0.025
 suivi = 0.9
-zones = [{ id = "toile", famille = "tissus", couleurs = ["lin", "craie", "ciel", "bleu_de_travail", "ficelle"], defaut = "lin" }, { id = "liens", famille = "tissus", couleurs = ["ficelle", "craie", "coquelicot", "marine"], defaut = "ficelle" }]
+zones = [{ id = "toile", famille = "tissus", couleurs = ["lin", "craie", "ciel", "bleu_de_travail", "ficelle", "brique"], defaut = "lin" }, { id = "liens", famille = "tissus", couleurs = ["ficelle", "craie", "coquelicot", "marine", "brique"], defaut = "ficelle" }]
 tags = ["a-gagner", "travail"]

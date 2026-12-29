@@ -35,6 +35,8 @@ import {
   choicePart,
   inWindow,
   missedItsHour,
+  noteGesture,
+  type Missed,
   notePresence,
   peopleThere,
   returningScene,
@@ -146,7 +148,12 @@ export function queueScene(
   return true;
 }
 
-function finish(sim: SimContext, run: SceneRun, completed: boolean, missed = false): void {
+function finish(
+  sim: SimContext,
+  run: SceneRun,
+  completed: boolean,
+  missed: Missed | null = null,
+): void {
   const story = storyOf(sim.world);
   story.scene = null;
   sim.touch('common');
@@ -155,7 +162,7 @@ function finish(sim: SimContext, run: SceneRun, completed: boolean, missed = fal
     type: 'scene_ended',
     scene: run.id,
     completed,
-    ...(missed ? { missed: true as const } : {}),
+    ...(missed === null ? {} : { missed }),
   });
 }
 
@@ -385,6 +392,8 @@ function walk(sim: SimContext, run: SceneRun, who: string, to: string, elapsed: 
 interface ActKeys {
   held: [boolean, boolean];
   fresh: [boolean, boolean];
+  /** Depuis quel pas les commandes de ce joueur sont devinées (messages en retard), `null`: reçues. */
+  unheard: [number | null, number | null];
 }
 const actKeys = new WeakMap<WorldState, ActKeys>();
 
@@ -394,17 +403,32 @@ const actKeys = new WeakMap<WorldState, ActKeys>();
  * garde son état. Partie rouverte: tenue jusqu'à preuve du contraire.
  */
 export function readActKeys(sim: SimContext): void {
-  const keys = actKeys.get(sim.world) ?? { held: [true, true], fresh: [false, false] };
+  const keys = actKeys.get(sim.world) ?? {
+    held: [true, true],
+    fresh: [false, false],
+    unheard: [null, null],
+  };
   for (const p of [0, 1] as const) {
     const input = sim.inputs[p];
-    const act = input.guessed === true ? keys.held[p] : input.act;
-    keys.fresh[p] = act && !keys.held[p];
+    const guessed = input.guessed === true;
+    const act = guessed ? keys.held[p] : input.act;
+    keys.unheard[p] = guessed ? (keys.unheard[p] ?? sim.world.tick) : null;
+    keys.fresh[p] = input.pressed === true || (act && !keys.held[p]);
     keys.held[p] = act;
   }
   actKeys.set(sim.world, keys);
 }
 
-/** Relâchée depuis si peu (un message de l'invité en retard) que le geste tenu continue. */
+/** La touche est tenue, ou l'était au dernier message d'un invité qu'on n'entend plus depuis peu. */
+function holdsAct(sim: SimContext, player: PlayerIndex): boolean {
+  const keys = actKeys.get(sim.world);
+  const unheard = keys?.unheard[player] ?? null;
+  if (unheard === null) return sim.inputs[player].act;
+  const silent = (sim.world.tick - unheard) * sim.dt;
+  return keys?.held[player] === true && silent < SCENE_WAITING.unheardSeconds;
+}
+
+/** Relâchée depuis si peu que le geste tenu continue. */
 function stillHeld(sim: SimContext, g: GestureRun): boolean {
   if (!g.down) return false;
   g.offSince ??= sim.world.tick;
@@ -437,6 +461,9 @@ function followGesture(
     sim.touch('common');
     sim.emit({ type: 'scene_gesture', scene: run.id, part, player, state });
   };
+  const holds = holdsAct(sim, player);
+  // Au pas où ce temps commence, un appui visait encore celui d'avant: personne n'a vu celui-ci.
+  const fresh = actKeys.get(sim.world)?.fresh[player] === true && sim.world.tick > run.since;
   let down: boolean;
   if (!here) {
     down = false;
@@ -447,13 +474,15 @@ function followGesture(
     down =
       at !== undefined &&
       Math.hypot(body.x - at.x, body.y - at.y) <= (gesture.radius ?? STORY.reachRadius);
-  } else if (gesture.type === 'press') {
-    const keys = actKeys.get(sim.world);
-    down = keys?.fresh[player] === true || (g.down && keys?.held[player] === true);
-  } else down = sim.inputs[player].act || stillHeld(sim, g);
-  if (down && sim.inputs[player].act) delete g.offSince;
-  if (down !== g.down) {
+  } else if (gesture.type === 'press')
+    down = fresh || (g.down && actKeys.get(sim.world)?.held[player] === true);
+  else down = holds || stillHeld(sim, g);
+  if (down && holds) delete g.offSince;
+  // Relâchée et réappuyée entre deux commandes jouées: un second appui, daté de maintenant.
+  const again = gesture.type === 'press' && fresh && down && g.down;
+  if (down !== g.down || again) {
     g.down = down;
+    if (down) noteGesture(sim, run);
     // Un appui reste valable après qu'on a lâché la touche; tenir et se tenir s'arrêtent.
     if (gesture.type === 'press' && !down) sim.touch('common');
     else {
@@ -626,20 +655,24 @@ function takeFromQueue(sim: SimContext, hooks: StoryHooks): void {
 function dropMissed(sim: SimContext): void {
   const story = sim.world.common.story;
   if (story === undefined) return;
-  const missed = (run: SceneRun): boolean => {
+  const missed = (run: SceneRun): Missed | null => {
     const def = sceneDef(sim, run);
-    if (def !== null) notePresence(sim, def, run);
-    return def === null || missedItsHour(sim, def, run);
+    if (def === null) return null;
+    notePresence(sim, def, run);
+    return missedItsHour(sim, def, run);
   };
   for (let i = (story.paused?.length ?? 0) - 1; i >= 0; i--) {
     const run = story.paused?.[i];
-    if (run === undefined || !missed(run)) continue;
+    if (run === undefined) continue;
+    const why = missed(run);
+    if (why === null && sceneDef(sim, run) !== null) continue;
     forget(sim, i);
-    if (sceneDef(sim, run) !== null)
-      sim.emit({ type: 'scene_ended', scene: run.id, completed: false, missed: true });
+    if (why !== null)
+      sim.emit({ type: 'scene_ended', scene: run.id, completed: false, missed: why });
   }
-  if (story.scene !== null && missed(story.scene))
-    finish(sim, story.scene, false, sceneDef(sim, story.scene) !== null);
+  if (story.scene === null) return;
+  const why = missed(story.scene);
+  if (why !== null || sceneDef(sim, story.scene) === null) finish(sim, story.scene, false, why);
 }
 
 /**

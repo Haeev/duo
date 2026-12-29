@@ -115,14 +115,14 @@ Les douze écrans d'activité (boutique, atelier, commande, chantier, rue, édit
 
 - **Un seul mécanisme**: `src/interface/a-la-demande.ts` (lot, remplaçant de chaque écran, essais), `ecrans-tardifs.ts` (les douze). Le lot se charge après la première image, puis un écran se crée par image.
 - **Demandé trop tôt**: l'écran se dit ouvert pour le clavier (le personnage ne part pas) et s'ouvre à l'arrivée du lot. Au bout de 300 ms, un signe « Ça arrive… » remplace la bulle d'action; Retour ou Échap rend la main, éditeur compris. Les événements et les appuis gardés sont rejoués à leur heure, sauf les répétitions d'une touche tenue et les touches qui valident ou engagent (elles achèteraient ce que le joueur n'a pas vu): celles-ci restent sans effet jusqu'à 300 ms après l'apparition.
-- **Échec**: trois essais rapides (1 s puis 3 s d'attente; un essai sans réponse en 10 s compte comme raté), puis plus rien tant que personne n'a besoin d'un écran. Un événement gardé qui attend son écran retente toutes les 8 s. Il s'éteint avec ce qu'il annonce: invitation tombée, air fini, avis de rue de plus de 30 s. Le joueur est rendu libre et lit ce qui ne s'ouvre pas. Toute demande relance les essais rapides, de même qu'un événement qui a besoin de l'écran (quilles, épuisette, air joué par l'autre, avis de rue).
-- **Sans l'écran, rien ne se perd**: la partie de quilles est rendue (mise comprise avant la première boule; après, l'autre finit et la mise reste en jeu; tout se dit par un avis), le joueur à l'épuisette marche encore, la réplique qui ouvre l'éditeur attend, le meneur ne lance pas l'air tant que l'autre attend sa partition (`music_wait`).
+- **Échec**: trois essais rapides (1 s puis 3 s d'attente; un essai sans réponse en 10 s compte comme raté), puis plus rien tant que personne n'a besoin d'un écran. Un événement gardé qui attend son écran retente toutes les 8 s. Il s'éteint avec ce qu'il annonce: invitation tombée, partie quittée, air fini, lieu quitté, avis de rue de plus de 30 s. Au-delà de 300 appels gardés pour un écran, lot perdu, tout est oublié et les essais cessent; cela ne se dit que si le joueur l'attendait. Le joueur est rendu libre et lit ce qui ne s'ouvre pas. Toute demande relance les essais rapides, de même qu'un événement qui a besoin de l'écran (quilles, épuisette, air joué par l'autre, avis de rue).
+- **Sans l'écran, personne n'est pris au piège**: aux quilles, la première boule attend l'écran des deux (`skittles_wait`, « Ça arrive » des deux côtés); s'il ne vient pas, la partie s'arrête et les mises sont rendues. Si une boule est déjà partie, l'autre finit et la mise du joueur sorti reste en jeu (il peut donc la perdre); il lit sa part à la fin, sans carte ni caméra prise. Par ailleurs, le joueur à l'épuisette marche encore, la réplique qui ouvre l'éditeur attend, le meneur ne lance pas l'air tant que l'autre attend sa partition (`music_wait`).
 - **Styles**: les feuilles des écrans restent au démarrage (l'ordre des règles ne dépend pas du chargement, un écran ne paraît jamais sans son habit).
 - **Un écran de plus**: l'ajouter à `ecrans-lot.ts` et lui donner son remplaçant dans `ecrans-tardifs.ts` (`counter` ou `station` suffisent d'ordinaire). Il ne doit pas lire une fiche lourde du rendu: elle passerait dans un morceau partagé (c'était le cas des 127 Ko de `decors.json`, lus par la déco pour une hauteur).
 
-| Relevé (octets, Hautefonte fermée) | Avant | Après |
-|---|---|---|
-| démarrage | 2 693 398 | 2 545 632 |
-| lot des écrans | | 162 086 |
+| Relevé (octets, Hautefonte fermée) | Avant | Après | Le 2026-12-29, tous les lots du jour réunis |
+|---|---|---|---|
+| démarrage | 2 693 398 | 2 545 632 | 2 583 776 |
+| lot des écrans | | 162 086 | 162 376 |
 
 Le son de la musique jouée reste au démarrage: le sortir ne gagnerait que 7 474 octets.

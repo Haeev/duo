@@ -6,7 +6,7 @@
   "interior": "brasserie",
   "from": 720,
   "to": 840,
-  "lastStart": 750,
+  "lastStart": 780,
   "when": [
     {
       "type": "remembered",
@@ -18,38 +18,52 @@
     "tables": [
       {
         "table": "brasserie-table-3",
-        "seat": "brasserie-chaise-3-n1"
+        "seat": "brasserie-chaise-3-n1",
+        "across": "brasserie-chaise-3-s1"
       },
       {
         "table": "brasserie-table-6",
-        "seat": "brasserie-chaise-6-n1"
+        "seat": "brasserie-chaise-6-n1",
+        "across": "brasserie-chaise-6-s1"
       },
       {
         "table": "brasserie-table-5",
-        "seat": "brasserie-chaise-5-n1"
+        "seat": "brasserie-chaise-5-n1",
+        "across": "brasserie-chaise-5-s1"
       },
       {
         "table": "brasserie-table-2",
-        "seat": "brasserie-chaise-2-n1"
+        "seat": "brasserie-chaise-2-n1",
+        "across": "brasserie-chaise-2-s1"
       },
       {
         "table": "brasserie-table-8",
-        "seat": "brasserie-chaise-8-n1"
+        "seat": "brasserie-chaise-8-n1",
+        "across": "brasserie-chaise-8-s1"
       },
       {
         "table": "brasserie-table-4",
-        "seat": "brasserie-chaise-4-n1"
+        "seat": "brasserie-chaise-4-n1",
+        "across": "brasserie-chaise-4-s1"
       },
       {
         "table": "brasserie-table-1",
-        "seat": "brasserie-chaise-1-n1"
+        "seat": "brasserie-chaise-1-n1",
+        "across": "brasserie-chaise-1-s1"
       },
       {
         "table": "brasserie-table-7",
-        "seat": "brasserie-chaise-7-n1"
+        "seat": "brasserie-chaise-7-n1",
+        "across": "brasserie-chaise-7-s1"
       }
     ],
     "pass": "brasserie-passe-plat",
+    "kitchen": "east",
+    "queue": {
+      "x": 0.9,
+      "y": 8.6,
+      "toward": "south"
+    },
     "hooks": {
       "salle": "brasserie-crochet-salle",
       "cuisine": "brasserie-crochet-cuisine"
@@ -66,7 +80,147 @@
       "clients": 8,
       "covers": 3,
       "dishes": 3,
-      "minPatience": 45
+      "minPatience": 45,
+      "plates": {
+        "clean": 2,
+        "dirty": 28
+      }
+    },
+    {
+      "stars": 2,
+      "when": [
+        {
+          "type": "fact_at_least",
+          "key": "services.midi-pile.reussis",
+          "value": 2
+        }
+      ],
+      "clients": 14,
+      "covers": 4,
+      "dishes": 3,
+      "minPatience": 40,
+      "pace": {
+        "every": 16,
+        "atLeast": 12,
+        "tail": 40,
+        "wave": 2
+      },
+      "aim": 4,
+      "plates": {
+        "clean": 4,
+        "dirty": 14
+      },
+      "help": {
+        "tables": 9
+      },
+      "start": "Midi ! Quatre couverts, et la dame au chapeau ! Saluez le chapeau d'abord !"
+    },
+    {
+      "stars": 3,
+      "when": [
+        {
+          "type": "fact_at_least",
+          "key": "services.midi-pile.reussis",
+          "value": 4
+        }
+      ],
+      "clients": 20,
+      "covers": 5,
+      "dishes": 3,
+      "minPatience": 30,
+      "imposed": true,
+      "pace": {
+        "every": 10.8,
+        "atLeast": 8.5,
+        "tail": 38,
+        "wave": 3
+      },
+      "aim": 3.5,
+      "plates": {
+        "clean": 6,
+        "dirty": 16
+      },
+      "help": {
+        "tables": 5,
+        "dishes": 14,
+        "garnishes": 16,
+        "orders": 8
+      },
+      "start": "Midi ! J'ai engagé deux serveurs de trop. Ils ne servent pas, mais ils rangent !",
+      "batch": true,
+      "rush": true
+    },
+    {
+      "stars": 4,
+      "when": [
+        {
+          "type": "fact_at_least",
+          "key": "services.midi-pile.reussis",
+          "value": 7
+        }
+      ],
+      "clients": 24,
+      "covers": 5,
+      "dishes": 3,
+      "minPatience": 30,
+      "imposed": true,
+      "pace": {
+        "every": 9.8,
+        "atLeast": 7,
+        "tail": 32,
+        "wave": 3
+      },
+      "aim": 3,
+      "plates": {
+        "clean": 8,
+        "dirty": 12
+      },
+      "help": {
+        "tables": 4,
+        "dishes": 7,
+        "garnishes": 5,
+        "orders": 4
+      },
+      "start": "Midi ! Vingt-quatre bouches ! Tout le monde sur le pont, et le pont, c'est vous !",
+      "batch": true,
+      "cook": 4,
+      "rush": true
+    },
+    {
+      "stars": 5,
+      "when": [
+        {
+          "type": "fact_at_least",
+          "key": "services.midi-pile.reussis",
+          "value": 11
+        }
+      ],
+      "clients": 24,
+      "covers": 5,
+      "dishes": 3,
+      "minPatience": 30,
+      "imposed": true,
+      "pace": {
+        "every": 9.8,
+        "atLeast": 7,
+        "tail": 32,
+        "wave": 5
+      },
+      "aim": 3,
+      "plates": {
+        "clean": 8,
+        "dirty": 12
+      },
+      "help": {
+        "tables": 4,
+        "dishes": 7,
+        "garnishes": 5,
+        "orders": 3
+      },
+      "start": "Midi ! Cinq étoiles ! À la locomotive, on n'en avait qu'une: le phare !",
+      "batch": true,
+      "cook": 4,
+      "rush": true
     }
   ],
   "tip": {
@@ -87,6 +241,41 @@
           "recipe": "sandre-meuniere"
         }
       ]
+    },
+    {
+      "id": "tablier",
+      "served": 10,
+      "when": [
+        {
+          "type": "fact_at_least",
+          "key": "services.midi-pile.reussis",
+          "value": 3
+        }
+      ],
+      "effects": [
+        {
+          "type": "give_piece",
+          "piece": "accessory-apron",
+          "to": "duo"
+        }
+      ]
+    },
+    {
+      "id": "croque",
+      "served": 6,
+      "when": [
+        {
+          "type": "fact_at_least",
+          "key": "services.midi-pile.faits",
+          "value": 4
+        }
+      ],
+      "effects": [
+        {
+          "type": "give_recipe",
+          "recipe": "croque-du-terminus"
+        }
+      ]
     }
   ],
   "lines": {
@@ -94,14 +283,83 @@
     "order": [
       "Ça marche ! Un de plus, un !",
       "Envoyez la vapeur, on a du monde !",
-      "Bon de commande ! Il est à qui, le feu ?"
+      "Bon de commande ! Il est à qui, le feu ?",
+      "En voiture, le ticket ! Et pas de première classe, tout le monde a faim !",
+      "Holà, au piano ! Un couvert à la voie du milieu !",
+      "Du charbon ! Je veux dire: du beurre !",
+      "Oyez, la cuisine ! Un estomac en gare !",
+      "Faites marcher un, et que ça marche droit !"
     ],
     "ready": [
       "Ça sort ! Ça sort, ça sort !",
       "Cloche ! Une assiette qui attend, c'est une assiette triste !",
-      "Au passe ! Et chaud devant !"
+      "Au passe ! Et chaud devant !",
+      "Enlevez, c'est pesé ! C'est même assaisonné !",
+      "Le plat est à quai ! Correspondance immédiate !",
+      "Chaud, chaud, chaud ! Et beau, beau, beau !"
     ],
     "half": "On change ! Chacun à son crochet, on tourne les casquettes !",
-    "end": "Quatorze heures ! Plus personne ne monte ! On compte les sous."
+    "end": "Quatorze heures ! Plus personne ne monte ! On compte les sous.",
+    "imposed": [
+      "Aujourd'hui, un plat imposé ! C'est moi qui l'impose, et c'est moi qui m'obéis !",
+      "Plat imposé du jour ! On ne discute pas, on salive !",
+      "J'impose un plat ! Vous ne le connaissez pas ? Le feu, lui, le connaît !"
+    ],
+    "lost": [
+      "Un client qui part, c'est un wagon vide. Au suivant !",
+      "Il reviendra ! Ils reviennent toujours, c'est un terminus !",
+      "Tant pis pour lui, tant mieux pour sa ligne !"
+    ],
+    "bell": [
+      "Qu'est-ce qu'il y a sous cette cloche ? Depuis quand ? ... Servez-la à qui n'a rien demandé !",
+      "Une assiette oubliée ! Elle a deux services de bouteille. Trouvez-lui quelqu'un !"
+    ]
+  },
+  "impose": ["croque-du-terminus", "gratin-de-pommes-de-terre", "tomates-farcies"],
+  "sessions": [
+    {
+      "id": "soir",
+      "name": "Service du soir",
+      "from": 1140,
+      "to": 1260,
+      "lastStart": 1200,
+      "stars": 4,
+      "when": [
+        {
+          "type": "weekday_is",
+          "weekdays": ["monday", "tuesday", "wednesday", "thursday", "friday"]
+        }
+      ],
+      "guests": ["cheminot"],
+      "lines": {
+        "start": "Dix-neuf heures ! Le soir, on crie pareil, mais avec des bougies !",
+        "half": "On change ! Les casquettes au crochet, et on ne trébuche pas sur la bougie !",
+        "end": "Vingt et une heures ! Dernier service, tout le monde descend ! On compte les sous."
+      }
+    },
+    {
+      "id": "fete",
+      "name": "Soirée spéciale",
+      "from": 1140,
+      "to": 1260,
+      "lastStart": 1200,
+      "stars": 4,
+      "when": [],
+      "seasonDays": [14],
+      "guests": ["cheminot", "amoureuse"],
+      "toast": true,
+      "lines": {
+        "start": "Soirée spéciale ! Ce soir, on ne sert pas des clients: on sert la ville !",
+        "end": "Vingt et une heures ! Allez danser, la vaisselle ne sait pas valser. On compte les sous.",
+        "toast": [
+          "Un toast ! À ceux qui arrivent, à ceux qui attendent, et à la sauce !",
+          "Levez vos verres ! Pas toi, petit, toi tu lèves ta fourchette !"
+        ]
+      }
+    }
+  ],
+  "bond": {
+    "finished": 5,
+    "success": 10
   }
 }

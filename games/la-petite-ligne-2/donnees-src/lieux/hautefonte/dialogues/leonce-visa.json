@@ -12,7 +12,7 @@
     {
       "type": "time_is",
       "from": 720,
-      "to": 751
+      "to": 781
     },
     {
       "type": "not",

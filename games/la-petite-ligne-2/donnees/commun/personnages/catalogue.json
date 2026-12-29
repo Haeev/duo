@@ -908,11 +908,11 @@
       "zones": [
         {
           "id": "toile",
-          "colors": ["#d9caae", "#f3ede0", "#a9c7d9", "#44618a", "#b8a17e"]
+          "colors": ["#d9caae", "#f3ede0", "#a9c7d9", "#44618a", "#b8a17e", "#8f3b34"]
         },
         {
           "id": "liens",
-          "colors": ["#b8a17e", "#f3ede0", "#c5443d", "#2c3b57"]
+          "colors": ["#b8a17e", "#f3ede0", "#c5443d", "#2c3b57", "#8f3b34"]
         }
       ],
       "tags": ["a-gagner", "travail"],

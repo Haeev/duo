@@ -52,6 +52,10 @@ interface Match {
   order: [PlayerIndex, PlayerIndex | null];
   /** Qui est encore dans la partie, par joueur. */
   readonly present: [boolean, boolean];
+  /** Qui n'a pas encore son écran (`skittles_wait`): la première boule l'attend. */
+  readonly waiting: [boolean, boolean];
+  /** Boule lâchée pendant l'attente (le temps du réseau): elle part dès que l'écran est là. */
+  heldThrow: Extract<Intent, { type: 'skittles_throw' }> | null;
   /** Partie commencée à deux (le lot se partage, record de la maison). */
   pair: boolean;
   slope: number;
@@ -365,6 +369,8 @@ export function startSkittles(
     inviteUntil: sim.world.tick + Math.round(SKITTLES.invite.seconds / SIM_DT),
     order: [player, null],
     present: [player === 0, player === 1],
+    waiting: [false, false],
+    heldThrow: null,
     pair: false,
     slope: 0,
     help: false,
@@ -474,6 +480,19 @@ function displayTicks(model: LaneModel, steps: number): number {
   return Math.ceil(seconds / SIM_DT);
 }
 
+/** Un écran de quilles manque, ou vient d'arriver: la première boule l'attend. */
+function awaitScreen(sim: SimContext, player: PlayerIndex, on: boolean): void {
+  const match = matches.get(sim.world);
+  if (match?.phase !== 'playing' || !match.present[player] || match.ball > 0) return;
+  if (match.waiting[player] === on) return;
+  match.waiting[player] = on;
+  sim.emit({ type: 'skittles_waiting', player, on });
+  const { heldThrow } = match;
+  if (heldThrow === null || match.waiting.some(Boolean)) return;
+  match.heldThrow = null;
+  throwBall(sim, throwerOf(match, 0), heldThrow);
+}
+
 function throwBall(
   sim: SimContext,
   player: PlayerIndex,
@@ -490,6 +509,10 @@ function throwBall(
     sim.world.tick >= match.readyTick - slack ||
     hostSecondsSince(sim.world, match.rolledAt) + SKITTLES.earlyThrowSeconds >= match.rollSeconds;
   if (throwerOf(match, match.ball) !== player || !ready) return;
+  if (match.ball === 0 && match.waiting.some(Boolean)) {
+    match.heldThrow = intent;
+    return;
+  }
   if (match.placedFor !== match.ball) placePlayers(sim, match, game);
   const model = modelOf(game);
   const t = clampThrow(model, intent);
@@ -714,6 +737,7 @@ function onIntent(sim: SimContext, player: PlayerIndex, intent: Intent): void {
   else if (intent.type === 'skittles_announce') announce(sim, player, intent.pin);
   else if (intent.type === 'skittles_throw') throwBall(sim, player, intent);
   else if (intent.type === 'skittles_help') help(sim, intent.accept);
+  else if (intent.type === 'skittles_wait') awaitScreen(sim, player, intent.on);
   else if (intent.type === 'skittles_quit') quitSkittles(sim, player);
 }
 

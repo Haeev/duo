@@ -8,9 +8,20 @@ import { CentsSchema, IdSchema, IntSchema, PlayerIndexSchema } from '../../donne
 import { PostSchema } from '../../donnees/schemas/service';
 
 const Count = v.pipe(IntSchema, v.minValue(0), v.maxValue(99));
+const Stars = v.pipe(IntSchema, v.minValue(1), v.maxValue(5));
 const Ticket = v.pipe(IntSchema, v.minValue(1), v.maxValue(99));
 
-export const SHOUTS = ['start', 'order', 'ready', 'half', 'end'] as const;
+export const SHOUTS = [
+  'start',
+  'order',
+  'ready',
+  'half',
+  'end',
+  'imposed',
+  'lost',
+  'bell',
+  'toast',
+] as const;
 
 export const SERVICE_EVENTS = [
   /** Un tablier pris (`post`) ou rendu (`null`) avant l'ouverture: l'autre peut prendre le sien. */
@@ -22,20 +33,25 @@ export const SERVICE_EVENTS = [
   }),
   /** Les deux tabliers sont pris: le service commence. */
   v.strictObject({ type: v.literal('service_opened'), service: IdSchema }),
-  /** Le patron crie: `line`, l'indice de la réplique dans la liste de ce moment. */
+  /**
+   * Le patron crie: `line`, l'indice de la réplique dans la liste de ce moment, au niveau et au
+   * créneau joués (`linesOf`).
+   */
   v.strictObject({
     type: v.literal('service_shout'),
     service: IdSchema,
     moment: v.picklist(SHOUTS),
-    line: v.pipe(IntSchema, v.minValue(0), v.maxValue(5)),
+    line: v.pipe(IntSchema, v.minValue(0), v.maxValue(11)),
+    stars: Stars,
+    session: v.nullable(IdSchema),
   }),
   /**
-   * Un client s'assoit, appelle, s'impatiente (`fidgets`: il passe au dernier cran de sa
+   * Un client s'assoit (la porte), s'impatiente (`fidgets`: il passe au dernier cran de sa
    * patience), ou s'en va (la salle seule le voit).
    */
   v.strictObject({
     type: v.literal('service_client'),
-    what: v.picklist(['seated', 'calls', 'fidgets', 'lost', 'leaves']),
+    what: v.picklist(['seated', 'fidgets', 'lost']),
     to: PlayerIndexSchema,
     client: Ticket,
     kind: IdSchema,
@@ -54,12 +70,39 @@ export const SERVICE_EVENTS = [
     verdict: v.picklist(['good', 'garnish', 'cold']),
     to: PlayerIndexSchema,
   }),
+  /** Un client change d'avis sur sa garniture: `plain`, ce qu'il veut maintenant. */
+  v.strictObject({
+    type: v.literal('service_changed'),
+    ticket: Ticket,
+    table: Ticket,
+    kind: IdSchema,
+    dish: IdSchema,
+    plain: v.boolean(),
+    /** Le joueur en cuisine: son papier a changé. */
+    to: PlayerIndexSchema,
+  }),
+  /** La salle relance la cuisine: ce ticket passe en tête. */
+  v.strictObject({ type: v.literal('service_rushed'), ticket: Ticket, to: PlayerIndexSchema }),
+  /** L'assiette oubliée ressort au passe-plat; quelqu'un qui n'a rien commandé la mange. */
+  v.strictObject({ type: v.literal('service_bell'), what: v.literal('out') }),
+  v.strictObject({
+    type: v.literal('service_bell'),
+    what: v.literal('eaten'),
+    table: Ticket,
+    tip: CentsSchema,
+    to: PlayerIndexSchema,
+  }),
   /** L'assiette d'un autre: elle reste en main. */
-  v.strictObject({ type: v.literal('service_wrong'), ticket: Ticket, table: Ticket }),
-  /** Échange demandé, annulé (délai passé ou demande reprise), fait. */
+  v.strictObject({
+    type: v.literal('service_wrong'),
+    ticket: Ticket,
+    table: Ticket,
+    to: PlayerIndexSchema,
+  }),
+  /** Échange demandé, repris par qui l'a demandé, éteint au bout du délai, fait. */
   v.strictObject({
     type: v.literal('service_swap'),
-    what: v.picklist(['asked', 'cancelled', 'done']),
+    what: v.picklist(['asked', 'cancelled', 'expired', 'done']),
     by: PlayerIndexSchema,
   }),
   /**
@@ -77,5 +120,10 @@ export const SERVICE_EVENTS = [
     bonus: CentsSchema,
     shares: v.tuple([CentsSchema, CentsSchema]),
     record: v.boolean(),
+    stars: Stars,
+    /** Le niveau qui s'ouvre au prochain service, `null`: rien de nouveau. */
+    rise: v.nullable(Stars),
+    /** Ce que le client qui écrit a pensé, `null`: il n'est pas venu, ou n'a pas mangé. */
+    review: v.nullable(v.strictObject({ type: IdSchema, good: v.boolean() })),
   }),
 ] as const;

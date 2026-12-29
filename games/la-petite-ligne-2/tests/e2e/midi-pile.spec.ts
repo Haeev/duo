@@ -11,8 +11,10 @@ import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Browser } from '@playwright/test';
+import { createServer } from 'vite';
 import { startDuo, type Duo, type ProbeWorld, type Side } from '../aides-e2e/duo';
-import { aimAt, loadMapWithInteriors, settle, uiText, walk } from '../aides-e2e/contenu';
+import type * as Pilot from '../aides-e2e/pilote-service';
+import { agreedAim, aimAt, loadMapWithInteriors, settle, uiText, walk } from '../aides-e2e/contenu';
 import {
   calibrateYaw,
   Journal,
@@ -189,6 +191,7 @@ test('un client de bout en bout, au clavier: commande, plat, passe-plat, table',
     await act(host, (s) => s.tickets.length > 0);
     const ticket = (await state()).tickets[0];
     if (ticket === undefined) throw new Error('aucun ticket');
+    journal.log(`commande: ${ticket.dish}${ticket.plain ? ', sans garniture' : ''}`);
     await expect.poll(() => text(guest, 'cote')).toContain(String(ticket.id));
     expect(await text(host, 'cote')).toContain('Table 1');
     // Cuisine: le geste, la cuisson, l'assiette, la garniture s'il en faut une.
@@ -197,10 +200,17 @@ test('un client de bout en bout, au clavier: commande, plat, passe-plat, table',
       s.tickets.find((t) => t.id === ticket.id);
     const station = cold ? 'brasserie-plan-2' : 'brasserie-cuisiniere-2';
     await go('brasserie-passe-plat', cold ? station : null);
-    await face(cuisine, station);
+    // Trois feux côte à côte offrent le même ticket: le cuisinier vise celui qu'il a devant lui.
+    const stoves = map.objects.filter((o) => o.type === 'cuisiniere').map((o) => o.id);
+    const aimed = await aimAt(duo, cuisine, at(station), station, journal);
+    const facing = (await agreedAim(duo, cuisine))?.id ?? '';
+    expect(aimed || (!cold && stoves.includes(facing)), `vise « ${facing} »`).toBe(true);
     await act(guest, (s) => mine(s)?.state !== 'todo');
+    journal.log('geste commencé');
     await act(guest, (s) => !['todo', 'gesture'].includes(mine(s)?.state ?? ''));
+    journal.log('geste fini');
     await act(guest, (s) => mine(s)?.state === 'plated');
+    journal.log('assiette dressée');
     if (!ticket.plain) {
       await go(null, 'brasserie-plan-2');
       await face(cuisine, 'brasserie-plan-2');
@@ -343,6 +353,191 @@ test('après le guichet, le carnet montre les deux buts ouverts et les quatre vi
     expect(await page()).toContain('Fais le service du midi');
     expect(await page()).toContain('Le visa de la radio');
     await shot(host, 'carnet');
+    expect(duo.errors).toEqual([]);
+  } finally {
+    await duo.close();
+  }
+});
+
+// ---- Trois étoiles et au-delà (`etoiles-*`): les six types de clients, à deux navigateurs.
+
+/** Le voile dit le pseudo de l'autre joueur: il n'a rien à faire sur une image versionnée. */
+async function anonymous(side: Side): Promise<void> {
+  for (const frame of side.page.frames())
+    await frame.evaluate(() => {
+      const style = document.createElement('style');
+      style.textContent = '.lpl-service__voile-mot { visibility: hidden }';
+      document.head.append(style);
+    });
+}
+
+async function openStars(browser: Browser, save: string): Promise<Duo> {
+  const duo = await open(browser, save);
+  await anonymous(duo.host);
+  await anonymous(duo.guest);
+  return duo;
+}
+
+// Ce parcours prouve le déroulé, rien d'autre: tabliers pris, commandes, cuisson, passe-plat, table,
+// postes échangés, carte finale, tout aux touches. La difficulté se garde dans la simulation
+// (`tests/service-tenue.test.ts`): ici, le jeu tourne à quelques images par seconde.
+test('le déroulé complet d’un service aux touches: tabliers, postes échangés, carte finale', async ({
+  browser,
+}) => {
+  test.setTimeout(900_000);
+  const duo = await openStars(browser, 'etoiles-debut');
+  const { host, guest } = duo;
+  const journal = new Journal('etoiles-entier.txt');
+  const vite = await createServer({
+    root: ROOT,
+    configFile: false,
+    logLevel: 'error',
+    appType: 'custom',
+    optimizeDeps: { noDiscovery: true },
+    server: { middlewareMode: true, hmr: false, watch: null },
+  });
+  try {
+    await host.press('Space');
+    await expect
+      .poll(() => text(guest, 'bandeau'), { timeout: 20_000 })
+      .toContain('a pris la salle');
+    await guest.press('Space');
+    await duo.until(guest, 'service ouvert', (w) => serviceOf(w)?.phase === 'open');
+    // Par Vite: le pilote lit la simulation, dont les réglages en JSON, que Playwright ne charge pas.
+    const pilot = (await vite.ssrLoadModule('/tests/aides-e2e/pilote-service.ts')) as typeof Pilot;
+    const done = await pilot.playServiceByKeys(
+      duo,
+      pilot.pilotContent(),
+      await seats(duo),
+      (line) => {
+        journal.log(line);
+      },
+    );
+    for (const side of [host, guest])
+      await expect
+        .poll(() => text(side, 'fin'), { timeout: 60_000 })
+        .toMatch(/Fin du service.*clients servis sur 20/s);
+    const end = await text(host, 'fin');
+    journal.log(end);
+    // Chacun a tenu les deux postes, casquettes échangées à la mi-service: des gestes de salle et des
+    // gestes de cuisine pour les deux, et des assiettes du passe-plat jusqu'aux tables. Combien, ce
+    // parcours ne le dit pas: après l'échange, le second serveur peut n'en porter aucune à temps.
+    for (const acts of done) {
+      expect(acts).toContain('swap');
+      expect(acts).toContain('put-plate');
+      expect(acts.some((a) => ['take-order', 'bread', 'pick-plate', 'serve'].includes(a))).toBe(
+        true,
+      );
+    }
+    expect(done.flat()).toContain('serve');
+    await shot(host, 'etoiles-service-entier');
+    expect(duo.errors).toEqual([]);
+  } finally {
+    await vite.close();
+    await duo.close();
+  }
+});
+
+test('pendant le service, chacun porte le tablier de son poste', async ({ browser }) => {
+  test.setTimeout(240_000);
+  const duo = await openStars(browser, 'etoiles-tabliers');
+  try {
+    await shot(duo.host, 'etoiles-tablier-salle');
+    await shot(duo.guest, 'etoiles-tablier-cuisine');
+    expect(duo.errors).toEqual([]);
+  } finally {
+    await duo.close();
+  }
+});
+
+test('trois étoiles, salle et cuisine: la dame, son copieur, le couple; puis le pressé et le critique', async ({
+  browser,
+}) => {
+  test.setTimeout(400_000);
+  const first = await openStars(browser, 'etoiles-couple');
+  try {
+    await expect.poll(() => text(first.host, 'tete'), { timeout: 20_000 }).toContain('★★★☆☆');
+    await expect
+      .poll(() => text(first.host, 'cote'), { timeout: 20_000 })
+      .toContain('la même chose que la dame au chapeau');
+    expect(await text(first.host, 'cote')).toContain('imposé');
+    await shot(first.host, 'etoiles-salle-couple');
+    expect(first.errors).toEqual([]);
+  } finally {
+    await first.close();
+  }
+  const second = await openStars(browser, 'etoiles-presse');
+  try {
+    await expect
+      .poll(() => text(second.guest, 'cote'), { timeout: 20_000 })
+      .toContain('changé d’avis');
+    await shot(second.host, 'etoiles-salle-presse');
+    await shot(second.guest, 'etoiles-cuisine');
+    expect(second.errors).toEqual([]);
+  } finally {
+    await second.close();
+  }
+});
+
+test('l’assiette oubliée se prend au passe-plat, deux tickets du même plat partent d’un geste', async ({
+  browser,
+}) => {
+  test.setTimeout(400_000);
+  const bell = await openStars(browser, 'etoiles-cloche');
+  try {
+    await expect.poll(() => text(bell.host, 'pied'), { timeout: 20_000 }).toContain('cloche');
+    await bell.host.press('Space');
+    await expect
+      .poll(() => text(bell.host, 'main'), { timeout: 20_000 })
+      .toContain('assiette oubliée');
+    await shot(bell.host, 'etoiles-cloche');
+    expect(bell.errors).toEqual([]);
+  } finally {
+    await bell.close();
+  }
+  const double = await openStars(browser, 'etoiles-double');
+  try {
+    await double.guest.press('Space');
+    await expect
+      .poll(() => text(double.guest, 'geste'), { timeout: 20_000 })
+      .toMatch(/^\d+ et \d+\. /);
+    await shot(double.guest, 'etoiles-double');
+    expect(double.errors).toEqual([]);
+  } finally {
+    await double.close();
+  }
+});
+
+test('la fin d’un service à trois étoiles: la Gazette, et la quatrième étoile', async ({
+  browser,
+}) => {
+  test.setTimeout(240_000);
+  const duo = await openStars(browser, 'etoiles-fin');
+  try {
+    for (const side of [duo.host, duo.guest])
+      await expect.poll(() => text(side, 'fin'), { timeout: 90_000 }).toMatch(/Gazette/);
+    expect(await text(duo.guest, 'fin')).toContain('4 étoiles');
+    await shot(duo.host, 'etoiles-fin');
+    expect(duo.errors).toEqual([]);
+  } finally {
+    await duo.close();
+  }
+});
+
+test('la soirée spéciale: le toast de Léonce', async ({ browser }) => {
+  test.setTimeout(240_000);
+  const duo = await openStars(browser, 'etoiles-fete');
+  try {
+    const toast = duo.until(
+      duo.host,
+      'toast porté',
+      (w) => (serviceOf(w) as { readonly toasted?: boolean } | undefined)?.toasted === true,
+    );
+    // Après l'échange de mi-service: c'est l'invité qui voit la salle.
+    await duo.guest.page.setViewportSize(REFERENCE);
+    await toast;
+    await expect.poll(() => text(duo.guest, 'cri'), { timeout: 10_000 }).toMatch(/toast|verres/);
+    await duo.guest.shot('etoiles-fete');
     expect(duo.errors).toEqual([]);
   } finally {
     await duo.close();
