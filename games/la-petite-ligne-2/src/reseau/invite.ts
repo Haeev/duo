@@ -36,6 +36,7 @@ import {
 import { createPlaceAssembler, PLACE_PART_CHANNEL, PlacePartSchema } from './etat-lieu';
 import { createProgressAssembler, PROGRESS_PART_CHANNEL, ProgressPartSchema } from './progression';
 import { NET_SETTINGS, type NetSettings } from './reglages';
+import { dayAndMinutes, gameTime } from '../simulation/monde/trains-appeles';
 import { unpackCommon } from './tranches';
 
 /** Où en est le lieu chez l'invité: le jeu montre l'attente pendant `switching`. */
@@ -365,11 +366,14 @@ export function createGuest(
         const { a, b, t } = sample;
         lerpMover(a.players[0], b.players[0], t, bodies[0]);
         lerpMover(a.players[1], b.players[1], t, bodies[1]);
-        minutes = a.minutes + (b.minutes - a.minutes) * t;
-        if (Math.abs(b.minutes - a.minutes) > 720) minutes = b.minutes;
-        // Le jour de jeu change à l'aube: entre deux instantanés, celui de l'heure montrée.
+        // Le jour et l'heure ensemble, en temps de jeu continu; une nuit dormie se saute net.
         const { dayStart } = content.settings.clock;
-        day = a.day !== b.day && minutes < dayStart && b.minutes >= dayStart ? a.day : b.day;
+        const from = gameTime(a.day, a.minutes, dayStart);
+        const gap = gameTime(b.day, b.minutes, dayStart) - from;
+        ({ day, minutes } =
+          gap >= 0 && gap <= settings.interpolation.maxClockGapMinutes
+            ? dayAndMinutes(from + gap * t, dayStart)
+            : b);
         if (current !== undefined) {
           const moved: PlaceState['villagers'] = {};
           const order = content.places[id]?.villagers ?? [];

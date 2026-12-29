@@ -9,7 +9,13 @@ export const DIALOGUE_EVENTS = [
     villager: IdSchema,
     dialogue: IdSchema,
   }),
-  v.strictObject({ type: v.literal('talk_ended'), player: PlayerIndexSchema, villager: IdSchema }),
+  /** `farewell`: l'habitant y met fin, son train part (sa réplique: `life.farewell`). */
+  v.strictObject({
+    type: v.literal('talk_ended'),
+    player: PlayerIndexSchema,
+    villager: IdSchema,
+    farewell: v.exactOptional(v.literal(true)),
+  }),
   /**
    * Une page s'affiche (réplique ou choix): le babil de `speaker` part chez les deux joueurs, le
    * texte se lit dans les données au nœud `node` (`talkView`).

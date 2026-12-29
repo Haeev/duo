@@ -323,6 +323,8 @@ function checkCondition(env: Env, c: StepCondition, at: string, scope: StepScope
       if (scene === undefined) problems.push(`${at}: scène inconnue « ${c.scene} »`);
       else if (scene.trigger === null && !env.played.has(c.scene))
         problems.push(`${at}: condition impossible, rien ne lance la scène « ${c.scene} »`);
+      if (c.since !== undefined && place.scenes[c.since] === undefined)
+        problems.push(`${at}: scène inconnue « ${c.since} » (since)`);
       return;
     }
     case 'quest_step': {

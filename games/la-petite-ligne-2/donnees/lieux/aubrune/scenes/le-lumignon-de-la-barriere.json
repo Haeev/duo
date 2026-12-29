@@ -16,6 +16,11 @@
         "when": "begun"
       },
       {
+        "type": "scene_seen",
+        "scene": "la-cire-et-la-meche",
+        "today": true
+      },
+      {
         "type": "time_is",
         "from": 1230,
         "to": 120
