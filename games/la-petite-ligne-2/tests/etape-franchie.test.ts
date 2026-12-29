@@ -175,7 +175,7 @@ describe('ligne « Étape franchie »', () => {
 
       // Une ligne pour les deux choses: l'étape, et la conversation à relire.
       expect(other.notice()).toBe(
-        `À relire au carnet (C), dans « ${placeOf(content).quests[QUEST]?.title ?? '?'} » : ${factOf(QUEST, STEP)}`,
+        `Étape franchie par ${sim.world.players[speaker].name} : ${factOf(QUEST, STEP)} À relire au carnet (C).`,
       );
       const said = factOf(QUEST, STEP);
       expect(screens[speaker].notice()).not.toContain(said);
@@ -324,7 +324,7 @@ describe('ligne « Étape franchie »', () => {
       if (done?.type !== 'quest_step_done') throw new Error('commande non livrée');
       const text = plain(stepLine(sim.world, content, 1, done)?.text ?? '');
       expect(text).toBe(
-        `À relire au carnet (C), dans « ${placeOf(content).quests[QUEST]?.title ?? '?'} » : La commande du jardin est livrée à Firmin.`,
+        `Étape franchie par ${sim.world.players[0].name} : La commande du jardin est livrée à Firmin. À relire au carnet (C).`,
       );
       for (const { text: partial } of at.objectives ?? []) expect(text).not.toContain(partial);
       const told = withDoneText(content, QUEST, at.id, 'La commande est livrée.');
@@ -427,7 +427,7 @@ describe('ligne « Étape franchie »', () => {
       expect(
         plain(stepLine(sim.world, content, 1, doneBy(0, quest, step))?.text ?? ''),
         quest,
-      ).toBe(`Étape franchie : ${text}`);
+      ).toBe(`Étape franchie par ${sim.world.players[0].name} : ${text}`);
     }
   });
 
@@ -462,8 +462,9 @@ describe('ligne « Étape franchie »', () => {
     const told = doneBy(0, QUEST, STEP);
     remember(contextOf(sim), 'entendu.aubrune.honorine-confidence.j0', 1, 0);
     // Texte brut, sans l'aide `plain`: c'est l'espace elle-même qui est exigée.
-    expect(stepLine(sim.world, content, 1, event)?.text).toContain('franchie\u00a0: La commande');
-    expect(stepLine(sim.world, content, 1, told)?.text).toContain(
+    expect(stepLine(sim.world, content, 1, event)?.text).toContain('par Ada\u00a0: La commande');
+    const short = withDoneText(content, QUEST, STEP, 'C’est fait.');
+    expect(stepLine(sim.world, short, 1, told)?.text).toContain(
       "«\u00a0La minute d'écart\u00a0»\u00a0: ",
     );
     const { step, decision, givenItem } = TEXTS.notices;
@@ -529,7 +530,7 @@ describe('ligne « Étape franchie »', () => {
     );
     // Avec son texte, c'est le fait qui se lit.
     expect(plain(stepLine(sim.world, content, 1, event)?.text ?? '')).toBe(
-      `Étape franchie : ${step.doneText ?? '?'}`,
+      `Étape franchie par ${sim.world.players[0].name} : ${step.doneText ?? '?'}`,
     );
   });
 
@@ -686,7 +687,7 @@ describe('ligne « Étape franchie »', () => {
       );
     const fact = 'La cuisine est refaite, et le pot-au-feu est chez Colette.';
     expect(read('C’est fait.')).toBe(
-      "À relire au carnet (C), dans « La minute d'écart » : C’est fait.",
+      "Étape franchie par Ada dans « La minute d'écart » : C’est fait. À relire au carnet (C).",
     );
     expect(read(fact)).toBe(`${fact} À relire au carnet (C).`);
   });

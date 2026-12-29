@@ -373,7 +373,7 @@ describe('file des avis', () => {
     h.run(1000, true);
     const after = h.run(30_000);
     expect(after).toHaveLength(1);
-    expect(after[0]?.text).toBe("Étape franchie : Firmin a gardé la lettre d'embauche.");
+    expect(after[0]?.text).toBe("Étape franchie par Ada : Firmin a gardé la lettre d'embauche.");
     expect(after[0]?.text).not.toContain('À relire');
   });
 
@@ -590,7 +590,7 @@ describe('file des avis', () => {
     expect(h.run(30_000).map((s) => s.text)).toEqual(
       talks.map(({ step }) => {
         const fact = steps.find((s) => s.id === step)?.doneText ?? '?';
-        return `À relire au carnet (C), dans « ${line?.title ?? '?'} » : ${fact}`;
+        return `Étape franchie par Ada : ${fact} À relire au carnet (C).`;
       }),
     );
   });
@@ -748,10 +748,8 @@ describe('file des avis', () => {
     const paid = step('La douche est payée à Basile.', 'La salle d’eau', true, false);
     const one = step('Alix a parlé à Honorine Valade.', 'La minute', false, true);
     const two = step('Alix a parlé à Marthe Bousquet.', 'La robe et la cloche', false, true);
-    // La douche n'a rien à relire: la ligne nomme la suite qui en a.
-    expect(read(paid, one)).toBe(
-      'La douche est payée à Basile. Et une autre étape franchie. À relire au carnet (C) : « La minute ».',
-    );
+    // C ne mène pas à la suite de la douche: son fait ne se cite pas, la ligne nomme l'autre suite.
+    expect(read(paid, one)).toBe('2 étapes franchies. À relire au carnet (C) : « La minute ».');
     expect(read(paid, one, two)).toBe(
       '3 étapes franchies. À relire au carnet (C) : « La minute », « La robe et la cloche ».',
     );
@@ -806,6 +804,8 @@ describe('file des avis', () => {
     const bare = lines.filter((l) => l.stories.length === 0);
     expect(told.length).toBeGreaterThan(80);
     expect(bare.length).toBeGreaterThan(20);
+    // Chaque étape qui donne un avis a son texte: sans lui, la ligne groupée perdrait le fait.
+    expect(lines.filter((l) => !l.written).map((l) => `${l.quest}: ${l.text}`)).toEqual([]);
     for (const one of told)
       for (const two of [...told, ...bare]) {
         if (one === two) continue;
