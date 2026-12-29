@@ -412,10 +412,14 @@ describe('fêtes d’Aubrune', () => {
     );
     expect(calendarOf(content, 6).weekday).toBe('saturday');
     // Rien de l'histoire ni des six suites ne cite une fête: elles ne bloquent rien.
+    // Une ligne d'`objectives` le peut: elle change un texte, jamais ce qui franchit l'étape.
+    const rules = (key: string, value: unknown): unknown =>
+      key === 'objectives' ? undefined : value;
     for (const quest of QUESTS)
-      expect(JSON.stringify(placeOf(content).quests[quest]).includes('"event_is"'), quest).toBe(
-        false,
-      );
+      expect(
+        JSON.stringify(placeOf(content).quests[quest], rules).includes('"event_is"'),
+        quest,
+      ).toBe(false);
     // Plus de fait du jour à écrire chaque matin ni à réécrire dans les scènes.
     expect(JSON.stringify(placeOf(content)).includes('aubrune.fete.jour')).toBe(false);
   });
