@@ -237,6 +237,25 @@ describe('l’avis d’une scène rangée (AM02, AN03, AN04, BF04)', () => {
   });
 });
 
+describe('la ponctuation des consignes, écrites collées dans les fiches', () => {
+  it('à l’écran, une espace insécable devant « : ; ! ? », sur la carte comme dans l’avis', () => {
+    const sim = vigil();
+    for (const me of PLAYERS) {
+      const hints = sceneCardModel(sim.world, content, me)?.rows.map((row) => row.text) ?? [];
+      expect(hints).toHaveLength(2);
+      for (const text of hints) expect(text).toMatch(/\u00a0: appuie et tiens\.$/);
+    }
+    both(sim, 'portail');
+    shelve(sim, 'les-leviers');
+    sim.world.minutes = 356;
+    const text = cardsFor(() => sim.world, 0).read(0) ?? '';
+    expect(text).toMatch(/manivelle\u00a0: appuie/);
+    expect(text, 'aucun signe double collé, ni après une espace simple').not.toMatch(
+      /[^\u00a0][:;!?](\s|$)/,
+    );
+  });
+});
+
 describe('une file: rien ne s’efface sans avoir été lisible (AM05, AM06, AN08)', () => {
   const bye = { type: 'talk_ended', player: 0, villager: 'rosalie', farewell: 'foot' } as const;
   const gone = {

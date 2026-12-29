@@ -9,6 +9,7 @@ import { evaluateAll } from '../../simulation/regles/conditions';
 import { lastCallRuns, wayBack } from '../../simulation/scenes/attente';
 import { agreeFor } from '../../simulation/dialogues/accords';
 import { fill } from '../textes';
+import { spaced } from '../typographie';
 import { againText, returnOf } from './retour';
 import { HISTOIRE_TEXTS } from './textes';
 
@@ -91,7 +92,7 @@ export function pausedText(
   const texts = HISTOIRE_TEXTS.scene.pausedCall;
   return fill(way === null ? texts.over : texts.way, {
     titre: def.title,
-    consigne: way === null ? '' : agreeFor(world, me, way.hint),
+    consigne: way === null ? '' : spaced(agreeFor(world, me, way.hint)),
     suite: againText(content, place, scene),
   });
 }
