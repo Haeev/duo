@@ -1,6 +1,7 @@
 // C19: le score cumulé, au salon, après deux séances jouées par deux plateformes complètes.
 import { SimNetwork } from '@duo/liaison/sim';
 import { expect, it } from 'vitest';
+import { SCORE_RULES } from '../../src/main/data/score';
 import {
   backToSalon,
   bootMachine,
@@ -14,8 +15,12 @@ import {
 
 it('C19: deux séances donnent un score cumulé, le même chez les deux', async () => {
   const net = new SimNetwork({ seed: 9 });
-  const a = await bootMachine(net, 'Camille', await tempDir('A'));
-  const b = await bootMachine(net, 'Sacha', await tempDir('B'));
+  const a = await bootMachine(net, 'Camille', await tempDir('A'), {
+    deps: { scoreRules: { ...SCORE_RULES, minSessionMs: 0 } },
+  });
+  const b = await bootMachine(net, 'Sacha', await tempDir('B'), {
+    deps: { scoreRules: { ...SCORE_RULES, minSessionMs: 0 } },
+  });
   await together(net, a, b);
   await openSalon(net, a, b);
   for (const days of ['2', '3']) {

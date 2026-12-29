@@ -691,9 +691,15 @@ describe('gabarit: un lieu de plus', () => {
       );
     });
 
-    it('FG03: un objet de sac du même nom qu’un meuble réservé est refusé à tort, mais sa clé le montre', () => {
+    it('FG03: `item` nomme un objet de sac: du même nom qu’un meuble réservé, il ne le cite pas', () => {
       put('donnees/lieux/bourg/commerces/bazar.json', { sells: [{ item: 'tas', price: 1 }] });
-      expect(() => readLots(root)).toThrow(/en « sells\[0\]\.item »/);
+      expect(readLots(root)).toHaveLength(1);
+      // La fiche d'un objet qui se pose, elle, cite son meuble; tout autre champ aussi.
+      put('donnees/commun/objets/tas.json', { id: 'tas', prop: 'tas' });
+      expect(() => readLots(root)).toThrow(/objets\/tas\.json, en « prop »/);
+      rmSync(path.join(root, 'donnees/commun/objets/tas.json'));
+      put('donnees/lieux/bourg/commerces/bazar.json', { sells: [{ prop: 'tas', item: 'pain' }] });
+      expect(() => readLots(root)).toThrow(/en « sells\[0\]\.prop »/);
     });
 
     it('FG02: la végétation n’est pas un meuble; un type de ressource compte si sa nature est au plan', () => {
