@@ -67,6 +67,11 @@ export interface SceneVolume {
   readonly clock?: ClockPace;
   /** Peut cacher un personnage: il s'efface quand il est entre la caméra et le joueur. */
   readonly occludes: boolean;
+  /**
+   * Volume qui ne remplit pas sa boîte (un portail ouvert): il ne s'efface que si le rayon du
+   * personnage vers la caméra passe sous une de ses parties (`standingProfile`).
+   */
+  readonly hollow?: boolean;
   /** Peut être la cible de la touche d'action (son identifiant est celui de `PlayerState.aim`). */
   readonly aimable: boolean;
   /**

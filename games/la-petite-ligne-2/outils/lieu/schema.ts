@@ -283,6 +283,8 @@ export const CheminsSchema = v.strictObject({
                 profondeur: v.pipe(Num, v.minValue(1), v.maxValue(16)),
               }),
             ),
+            /** Sa raison: une fois levé, les restes de ce pied s'effacent devant qui ils cachent. */
+            efface: v.exactOptional(Pourquoi),
             raison: Pourquoi,
           }),
         ),

@@ -240,6 +240,8 @@ export const LockSchema = v.strictObject({
             pieces: v.exactOptional(v.pipe(v.array(IdSchema), v.minLength(1), v.maxLength(32))),
             model: v.exactOptional(IdSchema),
             open: v.exactOptional(v.nullable(IdSchema)),
+            /** Ce pied a son modèle et ses restes s'effacent aussi (`fades` du verrou ne vaut que pour les siens). */
+            fades: v.exactOptional(v.literal(true)),
             x: FiniteSchema,
             y: FiniteSchema,
             yaw: FiniteSchema,

@@ -25,7 +25,7 @@ import { burnsEmbers } from '../encre/lumieres';
 import { INK_INNER, INK_SEASONLESS, INNER_SCALED, type InkInner } from '../encre/matiere';
 import { createFloorMap } from '../encre/sol';
 import { Fadable, isMesh } from '../fondu';
-import { Occlusion, type OccluderBox } from '../occultation';
+import { type HeightProfile, Occlusion, type OccluderBox, standingProfile } from '../occultation';
 import { RENDER_SETTINGS } from '../reglages';
 import { ResourceTracker } from '../ressources';
 import { bundleGeometry } from './ballot';
@@ -714,6 +714,25 @@ export class PlaceScene {
   }
 }
 
+/** Relevé des parties debout d'un modèle posé (repère du monde). */
+function objectProfile(object: Object3D): HeightProfile {
+  const corner = new Vector3();
+  const points: number[] = [];
+  object.updateMatrixWorld(true);
+  object.traverse((child) => {
+    if (!isMesh(child)) return;
+    const position = child.geometry.getAttribute('position');
+    const { index } = child.geometry;
+    const count = index?.count ?? position.count;
+    for (let i = 0; i < count; i++) {
+      corner.fromBufferAttribute(position, index?.getX(i) ?? i).applyMatrix4(child.matrixWorld);
+      points.push(corner.x, corner.y, corner.z);
+    }
+  });
+  const { cell, spread } = RENDER_SETTINGS.occlusion.hollow;
+  return standingProfile(points, cell, spread);
+}
+
 /**
  * Boîte d'occultation d'un volume à modèle: celle du modèle montré, tel qu'il est posé (variante,
  * cap, échelle, état), élargie à l'emprise du volume. Le houppier d'un arbre s'efface donc sur sa
@@ -724,6 +743,7 @@ function modelBox(volume: SceneVolume, object: Object3D): OccluderBox {
   const size = footprint(volume);
   return {
     id: volume.id,
+    ...(volume.hollow === true ? { profile: objectProfile(object) } : {}),
     min: {
       x: Math.min(bounds.min.x, volume.x - size.w / 2),
       y: bounds.min.y,
