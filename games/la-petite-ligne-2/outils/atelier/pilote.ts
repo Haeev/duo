@@ -1499,8 +1499,10 @@ async function main(): Promise<number> {
     resultat?: unknown;
     resultats?: unknown[];
     image?: string | null;
+    avis?: string | null;
   };
   if (reply.ok !== true) throw new CommandError(reply.erreur ?? 'réponse illisible de la session');
+  if (typeof reply.avis === 'string') process.stderr.write(`atelier: ${reply.avis}\n`);
   const ms = Date.now() - started;
   process.stdout.write(`${todo.print(reply.resultat, reply.image ?? null, ms, reply.resultats)}\n`);
   if (fresh)
