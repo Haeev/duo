@@ -41,7 +41,7 @@ export interface RawTables {
 
 /** Références croisées de tables bien formées: ce qui nomme un son, une surface ou un timbre absents. */
 export function crossProblems(tables: AudioTables): readonly string[] {
-  const { sounds, events, voices, tuning } = tables;
+  const { sounds, events, voices, ambience, tuning } = tables;
   const problems: string[] = [];
   const known = (id: string, where: string): void => {
     if (!(id in sounds)) problems.push(`${where}: son inconnu « ${id} »`);
@@ -67,6 +67,9 @@ export function crossProblems(tables: AudioTables): readonly string[] {
         problems.push(`reglages.json: held.${String(index)}.steps: seuils non croissants`);
     });
   });
+  for (const [place, { outside }] of Object.entries(ambience.aboard))
+    if (!(outside in ambience.layers))
+      problems.push(`ambiances.json: aboard.${place}.outside: couche inconnue « ${outside} »`);
   if (!(voices.fallback in voices.voices)) problems.push('voix.json: fallback: voix inconnue');
   for (const [id, voice] of Object.entries(voices.voices)) {
     const timbre = voices.timbres[voice.timbre];

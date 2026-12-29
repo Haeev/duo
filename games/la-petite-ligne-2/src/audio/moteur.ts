@@ -9,7 +9,6 @@
  * Boucles par `AudioBufferSourceNode` (jamais `<audio loop>`, qui marque le raccord).
  */
 import { PLACE_SYSTEMS } from '../simulation/noyau/systemes-de-lieu';
-import { sceneSeenOn } from '../simulation/quetes/faits';
 import type { AudioBus } from '@duo/sdk';
 import type { RandomSource } from '@duo/sdk/sim';
 import type { GameView } from '../session';
@@ -26,6 +25,7 @@ import { heldPick, heldValue, JointTracker, type JointHit } from './tenus';
 import { CATEGORIES, type Category, type SoundDef } from './schemas';
 import type { AudioTables } from './table';
 import { generalVolumeOf } from './general';
+import { Whereabouts } from './musique/contexte';
 import { changedFields, keepFields } from '../plateforme/champs-valides';
 
 /** Ce que le moteur demande à la plateforme audio (le module `audio` du SDK le fournit). */
@@ -310,8 +310,10 @@ export function createAudioEngine(options: AudioEngineOptions): AudioEngine {
       else sound(hit);
     }
   }
+  const whereabouts = new Whereabouts();
   const unsubscribe = view.onEvent((event: GameEvent) => {
-    hear(event);
+    // `berthed`, que la table peut nommer: le train était déjà à quai, il n'a pas à freiner.
+    hear(event.type === 'train_arrived' ? { ...event, berthed: whereabouts.berthed } : event);
   });
 
   // --- Sons tenus réglés par le monde (roulement selon la vitesse) -----------------------------
@@ -436,13 +438,8 @@ export function createAudioEngine(options: AudioEngineOptions): AudioEngine {
   function updateAmbience(): void {
     const world = view.world();
     if (world === null) return;
-    const { phase, place, story } = world.common;
-    const aboard = aboardLayer(
-      tables.ambience,
-      place,
-      story?.scene?.id ?? null,
-      (scene) => sceneSeenOn(world, place, scene) !== null,
-    );
+    const { phase, place, scene, seenOn } = whereabouts.read(world, now() / 1000);
+    const aboard = aboardLayer(tables.ambience, place, scene, (id) => seenOn(id) !== null);
     const gains =
       aboard === null || phase === 'travel'
         ? layerGains(tables.ambience, world.minutes, phase === 'travel')
