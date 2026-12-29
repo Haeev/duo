@@ -134,7 +134,6 @@ interface WindowWithProbe {
     teleport(p: number, x: number, y: number, f?: number): boolean;
     setNeed(p: number, n: Need, v: number): boolean;
     setMinutes(m: number): boolean;
-    stats(): { readonly fade: number } | null;
   };
 }
 
@@ -175,13 +174,6 @@ function side(page: Page, who: 'hôte' | 'invité', slug: string): Side {
         window.focus();
         document.body.focus();
       });
-      // Comme un joueur: au noir (ouverture, départ, arrivée), il ne voit rien et n'appuie pas. Le
-      // jeu ignore d'ailleurs ses touches jusqu'au retour de la lumière.
-      await gameFrame(page).waitForFunction(
-        () => (window as unknown as WindowWithProbe).__lplSonde?.stats()?.fade !== 0,
-        null,
-        { timeout: 20_000 },
-      );
       const key = KEY_OF[code] ?? code;
       await page.keyboard.down(key);
       await page.waitForTimeout(holdMs);

@@ -47,13 +47,28 @@ describe('image au noir', () => {
     const t = setup();
     t.state.veiled = true;
     t.down.add('up');
-    t.pressed.add('act');
     expect(t.step()).toMatchObject({ moveX: 0, moveY: 0, act: false });
     expect(t.sent).toEqual([]);
     t.state.veiled = false;
     t.pressed.add('act');
     const step = t.step();
     expect(Math.hypot(step.moveX, step.moveY)).toBeCloseTo(1);
+    expect(t.sent).toEqual(['act']);
+  });
+
+  it('des appuis donnés au noir, un seul part avec la lumière', () => {
+    const t = setup();
+    t.state.veiled = true;
+    for (let i = 0; i < 3; i++) {
+      t.pressed.add('act');
+      t.step();
+    }
+    expect(t.sent).toEqual([]);
+    t.state.time = 4000;
+    t.step();
+    t.state.veiled = false;
+    t.step();
+    t.step();
     expect(t.sent).toEqual(['act']);
   });
 });

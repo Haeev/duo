@@ -37,8 +37,9 @@ export interface ControlsOptions {
    */
   readonly captured?: () => boolean;
   /**
-   * L'image de cette machine est au noir: rien ne part non plus, mais dès la lumière la première
-   * touche compte (aucun écran ne vient de se fermer, il n'y a pas d'appui tardif à craindre).
+   * L'image de cette machine est au noir: rien ne part. Un appui d'action donné au noir est
+   * retenu et part avec la lumière, un seul (le noir est borné, `voyage/coupure.ts`); la première
+   * touche d'après compte tout de suite (aucun écran ne vient de se fermer).
    */
   readonly veiled?: () => boolean;
   /** Horloge en temps réel, en millisecondes (essais). */
@@ -90,6 +91,8 @@ export function createControls(options: ControlsOptions): Controls {
   // relâchée et que le délai en temps réel soit passé: un Espace tardif ne rouvre pas la conversation.
   let actLocked = false;
   let unlockAt = 0;
+  /** Un appui d'action a été donné au noir: il attend la lumière. */
+  let heldAct = false;
   /** L'appui que la scène demandait au pas précédent (scène et temps), `null`: aucun. */
   let pressAsked: string | null = null;
 
@@ -100,8 +103,8 @@ export function createControls(options: ControlsOptions): Controls {
       const local = view.localIndex();
       const me = world === null || local === null ? null : world.players[local];
 
-      const captured =
-        wasCaptured || (options.captured?.() ?? false) || (options.veiled?.() ?? false);
+      const veiled = options.veiled?.() ?? false;
+      const captured = wasCaptured || (options.captured?.() ?? false) || veiled;
       const nowCaptured = options.captured?.() ?? false;
       if (wasCaptured && !nowCaptured) {
         actLocked = true;
@@ -134,6 +137,11 @@ export function createControls(options: ControlsOptions): Controls {
 
       // Les appuis sont toujours lus (ils ne restent pas en attente), mais ignorés sous capture.
       let act = input.wasPressed('act');
+      if (veiled) heldAct ||= act;
+      else {
+        act ||= heldAct;
+        heldAct = false;
+      }
       // Un geste demandé par une scène prend la touche: elle ne vise plus rien d'autre, le verrou
       // n'a plus de raison d'être. Tenue depuis la réplique, elle commence le maintien; un appui
       // demandé (`press`), lui, doit être neuf.
