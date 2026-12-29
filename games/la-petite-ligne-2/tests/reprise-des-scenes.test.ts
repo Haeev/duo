@@ -27,6 +27,7 @@ import {
   PLAYERS,
   playThrough,
   quietAubrune,
+  roleOf,
   sceneNow,
   stationOnly,
   stepHeld,
@@ -275,6 +276,50 @@ describe('les annonces à l’écran (AO03, AP02, AP06)', () => {
     overlay.frame(sim.world, 0, 20_000);
     expect(shownNow()).toMatch(/Rosalie/);
     overlay.dispose();
+  });
+});
+
+describe('rangée en plein geste « ensemble »: chacun recommence (QA05)', () => {
+  it.each(['l-autorail-creme', 'le-toit'])('%s: la moitié tenue ne reste pas notée faite', (id) => {
+    const sim = quietAubrune(whole, id === 'le-toit' ? 700 : 311.8, 3);
+    if (id === 'l-autorail-creme') open(sim, 'aubrune.acte3.veillee');
+    const beats = whole.places[AUBRUNE]?.scenes[id]?.beats ?? [];
+    const at = beats.findIndex((b) => b.do === 'await' && b.together !== undefined);
+    const beat = beats[at];
+    if (beat?.do !== 'await') throw new Error(id);
+    const spots = beat.parts.map((part) => {
+      const c = part.done.find((x) => x.type === 'reach');
+      return c?.type === 'reach' ? c.point : 'portail';
+    });
+    both(sim, spots[0] ?? 'portail');
+    wait(sim, 0.5);
+    if (sceneNow(sim)?.id !== id) queueScene(contextOf(sim), id, 0, HOOKS);
+    playThrough(sim, id, { until: at });
+    const run = sceneNow(sim);
+    if (run?.id !== id) throw new Error(id);
+    // Celui qui tient fait sa moitié, seul; l'autre est loin.
+    const part = beat.parts.findIndex((p) => p.gesture?.type === 'hold');
+    const holder = roleOf(run, beat.parts[part]?.role ?? 'a');
+    moveTo(sim, holder, spots[part] ?? 'portail');
+    moveTo(sim, holder === 0 ? 1 : 0, 'portail');
+    for (let i = 0; i < 5 * 30; i++) stepHeld(sim, [holder]);
+    expect(run.parts[part], 'sa moitié est tenue').toBe(true);
+    // Ils se retrouvent plus loin: une autre scène à deux prend la place, par la règle du jeu.
+    both(sim, 'portail');
+    expect(queueScene(contextOf(sim), 'les-leviers', 0, HOOKS)).toBe(true);
+    expect(sceneNow(sim)?.id).toBe('les-leviers');
+    expect(storyOf(sim.world).paused?.[0]).toMatchObject({ id, parts: [false, false] });
+    // Ils y reviennent: elle reprend sans « Pas en même temps ».
+    const gestures: string[] = [];
+    beat.parts.forEach((p, i) => {
+      moveTo(sim, roleOf(run, p.role), spots[i] ?? 'portail');
+    });
+    for (let i = 0; i < 3 * 30; i++) {
+      stepHeld(sim, []);
+      for (const e of sim.events) if (e.type === 'scene_gesture') gestures.push(e.state);
+    }
+    expect(sceneNow(sim)?.id).toBe(id);
+    expect(gestures).not.toContain('lost');
   });
 });
 
