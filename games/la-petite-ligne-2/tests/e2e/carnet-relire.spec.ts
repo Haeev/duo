@@ -59,7 +59,7 @@ test('l’autre joueur relit au carnet la conversation qu’il a manquée', asyn
     'Étape franchie par Alix. Firmin veut faire revenir le train. À lire au carnet (C).',
   );
   await expect(host.game().locator('.lpl-ui .notice')).not.toContainText(
-    /Étape franchie|au carnet|Firmin veut faire/,
+    /Étape franchie|carnet|Firmin veut faire/,
   );
 
   // Caché par un écran, l'avis garde son temps (CK01). Les vraies feuilles de style décident: on

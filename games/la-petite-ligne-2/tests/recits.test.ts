@@ -257,7 +257,7 @@ describe('C43: ce qui a été raconté se relit au carnet', () => {
         step: step.id,
         by: giver,
       });
-      expect(line?.text).toContain('À lire au carnet');
+      expect(line?.text).toContain('À\u00a0lire\u00a0au\u00a0carnet');
     }
   });
 
@@ -278,8 +278,8 @@ describe('C43: ce qui a été raconté se relit au carnet', () => {
     const line = (quest: string, step: string): string =>
       stepLine(sim.world, content, 0, { type: 'quest_step_done', quest, step, by: 1 })?.text ?? '';
     expect(line('le-train-de-5h12', 'abattre')).toMatch(/^Étape franchie/);
-    expect(line('le-train-de-5h12', 'abattre')).not.toContain('au carnet');
-    expect(line('la-guerre-de-la-soupe', 'truite')).toContain('À lire au carnet');
+    expect(line('le-train-de-5h12', 'abattre')).not.toContain('carnet');
+    expect(line('la-guerre-de-la-soupe', 'truite')).toContain('À\u00a0lire\u00a0au\u00a0carnet');
   });
 
   it('l’œuf remis ensemble: chacun l’a entendu (CN04)', () => {
@@ -397,7 +397,7 @@ describe('C43: ce qui a été raconté se relit au carnet', () => {
       step: 'confidence',
       by: 0,
     });
-    expect(told?.text).toContain('À lire au carnet');
+    expect(told?.text).toContain('À\u00a0lire\u00a0au\u00a0carnet');
     const missedStory = told?.stories[0] ?? null;
     if (missedStory === null) throw new Error('récit à relire');
     announceStory(missedStory);
