@@ -156,6 +156,11 @@ export const QuestStepSchema = v.strictObject({
    * (`{caisse}`, `{devis}`): après coup, il redemanderait ce qui est fait.
    */
   doneText: v.exactOptional(TextSchema),
+  /**
+   * `false`: l'avis « Étape franchie » n'invite pas à lire au carnet la conversation que l'autre seul a
+   * entendue (chacun sa moitié d'une histoire, à se raconter). Absent: il y invite.
+   */
+  readHint: v.exactOptional(v.literal(false)),
   /** Où mène le repère affiché 3 secondes à la demande (réponse 68), `null`: aucun. */
   target: StepTargetSchema,
   /**
