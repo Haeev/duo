@@ -174,7 +174,7 @@ interface PlanEdit {
       batiment: string | null;
       annexe: { x: number; y: number };
       porte: { x: number; y: number; regard: number } | null;
-      escaliers: { x: number; y: number; vers: string; regard: number }[];
+      escaliers: { x: number; y: number; vers: string; regard: number; jeu?: object }[];
       passages: { -readonly [K in keyof Passage]: Passage[K] }[];
       points: { id: string }[];
     }
@@ -331,6 +331,29 @@ describe('la chaîne du plan: le gabarit d’une pièce sans bâtiment', () => {
     expect(await erreurs(sansRetour)).toMatch(
       /« vers »: « grotte » dans interieurs\/grotte-basse\.json/,
     );
+  });
+
+  it('KV03: une condition sur l’escalier d’une galerie est refusée, le fichier nommé', async () => {
+    const garde = lieuFactice((p) => {
+      vallonClos(p);
+      deuxNiveaux(p);
+      const [escalier] = p.interieurs.grotte?.escaliers ?? [];
+      if (escalier !== undefined)
+        escalier.jeu = { opens: [{ type: 'remembered', key: 'gabarit.cle' }], says: 'Fermé.' };
+    });
+    expect(await erreurs(garde)).toMatch(
+      /interieurs\/grotte\.json: l'escalier vers « grotte-basse ».*« verrou » sur le passage/,
+    );
+    // KX05: des heures d'ouverture ne ferment pas une galerie pour de bon.
+    const horaire = lieuFactice((p) => {
+      vallonClos(p);
+      deuxNiveaux(p);
+      const [escalier] = p.interieurs.grotte?.escaliers ?? [];
+      const heures = { type: 'time_is', from: 480, to: 1080 };
+      if (escalier !== undefined)
+        escalier.jeu = { opens: [{ type: 'any', conditions: [heures] }], says: 'Fermé la nuit.' };
+    });
+    expect(await erreurs(horaire)).toBe('');
   });
 
   it('KT03: une cave qui a une porte sur la rue et un passage est une galerie', async () => {

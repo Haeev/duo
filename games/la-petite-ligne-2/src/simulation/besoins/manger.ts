@@ -65,7 +65,7 @@ export function eatRefusal(
 }
 
 /** Une scène demande un geste ou se raconte: la touche d'action est à elle. */
-function sceneHasKey(look: Look): boolean {
+export function sceneHasKey(look: Look): boolean {
   const run = look.world.common.story?.scene;
   if (run === null || run === undefined) return false;
   const beat = look.content.places[run.place]?.scenes[run.id]?.beats[run.beat];

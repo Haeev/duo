@@ -23,6 +23,20 @@ describe('coupure au noir', () => {
     expect(cut.step(0.016, false)).toBe(1);
   });
 
+  it('ne compte ni l’image du chargement, ni un gel, dans le délai du noir', () => {
+    const cut = new Cut(SETTINGS);
+    cut.start();
+    expect(cut.dark).toBe(true);
+    // Le lieu a mis 3,5 s à se charger: rien n'est encore compilé.
+    expect(cut.step(3.5, false)).toBe(0);
+    // Fenêtre réduite, ou programme très long: une image ne vide pas le délai.
+    expect(cut.step(8, false)).toBe(0);
+    for (let i = 0; i < 10; i++) expect(cut.step(0.17, false)).toBe(0);
+    expect(cut.dark).toBe(true);
+    expect(cut.step(0.016, true)).toBeGreaterThan(0);
+    expect(cut.dark).toBe(false);
+  });
+
   it('ne retient pas l’image plus longtemps que prévu', () => {
     const cut = new Cut(SETTINGS);
     cut.start();

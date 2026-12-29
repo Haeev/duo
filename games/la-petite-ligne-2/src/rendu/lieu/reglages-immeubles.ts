@@ -161,8 +161,22 @@ export const CITY_SETTINGS = {
    */
   inkShare: 0.5,
   roofInkShare: 0.3,
-  /** Part des fenêtres allumées en pleine nuit (elles s'allument une à une avec l'ambiance). */
-  litShare: 0.55,
+  /**
+   * Part des fenêtres allumées selon l'heure (minutes depuis minuit, part), droite entre deux
+   * repères: la ville se couche peu à peu, jamais tout entière. Chaque fenêtre a son tirage: elle
+   * s'éteint à son heure et reste éteinte. Avant le soir et après l'aube, l'ambiance les tient.
+   */
+  litHours: [
+    [0, 0.42],
+    [60, 0.26],
+    [240, 0.12],
+    [330, 0.16],
+    [450, 0.5],
+    [1140, 0.78],
+    [1260, 0.74],
+    [1350, 0.62],
+    [1440, 0.42],
+  ],
   /** Atlas peint: côté d'une case (points), une colonne par variante, une rangée par sorte de case. */
   atlas: { cell: 320 },
   /**

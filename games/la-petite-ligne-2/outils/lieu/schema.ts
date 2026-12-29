@@ -242,6 +242,11 @@ export const CheminsSchema = v.strictObject({
        */
       modele_ouvert: v.exactOptional(v.nullable(Id)),
       /**
+       * `true`: levé, on passe sous ce qui reste (un édicule), qui s'efface alors devant le joueur
+       * qu'il cache. Un portail ou une barrière ouverts, à côté desquels on passe, restent pleins.
+       */
+      efface: v.exactOptional(v.literal(true)),
+      /**
        * L'obstacle vu de face (m): `largeur` en travers du passage, `profondeur` le long. C'est
        * aussi son emprise de collision fermé: on bute contre ce qu'on voit, pas plus large.
        */
@@ -604,6 +609,8 @@ export const InterieurSchema = v.strictObject({
         verrou: v.exactOptional(Id),
         /** Phrase dite devant le passage fermé; absente: le « pas encore » du verrou. */
         refus: v.exactOptional(Texte),
+        /** Meuble de la pièce montré à ce passage (brique `passage`); absent: la porte ordinaire. */
+        objet: v.exactOptional(Id),
         /** Largeur du passage (m), des deux côtés; absente: celle des réglages du jeu. */
         largeur: v.exactOptional(v.pipe(Num, v.minValue(0.6), v.maxValue(4))),
         pourquoi: Pourquoi,

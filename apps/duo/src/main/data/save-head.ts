@@ -1,7 +1,8 @@
 // Tête d'un emplacement de sauvegarde (ADR 0009, points 3 et 7; ADR 0030): numéro de révision,
 // ancêtres, copies de secours, et la règle qui remet deux copies d'accord. Fonctions pures, sans
 // disque ni réseau: les deux machines appliquent la même règle aux mêmes têtes et arrivent au
-// même résultat, quel que soit l'hôte et sans comparer leurs horloges.
+// même résultat, quel que soit l'hôte. Une seule date les départage: celle d'une soirée jouée sans
+// l'autre partie (`over`), prise dans l'horloge la plus avancée des deux.
 import * as v from 'valibot';
 
 export const HEAD_LIMITS = {
@@ -73,6 +74,7 @@ const BackupSchema = v.object({
   members: Members,
 });
 export type SaveBackup = v.InferOutput<typeof BackupSchema>;
+export { BackupSchema };
 
 const coreEntries = {
   schema: v.literal(1),
@@ -100,6 +102,8 @@ const marks = {
   alone: v.optional(v.literal(true)),
   /** Soirée jouée en laissant de côté la partie d'en face: la dernière de ces soirées l'emporte. */
   over: v.optional(DateSchema),
+  /** Les deux horloges étaient loin l'une de l'autre ce soir-là: `over` ne suffit pas à trancher. */
+  unsure: v.optional(v.literal(true)),
   /** Copie reprise exprès: une partie qui en descend, sans connaître ce choix, ne l'annule pas. */
   restored: v.optional(v.literal(true)),
   /** Une sauvegarde plus récente était abîmée: les deux salons le disent, jusqu'à la suivante. */
@@ -144,6 +148,7 @@ const StoredHeadSchema = v.object({
   backups: v.optional(v.array(v.unknown())),
   alone: v.fallback(marks.alone, undefined),
   over: v.fallback(marks.over, undefined),
+  unsure: v.fallback(marks.unsure, undefined),
   restored: v.fallback(marks.restored, undefined),
   rescued: v.fallback(marks.rescued, undefined),
   /**
@@ -322,6 +327,9 @@ export function nextHead(
     /** Jamais comparée avec l'autre machine; par défaut, comme la courante. */
     readonly alone?: boolean;
     readonly over?: string;
+    readonly unsure?: boolean;
+    /** Personne n'a pu lire la courante: ce qu'on écrit n'en est pas la suite. */
+    readonly unread?: boolean;
     readonly restored?: boolean;
     readonly rescued?: boolean;
   },
@@ -337,12 +345,16 @@ export function nextHead(
     ...content,
     ...((options.alone ?? current?.alone === true) ? { alone: true as const } : {}),
     ...(options.over === undefined ? {} : { over: options.over }),
+    ...(options.over !== undefined && options.unsure === true ? { unsure: true as const } : {}),
     ...(options.restored === true ? { restored: true as const } : {}),
     ...(options.rescued === true ? { rescued: true as const } : {}),
     ancestors:
       current === null
         ? []
-        : unique([current.sha256, ...current.ancestors]).slice(0, HEAD_LIMITS.ancestors),
+        : unique([
+            ...(options.unread === true ? [] : [current.sha256]),
+            ...current.ancestors,
+          ]).slice(0, HEAD_LIMITS.ancestors),
     backups:
       current === null
         ? []
@@ -405,6 +417,7 @@ export function agreed(head: SaveHead): SaveHead {
   const common = { ...head };
   delete common.alone;
   delete common.over;
+  delete common.unsure;
   return common;
 }
 
@@ -456,11 +469,12 @@ function setApart(won: SaveHead, lost: SaveHead, step: number): SaveHead {
 
 /** Deux parties que rien ne départage: c'est aux joueurs de choisir laquelle continue. */
 export function needsChoice(first: SaveHead, second: SaveHead): boolean {
-  return (
-    first.alone === true &&
-    second.alone === true &&
-    mergeHeads(first, second).relation === 'diverged'
-  );
+  const strangers = first.alone === true && second.alone === true;
+  const doubtful =
+    first.over !== undefined &&
+    second.over !== undefined &&
+    (first.unsure === true || second.unsure === true);
+  return (strangers || doubtful) && mergeHeads(first, second).relation === 'diverged';
 }
 
 /** Choix des joueurs: la suite de `kept` se rattrape des deux côtés, `other` est mise de côté. */

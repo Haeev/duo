@@ -2,12 +2,19 @@
  * Les bouches d'un plan composé: par où l'on passe du dehors au dehors en traversant des pièces. Les
  * pièces reliées par des escaliers forment un groupe; ses bouches sont les passages de ses pièces et la
  * case devant la porte de leur bâtiment. En atteindre une mène aux autres. Un escalier ou une porte que
- * l'histoire garde (`opens`) compte comme ouvert: ce qui ferme une galerie, c'est le `verrou` du passage.
+ * garde une condition (`opens`) compte comme ouvert; la fabrication (`galeriesGardees`,
+ * assembler.ts) le refuse dans une galerie, sauf des heures: ce qui la ferme, c'est le `verrou` d'un passage.
  */
 export interface Bouche {
   readonly x: number;
   readonly y: number;
   readonly verrou: string | null;
+}
+
+/** Des pièces reliées entre elles, et leurs bouches (deux au moins: on les traverse). */
+export interface Galerie {
+  readonly pieces: readonly string[];
+  readonly bouches: readonly Bouche[];
 }
 
 interface Piece {
@@ -36,10 +43,10 @@ export const PAS_DE_PORTE: Readonly<Record<string, readonly [number, number]>> =
   ouest: [-0.5, 0],
 };
 
-export function bouchesParGroupe(
+export function galeriesDuPlan(
   pieces: readonly Piece[],
   batiments: readonly Batiment[],
-): readonly (readonly Bouche[])[] {
+): readonly Galerie[] {
   const parId = new Map(pieces.map((p) => [p.id, p]));
   const voisines = new Map<string, string[]>(pieces.map((p) => [p.id, []]));
   for (const p of pieces)
@@ -48,15 +55,17 @@ export function bouchesParGroupe(
       voisines.get(vers)?.push(p.id);
     }
   const vues = new Set<string>();
-  const groupes: Bouche[][] = [];
+  const galeries: Galerie[] = [];
   for (const { id } of pieces) {
     if (vues.has(id)) continue;
     vues.add(id);
     const bouches: Bouche[] = [];
     const pile = [id];
+    const groupe: string[] = [];
     for (let k = pile.pop(); k !== undefined; k = pile.pop()) {
       const piece = parId.get(k);
       if (piece === undefined) continue;
+      groupe.push(k);
       for (const p of piece.passages ?? [])
         bouches.push({ x: p.dehors.x, y: p.dehors.y, verrou: p.verrou ?? null });
       const b = batiments.find((item) => item.id === piece.batiment);
@@ -70,7 +79,9 @@ export function bouchesParGroupe(
           pile.push(v);
         }
     }
-    if (bouches.length > 1) groupes.push(bouches);
+    // Deux pièces derrière la même porte de bâtiment n'ont qu'une bouche.
+    const cases = new Set(bouches.map((b) => `${Math.trunc(b.x)},${Math.trunc(b.y)}`));
+    if (cases.size > 1) galeries.push({ pieces: groupe, bouches });
   }
-  return groupes;
+  return galeries;
 }

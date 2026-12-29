@@ -9,7 +9,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import * as v from 'valibot';
-import { bouchesParGroupe } from './lieu/bouches.ts';
+import { galeriesDuPlan } from './lieu/bouches.ts';
 
 // ---- Le plan (format `plan-de-lieu`, version 1, composé par `outils/lieu/composer.ts`) ----
 
@@ -97,6 +97,7 @@ const PlanSchema = v.looseObject({
       leve: v.string(),
       modele: v.nullable(v.string()),
       modele_ouvert: v.optional(v.nullable(v.string())),
+      efface: v.optional(v.boolean()),
       emprise: v.looseObject({ largeur: Num, profondeur: Num }),
       pied: v.optional(v.picklist(['limite', 'plan'])),
       pieds: v.optional(
@@ -840,6 +841,7 @@ export function planToMap(
       look: {
         model: lock.modele,
         open: openModel(lock.modele, lock.modele_ouvert),
+        ...(lock.efface === true ? { fades: true } : {}),
         sites: sites.map((s, i) => {
           const pied = s.pied === undefined ? undefined : lock.pieds?.[s.pied];
           const model = pied?.modele;
@@ -910,8 +912,8 @@ export function planToMap(
     return { a: cellOf(ax, ay), b: cellOf(bx, by), locked: l.verrou !== null };
   });
   // Bouches d'un même groupe de pièces: en atteindre une mène aux autres, par la galerie.
-  const galleries = bouchesParGroupe(plan.interieurs ?? [], plan.batiments).map((mouths) =>
-    mouths.map((m) => ({ cell: cellOf(m.x, m.y), locked: m.verrou !== null })),
+  const galleries = galeriesDuPlan(plan.interieurs ?? [], plan.batiments).map((g) =>
+    g.bouches.map((m) => ({ cell: cellOf(m.x, m.y), locked: m.verrou !== null })),
   );
   const flood = (start: number, closed: boolean): Uint8Array => {
     const seen = new Uint8Array(n);

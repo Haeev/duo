@@ -673,4 +673,26 @@ describe('V10: fermé, l’édicule ne se contourne ni par la pelouse ni par le 
       .filter((y) => y < rect.y || y >= rect.y + rect.h);
     expect(crossing).toEqual([]);
   });
+
+  it('KU01: levé, l’édicule s’efface devant qui débouche de l’escalier; fermé, jamais', () => {
+    const { volumes } = describePlace(content, place, [], undefined, false);
+    const object = place.map.locks?.v10?.look?.sites[0]?.object ?? '';
+    const occlusion = new Occlusion();
+    for (const v of volumes)
+      if (v.occludes && (v.id === openVolumeId(object) || v.id === object)) occlusion.add(boxOf(v));
+    // Caméra par défaut: au sud-ouest, à 35 degrés.
+    const toCamera = { x: -0.58, y: 0.57, z: 0.58 };
+    for (let i = 0; i < 5; i++) occlusion.update(1, [{ x: 358.4, y: 0, z: 30.5 }], toCamera);
+    expect(occlusion.isHidden(openVolumeId(object))).toBe(true);
+    expect(volumes.find((v) => v.id === object)?.occludes).toBe(false);
+    // KX04: un portail ou une barrière levés restent pleins, on passe à côté.
+    const restes = new Set(
+      [...locksOf(place)].flatMap(([, l]) =>
+        (l.look?.sites ?? []).map((s) => openVolumeId(s.object)),
+      ),
+    );
+    expect(volumes.filter((v) => restes.has(v.id) && v.occludes).map((v) => v.id)).toEqual([
+      openVolumeId(object),
+    ]);
+  });
 });

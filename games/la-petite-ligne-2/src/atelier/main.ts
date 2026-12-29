@@ -17,6 +17,7 @@ import { floorExtent } from '../rendu/cadrage';
 import { INK_SETTINGS } from '../rendu/encre/reglages';
 import { createRenderer, gameDecorModels, type GameRenderer } from '../rendu/index';
 import { DECOR_MANIFEST } from '../rendu/lieu/decors-manifeste';
+import { loadCityCode } from '../rendu/lieu/atlas-facades';
 import { gameCameraSettings, type ViewOverride } from '../rendu/moteur';
 import { DEFAULT_GRAPHICS_OPTIONS, type GraphicsPreset } from '../rendu/options';
 import { lyingOn } from '../rendu/personnages/allonge';
@@ -250,7 +251,9 @@ const view: GameView = {
 
 const library = loadCharacterLibrary(content.catalogue, content.morphologies);
 /** Modèles du décor, bâtiments et personnages chargés: rien ne s'affiche en forme provisoire. */
-const assets = Promise.all([gameDecorModels().ready, library]).then(() => undefined);
+const assets = Promise.all([gameDecorModels().ready, loadCityCode(), library]).then(
+  () => undefined,
+);
 
 function requireSpace(): OpenSpace {
   if (space === null)

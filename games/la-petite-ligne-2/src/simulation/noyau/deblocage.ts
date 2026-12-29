@@ -4,7 +4,7 @@
  * (`deplacement.ts`); l'intention `unstick` replace le joueur sur la case la plus proche d'où l'on
  * rejoint le quai d'arrivée; au chargement et à l'arrivée d'un train, qui est pris est dégagé.
  */
-import type { Content } from '../../donnees/charger';
+import type { Content, PlaceContent } from '../../donnees/charger';
 import type { PlayerIndex } from '../../donnees/schemas/communs';
 import type { WorldState } from '../../etat/monde';
 import {
@@ -16,6 +16,7 @@ import {
   type Vec2,
 } from './grille';
 import { closedDoorSet } from '../lieux/chemins';
+import { interiorAt } from '../lieux/portes';
 import { currentBlockers } from './obstacles';
 
 const anchor: Vec2 = { x: 0, y: 0 };
@@ -125,6 +126,54 @@ export function unstickSpot(
 
 const spot: Vec2 = { x: 0, y: 0 };
 
+/**
+ * Pris dans la roche au-dessus d'une galerie (`above` de la pièce): `spot` devient la case de la
+ * pièce sous lui, aux mêmes proportions. Faux si aucune galerie, ou si l'on n'en sort pas à pied.
+ */
+function roomBelow(
+  place: PlaceContent,
+  at: Readonly<Vec2>,
+  b: Blockers,
+  arrival: Readonly<Vec2>,
+  doors: Doors | undefined,
+  shut: ReadonlySet<string>,
+): boolean {
+  for (const { id, above: r, at: corner, width, height } of place.interiors) {
+    if (r === undefined || at.x < r.x || at.y < r.y || at.x >= r.x + r.w || at.y >= r.y + r.h)
+      continue;
+    const x = corner.x + ((at.x - r.x) / r.w) * width;
+    const y = corner.y + ((at.y - r.y) / r.h) * height;
+    return (
+      unstickSpot(b, x, y, arrival.x, arrival.y, spot, doors, shut) &&
+      interiorAt(place, spot.x, spot.y) === id
+    );
+  }
+  return false;
+}
+
+/**
+ * À la reprise: ce qui était posé au sol là où une galerie a remplacé le dehors (`above`) la suit,
+ * par la même règle que les joueurs; dans la roche, personne ne pourrait plus le ramasser.
+ */
+export function freeGround(content: Content, world: WorldState): void {
+  const place = content.places[world.common.place];
+  const arrival = place?.map.points[place.def.station.arrival];
+  const ground = world.places[world.common.place]?.ground ?? [];
+  if (place === undefined || arrival === undefined || ground.length === 0) return;
+  if (!place.interiors.some((room) => room.above !== undefined)) return;
+  const b = currentBlockers(content, world);
+  if (b === null) return;
+  const doors = place.map.doors;
+  const shut = closedDoorSet({ content, world }, place, '');
+  const { radius } = content.settings.movement;
+  for (const item of ground) {
+    if (!isStuck(b, item.x, item.y, radius, arrival.x, arrival.y, doors, shut)) continue;
+    if (!roomBelow(place, item, b, arrival, doors, shut)) continue;
+    item.x = spot.x;
+    item.y = spot.y;
+  }
+}
+
 /** Dégage ce joueur s'il est pris. Renvoie vrai s'il a été replacé. */
 export function freePlayer(content: Content, world: WorldState, player: PlayerIndex): boolean {
   const place = content.places[world.common.place];
@@ -136,7 +185,8 @@ export function freePlayer(content: Content, world: WorldState, player: PlayerIn
   const doors = place.map.doors;
   const shut = closedDoorSet({ content, world }, place, '');
   if (!isStuck(b, body.x, body.y, radius, arrival.x, arrival.y, doors, shut)) return false;
-  if (!unstickSpot(b, body.x, body.y, arrival.x, arrival.y, spot, doors, shut)) return false;
+  if (!roomBelow(place, body, b, arrival, doors, shut))
+    if (!unstickSpot(b, body.x, body.y, arrival.x, arrival.y, spot, doors, shut)) return false;
   body.x = spot.x;
   body.y = spot.y;
   body.speed = 0;

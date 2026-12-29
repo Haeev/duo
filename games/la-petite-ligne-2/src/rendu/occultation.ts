@@ -200,6 +200,23 @@ interface Entry {
 }
 
 /**
+ * Sujets de l'effacement: les pieds du joueur (`null`: personne, une vue de plan), et le point
+ * qu'une scène fait regarder, posé sur le sol affiché. `out` est réutilisé d'une image à l'autre.
+ */
+export function occlusionSubjects(
+  feet: { readonly x: number; readonly y: number } | null,
+  gaze: { readonly x: number; readonly y: number } | null,
+  groundAt: (x: number, y: number) => number,
+  out: { x: number; y: number; z: number }[],
+): readonly Vec3[] {
+  out.length = 0;
+  if (feet === null) return out;
+  for (const spot of [feet, gaze])
+    if (spot !== null) out.push({ x: spot.x, y: groundAt(spot.x, spot.y), z: spot.y });
+  return out;
+}
+
+/**
  * Pieds du personnage d'où se juge l'effacement (x, y de la carte), `null`: personne, rien ne
  * s'efface. En jeu (`view` absente), le joueur local. Vue imposée par un outil: « comme en jeu »
  * dehors, le point visé tient lieu de joueur (la caméra du jeu le suit); dans une pièce, la caméra

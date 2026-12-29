@@ -225,7 +225,9 @@ describe('HV03, HW03: PC remplacé ou dossier de Duo refait', () => {
     expect(note(a)).toEqual({
       kind: 'conflict',
       kept: 'Compteur 3',
+      keptAt: expect.any(Number) as unknown,
       other: 'Compteur 480',
+      otherAt: expect.any(Number) as unknown,
       foreign: true,
     });
     expect(note(b)).toEqual({ kind: 'elsewhere', where: 'there-aside' });
@@ -441,7 +443,9 @@ describe('HW04, HY04, HR01, HV07: ce que le salon dit d’une partie écartée o
       expect(note(machine)).toEqual({
         kind: 'conflict',
         kept: 'Compteur 3',
+        keptAt: expect.any(Number) as unknown,
         other: 'Compteur 40',
+        otherAt: expect.any(Number) as unknown,
       });
     await play(net, again, other);
     await backToSalon(net, again, other);

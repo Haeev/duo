@@ -53,13 +53,15 @@ function Loading({ state, match }: { state: AppState; match: MatchView }): JSX.E
 }
 
 /** M-22, par-dessus le jeu: l'écriture a échoué (ou remarche); la partie continue. */
-function SaveBand({ match }: { match: MatchView }): JSX.Element {
+function SaveBand({ match, peerName }: { match: MatchView; peerName: string }): JSX.Element {
   const trouble = match.saveBand === 'failed' ? match.saveTrouble : null;
   return (
     <div class="indice-partie" data-testid="bandeau-sauvegarde" data-message="M-22" role="alert">
       <span class={`bandeau-sauvegarde ${trouble === null ? 'bandeau-succes' : 'bandeau-echec'}`}>
         <Icon name={trouble === null ? 'success' : 'warning'} />
-        <span>{trouble === null ? t.sauvegardes.retablie : saveTroubleText(trouble)}</span>
+        <span>
+          {trouble === null ? t.sauvegardes.retablie : saveTroubleText(trouble, peerName)}
+        </span>
       </span>
     </div>
   );
@@ -236,7 +238,8 @@ function PauseOverlay({
             {subtitle !== '' && <p class="texte-second">{subtitle}</p>}
             {match.saveTrouble !== null && (
               <p class="petit ligne-icone note-sauvegarde" data-testid="pause-sauvegarde">
-                <Icon name="warning" size="small" /> {saveTroubleText(match.saveTrouble)}
+                <Icon name="warning" size="small" />{' '}
+                {saveTroubleText(match.saveTrouble, peerProfile(state)?.pseudo ?? '')}
               </p>
             )}
             {seconds !== null ? (
@@ -389,7 +392,8 @@ export function MatchLayer({
       if (match.localPanel !== null) {
         return <LocalPanel state={state} match={match} panel={match.localPanel} />;
       }
-      if (match.saveBand !== null) return <SaveBand match={match} />;
+      if (match.saveBand !== null)
+        return <SaveBand match={match} peerName={peerProfile(state)?.pseudo ?? ''} />;
       return match.hintUntil !== null && now < match.hintUntil ? (
         <Hint escapeOwned={match.escapeOwned} />
       ) : null;
