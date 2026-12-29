@@ -31,6 +31,9 @@ export const HISTOIRE_TEXTS = {
       choosing: 'Choisit',
     },
     away: 'à {n} m',
+    /** Pour un lecteur d'écran: où est le point à rejoindre, puis qu'on y est. */
+    way: 'Le point est {cote}, à {n}\u00a0m',
+    there: 'Tu y es',
     state: { idle: 'Pas encore', active: 'En cours', done: 'Fait' },
     otherIdle: 'Pas encore',
     otherActive: 'En cours',

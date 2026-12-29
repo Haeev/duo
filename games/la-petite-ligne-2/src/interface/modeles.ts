@@ -9,12 +9,14 @@ import type { DeepReadonly, ReadonlyWorld } from '../etat/monde';
 import type { Stack } from '../etat/joueur';
 import type { Aim } from '../simulation/briques/types';
 import { brickView } from '../simulation/briques/visee';
+import { groundAimId } from '../simulation/briques/ramasser';
 import { findProp } from '../simulation/noyau/obstacles';
 import { resourceOf } from '../simulation/outils/ressources';
 import { stackLimit } from '../simulation/sac/inventaire';
 import { toolWearRatio } from '../simulation/sac/outils';
 import { tuneState, type TuneState } from '../simulation/musique/accord';
 import { formatEuros } from '../simulation/sac/argent';
+import { parseVehicleAim } from '../simulation/vehicules/cible';
 import { onPlatform } from '../simulation/voyage/index';
 import { UI_TUNING, type UiTuning } from './reglages';
 import { fill, refusalText, TEXTS } from './textes';
@@ -226,13 +228,21 @@ export function aimRefusal(content: Content, world: ReadonlyWorld, id: string, r
   return resource?.takenText ?? fallback;
 }
 
-/** Le nom de ce qu'on vise: un habitant ou un meuble du lieu; `null`: rien qui se nomme. */
+/** Le nom de ce qu'on vise: habitant, objet au sol, véhicule, tram ou meuble; `null`: rien qui se nomme. */
 function aimName(content: Content, world: ReadonlyWorld, id: string): string | null {
   const place = content.places[world.common.place];
   const state = world.places[world.common.place];
   if (place === undefined || state === undefined) return null;
   const villager = place.villagers.find((v) => v.id === id);
-  return villager?.name ?? content.props[findProp(place, state, id)?.type ?? '']?.name ?? null;
+  if (villager !== undefined) return villager.name;
+  const fallen = state.ground.find((item) => groundAimId(item.id) === id);
+  if (fallen !== undefined) return content.items[fallen.stack.item]?.name ?? null;
+  const vehicle = parseVehicleAim(id)?.vehicle;
+  if (vehicle !== undefined) return place.vehicles[vehicle]?.name ?? null;
+  const lines = content.time.trams[world.common.place]?.lines ?? {};
+  // La portière d'une rame (`rameAimId`, chargé avec le tram seulement).
+  const tram = Object.values(lines).find((line) => id.startsWith(`tram-${line.id}-`));
+  return tram?.name ?? content.props[findProp(place, state, id)?.type ?? '']?.name ?? null;
 }
 
 /**

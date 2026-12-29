@@ -250,6 +250,12 @@ export function createAgendaHud(root: HTMLElement, content: Content): AgendaHud 
       if (now - readAt >= AGENDA_UI.readMs || now < readAt) {
         readAt = now;
         lines = agendaLines(content, world);
+        // Restée en attente jusqu'au lendemain, « Demain » serait faux: elle laisse sa place.
+        const held = current;
+        if (held !== null && !lines.some((l) => keyOf(l) === keyOf(held.line))) {
+          current = null;
+          said.say('');
+        }
       }
       if (current === null && !covered && !busy) {
         const due = lines.find(
