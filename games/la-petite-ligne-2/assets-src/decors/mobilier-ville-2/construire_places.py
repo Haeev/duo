@@ -18,7 +18,9 @@ import tomllib
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ICI)
+sys.path.insert(0, os.path.join(ICI, "..", ".."))
 
+import manifestes  # noqa: E402  (`assets-src/`)
 from places import SORTES, Teintes  # noqa: E402  (ouvre aussi le chemin des chaînes voisines)
 
 from construire import exporter, objet, vider  # noqa: E402  (chaîne des récoltables)
@@ -81,9 +83,7 @@ def main():
     poids = os.path.getsize(os.path.join(opt.sortie, FICHIER))
     erreurs += poids > POIDS_MAX
     manifeste["models"] = {**autres, **fiches}
-    with open(chemin, "w", encoding="utf8") as f:
-        json.dump(manifeste, f, ensure_ascii=False, indent=1, sort_keys=True)
-        f.write("\n")
+    manifestes.ecrire(chemin, manifeste, trier=True)
     print(f"FICHIER {FICHIER}: {poids} octets (budget {POIDS_MAX})")
     print(f"CONSTRUCTION {SOURCE}: {len(fiches)} modèles, {sum(f['triangles'] for f in fiches.values())} triangles, {erreurs} erreur(s)")
     if erreurs:

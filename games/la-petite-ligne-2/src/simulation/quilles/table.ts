@@ -206,8 +206,11 @@ export function createSkittlesTable(
         aim = { aimTenths: 0, spin: 0 };
         gauge = null;
       } else if (event.type === 'skittles_waiting') awaited[event.player] = event.on;
-      else if (event.type === 'skittles_left') present[event.player] = false;
-      else if (event.type === 'skittles_ended') {
+      else if (event.type === 'skittles_left') {
+        present[event.player] = false;
+        // Sorti, on n'attend plus son écran: l'autre doit pouvoir lancer.
+        awaited[event.player] = false;
+      } else if (event.type === 'skittles_ended') {
         invite = null;
         ended = event;
         started = null;
