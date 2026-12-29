@@ -10,6 +10,7 @@ import { canSkipNight, EARLY_WAKE_KEY, skipToMorning } from '../noyau/horloge';
 import { findProp } from '../noyau/obstacles';
 import type { SimContext } from '../noyau/systemes';
 import { recall } from '../regles/memoire';
+import { alarmPending } from '../scenes/reveil';
 import { freeSeat, nearestFreeSeat, postureOf, settle } from './postures';
 import { heldInDeco } from './tenu';
 import type { BrickBehaviour } from './types';
@@ -60,6 +61,8 @@ export function sleepThroughNight(sim: SimContext): void {
   if (first === null) return;
   const second = wakeLevel(sim, 1);
   if (second === null) return;
+  // Un réveil se propose et personne n'a répondu: la nuit attend la réponse (brique `alarm`).
+  if (alarmPending(sim)) return;
   // Sommeil du lit, faim et hygiène en baisse (cahier 4.4, lot L3). Une fois par nuit: qui se recouche
   // après le réveil d'une scène de 5 h 12 ne paie pas la nuit deux fois.
   const paid =

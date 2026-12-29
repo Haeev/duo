@@ -1,6 +1,7 @@
 // Audit du 28 décembre, C12 et C46: un don d'histoire se donne une fois, quel que soit l'ordre des
 // appuis des deux joueurs, et il ne se perd pas.
 import { describe, expect, it } from 'vitest';
+import { journal } from '../src/simulation/quetes/lecture';
 import { countHeld } from '../src/simulation/regles/conditions';
 import { recall, remember } from '../src/simulation/regles/memoire';
 import { giveItem } from '../src/simulation/sac/actions';
@@ -119,6 +120,13 @@ describe('les pommes de la veillée', () => {
     expect(apples(sim)).toEqual([0, 0]);
   });
 
+  it('une pomme cuite déjà en poche ne prive pas du premier don (BS05)', () => {
+    const sim = festival();
+    giveItem(contextOf(sim), 0, 'pomme-cuite', 1);
+    expect(open(sim, 0, 'odette')).toBe('odette-pommes');
+    expect(countHeld(sim.world.players[0], 'pomme')).toBe(2);
+  });
+
   it('une seule pomme cuite en poche ne prive pas du secours: Colette en veut deux', () => {
     const sim = festival();
     open(sim, 0, 'odette');
@@ -223,5 +231,39 @@ describe('le livre de cuisine de Colette', () => {
     wait(sim, 0.4);
     expect(passed(sim, LETTERS)).toContain('oeufs');
     expect(countHeld(me, 'livre-de-cuisine')).toBe(1);
+  });
+});
+
+describe('les trois œufs d’Achille (BR15)', () => {
+  const text = (dialogue: string): string =>
+    JSON.stringify(content.places.aubrune?.dialogues.find((d) => d.id === dialogue));
+  const objective = (sim: Sim): string | undefined =>
+    journal(sim.world, content, 0)
+      .find((q) => q.quest === ACT_1)
+      ?.steps.at(0)?.objective;
+
+  it('Odette et le carnet disent d’en garder trois', () => {
+    expect(text('odette-poules')).toMatch(/trois à garder pour Achille/);
+    expect(objective(before('vente-odette'))).toMatch(/trois œufs à Odette.*trois autres/);
+    expect(objective(before('vente-achille'))).toMatch(/trois œufs/);
+  });
+
+  it('J2 en a mangé un: Achille n’achète pas deux œufs, et le troisième retrouvé suffit', () => {
+    const sim = before('vente-achille');
+    const sell = (): void => {
+      open(sim, 1, 'achille');
+      readOn(sim, 1);
+      act(sim, 1, { type: 'talk_choose', option: 'vendre' });
+      act(sim, 1, { type: 'talk_close' });
+      wait(sim, 0.3);
+    };
+    giveItem(contextOf(sim), 1, 'oeuf', 2);
+    sell();
+    expect(held(sim, 'oeuf')).toBe(2);
+    expect(passed(sim, ACT_1)).not.toContain('vente-achille');
+    giveItem(contextOf(sim), 1, 'oeuf', 1);
+    sell();
+    expect(held(sim, 'oeuf')).toBe(0);
+    expect(passed(sim, ACT_1)).toContain('vente-achille');
   });
 });

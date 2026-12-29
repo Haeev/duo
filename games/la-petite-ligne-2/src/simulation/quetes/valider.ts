@@ -142,6 +142,45 @@ function checkedHeads(content: Content): Set<string> {
   return heads;
 }
 
+/**
+ * Premiers mots des faits que le moteur écrit lui-même, en plus des lieux et des familles contrôlées.
+ * « essai »: réservé aux faits factices des tests, qu'aucune donnée n'écrit.
+ */
+const ENGINE_HEADS: ReadonlySet<string> = new Set([
+  ...[
+    'agenda',
+    'amitie',
+    'commande',
+    'demandes',
+    'dialogues',
+    'dons',
+    'elevage',
+    'entendu',
+    'fabrication',
+  ],
+  ...[
+    'habitants',
+    'logement',
+    'objets',
+    'relu',
+    'remises',
+    'rue',
+    'scenes',
+    'sommeil',
+    'souvenirs',
+  ],
+  ...['essai', 'zones'],
+]);
+
+/** Un fait contrôlé ? Un premier mot inconnu (« aubrnue ») est refusé: rien ne l'écrirait jamais. */
+function isChecked(env: Env, key: string, at: string): boolean {
+  const head = key.split('.')[0] ?? '';
+  if (env.heads.has(head)) return true;
+  if (!ENGINE_HEADS.has(head) && !placeIsKnown(env.content, head))
+    env.problems.push(`${at}: famille de fait inconnue « ${head} » (fait « ${key} »)`);
+  return false;
+}
+
 function collectPlayed(place: PlaceContent): Set<string> {
   const played = new Set<string>();
   walk([place.quests, place.scenes], (node) => {
@@ -185,7 +224,7 @@ function checkFactNames(env: Env, when: unknown, at: string): void {
       typeof node.key !== 'string'
     )
       return;
-    if (!env.heads.has(node.key.split('.')[0] ?? '')) return;
+    if (!isChecked(env, node.key, at)) return;
     const key = node.of === undefined ? node.key : playerFactKey(node.key, 0);
     const values = env.facts.get(key);
     if (values === undefined)
@@ -223,8 +262,7 @@ function checkFact(env: Env, c: Condition, at: string): void {
   if (c.type === 'time_is' && c.from === c.to)
     env.problems.push(`${at}: condition impossible, plage d'heure vide (${String(c.from)})`);
   if (c.type !== 'remembered' && c.type !== 'days_since' && c.type !== 'fact_at_least') return;
-  const head = c.key.split('.')[0] ?? '';
-  if (!env.heads.has(head)) return;
+  if (!isChecked(env, c.key, at)) return;
   const key = c.of === undefined ? c.key : playerFactKey(c.key, 0);
   const values = env.facts.get(key);
   if (values === undefined) {
@@ -512,9 +550,20 @@ function checkQuest(env: Env, line: QuestLineDef): void {
       checkEffects(env, [...step.onStart, ...step.onDone], where);
       if (step.decision !== undefined) checkDecisionStep(env, step, where);
       if (step.alarm !== undefined) checkAlarmStep(env, step, where);
-      for (const { when, text } of step.objectives ?? [])
-        checkConditions(env, when, `${where}, objectif « ${text} »`, null);
-      for (const text of [step.objective, ...(step.objectives ?? []).map((o) => o.text)]) {
+      checkObjectives(env, step, where, scope);
+      if (
+        step.doneText === undefined &&
+        (step.objectives !== undefined ||
+          objectiveTokens(step.objective).some((t) => t.name === 'caisse' || t.name === 'devis'))
+      )
+        problems.push(
+          `${where}: \`doneText\` manque (l'objectif change en chemin ou cite une somme)`,
+        );
+      for (const text of [
+        step.objective,
+        ...(step.objectives ?? []).map((o) => o.text),
+        ...(step.doneText === undefined ? [] : [step.doneText]),
+      ]) {
         for (const problem of checkAgreementTags(text)) problems.push(`${where}: ${problem}`);
         for (const { raw, name, arg } of objectiveTokens(text)) {
           const token = Object.hasOwn(OBJECTIVE_TOKENS, name) ? OBJECTIVE_TOKENS[name] : undefined;
@@ -526,6 +575,19 @@ function checkQuest(env: Env, line: QuestLineDef): void {
       }
     });
     for (const id of ids) earlier.add(id);
+  }
+}
+
+/** Lignes `objectives`: chacune peut devenir vraie, et aucune n'est cachée par une plus haute. */
+function checkObjectives(env: Env, step: QuestStepDef, where: string, scope: StepScope): void {
+  const above: ReadonlySet<string>[] = [];
+  for (const { when, text } of step.objectives ?? []) {
+    const at = `${where}, objectif « ${text} »`;
+    checkConditions(env, when, at, scope);
+    const wanted = new Set(when.map((c) => JSON.stringify(c)));
+    if (above.some((set) => [...set].every((c) => wanted.has(c))))
+      env.problems.push(`${at}: jamais montré, une ligne plus haute est vraie avant lui`);
+    above.push(wanted);
   }
 }
 

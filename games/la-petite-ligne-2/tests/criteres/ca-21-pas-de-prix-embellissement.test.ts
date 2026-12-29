@@ -155,7 +155,9 @@ describe('CA-21: pas de prix sur les embellissements ni les réouvertures de lig
     const list = needs(quests, priced);
     expect(forbiddenNeeds(list)).toEqual([]);
     // L'exception principale existe bien (le test ne passe pas à vide).
-    expect(list.filter((n) => n.kind === 'main').map(describeNeed)).toEqual([...MAIN_PAID_STEPS]);
+    // Un même besoin lu deux fois par l'étape (`done`, puis l'objectif qui change) n'en fait qu'un.
+    const main = new Set(list.filter((n) => n.kind === 'main').map(describeNeed));
+    expect([...main]).toEqual([...MAIN_PAID_STEPS]);
     // Chaque suite secondaire listée existe, est bien secondaire et reste à son sujet.
     for (const [id, key] of Object.entries(SIDE_HOUSING_QUESTS)) {
       const own = list.filter((n) => n.quest === id);
