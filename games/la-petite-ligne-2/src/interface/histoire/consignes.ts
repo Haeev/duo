@@ -8,14 +8,16 @@
  */
 import type { Content } from '../../donnees/charger';
 import type { PlayerIndex } from '../../donnees/schemas/communs';
-import type { ReadonlyWorld } from '../../etat/monde';
+import type { SceneRun } from '../../donnees/schemas/scene';
+import type { DeepReadonly, ReadonlyWorld } from '../../etat/monde';
 import type { GameEvent } from '../../simulation/noyau/evenements';
 import { el, setAttr, setText, toggle } from '../dom';
 import type { ProjectToScreen } from '../hud';
 import { fill } from '../textes';
 import type { SceneCardModel, RowState, SceneRowModel } from './modele';
+import { createNotices } from './annonces';
 import { answers, shownProgress, shownState } from './echo';
-import { farewellText, lateFarewellText, missedText, pausedCall } from './manquee';
+import { farewellText, lateFarewellText, missedText, pausedText } from './manquee';
 import { HISTOIRE_SETTINGS } from './reglages';
 import { HISTOIRE_TEXTS } from './textes';
 
@@ -23,8 +25,8 @@ const T = HISTOIRE_TEXTS.scene;
 
 export interface SceneOverlay {
   frame(world: ReadonlyWorld, me: PlayerIndex, now: number): void;
-  /** `replayed`: un congé relu après coup, l'écran qui le cachait refermé. */
-  onEvent(event: GameEvent, me: PlayerIndex, now: number, replayed?: boolean): void;
+  /** `masked`: un congé arrivé sous un écran, qui se lira quand on le ferme. */
+  onEvent(event: GameEvent, me: PlayerIndex, now: number, masked?: boolean): void;
   /** Une consigne à geste est affichée: la touche d'action sert à la scène, pas à la bulle d'action. */
   active(): boolean;
   dispose(): void;
@@ -105,11 +107,43 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
   let frozen: SceneCardModel | null = null;
   let successUntil = 0;
   let messageUntil = 0;
-  let missedUntil = 0;
+  const notices = createNotices();
   /** Les scènes rangées dont le dernier appel est déjà lu. */
   const called = new Set<string>();
   const doneBy = new Set<PlayerIndex>();
   let visible = false;
+
+  function showNotice(now: number): void {
+    const text = notices.frame(now);
+    missed.hidden = text === null;
+    if (text !== null) setText(missed, text);
+  }
+
+  function playing(): DeepReadonly<SceneRun> | null {
+    return latest?.world.common.story?.scene ?? null;
+  }
+
+  /** Une réplique se joue: une annonce la couvrirait. */
+  function talking(): boolean {
+    const run = playing();
+    if (run === null) return false;
+    return options.content.places[run.place]?.scenes[run.id]?.beats[run.beat]?.do === 'say';
+  }
+
+  /** Le dernier appel de chaque scène rangée, une fois: il entre dans la file quand il commence. */
+  function callShelved(world: ReadonlyWorld, me: PlayerIndex, now: number): void {
+    const paused = world.common.story?.paused;
+    if (paused === undefined) called.clear();
+    for (const { id } of paused ?? []) {
+      const text = (): string | null => {
+        const at = latest?.world;
+        return at === undefined ? null : pausedText(options.content, at, me, id);
+      };
+      if (called.has(id) || text() === null) continue;
+      called.add(id);
+      notices.push({ text, ms: HISTOIRE_SETTINGS.missedMs, held: () => busy() || talking() }, now);
+    }
+  }
 
   function heldMs(): number | null {
     return heldAt === null || busy() ? null : performance.now() - heldAt;
@@ -295,16 +329,8 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
   return {
     frame(world, me, now) {
       latest = { world, me, now };
-      if (!missed.hidden && now >= missedUntil) missed.hidden = true;
-      // Un écran ouvert le cacherait: il attend sa fermeture.
-      const call = busy() ? null : pausedCall(options.content, world, me, called);
-      if (call !== null) {
-        called.add(call.scene);
-        setText(missed, call.text);
-        missed.hidden = false;
-        missedUntil = now + HISTOIRE_SETTINGS.missedMs;
-      }
-      if (!world.common.story?.paused) called.clear();
+      callShelved(world, me, now);
+      showNotice(now);
       model = read(world, me);
       const holding = model === null && frozen !== null && now < successUntil;
       if (model === null && !holding) {
@@ -354,30 +380,41 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
       update(shown, now, model === null);
       placePin(shown, model === null);
     },
-    onEvent(event, me, now, replayed = false) {
+    onEvent(event, me, now, masked = false) {
       const world = latest?.world;
       if (event.type === 'talk_ended' && event.farewell !== undefined && event.player === me) {
-        setText(
-          missed,
-          replayed && world !== undefined
-            ? lateFarewellText(options.content, world, { ...event, farewell: event.farewell })
-            : farewellText(
-                options.content,
-                world?.common.place ?? '',
-                event.villager,
-                event.farewell,
-                world ?? null,
-                event.turn,
-              ),
+        const said = { ...event, farewell: event.farewell };
+        // Celui de sa propre conversation ferme l'écran qui la portait: il se lit tout de suite.
+        const own = !masked && (busy() || playing() !== null);
+        notices.push(
+          {
+            text: (late) => {
+              const at = latest?.world;
+              return (late || masked) && at !== undefined
+                ? lateFarewellText(options.content, at, said)
+                : farewellText(
+                    options.content,
+                    at?.common.place ?? '',
+                    said.villager,
+                    said.farewell,
+                    at ?? null,
+                    said.turn,
+                  );
+            },
+            ms: HISTOIRE_SETTINGS.farewellMs,
+            held: () => !own && (busy() || playing() !== null),
+          },
+          now,
         );
-        missed.hidden = missed.textContent === '';
-        missedUntil = now + HISTOIRE_SETTINGS.farewellMs;
       }
       if (event.type === 'scene_ended' && event.missed !== undefined && world !== undefined) {
-        setText(missed, missedText(options.content, world.common.place, event.scene, event.missed));
-        missed.hidden = missed.textContent === '';
-        missedUntil = now + HISTOIRE_SETTINGS.missedMs;
+        const text = missedText(options.content, world.common.place, event.scene, event.missed);
+        notices.push(
+          { text: () => text, ms: HISTOIRE_SETTINGS.missedMs, held: () => busy() || talking() },
+          now,
+        );
       }
+      if (latest !== null) showNotice(now);
       if (event.type !== 'scene_gesture') return;
       const name = world?.players[event.player].name ?? '';
       if (event.state === 'done') {

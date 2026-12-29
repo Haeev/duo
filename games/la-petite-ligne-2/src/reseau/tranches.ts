@@ -5,6 +5,7 @@ import type { CommonState } from '../etat/commun';
 import { slowOf } from '../etat/joueur';
 import { slowOfPlace } from '../etat/lieu';
 import type { Slice, WorldState } from '../etat/monde';
+import { isCalling } from '../simulation/scenes/attente';
 import type { CommonWire, FastMessage, SliceMessage } from './canaux';
 
 const encoder = new TextEncoder();
@@ -32,10 +33,25 @@ function sceneForGuest(run: SceneRun): SceneRun {
   return { ...shown, gestures: [seen(gestures[0]), seen(gestures[1])] };
 }
 
+/** Une scène rangée pour son dernier appel: laquelle, à quel temps, et qui y tient quel rôle. */
+function calledForGuest({ id, place, beat, since, roleA, parts }: SceneRun): SceneRun {
+  return {
+    id,
+    place,
+    beat,
+    since,
+    roleA,
+    read: [false, false],
+    parts,
+    camera: null,
+    fade: 'clear',
+  };
+}
+
 /**
  * Ce que l'invité lit de l'histoire: la scène qui se joue, la rame et ses heures, les suites
  * suivies, la fin de chapitre, et où mène un départ demandé (chaque machine en charge les lots
- * d'avance, `foreseenPlaces`). Restent chez l'hôte (il les sauvegarde): la file, les scènes rangées,
+ * d'avance, `foreseenPlaces`), et la scène rangée dont le dernier appel court. Restent chez l'hôte (il les sauvegarde): la file, les autres scènes rangées,
  * la fin et l'heure du départ, qui a appelé la rame et ce qui la retient. Huit scènes rangées
  * feraient à elles seules deux fois le budget de la tranche, renvoyé à chaque changement.
  */
@@ -49,6 +65,9 @@ function commonForGuest(state: CommonState): CommonState {
     scene: scene === null ? null : sceneForGuest(scene),
     queue: [],
   };
+  // En voyage, plus personne ne peut y répondre.
+  const called = common.travel === null ? common.story.paused?.find(isCalling) : undefined;
+  if (called !== undefined) story.paused = [calledForGuest(called)];
   if (ending !== undefined) story.ending = ending;
   // Un voyage déjà commencé dit lui-même où l'on va.
   if (departure !== undefined && common.travel === null)
