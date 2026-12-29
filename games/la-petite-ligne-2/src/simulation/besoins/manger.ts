@@ -98,7 +98,7 @@ export function heldMeal(
     from: { area: 'toolbar', index: actor.selected },
     item: stack.item,
     refusal:
-      content.items[stack.item]?.story === true || awaitedByQuest(look, stack.item)
+      content.items[stack.item]?.story === true || awaitedByQuest(look, player, stack.item)
         ? 'quest-meal'
         : eatRefusal(look, player, stack.item),
   };
