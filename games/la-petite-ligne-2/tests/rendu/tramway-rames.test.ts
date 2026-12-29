@@ -315,13 +315,14 @@ describe('la rame qui cache un joueur', () => {
     if (at === undefined) throw new Error('rame');
     // Debout sur le quai, derrière la motrice pour la caméra.
     for (let i = 0; i < 30; i += 1) show(layer, sim, h(10, 6), [{ x: at.x + 1.6, y: at.y - 1 }]);
-    const faded = cars(layer).filter((car) => {
-      let clear = false;
+    const materials = (car: Object3D): number[] => {
+      const out: number[] = [];
       car.traverse((o) => {
-        if (isMesh(o) && !Array.isArray(o.material) && o.material.opacity < 1) clear = true;
+        if (isMesh(o) && !Array.isArray(o.material)) out.push(o.material.opacity);
       });
-      return clear;
-    });
+      return out;
+    };
+    const faded = cars(layer).filter((car) => materials(car).some((opacity) => opacity < 1));
     expect(faded.length).toBeGreaterThan(0);
     let pixels = 0;
     // Caméra du jeu: 50 degrés, un angle de trois quarts, 26 m de large en 16/9.
@@ -395,6 +396,11 @@ describe('le budget des vues, rames comprises', () => {
       // Rame partante, rame à quai et Rapide ensemble; puis la caisse ouverte sur ses voyageurs.
       for (const minutes of [h(8, 17), h(18, 17), h(22, 6)]) {
         view.look(x, y, 28, minutes);
+        // Un joueur dedans: c'est alors que la caisse s'ouvre sur ses voyageurs.
+        const state = sim.world.places[HAUTEFONTE];
+        const trip = { line: 'ceinture', service: 'tour', departure: minutes + 7, from: 0 };
+        const ride = { ...trip, day: sim.world.common.day, paid: 'cash' as const, hurry: false };
+        if (state !== undefined) state.tramway = { rides: [ride, null], meetings: {} };
         for (let i = 0; i < 2; i++) show(layer, sim, minutes, [{ x: 206, y: 366 }]);
         view.scene.updateMatrixWorld();
         const { triangles, calls } = view.count();

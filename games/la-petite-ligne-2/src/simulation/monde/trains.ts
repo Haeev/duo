@@ -57,6 +57,8 @@ export interface TrainPose {
   reachFrom: number;
   reachTo: number;
   readonly vehicles: VehiclePose[];
+  /** Elle finit son mouvement même horloge figée (tramway): elle ne la retient pas. */
+  readonly ownClock?: true;
 }
 
 /** Voie prête à parcourir: points et longueurs cumulées. */
@@ -352,6 +354,8 @@ interface Seen {
   day: number;
   /** Rame appelée par une scène, telle qu'au calcul: elle change au milieu d'un pas. */
   called: string;
+  /** Ce que les rames du tramway ont pris d'avance pendant une scène (`TramState.pauses`). */
+  ahead: string;
   count: number;
   /** Trains des événements, puis rames du tramway (chacun son tableau réutilisé). */
   readonly pool: TrainPose[];
@@ -370,6 +374,7 @@ function current(look: Look, place: PlaceContent): Seen {
       minutes: Number.NaN,
       day: 0,
       called: '',
+      ahead: '',
       count: 0,
       pool: [],
       trains: [],
@@ -381,18 +386,23 @@ function current(look: Look, place: PlaceContent): Seen {
   const { world } = look;
   const train = calledTrain(look, place.def.id);
   const called = train === null ? '' : `${train.event} ${String(train.from)} ${String(train.to)}`;
+  const pauses = world.places[place.def.id]?.tramway?.pauses ?? [];
+  const ahead = pauses.map(({ at, ran }) => `${String(at)}+${String(ran)}`).join();
   if (
     memo.world !== world ||
     memo.minutes !== world.minutes ||
     memo.day !== world.common.day ||
-    memo.called !== called
+    memo.called !== called ||
+    memo.ahead !== ahead
   ) {
     memo.called = called;
+    memo.ahead = ahead;
     memo.world = world;
     memo.minutes = world.minutes;
     memo.day = world.common.day;
     const trains = trainPoses(look, place.def.id, world.minutes, memo.trains);
-    const rames = tram.now()?.ramePoses(look.content, place.def.id, world.minutes, memo.rames) ?? 0;
+    const rames =
+      tram.now()?.ramePoses(look.content, place.def.id, world.minutes, memo.rames, pauses) ?? 0;
     let count = 0;
     for (let i = 0; i < trains; i++) {
       const pose = memo.trains[i];

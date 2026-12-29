@@ -38,9 +38,11 @@ import {
   secondsPerMinute,
   rameOfTrip,
   visibleAround,
+  pauseRuns,
   type DoorSpot,
   type RamePose,
 } from './rames';
+import type { Visit } from './horaires';
 import type { TramLineDef } from '../../donnees/schemas/tramway';
 import { sightWindow } from './parcours';
 import { stretchOf } from './paroles';
@@ -420,8 +422,11 @@ function stepRides(sim: SimContext, place: PlaceContent): void {
   }
 }
 
-/** Heure du pas précédent, par monde: un bruit de rame part quand l'heure franchit son moment. */
-const lastMinutes = new WeakMap<object, number>();
+/** L'heure au pas précédent, et celle de chaque rame: un bruit part quand elle franchit son moment. */
+const heard = new WeakMap<
+  object,
+  { readonly minutes: number; readonly times: ReadonlyMap<Visit, number> }
+>();
 
 /** Moments d'un séjour, dans l'ordre (minutes du jour). */
 function momentsOf(rame: RamePose, before: number): [RameMoment, number][] {
@@ -440,15 +445,19 @@ function momentsOf(rame: RamePose, before: number): [RameMoment, number][] {
 
 /** Freins, portes, sonnette, départ, courbe du dépôt: un événement chacun, chez les deux joueurs. */
 function announce(sim: SimContext, place: PlaceContent): void {
-  const { minutes } = sim.world;
-  const previous = lastMinutes.get(sim.world);
-  lastMinutes.set(sim.world, minutes);
-  // Reprise, nuit sautée ou minuit: rien à rattraper.
-  if (previous === undefined || minutes <= previous || minutes - previous > TRAMWAY.quietJump)
-    return;
+  const last = heard.get(sim.world);
+  const times = new Map<Visit, number>();
+  heard.set(sim.world, { minutes: sim.world.minutes, times });
   const network = networkOf(sim);
   const spm = secondsPerMinute(sim.content);
   for (const rame of ramesNow(sim, place)) {
+    // Chacune à son heure: pendant une scène, l'horloge figée, on entend encore celle qui arrive.
+    const minutes = rame.time;
+    times.set(rame.visit, minutes);
+    const previous = last?.times.get(rame.visit) ?? last?.minutes;
+    // Reprise, nuit sautée ou minuit: rien à rattraper.
+    if (previous === undefined || minutes <= previous || minutes - previous > TRAMWAY.quietJump)
+      continue;
     const line = network?.lines[rame.line];
     const stop = network?.stops[rame.stop];
     if (line === undefined || stop === undefined) continue;
@@ -465,6 +474,44 @@ function announce(sim: SimContext, place: PlaceContent): void {
       if (past <= TRAMWAY.curveAt && rame.run > TRAMWAY.curveAt) emit('curve');
     }
   }
+}
+
+const clocks = new WeakMap<object, { minutes: number; waited: number }>();
+
+/**
+ * L'horloge s'est-elle figée depuis le pas précédent (une scène d'histoire) ? Les rames finissent leur
+ * mouvement; ensuite l'heure les rattrape, et l'on oublie la pause.
+ */
+function stepPause(sim: SimContext, place: PlaceContent): void {
+  const { minutes } = sim.world;
+  const state = sim.world.places[place.def.id];
+  const clock = clocks.get(sim.world) ?? { minutes: Number.NaN, waited: 0 };
+  clocks.set(sim.world, clock);
+  const stands = clock.minutes === minutes;
+  clock.minutes = minutes;
+  if (state === undefined) return;
+  const pauses = state.tramway?.pauses;
+  if (!stands) {
+    clock.waited = 0;
+    const left = pauses?.filter(({ at, ran }) => minutes >= at && minutes < at + ran);
+    if (state.tramway === undefined || pauses === undefined || left?.length === pauses.length)
+      return;
+    if (left === undefined || left.length === 0) Reflect.deleteProperty(state.tramway, 'pauses');
+    else state.tramway.pauses = left;
+    sim.touch('place');
+    return;
+  }
+  clock.waited += sim.dt;
+  if (clock.waited + 1e-9 < TRAMWAY.pause.stepSeconds) return;
+  const ran = clock.waited / secondsPerMinute(sim.content);
+  clock.waited = 0;
+  const current = pauses?.at(-1);
+  const pause = current?.at === minutes ? current : { at: minutes, ran: 0 };
+  if (!pauseRuns(sim.content, place.def.id, pause)) return;
+  const tram = (state.tramway ??= freshTramState());
+  const others = (pauses ?? []).filter((p) => p !== pause);
+  tram.pauses = [...others, { at: pause.at, ran: pause.ran + ran }].slice(-TRAMWAY.pause.most);
+  sim.touch('place');
 }
 
 /** Les rames roulent aussi pendant que l'autre joueur attend sur le marchepied du train. */
@@ -503,6 +550,7 @@ export const tramSystem: GameSystem = {
     if (place === undefined || networkOf(sim) === null) return;
     if (!running(sim)) return;
     noteAims(sim);
+    stepPause(sim, place);
     announce(sim, place);
     stepRides(sim, place);
     stepMeetings(sim);

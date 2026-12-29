@@ -12,6 +12,7 @@ import type * as THREE from 'three';
 import type { Content, PlaceContent } from '../../donnees/charger';
 import type { TramLineDef } from '../../donnees/schemas/tramway';
 import type { ReadonlyWorld } from '../../etat/monde';
+import type { TramPause } from '../../etat/tramway';
 import { MINUTES_PER_DAY } from '../../simulation/noyau/constantes';
 import { rameAimId } from '../../simulation/tramway/cible';
 import { isNumbered } from '../../simulation/tramway/horaires';
@@ -74,7 +75,7 @@ export const TRAM_LOOK = {
    * Rame effacée devant un joueur, en une seule couche (`voile.ts`). `aboard`: il est dedans, on le voit
    * sur sa banquette; `beside`: il est derrière, sur le quai, et la rame reste une rame.
    */
-  faded: { aboard: 0.42, beside: 0.68 },
+  faded: { aboard: 0.42, beside: 0.8 },
   /**
    * Liseré de visée: écart à la tôle (au moins le recul du liseré, `cible.ts`), nez de la caisse
    * (longueur du pan coupé, demi-largeur), épaisseur, et sa hauteur (m): une ligne au bas de caisse.
@@ -211,6 +212,8 @@ export class TramLayer {
   private readonly pool: RamePose[] = [];
   private count = 0;
   private readonly clock: ShownClock;
+  /** L'avance prise par les rames pendant la scène en cours, lissée comme l'heure. */
+  private lead: { readonly at: number; readonly clock: ShownClock } | null = null;
   /** Heure affichée (minutes du jour): celle des rames, et de la scène du voyage. */
   minutes = 0;
   private readonly occlusion = new Occlusion();
@@ -403,10 +406,28 @@ export class TramLayer {
     };
   }
 
+  /** Les scènes que l'heure n'a pas rattrapées; la dernière avance sans à-coups entre deux états. */
+  private pausesShown(dt: number, world: ReadonlyWorld): readonly TramPause[] {
+    const pauses = world.places[this.place.def.id]?.tramway?.pauses ?? [];
+    const last = pauses.at(-1);
+    if (last === undefined) {
+      this.lead = null;
+      return pauses;
+    }
+    const rate = 60 / this.content.settings.clock.secondsPerHour;
+    if (this.lead?.at !== last.at) {
+      this.lead = { at: last.at, clock: new ShownClock(rate) };
+      this.lead.clock.advance(0, last.at);
+    }
+    const ran = this.lead.clock.advance(dt, last.at + last.ran) - last.at;
+    return [...pauses.slice(0, -1), { at: last.at, ran: Math.max(0, ran) }];
+  }
+
   /** Avant les personnages: où sont les rames à cette image, et qui n'est pas à dessiner. */
   advance(dt: number, world: ReadonlyWorld): void {
     this.minutes = this.clock.advance(dt, world.minutes);
-    this.count = ramePoses(this.content, this.place.def.id, this.minutes, this.pool);
+    const pauses = this.pausesShown(dt, world);
+    this.count = ramePoses(this.content, this.place.def.id, this.minutes, this.pool, pauses);
     for (const p of [0, 1] as const) {
       const ride = rideOf(world.places[this.place.def.id], p);
       const rame =
@@ -488,9 +509,9 @@ export class TramLayer {
       for (const car of view.cars) {
         car.object.visible = view.shown;
         const opacity = this.opacityOf(car, view);
-        car.inside.visible = view.shown && opacity < 1;
+        car.inside.visible = view.shown && view.boarded && opacity < 1;
         car.veil.show(view.shown && opacity < 1);
-        this.cover(car);
+        this.cover(car, view.shown && opacity < 1);
         if (view.shown || !car.occluding) continue;
         this.occlusion.remove(car.key);
         car.occluding = false;
@@ -504,9 +525,8 @@ export class TramLayer {
   }
 
   /** Il ne pleut pas dans une caisse dont on voit l'intérieur; son toit suit la rame, par petits pas. */
-  private cover(car: Car): void {
+  private cover(car: Car, shown: boolean): void {
     const { roof, inside } = car;
-    const shown = inside.visible;
     const far = Math.hypot(
       roof.position.x - inside.position.x,
       roof.position.z - inside.position.z,
@@ -560,7 +580,8 @@ export class TramLayer {
       if (car === undefined) return;
       if (car.number !== null) car.number.visible = numbered;
       for (const sign of car.signs) sign.visible = pose.visit.leaving !== null;
-      if (line !== undefined && this.opacityOf(car, view) < 1) this.fillInside(car, i, line, pose);
+      if (line !== undefined && view.boarded && this.opacityOf(car, view) < 1)
+        this.fillInside(car, i, line, pose);
       if (car.inside.visible) this.stats.triangles += (car.inside.geometry.index?.count ?? 0) / 3;
       const sheet = this.manifest.models[vehicle.model];
       this.stats.triangles += sheet?.triangles ?? 12;
