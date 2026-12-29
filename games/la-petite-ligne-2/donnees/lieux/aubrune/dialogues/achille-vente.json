@@ -40,24 +40,8 @@
               "count": 3
             }
           ],
-          "effects": [
-            {
-              "type": "take_item",
-              "item": "oeuf",
-              "count": 3
-            },
-            {
-              "type": "give_money",
-              "amount": 300
-            },
-            {
-              "type": "remember",
-              "key": "aubrune.acte1.vendu-achille",
-              "value": true,
-              "by": "duo"
-            }
-          ],
-          "next": "quoi"
+          "effects": [],
+          "next": "marche"
         },
         {
           "id": "non",
@@ -72,6 +56,48 @@
       "kind": "line",
       "speaker": "achille",
       "text": "Odette dit que je paie n'importe quoi ? Elle a raison. Je paie ce que ça vaut.",
+      "next": null
+    },
+    "marche": {
+      "kind": "branch",
+      "cases": [
+        {
+          "when": [
+            {
+              "type": "remembered",
+              "key": "aubrune.acte1.vendu-achille"
+            }
+          ],
+          "next": "deja"
+        }
+      ],
+      "otherwise": "vente"
+    },
+    "vente": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "take_item",
+          "item": "oeuf",
+          "count": 3
+        },
+        {
+          "type": "give_money",
+          "amount": 300
+        },
+        {
+          "type": "remember",
+          "key": "aubrune.acte1.vendu-achille",
+          "value": true,
+          "by": "duo"
+        }
+      ],
+      "next": "quoi"
+    },
+    "deja": {
+      "kind": "line",
+      "speaker": "achille",
+      "text": "Ta moitié vient de m'en vendre trois. Trois aubes cassées, c'est assez pour un matin. Garde les tiennes.",
       "next": null
     }
   }
