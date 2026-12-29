@@ -3,7 +3,7 @@
  * plus leur planning (sinon l'un d'eux tourne le dos en pleine réplique quand son heure change).
  * Une scène qui n'a pas commencé (elle attend les joueurs ailleurs) ou délaissée ne retient personne.
  */
-import type { SceneDef } from '../../donnees/schemas/scene';
+import type { SceneDef, SceneRun } from '../../donnees/schemas/scene';
 import type { SimContext } from '../noyau/systemes';
 import { castStays, idleFor } from './attente';
 import { SCENE_WAITING } from './reglages';
@@ -35,7 +35,34 @@ export function sceneHold(
   villager: string,
 ): SceneHold {
   const run = look.world.common.story?.scene ?? null;
-  if (run === null) return 'free';
+  const own = run === null ? 'free' : holdOf(look, run, villager);
+  return own === 'free' && stillAwaited(look, villager) ? 'placed' : own;
+}
+
+/**
+ * Une scène rangée dont l'heure est passée peut encore reprendre ce soir: ses acteurs restent, comme
+ * si elle tenait la place. L'écarter pour ce soir ferait perdre la fête à qui répond à l'appel.
+ */
+function stillAwaited(
+  look: Pick<SimContext, 'world' | 'content' | 'dt'>,
+  villager: string,
+): boolean {
+  const { place, story } = look.world.common;
+  return (
+    story?.paused?.some((run) => {
+      const scene = run.place === place ? look.content.places[place]?.scenes[run.id] : undefined;
+      return (
+        scene !== undefined && castOf(scene).has(villager) && castStays(look, scene, run, villager)
+      );
+    }) === true
+  );
+}
+
+function holdOf(
+  look: Pick<SimContext, 'world' | 'content' | 'dt'>,
+  run: SceneRun,
+  villager: string,
+): SceneHold {
   const scene = look.content.places[run.place]?.scenes[run.id];
   const walksAt = scene === undefined ? undefined : castOf(scene).get(villager);
   if (scene === undefined || walksAt === undefined) return 'free';

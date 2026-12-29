@@ -345,8 +345,7 @@ export function lastCall(
       if (!ready(look, run, mine, p)) return away(p) ? 'back' : 'go';
       return beat.together !== undefined && !otherReady ? 'call' : 'finish';
     }
-    if (otherReady) return 'wait';
-    return away(p) ? 'back' : 'call';
+    return otherReady ? 'wait' : 'call';
   };
   const other = me === 0 ? 1 : 0;
   const ask = askOf(me);
@@ -354,17 +353,38 @@ export function lastCall(
 }
 
 /**
- * La consigne qui attend ce joueur dans une scène rangée; `null`: aucun rendez-vous ne la rouvre
- * (`returningScene`), ou il n'a plus rien à y faire.
+ * Comment une scène rangée peut encore reprendre, vu de ce joueur: `mine`, il va faire sa consigne;
+ * `other`, sa part est faite, tout dépend de l'autre; `over`, rien ne la rouvre à temps.
  */
-export function wayBack(
-  def: SceneDef,
-  run: Called,
-  me: PlayerIndex,
-): { readonly hint: string } | null {
+export type WayBack =
+  { readonly kind: 'mine'; readonly hint: string } | { readonly kind: 'other' | 'over' };
+
+export function wayBack(look: Place, def: SceneDef, run: Called, me: PlayerIndex): WayBack {
   const beat = awaitOf(def, run);
-  if (beat?.parts.some((part) => placesOf(part).length > 0) !== true) return null;
-  return pendingParts(run, beat, me)[0] ?? null;
+  // Sans rendez-vous, y revenir ne la rouvre pas (`returningScene`).
+  if (beat === null || !hasMeeting(run, beat) || !stageCanYield(look)) return { kind: 'over' };
+  const mine = pendingParts(run, beat, me)[0];
+  return mine === undefined ? { kind: 'other' } : { kind: 'mine', hint: mine.hint };
+}
+
+/** Cette attente envoie-t-elle encore quelqu'un quelque part ? */
+function hasMeeting(run: Pick<Called, 'parts'>, beat: AwaitBeat): boolean {
+  return beat.parts.some((part, i) => run.parts[i] !== true && placesOf(part).length > 0);
+}
+
+/**
+ * La place se libérera-t-elle si les joueurs vont ailleurs ? Oui si elle est vide, ou tenue par une
+ * scène qui attend une venue. Un geste sans rendez-vous ne cède qu'après `idleSeconds`: trop tard
+ * pour un dernier appel. Un départ demandé passe avant toute reprise. Lu pareil sur les deux machines.
+ */
+function stageCanYield(look: Place): boolean {
+  const { story } = look.world.common;
+  if (story?.departure !== undefined) return false;
+  const current = story?.scene ?? null;
+  if (current === null) return true;
+  const def = look.content.places[current.place]?.scenes[current.id];
+  const beat = def === undefined ? null : awaitOf(def, current);
+  return beat !== null && hasMeeting(current, beat);
 }
 
 /**
@@ -397,7 +417,7 @@ function noteCall(
   sim.touch('common');
 }
 
-/** Pourquoi une scène s'abandonne: plus personne n'y est, ou le geste n'est toujours pas fait. */
+/** Pourquoi une scène s'abandonne: plus personne n'y est, ou qui est resté ne la finit pas. */
 export type Missed = 'away' | 'late';
 
 /**

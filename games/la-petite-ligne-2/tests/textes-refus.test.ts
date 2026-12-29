@@ -31,6 +31,7 @@ const KEYS = [
   'other-missing-item',
   'other-not-enough-money',
   'story-item',
+  'quest-meal',
   'exhausted-hunger',
   'exhausted-sleep',
 ];

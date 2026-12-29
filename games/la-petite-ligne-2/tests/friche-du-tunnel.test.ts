@@ -2,9 +2,12 @@
 // contour libre se peint sans déborder.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { gameContent } from './aides';
+import { aimOf } from '../src/simulation/briques/visee';
+import { act, wait } from './aides-l3';
+import { put } from './aides-noyau';
+import { aubruneAt, aubruneContent } from './aides-suites-aubrune';
 
-const content = gameContent();
+const content = aubruneContent();
 const place = content.places.aubrune;
 if (place === undefined) throw new Error('Aubrune absente');
 const { map } = place;
@@ -56,13 +59,14 @@ describe('la friche du tunnel', () => {
     expect(pareils.map((p) => p.id)).toEqual(['planche-du-cantonnier']);
   });
 
-  it('KJ07: le jardin est en terre bêchée, bordé des quatre côtés, le tonneau contre la guérite', () => {
+  it('KJ07: le jardin est en terre bêchée, bordé des quatre côtés, le tonneau sous l’égout du toit', () => {
     for (const x of [325.5, 326.5, 327.5])
-      for (const y of [81.5, 82.5]) expect(sol(x, y)).toBe('labour');
+      for (const y of [81.5, 82.5]) expect(sol(x, y)).toBe('potager');
     expect(map.objects.filter((o) => o.id.startsWith('jardin-bord-'))).toHaveLength(10);
     const [tonneau, guerite] = [objet('jardin-tonneau'), objet('guerite-du-cantonnier')];
-    expect(guerite.x - 1.5 - (tonneau.x + 0.5)).toBeCloseTo(0);
-    expect(Math.abs(tonneau.y - guerite.y)).toBeLessThan(1);
+    // Le toit de la guérite n'a qu'une pente, vers la voie: le tonneau est au pied de cette façade.
+    expect(tonneau.y - 0.5 - (guerite.y + 1)).toBeCloseTo(0);
+    expect(Math.abs(tonneau.x - guerite.x)).toBeLessThanOrEqual(1.5);
   });
 
   it('l’herbe garde son contour libre et s’arrête avant le bord de la carte', () => {
@@ -71,7 +75,50 @@ describe('la friche du tunnel', () => {
       'friche-rocheuse',
       'friche',
     ]);
-    // Hors de la carte, le décor prolonge la dernière case: l'herbe haute y laisserait un vide.
-    for (let y = 62; y < 100; y++) expect(sol(383.5, y)).not.toBe('friche');
+    // KL02: un coteau boisé ferme le bord est, cinq cases que personne ne traverse.
+    const plein = (x: number, y: number): boolean =>
+      map.blocked.some((r) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h);
+    for (let y = 62; y < 100; y++)
+      for (let x = 379; x < 384; x++)
+        expect([sol(x, y), plein(x, y)], `${String(x)}; ${String(y)}`).toEqual(['hors-jeu', true]);
+  });
+
+  it.each([
+    ['guerite-du-cantonnier', 'Lire la plaque'],
+    ['signal-carre', 'Lire la plaque'],
+    ['friche-lorry', 'Lire la plaque'],
+    ['fond-essieu', 'Regarder'],
+    ['poseurs-cabane', 'Lire la porte'],
+  ])('KL01: %s se lit à la touche, sans rien rapporter', (id, verbe) => {
+    const sim = aubruneAt(content, {});
+    const { story } = sim.world.common;
+    if (story !== undefined) Object.assign(story, { scene: null, queue: [] });
+    sim.world.minutes = 720;
+    const o = objet(id);
+    const autour = [...Array(16).keys()].flatMap((k) =>
+      [1.4, 1.8, 2.2, 2.6].map((r) => [(k * Math.PI) / 8, r] as const),
+    );
+    const vise = autour.some(([a, r]) => {
+      put(sim, 0, o.x + r * Math.cos(a), o.y + r * Math.sin(a), a + Math.PI);
+      return aimOf(sim, 0)?.id === id;
+    });
+    expect(vise).toBe(true);
+    expect(aimOf(sim, 0)?.verb).toBe(verbe);
+    const avant = structuredClone(sim.world.players[0].toolbar);
+    const argent = sim.world.players[0].money;
+    act(sim, 0, { type: 'act', target: id });
+    const lus = act(sim, 0).concat(wait(sim, 2));
+    expect(lus.filter((e) => e.type === 'refused')).toEqual([]);
+    expect(sim.world.players[0].toolbar).toEqual(avant);
+    expect(sim.world.players[0].money).toBe(argent);
+  });
+
+  it('KL03, KL07: la lorry est au bord de la voie, ses roues à l’écartement des rails', () => {
+    const lorry = objet('friche-lorry');
+    expect(axe(lorry.x, lorry.y)).toBeLessThan(6);
+    const manifeste = JSON.parse(
+      readFileSync(new URL('../assets/commun/decors/decors.json', import.meta.url), 'utf8'),
+    ) as { models: Record<string, { size: { d: number } } | undefined> };
+    expect(manifeste.models['ballast-trolley']?.size.d).toBeGreaterThan(1.44);
   });
 });
