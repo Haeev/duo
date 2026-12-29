@@ -15,6 +15,7 @@
   // qu'elle ouvre par un fait de son "onStart" lu ici avec "equals"; une décision à deux). Un
   // souvenir, une confidence, un cadeau se disent par « Parler » de la boutique ou en face: rien à
   // déclarer ici (src/simulation/commerces/README.md, « Comptoir tenu »).
+  // Facultatif, "quiet": true: réplique d'attente, qui n'allume pas la bulle.
   "priority": 0,
   // Conditions, toutes vraies. Exemples:
   //   { "type": "remembered", "key": "essai-gare.besace", "equals": true }
@@ -115,5 +116,6 @@
     //               ("otherwise", facultatif: nœud joué si l'échange est impossible, rien appliqué)
     // Sur une option de choix, "otherwise" (facultatif) a un autre sens: nœud lu par le second
     //   quand l'autre joueur vient de faire cet échange. Absent: réplique commune des réglages.
+    //   Un nœud "effects" dit la même chose par "already".
   },
 }
