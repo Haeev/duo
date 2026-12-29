@@ -49,7 +49,8 @@ export interface ControlsOptions {
   /** L'image est éclairée à plein (le fondu est fini); absent: dès qu'elle n'est plus au noir. */
   readonly lit?: () => boolean;
   /**
-   * Ce que l'écran montre comme cible (`cible-montree.ts`), lu à chaque pas: l'appui la nomme.
+   * Ce que l'écran montre comme cible (`cible-montree.ts`), lu à chaque pas: l'appui la nomme, avec ce
+   * que la bulle en proposait, ou dit qu'il n'y en avait pas (`target` nul).
    * Absent: l'hôte juge l'appui sur ce que le joueur vise chez lui.
    */
   readonly shownTarget?: ShownTarget;
@@ -183,6 +184,7 @@ export function createControls(options: ControlsOptions): Controls {
       const world = view.world();
       const local = view.localIndex();
       const target = options.shownTarget?.step();
+      const verb = options.shownTarget?.verb();
       const me = world === null || local === null ? null : world.players[local];
 
       const veiled = options.veiled?.() ?? false;
@@ -295,7 +297,12 @@ export function createControls(options: ControlsOptions): Controls {
           view.send(
             world === null
               ? { type: 'act' }
-              : { type: 'act', tick: world.tick, ...(target === undefined ? {} : { target }) },
+              : {
+                  type: 'act',
+                  tick: world.tick,
+                  ...(target === undefined ? {} : { target }),
+                  ...(verb === undefined ? {} : { verb }),
+                },
           );
         // Un choix de scène prend les touches 1 à 4, le temps de choisir.
         if (choosing && typeof hand === 'number') {

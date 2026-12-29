@@ -1,19 +1,14 @@
 // Suite de appui-par-famille: objet au sol, récolte, potager, siège, coffre et quilles. À travers le
 // réseau, hôte et invité nomment la même proposition; un autre mot ne fait rien; le bon agit.
 import { describe, expect, it } from 'vitest';
-import { createGuest } from '../src/reseau/invite';
-import { createHost } from '../src/reseau/hote';
-import { offerKey, type Aim } from '../src/simulation/briques/types';
+import { offerKey } from '../src/simulation/briques/types';
 import { aimOf } from '../src/simulation/briques/visee';
-import { SIM_HZ } from '../src/simulation/noyau/constantes';
-import { idleInput } from '../src/simulation/noyau/entrees';
 import type { GameEvent } from '../src/simulation/noyau/evenements';
 import { bodyCollides } from '../src/simulation/noyau/grille';
 import { currentBlockers } from '../src/simulation/noyau/obstacles';
 import type { Sim } from '../src/simulation/noyau/pas';
-import { MEMBERS } from './aides';
+import { duo } from './aides-bulle-a-deux';
 import { put } from './aides-noyau';
-import { createVirtualLink, memoryLog } from './aides-reseau';
 import { aubruneAt, aubruneContent } from './aides-suites-aubrune';
 
 const content = aubruneContent();
@@ -46,40 +41,6 @@ function devant(sim: Sim, id: string): void {
       if (aimOf(sim, 1)?.id === id) return;
     }
   throw new Error(`${id}: jamais visé`);
-}
-/** La bulle que lisent les deux machines, et l'appui de l'invité avec le mot voulu. */
-function duo(sim: Sim): { bulle: () => Aim; appuie: (aim: Aim, verb?: string) => GameEvent[] } {
-  let now = 0;
-  const link = createVirtualLink({ latencyMs: 40, jitterMs: 0, lossPercent: 0 }, 5, () => now);
-  const host = createHost(sim, link.host, memoryLog(), 0);
-  const guest = createGuest(content, link.guest, MEMBERS[1].id, { now: () => now });
-  host.sendAll();
-  let seq = 0;
-  const avance = (pas: number): GameEvent[] => {
-    const events: GameEvent[] = [];
-    for (let i = 0; i < pas; i++) {
-      now += 1000 / SIM_HZ;
-      link.deliver(now);
-      events.push(...host.step(idleInput(seq)));
-      guest.step(idleInput((seq += 1)));
-    }
-    return events.filter((e) => 'player' in e && e.player === 1);
-  };
-  return {
-    bulle() {
-      avance(SIM_HZ / 2);
-      const world = guest.predicted();
-      const ici = world === null ? null : aimOf({ content, world }, 1);
-      const la = aimOf(sim, 1);
-      if (ici === null || la === null) throw new Error('aucune bulle');
-      expect([ici.id, offerKey(ici)]).toEqual([la.id, offerKey(la)]);
-      return ici;
-    },
-    appuie(aim, verb = offerKey(aim)) {
-      guest.queueIntent({ type: 'act', target: aim.id, verb });
-      return avance(8);
-    },
-  };
 }
 const refus = (events: readonly GameEvent[]): string[] =>
   events.flatMap((e) => (e.type === 'refused' ? [e.reason] : []));
@@ -156,7 +117,7 @@ describe('une proposition, deux machines (suite)', () => {
   it.each(FAMILLES)('$nom: « $mot » agit, un autre mot non', ({ mot, prepare, fait }) => {
     const sim = partie();
     prepare(sim);
-    const d = duo(sim);
+    const d = duo(content, sim, 8);
     const aim = d.bulle();
     expect(offerKey(aim)).toMatch(new RegExp(`^${mot}`));
     const faux = d.appuie(aim, 'Cirer');
@@ -170,7 +131,7 @@ describe('une proposition, deux machines (suite)', () => {
     const sim = partie();
     enMain(sim, 'beche');
     devant(sim, 'potager');
-    const d = duo(sim);
+    const d = duo(content, sim, 8);
     const becher = d.bulle();
     enMain(sim, 'arrosoir');
     const autre = aimOf(sim, 1);
