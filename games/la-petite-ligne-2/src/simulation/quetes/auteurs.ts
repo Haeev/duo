@@ -206,6 +206,13 @@ export function authorsOf(
   return { by: giver ?? hands.at(-1) ?? null, shared };
 }
 
+/** Cet objet sort-il d'une recette, quelle que soit sa qualité ? */
+function isDish(content: Content, item: string): boolean {
+  return Object.values(content.recipes).some((r) =>
+    [r.output, r.quality?.good, r.quality?.perfect].some((made) => made?.item === item),
+  );
+}
+
 /** Ce que cette condition attend a-t-il commencé dans cette partie ? */
 function begun(world: WorldState, content: Content, place: string, c: StepCondition): boolean {
   const state = world.places[place];
@@ -234,7 +241,7 @@ function begun(world: WorldState, content: Content, place: string, c: StepCondit
 
 /**
  * Une partie de la version 2 ne dit pas qui a fait la part déjà faite: elle est aux deux, jamais à un
- * seul à tort. Seules les étapes ouvertes et entamées sont touchées; les autres suites restent telles
+ * seul à tort. Un plat attendu et déjà cuisiné compte de même, tant qu'il en reste un. Seules les étapes ouvertes et entamées sont touchées; les autres suites restent telles
  * quelles, sans `work`.
  */
 export function creditOldWork(world: WorldState, content: Content): void {
@@ -242,9 +249,10 @@ export function creditOldWork(world: WorldState, content: Content): void {
     for (const line of Object.values(quests)) {
       const state = world.progress.quests[line.id];
       if (state === undefined || state.done) continue;
-      const old = activeSteps(line, state.passed ?? []).filter((s) =>
-        flat(s.done).some((c) => begun(world, content, place, c)),
-      );
-      if (old.length > 0) state.work = Object.fromEntries(old.map((s) => [s.id, [0, 1]]));
+      const open = activeSteps(line, state.passed ?? []);
+      const old = open.filter((s) => flat(s.done).some((c) => begun(world, content, place, c)));
+      const dishes = [...delivered(open)].filter((i) => isDish(content, i) && dishLeft(world, i));
+      const keys = [...old.map((s) => s.id), ...dishes.map(duoCooksKey)];
+      if (keys.length > 0) state.work = Object.fromEntries(keys.map((key) => [key, [0, 1]]));
     }
 }

@@ -566,6 +566,38 @@ describe('une partie de la version 2, chantier et potager entamés', () => {
     expect(workOf(sim, LEAVERS)).toBeUndefined();
   });
 
+  it.each([
+    ['en poche', false],
+    ['au coffre', true],
+  ] as const)('une soupe attendue, déjà cuisinée, %s: elle est aux deux (QD03)', (_, stored) => {
+    const quest = 'la-guerre-de-la-soupe';
+    const steps = stepsOf(quest);
+    const old = aubruneAt(content, { [quest]: steps.slice(0, steps.indexOf('soupe-colette')) });
+    old.world.minutes = 660;
+    for (const id of ['soupe-colette', 'soupe-odette']) openStep(old, `aubrune.soupe.${id}`);
+    const chest = Object.values(old.world.places.aubrune?.objects ?? {}).find((o) => o.store);
+    if (chest?.store === undefined) throw new Error('coffre');
+    if (stored) chest.store[0] = { item: SOUP, count: 1 };
+    else giveItem(contextOf(old), 0, SOUP, 1);
+    const sim = fromVersion2(old);
+    expect(workOf(sim, quest)).toEqual({ [`duo-${SOUP}`]: [0, 1] });
+    if (stored) giveItem(contextOf(sim), 0, SOUP, 1);
+    const seen = announced(sim, 'soupe-colette', () => {
+      open(sim, 0, 'colette');
+    });
+    expect(seen).toEqual([[0, 'à deux']]);
+  });
+
+  it('un objet attendu qui ne se cuisine pas n’est crédité à personne (QD03)', () => {
+    const steps = stepsOf('la-guerre-de-la-soupe');
+    const old = aubruneAt(content, {
+      'la-guerre-de-la-soupe': steps.slice(0, steps.indexOf('truite')),
+    });
+    openStep(old, 'aubrune.soupe.truite');
+    giveItem(contextOf(old), 0, 'truite', 1);
+    expect(workOf(fromVersion2(old), 'la-guerre-de-la-soupe')).toBeUndefined();
+  });
+
   it('rien d’entamé: rien de crédité, et aucune trace vide ne reste', () => {
     const sim = fromVersion2(at('potager'));
     expect(Object.values(sim.world.progress.quests).filter((q) => q.work !== undefined)).toEqual(
