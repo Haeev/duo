@@ -138,7 +138,7 @@
         {
           "id": "registre",
           "objective": "Montre le registre de nuit à Firmin. Surtout les six dernières semaines.",
-          "doneText": "Firmin a revu les pages du registre de nuit.",
+          "doneText": "Firmin l'avoue: six semaines du registre sont de sa main.",
           "target": {
             "villager": "firmin"
           },
@@ -274,7 +274,7 @@
         {
           "id": "tirage",
           "objective": "Montre la photo à Firmin.",
-          "doneText": "Firmin a vu la photo, et donné la clé.",
+          "doneText": "Firmin a reconnu l'autorail, et donné la clé de la grille.",
           "target": {
             "villager": "firmin"
           },
@@ -686,7 +686,7 @@
         {
           "id": "dalle",
           "objective": "Monte au cimetière par la rue de l'Église et lis la dalle des Lacombe.",
-          "doneText": "La dalle des Lacombe est lue.",
+          "doneText": "Sur la dalle des Lacombe, il manque un nom.",
           "target": {
             "point": "ci"
           },
@@ -723,7 +723,7 @@
         {
           "id": "marthe-manque",
           "objective": "Dis à Marthe ce qui manque sur la dalle.",
-          "doneText": "Marthe l'a dit: on attend Émile.",
+          "doneText": "Marthe l'a dit: on ne grave pas Émile, on l'attend.",
           "target": {
             "villager": "marthe"
           },
@@ -760,7 +760,7 @@
         {
           "id": "honorine-prix",
           "objective": "Demande à Honorine si elle a vraiment vu le train de 5 h 12.",
-          "doneText": "Honorine veut un pot-au-feu, à deux cuillères.",
+          "doneText": "Honorine raconte contre un pot-au-feu, fait à deux.",
           "target": {
             "villager": "honorine"
           },
@@ -861,7 +861,7 @@
         {
           "id": "le-train-d-honorine",
           "objective": "La marmite est vide: Honorine te doit un train.",
-          "doneText": "Honorine a raconté le train de 5 h 12.",
+          "doneText": "Honorine a vu un autorail crème, et des gens y monter.",
           "target": {
             "villager": "honorine"
           },
@@ -899,7 +899,7 @@
         {
           "id": "jeanne",
           "objective": "Le verre de la lanterne: Jeanne connaît la cachette d'Émile, au bout de la ligne morte.",
-          "doneText": "Jeanne a dit où est la cachette d'Émile.",
+          "doneText": "La cachette d'Émile est au fond du tunnel, dit Jeanne.",
           "target": {
             "villager": "jeanne"
           },
@@ -971,7 +971,7 @@
         {
           "id": "guerite",
           "objective": "Continue le long de la courbe, jusqu'à la guérite du cantonnier.",
-          "doneText": "La guérite du cantonnier est atteinte.",
+          "doneText": "Une guérite de cantonnier tient encore, dans la courbe.",
           "target": {
             "point": "te2"
           },
@@ -1008,7 +1008,7 @@
         {
           "id": "tunnel",
           "objective": "Le portail du tunnel est au bout de la courbe. Entre, jusqu'à la première niche.",
-          "doneText": "La première niche du tunnel est atteinte.",
+          "doneText": "Le tunnel a une lampe par niche, comme disait Jeanne.",
           "target": {
             "point": "tu1"
           },
@@ -1083,7 +1083,7 @@
         {
           "id": "belvedere",
           "objective": "Prends l'escalier de la deuxième niche et monte au belvédère de l'Éperon.",
-          "doneText": "Le belvédère de l'Éperon est atteint.",
+          "doneText": "Du belvédère de l'Éperon, on voit tout Aubrune.",
           "target": {
             "point": "bv"
           },
@@ -1337,7 +1337,7 @@
         {
           "id": "matin",
           "objective": "Au matin, va voir Firmin sur le quai. Il a la tête de quelqu'un qui n'a pas dormi non plus.",
-          "doneText": "La montre d'Émile est repartie.",
+          "doneText": "La montre d'Émile est repartie, dans la main de Firmin.",
           "target": {
             "villager": "firmin"
           },
@@ -1379,7 +1379,7 @@
         {
           "id": "troisieme-lettre",
           "objective": "Lucie te cherche partout: elle a une lettre pour toi, postée à Hautefonte.",
-          "doneText": "La lettre de Hautefonte est remise.",
+          "doneText": "É. L. écrit de Hautefonte: merci pour la lanterne.",
           "target": {
             "villager": "lucie"
           },

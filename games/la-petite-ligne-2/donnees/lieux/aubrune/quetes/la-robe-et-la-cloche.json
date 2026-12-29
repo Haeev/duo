@@ -51,7 +51,7 @@
         {
           "id": "honorine",
           "objective": "Marthe accuse sa sœur. Va demander à Honorine ce qu'elle fait de ses nuits.",
-          "doneText": "Honorine a donné sa version de la robe.",
+          "doneText": "Honorine croit que Marthe a caché la robe de noces.",
           "target": {
             "villager": "honorine"
           },
@@ -83,7 +83,7 @@
         {
           "id": "version",
           "objective": "Quarante ans de brouille pour une robe: demande à Marthe sa version. Elle est courte.",
-          "doneText": "Marthe a donné sa version de la robe.",
+          "doneText": "Marthe croit qu'Honorine a vendu ou donné la robe.",
           "target": {
             "villager": "marthe"
           },
@@ -217,7 +217,7 @@
         {
           "id": "mot-marthe",
           "objective": "Porte à Marthe le mot de sa mère, trouvé sur la robe.",
-          "doneText": "Marthe a lu le mot de sa mère.",
+          "doneText": "Marthe le sait: leur mère avait monté la robe au clocher.",
           "target": {
             "villager": "marthe"
           },
@@ -250,7 +250,7 @@
         {
           "id": "mot-honorine",
           "objective": "Porte à Honorine le mot de sa mère, trouvé sur la robe.",
-          "doneText": "Honorine a lu le mot de sa mère.",
+          "doneText": "Honorine cherche un prétexte: refondre la Fêlée.",
           "target": {
             "villager": "honorine"
           },

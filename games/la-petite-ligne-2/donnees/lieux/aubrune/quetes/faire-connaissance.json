@@ -199,7 +199,7 @@
         {
           "id": "mado",
           "objective": "Le soufflet de Mado a deux poignées: allez la voir à la forge, à deux.",
-          "doneText": "Mado a montré les poignées de son soufflet.",
+          "doneText": "Mado attend deux paires de bras à son soufflet.",
           "target": {
             "villager": "mado"
           },
@@ -231,7 +231,7 @@
         {
           "id": "soufflet",
           "objective": "Une poignée chacun: tenez-vous à deux devant le foyer de Mado, dans la forge.",
-          "doneText": "Le soufflet de Mado a soufflé à deux.",
+          "doneText": "Le feu de Mado ronfle comme il faut.",
           "target": {
             "point": "mado-foyer"
           },
@@ -424,7 +424,7 @@
         {
           "id": "honorine",
           "objective": "Honorine a une histoire pour vous, Grand-Route. Une moitié pour toi, l'autre pour ta moitié: allez-y chacun.",
-          "doneText": "L'histoire d'Honorine est entendue en entier.",
+          "doneText": "Honorine a donné une moitié d'histoire à chacun.",
           "target": {
             "villager": "honorine"
           },
@@ -460,7 +460,7 @@
         {
           "id": "banc",
           "objective": "L'histoire d'Honorine est en deux morceaux: asseyez-vous à deux au banc de la berge, et recollez-la à voix haute.",
-          "doneText": "L'histoire d'Honorine est recollée.",
+          "doneText": "Au banc de la berge, les deux moitiés sont recollées.",
           "target": {
             "point": "siege-banc-berge"
           },
@@ -499,7 +499,7 @@
         {
           "id": "recolle",
           "objective": "Raconte à Honorine l'histoire recollée.",
-          "doneText": "Honorine a entendu son histoire recollée.",
+          "doneText": "Honorine a écouté son histoire, valise et tasses comprises.",
           "target": {
             "villager": "honorine"
           },
@@ -957,13 +957,39 @@
             {
               "when": [
                 {
-                  "type": "event_is",
-                  "events": [
-                    "fete-des-barrieres-fleuries",
-                    "nuit-des-lumignons",
-                    "concours-de-la-soupe"
-                  ],
-                  "when": "begun"
+                  "type": "any",
+                  "conditions": [
+                    {
+                      "type": "event_is",
+                      "events": ["nuit-des-lumignons", "concours-de-la-soupe"],
+                      "when": "begun"
+                    },
+                    {
+                      "type": "all",
+                      "conditions": [
+                        {
+                          "type": "event_is",
+                          "events": ["fete-des-barrieres-fleuries"],
+                          "when": "today"
+                        },
+                        {
+                          "type": "any",
+                          "conditions": [
+                            {
+                              "type": "time_is",
+                              "from": 555,
+                              "to": 1440
+                            },
+                            {
+                              "type": "event_is",
+                              "events": ["fete-des-barrieres-fleuries"],
+                              "when": "begun"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
                 }
               ],
               "text": "C'est la fête: Firmin et son képi ne sont pas à leur poste. Retrouvez-le demain, à deux, au milieu du quai."
@@ -1019,13 +1045,39 @@
             {
               "type": "not",
               "condition": {
-                "type": "event_is",
-                "events": [
-                  "fete-des-barrieres-fleuries",
-                  "nuit-des-lumignons",
-                  "concours-de-la-soupe"
-                ],
-                "when": "begun"
+                "type": "any",
+                "conditions": [
+                  {
+                    "type": "event_is",
+                    "events": ["nuit-des-lumignons", "concours-de-la-soupe"],
+                    "when": "begun"
+                  },
+                  {
+                    "type": "all",
+                    "conditions": [
+                      {
+                        "type": "event_is",
+                        "events": ["fete-des-barrieres-fleuries"],
+                        "when": "today"
+                      },
+                      {
+                        "type": "any",
+                        "conditions": [
+                          {
+                            "type": "time_is",
+                            "from": 555,
+                            "to": 1440
+                          },
+                          {
+                            "type": "event_is",
+                            "events": ["fete-des-barrieres-fleuries"],
+                            "when": "begun"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
               }
             }
           ],
@@ -1082,7 +1134,23 @@
         {
           "id": "bruit-ambroise-dementi",
           "objective": "Un constat chacun, pour deux lecteurs. L'un va chez Ambroise, qui chronomètre encore le képi avalé: retiens bien ce qu'il en dit.",
-          "doneText": "Ambroise a lu le constat, à sa façon.",
+          "objectives": [
+            {
+              "when": [
+                {
+                  "type": "not",
+                  "condition": {
+                    "type": "item_owned",
+                    "items": ["constat-du-kepi"],
+                    "count": 1,
+                    "of": "duo"
+                  }
+                }
+              ],
+              "text": "Plus un seul constat en poche. Firmin en a gardé le modèle: demande-lui-en un autre, sur le quai."
+            }
+          ],
+          "doneText": "Ambroise a lu: le képi, « avalé d'un trait ».",
           "target": {
             "villager": "ambroise"
           },
@@ -1114,7 +1182,23 @@
         {
           "id": "bruit-honorine-dementi",
           "objective": "L'autre constat est pour Honorine, qui plaint déjà Firmin. Retiens bien ce qu'elle en dit: Jeanne voudra les deux versions.",
-          "doneText": "Honorine a lu le constat, à sa façon.",
+          "objectives": [
+            {
+              "when": [
+                {
+                  "type": "not",
+                  "condition": {
+                    "type": "item_owned",
+                    "items": ["constat-du-kepi"],
+                    "count": 1,
+                    "of": "duo"
+                  }
+                }
+              ],
+              "text": "Plus un seul constat en poche. Firmin en a gardé le modèle: demande-lui-en un autre, sur le quai."
+            }
+          ],
+          "doneText": "Honorine l'a lu: Firmin a recraché son képi, le pauvre.",
           "target": {
             "villager": "honorine"
           },

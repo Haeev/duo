@@ -293,7 +293,7 @@
         {
           "id": "lavoir",
           "objective": "Cherche Armand là où il dirige quand il se croit seul: au lavoir, entre la place et la halte.",
-          "doneText": "Armand est retrouvé, au lavoir.",
+          "doneText": "Armand bat la mesure au lavoir, loin du quai.",
           "target": {
             "point": "lv"
           },

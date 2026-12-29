@@ -185,7 +185,7 @@
         {
           "id": "piste",
           "objective": "Au jour, suis les pas blancs: le portail, le chemin du Moulin, la Grand-Route. Ils mènent bien quelque part.",
-          "doneText": "Les pas blancs sont suivis jusqu'au bout.",
+          "doneText": "Les pas blancs mènent à la forge de Mado.",
           "target": {
             "point": "gr6"
           },
@@ -222,7 +222,7 @@
         {
           "id": "mado",
           "objective": "Mado rit trop fort, et elle cache un torchon. Demande-lui gentiment.",
-          "doneText": "Mado a lâché le secret de Barnabé.",
+          "doneText": "Mado l'a dit: Barnabé pétrit la nuit, en cachette.",
           "target": {
             "villager": "mado"
           },

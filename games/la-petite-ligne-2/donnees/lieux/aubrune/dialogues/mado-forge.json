@@ -45,12 +45,34 @@
       "speaker": "mado",
       "text": "Cling ! Cling ! Regarde-moi ce fil. Elle fendrait un regret en deux.",
       "emote": "joy",
-      "next": "a2"
+      "next": "a-qui"
     },
     "a2": {
       "kind": "line",
       "speaker": "mado",
       "text": "Une pour deux, pour l'instant. Que ta moitié m'apporte les mêmes pierres, les mêmes bûches et sa hache: je lui fais la sienne.",
+      "next": null
+    },
+    "a-qui": {
+      "kind": "branch",
+      "cases": [
+        {
+          "when": [
+            {
+              "type": "remembered",
+              "key": "aubrune.acte2.hache-recue",
+              "of": "other"
+            }
+          ],
+          "next": "autre"
+        }
+      ],
+      "otherwise": "a2"
+    },
+    "autre": {
+      "kind": "line",
+      "speaker": "mado",
+      "text": "Celle-là est à ta moitié. Rapporte-moi trois pierres, deux bûches et ta hache: je te fais la tienne.",
       "next": null
     }
   }
