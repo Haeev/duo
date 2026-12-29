@@ -1,7 +1,7 @@
 FluidR3_GM, banque de sons General MIDI
 
-Des échantillons de cette banque sont présents dans le babil des habitants, les musiques, les airs
-et les jingles de La Petite Ligne (dossiers « babil » et « musique »). Texte de sa licence:
+Des échantillons de cette banque sont présents dans les musiques, les sons des habitants et
+quelques sons d'interface de La Petite Ligne (dossiers « musique », « habitants » et « interface »). Texte de sa licence:
 
 Copyright (c) 2000-2002, 2008 Frank Wen
 
