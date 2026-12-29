@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "id": "ardoise-de-lessive",
+  "name": "Ardoise de lessive",
+  "model": "shop-slate",
+  "pourquoi": "Entre les deux cordes à linge de la cour: chaque étage a son jour.",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "metropole",
+  "bricks": [
+    {
+      "brick": "read",
+      "verb": "Lire l'ardoise",
+      "title": "Tour de lessive",
+      "rotation": "day",
+      "texts": [
+        "Lundi, le premier. Mardi, le second. Mercredi, le troisième et son accordéon.",
+        "Qui a pris les pinces du deuxième les rend au deuxième. On sait qui.",
+        "Pas de draps le jour du charbonnier."
+      ]
+    }
+  ],
+  "placement": {
+    "family": "panneau"
+  }
+}

@@ -1,0 +1,114 @@
+{
+  "schema": 1,
+  "id": "cafetiere-quotidien",
+  "villager": "cafetiere",
+  "priority": 0,
+  "when": [],
+  "once": null,
+  "start": "tour",
+  "nodes": {
+    "tour": {
+      "kind": "branch",
+      "cases": [
+        {
+          "when": [
+            {
+              "type": "not",
+              "condition": {
+                "type": "need_at_least",
+                "need": "hygiene",
+                "value": 21
+              }
+            }
+          ],
+          "next": "sale"
+        },
+        {
+          "when": [
+            {
+              "type": "remembered",
+              "key": "hautefonte.tour.cafetiere",
+              "equals": 1
+            }
+          ],
+          "next": "b1"
+        },
+        {
+          "when": [
+            {
+              "type": "remembered",
+              "key": "hautefonte.tour.cafetiere",
+              "equals": 2
+            }
+          ],
+          "next": "b2"
+        }
+      ],
+      "otherwise": "b0"
+    },
+    "sale": {
+      "kind": "line",
+      "speaker": "cafetiere",
+      "text": "Oh là. Toi, tu commandes de loin. Va te rincer à la borne-fontaine, je garde ta chaise.",
+      "emote": "surprise",
+      "next": null
+    },
+    "b0": {
+      "kind": "line",
+      "speaker": "cafetiere",
+      "text": "Je ferme à une heure du matin. Avant, il y a toujours quelqu'un qui n'a pas fini son histoire.",
+      "emote": "joy",
+      "next": "t0"
+    },
+    "t0": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "remember",
+          "key": "hautefonte.tour.cafetiere",
+          "value": 1,
+          "by": "duo"
+        }
+      ],
+      "next": null
+    },
+    "b1": {
+      "kind": "line",
+      "speaker": "cafetiere",
+      "text": "Les pressés boivent debout, les amoureux laissent refroidir. Vous, vous êtes quoi ?",
+      "emote": "question",
+      "next": "t1"
+    },
+    "t1": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "remember",
+          "key": "hautefonte.tour.cafetiere",
+          "value": 2,
+          "by": "duo"
+        }
+      ],
+      "next": null
+    },
+    "b2": {
+      "kind": "line",
+      "speaker": "cafetiere",
+      "text": "La nuit, les cheminots de la Cité passent avant leur service. Je sais l'heure à leurs chaussures.",
+      "emote": null,
+      "next": "t2"
+    },
+    "t2": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "remember",
+          "key": "hautefonte.tour.cafetiere",
+          "value": 0,
+          "by": "duo"
+        }
+      ],
+      "next": null
+    }
+  }
+}

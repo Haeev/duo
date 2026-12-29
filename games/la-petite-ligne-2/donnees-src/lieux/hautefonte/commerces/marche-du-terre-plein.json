@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "id": "marche-du-terre-plein",
+  "name": "Marché du terre-plein",
+  "keeper": "maraicher",
+  "hours": {
+    "from": 420,
+    "to": 1140
+  },
+  "sells": [
+    {
+      "item": "pomme",
+      "price": 100,
+      "dailyStock": 10
+    },
+    {
+      "item": "poireau",
+      "price": 190,
+      "dailyStock": 6
+    },
+    {
+      "item": "oeuf",
+      "price": 140,
+      "dailyStock": 6
+    },
+    {
+      "item": "tomate",
+      "price": 130,
+      "dailyStock": 6,
+      "unlock": {
+        "type": "season_is",
+        "seasons": ["summer", "autumn"]
+      }
+    }
+  ],
+  "buys": [],
+  "refusal": "Je viens pour vendre. Si je rachète, je remonte la côte chargé.",
+  "lines": {
+    "bought": "Bien choisi. Celui-là, je l'ai vu pousser.",
+    "noMoney": "Il manque trois sous. Le poireau, lui, est déjà coupé."
+  },
+  "talk": {
+    "open": "Qu'est-ce qui est beau, aujourd'hui ?",
+    "leave": "Bon marché !"
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "schema": 1,
+  "id": "veilleur-du-marche",
+  "name": "Honoré Falot",
+  "temper": "grumpy",
+  "look": {
+    "shape": "elder-medium",
+    "skin": 7,
+    "pieces": [
+      {
+        "slot": "body",
+        "id": "body-base",
+        "colors": []
+      },
+      {
+        "slot": "head",
+        "id": "head-square",
+        "colors": [8, 0]
+      },
+      {
+        "slot": "hat",
+        "id": "hat-beanie-pompom",
+        "colors": [15]
+      },
+      {
+        "slot": "top",
+        "id": "top-sweater",
+        "colors": [22]
+      },
+      {
+        "slot": "bottom",
+        "id": "bottom-trousers",
+        "colors": [21]
+      },
+      {
+        "slot": "shoes",
+        "id": "shoes-boots",
+        "colors": [2, 1]
+      }
+    ]
+  },
+  "stands": "poste-veilleur",
+  "voice": "grumpy",
+  "pocketsFull": "Tu ne tiens plus rien. Moi, je tiens jusqu'à l'aube.",
+  "life": {
+    "home": "poste-veilleur",
+    "schedule": [
+      {
+        "from": 1200,
+        "to": 300,
+        "at": {
+          "point": "poste-veilleur",
+          "facing": "east"
+        },
+        "activity": "veiller-le-marche",
+        "gesture": null
+      },
+      {
+        "from": 300,
+        "to": 1200,
+        "at": {
+          "indoors": "g-voyageurs-e"
+        },
+        "activity": "dormir",
+        "gesture": null
+      }
+    ],
+    "greeting": "joy",
+    "reactions": [
+      {
+        "act": "runs",
+        "emote": "surprise"
+      },
+      {
+        "act": "dirty",
+        "emote": "smell"
+      }
+    ],
+    "gifts": {
+      "loved": [],
+      "liked": ["soupe-de-legumes", "tasse-de-the"],
+      "disliked": []
+    },
+    "arrives": null,
+    "leaves": null
+  }
+}

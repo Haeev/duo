@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "id": "avis-de-belair",
+  "name": "Avis de Belair",
+  "model": "chalk-board",
+  "pourquoi": "Les palissades de Belair ferment le bout des rues: l'avis dit pourquoi l'on s'arrête là.",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "metropole",
+  "bricks": [
+    {
+      "brick": "read",
+      "verb": "Lire l'avis",
+      "title": "Belair Promotion",
+      "rotation": "week",
+      "texts": [
+        "Ici, bientôt, un immeuble moderne. Derrière cette palissade, on creuse déjà.",
+        "Rue barrée. Belair Promotion s'excuse de la gêne et de l'immeuble.",
+        "Permis de bâtir affiché dans les règles, à la hauteur réglementaire des genoux.",
+        "La rue continue derrière. Belair aussi.",
+        "Chantier interdit au public. Le gardien veille la nuit, près de son feu."
+      ]
+    }
+  ],
+  "placement": {
+    "family": "panneau"
+  }
+}

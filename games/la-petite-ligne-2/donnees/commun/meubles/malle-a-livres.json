@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "malle-a-livres",
+  "name": "Boîte à livres: prends-en un",
+  "model": "travel-trunk",
+  "pourquoi": "La malle de la librairie sur le trottoir: une boîte à livres, on prend et l'on rend.",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "metropole",
+  "bricks": [
+    {
+      "brick": "harvest",
+      "resource": "reste-malle-a-livres"
+    }
+  ],
+  "placement": {
+    "family": "coffre"
+  }
+}

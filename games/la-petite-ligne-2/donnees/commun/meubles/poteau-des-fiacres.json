@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "id": "poteau-des-fiacres",
+  "name": "Poteau des fiacres",
+  "model": "fingerpost",
+  "pourquoi": "La tête de la station: qui sort de la gare chargé la cherche du regard.",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "metropole",
+  "bricks": [
+    {
+      "brick": "read",
+      "verb": "Lire le poteau",
+      "title": "Voitures de place",
+      "rotation": "day",
+      "texts": [
+        "Voitures de place. Prendre la première de la file. Le cheval choisit l'allure.",
+        "Pour la nuit, voir les cochers du boulevard: ils se chauffent près de l'abreuvoir."
+      ]
+    }
+  ],
+  "placement": {
+    "family": "exterieur"
+  }
+}

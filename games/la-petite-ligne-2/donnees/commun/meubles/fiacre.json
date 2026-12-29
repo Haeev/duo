@@ -11,7 +11,20 @@
   "placeable": false,
   "pourquoi": "Fiacre fermé à l'arrêt et son cheval, à la station d'une place de gare; tête au sud (façade de la fiche), où se tendra le picotin.",
   "series": "ville",
-  "bricks": [],
+  "bricks": [
+    {
+      "brick": "read",
+      "verb": "Flatter le cheval",
+      "title": "Le cheval du fiacre",
+      "rotation": "day",
+      "texts": [
+        "Il souffle dans ta manche. « Il cherche une carotte », dit le cocher du fond de la caisse. « Il en a déjà eu deux. »",
+        "« Libre ? » La voix du cocher sort de la caisse: « Moi oui. Lui, il réfléchit. »",
+        "Il tourne une oreille. Le cocher ronfle à l'intérieur, au chaud, chapeau sur les yeux.",
+        "« Au pas, il est poli. Au trot, il est pressé. Au galop, il est à un autre », dit le cocher sans se montrer."
+      ]
+    }
+  ],
   "placement": {
     "family": "exterieur"
   }
