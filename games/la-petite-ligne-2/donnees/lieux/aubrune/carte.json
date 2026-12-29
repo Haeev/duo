@@ -5662,6 +5662,7 @@
       "look": {
         "model": "gate-padlocked",
         "open": "gate-padlocked-open",
+        "fades": true,
         "sites": [
           {
             "object": "verrou-v4",

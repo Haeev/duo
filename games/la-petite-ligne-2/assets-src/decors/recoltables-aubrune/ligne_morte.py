@@ -183,13 +183,17 @@ def _coeur_de_jambage(s, ctx):
 
 
 def _bouche_de_tunnel(s, ctx):
-    """La sortie vue de la galerie: un seuil de pierre claire en travers des 3 m du passage, et une
-    borne blanchie à la chaux de chaque côté, comme aux têtes des tunnels: on les voit dans le noir."""
+    """La sortie vue de la galerie: un seuil de pierre claire en travers des 3 m du passage."""
     p = ctx.tons("pierre_claire")
-    boite(s, -1.5, 1.5, 0, 0.025, 0.02, 0.36, "pierre", p[2], tremble=0.0)
-    for c in (-1, 1):
-        colonne(s, c * 1.68, 0.2, 0.0, 0.62, 0.13, 8, "pierre", ctx.un("email"), r1=0.11)
-        colonne(s, c * 1.68, 0.2, 0.62, 0.7, 0.11, 8, "pierre", ctx.un("noir"), r1=0.06)
+    boite(s, -1.5, 1.5, 0, 0.025, -0.4, -0.06, "pierre", p[2], tremble=0.0)
+    return {}
+
+
+def _borne_de_tunnel(s, ctx):
+    """Chasse-roue blanchi à la chaux au pied d'une tête de tunnel: il garde l'angle de la paroi et se
+    voit dans le noir. Il emplit sa case, car il arrête."""
+    colonne(s, 0.0, 0.0, 0.0, 0.6, 0.42, 8, "pierre", ctx.un("email"), r1=0.3)
+    colonne(s, 0.0, 0.0, 0.6, 0.74, 0.3, 8, "pierre", ctx.un("email"), r1=0.12)
     return {}
 
 
@@ -376,6 +380,7 @@ LIGNE_MORTE = {
     "dallage-de-courette": _dallage_de_courette,
     "coeur-de-jambage": _coeur_de_jambage,
     "bouche-de-tunnel": _bouche_de_tunnel,
+    "borne-de-tunnel": _borne_de_tunnel,
     "plaque-de-tunnel": _plaque_de_tunnel,
     "niche-de-l-escalier-ouverte": lambda s, ctx: _niche_de_l_escalier(s, ctx, True),
     "eboulis": lambda s, ctx: _eboulis(s, ctx, 7.0),
