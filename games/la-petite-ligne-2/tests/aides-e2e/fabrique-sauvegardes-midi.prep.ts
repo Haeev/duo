@@ -221,9 +221,15 @@ it('fabrique « etoiles-cloche »: l’assiette oubliée au passe-plat, un clien
 it('fabrique « etoiles-double »: deux tickets du même plat à cuire, la cuisine devant un feu', () => {
   threeStars(
     'etoiles-double',
-    (s) => {
-      const todo = s.tickets.filter((t) => t.state === 'todo');
+    (s, tick) => {
+      // Des clients qui patientent encore: partis à peine la partie chargée, ils emportent leurs tickets.
+      const todo = s.tickets.filter(
+        (t) =>
+          t.state === 'todo' &&
+          s.clients.some((c) => c.id === t.client && c.until - tick > 15 * SIM_HZ),
+      );
       return (
+        s.tickets.find((t) => t.state === 'todo') === todo[0] &&
         s.carry[1] === null &&
         s.work[1] === null &&
         todo.length >= 2 &&

@@ -191,6 +191,7 @@ test('un client de bout en bout, au clavier: commande, plat, passe-plat, table',
     await act(host, (s) => s.tickets.length > 0);
     const ticket = (await state()).tickets[0];
     if (ticket === undefined) throw new Error('aucun ticket');
+    journal.log(`commande: ${ticket.dish}${ticket.plain ? ', sans garniture' : ''}`);
     await expect.poll(() => text(guest, 'cote')).toContain(String(ticket.id));
     expect(await text(host, 'cote')).toContain('Table 1');
     // Cuisine: le geste, la cuisson, l'assiette, la garniture s'il en faut une.
@@ -205,8 +206,11 @@ test('un client de bout en bout, au clavier: commande, plat, passe-plat, table',
     const facing = (await agreedAim(duo, cuisine))?.id ?? '';
     expect(aimed || (!cold && stoves.includes(facing)), `vise « ${facing} »`).toBe(true);
     await act(guest, (s) => mine(s)?.state !== 'todo');
+    journal.log('geste commencé');
     await act(guest, (s) => !['todo', 'gesture'].includes(mine(s)?.state ?? ''));
+    journal.log('geste fini');
     await act(guest, (s) => mine(s)?.state === 'plated');
+    journal.log('assiette dressée');
     if (!ticket.plain) {
       await go(null, 'brasserie-plan-2');
       await face(cuisine, 'brasserie-plan-2');
