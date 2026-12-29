@@ -247,7 +247,7 @@
         {
           "id": "visa-brasserie",
           "objective": "Fais le service du midi à la brasserie pour gagner le visa de Léonce (à deux, tabliers à prendre entre 12 h et 13 h).",
-          "doneText": "Léonce a tamponné les deux badges: un visa sur quatre.",
+          "doneText": "Léonce a tamponné vos badges : un visa sur quatre.",
           "target": {
             "villager": "leonce"
           },

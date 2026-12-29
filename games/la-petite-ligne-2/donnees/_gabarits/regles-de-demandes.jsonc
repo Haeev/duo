@@ -20,7 +20,9 @@
   "giveText": "Tiens, c'est pour toi.",
   "laterText": "Je m'en occupe.",
   // Réponse au second, quand les deux joueurs la remettent en même temps: rien ne lui est pris.
-  "givenText": "Ta moitié vient de m'apporter ce qu'il me fallait. Ce que tu as en poche reste à toi.",
+  "givenText": "Ta moitié vient de m'apporter ce qu'il me fallait.",
+  // Sa suite, dite seulement à qui a l'objet sur lui.
+  "keepText": "Ce que tu as en poche reste à toi.",
   // Pourquoi ces réglages (facultatif).
   "pourquoi": "Six jours sur dix, pour que la demande reste une surprise."
 }

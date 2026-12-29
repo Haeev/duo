@@ -55,6 +55,7 @@ export const SHOP_TEXTS = {
     'not-sold': 'Pas en rayon',
     locked: 'Pas encore pour toi',
     'out-of-stock': 'Plus en rayon',
+    'share-taken': 'Ta part du jour est prise, le reste est pour l’autre',
     'pockets-full': 'Poches pleines',
     'not-enough-money': 'Pas assez d’argent',
     'chest-not-allowed': 'Ça se paie de ta bourse',

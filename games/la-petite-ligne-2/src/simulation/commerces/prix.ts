@@ -213,13 +213,39 @@ export function restockPeriod(line: ShopSell, day: number): number {
   return day - ((day - 1) % every);
 }
 
+/** Clé, dans `sold` de la journée du commerce, de ce qu'un joueur a pris d'un article à parts. */
+export function shareKey(item: string, player: PlayerIndex): string {
+  return `${item}-j${String(player)}`;
+}
+
+/** Vendus depuis le dernier réassort sous cette clé (l'objet, ou la part d'un joueur). */
+function soldSince(look: ShopLook, shop: ShopDef, line: ShopSell, key: string): number {
+  const sold = look.world.places[look.world.common.place]?.shops?.[shop.id]?.sold[key];
+  return sold?.[0] === restockPeriod(line, look.world.common.day) ? sold[1] : 0;
+}
+
 /** Exemplaires encore en rayon (`Infinity`: sans limite). */
 export function stockLeft(look: ShopLook, shop: ShopDef, line: ShopSell): number {
   if (line.dailyStock === null) return Number.POSITIVE_INFINITY;
-  const state = look.world.places[look.world.common.place]?.shops?.[shop.id];
-  const sold = state?.sold[line.item];
-  const period = restockPeriod(line, look.world.common.day);
-  return sold?.[0] !== period ? line.dailyStock : Math.max(0, line.dailyStock - sold[1]);
+  return Math.max(0, line.dailyStock - soldSince(look, shop, line, line.item));
+}
+
+/** Ce que ce joueur peut encore prendre de sa part (`perPlayer`; `Infinity`: pas de part). */
+export function shareLeft(
+  look: ShopLook,
+  shop: ShopDef,
+  line: ShopSell,
+  player: PlayerIndex,
+): number {
+  if (line.perPlayer === undefined) return Number.POSITIVE_INFINITY;
+  const taken = soldSince(look, shop, line, shareKey(line.item, player));
+  return Math.max(0, line.perPlayer - taken);
+}
+
+/** Ce que l'on lit aujourd'hui dans un article de ce tronc (`pages`), `null` s'il n'a rien à lire. */
+export function pageOfDay(shop: ShopDef, day: number): string | null {
+  const pages = shop.unattended?.pages ?? [];
+  return pages[(day - 1) % Math.max(1, pages.length)] ?? null;
 }
 
 /** L'article (objet ou pièce de tenue) est débloqué pour ce joueur (fait d'histoire, amitié). */

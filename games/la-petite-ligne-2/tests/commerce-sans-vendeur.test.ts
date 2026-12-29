@@ -1,51 +1,23 @@
 // Commerce sans vendeur (`unattended`): une table, un prix, un tronc. Exemplaire factice ajouté par
 // le test, sans autre changement: il s'ouvre, vend, remercie par écrit, et ne parle à personne.
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import type { Content } from '../src/donnees/charger';
+import { Chronologie } from '../outils/analyse/chronologie';
+import { loadContent, type Content } from '../src/donnees/charger';
 import { shopModel } from '../src/interface/boutique/modele';
 import { aimOf } from '../src/simulation/briques/visee';
-import { shopDef, shopSays, shopSaysRefusal } from '../src/simulation/commerces/prix';
-import type { Sim } from '../src/simulation/noyau/pas';
-import { act, contentWith } from './aides-l3';
+import { isShopOpen } from '../src/simulation/habitants/lecture';
+import { pageOfDay, shopDef, shopSays, shopSaysRefusal } from '../src/simulation/commerces/prix';
+import { idleInput, type Intent } from '../src/simulation/noyau/entrees';
+import type { GameEvent } from '../src/simulation/noyau/evenements';
+import { step, type Sim } from '../src/simulation/noyau/pas';
+import { plan } from '../outils/nouveau';
+import { act } from './aides-l3';
+import { TRUNK, trunkFiles, type Json } from './aides-tronc';
 import { newSim } from './aides';
 import { put, SOUTH } from './aides-noyau';
 
-type Json = Record<string, unknown>;
-const TRUNK = {
-  schema: 1,
-  id: 'tronc-factice',
-  name: 'Dépôt factice',
-  unattended: {
-    label: 'Laisse ta pièce',
-    thanks: 'Merci pour la boîte.',
-    noMoney: 'Il en manque.',
-  },
-  hours: { from: 480, to: 1140 },
-  sells: [{ item: 'pomme', price: 60, dailyStock: 3 }],
-  buys: [],
-};
-
-function withTrunk(shop: Record<string, unknown> = {}): Content {
-  const sheet = Object.fromEntries(
-    Object.entries<unknown>({ ...TRUNK, ...shop }).filter(([, value]) => value !== undefined),
-  );
-  return contentWith((files) => {
-    files['lieux/essai-gare/commerces/tronc-factice.json'] = sheet;
-    files['commun/meubles/table-factice.json'] = {
-      schema: 1,
-      id: 'table-factice',
-      name: 'Table factice',
-      model: 'table',
-      series: null,
-      size: { w: 1, h: 1 },
-      solid: true,
-      placeable: false,
-      bricks: [{ brick: 'shop', shop: 'tronc-factice' }],
-    };
-    const map = files['lieux/essai-gare/carte.json'] as { objects: Json[] };
-    map.objects.push({ id: 'table', type: 'table-factice', x: 20, y: 30, rotation: 0 });
-  });
-}
+const withTrunk = (shop: Json = {}): Content => loadContent(trunkFiles(shop));
 
 function atTable(minutes = 600): Sim {
   const sim = newSim(withTrunk());
@@ -93,8 +65,86 @@ describe('commerce sans vendeur', () => {
     expect(model?.tiles.map((tile) => tile.name)).toHaveLength(1);
   });
 
-  it('suit ses heures', () => {
+  it('suit ses heures, pour l’achat comme pour une porte qui dépend de lui', () => {
     expect(aimOf(atTable(300), 0)?.refusal).toBe('shop-closed');
+    expect(isShopOpen(atTable(300), 'tronc-factice')).toBe(false);
+    expect(isShopOpen(atTable(600), 'tronc-factice')).toBe(true);
+  });
+
+  it('à deux: chacun a sa part, le premier arrivé ne prend pas celle de l’autre', () => {
+    const sim = atTable();
+    put(sim, 1, 21, 29.1, SOUTH);
+    for (const player of sim.world.players) player.money = 1000;
+    const buy = (count: number): Intent => ({
+      type: 'shop_buy',
+      shop: 'tronc-factice',
+      item: 'pomme',
+      count,
+      chest: false,
+    });
+    const refusals = (events: readonly GameEvent[]): string[] =>
+      events.flatMap((e) => (e.type === 'refused' ? [`${String(e.player)}:${e.reason}`] : []));
+    // Trois d'un coup: plus que sa part. Puis les deux au même pas, deux chacun: le tronc est vide.
+    expect(refusals(act(sim, 0, buy(3)))).toEqual(['0:share-taken']);
+    step(
+      sim,
+      [idleInput(sim.world.tick), idleInput(sim.world.tick)],
+      [
+        { player: 0, intent: buy(2) },
+        { player: 1, intent: buy(2) },
+      ],
+    );
+    expect(sim.world.players.map((p) => p.money)).toEqual([880, 880]);
+    expect(refusals(act(sim, 0, buy(1)))).toEqual(['0:out-of-stock']);
+    const model = shopModel(sim.content, sim.world, 1, { ...ui, tab: 'buy' });
+    expect(model?.detail).toMatchObject({ quantity: 0, blocked: 'out-of-stock' });
+    sim.world.common.day += 1;
+    expect(refusals(act(sim, 0, buy(1)))).toEqual([]);
+    expect(shopModel(sim.content, sim.world, 0, { ...ui, tab: 'buy' })?.detail?.max).toBe(1);
+  });
+
+  it('sac plein: rien n’est pris, ni payé', () => {
+    const sim = atTable();
+    const me = sim.world.players[0];
+    me.toolbar = me.toolbar.map(() => ({ item: 'journal', count: 1 }));
+    if (me.bag !== null) me.bag.slots = me.bag.slots.map(() => ({ item: 'journal', count: 1 }));
+    const model = shopModel(sim.content, sim.world, 0, ui);
+    expect(model?.detail).toMatchObject({ quantity: 0, blocked: 'pockets-full' });
+    const buy = {
+      type: 'shop_buy',
+      shop: 'tronc-factice',
+      item: 'pomme',
+      count: 1,
+      chest: false,
+    } as const;
+    expect(act(sim, 0, buy)).toContainEqual(
+      expect.objectContaining({ type: 'refused', reason: 'pockets-full' }),
+    );
+    expect(me.money).toBe(100);
+  });
+
+  it('le gabarit livré se charge tel quel, et l’analyse sait qu’on y achète dès le premier jour', () => {
+    const files = trunkFiles();
+    const dir = fileURLToPath(new URL('../donnees/_gabarits/', import.meta.url));
+    for (const file of plan(dir, 'commerce-sans-vendeur', 'tronc-du-gabarit', 'essai-gare'))
+      files[file.path] = file.value;
+    const content = loadContent(files);
+    const place = content.places['essai-gare'];
+    if (place === undefined) throw new Error('lieu absent');
+    expect(place.shops['tronc-du-gabarit']?.unattended?.principle).toMatch(/tronc/);
+    expect(
+      new Chronologie(content, 'saisons', 112)
+        .calculer()
+        .jourCommerce(place, 'tronc-du-gabarit', 1),
+    ).toBe(1);
+  });
+
+  it('une page à lire par jour, à tour de rôle', () => {
+    const shop = withTrunk({
+      unattended: { ...TRUNK.unattended, pages: ['Lundi.', 'Mardi.'] },
+    }).places['essai-gare']?.shops['tronc-factice'];
+    if (shop === undefined) throw new Error('commerce absent');
+    expect([1, 2, 3].map((day) => pageOfDay(shop, day))).toEqual(['Lundi.', 'Mardi.', 'Lundi.']);
   });
 
   it('le chargement refuse un tronc qui parle ou rachète, et un commerce que rien ne tient', () => {
@@ -102,5 +152,19 @@ describe('commerce sans vendeur', () => {
     expect(() => withTrunk({ buys: [{ item: 'pomme', price: 60 }] })).toThrow(/sans buys/);
     expect(() => withTrunk({ talk: { open: 'Voyons.', leave: 'Non.' } })).toThrow(/sans talk/);
     expect(() => withTrunk({ unattended: undefined })).toThrow(/ni `keeper`/);
+  });
+
+  it('le chargement refuse un comptoir ou un étal tenu (`held`) vers un tronc: personne ne le tient', () => {
+    const load = (brick: string, held?: boolean): Content => {
+      const files = trunkFiles();
+      const table = files['commun/meubles/table-factice.json'];
+      if (table === undefined) throw new Error('table absente');
+      table.bricks = [{ brick, shop: 'tronc-factice', ...(held === undefined ? {} : { held }) }];
+      return loadContent(files);
+    };
+    expect(() => load('shop', true)).toThrow(/objet table.*« tronc-factice ».*held/);
+    expect(() => load('browse', true)).toThrow(/objet table.*« tronc-factice ».*held/);
+    expect(() => load('shop', false)).not.toThrow();
+    expect(() => load('shop')).not.toThrow();
   });
 });
