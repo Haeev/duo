@@ -5,6 +5,7 @@
 import { readdir, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { compareVersions } from '@duo/paquet';
+import { isAbsent, sharedPatience, withRetries } from '../data/safe-write';
 import { readCurrentPointer } from './installer';
 import { bridgeCovers, checkManifest, type GameManifest } from './manifest';
 
@@ -37,19 +38,27 @@ export interface CatalogProblem {
 export interface Catalog {
   readonly games: readonly GameEntry[];
   readonly problems: readonly CatalogProblem[];
+  /** Jeux présents dont un fichier est tenu par un autre programme, à relire; `*`: on ne sait lesquels. */
+  readonly held: readonly string[];
 }
 
-async function isFile(file: string): Promise<boolean> {
+/** Patience devant un fichier tenu au lancement, commune à tous les jeux. */
+const SCAN_PATIENCE_MS = 5000;
+
+type Patience = () => number;
+
+async function isFile(file: string, patience: Patience): Promise<boolean> {
   try {
-    return (await stat(file)).isFile();
-  } catch {
-    return false;
+    return (await withRetries(() => stat(file), patience())).isFile();
+  } catch (error) {
+    if (isAbsent(error)) return false;
+    throw error;
   }
 }
 
-async function listFolders(dir: string): Promise<string[]> {
+async function listFolders(dir: string, patience: Patience): Promise<string[]> {
   try {
-    const entries = await readdir(dir, { withFileTypes: true });
+    const entries = await withRetries(() => readdir(dir, { withFileTypes: true }), patience());
     return entries
       .filter(
         (entry) =>
@@ -57,8 +66,9 @@ async function listFolders(dir: string): Promise<string[]> {
       )
       .map((entry) => entry.name)
       .sort();
-  } catch {
-    return [];
+  } catch (error) {
+    if (isAbsent(error)) return [];
+    throw error;
   }
 }
 
@@ -73,21 +83,22 @@ async function isDirectory(dir: string): Promise<boolean> {
 async function locate(
   root: GameRoot,
   folder: string,
+  patience: Patience,
 ): Promise<{ manifestFile: string; served: string } | null> {
   if (root.source === 'installed') {
     // Paquet installé (ADR 0010, point 5): `<id>/current.json` désigne `<id>/<version>/`.
-    const pointer = await readCurrentPointer(path.join(root.dir, folder));
+    const pointer = await readCurrentPointer(path.join(root.dir, folder), patience());
     if (pointer === null) return null;
     const served = path.join(root.dir, folder, pointer.version);
     const manifestFile = path.join(served, 'duo-game.json');
-    return (await isFile(manifestFile)) ? { manifestFile, served } : null;
+    return (await isFile(manifestFile, patience)) ? { manifestFile, served } : null;
   }
   const base = path.join(root.dir, folder);
   const dist = path.join(base, 'dist');
   const distManifest = path.join(dist, 'duo-game.json');
-  if (await isFile(distManifest)) return { manifestFile: distManifest, served: dist };
+  if (await isFile(distManifest, patience)) return { manifestFile: distManifest, served: dist };
   const manifestFile = path.join(base, 'duo-game.json');
-  if (!(await isFile(manifestFile))) return null;
+  if (!(await isFile(manifestFile, patience))) return null;
   return { manifestFile, served: (await isDirectory(dist)) ? dist : base };
 }
 
@@ -105,13 +116,15 @@ function insidePackage(relative: string): boolean {
 async function readEntry(
   root: GameRoot,
   folder: string,
+  patience: Patience,
 ): Promise<GameEntry | CatalogProblem | null> {
-  const located = await locate(root, folder);
+  const located = await locate(root, folder, patience);
   if (located === null) return null;
   const label = path.join(root.dir, folder);
+  const text = await withRetries(() => readFile(located.manifestFile, 'utf8'), patience());
   let raw: unknown;
   try {
-    raw = JSON.parse(await readFile(located.manifestFile, 'utf8'));
+    raw = JSON.parse(text);
   } catch {
     return { folder: label, problems: ['duo-game.json illisible (JSON invalide)'] };
   }
@@ -130,7 +143,7 @@ async function readEntry(
       problems: ['entry et thumbnail: chemins relatifs au paquet, sans « .. »'],
     };
   }
-  if (!(await isFile(path.join(located.served, ...manifest.entry.split('/'))))) {
+  if (!(await isFile(path.join(located.served, ...manifest.entry.split('/')), patience))) {
     return {
       folder: label,
       problems: [`page d'entrée absente: ${manifest.entry} (jeu construit ?)`],
@@ -149,14 +162,27 @@ async function readEntry(
  * l'emportent dans l'ordre donné; sinon la version la plus récente entre
  * l'installée et l'embarquée (ADR 0010, point 8), l'installée à égalité.
  */
-export async function scanGames(roots: readonly GameRoot[]): Promise<Catalog> {
+export async function scanGames(
+  roots: readonly GameRoot[],
+  patienceMs = SCAN_PATIENCE_MS,
+): Promise<Catalog> {
+  const patience = sharedPatience(patienceMs);
+  const held: string[] = [];
   const games = new Map<string, GameEntry>();
   const problems: CatalogProblem[] = [];
   for (const root of roots) {
-    for (const folder of await listFolders(root.dir)) {
+    const folders = await listFolders(root.dir, patience).catch(() => {
+      // Le dossier entier: rien ne dit quels jeux il contient.
+      held.push('*');
+      return [];
+    });
+    for (const folder of folders) {
       const known = games.get(folder);
       if (known !== undefined && (known.source === 'extra' || known.source === 'dev')) continue;
-      const entry = await readEntry(root, folder);
+      const entry = await readEntry(root, folder, patience).catch(() => {
+        held.push(folder);
+        return null;
+      });
       if (entry === null) continue;
       if (!('manifest' in entry)) {
         problems.push(entry);
@@ -170,5 +196,5 @@ export async function scanGames(roots: readonly GameRoot[]): Promise<Catalog> {
       }
     }
   }
-  return { games: [...games.values()], problems };
+  return { games: [...games.values()], problems, held };
 }

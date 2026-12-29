@@ -8,6 +8,19 @@ import path from 'node:path';
 import * as v from 'valibot';
 
 const TRANSIENT_CODES = new Set(['EPERM', 'EBUSY', 'EACCES']);
+/** Erreurs que l'attente ne lève pas; toute autre peut n'être que passagère (disque réseau, réveil). */
+const LASTING_CODES = new Set([
+  'ENOENT',
+  'ENOTDIR',
+  'EISDIR',
+  'EEXIST',
+  'ENAMETOOLONG',
+  'EINVAL',
+  'ENOSPC',
+  'EDQUOT',
+  'EROFS',
+  'ESTALL',
+]);
 const RETRY_WINDOW_MS = 1000;
 const RETRY_STEP_MS = 50;
 
@@ -21,6 +34,12 @@ export function errorCode(error: unknown): string | undefined {
   return undefined;
 }
 
+/** Rien à cet endroit: toute autre erreur laisse croire que le fichier est là. */
+export function isAbsent(error: unknown): boolean {
+  const code = errorCode(error);
+  return code === 'ENOENT' || code === 'ENOTDIR' || code === 'EISDIR';
+}
+
 async function delay(ms: number): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve, ms));
 }
@@ -29,18 +48,25 @@ export async function withRetries<T>(
   operation: () => Promise<T>,
   patienceMs = RETRY_WINDOW_MS,
 ): Promise<T> {
-  const deadline = Date.now() + patienceMs;
+  // Horloge du processus: celle du système peut être remise à l'heure pendant l'attente.
+  const deadline = performance.now() + patienceMs;
   for (;;) {
     try {
       return await operation();
     } catch (error) {
       const code = errorCode(error);
-      if (code === undefined || !TRANSIENT_CODES.has(code) || Date.now() >= deadline) {
+      if (code === undefined || LASTING_CODES.has(code) || performance.now() >= deadline) {
         throw error;
       }
       await delay(RETRY_STEP_MS);
     }
   }
+}
+
+/** Attente commune à plusieurs lectures: rend ce qu'il en reste. */
+export function sharedPatience(ms: number): () => number {
+  const deadline = performance.now() + ms;
+  return () => Math.max(0, deadline - performance.now());
 }
 
 function enqueue<T>(file: string, task: () => Promise<T>): Promise<T> {

@@ -134,6 +134,13 @@ export class NetworkLiaison implements Liaison {
   private peer: PeerInfo | null = null;
   private partnerLink: 'connected' | 'unstable' | 'lost' | null = null;
   private lastPeerInstance: string | null = null;
+  /** Partie arrêtée ici pendant une coupure: elle ne se relance pas si l'hôte la redit. */
+  private stoppedHere: { readonly matchId: string; readonly reason: StopReason } | null = null;
+  /** Salon quitté pendant une coupure, que l'hôte croit encore partagé. */
+  private leftHere = false;
+  private goneTold = false;
+  /** Arrêt demandé à l'hôte, sans réponse encore. */
+  private stopAsked: string | null = null;
   private own: HostSession = EMPTY_SESSION;
   private peerSession: HostSession | null = null;
   private linkDown = false;
@@ -310,10 +317,12 @@ export class NetworkLiaison implements Liaison {
     if (salon === undefined || salon === null || salon.guestJoined || this.peer === null) return;
     // Deux salons ouverts: rejoindre celui de l'autre ferme le sien (UX 2.3).
     if (this.own.salon !== null) this.applyOwn({ type: 'close' });
+    this.leftHere = false;
     this.sendIntent({ type: 'join' });
   }
 
   leaveSalon(): void {
+    if (this.leaveAlone('stopped')) return;
     if (this.joinedPeer()) this.sendIntent({ type: 'leave' });
   }
 
@@ -344,6 +353,12 @@ export class NetworkLiaison implements Liaison {
   }
 
   stopMatch(reason: StopReason, summary?: EndSummary): void {
+    const guest = this.own.salon === null && this.own.match === null;
+    const byPlayer = reason === 'stopped' || reason === 'disconnect-stop';
+    if (guest && byPlayer) {
+      if (this.leaveAlone('disconnect-stop')) return;
+      this.stopAsked = this.peerSession?.match?.matchId ?? null;
+    }
     this.route({ type: 'stop', seat: 'host', reason, summary }, { type: 'stop', reason });
   }
 
@@ -383,6 +398,53 @@ export class NetworkLiaison implements Liaison {
 
   private joinedPeer(): boolean {
     return this.peerSession?.salon?.guestJoined === true;
+  }
+
+  /**
+   * Invité, lien coupé: arrêter la partie ou quitter le salon se décide ici, sans attendre un hôte qui
+   * ne répondra peut-être jamais (reseau.md, 10.3). Faux si l'hôte est là pour répondre.
+   */
+  private leaveAlone(reason: StopReason): boolean {
+    const session = this.peerSession;
+    if (!this.linkDown || session === null || !this.joinedPeer()) return false;
+    const { match } = session;
+    if (match !== null) {
+      this.stoppedHere = { matchId: match.matchId, reason };
+      // D'abord la fin, que l'écran et l'historique lisent dans le salon; la sortie ensuite.
+      this.peerSession = this.reduced(session, { type: 'stop', seat: 'guest', reason });
+      this.emitSessions();
+    }
+    this.leftHere = true;
+    this.goneTold = false;
+    this.stopAsked = null;
+    this.peerSession = this.reduced(this.peerSession ?? session, { type: 'leave' });
+    this.emitSessions();
+    return true;
+  }
+
+  private reduced(session: HostSession, input: SessionInput): HostSession {
+    return reduceSession(session, input, this.now(), this.tools);
+  }
+
+  /** L'hôte se croit encore en partie ou au salon avec ce joueur, parti pendant la coupure. */
+  private withoutMe(session: HostSession): HostSession {
+    const stopped = this.stoppedHere;
+    const playing = stopped !== null && session.match?.matchId === stopped.matchId;
+    if (!playing) this.stoppedHere = null;
+    if (!this.leftHere) return session;
+    if (session.salon?.guestJoined !== true) {
+      this.leftHere = false;
+      return session;
+    }
+    if (!this.goneTold) {
+      this.goneTold = true;
+      if (playing) this.sendIntent({ type: 'stop', reason: stopped.reason });
+      this.sendIntent({ type: 'leave' });
+    }
+    const ended = playing
+      ? this.reduced(session, { type: 'stop', seat: 'guest', reason: stopped.reason })
+      : session;
+    return this.reduced(ended, { type: 'leave' });
   }
 
   /** Intention de cette machine: appliquée ici si elle héberge, envoyée à l'hôte sinon. */
@@ -502,7 +564,10 @@ export class NetworkLiaison implements Liaison {
         this.emit({ type: 'link', up: true });
       }
       // Liaison neuve ou revenue: l'autre reçoit l'état complet de mon salon.
-      if (!wasConnected) this.sendOwnSession();
+      if (!wasConnected) {
+        this.goneTold = false;
+        this.sendOwnSession();
+      }
     }
     this.emitQuality();
     this.emitSessions();
@@ -516,6 +581,9 @@ export class NetworkLiaison implements Liaison {
       this.options.journal.write('warn', 'reseau', 'liaison-perdue', { inSession: true });
       this.applyOwn({ type: 'link', up: false });
       this.emit({ type: 'link', up: false });
+      // Arrêt demandé juste avant que la coupure ne se voie: l'hôte ne l'a pas confirmé.
+      if (this.stopAsked !== null && this.stopAsked === this.peerSession?.match?.matchId)
+        this.leaveAlone('disconnect-stop');
       return;
     }
     // Hors séance (salon ouvert sans invité): absence après le délai du repos.
@@ -558,7 +626,9 @@ export class NetworkLiaison implements Liaison {
         this.options.journal.write('warn', 'reseau', 'salon-invalide');
         return;
       }
-      this.peerSession = this.peerToLocal(parsed.output.session, parsed.output.sentAt);
+      this.peerSession = this.withoutMe(
+        this.peerToLocal(parsed.output.session, parsed.output.sentAt),
+      );
       this.emitSessions();
       return;
     }
@@ -624,10 +694,12 @@ export class NetworkLiaison implements Liaison {
   }
 
   private updateActive(): void {
+    // Parti d'un salon dont l'hôte ne répond plus: rien ici ne l'attend.
+    const waiting = !(this.linkDown && this.leftHere);
     const active =
       this.own.salon !== null ||
       this.own.match !== null ||
-      (this.peerSession?.salon ?? null) !== null ||
+      (waiting && (this.peerSession?.salon ?? null) !== null) ||
       (this.peerSession?.match ?? null) !== null;
     const playing = this.own.match !== null || (this.peerSession?.match ?? null) !== null;
     if (active === this.active && playing === this.playing) return;

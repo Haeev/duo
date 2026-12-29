@@ -55,6 +55,10 @@ export interface UpdaterDeps {
   readonly isIdle: () => boolean;
   /** Adresses de paquets admises (https seulement dans les versions publiées). */
   readonly allowUrl: (url: string) => boolean;
+  /** Jeu présent mais dont un fichier est tenu: le retélécharger ne servirait à rien. */
+  readonly isHeld?: (id: string) => boolean;
+  /** L'installateur a trouvé ce jeu déjà là: la bibliothèque ne le montrait peut-être pas. */
+  readonly onPresent?: (id: string) => Promise<void> | void;
   readonly onInstalled: (outcome: Extract<InstallOutcome, { ok: true }>) => Promise<void> | void;
   readonly journal: Journal;
   readonly retryDelaysMs?: readonly number[];
@@ -247,6 +251,7 @@ export class GameUpdater {
       const current = this.deps.effectiveVersion(entry.id);
       const newer = current === null || compareVersions(entry.version, current) > 0;
       // Version que cette application ne sait pas faire tourner: indisponible (M-13), pas téléchargée.
+      if (this.deps.isHeld?.(entry.id) === true) return false;
       return newer && bridgeCovers(entry.manifeste.sdk) && this.deps.allowUrl(entry.url);
     });
     for (const [id, status] of this.statuses) {
@@ -313,6 +318,7 @@ export class GameUpdater {
         await this.deps.onInstalled(outcome);
         this.setStatus(entry.id, { kind: 'done', version: entry.version });
       } else if (outcome.reason === 'not-newer') {
+        await this.deps.onPresent?.(entry.id);
         this.setStatus(entry.id, null);
       } else {
         this.setStatus(entry.id, {

@@ -609,6 +609,7 @@ export function createLiaison(options: LiaisonOptions): Liaison {
     setActive: (active, playing = false) => {
       externalPlaying = playing;
       session.setExternalActive(active);
+      if (!playing) links.matchOver();
     },
     updateProfile: (next) => {
       profile = next;

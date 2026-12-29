@@ -21,7 +21,7 @@ import {
   type PackageProblem,
   type TrustedKey,
 } from '@duo/paquet';
-import { writeFileSafe } from '../data/safe-write';
+import { isAbsent, withRetries, writeFileSafe } from '../data/safe-write';
 import { bridgeCovers, checkManifest } from './manifest';
 
 export const CURRENT_FILE = 'current.json';
@@ -36,14 +36,22 @@ export type CurrentPointer = v.InferOutput<typeof CurrentPointerSchema>;
 
 /**
  * Pointeur d'un jeu installé, `null` s'il est absent ou illisible. Sans copie de
- * secours: elle désignerait une version déjà supprimée.
+ * secours: elle désignerait une version déjà supprimée. Fichier tenu au-delà de la patience: l'erreur
+ * remonte, car le jeu est là.
  */
-export async function readCurrentPointer(gameDir: string): Promise<CurrentPointer | null> {
+export async function readCurrentPointer(
+  gameDir: string,
+  patienceMs?: number,
+): Promise<CurrentPointer | null> {
+  let text: string;
   try {
-    const parsed = v.safeParse(
-      CurrentPointerSchema,
-      JSON.parse(await readFile(path.join(gameDir, CURRENT_FILE), 'utf8')),
-    );
+    text = await withRetries(() => readFile(path.join(gameDir, CURRENT_FILE), 'utf8'), patienceMs);
+  } catch (error) {
+    if (isAbsent(error)) return null;
+    throw error;
+  }
+  try {
+    const parsed = v.safeParse(CurrentPointerSchema, JSON.parse(text));
     return parsed.success ? parsed.output : null;
   } catch {
     return null;
@@ -68,6 +76,7 @@ export type InstallOutcome =
   | {
       readonly ok: false;
       readonly reason: 'not-newer';
+      readonly id: string;
       readonly name: string;
       readonly version: string;
     }
@@ -140,8 +149,13 @@ export class GameInstaller {
     if (!bridgeCovers(manifest.sdk)) {
       return { ok: false, reason: 'unsupported', name: manifest.name, sdk: manifest.sdk };
     }
-    const installed =
-      (await readCurrentPointer(path.join(this.deps.gamesDir, id)))?.version ?? null;
+    let installed: string | null;
+    try {
+      installed = (await readCurrentPointer(path.join(this.deps.gamesDir, id)))?.version ?? null;
+    } catch (error) {
+      // Tenu, il désigne peut-être une version plus récente: rien ne s'écrit par-dessus.
+      return { ok: false, reason: 'io', detail: message(error) };
+    }
     const known = this.deps.effectiveVersion(id);
     const previous =
       installed === null
@@ -150,7 +164,7 @@ export class GameInstaller {
           ? installed
           : known;
     if (previous !== null && compareVersions(version, previous) <= 0) {
-      return { ok: false, reason: 'not-newer', name: manifest.name, version: previous };
+      return { ok: false, reason: 'not-newer', id, name: manifest.name, version: previous };
     }
 
     const gameDir = path.join(this.deps.gamesDir, id);

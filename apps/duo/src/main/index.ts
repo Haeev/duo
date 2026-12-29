@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {
   BaseWindow,
+  BrowserWindow,
   Menu,
   app,
   crashReporter,
@@ -27,7 +28,9 @@ import { GameStorageFiles } from './data/game-storage';
 import { LocalHistory } from './data/local-history';
 import { LocalSaves } from './data/local-saves';
 import { SCORE_RULES } from './data/score';
-import { MachineStore } from './data/store';
+import { within } from './data/safe-write';
+import { MachineStore, START_LIMIT_MS } from './data/store';
+import { GameShelf } from './games/shelf';
 import { scanGames, type Catalog, type GameEntry, type GameRoot } from './games/catalog';
 import { GameInstaller, type InstallOutcome } from './games/installer';
 import { trustedKeys } from './games/trusted-keys';
@@ -43,7 +46,7 @@ import { Platform } from './platform';
 import { APP_ORIGIN, handleAppProtocol, handleGameProtocol, registerSchemes } from './protocols';
 import { hardenSession } from './security';
 import { AppVersionChecker, REPOSITORY_URL, VERSION_FILE_URL } from './versions';
-import { startSafely } from './startup';
+import { StartupSign, startSafely, type StartupExits } from './startup';
 import { AppWindow } from './window';
 
 const APP_USER_MODEL_ID = 'io.github.haeev.duo';
@@ -55,13 +58,28 @@ if (options.dataDir !== null) {
 }
 app.setAppUserModelId(APP_USER_MODEL_ID);
 
+/** Ce que fait un second double-clic: montrer l'attente, puis la fenêtre dès qu'elle existe. */
+let openWindow: () => void = () => undefined;
+/** Avant, la fenêtre d'attente peut se fermer seule sans que Duo s'arrête. */
+let windowShown = false;
+
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
   registerSchemes();
   crashReporter.start({ uploadToServer: false });
-  void app.whenReady().then(() =>
-    startSafely(start, {
+  app.on('second-instance', () => {
+    openWindow();
+  });
+  app.on('window-all-closed', () => {
+    if (windowShown && !isMac) app.quit();
+  });
+  void app.whenReady().then(() => {
+    const sign = new StartupSign(showWaiting);
+    openWindow = () => {
+      sign.show();
+    };
+    const exits: StartupExits = {
       journal: async (message) => {
         const journal = createJournal(
           path.join(app.getPath('userData'), 'logs'),
@@ -75,11 +93,45 @@ if (!app.requestSingleInstanceLock()) {
         if (DUO_TEST) process.stderr.write(`${title}\n${body}\n`);
         else dialog.showErrorBox(title, body);
       },
-      leave: () => {
+      leave: (stuck) => {
+        // Une lecture que le système ne rend jamais bloquerait la sortie ordinaire, verrou gardé.
+        if (stuck) process.kill(process.pid, 'SIGKILL');
         app.exit(1);
       },
-    }),
-  );
+    };
+    return startSafely(
+      () =>
+        start(() => {
+          sign.end();
+        }),
+      exits,
+      sign,
+    );
+  });
+}
+
+/** Petite fenêtre du lancement, sans la page de Duo: ses fichiers ne sont pas encore lus. */
+function showWaiting(text: string): () => void {
+  const waiting = new BrowserWindow({
+    width: 460,
+    height: 150,
+    useContentSize: true,
+    resizable: false,
+    minimizable: false,
+    maximizable: false,
+    fullscreenable: false,
+    autoHideMenuBar: true,
+    title: 'Duo',
+    webPreferences: { sandbox: true, contextIsolation: true, javascript: false },
+  });
+  const page = `<!doctype html><html lang="fr"><meta charset="utf-8"><title>Duo</title>
+<style>body{margin:0;height:100vh;display:grid;place-items:center;padding:0 24px;box-sizing:border-box;
+font:16px system-ui,sans-serif;text-align:center;background:#1b1d2a;color:#fff}</style>
+<p role="status">${text}</p></html>`;
+  void waiting.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(page)}`);
+  return () => {
+    if (!waiting.isDestroyed()) waiting.destroy();
+  };
 }
 
 const isMac = process.platform === 'darwin';
@@ -183,7 +235,7 @@ async function handle(
   }
 }
 
-async function start(): Promise<void> {
+async function start(shown: () => void): Promise<void> {
   const userData = app.getPath('userData');
   const journal = createJournal(path.join(userData, 'logs'), systemSanitizer());
   journal.write('info', 'app', 'starting', {
@@ -197,10 +249,13 @@ async function start(): Promise<void> {
 
   Menu.setApplicationMenu(isMac ? buildApplicationMenu() : null);
 
-  const notebook = await createNotebookStore({
-    ...notebookRoot(),
-    settingsFile: path.join(userData, 'carnet-de-seance.json'),
-  });
+  const notebook = await within(
+    createNotebookStore({
+      ...notebookRoot(),
+      settingsFile: path.join(userData, 'carnet-de-seance.json'),
+    }),
+    START_LIMIT_MS,
+  );
   const notebookDetails = (): Record<string, unknown> => ({
     duo: app.getVersion(),
     electron: process.versions.electron,
@@ -236,7 +291,13 @@ async function start(): Promise<void> {
     gameRootById = new Map(scanned.games.map((game) => [game.manifest.id, game.root]));
     return scanned;
   };
-  const catalog = await loadCatalog();
+  const shelf: GameShelf = new GameShelf({
+    scan: loadCatalog,
+    show: (read) => platform.setGames(read.games),
+    idle: () => platform.canUpdate(),
+    journal,
+  });
+  const catalog = await shelf.read();
 
   const defaultSession = session.defaultSession;
   const gameSession = session.fromPartition(GAME_PARTITION);
@@ -279,9 +340,14 @@ async function start(): Promise<void> {
     trustedKeys: trustedKeys(),
     effectiveVersion: (id) => platform.gameVersion(id),
   });
+  /** Déjà installé, et pourtant absent de la bibliothèque: ses fichiers n'ont pas pu se lire. */
+  const showPresent = async (id: string): Promise<void> => {
+    if (platform.gameVersion(id) === null) await shelf.refresh();
+  };
   /** Installation réussie: catalogue relu (Duo est au repos), puis bibliothèque publiée. */
   const afterInstall = async (outcome: InstallOutcome): Promise<void> => {
-    if (outcome.ok) await platform.setGames((await loadCatalog()).games);
+    if (outcome.ok) await shelf.refresh();
+    else if (outcome.reason === 'not-newer') await showPresent(outcome.id);
   };
   const pickPackage = async (): Promise<string | null> => {
     // Version de test: fichier désigné par l'essai, sans boîte de dialogue.
@@ -325,6 +391,8 @@ async function start(): Promise<void> {
           install: (request) => installer.install(request),
           effectiveVersion: (id) => platform.gameVersion(id),
           isIdle: () => platform.canUpdate(),
+          isHeld: (id) => shelf.isHeld(id),
+          onPresent: showPresent,
           allowUrl: allowPackageUrl,
           onStatus: (snapshot) => {
             platform.setUpdates(snapshot);
@@ -506,16 +574,13 @@ async function start(): Promise<void> {
 
   let gameHost: GameHost;
   createWindow();
+  openWindow = createWindow;
+  windowShown = true;
+  shown();
   await platform.startLiaisonIfAllowed();
 
-  app.on('second-instance', () => {
-    createWindow();
-  });
   app.on('activate', () => {
     createWindow();
-  });
-  app.on('window-all-closed', () => {
-    if (!isMac) app.quit();
   });
   let shutdownDone = false;
   app.on('before-quit', (event) => {
@@ -523,6 +588,7 @@ async function start(): Promise<void> {
     event.preventDefault();
     // ⌘Q pendant une partie: même confirmation que la fermeture de la fenêtre (M-15).
     if (platform.interceptClose('quit')) return;
+    shelf.stop();
     updater?.stop();
     versionChecker?.stop();
     void platform.shutdown().finally(() => {
@@ -540,6 +606,7 @@ async function start(): Promise<void> {
     // Au salon ou à la bibliothèque, rien ne retient le système.
     if (platform.busy) event?.preventDefault();
     journal.write('info', 'app', 'system-ending');
+    shelf.stop();
     updater?.stop();
     versionChecker?.stop();
     void platform.systemShutdown().finally(() => {
