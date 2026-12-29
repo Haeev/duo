@@ -541,6 +541,14 @@ function checkPlace(content: Content, place: PlaceContent, problems: string[]): 
     for (const brick of prop.bricks) {
       if (brick.brick === 'shop' && !(brick.shop in place.shops))
         problems.push(`${where}: commerce inconnu « ${brick.shop} » dans ce lieu`);
+      if (
+        (brick.brick === 'shop' || brick.brick === 'browse') &&
+        brick.held === true &&
+        place.shops[brick.shop]?.unattended !== undefined
+      )
+        problems.push(
+          `${where}: « ${brick.shop} » est un tronc, personne ne le tient: retirer \`held\` de sa brique`,
+        );
     }
     if (o.resource !== undefined) checkOwnResource(content, o.resource, prop, where, problems);
     if (o.shop !== undefined && !(o.shop in place.shops))

@@ -10,7 +10,20 @@
   "solid": true,
   "placeable": false,
   "series": null,
-  "bricks": [],
+  "bricks": [
+    {
+      "brick": "read",
+      "verb": "Sentir",
+      "title": "Pot de fleurs",
+      "rotation": "day",
+      "texts": [
+        "Ça sent la terre mouillée, et un peu le géranium.",
+        "Une abeille est là avant toi. Elle ne se pousse pas.",
+        "Quelqu'un l'a arrosé ce matin: la soucoupe est encore pleine.",
+        "Un bouton s'ouvre. Demain, il sera rouge."
+      ]
+    }
+  ],
   "placement": {
     "family": "exterieur"
   }

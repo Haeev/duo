@@ -70,10 +70,10 @@ Le client exige qu'Hautefonte « se ressente » comme une métropole. L'arbitrag
    - interdits: tirage aléatoire local, dépendance au rythme d'images (la position est calculée de l'heure, jamais intégrée sur `dt`), apparition décidée par la caméra.
 4. **Ce qui reste un vrai habitant simulé**, tenu par l'hôte et transmis (32 au plus): les 20 habitants complets et les figures (A11, `decisions-cahier-0.5.md` l.171 à 178), et **tout personnage que le jeu doit retrouver d'une minute à l'autre**: cible de filature (`hautefonte/10` l.79), personnage d'une étape, quiconque s'arrête pour un joueur, se souvient ou change d'état. Les clients des mini-jeux (Midi pile, la Vitrine) sont des entités du mini-jeu tenues par l'hôte (`faisabilite-chapitres-2-3.md` 3.4), dessinées par la même `InstancedMesh` à partir de leur état. Un passant de foule peut répondre une réplique « par-dessus l'épaule » (`hautefonte/10` l.76): l'action vise son identifiant, l'hôte vérifie la distance sur la position de base et choisit la ligne par hachage et par les faits de l'histoire (« la ville apprend votre nom », l.78); rien n'est écrit dans l'état. Règle de promotion: un besoin de design qui demande qu'un passant s'arrête, suive ou soit suivi en fait une figure.
 5. **Comment la foule évite joueurs, habitants et portes**:
-   - **joueurs et habitants**: pas de côté latéral, calculé à l'image dans le rendu à partir des positions affichées des joueurs et des habitants proches, lissé, borné par la largeur libre du couloir; jamais de ralentissement (il décalerait l'horaire). La simulation ne lit jamais ce décalage. Un passant ne bloque jamais personne (aucune case d'obstacle).
+   - **joueurs et habitants**: pas de côté latéral, calculé à l'image dans le rendu à partir des positions affichées des joueurs et des habitants proches, lissé, borné par la largeur libre du couloir; jamais de ralentissement (il décalerait l'horaire). La simulation ne lit jamais ce décalage. Un passant ne bloque jamais personne (aucune case d'obstacle). Fiacres et charrettes: voir l'amendement du 2026-12-29 (proposé), qui les fait céder.
    - **« Pardon ! »** (couper un flux en courant ralentit 0,5 s, `hautefonte/10` l.77): si le game-designer le garde, l'hôte le calcule sur les positions de base (pures, donc les mêmes chez l'invité, qui le prédit comme le reste de son geste, ADR 0020).
    - **portes**: les couloirs se tracent dans le plan et le contrôle les valide: axe à plus de 1,0 m de toute porte et de tout objet d'action, sauf le bout qui y entre; largeur libre de 2,5 m au moins (place pour le pas de côté); les groupes d'attente (file à l'arrêt, terrasse) ne se posent que dans des aires déclarées, hors des seuils (`doorstep` 0,6 m des habitants, `reglages.ts` l.105). Une règle `pnpm coherence` de plus: « foule devant une porte ».
-6. **Trafic: option i.** Tram, rames de banlieue et tout véhicule plus grand qu'une personne: pose calculée de l'heure par le code des trains (`poseOnTrack`, `trainMoment`), cases bloquantes, dégagement du joueur, annonce par `minutesToTrain`. Un « service » de ligne (intervalle par tranche horaire, arrêts, temps d'arrêt, vitesse dans les rues jouées de 6 à 8 m/s, `hautefonte/10` l.200) se déplie en départs virtuels, pour ne pas écrire un événement de calendrier par passage. Le tram ne cède pas: il sonne avant d'entrer dans la vue et sa marge avant grandit (déjà 3 m). Vélos, livreurs à pied, porteurs: des passants de la foule. Rien de plus grand qu'une personne ne circule sans bloquer, sinon il traverserait un joueur.
+6. **Trafic: option i pour ce qui a un horaire** (tram, rames); pour les fiacres et les charrettes, l'option ii est proposée par l'amendement du 2026-12-29, et rien ne roule avant son accord. Tram et rames de banlieue: pose calculée de l'heure par le code des trains (`poseOnTrack`, `trainMoment`), cases bloquantes, dégagement du joueur, annonce par `minutesToTrain`. Un « service » de ligne (intervalle par tranche horaire, arrêts, temps d'arrêt, vitesse dans les rues jouées de 6 à 8 m/s, `hautefonte/10` l.200) se déplie en départs virtuels, pour ne pas écrire un événement de calendrier par passage. Le tram ne cède pas: il sonne avant d'entrer dans la vue et sa marge avant grandit (déjà 3 m). Vélos, livreurs à pied, porteurs: des passants de la foule. Rien de plus grand qu'une personne ne circule sans bloquer, sinon il traverserait un joueur.
 7. **Densité par zone et par heure, en données** (gabarit, aucun changement du moteur pour une ville de plus):
    - **dans le plan** (source, ADR 0024): `donnees-src/lieux/<lieu>/plan/dehors/foule.json`: couloirs (suite de nœuds du graphe, largeur, capacité, raison de chaque bout), aires d'attente et groupes de fond, chacun avec son `pourquoi`. `pnpm lieu` les fabrique dans `carte.json`.
    - **dans le lieu**: `donnees/lieux/<lieu>/foule.json`: par zone du plan (`zones.json`), des repères horaires de densité de 0 à 1 interpolés comme les repères de lumière (`lightKeys`, `src/rendu/reglages.ts` l.201 à 265), la part de silhouettes et d'accessoires (parapluies par temps de pluie), le plafond d'instances affichées.
@@ -101,7 +101,7 @@ Zoom de jeu de 18 m, vue la plus chargée (place de la Gare à 12 h 15), défini
 
 ## Conséquences
 
-- La foule ne coûte rien au réseau ni à l'hôte, et se recalcule d'un coup après une nuit sautée, un chargement ou une reconnexion.
+- La foule ne coûte rien au réseau ni à l'hôte (les fiacres, si l'amendement est accepté, coûtent un peu aux deux), et se recalcule d'un coup après une nuit sautée, un chargement ou une reconnexion.
 - Toute la vie « en plus » d'une ville est une donnée: une ville nouvelle (ou une fête à Aubrune) ajoute des couloirs dans son plan et des densités dans son dossier, sans code.
 - Le passant n'a pas de mémoire: aucun design ne peut s'appuyer sur un passant identifié dans la durée sans le promouvoir en figure.
 - Le tram n'attend pas: l'horaire est fiable pour le jeu (« être au bon endroit à la bonne minute », `hautefonte/10` l.107), au prix d'un tram qui écarte au lieu de céder.
@@ -139,33 +139,121 @@ Taille: S (moins de 2 jours), M (une semaine), L (plusieurs semaines). Rang: sen
 
 - Le tram qui ne cède pas: il sonne et il faut s'écarter, comme le train d'Aubrune, au lieu de freiner pour les joueurs. Recommandation: accepter; l'horaire exact et sans réseau vaut plus que le freinage, et le dossier en fait déjà une règle de ville (« traverser derrière lui coûte quelques secondes »).
 
-## Amendement proposé du 2026-12-29: les voitures cèdent, le tram non
+## Amendement proposé du 2026-12-29: les voitures cèdent, le tram non (troisième écriture)
 
-Statut: proposé, à relire par la session maître avant tout code livré. Il ne change que la décision 6 (trafic), pour les fiacres et les charrettes d'Hautefonte.
+Statut: **proposé**, réécrit après la relecture du 2026-12-29 (constats PI, PJ, PK), puis corrigé par le simulateur. Principe accepté par la session maître (l'hôte tient la place, la foule attend); une seconde relecture précède tout code du jeu. Il concerne les fiacres et les charrettes; le tram et les rames gardent la décision 6.
 
-**Ce qui ne change pas.** Le tram et les rames suivent leur horaire, bloquent leurs cases et n'attendent personne. Rien n'est sauvegardé ni transmis.
+**Ce qui change par rapport au texte relu: il n'y a plus de retard.** Le texte précédent calculait la place d'une voiture de l'heure, puis la corrigeait d'un retard. Presque tous les défauts relevés venaient de là (voiture figée, saut au repos, demi-tour de ville entre deux instantanés, bond quand l'heure file, minuit). Personne ne lit l'horaire d'un fiacre: l'hôte garde donc simplement **la place de chaque voiture sur son tour**, et l'envoie.
 
-**Ce qui change.** Un fiacre ou une charrette s'arrête devant un joueur, un habitant ou un passant qui traverse, et devant le véhicule qui le précède. Il ne pousse, ne blesse et ne traverse personne.
+**Ce qui est remplacé, pour ces véhicules seulement.**
 
-1. **Sa place est sa place prévue, moins un retard.** La place prévue est une fonction pure de l'heure. Le retard grandit tant que la voie est prise, puis se résorbe: 25 % d'allure en plus en route, un arrêt écourté (5 s au moins).
-2. **Les passants se prévoient, les joueurs non.** La marche d'un passant se calcule de l'heure: au bord d'un passage, le véhicule ne s'engage que s'il peut le franchir d'un trait. Devant un joueur, il s'arrête où il est.
-3. **Les deux machines décident aux mêmes pas**, un sur six (cinq fois par seconde), d'après la position des joueurs confirmée à ce pas-là. Le retard est intégré sur les pas de l'hôte, jamais sur les images: c'est la seule exception à la règle « jamais intégré », et elle s'arrête aux véhicules.
-4. **Un véhicule arrêté bloque ses cases**, comme la draisine (une ligne dans `noyau/obstacles.ts`); en marche, il ne bloque pas, puisqu'il s'arrête avant de toucher.
-5. **Il ne naît ni ne disparaît.** Hors service, il est à l'arrêt à sa place, visible; il en part et il y revient quand son tour y passe.
-6. **L'heure figée** (scène d'histoire) ne le fige pas en pleine rue: il va jusqu'à son prochain arrêt et y attend. Il ne retient jamais l'horloge.
+| Où, dans cet ADR | Ce qui était écrit | Devient |
+|---|---|---|
+| Décision 3, « interdits » | position calculée de l'heure, jamais intégrée | la place est intégrée par l'hôte, à chaque pas de simulation, jamais à l'image; l'invité la reçoit |
+| Décision 5 | rien ne s'arrête pour un joueur; un passant ne ralentit jamais | la voiture s'arrête pour un joueur; à l'affichage, un passant attend au bord qu'une voiture engagée passe, comme il le fait déjà pour un tram |
+| Décision 6 | option i, cases bloquantes, le joueur est écarté sans arrêt | option ii: la voiture cède, un rectangle mobile remplace les cases |
+| Conséquences | rien au réseau ni à l'hôte | vrai de la foule; chiffres des voitures aux points 3 et 12 |
+| Budget, ligne « Trafic » | 8 appels, tram et quatre véhicules | tram inchangé; voitures: point 13 |
 
-**Limites connues**, mesurées sur le plan d'Hautefonte et sa vraie foule, un joueur traînant sans arrêt sur la chaussée:
+### L'état
 
-| Cas | Écart entre les deux écrans |
+1. **L'hôte tient, par véhicule**: sa place sur le tour (mètres depuis le départ du tour, qui ne reculent jamais), son allure du moment (0 à l'allure de sa fiche), et son service. L'état vit avec le lieu (`PlaceState.traffic`, ADR 0031), dans l'ordre de la fiche `circulation.json`. Il n'est pas sauvegardé.
+2. **Le service** change au passage devant la place de repos, et là seulement: la voiture lit alors la table des heures (`world.minutes`), y rentre ou en sort, et garde sa réponse jusqu'au tour suivant.
+3. **Ce qui est envoyé**: un nombre entier par véhicule, la place au centimètre et son état sur trois bits (roule, à l'arrêt, demande ou tient un passage, va repartir, au repos). Aucun nombre d'Hautefonte dans le réseau: la liste a la longueur de la fiche du lieu, 32 au plus, comme les habitants.
+   - **Il part dans le message rapide, pas dans la tranche « lieu »**, dont il est retiré comme la position des habitants (`slowOfPlace`). La tranche « lieu » n'en porte donc pas un octet: elle est à 25 502 octets au pire sur 32 768 (mesuré), et ce qu'on y ajoute par ailleurs (tram, foule, environ 105 octets pour les silences de la musique) n'entre pas en concurrence avec les voitures.
+   - **Message rapide**: 103 octets au pire pour treize véhicules, 236 pour trente-deux (calculé sur le JSON). Budget 3 072; il est à 231 dans l'essai au pire, avec un seul habitant, et on compte une trentaine d'octets par habitant, soit environ 1 200 avec trente-deux.
+   - **Cadence**: celle du message rapide, à chaque pas de l'hôte, 30 fois par seconde, soit environ 3 Ko par seconde. Un message perdu ne se rattrape pas: le suivant dit tout.
+4. **Chez l'invité, entre deux envois**: la place s'interpole **vers l'avant**, par le plus court chemin sur la boucle, entre les deux instantanés où il interpole déjà les personnages (2 à 10 pas de retard). Un écart de plus de 5 m est un replacement: il se pose, sans glisser.
+   - **S'il ne reçoit plus rien**, il prolonge au plus 0,3 s à l'allure reçue, et **jamais au-delà du prochain endroit où elle peut s'arrêter**: arrêt, place de repos, entrée d'un bloc qu'elle ne tient pas. Une voiture qui n'est pas dans l'état « roule » ne se prolonge pas du tout. Puis elle attend.
+   - Même borne pour la collision prédite (point 11).
+
+### L'heure
+
+5. **Une seule heure continue** pour la foule et les voitures, sur les deux machines: `gameTime` (`monde/trains-appeles.ts`) plus `dayStart`. Son reste modulo 1 440 est l'heure de l'horloge; elle ne revient pas en arrière à minuit. Aujourd'hui la foule utilise `jour x 1440 + minutes`, qui recule d'un jour à minuit, puisque le jour change à 6 h: ce lot la corrige aussi, avec son essai. Les voitures n'en tirent que leur place de départ.
+
+| L'heure | La voiture |
 |---|---|
-| L'invité reçoit tout | aucun |
-| Il manque une décision sur mille | plus d'une seconde 0,2 % du temps, 1,5 s au plus |
-| Il manque une décision sur cent | plus d'une seconde 5 % du temps, 27 s au plus |
-| Il arrive, un joueur planté devant un véhicule | aucun: il voit ce véhicule arrêté |
-| Il arrive pendant que l'autre va et vient sur la chaussée | jusqu'à 30 s, effacé en 3 minutes au plus |
+| est figée (scène) | va jusqu'à son prochain arrêt, et y attend le dégel; un passant figé sur un passage l'arrête avant |
+| file (8 ou 12 fois) | garde son allure |
+| saute (plus de `maxClockGapMinutes`, 10 min), nuit sautée, voyage, chargement | se replace sous l'écran noir à la place que donne l'heure; à moins de 2 m d'un joueur, d'un habitant ou d'une autre, elle va à sa place de repos |
+| passe minuit, ou l'aube | rien |
 
-Et si un joueur retient un véhicule au milieu d'un passage, les passants, qui n'attendent jamais, marchent au travers: 1 min 45 s en douze journées ainsi jouées. Sans joueur sur la chaussée, personne n'est touché.
+6. **L'ordre du pas.** Le système passe à son tour de système de lieu et lit l'heure et les positions de la **fin du pas précédent**. Un système qui avance l'heure de onze pas plus loin ne fait donc bondir aucune voiture: leur place ne dépend pas d'elle.
 
-**À trancher: envoyer ou non le retard.** Un écart ne se voit guère; mais au point 4, un véhicule arrêté chez l'hôte et pas chez l'invité arrêterait l'invité contre rien. Recommandation: ne rien sauvegarder, mais envoyer le retard des seuls véhicules en retard (rien le reste du temps). L'écart disparaît dans tous ces cas. Cela contredit « rien de transmis »: à la session maître de choisir. À défaut, renoncer au point 4.
+### Céder
 
-**Conséquence.** Un véhicule n'a pas d'horaire fiable: aucun jeu ne peut s'appuyer sur « le fiacre de 8 h 10 ». Le tram garde ce rôle.
+7. **À qui, dans l'ordre**: joueur, véhicule devant (de n'importe quel tour), habitant, passage. Elle freine pour s'arrêter à 2 m. Derrière un joueur qui marche, elle suit à son pas.
+8. **La patience** (décision de la session maître; toutes les valeurs en réglages):
+
+| Depuis l'arrêt | Ce qui se passe |
+|---|---|
+| tout de suite | elle freine, le cocher sonne |
+| 5 s | le cocher parle, une phrase, jamais deux fois la même dans la journée |
+| 20 s | elle sonne, repart au pas (0,4 m/s) et écarte doucement le joueur vers le côté libre: comme deux corps qui se frôlent, ni choc, ni chute, ni perte |
+
+   Le compte est tenu par voiture et par joueur, et ne repart de zéro que lorsqu'il s'est éloigné de plus de 4 m de la file: revenir se planter devant ne rachète pas vingt secondes. **Jamais pendant un dialogue, un geste ou une scène**: elle attend, sans reparler. Pour que cela n'arrête pas la ville, une voiture ne quitte pas un arrêt ou sa place de repos tant que, d'ici à son arrêt suivant, un joueur en arrête une autre depuis 3 s: la file reste où elle est belle à voir. Seul un joueur la retient ainsi: retenue pour toute autre cause, deux voitures pourraient s'attendre l'une l'autre. Un habitant immobile sur la file est écarté de la même façon.
+9. **Passages et carrefours: on réserve tout, ou l'on attend dehors.** Un **bloc** réunit les zones et les passages trop proches pour qu'une voiture s'arrête entre eux. Elle n'y entre que si elle obtient d'un coup le bloc entier et la longueur libre à la sortie (la sienne plus 2 m). Chaque zone, chaque passage est rendu dès que sa queue l'a quitté.
+   - **Attendre un trou dans la foule est impossible, mesuré**: part du temps où deux passages de suite sont libres assez longtemps pour un fiacre, au croisement: 4 % (boulevard) et 0 % (gare) à 8 h, 5 et 2 % à midi, 1 et 0 % à 18 h, 66 et 49 % à 22 h.
+   - **La voiture demande donc le passage, et la foule le lui laisse.** Elle demande 5 s avant d'y être, en roulant. Les passants pas encore engagés s'arrêtent au bord, ceux qui traversent finissent (8 m à 1,6 m/s). Ils rattrapent ensuite leur heure en pressant le pas: le mécanisme du tram (`CrowdHold`, `rendu/tramway/passants.ts`), à l'affichage seulement. L'hôte n'a **aucun passant à chercher**. Le retard permis passe de 20 à 26 m pour les voitures.
+   - **Deux voitures à la suite passent dans la même fermeture**, si elle dure moins de 14 s. Puis le passage est aux piétons, 5 s au moins. Sans ce relais, le croisement sature à 18 h (66 s d'attente).
+   - **Les joueurs et les habitants de l'histoire ne sont pas des passants**: eux ne sont jamais tenus d'attendre. Un joueur sur le passage arrête la voiture, avec la patience du point 8. S'il y entre devant une voiture engagée, elle finit au pas en l'écartant; s'il est occupé, elle s'arrête.
+   - **Un joueur occupé dans le bloc ou à sa sortie**: elle attend dehors, et sans prendre rang. Si elle le gardait, elle tiendrait derrière elle celles qui peuvent passer.
+   - **Une voiture arrêtée par un joueur rend aussitôt le passage à la foule**, et le redemande pour repartir. Sans cela, un joueur planté tenait la foule 45 s au bord.
+   - **Une seule zone à la Lampisterie**, au lieu de deux: le tour de la gare prend la file du boulevard dans le croisement même, à l'ouest du refuge. L'insertion plus haut disparaît, et l'arrêt « devant le primeur » recule dans la rue du Terminus. L'autre zone est la sortie de la place.
+   - Premier arrivé, premier servi; seule la première d'une file compte. Une voiture qui rentre à sa place rend ce qu'elle avait réservé plus loin.
+   - **Un arrêt en retrait ne sert qu'à une voiture**: s'il est pris, les suivantes passent. On n'en repart que si la file est libre.
+   - **L'écart entre voitures d'un même tour se refait aux arrêts**, entre la moitié et le double du temps prévu. Sans horaire, c'est ce qui évite les grappes.
+   - **La sonnette a sa règle**, sinon la place en entend 7 à 9 par minute: elle ne sonne que s'il y a quelqu'un au passage, une fois par minute au plus au même passage, et une fois par minute au plus pour une même voiture. Plafond, décidé par la session maître le 2026-12-29: **3 par minute** entendues du milieu de la place (mesuré sans joueur: 2,8 à 8 h, 2,7 à midi, 2,9 à 18 h, 0,9 à 23 h). Devant un joueur, elle sonne toujours. L'autre signe de la demande, muet: le cocher lève la main.
+10. **Habitants** (tenus par l'hôte, eux): un habitant qui arrive au bord regarde si la voiture est engagée. Engagée, il attend; sinon il passe, et c'est elle qui attend. La voiture décide la première dans le pas: jamais d'attente mutuelle.
+
+### Le corps
+
+11. **Un rectangle orienté, jamais une case.** Le joueur glisse le long; tout mouvement qui l'en éloigne est permis, même s'il est dedans. Ce n'est pas une lisse: les lisses sont fixes, gardées d'un pas à l'autre, et sans effet sur un joueur immobile. Il se lit donc à part, à chaque pas.
+    - **Chez l'invité, le rectangle est à l'heure où l'hôte jouera la commande.** La n-ième commande pas encore accusée sera jouée n pas après le dernier instantané: la prédiction la rejoue contre la voiture avancée de n pas à son allure, zéro si elle est à l'arrêt. `Predictor.walk` reçoit ce nombre de pas.
+    - **Un départ s'annonce**: l'état « va repartir » précède le mouvement de 0,3 s. C'est aussi le temps de la sonnette.
+    - **Ce qu'on voit est ce qu'on touche**: à moins de 6 m du joueur local, la voiture est dessinée à l'heure de la prédiction, au-delà de 10 m à celle des autres personnages, en fondu entre les deux.
+    - **Critère**: contre un fiacre qui roule à 2,4 m/s, à 200 ms d'aller-retour, aucune correction de plus de 0,10 m; à 0 ms, aucune de plus de 0,02 m.
+    - **Un joueur pris** entre la voiture et un mur: elle s'arrête si le côté libre manque, et il sort par où il veut, puisque s'éloigner est toujours permis.
+
+### Le coût
+
+12. **Chez l'hôte: 1 ms par pas au pire, aucune allocation.** Au simulateur, treize voitures et deux joueurs: 0,03 à 0,04 ms en moyenne, 99 pas sur 100 sous 0,13 ms. Des pointes de 1,6 à 6,9 ms y restent, sur une machine partagée où tournaient trois simulations à la fois: compilation et ramasse-miettes probables, pas démontrés. Les passants ne coûtent rien (point 9).
+13. **Au rendu: 6 appels au plus** pour les voitures. L'essai actuel pose chaque fiacre au processeur, donc une géométrie et deux appels par voiture visible: dix pour cinq. **Décision proposée**: garder ses formules, les passer dans le nuanceur comme la marche des passants (une instance par voiture, la distance pour seul attribut): deux appels par modèle, scène et ombre. À montrer avant le branchement; à défaut, trois fiacres animés au plus, les plus proches, les autres figés aux arrêts.
+
+14. **Système de lieu** « circulation » (ADR 0031): un lieu sans la fiche n'a pas de voitures et ne paie rien. Aucun jeu ne s'appuie sur l'heure d'un fiacre; il ne retient jamais l'horloge.
+
+### Essais, avec leur seuil
+
+| Essai | Seuil |
+|---|---|
+| Les blocages qui ont fait réécrire: douze journées, deux joueurs qui traînent aux jonctions | aucun arrêt de plus de 45 s hors arrêt, repos, et joueur occupé; aucun cycle d'attente |
+| Veilleur: une journée sans joueur | ne sonne pas une fois |
+| Joueur planté 10 min sur la file, puis parti | dépassé en moins de 25 s; toutes les autres ont roulé |
+| Deux joueurs sur les troncs communs, 10 min | chaque voiture fait au moins un tour en 10 min |
+| Joueur occupé (dialogue) sur la file, 5 min | jamais touché; les suivantes restent à leur arrêt ou au repos |
+| Course dans le flanc, à 0 et à 200 ms | corrections de 0,02 et de 0,10 m au plus |
+| Interpolation autour de la fin du tour, et autour d'une entrée et d'une sortie de service | jamais plus que l'allure entre deux images, jamais en arrière |
+| Changement d'effectif pendant qu'une voiture est devant sa place, à cheval sur l'heure | elle finit ce qu'elle a commencé |
+| L'heure file 12 fois; minuit; 6 h; une scène de 2 min | aucune voiture ne bouge de plus de 0,1 m par pas; à minuit et à 6 h, la foule non plus |
+| Passants traversés, à l'affichage, une journée | moins de 10 s en tout; aucun retard de passant de plus de 26 m |
+| Pointes de 8 h et de 18 h | aucun arrêt de plus de 20 s; aucun passant n'attend plus de 16 s au bord |
+| Sonnettes entendues du milieu de la place | 3 par minute au plus |
+| Sauvegarde, reprise, voyage, reconnexion pendant une scène | aucun champ écrit; personne sous une voiture |
+| Budget | 1 ms au pire, aucune allocation, taille du message |
+
+### Ce que dit le simulateur
+
+`pnpm circulation` (`outils/circulation-sim/`), avec la vraie foule du jeu, cinq journées de suite. Chaque ligne donne le pire de cinq heures de jeu.
+
+| Heure | Plus longue file | Plus long arrêt | Foule au bord, au pire | Attente d'un passant | Sonnettes par minute |
+|---|---|---|---|---|---|
+| 8 h | 2 voitures, 12 s, rue du Terminus | 16 s, boulevard | 28 au croisement, dont 7 au même coin | 15 s | 2,8 |
+| 12 h | 2, 6 s, rue de la Compagnie | 12 s, rue du Terminus | 18, dont 6 | 15 s | 2,7 |
+| 18 h | 2, 12 s, rue du Terminus | 18 s, rue du Terminus | 32, dont 10 | 15 s | 2,9 |
+| 23 h | 1, 14 s, rue du Terminus | 17 s, rue du Terminus | 4, dont 2 | 14 s | 0,9 |
+
+- **Place prise au bord**: 1,3 m d'un trottoir de 3 m au pire. C'est une estimation (0,4 m² par personne, 3 m de bordure par coin), pas une mesure.
+- **Sans joueur**: aucun arrêt de plus de 45 s, aucune voiture ne se touche en cinq journées. Passants traversés pendant ces heures: 5,6 s en tout.
+- **Deux joueurs qui se plantent tout le jour, 1 à 2 min à la fois**: 36 s d'arrêt au plus à ces quatre heures, 62 s sur les journées entières; 7 arrêts de plus de 45 s en cinq journées, tous rue du Terminus, à l'entrée de la Lampisterie; aucun blocage sans fin. L'essai « aucun arrêt de plus de 45 s » **n'est donc pas encore tenu**. À 18 h, un passant attend 34 s et on entend 3,1 sonnettes par minute, juste au-dessus du plafond.
+- **Les mêmes en dialogue**: la borne en amont du point 8 est simulée. Quatre voitures en file au plus (cinq sans elle), aucune ne se touche. 223 attentes de plus de 45 s viennent du joueur, directement ou de proche en proche: 151 s au plus à ces quatre heures, et c'est voulu, on ne l'écarte pas. Le temps dû au joueur retiré, il en reste 5, de 59 s au plus, toutes au même endroit: place de la Gare, derrière une voiture à son arrêt. La borne garde les voitures à leur arrêt, mais n'empêche pas une queue derrière lui.
+- **Pas simulé**: les habitants, la collision du joueur, l'invité, l'heure qui file ou se fige, les vraies rames du tram (la foule y suit son horaire de repli). Le nombre de passants au bord est exact; leur place les uns à côté des autres ne l'est pas.

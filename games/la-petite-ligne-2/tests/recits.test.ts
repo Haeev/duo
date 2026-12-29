@@ -18,7 +18,7 @@ import { missedBy, toldLines, toldStories, type ToldLine } from '../src/simulati
 import { remember } from '../src/simulation/regles/memoire';
 import { giveItem } from '../src/simulation/sac/actions';
 import { AUBRUNE, afterStory, aubruneContent, placeOf } from './aides-fetes';
-import { installDom } from './aides-dom';
+import { installDom, type FakeElement } from './aides-dom';
 import { act, contextOf, wait } from './aides-l3';
 
 const content = aubruneContent();
@@ -709,6 +709,12 @@ describe('C43: ce qui a été raconté se relit au carnet', () => {
     expect([before.missed, before.recent]).toEqual([0, 0]);
     reader.open(sim.world, 1, visits);
     expect(reader.render(sim.world, 1, '').right?.[0]?.dataset.page).toBe('talk:honorine-debut');
+    // Dans la liste non plus: la page ne se marque pas, et ne passe pas devant.
+    const marked = (): string[] =>
+      (reader.render(sim.world, 1, '').left as unknown as FakeElement[]).flatMap((node) =>
+        node.querySelectorAll('.recit--manque').map((row) => row.textContent),
+      );
+    expect(marked()).toEqual([]);
     // Les autres conversations de la suite se comptent toujours; celles de cette étape, jamais.
     for (const d of placeOf(content).dialogues) remember(contextOf(sim), onceOrHeard(d), 1, 0);
     const missed = toldStories(sim.world, content, visits).filter((s) => missedBy(s, 1));
@@ -722,6 +728,23 @@ describe('C43: ce qui a été raconté se relit au carnet', () => {
     expect(others.length).toBeGreaterThan(5);
     expect(missed.length).toBeGreaterThan(others.length);
     expect(reader.counts(sim.world, 1, visits).missed).toBe(others.length);
+    reader.open(sim.world, 1, visits);
+    expect(marked()).toHaveLength(others.length);
+    expect(reader.render(sim.world, 1, '').right?.[0]?.dataset.page).toBe(
+      `talk:${others[0]?.id ?? '?'}`,
+    );
+    // Un récit manqué qui invite à lire passe devant, même plus loin dans la suite.
+    const all = toldStories(sim.world, content, visits);
+    const at = all.findIndex((s) => s.id === 'honorine-debut');
+    const later = placeOf(content).dialogues.find(
+      (d) => d.id === all.slice(at).find((s) => others.some((o) => o.id === s.id))?.id,
+    );
+    if (at < 0 || later === undefined) throw new Error('récit plus loin');
+    const fresh = afterStory(content, []);
+    for (const key of ['entendu.aubrune.honorine-debut.j0', onceOrHeard(later)])
+      remember(contextOf(fresh), key, 1, 0);
+    reader.open(fresh.world, 1, visits);
+    expect(reader.render(fresh.world, 1, '').right?.[0]?.dataset.page).toBe(`talk:${later.id}`);
   });
 
   it('l’onglet ne compte que les récits des deux derniers jours; les pages gardent tout (CQ05)', () => {

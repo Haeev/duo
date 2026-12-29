@@ -246,12 +246,48 @@ describe('ce que la simulation importe du son', () => {
     expect([...packages].sort()).toEqual(['@duo/sdk/sim', 'valibot']);
   });
 
-  it('aucun fichier atteint, simulation comprise, ne touche au navigateur ni n’importe un nom calculé', () => {
+  /** Ce que le contrôle prendrait pour le navigateur, fichier par fichier, au mot et au nombre près. */
+  const EXCEPTIONS: Readonly<
+    Record<string, { readonly text: string; readonly times: number; readonly why: string }>
+  > = {
+    'simulation/tramway/porte.ts': {
+      text: "import('./moteur')",
+      times: 1,
+      why: 'le moteur du tram arrive avec son lieu (ADR 0031)',
+    },
+    'simulation/foule/porte.ts': {
+      text: "import('./moteur')",
+      times: 1,
+      why: 'celui de la foule aussi',
+    },
+    'simulation/service/index.ts': {
+      text: "import('./moteur')",
+      times: 1,
+      why: 'celui du service de restaurant aussi',
+    },
+    'simulation/tramway/paroles.ts': {
+      text: 'window.',
+      times: 3,
+      why: 'une variable locale: la part du trajet où une réplique se dit',
+    },
+  };
+
+  it('chaque exception vise un fichier vraiment atteint', () => {
+    for (const file of Object.keys(EXCEPTIONS)) expect(files).toContain(file);
+  });
+
+  it('aucun fichier atteint, simulation comprise, ne touche au navigateur ni n’importe à la volée', () => {
     expect(files.length).toBeGreaterThan(15);
     for (const file of files) {
-      const code = codeOf(file);
+      const allowed = EXCEPTIONS[file];
+      let code = codeOf(file);
+      if (allowed !== undefined) {
+        // Une exception qui ne sert plus se retire: elle cacherait la prochaine.
+        expect(code.split(allowed.text).length - 1, file).toBe(allowed.times);
+        code = code.replaceAll(allowed.text, '');
+      }
       expect(code, file).not.toMatch(
-        /\b(?:AudioContext|OfflineAudioContext|AudioNode|AudioBuffer|HTMLElement|localStorage|requestAnimationFrame|setTimeout|setInterval)\b|\b(?:document|navigator|performance|Math\.random|Date)\s*[.(]|\bwindow\s*\.\s*(?:add|document|location|local|inner|set|request)|\bfetch\(|\bimport\s*\((?!\s*['"])|\bimport\.meta\b/,
+        /\b(?:AudioContext|OfflineAudioContext|AudioNode|AudioBuffer|HTMLElement|localStorage|requestAnimationFrame|setTimeout|setInterval)\b|\b(?:document|navigator|window|performance|Math\.random|Date)\s*[.(]|\bfetch\(|\bimport\s*\(|\bimport\.meta\b/,
       );
       // À la racine d'un fichier: des déclarations, jamais un appel lancé pour son effet.
       expect(code, file).not.toMatch(/^(?:[a-zA-Z_$][\w$.]*\(|new |await |void )/m);

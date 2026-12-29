@@ -106,6 +106,9 @@ export function createStoryReader(
     null;
   const unread = (world: ReadonlyWorld, s: ToldStory, local: PlayerIndex): boolean =>
     missedBy(s, local) && !read.has(keyOf(s)) && !readBy(world, s, local);
+  /** Manqué, et l'étape invite à le lire (`readHint`): lui seul se marque et s'ouvre d'abord. */
+  const inviting = (world: ReadonlyWorld, s: ToldStory, local: PlayerIndex): boolean =>
+    unread(world, s, local) && invitesToRead(content, s);
 
   const list = (world: ReadonlyWorld): readonly ToldStory[] =>
     quest === null ? [] : toldStories(world, content, quest);
@@ -157,7 +160,7 @@ export function createStoryReader(
     isOpen: () => quest !== null,
     counts(world, local, id) {
       const all = toldStories(world, content, id);
-      const missed = all.filter((s) => unread(world, s, local) && invitesToRead(content, s));
+      const missed = all.filter((s) => inviting(world, s, local));
       const since = world.common.day - UI_TUNING.storyFreshDays;
       const recent = missed.filter((s) => toldDay(world, content, s) > since);
       return { all: all.length, missed: missed.length, recent: recent.length };
@@ -180,10 +183,12 @@ export function createStoryReader(
       const all = toldStories(world, content, id);
       if (all.length === 0) return;
       quest = id;
-      // D'abord ce qu'on a manqué et pas encore relu, sinon le dernier récit.
+      // D'abord ce qu'on a manqué et pas encore relu, à commencer par ce qui invite à se lire; sinon
+      // le dernier récit.
       const told = all.findIndex((s) => unread(world, s, local) && announced.get(id) === keyOf(s));
-      const missed = told >= 0 ? told : all.findIndex((s) => unread(world, s, local));
-      index = missed >= 0 ? missed : all.length - 1;
+      const invited = all.findIndex((s) => inviting(world, s, local));
+      const missed = all.findIndex((s) => unread(world, s, local));
+      index = [told, invited, missed].find((i) => i >= 0) ?? all.length - 1;
       deps.invalidate();
     },
     close() {
@@ -203,7 +208,7 @@ export function createStoryReader(
             : null,
         };
       const rows = all.map((story, i) => {
-        const missed = unread(world, story, local);
+        const missed = inviting(world, story, local);
         const row = el(
           'button',
           {

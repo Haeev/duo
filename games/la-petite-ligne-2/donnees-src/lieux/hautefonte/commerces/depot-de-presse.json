@@ -4,8 +4,18 @@
   "name": "Dépôt de presse",
   "unattended": {
     "label": "Tronc de Nanou",
-    "thanks": "Merci. La monnaie, le tronc ne la rend pas.",
-    "noMoney": "Il manque une pièce. Le journal attendra."
+    "principle": "Personne ne surveille : prends ton journal, et laisse ta pièce au tronc.",
+    "thanks": "Merci. Voilà la une, pour ta peine.",
+    "noMoney": "Il manque une pièce. Le journal attendra.",
+    "pages": [
+      "Le Petit Rail, à la une : « Le hall de la gare a perdu quatre minutes. » Les deux horloges s'accusent. On conseille aux voyageurs de croire la troisième.",
+      "Le Petit Rail, à la une : « Un parapluie rendu après onze ans. » Son propriétaire ne le reconnaît pas, mais il pleuvait, alors il l'a pris.",
+      "Le Petit Rail, à la une : « La brasserie change sa soupe. » Trois habitués ont demandé l'ancienne. C'était la même, dans une autre assiette.",
+      "Le Petit Rail, à la une : « Le cheval du sept a trouvé seul son écurie. » Le cocher, lui, a pris le tram.",
+      "Le Petit Rail, à la une : « La tour de l'horloge sonne juste, et cela surprend. » Le voisinage a cru à un incendie.",
+      "Le Petit Rail, à la une : « Un pigeon prend la banlieue de huit heures. » Il descend à l'arrêt suivant. Les contrôleurs hésitent encore sur le tarif.",
+      "Le Petit Rail, petites annonces : « Échange réveil trop matinal contre réveil compréhensif. » « Trouvé gant gauche. Cherche main. »"
+    ]
   },
   "hours": {
     "from": 330,

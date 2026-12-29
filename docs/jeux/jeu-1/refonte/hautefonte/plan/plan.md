@@ -447,16 +447,16 @@ Lecture: les vides et les trajets baissent partout, aucun type ne tient encore s
 | boulevard | 5, 1, 3; 15 m; 9 m | 15 h | 4 % / 0 % | 15,6 m (208; 448) | 107 m² | 15 m |
 | boulevard | 5, 1, 3; 15 m; 9 m | 18 h | 5 % / 0 % | 15,6 m (208; 448) | 107 m² | 14 m |
 | boulevard | 5, 1, 3; 15 m; 9 m | 22 h (nuit) | 12 % / 0 % | 15,6 m (208; 448) | 358 m² | 21 m |
-| rue commerçante | 6, 2, 5; 8 m; 6 m | 8 h 15 | 8 % / 0 % | 4,6 m (116; 416) | 0 m² | 7 m |
-| rue commerçante | 6, 2, 5; 8 m; 6 m | 12 h 15 | 8 % / 0 % | 4,6 m (116; 416) | 0 m² | 7 m |
-| rue commerçante | 6, 2, 5; 8 m; 6 m | 15 h | 8 % / 0 % | 4,6 m (116; 416) | 0 m² | 7 m |
-| rue commerçante | 6, 2, 5; 8 m; 6 m | 18 h | 8 % / 0 % | 4,6 m (116; 416) | 0 m² | 7 m |
-| rue commerçante | 6, 2, 5; 8 m; 6 m | 22 h (nuit) | 30 % / 0 % | 10,0 m (120; 420) | 70 m² | 12 m |
+| rue commerçante | 6, 2, 5; 8 m; 6 m | 8 h 15 | 17 % / 0 % | 5,7 m (120; 434) | 0 m² | 7 m |
+| rue commerçante | 6, 2, 5; 8 m; 6 m | 12 h 15 | 17 % / 0 % | 5,7 m (120; 434) | 0 m² | 7 m |
+| rue commerçante | 6, 2, 5; 8 m; 6 m | 15 h | 17 % / 0 % | 5,7 m (120; 434) | 0 m² | 7 m |
+| rue commerçante | 6, 2, 5; 8 m; 6 m | 18 h | 17 % / 0 % | 5,7 m (120; 434) | 0 m² | 7 m |
+| rue commerçante | 6, 2, 5; 8 m; 6 m | 22 h (nuit) | 29 % / 0 % | 9,5 m (122; 420) | 54 m² | 12 m |
 | rue secondaire | 3, 1, 2; 20 m; 9 m | 8 h 15 | 17 % / 0 % | 16,8 m (210; 448) | 980 m² | 56 m |
 | rue secondaire | 3, 1, 2; 20 m; 9 m | 12 h 15 | 17 % / 0 % | 16,8 m (210; 448) | 980 m² | 56 m |
 | rue secondaire | 3, 1, 2; 20 m; 9 m | 15 h | 15 % / 0 % | 16,8 m (210; 448) | 1254 m² | 56 m |
 | rue secondaire | 3, 1, 2; 20 m; 9 m | 18 h | 17 % / 0 % | 16,8 m (210; 448) | 980 m² | 56 m |
-| rue secondaire | 3, 1, 2; 20 m; 9 m | 22 h (nuit) | 32 % / 0 % | 16,8 m (210; 448) | 1753 m² | 56 m |
+| rue secondaire | 3, 1, 2; 20 m; 9 m | 22 h (nuit) | 31 % / 0 % | 16,8 m (210; 448) | 1753 m² | 56 m |
 | cour d'îlot | 3, 1, 2; 15 m; 8 m | 8 h 15 | 0 % / 0 % | 8,9 m (64; 378) | 17 m² | 7 m |
 | cour d'îlot | 3, 1, 2; 15 m; 8 m | 12 h 15 | 0 % / 0 % | 8,9 m (64; 378) | 17 m² | 7 m |
 | cour d'îlot | 3, 1, 2; 15 m; 8 m | 15 h | 0 % / 0 % | 8,9 m (64; 378) | 17 m² | 7 m |
@@ -522,11 +522,11 @@ La rue commerçante de jour est commentée dans `12-densite.md`, section 8.
 | 8 h 15, 12 h 15, 15 h, 18 h | hall et quai de gare | creux | 118 m² de x 105 à 131, y 303 à 316 |
 | 8 h 15, 12 h 15, 15 h, 18 h | hall et quai de gare | trajet | 45 m de (169,0; 309,0) à (214,0; 309,0), seuil 20 m |
 | 8 h 15, 12 h 15, 15 h, 18 h | hall et quai de gare | cadres | 1 % des centres tiennent (seuil 95 %); il manque surtout voir (384 centres, par ex. (168,5; 314,5)) |
-| 8 h 15, 12 h 15, 15 h, 18 h | rue commerçante | cadres | 8 % des centres tiennent (seuil 95 %); il manque surtout voir (202 centres, par ex. (124,5; 416,5)) |
+| 8 h 15, 12 h 15, 15 h, 18 h | rue commerçante | cadres | 17 % des centres tiennent (seuil 95 %); il manque surtout voir (174 centres, par ex. (124,5; 416,5)) |
 | 8 h 15, 12 h 15, 15 h, 18 h | rue secondaire | vide | 16,8 m en (209,5; 447,5), seuil 9 m |
 | 8 h 15, 12 h 15, 15 h, 18 h | rue secondaire | creux | 980 m² de x 6 à 95, y 326 à 416 |
 | 8 h 15, 12 h 15, 15 h, 18 h | rue secondaire | trajet | 56 m de (84,5; 357,2) à (84,5; 394,2), seuil 20 m |
-| 8 h 15, 12 h 15, 15 h, 18 h | rue secondaire | cadres | 17 % des centres tiennent (seuil 95 %); il manque surtout voir (1409 centres, par ex. (32,5; 330,5)) |
+| 8 h 15, 12 h 15, 15 h, 18 h | rue secondaire | cadres | 17 % des centres tiennent (seuil 95 %); il manque surtout voir (1411 centres, par ex. (32,5; 330,5)) |
 <!-- genere:densite-depassements:fin -->
 
 <!-- genere:densite-vides-voulus:debut -->
@@ -557,6 +557,7 @@ La rue commerçante de jour est commentée dans `12-densite.md`, section 8.
 | ville-feu-terminus | brasero | 98,5; 426,5 | 1, 1, 1 | un commerce de Hautefonte (marchand de marrons, E13) |
 | ville-buvette-quai-9 | buvette-de-quai | 143,0; 304,5 | 0, 1, 1 | un commerce de Hautefonte (gabarit commerce) |
 | caisse-tout-a-un-euro | caisse-a-un-euro | 114,5; 391,5 | 1, 1, 1 | une fiche de ressource « caisse tout à 1 € » (brique harvest existante, E45) |
+| colonne-avancee-fleuriste | colonne-d-affiches | 117,5; 395,5 | 1, 0, 1 | brique read (fiche proposée: plan/fiches-rue/) |
 | colonne-lampisterie-voyageurs | colonne-d-affiches | 131,5; 383,5 | 1, 0, 1 | brique read (fiche proposée: plan/fiches-rue/) |
 | ville-aiguilleurs-colonne-53-150 | colonne-d-affiches | 53,5; 430,5 | 1, 0, 1 | brique read (fiche proposée: plan/fiches-rue/) |
 | ville-aiguilleurs-colonne-53-86 | colonne-d-affiches | 53,5; 366,5 | 1, 0, 1 | brique read (fiche proposée: plan/fiches-rue/) |
@@ -565,7 +566,6 @@ La rue commerçante de jour est commentée dans `12-densite.md`, section 8.
 | ville-colonne-bd-n | colonne-d-affiches | 188,5; 346,0 | 1, 0, 1 | brique read (fiche proposée: plan/fiches-rue/) |
 | ville-colonne-bd-s | colonne-d-affiches | 188,5; 440,5 | 1, 0, 1 | brique read (fiche proposée: plan/fiches-rue/) |
 | ville-colonne-depot | colonne-d-affiches | 210,5; 411,5 | 1, 0, 1 | brique read (fiche proposée: plan/fiches-rue/) |
-| ville-colonne-lamp-cite | colonne-d-affiches | 127,5; 427,5 | 1, 0, 1 | brique read (fiche proposée: plan/fiches-rue/) |
 | ville-colonne-parvis-e | colonne-d-affiches | 150,5; 337,5 | 1, 0, 1 | brique read (fiche proposée: plan/fiches-rue/) |
 | ville-colonne-parvis-o | colonne-d-affiches | 102,5; 337,5 | 1, 0, 1 | brique read (fiche proposée: plan/fiches-rue/) |
 | ville-colonne-porche-o | colonne-d-affiches | 114,5; 340,5 | 1, 0, 1 | brique read (fiche proposée: plan/fiches-rue/) |
@@ -581,7 +581,7 @@ La rue commerçante de jour est commentée dans `12-densite.md`, section 8.
 | ville-terminus-refuge-colonne | colonne-d-affiches | 97,5; 420,0 | 1, 0, 1 | brique read (fiche proposée: plan/fiches-rue/) |
 | ville-voyageurs-colonne-166-104 | colonne-d-affiches | 166,5; 384,5 | 1, 0, 1 | brique read (fiche proposée: plan/fiches-rue/) |
 | ville-cafe-lampisterie-comptoir | comptoir-du-cafe-de-ville | 127,5; 396,5 | 0, 1, 1 | un commerce de Hautefonte (gabarit commerce) |
-| depot-pain-lampisterie | depot-de-pain | 110,5; 426,5 | 0, 1, 1 | un commerce de Hautefonte (gabarit commerce) |
+| depot-pain-lampisterie | depot-de-pain | 127,5; 445,5 | 0, 1, 1 | un commerce de Hautefonte (gabarit commerce) |
 | depot-presse-lampisterie | depot-de-presse | 114,5; 410,5 | 0, 1, 1 | un commerce de Hautefonte (gabarit commerce) |
 | ville-boulangerie-terminus | etal-de-la-boulangerie | 70,5; 413,5 | 0, 1, 1 | un commerce de Hautefonte (gabarit commerce) |
 | etal-lampisterie | etal-de-lampes | 114,5; 401,0 | 1, 1, 1 | un commerce de Hautefonte (gabarit commerce), brique browse |
@@ -664,8 +664,7 @@ Le tableau suppose les objets lisibles (texte par objet posé) et compte les ard
 - **La chaussée reste un vide de 8 m à midi**: y faire passer charrettes, fiacres et livreurs est au lot Foule.
 - **Le refuge revient à 2 m** (x 120 à 122, y 419 à 421), son candélabre seul: à 4 m, il ne laissait que 2 m de chaussée de chaque côté, et une voiture ne tournait pas. La borne-fontaine passe contre la façade nord-est, au-dessus du caniveau; la colonne est retirée, il y en a déjà deux au carrefour.
 - **On va quelque part**: les trois couloirs de foule qui finissaient devant une palissade mènent à une porte d'immeuble. Un nœud `lamp-cite` (121; 443,5) les y amène sans couper la chaussée en biais. La vitrine de l'horlogerie, qui arrêtait les gens au milieu du carrefour, est devant l'horlogerie.
-- **Les deux dépôts vendent sans vendeur**: un tronc, un prix affiché, personne au comptoir. Le journal de Nanou (0,50 €, de 5 h 30 à 21 h) et le pain d'Eustache (1,40 €, quatre par jour, de 6 h 30 à 19 h); aucun des deux ne parle à 45 m de là. Gabarit `commerce-sans-vendeur.jsonc`.
-- **Dette**: le dépôt de pain porte le même étal que la boulangerie, qui montre une tourte.
+- **Les deux dépôts vendent sans vendeur**: un tronc, un prix affiché, personne au comptoir. Le journal de Nanou (0,50 €, de 5 h 30 à 21 h): on lit la une, sept pages à tour de rôle. Le pain d'Eustache (1,40 €, quatre par jour, deux par personne, de 6 h 30 à 19 h) a quitté la rue de sa boulangerie pour la crémerie, au bout de la Lampisterie (127,5; 445,5): deux corbeilles et un tronc sur une table, que la caméra montre de face. Gabarit `commerce-sans-vendeur.jsonc`.
 - **Ce que « Terminus » veut dire** (proposition, à relire par le game-designer): l'omnibus à chevaux finissait là, avant que la Ceinture ne fasse le tour de la ville. Le refuge du carrefour est ce qui en reste: le dernier horaire, la borne-fontaine où buvaient les chevaux, le poteau. Le banc du terminus est celui de l'angle nord-ouest, déjà posé, et une plaque dit l'histoire à l'angle sud-ouest. La Brasserie, la boulangerie et la rue ont gardé le nom. **Pas d'abri**: il fait 2 m de profondeur et le trottoir 2,5 m. Pas d'horloge de carrefour, faute de fiche que l'on puisse accrocher à une façade du dehors; pas d'avertisseur d'incendie, faute de modèle.
 - **Pas de figure nouvelle.** Un commerçant demande un portrait (26 ko), il reste 18 ko sous le plafond. Aux angles, deux dépôts vendent pour des commerces qui existent: le journal de Nanou, le pain d'Eustache.
 - **Une fois par jour, mais pour deux**: la fouille du moteur est commune aux joueurs, ce que l'un prend, l'autre ne l'a pas. Les seaux du fleuriste vont par deux pour cela. « Par jour et par joueur » demande une brique du moteur.
@@ -674,38 +673,37 @@ Le tableau suppose les objets lisibles (texte par objet posé) et compte les ard
 - **Déplacés**: le banc de la Cité (y 431) et l'horloge (y 433), pour laisser 1,7 m au feu.
 - **Au lot Foule**: livreurs, chalands qui entrent et sortent, crieur en personne, banc occupé.
 
-### 5.7 Ce qui roule: plan de circulation du 2026-12-29 (proposition, rien de posé ni de codé)
+### 5.7 Ce qui roule: plan de circulation du 2026-12-29 (proposition, rien de posé ni de branché)
 
 ![Plan de circulation, vu du dessus](circulation.png)
 
-Source: `dessiner_circulation.py`, qui s'arrête si une roue quitte la chaussée ou si deux voitures ont moins de 0,5 m entre elles. Relevé: `circulation-releve.md`.
+Source: `dessiner_circulation.py`. Il s'arrête si une roue quitte la chaussée, si une voiture s'arrête sur un passage, ou si deux voitures ont moins de 0,5 m entre elles: en route, garées, à quai à leurs heures, au repos, et pendant qu'elles se rangent. Aujourd'hui, 0,6 m au plus près. Relevé: `circulation-releve.md`.
 
-- **Des tours fermés.** Toutes les rues finissent sur une palissade: une voiture ne peut entrer ni sortir par un bout sans apparaître sous les yeux. Quatre tours. Chaque voiture a sa place au bord de la rue (rectangles de couleur): hors service, on l'y voit à l'arrêt; elle en part et elle y revient. Rien ne naît ni ne disparaît. Douze des trente-six voitures immobiles d'aujourd'hui cèdent la place à ces treize-là.
-- **Trois tours de fiacres** (A, B, C), attelés, 4,9 m de long. **Un tour de charrettes à bras** (D), poussées par un livreur à pied dans le cul-de-sac au sud du carrefour, le matin et l'après-midi. La charrette que nous avons n'a pas de cheval: elle ne trotte pas, et il n'y a pas de charrette attelée sans modèle neuf.
-- **Sens unique dans les rues de 6 m** (Voyageurs, Buffet, Horloge, Aiguilleurs, le long de la place, boulevard ouest): on roule d'un côté, les voitures à quai tiennent l'autre. La Lampisterie, large de 8 m, monte aussi en sens unique: ses deux rives gardent leurs voitures.
-- **Même cycle pour tous** (156 s; 2,4 m/s au trot, 1,2 m/s à bras): le contrôle d'un seul cycle vaut pour toute la journée.
-- **Selon l'heure**: rien de minuit à 6 h, deux pointes, à 8 h et 17 h.
-- **Ce que l'on gagne**: une voiture qui roule dans le cadre 47 à 80 % du temps, contre jamais aujourd'hui. **Ce que l'on ne gagne pas**: entre deux passages, le plus grand vide de la chaussée ne descend que de 14,4 à 13,0 m à midi, et pas du tout à 22 h (passants non comptés).
+- **Des tours fermés.** Toutes les rues finissent sur une palissade: une voiture ne peut entrer ni sortir par un bout sans apparaître sous les yeux. Chaque voiture a sa place au bord de la rue (rectangles de couleur): hors service, on l'y voit à l'arrêt; elle en part et elle y revient, en avançant et en braquant.
+- **Quatre tours**: A, du boulevard à la gare; B, le tour de la gare; C, les bureaux, tous trois en fiacres (4,9 m avec le cheval); D, deux charrettes à bras poussées par un livreur, dans le cul-de-sac au sud du carrefour. Notre charrette n'a pas de cheval, elle ne trotte pas.
+- **Le tour B passe à la gare et prend la file de la station**, par le côté ouest de la place. Devant le hall, c'est impossible: de 7 h à 20 h, la foule n'y laisse presque jamais 4,5 s de trouée. À l'ouest, le passage est toujours libre. Il faut un bateau de trottoir en (93 à 96; 346 à 351).
+- **Sens unique dans les rues de 6 m et dans la Lampisterie**: on roule d'un côté, les voitures à quai tiennent l'autre.
+- **Selon l'heure**: deux pointes, à 8 h et 17 h; de minuit à 3 h, un seul fiacre, pour qui n'a plus de tram.
+- **Les voitures immobiles**: seize des trente-six voitures immobiles laisseront leur place aux treize qui roulent, le jour où elles rouleront (liste au relevé). Les sept qui stationnaient à contresens sont tournées.
+- **Ce que l'on gagne**: une voiture qui avance dans le cadre de la Lampisterie 29 % du temps à midi, 34 % à 18 h, 10 % à 7 h, contre jamais aujourd'hui. Les versions précédentes annonçaient 47 à 81 %: elles comptaient aussi les voitures arrêtées en service. **Ce que l'on ne gagne pas**: le plus grand vide de la chaussée ne descend que de 14,4 à 13,0 m à midi (voir 5.8).
 - **Pas d'omnibus**: la rue raconte qu'il s'est arrêté là.
 
-**Les passants traversent, la voiture attend.** Dix passages, relevés sur la foule du jeu pendant une journée entière, une demi-seconde à la fois (rayures du plan). Où est un passant se calcule de l'heure: la voiture sait donc d'avance quand le passage sera libre, et ne s'y engage que si elle peut le franchir d'un trait. Une journée entière jouée avec la vraie foule: 111 attentes, 2,9 s en moyenne, 11,6 s au plus; personne n'est touché (mais si un joueur retient une voiture au milieu d'un passage, les passants marchent au travers); deux véhicules gardent toujours 0,46 m entre eux.
+**Dix endroits** où la foule coupe une file (liste au relevé); un onzième, sur la place, reste sans bandes: c'est une place. Ceux de la Lampisterie et du carrefour sont peints (5.8); les autres restent à vérifier un par un, avec les bandes déjà là. Cinq journées simulées avec la vraie foule (`pnpm circulation`): deux voitures en file au plus, 18 s d'arrêt au plus, aucune ne se touche; détail à l'amendement de l'ADR 0026.
 
-**Un joueur sur la chaussée, la voiture s'arrête**, à 2 m devant lui et 0,6 m sur les côtés, et attend. Elle ne pousse ni ne blesse. Une autre voiture derrière elle s'arrête aussi.
-
-**La même chose sur les deux ordinateurs, sans rien envoyer de neuf.** L'hôte envoie déjà la place des deux joueurs à chaque pas; les deux machines décident aux mêmes pas, des mêmes positions. Le modèle (place prévue moins un retard), ses limites mesurées et ce qui change pour le trafic sont dans l'amendement de l'ADR 0026. **La seconde d'écart n'est pas garantie** à un invité qui arrive pendant que l'autre traîne sur la chaussée: jusqu'à 30 s, effacé en 3 minutes au plus.
+**Un joueur sur la chaussée, la voiture s'arrête** à 2 m devant lui, et celles de derrière aussi. L'hôte décide seul et envoie la place de chaque voiture; l'invité l'applique. Règles, jonctions, cas de l'heure et limites: amendement de l'ADR 0026.
 
 **Coût** (à mesurer par F9 sur le PC, rien n'y est vérifié):
 
 | | Mesuré ou calculé |
 |---|---|
-| Triangles | fiacre et cheval 1 098, charrette 523, livreur 244 (la silhouette de la foule) |
-| Au plus dans l'image | 3 véhicules en vue de 14 m, 5 fiacres en vue de 28 m: 5 490 triangles, le double avec l'ombre du soleil |
+| Triangles | fiacre et cheval 1 098, cocher 252, charrette 523, livreur 244 (la silhouette de la foule) |
+| Au plus dans l'image | 4 véhicules en vue de 14 m, 5 fiacres en vue de 28 m: 6 750 triangles, le double avec l'ombre du soleil |
 | En moyenne dans l'image | 0,6 en vue de 14 m, 1,1 en vue de 28 m |
 | Appels de dessin | 6 au plus (fiacres, charrettes, livreurs; scène et ombre), sur les 8 que l'ADR 0026 donne au trafic |
 | Pixels | un fiacre couvre 5,3 % de l'image en vue de 14 m (109 000 pixels sur 1920x1080), 1,3 % en vue de 28 m; au pire 16 %, en moyenne 3 %. Opaque, sans transparence: il remplace des pavés, il ne s'y ajoute pas |
 | Poids | aucun modèle neuf; `circulation.json` environ 3 ko |
 
-Le cheval et les roues sont immobiles dans le modèle: les jambes et les roues tourneraient dans le nuanceur, comme les jambes des passants, sans toucher au fichier. C'est le point le plus incertain; à montrer sur un seul fiacre avant le reste. Un cheval figé qui glisse ne serait pas livré.
+**Le fiacre qui roule**, à l'essai (`src/rendu/circulation/`, page `demo-circulation`, rien de branché): les roues tournent et le cheval trotte, posés par le processeur sans toucher au modèle. Le cocher est une silhouette de la foule, assise, rênes en main; à la place de repos, le siège est vide. Il est fondu dans la géométrie du fiacre: 252 triangles, aucun appel de dessin de plus. Pour treize fiacres, la pose prend 0,2 à 0,4 ms par image dans le Chromium d'ici, et elle ne crée aucun objet. Au jeu, seuls les cinq visibles au plus seraient posés. **Pas mesuré**: l'envoi des sommets à la carte (environ 100 Ko par fiacre visible et par image, calculé) et le temps sur le PC. Image: `../../captures/2026-12-29-la-lampisterie/fiacre-et-cocher.webp`. Les roues restent des disques pleins.
 
 **Schéma proposé, `circulation.json`** (un lieu sans ce fichier n'a pas de voitures et ne paie rien):
 
@@ -736,11 +734,52 @@ Le cheval et les roues sont immobiles dans le modèle: les jambes et les roues t
 }
 ```
 
-Les nombres sont des exemples; le vrai fichier sort de `dessiner_circulation.py`, personne n'y tape de coordonnées. Les jambes et les roues à animer viendront avec l'essai sur un fiacre. Les passages ne s'écrivent pas: `pnpm lieu` les tire de `foule.json`. Il refuserait une roue hors de la chaussée, deux voitures à moins de 0,5 m, un arrêt ou une place de repos sur le chemin des passants, un cycle plus court que le tour. Gabarit commenté, recette et essai d'un tour factice viennent avec le code.
+Les nombres sont des exemples; le vrai fichier sort de `dessiner_circulation.py`, personne n'y tape de coordonnées. Les passages ne s'écrivent pas: `pnpm lieu` les tire de `foule.json`. Les jonctions et leur ordre s'y ajoutent (`junctions`). Il refuserait une roue hors de la chaussée, deux voitures à moins de 0,5 m, un arrêt ou une place de repos sur le chemin des passants, un cycle plus court que le tour. Gabarit commenté, recette et essai d'un tour factice viennent avec le code.
 
 **Le creux de 15 h.** Dans le cadre de la Lampisterie (18 x 13 m, trois places, quatre jours), 3,15 passants à 15 h contre 4,66 à midi. En montant la densité de la rue à 0,75 à 15 h (0,45 aujourd'hui), et celle de la gare à 0,45 à 14 h et 0,6 à 16 h (0,3 et 0,4): 4,27 à 15 h et 4,96 à 16 h; les autres heures ne bougent pas. Cela reste un creux, plus un vide. À poser au temps 2.
 
 **L'entrée de la rue à 6 h 30**: la charrette du fleuriste au débouché de la place, deux fiacres du tour B, un du tour A, deux charrettes au sud. Le cadre reste sans aucun passant 22 % du temps à cette heure, et 25 % à 22 h.
+
+### 5.8 La chaussée nue: posée le 2026-12-29
+
+![La chaussée de la Lampisterie, vue du dessus](chaussee.png)
+
+Avant et après, à la caméra du jeu: `../../captures/2026-12-29-la-lampisterie/chaussee-avant-apres.webp`. Source: `dessiner_chaussee.py`, `dessiner_plan.py` (passages, avancées), Atelier (meubles).
+
+Le plus grand cercle de chaussée vide, à midi: 14,4 m avant, **14,4 m après** avec la mesure d'origine, qui ne compte que les meubles et les voitures; 10,3 m si l'on compte aussi ce qui est au sol. À 7 h et 22 h, la mesure d'origine passe de 15,6 à 16,1 m: le réverbère s'est écarté de l'entrée de la rue. Au bout de la rue, elle descend: 12,8 à 11,3 m à midi, 16,1 à 11,3 m à 7 h. Médianes une fois les voitures en route:
+
+| Heure | Posé aujourd'hui | Voitures qui roulent | Et ce qui est au sol | Bout de la rue: posé, tout compris |
+|---|---|---|---|---|
+| 7 h | 16,1 | 13,0 | **10,3** | 11,3, 10,0 m |
+| 12 h | 14,4 | 13,0 | **10,3** | 11,3, 10,0 m |
+| 18 h | 14,4 | 13,0 | **10,3** | 11,3, 10,0 m |
+| 22 h | 16,1 | 13,0 | **10,3** | 11,3, 10,0 m |
+
+- **Quatre passages peints**: débouché de la rue des Voyageurs, bras nord, ouest et sud du carrefour (le bras est l'était déjà). **La foule des quais les prend**: son couloir (`quais-lampisterie`) passe désormais par le passage ouest, où 82 % de ses passants marchent sur les bandes, les autres à moins d'un mètre; il longe ensuite les vitrines du trottoir sud, au lieu de descendre au milieu de la chaussée. Les vitrines où l'on s'arrête sont recalées; plus personne ne s'arrête sur le passage nord. Celui de la Cité (`cite-gare`) passe par le passage est, puis par le trottoir, devant l'horlogerie et le feu des livreurs: **plus personne ne marche dans le cul-de-sac ni ne coupe le carrefour en biais**. Image: `../../captures/2026-12-29-la-lampisterie/colonne-et-passage-est.webp`.
+- **Deux avancées de trottoir**, rive ouest: l'une porte un réverbère, l'autre un banc de ville, face à la rue. Elles sont en cases d'un mètre (1 x 4 m et 2 x 4 m). Contrôlé: 0,75 m au moins avec une voiture qui passe, 0,55 m avec une voiture à quai; aucun passant ne les traverse (0,4 m au plus près du banc).
+- **Six bouches d'égout**, à côté des passages. Contre deux d'entre elles, en (112,5; 416,5) et (124,5; 429,5), on cherche ce que l'eau a poussé, une fois par jour.
+- **La colonne d'affiches** quitte l'angle de la Cité, où elle serrait le trottoir à un mètre, pour le bout de l'avancée du fleuriste: un afficheur la veut vue de la place et de toute la rue; elle n'y cache ni vitrine ni porte.
+- **Un poteau des rues** au coin sud-ouest, prévu par le plan de la rue: ce coin était vide.
+- **Les gravats du chantier** sont au pied de la palissade, au milieu de la rue qu'il a ouverte, et non plus sur le trottoir.
+- **Ce qui n'a pas bougé**: les huit autres couloirs de foule (mêmes places, au centimètre, sur une journée), les dépassements de densité (19), le poids des décors (aucun modèle neuf).
+- **Vide voulu, sous condition**: le milieu de la chaussée, entre la rue des Voyageurs et le carrefour (14,4 m à midi, mesure d'origine). Raison: c'est la file où rouleront les voitures, et rien ne se pose au milieu d'une chaussée. **La raison ne vaut que le jour où elles roulent**: d'ici là, ce vide reste un défaut ouvert, et la mesure continue de le compter. **Ce qu'un joueur y voit en attendant**: un fiacre à quai devant le café, la charrette du livreur devant le primeur aux heures de livraison, un fiacre au pied de la Cité; sur les bords, le réverbère et le banc des avancées; en bas, les passants sur les bandes. Au milieu, des pavés.
+- **Écarté**: les rails et les aiguilles (le tram ne passe pas ici, et la foule lit les rails comme une voie à ne pas longer); un sol différent pour la station (aucune nature de sol ne convient).
+- **Impossible sans modèle ni dessin neuf**: flaques, crottin, paille des Halles, marquage des stations. À rouvrir avec la question du plafond des décors.
+
+### 5.9 La circulation comme jeu (proposition du 2026-12-29, sans code)
+
+1. **Prendre un fiacre**: à une place de repos ou à un arrêt, 1 €. On choisit entre les arrêts du tour, on monte à deux, le fiacre fait son vrai trajet; on descend où l'on veut quand il s'arrête.
+2. **Le cocher parle**: arrêté par un joueur, il lâche une phrase, jamais deux fois la même dans la journée. Au troisième arrêt, il descend du siège et salue: « Après vous, je n'ai que ça à faire. »
+3. **Flatter le cheval**: les douze chevaux retirés se retrouvent aux places de repos, avec leur picotin. Chacun a un nom et se souvient de qui l'a nourri.
+4. **Le fiacre de nuit**: de minuit à 3 h, un seul roule. C'est le dernier moyen de rentrer après le dernier tram; il coûte 2 €.
+5. **Les charrettes livrent vraiment**: trois caisses par tournée, une boutique chacune. Une caisse tombe parfois: la rapporter vaut un petit quelque chose de la boutique.
+6. **À deux**: l'un arrête le fiacre, l'autre charge le paquet; seul, on fait deux voyages.
+7. Ordre proposé: 2 et 3 avec les premières voitures (textes et brique `feed`, déjà là), puis 1, puis 5 et 6, puis 4.
+8. Le schéma leur garde la place: un arrêt a un nom, un véhicule a un rang fixe, une place de repos est un endroit que l'on vise.
+9. À éviter: aucune quête sur l'heure d'un fiacre, il n'en a pas.
+10. À trancher: les prix (à équilibrer), et monter à bord d'un véhicule sans horaire (question à l'architecte).
+
+**Le tronc à deux** (proposition, sans code): quand il ne reste plus de pain, celui qui a pris ses deux parts peut en reposer une sur la table, pour l'autre. La table la garde jusqu'au soir avec un mot à son nom. Si l'autre la prend, Eustache le sait le lendemain et le dit aux deux.
 
 ## 6. Distances et temps de marche, confrontés à l'horloge
 

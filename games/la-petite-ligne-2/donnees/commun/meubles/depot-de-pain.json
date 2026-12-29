@@ -2,15 +2,16 @@
   "schema": 1,
   "id": "depot-de-pain",
   "name": "Dépôt de pain",
-  "model": "etal",
-  "pourquoi": "Eustache vend aussi au carrefour: une table, le pain du matin et un tronc. Personne derrière: il est à sa boulangerie.",
+  "model": "table-farm",
+  "pourquoi": "Eustache vend aussi au bout de la rue: une table, le pain du matin et un tronc. Personne derrière: il est à sa boulangerie.",
   "size": {
-    "w": 1,
+    "w": 2,
     "h": 1
   },
   "solid": true,
   "placeable": false,
   "series": "metropole",
+  "top": 0.75,
   "bricks": [
     {
       "brick": "shop",
@@ -18,6 +19,10 @@
     }
   ],
   "placement": {
-    "family": "etal"
+    "family": "table",
+    "tabletop": {
+      "width": 1.41,
+      "depth": 0.8
+    }
   }
 }
