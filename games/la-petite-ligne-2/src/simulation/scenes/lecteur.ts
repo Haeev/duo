@@ -1,10 +1,11 @@
 /**
  * Lecteur de scènes (technique 3.3). L'hôte joue la scène temps par temps; son état
- * (`common.story.scene`) part chez l'invité, qui l'affiche en même temps. L'heure et les besoins
- * s'arrêtent tant qu'elle se joue (`tenue.ts`), pas les joueurs: ils gardent la main. Une réplique ne retient jamais plus que `maxLineSeconds`, et une
- * reconnexion reprend au temps en cours (il est dans l'état et dans la sauvegarde). Une scène
- * quittée (changement de lieu) est abandonnée sans être comptée vue si son déclencheur peut la
- * rejouer; sinon, en cours comme en file, elle attend le retour. Une scène qui attend une venue cède la place (`attente.ts`).
+ * (`common.story.scene`) part chez l'invité, qui l'affiche en même temps. Les joueurs gardent la
+ * main, l'heure et les besoins attendent (`tenue.ts`), une réplique ne retient jamais plus que
+ * `maxLineSeconds`, et une reconnexion reprend au temps en cours (il est dans l'état et dans la
+ * sauvegarde). Une scène quittée (changement de lieu) est abandonnée sans être comptée vue si son
+ * déclencheur peut la rejouer; sinon, en cours comme en file, elle attend le retour. Une scène qui
+ * attend une venue cède la place (`attente.ts`).
  */
 import type { PlayerIndex } from '../../donnees/schemas/communs';
 import type {
