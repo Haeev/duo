@@ -13,7 +13,6 @@ import { addMinutes } from '../noyau/horloge';
 import { findProp, footprintOf, type PropInstance } from '../noyau/obstacles';
 import type { GameSystem, SimContext } from '../noyau/systemes';
 import { forget, recall, remember } from '../regles/memoire';
-import { clockStands } from '../scenes/tenue';
 import { minutesUntil, wishKey, wishesOf, windowItems } from './lecture';
 import { STREET } from './reglages';
 
@@ -101,9 +100,8 @@ function stepWaits(sim: SimContext): void {
   const waits = currentWaits(sim);
   if (waits.length === 0) return;
   const [first, second] = waits;
-  // À deux devant le même passage: l'heure file, jamais au-delà du passage ni pendant une scène.
+  // À deux devant le même passage: l'heure file, jamais au-delà du passage.
   if (
-    !clockStands(sim) &&
     waits.length === 2 &&
     first !== undefined &&
     second !== undefined &&

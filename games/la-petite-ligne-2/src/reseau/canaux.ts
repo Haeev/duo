@@ -158,6 +158,15 @@ export const CommonWireSchema = v.strictObject({
         scene: v.nullable(
           v.strictObject({ ...SceneRunSchema.entries, place: v.exactOptional(IdSchema) }),
         ),
+        /** La scène rangée dont le dernier appel court: rang au lieu courant, temps, rôle `a`, parties faites. */
+        paused: v.exactOptional(
+          v.tuple([
+            v.pipe(IntSchema, v.minValue(0)),
+            SceneRunSchema.entries.beat,
+            SceneRunSchema.entries.roleA,
+            v.picklist([0, 1, 2, 3]),
+          ]),
+        ),
         train: v.exactOptional(
           v.strictObject({
             ...StoryEntries.train.wrapped.entries,

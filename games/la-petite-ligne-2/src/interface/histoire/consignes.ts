@@ -133,7 +133,8 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
   /** Le dernier appel de chaque scène rangée, une fois: il entre dans la file quand il commence. */
   function callShelved(world: ReadonlyWorld, me: PlayerIndex, now: number): void {
     const paused = world.common.story?.paused;
-    if (paused === undefined) called.clear();
+    // Pendant un embarquement, l'invité ne la reçoit plus: elle n'est pas neuve pour autant.
+    if (paused === undefined && world.common.travel === null) called.clear();
     for (const { id } of paused ?? []) {
       const text = (): string | null => {
         const at = latest?.world;

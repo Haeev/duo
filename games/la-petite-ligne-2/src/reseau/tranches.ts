@@ -33,21 +33,6 @@ function sceneForGuest(run: SceneRun): SceneRun {
   return { ...shown, gestures: [seen(gestures[0]), seen(gestures[1])] };
 }
 
-/** Une scène rangée pour son dernier appel: laquelle, à quel temps, et qui y tient quel rôle. */
-function calledForGuest({ id, place, beat, since, roleA, parts }: SceneRun): SceneRun {
-  return {
-    id,
-    place,
-    beat,
-    since,
-    roleA,
-    read: [false, false],
-    parts,
-    camera: null,
-    fade: 'clear',
-  };
-}
-
 /**
  * Ce que l'invité lit de l'histoire: la scène qui se joue, la rame et ses heures, les suites
  * suivies, la fin de chapitre, et où mène un départ demandé (chaque machine en charge les lots
@@ -65,9 +50,9 @@ function commonForGuest(state: CommonState): CommonState {
     scene: scene === null ? null : sceneForGuest(scene),
     queue: [],
   };
-  // En voyage, plus personne ne peut y répondre.
+  // En voyage, personne ne peut y répondre: elle part à l'arrivée, si l'appel court encore.
   const called = common.travel === null ? common.story.paused?.find(isCalling) : undefined;
-  if (called !== undefined) story.paused = [calledForGuest(called)];
+  if (called !== undefined) story.paused = [sceneForGuest(called)];
   if (ending !== undefined) story.ending = ending;
   // Un voyage déjà commencé dit lui-même où l'on va.
   if (departure !== undefined && common.travel === null)
@@ -103,6 +88,32 @@ function withoutHere<T extends { place: string }>(
   return place === here ? rest : { ...rest, place };
 }
 
+type CalledWire = NonNullable<NonNullable<Wired['story']>['paused']>;
+
+/** La scène rangée au plus court: quatre nombres, le reste ne sert pas à son dernier appel. */
+function packCalled(run: SceneRun | undefined, here: string, content: Content): CalledWire | null {
+  if (run?.place !== here) return null;
+  const rank = Object.keys(content.places[here]?.scenes ?? {}).indexOf(run.id);
+  if (rank === -1) return null;
+  const [a, b] = run.parts;
+  return [rank, run.beat, run.roleA, a ? (b ? 3 : 1) : b ? 2 : 0];
+}
+
+function unpackCalled(
+  [rank, beat, roleA, parts]: CalledWire,
+  here: string,
+  content: Content,
+): SceneRun | null {
+  const id = Object.keys(content.places[here]?.scenes ?? {})[rank];
+  if (id === undefined) return null;
+  return {
+    ...{ id, place: here, beat, since: 0, roleA, read: [false, false] },
+    parts: [(parts & 1) !== 0, (parts & 2) !== 0],
+    camera: null,
+    fade: 'clear',
+  };
+}
+
 /** « commun » prêt à partir, sans redite (`CommonWireSchema`). */
 export function packCommon(message: SliceMessage<'common'>, content: Content): CommonWire {
   const { outlook, story, ...rest } = message.common;
@@ -116,8 +127,10 @@ export function packCommon(message: SliceMessage<'common'>, content: Content): C
     common.outlook = { ...outlook, events };
   }
   if (story !== undefined) {
-    const { scene, train, ...kept } = story;
+    const { scene, train, paused, ...kept } = story;
     common.story = { ...kept, scene: scene === null ? null : withoutHere(scene, rest.place) };
+    const called = packCalled(paused?.[0], rest.place, content);
+    if (called !== null) common.story.paused = called;
     if (train !== undefined) common.story.train = withoutHere(train, rest.place);
   }
   return { ...message, common };
@@ -136,8 +149,10 @@ export function unpackCommon(wire: Wired, content: Content): CommonState {
     common.outlook = { ...outlook, events };
   }
   if (story !== undefined) {
-    const { scene, train, ...kept } = story;
+    const { scene, train, paused, ...kept } = story;
     common.story = { ...kept, scene: scene === null ? null : { place: rest.place, ...scene } };
+    const called = paused === undefined ? null : unpackCalled(paused, rest.place, content);
+    if (called !== null) common.story.paused = [called];
     if (train !== undefined) common.story.train = { place: rest.place, ...train };
   }
   return common;

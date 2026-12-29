@@ -8,7 +8,7 @@ import * as screens from '../src/interface/histoire/ecrans';
 import { sceneCardModel } from '../src/interface/histoire/modele';
 import { HISTOIRE_SETTINGS } from '../src/interface/histoire/reglages';
 import { createSceneOverlay } from '../src/interface/histoire/scene';
-import { BUDGET_BYTES, CommonWireSchema } from '../src/reseau/canaux';
+import { CommonWireSchema } from '../src/reseau/canaux';
 import { byteLength, packCommon, sliceMessage, unpackCommon } from '../src/reseau/tranches';
 import type { GameEvent } from '../src/simulation/noyau/evenements';
 import type { Sim } from '../src/simulation/noyau/pas';
@@ -32,11 +32,12 @@ import {
   quietAubrune,
   sceneNow,
   speakersOf,
-  stepHeld,
 } from './aides-scenes';
 
 const content = aubruneContent();
 const VEILLEE = 55;
+/** Au pire, « commun » laisse 35 octets avant sa réserve de 15 % (`tailles.test.ts`). */
+const CALLED_BYTES = 24;
 
 const note = (sim: Sim, me: PlayerIndex): string =>
   sceneCardModel(sim.world, content, me)?.note ?? '';
@@ -132,8 +133,7 @@ describe('l’invité est prévenu comme l’hôte (AM01)', () => {
     expect(guest.read(1000)).toMatch(/L'autorail crème.*lanterne/);
     const wire = byteLength(packCommon(sliceMessage(sim.world, 'common'), content));
     process.stdout.write(`dernier appel chez l'invité: +${String(wire - before)} octets\n`);
-    expect(wire - before).toBeLessThan(190);
-    expect(wire).toBeLessThan(BUDGET_BYTES.common);
+    expect(wire - before).toBeLessThanOrEqual(CALLED_BYTES);
     // Une seule voyage, et aucune pendant un trajet.
     sim.world.common.travel = {
       to: AUBRUNE,
@@ -142,6 +142,20 @@ describe('l’invité est prévenu comme l’hôte (AM01)', () => {
       since: null,
     };
     expect(guestWorld(sim).common.story?.paused).toBeUndefined();
+    // Elle repart à l'arrivée, telle que l'appel la lit: où, à quel temps, et ce qui est déjà fait.
+    sim.world.common.travel = null;
+    const run = sim.world.common.story?.paused?.[0];
+    if (run === undefined) throw new Error('rien de rangé');
+    for (const parts of [
+      [false, true],
+      [true, false],
+    ] as [boolean, boolean][]) {
+      run.parts = parts;
+      const { id, place, beat, roleA } = run;
+      expect(guestWorld(sim).common.story?.paused).toMatchObject([
+        { id, place, beat, roleA, parts },
+      ]);
+    }
   });
 });
 
@@ -376,37 +390,5 @@ describe('les leviers: qui est à son poste (JF01)', () => {
     expect(still(sim)).toEqual([true, true]);
     stand(SCENE_WAITING.stageRadius + 1);
     expect(still(sim)).toEqual([false, false]);
-  });
-});
-
-describe('l’heure pressée à deux s’arrête aussi (JF02)', () => {
-  it('deux sur un banc de quai, une scène se joue: l’heure ne file pas', () => {
-    const benched = aubruneContent((files) => {
-      (files['lieux/aubrune/carte.json']?.objects as object[]).push({
-        id: 'abri-essai',
-        type: 'banc-de-quai',
-        x: 206,
-        y: 106,
-        rotation: 0,
-      });
-    });
-    const sim = quietAubrune(benched, 700, 3);
-    for (const p of PLAYERS)
-      Object.assign(sim.world.players[p].body, { x: 205.5 + p, y: 107, speed: 0 });
-    const place = sim.world.places[AUBRUNE];
-    if (place === undefined) throw new Error(AUBRUNE);
-    const sit = (): void => {
-      Object.assign(place.objects['abri-essai'] ?? {}, { wait: [760, 760] });
-    };
-    sit();
-    const before = sim.world.minutes;
-    wait(sim, 2);
-    expect(sim.world.minutes - before, 'sans scène, elle file').toBeGreaterThan(5);
-    queueScene(contextOf(sim), 'firmin-en-pantoufles', 0, HOOKS);
-    for (let i = 0; i < 3; i++) stepHeld(sim, []);
-    expect(clockStands(contextOf(sim))).toBe(true);
-    const { minutes } = sim.world;
-    wait(sim, 2);
-    expect(sim.world.minutes).toBe(minutes);
   });
 });

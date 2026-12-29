@@ -57,11 +57,10 @@ export function calledTrainMoves(look: Pick<SimContext, 'world' | 'content'>): b
 
 /**
  * Cette scène retient-elle les joueurs à ce pas (besoins figés, cahier 4.3) ? Écart au mot
- * « figés » (accord de la maître, en attente de la question 70 au client): non quand personne n'est devant elle (une scène partie toute
+ * « figés », accordé le 2026-12-29: non quand personne n'est devant elle (une scène partie toute
  * seule), ni quand le geste demandé n'intéresse plus personne depuis `idleSeconds`, même sur
  * place. La nuit ne viendrait plus, et la scène qui a passé son heure ne s'abandonnerait jamais.
- * Troisième écart, en attente de la même réponse: devant un choix affiché, à leur poste tous les
- * deux, ils cherchent en se parlant, et tout reste figé sans limite de temps.
+ * Un choix affiché fait exception: à leur poste tous les deux, ils cherchent en se parlant.
  */
 export function sceneHolds(look: Pick<SimContext, 'world' | 'content' | 'dt'>): boolean {
   if (!sceneIsPlaying(look)) return false;
@@ -76,7 +75,7 @@ export function sceneHolds(look: Pick<SimContext, 'world' | 'content' | 'dt'>): 
 
 /**
  * L'horloge s'arrête-t-elle à ce pas (cahier 4.3) ? Avec les besoins, sauf tant qu'un train ou une
- * rame roule, appelé ou à son horaire (second écart, lui aussi en attente de la question 70): ses heures sont en
+ * rame roule, appelé ou à son horaire (second écart, accordé le même jour): ses heures sont en
  * minutes de jeu, il se figerait en pleine voie, barrières baissées et cloche en marche. À l'arrêt
  * de tous, l'heure s'arrête, et aucun train neuf ne part avant la fin de la scène.
  */
