@@ -173,6 +173,7 @@ it('fabrique « etoiles-couple »: la dame, le petit garçon qui la copie, les d
           s.clients.some((m) => m.id === c.copies && m.table !== null && m.state !== 'gone'),
       ),
     beside('amoureux', 40),
+    { seed: 3 },
   );
 }, 60_000);
 
@@ -266,6 +267,8 @@ it('fabrique « etoiles-double »: deux tickets du même plat à cuire, la cuisi
           c.since += later;
         }
     },
+    // Relevé du 2026-12-29: les cinq premières graines n'ont pas ce moment.
+    { seed: 6 },
   );
   // Le temps de charger la partie, le cuisinier se voit toujours offrir les deux.
   for (let second = 0; second < 20; second++) {

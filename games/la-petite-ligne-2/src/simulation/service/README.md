@@ -85,12 +85,12 @@ Duo attentif, 28 graines par étoile, réflexion de 0,7 s entre deux gestes, mar
 - Mesuré le 2026-12-29: 28 graines à quatre et cinq étoiles, 14 à trois. À quatre et cinq étoiles, le duo note 97 % des commandes lui-même: les serveurs de trop ne sont qu'un filet. L'aide de patience, que les robots n'ont pas, est faite pour les duos plus lents.
 - Duos plus lents, 28 graines, part servie (moyenne, pire) et services réussis (75 % des clients). Le premier service se réussit toujours; les étoiles ne montent qu'avec des services réussis, un duo reste donc au niveau qu'il tient. Gardé en entier par `tests/longues/service-tenue.longue.ts`; `tests/service-tenue.test.ts` n'en joue que les 80 premières secondes.
 
-La ligne 2 date d'avant le choix aux flèches (2026-12-29), qui aide les duos soigneux: ils lancent d'abord le client le plus près de partir.
+À deux étoiles, débutants et hésitants datent d'avant le choix aux flèches et la cinquième assiette propre (2026-12-29). Avec quatre, la cuisine d'un duo lent finissait sans assiette propre quand un client partait: pire service 9 clients sur 14, 11 avec cinq.
 
 | Étoiles | Soigneux et lent (1,2 s) | Débutants (1,2 s, oublient des garnitures) | Hésitants (2 s, idem) |
 | ------- | ------------------------ | ------------------------------------------ | --------------------- |
 | 1       | 100 %, 88 %, 28 sur 28   | 91 %, 88 %, 10 sur 10                      | 84 %, 75 %, 14 sur 14 |
-| 2       | 90 %, 71 %, 26 sur 28    | 89 %, 71 %, 27 sur 28                      | 64 %, 50 %, 1 sur 28  |
+| 2       | 93 %, 79 %, 28 sur 28    | 89 %, 71 %, 27 sur 28                      | 64 %, 50 %, 1 sur 28  |
 | 3       | 96 %, 88 %, 28 sur 28    | 72 %, 63 %, 13 sur 28                      | non mesuré            |
 | 4       | 77 %, 70 %, 25 sur 28    | non mesuré                                 | non mesuré            |
 | 5       | 69 %, 52 %, 7 sur 28     | non mesuré                                 | non mesuré            |

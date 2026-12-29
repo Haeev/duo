@@ -108,8 +108,8 @@
       },
       "aim": 4,
       "plates": {
-        "clean": 4,
-        "dirty": 14
+        "clean": 5,
+        "dirty": 13
       },
       "help": {
         "tables": 9
