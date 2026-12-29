@@ -18,6 +18,9 @@ import type { Look } from '../briques/types';
 import { ramesNow } from '../monde/trains';
 import { MINUTES_PER_DAY } from '../noyau/constantes';
 import { evaluateAll } from '../regles/conditions';
+import { evaluateStepAll } from '../quetes/conditions';
+import { sceneSeenOn } from '../quetes/faits';
+import { inWindow } from '../scenes/attente';
 import {
   callTime,
   departures,
@@ -121,8 +124,10 @@ export function rideView(look: Look, ride: DeepReadonly<TramRide>): RideView | n
     if (elapsed >= until) continue;
     const from = offset(rank - 1);
     const stopping = rank === last ? until : until - line.dwell;
-    if (elapsed >= stopping) return view('stopped', rank, 1, 0);
-    return view('rolling', rank, (elapsed - from) / (stopping - from), stopping - from);
+    // À l'arrêt aussi, la durée du tronçon qui finit: la ville du voyage reste la même.
+    const lasts = stopping - from;
+    if (elapsed >= stopping) return view('stopped', rank, 1, lasts);
+    return view('rolling', rank, (elapsed - from) / lasts, lasts);
   }
   return null;
 }
@@ -446,6 +451,33 @@ export function awayOf(
   return landing === null || point === undefined
     ? null
     : { x: point.x, y: point.y, at: landing.at, stop: landing.stop };
+}
+
+/**
+ * La scène de ce lieu que ce joueur, à pied, déclencherait ici si l'autre n'était pas en tram: elle
+ * attend son retour (`scenes/lecteur.ts`), et rien d'autre ne le dit. `at`: l'heure de ce retour.
+ */
+export function sceneKept(
+  look: Look,
+  player: PlayerIndex,
+): { readonly scene: string; readonly at: number } | null {
+  const { content, world } = look;
+  const id = world.common.place;
+  const other: PlayerIndex = player === 0 ? 1 : 0;
+  if (rideOf(world.places[id], other) === null || rideOf(world.places[id], player) !== null)
+    return null;
+  const back = landingOf(look, other);
+  if (back === null) return null;
+  for (const { id: scene, trigger } of Object.values(content.places[id]?.scenes ?? {})) {
+    if (!trigger?.when.some((c) => c.type === 'reach')) continue;
+    const seen = sceneSeenOn(world, id, scene);
+    if (trigger.repeat === 'once' ? seen !== null : seen === world.common.day) continue;
+    if (trigger.at !== null && !inWindow(world.minutes, trigger.at)) continue;
+    // Un rendez-vous à deux: lui y est déjà, l'autre y manque.
+    const when = trigger.when.map((c) => (c.type === 'reach' ? { ...c, who: 'one' as const } : c));
+    if (evaluateStepAll({ world, content, actor: player }, when)) return { scene, at: back.at };
+  }
+  return null;
 }
 
 // ---- Rendez-vous

@@ -3,9 +3,12 @@
 // suivante), et l'étape de quête qui l'attend se franchit alors.
 import { describe, expect, it, vi } from 'vitest';
 import { missedText } from '../src/interface/histoire/manquee';
+import type { SceneDef } from '../src/donnees/schemas/scene';
 import type { Sim } from '../src/simulation/noyau/pas';
 import { HOOKS } from '../src/simulation/quetes/crochets';
+import { STORY } from '../src/simulation/quetes/reglages';
 import { remember } from '../src/simulation/regles/memoire';
+import { inWindow } from '../src/simulation/scenes/attente';
 import { queueScene } from '../src/simulation/scenes/lecteur';
 import { YEAR } from './aides-fetes';
 import { contextOf, wait } from './aides-l3';
@@ -140,6 +143,42 @@ const CASES: readonly Case[] = [
     feast: { day: LANTERN_DAY, before: 'la-cire-et-la-meche' },
   },
 ];
+
+/** Les minutes du jour où ce déclencheur peut partir. */
+function hoursOf({ trigger }: SceneDef): ReadonlySet<number> {
+  const range = trigger?.when.find((c) => c.type === 'time_is');
+  const at = trigger?.at ?? null;
+  const inRange = (m: number): boolean =>
+    range === undefined ||
+    (range.from <= range.to ? m >= range.from && m < range.to : m >= range.from || m < range.to);
+  const all = Array.from({ length: 1440 }, (_, m) => m);
+  return new Set(all.filter((m) => inRange(m) && (at === null || inWindow(m, at))));
+}
+
+/** Ces deux déclencheurs peuvent-ils valoir au même contrôle (heures, faits, lieux, fêtes) ? */
+function meet(a: SceneDef, b: SceneDef): boolean {
+  const points = content.places[AUBRUNE]?.map.points ?? {};
+  const [ofA, ofB] = [a.trigger?.when ?? [], b.trigger?.when ?? []];
+  const hours = hoursOf(b);
+  if (![...hoursOf(a)].some((m) => hours.has(m))) return false;
+  const follows = (when: typeof ofA, scene: string): boolean =>
+    when.some((c) => c.type === 'scene_seen' && c.scene === scene);
+  if (follows(ofA, b.id) || follows(ofB, a.id)) return false;
+  return ofA.every((x) =>
+    ofB.every((y) => {
+      if (x.type === 'remembered' && y.type === 'remembered')
+        return x.key !== y.key || x.equals === y.equals;
+      if (x.type === 'event_is' && y.type === 'event_is')
+        return x.events.some((event) => y.events.includes(event));
+      if (x.type !== 'reach' || y.type !== 'reach') return true;
+      const [p, q] = [points[x.point], points[y.point]];
+      if (p === undefined || q === undefined) throw new Error(`${x.point}, ${y.point}`);
+      const reach = (x.radius ?? STORY.reachRadius) + (y.radius ?? STORY.reachRadius);
+      return Math.hypot(p.x - q.x, p.y - q.y) <= reach;
+    }),
+  );
+}
+
 const queue = (sim: Sim): readonly string[] => sim.world.common.story?.queue ?? [];
 
 /** La partie à l'étape qui attend cette scène, à son heure, le jour qu'il faut. */
@@ -164,7 +203,22 @@ function ready(c: Case): Sim {
   return sim;
 }
 
-/** L'heure de la scène, le jour dit; la scène qui l'annonce, à la fête, déjà vue ce jour-là. */
+/** La fête s'ouvre pour de vrai: les joueurs vont à sa première scène, à son heure, et la jouent. */
+function openFeast(sim: Sim, scene: string): void {
+  const when = content.places[AUBRUNE]?.scenes[scene]?.trigger?.when ?? [];
+  const hour = when.find((one) => one.type === 'time_is');
+  const spot = when.find((one) => one.type === 'reach');
+  if (hour === undefined || spot === undefined) throw new Error(scene);
+  sim.world.minutes = hour.from + 1;
+  both(sim, spot.point);
+  wait(sim, 1.2);
+  expect(sceneNow(sim)?.id, 'ouverture').toBe(scene);
+  expect(playThrough(sim, scene)).toBe(true);
+  both(sim, 'portail');
+  wait(sim, 0.5);
+}
+
+/** L'heure de la scène, le jour dit; à la fête, celle qui la précède vient d'être jouée. */
 function atHour(sim: Sim, c: Case, day: number): void {
   rest(sim);
   sim.world.common.day = day;
@@ -174,13 +228,13 @@ function atHour(sim: Sim, c: Case, day: number): void {
       remember(contextOf(sim), `aubrune.${key}`, true, 'duo');
     sim.world.minutes = 370;
     wait(sim, 1);
+    clearStage(sim);
+    if (c.feast.before !== null) openFeast(sim, c.feast.before);
     sim.world.minutes = c.on;
     wait(sim, 1);
     clearStage(sim);
   }
   sim.world.minutes = c.on;
-  const before = c.feast?.before ?? null;
-  if (before !== null) remember(contextOf(sim), `scenes.${AUBRUNE}.${before}`, day, 'duo');
 }
 
 function clearStage(sim: Sim): void {
@@ -191,6 +245,18 @@ function clearStage(sim: Sim): void {
 }
 
 describe('une scène de lieu oubliée, son heure passée pendant qu’on est ailleurs', () => {
+  it('la liste est celle des données: les scènes de lieu qui peuvent attendre derrière une autre', () => {
+    const scenes = Object.values(content.places[AUBRUNE]?.scenes ?? {}).filter(
+      (scene) => scene.trigger !== null,
+    );
+    const behind = scenes.filter(
+      (scene, i) =>
+        scene.trigger?.when.some((c) => c.type === 'reach') === true &&
+        scenes.slice(0, i).some((first) => meet(first, scene)),
+    );
+    expect(CASES.map((c) => c.scene).sort()).toEqual(behind.map((scene) => scene.id).sort());
+  });
+
   it.each(CASES)('$scene: les joueurs le lisent, elle revient, et son étape se franchit', (c) => {
     const sim = ready(c);
     const day = sim.world.common.day;
@@ -247,5 +313,28 @@ describe('une scène de lieu oubliée, son heure passée pendant qu’on est ail
     const events = wait(sim, 0.2);
     expect(queue(sim)).toEqual([]);
     expect(events.filter((e) => e.type === 'scene_ended')).toEqual([]);
+  });
+
+  it('file pleine: celle qui cède sa place, son heure déjà passée, est annoncée elle aussi', () => {
+    const c = CASES.find((one) => one.scene === 'le-trombone-du-bief');
+    if (c === undefined) throw new Error('cas');
+    const sim = ready(c);
+    atHour(sim, c, 3);
+    clearStage(sim);
+    const ctx = contextOf(sim);
+    queueScene(ctx, BLOCKER, 0, HOOKS);
+    queueScene(ctx, c.scene, 0, HOOKS);
+    const others = ['la-draisine', 'les-leviers', 'la-coulee'];
+    sim.world.common.story?.queue.push(...others);
+    // La première joue toujours: rien ne sort de la file avant que la cinquième n'arrive.
+    sim.world.minutes = c.off;
+    expect(queueScene(ctx, 'le-sac-postal', 0, HOOKS)).toBe(true);
+    expect(queue(sim)).toEqual([...others, 'le-sac-postal']);
+    expect(sim.events).toContainEqual({
+      type: 'scene_ended',
+      scene: c.scene,
+      completed: false,
+      missed: 'away',
+    });
   });
 });
