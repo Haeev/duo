@@ -9,9 +9,11 @@ import type { Content } from '../donnees/charger';
 import type { PlayerIndex } from '../donnees/schemas/communs';
 import type { ReadonlyWorld } from '../etat/monde';
 import { decisionReminders, type DecisionReminder } from '../simulation/quetes/lecture';
-import { el, icon, setText } from './dom';
+import { el, icon, setText, toggle } from './dom';
+import { bannerAside, sceneTitleUp, skittlesUp } from './haut-de-lecran';
 import { UI_TUNING } from './reglages';
 import { fill, TEXTS } from './textes';
+import { createSpokenZone } from './zone-dite';
 
 const T = TEXTS.notices.decisionReminder;
 
@@ -69,23 +71,31 @@ export interface DecisionBanner {
 export function createDecisionBanner(root: HTMLElement, content: Content): DecisionBanner {
   const head = el('b', { class: 'decision-rappel__titre' });
   const body = el('span', { class: 'decision-rappel__texte' });
-  const banner = el('div', { class: 'decision-rappel', role: 'status', 'aria-live': 'polite' }, [
+  const banner = el('div', { class: 'decision-rappel', 'aria-hidden': 'true' }, [
     icon('info'),
     el('div', {}, [head, body]),
   ]);
   banner.hidden = true;
-  root.append(banner);
+  const said = createSpokenZone('rappel-dit');
+  root.append(banner, said.node);
   let drawn = '';
   let readAt = -Infinity;
   let first: ReturnType<typeof decisionReminderTexts>[number] | undefined;
+  let taken = false;
   return {
     frame(world, me, hidden, now) {
       // Relu quelques fois par seconde: les suites et leurs dialogues ne se parcourent pas à chaque image.
       if (now - readAt >= UI_TUNING.reminderReadMs || now < readAt) {
         readAt = now;
         first = decisionReminderTexts(world, content, me)[0];
+        // Titre de scène ou partie de quilles: la place est prise, il revient ensuite.
+        taken = sceneTitleUp(root) || skittlesUp(root);
+        toggle(banner, 'decision-rappel--bord', bannerAside(root));
       }
-      const shown = hidden ? undefined : first;
+      const shown = hidden || taken ? undefined : first;
+      // Dit en paraissant; caché un moment, il ne se redit pas en revenant.
+      if (shown !== undefined) said.say(`${shown.head}. ${shown.body}`);
+      else if (first === undefined) said.say('');
       const signature = shown === undefined ? '' : `${shown.head}|${shown.body}`;
       if (signature === drawn) return;
       drawn = signature;
@@ -97,6 +107,7 @@ export function createDecisionBanner(root: HTMLElement, content: Content): Decis
     },
     dispose() {
       banner.remove();
+      said.node.remove();
     },
   };
 }

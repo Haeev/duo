@@ -87,6 +87,19 @@ function listed(list: readonly string[] | undefined, value: string | null): bool
   return list === undefined || (value !== null && list.includes(value));
 }
 
+/** Des coups de cloche de cette scène sonnent-ils encore ? Une règle attend leur fin. */
+export function stillTolling(
+  table: MusicTable,
+  ctx: Pick<MusicContext, 'scene' | 'beat' | 'beatAges'>,
+): boolean {
+  const { scene, beat = 0, beatAges } = ctx;
+  if (scene === null) return false;
+  return table.rules.some(({ when: { scenes, fromBeat = 0, afterSeconds } }) => {
+    if (afterSeconds === undefined || scenes?.includes(scene) !== true) return false;
+    return beat >= fromBeat && (beatAges?.[fromBeat] ?? 0) < afterSeconds;
+  });
+}
+
 function beatReached({ fromBeat, afterSeconds }: When, ctx: MusicContext): boolean {
   if (fromBeat === undefined && afterSeconds === undefined) return true;
   const beat = fromBeat ?? 0;

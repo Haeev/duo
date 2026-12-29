@@ -92,6 +92,8 @@ const CARD_GUARD_S = 0.3;
 /** Hauteur de la jauge (px) et rayon de clic autour d'une quille (px). */
 const GAUGE_H = 180;
 const PIN_CLICK_PX = 26;
+/** Un clic si tôt après le retour du clavier est celui qui l'a ramené (images). */
+const BACK_CLICK_FRAMES = 2;
 
 function el<K extends keyof HTMLElementTagNameMap>(
   tag: K,
@@ -233,6 +235,8 @@ export function createSkittlesOverlay(options: SkittlesOverlayOptions): Skittles
   let cardOpen = false;
   /** Le clic en cours a servi à annoncer une quille: il ne dose pas. */
   let clickUsed = false;
+  /** Images depuis le retour du clavier: une machine lente en met peu entre le retour et son clic. */
+  let backFor = Infinity;
   /** Invitation refusée (retour): la bulle se tait jusqu'à la prochaine. */
   let inviteDismissed = false;
   /** Points et bandeau d'une boule, montrés quand ses quilles tombent (secondes d'images). */
@@ -579,6 +583,9 @@ export function createSkittlesOverlay(options: SkittlesOverlayOptions): Skittles
     if (event instanceof KeyboardEvent && event.repeat) {
       if (!holding) armed = false;
     } else if (pressing.has(key)) armed = true;
+    // Le clic qui ramène dans la fenêtre, ou qui vise la note du carnet, n'est pas pour la planche.
+    if (key === 'button' && (watch?.away() === true || backFor <= BACK_CLICK_FRAMES))
+      clickUsed = true;
     pressing.add(key);
   };
   const onLift = (event: Event): void => {
@@ -587,6 +594,7 @@ export function createSkittlesOverlay(options: SkittlesOverlayOptions): Skittles
   };
   /** Pause ou clavier parti: la levée ira ailleurs. */
   const loseKeys = (): void => {
+    backFor = 0;
     pressing.clear();
     loseThrow();
   };
@@ -641,7 +649,7 @@ export function createSkittlesOverlay(options: SkittlesOverlayOptions): Skittles
       if (pressed('up')) cycleAnnounce(1);
       if (pressed('down')) cycleAnnounce(-1);
       // Seul, un clic sur une quille l'annonce; ailleurs, le bouton tenu dose.
-      if (pressed('click')) clickUsed = clickAnnounce() || role === 'watcher';
+      if (pressed('click') && !clickUsed) clickUsed = clickAnnounce() || role === 'watcher';
     }
     if (!input.isDown('click')) clickUsed = false;
     if (role !== 'thrower' && role !== 'solo') return;
@@ -715,6 +723,8 @@ export function createSkittlesOverlay(options: SkittlesOverlayOptions): Skittles
       const me = options.local();
       table.frame(dt);
       cardAge += dt;
+      const away = watch?.away() === true;
+      backFor = away ? 0 : backFor + 1;
       const role = table.roleOf(me);
       const invited = inviteDismissed ? null : table.invited();
       const visible = w !== null && me !== null && (role !== null || cardOpen || invited !== null);
@@ -798,7 +808,8 @@ export function createSkittlesOverlay(options: SkittlesOverlayOptions): Skittles
       points.hidden = pointsLeft <= 0;
       // L'écran de l'autre arrive: cela passe devant la consigne, qui reprend ensuite son temps.
       const awaited = role === null ? null : awaitedMate();
-      if (awaited === null) noticeLeft = Math.max(0, noticeLeft - dt);
+      // Clavier parti: ce qui a été dit attend d'être lu.
+      if (awaited === null && !away) noticeLeft = Math.max(0, noticeLeft - dt);
       if (noticeLeft <= 0 && nextNotice !== '') showNotice(nextNotice);
       setText(
         notice,

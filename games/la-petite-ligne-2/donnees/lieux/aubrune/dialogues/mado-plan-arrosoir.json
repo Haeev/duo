@@ -8,6 +8,11 @@
       "type": "remembered",
       "key": "aubrune.acte2.hache-forgee",
       "equals": "fait"
+    },
+    {
+      "type": "item_owned",
+      "items": ["hache-forgee"],
+      "count": 1
     }
   ],
   "once": "duo",
