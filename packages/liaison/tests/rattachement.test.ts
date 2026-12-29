@@ -463,7 +463,7 @@ async function fakeCallee(
         }),
         onIncompatible: () => undefined,
         onDone: (result) => {
-          if (result.ok) then(connection);
+          if (result.ok) then(result.value.connection);
         },
       });
     },
@@ -521,16 +521,17 @@ describe('HP: un faux partenaire ne gagne rien à insister', () => {
             decideKey: () => ({ kind: 'new-duo-allowed' }),
             onDone: (result) => {
               if (!result.ok) return;
+              const sealed = result.value.connection;
               // Il a le tirage de l'autre, calcule son code, et s'en va s'il ne convient pas.
-              connection.setHandlers({
+              sealed.setHandlers({
                 onClose: () => undefined,
                 onFrame: (frame) => {
                   if (typeof frame !== 'string' || !frame.includes('pair.open')) return;
                   asks += 1;
-                  connection.close(1000, 'interrompu');
+                  sealed.close(1000, 'interrompu');
                 },
               });
-              connection.send(JSON.stringify({ type: 'pair.ask', seq: 1, commit: 'A'.repeat(43) }));
+              sealed.send(JSON.stringify({ type: 'pair.ask', seq: 1, commit: 'A'.repeat(43) }));
             },
           });
         },

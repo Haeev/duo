@@ -316,10 +316,11 @@ export class LinkManager {
           this.options.log('appel-entrant-refuse', { failure: result.failure });
           return;
         }
-        const { hello, link: linkId, resumed, key, duo, newDuo } = result.value;
+        // Scellée pendant l'ouverture: celle de l'appel, en clair, ne sert plus.
+        const { hello, connection: sealed, link: linkId, resumed, key, duo, newDuo } = result.value;
         // Le vrai partenaire a pu revenir pendant cette poignée de main.
         if (newDuo && !this.mayDisplace()) {
-          connection.close(4003, 'not-paired');
+          sealed.close(4003, 'not-paired');
           return;
         }
         if (!newDuo) this.proved({ duo, key });
@@ -329,7 +330,7 @@ export class LinkManager {
           linkId,
           peer,
           resumed,
-          connection,
+          sealed,
           'callee',
           resumeReceived,
           null,
@@ -779,13 +780,13 @@ export class LinkManager {
           return;
         }
         if (this.stopped) {
-          connection.close(1001, 'stopped');
+          result.value.connection.close(1001, 'stopped');
           onResult({ ok: false, failure: 'closed' });
           return;
         }
-        const { welcome, key, duo, newDuo } = result.value;
+        const { welcome, connection: sealed, key, duo, newDuo } = result.value;
         if (newDuo && !this.mayDisplace()) {
-          connection.close(4003, 'not-paired');
+          sealed.close(4003, 'not-paired');
           onResult({ ok: false, failure: 'not-paired' });
           return;
         }
@@ -809,7 +810,7 @@ export class LinkManager {
           peerFromWelcome(welcome),
           // Sur une clé neuve, rien ne se reprend: le `welcome` d'un faux partenaire dirait l'inverse.
           welcome.resumed && !newDuo,
-          connection,
+          sealed,
           'caller',
           welcome.received,
           endpoint,
