@@ -8,7 +8,8 @@ import { createStepLines, createStoryLot } from '../src/interface/carnet/recits-
 import { createInterface } from '../src/interface/index';
 import type { GameEvent } from '../src/simulation/noyau/evenements';
 import type { Sim } from '../src/simulation/noyau/pas';
-import { startTalk } from '../src/simulation/dialogues/conversation';
+import { heardKey, startTalk } from '../src/simulation/dialogues/conversation';
+import { UI_TUNING } from '../src/interface/reglages';
 import { TEXTS } from '../src/interface/textes';
 import { deliveryKey } from '../src/simulation/quetes/faits';
 import { giveItem } from '../src/simulation/sac/actions';
@@ -121,10 +122,9 @@ describe('ligne « Étape franchie »', () => {
       expect(steps).toEqual([doneBy(speaker, QUEST, STEP)]);
       for (const s of screens) s.emit(steps);
 
-      const objective = stepText(sim.world, content, speaker === 0 ? 1 : 0, QUEST, STEP) ?? '?';
       // Une ligne pour les deux choses: l'étape, et la conversation à relire.
       expect(other.notice()).toBe(
-        `Étape franchie : ${objective} À relire au carnet (C), dans « ${placeOf(content).quests[QUEST]?.title ?? '?'} ».`,
+        `Étape franchie dans « ${placeOf(content).quests[QUEST]?.title ?? '?'} ». À relire au carnet (C).`,
       );
       expect(screens[speaker].notice()).not.toContain('Étape franchie');
       expect(other.notice(12)).not.toContain('Étape franchie');
@@ -139,6 +139,7 @@ describe('ligne « Étape franchie »', () => {
     const steps = Object.values(placeOf(content).quests)
       .flatMap((q) => q.chapters.flatMap((c) => c.steps.map((s) => ({ quest: q.id, s }))))
       .filter(({ s }) => !s.together && s.done.every((c) => c.type === 'deliver'))
+      .filter(({ quest }, i, all) => all.findIndex((x) => x.quest === quest) === i)
       .slice(0, 3);
     const [recipe] = Object.values(content.recipes);
     if (recipe === undefined || steps.length < 3) throw new Error('recette ou étapes');
@@ -152,11 +153,54 @@ describe('ligne « Étape franchie »', () => {
       if (text !== '' && text !== seen.at(-1)) seen.push(text);
     }
     expect(seen[0]).toContain(recipe.name);
-    const objectives = steps.map(({ quest, s }) => stepText(sim.world, content, 1, quest, s.id));
     expect(seen.slice(1)).toHaveLength(3);
-    objectives.forEach((o, i) => {
-      expect(seen[i + 1]).toContain(`Étape franchie : ${o ?? '?'}`);
+    steps.forEach(({ quest }, k) => {
+      expect(seen[k + 1]).toContain(placeOf(content).quests[quest]?.title ?? '?');
     });
+  });
+
+  it('aucun avis d’étape ne recopie une consigne ni ne dépasse le plafond (CP03)', () => {
+    let lines = 0;
+    let missed = 0;
+    for (const place of Object.values(content.places)) {
+      const sim = afterStory(content, []);
+      // Le pire cas: l'autre a tout entendu, ce joueur rien.
+      for (const d of place.dialogues) remember(contextOf(sim), heardKey(place.def.id, d, 0), 1, 0);
+      for (const quest of Object.values(place.quests)) {
+        const steps = quest.chapters.flatMap((c) => c.steps);
+        sim.world.progress.quests[quest.id] = {
+          chapter: quest.chapters[0]?.id ?? '',
+          step: steps[0]?.id ?? '',
+          done: true,
+          passed: steps.map((s) => s.id),
+        };
+        for (const s of steps) {
+          const fact = `La chose est faite, ${'et bien faite, '.repeat(8)}merci.`;
+          const variants =
+            place.def.id === AUBRUNE
+              ? [
+                  content,
+                  ...[fact, 'C’est fait.'].map((f) => withDoneText(content, quest.id, s.id, f)),
+                ]
+              : [content];
+          for (const from of variants) {
+            const line = stepLine(sim.world, from, 1, doneBy(0, quest.id, s.id));
+            if (line === null) continue;
+            lines += 1;
+            if (line.stories.length > 0) missed += 1;
+            const where = `${quest.id}/${s.id}`;
+            expect(line.text.length, where).toBeLessThanOrEqual(UI_TUNING.stepLine.maxChars);
+            expect(line.text, where).not.toContain(s.objective);
+            // Le temps de lire n'est jamais coupé.
+            const wanted =
+              UI_TUNING.stepLine.baseMs + line.text.length * UI_TUNING.stepLine.perCharMs;
+            expect(UI_TUNING.noticeMs + line.extraMs, where).toBeGreaterThanOrEqual(wanted);
+          }
+        }
+      }
+    }
+    expect(lines).toBeGreaterThan(200);
+    expect(missed).toBeGreaterThan(50);
   });
 
   it('recette et trophée: lus après le carnet, et rien ne les efface (CK02, CK03)', () => {
@@ -232,6 +276,7 @@ describe('ligne « Étape franchie »', () => {
       // Le texte d'étape finie, dès que la suite en a un.
       const told = withDoneText(content, QUEST, at.id, 'La commande est livrée.');
       expect(stepLine(sim.world, told, 1, done)?.text).toContain('La commande est livrée.');
+      expect(text).not.toContain(at.objective);
       expect(stepText(sim.world, told, 1, QUEST, at.id)).toBe('La commande est livrée.');
     }
   });
@@ -265,10 +310,13 @@ describe('ligne « Étape franchie »', () => {
     ] as unknown as GameEvent[]);
     expect(guest.notice(15)).toBe('');
     page.key('keydown', 'KeyC');
+    // On compte les apparitions: un avis rejoué au même texte en ferait deux.
     const seen: string[] = [];
+    let before = '';
     for (let i = 0; i < 300; i++) {
       const text = guest.notice();
-      if (text !== '' && text !== seen.at(-1)) seen.push(text);
+      if (text !== '' && text !== before) seen.push(text);
+      before = text;
     }
     expect(seen).toHaveLength(3);
     expect(seen[0]).toContain(content.items.oeuf?.name ?? '?');

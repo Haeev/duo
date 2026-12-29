@@ -71,7 +71,7 @@ export function createStoryReaderOnDemand(
   return {
     isOpen: () => reader?.isOpen() ?? false,
     counts: (world, local, quest) => ready()?.counts(world, local, quest) ?? { all: 0, missed: 0 },
-    announced: (world, local) => ready()?.announced(world, local) ?? null,
+    takeAnnounced: (world, local) => ready()?.takeAnnounced(world, local) ?? null,
     open(world, local, quest) {
       ready()?.open(world, local, quest);
     },
@@ -124,15 +124,21 @@ export function createStepLines(content: Content, options: StepLinesOptions): St
 
   function next(lines: Lot): ReadyLine {
     let taken: readonly StepDone[] | null = null;
+    let told = false;
     const write = (): StepLine | null => {
       if (last === null) return null;
       const { world, me } = last;
       if (taken === null) {
         const { maxLines, staleMs } = UI_TUNING.stepLine;
         const old = now() - (ready[0]?.at ?? now()) > staleMs;
-        const all = ready.length > maxLines || old;
-        taken = (all ? ready : ready.slice(0, 1)).map((r) => r.event);
-        ready = ready.slice(taken.length);
+        const textOf = (event: StepDone): string | undefined =>
+          lines.stepLine(world, content, me, event, notebookKey())?.text;
+        const first = ready[0] === undefined ? undefined : textOf(ready[0].event);
+        // Deux étapes d'une suite se diraient pareil: une ligne pour les deux, avec leur nombre.
+        const goes = (r: (typeof ready)[number]): boolean =>
+          ready.length > maxLines || old || textOf(r.event) === first;
+        taken = ready.filter(goes).map((r) => r.event);
+        ready = ready.filter((r) => !goes(r));
         given = false;
       }
       return lines.stepsLine(
@@ -144,7 +150,10 @@ export function createStepLines(content: Content, options: StepLinesOptions): St
       text() {
         const line = write();
         // La première suite de la ligne en dernier: c'est elle que le carnet ouvre.
-        for (const story of [...(line?.stories ?? [])].reverse()) lines.announceStory(story);
+        // Une fois: la ligne qui revient à l'écran n'est pas une nouvelle annonce.
+        if (!told)
+          for (const story of [...(line?.stories ?? [])].reverse()) lines.announceStory(story);
+        told = true;
         return line?.text ?? '';
       },
       extraMs: () => write()?.extraMs ?? 0,

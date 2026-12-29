@@ -339,7 +339,24 @@ export function journal(
   );
 }
 
-/** Texte d'une étape (notification « Étape franchie: ... » à l'événement `quest_step_done`). */
+/** Le `doneText` d'une étape pour ce joueur (avis « Étape franchie »), `null`: elle n'en a pas. */
+export function doneText(
+  world: ReadonlyWorld,
+  content: Content,
+  player: PlayerIndex,
+  quest: string,
+  step: string,
+): string | null {
+  const found = findQuest(content, quest);
+  const def: (QuestStepDef & { readonly doneText?: string }) | undefined = found?.line.chapters
+    .flatMap((c) => c.steps)
+    .find((s) => s.id === step);
+  return found === null || def?.doneText === undefined
+    ? null
+    : objectiveText(world, content, player, def.doneText, found.place);
+}
+
+/** Ce que disait une étape finie, en intitulé de ses récits au carnet. */
 export function stepText(
   world: ReadonlyWorld,
   content: Content,

@@ -2,12 +2,15 @@
  * Ligne « Étape franchie » (cahier 4.10, CA-32): une étape franchie par l'un l'est pour les deux,
  * et l'autre en reçoit une ligne; s'il a manqué la conversation, la même ligne dit où la relire.
  * Née du seul événement `quest_step_done`: rien au chargement d'une partie, rien dans l'état.
+ *
+ * Elle se lit en jouant: jamais la consigne de l'étape, qui est longue et parle de ce qui reste à
+ * faire. Elle dit la suite, et le `doneText` de l'étape s'il tient sous `stepLine.maxChars`.
  */
 import type { Content } from '../donnees/charger';
 import type { PlayerIndex } from '../donnees/schemas/communs';
 import type { ReadonlyWorld } from '../etat/monde';
 import type { GameEvent } from '../simulation/noyau/evenements';
-import { stepText } from '../simulation/quetes/lecture';
+import { doneText } from '../simulation/quetes/lecture';
 import { findQuest } from '../simulation/quetes/moteur';
 import {
   deliveredTogether,
@@ -17,7 +20,7 @@ import {
   type ToldStory,
 } from '../simulation/quetes/recits';
 import { announceStory } from './carnet/recits';
-import { UI_TUNING } from './reglages';
+import { readingExtraMs, UI_TUNING } from './reglages';
 import { fill, TEXTS } from './textes';
 import { manifestKeys } from './touches';
 
@@ -37,9 +40,7 @@ export interface StepLine {
 }
 
 function line(text: string, quest: string, stories: readonly ToldStory[]): StepLine {
-  const { baseMs, perCharMs, maxMs } = UI_TUNING.stepLine;
-  const ms = Math.min(maxMs, baseMs + text.length * perCharMs);
-  return { text, extraMs: Math.max(0, ms - UI_TUNING.noticeMs), quest, stories };
+  return { text, extraMs: readingExtraMs(text.length), quest, stories };
 }
 
 /**
@@ -56,35 +57,49 @@ export function stepLine(
   if (event.by === me || deliveredTogether(world, event.quest, event.step)) return null;
   const quest = findQuest(content, event.quest)?.line;
   const step = quest?.chapters.flatMap((c) => c.steps).find((s) => s.id === event.step);
-  const objective = stepText(world, content, me, event.quest, event.step);
-  if (quest === undefined || step === undefined || objective === null) return null;
+  if (quest === undefined || step === undefined) return null;
   if (step.together || step.decision !== undefined) return null;
   if (step.done.some((c) => c.type === 'scene_seen')) return null;
   const story =
     toldStories(world, content, event.quest).find(
       (s) => s.step === event.step && s.kind === 'talk' && missedBy(s, me) && !readBy(world, s, me),
     ) ?? null;
-  const { done, doneMissed } = TEXTS.notices.step;
-  const words = { etape: objective, suite: quest.title, touche: notebookKey };
-  return line(fill(story !== null ? doneMissed : done, words), quest.title, story ? [story] : []);
+  const fact = doneText(world, content, me, event.quest, event.step);
+  const words = { suite: quest.title, touche: notebookKey, fait: fact ?? '' };
+  const { done, doneFact, missed, missedFact } = TEXTS.notices.step;
+  const short = fill(story === null ? done : missed, words);
+  const full = fill(story === null ? doneFact : missedFact, words);
+  const fits = fact !== null && full.length <= UI_TUNING.stepLine.maxChars;
+  return line(fits ? full : short, quest.title, story === null ? [] : [story]);
 }
 
 /**
- * Une ligne pour plusieurs étapes, avec leurs suites; elle dit de relire si l'une d'elles a une
- * conversation manquée. Elle ne promet rien d'autre: le carnet ne liste pas les étapes passées.
+ * Une ligne pour plusieurs étapes. S'il y a des conversations manquées, elle nomme leurs suites et
+ * dit où les relire; sinon, les suites des étapes. Autant de noms que le plafond en laisse. Elle ne
+ * promet rien d'autre: le carnet ne liste pas les étapes passées.
  */
 export function stepsLine(lines: readonly StepLine[], notebookKey: string): StepLine | null {
   const [first] = lines;
   if (first === undefined || lines.length === 1) return first ?? null;
-  const quests = [...new Set(lines.map((l) => l.quest))];
-  const { maxNamed } = UI_TUNING.stepLine;
   const { several, severalMissed, others } = TEXTS.notices.step;
-  const named = quests.slice(0, maxNamed).join(', ') + (quests.length > maxNamed ? others : '');
-  const stories = new Map(lines.flatMap((l) => l.stories.map((s) => [s.quest, s] as const)));
-  const words = { n: lines.length, suites: named, touche: notebookKey };
-  return line(fill(stories.size > 0 ? severalMissed : several, words), named, [
-    ...stories.values(),
-  ]);
+  const { maxNamed, maxChars } = UI_TUNING.stepLine;
+  // Une par suite, la première: celle que D ouvrira.
+  const stories = new Map<string, ToldStory>();
+  for (const s of lines.flatMap((l) => l.stories))
+    if (!stories.has(s.quest)) stories.set(s.quest, s);
+  const told = stories.size > 0;
+  const quests = [
+    ...new Set(lines.filter((l) => !told || l.stories.length > 0).map((l) => l.quest)),
+  ];
+  const write = (named: number): string =>
+    fill(told ? severalMissed : several, {
+      n: lines.length,
+      touche: notebookKey,
+      suites: quests.slice(0, named).join(', ') + (quests.length > named ? others : ''),
+    });
+  let named = Math.min(maxNamed, quests.length);
+  while (named > 1 && write(named).length > maxChars) named -= 1;
+  return line(write(named), quests.join(', '), [...stories.values()]);
 }
 
 export { announceStory };

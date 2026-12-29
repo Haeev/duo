@@ -54,7 +54,11 @@ export interface UiTuning {
     readonly staleMs: number;
     /** Suites nommées dans ce résumé, au plus. */
     readonly maxNamed: number;
+    /** Signes d'une ligne, au plus: trois lignes de l'avis, lues en jouant avant `maxMs`. */
+    readonly maxChars: number;
   };
+  /** Objets nommés dans la ligne qui réunit plusieurs dons. */
+  readonly giftsNamed: number;
   /** Coupure (ms) entre deux avis de la file: le second se voit arriver. */
   readonly noticeGapMs: number;
   /** Fréquence (ms) à laquelle la file regarde si son avis est caché par un écran. */
@@ -125,7 +129,16 @@ export const UI_TUNING: UiTuning = {
   worksiteFeel: { almostS: 5, littleS: 20, whileS: 60 },
   refusalMs: 1600,
   noticeMs: 4000,
-  stepLine: { baseMs: 2000, perCharMs: 60, maxMs: 9000, maxLines: 3, staleMs: 60_000, maxNamed: 3 },
+  stepLine: {
+    baseMs: 2000,
+    perCharMs: 60,
+    maxMs: 9000,
+    maxLines: 3,
+    staleMs: 60_000,
+    maxNamed: 3,
+    maxChars: 100,
+  },
+  giftsNamed: 3,
   noticeGapMs: 200,
   noticeSeenMs: 200,
   storyReadMs: 1500,
@@ -145,3 +158,9 @@ export const UI_TUNING: UiTuning = {
   archiveDeskPx: { width: 1536, height: 864 },
   requestBubble: { height: 2.1, range: 14, stackGap: 16 },
 };
+
+/** Temps de lecture en plus de `noticeMs` pour un avis de cette longueur (signes). */
+export function readingExtraMs(length: number): number {
+  const { baseMs, perCharMs, maxMs } = UI_TUNING.stepLine;
+  return Math.max(0, Math.min(maxMs, baseMs + length * perCharMs) - UI_TUNING.noticeMs);
+}
