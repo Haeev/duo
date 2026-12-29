@@ -4,7 +4,7 @@ import type { PlayerIndex } from '../../donnees/schemas/communs';
 import type { ReadonlyWorld } from '../../etat/monde';
 import { absoluteMinutes, meetsRame, rideNow } from '../../simulation/tramway/lecture';
 import { stopOpen } from '../../simulation/tramway/liaisons';
-import { sameRide } from '../../simulation/tramway/places';
+import { rideOf, sameRide } from '../../simulation/tramway/places';
 import { rameOfTrip, secondsPerMinute, type RamePose } from '../../simulation/tramway/rames';
 import { TRAMWAY } from '../../simulation/tramway/reglages';
 import { castOf } from './equipage';
@@ -17,8 +17,8 @@ export interface ShownRames {
 }
 
 /**
- * Ce que montre la scène du voyage de ce joueur, `null` quand il se voit dans la rue (à pied, à
- * quai, au départ, à l'entrée en gare).
+ * Ce que montre la scène du voyage de ce joueur, `null` quand il se voit dans la rue (à pied, à quai,
+ * au départ). L'entrée en gare se vit à bord: la rue ne revient qu'à l'arrêt, avant les portes.
  */
 export function rideMoment(
   content: Content,
@@ -34,14 +34,15 @@ export function rideMoment(
       absoluteMinutes(content, day, layer.minutes) - absoluteMinutes(content, day, world.minutes),
     ) < 60;
   const minutes = near ? layer.minutes : world.minutes;
-  const now = rideNow({ content, world: { ...world, minutes } }, local);
+  const trip = rideOf(world.places[world.common.place], local);
+  const rame = trip === null ? null : rameOfTrip(layer.current(), trip);
+  if (rame?.phase === 'stopped') return null;
+  if (rame?.phase === 'leaving' && minutes - rame.visit.depart < TRAMWAY.followMinutes) return null;
+  // Une scène d'histoire a pu figer l'heure pendant qu'elle entre en gare: elle est à la sienne.
+  const hour = rame?.phase === 'arriving' ? rame.time : minutes;
+  const now = rideNow({ content, world: { ...world, minutes: hour } }, local);
   if (now === null || now.view.phase === 'waiting' || now.view.phase === 'terminus') return null;
   const { ride, view } = now;
-  const rame = rameOfTrip(layer.current(), ride);
-  if (rame !== null) {
-    const gone = rame.phase === 'leaving' ? minutes - rame.visit.depart : -1;
-    if (gone < TRAMWAY.followMinutes) return null;
-  }
   const together = sameRide(world.places[world.common.place]);
   const { calls } = view.service;
   const network = content.time.trams[world.common.place];
@@ -67,7 +68,8 @@ export function rideMoment(
       world.common.place,
       view.line,
       { service: view.service, departure: ride.departure },
-      view.rank,
+      // Arrêtée, elle a déjà ceux du tronçon suivant: personne ne change en route.
+      view.phase === 'stopped' ? view.rank + 1 : view.rank,
     ),
     aboard: [local === 0 || together, local === 1 || together],
   };

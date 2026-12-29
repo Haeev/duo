@@ -131,6 +131,27 @@ describe('chacun sait où est l’autre', () => {
     }
   });
 
+  it('seul au palier pendant que l’autre roule: la scène l’attend, on le lui dit une fois (RA01)', () => {
+    const sim = inTown(content, h(10, 5));
+    const seats = screens(sim);
+    const at = content.places[HAUTEFONTE]?.map.points['palier-cinquieme'];
+    if (at === undefined) throw new Error('palier');
+    remember(contextOf(sim), 'hautefonte.acte1.escalier', 'ouvert', 'duo');
+    atDoor(sim, 0);
+    wait(sim, 0.1);
+    act(sim, 0, { type: 'act' });
+    until(sim, h(10, 20));
+    const told = (me: PlayerIndex): string | undefined =>
+      seats[me].screen.frame(sim.world, me, false)?.text;
+    expect(told(1)).toBeUndefined();
+    put(sim, 1, at.x, at.y, 0);
+    expect(plain(told(1) ?? '')).toBe(
+      'La suite se joue à deux : Ada est en tram, de retour à 10 h 52. Attends ici, ou reviens à cette heure-là',
+    );
+    expect(told(1)).toBeUndefined();
+    expect(told(0)).toBeUndefined();
+  });
+
   it('après minuit, le coup d’œil dit que le service est fini et quand il reprend', () => {
     const sim = inTown(content, h(23, 58));
     const hud = createAgendaHud(root as unknown as HTMLElement, content);

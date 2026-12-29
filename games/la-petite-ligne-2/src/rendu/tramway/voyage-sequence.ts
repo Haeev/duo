@@ -287,9 +287,23 @@ export function walkerShare(
   return 1;
 }
 
-/** Fait-il nuit pour les passants (ils sont alors moins nombreux) ? */
-export function quietHour(minutes: number, s: RideSettings = RIDE_SETTINGS): boolean {
-  return minutes >= s.walkers.nightFrom || minutes < s.walkers.nightTo;
+/**
+ * Présence (0 à 1) d'un passant de rang `rank` à cette minute du jour: la nuit, les premiers seuls sont
+ * dehors; les autres rentrent un par un le soir et ressortent de même au matin.
+ */
+export function outdoorShare(
+  minutes: number,
+  rank: number,
+  s: RideSettings = RIDE_SETTINGS,
+): number {
+  const { nightShare, nightFrom, nightTo, turn } = s.walkers;
+  if (rank <= nightShare) return 1;
+  const wait = ((rank - nightShare) / (1 - nightShare)) * (turn.span - turn.each);
+  // Les derniers rangs rentrent les premiers, et ressortent les derniers.
+  const home = nightFrom + turn.span - turn.each - wait;
+  const back = nightTo + wait;
+  if (minutes >= home) return Math.max(0, 1 - (minutes - home) / turn.each);
+  return Math.min(1, Math.max(0, (minutes - back) / turn.each));
 }
 
 export interface RideActor {

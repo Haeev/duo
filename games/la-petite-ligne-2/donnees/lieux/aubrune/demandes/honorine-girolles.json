@@ -18,8 +18,8 @@
   "thanks": "Deux belles ! Tu cueilles mieux qu'un préfet ne valse. Viens goûter demain, si je ne les ai pas toutes mangées.",
   "reward": {
     "money": 300,
-    "items": [],
+    "items": [{ "item": "oeuf", "count": 1 }],
     "bond": 6
   },
-  "pourquoi": "Honorine est la doyenne: une omelette aux champignons est un plaisir d'ancienne. Les girolles ne sortent qu'en été et en automne, le matin (ressource girolles, deux places): c'est la demande qui oblige à se lever tôt. 3,00 €, le plafond: la plus exigeante en effort (heure, saison)."
+  "pourquoi": "Honorine est la doyenne: une omelette aux champignons est un plaisir d'ancienne. Les girolles ne sortent qu'en été et en automne, le matin (ressource girolles, deux places): c'est la demande qui oblige à se lever tôt. 3,00 € et un œuf: un peu plus qu'au café."
 }
