@@ -80,7 +80,10 @@ function allTalks(quest: string): { step: string; dialogue: string }[] {
     );
 }
 
-const steps = allSteps.slice(0, 3);
+/** Trois étapes de trois suites. */
+const steps = allSteps
+  .filter((s, i) => allSteps.findIndex((x) => x.quest === s.quest) === i)
+  .slice(0, 3);
 
 describe('file des avis', () => {
   it('étape à recette franchie par l’un: l’autre lit la recette, puis l’étape (CJ03)', async () => {
@@ -291,13 +294,17 @@ describe('file des avis', () => {
   it('D ouvre le récit de la ligne affichée, et une ligne ne renvoie pas à un récit relu (CL01)', async () => {
     const h = hudOf();
     await h.ready();
-    const quest = 'la-minute-d-ecart';
-    const talks = allTalks(quest).slice(0, 2);
+    const talks = ['la-minute-d-ecart', 'le-train-de-5h12'].flatMap((quest) =>
+      allTalks(quest)
+        .slice(0, 1)
+        .map((t) => ({ ...t, quest })),
+    );
     const [one, two] = talks;
     if (one === undefined || two === undefined) throw new Error('récits');
     for (const { dialogue } of talks)
       remember(contextOf(h.sim), `entendu.${AUBRUNE}.${dialogue}.j0`, 1, 0);
-    for (const { step } of talks) h.lines.onEvent({ type: 'quest_step_done', quest, step, by: 0 });
+    for (const { step, quest } of talks)
+      h.lines.onEvent({ type: 'quest_step_done', quest, step, by: 0 });
     h.run(5000, true);
     const reader = createStoryReader(
       { invalidate: () => undefined, goto: () => undefined, keyLabel: azertyLabel },
@@ -305,7 +312,7 @@ describe('file des avis', () => {
       () => undefined,
     );
     const opened = (): string => {
-      reader.open(h.sim.world, 1, quest);
+      reader.open(h.sim.world, 1, one.quest);
       return reader.render(h.sim.world, 1, '').right?.[0]?.dataset.page ?? '';
     };
     expect(h.run(1000)[0]?.text).toContain('À relire au carnet');
@@ -320,5 +327,161 @@ describe('file des avis', () => {
       expect(s.text).toMatch(/^Étape franchie/);
       expect(s.text).not.toContain('À relire');
     }
+  });
+
+  it('deux étapes d’une même suite: une ligne, avec leur nombre; D ouvre la première', async () => {
+    const h = hudOf();
+    await h.ready();
+    const quest = 'la-minute-d-ecart';
+    const title = placeOf(content).quests[quest]?.title ?? '?';
+    const talks = allTalks(quest).slice(0, 2);
+    for (const { step, dialogue } of talks) {
+      remember(contextOf(h.sim), `entendu.${AUBRUNE}.${dialogue}.j0`, 1, 0);
+      h.lines.onEvent({ type: 'quest_step_done', quest, step, by: 0 });
+    }
+    expect(h.run(30_000).map((s) => s.text)).toEqual([
+      `2 étapes franchies. À relire au carnet (C) : ${title}.`,
+    ]);
+    const reader = createStoryReader(
+      { invalidate: () => undefined, goto: () => undefined, keyLabel: azertyLabel },
+      content,
+      () => undefined,
+    );
+    reader.open(h.sim.world, 1, quest);
+    expect(reader.render(h.sim.world, 1, '').right?.[0]?.dataset.page).toBe(
+      `talk:${talks[0]?.dialogue ?? '?'}`,
+    );
+  });
+
+  it('plus de trois suites: le résumé en nomme trois au plus, d’abord celles à relire (CM04, CP05)', async () => {
+    const h = hudOf();
+    await h.ready();
+    const quests = [...new Set(allSteps.map((s) => s.quest))].slice(0, 5);
+    expect(quests).toHaveLength(5);
+    const titleOf = (quest: string): string => placeOf(content).quests[quest]?.title ?? '?';
+    for (const quest of quests) {
+      const step = allSteps.find((s) => s.quest === quest);
+      if (step !== undefined) h.lines.onEvent(step);
+    }
+    const [plain] = h.run(30_000);
+    expect(plain?.text).toMatch(/^5 étapes franchies : .* et d’autres\.$/);
+    expect(plain?.text.length).toBeLessThanOrEqual(UI_TUNING.stepLine.maxChars);
+    expect(quests.filter((q) => plain?.text.includes(titleOf(q))).length).toBeLessThanOrEqual(3);
+
+    // Une conversation manquée dans la dernière: c'est elle, et elle seule, que la ligne nomme.
+    const told = 'le-train-de-5h12';
+    const [talk] = allTalks(told);
+    if (talk === undefined) throw new Error('récit');
+    remember(contextOf(h.sim), `entendu.${AUBRUNE}.${talk.dialogue}.j0`, 1, 0);
+    for (const quest of quests.filter((q) => q !== told).slice(0, 4)) {
+      const step = allSteps.find((s) => s.quest === quest);
+      if (step !== undefined) h.lines.onEvent(step);
+    }
+    h.lines.onEvent({ type: 'quest_step_done', quest: told, step: talk.step, by: 0 });
+    expect(h.run(30_000).map((s) => s.text)).toEqual([
+      `5 étapes franchies. À relire au carnet (C) : ${titleOf(told)}.`,
+    ]);
+  });
+
+  it('dons en rafale: une seule ligne, avec les quantités; la suivante recommence (CP06)', () => {
+    const h = hudOf();
+    for (const [item, n] of [
+      ['Œuf', 2],
+      ['Radis', 4],
+      ['Œuf', 2],
+      ['Bûche', 1],
+      ['Pomme', 3],
+      ['Pierre', 1],
+    ] as const) {
+      h.hud.gift('Alix', item, n);
+      h.run(200, true);
+    }
+    expect(h.run(20_000).map((s) => s.text)).toEqual([
+      'Alix te donne Œuf x 4, Radis x 4, Bûche et 2 autres',
+    ]);
+    h.hud.gift('Alix', 'Pain', 1);
+    expect(h.run(20_000).map((s) => s.text)).toEqual(['Alix te donne Pain']);
+    // Un don pendant la lecture complète la ligne à l'écran.
+    h.hud.gift('Alix', 'Pain', 1);
+    h.run(1000);
+    h.hud.gift('Alix', 'Pain', 2);
+    expect(
+      h
+        .run(20_000)
+        .map((s) => s.text)
+        .at(-1),
+    ).toBe('Alix te donne Pain x 3');
+  });
+
+  it('un désaccord dépassé ne se lit pas: la décision prend sa place (CP01)', () => {
+    for (const read of [true, false]) {
+      const h = hudOf();
+      h.hud.queueNotice('info', 'Deux avis', 0, 'decision:a');
+      h.hud.queueNotice('info', 'Autre sujet', 0, 'decision:b');
+      if (read) expect(h.run(1000).map((s) => s.text)).toEqual(['Deux avis']);
+      h.hud.queueNotice('info', 'C’est décidé', 0, 'decision:a');
+      const after = h.run(20_000).map((s) => s.text);
+      expect(after).toEqual(['C’est décidé', 'Autre sujet']);
+    }
+  });
+
+  it('le même avis deux fois pendant une conversation: une seule lecture (CP07)', () => {
+    const h = hudOf();
+    const talk = { villager: 'firmin', dialogue: 'firmin-quotidien', node: 'n1' };
+    h.sim.world.players[1].talk = talk;
+    h.hud.queueNotice('info', 'Même avis');
+    h.run(500);
+    h.hud.queueNotice('info', 'Même avis');
+    h.run(500);
+    h.sim.world.players[1].talk = null;
+    // Une apparition: coupures comprises, le texte ne disparaît pas pour revenir.
+    const shown = Array.from({ length: 200 }, () => h.run(FRAME)[0]?.text ?? '');
+    expect(shown.filter((s, i) => s !== '' && shown[i - 1] !== s)).toEqual(['Même avis']);
+    // De même s'il est à l'écran quand le second arrive.
+    h.hud.queueNotice('info', 'Encore');
+    h.run(1000);
+    h.hud.queueNotice('info', 'Encore');
+    const left = h.run(20_000);
+    expect(left.map((s) => s.text)).toEqual(['Encore']);
+    expect(left[0]?.ms).toBeLessThan(UI_TUNING.noticeMs);
+  });
+
+  it('pendant une scène l’avis se retire, puis revient; l’annonce ne remonte pas à la coupure (CP08)', () => {
+    const h = hudOf();
+    const scene = Object.values(placeOf(content).scenes).find((s) =>
+      s.beats.some((b) => b.do === 'walk'),
+    );
+    if (scene === undefined || !h.sim.world.common.story) throw new Error('scène');
+    const notice = h.root.querySelector('.notice');
+    if (notice === null) throw new Error('avis');
+    notice.offsetHeight = 90;
+    const low = (): unknown =>
+      (h.root.style.getPropertyValue as (name: string) => string)('--avis-bas');
+    h.hud.queueNotice('info', 'Une');
+    h.hud.queueNotice('info', 'Deux');
+    h.run(1000);
+    expect(low()).toBe('90px');
+    h.sim.world.common.story.scene = {
+      id: scene.id,
+      place: AUBRUNE,
+      beat: scene.beats.findIndex((b) => b.do === 'walk'),
+      since: 0,
+      roleA: 0,
+      read: [false, false],
+      parts: [false, false],
+      camera: null,
+      fade: 'clear',
+    };
+    expect(h.run(5000)).toEqual([]);
+    h.sim.world.common.story.scene = null;
+    const heights = new Set<unknown>();
+    const seen: string[] = [];
+    while (!seen.includes('Deux') && seen.length < 200) {
+      seen.push(h.run(FRAME)[0]?.text ?? '');
+      if (seen.includes('Une')) heights.add(low());
+    }
+    expect(seen).toContain('Une');
+    expect(seen.at(-1)).toBe('Deux');
+    expect([...heights]).toEqual(['90px']);
   });
 });

@@ -29,8 +29,11 @@ export interface StoryReader {
   isOpen(): boolean;
   /** Combien de récits cette suite a déjà, et combien ce joueur n'a ni entendus ni relus. */
   counts(world: ReadonlyWorld, local: PlayerIndex, quest: string): { all: number; missed: number };
-  /** La suite du dernier récit annoncé par un avis et pas encore relu, `null`: aucune. */
-  announced(world: ReadonlyWorld, local: PlayerIndex): string | null;
+  /**
+   * La suite du dernier récit annoncé par un avis et pas encore relu, `null`: aucune. Une seule fois
+   * par annonce: la relecture ne s'impose pas, le carnet revient ensuite à la suite suivie.
+   */
+  takeAnnounced(world: ReadonlyWorld, local: PlayerIndex): string | null;
   open(world: ReadonlyWorld, local: PlayerIndex, quest: string): void;
   close(): void;
   render(world: ReadonlyWorld, local: PlayerIndex, title: string): TabPages;
@@ -42,12 +45,15 @@ export interface StoryReader {
 
 /** Le dernier récit qu'un avis « À relire au carnet » a annoncé, par suite: D l'ouvre d'abord. */
 const announced = new Map<string, string>();
+/** Une annonce n'a pas encore ouvert le carnet. */
+let fresh = false;
 const keyOf = (s: ToldStory): string => `${s.place}/${s.kind}/${s.id}`;
 
 export function announceStory(story: ToldStory): void {
   // La dernière annonce passe en fin de liste: c'est sa suite que l'onglet Quêtes ouvre.
   announced.delete(story.quest);
   announced.set(story.quest, keyOf(story));
+  fresh = true;
 }
 
 export function createStoryReader(
@@ -120,7 +126,9 @@ export function createStoryReader(
       const all = toldStories(world, content, id);
       return { all: all.length, missed: all.filter((s) => unread(world, s, local)).length };
     },
-    announced(world, local) {
+    takeAnnounced(world, local) {
+      if (!fresh) return null;
+      fresh = false;
       // Relu dans l'état du moment: une annonce d'une partie quittée n'ouvre rien dans la suivante.
       const pending = [...announced].findLast(([id, key]) =>
         toldStories(world, content, id).some((s) => keyOf(s) === key && unread(world, s, local)),
@@ -132,8 +140,8 @@ export function createStoryReader(
       if (all.length === 0) return;
       quest = id;
       // D'abord ce qu'on a manqué et pas encore relu, sinon le dernier récit.
-      const fresh = all.findIndex((s) => unread(world, s, local) && announced.get(id) === keyOf(s));
-      const missed = fresh >= 0 ? fresh : all.findIndex((s) => unread(world, s, local));
+      const told = all.findIndex((s) => unread(world, s, local) && announced.get(id) === keyOf(s));
+      const missed = told >= 0 ? told : all.findIndex((s) => unread(world, s, local));
       index = missed >= 0 ? missed : all.length - 1;
       deps.invalidate();
     },
