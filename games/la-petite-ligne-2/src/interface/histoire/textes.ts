@@ -46,6 +46,8 @@ export const HISTOIRE_TEXTS = {
       wrongMe: 'Pas celle-là. Parlez-en à deux.',
       wrongOther: '{nom} vient d’essayer : regarde ce que ça fait',
     },
+    /** Bien après l'heure, avant que la scène ne s'arrête. */
+    lastCall: 'L’heure est passée : faites-le maintenant, sinon la scène s’arrête.',
     gauge: 'Avancement de {nom}',
     pin: 'Point à atteindre',
   },

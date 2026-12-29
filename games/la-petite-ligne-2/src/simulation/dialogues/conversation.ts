@@ -23,6 +23,7 @@ import { faceToFace, shopClosedLine, shopOffered, talkingShop } from './commerce
 import { exchangeRefusal, type ExchangeRefusal } from './echanges';
 import { giftGuards, givesSomething, guardsAgainst } from './dons-uniques';
 import { DIALOGUES } from './reglages';
+import { isLeaving } from '../habitants/depart';
 import { orderOffered } from '../commandes/lecture';
 import { todaysRequest } from '../demandes/lecture';
 import { REQUESTS } from '../demandes/reglages';
@@ -426,7 +427,9 @@ export function startTalk(
   const place = placeContent(sim.content, sim.world);
   const villagerState = sim.world.places[sim.world.common.place]?.villagers[villager];
   if (state.talk !== null || place === null || villagerState === undefined) return false;
-  const dialogue = chosen ?? pickDialogue(sim, player, villager);
+  const dialogue = isLeaving(villagerState)
+    ? null
+    : (chosen ?? pickDialogue(sim, player, villager));
   if (dialogue === null) {
     sim.emit({ type: 'refused', player, reason: 'nothing-to-say', target: villager });
     return false;

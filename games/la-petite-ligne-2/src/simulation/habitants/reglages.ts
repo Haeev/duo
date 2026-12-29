@@ -22,6 +22,8 @@ export interface VillagerSettings {
   readonly farEveryTicks: number;
   /** Relecture du planning (pas). */
   readonly planEveryTicks: number;
+  /** Temps au moins (min de jeu) entre l'appel d'un départ et celui de la rame: monter à bord. */
+  readonly boardingMinutes: number;
   /** L'heure avance d'un pas de plus que cela (min de jeu): elle a sauté, et cela se retient (s). */
   readonly jumpMinutes: number;
   readonly jumpSeconds: number;
@@ -85,6 +87,7 @@ export const VILLAGERS: VillagerSettings = {
   nearRadius: 28,
   farEveryTicks: 15,
   planEveryTicks: 30,
+  boardingMinutes: 3,
   jumpMinutes: 2,
   jumpSeconds: 2,
   noticeRadius: 3,

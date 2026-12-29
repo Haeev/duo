@@ -59,7 +59,7 @@
     "l1": {
       "kind": "line",
       "speaker": "rosalie",
-      "text": "J'ai garé Georgette et j'ai suivi l'odeur. Deux marmites ! Au dépôt, on a une gamelle pour douze. Je reste jusqu'au palmarès.",
+      "text": "J'ai laissé Georgette au chauffeur et j'ai suivi l'odeur. Deux marmites ! Au dépôt, on a une gamelle pour douze. Je reste jusqu'au palmarès.",
       "emote": "joy",
       "next": null
     },
@@ -78,7 +78,7 @@
     "l2": {
       "kind": "line",
       "speaker": "rosalie",
-      "text": "Ta moitié m'a rempli une gamelle pour la route. Bien tassée. Voilà quelqu'un qui connaît les cheminots.",
+      "text": "Ta moitié m'a rempli une gamelle pour la route de demain. Bien tassée. Voilà quelqu'un qui connaît les cheminots.",
       "next": null
     },
     "e3": {
