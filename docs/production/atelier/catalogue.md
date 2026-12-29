@@ -104,7 +104,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `etal-de-haches-forgees` | Râtelier de haches forgées | etal | 0,93 x 0,43 x 1,45 | 1 x 1 | gather | 0 | 0 |
 | `etal-de-soupe` | Marmite de soupe | etal | 0,69 x 0,66 x 0,87 | 1 x 1 | gather | 0 | 0 |
 | `etal-de-tourte` | Étal de tourte | etal | 0,84 x 0,65 x 0,99 | 1 x 1 | gather | 0 | 0 |
-| `etal-de-tourtes-du-soir` | Étal de tourtes du soir | etal | 0,84 x 0,65 x 0,99 | 1 x 1 | - | 0 | 0 |
+| `etal-de-tourtes-du-soir` | Étal de tourtes à regarder | etal | 0,84 x 0,65 x 0,99 | 1 x 1 | - | 0 | 0 |
 | `etal-des-quatre-saisons` | Étal des quatre-saisons | etal | 1,85 x 1,04 x 1,68 | 2 x 1 | browse | 0 | 1 |
 | `ratelier-de-la-forge` | Râtelier de la forge | etal | 0,93 x 0,43 x 1,45 | 1 x 1 | shop | 1 | 0 |
 | `banquette` | Couchette | lit | 1 x 2 x 1,15 | 1 x 2 | sleep | 0 | 0 |

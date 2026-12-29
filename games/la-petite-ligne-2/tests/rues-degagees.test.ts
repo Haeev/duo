@@ -51,4 +51,29 @@ describe('rues dégagées', () => {
       await erreurs(meubles((liste) => liste.filter((m) => m.id !== 'ville-portail-avis'))),
     ).toMatch(/exception « ville-portail-avis » sans meuble/);
   });
+
+  it('ce qui se dit devant sa vitrine ou contre une façade a un mur à moins de 1,6 m', () => {
+    const walls = plan.batiments.batiments.filter((b) => b.porte !== null).map((b) => b.rect);
+    const loin = plan.mobilier.meubles.filter(
+      (m) =>
+        /devant sa vitrine|adossée? à la façade|contre (la|sa) façade(?!, il était)/.test(
+          m.pourquoi,
+        ) &&
+        !walls.some(([x, y, w, h]) => {
+          const [dx, dy] = [Math.max(x - m.x, 0, m.x - x - w), Math.max(y - m.y, 0, m.y - y - h)];
+          return Math.hypot(dx, dy) <= 1.6;
+        }),
+    );
+    expect(loin.map((m) => m.id)).toEqual([]);
+  });
+
+  it('un réverbère semé reste à 9 m de tout candélabre', () => {
+    const lampes = plan.mobilier.meubles.filter((m) => m.type === 'candelabre');
+    const doubles = plan.mobilier.meubles.filter(
+      (m) =>
+        m.id.startsWith('reverbere-rue-') &&
+        lampes.some((l) => Math.hypot(l.x - m.x, l.y - m.y) < 9),
+    );
+    expect(doubles.map((m) => m.id)).toEqual([]);
+  });
 });
