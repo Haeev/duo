@@ -49,7 +49,8 @@ export function rideMoment(
     progress: view.progress,
     seconds: Math.max(1, view.minutes) * secondsPerMinute(content),
     stopped: view.phase === 'stopped',
-    doorsOpen: view.phase === 'stopped' && view.stop.closed === null,
+    // La ville descend à tous les arrêts; seuls les joueurs y sont retenus (`closed`).
+    doorsOpen: view.phase === 'stopped',
     stopName: view.stop.name,
     seed: world.seed,
     aboard: [local === 0 || together, local === 1 || together],

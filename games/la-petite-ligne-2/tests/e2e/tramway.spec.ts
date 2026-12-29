@@ -159,7 +159,7 @@ test('le voyage à deux: la ville défile, l’heure file, on descend à la Gare
     for (const side of [host, guest])
       await pressUntil(side, 'Space', async () => {
         const text = await strip(side);
-        return text === '' || text.includes('regarder la ville');
+        return text === '' || text.includes('ne plus faire filer l’heure');
       });
     // Au terminus, chacun est reposé sur le quai.
     await duo.until(host, 'descendus', (w) => ridesOf(w).every((r) => r === null), 200_000);

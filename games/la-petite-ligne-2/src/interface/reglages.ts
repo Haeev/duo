@@ -42,6 +42,8 @@ export interface UiTuning {
   };
   /** Message court sous la bulle (refus) et avis en haut à droite (ms). */
   readonly refusalMs: number;
+  /** Au-delà de tant de signes, un refus est une phrase à lire. */
+  readonly refusalGlance: number;
   readonly noticeMs: number;
   /** Temps de lecture de la ligne « Étape franchie » (une phrase entière): `baseMs` plus la longueur. */
   readonly stepLine: {
@@ -135,6 +137,7 @@ export const UI_TUNING: UiTuning = {
   decisionHintMs: 1600,
   worksiteFeel: { almostS: 5, littleS: 20, whileS: 60 },
   refusalMs: 1600,
+  refusalGlance: 40,
   noticeMs: 4000,
   stepLine: {
     baseMs: 2000,
@@ -167,6 +170,14 @@ export const UI_TUNING: UiTuning = {
   archiveDeskPx: { width: 1536, height: 864 },
   requestBubble: { height: 2.1, range: 14, stackGap: 16 },
 };
+
+/** Un refus court se lit d'un coup d'œil; une phrase entière (une fiche) reste le temps de se lire. */
+export function refusalTime(length: number): number {
+  const { baseMs, perCharMs, maxMs } = UI_TUNING.stepLine;
+  return length <= UI_TUNING.refusalGlance
+    ? UI_TUNING.refusalMs
+    : Math.min(maxMs, baseMs + length * perCharMs);
+}
 
 /** Temps de lecture en plus de `noticeMs` pour un avis de cette longueur (signes). */
 export function readingExtraMs(length: number): number {

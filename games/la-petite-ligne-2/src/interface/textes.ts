@@ -37,6 +37,7 @@ export const TEXTS = {
   prompt: {
     board: 'Monter',
     boardTo: 'Monter vers {lieu}',
+    tramAsleep: 'Plus de tram avant {heure}',
     unboard: 'Descendre',
     skipTrip: 'Passer le trajet',
     /** Un plat en main et rien à viser: la touche d'action le mange. */
@@ -194,9 +195,10 @@ export const TEXTS = {
     'tram-drop': 'Rien ne se pose dans la rame',
     'tram-gone': 'Trop tard, la rame est partie',
     'tram-doors': 'Les portes sont fermées',
-    'tram-line-closed': 'Ligne fermée',
+    'tram-line-closed': 'Pas encore: appuie pour savoir pourquoi',
     'tram-nowhere': 'Cette ligne ne mène encore nulle part',
-    'tram-no-fare': 'Il te faut un ticket: 0,50 €',
+    'tram-no-fare': 'Il te faut un ticket',
+    'tram-asleep': 'Plus de tram ce soir',
     'tram-stop-closed': 'On ne descend pas ici',
     'tram-to-depot': 'Cette rame rentre au dépôt',
     'vehicle-moving': 'Ça roule encore',

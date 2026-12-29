@@ -4,7 +4,15 @@
  */
 export { tramSystem as system, useTram } from './index';
 export { boardStop, eachRameAim, TRAM_VERBS } from './cible';
-export { awayOf, groundOf, nextTram, meetingKey, rideNow, shelterPassage } from './lecture';
+export {
+  awayOf,
+  groundOf,
+  nextTram,
+  meetingKey,
+  rideNow,
+  shelterAsleep,
+  shelterPassage,
+} from './lecture';
 export { crowdPassages } from './foule';
 export { doorsAndTrams, tramLinks } from './liaisons';
 export { networkOfSheets, TramSheetSchema } from './fiches';

@@ -14,6 +14,7 @@ import type { TramLineDef } from '../../donnees/schemas/tramway';
 import type { ReadonlyWorld } from '../../etat/monde';
 import { MINUTES_PER_DAY } from '../../simulation/noyau/constantes';
 import { rameAimId } from '../../simulation/tramway/cible';
+import { isNumbered } from '../../simulation/tramway/horaires';
 import { rideOf } from '../../simulation/tramway/places';
 import { ramePoses, serves, type RamePose } from '../../simulation/tramway/rames';
 import { TRAMWAY } from '../../simulation/tramway/reglages';
@@ -405,19 +406,12 @@ export class TramLayer {
         for (const car of view.cars) if (car.key === id) car.fadable.apply(this.opacityOf(car), 0);
   }
 
-  /** Est-ce la rame qui porte son numéro (la 7, Gisèle) ? Une même rame revient tous les `cycle` départs. */
-  private isNumbered(pose: RamePose): boolean {
-    const line = this.content.time.trams[this.place.def.id]?.lines[pose.line];
-    const call = pose.visit.leaving ?? pose.visit.arriving;
-    if (line?.numbered === undefined || call === null) return false;
-    const rank = Math.round((call.departure - call.service.from) / call.service.every);
-    return rank % line.numbered.cycle === line.numbered.rank;
-  }
-
   private poseRame(view: RameView, pose: RamePose): void {
     view.shown = true;
     this.stats.rames += 1;
-    const numbered = this.isNumbered(pose);
+    const line = this.content.time.trams[this.place.def.id]?.lines[pose.line];
+    const call = pose.visit.leaving ?? pose.visit.arriving;
+    const numbered = line !== undefined && call !== null && isNumbered(line, call);
     pose.vehicles.forEach((vehicle, i) => {
       const car = view.cars[i];
       if (car === undefined) return;

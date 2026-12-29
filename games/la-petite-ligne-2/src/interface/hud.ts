@@ -23,7 +23,7 @@ import {
   type PromptModel,
 } from './modeles';
 import { itemThumb } from './pictos';
-import { readingExtraMs, UI_TUNING } from './reglages';
+import { readingExtraMs, refusalTime, UI_TUNING } from './reglages';
 import { noticeTime } from './temps-avis';
 import { fill, TEXTS } from './textes';
 
@@ -579,7 +579,7 @@ export function createHud(
     },
     refusal(now, text) {
       refusalText = text;
-      refusalUntil = now + UI_TUNING.refusalMs;
+      refusalUntil = now + refusalTime(text.length);
     },
     notice(now, iconId, text, key) {
       cutShort();

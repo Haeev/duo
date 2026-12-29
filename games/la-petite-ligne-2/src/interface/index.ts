@@ -46,7 +46,7 @@ import { createGameMenu, type GameMenuPlatform } from './menu-jeu/ecran';
 import { handleEscape } from './menu-jeu/echap';
 import { createRunHint } from './astuce-course';
 import { createDecisionBanner, decisionTitle } from './rappel-decision';
-import { createAgendaHud } from './annonce';
+import { createAgendaHud, formatHour } from './annonce';
 import { findProp } from '../simulation/noyau/obstacles';
 import { fitScale, formatClock, promptModel } from './modeles';
 import { createArchiveScreenOnDemand } from './rapprochements/a-la-demande';
@@ -504,10 +504,24 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       : { x: target.target.x, y: target.target.y, label: target.objective };
   }
 
+  /** La cible, avec la bulle du tram devant une portière (ligne, destination, prix). */
+  function aimShown(world: ReadonlyWorld, me: PlayerIndex): ReturnType<GameView['aim']> {
+    const aim = view.aim(me);
+    const verb = aim === null ? null : tram.verb(aim.id, aim.refusal, world, me);
+    return aim === null || verb === null ? aim : { ...aim, verb };
+  }
+
   /** Ce que dit la fiche d'une ligne ou d'un arrêt fermés; `null`: le texte générique. */
   function tramRefusal(reason: string, target: string | null): string | null {
-    const network = view.content.time.trams[view.world()?.common.place ?? ''];
+    const world = view.world();
+    const network = view.content.time.trams[world?.common.place ?? ''];
     if (network === undefined || target === null) return null;
+    const asleep =
+      world === null
+        ? null
+        : tramDoor.now()?.shelterAsleep({ content: view.content, world }, target);
+    if (reason === 'tram-asleep' && asleep !== null && asleep !== undefined)
+      return fill(TEXTS.prompt.tramAsleep, { heure: formatHour(asleep) });
     if (reason === 'tram-stop-closed') return network.stops[target]?.closed ?? null;
     if (reason === 'tram-nowhere') {
       // Ce que dit l'arrêt où elle irait: c'est lui qui est fermé.
@@ -559,7 +573,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
     if (vehicleNotice !== null) hud.notice(now, 'train', vehicleNotice);
     streetSays(street.onEvent(event, me, now));
     const tramNotice = tram.onEvent(event, me, now);
-    if (tramNotice !== null) hud.notice(now, 'train', tramNotice);
+    if (tramNotice !== null) hud.queueNotice('train', tramNotice.text, 0, tramNotice.key);
     switch (event.type) {
       case 'refused':
         if (event.player === me) dialogue.unlock();
@@ -1315,7 +1329,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       const prompt =
         menu || awaited || sceneOverlay.active() || sceneLine.hidesPrompt()
           ? null
-          : (promptModel(view.content, world, me, view.aim(me), {
+          : (promptModel(view.content, world, me, aimShown(world, me), {
               act: keyLabel('Space'),
               board: keyLabel('Space'),
               confirm: pad.label('confirm'),
@@ -1350,6 +1364,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
           service.active() ||
           archives.isOpen(),
         now < glanceUntil,
+        me,
       );
       if (runHint.frame(dtMs / 1000, world, me, menu || sceneLine.inScene()))
         hud.notice(now, 'info', fill(TEXTS.notices.runHint, { touche: keyLabel('ShiftLeft') }));

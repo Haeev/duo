@@ -5,14 +5,67 @@
  */
 import { TRAMWAY } from './reglages';
 import type { Content } from '../../donnees/charger';
+import type { Said, TramLineDef } from '../../donnees/schemas/tramway';
 import type { Condition, Effect } from '../../donnees/schemas/regles';
 import { trackOf } from '../monde/trains';
 import { callTime, departures, visitsAt } from './horaires';
+import { crewOf, sayable, TALK } from './paroles';
 import { secondsPerMinute, visibleAround } from './rames';
 
 export interface TramCheckers {
   condition(content: Content, c: Condition, at: string, problems: string[]): void;
   effect(content: Content, e: Effect, at: string, problems: string[]): void;
+}
+
+/** Les phrases liées à un décor ou à des heures qu'aucune course ne fait entendre. */
+function neverSaid(line: TramLineDef): string[] {
+  const all = new Set<Said>();
+  const heard = new Set<Said>();
+  for (const service of line.services)
+    service.calls.forEach((call, rank) => {
+      const { leg } = call;
+      if (leg === null) return;
+      for (const said of leg.riders) all.add(said);
+      for (const departure of departures(service)) {
+        const own = crewOf(line, { service, departure })?.towards[call.stop] ?? [];
+        const left = callTime(service, departure, rank) - leg.minutes;
+        for (const beat of TALK.keys())
+          for (const { said } of sayable(beat, leg.scenery, own, leg.riders, left)) heard.add(said);
+      }
+    });
+  for (const crew of line.crew)
+    for (const list of Object.values(crew.towards)) for (const said of list) all.add(said);
+  return [...all].flatMap((said) =>
+    heard.has(said) || typeof said === 'string' ? [] : [said.text],
+  );
+}
+
+/** Une habitante ne conduit pas deux rames à la fois. */
+function twoAtOnce(lines: readonly TramLineDef[], file: (id: string) => string): string[] {
+  const trips = lines
+    .flatMap((line) =>
+      line.services.flatMap((service) =>
+        departures(service).map((departure) => ({
+          line,
+          who: crewOf(line, { service, departure })?.villager ?? null,
+          from: departure,
+          to: callTime(service, departure, service.calls.length - 1),
+        })),
+      ),
+    )
+    .sort((a, b) => a.from - b.from);
+  const until = new Map<string, number>();
+  const problems = new Map<string, string>();
+  for (const { line, who, from, to } of trips) {
+    if (who === null) continue;
+    if (from < (until.get(who) ?? 0) && !problems.has(who))
+      problems.set(
+        who,
+        `${file(line.id)}: « ${who} » conduit deux rames à la fois à ${String(from)} (\`numbered\`)`,
+      );
+    until.set(who, Math.max(to, until.get(who) ?? 0));
+  }
+  return [...problems.values()];
 }
 
 export function validateTrams(content: Content, check: TramCheckers): string[] {
@@ -73,8 +126,12 @@ export function validateTrams(content: Content, check: TramCheckers): string[] {
           problems.push(`${at}: habitant inconnu « ${crew.villager} »`);
         for (const id of Object.keys(crew.towards))
           if (!(id in network.stops)) problems.push(`${at}: annonce vers « ${id} », arrêt inconnu`);
+        if (crew.numbered === true && line.numbered === undefined)
+          problems.push(`${at}: « ${crew.name} » conduit la rame numérotée, la ligne n'en a pas`);
       }
+      for (const text of neverSaid(line)) problems.push(`${at}: phrase jamais dite « ${text} »`);
     }
+    problems.push(...twoAtOnce(Object.values(network.lines), file));
     for (const stop of Object.values(network.stops)) {
       const at = file(stop.id);
       const { platform } = stop;
@@ -109,8 +166,16 @@ export function validateTrams(content: Content, check: TramCheckers): string[] {
         if (trackOf(place, quay.track) === null)
           problems.push(`${where}: voie inconnue « ${quay.track} »`);
         if (quay.depot !== null) {
-          if (trackOf(place, `${quay.track}+${quay.depot.track}`) === null)
-            problems.push(`${where}: voie de dépôt inconnue « ${quay.depot.track} »`);
+          for (const hall of quay.depot)
+            if (trackOf(place, `${quay.track}+${hall.track}`) === null)
+              problems.push(`${where}: voie de dépôt inconnue « ${hall.track} »`);
+          for (let rank = 0; rank < (line.numbered?.cycle ?? 1); rank++) {
+            const halls = quay.depot.filter((hall) => hall.rames?.includes(rank) ?? true);
+            if (halls.length !== 1)
+              problems.push(
+                `${where}: la rame de rang ${String(rank)} a ${String(halls.length)} halles, il lui en faut une`,
+              );
+          }
           if (quay.comesFrom !== 'start')
             problems.push(`${where}: le dépôt demande une arrivée par le début de la voie`);
         }
