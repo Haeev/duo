@@ -8,6 +8,7 @@ import type { Content } from '../../donnees/charger';
 import type { PlayerIndex } from '../../donnees/schemas/communs';
 import type { QuestLineDef, QuestStepDef } from '../../donnees/schemas/quete';
 import type { ReadonlyWorld } from '../../etat/monde';
+import type { ProgressState } from '../../etat/progression';
 import type { SimContext } from '../noyau/systemes';
 import type { Effect } from '../../donnees/schemas/regles';
 import type { PlayerState } from '../../etat/joueur';
@@ -18,7 +19,7 @@ import type { RuleContext } from '../regles/conditions';
 import { recall, remember } from '../regles/memoire';
 import { STORY } from './reglages';
 import { evaluateStepAll, playersTogether } from './conditions';
-import { authorsOf, forgetHelpers } from './auteurs';
+import { authorsOf, forgetWork, type OpenStep } from './auteurs';
 import { applyStepEffects, type StoryHooks } from './effets';
 import { deliveryKey, storyOf } from './faits';
 
@@ -83,10 +84,7 @@ function startSteps(
   actor: PlayerIndex,
   hooks: StoryHooks,
 ): void {
-  for (const step of steps) {
-    forgetHelpers(sim, step);
-    applyStepEffects(sim, actor, step.onStart, hooks);
-  }
+  for (const step of steps) applyStepEffects(sim, actor, step.onStart, hooks);
 }
 
 /**
@@ -219,6 +217,7 @@ export function passStep(
   handOver(sim, step, actor);
   answerGivers(sim, step, givers);
   state.passed = [...(state.passed ?? []), step.id];
+  forgetWork(state, step.id);
   sim.touch('progress');
   sim.emit({
     type: 'quest_step_done',
@@ -271,6 +270,7 @@ function giversOf(sim: SimContext, step: QuestStepDef): PlayerIndex[] {
 /** Qui a franchi l'étape (`by`, `null`: personne en particulier); `null`: pas encore faite. */
 function stepDoer(
   sim: SimContext,
+  state: ProgressState['quests'][string],
   step: QuestStepDef,
 ): { readonly by: PlayerIndex | null; readonly shared?: boolean } | null {
   if (step.together && !playersTogether(sim.world)) return null;
@@ -278,14 +278,13 @@ function stepDoer(
     evaluateStepAll({ world: sim.world, content: sim.content, actor }, step.done);
   const [first, second] = [done(0), done(1)];
   // Vraie pour un seul: c'est lui. Pour les deux: une condition commune, à l'auteur du geste.
-  if (first !== second) return { by: first ? 0 : 1 };
+  if (first !== second) return authorsOf(sim, state, step, first ? 0 : 1);
   // Ni l'un ni l'autre seul: conditions partagées (l'un apporte, l'autre est au rendez-vous).
   if (!first && !done(null)) return null;
   // Une remise est à qui parle à l'habitant, l'objet en poche; à deux ensemble, à personne seul.
   const givers = giversOf(sim, step);
   if (givers.length === 2) return { by: null };
-  const giver = givers[0];
-  return giver === undefined ? authorsOf(sim, step) : { by: giver };
+  return authorsOf(sim, state, step, givers[0] ?? null);
 }
 
 /**
@@ -298,6 +297,16 @@ function healOpening(sim: SimContext, step: QuestStepDef, hooks: StoryHooks): vo
     (e) => e.type === 'remember' && e.of === undefined && recall(sim.world, e.key) === null,
   );
   if (missing.length > 0) applyStepEffects(sim, 0, missing, hooks);
+}
+
+/** Les étapes ouvertes du lieu où l'on joue, chacune avec l'avancement de sa suite. */
+export function openSteps(sim: SimContext): OpenStep[] {
+  const place = sim.content.places[sim.world.common.place];
+  return Object.values(place?.quests ?? {}).flatMap((line) => {
+    const state = sim.world.progress.quests[line.id];
+    if (state === undefined || state.done) return [];
+    return activeSteps(line, state.passed ?? []).map((step) => ({ state, step }));
+  });
 }
 
 /** Ouvre ce qui doit l'être et franchit ce qui est fait, dans le lieu où l'on joue. */
@@ -314,7 +323,7 @@ export function checkQuests(sim: SimContext, hooks: StoryHooks): void {
     if (state === undefined || state.done) continue;
     for (const step of activeSteps(line, passedOf(sim.world, line.id))) {
       healOpening(sim, step, hooks);
-      const doer = stepDoer(sim, step);
+      const doer = stepDoer(sim, state, step);
       if (doer === null) continue;
       const actor = stepActor(sim, step, doer.by);
       // Un don d'étape ne tombe jamais au sol: l'étape attend qu'il y ait de la place.

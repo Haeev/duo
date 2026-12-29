@@ -18,7 +18,7 @@
         {
           "id": "legende",
           "objective": "Achille a parlé d'une perche qu'on appelle la Baronne. Demande-lui toute l'histoire, au fournil.",
-          "doneText": "Achille l'a dit : personne n'a tenté la Baronne à deux.",
+          "doneText": "Achille l'a dit : nul n'a tenté la Baronne à deux.",
           "target": {
             "villager": "achille"
           },

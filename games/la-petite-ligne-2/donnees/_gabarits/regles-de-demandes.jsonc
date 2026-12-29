@@ -19,6 +19,8 @@
   // Les deux boutons du joueur (40 caractères au plus): remettre l'objet, remettre à plus tard.
   "giveText": "Tiens, c'est pour toi.",
   "laterText": "Je m'en occupe.",
+  // Réponse au second, quand les deux joueurs la remettent en même temps: rien ne lui est pris.
+  "givenText": "Ta moitié vient de m'apporter la même chose. Garde tout, et merci quand même.",
   // Pourquoi ces réglages (facultatif).
   "pourquoi": "Six jours sur dix, pour que la demande reste une surprise."
 }

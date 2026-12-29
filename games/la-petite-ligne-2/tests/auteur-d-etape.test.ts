@@ -2,7 +2,7 @@
 // comme l'hôte, avec l'événement émis par la simulation; une étape commune n'a pas d'auteur.
 import { describe, expect, it } from 'vitest';
 import type { PlayerIndex } from '../src/donnees/schemas/communs';
-import { stepLine } from '../src/interface/etape-franchie';
+import { stepLine, type StepDone } from '../src/interface/etape-franchie';
 import type { Sim } from '../src/simulation/noyau/pas';
 import { stepActor } from '../src/simulation/quetes/moteur';
 import { deliveredBy, deliveryKey } from '../src/simulation/quetes/faits';
@@ -38,9 +38,15 @@ function before(step: string): Sim {
   return sim;
 }
 
-/** Joue `play` et rend l'auteur annoncé de l'étape. */
-function doer(sim: Sim, quest: string, step: string, play: () => void): PlayerIndex | null {
-  const seen: { by: PlayerIndex | null }[] = [];
+/** Joue `play` et rend l'auteur annoncé de l'étape; `shared`: les deux y ont mis la main. */
+function doer(
+  sim: Sim,
+  quest: string,
+  step: string,
+  play: () => void,
+  shared = false,
+): PlayerIndex | null {
+  const seen: StepDone[] = [];
   // La liste est la même d'un pas à l'autre (vidée à chaque pas): on écoute ce qui y entre.
   sim.events.push = (...events) => {
     for (const e of events)
@@ -52,12 +58,10 @@ function doer(sim: Sim, quest: string, step: string, play: () => void): PlayerIn
   expect(seen).toHaveLength(1);
   const [event] = seen;
   if (event === undefined) throw new Error(step);
-  // La ligne part chez l'autre, jamais chez l'auteur; sans auteur, chez les deux.
+  expect(event.shared === true).toBe(shared);
+  // La ligne part chez l'autre, jamais chez l'auteur seul; faite à deux ou sans auteur, chez les deux.
   for (const me of [0, 1] as const)
-    expect(
-      stepLine(sim.world, content, me, { type: 'quest_step_done', quest, step, by: event.by }) ===
-        null,
-    ).toBe(event.by === me);
+    expect(stepLine(sim.world, content, me, event) === null).toBe(event.by === me && !shared);
   return event.by;
 }
 
@@ -68,31 +72,43 @@ describe('l’auteur d’une étape', () => {
     it(`${who} arrache les dernières ronces`, () => {
       const sim = before('debroussailler');
       const other: PlayerIndex = player === 0 ? 1 : 0;
-      const by = doer(sim, ACT_1, 'debroussailler', () => {
-        for (const [p, id] of [
-          [other, 'ronces-maison-1'],
-          [player, 'ronces-maison-2'],
-        ] as const) {
-          hold(sim, 'beche', 1, p);
-          faceObject(sim, p, id);
-          strikeUntilHarvested(sim, p, id);
-        }
-      });
+      const by = doer(
+        sim,
+        ACT_1,
+        'debroussailler',
+        () => {
+          for (const [p, id] of [
+            [other, 'ronces-maison-1'],
+            [player, 'ronces-maison-2'],
+          ] as const) {
+            hold(sim, 'beche', 1, p);
+            faceObject(sim, p, id);
+            strikeUntilHarvested(sim, p, id);
+          }
+        },
+        true,
+      );
       expect(by).toBe(player);
     });
 
     it(`${who} sème la sixième case`, () => {
       const sim = before('potager');
       const other: PlayerIndex = player === 0 ? 1 : 0;
-      const by = doer(sim, ACT_1, 'potager', () => {
-        CELLS.forEach(([c, r], i) => {
-          const p = i === CELLS.length - 1 ? player : other;
-          hold(sim, 'beche', 1, p);
-          workCell(sim, c, r, 2, p);
-          hold(sim, 'graines-radis', 1, p);
-          workCell(sim, c, r, 1, p);
-        });
-      });
+      const by = doer(
+        sim,
+        ACT_1,
+        'potager',
+        () => {
+          CELLS.forEach(([c, r], i) => {
+            const p = i === CELLS.length - 1 ? player : other;
+            hold(sim, 'beche', 1, p);
+            workCell(sim, c, r, 2, p);
+            hold(sim, 'graines-radis', 1, p);
+            workCell(sim, c, r, 1, p);
+          });
+        },
+        true,
+      );
       expect(by).toBe(player);
     });
 
