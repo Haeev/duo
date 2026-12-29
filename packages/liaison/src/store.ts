@@ -49,6 +49,8 @@ export interface LinkStore {
   damaged?(): boolean;
   /** Tenu, ou muet, depuis le lancement: ce que l'on sait des autres ordinateurs manque peut-être. */
   held?(): boolean;
+  /** Libéré depuis, et abîmé: à refaire. */
+  spoilt?(): boolean;
   /** Illisible deux lancements de suite, le fichier a été gardé à part et refait: dit une seule fois. */
   remade?(): boolean;
   /** Contenu d'un fichier tenu au lancement, relu depuis; rendu une seule fois. */
@@ -256,6 +258,8 @@ export function createFileStore(filePath: string, options: FileStoreOptions = {}
   let place: 'sound' | 'spoilt' | 'held' = 'sound';
   /** Illisible pour la deuxième fois de suite. */
   let givenUp = false;
+  /** Tenu, puis enfin lu: il ne vaut rien. */
+  let heldThenSpoilt = false;
   let asideDone = false;
   let onDisk: Found | null = null;
   let copy: 'unread' | 'held' | 'sound' | 'none' = 'unread';
@@ -286,6 +290,7 @@ export function createFileStore(filePath: string, options: FileStoreOptions = {}
     const main = await readFrom(filePath, patienceMs);
     if (main === 'held') return;
     place = main === 'damaged' ? 'spoilt' : 'sound';
+    heldThenSpoilt = main === 'damaged';
     givenUp = false;
     await rm(unreadMark, { force: true }).catch(() => undefined);
     if (typeof main !== 'object') return;
@@ -352,8 +357,9 @@ export function createFileStore(filePath: string, options: FileStoreOptions = {}
   const write = async (latest: LinkMemory): Promise<void> => {
     // Libéré depuis, il n'est pas perdu: une dernière lecture avant de le mettre de côté.
     if (place === 'held') await readAgain(givenUp ? LAST_READ_MS : heldMs);
-    if (place === 'held' && givenUp) place = 'spoilt';
-    if (place === 'held') throw new Error('reseau.json tenu par un autre programme');
+    // Tenu pour perdu, sans l'oublier: s'il ne se laisse pas mettre de côté, il se relira.
+    const forsaken = place === 'held' && givenUp;
+    if (place === 'held' && !forsaken) throw new Error('reseau.json tenu par un autre programme');
     if (copy === 'unread' || copy === 'held') await readCopyAgain(BACKUP_HELD_MS);
     const memory = withRecovered(latest, recovered, loaded);
     // Rendu à la liaison, qui l'a repris: sa mémoire seule fait foi, retraits compris.
@@ -375,7 +381,7 @@ export function createFileStore(filePath: string, options: FileStoreOptions = {}
       await mkdir(path.dirname(filePath), { recursive: true });
       // Copié et non déplacé: si l'écriture échoue, le lancement suivant le trouve encore abîmé.
       // Une fois par lancement: une écriture qui échoue ensuite ne chasse pas les copies d'autres soirs.
-      if (place === 'spoilt' && !asideDone) {
+      if ((place === 'spoilt' || forsaken) && !asideDone) {
         await setAside();
         asideDone = true;
       }
@@ -385,8 +391,9 @@ export function createFileStore(filePath: string, options: FileStoreOptions = {}
       await writeDurable(filePath, text, heldMs);
       answers.delete(filePath);
       place = 'sound';
-      if (givenUp) {
+      if (givenUp || heldThenSpoilt) {
         givenUp = false;
+        heldThenSpoilt = false;
         remade = true;
         await rm(unreadMark, { force: true }).catch(() => undefined);
       }
@@ -425,6 +432,7 @@ export function createFileStore(filePath: string, options: FileStoreOptions = {}
       }),
     // Une écriture pas encore commencée prend la dernière mémoire: un disque lent n'empile rien.
     held: () => place === 'held',
+    spoilt: () => heldThenSpoilt,
     remade: () => {
       const once = remade;
       remade = false;
