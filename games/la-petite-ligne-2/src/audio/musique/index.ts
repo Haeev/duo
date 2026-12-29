@@ -15,6 +15,8 @@ export interface GameMusicOptions {
   readonly audio: Audio;
   readonly view: GameView;
   readonly random: RandomSource;
+  /** Réglages de cette machine (`plateforme/reglages-machine.ts`); absent: le stockage de la page. */
+  readonly storage?: Pick<Storage, 'getItem' | 'setItem'>;
   readonly warn?: (message: string, data?: unknown) => void;
 }
 
@@ -26,7 +28,7 @@ export function createGameMusic(options: GameMusicOptions): MusicDirector {
     table: loadMusicTable(),
     assetUrl: soundUrl,
     random: options.random,
-    storage: typeof localStorage === 'undefined' ? null : localStorage,
+    storage: options.storage ?? (typeof localStorage === 'undefined' ? null : localStorage),
     ...(options.warn === undefined ? {} : { warn: options.warn }),
   });
 }

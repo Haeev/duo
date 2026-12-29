@@ -36,7 +36,7 @@ export interface MusicOptions {
   /** Adresse servie d'un fichier sous `assets/commun/son/`, `null` s'il manque. */
   readonly assetUrl: (file: string) => string | null;
   readonly random: RandomSource;
-  readonly storage?: Storage | null;
+  readonly storage?: Pick<Storage, 'getItem' | 'setItem'> | null;
   readonly warn?: (message: string, data?: unknown) => void;
   /** Charge un fichier (tests: tampon fabriqué). Par défaut `fetch` puis décodage à `decodeRate`. */
   readonly load?: (url: string) => Promise<AudioBuffer>;
