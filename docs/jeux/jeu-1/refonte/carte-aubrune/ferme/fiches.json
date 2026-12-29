@@ -641,7 +641,7 @@
    "taille": "2,5 m du mufle à la queue, 1,35 m au garrot",
    "fiche": {
     "bottom": 0.0,
-    "budget": 1800,
+    "budget": 700,
     "family": "mobilier",
     "file": "aubrune-ferme.glb",
     "size": {
@@ -650,7 +650,7 @@
      "w": 2.5
     },
     "source": "ferme-aubrune",
-    "triangles": 1500
+    "triangles": 600
    }
   },
   "beehives": {
@@ -661,7 +661,7 @@
    "taille": "3 ruches de 50 x 50 cm sur un banc de 2,6 m, 1,05 m de haut",
    "fiche": {
     "bottom": 0.0,
-    "budget": 450,
+    "budget": 750,
     "family": "mobilier",
     "file": "aubrune-ferme.glb",
     "size": {
@@ -670,7 +670,7 @@
      "w": 2.6
     },
     "source": "ferme-aubrune",
-    "triangles": 300
+    "triangles": 600
    }
   },
   "heifer": {
@@ -680,7 +680,7 @@
    "taille": "2 m de long, 1,15 m au garrot, piquet et corde compris",
    "fiche": {
     "bottom": 0.0,
-    "budget": 1600,
+    "budget": 600,
     "family": "mobilier",
     "file": "aubrune-ferme.glb",
     "size": {
@@ -689,7 +689,7 @@
      "w": 2.0
     },
     "source": "ferme-aubrune",
-    "triangles": 1300
+    "triangles": 500
    }
   },
   "haystack": {

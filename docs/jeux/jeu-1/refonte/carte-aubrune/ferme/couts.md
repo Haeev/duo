@@ -4,10 +4,12 @@ Pesé à l'octet le 29 décembre 2026 par `peser_ferme.py`: les fiches et les pl
 
 | | Éléments posés | Octets de données ajoutés | Reste sous les 3,2 Mo |
 |---|---|---|---|
-| Aujourd'hui | | | 10 792 |
-| **Petite version** (14 touffes d'herbe retirées) | 15 | **2 988** | 7 804 |
-| Petite version, herbes gardées | 15 | 9 430 | 1 362 |
-| **Version pleine** | 82 | **48 398** | dépasse de 37 605 |
+| Aujourd'hui (cette branche) | | | 10 792 |
+| **Petite version** (14 touffes d'herbe retirées) | 15 | **2 986** | 7 806 |
+| Petite version, herbes gardées | 15 | 9 428 | 1 364 |
+| **Version pleine** | 82 | **48 394** | dépasse de 37 601 |
+
+Sur la tête du dépôt, la marge est de 11 767 octets (chiffre du manager): 975 de plus à ajouter à la dernière colonne. La conclusion ne change pas.
 
 ## Pourquoi un objet coûte si cher
 
@@ -30,13 +32,13 @@ Avec la version pleine et cet allègement, les données d'Aubrune passeraient de
 
 ## Les modèles à fabriquer
 
-Triangles: estimés, par comparaison avec les modèles livrés. Aucun n'est fabriqué. Un seul fichier, `aubrune-ferme.glb`.
+Triangles: estimés; vache et ruche d'après la chaîne des décors (vache 500 à 700, ruche 150 à 250), les autres par comparaison avec les modèles livrés. Aucun n'est fabriqué. Un seul fichier, `aubrune-ferme.glb`.
 
 | Modèle | Taille réelle | Triangles (estimés) | Petite | Pleine |
 |---|---|---|---|---|
-| vache (`cow`) | 2,5 m du mufle à la queue, 1,35 m au garrot | 1 500 | 6 | 8 |
-| banc de trois ruches (`beehives`) | 3 ruches de 50 x 50 cm sur un banc de 2,6 m, 1,05 m de haut | 300 | 1 | 2 |
-| génisse et son piquet (`heifer`) | 2 m de long, 1,15 m au garrot, piquet et corde compris | 1 300 | aucune | 4 |
+| vache (`cow`) | 2,5 m du mufle à la queue, 1,35 m au garrot | 600 | 6 | 8 |
+| banc de trois ruches (`beehives`) | 3 ruches de 50 x 50 cm sur un banc de 2,6 m, 1,05 m de haut | 600 | 1 | 2 |
+| génisse et son piquet (`heifer`) | 2 m de long, 1,15 m au garrot, piquet et corde compris | 500 | aucune | 4 |
 | meule de foin (`haystack`) | 1,9 m de large, 1,3 m de haut, un creux à 45 cm pour deux | 240 | aucune | 11 |
 | piquet au ruban rouge (`ribbon-stake`) | 1,3 m de haut, 8 cm de diamètre | 60 | aucune | 6 |
 | charrue (`plough`) | 2,6 m de long mancherons compris, 1 m de haut | 320 | aucune | 1 |
@@ -50,14 +52,30 @@ Triangles: estimés, par comparaison avec les modèles livrés. Aucun n'est fabr
 
 - Dans la petite version, la vache a son piquet et sa corde: sans clôture, il faut dire pourquoi elle reste là.
 - Déjà livrés, à poser: pompe, auge de pierre, banc de ferme, tabouret, cabane à outils, buisson, épouvantail, touffe d'herbe (`wild-herbs`).
-- Images: au plus quatre bêtes par écran, soit 6 000 triangles sur les 350 000 permis, et 12 appels de dessin sur 200, ombres comprises (estimés).
+- Images: au plus quatre bêtes par écran, soit 2 400 triangles sur les 350 000 permis, et 12 appels de dessin sur 200, ombres comprises (estimés).
 - Vignettes du sac à dessiner: lait et miel, plus le lait chaud dans la pleine (famille « vignettes », hors données).
+
+## Le poids des modèles, autre budget
+
+Les décors d'Aubrune pèsent 8 539 080 octets pour 8,5 Mo permis: il reste 365 Ko. Compté à 80 octets par triangle, le rapport que donne la chaîne des décors (rien n'est fabriqué):
+
+| | Poids estimé | Tient dans 365 Ko |
+|---|---|---|
+| Petite version: une vache, un banc de ruches | 95 Ko | oui |
+| Pleine, les 12 modèles neufs, une seule pose de vache | 310 Ko | oui |
+| Pleine, plus une seconde pose (vache couchée) | 355 Ko | tout juste |
+| Pleine, plus la seconde pose et le vrai Gros Noyer | 450 Ko | **non** |
+
+**Recommandation:** la seconde pose avant le Gros Noyer. Le chêne actuel reste, et la balançoire reçoit son portique de bois au lieu d'une branche.
+
+- **La seconde pose coûte aussi des données:** une fiche et une ligne de manifeste, 480 octets environ (estimé), hors des totaux. Dans la petite version, il ne reste que 14 octets: il faudrait retirer un banc.
+- **Un essai d'abord.** Ce serait la première grande bête de la chaîne. Fabriquer une vache debout, la regarder dans l'Atelier à la caméra du jeu, de face, de dos et à la vue large, puis décider du troupeau.
 
 ## Ligne par ligne: petite version
 
 | Fichier | Octets |
 |---|---|
-| manifeste des modèles | 360 |
+| manifeste des modèles | 358 |
 | `commun/meubles/banc-de-ruches.json` | 324 |
 | `commun/meubles/vache.json` | 300 |
 | `commun/objets/lait.json` | 135 |
@@ -66,7 +84,7 @@ Triangles: estimés, par comparaison avec les modèles livrés. Aucun n'est fabr
 | `commun/ressources/vache.json` | 514 |
 | carte.json (objets) | 444 |
 | plan.json (objets) | 162 |
-| **Total** | **2 988** |
+| **Total** | **2 986** |
 
 Les deux lignes « objets » sont le solde de 15 éléments ajoutés et de 14 touffes retirées.
 
@@ -74,7 +92,7 @@ Les deux lignes « objets » sont le solde de 15 éléments ajoutés et de 14 to
 
 | Fichier | Octets |
 |---|---|
-| manifeste des modèles | 2 184 |
+| manifeste des modèles | 2 180 |
 | `commun/meubles/balancoire.json` | 332 |
 | `commun/meubles/banc-de-ruches.json` | 324 |
 | `commun/meubles/barriere-de-pre.json` | 268 |
@@ -99,6 +117,6 @@ Les deux lignes « objets » sont le solde de 15 éléments ajoutés et de 14 to
 | `commun/ressources/vache.json` | 514 |
 | carte.json (objets) | 16 265 |
 | plan.json (objets) | 21 965 |
-| **Total** | **48 398** |
+| **Total** | **48 394** |
 
-**Pas dans ce total** (estimé, 2 000 à 3 000 octets): les lignes d'horaire de Paulin et de Margot, le point « étable » et trois courtes répliques (les plus courtes du jeu font 450 octets). La brique « mener les bêtes » est du code, pas des données.
+**Pas dans ce total** (estimé, 5 000 octets environ): trois dialogues (1 400 octets chacun en moyenne, soit 4 200), les lignes d'horaire de Paulin et de Margot et le point « étable » (600 à 800). La brique « mener les bêtes » est du code, pas des données.

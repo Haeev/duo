@@ -31,7 +31,7 @@ Vrai rendu du jeu, le 29 décembre, midi, printemps (images de travail, non vers
 3. **La barrière.** En face du chemin qui vient de l'étable, à 45 m. Dessinée ouverte, rabattue contre la clôture: le jeu ne sait pas encore l'ouvrir et la fermer (`gameplay.md`).
 4. **L'étable ouverte.** Un appentis de 7 m sur 4 contre le pignon sud de la grange: abrité du nord, au soleil, le foin derrière le mur, le logis à 25 m, la pompe de la ferme à 16 m pour rincer les seaux.
 5. **Le pré aux foins.** Entre le chemin et la grange, hors de la clôture: les bêtes ne mangent pas le foin de l'hiver. Léon y saute déjà le matin.
-6. **Le Gros Noyer.** Une balançoire du côté du chemin, un banc du côté des bêtes. Il faut un vrai modèle de noyer, avec sa branche à l'est.
+6. **Le Gros Noyer.** Une balançoire du côté du chemin, un banc du côté des bêtes. Elle pend à la branche de l'est d'un vrai noyer, ou à son portique de bois si le modèle du noyer ne tient pas dans le budget (`couts.md`).
 7. **La croix de chemin.** Au bout de la vieille route, avec le banc de Martial en face. Elle manquait déjà (constat C34).
 8. **La cour.** Deux bancs et un tabouret de traite, rien de plus: elle est déjà meublée.
 9. **Les champs.** Douze touffes dans les rangs, à biner; l'épouvantail au centre; la charrue posée au bout des sillons, là où on dételle.

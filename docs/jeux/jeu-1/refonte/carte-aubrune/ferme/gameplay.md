@@ -69,6 +69,23 @@ Tout ce qui précède marche avec l'existant: `harvest` (traire, miel, caresser,
 | **Une vache qui marche et broute** | la basse-cour calcule où sont ses bêtes (`animalSpots`), mais aucun rendu ne les dessine dehors | brancher ce calcul au rendu, avec une animation |
 | **Nourrir une vache** | la brique `feed` fait venir des oiseaux | un groupe « vache » dans le rendu |
 
+## Ce qui peut rester immobile
+
+Le mouvement de la tête et de la queue est au rendu. Sans lui, les vaches ne bougent pas du tout.
+
+| Situation | Immobile, acceptable ? | Pourquoi |
+|---|---|---|
+| Vache couchée, au pré | **oui** | une vache qui rumine bouge à peine: c'est la pose à préférer |
+| Vaches de l'étable, le soir | **oui** | tête à la mangeoire, sous le toit, vues de dos |
+| Vache debout qui broute, vue en passant | oui, une ou deux par écran | à la vue du jeu, on la croise en quelques secondes |
+| Vache que l'on trait ou caresse | **non** | on la touche, elle doit répondre: au moins une oreille ou la queue à la fin du geste |
+| Plusieurs bêtes debout, même pose, même sens | **non** | cela se lit comme des statues. Le plan varie déjà les sens; il faut aussi varier les poses |
+| Vache debout regardée depuis un banc | **non** | on reste, on regarde, rien ne vient: le banc du noyer fait face au pré |
+| Changement de place à 8 h et 18 h 30 | **non**, si un joueur regarde | attendre qu'aucun joueur ne voie la bête, ou un fondu |
+| Ruches | oui | mais il faut des abeilles: quelques points qui volent, au rendu |
+
+**Recommandation.** Le mouvement de la tête et de la queue vient avec le troupeau, pas après. S'il n'est pas prêt, poser la moitié des bêtes couchées et garder debout celles que l'on voit en passant.
+
 **Pourquoi pas la brique `shelter` du poulailler ?** Elle loge, nomme et nourrit des bêtes, mais dans un écran: rien ne se verrait au pré, et son enclos ne dépasse pas 20 m. Elle ne remplit donc pas la ferme.
 
 **Recommandation:** livrer d'abord sans brique neuve. « Mener les bêtes » vient ensuite, si le client aime le lieu.

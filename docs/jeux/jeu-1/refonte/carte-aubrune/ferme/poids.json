@@ -1,9 +1,9 @@
 {
  "petite": {
   "elements": 15,
-  "total": 2988,
+  "total": 2986,
   "detail": {
-   "manifeste des modèles": 360,
+   "manifeste des modèles": 358,
    "donnees/commun/meubles/banc-de-ruches.json": 324,
    "donnees/commun/meubles/vache.json": 300,
    "donnees/commun/objets/lait.json": 135,
@@ -13,17 +13,17 @@
    "carte.json (objets)": 444,
    "plan.json (objets)": 162
   },
-  "reste_sous_le_plafond": 7804,
+  "reste_sous_le_plafond": 7806,
   "fabrication": [
-   "aubrune: 24 fichiers fabriqués, 2 réécrits, 0 erreur(s), en 1397 ms (valider 54, composer 50, carte brute 167, assembler 165, mettre en forme 841)",
-   "cohérence des intérieurs de aubrune: 0 erreur(s), 6 alerte(s), 23 exception(s) acceptée(s), en 107 ms (détail: pnpm coherence aubrune)"
+   "aubrune: 24 fichiers fabriqués, 2 réécrits, 0 erreur(s), en 1319 ms (valider 56, composer 50, carte brute 168, assembler 158, mettre en forme 767)",
+   "cohérence des intérieurs de aubrune: 0 erreur(s), 6 alerte(s), 23 exception(s) acceptée(s), en 100 ms (détail: pnpm coherence aubrune)"
   ]
  },
  "petite, sans échange": {
   "elements": 15,
-  "total": 9430,
+  "total": 9428,
   "detail": {
-   "manifeste des modèles": 360,
+   "manifeste des modèles": 358,
    "donnees/commun/meubles/banc-de-ruches.json": 324,
    "donnees/commun/meubles/vache.json": 300,
    "donnees/commun/objets/lait.json": 135,
@@ -33,17 +33,17 @@
    "carte.json (objets)": 3021,
    "plan.json (objets)": 4027
   },
-  "reste_sous_le_plafond": 1362,
+  "reste_sous_le_plafond": 1364,
   "fabrication": [
-   "aubrune: 24 fichiers fabriqués, 2 réécrits, 0 erreur(s), en 1376 ms (valider 54, composer 49, carte brute 178, assembler 157, mettre en forme 817)",
-   "cohérence des intérieurs de aubrune: 0 erreur(s), 6 alerte(s), 23 exception(s) acceptée(s), en 111 ms (détail: pnpm coherence aubrune)"
+   "aubrune: 24 fichiers fabriqués, 2 réécrits, 0 erreur(s), en 1270 ms (valider 51, composer 47, carte brute 166, assembler 156, mettre en forme 735)",
+   "cohérence des intérieurs de aubrune: 0 erreur(s), 6 alerte(s), 23 exception(s) acceptée(s), en 102 ms (détail: pnpm coherence aubrune)"
   ]
  },
  "pleine": {
   "elements": 82,
-  "total": 48398,
+  "total": 48394,
   "detail": {
-   "manifeste des modèles": 2184,
+   "manifeste des modèles": 2180,
    "donnees/commun/meubles/balancoire.json": 332,
    "donnees/commun/meubles/banc-de-ruches.json": 324,
    "donnees/commun/meubles/barriere-de-pre.json": 268,
@@ -69,10 +69,10 @@
    "carte.json (objets)": 16265,
    "plan.json (objets)": 21965
   },
-  "reste_sous_le_plafond": -37605,
+  "reste_sous_le_plafond": -37601,
   "fabrication": [
-   "aubrune: 24 fichiers fabriqués, 2 réécrits, 0 erreur(s), en 1355 ms (valider 55, composer 49, carte brute 171, assembler 159, mettre en forme 798)",
-   "cohérence des intérieurs de aubrune: 0 erreur(s), 6 alerte(s), 23 exception(s) acceptée(s), en 110 ms (détail: pnpm coherence aubrune)"
+   "aubrune: 24 fichiers fabriqués, 2 réécrits, 0 erreur(s), en 1292 ms (valider 54, composer 48, carte brute 177, assembler 156, mettre en forme 749)",
+   "cohérence des intérieurs de aubrune: 0 erreur(s), 6 alerte(s), 23 exception(s) acceptée(s), en 101 ms (détail: pnpm coherence aubrune)"
   ]
  }
 }
