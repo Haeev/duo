@@ -3,7 +3,7 @@
 // main/ipc-schemas.ts) et vérifie que l'émetteur est la vue plateforme.
 // À la fusion, cette table rejoint @duo/protocol.
 import type { PlayerColor } from './players';
-import type { AppState, SaveChoice, Settings, ToastKind } from './state';
+import type { AppState, SaveChoice, Settings, Toast, ToastKind } from './state';
 
 export interface IntentArgs {
   'profile:save': { pseudo: string; color: PlayerColor };
@@ -141,8 +141,7 @@ export interface DuoApi {
 }
 
 /** Avis à lire sans se presser: ils restent jusqu'à « J'ai compris ». */
-export const LASTING_TOASTS: readonly ToastKind[] = [
-  'paired-apart',
-  'pairing-refused',
-  'pairing-gone',
-];
+const LASTING_TOASTS: readonly ToastKind[] = ['paired-apart', 'pairing-refused', 'pairing-gone'];
+
+export const isLasting = (toast: Toast): boolean =>
+  !('game' in toast) && LASTING_TOASTS.includes(toast.kind);

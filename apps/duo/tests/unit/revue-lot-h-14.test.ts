@@ -5,6 +5,8 @@ import path from 'node:path';
 import { SimNetwork } from '@duo/liaison/sim';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LocalSaves, type SaveWrite } from '../../src/main/data/local-saves';
+import { savedAtOf } from '../../src/main/platform';
+import { when } from '../../src/renderer/textes';
 import { SAVE_CHANGED } from '../../src/shared/ipc';
 import { MachineStore } from '../../src/main/data/store';
 import {
@@ -246,5 +248,46 @@ describe('HI07, HO06: une date faussée ne redevient jamais vraie', () => {
     expect(cited).toMatchObject({ clock: true, place: 'cited' });
     await saves.restore(GAME_ID, wrong.sha256);
     expect(await shown()).toBe(0);
+  });
+});
+
+describe('avis du rattachement', () => {
+  const kinds = (machine: Machine): string[] => machine.state().toasts.map((toast) => toast.kind);
+  const codeOf = (machine: Machine): string | null => machine.state().pairing?.code ?? null;
+  const yes = (machine: Machine): Promise<unknown> =>
+    machine.platform.handleIntent('pairing:accept', { code: codeOf(machine) ?? '' });
+
+  it('« n’est plus visible » s’en va au retour, et la fenêtre se rouvre avec le nouveau code', async () => {
+    const { net, a, b } = await pair();
+    await together(net, a, b);
+    await waitFor(async () => (await readFile(path.join(a.dir, 'reseau.json'), 'utf8')) !== '');
+    await shutdown(net, b);
+    for (const name of ['reseau.json', 'reseau.json.bak'])
+      await rm(path.join(b.dir, name), { force: true });
+    const first = await bootMachine(net, 'Sacha', b.dir);
+    running = { net, machines: [a, first] };
+    await until(net, 'code', () => codeOf(a) !== null && codeOf(first) !== null);
+    await yes(a);
+    await a.platform.handleIntent('pairing:later', null);
+    await shutdown(net, first);
+    await until(net, 'parti', () => kinds(a).includes('pairing-gone'));
+    for (const name of ['reseau.json', 'reseau.json.bak'])
+      await rm(path.join(b.dir, name), { force: true });
+    const second = await bootMachine(net, 'Sacha', b.dir);
+    running = { net, machines: [a, second] };
+    await until(net, 'nouveau code', () => codeOf(a) !== null && codeOf(second) !== null);
+    expect(kinds(a)).not.toContain('pairing-gone');
+    expect(a.state().pairing).toMatchObject({ open: true, accepted: false });
+    for (const machine of [a, second]) await yes(machine);
+    await together(net, a, second);
+    expect(kinds(a)).not.toContain('pairing-gone');
+  });
+});
+
+describe('date inconnue, dite à l’autre ordinateur', () => {
+  it('le temps écoulé depuis 1970 redevient « date inconnue », jamais une date', () => {
+    expect(when(savedAtOf(Date.now()) ?? -1)).toBe('date inconnue');
+    expect(savedAtOf(null)).toBeNull();
+    expect(savedAtOf(60_000)).toBeGreaterThan(Date.now() - 70_000);
   });
 });

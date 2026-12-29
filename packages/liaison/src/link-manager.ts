@@ -86,6 +86,9 @@ const FREE_BREAKS = 3;
 const BREAK_DELAY_MS = 5000;
 const BREAK_DELAY_MAX_MS = 60_000;
 
+/** Partenaire perdu en plein salon depuis ce temps: qui n'a pas la clé peut demander un code. */
+const LOST_YIELD_MS = 30_000;
+
 /** Empreintes de duos annoncées: au-delà, `hello` ne serait plus valide. */
 export const MAX_DUOS_TOLD = 8;
 
@@ -252,8 +255,11 @@ export class LinkManager {
   /** Connexion par adresse saisie: les ports de Duo essayés ensemble. */
   connectManual(host: string): Promise<ManualConnectResult> {
     const link = this.linkValue;
-    if (this.confirming !== null) return Promise.resolve({ ok: false, failure: 'not-paired' });
-    if (link?.health === 'connected') return Promise.resolve({ ok: true, already: true });
+    if (this.confirming?.host === host)
+      return Promise.resolve({ ok: false, failure: 'not-paired' });
+    // Un inconnu à confirmer ailleurs n'est pas une réponse: le vrai partenaire est peut-être ici.
+    if (link?.health === 'connected' && this.confirming === null)
+      return Promise.resolve({ ok: true, already: true });
     const { basePort, tcpFallbacks, manualDialTimeoutMs } = this.options.config;
     const endpoints: Endpoint[] = [];
     for (let offset = 0; offset <= tcpFallbacks; offset += 1)
@@ -416,7 +422,9 @@ export class LinkManager {
     // Une demande en cours non plus: le code changerait sous les yeux du joueur.
     if (this.confirming !== null) return !link.hasConnection || link.health !== 'connected';
     if (!this.hasPartner()) return true;
-    return link.health === 'lost' && !link.isActive();
+    // Salon ouvert, on attend le partenaire; mais s'il revient sans sa clé, il ne pourrait jamais
+    // se présenter.
+    return link.health === 'lost' && (!link.isActive() || link.silenceMs() > LOST_YIELD_MS);
   }
 
   /** Demande aux deux joueurs de comparer leur code; `demoted`: la liaison passait déjà pour sûre. */

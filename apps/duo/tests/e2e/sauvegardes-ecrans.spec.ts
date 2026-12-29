@@ -836,7 +836,11 @@ test('HI02, HI04: « Ce n’est pas le même code » est une réponse, et l’av
   await page.waitForTimeout(7000);
   await expect(notice).toBeVisible();
   await shot(page, '58-codes-differents');
-  await page.getByRole('button', { name: 'J’ai compris' }).click();
+  // Au clavier: Échap le ferme, et le focus revient où il était.
+  await page.getByTestId('onglet-bibliotheque').focus();
+  await page.getByRole('button', { name: 'J’ai compris' }).focus();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('onglet-bibliotheque')).toBeFocused();
   await expect(notice).toHaveCount(0);
   await page.close();
 });
@@ -850,7 +854,9 @@ test('HI03, HI05, HI08, HQ04: « Plus tard », l’attente, un Duo ancien et les
   await shot(first, '59-a-confirmer-au-premier-lancement');
   await first.close();
   const waiting = await open('rattachement-attente', { width: 1280, height: 720 });
-  await expect(waiting.getByTestId('rattachement-accord')).toContainText('ton accord est gardé');
+  await expect(waiting.getByTestId('rattachement-accord')).toContainText(
+    'Tu peux fermer cette fenêtre',
+  );
   await expect(waiting.getByTestId('rattachement-plus-tard')).toHaveText('Fermer');
   await shot(waiting, '60-accord-donne');
   await waiting.close();

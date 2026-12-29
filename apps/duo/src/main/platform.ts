@@ -7,7 +7,7 @@ import type { AppUpdateView } from '../shared/app-update';
 import {
   COMPARING,
   DISK_BUSY,
-  LASTING_TOASTS,
+  isLasting,
   SAVE_CHANGED,
   STILL_RUNNING,
   type IntentArgs,
@@ -145,6 +145,25 @@ function missingOf(note: Extract<SaveNoteView, { kind: 'unreceived' }>): Missing
 }
 
 /** L'hôte choisit avant de partir, sauf quand seule une date de fichier en fait une question. */
+const YEAR_2000 = Date.UTC(2000, 0);
+
+function agoOf(at: number | null): number | null {
+  return at === null ? null : Math.max(0, Date.now() - at);
+}
+
+/** Une date inconnue vaut zéro: revenue de l'autre machine, elle ne devient pas « 1970 ». */
+export function savedAtOf(agoMs: number | null): number | null {
+  if (agoMs === null) return null;
+  const at = Date.now() - agoMs;
+  return at < YEAR_2000 ? 0 : at;
+}
+
+/** Les trois derniers avis brefs, et tous ceux qui attendent d'être lus. */
+function shownToasts(toasts: readonly Toast[]): Toast[] {
+  const brief = toasts.filter((toast) => !isLasting(toast)).slice(-3);
+  return toasts.filter((toast) => isLasting(toast) || brief.includes(toast));
+}
+
 function mustChoose(note: SaveNoteView | null): boolean {
   return note?.kind === 'choice' || (note?.kind === 'found' && note.doubt !== 'date');
 }
@@ -1191,7 +1210,7 @@ export class Platform {
   private gameToast(kind: GameToastKind, game: string, version: string): void {
     this.toastId += 1;
     const id = this.toastId;
-    this.toasts = [...this.toasts, { id, kind, game, version }].slice(-3);
+    this.toasts = shownToasts([...this.toasts, { id, kind, game, version }]);
     setTimeout(() => {
       this.toasts = this.toasts.filter((item) => item.id !== id);
       this.publish();
@@ -2098,16 +2117,26 @@ export class Platform {
     // surgit plus toute seule.
     if (request !== null && before === null && this.now() < this.quietUntil)
       this.postponed.add(request.machineId);
+    // Démentis par la suite: l'ordinateur est revenu, ou les deux sont reliés.
+    if (request !== null && before === null) this.dropToasts('pairing-gone');
     if (before !== null && end === 'done') {
       this.quietUntil = 0;
+      this.dropToasts('pairing-gone', 'pairing-refused');
       this.toast(before.kind === 'unknown' ? 'paired-apart' : 'paired', { name: before.name });
     } else if (before !== null && end === 'refused') {
       this.postponed.add(before.machineId);
       this.quietUntil = this.now() + PAIRING_QUIET_MS;
       this.toast('pairing-refused', { name: before.name });
-    } else if (before?.accepted === true && end === 'gone')
+    } else if (before?.accepted === true && end === 'gone') {
+      // Il avait dit oui: à son retour, le nouveau code s'affiche sans attendre à l'accueil.
+      this.postponed.delete(before.machineId);
       this.toast('pairing-gone', { name: before.name });
+    }
     this.publish();
+  }
+
+  private dropToasts(...kinds: readonly ToastKind[]): void {
+    this.toasts = this.toasts.filter((toast) => 'game' in toast || !kinds.includes(toast.kind));
   }
 
   private pairingView(): PairingRequestView | null {
@@ -3472,7 +3501,7 @@ export class Platform {
         fate: 'lost',
         sudden: trouble.sudden === true,
         cause: trouble.cause,
-        lastSavedAt: trouble.agoMs === null ? null : Date.now() - trouble.agoMs,
+        lastSavedAt: savedAtOf(trouble.agoMs),
       });
       this.sayUnsavedEnd();
     }
@@ -3500,7 +3529,7 @@ export class Platform {
     this.sync.sayExit(matchId, ok, {
       ...(sudden ? { sudden } : {}),
       cause,
-      agoMs: lastSavedAt === null ? null : Math.max(0, Date.now() - lastSavedAt),
+      agoMs: agoOf(lastSavedAt),
     });
   }
 
@@ -3529,7 +3558,7 @@ export class Platform {
   private troubleOf(running: RunningMatch): HostTrouble {
     return {
       cause: running.mainTrouble?.cause ?? null,
-      agoMs: running.lastSavedAt === null ? null : Math.max(0, Date.now() - running.lastSavedAt),
+      agoMs: agoOf(running.lastSavedAt),
     };
   }
 
@@ -3541,7 +3570,7 @@ export class Platform {
   private hearHostTrouble(matchId: string, trouble: HostTrouble): void {
     const running = this.running;
     if (running?.role !== 'guest' || running.matchId !== matchId) return;
-    running.lastSavedAt = trouble.agoMs === null ? null : Date.now() - trouble.agoMs;
+    running.lastSavedAt = savedAtOf(trouble.agoMs);
     this.setTrouble(running, 'host', trouble.cause);
   }
 
@@ -3550,7 +3579,7 @@ export class Platform {
     const exit = this.hostExits.get(matchId);
     if (exit === undefined || this.evening?.role !== 'guest') return;
     const { cause, agoMs } = exit.trouble;
-    const lastSavedAt = agoMs === null ? null : Date.now() - agoMs;
+    const lastSavedAt = savedAtOf(agoMs);
     this.settleEvening(
       matchId,
       {
@@ -3773,8 +3802,8 @@ export class Platform {
     this.toastId += 1;
     const id = this.toastId;
     const toast: Toast = { id, kind, name, ...(save === undefined ? {} : { save }) };
-    this.toasts = [...this.toasts, toast].slice(-3);
-    if (LASTING_TOASTS.includes(kind)) return;
+    this.toasts = shownToasts([...this.toasts, toast]);
+    if (isLasting(toast)) return;
     setTimeout(() => {
       this.toasts = this.toasts.filter((item) => item.id !== id);
       this.publish();

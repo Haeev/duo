@@ -630,6 +630,23 @@ describe('HP: un faux partenaire ne gagne rien à insister', () => {
   });
 });
 
+describe('partenaire revenu sans sa clé, salon ouvert', () => {
+  it('l’hôte le perd de vue, puis la demande passe', async () => {
+    const pair = createPair();
+    await startPair(pair, 1000);
+    const { net, mac } = pair;
+    mac.liaison.setActive(true);
+    net.clock.advance(1000);
+    net.removeHost(PC);
+    await stopMachine(net, pair.pc);
+    const pc = createMachine(net, PC, PC_ID, 'Sacha');
+    await pc.liaison.start();
+    net.clock.advance(20_000);
+    expect(mac.liaison.pairing.view()).toBeNull();
+    advanceUntil(net, () => asked({ net, mac, pc }), 30_000);
+  });
+});
+
 describe('HP04, HQ03: la mémoire de la liaison ne se perd pas en silence', () => {
   async function folder(): Promise<string> {
     return path.join(await mkdtemp(path.join(os.tmpdir(), 'duo-liaison-')), 'reseau.json');
@@ -649,10 +666,43 @@ describe('HP04, HQ03: la mémoire de la liaison ne se perd pas en silence', () =
     await writeFile(file, '{ "format": 1, "pair');
     const again = createFileStore(file);
     expect(await again.load()).toEqual(memory);
-    expect(again.damaged?.()).toBe(false);
+    // La copie a une écriture de retard: le premier venu ne passe pas pour autant.
+    expect(again.damaged?.()).toBe(true);
     await again.save(memory);
     expect(await readFile(`${file}.abime`, 'utf8')).toBe('{ "format": 1, "pair');
     expect(JSON.parse(await readFile(`${file}.bak`, 'utf8'))).toMatchObject({ format: 1 });
+  });
+
+  it('venu de Duo 0.4, sans copie: le lancement en fait une', async () => {
+    const file = await folder();
+    const memory = await paired();
+    await mkdir(path.dirname(file), { recursive: true });
+    await writeFile(file, JSON.stringify({ format: 1, ...memory }));
+    const mac = createMachine(new SimNetwork(), MAC, MAC_ID, 'Camille', {
+      store: createFileStore(file),
+    });
+    await mac.liaison.start();
+    await writeFile(file, 'illisible');
+    expect(await createFileStore(file).load()).toEqual(memory);
+  });
+
+  it('tenu au lancement par un autre programme: ses clés ne sont ni perdues ni rangées', async () => {
+    const file = await folder();
+    const memory = await paired();
+    await mkdir(path.dirname(file), { recursive: true });
+    await writeFile(file, JSON.stringify({ format: 1, ...memory }));
+    let holding = true;
+    const read = (name: string): Promise<string> =>
+      holding && name === file
+        ? Promise.reject(Object.assign(new Error('EBUSY'), { code: 'EBUSY' }))
+        : readFile(name, 'utf8');
+    const store = createFileStore(file, { heldMs: 100, read });
+    expect(await store.load()).toEqual({ pairings: [], addresses: [] });
+    expect(store.damaged?.()).toBe(true);
+    await expect(store.save({ pairings: [], addresses: [] })).rejects.toThrow();
+    holding = false;
+    await store.save({ pairings: [], addresses: [] });
+    expect((await createFileStore(file).load()).pairings).toEqual(memory.pairings);
   });
 
   it('abîmé sans copie, ou des sauvegardes sans clé: le premier venu passe par le code', async () => {

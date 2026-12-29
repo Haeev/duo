@@ -6,7 +6,7 @@ import cielSvg from '../../../../../design/identite/b/ciel.svg?raw';
 import iconesSvg from '../../../../../design/identite/b/icones/icones.svg?raw';
 import logoUrl from '../../../../../design/identite/b/logo/logo.svg';
 import { PLAYER_APPEARANCES, PLAYER_COLORS, type PlayerColor } from '../../shared/players';
-import { LASTING_TOASTS } from '../../shared/ipc';
+import { isLasting } from '../../shared/ipc';
 import type { GameAction, Profile, Toast } from '../../shared/state';
 import { send } from '../bridge';
 import { MOUSE_NAMES, gameToastText, keyLabel, t, toastText } from '../textes';
@@ -286,17 +286,42 @@ export function ActionList({
   );
 }
 
-const lasting = (toast: Toast): boolean =>
-  !('game' in toast) && LASTING_TOASTS.includes(toast.kind);
+/** « J'ai compris »: l'avis s'en va, et le clavier revient où il était. */
+function Understood({ id }: { id: number }): JSX.Element {
+  const before = useRef<HTMLElement | null>(null);
+  const close = (): void => {
+    void send('toast:dismiss', { id });
+    const back = before.current?.isConnected === true ? before.current : null;
+    (back ?? document.querySelector<HTMLElement>('main button, nav button'))?.focus();
+  };
+  return (
+    <button
+      type="button"
+      class="lien"
+      data-testid="notification-compris"
+      onFocus={(event) => {
+        if (event.relatedTarget instanceof HTMLElement) before.current = event.relatedTarget;
+      }}
+      onKeyDown={(event) => {
+        if (event.key !== 'Escape') return;
+        event.stopPropagation();
+        close();
+      }}
+      onClick={close}
+    >
+      {t.rattachement.compris}
+    </button>
+  );
+}
 
 export function Toasts({ toasts }: { toasts: readonly Toast[] }): JSX.Element {
   return (
     <div class="notifications" aria-live="polite" role="status">
       {toasts.map((toast) => (
         <div
-          class={`notification${lasting(toast) ? ' notification-durable' : ''}`}
+          class={`notification${isLasting(toast) ? ' notification-durable' : ''}`}
           key={toast.id}
-          role={lasting(toast) ? 'alert' : undefined}
+          role={isLasting(toast) ? 'alert' : undefined}
           data-testid="notification"
         >
           <Icon
@@ -315,18 +340,7 @@ export function Toasts({ toasts }: { toasts: readonly Toast[] }): JSX.Element {
               ? gameToastText(toast.kind, toast.game, toast.version)
               : toastText(toast.kind, toast.name, toast.save)}
           </span>
-          {lasting(toast) && (
-            <button
-              type="button"
-              class="lien"
-              data-testid="notification-compris"
-              onClick={() => {
-                void send('toast:dismiss', { id: toast.id });
-              }}
-            >
-              {t.rattachement.compris}
-            </button>
-          )}
+          {isLasting(toast) && <Understood id={toast.id} />}
         </div>
       ))}
     </div>

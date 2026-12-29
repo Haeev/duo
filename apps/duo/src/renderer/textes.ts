@@ -228,7 +228,7 @@ export const t = {
     plusTard: 'Plus tard',
     different: fr`Ce n'est pas le même code`,
     attente: (name: string): string =>
-      fr`En attente ${de(name)}, qui doit répondre sur son écran. Tu peux fermer cette fenêtre : ton accord est gardé.`,
+      fr`En attente ${de(name)}, qui doit répondre sur son écran. Tu peux fermer cette fenêtre. Si la connexion se coupe avant, vous comparerez un nouveau code.`,
     fermer: 'Fermer',
     autreOui: (name: string): string => fr`${name} a dit que c'est le même code.`,
     rappel: (name: string): string =>
@@ -239,7 +239,7 @@ export const t = {
       fr`Vos deux ordinateurs sont reliés. Les parties faites avec un ordinateur d'avant restent sur celui-ci seulement : pour en continuer une avec ${name}, c'est à toi d'héberger.`,
     refuse: fr`Codes déclarés différents : les deux ordinateurs ne sont pas reliés. Rien n'a été envoyé ni effacé. Si c'était une erreur, l'accueil vous reproposera la comparaison dans une minute.`,
     parti: (name: string): string =>
-      fr`L'ordinateur ${de(name)} n'est plus visible. Rien n'a été envoyé. À son retour, Duo reprendra où vous en étiez.`,
+      fr`L'ordinateur ${de(name)} n'est plus visible. Rien n'a été envoyé. À son retour, vous comparerez au besoin un nouveau code.`,
     compris: fr`J'ai compris`,
   },
   presence: {

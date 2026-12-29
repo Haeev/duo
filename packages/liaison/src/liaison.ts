@@ -474,6 +474,12 @@ export function createLiaison(options: LiaisonOptions): Liaison {
       }
       started = true;
       memory = await store.load();
+      // Venue de Duo 0.4, ou réparée: elle n'a peut-être pas de copie de secours, et rien ne la
+      // réécrirait du côté qui est toujours appelé.
+      if (memory.pairings.length > 0)
+        await store.save(memory).catch((error: unknown) => {
+          log('memoire-non-ecrite', { error: String(error) });
+        });
       const problems: string[] = [];
       // Écoute TCP d'abord: c'est elle qui déclenche l'alerte du pare-feu de Windows (ADR 0008).
       await listenWithFallback(problems);
