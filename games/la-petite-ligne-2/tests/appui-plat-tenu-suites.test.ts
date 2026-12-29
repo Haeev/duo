@@ -212,7 +212,7 @@ describe('KK02, KK07: ce que l’écran montrait à l’instant', () => {
     enMain(sim, 'pain');
     wait(sim, 1);
     // L'écran de l'invité joue encore son geste: il ne nomme rien, mais date son appui.
-    act(sim, 0, { type: 'act', tick: sim.world.tick });
+    expect(raisons(act(sim, 0, { type: 'act', tick: sim.world.tick }))).toEqual(['late']);
     expect(reste(sim)).toBe(2);
   });
 });
