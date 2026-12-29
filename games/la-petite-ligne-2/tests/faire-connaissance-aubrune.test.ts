@@ -208,6 +208,8 @@ describe('faire connaissance', () => {
       'achille',
       'firmin',
       'firmin',
+      'honorine',
+      'ambroise',
       'jeanne',
     ]);
     round.forEach((villager, i) => {

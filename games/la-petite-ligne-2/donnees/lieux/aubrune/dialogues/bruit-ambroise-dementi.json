@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "id": "bruit-ambroise-dementi",
+  "villager": "ambroise",
+  "priority": 62,
+  "when": [
+    {
+      "type": "remembered",
+      "key": "aubrune.bruit.ambroise-dementi",
+      "equals": "ouvert"
+    },
+    {
+      "type": "not",
+      "condition": {
+        "type": "remembered",
+        "key": "aubrune.bruit.ambroise-dementi-dit"
+      }
+    }
+  ],
+  "once": null,
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "kind": "line",
+      "speaker": "ambroise",
+      "text": "Présent, non mâché. ... Alors, quatre heures douze, c'était le temps d'autre chose. Je vais devoir tout recompter.",
+      "emote": null,
+      "next": "dit"
+    },
+    "dit": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "remember",
+          "key": "aubrune.bruit.ambroise-dementi-dit",
+          "value": true,
+          "by": "duo"
+        }
+      ],
+      "next": null
+    }
+  }
+}
