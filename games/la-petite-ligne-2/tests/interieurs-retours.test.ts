@@ -228,8 +228,9 @@ describe('C. portes: visibles, visées, passées au seuil', () => {
       expect(bricks, id).toContain('passage');
       const volume = description.volumes.find((v) => v.id === door.object);
       expect(volume?.aimable, id).toBe(true);
-      // La seule sans porte de maison: la bouche du tunnel, qui a son modèle (seuil et bornes).
-      if (id === 'tunnel-bouche')
+      // Un passage qui nomme son meuble (`objet` du plan, une bouche de tunnel) montre un modèle
+      // livré; tous les autres ont la porte posée d'office au seuil.
+      if (door.object !== sillObjectId(id))
         expect(DECOR_MANIFEST.models[volume?.model ?? ''], id).toBeDefined();
       else expect(['door', 'mat', 'hatch'], id).toContain(volume?.shape);
     }
