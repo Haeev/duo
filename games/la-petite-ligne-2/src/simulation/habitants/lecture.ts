@@ -4,6 +4,7 @@
  */
 import type { PlayerIndex } from '../../donnees/schemas/communs';
 import { isOffstage, type VillagerLifeState } from '../../etat/habitants';
+import { isTrading } from '../commerces/prix';
 import { pickDialogue } from '../dialogues/conversation';
 import { closedByEvent } from '../monde/agenda';
 import { currentTarget } from '../quetes/lecture';
@@ -49,13 +50,15 @@ export function villagerView(look: Look, villager: string): VillagerView | null 
 
 /**
  * Commerce ouvert: son commerçant est à son poste sur une ligne de planning qui tient ce commerce.
- * Un commerçant sans planning suit les heures écrites du commerce. Un événement qui le ferme
+ * Un commerçant sans planning, ou un tronc, suit les heures écrites du commerce. Un événement qui le ferme
  * (`closes`) l'emporte.
  */
 export function isShopOpen(look: Look, shop: string): boolean {
   const place = look.content.places[look.world.common.place];
   const def = place?.shops[shop];
   if (place === undefined || def === undefined || closedByEvent(look, shop)) return false;
+  // Un tronc n'a personne à son poste: il suit ses heures et son histoire, comme l'achat.
+  if (def.unattended !== undefined) return isTrading(look, def);
   const keeper = place.villagers.find((v) => v.id === def.keeper);
   const state = look.world.places[look.world.common.place]?.villagers[def.keeper];
   if (keeper === undefined || state === undefined) return false;

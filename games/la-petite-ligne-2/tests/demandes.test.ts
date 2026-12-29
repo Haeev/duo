@@ -245,6 +245,34 @@ describe('une demande factice', () => {
     for (const other of others) expect(said(other.id), other.id).not.toMatch(words);
   });
 
+  it.each([
+    ['sans pomme', 0, "Ta moitié vient de m'apporter ce qu'il me fallait."],
+    [
+      'une pomme en poche',
+      1,
+      "Ta moitié vient de m'apporter ce qu'il me fallait. Ce que tu as en poche reste à toi.",
+    ],
+  ] as const)('le second, %s: « garde-le » ne se dit qu’à qui l’a (CG01)', (_, count, text) => {
+    const sim = simAt(onlyFake('colette'), 7, 4);
+    for (const p of [0, 1] as const) {
+      const apples = p === 0 ? 1 : count;
+      if (apples > 0) expect(addItem(sim.content, sim.world.players[p], 'pomme', 1)).toBe(0);
+      expect(startTalk(contextOf(sim), p, 'colette')).toBe(true);
+      for (let i = 0; i < 6 && talkView(sim.content, sim.world, p)?.options.length === 0; i++)
+        act(sim, p, { type: 'talk_next' });
+    }
+    act(sim, 0, { type: 'talk_choose', option: 'donner' });
+    act(sim, 1, { type: 'talk_choose', option: count === 0 ? 'plus-tard' : 'donner' });
+    expect(talkView(sim.content, sim.world, 1)?.text).toBe(text);
+  });
+
+  it('aucune réponse au second ne parle de ses poches à qui n’a rien (CG01)', () => {
+    const requests = content.places[AUBRUNE]?.requests;
+    const given = [requests?.settings.givenText, ...(requests?.list ?? []).map((r) => r.given)];
+    expect(given.filter((t) => t !== undefined).length).toBeGreaterThan(3);
+    for (const line of given) expect(line ?? '').not.toMatch(/ce que tu as|en poche|garde-le/i);
+  });
+
   it('une réponse propre à l’habitant remplace celle des réglages (BY06)', () => {
     const given = 'Ta moitié a été plus rapide que toi.';
     const place = onlyFake('colette', { given }).places[AUBRUNE];
@@ -258,15 +286,16 @@ describe('une demande factice', () => {
     expect(startTalk(contextOf(sim), 0, 'colette')).toBe(true);
     for (let i = 0; i < 6 && talkView(sim.content, sim.world, 0)?.options.length === 0; i++)
       act(sim, 0, { type: 'talk_next' });
-    // Le tirage du lendemain est passé: une autre demande, ou aucune.
+    // La nuit finit d'elle-même: l'horloge passe l'aube, le moteur tire le jour nouveau.
     const key = (field: string): string => requestKey(AUBRUNE, field);
-    sim.world.common.day += 1;
-    for (const [field, value] of [
-      [REQUESTS.facts.day, sim.world.common.day],
-      [REQUESTS.facts.today, REQUESTS.states.none],
-      [REQUESTS.facts.state, REQUESTS.states.none],
-    ] as const)
-      remember(contextOf(sim), key(field), value, 'duo');
+    const page = sim.world.players[0].talk?.node;
+    const { day } = sim.world.common;
+    sim.world.minutes = sim.content.settings.clock.dayStart + 1440 - 1;
+    for (let i = 0; i < 20 && sim.world.common.day === day; i++) wait(sim, 0.5);
+    expect(sim.world.common.day).toBe(day + 1);
+    wait(sim, 1.1);
+    expect(recall(sim.world, key(REQUESTS.facts.day))?.v).toBe(day + 1);
+    expect(sim.world.players[0].talk?.node).toBe(page);
     const money = sim.world.players[0].money;
     act(sim, 0, { type: 'talk_choose', option: 'donner' });
     expect(countItem(sim.world.players[0], 'pomme')).toBe(1);

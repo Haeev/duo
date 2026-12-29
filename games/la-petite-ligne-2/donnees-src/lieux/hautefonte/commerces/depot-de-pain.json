@@ -4,6 +4,7 @@
   "name": "Dépôt de pain d'Eustache",
   "unattended": {
     "label": "Tronc d'Eustache",
+    "principle": "Personne ne surveille : deux pains chacun, et ta monnaie dans le tronc.",
     "thanks": "Merci. Pense aux pigeons de la place.",
     "noMoney": "Il en manque. Le pain se garde, le crédit non."
   },
@@ -15,7 +16,8 @@
     {
       "item": "pain",
       "price": 140,
-      "dailyStock": 4
+      "dailyStock": 4,
+      "perPlayer": 2
     }
   ],
   "buys": []

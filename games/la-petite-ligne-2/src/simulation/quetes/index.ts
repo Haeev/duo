@@ -6,7 +6,7 @@ import type { PlayerIndex } from '../../donnees/schemas/communs';
 import type { Intent } from '../noyau/entrees';
 import type { GameSystem, SimContext } from '../noyau/systemes';
 import { playerFactKey, remember } from '../regles/memoire';
-import { noteWork } from './auteurs';
+import { forgetEatenDishes, noteWork } from './auteurs';
 import { HOOKS } from './crochets';
 import { payWaitingGifts } from './dons';
 import { checkQuests, trackQuest } from './moteur';
@@ -46,6 +46,7 @@ export const questSystem: GameSystem = {
     noteWork(sim);
     if (sim.world.tick % STORY.checkEveryTicks !== 0) return;
     checkQuests(sim, HOOKS);
+    forgetEatenDishes(sim);
     payWaitingGifts(sim);
   },
   intent: onIntent,

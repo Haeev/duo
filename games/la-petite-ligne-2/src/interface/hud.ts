@@ -24,8 +24,8 @@ import {
 } from './modeles';
 import { itemThumb } from './pictos';
 import { readingExtraMs, refusalTime, UI_TUNING } from './reglages';
-import { bannerSays, gameMenuUp, sceneTitleUp } from './haut-de-lecran';
-import { decisionTitle } from './rappel-decision';
+import { gameMenuUp, sceneTitleUp } from './haut-de-lecran';
+import { decisionPending } from './rappel-decision';
 import { noticeTime } from './temps-avis';
 import { createSpokenZone } from './zone-dite';
 import { fill, TEXTS } from './textes';
@@ -143,7 +143,12 @@ export function createHud(
   const purse = el('div', { class: 'purse' }, [el('span', { class: 'coin' }), amount]);
   const gain = el('span', { class: 'purse__gain', 'aria-hidden': 'true' });
   // Lisible, mais pas une zone d'annonce: l'heure change toutes les deux secondes.
-  const clock = el('div', { class: 'hud-clock' }, [dial, el('div', {}, [day, time]), purse, gain]);
+  const clock = el('div', { class: 'hud-clock', role: 'group' }, [
+    dial,
+    el('div', {}, [day, time]),
+    purse,
+    gain,
+  ]);
 
   // Besoins.
   const needs = el('div', { class: 'needs' });
@@ -169,6 +174,8 @@ export function createHud(
   const secondKey = el('span', { class: 'key' });
   const secondVerb = el('span', { class: 'prompt__verb' });
   const promptSaid = createSpokenZone('bulle-dite');
+  const purseSaid = createSpokenZone('bourse-dite');
+  const glanceSaid = createSpokenZone('coup-d-oeil-dit');
   const prompt = el('div', { class: 'prompt', 'aria-hidden': 'true' }, [
     promptKey,
     promptVerb,
@@ -217,6 +224,8 @@ export function createHud(
     toolbar,
     prompt,
     promptSaid.node,
+    purseSaid.node,
+    glanceSaid.node,
     notice,
     noticeSaid.node,
     glanceLayer,
@@ -234,6 +243,8 @@ export function createHud(
   /** Sujet de l'avis ordinaire à l'écran, `null`: aucun. */
   let plainKey: string | null = null;
   let gainUntil = -1;
+  let gainAt = -Infinity;
+  let purseVoice = { amount: '', since: -Infinity };
   /** File des avis qui attendent; `turn`: celui qui a la place; `turnDrawn`: il est écrit. */
   const queued: QueuedNotice[] = [];
   let turn: QueuedNotice | null = null;
@@ -246,7 +257,11 @@ export function createHud(
   let seenAt = -1;
   let noticeDrawn = '';
   /** L'avis à dire: son texte, depuis quand, et la dernière fois qu'on a regardé s'il se voit. */
-  let promptVoice = { text: '', since: 0 };
+  let promptVoice = { invite: '', why: '', refusals: 0, since: -Infinity };
+  /** Ce que la bulle a déjà dit. */
+  let promptTold = { invite: '', why: '' };
+  /** Refus reçus: le même, deux fois, s'entend deux fois. */
+  let refusals = 0;
   let voice = { text: '', since: 0, at: -Infinity };
   let lastNow: number | null = null;
 
@@ -320,29 +335,50 @@ export function createHud(
   }
 
   /**
-   * La bulle d'action, dite quand la cible tient depuis un instant: « Espace : Parler ». En marchant,
-   * les cibles frôlées ne se disent pas.
+   * La bulle d'action, dite quand elle se voit et que la cible tient depuis un instant: « Espace :
+   * Parler, Colette ». En marchant, les cibles frôlées ne se disent pas. Un refus dit d'abord sa
+   * raison, et l'invite déjà dite ne se répète pas; le même refus une seconde fois s'entend.
    */
-  function speakPrompt(now: number): void {
+  function speakPrompt(now: number, target: string | undefined): void {
     const parts = [
       [promptKey, promptVerb],
       [secondKey, secondVerb],
     ] as const;
-    const said = parts
+    const invite = parts
       .filter(([, verb]) => !verb.hidden && verb.textContent !== '')
-      .map(([key, verb]) => `${key.textContent}\u00a0: ${verb.textContent}`);
-    if (!promptWhy.hidden) said.push(promptWhy.textContent);
-    const text = prompt.hidden ? '' : said.join('. ');
-    if (text !== promptVoice.text) promptVoice = { text, since: now };
-    if (text === '') promptSaid.say('');
-    else if (now - promptVoice.since >= UI_TUNING.promptSayMs) promptSaid.say(text);
+      .map(([key, verb]) => `${key.textContent}\u00a0: ${verb.textContent}`)
+      .map((text, i) => (i === 0 && target !== undefined ? `${text}, ${target}` : text))
+      .join('. ');
+    const why = promptWhy.hidden ? '' : promptWhy.textContent;
+    if (prompt.hidden) {
+      promptVoice = { invite: '', why: '', refusals, since: now };
+      promptTold = { invite: '', why: '' };
+      promptSaid.say('');
+      return;
+    }
+    const again = refusals !== promptVoice.refusals;
+    if (again || invite !== promptVoice.invite || why !== promptVoice.why) {
+      promptVoice = { invite, why, refusals, since: now };
+      if (again) {
+        promptTold.why = '';
+        promptSaid.say('');
+      }
+    }
+    if (invite === promptTold.invite && why === promptTold.why) return;
+    if (now - promptVoice.since < UI_TUNING.promptSayMs) return;
+    if (gameMenuUp(root) || !isSeen(prompt, root)) return;
+    const reason = why === '' || /[.!?…]$/u.test(why) ? why : `${why}.`;
+    if (invite !== promptTold.invite) promptSaid.say(`${reason} ${invite}`.trim());
+    else if (why !== '') promptSaid.say(reason);
+    promptTold = { invite, why };
   }
 
   /**
    * La voix part avec l'image: l'avis se dit quand il se voit (fenêtre devant, rien par-dessus, menu
-   * d'Échap fermé), une fois. Un avis de décision laisse la parole au rappel qui dit la même chose.
+   * d'Échap fermé), une fois. L'avis d'une décision ouverte se tait: le rappel, qui le suit, la dit
+   * en entier.
    */
-  function speak(now: number): void {
+  function speak(now: number, world: ReadonlyWorld, local: PlayerIndex): void {
     const text = noticeWas ? noticeText.textContent : '';
     if (text !== voice.text) {
       voice = { text, since: now, at: -Infinity };
@@ -352,9 +388,9 @@ export function createHud(
     voice.at = now;
     const key = now < noticeUntil ? plainKey : (turn?.key ?? null);
     if (key?.startsWith(DECISION_KEY) === true) {
-      // Le rappel se relit quelques fois par seconde: le temps qu'il paraisse, ou s'en aille.
+      // Chez l'invité, l'événement précède l'état: on attend de savoir si la décision reste ouverte.
       if (now - voice.since <= UI_TUNING.reminderReadMs) return;
-      if (bannerSays(root, decisionTitle(content, key.slice(DECISION_KEY.length)))) return;
+      if (decisionPending(world, content, local, key.slice(DECISION_KEY.length))) return;
     }
     if (isSeen(notice, root) && !gameMenuUp(root)) noticeSaid.say(text);
   }
@@ -370,7 +406,7 @@ export function createHud(
         seenAt = now;
         seen = isSeen(notice, root);
       }
-      if (seen && turn.left !== null) turn.left -= elapsed;
+      if (seen && !gameMenuUp(root) && turn.left !== null) turn.left -= elapsed;
       if (turn.left !== null && turn.left <= 0) turn = null;
     }
     if (turn === null) {
@@ -453,6 +489,11 @@ export function createHud(
         `${fill(TEXTS.clock.label, { n: world.common.day, heure: c.time, montant: c.money })} ${TEXTS.clock.weather[weather]}.`,
       );
       show(gain, now < gainUntil);
+      // Le montant suit l'état, un instant après l'événement chez l'invité: dit une fois posé.
+      if (c.money !== purseVoice.amount) purseVoice = { amount: c.money, since: now };
+      if (now >= gainUntil) purseSaid.say('');
+      else if (now - Math.max(purseVoice.since, gainAt) >= UI_TUNING.promptSayMs)
+        purseSaid.say(fill(TEXTS.clock.purse, { gain: gain.textContent, montant: c.money }));
       if (now < gainUntil) {
         // Fondu d'entrée mené ici, sans animation CSS: animée par le navigateur, la pastille
         // ouvrait un trou dans le canevas 3D sous la boutique (rendu logiciel, banc des briques).
@@ -536,7 +577,7 @@ export function createHud(
         }
       }
 
-      speakPrompt(now);
+      speakPrompt(now, f.prompt?.kind === 'act' ? f.prompt.target : undefined);
 
       // Petite demande du jour: une bulle sur l'habitant, tant qu'elle est ouverte et à portée de vue.
       const asked = menu ? null : openRequest(content, world);
@@ -555,7 +596,15 @@ export function createHud(
       if (asked !== null && bubbleAt !== null) {
         const name = content.items[asked.request.item]?.name ?? asked.request.item;
         setText(requestBubble, fill(TEXTS.request.bubble, { n: asked.request.count, objet: name }));
-        requestSaid.say(requestBubble.textContent);
+        requestSaid.say(
+          fill(TEXTS.request.said, {
+            nom:
+              content.places[world.common.place]?.villagers.find((v) => v.id === asked.villager)
+                ?.name ?? '',
+            n: asked.request.count,
+            objet: name,
+          }),
+        );
         // Visé de près, l'habitant porte aussi la bulle d'action (« Parler »): la demande monte
         // au-dessus d'elle au lieu de la chevaucher.
         const top = requestBubbleBottom(
@@ -571,13 +620,19 @@ export function createHud(
 
       const elapsed = Math.max(0, now - (lastNow ?? now));
       lastNow = now;
+      // Le titre d'une scène passe devant: l'avis ordinaire attend aussi, sans vieillir. Sous le menu
+      // d'Échap, il reste à côté, mais on lit le menu: son temps s'arrête.
+      const titled = sceneTitleUp(root);
+      const paused = gameMenuUp(root);
+      if ((titled || paused) && now - elapsed < noticeUntil) noticeUntil += elapsed;
       const plain = now < noticeUntil;
       if (menu) cutShort();
-      noticeWas = !menu && (plain || runQueue(now, elapsed, reading(world, local)));
+      noticeWas = !menu && (plain ? !titled : runQueue(now, elapsed, reading(world, local)));
       noticeTime.ms += elapsed;
       noticeTime.current = turn?.text ?? null;
+      noticeTime.waiting = turn !== null || queued.length > 0;
       show(notice, noticeWas);
-      speak(now);
+      speak(now, world, local);
       // Pendant la coupure entre deux avis, l'annonce posée dessous ne remonte pas.
       const bottom = noticeWas
         ? notice.offsetTop + notice.offsetHeight
@@ -588,6 +643,7 @@ export function createHud(
       noticeBottom = bottom;
 
       show(glanceLayer, glancing && !menu);
+      if (!glancing || menu) glanceSaid.say('');
       if (glancing) {
         const other = world.players[local === 0 ? 1 : 0];
         const away = f.otherAway ?? null;
@@ -629,6 +685,18 @@ export function createHud(
             quest.style.top = `${Math.round(h / 2 - Math.cos(qDir.angle) * (h / 2 - 70))}px`;
           }
         }
+        // Dit une fois en s'ouvrant: l'autre joueur, l'objectif, les besoins; les mètres défilent ensuite.
+        if (!menu && glanceSaid.node.textContent === '')
+          glanceSaid.say(
+            [
+              label?.textContent ?? '',
+              target?.label ?? '',
+              ...medallions.map((node) => node.getAttribute('aria-label') ?? ''),
+            ]
+              .filter((part) => part !== '')
+              .map((part) => `${part}.`)
+              .join(' '),
+          );
         const bar = timer.firstElementChild;
         if (bar instanceof HTMLElement)
           bar.style.transform = `scaleX(${glance.left(now).toFixed(3)})`;
@@ -639,6 +707,7 @@ export function createHud(
     },
     refusal(now, text) {
       refusalText = text;
+      refusals += 1;
       refusalUntil = now + refusalTime(text.length);
     },
     blink(now) {
@@ -676,6 +745,8 @@ export function createHud(
     money(now, text) {
       setText(gain, text);
       gainUntil = now + UI_TUNING.moneyFloatMs;
+      gainAt = now;
+      purseSaid.say('');
       // Relance l'animation de la pièce qui saute.
       purse.classList.remove('purse--bump');
       purse.getBoundingClientRect();
@@ -691,6 +762,8 @@ export function createHud(
       toolbar.remove();
       prompt.remove();
       promptSaid.node.remove();
+      purseSaid.node.remove();
+      glanceSaid.node.remove();
       notice.remove();
       noticeSaid.node.remove();
       glanceLayer.remove();
