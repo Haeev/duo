@@ -15,6 +15,7 @@ import {
   piecesOnSale,
   rotatingToday,
   sellsToday,
+  shareLeft,
   shopDef,
   stockLeft,
 } from '../../simulation/commerces/prix';
@@ -66,6 +67,8 @@ export interface ShopDetail {
   readonly hunger: number | null;
   readonly quantity: number;
   readonly max: number;
+  /** Rien de possible (`quantity` 0): la raison, celle que donnerait la simulation; sinon `null`. */
+  readonly blocked: string | null;
   readonly total: number;
   /** Paiement possible avec le coffre commun, et part qu'il paierait. */
   readonly chest: 'never' | 'optional' | 'always';
@@ -278,6 +281,8 @@ export function shopModel(
       hunger: null,
       quantity,
       max: quantity,
+      blocked:
+        tile.state === 'owned' ? 'already-owned' : quantity === 0 ? 'not-enough-money' : null,
       total: tile.unit ?? 0,
       chest: 'never',
       chestPart: 0,
@@ -298,14 +303,23 @@ export function shopModel(
     const useChest = chest === 'always' || (chest === 'optional' && ui.chest);
     const unit = tile.unit ?? 0;
     let max = 0;
+    // Un étal qui n'a plus rien le dit d'abord, puis l'argent, puis la part, puis les poches.
+    let blocked =
+      tile.state === 'refused'
+        ? 'not-wanted'
+        : tile.state === 'out-of-stock'
+          ? 'out-of-stock'
+          : tab === 'sell'
+            ? 'shop-cap-reached'
+            : 'not-enough-money';
     if (tile.state !== 'refused' && unit > 0) {
       if (tab === 'buy') {
         const wallet = world.players[me].money + (useChest ? world.common.chest : 0);
-        max = Math.min(
-          tile.stock ?? SHOP_TUNING.maxCount,
-          room(content, world, me, tile.item),
-          Math.floor(wallet / unit),
-        );
+        const free = room(content, world, me, tile.item);
+        const share = line === undefined ? 0 : shareLeft({ content, world }, shop, line, me);
+        if (tile.state === 'ok' && share <= 0) blocked = 'share-taken';
+        else if (tile.state === 'ok' && free <= 0) blocked = 'pockets-full';
+        max = Math.min(tile.stock ?? SHOP_TUNING.maxCount, free, share, Math.floor(wallet / unit));
       } else {
         const cap = capLeft({ content, world }, shop);
         max = Math.min(tile.owned, Number.isFinite(cap) ? Math.floor(cap / unit) : tile.owned);
@@ -319,6 +333,7 @@ export function shopModel(
       hunger: content.items[tile.item]?.food?.hunger ?? null,
       quantity,
       max,
+      blocked: quantity === 0 ? blocked : null,
       total,
       chest,
       chestPart: useChest ? Math.min(world.common.chest, total) : 0,

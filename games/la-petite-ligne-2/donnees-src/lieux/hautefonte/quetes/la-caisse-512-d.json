@@ -114,7 +114,7 @@
         {
           "id": "inventaire",
           "objective": "Trouvez une raison de garder la cote 17: un pupitre au bureau 511, l'autre au 503, et vos deux voix.",
-          "doneText": "La cote 17 est gardée: seul relevé du train de 5 h 12.",
+          "doneText": "La cote 17 est gardée : seul relevé du 5 h 12.",
           "target": {
             "point": "couloir-511"
           },

@@ -73,8 +73,8 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
   ]);
   /** Options d'un choix (`choose`), chacune avec sa touche; ce qu'une erreur montre à ce joueur. */
   const choices = el('ol', { class: 'scene-choices' });
-  const note = el('p', { class: 'scene-card__note', role: 'status', 'aria-live': 'polite' });
-  const message = el('p', { class: 'scene-card__msg', role: 'status', 'aria-live': 'polite' });
+  const note = el('p', { class: 'scene-card__note' });
+  const message = el('p', { class: 'scene-card__msg' });
   const card = el('section', { class: 'scene-card', 'aria-label': T.label }, [
     role,
     hint,
@@ -93,8 +93,9 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
   layer.hidden = true;
   const missed = el('p', { class: 'scene-missed', 'aria-hidden': 'true' });
   const missedSaid = createSpokenZone('scene-manquee-dite');
+  const cardSaid = createSpokenZone('consigne-dite');
   missed.hidden = true;
-  root.append(layer, missed, missedSaid.node);
+  root.append(layer, missed, missedSaid.node, cardSaid.node);
 
   let nodes: RowNodes[] = [];
   let signature = '';
@@ -283,6 +284,35 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
     const showMessage = now < messageUntil && !ensemble;
     message.hidden = !showMessage;
     if (!showMessage && message.textContent !== '') message.textContent = '';
+    // Sous le carnet ou une conversation, rien de neuf ne se dit: au retour.
+    if (busy()) return;
+    cardSaid.say(ensemble ? T.togetherNow : showMessage ? message.textContent : cardText(m));
+  }
+
+  /** La consigne de ce joueur, pour un lecteur d'écran: son rôle, quoi faire, avec quelle touche. */
+  function cardText(m: SceneCardModel): string {
+    const row = m.rows.find((r) => r.who === 'me');
+    const gesture = row?.gesture ?? null;
+    const does =
+      gesture === null
+        ? ''
+        : gesture.type === 'hold'
+          ? `${keyLabel('Space')}\u00a0: ${T.verb.hold}`
+          : gesture.type === 'press'
+            ? `${keyLabel('Space')}\u00a0: ${T.verb.press}`
+            : gesture.type === 'stand'
+              ? T.verb.stand
+              : T.verb.choose;
+    return [
+      m.roleName === null ? '' : fill(T.role, { role: m.roleName }),
+      row?.text ?? '',
+      does,
+      ...(gesture?.options ?? []).map((o, i) => `${keyLabel(`Digit${String(i + 1)}`)}\u00a0: ${o}`),
+      m.note ?? '',
+    ]
+      .filter((part) => part !== '')
+      .map((part) => (/[.!?…»]$/u.test(part) ? part : `${part}.`))
+      .join(' ');
   }
 
   function placePin(m: SceneCardModel, forcedDone: boolean): void {
@@ -346,6 +376,7 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
         if (visible) {
           visible = false;
           layer.hidden = true;
+          cardSaid.say('');
           frozen = null;
           signature = '';
           beatKey = '';
@@ -445,6 +476,7 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
         // La même erreur deux fois récrit le même état: c'est l'événement qui la montre.
         note.dataset.flash = note.dataset.flash === 'a' ? 'b' : 'a';
         const mine = event.player === me;
+        cardSaid.say('');
         message.textContent = fill(mine ? T.events.wrongMe : T.events.wrongOther, { nom: name });
         message.hidden = false;
         messageUntil = now + HISTOIRE_SETTINGS.gestureMessageMs;
@@ -472,6 +504,7 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
       layer.remove();
       missed.remove();
       missedSaid.node.remove();
+      cardSaid.node.remove();
     },
   };
 }

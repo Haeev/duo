@@ -62,6 +62,9 @@ describe('décors livrés', () => {
       // Arrivé le 2026-12-05 (commit 04bd6634): les obstacles des verrous d'histoire, fermés et
       // levés. Seul fichier de plus; aucun n'est parti.
       'aubrune-verrous.glb',
+      // Arrivé le 2026-12-29: les repères de fouille communs aux deux lieux (point à fouiller et
+      // creux déjà fouillé), sortis d'`aubrune-recoltes.glb`, chaîne `assets-src/decors/reperes-communs/`.
+      'commun-reperes.glb',
       // Arrivé le 2026-12-29: treuils et lanterne du chantier de l'ouest, boîte à livres, chaîne
       // `assets-src/decors/chantier-ville/`.
       'ville-chantier.glb',
