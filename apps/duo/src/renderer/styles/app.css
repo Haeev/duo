@@ -1220,6 +1220,12 @@ html[data-motion='reduced'] *::after {
   align-self: flex-start;
 }
 
+.ecart-horloge {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
 .carte.ligne-actions {
   flex-direction: row;
   justify-content: space-between;

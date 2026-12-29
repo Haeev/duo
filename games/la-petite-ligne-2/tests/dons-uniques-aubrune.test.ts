@@ -70,7 +70,10 @@ describe('dons d’Odette', () => {
         for (const p of order) act(sim, p, { type: 'talk_choose', option });
         expect(held(sim, item)).toBe(count);
         // Le second a une réponse (BP03), et n'est pas laissé devant une page morte.
-        expect(sim.world.players[order[1]].talk?.node).toBe(DIALOGUES.alreadyDone.node);
+        // Au souper, Odette dit où est son bol: elle a sa propre réplique.
+        expect(sim.world.players[order[1]].talk?.node).toBe(
+          step === 'souper' ? 'deja' : DIALOGUES.alreadyDone.node,
+        );
         act(sim, order[1], { type: 'talk_next' });
         expect(sim.world.players[order[1]].talk).toBeNull();
       });

@@ -8,6 +8,7 @@ import { durationRange, fr, t } from '../textes';
 import { ActionList, Chip, Dialog, Icon, PlayerCard, Sky, useCountdown } from '../ui/components';
 import { useEscape, useInitialFocus } from '../ui/keyboard';
 import { FullHistoryDialog, HistoryBlock } from './history-block';
+import { ClockGap } from './clock-gap';
 import {
   CopiesDialog,
   NewGameDialog,
@@ -251,6 +252,7 @@ export function Salon({
             {selfCard}
             {peerCard}
           </div>
+          <ClockGap state={state} />
           {salon.peerSeat === 'waiting' && (
             <p class="texte-second" data-testid="salon-attente">
               {peer === null ? t.salon.attenteSansNom : t.salon.attente(peerName)}

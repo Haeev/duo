@@ -62,6 +62,8 @@ export interface LiaisonOptions {
   readonly profile: LiaisonProfile;
   readonly games?: readonly InstalledGame[];
   readonly setup?: 'done' | 'in-progress';
+  /** La mémoire, illisible deux lancements de suite, a été gardée à part et refaite. */
+  readonly onMemoryRemade?: () => void;
   /** Ce Duo a déjà des données d'un duo (sauvegardes): sans clé connue, la suite demande un code. */
   readonly partnerExpected?: () => boolean;
   /** Clés des duos et adresses retenues (`createFileStore(<userData>/reseau.json)` en production). */
@@ -168,6 +170,8 @@ export interface Liaison {
   quality(): LinkQuality | null;
   /** Heure de session (horloge de l'hôte), en millisecondes. */
   sessionTime(): number;
+  /** Écrit la mémoire en attente (clé neuve): à demander avant tout le reste quand Duo se ferme. */
+  saveMemory(): Promise<void>;
   /** Horloge locale du module (`performance.now()` en production). */
   now(): number;
   interfaces(): readonly RetainedInterface[];
@@ -261,6 +265,7 @@ export function createLiaison(options: LiaisonOptions): Liaison {
         () => {
           unwritten = false;
           retries = 0;
+          if (store.remade?.() === true) options.onMemoryRemade?.();
         },
         (error: unknown) => {
           if (!unwritten) log('memoire-non-ecrite', { error: String(error) });
@@ -583,6 +588,10 @@ export function createLiaison(options: LiaisonOptions): Liaison {
       await Promise.race([settled, new Promise((resolve) => setTimeout(resolve, STOP_WRITE_MS))]);
       log('arrete', {});
     },
+    saveMemory: async () => {
+      if (unwritten && writing === 0) persist();
+      await written;
+    },
     on: (event, listener) => events.on(event, listener),
     partner: () => partnerState,
     session: () => session.view(),
@@ -609,6 +618,7 @@ export function createLiaison(options: LiaisonOptions): Liaison {
     setActive: (active, playing = false) => {
       externalPlaying = playing;
       session.setExternalActive(active);
+      if (!playing) links.matchOver();
     },
     updateProfile: (next) => {
       profile = next;

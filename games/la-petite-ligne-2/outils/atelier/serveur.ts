@@ -17,7 +17,7 @@
  *
  * Lancé par Node tel quel (types effacés): ses imports relatifs portent l'extension `.ts`.
  */
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import {
   createServer as createHttpServer,
   type IncomingMessage,
@@ -36,6 +36,7 @@ import type {
 } from '../../src/atelier/types';
 import { etatDuPaquet } from '../lieu/entiers.ts';
 import { STUDIO_MODULE } from '../lots-lieux.ts';
+import { brancheDe, garderAttente, lireAttente, nommer } from './attente.ts';
 import { chargerControle, type ControleCoherence } from './controle.ts';
 import { rouvrir } from './memoire.ts';
 import { enregistrerOperations, type ResultatEnregistrement } from './enregistrement.ts';
@@ -176,12 +177,6 @@ function pageMessage(error: unknown): string {
   return first.replace(/^page\.evaluate: /, '').replace(/^(AtelierError|Error): /, '');
 }
 
-/** Des opérations en quelques mots: leur geste et leur meuble. */
-function namesOf(operations: readonly SourceOperation[]): string {
-  const names = operations.map((op) => `${op.op} ${op.op === 'poser' ? op.objet.id : op.id}`);
-  return `${names.slice(0, 8).join(', ')}${names.length > 8 ? '...' : ''}`;
-}
-
 export class Session {
   private vite: ViteDevServer | null = null;
   private browser: Browser | null = null;
@@ -208,8 +203,10 @@ export class Session {
   private queue: Promise<unknown> = Promise.resolve();
   /** Où garder les opérations en attente d'une session à la suivante, `null`: nulle part. */
   private readonly memory: string | null;
-  constructor(memory: string | null = null) {
+  private readonly branch: () => string;
+  constructor(memory: string | null = null, branch: () => string = () => brancheDe(PACKAGE)) {
     this.memory = memory;
+    this.branch = branch;
   }
 
   calls = 0;
@@ -278,17 +275,19 @@ export class Session {
 
   /** Les opérations qu'une session d'avant avait en attente: reprises, et dites. */
   private recall(): void {
-    if (this.memory === null || !existsSync(this.memory)) return;
-    try {
-      const kept: unknown = JSON.parse(readFileSync(this.memory, 'utf8'));
-      if (!Array.isArray(kept) || kept.length === 0) return;
-      this.operations = kept as SourceOperation[];
-    } catch {
-      this.news.push(`opérations en attente illisibles (${this.memory}): oubliées`);
-      return;
-    }
+    if (this.memory === null) return;
+    const { attente, illisible } = lireAttente(this.memory);
+    if (illisible !== null)
+      this.news.push(`opérations en attente illisibles, mises de côté dans ${illisible}`);
+    if (attente === null || attente.operations.length === 0) return;
+    this.operations = attente.operations;
+    const ici = this.branch();
     this.news.push(
-      `${String(this.operations.length)} opération(s) en attente reprise(s) de la session d'avant: ${namesOf(this.operations)}; « pnpm atelier abandonner » pour les oublier`,
+      `${String(attente.operations.length)} opération(s) en attente reprise(s) de la session d'avant: ${nommer(attente.operations)}; ${
+        attente.branche === ici
+          ? `branche ${ici}`
+          : `ATTENTION, faites sur la branche ${attente.branche}, tu es sur ${ici}`
+      }; « pnpm atelier abandonner » pour les oublier`,
     );
   }
 
@@ -296,11 +295,12 @@ export class Session {
   private keep(operations: readonly SourceOperation[]): void {
     this.operations = operations;
     if (this.memory === null) return;
-    if (operations.length === 0) rmSync(this.memory, { force: true });
-    else {
-      mkdirSync(path.dirname(this.memory), { recursive: true });
-      writeFileSync(this.memory, JSON.stringify(operations));
-    }
+    // La commande, elle, est faite: un fichier tenu (Windows) ne la fait pas passer pour ratée.
+    const failure = garderAttente(this.memory, { branche: this.branch(), operations });
+    if (failure !== null)
+      this.news.push(
+        `c'est fait, mais les opérations en attente n'ont pas pu être gardées pour la prochaine session (${failure})`,
+      );
   }
 
   /** Ouvre (ou rouvre) la page et lui rend sa mémoire: opérations, espace ouvert, témoins. */
@@ -335,18 +335,28 @@ export class Session {
     this.refused = null;
     if (kept.operations.length > 0) {
       // Des opérations qui ne tiennent plus sur les données relues (enregistrées par la page à la
-      // main, retouchées sur le disque) sont oubliées plutôt que de bloquer la session, et on le dit.
-      const failure = await page
+      // main, retouchées sur le disque) tombent, une par une, plutôt que de bloquer la session.
+      const { lost, all } = await page
         .evaluate((list) => window.atelierPilote?.rejouer(list), kept.operations)
         .then(
-          () => null,
-          (error: unknown) => pageMessage(error),
+          (done) => ({ lost: done?.oubliees ?? [], all: false }),
+          (error: unknown) => ({
+            lost: [`${nommer(kept.operations)} (${pageMessage(error)})`],
+            all: true,
+          }),
         );
-      if (failure !== null)
+      const left = all
+        ? []
+        : lost.length === 0
+          ? kept.operations
+          : await page.evaluate(() => [...(window.atelier?.operations() ?? [])]);
+      if (lost.length > 0)
         this.news.push(
-          `${String(kept.operations.length)} opération(s) en attente oubliée(s), elles ne tiennent plus sur les données relues: ${namesOf(kept.operations)} (${failure}); à refaire`,
+          `${String(kept.operations.length - left.length)} opération(s) en attente oubliée(s), elles ne tiennent plus sur les données relues: ${lost.join(', ')}; à refaire${
+            left.length === 0 ? '' : `. ${String(left.length)} opération(s) restent en attente`
+          }`,
         );
-      this.keep(failure === null ? kept.operations : []);
+      this.keep(left);
     }
     this.refused = await rouvrir(
       {

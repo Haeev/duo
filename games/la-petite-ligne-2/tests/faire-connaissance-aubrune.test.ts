@@ -8,7 +8,7 @@ import { worldSources } from '../src/interface/carnet/lectures';
 import { hasSomethingFor } from '../src/simulation/habitants/lecture';
 import { toldLines, toldStories } from '../src/simulation/quetes/recits';
 import { glanceTarget, journal } from '../src/simulation/quetes/lecture';
-import { startTalk } from '../src/simulation/dialogues/conversation';
+import { pickDialogue, startTalk } from '../src/simulation/dialogues/conversation';
 import { idleInput } from '../src/simulation/noyau/entrees';
 import { countHeld } from '../src/simulation/regles/conditions';
 import { removeAccepted } from '../src/simulation/regles/belle-qualite';
@@ -573,6 +573,35 @@ describe('faire connaissance', () => {
     expect(seen(sim, 'bruit-jeanne-versions', 'le-bruit', 'jeanne')).toEqual([
       [expect.stringMatching(/c'est à ta moitié de la raconter/), false],
       [expect.stringMatching(/à qui l'a entendue/), true],
+    ]);
+  });
+
+  it('qui a déjà sa moitié: ni bulle ni repère sur Honorine, avec tous ses dialogues (BP04)', () => {
+    const sim = atHonorine();
+    for (const p of [0, 1] as const) act(sim, p, { type: 'quest_track', quest: QUEST });
+    // Les autres visites sont faites: le repère ne peut mener que chez Honorine.
+    const state = sim.world.progress.quests[QUEST];
+    const visits = content.places.aubrune?.quests[QUEST]?.chapters[0]?.steps.map((s) => s.id) ?? [];
+    if (state === undefined) throw new Error(QUEST);
+    Object.assign(state, {
+      step: 'honorine',
+      passed: visits
+        .slice(0, visits.length)
+        .filter((id) => VISITS.includes(id) && id !== 'honorine'),
+    });
+    const at = (p: PlayerIndex) => [
+      hasSomethingFor(sim, 'honorine', p),
+      glanceTarget(sim.world, sim.content, p)?.target.id === 'honorine',
+    ];
+    expect([at(0), at(1)]).toEqual([
+      [true, true],
+      [true, true],
+    ]);
+    talk(sim, 0, 'honorine');
+    expect(pickDialogue(sim, 0, 'honorine')?.id).toBe('honorine-attend');
+    expect([at(0), at(1)]).toEqual([
+      [false, false],
+      [true, true],
     ]);
   });
 

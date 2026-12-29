@@ -12,6 +12,7 @@
   ],
   "emote": "question",
   "thanks": "Parfait ! La première cuillère est pour toi. La souris attendra le prochain panier, elle a déjà trop mangé.",
+  "given": "Ta moitié est passée avant toi, et la compote cuit déjà. Ce que tu as en poche, croque-le en chemin.",
   "reward": {
     "money": 300,
     "items": [],

@@ -25,6 +25,14 @@
         "point": "pv",
         "who": "both",
         "radius": 6
+      },
+      {
+        "type": "not",
+        "condition": {
+          "type": "event_is",
+          "events": ["nuit-des-lumignons"],
+          "when": "today"
+        }
       }
     ],
     "repeat": "once"

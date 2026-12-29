@@ -115,6 +115,19 @@
         {
           "id": "guet",
           "objective": "Cette nuit, de 22 h à 1 h, à deux sur le parvis: la Fêlée sonne toute seule, et Marthe veut un constat.",
+          "objectives": [
+            {
+              "when": [
+                {
+                  "type": "event_is",
+                  "events": ["nuit-des-lumignons"],
+                  "when": "today"
+                }
+              ],
+              "text": "C'est la fête: la Fêlée attendra que le parvis soit vide. Revenez demain soir, dès 22 h."
+            }
+          ],
+          "doneText": "La Fêlée a sonné trois coups dans la nuit.",
           "target": {
             "point": "pv"
           },

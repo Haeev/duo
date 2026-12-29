@@ -15,7 +15,8 @@ import { visit } from './aides-visite';
 import { playPair, rodInHand } from './aides-peche-a-deux';
 import { countItem } from '../src/simulation/sac/inventaire';
 import { shadowsNow, spotById } from '../src/simulation/peche/lecture';
-import { objectiveText } from '../src/simulation/quetes/lecture';
+import { eventsOn } from '../src/simulation/monde/agenda';
+import { journal, objectiveText } from '../src/simulation/quetes/lecture';
 import { newSim } from './aides';
 
 type Json = Record<string, unknown>;
@@ -642,6 +643,39 @@ describe('écriture des suites secondaires d’Aubrune', () => {
     expect(sim.world.progress.quests[Q]?.done).toBe(true);
     expect(fact(sim, 'aubrune.train.en-gare')).toBeUndefined();
     expect(sim.world.players.map((p, i) => p.money - (money[i] ?? 0))).toEqual([1000, 1000]);
+  });
+
+  it('« La Fêlée sonne »: jamais un soir de Nuit des lumignons, le parvis est plein (IK07)', () => {
+    const Q = 'la-robe-et-la-cloche';
+    const sim = aubrune(Q);
+    const state = sim.world.progress.quests[Q];
+    if (state === undefined) throw new Error(Q);
+    const steps = stepsOf(sim, Q);
+    state.passed = steps.slice(0, steps.indexOf('guet'));
+    remember(contextOf(sim), 'aubrune.robe.guet', 'ouvert', 'duo');
+    remember(contextOf(sim), 'aubrune.acte3.fini', true, 'duo');
+    const feast = Array.from({ length: 80 }, (_, d) => d + 1).find((d) =>
+      eventsOn(sim, AUBRUNE, d).some((e) => e.id === 'nuit-des-lumignons'),
+    );
+    if (feast === undefined) throw new Error('fête absente');
+    const evening = (day: number): readonly [boolean, string | undefined] => {
+      sim.world.common.day = day;
+      sim.world.minutes = 1330;
+      // La fête a ses propres scènes: seule compte celle de la cloche.
+      const story = sim.world.common.story;
+      if (story !== undefined) Object.assign(story, { scene: null, queue: [] });
+      both(sim, 'pv');
+      wait(sim, 1);
+      const rings =
+        story?.scene?.id === 'la-felee-sonne' ||
+        story?.queue.some((q) => JSON.stringify(q).includes('la-felee-sonne')) === true;
+      const objective = journal(sim.world, sim.content, 0)
+        .find((q) => q.quest === Q)
+        ?.steps.find((s) => s.id === 'guet')?.objective;
+      return [rings, objective];
+    };
+    expect(evening(feast)).toEqual([false, expect.stringMatching(/^C'est la fête/)]);
+    expect(evening(feast + 1)).toEqual([true, expect.stringMatching(/^Cette nuit/)]);
   });
 
   it('« La robe et la cloche »: le constat de nuit, le clocher, la coulée', () => {

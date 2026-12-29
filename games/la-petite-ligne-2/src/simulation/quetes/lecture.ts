@@ -536,8 +536,14 @@ export interface DecisionReminder {
   readonly theirs: string | null;
 }
 
+/** Les mots d'une option, à citer: sans les guillemets qui l'entourent toute, ni point final. */
+function choiceWords(text: string): string {
+  const whole = /^«\s*([^«»]*?)\s*»$/u.exec(text)?.[1] ?? text;
+  return whole.replace(/[.!]+$/u, '');
+}
+
 /** Le dialogue qui offre cette option de la décision, et les mots de l'option (sans point final). */
-function decisionOffer(
+export function decisionOffer(
   place: PlaceContent,
   decision: string,
   option: string | null,
@@ -550,7 +556,7 @@ function decisionOffer(
         for (const effect of o.effects) {
           if (effect.type !== 'choose' || effect.decision !== decision) continue;
           if (effect.option === option)
-            return { villager: dialogue.villager, text: o.text.replace(/[.!]+$/u, '') };
+            return { villager: dialogue.villager, text: choiceWords(o.text) };
           first ??= { villager: dialogue.villager, text: null };
         }
     }

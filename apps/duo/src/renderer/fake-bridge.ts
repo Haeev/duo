@@ -404,6 +404,20 @@ function scenarioState(name: string | null): AppState {
           open: name !== 'rattachement-plus-tard' && name !== 'rattachement-premier-lancement',
         },
       };
+    case 'horloge-ici':
+    case 'horloge-labas':
+    case 'horloge-salon':
+      return {
+        ...BASE,
+        ...(name === 'horloge-salon' ? { salon: SALON } : {}),
+        clocks: {
+          wrong: name === 'horloge-ici' ? 'self' : name === 'horloge-labas' ? 'peer' : 'unknown',
+          here: Date.UTC(2020, 0, 1, 11, 4),
+          there: Date.UTC(2026, 11, 29, 18, 40),
+        },
+      };
+    case 'memoire-refaite':
+      return { ...BASE, toasts: [{ id: 1, kind: 'memory-remade', name: '' }] };
     case 'rattachement-parti':
     case 'rattachement-relie-a-part':
       return {

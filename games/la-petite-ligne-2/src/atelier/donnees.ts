@@ -14,6 +14,7 @@ import { poseRuleOf } from '../simulation/logement/familles';
 import { decoOf } from '../simulation/logement/pose';
 import { footprintOf } from '../simulation/noyau/obstacles';
 import { AtelierError } from './erreur';
+import { mergeMove, startRank } from './fusion';
 import {
   type RelationBox,
   type RelationObject,
@@ -427,8 +428,13 @@ export function resolveOperation(
     throw new AtelierError(`${op.op} ${op.id}: entrée illisible dans ${source.fichier}`);
   const current = { x: raw.x, y: raw.y, rotation: asQuarter(Number(raw.rotation ?? 0)) };
   // Sans identifiant dans son fichier, un meuble de départ se reconnaît à son type et à sa place.
+  const twins = listOf(files, source.fichier, source.liste).filter(
+    (item) => isRecord(item) && item.prop === raw.prop,
+  );
   const depart =
-    source.liste === 'furnished' && typeof raw.prop === 'string' ? { prop: raw.prop } : {};
+    source.liste === 'furnished' && typeof raw.prop === 'string'
+      ? { prop: raw.prop, ...(twins.length > 1 ? { jumeaux: true as const } : {}) }
+      : {};
   if (op.op === 'retirer')
     return {
       op: 'retirer',
@@ -489,14 +495,22 @@ export function writeOperation(files: Files, base: Readonly<Files>, op: SourceOp
     // La condition nommée ne vit que dans le plan: la carte en mémoire montre l'objet.
     const object: RawObject & { quand?: string } = { ...op.objet };
     delete object.quand;
+    if (list.some((item) => isRecord(item) && item.id === object.id))
+      throw new AtelierError(
+        `poser ${object.id}: cet identifiant est déjà pris dans ${op.fichier}`,
+      );
     list.push(object);
     return;
   }
   const at =
     op.liste === 'objects'
       ? list.findIndex((item) => isRecord(item) && item.id === op.id)
-      : op.index;
+      : startRank(list, op);
   const entry = list[at];
+  if (op.liste === 'furnished' && op.prop !== undefined && at < 0)
+    throw new AtelierError(
+      `${op.op} ${op.id}: le meuble de départ « ${op.prop} » n’est plus là où tu l’as vu dans ${op.fichier}`,
+    );
   if (!isRecord(entry)) throw new AtelierError(`${op.op} ${op.id}: introuvable dans ${op.fichier}`);
   // Ce qui est posé sur ce meuble (même règle que le plan, `outils/lieu/operations.ts`).
   const carried =
@@ -511,19 +525,21 @@ export function writeOperation(files: Files, base: Readonly<Files>, op: SourceOp
   }
   const moved = entry as Partial<RawObject & RawFurnished>;
   const from = { x: Number(moved.x), y: Number(moved.y), rotation: moved.rotation ?? 0 };
-  moved.x = op.x;
-  moved.y = op.y;
-  moved.rotation = op.rotation;
+  // Rejouée sur des données plus récentes, elle montre ce qui sera enregistré.
+  const to = mergeMove(op, from);
+  moved.x = to.x;
+  moved.y = to.y;
+  moved.rotation = asQuarter(to.rotation);
   if (op.pourquoi !== undefined && op.liste === 'objects') moved.pourquoi = op.pourquoi;
   // Un porteur déplacé ou tourné emmène ce qui est posé dessus, à sa place sur le plateau.
-  const quarters = asQuarter(op.rotation - from.rotation);
+  const quarters = asQuarter(to.rotation - from.rotation);
   const [cos, sin] = QUARTER_TRIG[quarters];
   for (const item of carried) {
     const top = item as Partial<RawObject>;
     const dx = Number(top.x) - from.x;
     const dy = Number(top.y) - from.y;
-    top.x = round(op.x + dx * cos + dy * sin);
-    top.y = round(op.y - dx * sin + dy * cos);
+    top.x = round(to.x + dx * cos + dy * sin);
+    top.y = round(to.y - dx * sin + dy * cos);
     top.rotation = asQuarter((top.rotation ?? 0) + quarters);
   }
 }
@@ -790,14 +806,51 @@ export function applyOperations(
   return { files: draft, content: current, applied, resolutions };
 }
 
-/** Rejoue des opérations déjà résolues (rechargement de la page après une retouche des sources). */
+export interface ReplayedOperations {
+  readonly files: Files;
+  readonly content: Content;
+  /** Celles qui tiennent encore, dans l'ordre. */
+  readonly kept: readonly SourceOperation[];
+  readonly dropped: readonly { readonly op: SourceOperation; readonly why: string }[];
+}
+
+/**
+ * Rejoue des opérations déjà résolues (rechargement de la page après une retouche des sources).
+ * Celle qui ne tient plus tombe seule, avec sa raison: les autres restent.
+ */
 export function replayOperations(
   base: Readonly<Files>,
   operations: readonly SourceOperation[],
   /** Le contenu ouvert: les lieux qu'il a mis de côté le restent. */
   opened?: Pick<Content, 'awaited'>,
-): { files: Files; content: Content } {
-  const files: Files = { ...base };
-  for (const op of operations) writeOperation(files, base, op);
-  return { files, content: loadContent(files, new Set(Object.keys(opened?.awaited ?? {}))) };
+): ReplayedOperations {
+  const read = (files: Files): Content =>
+    loadContent(files, new Set(Object.keys(opened?.awaited ?? {})));
+  try {
+    const files: Files = { ...base };
+    for (const op of operations) writeOperation(files, base, op);
+    return { files, content: read(files), kept: operations, dropped: [] };
+  } catch (error) {
+    if (!(error instanceof AtelierError || error instanceof ContentError)) throw error;
+  }
+  let files: Files = { ...base };
+  let content = read(files);
+  const kept: SourceOperation[] = [];
+  const dropped: { op: SourceOperation; why: string }[] = [];
+  for (const op of operations) {
+    // Une copie par essai: une opération refusée ne laisse rien derrière elle.
+    const draft: Files = { ...files, [op.fichier]: structuredClone(files[op.fichier]) };
+    try {
+      writeOperation(draft, base, op);
+      content = read(draft);
+      files = draft;
+      kept.push(op);
+    } catch (error) {
+      if (error instanceof ContentError)
+        dropped.push({ op, why: error.problems.slice(0, 3).join('; ') });
+      else if (error instanceof AtelierError) dropped.push({ op, why: error.message });
+      else throw error;
+    }
+  }
+  return { files, content, kept, dropped };
 }

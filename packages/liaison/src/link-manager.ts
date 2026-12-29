@@ -154,6 +154,8 @@ export class LinkManager {
   private confirming: Confirmation | null = null;
   /** Clé de la liaison en cours, si elle vient d'être formée: l'autre peut encore demander un accord. */
   private fresh: (FreshKey & { readonly link: Link }) | null = null;
+  /** Liaison dont l'adieu est arrivé en pleine partie. */
+  private farewell: Link | null = null;
   /** Adresses dont un joueur a dit ici que le code différait, et jusqu'à quand on les écarte. */
   private readonly refused = new Map<string, number>();
   /** Adresses qui ont répondu sans la clé au nom d'un partenaire: appelées après les autres. */
@@ -224,7 +226,8 @@ export class LinkManager {
     const link = this.linkValue;
     // Un inconnu à confirmer ne doit pas tenir le vrai partenaire à l'écart.
     const known = this.options.memory().pairings.some((pairing) => pairing.partner === machine);
-    if (link !== null && (this.confirming === null || !known)) return;
+    const vacant = link !== null && link.peer.machine !== machine && this.isVacant(link);
+    if (link !== null && !vacant && (this.confirming === null || !known)) return;
     if (!known && this.isHeldBack()) return;
     // Le même nom a peut-être deux adresses, celle du vrai et celle d'un faux: l'autre s'essaie aussi.
     const endpoints = this.endpointsFor(machine).filter(
@@ -233,7 +236,11 @@ export class LinkManager {
     if (endpoints.length === 0) return;
     if (!this.mayPairOrKnows(machine)) return;
     // Une seule poignée de main à la fois: deux liaisons établies en parallèle se remplaceraient.
-    if (this.attempts.size > 0 || this.incoming.size > 0) return;
+    // La relance d'un partenaire perdu ne s'arrête jamais: elle ne compte pas.
+    const others = [...this.attempts.values()].some(
+      (attempt) => !vacant || attempt.machine !== link.peer.machine,
+    );
+    if (others || this.incoming.size > 0) return;
     const now = this.options.clock.now();
     if (now - (this.lastDialAt.get(machine) ?? -Infinity) < this.options.config.dialCooldownMs)
       return;
@@ -368,8 +375,18 @@ export class LinkManager {
     const link = this.linkValue;
     if (link?.peer.machine !== machine) return;
     if (link.hasConnection && link.health === 'connected') return;
-    if (this.options.playing()) return;
+    if (this.options.playing()) {
+      this.farewell = link;
+      return;
+    }
     this.closeLink(link, 'bye');
+  }
+
+  /** Partie finie: l'adieu reçu pendant qu'elle durait vaut maintenant, si l'autre n'est pas revenu. */
+  matchOver(): void {
+    const link = this.farewell;
+    this.farewell = null;
+    if (link !== null && link.health !== 'connected') this.closeLink(link, 'bye');
   }
 
   /** Arrêt: `bye` sur la liaison, tentatives abandonnées. */
@@ -442,6 +459,11 @@ export class LinkManager {
       link.health === 'lost' &&
       (!link.isActive() || (!this.options.playing() && link.silenceMs() > LOST_YIELD_MS))
     );
+  }
+
+  /** Partenaire perdu de vue, et rien ici ne l'attend: sa place ne se refuse plus à un autre. */
+  private isVacant(link: Link): boolean {
+    return this.confirming === null && link.health === 'lost' && this.mayDisplace();
   }
 
   /** Demande aux deux joueurs de comparer leur code; `demoted`: la liaison passait déjà pour sûre. */
@@ -636,7 +658,7 @@ export class LinkManager {
     const known = this.knownKey(hello.machine, hello.duos);
     // Qui prouve sa clé passe devant un inconnu que les joueurs n'ont pas confirmé.
     const proven = known !== null && this.confirming !== null;
-    if (link !== null && link.peer.machine !== hello.machine && !proven) {
+    if (link !== null && link.peer.machine !== hello.machine && !proven && !this.isVacant(link)) {
       return { kind: 'reject', reason: 'busy' };
     }
     if (known === null && (this.isRefused(host) || this.isHeldBack() || !this.mayDisplace())) {

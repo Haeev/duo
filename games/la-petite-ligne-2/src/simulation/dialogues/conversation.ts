@@ -224,6 +224,34 @@ export function failsForHygiene(
   return effects.some((effect) => RULES.dialogue.exchangeEffects.includes(effect.type));
 }
 
+/**
+ * L'option échange elle-même, ou mène sans une page de plus à un échange d'histoire (il écrit un
+ * fait: les graines d'Odette, triées par saison). Un achat payé n'en est pas un: les commerçants
+ * servent quand même, en se pinçant le nez (cahier 4.4).
+ */
+export function optionFailsForHygiene(
+  look: { readonly world: ReadonlyWorld; readonly content: Content },
+  player: PlayerIndex,
+  dialogue: DialogueDef,
+  option: { readonly effects: readonly Effect[]; readonly next: string | null },
+): boolean {
+  if (failsForHygiene(look.world, player, option.effects)) return true;
+  const ctx: RuleContext = { ...look, actor: player };
+  let id = option.next;
+  for (let guard = 0; id !== null && guard < MAX_SILENT_NODES; guard++) {
+    const node: DialogueNode | undefined = dialogue.nodes[id];
+    if (node?.kind === 'branch')
+      id = node.cases.find((c) => evaluateAll(ctx, c.when))?.next ?? node.otherwise;
+    else if (node?.kind === 'effects') {
+      const kept = node.effects.some((e) => e.type === 'remember' || e.type === 'bump');
+      if (kept && exchanges(node.effects) && failsForHygiene(look.world, player, node.effects))
+        return true;
+      id = node.next;
+    } else return false;
+  }
+  return false;
+}
+
 function currentDialogue(sim: SimContext, player: PlayerIndex): DialogueDef | null {
   const talk = sim.world.players[player].talk;
   if (talk === null) return null;
@@ -336,7 +364,7 @@ function chainRequest(sim: SimContext, player: PlayerIndex, ended: DialogueDef):
 }
 
 /** Le bloc fait changer de main un objet ou de l'argent. */
-function exchanges(effects: readonly Effect[]): boolean {
+export function exchanges(effects: readonly Effect[]): boolean {
   return effects.some((e) =>
     ['give_item', 'give_money', 'take_item', 'take_money'].includes(e.type),
   );
@@ -370,6 +398,14 @@ function alreadyDone(
   );
   const guards = giftGuards(dialogue).filter((c) => effects.some((e) => guardsAgainst(c, e)));
   return written || !evaluateAll(ruleContext(sim, player), guards);
+}
+
+/** Ce dialogue est celui d'une demande qui n'est pas, ou plus, la demande du jour. */
+function isPastRequest(sim: SimContext, dialogue: DialogueDef): boolean {
+  const list = placeContent(sim.content, sim.world)?.requests?.list ?? [];
+  if (!list.some((r) => requestDialogueId(r) === dialogue.id)) return false;
+  const today = todaysRequest(sim.content, sim.world);
+  return today === null || requestDialogueId(today.request) !== dialogue.id;
 }
 
 /** L'échange est déjà fait avec l'autre: l'habitant le dit, puis la conversation se ferme. */
@@ -413,6 +449,10 @@ function enter(
         continue;
       case 'effects': {
         if (alreadyDone(sim, player, dialogue, node.effects)) {
+          if (node.already !== undefined) {
+            id = node.already;
+            continue;
+          }
           sayAlreadyDone(sim, player, dialogue);
           return;
         }
@@ -591,12 +631,18 @@ export function talkChoose(sim: SimContext, player: PlayerIndex, optionId: strin
   if (node?.kind !== 'choice') return;
   const option = node.options.find((o) => o.id === optionId);
   if (option === undefined || !evaluateAll(ruleContext(sim, player), option.when)) return;
+  // Une demande d'hier restée à l'écran ne s'honore plus: celle du jour est une autre, ou aucune.
+  if (option.effects.length > 0 && isPastRequest(sim, dialogue)) {
+    sim.emit({ type: 'refused', player, reason: 'nothing-to-say', target: talk.villager });
+    endTalk(sim, player);
+    return;
+  }
   if (alreadyDone(sim, player, dialogue, option.effects)) {
     if (option.otherwise === undefined) sayAlreadyDone(sim, player, dialogue);
     else enter(sim, player, dialogue, option.otherwise);
     return;
   }
-  if (failsForHygiene(sim.world, player, option.effects)) {
+  if (optionFailsForHygiene(sim, player, dialogue, option)) {
     sim.emit({ type: 'refused', player, reason: 'too-dirty', target: talk.villager });
     return;
   }
@@ -747,7 +793,10 @@ export function talkView(
     .map((o) => ({
       id: o.id,
       text: agreeFor(world, player, o.text),
-      fails: failsForHygiene(world, player, o.effects) ? ('hygiene' as const) : null,
+      fails:
+        dialogue !== undefined && optionFailsForHygiene(ctx, player, dialogue, o)
+          ? ('hygiene' as const)
+          : null,
       blocked: exchangeRefusal({ world, content }, player, o.effects),
     }));
   return {
