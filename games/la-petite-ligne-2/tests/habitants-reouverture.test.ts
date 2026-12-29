@@ -209,7 +209,7 @@ describe('les soirs de fête (BA01, BA03, AZ02)', () => {
       // Rame à quai, son cadeau du premier samedi passe devant, une seule fois.
       const gift = content.places[AUBRUNE]?.dialogues.find((d) => d.id === 'rosalie-don-sifflet');
       if (gift === undefined) throw new Error('rosalie-don-sifflet');
-      remember(contextOf(sim), onceKey(AUBRUNE, gift, 0), 'fin', 'duo');
+      remember(contextOf(sim), onceKey(AUBRUNE, gift, 0), true, 0);
       const dialogue = pickDialogue(sim, 0, 'rosalie');
       expect(dialogue?.id, String(minutes)).toBe(`rosalie-fete-${feast}`);
       const said = Object.values(dialogue?.nodes ?? {})
