@@ -57,7 +57,7 @@ export function requestDialogue(
         when: [{ type: 'item_in_bag', item: request.item, count: request.count }],
         effects: handOverEffects(place, request),
         next: 'merci',
-        otherwise: 'deja',
+        otherwise: 'second',
       },
       { id: 'plus-tard', text: settings.laterText, when: [], effects: [], next: 'tard' },
     ],
@@ -81,17 +81,27 @@ export function requestDialogue(
             equals: REQUESTS.states.done,
           },
         ],
-        next: 'deja',
+        next: 'second',
       },
     ],
     otherwise: null,
   };
-  nodes.deja = {
+  // « Ce que tu as en poche » ne se dit qu'à qui a l'objet sur lui.
+  const given = request.given ?? settings.givenText;
+  const keep = request.given === undefined ? settings.keepText : request.keep;
+  const answer = (text: string): DialogueNode => ({
     kind: 'line',
     speaker: request.villager,
-    text: request.given ?? settings.givenText,
+    text,
     emote: null,
     next: null,
+  });
+  nodes['deja-vide'] = answer(given);
+  nodes.deja = answer(keep === undefined ? given : `${given} ${keep}`);
+  nodes.second = {
+    kind: 'branch',
+    cases: [{ when: [{ type: 'item_in_bag', item: request.item, count: 1 }], next: 'deja' }],
+    otherwise: 'deja-vide',
   };
   return {
     schema: 1,
