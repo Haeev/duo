@@ -11,7 +11,7 @@ import { basePrice, isOpen, offerFor } from '../src/simulation/commerces/prix';
 import { SHOP_TUNING } from '../src/simulation/commerces/reglages';
 import type { Sim } from '../src/simulation/noyau/pas';
 import { applyEffect } from '../src/simulation/regles/effets';
-import { remember } from '../src/simulation/regles/memoire';
+import { recall, remember } from '../src/simulation/regles/memoire';
 import { RULES } from '../src/simulation/regles/reglages';
 import { addItem, countItem } from '../src/simulation/sac/inventaire';
 import { act, contentWith, contextOf, wait } from './aides-l3';
@@ -459,7 +459,12 @@ describe('maison du garde-barrière', () => {
       ['not-enough-money (cuisine)'],
     );
     a.money = 3_500;
+    const paid = `aubrune.${HOUSE}.cuisine-payee`;
+    expect(recall(sim.world, paid)).toBeNull();
     act(sim, 0, { type: 'housing_pay', housing: HOUSE, room: 'cuisine' });
+    // Payée, pas encore remontée: l'objectif ne demande plus la somme (BW03).
+    expect(recall(sim.world, paid)?.v).toBe(true);
+    expect(recall(sim.world, `aubrune.${HOUSE}.cuisine`)).toBeNull();
     expect(sim.world.common.chest).toBe(0);
     expect(a.money).toBe(500);
     expect(work(0, 'cuisine')).toEqual([]);

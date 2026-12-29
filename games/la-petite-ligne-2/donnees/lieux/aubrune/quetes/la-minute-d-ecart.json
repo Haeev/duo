@@ -827,7 +827,7 @@
         },
         {
           "id": "commande-jardin",
-          "objective": "À Firmin, en une ou deux fois: quatre œufs, et quatre radis. Sans radis au bout de deux jours, ou hors saison: quatre pommes d'Odette.",
+          "objective": "À Firmin: quatre œufs, et quatre radis, chaque lot dans une même poche. Sans radis en deux jours, ou hors saison: quatre pommes d'Odette.",
           "objectives": [
             {
               "when": [
@@ -836,7 +836,7 @@
                   "key": "aubrune.acte2.legumes-donnes"
                 }
               ],
-              "text": "Pour la commande, à Firmin: il ne reste que quatre œufs. Les légumes sont cochés."
+              "text": "Pour la commande, à Firmin: il ne reste que quatre œufs, dans une même poche. Les légumes sont cochés."
             },
             {
               "when": [

@@ -789,6 +789,15 @@
                 }
               ],
               "text": "La cuisine est prête. Préparez-y un pot-au-feu à deux, et portez la marmite à Colette."
+            },
+            {
+              "when": [
+                {
+                  "type": "remembered",
+                  "key": "aubrune.maison-du-garde.cuisine-payee"
+                }
+              ],
+              "text": "La cuisine est payée. Finissez les travaux à l'ardoise: 4 planches, 4 pierres, le marteau. Puis un pot-au-feu à deux pour Colette."
             }
           ],
           "doneText": "La cuisine est refaite, et le pot-au-feu est chez Colette.",

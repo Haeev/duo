@@ -49,6 +49,8 @@ describe('Colette attend le pot-au-feu', () => {
     talk(sim, 0, 'colette');
     talk(sim, 0, 'colette');
     expect(asked()).toMatch(/chez Basile/);
+    remember(contextOf(sim), 'aubrune.maison-du-garde.cuisine-payee', true, 'duo');
+    expect(asked()).toMatch(/^La cuisine est payée/);
     remember(contextOf(sim), 'aubrune.maison-du-garde.cuisine', 'restored', 'duo');
     // La cuisine payée, l'objectif ne demande plus de la payer (BT05).
     expect(asked()).toMatch(/^La cuisine est prête/);
