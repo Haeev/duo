@@ -41,7 +41,6 @@ import {
   type CameraSettings,
   type MapBounds,
   CameraRig,
-  screenToWorld,
   towardCamera,
   viewRadius,
 } from './camera';
@@ -740,7 +739,7 @@ class Engine implements GameRenderer {
         ? new InkKit(undefined, { reducedMotion: options.reducedMotion ?? false })
         : null;
     this.cameraSettings = gameCameraSettings(this.ink === null ? 'aplats' : 'encre');
-    this.rig = new CameraRig(this.cameraSettings);
+    this.rig = new CameraRig(this.cameraSettings, options.reducedMotion === true);
     if (this.ink === null) {
       this.groundMaterial = new MeshStandardMaterial({ vertexColors: true, roughness: 0.95 });
       this.standInMaterial = new MeshStandardMaterial({ vertexColors: true, roughness: 0.9 });
@@ -2140,7 +2139,7 @@ class Engine implements GameRenderer {
   }
 
   moveToWorld(right: number, up: number): { x: number; y: number } {
-    return screenToWorld(this.rig.walkYaw(), right, up);
+    return this.rig.steer(right, up);
   }
 
   setCamera(yawDeg: number, width: number): void {
