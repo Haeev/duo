@@ -16,11 +16,12 @@ import { act, contentWith, contextOf } from './aides-l3';
 
 const content = gameContent();
 const aubrune = content.places.aubrune;
+const PLANCHE = 'jardin-planche-1';
 
 describe.each([
-  ['violette', 'marthe-violettes', 'spring'],
-  ['capucine', 'lucie-capucines', 'summer'],
-] as const)('%s', (fleur, demande, saison) => {
+  ['violette', 'marthe-violettes', 'spring', 'fete-des-barrieres-fleuries'],
+  ['capucine', 'lucie-capucines', 'summer', 'nuit-des-lumignons'],
+] as const)('%s', (fleur, demande, saison, fete) => {
   it('aucun marchand, d’Aubrune ni d’Hautefonte, n’en donne un prix', async () => {
     const tout = await openHautefonte();
     const marchands = Object.values(tout.places).flatMap((lieu) => Object.values(lieu.shops));
@@ -33,12 +34,18 @@ describe.each([
   it('une cueillette suffit à la demande, à sa saison, la grille du tunnel ouverte, sans argent', () => {
     const fiche = aubrune?.requests?.list.find((r) => r.id === demande);
     if (fiche === undefined) throw new Error(`${demande} absente`);
-    expect(fiche.when).toEqual(
-      expect.arrayContaining([
-        { type: 'season_is', seasons: [saison] },
-        { type: 'remembered', key: 'aubrune.verrou.v8', equals: true },
-      ]),
-    );
+    expect(fiche.when).toEqual([
+      { type: 'season_is', seasons: [saison] },
+      { type: 'remembered', key: 'aubrune.verrou.v8', equals: true },
+      { type: 'not', condition: { type: 'event_is', events: [fete], when: 'today' } },
+      {
+        type: 'any',
+        conditions: [
+          { type: 'not', condition: { type: 'harvested', objects: [PLANCHE] } },
+          { type: 'item_owned', items: [fleur], count: 3 },
+        ],
+      },
+    ]);
     expect(fiche.reward.money).toBe(0);
     const butin = content.resources['planche-du-cantonnier']?.loot.find(
       (l) => l.item === fleur && l.seasons.includes(saison),
@@ -47,7 +54,6 @@ describe.each([
   });
 });
 
-const PLANCHE = 'jardin-planche-1';
 /** Aubrune où cette demande sort chaque jour où elle le peut. */
 function seule(demande: string): ReturnType<typeof contentWith> {
   return contentWith((files) => {

@@ -3,8 +3,8 @@
 // photo prend la rame qui part (KK06).
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { eatPrompt } from '../src/interface/manger';
-import { refusalText } from '../src/interface/textes';
-import { heldMeal } from '../src/simulation/besoins/manger';
+import { refusalText, TEXTS } from '../src/interface/textes';
+import { eatRefusal, heldMeal } from '../src/simulation/besoins/manger';
 import { aimOf } from '../src/simulation/briques/visee';
 import { requestKey } from '../src/simulation/demandes/reglages';
 import { SIM_HZ } from '../src/simulation/noyau/constantes';
@@ -217,11 +217,22 @@ describe('KK02, KK07: ce que l’écran montrait à l’instant', () => {
   });
 });
 
-describe('KK03: le refus dit comment faire', () => {
-  it('le plat attendu renvoie au sac, sans bulle « Manger »', () => {
-    expect(refusalText('quest-meal')).toMatch(/sac/);
-    expect(refusalText('quest-meal')).not.toBe(refusalText('story-item'));
-    const sim = afterStory(content, []);
+describe('KK03: le plat gardé se dit en peu de mots, et se mange depuis le sac', () => {
+  it('le refus a son propre texte, quatre mots au plus', () => {
+    const texte = refusalText('quest-meal');
+    expect([TEXTS.refusalDefault, refusalText('story-item')]).not.toContain(texte);
+    expect(texte.split(' ').length).toBeLessThanOrEqual(4);
+  });
+
+  it('un pain ordinaire a sa bulle « Manger »; le plat gardé non, et le sac le laisse manger', () => {
+    const { sim, refus } = oeufDesLumignons();
+    expect(ANNEE.some((jour) => refus(jour) === 'quest-meal')).toBe(true);
+    expect(eatPrompt(content, sim.world, 0, 'Espace')).toBeNull();
+    // Le bouton du sac: celui-ci n'est pas grisé, et l'hôte sert.
+    expect(eatRefusal(sim, 0, 'oeuf')).toBeNull();
+    const events = act(sim, 0, { type: 'eat', from: { area: 'toolbar', index: 0 } });
+    expect(events).toContainEqual({ type: 'ate', player: 0, item: 'oeuf' });
+    expect(reste(sim)).toBe(1);
     enMain(sim, 'pain');
     expect(eatPrompt(content, sim.world, 0, 'Espace')).not.toBeNull();
   });
