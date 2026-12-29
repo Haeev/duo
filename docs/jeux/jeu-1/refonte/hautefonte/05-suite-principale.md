@@ -73,7 +73,7 @@ Ces documents alimentent les **Rapprochements** (fichier 02, section 6). Chacun 
 
 **1. `arrivee`: Terminus pour vous** (8 min) [à deux]
 - *Déclencheur:* le premier voyage d'Aubrune (l'autorail de 5 h 12 de la scène `en-voiture`) arrive à la voie 9 bis.
-- *Objectif affiché:* « Descends sur le quai de la voie 9 bis, avec ta moitié. »
+- *Objectif affiché:* « Porte ta valise à la consigne, au bout du quai, côté hall. »
 - *Faire:* scène `terminus-pour-vous`: Anatole ouvre la porte, annonce « Terminus. Pour vous. », les deux descendent; il est **6 h 30 à l'horloge** (cahier 4.1 bis: l'autorail arrive à 6 h 30; c'est l'heure affichée qui fait foi, donc le carillon de la tour sonne **la demie** et aucun son ne dit 5 h 15, hautefonte/11-son.md); le quai (47 m) est désert, la douzième horloge est arrêtée sur 5 h 12; le Contrôleur reste sur le marchepied (« Article 3: le Contrôleur ne quitte pas son train en ville »); le train repart sans bruit. Ensuite on traverse le hall (premier plan large de la ville): de la porte de l'autorail à la place, 109 m, 1 min 13 s réelles, 35 minutes de jeu si l'horloge court pendant la scène, soit **vers 7 h 05 sur la place**, quand le tram de 7 h 00 vient de quitter l'arrêt (sa sonnette s'éloigne); premier geste de jeu: chacun porte sa valise jusqu'au guichet de la consigne et l'y dépose (le coffre commun, cahier 4.6).
 - *Chaque joueur:* l'un lit l'horloge arrêtée (sa vue est la douzième horloge), l'autre voit l'horaire du quai (« Départs: néant »); ils se le disent. Faisable seul: la scène lit l'autre moitié.
 - *Objets:* aucun. *Récompense:* le premier jingle de la ville.
