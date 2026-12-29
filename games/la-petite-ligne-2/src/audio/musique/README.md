@@ -6,10 +6,11 @@ La musique ne joue pas en continu et ne se choisit pas dans le code: une **table
 
 | Fichier | Rôle |
 | --- | --- |
-| `donnees/musique.json` | `bands` (tranches horaires), `tracks` (morceaux et leurs tiges), `jingles`, `pacings` (rythme des silences), `rules` (contexte vers morceau), `modifiers` (couches), `jingleRules` (événement vers jingle), `arrivals` (thème d'arrivée par lieu), `timing`, `defaults` |
+| `donnees/musique.json` | `zones` (zones de la carte qui comptent, par lieu), `bands` (tranches horaires), `tracks` (morceaux et leurs tiges), `jingles`, `pacings` (rythme des silences), `rules` (contexte vers morceau), `modifiers` (couches), `jingleRules` (événement vers jingle), `arrivals` (thème d'arrivée par lieu), `timing`, `defaults` |
 | `schemas.ts`, `table.ts` | schémas Valibot et références croisées (un morceau, un rythme, une tranche ou un jingle inconnu: l'erreur nomme le champ) |
 | `choix.ts` | logique pure: `choose(table, contexte)` rend le morceau et les couches, `jingleForEvent` le jingle d'un événement |
 | `rythme.ts` | `Pacer`: plage de jeu, silence voulu, retour |
+| `zones.ts` | zone de la carte sous le joueur, et sa tenue (`timing.zoneHoldSeconds`) quand on longe une limite |
 | `regie.ts`, `index.ts` | Web Audio: tiges synchrones, fondu enchaîné, passe-bas, recul sous les jingles; `createGameMusic` |
 | `reglages.ts` | le volume de la musique, séparé de ceux de `../reglages.ts` (clé de stockage propre); le volume général du carnet s'applique par-dessus (`../general.ts`) |
 | `scene.ts`, `timbres.ts`, `donnees/timbres.json` | la musique jouée à l'instrument (`simulation/musique/`): accompagnement (tige `fond`, tige `air` en guide), décompte, notes des joueurs synthétisées par le timbre de leur instrument; `createGameStage` |
@@ -18,7 +19,7 @@ Fichiers sonores: `assets/commun/son/musique/` (OGG Opus). Partitions, rendu et 
 
 ## Comment ça choisit
 
-1. À chaque tick (0,5 s), la régie lit le contexte: lieu (`common.place`), zone du joueur (option `zoneAt`), heure de jeu, météo, saison (calendrier), phase (voyage), scène en cours, événements du calendrier.
+1. À chaque tick (0,5 s), la régie lit le contexte: lieu (`common.place`), zone du joueur de cette machine (polygones de la carte: à deux dans deux zones, chacun a la musique de la sienne), heure de jeu, météo, saison (calendrier), phase (voyage), scène en cours, événements du calendrier.
 2. `rules`: la première règle dont tous les champs `when` conviennent donne le morceau (`play`) et son rythme (`pacing`). Une liste convient si elle contient la valeur; un champ absent convient toujours. Cas précis d'abord, général ensuite. `play: null`: silence voulu, l'ambiance seule.
 3. `modifiers`: toutes les couches dont les conditions conviennent s'appliquent ensemble: écart de niveau par rôle de tige (`air: -6`), écart général, passe-bas (le plus bas gagne). Pluie: plus feutré; nuit: l'air recule. Un morceau n'a pas besoin d'une variante par météo.
 4. `Pacer`: après une plage de jeu (tirée dans `playSeconds`), la musique se fond vers le silence pendant `quietSeconds`, puis revient. `steady` (rythme `null`): jamais de silence (scènes, voyage).
@@ -48,14 +49,14 @@ Pendant un air joué par les joueurs, la régie se tait (`hush`; pour celui qui 
 - **Couche** (une ligne de `modifiers`): `{ "id": "brume", "when": { "weathers": ["mist"] }, "stemsDb": { "air": -4 }, "lowpassHz": 4000 }`.
 - **Jingle**: fichier rendu (fonction de `JINGLES` dans `aubrune.py`), entrée de `jingles` (`volumeDb`, `duckDb`, `seconds` mesurés), ligne de `jingleRules` (`on`, `where`, `audience`).
 - **Lieu**: ses règles dans `rules` (`places`), un thème d'arrivée dans `arrivals`, son identifiant dans le contenu (ou dans `plannedPlaces` tant que ses données n'existent pas). Un lieu sans règle n'a pas de musique, seulement son ambiance.
-- **Zone** (rivière, voie, Côte...): l'hôte fournit `zoneAt(x, y)`; une règle les nomme dans `zones`.
+- **Zone** (rivière, voie, Côte...): une ligne de `zones` de la table donne un nom à la zone de la carte (`"aubrune": { "r": "riviere" }`); une règle la nomme dans `when.zones`.
 - **Tranches, rythmes**: `bands` et `pacings`.
 
 ## Test « exemplaire factice »
 
 `tests/musique.test.ts` ajoute aux seules données un morceau, un jingle, une règle et une règle de jingle, sur un contexte audio factice, et vérifie que la régie les joue sans changement de code.
 
-## Branchement dans `main.ts` (à faire par le propriétaire du fichier)
+## Branchement dans `main.ts`
 
 ```ts
 import { createGameMusic } from './audio/musique';
@@ -65,9 +66,8 @@ const music = createGameMusic({
   view: session.view,
   random: duo.random('musique'),
   warn: duo.log.warn,
-  // zoneAt: (x, y) => zoneOf(x, y), // quand la carte d'Aubrune nommera ses zones
 });
 // dans render: music.frame(frame.dt);
 // dans duo.on('stop'): music.dispose();
-// réglage joueur: music.setSettings({ music: 0.5 }) / { muted: true }
+// volume: le curseur du carnet (volume général) vaut aussi pour la musique; à part: music.setSettings({ music: 0.5 })
 ```

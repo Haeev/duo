@@ -15,7 +15,6 @@ export interface GameMusicOptions {
   readonly audio: Audio;
   readonly view: GameView;
   readonly random: RandomSource;
-  readonly zoneAt?: (x: number, y: number) => string | null;
   readonly activeEvents?: () => readonly string[];
   readonly warn?: (message: string, data?: unknown) => void;
 }
@@ -29,7 +28,6 @@ export function createGameMusic(options: GameMusicOptions): MusicDirector {
     assetUrl: soundUrl,
     random: options.random,
     storage: typeof localStorage === 'undefined' ? null : localStorage,
-    ...(options.zoneAt === undefined ? {} : { zoneAt: options.zoneAt }),
     ...(options.activeEvents === undefined ? {} : { activeEvents: options.activeEvents }),
     ...(options.warn === undefined ? {} : { warn: options.warn }),
   });

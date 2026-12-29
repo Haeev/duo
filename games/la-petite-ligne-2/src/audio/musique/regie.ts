@@ -21,6 +21,7 @@ import { choose, jingleForEvent, type MusicChoice, type MusicContext } from './c
 import { loadMusicSettings, saveMusicSettings, type MusicSettings } from './reglages';
 import { Pacer } from './rythme';
 import type { MusicTable } from './schemas';
+import { ZoneFollower, zoneIn } from './zones';
 
 export interface MusicHost {
   readonly context: BaseAudioContext;
@@ -34,8 +35,6 @@ export interface MusicOptions {
   /** Adresse servie d'un fichier sous `assets/commun/son/`, `null` s'il manque. */
   readonly assetUrl: (file: string) => string | null;
   readonly random: RandomSource;
-  /** Zone du lieu sous un point (`riviere`, `voie`...); absent: aucune zone. */
-  readonly zoneAt?: (x: number, y: number) => string | null;
   /** Événements du calendrier en cours; absent: ceux que la régie a vus commencer. */
   readonly activeEvents?: () => readonly string[];
   readonly storage?: Storage | null;
@@ -344,12 +343,19 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
   let quiet = false;
   let tickClock = 0;
 
-  function contextNow(): MusicContext | null {
+  const follower = new ZoneFollower(timing.zoneHoldSeconds);
+
+  /** Zone du joueur de cette machine, du nom que la table lui donne. */
+  function zoneNow(dt: number, place: string, at: { x: number; y: number } | null): string | null {
+    const id = at === null ? null : zoneIn(view.content.places[place]?.map.zones, at.x, at.y);
+    return follower.update(dt, place, id === null ? null : (table.zones[place]?.[id] ?? null));
+  }
+
+  function contextNow(dt: number): MusicContext | null {
     const world = view.world();
     if (world === null) return null;
     const local = view.localIndex();
-    const body = local === null ? undefined : world.players[local].body;
-    const zone = body === undefined ? null : (options.zoneAt?.(body.x, body.y) ?? null);
+    const zone = zoneNow(dt, world.common.place, local === null ? null : world.players[local].body);
     return {
       place: world.common.place,
       zone,
@@ -363,7 +369,7 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
   }
 
   function tick(dt: number): void {
-    const now = contextNow();
+    const now = contextNow(dt);
     if (now === null) return;
     if (now.place !== lastPlace) {
       // Arrivée dans un lieu: son thème court, puis la musique reprend après un instant.
