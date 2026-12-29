@@ -266,7 +266,8 @@ describe('tailles des messages', () => {
       return { line, steps: acts.reduce((a, b) => (b.join().length > a.join().length ? b : a)) };
     });
     // Elles prennent la place d'autant de suites fabriquées: quarante en tout, comme au pire.
-    for (const id of Object.keys(quests).slice(0, busiest.length)) delete quests[id];
+    for (const id of Object.keys(quests).slice(0, busiest.length))
+      Reflect.deleteProperty(quests, id);
     for (const { line, steps } of busiest)
       quests[line.id] = { chapter: line.chapters[0]?.id ?? '', step: steps[0] ?? '', done: false };
     const without = size();
