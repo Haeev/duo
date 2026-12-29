@@ -1800,3 +1800,29 @@ Tout objet typé du plan prend désormais le modèle de sa fiche (celui que le r
 ### Les ardoises du chantier de la maison, versées au plan
 
 Les six ardoises de chantier (`maison-chantier-*`) avaient été ajoutées à la main dans `interieurs/maison-rdc.json`: l'assembleur efface tout objet absent du plan, la première passe de la chaîne les a donc effacées. Elles entrent dans le plan avec leur condition (leurs raisons, écrites dans le fichier, sont conservées). Celle de la salle était au milieu de la pièce (7,5; 3,5): avant que la salle soit faite, elle coupait le passage de 2 m de la porte au lit et aux deux escaliers. Elle passe contre la cloison ouest, au sud de l'escalier de l'étage (5,5; 5,5), face à l'est: lue depuis toute la salle, sans rien barrer. `controler_plan.py` juge maintenant ce passage dans chaque combinaison des faits que citent les meubles conditionnés d'un intérieur (l'ardoise de la cuisine et le plan de travail qui la remplace ne sont jamais posés ensemble); banc d'épreuve: 36 casses vues sur 36.
+
+## 21. La friche du tunnel: ses vides et ses bancs (2026-12-29)
+
+Mesuré case par case sur la friche marchable, avec un cadre de jeu de 14 m centré sur le joueur.
+
+| Mesure | Valeur |
+|---|---|
+| Plus grand vide (distance au meuble, à la voie ou à la lisière la plus proche) | 6,7 m, en (361,5; 86,5) |
+| Cadres sans aucun meuble | 4,4 % |
+| Cadres sans rien à faire, été et automne | 32,4 % |
+| Cadres sans rien à faire, hiver (sans cueillette) | 55,8 % (cible 55) |
+
+**Vide voulu.** Le gravier entre la halte des poseurs et la cabane reste nu: c'est l'aire où l'on posait le ballast et tournait les traverses, et rien n'y repousse encore. La ligne est abandonnée: on doit y sentir que le travail s'est arrêté. L'herbe autour n'a que des touffes et des pierres pour la même raison, et chaque vide se traverse en moins de dix secondes.
+
+**Écart accepté (décision du 2026-12-29).** Le banc du signal a été avancé vers la voie: d'où il était, on ne voyait que le bord du ballast, et un banc regarde quelque chose. L'hiver passe de 54,9 à 55,8 % de cadres sans rien à faire, pour une cible de 55.
+
+**Ce que regarde chaque banc.**
+
+| Banc | Face à |
+|---|---|
+| guérite (323; 88,5) | la voie, au sud, à 6 m |
+| halte des poseurs (351,5; 84,5) | la voie, à l'ouest, le brasero à côté |
+| signal (342,5; 76) | la voie, à l'est, à 6 m: on voit les rails |
+| tunnel (365,5; 64) | la voie, à l'ouest, à 7 m, en contrebas du portail |
+
+Le banc du tunnel remplace celui de la Côte (316,5; 75), qui était à 20 m de la voie et ne regardait que de l'herbe.

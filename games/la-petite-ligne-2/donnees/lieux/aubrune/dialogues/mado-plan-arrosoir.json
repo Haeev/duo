@@ -10,8 +10,8 @@
       "equals": "fait"
     },
     {
-      "type": "item_owned",
-      "items": ["hache-forgee"],
+      "type": "item_in_bag",
+      "item": "hache-forgee",
       "count": 1
     }
   ],

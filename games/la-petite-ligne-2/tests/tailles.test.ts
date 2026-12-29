@@ -26,6 +26,8 @@ const SAVE_BUDGET = 512 * 1024;
 const content = gameContent();
 /** Part du budget de « commun » qui reste libre au pire: l'histoire et le calendrier grandissent. */
 const COMMON_FREE = 0.15;
+/** Octets que peut prendre, dans la progression, qui a mis la main aux étapes ouvertes (`work`). */
+const HANDS_MAX = 2560;
 
 /** Le même contenu, où le lieu de l'état au pire a ses huit annonces, au bout d'un long calendrier. */
 function withCalendar(world: ReturnType<typeof newSim>['world']): typeof content {
@@ -251,6 +253,36 @@ describe('tailles des messages', () => {
     sim.world.common.phase = 'boarding';
     expect(size()).toBeLessThanOrEqual(BUDGET_BYTES.common * (1 - COMMON_FREE));
     process.stdout.write(`« commun » au pire avec un dernier appel: ${String(called)} octets\n`);
+  });
+
+  it('qui a mis la main aux étapes ouvertes: peu de place dans la progression, même au pire', () => {
+    const sim = worstCase();
+    const { quests } = sim.world.progress;
+    const size = (): number => byteLength(sliceMessage(sim.world, 'progress'));
+    // Pire que le jeu: dans chaque suite d'Aubrune, l'acte le plus long a toutes ses étapes ouvertes.
+    const lines = Object.values(content.places.aubrune?.quests ?? {});
+    const busiest = lines.map((line) => {
+      const acts = line.chapters.map((c) => c.steps.map((s) => s.id));
+      return { line, steps: acts.reduce((a, b) => (b.join().length > a.join().length ? b : a)) };
+    });
+    // Elles prennent la place d'autant de suites fabriquées: quarante en tout, comme au pire.
+    for (const id of Object.keys(quests).slice(0, busiest.length))
+      Reflect.deleteProperty(quests, id);
+    for (const { line, steps } of busiest)
+      quests[line.id] = { chapter: line.chapters[0]?.id ?? '', step: steps[0] ?? '', done: false };
+    const without = size();
+    for (const { line, steps } of busiest) {
+      const quest = quests[line.id];
+      if (quest !== undefined) quest.work = Object.fromEntries(steps.map((id) => [id, [0, 1]]));
+    }
+    expect(v.safeParse(WorldSchema, sim.world).success).toBe(true);
+    const share = size() - without;
+    expect(lines.length).toBeGreaterThan(15);
+    expect(share).toBeLessThanOrEqual(HANDS_MAX);
+    expect(size()).toBeLessThanOrEqual(BUDGET_BYTES.progress);
+    process.stdout.write(
+      `progression au pire: ${String(size())} octets, dont ${String(share)} pour qui a mis la main\n`,
+    );
   });
 
   it('gardent la sauvegarde au pire sous son budget', () => {

@@ -1155,7 +1155,7 @@
         },
         {
           "id": "bruit-ambroise-dementi",
-          "objective": "Un constat chacun, pour deux lecteurs. L'un va chez Ambroise, qui chronomètre encore le képi avalé: retiens bien ce qu'il en dit.",
+          "objective": "Un constat chacun, pour deux lecteurs. L'un va chez Ambroise, qui chronomètre toujours: retiens bien ce qu'il en dit.",
           "objectives": [
             {
               "when": [
@@ -1189,7 +1189,7 @@
               "target": null
             }
           ],
-          "doneText": "Ambroise a lu : le képi, « avalé d'un trait ».",
+          "doneText": "Ambroise a lu le constat. Il a sa version du képi.",
           "readHint": false,
           "target": {
             "villager": "ambroise"
@@ -1255,7 +1255,7 @@
               "target": null
             }
           ],
-          "doneText": "Honorine l'a lu : Firmin a recraché son képi.",
+          "doneText": "Honorine a lu le constat. Elle a une autre version.",
           "readHint": false,
           "target": {
             "villager": "honorine"
