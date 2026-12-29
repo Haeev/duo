@@ -5,6 +5,7 @@
  */
 import { connect } from '@duo/sdk';
 import manifest from '../duo-game.json';
+import './plateforme/licences';
 import type { GameAction } from './actions';
 import { createSounds } from './audio/sons';
 import { createCustomerNodes } from './clientele/rendu3d';
