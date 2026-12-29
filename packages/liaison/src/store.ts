@@ -132,12 +132,17 @@ export function createFileStore(filePath: string, options: FileStoreOptions = {}
   let spoilt = false;
   /** Il est peut-être sain, et un autre programme le tenait: ses clés se relisent avant d'écrire. */
   let held = false;
+  /** Clés de la dernière écriture. */
+  let known: readonly string[] = [];
   let recovered: readonly PairingRecord[] = [];
   return {
     damaged: () => damaged,
     load: async () => {
       const main = await readMemory(filePath, options);
-      if (typeof main === 'object') return main;
+      if (typeof main === 'object') {
+        known = main.pairings.map(({ key }) => key);
+        return main;
+      }
       spoilt = main === 'damaged';
       held = main === 'held';
       const backup = await readMemory(`${filePath}.bak`, options);
@@ -172,6 +177,11 @@ export function createFileStore(filePath: string, options: FileStoreOptions = {}
         );
         spoilt = false;
         await unheld(() => rename(temporary, filePath));
+        // Une clé retirée (refusée, ou remplacée) ne doit pas revenir par la copie de secours.
+        const keys = new Set(memory.pairings.map(({ key }) => key));
+        if (known.some((key) => !keys.has(key)))
+          await unheld(() => copyFile(filePath, `${filePath}.bak`));
+        known = [...keys];
       };
       chain = chain.then(write, write);
       return chain;

@@ -13,7 +13,6 @@ import {
   GAME_ID,
   bootMachine,
   openSalon,
-  settle,
   shutdown,
   tempDir,
   together,
@@ -93,9 +92,11 @@ describe('HQ01: une partie reprise ne disparaît sur aucun des deux ordinateurs'
       await openSalon(net, a, b);
       await same(net, a, b);
       await until(net, 'copie arrivée', () => a.state().salon?.saveSyncing === false);
-      await settle(net, 2000);
-      const there = (await b.saves.backups(GAME_ID)).map((copy) => copy.sha256);
-      expect(there.includes(old.sha256)).toBe(reason !== null);
+      const has = async (): Promise<boolean> =>
+        (await b.saves.backups(GAME_ID)).some((copy) => copy.sha256 === old.sha256);
+      // Mise de côté, elle voyage; précédente ordinaire, elle reste chez l'hôte.
+      if (reason === null) expect(await has()).toBe(false);
+      else await waitFor(has);
       await a.platform.handleIntent('salon:restore-save', { id: old.sha256 });
       await waitFor(async () => (await b.saves.head(GAME_ID))?.sha256 === old.sha256);
       for (const count of [50, 51, 52, 53, 54]) {

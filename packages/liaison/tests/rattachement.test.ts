@@ -705,6 +705,50 @@ describe('HP04, HQ03: la mémoire de la liaison ne se perd pas en silence', () =
     expect((await createFileStore(file).load()).pairings).toEqual(memory.pairings);
   });
 
+  it('une clé refusée ou oubliée ne survit pas dans la copie de secours', async () => {
+    const file = await folder();
+    const memory = await paired();
+    const store = createFileStore(file);
+    await store.save(memory);
+    await store.save(memory);
+    await store.save({ ...memory, pairings: [] });
+    await writeFile(file, 'illisible');
+    expect((await createFileStore(file).load()).pairings).toEqual([]);
+  });
+
+  it('l’arrêt attend que la mémoire soit écrite', async () => {
+    const pair = createPair();
+    const writes: number[] = [];
+    const mac = createMachine(pair.net, MAC, MAC_ID, 'Camille', {
+      store: {
+        load: () => Promise.resolve({ pairings: [], addresses: [] }),
+        save: async (memory) => {
+          await new Promise((resolve) => setTimeout(resolve, 30));
+          writes.push(memory.pairings.length);
+        },
+      },
+    });
+    await startPair({ net: pair.net, mac, pc: pair.pc }, 1000);
+    expect(isPresent(mac)).toBe(true);
+    await stopMachine(pair.net, mac);
+    expect(writes.at(-1)).toBe(1);
+    const count = writes.length;
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(writes).toHaveLength(count);
+  });
+
+  it('celui à qui l’on demande un code n’a jamais tenu la clé pour sûre', async () => {
+    const pair = await reinstalled();
+    const seen: (boolean | undefined)[] = [];
+    const save = pair.pc.store.save.bind(pair.pc.store);
+    pair.pc.store.save = (memory) => {
+      seen.push(...memory.pairings.map((entry) => entry.pending));
+      return save(memory);
+    };
+    advanceUntil(pair.net, () => asked(pair), 8000);
+    expect(seen).not.toContain(undefined);
+  });
+
   it('abîmé sans copie, ou des sauvegardes sans clé: le premier venu passe par le code', async () => {
     const file = await folder();
     await mkdir(path.dirname(file), { recursive: true });

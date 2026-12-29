@@ -67,6 +67,17 @@ async function strandedOn(dir: string): Promise<unknown[]> {
   return 'settings' in loaded ? Object.values(loaded.settings.strandedSaves) : [];
 }
 
+async function arrived(net: SimNetwork, machine: Machine, label: string): Promise<void> {
+  const start = Date.now();
+  const here = async (): Promise<boolean> =>
+    (await machine.saves.head(GAME_ID))?.label === label ||
+    (await machine.saves.backups(GAME_ID)).some((copy) => copy.label === label);
+  while (!(await here())) {
+    if (Date.now() - start > 6000) throw new Error(`jamais arrivée: ${label}`);
+    await settle(net, 50);
+  }
+}
+
 /** Noté dès l'attente, effacé à l'arrivée: le disque suit, un peu plus tard. */
 async function notedOnly(net: SimNetwork, machine: Machine, count: number): Promise<void> {
   const start = Date.now();
@@ -282,6 +293,7 @@ describe('LIMITE-1: le manque survit à la fermeture de Duo', () => {
     await other.platform.refreshSaveSummaries();
     await b.platform.handleIntent('salon:retry-saves', null);
     await settle(net, 1000);
+    await arrived(net, b, 'Compteur 701');
     await notedOnly(net, b, 1);
     const loaded = await new MachineStore(b.dir).load();
     const noted = 'settings' in loaded ? Object.values(loaded.settings.strandedSaves) : [];

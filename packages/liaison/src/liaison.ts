@@ -203,6 +203,9 @@ function compareSemver(a: string, b: string): number {
   return 0;
 }
 
+/** Disque muet: Duo se ferme quand même. */
+const STOP_WRITE_MS = 1000;
+
 /** Crée le réseau de Duo pour le processus principal. Rien n'écoute avant `start()` (CA-PF-079). */
 export function createLiaison(options: LiaisonOptions): Liaison {
   const config = createConfig({
@@ -235,6 +238,8 @@ export function createLiaison(options: LiaisonOptions): Liaison {
   let socket: DatagramSocket | null = null;
   let started = false;
   const timers: CancelTimer[] = [];
+  /** Dernière écriture de la mémoire: l'arrêt l'attend, sinon une clé oubliée ou neuve se perd. */
+  let written: Promise<void> = Promise.resolve();
   const events = new Emitter<LiaisonEvents>((error) => {
     log('erreur-ecouteur', { error: String(error) });
   });
@@ -276,7 +281,7 @@ export function createLiaison(options: LiaisonOptions): Liaison {
     memory: () => memory,
     remember: (update) => {
       memory = update(memory);
-      store.save(memory).catch((error: unknown) => {
+      written = store.save(memory).catch((error: unknown) => {
         log('memoire-non-ecrite', { error: String(error) });
       });
     },
@@ -510,6 +515,7 @@ export function createLiaison(options: LiaisonOptions): Liaison {
       await server?.close();
       server = null;
       session.dispose();
+      await Promise.race([written, new Promise((resolve) => setTimeout(resolve, STOP_WRITE_MS))]);
       log('arrete', {});
     },
     on: (event, listener) => events.on(event, listener),
