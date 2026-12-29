@@ -50,7 +50,7 @@
         {
           "id": "heure",
           "objective": "L'heure de la Baronne: Jeanne traîne au bief et note tout. Fais-la parler.",
-          "doneText": "La Baronne monte entre 19 h et 21 h.",
+          "doneText": "La Baronne monte entre 19 h et 21 h.",
           "target": {
             "villager": "jeanne"
           },
