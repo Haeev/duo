@@ -172,11 +172,37 @@ const ENGINE_HEADS: ReadonlySet<string> = new Set([
   ...['essai', 'zones'],
 ]);
 
+/** La suite d'un fait du moteur, là où elle nomme un lieu, un habitant, un dialogue ou une scène. */
+function checkEngineKey(env: Env, key: string, at: string): void {
+  const [head = '', second = '', third = ''] = key.split('.');
+  const places = Object.values(env.content.places);
+  const unknown = (what: string, name: string): void => {
+    env.problems.push(`${at}: ${what} « ${name} » dans le fait « ${key} »`);
+  };
+  if (head === 'amitie' || (head === 'habitants' && !placeIsKnown(env.content, second))) {
+    if (!places.some((p) => hasVillager(p, second))) unknown('habitant inconnu', second);
+    return;
+  }
+  if (!['dialogues', 'entendu', 'scenes', 'zones', 'habitants'].includes(head)) return;
+  if (!placeIsKnown(env.content, second)) {
+    unknown('lieu inconnu', second);
+    return;
+  }
+  // Un lieu connu mais pas encore chargé (ADR 0029) se contrôle à son arrivée.
+  const place = env.content.places[second];
+  if (place === undefined) return;
+  if ((head === 'dialogues' || head === 'entendu') && !place.dialogues.some((d) => d.id === third))
+    unknown('dialogue inconnu', third);
+  if (head === 'scenes' && !(third in place.scenes)) unknown('scène inconnue', third);
+  if (head === 'habitants' && !hasVillager(place, third)) unknown('habitant inconnu', third);
+}
+
 /** Un fait contrôlé ? Un premier mot inconnu (« aubrnue ») est refusé: rien ne l'écrirait jamais. */
 function isChecked(env: Env, key: string, at: string): boolean {
   const head = key.split('.')[0] ?? '';
   if (env.heads.has(head)) return true;
-  if (!ENGINE_HEADS.has(head) && !placeIsKnown(env.content, head))
+  if (ENGINE_HEADS.has(head)) checkEngineKey(env, key, at);
+  else if (!placeIsKnown(env.content, head))
     env.problems.push(`${at}: famille de fait inconnue « ${head} » (fait « ${key} »)`);
   return false;
 }

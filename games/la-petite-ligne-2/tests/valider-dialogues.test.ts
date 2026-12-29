@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import type { DialogueDef } from '../src/donnees/schemas/dialogue';
 import { checkDialogues, DIALOGUE_EXCEPTIONS } from '../src/simulation/quetes/valider-dialogues';
 import { contentWith } from './aides-l3';
+import { gameDataFiles } from './aides';
 
 type Json = Record<string, unknown>;
 const FOLDER = 'lieux/aubrune/dialogues';
@@ -101,6 +102,25 @@ describe('contrôle des dialogues au chargement', () => {
         d('firmin-radis-merci').when.push({ type: 'remembered', key: 'aubrnue.acte2.essai' });
       }),
     ).toContain('famille de fait inconnue « aubrnue »');
+    // Et la suite du fait, dans les familles que le moteur écrit.
+    for (const [key, said] of [
+      ['dialogues.aubrune.firmin-commende', 'dialogue inconnu « firmin-commende »'],
+      ['scenes.aubrnue.la-trappe', 'lieu inconnu « aubrnue »'],
+      ['scenes.aubrune.la-trape', 'scène inconnue « la-trape »'],
+      ['amitie.firmain.jour', 'habitant inconnu « firmain »'],
+      ['habitants.aubrune.firmain', 'habitant inconnu « firmain »'],
+    ] as const)
+      expect(
+        problems((d) => {
+          d('firmin-radis-merci').when.push({ type: 'remembered', key });
+        }),
+        key,
+      ).toContain(said);
+  });
+
+  it('aucune donnée livrée ne lit un fait d’essai, réservé aux tests (BU04)', () => {
+    const read = JSON.stringify(gameDataFiles()).match(/"key":"essai\.[^"]*"/g);
+    expect(read).toBeNull();
   });
 
   it('refuse une ligne `objectives` mal écrite, sur sa propre étape ou cachée (BU06)', () => {
