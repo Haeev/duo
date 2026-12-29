@@ -44,9 +44,10 @@ Un habitant vit si sa fiche a un bloc `life` (schéma `src/donnees/schemas/vie-h
 Départ (`leaves`, `depart.ts`). Règle: un congé « train » exige une rame à quai ce jour-là, et `leaves` devient vrai trois à dix minutes de jeu avant qu'elle parte, le temps de marcher jusqu'au marchepied (Rosalie, le samedi: `leaves` à 14 h 36, la rame part à 14 h 40). Le chargement le contrôle sur une année de calendrier (`valider-depart.ts`): ni rame ni congé à pied, ou moins de `boardingMinutes` avant qu'elle parte, et le jeu refuse la fiche en nommant le jour et l'heure. Une rame appelée par une scène attend qui doit y monter.
 
 - Rame à quai: il prend congé (`life.farewell`, sinon une phrase commune; `talk_ended` avec `farewell: 'train'`) et y monte.
+- `farewell` et `leavesOnFoot.says` prennent une phrase, ou des variantes (`says`, `when` facultatif): une par jour, à tour de rôle, parmi celles dont `when` est vrai.
 - Pas de rame ce jour-là (un soir de fête): il s'en va à pied vers `life.leavesOnFoot.at` (un bâtiment ou un point), avec sa phrase `says` (`farewell: 'foot'`). De même si la rame repart pendant qu'il marche vers elle.
 - Il ne s'efface sur place que si l'heure a sauté (nuit dormie, partie rechargée) ou si aucun joueur n'est près.
-- Pendant qu'il s'en va, on ne lui parle plus et il ne reçoit plus rien (`isLeaving`); la touche lui fait redire son congé, que lisent aussi les joueurs à moins de `farewellRadius` quand il est appelé (ni en conversation avec un autre, ni par-dessus un écran); un guichet qu'il tient ferme dès l'appel.
+- Pendant qu'il s'en va, on ne lui parle plus et il ne reçoit plus rien (`isLeaving`); la touche lui fait redire son congé, que lisent aussi les joueurs à moins de `farewellRadius` quand il est appelé (ni en conversation avec un autre, ni pendant une scène; caché par un écran ouvert, il se lit à sa fermeture); un guichet qu'il tient ferme dès l'appel.
 - Partie rouverte: qui était là y reste jusqu'à son départ, même si sa rame est repartie. Tests: `tests/habitants-conge.test.ts`, `tests/habitants-reouverture.test.ts`.
 
 ## Pour le rendu (lecture seule, chez l'hôte et l'invité)
