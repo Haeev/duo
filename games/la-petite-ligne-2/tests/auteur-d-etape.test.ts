@@ -149,6 +149,12 @@ describe('l’auteur d’une étape', () => {
       });
       expect(by).toBeNull();
       expect(deliveredBy(sim.world, ACT_2, 'hache-forgee')).toBe('duo');
+      // Les deux lisent la réponse de Mado, plus la demande (BW02).
+      for (const p of [0, 1] as const) {
+        const talk = sim.world.players[p].talk;
+        expect(talk).toMatchObject({ villager: 'mado', dialogue: 'mado-forge' });
+        expect(talk?.node).toBe('a1');
+      }
       expect(sim.world.progress.memory[deliveryKey(ACT_2, 'hache-forgee')]?.v).toBe(true);
     });
 

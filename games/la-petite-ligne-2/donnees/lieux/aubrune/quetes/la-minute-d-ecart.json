@@ -237,6 +237,7 @@
         {
           "id": "hache-forgee",
           "objective": "Porte à Mado trois pierres des grèves et deux bûches: elle reforge ta hache.",
+          "doneText": "Mado a reforgé une hache: elle est prête pour les frênes.",
           "target": {
             "villager": "mado"
           },

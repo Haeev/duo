@@ -11,6 +11,7 @@ import type { ReadonlyWorld } from '../../etat/monde';
 import type { SimContext } from '../noyau/systemes';
 import type { Effect } from '../../donnees/schemas/regles';
 import type { PlayerState } from '../../etat/joueur';
+import { answerDelivery } from '../dialogues/conversation';
 import { exchangeRefusal, type ExchangeRefusal } from '../dialogues/echanges';
 import { removeAccepted } from '../regles/belle-qualite';
 import type { RuleContext } from '../regles/conditions';
@@ -187,6 +188,7 @@ export function passStep(
   if (!before.includes(step.id)) return;
   const givers = giversOf(sim, step);
   handOver(sim, step, actor);
+  answerGivers(sim, step, givers);
   state.passed = [...(state.passed ?? []), step.id];
   sim.touch('progress');
   sim.emit({ type: 'quest_step_done', quest: line.id, step: step.id, by });
@@ -211,6 +213,16 @@ export function passStep(
     actor,
     hooks,
   );
+}
+
+/** La remise prise, chacun de ceux qui l'ont faite lit la réponse de l'habitant. */
+function answerGivers(sim: SimContext, step: QuestStepDef, givers: readonly PlayerIndex[]): void {
+  const taken = new Map<string, Set<string>>();
+  for (const c of step.done)
+    if (c.type === 'deliver')
+      taken.set(c.villager, (taken.get(c.villager) ?? new Set<string>()).add(c.item));
+  for (const [villager, items] of taken)
+    for (const player of givers) answerDelivery(sim, player, villager, items);
 }
 
 /** Les joueurs qui tiennent, devant l'habitant, au moins un des objets que l'étape attend. */
