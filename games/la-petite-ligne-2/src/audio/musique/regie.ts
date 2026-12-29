@@ -68,12 +68,15 @@ export interface MusicDirector {
   playJingle(id: string, own?: boolean): void;
   /** Résolu quand les jingles sont décodés. */
   ready(): Promise<void>;
+  /** Le même, borné par `timing.openingWaitSeconds`: à attendre avant la première image. */
+  readyToOpen(): Promise<void>;
   /** Ce morceau existe-t-il dans la table (un air du carnet qui a son enregistrement) ? */
   listenable(trackId: string): boolean;
   /**
    * Écoute d'un air, pour ce joueur seulement (bouton « Écouter » du carnet): la musique
    * d'ambiance s'efface, l'air passe une fois en entier, sans les couches de météo, puis
-   * l'ambiance revient. Un second appel remplace l'air. `false`: morceau inconnu.
+   * l'ambiance revient. Un second appel remplace l'air. `false`: morceau inconnu, ou des coups de
+   * cloche sonnent (ils arrêtent aussi une écoute en cours).
    */
   listen(trackId: string): boolean;
   /** Arrête l'écoute (fermer le carnet, « Arrêter »); l'ambiance revient. Sans écoute: rien. */
@@ -330,13 +333,14 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
   const lastJingle = new Map<string, number>();
   let clock = 0;
 
-  function playJingle(id: string, own = true): void {
-    if (disposed) return;
+  /** Vrai: il part. */
+  function playJingle(id: string, own = true): boolean {
+    if (disposed) return false;
     const def = table.jingles[id];
     const buffer = jingles.get(id);
-    if (def === undefined || buffer === undefined) return;
+    if (def === undefined || buffer === undefined) return false;
     const last = lastJingle.get(id);
-    if (last !== undefined && clock - last < timing.jingleCooldownSeconds) return;
+    if (last !== undefined && clock - last < timing.jingleCooldownSeconds) return false;
     lastJingle.set(id, clock);
     const t = ctx.currentTime;
     const source = ctx.createBufferSource();
@@ -354,6 +358,7 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
     duck.gain.cancelScheduledValues(t);
     duck.gain.setTargetAtTime(dbToGain(def.duckDb), t, 0.08);
     duck.gain.setTargetAtTime(1, t + def.seconds, 0.6);
+    return true;
   }
 
   const unsubscribe = view.onEvent((event: GameEvent) => {
@@ -364,7 +369,8 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
   });
 
   // --- Contexte, choix, rythme -----------------------------------------------------------------
-  // Tiré du flux de la partie, le même des deux côtés: les deux machines ont le même calendrier.
+  // Même graine des deux côtés. Les calendriers se séparent quand une machine voit un changement plus
+  // tard que l'autre (`tests/musique-decalage.test.ts`), tant que l'hôte n'annonce pas les silences.
   const calm = new SharedQuiet(
     table,
     random.int(0, 2 ** 31),
@@ -419,10 +425,9 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
       options.onPlace?.(now.place);
       calm.arrive();
       const arrival = table.arrivals[now.place];
-      if (arrival !== undefined) {
-        playJingle(arrival, true);
+      // Un thème qui ne part pas (pas encore décodé) ne fait pas attendre la musique.
+      if (arrival !== undefined && playJingle(arrival, true))
         holdUntil = clock + timing.arrivalHoldSeconds;
-      }
     }
     const before = lastChoice.rule;
     lastChoice = choose(table, now);
@@ -446,8 +451,11 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
     if (active !== null) stemTargets(active, lastChoice);
   }
 
-  /** Fait taire vite l'air en cours et ceux qui s'éteignent encore: des coups vont sonner. */
+  /** Fait taire vite l'air en cours, l'air écouté et ceux qui s'éteignent encore: des coups vont sonner. */
   function clearAir(seconds: number): void {
+    const heard = listened?.voice ?? null;
+    if (heard !== null) release(heard, seconds);
+    listened = null;
     for (const voice of leaving) fadeOut(voice, seconds);
     if (active !== null) release(active, seconds);
     active = null;
@@ -495,7 +503,8 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
 
   function listen(trackId: string): boolean {
     const def = table.tracks[trackId];
-    if (disposed || def === undefined) return false;
+    // Pendant des coups de cloche à nu, rien ne se lance.
+    if (disposed || def === undefined || lastChoice.clearSeconds !== null) return false;
     stopListening(false);
     if (active !== null) {
       release(active, listenFade);
@@ -557,8 +566,15 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
       decoded: [...decoded],
       listening: listened?.track ?? null,
     }),
-    playJingle,
+    playJingle: (id, own) => {
+      playJingle(id, own);
+    },
     ready: () => ready,
+    readyToOpen: () =>
+      Promise.race([
+        ready,
+        new Promise<void>((resolve) => setTimeout(resolve, timing.openingWaitSeconds * 1000)),
+      ]),
     listenable: (trackId) => table.tracks[trackId] !== undefined,
     listen,
     stopListening: () => {

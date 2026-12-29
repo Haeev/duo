@@ -4,7 +4,6 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { DATA_SCHEMA } from '../src/etat/monde';
 import { restoreWorld } from '../src/sauvegarde/sauvegarde';
 import { trainPoses, type TrainPose } from '../src/simulation/monde/trains';
 import { createSim, type Sim } from '../src/simulation/noyau/pas';
@@ -17,7 +16,7 @@ const content = aubruneContent();
 function load(name: string): Sim {
   const path = fileURLToPath(new URL(`./donnees/sauvegardes-0.24.0/${name}.json`, import.meta.url));
   const data: unknown = JSON.parse(readFileSync(path, 'utf8'));
-  const restored = restoreWorld(content, { dataSchema: DATA_SCHEMA, data }, MEMBERS);
+  const restored = restoreWorld(content, { dataSchema: 2, data }, MEMBERS);
   if (!restored.ok) throw new Error(restored.reason);
   const sim = createSim(content, restored.world);
   wait(sim, 0.3);

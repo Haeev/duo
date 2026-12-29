@@ -13,6 +13,7 @@ import { paginate, Typewriter } from './modeles';
 import { moodOfEmote, portraitMarkup } from './portrait';
 import { UI_TUNING } from './reglages';
 import { blockedText, TEXTS } from './textes';
+import { createSpokenZone } from './zone-dite';
 import { createKeyReader, type KeysOf } from './touches';
 
 export interface BabbleInfo {
@@ -61,7 +62,9 @@ export function createDialogue(
     text: TEXTS.dialogue.provisional,
   });
   const name = el('div', { class: 'dlg__plate' });
-  const text = el('p', { class: 'dlg__text', 'aria-live': 'polite' });
+  // Écrite lettre à lettre: pour un lecteur d'écran, la zone la dit d'un coup.
+  const text = el('p', { class: 'dlg__text' });
+  const said = createSpokenZone('replique-dite');
   const nextKey = el('span', { class: 'key' });
   const next = el('div', { class: 'dlg__next' }, [nextKey, el('i')]);
   const band = el('section', { class: 'dlg' }, [bust, provisional, name, text, next]);
@@ -72,7 +75,7 @@ export function createDialogue(
   });
   const layer = el('div', { class: 'dialogue' }, [choices, band]);
   layer.hidden = true;
-  root.append(layer);
+  root.append(layer, said.node);
 
   let current: TalkView | null = null;
   let villager = '';
@@ -93,6 +96,7 @@ export function createDialogue(
 
   function startPage(): void {
     writer.start(pages[page] ?? '', reduced());
+    said.say(pages[page] ?? '');
     setText(text, writer.visible);
   }
 
@@ -204,6 +208,7 @@ export function createDialogue(
         if (current !== null) {
           current = null;
           layer.hidden = true;
+          said.say('');
         }
         return;
       }
@@ -321,6 +326,7 @@ export function createDialogue(
     },
     dispose() {
       layer.remove();
+      said.node.remove();
     },
   };
   return api;

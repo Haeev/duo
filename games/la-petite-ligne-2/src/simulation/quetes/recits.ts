@@ -302,6 +302,12 @@ export function missedBy(story: ToldStory, player: PlayerIndex): boolean {
   return !story.heard[player] && story.heard[player === 0 ? 1 : 0];
 }
 
+/** L'interface invite à le lire; `readHint: false`: il se raconte entre joueurs, le carnet le garde. */
+export function invitesToRead(content: Content, story: ToldStory): boolean {
+  const steps = findQuest(content, story.quest)?.line.chapters.flatMap((c) => c.steps);
+  return steps?.find((s) => s.id === story.step)?.readHint !== false;
+}
+
 /** Le texte entier d'un récit, accordé pour le joueur qui lit. */
 export function toldLines(
   world: ReadonlyWorld,

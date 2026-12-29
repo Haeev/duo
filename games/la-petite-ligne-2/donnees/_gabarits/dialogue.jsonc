@@ -113,5 +113,7 @@
     // Autres nœuds: { "kind": "branch", "cases": [{ "when": [...], "next": "..." }], "otherwise": "..." }
     //               { "kind": "effects", "effects": [...], "next": "...", "otherwise": "..." }
     //               ("otherwise", facultatif: nœud joué si l'échange est impossible, rien appliqué)
+    // Sur une option de choix, "otherwise" (facultatif) a un autre sens: nœud lu par le second
+    //   quand l'autre joueur vient de faire cet échange. Absent: réplique commune des réglages.
   },
 }
