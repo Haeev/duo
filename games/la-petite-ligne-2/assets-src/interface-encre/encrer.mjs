@@ -190,7 +190,9 @@ function inkInPage(opts) {
     const m = matrixOf(el);
     const L = el.getTotalLength();
     if (!(L > 0)) return '';
-    const n = Math.max(4, Math.ceil(L / step));
+    // En écriture serrée, une petite forme (oeil, bouton, ride) garde assez de points pour rester ronde.
+    const least = compact ? Math.min(20, Math.ceil(L / 1.1)) : 4;
+    const n = Math.max(least, Math.ceil(L / step));
     const raw = [];
     for (let i = 0; i <= n; i += 1) {
       const q = el.getPointAtLength((i / n) * L);
@@ -200,7 +202,7 @@ function inkInPage(opts) {
     // Sous-chemins: un saut dans l'échantillonnage sépare deux morceaux.
     const subs = [[raw[0]]];
     for (let i = 1; i < raw.length; i += 1) {
-      if (dist(raw[i], raw[i - 1]) > realStep * 2.5) subs.push([]);
+      if (dist(raw[i], raw[i - 1]) > realStep * (compact ? 1.2 : 2.5)) subs.push([]);
       subs.at(-1).push(raw[i]);
     }
     const polys = [];
