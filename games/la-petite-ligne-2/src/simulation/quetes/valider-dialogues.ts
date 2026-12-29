@@ -156,14 +156,23 @@ function checkGifts(dialogue: DialogueDef, opened: readonly StepRef[], report: R
     );
 }
 
-/** Ce qui est pris sans retour, ou réservé à un seul des deux, est fermé à l'autre par une garde. */
+/**
+ * Ce qui est pris sans retour, ou réservé à un seul des deux, est fermé à l'autre par une garde. Une
+ * option choisie (« Je te rends ta pomme ») est un geste voulu: elle n'en a besoin que si elle
+ * retient un fait du duo.
+ */
 function checkTakings(dialogue: DialogueDef, report: Report): void {
   if (dialogue.once === 'duo') return;
   const guards = giftGuards(dialogue);
   const open = blocksOf(dialogue).filter(
     (b) => !guards.some((c) => b.effects.some((e) => guardsAgainst(c, e))),
   );
-  if (open.some((b) => takesForNothing(b.effects)))
+  const chosen = new Set(
+    Object.values(dialogue.nodes).flatMap((n): Block[] => (n.kind === 'choice' ? n.options : [])),
+  );
+  const binding = (b: Block): boolean =>
+    !chosen.has(b) || b.effects.some((e) => e.type === 'remember' && e.of === undefined);
+  if (open.some((b) => takesForNothing(b.effects) && binding(b)))
     report(
       'prise-repetable',
       dialogue,
