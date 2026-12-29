@@ -1,5 +1,5 @@
 /** La ville du voyage en tramway: ses morceaux, son déroulé et ses réglages, sans Three.js. */
-export { RideDecor, sceneryModels } from './voyage-decor';
+export { RideDecor, VARIANTS } from './voyage-decor';
 export { clearBench } from './voyage-formes';
 export { RIDE_SETTINGS } from './voyage-reglages';
 export {

@@ -200,6 +200,7 @@ export const TEXTS = {
     'tram-line-closed': 'Pas encore: appuie pour savoir pourquoi',
     'tram-nowhere': 'Cette ligne ne mène encore nulle part',
     'tram-no-fare': 'Il te faut un ticket',
+    'tram-here': 'La rame est à quai: monte',
     'tram-asleep': 'Plus de tram ce soir',
     'tram-stop-closed': 'On ne descend pas ici',
     'tram-to-depot': 'Cette rame rentre au dépôt',

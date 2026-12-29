@@ -9,7 +9,7 @@ import { SIM_HZ } from '../noyau/constantes';
 import type { Intent } from '../noyau/entrees';
 import { findProp } from '../noyau/obstacles';
 import { BRICK_BEHAVIOURS, ENTITY_BEHAVIOURS } from './registre';
-import type { ActionId, AimKind, GestureSpec, Look } from './types';
+import { offerKey, type ActionId, type AimKind, type GestureSpec, type Look } from './types';
 import { aimOf, behaviourOf, brickView } from './visee';
 
 /** Geste joué avant l'effet de cette action sur cette cible, `null` si l'effet est immédiat. */
@@ -66,8 +66,10 @@ export function predictedGesture(
   if (intent.type !== 'act') return null;
   const aim = aimOf(look, player);
   if (aim?.refusal !== null) return null;
-  // L'écran nomme encore l'objet qui vient de disparaître: l'hôte ne lancera rien.
+  // L'écran nomme encore l'objet qui vient de disparaître, ou proposait autre chose: l'hôte ne
+  // lancera rien.
   if (intent.target !== undefined && intent.target !== aim.id) return null;
+  if (intent.verb !== undefined && intent.verb !== offerKey(aim)) return null;
   const spec = gestureOf(look, player, aim.kind, aim.id, aim.action);
   if (spec === null) return null;
   return {

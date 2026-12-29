@@ -79,7 +79,11 @@ function intent(sim: SimContext, player: PlayerIndex, intent: Intent): void {
   let kind: 'net' | 'camera' | null = null;
   if (intent.type === 'net_swing') kind = 'net';
   else if (intent.type === 'photo_take') kind = 'camera';
-  else if (intent.type === 'act' && actor.aim === null) {
+  else if (
+    intent.type === 'act' &&
+    // L'écran dit qu'il ne montrait rien: ce que l'hôte voit depuis ne retient pas l'outil.
+    (intent.target === undefined ? actor.aim === null : intent.target === null)
+  ) {
     const held = heldToolKind(sim.content, actor);
     if (held === 'net' || held === 'camera') kind = held;
   }

@@ -5,6 +5,7 @@
   "pourquoi": "L'arrêt de la gare, au pied de la rampe, en face du dépôt (plan, sections 4.1 et 4.5): la Ceinture longe le quai, la Rapide rebrousse au butoir.",
   "name": "Gare",
   "district": "la Gare",
+  "scenery": "tour",
   "platform": {
     "point": "arret-gare",
     "boards": [

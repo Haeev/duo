@@ -24,6 +24,18 @@ export function parseMusicTable(data: unknown): MusicTable {
   const checkWhen = (when: When, where: string): void => {
     for (const zone of when.zones ?? [])
       if (!zones.has(zone)) problems.push(`${where}: zone inconnue « ${zone} »`);
+    // Une zone n'existe que dans son lieu: chaque lieu de la règle doit en avoir une, et chaque
+    // zone un lieu, sinon ce couple ne jouerait jamais.
+    if (when.zones !== undefined && when.places !== undefined) {
+      const named = when.places.map((place) => new Set(Object.values(table.zones[place] ?? {})));
+      when.places.forEach((place, i) => {
+        if (!when.zones?.some((zone) => named[i]?.has(zone)))
+          problems.push(`${where}: « ${place} » n'a aucune zone de la règle`);
+      });
+      for (const zone of when.zones)
+        if (zones.has(zone) && !named.some((names) => names.has(zone)))
+          problems.push(`${where}: aucun lieu de la règle n'a la zone « ${zone} »`);
+    }
     for (const band of when.bands ?? [])
       if (!(band in table.bands)) problems.push(`${where}: tranche inconnue « ${band} »`);
   };
@@ -45,6 +57,10 @@ export function parseMusicTable(data: unknown): MusicTable {
     if (!(rule.jingle in table.jingles))
       problems.push(`jingleRules.${String(i)}: jingle inconnu « ${rule.jingle} »`);
   });
+  for (const band of table.placeMusic.nightBands)
+    if (!(band in table.bands)) problems.push(`placeMusic: tranche inconnue « ${band} »`);
+  if (!(table.placeMusic.pacing in table.pacings))
+    problems.push(`placeMusic: rythme inconnu « ${table.placeMusic.pacing} »`);
   for (const [place, jingle] of Object.entries(table.arrivals))
     if (!(jingle in table.jingles))
       problems.push(`arrivals.${place}: jingle inconnu « ${jingle} »`);

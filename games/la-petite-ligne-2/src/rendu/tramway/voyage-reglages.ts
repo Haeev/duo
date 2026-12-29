@@ -4,20 +4,11 @@
  * +x), y en hauteur (0: le plancher de la rame, donc les pieds des joueurs à bord), z vers le sud
  * et la caméra. La rame ne bouge pas: la ville défile.
  */
+import { TRAMWAY } from '../../simulation/tramway/reglages';
+
 export const RIDE_SETTINGS = {
-  motion: {
-    /** Vitesse de croisière visée (m/s): 38 km/h, un tram pressé entre deux quartiers. */
-    cruise: 10.5,
-    /** Durée du démarrage et du freinage (s), et part du tronçon qu'ils ne dépassent pas. */
-    startSeconds: 3,
-    brakeSeconds: 3.5,
-    maxRampShare: 0.3,
-    /**
-     * Pas de la distance d'un tronçon (m): multiple de la zone d'arrêt et des périodes des plans
-     * lointains, pour que la fin d'un tronçon et le début du suivant montrent la même image.
-     */
-    distanceStep: 48,
-  },
+  /** Mouvement et découpage: ceux de la simulation, dont les paroles suivent le même décor. */
+  motion: TRAMWAY.ride,
   /** Balancement de la caisse: hauteur (m), roulis (radians) et longueurs d'onde (m parcourus). */
   sway: { height: 0.01, roll: 0.006, heightWave: 9.5, rollWave: 15 },
 
@@ -47,10 +38,11 @@ export const RIDE_SETTINGS = {
     tunnel: 26,
     jardins: 31,
     tour: 34,
+    arcades: 30,
   },
 
   /** Longueur d'un morceau de décor (m) et nombre de morceaux tenus prêts devant la caméra. */
-  chunk: { length: 16, slots: 4, joints: 4 },
+  chunk: { length: TRAMWAY.ride.chunk, slots: 4, joints: 4 },
   /** Un arrêt occupe trois morceaux: le sien et ses deux voisins (toujours les mêmes). */
 
   /** Plans lointains: période (m), part de la vitesse visée. */
@@ -60,6 +52,11 @@ export const RIDE_SETTINGS = {
 
   /** Rame provisoire et commune: demi-largeur, plancher au-dessus de la rue, hauteurs (m). */
   tram: {
+    /**
+     * Demi-largeur de ce qui se bâtit à l'intérieur (plancher, parois, bancs) et de la rame
+     * provisoire: la tôle du modèle livré, sans ses moulures ni son toit (1,22, `TRAM_LOOK`). Plus
+     * large, le plancher dépasserait de la coque.
+     */
     halfWidth: 1.15,
     /** Largeur hors tout du modèle livré: ce que son toit abrite. */
     roofWidth: 2.44,
@@ -111,6 +108,8 @@ export const RIDE_SETTINGS = {
       { coat: '#2C3B57', skin: '#C6906C', trousers: '#26282E', hat: '#2C3B57' },
       { coat: '#2C3B57', skin: '#8A5A3B', trousers: '#3E434D', hat: '#4A4D52' },
       { coat: '#2C3B57', skin: '#EBC7A8', trousers: '#26282E', hat: '#2C3B57' },
+      { coat: '#33415E', skin: '#6B432E', trousers: '#4A4D52', hat: '#26282E' },
+      { coat: '#2C3B57', skin: '#E3B796', trousers: '#3E434D', hat: '#8F3B34' },
     ],
     /** Poste de conduite: recul de la silhouette depuis l'avant de la caisse (m). */
     post: 0.95,
@@ -131,14 +130,41 @@ export const RIDE_SETTINGS = {
   walkers: {
     looks: 5,
     perLook: 6,
-    speeds: [1.3, 1.8],
+    /**
+     * Couloirs des passants (z de la rue), un sens et une allure (m/s) par file: ils ne se
+     * traversent jamais. `share`: part de la foule. `clear`: ce que chaque trottoir garde libre
+     * pour eux (m), sans meuble ni flâneur; `test/rendu/tramway-voyage` le vérifie.
+     */
+    lanes: [
+      { z: -5.94, pace: 1.55, share: 0.4 },
+      { z: -6.82, pace: -1.4, share: 0.4 },
+      { z: 4.68, pace: 1.6, share: 0.1 },
+      { z: 3.98, pace: -1.45, share: 0.1 },
+    ],
+    clear: [
+      [-7.2, -5.58],
+      [3.62, 5.05],
+    ],
     secondsPerMinute: 2.07,
     window: 48,
     nightShare: 0.35,
     nightFrom: 1290,
     nightTo: 390,
     /** Distance (m) sur laquelle un passant s'efface au bord d'un ouvrage fermé aux piétons. */
-    margin: 1.2,
+    margin: 1.6,
+  },
+  /**
+   * Circulation (`trafficOf`): files de la chaussée sud, puis de la seconde voie, qui est pavée, à
+   * droite de chacun (z, m/s); la rame d'en face, à l'allure de la nôtre. `movers`: combien à la fois.
+   */
+  traffic: {
+    lanes: [
+      { z: 8, pace: 2.6 },
+      { z: 10.6, pace: -2.9 },
+      { z: -3.1, pace: -2.2 },
+    ],
+    tram: -11,
+    movers: 3,
   },
   /** Part des fenêtres d'étage allumées la nuit, tirée une fois pour toutes par fenêtre. */
   litShare: 0.42,

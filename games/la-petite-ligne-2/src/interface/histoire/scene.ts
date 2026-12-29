@@ -19,6 +19,8 @@ export function createSceneOverlay(
   let overlay: SceneOverlay | null = null;
   /** Le dernier habitant à qui ce joueur parlait, et quand (ms). */
   let talked: { readonly villager: string; readonly at: number } | null = null;
+  /** Le congé caché par un écran ouvert. */
+  let masked: { readonly event: GameEvent; readonly at: number } | null = null;
   const early: (readonly [event: GameEvent, me: PlayerIndex])[] = [];
 
   return {
@@ -26,6 +28,10 @@ export function createSceneOverlay(
       suggestFocus(sceneView(world, options.content, me)?.camera ?? null);
       const { talk } = world.players[me];
       if (talk !== null) talked = { villager: talk.villager, at: now };
+      if (masked !== null && !options.busy()) {
+        if (now - masked.at < HISTOIRE_SETTINGS.maskedMs) early.push([masked.event, me]);
+        masked = null;
+      }
       if (overlay === null) {
         if ((world.common.story?.scene ?? null) === null && early.length === 0) return;
         lot.load();
@@ -41,11 +47,15 @@ export function createSceneOverlay(
         for (const [event, who] of early.splice(0)) overlay.onEvent(event, who, now);
     },
     onEvent(event, me, now) {
-      // Un congé ne passe pas par-dessus un écran ouvert, sauf celui de la conversation qu'il ferme.
+      // Un congé ne passe pas par-dessus un écran ouvert, sauf celui de la conversation qu'il ferme: il se lit
+      // quand l'écran se ferme.
       if (event.type === 'talk_ended' && event.farewell !== undefined && options.busy()) {
         const own =
           talked?.villager === event.villager && now - talked.at < HISTOIRE_SETTINGS.ownTalkMs;
-        if (!own) return;
+        if (!own) {
+          masked = { event, at: now };
+          return;
+        }
       }
       if (overlay !== null) overlay.onEvent(event, me, now);
       else if (

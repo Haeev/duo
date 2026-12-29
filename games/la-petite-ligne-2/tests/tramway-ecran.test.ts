@@ -6,6 +6,7 @@ import type { PlayerIndex } from '../src/donnees/schemas/communs';
 import { createAgendaHud } from '../src/interface/annonce';
 import { refusalTime, UI_TUNING } from '../src/interface/reglages';
 import { createTramScreen, type TramScreen } from '../src/interface/tramway/index';
+import { createTramScreenOnDemand } from '../src/interface/tramway/a-la-demande';
 import { bound } from '../src/interface/tramway/textes';
 import type { Sim } from '../src/simulation/noyau/pas';
 import { aimOf } from '../src/simulation/briques/visee';
@@ -111,6 +112,57 @@ describe('chacun sait où est l’autre', () => {
       expect(notices.filter((n) => /est (parti|resté)/.test(n))).toEqual([]);
   });
 
+  it('l’un arrive au terminus, l’autre y monte: la même rame, pas « une autre »', () => {
+    const sim = inTown(content, h(9, 20));
+    const seats = screens(sim);
+    atDoor(sim, 0);
+    wait(sim, 0.1);
+    play(seats, sim, act(sim, 0, { type: 'act' }));
+    run(seats, sim, h(10, 4.6));
+    atDoor(sim, 1, 1);
+    wait(sim, 0.1);
+    play(seats, sim, act(sim, 1, { type: 'act' }));
+    const rides = sim.world.places[HAUTEFONTE]?.tramway?.rides;
+    expect(rides?.map((ride) => ride?.departure)).toEqual([h(9, 24), h(10, 12)]);
+    for (const strip of strips()) expect(strip).not.toContain('une autre rame');
+  });
+
+  it('après minuit, le coup d’œil dit que le service est fini et quand il reprend', () => {
+    const sim = inTown(content, h(23, 58));
+    const hud = createAgendaHud(root as unknown as HTMLElement, content);
+    sim.world.minutes = 30;
+    atDoor(sim, 0);
+    hud.frame(1000, sim.world, false, true, 0);
+    expect(plain(root.textContent)).toContain('service fini, reprise à 6 h');
+    hud.dispose();
+  });
+
+  it('un lot d’écran qui ne se lit pas se redemande, et finit par s’afficher', async () => {
+    const clock = vi.spyOn(performance, 'now').mockReturnValue(0);
+    const sim = inTown(content, h(10, 5));
+    let asked = 0;
+    const made = vi.fn(() => ({ frame: vi.fn(), dispose: vi.fn() }) as never);
+    const late = createTramScreenOnDemand({ content } as never, () => {
+      asked += 1;
+      return asked === 1
+        ? Promise.reject(new Error('lot illisible'))
+        : Promise.resolve({ createTramScreen: made });
+    });
+    const frame = async (at: number): Promise<void> => {
+      clock.mockReturnValue(at);
+      late.frame(sim.world, 0, false);
+      await Promise.resolve();
+      await new Promise((done) => setTimeout(done, 0));
+    };
+    await frame(0);
+    await frame(1000);
+    expect(asked).toBe(1);
+    await frame(6000);
+    expect(asked).toBe(2);
+    expect(made).toHaveBeenCalledOnce();
+    clock.mockRestore();
+  });
+
   it('« faire filer l’heure »: celui du quai apprend quoi faire, et l’annulation a un nom', () => {
     const sim = inTown(content, h(10, 5));
     const seats = screens(sim);
@@ -130,9 +182,13 @@ describe('chacun sait où est l’autre', () => {
   it('au coup d’œil, chacun lit le tram de SON arrêt', async () => {
     const two = await tramContent((files) => {
       const port = files[`lieux/${HAUTEFONTE}/tramway/port.json`];
+      const gare = files[`lieux/${HAUTEFONTE}/tramway/gare.json`] as {
+        platform: { quays: { line: string }[] };
+      };
+      const quays = gare.platform.quays.filter((q) => q.line === 'ceinture');
       Object.assign(port ?? {}, {
         closed: null,
-        platform: { point: 'horloge-tour', boards: [], shelter: null, quays: [] },
+        platform: { point: 'horloge-tour', boards: [], shelter: null, quays },
       });
     });
     const sim = inTown(two, h(10, 5));
@@ -164,7 +220,9 @@ describe('avant de monter', () => {
     const sim = inTown(content, h(10, 5));
     atDoor(sim, 0);
     wait(sim, 0.1);
-    expect(bubble(sim, 0)).toBe('Monter, la Ceinture vers Port, Arcades, Hauteurs (0,50 €)');
+    expect(bubble(sim, 0)).toBe(
+      'Monter, la Ceinture : tour de la ville, 40 min, retour ici (0,50 €)',
+    );
     sim.world.players[0].toolbar[0] = { item: 'ticket-de-tramway', count: 1 };
     expect(bubble(sim, 0)).toContain('(1 ticket)');
     remember(contextOf(sim), 'hautefonte.acte1.visas-complets', 'fait', 'duo');
@@ -183,6 +241,8 @@ describe('avant de monter', () => {
     };
     expect(read(true)).toContain('Ticket : 0,50 €, au kiosque ou à bord');
     expect(read(true)).toContain('on ne descend encore qu’à l’arrêt « Gare »');
+    // Avant de payer, on sait que c'est une promenade, et combien elle dure.
+    expect(read(true)).toContain('Promenade de 40 minutes, retour ici');
     const shut = read(false);
     expect(shut).toContain('Demande d’abord ton chemin au kiosque de la place.');
     expect(shut).not.toContain('(réservée)');
