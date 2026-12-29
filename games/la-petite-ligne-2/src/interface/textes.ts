@@ -274,6 +274,9 @@ export const TEXTS = {
       doneFact: 'Étape franchie : {fait}',
       missed: 'Étape franchie dans « {suite} ». À relire au carnet ({touche}).',
       missedFact: 'À relire au carnet ({touche}), dans « {suite} » : {fait}',
+      /** Les deux l'ont faite ensemble: chacun la lit. */
+      together: 'Étape franchie à deux dans « {suite} ».',
+      togetherFact: 'Étape franchie à deux : {fait}',
       /** Trop de lignes en attente: une seule pour toutes. */
       several: '{n} étapes franchies : {suites}.',
       severalMissed: '{n} étapes franchies. À relire au carnet ({touche}) : {suites}.',

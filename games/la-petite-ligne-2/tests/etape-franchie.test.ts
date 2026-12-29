@@ -281,16 +281,27 @@ describe('ligne « Étape franchie »', () => {
     }
   });
 
-  it('remis ensemble (`remises` au nom du duo): aucune ligne, chez personne (CN04)', () => {
+  it('remis ensemble, ou un geste à deux: le même avis chez les deux, rien à relire (BW02, BU05)', () => {
     const sim = afterStory(content, []);
-    const event = {
-      type: 'quest_step_done',
-      quest: QUEST,
-      step: 'hache-forgee',
-      by: null,
-    } as const;
-    remember(contextOf(sim), deliveryKey(QUEST, event.step), true, 'duo');
-    for (const me of [0, 1] as const) expect(stepLine(sim.world, content, me, event)).toBeNull();
+    const lines = (quest: string, step: string): (string | undefined)[] =>
+      ([0, 1] as const).map((me) => {
+        const event = { type: 'quest_step_done', quest, step, by: null } as const;
+        const line = stepLine(sim.world, content, me, event);
+        expect(line?.stories).toEqual([]);
+        return line?.text;
+      });
+    for (const p of [0, 1] as const)
+      remember(contextOf(sim), `entendu.aubrune.mado-forge.j${String(p)}`, 1, p);
+    remember(contextOf(sim), deliveryKey(QUEST, 'hache-forgee'), true, 'duo');
+    const [one, two] = lines(QUEST, 'hache-forgee');
+    expect(one).toMatch(/^Étape franchie à deux dans « /);
+    expect(two).toBe(one);
+    for (const step of ['pose', 'soufflet', 'banc'])
+      for (const text of lines('faire-connaissance', step))
+        expect(text, step).toMatch(/^Étape franchie à deux dans « /);
+    // Personne en particulier (une nuit passée): l'avis ordinaire.
+    for (const text of lines('le-train-de-5h12', 'nuit-pension'))
+      expect(text).toMatch(/^Étape franchie dans « /);
   });
 
   it('don, pièce finie et décision: lus après le carnet; une simple avancée, non (CM03)', () => {
@@ -299,14 +310,16 @@ describe('ligne « Étape franchie »', () => {
     const guest = screen(page, sim, 1);
     guest.notice();
     page.key('keydown', 'KeyC');
-    const gift = { type: 'item_given', from: 0, to: 1, item: 'oeuf' };
+    const gift = { type: 'item_given', from: 0, to: 1, item: 'oeuf', count: 2 };
+    const choice = { type: 'decision_changed', decision: 'passage', player: 0, option: 'a' };
     const room = { type: 'room_progress', housing: 'maison-du-garde', room: 'cuisine' };
     guest.emit([
       gift,
       gift,
       { ...room, done: false },
       { ...room, done: true },
-      { type: 'decision_changed', state: 'agreed', player: 0 },
+      { ...choice, state: 'split' },
+      { ...choice, state: 'agreed' },
     ] as unknown as GameEvent[]);
     expect(guest.notice(15)).toBe('');
     page.key('keydown', 'KeyC');
@@ -319,7 +332,8 @@ describe('ligne « Étape franchie »', () => {
       before = text;
     }
     expect(seen).toHaveLength(3);
-    expect(seen[0]).toContain(content.items.oeuf?.name ?? '?');
+    // Les deux dons en une ligne, avec leur compte (CP06); le désaccord dépassé n'est pas dit (CP01).
+    expect(seen[0]).toContain(`${content.items.oeuf?.name ?? '?'} x 4`);
     expect(seen[2]).toBe(TEXTS.notices.decision.agreed);
   });
 

@@ -44,8 +44,9 @@ function line(text: string, quest: string, stories: readonly ToldStory[]): StepL
 }
 
 /**
- * La ligne pour ce joueur, `null`: il a franchi l'étape lui-même, ou avec l'autre (étape à deux,
- * scène, décision, objets remis ensemble: chacun y était et l'a vue passer).
+ * La ligne pour ce joueur, `null`: il a franchi l'étape lui-même, ou chacun l'a vue passer (étape à
+ * deux, scène, décision). Des objets remis ensemble, ou un geste fait à deux que rien d'autre
+ * n'annonce: les deux lisent le même avis, et rien n'est à relire.
  */
 export function stepLine(
   world: ReadonlyWorld,
@@ -54,21 +55,29 @@ export function stepLine(
   event: StepDone,
   notebookKey: string = DECLARED_KEY,
 ): StepLine | null {
-  if (event.by === me || deliveredTogether(world, event.quest, event.step)) return null;
+  if (event.by === me) return null;
   const quest = findQuest(content, event.quest)?.line;
   const step = quest?.chapters.flatMap((c) => c.steps).find((s) => s.id === event.step);
   if (quest === undefined || step === undefined) return null;
   if (step.together || step.decision !== undefined) return null;
   if (step.done.some((c) => c.type === 'scene_seen')) return null;
+  const shared =
+    deliveredTogether(world, event.quest, event.step) ||
+    (event.by === null && step.done.some((c) => 'who' in c && c.who === 'both'));
   const story =
-    toldStories(world, content, event.quest).find(
+    (shared ? [] : toldStories(world, content, event.quest)).find(
       (s) => s.step === event.step && s.kind === 'talk' && missedBy(s, me) && !readBy(world, s, me),
     ) ?? null;
   const fact = doneText(world, content, me, event.quest, event.step);
   const words = { suite: quest.title, touche: notebookKey, fait: fact ?? '' };
-  const { done, doneFact, missed, missedFact } = TEXTS.notices.step;
-  const short = fill(story === null ? done : missed, words);
-  const full = fill(story === null ? doneFact : missedFact, words);
+  const T = TEXTS.notices.step;
+  const [plain, withFact] = shared
+    ? [T.together, T.togetherFact]
+    : story === null
+      ? [T.done, T.doneFact]
+      : [T.missed, T.missedFact];
+  const short = fill(plain, words);
+  const full = fill(withFact, words);
   const fits = fact !== null && full.length <= UI_TUNING.stepLine.maxChars;
   return line(fits ? full : short, quest.title, story === null ? [] : [story]);
 }
