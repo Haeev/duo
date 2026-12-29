@@ -84,7 +84,7 @@
  "points_nommes": [
   {"id": "wagon-vue", "x": 69.5, "y": 99, "role": "histoire", "qui": null, "pourquoi": "d'où l'on découvre le wagon oublié en venant du quai: au sud de la ligne, hors du passage du train, à 4,1 m de sa porte"},
   {"id": "firmin-quai", "x": 203, "y": 101.5, "role": "poste", "qui": "Firmin", "pourquoi": "Firmin attend le train au milieu du quai"},
-  {"id": "anatole-quai", "x": 209, "y": 99.8, "role": "poste", "qui": "Le Contrôleur", "pourquoi": "au bord du quai, face à la voie, devant la porte est de l'autorail (à 5 m du milieu de la rame): le contrôleur tient sa porte, à plus de 5 m de Firmin et hors du banc et de la caisse"},
+  {"id": "anatole-quai", "x": 209, "y": 99.8, "role": "poste", "qui": "Le Contrôleur", "pourquoi": "au bord du quai, côté voie, devant la porte est de l'autorail (à 5 m du milieu de la rame): le contrôleur tient sa porte, à plus de 5 m de Firmin et hors du banc et de la caisse"},
   {"id": "firmin-barriere", "x": 184.5, "y": 100.5, "role": "poste", "qui": "Firmin", "pourquoi": "Firmin à la barrière, en l'absence du garde"},
   {"id": "odette-vitrine", "x": 195, "y": 116, "role": "poste", "qui": "Odette", "pourquoi": "Odette balaie devant sa porte"},
   {"id": "basile-etabli", "x": 178, "y": 90.5, "role": "poste", "qui": "Basile", "pourquoi": "l'établi sous l'auvent"},
