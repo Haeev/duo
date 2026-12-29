@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { restoreWorld } from '../src/sauvegarde/sauvegarde';
 import { calendarOf } from '../src/simulation/monde/calendrier';
 import { createSim, type Sim } from '../src/simulation/noyau/pas';
-import { journal, stepText } from '../src/simulation/quetes/lecture';
+import { journal } from '../src/simulation/quetes/lecture';
 import { countHeld } from '../src/simulation/regles/conditions';
 import { giveItem } from '../src/simulation/sac/actions';
 import { MEMBERS } from './aides';
@@ -257,9 +257,11 @@ describe('la commande n’attend jamais une saison', () => {
     expect(talk(sim, 1, 'firmin')[0]).toBe('firmin-oeufs-merci#a1');
     expect(countHeld(sim.world.players[1], 'oeuf')).toBe(0);
     expect(passed(sim, ACT_2)).toContain('commande-jardin');
-    expect(stepText(sim.world, sim.content, 0, ACT_2, 'commande-jardin')).toBe(
-      'Les œufs et les légumes de la commande sont remis à Firmin.',
-    );
+    // Une fois faite, l'étape se dit sans redemander ni radis ni pommes (BU07).
+    const step = content.places.aubrune?.quests[ACT_2]?.chapters
+      .flatMap((c) => c.steps)
+      .find((s) => s.id === 'commande-jardin');
+    expect(step?.doneText).toBe('La commande du jardin est livrée à Firmin.');
   });
 
   it('les œufs d’abord, par J2, puis les radis par J1: chaque remise est prise et dite (BU01)', () => {

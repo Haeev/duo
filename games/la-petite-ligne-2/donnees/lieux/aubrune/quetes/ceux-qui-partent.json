@@ -791,7 +791,7 @@
               "text": "La cuisine est prête. Préparez-y un pot-au-feu à deux, et portez la marmite à Colette."
             }
           ],
-          "doneText": "La cuisine est refaite et le pot-au-feu est chez Colette.",
+          "doneText": "La cuisine est refaite, et le pot-au-feu est chez Colette.",
           "target": {
             "villager": "colette"
           },

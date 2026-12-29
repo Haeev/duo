@@ -551,6 +551,14 @@ function checkQuest(env: Env, line: QuestLineDef): void {
       if (step.decision !== undefined) checkDecisionStep(env, step, where);
       if (step.alarm !== undefined) checkAlarmStep(env, step, where);
       checkObjectives(env, step, where, scope);
+      if (
+        step.doneText === undefined &&
+        (step.objectives !== undefined ||
+          objectiveTokens(step.objective).some((t) => t.name === 'caisse' || t.name === 'devis'))
+      )
+        problems.push(
+          `${where}: \`doneText\` manque (l'objectif change en chemin ou cite une somme)`,
+        );
       for (const text of [
         step.objective,
         ...(step.objectives ?? []).map((o) => o.text),

@@ -120,6 +120,19 @@ describe('contrôle des dialogues au chargement', () => {
     expect(load([given, { type: 'season_is', seasons: ['spring'] }])).toThrow(/jamais montré/);
   });
 
+  it('réclame `doneText` quand l’objectif change en chemin ou cite une somme', () => {
+    const without = (quest: string, id: string) => (): unknown =>
+      contentWith((files: Record<string, Json>) => {
+        const line = files[`lieux/aubrune/quetes/${quest}.json`] as unknown as {
+          chapters: { steps: { id: string; doneText?: string }[] }[];
+        };
+        for (const step of line.chapters.flatMap((c) => c.steps))
+          if (step.id === id) delete step.doneText;
+      });
+    expect(without('la-minute-d-ecart', 'commande-jardin')).toThrow(/`doneText` manque/);
+    expect(without('la-salle-d-eau', 'epargne')).toThrow(/`doneText` manque/);
+  });
+
   it('refuse un réveil au choix sans scène d’avant l’aube', () => {
     const load = (): unknown =>
       contentWith((files: Record<string, Json>) => {

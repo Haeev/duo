@@ -136,8 +136,9 @@ export const QuestStepSchema = v.strictObject({
     ),
   ),
   /**
-   * L'étape une fois faite, pour « Étape franchie » et la relecture; absent: `objective`. À écrire
-   * quand l'objectif donne des consignes de rechange ou change en chemin.
+   * L'étape une fois faite, au passé et en une phrase courte (« Étape franchie », carnet); absent:
+   * `objective`. Obligatoire quand l'objectif change en chemin (`objectives`) ou cite une somme
+   * (`{caisse}`, `{devis}`): après coup, il redemanderait ce qui est fait.
    */
   doneText: v.exactOptional(TextSchema),
   /** Où mène le repère affiché 3 secondes à la demande (réponse 68), `null`: aucun. */
