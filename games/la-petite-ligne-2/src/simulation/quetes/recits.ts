@@ -463,7 +463,7 @@ function dialogueLines(
     const kept = exchanges(effects) ? duoFacts(effects) : [];
     return kept.some((e) => {
       const who = 'key' in e ? recall(world, e.key)?.who : undefined;
-      return who !== undefined && who !== 'duo' && who !== at.actor;
+      return who !== undefined && who !== at.actor;
     });
   }
   const skips = (id: string | null): boolean => {

@@ -9,11 +9,8 @@ export const FactSchema = v.strictObject({
   v: FactValueSchema,
   by: v.picklist([0, 1, 'duo']),
   day: v.pipe(IntSchema, v.minValue(1)),
-  /**
-   * Fait du duo: le joueur dont la conversation ou le chantier l'a écrit, `duo`: les deux ensemble
-   * (l'avis d'étape dit qui, même après reprise).
-   */
-  who: v.exactOptional(v.picklist([0, 1, 'duo'])),
+  /** Fait du duo: le joueur dont la conversation l'a écrit (le carnet relit à chacun ce qu'il a entendu). */
+  who: v.exactOptional(v.picklist([0, 1])),
 });
 export type Fact = v.InferOutput<typeof FactSchema>;
 
@@ -25,8 +22,9 @@ export const QuestSchema = v.strictObject({
   /** Étapes franchies (les étapes d'un acte peuvent se faire en parallèle); absent: aucune. */
   passed: v.exactOptional(v.array(IdSchema)),
   /**
-   * Étapes ouvertes qu'un geste remplit (semis, récolte): ceux qui y ont mis la main, le dernier à
-   * avoir fini un ouvrage à la fin. Effacé quand l'étape est franchie.
+   * Étapes ouvertes: ceux qui ont mis la main à ce qu'elles attendent (`quetes/auteurs.ts`), le
+   * dernier à avoir fini un ouvrage à la fin. Effacé quand l'étape est franchie. Vide: une partie de
+   * la version 2, que la reprise complète.
    */
   work: v.exactOptional(
     v.record(IdSchema, v.pipe(v.array(v.picklist([0, 1])), v.minLength(1), v.maxLength(2))),
