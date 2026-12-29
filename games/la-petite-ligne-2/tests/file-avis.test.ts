@@ -11,8 +11,12 @@ import { createHud } from '../src/interface/hud';
 import type { PromptModel } from '../src/interface/modeles';
 import { azertyLabel } from '../src/interface/index';
 import { UI_TUNING } from '../src/interface/reglages';
+import { refusalText } from '../src/interface/textes';
 import { installDom, type FakeElement } from './aides-dom';
 import { storyReadKey } from '../src/simulation/quetes/index';
+import { decisionKey } from '../src/simulation/quetes/decisions';
+import { openRequest } from '../src/simulation/demandes/lecture';
+import { REQUESTS, requestKey } from '../src/simulation/demandes/reglages';
 import { heardKey } from '../src/simulation/dialogues/conversation';
 import { remember } from '../src/simulation/regles/memoire';
 import { AUBRUNE, afterStory, aubruneContent, placeOf } from './aides-fetes';
@@ -571,7 +575,7 @@ describe('file des avis', () => {
   it('un avis long dure le temps de se lire, même si l’appelant ne le dit pas (CS05)', () => {
     const h = hudOf();
     const text =
-      '« La fête des barrières fleuries » : deux avis différents. Parlez-en, puis redites-le';
+      '« La fête des barrières fleuries » : deux avis différents. Parlez-en : l’un de vous peut changer le sien.';
     h.hud.queueNotice('info', text, 0, 'decision:a');
     const { baseMs, perCharMs } = UI_TUNING.stepLine;
     expect(h.run(20_000)[0]?.ms).toBeGreaterThanOrEqual(baseMs + text.length * perCharMs - FRAME);
@@ -1251,7 +1255,8 @@ describe('file des avis', () => {
     h.run(500);
     const clock = h.root.querySelector('.hud-clock');
     expect(clock).not.toBeNull();
-    expect(clock?.getAttribute('role')).toBeNull();
+    // Un groupe: son étiquette est nommée, sans rien annoncer (DF05).
+    expect(clock?.getAttribute('role')).toBe('group');
     expect(clock?.getAttribute('aria-live')).toBeNull();
   });
 
@@ -1320,37 +1325,93 @@ describe('file des avis', () => {
 
   it('une décision à deux ne se dit pas deux fois: le rappel la dit, l’avis se tait (DC04)', () => {
     const h = hudOf();
-    const banner = document.createElement('div') as unknown as FakeElement;
-    banner.className = 'decision-rappel';
-    banner.hidden = true;
-    const title = document.createElement('b') as unknown as FakeElement;
-    title.className = 'decision-rappel__titre';
-    title.textContent = 'Décision à deux : La Baronne';
-    banner.append(title);
-    h.root.append(banner);
+    h.sim.world.progress.quests['la-baronne'] = {
+      chapter: 'la-touche',
+      step: 'decision',
+      done: false,
+      passed: ['legende', 'heure', 'appat', 'goujons', 'affut'],
+    };
     const said = (): string => h.root.querySelector('.avis-dit')?.textContent ?? '?';
-    h.hud.notice(
-      h.now(),
-      'info',
-      'Alix a dit son choix : à toi de dire le tien',
-      'decision:baronne',
-    );
-    h.run(100);
-    // Le rappel arrive un instant après l'événement: l'avis lui laisse le temps.
-    expect(said()).toBe('');
-    banner.hidden = false;
+    const text = 'Alix a dit son choix : à toi de dire le tien';
+    remember(contextOf(h.sim), decisionKey('baronne', 0), 'relachee', 'duo');
+    h.hud.notice(h.now(), 'info', text, 'decision:baronne');
     h.run(2000);
     expect(h.raw()).toContain('à toi de dire le tien');
     expect(said()).toBe('');
-    // Une autre décision, que ce rappel ne dit pas.
+    // Une autre décision, que le rappel ne dit pas.
     h.hud.notice(h.now(), 'info', 'Autre suite', 'decision:pour-qui');
     h.run(2000);
     expect(said()).toBe('Autre suite');
-    // Décidée: le rappel s'en va, l'avis seul le dit.
-    banner.hidden = true;
+    // Chez l'invité l'événement précède l'état: l'avis attend, puis dit seul que c'est décidé.
     h.hud.notice(h.now(), 'info', 'C’est décidé', 'decision:baronne');
-    h.run(1000);
+    h.run(500);
+    expect(said()).toBe('');
+    remember(contextOf(h.sim), decisionKey('baronne'), 'relachee', 'duo');
+    h.run(500);
     expect(said()).toBe('C’est décidé');
+  });
+
+  it('l’argent gagné ou dépensé se dit une fois, avec la bourse à jour (DF04)', () => {
+    const h = hudOf();
+    const heard: string[] = [];
+    const listen = (ms: number): void => {
+      for (let t = 0; t < ms; t += FRAME) {
+        h.run(FRAME);
+        const text = (h.root.querySelector('.bourse-dite')?.textContent ?? '?').replace(
+          /\s/gu,
+          ' ',
+        );
+        if (text !== heard.at(-1)) heard.push(text);
+      }
+    };
+    const me = h.sim.world.players[1];
+    me.money = 3850;
+    listen(1000);
+    expect(heard).toEqual(['']);
+    h.hud.money(h.now(), '+3,00\u00a0€');
+    listen(200);
+    // Chez l'invité, le montant suit l'événement.
+    me.money = 4150;
+    listen(UI_TUNING.moneyFloatMs + 500);
+    expect(heard).toEqual(['', '+3,00 €. Bourse : 41,50 €', '']);
+    expect(h.root.querySelector('.bourse-dite')?.getAttribute('aria-live')).toBe('polite');
+  });
+
+  it('le coup d’œil se dit une fois en s’ouvrant (DF07)', () => {
+    const h = hudOf();
+    const heard: string[] = [];
+    const listen = (ms: number): void => {
+      for (let t = 0; t < ms; t += FRAME) {
+        h.sim.world.players[0].body.x += 0.5;
+        h.run(FRAME);
+        const text = h.root.querySelector('.coup-d-oeil-dit')?.textContent ?? '?';
+        if (text !== heard.at(-1)) heard.push(text);
+      }
+    };
+    listen(500);
+    for (let i = 0; i < 2; i++) {
+      h.hud.glance(h.now());
+      listen(UI_TUNING.glanceMs + 500);
+    }
+    // Deux ouvertures, deux annonces: l'autre qui marche ne la fait pas redire.
+    expect(heard).toHaveLength(5);
+    expect([heard[0], heard[2], heard[4]]).toEqual(['', '', '']);
+    expect(heard[1]).toContain(h.sim.world.players[0].name);
+  });
+
+  it('un avis ordinaire attend aussi que le titre d’une scène s’efface, sans perdre son temps (DA08)', () => {
+    const h = hudOf();
+    const title = document.createElement('div') as unknown as FakeElement;
+    title.className = 'scene-title';
+    h.root.append(title);
+    h.run(500);
+    h.hud.notice(h.now(), 'sac', 'Poches pleines');
+    expect(h.run(UI_TUNING.noticeMs * 2)).toEqual([]);
+    title.hidden = true;
+    const [shown, ...others] = h.run(UI_TUNING.noticeMs * 2);
+    expect(others).toEqual([]);
+    expect(shown?.text).toBe('Poches pleines');
+    expect(shown?.ms).toBeGreaterThanOrEqual(UI_TUNING.noticeMs - 2 * FRAME);
   });
 
   it('la bulle d’action se dit une fois posée, touche, verbe et raison; pas à chaque cible frôlée (DC06)', () => {
@@ -1376,9 +1437,118 @@ describe('file des avis', () => {
     show(aim('Ouvrir'), 600);
     expect(zone()).toBe('Espace : Ouvrir');
     show(aim('Ouvrir', 'Il te faut une clé'), 600);
-    expect(zone()).toBe('Espace : Ouvrir. Il te faut une clé');
+    // L'invite vient d'être dite: seule la raison se dit, puis rien ne se répète.
+    expect(zone()).toBe('Il te faut une clé.');
+    show(aim('Ouvrir'), 600);
+    expect(zone()).toBe('Il te faut une clé.');
     show(null, 200);
     expect(zone()).toBe('');
+    // Une cible neuve qui refuse: la raison d'abord, puis ce que ferait la touche, et à quoi.
+    const chest = { ...aim('Ouvrir', 'Il te faut une clé'), target: 'Coffre' } as PromptModel;
+    show(chest, 600);
+    expect(zone()).toBe('Il te faut une clé. Espace : Ouvrir, Coffre');
+    // Le même refus, deux fois: il s'entend deux fois.
+    show(null, 200);
+    const talk = { ...aim('Parler'), target: 'Colette' } as PromptModel;
+    show(talk, 600);
+    expect(zone()).toBe('Espace : Parler, Colette');
+    for (let i = 0; i < 2; i++) {
+      h.hud.refusal(now, 'Pas maintenant');
+      expect([...show(talk, 700)]).toEqual(['', 'Pas maintenant.']);
+    }
+  });
+
+  it('trop sale pour ce choix: l’avis dit où se laver, et se dit sans cible visée (CG02)', () => {
+    const h = hudOf();
+    h.hud.refusal(h.now(), refusalText('too-dirty'));
+    h.run(600);
+    expect(h.root.querySelector('.prompt')?.hidden).toBe(false);
+    expect(h.root.querySelector('.bulle-dite')?.textContent).toBe(
+      'Lave-toi d’abord, à la pompe ou chez toi.',
+    );
+  });
+
+  it('la bulle d’action invisible se tait: mode déco, menu Échap (DC01)', () => {
+    const h = hudOf();
+    const bubble = h.root.querySelector('.prompt');
+    const zone = (): string => h.root.querySelector('.bulle-dite')?.textContent ?? '?';
+    const prompt = {
+      kind: 'act',
+      key: 'Espace',
+      verb: 'Parler',
+      refusal: null,
+      x: 0,
+      y: 0,
+    } as const;
+    let now = h.now();
+    const run = (ms: number): void => {
+      for (let t = 0; t < ms; t += FRAME) {
+        now += FRAME;
+        h.hud.frame({ now, world: h.sim.world, local: 1, prompt, menu: false, yaw: 0 });
+      }
+    };
+    Object.assign(bubble ?? {}, { checkVisibility: () => false });
+    run(1000);
+    expect(zone()).toBe('');
+    Object.assign(bubble ?? {}, { checkVisibility: () => true });
+    const menu = document.createElement('div') as unknown as FakeElement;
+    menu.className = 'lpl-gmenu-layer';
+    h.root.append(menu);
+    run(1000);
+    expect(zone()).toBe('');
+    menu.hidden = true;
+    run(1000);
+    expect(zone()).toBe('Espace\u00a0: Parler');
+  });
+
+  it('sous le menu Échap, le temps de l’avis s’arrête: il se dit et se lit après (DC02)', () => {
+    for (const plain of [true, false]) {
+      const h = hudOf();
+      const menu = document.createElement('div') as unknown as FakeElement;
+      menu.className = 'lpl-gmenu-layer';
+      h.root.append(menu);
+      if (plain) h.hud.notice(h.now(), 'sac', 'Poches pleines');
+      else h.hud.queueNotice('sac', 'Poches pleines');
+      h.run(60_000);
+      expect(h.root.querySelector('.avis-dit')?.textContent).toBe('');
+      menu.hidden = true;
+      h.run(500);
+      expect(h.root.querySelector('.avis-dit')?.textContent).toBe('Poches pleines');
+      const [left] = h.run(20_000);
+      expect(left?.ms, String(plain)).toBeGreaterThanOrEqual(UI_TUNING.noticeMs - 1000);
+    }
+  });
+
+  it('la petite demande dit qui la fait (DC06)', () => {
+    const h = hudOf();
+    const { world } = h.sim;
+    world.minutes = 600;
+    const { facts, states } = REQUESTS;
+    const pose = (fact: string, value: string | number): boolean =>
+      remember(contextOf(h.sim), requestKey(AUBRUNE, fact), value, 'duo');
+    pose(facts.day, world.common.day);
+    pose(facts.state, states.open);
+    // La première demande dont l'habitant est au bourg.
+    const asked = (content.places[AUBRUNE]?.requests?.list ?? [])
+      .map(({ id }) => (pose(facts.today, id) ? openRequest(content, world) : null))
+      .find((open) => open !== null);
+    if (asked === undefined) throw new Error('demande');
+    pose(facts.today, asked.request.id);
+    const body = world.places[AUBRUNE]?.villagers[asked.villager]?.body;
+    if (body === undefined) throw new Error('habitant');
+    Object.assign(world.players[1].body, { x: body.x, y: body.y });
+    // Un HUD qui sait où est le monde à l'écran, contrairement à celui de `hudOf`.
+    const root = document.createElement('div') as unknown as FakeElement;
+    const hud = createHud(root as unknown as HTMLElement, content, azertyLabel, () => ({
+      x: 10,
+      y: 10,
+    }));
+    hud.frame({ now: 100, world, local: 1, prompt: null, menu: false, yaw: 0 });
+    const name = placeOf(content).villagers.find((v) => v.id === asked.villager)?.name ?? '?';
+    const object = content.items[asked.request.item]?.name ?? '?';
+    expect(root.querySelector('.demande-dite')?.textContent.replaceAll('\u00a0', ' ')).toBe(
+      `${name} demande : ${String(asked.request.count)} × ${object}`,
+    );
   });
 
   it('un désaccord dépassé ne se lit pas: la décision prend sa place (CP01)', () => {
