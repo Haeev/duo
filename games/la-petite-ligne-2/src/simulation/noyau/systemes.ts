@@ -8,6 +8,7 @@ import type { Content } from '../../donnees/charger';
 import type { PlayerIndex } from '../../donnees/schemas/communs';
 import type { PlaceState } from '../../etat/lieu';
 import type { Slice, WorldState } from '../../etat/monde';
+import { ambienceSystem } from '../ambiance/index';
 import { needsSystem } from '../besoins/index';
 import { fishingSystem } from '../peche/index';
 import { brickSystem } from '../briques/index';
@@ -130,6 +131,8 @@ export const SYSTEMS: readonly GameSystem[] = [
   requestSystem,
   // Après tous les autres: il lit les objets reçus pendant le pas (`item_gained`).
   orderSystem,
+  // En dernier: il annonce les silences de la musique d'après la scène et l'heure de la fin du pas.
+  ambienceSystem,
 ];
 
 /** Applique la règle des coupures aux deux joueurs (`GameSystem.interrupt`). */

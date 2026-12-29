@@ -4,7 +4,7 @@
  * - au premier contrôle de chaque jour, tire (ou non) la demande du jour: jamais plus d'une,
  *   jamais le même habitant que la veille, jamais un habitant que l'histoire mobilise (scène en
  *   cours, en file, ou qui va partir aujourd'hui), jamais une demande dont l'objet ne s'obtient pas
- *   encore (les conditions de sa fiche);
+ *   encore (les conditions de sa fiche), jamais rien un jour de fête;
  * - suspend la demande tant qu'une scène occupe son habitant, la rouvre ensuite.
  * Le dialogue de la demande est fabriqué au chargement (`donnees/demandes.ts`): remettre l'objet,
  * la récompense et le fait « honorée » passent par le moteur de dialogues. Tout l'état tient en
@@ -15,6 +15,7 @@ import type { RequestContent } from '../../donnees/charger';
 import type { RequestDef } from '../../donnees/schemas/demande';
 import type { SimContext, GameSystem } from '../noyau/systemes';
 import { SIM_HZ } from '../noyau/constantes';
+import { eventsOn } from '../monde/agenda';
 import { placeKey, unitHash } from '../monde/meteo';
 import { evaluateAll, type RuleContext } from '../regles/conditions';
 import { recall, remember } from '../regles/memoire';
@@ -98,6 +99,7 @@ export function drawRequest(sim: SimContext, placeId: string): void {
   };
   if (
     today < settings.firstDay ||
+    eventsOn(sim, placeId, today).some((e) => REQUESTS.feastKinds.includes(e.kind)) ||
     unitHash(sim.world.seed, where, today, REQUESTS.salts.chance) >= settings.chance
   ) {
     none();

@@ -266,9 +266,11 @@ function lose(
   player: PlayerIndex,
   { refusal: said }: Extract<Verdict, { act: false }>,
 ): true {
-  // Rien à redire de la cible, mais la bulle « Manger » est là: c'est elle qui clignote.
-  const silent = said === null && aimOf(sim, player) === null;
-  const refusal = silent && heldMeal(sim, player)?.refusal === null ? NOT_THE_MEAL.refusal : said;
+  // Rien à redire de la cible. La bulle « Manger » est là: c'est elle qui clignote. Un plat gardé n'en a
+  // pas: sa raison se dit tout de suite.
+  const meal = said === null && aimOf(sim, player) === null ? heldMeal(sim, player) : null;
+  const kept = meal?.refusal === 'quest-meal' ? { reason: 'quest-meal', target: null } : said;
+  const refusal = meal?.refusal === null ? NOT_THE_MEAL.refusal : kept;
   if (refusal !== null) sim.emit({ type: 'refused', player, ...refusal });
   return true;
 }
@@ -304,7 +306,8 @@ function press(
     // L'écran ne montrait rien, mais la bulle va paraître ou vient de s'effacer: jamais par surprise.
     // Sans date ni cible, ce n'est pas un écran qui parle (essais, robots): l'hôte juge seul.
     const near = intent.tick === undefined ? null : aimAround(sim, player, asked, seen);
-    if (near?.act === false) return lose(sim, player, near);
+    if (near?.act === false && (meal.refusal === null || seen !== null))
+      return lose(sim, player, near);
     if (meal.refusal !== null)
       sim.emit({ type: 'refused', player, reason: meal.refusal, target: null });
     else eatFrom(sim, player, meal.from);

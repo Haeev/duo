@@ -3,6 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { aimOf } from '../src/simulation/briques/visee';
+import { trianglesDe, type Sommet } from './aides-glb';
 import { act, wait } from './aides-l3';
 import { put } from './aides-noyau';
 import { aubruneAt, aubruneContent } from './aides-suites-aubrune';
@@ -39,6 +40,10 @@ const cases = ((): number[] => {
 const sol = (x: number, y: number): string | undefined =>
   brute.terrain.legend[cases[Math.floor(y) * brute.width + Math.floor(x)] ?? -1];
 
+/** Les sommets d'une matière d'un modèle livré, dans son repère. */
+const sommets = (modele: string, matiere: string): Sommet[] =>
+  (trianglesDe('aubrune-mobilier.glb', modele).get(matiere) ?? []).flat();
+
 describe('la friche du tunnel', () => {
   it('KJ01: la halte des poseurs est à 6 m de l’axe, le brasero entre le banc et la voie', () => {
     const banc = objet('poseurs-banc');
@@ -63,10 +68,16 @@ describe('la friche du tunnel', () => {
     for (const x of [325.5, 326.5, 327.5])
       for (const y of [81.5, 82.5]) expect(sol(x, y)).toBe('potager');
     expect(map.objects.filter((o) => o.id.startsWith('jardin-bord-'))).toHaveLength(10);
+    // KL04: comparé aux modèles livrés. Le bec de la gouttière tombe dans le tonneau, sous le toit.
     const [tonneau, guerite] = [objet('jardin-tonneau'), objet('guerite-du-cantonnier')];
-    // Le toit de la guérite n'a qu'une pente, vers la voie: le tonneau est au pied de cette façade.
-    expect(tonneau.y - 0.5 - (guerite.y + 1)).toBeCloseTo(0);
-    expect(Math.abs(tonneau.x - guerite.x)).toBeLessThanOrEqual(1.5);
+    const bec = sommets('lineman-hut', 'metal').filter(([x, y]) => x > 1 && y < 1.01 && y > 0.9);
+    expect(bec.length).toBeGreaterThan(0);
+    const bord = Math.max(...bec.map(([, , z]) => z));
+    const rayon = Math.max(...sommets('barrel', 'bois').map(([x]) => x));
+    for (const [x, , z] of bec.filter((s) => s[2] > bord - 0.01))
+      expect(Math.hypot(guerite.x + x - tonneau.x, guerite.y + z - tonneau.y)).toBeLessThan(rayon);
+    const toit = Math.max(...sommets('lineman-hut', 'tuile').map(([x]) => x));
+    expect(tonneau.x + rayon).toBeLessThanOrEqual(guerite.x + toit);
   });
 
   it('l’herbe garde son contour libre et s’arrête avant le bord de la carte', () => {
@@ -75,11 +86,12 @@ describe('la friche du tunnel', () => {
       'friche-rocheuse',
       'friche',
     ]);
-    // KL02: un coteau boisé ferme le bord est, cinq cases que personne ne traverse.
+    // KL02: un coteau boisé ferme le bord est, assez épais pour que la vue la plus
+    // large, depuis le bord de la friche, n'atteigne jamais le bout de la carte (KS01).
     const plein = (x: number, y: number): boolean =>
       map.blocked.some((r) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h);
     for (let y = 62; y < 100; y++)
-      for (let x = 379; x < 384; x++)
+      for (let x = 373; x < 384; x++)
         expect([sol(x, y), plein(x, y)], `${String(x)}; ${String(y)}`).toEqual(['hors-jeu', true]);
   });
 
@@ -113,12 +125,50 @@ describe('la friche du tunnel', () => {
     expect(sim.world.players[0].money).toBe(argent);
   });
 
-  it('KL03, KL07: la lorry est au bord de la voie, ses roues à l’écartement des rails', () => {
+  it('KL03, KL07: le lorry est au bord de la voie, ses roues à l’écartement des rails', () => {
     const lorry = objet('friche-lorry');
     expect(axe(lorry.x, lorry.y)).toBeLessThan(6);
-    const manifeste = JSON.parse(
-      readFileSync(new URL('../assets/commun/decors/decors.json', import.meta.url), 'utf8'),
-    ) as { models: Record<string, { size: { d: number } } | undefined> };
-    expect(manifeste.models['ballast-trolley']?.size.d).toBeGreaterThan(1.44);
+    // Le milieu de chaque roue, lu dans le modèle: 1,44 m d'un rail à l'autre.
+    const roues = sommets('ballast-trolley', 'metal').filter(([x, y]) => x < 0 && y < 0.05);
+    const cote = (signe: 1 | -1): number => {
+      const z = roues.map((v) => v[2]).filter((v) => v * signe > 0);
+      return (Math.min(...z) + Math.max(...z)) / 2;
+    };
+    expect(cote(1) - cote(-1)).toBeCloseTo(1.44, 2);
+  });
+
+  it('KS04: l’essieu a une roue au sol et l’autre en l’air', () => {
+    const roue = (signe: 1 | -1): number =>
+      Math.min(
+        ...sommets('lost-axle', 'metal')
+          .filter(([x]) => x * signe > 0.55)
+          .map(([, y]) => y),
+      );
+    expect(roue(-1)).toBeLessThan(0.03);
+    expect(roue(1)).toBeGreaterThan(0.15);
+  });
+
+  it('KS06: la porte de la cabane donne sur le lorry et les traverses', () => {
+    const cabane = objet('poseurs-cabane');
+    // Quart de tour 3: la façade regarde l'ouest.
+    expect(cabane.rotation).toBe(3);
+    for (const id of ['friche-lorry', 'fond-traverses']) expect(objet(id).x).toBeLessThan(cabane.x);
+  });
+
+  it('KS08: au sud-est, il y a de quoi faire à chaque saison', () => {
+    const donne = (type: string, saison: string): boolean =>
+      content.props[type]?.bricks.some(
+        (b) =>
+          b.brick !== 'harvest' ||
+          content.resources[b.resource]?.loot.some(
+            (l) => l.seasons.length === 0 || (l.seasons as readonly string[]).includes(saison),
+          ) === true,
+      ) === true;
+    for (const saison of ['spring', 'summer', 'autumn', 'winter'])
+      expect(
+        map.objects.filter((o) => o.x > 360 && o.y > 80 && o.y < 100 && donne(o.type, saison))
+          .length,
+        saison,
+      ).toBeGreaterThan(1);
   });
 });

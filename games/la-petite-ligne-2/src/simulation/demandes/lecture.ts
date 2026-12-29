@@ -3,10 +3,12 @@
  * la même chez l'hôte et chez l'invité. Le rendu et l'interface y lisent la demande du jour.
  */
 import type { Content } from '../../donnees/charger';
+import type { PlayerIndex } from '../../donnees/schemas/communs';
 import type { RequestDef } from '../../donnees/schemas/demande';
 import type { SceneDef } from '../../donnees/schemas/scene';
 import type { ReadonlyWorld } from '../../etat/monde';
 import { isOffstage } from '../../etat/habitants';
+import { evaluate } from '../regles/conditions';
 import { recall } from '../regles/memoire';
 import { REQUESTS, requestKey } from './reglages';
 
@@ -46,6 +48,19 @@ export function openRequest(content: Content, world: ReadonlyWorld): OpenRequest
   const villager = world.places[world.common.place]?.villagers[today.request.villager];
   if (villager === undefined || isOffstage(villager.life?.presence)) return null;
   return { request: today.request, villager: today.request.villager };
+}
+
+/** La demande ouverte de cet habitant, si ce joueur a de quoi la remettre; sinon `null`. */
+export function requestToHandOver(
+  look: { readonly content: Content; readonly world: ReadonlyWorld },
+  player: PlayerIndex,
+  villager: string,
+): RequestDef | null {
+  const today = todaysRequest(look.content, look.world);
+  if (today?.state !== REQUESTS.states.open || today.request.villager !== villager) return null;
+  const { item, count } = today.request;
+  const has = evaluate({ ...look, actor: player }, { type: 'item_in_bag', item, count });
+  return has ? today.request : null;
 }
 
 /** Habitants qui parlent ou bougent dans une scène (un habitant du lieu, jamais un rôle ni le récit). */

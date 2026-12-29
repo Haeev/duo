@@ -1,6 +1,7 @@
 // Le pas de simulation du socle: vide de règles, mais déterministe, horodaté et conforme au schéma d'état.
 import * as v from 'valibot';
 import { describe, expect, it } from 'vitest';
+import type { WorldState } from '../src/etat/monde';
 import { DATA_SCHEMA, WorldSchema } from '../src/etat/monde';
 import { restoreWorld, snapshotOf } from '../src/sauvegarde/sauvegarde';
 import { SIM_HZ } from '../src/simulation/noyau/constantes';
@@ -98,6 +99,7 @@ describe('pas de simulation vide', () => {
       'rue',
       'demandes',
       'commandes',
+      'ambiance',
     ]);
   });
 });
@@ -147,7 +149,13 @@ describe('sauvegarde', () => {
       data: JSON.parse(JSON.stringify(snapshot.data)) as unknown,
     };
     const restored = restoreWorld(content, loaded, [MEMBERS[1], MEMBERS[0]]);
-    expect(restored.ok && fingerprint(restored.world)).toBe(fingerprint(sim.world));
+    const saved = snapshot.data as WorldState;
+    expect(restored.ok && fingerprint(restored.world)).toBe(fingerprint(saved));
+    // Rien ne manque à l'enregistrement que les silences annoncés, donnée de séance.
+    const live = structuredClone(sim.world);
+    expect(Object.values(live.places).some((place) => place.calm !== undefined)).toBe(true);
+    for (const place of Object.values(live.places)) delete place.calm;
+    expect(fingerprint(saved)).toBe(fingerprint(live));
   });
 
   it('dit pourquoi elle refuse: autre format, état abîmé, autre duo', () => {
