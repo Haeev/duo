@@ -67,7 +67,7 @@ import {
 } from './terrain-rendu';
 import { GROUND_ORDER } from '../table';
 import { FusedBuilder, type FusedRange, showFused } from './fusion';
-import { type Eye, trianglesOf, trimBuilding, trimFused } from './tri-exemplaires';
+import { type Eye, trianglesOf, trimBuilding, trimFused, trimSown } from './tri-exemplaires';
 import { tileRect } from './tuiles';
 
 export interface TileMaterials {
@@ -1257,12 +1257,12 @@ export function* buildTile(kit: TileKit, tile: number): Generator<void, TileView
  * Dallages, ballast et files (haies, murs, grilles): seuls partent les morceaux que la vue montre, ou dont l'ombre y tombe
  * (`sun`), comme pour les arbres. Le maillage reste un seul appel et garde son ordre.
  */
-function* trimGround(kit: TileKit, mesh: Mesh, sun: boolean): Generator<void, void> {
+function* trimGround(kit: TileKit, mesh: Mesh, sun: boolean, rigid = false): Generator<void, void> {
   if (kit.eye === undefined) return;
   yield;
   const pieces = yield* spanSteps(mesh.geometry);
   mesh.userData.fused = true;
-  trimFused(mesh, pieces, kit.eye, { view: true, sun, others: true });
+  trimFused(mesh, pieces, kit.eye, { view: true, sun, others: true, rigid });
 }
 
 function* tileSteps(kit: TileKit, view: TileView, tile: number): Generator<void, void> {
@@ -1293,7 +1293,7 @@ function* tileSteps(kit: TileKit, view: TileView, tile: number): Generator<void,
         mesh.receiveShadow = true;
         mesh.userData.ground = true;
         view.add(mesh);
-        yield* trimGround(kit, mesh, false);
+        yield* trimGround(kit, mesh, false, true);
       }
   }
   yield;
@@ -1439,7 +1439,11 @@ function* tileSteps(kit: TileKit, view: TileView, tile: number): Generator<void,
         if (item !== undefined) putBox(mesh, i, item);
       },
     );
-    for (const mesh of [stones, blades]) if (mesh !== null) mesh.userData.semis = true;
+    for (const mesh of [stones, blades]) {
+      if (mesh === null) continue;
+      mesh.userData.semis = true;
+      if (kit.eye !== undefined) trimSown(mesh, kit.eye);
+    }
     yield;
   }
 
