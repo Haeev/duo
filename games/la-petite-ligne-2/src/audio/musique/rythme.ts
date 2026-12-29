@@ -48,6 +48,12 @@ function shapeOf({ playSeconds: [playLow, playHigh], quietSeconds }: Rhythm): Sh
   };
 }
 
+/** Le début des silences ne varie pas: ils battraient comme une horloge. */
+export function isMechanical(rhythm: Rhythm): boolean {
+  const [low, high] = rhythm.playSeconds;
+  return low < high && shapeOf(rhythm).slack <= 0;
+}
+
 /** Bornes de silence vraiment tenues (s); `table.ts` refuse un rythme qui en écrit d'autres. */
 export function trimmedQuiet(rhythm: Rhythm): readonly [number, number] {
   const { shortest, longest } = shapeOf(rhythm);
@@ -114,6 +120,11 @@ export class Silences {
     this.arriving = true;
   }
 
+  /** Ce qui précède est clos (une nuit dormie): la musique reprend sur une plage de jeu entière. */
+  renew(): void {
+    this.rested = true;
+  }
+
   /**
    * `time`: heure de session (s). `position`: où en est l'air de référence dans sa boucle (s). Passé
    * le plus court de sa plage, le silence finit au premier début de boucle, pour ne pas revenir au
@@ -144,6 +155,29 @@ export class Silences {
     if (this.arriving) this.freeUntil = time + this.arrivalSeconds;
     this.arriving = false;
     return this.silent(time, position);
+  }
+
+  /**
+   * Le silence en cours, ou le prochain si rien ne change d'ici là: son début et sa fin (heure de
+   * session, s). `loopSeconds`: durée de l'air de référence, sur un début de laquelle il finit.
+   */
+  upcoming(time: number, loopSeconds: number): readonly [number, number] | null {
+    if (this.calendar === null || this.rested) return null;
+    const { name, rhythm, from } = this.calendar;
+    const shape = shapeOf(rhythm);
+    const label = from === null ? 'running' : `opening:${name}`;
+    // Heure de session où commencerait la période 0.
+    const origin = from === null ? 0 : from - opened(shape, 0);
+    const now = Math.floor((time - origin) / shape.period);
+    for (let index = now; index < now + 4; index++) {
+      if (index === this.over) continue;
+      const start = origin + startOf(shape, this.seed, label, index);
+      const endable = start + shape.shortest;
+      const back = loopSeconds > 0 ? Math.ceil(endable / loopSeconds) * loopSeconds : endable;
+      const end = Math.min(back, start + shape.longest);
+      if (end > time && start >= this.freeUntil) return [start, end];
+    }
+    return null;
   }
 
   private planned(time: number): Silence | null {
