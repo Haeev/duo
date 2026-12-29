@@ -233,6 +233,8 @@ export function createSkittlesOverlay(options: SkittlesOverlayOptions): Skittles
   let noticeText = '';
   /** Consigne qui attend la fin de l'avis en cours. */
   let nextNotice = '';
+  /** La dernière annonce dite: recouverte par « Lancer annulé », elle revient après. */
+  let announcedText = '';
   let cardAge = 0;
   let cardOpen = false;
   /** Le clic en cours a servi à annoncer une quille: il ne dose pas. */
@@ -357,7 +359,9 @@ export function createSkittlesOverlay(options: SkittlesOverlayOptions): Skittles
   function tellAnnounce(pin: string | null, show: (text: string) => void = showNotice): void {
     const game = table.game;
     if (game === null) return;
-    show(pin === null ? T.noAnnounce : fillText(T.announced, { place: pinPlace(game, pin) }));
+    announcedText =
+      pin === null ? T.noAnnounce : fillText(T.announced, { place: pinPlace(game, pin) });
+    show(announcedText);
   }
 
   /** Ce qui peut attendre laisse d'abord lire que le tronc est vide, ou qu'un lancer est perdu. */
@@ -604,7 +608,11 @@ export function createSkittlesOverlay(options: SkittlesOverlayOptions): Skittles
 
   /** Le lancer en cours est perdu sans que le joueur l'ait voulu: on le lui dit. */
   function loseThrow(): void {
-    if (holding) showNotice(T.dropped);
+    if (holding) {
+      const covered = noticeLeft > 0 && noticeText === announcedText ? noticeText : nextNotice;
+      showNotice(T.dropped);
+      nextNotice = covered;
+    }
     dropThrow();
   }
 
