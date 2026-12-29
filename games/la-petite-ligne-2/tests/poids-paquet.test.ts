@@ -64,13 +64,15 @@ const LOTS = new Map(
  */
 const PLACES: readonly Place[] = [
   // Relevé du 2026-12-27: sons 0,20 Mo et 10 fichiers, décors 0,31 Mo et 1 fichier.
+  // Décors à 5 Mo et fiches à 320 fichiers: décision du client, questions 64 et 69 du suivi,
+  // 29 décembre 2026 (2,5 Mo et 160 fichiers avant).
   {
     id: 'hautefonte',
     sons: { prefixes: ['assets/commun/son/effets/rue-'], maxBytes: 0.8 * MO, maxFiles: 40 },
-    décors: { prefixes: ['assets/commun/decors/ville-'], maxBytes: 2.5 * MO, maxFiles: 6 },
+    décors: { prefixes: ['assets/commun/decors/ville-'], maxBytes: 5 * MO, maxFiles: 6 },
     // Relevé du 2026-12-28, lieu monté: fiches 729 473 octets et 134 fichiers
     // (plus 15 %), portraits 0,33 Mo et 6 fichiers (quatre fois, comme les sons).
-    fiches: { maxBytes: 850_000, maxFiles: 160 },
+    fiches: { maxBytes: 850_000, maxFiles: 320 },
     portraits: { maxBytes: 1.4 * MO, maxFiles: 24 },
   },
 ];

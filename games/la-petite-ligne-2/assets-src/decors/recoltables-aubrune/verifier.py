@@ -81,6 +81,9 @@ def main():
     manifeste = lire_json(os.path.join(dossier, "decors.json"))
     modeles = manifeste["models"]
     miens = {i: m for i, m in modeles.items() if m.get("source") == source}
+    if not miens:
+        connues = sorted({str(m.get("source")) for m in modeles.values()})
+        erreurs.append(f"aucun modèle de la chaîne « {source} » (chaînes livrées: {', '.join(connues)})")
     materiaux = manifeste.get("materials", {})
     glbs = {}
     for fichier in sorted({m["file"] for m in miens.values()}):
@@ -186,7 +189,8 @@ def main():
         if len(entree["stages"]) != stades + 1 or len(entree["thirsty"]) != stades:
             erreurs.append(f"culture {ident}: {len(entree['stages'])} modèles pour {stades} stades et la maturité (relancer construire.sh)")
         for modele in entree["stages"] + entree["thirsty"]:
-            if modele not in modeles:
+            # Les cultures sont à la chaîne des récoltables: elle seule les juge, et ne cite que ses modèles.
+            if source == SOURCE and modele not in miens:
                 erreurs.append(f"culture {ident}: modèle « {modele} » absent")
     # Meubles récoltables: le modèle, et ce que la ressource laisse une fois récoltée.
     ressources = {}

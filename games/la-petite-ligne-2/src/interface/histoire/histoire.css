@@ -403,6 +403,14 @@
 .lpl-ui .scene-missed[hidden] {
   display: none;
 }
+/* Le bandeau d'une fête (`annonce.css`, en haut à droite) la couvrirait sur une petite fenêtre: elle se
+   range à sa gauche, et reste au centre quand il y a la place. */
+.lpl-ui:has(.annonce:not([hidden])) .scene-missed {
+  left: auto;
+  right: max(20.5rem, 50% - 17rem);
+  width: min(34rem, 100% - 35rem);
+  transform: none;
+}
 .lpl-ui .scene-card__msg {
   margin: 0;
   padding: 0.125rem 0.625rem;

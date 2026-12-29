@@ -18,6 +18,7 @@ import {
   promenade,
   rideNow,
   sameRame,
+  sceneKept,
   sightsOf,
   stopOpen,
   type RideView,
@@ -45,7 +46,8 @@ export interface TramScreen {
   onEvent(event: GameEvent, me: PlayerIndex, now: number): TramNotice | null;
   /** La bulle devant une portière: la ligne, où elle va, le prix; `null`: ce n'est pas une rame. */
   verb(aim: string, refusal: string | null, world: ReadonlyWorld, me: PlayerIndex): string | null;
-  frame(world: ReadonlyWorld, me: PlayerIndex, hidden: boolean): void;
+  /** À chaque image; rend un avis pour la file du HUD, `null`: rien. */
+  frame(world: ReadonlyWorld, me: PlayerIndex, hidden: boolean): TramNotice | null;
   key(code: string, now: number): boolean;
   dispose(): void;
 }
@@ -76,6 +78,8 @@ export function createTramScreen(options: TramScreenOptions): TramScreen {
   let asked: boolean | null = null;
   /** La ligne où ce joueur vient de monter: chez l'invité, l'événement arrive avant l'état. */
   let boardedLine = '';
+  /** La scène dont on vient de dire qu'elle attend l'autre, et son retour: dite une fois par voyage. */
+  let keptSaid = '';
 
   const chip = (action: 'act' | 'back'): HTMLElement =>
     el('span', { class: 'key', text: pad.label(action) });
@@ -148,6 +152,20 @@ export function createTramScreen(options: TramScreenOptions): TramScreen {
     if (leaves(me) && rideOf(place, other) === null)
       return { text: fill(agreeFor(world, other, T.notices.otherStayed), { nom }), key: 'tram' };
     return null;
+  }
+
+  /** Arrivé seul là où l'histoire attend les deux: l'autre est en tram, on dit quand il revient. */
+  function sceneWaits(world: ReadonlyWorld, me: PlayerIndex): TramNotice | null {
+    const kept = sceneKept({ content, world }, me);
+    if (kept === null) return null;
+    const said = `${kept.scene} ${String(world.common.day)} ${String(kept.at)}`;
+    if (said === keptSaid) return null;
+    keptSaid = said;
+    const nom = nameOf(me === 0 ? 1 : 0);
+    return {
+      text: bound(fill(T.notices.sceneKept, { nom, heure: clock(kept.at) })),
+      key: 'tram-scene',
+    };
   }
 
   function drawStrip(world: ReadonlyWorld, me: PlayerIndex): void {
@@ -346,6 +364,7 @@ export function createTramScreen(options: TramScreenOptions): TramScreen {
       drawStrip(world, me);
       strip.hidden = !aboard || hidden;
       if (board !== null) drawBoard(world, board);
+      return sceneWaits(world, me);
     },
     key(code, now) {
       if (board === null) return false;
