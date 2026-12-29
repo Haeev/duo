@@ -592,12 +592,6 @@ etats = ["bare"]
 # Fouille: terre remuée et éclats clairs. Pêche: touffe de roseaux et piquet au bord de l'eau.
 # Insectes: grandes ombelles où les papillons se posent.
 [[modeles]]
-id = "dig-spot"
-famille = "repere"
-sorte = "fouille"
-graine = 311
-
-[[modeles]]
 id = "fishing-spot"
 famille = "repere"
 sorte = "peche"
@@ -1930,7 +1924,7 @@ famille = "mobilier"
 sorte = "signal-carre"
 graine = 2593
 budget = 420
-pourquoi = "signal carré mécanique (4,5 m), cocarde à damier rouge et blanc rouillée, fermée"
+pourquoi = "signal carré mécanique (4,5 m), cocarde à damier rouge et blanc rouillée, fermée; sa plaque à hauteur d'yeux"
 
 [[modeles]]
 id = "telegraph-pole"

@@ -157,8 +157,17 @@ export function createSceneBand(options: SceneLineOptions, tools: SceneBandTools
 
   function startPage(): void {
     writer.start(pages[page] ?? '', reduced());
-    said.say(pages[page] ?? '');
+    sayPage();
     setText(text, writer.visible);
+  }
+
+  /** Qui parle, puis sa réplique; le nom ne se redit pas à la page suivante. */
+  function sayPage(): void {
+    const line = model?.line ?? null;
+    const first = line !== null && page === 0;
+    const lead = first ? `${speakerName(line)}\u00a0: ` : '';
+    const alone = first && line.audience === 'me' ? `${T.onlyYou}. ` : '';
+    said.say(`${alone}${lead}${pages[page] ?? ''}`);
   }
 
   function setupLine(line: SceneLineModel, now: number): void {
@@ -282,7 +291,7 @@ export function createSceneBand(options: SceneLineOptions, tools: SceneBandTools
         setText(titleText, model.title);
       }
       show(title, now < titleUntil && !blocked);
-      titleSaid.say(title.hidden ? '' : title.textContent);
+      titleSaid.say(title.hidden ? '' : `${T.sceneEyebrow}\u00a0: ${model.title}`);
 
       // Fondu: la durée est celle du temps de la scène quand c'en est un.
       black = model.fade === 'black';
@@ -317,7 +326,7 @@ export function createSceneBand(options: SceneLineOptions, tools: SceneBandTools
       if (key !== beatKey) {
         beatKey = key;
         setupLine(line, now);
-      }
+      } else if (!bandShown) sayPage(); // Le carnet l'avait coupée: elle se redit.
       if (!bandShown) {
         bandShown = true;
         band.hidden = false;

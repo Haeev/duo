@@ -28,6 +28,12 @@ export interface DialogueTuning {
    */
   readonly alreadyDone: { readonly node: string };
   /**
+   * Page dite quand un échange d'histoire, atteint sans choix, est refusé à qui est trop sale: la
+   * remarque d'hygiène de l'habitant (elle dit où se laver), sinon `dialogue.tooDirty` de
+   * `reglages.json`, puis la conversation se ferme et reprendra à l'échange.
+   */
+  readonly tooDirty: { readonly node: string };
+  /**
    * Priorité à partir de laquelle un dialogue a quelque chose à dire (histoire, quête, souvenir,
    * première rencontre, remarque sur l'hygiène): l'offre de la boutique ne le suit pas à sa
    * première écoute du jour. En dessous: conversation ordinaire (quotidien). Ce qui passe avant la
@@ -50,6 +56,7 @@ export const DIALOGUES: DialogueTuning = {
   orderOffer: { node: 'offre-de-la-commande', open: 'livrer-la-commande', leave: 'pas-maintenant' },
   giftRefused: { node: 'don-sans-place' },
   alreadyDone: { node: 'deja-fait-a-deux' },
+  tooDirty: { node: 'trop-sale' },
   pendingPriority: 10,
   heardPrefix: 'entendu',
 };

@@ -10,6 +10,19 @@ Tout ce que le jeu dessine dehors et dans les pièces sort de trois chaînes enc
 
 Chacune a son README (recette d'ajout sans code, contrôle, planche sur le rendu du jeu).
 
+`reperes-communs/` est une petite chaîne à part, pour ce que **plusieurs lieux** montrent: le point à fouiller et le creux déjà fouillé (`dig-spot`, `dig-spot-bare`), dans `assets/commun/decors/commun-reperes.glb`. Aucune chaîne de lieu ne réécrit ce fichier, et elle ne réécrit celui de personne.
+
+### Ajouter un repère commun
+
+1. La forme existe déjà: copie une entrée `[[modeles]]` de `reperes-communs/reperes.toml`, change `id` et `graine`.
+2. Une forme neuve: une `sorte` de plus dans `repere` (`recoltables-aubrune/familles.py`), puis l'entrée.
+3. `etats = ["bare"]` si le repère change une fois vidé: il lui faut les deux dessins.
+4. Une teinte ou un matériau de plus: une ligne dans `[teintes]` ou `[materiaux]`, sous le même nom que dans `recoltables.toml`.
+5. `bash games/la-petite-ligne-2/assets-src/decors/reperes-communs/construire.sh`: doit finir par `0 erreur(s)`.
+6. Branche la fiche du meuble: `"model": "<id>"`. Regarde-le: `pnpm atelier voir <lieu>`.
+
+Un modèle ne passe ici que si deux lieux au moins le montrent. Un modèle d'un seul lieu reste dans la chaîne de ce lieu.
+
 ## Teintes en 16 bits (`quantifier_couleurs.py`)
 
 Blender écrit les teintes des sommets (`COLOR_0`) en flottants 32 bits. `exporter` (`recoltables-aubrune/construire.py`, repris par `mobilier-ville/`) les range aussitôt en entiers de 16 bits normalisés: 4 octets de moins par sommet (environ 840 Ko sur la famille des décors), écart inférieur à 0,002 pas de 1/255, image inchangée. Pas en 8 bits: les teintes sont linéaires, des sombres bougeraient jusqu'à 3 pas sRGB. Le jeu ramène tout en flottants à l'arrivée (`floatAttributes`, `src/rendu/lieu/decors.ts`). Sur des GLB déjà écrits: `python3 games/la-petite-ligne-2/assets-src/decors/quantifier_couleurs.py games/la-petite-ligne-2/assets/commun/decors` (relançable, un fichier déjà quantifié reste tel quel).

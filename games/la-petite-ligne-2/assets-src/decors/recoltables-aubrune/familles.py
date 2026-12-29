@@ -1127,7 +1127,22 @@ def repere(entree: dict, ctx: Contexte) -> list[dict]:
                 quartz[i % len(quartz)],
                 at(math.cos(a) * d, 0.0, math.sin(a) * d, a, penche(graine + i, 0.3), penche(graine + i + 1, 0.3)),
             )
-        return [_modele(entree["id"], s, states={"bare": entree["id"]} if sorte == "fouille" else {}, variants=[], jitter={"yaw": True, "scale": [0.95, 1.05]})]
+        ecarts = {"yaw": True, "scale": [0.95, 1.05]}
+        if "bare" not in entree.get("etats", []):
+            return [_modele(entree["id"], s, states={}, variants=[], jitter=ecarts)]
+        # Fouillé: un creux sombre, la terre rejetée d'un seul côté, plus un éclat. On voit de loin
+        # que quelqu'un est déjà passé.
+        vide = Atelier(graine + 1)
+        vide.galet(0.27, 0.035, 0.22, at(0, 0, 0, graine), "terre", terre[-1], graine, points=11, dessus=ctx.un("creux"), pose=0.3)
+        for i in range(4):
+            a = graine + (i - 1.5) * 0.55
+            rr = entre(0.09, 0.13, graine + i * 2.3)
+            vide.galet(rr, rr * 0.75, rr, at(math.cos(a) * 0.34, 0, math.sin(a) * 0.34, a), "terre", terre[i % len(terre)], graine + i + 5, points=7, dessus=ctx.un("terre_billon_dessus"), pose=0.25)
+        nom = f"{entree['id']}-bare"
+        return [
+            _modele(entree["id"], s, states={"bare": nom}, variants=[], jitter=ecarts),
+            _modele(nom, vide, etat="bare", de=entree["id"]),
+        ]
     if sorte == "peche":
         # Coin de pêche: une touffe de roseaux larges et de massettes, un piquet d'amarre usé.
         roseau = ctx.tons("roseau")

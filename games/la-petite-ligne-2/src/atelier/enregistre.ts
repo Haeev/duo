@@ -22,3 +22,23 @@ export function readSaved(drawer: Drawer): string {
   drawer.removeItem(KEY);
   return said;
 }
+
+/**
+ * La question posée quand le contrôle trouve une erreur. Ce que l'enregistrement remplacerait se lit
+ * ici, avant la réponse: après, c'est écrit.
+ */
+export function reasonQuestion({
+  controle = [],
+  avis = [],
+}: {
+  readonly controle?: readonly { readonly niveau: string; readonly message: string }[];
+  readonly avis?: readonly string[];
+}): string {
+  const errors = controle.filter((c) => c.niveau === 'erreur');
+  const lines = (list: readonly string[]): string => list.map((line) => `- ${line}`).join('\n');
+  return [
+    `Le contrôle de cohérence trouve ${String(errors.length)} erreur(s):\n${lines(errors.map((c) => c.message))}`,
+    ...(avis.length === 0 ? [] : [`À savoir avant d'enregistrer:\n${lines(avis)}`]),
+    'Enregistrer malgré tout ? Écris la raison:',
+  ].join('\n\n');
+}

@@ -28,6 +28,8 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `banc-de-ville` | Banc de ville | banc | 1,9 x 0,58 x 0,86 | 2 x 1 | sit | 0 | 0 |
 | `banquette-de-moleskine` | Banquette de moleskine | banc | 1,96 x 0,72 x 0,98 | 2 x 1 | sit | 0 | 0 |
 | `bureau-ministre` | Bureau ministre | table | 1,9 x 0,84 x 0,75 | 2 x 1 | - | 0 | 0 |
+| `depot-de-pain` | Dépôt de pain | table | 1,41 x 0,8 x 0,75 | 2 x 1 | shop | 0 | 0 |
+| `depot-de-presse` | Dépôt de presse | table | 1,2 x 0,56 x 0,57 | 2 x 1 | shop | 0 | 1 |
 | `etal-de-lampes` | Étal de lampes | table | 1,41 x 0,8 x 0,75 | 2 x 1 | shop | 0 | 0 |
 | `gueridon-de-marbre` | Guéridon de marbre | table | 0,74 x 0,76 x 0,75 | 1 x 1 | - | 0 | 0 |
 | `gueridon-du-cafe` | Table du café | table | 0,74 x 0,76 x 0,75 | 1 x 1 | shop | 0 | 0 |
@@ -82,7 +84,6 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `autel` | Autel | installation | 1,97 x 0,97 x 1,31 | 2 x 1 | - | 1 | 0 |
 | `cagettes-de-legumes` | Cagettes de légumes | installation | 1,87 x 0,54 x 0,7 | 2 x 1 | - | 0 | 0 |
 | `casier-a-bouteilles` | Casier à bouteilles | installation | 1,9 x 0,52 x 0,95 | 2 x 1 | - | 0 | 0 |
-| `depot-de-presse` | Dépôt de presse | installation | 1,2 x 0,56 x 0,57 | 2 x 1 | shop | 0 | 0 |
 | `desserte-de-salle` | Desserte de salle | installation | 1,96 x 0,55 x 1,42 | 2 x 1 | - | 0 | 0 |
 | `fourneau-de-brasserie` | Fourneau à marmites | installation | 1,94 x 0,92 x 1,33 | 2 x 1 | - | 0 | 0 |
 | `invendus-d-hier` | Invendus d'hier, servez-vous | installation | 1,24 x 0,52 x 0,75 | 2 x 1 | harvest | 0 | 0 |
@@ -105,7 +106,6 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `zinc-de-bar` | Zinc de bar | comptoir | 2 x 0,81 x 1,29 | 2 x 1 | - | 0 | 0 |
 | `zinc-de-bar-a-pompe` | Zinc à pompe | comptoir | 2 x 0,81 x 1,3 | 2 x 1 | - | 0 | 0 |
 | `zinc-de-caisse` | Zinc à caisse | comptoir | 0,99 x 0,81 x 1,3 | 1 x 1 | - | 0 | 0 |
-| `depot-de-pain` | Dépôt de pain | etal | 0,84 x 0,65 x 0,99 | 1 x 1 | shop | 0 | 0 |
 | `etal-bache` | Étal bâché | etal | 1,82 x 1,04 x 1,12 | 2 x 1 | - | 0 | 0 |
 | `etal-de-haches` | Râtelier de haches | etal | 0,93 x 0,43 x 1,45 | 1 x 1 | gather | 2 | 0 |
 | `etal-de-haches-forgees` | Râtelier de haches forgées | etal | 0,93 x 0,43 x 1,45 | 1 x 1 | gather | 0 | 0 |
@@ -325,7 +325,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `portillon-a-deux-vantaux` | Portillon à deux vantaux | exterieur | 1,99 x 0,52 x 1,1 | 2 x 1 | - | 2 | 0 |
 | `portillon-de-jardin` | Portillon de jardin | exterieur | 1 x 0,1 x 1 | 1 x 1 | - | 2 | 0 |
 | `poste-a-pigeons` | Pigeons de la place | exterieur | 1,28 x 1,4 x 0,43 | 2 x 2 | feed | 0 | 0 |
-| `pot-de-fleurs` | Pot de fleurs | exterieur | 0,36 x 0,34 x 0,61 | 1 x 1 | - | 2 | 0 |
+| `pot-de-fleurs` | Pot de fleurs | exterieur | 0,36 x 0,34 x 0,61 | 1 x 1 | read | 2 | 0 |
 | `pot-de-fleurs-essai` | Pot de fleurs | exterieur | sans modèle | 1 x 1 | - | 0 | 1 |
 | `poteau-de-quai` | Poteau de quai | exterieur | 0,98 x 0,17 x 2,79 | 1 x 1 | travel | 1 | 0 |
 | `poteau-de-rue` | Poteau de rue | exterieur | 0,92 x 0,35 x 2,62 | 1 x 1 | read | 0 | 0 |
@@ -363,9 +363,9 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `tonneau-en-perce` | Tonneau en perce | fete | 0,69 x 0,79 x 1,11 | 1 x 1 | - | 2 | 0 |
 | `bois-echoue` | Bois échoué | nature | 0,93 x 0,89 x 0,16 | 1 x 1 | - | 2 | 0 |
 | `bouleau` | Bouleau | nature | 2,6 x 2,31 x 5,98 | 1 x 1 | harvest | 1 | 0 |
-| `branches` | Branches mortes | nature | 0,89 x 0,95 x 0,26 | 1 x 1 | harvest | 3 | 0 |
+| `branches` | Branches mortes | nature | 0,89 x 0,95 x 0,26 | 1 x 1 | harvest | 4 | 0 |
 | `buisson` | Buisson | nature | 1,16 x 1,12 x 0,78 | 1 x 1 | - | 24 | 0 |
-| `caillou` | Caillou | nature | 0,61 x 0,46 x 0,19 | 1 x 1 | harvest | 10 | 0 |
+| `caillou` | Caillou | nature | 0,61 x 0,46 x 0,19 | 1 x 1 | harvest | 11 | 0 |
 | `caniveau` | Caniveau | nature | 0,72 x 0,78 x 0,21 | 1 x 1 | harvest | 0 | 0 |
 | `chene` | Chêne | nature | 4,54 x 4,75 x 4,6 | 1 x 1 | harvest | 11 | 0 |
 | `coquelicots` | Coquelicots | nature | 0,59 x 0,68 x 0,54 | 1 x 1 | harvest | 5 | 0 |

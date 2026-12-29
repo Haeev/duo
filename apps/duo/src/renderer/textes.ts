@@ -241,6 +241,7 @@ export const t = {
     parti: (name: string): string =>
       fr`L'ordinateur ${de(name)} n'est plus visible. Rien n'a été envoyé. À son retour, vous comparerez au besoin un nouveau code.`,
     compris: fr`J'ai compris`,
+    memoireTenue: fr`Duo n'arrive pas à lire le fichier qui retient l'autre ordinateur : un autre programme le tient, souvent l'antivirus. Duo réessaie tout seul. D'ici là, il peut vous demander de comparer un code.`,
     memoireRefaite: fr`Duo n'arrivait plus à lire le fichier qui retient l'autre ordinateur. Il l'a gardé à part et en a refait un : le code ne sera plus redemandé à chaque lancement. Vos sauvegardes n'ont pas bougé.`,
   },
   horloges: {
@@ -848,6 +849,8 @@ export const t = {
     sousTitre: (game: string, duration: string): string => `${game} · ${duration}`,
     progression: 'Progression enregistrée.',
     retourSalon: 'Retour au salon',
+    /** Invité qui a arrêté pendant une coupure: il a déjà quitté le salon. */
+    retourAccueil: fr`Retour à l'accueil`,
   },
   quitter: {
     titre: fr`Quitter Duo ?`,
@@ -951,6 +954,8 @@ export function toastText(kind: ToastKind, name: string, save?: string | null): 
       return t.rattachement.refuse;
     case 'pairing-gone':
       return t.rattachement.parti(name);
+    case 'memory-held':
+      return t.rattachement.memoireTenue;
     case 'memory-remade':
       return t.rattachement.memoireRefaite;
     case 'save-changed':
@@ -961,6 +966,8 @@ export function toastText(kind: ToastKind, name: string, save?: string | null): 
       return fr`Le changement de sauvegarde n'a pas pu s'enregistrer. Vous gardez la même partie : essaie encore.`;
     case 'saved-late':
       return fr`Finalement, la fin de la partie est bien enregistrée.`;
+    case 'join-late':
+      return fr`${name} ne répond pas en ce moment. Réessaie dans un instant.`;
     case 'back':
       return `${name} est de retour.`;
     case 'stopped-match':
@@ -990,8 +997,10 @@ export function gameToastText(kind: GameToastKind, game: string, version: string
       return fr`Ferme le salon ou termine la partie avant d'installer un jeu.`;
     case 'install-failed':
       return fr`L'installation n'a pas abouti. Vérifie la place sur le disque, puis réessaie.`;
+    case 'game-repaired':
+      return fr`${game} était abîmé sur cet ordinateur : Duo l'a réparé. Vos sauvegardes n'ont pas bougé.`;
     case 'game-unreadable':
-      return fr`Un jeu installé ne se lit plus sur cet ordinateur. Duo le réinstallera dès qu'il pourra. Vos sauvegardes ne sont pas touchées.`;
+      return fr`Un jeu installé est abîmé sur cet ordinateur. Duo le réinstallera dès qu'il aura Internet. Vos sauvegardes ne sont pas touchées.`;
     case 'game-settings-failed':
       return fr`${game} : tes réglages n'ont pas pu être enregistrés sur cet ordinateur.`;
   }

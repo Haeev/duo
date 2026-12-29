@@ -2,6 +2,8 @@
 // petite que Duo accepte. Le rappel de décision ne croise ni lui, ni l'horloge, ni les besoins, ni
 // l'annonce d'une fête, ni le personnage (DA03 à DA06). Aux quilles, l'avis laisse voir le niveau à
 // bulle du lanceur (DA01).
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
 import { aimAt, placeAt, settle } from '../aides-e2e/contenu';
 import { readToEnd, talkScreen } from '../aides-e2e/conversation';
@@ -11,12 +13,23 @@ import { Journal, seats } from '../aides-e2e/prologue';
 
 test.use({ viewport: { width: 320, height: 180 } });
 
-/** Des avis de cent signes, les plus hauts relevés sur les textes livrés. */
+/** Les avis qui remplissent le plus leur troisième ligne, relevés sur les 4 335 des textes livrés. */
 const LONGEST = [
-  '2 étapes franchies à deux. La Compagnie a volé la minute, dit Honorine. Odette a donné des graines.',
-  '2 étapes franchies par Alix. Basile a le bois du plancher. Firmin a compté\u00a0: il manque cinq âmes.',
-  '2 étapes, dont celle-ci. Mado a reforgé une hache. L’autre attend ses pierres. À\u00a0lire\u00a0au\u00a0carnet\u00a0(C).',
+  '2 étapes franchies, dont celle-ci. Ambroise a son contrepoids\u00a0: 42\u00a0grammes. À\u00a0lire\u00a0au\u00a0carnet\u00a0(C).',
+  "2 étapes\u00a0: Colette a relevé le défi d'Odette. Firmin n'en veut plus à Ambroise, mais à la Compagnie.",
+  '2 étapes franchies par Alix. Firmin a le bois de la commande. Lucie photographiera la voie à 5\u00a0h\u00a012.',
 ];
+
+const PLACES = join(import.meta.dirname, '../../donnees/lieux');
+/** Le plus long titre de scène des lieux livrés. */
+const LONGEST_SCENE = readdirSync(PLACES)
+  .flatMap((place) => {
+    const dir = join(PLACES, place, 'scenes');
+    return existsSync(dir) ? readdirSync(dir).map((file) => join(dir, file)) : [];
+  })
+  .filter((file) => file.endsWith('.json'))
+  .map((file) => (JSON.parse(readFileSync(file, 'utf8')) as { title?: string }).title ?? '')
+  .reduce((a, b) => (b.length > a.length ? b : a), '');
 
 interface AxNode {
   readonly nodeId: string;
@@ -147,12 +160,28 @@ test('l’avis tient en trois lignes, et rien ne se croise en haut de l’écran
       title.textContent = 'Décision à deux : La fête des barrières fleuries';
     if (banner === null || text === null || text === undefined) return;
     text.textContent =
-      'Toi : « On la relâche dans le bief ». Alix : « On la garde pour la fête ». Parlez-en, puis redites le même choix à Achille Roux. Vous pouvez encore changer d’avis.';
+      'Toi : « On la relâche dans le bief ». Alix : « On la garde pour la fête ». Parlez-en. Si tu changes d’avis, dis-le à Achille Roux : un seul de vous deux suffit.';
     banner.hidden = false;
   });
   // Ce que voit un lecteur d'écran (CZ08): la zone d'annonce est dans l'arbre avant l'avis, vide.
   expect(await spoken(guest)).toEqual(['']);
   await readToEnd(host);
+  // Dit, l'avis est figé dans la même image: une machine lente ne le voit pas s'effacer. La page se
+  // croit en arrière-plan, et l'avis attend (CM06).
+  await guest.game().evaluate(
+    () =>
+      new Promise<void>((done) => {
+        const look = (): void => {
+          if ((document.querySelector('.lpl-ui > .avis-dit')?.textContent ?? '') === '') {
+            requestAnimationFrame(look);
+            return;
+          }
+          document.hasFocus = () => false;
+          done();
+        };
+        look();
+      }),
+  );
   const notice = guest.game().locator('.lpl-ui .notice');
   await expect(notice).toContainText('Firmin veut faire revenir le train.', { timeout: 30_000 });
   // L'avis paru, la même zone porte son texte, et lui seul le porte: il ne se dit pas deux fois.
@@ -161,13 +190,10 @@ test('l’avis tient en trois lignes, et rien ne se croise en haut de l’écran
     .toEqual([
       'Étape franchie par Alix. Firmin veut faire revenir le train. À lire au carnet (C).',
     ]);
-  // Dite en arrière-plan le temps des mesures: l'avis attend (CM06).
-  await guest.game().evaluate(() => {
-    document.hasFocus = () => false;
-  });
-  // Les trois besoins au plus bas, l'endurance, l'annonce d'une fête: tout ce qui vit en haut.
+  // Les trois besoins à zéro, médaillons grossis, l'endurance, l'annonce d'une fête: tout ce qui vit en haut.
   const gi = await guest.local();
-  for (const need of ['hunger', 'sleep', 'hygiene'] as const) await duo.setNeed(gi, need, 8);
+  for (const need of ['hunger', 'sleep', 'hygiene'] as const) await duo.setNeed(gi, need, 0);
+  await expect(guest.game().locator('.lpl-ui .need--zero')).toHaveCount(3, { timeout: 20_000 });
   await guest.game().evaluate(() => {
     const parts = {
       lead: 'Aujourd’hui :',
@@ -203,6 +229,31 @@ test('l’avis tient en trois lignes, et rien ne se croise en haut de l’écran
   await expect(notice).toBeHidden({ timeout: 20_000 });
   expect(await spoken(guest)).toEqual(['']);
   await measure(false);
+  // Le titre d'une scène, le plus long des textes livrés: l'avis, le rappel et la fête lui laissent la place.
+  await guest.game().evaluate((said) => {
+    // Son cadre naît avec la première scène: posé ici, avec les mêmes classes.
+    const say = document.createElement('div');
+    say.className = 'scene-say';
+    say.innerHTML =
+      '<div class="scene-title"><span class="scene-title__eyebrow">Scène</span><b></b></div>';
+    const node = say.querySelector('b');
+    if (node !== null) node.textContent = said;
+    document.querySelector('.lpl-ui')?.append(say);
+  }, LONGEST_SCENE);
+  for (const width of [960, 1280, 1536])
+    for (const zoom of [1, 1.15]) {
+      await guest.page.setViewportSize({ width, height: Math.round((width * 9) / 16) });
+      await scaleTo(guest, zoom);
+      await pin(guest, { rappel: false, fête: false, endurance: true, 'titre de scène': true });
+      for (const pair of await crossings(guest, gi, [
+        'titre de scène',
+        'horloge',
+        'besoins',
+        'endurance',
+        'personnage',
+      ]))
+        all.push(`${String(width)} x${String(zoom)}: ${pair}`);
+    }
   expect(all).toEqual([]);
   expect(duo.errors).toEqual([]);
   await duo.close();
@@ -235,7 +286,7 @@ test('quilles: l’avis laisse voir le niveau à bulle du lanceur', async ({ bro
         await host.page.setViewportSize({ width, height: Math.round((width * 9) / 16) });
         await scaleTo(host, zoom);
         await pin(host, { avis: true });
-        for (const pair of await crossings(host, h.index, ['avis', 'niveau', 'horloge']))
+        for (const pair of await crossings(host, h.index, ['avis', 'niveau', 'score', 'horloge']))
           all.push(`${String(width)} x${String(zoom)}: ${pair}`);
       }
     expect(all).toEqual([]);

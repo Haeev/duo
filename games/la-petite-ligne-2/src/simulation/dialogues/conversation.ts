@@ -109,7 +109,8 @@ function isFeastChat(dialogue: DialogueDef): boolean {
 /**
  * Le dialogue à jouer: le plus prioritaire dont les conditions sont vraies et qui n'est pas épuisé.
  * Une petite demande que ce joueur a de quoi remettre passe avant le bavardage de fête, jamais avant
- * l'histoire: sinon sa bulle réclamerait un objet que l'habitant ne prend pas.
+ * l'histoire: sinon sa bulle réclamerait un objet que l'habitant ne prend pas. Remise à plus tard, elle
+ * laisse la réplique de fête à la conversation suivante, puis revient.
  */
 export function pickDialogue(
   sim: { readonly world: ReadonlyWorld; readonly content: Content },
@@ -128,7 +129,11 @@ export function pickDialogue(
   if (best !== null && isFeastChat(best)) {
     const request = requestToHandOver(sim, player, villager);
     const id = request === null ? null : requestDialogueId(request);
-    return place.dialogues.find((d) => d.id === id) ?? best;
+    const asked = place.dialogues.find((d) => d.id === id);
+    if (asked === undefined) return best;
+    const times = (d: DialogueDef): number =>
+      heardToday(sim.world, heardKey(place.def.id, d, player));
+    return times(asked) > times(best) ? best : asked;
   }
   return best;
 }
@@ -225,9 +230,16 @@ export function failsForHygiene(
 }
 
 /**
- * L'option échange elle-même, ou mène sans une page de plus à un échange d'histoire (il écrit un
- * fait: les graines d'Odette, triées par saison). Un achat payé n'en est pas un: les commerçants
- * servent quand même, en se pinçant le nez (cahier 4.4).
+ * Le bloc échange et écrit un fait (les graines d'Odette, le panier de Margot). Un achat payé n'en
+ * est pas un: les commerçants servent quand même, en se pinçant le nez (cahier 4.4).
+ */
+function storyExchange(effects: readonly Effect[]): boolean {
+  return exchanges(effects) && effects.some((e) => e.type === 'remember' || e.type === 'bump');
+}
+
+/**
+ * L'option échange elle-même, ou mène sans une page de plus à un échange d'histoire. Un échange que
+ * l'autre a déjà fait ne se refuse pas: l'habitant le dit, sale ou non.
  */
 export function optionFailsForHygiene(
   look: { readonly world: ReadonlyWorld; readonly content: Content },
@@ -235,6 +247,7 @@ export function optionFailsForHygiene(
   dialogue: DialogueDef,
   option: { readonly effects: readonly Effect[]; readonly next: string | null },
 ): boolean {
+  if (alreadyDone(look, player, dialogue, option.effects)) return false;
   if (failsForHygiene(look.world, player, option.effects)) return true;
   const ctx: RuleContext = { ...look, actor: player };
   let id = option.next;
@@ -243,8 +256,11 @@ export function optionFailsForHygiene(
     if (node?.kind === 'branch')
       id = node.cases.find((c) => evaluateAll(ctx, c.when))?.next ?? node.otherwise;
     else if (node?.kind === 'effects') {
-      const kept = node.effects.some((e) => e.type === 'remember' || e.type === 'bump');
-      if (kept && exchanges(node.effects) && failsForHygiene(look.world, player, node.effects))
+      if (alreadyDone(look, player, dialogue, node.effects)) {
+        id = node.already ?? null;
+        continue;
+      }
+      if (storyExchange(node.effects) && failsForHygiene(look.world, player, node.effects))
         return true;
       id = node.next;
     } else return false;
@@ -307,14 +323,15 @@ function isGiftRefusal(refused: ExchangeRefusal): boolean {
 }
 
 /**
- * Un don d'histoire ne tombe jamais au sol: rien n'est donné, l'habitant dit qu'il le garde (page
- * réservée), et un dialogue `once` reprendra à `resume` (le don ou le choix qui le porte).
+ * Un don d'histoire ne tombe jamais au sol: rien n'est donné, l'habitant dit qu'il le garde, ou où
+ * se laver (page réservée), et un dialogue `once` reprendra à `resume` (le don ou son choix).
  */
 function refuseGift(
   sim: SimContext,
   player: PlayerIndex,
   dialogue: DialogueDef,
   resume: string,
+  page: string = DIALOGUES.giftRefused.node,
 ): void {
   const talk = sim.world.players[player].talk;
   if (talk === null) return;
@@ -325,7 +342,7 @@ function refuseGift(
       resume,
       onceAuthor(dialogue, player),
     );
-  talk.node = DIALOGUES.giftRefused.node;
+  talk.node = page;
   sim.touch('players');
   sim.emit({
     type: 'talk_page',
@@ -377,16 +394,17 @@ export function exchanges(effects: readonly Effect[]): boolean {
  * donner ou de prendre. Vrai: c'est déjà fait avec l'autre, ces effets ne s'appliquent plus.
  */
 function alreadyDone(
-  sim: SimContext,
+  look: { readonly world: ReadonlyWorld; readonly content: Content },
   player: PlayerIndex,
   dialogue: DialogueDef,
   effects: readonly Effect[],
 ): boolean {
+  const { world } = look;
   const part = claimsForOne(effects) ? duoFacts(effects) : [];
   if (!exchanges(effects) && part.length === 0) return false;
   // La part d'un seul est prise dès que le duo la retient, même si aucune garde du dialogue ne le dit.
   if (part.length > 0 && guardsOf(dialogue, part).length === 0)
-    return part.every((e) => e.type === 'remember' && recall(sim.world, e.key)?.v === e.value);
+    return part.every((e) => e.type === 'remember' && recall(world, e.key)?.v === e.value);
   // Une demande mise en pause par une scène n'est pas honorée: seule compte la valeur que l'échange
   // aurait écrite.
   const written = effects.some(
@@ -394,10 +412,10 @@ function alreadyDone(
       e.type === 'remember' &&
       e.of === undefined &&
       dialogue.when.some((c) => closesOpening(c, e)) &&
-      recall(sim.world, e.key)?.v === e.value,
+      recall(world, e.key)?.v === e.value,
   );
   const guards = giftGuards(dialogue).filter((c) => effects.some((e) => guardsAgainst(c, e)));
-  return written || !evaluateAll(ruleContext(sim, player), guards);
+  return written || !evaluateAll({ ...look, actor: player }, guards);
 }
 
 /** Ce dialogue est celui d'une demande qui n'est pas, ou plus, la demande du jour. */
@@ -454,6 +472,13 @@ function enter(
             continue;
           }
           sayAlreadyDone(sim, player, dialogue);
+          return;
+        }
+        // La règle des options vaut aussi derrière une simple réplique.
+        if (storyExchange(node.effects) && failsForHygiene(sim.world, player, node.effects)) {
+          const target = sim.world.players[player].talk?.villager ?? null;
+          sim.emit({ type: 'refused', player, reason: 'too-dirty', target });
+          refuseGift(sim, player, dialogue, id, DIALOGUES.tooDirty.node);
           return;
         }
         const refused = exchangeRefusal(sim, player, node.effects);
@@ -592,6 +617,7 @@ export function talkNext(sim: SimContext, player: PlayerIndex): void {
     dialogue === null ||
     talk.node === DIALOGUES.shopClosed.node ||
     talk.node === DIALOGUES.giftRefused.node ||
+    talk.node === DIALOGUES.tooDirty.node ||
     talk.node === DIALOGUES.alreadyDone.node
   ) {
     endTalk(sim, player);
@@ -727,6 +753,22 @@ function orderOfferView(
   };
 }
 
+/** Où se laver, dit par cet habitant: sa remarque d'hygiène à lui, sinon la réplique commune. */
+function washLine(content: Content, world: ReadonlyWorld, villager: string): string {
+  const own = placeContent(content, world)?.dialogues.find((d) => {
+    const [only, ...others] = d.when;
+    return (
+      d.villager === villager &&
+      others.length === 0 &&
+      only?.type === 'not' &&
+      only.condition.type === 'need_at_least' &&
+      only.condition.need === 'hygiene'
+    );
+  });
+  const first = own?.nodes[own.start];
+  return first?.kind === 'line' ? first.text : content.settings.dialogue.tooDirty;
+}
+
 export function talkView(
   content: Content,
   world: ReadonlyWorld,
@@ -763,12 +805,18 @@ export function talkView(
       opens: null,
     };
   }
-  if (talk.node === DIALOGUES.alreadyDone.node)
+  if (talk.node === DIALOGUES.alreadyDone.node || talk.node === DIALOGUES.tooDirty.node)
     return {
       villager: talk.villager,
       node: talk.node,
       speaker: talk.villager,
-      text: agreeFor(world, player, content.settings.dialogue.alreadyDone),
+      text: agreeFor(
+        world,
+        player,
+        talk.node === DIALOGUES.tooDirty.node
+          ? washLine(content, world, talk.villager)
+          : content.settings.dialogue.alreadyDone,
+      ),
       emote: null,
       options: [],
       opens: null,

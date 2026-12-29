@@ -1,7 +1,8 @@
 /**
  * Les opérations en attente d'une session de l'Atelier, gardées pour la suivante
  * (`.atelier/en-attente.json`), avec la branche où elles ont été faites. Le fichier vient peut-être
- * d'une autre version de l'outil: ce qui ne se lit pas est mis de côté, jamais cru.
+ * d'une autre version de l'outil: ce qui ne se comprend pas est mis de côté, jamais cru ni écrasé.
+ * Celles qui tombent se gardent à part, entières (`en-attente.tombees.json`).
  */
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
@@ -57,14 +58,22 @@ const OperationSchema = v.variant('op', [
     jumeaux: v.exactOptional(v.literal(true)),
   }),
 ]);
-const AttenteSchema = v.object({
-  schema: v.literal(1),
-  branche: v.string(),
-  operations: v.array(OperationSchema),
-});
+const AttenteSchema = v.union([
+  v.object({
+    schema: v.literal(1),
+    branche: v.nullable(v.string()),
+    operations: v.array(OperationSchema),
+  }),
+  // Première version de l'outil: la liste seule, sans sa branche.
+  v.pipe(
+    v.array(OperationSchema),
+    v.transform((operations) => ({ schema: 1 as const, branche: null, operations })),
+  ),
+]);
 
 export interface Attente {
-  readonly branche: string;
+  /** Celle où elles ont été faites, `null`: pas notée (première version de l'outil). */
+  readonly branche: string | null;
   readonly operations: readonly SourceOperation[];
 }
 
@@ -77,24 +86,106 @@ export function brancheDe(paquet: string): string {
   return git('branch', '--show-current') || git('rev-parse', '--short', 'HEAD') || 'inconnue';
 }
 
-/** Ce qui attendait; `illisible`: le contenu inattendu, mis de côté sous ce chemin. */
-export function lireAttente(file: string): {
+const messageDe = (error: unknown): string =>
+  error instanceof Error ? error.message : String(error);
+
+/** `en-attente.json` donne `en-attente.<mot>.json`, à côté. */
+const aCote = (file: string, mot: string): string => file.replace(/(\.json)?$/, `.${mot}.json`);
+
+/**
+ * Met un fichier de côté sous ce nom. Celui qui le portait prend un numéro: rien n'est écrasé, et le
+ * dernier est toujours au même endroit.
+ */
+function mettreDeCote(file: string, cote: string): void {
+  insister(() => {
+    if (!existsSync(cote)) return;
+    let rang = 1;
+    while (existsSync(aCote(cote, String(rang)))) rang += 1;
+    renameSync(cote, aCote(cote, String(rang)));
+  });
+  insister(() => {
+    renameSync(file, cote);
+  });
+}
+
+export interface Lecture {
   readonly attente: Attente | null;
+  /** Le contenu inattendu, mis de côté sous ce chemin. */
   readonly illisible: string | null;
-} {
-  if (!existsSync(file)) return { attente: null, illisible: null };
+  /** Le fichier est là et n'a pu être ni lu ni mis de côté: ne rien écrire par-dessus. */
+  readonly refus: string | null;
+}
+
+/** Ce qui attendait. Un fichier tenu un instant (Windows) n'est pas un contenu illisible. */
+export function lireAttente(file: string): Lecture {
+  const rien: Lecture = { attente: null, illisible: null, refus: null };
+  if (!existsSync(file)) return rien;
+  let texte = '';
   try {
-    const lu = v.safeParse(AttenteSchema, JSON.parse(readFileSync(file, 'utf8')));
-    if (lu.success) return { attente: lu.output, illisible: null };
+    insister(() => {
+      texte = readFileSync(file, 'utf8');
+    });
+  } catch (error) {
+    return { ...rien, refus: messageDe(error) };
+  }
+  try {
+    const lu = v.safeParse(AttenteSchema, JSON.parse(texte));
+    if (lu.success) return { ...rien, attente: lu.output };
   } catch {
     // Texte coupé ou étranger: mis de côté comme le reste.
   }
-  const cote = path.join(path.dirname(file), 'en-attente.illisible.json');
+  const cote = aCote(file, 'illisible');
   try {
-    renameSync(file, cote);
-    return { attente: null, illisible: cote };
-  } catch {
-    return { attente: null, illisible: file };
+    mettreDeCote(file, cote);
+    return { ...rien, illisible: cote };
+  } catch (error) {
+    return {
+      ...rien,
+      refus: `contenu illisible, impossible à mettre de côté: ${messageDe(error)}`,
+    };
+  }
+}
+
+/** Une opération qui ne tient plus, et pourquoi. */
+export interface Tombee {
+  readonly op: SourceOperation;
+  readonly why: string;
+}
+
+/**
+ * Garde à part, entières, des opérations qui tombent: leur place et leur « pourquoi » servent à les
+ * refaire. S'ajoutent à celles d'avant. Rend où elles sont, ou pourquoi cela n'a pas pu se faire.
+ */
+export function garderTombees(
+  file: string,
+  branche: string | null,
+  tombees: readonly Tombee[],
+): { readonly fichier: string } | { readonly echec: string } {
+  const fichier = aCote(file, 'tombees');
+  try {
+    let avant: unknown[] = [];
+    if (existsSync(fichier)) {
+      let texte = '';
+      insister(() => {
+        texte = readFileSync(fichier, 'utf8');
+      });
+      try {
+        const lu: unknown = JSON.parse(texte);
+        if (!Array.isArray(lu)) throw new Error('liste attendue');
+        avant = lu as unknown[];
+      } catch {
+        mettreDeCote(fichier, aCote(fichier, 'illisible'));
+      }
+    }
+    const quand = new Date().toISOString();
+    const ajout = tombees.map(({ op, why }) => ({ quand, branche, raison: why, operation: op }));
+    insister(() => {
+      mkdirSync(path.dirname(fichier), { recursive: true });
+      writeFileSync(fichier, `${JSON.stringify([...avant, ...ajout], null, 2)}\n`);
+    });
+    return { fichier };
+  } catch (error) {
+    return { echec: messageDe(error) };
   }
 }
 
@@ -110,7 +201,7 @@ export function garderAttente(file: string, { branche, operations }: Attente): s
     });
     return null;
   } catch (error) {
-    return error instanceof Error ? error.message : String(error);
+    return messageDe(error);
   }
 }
 

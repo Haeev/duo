@@ -13,6 +13,7 @@ export const PARTS = {
   endurance: '.stamina',
   niveau: '.lpl-quilles .lpl-quilles-niveau',
   score: '.lpl-quilles .lpl-quilles-score',
+  'titre de scène': '.scene-say > .scene-title',
   tronc: '.lpl-quilles .lpl-quilles-tronc',
   réplique: '.lpl-quilles .lpl-quilles-replique',
 } as const;
@@ -82,7 +83,18 @@ export async function crossings(
         const b = node?.getBoundingClientRect();
         if (b === undefined || b.width < 20 || b.height < 5)
           throw new Error(`sans taille: ${name}`);
-        return { name, left: b.left, right: b.right, top: b.top, bottom: b.bottom };
+        // Ce qui dépasse du cadre compte aussi: les médaillons grossissent quand un besoin est à zéro.
+        const all = [
+          b,
+          ...[...(node?.children ?? [])].map((c) => c.getBoundingClientRect()),
+        ].filter((r) => r.width > 0 && r.height > 0);
+        return {
+          name,
+          left: Math.min(...all.map((r) => r.left)),
+          right: Math.max(...all.map((r) => r.right)),
+          top: Math.min(...all.map((r) => r.top)),
+          bottom: Math.max(...all.map((r) => r.bottom)),
+        };
       });
       const out = boxes
         .filter((b) => b.left < 0 || b.top < -4 || b.right > innerWidth || b.bottom > innerHeight)

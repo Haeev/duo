@@ -2,6 +2,7 @@
 // le geste démenti ne font pas manger (KK02, KK07), chaque refus se dit (KK03, KK05), et l'appareil
 // photo prend la rame qui part (KK06).
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createMealHint } from '../src/interface/astuce-plat-garde';
 import { eatPrompt } from '../src/interface/manger';
 import { refusalText, TEXTS } from '../src/interface/textes';
 import { eatRefusal, heldMeal } from '../src/simulation/besoins/manger';
@@ -246,6 +247,64 @@ describe('KK03: le plat gardé se dit en peu de mots, et se mange depuis le sac'
     const texte = refusalText('quest-meal');
     expect([TEXTS.refusalDefault, refusalText('story-item')]).not.toContain(texte);
     expect(texte.split(' ').length).toBeLessThanOrEqual(4);
+  });
+
+  it('la première fois seulement, un avis dit qu’il se mange depuis le sac', () => {
+    installDom();
+    const { sim, refus } = oeufDesLumignons();
+    expect(ANNEE.some((jour) => refus(jour) === 'quest-meal')).toBe(true);
+    const ecran = machine(sim, 0, heldLot().lot);
+    ecran.frames(2);
+    const appui = { type: 'refused', player: 0, reason: 'quest-meal', target: null } as const;
+    ecran.emit({ ...appui, player: 1 });
+    ecran.frames(2);
+    expect(ecran.notice()).not.toContain(TEXTS.notices.mealHint);
+    ecran.emit(appui);
+    ecran.frames(2);
+    expect(ecran.notice()).toContain('Tu peux le manger depuis le sac.');
+    const vus = new Map<string, string>();
+    const memoire = {
+      getItem: (k: string) => vus.get(k) ?? null,
+      setItem: (k: string, v: string) => void vus.set(k, v),
+    };
+    const rappel = createMealHint(memoire);
+    expect([rappel.first(), rappel.first(), createMealHint(memoire).first()]).toEqual([
+      true,
+      false,
+      false,
+    ]);
+    // Sans mémoire de la machine: une fois par partie.
+    const sans = createMealHint(null);
+    expect([sans.first(), sans.first()]).toEqual([true, false]);
+    vi.unstubAllGlobals();
+  });
+
+  it('dans le sac, la raison est sous le bouton « Manger », qui reste ouvert', () => {
+    installDom();
+    const { sim, refus } = oeufDesLumignons();
+    expect(ANNEE.some((jour) => refus(jour) === 'quest-meal')).toBe(true);
+    const ecran = machine(sim, 0, heldLot().lot);
+    ecran.frames(2);
+    ecran.key('KeyC');
+    ecran.frames(2);
+    const fiche = (): string => ecran.root.textContent;
+    expect(fiche()).toContain(TEXTS.notebook.eat);
+    expect(fiche()).toContain('L’histoire en a besoin');
+    const dit = ecran.root.querySelector('.equip-note');
+    expect(dit?.textContent).toBe('L’histoire en a besoin');
+    // Un mot, pas un refus: le bouton agit.
+    expect(dit?.classList.contains('equip-note--ok')).toBe(true);
+    ecran.key('Enter');
+    expect(ecran.sent).toContainEqual({ type: 'eat', from: { area: 'toolbar', index: 0 } });
+    // Le ventre plein passe avant.
+    sim.world.players[0].needs.hunger = 100;
+    ecran.frames(2);
+    expect(ecran.root.querySelector('.equip-note')?.textContent).toBe('Tu n’as plus faim');
+    // Un pain ordinaire ne dit rien.
+    enMain(sim, 'pain');
+    ecran.frames(2);
+    expect(ecran.root.querySelector('.equip-note')).toBeNull();
+    vi.unstubAllGlobals();
   });
 
   it('un pain ordinaire a sa bulle « Manger »; le plat gardé non, et le sac le laisse manger', () => {

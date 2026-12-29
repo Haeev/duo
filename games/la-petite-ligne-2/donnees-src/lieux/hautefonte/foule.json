@@ -312,10 +312,11 @@
         "lamp-n",
         "lamp-voyageurs",
         "lamp-404",
-        "lamp-terminus",
-        "lamp-cite",
+        "passage-lampisterie-no",
+        "passage-terminus-so",
         "porte-g-terminus-2-e"
       ],
+      "sides": ["both", "both", "both", "both", "both", "both", "both", "both", "both", "right"],
       "width": 10,
       "capacity": 30,
       "stops": [
@@ -330,25 +331,25 @@
       "windows": [
         {
           "node": "lamp-voyageurs",
-          "offset": 5,
+          "offset": 3,
           "minutes": [1.2, 4],
           "pourquoi": "Mercerie au rez-de-chaussée, côté ouest."
         },
         {
           "node": "lamp-404",
-          "offset": -3,
+          "offset": -5.5,
           "minutes": [1.2, 4],
           "pourquoi": "Chapellerie, à côté de la porte cochère."
         },
         {
           "node": "lamp-404",
-          "offset": 7,
+          "offset": -1.5,
           "minutes": [1.2, 4],
           "pourquoi": "Le tabac et le primeur d'un côté, le bazar de l'autre."
         },
         {
-          "node": "lamp-terminus",
-          "offset": 8,
+          "node": "passage-terminus-so",
+          "offset": 4.5,
           "minutes": [1.2, 4],
           "pourquoi": "L'horlogerie de la Cité et la mercerie d'en face, premières vitrines au sud du carrefour."
         }
@@ -571,27 +572,31 @@
       "zone": "gare",
       "nodes": [
         "porte-cite-o",
-        "lamp-terminus",
+        "trottoir-cite-s",
+        "passage-lamp-s",
+        "passage-lamp-n",
+        "lamp-carrefour",
         "lamp-404",
         "lamp-voyageurs",
         "lamp-n",
         "hall-porte",
         "hall"
       ],
+      "sides": ["both", "right", "both", "left", "both", "both", "both", "both", "both"],
       "width": 10,
       "capacity": 14,
       "windows": [
         {
           "node": "lamp-404",
-          "offset": -7,
+          "offset": -3.5,
           "minutes": [1.2, 4],
-          "pourquoi": "Le primeur et le bazar (7 m au sud du nœud: ce couloir monte vers le nord)."
+          "pourquoi": "Le primeur et le bazar (au sud du nœud: ce couloir monte vers le nord)."
         },
         {
           "node": "lamp-voyageurs",
-          "offset": -5,
+          "offset": -1,
           "minutes": [1.2, 4],
-          "pourquoi": "Mercerie au rez-de-chaussée (5 m au sud du nœud)."
+          "pourquoi": "Mercerie au rez-de-chaussée (au sud du nœud)."
         }
       ],
       "ends": {

@@ -74,6 +74,11 @@ function sceneHasKey(look: Look): boolean {
   return beat.do !== 'await' || beat.parts.some((part) => part.gesture !== undefined);
 }
 
+/** Gardé pour l'histoire: la touche d'action ne le mange pas, le sac si. */
+export function keptMeal(look: Look, player: PlayerIndex, item: string): boolean {
+  return look.content.items[item]?.story === true || awaitedByQuest(look, player, item);
+}
+
 /**
  * Le plat que la touche d'action ferait manger à ce joueur quand elle n'a pas de cible (à
  * l'appelant de l'avoir vérifié), avec la raison d'un refus; `null`: rien à manger en main, ou le
@@ -96,12 +101,10 @@ export function heldMeal(
   if (postOf(look, player) !== null || sceneHasKey(look)) return null;
   // Le ventre plein d'abord: le sac refuserait aussi, inutile d'y renvoyer.
   const full = eatRefusal(look, player, stack.item);
-  const kept =
-    content.items[stack.item]?.story === true || awaitedByQuest(look, player, stack.item);
   return {
     from: { area: 'toolbar', index: actor.selected },
     item: stack.item,
-    refusal: full ?? (kept ? 'quest-meal' : null),
+    refusal: full ?? (keptMeal(look, player, stack.item) ? 'quest-meal' : null),
   };
 }
 
