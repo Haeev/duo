@@ -1,0 +1,335 @@
+{
+ "avant": {
+  "praticable": 12354,
+  "rien_a_faire": {
+   "spring": {
+    "nord-ouest": 95.8,
+    "nord-est": 93.0,
+    "sud-ouest": 84.5,
+    "sud-est": 100.0,
+    "toute la ferme": 93.8,
+    "plus_grande_surface": [
+     11591,
+     233,
+     173
+    ],
+    "au_plus_loin": [
+     83.8,
+     333,
+     203
+    ]
+   },
+   "summer": {
+    "nord-ouest": 95.8,
+    "nord-est": 93.0,
+    "sud-ouest": 84.5,
+    "sud-est": 100.0,
+    "toute la ferme": 93.8,
+    "plus_grande_surface": [
+     11591,
+     233,
+     173
+    ],
+    "au_plus_loin": [
+     83.8,
+     333,
+     203
+    ]
+   },
+   "autumn": {
+    "nord-ouest": 95.8,
+    "nord-est": 96.2,
+    "sud-ouest": 84.5,
+    "sud-est": 100.0,
+    "toute la ferme": 94.8,
+    "plus_grande_surface": [
+     11704,
+     233,
+     173
+    ],
+    "au_plus_loin": [
+     86.2,
+     333,
+     203
+    ]
+   },
+   "winter": {
+    "nord-ouest": 95.8,
+    "nord-est": 96.2,
+    "sud-ouest": 84.5,
+    "sud-est": 100.0,
+    "toute la ferme": 94.8,
+    "plus_grande_surface": [
+     11704,
+     233,
+     173
+    ],
+    "au_plus_loin": [
+     86.2,
+     333,
+     203
+    ]
+   }
+  },
+  "rien_a_voir": {
+   "spring": {
+    "plus_grande_surface": [
+     8217,
+     239,
+     180
+    ],
+    "total": 8218,
+    "part": 66.5
+   },
+   "summer": {
+    "plus_grande_surface": [
+     8217,
+     239,
+     180
+    ],
+    "total": 8218,
+    "part": 66.5
+   },
+   "autumn": {
+    "plus_grande_surface": [
+     8217,
+     239,
+     180
+    ],
+    "total": 8218,
+    "part": 66.5
+   },
+   "winter": {
+    "plus_grande_surface": [
+     8217,
+     239,
+     180
+    ],
+    "total": 8218,
+    "part": 66.5
+   }
+  }
+ },
+ "petite": {
+  "praticable": 12292,
+  "rien_a_faire": {
+   "spring": {
+    "nord-ouest": 76.5,
+    "nord-est": 73.2,
+    "sud-ouest": 71.6,
+    "sud-est": 85.5,
+    "toute la ferme": 77.3,
+    "plus_grande_surface": [
+     9458,
+     234,
+     174
+    ],
+    "au_plus_loin": [
+     39.6,
+     333,
+     203
+    ]
+   },
+   "summer": {
+    "nord-ouest": 76.5,
+    "nord-est": 73.2,
+    "sud-ouest": 71.6,
+    "sud-est": 85.5,
+    "toute la ferme": 77.3,
+    "plus_grande_surface": [
+     9458,
+     234,
+     174
+    ],
+    "au_plus_loin": [
+     39.6,
+     333,
+     203
+    ]
+   },
+   "autumn": {
+    "nord-ouest": 76.5,
+    "nord-est": 77.5,
+    "sud-ouest": 71.6,
+    "sud-est": 88.2,
+    "toute la ferme": 79.4,
+    "plus_grande_surface": [
+     9712,
+     235,
+     173
+    ],
+    "au_plus_loin": [
+     39.6,
+     333,
+     203
+    ]
+   },
+   "winter": {
+    "nord-ouest": 76.5,
+    "nord-est": 77.5,
+    "sud-ouest": 71.6,
+    "sud-est": 88.2,
+    "toute la ferme": 79.4,
+    "plus_grande_surface": [
+     9712,
+     235,
+     173
+    ],
+    "au_plus_loin": [
+     39.6,
+     333,
+     203
+    ]
+   }
+  },
+  "rien_a_voir": {
+   "spring": {
+    "plus_grande_surface": [
+     3082,
+     248,
+     181
+    ],
+    "total": 5466,
+    "part": 44.5
+   },
+   "summer": {
+    "plus_grande_surface": [
+     3082,
+     248,
+     181
+    ],
+    "total": 5466,
+    "part": 44.5
+   },
+   "autumn": {
+    "plus_grande_surface": [
+     3082,
+     248,
+     181
+    ],
+    "total": 5466,
+    "part": 44.5
+   },
+   "winter": {
+    "plus_grande_surface": [
+     3082,
+     248,
+     181
+    ],
+    "total": 5466,
+    "part": 44.5
+   }
+  }
+ },
+ "pleine": {
+  "praticable": 12090,
+  "rien_a_faire": {
+   "spring": {
+    "nord-ouest": 47.1,
+    "nord-est": 43.0,
+    "sud-ouest": 33.8,
+    "sud-est": 35.6,
+    "toute la ferme": 39.5,
+    "plus_grande_surface": [
+     1589,
+     287,
+     162
+    ],
+    "au_plus_loin": [
+     18.5,
+     214,
+     143
+    ]
+   },
+   "summer": {
+    "nord-ouest": 47.1,
+    "nord-est": 43.0,
+    "sud-ouest": 33.8,
+    "sud-est": 35.6,
+    "toute la ferme": 39.5,
+    "plus_grande_surface": [
+     1589,
+     287,
+     162
+    ],
+    "au_plus_loin": [
+     18.5,
+     214,
+     143
+    ]
+   },
+   "autumn": {
+    "nord-ouest": 47.1,
+    "nord-est": 44.7,
+    "sud-ouest": 33.8,
+    "sud-est": 39.9,
+    "toute la ferme": 41.3,
+    "plus_grande_surface": [
+     2898,
+     256,
+     160
+    ],
+    "au_plus_loin": [
+     18.5,
+     214,
+     143
+    ]
+   },
+   "winter": {
+    "nord-ouest": 47.1,
+    "nord-est": 44.7,
+    "sud-ouest": 33.8,
+    "sud-est": 39.9,
+    "toute la ferme": 41.3,
+    "plus_grande_surface": [
+     2898,
+     256,
+     160
+    ],
+    "au_plus_loin": [
+     18.5,
+     214,
+     143
+    ]
+   }
+  },
+  "rien_a_voir": {
+   "spring": {
+    "plus_grande_surface": [
+     120,
+     135,
+     198
+    ],
+    "total": 781,
+    "part": 6.5
+   },
+   "summer": {
+    "plus_grande_surface": [
+     120,
+     135,
+     198
+    ],
+    "total": 781,
+    "part": 6.5
+   },
+   "autumn": {
+    "plus_grande_surface": [
+     120,
+     135,
+     198
+    ],
+    "total": 781,
+    "part": 6.5
+   },
+   "winter": {
+    "plus_grande_surface": [
+     120,
+     135,
+     198
+    ],
+    "total": 781,
+    "part": 6.5
+   }
+  }
+ }
+}

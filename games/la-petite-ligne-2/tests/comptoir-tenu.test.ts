@@ -10,6 +10,8 @@ import { pickDialogue, startTalk, talkView } from '../src/simulation/dialogues/c
 import { DIALOGUES } from '../src/simulation/dialogues/reglages';
 import type { Sim } from '../src/simulation/noyau/pas';
 import { remember } from '../src/simulation/regles/memoire';
+import { giveItem } from '../src/simulation/sac/actions';
+import { countItem } from '../src/simulation/sac/inventaire';
 import { act, contentWith, contextOf, wait } from './aides-l3';
 import { put } from './aides-noyau';
 import { newSim } from './aides';
@@ -168,6 +170,40 @@ function readThrough(sim: Sim): string[] {
 
 describe('comptoir tenu', () => {
   const content = counterContent();
+
+  it.each([
+    ['odette-radis-merci', 'radis'],
+    ['odette-radis-sinon-carottes', 'carotte'],
+  ] as const)('%s: sale, refusé; lavé, la même touche prend la remise (AB01)', (id, item) => {
+    const sim = sim10h(content);
+    const quest = 'la-guerre-de-la-soupe';
+    const line = content.places[AUBRUNE]?.quests[quest];
+    const steps = line?.chapters.flatMap((c) => c.steps.map((s) => s.id)) ?? [];
+    sim.world.progress.quests[quest] = {
+      chapter: line?.chapters[0]?.id ?? '',
+      step: 'radis',
+      done: false,
+      passed: steps.slice(0, steps.indexOf('radis')),
+    };
+    remember(contextOf(sim), 'aubrune.soupe.radis', 'ouvert', 'duo');
+    expect(giveItem(contextOf(sim), 0, item, 4)).toBe(4);
+    sim.world.players[0].needs.hygiene = 5;
+    wait(sim, 0.2);
+    act(sim, 0, { type: 'act' });
+    expect(sim.world.players[0].talk).toMatchObject({
+      dialogue: id,
+      node: DIALOGUES.tooDirty.node,
+    });
+    expect(talkView(content, sim.world, 0)?.text).toMatch(/pompe/);
+    act(sim, 0, { type: 'talk_next' });
+    expect(sim.world.players[0].talk).toBeNull();
+    expect(countItem(sim.world.players[0], item)).toBe(4);
+    sim.world.players[0].needs.hygiene = 90;
+    wait(sim, 0.2);
+    act(sim, 0, { type: 'act' });
+    expect(sim.world.players[0].talk?.dialogue).toBe(id);
+    expect(countItem(sim.world.players[0], item)).toBe(0);
+  });
 
   it('le commerçant est hors de portée de la touche d’action depuis le côté client', () => {
     const sim = sim10h(content);

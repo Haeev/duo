@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { ContentError, loadContent, type Content } from '../src/donnees/charger';
 import { bondOf } from '../src/simulation/dialogues/amitie';
 import { pickDialogue, startTalk, talkView } from '../src/simulation/dialogues/conversation';
+import { basePrice } from '../src/simulation/commerces/prix';
 import { REQUESTS, requestKey } from '../src/simulation/demandes/reglages';
 import { openRequest, sceneCast, todaysRequest } from '../src/simulation/demandes/lecture';
 import { allowedSeasons } from '../src/simulation/demandes/valider';
@@ -264,6 +265,24 @@ describe('une demande factice', () => {
     act(sim, 0, { type: 'talk_choose', option: 'donner' });
     act(sim, 1, { type: 'talk_choose', option: count === 0 ? 'plus-tard' : 'donner' });
     expect(talkView(sim.content, sim.world, 1)?.text).toBe(text);
+  });
+
+  it('aucune récompense sous ce que le meilleur commerce paie pour l’objet demandé (AB05)', () => {
+    const shops = Object.values(content.places[AUBRUNE]?.shops ?? {});
+    const best = (item: string): number =>
+      Math.max(0, ...shops.map((shop) => basePrice(content, shop, item) ?? 0));
+    expect(best('buche')).toBeGreaterThan(100);
+    for (const { id, item, count, reward } of content.places[AUBRUNE]?.requests?.list ?? []) {
+      const paid = reward.items.reduce((n, g) => n + g.count * best(g.item), reward.money);
+      expect(paid, id).toBeGreaterThanOrEqual(count * best(item));
+    }
+  });
+
+  it('aucune demande n’accorde le joueur au masculin: ni « mon ami » ni « comblé, mon » (AB07)', () => {
+    for (const r of content.places[AUBRUNE]?.requests?.list ?? [])
+      expect([...r.ask, r.thanks, r.given ?? '', r.keep ?? ''].join(' '), r.id).not.toMatch(
+        /mon ami\b|mon grand|mon garçon/i,
+      );
   });
 
   it('aucune réponse au second ne parle de ses poches à qui n’a rien (CG01)', () => {
