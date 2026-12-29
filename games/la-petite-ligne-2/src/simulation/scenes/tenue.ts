@@ -15,7 +15,15 @@
 import { calledTrain, gameMinutes } from '../monde/trains-appeles';
 import type { SimContext } from '../noyau/systemes';
 import { trainsRoll } from '../monde/trains';
-import { atGesture, awaitOf, idleFor, isThere, someoneWatches, untriedFor } from './attente';
+import {
+  atGesture,
+  awaitOf,
+  idleFor,
+  isThere,
+  someoneWatches,
+  thinkingTogether,
+  untriedFor,
+} from './attente';
 import { SCENE_WAITING } from './reglages';
 import { playerOfRole } from './roles';
 
@@ -52,6 +60,7 @@ export function calledTrainMoves(look: Pick<SimContext, 'world' | 'content'>): b
  * « figés », accordé le 2026-12-29: non quand personne n'est devant elle (une scène partie toute
  * seule), ni quand le geste demandé n'intéresse plus personne depuis `idleSeconds`, même sur
  * place. La nuit ne viendrait plus, et la scène qui a passé son heure ne s'abandonnerait jamais.
+ * Un choix affiché fait exception: à leur poste tous les deux, ils cherchent en se parlant.
  */
 export function sceneHolds(look: Pick<SimContext, 'world' | 'content' | 'dt'>): boolean {
   if (!sceneIsPlaying(look)) return false;
@@ -59,7 +68,9 @@ export function sceneHolds(look: Pick<SimContext, 'world' | 'content' | 'dt'>): 
   const def = run === null ? undefined : look.content.places[run.place]?.scenes[run.id];
   if (run === null || def === undefined) return false;
   if (!someoneWatches(look, def, run)) return false;
-  return awaitOf(def, run) === null || untriedFor(look, run) < SCENE_WAITING.idleSeconds;
+  const beat = awaitOf(def, run);
+  if (beat === null || untriedFor(look, run) < SCENE_WAITING.idleSeconds) return true;
+  return thinkingTogether(look, run, beat);
 }
 
 /**
