@@ -23,6 +23,11 @@ export interface DialogueTuning {
    */
   readonly giftRefused: { readonly node: string };
   /**
+   * Page dite au second quand les deux font le même échange en même temps et que le dialogue ne
+   * prévoit rien (`dialogue.alreadyDone` de `reglages.json`), puis la conversation se ferme.
+   */
+  readonly alreadyDone: { readonly node: string };
+  /**
    * Priorité à partir de laquelle un dialogue a quelque chose à dire (histoire, quête, souvenir,
    * première rencontre, remarque sur l'hygiène): l'offre de la boutique ne le suit pas à sa
    * première écoute du jour. En dessous: conversation ordinaire (quotidien). Ce qui passe avant la
@@ -44,6 +49,7 @@ export const DIALOGUES: DialogueTuning = {
   shopClosed: { node: 'commerce-ferme' },
   orderOffer: { node: 'offre-de-la-commande', open: 'livrer-la-commande', leave: 'pas-maintenant' },
   giftRefused: { node: 'don-sans-place' },
+  alreadyDone: { node: 'deja-fait-a-deux' },
   pendingPriority: 10,
   heardPrefix: 'entendu',
 };
