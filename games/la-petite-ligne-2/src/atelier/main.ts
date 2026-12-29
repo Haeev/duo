@@ -1314,6 +1314,7 @@ async function showInterface(on: boolean): Promise<void> {
     layer.style.cssText = 'position:absolute;inset:0;overflow:hidden;pointer-events:none';
     stage.append(layer);
     const ui = createInterface({
+      storage: null,
       root: layer,
       view: {
         get content() {

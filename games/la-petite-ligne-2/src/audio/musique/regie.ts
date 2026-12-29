@@ -22,7 +22,7 @@ import { choose, jingleForEvent, type MusicChoice, type MusicContext } from './c
 import { loadMusicSettings, saveMusicSettings, type MusicSettings } from './reglages';
 import { Pacer } from './rythme';
 import type { MusicTable } from './schemas';
-import { areaIn, ZoneFollower } from './zones';
+import { heardAt, ZoneFollower } from './zones';
 
 export interface MusicHost {
   readonly context: BaseAudioContext;
@@ -37,6 +37,11 @@ export interface MusicOptions {
   readonly assetUrl: (file: string) => string | null;
   readonly random: RandomSource;
   readonly storage?: Pick<Storage, 'getItem' | 'setItem'> | null;
+  /**
+   * Heure de session commune aux deux machines (ms): la position des airs s'y cale. Absente: un air
+   * part de son début.
+   */
+  readonly sessionNow?: () => number;
   readonly warn?: (message: string, data?: unknown) => void;
   /** Charge un fichier (tests: tampon fabriqué). Par défaut `fetch` puis décodage à `decodeRate`. */
   readonly load?: (url: string) => Promise<AudioBuffer>;
@@ -87,6 +92,12 @@ export interface MusicDirector {
    */
   input(): AudioNode;
   dispose(): void;
+}
+
+interface BodyAt {
+  readonly x: number;
+  readonly y: number;
+  readonly speed: number;
 }
 
 interface Loaded {
@@ -221,11 +232,6 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
   let active: Voice | null = null;
   const leaving: Voice[] = [];
   const starting = new Set<string>();
-  /** Morceaux d'ambiance quittés: où ils en étaient (des nombres: le son décodé peut partir). */
-  const left = new Map<
-    string,
-    Pick<Voice, 'startedAt' | 'from'> & { readonly at: number; readonly fade: number }
-  >();
   /**
    * Écoute d'un air du carnet: la voix (nulle pendant le décodage) et l'instant de fin, sur
    * l'horloge des images. Elle passe après le recul des jingles, avant le niveau du joueur, sans
@@ -272,31 +278,25 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
     return { track: id, gain, startedAt: t, from, stems };
   }
 
-  /** Où reprendre ce morceau (s dans la boucle): où il en était, s'il a été quitté depuis peu. */
-  function resumeAt(id: string): number {
-    const last = left.get(id);
-    left.delete(id);
+  /** Où en est ce morceau d'après l'heure de session (s dans la boucle), à `ahead` s d'ici. */
+  function sessionPosition(id: string, ahead = 0): number {
     const seconds = table.tracks[id]?.seconds;
-    if (last === undefined || seconds === undefined) return 0;
-    const now = ctx.currentTime;
-    if (now - last.at > timing.resumeSeconds) return 0;
-    // Encore dans son fondu de sortie, il s'entend: on se cale sur lui, sans deux copies décalées.
-    const until = now - last.at < last.fade ? now + START_DELAY : last.at;
-    return (last.from + Math.max(0, until - last.startedAt)) % seconds;
+    if (options.sessionNow === undefined || seconds === undefined) return 0;
+    const position = (options.sessionNow() / 1000 + ahead) % seconds;
+    return position < 0 ? position + seconds : position;
   }
 
-  /** Efface la voix d'ambiance; `keep`: elle reprendra où elle en est si elle revient bientôt. */
-  function leave(voice: Voice, seconds: number, keep: boolean): void {
-    const { startedAt, from } = voice;
-    if (keep)
-      left.set(voice.track, {
-        startedAt,
-        from,
-        at: ctx.currentTime,
-        fade: seconds * RELEASE_STRETCH,
-      });
-    else left.delete(voice.track);
-    release(voice, seconds);
+  let driftFor = 0;
+  /** L'air s'est écarté de l'heure de session (une pause a suspendu le son): il se recale. */
+  function drifted(voice: Voice, dt: number): boolean {
+    const seconds = table.tracks[voice.track]?.seconds;
+    if (options.sessionNow === undefined || seconds === undefined) return false;
+    const played = voice.from + Math.max(0, ctx.currentTime - voice.startedAt);
+    const gap = Math.abs(sessionPosition(voice.track) - (played % seconds));
+    const apart =
+      ctx.currentTime > voice.startedAt && Math.min(gap, seconds - gap) > timing.resyncSeconds;
+    driftFor = apart ? driftFor + dt : 0;
+    return apart && driftFor >= timing.resyncHoldSeconds;
   }
 
   function release(voice: Voice, seconds: number): void {
@@ -379,15 +379,16 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
   let quiet = false;
   let tickClock = 0;
 
-  const follower = new ZoneFollower(timing.zoneHoldSeconds, timing.doorHoldSeconds);
+  const follower = new ZoneFollower(timing);
 
   /** Zone du joueur de cette machine, du nom que la table lui donne. */
-  function zoneNow(dt: number, place: string, at: { x: number; y: number } | null): string | null {
+  function zoneNow(dt: number, place: string, at: BodyAt | null): string | null {
     const here = view.content.places[place];
-    const { id, indoor } =
-      at === null || here === undefined ? { id: null, indoor: false } : areaIn(here, at.x, at.y);
-    const zone = id === null ? null : (table.zones[place]?.[id] ?? null);
-    return follower.update(dt, place, { zone, indoor });
+    const heard =
+      at === null || here === undefined
+        ? { zone: null, indoor: false }
+        : heardAt(here, table.zones[place] ?? {}, at.x, at.y);
+    return follower.update(dt, place, heard, at?.speed ?? 0);
   }
 
   function contextNow(dt: number): MusicContext | null {
@@ -433,11 +434,21 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
         holdUntil = clock + timing.arrivalHoldSeconds;
       }
     }
+    const before = lastChoice.rule;
     lastChoice = choose(table, now);
+    if (lastChoice.entrance && lastChoice.rule !== before) pacer.restart();
     const wanted = clock < holdUntil ? null : lastChoice.track;
     const pacing = table.pacings[lastChoice.pacing] ?? null;
-    const step = pacer.update(dt, wanted, pacing);
+    const loopStart =
+      options.sessionNow === undefined || wanted === null
+        ? undefined
+        : sessionPosition(wanted) < dt;
+    const step = pacer.update(dt, wanted, pacing, loopStart);
     quiet = step.mode === 'quiet';
+    if (active !== null && drifted(active, dt)) {
+      release(active, timing.crossfadeSeconds);
+      active = null;
+    }
     // Pendant une écoute, l'ambiance se tait; le rythme continue de compter.
     follow(listened === null && !hushed ? step.track : null);
     const t = ctx.currentTime;
@@ -450,7 +461,7 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
   function follow(wanted: string | null): void {
     if (wanted === null) {
       if (active !== null) {
-        leave(active, timing.fadeSeconds, !quiet);
+        release(active, timing.fadeSeconds);
         active = null;
       }
       return;
@@ -464,9 +475,9 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
       if (pacerTrackNow() !== wanted) return;
       const previous = active;
       const seconds = previous === null ? timing.fadeSeconds : timing.crossfadeSeconds;
-      const voice = startVoice(wanted, loaded, seconds, sum, resumeAt(wanted));
+      const voice = startVoice(wanted, loaded, seconds, sum, sessionPosition(wanted, START_DELAY));
       if (voice === null) return;
-      if (previous !== null) leave(previous, seconds, true);
+      if (previous !== null) release(previous, seconds);
       active = voice;
       stemTargets(voice, lastChoice);
       evict();
@@ -482,7 +493,7 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
     if (disposed || def === undefined) return false;
     stopListening(false);
     if (active !== null) {
-      leave(active, listenFade, true);
+      release(active, listenFade);
       active = null;
     }
     const mine = { track: trackId, voice: null as Voice | null, endsAt: Infinity };
@@ -550,7 +561,7 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
       hushed = on;
       if (!on) follow(pacerTrackNow());
       else if (active !== null) {
-        leave(active, listenFade, true);
+        release(active, listenFade);
         active = null;
       }
     },

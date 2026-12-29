@@ -253,6 +253,8 @@ export interface StartOptions {
    */
   readonly server?: Serveur;
   readonly keepServer?: boolean;
+  /** Page d'accueil du faux hôte (`/` par défaut), avec ses options d'adresse. */
+  readonly home?: string;
   /** Faux: le jeu est lancé sans la sonde, comme chez un vrai joueur (aucune lecture du monde). */
   readonly probe?: boolean;
   /**
@@ -308,7 +310,8 @@ export async function startDuo(
   const [hostPage, guestPage] = pages;
   await onHostPage?.(hostPage);
   await onGuestPage?.(guestPage);
-  await hostPage.goto('/');
+  const home = options.home ?? '/';
+  await hostPage.goto(home);
   await hostPage.getByLabel('Ton pseudo').fill('Alix');
   await hostPage
     .getByRole('button', {
@@ -316,7 +319,7 @@ export async function startDuo(
       exact: true,
     })
     .click();
-  await guestPage.goto('/');
+  await guestPage.goto(home);
   await guestPage.getByLabel('Ton pseudo').fill('Noa');
   await guestPage.getByRole('button', { name: 'Rejoindre' }).click();
   for (const page of pages)

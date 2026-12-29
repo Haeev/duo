@@ -3,17 +3,21 @@
  * (`../reglages.ts`): un volume propre, la coupure, enregistrés sous leur propre clé.
  */
 import * as v from 'valibot';
+import { keepValidFields } from '../../plateforme/champs-valides';
 import type { MusicTable } from './schemas';
 
 const Level = v.pipe(v.number(), v.minValue(0), v.maxValue(1));
-const MusicSettingsSchema = v.strictObject({ music: Level, muted: v.boolean() });
-export type MusicSettings = v.InferOutput<typeof MusicSettingsSchema>;
+const FIELDS = { music: Level, muted: v.boolean() };
+export interface MusicSettings {
+  readonly music: number;
+  readonly muted: boolean;
+}
 
 export function defaultMusicSettings(table: MusicTable): MusicSettings {
   return { music: table.defaults.music, muted: false };
 }
 
-/** Lit le réglage enregistré; une valeur absente ou abîmée redonne le réglage par défaut. */
+/** Lit le réglage enregistré; un champ absent ou abîmé reprend son défaut, l'autre reste. */
 export function loadMusicSettings(
   table: MusicTable,
   storage: Pick<Storage, 'getItem'> | null,
@@ -23,8 +27,7 @@ export function loadMusicSettings(
   try {
     const text = storage.getItem(table.storageKey);
     if (text === null) return fallback;
-    const result = v.safeParse(MusicSettingsSchema, JSON.parse(text) as unknown);
-    return result.success ? result.output : fallback;
+    return keepValidFields<MusicSettings>(FIELDS, JSON.parse(text) as unknown, fallback);
   } catch {
     return fallback;
   }

@@ -7,14 +7,32 @@
     "listenFadeSeconds": 0.8,
     "arrivalHoldSeconds": 5,
     "zoneHoldSeconds": 18,
+    "stillHoldSeconds": 5,
+    "stillSpeed": 0.2,
     "doorHoldSeconds": 2,
-    "resumeSeconds": 180,
+    "resyncSeconds": 0.25,
+    "resyncHoldSeconds": 2,
     "jingleCooldownSeconds": 2,
     "otherPlayerDb": -3,
     "residentTracks": 1,
     "tickSeconds": 0.5
   },
-  "zones": { "aubrune": { "r": "riviere" } },
+  "zones": {
+    "aubrune": {
+      "r": "riviere",
+      "v": "hors-du-bourg",
+      "c": "hors-du-bourg",
+      "m": "hors-du-bourg",
+      "f": "hors-du-bourg",
+      "t": "hors-du-bourg",
+      "poste": "hors-du-bourg",
+      "poste-cabine": "hors-du-bourg",
+      "moulin": "hors-du-bourg",
+      "moulin-etage": "hors-du-bourg",
+      "ferme-logis": "hors-du-bourg",
+      "tunnel": "hors-du-bourg"
+    }
+  },
   "bands": {
     "cinq-douze": [4.75, 5.5],
     "aube": [5, 8],
@@ -229,49 +247,59 @@
         "bands": ["aube", "matin", "apres-midi"]
       },
       "play": "air-marche-de-la-halte",
-      "pacing": "long"
+      "pacing": "long",
+      "entrance": true
     },
     {
       "id": "fete-barrieres-bal",
       "when": { "events": ["fete-des-barrieres-fleuries"] },
       "play": "fete",
-      "pacing": "long"
+      "pacing": "long",
+      "entrance": true,
+      "without": ["nuit-depouillee"]
     },
     {
       "id": "fete-lumignons-jour",
       "when": { "events": ["nuit-des-lumignons"], "bands": ["aube", "matin", "apres-midi"] },
       "play": "air-carillon-des-deux-soeurs",
-      "pacing": "long"
+      "pacing": "long",
+      "entrance": true
     },
     {
       "id": "fete-lumignons-nuit",
       "when": { "events": ["nuit-des-lumignons"] },
       "play": "air-sonnerie-de-5h12",
-      "pacing": "long"
+      "pacing": "long",
+      "entrance": true
     },
     {
       "id": "fete-soupe-jour",
       "when": { "events": ["concours-de-la-soupe"], "bands": ["aube", "matin", "apres-midi"] },
       "play": "air-chanson-des-marmites",
-      "pacing": "long"
+      "pacing": "long",
+      "entrance": true
     },
     {
       "id": "fete-soupe-bal",
       "when": { "events": ["concours-de-la-soupe"] },
       "play": "fete",
-      "pacing": "long"
+      "pacing": "long",
+      "entrance": true,
+      "without": ["nuit-depouillee"]
     },
     {
       "id": "fete-premier-train-jour",
       "when": { "events": ["veillee-du-premier-train"], "bands": ["aube", "matin", "apres-midi"] },
       "play": "air-sifflet-du-samedi",
-      "pacing": "long"
+      "pacing": "long",
+      "entrance": true
     },
     {
       "id": "fete-premier-train-nuit",
       "when": { "events": ["veillee-du-premier-train"] },
       "play": "air-sonnerie-de-5h12",
-      "pacing": "long"
+      "pacing": "long",
+      "entrance": true
     },
     {
       "id": "veillee-du-quai",
@@ -282,12 +310,22 @@
           "veillee-du-quai-ete",
           "veillee-du-quai-automne",
           "veillee-du-quai-hiver"
-        ]
+        ],
+        "outside": ["riviere", "hors-du-bourg"]
       },
       "play": "air-valse-de-la-minute",
-      "pacing": "long"
+      "pacing": "long",
+      "entrance": true,
+      "without": ["nuit-depouillee"]
     },
-    { "id": "fete", "when": { "events": ["fete-d-essai"] }, "play": "fete", "pacing": "long" },
+    {
+      "id": "fete",
+      "when": { "events": ["fete-d-essai"] },
+      "play": "fete",
+      "pacing": "long",
+      "entrance": true,
+      "without": ["nuit-depouillee"]
+    },
     {
       "id": "train-du-samedi",
       "when": { "events": ["visiteur-du-samedi"] },
@@ -304,7 +342,8 @@
       "id": "cinq-heures-douze",
       "when": { "places": ["aubrune", "essai-gare", "essai-halte"], "bands": ["cinq-douze"] },
       "play": "mystere",
-      "pacing": "rare"
+      "pacing": "rare",
+      "entrance": true
     },
     {
       "id": "riviere-la-nuit",

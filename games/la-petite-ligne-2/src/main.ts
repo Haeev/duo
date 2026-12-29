@@ -157,6 +157,7 @@ const sound = createGameAudio({
 });
 const music = createGameMusic({
   storage,
+  sessionNow: () => duo.net.sessionTimeMs(),
   audio: duo.audio,
   view: session.view,
   random: duo.random('musique'),
@@ -195,6 +196,10 @@ const settings = memorySettings(
     sound.setSettings({ master: next.volume / 100 });
     saveUiSettings(storage, next);
   },
+  () => ({
+    motionImposed: duo.ui.reducedMotion || reducedMedia?.matches === true,
+    durable: duo.storage.durable,
+  }),
 );
 // Vibration d'écran des gros coups: réglable, coupée par le mouvement réduit (jeu, Duo, système).
 const offShake = session.view.onEvent((event) => {

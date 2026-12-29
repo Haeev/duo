@@ -361,6 +361,7 @@ describe('interface au noir', () => {
     const sent: string[] = [];
     const state = { veiled: true, lying: true };
     const ui = createInterface({
+      storage: null,
       root: page.body as unknown as HTMLElement,
       view: {
         content: sim.content,
