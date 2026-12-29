@@ -4,7 +4,7 @@ Contrat: `docs/jeux/jeu-1/refonte/hautefonte/02-gameplay-exclusif.md`, section 3
 
 | Fichier                 | Rôle                                                                                                     |
 | ----------------------- | -------------------------------------------------------------------------------------------------------- |
-| `index.ts`              | l'entrée du système: le moteur se charge avec les lots du lieu (`loadService`, `src/main.ts`)            |
+| `porte.ts`              | la porte (ADR 0031): le moteur se charge avec le lieu qui déclare `"systems": ["service"]`               |
 | `moteur.ts`             | le système de l'hôte: tabliers, arrivées, travaux, pourboires, échange de postes, fermeture              |
 | `lecture.ts`            | pur: heures, humeur, et `serviceView`: ce que CE poste a le droit de voir (rien d'autre ne va à l'écran) |
 | `offres.ts`, `visee.ts` | purs: ce que la touche d'action offre à ce poste devant chaque meuble, et le meuble visé                 |
@@ -60,14 +60,14 @@ Deux commandes ouvertes en même temps diffèrent par le plat ou par la variante
 
 Un niveau (`levels`) est une ligne de champs: conditions, clients, tables ouvertes, rythme, coups de main. Un créneau (`sessions`: le soir, la fête du 14) rejoue les mêmes niveaux à d'autres heures, avec ses répliques, ses invités et ses propres faits (`faits-soir`, `jour-soir`).
 
-- **Ce qui ouvre une étoile**: le nombre de services réussis (`reussis`: au moins 75 % des clients attendus servis), tous créneaux ensemble. Un service raté ne compte pas et ne coûte rien. **Provisoire** (2, 4, 7 et 11 services réussis): le cahier ouvre les étoiles par l'histoire; quand l'acte 2 et la première suite secondaire seront en données, leurs faits s'ajoutent au `when` du niveau (`any`).
+- **Ce qui ouvre une étoile**: le nombre de services réussis (au moins 75 % des clients attendus servis) à la plus haute étoile ouverte (`reussis`), tous créneaux ensemble; rejouer plus bas n'en ajoute pas. Un service raté ne compte pas et ne coûte rien. **Provisoire** (2, 4, 7 et 11 services réussis): le cahier ouvre les étoiles par l'histoire; quand l'acte 2 et la première suite secondaire seront en données, leurs faits s'ajoutent au `when` du niveau (`any`).
 - **Plat imposé** (`imposed`, `impose`): un quatrième plat, connu du duo ou non. On le commande et on le paie comme un plat aimé.
 - **Coups de main** (`help`): les « deux serveurs de trop » refont une table, lavent une assiette, notent la commande de qui appelle depuis longtemps (à quatre et cinq étoiles, `spare`: seulement qui a perdu la moitié de sa patience, une toutes les 12 s au plus); Léonce coupe une garniture. Chacun à son allure, donc les joueurs gagnent à les devancer.
 - **Cuisine chargée**: `batch`, deux tickets du même plat partent d'un geste; `rush`, la salle relance un ticket: il est marqué, la cuisine décide.
 - **Manies** (`quirks`): `whim` corrige un ticket en cours, `copies` commande comme un voisin à la garniture près, `strict` paie tout ou rien, `loud` est marqué pressé d'office, `read` et `eat` changent ses durées.
 - **L'assiette oubliée**: ce qui reste au passe-plat à la fermeture ressort deux services plus tard sous une cloche. La salle la sert à qui n'a pas encore commandé. Lâchée, elle retourne au passe-plat.
 - **Tablier**: `rendu/service/tablier.ts` le pose sur la tenue des deux joueurs, d'après leur poste, sans rien écrire dans leur apparence.
-- **Entre deux tables**, la salle plie des serviettes (3 s de patience pour le prochain client); entre deux tickets, la cuisine lave et coupe.
+- **Entre deux tables**, la salle plie des serviettes (5 s de patience pour le prochain client); entre deux tickets, la cuisine lave et coupe.
 
 ## Rythme mesuré (2026-12-28)
 
@@ -77,12 +77,12 @@ Duo attentif, 28 graines par étoile, réflexion de 0,7 s entre deux gestes, mar
 | ------- | ------- | ------ | ------------------ | ---------------------- | --------------------------------- | ------------------------------------- |
 | 1       | 8       | 3      | 1,9                | 100 %, 100 %           | 6,15 €, 6,54 €, 6,90 €            | 8 s, 0 s                              |
 | 2       | 14      | 4      | 3,4                | 99 %, 93 %             | 8,45 €, 9,15 €, 9,95 €            | 0 s, 0 s                              |
-| 3       | 16      | 5      | 3,8                | R3                     | S3                                | 0 s, 0 s                              |
-| 4       | 20      | 5      | 4,8                | 88 %, 80 %             | 9,25 €, 10,83 €, 12,00 €          | 0 s, 3 s                              |
-| 5       | 20      | 5      | 4,8                | 89 %, 80 %             | 9,55 €, 10,78 €, 12,45 €          | 0 s, 4 s                              |
+| 3       | 16      | 5      | 3,8                | 99 %, 94 %             | 9,80 €, 10,65 €, 11,80 €          | 0 s, 5 s                              |
+| 4       | 20      | 5      | 4,8                | 88 %, 80 %             | 9,25 €, 10,85 €, 12,75 €          | 0 s, 4 s                              |
+| 5       | 21      | 5      | 4,9                | 77 %, 67 %             | 7,05 €, 9,39 €, 11,75 €           | 0 s, 5 s                              |
 
 - À une étoile, le duo du tutoriel (5 graines) sert aussi tout le monde, pour 3,90 € à 4,55 €.
-- Mesuré le 2026-12-29, 8 à 28 graines par ligne. À quatre et cinq étoiles, le duo note 97 % des commandes lui-même: les serveurs de trop ne sont qu'un filet. L'aide de patience, que les robots n'ont pas, est faite pour les duos plus lents.
+- Mesuré le 2026-12-29: 28 graines à quatre et cinq étoiles, 14 à trois. À quatre et cinq étoiles, le duo note 97 % des commandes lui-même: les serveurs de trop ne sont qu'un filet. L'aide de patience, que les robots n'ont pas, est faite pour les duos plus lents.
 - Duos plus lents, 28 graines, part servie (moyenne, pire) et services réussis (75 % des clients). Le premier service se réussit toujours; les étoiles ne montent qu'avec des services réussis, un duo reste donc au niveau qu'il tient. Gardé par `tests/service-tenue.test.ts` et, sur les 28 graines, par `tests/longues/service-tenue.longue.ts`.
 
 La ligne 2 date d'avant le choix aux flèches (2026-12-29), qui aide les duos soigneux: ils lancent d'abord le client le plus près de partir.
@@ -92,10 +92,10 @@ La ligne 2 date d'avant le choix aux flèches (2026-12-29), qui aide les duos so
 | 1       | 100 %, 88 %, 28 sur 28   | 91 %, 88 %, 10 sur 10                      | 84 %, 75 %, 14 sur 14 |
 | 2       | 90 %, 71 %, 26 sur 28    | 89 %, 71 %, 27 sur 28                      | 64 %, 50 %, 1 sur 28  |
 | 3       | 96 %, 88 %, 28 sur 28    | 72 %, 63 %, 13 sur 28                      | non mesuré            |
-| 4       | 76 %, 70 %, 12 sur 14    | non mesuré                                 | non mesuré            |
-| 5       | 73 %, 65 %, 7 sur 14     | non mesuré                                 | non mesuré            |
+| 4       | 77 %, 70 %, 25 sur 28    | non mesuré                                 | non mesuré            |
+| 5       | 69 %, 52 %, 7 sur 28     | non mesuré                                 | non mesuré            |
 
 - **La marche mesurée**: les hésitants butent à deux étoiles (1 service réussi sur 28), les débutants réussissaient 0 service sur 28 à trois. Décision du 2026-12-29: trois étoiles passe de 20 à 16 clients (écart 13,5 s au lieu de 10,8), et ils en réussissent 13 sur 28. Si une vraie partie bloque encore, premier levier: la patience des clients à trois étoiles, avant les arrivées ou le nombre de clients; relancer ensuite le test long.
 - Temps mort: rien d'utile à faire, où que soit le joueur. Il est nul dès deux étoiles parce qu'il reste toujours une serviette à plier ou une assiette à laver.
-- Cinq étoiles pressent plus que quatre à l'ouverture: cinq clients poussent la porte en douze secondes, au lieu de trois.
+- **Ce qui rend cinq étoiles plus dur que quatre**: un duo rodé réussit 22 services sur 28 au lieu de 28, un duo lent 7 au lieu de 25. Cinq clients poussent la porte en douze secondes au lieu de trois, ils sont 21 au lieu de 20, et les plats restent 6,5 s sur le feu au lieu de 4. C'est la cuisson qui règle la difficulté: elle pèse autant sur tous les duos. Ajouter des clients écarte les duos lents bien avant de gêner les autres (à 24, aucun n'y arrive).
 - Toucher à `SERVICE.arrivals`, `client.eat`, `tip` ou au rythme d'un niveau demande de relancer `tests/service-rythme.test.ts` et `tests/service-rythme-etoiles.test.ts`.

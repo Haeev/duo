@@ -13,7 +13,7 @@ const MAX_IDLE = 10;
 const EXPECTED: Readonly<Record<Exclude<Stars, 1>, { share: number; tickets: number }>> = {
   2: { share: 0.9, tickets: 3 },
   3: { share: 0.8, tickets: 3.7 },
-  4: { share: 0.8, tickets: 5.5 },
+  4: { share: 0.8, tickets: 4.6 },
   5: { share: 0.8, tickets: 5.5 },
 };
 

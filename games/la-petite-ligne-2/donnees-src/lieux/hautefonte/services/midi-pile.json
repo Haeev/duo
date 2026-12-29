@@ -197,14 +197,14 @@
           "value": 11
         }
       ],
-      "clients": 20,
+      "clients": 21,
       "covers": 5,
       "dishes": 3,
       "minPatience": 30,
       "imposed": true,
       "pace": {
-        "every": 12,
-        "atLeast": 9,
+        "every": 11.3,
+        "atLeast": 8,
         "tail": 32,
         "wave": 5
       },
@@ -222,7 +222,7 @@
       },
       "start": "Midi ! Cinq étoiles ! À la locomotive, on n'en avait qu'une: le phare !",
       "batch": true,
-      "cook": 4,
+      "cook": 6.5,
       "rush": true
     }
   ],
