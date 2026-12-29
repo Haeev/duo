@@ -228,6 +228,13 @@
         [384, 100],
         [296, 100]
       ],
+      "contours": [
+        {
+          "de": [364, 50],
+          "a": [366, 56],
+          "pourquoi": "la pierre du piédroit est et de son aile, puis le coteau derrière: on n'entre dans le tunnel que sous l'arc"
+        }
+      ],
       "surface_m2": 4305
     }
   },
