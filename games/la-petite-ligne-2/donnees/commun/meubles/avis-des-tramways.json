@@ -3,7 +3,7 @@
   "id": "avis-des-tramways",
   "name": "Avis des Tramways",
   "model": "chalk-board",
-  "pourquoi": "Le dépôt et la maison des Tramways: embauche, service et tarifs, sans promettre une rame qui ne roule pas.",
+  "pourquoi": "Le dépôt et la maison des Tramways: horaire, tarif, embauche, et à quoi sert chaque halle.",
   "size": {
     "w": 1,
     "h": 1
@@ -18,10 +18,10 @@
       "title": "Compagnie des tramways",
       "rotation": "week",
       "texts": [
-        "La Ceinture est en révision. Le ticket acheté aujourd'hui vaudra le jour où elle roulera.",
+        "La Ceinture passe toutes les douze minutes, de 6 h à 22 h, puis une dernière fois à 23 h. Elle n'attend pas, elle revient.",
+        "Ticket: 0,50 €, au kiosque de la place ou à bord. À bord, la monnaie se rend dans les virages.",
         "On demande des receveurs. Bonne voix, bons pieds. Savoir rendre la monnaie dans un virage.",
-        "Service du dépôt: halle 1, freins; halle 2, perches; halle 3, on cherche encore la clé.",
-        "Carnet de tickets: le prix du ticket, dix fois. La Compagnie ne fait pas de cadeau, elle fait des carnets."
+        "Service du dépôt. Halle 1: les rames de la ligne. Halle 2: la rame de secours et le lavage. Halle 3: la doyenne, qu'on répare depuis onze ans."
       ]
     }
   ],

@@ -65,8 +65,13 @@ export interface UiTuning {
   readonly noticeSeenMs: number;
   /** Temps passé sur un récit du carnet pour qu'il compte comme relu (ms). */
   readonly storyReadMs: number;
-  /** Après un avis « À relire », temps (ms) où la touche du carnet mène à la suite annoncée. */
+  /**
+   * Après un avis « À relire », temps (ms) où la touche du carnet mène à la suite annoncée. Il court
+   * avec celui des avis (`temps-avis.ts`).
+   */
   readonly storyOpenMs: number;
+  /** Jours de jeu, aujourd'hui compris, dont les récits manqués comptent sur l'onglet Quêtes. */
+  readonly storyFreshDays: number;
   /**
    * Réplique de comptoir dans l'écran de boutique: durée au moins `baseMs`, allongée de
    * `perCharMs` par caractère (une phrase de la fiche du commerce se lit en entier), `maxMs` au plus.
@@ -145,6 +150,7 @@ export const UI_TUNING: UiTuning = {
   noticeSeenMs: 200,
   storyReadMs: 1500,
   storyOpenMs: 30_000,
+  storyFreshDays: 2,
   shopSay: { baseMs: 1800, perCharMs: 55, maxMs: 7000 },
   reminderReadMs: 250,
   moneyFloatMs: 1200,

@@ -382,6 +382,8 @@ export class LocalHistory {
 
   /** Partie restée ouverte au dernier arrêt (coupure de courant, plantage de Duo): inscrite ici. `settled`: en pause, et déjà enregistrée. */
   async recoverLive(): Promise<{ entry: HistoryEntry; settled: boolean } | null> {
+    // Coupure en pleine écriture: ce reste n'a jamais remplacé le vrai fichier, il ne vaut rien.
+    await removeFile(`${this.liveFile()}.tmp`).catch(() => undefined);
     const read = await readJsonSafe(this.liveFile(), EntryFileSchema);
     if (read.status !== 'ok') return null;
     const settled = await readJsonSafe(this.liveFile(), SettledSchema);

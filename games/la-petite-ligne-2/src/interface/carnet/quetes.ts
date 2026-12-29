@@ -510,7 +510,7 @@ function relireNode(told: { all: number; missed: number }, open: () => void): HT
 export interface QuestsTab extends Tab {
   /** Choisit la suite d'un récit qu'un avis vient d'annoncer; vrai: il y en avait une. */
   showAnnounced(world: ReadonlyWorld, local: PlayerIndex): boolean;
-  /** Conversations entendues sans ce joueur et pas encore relues, toutes suites comprises. */
+  /** Conversations des derniers jours entendues sans ce joueur et pas encore relues. */
   toRead(world: ReadonlyWorld, local: PlayerIndex): number;
 }
 
@@ -535,15 +535,11 @@ export function createQuestsTab(
     stories?.open(world, local, id);
   };
 
-  const missedIn = (world: ReadonlyWorld, local: PlayerIndex, ids: readonly string[]): number =>
-    ids.reduce((n, id) => n + (stories?.counts(world, local, id).missed ?? 0), 0);
-
   return {
     toRead: (world, local) =>
-      missedIn(
-        world,
-        local,
-        lines(world, local).map((l) => l.id),
+      lines(world, local).reduce(
+        (n, l) => n + (stories?.counts(world, local, l.id).recent ?? 0),
+        0,
       ),
     showAnnounced(world, local) {
       const id = stories?.takeAnnounced(world, local) ?? null;
@@ -587,17 +583,28 @@ export function createQuestsTab(
       for (const c of model.others) others.append(draw(c, false));
       left.push(others);
       if (model.pageCount > 1) {
-        const shown = new Set([model.main, ...model.others].flatMap((c) => c?.ids ?? []));
-        const elsewhere = missedIn(
-          world,
-          local,
-          all.map((l) => l.id).filter((id) => !shown.has(id)),
-        );
+        // Ce qui reste à relire sur d'autres pages: combien, et la page la plus proche.
+        const pageOf = (id: string): number => questsModel(all, follow.get(), id).page;
+        const elsewhere = all
+          .map((l) => ({ n: toRead(l.id), page: l.kind === 'main' ? model.page : pageOf(l.id) }))
+          .filter(({ n, page }) => n > 0 && page !== model.page)
+          .sort(
+            (a, b) =>
+              Math.abs(a.page - model.page) - Math.abs(b.page - model.page) || b.page - a.page,
+          );
+        const [near] = elsewhere;
         const page = fill(T.page, { n: model.page + 1, max: model.pageCount });
+        const { toReadPage, toReadPages } = TEXTS.told;
+        const words = {
+          page,
+          n: elsewhere.reduce((sum, { n }) => sum + n, 0),
+          autre: (near?.page ?? 0) + 1,
+        };
+        const one = elsewhere.every((e) => e.page === near?.page);
         left.push(
           el('div', { class: 'pages' }, [
-            elsewhere === 0 ? null : icon('plume'),
-            elsewhere === 0 ? page : fill(TEXTS.told.toReadElsewhere, { page, n: elsewhere }),
+            near === undefined ? null : icon('plume'),
+            near === undefined ? page : fill(one ? toReadPage : toReadPages, words),
           ]),
         );
       }

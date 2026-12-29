@@ -71,6 +71,8 @@ export interface VillagerSettings {
    * de la façade, devant la porte, puis rentre.
    */
   readonly doorstep: number;
+  /** Coût d'un trajet en tramway (m): plus que tout chemin à pied, il ne sert que sans lui. */
+  readonly tramCost: number;
 }
 
 export const VILLAGERS: VillagerSettings = {
@@ -108,4 +110,5 @@ export const VILLAGERS: VillagerSettings = {
   returnDistance: 0.5,
   trainRetrySeconds: 4,
   doorstep: 0.6,
+  tramCost: 1e6,
 };

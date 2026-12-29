@@ -495,6 +495,7 @@ describe('HB03 à HB08: « C’est parti » vaut pour une partie connue', () => 
     await refresh(a, b);
     await together(net, a, b);
     await openSalon(net, a, b);
+    await until(net, 'comparées', () => a.state().salon?.saveSyncing === false);
     await a.platform.handleIntent('salon:ready', { ready: true });
     await until(net, 'décompte', () => b.state().salon?.countdownEndsAt !== null);
     const head = await b.saves.write(GAME_ID, save(2), members);

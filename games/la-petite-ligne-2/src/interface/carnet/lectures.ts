@@ -9,6 +9,7 @@
  * (`progress.collections`), les joueurs. Pas encore dans l'état: métier, goûts, planning, bulles
  * « j'ai quelque chose », conditions de rencontre des collections, plan du lieu, zones fermées.
  */
+import { tram } from '../../simulation/tramway/porte';
 import type { AssistLevel } from '../../etat/joueur';
 import type { Content, PlaceContent } from '../../donnees/charger';
 import type { PlayerIndex } from '../../donnees/schemas/communs';
@@ -463,7 +464,9 @@ export function worldSources(content: Content, extras: WorldSourcesExtras = {}):
         players: world.players.map((p, i) => ({
           index: i === 0 ? 0 : 1,
           name: p.name,
-          ...seenOutdoors(place, p.body.x, p.body.y, shut),
+          // Entre deux quartiers, son corps n'est nulle part: son jeton est à l'arrêt du retour.
+          ...(tram.now()?.awayOf({ content, world }, i === 0 ? 0 : 1) ??
+            seenOutdoors(place, p.body.x, p.body.y, shut)),
         })),
         villagers: place.villagers.flatMap((def) => {
           const slot = state?.villagers[def.id];

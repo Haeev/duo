@@ -2667,9 +2667,9 @@ DEPOT_CORPS = [
      "contre l'arrêt, entre le boulevard et le quai de la Mirande; première halle: sa voie part de la ligne au sud de l'arrêt et "
      "entre par la porte ouest, vue par la caméra; seule la moitié ouest du dépôt est dans le prototype", _HALLE),
     ('depot-trams-2', 'la deuxième halle du dépôt des trams', (212, 392, 25, 10.5), (212, HALLES_DEPOT_Y[1]), 'depot-halle-2',
-     "la porte de la deuxième halle du dépôt", "deuxième halle: une porte et une voie par file de voitures, comme dans tout dépôt en rangée", _HALLE),
+     "la porte de la deuxième halle du dépôt", "deuxième halle: la rame de secours, prête si une voiture tombe en panne, et le lavage; sa porte reste fermée les jours où tout roule", _HALLE),
     ('depot-trams-3', 'la troisième halle du dépôt des trams', (212, 402.5, 25, 10.5), (212, HALLES_DEPOT_Y[2]), 'depot-halle-3',
-     "la porte de la troisième halle du dépôt", "troisième halle, à l'angle de la rue du Terminus: la dernière file de voitures", _HALLE),
+     "la porte de la troisième halle du dépôt", "troisième halle, à l'angle de la rue du Terminus: la doyenne de la ligne, en réparation depuis onze ans; elle ne sort pas", _HALLE),
 ]
 
 
@@ -2980,7 +2980,7 @@ POSES_DENSITE = [
     ('abri-arret', 'abri-de-tram', 210, 363.5, 3,
      "l'abri de l'arrêt « Gare », sur le quai du tram, entre le poteau et le banc: on y attend la Ceinture à couvert"),
     ('banc-depot', 'banc', 211.5, 400, 3,
-     "banc contre la façade ouest du dépôt des trams (vue de face), sur le trottoir est: on y regarde rentrer les voitures"),
+     "banc contre la façade ouest du dépôt des trams (vue de face), sur le trottoir est: on y regarde tourner les rames qui rentrent à la halle 1, juste au nord"),
     ('colonne-bd-s', 'colonne-d-affiches', 188.5, 440.5, 0,
      "colonne d'affiches du terre-plein des tilleuls, au sud de la rue du Terminus, entre deux arbres"),
     ('colonne-depot', 'colonne-d-affiches', 210.5, 411.5, 0,
@@ -3137,10 +3137,10 @@ POSES_DENSITE += [
     ('butoir-rapide', 'butoir-de-voie', 202, 363, 0,
      "butoir au bout de la voie de la Rapide, qui rebrousse au pied de la rampe: il arrête la voiture avant la traversée des piétons"),
     ('depot-commande', 'leviers-d-aiguillage', 211.5, 392, 3,
-     "bâti de leviers du dépôt, entre deux halles, face à la voie (ouest): l'aiguilleur y commande les aiguilles du gril des trois halles"),
+     "bâti de leviers du dépôt, entre deux halles, face à la voie (ouest): l'aiguilleur y envoie chaque soir les rames dans la halle 1; les deux autres leviers ne bougent que pour la rame de secours (halle 2) et la doyenne (halle 3)"),
     ('depot-lanterne-1', 'lanterne-de-porte', 211.5, 383.5, 3, "lanterne de la porte de la halle 1 du dépôt, au nord de la porte, hors du battant et du passage des rames: les dernières voitures rentrent après 22 h"),
-    ('depot-lanterne-2', 'lanterne-de-porte', 211.5, 399.5, 3, "lanterne de la porte de la halle 2 du dépôt, à droite en entrant: les dernières voitures rentrent après 22 h"),
-    ('depot-lanterne-3', 'lanterne-de-porte', 211.5, 410, 3, "lanterne de la porte de la halle 3 du dépôt, à droite en entrant: les dernières voitures rentrent après 22 h"),
+    ('depot-lanterne-2', 'lanterne-de-porte', 211.5, 399.5, 3, "lanterne de la porte de la halle 2 du dépôt, à droite en entrant: on y lave la rame de secours la nuit"),
+    ('depot-lanterne-3', 'lanterne-de-porte', 211.5, 410, 3, "lanterne de la porte de la halle 3 du dépôt, à droite en entrant: on y répare la doyenne à toute heure"),
     # La maison des Tramways (la ruelle entre elle et l'atelier est cachée par l'atelier: rien n'y est posé).
     ('tramways-tarifs', 'panneau-d-affichage', 211.5, 340.5, 3, "tarifs et carnets de tickets, à côté de la porte de la maison des Tramways (façade ouest, vue)"),
     ('tramways-banc', 'banc', 211.5, 349, 3, "banc contre la façade ouest de la maison des Tramways: on y attend l'ouverture du guichet"),
@@ -3369,7 +3369,7 @@ CONDITIONS = {
                            'when': [{'type': 'time_is', 'from': 480, 'to': 1140}]},
 }
 # Ce qui se lit: le texte d'un panneau est dans sa fiche (brique `read`), donc un type par sorte d'avis. Le plan garde le mot
-# « panneau »; ce tableau dit lequel. L'arrêt du tram, sa rampe et son plan attendent le lot du tramway: ils n'y sont pas.
+# « panneau »; ce tableau dit lequel. L'arrêt du tram, sa rampe et son plan n'y sont pas: ils ouvrent l'horaire de la ligne (tramway/gare.json, `boards`).
 A_LIRE = {
     'departs-guichets': 'tableau-des-trains', 'departs-porche': 'tableau-des-trains', 'horaires-tete-quai': 'tableau-des-trains',
     'horaires-quai-9': 'tableau-des-trains', 'compagnie-horaires': 'tableau-des-trains', 'consigne-tarifs': 'tarifs-de-la-consigne',

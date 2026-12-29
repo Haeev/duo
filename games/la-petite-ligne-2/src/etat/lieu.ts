@@ -18,6 +18,7 @@ import { HousingStateSchema } from './logement';
 import { FishingPlaceStateSchema } from './peche';
 import { ArchiveStatesSchema } from './rapprochements';
 import { ServiceStateSchema } from './service';
+import { TramStateSchema } from './tramway';
 import { RailVehiclesSchema } from './vehicules';
 
 /**
@@ -97,6 +98,8 @@ const placeSlow = {
   vehicles: v.exactOptional(RailVehiclesSchema),
   /** Service de restaurant en cours (`simulation/service/`), absent hors service. */
   service: v.exactOptional(ServiceStateSchema),
+  /** Tramway (`simulation/tramway/`): joueurs à bord, rendez-vous donnés; absent avant le premier. */
+  tramway: v.exactOptional(TramStateSchema),
   /** Dossiers d'archives ouverts (`simulation/rapprochements/`), absent: aucun. */
   archives: v.exactOptional(ArchiveStatesSchema),
 } as const;

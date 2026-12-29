@@ -275,6 +275,26 @@ Coordonnées en mètres (x, y), coin nord-ouest ou centre. Les numéros renvoien
 | Pas de piéton sur ces ouvrages | Ils appartiennent à la Compagnie: grille à chaque tête, « règlement 14 bis ». C'est ce qui rend vraie la règle « pas de passage à pied » (03) |
 | Chemin de halage et passerelle | Seul passage à pied entre la Gare et les Quais: rue du Terminus, quai de la Mirande, passerelle de 28 m, quai aux Ormes |
 
+### 4.6 La rampe à ciel ouvert: proposition du 2026-12-29, aucun volume construit
+
+![La rampe du tram, vue du dessus, profil et coupe](rampe-du-tram.png)
+
+Source: `dessiner_rampe.py`, qui contrôle ses valeurs et s'arrête si l'une ne tient pas. Demande du tramway: `captures/2026-12-28-tramway/README.md`.
+
+| Élément | Proposition | Pourquoi |
+|---|---|---|
+| Emprise | x 200 à 208, y 316 à 357, inchangée; ni toit, ni façade | la moitié est du boulevard: rien autour n'a à bouger |
+| Murs | deux, **0,25 m** (au plus 0,35 demandé), 1 m au-dessus du tablier | la caisse du modèle mesure 2,44 m et non 2,3: avec 0,35 m il resterait 0,43 m de jeu, avec 0,25 il en reste 0,53 |
+| Pente | **9,5 %**, du pied (y **357,7**) à 4,0 m (y 316); demandé: 9,3 %, y 357, 3,8 m | à 3,8 m, le rail passe à 5,3 m au bord de la voie 9 pour 5,5 exigés; 9,5 % est le plus raide admis; les 0,7 m de plus (7 cm de pavé) s'arrêtent au quai de l'arrêt |
+| Voies | x 202 (Rapide), x 206 (Ceinture), puis une courbe d'un seul centre (226; 316), rayons 24 et 20 m, sortie à 48,6 degrés | les tracés actuels tournent sur un angle vif en y 316; un seul centre garde 4 m entre les voies, donc deux rames s'y croisent |
+| Viaduc | tablier de 0,5 m entre deux poutres qui servent de garde-corps, à plat à 6 m | la hauteur de la rue Neuve, où il arrive |
+| Piles | (206,4; 306) quai 9, (223,7; 290) quai 7-8, (238,4; 277) quai 5-6 | sur les quais seulement: entre deux voies, un train ne laisserait que 0,3 m; celle du quai 9 est au nord du chemin (y 309), à côté du banc |
+| Sous le tablier | 2,9 m au bord sud du quai 9, 5,0 m au bord de la voie 9 | on passe à pied dessous, les bancs et les pigeons restent; le plus haut train fait 3,95 m |
+| Pied de la rampe | une grille au ras du pavé, toute la largeur, y 357 à 357,6 | la rame passe, pas les piétons: c'est ce que dit l'avis de la rampe |
+| Fin des voies | (248; 264,6) et (250,6; 267,6) | 50 m après le bord nord du quai 9, dernier endroit où l'on marche (40 demandés). Les quais 1 à 8 sont hors jeu dans le prototype |
+
+À reprendre avec le volume: `TRAM['A4']` et `TRAM['B']` (leurs points entre y 316 et 252), qui arrivent quelques mètres plus à l'est qu'aujourd'hui avant de rejoindre la rue Neuve; `RAILS_TRAM`, avec une altitude par point; le bâtiment `rampe-tram`, que citent `tests/tramway.test.ts` et `pose/voies.json`.
+
 ## 5. Le prototype (`plan-prototype.png`)
 
 ### 5.1 Zone H1: la Gare
@@ -424,7 +444,7 @@ Lecture: les vides et les trajets baissent partout, aucun type ne tient encore s
 **Réserve sur ces chiffres (2026-12-29).** La mesure ne se modifie pas sans l'accord du client.
 
 - **Le tableau brut vient de baisser à tort** (place 7 % puis 0 %, rue secondaire 26 % puis 14 %, 15 dépassements puis 22), alors que la ville répond mieux. La mesure compte par nom de type et ne connaît pas la brique « lire »: les panneaux, ardoises et poteaux qui se lisent maintenant ont des types neufs (le texte d'un avis est dans sa fiche, pas sur l'objet posé), donc elle ne les voit plus.
-- **La colonne à lire est « ce qui répond vraiment à la touche »**, calculée à part: seulement les objets présents à cette heure dont une brique répond, commerces à leurs heures, avec les valeurs du jeu (`src/simulation/rue/densite.ts`) et les seuils du cahier. Entre parenthèses, le même calcul avant cette tranche. Des 263 cibles notées « interagir », 112 étaient muettes; il en reste 6 sur 268: quatre au tramway (son lot) et les deux pots du fleuriste.
+- **La colonne à lire est « ce qui répond vraiment à la touche »**, calculée à part: seulement les objets présents à cette heure dont une brique répond, commerces à leurs heures, avec les valeurs du jeu (`src/simulation/rue/densite.ts`) et les seuils du cahier. Entre parenthèses, le même calcul avant cette tranche. Des 263 cibles notées « interagir », 112 étaient muettes; il en reste 2 sur 268, les pots du fleuriste. Le calcul par briques en compte 6: les quatre panneaux du tram n'ont pas de brique, ils ouvrent l'horaire par le tramway (`tramway/gare.json`, `boards`).
 - La mesure ne lit pas les heures non plus: « sans les feux » retire les dix feux de nuit, « à l'heure vraie » ne garde que ce qui est présent un mardi à cette heure.
 
 | Part des centres qui tiennent | 8 h 15: tableau | sans les feux | à l'heure vraie | ce qui répond vraiment à la touche (avant) | 22 h: tableau | sans les feux | à l'heure vraie | ce qui répond vraiment à la touche (avant) |
@@ -481,7 +501,7 @@ La rue commerçante de jour est commentée dans `12-densite.md`, section 8.
 | 8 h 15, 12 h 15, 15 h, 18 h | rue secondaire | vide | 16,8 m en (209,5; 447,5), seuil 9 m |
 | 8 h 15, 12 h 15, 15 h, 18 h | rue secondaire | creux | 980 m² de x 6 à 95, y 326 à 416 |
 | 8 h 15, 12 h 15, 15 h, 18 h | rue secondaire | trajet | 56 m de (84,5; 357,2) à (84,5; 394,2), seuil 20 m |
-| 8 h 15, 12 h 15, 15 h, 18 h | rue secondaire | cadres | 14 % des centres tiennent (seuil 95 %); il manque surtout voir (1444 centres, par ex. (32,5; 330,5)) |
+| 8 h 15, 12 h 15, 15 h, 18 h | rue secondaire | cadres | 14 % des centres tiennent (seuil 95 %); il manque surtout voir (1441 centres, par ex. (32,5; 330,5)) |
 <!-- genere:densite-depassements:fin -->
 
 <!-- genere:densite-vides-voulus:debut -->

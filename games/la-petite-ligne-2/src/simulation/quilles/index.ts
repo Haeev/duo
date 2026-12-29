@@ -22,8 +22,8 @@ import { hostMoment, hostSecondsSince, type HostMoment } from '../noyau/heure-se
 import type { Intent } from '../noyau/entrees';
 import type { GameEvent } from '../noyau/evenements';
 import { startGesture } from '../noyau/gestes';
-import type { GameSystem, SimContext } from '../noyau/systemes';
-import { bump, remember } from '../regles/memoire';
+import type { GameSystem, Interruption, SimContext } from '../noyau/systemes';
+import { bump, forget, playerFactKey, recall, remember } from '../regles/memoire';
 import { earn, pay } from '../sac/argent';
 import {
   closedReason,
@@ -269,6 +269,30 @@ function writeTill(sim: SimContext, game: CafeGameDef, cents: number): void {
   remember(sim, gameKey(game.id, SKITTLES.memory.till), cents, 'duo');
 }
 
+function stakeKey(game: CafeGameDef, player: PlayerIndex): string {
+  return playerFactKey(gameKey(game.id, SKITTLES.memory.stake), player);
+}
+
+function forgetStakes(sim: SimContext, game: CafeGameDef): void {
+  for (const p of [0, 1] as const) forget(sim, stakeKey(game, p));
+}
+
+/**
+ * Règle des coupures: la partie ne se sauvegarde pas. À la reprise, la mise d'une partie qui n'avait
+ * pas lancé sa première boule revient à qui l'a payée. Une pause, elle, ne fait que suspendre.
+ */
+function interrupt(sim: SimContext, player: PlayerIndex, why: Interruption): void {
+  if (why !== 'reload') return;
+  for (const place of Object.values(sim.content.places))
+    for (const game of Object.values(place.games)) {
+      const stake = recall(sim.world, stakeKey(game, player))?.v;
+      if (typeof stake !== 'number') continue;
+      forget(sim, stakeKey(game, player));
+      earn(sim, player, stake);
+      writeTill(sim, game, Math.max(0, tillOf(sim.world, game) - stake));
+    }
+}
+
 /** La partie commence: mises, tronc, pli, premier lanceur à la ligne. */
 function begin(sim: SimContext, match: Match, game: CafeGameDef): void {
   const till = tillOf(sim.world, game);
@@ -283,6 +307,9 @@ function begin(sim: SimContext, match: Match, game: CafeGameDef): void {
   }
   const paid = stakes[0] + stakes[1];
   if (paid > 0) writeTill(sim, game, till + paid);
+  // Retenues jusqu'à la première boule: Duo quitté d'ici là, la reprise les rend (`interrupt`).
+  for (const p of [0, 1] as const)
+    if (stakes[p] > 0) remember(sim, stakeKey(game, p), stakes[p], p);
   match.phase = 'playing';
   match.stakes = stakes;
   match.honor = honor;
@@ -483,12 +510,17 @@ function displayTicks(model: LaneModel, steps: number): number {
 /** Un écran de quilles manque, ou vient d'arriver: la première boule l'attend. */
 function awaitScreen(sim: SimContext, player: PlayerIndex, on: boolean): void {
   const match = matches.get(sim.world);
-  if (match?.phase !== 'playing' || !match.present[player] || match.ball > 0) return;
+  if (match?.phase !== 'playing' || !match.present[player]) return;
   if (match.waiting[player] === on) return;
   match.waiting[player] = on;
   sim.emit({ type: 'skittles_waiting', player, on });
+  if (match.waiting.some(Boolean)) return;
+  // On a pu marcher en attendant: chacun revient à sa place, dans le cadre.
+  const game = gameOf(sim.content, sim.world, match.game);
+  if (game !== null && match.endTick < 0 && sim.world.tick >= match.readyTick)
+    placePlayers(sim, match, game);
   const { heldThrow } = match;
-  if (heldThrow === null || match.waiting.some(Boolean)) return;
+  if (heldThrow === null) return;
   match.heldThrow = null;
   throwBall(sim, throwerOf(match, 0), heldThrow);
 }
@@ -554,6 +586,7 @@ function throwBall(
   for (const [mark, trigger] of order)
     if (special.includes(mark as (typeof special)[number]) && speak(sim, match, game, [trigger]))
       break;
+  if (match.ball === 0) forgetStakes(sim, game);
   match.ball += 1;
   match.announced = -1;
   match.readyTick = sim.world.tick + displayTicks(model, roll.steps);
@@ -669,6 +702,7 @@ function finish(sim: SimContext, match: Match, game: CafeGameDef): void {
 /** Rend les mises (partie quittée avant la première boule, ou interrompue avant). */
 function refund(sim: SimContext, match: Match, game: CafeGameDef): void {
   matches.delete(sim.world);
+  forgetStakes(sim, game);
   let till = tillOf(sim.world, game);
   const back = match.stakes[0] + match.stakes[1];
   for (const p of [0, 1] as const) if (match.stakes[p] > 0) earn(sim, p, match.stakes[p]);
@@ -783,4 +817,4 @@ function step(sim: SimContext): void {
     placePlayers(sim, match, game);
 }
 
-export const skittlesSystem: GameSystem = { id: 'quilles', intent: onIntent, step };
+export const skittlesSystem: GameSystem = { id: 'quilles', intent: onIntent, step, interrupt };

@@ -2683,6 +2683,88 @@
       "audience": "both",
       "placed": false,
       "delay": 2.0
+    },
+    {
+      "on": "tram_moved",
+      "where": {
+        "what": "approach"
+      },
+      "sound": "rue-tram-freinage",
+      "audience": "both",
+      "placed": true
+    },
+    {
+      "on": "tram_moved",
+      "where": {
+        "what": "doors-open"
+      },
+      "sound": "rue-tram-portes",
+      "audience": "both",
+      "placed": true
+    },
+    {
+      "on": "tram_moved",
+      "where": {
+        "what": "doors-close"
+      },
+      "sound": "rue-tram-portes",
+      "audience": "both",
+      "placed": true
+    },
+    {
+      "on": "tram_moved",
+      "where": {
+        "what": "bell"
+      },
+      "sound": "rue-tram-sonnette",
+      "audience": "both",
+      "placed": true
+    },
+    {
+      "on": "tram_moved",
+      "where": {
+        "what": "leaves"
+      },
+      "sound": "rue-tram-depart",
+      "audience": "both",
+      "placed": true,
+      "also": true
+    },
+    {
+      "on": "tram_moved",
+      "where": {
+        "what": "leaves"
+      },
+      "sound": "rue-tram-perche",
+      "audience": "both",
+      "placed": true
+    },
+    {
+      "on": "tram_moved",
+      "where": {
+        "what": "curve"
+      },
+      "sound": "rue-tram-courbe",
+      "audience": "both",
+      "placed": true
+    },
+    {
+      "on": "tram_punched",
+      "sound": "rue-tram-poincon",
+      "audience": "both",
+      "placed": true
+    },
+    {
+      "on": "tram_board_read",
+      "sound": "rue-tram-tableau",
+      "audience": "own",
+      "placed": false
+    },
+    {
+      "on": "rendezvous_met",
+      "sound": "rue-tram-rendez-vous",
+      "audience": "both",
+      "placed": false
     }
   ]
 }

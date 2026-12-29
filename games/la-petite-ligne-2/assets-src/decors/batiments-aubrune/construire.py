@@ -19,9 +19,11 @@ import numpy as np
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ICI)
+sys.path.insert(0, os.path.join(ICI, "..", ".."))
 
 import assembleur  # noqa: E402
 import etats_legers  # noqa: E402
+import manifestes  # noqa: E402  (`assets-src/`)
 from atelier import MATERIAUX, Atelier  # noqa: E402
 
 BUDGET_DEFAUT = 6000
@@ -170,9 +172,11 @@ def main():
 
         objets, fiches_pieces = jeu_de_pieces.construire(nuancier, objet)
         exporter(objets, opt["pieces"])
-        with open(os.path.splitext(opt["pieces"])[0] + ".json", "w", encoding="utf8") as f:
-            json.dump({"format": "duo-pieces-batiment/1", "lieu": nuancier["lieu"], "materiaux": list(MATERIAUX), "pieces": fiches_pieces}, f, ensure_ascii=False, indent=1, sort_keys=True)
-            f.write("\n")
+        manifestes.ecrire(
+            os.path.splitext(opt["pieces"])[0] + ".json",
+            {"format": "duo-pieces-batiment/1", "lieu": nuancier["lieu"], "materiaux": list(MATERIAUX), "pieces": fiches_pieces},
+            trier=True,
+        )
         print(f"PIECES {len(objets)} pièces, {os.path.getsize(opt['pieces']) // 1024} Ko")
         if "blend" in opt:
             bpy.ops.wm.save_as_mainfile(filepath=opt["blend"])

@@ -7,6 +7,7 @@ import { announceStory, stepLine } from '../src/interface/etape-franchie';
 import { createNotebook } from '../src/interface/carnet';
 import { azertyLabel } from '../src/interface/index';
 import { UI_TUNING } from '../src/interface/reglages';
+import { noticeTime } from '../src/interface/temps-avis';
 import type { PlayerIndex } from '../src/donnees/schemas/communs';
 import type { DialogueDef } from '../src/donnees/schemas/dialogue';
 import { heardKey, onceKey, startTalk } from '../src/simulation/dialogues/conversation';
@@ -526,7 +527,8 @@ describe('C43: ce qui a été raconté se relit au carnet', () => {
     expect(pages()).not.toContain('à relire');
     book.close();
     // Trop tard après l'avis, il n'y a plus de détour (CQ03, CR02).
-    announceStory(told, performance.now() - UI_TUNING.storyOpenMs - 1);
+    announceStory(told);
+    noticeTime.ms += UI_TUNING.storyOpenMs;
     book.open(0, 'settings');
     book.close();
     book.open(0);
@@ -552,12 +554,10 @@ describe('C43: ce qui a été raconté se relit au carnet', () => {
     const sim = afterStory(content, []);
     for (const id of ['honorine-confidence', 'achille-decision', 'firmin-occupation'])
       remember(contextOf(sim), `entendu.aubrune.${id}.j0`, 1, 0);
-    let clock = 0;
     const reader = createStoryReader(
       { invalidate: () => undefined, goto: () => undefined, keyLabel: azertyLabel },
       content,
       () => undefined,
-      () => clock,
     );
     const quests = Object.keys(placeOf(content).quests);
     const told = quests.flatMap((quest) =>
@@ -567,14 +567,48 @@ describe('C43: ce qui a été raconté se relit au carnet', () => {
     );
     const [first, second] = told;
     if (first === undefined || second === undefined) throw new Error('deux suites');
-    announceStory(first, 0);
-    announceStory(second, 1000);
+    announceStory(first);
+    noticeTime.ms += 1000;
+    announceStory(second);
     expect(reader.takeAnnounced(sim.world, 1)).toBe(second.quest);
     expect(reader.takeAnnounced(sim.world, 1)).toBe(first.quest);
     expect(reader.takeAnnounced(sim.world, 1)).toBeNull();
-    announceStory(first, 0);
-    clock = UI_TUNING.storyOpenMs + 1;
+    announceStory(first);
+    noticeTime.ms += UI_TUNING.storyOpenMs;
     expect(reader.takeAnnounced(sim.world, 1)).toBeNull();
+  });
+
+  it('l’onglet ne compte que les récits des deux derniers jours; les pages gardent tout (CQ05)', () => {
+    const page = installDom();
+    const sim = afterStory(content, []);
+    const book = createNotebook(
+      page.body as unknown as HTMLElement,
+      content,
+      () => undefined,
+      azertyLabel,
+      0,
+      { follow: { get: () => 'la-minute-d-ecart', set: () => undefined } },
+    );
+    const mark = (): string => page.body.querySelector('.signet__marque')?.textContent ?? '';
+    const card = (): string => page.body.querySelector('.a-relire')?.textContent ?? '';
+    const day = sim.world.common.day;
+    remember(contextOf(sim), 'entendu.aubrune.firmin-occupation.j0', 1, 0);
+    sim.world.common.day = day + 1;
+    remember(contextOf(sim), 'entendu.aubrune.honorine-confidence.j0', 1, 0);
+    const read = (at: number): [string, string] => {
+      sim.world.common.day = at;
+      book.frame(sim.world, 1);
+      return [mark(), card()];
+    };
+    book.frame(sim.world, 1);
+    const quest = sim.world.progress.quests['la-minute-d-ecart'];
+    if (quest === undefined) throw new Error('suite');
+    quest.done = false;
+    book.open(0, 'quests');
+    expect(read(day + 1)).toEqual(['2', '2 à relire']);
+    expect(read(day + 2)).toEqual(['1', '2 à relire']);
+    expect(read(day + 3)).toEqual(['', '2 à relire']);
+    book.dispose();
   });
 
   it('un récit sur une autre page de la liste: le numéro de page le dit (CQ04, CR03)', () => {
@@ -601,12 +635,12 @@ describe('C43: ce qui a été raconté se relit au carnet', () => {
     for (let i = 0; i < 4; i++) {
       const cards = page.body.querySelectorAll('.a-relire').length;
       const foot = page.body.querySelector('.pages')?.textContent ?? '';
-      expect(cards === 0, foot).toBe(foot.includes('à relire sur les autres'));
+      expect(cards === 0, foot).toBe(foot.includes('à relire page'));
       seen.push(foot);
       book.key('KeyE', false, 1000 + i);
       book.frame(sim.world, 1);
     }
-    expect(seen.some((s) => s.includes('1 à relire sur les autres'))).toBe(true);
+    expect(seen.some((s) => s.includes('1 à relire page'))).toBe(true);
     expect(seen.some((s) => !s.includes('à relire'))).toBe(true);
     book.dispose();
   });

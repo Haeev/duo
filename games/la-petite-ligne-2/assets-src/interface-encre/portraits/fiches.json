@@ -12,13 +12,14 @@
     "haut": { "type": "pull | col-roule | tee | debardeur | robe | veste", "couleur": "nom du nuancier, tissus", "col": "robe: couleur du col; veste: couleur de la chemise" },
     "gilet": "couleur de accessory-vest, ou null",
     "bonnet": "null, ou { couleur, bas } (hat-beanie-pompom; bas: le bonnet cache les yeux)",
-    "casquette": "absent, ou { couleur, lisere, bas } (hat-cap; bas: la visière cache les yeux)",
+    "casquette": "absente, ou { couleur, lisere, bas } (hat-cap de contrôleur; bas: la visière cache les yeux), ou { couleur } seule (casquette plate; un chignon passe alors en chignon-bas, sous le bord)",
     "bouche": "sourire | coin | plat (humeur au repos)",
     "yeux": "ouverts | mi-clos | caches",
     "content": "rire | clin",
     "pilosite": "null | moustache | barbe | trois-jours",
     "lunettes": "null | rondes",
     "joues": false,
+    "teinte_joues": "facultatif, tissu: rougeur du rire sur peau sombre (brique)",
     "accessoires": ["noms des accessoires de PROPS dans generer-portraits.mjs"]
   },
   "controleur": {
@@ -415,6 +416,43 @@
     "accessoires": [
       "tablier",
       "louche"
+    ]
+  },
+  "jo": {
+    "note": "Joséphine « Jo » Adjovi, 45 ans, conductrice du tramway d'Hautefonte: chaleureuse et ponctuelle, sourire au repos, casquette plate et gilet vert bouteille à boutons de laiton sur col roulé craie de sa fiche, à la main ses deux cloches de laiton, une grave et une aiguë (sa voix: une cloche à deux notes). Chignon noir roulé sur la nuque: haut comme sur sa fiche, il ne tiendrait pas sous la casquette. Peau acajou (lèvres claires).",
+    "tete": "rond",
+    "corpulence": "moyenne",
+    "age": "mur",
+    "peau": 6,
+    "cheveux": {
+      "coupe": "chignon-bas",
+      "couleur": "noir"
+    },
+    "sourcils": {
+      "couleur": "noir",
+      "epais": false
+    },
+    "iris": "noisette",
+    "nez": "rond",
+    "haut": {
+      "type": "col-roule",
+      "couleur": "craie"
+    },
+    "gilet": "bouteille",
+    "bonnet": null,
+    "casquette": {
+      "couleur": "bouteille"
+    },
+    "bouche": "sourire",
+    "yeux": "ouverts",
+    "content": "rire",
+    "pilosite": null,
+    "lunettes": null,
+    "compact": true,
+    "joues": false,
+    "teinte_joues": "brique",
+    "accessoires": [
+      "cloches"
     ]
   },
   "lampiste": {
