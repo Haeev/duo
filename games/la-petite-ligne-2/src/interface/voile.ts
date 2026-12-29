@@ -3,6 +3,7 @@
  * aucune réplique ne s'écrit sur du noir. Passé un instant, un mot dit ce qui se passe.
  */
 import { el } from './dom';
+import { createSpokenZone } from './zone-dite';
 
 /** Au-delà (s), on le dit: les coupures ordinaires sont plus courtes. */
 const SAY_AFTER_SECONDS = 1;
@@ -15,15 +16,17 @@ export interface Veil {
 
 export function createVeil(root: HTMLElement): Veil {
   const layer = el('div', { class: 'lpl-ui' }, [
-    el('div', { class: 'lpl-voile', role: 'status', text: TEXT }),
+    el('div', { class: 'lpl-voile', 'aria-hidden': 'true', text: TEXT }),
   ]);
   layer.hidden = true;
-  root.append(layer);
+  const said = createSpokenZone('voile-dit');
+  root.append(said.node, layer);
   let since = 0;
   return {
     frame(veiled, dt) {
       since = veiled ? since + dt : 0;
       layer.hidden = since < SAY_AFTER_SECONDS;
+      said.say(layer.hidden ? '' : TEXT);
       return veiled;
     },
   };
