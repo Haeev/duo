@@ -2,7 +2,14 @@
 // des scénarios nommés pour les tests d'interface et les captures. Il ne contient
 // aucune règle de la plateforme: juste assez pour parcourir les écrans.
 import type { DuoApi, IntentResult } from '../shared/ipc';
-import type { AppState, GameSummary, MatchView, SalonView, SaveTroubleView } from '../shared/state';
+import type {
+  AppState,
+  GameSummary,
+  MatchView,
+  SalonView,
+  SaveNoteView,
+  SaveTroubleView,
+} from '../shared/state';
 
 const THUMBNAIL =
   'data:image/svg+xml,' +
@@ -173,6 +180,15 @@ const TROUBLE: SaveTroubleView = {
   cause: 'disk-full',
   lastSavedAt: Date.now() - 1_500_000,
 };
+
+type FoundNote = Extract<SaveNoteView, { kind: 'found' }>;
+
+/** Une sauvegarde retrouvée que Duo ne sait pas classer face aux autres. */
+function withoutRank(note: FoundNote): FoundNote {
+  const ranked = { ...note };
+  delete ranked.latest;
+  return ranked;
+}
 
 function scenarioState(name: string | null): AppState {
   switch (name) {
@@ -548,6 +564,7 @@ function scenarioState(name: string | null): AppState {
             id: 'b'.repeat(64),
             label: 'Aubrune, jour 41, 23 h 50',
             writtenAt: Date.now() - 80_000_000,
+            latest: true,
             current: 'Aubrune, jour 39, 7 h 30',
             currentAt: Date.now() - 170_000_000,
           },
@@ -556,6 +573,7 @@ function scenarioState(name: string | null): AppState {
     case 'salon-sauvegarde-doute':
     case 'salon-sauvegarde-doute-invite':
     case 'salon-sauvegarde-doute-neuve':
+    case 'salon-retrouvee-sans-elle-invite':
     case 'salon-retrouvee-sans-elle': {
       const base = scenarioState('salon-sauvegarde-retrouvee');
       const note = base.salon?.saveNote;
@@ -564,18 +582,26 @@ function scenarioState(name: string | null): AppState {
         ...base,
         salon: {
           ...base.salon,
-          role: name === 'salon-sauvegarde-doute-invite' ? 'guest' : 'host',
+          role: name.endsWith('-invite') ? 'guest' : 'host',
           saveChoice: name === 'salon-sauvegarde-doute-neuve' ? 'new' : 'continue',
-          saveNote:
-            name === 'salon-retrouvee-sans-elle'
-              ? { ...note, missing: 'transfer' }
-              : {
-                  ...note,
-                  where: name === 'salon-sauvegarde-doute-invite' ? 'there' : 'here',
-                  label: '',
-                  progress: null,
-                  doubt: 'date',
+          saveNote: name.startsWith('salon-retrouvee-sans-elle')
+            ? {
+                ...withoutRank(note),
+                where: name.endsWith('-invite') ? 'there' : 'here',
+                missing: {
+                  cause: 'transfer',
+                  label: 'Aubrune, jour 45, 23 h 05',
+                  writtenAt: Date.now() - 40_000_000,
+                  other: false,
                 },
+              }
+            : {
+                ...withoutRank(note),
+                where: name.endsWith('-invite') ? 'there' : 'here',
+                label: '',
+                progress: null,
+                doubt: 'date',
+              },
         },
       };
     }

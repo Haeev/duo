@@ -64,14 +64,17 @@ function line(lot: ScreensLot, sent: Intent[] = []): ReturnType<typeof createSce
   );
 }
 
-function overlay(lot: ScreensLot): ReturnType<typeof createSceneOverlay> {
+function overlay(
+  lot: ScreensLot,
+  busy: () => boolean = () => false,
+): ReturnType<typeof createSceneOverlay> {
   return createSceneOverlay(
     {
       root: page.body as unknown as HTMLElement,
       content,
       keyLabel: () => 'Espace',
       keyTarget: window,
-      busy: () => false,
+      busy,
     },
     lot,
   );
@@ -191,6 +194,29 @@ describe('consignes des scènes', () => {
     cards.dispose();
   });
 
+  it('une tape juste après l’ouverture d’un appui ne s’affiche pas « Appuyé » (BD04)', () => {
+    const id = 'la-repetition-de-la-fanfare';
+    const beats = content.places[AUBRUNE]?.scenes[id]?.beats ?? [];
+    const sim = quietAubrune(content, 700, 3);
+    both(sim, 'gr5');
+    queueScene(contextOf(sim), id, 0, HOOKS);
+    playThrough(sim, id, { until: beats.findIndex((b) => b.do === 'await') });
+    const cards = overlay(here);
+    const state = (): string | undefined =>
+      page.body.querySelector('.scene-row--me')?.dataset.state;
+    cards.frame(sim.world, 0, 0);
+    clock += 15;
+    page.key('keydown', 'Space');
+    cards.frame(sim.world, 0, 16);
+    expect(state()).toBe('idle');
+    page.key('keyup', 'Space');
+    clock += 100;
+    page.key('keydown', 'Space');
+    cards.frame(sim.world, 0, 120);
+    expect(state(), 'un vrai appui répond tout de suite').not.toBe('idle');
+    cards.dispose();
+  });
+
   it('une scène abandonnée se lit chez le joueur, même si le lot arrive après (AS01)', () => {
     const sim = quietAubrune(content, 700);
     let lot: ScreensLot = never;
@@ -254,6 +280,27 @@ describe('consignes des scènes', () => {
     clock += 400;
     expect(shown(), 'puis elle avance: 0,4 s sur 2').toBe(20);
     cards.dispose();
+  });
+
+  it('un congé ne s’affiche pas par-dessus un écran ouvert, sauf sa propre conversation (BC03)', () => {
+    const sim = quietAubrune(content, 700);
+    const bye = { type: 'talk_ended', player: 0, villager: 'anatole', farewell: 'train' } as const;
+    // Carnet ouvert, aucune conversation: rien.
+    const reading = overlay(here, () => true);
+    reading.frame(sim.world, 0, 0);
+    reading.onEvent(bye, 0, 10);
+    reading.frame(sim.world, 0, 20);
+    expect(shownText('.scene-missed')).toBeNull();
+    reading.dispose();
+    // L'écran ouvert est leur conversation, qu'il vient de fermer: il se lit.
+    const talking = overlay(here, () => true);
+    sim.world.players[0].talk = { villager: 'anatole', dialogue: 'x', node: 'y' };
+    talking.frame(sim.world, 0, 0);
+    sim.world.players[0].talk = null;
+    talking.onEvent(bye, 0, 10);
+    talking.frame(sim.world, 0, 20);
+    expect(shownText('.scene-missed')).toMatch(/En voiture/);
+    talking.dispose();
   });
 
   it('le congé d’un habitant se lit chez celui qui lui parlait, pas chez l’autre (EQ03)', () => {

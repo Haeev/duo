@@ -2,7 +2,7 @@
 
 | Champ | Valeur |
 |---|---|
-| Statut | proposée |
+| Statut | acceptée le 2026-12-29 |
 | Date | 2026-12-28 |
 | Rédacteur | session du tramway d'Hautefonte |
 | Jeu | `games/la-petite-ligne-2`; `src/simulation/noyau/systeme-de-lieu.ts`, `systemes-de-lieu.ts` |
@@ -44,7 +44,7 @@ Le moteur du tramway pèse 11 394 octets et celui de la foule 36 180; ils se cha
 
 ## Conséquences
 
-- Hors de son moteur, le code appelle un système par `porte.now()` et prévoit `null`; il n'en importe que des types. Un import direct le ramènerait au démarrage: le budget de `vite.config.ts` le voit, pas un test.
+- Hors de son moteur, le code appelle un système par `porte.now()` et prévoit `null`; il n'en importe que des types. Un import direct le ramènerait au démarrage. Le budget de `vite.config.ts` ne le verrait pas toujours (le moteur du tramway, 11 394 octets, tient dans la marge): `tests/demarrage-sans-moteurs.test.ts` suit les imports depuis `src/main.ts` et refuse tout fichier d'un moteur qui n'est pas dans sa liste.
 - Oublier `systems` dans un lieu qui a les fiches d'un système est refusé au contrôle, en disant quoi écrire.
 - Un moteur une fois chargé le reste jusqu'à la fin de la séance.
 

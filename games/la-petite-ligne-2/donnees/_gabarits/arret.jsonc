@@ -17,7 +17,7 @@
   //   "quays": [{ "line": "ceinture", "pourquoi": "...", "track": "tram-ceinture-exemple",
   //     "comesFrom": "start", "leavesTo": "end",
   //     "align": { "point": "arret-exemple", "vehicle": 0, "shift": 3.3 },
-  //     "approach": 40, "exit": 60, "doors": "left", "depot": null }]
+  //     "approach": 40, "exit": 60, "doors": "left", "depot": null }]   (ou ses halles: [{ "track": "...", "run": 32 }])
   // }
   "platform": null,
   // Pourquoi on n'y descend pas (110 caractères au plus); null: l'arrêt est ouvert.

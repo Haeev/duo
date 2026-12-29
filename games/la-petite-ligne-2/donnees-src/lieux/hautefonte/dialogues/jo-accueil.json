@@ -24,14 +24,14 @@
     "c": {
       "kind": "line",
       "speaker": "jo",
-      "text": "La Ceinture est en révision: elle fait son tour d'essai et n'ouvre ses portes qu'à la Gare.",
+      "text": "La Ceinture fait le tour de la ville en quarante minutes. Le ticket, c'est cinquante centimes, au kiosque ou à bord.",
       "emote": null,
       "next": "d"
     },
     "d": {
       "kind": "line",
       "speaker": "jo",
-      "text": "Port, Arcades, Hauteurs: vous les verrez par la vitre. Pour y descendre, il faudra patienter un peu.",
+      "text": "Port, Arcades, Hauteurs: sans badge validé, la Compagnie ne vous y laisse pas descendre. La vitre, elle, est permise.",
       "emote": null,
       "next": "e"
     },

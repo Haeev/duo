@@ -176,11 +176,15 @@ interface Best {
   rank: number;
 }
 
-/** La cible de la touche d'action de ce joueur, `null` s'il n'y en a pas. */
+/**
+ * La cible de la touche d'action de ce joueur, `null` s'il n'y en a pas. `only`: ne juge que cet
+ * objet, comme s'il était seul (l'appui de l'invité nomme ce que montrait son écran).
+ */
 export function aimOf(
   look: Look,
   player: PlayerIndex,
   registry: BrickRegistry = BRICK_BEHAVIOURS,
+  only?: string,
 ): Aim | null {
   const { content, world } = look;
   const { phase, travel } = world.common;
@@ -232,6 +236,7 @@ export function aimOf(
     pick: () => { action: ActionId; verb: string; refusal: string | null; tool: boolean } | null,
     mine = false,
   ): void => {
+    if (only !== undefined && id !== only) return;
     const distance = Math.hypot(x - px, y - py);
     if (distance > reach) return;
     const angle = distance < 1e-6 ? 0 : Math.abs(wrap(Math.atan2(y - py, x - px) - facing));

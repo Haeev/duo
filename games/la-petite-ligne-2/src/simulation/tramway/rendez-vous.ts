@@ -10,9 +10,10 @@ import { assistFactor } from '../aide/index';
 import { playerInterior } from '../lieux/portes';
 import type { SimContext } from '../noyau/systemes';
 import { evaluateAll } from '../regles/conditions';
+import { applyWithGifts } from '../quetes/dons';
 import { applyEffects } from '../regles/effets';
 import { recall, remember } from '../regles/memoire';
-import { absoluteMinutes, meetingKey, networkOf } from './lecture';
+import { absoluteMinutes, meetingKey, networkOf, rideView } from './lecture';
 import { rideOf } from './places';
 import { TRAMWAY } from './reglages';
 
@@ -20,11 +21,12 @@ import { TRAMWAY } from './reglages';
 export function atSpot(sim: SimContext, player: PlayerIndex, spot: RendezvousSpot): boolean {
   const placeId = sim.world.common.place;
   const ride = rideOf(sim.world.places[placeId], player);
-  if (spot.type === 'aboard')
-    return (
-      ride?.line === spot.line &&
-      (spot.departure === undefined || ride.departure === spot.departure)
-    );
+  if (spot.type === 'aboard') {
+    if (ride?.line !== spot.line) return false;
+    if (spot.departure === undefined) return true;
+    // Celle qui part à cette minute: à quai, on peut encore redescendre.
+    return ride.departure === spot.departure && rideView(sim, ride)?.phase !== 'waiting';
+  }
   const point = sim.content.places[placeId]?.map.points[spot.point];
   if (point === undefined || ride !== null || playerInterior(sim, player) !== null) return false;
   const { x, y } = sim.world.players[player].body;
@@ -77,7 +79,15 @@ export function stepMeetings(sim: SimContext): void {
     remember(sim, key, TRAMWAY.memory.done, 'duo');
     if (place.tramway !== undefined) Reflect.deleteProperty(place.tramway.meetings, def.id);
     sim.touch('place');
-    applyEffects(sim, 0, def.effects);
+    applyWithGifts(
+      sim,
+      0,
+      def.effects,
+      { place: sim.world.common.place, source: def.id, beat: 'rendez-vous' },
+      (rest) => {
+        applyEffects(sim, 0, rest);
+      },
+    );
     sim.emit({ type: 'rendezvous_met', id: def.id });
   }
 }

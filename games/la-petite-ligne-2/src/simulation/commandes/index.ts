@@ -26,6 +26,7 @@ import {
   askedKey,
   atDesk,
   deliveredKey,
+  deskEventNow,
   deskOpen,
   dueDayOf,
   dueKey,
@@ -128,7 +129,7 @@ function step(sim: SimContext): void {
     const due = dueDayOf(sim, place);
     if (due !== null && recall(sim.world, dueKey(place))?.v !== due)
       renewOrder(sim, place, orders, due);
-    if (deskOpen(sim, place)) bringMail(sim, place, orders);
+    if (deskEventNow(sim, place)) bringMail(sim, place, orders);
   }
 }
 

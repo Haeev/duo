@@ -178,6 +178,7 @@ export class SkittlesLayer {
     });
     this.place(view, view.ball, 0.12, 0, 0);
     view.ball.quaternion.identity();
+    view.ball.visible = true;
     view.flag.visible = false;
   }
 
@@ -198,7 +199,8 @@ export class SkittlesLayer {
     for (const view of this.lanes) {
       const show = table.game?.id === view.game.id ? table.show() : null;
       const model = table.model;
-      if (show === null || model === null) {
+      // Entre deux boules, la table garde la dernière: une fois les quilles relevées, c'est le repos.
+      if (show === null || model === null || table.ready()) {
         this.rest(view);
         if (table.game?.id === view.game.id && table.active()) this.flag(view, table.announced());
         continue;

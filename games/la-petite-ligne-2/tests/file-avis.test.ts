@@ -6,6 +6,7 @@ import type { Content } from '../src/donnees/charger';
 import { createStepLines, createStoryLot } from '../src/interface/carnet/recits-a-la-demande';
 import { createStoryReader } from '../src/interface/carnet/recits';
 import { stepsLine, type StepLine } from '../src/interface/etape-franchie';
+import type { ToldStory } from '../src/simulation/quetes/recits';
 import { createHud } from '../src/interface/hud';
 import { azertyLabel } from '../src/interface/index';
 import { UI_TUNING } from '../src/interface/reglages';
@@ -499,14 +500,34 @@ describe('file des avis', () => {
     }
   });
 
-  it('la ligne lue et partie, C y mène trente secondes de jeu, pas davantage (CR02, CS02)', async () => {
+  it('la ligne lue et partie, C y mène trente secondes, quoi que fasse le joueur (CR02, CT04)', async () => {
     const quest = 'la-minute-d-ecart';
     const [talk] = allTalks(quest);
     if (talk === undefined) throw new Error('récit');
-    for (const [more, expected] of [
-      [15_000, quest],
-      [UI_TUNING.storyOpenMs, null],
-    ] as const) {
+    type Bench = ReturnType<typeof hudOf>;
+    const speech = { villager: 'firmin', dialogue: 'firmin-quotidien', node: 'n1' };
+    const cases: [string, (h: Bench) => void, string | null][] = [
+      ['un peu', (h) => void h.run(15_000), quest],
+      ['trop tard', (h) => void h.run(UI_TUNING.storyOpenMs), null],
+      [
+        'une longue conversation',
+        (h) => {
+          h.sim.world.players[1].talk = speech;
+          h.run(60_000);
+          h.sim.world.players[1].talk = null;
+        },
+        null,
+      ],
+      ['une longue boutique', (h) => void h.run(60_000, true), null],
+      [
+        'une pause',
+        (h) => {
+          h.pause(2000);
+        },
+        quest,
+      ],
+    ];
+    for (const [name, then, expected] of cases) {
       const h = hudOf();
       await h.ready();
       const reader = createStoryReader(
@@ -517,16 +538,8 @@ describe('file des avis', () => {
       remember(contextOf(h.sim), `entendu.${AUBRUNE}.${talk.dialogue}.j0`, 1, 0);
       h.lines.onEvent({ type: 'quest_step_done', quest, step: talk.step, by: 0 });
       while (h.run(FRAME).length > 0);
-      // Une longue conversation ne compte pas.
-      h.sim.world.players[1].talk = {
-        villager: 'firmin',
-        dialogue: 'firmin-quotidien',
-        node: 'n1',
-      };
-      h.run(60_000);
-      h.sim.world.players[1].talk = null;
-      h.run(more);
-      expect(reader.takeAnnounced(h.sim.world, 1)).toBe(expected);
+      then(h);
+      expect(reader.takeAnnounced(h.sim.world, 1), name).toBe(expected);
     }
   });
 
@@ -706,6 +719,42 @@ describe('file des avis', () => {
     expect(read(step(null, 'A'), step(null, 'B'))).toBe('2 étapes franchies dans « A », « B ».');
     const long = 'Une chose bien longue à dire est faite. '.repeat(2);
     expect(read(step(long, 'A'), step(long, 'A'))).toBe('2 étapes franchies dans « A ».');
+  });
+
+  it('un lot avec un récit manqué dit toujours quoi relire (CT03)', () => {
+    const story = (quest: string): ToldStory => ({
+      kind: 'talk',
+      id: quest,
+      place: AUBRUNE,
+      quest,
+      step: 's',
+      title: 'X',
+      heard: [true, false],
+    });
+    const step = (fact: string, quest: string, written: boolean, missed: boolean): StepLine => ({
+      text: '',
+      extraMs: 0,
+      quest,
+      fact,
+      written,
+      stories: missed ? [story(quest)] : [],
+    });
+    const read = (...lines: StepLine[]): string =>
+      stepsLine(lines, 'C')?.text.replaceAll('\u00a0', ' ') ?? '';
+    const paid = step('La douche est payée à Basile.', 'La salle d’eau', true, false);
+    const one = step('Alix a parlé à Honorine Valade.', 'La minute', false, true);
+    const two = step('Alix a parlé à Marthe Bousquet.', 'La robe et la cloche', false, true);
+    // La douche n'a rien à relire: la ligne nomme la suite qui en a.
+    expect(read(paid, one)).toBe(
+      'La douche est payée à Basile. Et une autre étape franchie. À relire au carnet (C) : « La minute ».',
+    );
+    expect(read(paid, one, two)).toBe(
+      '3 étapes franchies. À relire au carnet (C) : « La minute », « La robe et la cloche ».',
+    );
+    // Chaque phrase a son récit: elles disent elles-mêmes quoi relire.
+    expect(read(one, two)).toBe(
+      'Alix a parlé à Honorine Valade. Alix a parlé à Marthe Bousquet. À relire au carnet (C).',
+    );
   });
 
   it('un désaccord dépassé ne se lit pas: la décision prend sa place (CP01)', () => {

@@ -98,7 +98,7 @@ Recette (le lieu se charge sans toucher au moteur; test: `tests/gabarit-lieu.tes
 
 1. `pnpm nouveau lieu <id>`: la fiche du lieu dans le jeu (`donnees/lieux/<id>/lieu.json` et une carte provisoire).
 2. `pnpm lieu <id> --creer`: copie `_gabarits/plan/` (une zone, deux points `quai` et `descente`, rien d'autre) dans `lieux/<id>/plan/`.
-3. `pnpm lieu <id>`: fabrique `plan.json` et `carte.json` (la carte provisoire de l'étape 1 est remplacée). Le lieu est valide tel quel.
+3. `pnpm lieu <id>`: fabrique `plan.json` et `carte.json` (la carte provisoire de l'étape 1 est remplacée). Le lieu est valide tel quel. Un lieu qui a un `lot.json` (ADR 0029) ne reçoit dans `donnees/` que ce que le jeu lit de son plan, de sa carte et de ses pièces; les textes entiers (pièces nommées, « pourquoi ») sont dans `.atelier/lieux/<id>/`, où l'Atelier et `pnpm pourquoi` les lisent. Après avoir ajouté ou retiré un `lot.json`, relancer `pnpm lieu <id>`.
 4. Garder `station.arrival` (`descente`) et `station.platform` (`quai`) de `lieu.json` d'accord avec les nœuds de `dehors/chemins.json`: un seul lieu invalide fait refuser tout le contenu (`lieu <id>: point de gare « ... » absent de la carte`).
 5. Relier au rail: `links` dans la fiche du lieu et dans celle du lieu voisin. Puis remplir le plan.
 

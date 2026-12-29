@@ -4,16 +4,21 @@
  * `StepInput`. Chaque lot déclare les siennes dans son dossier (`*_INTENTS`), jamais ici.
  */
 import * as v from 'valibot';
-import { IntSchema, LabelSchema, TickSchema } from '../../donnees/schemas/communs';
+import { IdSchema, IntSchema, LabelSchema, TickSchema } from '../../donnees/schemas/communs';
 import { GenderSchema, LookSchema } from '../../donnees/schemas/personnage';
 
 export const CORE_INTENTS = [
   /**
    * Appui sur la touche d'action: le jeu choisit le geste selon la cible et l'outil en main.
    * `tick`: pas que l'écran du joueur montrait à l'appui (un geste minuté, comme le coup de
-   * balancier de la draisine, se juge sur ce pas: `vehicules/pompe.ts`).
+   * balancier de la draisine, se juge sur ce pas: `vehicules/pompe.ts`). `target`: la cible que cet
+   * écran montrait; l'hôte agit sur elle ou refuse, jamais sur une autre (`briques/appui.ts`).
    */
-  v.strictObject({ type: v.literal('act'), tick: v.exactOptional(TickSchema) }),
+  v.strictObject({
+    type: v.literal('act'),
+    tick: v.exactOptional(TickSchema),
+    target: v.exactOptional(IdSchema),
+  }),
   /** Case de la barre prise en main, `null`: ranger l'outil. */
   v.strictObject({
     type: v.literal('select_slot'),

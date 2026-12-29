@@ -47,6 +47,8 @@ export const SKITTLES_TEXTS = {
   join: 'Rejoindre',
   decline: 'Non merci',
   left: '{nom} a quitté la partie: tu finis les boules.',
+  /** Sorti pendant que la dernière boule roule. */
+  leftAtEnd: '{nom} a quitté la partie.',
   end: {
     title: 'Fin de partie',
     total: '{n} points',
