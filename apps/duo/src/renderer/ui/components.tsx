@@ -152,7 +152,8 @@ export function PlayerCard(props: {
 export function Dialog(props: {
   title: string;
   children?: ComponentChildren;
-  action?: { label: string; onClick: () => void; testId: string } | undefined;
+  /** `disabled`: geste déjà en route; le bouton garde sa place et le focus. */
+  action?: { label: string; onClick: () => void; testId: string; disabled?: boolean } | undefined;
   back: { label: string; onClick: () => void; testId: string };
   message?: string | undefined;
   /** Le bouton sûr a le focus quand l'action fait perdre quelque chose. */
@@ -165,7 +166,7 @@ export function Dialog(props: {
   useEscape(props.back.onClick);
   useEffect(() => {
     if (props.focusBack === true || props.action === undefined) backRef.current?.focus();
-  }, [props.focusBack, props.action]);
+  }, [props.focusBack, props.action === undefined]);
   return (
     <div class="voile voile-fenetre">
       <div
@@ -184,17 +185,21 @@ export function Dialog(props: {
           {props.action !== undefined && (
             <button
               type="button"
-              class="bouton bouton-principal"
+              // Le bouton plein est celui que prend Entrée.
+              class={`bouton ${props.focusBack === true ? 'bouton-secondaire' : 'bouton-principal'}`}
               ref={actionRef}
               data-testid={props.action.testId}
-              onClick={props.action.onClick}
+              aria-disabled={props.action.disabled === true}
+              onClick={() => {
+                if (props.action?.disabled !== true) props.action?.onClick();
+              }}
             >
               {props.action.label}
             </button>
           )}
           <button
             type="button"
-            class={`bouton ${props.action === undefined ? 'bouton-principal' : 'bouton-secondaire'}`}
+            class={`bouton ${props.action === undefined || props.focusBack === true ? 'bouton-principal' : 'bouton-secondaire'}`}
             ref={backRef}
             data-testid={props.back.testId}
             onClick={props.back.onClick}
@@ -276,6 +281,7 @@ export function Toasts({ toasts }: { toasts: readonly Toast[] }): JSX.Element {
             name={
               toast.kind === 'joined' ||
               toast.kind === 'back' ||
+              toast.kind === 'saved-late' ||
               toast.kind === 'game-updated' ||
               toast.kind === 'game-installed'
                 ? 'success'
@@ -285,7 +291,7 @@ export function Toasts({ toasts }: { toasts: readonly Toast[] }): JSX.Element {
           <span>
             {'game' in toast
               ? gameToastText(toast.kind, toast.game, toast.version)
-              : toastText(toast.kind, toast.name)}
+              : toastText(toast.kind, toast.name, toast.save)}
           </span>
         </div>
       ))}

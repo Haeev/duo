@@ -17,6 +17,7 @@ import { isObjectPresent } from '../lieux/presents';
 import { isWallCell, type Blockers } from '../noyau/grille';
 import {
   currentBlockers,
+  findProp,
   footprintOf,
   harvestedAway,
   type PropInstance,
@@ -31,6 +32,7 @@ import { tram } from '../tramway/porte';
 import { isAboard } from '../tramway/places';
 import { postureOf } from './postures';
 import { groundAimId } from './ramasser';
+import { alarmBehaviour, sleepVerb } from './reveil';
 import { BRICK_BEHAVIOURS, ENTITY_BEHAVIOURS } from './registre';
 import type {
   ActionId,
@@ -116,6 +118,31 @@ function behindWall(b: Blockers, fromX: number, fromY: number, x: number, y: num
   return false;
 }
 
+/** Couché, on ne vise que son lit, et seulement pour son réveil (brique `alarm`). */
+function lyingAim(look: Look, player: PlayerIndex, place: ReadPlace, bed: string): Aim | null {
+  const placeContent = look.content.places[look.world.common.place];
+  const prop = placeContent === undefined ? null : findProp(placeContent, place, bed);
+  if (prop === null) return null;
+  for (const brick of look.content.props[prop.type]?.bricks ?? []) {
+    if (brick.brick !== 'alarm') continue;
+    const view = { ...brickView(place, prop, brick), params: brick };
+    if (alarmBehaviour.inert?.(look, player, view) === true) return null;
+    const verb = alarmBehaviour.verbOf?.(look, player, view) ?? brick.verb;
+    const second = sleepVerb(look, brick);
+    return {
+      kind: 'prop',
+      id: prop.id,
+      action: 'alarm',
+      verb,
+      ...(second === null ? {} : { second }),
+      refusal: null,
+      x: prop.x,
+      y: prop.y,
+    };
+  }
+  return null;
+}
+
 /** La cible de la touche d'action de ce joueur, `null` s'il n'y en a pas. */
 export function aimOf(
   look: Look,
@@ -133,7 +160,9 @@ export function aimOf(
   const place = world.places[world.common.place];
   const blockers = currentBlockers(content, world);
   if (placeContent === undefined || place === undefined || blockers === null) return null;
-  if (postureOf(place, player) !== null || isAboard(place, player)) return null;
+  const posture = postureOf(place, player);
+  if (posture?.kind === 'sleep') return lyingAim(look, player, place, posture.object);
+  if (posture !== null || isAboard(place, player)) return null;
 
   // En service, seuls les meubles de son poste se visent.
   const serving = serviceAim(look, player);

@@ -118,7 +118,7 @@
   "te3": {"x": 344, "y": 84, "zone": "T"},
   "te4": {"x": 356, "y": 70, "zone": "T"},
   "portail": {"x": 362, "y": 52, "zone": "T"},
-  "es": {"x": 358.5, "y": 30.5, "zone": "T"},
+  "es": {"x": 357.5, "y": 30.5, "zone": "T"},
   "tu1": {"x": 363.5, "y": 36, "zone": "T", "dans": "tunnel"},
   "tu2": {"x": 364, "y": 30.5, "zone": "T", "dans": "tunnel"},
   "tu3": {"x": 364, "y": 18, "zone": "T", "dans": "tunnel", "impasse": "le fond du tunnel: la voie se perd dans la brume derrière un éboulis; la cachette d'Émile est dans la dernière niche"},
@@ -260,7 +260,7 @@
   {"a": "portail", "b": "tu1", "classe": "interieur", "nom": "le tunnel", "verrou": null},
   {"a": "tu1", "b": "tu2", "classe": "interieur", "nom": "le tunnel", "verrou": null},
   {"a": "tu2", "b": "tu3", "classe": "interieur", "nom": "le tunnel", "verrou": null},
-  {"a": "tu2", "b": "es", "classe": "interieur", "nom": "escalier de service", "verrou": null},
+  {"a": "tu2", "b": "es", "classe": "interieur", "nom": "escalier de service", "verrou": "V10"},
   {"a": "es", "b": "bv", "classe": "sentier", "nom": "la courette de l'escalier", "verrou": "V10"},
   {"a": "i3", "b": "i5", "classe": "sentier", "nom": "sentier de l'Île", "verrou": null},
   {"a": "i5", "b": "i4", "classe": "sentier", "nom": "sentier de l'Île", "verrou": null},
@@ -285,7 +285,7 @@
   "V7": {"acte": 3, "x": 281.5, "y": 63.5, "obstacle": "la porte haute du cimetière, fermée à clé", "leve": "Marthe prête la clé (acte 3, la coutume)", "objet": "grille fermée", "modele": "cemetery-gate-locked", "emprise": {"largeur": 3, "profondeur": 1}, "pas_encore": "La porte haute du cimetière est fermée à clé. Pas encore: c'est Marthe qui a la clé."},
   "V8": {"acte": 3, "x": 298, "y": 97.5, "obstacle": "la grille de la Compagnie en travers de la voie (« Ligne fermée »)", "leve": "Firmin sort enfin la clé avec la lettre (acte 3); Jeanne connaît un trou, trop petit pour vous", "objet": "grille", "modele": "company-gate", "emprise": {"largeur": 5, "profondeur": 1}, "pas_encore": "« Ligne fermée. Compagnie des chemins de fer. » Pas encore: la grille ne bouge pas d'un pouce."},
   "V9": {"acte": 3, "x": 316, "y": 142.8, "obstacle": "la passerelle des Jardins, sans tablier", "sens": "raccourci", "leve": "les planches viennent de la ferme: raccourci ouvert depuis la rive sud (acte 3)", "objet": "passerelle sans tablier", "modele": "footbridge-bare", "emprise": {"largeur": 4, "profondeur": 10}, "pied": "plan", "sous": "passerelle-nue", "pas_encore": "Il ne reste que les poutres de la passerelle. Pas encore: il manque les planches."},
-  "V10": {"acte": 3, "x": 356, "y": 30.5, "obstacle": "l'escalier de service du tunnel, verrouillé de l'intérieur", "sens": "raccourci", "leve": "on tire le verrou depuis le tunnel: raccourci vers le belvédère (acte 3)", "objet": "chaîne", "modele": "stair-door-chained", "emprise": {"largeur": 3, "profondeur": 1}, "pas_encore": "La porte de l'escalier est fermée d'une chaîne, de l'autre côté. Pas encore: elle s'ouvre d'en bas."},
+  "V10": {"acte": 3, "x": 356, "y": 30.5, "obstacle": "l'escalier de service du tunnel, verrouillé de l'intérieur", "sens": "raccourci", "leve": "on tire le verrou depuis le tunnel: raccourci vers le belvédère (acte 3)", "objet": "chaîne", "modele": "stair-door-chained", "efface": true, "emprise": {"largeur": 3, "profondeur": 1}, "pas_encore": "La porte de l'escalier est fermée d'une chaîne, de l'autre côté. Pas encore: elle s'ouvre d'en bas."},
   "V11": {"acte": 2, "x": 31.2, "y": 104.5, "obstacle": "le portillon du poste, fermé d'un loquet côté voie", "sens": "raccourci", "leve": "on l'ouvre depuis le poste: raccourci vers la vanne et le retour par la berge (acte 2)", "objet": "portillon au loquet", "modele": "wicket-latched", "emprise": {"largeur": 3, "profondeur": 1}, "pas_encore": "Le portillon est fermé d'un loquet, côté voie. Pas encore: il s'ouvre depuis le poste."}
  },
  "modeles_attendus": {}

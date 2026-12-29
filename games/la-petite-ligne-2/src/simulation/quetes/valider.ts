@@ -4,7 +4,8 @@
  * inconnu ou en boucle), si une condition est impossible (objet, habitant, point, dialogue ou scène
  * inconnus; plage d'heure vide; fait qu'aucune donnée n'écrit; deux valeurs exigées pour un même
  * fait; scène que rien ne lance; étape attendue qui vient après), ou si un objet à remettre n'a
- * personne à qui parler.
+ * personne à qui parler. Dons répétés ou perdus, fins injouables et répliques masquées:
+ * `valider-dialogues.ts`.
  */
 import type { Content, PlaceContent } from '../../donnees/charger';
 import type { Steps } from '../../donnees/etapes';
@@ -28,6 +29,7 @@ import { isStoryCondition } from './conditions';
 import { decisionKey, previousDecisionKey } from './decisions';
 import { OBJECTIVE_TOKENS, objectiveTokens } from './lecture';
 import { prerequisites } from './moteur';
+import { checkDialogues } from './valider-dialogues';
 
 /** Les contrôles de référence des conditions et effets communs (`donnees/valider.ts`). */
 export interface BaseCheckers {
@@ -147,6 +149,45 @@ function checkedHeads(content: Content): Set<string> {
   return heads;
 }
 
+/**
+ * Premiers mots des faits que le moteur écrit lui-même, en plus des lieux et des familles contrôlées.
+ * « essai »: réservé aux faits factices des tests, qu'aucune donnée n'écrit.
+ */
+const ENGINE_HEADS: ReadonlySet<string> = new Set([
+  ...[
+    'agenda',
+    'amitie',
+    'commande',
+    'demandes',
+    'dialogues',
+    'dons',
+    'elevage',
+    'entendu',
+    'fabrication',
+  ],
+  ...[
+    'habitants',
+    'logement',
+    'objets',
+    'relu',
+    'remises',
+    'rue',
+    'scenes',
+    'sommeil',
+    'souvenirs',
+  ],
+  ...['essai', 'zones'],
+]);
+
+/** Un fait contrôlé ? Un premier mot inconnu (« aubrnue ») est refusé: rien ne l'écrirait jamais. */
+function isChecked(env: Env, key: string, at: string): boolean {
+  const head = key.split('.')[0] ?? '';
+  if (env.heads.has(head)) return true;
+  if (!ENGINE_HEADS.has(head) && !placeIsKnown(env.content, head))
+    env.problems.push(`${at}: famille de fait inconnue « ${head} » (fait « ${key} »)`);
+  return false;
+}
+
 function collectPlayed(place: PlaceContent): Set<string> {
   const played = new Set<string>();
   walk([place.quests, place.scenes], (node) => {
@@ -174,32 +215,45 @@ function checkMapFacts(env: Env): void {
       conditioned.push({ id: `bâtiment ${id}, état ${s.state}`, when: s.when });
     conditioned.push({ id: `bâtiment ${id}, fumée`, when: building.smoke?.when });
   }
-  for (const o of conditioned) {
-    if (o.when === undefined) continue;
-    walk(o.when, (node) => {
-      const t = node.type;
-      if (
-        (t !== 'remembered' && t !== 'days_since' && t !== 'fact_at_least') ||
-        typeof node.key !== 'string'
-      )
-        return;
-      if (!env.heads.has(node.key.split('.')[0] ?? '')) return;
-      const key = node.of === undefined ? node.key : playerFactKey(node.key, 0);
-      const values = env.facts.get(key);
-      const at = `lieu ${env.place.def.id}, ${o.id}`;
-      if (values === undefined)
-        env.problems.push(`${at}: aucune donnée n'écrit le fait « ${key} » de sa condition`);
-      else if (
-        values !== null &&
-        t === 'remembered' &&
-        node.equals !== undefined &&
-        !values.has(node.equals as FactValue)
-      )
-        env.problems.push(
-          `${at}: le fait « ${key} » ne vaut jamais ${JSON.stringify(node.equals)}`,
-        );
-    });
-  }
+  for (const o of conditioned) checkFactNames(env, o.when, `lieu ${env.place.def.id}, ${o.id}`);
+}
+
+/**
+ * Chaque fait cité par ces conditions, même sous un `not`, est écrit par une donnée et peut prendre la
+ * valeur exigée; sinon c'est une faute de frappe, que rien d'autre ne dirait.
+ */
+function checkFactNames(env: Env, when: unknown, at: string): void {
+  if (when === undefined) return;
+  walk(when, (node) => {
+    const t = node.type;
+    if (
+      (t !== 'remembered' && t !== 'days_since' && t !== 'fact_at_least') ||
+      typeof node.key !== 'string'
+    )
+      return;
+    if (!isChecked(env, node.key, at)) return;
+    const key = node.of === undefined ? node.key : playerFactKey(node.key, 0);
+    const values = env.facts.get(key);
+    if (values === undefined)
+      env.problems.push(`${at}: aucune donnée n'écrit le fait « ${key} » de sa condition`);
+    else if (
+      values !== null &&
+      t === 'remembered' &&
+      node.equals !== undefined &&
+      !values.has(node.equals as FactValue)
+    )
+      env.problems.push(`${at}: le fait « ${key} » ne vaut jamais ${JSON.stringify(node.equals)}`);
+  });
+}
+
+/** Répliques (ouverture, options, embranchements) et articles verrouillés des commerces. */
+function checkSpokenFacts(env: Env): void {
+  const at = `lieu ${env.place.def.id}`;
+  for (const dialogue of env.place.dialogues)
+    checkFactNames(env, [dialogue.when, dialogue.nodes], `${at}, dialogue ${dialogue.id}`);
+  for (const shop of Object.values(env.place.shops))
+    for (const l of shop.sells)
+      checkFactNames(env, l.unlock, `${at}, commerce ${shop.id}, article ${l.item}`);
 }
 
 /** Faits d'un lieu (`<lieu>.sujet`): seule une donnée les écrit, il en faut une. */
@@ -208,11 +262,14 @@ function checkFact(env: Env, c: Condition, at: string): void {
     for (const inner of c.conditions) checkFact(env, inner, at);
     return;
   }
+  if (c.type === 'not') {
+    checkFactNames(env, c.condition, at);
+    return;
+  }
   if (c.type === 'time_is' && c.from === c.to)
     env.problems.push(`${at}: condition impossible, plage d'heure vide (${String(c.from)})`);
   if (c.type !== 'remembered' && c.type !== 'days_since' && c.type !== 'fact_at_least') return;
-  const head = c.key.split('.')[0] ?? '';
-  if (!env.heads.has(head)) return;
+  if (!isChecked(env, c.key, at)) return;
   const key = c.of === undefined ? c.key : playerFactKey(c.key, 0);
   const values = env.facts.get(key);
   if (values === undefined) {
@@ -273,6 +330,8 @@ function checkCondition(env: Env, c: StepCondition, at: string, scope: StepScope
       if (scene === undefined) problems.push(`${at}: scène inconnue « ${c.scene} »`);
       else if (scene.trigger === null && !env.played.has(c.scene))
         problems.push(`${at}: condition impossible, rien ne lance la scène « ${c.scene} »`);
+      if (c.since !== undefined && place.scenes[c.since] === undefined)
+        problems.push(`${at}: scène inconnue « ${c.since} » (since)`);
       return;
     }
     case 'quest_step': {
@@ -414,6 +473,22 @@ function checkDecisionStep(env: Env, step: QuestStepDef, where: string): void {
     problems.push(
       `${where}: l'étape déclare la décision « ${decision.id} » sans attendre l'accord (\`decision_is\`, \`agreed\`)`,
     );
+  for (const c of step.done) {
+    if (c.type !== 'talked') continue;
+    const closed = place.dialogues
+      .find((d) => d.id === c.dialogue)
+      ?.when.some(
+        (w) =>
+          w.type === 'not' &&
+          w.condition.type === 'decision_is' &&
+          w.condition.decision === decision.id &&
+          w.condition.state === 'agreed',
+      );
+    if (closed === true)
+      problems.push(
+        `${where}: l'étape attend « ${c.dialogue} » par \`talked\`, que l'accord sur « ${decision.id} » rend injouable`,
+      );
+  }
 }
 
 /** Étape annoncée (`coming`): la dernière de sa suite, et bien impossible à franchir aujourd'hui. */
@@ -483,18 +558,65 @@ function checkQuest(env: Env, line: QuestLineDef): void {
       else checkConditions(env, step.done, where, scope);
       checkEffects(env, [...step.onStart, ...step.onDone], where);
       if (step.decision !== undefined) checkDecisionStep(env, step, where);
-      for (const problem of checkAgreementTags(step.objective))
-        problems.push(`${where}: ${problem}`);
-      for (const { raw, name, arg } of objectiveTokens(step.objective)) {
-        const token = Object.hasOwn(OBJECTIVE_TOKENS, name) ? OBJECTIVE_TOKENS[name] : undefined;
-        if (token === undefined)
-          problems.push(`${where}: mot à remplacer inconnu « ${raw} » dans l'objectif`);
-        else if (!token.check(place, arg))
-          problems.push(`${where}: « ${raw} » ne désigne rien dans ce lieu`);
+      if (step.alarm !== undefined) checkAlarmStep(env, step, where);
+      checkObjectives(env, step, where, scope);
+      if (
+        step.doneText === undefined &&
+        (step.objectives !== undefined ||
+          objectiveTokens(step.objective).some((t) => t.name === 'caisse' || t.name === 'devis'))
+      )
+        problems.push(
+          `${where}: \`doneText\` manque (l'objectif change en chemin ou cite une somme)`,
+        );
+      for (const text of [
+        step.objective,
+        ...(step.objectives ?? []).map((o) => o.text),
+        ...(step.doneText === undefined ? [] : [step.doneText]),
+      ]) {
+        for (const problem of checkAgreementTags(text)) problems.push(`${where}: ${problem}`);
+        for (const { raw, name, arg } of objectiveTokens(text)) {
+          const token = Object.hasOwn(OBJECTIVE_TOKENS, name) ? OBJECTIVE_TOKENS[name] : undefined;
+          if (token === undefined)
+            problems.push(`${where}: mot à remplacer inconnu « ${raw} » dans l'objectif`);
+          else if (!token.check(place, arg))
+            problems.push(`${where}: « ${raw} » ne désigne rien dans ce lieu`);
+        }
       }
     });
     for (const id of ids) earlier.add(id);
   }
+}
+
+/** Lignes `objectives`: chacune peut devenir vraie, et aucune n'est cachée par une plus haute. */
+function checkObjectives(env: Env, step: QuestStepDef, where: string, scope: StepScope): void {
+  const above: ReadonlySet<string>[] = [];
+  for (const { when, text } of step.objectives ?? []) {
+    const at = `${where}, objectif « ${text} »`;
+    checkConditions(env, when, at, scope);
+    const wanted = new Set(when.map((c) => JSON.stringify(c)));
+    if (above.some((set) => [...set].every((c) => wanted.has(c))))
+      env.problems.push(`${at}: jamais montré, une ligne plus haute est vraie avant lui`);
+    above.push(wanted);
+  }
+}
+
+/** Réveil au choix: une scène d'avant l'aube à rejoindre, et un lit du lieu où le mettre. */
+function checkAlarmStep(env: Env, step: QuestStepDef, at: string): void {
+  const { content, place, problems } = env;
+  const rings = step.done.some((c) => {
+    const trigger = c.type === 'scene_seen' ? place.scenes[c.scene]?.trigger : undefined;
+    return (
+      trigger?.at !== undefined &&
+      trigger.at !== null &&
+      trigger.at < content.settings.clock.dayStart &&
+      trigger.when.some((w) => w.type === 'reach')
+    );
+  });
+  if (!rings) problems.push(`${at}: \`alarm\` sans scène d'avant l'aube à rejoindre dans \`done\``);
+  const bed = place.map.objects.some(
+    (o) => content.props[o.type]?.bricks.some((b) => b.brick === 'alarm') === true,
+  );
+  if (!bed) problems.push(`${at}: \`alarm\` sans lit à brique « alarm » dans le lieu`);
 }
 
 function checkScene(env: Env, scene: SceneDef): void {
@@ -543,6 +665,16 @@ function checkScene(env: Env, scene: SceneDef): void {
             continue;
           }
           if (part.role === 'any') problems.push(`${where}: un geste se confie à un rôle (a ou b)`);
+          if (gesture.type === 'choose') {
+            if (beat.together !== undefined)
+              problems.push(`${where}: un choix se fait sans \`together\``);
+            if (gesture.answer >= gesture.options.length)
+              problems.push(`${where}: \`answer\` ne désigne aucune option`);
+            gesture.options.forEach((option, rank) => {
+              if (rank !== gesture.answer && option.says === undefined)
+                problems.push(`${where}: l'option « ${option.label} » ne raconte rien (\`says\`)`);
+            });
+          }
           if (gesture.type === 'stand' && !(gesture.point in place.map.points))
             problems.push(`${where}: point inconnu « ${gesture.point} »`);
         }
@@ -552,6 +684,18 @@ function checkScene(env: Env, scene: SceneDef): void {
       case 'effects':
         checkEffects(env, beat.effects, where);
         return;
+      case 'train': {
+        const calls = beat.move === 'arrive';
+        if (calls !== (beat.event !== undefined) || (!calls && beat.while !== undefined))
+          problems.push(
+            `${where}: \`event\` (et \`while\`) vont avec \`arrive\`, et avec lui seul`,
+          );
+        if (beat.event === undefined) return;
+        const known = env.content.time.events[place.def.id]?.find((e) => e.id === beat.event);
+        if (known?.train === undefined)
+          problems.push(`${where}: l'événement « ${beat.event} » n'amène aucun train`);
+        return;
+      }
       case 'fade':
       case 'wait':
         return;
@@ -611,6 +755,10 @@ export function* storyChecks(content: Content, base: BaseCheckers): Steps<string
         checkCondition(env, c, `lieux/${place.def.id}/archives/${def.id}.json`, null);
     yield;
     checkMapFacts(env);
+    yield;
+    checkSpokenFacts(env);
+    yield;
+    checkDialogues(place, problems);
     yield;
   }
   checkSagas(content, problems);

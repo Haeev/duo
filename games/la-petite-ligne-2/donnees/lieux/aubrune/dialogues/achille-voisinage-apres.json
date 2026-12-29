@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "id": "achille-voisinage-apres",
+  "villager": "achille",
+  "priority": 45,
+  "when": [
+    {
+      "type": "remembered",
+      "key": "aubrune.voisins.achille",
+      "equals": "fait"
+    },
+    {
+      "type": "not",
+      "condition": {
+        "type": "remembered",
+        "key": "aubrune.voisins.achille-livre",
+        "of": "actor"
+      }
+    }
+  ],
+  "once": "player",
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "kind": "line",
+      "speaker": "achille",
+      "text": "Mmh. Ta moitié m'a porté le bois. Ça brûle encore bleu. Je dirai bonjour à deux noms, demain. Il faudra que je dorme.",
+      "emote": null,
+      "next": null
+    }
+  }
+}

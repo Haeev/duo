@@ -10,14 +10,16 @@ import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { inkTag } from '../encre/conversion';
 import { inkCode, KIND, LAYER } from '../encre/couches';
-import { loadFacadePainter } from './atlas-facades';
 import { gamePlaceBuildings } from './batiments';
 import type { ModelSource } from './lieu';
+import { isMesh } from '../fondu';
+import { gameClocks } from './aiguilles';
 import {
   DECOR_MANIFEST,
   type DecorManifest,
   type DecorMaterial,
   decorFiles,
+  firstPiece,
   jitterOf,
   LATE_DECORS,
   shownModel,
@@ -256,8 +258,13 @@ export class DecorModels implements ModelSource {
   }
 
   private async read(file: string): Promise<void> {
+    this.store(file, await this.load(file));
+  }
+
+  /** Range les modèles d'un fichier; leur numéro de pièce ne dépend ni de son arrivée ni des autres. */
+  private store(file: string, gltf: GLTF): void {
     const { manifest } = this;
-    const gltf = await this.load(file);
+    let piece = firstPiece(file);
     floatAttributes(gltf.scene);
     // Deux modèles d'un même fichier peuvent nommer pareil leurs parties (les portières des deux
     // caisses d'une rame): le chargeur renomme la seconde, on lui rend son nom du manifeste.
@@ -274,12 +281,16 @@ export class DecorModels implements ModelSource {
           ? null
           : mergeNamed(
               node,
-              this.prototypes.size,
+              piece++,
               manifest.materials,
               parts.map(([name]) => name),
               parts.filter(([, part]) => part.uv === true).map(([name]) => name),
             );
-      this.prototypes.set(node.name, merged ?? node);
+      const model = merged ?? node;
+      this.prototypes.set(node.name, model);
+      model.traverse((object) => {
+        if (isMesh(object)) gameClocks.add(node.name, object.geometry);
+      });
     }
   }
 
@@ -337,11 +348,10 @@ let shared: DecorModels | null = null;
 export function gameDecorModels(): DecorModels {
   // Le jeu attend `ready` avant d'entrer dans le premier lieu: les bâtiments livrés des lieux
   // (rendu encré) se chargent dans la même attente, sinon ils resteraient en volumes provisoires.
-  // Le pinceau des façades peintes aussi (lot à part): sinon la première vue serait un mur uni.
   shared ??= new DecorModels(
     DECOR_MANIFEST,
     loadFromAssets,
-    Promise.all([gamePlaceBuildings().ready, loadFacadePainter()]).then(() => undefined),
+    gamePlaceBuildings().ready,
     LATE_DECORS,
   );
   return shared;

@@ -23,7 +23,7 @@
       "parts": [
         {
           "role": "a",
-          "hint": "Va à la manivelle de la barrière.",
+          "hint": "Va à la barrière et tourne la manivelle: appuie et tiens.",
           "done": [
             {
               "type": "reach",
@@ -31,11 +31,15 @@
               "who": "one",
               "radius": 3
             }
-          ]
+          ],
+          "gesture": {
+            "type": "hold",
+            "seconds": 2
+          }
         },
         {
           "role": "b",
-          "hint": "Va au bout du quai, lanterne en main.",
+          "hint": "Va au bout du quai et lève la lanterne: appuie et tiens.",
           "done": [
             {
               "type": "reach",
@@ -43,9 +47,14 @@
               "who": "one",
               "radius": 3
             }
-          ]
+          ],
+          "gesture": {
+            "type": "hold",
+            "seconds": 2
+          }
         }
-      ]
+      ],
+      "together": 0.5
     },
     {
       "do": "say",

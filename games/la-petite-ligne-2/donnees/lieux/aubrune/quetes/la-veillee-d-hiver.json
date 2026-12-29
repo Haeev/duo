@@ -18,7 +18,7 @@
       "steps": [
         {
           "id": "ouverture",
-          "objective": "C'est la Veillée du premier train: retrouve ta moitié sur le quai, Firmin vous y attend pour l'appel du registre.",
+          "objective": "C'est la Veillée du premier train: retrouve ta moitié sur le quai avant 19 h, Firmin vous y attend pour l'appel du registre.",
           "target": {
             "point": "quai"
           },
@@ -131,7 +131,8 @@
           "done": [
             {
               "type": "scene_seen",
-              "scene": "la-lanterne-et-la-cloche"
+              "scene": "la-lanterne-et-la-cloche",
+              "since": "l-appel-du-registre"
             }
           ],
           "together": false,

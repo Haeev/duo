@@ -87,7 +87,8 @@ export function useFocusTrap(container: RefObject<HTMLElement | null>): void {
       if (event.key !== 'Tab' || container.current === null) return;
       const focusable = Array.from(
         container.current.querySelectorAll<HTMLElement>(
-          'button:not([disabled]), input:not([disabled])',
+          // Une liste qui défile (historique, notes) se parcourt aux flèches, une fois atteinte.
+          'button:not([disabled]), input:not([disabled]), [tabindex="0"]',
         ),
       );
       const first = focusable.at(0);

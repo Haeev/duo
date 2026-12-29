@@ -1,14 +1,22 @@
 // Choix de l'écran (ADR 0012, point 2): l'état du principal décide, sans routeur.
 import type { JSX } from 'preact';
 import { useEffect } from 'preact/hooks';
-import type { AppState, EndView, NoticeView, Profile } from '../shared/state';
+import { CLOSING_MAX_SECONDS } from '../shared/closing';
+import type {
+  AppState,
+  EndView,
+  NoticeView,
+  Profile,
+  SaveFateView,
+  SaveTroubleView,
+} from '../shared/state';
 import { appState, send } from './bridge';
 import { FirstLaunch } from './screens/first-launch';
 import { Launcher } from './screens/home';
 import { MatchLayer } from './screens/match';
 import { Salon } from './screens/salon';
-import { playedDuration, t } from './textes';
-import { Dialog, IconSprite, PlayerCard, Sky, Toasts } from './ui/components';
+import { lossText, playedDuration, t, when } from './textes';
+import { Dialog, Icon, IconSprite, PlayerCard, Sky, Toasts } from './ui/components';
 import { installKeyboardGuards, useEscape, useInitialFocus } from './ui/keyboard';
 
 installKeyboardGuards();
@@ -27,6 +35,59 @@ function endTitle(end: EndView): string {
       return t.fin.echec;
     case null:
       return end.kind === 'session' ? t.fin.titreSeance : t.fin.titrePartie;
+  }
+}
+
+/** Ce qu'est devenue la dernière sauvegarde: même règle pour la fin et pour un plantage. */
+function SaveFate({
+  view,
+  prefix,
+  peerName,
+}: {
+  view: SaveFateView;
+  prefix: 'fin' | 'arret-jeu';
+  peerName: string;
+}): JSX.Element | null {
+  const last =
+    view.lastSavedAt === null
+      ? t.sauvegardes.finRien
+      : t.sauvegardes.finDerniere(when(view.lastSavedAt));
+  switch (view.fate) {
+    case 'none':
+      return null;
+    case 'pending':
+      return (
+        <p class="texte-second" role="status" data-testid={`${prefix}-en-cours`}>
+          {t.sauvegardes.finEnCours}
+        </p>
+      );
+    case 'saved':
+      return (
+        <p class="texte-succes" data-testid={`${prefix}-enregistree`}>
+          {t.fin.progression}
+        </p>
+      );
+    case 'unconfirmed':
+      return (
+        <p class="texte-second" role="status" data-testid={`${prefix}-inconnue`}>
+          {t.sauvegardes.finInconnue(peerName)}
+        </p>
+      );
+    case 'lost':
+      return view.saveTrouble === null ? (
+        <p class="texte-second" data-testid={`${prefix}-derniere`}>
+          {last}
+        </p>
+      ) : (
+        <p
+          class="ligne-icone note-sauvegarde"
+          role="alert"
+          data-testid={`${prefix}-non-enregistree`}
+        >
+          <Icon name="warning" size="small" /> {t.sauvegardes.finEchec(view.saveTrouble, peerName)}{' '}
+          {last}
+        </p>
+      );
   }
 }
 
@@ -67,7 +128,7 @@ function EndScreen({
             ))}
           </dl>
         )}
-        {end.saved && <p class="texte-succes">{t.fin.progression}</p>}
+        <SaveFate view={end} prefix="fin" peerName={peer?.pseudo ?? ''} />
         <button
           type="button"
           class="bouton bouton-principal bouton-grand"
@@ -87,6 +148,67 @@ function NoticeDialog({ notice, state }: { notice: NoticeView; state: AppState }
   const dismiss = (): void => {
     void send('notice:dismiss', null);
   };
+  if (notice.kind === 'save-refused') {
+    return (
+      <Dialog
+        title={t.sauvegardes.refusee.titre}
+        message="M-20"
+        back={{ label: t.arretJeu.compris, testId: 'sauvegarde-refusee-compris', onClick: dismiss }}
+      >
+        <p>{notice.message ?? t.sauvegardes.refusee.illisible}</p>
+        <p class="texte-second">{t.sauvegardes.refusee.suite}</p>
+      </Dialog>
+    );
+  }
+  if (notice.kind === 'save-not-received') {
+    return (
+      <Dialog
+        title={t.sauvegardes.refusee.titre}
+        message="M-21"
+        back={{ label: t.arretJeu.compris, testId: 'sauvegarde-refusee-compris', onClick: dismiss }}
+      >
+        <p>{t.sauvegardes.refusee.pasRecue(notice.cause)}</p>
+        <p class="texte-second">{t.sauvegardes.refusee.pasRecueSuite(notice.cause)}</p>
+      </Dialog>
+    );
+  }
+  if (notice.kind === 'peer-save-refused') {
+    return (
+      <Dialog
+        title={t.sauvegardes.refusee.titre}
+        message="M-20"
+        back={{ label: t.arretJeu.compris, testId: 'sauvegarde-refusee-compris', onClick: dismiss }}
+      >
+        <p>{t.sauvegardes.refusee.chezHote(peerName ?? '')}</p>
+      </Dialog>
+    );
+  }
+  if (notice.kind === 'unsaved-end') {
+    const texts = t.sauvegardes.perdue;
+    const { cause } = notice;
+    return (
+      <Dialog
+        title={texts.titre}
+        message="M-22"
+        back={{ label: t.arretJeu.compris, testId: 'fin-perdue-compris', onClick: dismiss }}
+      >
+        <p data-testid="fin-perdue">
+          {notice.where === 'here'
+            ? texts.ici(notice.gameName, cause === null ? null : t.sauvegardes.cause[cause])
+            : texts.enFace(
+                notice.gameName,
+                peerName,
+                cause === null ? null : t.sauvegardes.causeHote[cause],
+              )}
+        </p>
+        <p class="texte-second">
+          {notice.lastSavedAt === null
+            ? t.sauvegardes.finRien
+            : texts.suite(when(notice.lastSavedAt))}
+        </p>
+      </Dialog>
+    );
+  }
   return (
     <Dialog
       title={t.arretJeu.titre}
@@ -96,7 +218,7 @@ function NoticeDialog({ notice, state }: { notice: NoticeView; state: AppState }
       {notice.kind === 'game-crashed' ? (
         <>
           <p>{t.arretJeu.texte(notice.gameName)}</p>
-          {notice.hadSave && <p class="texte-second">{t.arretJeu.sauvegardeIntacte}</p>}
+          <SaveFate view={notice} prefix="arret-jeu" peerName={peerName ?? ''} />
         </>
       ) : (
         <p>
@@ -107,7 +229,8 @@ function NoticeDialog({ notice, state }: { notice: NoticeView; state: AppState }
   );
 }
 
-function QuitDialog(): JSX.Element {
+function QuitDialog({ trouble }: { trouble: SaveTroubleView | null }): JSX.Element {
+  const loss = lossText(trouble);
   return (
     <Dialog
       title={t.quitter.titre}
@@ -129,6 +252,11 @@ function QuitDialog(): JSX.Element {
       focusBack
     >
       <p>{t.quitter.texte}</p>
+      {loss !== null && (
+        <p class="note-sauvegarde" data-testid="quitter-perte">
+          {loss}
+        </p>
+      )}
     </Dialog>
   );
 }
@@ -143,6 +271,21 @@ function Scene({ state }: { state: AppState }): JSX.Element | null {
   return <Launcher state={state} profile={profile} />;
 }
 
+/** Quelques secondes: la séance s'enregistre et s'inscrit chez les deux avant la fermeture. */
+function ClosingScreen({ trouble }: { trouble: SaveTroubleView | null }): JSX.Element {
+  return (
+    <main class="scene scene-ciel">
+      <Sky />
+      <section class="ecran-centre" data-testid="ecran-fermeture">
+        <p class="corps-grand" role="status">
+          {trouble === null ? t.quitter.enCours : t.quitter.enCoursPerte}
+        </p>
+        <p class="texte-second">{t.quitter.auPlus(CLOSING_MAX_SECONDS)}</p>
+      </section>
+    </main>
+  );
+}
+
 function useRootAttributes(state: AppState | null): void {
   useEffect(() => {
     const root = document.documentElement;
@@ -151,7 +294,10 @@ function useRootAttributes(state: AppState | null): void {
     root.dataset.motion = reduced ? 'reduced' : 'normal';
     root.style.fontSize = `${16 * (state?.settings.uiScale ?? 1)}px`;
     const inMatch =
-      state?.match !== null && state?.match !== undefined && state.match.phase !== 'loading';
+      state?.match !== null &&
+      state?.match !== undefined &&
+      state.match.phase !== 'loading' &&
+      !state.closing;
     root.dataset.scene = inMatch ? 'partie' : 'lanceur';
     root.dataset.platform = state?.platform ?? 'linux';
   }, [state]);
@@ -161,12 +307,13 @@ export function App(): JSX.Element | null {
   const state = appState.value;
   useRootAttributes(state);
   if (state === null) return null;
+  if (state.closing) return <ClosingScreen trouble={state.closingTrouble} />;
   return (
     <>
       <IconSprite />
       <Scene state={state} />
       {state.notice !== null && <NoticeDialog notice={state.notice} state={state} />}
-      {state.quitConfirm && <QuitDialog />}
+      {state.quitConfirm && <QuitDialog trouble={state.match?.saveTrouble ?? null} />}
       <Toasts toasts={state.toasts} />
     </>
   );

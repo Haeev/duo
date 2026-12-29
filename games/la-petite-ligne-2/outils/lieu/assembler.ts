@@ -7,8 +7,9 @@
  */
 import * as v from 'valibot';
 import { lockPieces } from '../plan-vers-lieu.ts';
+import { galeriesDuPlan, PAS_DE_PORTE } from './bouches.ts';
 import { dans, debut } from './geometrie.ts';
-import { ErreurPlan, idJeu, type PlanSource } from './schema.ts';
+import { ErreurPlan, ID_MAX, idJeu, nomsDuPassage, type PlanSource } from './schema.ts';
 import type { Contexte } from './source.ts';
 
 const Num = v.number();
@@ -170,20 +171,12 @@ export interface Assemblage {
 }
 
 const SENS_DEHORS: Readonly<Record<string, number>> = { sud: 0, est: 1, nord: 2, ouest: 3 };
-const PAS_DE_PORTE: Readonly<Record<string, readonly [number, number]>> = {
-  sud: [0, 0.5],
-  nord: [0, -0.5],
-  est: [0.5, 0],
-  ouest: [-0.5, 0],
-};
 /** Les premiers codes de la légende sont ceux de `plan-vers-lieu.ts`; les sols s'ajoutent après. */
 const CODES_DE_BASE = 14;
 /** Longueur maximale d'une note `pourquoi` dans les fichiers du jeu. */
 const NOTE_MAX = 400;
 /** Fiche de meuble des obstacles de verrou (`donnees/commun/meubles/obstacle-de-verrou.json`). */
 const VERROU_TYPE = 'obstacle-de-verrou';
-/** Longueur maximale d'un identifiant du jeu. */
-const ID_MAX = 40;
 
 /** Ce qu'un meuble du plan donne à l'objet du jeu, quel que soit son fichier. */
 interface Pose {
@@ -283,6 +276,9 @@ export function assembler(
       .filter((sol) => !natures.has(sol))
       .map((sol) => legende.indexOf(sol)),
   ]);
+  // Une lisière repeinte reste un mur: il lui faut quelque chose à voir (palissade, portail, grille).
+  const effacees = new Set<number>();
+  const occupees = new Set<number>();
   for (const { sol, rect } of plan.sols.rects) {
     const [rx, ry, rw, rh] = rect;
     for (let y = Math.max(0, Math.trunc(ry)); y < Math.min(H, Math.trunc(ry + rh + 0.999)); y++)
@@ -293,9 +289,51 @@ export function assembler(
           ry <= y + 0.5 &&
           y + 0.5 < ry + rh &&
           modifiables.has(codes[y * W + x] ?? -1)
-        )
+        ) {
+          if (legende[codes[y * W + x] ?? -1]?.startsWith('lisiere-') === true)
+            effacees.add(y * W + x);
           codes[y * W + x] = code(sol);
+        }
   }
+  for (const m of src.mobilier.meubles) {
+    const fiche = m.type === null ? undefined : ctx.meubles.get(m.type);
+    // Un meuble qui part à certaines heures laisse le mur nu.
+    if (fiche?.solid !== true || m.quand !== undefined) continue;
+    const [w, h] = m.rotation % 2 === 1 ? [fiche.h, fiche.w] : [fiche.w, fiche.h];
+    for (let y = Math.floor(m.y - h / 2 + 0.5); y + 0.5 <= m.y + h / 2; y++)
+      for (let x = Math.floor(m.x - w / 2 + 0.5); x + 0.5 <= m.x + w / 2; x++)
+        occupees.add(y * W + x);
+  }
+  // Seules comptent celles que l'on touche à pied: pas le fond d'une cour fermée.
+  if (effacees.size > 0) {
+    const pleines = new Set(occupees);
+    for (const r of carte.blocked)
+      for (let y = r.y; y < r.y + r.h; y++)
+        for (let x = r.x; x < r.x + r.w; x++) pleines.add(y * W + x);
+    const atteintes = new Set<number>();
+    const pile = Object.values(plan.noeuds)
+      .filter((n) => n.dans === undefined)
+      .map((n) => Math.floor(n.y) * W + Math.floor(n.x))
+      .filter((i) => !pleines.has(i));
+    const touchees = new Set<number>();
+    for (let i = pile.pop(); i !== undefined; i = pile.pop()) {
+      if (atteintes.has(i)) continue;
+      atteintes.add(i);
+      const x = i % W;
+      for (const k of [x > 0 ? i - 1 : i, x < W - 1 ? i + 1 : i, i - W, i + W]) {
+        if (effacees.has(k)) touchees.add(k);
+        if (k >= 0 && k < W * H && !pleines.has(k) && !atteintes.has(k)) pile.push(k);
+      }
+    }
+    for (const i of effacees) if (occupees.has(i) || !touchees.has(i)) effacees.delete(i);
+  }
+  const nues = [...effacees].map((i) => `(${String(i % W)}; ${String(Math.floor(i / W))})`);
+  const lisieresNues =
+    nues.length === 0
+      ? []
+      : [
+          `dehors/sols.json: ${String(nues.length)} case(s) de lisière repeintes par « rects » sans rien de posé dessus: un mur que l'on ne voit pas, dont ${nues.slice(0, 4).join(', ')}`,
+        ];
   // Tablier des ouvrages (`tablier` du plan): leurs cases d'eau franchissables, que l'outil du
   // plan peint en `ouvrage` (des planches), prennent la nature choisie (le gué de dalles). Seule
   // la nature du sol change: la marche et les collisions restent celles de l'outil.
@@ -551,16 +589,44 @@ export function assembler(
       if (iid < vers) arete(ici, autre, 'porte');
     }
     for (const p of it.passages ?? []) {
-      const ici = `${iid}-${idJeu(p.id)}`.slice(0, ID_MAX);
-      const dehors = `passage-${ici}`.slice(0, ID_MAX);
-      const width = p.largeur === undefined ? {} : { width: p.largeur };
-      portes[dehors] = { x: p.dehors.x, y: p.dehors.y, facing: p.dehors.regard, to: ici, ...width };
-      doors[ici] = { x: p.x, y: p.y, facing: p.regard, to: dehors, ...width };
+      const { ici, dehors } = nomsDuPassage(iid, p.id);
+      const verrou = p.verrou === undefined ? undefined : plan.verrous[p.verrou];
+      const commun = {
+        ...(p.largeur === undefined ? {} : { width: p.largeur }),
+        // Fermé, il l'est des deux côtés: une galerie se prend dans les deux sens.
+        ...(p.verrou === undefined || verrou === undefined
+          ? {}
+          : {
+              opens: [
+                {
+                  type: 'remembered',
+                  key: `${src.lieu.id}.verrou.${idJeu(p.verrou)}`,
+                  equals: true,
+                },
+              ],
+              says: p.refus ?? verrou.pas_encore,
+            }),
+      };
+      portes[dehors] = {
+        x: p.dehors.x,
+        y: p.dehors.y,
+        facing: p.dehors.regard,
+        to: ici,
+        ...commun,
+      };
+      doors[ici] = {
+        x: p.x,
+        y: p.y,
+        facing: p.regard,
+        to: dehors,
+        ...(p.objet === undefined ? {} : { object: p.objet }),
+        ...commun,
+      };
       noeuds[dehors] = { x: p.dehors.x, y: p.dehors.y };
       noeuds[ici] = { x: at.x + p.x, y: at.y + p.y };
       const lock = p.verrou === undefined ? null : idJeu(p.verrou);
-      aretes.push({ a: idJeu(p.noeud), b: dehors, kind: 'chemin', lock });
-      arete(dehors, ici, 'porte');
+      arete(idJeu(p.noeud), dehors, 'chemin');
+      aretes.push({ a: dehors, b: ici, kind: 'porte', lock });
       if (entree === null) entree = ici;
       else arete(entree, ici, 'interieur');
     }
@@ -664,8 +730,47 @@ export function assembler(
     peche,
     deplaces,
     manquants,
-    erreurs: eprouverVerrous(plan, carte),
+    erreurs: [...lisieresNues, ...galeriesGardees(src, plan), ...eprouverVerrous(src, plan, carte)],
   };
+}
+
+/** Conditions qui reviennent chaque jour ou chaque semaine: fermée à une heure, ouverte à une autre. */
+const HORAIRES = new Set(['time_is', 'weekday_is']);
+
+function estUnHoraire(condition: unknown): boolean {
+  if (typeof condition !== 'object' || condition === null || !('type' in condition)) return false;
+  if ('conditions' in condition && Array.isArray(condition.conditions))
+    return condition.conditions.every(estUnHoraire);
+  if ('condition' in condition) return estUnHoraire(condition.condition);
+  return typeof condition.type === 'string' && HORAIRES.has(condition.type);
+}
+
+/**
+ * Les galeries à deux sorties qu'une condition d'histoire (`opens` d'un escalier ou d'une porte) peut
+ * tenir fermées: les contrôles d'accès, qui ne lisent que le `verrou` des passages, les croiraient
+ * ouvertes. Des heures (un hall, un commerce) ne ferment pas une galerie pour de bon: acceptées.
+ */
+function galeriesGardees(
+  src: PlanSource,
+  plan: Pick<v.InferOutput<typeof PlanLu>, 'batiments'>,
+): string[] {
+  const garde = (jeu: Readonly<Record<string, unknown>> | undefined): boolean => {
+    const opens = jeu?.opens;
+    return opens !== undefined && !(Array.isArray(opens) && opens.every(estUnHoraire));
+  };
+  return galeriesDuPlan(Object.values(src.interieurs), plan.batiments).flatMap(({ pieces }) =>
+    pieces.flatMap((id) => {
+      const it = src.interieurs[id];
+      if (it === undefined) return [];
+      return [
+        ...it.escaliers.filter((e) => garde(e.jeu)).map((e) => `l'escalier vers « ${e.vers} »`),
+        ...(garde(it.porte?.jeu) || garde(it.porte?.jeu_dehors) ? ['la porte'] : []),
+      ].map(
+        (quoi) =>
+          `interieurs/${id}.json: ${quoi} attend un fait d'histoire (« opens ») dans une galerie à deux sorties (${pieces.join(', ')}): les contrôles d'accès ne le lisent pas; retire « opens » et mets un « verrou » sur le passage à fermer`,
+      );
+    }),
+  );
 }
 
 /**
@@ -674,6 +779,7 @@ export function assembler(
  * liaisons (le tram) comptent des deux côtés: elles mènent d'un arrêt atteint à l'autre.
  */
 function eprouverVerrous(
+  src: PlanSource,
   plan: v.InferOutput<typeof PlanLu>,
   carte: v.InferOutput<typeof CarteBrute>,
 ): string[] {
@@ -686,6 +792,7 @@ function eprouverVerrous(
     for (let y = r.y; y < Math.min(H, r.y + r.h); y++)
       for (let x = r.x; x < r.x + r.w; x++) plein[y * W + x] = 1;
   const erreurs: string[] = [];
+  const passees = galeriesDuPlan(Object.values(src.interieurs), plan.batiments);
   for (const [id, verrou] of Object.entries(plan.verrous)) {
     const fermes = new Set(
       Object.entries(plan.verrous)
@@ -736,6 +843,12 @@ function eprouverVerrous(
       }
     };
     marcher(caseDe('quai'));
+    // Les bouches d'un même groupe de pièces se rejoignent: en atteindre une mène aux autres.
+    const galeries = passees.map(({ bouches }) =>
+      bouches
+        .filter((b) => b.verrou === null || !fermes.has(b.verrou))
+        .map((b) => Math.trunc(b.y) * W + Math.trunc(b.x)),
+    );
     // Le tram mène d'un arrêt atteint à l'autre: la grille repart de là, jusqu'à stabilité.
     for (let gagne = true; gagne;) {
       gagne = false;
@@ -746,6 +859,14 @@ function eprouverVerrous(
         if (bloque[autre] === 1) continue;
         marcher(autre);
         gagne = true;
+      }
+      for (const cases of galeries) {
+        if (!cases.some((i) => atteint[i] === 1)) continue;
+        for (const i of cases)
+          if (atteint[i] === 0 && bloque[i] === 0) {
+            marcher(i);
+            gagne = true;
+          }
       }
     }
     for (const [k, n] of Object.entries(plan.noeuds))

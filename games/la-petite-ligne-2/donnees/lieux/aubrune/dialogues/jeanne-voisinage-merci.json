@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "id": "jeanne-voisinage-merci",
+  "villager": "jeanne",
+  "priority": 46,
+  "when": [
+    {
+      "type": "remembered",
+      "key": "aubrune.voisins.jeanne",
+      "equals": "ouvert"
+    },
+    {
+      "type": "not",
+      "condition": {
+        "type": "remembered",
+        "key": "aubrune.voisins.jeanne-remis"
+      }
+    },
+    {
+      "type": "item_in_bag",
+      "item": "coquille-de-riviere",
+      "count": 1
+    }
+  ],
+  "once": null,
+  "start": "prise",
+  "nodes": {
+    "prise": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "take_item",
+          "item": "coquille-de-riviere",
+          "count": 1
+        },
+        {
+          "type": "remember",
+          "key": "aubrune.voisins.jeanne-remis",
+          "value": true,
+          "by": "duo"
+        },
+        {
+          "type": "remember",
+          "key": "aubrune.voisins.jeanne-livre",
+          "value": true,
+          "by": "actor",
+          "of": "actor"
+        }
+      ],
+      "next": "a1"
+    },
+    "a1": {
+      "kind": "line",
+      "speaker": "jeanne",
+      "text": "Oh, une entière ! Elle va tenir la page. Voilà: vous êtes dans le carnet. Au stylo.",
+      "emote": "joy",
+      "next": null
+    }
+  }
+}

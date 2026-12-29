@@ -6,7 +6,7 @@ import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import type { AppState, MatchView, Profile } from '../../shared/state';
 import { send } from '../bridge';
-import { clock, percent, t } from '../textes';
+import { clock, lossText, percent, saveTroubleText, t } from '../textes';
 import {
   ActionList,
   Chip,
@@ -52,6 +52,21 @@ function Loading({ state, match }: { state: AppState; match: MatchView }): JSX.E
   );
 }
 
+/** M-22, par-dessus le jeu: l'écriture a échoué (ou remarche); la partie continue. */
+function SaveBand({ match, peerName }: { match: MatchView; peerName: string }): JSX.Element {
+  const trouble = match.saveBand === 'failed' ? match.saveTrouble : null;
+  return (
+    <div class="indice-partie" data-testid="bandeau-sauvegarde" data-message="M-22" role="alert">
+      <span class={`bandeau-sauvegarde ${trouble === null ? 'bandeau-succes' : 'bandeau-echec'}`}>
+        <Icon name={trouble === null ? 'success' : 'warning'} />
+        <span>
+          {trouble === null ? t.sauvegardes.retablie : saveTroubleText(trouble, peerName)}
+        </span>
+      </span>
+    </div>
+  );
+}
+
 function Hint({ escapeOwned }: { escapeOwned: boolean }): JSX.Element {
   return (
     <div class="indice-partie" data-testid="indice-pause">
@@ -75,7 +90,8 @@ function StopDialog({
   /** « Quitter la partie » du menu du jeu (ADR 0025): nom de l'autre joueur, s'il est connu. */
   leave?: { readonly peer: string | null } | null;
 }): JSX.Element {
-  const text = match.game.saves?.help ?? t.arret.texteParDefaut;
+  const loss = lossText(match.saveTrouble);
+  const text = loss ?? match.game.saves?.help ?? t.arret.texteParDefaut;
   const peerName = leave?.peer ?? null;
   return (
     <Dialog
@@ -100,7 +116,9 @@ function StopDialog({
       }}
       focusBack
     >
-      <p>{text}</p>
+      <p class={loss === null ? undefined : 'note-sauvegarde'} data-testid="arret-texte">
+        {text}
+      </p>
       {peerName !== null && <p class="texte-second">{t.quitterPartie.autre(peerName)}</p>}
     </Dialog>
   );
@@ -221,6 +239,12 @@ function PauseOverlay({
               <Icon name="pause" /> {t.pause.titre}
             </h1>
             {subtitle !== '' && <p class="texte-second">{subtitle}</p>}
+            {match.saveTrouble !== null && (
+              <p class="petit ligne-icone note-sauvegarde" data-testid="pause-sauvegarde">
+                <Icon name="warning" size="small" />{' '}
+                {saveTroubleText(match.saveTrouble, peerProfile(state)?.pseudo ?? '')}
+              </p>
+            )}
             {seconds !== null ? (
               <p class="reprise" role="status" data-testid="reprise-decompte">
                 {t.pause.reprise(seconds)}
@@ -371,6 +395,8 @@ export function MatchLayer({
       if (match.localPanel !== null) {
         return <LocalPanel state={state} match={match} panel={match.localPanel} />;
       }
+      if (match.saveBand !== null)
+        return <SaveBand match={match} peerName={peerProfile(state)?.pseudo ?? ''} />;
       return match.hintUntil !== null && now < match.hintUntil ? (
         <Hint escapeOwned={match.escapeOwned} />
       ) : null;

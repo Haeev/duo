@@ -55,6 +55,14 @@ const content = gameContent();
 const LOCAL: Readonly<Record<string, string>> = {
   'world.rng':
     'état du générateur aléatoire de la simulation: il change à chaque pas et ne sert qu’à l’hôte, seul à simuler',
+  'world.common.story.queue':
+    'file des scènes à jouer: l’hôte seul les lance; l’invité, qui y lirait un voyage à venir (`foreseenPlaces`), l’apprend par la scène en cours ou le départ demandé',
+  'world.common.story.paused':
+    'scènes rangées qui attendent ailleurs: l’hôte seul les reprend, et huit d’entre elles ne tiennent pas dans la tranche « commun »',
+  'world.common.story.departure':
+    'départ demandé: hors voyage, l’invité en reçoit le lieu, pour en charger les lots (`reseau-envois.test.ts`); ici le voyage est commencé et dit lui-même où l’on va. La fin de chapitre et l’heure d’arrivée sont posées par l’hôte',
+  'world.common.story.train.scene': 'qui a appelé la rame: ne sert qu’à la retenir, chez l’hôte',
+  'world.common.story.train.while': 'fait qui retient la rame: jugé par l’hôte',
 };
 
 // Envois de l'hôte, mesurés à la sortie.
@@ -165,7 +173,14 @@ const centi = (value: number): number => Math.round(value * 100) / 100;
 function sharedView(world: WorldState): unknown {
   const copy = v.parse(WorldSchema, JSON.parse(JSON.stringify(world)));
   const view: Record<string, unknown> = { ...copy };
-  for (const path of Object.keys(LOCAL)) Reflect.deleteProperty(view, path.replace('world.', ''));
+  for (const path of Object.keys(LOCAL)) {
+    const keys = path.split('.').slice(1);
+    const last = keys.pop() ?? '';
+    let at: unknown = view;
+    for (const key of keys)
+      at = typeof at === 'object' && at !== null ? Reflect.get(at, key) : undefined;
+    if (typeof at === 'object' && at !== null) Reflect.deleteProperty(at, last);
+  }
   const place = copy.places[copy.common.place];
   if (place === undefined) throw new Error('lieu courant sans état');
   for (const villager of Object.values(place.villagers)) {
@@ -289,6 +304,27 @@ function fillEverything(sim: Sim): void {
     tracked: ['suite-essai', null],
     scene: null,
     queue: ['scene-essai'],
+    paused: [
+      {
+        id: 'scene-en-attente',
+        place: 'essai-gare',
+        beat: 1,
+        since: 2,
+        roleA: 1,
+        read: [false, false],
+        parts: [true, false],
+        camera: null,
+        fade: 'clear',
+      },
+    ],
+    train: {
+      event: 'train-essai',
+      place: 'essai-gare',
+      scene: 'scene-en-attente',
+      from: 612.5,
+      to: null,
+      while: 'essai.train.en-gare',
+    },
     departure: {
       to: 'essai-halte',
       since: 3,

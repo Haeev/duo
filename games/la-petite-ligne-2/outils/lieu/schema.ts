@@ -182,19 +182,25 @@ export const CheminsSchema = v.strictObject({
     }),
   ),
   aretes: v.array(
-    v.strictObject({
-      a: Id,
-      b: Id,
-      classe: Texte,
-      nom: v.nullable(Texte),
-      verrou: v.nullable(Id),
-      /** Largeur de la chaussée (m, 1 à 40); absente: celle de la classe (`PATH_WIDTH`). */
-      largeur: v.exactOptional(v.pipe(Num, v.minValue(1), v.maxValue(40))),
-      /** Trottoir de chaque côté de la chaussée (m, 0,5 à 6); absent: pas de trottoir. */
-      trottoir: v.exactOptional(v.pipe(Num, v.minValue(0.5), v.maxValue(6))),
-      /** `false`: l'arête se marche mais ne peint aucun sol; ce que les parcelles ont posé dessous reste (un trottoir devant une porte). */
-      peint: v.exactOptional(v.literal(false)),
-    }),
+    v.pipe(
+      v.strictObject({
+        a: Id,
+        b: Id,
+        classe: Texte,
+        nom: v.nullable(Texte),
+        verrou: v.nullable(Id),
+        /** Largeur de la chaussée (m, 1 à 40); absente: celle de la classe (`PATH_WIDTH`). */
+        largeur: v.exactOptional(v.pipe(Num, v.minValue(1), v.maxValue(40))),
+        /** Trottoir de chaque côté de la chaussée (m, 0,5 à 6); absent: pas de trottoir. */
+        trottoir: v.exactOptional(v.pipe(Num, v.minValue(0.5), v.maxValue(6))),
+        /** `false`: l'arête se marche mais ne peint aucun sol; ce que les parcelles ont posé dessous reste (un trottoir devant une porte). */
+        peint: v.exactOptional(v.boolean()),
+      }),
+      v.check(
+        (e) => e.peint !== false || (e.largeur === undefined && e.trottoir === undefined),
+        'une arête non peinte ("peint": false) n’a ni largeur ni trottoir: ce sont les parcelles de sols.json qui dessinent la rue',
+      ),
+    ),
   ),
   /**
    * Liaisons entre deux arrêts qu'aucun chemin à pied ne relie (le tram d'un quartier à l'autre).
@@ -235,6 +241,11 @@ export const CheminsSchema = v.strictObject({
        * `<modele>-open`, s'il est au catalogue; `null`: rien ne reste.
        */
       modele_ouvert: v.exactOptional(v.nullable(Id)),
+      /**
+       * `true`: levé, on passe sous ce qui reste (un édicule), qui s'efface alors devant le joueur
+       * qu'il cache. Un portail ou une barrière ouverts, à côté desquels on passe, restent pleins.
+       */
+      efface: v.exactOptional(v.literal(true)),
       /**
        * L'obstacle vu de face (m): `largeur` en travers du passage, `profondeur` le long. C'est
        * aussi son emprise de collision fermé: on bute contre ce qu'on voit, pas plus large.
@@ -580,7 +591,7 @@ export const InterieurSchema = v.strictObject({
   /**
    * Passages vers le dehors sans bâtiment (la bouche d'un tunnel, une tête d'escalier): la case de
    * la pièce et le regard de qui entre, la case du dehors et le regard de qui sort, le nœud des
-   * chemins qui y mène et le verrou qui ferme ce chemin.
+   * chemins qui y mène. Gabarit: `donnees-src/_gabarits/plan/passage.jsonc`.
    */
   passages: v.exactOptional(
     v.array(
@@ -591,7 +602,15 @@ export const InterieurSchema = v.strictObject({
         regard: Rotation,
         dehors: v.strictObject({ x: Num, y: Num, regard: Rotation }),
         noeud: Id,
+        /**
+         * Verrou qui ferme ce passage dans les deux sens; il ferme aussi une arête du dehors, où se
+         * dresse son obstacle. L'arête du plan vers la pièce porte le même.
+         */
         verrou: v.exactOptional(Id),
+        /** Phrase dite devant le passage fermé; absente: le « pas encore » du verrou. */
+        refus: v.exactOptional(Texte),
+        /** Meuble de la pièce montré à ce passage (brique `passage`); absent: la porte ordinaire. */
+        objet: v.exactOptional(Id),
         /** Largeur du passage (m), des deux côtés; absente: celle des réglages du jeu. */
         largeur: v.exactOptional(v.pipe(Num, v.minValue(0.6), v.maxValue(4))),
         pourquoi: Pourquoi,
@@ -650,6 +669,15 @@ export function idJeu(id: string): string {
 /** Chemin du fichier d'un intérieur dans le dossier du plan. */
 export function cheminInterieur(id: string): string {
   return `interieurs/${id}.json`;
+}
+
+/** Longueur la plus grande d'un identifiant du jeu. */
+export const ID_MAX = 40;
+
+/** Les deux portes qu'un passage fabrique: dans la pièce (`iid`, identifiant du jeu), et dehors. */
+export function nomsDuPassage(iid: string, passage: string): { ici: string; dehors: string } {
+  const ici = `${iid}-${idJeu(passage)}`;
+  return { ici, dehors: `passage-${ici}` };
 }
 
 /** Une faute du plan, dite en clair: le fichier, le champ, ce qui cloche. */

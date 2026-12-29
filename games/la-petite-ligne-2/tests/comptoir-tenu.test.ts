@@ -79,7 +79,7 @@ function counterContent(): Content {
       'Tu te souviens du premier jour ?',
     );
     // Le chargement refuse une condition qu'aucune donnée n'écrit: ce dialogue jamais joué (le
-    // moins prioritaire d'un autre habitant) écrit les deux faits que le test pose à la main.
+    // moins prioritaire d'un autre habitant) écrit les faits que le test pose à la main.
     files['lieux/aubrune/dialogues/achille-essai-comptoir.json'] = {
       schema: 1,
       id: 'achille-essai-comptoir',
@@ -94,6 +94,8 @@ function counterContent(): Content {
           effects: [
             { type: 'remember', key: NEWS, value: true, by: 'duo' },
             { type: 'remember', key: STEP_DONE, value: true, by: 'duo' },
+            { type: 'remember', key: GIFT, value: true, by: 'duo' },
+            { type: 'remember', key: MEMORY, value: true, by: 'duo' },
           ],
           next: 'n1',
         },

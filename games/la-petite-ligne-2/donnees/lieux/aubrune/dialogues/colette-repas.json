@@ -8,6 +8,49 @@
       "type": "remembered",
       "key": "aubrune.acte3.repas",
       "equals": "ouvert"
+    },
+    {
+      "type": "any",
+      "conditions": [
+        {
+          "type": "not",
+          "condition": {
+            "type": "remembered",
+            "key": "aubrune.repas.recette-dite"
+          }
+        },
+        {
+          "type": "all",
+          "conditions": [
+            {
+              "type": "item_in_bag",
+              "item": "pot-au-feu",
+              "count": 1
+            },
+            {
+              "type": "remembered",
+              "key": "aubrune.maison-du-garde.cuisine"
+            }
+          ]
+        },
+        {
+          "type": "all",
+          "conditions": [
+            {
+              "type": "item_in_bag",
+              "item": "pot-au-feu",
+              "count": 1
+            },
+            {
+              "type": "not",
+              "condition": {
+                "type": "remembered",
+                "key": "aubrune.repas.marmite-dite"
+              }
+            }
+          ]
+        }
+      ]
     }
   ],
   "once": null,
@@ -49,7 +92,7 @@
       "speaker": "colette",
       "text": "Elle sent bon, ta marmite. Mais Honorine a dit une vraie cuisine: la vôtre, à la maison du garde. Ces deux-là sentiraient la différence.",
       "emote": null,
-      "next": "s2"
+      "next": "marmite-dite"
     },
     "s2": {
       "kind": "line",
@@ -71,6 +114,12 @@
         {
           "type": "give_recipe",
           "recipe": "pot-au-feu-du-dimanche"
+        },
+        {
+          "type": "remember",
+          "key": "aubrune.repas.recette-dite",
+          "value": true,
+          "by": "duo"
         }
       ],
       "next": "tri-n"
@@ -117,6 +166,18 @@
       "text": "Ça, c'est une marmite ! Donne. Je les ai fait venir pour midi. L'un croit que l'autre ne vient pas. L'autre aussi.",
       "emote": "joy",
       "next": null
+    },
+    "marmite-dite": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "remember",
+          "key": "aubrune.repas.marmite-dite",
+          "value": true,
+          "by": "duo"
+        }
+      ],
+      "next": "s2"
     }
   }
 }

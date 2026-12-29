@@ -1,8 +1,9 @@
 // Tuiles construites d'avance (audit du 2026-12-28, C68): pendant le trajet autour du quai
 // d'arrivée, dans une pièce autour de ses sorties, dans la limite de temps par image. La première
 // image dehors n'a plus rien à construire, donc plus rien à figer.
-import type { Object3D } from 'three';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { BufferGeometry, type Object3D } from 'three';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { ResourceTracker } from '../../src/rendu/ressources';
 import { Spaces } from '../../src/rendu/lieu/espaces';
 import { outdoorExits } from '../../src/rendu/lieu/sorties';
 import { gameContent } from '../aides';
@@ -74,6 +75,13 @@ describe('tuiles construites d’avance', () => {
     expect(primer?.parent).toBe(aubrune.place.root);
     walk(QUAY.x, QUAY.y);
     expect(primer?.visible).toBe(false);
+    // Partie reprise dehors: rien n'a été préparé, elles servent tant que le noir tient.
+    aubrune.place.dark = true;
+    walk(QUAY.x, QUAY.y);
+    expect(primer?.visible).toBe(true);
+    aubrune.place.dark = false;
+    walk(QUAY.x, QUAY.y);
+    expect(primer?.visible).toBe(false);
   });
 
   it('reprend une préparation inachevée, et rend les tuiles qui ne servent plus', () => {
@@ -90,17 +98,47 @@ describe('tuiles construites d’avance', () => {
     expect(aubrune.place.loadedTiles()).toEqual(alone);
   });
 
-  it('ne garde rien après vingt allers-retours entre le quai et la maison', () => {
-    const counts = new Set<number>();
-    for (let i = 0; i < 20; i++) {
-      prepareAll([HOUSE]);
-      walk(HOUSE.x, HOUSE.y);
-      prepareAll([QUAY]);
-      walk(QUAY.x, QUAY.y);
-      leave();
-      counts.add(aubrune.place.stats().geometries);
+  it('ne garde rien après des allers-retours, même d’une préparation abandonnée', () => {
+    // Toute géométrie confiée au suivi d'une tuile est comptée jusqu'à son `dispose`, même celle
+    // d'une tuile jamais montrée: `stats().geometries` ne voit que les tuiles encore chargées.
+    const alive = new Set<BufferGeometry>();
+    let made = 0;
+    const track = vi.spyOn(ResourceTracker.prototype, 'track');
+    const watch = (): void => {
+      for (const { value } of track.mock.results) {
+        if (!(value instanceof BufferGeometry)) continue;
+        const geometry: BufferGeometry = value as BufferGeometry;
+        if (alive.has(geometry)) continue;
+        alive.add(geometry);
+        made += 1;
+        geometry.addEventListener('dispose', () => alive.delete(geometry));
+      }
+      track.mockClear();
+    };
+    const counts: { loaded: number; alive: number }[] = [];
+    try {
+      for (let i = 0; i < 5; i++) {
+        prepareAll([HOUSE]);
+        watch();
+        walk(HOUSE.x, HOUSE.y);
+        prepareAll([QUAY]);
+        watch();
+        walk(QUAY.x, QUAY.y);
+        // Une préparation laissée en route: ses tuiles à moitié faites partent aussi.
+        for (let k = 0; k < 3; k++) aubrune.place.prepare([{ x: 40, y: 180 }], RADIUS);
+        watch();
+        leave();
+        watch();
+        counts.push({ loaded: aubrune.place.stats().geometries, alive: alive.size });
+      }
+    } finally {
+      track.mockRestore();
     }
-    expect([...counts]).toHaveLength(1);
+    expect(made).toBeGreaterThan(100);
+    expect(new Set(counts.map((c) => c.loaded)).size).toBe(1);
+    // Le premier tour fixe ce qui reste chargé au coin de la carte; ensuite, rien ne s'ajoute.
+    expect(new Set(counts.slice(1).map((c) => c.alive)).size).toBe(1);
+    expect(counts.at(-1)?.alive).toBeLessThanOrEqual(aubrune.place.stats().geometries);
   });
 });
 

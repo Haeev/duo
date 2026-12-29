@@ -4881,6 +4881,19 @@
     "dead-branches"
    ]
   },
+  "delivery-cart": {
+   "budget": 700,
+   "family": "mobilier",
+   "file": "ville-places.glb",
+   "pourquoi": "le livreur la laisse chargée au bord du trottoir",
+   "size": {
+    "d": 1.08,
+    "h": 1.2,
+    "w": 2.628
+   },
+   "source": "mobilier-ville-2",
+   "triangles": 523
+  },
   "depot-workbench": {
    "bottom": 0.0,
    "budget": 260,
@@ -8880,6 +8893,23 @@
     "metal": 105
    }
   },
+  "shoeshine-stand": {
+   "budget": 420,
+   "family": "mobilier",
+   "file": "ville-places.glb",
+   "pourquoi": "le client s'assoit, le cireur travaille à ses pieds",
+   "seat": {
+    "front": 0.08,
+    "height": 0.47
+   },
+   "size": {
+    "d": 0.93,
+    "h": 1.18,
+    "w": 1.182
+   },
+   "source": "mobilier-ville-2",
+   "triangles": 260
+  },
   "shop-slate": {
    "bottom": 0.0,
    "budget": 200,
@@ -9084,6 +9114,23 @@
     "etoffe": 40
    }
   },
+  "stair-court-paving": {
+   "bottom": 0.0,
+   "budget": 200,
+   "family": "mobilier",
+   "file": "aubrune-mobilier.glb",
+   "pourquoi": "courette de l'escalier de service: les marches de la porte à la bouche, un nez clair à chacune",
+   "size": {
+    "d": 2.68,
+    "h": 0.056,
+    "w": 1.1
+   },
+   "source": "recoltables-aubrune",
+   "triangles": 144,
+   "trianglesParMateriau": {
+    "moellon": 144
+   }
+  },
   "stair-door-chained": {
    "bottom": 0.0,
    "budget": 500,
@@ -9091,18 +9138,18 @@
    "file": "aubrune-verrous.glb",
    "pourquoi": "V10, tête de l'escalier de service du tunnel: passage de 3 m entre les fourrés; emprise 3 x 1 m. Édicule de pierre de 3 m de large et 1,5 m de profondeur (de -0,75 à +0,75: le test de calage veut le modèle centré sur son emprise, 25 cm de sortie au plus), couvert d'un toit de tuiles à une pente (2,5 à 2,9 m, bas côté façade); façade à deux jambages et linteau, porte à barreaux de 1,1 x 2 m, chaîne et cadenas côté +z, plaque émaillée à trois marches au-dessus de la porte. On ne la contourne plus: les murs ferment les trois côtés",
    "size": {
-    "d": 1.5,
-    "h": 2.98,
+    "d": 1.1,
+    "h": 2.9,
     "w": 3.0
    },
    "source": "recoltables-aubrune",
    "states": {
     "open": "stair-door-chained-open"
    },
-   "triangles": 250,
+   "triangles": 244,
    "trianglesParMateriau": {
     "metal": 152,
-    "moellon": 86,
+    "moellon": 80,
     "tuile": 12
    }
   },
@@ -9113,8 +9160,8 @@
    "file": "aubrune-verrous.glb",
    "pourquoi": "ouverte depuis le tunnel: porte rabattue vers -z à l'intérieur de l'édicule, la chaîne pend au piton du jambage, cadenas ouvert au bout",
    "size": {
-    "d": 1.5,
-    "h": 2.98,
+    "d": 1.267,
+    "h": 2.9,
     "w": 3.0
    },
    "source": "recoltables-aubrune",
@@ -9122,31 +9169,49 @@
     "model": "stair-door-chained",
     "state": "open"
    },
-   "triangles": 238,
+   "triangles": 232,
    "trianglesParMateriau": {
     "metal": 140,
-    "moellon": 86,
+    "moellon": 80,
     "tuile": 12
+   }
+  },
+  "stair-door-core": {
+   "bottom": 0.0,
+   "budget": 20,
+   "family": "mobilier",
+   "file": "aubrune-mobilier.glb",
+   "pourquoi": "coeur de maçonnerie d'un jambage de l'édicule, tout entier dans la pierre: il arrête",
+   "size": {
+    "d": 0.96,
+    "h": 1.2,
+    "w": 0.86
+   },
+   "source": "recoltables-aubrune",
+   "triangles": 10,
+   "trianglesParMateriau": {
+    "moellon": 10
    }
   },
   "stair-head": {
    "bottom": 0.0,
-   "budget": 260,
+   "budget": 320,
    "family": "mobilier",
    "file": "aubrune-mobilier.glb",
-   "pourquoi": "tête de l'escalier de service du tunnel, prise dans le talus: trois marches, puis le noir",
+   "pourquoi": "tête de l'escalier de service du tunnel, prise dans le talus: on monte par ses marches (30 cm de giron), main courante de fer",
    "size": {
-    "d": 2.58,
+    "d": 2.78,
     "h": 2.25,
     "w": 2.82
    },
    "source": "recoltables-aubrune",
-   "triangles": 180,
+   "triangles": 286,
    "trianglesParMateriau": {
+    "metal": 64,
     "moellon": 44,
     "mousse": 84,
-    "pierre": 42,
-    "terre": 10
+    "pierre": 72,
+    "terre": 22
    }
   },
   "standing-clock": {
@@ -9201,12 +9266,25 @@
    "file": "ville-places.glb",
    "pourquoi": "dit « gare » au-dessus du porche, on passe dessous",
    "size": {
-    "d": 0.9,
-    "h": 6.66,
-    "w": 8.0
+    "d": 0.313,
+    "h": 6.617,
+    "w": 7.16
    },
    "source": "mobilier-ville-2",
-   "triangles": 656
+   "triangles": 556
+  },
+  "station-arch-pier": {
+   "budget": 120,
+   "family": "mobilier",
+   "file": "ville-places.glb",
+   "pourquoi": "pile de l'arche, pleine: on la contourne",
+   "size": {
+    "d": 0.9,
+    "h": 6.66,
+    "w": 0.5
+   },
+   "source": "mobilier-ville-2",
+   "triangles": 50
   },
   "station-bench": {
    "bottom": 0.0,
@@ -9676,6 +9754,19 @@
     "pierre": 10,
     "vitre": 10
    }
+  },
+  "track-guard-grid": {
+   "budget": 120,
+   "family": "mobilier",
+   "file": "ville-places.glb",
+   "pourquoi": "la rame roule dessus, les piétons s'arrêtent",
+   "size": {
+    "d": 1.0,
+    "h": 0.055,
+    "w": 3.32
+   },
+   "source": "mobilier-ville-2",
+   "triangles": 30
   },
   "train-berth": {
    "bed": {
@@ -10410,6 +10501,41 @@
     "metal": 538
    }
   },
+  "tunnel-mark": {
+   "bottom": 0.0,
+   "budget": 60,
+   "family": "mobilier",
+   "file": "aubrune-mobilier.glb",
+   "pourquoi": "repère de cheminot à mi-chemin: bande de chaux et plaque d'émail fléchée vers la première niche",
+   "size": {
+    "d": 0.06,
+    "h": 1.4,
+    "w": 0.68
+   },
+   "source": "recoltables-aubrune",
+   "triangles": 40,
+   "trianglesParMateriau": {
+    "metal": 30,
+    "pierre": 10
+   }
+  },
+  "tunnel-mouth": {
+   "bottom": 0.0,
+   "budget": 140,
+   "family": "mobilier",
+   "file": "aubrune-mobilier.glb",
+   "pourquoi": "la sortie du tunnel vue du dedans: seuil de pierre claire et deux bornes blanchies à la chaux",
+   "size": {
+    "d": 0.34,
+    "h": 0.7,
+    "w": 3.62
+   },
+   "source": "recoltables-aubrune",
+   "triangles": 98,
+   "trianglesParMateriau": {
+    "pierre": 98
+   }
+  },
   "tunnel-niche": {
    "bottom": 0.0,
    "budget": 260,
@@ -10446,6 +10572,44 @@
     "braise": 22,
     "metal": 86,
     "pierre": 138
+   }
+  },
+  "tunnel-niche-stairs": {
+   "bottom": 0.0,
+   "budget": 300,
+   "family": "mobilier",
+   "file": "aubrune-mobilier.glb",
+   "pourquoi": "la deuxième niche: l'arc de pierre autour de la porte de l'escalier de service, plaque aux trois marches, lampe au jambage, barre du verrou en travers",
+   "size": {
+    "d": 0.48,
+    "h": 2.04,
+    "w": 1.84
+   },
+   "source": "recoltables-aubrune",
+   "triangles": 268,
+   "trianglesParMateriau": {
+    "braise": 22,
+    "metal": 150,
+    "pierre": 96
+   }
+  },
+  "tunnel-niche-stairs-open": {
+   "bottom": 0.0,
+   "budget": 300,
+   "family": "mobilier",
+   "file": "aubrune-mobilier.glb",
+   "pourquoi": "la deuxième niche une fois le verrou tiré: la barre debout contre la paroi, les crochets vides",
+   "size": {
+    "d": 0.495,
+    "h": 2.04,
+    "w": 2.055
+   },
+   "source": "recoltables-aubrune",
+   "triangles": 268,
+   "trianglesParMateriau": {
+    "braise": 22,
+    "metal": 150,
+    "pierre": 96
    }
   },
   "tunnel-portal": {

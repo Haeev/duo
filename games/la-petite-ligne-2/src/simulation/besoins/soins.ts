@@ -24,13 +24,20 @@ export function relieveNeed(
 
 /**
  * Réveil après une nuit au lit (cahier 4.4): sommeil au niveau du lit, faim et hygiène en baisse,
- * endurance pleine.
+ * endurance pleine. `nightPaid`: faim et hygiène de cette nuit déjà retirées.
  */
-export function wakeUp(sim: SimContext, player: PlayerIndex, wakeAt: number): void {
+export function wakeUp(
+  sim: SimContext,
+  player: PlayerIndex,
+  wakeAt: number,
+  nightPaid = false,
+): void {
   const needs = sim.world.players[player].needs;
   needs.sleep = Math.max(needs.sleep, clampGauge(wakeAt));
-  needs.hunger = clampGauge(needs.hunger - RULES.needs.nightHungerLoss);
-  needs.hygiene = clampGauge(needs.hygiene - RULES.needs.nightHygieneLoss);
+  if (!nightPaid) {
+    needs.hunger = clampGauge(needs.hunger - RULES.needs.nightHungerLoss);
+    needs.hygiene = clampGauge(needs.hygiene - RULES.needs.nightHygieneLoss);
+  }
   restStamina(sim, player);
 }
 

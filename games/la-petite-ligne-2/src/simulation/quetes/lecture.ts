@@ -4,13 +4,22 @@
  */
 import type { Content, PlaceContent } from '../../donnees/charger';
 import type { PlayerIndex } from '../../donnees/schemas/communs';
-import type { ChapterEndDef, QuestLineDef, StepEffect } from '../../donnees/schemas/quete';
+import type {
+  ChapterEndDef,
+  QuestLineDef,
+  QuestStepDef,
+  StepEffect,
+} from '../../donnees/schemas/quete';
+import type { SceneDef } from '../../donnees/schemas/scene';
 import type { CalendarEventDef, Season } from '../../donnees/schemas/temps';
 import type { ReadonlyWorld } from '../../etat/monde';
 import { agreeFor } from '../dialogues/accords';
 import { doorstepOf } from '../habitants/planning';
 import { indoorsOf } from '../habitants/rentrer';
-import { doorChain } from '../lieux/traversee';
+import { closedWays, doorChain } from '../lieux/traversee';
+import { eventsOn } from '../monde/agenda';
+import { eventDayKey, minutesSinceDawn } from '../monde/calendrier';
+import { recall } from '../regles/memoire';
 import { formatEuros } from '../sac/argent';
 import { evaluateStepAll } from './conditions';
 import { choiceOf, decisionState } from './decisions';
@@ -130,6 +139,20 @@ function hourText(minutes: number): string {
   return m === 0 ? h : `${h}${nbsp}${String(m).padStart(2, '0')}`;
 }
 
+/** L'objectif de l'étape là où elle en est (`objectives`), avant remplacement de ses mots. */
+function currentObjective(world: ReadonlyWorld, content: Content, step: QuestStepDef): string {
+  const context = { world, content, actor: null };
+  return step.objectives?.find((o) => evaluateStepAll(context, o.when))?.text ?? step.objective;
+}
+
+/**
+ * Ce que dit une étape finie: son `doneText`, sinon l'objectif de départ. Jamais une ligne
+ * d'`objectives`: elle parle de ce qui reste à faire, et sa condition reste vraie après coup.
+ */
+function doneTextOf(step: QuestStepDef & { readonly doneText?: string }): string {
+  return step.doneText ?? step.objective;
+}
+
 /** Texte d'un objectif pour ce joueur: accordé, ses mots remplacés (`OBJECTIVE_TOKENS`). */
 export function objectiveText(
   world: ReadonlyWorld,
@@ -172,24 +195,85 @@ const SEASON_OF: Readonly<Record<Season, string>> = {
 const RESTING_TEXT =
   '{nom}\u00a0: c’est fini pour cette fois. La suite reprend à la prochaine, le {jour} {saison}.';
 
-/**
- * La fête qu'attend cette suite, un jour où elle n'a pas lieu; `null`: suite ordinaire, ou fête en
- * cours. Lu dans les données: une suite qu'ouvre un événement daté (`requires`, `event_is`) ne se
- * joue que ce jour-là, et ses habitants n'en parlent plus le lendemain.
- */
-function restingFeast(
-  world: ReadonlyWorld,
-  content: Content,
-  line: QuestLineDef,
-  place: string,
-): CalendarEventDef | null {
+/** L'événement daté qui ouvre cette suite (`requires`, `event_is`), `null`: suite ordinaire. */
+function feastOf(content: Content, line: QuestLineDef, place: string): CalendarEventDef | null {
   for (const c of line.requires) {
     if (c.type !== 'event_is' || c.when !== 'begun') continue;
-    if (evaluateStepAll({ world, content, actor: null }, [c])) continue;
     const event = content.time.events[place]?.find((e) => c.events.includes(e.id));
     if (event?.when.type === 'date') return event;
   }
   return null;
+}
+
+/**
+ * La fête se tient-elle à cette heure, dans son lieu à elle ? Le duo peut lire son carnet d'un
+ * autre lieu, où `event_is` ne la verrait pas et où son fait du jour ne s'écrit pas.
+ */
+function feastIsOn(
+  world: ReadonlyWorld,
+  content: Content,
+  event: CalendarEventDef,
+  place: string,
+): boolean {
+  const { day } = world.common;
+  const { from, to } = event.hours;
+  const now = minutesSinceDawn(content, world.minutes);
+  if (from !== to && now >= minutesSinceDawn(content, to)) return false;
+  if (recall(world, eventDayKey(place, event.id))?.v === day) return true;
+  return (
+    now >= minutesSinceDawn(content, from) &&
+    eventsOn({ world, content }, place, day).some((e) => e.id === event.id)
+  );
+}
+
+/** La scène qu'attend cette étape peut encore se jouer aujourd'hui (son `time_is` n'est pas passé). */
+function sceneStillToday(world: ReadonlyWorld, content: Content, scene: SceneDef): boolean {
+  const now = minutesSinceDawn(content, world.minutes);
+  return (scene.trigger?.when ?? []).every(
+    (c) => c.type !== 'time_is' || now < minutesSinceDawn(content, c.to),
+  );
+}
+
+type FeastSteps =
+  | { readonly kind: 'ordinary' }
+  /** Rien à faire avant la prochaine fête. */
+  | { readonly kind: 'resting'; readonly event: CalendarEventDef }
+  | { readonly kind: 'open'; readonly steps: readonly QuestStepDef[] };
+
+/**
+ * Ce qu'une suite de fête demande en ce moment. Elle ne se joue que le jour dit; le vote attend la
+ * scène d'ouverture du jour (règle des fêtes), qui se rejoue chaque année et a son heure limite:
+ * tant qu'elle n'est pas vue, le carnet donne ce rendez-vous à la place du vote.
+ */
+function feastSteps(
+  world: ReadonlyWorld,
+  content: Content,
+  line: QuestLineDef,
+  place: string,
+): FeastSteps {
+  const event = feastOf(content, line, place);
+  if (event === null) return { kind: 'ordinary' };
+  if (!feastIsOn(world, content, event, place)) return { kind: 'resting', event };
+  const scenes = content.places[place]?.scenes ?? {};
+  const awaited = (step: QuestStepDef): SceneDef | undefined => {
+    const c = step.done.find((x) => x.type === 'scene_seen');
+    return c?.type === 'scene_seen' ? scenes[c.scene] : undefined;
+  };
+  const opening = line.chapters[0]?.steps[0];
+  const scene = opening === undefined ? undefined : awaited(opening);
+  const seen = scene === undefined || sceneSeenOn(world, place, scene.id) === world.common.day;
+  const steps = activeSteps(line, world.progress.quests[line.id]?.passed ?? []).filter((step) => {
+    const mine = awaited(step);
+    if (step.decision !== undefined && !seen) return false;
+    return mine === undefined || sceneStillToday(world, content, mine);
+  });
+  const again =
+    !seen &&
+    opening !== undefined &&
+    !steps.includes(opening) &&
+    sceneStillToday(world, content, scene);
+  const list = again ? [opening, ...steps] : steps;
+  return list.length === 0 ? { kind: 'resting', event } : { kind: 'open', steps: list };
 }
 
 function restingText(event: CalendarEventDef): string {
@@ -213,7 +297,9 @@ export function journal(
     const { line, place } = found;
     const passed = state.passed ?? [];
     const checklist = checklistOf(world, content, line, passed);
-    const feast = state.done ? null : restingFeast(world, content, line, place);
+    const feast = state.done
+      ? ({ kind: 'ordinary' } as const)
+      : feastSteps(world, content, line, place);
     out.push({
       quest,
       place,
@@ -223,17 +309,23 @@ export function journal(
       chapter: state.done ? null : (currentChapter(line, passed)?.title ?? null),
       steps: state.done
         ? []
-        : feast !== null
-          ? [{ id: state.step, objective: restingText(feast), together: false }]
-          : activeSteps(line, passed).map((s) => ({
+        : feast.kind === 'resting'
+          ? [{ id: state.step, objective: restingText(feast.event), together: false }]
+          : (feast.kind === 'open' ? feast.steps : activeSteps(line, passed)).map((s) => ({
               id: s.id,
-              objective: objectiveText(world, content, player, s.objective, place),
+              objective: objectiveText(
+                world,
+                content,
+                player,
+                currentObjective(world, content, s),
+                place,
+              ),
               together: s.together,
             })),
       passed: passed.length,
       total: line.chapters.reduce((n, c) => n + c.steps.length, 0),
       tracked: tracked === quest,
-      ...(feast === null ? {} : { resting: true as const }),
+      ...(feast.kind === 'resting' ? { resting: true as const } : {}),
       ...(line.saga === undefined ? {} : { saga: line.saga }),
       ...(checklist === null ? {} : { checklist }),
     });
@@ -259,7 +351,7 @@ export function stepText(
   const def = found?.line.chapters.flatMap((c) => c.steps).find((s) => s.id === step);
   return found === null || def === undefined
     ? null
-    : objectiveText(world, content, player, def.objective, found.place);
+    : objectiveText(world, content, player, doneTextOf(def), found.place);
 }
 
 /** Scènes vues, à relire au carnet. */
@@ -283,6 +375,8 @@ export interface GlanceTarget {
   readonly target:
     | { readonly kind: 'point'; readonly id: string; readonly x: number; readonly y: number }
     | { readonly kind: 'villager'; readonly id: string; readonly x: number; readonly y: number };
+  /** Où est vraiment le but, sans passer par une porte: ce que montre une carte. */
+  readonly goal: { readonly x: number; readonly y: number };
 }
 
 /**
@@ -300,28 +394,43 @@ export function glanceTarget(
   const found = findQuest(content, quest);
   if (state === undefined || state.done || found === null) return null;
   if (found.place !== world.common.place) return null;
-  if (restingFeast(world, content, found.line, found.place) !== null) return null;
+  const feast = feastSteps(world, content, found.line, found.place);
+  if (feast.kind === 'resting') return null;
   const place = content.places[found.place];
   if (place === undefined) return null;
-  for (const step of activeSteps(found.line, state.passed ?? [])) {
+  const steps = feast.kind === 'open' ? feast.steps : activeSteps(found.line, state.passed ?? []);
+  for (const step of steps) {
     const t = step.target;
     if (t === null) continue;
     const head = {
       quest,
       step: step.id,
-      objective: objectiveText(world, content, player, step.objective, found.place),
+      objective: objectiveText(
+        world,
+        content,
+        player,
+        currentObjective(world, content, step),
+        found.place,
+      ),
     };
     // Le but est dans une autre pièce (un commerçant derrière son comptoir): le repère mène à la
     // porte à prendre, pas à travers les murs.
     const me = world.players[player].body;
     const via = (x: number, y: number): { x: number; y: number } => {
-      const hop = doorChain(place, me.x, me.y, x, y)?.[0];
+      // Par une porte qui s'ouvre; à défaut, devant celle qui est fermée.
+      const shut = closedWays({ world, content }, place);
+      const hop = (doorChain(place, me.x, me.y, x, y, shut) ??
+        doorChain(place, me.x, me.y, x, y))?.[0];
       return hop === undefined ? { x, y } : { x: hop.fromX, y: hop.fromY };
     };
     if ('point' in t) {
       const point = place.map.points[t.point];
       if (point !== undefined)
-        return { ...head, target: { kind: 'point', id: t.point, ...via(point.x, point.y) } };
+        return {
+          ...head,
+          target: { kind: 'point', id: t.point, ...via(point.x, point.y) },
+          goal: { x: point.x, y: point.y },
+        };
     } else {
       const state = world.places[found.place]?.villagers[t.villager];
       // Rentré chez lui (la nuit): le repère montre sa porte, pas le corps rangé hors de la carte.
@@ -333,7 +442,11 @@ export function glanceTarget(
       const step = home === null ? null : doorstepOf(place, home);
       const body = step ?? state?.body;
       if (body !== undefined)
-        return { ...head, target: { kind: 'villager', id: t.villager, ...via(body.x, body.y) } };
+        return {
+          ...head,
+          target: { kind: 'villager', id: t.villager, ...via(body.x, body.y) },
+          goal: { x: body.x, y: body.y },
+        };
     }
   }
   return null;
@@ -393,8 +506,11 @@ export function decisionReminders(
     const place = found === null ? undefined : content.places[found.place];
     if (found === null || place === undefined) continue;
     // La fête est passée: l'habitant n'écoute plus ce choix avant la prochaine.
-    if (restingFeast(world, content, found.line, found.place) !== null) continue;
-    for (const step of activeSteps(found.line, progress.passed ?? [])) {
+    const feast = feastSteps(world, content, found.line, found.place);
+    if (feast.kind === 'resting') continue;
+    const steps =
+      feast.kind === 'open' ? feast.steps : activeSteps(found.line, progress.passed ?? []);
+    for (const step of steps) {
       const decision = step.decision?.id;
       if (decision === undefined) continue;
       const state = decisionState(world, decision);

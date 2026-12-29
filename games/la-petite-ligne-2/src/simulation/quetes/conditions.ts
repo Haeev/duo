@@ -7,7 +7,8 @@ import type { StepCondition, StoryCondition } from '../../donnees/schemas/quete'
 import type { ReadonlyWorld } from '../../etat/monde';
 import { postureOf } from '../briques/postures';
 import { onceKey } from '../dialogues/conversation';
-import { countHeld, evaluate, type RuleContext } from '../regles/conditions';
+import { countAccepted } from '../regles/belle-qualite';
+import { evaluate, type RuleContext } from '../regles/conditions';
 import { sceneSeenOn } from './faits';
 import { STORY } from './reglages';
 
@@ -59,7 +60,7 @@ function evaluateStory(ctx: RuleContext, c: StoryCondition): boolean {
         ctx,
         (p) =>
           world.players[p].talk?.villager === c.villager &&
-          countHeld(world.players[p], c.item) >= c.count,
+          countAccepted(content, world.players[p], c.item) >= c.count,
       );
     case 'reach': {
       const point = place?.map.points[c.point];
@@ -92,8 +93,11 @@ function evaluateStory(ctx: RuleContext, c: StoryCondition): boolean {
       const holds = (p: PlayerIndex): boolean => postureOf(state, p)?.kind === c.posture;
       return c.who === 'both' ? holds(0) && holds(1) : forActor(ctx, holds);
     }
-    case 'scene_seen':
-      return sceneSeenOn(world, placeId, c.scene) !== null;
+    case 'scene_seen': {
+      const day = sceneSeenOn(world, placeId, c.scene);
+      if (day === null || (c.today === true && day !== world.common.day)) return false;
+      return c.since === undefined || day >= (sceneSeenOn(world, placeId, c.since) ?? 0);
+    }
     case 'quest_step':
       return questStepPassed(world, c.quest, c.step);
   }

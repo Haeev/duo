@@ -827,23 +827,40 @@
         },
         {
           "id": "commande-jardin",
-          "objective": "Pour la commande: six radis du potager et quatre œufs, à porter à Firmin sur le quai.",
+          "objective": "À Firmin, en une ou deux fois: quatre œufs, et quatre radis. Sans radis au bout de deux jours, ou hors saison: quatre pommes d'Odette.",
+          "objectives": [
+            {
+              "when": [
+                {
+                  "type": "remembered",
+                  "key": "aubrune.acte2.legumes-donnes"
+                }
+              ],
+              "text": "Pour la commande, à Firmin: il ne reste que quatre œufs. Les légumes sont cochés."
+            },
+            {
+              "when": [
+                {
+                  "type": "remembered",
+                  "key": "aubrune.acte2.oeufs-donnes"
+                }
+              ],
+              "text": "Pour la commande, à Firmin: les œufs sont cochés, il reste quatre radis. Hors saison, ou au bout de deux jours: quatre pommes d'Odette."
+            }
+          ],
+          "doneText": "La commande du jardin est livrée à Firmin.",
           "target": {
             "villager": "firmin"
           },
           "after": [],
           "done": [
             {
-              "type": "deliver",
-              "item": "radis",
-              "count": 6,
-              "villager": "firmin"
+              "type": "remembered",
+              "key": "aubrune.acte2.legumes-donnes"
             },
             {
-              "type": "deliver",
-              "item": "oeuf",
-              "count": 4,
-              "villager": "firmin"
+              "type": "remembered",
+              "key": "aubrune.acte2.oeufs-donnes"
             }
           ],
           "together": false,

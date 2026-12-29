@@ -22,6 +22,7 @@ import { tram } from '../tramway/porte';
 import type { RamePose } from '../tramway/rames';
 import { eventsOn } from './agenda';
 import { TRAINS, type TrainSettings } from './reglages-trains';
+import { calledMoment, calledTrain, gameMinutesAt, mergeMoments } from './trains-appeles';
 
 type RailTrack = NonNullable<MapDef['rails']>[number];
 
@@ -240,7 +241,8 @@ function lead(vehicle: TrainDef['consist'][number]): number {
 
 /**
  * Pose le train d'un événement à l'heure `minutes` dans `out`. Faux s'il n'est pas là (hors de
- * son horaire) ou si sa voie ou son point d'arrêt manque à la carte.
+ * son horaire) ou si sa voie ou son point d'arrêt manque à la carte. `at`: où il en est, s'il ne
+ * suit pas son horaire (rame appelée par une scène).
  */
 export function poseTrain(
   place: PlaceContent,
@@ -248,13 +250,14 @@ export function poseTrain(
   minutes: number,
   out: TrainPose,
   settings: TrainSettings = TRAINS,
+  at?: TrainMoment | null,
 ): boolean {
   const train = event.train;
   if (train === undefined) return false;
   const track = trackOf(place, train.track);
   const point = place.map.points[train.stop.point];
   if (track === null || point === undefined) return false;
-  const now = trainMoment(event, train, minutes, moment);
+  const now = at === undefined ? trainMoment(event, train, minutes, moment) : at;
   if (now === null) return false;
   // Sens de marche à l'arrivée (+1: vers la fin de la voie), puis au départ.
   const arriving: 1 | -1 = train.comesFrom === 'start' ? 1 : -1;
@@ -314,7 +317,7 @@ export function trainPoses(
   const place = look.content.places[placeId];
   if (place === undefined) return 0;
   let count = 0;
-  for (const event of events) {
+  const add = (event: CalendarEventDef, at?: TrainMoment | null): void => {
     const out = (pool[count] ??= {
       event: '',
       phase: 'stopped',
@@ -325,7 +328,19 @@ export function trainPoses(
       reachTo: 0,
       vehicles: [],
     });
-    if (poseTrain(place, event, minutes, out)) count++;
+    if (poseTrain(place, event, minutes, out, TRAINS, at)) count++;
+  };
+  const called = calledTrain(look, placeId);
+  for (const event of events) if (event.id !== called?.event) add(event);
+  if (called !== null) {
+    const event = look.content.time.events[placeId]?.find((e) => e.id === called.event);
+    if (event?.train !== undefined) {
+      const calendar = events.includes(event)
+        ? trainMoment(event, event.train, minutes, { phase: 'stopped', run: 0 })
+        : null;
+      const summoned = calledMoment(called, event.train, gameMinutesAt(look, minutes));
+      add(event, mergeMoments(calendar, summoned));
+    }
   }
   return count;
 }
@@ -335,6 +350,8 @@ interface Seen {
   world: Look['world'] | null;
   minutes: number;
   day: number;
+  /** Rame appelée par une scène, telle qu'au calcul: elle change au milieu d'un pas. */
+  called: string;
   count: number;
   /** Trains des événements, puis rames du tramway (chacun son tableau réutilisé). */
   readonly pool: TrainPose[];
@@ -352,6 +369,7 @@ function current(look: Look, place: PlaceContent): Seen {
       world: null,
       minutes: Number.NaN,
       day: 0,
+      called: '',
       count: 0,
       pool: [],
       trains: [],
@@ -361,7 +379,15 @@ function current(look: Look, place: PlaceContent): Seen {
     seen.set(place, memo);
   }
   const { world } = look;
-  if (memo.world !== world || memo.minutes !== world.minutes || memo.day !== world.common.day) {
+  const train = calledTrain(look, place.def.id);
+  const called = train === null ? '' : `${train.event} ${String(train.from)} ${String(train.to)}`;
+  if (
+    memo.world !== world ||
+    memo.minutes !== world.minutes ||
+    memo.day !== world.common.day ||
+    memo.called !== called
+  ) {
+    memo.called = called;
     memo.world = world;
     memo.minutes = world.minutes;
     memo.day = world.common.day;
@@ -485,6 +511,12 @@ export function touchesTrain(
 export function minutesToTrain(look: Look, placeId: string, track: string): number {
   const minutes = look.world.minutes;
   let soonest = Number.POSITIVE_INFINITY;
+  const called = calledTrain(look, placeId);
+  if (called !== null) {
+    // Appelée par une scène: la voie est à elle jusqu'à son départ.
+    const train = look.content.time.events[placeId]?.find((e) => e.id === called.event)?.train;
+    if (train?.track === track) return 0;
+  }
   for (const event of trainEvents(look, placeId, look.world.common.day)) {
     const train = event.train;
     if (train?.track !== track) continue;

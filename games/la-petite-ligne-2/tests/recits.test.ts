@@ -1,14 +1,19 @@
 // C43 de l'audit du 28 décembre 2026 (cahier 4.10, CA-32): une conversation d'histoire entendue par
 // un seul joueur se relit chez l'autre au carnet, comme les scènes; rien n'est imposé aux deux.
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { createStoryReader } from '../src/interface/carnet/recits';
+import { announceStory, stepLine } from '../src/interface/etape-franchie';
 import { createNotebook } from '../src/interface/carnet';
 import { azertyLabel } from '../src/interface/index';
 import type { PlayerIndex } from '../src/donnees/schemas/communs';
 import type { DialogueDef } from '../src/donnees/schemas/dialogue';
 import { heardKey, onceKey, startTalk } from '../src/simulation/dialogues/conversation';
+import type { Intent } from '../src/simulation/noyau/entrees';
 import type { Sim } from '../src/simulation/noyau/pas';
+import { deliveryKey } from '../src/simulation/quetes/faits';
 import { missedBy, toldLines, toldStories, type ToldLine } from '../src/simulation/quetes/recits';
 import { remember } from '../src/simulation/regles/memoire';
+import { giveItem } from '../src/simulation/sac/actions';
 import { AUBRUNE, afterStory, aubruneContent, placeOf } from './aides-fetes';
 import { installDom } from './aides-dom';
 import { act, contextOf, wait } from './aides-l3';
@@ -52,6 +57,7 @@ function confidence(player: PlayerIndex): Sim {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 describe('C43: ce qui a été raconté se relit au carnet', () => {
@@ -86,7 +92,13 @@ describe('C43: ce qui a été raconté se relit au carnet', () => {
         .quests[quest]?.chapters.flatMap((c) => c.steps)
         .flatMap((s) => s.done.flatMap((c) => (c.type === 'talked' ? [c.dialogue] : [])));
       const told = toldStories(sim.world, content, quest).map((s) => s.id);
-      expect(talks?.length).toBeGreaterThan(5);
+      // L'acte 1 en attendait six par `talked`. Trois donnaient quelque chose (la soupe, les graines,
+      // les poules): fermées après leur choix, elles ne se rejouaient plus et bloquaient l'étape (C46).
+      // Ces étapes attendent maintenant le fait écrit avec le don. Restent les trois qui ne donnent
+      // rien; sans aucun fait « entendu », les trois autres manquent donc à la relecture.
+      if (quest === 'le-train-de-5h12')
+        expect(talks).toEqual(['firmin-lettre', 'odette-pension', 'firmin-matin']);
+      else expect(talks?.length).toBeGreaterThan(5);
       for (const id of talks ?? []) expect(told).toContain(id);
     }
   });
@@ -155,6 +167,7 @@ describe('C43: ce qui a été raconté se relit au carnet', () => {
       'basile-coupe',
       'basile-cuisine',
       'colette-repas',
+      'colette-repas-attente',
       'mado-bras',
       'mado-forge',
       'marthe-oeuf',
@@ -175,6 +188,106 @@ describe('C43: ce qui a été raconté se relit au carnet', () => {
       expect(lines).toContain('quarante ans');
       expect(lines).not.toContain('Alors je sonne midi');
     }
+  });
+
+  it('le panier de Margot se relit tel qu’il a été donné, le jour même comme le lendemain', () => {
+    const sim = afterStory(content, []);
+    remember(contextOf(sim), 'entendu.aubrune.margot-panier.j0', 1, 0);
+    const read = (): string => {
+      const story = toldStories(sim.world, content, 'le-concours-de-la-soupe').find(
+        (s) => s.id === 'margot-panier',
+      );
+      if (story === undefined) throw new Error('récit absent');
+      return texts(toldLines(sim.world, content, 1, story)).join(' ');
+    };
+    remember(contextOf(sim), 'aubrune.concours.panier.j0', true, 0);
+    const today = read();
+    expect(today).toContain('Le panier du concours');
+    expect(today).not.toContain('Un second panier');
+    sim.world.common.day += 1;
+    expect(read()).toBe(today);
+  });
+
+  it('livraison ouverte par les deux: le récit ne prétend pas que chacun a tout entendu', () => {
+    const sim = afterStory(content, []);
+    for (const p of [0, 1] as const)
+      remember(contextOf(sim), `entendu.aubrune.marthe-oeuf.j${String(p)}`, 1, p);
+    const story = toldStories(sim.world, content, 'la-minute-d-ecart').find(
+      (s) => s.id === 'marthe-oeuf',
+    );
+    expect(story?.heard).toEqual([false, false]);
+  });
+
+  it('l’un demande, l’autre remet l’œuf: le récit est à celui qui l’a remis (CR03)', () => {
+    for (const giver of [0, 1] as const) {
+      const asker: PlayerIndex = giver === 0 ? 1 : 0;
+      const sim = afterStory(content, []);
+      const quest = sim.world.progress.quests['la-minute-d-ecart'];
+      const step = placeOf(content)
+        .quests['la-minute-d-ecart']?.chapters.flatMap((c) => c.steps)
+        .find((s) => s.done.some((c) => c.type === 'deliver' && c.villager === 'marthe'));
+      const wanted = step?.done.find((c) => c.type === 'deliver');
+      if (quest?.passed === undefined || step === undefined || wanted === undefined)
+        throw new Error('étape');
+      quest.done = false;
+      quest.passed = quest.passed.filter((s) => s !== step.id);
+      for (const e of step.onStart)
+        if (e.type === 'remember') remember(contextOf(sim), e.key, e.value, 'duo');
+      const dialogue = placeOf(content).dialogues.find((d) => d.id === 'marthe-oeuf');
+      const open = (player: PlayerIndex): void => {
+        expect(startTalk(contextOf(sim), player, 'marthe', dialogue)).toBe(true);
+        wait(sim, 0.4);
+        act(sim, player, { type: 'talk_close' });
+        wait(sim, 0.4);
+      };
+      const told = () =>
+        toldStories(sim.world, content, 'la-minute-d-ecart').find((s) => s.id === 'marthe-oeuf');
+      open(asker);
+      expect(quest.passed).not.toContain(step.id);
+      expect(giveItem(contextOf(sim), giver, wanted.item, wanted.count)).toBe(wanted.count);
+      open(giver);
+      expect(quest.passed).toContain(step.id);
+      expect(told()?.heard).toEqual([giver === 0, giver === 1]);
+      const line = stepLine(sim.world, content, asker, {
+        type: 'quest_step_done',
+        quest: 'la-minute-d-ecart',
+        step: step.id,
+        by: giver,
+      });
+      expect(line?.text).toContain('À relire au carnet');
+    }
+  });
+
+  it('une demande dite pareil aux deux est entendue par les deux, même si un seul livre (CN01)', () => {
+    const cases = [
+      ['le-train-de-5h12', 'abattre', 'basile-bois', [true, true]],
+      ['la-guerre-de-la-soupe', 'truite', 'colette-truite', [true, true]],
+      ['la-guerre-de-la-soupe', 'truite', 'colette-truite-merci', [false, true]],
+    ] as const;
+    const sim = afterStory(content, []);
+    for (const [quest, step, dialogue, heard] of cases) {
+      for (const p of [0, 1] as const)
+        if (heard[p]) remember(contextOf(sim), `entendu.aubrune.${dialogue}.j${String(p)}`, 1, p);
+      remember(contextOf(sim), deliveryKey(quest, step), true, 1);
+      const story = toldStories(sim.world, content, quest).find((s) => s.id === dialogue);
+      expect(story?.heard, dialogue).toEqual(heard);
+    }
+    const line = (quest: string, step: string): string =>
+      stepLine(sim.world, content, 0, { type: 'quest_step_done', quest, step, by: 1 })?.text ?? '';
+    expect(line('le-train-de-5h12', 'abattre')).toMatch(/^Étape franchie/);
+    expect(line('le-train-de-5h12', 'abattre')).not.toContain('À relire');
+    expect(line('la-guerre-de-la-soupe', 'truite')).toContain('À relire');
+  });
+
+  it('l’œuf remis ensemble: chacun l’a entendu (CN04)', () => {
+    const sim = afterStory(content, []);
+    for (const p of [0, 1] as const)
+      remember(contextOf(sim), `entendu.aubrune.marthe-oeuf.j${String(p)}`, 1, p);
+    remember(contextOf(sim), deliveryKey('la-minute-d-ecart', 'marthe-oeuf'), true, 'duo');
+    const story = toldStories(sim.world, content, 'la-minute-d-ecart').find(
+      (s) => s.id === 'marthe-oeuf',
+    );
+    expect(story?.heard).toEqual([true, true]);
   });
 
   it('au retour d’une fête, le vote relu est celui de la première année', () => {
@@ -250,12 +363,66 @@ describe('C43: ce qui a été raconté se relit au carnet', () => {
     }
   });
 
+  it('plusieurs conversations manquées: D ouvre celle qu’on vient d’annoncer, puis les autres', () => {
+    installDom();
+    const sim = afterStory(content, []);
+    const quest = 'la-minute-d-ecart';
+    for (const id of ['firmin-occupation', 'honorine-confidence', 'firmin-farce'])
+      remember(contextOf(sim), `entendu.aubrune.${id}.j0`, 1, 0);
+    let clock = 0;
+    const sent: Intent[] = [];
+    const reader = createStoryReader(
+      { invalidate: () => undefined, goto: () => undefined, keyLabel: azertyLabel },
+      content,
+      (intent) => sent.push(intent),
+      () => clock,
+    );
+    const missed = (): number => reader.counts(sim.world, 1, quest).missed;
+    /** Le récit ouvert, lu `ms`; rend son identifiant, puis revient aux quêtes. */
+    const open = (ms: number): string => {
+      reader.open(sim.world, 1, quest);
+      const page = reader.render(sim.world, 1, '').right?.[0];
+      clock += ms;
+      reader.signature(sim.world);
+      reader.key('KeyA', sim.world);
+      return page?.dataset.page ?? '';
+    };
+    expect(missed()).toBe(3);
+    const told = stepLine(sim.world, content, 1, {
+      type: 'quest_step_done',
+      quest,
+      step: 'confidence',
+      by: 0,
+    });
+    expect(told?.text).toContain('À relire');
+    const missedStory = told?.stories[0] ?? null;
+    if (missedStory === null) throw new Error('récit à relire');
+    announceStory(missedStory);
+    // À peine ouvert, il n'est pas compté comme relu.
+    expect(open(200)).toBe('talk:honorine-confidence');
+    expect(missed()).toBe(3);
+    expect(open(3000)).toBe('talk:honorine-confidence');
+    expect(missed()).toBe(2);
+    expect(open(3000)).toBe('talk:firmin-occupation');
+    expect(open(3000)).toBe('talk:firmin-farce');
+    expect(missed()).toBe(0);
+    // Chacun part une fois vers l'hôte, dans l'ordre où il a été lu.
+    expect(sent).toEqual(
+      ['honorine-confidence', 'firmin-occupation', 'firmin-farce'].map((dialogue) => ({
+        type: 'story_read',
+        place: AUBRUNE,
+        dialogue,
+      })),
+    );
+  });
+
   it('au carnet de l’autre joueur: compté comme manqué, ouvert par D, refermé par Q', async () => {
     const sim = confidence(0);
     if (sim.world.common.story) sim.world.common.story.tracked = [null, 'la-minute-d-ecart'];
     const page = installDom();
     const root = page.body as unknown as HTMLElement;
-    const book = createNotebook(root, content, () => undefined, azertyLabel, 0, {
+    const sent: Intent[] = [];
+    const book = createNotebook(root, content, (intent) => sent.push(intent), azertyLabel, 0, {
       follow: { get: () => 'la-minute-d-ecart', set: () => undefined },
     });
     const shown = (): string => page.body.textContent;
@@ -268,6 +435,10 @@ describe('C43: ce qui a été raconté se relit au carnet', () => {
     expect(shown()).toContain('1 conversation entendue sans toi');
     expect(shown()).toContain('relire');
     expect(book.key('KeyD', false, 1000)).toBe(true);
+    // Le temps de la lire: ouverte puis quittée aussitôt, elle resterait comptée.
+    const later = performance.now() + 5000;
+    vi.spyOn(performance, 'now').mockReturnValue(later);
+    book.frame(sim.world, 1);
     // La conversation manquée est choisie d'office, avec qui l'a entendue.
     expect(shown()).toContain('Déjà raconté');
     expect(shown()).toContain('Entendu par Ada');
@@ -276,6 +447,7 @@ describe('C43: ce qui a été raconté se relit au carnet', () => {
     expect(shown()).not.toContain('Et il est parti derrière. À pied, sur la voie.');
     book.key('KeyA', false, 1200);
     expect(shown()).not.toContain('Déjà raconté');
+    expect(sent).toEqual([{ type: 'story_read', place: AUBRUNE, dialogue: 'honorine-confidence' }]);
     // Relue, elle n'est plus comptée.
     expect(shown()).not.toContain('sans toi');
     // A et E restent les touches d'onglet, même pendant la relecture.
@@ -293,5 +465,50 @@ describe('C43: ce qui a été raconté se relit au carnet', () => {
     mine.open(0, 'quests');
     expect(shown()).toContain('Relire');
     expect(shown()).not.toContain('sans toi');
+  });
+
+  it('l’onglet Quêtes s’ouvre sur la suite annoncée, jusqu’à ce qu’elle soit relue (CM01)', async () => {
+    const sim = afterStory(content, []);
+    const page = installDom();
+    const root = page.body as unknown as HTMLElement;
+    const followed = 'la-guerre-de-la-soupe';
+    for (const id of [followed, 'la-minute-d-ecart']) {
+      const quest = sim.world.progress.quests[id];
+      if (quest?.passed === undefined) throw new Error(id);
+      quest.done = false;
+      quest.passed = quest.passed.slice(0, -1);
+    }
+    const book = createNotebook(root, content, () => undefined, azertyLabel, 0, {
+      follow: { get: () => followed, set: () => undefined },
+    });
+    const title = (): string => page.body.querySelector('.detail--quete')?.textContent ?? '';
+    const titleOf = (id: string): string => placeOf(content).quests[id]?.title ?? '?';
+    book.frame(sim.world, 1);
+    book.open(0, 'quests');
+    await vi.dynamicImportSettled();
+    book.frame(sim.world, 1);
+    expect(title()).toContain(titleOf(followed));
+    book.close();
+
+    remember(contextOf(sim), 'entendu.aubrune.honorine-confidence.j0', 1, 0);
+    const told = toldStories(sim.world, content, 'la-minute-d-ecart').find(
+      (s) => s.id === 'honorine-confidence',
+    );
+    if (told === undefined) throw new Error('récit');
+    announceStory(told);
+    book.open(0, 'quests');
+    book.frame(sim.world, 1);
+    expect(title()).toContain(titleOf('la-minute-d-ecart'));
+    // D ouvre le récit annoncé; relu, on revient à sa suite, et la prochaine fois à la suivie.
+    book.key('KeyD', false, 1000);
+    expect(page.body.querySelector('.recit-page')?.dataset.page).toBe('talk:honorine-confidence');
+    vi.spyOn(performance, 'now').mockReturnValue(performance.now() + 5000);
+    book.frame(sim.world, 1);
+    book.key('KeyA', false, 7000);
+    expect(title()).toContain(titleOf('la-minute-d-ecart'));
+    book.close();
+    book.open(0, 'quests');
+    book.frame(sim.world, 1);
+    expect(title()).toContain(titleOf(followed));
   });
 });

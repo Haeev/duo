@@ -81,7 +81,7 @@ import {
   buildingsByTile,
   type GroundField,
   placeGroundField,
-  placeSigns,
+  signsOf,
   kindAt,
   surfaceAt,
 } from './terrain-rendu';
@@ -223,6 +223,11 @@ export interface PlaceLife {
   readonly houses: ReadonlyMap<string, TradingHouse>;
 }
 
+/** Marge (m) du disque de la vue pour ce qui se construit d'un bloc: le coin d’un volume haut dépasse un peu du disque. */
+const SEEN_MARGIN = 1.5;
+
+const NONE: ReadonlySet<string> = new Set();
+
 const QUIET: PlaceLife = { crowd: false, houses: new Map() };
 
 const NO_LIGHTS: PlaceLights = { lamps: [], windows: [] };
@@ -286,11 +291,14 @@ export class TiledPlace {
   private queue: number[] = [];
   /**
    * Amorces: une boîte de taille nulle par famille de matériau que le dehors ajoute (volumes
-   * instanciés, façades peintes, foule), en scène pendant `prepare`. Leur programme se compile
-   * ainsi pendant le trajet ou au chargement dans une pièce, une famille par image, et non au
-   * premier pas dehors. Elles ne couvrent aucun point.
+   * instanciés, façades peintes, foule, volumes effacés), en scène pendant `prepare` et tant que
+   * le noir tient (`dark`). Leur programme se compile ainsi pendant le trajet, dans une pièce ou à
+   * l'ouverture de la partie, une famille par image, et non au premier pas dehors. Elles ne
+   * couvrent aucun point.
    */
   private readonly primers = new Group();
+  /** L'image est au noir (`Cut`): les amorces restent en scène. */
+  dark = false;
   /** Tuiles construites d'avance (`prepare`), cachées jusqu'à la prochaine image dehors. */
   private readonly prepared = new Set<number>();
   /** Ce qui a fini d'être préparé (`prepare`): rien à recalculer tant que rien n'a changé. */
@@ -330,6 +338,8 @@ export class TiledPlace {
   /** Bâtiments livrés, par identifiant: leur éclairage se fond vers ce que dit la vie du bourg. */
   private readonly lit = new Map<string, LitBuilding>();
   private litOnce = false;
+  /** Part allumée de chaque commerce tenu en ville, en fondu (`lightBuildings`). */
+  private readonly houseShares = new Map<string, number>();
   private readonly probe = { x: 0, y: 0, z: 0 };
   private buildMs = 0;
   private maxStepMs = 0;
@@ -430,20 +440,10 @@ export class TiledPlace {
           tile,
           list.filter((shape) => shape.doorSide !== null && shape.landmark !== 'quai'),
         );
-    // Tout ce qui se dresse sur ses tuiles, modèles livrés compris; un quai est du relief.
-    this.ring = new TileRing(
-      map,
-      settings.ring,
-      new Map(
-        [...buildings].map(([tile, list]) => [
-          tile,
-          list.map(({ rect, wallHeight, roof }) => ({
-            ...rect,
-            height: wallHeight + (roof?.ridge ?? 0),
-          })),
-        ]),
-      ),
-    );
+    // Tout ce qui se dresse sur ses tuiles: les volumes provisoires, puis les modèles livrés, plus
+    // hauts parfois que le volume qu'ils remplacent (un clocher); un quai est du relief.
+    const standing = [...buildings];
+    const heights = new Map<string, number>();
     const models = new Map<number, ModeledBuilding[]>();
     const sheets = delivered === null ? null : gameLightSheets(delivered.place);
     if (ink !== null && delivered !== null)
@@ -455,6 +455,7 @@ export class TiledPlace {
             kept.push(shape);
             continue;
           }
+          heights.set(shape.id, model.height);
           const { rect } = shape;
           const tileModels = models.get(tile) ?? [];
           // Éteint tant que rien ne l'éclaire; l'étage commence au-dessus du rez-de-chaussée
@@ -509,6 +510,23 @@ export class TiledPlace {
         }
         buildings.set(tile, kept);
       }
+    this.ring = new TileRing(
+      map,
+      settings.ring,
+      new Map(
+        standing.map(([tile, list]) => [
+          tile,
+          list.map(({ id, rect, wallHeight, roof, walls, roofBoxes }) => ({
+            ...rect,
+            height: Math.max(
+              wallHeight + (roof?.ridge ?? 0),
+              heights.get(id) ?? 0,
+              ...[...walls, ...(roofBoxes ?? [])].map((box) => box.base + box.h),
+            ),
+          })),
+        ]),
+      ),
+    );
     for (const list of buildings.values())
       for (const b of list) this.provisionalWindows.push(...b.windows);
     const lamp = INK_SETTINGS.lights;
@@ -590,7 +608,7 @@ export class TiledPlace {
         // Façades peintes (ADR 0027): un programme et un atlas de plus, seulement si le lieu a
         // des immeubles de ville.
         ...(ink !== null && Object.values(map.buildings ?? {}).some((b) => b.form !== undefined)
-          ? { facade: t.track(ink.facadeMaterial(placeSigns(map, life.houses))) }
+          ? { facade: t.track(ink.facadeMaterial(signsOf(map, life.houses))) }
           : {}),
       },
       shapes: {
@@ -617,8 +635,19 @@ export class TiledPlace {
     this.primers.visible = false;
     this.root.add(this.primers);
     this.addPrimer(this.kit.materials.instanced, 'instances', true);
+    // Un volume effacé (arbre, maison, meuble) est transparent: pour Three.js, un autre programme.
+    const fadedCopy = <T extends Material>(source: T): T => {
+      const copy = t.track(source.clone());
+      copy.transparent = true;
+      copy.depthWrite = false;
+      return copy;
+    };
+    this.addPrimer(fadedCopy(ground), 'volumes-effaces', false);
     const { facade } = this.kit.materials;
-    if (facade !== undefined) this.addPrimer(facade, 'facades', false);
+    if (facade !== undefined) {
+      this.addPrimer(facade, 'facades', false);
+      this.addPrimer(fadedCopy(facade), 'facades-effacees', false);
+    }
     if (ink !== null && life.crowd)
       this.addPrimer(t.track(ink.material({ variant: 'crowd' })), 'foule', true, false);
     this.far = this.buildFar();
@@ -1046,13 +1075,23 @@ export class TiledPlace {
    * Éclaire les bâtiments livrés selon `targets` (`eclairage.ts`; absent de la table: éteint):
    * vitres et rectangles de lumière se fondent en `fadeSeconds`, d'un coup à la première image.
    */
-  lightBuildings(targets: ReadonlyMap<string, BuildingLight>, dt: number): void {
+  lightBuildings(
+    targets: ReadonlyMap<string, BuildingLight>,
+    dt: number,
+    open: ReadonlySet<string> = NONE,
+  ): void {
     const step = this.litOnce
       ? dt / Math.max(0.01, INK_SETTINGS.buildingLights.fadeSeconds)
       : Number.POSITIVE_INFINITY;
     this.litOnce = true;
     const toward = (from: number, to: number): number =>
       to > from ? Math.min(to, from + step) : Math.max(to, from - step);
+    // Commerces tenus en ville: vitrines, enseigne et lanternes suivent la même part, en fondu.
+    for (const [id, { slot }] of this.life.houses) {
+      const share = toward(this.houseShares.get(id) ?? 0, open.has(id) ? 1 : 0);
+      this.houseShares.set(id, share);
+      if (slot >= 0) this.ink?.houses.setComponent(slot, share);
+    }
     for (const [id, entry] of this.lit) {
       const goal = entry.dark ? DARK : (targets.get(id) ?? DARK);
       const { inner } = entry;
@@ -1185,14 +1224,9 @@ export class TiledPlace {
     if (view !== undefined) view.inner.y = share;
   }
 
-  /**
-   * Part éclairée du rez-de-chaussée d'un bâtiment (lanterne de sa porte) à cette minute: un
-   * commerce tenu en ville suit les heures de sa fiche, comme ses vitrines; inconnu: 1.
-   */
-  buildingShare(id: string, minutes: number): number {
-    const house = this.life.houses.get(id);
-    if (house !== undefined) return minutes >= house.from && minutes < house.to ? 1 : 0;
-    return this.lit.get(id)?.inner.y ?? 1;
+  /** Part éclairée du rez-de-chaussée d'un bâtiment (lanterne de sa porte); inconnu: 1. */
+  buildingShare(id: string): number {
+    return this.houseShares.get(id) ?? this.lit.get(id)?.inner.y ?? 1;
   }
 
   /** La pièce affichée n'a aucune fenêtre: le jour n'y entre pas. */
@@ -1272,7 +1306,8 @@ export class TiledPlace {
 
   /**
    * Une image: position du joueur local (m), rayon de vue, part de nuit (0 à 1), personnages à
-   * garder visibles et direction vers la caméra.
+   * garder visibles et direction vers la caméra. Vrai si l'image a servi à construire: l'appelant
+   * garde alors ses autres travaux pour la suivante.
    */
   update(
     dt: number,
@@ -1282,9 +1317,10 @@ export class TiledPlace {
     night: number,
     subjects: readonly Vec3[],
     toCamera: Vec3,
-  ): void {
-    this.primers.visible = false;
+  ): boolean {
+    this.primers.visible = this.dark;
     this.readyFor = null;
+    this.ring.tilt(toCamera);
     const change = this.ring.update(x, y, viewRadius);
     for (const tile of change.unload) this.unload(tile);
     if (this.pathSeen !== vegetationRevision()) {
@@ -1297,10 +1333,22 @@ export class TiledPlace {
       this.pending.set(tile, buildTile(this.kit, tile));
       this.queue.push(tile);
     }
-    if (this.queue.length > 1)
-      this.queue.sort((a, b) => this.ring.distance(a, x, y) - this.ring.distance(b, x, y));
-    this.build((tile) => this.ring.distance(tile, x, y) <= viewRadius);
+    const busy = this.queue.length > 0;
+    this.buildMs = 0;
+    if (busy) {
+      // Ce que l'écran montre d'abord, d'un bloc (un trou sinon); le reste dans la limite de temps.
+      const seen = new Set(
+        this.queue.filter((tile) => this.ring.sees(tile, x, y, viewRadius + SEEN_MARGIN)),
+      );
+      const rank = (tile: number): number =>
+        (seen.has(tile) ? 0 : 1e6) + this.ring.distance(tile, x, y);
+      this.queue.sort((a, b) => rank(a) - rank(b));
+      this.build((tile) => seen.has(tile));
+    }
     if (this.farDirty) this.regroupFar();
+    // Le sol lointain bouche les trous des tuiles qui se construisent; toutes prêtes, elles couvrent
+    // plus que la vue, et lui n'est plus nulle part à l'écran.
+    if (this.far !== null) this.far.visible = this.queue.length > 0;
     for (const [tile, view] of this.views) {
       const cast = this.ring.distance(tile, x, y) <= viewRadius + this.settings.ring.shadowMargin;
       if (this.shadowed.get(tile) !== cast) {
@@ -1335,6 +1383,7 @@ export class TiledPlace {
       }
     }
     this.updateCrowns(dt, subjects, toCamera);
+    return busy;
   }
 
   /** `urgent`: une tuile déjà dans la vue passe la limite de temps (un trou à l'écran sinon). */

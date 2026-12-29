@@ -86,7 +86,7 @@
       "speaker": "nanou",
       "text": "Les Quais, c'est l'eau. Les Arcades, c'est l'argent. Les Hauteurs, c'est la radio. La Gare, c'est vous.",
       "emote": null,
-      "next": "fin"
+      "next": "dortoir"
     },
     "fin": {
       "kind": "line",
@@ -94,6 +94,13 @@
       "text": "Non, gardez votre euro. Gardez le plan aussi. Les gardes ne paient pas le premier plan.",
       "emote": "joy",
       "next": "note"
+    },
+    "dortoir": {
+      "kind": "line",
+      "speaker": "nanou",
+      "text": "Et pour la nuit: le dortoir des cheminots, 14 rue de la Lampisterie, c'est gratuit. On y ronfle à l'heure.",
+      "emote": null,
+      "next": "fin"
     },
     "note": {
       "kind": "effects",

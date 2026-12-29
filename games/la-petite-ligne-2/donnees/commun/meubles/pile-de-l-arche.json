@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "pile-de-l-arche",
+  "name": "Pile de l'arche",
+  "model": "station-arch-pier",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "pourquoi": "Une des deux piles qui portent l'arche du porche: elle est pleine, on la contourne.",
+  "series": "ville",
+  "bricks": [],
+  "placement": {
+    "family": "structure"
+  }
+}

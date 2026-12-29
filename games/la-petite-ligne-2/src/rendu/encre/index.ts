@@ -56,7 +56,7 @@ import {
   type WindowLight,
 } from './matiere';
 import type { PaintedSign } from '../lieu/terrain-rendu';
-import { createFacadeAtlas, facadeAtlasUniform } from '../lieu/atlas-facades';
+import { ATLAS_UNIFORM, createFacadeAtlas, litWindows } from '../lieu/atlas-facades';
 import type { RenderSnapshot } from './mesure';
 import { InkMeter } from './panneau-mesure';
 import { createMotes, type Motes } from './particules';
@@ -265,6 +265,8 @@ export class InkKit {
   private facadeSigns = '';
   /** Heure du jeu pour les cadrans peints (x: minutes depuis minuit), partagée par les façades. */
   private readonly clock = new Vector4();
+  /** Part allumée (0 à 1) des commerces tenus en ville, par rang (`TradingHouse.slot`). */
+  readonly houses = new Vector4();
   private readonly pass: InkPass;
   private readonly sun = new SunShadow();
   private readonly lamp = new LampShadow();
@@ -320,6 +322,7 @@ export class InkKit {
    * petit canevas (aperçu de l'éditeur) donne celle de la fenêtre pour tracer le trait du jeu.
    */
   strokeHeight: number | null = null;
+  private mustDraw = false;
   private software: boolean | null = null;
   /** Nom du processeur graphique, et plafond de l'échelle interne qui en découle (1: aucun). */
   private gpu = '';
@@ -452,7 +455,8 @@ export class InkKit {
       { variant: 'facade' },
       {
         uFacades: { value: this.facades },
-        uFacadeAtlas: { value: new Vector4(...facadeAtlasUniform()) },
+        uFacadeAtlas: { value: ATLAS_UNIFORM },
+        uHouses: { value: this.houses },
         uClock: { value: this.clock },
       },
     );
@@ -543,6 +547,16 @@ export class InkKit {
   /** La mise en route étalée des programmes est finie: tout ce qui est en scène se dessine. */
   warm(): boolean {
     return !this.stages.pending;
+  }
+
+  /**
+   * Une scène neuve arrive au noir: `warm` attend qu'elle ait été triée (il répondait pour la
+   * précédente), et l'image du chargement, longue, se dessine quand même: sinon l'ancienne
+   * resterait à l'écran en pleine lumière.
+   */
+  expectScene(): void {
+    this.stages.pending = true;
+    this.mustDraw = true;
   }
 
   /** Ambiance de la dernière image (mesure, tests). */
@@ -720,6 +734,7 @@ export class InkKit {
     }
     this.lastMinutes = frame.minutes;
     this.clock.x = frame.minutes;
+    ATLAS_UNIFORM.w = litWindows(frame.minutes);
     this.lastSheet = frame.sheet;
     this.lastIndoor = closed;
     // Rendu saturé: on laisse la main au reste du jeu (voir `INK_SETTINGS.breath`).
@@ -733,7 +748,7 @@ export class InkKit {
     if (this.software !== true || !s.resolution.softwareFixed) {
       if (this.scaler.sample(gap)) this.meter.log.noteScale(this.scaler.scale());
     }
-    if (frame.steady === true) this.toSkip = 0;
+    if (frame.steady === true || this.mustDraw) this.toSkip = 0;
     else if (slow && this.toSkip === 0 && !this.resting)
       this.toSkip = Math.min(s.breath.maxSkip, Math.floor(gap / s.breath.slowMs));
     if (this.toSkip > 0) {
@@ -742,6 +757,7 @@ export class InkKit {
       return;
     }
     this.resting = false;
+    this.mustDraw = false;
     u.uViewDir.value.set(frame.toCamera.x, frame.toCamera.y, frame.toCamera.z);
     // Plafond de départ sur un processeur graphique intégré (adaptative seulement): les paliers
     // de l'échelle s'appliquent à partir de lui.

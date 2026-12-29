@@ -3,6 +3,8 @@
  * Valeurs d'`interface.md` (sections 3, 5.2, 6) et de `references-de-ressenti.md` (section 3).
  */
 export interface UiTuning {
+  /** Attente d'un écran à la demande avant de la montrer (ms): plus courte, elle clignoterait. */
+  readonly awaitedSignMs: number;
   /** Repli de la barre d'outils après le dernier changement (ms). */
   readonly toolbarFoldMs: number;
   /** Durée du coup d'œil (ms). */
@@ -41,6 +43,24 @@ export interface UiTuning {
   /** Message court sous la bulle (refus) et avis en haut à droite (ms). */
   readonly refusalMs: number;
   readonly noticeMs: number;
+  /** Temps de lecture de la ligne « Étape franchie » (une phrase entière): `baseMs` plus la longueur. */
+  readonly stepLine: {
+    readonly baseMs: number;
+    readonly perCharMs: number;
+    readonly maxMs: number;
+    /** Lignes lues une par une; au-delà, une seule ligne les résume toutes. */
+    readonly maxLines: number;
+    /** Attente (ms) au-delà de laquelle deux lignes ou plus se résument aussi. */
+    readonly staleMs: number;
+    /** Suites nommées dans ce résumé, au plus. */
+    readonly maxNamed: number;
+  };
+  /** Coupure (ms) entre deux avis de la file: le second se voit arriver. */
+  readonly noticeGapMs: number;
+  /** Fréquence (ms) à laquelle la file regarde si son avis est caché par un écran. */
+  readonly noticeSeenMs: number;
+  /** Temps passé sur un récit du carnet pour qu'il compte comme relu (ms). */
+  readonly storyReadMs: number;
   /**
    * Réplique de comptoir dans l'écran de boutique: durée au moins `baseMs`, allongée de
    * `perCharMs` par caractère (une phrase de la fiche du commerce se lit en entier), `maxMs` au plus.
@@ -89,6 +109,7 @@ export interface UiTuning {
 }
 
 export const UI_TUNING: UiTuning = {
+  awaitedSignMs: 300,
   toolbarFoldMs: 3000,
   glanceMs: 3000,
   tierShowMs: 4000,
@@ -104,6 +125,10 @@ export const UI_TUNING: UiTuning = {
   worksiteFeel: { almostS: 5, littleS: 20, whileS: 60 },
   refusalMs: 1600,
   noticeMs: 4000,
+  stepLine: { baseMs: 2000, perCharMs: 60, maxMs: 9000, maxLines: 3, staleMs: 60_000, maxNamed: 3 },
+  noticeGapMs: 200,
+  noticeSeenMs: 200,
+  storyReadMs: 1500,
   shopSay: { baseMs: 1800, perCharMs: 55, maxMs: 7000 },
   reminderReadMs: 250,
   moneyFloatMs: 1200,

@@ -59,6 +59,8 @@ interface Member {
   readonly verdicts: (Verdict | null)[];
   /** Accord de son instrument au lancement de l'air: il règle ce que l'air rapporte. */
   tune: TuneState;
+  /** Son écran n'est pas encore prêt (`music_wait`): l'air l'attend. */
+  waiting: boolean;
 }
 
 interface Recital {
@@ -165,7 +167,7 @@ export function sitIn(
     };
     stage.recitals.push(recital);
   }
-  recital.members[player] = { scale: 1, voice: 'solo', verdicts: [], tune: 'just' };
+  recital.members[player] = { scale: 1, voice: 'solo', verdicts: [], tune: 'just', waiting: false };
   sim.emit({
     type: 'music_opened',
     player,
@@ -213,6 +215,10 @@ function go(
   }
   if (!isFound(sim.world, intent.air)) {
     refuse(sim, player, 'air-unknown', recital.target);
+    return;
+  }
+  if (recital.members.some((member) => member?.waiting === true)) {
+    refuse(sim, player, 'partner-loading', recital.target);
     return;
   }
   for (const p of [0, 1] as const) {
@@ -419,7 +425,10 @@ function onIntent(sim: SimContext, player: PlayerIndex, intent: Intent): void {
   if (intent.type === 'music_go') go(sim, player, intent);
   else if (intent.type === 'music_tune') tune(sim, player, intent);
   else if (intent.type === 'music_note') note(sim, player, intent);
-  else if (intent.type === 'music_leave') leave(sim, player);
+  else if (intent.type === 'music_wait') {
+    const member = recitalWith(sim.world, player)?.members[player] ?? null;
+    if (member !== null) member.waiting = intent.on;
+  } else if (intent.type === 'music_leave') leave(sim, player);
 }
 
 function step(sim: SimContext): void {

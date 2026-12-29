@@ -6,9 +6,11 @@
 import type { Brick } from '../../donnees/schemas/briques';
 import type { PlayerIndex } from '../../donnees/schemas/communs';
 import { wakeUp } from '../besoins/soins';
-import { canSkipNight, skipToMorning } from '../noyau/horloge';
+import { canSkipNight, EARLY_WAKE_KEY, skipToMorning } from '../noyau/horloge';
 import { findProp } from '../noyau/obstacles';
 import type { SimContext } from '../noyau/systemes';
+import { recall } from '../regles/memoire';
+import { alarmPending } from '../scenes/reveil';
 import { freeSeat, nearestFreeSeat, postureOf, settle } from './postures';
 import { heldInDeco } from './tenu';
 import type { BrickBehaviour } from './types';
@@ -59,8 +61,14 @@ export function sleepThroughNight(sim: SimContext): void {
   if (first === null) return;
   const second = wakeLevel(sim, 1);
   if (second === null) return;
-  // Sommeil du lit, faim et hygiène en baisse (cahier 4.4, lot L3).
-  wakeUp(sim, 0, first);
-  wakeUp(sim, 1, second);
+  // Un réveil se propose et personne n'a répondu: la nuit attend la réponse (brique `alarm`).
+  if (alarmPending(sim)) return;
+  // Sommeil du lit, faim et hygiène en baisse (cahier 4.4, lot L3). Une fois par nuit: qui se recouche
+  // après le réveil d'une scène de 5 h 12 ne paie pas la nuit deux fois.
+  const paid =
+    recall(sim.world, EARLY_WAKE_KEY)?.day === sim.world.common.day &&
+    sim.world.minutes < sim.content.settings.clock.dayStart;
+  wakeUp(sim, 0, first, paid);
+  wakeUp(sim, 1, second, paid);
   skipToMorning(sim);
 }

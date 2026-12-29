@@ -92,6 +92,8 @@ export interface Aim {
   readonly action: ActionId;
   /** Un seul verbe, à montrer avant l'appui. */
   readonly verb: string;
+  /** Seconde réponse, à la touche de validation (« Dormir sans réveil »); absente: une seule action. */
+  readonly second?: string;
   /** Clé de texte de ce qui manque; `null`: l'appui agit. */
   readonly refusal: string | null;
   /** Point visé (m), pour la bulle et le cap du personnage. */

@@ -101,7 +101,7 @@
         },
         {
           "id": "trappe",
-          "objective": "À deux dans la chambre: Basile lève le vieux plancher.",
+          "objective": "À deux dans la chambre, sous la fenêtre: Basile lève le vieux plancher.",
           "target": {
             "point": "hd"
           },
@@ -203,7 +203,7 @@
         },
         {
           "id": "pose-longue",
-          "objective": "Veille jusqu'à 5 h 12 à la barrière, avec Lucie et son appareil sur pied: la photo ne se fait que si vous y êtes à deux.",
+          "objective": "À 5 h 12, à la barrière, à deux, avec Lucie et son appareil. Veillez, ou couchez-vous à deux: le réveil sonnera à 5 h.",
           "target": {
             "point": "pn-s"
           },
@@ -353,9 +353,9 @@
           },
           "done": [
             {
-              "type": "need_at_least",
-              "need": "sleep",
-              "value": 95
+              "type": "days_since",
+              "key": "aubrune.acte3.nuit-du-train",
+              "atLeast": 1
             }
           ],
           "together": false,
@@ -779,6 +779,19 @@
         {
           "id": "repas",
           "objective": "La cuisine d'abord: {devis:maison-du-garde.cuisine} chez Basile, 4 planches, 4 pierres (vous avez {caisse}). Puis un pot-au-feu à deux pour Colette.",
+          "objectives": [
+            {
+              "when": [
+                {
+                  "type": "remembered",
+                  "key": "aubrune.maison-du-garde.cuisine",
+                  "equals": "restored"
+                }
+              ],
+              "text": "La cuisine est prête. Préparez-y un pot-au-feu à deux, et portez la marmite à Colette."
+            }
+          ],
+          "doneText": "La cuisine est refaite, et le pot-au-feu est chez Colette.",
           "target": {
             "villager": "colette"
           },
@@ -1037,7 +1050,7 @@
         },
         {
           "id": "belvedere",
-          "objective": "Tire le verrou de l'escalier de service et monte au belvédère de l'Éperon.",
+          "objective": "Prends l'escalier de la deuxième niche et monte au belvédère de l'Éperon.",
           "target": {
             "point": "bv"
           },
@@ -1252,7 +1265,7 @@
       "steps": [
         {
           "id": "veillee",
-          "objective": "Cette nuit, à 5 h 12, soyez debout au passage à niveau: une personne à la barrière, l'autre à la lanterne, au bout du quai.",
+          "objective": "À 5 h 12, une personne à la barrière, l'autre à la lanterne, au bout du quai. Veillez, ou couchez-vous à deux: le réveil sonnera à 5 h.",
           "target": {
             "point": "pn-s"
           },
@@ -1358,7 +1371,7 @@
         },
         {
           "id": "depart",
-          "objective": "Quand vous serez prêts: sur le quai, à deux, à 5 h 12. Le train s'arrête pour vous.",
+          "objective": "Quand vous voudrez: sur le quai, à deux, à 5 h 12, le train s'arrête pour vous. Ce soir-là, mets le réveil une fois au lit: il sonne à 5 h.",
           "target": {
             "point": "quai"
           },
@@ -1384,7 +1397,8 @@
               "value": "fait",
               "by": "duo"
             }
-          ]
+          ],
+          "alarm": "asked"
         }
       ]
     }

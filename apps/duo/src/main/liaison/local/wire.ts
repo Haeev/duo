@@ -1,7 +1,32 @@
 // Messages de la liaison provisoire, validés à l'arrivée (ADR 0003, point 10).
 // Ce format n'est pas celui de dev-reseau (ADR 0007): il disparaît à la fusion.
 import * as v from 'valibot';
+import { DuoDataMessageSchema } from '../../data/duo-data-wire';
 import { ProfileSchema } from '../../data/store';
+import type { EndReason, HostSession, StopReason } from '../session-machine';
+
+/**
+ * Raisons que Duo 0.4.0 ne connaît pas: il jetterait tout le message, donc le salon avec. Elles
+ * partent sous la raison publiée la plus proche, avec un champ facultatif qu'il ignore.
+ */
+const DETAILS = {
+  'disconnect-stop': { reason: 'stopped', detail: 'cut' },
+  'save-refused': { reason: 'load-failed', detail: 'save' },
+} as const;
+const DetailSchema = v.fallback(v.optional(v.picklist(['cut', 'save'])), undefined);
+
+function told(reason: EndReason): { readonly reason: EndReason; readonly detail?: 'cut' | 'save' } {
+  return reason === 'disconnect-stop' || reason === 'save-refused' ? DETAILS[reason] : { reason };
+}
+
+function understood<R extends string>(
+  reason: R,
+  detail: 'cut' | 'save' | undefined,
+): R | keyof typeof DETAILS {
+  if (reason === 'stopped' && detail === 'cut') return 'disconnect-stop';
+  if (reason === 'load-failed' && detail === 'save') return 'save-refused';
+  return reason;
+}
 
 const SeatsSchema = v.object({ host: v.boolean(), guest: v.boolean() });
 const TimeSchema = v.nullable(v.number());
@@ -11,6 +36,7 @@ const SalonGameSchema = v.object({
   version: v.pipe(v.string(), v.maxLength(32)),
   saveChoice: v.picklist(['continue', 'new']),
   save: v.nullable(v.object({ label: v.pipe(v.string(), v.maxLength(80)), writtenAt: v.number() })),
+  picked: v.fallback(v.optional(v.pipe(v.number(), v.safeInteger(), v.minValue(0))), undefined),
 });
 
 export const HostSessionSchema = v.object({
@@ -39,54 +65,83 @@ export const HostSessionSchema = v.object({
     }),
   ),
   lastEnd: v.nullable(
-    v.object({
-      matchId: v.pipe(v.string(), v.maxLength(64)),
-      game: SalonGameSchema,
-      reason: v.picklist([
-        'stopped',
-        'disconnect-stop',
-        'crash',
-        'load-failed',
-        'end',
-        'guest-gone',
-      ]),
-      by: v.nullable(v.picklist(['host', 'guest'])),
-      durationMs: v.pipe(v.number(), v.minValue(0)),
-      summary: v.nullable(
-        v.object({
-          outcome: v.nullable(v.picklist(['success', 'failure', 'draw', 'win-host', 'win-guest'])),
-          stats: v.pipe(
-            v.array(
-              v.object({
-                label: v.pipe(v.string(), v.maxLength(32)),
-                value: v.pipe(v.string(), v.maxLength(16)),
-              }),
+    v.pipe(
+      v.object({
+        matchId: v.pipe(v.string(), v.maxLength(64)),
+        game: SalonGameSchema,
+        reason: v.picklist(['stopped', 'crash', 'load-failed', 'end', 'guest-gone']),
+        detail: DetailSchema,
+        by: v.nullable(v.picklist(['host', 'guest'])),
+        durationMs: v.pipe(v.number(), v.minValue(0)),
+        summary: v.nullable(
+          v.object({
+            outcome: v.nullable(
+              v.picklist(['success', 'failure', 'draw', 'win-host', 'win-guest']),
             ),
-            v.maxLength(3),
-            v.readonly(),
-          ),
-          // Duo 0.4; objet non strict: une application plus ancienne retire ce champ sans erreur.
-          progress: v.optional(v.pipe(v.number(), v.minValue(0), v.maxValue(1))),
-        }),
-      ),
-    }),
+            stats: v.pipe(
+              v.array(
+                v.object({
+                  label: v.pipe(v.string(), v.maxLength(32)),
+                  value: v.pipe(v.string(), v.maxLength(16)),
+                }),
+              ),
+              v.maxLength(3),
+              v.readonly(),
+            ),
+            // Duo 0.4; objet non strict: une application plus ancienne retire ce champ sans erreur.
+            progress: v.optional(v.pipe(v.number(), v.minValue(0), v.maxValue(1))),
+          }),
+        ),
+      }),
+      v.transform(({ detail, ...end }) => ({ ...end, reason: understood(end.reason, detail) })),
+    ),
   ),
 });
+
+/** Ce qui part sur le réseau: lisible par tous les Duo publiés. */
+export function sessionToWire(session: HostSession): unknown {
+  const { lastEnd } = session;
+  return {
+    ...session,
+    lastEnd: lastEnd === null ? null : { ...lastEnd, ...told(lastEnd.reason) },
+  };
+}
 
 export const GuestIntentSchema = v.variant('type', [
   v.object({ type: v.literal('join') }),
   v.object({ type: v.literal('leave') }),
-  v.object({ type: v.literal('ready'), ready: v.boolean() }),
+  v.object({
+    type: v.literal('ready'),
+    ready: v.boolean(),
+    seen: v.optional(
+      v.object({
+        picked: v.pipe(v.number(), v.integer(), v.minValue(0)),
+        saveChoice: v.picklist(['continue', 'new']),
+        writtenAt: v.nullable(v.number()),
+      }),
+    ),
+  }),
   v.object({ type: v.literal('loaded') }),
   v.object({ type: v.literal('pause') }),
   v.object({ type: v.literal('resume') }),
-  v.object({
-    type: v.literal('stop'),
-    reason: v.picklist(['stopped', 'disconnect-stop', 'crash', 'load-failed', 'end']),
-  }),
+  v.pipe(
+    v.object({
+      type: v.literal('stop'),
+      reason: v.picklist(['stopped', 'crash', 'load-failed', 'end']),
+      detail: DetailSchema,
+    }),
+    v.transform(({ type, reason, detail }): { type: 'stop'; reason: StopReason } => ({
+      type,
+      reason: understood(reason, detail),
+    })),
+  ),
 ]);
 
 export type GuestIntent = v.InferOutput<typeof GuestIntentSchema>;
+
+export function intentToWire(intent: GuestIntent): unknown {
+  return intent.type === 'stop' ? { type: 'stop', ...told(intent.reason) } : intent;
+}
 
 export const WireSchema = v.variant('t', [
   v.object({
@@ -109,10 +164,20 @@ export const WireSchema = v.variant('t', [
     // Texte JSON produit par le SDK de l'émetteur, relayé sans être décodé (64 Kio au plus).
     data: v.pipe(v.string(), v.maxLength(65_536)),
   }),
+  v.object({ t: v.literal('save'), save: DuoDataMessageSchema }),
   v.object({ t: v.literal('bye') }),
 ]);
 
 export type WireMessage = v.InferOutput<typeof WireSchema>;
+
+/** Message prêt à partir. */
+export function encodeWire(message: WireMessage): string {
+  if (message.t === 'session')
+    return JSON.stringify({ t: 'session', session: sessionToWire(message.session) });
+  if (message.t === 'intent')
+    return JSON.stringify({ t: 'intent', intent: intentToWire(message.intent) });
+  return JSON.stringify(message);
+}
 
 /** Une ligne JSON par message; au-delà, la connexion est fermée. */
 export const MAX_LINE_BYTES = 1024 * 1024;

@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "coeur-de-jambage",
+  "name": "Jambage",
+  "model": "stair-door-core",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": null,
+  "pourquoi": "La pierre d'un côté de l'édicule de l'escalier: porte ouverte, seule la baie se passe. Caché dans l'édicule du modèle du verrou; quand il s'efface, il reste ce mur bas, de la taille de ce qui arrête.",
+  "bricks": [],
+  "placement": {
+    "family": "exterieur"
+  }
+}

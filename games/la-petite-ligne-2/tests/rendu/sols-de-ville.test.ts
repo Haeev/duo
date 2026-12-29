@@ -6,7 +6,7 @@ import { builtRunGeometry, hasPillar } from '../../src/rendu/lieu/files-construi
 import { RunLayout } from '../../src/rendu/lieu/files';
 import { RELIEF_SETTINGS, type ReliefProfile } from '../../src/rendu/lieu/reglages-relief';
 import { RUN_SORTS } from '../../src/rendu/lieu/reglages-files';
-import { landmarkShape } from '../../src/rendu/lieu/terrain-rendu';
+import { landmarkShape } from '../../src/rendu/lieu/immeubles-ville';
 import { boxesProfile } from '../../src/rendu/lieu/tuile';
 import type { GroundLook } from '../../src/rendu/lieu/reglages-tuiles';
 

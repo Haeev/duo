@@ -383,20 +383,19 @@ def _grille_compagnie(s: Atelier, ctx, g, ouvert):
 # Le test de calage (`tests/verrous-obstacles.test.ts`) veut le modèle centré sur son emprise (3 x 1 m)
 # et sorti de 25 cm au plus dans le sens du passage: l'édicule fait donc 1,5 m de profondeur (de -0,75
 # à +0,75), la façade à +0,25..+0,65 (EDI_DZ la décale de sa position locale), le dedans 0,8 m.
-EDI_Z = -1.2
-EDI_DZ = 0.45
-EDI_HAUT_AVANT, EDI_HAUT_ARRIERE = 2.47, 2.87
+EDI_Z = -0.8
+EDI_DZ = 0.3
+EDI_HAUT_AVANT, EDI_HAUT_ARRIERE = 2.47, 2.79
 EDI_PORTE_Z = 0.12
 
 
 def _edicule(s: Atelier, ctx):
-    """Édicule de pierre de la tête de l'escalier, sur toute la largeur de l'emprise (3 m): la
+    """Édicule de pierre devant la courette de l'escalier, sur toute la largeur de l'emprise (3 m): la
     façade (deux jambages de 0,95 m, linteau, plaque émaillée de l'escalier), deux murs latéraux et
-    un mur du fond jusqu'à 2 m en arrière (-z), un toit à une pente (haut côté fond, bas côté
-    façade: l'eau tombe devant, loin du talus du tunnel). Pas de sol modélisé: le sol du lieu est assez sombre
-    vu entre les barreaux, et le paquet des décors est plein. Pourquoi: la porte seule
-    sur le gravier se contournait à l'oeil (revue 7, N21); murée de trois côtés et couverte, la
-    porte est le seul passage et le cadenas garde un escalier qu'on ne voit pas."""
+    un mur du fond, le tout dans l'épaisseur de la case qui arrête (1 m), un toit à une pente (haut côté fond, bas côté
+    façade: l'eau tombe devant, loin du talus du tunnel). Pas de sol modélisé: celui du lieu. Pourquoi: la
+    porte seule sur le gravier se contournait à l'oeil (revue 7, N21); entre deux murs et couverte, elle
+    est le seul passage. Le fond s'ouvre sur la courette: entre les barreaux, on voit l'escalier."""
     pierre = ctx.tons("pierre_claire")
     # Façade: jambages et linteau (la porte, de 1,1 m, est entre les jambages).
     for sgn in (-1, 1):
@@ -409,7 +408,11 @@ def _edicule(s: Atelier, ctx):
     for sgn in (-1, 1):
         x0, x1 = sorted((sgn * 1.25, sgn * 1.5))
         prisme(s, "x", x0, x1, [(EDI_Z, 0.0), (-0.2, 0.0), (-0.2, EDI_HAUT_AVANT + pente * 0.4 - 0.01), (EDI_Z, EDI_HAUT_ARRIERE - 0.01)], "moellon", pierre[2 - (sgn > 0)])
-    boite(s, -1.25, 1.25, 0.0, EDI_HAUT_ARRIERE - 0.01, EDI_Z, EDI_Z + 0.2, "moellon", pierre[0], tremble=0.0, sans="x- x+")
+    # Le fond, percé d'une baie nue de 1,3 m dans l'axe de la porte: on passe vers la courette.
+    for sgn in (-1, 1):
+        x0, x1 = sorted((sgn * 0.65, sgn * 1.25))
+        boite(s, x0, x1, 0.0, EDI_HAUT_ARRIERE - 0.01, EDI_Z, EDI_Z + 0.2, "moellon", pierre[0], tremble=0.0)
+    boite(s, -0.65, 0.65, 2.1, EDI_HAUT_ARRIERE - 0.01, EDI_Z, EDI_Z + 0.2, "moellon", pierre[0], tremble=0.0, sans="x- x+")
     # Toit: tuiles, une pente, 10 cm de débord devant, dans la largeur de 3 m.
     tuile = ctx.tons("tuile")
 
@@ -423,32 +426,16 @@ def _edicule(s: Atelier, ctx):
         boite(s, -0.16 + k * 0.1, -0.06 + k * 0.1, 2.08, 2.12 + k * 0.04, 0.214, 0.222, "metal", ctx.un("noir"), tremble=0.0, sans="y- z-")
 
 
-def _marches(s: Atelier, ctx):
-    """Haut de l'escalier, vu par la baie (revue 8, N21): le sol de l'édicule est le puits de
-    l'escalier, une dalle très sombre, et trois marches de 1,1 m (la largeur de la porte) de plus
-    en plus sombres à mesure qu'elles descendent vers le mur du fond. Rien ne passe sous le sol du
-    lieu (le relief le cacherait): la descente se lit à la valeur des marches et au trait de leur nez."""
-    pierre = ctx.tons("pierre_claire")
-    boite(s, -1.24, 1.24, 0.0, 0.005, EDI_Z + 0.21, -0.21, "moellon", ton(pierre[1], 0.15), tremble=0.0, sans="y- x- x+ z- z+")
-    for k in range(3):
-        z1 = -0.21 - 0.26 * k
-        boite(s, -0.54, 0.54, 0.006, 0.014, z1 - 0.23, z1, "moellon", ton(pierre[0], 1.0 - 0.27 * k), tremble=0.0, sans="y- x- x+ z-")
-        # Nez de la marche (revue 8, N29): un liseré de pierre plus claire sur le bord qui donne sur
-        # la marche du dessous (-z), pour que chaque marche se détache de la suivante à la caméra du jeu.
-        boite(s, -0.54, 0.54, 0.014, 0.018, z1 - 0.23, z1 - 0.18, "moellon", ton(pierre[0], 1.3, vers=(1.0, 0.97, 0.9), part=0.35), tremble=0.0, sans="y- x- x+ z+")
-
-
 def _porte_escalier(s: Atelier, ctx, g, ouvert):
     """Tête de l'escalier de service du tunnel: l'édicule (voir `_edicule`, décalé de EDI_DZ vers +z pour tenir centré) et sa porte à barreaux
-    de 1,1 x 2 m, poussée à 12 cm de la façade pour que la chaîne et le cadenas, côté +z (celui où
-    l'on bute), se lisent de la caméra du jeu au lieu de rester au fond de l'embrasure."""
+    de 1,1 x 2 m, poussée à 12 cm de la façade. La chaîne et le cadenas sont derrière les barreaux,
+    côté -z (la courette): du belvédère, où l'on bute, on les voit sans les atteindre."""
     with s.groupe(at(0.0, 0.0, EDI_DZ)):
         fer = ctx.un("fer")
         laiton = ctx.un("laiton")
         _edicule(s, ctx)
-        _marches(s, ctx)
         z0 = EDI_PORTE_Z
-        zc = z0 + 0.04
+        zc = z0 - 0.05
         with s.groupe(at(0.0, 0.0, z0)):
             with _ouvre(s, -1, 0.547, ouvert, -1, 0.022):
                 _vantail_grille(s, ctx, -1, 1.085, 0.02, 1.98, 4, pointes=False, fer=fer)
@@ -456,12 +443,12 @@ def _porte_escalier(s: Atelier, ctx, g, ouvert):
             # Du piton du jambage droit au montant de la porte, par le cadenas.
             haut = _cadenas(s, 0.36, 1.12, zc, laiton, fer)
             _chaine(s, [(0.549, 1.3, zc), (0.45, 1.22, zc), haut], fer)
-            _chaine(s, [haut, (0.33, 1.22, zc), (0.309, 1.3, z0 + 0.012)], fer)
+            _chaine(s, [haut, (0.33, 1.22, zc), (0.309, 1.3, z0 - 0.012)], fer)
         else:
             # La chaîne pend au piton, le cadenas ouvert au bout.
             bas = 0.78
-            _chaine(s, [(0.549, 1.3, zc), (0.5, 1.05, zc), (0.47, bas + 0.08, zc)], fer)
-            _cadenas(s, 0.47, bas + 0.002, zc, laiton, fer, ouvert=True)
+            _chaine(s, [(0.549, 1.3, zc), (0.47, 1.05, zc), (0.42, bas + 0.08, zc)], fer)
+            _cadenas(s, 0.42, bas + 0.002, zc, laiton, fer, ouvert=True)
 
 
 # ---------------------------------------------------------------------- V11: le portillon du poste

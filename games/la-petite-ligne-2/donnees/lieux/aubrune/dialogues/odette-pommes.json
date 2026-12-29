@@ -27,7 +27,16 @@
       "condition": {
         "type": "item_in_bag",
         "item": "pomme-cuite",
-        "count": 1
+        "count": 2
+      }
+    },
+    {
+      "type": "not",
+      "condition": {
+        "type": "days_since",
+        "key": "aubrune.premier-train.pommes-recues",
+        "of": "actor",
+        "atMost": 1
       }
     }
   ],
@@ -55,6 +64,13 @@
           "type": "give_item",
           "item": "pomme",
           "count": 2
+        },
+        {
+          "type": "remember",
+          "key": "aubrune.premier-train.pommes-recues",
+          "value": true,
+          "by": "actor",
+          "of": "actor"
         }
       ],
       "next": "a1",

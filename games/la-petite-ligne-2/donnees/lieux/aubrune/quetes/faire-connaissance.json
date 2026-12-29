@@ -1,0 +1,1142 @@
+{
+  "schema": 1,
+  "id": "faire-connaissance",
+  "kind": "side",
+  "title": "Faire connaissance",
+  "giver": "jeanne",
+  "requires": [
+    {
+      "type": "quest_step",
+      "quest": "le-train-de-5h12",
+      "step": "pompe"
+    },
+    {
+      "type": "not",
+      "condition": {
+        "type": "remembered",
+        "key": "aubrune.acte1.fini"
+      }
+    }
+  ],
+  "chapters": [
+    {
+      "id": "les-voisins",
+      "title": "Les voisins",
+      "checklist": [
+        {
+          "text": "Jeanne, sur la place",
+          "done": [
+            {
+              "type": "remembered",
+              "key": "aubrune.voisins.jeanne",
+              "equals": "fait"
+            }
+          ]
+        },
+        {
+          "text": "Achille, au fournil",
+          "done": [
+            {
+              "type": "remembered",
+              "key": "aubrune.voisins.achille",
+              "equals": "fait"
+            }
+          ]
+        },
+        {
+          "text": "Mado, à la forge, à deux",
+          "done": [
+            {
+              "type": "remembered",
+              "key": "aubrune.voisins.soufflet",
+              "equals": "fait"
+            }
+          ]
+        },
+        {
+          "text": "Solange, à la mercerie",
+          "done": [
+            {
+              "type": "remembered",
+              "key": "aubrune.voisins.pose",
+              "equals": "fait"
+            }
+          ]
+        },
+        {
+          "text": "Ambroise, Grand-Route",
+          "done": [
+            {
+              "type": "remembered",
+              "key": "aubrune.voisins.ambroise",
+              "equals": "fait"
+            }
+          ]
+        },
+        {
+          "text": "Marthe, sur le parvis",
+          "done": [
+            {
+              "type": "remembered",
+              "key": "aubrune.voisins.marthe",
+              "equals": "fait"
+            }
+          ]
+        },
+        {
+          "text": "Honorine, Grand-Route, à deux",
+          "done": [
+            {
+              "type": "remembered",
+              "key": "aubrune.voisins.recolle",
+              "equals": "fait"
+            }
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "id": "jeanne",
+          "objective": "Jeanne parie que vous ne connaîtrez personne au bourg. Apporte-lui une coquille de la grève du gué, au bout du chemin sous la maison.",
+          "target": {
+            "villager": "jeanne"
+          },
+          "after": [],
+          "done": [
+            {
+              "type": "remembered",
+              "key": "aubrune.voisins.jeanne-remis"
+            }
+          ],
+          "together": false,
+          "onStart": [
+            {
+              "type": "remember",
+              "key": "aubrune.voisins.jeanne",
+              "value": "ouvert",
+              "by": "duo"
+            }
+          ],
+          "onDone": [
+            {
+              "type": "remember",
+              "key": "aubrune.voisins.jeanne",
+              "value": "fait",
+              "by": "duo"
+            },
+            {
+              "type": "change_bond",
+              "villager": "jeanne",
+              "points": 10,
+              "to": "duo"
+            }
+          ]
+        },
+        {
+          "id": "achille",
+          "objective": "Achille rallume son four au bois flotté: porte-lui un morceau au fournil. La rivière en laisse sur la grève et en aval.",
+          "objectives": [
+            {
+              "when": [
+                {
+                  "type": "remembered",
+                  "key": "aubrune.acte2.lecon",
+                  "equals": "fait"
+                },
+                {
+                  "type": "not",
+                  "condition": {
+                    "type": "remembered",
+                    "key": "aubrune.acte2.fosse",
+                    "equals": "fait"
+                  }
+                },
+                {
+                  "type": "time_is",
+                  "from": 420,
+                  "to": 1080
+                }
+              ],
+              "text": "Achille rallume son four au bois flotté: porte-lui un morceau. Il pêche à la fosse, sur l'Île."
+            }
+          ],
+          "doneText": "Achille a son bois flotté: le four brûle bleu.",
+          "target": {
+            "villager": "achille"
+          },
+          "after": [],
+          "done": [
+            {
+              "type": "remembered",
+              "key": "aubrune.voisins.achille-remis"
+            }
+          ],
+          "together": false,
+          "onStart": [
+            {
+              "type": "remember",
+              "key": "aubrune.voisins.achille",
+              "value": "ouvert",
+              "by": "duo"
+            }
+          ],
+          "onDone": [
+            {
+              "type": "remember",
+              "key": "aubrune.voisins.achille",
+              "value": "fait",
+              "by": "duo"
+            },
+            {
+              "type": "change_bond",
+              "villager": "achille",
+              "points": 10,
+              "to": "duo"
+            }
+          ]
+        },
+        {
+          "id": "mado",
+          "objective": "Le soufflet de Mado a deux poignées: allez la voir à la forge, à deux.",
+          "target": {
+            "villager": "mado"
+          },
+          "after": [],
+          "done": [
+            {
+              "type": "remembered",
+              "key": "aubrune.voisins.mado-dit"
+            }
+          ],
+          "together": false,
+          "onStart": [
+            {
+              "type": "remember",
+              "key": "aubrune.voisins.mado",
+              "value": "ouvert",
+              "by": "duo"
+            }
+          ],
+          "onDone": [
+            {
+              "type": "remember",
+              "key": "aubrune.voisins.mado",
+              "value": "fait",
+              "by": "duo"
+            }
+          ]
+        },
+        {
+          "id": "soufflet",
+          "objective": "Une poignée chacun: tenez-vous à deux devant le foyer de Mado, dans la forge.",
+          "target": {
+            "point": "mado-foyer"
+          },
+          "after": ["mado"],
+          "done": [
+            {
+              "type": "reach",
+              "point": "mado-foyer",
+              "radius": 3,
+              "who": "both"
+            }
+          ],
+          "together": false,
+          "onStart": [
+            {
+              "type": "remember",
+              "key": "aubrune.voisins.soufflet",
+              "value": "ouvert",
+              "by": "duo"
+            }
+          ],
+          "onDone": [
+            {
+              "type": "remember",
+              "key": "aubrune.voisins.soufflet",
+              "value": "fait",
+              "by": "duo"
+            },
+            {
+              "type": "change_bond",
+              "villager": "mado",
+              "points": 10,
+              "to": "duo"
+            }
+          ]
+        },
+        {
+          "id": "solange",
+          "objective": "Solange cherche deux silhouettes pour sa vitrine: passe à la mercerie.",
+          "target": {
+            "villager": "solange"
+          },
+          "after": [],
+          "done": [
+            {
+              "type": "remembered",
+              "key": "aubrune.voisins.solange-dit"
+            }
+          ],
+          "together": false,
+          "onStart": [
+            {
+              "type": "remember",
+              "key": "aubrune.voisins.solange",
+              "value": "ouvert",
+              "by": "duo"
+            }
+          ],
+          "onDone": [
+            {
+              "type": "remember",
+              "key": "aubrune.voisins.solange",
+              "value": "fait",
+              "by": "duo"
+            }
+          ]
+        },
+        {
+          "id": "pose",
+          "objective": "Tenez la pose pour Solange: asseyez-vous à deux au banc de la place.",
+          "target": {
+            "point": "siege-banc-place"
+          },
+          "after": ["solange"],
+          "done": [
+            {
+              "type": "reach",
+              "point": "siege-banc-place",
+              "radius": 3,
+              "who": "both"
+            },
+            {
+              "type": "posture",
+              "posture": "sit",
+              "who": "both"
+            }
+          ],
+          "together": false,
+          "onStart": [
+            {
+              "type": "remember",
+              "key": "aubrune.voisins.pose",
+              "value": "ouvert",
+              "by": "duo"
+            }
+          ],
+          "onDone": [
+            {
+              "type": "remember",
+              "key": "aubrune.voisins.pose",
+              "value": "fait",
+              "by": "duo"
+            },
+            {
+              "type": "change_bond",
+              "villager": "solange",
+              "points": 10,
+              "to": "duo"
+            }
+          ]
+        },
+        {
+          "id": "ambroise",
+          "objective": "À Ambroise, au bout de la Grand-Route, il manque un contrepoids: trouve-lui un galet veiné sur la grève du gué.",
+          "target": {
+            "villager": "ambroise"
+          },
+          "after": [],
+          "done": [
+            {
+              "type": "remembered",
+              "key": "aubrune.voisins.ambroise-remis"
+            }
+          ],
+          "together": false,
+          "onStart": [
+            {
+              "type": "remember",
+              "key": "aubrune.voisins.ambroise",
+              "value": "ouvert",
+              "by": "duo"
+            }
+          ],
+          "onDone": [
+            {
+              "type": "remember",
+              "key": "aubrune.voisins.ambroise",
+              "value": "fait",
+              "by": "duo"
+            },
+            {
+              "type": "change_bond",
+              "villager": "ambroise",
+              "points": 10,
+              "to": "duo"
+            }
+          ]
+        },
+        {
+          "id": "marthe",
+          "objective": "Marthe a cassé un bol au lavoir et ne le dira pas: rapporte-lui un tesson de faïence, sur le parvis.",
+          "target": {
+            "villager": "marthe"
+          },
+          "after": [],
+          "done": [
+            {
+              "type": "remembered",
+              "key": "aubrune.voisins.marthe-remis"
+            }
+          ],
+          "together": false,
+          "onStart": [
+            {
+              "type": "remember",
+              "key": "aubrune.voisins.marthe",
+              "value": "ouvert",
+              "by": "duo"
+            }
+          ],
+          "onDone": [
+            {
+              "type": "remember",
+              "key": "aubrune.voisins.marthe",
+              "value": "fait",
+              "by": "duo"
+            },
+            {
+              "type": "change_bond",
+              "villager": "marthe",
+              "points": 10,
+              "to": "duo"
+            }
+          ]
+        },
+        {
+          "id": "honorine",
+          "objective": "Honorine a une histoire pour vous, Grand-Route. Une moitié pour toi, l'autre pour ta moitié: allez-y chacun.",
+          "target": {
+            "villager": "honorine"
+          },
+          "after": [],
+          "done": [
+            {
+              "type": "remembered",
+              "key": "aubrune.voisins.honorine-debut"
+            },
+            {
+              "type": "remembered",
+              "key": "aubrune.voisins.honorine-suite"
+            }
+          ],
+          "together": false,
+          "onStart": [
+            {
+              "type": "remember",
+              "key": "aubrune.voisins.honorine",
+              "value": "ouvert",
+              "by": "duo"
+            }
+          ],
+          "onDone": [
+            {
+              "type": "remember",
+              "key": "aubrune.voisins.honorine",
+              "value": "fait",
+              "by": "duo"
+            }
+          ]
+        },
+        {
+          "id": "banc",
+          "objective": "L'histoire d'Honorine est en deux morceaux: asseyez-vous à deux au banc de la berge, et recollez-la à voix haute.",
+          "target": {
+            "point": "siege-banc-berge"
+          },
+          "after": ["honorine"],
+          "done": [
+            {
+              "type": "reach",
+              "point": "siege-banc-berge",
+              "radius": 3,
+              "who": "both"
+            },
+            {
+              "type": "posture",
+              "posture": "sit",
+              "who": "both"
+            }
+          ],
+          "together": false,
+          "onStart": [
+            {
+              "type": "remember",
+              "key": "aubrune.voisins.banc",
+              "value": "ouvert",
+              "by": "duo"
+            }
+          ],
+          "onDone": [
+            {
+              "type": "remember",
+              "key": "aubrune.voisins.banc",
+              "value": "fait",
+              "by": "duo"
+            }
+          ]
+        },
+        {
+          "id": "recolle",
+          "objective": "Raconte à Honorine l'histoire recollée.",
+          "target": {
+            "villager": "honorine"
+          },
+          "after": ["banc"],
+          "done": [
+            {
+              "type": "remembered",
+              "key": "aubrune.voisins.recolle-dit"
+            }
+          ],
+          "together": false,
+          "onStart": [
+            {
+              "type": "remember",
+              "key": "aubrune.voisins.recolle",
+              "value": "ouvert",
+              "by": "duo"
+            }
+          ],
+          "onDone": [
+            {
+              "type": "remember",
+              "key": "aubrune.voisins.recolle",
+              "value": "fait",
+              "by": "duo"
+            },
+            {
+              "type": "change_bond",
+              "villager": "honorine",
+              "points": 10,
+              "to": "duo"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "le-bruit",
+      "title": "Le bruit du bourg",
+      "steps": [
+        {
+          "id": "bruit-demain",
+          "objective": "Le bourg te connaît. Jeanne prépare un second pari pour demain, une fois votre nuit à la pension passée.",
+          "target": {
+            "point": "pension-lit-a"
+          },
+          "after": [],
+          "done": [
+            {
+              "type": "quest_step",
+              "quest": "le-train-de-5h12",
+              "step": "nuit-pension"
+            }
+          ],
+          "together": false,
+          "onStart": [
+            {
+              "type": "remember",
+              "key": "aubrune.bruit.demain",
+              "value": "ouvert",
+              "by": "duo"
+            }
+          ],
+          "onDone": [
+            {
+              "type": "remember",
+              "key": "aubrune.bruit.demain",
+              "value": "fait",
+              "by": "duo"
+            }
+          ]
+        },
+        {
+          "id": "bruit-jeanne-lance",
+          "objective": "Jeanne a un second pari, sur la place: ce qu'on dit au bourg ne revient jamais entier.",
+          "target": {
+            "villager": "jeanne"
+          },
+          "after": ["bruit-demain"],
+          "done": [
+            {
+              "type": "remembered",
+              "key": "aubrune.bruit.jeanne-lance-dit"
+            }
+          ],
+          "together": false,
+          "onStart": [
+            {
+              "type": "remember",
+              "key": "aubrune.bruit.jeanne-lance",
+              "value": "ouvert",
+              "by": "duo"
+            }
+          ],
+          "onDone": [
+            {
+              "type": "remember",
+              "key": "aubrune.bruit.jeanne-lance",
+              "value": "fait",
+              "by": "duo"
+            }
+          ]
+        },
+        {
+          "id": "bruit-marthe",
+          "objective": "Répète à Marthe, sur le parvis: « Le chat d'Achille a volé un croissant. »",
+          "target": {
+            "villager": "marthe"
+          },
+          "after": ["bruit-jeanne-lance"],
+          "done": [
+            {
+              "type": "remembered",
+              "key": "aubrune.bruit.marthe-dit"
+            }
+          ],
+          "together": false,
+          "onStart": [
+            {
+              "type": "remember",
+              "key": "aubrune.bruit.marthe",
+              "value": "ouvert",
+              "by": "duo"
+            }
+          ],
+          "onDone": [
+            {
+              "type": "remember",
+              "key": "aubrune.bruit.marthe",
+              "value": "fait",
+              "by": "duo"
+            }
+          ]
+        },
+        {
+          "id": "bruit-basile",
+          "objective": "Marthe a compris que le chat vole. Répète-le à Basile, à son atelier.",
+          "target": {
+            "villager": "basile"
+          },
+          "after": ["bruit-marthe"],
+          "done": [
+            {
+              "type": "remembered",
+              "key": "aubrune.bruit.basile-dit"
+            }
+          ],
+          "together": false,
+          "onStart": [
+            {
+              "type": "remember",
+              "key": "aubrune.bruit.basile",
+              "value": "ouvert",
+              "by": "duo"
+            }
+          ],
+          "onDone": [
+            {
+              "type": "remember",
+              "key": "aubrune.bruit.basile",
+              "value": "fait",
+              "by": "duo"
+            }
+          ]
+        },
+        {
+          "id": "bruit-honorine",
+          "objective": "Basile demande si le chat vole haut. Va le dire à Honorine, Grand-Route.",
+          "target": {
+            "villager": "honorine"
+          },
+          "after": ["bruit-basile"],
+          "done": [
+            {
+              "type": "remembered",
+              "key": "aubrune.bruit.honorine-dit"
+            }
+          ],
+          "together": false,
+          "onStart": [
+            {
+              "type": "remember",
+              "key": "aubrune.bruit.honorine",
+              "value": "ouvert",
+              "by": "duo"
+            }
+          ],
+          "onDone": [
+            {
+              "type": "remember",
+              "key": "aubrune.bruit.honorine",
+              "value": "fait",
+              "by": "duo"
+            }
+          ]
+        },
+        {
+          "id": "bruit-firmin",
+          "objective": "Honorine a vu le chat: il volait en képi. Répète-le à Firmin, sur le quai.",
+          "target": {
+            "villager": "firmin"
+          },
+          "after": ["bruit-honorine"],
+          "done": [
+            {
+              "type": "remembered",
+              "key": "aubrune.bruit.firmin-dit"
+            }
+          ],
+          "together": false,
+          "onStart": [
+            {
+              "type": "remember",
+              "key": "aubrune.bruit.firmin",
+              "value": "ouvert",
+              "by": "duo"
+            }
+          ],
+          "onDone": [
+            {
+              "type": "remember",
+              "key": "aubrune.bruit.firmin",
+              "value": "fait",
+              "by": "duo"
+            }
+          ]
+        },
+        {
+          "id": "bruit-mado",
+          "objective": "Firmin croit qu'on lui a volé son képi. Raconte ça à Mado, à la forge.",
+          "target": {
+            "villager": "mado"
+          },
+          "after": ["bruit-firmin"],
+          "done": [
+            {
+              "type": "remembered",
+              "key": "aubrune.bruit.mado-dit"
+            }
+          ],
+          "together": false,
+          "onStart": [
+            {
+              "type": "remember",
+              "key": "aubrune.bruit.mado",
+              "value": "ouvert",
+              "by": "duo"
+            }
+          ],
+          "onDone": [
+            {
+              "type": "remember",
+              "key": "aubrune.bruit.mado",
+              "value": "fait",
+              "by": "duo"
+            }
+          ]
+        },
+        {
+          "id": "bruit-ambroise",
+          "objective": "D'après Mado, Firmin a avalé son képi. Demande à Ambroise combien de temps ça prend.",
+          "target": {
+            "villager": "ambroise"
+          },
+          "after": ["bruit-mado"],
+          "done": [
+            {
+              "type": "remembered",
+              "key": "aubrune.bruit.ambroise-dit"
+            }
+          ],
+          "together": false,
+          "onStart": [
+            {
+              "type": "remember",
+              "key": "aubrune.bruit.ambroise",
+              "value": "ouvert",
+              "by": "duo"
+            }
+          ],
+          "onDone": [
+            {
+              "type": "remember",
+              "key": "aubrune.bruit.ambroise",
+              "value": "fait",
+              "by": "duo"
+            }
+          ]
+        },
+        {
+          "id": "bruit-solange",
+          "objective": "Quatre heures douze, dit Ambroise, boutons compris. Solange voudra tout savoir, à la mercerie.",
+          "target": {
+            "villager": "solange"
+          },
+          "after": ["bruit-ambroise"],
+          "done": [
+            {
+              "type": "remembered",
+              "key": "aubrune.bruit.solange-dit"
+            }
+          ],
+          "together": false,
+          "onStart": [
+            {
+              "type": "remember",
+              "key": "aubrune.bruit.solange",
+              "value": "ouvert",
+              "by": "duo"
+            }
+          ],
+          "onDone": [
+            {
+              "type": "remember",
+              "key": "aubrune.bruit.solange",
+              "value": "fait",
+              "by": "duo"
+            }
+          ]
+        },
+        {
+          "id": "bruit-odette",
+          "objective": "Solange plaint les boutons du képi. Odette doit l'apprendre: file à l'épicerie.",
+          "target": {
+            "villager": "odette"
+          },
+          "after": ["bruit-solange"],
+          "done": [
+            {
+              "type": "remembered",
+              "key": "aubrune.bruit.odette-dit"
+            }
+          ],
+          "together": false,
+          "onStart": [
+            {
+              "type": "remember",
+              "key": "aubrune.bruit.odette",
+              "value": "ouvert",
+              "by": "duo"
+            }
+          ],
+          "onDone": [
+            {
+              "type": "remember",
+              "key": "aubrune.bruit.odette",
+              "value": "fait",
+              "by": "duo"
+            }
+          ]
+        },
+        {
+          "id": "bruit-achille",
+          "objective": "Odette accuse le chat d'Achille. Va lui en parler, au fournil.",
+          "objectives": [
+            {
+              "when": [
+                {
+                  "type": "remembered",
+                  "key": "aubrune.acte2.lecon",
+                  "equals": "fait"
+                },
+                {
+                  "type": "not",
+                  "condition": {
+                    "type": "remembered",
+                    "key": "aubrune.acte2.fosse",
+                    "equals": "fait"
+                  }
+                },
+                {
+                  "type": "time_is",
+                  "from": 420,
+                  "to": 1080
+                }
+              ],
+              "text": "Odette accuse le chat d'Achille. Va lui en parler: il pêche à la fosse, sur l'Île."
+            }
+          ],
+          "doneText": "Achille l'a dit: il n'a pas de chat.",
+          "target": {
+            "villager": "achille"
+          },
+          "after": ["bruit-odette"],
+          "done": [
+            {
+              "type": "remembered",
+              "key": "aubrune.bruit.achille-dit"
+            }
+          ],
+          "together": false,
+          "onStart": [
+            {
+              "type": "remember",
+              "key": "aubrune.bruit.achille",
+              "value": "ouvert",
+              "by": "duo"
+            }
+          ],
+          "onDone": [
+            {
+              "type": "remember",
+              "key": "aubrune.bruit.achille",
+              "value": "fait",
+              "by": "duo"
+            }
+          ]
+        },
+        {
+          "id": "bruit-firmin-outre",
+          "objective": "Achille n'a pas de chat, et Firmin reçoit des condoléances pour son képi. Va le voir, sur le quai.",
+          "target": {
+            "villager": "firmin"
+          },
+          "after": ["bruit-achille"],
+          "done": [
+            {
+              "type": "remembered",
+              "key": "aubrune.bruit.firmin-outre-dit"
+            }
+          ],
+          "together": false,
+          "onStart": [
+            {
+              "type": "remember",
+              "key": "aubrune.bruit.firmin-outre",
+              "value": "ouvert",
+              "by": "duo"
+            }
+          ],
+          "onDone": [
+            {
+              "type": "remember",
+              "key": "aubrune.bruit.firmin-outre",
+              "value": "fait",
+              "by": "duo"
+            }
+          ]
+        },
+        {
+          "id": "bruit-temoins",
+          "objective": "Firmin veut deux témoins: tenez-vous à deux devant lui, au milieu du quai, et regardez bien le képi.",
+          "objectives": [
+            {
+              "when": [
+                {
+                  "type": "any",
+                  "conditions": [
+                    {
+                      "type": "time_is",
+                      "from": 720,
+                      "to": 840
+                    },
+                    {
+                      "type": "time_is",
+                      "from": 1260,
+                      "to": 420
+                    }
+                  ]
+                }
+              ],
+              "text": "Firmin a quitté le quai, avec le képi. Retrouvez-le à deux au milieu du quai, le matin dès 7 h ou l'après-midi dès 14 h."
+            }
+          ],
+          "doneText": "Le képi de Firmin a ses deux témoins.",
+          "target": {
+            "point": "quai"
+          },
+          "after": ["bruit-firmin-outre"],
+          "done": [
+            {
+              "type": "reach",
+              "point": "quai",
+              "radius": 4,
+              "who": "both"
+            },
+            {
+              "type": "any",
+              "conditions": [
+                {
+                  "type": "time_is",
+                  "from": 420,
+                  "to": 720
+                },
+                {
+                  "type": "time_is",
+                  "from": 840,
+                  "to": 1260
+                }
+              ]
+            }
+          ],
+          "together": false,
+          "onStart": [
+            {
+              "type": "remember",
+              "key": "aubrune.bruit.temoins",
+              "value": "ouvert",
+              "by": "duo"
+            }
+          ],
+          "onDone": [
+            {
+              "type": "remember",
+              "key": "aubrune.bruit.temoins",
+              "value": "fait",
+              "by": "duo"
+            }
+          ]
+        },
+        {
+          "id": "bruit-firmin-constat",
+          "objective": "Vous avez vu le képi, à deux. Dis-le à Firmin: il lui faut un constat.",
+          "target": {
+            "villager": "firmin"
+          },
+          "after": ["bruit-temoins"],
+          "done": [
+            {
+              "type": "remembered",
+              "key": "aubrune.bruit.firmin-constat-dit"
+            }
+          ],
+          "together": false,
+          "onStart": [
+            {
+              "type": "remember",
+              "key": "aubrune.bruit.firmin-constat",
+              "value": "ouvert",
+              "by": "duo"
+            }
+          ],
+          "onDone": [
+            {
+              "type": "remember",
+              "key": "aubrune.bruit.firmin-constat",
+              "value": "fait",
+              "by": "duo"
+            }
+          ]
+        },
+        {
+          "id": "bruit-ambroise-dementi",
+          "objective": "Ambroise chronomètre encore la digestion du képi. Montre-lui le constat, au bout de la Grand-Route. À deux, partagez-vous la tournée.",
+          "target": {
+            "villager": "ambroise"
+          },
+          "after": ["bruit-firmin-constat"],
+          "done": [
+            {
+              "type": "remembered",
+              "key": "aubrune.bruit.ambroise-dementi-dit"
+            }
+          ],
+          "together": false,
+          "onStart": [
+            {
+              "type": "remember",
+              "key": "aubrune.bruit.ambroise-dementi",
+              "value": "ouvert",
+              "by": "duo"
+            }
+          ],
+          "onDone": [
+            {
+              "type": "remember",
+              "key": "aubrune.bruit.ambroise-dementi",
+              "value": "fait",
+              "by": "duo"
+            }
+          ]
+        },
+        {
+          "id": "bruit-honorine-dementi",
+          "objective": "Honorine raconte déjà le képi avalé à qui veut l'entendre. Montre-lui le constat, Grand-Route.",
+          "target": {
+            "villager": "honorine"
+          },
+          "after": ["bruit-firmin-constat"],
+          "done": [
+            {
+              "type": "remembered",
+              "key": "aubrune.bruit.honorine-dementi-dit"
+            }
+          ],
+          "together": false,
+          "onStart": [
+            {
+              "type": "remember",
+              "key": "aubrune.bruit.honorine-dementi",
+              "value": "ouvert",
+              "by": "duo"
+            }
+          ],
+          "onDone": [
+            {
+              "type": "remember",
+              "key": "aubrune.bruit.honorine-dementi",
+              "value": "fait",
+              "by": "duo"
+            }
+          ]
+        },
+        {
+          "id": "bruit-jeanne-gagne",
+          "objective": "Le bruit a fait le tour du bourg. Rapporte à Jeanne ce qu'il est devenu.",
+          "target": {
+            "villager": "jeanne"
+          },
+          "after": ["bruit-ambroise-dementi", "bruit-honorine-dementi"],
+          "done": [
+            {
+              "type": "remembered",
+              "key": "aubrune.bruit.jeanne-gagne-dit"
+            }
+          ],
+          "together": false,
+          "onStart": [
+            {
+              "type": "remember",
+              "key": "aubrune.bruit.jeanne-gagne",
+              "value": "ouvert",
+              "by": "duo"
+            }
+          ],
+          "onDone": [
+            {
+              "type": "remember",
+              "key": "aubrune.bruit.jeanne-gagne",
+              "value": "fait",
+              "by": "duo"
+            },
+            {
+              "type": "change_bond",
+              "villager": "jeanne",
+              "points": 10,
+              "to": "duo"
+            },
+            {
+              "type": "give_item",
+              "item": "savon-parfume",
+              "count": 1,
+              "to": "duo"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

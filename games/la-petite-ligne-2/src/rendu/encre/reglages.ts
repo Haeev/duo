@@ -123,6 +123,8 @@ export const INK_SETTINGS = {
      */
     cullFloor: -0.7,
     cullMinSine: 0.05,
+    /** Ce dont le vent peut écarter un sommet de sa boîte (m). */
+    cullSway: 0.6,
     /**
      * Rayon (m) de la sphère d'un personnage autour de la racine de son squelette, pour l'écarter
      * des passes quand il est hors du champ (Three.js le dessine sinon toujours, partout dans le
@@ -586,9 +588,10 @@ export const INK_SETTINGS = {
 
   /**
    * Budgets du style encré par vue (ADR 0022, bible 4.6, technique 3.10), toutes passes comprises.
-   * Mémoire: celle que le rendu encré ajoute au lieu (couches de traits, cartes d'ombre, cibles).
+   * `decor`: la part du décor et du terrain dans les triangles; les personnages en ont 120 000 et
+   * les effets 30 000 (technique 3.10). Mémoire: celle que le rendu encré ajoute au lieu (couches de traits, cartes d'ombre, cibles).
    */
-  budget: { triangles: 350_000, calls: 200, programs: 14, textureMegabytes: 64 },
+  budget: { triangles: 350_000, decor: 200_000, calls: 200, programs: 14, textureMegabytes: 64 },
 
   /**
    * Feux vivants (matériaux `flamme` et `braise` des modèles, `conversion.ts`), tout dans le

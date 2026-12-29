@@ -12,7 +12,7 @@
     "haut": { "type": "pull | col-roule | tee | debardeur | robe | veste", "couleur": "nom du nuancier, tissus", "col": "robe: couleur du col; veste: couleur de la chemise" },
     "gilet": "couleur de accessory-vest, ou null",
     "bonnet": "null, ou { couleur, bas } (hat-beanie-pompom; bas: le bonnet cache les yeux)",
-    "casquette": "absente, ou { couleur } (hat-cap: casquette plate; un chignon passe alors en chignon-bas, sous le bord)",
+    "casquette": "absente, ou { couleur, lisere, bas } (hat-cap de contrôleur; bas: la visière cache les yeux), ou { couleur } seule (casquette plate; un chignon passe alors en chignon-bas, sous le bord)",
     "bouche": "sourire | coin | plat (humeur au repos)",
     "yeux": "ouverts | mi-clos | caches",
     "content": "rire | clin",
@@ -23,12 +23,13 @@
     "accessoires": ["noms des accessoires de PROPS dans generer-portraits.mjs"]
   },
   "controleur": {
-    "note": "Le Contrôleur (Anatole), la cinquantaine, contrôleur du train de nuit: visage maigre et long, bonnet chocolat trop grand enfoncé jusqu'aux yeux (on ne voit jamais ses yeux), pull chocolat et gilet perle de sa fiche, plaque de laiton, pince à poinçonner à la main. Peau pêche. Il se distingue de Firmin (même tenue) par le visage long, glabre, et le bonnet bas.",
+    "note": "Le Contrôleur (Anatole), la cinquantaine, contrôleur du train de nuit: visage maigre et long, casquette de contrôleur perle à liseré chocolat, visière enfoncée jusqu'aux yeux (on ne voit jamais ses yeux), pull chocolat et gilet perle de sa fiche, plaque de laiton, pince à poinçonner à la main. Peau pêche. Il se distingue de Firmin (même tenue) par le visage long, glabre, et la casquette basse.",
     "tete": "long", "corpulence": "mince", "age": "mur", "peau": 1,
     "cheveux": { "coupe": "aucun", "couleur": null }, "sous_bonnet": "noir",
     "sourcils": { "couleur": "noir" }, "iris": "brun", "nez": "pointu",
     "haut": { "type": "pull", "couleur": "chocolat" }, "gilet": "perle",
-    "bonnet": { "couleur": "chocolat", "bas": true },
+    "bonnet": null,
+    "casquette": { "couleur": "perle", "lisere": "chocolat", "bas": true },
     "bouche": "plat", "yeux": "caches", "pilosite": null, "lunettes": null,
     "accessoires": ["insigne", "pince"]
   },

@@ -145,14 +145,14 @@ export const CITY_SETTINGS = {
   /**
    * Fond d'un immeuble effacé devant le joueur: son emprise en pierre sombre hachurée, comme un
    * plan d'architecte, et le pied de ses murs (hauteur, épaisseur, retrait derrière le nu de la
-   * façade, m). Le tout est caché tant que l'immeuble est plein. Le fondu montre ce fond plutôt
+   * façade, largeur laissée ouverte à une porte où l'on entre, m). Le tout est caché tant que l'immeuble est plein. Le fondu montre ce fond plutôt
    * que le dallage de la rue, qui laissait croire à une coque vide. `hatch`: pas des hachures (m)
    * et leur encre.
    */
   hollow: {
     color: '#7A7265',
     top: 0.12,
-    foot: { height: 0.5, thickness: 0.42, inset: 0.06, color: '#CDBFA4' },
+    foot: { height: 0.5, thickness: 0.42, inset: 0.06, door: 1.6, color: '#CDBFA4' },
     hatch: { step: 0.62, ink: 0.5 },
   },
   /**
@@ -161,8 +161,22 @@ export const CITY_SETTINGS = {
    */
   inkShare: 0.5,
   roofInkShare: 0.3,
-  /** Part des fenêtres allumées en pleine nuit (elles s'allument une à une avec l'ambiance). */
-  litShare: 0.55,
+  /**
+   * Part des fenêtres allumées selon l'heure (minutes depuis minuit, part), droite entre deux
+   * repères: la ville se couche peu à peu, jamais tout entière. Chaque fenêtre a son tirage: elle
+   * s'éteint à son heure et reste éteinte. Avant le soir et après l'aube, l'ambiance les tient.
+   */
+  litHours: [
+    [0, 0.42],
+    [60, 0.26],
+    [240, 0.12],
+    [330, 0.16],
+    [450, 0.5],
+    [1140, 0.78],
+    [1260, 0.74],
+    [1350, 0.62],
+    [1440, 0.42],
+  ],
   /** Atlas peint: côté d'une case (points), une colonne par variante, une rangée par sorte de case. */
   atlas: { cell: 320 },
   /**
@@ -306,11 +320,22 @@ export const SHOP_SETTINGS = {
   /**
    * Le soir: les vitrines s'éclairent avec l'ambiance, jusqu'à l'heure de la fiche du commerce
    * tenu là (`tradingHouses`), sinon `closes` (minutes, décision du 2026-12-28: 21 h); ensuite
-   * et jusqu'à `opens`, une part `late` seulement (veilleuses). `tint` et `warmth`: la lumière du
+   * et jusqu'à `opens` (à `spread` minutes de jeu près, un écart propre à chaque boutique: une rue
+   * ne s'éteint pas d'un coup), une part `late` seulement (veilleuses). `tint` et `warmth`: la lumière du
    * dedans sur l'étalage, et la part de la lueur unie des fenêtres ajoutée par-dessus.
    */
-  night: { opens: 360, closes: 1260, late: 0.12, tint: [1.16, 1.02, 0.74], warmth: 0.2 },
+  night: {
+    spread: 20,
+    opens: 360,
+    closes: 1260,
+    late: 0.12,
+    tint: [1.16, 1.02, 0.74],
+    warmth: 0.2,
+  },
 } as const;
+
+/** Bandeau de l'enseigne dans la case d'une vitrine (`paintShop`), en part de sa hauteur. */
+export const SHOP_SIGN = [0.755, 0.915] as const;
 
 /**
  * Rangées de l'atlas: vitrines (une colonne par genre de commerce, pas par variante; les genres
@@ -352,6 +377,11 @@ export const PAINTED_KIND = {
 export const EDIFICE_SHIFT = 16;
 /** Ajouté à la colonne d'un lot: façade de gare (au-delà de celui d'un édifice). */
 export const STATION_SHIFT = 32;
+/** Ajouté à la colonne d'un lot où un commerce est tenu: ses enseignes peintes sont sous un bandeau. */
+export const HOUSE_SHIFT = 64;
+/** Commerces tenus éclairés par lieu (les quatre nombres d'un uniforme), et rang de ce qui ne s'allume pas. */
+export const HOUSE_SLOTS = 4;
+export const NEVER_LIT = HOUSE_SLOTS + 1;
 
 /** Ordre des variantes dans l'atlas (une colonne chacune). */
 export const FACADE_ORDER: readonly FacadeStyle[] = Object.keys(FACADE_LOOKS) as FacadeStyle[];

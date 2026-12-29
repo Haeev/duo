@@ -4,22 +4,35 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { Content, PlaceContent } from '../../src/donnees/charger';
 import { hostOf } from '../../src/rendu/encre/lumieres';
-import { lampHosts, tradingHouses, type TradingHouse } from '../../src/rendu/lieu/eclairage';
+import {
+  lampHosts,
+  openHouses,
+  tradingHouses,
+  type TradingHouse,
+} from '../../src/rendu/lieu/eclairage';
 import {
   CITY_SETTINGS,
+  HOUSE_SHIFT,
   PAINTED_KIND,
   SHOP_SETTINGS,
 } from '../../src/rendu/lieu/reglages-immeubles';
+import { placeSigns } from '../../src/rendu/lieu/immeubles-ville';
 import {
   buildingsByTile,
   type BuildingShape,
   type FacadeQuad,
-  placeSigns,
 } from '../../src/rendu/lieu/terrain-rendu';
 import { GeometryBuilder } from '../../src/rendu/lieu/geometrie';
 import { fitBays } from '../../src/rendu/lieu/travees';
+import { TILE_SIZE } from '../../src/donnees/carte';
+import type { ShopDef } from '../../src/donnees/schemas/commerce';
+import { drain } from '../../src/rendu/lieu/etapes';
+import { buildTile, type TileKit } from '../../src/rendu/lieu/tuile';
+import { createWorld } from '../../src/simulation/noyau/monde';
+import { buildPlace } from './tuiles-aubrune';
 import { openHautefonte } from '../aides-hautefonte';
 import { Color } from 'three';
+import { litWindows } from '../../src/rendu/lieu/atlas-facades';
 
 let content: Content;
 let place: PlaceContent;
@@ -114,12 +127,14 @@ describe('travée de porte', () => {
 });
 
 describe('commerce tenu', () => {
-  it('la brasserie a son nom en façade et les heures de sa fiche; les autres vitrines, 21 h', () => {
+  it('la brasserie a son nom en façade et son rang; les autres vitrines sont anonymes, 21 h', () => {
     expect(houses.get('brasserie')).toEqual({
       name: 'BRASSERIE DU TERMINUS',
-      from: 420,
-      to: 1320,
+      shops: ['brasserie-du-terminus'],
+      slot: 0,
     });
+    // Le kiosque est tenu aussi: ses lampes le suivent, mais il n'a pas de vitrine peinte.
+    expect(houses.get('kiosque')?.slot ?? -1).toBe(-1);
     const signs = placeSigns(place.map, houses).map((s) => (typeof s === 'string' ? s : s.text));
     expect(signs).toEqual(['HAUTEFONTE', 'BRASSERIE DU TERMINUS', "TOUR DE L'HORLOGE"]);
     const quads = shapes.get('brasserie')?.facades ?? [];
@@ -128,11 +143,9 @@ describe('commerce tenu', () => {
     // Une enseigne par face de boutiques, aucune répétée sur la même face.
     expect(names.length).toBeGreaterThan(0);
     expect(new Set(names.map((q) => `${String(q.nx)},${String(q.nz)}`)).size).toBe(names.length);
-    for (const quad of [...quads, ...plates]) expect(quad.hours).toEqual([420, 1320]);
+    for (const quad of [...quads, ...plates]) expect(quad.slot).toBe(0);
     expect(SHOP_SETTINGS.night.closes).toBe(1260);
-    expect(shapes.get('g-lampisterie-o-e')?.facades?.every((q) => q.hours === undefined)).toBe(
-      true,
-    );
+    expect(shapes.get('g-lampisterie-o-e')?.facades?.every((q) => q.slot === undefined)).toBe(true);
   });
 
   it('ses lanternes la suivent, celles d’un autre immeuble non', () => {
@@ -146,14 +159,45 @@ describe('commerce tenu', () => {
     expect(carrier('ville-depot-lanterne-1')).toBeUndefined();
   });
 
-  it('les heures passent exactes au nuanceur avec le tirage du lot', () => {
+  it('le rang passe exact au nuanceur avec le tirage du lot', () => {
     const quad = shapes.get('brasserie')?.facades?.[0];
     if (quad === undefined) throw new Error('lot absent');
     const builder = new GeometryBuilder(true);
     builder.facade(quad, new Color('#fff'));
     const packed = builder.build()?.getAttribute('aSpan').getZ(0) ?? 0;
-    expect(Math.floor(packed / 256) * 10).toBe(1320);
-    expect((Math.floor(packed) % 256) * 10).toBe(420);
+    expect(Math.floor(packed)).toBe(1);
+    expect((packed % 1) * 256).toBe(Math.floor((packed % 1) * 256));
+    expect(builder.build()?.getAttribute('aFacade').getX(0)).toBeGreaterThanOrEqual(HOUSE_SHIFT);
+  });
+
+  it('s’éclaire comme la simulation l’entend: heures de la fiche, minuit, histoire', () => {
+    const world = createWorld(content, 1, [
+      { id: 'a', name: 'A' },
+      { id: 'b', name: 'B' },
+    ]);
+    world.common.place = 'hautefonte';
+    const shop = place.shops['brasserie-du-terminus'];
+    if (shop === undefined) throw new Error('fiche absente');
+    const openAt = (minutes: number, sheet: Partial<ShopDef> = {}): boolean => {
+      world.minutes = minutes;
+      const changed = {
+        ...place,
+        shops: { ...place.shops, [shop.id]: { ...shop, ...sheet } },
+      };
+      return openHouses({ content, world }, changed, houses).has('brasserie');
+    };
+    const { from, to } = shop.hours;
+    expect([from - 1, from, to - 1, to].map((m) => openAt(m))).toEqual([false, true, true, false]);
+    const night = { hours: { from: 1200, to: 120 } };
+    expect([1199, 1200, 1439, 0, 119, 120].map((m) => openAt(m, night))).toEqual([
+      false,
+      true,
+      true,
+      true,
+      true,
+      false,
+    ]);
+    expect(openAt(from, { when: [{ type: 'time_is', from: 0, to: 1 }] })).toBe(false);
   });
 });
 
@@ -175,12 +219,101 @@ describe('pied de la tour de l’Horloge', () => {
   });
 });
 
+describe('murs mitoyens', () => {
+  it('chaque souche est au droit d’un joint de lots, sur les deux grandes faces', () => {
+    let stacks = 0;
+    for (const shape of shapes.values()) {
+      const quads = shape.facades ?? [];
+      const alongX = shape.rect.w >= shape.rect.h;
+      const joints = (sign: number): number[] =>
+        quads
+          .filter((q) => (alongX ? q.nz : q.nx) === sign)
+          .flatMap((q) => (alongX ? [q.x0, q.x1] : [q.z0, q.z1]));
+      if (shape.roof?.paint !== 'zinc' || quads.some((q) => q.edifice === true)) continue;
+      if (joints(1).length <= 2) continue;
+      for (const box of shape.roofBoxes ?? []) {
+        if (box.color !== CITY_SETTINGS.chimney.color) continue;
+        stacks += 1;
+        const at = alongX ? box.x : box.z;
+        for (const sign of [1, -1])
+          expect(
+            Math.min(...joints(sign).map((j) => Math.abs(j - at))),
+            `${shape.id}, face ${String(sign)}`,
+          ).toBeLessThan(0.01);
+      }
+    }
+    expect(stacks).toBeGreaterThan(10);
+  });
+});
+
 describe('immeuble effacé', () => {
-  it('le fond est une nature peinte à lui, plus claire que le noir d’avant', () => {
-    expect(new Set(Object.values(PAINTED_KIND)).size).toBe(Object.keys(PAINTED_KIND).length);
+  it('pose sous chaque immeuble une emprise en pierre hachurée et un pied de mur, qui restent', async () => {
+    const { place: tiled } = await buildPlace(content, 'hautefonte');
+    const { kit } = tiled as unknown as { kit: TileKit };
+    const { foot } = CITY_SETTINGS.hollow;
+    const cols = Math.ceil(place.map.width / TILE_SIZE);
+    for (const id of ['brasserie', 'siege', 'g-lampisterie-o-e']) {
+      const shape = shapes.get(id);
+      if (shape === undefined) throw new Error(id);
+      const { x, y, w, h } = shape.rect;
+      const tile = Math.floor((y + h / 2) / TILE_SIZE) * cols + Math.floor((x + w / 2) / TILE_SIZE);
+      const view = drain(buildTile(kit, tile));
+      const mesh = view.fading.find((f) => f.mesh.name === 'facades');
+      if (mesh === undefined) throw new Error('façades absentes');
+      const { geometry } = mesh;
+      const at = geometry.getAttribute('position');
+      const kind = geometry.getAttribute('aFacade');
+      const ranges = (mesh as unknown as { ranges: Map<string, { start: number; count: number }> })
+        .ranges;
+      const fades = (i: number): boolean =>
+        [...ranges.values()].some((r) => i >= r.start && i < r.start + r.count);
+      // Les sommets au sol, hors de toute partie qui s'efface: la dalle, puis le pied des murs.
+      const slab: number[] = [];
+      const wall: { x: number; z: number }[] = [];
+      for (let i = 0; i < (geometry.index?.count ?? 0); i++) {
+        const v = geometry.index?.getX(i) ?? 0;
+        const [px, py, pz] = [at.getX(v), at.getY(v), at.getZ(v)];
+        if (px < x || px > x + w || pz < y || pz > y + h || fades(i)) continue;
+        if (kind.getX(v) === PAINTED_KIND.hollow) slab.push(px);
+        else if (kind.getX(v) === PAINTED_KIND.plain && Math.abs(py - foot.height) < 1e-4)
+          wall.push({ x: px, z: pz });
+      }
+      expect(Math.max(...slab) - Math.min(...slab), id).toBeCloseTo(w - foot.inset * 2, 3);
+      // En retrait derrière le nu des façades: caché tant que l'immeuble est plein.
+      expect(Math.min(...wall.map((p) => p.x)) - x, id).toBeCloseTo(foot.inset, 3);
+      // La porte où l'on entre reste ouverte; un immeuble où l'on n'entre pas a son mur entier.
+      const door = shape.entrance;
+      expect(door === undefined, id).toBe(id === 'g-lampisterie-o-e');
+      if (door !== undefined) {
+        const near = wall.map((p) => Math.hypot(p.x - door.x, p.z - door.y));
+        expect(Math.min(...near), id).toBeGreaterThan(foot.door / 2 - 0.01);
+        expect(Math.min(...near), id).toBeLessThan(foot.door / 2 + 0.7);
+      }
+      view.dispose();
+    }
+  }, 20_000);
+
+  it('est plus clair que le noir d’avant', () => {
     const stone = new Color(CITY_SETTINGS.hollow.color);
     expect(stone.g).toBeGreaterThan(new Color('#2E2A27').g * 4);
-    expect(CITY_SETTINGS.hollow.foot.height).toBeCloseTo(0.5, 6);
-    expect(CITY_SETTINGS.hollow.foot.inset).toBeGreaterThan(0.03);
+    expect(new Set(Object.values(PAINTED_KIND)).size).toBe(Object.keys(PAINTED_KIND).length);
+  });
+});
+
+describe('fenêtres allumées la nuit', () => {
+  it('s’éteignent peu à peu de 19 h à 1 h, jamais toutes, sans saut à minuit', () => {
+    let last = 1;
+    for (let minutes = 1140; minutes <= 1500; minutes += 5) {
+      const share = litWindows(minutes % 1440);
+      expect(share).toBeLessThan(last);
+      expect(last - share).toBeLessThan(0.25);
+      last = share;
+    }
+    for (let minutes = 0; minutes < 1440; minutes++) {
+      expect(litWindows(minutes)).toBeGreaterThan(0.1);
+      expect(litWindows(minutes)).toBeLessThan(0.8);
+    }
+    expect(litWindows(1350)).toBeGreaterThan(0.6);
+    expect(litWindows(1439.99)).toBeCloseTo(litWindows(0), 2);
   });
 });

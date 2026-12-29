@@ -20,7 +20,7 @@ import type { ReadonlyWorld } from '../../etat/monde';
 import type { GraphicsOptions } from '../../rendu/options';
 import type { QuestLineDef } from '../../donnees/schemas/quete';
 import { interiorAt } from '../../simulation/lieux/index';
-import { doorChain } from '../../simulation/lieux/traversee';
+import { closedWays, doorChain } from '../../simulation/lieux/traversee';
 import { evaluateAll } from '../../simulation/regles/conditions';
 import { RULES } from '../../simulation/regles/reglages';
 import { stowedWasher } from '../../simulation/logement/etat';
@@ -300,11 +300,21 @@ function hasMap(world: ReadonlyWorld, content: Content): boolean {
 }
 
 /** Ce point vu du dehors: lui-même, ou la porte extérieure de l'intérieur où il est. */
-function seenOutdoors(place: PlaceContent, x: number, y: number): { x: number; y: number } {
+function seenOutdoors(
+  place: PlaceContent,
+  x: number,
+  y: number,
+  shut: ReadonlySet<string>,
+): { x: number; y: number } {
   if (interiorAt(place, x, y) === null) return { x, y };
   const arrival = place.map.points[place.def.station.arrival];
   const out =
-    arrival === undefined ? null : (doorChain(place, x, y, arrival.x, arrival.y)?.at(-1) ?? null);
+    arrival === undefined
+      ? null
+      : ((
+          doorChain(place, x, y, arrival.x, arrival.y, shut) ??
+          doorChain(place, x, y, arrival.x, arrival.y)
+        )?.at(-1) ?? null);
   return out === null ? { x, y } : { x: out.toX, y: out.toY };
 }
 
@@ -330,7 +340,7 @@ export function worldSources(content: Content, extras: WorldSourcesExtras = {}):
         const firstDef = def?.chapters.flatMap((c) => c.steps).find((st) => st.id === first?.id);
         const target =
           glance?.quest === entry.quest
-            ? { x: glance.target.x, y: glance.target.y }
+            ? { x: glance.goal.x, y: glance.goal.y }
             : entry.done ||
                 entry.resting === true ||
                 place === undefined ||
@@ -448,6 +458,7 @@ export function worldSources(content: Content, extras: WorldSourcesExtras = {}):
       const place = content.places[placeId];
       const state = world.places[placeId];
       if (plan === undefined || place === undefined || !hasMap(world, content)) return null;
+      const shut = closedWays({ world, content }, place);
       return {
         plan,
         players: world.players.map((p, i) => ({
@@ -455,7 +466,7 @@ export function worldSources(content: Content, extras: WorldSourcesExtras = {}):
           name: p.name,
           // Entre deux quartiers, son corps n'est nulle part: son jeton est à l'arrêt du retour.
           ...(tram.now()?.awayOf({ content, world }, i === 0 ? 0 : 1) ??
-            seenOutdoors(place, p.body.x, p.body.y)),
+            seenOutdoors(place, p.body.x, p.body.y, shut)),
         })),
         villagers: place.villagers.flatMap((def) => {
           const slot = state?.villagers[def.id];
@@ -464,7 +475,7 @@ export function worldSources(content: Content, extras: WorldSourcesExtras = {}):
             {
               id: def.id,
               name: def.name,
-              ...seenOutdoors(place, slot.body.x, slot.body.y),
+              ...seenOutdoors(place, slot.body.x, slot.body.y, shut),
               something: false,
             },
           ];
@@ -475,7 +486,9 @@ export function worldSources(content: Content, extras: WorldSourcesExtras = {}):
     },
     mapSpot(world, x, y) {
       const place = content.places[world.common.place];
-      return place === undefined ? { x, y } : seenOutdoors(place, x, y);
+      return place === undefined
+        ? { x, y }
+        : seenOutdoors(place, x, y, closedWays({ world, content }, place));
     },
     mapHint(world) {
       return hasMap(world, content)

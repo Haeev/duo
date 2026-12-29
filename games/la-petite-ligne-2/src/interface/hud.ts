@@ -7,6 +7,7 @@ import type { PlayerIndex } from '../donnees/schemas/communs';
 import type { ReadonlyWorld } from '../etat/monde';
 import { openRequest } from '../simulation/demandes/lecture';
 import { lookRevealed } from '../simulation/regles/apparence';
+import { isSeen } from './avis-visible';
 import { el, icon, setAttr, setText, show, toggle } from './dom';
 import { createStaminaGauge } from './endurance';
 import {
@@ -67,11 +68,33 @@ export interface HudFrame {
   readonly questTarget?: { readonly x: number; readonly y: number; readonly label: string } | null;
 }
 
+/** Une valeur, ou de quoi la calculer le moment venu. */
+export type Later<T extends string | number> = T | (() => T);
+
+function valueOf<T extends string | number>(later: Later<T>): T {
+  return typeof later === 'function' ? later() : later;
+}
+
+interface QueuedNotice {
+  readonly iconId: string;
+  readonly text: Later<string>;
+  readonly extraMs: Later<number>;
+  /** Temps qu'il lui reste (ms), `null`: pas encore paru. */
+  left: number | null;
+}
+
 export interface Hud {
   frame(f: HudFrame): void;
   glance(now: number): void;
   refusal(now: number, text: string): void;
   notice(now: number, iconId: string, text: string): void;
+  /**
+   * Un avis qui attend son tour (annonce qui ne se redira pas): il paraît après l'avis en cours et
+   * les précédents de la file, dure `extraMs` de plus qu'un avis ordinaire, et son temps ne court
+   * que s'il se voit, quel que soit l'écran ouvert (`avis-visible.ts`), et hors des conversations. Un texte donné par une
+   * fonction s'écrit quand l'avis paraît, et se relit à chaque retour à l'écran.
+   */
+  queueNotice(iconId: string, text: Later<string>, extraMs?: Later<number>): void;
   money(now: number, text: string): void;
   dispose(): void;
 }
@@ -121,7 +144,15 @@ export function createHud(
   const promptKey = el('span', { class: 'key' });
   const promptVerb = el('span', { class: 'prompt__verb' });
   const promptWhy = el('span', { class: 'prompt__why' });
-  const prompt = el('div', { class: 'prompt', role: 'status' }, [promptKey, promptVerb, promptWhy]);
+  const secondKey = el('span', { class: 'key' });
+  const secondVerb = el('span', { class: 'prompt__verb' });
+  const prompt = el('div', { class: 'prompt', role: 'status' }, [
+    promptKey,
+    promptVerb,
+    secondKey,
+    secondVerb,
+    promptWhy,
+  ]);
   prompt.hidden = true;
 
   // Avis (haut droite, un seul à la fois) et coup d'œil.
@@ -166,6 +197,64 @@ export function createHud(
   let refusalText = '';
   let noticeUntil = -1;
   let gainUntil = -1;
+  /** File des avis qui attendent; `turn`: celui qui a la place; `turnDrawn`: il est écrit. */
+  const queued: QueuedNotice[] = [];
+  let turn: QueuedNotice | null = null;
+  let turnDrawn = false;
+  let noticeWas = false;
+  /** Bas de l'avis (px): l'annonce d'une fête se pose dessous. */
+  let noticeBottom = 0;
+  let noticeGapUntil = -1;
+  let seen = true;
+  let seenAt = -1;
+  let noticeDrawn = '';
+  let lastNow: number | null = null;
+
+  function drawNotice(iconId: string, text: string): void {
+    if (noticeDrawn !== iconId) noticeIcon.replaceChildren(icon(iconId));
+    noticeDrawn = iconId;
+    setText(noticeText, text);
+  }
+
+  /** Ce joueur lit une conversation ou une scène, ou l'écran est au noir: la file attend. */
+  function reading(world: ReadonlyWorld, local: PlayerIndex): boolean {
+    if (world.players[local].talk !== null) return true;
+    const run = world.common.story?.scene ?? null;
+    if (run === null) return false;
+    const beat = content.places[run.place]?.scenes[run.id]?.beats[run.beat];
+    return run.fade === 'black' || beat?.do === 'say';
+  }
+
+  /** Le tour de la file à cette image; vrai si l'avis qui a la place est à l'écran. */
+  function runQueue(now: number, elapsed: number, held: boolean): boolean {
+    if (turn !== null && turnDrawn) {
+      if (now >= seenAt + UI_TUNING.noticeSeenMs) {
+        seenAt = now;
+        seen = noticeWas ? isSeen(notice, root) : true;
+      }
+      if (seen && !held && noticeWas && turn.left !== null) turn.left -= elapsed;
+      if (turn.left !== null && turn.left <= 0) turn = null;
+    }
+    if (turn === null) {
+      turn = queued.shift() ?? null;
+      turnDrawn = false;
+    }
+    if (turn === null) return false;
+    if (!turnDrawn) {
+      if (held) return false;
+      // Une coupure avant de changer de ligne: sinon la suivante passe pour la même.
+      if (noticeWas) noticeGapUntil = now + UI_TUNING.noticeGapMs;
+      if (now < noticeGapUntil) return false;
+    }
+    if (!turnDrawn || !noticeWas) {
+      drawNotice(turn.iconId, valueOf(turn.text));
+      turn.left ??= UI_TUNING.noticeMs + valueOf(turn.extraMs);
+      turnDrawn = true;
+      seen = true;
+      seenAt = now;
+    }
+    return true;
+  }
 
   function drawToolbar(world: ReadonlyWorld, local: PlayerIndex): void {
     const me = world.players[local];
@@ -271,14 +360,20 @@ export function createHud(
         setText(promptKey, model?.key ?? keyLabel('Space'));
         setText(promptVerb, model?.verb ?? '');
         show(promptVerb, model !== null);
+        const second = model?.kind === 'act' ? model.second : undefined;
+        setText(secondKey, second?.key ?? '');
+        setText(secondVerb, second?.verb ?? '');
+        show(secondKey, second !== undefined);
+        show(secondVerb, second !== undefined);
         const why = refusing
           ? refusalText
           : (model?.refusal ?? (model?.kind === 'board' ? model.waiting : null));
         setText(promptWhy, why ?? '');
         show(promptWhy, why !== null && why !== '');
         toggle(prompt, 'prompt--no', model?.refusal !== null && model?.refusal !== undefined);
+        // Deux réponses font une bulle large: au milieu, en bas, elle ne passe jamais sous l'horloge.
         const at =
-          model?.kind === 'act' && project !== undefined
+          model?.kind === 'act' && second === undefined && project !== undefined
             ? project(model.x, model.y, PROMPT_HEIGHT)
             : null;
         toggle(prompt, 'prompt--anchored', at !== null);
@@ -320,7 +415,14 @@ export function createHud(
         requestBubble.style.top = `${String(Math.round(top))}px`;
       }
 
-      show(notice, now < noticeUntil && !menu);
+      const elapsed = Math.max(0, now - (lastNow ?? now));
+      lastNow = now;
+      const plain = now < noticeUntil;
+      noticeWas = !menu && (plain || runQueue(now, elapsed, reading(world, local)));
+      show(notice, noticeWas);
+      const bottom = noticeWas ? notice.offsetTop + notice.offsetHeight : 0;
+      if (bottom !== noticeBottom) root.style.setProperty('--avis-bas', `${String(bottom)}px`);
+      noticeBottom = bottom;
 
       show(glanceLayer, glancing && !menu);
       if (glancing) {
@@ -377,9 +479,17 @@ export function createHud(
       refusalUntil = now + UI_TUNING.refusalMs;
     },
     notice(now, iconId, text) {
-      noticeIcon.replaceChildren(icon(iconId));
-      setText(noticeText, text);
+      drawNotice(iconId, text);
       noticeUntil = now + UI_TUNING.noticeMs;
+      // L'avis de la file coupé en route reprend ensuite, le temps de se lire.
+      if (turn !== null && turn.left !== null)
+        turn.left = Math.max(turn.left, UI_TUNING.noticeMs / 2);
+      turnDrawn = false;
+    },
+    queueNotice(iconId, text, extraMs = 0) {
+      // Le même don deux fois de suite, la même pièce: une seule annonce en attente suffit.
+      if (typeof text === 'string' && queued.some((q) => q.text === text)) return;
+      queued.push({ iconId, text, extraMs, left: null });
     },
     money(now, text) {
       setText(gain, text);

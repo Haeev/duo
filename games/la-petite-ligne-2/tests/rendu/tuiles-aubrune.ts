@@ -3,9 +3,10 @@
  * vraie carte, vrais modèles de végétation et de bâtiments lus sur le disque, emprises des meubles.
  * Sert au test de budget des tuiles et au relevé (`docs/jeux/jeu-1/refonte/budget-tuiles-*.md`).
  */
+import '../../src/rendu/lieu/immeubles-ville';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { MeshStandardMaterial } from 'three';
+import { MeshStandardMaterial, Vector4 } from 'three';
 import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import type { Content } from '../../src/donnees/charger';
 import type { InkKit } from '../../src/rendu/encre/index';
@@ -57,14 +58,21 @@ export async function buildAubrune(): Promise<AubruneTiles> {
   return { ...built, stats };
 }
 
+/** Les bâtiments livrés, lus sur le disque. */
+export async function deliveredBuildings(): Promise<PlaceBuildings> {
+  const buildings = new PlaceBuildings(undefined, (url) => parseFile(diskPath(url)));
+  await buildings.ready;
+  return buildings;
+}
+
 /** Monte un grand lieu de `content`, sans construire encore aucune tuile. */
 export async function buildPlace(
   content: Content,
   id: string,
 ): Promise<Pick<AubruneTiles, 'place' | 'models'>> {
-  const buildings = new PlaceBuildings(undefined, (url) => parseFile(diskPath(url)));
+  const buildings = await deliveredBuildings();
   const models = new DecorModels(DECOR_MANIFEST, (file) => parseFile(DECORS + file));
-  await Promise.all([buildings.ready, models.ready]);
+  await models.ready;
   const place = content.places[id];
   if (place === undefined) throw new Error(`${id} absent du contenu`);
   const map = place.map;
@@ -96,6 +104,7 @@ export async function buildPlace(
     // Le nom dit le programme (`InkVariant`) que la vraie encre donnerait.
     material: (options: { variant?: string } = {}) =>
       new MeshStandardMaterial({ name: options.variant ?? 'volume' }),
+    houses: new Vector4(),
     facadeMaterial: () => new MeshStandardMaterial({ name: 'facade' }),
     backdrop: new MeshStandardMaterial(),
   } as unknown as InkKit;

@@ -8,6 +8,7 @@ import net from 'node:net';
 import type { Journal } from '../../journal';
 import type { Profile } from '../../../shared/state';
 import type {
+  DuoDataMessage,
   GameRelayMessage,
   Liaison,
   LiaisonEvent,
@@ -21,6 +22,7 @@ import {
   fromWire,
   nextDeadline,
   reduceSession,
+  seenGame,
   toWire,
   type EndSummary,
   type HostSession,
@@ -28,7 +30,7 @@ import {
   type SessionInput,
   type SessionTools,
 } from '../session-machine';
-import { MAX_LINE_BYTES, decodeWire, type GuestIntent, type WireMessage } from './wire';
+import { MAX_LINE_BYTES, decodeWire, encodeWire, type GuestIntent, type WireMessage } from './wire';
 
 export const DEFAULT_LIAISON_PORT = 39430;
 
@@ -73,7 +75,7 @@ class Link {
   }
 
   send(message: WireMessage): void {
-    if (!this.closed) this.socket.write(`${JSON.stringify(message)}\n`);
+    if (!this.closed) this.socket.write(`${encodeWire(message)}\n`);
   }
 
   close(): void {
@@ -118,6 +120,8 @@ export class LocalLiaison implements Liaison {
   private lastPeerInstance: string | null = null;
   private own: HostSession = EMPTY_SESSION;
   private peerSession: HostSession | null = null;
+  /** Une demande de rejoindre part une fois: perdue avec sa connexion, elle se refait. */
+  private joining = false;
   private linkDown = false;
   private stopped = false;
   private lostSince: number | null = null;
@@ -184,6 +188,10 @@ export class LocalLiaison implements Liaison {
   }
 
   /** Liaison provisoire: chaque machine garde son horloge (écart nul). */
+  peerClockAheadMs(): number {
+    return 0;
+  }
+
   sessionOffsetMs(): number {
     return 0;
   }
@@ -204,8 +212,8 @@ export class LocalLiaison implements Liaison {
     this.applyOwn({ type: 'close' });
   }
 
-  selectSave(choice: SalonGame['saveChoice'], save: SalonGame['save']): void {
-    this.applyOwn({ type: 'select-save', saveChoice: choice, save });
+  selectSave(choice: SalonGame['saveChoice'], save: SalonGame['save'], picked = false): void {
+    this.applyOwn({ type: 'select-save', saveChoice: choice, save, picked });
   }
 
   joinSalon(): void {
@@ -213,19 +221,30 @@ export class LocalLiaison implements Liaison {
     if (salon === undefined || salon === null || salon.guestJoined || this.link === null) return;
     // Deux salons ouverts: rejoindre celui de l'autre ferme le sien (UX 2.3).
     if (this.own.salon !== null) this.applyOwn({ type: 'close' });
+    this.joining = true;
     this.sendIntent({ type: 'join' });
   }
 
   leaveSalon(): void {
+    this.joining = false;
     if (this.joinedPeer()) this.sendIntent({ type: 'leave' });
   }
 
   setReady(ready: boolean): void {
-    this.route({ type: 'ready', seat: 'host', ready }, { type: 'ready', ready });
+    const shown = this.peerSession?.salon?.game;
+    this.route(
+      { type: 'ready', seat: 'host', ready },
+      { type: 'ready', ready, ...(shown === undefined ? {} : { seen: seenGame(shown) }) },
+    );
   }
 
   reportLoaded(): void {
     this.route({ type: 'loaded', seat: 'host' }, { type: 'loaded' });
+  }
+
+  beat(): void {
+    const next = reduceSession(this.own, { type: 'beat' }, Date.now(), this.tools);
+    this.own = { ...next, rev: this.own.rev };
   }
 
   requestPause(): void {
@@ -251,6 +270,12 @@ export class LocalLiaison implements Liaison {
       mode: message.mode,
       data: message.data,
     });
+  }
+
+  sendSave(message: DuoDataMessage): boolean {
+    if (this.link === null) return false;
+    this.link.send({ t: 'save', save: message });
+    return true;
   }
 
   private joinedPeer(): boolean {
@@ -286,9 +311,12 @@ export class LocalLiaison implements Liaison {
     if (deadline === null) return;
     this.deadlineTimer = setTimeout(
       () => {
+        this.deadlineTimer = null;
         this.applyOwn({ type: 'tick' });
+        // Minuteur sonné une fraction trop tôt: le tick n'a rien changé, on réarme.
+        this.armDeadline();
       },
-      Math.max(0, deadline - Date.now()),
+      Math.max(0, deadline - Date.now()) + 1,
     );
   }
 
@@ -450,6 +478,7 @@ export class LocalLiaison implements Liaison {
         return;
       case 'session':
         this.peerSession = fromWire(message.session, Date.now());
+        if (this.peerSession.salon?.guestJoined !== false) this.joining = false;
         this.emitSessions();
         return;
       case 'intent':
@@ -460,6 +489,9 @@ export class LocalLiaison implements Liaison {
           type: 'game',
           message: { channel: message.channel, mode: message.mode, data: message.data },
         });
+        return;
+      case 'save':
+        this.emit({ type: 'save', message: message.save });
         return;
       case 'bye':
         this.onBye();
@@ -474,7 +506,7 @@ export class LocalLiaison implements Liaison {
       case 'leave':
         return { type: 'leave' };
       case 'ready':
-        return { type: 'ready', seat: 'guest', ready: intent.ready };
+        return { type: 'ready', seat: 'guest', ready: intent.ready, seen: intent.seen };
       case 'loaded':
         return { type: 'loaded', seat: 'guest' };
       case 'pause':
@@ -538,7 +570,10 @@ export class LocalLiaison implements Liaison {
       this.emit({ type: 'link', up: true });
     }
     this.link?.send({ t: 'session', session: toWire(this.own, Date.now()) });
+    // Deux connexions croisées: la demande est peut-être partie sur celle que l'autre a fermée.
+    if (this.joining) this.sendIntent({ type: 'join' });
     this.emitSessions();
+    this.emit({ type: 'connected' });
   }
 
   private onClosed(link: Link): void {

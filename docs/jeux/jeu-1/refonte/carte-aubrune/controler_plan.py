@@ -787,10 +787,27 @@ class Grille:
         from collections import deque
         self.deque = deque
         self.c = carte
-        # Passages d'une même pièce sans bâtiment (la bouche d'un tunnel, son escalier): par nom de pièce, les cases
-        # du dehors. En atteindre une mène aux autres.
-        self.passages = {it['id']: [int(p['dehors']['y']) * carte['width'] + int(p['dehors']['x']) for p in it['passages']]
-                         for it in interieurs if it.get('passages')}
+        # Bouches d'un même groupe de pièces reliées par des escaliers (outils/lieu/bouches.ts): les cases du dehors
+        # de leurs passages et de leur porte. En atteindre une mène aux autres. Par nom de pièce, son groupe.
+        self.passages, self.groupes = {}, []
+        par_id = {it['id']: it for it in interieurs}
+        seuils = {p['to']: p for p in carte.get('doors', {}).values()}
+        for nom in par_id:
+            if nom in self.passages:
+                continue
+            groupe, pile = [], [nom]
+            while pile:
+                it = par_id.get(pile.pop())
+                if it is None or it['id'] in self.passages:
+                    continue
+                self.passages[it['id']] = groupe
+                groupe += [(int(p['dehors']['y']) * carte['width'] + int(p['dehors']['x']), gid(p.get('verrou') or '')) for p in it.get('passages', [])]
+                seuil = seuils.get(gid(it['id']) + '-porte')
+                if seuil:
+                    groupe.append((int(seuil['y']) * carte['width'] + int(seuil['x']), ''))
+                pile += [e['vers'] for e in it.get('escaliers', [])]
+            if len(groupe) > 1:
+                self.groupes.append(groupe)
         self.W, self.H = carte['width'], carte['height']
         W, H = self.W, self.H
         self.base = bytearray(W * H)
@@ -829,7 +846,8 @@ class Grille:
         file = self.deque([s])
         while file:
             i = file.popleft(); x = i % W
-            for cases in self.passages.values():
+            for passages in self.groupes:
+                cases = [j for j, lk in passages if not lk or lk in ouverts]
                 if i in cases:
                     for j in cases:
                         if not vu[j] and not mur[j]:
@@ -854,10 +872,10 @@ class Grille:
     def touche(self, vu, x, y):
         return bool(vu[int(y) * self.W + int(x)])
 
-    def touche_noeud(self, vu, nn):
+    def touche_noeud(self, vu, nn, ouverts):
         """Un nœud du dehors par sa case; un nœud souterrain (`dans`) par un passage de sa pièce."""
         if nn.get('dans'):
-            return any(vu[i] for i in self.passages.get(nn['dans'], []))
+            return any(vu[i] for i, lk in self.passages.get(nn['dans'], []) if not lk or lk in ouverts)
         return self.touche(vu, nn['x'], nn['y'])
 
 
@@ -937,7 +955,7 @@ def controler_histoire(d, carte, fiches):
             if not ouverte_histoire and p >= PART_OUVERTE:
                 err.append("état %s: la zone %s est ouverte (%.0f %%) avant l'étape qui l'ouvre" % (nom, z, 100 * p))
         for k, nn in N.items():
-            g_ = G.touche_noeud(vu, nn)
+            g_ = G.touche_noeud(vu, nn, ouverts)
             if g_ and k not in gr:
                 err.append("état %s: le nœud %s (zone %s) est atteint à pied, le graphe le dit fermé: un verrou se contourne" % (nom, k, nn['zone']))
             elif k in gr and not g_:
@@ -964,7 +982,7 @@ def controler_histoire(d, carte, fiches):
             else:
                 err.append("étape %s: point %s inconnu de la carte" % (k, c)); continue
             nb += 1
-            if not G.touche_noeud(vu, nn):
+            if not G.touche_noeud(vu, nn, ouverts):
                 err.append("étape %s: sa cible %s n'est pas atteignable quand l'étape s'ouvre (verrous ouverts: %s)" % (k, c, ','.join(sorted(ouverts)) or '-'))
     info.append("histoire: %d étapes lues, %d lèvent un verrou ou ouvrent une zone, %d états contrôlés, %d cibles atteignables à leur ouverture" % (
         len(etapes), len(lus), len(etats), nb))
@@ -1082,6 +1100,11 @@ class Lieu:
                 return k
         return None
 
+    def verrouillee(self, porte, ouverts):
+        """Une porte fermée par un verrou de l'histoire (`opens`: <lieu>.verrou.<id>) encore en place."""
+        cles = [c.get('key', '').split('.verrou.') for c in self.portes[porte].get('opens', [])]
+        return any(len(c) == 2 and c[1] not in ouverts for c in cles)
+
     def libre(self, mur, i):
         return not mur[i] and i not in self.case_porte
 
@@ -1127,6 +1150,8 @@ class Lieu:
             for k in self.touche_porte.get(i, ()):
                 if k not in portes_vues:
                     portes_vues.add(k)
+                    if self.verrouillee(k, ouverts):
+                        continue  # on la touche, elle ne s'ouvre pas (le passage d'une galerie sous verrou)
                     j = self.arrivee(mur, self.portes[k]['to'])
                     if j is not None and not vu[j]:
                         vu[j] = 1; file.append(j)
@@ -1568,8 +1593,11 @@ def eprouver(d):
             err, _ = controler_acces(c, carte, lire_fiches(), interieurs=list(salles.values()))
         else:
             err, _ = controler(c)
-        ok = any(attendu in e for e in err)
-        print("  %s %s: %s" % ('vu ' if ok else 'RATÉ', nom, next((e for e in err if attendu in e), '(aucune erreur de ce type)')))
+        # Plusieurs morceaux: tous dans la même erreur (le reste du message peut changer).
+        morceaux = (attendu,) if isinstance(attendu, str) else attendu
+        vue = next((e for e in err if all(m in e for m in morceaux)), None)
+        ok = vue is not None
+        print("  %s %s: %s" % ('vu ' if ok else 'RATÉ', nom, vue if ok else '(aucune erreur de ce type)'))
         return ok
 
     def ordre_faux(c):
@@ -1727,7 +1755,7 @@ def eprouver(d):
               ("vanne posée sur l'eau (version 1)", vanne_dans_l_eau, "dans l'eau"), ("porte du gabarit sur la mauvaise façade", porte_mal_gabaritee, "façade"),
               ("ordre des verrous annoncé faux", ordre_faux, "dans les fiches"), ("frênes qui ne barrent que la moitié de l'étranglement", frenes_trop_courts, "se contourne"),
               ("belvédère atteint sans antichambre déclarée", belvedere_non_declare, "hors antichambre"),
-              ("table de l'épicerie sur la baie (signalement 1)", table_epicerie_sur_la_baie, "meuble « lit-pension-1 » (lit-simple, sleep), dans « epicerie-etage »"),
+              ("table de l'épicerie sur la baie (signalement 1)", table_epicerie_sur_la_baie, ("accès, ", "meuble « lit-pension-1 »", "dans « epicerie-etage »", "n'est pas atteignable à pied")),
               ("salle de la maison murée (signalement 2)", salle_fermee_maison, "porte « maison-rdc-esc-maison-cave »"),
               ("escalier du moulin qui fait arriver dans le mur", escalier_dans_le_mur, "hors de « moulin-etage »"),
               ("chaise du café à cheval sur quatre cases", chaise_a_cheval, "posé à cheval"),

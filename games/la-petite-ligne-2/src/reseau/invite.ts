@@ -17,10 +17,12 @@ import type { Intent, StepInput } from '../simulation/noyau/entrees';
 import type { GameEvent } from '../simulation/noyau/evenements';
 import {
   CHANNEL,
+  CommonWireSchema,
   EventsSchema,
   FastSchema,
   GuestInputSchema,
   SLICE_SCHEMAS,
+  type CommonWire,
   type FastMessage,
   type SliceMessage,
 } from './canaux';
@@ -34,6 +36,8 @@ import {
 import { createPlaceAssembler, PLACE_PART_CHANNEL, PlacePartSchema } from './etat-lieu';
 import { createProgressAssembler, PROGRESS_PART_CHANNEL, ProgressPartSchema } from './progression';
 import { NET_SETTINGS, type NetSettings } from './reglages';
+import { dayAndMinutes, gameTime } from '../simulation/monde/trains-appeles';
+import { unpackCommon } from './tranches';
 
 /** Où en est le lieu chez l'invité: le jeu montre l'attente pendant `switching`. */
 export type PlaceStatus =
@@ -153,7 +157,7 @@ export function createGuest(
   const snapshots = createSnapshotBuffer(settings.interpolation);
   const progress = createProgressAssembler();
   const placeParts = createPlaceAssembler();
-  let common: SliceMessage<'common'> | null = null;
+  let common: CommonWire | null = null;
   let players: SliceMessage<'players'> | null = null;
   let place: SliceMessage<'place'> | null = null;
   let fast: FastMessage | null = null;
@@ -198,7 +202,7 @@ export function createGuest(
     return common !== null && w.common.place !== common.common.place;
   }
 
-  function onCommon(message: SliceMessage<'common'>): void {
+  function onCommon(message: CommonWire): void {
     const before = common?.common.place ?? null;
     common = message;
     stale = true;
@@ -252,9 +256,7 @@ export function createGuest(
   const subscriptions = [
     // Le rapide s'abonne avant les tranches: un instantané reçu avant les écouteurs passe d'abord.
     net.channel(CHANNEL.fast, { mode: 'latest', schema: FastSchema }).onMessage(onFast),
-    net
-      .channel(CHANNEL.common, { mode: 'latest', schema: SLICE_SCHEMAS.common })
-      .onMessage(onCommon),
+    net.channel(CHANNEL.common, { mode: 'latest', schema: CommonWireSchema }).onMessage(onCommon),
     net
       .channel(CHANNEL.players, { mode: 'latest', schema: SLICE_SCHEMAS.players })
       .onMessage((message) => {
@@ -302,7 +304,8 @@ export function createGuest(
       seed: common.seed,
       rng: [0, 0, 0, 0],
       minutes: fast.minutes,
-      common: common.common,
+      // Le jour va avec l'heure: du même message, sinon l'aube se voit deux fois.
+      common: { ...unpackCommon(common.common, content), day: fast.day },
       players: [playerFrom(players.players[0], fast, 0), playerFrom(players.players[1], fast, 1)],
       progress: known,
       places: { [place.id]: placeFrom(content, place.id, place.place, fast) },
@@ -357,13 +360,20 @@ export function createGuest(
       const id = shown.common.place;
       const current = shown.places[id];
       let villagers = current?.villagers;
-      let minutes = shown.minutes;
+      let { minutes } = shown;
+      let { day } = shown.common;
       if (sample !== null) {
         const { a, b, t } = sample;
         lerpMover(a.players[0], b.players[0], t, bodies[0]);
         lerpMover(a.players[1], b.players[1], t, bodies[1]);
-        minutes = a.minutes + (b.minutes - a.minutes) * t;
-        if (Math.abs(b.minutes - a.minutes) > 720) minutes = b.minutes;
+        // Le jour et l'heure ensemble, en temps de jeu continu; une nuit dormie se saute net.
+        const { dayStart } = content.settings.clock;
+        const from = gameTime(a.day, a.minutes, dayStart);
+        const gap = gameTime(b.day, b.minutes, dayStart) - from;
+        ({ day, minutes } =
+          gap >= 0 && gap <= settings.interpolation.maxClockGapMinutes
+            ? dayAndMinutes(from + gap * t, dayStart)
+            : b);
         if (current !== undefined) {
           const moved: PlaceState['villagers'] = {};
           const order = content.places[id]?.villagers ?? [];
@@ -382,6 +392,7 @@ export function createGuest(
       if (me !== null && !behind(w)) walk.render(dt, alpha, bodies[me]);
       return {
         ...shown,
+        common: { ...shown.common, day },
         minutes,
         players: [
           { ...shown.players[0], body: bodies[0] },

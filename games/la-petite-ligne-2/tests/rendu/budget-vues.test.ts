@@ -1,11 +1,15 @@
 // Budget par vue d'Aubrune (cahier des charges, `INK_SETTINGS.budget`; audit du 2026-12-28, C70 et
 // C71): triangles et appels de dessin de la scène et de l'ombre du soleil, sans personnages, aux
 // endroits les plus chargés de la carte. S'ajoute au budget par tuile (`budget-tuiles.test.ts`).
+// Points calculés pour rien dehors (C27 et C67): la table et le sol des tuiles se dessinent après ce
+// qui les cache. Un seul montage d'Aubrune pour tous (relecture JR11); le balayage de tous les points:
+// `tests/longues/budget-points-de-vue.longue.ts`.
 import { Box3, BufferAttribute, BufferGeometry, Mesh, OrthographicCamera, Vector3 } from 'three';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { SUN_LAYER } from '../../src/rendu/encre/ombres';
-import { INK_SETTINGS } from '../../src/rendu/encre/reglages';
 import { type Eye, type FusedPiece, trimFused } from '../../src/rendu/lieu/tri-exemplaires';
+import { gameContent } from '../aides';
+import { DECOR_CALLS, DECOR_CEILING } from './plafonds';
 import { type PlaceView, buildAubruneView } from './vue-aubrune';
 
 /** Les vues les plus chargées des 138 points du graphe de la carte (nom, x, y). */
@@ -23,6 +27,20 @@ const HOT = [
   ['gr5', 246.5, 108],
   ['bj', 259.5, 126.8],
   ['quai', 204, 102.5],
+  ['n1', 208.5, 92],
+  ['porte-ecole', 247.5, 106.5],
+  ['gr0', 182.5, 108],
+  ['porte-forge', 266.5, 106.5],
+] as const;
+
+/** Points de vue: x, y, largeur (m). Place, quai, bois serré, rivière, centre du bourg, voie. */
+const VIEWS = [
+  [204, 116, 14],
+  [204, 102.5, 14],
+  [60, 60, 14],
+  [204, 129, 28],
+  [259.5, 108, 28],
+  [44, 97.5, 28],
 ] as const;
 
 let aubrune: PlaceView;
@@ -32,18 +50,45 @@ beforeAll(async () => {
 }, 20_000);
 
 describe('budget par vue d’Aubrune', () => {
+  const DECOR_TRIANGLES = DECOR_CEILING.aubrune ?? 0;
+
   for (const width of [14, 28])
-    it(`tient 350 000 triangles, ombres comprises, en vue de ${String(width)} m`, () => {
+    it(`tient le plafond de triangles du décor, ombres comprises, en vue de ${String(width)} m`, () => {
       const over: string[] = [];
       for (const [name, x, y] of HOT)
         for (const minutes of [450, 720, 1080]) {
           aubrune.look(x, y, width, minutes);
           const { triangles } = aubrune.count();
-          if (triangles > INK_SETTINGS.budget.triangles)
+          if (triangles > DECOR_TRIANGLES)
             over.push(`${name} à ${String(minutes)}: ${String(triangles)}`);
         }
       expect(over).toEqual([]);
     });
+
+  it('compte la même chose quel que soit le chemin suivi', () => {
+    const measure = (x: number, y: number, minutes: number): number => {
+      aubrune.look(x, y, 28, minutes);
+      return aubrune.count().triangles;
+    };
+    const first = measure(208.5, 92, 450);
+    measure(210, 93, 1080);
+    measure(259.5, 108, 720);
+    expect(measure(208.5, 92, 450)).toBe(first);
+    measure(208.5, 92, 1080);
+    expect(measure(208.5, 92, 450)).toBe(first);
+  });
+
+  it('n’écarte de la passe d’ombre que des volumes dont l’ombre tombe hors du cadre', () => {
+    let dropped = 0;
+    for (const [name, x, y] of HOT)
+      for (const minutes of [420, 720, 1080, 1170]) {
+        aubrune.look(x, y, 28, minutes);
+        const found = aubrune.droppedShadows();
+        expect(found.wrong, `${name} à ${String(minutes)}`).toEqual([]);
+        dropped += found.dropped;
+      }
+    expect(dropped).toBeGreaterThan(100);
+  });
 
   it('ne perd aucun point de l’image en écartant les exemplaires hors du champ', () => {
     for (const [, x, y] of HOT.slice(0, 8)) {
@@ -54,6 +99,48 @@ describe('budget par vue d’Aubrune', () => {
       aubrune.tiled.eye.camera = aubrune.camera;
       expect(trimmed).toEqual(whole);
     }
+  });
+});
+
+describe('appels de dessin par vue d’Aubrune', () => {
+  it('laisse la place des habitants dans le budget, en vue de 28 m', () => {
+    const nodes = gameContent().places.aubrune?.map.graph?.nodes ?? {};
+    const over: string[] = [];
+    for (const id of ['gr6', 'gr5', 'porte-cafe', 'bj', 'quai', 'quai-o', 'porte-eglise', 'pl']) {
+      const node = nodes[id];
+      if (node === undefined) throw new Error(`point absent: ${id}`);
+      for (const minutes of [450, 720, 1080]) {
+        aubrune.look(node.x, node.y, 28, minutes);
+        const { calls } = aubrune.count();
+        if (calls > DECOR_CALLS) over.push(`${id} à ${String(minutes)}: ${String(calls)}`);
+      }
+    }
+    expect(over).toEqual([]);
+  });
+});
+
+describe('ordre de dessin des sols', () => {
+  it('ne calcule la table que là où aucune tuile ne la couvre', () => {
+    for (const [x, y, width] of VIEWS) {
+      aubrune.look(x, y, width);
+      const table = aubrune.shaded().of((mesh) => mesh === aubrune.table);
+      expect(table, `table en (${String(x)}, ${String(y)})`).toBeLessThan(0.01);
+    }
+  });
+
+  it('ne calcule pas le sol sous les arbres d’un bois serré', () => {
+    aubrune.look(60, 60, 14);
+    const ground = aubrune.shaded().of((mesh) => mesh.name === 'sol');
+    expect(ground).toBeLessThan(0.3);
+  });
+
+  it('tient le nombre d’écrans calculés, en moyenne des vues', () => {
+    let sum = 0;
+    for (const [x, y, width] of VIEWS) {
+      aubrune.look(x, y, width);
+      sum += aubrune.shaded().total;
+    }
+    expect(sum / VIEWS.length).toBeLessThan(1.7);
   });
 });
 
@@ -150,6 +237,25 @@ describe('tri des exemplaires d’un maillage fusionné', () => {
     }
     // Le tri tient plusieurs images: il n'est pas refait à chacune.
     expect(refreshed).toBeLessThan(120);
+  });
+
+  it('refait le choix après un zoom avant, sur place', () => {
+    const eye: Eye = { camera: camera(30, 30, 0.8, 0.8, 28) };
+    const { mesh } = field(eye);
+    const wide = eye.camera;
+    if (wide === null) throw new Error('caméra absente');
+    const large = drawn(mesh, wide).size;
+    const close = camera(30, 30, 0.8, 0.7, 8);
+    eye.camera = close;
+    const kept = drawn(mesh, close).size;
+    const fresh = field({ camera: close });
+    expect(kept).toBe(drawn(fresh.mesh, close).size);
+    expect(kept).toBeLessThan(large / 3);
+    // Un zoom léger, lui, ne refait rien.
+    const version = mesh.geometry.index?.version;
+    eye.camera = camera(30, 30, 0.8, 0.7, 7.6);
+    drawn(mesh, eye.camera);
+    expect(mesh.geometry.index?.version).toBe(version);
   });
 
   it('laisse le maillage entier à une passe inconnue, et sans caméra de vue', () => {

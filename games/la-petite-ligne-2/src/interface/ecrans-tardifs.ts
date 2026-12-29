@@ -3,9 +3,10 @@
  * L'interface les tient comme s'ils étaient là: chacun a ici son remplaçant, qui garde ce qu'il
  * reçoit jusqu'à l'arrivée du lot (`a-la-demande.ts`).
  *
- * Touches reçues pendant l'attente. Celle qui ferme renonce tout de suite. Celle qui valide répète
- * la demande et ne va pas plus loin: rejouée, elle achèterait ou lancerait ce que le joueur n'a
- * pas encore vu. Toutes les autres sont rejouées, à leur heure, à l'écran qui arrive.
+ * Touches reçues pendant l'attente. Celle qui ferme renonce tout de suite. Celle qui valide ou qui
+ * engage répète la demande et ne va pas plus loin, jusqu'à un instant après l'arrivée de l'écran:
+ * elle achèterait ou lancerait ce que le joueur n'a pas encore vu. Les autres appuis sont rejoués, à
+ * leur heure, à l'écran qui arrive; les répétitions d'une touche tenue, non.
  */
 import type { PlayerIndex } from '../donnees/schemas/communs';
 import type { ReadonlyWorld } from '../etat/monde';
@@ -13,7 +14,7 @@ import type { GameEvent } from '../simulation/noyau/evenements';
 import { pairRole } from '../simulation/peche/a-deux';
 import { canStartFishing } from '../simulation/peche/lecture';
 import type { SkittlesTable } from '../simulation/quilles/table';
-import { createKeyRelay, createLateGroup, createLot, type Lot } from './a-la-demande';
+import { createKeyRelay, createLateGroup, createLot, type Late, type Lot } from './a-la-demande';
 import type { DecoMode } from './deco/deco';
 import type * as Screens from './ecrans-lot';
 import type { CharacterEditor } from './editeur/editeur';
@@ -25,6 +26,18 @@ export type ScreenLot = typeof Screens;
 
 /** Un seul lot pour la séance: la partie suivante le trouve déjà là. */
 export const screenLot: Lot<ScreenLot> = createLot(() => import('./ecrans-lot'));
+
+/** Un avis de rue (« il a noté une envie ») ne se dit plus passé ce temps (ms). */
+export const STALE_NOTICE_MS = 30_000;
+
+/** Ce qu'apprend, par un avis, un joueur dont la partie de quilles se passe sans écran. */
+export type SkittlesNews =
+  /** Arrêtée avant la première boule: mise rendue, ou rien misé. */
+  | { readonly kind: 'refunded' | 'stopped' }
+  /** Il en sort après la première boule, l'autre finit: sa mise y reste, ou rien misé. */
+  | { readonly kind: 'leftStaked' | 'left' }
+  /** Finie: sa part du lot (centimes). */
+  | { readonly kind: 'over'; readonly share: number };
 
 type KeyTarget = Pick<Window, 'addEventListener' | 'removeEventListener'>;
 type Opening = GameEvent['type'];
@@ -53,41 +66,76 @@ export interface LateScreensOptions {
   readonly world: () => ReadonlyWorld | null;
   readonly local: () => PlayerIndex | null;
   readonly pad: KeyReader;
-  readonly onTrouble: (kind: 'retry' | 'lost') => void;
+  /** Temps laissé au joueur pour voir un écran attendu avant qu'une touche y valide (ms). */
+  readonly openGuardMs?: number;
+  readonly onTrouble: (kind: 'retry' | 'lost', name: string) => void;
 }
 
 export interface CounterSpec<R> {
+  /** Ce que le joueur demande, tel qu'un avis le nomme. */
+  readonly name: string;
   readonly create: (lot: ScreenLot) => Counter<R>;
   /** Les événements qui ouvrent l'écran chez le joueur qu'ils nomment. */
   readonly opening: readonly Opening[];
-  /** Réponse à un événement gardé, selon qu'une ouverture attend ou non. */
-  readonly early: (waiting: boolean) => R;
+  /** Les événements que l'écran annonce même fermé: ils relancent un lot perdu. */
+  readonly announces?: readonly Opening[];
+  /** Touches propres à l'écran qui engagent sans passer par « valider » (tout livrer). */
+  readonly engages?: readonly string[];
+  /** Réponse à un événement gardé. */
+  readonly early: () => R;
   /** La vraie réponse, connue à l'arrivée de l'écran. */
   readonly onLate?: (result: R) => void;
 }
 
 export interface StationSpec {
+  readonly name: string;
   readonly create: (lot: ScreenLot, keyTarget: KeyTarget) => Station;
   readonly keyTarget: KeyTarget;
   readonly opening: Opening;
+  /** Les événements qui ont besoin de l'écran sans que ce joueur l'ait demandé. */
+  readonly needs?: readonly Opening[];
+  /** Ceux qui éteignent ce besoin. */
+  readonly settles?: readonly Opening[];
   readonly abandon?: () => void;
+  readonly onWait?: () => void;
+  readonly onArrive?: () => void;
 }
 
 export interface LateScreens {
   counter<R>(spec: CounterSpec<R>): Counter<R>;
   station(spec: StationSpec): Station;
-  editor(create: (lot: ScreenLot) => CharacterEditor): Omit<CharacterEditor, 'draft'>;
-  deco(create: (lot: ScreenLot) => DecoMode): Omit<DecoMode, 'close'>;
-  fishing(options: FishingOverlayOptions): FishingOverlay;
-  skittles(table: SkittlesTable, create: (lot: ScreenLot) => SkittlesOverlay): SkittlesOverlay;
+  /** `onMissed`: l'éditeur demandé n'est pas venu, il faut pouvoir le redemander. */
+  editor(
+    name: string,
+    create: (lot: ScreenLot) => CharacterEditor,
+    onMissed: () => void,
+  ): Omit<CharacterEditor, 'draft'> & {
+    missed(): boolean;
+    /** Il va falloir l'ouvrir de soi-même dès qu'il sera là: son lot se charge jusqu'au bout. */
+    expect(): void;
+  };
+  deco(name: string, create: (lot: ScreenLot) => DecoMode): Omit<DecoMode, 'close'>;
+  fishing(name: string, options: FishingOverlayOptions): FishingOverlay;
+  /** `quit`: rend la partie (et la mise avant la première boule) faute d'écran pour la jouer. */
+  skittles(
+    table: SkittlesTable,
+    create: (lot: ScreenLot) => SkittlesOverlay,
+    without?: {
+      readonly name: string;
+      readonly quit: () => void;
+      readonly say: (news: SkittlesNews) => void;
+    },
+  ): SkittlesOverlay;
   /** Une image du jeu, le monde étant là. */
   frame(): void;
-  /** Un écran demandé attend le lot: ouvert pour le clavier, encore invisible. */
-  waiting(): boolean;
+  /** Le code des écrans est là: une ouverture n'attendra pas. */
+  ready(): boolean;
+  /** Depuis combien de temps un écran demandé attend, encore invisible (ms); `null`: aucun. */
+  awaited(): number | null;
 }
 
 export function createLateScreens(options: LateScreensOptions): LateScreens {
-  const { world, local, pad } = options;
+  const { lot, world, local, pad, openGuardMs = 0 } = options;
   const group = createLateGroup<ScreenLot>(options);
   let drawn = false;
 
@@ -96,10 +144,16 @@ export function createLateScreens(options: LateScreensOptions): LateScreens {
   const validates = (code: string): boolean =>
     code === 'Space' || code === 'Enter' || pad.is('act', code) || pad.is('confirm', code);
 
+  /** L'écran attendu vient de paraître: une touche qui valide vise encore ce qu'il y avait avant. */
+  const tooSoon = <S>(late: Late<S>, code: string, engages: readonly string[] = []): boolean =>
+    (validates(code) || engages.includes(code)) && late.fresh(openGuardMs);
+
   return {
     counter<R>(spec: CounterSpec<R>): Counter<R> {
       const late = group.add<Counter<R>>({
+        name: spec.name,
         create: spec.create,
+        ...(spec.announces === undefined ? {} : { staleMs: STALE_NOTICE_MS }),
         advance(screen, _dtMs, at) {
           const w = world();
           const me = local();
@@ -111,24 +165,26 @@ export function createLateScreens(options: LateScreensOptions): LateScreens {
         onEvent(event, me, at) {
           const screen = late.screen();
           if (screen !== null) return screen.onEvent(event, me, at);
-          const waiting = late.waiting();
           const give = (s: Counter<R>): void => {
             const result = s.onEvent(event, me, at);
             spec.onLate?.(result);
           };
           if (opens(event, spec.opening)) late.open(give);
+          else if (spec.announces?.includes(event.type) === true) late.need(give);
           else late.tell(give);
-          return spec.early(waiting);
+          return spec.early();
         },
         frame(w, me, at) {
           late.screen()?.frame(w, me, at);
         },
         key(code, at) {
           const screen = late.screen();
-          if (screen !== null) return screen.key(code, at);
+          if (screen !== null)
+            return (screen.isOpen() && tooSoon(late, code, spec.engages)) || screen.key(code, at);
           if (!late.waiting()) return false;
           if (pad.is('back', code)) late.cancel();
-          else if (!validates(code)) late.key((s) => s.key(code, at));
+          else if (!validates(code) && spec.engages?.includes(code) !== true)
+            late.key((s) => s.key(code, at));
           return true;
         },
         dispose() {
@@ -138,20 +194,28 @@ export function createLateScreens(options: LateScreensOptions): LateScreens {
     },
 
     station(spec) {
-      const relay = createKeyRelay(spec.keyTarget, (event, replay) => {
-        if (!late.waiting()) return;
-        event.preventDefault();
-        // Personne d'autre ne lit la touche d'un écran ouvert, même en attente.
-        event.stopImmediatePropagation();
-        if (event.type === 'keydown' && pad.is('back', event.code)) late.cancel();
-        else if (!validates(event.code)) late.key(replay);
-      });
+      const relay = createKeyRelay(
+        spec.keyTarget,
+        (event, replay) => {
+          if (!late.waiting()) return;
+          event.preventDefault();
+          // Personne d'autre ne lit la touche d'un écran ouvert, même en attente.
+          event.stopImmediatePropagation();
+          if (event.repeat) return;
+          if (event.type === 'keydown' && pad.is('back', event.code)) late.cancel();
+          else if (!validates(event.code)) late.key(replay);
+        },
+        (event) => late.screen()?.isOpen() === true && tooSoon(late, event.code),
+      );
       const late = group.add<Station>({
+        name: spec.name,
         create: (lot) => spec.create(lot, relay.target),
         advance(screen, dtMs) {
           screen.frame(dtMs);
         },
         ...(spec.abandon === undefined ? {} : { abandon: spec.abandon }),
+        ...(spec.onWait === undefined ? {} : { onWait: spec.onWait }),
+        ...(spec.onArrive === undefined ? {} : { onArrive: spec.onArrive }),
       });
       return {
         isOpen: () => late.screen()?.isOpen() ?? late.waiting(),
@@ -160,6 +224,13 @@ export function createLateScreens(options: LateScreensOptions): LateScreens {
             s.onEvent(event);
           };
           if (opens(event, [spec.opening])) late.open(give);
+          else if (spec.needs?.includes(event.type) === true) late.need(give);
+          else if (
+            late.screen() === null &&
+            !late.waiting() &&
+            spec.settles?.includes(event.type) === true
+          )
+            late.forget();
           else late.tell(give);
         },
         frame(dtMs) {
@@ -172,8 +243,13 @@ export function createLateScreens(options: LateScreensOptions): LateScreens {
       };
     },
 
-    editor(create) {
-      const late = group.add<CharacterEditor>({ create, advance: () => undefined });
+    editor(name, create, onMissed) {
+      const late = group.add<CharacterEditor>({
+        name,
+        create,
+        advance: () => undefined,
+        abandon: onMissed,
+      });
       return {
         open(mode, w, me) {
           // À l'arrivée du lot, l'éditeur part du monde du moment.
@@ -184,11 +260,18 @@ export function createLateScreens(options: LateScreensOptions): LateScreens {
         isOpen: () => late.screen()?.isOpen() ?? late.waiting(),
         key(event) {
           const screen = late.screen();
-          if (screen !== null) return screen.key(event);
+          if (screen !== null)
+            return (screen.isOpen() && tooSoon(late, event.code)) || screen.key(event);
           if (!late.waiting()) return false;
-          // Pas de renoncement: composer son personnage fait partie de l'histoire.
-          if (!validates(event.code) && !pad.is('back', event.code)) late.key((s) => s.key(event));
+          if (event.repeat) return true;
+          // Renoncer ne saute rien: la réplique ou le miroir qui l'ouvrait le redemandera.
+          if (pad.is('back', event.code)) late.cancel();
+          else if (!validates(event.code)) late.key((s) => s.key(event));
           return true;
+        },
+        missed: () => late.missed(),
+        expect() {
+          late.need(() => undefined);
         },
         frame(dt, w, me) {
           late.screen()?.frame(dt, w, me);
@@ -199,8 +282,9 @@ export function createLateScreens(options: LateScreensOptions): LateScreens {
       };
     },
 
-    deco(create) {
+    deco(name, create) {
       const late = group.add<DecoMode>({
+        name,
         create,
         advance(screen) {
           screen.frame();
@@ -215,11 +299,14 @@ export function createLateScreens(options: LateScreensOptions): LateScreens {
         isOpen: () => late.screen()?.isOpen() ?? late.waiting(),
         key(event) {
           const screen = late.screen();
-          if (screen !== null) return screen.key(event);
+          if (screen !== null)
+            return (screen.isOpen() && tooSoon(late, event.code)) || screen.key(event);
           if (!late.waiting()) return false;
           if (event.repeat === true) return true;
-          if (pad.is('back', event.code) || pad.is('deco', event.code)) late.cancel();
-          else if (!validates(event.code)) late.key((s) => s.key(event));
+          if (pad.is('back', event.code)) late.cancel();
+          // Un second appui sur la touche du mode répète la demande, il ne la retire pas.
+          else if (!validates(event.code) && !pad.is('deco', event.code))
+            late.key((s) => s.key(event));
           return true;
         },
         onEvent(event, me) {
@@ -237,11 +324,12 @@ export function createLateScreens(options: LateScreensOptions): LateScreens {
       };
     },
 
-    fishing(fishing) {
-      const relay = createKeyRelay(fishing.keyTarget, (event, replay) => {
+    fishing(name, fishing) {
+      const early = (event: KeyboardEvent, replay: () => void): void => {
         if (late.waiting()) {
           if (event.type === 'keydown' && pad.is('back', event.code)) late.cancel();
-          else if (event.type === 'keyup' || !validates(event.code)) late.key(replay);
+          else if (event.type === 'keyup' || (!event.repeat && !validates(event.code)))
+            late.key(replay);
           event.preventDefault();
           return;
         }
@@ -253,8 +341,17 @@ export function createLateScreens(options: LateScreensOptions): LateScreens {
         if (fishing.aim(me) !== null || !canStartFishing(fishing.content, w, me)) return;
         event.preventDefault();
         late.open(replay);
-      });
+      };
+      const relay = createKeyRelay(
+        fishing.keyTarget,
+        early,
+        (event) => late.screen()?.capturing() === true && tooSoon(late, event.code),
+      );
+      /** L'épuisette est dans mes mains (l'hôte l'a donnée d'office), l'écran manque. */
+      let netting = false;
       const late = group.add<FishingOverlay>({
+        name,
+        loud: true,
         create: (lot) => lot.createFishingOverlay({ ...fishing, keyTarget: relay.target }),
         advance(screen, dtMs) {
           screen.frame(dtMs / 1000);
@@ -262,18 +359,22 @@ export function createLateScreens(options: LateScreensOptions): LateScreens {
       });
       return {
         frame(dt) {
-          late.screen()?.frame(dt);
-        },
-        capturing() {
           const screen = late.screen();
-          if (screen !== null) return screen.capturing();
-          if (late.waiting()) return true;
-          // Partie reprise à l'épuisette: le personnage tient son poste.
+          if (screen !== null) {
+            screen.frame(dt);
+            return;
+          }
           const w = world();
           const me = local();
           const lines = w?.places[w.common.place]?.fishing?.lines;
-          return lines !== undefined && me !== null && pairRole(lines, me)?.role === 'net';
+          const net = lines !== undefined && me !== null && pairRole(lines, me)?.role === 'net';
+          // L'écran lira son rôle dans l'état: rien à lui rejouer, il faut seulement qu'il vienne.
+          if (net && !netting) late.need(() => undefined);
+          else if (!net && netting) late.forget();
+          netting = net;
         },
+        // Sans écran, le joueur nommé à l'épuisette reste libre de s'éloigner.
+        capturing: () => late.screen()?.capturing() ?? late.waiting(),
         onEvent(event) {
           late.tell((s) => {
             s.onEvent(event);
@@ -286,24 +387,76 @@ export function createLateScreens(options: LateScreensOptions): LateScreens {
       };
     },
 
-    skittles(table, create) {
-      const late = group.add<SkittlesOverlay>({ create, advance: () => undefined });
+    skittles(table, create, without) {
+      const late = group.add<SkittlesOverlay>({
+        name: without?.name ?? '',
+        create,
+        advance: () => undefined,
+        loud: without !== undefined,
+      });
+      /** Partie déjà quittée, faute d'écran; et ce que ce joueur y a misé (centimes). */
+      let returned = false;
+      let stake = 0;
+
+      /** Une fin de partie que nul écran ne montrera: dite par un avis, et la caméra rendue. */
+      function conclude(event: Extract<GameEvent, { type: 'skittles_ended' }>): void {
+        const me = local();
+        table.dismissEnd();
+        if (me === null || !event.players.includes(me)) return;
+        if (event.refund) without?.say({ kind: stake > 0 ? 'refunded' : 'stopped' });
+        else without?.say({ kind: 'over', share: event.shares[me] });
+      }
+
       return {
         frame(dt) {
           const screen = late.screen();
           // Sans l'écran, la partie avance quand même: la table ne dépend pas de lui.
-          if (screen === null) table.frame(dt);
-          else screen.frame(dt);
+          if (screen !== null) {
+            screen.frame(dt);
+            return;
+          }
+          table.frame(dt);
+          const me = local();
+          const playing = me !== null && table.present(me);
+          const ended = table.ended();
+          if (!playing) returned = false;
+          // Invitation tombée, partie de l'autre finie: plus rien à montrer.
+          if (!table.active() && ended === null && table.invited() === null) late.forget();
+          if (!lot.lost()) return;
+          // Personne ne joue sans jauge ni touches: il quitte, et l'hôte rend la mise s'il peut.
+          if (playing && !returned) {
+            returned = true;
+            without?.quit();
+          }
+          if (ended !== null) {
+            late.forget();
+            conclude(ended);
+          }
         },
         capturing: () => late.screen()?.capturing() ?? false,
         onEvent(event) {
-          // Partie finie avant l'écran: seule sa fin compte. Rejouer son début effacerait la fin
-          // que la table porte déjà, et la carte de fin ne se fermerait plus.
-          if (event.type === 'skittles_ended') late.forget();
-          if (late.screen() !== null || event.type.startsWith('skittles_'))
-            late.tell((s) => {
-              s.onEvent(event);
-            });
+          const missing = late.screen() === null;
+          if (missing && !event.type.startsWith('skittles_')) return;
+          const me = local();
+          if (event.type === 'skittles_started') stake = me === null ? 0 : event.stakes[me];
+          if (event.type === 'skittles_ended') {
+            // Partie finie avant l'écran: seule sa fin compte. Rejouer son début effacerait la fin
+            // que la table porte déjà, et la carte de fin ne se fermerait plus.
+            late.forget();
+            // Arrêtée avant la première boule, ou lot perdu: pas de carte, un avis tout de suite.
+            if (missing && (event.refund || lot.lost())) {
+              conclude(event);
+              return;
+            }
+          }
+          if (missing && event.type === 'skittles_left' && event.player === me)
+            without?.say({ kind: stake > 0 ? 'leftStaked' : 'left' });
+          const give = (s: SkittlesOverlay): void => {
+            s.onEvent(event);
+          };
+          if (event.type === 'skittles_invited' || event.type === 'skittles_started')
+            late.need(give);
+          else late.tell(give);
         },
         dispose() {
           late.dispose();
@@ -311,7 +464,8 @@ export function createLateScreens(options: LateScreensOptions): LateScreens {
       };
     },
 
-    waiting: () => group.waiting(),
+    ready: () => lot.get() !== null,
+    awaited: () => group.awaited(),
 
     frame() {
       // Rien avant la première image: le lot ne doit pas la retarder.

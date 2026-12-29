@@ -18,10 +18,12 @@ import {
   type NetworkDriver,
   type PartnerState,
 } from '@duo/liaison';
+import { DuoDataMessageSchema } from '../data/duo-data-wire';
 import { ProfileSchema } from '../data/store';
 import type { Journal, LogLevel } from '../journal';
 import type { Profile } from '../../shared/state';
 import type {
+  DuoDataMessage,
   GameRelayMessage,
   Liaison,
   LiaisonEvent,
@@ -31,11 +33,18 @@ import type {
   SessionsView,
   StopReason,
 } from './liaison';
-import { GuestIntentSchema, HostSessionSchema, type GuestIntent } from './local/wire';
+import {
+  GuestIntentSchema,
+  HostSessionSchema,
+  intentToWire,
+  sessionToWire,
+  type GuestIntent,
+} from './local/wire';
 import {
   EMPTY_SESSION,
   nextDeadline,
   reduceSession,
+  seenGame,
   type EndSummary,
   type HostSession,
   type SalonGame,
@@ -223,6 +232,11 @@ export class NetworkLiaison implements Liaison {
     this.link?.updateProfile({ pseudo: profile.pseudo, color: profile.color });
   }
 
+  peerClockAheadMs(): number {
+    const quality = this.link?.quality() ?? null;
+    return typeof quality?.rttMs === 'number' ? quality.clockOffsetMs : 0;
+  }
+
   sessionOffsetMs(): number {
     // L'hôte de la partie (ou du salon) donne l'heure; l'invité la lit par l'écart d'horloge.
     if (this.own.match !== null || this.own.salon !== null) return 0;
@@ -253,8 +267,8 @@ export class NetworkLiaison implements Liaison {
     this.applyOwn({ type: 'close' });
   }
 
-  selectSave(choice: SalonGame['saveChoice'], save: SalonGame['save']): void {
-    this.applyOwn({ type: 'select-save', saveChoice: choice, save });
+  selectSave(choice: SalonGame['saveChoice'], save: SalonGame['save'], picked = false): void {
+    this.applyOwn({ type: 'select-save', saveChoice: choice, save, picked });
   }
 
   joinSalon(): void {
@@ -270,11 +284,21 @@ export class NetworkLiaison implements Liaison {
   }
 
   setReady(ready: boolean): void {
-    this.route({ type: 'ready', seat: 'host', ready }, { type: 'ready', ready });
+    const shown = this.peerSession?.salon?.game;
+    this.route(
+      { type: 'ready', seat: 'host', ready },
+      { type: 'ready', ready, ...(shown === undefined ? {} : { seen: seenGame(shown) }) },
+    );
   }
 
   reportLoaded(): void {
     this.route({ type: 'loaded', seat: 'host' }, { type: 'loaded' });
+  }
+
+  beat(): void {
+    // Mesure locale: ni nouveau numéro d'état, ni envoi.
+    const next = reduceSession(this.own, { type: 'beat' }, this.now(), this.tools);
+    this.own = { ...next, rev: this.own.rev };
   }
 
   requestPause(): void {
@@ -315,6 +339,12 @@ export class NetworkLiaison implements Liaison {
     }
   }
 
+  sendSave(message: DuoDataMessage): boolean {
+    if (this.link?.sendApp('save', { save: message }) !== true) return false;
+    this.counters.appSent += 1;
+    return true;
+  }
+
   // Salon et partie ----------------------------------------------------------
 
   private joinedPeer(): boolean {
@@ -331,11 +361,15 @@ export class NetworkLiaison implements Liaison {
   }
 
   private sendIntent(intent: GuestIntent): void {
-    if (this.link?.sendApp('intent', { intent }) === true) this.counters.appSent += 1;
+    if (this.link?.sendApp('intent', { intent: intentToWire(intent) }) === true)
+      this.counters.appSent += 1;
   }
 
   private sendOwnSession(): void {
-    if (this.link?.sendApp('session', { session: this.own, sentAt: this.now() }) === true) {
+    if (
+      this.link?.sendApp('session', { session: sessionToWire(this.own), sentAt: this.now() }) ===
+      true
+    ) {
       this.counters.appSent += 1;
     }
   }
@@ -378,7 +412,7 @@ export class NetworkLiaison implements Liaison {
       case 'leave':
         return { type: 'leave' };
       case 'ready':
-        return { type: 'ready', seat: 'guest', ready: intent.ready };
+        return { type: 'ready', seat: 'guest', ready: intent.ready, seen: intent.seen };
       case 'loaded':
         return { type: 'loaded', seat: 'guest' };
       case 'pause':
@@ -438,6 +472,7 @@ export class NetworkLiaison implements Liaison {
     }
     this.emitQuality();
     this.emitSessions();
+    if (state.link === 'connected' && !wasConnected) this.emit({ type: 'connected' });
   }
 
   private onLost(): void {
@@ -500,6 +535,15 @@ export class NetworkLiaison implements Liaison {
         return;
       }
       this.applyOwn(this.guestInput(parsed.output.intent));
+      return;
+    }
+    if (type === 'save') {
+      const parsed = v.safeParse(DuoDataMessageSchema, body.save);
+      if (!parsed.success) {
+        this.options.journal.write('warn', 'reseau', 'sauvegarde-invalide');
+        return;
+      }
+      this.emit({ type: 'save', message: parsed.output });
     }
   }
 

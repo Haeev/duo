@@ -169,6 +169,8 @@ describe('les rames visibles', () => {
   it('ne traverse rien: ni meuble, ni bâtiment (hors des portails), ni une autre rame', () => {
     const half = 1.15;
     const solids = place.map.objects.flatMap((o) => {
+      // La grille du portail est posée sous les rails: la rame roule dessus, exprès.
+      if (o.id === 'ville-portail-grille') return [];
       const prop = content.props[o.type];
       if (prop === undefined) return [];
       // Un meuble non solide (abri, bidon) compte aussi: on le voit.
@@ -366,7 +368,10 @@ describe('la foule et les rames', () => {
 
   it('un joueur qui attend au bord du passage n’est pas pris dans ceux qui attendent', () => {
     // Pile à l'écart où s'arrêtent les passants venus du terre-plein.
-    const player = byStop(content, -4.25, 8.8);
+    // Le passage piéton est où le plan le met: au droit de son nœud, côté terre-plein.
+    const crossing = place.map.graph?.nodes['arret-tp-e'];
+    if (crossing === undefined) throw new Error('passage piéton absent du plan');
+    const player = { x: byStop(content, -4.25, 0).x, y: crossing.y };
     const close: string[] = [];
     let around = 0;
     show(

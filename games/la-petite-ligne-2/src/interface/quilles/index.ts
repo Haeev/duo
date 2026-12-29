@@ -507,6 +507,11 @@ export function createSkittlesOverlay(options: SkittlesOverlayOptions): Skittles
     const input = options.input;
     if (input === null) return;
     const ended = table.ended();
+    // Carte sans partie finie derrière elle: elle se ferme quand même, elle tient le clavier.
+    if (cardOpen && ended === null) {
+      if (pressed('act') || pressed('back')) closeCard();
+      return;
+    }
     if (cardOpen && ended !== null) {
       if (pressed('act')) {
         if (card.dataset.aide === '1') send({ type: 'skittles_help', accept: true });

@@ -7,6 +7,7 @@
  * le nord (le haut de l'écran est au nord); le lacet croît dans le sens horaire vu du dessus
  * (PI/2: le haut de l'écran est à l'est).
  */
+import { focusFor, SCENE_LOOK, type FocusPoint } from './regard';
 import { RENDER_SETTINGS } from './reglages';
 
 export type CameraSettings = { readonly [K in keyof typeof RENDER_SETTINGS.camera]: number } & {
@@ -121,6 +122,9 @@ export function screenToWorld(yaw: number, right: number, up: number): { x: numb
   return { x: right * cos + up * sin, y: right * sin - up * cos };
 }
 
+/** Format d'écran supposé pour borner le regard d'une scène (l'anneau, lui, lit le vrai). */
+const SCENE_ASPECT = 16 / 9;
+
 export class CameraRig {
   private yaw: number;
   private yawRate = 0;
@@ -130,6 +134,9 @@ export class CameraRig {
   private x = 0;
   private y = 0;
   private placed = false;
+  /** Regard d'une scène: part du chemin faite vers son point (0: le joueur), et ce point. */
+  private look = 0;
+  private lookAt: FocusPoint = { x: 0, y: 0 };
   /** Vibration: dernière demande vue, temps restant, durée totale, horloge des secousses. */
   private shakeSeen = shakeRequests.serial;
   private shakeLeft = 0;
@@ -201,11 +208,24 @@ export class CameraRig {
     this.wantedWidth = wanted;
     this.width += (wanted - this.width) * approach(dt, s.zoomHalfLife);
 
+    // Regard d'une scène: la vue glisse du joueur au point proposé, et revient de même.
+    const focus = focusFor(target, viewRadius(this.pose(), SCENE_ASPECT));
+    if (focus !== null) this.lookAt = { x: focus.x, y: focus.y };
+    this.look += ((focus === null ? 0 : 1) - this.look) * approach(dt, SCENE_LOOK.halfLife);
+
     // Suivi: léger retard, anticipation dans le sens de la marche.
     const goal = this.goal(target, bounds);
     const k = approach(dt, s.followHalfLife);
     this.x += (goal.x - this.x) * k;
     this.y += (goal.y - this.y) * k;
+  }
+
+  /**
+   * Point qu'une scène fait regarder, `null` hors de ce regard: ce qui le cache s'efface aussi,
+   * tant que la vue est plus près de lui que du joueur.
+   */
+  gaze(): FocusPoint | null {
+    return this.look > 0.5 ? this.lookAt : null;
   }
 
   private goal(target: CameraTarget, bounds: MapBounds): { x: number; y: number } {
@@ -215,13 +235,13 @@ export class CameraRig {
     const y0 = bounds.y ?? 0;
     return {
       x: softClamp(
-        target.x + Math.cos(target.facing) * ahead,
+        target.x + Math.cos(target.facing) * ahead + (this.lookAt.x - target.x) * this.look,
         x0 + s.edgeMargin,
         x0 + bounds.width - s.edgeMargin,
         s.edgeSoftness,
       ),
       y: softClamp(
-        target.y + Math.sin(target.facing) * ahead,
+        target.y + Math.sin(target.facing) * ahead + (this.lookAt.y - target.y) * this.look,
         y0 + s.edgeMargin,
         y0 + bounds.height - s.edgeMargin,
         s.edgeSoftness,

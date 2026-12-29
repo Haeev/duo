@@ -18,7 +18,7 @@
       "steps": [
         {
           "id": "ouverture",
-          "objective": "C'est la Nuit des lumignons: retrouve ta moitié sur le parvis, Marthe vous y attend avec la cire et les coquilles.",
+          "objective": "C'est la Nuit des lumignons: retrouve ta moitié sur le parvis avant 20 h 30, Marthe vous y attend avec la cire et les coquilles.",
           "target": {
             "point": "pv"
           },
@@ -131,7 +131,8 @@
           "done": [
             {
               "type": "scene_seen",
-              "scene": "le-lumignon-de-la-barriere"
+              "scene": "le-lumignon-de-la-barriere",
+              "since": "la-cire-et-la-meche"
             }
           ],
           "together": false,

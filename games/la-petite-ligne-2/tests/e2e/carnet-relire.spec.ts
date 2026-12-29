@@ -3,37 +3,12 @@
 // affamé, un joueur prend son pain en main et le mange par la touche d'action, sans cible.
 // Mise en place permise (dite ici): les sauvegardes « aubrune-acte2 » et « aubrune-recette », les
 // joueurs posés à l'endroit étudié, la faim réglée par la sonde.
-import { expect, test, type Browser } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { startDuo, type Side } from '../aides-e2e/duo';
 import { settle } from '../aides-e2e/contenu';
 import { readToEnd, talkScreen } from '../aides-e2e/conversation';
 
 test.use({ viewport: { width: 320, height: 180 } });
-
-/** Prénoms d'essai des captures versionnées (dépôt public), à la place de ceux de `startDuo`. */
-const NEUTRAL: Readonly<Record<string, string>> = { Loïc: 'Camille', Zoé: 'Sacha' };
-
-/** Un navigateur dont les pages saisissent ces prénoms au champ du pseudo. */
-function neutral(browser: Browser): Browser {
-  const newContext = browser.newContext.bind(browser);
-  browser.newContext = async (options) => {
-    const context = await newContext(options);
-    const newPage = context.newPage.bind(context);
-    context.newPage = async () => {
-      const page = await newPage();
-      const getByLabel = page.getByLabel.bind(page);
-      page.getByLabel = (text, opts) => {
-        const field = getByLabel(text, opts);
-        const fillField = field.fill.bind(field);
-        field.fill = (value, o) => fillField(NEUTRAL[value] ?? value, o);
-        return field;
-      };
-      return page;
-    };
-    return context;
-  };
-  return browser;
-}
 
 /** Capture en 1536 x 864, la fenêtre du PC; le reste se joue en petite fenêtre (`settle`). */
 async function wide(side: Side, name: string, ready?: () => Promise<void>): Promise<void> {
@@ -45,7 +20,7 @@ async function wide(side: Side, name: string, ready?: () => Promise<void>): Prom
 const small = (side: Side): Promise<void> => side.page.setViewportSize({ width: 320, height: 180 });
 
 test('l’autre joueur relit au carnet la conversation qu’il a manquée', async ({ browser }) => {
-  const duo = await startDuo(neutral(browser), 'c43-relire', { save: 'aubrune-acte2' });
+  const duo = await startDuo(browser, 'c43-relire', { save: 'aubrune-acte2' });
   const { host, guest } = duo;
   await settle(duo, 'aubrune');
   const hi = await host.local();
@@ -80,17 +55,76 @@ test('l’autre joueur relit au carnet la conversation qu’il a manquée', asyn
   );
 
   // Une seule ligne chez l'invité: l'étape franchie, et où la relire. Rien chez l'hôte.
-  await expect(guest.game().locator('.lpl-ui .notice')).toContainText('À relire au carnet');
+  await expect(guest.game().locator('.lpl-ui .notice')).toContainText('À relire au carnet (C)');
   await expect(host.game().locator('.lpl-ui .notice')).not.toContainText('Étape franchie');
+
+  // Caché par un écran, l'avis garde son temps (CK01). Les vraies feuilles de style décident: on
+  // pose ici le fond des écrans pleins (celui des archives n'est pas chargé dans ce lieu) et la
+  // règle du mode déco, plus longtemps qu'il ne dure.
+  const notice = guest.game().locator('.lpl-ui .notice');
+  // L'avis entier, avec l'annonce et le rappel de décision les plus larges à côté (CM07).
+  // Le temps des mesures, la fenêtre se dit en arrière-plan: l'avis attend (CM06).
+  await guest.game().evaluate(() => {
+    document.hasFocus = () => false;
+    const ui = document.querySelector('.lpl-ui');
+    for (const cls of ['decision-rappel', 'annonce']) {
+      const node = document.createElement('div');
+      node.className = `${cls} essai-voisin`;
+      node.textContent = 'Un texte voisin assez long pour prendre toute sa largeur. '.repeat(4);
+      ui?.append(node);
+    }
+  });
+  for (const [width, height] of [
+    [1366, 768],
+    [1536, 864],
+  ] as const) {
+    await guest.page.setViewportSize({ width, height });
+    await guest.page.waitForTimeout(1500);
+    const clash = (): Promise<string[]> =>
+      notice.evaluate((node) => {
+        const a = node.getBoundingClientRect();
+        const hits = [...document.querySelectorAll('.essai-voisin')].filter((other) => {
+          const b = other.getBoundingClientRect();
+          return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+        });
+        const out = a.right > window.innerWidth || node.hasAttribute('hidden');
+        return [...hits.map((h) => h.className), ...(out ? ['hors écran'] : [])];
+      });
+    // Le rendu logiciel est lent à cette taille: la place se cale à l'image suivante.
+    await expect.poll(clash, { message: String(width), timeout: 15_000 }).toEqual([]);
+    await guest.shot(`0-avis-${String(width)}`);
+  }
+  await guest.game().evaluate(() => {
+    for (const node of document.querySelectorAll('.essai-voisin')) node.remove();
+    Reflect.deleteProperty(document, 'hasFocus');
+    window.focus();
+  });
+  await small(guest);
+  for (const screen of ['lpl-ed', 'lpl-coop', 'fin', 'deco']) {
+    await guest.game().evaluate((name) => {
+      const cover = document.createElement(name === 'deco' ? 'style' : 'div');
+      if (name === 'deco') cover.textContent = '.lpl-ui .notice { visibility: hidden !important }';
+      cover.className = name;
+      cover.id = 'cache-essai';
+      document.querySelector('.lpl-ui')?.append(cover);
+    }, screen);
+    await guest.page.waitForTimeout(3000);
+    await guest.game().evaluate(() => document.getElementById('cache-essai')?.remove());
+  }
+  await expect(notice, 'l’avis attendait').toBeVisible();
+  await expect(notice, 'puis son temps court').toBeHidden({ timeout: 30_000 });
 
   await guest.press('KeyC');
   const book = guest.game().locator('.lpl-ui .carnet');
   await expect(book).toBeVisible();
   await guest.press('KeyE');
+  // Il s'ouvre sur la suite dont l'avis a parlé, pas sur la suite suivie (CM01).
+  await expect(book.locator('.signet[aria-selected=true]')).toHaveAttribute('title', 'Quêtes');
+  await expect(book.locator('.detail--quete h2')).toContainText('La minute d');
   await expect(book.locator('.relire__manque')).toContainText('sans toi');
   await wide(guest, '1-quete-relire');
   await guest.press('KeyD');
-  await expect(book.locator('.recit.focus')).toContainText('Entendu par Camille');
+  await expect(book.locator('.recit.focus')).toContainText('Entendu par Alix');
   await expect(book.locator('.recit-page p').first()).not.toBeEmpty();
   await guest.page.waitForTimeout(400);
   await wide(guest, '2-conversation-relue');
@@ -105,7 +139,7 @@ test('l’autre joueur relit au carnet la conversation qu’il a manquée', asyn
 });
 
 test('un plat en main, sans cible: la touche d’action le mange', async ({ browser }) => {
-  const duo = await startDuo(neutral(browser), 'c21-manger', { save: 'aubrune-recette' });
+  const duo = await startDuo(browser, 'c21-manger', { save: 'aubrune-recette' });
   const { host } = duo;
   await settle(duo, 'aubrune');
   const hi = await host.local();

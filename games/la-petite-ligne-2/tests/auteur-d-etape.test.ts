@@ -1,0 +1,197 @@
+// Contrôle du 28 décembre (CJ01, CJ05): « Étape franchie » dit qui a vraiment fait l'étape, l'invité
+// comme l'hôte, avec l'événement émis par la simulation; une étape commune n'a pas d'auteur.
+import { describe, expect, it } from 'vitest';
+import type { PlayerIndex } from '../src/donnees/schemas/communs';
+import { stepLine } from '../src/interface/etape-franchie';
+import type { Sim } from '../src/simulation/noyau/pas';
+import { deliveredBy, deliveryKey } from '../src/simulation/quetes/faits';
+import { giveItem } from '../src/simulation/sac/actions';
+import { act, contentWith, contextOf, wait } from './aides-l3';
+import { CELLS, hold, workCell } from './aides-potager';
+import { faceObject, strikeUntilHarvested } from './aides-geste';
+import {
+  ACT_1,
+  ACT_2,
+  aubruneAt,
+  aubruneContent,
+  moveTo,
+  open,
+  openStep,
+  passed,
+  readOn,
+} from './aides-suites-aubrune';
+
+const content = aubruneContent();
+const LETTERS = 'les-lettres-en-retard';
+
+/** L'acte 1 avant cette étape, ouverte; les autres étapes ouvertes sont passées. */
+function before(step: string): Sim {
+  const steps = content.places.aubrune?.quests[ACT_1]?.chapters[0]?.steps.map((s) => s.id) ?? [];
+  const sim = aubruneAt(content, {
+    [ACT_1]: steps.filter((id) => id !== step && id !== 'reponse'),
+  });
+  openStep(sim, `aubrune.acte1.${step}`);
+  wait(sim, 0.3);
+  return sim;
+}
+
+/** Joue `play` et rend l'auteur annoncé de l'étape. */
+function doer(sim: Sim, quest: string, step: string, play: () => void): PlayerIndex | null {
+  const seen: { by: PlayerIndex | null }[] = [];
+  // La liste est la même d'un pas à l'autre (vidée à chaque pas): on écoute ce qui y entre.
+  sim.events.push = (...events) => {
+    for (const e of events)
+      if (e.type === 'quest_step_done' && e.quest === quest && e.step === step) seen.push(e);
+    return Array.prototype.push.apply(sim.events, events);
+  };
+  play();
+  wait(sim, 0.5);
+  expect(seen).toHaveLength(1);
+  const [event] = seen;
+  if (event === undefined) throw new Error(step);
+  // La ligne part chez l'autre, jamais chez l'auteur; sans auteur, chez les deux.
+  for (const me of [0, 1] as const)
+    expect(
+      stepLine(sim.world, content, me, { type: 'quest_step_done', quest, step, by: event.by }) ===
+        null,
+    ).toBe(event.by === me);
+  return event.by;
+}
+
+describe('l’auteur d’une étape', () => {
+  for (const player of [0, 1] as const) {
+    const who = `J${String(player + 1)}`;
+
+    it(`${who} arrache les dernières ronces`, () => {
+      const sim = before('debroussailler');
+      const other: PlayerIndex = player === 0 ? 1 : 0;
+      const by = doer(sim, ACT_1, 'debroussailler', () => {
+        for (const [p, id] of [
+          [other, 'ronces-maison-1'],
+          [player, 'ronces-maison-2'],
+        ] as const) {
+          hold(sim, 'beche', 1, p);
+          faceObject(sim, p, id);
+          strikeUntilHarvested(sim, p, id);
+        }
+      });
+      expect(by).toBe(player);
+    });
+
+    it(`${who} sème la sixième case`, () => {
+      const sim = before('potager');
+      const other: PlayerIndex = player === 0 ? 1 : 0;
+      const by = doer(sim, ACT_1, 'potager', () => {
+        CELLS.forEach(([c, r], i) => {
+          const p = i === CELLS.length - 1 ? player : other;
+          hold(sim, 'beche', 1, p);
+          workCell(sim, c, r, 2, p);
+          hold(sim, 'graines-radis', 1, p);
+          workCell(sim, c, r, 1, p);
+        });
+      });
+      expect(by).toBe(player);
+    });
+
+    it(`${who} vend les œufs à Odette`, () => {
+      const sim = before('vente-odette');
+      giveItem(contextOf(sim), player, 'oeuf', 3);
+      const by = doer(sim, ACT_1, 'vente-odette', () => {
+        open(sim, player, 'odette');
+        readOn(sim, player);
+        act(sim, player, { type: 'talk_choose', option: 'vendre' });
+      });
+      expect(by).toBe(player);
+    });
+
+    it(`${who} remet les œufs que l’autre a promis à Colette, et c’est retenu`, () => {
+      const steps = content.places.aubrune?.quests[LETTERS]?.chapters.flatMap((c) =>
+        c.steps.map((s) => s.id),
+      );
+      const all = steps ?? [];
+      const sim = aubruneAt(content, { [LETTERS]: all.slice(0, all.indexOf('oeufs')) });
+      openStep(sim, 'aubrune.lettres.oeufs');
+      const other: PlayerIndex = player === 0 ? 1 : 0;
+      open(sim, other, 'colette');
+      act(sim, other, { type: 'talk_close' });
+      expect(deliveredBy(sim.world, LETTERS, 'oeufs')).toBeNull();
+      giveItem(contextOf(sim), player, 'oeuf', 2);
+      const by = doer(sim, LETTERS, 'oeufs', () => {
+        open(sim, player, 'colette');
+      });
+      expect(by).toBe(player);
+      expect(deliveredBy(sim.world, LETTERS, 'oeufs')).toBe(player);
+    });
+  }
+
+  /** L'acte 2 devant Mado: trois pierres et deux bûches pour la hache. */
+  function atForge(): Sim {
+    const steps = content.places.aubrune?.quests[ACT_2]?.chapters.flatMap((c) => c.steps) ?? [];
+    const at = steps.findIndex((s) => s.id === 'hache-forgee');
+    const sim = aubruneAt(content, { [ACT_2]: steps.slice(0, at).map((s) => s.id) });
+    openStep(sim, 'aubrune.acte2.hache-forgee');
+    return sim;
+  }
+
+  for (const [title, first, second] of [
+    ['l’un les pierres, l’autre les bûches', ['pierre'], ['buche']],
+    ['chacun tout', ['pierre', 'buche'], ['pierre', 'buche']],
+  ] as const)
+    it(`remise à deux au même pas (${title}): le duo, un seul événement (CN04)`, () => {
+      const sim = atForge();
+      const by = doer(sim, ACT_2, 'hache-forgee', () => {
+        const give = (p: PlayerIndex, items: readonly string[]): void => {
+          for (const item of items) giveItem(contextOf(sim), p, item, item === 'pierre' ? 3 : 2);
+        };
+        for (const p of [0, 1] as const) open(sim, p, 'mado');
+        give(0, first);
+        give(1, second);
+      });
+      expect(by).toBeNull();
+      expect(deliveredBy(sim.world, ACT_2, 'hache-forgee')).toBe('duo');
+      expect(sim.world.progress.memory[deliveryKey(ACT_2, 'hache-forgee')]?.v).toBe(true);
+    });
+
+  it('chacun ses objets, un seul devant Mado: rien ne passe', () => {
+    const sim = atForge();
+    giveItem(contextOf(sim), 0, 'pierre', 3);
+    giveItem(contextOf(sim), 1, 'buche', 2);
+    open(sim, 0, 'mado');
+    wait(sim, 0.5);
+    expect(passed(sim, ACT_2)).not.toContain('hache-forgee');
+  });
+
+  for (const player of [0, 1] as const)
+    it(`J${String(player + 1)} remet, l’autre remplit le reste de l’étape: l’auteur`, () => {
+      // Étape d'essai: une remise à Mado, et quelqu'un sur la place.
+      const mixed = contentWith((files) => {
+        const settings = files['commun/reglages.json'] as { start: Record<string, unknown> };
+        settings.start = { ...settings.start, place: 'aubrune', minute: 600 };
+        const line = files[`lieux/aubrune/quetes/${ACT_2}.json`] as unknown as {
+          chapters: { steps: { id: string; done: unknown[] }[] }[];
+        };
+        for (const step of line.chapters.flatMap((c) => c.steps))
+          if (step.id === 'hache-forgee')
+            step.done.push({ type: 'reach', point: 'pl', radius: 4, who: 'one' });
+      });
+      const steps = mixed.places.aubrune?.quests[ACT_2]?.chapters.flatMap((c) => c.steps) ?? [];
+      const at = steps.findIndex((s) => s.id === 'hache-forgee');
+      const sim = aubruneAt(mixed, { [ACT_2]: steps.slice(0, at).map((s) => s.id) });
+      openStep(sim, 'aubrune.acte2.hache-forgee');
+      const other: PlayerIndex = player === 0 ? 1 : 0;
+      const by = doer(sim, ACT_2, 'hache-forgee', () => {
+        moveTo(sim, other, 'pl');
+        open(sim, player, 'mado');
+        giveItem(contextOf(sim), player, 'pierre', 3);
+        giveItem(contextOf(sim), player, 'buche', 2);
+      });
+      expect(by).toBe(player);
+      expect(deliveredBy(sim.world, ACT_2, 'hache-forgee')).toBe(player);
+    });
+
+  it('une nuit passée n’est le geste de personne', () => {
+    const sim = before('nuit-pension');
+    sim.world.common.day += 1;
+    expect(doer(sim, ACT_1, 'nuit-pension', () => undefined)).toBeNull();
+  });
+});

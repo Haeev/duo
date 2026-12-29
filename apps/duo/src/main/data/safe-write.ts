@@ -13,7 +13,7 @@ const RETRY_STEP_MS = 50;
 
 const queues = new Map<string, Promise<unknown>>();
 
-function errorCode(error: unknown): string | undefined {
+export function errorCode(error: unknown): string | undefined {
   if (typeof error === 'object' && error !== null && 'code' in error) {
     const code = error.code;
     return typeof code === 'string' ? code : undefined;
@@ -25,7 +25,7 @@ async function delay(ms: number): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-async function withRetries<T>(operation: () => Promise<T>): Promise<T> {
+export async function withRetries<T>(operation: () => Promise<T>): Promise<T> {
   const deadline = Date.now() + RETRY_WINDOW_MS;
   for (;;) {
     try {
@@ -56,6 +56,39 @@ export interface SafeWriteOptions {
   readonly backup: boolean;
 }
 
+/** Cause d'un échec d'écriture, telle qu'on peut la dire au joueur (M-22). */
+/** `stuck`: le système n'a jamais répondu, ni réussite ni erreur. */
+export type WriteFailure = 'disk-full' | 'locked' | 'stuck' | 'other';
+
+const NO_ANSWER = 'ESTALL';
+
+/**
+ * Rend `work`, ou échoue s'il n'a pas répondu au bout de `ms`. Le travail, lui, continue: rien ne
+ * permet d'arrêter une opération du système, et ce qui la suit doit rester derrière elle.
+ */
+export function within<T>(work: Promise<T>, ms: number): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      reject(noAnswer());
+    }, ms);
+    work.then(resolve, reject).finally(() => {
+      clearTimeout(timer);
+    });
+  });
+}
+
+export function noAnswer(): Error {
+  return Object.assign(new Error('le disque ne répond pas'), { code: NO_ANSWER });
+}
+
+export function writeFailureOf(error: unknown): WriteFailure {
+  const code = errorCode(error);
+  if (code === 'ENOSPC' || code === 'EDQUOT') return 'disk-full';
+  if (code === NO_ANSWER) return 'stuck';
+  if (code === 'EROFS' || (code !== undefined && TRANSIENT_CODES.has(code))) return 'locked';
+  return 'other';
+}
+
 /** Écrit `data` dans `file` sans jamais laisser un fichier à moitié écrit. */
 export function writeFileSafe(
   file: string,
@@ -65,12 +98,18 @@ export function writeFileSafe(
   return enqueue(file, async () => {
     await mkdir(path.dirname(file), { recursive: true });
     const temporary = `${file}.tmp`;
-    const handle = await withRetries(() => open(temporary, 'w'));
     try {
-      await handle.writeFile(data);
-      await handle.sync();
-    } finally {
-      await handle.close();
+      const handle = await withRetries(() => open(temporary, 'w'));
+      try {
+        await handle.writeFile(data);
+        await handle.sync();
+      } finally {
+        await handle.close();
+      }
+    } catch (error) {
+      // Disque plein: le début d'écriture ne doit pas garder la place qui manque.
+      await rm(temporary, { force: true }).catch(() => undefined);
+      throw error;
     }
     if (options.backup) {
       try {
@@ -121,6 +160,8 @@ export async function readJsonSafe<T>(
   file: string,
   schema: v.GenericSchema<unknown, T>,
   now: Date = new Date(),
+  /** Retouche la copie `.bak` reprise, dans la même écriture que la réparation. */
+  onRepair: (value: T) => T = (value) => value,
 ): Promise<JsonRead<T>> {
   const main = await tryRead(file, schema);
   if (main.kind === 'ok') return { status: 'ok', value: main.value, from: 'file' };
@@ -131,8 +172,9 @@ export async function readJsonSafe<T>(
     await withRetries(() => rename(file, quarantined ?? file));
   }
   if (backup.kind === 'ok') {
-    await writeJsonSafe(file, backup.value);
-    return { status: 'ok', value: backup.value, from: 'backup' };
+    const value = onRepair(backup.value);
+    await writeJsonSafe(file, value);
+    return { status: 'ok', value, from: 'backup' };
   }
   if (main.kind === 'missing' && backup.kind === 'missing') return { status: 'missing' };
   return { status: 'invalid', quarantined };

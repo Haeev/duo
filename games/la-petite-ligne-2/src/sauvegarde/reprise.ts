@@ -42,7 +42,10 @@ export function matchMembers(world: WorldState, members: readonly [Member, Membe
   return { kind: 'replaced', slot, member: newcomer, previous: world.players[slot].name };
 }
 
-/** Applique la règle ci-dessus et rafraîchit les pseudos (ils peuvent avoir changé depuis). */
+/**
+ * Applique la règle ci-dessus. Le pseudo de Duo ne nomme qu'un personnage pas encore créé: un
+ * personnage composé garde le prénom choisi dans l'éditeur (photo, miroir), à chaque reprise.
+ */
 export function seatMembers(
   world: WorldState,
   members: readonly [Member, Member],
@@ -50,7 +53,7 @@ export function seatMembers(
 ): string | null {
   for (const player of world.players) {
     const current = members.find((m) => m.id === player.member);
-    if (current !== undefined) player.name = current.name.slice(0, 40);
+    if (current !== undefined && player.look === null) player.name = current.name.slice(0, 40);
   }
   if (match.kind !== 'replaced') return null;
   const player = world.players[match.slot];
@@ -58,7 +61,8 @@ export function seatMembers(
   player.name = match.member.name.slice(0, 40);
   player.look = null;
   player.gender = null;
-  return fillText(SAVE_TEXTS.replacedGuest, { name: player.name, previous: match.previous });
+  const text = player.name === match.previous ? SAVE_TEXTS.newComputer : SAVE_TEXTS.replacedGuest;
+  return fillText(text, { name: player.name, previous: match.previous });
 }
 
 /** Les cases sauvegardées, dans la longueur voulue (cases ajoutées vides, cases en trop perdues). */

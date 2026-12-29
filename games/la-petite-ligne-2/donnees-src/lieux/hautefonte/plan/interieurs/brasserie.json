@@ -119,7 +119,7 @@
   {"id": "brasserie-caisse-2", "type": "caisse", "x": 23.5, "y": 13.5, "rotation": 0, "pourquoi": "seconde caisse de la réserve, dans le coin sud-est"}
  ],
  "points": [],
- "porte": {"x": 0.5, "y": 7.5, "regard": 1},
+ "porte": {"x": 0.5, "y": 7.5, "regard": 1, "jeu_dehors": {"opens": [{"type": "time_is", "from": 420, "to": 1380}], "says": "La brasserie ouvre de 7 h à 23 h."}},
  "escaliers": [],
  "exceptions": [
   {"regle": "doublon", "sujet": "brasserie-cuisiniere-3", "raison": "une cuisine de brasserie de 32 couverts a un fourneau de trois feux (plan: 6 m de fourneaux); trois cuisinières côte à côte le figurent en attendant une fiche de fourneau de brasserie"}

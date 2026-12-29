@@ -19,8 +19,10 @@ import { guardNet } from './reseau/garde';
 import { createGuest, type Guest } from './reseau/invite';
 import { createHost, type Host } from './reseau/hote';
 import { createSaveTrigger, type SaveTrigger } from './sauvegarde/declencheur';
+import { createSaveNotice } from './sauvegarde/avis';
 import { restoreWorld, snapshotOf, type ResumeNotice } from './sauvegarde/sauvegarde';
 import { provideSessionSummary } from './sauvegarde/seance';
+import { SAVE_TEXTS } from './sauvegarde/textes';
 import type { Aim } from './simulation/briques/types';
 import { aimOf } from './simulation/briques/visee';
 import { bindSessionClock } from './simulation/noyau/heure-session';
@@ -68,9 +70,12 @@ export interface SessionOptions {
   readonly compatWaitSteps?: number;
 }
 
-/** Ce que le joueur doit savoir du réseau: jeux incompatibles (partie arrêtée) ou message refusé. */
+/**
+ * Ce que le joueur doit savoir tout de suite: jeux incompatibles (partie arrêtée), message refusé,
+ * ou sauvegarde impossible quand Duo ne le dit pas lui-même (`save`).
+ */
 export interface SessionAlert {
-  readonly kind: 'incompatible' | 'rejected';
+  readonly kind: 'incompatible' | 'rejected' | 'save';
   readonly text: string;
 }
 
@@ -81,7 +86,7 @@ export interface Session {
   ready(): boolean;
   /** Remarque de la reprise à montrer aux joueurs (partie neuve après refus, remplaçant), `null` sinon. */
   readonly notice: ResumeNotice | null;
-  /** Alerte réseau à montrer, une seule fois chacune (l'écouteur reçoit aussi celle déjà levée). */
+  /** Alerte à montrer (l'écouteur reçoit aussi celle déjà levée); `save` se répète à chaque échec. */
   onAlert(listener: (alert: SessionAlert) => void): () => void;
   /** Les deux jeux sont incompatibles: plus aucun pas, rien n'est envoyé ni enregistré. */
   blocked(): boolean;
@@ -109,19 +114,38 @@ export function createSession(options: SessionOptions): Session {
   let notice: ResumeNotice | null = null;
   let saves: SaveTrigger | null = null;
   let paused = false;
+  /** Sauvegarde refusée: `returned` si Duo ramène au salon, `unsaved` si la partie neuve ne s'écrit pas. */
+  let refusal: 'returned' | 'unsaved' | null = null;
 
   // Compatibilité des deux jeux et messages refusés (ADR 0006, MA2 de la revue du 2026-11-11).
   const peerName = duo.remotePlayer.name;
   const alertListeners = new Set<(alert: SessionAlert) => void>();
   let alert: SessionAlert | null = null;
+  let raisedRejected = false;
   const raise = (next: SessionAlert): void => {
-    if (alert?.kind === 'incompatible' || alert?.kind === next.kind) return;
+    if (alert?.kind === 'incompatible') return;
+    // Un message refusé se dit une fois; une sauvegarde en échec, à chaque échec: le bandeau a pu
+    // être fermé depuis, et une écriture réussir entre-temps.
+    if (next.kind === 'rejected' && raisedRejected) return;
+    raisedRejected ||= next.kind === 'rejected';
     alert = next;
     for (const listener of alertListeners) listener(next);
   };
   const net = guardNet(duo.net, (rejection) => {
     if (rejection.count === 1) duo.log.warn('réseau: message refusé par son schéma', rejection);
     raise({ kind: 'rejected', text: COMPAT_TEXTS.rejected.replaceAll('{nom}', peerName) });
+  });
+  const saveNotice = createSaveNotice(net, (message) => {
+    if (message.kind === 'failed') {
+      // Les deux Duo se parlent des sauvegardes: leur bandeau l'a déjà dit.
+      if (message.guarded && duo.role === 'guest' && duo.savesGuarded) return;
+      raise({ kind: 'save', text: SAVE_TEXTS.failedAtHost.replaceAll('{nom}', peerName) });
+      return;
+    }
+    raise({
+      kind: 'save',
+      text: message.kind === 'resumed' ? message.text : SAVE_TEXTS[message.kind],
+    });
   });
   const compat = createCompatCheck(
     duo.net,
@@ -135,6 +159,7 @@ export function createSession(options: SessionOptions): Session {
     raise({ kind: 'incompatible', text });
   });
   const blocked = (): boolean => {
+    if (refusal === 'returned') return true;
     const kind = compat.verdict().kind;
     return kind !== 'waiting' && kind !== 'ok';
   };
@@ -150,11 +175,21 @@ export function createSession(options: SessionOptions): Session {
       const restored = restoreWorld(content, loaded, members);
       notice = restored.notice;
       if (restored.ok) world = restored.world;
-      else
-        duo.log.warn('sauvegarde non reprise, partie neuve', {
+      else {
+        // Jamais d'écriture par-dessus une sauvegarde qu'on n'a pas su lire: le salon de Duo
+        // laisse choisir; un Duo plus ancien joue une partie neuve, dite et non enregistrée.
+        refusal = duo.saves.refuse(restored.notice.message) ? 'returned' : 'unsaved';
+        if (refusal === 'unsaved')
+          notice = {
+            kind: 'refused',
+            message: `${restored.notice.message} ${SAVE_TEXTS.refusedAnyway}`,
+          };
+        duo.log.warn('sauvegarde non reprise', {
           reason: restored.reason,
           dataSchema: loaded.dataSchema,
+          then: refusal,
         });
+      }
     }
     const hostSim = createSim(content, world ?? createWorld(content, duo.seed, members));
     sim = hostSim;
@@ -162,15 +197,26 @@ export function createSession(options: SessionOptions): Session {
     bindSessionClock(hostSim.world, () => net.sessionTimeMs());
     local = hostSim.world.players[0].member === duo.localPlayer.id ? 0 : 1;
     host = createHost(hostSim, net, duo.log, local, { advance: step });
-    duo.saves.provide(() => snapshotOf(hostSim.world, content));
     provideSessionSummary(duo.results, content, () => hostSim.world);
-    saves = createSaveTrigger({
-      target: duo.saves,
-      snapshot: () => snapshotOf(hostSim.world, content),
-      warn: (message, details) => {
-        duo.log.warn(message, details);
-      },
-    });
+    if (refusal === null) {
+      const saveFailed = (): void => {
+        if (!duo.saves.guarded) raise({ kind: 'save', text: SAVE_TEXTS.failed });
+        // Même quand Duo le dit ici: celui de l'invité est peut-être trop ancien pour l'entendre.
+        saveNotice.tellFailure(duo.saves.guarded);
+      };
+      duo.saves.provide(() => snapshotOf(hostSim.world, content));
+      duo.saves.onFailure(saveFailed);
+      saves = createSaveTrigger({
+        target: duo.saves,
+        snapshot: () => snapshotOf(hostSim.world, content),
+        warn: (message, details) => {
+          duo.log.warn(message, details);
+        },
+        failed: () => {
+          saveNotice.announce('unprepared');
+        },
+      });
+    }
     host.sendAll();
   } else {
     const g = createGuest(content, net, duo.localPlayer.id, {
@@ -229,6 +275,9 @@ export function createSession(options: SessionOptions): Session {
   const offStart = duo.on('start', () => {
     compat.resend();
     host?.resume();
+    if (refusal === 'unsaved') saveNotice.announce('unsaved');
+    // Personnage à recréer: l'invité, souvent le premier concerné, le lit aussi.
+    else if (host !== null && notice?.kind === 'info') saveNotice.tellGuest(notice.message);
   });
   const offResume = duo.on('resume', () => {
     paused = false;
@@ -241,6 +290,7 @@ export function createSession(options: SessionOptions): Session {
   const offPause = duo.on('pause', ({ reason }) => {
     paused = true;
     if (blocked()) return;
+    if (refusal === 'unsaved') saveNotice.announce('unsaved');
     if (host !== null) {
       const events = host.pause(reason);
       saves?.notify(events);
@@ -292,6 +342,7 @@ export function createSession(options: SessionOptions): Session {
       offStart();
       offVerdict();
       compat.dispose();
+      saveNotice.dispose();
       alertListeners.clear();
       saves?.dispose();
       host?.dispose();

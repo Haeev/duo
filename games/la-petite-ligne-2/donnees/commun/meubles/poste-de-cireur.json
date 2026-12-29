@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "poste-de-cireur",
+  "name": "Poste du cireur",
+  "model": "shoeshine-stand",
+  "size": {
+    "w": 2,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "pourquoi": "Le fauteuil rouge du cireur de souliers, son tabouret et sa boîte: on s'y assoit comme un client, face à la rue.",
+  "series": "ville",
+  "bricks": [
+    {
+      "brick": "sit",
+      "seats": 1,
+      "restPerMinute": 6
+    }
+  ],
+  "placement": {
+    "family": "siege"
+  }
+}

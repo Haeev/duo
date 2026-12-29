@@ -2,10 +2,11 @@
 // salon, décompte, partie, relais des messages de jeu, pause, fermeture propre.
 import { randomUUID } from 'node:crypto';
 import net from 'node:net';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Journal } from '../../src/main/journal';
 import type { LiaisonEvent, PeerInfo, SessionsView } from '../../src/main/liaison/liaison';
 import { LocalLiaison } from '../../src/main/liaison/local/local-liaison';
+import { COUNTDOWN_MS, type SessionInput } from '../../src/main/liaison/session-machine';
 
 /** Événements « listen-failed »: une liaison sans port d'écoute ne trouvera jamais l'autre. */
 const listenFailures: unknown[] = [];
@@ -84,6 +85,10 @@ function probe(basePort: number): Probe {
       case 'game':
         state.games.push(event.message.data);
         break;
+      case 'connected':
+      case 'save':
+        // Sauvegardes: éprouvées dans `sauvegardes-a-deux.test.ts`.
+        break;
       case 'quality':
         // La liaison provisoire ne mesure pas le lien.
         break;
@@ -120,6 +125,28 @@ afterEach(async () => {
   waiters.clear();
   await Promise.all(started.splice(0).map((liaison) => liaison.stop()));
 });
+
+/** Une liaison sans réseau, l'invité déjà assis: seul le décompte y vit. */
+function lone(): {
+  liaison: LocalLiaison & { apply(input: SessionInput): void };
+  sessions: () => SessionsView;
+} {
+  const state = probe(0);
+  const liaison = Object.assign(state.liaison, {
+    apply: (input: SessionInput) => {
+      (state.liaison as unknown as { applyOwn(input: SessionInput): void }).applyOwn(input);
+    },
+  });
+  liaison.openSalon({ id: 'jeu-essai', version: '1.0.0', saveChoice: 'new', save: null });
+  liaison.apply({ type: 'join' });
+  return {
+    liaison,
+    sessions: () => {
+      if (state.sessions === null) throw new Error('salon attendu');
+      return state.sessions;
+    },
+  };
+}
 
 describe('liaison provisoire entre deux instances', () => {
   it(
@@ -192,4 +219,67 @@ describe('liaison provisoire entre deux instances', () => {
     },
     60_000 * CI_FACTOR,
   );
+
+  it('HR21: le décompte finit même quand le minuteur sonne avant l’échéance', () => {
+    // Ni réseau ni temps réel: les minuteurs avancent à la demande, et l'heure de `Date.now()`
+    // retarde sur eux, comme Node le fait parfois d'une fraction de milliseconde.
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    let wall = 1_000_000;
+    const date = vi.spyOn(Date, 'now').mockImplementation(() => wall);
+    try {
+      const { liaison, sessions } = lone();
+      liaison.setReady(true);
+      liaison.apply({ type: 'ready', seat: 'guest', ready: true });
+      expect(sessions().own.salon?.countdownEndsAt).toBe(wall + COUNTDOWN_MS);
+      wall += COUNTDOWN_MS - 1;
+      vi.advanceTimersByTime(COUNTDOWN_MS + 1);
+      // Sonné trop tôt: rien n'est lancé, mais un minuteur attend le reste.
+      expect(sessions().own.match).toBeNull();
+      expect(vi.getTimerCount()).toBe(1);
+      wall += 1;
+      vi.advanceTimersByTime(5);
+      expect(sessions().own.match?.phase).toBe('loading');
+    } finally {
+      date.mockRestore();
+      vi.useRealTimers();
+    }
+  });
+
+  it('« rejoindre » parti sur la connexion que l’autre abandonne: redemandé sur la suivante', async () => {
+    listenFailures.length = 0;
+    const basePort = await freePortPair();
+    const camille = probe(basePort);
+    const sacha = probe(basePort);
+    started.push(camille.liaison, sacha.liaison);
+    for (const [who, pseudo, color] of [
+      [camille, 'Camille', 'orb'],
+      [sacha, 'Sacha', 'crescent'],
+    ] as const)
+      await who.liaison.start({
+        machineId: randomUUID(),
+        appVersion: '0.1.0',
+        profile: { pseudo, color },
+      });
+    await waitFor('les deux se voient', () => camille.peer !== null && sacha.peer !== null);
+    camille.liaison.openSalon({
+      id: 'essai-pont',
+      version: '1.0.0',
+      saveChoice: 'new',
+      save: null,
+    });
+    await waitFor('Sacha voit le salon', () => (sacha.sessions?.peer?.salon ?? null) !== null);
+
+    // Ce que font deux appels croisés: la demande part, l'autre côté a déjà fermé cette connexion.
+    const { link } = sacha.liaison as unknown as {
+      link: { send(message: { t: string }): void; close(): void };
+    };
+    const lost: string[] = [];
+    link.send = (message) => {
+      lost.push(message.t);
+    };
+    sacha.liaison.joinSalon();
+    expect(lost).toEqual(['intent']);
+    link.close();
+    await waitFor('Sacha a rejoint', () => camille.sessions?.own.salon?.guestJoined === true);
+  });
 });

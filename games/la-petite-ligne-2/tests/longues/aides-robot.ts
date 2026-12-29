@@ -9,6 +9,7 @@
  * obstacles, comme un joueur qui regarde l'écran) et il lit les données des dialogues pour
  * choisir la réplique qui mène où l'étape le demande (un joueur l'essaierait).
  */
+import { countAccepted } from '../../src/simulation/regles/belle-qualite';
 import type { Content, PlaceContent } from '../../src/donnees/charger';
 import type { PlayerIndex } from '../../src/donnees/schemas/communs';
 import type { DialogueDef, DialogueNode } from '../../src/donnees/schemas/dialogue';
@@ -35,7 +36,6 @@ import { remember } from '../../src/simulation/regles/memoire';
 import { sceneView } from '../../src/simulation/scenes/lecture';
 import { giveItem } from '../../src/simulation/sac/actions';
 import type { SlotRef } from '../../src/simulation/sac/cases';
-import { countItem } from '../../src/simulation/sac/inventaire';
 
 export type P = PlayerIndex;
 export const BOTH: readonly P[] = [0, 1];
@@ -929,7 +929,8 @@ export class Robot {
   }
 
   count(player: P, item: string): number {
-    return countItem(this.world.players[player], item);
+    // Ce que l'histoire accepte: une belle récolte compte (`regles/belle-qualite.ts`).
+    return countAccepted(this.content, this.world.players[player], item);
   }
 
   countBoth(item: string): number {

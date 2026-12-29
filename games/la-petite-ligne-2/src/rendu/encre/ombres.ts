@@ -6,6 +6,7 @@
  * puis seuillées dans le nuanceur: un bord net, sans escalier.
  */
 import {
+  type Box3,
   type Camera,
   DepthTexture,
   Frustum,
@@ -44,6 +45,9 @@ const back = new Vector3();
 const frustum = new Frustum();
 const viewProjection = new Matrix4();
 const reach = new Sphere();
+const centre = new Vector3();
+const half = new Vector3();
+const eye = new Vector3();
 
 /**
  * Ce que les passes peuvent s'épargner: un personnage hors du champ, un volume dont l'ombre ne
@@ -66,7 +70,12 @@ interface Caster {
   frustumCulled: boolean;
   boundingSphere?: Sphere | null;
   instanceColor?: unknown;
-  geometry?: { morphAttributes?: { position?: unknown }; boundingSphere?: Sphere | null };
+  geometry?: {
+    morphAttributes?: { position?: unknown };
+    boundingSphere?: Sphere | null;
+    boundingBox?: Box3 | null;
+    computeBoundingBox?: () => void;
+  };
   material?: unknown;
   skeleton?: { bones: readonly Object3D[] };
 }
@@ -75,6 +84,7 @@ interface Keyed {
   type?: string;
   side?: number;
   vertexColors?: boolean;
+  transparent?: boolean;
   defines?: Record<string, unknown>;
   fragmentShader?: string;
 }
@@ -143,7 +153,7 @@ export class StageSort {
           shape,
           key: `${material?.type ?? ''}:${String(material?.fragmentShader?.length ?? 0)}:${JSON.stringify(
             material?.defines ?? {},
-          )}:${String(material?.side ?? 0)}:${material?.vertexColors === true ? 'v' : ''}:${shape}`,
+          )}:${String(material?.side ?? 0)}:${material?.vertexColors === true ? 'v' : ''}${material?.transparent === true ? 't' : ''}:${shape}`,
         };
         this.keys.set(mesh, entry);
       }
@@ -227,7 +237,50 @@ function inView(mesh: Object3D & Caster, view: ViewCull, shadow: boolean): boole
     reach.center.addScaledVector(view.toSun, -length / 2);
     reach.radius += length / 2;
   }
-  return frustum.intersectsSphere(reach);
+  return frustum.intersectsSphere(reach) && (!shadow || shadowCrosses(mesh, view));
+}
+
+/**
+ * La même question pour l'ombre d'un volume d'une pièce, au plus juste: sa boîte traînée le long du
+ * rayon est un segment épais à l'écran. La sphère, elle, gardait le soir des maisons entières dont
+ * l'ombre tombe à dix mètres du cadre (5 000 à 14 000 triangles chacune).
+ */
+function shadowCrosses(mesh: Object3D & Caster, view: ViewCull): boolean {
+  const { camera, toSun } = view;
+  const { geometry } = mesh;
+  if (mesh.isSkinnedMesh === true || mesh.isInstancedMesh === true || mesh.isBatchedMesh === true)
+    return true;
+  if (geometry?.computeBoundingBox === undefined || !isOrthographic(camera)) return true;
+  if ((geometry.boundingBox ?? null) === null) geometry.computeBoundingBox();
+  const box = geometry.boundingBox ?? null;
+  if (box === null) return true;
+  const s = INK_SETTINGS.sunShadow;
+  const e = mesh.matrixWorld.elements;
+  box.getSize(half).multiplyScalar(0.5);
+  box.getCenter(centre).applyMatrix4(mesh.matrixWorld);
+  /** Demi-largeur de la boîte, posée et tournée, le long d'une direction du monde. */
+  const spread = (x: number, y: number, z: number): number =>
+    s.cullSway +
+    half.x * Math.abs(e[0] * x + e[1] * y + e[2] * z) +
+    half.y * Math.abs(e[4] * x + e[5] * y + e[6] * z) +
+    half.z * Math.abs(e[8] * x + e[9] * y + e[10] * z);
+  const rise = Math.max(0, centre.y + spread(0, 1, 0) - s.cullFloor);
+  const length = Math.min(s.maxRadius * 2, rise / Math.max(toSun.y, s.cullMinSine));
+  camera.matrixWorld.extractBasis(right, up, back);
+  const du = -length * toSun.dot(right);
+  const dv = -length * toSun.dot(up);
+  const reachU = (camera.right - camera.left) / 2 / camera.zoom + spread(right.x, right.y, right.z);
+  const reachV = (camera.top - camera.bottom) / 2 / camera.zoom + spread(up.x, up.y, up.z);
+  centre.sub(eye.setFromMatrixPosition(camera.matrixWorld));
+  const u = centre.dot(right) - (camera.left + camera.right) / 2;
+  const v = centre.dot(up) - (camera.top + camera.bottom) / 2;
+  if (Math.min(u, u + du) > reachU || Math.max(u, u + du) < -reachU) return false;
+  if (Math.min(v, v + dv) > reachV || Math.max(v, v + dv) < -reachV) return false;
+  return Math.abs(u * dv - v * du) <= reachU * Math.abs(dv) + reachV * Math.abs(du);
+}
+
+function isOrthographic(camera: Camera): camera is OrthographicCamera {
+  return (camera as Partial<OrthographicCamera>).isOrthographicCamera === true;
 }
 
 function renderDepth(

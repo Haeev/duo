@@ -9,7 +9,9 @@ Vrai rendu du jeu. 01 à 03: Atelier (`pnpm atelier voir hautefonte`). 04 à 10:
 - 08: panneau de l'arrêt « Gare ».
 - 09, 10: l'Indicateur du carnet au même instant ou presque: chaque joueur n'a que sa moitié du billet.
 - 11: la Ceinture passe le portail de la palissade (10 h 19); les vantaux ouverts la bordent sans la toucher, le fil continue avec la voie.
-- 12: le passage piéton au sud du quai (7 h 59): la rame à quai ne le barre pas, l'aiguillage du dépôt et son fil partent ensemble.
+- 12: l'arrêt de jour (10 h 08) et le passage piéton au sud du quai: la rame à quai ne le barre pas.
+- 13: la rentrée au dépôt (22 h 10): la motrice tourne dans la halle 1, les bordures sont hors de la courbe.
+- 14: le carrefour de la rue du Terminus (21 h 29): candélabres sur leurs terre-pleins, rien sur la voie.
 
 Fin de course au sud: la Ceinture roule 120 m après l'arrêt; sa queue est alors à 31 m de la palissade, pour 26,4 m de vue au plus large (`tests/tramway.test.ts`).
 
@@ -27,7 +29,7 @@ Coordonnées d'avant le décalage de la Gare: ajouter 280 à chaque y.
   - ensuite, de mon côté: la rame suit l'altitude de la voie, `approach` s'allonge, les deux portails de façade s'en vont.
 - Poteaux ou consoles du fil: absents du plan, dessinés par le rendu sur les façades.
 
-Fait dans le plan depuis: bord du quai à x 207,4; passage piéton au sud du quai (y 375,5); portail à deux vantaux ouverts; caisse du boulevard et lanterne du dépôt hors de la voie. La foule reprend ce passage pour les correspondances et laisse passer la rame qui roule ou ferme ses portes.
+Fait dans le plan depuis: bord du quai à x 207,4; passage piéton au sud du quai (y 379,4); portail à deux vantaux ouverts; caisse du boulevard et lanterne du dépôt hors de la voie. La foule reprend ce passage pour les correspondances et laisse passer la rame qui roule ou ferme ses portes.
 
 ## Limite connue
 
