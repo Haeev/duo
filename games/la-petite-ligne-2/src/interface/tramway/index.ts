@@ -70,6 +70,8 @@ export function createTramScreen(options: TramScreenOptions): TramScreen {
   let aboard = false;
   /** Ce que ce joueur vient de demander (faire filer l'heure), avant que l'état ne le dise. */
   let asked: boolean | null = null;
+  /** La ligne où ce joueur vient de monter: chez l'invité, l'événement arrive avant l'état. */
+  let boardedLine = '';
 
   const chip = (action: 'act' | 'back'): HTMLElement =>
     el('span', { class: 'key', text: pad.label(action) });
@@ -248,8 +250,8 @@ export function createTramScreen(options: TramScreenOptions): TramScreen {
       }
       if (event.type === 'tram_punched') {
         if (!mine || world === null) return null;
-        const cents = rideNow({ content, world }, me)?.view.line.fare.cents ?? 0;
-        const line = fill(T.notices[event.paid], { prix: price(cents) });
+        const fare = content.time.trams[world.common.place]?.lines[boardedLine]?.fare;
+        const line = fill(T.notices[event.paid], { prix: price(fare?.cents ?? 0) });
         return { text: bound(line), key: 'tram-ticket' };
       }
       if (event.type === 'tram_moved') {
@@ -257,7 +259,10 @@ export function createTramScreen(options: TramScreenOptions): TramScreen {
         const said = departure(world, event.line, me);
         return said === null ? null : { ...said, text: bound(said.text) };
       }
-      if (event.type === 'tram_boarded') return mine ? null : about(T.notices.otherBoarded);
+      if (event.type === 'tram_boarded') {
+        if (mine) boardedLine = event.line;
+        return mine ? null : about(T.notices.otherBoarded);
+      }
       if (event.type === 'tram_alighted') return mine ? null : about(T.notices.otherAlighted);
       if (event.type === 'tram_hurry') {
         if (mine) asked = event.on;

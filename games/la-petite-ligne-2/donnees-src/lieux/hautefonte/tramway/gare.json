@@ -7,7 +7,13 @@
   "district": "la Gare",
   "platform": {
     "point": "arret-gare",
-    "boards": ["arret-horaires", "arret-poteau", "ville-tramways-plan", "ville-avis-rampe"],
+    "boards": [
+      "arret-horaires",
+      "arret-poteau",
+      "ville-tramways-plan",
+      "ville-tramways-tarifs",
+      "ville-avis-rampe"
+    ],
     "shelter": {
       "object": "ville-abri-arret",
       "line": "ceinture"

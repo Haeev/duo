@@ -89,6 +89,14 @@ describe('chacun sait où est l’autre', () => {
     expect(strips()[1]).toContain('Ada est à quai. De retour à 10 h 52');
   });
 
+  it('chez l’invité, le prix se dit même quand l’état du trajet arrive après l’événement', () => {
+    const sim = inTown(content, h(10, 5));
+    const [{ screen }] = screens(sim);
+    screen.onEvent({ type: 'tram_boarded', player: 0, line: 'ceinture', stop: 'gare' }, 0, 0);
+    const notice = screen.onEvent({ type: 'tram_punched', player: 0, paid: 'cash' }, 0, 0);
+    expect(plain(notice?.text ?? '')).toBe('Ticket payé à bord, poinçonné : 0,50 €');
+  });
+
   it('à deux dans la même rame: personne n’est « parti » ni « resté »', () => {
     const sim = inTown(content, h(10, 5));
     const seats = screens(sim);
@@ -178,6 +186,30 @@ describe('avant de monter', () => {
     const shut = read(false);
     expect(shut).toContain('Demande d’abord ton chemin au kiosque de la place.');
     expect(shut).not.toContain('(réservée)');
+  });
+
+  it('le panneau des tarifs de la maison des Tramways se lit, comme celui de l’arrêt', () => {
+    const sim = inTown(content, h(10, 5));
+    const board = content.places[HAUTEFONTE]?.map.objects.find(
+      (o) => o.id === 'ville-tramways-tarifs',
+    );
+    if (board === undefined) throw new Error('panneau des tarifs');
+    const seen = [
+      [1, 0],
+      [-1, 0],
+      [0, 1],
+      [0, -1],
+    ].some(([dx = 0, dy = 0]) => {
+      put(sim, 0, board.x + dx * 1.1, board.y + dy * 1.1, Math.atan2(-dy, -dx));
+      wait(sim, 0.1);
+      return aimOf(sim, 0)?.id === board.id && aimOf(sim, 0)?.verb === 'Lire l’horaire';
+    });
+    expect(seen).toBe(true);
+    expect(act(sim, 0, { type: 'act' })).toContainEqual({
+      type: 'tram_board_read',
+      player: 0,
+      stop: 'gare',
+    });
   });
 
   it('un refus long reste le temps de se lire; un court passe vite', () => {
