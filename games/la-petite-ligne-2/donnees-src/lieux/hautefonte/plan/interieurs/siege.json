@@ -90,7 +90,7 @@
   {"id": "siege-guichet-2", "type": "guichet-d-accueil", "x": 9, "y": 4.5, "rotation": 0, "pourquoi": "guichet du milieu, dans l'axe de la porte: c'est celui que tient Prudence, le premier qu'on voit en entrant"}
  ],
  "points": [],
- "porte": {"x": 10.5, "y": 11.5, "regard": 2, "jeu_dehors": {"opens": [{"type": "any", "conditions": [{"type": "all", "conditions": [{"type": "weekday_is", "weekdays": ["monday", "tuesday", "wednesday", "thursday", "friday"]}, {"type": "time_is", "from": 510, "to": 1080}]}, {"type": "all", "conditions": [{"type": "weekday_is", "weekdays": ["saturday"]}, {"type": "time_is", "from": 540, "to": 720}]}]}], "says": "Le siège ouvre du lundi au vendredi à 8 h 30, le samedi à 9 h."}},
+ "porte": {"x": 10.5, "y": 11.5, "regard": 2, "jeu_dehors": {"opens": [{"type": "any", "conditions": [{"type": "all", "conditions": [{"type": "weekday_is", "weekdays": ["monday", "tuesday", "wednesday", "thursday", "friday"]}, {"type": "time_is", "from": 510, "to": 1080}]}, {"type": "all", "conditions": [{"type": "weekday_is", "weekdays": ["saturday"]}, {"type": "time_is", "from": 540, "to": 720}]}]}], "says": "Le siège ouvre de 8 h 30 à 18 h, le samedi de 9 h à 12 h, jamais le dimanche."}},
  "escaliers": [
   {"x": 19.5, "y": 0.5, "vers": "siege-cinquieme", "regard": 0}
  ],

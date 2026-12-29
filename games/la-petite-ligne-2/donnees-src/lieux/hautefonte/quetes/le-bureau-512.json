@@ -59,7 +59,7 @@
         {
           "id": "kiosque",
           "objective": "Demande ton chemin à la kiosquière, sur la place de la Gare (de 5 h 30 à 21 h, le dimanche de 6 h à 13 h).",
-          "doneText": "Nanou a donné un plan et le chemin du siège.",
+          "doneText": "Nanou connaît vos têtes, et vous son kiosque.",
           "target": {
             "villager": "nanou"
           },
@@ -96,7 +96,7 @@
         },
         {
           "id": "guichet",
-          "objective": "Présente ton ordre de mission au guichet des badges, dans le hall du siège (8 h 30 à 18 h, samedi 9 h à 12 h, fermé dimanche).",
+          "objective": "Présente ton ordre de mission au guichet des badges, dans le hall du siège (8 h 30 à 18 h, pause de 12 h à 13 h, samedi 9 h à 12 h, fermé dimanche).",
           "doneText": "Prudence a fait les badges 511. Il faut quatre visas.",
           "target": {
             "villager": "prudence"

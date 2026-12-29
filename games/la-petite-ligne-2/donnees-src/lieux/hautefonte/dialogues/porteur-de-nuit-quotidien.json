@@ -39,7 +39,7 @@
     "sale": {
       "kind": "line",
       "speaker": "porteur-de-nuit",
-      "text": "Approche du feu, mais pas trop de moi. Il y a une fontaine au parvis.",
+      "text": "Reste du côté du vent, l'ami. Il y a une fontaine au parvis. Après, le feu est à toi.",
       "emote": "surprise",
       "next": null
     },

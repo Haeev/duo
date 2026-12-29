@@ -275,7 +275,7 @@ Coordonnées en mètres (x, y), coin nord-ouest ou centre. Les numéros renvoien
 | Pas de piéton sur ces ouvrages | Ils appartiennent à la Compagnie: grille à chaque tête, « règlement 14 bis ». C'est ce qui rend vraie la règle « pas de passage à pied » (03) |
 | Chemin de halage et passerelle | Seul passage à pied entre la Gare et les Quais: rue du Terminus, quai de la Mirande, passerelle de 28 m, quai aux Ormes |
 
-### 4.6 La rampe à ciel ouvert: proposition du 2026-12-29, aucun volume construit
+### 4.6 La rampe à ciel ouvert: acceptée le 2026-12-29, tracé dans la source, aucun volume construit
 
 ![La rampe du tram, vue du dessus, profil et coupe](rampe-du-tram.png)
 
@@ -293,15 +293,19 @@ Source: `dessiner_rampe.py`, qui contrôle ses valeurs et s'arrête si l'une ne 
 | Pied de la rampe | une grille au ras du pavé, toute la largeur, y 357 à 357,6 | la rame passe, pas les piétons: c'est ce que dit l'avis de la rampe |
 | Fin des voies | (248; 264,6) et (250,6; 267,6) | 50 m après le bord nord du quai 9, dernier endroit où l'on marche (40 demandés). Les quais 1 à 8 sont hors jeu dans le prototype |
 
-**À pied, du boulevard à la maison des Tramways.** Pas de traversée au pied de la rampe: au sud de la grille, la Rapide s'arrête contre son butoir et la Ceinture descend. Aujourd'hui on fait le tour par le passage de l'arrêt (y 379,4): 74 m du candélabre du boulevard à la porte (212; 344). Proposition: une **arche** sous la rampe, y 317,9 à 320,4 (2,5 m de large, 2,6 m à la clé, 0,9 m de matière au-dessus), là où le tablier est le plus haut. Le trajet passe à 72 m, donc elle ne raccourcit rien; sa raison est ailleurs: le fond du boulevard et le bout de la ruelle ne sont plus deux impasses, et l'on entend le tram passer au-dessus de soi. À vérifier avant le volume: la caméra sous un passage couvert de 8 m.
+**À pied, du boulevard à la maison des Tramways.** Pas de traversée au pied de la rampe: au sud de la grille, la Rapide s'arrête contre son butoir et la Ceinture descend. On fait le tour par le passage de l'arrêt (y 379,4), 74 m. **L'arche proposée d'abord sous la rampe est retirée**: elle ne gagnait que 2 m, débouchait dans l'angle que le mur cache, et couvrait 8 m où la caméra perd les joueurs. Un passage doit mener quelque part.
 
-**Le long du mur.** Côté boulevard (la face que la caméra voit), jamais plus de 5,5 m sans rien, du nord au sud: arche, pigeons, affiches (324,5), banc en niche (328,5), tarif des voitures (332), abreuvoir, feu des cochers, escalier de service (344: porte fermée, « service de la voie »), avis de la rampe, banc adossé (352,5). Côté ruelle, la rampe cache le bas du mur à la caméra: trois choses seulement, de vieilles affiches (326), une caisse de pièces de l'atelier à fouiller (335,5) et un banc adossé (353); le reste est en face, contre la façade, déjà posé (avis, plan, tarifs, banc). Il reste 2 m de passage entre les deux.
+**Le long du mur.** Côté boulevard (la face que la caméra voit), jamais plus de 5,5 m sans rien, du nord au sud: pigeons, affiches (324,5), banc en niche (328,5), tarif des voitures (332), abreuvoir, feu des cochers, escalier de service (344: porte fermée, « service de la voie »), avis de la rampe, banc adossé (352,5). Côté ruelle, la rampe cache le bas du mur à la caméra: deux choses seulement, de vieilles affiches (326) et un banc adossé (353). La caisse de pièces à fouiller est en face, contre la façade, au bout bas de la rampe (211,4; 350), où le mur ne monte plus qu'à 1,4 m sur la ligne de vue; avec elle, ce qui est déjà posé (avis, plan, tarifs, banc). Il reste 2 m de passage entre les deux.
 
 **Les piles et les voyageurs.** Quai 9: 3,8 m libres au nord, 9,5 m au sud, où passe le chemin. Quai 7-8: 3,3 m de chaque côté. Quai 5-6: la pile prévue ne laissait que 0,8 m au sud, elle est déplacée: 1,6 m au sud, 5,0 m au nord.
 
-À reprendre avec le volume: `TRAM['A4']` et `TRAM['B']` (leurs points entre y 316 et 252), qui arrivent quelques mètres plus à l'est qu'aujourd'hui avant de rejoindre la rue Neuve; `RAILS_TRAM`, avec une altitude par point; le bâtiment `rampe-tram`, que citent `tests/tramway.test.ts` et `pose/voies.json`.
+**Dans la source** (`plan/dehors/eau-et-rail.json`, champ `voies_hautes`): `tablier`, `demi_largeur`, `voies` (`tram-rapide-haute`, `tram-ceinture-haute`, chaque point `[x, y, altitude]`), `piles` (`x`, `y`, `cote`, `quai`), `arches` (vide). Pied à y 357,7 à 0 m, 3,96 m à y 316, puis 6 m à plat.
 
-### 4.7 Le chantier de l'ouest: proposition du 2026-12-29, rien de posé
+**Contrôlé** par `pnpm coherence hautefonte` (section « voies en hauteur »; règles dans `pose/voies.json`, `hauteurs`): pente, hauteur du rail au-dessus des voies, hauteur libre sous le tablier là où l'on marche, 1,6 m de quai de chaque côté des piles; une arche ajoutée serait contrôlée aussi (hauteur à pied, matière au-dessus).
+
+À reprendre avec le volume, par la session du tramway: `RAILS_TRAM`, et le bâtiment `rampe-tram`, que citent `tests/tramway.test.ts` et `pose/voies.json`.
+
+### 4.7 Le chantier de l'ouest: accepté le 2026-12-29, rien de posé
 
 ![Le chantier de l'ouest, vu du dessus, et sa coupe](chantier-ouest.png)
 
@@ -312,9 +316,11 @@ Source: `dessiner_chantier.py`, qui calcule ce que la caméra montre et mesure l
 - **Les deux rues continuent**: chaussée et trottoirs se prolongent à l'ouest de x 0, et passent la fouille sur deux ponts de madriers. C'est ce qui manque le plus aujourd'hui: le pavé s'arrête net sur la terre.
 - **Les vitrines** gardent un passage de planches de 2 m et un garde-corps.
 - **Les tombereaux** tournent dans un seul sens: rue de la Compagnie, pont nord, piste, pont sud, rue du Terminus. Les ornières suivent ce trajet et nul autre.
+- **Tout est dans le champ** (relecture du 2026-12-29; le script s'arrête sinon): la cabane du gardien, son feu et les outils passent au sud et à l'est de la fouille, le premier treuil contre le pont. La terre remontée attend en petit tas du côté de la piste, d'où le tombereau l'emporte: plus de remblai à l'ouest, où personne ne le voyait ni ne le chargeait.
 - **Vide**: le plus grand passe de 6,5 à 4,5 m, dans ce qui se voit.
 - **Hypothèses à confirmer**: l'égout descend vers le canal; le nom de la rue reste à trouver.
-- **À faire par le rendu**: la fouille elle-même (un trou étayé, que le sol sache s'ouvrir), les rues prolongées, une chèvre à treuil, une lanterne rouge. Des heures pour `beyond`, qui n'en a pas: sans elles, le feu du gardien brûle à midi et le tombereau attend le dimanche.
+- **À faire par le rendu**: la fouille elle-même (un trou étayé, que le sol sache s'ouvrir), les rues prolongées. Des heures pour `beyond`, qui n'en a pas: sans elles, le feu du gardien brûle à midi et le tombereau attend le dimanche.
+- **Modèles faits** (script Blender, `assets-src/decors/chantier-ville/`): `site-winch` (le seau de terre), `site-winch-stone` (la pierre qui descend), `red-lantern`. À centrer sur la fouille; ils attendent qu'elle existe.
 - **À retirer ou déplacer chez nous**: les douze meubles `ville-chantier-*` de ce bord (hors réverbères), que ce plan remplace; le réverbère (1,5; 415,5) recule à x 4,6.
 
 ## 5. Le prototype (`plan-prototype.png`)
@@ -435,22 +441,22 @@ Lecture: les vides et les trajets baissent partout, aucun type ne tient encore s
 | place | 6, 2, 4; 12 m; 8 m | 12 h 15 | 0 % / 0 % | 8,6 m (112; 350) | 32 m² | 24 m |
 | place | 6, 2, 4; 12 m; 8 m | 15 h | 0 % / 0 % | 8,6 m (112; 350) | 32 m² | 24 m |
 | place | 6, 2, 4; 12 m; 8 m | 18 h | 0 % / 0 % | 8,6 m (112; 350) | 32 m² | 24 m |
-| place | 6, 2, 4; 12 m; 8 m | 22 h (nuit) | 6 % / 0 % | 10,8 m (124; 346) | 256 m² | 37 m |
+| place | 6, 2, 4; 12 m; 8 m | 22 h (nuit) | 8 % / 0 % | 10,8 m (124; 346) | 256 m² | 37 m |
 | boulevard | 5, 1, 3; 15 m; 9 m | 8 h 15 | 5 % / 0 % | 15,6 m (208; 448) | 107 m² | 14 m |
 | boulevard | 5, 1, 3; 15 m; 9 m | 12 h 15 | 5 % / 0 % | 15,6 m (208; 448) | 107 m² | 14 m |
 | boulevard | 5, 1, 3; 15 m; 9 m | 15 h | 4 % / 0 % | 15,6 m (208; 448) | 107 m² | 15 m |
 | boulevard | 5, 1, 3; 15 m; 9 m | 18 h | 5 % / 0 % | 15,6 m (208; 448) | 107 m² | 14 m |
 | boulevard | 5, 1, 3; 15 m; 9 m | 22 h (nuit) | 12 % / 0 % | 15,6 m (208; 448) | 358 m² | 21 m |
-| rue commerçante | 6, 2, 5; 8 m; 6 m | 8 h 15 | 8 % / 0 % | 10,0 m (116; 448) | 8 m² | 12 m |
-| rue commerçante | 6, 2, 5; 8 m; 6 m | 12 h 15 | 8 % / 0 % | 10,0 m (116; 448) | 8 m² | 12 m |
-| rue commerçante | 6, 2, 5; 8 m; 6 m | 15 h | 8 % / 0 % | 10,0 m (116; 448) | 8 m² | 12 m |
-| rue commerçante | 6, 2, 5; 8 m; 6 m | 18 h | 8 % / 0 % | 10,0 m (116; 448) | 8 m² | 12 m |
-| rue commerçante | 6, 2, 5; 8 m; 6 m | 22 h (nuit) | 27 % / 0 % | 10,2 m (116; 448) | 82 m² | 13 m |
-| rue secondaire | 3, 1, 2; 20 m; 9 m | 8 h 15 | 16 % / 0 % | 16,8 m (210; 448) | 980 m² | 56 m |
-| rue secondaire | 3, 1, 2; 20 m; 9 m | 12 h 15 | 16 % / 0 % | 16,8 m (210; 448) | 980 m² | 56 m |
-| rue secondaire | 3, 1, 2; 20 m; 9 m | 15 h | 14 % / 0 % | 16,8 m (210; 448) | 1254 m² | 56 m |
-| rue secondaire | 3, 1, 2; 20 m; 9 m | 18 h | 16 % / 0 % | 16,8 m (210; 448) | 980 m² | 56 m |
-| rue secondaire | 3, 1, 2; 20 m; 9 m | 22 h (nuit) | 31 % / 0 % | 16,8 m (210; 448) | 1753 m² | 56 m |
+| rue commerçante | 6, 2, 5; 8 m; 6 m | 8 h 15 | 12 % / 0 % | 4,6 m (116; 416) | 0 m² | 5 m |
+| rue commerçante | 6, 2, 5; 8 m; 6 m | 12 h 15 | 12 % / 0 % | 4,6 m (116; 416) | 0 m² | 5 m |
+| rue commerçante | 6, 2, 5; 8 m; 6 m | 15 h | 12 % / 0 % | 4,6 m (116; 416) | 0 m² | 5 m |
+| rue commerçante | 6, 2, 5; 8 m; 6 m | 18 h | 12 % / 0 % | 4,6 m (116; 416) | 0 m² | 5 m |
+| rue commerçante | 6, 2, 5; 8 m; 6 m | 22 h (nuit) | 33 % / 0 % | 7,8 m (122; 390) | 16 m² | 10 m |
+| rue secondaire | 3, 1, 2; 20 m; 9 m | 8 h 15 | 18 % / 0 % | 16,8 m (210; 448) | 980 m² | 56 m |
+| rue secondaire | 3, 1, 2; 20 m; 9 m | 12 h 15 | 18 % / 0 % | 16,8 m (210; 448) | 980 m² | 56 m |
+| rue secondaire | 3, 1, 2; 20 m; 9 m | 15 h | 15 % / 0 % | 16,8 m (210; 448) | 1254 m² | 56 m |
+| rue secondaire | 3, 1, 2; 20 m; 9 m | 18 h | 18 % / 0 % | 16,8 m (210; 448) | 980 m² | 56 m |
+| rue secondaire | 3, 1, 2; 20 m; 9 m | 22 h (nuit) | 32 % / 0 % | 16,8 m (210; 448) | 1753 m² | 56 m |
 | cour d'îlot | 3, 1, 2; 15 m; 8 m | 8 h 15 | 0 % / 0 % | 8,9 m (64; 378) | 17 m² | 7 m |
 | cour d'îlot | 3, 1, 2; 15 m; 8 m | 12 h 15 | 0 % / 0 % | 8,9 m (64; 378) | 17 m² | 7 m |
 | cour d'îlot | 3, 1, 2; 15 m; 8 m | 15 h | 0 % / 0 % | 8,9 m (64; 378) | 17 m² | 7 m |
@@ -516,14 +522,11 @@ La rue commerçante de jour est commentée dans `12-densite.md`, section 8.
 | 8 h 15, 12 h 15, 15 h, 18 h | hall et quai de gare | creux | 118 m² de x 105 à 131, y 303 à 316 |
 | 8 h 15, 12 h 15, 15 h, 18 h | hall et quai de gare | trajet | 45 m de (169,0; 309,0) à (214,0; 309,0), seuil 20 m |
 | 8 h 15, 12 h 15, 15 h, 18 h | hall et quai de gare | cadres | 1 % des centres tiennent (seuil 95 %); il manque surtout voir (384 centres, par ex. (168,5; 314,5)) |
-| 8 h 15, 12 h 15, 15 h, 18 h | rue commerçante | vide | 10,0 m en (115,5; 447,5), seuil 6 m |
-| 8 h 15, 12 h 15, 15 h, 18 h | rue commerçante | creux | 8 m² de x 114 à 116, y 444 à 448 |
-| 8 h 15, 12 h 15, 15 h, 18 h | rue commerçante | trajet | 12 m de (117,6; 432,7) à (121,0; 421,0), seuil 8 m |
-| 8 h 15, 12 h 15, 15 h, 18 h | rue commerçante | cadres | 8 % des centres tiennent (seuil 95 %); il manque surtout voir (203 centres, par ex. (124,5; 416,5)) |
+| 8 h 15, 12 h 15, 15 h, 18 h | rue commerçante | cadres | 12 % des centres tiennent (seuil 95 %); il manque surtout voir (194 centres, par ex. (124,5; 416,5)) |
 | 8 h 15, 12 h 15, 15 h, 18 h | rue secondaire | vide | 16,8 m en (209,5; 447,5), seuil 9 m |
 | 8 h 15, 12 h 15, 15 h, 18 h | rue secondaire | creux | 980 m² de x 6 à 95, y 326 à 416 |
 | 8 h 15, 12 h 15, 15 h, 18 h | rue secondaire | trajet | 56 m de (84,5; 357,2) à (84,5; 394,2), seuil 20 m |
-| 8 h 15, 12 h 15, 15 h, 18 h | rue secondaire | cadres | 16 % des centres tiennent (seuil 95 %); il manque surtout voir (1404 centres, par ex. (32,5; 330,5)) |
+| 8 h 15, 12 h 15, 15 h, 18 h | rue secondaire | cadres | 18 % des centres tiennent (seuil 95 %); il manque surtout voir (1391 centres, par ex. (32,5; 330,5)) |
 <!-- genere:densite-depassements:fin -->
 
 <!-- genere:densite-vides-voulus:debut -->
@@ -554,6 +557,7 @@ La rue commerçante de jour est commentée dans `12-densite.md`, section 8.
 | ville-feu-terminus | brasero | 98,5; 426,5 | 1, 1, 1 | un commerce de Hautefonte (marchand de marrons, E13) |
 | ville-buvette-quai-9 | buvette-de-quai | 143,0; 304,5 | 0, 1, 1 | un commerce de Hautefonte (gabarit commerce) |
 | caisse-tout-a-un-euro | caisse-a-un-euro | 114,5; 391,5 | 1, 1, 1 | une fiche de ressource « caisse tout à 1 € » (brique harvest existante, E45) |
+| colonne-carrefour-terminus | colonne-d-affiches | 120,0; 419,0 | 1, 0, 1 | brique read (fiche proposée: plan/fiches-rue/) |
 | colonne-lampisterie-voyageurs | colonne-d-affiches | 131,5; 383,5 | 1, 0, 1 | brique read (fiche proposée: plan/fiches-rue/) |
 | ville-aiguilleurs-colonne-53-150 | colonne-d-affiches | 53,5; 430,5 | 1, 0, 1 | brique read (fiche proposée: plan/fiches-rue/) |
 | ville-aiguilleurs-colonne-53-86 | colonne-d-affiches | 53,5; 366,5 | 1, 0, 1 | brique read (fiche proposée: plan/fiches-rue/) |
@@ -578,6 +582,8 @@ La rue commerçante de jour est commentée dans `12-densite.md`, section 8.
 | ville-terminus-refuge-colonne | colonne-d-affiches | 97,5; 420,0 | 1, 0, 1 | brique read (fiche proposée: plan/fiches-rue/) |
 | ville-voyageurs-colonne-166-104 | colonne-d-affiches | 166,5; 384,5 | 1, 0, 1 | brique read (fiche proposée: plan/fiches-rue/) |
 | ville-cafe-lampisterie-comptoir | comptoir-du-cafe-de-ville | 127,5; 396,5 | 0, 1, 1 | un commerce de Hautefonte (gabarit commerce) |
+| depot-pain-lampisterie | depot-de-pain | 114,5; 426,5 | 0, 1, 1 | un commerce de Hautefonte (gabarit commerce) |
+| depot-presse-lampisterie | depot-de-presse | 114,5; 410,5 | 0, 1, 1 | un commerce de Hautefonte (gabarit commerce) |
 | ville-boulangerie-terminus | etal-de-la-boulangerie | 70,5; 413,5 | 0, 1, 1 | un commerce de Hautefonte (gabarit commerce) |
 | etal-lampisterie | etal-de-lampes | 114,5; 401,0 | 1, 1, 1 | un commerce de Hautefonte (gabarit commerce), brique browse |
 | ville-gateaux-parvis | etal-de-tourtes | 129,5; 332,5 | 0, 1, 1 | un commerce de Hautefonte (gabarit commerce) |
@@ -613,6 +619,7 @@ La rue commerçante de jour est commentée dans `12-densite.md`, section 8.
 | ville-voiture-terminus-4 | fiacre | 172,0; 417,2 | 1, 0, 1 | brique feed (fiche proposée: plan/fiches-rue/) |
 | ville-voiture-voyageurs-1 | fiacre | 142,0; 388,0 | 1, 0, 1 | brique feed (fiche proposée: plan/fiches-rue/) |
 | ville-voiture-voyageurs-2 | fiacre | 159,0; 388,0 | 1, 0, 1 | brique feed (fiche proposée: plan/fiches-rue/) |
+| voiture-carrefour-terminus | fiacre | 131,5; 423,0 | 1, 0, 1 | brique feed (fiche proposée: plan/fiches-rue/) |
 | voiture-lampisterie-voyageurs | fiacre | 131,5; 387,5 | 1, 0, 1 | brique feed (fiche proposée: plan/fiches-rue/) |
 | cafe-lampisterie-table-1 | gueridon-du-cafe | 127,5; 399,5 | 0, 1, 1 | un commerce de Hautefonte (gabarit commerce) |
 | cafe-lampisterie-table-2 | gueridon-du-cafe | 127,5; 403,5 | 0, 1, 1 | un commerce de Hautefonte (gabarit commerce) |
@@ -642,15 +649,22 @@ La rue commerçante de jour est commentée dans `12-densite.md`, section 8.
 
 Source: `dessiner_lampisterie.py`, avec la mesure de `dessiner_plan.py` telle qu'elle est. Relevé des huit cadres aux trois heures, raison de chaque objet et liste de ce qui est gratuit: `rue-de-la-lampisterie-releve.md`.
 
-| Heure | Centres qui tiennent, aujourd'hui | Plan entier | Plan entier, hors carrefour |
-|---|---|---|---|
-| 8 h 15 | 18 sur 224 (8 %) | 213 sur 224 (95 %) | 161 sur 168 (96 %) |
-| 12 h 15 | 18 sur 224 (8 %) | 213 sur 224 (95 %) | 161 sur 168 (96 %) |
-| 18 h | 18 sur 224 (8 %) | 213 sur 224 (95 %) | 161 sur 168 (96 %) |
+Le tableau suppose les objets lisibles (texte par objet posé) et compte les ardoises proposées sous d'anciens noms que la mesure connaît. La mesure officielle, inchangée, ne compte pas les types neufs: posés tels quels, ils donneraient moins.
 
-- **Posé le 2026-12-29** (cerclé de vert au plan): les deux seaux et les pots du fleuriste, la table des invendus, le tonneau du bazar, les fruits tachés, la malle à livres, le panier de bobines, les deux tables du café, le feu des livreurs, la pompe, une colonne, une voiture. Le reste attend le texte par objet posé et l'accord sur la deuxième passe.
-- **Les 95 % ne sont tenus qu'une fois tout posé.** Restent alors le centre du carrefour (une chose à faire au lieu de deux) et quelques cases isolées.
-- **Le refuge est à agrandir**, de 2 m à 4 m de côté (x 119 à 123, y 418 à 422): aujourd'hui son candélabre le remplit. Il resterait 3 m de chaussée au nord et au sud. Le nœud `lamp-terminus` (121; 421), que la foule emprunte, est à déplacer avec lui.
+| Heure | Centres qui tiennent, aujourd'hui | Plan entier, s'il se lit | Plan entier, hors carrefour |
+|---|---|---|---|
+| 8 h 15 | 28 sur 224 (12 %) | 168 sur 224 (75 %) | 122 sur 168 (73 %) |
+| 12 h 15 | 28 sur 224 (12 %) | 168 sur 224 (75 %) | 122 sur 168 (73 %) |
+| 18 h | 28 sur 224 (12 %) | 168 sur 224 (75 %) | 122 sur 168 (73 %) |
+
+- **Posé le 2026-12-29** (cerclé de vert au plan): les deux seaux et les pots du fleuriste, la table des invendus, le tonneau du bazar, les fruits tachés, la boîte à livres, le panier de bobines, les deux tables du café, le feu des livreurs, la pompe, une colonne, une voiture; puis la borne-fontaine et la colonne du refuge, les dépôts de presse et de pain, le caniveau, les gravats, la voiture du carrefour, les caisses du chapelier et de Suzon, les cagettes de la Brasserie, les seaux du bazar, les cartons de la librairie, les bidons du crémier. Le reste est à lire et attend le texte par objet posé: `textes-par-objet-lampisterie.json`, 21 objets, 47 textes, prêts.
+- **Les 95 % ne sont pas tenus, même tout posé: 75 %.** La première version annonçait 95 % avec des « cagettes » génériques que la mesure compte; devenues de vrais objets, dont elle ne connaît pas les noms, elles l'ont ramenée à 82 %. Les objets remis devant leur vraie boutique la ramènent à 75 %. On ne déplace pas une ardoise devant la mauvaise vitrine pour un chiffre.
+- **Ce qui manque aux 56 centres restants**: « voir » pour 42 (trottoir ouest, y 402 à 410 et 428 à 446, bout sud), « faire » pour 8 (le centre du carrefour), « toucher » pour 6.
+- **Chaque objet a sa vitrine derrière lui** (relecture PA01 et PA02): 19 sur 21 étaient devant une autre boutique, parce que la liste d'un immeuble repart à chaque face et saute les portes tirées au sort. Listes refaites pour sept immeubles, objets du sud échangés; `donnees-src/pose/vitrines.json` dit ce que chaque objet annonce, `tests/vitrines-hautefonte.test.ts` le vérifie.
+- **Ce que l'on prend laisse son contenant**: seau, tonneau, cagette, caisse ou table restent, vides, jusqu'au lendemain.
+- **La chaussée reste un vide de 8 m à midi**: y faire passer charrettes, fiacres et livreurs est au lot Foule.
+- **Le refuge est agrandi**, de 2 m à 4 m de côté (x 119 à 123, y 418 à 422): borne-fontaine au bord est, colonne au nord-ouest, tout le sud libre. Le nœud `lamp-terminus` **reste** en (121; 421): déplacé, à trois endroits essayés, la foule n'avait plus de trottoir continu. Rien ne doit occuper sa case: la borne-fontaine l'a d'abord prise, et des passants s'arrêtaient dans la chaussée.
+- **Dette**: le dépôt de pain porte le même étal que la boulangerie, qui montre une tourte.
 - **Ce que « Terminus » veut dire** (proposition, à relire par le game-designer): l'omnibus à chevaux finissait là, avant que la Ceinture ne fasse le tour de la ville. Le refuge du carrefour est ce qui en reste: le dernier horaire, la borne-fontaine où buvaient les chevaux, le poteau. Le banc du terminus est celui de l'angle nord-ouest, déjà posé, et une plaque dit l'histoire à l'angle sud-ouest. La Brasserie, la boulangerie et la rue ont gardé le nom. **Pas d'abri**: il fait 2 m de profondeur et le trottoir 2,5 m. Pas d'horloge de carrefour, faute de fiche que l'on puisse accrocher à une façade du dehors; pas d'avertisseur d'incendie, faute de modèle.
 - **Pas de figure nouvelle.** Un commerçant demande un portrait (26 ko), il reste 18 ko sous le plafond. Aux angles, deux dépôts vendent pour des commerces qui existent: le journal de Nanou, le pain d'Eustache.
 - **Une fois par jour, mais pour deux**: la fouille du moteur est commune aux joueurs, ce que l'un prend, l'autre ne l'a pas. Les seaux du fleuriste vont par deux pour cela. « Par jour et par joueur » demande une brique du moteur.
@@ -720,8 +734,8 @@ Le tram, à l'horaire du dossier 03 (10 minutes de jeu par tronçon de la Ceintu
 | A | Gare vers Port | 315 m | 10 | 21 s | 15,1 m/s (54 km/h) | 45 s | 1,8 % |
 | A | Port vers Arcades | 257 m | 10 | 21 s | 12,4 m/s (44 km/h) | 37 s | 8,0 % |
 | A | Arcades vers Hauteurs | 323 m | 10 | 21 s | 15,5 m/s (56 km/h) | 46 s | 9,1 % |
-| A | Hauteurs vers Gare | 531 m | 10 | 21 s | 25,5 m/s (92 km/h) | 1 min 16 s | 9,3 % |
-| B | Gare vers Arcades | 246 m | 8 | 17 s | 14,8 m/s (53 km/h) | 35 s | 9,3 % |
+| A | Hauteurs vers Gare | 530 m | 10 | 21 s | 25,5 m/s (92 km/h) | 1 min 16 s | 9,5 % |
+| B | Gare vers Arcades | 246 m | 8 | 17 s | 14,8 m/s (53 km/h) | 35 s | 9,5 % |
 <!-- genere:trams:fin -->
 
 ### 6.1 Le halage, une promenade vivante (relecture I4)

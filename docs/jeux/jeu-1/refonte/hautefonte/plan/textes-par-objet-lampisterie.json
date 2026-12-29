@@ -1,0 +1,284 @@
+{
+  "schema": 1,
+  "dit": "Textes à lire, objet par objet, rue de la Lampisterie (plan.md 5.6). Mêmes champs que la brique « read »: titre, rythme, textes. À brancher quand la brique saura prendre son texte sur l'objet posé et non sur sa fiche.",
+  "textes": [
+    {
+      "objet": "ardoise-tabac",
+      "pose": true,
+      "type": "ardoise-de-boutique",
+      "x": 127.5,
+      "y": 407.5,
+      "title": "Tabac de la Lampisterie",
+      "rotation": "day",
+      "texts": [
+        "Timbres: oui. Enveloppes: oui. Nouvelles: chez Nanou, au kiosque.",
+        "On vend de quoi écrire. Ce qu'on écrit ne nous regarde pas, mais on lit à l'envers.",
+        "Fermé cinq minutes. Écrit ce matin."
+      ]
+    },
+    {
+      "objet": "presentoir-librairie",
+      "pose": true,
+      "type": "ardoise-de-boutique",
+      "x": 114.5,
+      "y": 435.5,
+      "title": "Librairie-papeterie, cartes postales",
+      "rotation": "day",
+      "texts": [
+        "« Hautefonte, la gare. » On voit bien la gare. On ne voit pas les gens, ils étaient pressés.",
+        "« Hautefonte, la nuit. » La carte est toute noire, avec onze points jaunes.",
+        "« Souvenir de la Mirande. » L'eau a été repeinte à la main, un peu trop bleue."
+      ]
+    },
+    {
+      "objet": "ville-dortoir-avis",
+      "pose": true,
+      "type": "panneau-d-affichage",
+      "x": 127.5,
+      "y": 435.5,
+      "title": "Dortoir des cheminots",
+      "rotation": "season",
+      "texts": [
+        "C'est ici, au 14. Quatre lits, un poêle, une table. Gratuit pour les cheminots et les gardes de ligne. On fait son lit en partant."
+      ]
+    },
+    {
+      "objet": "ville-chantier-lamp-avis",
+      "pose": true,
+      "type": "panneau-d-affichage",
+      "x": 121.5,
+      "y": 444.5,
+      "title": "Belair Promotion",
+      "rotation": "week",
+      "texts": [
+        "Rue barrée. Belair Promotion s'excuse de la gêne et de l'immeuble.",
+        "Permis de bâtir affiché dans les règles, à la hauteur réglementaire des genoux.",
+        "La rue continue derrière. Belair aussi."
+      ]
+    },
+    {
+      "objet": "lampisterie-lire-mercerie",
+      "pose": false,
+      "type": "ardoise-de-boutique",
+      "x": 114.5,
+      "y": 393,
+      "title": "Mercerie",
+      "rotation": "day",
+      "texts": [
+        "La caisse du trottoir: on fouille, on prend une chose, on referme. Une fois par jour.",
+        "Rubans au mètre, boutons à la pièce, conseils à la demande.",
+        "Il manque toujours un bouton. C'est lui qui fait vivre la maison."
+      ]
+    },
+    {
+      "objet": "lampisterie-lire-chapelier",
+      "pose": false,
+      "type": "panneau-d-affichage",
+      "x": 114.5,
+      "y": 394.6,
+      "title": "Chapelier",
+      "rotation": "week",
+      "texts": [
+        "Un chapeau se choisit le matin. Le soir, on a déjà une tête.",
+        "Casquettes de la Compagnie remises en forme. Melons aussi, sans poser de questions.",
+        "Trouvé devant la porte: un chapeau, sans personne dessous. À réclamer ici."
+      ]
+    },
+    {
+      "objet": "lampisterie-lire-trains",
+      "pose": false,
+      "type": "panneau-d-affichage",
+      "x": 115,
+      "y": 382.4,
+      "title": "Rames de banlieue",
+      "rotation": "week",
+      "texts": [
+        "Quai 9: 6 h 39, 12 h 15, 17 h 51. Le quai est au fond du hall, tout droit.",
+        "Voyageurs pour la banlieue: quai 9. Pour les regrets: consigne, à gauche."
+      ]
+    },
+    {
+      "objet": "lampisterie-lire-invendus",
+      "pose": false,
+      "type": "journal",
+      "x": 128,
+      "y": 385.4,
+      "title": "Le journal d'hier",
+      "rotation": "day",
+      "texts": [
+        "Invendus d'hier, servez-vous. Les nouvelles sont les mêmes, elles ont dormi.",
+        "Hier, il s'est passé des choses. Elles sont là, et elles sont gratuites."
+      ]
+    },
+    {
+      "objet": "lampisterie-lire-cafe",
+      "pose": false,
+      "type": "ardoise-de-boutique",
+      "x": 127.5,
+      "y": 405.3,
+      "title": "Café de la Lampisterie",
+      "rotation": "day",
+      "texts": [
+        "On commande à table. On crie, si la rue est bruyante. Suzon entend tout.",
+        "Thé, tartine, tarte. Ouvert de 7 h à une heure du matin.",
+        "La tarte du jour est celle d'hier, qui s'est reposée."
+      ]
+    },
+    {
+      "objet": "lampisterie-lire-quinquet",
+      "pose": false,
+      "type": "ardoise-de-boutique",
+      "x": 114.5,
+      "y": 403.9,
+      "title": "Lampisterie Quinquet",
+      "rotation": "day",
+      "texts": [
+        "Lampes neuves, lampes d'occasion, lampes qui ont vu pire.",
+        "Une lampe qui fume n'est pas malade: elle s'ennuie. Apportez-la.",
+        "On répare les mèches. Pour les idées, voir la librairie."
+      ]
+    },
+    {
+      "objet": "lampisterie-lire-poteau",
+      "pose": false,
+      "type": "poteau-indicateur",
+      "x": 121,
+      "y": 418.3,
+      "title": "Carrefour du Terminus",
+      "rotation": "season",
+      "texts": [
+        "Au nord, la Gare. Au sud, la Cité, puis rue barrée. À l'est, le boulevard et le tram. À l'ouest, la boulangerie du Terminus."
+      ]
+    },
+    {
+      "objet": "lampisterie-lire-omnibus",
+      "pose": false,
+      "type": "panneau-d-affichage",
+      "x": 122.5,
+      "y": 418.7,
+      "title": "Omnibus à chevaux, dernier horaire",
+      "rotation": "season",
+      "texts": [
+        "Départ toutes les vingt minutes, chevaux permettant. Terminus: tout le monde descend, sauf les chevaux.",
+        "Un ancien a écrit dessous, au crayon: « Le dernier est parti plein. Il est revenu vide. Depuis, il y a la Ceinture. »"
+      ]
+    },
+    {
+      "objet": "colonne-carrefour-terminus",
+      "pose": true,
+      "type": "colonne-d-affiches",
+      "x": 119.9,
+      "y": 418.9,
+      "title": "Colonne d'affiches",
+      "rotation": "week",
+      "texts": [
+        "Cabaret de la Mirande: samedi, la revue « Vapeur et dentelles », 21 h.",
+        "Bal du Terminus: on danse sur le refuge, si les voitures veulent bien.",
+        "Perdu: un parapluie vert à manche de corne. Récompense aux objets trouvés."
+      ]
+    },
+    {
+      "objet": "lampisterie-lire-titres",
+      "pose": false,
+      "type": "panneau-d-affichage",
+      "x": 114.6,
+      "y": 413.8,
+      "title": "Dépôt de presse",
+      "rotation": "day",
+      "texts": [
+        "Le Petit Rail. On prend, on paie dans le tronc. Le tronc sait compter.",
+        "Le viaduc repeint en vert: la Compagnie promet la fin des travaux pour la Saint-Martin.",
+        "La grande horloge du hall retarde de deux minutes. Personne ne sait depuis quand."
+      ]
+    },
+    {
+      "objet": "lampisterie-lire-plaque",
+      "pose": false,
+      "type": "panneau-d-affichage",
+      "x": 112.7,
+      "y": 426.4,
+      "title": "Rue du Terminus",
+      "rotation": "season",
+      "texts": [
+        "Ici finissait l'omnibus à chevaux de la Gare. La rue a gardé le nom, la Brasserie l'enseigne, la borne-fontaine l'eau."
+      ]
+    },
+    {
+      "objet": "lampisterie-lire-primeur",
+      "pose": false,
+      "type": "ardoise-de-boutique",
+      "x": 135.5,
+      "y": 413.6,
+      "title": "Primeurs",
+      "rotation": "day",
+      "texts": [
+        "Fruits tachés, pour qui veut: un par jour. Les autres sont chez Marin, au marché du terre-plein.",
+        "Une tache n'a jamais empêché une pomme d'être une pomme."
+      ]
+    },
+    {
+      "objet": "lampisterie-lire-cafe-voyageurs",
+      "pose": false,
+      "type": "ardoise-de-boutique",
+      "x": 129.3,
+      "y": 395.3,
+      "title": "Café de la Lampisterie",
+      "rotation": "day",
+      "texts": [
+        "Au coin, à droite. Les tables sont au soleil, le patron est à l'ombre: c'est une patronne.",
+        "Train manqué ? Le suivant est dans longtemps. Entrez."
+      ]
+    },
+    {
+      "objet": "lampisterie-lire-pharmacie-sud",
+      "pose": false,
+      "type": "ardoise-de-boutique",
+      "x": 114.5,
+      "y": 432.5,
+      "title": "Pharmacie, rayon tisanes",
+      "rotation": "day",
+      "texts": [
+        "Tisanes du soir, du matin, et de quand on ne sait plus l'heure.",
+        "Le tilleul vient du boulevard. Il est poli, on le lui a demandé."
+      ]
+    },
+    {
+      "objet": "lampisterie-lire-cremier",
+      "pose": false,
+      "type": "ardoise-de-boutique",
+      "x": 114.5,
+      "y": 442,
+      "title": "Crémerie",
+      "rotation": "day",
+      "texts": [
+        "Bidons vides: posez-les, on les reprend le soir. Pleins: posez-les aussi.",
+        "Le beurre est de la plaine. L'accent également."
+      ]
+    },
+    {
+      "objet": "lampisterie-lire-rue-barree",
+      "pose": false,
+      "type": "panneau-d-affichage",
+      "x": 114.5,
+      "y": 445.1,
+      "title": "Rue barrée",
+      "rotation": "week",
+      "texts": [
+        "Rue barrée. Pour le boulevard: remonter au carrefour, puis à l'est.",
+        "Piétons, faites demi-tour. Vous avez vu l'essentiel."
+      ]
+    },
+    {
+      "objet": "lampisterie-lire-plan-belair",
+      "pose": false,
+      "type": "poteau-indicateur",
+      "x": 125,
+      "y": 446.8,
+      "title": "Ce que la rue deviendra",
+      "rotation": "season",
+      "texts": [
+        "Sur le plan de Belair, la rue est droite, les arbres sont ronds et les passants sourient. Il n'y a pas de charrette."
+      ]
+    }
+  ]
+}
