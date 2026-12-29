@@ -22,7 +22,7 @@ import {
   talk,
   YEAR,
 } from './aides-fetes';
-import { contextOf, wait } from './aides-l3';
+import { act, contextOf, wait } from './aides-l3';
 
 vi.setConfig({ testTimeout: 60_000 });
 
@@ -270,6 +270,42 @@ describe('C45: une fête passée ne demande plus rien au carnet', () => {
     sim.world.common.day = day + 1;
     sim.world.minutes = 640;
     expect(asked(sim, quest)).toContain(DATES[0]);
+  });
+
+  it('sur le quai à 19 h, l’appel se joue: pas de repos pendant, et le carnet dit juste après (AZ03)', () => {
+    const [quest, day, scene] = FEASTS[3];
+    const limit = 1140;
+    /** La fête ouverte par le vrai déclencheur, et 19 h passées pendant la scène. */
+    const playing = (): Sim => {
+      const sim = afterStory(content, QUESTS);
+      both(sim, 'portail');
+      dayAt(sim, day, limit - 5);
+      both(sim, 'quai');
+      wait(sim, 1);
+      expect(sim.world.common.story?.scene?.id).toBe(scene);
+      sim.world.minutes = limit + 1;
+      wait(sim, 0.2);
+      expect(sim.world.common.story?.scene?.id).toBe(scene);
+      expect(asked(sim, quest)).toContain('avant 19');
+      expect(asked(sim, quest)).not.toContain(DATES[3]);
+      return sim;
+    };
+    // Jouée jusqu'au bout: l'étape suivante, le vote.
+    const played = playing();
+    playScene(played, scene);
+    expect(passed(played, quest)).toContain('ouverture');
+    expect(asked(played, quest)).toContain('Décidez à deux');
+    expect(asked(played, quest)).not.toContain(DATES[3]);
+    // Laissée en plan jusqu'à son abandon: repos, avec la date de la prochaine.
+    const left = playing();
+    both(left, 'portail');
+    left.world.minutes = limit + 130;
+    for (let i = 0; i < 200 && left.world.common.story?.scene?.id === scene; i++) {
+      for (const p of [0, 1] as const) act(left, p, { type: 'scene_next' });
+      wait(left, 1);
+    }
+    expect(left.world.common.story?.scene ?? null).toBeNull();
+    expect(asked(left, quest)).toContain(DATES[3]);
   });
 
   it('un vote resté en attente n’est plus rappelé après la fête', () => {
