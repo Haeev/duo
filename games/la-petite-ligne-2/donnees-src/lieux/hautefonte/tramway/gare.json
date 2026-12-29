@@ -7,7 +7,13 @@
   "district": "la Gare",
   "platform": {
     "point": "arret-gare",
-    "boards": ["arret-horaires", "arret-poteau", "ville-tramways-plan", "ville-avis-rampe"],
+    "boards": [
+      "arret-horaires",
+      "arret-poteau",
+      "ville-tramways-plan",
+      "ville-tramways-tarifs",
+      "ville-avis-rampe"
+    ],
     "shelter": {
       "object": "ville-abri-arret",
       "line": "ceinture"
@@ -15,7 +21,7 @@
     "quays": [
       {
         "line": "ceinture",
-        "pourquoi": "Elle descend la rampe, s'arrête au milieu du quai (y 86) et file au sud vers le pont des Tramways, jusqu'à être hors de vue du portail. Son flanc gauche est à l'est, contre le quai.",
+        "pourquoi": "Elle descend la rampe, s'arrête au milieu du quai (y 86) et file au sud vers le pont des Tramways, jusqu'à être hors de vue du portail. Son flanc gauche est à l'est, contre le quai. Dépôt: halle 1, le rang 1, seul (il ressort à 23 h); halle 2, Gisèle puis le rang 3, remis dans l'ordre la nuit; halle 3, le rang 0, premier parti.",
         "track": "tram-ceinture",
         "comesFrom": "start",
         "leavesTo": "end",
@@ -27,10 +33,23 @@
         "approach": 20,
         "exit": 120,
         "doors": "left",
-        "depot": {
-          "track": "tram-depot",
-          "run": 32
-        }
+        "depot": [
+          {
+            "track": "tram-depot",
+            "run": 32,
+            "rames": [1]
+          },
+          {
+            "track": "tram-depot-2",
+            "run": 42.5,
+            "rames": [2, 3]
+          },
+          {
+            "track": "tram-depot-3",
+            "run": 53,
+            "rames": [0]
+          }
+        ]
       },
       {
         "line": "rapide",
@@ -72,6 +91,24 @@
       [
         [-6.5, -9, 3.7],
         [-6.5, -3.4, 3.7]
+      ],
+      [
+        [-2.5, 25.25, 4.6],
+        [-2.21, 27.1, 4.6],
+        [-1.35, 28.78, 4.6],
+        [-0.03, 30.1, 4.6],
+        [1.65, 30.96, 4.3],
+        [2.5, 31.25, 4.3],
+        [3.5, 31.25, 4.3]
+      ],
+      [
+        [-2.5, 35.75, 4.6],
+        [-2.21, 37.6, 4.6],
+        [-1.35, 39.28, 4.6],
+        [-0.03, 40.6, 4.6],
+        [1.65, 41.46, 4.3],
+        [2.5, 41.75, 4.3],
+        [3.5, 41.75, 4.3]
       ]
     ],
     "brackets": [
@@ -133,6 +170,18 @@
         "model": "tram-depot-door",
         "x": 3.5,
         "y": 20.75,
+        "rotation": 3
+      },
+      {
+        "model": "tram-depot-door",
+        "x": 3.5,
+        "y": 31.25,
+        "rotation": 3
+      },
+      {
+        "model": "tram-depot-door",
+        "x": 3.5,
+        "y": 41.75,
         "rotation": 3
       }
     ]

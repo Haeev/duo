@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "id": "porteur-de-nuit-quotidien",
+  "villager": "porteur-de-nuit",
+  "priority": 0,
+  "when": [],
+  "once": null,
+  "start": "tour",
+  "nodes": {
+    "tour": {
+      "kind": "branch",
+      "cases": [
+        {
+          "when": [
+            {
+              "type": "not",
+              "condition": {
+                "type": "need_at_least",
+                "need": "hygiene",
+                "value": 21
+              }
+            }
+          ],
+          "next": "sale"
+        },
+        {
+          "when": [
+            {
+              "type": "remembered",
+              "key": "hautefonte.tour.porteur-de-nuit",
+              "equals": 1
+            }
+          ],
+          "next": "b1"
+        }
+      ],
+      "otherwise": "b0"
+    },
+    "sale": {
+      "kind": "line",
+      "speaker": "porteur-de-nuit",
+      "text": "Approche du feu, mais pas trop de moi. Il y a une fontaine au parvis.",
+      "emote": "surprise",
+      "next": null
+    },
+    "b0": {
+      "kind": "line",
+      "speaker": "porteur-de-nuit",
+      "text": "Les derniers voyageurs ont les valises les plus lourdes. Ils y mettent la journée.",
+      "emote": null,
+      "next": "t0"
+    },
+    "t0": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "remember",
+          "key": "hautefonte.tour.porteur-de-nuit",
+          "value": 1,
+          "by": "duo"
+        }
+      ],
+      "next": null
+    },
+    "b1": {
+      "kind": "line",
+      "speaker": "porteur-de-nuit",
+      "text": "Chauffe-toi. À deux, un feu dure plus longtemps. C'est prouvé, on a essayé.",
+      "emote": "joy",
+      "next": "t1"
+    },
+    "t1": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "remember",
+          "key": "hautefonte.tour.porteur-de-nuit",
+          "value": 0,
+          "by": "duo"
+        }
+      ],
+      "next": null
+    }
+  }
+}

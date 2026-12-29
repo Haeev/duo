@@ -8,6 +8,8 @@ import type { Stack } from '../../etat/joueur';
 import type { Intent } from '../noyau/entrees';
 import type { GameSystem, SimContext } from '../noyau/systemes';
 import { RULES } from '../regles/reglages';
+import { rideOf, sameRide } from '../tramway/places';
+import { tram } from '../tramway/porte';
 import { currentPlace, distanceTo, dropStack, equipBagItem } from './actions';
 import { deposit, withdraw } from './argent';
 import type { SlotRef } from './cases';
@@ -58,6 +60,11 @@ function onIntent(sim: SimContext, player: PlayerIndex, intent: Intent): void {
       return;
     }
     case 'drop': {
+      // Par la fenêtre d'une rame, personne ne le retrouverait.
+      if (rideOf(currentPlace(sim) ?? undefined, player) !== null) {
+        refuse(sim, player, 'tram-drop');
+        return;
+      }
       const stack = checkSlot(sim, player, intent.from);
       if (stack === null) return;
       if (sim.content.items[stack.item]?.story === true) {
@@ -103,7 +110,13 @@ function onIntent(sim: SimContext, player: PlayerIndex, intent: Intent): void {
       if (stack === null) return;
       const other: PlayerIndex = player === 0 ? 1 : 0;
       const { x, y } = sim.world.players[other].body;
-      if (!withinReach(sim, player, x, y)) {
+      // Un voyageur entre deux quartiers n'est nulle part dans la rue, quoi qu'en dise son corps.
+      const engine = tram.now();
+      const apart =
+        !sameRide(currentPlace(sim) ?? undefined) &&
+        ((engine?.awayOf(sim, player) ?? null) !== null ||
+          (engine?.awayOf(sim, other) ?? null) !== null);
+      if (apart || !withinReach(sim, player, x, y)) {
         refuse(sim, player, 'too-far');
         return;
       }

@@ -4,11 +4,13 @@
  * intérieur. Il informe et ne bloque jamais (code de sortie 0); le moteur ignore ces notes.
  *   pnpm pourquoi            -> tous les lieux
  *   pnpm pourquoi essai-gare -> un seul lieu
- * Lancé par Node tel quel (types effacés): aucun import d'un autre fichier TypeScript.
+ * Lancé par Node tel quel (types effacés).
  */
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+import { entiersDuPaquet, type Entiers } from './lieu/entiers.ts';
 
 type Files = Readonly<Record<string, unknown>>;
 
@@ -34,14 +36,19 @@ function listOf(value: unknown): unknown[] {
  * Les éléments sans `pourquoi`, en phrases lisibles, dans l'ordre des lieux. `files` est la table
  * des fichiers de données par chemin relatif à `donnees/` (celle de `loadContent`).
  */
-export function missingReasons(files: Files, only: string | null = null): string[] {
+export function missingReasons(
+  files: Files,
+  only: string | null = null,
+  /** Lieux à passer: leurs notes ne sont pas lisibles ici. */
+  skip: readonly string[] = [],
+): string[] {
   const out: string[] = [];
   const places = Object.keys(files)
     .map((path) => /^lieux\/([^/]+)\/lieu\.json$/.exec(path)?.[1])
     .filter((id): id is string => id !== undefined)
     .sort();
   for (const place of places) {
-    if (only !== null && place !== only) continue;
+    if ((only !== null && place !== only) || skip.includes(place)) continue;
     const base = `lieux/${place}`;
     if (!hasReason(files[`${base}/lieu.json`])) out.push(`lieu ${place}: le lieu lui-même`);
     const maps: { where: string; map: unknown }[] = [
@@ -75,25 +82,29 @@ function readData(dir: string, prefix = ''): Record<string, unknown> {
   return files;
 }
 
-/**
- * Les données du paquet; d'un lieu à lots, monté sans ses notes, le plan et la carte entiers que
- * `pnpm lieu` a laissés dans `.atelier/`.
- */
-export function studioData(root: string): Record<string, unknown> {
-  const files = readData(join(root, 'donnees'));
-  const whole = join(root, '.atelier', 'lieux');
-  if (existsSync(whole))
-    for (const [path, value] of Object.entries(readData(whole, 'lieux/')))
-      if (path in files) files[path] = value;
-  return files;
+/** Les données du paquet; d'un lieu à lots, monté sans ses notes, les textes entiers du studio. */
+export function studioData(
+  root: string,
+  { fichiers }: Pick<Entiers, 'fichiers'> = entiersDuPaquet(root),
+): Record<string, unknown> {
+  return { ...readData(join(root, 'donnees')), ...fichiers };
 }
 
 function main(args: readonly string[]): void {
   const root = join(dirname(fileURLToPath(import.meta.url)), '..');
   if (!existsSync(join(root, 'donnees'))) throw new Error('dossier donnees/ introuvable');
-  const missing = missingReasons(studioData(root), args[0] ?? null);
+  const only = args[0] ?? null;
+  // Une copie absente ou périmée ne dit rien de ce lieu: on le passe, en disant quoi lancer.
+  const entiers = entiersDuPaquet(root);
+  const { manques } = entiers;
+  const unknown = Object.keys(manques).filter((place) => only === null || place === only);
+  for (const place of unknown) process.stdout.write(`${manques[place] ?? ''}\n`);
+  const missing = missingReasons(studioData(root, entiers), only, unknown);
   if (missing.length === 0) {
-    process.stdout.write('Tous les éléments posés ont leur « pourquoi ».\n');
+    if (only !== null && unknown.includes(only)) return;
+    process.stdout.write(
+      `${unknown.length > 0 ? 'Ailleurs, tous' : 'Tous'} les éléments posés ont leur « pourquoi ».\n`,
+    );
     return;
   }
   process.stdout.write(`${String(missing.length)} élément(s) sans « pourquoi »:\n`);

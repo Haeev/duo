@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "id": "boulangerie-du-terminus",
+  "name": "Boulangerie du Terminus",
+  "keeper": "boulanger",
+  "hours": {
+    "from": 390,
+    "to": 1140
+  },
+  "sells": [
+    {
+      "item": "pain",
+      "price": 140,
+      "dailyStock": 12
+    },
+    {
+      "item": "tarte-aux-pommes",
+      "price": 490,
+      "dailyStock": 2
+    },
+    {
+      "item": "corbeille-de-pain",
+      "price": 450,
+      "dailyStock": 1
+    }
+  ],
+  "buys": [],
+  "refusal": "Moi, j'achète de la farine et du sommeil. Tu n'as ni l'un ni l'autre.",
+  "lines": {
+    "bought": "Attention, il est chaud. Garde les miettes pour les pigeons de la place.",
+    "noMoney": "Il en manque. Le pain attend, mais pas longtemps."
+  },
+  "talk": {
+    "open": "Il reste du pain ?",
+    "leave": "Bonne fournée !"
+  }
+}

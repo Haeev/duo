@@ -1,0 +1,119 @@
+{
+  "schema": 1,
+  "id": "maraicher",
+  "name": "Marin Cosse",
+  "temper": "shy",
+  "look": {
+    "shape": "adult-m-slim",
+    "skin": 3,
+    "pieces": [
+      {
+        "slot": "body",
+        "id": "body-base",
+        "colors": []
+      },
+      {
+        "slot": "head",
+        "id": "head-square",
+        "colors": [3, 0]
+      },
+      {
+        "slot": "hair",
+        "id": "hair-short",
+        "colors": [3]
+      },
+      {
+        "slot": "top",
+        "id": "top-sweater",
+        "colors": [18]
+      },
+      {
+        "slot": "bottom",
+        "id": "bottom-corduroy",
+        "colors": [2]
+      },
+      {
+        "slot": "shoes",
+        "id": "shoes-clogs",
+        "colors": [1, 0]
+      }
+    ]
+  },
+  "stands": "poste-marche-n",
+  "voice": "medium",
+  "pocketsFull": "Tu es plus chargé que ma charrette. Pose, puis reviens.",
+  "life": {
+    "home": "g-voyageurs-e",
+    "schedule": [
+      {
+        "from": 780,
+        "to": 1440,
+        "days": ["sun"],
+        "at": {
+          "indoors": "g-voyageurs-e"
+        },
+        "activity": "rentrer",
+        "gesture": null
+      },
+      {
+        "from": 380,
+        "to": 420,
+        "at": {
+          "object": "ville-marche-etal-1",
+          "side": "behind"
+        },
+        "activity": "garnir-ses-etals",
+        "gesture": null
+      },
+      {
+        "from": 420,
+        "to": 780,
+        "at": {
+          "object": "ville-marche-etal-1",
+          "side": "behind"
+        },
+        "activity": "tenir-le-marche",
+        "gesture": null,
+        "shop": "marche-du-terre-plein"
+      },
+      {
+        "from": 780,
+        "to": 1140,
+        "at": {
+          "object": "ville-marche-etal-2",
+          "side": "behind"
+        },
+        "activity": "tenir-le-marche",
+        "gesture": null,
+        "shop": "marche-du-terre-plein"
+      },
+      {
+        "from": 1140,
+        "to": 380,
+        "at": {
+          "indoors": "g-voyageurs-e"
+        },
+        "activity": "rentrer",
+        "gesture": null
+      }
+    ],
+    "greeting": "joy",
+    "reactions": [
+      {
+        "act": "runs",
+        "emote": "surprise"
+      },
+      {
+        "act": "dirty",
+        "emote": "smell"
+      }
+    ],
+    "gifts": {
+      "loved": ["graines-tomate"],
+      "liked": ["pain", "soupe-de-legumes"],
+      "disliked": []
+    },
+    "arrives": null,
+    "leaves": null
+  }
+}

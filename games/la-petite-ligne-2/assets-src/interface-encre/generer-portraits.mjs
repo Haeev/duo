@@ -21,9 +21,10 @@
  * - `bouche`: humeur de repos (sourire, coin, plat); `yeux`: ouverts, mi-clos (endormi), caches;
  *   `content`: rire ou clin (clin d'oeil); `pilosite`: moustache, barbe, trois-jours;
  *   `lunettes`: rondes; `joues`: rougeur au repos; `teinte_joues`: tissu de la rougeur du rire (peaux sombres; rose sinon); `accessoires`: noms de `PROPS` (le métier);
- * - `compact`: contours encrés écrits en écarts (même dessin, moitié moins d'octets). Les portraits
+ * - `compact`: contours encrés écrits en écarts et relevés tous les 4,4 (au lieu de 1,1): même dessin à
+ *   l'écran, deux fois et demie moins d'octets. Les portraits
  *   d'avant le budget du lot ne le portent pas: ils ne changent pas d'un octet.
- * - `pas`: pas d'échantillonnage du trait (1.1 sinon); un peu plus large, il allège un portrait chargé.
+ * - `pas`: pas d'échantillonnage du trait, s'il doit différer (4.4 compact, 1.1 sinon).
  * Couleurs: noms du nuancier 0.2 (`nuancier-v02.json`), tissus et cheveux du catalogue.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -913,7 +914,7 @@ function compose(id, f) {
   ${note}
   Calques d'expression: neutre, content, soucieux, surpris, fache.
 -->
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 190 230" data-trait="6" data-pas="${String(f.pas ?? 1.1)}" data-tremble="0.45" data-halo="4"${f.compact === true ? ' data-compact="1"' : ''}>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 190 230" data-trait="6" data-pas="${String(f.pas ?? (f.compact === true ? 4.4 : 1.1))}" data-tremble="0.45" data-halo="4"${f.compact === true ? ' data-compact="1"' : ''}>
   ${base.join('\n  ')}
 ${exprMarkup}
 </svg>

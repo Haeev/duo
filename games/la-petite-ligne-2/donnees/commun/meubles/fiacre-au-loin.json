@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "fiacre-au-loin",
+  "name": "Fiacre au loin",
+  "model": "hackney-cab",
+  "pourquoi": "Une voiture derrière les palissades: on la voit, on n'y va pas, donc elle ne répond pas.",
+  "size": {
+    "w": 2,
+    "h": 6
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "metropole",
+  "bricks": [],
+  "placement": {
+    "family": "exterieur"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "tonneau-de-fins-de-serie",
+  "name": "Fins de série, une par jour",
+  "model": "small-keg",
+  "pourquoi": "Le tonneau du bazar devant sa vitrine: les fins de série, données pour faire entrer les gens.",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "metropole",
+  "bricks": [
+    {
+      "brick": "harvest",
+      "resource": "fouille-tonneau-du-bazar"
+    }
+  ],
+  "placement": {
+    "family": "appoint"
+  }
+}

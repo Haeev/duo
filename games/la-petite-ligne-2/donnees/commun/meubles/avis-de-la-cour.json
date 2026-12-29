@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "id": "avis-de-la-cour",
+  "name": "Avis de la cour",
+  "model": "chalk-board",
+  "pourquoi": "La cour a ses locataires et ses règles, écrites par la concierge.",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "metropole",
+  "bricks": [
+    {
+      "brick": "read",
+      "verb": "Lire l'avis",
+      "title": "Cour de la loge",
+      "rotation": "week",
+      "texts": [
+        "Loge au fond. Escalier A à gauche, escalier B à droite, escalier C demandez à la concierge.",
+        "Remise à vélos: chacun range le sien. Le vélo bleu est prié de se faire connaître.",
+        "Le feu de la cour s'éteint à 23 h. Les histoires aussi, si possible."
+      ]
+    }
+  ],
+  "placement": {
+    "family": "panneau"
+  }
+}

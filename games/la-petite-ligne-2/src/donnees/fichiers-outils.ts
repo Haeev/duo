@@ -1,31 +1,20 @@
 /**
  * Toutes les fiches d'un coup, lots des lieux compris: pour l'Atelier et les pages de
  * démonstration, qui ne voyagent pas. Le jeu lit `fichiers.ts`, puis les lots à la demande.
- * D'un lieu à lots, `donnees/` n'a que ce que le jeu lit: son plan et sa carte entiers (pièces
- * nommées, « pourquoi ») viennent de `.atelier/lieux/`, écrits en même temps par `pnpm lieu`.
+ * D'un lieu à lots, `donnees/` n'a que ce que le jeu lit: son plan, sa carte et ses pièces entiers
+ * (pièces nommées, « pourquoi ») viennent de la copie du studio (`outils/lieu/entiers.ts`).
  */
+import entiers from 'virtual:lots/entiers';
 import '../simulation/noyau/systemes-de-lieu-tous';
 import { DATA_FILES } from './fichiers';
 import { lotPlaces, placeFiles } from './lots';
 
-const STUDIO = '/.atelier/';
-const whole = import.meta.glob<unknown>('/.atelier/lieux/*/{plan,carte}.json', {
-  eager: true,
-  import: 'default',
-});
-
-const shipped = Object.assign(
+export const ALL_DATA_FILES: Readonly<Record<string, unknown>> = Object.assign(
   {},
   DATA_FILES,
   ...(await Promise.all([...lotPlaces].map((place) => placeFiles(place)))),
+  entiers.fichiers,
 ) as Readonly<Record<string, unknown>>;
 
-/** Les fichiers livrés, le plan et la carte entiers à la place des allégés d'un lieu monté. */
-export const ALL_DATA_FILES: Readonly<Record<string, unknown>> = {
-  ...shipped,
-  ...Object.fromEntries(
-    Object.entries(whole)
-      .map(([path, value]): [string, unknown] => [path.slice(STUDIO.length), value])
-      .filter(([path]) => path in shipped),
-  ),
-};
+/** Lieux dont la copie entière manque ou est périmée, et ce qu'il faut lancer. */
+export const INCOMPLETE_PLACES = entiers.manques;

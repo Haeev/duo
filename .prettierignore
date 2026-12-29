@@ -7,6 +7,10 @@ design/
 **/assets-src/
 # Plans des lieux (ADR 0024): mis en forme par leur propre écrivain, un élément par ligne.
 **/donnees-src/
+# Lieu à lots monté: fabriqué sur une ligne par « pnpm lieu », que le format déferait (ADR 0029).
+games/la-petite-ligne-2/donnees/lieux/hautefonte/plan.json
+games/la-petite-ligne-2/donnees/lieux/hautefonte/carte.json
+games/la-petite-ligne-2/donnees/lieux/hautefonte/interieurs/
 pnpm-lock.yaml
 **/node_modules/
 **/dist/

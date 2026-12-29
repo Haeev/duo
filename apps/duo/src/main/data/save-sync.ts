@@ -95,7 +95,7 @@ export type PeerCopy = 'up-to-date' | 'pending' | 'failed' | 'unsupported' | 'un
 export interface Unreceived {
   /** `null` (`unread`, `silent`): on ne sait pas ce que l'autre machine a. */
   readonly head: SaveHead | null;
-  readonly cause: MissCause | 'unread' | 'silent';
+  readonly cause: MissCause | 'unread' | 'silent' | 'set-aside';
   /** Une autre partie, et non la suite de celle d'ici. */
   readonly other: boolean;
 }
@@ -149,6 +149,11 @@ export class SaveSync {
     { sha: string | null; revision: number; ok: boolean; cause?: MissCause | undefined }
   >();
   private readonly missed = new Map<string, Unreceived>();
+  /**
+   * Partie commune qui n'est pas arrivée, et que l'autre machine a mise de côté depuis pour celle d'un
+   * autre duo: une nouvelle comparaison n'en parlerait plus, et elle manque toujours ici.
+   */
+  private readonly stranded = new Map<string, Unreceived>();
   /** Jeux dont la sauvegarde d'ici n'a pas pu se lire à la dernière comparaison. */
   private readonly unreadHere = new Set<string>();
   private outgoing: { sha: string; data: Buffer } | null = null;
@@ -197,6 +202,8 @@ export class SaveSync {
     // Le même Duo après un hoquet du lien: l'accord tient, et se recontrôle contre le même manque.
     if (this.peerId !== peerId || this.instance !== instance) {
       this.dropAccepted();
+      if (this.strandedPeer !== peerId) this.stranded.clear();
+      this.strandedPeer = peerId;
       this.without.clear();
     }
     this.instance = instance;
@@ -215,6 +222,7 @@ export class SaveSync {
   }
 
   private shares = true;
+  private strandedPeer = '';
 
   private startComparing(): void {
     this.phaseValue = 'comparing';
@@ -323,6 +331,9 @@ export class SaveSync {
 
   /** Ce que l'autre a de plus avancé et qui n'est pas arrivé ici. */
   unreceived(gameId: string): Unreceived | null {
+    const stranded = this.foreignThere.has(gameId) ? this.stranded.get(gameId) : undefined;
+    // Réessayer n'y changera rien tant que l'autre garde celle de l'autre duo.
+    if (stranded !== undefined) return { ...stranded, cause: 'set-aside' };
     const missed = this.missed.get(gameId);
     if (missed !== undefined) return missed;
     // Il devrait répondre: sa partie est peut-être plus récente que celle d'ici.
@@ -342,17 +353,22 @@ export class SaveSync {
     if (missed === null) return false;
     this.accepted.set(gameId, acceptanceKey(missed));
     this.deps.send({ k: 'without', game: gameId, on: true });
+    // Ce que l'on ne disait pas tant que la partie d'en face pouvait arriver: une retrouvée d'ici.
+    this.saySlot(gameId);
     return true;
   }
 
   /** Fin de l'accord: retiré par l'hôte, ou consommé par un lancement. */
   withdraw(gameId: string): void {
-    if (this.accepted.delete(gameId)) this.deps.send({ k: 'without', game: gameId, on: false });
+    if (!this.accepted.delete(gameId)) return;
+    this.deps.send({ k: 'without', game: gameId, on: false });
+    this.saySlot(gameId);
   }
 
   /** Retenu pour le salon; si l'hôte l'avait déjà accepté, l'autre le réapprend. */
   private miss(gameId: string, missed: Unreceived): void {
     this.missed.set(gameId, missed);
+    if (missed.head !== null) this.stranded.set(gameId, missed);
     if (this.accepted.has(gameId) && !this.isAccepted(gameId)) this.withdraw(gameId);
     if (this.isAccepted(gameId)) this.deps.send({ k: 'without', game: gameId, on: true });
   }
@@ -360,6 +376,7 @@ export class SaveSync {
   /** Plus rien ne manque: l'accord donné pour ce manque tombe avec lui. */
   private arrived(gameId: string): void {
     this.missed.delete(gameId);
+    this.stranded.delete(gameId);
     this.withdraw(gameId);
   }
 
@@ -575,7 +592,6 @@ export class SaveSync {
           message.game,
           message.aside ? 'aside' : message.kept === true ? 'kept' : 'current',
         );
-        if (message.kept === true) this.arrived(message.game);
         this.changed();
         return;
       case 'slot':
@@ -607,17 +623,19 @@ export class SaveSync {
         this.phaseValue = 'ready';
         // L'autre a tout dit: un accord sans manque en face n'a plus d'objet.
         for (const gameId of [...this.accepted.keys()])
-          if (!this.missed.has(gameId) && !this.isBusy(gameId)) this.withdraw(gameId);
+          if (this.unreceived(gameId) === null && !this.isBusy(gameId)) this.withdraw(gameId);
         this.changed();
         return;
       case 'head':
         // Une tête ne part que si la partie est aux deux joueurs présents: l'autre n'y est plus.
         if (this.foreignThere.get(message.game) !== 'aside') this.foreignThere.delete(message.game);
+        this.stranded.delete(message.game);
         this.onHead(message.game, message.head);
         return;
       case 'unread':
         if (this.deps.games().includes(message.game)) {
           this.miss(message.game, { head: null, cause: 'unread', other: false });
+          this.deps.send({ k: 'have', game: message.game, sha: null, ok: false, cause: 'other' });
           this.changed();
         }
         return;
@@ -1015,9 +1033,6 @@ export class SaveSync {
     cause: MissCause,
     mine: SaveHead | null,
   ): void {
-    // L'autre a repris entre-temps, exprès, une partie faite avec un autre ordinateur: celle-ci n'est
-    // plus proposée, elle ne manque à personne.
-    if (this.foreignThere.get(gameId) === 'kept') return;
     const other = mine !== null && mergeHeads(mine, theirs).relation === 'diverged';
     this.miss(gameId, { head: theirs, cause, other });
     this.deps.send({ k: 'have', game: gameId, sha: mine?.sha256 ?? null, ok: false, cause });

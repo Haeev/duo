@@ -11,11 +11,15 @@ Vrai rendu du jeu. 01 à 03: Atelier (`pnpm atelier voir hautefonte`). 04 à 10:
 - 11: la Ceinture passe le portail de la palissade (10 h 19); les vantaux ouverts la bordent sans la toucher, le fil continue avec la voie.
 - 12: l'arrêt de jour (10 h 08) et le passage piéton au sud du quai: la rame à quai ne le barre pas.
 - 13: la rentrée au dépôt (22 h 10): la motrice tourne dans la halle 1, les bordures sont hors de la courbe.
+- 15 à 17 (2026-12-29): page d'essai `src/rendu/demo-tramway`, 1152x648. Pluie à la pointe (rien ne tombe dans la caisse; quatre voyageurs debout, silhouette au pupitre), pluie et tunnel (sec d'un bout à l'autre), nuit devant la tour (deux voyageurs, une seule flaque de lumière pour la rame).
+- 18: 22 h 25, Gisèle dans la halle 2; halle 3 ouverte, voie et fil posés.
+- 19: 22 h 06, la rame qui rentre au dépôt: salle et girouette éteintes, plus personne à bord que qui conduit.
+- 20 à 24: les décors du voyage un par un, de jour (boulevard, pont, quai, viaduc, jardins); rue, tunnel et tour sont en 15 à 17. Rien ne flotte ni ne se traverse. 25: neige sur le quai, aucun flocon dans la caisse. 26: les raccords de la rue au pont, puis du quai au viaduc.
 - 14: le carrefour de la rue du Terminus (21 h 29): candélabres sur leurs terre-pleins, rien sur la voie.
 
 Fin de course au sud: la Ceinture roule 120 m après l'arrêt; sa queue est alors à 31 m de la palissade, pour 26,4 m de vue au plus large (`tests/tramway.test.ts`).
 
-Mesures: rame de 2,3 m de large et 3,05 m de haut, deux caisses; 2 800 triangles par rame. À l'écran de l'arrêt, trois rames, le fil et les portails ajoutent 11 000 à 12 600 triangles (sur 92 000) et 35 à 40 appels de dessin (sur 59), ombres comprises.
+Mesures: rame de 2,44 m de large hors tout (le rendu et les essais de collision comptent la même; pour bloquer un joueur, le jeu prend 2,94 m, comme pour tout train) et 3,05 m de haut, deux caisses; 2 800 triangles par rame. À l'écran de l'arrêt, trois rames, le fil et les portails ajoutent 11 000 à 12 600 triangles (sur 92 000) et 35 à 40 appels de dessin (sur 59), ombres comprises. Relevé du 2026-12-29, rames dans la mesure, tous les points du graphe à 7 h 30 et 18 h 17, vue de 28 m: au pire 113 404 triangles (ouest du quai 9), 81 347 triangles et 108 appels à l'arrêt, pour un plafond de 136 000 (`tests/rendu/tramway-rames.test.ts` garde les points de l'arrêt).
 
 ## Demandes au plan d'Hautefonte (rien n'y a été touché)
 
@@ -23,7 +27,7 @@ Coordonnées d'avant le décalage de la Gare: ajouter 280 à chaque y.
 
 - `rampe-tram` (coordonnées actuelles), aujourd'hui un bâtiment fermé à toit plat. Attendu:
   - emprise gardée (x 200 à 208, y 316 à 357), à ciel ouvert: ni toit ni façade au sud;
-  - deux murs latéraux de 0,35 m au plus, donc 7,3 m libres entre eux: voies à x 202 et x 206, caisse de 2,3 m, 0,5 m de jeu au moins de chaque côté;
+  - deux murs latéraux de 0,25 m, donc 7,5 m libres entre eux: voies à x 202 et x 206, caisse de 2,44 m, 0,5 m de jeu au moins de chaque côté;
   - tablier en pente de 0 m (y 357) à 3,8 m (y 316), soit 9,3 %; murs un mètre au-dessus du tablier; ouverture sud sur toute la largeur; rien à moins de 4,6 m au-dessus des rails (le fil);
   - les deux voies prolongées au nord de y 357, avec leur altitude, sur la rampe puis le viaduc, assez loin pour que la rame sorte de la vue: 40 m après le dernier endroit où l'on marche (27 m de vue, 13 m de rame);
   - ensuite, de mon côté: la rame suit l'altitude de la voie, `approach` s'allonge, les deux portails de façade s'en vont.
@@ -39,6 +43,7 @@ Quand l'heure se met à filer (8 fois l'allure), l'heure affichée met un instan
 
 - Le rendez-vous d'Isma demande les Quais: remplacé par « Neuf secondes », qui tient dans le quartier de la Gare.
 - Aide: la tolérance du rendez-vous s'élargit; les attentes ne sont pas réduites. Pas de filature.
+- La raison de ne descendre qu'à la Gare est le badge non validé, pas le visa: le visa se gagne dans les quartiers (05-suite-principale, étape 5). Une phrase `closed` par arrêt; elle s'enlève quand le quartier ouvre.
 - La Rapide roule mais reste fermée: rien ne donne encore les visas complets, donc le badge.
 - Jo ne parle à quai qu'entre 14 h et 15 h, et remercie le lendemain.
 - Foule: elle monte à une rame toutes les 6 minutes (`tests/foule-ville.test.ts`), l'horaire en donne une toutes les 12: une fois sur deux, elle attend.

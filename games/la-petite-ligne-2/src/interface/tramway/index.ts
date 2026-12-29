@@ -7,20 +7,40 @@ import type { Content } from '../../donnees/charger';
 import type { PlayerIndex } from '../../donnees/schemas/communs';
 import type { ReadonlyWorld } from '../../etat/monde';
 import type { GameEvent } from '../../simulation/noyau/evenements';
-import { boardOf, rideLine, rideNow, stopOpen } from '../../simulation/tramway/lecture';
+import { agreeFor } from '../../simulation/dialogues/accords';
+import { ramesNow } from '../../simulation/monde/trains';
+import { fareOf, parseRameAim, rameAt } from '../../simulation/tramway/cible';
+import {
+  boardOf,
+  landingOf,
+  rideLine,
+  rideNow,
+  stopOpen,
+  type RideView,
+} from '../../simulation/tramway/lecture';
+import { rideOf, sameRide } from '../../simulation/tramway/places';
+import { rameOfTrip } from '../../simulation/tramway/rames';
 import { el } from '../dom';
 import { fill } from '../textes';
 import { createKeyReader, type KeysOf } from '../touches';
 import { lineBadge, timetable } from './horaire';
-import { clock, TRAM_TEXTS as T } from './textes';
+import { bound, clock, price, TRAM_TEXTS as T } from './textes';
 import './tramway.css';
+
+/** Un avis du tram; `key`: son sujet (le plus récent remplace celui qui attend encore). */
+export interface TramNotice {
+  readonly text: string;
+  readonly key: string;
+}
 
 export interface TramScreen {
   isOpen(): boolean;
   /** Ce joueur est en tram: le bandeau occupe le bas de l'écran. */
   riding(): boolean;
-  /** Avis à montrer dans le HUD, `null`: rien. */
-  onEvent(event: GameEvent, me: PlayerIndex, now: number): string | null;
+  /** Avis pour la file du HUD, `null`: rien. */
+  onEvent(event: GameEvent, me: PlayerIndex, now: number): TramNotice | null;
+  /** La bulle devant une portière: la ligne, où elle va, le prix; `null`: ce n'est pas une rame. */
+  verb(aim: string, refusal: string | null, world: ReadonlyWorld, me: PlayerIndex): string | null;
   frame(world: ReadonlyWorld, me: PlayerIndex, hidden: boolean): void;
   key(code: string, now: number): boolean;
   dispose(): void;
@@ -48,9 +68,19 @@ export function createTramScreen(options: TramScreenOptions): TramScreen {
   let drawnBoard = '';
   let drawnStrip = '';
   let aboard = false;
+  /** Ce que ce joueur vient de demander (faire filer l'heure), avant que l'état ne le dise. */
+  let asked: boolean | null = null;
+  /** La ligne où ce joueur vient de monter: chez l'invité, l'événement arrive avant l'état. */
+  let boardedLine = '';
 
   const chip = (action: 'act' | 'back'): HTMLElement =>
     el('span', { class: 'key', text: pad.label(action) });
+
+  /** Ce joueur attend un passage (sous un abri, ou ailleurs). */
+  function waits(world: ReadonlyWorld, player: PlayerIndex): boolean {
+    const objects = world.places[world.common.place]?.objects ?? {};
+    return Object.values(objects).some((o) => (o.wait?.[player] ?? null) !== null);
+  }
 
   function close(): void {
     board = null;
@@ -73,22 +103,63 @@ export function createTramScreen(options: TramScreenOptions): TramScreen {
     );
   }
 
+  /** Où est l'autre, dit à celui qui est à bord. */
+  function whereIs(
+    world: ReadonlyWorld,
+    me: PlayerIndex,
+    other: PlayerIndex,
+    phase: RideView['phase'],
+  ): string | null {
+    const place = world.places[world.common.place];
+    const nom = nameOf(other);
+    if (sameRide(place)) return phase === 'waiting' ? fill(T.ride.together, { nom }) : null;
+    if (phase === 'waiting') return fill(T.ride.alone, { nom });
+    if (rideOf(place, other) !== null) return fill(T.ride.elsewhere, { nom });
+    const back = landingOf({ content, world }, me);
+    return back === null ? null : fill(T.ride.left, { nom, heure: clock(back.at) });
+  }
+
+  /** La rame part avec un seul des deux: chacun apprend où est l'autre. */
+  function departure(world: ReadonlyWorld, line: string, me: PlayerIndex): TramNotice | null {
+    const other: PlayerIndex = me === 0 ? 1 : 0;
+    const place = world.places[world.common.place];
+    if (sameRide(place)) return null;
+    const look = { content, world };
+    // Partie à l'instant: l'image de l'invité peut être un peu avant le départ, ou un peu après.
+    const leaves = (player: PlayerIndex): boolean => {
+      const ride = rideNow(look, player);
+      return ride?.ride.line === line && Math.abs(ride.view.since) < 1;
+    };
+    const nom = nameOf(other);
+    if (leaves(other) && rideOf(place, me) === null) {
+      const back = landingOf(look, other);
+      if (back === null) return null;
+      const heure = clock(back.at);
+      return {
+        text: fill(agreeFor(world, other, T.notices.otherLeft), { nom, heure }),
+        key: 'tram',
+      };
+    }
+    if (leaves(me) && rideOf(place, other) === null)
+      return { text: fill(agreeFor(world, other, T.notices.otherStayed), { nom }), key: 'tram' };
+    return null;
+  }
+
   function drawStrip(world: ReadonlyWorld, me: PlayerIndex): void {
     const now = rideNow({ content, world }, me);
     aboard = now !== null;
     if (now === null) {
       drawnStrip = '';
+      asked = null;
       return;
     }
     const { ride, view } = now;
+    if (asked === ride.hurry || view.phase !== 'rolling') asked = null;
+    const hurry = asked ?? ride.hurry;
     const line = rideLine({ content, world }, ride, view);
     const other: PlayerIndex = me === 0 ? 1 : 0;
     const theirs = rideNow({ content, world }, other);
-    const place = world.places[world.common.place];
-    const waits = Object.values(place?.objects ?? {}).some(
-      (o) => (o.wait?.[other] ?? null) !== null,
-    );
-    const ready = waits || theirs?.ride.hurry === true;
+    const ready = waits(world, other) || theirs?.ride.hurry === true;
     const label =
       view.phase === 'waiting'
         ? fill(T.ride.waiting, { heure: clock(view.at) })
@@ -99,21 +170,30 @@ export function createTramScreen(options: TramScreenOptions): TramScreen {
             : T.ride.next;
     const calls = view.service.calls;
     const step = view.phase === 'rolling' ? view.rank - 1 + view.progress : view.rank;
+    // À quai, la touche ne descend que portes ouvertes: avant, on dit où elles en sont.
+    const here = content.places[world.common.place];
+    const rame = here === undefined ? null : rameOfTrip(ramesNow({ content, world }, here), ride);
+    const doors =
+      view.phase === 'rolling' || !stopOpen(view.stop) || (rame?.open ?? 0) > 0
+        ? null
+        : view.phase === 'waiting' && view.since > -1
+          ? T.ride.closing
+          : T.ride.opening;
     const action =
       view.phase === 'rolling'
-        ? ride.hurry
+        ? hurry
           ? T.ride.unhurry
           : T.ride.hurry
-        : stopOpen(view.stop)
+        : stopOpen(view.stop) && doors === null
           ? T.ride.alight
           : null;
     const share = Math.round((step / (calls.length - 1)) * 100);
-    const hint = !ride.hurry
-      ? null
-      : ready
+    const hint = hurry
+      ? ready
         ? T.ride.hurrying
-        : fill(T.ride.waitOther, { nom: nameOf(other) });
-    const signature = JSON.stringify([label, view.stop.id, share, line, action, hint]);
+        : fill(T.ride.waitOther, { nom: nameOf(other) })
+      : whereIs(world, me, other, view.phase);
+    const signature = JSON.stringify([label, view.stop.id, share, line, action, doors, hint]);
     if (signature === drawnStrip) return;
     drawnStrip = signature;
     const speaker = line === null ? '' : (line.speaker ?? T.ride.rider);
@@ -122,7 +202,7 @@ export function createTramScreen(options: TramScreenOptions): TramScreen {
         lineBadge(view.line.letter, view.line.color),
         el('span', {}, [
           el('small', { text: label }),
-          el('b', { text: view.stop.name }),
+          el('b', { text: bound(view.stop.name) }),
           view.phase === 'waiting'
             ? null
             : el('small', { text: fill(T.ride.due, { heure: clock(view.at) }) }),
@@ -139,13 +219,13 @@ export function createTramScreen(options: TramScreenOptions): TramScreen {
         ),
       ),
       el('p', { class: 'lpl-tram-strip__says', 'aria-live': 'polite' }, [
-        line === null ? null : el('b', { text: `${speaker}: ` }),
-        line?.text ?? '',
+        line === null ? null : el('b', { text: bound(`${speaker}: `) }),
+        bound(line?.text ?? ''),
       ]),
       el('p', { class: 'lpl-tram-strip__keys' }, [
         action === null ? null : chip('act'),
-        action,
-        hint === null ? null : el('small', { text: hint }),
+        action ?? doors,
+        hint === null ? null : el('small', { text: bound(hint) }),
       ]),
     );
   }
@@ -155,7 +235,11 @@ export function createTramScreen(options: TramScreenOptions): TramScreen {
     riding: () => aboard,
     onEvent(event, me, now) {
       const other: PlayerIndex = me === 0 ? 1 : 0;
-      const about = (text: string): string => fill(text, { nom: nameOf(other) });
+      const about = (text: string): TramNotice => ({
+        text: bound(fill(text, { nom: nameOf(other) })),
+        key: 'tram',
+      });
+      const world = options.world();
       const mine = 'player' in event && event.player === me;
       if (event.type === 'tram_board_read') {
         if (!mine) return null;
@@ -164,18 +248,61 @@ export function createTramScreen(options: TramScreenOptions): TramScreen {
         drawnBoard = '';
         return null;
       }
-      if (event.type === 'tram_punched') return mine ? T.notices[event.paid] : null;
-      if (event.type === 'tram_boarded') return mine ? null : about(T.notices.otherBoarded);
+      if (event.type === 'tram_punched') {
+        if (!mine || world === null) return null;
+        const fare = content.time.trams[world.common.place]?.lines[boardedLine]?.fare;
+        const line = fill(T.notices[event.paid], { prix: price(fare?.cents ?? 0) });
+        return { text: bound(line), key: 'tram-ticket' };
+      }
+      if (event.type === 'tram_moved') {
+        if (event.what !== 'leaves' || world === null) return null;
+        const said = departure(world, event.line, me);
+        return said === null ? null : { ...said, text: bound(said.text) };
+      }
+      if (event.type === 'tram_boarded') {
+        if (mine) boardedLine = event.line;
+        return mine ? null : about(T.notices.otherBoarded);
+      }
       if (event.type === 'tram_alighted') return mine ? null : about(T.notices.otherAlighted);
-      if (event.type === 'tram_hurry')
-        return !mine && event.on && aboard ? about(T.notices.otherHurry) : null;
-      if (event.type === 'rendezvous_opened') return T.notices.meeting;
+      if (event.type === 'tram_hurry') {
+        if (mine) asked = event.on;
+        if (mine || !event.on || world === null) return null;
+        if (aboard) return about(T.notices.otherHurry);
+        return waits(world, me) ? null : about(T.notices.otherHurryAshore);
+      }
+      if (event.type === 'rendezvous_opened')
+        return { text: bound(T.notices.meeting), key: 'rendez-vous' };
       if (event.type === 'rendezvous_met' || event.type === 'rendezvous_missed') {
-        const place = options.world()?.common.place ?? '';
-        const def = content.time.trams[place]?.meetings[event.id];
-        return (event.type === 'rendezvous_met' ? def?.met : def?.missed) ?? null;
+        const def = content.time.trams[world?.common.place ?? '']?.meetings[event.id];
+        const text = event.type === 'rendezvous_met' ? def?.met : def?.missed;
+        return text === undefined ? null : { text: bound(text), key: 'rendez-vous' };
       }
       return null;
+    },
+    verb(aim, refusal, world, me) {
+      const look = { content, world };
+      const line = parseRameAim(look, aim);
+      const here = content.places[world.common.place];
+      const call = here === undefined ? null : rameAt(look, here, aim)?.visit.leaving;
+      if (line === null) return null;
+      const ligne = line.name;
+      if ((refusal !== null && refusal !== 'tram-no-fare') || call === null || call === undefined)
+        return bound(fill(T.aim.closed, { ligne }));
+      const stops = content.time.trams[world.common.place]?.stops;
+      const { calls } = call.service;
+      // Une boucle dit ses quartiers, pas le quai d'où l'on part.
+      const names = calls
+        .slice(call.rank + 1)
+        .filter((next) => next.stop !== calls[call.rank]?.stop)
+        .map((next) => stops?.[next.stop]?.name ?? next.stop);
+      const paid = fareOf(look, me, line);
+      const prix =
+        paid === 'ticket'
+          ? T.aim.ticket
+          : paid === 'badge' || line.fare.cents === 0
+            ? T.aim.free
+            : price(line.fare.cents);
+      return bound(fill(T.aim.to, { ligne, arrets: names.join(', '), prix }));
     },
     frame(world, me, hidden) {
       drawStrip(world, me);

@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "cagette-de-fruits-taches",
+  "name": "Fruits tachés, pour qui veut",
+  "model": "vegetable-crate",
+  "pourquoi": "La cagette du primeur au coin de la rue: ce qu'il ne peut plus vendre et qui se mange encore.",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "metropole",
+  "bricks": [
+    {
+      "brick": "harvest",
+      "resource": "reste-fruits-taches"
+    }
+  ],
+  "placement": {
+    "family": "appoint"
+  }
+}

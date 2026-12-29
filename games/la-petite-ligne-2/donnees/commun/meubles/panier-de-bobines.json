@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "panier-de-bobines",
+  "name": "Bouts de bobine, pour recoudre",
+  "model": "laundry-basket",
+  "pourquoi": "Le panier de la mercière en face du dortoir: les cheminots y recousent leurs boutons.",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "metropole",
+  "bricks": [
+    {
+      "brick": "harvest",
+      "resource": "fouille-panier-de-bobines"
+    }
+  ],
+  "placement": {
+    "family": "appoint"
+  }
+}

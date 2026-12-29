@@ -21,9 +21,14 @@ function groundIndex(look: Look, aimId: string): number {
   return state.ground.findIndex((item) => item.id === id);
 }
 
+/** Cet identifiant de cible est celui d'un objet au sol. */
+export function groundTarget(aimId: string): boolean {
+  return aimId.startsWith(PREFIX);
+}
+
 /** Cette cible était un objet au sol, et il n'y est plus. */
 export function isGroundGone(look: Look, aimId: string): boolean {
-  return aimId.startsWith(PREFIX) && groundIndex(look, aimId) < 0;
+  return groundTarget(aimId) && groundIndex(look, aimId) < 0;
 }
 
 export const pickupBehaviour: EntityBehaviour = {

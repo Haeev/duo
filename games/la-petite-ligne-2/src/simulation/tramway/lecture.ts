@@ -8,7 +8,6 @@ import type { TramNetwork } from '../../donnees/charger-temps';
 import type { PlayerIndex } from '../../donnees/schemas/communs';
 import type {
   RendezvousDef,
-  TramCrew,
   TramLineDef,
   TramServiceDef,
   TramStopDef,
@@ -16,7 +15,6 @@ import type {
 import type { DeepReadonly } from '../../etat/monde';
 import type { TramRide } from '../../etat/tramway';
 import type { Look } from '../briques/types';
-import { calendarOf } from '../monde/calendrier';
 import { ramesNow } from '../monde/trains';
 import { MINUTES_PER_DAY } from '../noyau/constantes';
 import { evaluateAll } from '../regles/conditions';
@@ -30,11 +28,13 @@ import {
   type HourBand,
 } from './horaires';
 import { stopOpen } from './liaisons';
+import { minutesUntil } from '../rue/lecture';
 import { rideOf } from './places';
 import { rameOfTrip } from './rames';
 import { TRAMWAY } from './reglages';
 
 export { stopOpen };
+export { crewOf, rideLine, type RideLine } from './paroles';
 
 const DAY = MINUTES_PER_DAY;
 
@@ -126,46 +126,6 @@ export function rideView(look: Look, ride: DeepReadonly<TramRide>): RideView | n
   return null;
 }
 
-/** Celle qui conduit à cette heure. */
-export function crewAt(line: TramLineDef, minutes: number): TramCrew | null {
-  return line.crew.find((c) => minutes >= c.from && minutes < c.to) ?? line.crew[0] ?? null;
-}
-
-/** Une phrase du trajet, et qui la dit (`null`: un voyageur). */
-export interface RideLine {
-  readonly speaker: string | null;
-  readonly text: string;
-}
-
-/**
- * Ce qui se dit à bord en ce moment: au départ la conductrice annonce, un voyageur glisse son mot,
- * elle reprend; à chaque course ses phrases (elles tournent avec le jour et l'heure de départ).
- */
-export function rideLine(
-  look: Look,
-  ride: DeepReadonly<TramRide>,
-  view: RideView,
-): RideLine | null {
-  const crew = crewAt(view.line, ride.departure);
-  if (crew === null) return null;
-  const turn = ride.day + Math.floor(ride.departure / Math.max(1, view.service.every));
-  const say = (text: string | undefined): RideLine | null =>
-    text === undefined ? null : { speaker: crew.name, text };
-  if (view.phase === 'terminus') return say(crew.terminus.replaceAll('{arret}', view.stop.name));
-  if (view.phase === 'waiting') {
-    const { weekday } = calendarOf(look.content, ride.day);
-    if (crew.weekday?.day === weekday) return say(crew.weekday.line);
-    return say(crew.punch[turn % crew.punch.length]);
-  }
-  if (view.phase === 'stopped') return view.stop.closed === null ? null : say(view.stop.closed);
-  const own = crew.towards[view.stop.id] ?? [];
-  const riders = view.service.calls[view.rank]?.leg?.riders ?? [];
-  if (view.progress >= 0.4 && view.progress < 0.72 && riders.length > 0)
-    return { speaker: null, text: riders[turn % riders.length] ?? '' };
-  const index = turn * 2 + (view.progress < 0.4 ? 0 : 1);
-  return own.length === 0 ? null : say(own[index % own.length]);
-}
-
 /** Une ligne d'un panneau d'arrêt. */
 export interface BoardLine {
   readonly line: string;
@@ -181,6 +141,11 @@ export interface BoardLine {
   /** Lignes imprimées au bas (rames supprimées). */
   readonly notes: readonly string[];
   readonly open: boolean;
+  /** Pourquoi l'on n'y monte pas encore (la fiche); `null`: on y monte. */
+  readonly closed: string | null;
+  /** Prix d'un trajet (centimes), et s'il se paie d'un objet acheté d'avance. */
+  readonly cents: number;
+  readonly ticket: boolean;
   /** Les arrêts qui suivent où l'on descend, quand ce n'est pas tous; `null`: partout. */
   readonly only: readonly string[] | null;
 }
@@ -221,6 +186,9 @@ export function boardOf(look: Look, stopId: string, count = 3): BoardLine[] {
         bands: hourBands(times.map((p) => p.at)),
         notes: service.cancelled.map((c) => c.note),
         open: lineOpen(look, line),
+        closed: lineOpen(look, line) ? null : line.closed,
+        cents: line.fare.cents,
+        ticket: line.fare.ticket !== null,
         only: landingsOnly(network, service, rank),
       });
     }
@@ -232,7 +200,12 @@ export interface NextTram {
   readonly stop: TramStopDef;
   readonly x: number;
   readonly y: number;
-  readonly lines: readonly { readonly name: string; readonly at: number }[];
+  /** `tomorrow`: le service du jour est fini, c'est la première rame du lendemain. */
+  readonly lines: readonly {
+    readonly name: string;
+    readonly at: number;
+    readonly tomorrow?: true;
+  }[];
 }
 
 export function nextTram(look: Look, player: PlayerIndex): NextTram | null {
@@ -253,7 +226,9 @@ export function nextTram(look: Look, player: PlayerIndex): NextTram | null {
   const lines = Object.values(network.lines).flatMap((line) => {
     if (!lineOpen(look, line)) return [];
     const next = nextPassageAt(line, stop.id, look.world.minutes);
-    return next === null ? [] : [{ name: line.name, at: next.at }];
+    if (next !== null) return [{ name: line.name, at: next.at }];
+    const [first] = passagesAt(line, stop.id);
+    return first === undefined ? [] : [{ name: line.name, at: first.at, tomorrow: true as const }];
   });
   return { stop, x: best.x, y: best.y, lines };
 }
@@ -272,6 +247,21 @@ export function shelterPassage(look: Look, object: string): number | null {
     // L'autre est à bord d'une rame qui revient ici: on attend la sienne, pas la première venue.
     if (back.length > 0) return Math.min(...back);
     return line === undefined ? null : nextBoarding(line, stop.id, look.world.minutes);
+  }
+  return null;
+}
+
+/** Premier départ du matin à cet abri quand plus rien n'y passe avant longtemps; sinon `null`. */
+export function shelterAsleep(look: Look, object: string): number | null {
+  const network = networkOf(look);
+  const at = shelterPassage(look, object);
+  if (network === null || at === null) return null;
+  if (minutesUntil(look.world.minutes, at) <= TRAMWAY.longestWait) return null;
+  for (const stop of Object.values(network.stops)) {
+    const shelter = stop.platform?.shelter;
+    const line = network.lines[shelter?.line ?? ''];
+    if (shelter?.object === object && line !== undefined)
+      return passagesAt(line, stop.id)[0]?.at ?? null;
   }
   return null;
 }
@@ -297,6 +287,23 @@ export function landingOf(
     return { stop, line: ride.line, at: callTime(view.service, ride.departure, rank) - dwell };
   }
   return null;
+}
+
+/**
+ * Où se pose ce qui déborde des poches d'un voyageur: au point de l'arrêt où il descendra (celui où
+ * il est, s'il est ouvert). Jamais là où son corps attend: hors de la rue. `null`: il est à pied.
+ */
+export function groundOf(
+  look: Look,
+  player: PlayerIndex,
+): { readonly x: number; readonly y: number } | null {
+  const now = rideNow(look, player);
+  if (now === null) return null;
+  const { view } = now;
+  const stop =
+    view.phase !== 'rolling' && stopOpen(view.stop) ? view.stop : landingOf(look, player)?.stop;
+  const { map } = look.content.places[look.world.common.place] ?? {};
+  return map?.points[stop?.platform?.point ?? ''] ?? null;
 }
 
 /** Ce voyageur est entre deux quartiers: sa rame n'est plus dans la rue, son corps n'est nulle part. */

@@ -9,6 +9,7 @@ import type { GameAction } from './actions';
 import { loadContent } from './donnees/charger';
 import { createPlaceLoader } from './donnees/lieux-a-la-demande';
 import { lotPlaces, placeFiles } from './donnees/lots';
+import { createShownTarget } from './entrees/cible-montree';
 import { createControls } from './entrees/commandes';
 import { showNetAlert } from './plateforme/alerte-reseau';
 import { createInterface } from './interface/index';
@@ -237,6 +238,7 @@ if (probed)
 const controls = createControls({
   input: duo.input,
   view: session.view,
+  shownTarget: createShownTarget(session.view),
   camera: renderer,
   captured: () => ui?.capturing() ?? false,
   // Au noir, on ne marche ni n'agit à l'aveugle.

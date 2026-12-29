@@ -2621,8 +2621,8 @@ pourquoi_ouvert = "ouvert par Berthe: les deux vantaux rabattus du même côté 
 id = "wicket-mill"
 famille = "verrou"
 graine = 3125
-pourquoi = "N19 (revue 7), portillon de la berge du moulin, entre le mur du moulin et le bout de la haie: emprise 3 x 1 m. Un seul vantail de planches grises de 1,2 m entre deux piliers de moellons de 0,3 m (1,8 m), flanqués de deux murets de moellons de 0,9 m jusqu'aux 3 m de l'emprise, cadenassé comme le portail de la cour (même famille: moellon clair, bois gris, fer, laiton): chaîne et cadenas vers +z"
-pourquoi_ouvert = "ouvert: vantail rabattu vers -z (côté berge) contre le pilier de gauche, la chaîne pend au pilier de droite, cadenas ouvert au bout; les murets restent"
+pourquoi = "N19 (revue 7), portillon de la berge du moulin, entre le mur du moulin et le bout de la haie: emprise 3 x 1 m. Deux vantaux de planches grises de 0,58 m entre deux piliers de moellons de 0,3 m (1,8 m), flanqués de deux murets de moellons de 0,9 m jusqu'aux 3 m de l'emprise, cadenassé comme le portail de la cour (même famille: moellon clair, bois gris, fer, laiton): chaîne et cadenas vers +z"
+pourquoi_ouvert = "ouvert: chaque vantail rabattu vers -z (côté berge) contre son pilier, dans la case que les murets arrêtent (un vantail d'1,2 m se traversait), la chaîne pend au pilier de droite, cadenas ouvert au bout; les murets restent"
 
 [[modeles]]
 id = "forest-barrier"
