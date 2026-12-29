@@ -283,6 +283,44 @@ describe('touche d’action pendant un geste de scène', () => {
     expect(controls.step().act, 'vrai appui').toBe(true);
   });
 
+  it('une tape au pas où le geste s’ouvre visait la réplique: elle ne compte pas (BB03)', () => {
+    const id = 'la-repetition-de-la-fanfare';
+    const sim = begin(id, 'gr5');
+    const beat = (scenes[id]?.beats ?? []).findIndex((b) => b.do === 'await');
+    playThrough(sim, id, { until: beat - 1 });
+    const keys = { down: false, pressed: false };
+    const controls = createControls({
+      input: {
+        isDown: (action: GameAction) => action === 'act' && keys.down,
+        wasPressed: (action: GameAction) => action === 'act' && keys.pressed,
+        pointer: { right: false, movementX: 0, wheel: 0 },
+      } as never,
+      view: {
+        content,
+        world: () => sim.world,
+        localIndex: () => 0,
+        send: () => undefined,
+      } as unknown as GameView,
+      now: () => 1000,
+    });
+    const next = (down: boolean, pressed: boolean): boolean => {
+      Object.assign(keys, { down, pressed });
+      return controls.step().act;
+    };
+    for (const held of [true, false]) {
+      const run = sceneNow(sim);
+      if (run === null) throw new Error(id);
+      run.beat = beat - 1;
+      expect(next(false, false)).toBe(false);
+      run.beat = beat;
+      both(sim, 'gr5');
+      expect(next(held, true), 'tape d’impatience').toBe(false);
+      expect(next(held, false)).toBe(false);
+      expect(next(false, false)).toBe(false);
+      expect(next(true, true), 'vrai appui').toBe(true);
+    }
+  });
+
   it('reste la touche de tous les jours loin du rendez-vous, et hors d’un geste', () => {
     const sim = begin('la-trappe', 'hd');
     expect(press(sim, 0, false)).toEqual(['act']);

@@ -2,6 +2,8 @@
 // conversation juste après le vote à deux, et le carnet ne demande plus une chose impossible une
 // fois la fête passée.
 import { describe, expect, it, vi } from 'vitest';
+import { HOOKS } from '../src/simulation/quetes/crochets';
+import { queueScene } from '../src/simulation/scenes/lecteur';
 import { decisionTaken } from '../src/simulation/quetes/decisions';
 import { toldLines, toldStories } from '../src/simulation/quetes/recits';
 import { decisionReminders, glanceTarget, journal } from '../src/simulation/quetes/lecture';
@@ -326,6 +328,23 @@ describe('AW02: la clôture suit l’ouverture de l’année', () => {
       // L'ouverture jouée ce jour-là, la clôture se demande.
       remember(contextOf(sim), `scenes.aubrune.${scene}`, day + YEAR, 'duo');
       expect(asked()).not.toContain(DATES[i]);
+    });
+
+    it(`${quest}: l’ouverture se joue encore à l’heure limite, le carnet ne dit pas repos (AZ03)`, () => {
+      const limit = [1020, 1230, 1020, 1140][i] ?? 0;
+      const sim = afterStory(content, QUESTS);
+      dayAt(sim, day, limit - 10);
+      queueScene(contextOf(sim), scene, 0, HOOKS);
+      expect(sim.world.common.story?.scene?.id).toBe(scene);
+      sim.world.minutes = limit + 1;
+      const asked = (): string =>
+        journal(sim.world, content, 0)
+          .find((e) => e.quest === quest)
+          ?.steps.map((s) => s.objective)
+          .join(' ') ?? '';
+      expect(asked()).not.toContain(DATES[i]);
+      if (sim.world.common.story) sim.world.common.story.scene = null;
+      expect(asked()).toContain(DATES[i]);
     });
 
     it(`${quest}: la clôture d’une autre année ne donne pas les récompenses de celle-ci`, () => {
