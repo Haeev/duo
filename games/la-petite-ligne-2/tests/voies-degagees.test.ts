@@ -38,7 +38,7 @@ describe('voies dégagées', () => {
   it('une caisse sur la Ceinture est refusée, avec sa voie et de combien la rame mord', () => {
     const [faute, ...reste] = fautes(avec('caisse', 206.5, 470.5));
     expect(reste).toEqual([]);
-    expect(faute).toMatch(/essai-voie.*tram-ceinture-sud.*mord de 1,3 m/);
+    expect(faute).toMatch(/essai-voie.*tram-ceinture-sud.*mord de 1,37 m/);
   });
 
   it('l’emprise compte la taille et le sens du meuble: un fiacre en travers mord, le long non', () => {

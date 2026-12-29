@@ -1,0 +1,29 @@
+{
+  "dit": "Ce que la rue annonce, la façade le tient: derrière un meuble de ces types, la travée la plus proche est la vitrine du genre dit (`src/rendu/lieu/devantures/`). Le commerce se déclare sur l'immeuble (`COMMERCES_IMMEUBLES` de `dessiner_plan.py`), jamais par le mobilier. Contrôle: `tests/vitrines-hautefonte.test.ts`.",
+  "recul": 1.5,
+  "devant": {
+    "boite-a-livres": "librairie",
+    "cagette-de-fruits-taches": "primeurs",
+    "caisse-a-un-euro": "mercerie",
+    "etal-de-la-boulangerie": "boulangerie",
+    "etal-de-lampes": "lampisterie",
+    "gueridon-du-cafe": "cafe",
+    "panier-de-bobines": "mercerie",
+    "presentoir-de-cartes": "librairie",
+    "seau-de-bleuets": "fleuriste",
+    "seau-de-violettes": "fleuriste",
+    "tonneau-de-fins-de-serie": "bazar"
+  },
+  "objets": {
+    "ardoise-tabac": "tabac",
+    "bidons-cremier": "cremerie",
+    "cafe-employes-table-1": "cafe",
+    "cafe-employes-table-2": "cafe",
+    "caisse-chapelier": "chapelier",
+    "cartons-librairie": "librairie",
+    "pots-du-fleuriste-384": "fleuriste",
+    "pots-du-fleuriste-386": "fleuriste",
+    "pots-du-fleuriste-388": "fleuriste",
+    "seaux-bazar": "bazar"
+  }
+}

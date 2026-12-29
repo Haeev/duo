@@ -8,6 +8,9 @@ import type { NeedId, PlayerIndex } from '../donnees/schemas/communs';
 import type { DeepReadonly, ReadonlyWorld } from '../etat/monde';
 import type { Stack } from '../etat/joueur';
 import type { Aim } from '../simulation/briques/types';
+import { brickView } from '../simulation/briques/visee';
+import { findProp } from '../simulation/noyau/obstacles';
+import { resourceOf } from '../simulation/outils/ressources';
 import { stackLimit } from '../simulation/sac/inventaire';
 import { toolWearRatio } from '../simulation/sac/outils';
 import { tuneState, type TuneState } from '../simulation/musique/accord';
@@ -207,6 +210,20 @@ export type PromptModel =
       readonly waiting: string | null;
     };
 
+/** Le texte d'un refus; une ressource prise dit le sien (`takenText`) si sa fiche en a un. */
+function aimRefusal(content: Content, world: ReadonlyWorld, id: string, refusal: string): string {
+  const fallback = refusalText(refusal);
+  if (refusal !== 'not-yet-back') return fallback;
+  const place = content.places[world.common.place];
+  const state = world.places[world.common.place];
+  if (place === undefined || state === undefined) return fallback;
+  const prop = findProp(place, state, id);
+  const brick = content.props[prop?.type ?? '']?.bricks.find((b) => b.brick === 'harvest');
+  if (prop === null || brick === undefined) return fallback;
+  const resource = resourceOf({ content, world }, { ...brickView(state, prop, brick), params: brick });
+  return resource?.takenText ?? fallback;
+}
+
 /**
  * Ce que dit la bulle: la cible de la touche d'action, sinon, à bord, l'invite pour redescendre
  * (et qui l'on attend). `keys`: libellés des touches selon le clavier réel; on monte et descend
@@ -229,7 +246,7 @@ export function promptModel(
       ...(aim.second === undefined
         ? {}
         : { second: { key: keys.confirm ?? '', verb: aim.second } }),
-      refusal: aim.refusal === null ? null : refusalText(aim.refusal),
+      refusal: aim.refusal === null ? null : aimRefusal(content, world, aim.id, aim.refusal),
       x: aim.x,
       y: aim.y,
     };

@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "seau-de-bleuets",
   "name": "Fleurs d'hier: des bleuets",
-  "model": "flower-pot",
+  "model": "flower-bucket",
   "pourquoi": "Le seau du fleuriste, sur le trottoir: les fleurs d'hier, à qui veut. Il en reste une par jour, il ressort le lendemain.",
   "size": {
     "w": 1,
