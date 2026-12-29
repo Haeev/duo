@@ -42,6 +42,8 @@ export const SaveMessageSchema = v.variant('k', [
   v.object({ k: v.literal('compared'), n: Count }),
   /** Cette machine a une sauvegarde de ce jeu, mais n'arrive pas à la lire (fichier tenu). */
   v.object({ k: v.literal('unread'), game: Game }),
+  /** Heure de cette machine, au retour du lien puis pendant la partie: une horloge fausse se voit. */
+  v.object({ k: v.literal('clock'), at: Count }),
   /** Travail long en cours (rangement, lecture lente): ne pas conclure du silence. */
   v.object({ k: v.literal('busy') }),
   /**
@@ -71,6 +73,8 @@ export const SaveMessageSchema = v.variant('k', [
         follows: v.optional(v.nullable(Sha)),
         /** Seule la date de son fichier la dit plus récente. */
         dated: v.optional(v.boolean()),
+        /** Sa date est douteuse: elle n'est pas envoyée. */
+        clock: v.optional(v.boolean()),
         ...Described,
         current: v.object(Described),
       }),
