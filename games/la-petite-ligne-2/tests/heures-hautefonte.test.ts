@@ -215,8 +215,8 @@ describe('ce que la rue rentre et sort', () => {
     if (wait9?.brick !== 'wait') throw new Error('brique');
     const stops = Object.values(content.time.events[HAUTEFONTE] ?? {})
       .filter((e) => e.train?.stop.point === 'quai-9')
-      .map((e) => e.hours?.from)
-      .sort((a, b) => (a ?? 0) - (b ?? 0));
+      .map((e) => e.hours.from)
+      .sort((a, b) => a - b);
     expect(passages(wait9)).toEqual(stops);
   });
 
