@@ -58,7 +58,7 @@
       "speaker": "jeanne",
       "text": "Honorine dit « recraché » ? Oh, le pauvre ! Attends, j'écris. Et l'autre version ? Ne me dis pas que c'est la même.",
       "emote": "joy",
-      "next": "dit"
+      "next": "tard"
     },
     "dit": {
       "kind": "effects",
@@ -76,6 +76,28 @@
       "kind": "line",
       "speaker": "jeanne",
       "text": "Honorine dit « recraché » ? Et Ambroise « avalé d'un trait » ! Attends, je recolle les deux.",
+      "emote": "joy",
+      "next": "dit"
+    },
+    "tard": {
+      "kind": "branch",
+      "cases": [
+        {
+          "when": [
+            {
+              "type": "remembered",
+              "key": "aubrune.bruit.version-ambroise-dite"
+            }
+          ],
+          "next": "n3"
+        }
+      ],
+      "otherwise": "dit"
+    },
+    "n3": {
+      "kind": "line",
+      "speaker": "jeanne",
+      "text": "Oh, ta moitié me l'a dite pendant que j'écrivais ! Je recolle les deux.",
       "emote": "joy",
       "next": "dit"
     }

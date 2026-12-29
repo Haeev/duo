@@ -174,7 +174,7 @@
         {
           "id": "wagon",
           "objective": "Un wagon dort sur la voie de garage. Va voir.",
-          "doneText": "Passé le wagon, trois frênes barrent la voie.",
+          "doneText": "Trois frênes barrent la voie, après le wagon.",
           "target": {
             "point": "tw3"
           },
@@ -613,7 +613,7 @@
         {
           "id": "marthe-oeuf",
           "objective": "Porte l'œuf au plat à Marthe, « de la part d'Honorine ». Et regarde bien sa tête.",
-          "doneText": "L'œuf est bon, dit Marthe. Mais il manquait de sel.",
+          "doneText": "Marthe a aimé l'œuf, mais Honorine ne doit pas le savoir.",
           "target": {
             "villager": "marthe"
           },
@@ -646,7 +646,7 @@
         {
           "id": "confidence",
           "objective": "Raconte à Honorine la tête de Marthe: elle te doit une minute.",
-          "doneText": "La minute était un ordre de la Compagnie.",
+          "doneText": "La Compagnie a volé la minute, dit Honorine.",
           "target": {
             "villager": "honorine"
           },
@@ -711,7 +711,7 @@
         {
           "id": "aveu-firmin",
           "objective": "Dis à Firmin que la minute venait d'un ordre.",
-          "doneText": "Firmin sait que la minute était un ordre.",
+          "doneText": "Firmin n'en veut plus à Ambroise, mais à la Compagnie.",
           "target": {
             "villager": "firmin"
           },
@@ -1019,7 +1019,7 @@
         {
           "id": "veille-du-train",
           "objective": "Le train passe dans la matinée, entre 8 h et 13 h. D'ici là, sois reposé (au lit s'il le faut) et lavé (la pompe suffit).",
-          "doneText": "L'un de vous est propre et reposé. Et l'autre ?",
+          "doneText": "À vous deux, la toilette et le sommeil y sont. Et chacun ?",
           "target": {
             "point": "maison-lit-g"
           },

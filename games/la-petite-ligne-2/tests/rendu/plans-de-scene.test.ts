@@ -80,6 +80,8 @@ describe('le cadran de la halte (JX03)', () => {
         run(0.5);
         suggestFocus({ ...at, key: yaw * 100 + width, shows: 'halte', view: shot.view ?? null });
         run(2.5);
+        // Qui repart en marchant va droit, dans son repère à lui, pendant que la vue lui revient.
+        expect(Math.cos(rig.walkYaw() - yaw * DEG)).toBeCloseTo(1, 6);
         const pose = rig.pose();
         const to = towardCamera(pose);
         const label = `lacet ${String(yaw)}, largeur ${String(width)}`;
@@ -91,7 +93,19 @@ describe('le cadran de la halte (JX03)', () => {
         const back = -dx * Math.sin(pose.yaw) + dz * Math.cos(pose.yaw);
         const up = DIAL.y * Math.cos(pose.pitch) - back * Math.sin(pose.pitch);
         expect(Math.abs(right) + RADIUS, label).toBeLessThan(pose.width / 2);
-        expect(Math.abs(up) + RADIUS, label).toBeLessThan((pose.width * 9) / 16 / 2);
+        const half = (pose.width * 9) / 16 / 2;
+        expect(Math.abs(up) + RADIUS, label).toBeLessThan(half);
+        // L'auvent reste plein pendant ce plan: les têtes de qui se tient au rendez-vous, sous lui,
+        // sont hors de l'image (JE02).
+        for (const [x, z] of [
+          [213.5, 102],
+          [212, 101],
+          [214.5, 103.5],
+        ] as const) {
+          const behind = -(x - pose.x) * Math.sin(pose.yaw) + (z - pose.y) * Math.cos(pose.yaw);
+          const head = 1.8 * Math.cos(pose.pitch) - behind * Math.sin(pose.pitch);
+          expect(head, `${label}, tête en (${String(x)}; ${String(z)})`).toBeLessThan(-half);
+        }
         suggestFocus(null);
         run(5);
         expect(Math.cos(rig.yawAngle() - yaw * DEG), label).toBeCloseTo(1, 4);

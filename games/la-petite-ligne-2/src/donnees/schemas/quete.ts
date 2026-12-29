@@ -124,6 +124,10 @@ export type StoryEffect = v.InferOutput<typeof StoryEffectSchema>;
 export const StepEffectSchema = v.union([EffectSchema, StoryEffectSchema]);
 export type StepEffect = v.InferOutput<typeof StepEffectSchema>;
 
+const StepTargetSchema = v.nullable(
+  v.union([v.strictObject({ point: IdSchema }), v.strictObject({ villager: IdSchema })]),
+);
+
 export const QuestStepSchema = v.strictObject({
   id: IdSchema,
   /** Ligne du carnet: ce qu'il faut faire, en une phrase (R70). */
@@ -138,6 +142,8 @@ export const QuestStepSchema = v.strictObject({
         v.strictObject({
           when: v.pipe(v.array(StepConditionSchema), v.minLength(1)),
           text: TextSchema,
+          /** Le repère de cette ligne, s'il n'est pas celui de l'étape. */
+          target: v.exactOptional(StepTargetSchema),
         }),
       ),
       v.minLength(1),
@@ -151,9 +157,7 @@ export const QuestStepSchema = v.strictObject({
    */
   doneText: v.exactOptional(TextSchema),
   /** Où mène le repère affiché 3 secondes à la demande (réponse 68), `null`: aucun. */
-  target: v.nullable(
-    v.union([v.strictObject({ point: IdSchema }), v.strictObject({ villager: IdSchema })]),
-  ),
+  target: StepTargetSchema,
   /**
    * Étapes de l'acte à franchir avant celle-ci. Absent: la précédente de l'acte (suite ordonnée);
    * `[]`: ouverte dès le début de l'acte (en parallèle).

@@ -21,12 +21,22 @@
       }
     },
     {
-      "type": "not",
-      "condition": {
-        "type": "remembered",
-        "key": "aubrune.voisins.honorine-moitie",
-        "of": "actor"
-      }
+      "type": "any",
+      "conditions": [
+        {
+          "type": "not",
+          "condition": {
+            "type": "remembered",
+            "key": "aubrune.voisins.honorine-moitie",
+            "of": "actor"
+          }
+        },
+        {
+          "type": "remembered",
+          "key": "aubrune.voisins.honorine-moitie",
+          "of": "other"
+        }
+      ]
     }
   ],
   "once": null,

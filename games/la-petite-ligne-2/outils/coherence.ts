@@ -12,6 +12,7 @@
  *                                          (`coherence-<lieu>.md` dans les documents du lieu)
  *   pnpm coherence aubrune --strict        code 1 s'il reste une erreur (sinon toujours 0)
  *
+ * Le lieu entier dit aussi les hauteurs de ses voies de tram (`lieu/voies-hautes.ts`).
  * Règles, gravités et réglages: `donnees-src/pose/regles.json`. Module: `lieu/coherence.ts`.
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -19,7 +20,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { controlerLieu, jsonReleve, markdownReleve, texteReleve } from './lieu/releve-coherence.ts';
 import { ErreurPlan } from './lieu/schema.ts';
-import { dossierPlan, lirePlan, PAQUET } from './lieu/source.ts';
+import { chargerVoies, dossierPlan, lirePlan, PAQUET } from './lieu/source.ts';
+import { direMesure, mesurerVoiesHautes, type MesureHaute } from './lieu/voies-hautes.ts';
 
 const USAGE =
   'usage: pnpm coherence <lieu> [intérieur | dehors:<zone>] [--json] [--releve] [--strict]';
@@ -56,6 +58,12 @@ function ecrireReleve(lieu: string, markdown: string): string {
   return file;
 }
 
+/** Les hauteurs des voies du tram (rampe, viaduc), quand le lieu en a: une ligne par mesure. */
+function voiesHautes(lieu: string): MesureHaute[] {
+  const regles = chargerVoies()?.hauteurs;
+  return regles === undefined ? [] : mesurerVoiesHautes(lirePlan(dossierPlan(lieu)), regles);
+}
+
 function main(args: readonly string[]): number {
   const [lieu, cible] = args.filter((arg) => !arg.startsWith('--'));
   const inconnue = args.find((arg) => arg.startsWith('--') && !OPTIONS.includes(arg));
@@ -66,12 +74,19 @@ function main(args: readonly string[]): number {
   const releve = controlerLieu(lieu, cible ?? null);
   if (args.includes('--json')) process.stdout.write(jsonReleve(releve));
   else dire(texteReleve(releve));
+  const hautes = cible === undefined ? voiesHautes(lieu) : [];
+  if (hautes.length > 0 && !args.includes('--json')) {
+    dire('\nvoies en hauteur (m):');
+    for (const m of hautes) dire(`  ${m.tenu ? 'tenu  ' : 'ERREUR'}  ${direMesure(m)}`);
+  }
   if (args.includes('--releve')) {
     if (cible !== undefined)
       throw new ErreurPlan(['--releve porte sur le lieu entier: retire la cible']);
     process.stderr.write(`écrit: ${ecrireReleve(lieu, markdownReleve(releve))}\n`);
   }
-  const erreurs = releve.rapports.some((r) => r.diagnostics.some((d) => d.gravite === 'erreur'));
+  const erreurs =
+    hautes.some((m) => !m.tenu) ||
+    releve.rapports.some((r) => r.diagnostics.some((d) => d.gravite === 'erreur'));
   return args.includes('--strict') && erreurs ? 1 : 0;
 }
 

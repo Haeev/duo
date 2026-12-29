@@ -18,7 +18,7 @@
       "steps": [
         {
           "id": "paie",
-          "objective": "Passe prendre ta paie au guichet des badges (siège, 8 h 30 à 18 h, samedi 9 h à 12 h). Pas besoin d'attendre lundi.",
+          "objective": "Passe prendre ta paie au guichet des badges (siège, 8 h 30 à 18 h, pause de 12 h à 13 h, samedi 9 h à 12 h). Pas besoin d'attendre lundi.",
           "doneText": "La paie vient de la 512/D, une caisse qui n'existe pas.",
           "target": {
             "villager": "prudence"
@@ -88,7 +88,7 @@
       "steps": [
         {
           "id": "consigne",
-          "objective": "Corbière a reçu un pneumatique du directeur: va le voir au bureau 511 (siège, cinquième étage, de 7 h 20 à 19 h, pas le dimanche).",
+          "objective": "Corbière a reçu un pneumatique du directeur: va le voir au bureau 511 (siège, cinquième étage, 8 h 30 à 18 h, samedi 9 h à 12 h, fermé dimanche).",
           "doneText": "Le directeur veut jeter la cote 17, et dès demain.",
           "target": {
             "villager": "corbiere"

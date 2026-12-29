@@ -2,7 +2,7 @@
 
 Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-2`): ne pas retoucher à la main, un test vérifie qu'il est à jour. Outil C2 de l'Atelier (`docs/production/atelier.md`). Planches à l'échelle: `pnpm atelier catalogue --famille <famille>`, une fiche: `pnpm atelier catalogue --fiche <identifiant>`.
 
-- 379 fiches de `donnees/commun/meubles/`, rangées par famille de pose (`donnees-src/pose/familles.json`).
+- 383 fiches de `donnees/commun/meubles/`, rangées par famille de pose (`donnees-src/pose/familles.json`).
 - Modèle: largeur le long de la façade x profondeur x hauteur, en mètres, mesurées sur le modèle livré (`assets/commun/decors/decors.json`).
 - Emprise: cases de 1 m déclarées par la fiche (largeur x profondeur), façade au sud.
 - Poses: exemplaires posés dans Aubrune (carte, intérieurs, mobilier de départ des logements).
@@ -58,7 +58,6 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `coffre-a-linge-miel` | Coffre à linge miel | coffre | 0,86 x 0,48 x 0,57 | 1 x 1 | store | 0 | 0 |
 | `coffre-a-linge-sauge` | Coffre à linge sauge | coffre | 0,86 x 0,48 x 0,57 | 1 x 1 | store | 0 | 0 |
 | `coffre-deco-essai` | Coffre de chêne | coffre | sans modèle | 1 x 1 | store | 0 | 1 |
-| `malle-a-livres` | Boîte à livres: prends-en un | coffre | 0,97 x 0,55 x 0,51 | 1 x 1 | harvest | 0 | 0 |
 | `malle-de-voyage` | Malle de voyage | coffre | 0,97 x 0,55 x 0,51 | 1 x 1 | store | 1 | 0 |
 | `meuble-en-chantier` | Meuble en chantier | coffre | 1 x 0,53 x 0,9 | 1 x 1 | - | 1 | 0 |
 | `cuisiniere` | Cuisinière | cuisson | 0,86 x 0,68 x 2,06 | 1 x 1 | cook | 4 | 0 |
@@ -83,9 +82,10 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `autel` | Autel | installation | 1,97 x 0,97 x 1,31 | 2 x 1 | - | 1 | 0 |
 | `cagettes-de-legumes` | Cagettes de légumes | installation | 1,87 x 0,54 x 0,7 | 2 x 1 | - | 0 | 0 |
 | `casier-a-bouteilles` | Casier à bouteilles | installation | 1,9 x 0,52 x 0,95 | 2 x 1 | - | 0 | 0 |
+| `depot-de-presse` | Dépôt de presse | installation | 1,2 x 0,56 x 0,57 | 2 x 1 | shop | 0 | 0 |
 | `desserte-de-salle` | Desserte de salle | installation | 1,96 x 0,55 x 1,42 | 2 x 1 | - | 0 | 0 |
 | `fourneau-de-brasserie` | Fourneau à marmites | installation | 1,94 x 0,92 x 1,33 | 2 x 1 | - | 0 | 0 |
-| `invendus-d-hier` | Invendus d'hier, servez-vous | installation | 1,2 x 0,56 x 0,57 | 2 x 1 | harvest | 0 | 0 |
+| `invendus-d-hier` | Invendus d'hier, servez-vous | installation | 1,24 x 0,52 x 0,75 | 2 x 1 | harvest | 0 | 0 |
 | `leviers-d-aiguillage` | Leviers d'aiguillage | installation | 1,88 x 0,8 x 1,3 | 2 x 1 | - | 1 | 0 |
 | `meules-du-moulin` | Meules du moulin | installation | 1,92 x 1,93 x 1,88 | 2 x 2 | - | 1 | 0 |
 | `presentoir-a-journaux` | Présentoir à journaux | installation | 1,2 x 0,56 x 0,57 | 2 x 1 | read | 0 | 0 |
@@ -105,6 +105,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `zinc-de-bar` | Zinc de bar | comptoir | 2 x 0,81 x 1,29 | 2 x 1 | - | 0 | 0 |
 | `zinc-de-bar-a-pompe` | Zinc à pompe | comptoir | 2 x 0,81 x 1,3 | 2 x 1 | - | 0 | 0 |
 | `zinc-de-caisse` | Zinc à caisse | comptoir | 0,99 x 0,81 x 1,3 | 1 x 1 | - | 0 | 0 |
+| `depot-de-pain` | Dépôt de pain | etal | 0,84 x 0,65 x 0,99 | 1 x 1 | shop | 0 | 0 |
 | `etal-bache` | Étal bâché | etal | 1,82 x 1,04 x 1,12 | 2 x 1 | - | 0 | 0 |
 | `etal-de-haches` | Râtelier de haches | etal | 0,93 x 0,43 x 1,45 | 1 x 1 | gather | 2 | 0 |
 | `etal-de-haches-forgees` | Râtelier de haches forgées | etal | 0,93 x 0,43 x 1,45 | 1 x 1 | gather | 0 | 0 |
@@ -194,14 +195,14 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `balai` | Balai | appoint | 0,24 x 0,24 x 1,4 | 1 x 1 | - | 13 | 0 |
 | `baratte-a-beurre` | Baratte à beurre | appoint | 0,38 x 0,39 x 0,9 | 1 x 1 | - | 1 | 0 |
 | `buches-d-interieur` | Bûches rangées | appoint | 0,5 x 0,6 x 0,31 | 1 x 1 | - | 13 | 0 |
-| `cagette-de-fruits-taches` | Fruits tachés, pour qui veut | appoint | 0,63 x 0,43 x 0,27 | 1 x 1 | harvest | 0 | 0 |
+| `cagette-de-fruits-taches` | Fruits tachés, pour qui veut | appoint | 0,62 x 0,42 x 0,33 | 1 x 1 | harvest | 0 | 0 |
 | `caisse` | Caisse | appoint | 0,74 x 0,54 x 0,6 | 1 x 1 | - | 19 | 0 |
-| `caisse-a-un-euro` | Caisse à fouiller | appoint | 0,74 x 0,54 x 0,6 | 1 x 1 | harvest | 0 | 0 |
+| `caisse-a-un-euro` | Caisse à fouiller | appoint | 0,56 x 0,42 x 0,49 | 1 x 1 | harvest | 0 | 0 |
 | `caisse-de-legumes` | Cagette de légumes | appoint | 0,63 x 0,43 x 0,27 | 1 x 1 | - | 13 | 0 |
 | `cartons-d-archives` | Cartons d'archives | appoint | 0,93 x 0,73 x 0,87 | 1 x 1 | - | 0 | 0 |
 | `palmier-en-pot` | Palmier en pot | appoint | 0,86 x 0,84 x 1,42 | 1 x 1 | - | 0 | 0 |
 | `panier-a-linge` | Panier à linge | appoint | 0,44 x 0,44 x 0,45 | 1 x 1 | - | 14 | 0 |
-| `panier-de-bobines` | Bouts de bobine, pour recoudre | appoint | 0,44 x 0,44 x 0,45 | 1 x 1 | harvest | 0 | 0 |
+| `panier-de-bobines` | Bouts de bobine, pour recoudre | appoint | 0,56 x 0,42 x 0,49 | 1 x 1 | harvest | 0 | 0 |
 | `porte-cierges` | Porte-cierges | appoint | 0,52 x 0,55 x 1,11 | 1 x 1 | - | 1 | 0 |
 | `porte-parapluies` | Porte-parapluies | appoint | 0,43 x 0,44 x 1,04 | 1 x 1 | read | 0 | 0 |
 | `porte-serviette` | Porte-serviette | appoint | 0,49 x 0,28 x 1 | 1 x 1 | - | 1 | 0 |
@@ -212,7 +213,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `tas-de-bois` | Tas de bois | appoint | 0,85 x 0,46 x 0,78 | 1 x 1 | gather | 3 | 0 |
 | `tas-de-buches` | Tas de bûches | appoint | 0,74 x 0,86 x 0,54 | 1 x 1 | - | 4 | 0 |
 | `tonneau` | Tonneau | appoint | 0,59 x 0,62 x 0,85 | 1 x 1 | - | 7 | 0 |
-| `tonneau-de-fins-de-serie` | Fins de série, une par jour | appoint | 0,48 x 0,49 x 0,46 | 1 x 1 | harvest | 0 | 1 |
+| `tonneau-de-fins-de-serie` | Fins de série, une par jour | appoint | 0,49 x 0,49 x 0,86 | 1 x 1 | harvest | 0 | 0 |
 | `tonneau-des-quilles` | Tonneau des quilles | appoint | 0,59 x 0,62 x 0,85 | 1 x 1 | skittles | 1 | 0 |
 | `tonnelet` | Tonnelet | appoint | 0,48 x 0,49 x 0,46 | 1 x 1 | - | 16 | 0 |
 | `ardoise-a-craie` | Ardoise à craie | panneau | 0,76 x 0,69 x 1,47 | 1 x 1 | - | 2 | 0 |
@@ -272,6 +273,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `arrosoir-de-zinc` | Arrosoir de zinc | exterieur | 0,25 x 0,8 x 0,47 | 1 x 1 | - | 3 | 0 |
 | `beche-plantee` | Bêche plantée | exterieur | 0,33 x 0,23 x 1,1 | 1 x 1 | - | 1 | 0 |
 | `bidon-d-huile` | Bidon d'huile | exterieur | 0,74 x 0,54 x 0,74 | 1 x 1 | - | 0 | 0 |
+| `boite-a-livres` | Boîte à livres, servez-vous | exterieur | 0,92 x 0,51 x 1,26 | 1 x 1 | harvest | 0 | 0 |
 | `boite-aux-lettres` | Boîte aux lettres | exterieur | 0,38 x 0,34 x 1,39 | 1 x 1 | - | 2 | 0 |
 | `boite-aux-lettres-de-ville` | Boîte aux lettres | exterieur | 0,42 x 0,27 x 1,45 | 1 x 1 | - | 0 | 0 |
 | `borne-kilometrique` | Borne kilométrique | exterieur | 0,48 x 0,26 x 0,8 | 1 x 1 | - | 1 | 0 |
@@ -331,8 +333,8 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `poulailler-d-essai` | Poulailler d'essai | exterieur | 2,97 x 1,95 x 1,52 | 3 x 2 | shelter | 0 | 0 |
 | `puits` | Puits | exterieur | 1,64 x 1,52 x 2,36 | 2 x 2 | - | 0 | 0 |
 | `reverbere` | Réverbère | exterieur | 0,6 x 0,44 x 3,28 | 1 x 1 | - | 10 | 0 |
-| `seau-de-bleuets` | Fleurs d'hier: des bleuets | exterieur | 0,36 x 0,34 x 0,61 | 1 x 1 | harvest | 0 | 1 |
-| `seau-de-violettes` | Fleurs d'hier: des violettes | exterieur | 0,36 x 0,34 x 0,61 | 1 x 1 | harvest | 0 | 1 |
+| `seau-de-bleuets` | Fleurs d'hier: des bleuets | exterieur | 0,42 x 0,43 x 0,69 | 1 x 1 | harvest | 0 | 1 |
+| `seau-de-violettes` | Fleurs d'hier: des violettes | exterieur | 0,42 x 0,43 x 0,69 | 1 x 1 | harvest | 0 | 1 |
 | `signal-carre` | Signal carré | exterieur | 0,98 x 0,76 x 4,5 | 1 x 1 | - | 1 | 1 |
 | `terre-cultivable` | Terre cultivable | exterieur | 5,99 x 3,98 x 0,28 | 6 x 4 | field | 1 | 0 |
 | `tete-d-escalier` | Escalier de service | exterieur | 2,82 x 2,78 x 2,25 | 3 x 3 | - | 1 | 0 |
@@ -361,6 +363,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `branches` | Branches mortes | nature | 0,89 x 0,95 x 0,26 | 1 x 1 | harvest | 2 | 0 |
 | `buisson` | Buisson | nature | 1,16 x 1,12 x 0,78 | 1 x 1 | - | 14 | 0 |
 | `caillou` | Caillou | nature | 0,61 x 0,46 x 0,19 | 1 x 1 | harvest | 10 | 0 |
+| `caniveau` | Caniveau | nature | 0,72 x 0,78 x 0,21 | 1 x 1 | harvest | 0 | 0 |
 | `chene` | Chêne | nature | 4,54 x 4,75 x 4,6 | 1 x 1 | harvest | 11 | 0 |
 | `coquelicots` | Coquelicots | nature | 0,59 x 0,68 x 0,54 | 1 x 1 | harvest | 2 | 0 |
 | `coquilles-de-greve` | Coquilles sur la grève | nature | 0,68 x 0,63 x 0,09 | 1 x 1 | harvest | 3 | 0 |
@@ -368,6 +371,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `fruitier` | Arbre fruitier | nature | 4,26 x 4,3 x 3,17 | 1 x 1 | harvest | 0 | 0 |
 | `galets-veines` | Galets veinés | nature | 0,76 x 0,59 x 0,12 | 1 x 1 | harvest | 2 | 0 |
 | `girolles` | Girolles | nature | 0,73 x 0,7 x 0,37 | 1 x 1 | harvest | 2 | 0 |
+| `gravats-du-chantier` | Gravats | nature | 0,72 x 0,78 x 0,21 | 1 x 1 | harvest | 0 | 0 |
 | `gros-chene` | Gros chêne | nature | 6,29 x 6,59 x 5,81 | 2 x 2 | harvest | 2 | 0 |
 | `gros-rocher` | Gros rocher | nature | 1,42 x 1,42 x 0,96 | 2 x 2 | - | 2 | 0 |
 | `gros-rocher-moussu` | Gros rocher moussu | nature | 1,45 x 1,43 x 0,86 | 2 x 2 | - | 3 | 0 |

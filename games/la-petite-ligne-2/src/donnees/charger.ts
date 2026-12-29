@@ -464,7 +464,7 @@ function joined<T>(a: ById<T>, b: ById<T>): ById<T> {
 
 /**
  * Lit et contrôle le contenu d'un lieu qui attendait (`content.awaited`), depuis les fiches de son
- * lot: son dossier et les meubles communs qui ne servent qu'à lui. Mêmes contrôles et même
+ * lot: son dossier, les meubles et les ressources communs qui ne servent qu'à lui. Mêmes contrôles et même
  * `ContentError` qu'au démarrage, le jeu entier compris. `content` n'est pas touché: la fonction
  * rendue y pose le lieu d'un coup.
  */
@@ -473,8 +473,13 @@ export function* placeSteps(content: Content, id: string, lot: Files): Steps<() 
   if (def === undefined) throw new Error(`lieu qui n'attend pas: ${id}`);
   const problems: string[] = [];
   const props = joined(content.props, parseFolder(PropSchema, lot, 'commun/meubles', problems));
+  const resources = joined(
+    content.resources,
+    parseFolder(ResourceSchema, lot, 'commun/ressources', problems),
+  );
+  const own = [`lieux/${id}/`, 'commun/meubles/', 'commun/ressources/'];
   for (const path of Object.keys(lot))
-    if (!path.startsWith(`lieux/${id}/`) && !path.startsWith('commun/meubles/'))
+    if (!own.some((folder) => path.startsWith(folder)))
       problems.push(`${path}: hors du lot de « ${id} »`);
   yield;
   const files = { ...lot, [`lieux/${id}/lieu.json`]: def };
@@ -488,6 +493,7 @@ export function* placeSteps(content: Content, id: string, lot: Files): Steps<() 
   const next: Content = {
     ...content,
     props,
+    resources,
     places: joined(content.places, { [id]: place }),
     awaited,
     time: {

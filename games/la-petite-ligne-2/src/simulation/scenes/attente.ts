@@ -205,6 +205,11 @@ export function idleFor(look: Look, run: SceneRun): number {
   return since(look, run, presenceOf(look, run).here);
 }
 
+/** Depuis combien de temps (s) personne n'essaie le geste demandé, même sur place. */
+export function untriedFor(look: Look, run: SceneRun): number {
+  return since(look, run, presenceOf(look, run).gesture);
+}
+
 /**
  * La scène peut-elle laisser passer une autre ? Oui si elle attend quelqu'un qui n'est pas encore
  * venu, ou si son geste n'intéresse personne depuis `idleSeconds` (les joueurs sont partis).
@@ -217,6 +222,17 @@ export function canYield(look: Look, def: SceneDef, run: SceneRun): boolean {
     (part, i) => run.parts[i] !== true && isThere(look, run, part) === false,
   );
   return away || idleFor(look, run) >= SCENE_WAITING.idleSeconds;
+}
+
+/**
+ * Un joueur est-il devant la scène ? Sur place, à son poste, ou encore là où elle l'a pris. Une
+ * scène sans lieu se joue où qu'ils soient.
+ */
+export function someoneWatches(look: Place, def: SceneDef, run: SceneRun): boolean {
+  if (stageOf(def, run.beat).length === 0) return true;
+  const beat = awaitOf(def, run);
+  if (beat !== null && peopleThere(look, run, beat) > 0) return true;
+  return ([0, 1] as const).some((p) => onStage(look, def, run, p) || whereItBegan(look, def, p));
 }
 
 /** Heure dans la fenêtre d'un déclencheur (elle peut passer minuit). */

@@ -19,6 +19,7 @@ import {
   avecEmpreinte,
   direEntiers,
   dossierEntier,
+  empreinteDeLaChaine,
   empreinteDesSources,
   lireEntiers,
 } from './entiers.ts';
@@ -321,11 +322,31 @@ export interface Livraison {
   readonly avis: string | null;
 }
 
+/** Code de la chaîne par paquet, tel que ce processus l'a chargé: c'est lui qui fabrique. */
+const chargees = new Map([[PAQUET, empreinteDeLaChaine(PAQUET)]]);
+
+/**
+ * Empreinte des sources pour signer une fabrication de CE processus. Le code peut changer sur le
+ * disque pendant qu'une session de l'Atelier reste ouverte: sa copie est alors dite périmée, et non
+ * signée d'un code qui ne l'a pas fabriquée.
+ */
+export function signerLesSources(
+  lieu: string,
+  paquet: string,
+  aVenir: ReadonlyMap<string, string> = new Map(),
+): string {
+  const chargee = chargees.get(paquet) ?? empreinteDeLaChaine(paquet);
+  chargees.set(paquet, chargee);
+  return empreinteDesSources(lieu, paquet, aVenir, chargee);
+}
+
 export interface AvecLaLivraison {
   /** Empreinte des sources, prise avant de fabriquer (absente: celle du disque, maintenant). */
   readonly sources?: string;
   /** Textes du plan à écrire du même geste, par chemin relatif au plan. */
   readonly plan?: ReadonlyMap<string, string>;
+  /** Autres textes du même enregistrement (logements), par chemin complet. */
+  readonly autres?: ReadonlyMap<string, string>;
 }
 
 /**
@@ -340,7 +361,7 @@ export function livrer(
   paquet: string,
   fichiers: ReadonlyMap<string, string>,
   ecrire: boolean,
-  { sources, plan = new Map() }: AvecLaLivraison = {},
+  { sources, plan = new Map(), autres = new Map() }: AvecLaLivraison = {},
 ): Livraison {
   const studio = dossierEntier(lieu, paquet);
   const lots = aSesLots(lieu, paquet);
@@ -358,7 +379,7 @@ export function livrer(
   const entiers =
     !lots || absente
       ? null
-      : comparer(studio, avecEmpreinte(sources ?? empreinteDesSources(lieu, paquet, plan), textes));
+      : comparer(studio, avecEmpreinte(sources ?? signerLesSources(lieu, paquet, plan), textes));
   if (ecrire) {
     const dossier = dossierPlan(lieu, paquet);
     // L'empreinte est le dernier texte: coupée avant elle, l'écriture se voit.
@@ -368,6 +389,7 @@ export function livrer(
           path.join(dossier, chemin),
           texte,
         ]),
+        ...autres,
         ...livre.textes,
         ...(entiers?.textes ?? []),
       ]),
@@ -407,7 +429,7 @@ export async function fabriquerLieu(
 ): Promise<ResultatLieu> {
   const started = performance.now();
   const paquet = options.paquet ?? PAQUET;
-  const sources = empreinteDesSources(lieu, paquet);
+  const sources = signerLesSources(lieu, paquet);
   const src = lirePlan(dossierPlan(lieu, paquet));
   const fabrication = await fabriquer(src, chargerContexte(lieu, paquet), paquet);
   const ecrire = options.verifier !== true && fabrication.rapport.erreurs.length === 0;
@@ -436,7 +458,7 @@ export async function enregistrer(
   const ctx = chargerContexte(lieu, paquet);
   const plan = appliquerOperations(lirePlan(dossier), operations, ctx);
   const textes = textesAEcrire(dossier, plan);
-  const sources = empreinteDesSources(lieu, paquet, textes);
+  const sources = signerLesSources(lieu, paquet, textes);
   const fabrication = await fabriquer(plan, ctx, paquet);
   const ecrire = options.verifier !== true && fabrication.rapport.erreurs.length === 0;
   const livraison = livrer(lieu, paquet, fabrication.fichiers, ecrire, { sources, plan: textes });

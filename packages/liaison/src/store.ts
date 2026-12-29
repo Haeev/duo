@@ -13,6 +13,8 @@ const PairingSchema = v.object({
   partner: v.pipe(v.string(), v.regex(/^[A-Za-z0-9-]{8,64}$/)),
   key: v.pipe(v.string(), v.regex(/^[A-Za-z0-9_-]{43}$/)),
   createdAt: v.pipe(v.string(), v.maxLength(40)),
+  /** Formée, et jamais encore servie des deux côtés: l'autre n'a peut-être pas pu la retenir. */
+  pending: v.optional(v.boolean()),
 });
 export type PairingRecord = v.InferOutput<typeof PairingSchema>;
 

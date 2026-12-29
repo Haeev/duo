@@ -250,6 +250,7 @@ if (!(root instanceof HTMLElement)) throw new Error('#ui absent');
 const sent = document.getElementById('envoi');
 
 const ui = createInterface({
+  storage: null,
   root,
   view: {
     content,

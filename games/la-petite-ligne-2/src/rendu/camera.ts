@@ -291,6 +291,14 @@ export class CameraRig {
       : wrapAngle(this.yaw + turnBetween(this.yaw, this.framing.yaw) * this.framed);
   }
 
+  /**
+   * Lacet qui oriente la marche (radians): celui du joueur, vers lequel la vue revient déjà quand il
+   * quitte un plan en marchant. Celui de l'image, qui tourne encore, courberait son pas (JE03).
+   */
+  walkYaw(): number {
+    return this.yaw;
+  }
+
   /** Largeur affichée (m): celle du joueur, ou celle du plan d'une scène. */
   private shownWidth(): number {
     return this.width + (this.framing.width - this.width) * this.framed;

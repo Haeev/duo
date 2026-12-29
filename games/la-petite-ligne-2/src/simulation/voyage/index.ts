@@ -26,7 +26,7 @@ import { CORE_TUNING } from '../noyau/reglages-noyau';
 import type { GameSystem, SimContext } from '../noyau/systemes';
 import { placeSystems } from '../noyau/systemes-de-lieu';
 import { STORY } from '../quetes/reglages';
-import { setPicture } from './noir';
+import { holdInTheDark, setPicture } from './noir';
 
 const PLAYERS: readonly PlayerIndex[] = [0, 1];
 
@@ -232,6 +232,8 @@ export function completeTrip(sim: SimContext): void {
 function arrive(sim: SimContext, place: string): void {
   const { world } = sim;
   world.common.phase = 'arrival';
+  // Un second noir commence: chaque machine le redit, et son délai repart de là.
+  delete world.common.dark;
   completeTrip(sim);
   world.common.travel = {
     to: place,
@@ -247,7 +249,7 @@ export function tripSeconds(look: Pick<Look, 'world'>): number {
   const { common, tick } = look.world;
   const since = common.travel?.since ?? null;
   if (common.phase !== 'travel' || since === null) return 0;
-  return Math.max(0, (tick - since) / SIM_HZ);
+  return Math.max(0, ((common.travel?.heldAt ?? tick) - since) / SIM_HZ);
 }
 
 /** Les deux joueurs ont demandé à passer la scène du trajet. */
@@ -326,6 +328,12 @@ export const travelSystem: GameSystem = {
       // Les deux sont à bord et attendaient les lots du lieu: on part dès qu'il est là.
       if (travel.boarded[0] && travel.boarded[1]) depart(sim, travel.to);
       return;
+    }
+    if (common.phase === 'travel') {
+      // La scène du trajet attend l'image des deux: personne n'en perd le début au noir.
+      const { held, shift } = holdInTheDark(sim, travel);
+      if (travel.since !== null) travel.since += shift;
+      if (held) return;
     }
     const elapsed = (world.tick - (travel.since ?? world.tick)) / SIM_HZ;
     if (common.phase === 'travel') {

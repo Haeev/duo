@@ -118,6 +118,7 @@ const renderer = createRenderer({
 });
 if (renderer === null) throw new Error('WebGL2 indisponible');
 const ui = createInterface({
+  storage: null,
   root: document.body,
   view,
   send: (intent) => {

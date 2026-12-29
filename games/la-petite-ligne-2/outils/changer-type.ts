@@ -3,8 +3,9 @@
  * gardés. L'Atelier ne sait pas encore le faire (docs/production/atelier.md, « Besoins d'outil »).
  *
  * Lancer: node outils/changer-type.ts <lieu> <id>=<type> [<id>=<type>...] [--ecrire]
- * Sans `--ecrire`, rien n'est écrit. Les fichiers du plan ont un élément par ligne (`lieu/format.ts`):
- * seule la valeur de `type` change sur la ligne du meuble.
+ * Sans `--ecrire`, rien n'est écrit. Seule la valeur de `type` change, que le meuble tienne sur une
+ * ligne ou sur plusieurs (certains intérieurs). Prévient quand le changement ne suffirait pas: une
+ * ligne que `dessiner_plan.py` réécrit, un type dont une devanture dépend.
  */
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -36,11 +37,21 @@ const texts = new Map(
     .filter((f) => f.endsWith('.json'))
     .map((f) => [f, readFileSync(path.join(plan, f), 'utf8')] as const),
 );
+/** Types qu'une devanture prend pour indice de son commerce (`indices`): les retirer change la rue. */
+const shops = path.join(ROOT, 'src', 'rendu', 'lieu', 'devantures');
+const clues = new Set(
+  (existsSync(shops) ? readdirSync(shops) : []).flatMap((name) => {
+    const { indices = [] } = JSON.parse(readFileSync(path.join(shops, name), 'utf8')) as {
+      indices?: string[];
+    };
+    return indices.flatMap((clue) => clue.split('+'));
+  }),
+);
 const touched = new Set<string>();
 for (const change of changes) {
   const [id = '', type = ''] = change.split('=');
   if (!/^[\w-]+$/.test(id) || !/^[\w-]+$/.test(type)) fail(`attendu <id>=<type>: ${change}`);
-  const line = new RegExp(`(\\{"id": "${id}", "type": ")([\\w-]+)(")`, 'g');
+  const line = new RegExp(`("id":\\s*"${id}",\\s*"type":\\s*")([\\w-]+)(")`, 'g');
   const found = [...texts].flatMap(([file, text]) =>
     [...text.matchAll(line)].map((m) => ({ file, text, from: m[2] ?? '' })),
   );
@@ -52,6 +63,14 @@ for (const change of changes) {
   texts.set(hit.file, hit.text.replace(line, `$1${type}$3`));
   touched.add(hit.file);
   process.stdout.write(`${hit.file}: ${id}: ${hit.from} -> ${type}\n`);
+  if (id.startsWith('ville-'))
+    process.stdout.write(
+      `  attention, ${id} sort de dessiner_plan.py, qui l'effacera: changer aussi son type là-bas\n`,
+    );
+  if (clues.has(hit.from))
+    process.stdout.write(
+      `  attention, « ${hit.from} » annonce une vitrine: déclarer le commerce sur l'immeuble (tests/vitrines-hautefonte.test.ts)\n`,
+    );
 }
 if (write) for (const file of touched) writeFileSync(path.join(plan, file), texts.get(file) ?? '');
 process.stdout.write(write ? 'écrit; relancer pnpm lieu\n' : 'rien écrit (--ecrire pour écrire)\n');

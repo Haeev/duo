@@ -100,6 +100,8 @@ export const ResourceSchema = v.strictObject({
    * devant la maison: le débroussaillage est fait une fois pour toutes).
    */
   respawnDays: v.nullable(v.pipe(IntSchema, v.minValue(1), v.maxValue(56))),
+  /** Ce que dit la bulle tant qu'elle n'est pas revenue; absent: « Pas encore repoussé ». */
+  takenText: v.exactOptional(v.pipe(v.string(), v.minLength(2), v.maxLength(40))),
   /** Le butin tombe au sol autour de la ressource (fruits secoués) au lieu d'aller dans les poches. */
   toGround: v.boolean(),
   /** Tirages par récolte; chaque tirage choisit une entrée possible maintenant. */

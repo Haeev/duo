@@ -11,6 +11,7 @@ import {
   rmSync,
   writeFileSync,
 } from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { startLocalDuo, type LocalDuo } from '@duo/sdk-dev';
@@ -317,6 +318,44 @@ describe('chaque lieu à lots du paquet', () => {
   });
 });
 
+describe('lieu à lots fermé', () => {
+  /** Fichiers que git suit dans le dossier fabriqué d'un lieu, depuis la racine du paquet. */
+  function suivis(root: string, place: string): string[] {
+    const dossier = `donnees/lieux/${place}`;
+    const git = spawnSync('git', ['ls-files', '--', dossier], { cwd: root, encoding: 'utf8' });
+    if (git.status !== 0) throw new Error(`git ls-files: ${git.stderr}`);
+    return git.stdout.split('\n').filter(Boolean);
+  }
+
+  it('n’a aucun fichier versionné sous son dossier fabriqué', () => {
+    for (const { place } of readLots(PAQUET)) {
+      const fiche = path.join(PAQUET, 'donnees-src', 'lieux', place, 'lieu-du-jeu.json');
+      const { open } = JSON.parse(readFileSync(fiche, 'utf8')) as { open?: boolean };
+      // Ouvert, il est livré: ses fichiers se versionnent, comme ceux d'Aubrune.
+      if (open !== false) continue;
+      expect(
+        suivis(PAQUET, place),
+        `${place} est fermé: monté pour être regardé, il s'efface avant de committer (README du lieu)`,
+      ).toEqual([]);
+    }
+  });
+
+  it('le contrôle voit bien un fichier ajouté, même pas encore committé', () => {
+    const root = mkdtempSync(path.join(tmpdir(), 'duo-suivi-'));
+    try {
+      const file = path.join(root, 'donnees/lieux/ville/carte.json');
+      mkdirSync(path.dirname(file), { recursive: true });
+      writeFileSync(file, '{}');
+      spawnSync('git', ['init', '-q'], { cwd: root });
+      expect(suivis(root, 'ville')).toEqual([]);
+      spawnSync('git', ['add', '-A'], { cwd: root });
+      expect(suivis(root, 'ville')).toEqual(['donnees/lieux/ville/carte.json']);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+});
+
 describe('gabarit: un lieu de plus', () => {
   const ID = 'lieu-factice';
   let paquet: string;
@@ -446,6 +485,42 @@ describe('gabarit: un lieu de plus', () => {
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
+  });
+
+  it('ressources réservées: hors du démarrage, présentes à l’arrivée, une déclaration fausse arrête', async () => {
+    const root = mkdtempSync(path.join(tmpdir(), 'duo-ressources-'));
+    const put = (file: string, value: unknown): void => {
+      mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+      writeFileSync(path.join(root, file), JSON.stringify(value));
+    };
+    try {
+      const lot = { schema: 1, series: [], portraits: [], pourquoi: 'essai' };
+      put('donnees/commun/ressources/caisse.json', {});
+      put('donnees-src/lieux/ville/lot.json', { ...lot, ressources: ['caisse'] });
+      expect(readLots(root)[0]?.props).toEqual(['/donnees/commun/ressources/caisse.json']);
+      put('donnees-src/lieux/ville/lot.json', { ...lot, ressources: ['caise'] });
+      expect(() => readLots(root)).toThrow(/ville\/lot\.json: ressource « caise » sans fiche/);
+      put('donnees-src/lieux/bourg/lot.json', { ...lot, ressources: ['caisse'] });
+      put('donnees-src/lieux/ville/lot.json', { ...lot, ressources: ['caisse'] });
+      expect(() => readLots(root)).toThrow(/ressource « caisse » déjà dans le lot de bourg/);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+
+    // Une vraie fiche, réservée au lieu du gabarit.
+    const files = dataFiles();
+    for (const file of plan(path.join(PAQUET, 'donnees', '_gabarits'), 'lieu', ID, null))
+      files[file.path] = file.value;
+    const base = files['commun/ressources/fouille-roche.json'] as Record<string, unknown>;
+    files['commun/ressources/fouille-factice.json'] = { ...base, id: 'fouille-factice' };
+    const props = ['/donnees/commun/ressources/fouille-factice.json'];
+    const { start, lotOf } = shareAll(files, [{ place: ID, props }]);
+    const content = loadContent(start, new Set([ID]));
+    expect(content.resources['fouille-factice']).toBeUndefined();
+    const places = createPlaceLoader({ content, read: () => Promise.resolve(lotOf(ID)) });
+    await places.load([ID]);
+    expect(content.resources['fouille-factice']?.id).toBe('fouille-factice');
+    expect(content.resources['fouille-roche']).toBeDefined();
   });
 
   it('le lieu du gabarit, arrivé par son lot, est jouable comme les autres', async () => {

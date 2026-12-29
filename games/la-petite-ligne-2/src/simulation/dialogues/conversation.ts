@@ -21,7 +21,7 @@ import { agreeFor } from './accords';
 import { greet } from './amitie';
 import { faceToFace, shopClosedLine, shopOffered, talkingShop } from './commerce';
 import { exchangeRefusal, type ExchangeRefusal } from './echanges';
-import { giftGuards, guardsAgainst } from './dons-uniques';
+import { claimsForOne, giftGuards, guardsAgainst } from './dons-uniques';
 import { DIALOGUES } from './reglages';
 import { answerLeaving, farewellTurn, isLeaving } from '../habitants/depart';
 import { orderOffered } from '../commandes/lecture';
@@ -313,7 +313,7 @@ function exchanges(effects: readonly Effect[]): boolean {
 }
 
 /**
- * Un don ou une prise d'histoire se retient par un fait que le `when` du dialogue exclut. Ce `when`
+ * Un don, une prise ou la part d'un seul joueur se retient par un fait que le `when` du dialogue exclut. Ce `when`
  * n'est lu qu'à l'ouverture, un embranchement qu'au passage: quand les deux joueurs lisent la même
  * réplique en même temps, ou qu'une conversation reprend en son milieu, tout se relit au moment de
  * donner ou de prendre. Vrai: c'est déjà fait avec l'autre, ces effets ne s'appliquent plus.
@@ -324,7 +324,7 @@ function alreadyDone(
   dialogue: DialogueDef,
   effects: readonly Effect[],
 ): boolean {
-  if (!exchanges(effects)) return false;
+  if (!exchanges(effects) && !claimsForOne(effects)) return false;
   const guards = giftGuards(dialogue).filter((c) => effects.some((e) => guardsAgainst(c, e)));
   return !evaluateAll(ruleContext(sim, player), guards);
 }

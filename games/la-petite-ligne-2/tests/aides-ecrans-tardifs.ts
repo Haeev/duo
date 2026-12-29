@@ -113,6 +113,7 @@ export function machine(
   const sent: Intent[] = [];
   const listeners = new Set<(event: GameEvent) => void>();
   const ui = createInterface({
+    storage: null,
     root: root as unknown as HTMLElement,
     view: {
       content: sim.content,

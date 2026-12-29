@@ -89,6 +89,7 @@ function bench(sim: Sim = newSim(content)): Bench {
   };
   const table = createSkittlesTable(sim.content, () => ME);
   const ui = createInterface({
+    storage: null,
     root: page.body as unknown as HTMLElement,
     view,
     send,

@@ -141,8 +141,13 @@ function hourText(minutes: number): string {
 
 /** L'objectif de l'étape là où elle en est (`objectives`), avant remplacement de ses mots. */
 function currentObjective(world: ReadonlyWorld, content: Content, step: QuestStepDef): string {
+  return currentLine(world, content, step)?.text ?? step.objective;
+}
+
+/** La ligne d'`objectives` en cours, `undefined`: l'objectif de départ. */
+function currentLine(world: ReadonlyWorld, content: Content, step: QuestStepDef) {
   const context = { world, content, actor: null };
-  return step.objectives?.find((o) => evaluateStepAll(context, o.when))?.text ?? step.objective;
+  return step.objectives?.find((o) => evaluateStepAll(context, o.when));
 }
 
 /**
@@ -425,7 +430,8 @@ export function glanceTarget(
   if (place === undefined) return null;
   const steps = feast.kind === 'open' ? feast.steps : activeSteps(found.line, state.passed ?? []);
   for (const step of steps) {
-    const t = step.target;
+    const said = currentLine(world, content, step)?.target;
+    const t = said === undefined ? step.target : said;
     if (t === null) continue;
     const head = {
       quest,

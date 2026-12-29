@@ -29,6 +29,7 @@ import { lineOf, poseVehicle } from '../src/simulation/vehicules/voie';
 import { stripComments } from '../outils/nouveau';
 import { referenceSave } from './aides-sauvegarde';
 import { contentWith, contextOf } from './aides-l3';
+import { alreadyPlayed } from './aides-scenes';
 import { MEMBERS, newSim } from './aides';
 
 type Json = Record<string, unknown>;
@@ -505,6 +506,7 @@ describe('la draisine et les trains', () => {
     put(sim, 1, LAUNCH_X - 0.9, 98.6, -Math.PI / 2);
     tick(sim, [0, 1]);
     pump(sim, 4, 'alternate');
+    alreadyPlayed(sim, 'firmin-en-pantoufles');
     // L'annonce tombe 20 minutes de jeu avant l'entrée du train (9 h 36).
     sim.world.minutes = 575.95;
     const warned = pump(sim, 1, 'alternate');

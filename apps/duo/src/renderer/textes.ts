@@ -99,6 +99,8 @@ const MONTHS = [
 
 /** « hier à 21 h 40 », « 12 octobre à 20 h 05 ». */
 export function when(timestamp: number, now: number = Date.now()): string {
+  // Zéro: une sauvegarde de Duo 0.4 dont le dossier a perdu les dates.
+  if (timestamp <= 0) return t.sauvegardes.sansDate;
   const date = new Date(timestamp);
   // Insécables: « 21 h » en fin de ligne, « 05 » à la suivante, ne se lit pas.
   const time = `${date.getHours()}${NBSP}h${NBSP}${String(date.getMinutes()).padStart(2, '0')}`;
@@ -115,6 +117,11 @@ export function when(timestamp: number, now: number = Date.now()): string {
 
 export function percent(value: number): string {
   return `${Math.round(value * 100)}${NNBSP}%`;
+}
+
+/** « le 26 décembre à… », mais « hier à… ». */
+function datee(at: string): string {
+  return /^\d/.test(at) ? `le ${at}` : at;
 }
 
 export const t = {
@@ -191,6 +198,41 @@ export const t = {
     memeCouleur: (name: string): string =>
       fr`${name} a déjà cette couleur. Choisis-en une autre pour rester faciles à distinguer :`,
   },
+  /** Un ordinateur que Duo ne reconnaît pas (M-23; reseau.md, 6.3). */
+  rattachement: {
+    titre: {
+      known: (name: string): string => fr`Est-ce bien l'ordinateur ${de(name)} ?`,
+      unknown: (): string => fr`Relier un nouvel ordinateur ?`,
+      asked: (name: string): string => fr`Se relier à l'ordinateur ${de(name)} ?`,
+    },
+    quoi: {
+      known: (name: string): string =>
+        fr`Un ordinateur se présente comme celui ${de(name)}, mais Duo ne le reconnaît pas. C'est normal si Duo vient d'y être réinstallé.`,
+      unknown: (name: string): string =>
+        fr`Un ordinateur inconnu se présente sous le nom ${de(name)}. C'est normal si ${name} vient de changer d'ordinateur.`,
+      asked: (name: string): string =>
+        fr`L'ordinateur ${de(name)} ne reconnaît pas celui-ci. C'est normal si Duo vient d'être installé ici.`,
+    },
+    compare: (name: string): string =>
+      fr`Compare avec l'écran ${de(name)} : le même code doit s'afficher.`,
+    code: 'Code à comparer',
+    recherche: fr`Duo demande le code à l'autre ordinateur...`,
+    muet: (name: string): string =>
+      fr`Mets Duo à jour sur l'ordinateur ${de(name)} : sa version ne sait pas se relier.`,
+    rien: fr`Rien ne passe entre les deux ordinateurs avant vos deux accords.`,
+    seul: (name: string): string =>
+      fr`Si ${name} n'est pas là, choisis « Plus tard » : rien ne change, et l'accueil te le rappellera.`,
+    meme: fr`C'est le même code`,
+    plusTard: 'Plus tard',
+    different: fr`Ce n'est pas le même code`,
+    attente: (name: string): string => fr`En attente ${de(name)}...`,
+    autreOui: (name: string): string => fr`${name} a dit que c'est le même code.`,
+    rappel: (name: string): string =>
+      fr`Un ordinateur au nom ${de(name)} attend d'être relié à celui-ci.`,
+    rouvrir: 'Comparer les codes',
+    relies: fr`Vos deux ordinateurs sont reliés.`,
+    refuse: fr`Les codes sont différents : rien n'a été envoyé ni effacé. L'accueil te reproposera la comparaison dans une minute.`,
+  },
   presence: {
     la: (name: string): string => `${name} est là`,
     absent: (name: string): string => fr`${name} n'est pas visible pour l'instant.`,
@@ -261,8 +303,9 @@ export const t = {
       connexionPerdue: 'Connexion perdue',
     },
     aide: fr`La partie commence dès que vous avez dit « C'est parti » sur les deux ordinateurs.`,
-    aideInvite: (host: string): string =>
-      fr`Tu as dit « C'est parti » en rejoignant. On attend ${host}.`,
+    aideInvite: (host: string): string => fr`Tu as dit « C'est parti ». On attend ${host}.`,
+    /** Sous « C'est parti »: ce qui va vraiment se lancer, sans avoir à le chercher plus loin. */
+    lancera: (detail: string): string => fr`Partie qui se lancera : ${detail}.`,
     attente: (name: string): string => `Invitation envoyée à ${name}.`,
     attenteSansNom: fr`Invitation prête : elle partira dès que l'autre ordinateur sera là.`,
     sauvegarde: 'Sauvegarde',
@@ -371,13 +414,15 @@ export const t = {
         fr`Vos deux ordinateurs ont deux parties différentes. C'est à ${name} de choisir celle que vous continuez : l'autre sera mise de côté, pas effacée.`,
       ici: (name: string): string => fr`sur l'ordinateur ${de(name)} (cet ordinateur)`,
       enFace: (name: string): string => fr`sur l'ordinateur ${de(name)}`,
-      derniere: (at: string): string => fr`dernière sauvegarde ${at}`,
+      derniere: (at: string): string => fr`dernière sauvegarde ${datee(at)}`,
       groupe: fr`Choix de la sauvegarde. Entrée ne lance rien ici : Tab mène aux boutons.`,
-      enregistree: (at: string): string => fr`enregistrée ${/^\d/.test(at) ? 'le ' : ''}${at}`,
+      enregistree: (at: string): string => fr`enregistrée ${datee(at)}`,
       seance: (duration: string): string => fr`dernière séance de ${duration}`,
       continuer: 'Continuer celle-ci',
       continuerNom: (label: string, where: string): string => `Continuer ${label}, ${where}`,
       court: fr`Choisis d'abord laquelle des deux parties vous continuez.`,
+      attendHote: (name: string): string =>
+        fr`${name} choisit d'abord laquelle des deux parties vous continuez.`,
       echec: fr`Ce choix n'a pas pu s'enregistrer. Rien n'a changé : essaie encore.`,
       enCours: 'Duo enregistre ce choix…',
     },
@@ -389,7 +434,7 @@ export const t = {
      */
     retrouvee: {
       hote: (found: string, current: string): string =>
-        fr`Une sauvegarde plus récente que la partie proposée a été retrouvée sur cet ordinateur : ${found}. La partie proposée : ${current}. Choisis celle que vous continuez : l'autre sera mise de côté, pas effacée.`,
+        fr`${found} est plus récente que ${current}. Choisis celle que vous continuez : l'autre sera mise de côté, pas effacée.`,
       invite: (name: string, found: string): string =>
         fr`Une sauvegarde plus récente que la partie proposée a été retrouvée sur l'ordinateur ${de(name)} : ${found}. C'est à ${name} de choisir : l'autre sera mise de côté, pas effacée.`,
       /** Chez celui qui a rejoint. */
@@ -407,8 +452,8 @@ export const t = {
     },
     /** Les dates se contredisent, ou parlent seules: aucune des deux n'est dite « la plus récente ». */
     retrouveeDoute: {
-      hote: (found: string, current: string): string =>
-        fr`Duo a retrouvé une autre sauvegarde sur cet ordinateur : ${found}. La partie proposée : ${current}. Les dates ne suffisent pas à dire laquelle est la dernière. Choisis celle que vous continuez : l'autre sera mise de côté, pas effacée.`,
+      hote: (): string =>
+        fr`Duo a retrouvé une autre sauvegarde. Les dates ne suffisent pas à dire laquelle est la dernière. Si tu choisis, l'autre sera mise de côté, pas effacée.`,
       libre: 'Sans choix, vous continuez la partie proposée.',
       libreNeuve: 'Sans choix, vous commencez une nouvelle partie.',
       invite: (name: string, found: string): string =>
@@ -422,8 +467,8 @@ export const t = {
     },
     /** Datée d'avant, mais Duo sait qu'elle a été écrite après: l'horloge a changé entre-temps. */
     retrouveeHorloge: {
-      hote: (found: string, current: string): string =>
-        fr`Duo a retrouvé sur cet ordinateur une sauvegarde écrite après la partie proposée : ${found}. La partie proposée : ${current}. L'heure d'un ordinateur a changé entre les deux : leurs dates ne valent rien. Choisis celle que vous continuez : l'autre sera mise de côté, pas effacée.`,
+      hote: (): string =>
+        fr`Duo a retrouvé une autre sauvegarde. L'heure d'un ordinateur a changé entre les deux : leurs dates ne valent rien. Choisis celle que vous continuez : l'autre sera mise de côté, pas effacée.`,
       invite: (name: string, found: string): string =>
         fr`Duo a retrouvé sur l'ordinateur ${de(name)} une sauvegarde écrite après la partie proposée : ${found}. C'est à ${name} de choisir : l'autre sera mise de côté, pas effacée.`,
       iciInvite: (name: string, found: string): string =>
@@ -445,7 +490,7 @@ export const t = {
     plusRecenteCourt: fr`Mets le jeu à jour pour reprendre cette partie.`,
     ouvrirCopies: (count: number): string =>
       count === 0 ? 'Autres sauvegardes gardées' : `Reprendre une autre sauvegarde (${count})`,
-    dateFaussee: fr`date faussée par un changement d'heure`,
+    dateFaussee: fr`date incertaine, peut-être faussée par un changement d'heure`,
     change: fr`La sauvegarde affichée vient de changer : relis avant de choisir.`,
     /** Invité, quand l'hôte a choisi une partie neuve: la sienne n'est nommée nulle part ailleurs. */
     dejaLa: (current: string): string => fr`Partie déjà enregistrée : ${current}.`,
@@ -483,9 +528,9 @@ export const t = {
         label === ''
           ? fr`${name} a choisi de jouer sans la partie de cet ordinateur. Elle y reste : ce que vous jouerez maintenant ne la continuera pas.`
           : fr`${name} a choisi de jouer sans votre partie (${label})${ahead ? ', plus avancée' : ''}. Elle reste sur cet ordinateur : ce que vous jouerez maintenant ne la continuera pas.`,
-      reessayer: 'Réessayer',
+      reessayer: (name: string): string => fr`Réessayer avec l'ordinateur ${de(name)}`,
       lancerQuandMeme: 'Jouer sans elle',
-      attendre: fr`Finalement, l'attendre`,
+      attendre: (name: string): string => fr`Finalement, attendre la partie ${de(name)}`,
       /** Sous une sauvegarde retrouvée ici: « elle » seul désignerait celle-ci. */
       aussiSans: (name: string, label: string, rank: 'ahead' | 'other' | null): string =>
         label === ''
@@ -549,6 +594,10 @@ export const t = {
       texte: fr`La partie en cours sera mise de côté à son tour : rien n'est effacé.`,
       anciennes: 'Autres parties gardées',
       davantage: fr`D'autres sauvegardes sont gardées sur cet ordinateur sans être montrées ici.`,
+      sansNom: (at: string): string => fr`Sauvegarde sans nom, ${at}`,
+      sansNomNi: (rank: number): string => fr`Sauvegarde sans nom ni date, n° ${rank}`,
+      autresSansNom: (count: number): string =>
+        fr`Montrer les ${count} autres sauvegardes sans nom`,
       ailleurs: 'avec un autre ordinateur',
       confirmer: (label: string): string => fr`Reprendre « ${label} » ?`,
       consequence: (current: string): string =>
@@ -864,6 +913,10 @@ export function toastText(kind: ToastKind, name: string, save?: string | null): 
       return save === null
         ? fr`${name} a choisi une nouvelle partie. L'ancienne sera mise de côté, pas effacée. Redis « C'est parti » quand tu es d'accord.`
         : fr`${name} a choisi « ${save} ». Redis « C'est parti » quand tu es d'accord.`;
+    case 'paired':
+      return t.rattachement.relies;
+    case 'pairing-refused':
+      return t.rattachement.refuse;
     case 'save-changed':
       return save === undefined || save === null
         ? fr`La partie proposée a changé : c'est une nouvelle partie. Dites « C'est parti » quand vous êtes d'accord.`

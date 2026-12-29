@@ -106,6 +106,7 @@ function makeHalf(player: PlayerIndex, id: string): Half {
     ox: 0,
     oy: 0,
     ui: createInterface({
+      storage: null,
       root,
       view: {
         content,

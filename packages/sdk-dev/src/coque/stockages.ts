@@ -1,5 +1,7 @@
 // Stockages du navigateur: localStorage (deux vues) ou disque de la machine qui sert (réseau local).
+import { StorageEntriesSchema } from '@duo/protocol';
 import * as v from 'valibot';
+import type { GameStorageFile } from '../coeur/plateforme';
 import {
   summarizeSave,
   type HistoryEntry,
@@ -42,6 +44,25 @@ export function createLocalStorageStore(prefix = 'duo-sdk-dev'): SaveStore {
       entries.push(entry);
       localStorage.setItem(historyKey, JSON.stringify(entries));
       return Promise.resolve();
+    },
+  };
+}
+
+/** Réglages du jeu gardés par la coque, sous une clé à elle: jamais celles que le jeu écrirait lui-même. */
+export function createLocalGameStorage(gameId: string, prefix = 'duo-sdk-dev'): GameStorageFile {
+  const key = `${prefix}:${gameId}:reglages`;
+  return {
+    read() {
+      try {
+        const kept: unknown = JSON.parse(localStorage.getItem(key) ?? '{}');
+        const result = v.safeParse(StorageEntriesSchema, kept);
+        return result.success ? result.output : {};
+      } catch {
+        return {};
+      }
+    },
+    write(entries) {
+      localStorage.setItem(key, JSON.stringify(entries));
     },
   };
 }
