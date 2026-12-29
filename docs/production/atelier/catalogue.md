@@ -2,7 +2,7 @@
 
 Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-2`): ne pas retoucher à la main, un test vérifie qu'il est à jour. Outil C2 de l'Atelier (`docs/production/atelier.md`). Planches à l'échelle: `pnpm atelier catalogue --famille <famille>`, une fiche: `pnpm atelier catalogue --fiche <identifiant>`.
 
-- 370 fiches de `donnees/commun/meubles/`, rangées par famille de pose (`donnees-src/pose/familles.json`).
+- 378 fiches de `donnees/commun/meubles/`, rangées par famille de pose (`donnees-src/pose/familles.json`).
 - Modèle: largeur le long de la façade x profondeur x hauteur, en mètres, mesurées sur le modèle livré (`assets/commun/decors/decors.json`).
 - Emprise: cases de 1 m déclarées par la fiche (largeur x profondeur), façade au sud.
 - Poses: exemplaires posés dans Aubrune (carte, intérieurs, mobilier de départ des logements).
@@ -30,6 +30,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `bureau-ministre` | Bureau ministre | table | 1,9 x 0,84 x 0,75 | 2 x 1 | - | 0 | 0 |
 | `etal-de-lampes` | Étal de lampes | table | 1,41 x 0,8 x 0,75 | 2 x 1 | shop | 0 | 0 |
 | `gueridon-de-marbre` | Guéridon de marbre | table | 0,74 x 0,76 x 0,75 | 1 x 1 | - | 0 | 0 |
+| `gueridon-du-cafe` | Table du café | table | 0,74 x 0,76 x 0,75 | 1 x 1 | shop | 0 | 0 |
 | `table-a-manger` | Table à manger | table | 1,41 x 0,8 x 0,75 | 2 x 1 | - | 11 | 0 |
 | `table-de-banquet` | Table du banquet | table | 2,88 x 0,89 x 0,97 | 3 x 1 | - | 2 | 0 |
 | `table-de-brasserie` | Table de brasserie | table | 1,42 x 0,8 x 0,98 | 2 x 1 | - | 0 | 0 |
@@ -57,6 +58,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `coffre-a-linge-miel` | Coffre à linge miel | coffre | 0,86 x 0,48 x 0,57 | 1 x 1 | store | 0 | 0 |
 | `coffre-a-linge-sauge` | Coffre à linge sauge | coffre | 0,86 x 0,48 x 0,57 | 1 x 1 | store | 0 | 0 |
 | `coffre-deco-essai` | Coffre de chêne | coffre | sans modèle | 1 x 1 | store | 0 | 1 |
+| `malle-a-livres` | Boîte à livres: prends-en un | coffre | 0,97 x 0,55 x 0,51 | 1 x 1 | harvest | 0 | 0 |
 | `malle-de-voyage` | Malle de voyage | coffre | 0,97 x 0,55 x 0,51 | 1 x 1 | store | 1 | 0 |
 | `meuble-en-chantier` | Meuble en chantier | coffre | 1 x 0,53 x 0,9 | 1 x 1 | - | 1 | 0 |
 | `cuisiniere` | Cuisinière | cuisson | 0,86 x 0,68 x 2,06 | 1 x 1 | cook | 4 | 0 |
@@ -83,6 +85,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `casier-a-bouteilles` | Casier à bouteilles | installation | 1,9 x 0,52 x 0,95 | 2 x 1 | - | 0 | 0 |
 | `desserte-de-salle` | Desserte de salle | installation | 1,96 x 0,55 x 1,42 | 2 x 1 | - | 0 | 0 |
 | `fourneau-de-brasserie` | Fourneau à marmites | installation | 1,94 x 0,92 x 1,33 | 2 x 1 | - | 0 | 0 |
+| `invendus-d-hier` | Invendus d'hier, servez-vous | installation | 1,2 x 0,56 x 0,57 | 2 x 1 | harvest | 0 | 0 |
 | `leviers-d-aiguillage` | Leviers d'aiguillage | installation | 1,88 x 0,8 x 1,3 | 2 x 1 | - | 1 | 0 |
 | `meules-du-moulin` | Meules du moulin | installation | 1,92 x 1,93 x 1,88 | 2 x 2 | - | 1 | 0 |
 | `presentoir-a-journaux` | Présentoir à journaux | installation | 1,2 x 0,56 x 0,57 | 2 x 1 | read | 0 | 0 |
@@ -190,12 +193,14 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `balai` | Balai | appoint | 0,24 x 0,24 x 1,4 | 1 x 1 | - | 13 | 0 |
 | `baratte-a-beurre` | Baratte à beurre | appoint | 0,38 x 0,39 x 0,9 | 1 x 1 | - | 1 | 0 |
 | `buches-d-interieur` | Bûches rangées | appoint | 0,5 x 0,6 x 0,31 | 1 x 1 | - | 13 | 0 |
+| `cagette-de-fruits-taches` | Fruits tachés, pour qui veut | appoint | 0,63 x 0,43 x 0,27 | 1 x 1 | harvest | 0 | 0 |
 | `caisse` | Caisse | appoint | 0,74 x 0,54 x 0,6 | 1 x 1 | - | 19 | 0 |
 | `caisse-a-un-euro` | Caisse à fouiller | appoint | 0,74 x 0,54 x 0,6 | 1 x 1 | harvest | 0 | 0 |
 | `caisse-de-legumes` | Cagette de légumes | appoint | 0,63 x 0,43 x 0,27 | 1 x 1 | - | 13 | 0 |
 | `cartons-d-archives` | Cartons d'archives | appoint | 0,93 x 0,73 x 0,87 | 1 x 1 | - | 0 | 0 |
 | `palmier-en-pot` | Palmier en pot | appoint | 0,86 x 0,84 x 1,42 | 1 x 1 | - | 0 | 0 |
 | `panier-a-linge` | Panier à linge | appoint | 0,44 x 0,44 x 0,45 | 1 x 1 | - | 14 | 0 |
+| `panier-de-bobines` | Bouts de bobine, pour recoudre | appoint | 0,44 x 0,44 x 0,45 | 1 x 1 | harvest | 0 | 0 |
 | `porte-cierges` | Porte-cierges | appoint | 0,52 x 0,55 x 1,11 | 1 x 1 | - | 1 | 0 |
 | `porte-parapluies` | Porte-parapluies | appoint | 0,43 x 0,44 x 1,04 | 1 x 1 | read | 0 | 0 |
 | `porte-serviette` | Porte-serviette | appoint | 0,49 x 0,28 x 1 | 1 x 1 | - | 1 | 0 |
@@ -206,6 +211,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `tas-de-bois` | Tas de bois | appoint | 0,85 x 0,46 x 0,78 | 1 x 1 | gather | 3 | 0 |
 | `tas-de-buches` | Tas de bûches | appoint | 0,74 x 0,86 x 0,54 | 1 x 1 | - | 4 | 0 |
 | `tonneau` | Tonneau | appoint | 0,59 x 0,62 x 0,85 | 1 x 1 | - | 7 | 0 |
+| `tonneau-de-fins-de-serie` | Fins de série, une par jour | appoint | 0,48 x 0,49 x 0,46 | 1 x 1 | harvest | 0 | 1 |
 | `tonneau-des-quilles` | Tonneau des quilles | appoint | 0,59 x 0,62 x 0,85 | 1 x 1 | skittles | 1 | 0 |
 | `tonnelet` | Tonnelet | appoint | 0,48 x 0,49 x 0,46 | 1 x 1 | - | 16 | 0 |
 | `ardoise-a-craie` | Ardoise à craie | panneau | 0,76 x 0,69 x 1,47 | 1 x 1 | - | 2 | 0 |
@@ -324,6 +330,8 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `poulailler-d-essai` | Poulailler d'essai | exterieur | 2,97 x 1,95 x 1,52 | 3 x 2 | shelter | 0 | 0 |
 | `puits` | Puits | exterieur | 1,64 x 1,52 x 2,36 | 2 x 2 | - | 0 | 0 |
 | `reverbere` | Réverbère | exterieur | 0,6 x 0,44 x 3,28 | 1 x 1 | - | 10 | 0 |
+| `seau-de-bleuets` | Fleurs d'hier: des bleuets | exterieur | 0,36 x 0,34 x 0,61 | 1 x 1 | harvest | 0 | 1 |
+| `seau-de-violettes` | Fleurs d'hier: des violettes | exterieur | 0,36 x 0,34 x 0,61 | 1 x 1 | harvest | 0 | 1 |
 | `signal-carre` | Signal carré | exterieur | 0,98 x 0,76 x 4,5 | 1 x 1 | - | 1 | 1 |
 | `terre-cultivable` | Terre cultivable | exterieur | 5,99 x 3,98 x 0,28 | 6 x 4 | field | 1 | 0 |
 | `tete-d-escalier` | Escalier de service | exterieur | 2,82 x 2,78 x 2,25 | 3 x 3 | - | 1 | 0 |

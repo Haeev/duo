@@ -3296,7 +3296,7 @@ POSES_DENSITE += [
     ('bd-colonne-terminus', 'colonne-d-affiches', 190.5, 424.5, 0, "colonne d'affiches sur la ligne des tilleuls, à deux pas du candélabre: le programme du cabaret se lit à l'heure où l'on y va, le trottoir reste libre"),
     ('lamp-candelabre-cite', 'candelabre', 125.5, 428.5, 0, "candélabre au bord de la Lampisterie, au sud du passage: l'angle de la Cité et la colonne d'affiches s'éclairent"),
     ('bd-horloge-terminus', 'horloge-sur-pied', 190.5, 426.5, 0, "horloge à quatre cadrans au coin de la rue du Terminus et du boulevard, au bord de la bordure, sous la lumière du candélabre: on voit si l'on a le temps d'attraper son tram"),
-    ('lamp-horloge-cite', 'horloge-sur-pied', 127.5, 432.5, 0, "horloge à quatre cadrans contre la façade de la Cité, entre le banc et la boîte aux lettres, sous la lumière du candélabre: les cheminots de la Cité y règlent leur montre en partant au service"),
+    ('lamp-horloge-cite', 'horloge-sur-pied', 127.5, 433, 0, "horloge à quatre cadrans contre la façade de la Cité, entre le banc et la boîte aux lettres, sous la lumière du candélabre: les cheminots de la Cité y règlent leur montre en partant au service"),
     ('lamp-tourtes-soir', 'etal-de-tourtes', 127.5, 409.5, 0, "l'étal de Paulette, le soir: à 20 h elle suit les gens rue de la Lampisterie, près du réverbère du tabac; elle se tient au nord de sa table, et remballe à 23 h", 'soir-des-tourtes'),
     ('dortoir-parvis', 'avis-du-dortoir', 127.5, 333.5, 0, "l'avis du dortoir à la sortie de la gare, à côté du réverbère du porche, donc lisible la nuit: qui débarque sans lit sait où dormir, et que c'est gratuit"),
 ]
