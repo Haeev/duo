@@ -10,13 +10,17 @@
  *   virtual:lots/portraits           portraits du démarrage (texte SVG)
  *   virtual:lots/lieux               pour chaque lieu à lots, de quoi charger ses deux lots
  *   virtual:lots/fiches-<lieu>, virtual:lots/portraits-<lieu>
+ *   virtual:lots/entiers             pour les outils seulement: plans et cartes entiers (`lieu/entiers.ts`)
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import * as v from 'valibot';
 import type { Plugin } from 'vite';
+import { entiersDuPaquet } from './lieu/entiers.ts';
 
 const PREFIX = 'virtual:lots/';
+/** Nom interne du module des textes entiers: l'Atelier le fait relire quand le disque change. */
+export const STUDIO_MODULE = `\0${PREFIX}entiers`;
 const PORTRAITS = '/assets/commun/interface/portraits';
 const PROPS = '/donnees/commun/meubles';
 const drawing = (id: string): string => `${PORTRAITS}/${id}.svg`;
@@ -93,19 +97,51 @@ const NOT_SHEETS = /^(plan\/|lot\.json$)/;
  * incomplet est trop faible, et rien d'autre ne le montrerait.
  */
 export function missingSheets(root: string, place: string): string[] {
-  const mounted = path.join(root, 'donnees', 'lieux', place);
-  const source = path.join(root, 'donnees-src', 'lieux', place);
-  if (!existsSync(mounted) || !existsSync(source)) return [];
-  const sheets = readdirSync(source, { recursive: true, withFileTypes: true })
-    .filter((entry) => entry.isFile() && entry.name.endsWith('.json'))
-    .map((entry) =>
-      path.relative(source, path.join(entry.parentPath, entry.name)).split(path.sep).join('/'),
-    )
-    .filter((file) => !NOT_SHEETS.test(file))
-    .map((file) => (file === 'lieu-du-jeu.json' ? 'lieu.json' : file));
-  return [...new Set([...sheets, 'lieu.json', 'plan.json', 'carte.json'])]
+  const { mounted, sources } = sheetsOf(root, place);
+  if (!existsSync(mounted)) return [];
+  const sheets = sources.flatMap((file) => {
+    // Une pièce du plan se fabrique sous le même nom.
+    if (file.startsWith('plan/interieurs/')) return [file.slice('plan/'.length)];
+    return NOT_SHEETS.test(file) ? [] : [mountedName(file)];
+  });
+  return [
+    ...new Set(sources.length === 0 ? [] : [...sheets, 'lieu.json', 'plan.json', 'carte.json']),
+  ]
     .filter((file) => !existsSync(path.join(mounted, file)))
     .sort();
+}
+
+/** Fiches montées dont la source a changé depuis: leur ancien poids serait compté sans rien dire. */
+export function staleSheets(root: string, place: string): string[] {
+  const { mounted, source, sources } = sheetsOf(root, place);
+  // Le contenu, pas la mise en forme: la foule est contrôlée et réécrite par `pnpm lieu`.
+  const read = (file: string): string => JSON.stringify(readJson(file));
+  return sources
+    .filter((file) => !NOT_SHEETS.test(file))
+    .filter((file) => {
+      const copy = path.join(mounted, mountedName(file));
+      return existsSync(copy) && read(copy) !== read(path.join(source, file));
+    })
+    .map(mountedName)
+    .sort();
+}
+
+const mountedName = (file: string): string => (file === 'lieu-du-jeu.json' ? 'lieu.json' : file);
+
+/** Le dossier monté d'un lieu, celui de ses sources, et les fichiers de celui-ci. */
+function sheetsOf(
+  root: string,
+  place: string,
+): { readonly mounted: string; readonly source: string; readonly sources: readonly string[] } {
+  const source = path.join(root, 'donnees-src', 'lieux', place);
+  const sources = !existsSync(source)
+    ? []
+    : readdirSync(source, { recursive: true, withFileTypes: true })
+        .filter((entry) => entry.isFile() && entry.name.endsWith('.json'))
+        .map((entry) =>
+          path.relative(source, path.join(entry.parentPath, entry.name)).split(path.sep).join('/'),
+        );
+  return { mounted: path.join(root, 'donnees', 'lieux', place), source, sources };
 }
 
 const glob = (patterns: readonly string[], options: string): string =>
@@ -171,6 +207,7 @@ export function placeLots(): Plugin {
     },
     load(id) {
       if (!id.startsWith(`\0${PREFIX}`)) return null;
+      if (id === STUDIO_MODULE) return `export default ${JSON.stringify(entiersDuPaquet(root))};\n`;
       return moduleCode(id.slice(PREFIX.length + 1), readLots(root));
     },
   };

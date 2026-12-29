@@ -12,7 +12,7 @@
  * `qualite` (`high` par défaut), `echelle` (netteté du rendu encré, 1 par défaut).
  */
 import { type Content, loadContent, type PlaceContent } from '../donnees/charger';
-import { ALL_DATA_FILES } from '../donnees/fichiers-outils';
+import { ALL_DATA_FILES, INCOMPLETE_PLACES } from '../donnees/fichiers-outils';
 import { floorExtent } from '../rendu/cadrage';
 import { INK_SETTINGS } from '../rendu/encre/reglages';
 import { createRenderer, gameDecorModels, type GameRenderer } from '../rendu/index';
@@ -761,6 +761,9 @@ function stateReport(): StateReport {
 
 function open(id: string, options: MomentOptions = {}): StateReport {
   const next = resolveSpace(content, id);
+  // Sans ses pièces nommées ni ses « pourquoi », l'Atelier répondrait faux.
+  const incomplete = INCOMPLETE_PLACES[next.place];
+  if (incomplete !== undefined) throw new AtelierError(incomplete);
   const nextMoment = mergeMoment(content, DEFAULT_MOMENT, options);
   const changed = space?.place !== next.place || space.interior !== next.interior;
   if (changed) {
