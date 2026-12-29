@@ -18,6 +18,7 @@ import { Veil } from './voile';
 import type { Shape } from './voyage-formes';
 import type { RideSettings } from './voyage-reglages';
 import type {
+  Drift,
   RideChunk,
   RideFrame,
   RideMoment,
@@ -34,8 +35,8 @@ import {
   chunkUnder,
   clearBench,
   createRideFrame,
-  distantTowerSpan,
-  layerShare,
+  distantTowerFrom,
+  driftOf,
   planRide,
   quietHour,
   RIDE_SETTINGS,
@@ -275,7 +276,7 @@ export class RideScene {
   /** Le plan des maisons: celles de l'autre rive, ou, des Hauteurs, la ville en contrebas. */
   private readonly mid: Mesh;
   private readonly houses: BufferGeometry;
-  private readonly valleyTown: BufferGeometry;
+  private valleyTown: BufferGeometry | null = null;
   private readonly far: Mesh;
   private readonly tower = new Group();
   /** La tour vue de loin, au bout de l'avenue. */
@@ -300,9 +301,10 @@ export class RideScene {
   private legEnds = '';
   private quiet = false;
   private doorOpen = -1;
-  private midShare = 0;
-  private distant = { until: Infinity, again: Infinity };
-  private farShare = 0;
+  private midDrift: Drift = { from: 0, share: 0 };
+  private farDrift: Drift = { from: 0, share: 0 };
+  /** Distance du tronçon à partir de laquelle on voit la tour de loin. */
+  private towerFrom = Infinity;
   private readonly matrix = new Matrix4();
   private readonly turn = new Quaternion();
   private readonly place = new Vector3();
@@ -334,9 +336,8 @@ export class RideScene {
       mover.visible = false;
       this.movers.push(mover);
     }
-    this.far = this.mesh(this.own(decor.skyline(4)), false);
-    this.houses = this.own(decor.midground(2));
-    this.valleyTown = this.own(decor.valleyTown(2));
+    this.far = this.mesh(this.own(decor.skyline()), false);
+    this.houses = this.own(decor.midground());
     this.mid = this.mesh(this.houses, false);
     this.mesh(this.own(decor.line()), false);
 
@@ -364,7 +365,7 @@ export class RideScene {
       const lamp: RideLamp = {
         x: 0,
         y: s.lamps.street.y,
-        z: s.street.lampZ,
+        z: s.street.mastZ,
         radius: s.lamps.street.radius,
         gain: s.lamps.street.gain,
         // Bord fondu: une flaque nette dessinait un grand cercle sur les façades.
@@ -568,6 +569,11 @@ export class RideScene {
         if (node.name === t.pantograph.node) node.scale.y = (t.wire - t.roof) / t.pantograph.height;
         if (isMesh(node)) node.receiveShadow = true;
       });
+      // Du monde derrière ses vitres: contre le verre du côté que l'on voit, soudé avec la caisse.
+      const crowd = new Mesh(this.own(decor.faces(i)), this.material);
+      crowd.position.x = t.pane;
+      crowd.rotation.y = Math.PI / 2;
+      body.add(crowd);
       this.oncoming.add(body);
     });
     const whole = inked ? solder(this.oncoming, this.material) : null;
@@ -639,9 +645,9 @@ export class RideScene {
       this.legEnds = endsKey(moment);
       this.build(plan, moment);
       this.quiet = quietHour(minutes, s);
-      this.midShare = layerShare(plan.distance, s.mid.period, s.mid.share);
-      this.farShare = layerShare(plan.distance, s.far.period, s.far.share);
-      this.distant = distantTowerSpan(plan, this.midShare, s);
+      this.midDrift = driftOf(plan, s.mid);
+      this.farDrift = driftOf(plan, s.far);
+      this.towerFrom = distantTowerFrom(plan, this.midDrift, s);
     }
     if (moment.cast !== undefined && moment.cast.key !== this.cast) this.seat(moment.cast);
     const { distance } = rideMotion(moment.progress, moment.seconds, this.motion, s.motion);
@@ -718,6 +724,11 @@ export class RideScene {
     place(plan.after, 1);
     for (const mover of plan.traffic)
       if (mover.kind !== 'rame') want(moverKey(mover), () => moverShape(decor, mover));
+    // La ville en contrebas n'existe que sur les tronçons des Hauteurs.
+    this.valleyTown = [plan.before, ...plan.chunks, plan.after].some((c) => c.scenery === 'jardins')
+      ? want('contrebas', () => decor.valleyTown())
+      : null;
+    this.mid.geometry = this.houses;
     for (const [key, geometry] of this.built) {
       if (wanted.has(key)) continue;
       this.built.delete(key);
@@ -785,7 +796,7 @@ export class RideScene {
         east = Math.max(east, x + size / 2);
       }
       if (lamp !== undefined) {
-        lamp.x = x;
+        lamp.x = x + s.street.lampX;
         lamp.share = walkable(chunk) ? 1 : 0;
       }
       const kind = jointBetween(chunk, chunkAt(plan, index + 1));
@@ -803,11 +814,13 @@ export class RideScene {
       if (mark !== undefined) mark.visible = false;
     }
     // Avant qu'un jardin n'entre dans l'image, sous le tunnel: la ville descend sans qu'on la voie bouger.
-    const town = valley ? this.valleyTown : this.houses;
+    const town = valley ? (this.valleyTown ?? this.houses) : this.houses;
     if (this.mid.geometry !== town) this.mid.geometry = town;
     this.far.position.y = valley ? -s.valley.far : 0;
-    this.mid.position.x = -wrap(distance * this.midShare, s.mid.period) - s.mid.period / 2;
-    this.far.position.x = -wrap(distance * this.farShare, s.far.period) - s.far.period;
+    const at = (drift: Drift, period: number): number =>
+      -wrap(drift.from + distance * drift.share, period);
+    this.mid.position.x = at(this.midDrift, valley ? s.valley.period : s.mid.period);
+    this.far.position.x = at(this.farDrift, s.far.period);
   }
 
   /**
@@ -839,15 +852,13 @@ export class RideScene {
     const near = plan.tower === null ? Infinity : plan.tower - distance;
     const far = this.distantTower;
     // Des quais, des ponts et du viaduc; pas des Hauteurs, ni quand la vraie est à l'image.
-    far.visible =
-      this.mid.geometry === this.houses &&
-      (distance <= this.distant.until || distance >= this.distant.again);
+    far.visible = this.mid.geometry === this.houses && distance >= this.towerFrom;
     this.tower.visible = far.visible || Math.abs(near + s.x) < 20;
     if (!this.tower.visible) return;
     const { scale: k, dial, hands, z } = avenue.tower;
     if (far.visible) {
       // Elle tient à l'avenue, donc au plan des maisons; la rangée est posée en deux périodes.
-      const x = avenueX(distance, this.midShare, this.settings);
+      const x = avenueX(distance, this.midDrift, this.settings);
       far.position.set(x, MID_FOOT, z);
       this.tower.position.set(x, MID_FOOT + dial.y * k, z + (dial.z + 0.05) * k);
       this.tower.scale.setScalar(hands.scale * k);
