@@ -581,6 +581,9 @@ describe("vie quotidienne des habitants d'Aubrune", () => {
       wait(sim, 2);
       expect(fact('aubrune.autorail.en-gare')).toBe(true);
       expect(present('anatole')).toBe(true);
+      // Le départ commence à 342, rame à quai: en jeu, l'heure ne saute pas par-dessus l'embarquement.
+      sim.world.minutes = 343;
+      wait(sim, 2);
       sim.world.minutes = 347;
       wait(sim, 2);
       expect(fact('aubrune.autorail.en-gare')).toBe(false);
