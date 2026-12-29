@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Content } from '../src/donnees/charger';
 import type { PlayerIndex } from '../src/donnees/schemas/communs';
-import { stepLine, stepsLine } from '../src/interface/etape-franchie';
+import { stepLine, stepsLine, type StepDone } from '../src/interface/etape-franchie';
 import { createStepLines, createStoryLot } from '../src/interface/carnet/recits-a-la-demande';
 import { createInterface } from '../src/interface/index';
 import type { GameEvent } from '../src/simulation/noyau/evenements';
@@ -52,7 +52,7 @@ function atStep(): Sim {
 const plain = (text: string): string => text.replaceAll('\u00a0', ' ');
 
 /** L'écran d'un joueur: ce que montre son avis, et chaque avis nouveau. */
-function screen(page: FakePage, sim: Sim, me: PlayerIndex) {
+function screen(page: FakePage, sim: Sim, me: PlayerIndex, veiled = (): boolean => false) {
   const root = document.createElement('div') as unknown as FakeElement;
   page.body.append(root);
   const listeners = new Set<(event: GameEvent) => void>();
@@ -70,6 +70,7 @@ function screen(page: FakePage, sim: Sim, me: PlayerIndex) {
     },
     send: () => undefined,
     cameraYaw: () => 0,
+    veiled,
     editorAtStart: false,
   });
   return {
@@ -137,6 +138,13 @@ function withoutDoneText(from: Content): Content {
   return { ...from, places: { ...from.places, [AUBRUNE]: { ...place, quests } } };
 }
 
+/** La conversation que cette étape attend. */
+function talkOf(quest: string, step: string): string {
+  const steps = placeOf(content).quests[quest]?.chapters.flatMap((c) => c.steps) ?? [];
+  const done = steps.find((s) => s.id === step)?.done ?? [];
+  return done.flatMap((c) => (c.type === 'talked' ? [c.dialogue] : []))[0] ?? '?';
+}
+
 function doneBy(by: PlayerIndex, quest: string, step: string) {
   return { type: 'quest_step_done', quest, step, by } as const;
 }
@@ -175,7 +183,7 @@ describe('ligne « Étape franchie »', () => {
 
       // Une ligne pour les deux choses: l'étape, et la conversation à relire.
       expect(other.notice()).toBe(
-        `Étape franchie par ${sim.world.players[speaker].name} : ${factOf(QUEST, STEP)} À relire au carnet (C).`,
+        `Étape franchie par ${sim.world.players[speaker].name}. ${factOf(QUEST, STEP)} À lire au carnet (C).`,
       );
       const said = factOf(QUEST, STEP);
       expect(screens[speaker].notice()).not.toContain(said);
@@ -324,7 +332,7 @@ describe('ligne « Étape franchie »', () => {
       if (done?.type !== 'quest_step_done') throw new Error('commande non livrée');
       const text = plain(stepLine(sim.world, content, 1, done)?.text ?? '');
       expect(text).toBe(
-        `Étape franchie par ${sim.world.players[0].name} : La commande du jardin est livrée à Firmin. À relire au carnet (C).`,
+        `Étape franchie par ${sim.world.players[0].name}. La commande du jardin est livrée à Firmin. À lire au carnet (C).`,
       );
       for (const { text: partial } of at.objectives ?? []) expect(text).not.toContain(partial);
       const told = withDoneText(content, QUEST, at.id, 'La commande est livrée.');
@@ -347,17 +355,17 @@ describe('ligne « Étape franchie »', () => {
       remember(contextOf(sim), `entendu.aubrune.mado-forge.j${String(p)}`, 1, p);
     remember(contextOf(sim), deliveryKey(QUEST, 'hache-forgee'), true, 'duo');
     const [one, two] = lines(QUEST, 'hache-forgee');
-    expect(one).toBe(`Étape franchie à deux : ${factOf(QUEST, 'hache-forgee')}`);
+    expect(one).toBe(`Étape franchie à deux. ${factOf(QUEST, 'hache-forgee')}`);
     expect(two).toBe(one);
     // Un geste à deux, avec ou sans texte d'étape finie; jamais l'ordre qu'on vient d'exécuter (AZ04).
     for (const text of lines('faire-connaissance', 'bruit-temoins'))
-      expect(text).toBe('Étape franchie à deux : Le képi de Firmin a ses deux témoins.');
+      expect(text).toBe('Étape franchie à deux. Le képi de Firmin a ses deux témoins.');
     for (const step of ['pose', 'soufflet', 'banc'])
       for (const text of lines('faire-connaissance', step))
-        expect(text, step).toBe(`Étape franchie à deux : ${factOf('faire-connaissance', step)}`);
+        expect(text, step).toBe(`Étape franchie à deux. ${factOf('faire-connaissance', step)}`);
     // Personne en particulier (une nuit passée): l'avis ordinaire.
     for (const text of lines('le-train-de-5h12', 'nuit-pension'))
-      expect(text).toBe(`Étape franchie : ${factOf('le-train-de-5h12', 'nuit-pension')}`);
+      expect(text).toBe(`Étape franchie. ${factOf('le-train-de-5h12', 'nuit-pension')}`);
   });
 
   it('un fait trop long pour la ligne: elle dit seulement la suite, une étape ou à deux', () => {
@@ -409,7 +417,7 @@ describe('ligne « Étape franchie »', () => {
     wait(sim, 0.5);
     for (const s of screens) s.emit(events.filter((e) => e.type === 'quest_step_done'));
     for (const s of screens) {
-      expect(s.notice(0.5)).toBe(`Étape franchie à deux : ${factOf(QUEST, 'hache-forgee')}`);
+      expect(s.notice(0.5)).toBe(`Étape franchie à deux. ${factOf(QUEST, 'hache-forgee')}`);
       expect(s.notice(15)).toBe('');
     }
     const story = toldStories(sim.world, content, QUEST).find((s) => s.id === 'mado-forge');
@@ -427,7 +435,7 @@ describe('ligne « Étape franchie »', () => {
       expect(
         plain(stepLine(sim.world, content, 1, doneBy(0, quest, step))?.text ?? ''),
         quest,
-      ).toBe(`Étape franchie par ${sim.world.players[0].name} : ${text}`);
+      ).toBe(`Étape franchie par ${sim.world.players[0].name}. ${text}`);
     }
   });
 
@@ -462,10 +470,10 @@ describe('ligne « Étape franchie »', () => {
     const told = doneBy(0, QUEST, STEP);
     remember(contextOf(sim), 'entendu.aubrune.honorine-confidence.j0', 1, 0);
     // Texte brut, sans l'aide `plain`: c'est l'espace elle-même qui est exigée.
-    expect(stepLine(sim.world, content, 1, event)?.text).toContain('par Ada\u00a0: La commande');
+    expect(stepLine(sim.world, content, 1, event)?.text).toContain('par Ada. La commande');
     const short = withDoneText(content, QUEST, STEP, 'C’est fait.');
     expect(stepLine(sim.world, short, 1, told)?.text).toContain(
-      "«\u00a0La minute d'écart\u00a0»\u00a0: ",
+      "«\u00a0La minute d'écart\u00a0». ",
     );
     const { step, decision, givenItem } = TEXTS.notices;
     for (const text of [...Object.values(step), ...Object.values(decision).slice(1), givenItem])
@@ -501,7 +509,7 @@ describe('ligne « Étape franchie »', () => {
     const bare = withoutDoneText(content);
     const title = placeOf(content).quests['ceux-qui-partent']?.title ?? '?';
     expect(read('ceux-qui-partent', 'moulin')).toBe(
-      `Étape franchie dans « ${title} ». À relire au carnet (C).`,
+      `Étape franchie dans « ${title} ». À lire au carnet (C).`,
     );
     // Aucune étape d'Aubrune conclue par un lieu, une remise ou un geste ne dit « a parlé ».
     for (const d of placeOf(content).dialogues)
@@ -526,11 +534,11 @@ describe('ligne « Étape franchie »', () => {
     if (quest === undefined || step === undefined) throw new Error('étape');
     const event = doneBy(0, quest.id, step.id);
     expect(plain(stepLine(sim.world, withoutDoneText(content), 1, event)?.text ?? '')).toBe(
-      `Étape franchie dans « ${quest.title} » : ${sim.world.players[0].name} a parlé à Firmin Lacombe.`,
+      `Étape franchie dans « ${quest.title} ». ${sim.world.players[0].name} a parlé à Firmin Lacombe.`,
     );
     // Avec son texte, c'est le fait qui se lit.
     expect(plain(stepLine(sim.world, content, 1, event)?.text ?? '')).toBe(
-      `Étape franchie par ${sim.world.players[0].name} : ${step.doneText ?? '?'}`,
+      `Étape franchie par ${sim.world.players[0].name}. ${step.doneText ?? '?'}`,
     );
   });
 
@@ -581,9 +589,9 @@ describe('ligne « Étape franchie »', () => {
     );
     if (colette === undefined) throw new Error('colette');
     for (const id of [
+      'colette-truite-merci',
       colette.id,
       'honorine-confidence',
-      'colette-truite-merci',
       'achille-truite-secours',
     ]) {
       sim.world.common.day += 1;
@@ -655,15 +663,13 @@ describe('ligne « Étape franchie »', () => {
       );
     const name = sim.world.players[0].name;
     const fact = plain(factOf('le-train-de-5h12', 'nuit-pension'));
-    expect(read('le-train-de-5h12', 'nuit-pension', 0)).toBe(
-      `Étape franchie par ${name} : ${fact}`,
-    );
-    expect(read('le-train-de-5h12', 'nuit-pension', null)).toBe(`Étape franchie : ${fact}`);
+    expect(read('le-train-de-5h12', 'nuit-pension', 0)).toBe(`Étape franchie par ${name}. ${fact}`);
+    expect(read('le-train-de-5h12', 'nuit-pension', null)).toBe(`Étape franchie. ${fact}`);
     // Une conversation manquée: le prénom, le fait, et où relire.
     remember(contextOf(sim), 'entendu.aubrune.honorine-confidence.j0', 1, 0);
     expect(read(QUEST, STEP, 0)).toMatch(new RegExp(`^Étape franchie par ${name}`));
     expect(read(QUEST, STEP, 0)).toContain(plain(factOf(QUEST, STEP)));
-    expect(read(QUEST, STEP, 0)).toMatch(/À relire au carnet \(C\)\.$/);
+    expect(read(QUEST, STEP, 0)).toMatch(/ À lire au carnet \(C\)\.$/);
     // Le plus long prénom: jamais le fait n'est perdu, et le plafond tient.
     sim.world.players[0].name = 'W'.repeat(16);
     for (const d of placeOf(content).dialogues)
@@ -677,6 +683,102 @@ describe('ligne « Étape franchie »', () => {
       }
   });
 
+  it('récit manqué, mot pour mot: la suite cède, puis le prénom, « Étape franchie » en dernier', () => {
+    const sim = afterStory(content, []);
+    remember(contextOf(sim), 'entendu.aubrune.honorine-confidence.j0', 1, 0);
+    const read = (fact: string, by: PlayerIndex | null): string =>
+      plain(
+        stepLine(sim.world, withDoneText(content, QUEST, STEP, fact), 1, {
+          type: 'quest_step_done',
+          quest: QUEST,
+          step: STEP,
+          by,
+        })?.text ?? '',
+      );
+    const fact = (length: number): string => `${'M'.repeat(length - 1)}.`;
+    sim.world.players[0].name = 'Alexandre-Marius';
+    const suite = "dans « La minute d'écart »";
+    const read1 = 'À lire au carnet (C).';
+    expect(read(fact(5), 0)).toBe(
+      `Étape franchie par Alexandre-Marius ${suite}. ${fact(5)} ${read1}`,
+    );
+    expect(read(fact(41), 0)).toBe(`Étape franchie par Alexandre-Marius. ${fact(41)} ${read1}`);
+    expect(read(fact(42), 0)).toBe(`Étape franchie. ${fact(42)} ${read1}`);
+    expect(read(fact(60), 0)).toBe(`Étape franchie. ${fact(60)} ${read1}`);
+    expect(read(fact(70), 0)).toBe(`${fact(70)} ${read1}`);
+    // Une suite au titre court tiendrait là où le prénom ne tient plus: elle ne revient pas.
+    const [baronne, appat] = ['la-baronne', 'appat'];
+    remember(contextOf(sim), `entendu.aubrune.${talkOf(baronne, appat)}.j0`, 1, 0);
+    const short = withDoneText(content, baronne, appat, fact(42));
+    const readShort = (by: PlayerIndex | null): string => {
+      const event = { type: 'quest_step_done', quest: baronne, step: appat, by } as const;
+      return plain(stepLine(sim.world, short, 1, event)?.text ?? '');
+    };
+    expect(readShort(null)).toBe(`Étape franchie dans « La Baronne ». ${fact(42)} ${read1}`);
+    expect(readShort(0)).toBe(`Étape franchie. ${fact(42)} ${read1}`);
+    // Sans auteur connu, la suite se nomme.
+    expect(read(fact(30), null)).toBe(`Étape franchie ${suite}. ${fact(30)} ${read1}`);
+    expect(read(fact(60), null)).toBe(`Étape franchie. ${fact(60)} ${read1}`);
+  });
+
+  it('tous les faits d’Aubrune, au plus long pseudo: la ligne commence par « Étape franchie »', () => {
+    const sim = afterStory(content, []);
+    sim.world.players[0].name = 'W'.repeat(16);
+    for (const heard of [false, true]) {
+      if (heard)
+        for (const d of placeOf(content).dialogues)
+          remember(contextOf(sim), heardKey(AUBRUNE, d, 0), 1, 0);
+      let n = 0;
+      for (const quest of Object.values(placeOf(content).quests))
+        for (const s of quest.chapters.flatMap((c) => c.steps)) {
+          const text = plain(
+            stepLine(sim.world, content, 1, doneBy(0, quest.id, s.id))?.text ?? '',
+          );
+          if (text === '') continue;
+          n += 1;
+          expect(text).toMatch(/^Étape franchie(\.| par W{16}\.| par W{16} dans « .* »\.) /);
+          expect(text.length, text).toBeLessThanOrEqual(UI_TUNING.stepLine.maxChars);
+        }
+      expect(n).toBeGreaterThan(150);
+    }
+  });
+
+  it('les gestes viennent des deux joueurs: « à deux », sans nommer personne', () => {
+    const sim = afterStory(content, []);
+    const quest = 'le-train-de-5h12';
+    const fact = plain(factOf(quest, 'nuit-pension'));
+    const event: StepDone = { ...doneBy(0, quest, 'nuit-pension'), both: true };
+    expect(plain(stepLine(sim.world, content, 1, event)?.text ?? '')).toBe(
+      `Étape franchie à deux. ${fact}`,
+    );
+    // Chacun a entendu sa moitié: celle de l'autre reste à lire.
+    remember(contextOf(sim), 'entendu.aubrune.honorine-confidence.j0', 1, 0);
+    const half = stepLine(sim.world, content, 1, { ...doneBy(0, QUEST, STEP), both: true });
+    expect(plain(half?.text ?? '')).toBe(
+      `Étape franchie à deux. ${plain(factOf(QUEST, STEP))} À lire au carnet (C).`,
+    );
+    expect(half?.stories.map((s) => s.id)).toEqual(['honorine-confidence']);
+  });
+
+  it('image au noir: ni l’avis ni le délai de C ne s’écoulent (CV05)', async () => {
+    const sim = afterStory(content, []);
+    let dark = false;
+    const other = screen(installDom(), sim, 1, () => dark);
+    other.notice();
+    await vi.dynamicImportSettled();
+    other.emit([doneBy(0, QUEST, 'commande-jardin')]);
+    const shown = other.notice();
+    expect(shown).not.toBe('');
+    dark = true;
+    const before = noticeTime.ms;
+    for (let i = 0; i < 600; i++) other.ui.frame(0.1);
+    expect(noticeTime.ms).toBe(before);
+    dark = false;
+    expect(other.notice()).toBe(shown);
+    expect(other.notice(12)).toBe('');
+    expect(noticeTime.ms).toBeGreaterThan(before);
+  });
+
   it('un texte d’étape finie trop long perd le nom de la suite, jamais le fait (CQ08)', () => {
     const sim = afterStory(content, []);
     remember(contextOf(sim), 'entendu.aubrune.honorine-confidence.j0', 1, 0);
@@ -687,9 +789,9 @@ describe('ligne « Étape franchie »', () => {
       );
     const fact = 'La cuisine est refaite, et le pot-au-feu est chez Colette.';
     expect(read('C’est fait.')).toBe(
-      "Étape franchie par Ada dans « La minute d'écart » : C’est fait. À relire au carnet (C).",
+      "Étape franchie par Ada dans « La minute d'écart ». C’est fait. À lire au carnet (C).",
     );
-    expect(read(fact)).toBe(`${fact} À relire au carnet (C).`);
+    expect(read(fact)).toBe(`Étape franchie. ${fact} À lire au carnet (C).`);
   });
 
   it('don, pièce finie et décision: lus après le carnet; une simple avancée, non (CM03)', () => {
@@ -735,7 +837,7 @@ describe('ligne « Étape franchie »', () => {
     expect(guest.notice(0.5)).not.toContain('Étape franchie');
     remember(contextOf(sim), 'entendu.aubrune.honorine-confidence.j0', 1, 0);
     sim.world.progress.quests[QUEST]?.passed?.push(STEP);
-    expect(guest.notice()).toContain('À relire au carnet (C)');
+    expect(guest.notice()).toContain('À lire au carnet (C)');
   });
 
   it('lot pas encore là, ou en échec: la ligne attend, on réessaie, elle paraît une fois', async () => {

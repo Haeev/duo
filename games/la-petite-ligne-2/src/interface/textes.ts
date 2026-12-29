@@ -297,36 +297,28 @@ export const TEXTS = {
       plan: 'Nouveau plan : {nom}',
       piece: 'Nouvelle pièce dans ta garde-robe : {nom}',
     },
-    /** Étape franchie par l'autre joueur (`etape-franchie.ts`); `missed`: dans une conversation que celui-ci n'a pas entendue. */
+    /**
+     * Étape franchie par l'autre joueur (`etape-franchie.ts`): une annonce close par un point, le
+     * fait, puis où lire la conversation que celui-ci n'a pas entendue.
+     */
     step: {
       done: 'Étape franchie dans «\u00a0{suite}\u00a0».',
-      doneFact: 'Étape franchie\u00a0: {fait}',
-      doneFactBy: 'Étape franchie par {nom}\u00a0: {fait}',
-      /** L'étape sans texte à elle, franchie en parlant: la suite, puis qui a parlé à qui. */
-      doneSpoke: 'Étape franchie dans «\u00a0{suite}\u00a0»\u00a0: {fait}',
-      missed: 'Étape franchie dans «\u00a0{suite}\u00a0». À relire au carnet ({touche}).',
-      missedFact: 'À relire au carnet ({touche}), dans «\u00a0{suite}\u00a0»\u00a0: {fait}',
-      missedFactByIn:
-        'Étape franchie par {nom} dans «\u00a0{suite}\u00a0»\u00a0: {fait} À relire au carnet ({touche}).',
-      missedFactBy: 'Étape franchie par {nom}\u00a0: {fait} À relire au carnet ({touche}).',
-      /** Le même, quand le nom de la suite ne tient pas: la touche l'ouvre de toute façon. */
-      missedFactShort: '{fait} À relire au carnet ({touche}).',
-      /** Les deux l'ont faite ensemble: chacun la lit. */
+      doneBare: 'Étape franchie.',
+      doneBy: 'Étape franchie par {nom}.',
+      doneByIn: 'Étape franchie par {nom} dans «\u00a0{suite}\u00a0».',
+      /** Les deux l'ont faite ensemble, ou chacun sa part. */
       together: 'Étape franchie à deux dans «\u00a0{suite}\u00a0».',
-      togetherFact: 'Étape franchie à deux\u00a0: {fait}',
+      togetherBare: 'Étape franchie à deux.',
       /** Étape à conversation sans texte à elle: qui a parlé à qui. */
       spoke: '{nom} a parlé {habitant}.',
-      /** Plusieurs étapes en une ligne; `...Facts`: chacune a son texte, et tous tiennent. */
+      /** Plusieurs étapes en une ligne: leur nombre d'abord, le dernier pour un fait long. */
+      count: '{n} étapes franchies.',
+      countBy: '{n} étapes franchies par {nom}.',
+      countShort: '{n} étapes\u00a0:',
       several: '{n} étapes franchies dans {suites}.',
-      severalFacts: 'Étapes franchies\u00a0: {faits}',
-      /** Le texte de la dernière qui en a un, et le nombre des autres. */
-      lastFact: '{fait} Et {n} autres étapes franchies.',
-      lastFactOne: '{fait} Et une autre étape franchie.',
-      /** Le même, quand le fait est long et qu'il faut aussi dire où relire. */
-      lastFactShort: '{fait} Et {n} de plus.',
-      reread: ' À relire au carnet ({touche}).',
-      rereadIn: ' À relire au carnet ({touche})\u00a0: {suites}.',
-      severalMissed: '{n} étapes franchies. À relire au carnet ({touche})\u00a0: {suites}.',
+      /** Jamais « relire »: ce joueur n'a pas entendu la conversation. */
+      toRead: 'À lire au carnet ({touche}).',
+      toReadIn: 'À lire au carnet ({touche})\u00a0: {suites}.',
       /** Un titre de suite dans ces lignes, et ce qui suit les premiers s'il y en a d'autres. */
       title: '«\u00a0{suite}\u00a0»',
       others: ' et d’autres',
@@ -448,10 +440,10 @@ export const TEXTS = {
     missedOne: '1 conversation entendue sans toi',
     missed: '{n} conversations entendues sans toi',
     /** Marque d'une suite dans la liste (`{n}` récits). */
-    toRead: '{n} à relire',
-    /** Près du numéro de page: ce qui reste à relire ailleurs, sur une page ou plusieurs. */
-    toReadPage: '{page}, {n} à relire page {autre}',
-    toReadPages: '{page}, {n} à relire, d’abord page {autre}',
+    toRead: '{n} à lire',
+    /** Près du numéro de page: ce qui reste à lire ailleurs, sur une page ou plusieurs. */
+    toReadPage: '{page}, {n} à lire page {autre}',
+    toReadPages: '{page}, {n} à lire, d’abord page {autre}',
     heardBy: 'Entendu par {nom}',
     heardBoth: 'Entendu par vous deux',
     talk: 'Conversation',

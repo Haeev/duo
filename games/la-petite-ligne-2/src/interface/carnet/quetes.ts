@@ -583,7 +583,7 @@ export function createQuestsTab(
       for (const c of model.others) others.append(draw(c, false));
       left.push(others);
       if (model.pageCount > 1) {
-        // Ce qui reste à relire sur d'autres pages: combien, et la page la plus proche.
+        // Ce qui reste à lire sur d'autres pages: combien, et la page la plus proche.
         const pageOf = (id: string): number => questsModel(all, follow.get(), id).page;
         const elsewhere = all
           .map((l) => ({ n: toRead(l.id), page: l.kind === 'main' ? model.page : pageOf(l.id) }))
@@ -673,7 +673,7 @@ export function createQuestsTab(
         agenda(world).map((l) => l.sentence),
         follow.get(),
         selected,
-        // Les marques « à relire »: ce que chacun a entendu ou relu passe par la mémoire des faits.
+        // Les marques « à lire »: ce que chacun a entendu ou relu passe par la mémoire des faits.
         Object.keys(world.progress.memory).length,
       ]);
     },
