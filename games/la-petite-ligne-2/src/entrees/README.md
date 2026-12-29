@@ -16,3 +16,5 @@ Du clavier vers `StepInput` (déplacement tourné par la caméra, dans le repèr
 | Champ de saisie (note, prénom)                                       | au champ         | au champ                        | au champ                              |
 
 Pourquoi l'action est oubliée à une porte: elle visait la vue d'avant. Rejouée à la lumière, elle ferait ressortir par la porte d'en face, ou se recoucher. Un appui ne consomme et n'agit jamais par surprise. On est sans contrôle 0,30 à 0,33 s par porte (60 et 30 images par seconde), pour un fondu de 0,4 s; l'interface ne se ferme pas. Le filtre des champs de saisie est celui du SDK (`isTypingTarget`), le seul.
+
+La file du noir (`retenue-au-noir.ts`) garde l'ordre des touches. Une action n'en part que si l'on sait encore avec quel objet (une touche de la barre trop vieille l'emporte avec elle), sur la cible qu'elle visait, et jamais pour manger un plat en main qu'aucune bulle n'a proposé, sauf s'il vient d'être choisi à la barre. « Espace puis 2 » avec un outil: l'objet 2 attend la fin du coup. Essais: `tests/file-des-touches.test.ts`.
