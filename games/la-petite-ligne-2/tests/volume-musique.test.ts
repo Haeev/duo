@@ -37,6 +37,7 @@ const directorOn = ({ host }: FakeAudio): ReturnType<typeof createMusicDirector>
     table: loadMusicTable(),
     assetUrl: (file) => `/${file}`,
     random: fakeRandom,
+    sessionNow: () => 0,
     load: fakeLoad,
   });
 

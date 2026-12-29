@@ -41,6 +41,23 @@ function suivre(voie: VoieHaute): (readonly [number, number, number])[] {
   });
 }
 
+/**
+ * Le tablier, d'un bord à l'autre: chaque voie en porte la moitié, `demi` de part et d'autre de son
+ * axe, à l'altitude de l'axe. Un quai peut passer sous le bord sans passer sous le rail.
+ */
+function bords(
+  points: readonly (readonly [number, number, number])[],
+  demi: number,
+): (readonly [number, number, number])[] {
+  return points.flatMap(([x, y, z], i) => {
+    const a = points[Math.max(0, i - 1)] ?? [x, y, z];
+    const b = points[Math.min(points.length - 1, i + 1)] ?? [x, y, z];
+    const length = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    const [nx, ny] = [-(b[1] - a[1]) / length, (b[0] - a[0]) / length];
+    return [-1, -0.5, 0, 0.5, 1].map((k) => [x + nx * demi * k, y + ny * demi * k, z] as const);
+  });
+}
+
 /** Distance d'un point à une ligne brisée. */
 function ecart(pts: readonly (readonly [number, number])[], x: number, y: number): number {
   let best = Infinity;
@@ -94,7 +111,9 @@ export function mesurerVoiesHautes(src: PlanSource, regles: ReglesHauteurs): Mes
     const haut = quai.gabarit.hauteur;
     const sol = typeof haut === 'number' ? haut : 0;
     const dessus = suivies.flatMap(({ points }) =>
-      points.filter((p) => p[0] >= x && p[0] <= x + l && p[1] >= y && p[1] <= y + h),
+      bords(points, hautes.demi_largeur / 2).filter(
+        (p) => p[0] >= x && p[0] <= x + l && p[1] >= y && p[1] <= y + h,
+      ),
     );
     if (dessus.length > 0)
       out.push(

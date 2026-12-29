@@ -118,5 +118,6 @@ export interface Near {
 
 /** Ce que propose une bulle, sans prix ni numéro: deux machines y lisent la même chose. */
 export function offerKey(aim: Pick<Aim, 'verb' | 'key'>): string {
-  return aim.key ?? aim.verb;
+  // Coupée à ce que le message admet (`LabelSchema`): les deux machines coupent au même endroit.
+  return (aim.key ?? aim.verb).slice(0, 40);
 }

@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { loadContent, type Content } from '../src/donnees/charger';
 import { SLICE_SCHEMAS } from '../src/reseau/canaux';
 import { fastMessage, sliceMessage } from '../src/reseau/tranches';
+import { farewellText } from '../src/interface/histoire/manquee';
 import { seatedTogether } from '../src/simulation/besoins/repas';
 import { createPlaceState, createWorld } from '../src/simulation/noyau/monde';
 import { contextOf } from './aides-l3';
@@ -49,6 +50,7 @@ describe('gabarits', () => {
         'client-type',
         'commande',
         'commerce',
+        'commerce-sans-vendeur',
         'course',
         'culture',
         'demande',
@@ -169,6 +171,35 @@ describe('gabarits', () => {
       talkingWith: null,
     });
     expect(fastMessage(world, content, -1).villagers).toHaveLength(3);
+  });
+
+  it('habitant: des congés à variantes s’écrivent dans sa fiche, et leurs conditions sont contrôlées', () => {
+    const night = [{ type: 'time_is', from: 1200, to: 360 }];
+    const withFarewell = (farewell: unknown): Content =>
+      withNew('habitant', 'facteur', 'essai-gare', (value) => {
+        Object.assign(value.life as Json, { farewell });
+      });
+    const content = withFarewell([
+      { says: 'La tournée continue.' },
+      { says: 'Bonne nuit.', when: night },
+    ]);
+    const world = createWorld(content, SEED, MEMBERS);
+    const read = (minutes: number, turn: number): string => {
+      world.minutes = minutes;
+      return farewellText(content, 'essai-gare', 'facteur', 'train', world, turn);
+    };
+    expect([0, 1, 2].map((turn) => read(600, turn))).toEqual(
+      Array(3).fill(expect.stringMatching(/La tournée continue/)),
+    );
+    expect([read(1300, 0), read(1300, 1)]).toEqual([
+      expect.stringMatching(/La tournée continue/),
+      expect.stringMatching(/Bonne nuit/),
+    ]);
+    // Une condition qui ne cite rien de connu est refusée, ligne nommée.
+    const lost = [{ type: 'event_is', events: ['fete-inconnue'], when: 'on' }];
+    expect(() => withFarewell([{ says: 'À demain.', when: lost }])).toThrow(
+      /facteur\.json, life, farewell 0, when.*fete-inconnue/,
+    );
   });
 
   it('dialogue: un dialogue ajouté par un seul fichier est rattaché à son habitant et passe le validateur', () => {

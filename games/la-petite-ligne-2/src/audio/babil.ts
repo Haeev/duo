@@ -27,10 +27,10 @@ export class Babbler {
     private readonly random: Rng,
   ) {}
 
-  voiceOf(id: string): VoiceDef {
-    return (
-      this.table.voices[id] ?? this.table.voices[this.table.fallback] ?? firstVoice(this.table)
-    );
+  /** La voix de ce nom, sinon celle de repli, sinon la première; `null`: la table n'en a aucune. */
+  voiceOf(id: string): VoiceDef | null {
+    const { voices, fallback } = this.table;
+    return voices[id] ?? voices[fallback] ?? Object.values(voices)[0] ?? null;
   }
 
   /**
@@ -40,6 +40,7 @@ export class Babbler {
   syllable(speaker: string, voiceId: string, char: string, nowMs: number): Syllable | null {
     if (char.trim() === '') return null;
     const voice = this.voiceOf(voiceId);
+    if (voice === null) return null;
     const last = this.lastAt.get(speaker);
     if (last !== undefined && nowMs - last < voice.minGapMs) return null;
     this.lastAt.set(speaker, nowMs);
@@ -80,10 +81,4 @@ export class Babbler {
   reset(): void {
     this.lastAt.clear();
   }
-}
-
-function firstVoice(table: VoiceTable): VoiceDef {
-  const first = Object.values(table.voices)[0];
-  if (first === undefined) throw new Error('voix.json: aucune voix');
-  return first;
 }

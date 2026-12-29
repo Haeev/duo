@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "depot-de-pain",
+  "name": "Dépôt de pain d'Eustache",
+  "unattended": {
+    "label": "Tronc d'Eustache",
+    "thanks": "Merci. Pense aux pigeons de la place.",
+    "noMoney": "Il en manque. Le pain se garde, le crédit non."
+  },
+  "hours": {
+    "from": 390,
+    "to": 1140
+  },
+  "sells": [
+    {
+      "item": "pain",
+      "price": 140,
+      "dailyStock": 4
+    }
+  ],
+  "buys": []
+}

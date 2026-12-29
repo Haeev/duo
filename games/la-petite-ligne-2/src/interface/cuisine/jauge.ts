@@ -76,5 +76,5 @@ export function gaugeHtml(game: Minigame, keyLabel: (code: string) => string): s
   ).join('');
   return `<div class="lpl-cook-gauge${v.leadIn ? ' lead' : ''}">${inner}</div>
     <div class="lpl-cook-dots">${dots}</div>
-    <div class="lpl-cook-keys">${keys}<span>${COOK_TEXTS.hints[v.kind] ?? ''}</span></div>${mark}`;
+    <div class="lpl-cook-keys">${keys}<span>${v.dropped ? COOK_TEXTS.dropped : (COOK_TEXTS.hints[v.kind] ?? '')}</span></div>${mark}`;
 }

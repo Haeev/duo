@@ -152,7 +152,7 @@ def don(e, t: Teintes):
         _cuve(s, t, 0.34, 0.12, 0.17, 8, "metal", t.un("zinc_seau"), (0.27,))
         if garnie:
             colonne(s, 0.0, 0.0, 0.34, 0.52, 0.09, 6, "feuillage", t.un("tige"), r1=0.19)
-            tons = t.tons("fleur_coupee")
+            tons = t.tons(e.get("fleurs", "fleur_coupee"))
             for k in range(8):
                 a = k * math.tau / 7
                 r, y = (0.0, 0.6) if k == 7 else (0.155, 0.5 + 0.05 * (k % 2))
@@ -198,7 +198,7 @@ def don(e, t: Teintes):
             # Le paquet ficelé, promis au marchand de marrons: il ne se prend pas.
             boite(s, 0.385, 0.415, 0.59, 0.688, -0.198, 0.198, "etoffe", encre, tremble=0.0, sans="y- x- x+")
             boite(s, 0.242, 0.558, 0.59, 0.688, -0.015, 0.015, "etoffe", encre, tremble=0.0, sans="y- z- z+")
-    return s, ({"states": {"bare": e["id"] + "-bare"}} if garnie else {"stateOf": {"model": e["id"].removesuffix("-bare"), "state": "bare"}})
+    return s, ({"states": {"bare": e.get("vide", e["id"] + "-bare")}} if garnie else {"stateOf": {"model": e["id"].removesuffix("-bare"), "state": "bare"}})
 
 
 SORTES = {"don": don, "treuil": treuil, "lanterne-rouge": lanterne_rouge, "boite-a-livres": boite_a_livres}

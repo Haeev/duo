@@ -2,6 +2,7 @@
 // Quand la fenêtre n'a plus le clavier, `keyup` part ailleurs: la canne tirait seule, le plat
 // brûlait, la note de l'accordage dépassait le diapason.
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { gaugeHtml } from '../src/interface/cuisine/jauge';
 import { createKeyRelay } from '../src/interface/a-la-demande';
 import { screenLot } from '../src/interface/ecrans-tardifs';
 import { createServiceScreen } from '../src/interface/service/index';
@@ -13,7 +14,14 @@ import { serviceOf } from '../src/simulation/service/lecture';
 import { dishGesture } from '../src/simulation/service/plats';
 import { gameContent, newSim } from './aides';
 import { installDom, type FakeElement } from './aides-dom';
-import { heldLot, Keys, kitchen, machine, type Machine } from './aides-ecrans-tardifs';
+import {
+  heldLot,
+  Keys,
+  kitchen,
+  kitchenContent,
+  machine,
+  type Machine,
+} from './aides-ecrans-tardifs';
 import { openHautefonte } from './aides-hautefonte';
 import { act, contentWith, wait } from './aides-l3';
 import { brasserieAt, takeAprons } from './aides-midi';
@@ -24,8 +32,14 @@ afterEach(() => {
 });
 
 const paused = { type: 'session_paused' } as unknown as GameEvent;
-/** Les deux façons de perdre le clavier. */
+/** Ctrl+N: le carnet de séance de Duo prend le clavier dans la même page, sans `blur`. */
+const notebook = (): Event =>
+  Object.defineProperty(new Event('focusin'), 'target', {
+    value: document.createElement('textarea'),
+  });
+/** Les façons de perdre le clavier. */
 const LOSSES = {
+  'carnet de séance': (m: Machine) => m.keys.dispatchEvent(notebook()),
   'fenêtre quittée': (m: Machine) => m.keys.dispatchEvent(new Event('blur')),
   pause: (m: Machine) => {
     m.emit(paused);
@@ -59,6 +73,53 @@ describe('gestes tenus: cuire', () => {
     expect(game.view().done, 'une vraie cuisson compte').toBe(1);
   });
 
+  it('FA04: un feu déjà raté reste raté; dans les temps, il se reprend sans rien perdre', () => {
+    const game = heating();
+    const { zone } = game.view();
+    while (game.view().gauge <= (zone?.to ?? 1)) game.update(0.02);
+    game.drop();
+    expect(game.view(), 'trop tard: noté comme lâché là').toMatchObject({ done: 1, lastMark: 1 });
+    expect(game.view().holding).toBe(false);
+    expect(game.view().zone, 'une autre zone à viser').not.toEqual(zone);
+  });
+
+  it('FA03: la touche encore tenue ne compte plus, et l’écran dit de rappuyer', () => {
+    installDom();
+    const game = heating();
+    expect(gaugeHtml(game, (code) => code)).toContain('relâche dans l’or');
+    game.drop();
+    game.update(0.1);
+    expect(gaugeHtml(game, (code) => code)).toContain('feu lâché: rappuie');
+    game.key('Space', true);
+    expect(gaugeHtml(game, (code) => code)).toContain('relâche dans l’or');
+  });
+
+  it('FA02: fenêtre quittée longtemps, aucun geste n’est noté; au retour, la partie reprend', () => {
+    const page = installDom();
+    const recipe = 'croque-du-terminus';
+    const m = machine(newSim(kitchenContent), 0, screenLot);
+    m.frames(2);
+    m.emit(kitchen(0));
+    m.emit({
+      ...{ type: 'cook_started', player: 0, target: 'cuisiniere-1' },
+      ...{ recipe, part: 0, seed: 3 },
+    } as unknown as GameEvent);
+    m.frames(90);
+    const marks = (seconds: number): number => {
+      let seen = 0;
+      for (let i = 0; i < seconds * 30; i++) {
+        m.frames();
+        if (m.root.querySelector('.lpl-cook-mark') !== null) seen += 1;
+      }
+      return seen;
+    };
+    page.focus(false);
+    m.keys.dispatchEvent(new Event('blur'));
+    expect(marks(12)).toBe(0);
+    page.focus(true);
+    expect(marks(6), 'de retour, la patience compte de nouveau').toBeGreaterThan(0);
+  });
+
   it.each(losses)('à la cuisine, %s: le plat ne brûle pas', (_, lose) => {
     installDom();
     const recipe = 'croque-du-terminus';
@@ -90,58 +151,68 @@ describe('gestes tenus: cuire', () => {
 });
 
 describe('gestes tenus: le service', () => {
-  it.each(['fenêtre quittée', 'pause'])('en cuisine, %s: le plat ne brûle pas', async (how) => {
-    installDom();
-    const content = await openHautefonte();
-    const sim = brasserieAt(content, 720, { seed: 7, wins: 0 });
-    takeAprons(sim, 1);
-    const state = serviceOf(sim)?.state;
-    const dish = Object.values(content.recipes).find(
-      (r) => r.service !== undefined && dishGesture(r).kind === 'heat',
-    );
-    if (state === undefined || dish === undefined) throw new Error('service ou plat absent');
-    Object.assign(state, {
-      tickets: [
-        {
-          ...{ id: 1, client: 1, dish: dish.id, plain: false, state: 'gesture', station: 'feu' },
-          ...{ grade: 0, garnished: false, until: 0, orphan: false, changed: false, rushed: false },
+  it.each(['fenêtre quittée', 'carnet de séance', 'pause'])(
+    'en cuisine, %s: le plat ne brûle pas',
+    async (how) => {
+      installDom();
+      const content = await openHautefonte();
+      const sim = brasserieAt(content, 720, { seed: 7, wins: 0 });
+      takeAprons(sim, 1);
+      const state = serviceOf(sim)?.state;
+      const dish = Object.values(content.recipes).find(
+        (r) => r.service !== undefined && dishGesture(r).kind === 'heat',
+      );
+      if (state === undefined || dish === undefined) throw new Error('service ou plat absent');
+      Object.assign(state, {
+        tickets: [
+          {
+            ...{ id: 1, client: 1, dish: dish.id, plain: false, state: 'gesture', station: 'feu' },
+            ...{
+              grade: 0,
+              garnished: false,
+              until: 0,
+              orphan: false,
+              changed: false,
+              rushed: false,
+            },
+          },
+        ],
+      });
+      Object.assign(state.work, {
+        0: {
+          ...{ kind: 'gesture', target: 'feu', ticket: 1, seed: 5 },
+          ...{ since: sim.world.tick, until: sim.world.tick + 9999 },
         },
-      ],
-    });
-    Object.assign(state.work, {
-      0: {
-        ...{ kind: 'gesture', target: 'feu', ticket: 1, seed: 5 },
-        ...{ since: sim.world.tick, until: sim.world.tick + 9999 },
-      },
-    });
-    const layer = document.createElement('div');
-    const keys = new Keys();
-    const sent: Intent[] = [];
-    const screen = createServiceScreen({
-      ...{ layer, content, keyTarget: keys, keyLabel: (code: string) => code },
-      world: () => sim.world,
-      local: () => 0,
-      send: (intent) => sent.push(intent),
-    });
-    const frames = (n: number): void => {
-      for (let i = 0; i < n; i++) screen.frame(1000 / 30);
-    };
-    const marked = (): boolean =>
-      (layer as unknown as FakeElement).querySelector('.lpl-cook-mark') !== null;
-    frames(1);
-    expect(screen.isOpen(), 'le geste est à l’écran').toBe(true);
-    frames(60);
-    keys.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space' }));
-    frames(4);
-    if (how === 'pause') screen.onEvent(paused);
-    else keys.dispatchEvent(new Event('blur'));
-    for (let i = 0; i < 75; i++) {
+      });
+      const layer = document.createElement('div');
+      const keys = new Keys();
+      const sent: Intent[] = [];
+      const screen = createServiceScreen({
+        ...{ layer, content, keyTarget: keys, keyLabel: (code: string) => code },
+        world: () => sim.world,
+        local: () => 0,
+        send: (intent) => sent.push(intent),
+      });
+      const frames = (n: number): void => {
+        for (let i = 0; i < n; i++) screen.frame(1000 / 30);
+      };
+      const marked = (): boolean =>
+        (layer as unknown as FakeElement).querySelector('.lpl-cook-mark') !== null;
       frames(1);
-      expect(marked(), 'ni note, ni brûlé').toBe(false);
-    }
-    screen.dispose();
-    expect(keys.listening, 'aucun écouteur laissé').toBe(0);
-  });
+      expect(screen.isOpen(), 'le geste est à l’écran').toBe(true);
+      frames(60);
+      keys.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space' }));
+      frames(4);
+      if (how === 'pause') screen.onEvent(paused);
+      else keys.dispatchEvent(how === 'fenêtre quittée' ? new Event('blur') : notebook());
+      for (let i = 0; i < 75; i++) {
+        frames(1);
+        expect(marked(), 'ni note, ni brûlé').toBe(false);
+      }
+      screen.dispose();
+      expect(keys.listening, 'aucun écouteur laissé').toBe(0);
+    },
+  );
 });
 
 describe('gestes tenus: le diapason', () => {

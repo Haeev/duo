@@ -77,4 +77,12 @@ describe('changer-type', () => {
     expect(refus('a=armoire')).toMatch(/emprises différentes/);
     expect(refus('a=inconnue')).toMatch(/fiche inconnue/);
   });
+
+  it('prévient quand le type retiré annonçait une vitrine', () => {
+    const dir = path.join(racine, 'src', 'rendu', 'lieu', 'devantures');
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(path.join(dir, 'cafe.json'), JSON.stringify({ indices: ['armoire+chaise'] }));
+    expect(lancer('a=horloge')).toMatch(/« chaise » annonce une vitrine/);
+    expect(lancer('c5-horloge=pendule')).not.toMatch(/annonce une vitrine/);
+  });
 });

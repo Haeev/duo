@@ -1,6 +1,6 @@
 /** Événements des dialogues (lot L3). */
 import * as v from 'valibot';
-import { IdSchema, PlayerIndexSchema } from '../../donnees/schemas/communs';
+import { IdSchema, IntSchema, PlayerIndexSchema } from '../../donnees/schemas/communs';
 
 export const DIALOGUE_EVENTS = [
   v.strictObject({
@@ -19,6 +19,8 @@ export const DIALOGUE_EVENTS = [
     player: PlayerIndexSchema,
     villager: IdSchema,
     farewell: v.exactOptional(v.picklist(['train', 'foot'])),
+    /** Combien de fois il est déjà parti: la variante du congé tourne d'un départ à l'autre. */
+    turn: v.exactOptional(v.pipe(IntSchema, v.minValue(0))),
   }),
   /**
    * Une page s'affiche (réplique ou choix): le babil de `speaker` part chez les deux joueurs, le

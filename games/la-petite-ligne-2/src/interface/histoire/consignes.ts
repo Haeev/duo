@@ -15,7 +15,7 @@ import type { ProjectToScreen } from '../hud';
 import { fill } from '../textes';
 import type { SceneCardModel, RowState, SceneRowModel } from './modele';
 import { answers, shownProgress, shownState } from './echo';
-import { farewellText, missedText } from './manquee';
+import { farewellText, lateFarewellText, missedText, pausedCall } from './manquee';
 import { HISTOIRE_SETTINGS } from './reglages';
 import { HISTOIRE_TEXTS } from './textes';
 
@@ -23,7 +23,8 @@ const T = HISTOIRE_TEXTS.scene;
 
 export interface SceneOverlay {
   frame(world: ReadonlyWorld, me: PlayerIndex, now: number): void;
-  onEvent(event: GameEvent, me: PlayerIndex, now: number): void;
+  /** `replayed`: un congé relu après coup, l'écran qui le cachait refermé. */
+  onEvent(event: GameEvent, me: PlayerIndex, now: number, replayed?: boolean): void;
   /** Une consigne à geste est affichée: la touche d'action sert à la scène, pas à la bulle d'action. */
   active(): boolean;
   dispose(): void;
@@ -105,6 +106,8 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
   let successUntil = 0;
   let messageUntil = 0;
   let missedUntil = 0;
+  /** Les scènes rangées dont le dernier appel est déjà lu. */
+  const called = new Set<string>();
   const doneBy = new Set<PlayerIndex>();
   let visible = false;
 
@@ -293,6 +296,15 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
     frame(world, me, now) {
       latest = { world, me, now };
       if (!missed.hidden && now >= missedUntil) missed.hidden = true;
+      // Un écran ouvert le cacherait: il attend sa fermeture.
+      const call = busy() ? null : pausedCall(options.content, world, me, called);
+      if (call !== null) {
+        called.add(call.scene);
+        setText(missed, call.text);
+        missed.hidden = false;
+        missedUntil = now + HISTOIRE_SETTINGS.missedMs;
+      }
+      if (!world.common.story?.paused) called.clear();
       model = read(world, me);
       const holding = model === null && frozen !== null && now < successUntil;
       if (model === null && !holding) {
@@ -342,18 +354,21 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
       update(shown, now, model === null);
       placePin(shown, model === null);
     },
-    onEvent(event, me, now) {
+    onEvent(event, me, now, replayed = false) {
       const world = latest?.world;
       if (event.type === 'talk_ended' && event.farewell !== undefined && event.player === me) {
         setText(
           missed,
-          farewellText(
-            options.content,
-            world?.common.place ?? '',
-            event.villager,
-            event.farewell,
-            world ?? null,
-          ),
+          replayed && world !== undefined
+            ? lateFarewellText(options.content, world, { ...event, farewell: event.farewell })
+            : farewellText(
+                options.content,
+                world?.common.place ?? '',
+                event.villager,
+                event.farewell,
+                world ?? null,
+                event.turn,
+              ),
         );
         missed.hidden = missed.textContent === '';
         missedUntil = now + HISTOIRE_SETTINGS.farewellMs;
