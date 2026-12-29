@@ -40,6 +40,8 @@ export const ShopSellSchema = v.strictObject({
   dailyStock: v.nullable(v.pipe(IntSchema, v.minValue(1), v.maxValue(999))),
   /** Jours entre deux réassorts (1: chaque matin). Absent: 1. */
   restockDays: v.exactOptional(v.pipe(IntSchema, v.minValue(1), v.maxValue(28))),
+  /** Part de chaque joueur dans un réassort: l'autre a toujours la sienne. Absente: pas de part. */
+  perPlayer: v.exactOptional(v.pipe(IntSchema, v.minValue(1), v.maxValue(99))),
   /** L'article n'apparaît qu'une fois la condition vraie pour ce joueur (fait d'histoire, amitié). */
   unlock: v.exactOptional(ConditionSchema),
   payment: v.exactOptional(v.picklist(PAYMENTS)),
@@ -114,11 +116,19 @@ export const ShopSchema = v.strictObject({
   keeper: v.optional(v.union([IdSchema, v.literal('')]), ''),
   /**
    * Commerce sans vendeur (une table, un prix, un tronc): ni portrait, ni « Parler », ni amitié, ni
-   * rachat. `label`: la plaque à la place du nom; `thanks`, `noMoney`: ce que dit l'écriteau après
-   * un achat, et quand l'argent manque. Exactement l'un des deux: `keeper` ou `unattended`.
+   * rachat. `label`: la plaque à la place du nom; `principle`: une ligne qui dit comment on paie;
+   * `thanks`, `noMoney`: ce que dit l'écriteau après un achat, et quand l'argent manque. `pages`: ce
+   * qu'on lit une fois l'achat fait, une page par jour, à tour de rôle (la une du journal).
+   * Exactement l'un des deux: `keeper` ou `unattended`.
    */
   unattended: v.exactOptional(
-    v.strictObject({ label: LabelSchema, thanks: TextSchema, noMoney: TextSchema }),
+    v.strictObject({
+      label: LabelSchema,
+      principle: TextSchema,
+      thanks: TextSchema,
+      noMoney: TextSchema,
+      pages: v.exactOptional(v.pipe(v.array(TextSchema), v.minLength(2), v.maxLength(14))),
+    }),
   ),
   /** Picto du métier sur la plaque du commerçant (sprite de l'interface); absent: une échoppe. */
   icon: v.exactOptional(IdSchema),

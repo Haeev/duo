@@ -5,7 +5,8 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { loadMusicTable } from '../src/audio/musique/table';
 import type { WorldState } from '../src/etat/monde';
-import { HostCalm, isCalm, type Calm } from '../src/simulation/ambiance/index';
+import { isCalm, type Calm } from '../src/audio/musique/calme';
+import { CALM_AHEAD, HostCalm } from '../src/simulation/ambiance/index';
 import { gameContent, newSim } from './aides';
 
 const content = gameContent();
@@ -68,6 +69,66 @@ describe('silences annoncés par l’hôte', () => {
     },
   );
 
+  it('annonce déjà prête dans les cinq premières secondes d’un lieu', () => {
+    for (const seed of SEEDS) {
+      const [first] = announced(seed, 3, 15 * 60, 1);
+      expect(first).toHaveLength(CALM_AHEAD);
+    }
+  });
+
+  it('dans le train, l’annonce est vide; elle vient en descendant', () => {
+    const world = aubrune(3, 15 * 60);
+    const host = new HostCalm(table, content, 3);
+    world.common.phase = 'travel';
+    for (let t = 0; t < 40; t += DT) expect(host.look(world, SESSION + t)).toEqual([]);
+    world.common.phase = 'arrival';
+    const calm = host.look(world, SESSION + 40);
+    expect(calm).toHaveLength(CALM_AHEAD);
+    const { arrivalHoldSeconds, arrivalPlaySeconds } = table.timing;
+    expect(calm[0]?.[0]).toBeGreaterThanOrEqual(
+      SESSION + 40 + arrivalHoldSeconds + arrivalPlaySeconds,
+    );
+  });
+
+  it('après une pause, les silences passés comptent: pas de second silence à 21 h', () => {
+    let seen = 0;
+    for (const seed of SEEDS)
+      for (const pause of [200, 330, 610]) {
+        const world = aubrune(3, 20 * 60 + 58);
+        const host = new HostCalm(table, content, seed);
+        const T0 = SESSION + seed * 41;
+        // Le duo joue depuis 19 h, s'arrête à 20 h 58, reprend, et passe 21 h.
+        let t = 0;
+        for (; t < 246; t += DT) {
+          world.minutes = 19 * 60 + (t * 60) / secondsPerHour;
+          host.look(world, T0 + t);
+        }
+        const held = host.look(world, T0 + t);
+        const back = t + pause;
+        const past = held.filter(([, to]) => to <= T0 + back).at(-1)?.[1];
+        for (t = back; t < back + 20; t += DT) {
+          world.minutes = 19 * 60 + ((246 + t - back) * 60) / secondsPerHour;
+          const calm = host.look(world, T0 + t);
+          const next = calm.find(([from]) => from >= T0 + back);
+          if (past === undefined || next === undefined || isCalm(held, T0 + back)) continue;
+          seen += 1;
+          const [low] = table.pacings.rare?.playSeconds ?? [0];
+          expect(
+            next[0] - past,
+            `graine ${String(seed)}, pause ${String(pause)}`,
+          ).toBeGreaterThanOrEqual(low - 1);
+        }
+      }
+    expect(seen).toBeGreaterThan(100);
+  });
+
+  it('rien n’a changé: la même annonce, sans réveiller la tranche', () => {
+    const world = aubrune(3, 15 * 60);
+    const host = new HostCalm(table, content, 3);
+    const first = host.look(world, SESSION);
+    for (let t = 0; t < 60; t += DT) expect(host.look(world, SESSION + t)).toBe(first);
+  });
+
   it.each(DAYS)('%s: chaque silence tient ses bornes, à la seconde près', (_name, day, from) => {
     const low = Math.min(
       ...Object.values(table.pacings).map((p) => p?.quietSeconds[0] ?? Infinity),
@@ -83,24 +144,30 @@ describe('silences annoncés par l’hôte', () => {
     expect(long).toBeGreaterThan(SEEDS.length);
   });
 
-  it('en pause, l’hôte ne fait plus un pas: l’annonce tient quinze minutes (IL01)', () => {
-    for (const seed of SEEDS) {
-      const stopped = 400;
-      const all = announced(seed, 3, 14 * 60, stopped + 900, stopped);
-      const held = all[stopped / DT] ?? [];
-      let silent = 0;
-      for (let t = stopped; t < stopped + 900; t += DT) {
-        const time = SESSION + seed * 17 + t;
-        const calm = isCalm(held, time);
-        if (calm) silent += DT;
-        // Les mêmes silences que si l'hôte avait continué, l'heure du jeu arrêtée.
-        expect(calm, `graine ${String(seed)}, ${String(t)} s`).toBe(
-          isCalm(all[t / DT] ?? [], time),
-        );
+  it.each([
+    ['l’après-midi', 14 * 60],
+    ['la nuit, au rythme le plus serré', 22 * 60],
+  ])(
+    'en pause %s, l’hôte ne fait plus un pas: l’annonce tient quinze minutes (IL01)',
+    (_name, from) => {
+      for (const seed of SEEDS) {
+        const stopped = 400;
+        const all = announced(seed, 3, from, stopped + 900, stopped);
+        const held = all[stopped / DT] ?? [];
+        let silent = 0;
+        for (let t = stopped; t < stopped + 900; t += DT) {
+          const time = SESSION + seed * 17 + t;
+          const calm = isCalm(held, time);
+          if (calm) silent += DT;
+          // Les mêmes silences que si l'hôte avait continué, l'heure du jeu arrêtée.
+          expect(calm, `graine ${String(seed)}, ${String(t)} s`).toBe(
+            isCalm(all[t / DT] ?? [], time),
+          );
+        }
+        expect(silent).toBeGreaterThan(100);
       }
-      expect(silent).toBeGreaterThan(100);
-    }
-  });
+    },
+  );
 
   it('les 60 premières secondes de musique sont garanties', () => {
     const { arrivalHoldSeconds, arrivalPlaySeconds } = table.timing;
@@ -128,13 +195,16 @@ describe('ce que la simulation importe du son', () => {
   function closure(start: string): { files: readonly string[]; packages: readonly string[] } {
     const seen = new Set([start]);
     const packages = new Set<string>();
-    for (const file of seen)
-      for (const [, names = '', target = ''] of strip(readFileSync(file, 'utf8')).matchAll(
-        IMPORT,
-      )) {
+    for (const file of seen) {
+      const code = strip(readFileSync(file, 'utf8'));
+      const targets = [...code.matchAll(IMPORT)].flatMap(([, names = '', target = '']) => {
         const listed = /^\{([\s\S]*)\}\s*$/.exec(names.trim())?.[1]?.split(',') ?? [];
         const kept = listed.map((name) => name.trim()).filter(Boolean);
-        if (kept.length > 0 && kept.every((name) => name.startsWith('type '))) continue;
+        return kept.length > 0 && kept.every((name) => name.startsWith('type ')) ? [] : [target];
+      });
+      // Un moteur de lieu arrive avec lui (ADR 0031): on le suit aussi.
+      targets.push(...[...code.matchAll(/\bimport\(\s*['"]([^'"]+)['"]/g)].map(([, t = '']) => t));
+      for (const target of targets) {
         if (!target.startsWith('.')) {
           packages.add(target);
           continue;
@@ -146,9 +216,10 @@ describe('ce que la simulation importe du son', () => {
         if (found === undefined) throw new Error(`${file}: import introuvable « ${target} »`);
         if (found.endsWith('.ts')) seen.add(found);
       }
+    }
     return { files: [...seen].map((file) => path.relative(SRC, file)), packages: [...packages] };
   }
-  const { files, packages } = closure(path.join(SRC, 'simulation/ambiance/index.ts'));
+  const { files, packages } = closure(path.join(SRC, 'simulation/noyau/systemes.ts'));
 
   it('suit bien les imports jusqu’à la logique de la musique', () => {
     expect(files).toEqual(
@@ -157,9 +228,17 @@ describe('ce que la simulation importe du son', () => {
   });
 
   it('ni moteur audio, ni rendu, ni interface', () => {
-    const PURE = ['calme', 'choix', 'contexte', 'rythme', 'schemas'];
+    // La table se lit chez l'hôte comme chez la régie: sa réparation et ses contrôles suivent.
+    const PURE = [
+      'reparation',
+      ...['calme', 'choix', 'contenu', 'contexte', 'lancement', 'rythme', 'schemas'].map(
+        (name) => `musique/${name}`,
+      ),
+      'musique/table',
+      'musique/timbres',
+    ];
     const sound = files.filter((file) => file.startsWith('audio/'));
-    expect(sound.filter((f) => !PURE.some((name) => f === `audio/musique/${name}.ts`))).toEqual([]);
+    expect(sound.filter((f) => !PURE.some((name) => f === `audio/${name}.ts`))).toEqual([]);
     expect(files.filter((f) => /^(?:rendu|interface|entrees|plateforme)\//.test(f))).toEqual([]);
   });
 
@@ -167,12 +246,48 @@ describe('ce que la simulation importe du son', () => {
     expect([...packages].sort()).toEqual(['@duo/sdk/sim', 'valibot']);
   });
 
+  /** Ce que le contrôle prendrait pour le navigateur, fichier par fichier, au mot et au nombre près. */
+  const EXCEPTIONS: Readonly<
+    Record<string, { readonly text: string; readonly times: number; readonly why: string }>
+  > = {
+    'simulation/tramway/porte.ts': {
+      text: "import('./moteur')",
+      times: 1,
+      why: 'le moteur du tram arrive avec son lieu (ADR 0031)',
+    },
+    'simulation/foule/porte.ts': {
+      text: "import('./moteur')",
+      times: 1,
+      why: 'celui de la foule aussi',
+    },
+    'simulation/service/index.ts': {
+      text: "import('./moteur')",
+      times: 1,
+      why: 'celui du service de restaurant aussi',
+    },
+    'simulation/tramway/paroles.ts': {
+      text: 'window.',
+      times: 3,
+      why: 'une variable locale: la part du trajet où une réplique se dit',
+    },
+  };
+
+  it('chaque exception vise un fichier vraiment atteint', () => {
+    for (const file of Object.keys(EXCEPTIONS)) expect(files).toContain(file);
+  });
+
   it('aucun fichier atteint, simulation comprise, ne touche au navigateur ni n’importe à la volée', () => {
     expect(files.length).toBeGreaterThan(15);
     for (const file of files) {
-      const code = codeOf(file);
+      const allowed = EXCEPTIONS[file];
+      let code = codeOf(file);
+      if (allowed !== undefined) {
+        // Une exception qui ne sert plus se retire: elle cacherait la prochaine.
+        expect(code.split(allowed.text).length - 1, file).toBe(allowed.times);
+        code = code.replaceAll(allowed.text, '');
+      }
       expect(code, file).not.toMatch(
-        /\b(?:AudioContext|OfflineAudioContext|AudioNode|AudioBuffer|HTMLElement|localStorage|requestAnimationFrame|setTimeout|setInterval)\b|\b(?:document|window|navigator|performance|Math\.random|Date)\s*[.(]|\bfetch\(|\bimport\s*\(|\bimport\.meta\b/,
+        /\b(?:AudioContext|OfflineAudioContext|AudioNode|AudioBuffer|HTMLElement|localStorage|requestAnimationFrame|setTimeout|setInterval)\b|\b(?:document|navigator|window|performance|Math\.random|Date)\s*[.(]|\bfetch\(|\bimport\s*\(|\bimport\.meta\b/,
       );
       // À la racine d'un fichier: des déclarations, jamais un appel lancé pour son effet.
       expect(code, file).not.toMatch(/^(?:[a-zA-Z_$][\w$.]*\(|new |await |void )/m);

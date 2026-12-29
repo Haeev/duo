@@ -5,6 +5,8 @@
 import type { ExchangeRefusal } from '../simulation/dialogues/echanges';
 export const TEXTS = {
   clock: {
+    /** Pour un lecteur d'écran, quand l'argent change. */
+    purse: '{gain}. Bourse\u00a0: {montant}',
     day: 'Jour {n}',
     sleep: 'Tu peux dormir',
     label: 'Jour {n}, {heure}. Bourse : {montant}.',
@@ -192,7 +194,7 @@ export const TEXTS = {
     'store-full': 'Plus de place',
     'story-item': 'Objet d’histoire, gardé',
     'quest-meal': 'L’histoire en a besoin',
-    'too-dirty': 'Lave-toi d’abord',
+    'too-dirty': 'Lave-toi d’abord, à la pompe ou chez toi',
     'too-far': 'Trop loin',
     'train-due': 'Un train arrive',
     'tram-drop': 'Rien ne se pose dans la rame',
@@ -276,7 +278,8 @@ export const TEXTS = {
     /** Décision à deux (`decision_changed`): l'autre a choisi, deux avis, décision prise. */
     decision: {
       waiting: '{nom} a dit son choix : à toi de dire le tien',
-      split: '«\u00a0{decision}\u00a0»\u00a0: deux avis différents. Parlez-en, puis redites-le',
+      split:
+        '«\u00a0{decision}\u00a0»\u00a0: deux avis différents. Parlez-en\u00a0: l’un de vous peut changer le sien.',
       agreed: '«\u00a0{decision}\u00a0»\u00a0: c’est décidé, à deux',
     },
     /**
@@ -289,8 +292,15 @@ export const TEXTS = {
       theirs: '{nom} a choisi « {choix} ». À toi : dis ton choix à {habitant}.',
       mine: 'Tu as choisi « {choix} ». {nom} n’a pas encore dit le sien à {habitant}.',
       split:
-        'Toi : « {mien} ». {nom} : « {sien} ». Parlez-en, puis redites le même choix à {habitant}. Vous pouvez encore changer d’avis.',
+        'Toi : « {mien} ». {nom} : « {sien} ». Parlez-en. Si tu changes d’avis, dis-le à {habitant}\u00a0: un seul de vous deux suffit.',
       nobody: 'l’habitant concerné',
+      /** Le rappel lu, replié: la suite, qui a dit quoi, puis à qui de jouer. */
+      short: {
+        title: '{titre}\u00a0:',
+        theirs: { said: '{nom} dit «\u00a0{choix}\u00a0».', turn: 'À toi.' },
+        mine: { said: 'tu dis «\u00a0{choix}\u00a0».', turn: 'À {nom}.' },
+        split: { said: '', turn: 'pas d’accord. Parlez-en.' },
+      },
     },
     /** Récompense qui n'est pas un objet (`reward_given`), par nature. */
     reward: {
@@ -331,6 +341,8 @@ export const TEXTS = {
       title: '«\u00a0{suite}\u00a0»',
       others: ' et d’autres',
     },
+    /** Premier refus d'un plat gardé pour l'histoire, une fois (`astuce-plat-garde.ts`). */
+    mealHint: 'Tu peux le manger depuis le sac.',
     /** Rappel de la course, une fois (`astuce-course.ts`); `{touche}` selon le clavier réel. */
     runHint: 'Maintiens {touche} pour courir (ça creuse un peu l’appétit)',
   },
@@ -365,6 +377,8 @@ export const TEXTS = {
   /** Bulle d'une petite demande d'habitant (`{n}` exemplaires de `{objet}`). */
   request: {
     bubble: '{n} × {objet} ?',
+    /** Pour un lecteur d'écran: qui demande. */
+    said: '{nom} demande\u00a0: {n} × {objet}',
   },
   glance: {
     other: '{nom}, à {n} m',
@@ -379,7 +393,12 @@ export const TEXTS = {
     choose: 'choisir',
     decide: 'décider à deux',
     choicesDecision: 'Décision à deux, Entrée pour décider',
-    fails: 'Échouera : lave-toi d’abord',
+    /** Pour un lecteur d'écran: les choix à leur arrivée, puis celui que l'on vise. */
+    choicesSaid: '{titre}, {n} choix.',
+    choiceSaid: '{i} sur {n}\u00a0: {choix}',
+    choiceKey: '{touche}\u00a0: {verbe}.',
+    /** Trop sale pour ce choix: la bulle de refus passerait sous la fenêtre, il le dit lui-même. */
+    fails: 'Lave-toi d’abord, à la pompe ou chez toi',
     /** Option impossible pour l'instant: sa raison, écrite en clair (`{nom}`: l'autre joueur). */
     blocked: {
       'pockets-full': 'Poches pleines : fais de la place',

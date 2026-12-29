@@ -112,6 +112,8 @@ export const SettingsSchema = v.strictObject({
     pocketsFull: v.pipe(v.string(), v.minLength(1), v.maxLength(150)),
     /** Ce que dit un habitant au second, quand les deux joueurs font le même échange en même temps. */
     alreadyDone: v.pipe(v.string(), v.minLength(1), v.maxLength(150)),
+    /** Refus d'un échange à qui est trop sale, si l'habitant n'a pas sa propre remarque d'hygiène. */
+    tooDirty: v.pipe(v.string(), v.minLength(1), v.maxLength(150)),
   }),
 });
 export type Settings = v.InferOutput<typeof SettingsSchema>;

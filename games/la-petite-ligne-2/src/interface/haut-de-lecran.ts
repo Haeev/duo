@@ -3,6 +3,8 @@
  * l'annonce d'une fête à droite, le rappel de décision ou le titre d'une scène au centre.
  */
 
+import { noticeTime } from './temps-avis';
+
 /** Largeur d'interface (rem) sous laquelle le rappel ne tient plus entre les besoins et l'avis. */
 const CENTRE_MIN_REM = 80;
 
@@ -21,10 +23,27 @@ export function gameMenuUp(root: HTMLElement): boolean {
   return up(root, '.lpl-gmenu-layer');
 }
 
-/** Le rappel affiché est celui de cette suite. */
-export function bannerSays(root: HTMLElement, title: string): boolean {
-  const head = root.querySelector('.decision-rappel__titre')?.textContent ?? '';
-  return up(root, '.decision-rappel') && head.endsWith(title);
+/** Ce qui prend l'écran, que `index.ts` pose en classes, et que le rappel et la fête laissent passer. */
+const TAKEN = ['menu', 'scene', 'deco', 'noir', 'service', 'archives'] as const;
+
+/** L'écran est pris (menu, scène, mode déco, noir, quilles): le rappel et l'annonce d'une fête attendent. */
+export function screenTaken(root: HTMLElement): boolean {
+  return (
+    TAKEN.some((name) => root.classList.contains(`lpl-ui--${name}`)) ||
+    gameMenuUp(root) ||
+    sceneTitleUp(root) ||
+    skittlesUp(root)
+  );
+}
+
+/** Une conversation est ouverte: on lit la réplique, pas le haut de l'écran. */
+export function talkUp(root: HTMLElement): boolean {
+  return up(root, '.dialogue');
+}
+
+/** Un avis se lit, attend son tour ou doit revenir. */
+export function noticeUp(root: HTMLElement): boolean {
+  return noticeTime.waiting || up(root, '.notice');
 }
 
 /** Une partie de quilles tient tout le haut de l'écran: score au centre, tronc et répliques à gauche. */

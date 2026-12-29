@@ -11,7 +11,7 @@ import type { Sim } from '../src/simulation/noyau/pas';
 import { remember } from '../src/simulation/regles/memoire';
 import { equipBag, giveItem } from '../src/simulation/sac/actions';
 import { act, contentWith, contextOf, wait } from './aides-l3';
-import { doGestures } from './aides-scenes';
+import { doGestures, obstaclesOnly } from './aides-scenes';
 import { visit } from './aides-visite';
 import { newSim } from './aides';
 
@@ -23,11 +23,16 @@ const ACT_2 = 'la-minute-d-ecart';
 const ACT_3 = 'ceux-qui-partent';
 const LONG_DASHES = new RegExp(`[${String.fromCharCode(0x2013, 0x2014)}]`);
 
+let loaded: Content | undefined;
+/** Le contenu se charge une fois par fichier; les meubles traversables sans rôle sont retirés. */
 function aubruneContent(): Content {
-  return contentWith((files) => {
-    const settings = files['commun/reglages.json'] as { start: Json };
-    settings.start = { ...settings.start, place: AUBRUNE, minute: 600 };
-  });
+  loaded ??= obstaclesOnly(
+    contentWith((files) => {
+      const settings = files['commun/reglages.json'] as { start: Json };
+      settings.start = { ...settings.start, place: AUBRUNE, minute: 600 };
+    }),
+  );
+  return loaded;
 }
 
 function moveTo(sim: Sim, player: PlayerIndex, name: string): void {

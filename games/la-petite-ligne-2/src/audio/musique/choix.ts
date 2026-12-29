@@ -89,6 +89,14 @@ function listed(list: readonly string[] | undefined, value: string | null): bool
   return list === undefined || (value !== null && list.includes(value));
 }
 
+/** Ce temps de scène fait-il sonner des coups qu'une règle laisse à nu ? */
+export function startsTolling(table: MusicTable, scene: string, beat: number): boolean {
+  return table.rules.some(
+    ({ when: { scenes, fromBeat = 0, afterSeconds } }) =>
+      afterSeconds !== undefined && fromBeat === beat && scenes?.includes(scene) === true,
+  );
+}
+
 /** Des coups de cloche de cette scène sonnent-ils encore ? Une règle attend leur fin. */
 export function stillTolling(
   table: MusicTable,
@@ -100,6 +108,11 @@ export function stillTolling(
     if (afterSeconds === undefined || scenes?.includes(scene) !== true) return false;
     return beat >= fromBeat && (beatAges?.[fromBeat] ?? 0) < afterSeconds;
   });
+}
+
+/** Le train emmène le duo: le lieu courant est déjà celui d'arrivée, mais personne n'y est. */
+export function isAboard(phase: string): boolean {
+  return phase === 'boarding' || phase === 'travel';
 }
 
 function beatReached({ fromBeat, afterSeconds }: When, ctx: MusicContext): boolean {

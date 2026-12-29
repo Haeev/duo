@@ -6,30 +6,32 @@
 import type { Content } from '../../donnees/charger';
 import type { DialogueDef, DialogueNode } from '../../donnees/schemas/dialogue';
 import type { QuestStepDef } from '../../donnees/schemas/quete';
-import type { Condition } from '../../donnees/schemas/regles';
+import type { Condition, Effect } from '../../donnees/schemas/regles';
 
 export interface MealAsk {
   readonly item: string;
-  /** Le dialogue qui le demande. */
-  readonly dialogue: DialogueDef;
+  /** Ce qui doit être vrai pour qu'on le prenne: le `when` du dialogue, puis celui de chaque branche. */
+  readonly when: readonly Condition[];
 }
 
 const itemsIn = (when: readonly Condition[]): string[] =>
   when.flatMap((c) => (c.type === 'item_in_bag' ? [c.item] : []));
 
 /** Les suites d'un nœud, et ce qu'il faut avoir en poche pour chacune. */
-function exits(node: DialogueNode): { readonly to: string | null; readonly needs: string[] }[] {
+function exits(
+  node: DialogueNode,
+): { readonly to: string | null; readonly when: readonly Condition[] }[] {
   switch (node.kind) {
     case 'choice':
-      return node.options.map((o) => ({ to: o.next, needs: itemsIn(o.when) }));
+      return node.options.map((o) => ({ to: o.next, when: o.when }));
     case 'branch':
       return [
-        ...node.cases.map((c) => ({ to: c.next, needs: itemsIn(c.when) })),
-        { to: node.otherwise, needs: [] },
+        ...node.cases.map((c) => ({ to: c.next, when: c.when })),
+        { to: node.otherwise, when: [] },
       ];
     case 'line':
     case 'effects':
-      return [{ to: node.next, needs: [] }];
+      return [{ to: node.next, when: [] }];
   }
 }
 
@@ -43,16 +45,27 @@ function heardWithout(dialogue: DialogueDef, node: string, item: string): boolea
     const at = dialogue.nodes[id];
     if (seen.has(id) || at === undefined) continue;
     seen.add(id);
-    for (const { to, needs } of exits(at)) if (to !== null && !needs.includes(item)) open.push(to);
+    for (const { to, when } of exits(at))
+      if (to !== null && !itemsIn(when).includes(item)) open.push(to);
   }
   return false;
 }
 
-function effectsOf(
-  node: DialogueNode,
-): readonly { readonly type: string; readonly item?: string }[] {
-  if (node.kind === 'effects') return node.effects;
-  return node.kind === 'choice' ? node.options.flatMap((o) => o.effects) : [];
+/** Chaque plat que ce dialogue prend, avec toutes les conditions du chemin qui y mène. */
+function taken(dialogue: DialogueDef): MealAsk[] {
+  const asks: MealAsk[] = [];
+  const take = (effects: readonly Effect[], when: readonly Condition[]): void => {
+    for (const e of effects) if (e.type === 'take_item') asks.push({ item: e.item, when });
+  };
+  const walk = (id: string | null, when: readonly Condition[], seen: readonly string[]): void => {
+    const node = id === null ? undefined : dialogue.nodes[id];
+    if (id === null || node === undefined || seen.includes(id)) return;
+    if (node.kind === 'effects') take(node.effects, when);
+    if (node.kind === 'choice') for (const o of node.options) take(o.effects, [...when, ...o.when]);
+    for (const x of exits(node)) walk(x.to, [...when, ...x.when], [...seen, id]);
+  };
+  walk(dialogue.start, dialogue.when, []);
+  return asks;
 }
 
 const cache = new WeakMap<QuestStepDef, readonly MealAsk[]>();
@@ -71,25 +84,23 @@ export function mealsAsked(
   const asks: MealAsk[] = [];
   for (const dialogue of content.places[place]?.dialogues ?? []) {
     const nodes = Object.values(dialogue.nodes);
-    const items = new Set<string>();
     if (
       dialogue.when.some(
         (c) =>
           c.type === 'remembered' && opened.some((o) => o.key === c.key && o.value === c.equals),
       )
     )
-      for (const e of nodes.flatMap(effectsOf))
-        if (e.type === 'take_item' && food(e.item)) items.add(e.item);
+      asks.push(...taken(dialogue).filter((ask) => food(ask.item)));
     for (const c of step.done) {
       if (c.type !== 'talked' || c.dialogue !== dialogue.id || c.node === undefined) continue;
       const seen = [
         ...itemsIn(dialogue.when),
-        ...nodes.flatMap((n) => exits(n).flatMap((x) => x.needs)),
+        ...nodes.flatMap((n) => exits(n).flatMap((x) => itemsIn(x.when))),
       ];
-      for (const item of seen)
-        if (food(item) && !heardWithout(dialogue, c.node, item)) items.add(item);
+      for (const item of new Set(seen))
+        if (food(item) && !heardWithout(dialogue, c.node, item))
+          asks.push({ item, when: dialogue.when });
     }
-    for (const item of items) asks.push({ item, dialogue });
   }
   cache.set(step, asks);
   return asks;
