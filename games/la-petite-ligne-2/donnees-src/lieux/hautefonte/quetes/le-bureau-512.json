@@ -59,6 +59,7 @@
         {
           "id": "kiosque",
           "objective": "Demande ton chemin à la kiosquière, sur la place de la Gare (de 5 h 30 à 21 h, le dimanche de 6 h à 13 h).",
+          "doneText": "Nanou a donné un plan et le chemin du siège.",
           "target": {
             "villager": "nanou"
           },
@@ -96,6 +97,7 @@
         {
           "id": "guichet",
           "objective": "Présente ton ordre de mission au guichet des badges, dans le hall du siège (8 h 30 à 18 h, samedi 9 h à 12 h, fermé dimanche).",
+          "doneText": "Prudence a fait les badges 511. Il faut quatre visas.",
           "target": {
             "villager": "prudence"
           },
@@ -163,6 +165,7 @@
         {
           "id": "escalier",
           "objective": "Monte voir l'étage 5: l'ascenseur ne s'y arrête plus, prends l'escalier (au fond du hall du siège, à droite des guichets).",
+          "doneText": "Corbière l'a dit: le bureau 512 n'est pas au plan.",
           "target": {
             "villager": "corbiere"
           },
@@ -240,6 +243,7 @@
         {
           "id": "visa-brasserie",
           "objective": "Fais le service du midi à la brasserie pour gagner le visa de Léonce (à deux, tabliers à prendre entre 12 h et 13 h).",
+          "doneText": "Léonce a tamponné les deux badges: un visa sur quatre.",
           "target": {
             "villager": "leonce"
           },

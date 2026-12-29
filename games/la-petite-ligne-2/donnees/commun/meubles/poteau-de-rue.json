@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "id": "poteau-de-rue",
+  "name": "Poteau de rue",
+  "model": "fingerpost",
+  "pourquoi": "Aux coins de la place et des rues: il nomme les rues et ce qu'on y trouve vraiment.",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "metropole",
+  "bricks": [
+    {
+      "brick": "read",
+      "verb": "Lire le poteau",
+      "title": "Où aller",
+      "rotation": "day",
+      "texts": [
+        "Rue de la Lampisterie: lampes, café, tourtes le soir. Tout au bout, au 14, la Cité des cheminots.",
+        "Rue de la Compagnie: le siège, dix étages. Rue des Aiguilleurs: des gens qui dorment, chut.",
+        "Rue du Terminus: la boulangerie, puis le halage. Boulevard de la Mirande: le marché, sous les tilleuls.",
+        "Place de la Gare: le kiosque, les fiacres, la brasserie, la charrette des quatre-saisons.",
+        "Quai 9: la banlieue. Quai 9 bis: Aubrune, et ceux qui en reviennent."
+      ]
+    }
+  ],
+  "placement": {
+    "family": "exterieur"
+  }
+}

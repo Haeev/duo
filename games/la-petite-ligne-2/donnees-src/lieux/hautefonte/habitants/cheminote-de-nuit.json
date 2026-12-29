@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "id": "cheminote-de-nuit",
+  "name": "Yvonne Ballast",
+  "temper": "chatty",
+  "look": {
+    "shape": "adult-f-slim",
+    "skin": 2,
+    "pieces": [
+      {
+        "slot": "body",
+        "id": "body-base",
+        "colors": []
+      },
+      {
+        "slot": "head",
+        "id": "head-round",
+        "colors": [4, 1]
+      },
+      {
+        "slot": "hair",
+        "id": "hair-short",
+        "colors": [4]
+      },
+      {
+        "slot": "top",
+        "id": "top-sweater",
+        "colors": [13]
+      },
+      {
+        "slot": "accessory",
+        "id": "accessory-vest",
+        "colors": [3]
+      },
+      {
+        "slot": "bottom",
+        "id": "bottom-trousers",
+        "colors": [14]
+      },
+      {
+        "slot": "shoes",
+        "id": "shoes-boots",
+        "colors": [2, 0]
+      }
+    ]
+  },
+  "stands": "poste-cheminote",
+  "voice": "bright",
+  "pocketsFull": "Tes poches sont pleines. Va les vider au dortoir, c'est la porte d'à côté.",
+  "life": {
+    "home": "poste-cheminote",
+    "schedule": [
+      {
+        "from": 1260,
+        "to": 300,
+        "at": {
+          "point": "poste-cheminote",
+          "facing": "east"
+        },
+        "activity": "se-chauffer",
+        "gesture": null
+      },
+      {
+        "from": 300,
+        "to": 1260,
+        "at": {
+          "indoors": "cite-o"
+        },
+        "activity": "dormir",
+        "gesture": null
+      }
+    ],
+    "greeting": "joy",
+    "reactions": [
+      {
+        "act": "runs",
+        "emote": "surprise"
+      },
+      {
+        "act": "dirty",
+        "emote": "smell"
+      }
+    ],
+    "gifts": {
+      "loved": [],
+      "liked": ["pain", "tasse-de-the"],
+      "disliked": []
+    },
+    "arrives": null,
+    "leaves": null
+  }
+}

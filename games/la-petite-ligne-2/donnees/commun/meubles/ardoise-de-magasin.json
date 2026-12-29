@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "id": "ardoise-de-magasin",
+  "name": "Ardoise de magasin",
+  "model": "shop-slate",
+  "pourquoi": "Les magasins de la ville dont la porte ne s'ouvre pas encore: leur ardoise se lit et le dit.",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "metropole",
+  "bricks": [
+    {
+      "brick": "read",
+      "verb": "Lire l'ardoise",
+      "title": "À la craie",
+      "rotation": "day",
+      "texts": [
+        "Fermé cinq minutes. Écrit ce matin.",
+        "Arrivage demain. Hier aussi, c'était demain.",
+        "Boutons, lacets, allumettes: tout est parti. Reste la vitrine, elle est gratuite.",
+        "Pour le journal, voir Nanou, au kiosque. Nous, on n'a que les nouvelles.",
+        "On ne fait pas crédit. On fait la conversation."
+      ]
+    }
+  ],
+  "placement": {
+    "family": "panneau"
+  }
+}

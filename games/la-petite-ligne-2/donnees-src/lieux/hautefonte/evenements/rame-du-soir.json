@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "id": "rame-du-soir",
+  "name": "Rame de banlieue du soir",
+  "kind": "other",
+  "when": {
+    "type": "weekly",
+    "weekday": "monday",
+    "seasons": []
+  },
+  "days": 7,
+  "hours": {
+    "from": 1071,
+    "to": 1087
+  },
+  "conditions": [],
+  "announce": false,
+  "activates": {
+    "facts": [],
+    "shop": null,
+    "tune": null
+  },
+  "train": {
+    "pourquoi": "La rame de la sortie des bureaux: elle s'arrête au quai 9 à 17 h 51 et ramène la banlieue de l'ouest chez elle à 18 h 07.",
+    "consist": [
+      {
+        "model": "railcar",
+        "front": 7.26,
+        "back": 7.26
+      },
+      {
+        "model": "passenger-coach",
+        "front": 6.46,
+        "back": 6.46
+      },
+      {
+        "model": "passenger-coach",
+        "front": 6.46,
+        "back": 6.46
+      },
+      {
+        "model": "railcar",
+        "front": 7.26,
+        "back": 7.26,
+        "reversed": true
+      }
+    ],
+    "track": "voie-9",
+    "comesFrom": "start",
+    "leavesTo": "start",
+    "stop": {
+      "point": "quai-9",
+      "vehicle": 1,
+      "shift": 0
+    },
+    "arrival": {
+      "minutes": 8,
+      "distance": 100
+    },
+    "departure": {
+      "minutes": 8,
+      "distance": 100
+    }
+  }
+}

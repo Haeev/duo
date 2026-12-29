@@ -3,7 +3,7 @@
   Nanou Quinton, 78 ans, kiosquière d'Hautefonte: vive et maligne, chignon blanc, robe prune à col craie, gilet chocolat de sa fiche, le journal du matin sous le menton, sourire en coin et clin d'oeil. Peau pêche.
   Calques d'expression: neutre, content, soucieux, surpris, fache.
 -->
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 190 230" data-trait="6" data-pas="1.1" data-tremble="0.45" data-halo="4" data-compact="1">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 190 230" data-trait="6" data-pas="4.4" data-tremble="0.45" data-halo="4" data-compact="1">
   <circle id="chignon" cx="95" cy="32" r="22" fill="#E9E5DC"/>
   <path data-clip="chignon" data-w="0" d="M101 6 Q123 32 101 56 L125 56 L125 6 Z" fill="#9A948C"/>
   <path data-w="0.4" fill="none" stroke="#000" d="M79 26 Q93 16 107 24 M81 38 Q97 30 111 38"/>

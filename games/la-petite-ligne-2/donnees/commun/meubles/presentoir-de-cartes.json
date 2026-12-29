@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "id": "presentoir-de-cartes",
+  "name": "Présentoir de cartes",
+  "model": "chalk-board",
+  "pourquoi": "La librairie tourne le dos à la caméra: son présentoir sort sur le trottoir, on le regarde.",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "metropole",
+  "bricks": [
+    {
+      "brick": "read",
+      "verb": "Regarder les cartes",
+      "title": "Librairie-papeterie, cartes postales",
+      "rotation": "day",
+      "texts": [
+        "« Hautefonte, la gare. » On voit bien la gare. On ne voit pas les gens, ils étaient pressés.",
+        "« Hautefonte, le viaduc du tram, le matin. » Quelqu'un a écrit au dos: « Bien arrivée. Trop de monde. Je reste. »",
+        "« Hautefonte, la nuit. » La carte est toute noire, avec onze points jaunes.",
+        "« Souvenir de la Mirande. » L'eau a été repeinte à la main, un peu trop bleue."
+      ]
+    }
+  ],
+  "placement": {
+    "family": "panneau"
+  }
+}
