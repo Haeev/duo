@@ -19,6 +19,7 @@ import { fautesImmeuble } from './immeubles.ts';
 import type { Contexte } from './source.ts';
 import { fautesVoies } from './voies.ts';
 import { fautesVoiesHautes } from './voies-hautes.ts';
+import { restesDe } from './verrous.ts';
 
 /** Tolérance des comparaisons de longueurs (m). */
 const EPSILON = 1e-6;
@@ -255,7 +256,7 @@ function piedVerrou(
   modele: string,
   ouvert: string | null | undefined,
 ): { modele: string; ouvert: string | null } {
-  return { modele, ouvert: ouvert === undefined ? `${modele}-open` : ouvert };
+  return { modele, ouvert: ouvert === undefined ? restesDe(modele) : ouvert };
 }
 
 /**

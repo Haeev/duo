@@ -44,11 +44,48 @@ export interface PlaceLot {
   readonly place: string;
   /** Fiches communes propres au lieu (meubles, ressources), en chemins depuis la racine du paquet. */
   readonly props: readonly string[];
+  /** Ressources à récolter du lot, par identifiant: en jeu, une faute nomme le lot qui les réserve. */
+  readonly ressources: readonly string[];
   readonly portraits: readonly string[];
 }
 
 function readJson(file: string): unknown {
   return JSON.parse(readFileSync(file, 'utf8')) as unknown;
+}
+
+/** Le JSON cite-t-il cette ressource (brique `harvest` d'un meuble, `resource` d'un objet de carte) ? */
+function citesResource(node: unknown, id: string): boolean {
+  if (typeof node !== 'object' || node === null) return false;
+  return Object.entries(node).some(
+    ([key, value]) => (key === 'resource' && value === id) || citesResource(value, id),
+  );
+}
+
+/**
+ * Une ressource réservée n'est pas au démarrage: citée par un meuble hors du lot ou par un autre
+ * lieu, elle arrêterait le jeu livré. La fabrication la refuse avant.
+ */
+function checkReserved(root: string, lots: readonly PlaceLot[]): void {
+  const claims = lots.flatMap((lot) => lot.ressources.map((id) => ({ id, lot })));
+  if (claims.length === 0) return;
+  const data = path.join(root, 'donnees');
+  const files = ['commun/meubles', 'lieux'].flatMap((folder) =>
+    !existsSync(path.join(data, folder))
+      ? []
+      : readdirSync(path.join(data, folder), { recursive: true, encoding: 'utf8' })
+          .filter((file) => file.endsWith('.json'))
+          .map((file) => `/donnees/${folder}/${file.split(path.sep).join('/')}`),
+  );
+  for (const file of files.sort()) {
+    const text = readFileSync(path.join(root, file), 'utf8');
+    for (const { id, lot } of claims) {
+      if (file.startsWith(`/donnees/lieux/${lot.place}/`) || lot.props.includes(file)) continue;
+      if (!text.includes(`"${id}"`) || !citesResource(JSON.parse(text), id)) continue;
+      throw new Error(
+        `donnees-src/lieux/${lot.place}/lot.json: ressource « ${id} » réservée au lot de ${lot.place}, mais citée par ${file.slice(1)}`,
+      );
+    }
+  }
 }
 
 /** Les lots déclarés dans ce paquet, dans l'ordre des lieux. Lève si une déclaration est fausse. */
@@ -96,9 +133,11 @@ export function readLots(root: string): PlaceLot[] {
     lots.push({
       place,
       props: [...series.flatMap((id) => seriesOf.get(id) ?? []), ...sheets],
+      ressources,
       portraits,
     });
   }
+  checkReserved(root, lots);
   return lots;
 }
 
@@ -186,10 +225,10 @@ function moduleCode(name: string, lots: readonly PlaceLot[]): string | null {
       ...lots.flatMap((lot) => lot.portraits.map((id) => `!${drawing(id)}`)),
     ]);
   if (name === 'lieux') {
-    const entries = lots.map(({ place }) => {
+    const entries = lots.map(({ place, ressources }) => {
       const load = (kind: string): string =>
         `() => import(${JSON.stringify(`${PREFIX}${kind}-${place}`)}).then((m) => m.default)`;
-      return `${JSON.stringify(place)}: { files: ${load('fiches')}, portraits: ${load('portraits')} }`;
+      return `${JSON.stringify(place)}: { files: ${load('fiches')}, portraits: ${load('portraits')}, reserved: ${JSON.stringify(ressources)} }`;
     });
     return `export default { ${entries.join(', ')} };\n`;
   }

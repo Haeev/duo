@@ -64,6 +64,8 @@ export interface WalkPrediction {
   /** Position à afficher: entre les deux derniers pas (`alpha`), plus la correction. */
   render(dtSeconds: number, alpha: number, out: Body): boolean;
   active(): boolean;
+  /** Place exacte après le dernier pas local, sans lissage; `null`: rien n'est prédit. Lecture pure. */
+  place(): Readonly<Body> | null;
   /** Changement de lieu, reprise: plus de prédiction jusqu'au prochain départ. */
   reset(): void;
   /** Commandes envoyées et pas encore accusées (mesures). */
@@ -162,6 +164,9 @@ export function createWalkPrediction(
     },
     active() {
       return body !== null;
+    },
+    place() {
+      return body === null ? null : { ...body, speed: stepSpeed };
     },
     reset() {
       frames.length = 0;

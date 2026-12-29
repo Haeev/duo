@@ -146,6 +146,14 @@ export const CropSchema = v.strictObject({
 });
 export type CropDef = v.InferOutput<typeof CropSchema>;
 
+/** La faute d'une ressource absente: réservée au lot d'un lieu, elle existe mais pas ici. */
+export function missingResource(content: Content, id: string): string {
+  const place = content.reserved?.get(id);
+  return place === undefined
+    ? `ressource inconnue « ${id} »`
+    : `ressource « ${id} » réservée au lot de ${place} (donnees-src/lieux/${place}/lot.json)`;
+}
+
 /** Ce qui relie les cultures, ressources et outils au reste: chaque faute nomme son fichier. */
 export function validateHarvestContent(content: Content): string[] {
   const problems: string[] = [];
@@ -186,7 +194,7 @@ export function validateHarvestContent(content: Content): string[] {
   for (const [id, prop] of Object.entries(content.props)) {
     for (const brick of prop.bricks) {
       if (brick.brick === 'harvest' && content.resources[brick.resource] === undefined)
-        problems.push(`commun/meubles/${id}.json: ressource inconnue « ${brick.resource} »`);
+        problems.push(`commun/meubles/${id}.json: ${missingResource(content, brick.resource)}`);
     }
   }
   for (const def of Object.values(content.items)) {

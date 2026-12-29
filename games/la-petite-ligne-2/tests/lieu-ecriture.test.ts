@@ -185,6 +185,135 @@ describe('écrire un lieu d’un bloc', () => {
     expect(readFileSync(a, 'utf8')).toBe('1');
   });
 
+  const MOBILIER = 'donnees-src/lieux/essai/plan/dehors/mobilier.json';
+  const ecrire = (chemin: string, texte: string): void => {
+    writeFileSync(path.join(paquet, chemin), texte);
+  };
+  const lire = (chemin: string): string => readFileSync(path.join(paquet, chemin), 'utf8');
+  const banc = (): { x: number; y: number; rotation: number } | undefined =>
+    (
+      JSON.parse(lire(MOBILIER)) as {
+        meubles: { id: string; x: number; y: number; rotation: number }[];
+      }
+    ).meubles.find((m) => m.id === BANC.id);
+  const poseDeLaPage = (id = BANC.id): SourceOperation => ({
+    ...{ op: 'poser', fichier: 'lieux/essai/carte.json', liste: 'objects' },
+    objet: {
+      ...{ id, type: BANC.type, x: BANC.x, y: BANC.y, rotation: 0, pourquoi: BANC.pourquoi },
+    },
+  });
+
+  it('EY05: un fichier du plan retouché pendant l’enregistrement n’est pas écrasé', async () => {
+    await poser();
+    const retouche = lire(MOBILIER).replace('10.5', '12.5');
+    for (const enregistrement of [
+      () => enregistrerOperations([poseDeLaPage('banc-deux')], { paquet }),
+      () =>
+        enregistrer(
+          'essai',
+          [{ op: 'poser', dans: 'dehors', meuble: { ...BANC, id: 'banc-deux' } }],
+          { paquet },
+        ),
+    ]) {
+      const avant = lire(MOBILIER);
+      const fait = enregistrement().then(
+        (r) => ('enregistre' in r && !r.enregistre ? r.fautes.join() : 'écrit'),
+        (error: unknown) => String(error),
+      );
+      // Le plan est lu; la mise en forme, asynchrone, court encore.
+      ecrire(MOBILIER, retouche);
+      const lieu = lire('donnees/lieux/essai/carte.json');
+      expect(await fait).toMatch(/dehors\/mobilier\.json.*retouché pendant l’enregistrement/);
+      expect(lire(MOBILIER)).toBe(retouche);
+      expect(lire('donnees/lieux/essai/carte.json')).toBe(lieu);
+      ecrire(MOBILIER, avant);
+    }
+    const suite = await enregistrerOperations([poseDeLaPage('banc-deux')], { paquet });
+    expect(suite.enregistre, 'sans retouche, la même pose passe').toBe(true);
+  });
+
+  it('EY05: un logement retouché pendant l’enregistrement non plus', async () => {
+    const LOGEMENT = 'donnees/lieux/essai/logements/chez-soi.json';
+    mkdirSync(path.dirname(path.join(paquet, LOGEMENT)), { recursive: true });
+    const meuble = (x: number): string =>
+      JSON.stringify({ furnished: [{ prop: 'banc-factice', x, y: 1.5, rotation: 0 }] });
+    ecrire(LOGEMENT, meuble(1.5));
+    const fait = enregistrerOperations(
+      [
+        {
+          ...{ op: 'deplacer', fichier: 'lieux/essai/logements/chez-soi.json' },
+          ...{ liste: 'furnished', id: 'pose-0', index: 0, x: 3.5, y: 2.5, rotation: 0 },
+        },
+      ],
+      { paquet },
+    );
+    ecrire(LOGEMENT, meuble(7.5));
+    expect(await fait).toMatchObject({ enregistre: false, raison: 'source' });
+    expect(lire(LOGEMENT)).toBe(meuble(7.5));
+  });
+
+  it('FB01: sur un lieu périmé, ce que l’on n’a pas changé garde ce que dit le plan', async () => {
+    await poser();
+    const plan = lire(MOBILIER);
+    // Le plan bouge et tourne le banc; la copie que montre la page a l'ancienne place.
+    ecrire(
+      MOBILIER,
+      plan.replace('"x": 10.5', '"x": 14.5').replace('"rotation": 0', '"rotation": 1'),
+    );
+    expect(banc()).toMatchObject({ x: 14.5, y: 10.5, rotation: 1 });
+    const perime = lire(MOBILIER);
+    const vu = { x: 10.5, y: 10.5, rotation: 0 } as const;
+    const deplacer = (
+      vers: Partial<{ x: number; y: number; rotation: 0 | 2 }>,
+    ): SourceOperation => ({
+      ...{ op: 'deplacer', fichier: 'lieux/essai/carte.json', liste: 'objects' },
+      ...{ id: BANC.id, index: 0, ...vu, ...vers, avant: vu },
+    });
+    const tourne = await enregistrerOperations([deplacer({ rotation: 2 })], { paquet });
+    expect(tourne.enregistre).toBe(true);
+    expect(banc(), 'tourné, mais là où le plan l’a mis').toMatchObject({ x: 14.5, rotation: 2 });
+    expect(tourne.avis?.join(), 'la rotation du plan est remplacée, et c’est dit').toMatch(
+      /banc-essai/,
+    );
+
+    ecrire(MOBILIER, perime);
+    const bouge = await enregistrerOperations([deplacer({ y: 12.5 })], { paquet });
+    expect(banc(), 'la place choisie à l’écran, la rotation du plan').toMatchObject({
+      ...{ x: 10.5, y: 12.5, rotation: 1 },
+    });
+    expect(bouge.avis?.join()).toMatch(/« banc-essai »: le plan l’avait mis en \(14\.5, 10\.5\)/);
+
+    // À jour: rien à signaler.
+    const frais = { x: 10.5, y: 12.5, rotation: 1 } as const;
+    const suite = await enregistrerOperations(
+      [{ ...deplacer({}), ...frais, y: 11.5, avant: frais } as SourceOperation],
+      { paquet },
+    );
+    expect(suite.enregistre).toBe(true);
+    expect(suite.avis).toBeUndefined();
+  });
+
+  it('FB02: une session dont le code de fabrication a changé sur le disque n’écrit plus rien', async () => {
+    const CHAINE = 'outils/lieu/composer.ts';
+    mkdirSync(path.dirname(path.join(paquet, CHAINE)), { recursive: true });
+    ecrire(CHAINE, 'export const version = 1;\n');
+    // Le premier usage charge le code; `beforeEach` a déjà fabriqué ce paquet sans lui.
+    const refusee = await enregistrerOperations([poseDeLaPage()], { paquet });
+    expect(refusee).toMatchObject({ enregistre: false, raison: 'source' });
+    expect(refusee.enregistre ? '' : refusee.fautes.join()).toMatch(
+      /code de la fabrication a changé.*pnpm atelier arreter/s,
+    );
+    const avant = etat();
+    expect(banc()).toBeUndefined();
+    // Juger sans écrire reste permis.
+    expect(await enregistrerOperations([poseDeLaPage()], { paquet, ecrire: false })).toMatchObject({
+      raison: 'essai',
+    });
+    expect(etat()).toEqual(avant);
+    rmSync(path.join(paquet, CHAINE));
+    expect((await enregistrerOperations([poseDeLaPage()], { paquet })).enregistre).toBe(true);
+  });
+
   it('EW06: plan fautif, rien n’est écrit et la commande ne dit pas le contraire', async () => {
     // Le plan change, et la foule du lieu est fautive: la fabrication a une erreur.
     const chemin = path.join(paquet, 'donnees-src/lieux/essai/plan/dehors/mobilier.json');

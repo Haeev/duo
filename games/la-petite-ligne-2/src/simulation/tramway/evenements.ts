@@ -40,8 +40,15 @@ export const TRAM_EVENTS = [
   v.strictObject({ type: v.literal('tram_board_read'), player: PlayerIndexSchema, stop: IdSchema }),
   /** Ce joueur veut que l'heure file (`on`), ou se ravise. */
   v.strictObject({ type: v.literal('tram_hurry'), player: PlayerIndexSchema, on: v.boolean() }),
-  /** Un détail vu par la vitre, noté pour les deux; `stop`: l'arrêt vers lequel on roulait. */
-  v.strictObject({ type: v.literal('tram_sight'), line: IdSchema, stop: IdSchema }),
+  /** Un détail vu par la vitre, noté par ce joueur; `stop`: l'arrêt vers lequel on roulait. */
+  v.strictObject({
+    type: v.literal('tram_sight'),
+    player: PlayerIndexSchema,
+    line: IdSchema,
+    stop: IdSchema,
+  }),
+  /** Il a vu tous les détails de cette ligne: son cadeau (`gift` de la fiche). */
+  v.strictObject({ type: v.literal('tram_gift'), player: PlayerIndexSchema, line: IdSchema }),
   v.strictObject({ type: v.literal('rendezvous_opened'), id: IdSchema }),
   v.strictObject({ type: v.literal('rendezvous_met'), id: IdSchema }),
   v.strictObject({ type: v.literal('rendezvous_missed'), id: IdSchema }),

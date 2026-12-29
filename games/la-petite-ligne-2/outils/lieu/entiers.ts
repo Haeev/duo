@@ -8,6 +8,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { restesDe, VERROU_TYPE } from './verrous.ts';
 
 const EMPREINTE = 'empreinte.json';
 
@@ -96,7 +97,7 @@ function motsDe(data: unknown, mots: Set<string>): void {
 /**
  * Empreinte de tout ce dont dépendent le plan, la carte et les pièces d'un lieu (`chargerContexte`):
  * son plan, ses bâtiments, les ensembles, ce que la chaîne lit des fiches de meubles et du catalogue
- * des décors QU'IL CITE, et la chaîne elle-même. Les règles des voies et des trottoirs n'y sont pas:
+ * des décors QU'IL CITE ou que la chaîne nomme d'elle-même (`verrous.ts`), et cette chaîne. Les règles des voies et des trottoirs n'y sont pas:
  * elles refusent un plan, elles n'écrivent rien dans la carte. À prendre AVANT de fabriquer: une
  * source retouchée entre-temps donne une copie périmée, jamais une vieille copie crue fraîche.
  * `aVenir`: textes du plan qu'on va écrire avec la fabrication, par chemin relatif au plan.
@@ -109,7 +110,7 @@ export function empreinteDesSources(
   chaine: string = empreinteDeLaChaine(paquet),
 ): string {
   const lignes: string[] = [`chaîne ${chaine}`];
-  const cites = new Set<string>();
+  const cites = new Set<string>([VERROU_TYPE]);
   const plan = path.join(paquet, PLAN(lieu));
   for (const chemin of [...new Set([...jsonDe(plan), ...aVenir.keys()])].sort()) {
     const texte = aVenir.get(chemin) ?? readFileSync(path.join(plan, chemin), 'utf8');
@@ -137,6 +138,7 @@ export function empreinteDesSources(
   const decors = path.join(paquet, 'assets', 'commun', 'decors', 'decors.json');
   if (existsSync(decors)) {
     const modeles = champ(JSON.parse(readFileSync(decors, 'utf8')) as unknown, 'models');
+    for (const id of [...cites]) cites.add(restesDe(id));
     const presents = Object.keys(modeles ?? {}).filter((id) => cites.has(id));
     lignes.push(`décors ${presents.sort().join(' ')}`);
   }

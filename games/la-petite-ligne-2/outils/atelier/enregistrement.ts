@@ -15,8 +15,9 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import * as prettier from 'prettier';
 import type { SourceOperation } from '../../src/atelier/types';
-import { fabriquer, livrer, signerLesSources } from '../lieu/chaine.ts';
-import { ecrireTout } from '../lieu/ecriture.ts';
+import { chaineChangee, fabriquer, livrer, signerLesSources } from '../lieu/chaine.ts';
+import { ecrireTout, photographier, retouchesDepuis } from '../lieu/ecriture.ts';
+import { lireEntiers } from '../lieu/entiers.ts';
 import { dans as dansPolygone } from '../lieu/geometrie.ts';
 import {
   appliquerOperations,
@@ -42,6 +43,8 @@ export class RefusEnregistrement extends Error {
     this.fautes = fautes;
   }
 }
+
+type MeubleDuPlan = PlanSource['interieurs'][string]['meubles'][number];
 
 type Cible =
   | { readonly genre: 'dehors'; readonly lieu: string }
@@ -82,6 +85,8 @@ export interface Traduction {
   /** Intérieurs touchés, et meubles du dehors touchés. */
   readonly interieurs: readonly string[];
   readonly dehors: readonly string[];
+  /** Meubles que le plan avait mis ailleurs que ce que montrait la page: ce qui est remplacé. */
+  readonly remplaces: readonly string[];
 }
 
 /**
@@ -103,8 +108,20 @@ export function traduire(
   // Rotation courante des meubles du plan, tenue à jour au fil des opérations (pour `tourner`).
   const rotations = new Map<string, number>();
   for (const m of plan.mobilier.meubles) rotations.set(`${DEHORS}:${m.id}`, m.rotation);
+  // Leur place au plan, tant qu'aucune opération n'a déplacé ce qui les porte.
+  const places = new Map<string, { readonly x: number; readonly y: number }>();
+  const porteurs = new Map<string, string>();
+  const remplaces: string[] = [];
+  const retenir = (ou: string, m: (typeof plan.mobilier.meubles)[number] | MeubleDuPlan): void => {
+    places.set(`${ou}:${m.id}`, { x: m.x, y: m.y });
+    if (typeof m.on === 'string') porteurs.set(`${ou}:${m.id}`, `${ou}:${m.on}`);
+  };
+  for (const m of plan.mobilier.meubles) retenir(DEHORS, m);
   for (const [id, interieur] of Object.entries(plan.interieurs))
-    for (const m of interieur.meubles) rotations.set(`${id}:${m.id}`, m.rotation);
+    for (const m of interieur.meubles) {
+      rotations.set(`${id}:${m.id}`, m.rotation);
+      retenir(id, m);
+    }
   // Ordre des meubles de chaque liste (identifiant et type), pour choisir où insérer une pose.
   const ordres = new Map<string, { id: string; type: string | null }[]>([
     [DEHORS, plan.mobilier.meubles.map((m) => ({ id: m.id, type: m.type }))],
@@ -265,19 +282,38 @@ export function traduire(
         );
       return;
     }
-    sortie.push({
-      op: 'deplacer',
-      dans: ou,
-      id: op.id,
-      x: op.x,
-      y: op.y,
-      ...(op.pourquoi === undefined ? {} : { pourquoi: op.pourquoi }),
-      ...(quand === undefined ? {} : { quand }),
-    });
-    if (op.rotation !== actuelle) {
+    // Ce que l'opération n'a pas changé garde ce que dit le plan, plus récent peut-être que la page.
+    const { avant } = op;
+    const auPlan = places.get(cle);
+    const memePlace = avant?.x === op.x && avant.y === op.y;
+    const memeSens = avant?.rotation === op.rotation;
+    const place = memePlace && auPlan !== undefined ? auPlan : { x: op.x, y: op.y };
+    if (avant !== undefined && auPlan !== undefined && !memePlace)
+      if (auPlan.x !== avant.x || auPlan.y !== avant.y)
+        remplaces.push(
+          `« ${op.id} »: le plan l’avait mis en (${String(auPlan.x)}, ${String(auPlan.y)}) depuis la copie que tu vois; ta place la remplace`,
+        );
+    if (avant !== undefined && !memeSens && actuelle !== avant.rotation)
+      remplaces.push(
+        `« ${op.id} »: le plan l’avait tourné (rotation ${String(actuelle)}) depuis la copie que tu vois; ta rotation la remplace`,
+      );
+    if (!memePlace || op.pourquoi !== undefined || quand !== undefined) {
+      sortie.push({
+        op: 'deplacer',
+        dans: ou,
+        id: op.id,
+        ...place,
+        ...(op.pourquoi === undefined ? {} : { pourquoi: op.pourquoi }),
+        ...(quand === undefined ? {} : { quand }),
+      });
+      places.set(cle, place);
+    }
+    if (!memeSens && op.rotation !== actuelle) {
       sortie.push({ op: 'tourner', dans: ou, id: op.id, rotation: op.rotation });
       rotations.set(cle, op.rotation);
     }
+    // Ce qu'il porte l'a suivi: sa place au plan n'est plus celle qu'on avait lue.
+    for (const [porte, porteur] of porteurs) if (porteur === cle) places.delete(porte);
   });
   if (fautes.length > 0) throw new RefusEnregistrement(fautes);
   if (vise.lieu === null) throw new RefusEnregistrement(['aucune opération à enregistrer']);
@@ -287,6 +323,7 @@ export function traduire(
     logements,
     interieurs: [...interieurs],
     dehors: [...dehors],
+    remplaces,
   };
 }
 
@@ -349,27 +386,34 @@ export interface OptionsEnregistrement {
   readonly ecrire?: boolean;
 }
 
-export type ResultatEnregistrement =
-  | {
-      readonly enregistre: true;
-      readonly lieu: string;
-      /** Fichiers écrits, relatifs au paquet: source du plan, fichiers fabriqués, logements. */
-      readonly source: readonly string[];
-      readonly fabriques: readonly string[];
-      readonly logements: readonly string[];
-      readonly operations: { readonly page: number; readonly plan: number };
-      readonly controle: readonly DiagnosticControle[];
-      readonly malgre?: string;
-      readonly ms: number;
-    }
-  | {
-      readonly enregistre: false;
-      /** `controle`: une erreur du contrôle bloque; `source`: la source refuse; `essai`: rien à écrire demandé. */
-      readonly raison: 'controle' | 'source' | 'essai';
-      readonly fautes: readonly string[];
-      readonly controle: readonly DiagnosticControle[];
-      readonly ms: number;
-    };
+/** Ce qu'il faut savoir sans que rien ne bloque: une place plus récente du plan remplacée. */
+interface AvecAvis {
+  readonly avis?: readonly string[];
+}
+
+export type ResultatEnregistrement = AvecAvis &
+  (
+    | {
+        readonly enregistre: true;
+        readonly lieu: string;
+        /** Fichiers écrits, relatifs au paquet: source du plan, fichiers fabriqués, logements. */
+        readonly source: readonly string[];
+        readonly fabriques: readonly string[];
+        readonly logements: readonly string[];
+        readonly operations: { readonly page: number; readonly plan: number };
+        readonly controle: readonly DiagnosticControle[];
+        readonly malgre?: string;
+        readonly ms: number;
+      }
+    | {
+        readonly enregistre: false;
+        /** `controle`: une erreur du contrôle bloque; `source`: la source refuse; `essai`: rien à écrire demandé. */
+        readonly raison: 'controle' | 'source' | 'essai';
+        readonly fautes: readonly string[];
+        readonly controle: readonly DiagnosticControle[];
+        readonly ms: number;
+      }
+  );
 
 /**
  * Enregistre dans la source les opérations en attente de la page. Rend ce qui a été écrit, ou
@@ -394,11 +438,20 @@ export async function enregistrerOperations(
   });
   const premier = operations[0];
   if (premier === undefined) return refus(['aucune opération en attente']);
+  if (options.ecrire !== false && chaineChangee(paquet))
+    return refus([
+      'le code de la fabrication a changé depuis l’ouverture de la session, qui fabriquerait avec l’ancien; note tes opérations en attente (elles sont à refaire), lance « pnpm atelier arreter », puis recommence',
+    ]);
   let traduction: Traduction;
   let avant: PlanSource;
   let apres: PlanSource;
+  let lu: ReturnType<typeof photographier>;
   try {
     const lieuVise = cibleDe(premier.fichier).lieu;
+    lu = photographier([
+      dossierPlan(lieuVise, paquet),
+      path.join(paquet, 'donnees', 'lieux', lieuVise, 'logements'),
+    ]);
     avant = lirePlan(dossierPlan(lieuVise, paquet));
     traduction = traduire(operations, avant, paquet);
     apres = appliquerOperations(avant, traduction.plan, chargerContexte(lieuVise, paquet));
@@ -407,6 +460,10 @@ export async function enregistrerOperations(
       return refus(error.fautes);
     throw error;
   }
+  const avis =
+    traduction.remplaces.length > 0 && lireEntiers(traduction.lieu, paquet).etat === 'périmée'
+      ? { avis: traduction.remplaces }
+      : {};
   const controle =
     options.controle === undefined || options.controle === null
       ? []
@@ -424,7 +481,7 @@ export async function enregistrerOperations(
       ms: ms(),
     };
   if (options.ecrire === false)
-    return { enregistre: false, raison: 'essai', fautes: [], controle, ms: ms() };
+    return { enregistre: false, raison: 'essai', fautes: [], controle, ...avis, ms: ms() };
 
   // Les textes des logements d'abord: une faute de mise en forme n'a encore rien écrit.
   const textes = new Map<string, string>();
@@ -440,6 +497,8 @@ export async function enregistrerOperations(
   let fabriques: string[] = [];
   const dossier = dossierPlan(traduction.lieu, paquet);
   const aEcrire = textesAEcrire(dossier, apres);
+  // Juste avant d'écrire: une retouche faite ailleurs pendant la mise en forme serait effacée.
+  const retouches = (): string[] => retouchesDepuis(lu, paquet);
   if (aEcrire.size > 0) {
     const sources = signerLesSources(traduction.lieu, paquet, aEcrire);
     let fabrication: Awaited<ReturnType<typeof fabriquer>>;
@@ -454,6 +513,8 @@ export async function enregistrerOperations(
         fabrication.rapport.erreurs.map((e) => `fabrication: ${e}`),
         controle,
       );
+    const changes = retouches();
+    if (changes.length > 0) return refus(changes, controle);
     const planDir = path.relative(paquet, dossier);
     const { changements, entiers } = livrer(traduction.lieu, paquet, fabrication.fichiers, true, {
       sources,
@@ -467,7 +528,12 @@ export async function enregistrerOperations(
         c.etat === 'inchangé' ? [] : [`${racine}/lieux/${traduction.lieu}/${c.chemin}`],
       );
     fabriques = [...chemins(changements, 'donnees'), ...chemins(entiers, '.atelier')];
-  } else ecrireTout(autres); // Le plan ne change pas: les logements s'écrivent seuls, d'un bloc aussi.
+  } else {
+    const changes = retouches();
+    if (changes.length > 0) return refus(changes, controle);
+    // Le plan ne change pas: les logements s'écrivent seuls, d'un bloc aussi.
+    ecrireTout(autres);
+  }
   return {
     enregistre: true,
     lieu: traduction.lieu,
@@ -477,6 +543,7 @@ export async function enregistrerOperations(
     operations: { page: operations.length, plan: traduction.plan.length },
     controle,
     ...(malgre === '' ? {} : { malgre }),
+    ...avis,
     ms: ms(),
   };
 }

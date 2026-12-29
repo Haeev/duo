@@ -9,6 +9,8 @@ export const FactSchema = v.strictObject({
   v: FactValueSchema,
   by: v.picklist([0, 1, 'duo']),
   day: v.pipe(IntSchema, v.minValue(1)),
+  /** Fait du duo: le joueur dont la conversation l'a écrit (l'avis d'étape dit qui, même après reprise). */
+  who: v.exactOptional(v.picklist([0, 1])),
 });
 export type Fact = v.InferOutput<typeof FactSchema>;
 

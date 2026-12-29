@@ -10,7 +10,7 @@ La musique ne joue pas en continu et ne se choisit pas dans le code: une **table
 | `schemas.ts`, `table.ts`, `contenu.ts` | schémas Valibot, références croisées (un morceau, un rythme, une tranche ou un jingle inconnu: l'erreur nomme le champ), puis noms du contenu (lieu, zone, intérieur, scène, fête) |
 | `choix.ts` | logique pure: `choose(table, contexte)` rend le morceau et les couches, `jingleForEvent` le jingle d'un événement |
 | `lancement.ts` | la table chez le joueur: l'entrée fautive est écartée et dite au journal, le jeu démarre toujours |
-| `rythme.ts` | `Pacer`: plage de jeu, silence voulu, retour |
+| `rythme.ts` | `Silences`: calendrier des silences voulus, déduit de l'heure de session et de la graine: le même sur les deux machines |
 | `zones.ts` | intérieur ou zone de la carte sous le joueur, et sa tenue (`timing.zoneHoldSeconds`, `doorHoldSeconds`) |
 | `regie.ts`, `index.ts` | Web Audio: tiges synchrones, fondu enchaîné, passe-bas, recul sous les jingles; `createGameMusic` |
 | `reglages.ts` | le volume de la musique, séparé de ceux de `../reglages.ts` (clé de stockage propre); le volume général du carnet s'applique par-dessus (`../general.ts`) |
@@ -23,7 +23,7 @@ Fichiers sonores: `assets/commun/son/musique/` (OGG Opus). Partitions, rendu et 
 1. À chaque tick (0,5 s), la régie lit le contexte: lieu (`common.place`), zone du joueur de cette machine (polygones de la carte: à deux dans deux zones, chacun a la musique de la sienne), heure de jeu, météo, saison (calendrier), phase (voyage), scène en cours, événements du calendrier en cours (calculés depuis l'état et l'heure: une reprise ou un invité qui rejoint entend la fête sans l'avoir vue commencer).
 2. `rules`: la première règle dont tous les champs `when` conviennent donne le morceau (`play`) et son rythme (`pacing`). Une liste convient si elle contient la valeur; un champ absent convient toujours. Cas précis d'abord, général ensuite. `play: null`: silence voulu, l'ambiance seule. Aucune règle: la musique du lieu (`music` de son `lieu.json`), s'il en a une.
 3. `modifiers`: toutes les couches dont les conditions conviennent s'appliquent ensemble: écart de niveau par rôle de tige (`air: -6`), écart général, passe-bas (le plus bas gagne). Pluie: plus feutré; nuit: l'air recule. Un morceau n'a pas besoin d'une variante par météo.
-4. `Pacer`: après une plage de jeu (tirée dans `playSeconds`), la musique se fond vers le silence pendant `quietSeconds`, puis revient. `steady` (rythme `null`): jamais de silence (scènes, voyage).
+4. `Silences`: après une plage de jeu (`playSeconds`), la musique se fond vers le silence (`quietSeconds`), puis revient au début de l'air si sa plage le permet. Rien ne se tire sur une seule machine: les deux se taisent ensemble. `steady` (rythme `null`): jamais de silence (scènes, voyage).
 5. Arrivée dans un lieu (y compris au début de la partie): le thème court de `arrivals` part, la musique attend `arrivalHoldSeconds`.
 6. Événements: `jingleRules` (prise nouvelle, étape de quête, réveil, repas partagé...). La musique recule de `duckDb` pendant le jingle. L'autre joueur l'entend si la règle est `both`, `otherPlayerDb` plus bas.
 
@@ -47,7 +47,8 @@ Pendant un air joué par les joueurs, la régie se tait (`hush`; pour celui qui 
 ## Recette: ajouter une règle, une couche, un jingle, un lieu
 
 - **Règle** (une ligne de `rules`): `{ "id": "bourg-hiver", "when": { "seasons": ["winter"], "bands": ["matin"] }, "play": "bourg-aube", "pacing": "normal" }`, placée avant les règles plus générales.
-- **Soirée, fête** (champs facultatifs d'une règle): `"entrance": true` coupe le silence en cours quand la règle prend la main; `"without": ["nuit-depouillee"]` refuse une couche; `outside` dans `when` nomme les zones où elle ne vaut pas.
+- **Soirée, fête** (champs facultatifs d'une règle): `"entrance": true` lui donne son propre calendrier de silences, compté depuis son début, qui s'ouvre sur une plage de jeu entière; `"without": ["nuit-depouillee"]` refuse une couche; `outside` dans `when` nomme les zones où elle ne vaut pas.
+- **Temps d'une scène**: `"when": { "scenes": ["la-pose-longue"], "fromBeat": 3 }` ne vaut qu'à partir du temps 3 (le premier est 0). Pour laisser des coups de cloche à nu, ajoute dessous la même scène sans `fromBeat`, `"play": null`.
 - **Couche** (une ligne de `modifiers`): `{ "id": "brume", "when": { "weathers": ["mist"] }, "stemsDb": { "air": -4 }, "lowpassHz": 4000 }`.
 - **Jingle**: fichier rendu (fonction de `JINGLES` dans `aubrune.py`), entrée de `jingles` (`volumeDb`, `duckDb`, `seconds` mesurés), ligne de `jingleRules` (`on`, `where`, `audience`).
 - **Lieu**: `music` de son `lieu.json` (un morceau de jour, un de nuit) suffit; des règles dans `rules` (`places`) pour l'affiner, un thème d'arrivée dans `arrivals`. Sans l'un ni l'autre, son ambiance seule.

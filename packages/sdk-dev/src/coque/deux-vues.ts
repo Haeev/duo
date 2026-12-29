@@ -4,7 +4,7 @@ import { PLAYER_COLOR_IDS, type PlayerColorId } from '@duo/protocol';
 import { createLocalLinkPair } from '../coeur/lien';
 import { createFakePlatform, DEFAULT_SETTINGS } from '../coeur/plateforme';
 import { loadManifest, showFatal } from './manifeste';
-import { createLocalStorageStore } from './stockages';
+import { createLocalGameStorage, createLocalStorageStore, keepsGameSettings } from './stockages';
 import { mountGameView, resumeOnEscape, type GameView } from './vue';
 
 declare global {
@@ -91,6 +91,7 @@ async function main(): Promise<void> {
     wipe,
   );
 
+  const keeps = keepsGameSettings(location.search);
   const hostName = params.get('hote') ?? 'Alex';
   const guestName = params.get('invite') ?? 'Sacha';
   const exit = (): void => {
@@ -108,6 +109,7 @@ async function main(): Promise<void> {
         manifest,
         profile: { id: 'membre-hote', name: hostName, color: colorParam('couleur-hote', 'orb') },
         link: pair.host,
+        ...(keeps ? { gameStorage: createLocalGameStorage(manifest.id, 'host') } : {}),
         store,
         slot: 1,
         ...hooks,
@@ -129,6 +131,7 @@ async function main(): Promise<void> {
           color: colorParam('couleur-invite', 'crescent'),
         },
         link: pair.guest,
+        ...(keeps ? { gameStorage: createLocalGameStorage(manifest.id, 'guest') } : {}),
         ...hooks,
       }),
   });
