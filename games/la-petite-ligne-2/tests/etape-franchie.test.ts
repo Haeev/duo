@@ -1,5 +1,6 @@
 // Cahier 4.10 et CA-32: une étape franchie par l'un, l'autre en reçoit une ligne, une seule fois;
 // celui qui l'a franchie n'a rien, et rien ne paraît au chargement d'une partie.
+import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Content } from '../src/donnees/charger';
 import type { PlayerIndex } from '../src/donnees/schemas/communs';
@@ -10,11 +11,17 @@ import type { GameEvent } from '../src/simulation/noyau/evenements';
 import type { Sim } from '../src/simulation/noyau/pas';
 import { heardKey, startTalk } from '../src/simulation/dialogues/conversation';
 import { UI_TUNING } from '../src/interface/reglages';
+import { noticeTime } from '../src/interface/temps-avis';
 import { fill, TEXTS } from '../src/interface/textes';
 import { deliveryKey } from '../src/simulation/quetes/faits';
 import { giveItem } from '../src/simulation/sac/actions';
 import { stepText } from '../src/simulation/quetes/lecture';
-import { toldStories } from '../src/simulation/quetes/recits';
+import {
+  concludingStory,
+  toldDay,
+  toldStories,
+  type ToldStory,
+} from '../src/simulation/quetes/recits';
 import { remember } from '../src/simulation/regles/memoire';
 import { installDom, type FakeElement, type FakePage } from './aides-dom';
 import { AUBRUNE, afterStory, aubruneContent, placeOf } from './aides-fetes';
@@ -66,6 +73,7 @@ function screen(page: FakePage, sim: Sim, me: PlayerIndex) {
     editorAtStart: false,
   });
   return {
+    ui,
     emit(events: readonly GameEvent[]): void {
       for (const event of events) for (const listener of listeners) listener(event);
     },
@@ -532,6 +540,140 @@ describe('ligne « Étape franchie »', () => {
       remember(contextOf(sim), `entendu.aubrune.${id}.j0`, 1, 0);
     const line = stepLine(sim.world, content, 1, doneBy(0, 'la-guerre-de-la-soupe', 'truite'));
     expect(line?.stories.map((s) => s.id)).toEqual(['colette-truite-merci']);
+  });
+
+  it('à rang égal le même jour, la page ouverte est celle qui a conclu (CT02)', () => {
+    for (const [first, last] of [
+      ['firmin-oeufs-merci', 'firmin-radis-merci'],
+      ['firmin-radis-merci', 'firmin-oeufs-merci'],
+    ] as const) {
+      const sim = afterStory(content, []);
+      for (const id of [first, last]) remember(contextOf(sim), `entendu.aubrune.${id}.j0`, 1, 0);
+      const line = stepLine(sim.world, content, 1, doneBy(0, QUEST, 'commande-jardin'));
+      expect(line?.stories.map((s) => s.id)).toEqual([last]);
+    }
+  });
+
+  it('la conversation concluante passe avant une plus récente; sinon l’habitant qui reçoit (CT02)', () => {
+    const sim = afterStory(content, []);
+    const step = (quest: string, id: string) => {
+      const found = placeOf(content)
+        .quests[quest]?.chapters.flatMap((c) => c.steps)
+        .find((s) => s.id === id);
+      if (found === undefined) throw new Error(id);
+      return found;
+    };
+    const story = (id: string): ToldStory => ({
+      kind: 'talk',
+      id,
+      place: AUBRUNE,
+      quest: QUEST,
+      step: STEP,
+      title: '',
+      heard: [true, false],
+    });
+    const pick = (at: ReturnType<typeof step>, ids: readonly string[]): string | undefined =>
+      concludingStory(sim.world, content, at, ids.map(story))?.id;
+    // Colette, sans la truite en poche: elle ne parle pas de la remise, mais c'est à elle qu'on donne.
+    const colette = placeOf(content).dialogues.find(
+      (d) => d.villager === 'colette' && d.once === null && d.when.length === 0,
+    );
+    if (colette === undefined) throw new Error('colette');
+    for (const id of [
+      colette.id,
+      'honorine-confidence',
+      'colette-truite-merci',
+      'achille-truite-secours',
+    ]) {
+      sim.world.common.day += 1;
+      remember(contextOf(sim), `entendu.aubrune.${id}.j0`, 1, 0);
+    }
+    const truite = step('la-guerre-de-la-soupe', 'truite');
+    // Rang 3: la conversation que l'étape attend, plus ancienne que l'autre.
+    for (const ids of [
+      ['honorine-confidence', 'achille-truite-secours'],
+      ['achille-truite-secours', 'honorine-confidence'],
+    ])
+      expect(pick(step(QUEST, STEP), ids)).toBe('honorine-confidence');
+    // Rang 1: l'habitant qui reçoit, plus ancien que l'autre; rang 2: la remise, avant lui.
+    for (const ids of [
+      [colette.id, 'achille-truite-secours'],
+      ['achille-truite-secours', colette.id],
+    ])
+      expect(pick(truite, ids)).toBe(colette.id);
+    expect(pick(truite, [colette.id, 'colette-truite-merci'])).toBe('colette-truite-merci');
+  });
+
+  it('un récit de remise entre au carnet le jour de la remise (CT05)', () => {
+    const sim = afterStory(content, []);
+    const told: ToldStory = {
+      kind: 'talk',
+      id: 'colette-truite-merci',
+      place: AUBRUNE,
+      quest: 'la-guerre-de-la-soupe',
+      step: 'truite',
+      title: '',
+      heard: [true, false],
+    };
+    Reflect.deleteProperty(sim.world.progress.memory, 'aubrune.soupe.truite');
+    remember(contextOf(sim), 'entendu.aubrune.colette-truite-merci.j0', 1, 0);
+    const heard = sim.world.common.day;
+    expect(toldDay(sim.world, content, told)).toBe(heard);
+    sim.world.common.day += 4;
+    remember(contextOf(sim), deliveryKey(told.quest, told.step), true, 0);
+    expect(toldDay(sim.world, content, told)).toBe(heard + 4);
+  });
+
+  it('en pause, le jeu donne une image de durée nulle: l’avis et le délai de C attendent (CS02)', async () => {
+    // Le branchement: `main.ts` ne s'importe pas ici (canevas, plateforme), on lit sa seule ligne.
+    const main = readFileSync(new URL('../src/main.ts', import.meta.url), 'utf8');
+    expect(main.match(/\bui\?*\.frame\([^;]*;/g)).toEqual([
+      'ui?.frame(session.paused() ? 0 : frame.dt);',
+    ]);
+    // Ce qu'il donne: des images de durée nulle.
+    const sim = afterStory(content, []);
+    const other = screen(installDom(), sim, 1);
+    other.notice();
+    await vi.dynamicImportSettled();
+    other.emit([doneBy(0, QUEST, 'commande-jardin')]);
+    const shown = other.notice();
+    expect(shown).not.toBe('');
+    const before = noticeTime.ms;
+    for (let i = 0; i < 2000; i++) other.ui.frame(0);
+    expect(noticeTime.ms).toBe(before);
+    expect(other.notice()).toBe(shown);
+    expect(other.notice(12)).toBe('');
+    expect(noticeTime.ms).toBeGreaterThan(before);
+  });
+
+  it('l’avis dit qui a franchi l’étape, sauf à deux ou sans personne (BH08)', () => {
+    const sim = afterStory(content, []);
+    const read = (quest: string, step: string, by: PlayerIndex | null): string =>
+      plain(
+        stepLine(sim.world, content, 1, { type: 'quest_step_done', quest, step, by })?.text ?? '',
+      );
+    const name = sim.world.players[0].name;
+    const fact = factOf('le-train-de-5h12', 'nuit-pension');
+    expect(read('le-train-de-5h12', 'nuit-pension', 0)).toBe(
+      `Étape franchie par ${name} : ${fact}`,
+    );
+    expect(read('le-train-de-5h12', 'nuit-pension', null)).toBe(`Étape franchie : ${fact}`);
+    // Une conversation manquée: le prénom, le fait, et où relire.
+    remember(contextOf(sim), 'entendu.aubrune.honorine-confidence.j0', 1, 0);
+    expect(read(QUEST, STEP, 0)).toMatch(new RegExp(`^Étape franchie par ${name}`));
+    expect(read(QUEST, STEP, 0)).toContain(factOf(QUEST, STEP));
+    expect(read(QUEST, STEP, 0)).toMatch(/À relire au carnet \(C\)\.$/);
+    // Le plus long prénom: jamais le fait n'est perdu, et le plafond tient.
+    sim.world.players[0].name = 'W'.repeat(16);
+    for (const d of placeOf(content).dialogues)
+      remember(contextOf(sim), heardKey(AUBRUNE, d, 0), 1, 0);
+    for (const quest of Object.values(placeOf(content).quests))
+      for (const s of quest.chapters.flatMap((c) => c.steps)) {
+        const text = read(quest.id, s.id, 0);
+        if (text === '') continue;
+        expect(text.length, text).toBeLessThanOrEqual(UI_TUNING.stepLine.maxChars);
+        expect(text).toContain(factOf(quest.id, s.id));
+      }
   });
 
   it('un texte d’étape finie trop long perd le nom de la suite, jamais le fait (CQ08)', () => {
