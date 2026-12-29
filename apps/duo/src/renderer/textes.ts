@@ -241,6 +241,26 @@ export const t = {
     parti: (name: string): string =>
       fr`L'ordinateur ${de(name)} n'est plus visible. Rien n'a été envoyé. À son retour, vous comparerez au besoin un nouveau code.`,
     compris: fr`J'ai compris`,
+    memoireRefaite: fr`Duo n'arrivait plus à lire le fichier qui retient l'autre ordinateur. Il l'a gardé à part et en a refait un : le code ne sera plus redemandé à chaque lancement. Vos sauvegardes n'ont pas bougé.`,
+  },
+  horloges: {
+    titre: {
+      self: fr`L'heure de cet ordinateur paraît fausse`,
+      peer: (name: string): string => fr`L'heure de l'ordinateur ${de(name)} paraît fausse`,
+      unknown: fr`Vos deux ordinateurs ne sont pas à la même heure`,
+    },
+    heures: (here: string, there: string, name: string): string =>
+      fr`Ici : ${here}. Chez ${name} : ${there}.`,
+    /** Où la corriger, selon le système de cet ordinateur. */
+    ici: {
+      darwin: fr`Corrige-la dans Réglages Système, Général, Date et heure.`,
+      win32: fr`Corrige-la dans Paramètres, Heure et langue, Date et heure.`,
+      linux: fr`Corrige-la dans les réglages de date et d'heure.`,
+    },
+    labas: (name: string): string =>
+      fr`${name} peut la corriger dans les réglages de date et d'heure de son ordinateur.`,
+    deux: fr`Vérifiez la date et l'heure des deux ordinateurs dans leurs réglages.`,
+    suite: fr`D'ici là, les nouvelles sauvegardes affichent « date inconnue ». Elles sont bien enregistrées.`,
   },
   presence: {
     la: (name: string): string => `${name} est là`,
@@ -931,6 +951,8 @@ export function toastText(kind: ToastKind, name: string, save?: string | null): 
       return t.rattachement.refuse;
     case 'pairing-gone':
       return t.rattachement.parti(name);
+    case 'memory-remade':
+      return t.rattachement.memoireRefaite;
     case 'save-changed':
       return save === undefined || save === null
         ? fr`La partie proposée a changé : c'est une nouvelle partie. Dites « C'est parti » quand vous êtes d'accord.`
@@ -968,6 +990,8 @@ export function gameToastText(kind: GameToastKind, game: string, version: string
       return fr`Ferme le salon ou termine la partie avant d'installer un jeu.`;
     case 'install-failed':
       return fr`L'installation n'a pas abouti. Vérifie la place sur le disque, puis réessaie.`;
+    case 'game-unreadable':
+      return fr`Un jeu installé ne se lit plus sur cet ordinateur. Duo le réinstallera dès qu'il pourra. Vos sauvegardes ne sont pas touchées.`;
     case 'game-settings-failed':
       return fr`${game} : tes réglages n'ont pas pu être enregistrés sur cet ordinateur.`;
   }

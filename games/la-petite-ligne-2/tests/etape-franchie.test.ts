@@ -357,7 +357,7 @@ describe('ligne « Étape franchie »', () => {
       remember(contextOf(sim), `entendu.aubrune.mado-forge.j${String(p)}`, 1, p);
     remember(contextOf(sim), deliveryKey(QUEST, 'hache-forgee'), true, 'duo');
     const [one, two] = lines(QUEST, 'hache-forgee');
-    expect(one).toBe(`Étape franchie à deux. ${factOf(QUEST, 'hache-forgee')}`);
+    expect(one).toBe(`Étape franchie à deux. ${plain(factOf(QUEST, 'hache-forgee'))}`);
     expect(two).toBe(one);
     // Un geste à deux, avec ou sans texte d'étape finie; jamais l'ordre qu'on vient d'exécuter (AZ04).
     for (const text of lines('faire-connaissance', 'bruit-temoins'))
@@ -419,7 +419,7 @@ describe('ligne « Étape franchie »', () => {
     wait(sim, 0.5);
     for (const s of screens) s.emit(events.filter((e) => e.type === 'quest_step_done'));
     for (const s of screens) {
-      expect(s.notice(0.5)).toBe(`Étape franchie à deux. ${factOf(QUEST, 'hache-forgee')}`);
+      expect(s.notice(0.5)).toBe(`Étape franchie à deux. ${plain(factOf(QUEST, 'hache-forgee'))}`);
       expect(s.notice(15)).toBe('');
     }
     const story = toldStories(sim.world, content, QUEST).find((s) => s.id === 'mado-forge');

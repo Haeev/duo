@@ -2,6 +2,7 @@
 import * as v from 'valibot';
 import { afterAll, describe, expect, it } from 'vitest';
 import type { SceneRun, StoryState } from '../src/donnees/schemas/scene';
+import { isCalling, missedItsHour } from '../src/simulation/scenes/attente';
 import { SCENE_WAITING } from '../src/simulation/scenes/reglages';
 import { SLICES, WorldSchema } from '../src/etat/monde';
 import type { Stack } from '../src/etat/joueur';
@@ -16,6 +17,7 @@ import {
 } from '../src/reseau/tranches';
 import { snapshotOf } from '../src/sauvegarde/sauvegarde';
 import { gameContent, newSim } from './aides';
+import { contextOf } from './aides-l3';
 
 /** Limite du SDK par message, et budget interne de la sauvegarde (la moitié du manifeste). */
 const SDK_LIMIT = 64 * 1024;
@@ -24,6 +26,8 @@ const SAVE_BUDGET = 512 * 1024;
 const content = gameContent();
 /** Part du budget de « commun » qui reste libre au pire: l'histoire et le calendrier grandissent. */
 const COMMON_FREE = 0.15;
+/** Octets que peut prendre, dans la progression, qui a mis la main aux étapes ouvertes (`work`). */
+const HANDS_MAX = 2560;
 
 /** Le même contenu, où le lieu de l'état au pire a ses huit annonces, au bout d'un long calendrier. */
 function withCalendar(world: ReturnType<typeof newSim>['world']): typeof content {
@@ -212,6 +216,73 @@ describe('tailles des messages', () => {
     sizes.commonBoarding = byteLength(packCommon(sliceMessage(sim.world, 'common'), calendar));
     expect(sizes.commonBoarding).toBeLessThanOrEqual(BUDGET_BYTES.common * (1 - COMMON_FREE));
     TAILLES_AU_PIRE = sizes;
+  });
+
+  it('« commun » tient aussi avec le dernier appel d’une scène rangée, partout où il part', () => {
+    const sim = worstCase();
+    const real = withCalendar(sim.world);
+    // Les scènes d'Aubrune sous le plus long nom de lieu: le rang et le temps y ont deux chiffres.
+    const aubrune = real.places.aubrune;
+    if (aubrune === undefined) throw new Error('aubrune');
+    sim.world.common.place = 'combe-veilleuse';
+    const full = {
+      ...withCalendar(sim.world),
+      places: { ...real.places, 'combe-veilleuse': aubrune },
+    };
+    const story = sim.world.common.story;
+    const def = aubrune.scenes['le-lumignon-de-la-barriere'];
+    const run = story?.paused?.[0];
+    if (story === undefined || run === undefined || def === undefined) throw new Error('scène');
+    Object.assign(run, { beat: 4, parts: [true, true] });
+    // L'hôte la marque lui-même: son heure est passée, la fête est finie.
+    sim.world.minutes = 200;
+    missedItsHour({ ...contextOf(sim), content: full }, def, run);
+    expect(isCalling(run)).toBe(true);
+    const size = (): number => byteLength(packCommon(sliceMessage(sim.world, 'common'), full));
+    const wire = packCommon(sliceMessage(sim.world, 'common'), full);
+    expect(wire.common.story?.paused?.[0]).toBeGreaterThan(9);
+    // Le temps le plus long s'écrit sur deux chiffres: un de plus que celui-ci.
+    const called = size() + 1;
+    expect(called).toBeLessThanOrEqual(BUDGET_BYTES.common * (1 - COMMON_FREE));
+    sim.world.common.travel = {
+      to: 'combe-veilleuse',
+      boarded: [false, false],
+      loaded: [false, false],
+      since: null,
+    };
+    sim.world.common.phase = 'boarding';
+    expect(size()).toBeLessThanOrEqual(BUDGET_BYTES.common * (1 - COMMON_FREE));
+    process.stdout.write(`« commun » au pire avec un dernier appel: ${String(called)} octets\n`);
+  });
+
+  it('qui a mis la main aux étapes ouvertes: peu de place dans la progression, même au pire', () => {
+    const sim = worstCase();
+    const { quests } = sim.world.progress;
+    const size = (): number => byteLength(sliceMessage(sim.world, 'progress'));
+    // Pire que le jeu: dans chaque suite d'Aubrune, l'acte le plus long a toutes ses étapes ouvertes.
+    const lines = Object.values(content.places.aubrune?.quests ?? {});
+    const busiest = lines.map((line) => {
+      const acts = line.chapters.map((c) => c.steps.map((s) => s.id));
+      return { line, steps: acts.reduce((a, b) => (b.join().length > a.join().length ? b : a)) };
+    });
+    // Elles prennent la place d'autant de suites fabriquées: quarante en tout, comme au pire.
+    for (const id of Object.keys(quests).slice(0, busiest.length))
+      Reflect.deleteProperty(quests, id);
+    for (const { line, steps } of busiest)
+      quests[line.id] = { chapter: line.chapters[0]?.id ?? '', step: steps[0] ?? '', done: false };
+    const without = size();
+    for (const { line, steps } of busiest) {
+      const quest = quests[line.id];
+      if (quest !== undefined) quest.work = Object.fromEntries(steps.map((id) => [id, [0, 1]]));
+    }
+    expect(v.safeParse(WorldSchema, sim.world).success).toBe(true);
+    const share = size() - without;
+    expect(lines.length).toBeGreaterThan(15);
+    expect(share).toBeLessThanOrEqual(HANDS_MAX);
+    expect(size()).toBeLessThanOrEqual(BUDGET_BYTES.progress);
+    process.stdout.write(
+      `progression au pire: ${String(size())} octets, dont ${String(share)} pour qui a mis la main\n`,
+    );
   });
 
   it('gardent la sauvegarde au pire sous son budget', () => {

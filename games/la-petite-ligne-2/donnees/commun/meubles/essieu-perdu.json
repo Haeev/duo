@@ -11,7 +11,17 @@
   "placeable": false,
   "series": "gare",
   "pourquoi": "Un essieu dételé, laissé par la Compagnie: la roue du brasero de Mado vient d'un de ceux-là.",
-  "bricks": [],
+  "bricks": [
+    {
+      "brick": "read",
+      "verb": "Regarder",
+      "title": "Essieu de wagon",
+      "rotation": "season",
+      "texts": [
+        "Un numéro frappé dans le moyeu, une année à demi mangée par la rouille. La roue du haut tourne encore, si on insiste."
+      ]
+    }
+  ],
   "placement": {
     "family": "exterieur"
   }

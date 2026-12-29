@@ -10,6 +10,7 @@ import { MINUTES_PER_DAY, SIM_DT } from '../simulation/noyau/constantes';
 import { idleInput } from '../simulation/noyau/entrees';
 import { interruptPlayers, type SimContext } from '../simulation/noyau/systemes';
 import type { Member } from '../simulation/noyau/monde';
+import { creditOldWork } from '../simulation/quetes/auteurs';
 import { restVehicles } from '../simulation/vehicules/etat';
 import { completeTrip } from '../simulation/voyage/index';
 import { fillText, SAVE_TEXTS } from './textes';
@@ -126,6 +127,7 @@ export function settleForResume(content: Content, world: WorldState): void {
   for (const villager of Object.values(world.places[common.place]?.villagers ?? {}))
     villager.talkingWith = null;
   completeMapObjects(content, world);
+  creditOldWork(world, content);
   // Un véhicule de voie reste où il était (rangé ou posé), à l'arrêt, les joueurs descendus.
   restVehicles(world);
   // Règle des coupures: chaque système rend ce qu'un joueur tenait et qui demandait une interface

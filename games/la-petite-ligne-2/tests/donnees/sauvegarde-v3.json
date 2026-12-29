@@ -107,6 +107,12 @@
         "v": true,
         "by": 1,
         "day": 3
+      },
+      "essai-gare.cheffe.saluee": {
+        "v": true,
+        "by": "duo",
+        "day": 3,
+        "who": 1
       }
     },
     "bonds": {

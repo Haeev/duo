@@ -53,12 +53,19 @@
           "of": "actor"
         }
       ],
-      "next": "n2"
+      "next": "n2",
+      "already": "deja"
     },
     "n2": {
       "kind": "line",
       "speaker": "honorine",
       "text": "Et s'il l'a sur la tête, c'est qu'il l'a recraché. Le pauvre homme ! Je vais prévenir Jeanne, avec des ménagements.",
+      "next": null
+    },
+    "deja": {
+      "kind": "line",
+      "speaker": "honorine",
+      "text": "Ta moitié m'a montré le sien à l'instant. Garde le tien pour qui ne l'a pas encore lu.",
       "next": null
     }
   }

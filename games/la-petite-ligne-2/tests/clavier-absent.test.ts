@@ -1,6 +1,8 @@
 // Le clavier est parti un long moment (autre fenêtre, carnet de séance de Duo): ce qui se note attend,
 // et le geste lâché se dit. Le lâcher lui-même: `gestes-tenus.test.ts`.
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import * as screens from '../src/interface/histoire/ecrans';
+import { createSceneOverlay } from '../src/interface/histoire/scene';
 import { screenLot } from '../src/interface/ecrans-tardifs';
 import { MUSIC_TEXTS } from '../src/interface/musique/textes';
 import { FISHING_TEXTS } from '../src/interface/peche/textes';
@@ -16,10 +18,13 @@ import { openHautefonte } from './aides-hautefonte';
 import { act, contentWith, wait } from './aides-l3';
 import { brasserieAt, takeAprons } from './aides-midi';
 import { rodInHand } from './aides-peche-a-deux';
+import { aubruneContent, both, moveTo, open, playThrough, quietAubrune } from './aides-scenes';
 
 afterEach(() => {
   vi.unstubAllGlobals();
 });
+
+const paused = { type: 'session_paused' } as unknown as GameEvent;
 
 type Leave = (page: FakePage, keys: EventTarget) => void;
 /** Le clavier part, et ne revient qu'à `comeBack`. */
@@ -114,26 +119,32 @@ describe('clavier absent', () => {
     },
   );
 
+  /** Le diapason sorti, au pupitre. */
+  function tuning(): { m: Machine; page: FakePage; word: () => string } {
+    const page = installDom();
+    const content = contentWith((files) => {
+      const objects = files['lieux/essai-gare/carte.json']?.objects as Record<string, unknown>[];
+      objects.push({ id: 'pupitre-1', type: 'pupitre', x: 20, y: 20.9, rotation: 0 });
+    });
+    const sim = newSim(content);
+    Object.assign(sim.world.players[0].body, { x: 18.5, y: 20 });
+    sim.world.players[0].toolbar[0] = { item: 'cornet', count: 1, wear: 0 };
+    sim.world.players[0].toolbar[1] = { item: 'diapason', count: 1 };
+    sim.world.players[0].selected = 0;
+    const m = machine(sim, 0, screenLot);
+    m.frames(2);
+    m.emit(...act(sim, 0, { type: 'use_brick', target: 'pupitre-1', brick: 'perform' }));
+    m.frames(30);
+    m.key('KeyQ');
+    m.frames();
+    const word = (): string => m.root.querySelector('.lpl-mus-tuneword')?.textContent ?? 'absent';
+    return { m, page, word };
+  }
+
   it.each(leaves)(
     'FC05: au diapason, %s: la note lâchée se dit jusqu’à l’appui suivant',
     (_, leave) => {
-      const page = installDom();
-      const content = contentWith((files) => {
-        const objects = files['lieux/essai-gare/carte.json']?.objects as Record<string, unknown>[];
-        objects.push({ id: 'pupitre-1', type: 'pupitre', x: 20, y: 20.9, rotation: 0 });
-      });
-      const sim = newSim(content);
-      Object.assign(sim.world.players[0].body, { x: 18.5, y: 20 });
-      sim.world.players[0].toolbar[0] = { item: 'cornet', count: 1, wear: 0 };
-      sim.world.players[0].toolbar[1] = { item: 'diapason', count: 1 };
-      sim.world.players[0].selected = 0;
-      const m = machine(sim, 0, screenLot);
-      m.frames(2);
-      m.emit(...act(sim, 0, { type: 'use_brick', target: 'pupitre-1', brick: 'perform' }));
-      m.frames(30);
-      m.key('KeyQ');
-      m.frames();
-      const word = (): string => m.root.querySelector('.lpl-mus-tuneword')?.textContent ?? 'absent';
+      const { m, page, word } = tuning();
       m.key('Space');
       m.frames(3);
       expect(word()).toBe('');
@@ -212,4 +223,52 @@ describe('clavier absent', () => {
       expect(results(), 'le combat a repris et fini').toBe(1);
     },
   );
+
+  it.each([...leaves, ['pause', null] as const])(
+    'FC02: carte d’une scène, %s: la touche ne reste pas affichée tenue',
+    (_, leave) => {
+      const page = installDom();
+      const content = aubruneContent();
+      const sim = quietAubrune(content, 311.8, 3);
+      open(sim, 'aubrune.acte3.veillee');
+      both(sim, 'pn-s');
+      wait(sim, 1);
+      playThrough(sim, 'l-autorail-creme', { until: 2 });
+      moveTo(sim, 0, 'pn-s');
+      moveTo(sim, 1, 'quai');
+      const cards = createSceneOverlay(
+        {
+          ...{ root: page.body as unknown as HTMLElement, content, keyLabel: () => 'Espace' },
+          ...{ keyTarget: window, busy: () => false },
+        },
+        { get: () => screens, load: () => undefined, lost: () => false },
+      );
+      const frame = (now: number): void => {
+        cards.frame(sim.world, 0, now);
+      };
+      const held = (): boolean => page.body.querySelector('.key--down') !== null;
+      frame(0);
+      frame(5000);
+      expect(held()).toBe(false);
+      vi.spyOn(performance, 'now').mockReturnValue(performance.now() + 5000);
+      page.key('keydown', 'Space');
+      frame(5100);
+      expect(held(), 'tenue').toBe(true);
+      if (leave === null) cards.onEvent(paused, 0, 5200);
+      else leave(page, page.window);
+      frame(5300);
+      expect(held(), 'lâchée').toBe(false);
+      cards.dispose();
+      vi.restoreAllMocks();
+    },
+  );
+
+  it('pause: au diapason aussi, la note lâchée se dit', () => {
+    const { m, word } = tuning();
+    m.key('Space');
+    m.frames(3);
+    m.emit(paused);
+    m.frames(2);
+    expect(word()).toBe(MUSIC_TEXTS.tuneDropped);
+  });
 });
