@@ -12,6 +12,7 @@ import type { SimContext } from '../noyau/systemes';
 import { recall } from '../regles/memoire';
 import { alarmPending } from '../scenes/reveil';
 import { freeSeat, nearestFreeSeat, postureOf, settle } from './postures';
+import { noteLying, sayNightWaits } from './reveil';
 import { heldInDeco } from './tenu';
 import type { BrickBehaviour } from './types';
 
@@ -30,6 +31,8 @@ export const sleepBehaviour: BrickBehaviour<SleepBrick> = {
     const place = nearestFreeSeat(sim, player, target, def, places);
     if (place < 0) return;
     settle(sim, player, target, def, places, place);
+    noteLying(sim, player);
+    sayNightWaits(sim, player);
     const state = sim.world.places[sim.world.common.place];
     const other: PlayerIndex = player === 0 ? 1 : 0;
     const alone = state === undefined || postureOf(state, other)?.kind !== 'sleep';

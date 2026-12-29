@@ -1084,8 +1084,9 @@ export function createInterface(options: InterfaceOptions): GameInterface {
     else if (notebook.isOpen()) used = notebook.key(raw.code, raw.shiftKey, now);
     else if (sceneLine.key(raw.code, now)) used = true;
     // Au lit, la seconde réponse du réveil (« Dormir sans réveil »).
-    else if (pad.is('confirm', raw.code) && lyingChoice()) {
-      send({ type: 'alarm_decline' });
+    else if (pad.is('confirm', raw.code) && lyingChoice() !== null) {
+      const intent = lyingChoice();
+      if (intent !== null) send(intent);
       used = true;
     } else if (pad.is('glance', raw.code) && !raw.repeat) {
       hud.glance(now);
@@ -1103,10 +1104,12 @@ export function createInterface(options: InterfaceOptions): GameInterface {
   };
   keyTarget.addEventListener('keydown', onKey);
 
-  /** Couché, une seconde réponse s'offre à ce joueur (`Aim.second`). */
-  function lyingChoice(): boolean {
+  /** Couché, ce que fait la touche de validation: dormir sans réveil, ou couper celui qui est mis. */
+  function lyingChoice(): { readonly type: 'alarm_decline' | 'alarm_cut' } | null {
     const me = local();
-    return me !== null && view.aim(me)?.second !== undefined;
+    const aim = me === null ? null : view.aim(me);
+    if (aim?.byConfirm === true) return { type: 'alarm_cut' };
+    return aim?.second === undefined ? null : { type: 'alarm_decline' };
   }
 
   /** Un écran de l'interface qui se ferme par Retour ou Échap est ouvert (hors menu du jeu). */

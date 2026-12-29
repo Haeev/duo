@@ -31,6 +31,7 @@ import { eachVehicleAim } from '../vehicules/cible';
 import { riddenBy } from '../vehicules/places';
 import { postureOf } from './postures';
 import { groundAimId } from './ramasser';
+import { alarmIsSet } from '../scenes/reveil';
 import { alarmBehaviour, sleepVerb } from './reveil';
 import { BRICK_BEHAVIOURS, ENTITY_BEHAVIOURS } from './registre';
 import type {
@@ -134,6 +135,7 @@ function lyingAim(look: Look, player: PlayerIndex, place: ReadPlace, bed: string
       action: 'alarm',
       verb,
       ...(second === null ? {} : { second }),
+      ...(alarmIsSet(look) ? { byConfirm: true as const } : {}),
       refusal: null,
       x: prop.x,
       y: prop.y,

@@ -30,7 +30,8 @@
         "set": "{nom} met le réveil: {heure}",
         "off": "{nom} coupe le réveil",
         "sleep": "{nom} préfère dormir jusqu'au matin",
-        "rings": "Le réveil sonne: {heure}. {nom} se lève"
+        "rings": "Le réveil sonne: {heure}. {nom} se lève",
+        "waits": "Au lit tous les deux: la nuit attend votre réponse"
       }
     }
   ],

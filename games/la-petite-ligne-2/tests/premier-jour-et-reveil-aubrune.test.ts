@@ -6,12 +6,13 @@ import { journal } from '../src/simulation/quetes/lecture';
 import { countHeld } from '../src/simulation/regles/conditions';
 import { recall, playerFactKey } from '../src/simulation/regles/memoire';
 import { RULES } from '../src/simulation/regles/reglages';
-import type { Sim } from '../src/simulation/noyau/pas';
+import { step as advance, type Sim } from '../src/simulation/noyau/pas';
 import { aimOf } from '../src/simulation/briques/visee';
 import { alarmIsSet } from '../src/simulation/scenes/reveil';
-import { isLying, lieDown } from './aides-prologue';
+import { isLying, lieDown, standBy } from './aides-prologue';
 import { standUp } from '../src/simulation/briques/postures';
 import { act, contextOf, wait } from './aides-l3';
+import { idleInput } from '../src/simulation/noyau/entrees';
 import { playThrough, sceneNow } from './aides-scenes';
 import {
   ACT_1,
@@ -95,10 +96,14 @@ describe('le réveil de 5 h', () => {
   /** Se couche à deux; `alarm`: le premier couché, ce joueur, met le réveil avant que l'autre s'allonge. */
   function toBed(sim: Sim, alarm: 0 | 1 | null = null): void {
     for (const p of alarm === 1 ? ([1, 0] as const) : ([0, 1] as const)) {
-      lieDown(sim, p, `lit-pension-${String(p + 1)}`);
+      rest(sim, p);
       if (p === alarm) act(sim, p, { type: 'act' });
     }
-    wait(sim, 0.3);
+  }
+  /** S'allonge, et laisse passer le court délai où un appui ne répond pas encore. */
+  function rest(sim: Sim, player: 0 | 1): void {
+    lieDown(sim, player, `lit-pension-${String(player + 1)}`);
+    wait(sim, 0.5);
   }
 
   for (const { step, key, scene, at } of NIGHTS) {
@@ -210,16 +215,22 @@ describe('le réveil de 5 h', () => {
       // Second soir: mis, coupé, remis; l'événement part aux deux, et 5 h sonnent.
       evenings();
       day = sim.world.common.day;
-      lieDown(sim, first, beds[first]);
+      rest(sim, first);
       const set = act(sim, first, { type: 'act' });
       expect(set).toContainEqual(
         expect.objectContaining({ type: 'alarm_set', player: first, answer: 'set', minutes: 300 }),
       );
       expect(isLying(sim, first)).toBe(true);
-      expect(aimOf(sim, first)?.verb).toBe('Couper le réveil');
-      expect(aimOf(sim, first)?.second).toBeUndefined();
+      // Mis: Espace n'y touche plus, Entrée le coupe, et la question se repose.
+      expect(aimOf(sim, first)).toMatchObject({ verb: 'Couper le réveil', byConfirm: true });
+      expect(promptModel(content, sim.world, first, aimOf(sim, first), keys)).toMatchObject({
+        key: 'Entrée',
+      });
       act(sim, first, { type: 'act' });
+      expect(alarmIsSet(sim)).toBe(true);
+      act(sim, first, { type: 'alarm_cut' });
       expect(alarmIsSet(sim)).toBe(false);
+      expect(aimOf(sim, first)?.second).toBe('Dormir sans réveil');
       act(sim, first, { type: 'act' });
       lieDown(sim, other, beds[other]);
       wait(sim, 0.3);
@@ -252,7 +263,7 @@ describe('le réveil de 5 h', () => {
   for (const sleeper of [0, 1] as const)
     it(`réveil mis par J${String(sleeper + 1)}, l’autre veille: il sonne à 5 h et lève le dormeur`, () => {
       const sim = evening('depart', 'aubrune.acte3.depart');
-      lieDown(sim, sleeper, `lit-pension-${String(sleeper + 1)}`);
+      rest(sim, sleeper);
       act(sim, sleeper, { type: 'act' });
       sim.world.minutes = 299.9;
       const rung = wait(sim, 1).filter((e) => e.type === 'alarm_set');
@@ -261,11 +272,18 @@ describe('le réveil de 5 h', () => {
       ]);
       expect(isLying(sim, sleeper)).toBe(false);
       expect(alarmIsSet(sim)).toBe(false);
+      // À l'aube, la nuit blanche est pour qui a veillé, pas pour le dormeur (BV02).
+      sim.world.minutes = 359.9;
+      wait(sim, 1);
+      const sleepless = ([0, 1] as const).map(
+        (p) => recall(sim.world, playerFactKey(RULES.memories.sleeplessKey, p)) !== null,
+      );
+      expect(sleepless).toEqual([sleeper !== 0, sleeper !== 1]);
     });
 
   it('réveil mis puis nuit blanche: le lendemain soir, il n’est plus mis (BU03)', () => {
     const sim = evening('depart', 'aubrune.acte3.depart');
-    lieDown(sim, 0, 'lit-pension-1');
+    rest(sim, 0);
     act(sim, 0, { type: 'act' });
     standUp(contextOf(sim), 0);
     // Personne au lit à 5 h: il se tait. L'aube arrive seule.
@@ -280,6 +298,75 @@ describe('le réveil de 5 h', () => {
     act(sim, 1, { type: 'alarm_decline' });
     wait(sim, 0.1);
     expect(sim.world.common.day).toBe(day + 1);
+  });
+
+  it('« sans réveil » dit pendant une sieste ne vaut pas pour la nuit (BV01)', () => {
+    const sim = evening('depart', 'aubrune.acte3.depart');
+    sim.world.minutes = 15 * 60 + 5;
+    rest(sim, 0);
+    act(sim, 0, { type: 'alarm_decline' });
+    standUp(contextOf(sim), 0);
+    wait(sim, 0.1);
+    sim.world.minutes = 21 * 60;
+    const day = sim.world.common.day;
+    toBed(sim);
+    expect(sim.world.common.day).toBe(day);
+    expect(aimOf(sim, 0)).toMatchObject({ verb: 'Réveil pour le train' });
+  });
+
+  it('les deux répondent au même pas: le réveil reste mis, dans tous les ordres (BV06)', () => {
+    for (const [a, b] of [
+      ['act', 'act'],
+      ['act', 'alarm_decline'],
+    ] as const) {
+      const sim = evening('depart', 'aubrune.acte3.depart');
+      const day = sim.world.common.day;
+      toBed(sim);
+      advance(
+        sim,
+        [idleInput(sim.world.tick), idleInput(sim.world.tick)],
+        [
+          { player: 0, intent: { type: a } },
+          { player: 1, intent: { type: b } },
+        ],
+      );
+      wait(sim, 0.1);
+      expect(sim.world.common.day).toBe(day);
+      expect(Math.floor(sim.world.minutes)).toBe(300);
+    }
+  });
+
+  it('le double appui qui couche ne répond pas (BV03), et la nuit dit qu’elle attend (BV05)', () => {
+    const sim = evening('depart', 'aubrune.acte3.depart');
+    const day = sim.world.common.day;
+    rest(sim, 0);
+    standBy(sim, 1, 'lit-pension-2');
+    wait(sim, 0.3);
+    const laid = act(sim, 1, { type: 'act' });
+    expect(laid).toContainEqual(expect.objectContaining({ type: 'alarm_set', answer: 'waits' }));
+    act(sim, 1, { type: 'act' });
+    act(sim, 1, { type: 'alarm_decline' });
+    wait(sim, 0.2);
+    expect(sim.world.common.day).toBe(day);
+    expect(aimOf(sim, 1)?.verb).toBe('Réveil pour le train');
+  });
+
+  it('sans réponse à 5 h, la question tient encore: répondre lève sur-le-champ (BV05)', () => {
+    const sim = evening('depart', 'aubrune.acte3.depart');
+    toBed(sim);
+    const day = sim.world.common.day;
+    // Minuit passé, toujours la même veille.
+    sim.world.minutes = 299.9;
+    wait(sim, 2);
+    expect(sim.world.common.day).toBe(day);
+    expect(sim.world.minutes).toBeGreaterThan(300);
+    expect(sim.world.minutes).toBeLessThan(305);
+    const before = sim.world.minutes;
+    act(sim, 1, { type: 'act' });
+    wait(sim, 0.1);
+    for (const p of [0, 1] as const) expect(isLying(sim, p)).toBe(false);
+    expect(sim.world.minutes).toBeGreaterThanOrEqual(before);
+    expect(sim.world.minutes).toBeLessThan(305);
   });
 
   it('sans scène au choix, un lit ne propose aucun réveil', () => {

@@ -19,6 +19,8 @@ export interface StorySettings {
    * avant elle (12 avant 5 h 12: 5 h, 25 s réelles pour rejoindre la barrière ou le quai).
    */
   readonly wakeBeforeMinutes: number;
+  /** Une fois couché, délai (s) avant qu'un appui réponde à la question du réveil: le double appui qui couche n'y répond pas. */
+  readonly alarmGuardSeconds: number;
   /**
    * Une réplique lue par un seul joueur passe d'elle-même ce délai (s) après sa lecture: filet de
    * sécurité si l'autre s'est absenté, assez long pour qu'il finisse de lire à son rythme.
@@ -50,6 +52,7 @@ export const STORY: StorySettings = {
   glanceSeconds: 3,
   triggerLateMinutes: 60,
   wakeBeforeMinutes: 12,
+  alarmGuardSeconds: 0.6,
   soloReadSeconds: 8,
   maxLineSeconds: 20,
   villagerWalkSpeed: 1.4,

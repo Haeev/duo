@@ -412,6 +412,8 @@ export class Story {
         r.wait(0.4);
         // Le train attend et le réveil se choisit: le premier couché le met, comme le dit l'objectif.
         if (aimOf(r.sim, p)?.action === 'alarm' && !alarmIsSet(r.sim)) {
+          // Le court délai où l'appui qui couche ne répond pas.
+          r.wait(0.5);
           r.send(p, { type: 'act' });
           r.wait(0.2);
           r.note(`j${String(p)} met le réveil pour le train`);

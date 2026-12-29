@@ -8,20 +8,31 @@
 import type { Content, PlaceContent } from '../../donnees/charger';
 import type { StepCondition } from '../../donnees/schemas/quete';
 import type { ReadonlyWorld } from '../../etat/monde';
+import { EARLY_WAKE_KEY } from '../noyau/horloge';
 import { evaluateStepAll } from '../quetes/conditions';
 import { sceneSeenOn } from '../quetes/faits';
 import { activeSteps } from '../quetes/moteur';
 import { STORY } from '../quetes/reglages';
-import { recall } from '../regles/memoire';
+import { playerFactKey, recall } from '../regles/memoire';
 
 /** Ce qui dit où et quand se tenir: faux au lit, c'est au duo de le rendre vrai une fois debout. */
 const PRESENCE: ReadonlySet<StepCondition['type']> = new Set(['reach', 'together', 'time_is']);
 
 /**
- * Fait du duo: la réponse donnée au lit ce soir (`brick: "alarm"`), vrai: le réveil est mis. Daté: elle
- * ne vaut que pour la nuit où elle est donnée, dormie ou non (le jour change à l'aube).
+ * Fait du duo: la réponse donnée au lit (`brick: "alarm"`). Elle vaut pour un coucher: dès que plus
+ * personne n'est au lit, la question se reposera (`briques/reveil.ts`). Le jour change à l'aube, et
+ * la réponse d'une veille ne vaut plus rien.
  */
 export const ALARM_KEY = 'sommeil.reveil-choisi';
+export const ALARM_ANSWERS = { set: 'mis', sleep: 'sans', none: 'aucune' } as const;
+
+/** Le réveil de cette nuit a déjà sonné, pour les deux ou pour un seul dormeur. */
+function hasRung({ world }: WakeLook): boolean {
+  const today = world.common.day;
+  return [EARLY_WAKE_KEY, playerFactKey(EARLY_WAKE_KEY, 0), playerFactKey(EARLY_WAKE_KEY, 1)].some(
+    (key) => recall(world, key)?.day === today,
+  );
+}
 
 export interface WakeLook {
   readonly content: Content;
@@ -61,7 +72,9 @@ function nextWake(look: WakeLook, asked: boolean, rung = false): number | null {
     if (trigger.repeat === 'once' ? seen !== null : seen === world.common.day) continue;
     const at = start - STORY.wakeBeforeMinutes;
     // Couché après l'heure du réveil: la nuit passe comme d'habitude, la scène attend la suivante.
-    if (at < 0 || (!rung && world.minutes >= at && world.minutes < dayStart)) continue;
+    // Au choix, la question tient jusqu'à la scène même: qui répond à 5 h 05 se lève sur-le-champ.
+    const until = asked && !hasRung(look) ? start : at;
+    if (at < 0 || (!rung && world.minutes >= until && world.minutes < dayStart)) continue;
     const rest = trigger.when.filter((c) => !PRESENCE.has(c.type));
     if (!evaluateStepAll({ world, content, actor: null }, rest)) continue;
     if (isAsked(look, place, scene.id) !== asked) continue;
@@ -78,7 +91,8 @@ export function offeredAlarm(look: WakeLook): number | null {
 /** La réponse de ce soir: le réveil est mis (vrai), on dort jusqu'au matin (faux), `null`: aucune. */
 export function alarmAnswer(look: WakeLook): boolean | null {
   const fact = recall(look.world, ALARM_KEY);
-  return fact?.day === look.world.common.day ? fact.v === true : null;
+  if (fact?.day !== look.world.common.day || fact.v === ALARM_ANSWERS.none) return null;
+  return fact.v === ALARM_ANSWERS.set;
 }
 
 /** Le duo a-t-il mis le réveil pour cette nuit ? */
@@ -103,6 +117,10 @@ export function alarmDue(look: WakeLook): number | null {
 export function earlyWake(look: WakeLook): number | null {
   const due = nextWake(look, false);
   const chosen = alarmIsSet(look) ? offeredAlarm(look) : null;
-  if (due === null || chosen === null) return due ?? chosen;
-  return Math.min(due, chosen);
+  const wake = due === null || chosen === null ? (due ?? chosen) : Math.min(due, chosen);
+  // Répondu après l'heure du réveil: tout de suite, jamais en arrière.
+  const { minutes } = look.world;
+  return wake !== null && minutes < look.content.settings.clock.dayStart
+    ? Math.max(wake, minutes)
+    : wake;
 }
