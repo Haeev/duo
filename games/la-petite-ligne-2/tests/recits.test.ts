@@ -2,6 +2,7 @@
 // un seul joueur se relit chez l'autre au carnet, comme les scènes; rien n'est imposé aux deux.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createStoryReader } from '../src/interface/carnet/recits';
+import { storyLot } from '../src/interface/carnet/recits-a-la-demande';
 import { announceStory, stepLine } from '../src/interface/etape-franchie';
 import { createNotebook } from '../src/interface/carnet';
 import { azertyLabel } from '../src/interface/index';
@@ -467,7 +468,7 @@ describe('C43: ce qui a été raconté se relit au carnet', () => {
     expect(shown()).not.toContain('sans toi');
   });
 
-  it('l’onglet Quêtes s’ouvre sur la suite annoncée, jusqu’à ce qu’elle soit relue (CM01)', async () => {
+  it('C ouvre l’onglet Quêtes sur la suite annoncée, une fois par annonce; sa carte garde la marque (CP02, CP04, CP05)', async () => {
     const sim = afterStory(content, []);
     const page = installDom();
     const root = page.body as unknown as HTMLElement;
@@ -495,20 +496,65 @@ describe('C43: ce qui a été raconté se relit au carnet', () => {
       (s) => s.id === 'honorine-confidence',
     );
     if (told === undefined) throw new Error('récit');
+    // L'onglet laissé ouvert est un autre: c'est l'annonce qui décide, sans onglet demandé.
+    book.open(0, 'settings');
+    book.close();
+    const tab = (): string =>
+      page.body.querySelector('.signet[aria-selected=true]')?.getAttribute('title') ?? '';
+    const marks = (): string[] =>
+      page.body.querySelectorAll('.a-relire').map((n) => n.textContent.trim());
     announceStory(told);
-    book.open(0, 'quests');
+    book.open(0);
     book.frame(sim.world, 1);
+    expect(tab()).toBe('Quêtes');
     expect(title()).toContain(titleOf('la-minute-d-ecart'));
-    // D ouvre le récit annoncé; relu, on revient à sa suite, et la prochaine fois à la suivie.
+    expect(marks()).toEqual(['1 à relire']);
+    book.close();
+    // Pas relu: le carnet revient pourtant à la suite suivie, et la marque dit où il reste à lire.
+    book.open(0);
+    book.frame(sim.world, 1);
+    expect(tab()).toBe('Quêtes');
+    expect(title()).toContain(titleOf(followed));
+    expect(marks()).toEqual(['1 à relire']);
+    book.close();
+    // Une nouvelle annonce le rouvre dessus; D ouvre le récit, et relu, la marque s'en va.
+    announceStory(told);
+    book.open(0);
+    book.frame(sim.world, 1);
     book.key('KeyD', false, 1000);
     expect(page.body.querySelector('.recit-page')?.dataset.page).toBe('talk:honorine-confidence');
     vi.spyOn(performance, 'now').mockReturnValue(performance.now() + 5000);
     book.frame(sim.world, 1);
     book.key('KeyA', false, 7000);
     expect(title()).toContain(titleOf('la-minute-d-ecart'));
-    book.close();
-    book.open(0, 'quests');
+    expect(marks()).toEqual([]);
+    book.dispose();
+  });
+
+  it('au premier C de la partie, l’annonce ouvre déjà les Quêtes (CP02)', async () => {
+    const sim = afterStory(content, []);
+    const page = installDom();
+    remember(contextOf(sim), 'entendu.aubrune.honorine-confidence.j0', 1, 0);
+    const told = toldStories(sim.world, content, 'la-minute-d-ecart').find(
+      (s) => s.id === 'honorine-confidence',
+    );
+    if (told === undefined) throw new Error('récit');
+    storyLot.load();
+    await vi.dynamicImportSettled();
+    const book = createNotebook(
+      page.body as unknown as HTMLElement,
+      content,
+      () => undefined,
+      azertyLabel,
+      0,
+    );
     book.frame(sim.world, 1);
-    expect(title()).toContain(titleOf(followed));
+    announceStory(told);
+    book.open(0);
+    book.frame(sim.world, 1);
+    expect(page.body.querySelector('.signet[aria-selected=true]')?.getAttribute('title')).toBe(
+      'Quêtes',
+    );
+    book.dispose();
   });
 });
