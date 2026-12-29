@@ -3,7 +3,7 @@
 import { expect, test } from '@playwright/test';
 import { settle } from '../aides-e2e/contenu';
 import { readToEnd, talkScreen } from '../aides-e2e/conversation';
-import { startDuo } from '../aides-e2e/duo';
+import { startDuo, type Side } from '../aides-e2e/duo';
 
 test.use({ viewport: { width: 320, height: 180 } });
 
@@ -13,6 +13,61 @@ const LONGEST = [
   '2 étapes franchies par Alix. Basile a le bois du plancher. Firmin a compté\u00a0: il manque cinq âmes.',
   '2 étapes, dont celle-ci. Mado a reforgé une hache. L’autre attend ses pierres. À\u00a0lire\u00a0au\u00a0carnet\u00a0(C).',
 ];
+
+interface AxNode {
+  readonly nodeId: string;
+  readonly parentId?: string;
+  readonly ignored: boolean;
+  readonly role?: { readonly value?: string };
+  readonly name?: { readonly value?: string };
+  readonly backendDOMNodeId?: number;
+}
+
+/**
+ * Le texte des zones d'annonce d'avis, lu dans l'arbre d'accessibilité de Chromium: une entrée par
+ * zone présente, et une de plus par endroit où le même avis se lirait encore.
+ */
+async function spoken(side: Side): Promise<string[]> {
+  const cdp = await side.page.context().newCDPSession(side.page);
+  try {
+    await cdp.send('DOM.enable');
+    const { frameTree } = await cdp.send('Page.getFrameTree');
+    const out: string[] = [];
+    for (const frameId of [
+      frameTree.frame.id,
+      ...(frameTree.childFrames ?? []).map((c) => c.frame.id),
+    ]) {
+      const { nodes } = (await cdp.send('Accessibility.getFullAXTree', { frameId })) as unknown as {
+        readonly nodes: readonly AxNode[];
+      };
+      const textUnder = (id: string): string =>
+        nodes
+          .filter((n) => n.parentId === id)
+          .map((n) =>
+            n.role?.value === 'StaticText' ? (n.name?.value ?? '') : textUnder(n.nodeId),
+          )
+          .join('');
+      const zones = new Set<string>();
+      for (const n of nodes) {
+        if (n.ignored || n.role?.value !== 'status' || n.backendDOMNodeId === undefined) continue;
+        const { node } = await cdp.send('DOM.describeNode', { backendNodeId: n.backendDOMNodeId });
+        const at = (node.attributes ?? []).indexOf('class');
+        if (!(node.attributes?.[at + 1] ?? '').split(' ').includes('avis-dit')) continue;
+        zones.add(n.nodeId);
+        out.push(textUnder(n.nodeId));
+      }
+      const inZone = (n: AxNode | undefined): boolean =>
+        n !== undefined &&
+        (zones.has(n.nodeId) || inZone(nodes.find((p) => p.nodeId === n.parentId)));
+      for (const n of nodes)
+        if (n.role?.value === 'StaticText' && n.name?.value?.startsWith('Étape franchie') === true)
+          if (!n.ignored && !inZone(n)) out.push(`ailleurs: ${n.name.value}`);
+    }
+    return out.map((text) => text.replaceAll('\u00a0', ' '));
+  } finally {
+    await cdp.detach();
+  }
+}
 
 test('en fenêtre étroite, l’avis tient en trois lignes et le rappel passe dessous', async ({
   browser,
@@ -87,9 +142,15 @@ test('en fenêtre étroite, l’avis tient en trois lignes et le rappel passe de
     text.textContent = 'Alix a choisi, à toi de dire ton choix à Achille. '.repeat(3);
     banner.hidden = false;
   });
+  // Ce que voit un lecteur d'écran (CZ08): la zone d'annonce est dans l'arbre avant l'avis, vide.
+  expect(await spoken(guest)).toEqual(['']);
   await readToEnd(host);
   const notice = guest.game().locator('.lpl-ui .notice');
   await expect(notice).toContainText('Firmin veut faire revenir le train.', { timeout: 30_000 });
+  // L'avis paru, la même zone porte son texte, et lui seul le porte: il ne se dit pas deux fois.
+  expect(await spoken(guest)).toEqual([
+    'Étape franchie par Alix. Firmin veut faire revenir le train. À lire au carnet (C).',
+  ]);
   // Seul avec l'avis, puis avec l'annonce d'une fête, posée sous l'avis; interface agrandie ou non.
   for (const feast of [false, true])
     for (const zoom of [1, 1.15]) {
@@ -138,6 +199,7 @@ test('en fenêtre étroite, l’avis tient en trois lignes et le rappel passe de
   });
   // L'avis parti, le rappel remonte à sa place.
   await expect(notice).toBeHidden({ timeout: 20_000 });
+  expect(await spoken(guest)).toEqual(['']);
   await expect
     .poll(async () => (await guest.game().locator('.lpl-ui > .decision-rappel').boundingBox())?.y)
     .toBeLessThan(20);
