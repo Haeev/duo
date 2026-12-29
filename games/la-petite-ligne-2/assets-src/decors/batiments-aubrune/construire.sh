@@ -17,4 +17,6 @@ else
   construire_ou_arreter batiments-aubrune "$FILTRE" \
     duo-python "$ICI/construire.py" --pieces "$SORTIE/pieces/pieces-aubrune.glb" --fiches "$FICHES" --sortie "$SORTIE"
 fi
+# Remet les JSON à la mise en forme du dépôt: la chaîne redonne ses fichiers versionnés tels quels.
+(cd "$PAQUET" && pnpm exec prettier --log-level warn --write "$SORTIE/batiments.json")
 python3 "$ICI/verifier.py" "$SORTIE" "$FICHES" "$PAQUET/donnees/lieux/aubrune/plan.json"
