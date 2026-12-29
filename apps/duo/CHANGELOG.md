@@ -35,6 +35,7 @@ Les changements de l'application Duo, version par version, écrits pour les deux
 - Si Duo retrouve une sauvegarde sans pouvoir dire si elle est la dernière (horloge fausse un soir), il vous montre les deux sans trancher.
 - Si l'ordinateur de l'hôte s'éteint d'un coup, vous lisez tous les deux de quelle sauvegarde vous repartirez.
 - Si tes réglages d'un jeu ne peuvent pas être lus au lancement, Duo te le dit et les garde pour la prochaine partie.
+- Si un antivirus retient les fichiers de Duo au lancement, Duo patiente; s'il ne peut pas démarrer, il le dit au lieu de ne rien afficher.
 - Un disque qui ne répond plus ne fige plus le chargement: Duo revient au salon et dit pourquoi.
 - Près de « C'est parti », le salon dit quelle partie va se lancer.
 - L'invitation dit quelle partie t'attend, et « C'est parti » ne vaut que pour la partie affichée: si elle change, chacun le redit.

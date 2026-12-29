@@ -193,6 +193,7 @@ export const TEXTS = {
     'stack-full': 'Pile pleine',
     'store-full': 'Plus de place',
     'story-item': 'Objet d’histoire, gardé',
+    'quest-meal': 'Gardé pour une quête. Mange-le depuis le sac',
     'too-dirty': 'Lave-toi d’abord',
     'too-far': 'Trop loin',
     'train-due': 'Un train arrive',

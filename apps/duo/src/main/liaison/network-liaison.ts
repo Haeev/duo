@@ -138,6 +138,7 @@ export class NetworkLiaison implements Liaison {
   private peerSession: HostSession | null = null;
   private linkDown = false;
   private active = false;
+  private playing = false;
   private deadlineTimer: (() => void) | null = null;
   private absentTimer: (() => void) | null = null;
   private qualityTimer: (() => void) | null = null;
@@ -628,9 +629,11 @@ export class NetworkLiaison implements Liaison {
       this.own.match !== null ||
       (this.peerSession?.salon ?? null) !== null ||
       (this.peerSession?.match ?? null) !== null;
-    if (active === this.active) return;
+    const playing = this.own.match !== null || (this.peerSession?.match ?? null) !== null;
+    if (active === this.active && playing === this.playing) return;
     this.active = active;
-    this.link?.setActive(active);
+    this.playing = playing;
+    this.link?.setActive(active, playing);
   }
 
   /** La plateforme et l'interface comptent en `Date.now()`: les heures leur sont rapportées. */
