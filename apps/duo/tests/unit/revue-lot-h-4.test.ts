@@ -163,7 +163,9 @@ describe('HR01: divergence dont l’autre moitié n’arrive pas', () => {
     expect(a.state().salon?.saveNote).toEqual({
       kind: 'conflict',
       kept: 'Compteur 3',
+      keptAt: expect.any(Number) as unknown,
       other: 'Compteur 40',
+      otherAt: expect.any(Number) as unknown,
       absent: true,
     });
     expect(await current(a)).toBe('Compteur 3');

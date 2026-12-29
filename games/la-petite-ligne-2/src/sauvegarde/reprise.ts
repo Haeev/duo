@@ -61,7 +61,8 @@ export function seatMembers(
   player.name = match.member.name.slice(0, 40);
   player.look = null;
   player.gender = null;
-  return fillText(SAVE_TEXTS.replacedGuest, { name: player.name, previous: match.previous });
+  const text = player.name === match.previous ? SAVE_TEXTS.newComputer : SAVE_TEXTS.replacedGuest;
+  return fillText(text, { name: player.name, previous: match.previous });
 }
 
 /** Les cases sauvegardées, dans la longueur voulue (cases ajoutées vides, cases en trop perdues). */

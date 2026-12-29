@@ -57,11 +57,34 @@ export interface SafeWriteOptions {
 }
 
 /** Cause d'un échec d'écriture, telle qu'on peut la dire au joueur (M-22). */
-export type WriteFailure = 'disk-full' | 'locked' | 'other';
+/** `stuck`: le système n'a jamais répondu, ni réussite ni erreur. */
+export type WriteFailure = 'disk-full' | 'locked' | 'stuck' | 'other';
+
+const NO_ANSWER = 'ESTALL';
+
+/**
+ * Rend `work`, ou échoue s'il n'a pas répondu au bout de `ms`. Le travail, lui, continue: rien ne
+ * permet d'arrêter une opération du système, et ce qui la suit doit rester derrière elle.
+ */
+export function within<T>(work: Promise<T>, ms: number): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      reject(noAnswer());
+    }, ms);
+    work.then(resolve, reject).finally(() => {
+      clearTimeout(timer);
+    });
+  });
+}
+
+export function noAnswer(): Error {
+  return Object.assign(new Error('le disque ne répond pas'), { code: NO_ANSWER });
+}
 
 export function writeFailureOf(error: unknown): WriteFailure {
   const code = errorCode(error);
   if (code === 'ENOSPC' || code === 'EDQUOT') return 'disk-full';
+  if (code === NO_ANSWER) return 'stuck';
   if (code === 'EROFS' || (code !== undefined && TRANSIENT_CODES.has(code))) return 'locked';
   return 'other';
 }

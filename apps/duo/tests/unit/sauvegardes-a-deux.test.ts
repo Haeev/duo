@@ -106,7 +106,9 @@ describe('C16: la partie se retrouve quel que soit celui qui héberge', () => {
       expect(machine.state().salon?.saveNote).toEqual({
         kind: 'conflict',
         kept: 'A3',
+        keptAt: expect.any(Number) as unknown,
         other: 'B1',
+        otherAt: expect.any(Number) as unknown,
       });
     await play(net, b, a);
     expect(b.game.count).toBe(3);

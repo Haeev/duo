@@ -266,8 +266,8 @@ export class NetworkLiaison implements Liaison {
     this.applyOwn({ type: 'close' });
   }
 
-  selectSave(choice: SalonGame['saveChoice'], save: SalonGame['save']): void {
-    this.applyOwn({ type: 'select-save', saveChoice: choice, save });
+  selectSave(choice: SalonGame['saveChoice'], save: SalonGame['save'], picked = false): void {
+    this.applyOwn({ type: 'select-save', saveChoice: choice, save, picked });
   }
 
   joinSalon(): void {
