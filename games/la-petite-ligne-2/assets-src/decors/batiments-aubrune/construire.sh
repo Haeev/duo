@@ -5,14 +5,16 @@
 set -euo pipefail
 ICI="$(cd "$(dirname "$0")" && pwd)"
 PAQUET="$(cd "$ICI/../../.." && pwd)"
+source "$ICI/../../construire-ou-arreter.sh"
 FICHES="$PAQUET/donnees/lieux/aubrune/batiments"
 SORTIE="$PAQUET/assets/lieux/aubrune/batiments"
 mkdir -p "$SORTIE/pieces"
+FILTRE="^BATIMENT|^CONSTRUCTION|^PIECES"
 if [ $# -ge 1 ]; then
-  duo-python "$ICI/construire.py" --fiches "$FICHES" --sortie "$SORTIE" --seulement "$1" 2>&1 \
-    | grep -E "^BATIMENT|^CONSTRUCTION|^PIECES|Error|Traceback|^  File" || true
+  construire_ou_arreter batiments-aubrune "$FILTRE" \
+    duo-python "$ICI/construire.py" --fiches "$FICHES" --sortie "$SORTIE" --seulement "$1"
 else
-  duo-python "$ICI/construire.py" --pieces "$SORTIE/pieces/pieces-aubrune.glb" --fiches "$FICHES" --sortie "$SORTIE" 2>&1 \
-    | grep -E "^BATIMENT|^CONSTRUCTION|^PIECES|Error|Traceback|^  File" || true
+  construire_ou_arreter batiments-aubrune "$FILTRE" \
+    duo-python "$ICI/construire.py" --pieces "$SORTIE/pieces/pieces-aubrune.glb" --fiches "$FICHES" --sortie "$SORTIE"
 fi
 python3 "$ICI/verifier.py" "$SORTIE" "$FICHES" "$PAQUET/donnees/lieux/aubrune/plan.json"
