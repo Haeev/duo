@@ -32,6 +32,8 @@ interface Bench {
   journal(actions: readonly GameAction[]): void;
   readonly state: {
     slowHand: boolean;
+    /** Ce que l'écran montre comme cible. */
+    target: string | null;
     veiled: boolean;
     lit: boolean;
     captured: boolean;
@@ -62,6 +64,7 @@ function bench(sim = newSim(content), loading = false): Bench {
     time: 0,
     second: false,
     slowHand: false,
+    target: 'pommier' as string | null,
   };
   const view = {
     content: sim.content,
@@ -88,6 +91,7 @@ function bench(sim = newSim(content), loading = false): Bench {
     veiled: () => state.veiled,
     lit: () => state.lit,
     now: () => state.time,
+    shownTarget: { step: () => state.target, verb: () => undefined },
     journal: {
       take: () => {
         const taken = journal;
@@ -380,12 +384,23 @@ describe('touches de la barre au noir', () => {
       t.press();
       t.light();
       expect(t.played).toEqual([1]);
-      t.state.time += late;
+      t.dark(late);
+      expect(t.played).toEqual([1]);
       t.take(1);
       t.controls.step();
       t.controls.step();
       expect([late, t.played]).toEqual([late, played]);
     }
+  });
+
+  it('sans cible à l’écran, l’objet et l’action partent ensemble, dans l’ordre', () => {
+    const t = bench();
+    Object.assign(t.state, { slowHand: true, target: null });
+    t.press('slot-2');
+    t.press();
+    t.press('slot-3');
+    t.light();
+    expect(t.played).toEqual([1, 'act', 2]);
   });
 
   it('une pause ou une fenêtre quittée oublie aussi ce que le jeu n’a pas lu (JG05)', () => {

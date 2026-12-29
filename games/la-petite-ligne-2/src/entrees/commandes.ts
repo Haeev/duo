@@ -175,7 +175,8 @@ export function createControls(options: ControlsOptions): Controls {
    * périme pas, ni le fondu qui suit (le joueur voit l'image venir, et attend sa touche).
    */
   let darkMs = 0;
-  let darkSeen = now();
+  let livedMs = 0;
+  let lastStep = now();
   /** Ce qui a été donné au noir, jusqu'à la pleine lumière. */
   const held = new DarkPresses({
     darkMs: tuning.veiledActMs ?? 0,
@@ -250,8 +251,10 @@ export function createControls(options: ControlsOptions): Controls {
       const lit = options.lit?.() ?? true;
       const here = moment(world, local);
       const time = now();
-      if (veiled) darkMs += Math.min(FROZEN_IMAGE_MS, time - darkSeen);
-      darkSeen = time;
+      const lived = Math.min(FROZEN_IMAGE_MS, time - lastStep);
+      lastStep = time;
+      livedMs += lived;
+      if (veiled) darkMs += lived;
       // Les touches 1 à 4 répondent aussi à un choix de scène: jamais à l'aveugle.
       const choosing =
         world !== null &&
@@ -292,9 +295,10 @@ export function createControls(options: ControlsOptions): Controls {
         }
       } else if (lit) {
         const bar = { selected: me?.selected ?? null, count: me?.toolbar.length ?? 0 };
-        played = held.play(time, darkMs, here, bar, {
+        played = held.play(time, livedMs, darkMs, here, bar, {
           hands: !choosing,
           act: () => !blindAct(view, world, local),
+          aimed: target !== null,
         });
         act = played.includes('act');
       }
@@ -335,7 +339,8 @@ export function createControls(options: ControlsOptions): Controls {
       if (!captured) {
         // Daté du pas que l'écran montre: l'hôte juge un geste minuté (balancier) sur ce pas.
         // Prise par un geste de scène, la touche part avec les commandes du pas, sans intention.
-        if (act && asked === null)
+        const sendAct = (): void => {
+          if (!act || asked !== null) return;
           view.send(
             world === null
               ? { type: 'act' }
@@ -346,13 +351,18 @@ export function createControls(options: ControlsOptions): Controls {
                   ...(verb === undefined ? {} : { verb }),
                 },
           );
+        };
         // Un choix de scène prend les touches 1 à 4, le temps de choisir.
         if (choice !== null) {
           const run = world?.common.story?.scene ?? null;
           const at = run === null ? {} : { at: { scene: run.id, beat: run.beat } };
           if (choice < 4) view.send({ type: 'scene_choose', option: choice, ...at });
         }
-        for (const slot of played) if (slot !== 'act') view.send({ type: 'select_slot', slot });
+        // Dans l'ordre des touches: l'hôte change la main avant, ou après, l'action.
+        if (!played.includes('act')) sendAct();
+        for (const slot of played)
+          if (slot === 'act') sendAct();
+          else view.send({ type: 'select_slot', slot });
         // À bord d'un véhicule de voie, Entrée prépare ou annule une course (l'hôte décide).
         const place = world?.places[world.common.place];
         if (confirm && local !== null && place !== undefined && riddenBy(place, local) !== null)

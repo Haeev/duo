@@ -15,7 +15,7 @@ export interface HoldTuning {
   readonly darkMs: number;
   /** Temps réel au plus entre l'appui et la lumière (ms), images figées comprises. */
   readonly realMs: number;
-  /** Une fois l'image éclairée, attente au plus de l'objet que l'action doit utiliser (ms). */
+  /** Une fois l'image éclairée, attente au plus de l'objet que l'action doit utiliser (ms vécues). */
   readonly waitMs: number;
 }
 
@@ -57,11 +57,15 @@ export class DarkPresses {
     readonly dark: number;
     readonly where: string;
   }[] = [];
-  /** L'action attend que la main tienne `wanted`, jusqu'à `until`; puis la main prend `then`. */
+  /**
+   * L'action attend que la main tienne `wanted`, jusqu'à `until` (temps vécu) et jamais au-delà de
+   * `realMs` après l'appui (`at`); puis la main prend `then`.
+   */
   private waiting: {
     readonly wanted: number | null;
     readonly then: number | null | undefined;
     readonly until: number;
+    readonly at: number;
     readonly where: string;
   } | null = null;
 
@@ -85,17 +89,22 @@ export class DarkPresses {
   /**
    * L'image est éclairée: ce qui part à ce pas. `hands`: la barre peut répondre (faux pendant un
    * choix de scène); `act`: l'action peut partir sans répondre à ce que le joueur n'a pas pu lire.
+   * `aimed`: l'écran montre une cible; ce qu'elle propose dépend de l'objet, l'action l'attend donc.
+   * Sans cible, l'hôte reçoit l'objet puis l'action, dans l'ordre: rien à attendre.
+   * `lived`: le temps vécu (ms), images figées plafonnées.
    */
   play(
     now: number,
+    lived: number,
     dark: number,
     where: string,
     bar: Bar,
-    may: { readonly hands: boolean; readonly act: () => boolean },
+    may: { readonly hands: boolean; readonly act: () => boolean; readonly aimed: boolean },
   ): readonly Played[] {
     const { waiting } = this;
     if (waiting !== null) {
-      const late = now >= waiting.until || waiting.where !== where;
+      const late =
+        lived >= waiting.until || now - waiting.at >= this.tuning.realMs || waiting.where !== where;
       if (!late && bar.selected !== waiting.wanted) return [];
       this.waiting = null;
       const out: Played[] = !late && may.act() ? ['act'] : [];
@@ -104,15 +113,15 @@ export class DarkPresses {
       return out;
     }
     if (this.queue.length === 0) return [];
-    const keys = this.queue
+    const kept = this.queue
       .filter(
         (press) =>
           press.where === where &&
           now - press.at < this.tuning.realMs &&
           dark - press.dark < this.tuning.darkMs,
       )
-      .map(({ key }) => key)
-      .filter((key) => key === 'act' || may.hands);
+      .filter(({ key }) => key === 'act' || may.hands);
+    const keys = kept.map(({ key }) => key);
     this.queue = [];
     const isHand = (key: HeldKey): key is HandKey => key !== 'act';
     // Une action au plus: la dernière. Les touches d'avant choisissent son objet.
@@ -128,12 +137,15 @@ export class DarkPresses {
       bar.count,
     );
     if (acts < 0) return then === undefined ? [] : [then];
-    if (wanted === undefined || wanted === bar.selected) {
-      const out: Played[] = may.act() ? ['act'] : [];
+    const ready = wanted === undefined || wanted === bar.selected;
+    if (ready || !may.aimed) {
+      const out: Played[] = ready ? [] : [wanted];
+      if (may.act()) out.push('act');
       if (then !== undefined) out.push(then);
       return out;
     }
-    this.waiting = { wanted, then, until: now + this.tuning.waitMs, where };
+    const at = kept[acts]?.at ?? now;
+    this.waiting = { wanted, then, until: lived + this.tuning.waitMs, at, where };
     return [wanted];
   }
 }
