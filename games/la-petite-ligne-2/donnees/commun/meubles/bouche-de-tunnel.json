@@ -4,13 +4,13 @@
   "name": "Sortie du tunnel",
   "model": "tunnel-mouth",
   "size": {
-    "w": 3,
+    "w": 5,
     "h": 1
   },
   "solid": false,
   "placeable": false,
   "series": null,
-  "pourquoi": "Le seuil de sortie d'une galerie, à la place de la porte de maison. Il se vise par son seuil, au mur: qui vient d'entrer lui tourne le dos.",
+  "pourquoi": "La sortie d'une galerie, à la place de la porte de maison: les pieds de l'arc et le seuil. Elle se vise par son seuil, au mur: qui vient d'entrer lui tourne le dos.",
   "bricks": [
     {
       "brick": "passage"

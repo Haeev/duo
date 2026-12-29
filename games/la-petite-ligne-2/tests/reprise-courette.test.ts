@@ -1,7 +1,7 @@
 // Personne ne reste enfermé (KP01, 2026-12-28): une partie enregistrée dans l'ancien tunnel à ciel
 // ouvert (0.24.0) se réveille là d'où l'on marche jusqu'au quai, et aucune zone d'Aubrune n'est
 // close sur un joueur que le déblocage croirait libre.
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { Sim } from '../src/simulation/noyau/pas';
 import { freeGround, freePlayer } from '../src/simulation/noyau/deblocage';
 import { bodyCollides, isBlockedCell } from '../src/simulation/noyau/grille';
@@ -11,9 +11,23 @@ import { closedDoorSet } from '../src/simulation/lieux/chemins';
 import { interiorAt } from '../src/simulation/lieux/portes';
 import { DECOR_MANIFEST } from '../src/rendu/lieu/decors-manifeste';
 import { conditionalObjects, isObjectPresent } from '../src/simulation/lieux/presents';
+import type * as Grille from '../src/simulation/noyau/grille';
 import { newSim } from './aides';
 import { contentWith } from './aides-l3';
 import { send } from './aides-noyau';
+
+/** Départs de chaque parcours de la grille (`reachableCells`), comptés sans rien y changer. */
+const departs = vi.hoisted((): [number, number][] => []);
+vi.mock('../src/simulation/noyau/grille', async (original) => {
+  const grille = await original<typeof Grille>();
+  return {
+    ...grille,
+    reachableCells: (...args: Parameters<typeof Grille.reachableCells>) => {
+      departs.push([args[1], args[2]]);
+      return grille.reachableCells(...args);
+    },
+  };
+});
 
 const CONTENT = contentWith((files) => {
   const settings = files['commun/reglages.json'] as { start: Record<string, unknown> };
@@ -144,22 +158,20 @@ describe('reprise d’une partie enregistrée dans l’ancien tunnel', () => {
     expect(libre).toMatchObject({ x: QUAI.x, y: QUAI.y });
   });
 
-  it('KY06: quatre-vingts objets au sol ne coûtent qu’un parcours de la carte', () => {
-    const charge = (n: number, x: number): number => {
+  it('KY06: un seul parcours de la carte pour tous les objets au sol, aucun si rien n’est à ramener', () => {
+    /** Parcours partis du quai pendant la remise en place de `n` objets posés en x. */
+    const parcours = (n: number, x: number): number => {
       const avant = partie(AVANT_LA_SCENE);
       const place = avant.world.places.aubrune;
       if (place === undefined) throw new Error('état d’Aubrune absent');
       for (let i = 0; i < n; i++)
         place.ground.push({ id: 900 + i, stack: { item: 'bois', count: 1 }, x, y: 14 + i / 4 });
-      const t0 = performance.now();
+      departs.length = 0;
       freeGround(avant.content, avant.world);
-      return performance.now() - t0;
+      return departs.filter(([dx, dy]) => dx === QUAI.x && dy === QUAI.y).length;
     };
-    charge(1, 364);
-    const un = Math.min(charge(1, 364), charge(1, 364), charge(1, 364));
-    // Un parcours par objet donnait 80 fois le temps d'un seul.
-    expect(charge(80, 364)).toBeLessThan(20 * un + 20);
-    expect(charge(80, QUAI.x)).toBeLessThan(5);
+    expect([parcours(0, 364), parcours(80, QUAI.x)]).toEqual([0, 0]);
+    expect([parcours(1, 364), parcours(80, 364)]).toEqual([1, 1]);
   });
 
   it('grille de la Compagnie fermée, on ne reparaît pas dans la galerie close', () => {
