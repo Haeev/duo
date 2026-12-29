@@ -89,12 +89,13 @@ function listed(list: readonly string[] | undefined, value: string | null): bool
   return list === undefined || (value !== null && list.includes(value));
 }
 
-/** Ce temps de scène fait-il sonner des coups qu'une règle laisse à nu ? */
-export function startsTolling(table: MusicTable, scene: string, beat: number): boolean {
-  return table.rules.some(
+/** Combien de temps (s) sonnent les coups que ce temps de scène fait partir; 0: aucun. */
+export function tollSeconds(table: MusicTable, scene: string, beat: number): number {
+  const rule = table.rules.find(
     ({ when: { scenes, fromBeat = 0, afterSeconds } }) =>
       afterSeconds !== undefined && fromBeat === beat && scenes?.includes(scene) === true,
   );
+  return rule?.when.afterSeconds ?? 0;
 }
 
 /** Des coups de cloche de cette scène sonnent-ils encore ? Une règle attend leur fin. */

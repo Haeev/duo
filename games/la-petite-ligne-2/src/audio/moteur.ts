@@ -9,12 +9,13 @@
  * Boucles par `AudioBufferSourceNode` (jamais `<audio loop>`, qui marque le raccord).
  */
 import { PLACE_SYSTEMS } from '../simulation/noyau/systemes-de-lieu';
+import { sceneSeenOn } from '../simulation/quetes/faits';
 import type { AudioBus } from '@duo/sdk';
 import type { RandomSource } from '@duo/sdk/sim';
 import type { GameView } from '../session';
 import type { BabbleInfo } from '../interface/dialogue';
 import type { GameEvent } from '../simulation/noyau/evenements';
-import { layerGains, rolling } from './ambiance';
+import { aboardLayer, layerGains, onlyLayer } from './ambiance';
 import { Babbler } from './babil';
 import { dbToGain, place, type Placement } from './espace';
 import { StepTracker, stepSound } from './pas';
@@ -436,8 +437,16 @@ export function createAudioEngine(options: AudioEngineOptions): AudioEngine {
     const world = view.world();
     if (world === null) return;
     const { phase, place, story } = world.common;
-    const riding = phase === 'travel' || rolling(tables.ambience, place, story?.scene?.id ?? null);
-    const gains = layerGains(tables.ambience, world.minutes, riding);
+    const aboard = aboardLayer(
+      tables.ambience,
+      place,
+      story?.scene?.id ?? null,
+      (scene) => sceneSeenOn(world, place, scene) !== null,
+    );
+    const gains =
+      aboard === null || phase === 'travel'
+        ? layerGains(tables.ambience, world.minutes, phase === 'travel')
+        : onlyLayer(tables.ambience, aboard);
     const t = ctx.currentTime;
     for (const [id, layer] of layers) {
       const file = tables.ambience.layers[id]?.file;

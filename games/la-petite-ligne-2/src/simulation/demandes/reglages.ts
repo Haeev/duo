@@ -24,7 +24,7 @@ export const REQUESTS = {
     seenPrefix: 'vue-',
   },
   /**
-   * Un jour de fête, rien ne se tire: les commerces ferment, chacun est à la fête. Le concours de la
+   * Un jour de fête (un événement à date fixe), rien ne se tire: les commerces ferment, chacun est à la fête. Le concours de la
    * soupe est la fête de l'automne.
    */
   feastKinds: ['festival', 'contest'] as readonly string[],

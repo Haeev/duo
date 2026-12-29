@@ -19,10 +19,24 @@ function smooth(t: number): number {
   return t * t * (3 - 2 * t);
 }
 
-/** Ce lieu est-il un wagon qui roule, dans cette scène ? */
-export function rolling(table: AmbienceTable, place: string, scene: string | null): boolean {
+/**
+ * La couche qui joue seule dans un lieu qui est un wagon (`aboard`): celle du voyage tant qu'il roule,
+ * celle du dehors (`outside`) pendant une scène d'arrêt et après elle. `null`: ce n'est pas un wagon.
+ */
+export function aboardLayer(
+  table: AmbienceTable,
+  place: string,
+  scene: string | null,
+  isSeen: (scene: string) => boolean,
+): string | null {
   const wagon = table.aboard[place];
-  return wagon !== undefined && (scene === null || !wagon.stopped.includes(scene));
+  if (wagon === undefined) return null;
+  if (wagon.stopped.some((id) => id === scene || isSeen(id))) return wagon.outside;
+  return Object.entries(table.layers).find(([, { when }]) => when === 'travel')?.[0] ?? null;
+}
+
+export function onlyLayer(table: AmbienceTable, only: string): Record<string, number> {
+  return Object.fromEntries(Object.keys(table.layers).map((id) => [id, id === only ? 1 : 0]));
 }
 
 /**

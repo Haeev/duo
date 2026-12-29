@@ -28,7 +28,8 @@ import { GameStorageFiles } from './data/game-storage';
 import { LocalHistory } from './data/local-history';
 import { LocalSaves } from './data/local-saves';
 import { SCORE_RULES } from './data/score';
-import { within } from './data/safe-write';
+import { hasAbandonedWork, sharedPatience, within } from './data/safe-write';
+import { pruneCrashDumps } from './crash-dumps';
 import { MachineStore, START_LIMIT_MS } from './data/store';
 import { GameShelf } from './games/shelf';
 import { scanGames, type Catalog, type GameEntry, type GameRoot } from './games/catalog';
@@ -46,11 +47,13 @@ import { Platform } from './platform';
 import { APP_ORIGIN, handleAppProtocol, handleGameProtocol, registerSchemes } from './protocols';
 import { hardenSession } from './security';
 import { AppVersionChecker, REPOSITORY_URL, VERSION_FILE_URL } from './versions';
-import { StartupSign, startSafely, type StartupExits } from './startup';
+import { StartupSign, startSafely, type ShownSign, type StartupExits } from './startup';
 import { AppWindow } from './window';
 
 const APP_USER_MODEL_ID = 'io.github.haeev.duo';
 const GAME_PARTITION = 'duo-jeux';
+const STEP_MIN_MS = 500;
+const NOTEBOOK_MS = 3000;
 
 const options = parseCommandLine(process.argv, process.cwd());
 if (options.dataDir !== null) {
@@ -111,7 +114,7 @@ if (!app.requestSingleInstanceLock()) {
 }
 
 /** Petite fenêtre du lancement, sans la page de Duo: ses fichiers ne sont pas encore lus. */
-function showWaiting(text: string): () => void {
+function showWaiting(text: string): ShownSign {
   const waiting = new BrowserWindow({
     width: 460,
     height: 150,
@@ -129,9 +132,12 @@ function showWaiting(text: string): () => void {
 font:16px system-ui,sans-serif;text-align:center;background:#1b1d2a;color:#fff}</style>
 <p role="status">${text}</p></html>`;
   void waiting.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(page)}`);
-  return () => {
-    if (!waiting.isDestroyed()) waiting.destroy();
-  };
+  return Object.assign(
+    () => {
+      if (!waiting.isDestroyed()) waiting.destroy();
+    },
+    { visible: () => !waiting.isDestroyed() },
+  );
 }
 
 const isMac = process.platform === 'darwin';
@@ -236,6 +242,10 @@ async function handle(
 }
 
 async function start(shown: () => void): Promise<void> {
+  // Une seule échéance pour tout le lancement. Passée, chaque étape garde de quoi répondre si son disque
+  // va bien.
+  const patience = sharedPatience(START_LIMIT_MS);
+  const left = (): number => Math.max(STEP_MIN_MS, patience());
   const userData = app.getPath('userData');
   const journal = createJournal(path.join(userData, 'logs'), systemSanitizer());
   journal.write('info', 'app', 'starting', {
@@ -249,13 +259,6 @@ async function start(shown: () => void): Promise<void> {
 
   Menu.setApplicationMenu(isMac ? buildApplicationMenu() : null);
 
-  const notebook = await within(
-    createNotebookStore({
-      ...notebookRoot(),
-      settingsFile: path.join(userData, 'carnet-de-seance.json'),
-    }),
-    START_LIMIT_MS,
-  );
   const notebookDetails = (): Record<string, unknown> => ({
     duo: app.getVersion(),
     electron: process.versions.electron,
@@ -265,7 +268,7 @@ async function start(shown: () => void): Promise<void> {
   });
 
   const store = new MachineStore(userData);
-  const loaded = await store.load();
+  const loaded = await store.load(left());
   if ('kind' in loaded) {
     // M-29 (données d'une version plus récente): écran dédié au lot L9.
     journal.write('error', 'data', 'format-too-new', { format: loaded.format });
@@ -274,6 +277,17 @@ async function start(shown: () => void): Promise<void> {
   }
   for (const file of loaded.recovered) journal.write('warn', 'data', 'file-recovered', { file });
 
+  // Après l'indispensable, et sans le retenir: le dossier Documents est parfois sur un réseau.
+  const notebook = await within(
+    createNotebookStore({
+      ...notebookRoot(),
+      settingsFile: path.join(userData, 'carnet-de-seance.json'),
+    }),
+    Math.min(NOTEBOOK_MS, left()),
+  ).catch((error: unknown) => {
+    journal.write('warn', 'app', 'notebook-unavailable', { message: String(error) });
+    return null;
+  });
   let gameRootById = new Map<string, string>();
   const loadCatalog = async (): Promise<Catalog> => {
     const scanned = await scanGames(gameRoots());
@@ -302,13 +316,20 @@ async function start(shown: () => void): Promise<void> {
     },
     // Salon ouvert, un jeu retiré le fermerait sous les joueurs.
     idle: () => platform.canUpdate() && platform.snapshot().salon === null,
+    repair: async (id) => {
+      const outcome = await installer.repair(id);
+      if (outcome?.ok !== true) return false;
+      journal.write('info', 'games', 'game-repaired', { id, version: outcome.version });
+      platform.announceRepaired(outcome.name, outcome.version);
+      return true;
+    },
     broken: () => {
       platform.announceUnreadable();
+      void updater?.check();
     },
     journal,
   });
-  const catalog = await shelf.read();
-  shelf.note(catalog);
+  const catalog = await shelf.first(left());
   serve(catalog);
 
   const defaultSession = session.defaultSession;
@@ -332,7 +353,8 @@ async function start(shown: () => void): Promise<void> {
     });
   });
   // Relu une fois, au lancement: les sauvegardes faites ensuite le sont avec un partenaire connu.
-  const played = await within(saves.any(), START_LIMIT_MS);
+  // Sans réponse, on fait comme s'il y en avait: un inconnu passera par le code.
+  const played = await within(saves.any(), left()).catch(() => true);
   // Réseau local de dev-reseau (ADR 0007 et 0008). Rien n'écoute avant l'accord de E03:
   // `start()` est appelé par `startLiaisonIfAllowed`.
   const liaison = new NetworkLiaison({
@@ -405,6 +427,7 @@ async function start(shown: () => void): Promise<void> {
           effectiveVersion: (id) => platform.gameVersion(id),
           isIdle: () => platform.canUpdate(),
           isHeld: (id) => shelf.isHeld(id),
+          isBroken: (id) => shelf.isBroken(id),
           onPresent: showPresent,
           allowUrl: allowPackageUrl,
           onStatus: (snapshot) => {
@@ -509,12 +532,11 @@ async function start(shown: () => void): Promise<void> {
       ? { scoreRules: { ...SCORE_RULES, minSessionMs: Number(process.env.DUO_TEST_SCORE_MIN_MS) } }
       : {}),
   });
-  await platform.recoverInterrupted();
+  await platform.recoverInterrupted(left());
   // Chaque salon relit la sienne: un disque lent ne retient pas la fenêtre pour autant.
-  await within(platform.refreshSaveSummaries(), START_LIMIT_MS).catch((error: unknown) => {
+  await within(platform.refreshSaveSummaries(), left()).catch((error: unknown) => {
     journal.write('warn', 'saves', 'summaries-late', { message: String(error) });
   });
-  shelf.start();
 
   let appWindow: AppWindow | null = null;
   const devServer = process.env.ELECTRON_RENDERER_URL;
@@ -581,8 +603,7 @@ async function start(shown: () => void): Promise<void> {
       events: platform.gameEvents,
       isMac,
       devTools,
-      notebook,
-      notebookDetails,
+      ...(notebook === null ? {} : { notebook, notebookDetails }),
     });
     platform.attachGameHost(gameHost);
     platform.attachWindow(created);
@@ -594,10 +615,18 @@ async function start(shown: () => void): Promise<void> {
   openWindow = createWindow;
   windowShown = true;
   shown();
-  await platform.startLiaisonIfAllowed();
+  shelf.start();
+  void pruneCrashDumps(app.getPath('crashDumps')).catch((error: unknown) => {
+    journal.write('warn', 'app', 'crash-dumps-kept', { message: String(error) });
+  });
 
   app.on('activate', () => {
     createWindow();
+  });
+  // Tout est rangé et le journal vidé. Une lecture ou une écriture restée sans réponse retiendrait
+  // encore le processus, et son verrou: Duo ne pourrait plus se relancer.
+  app.on('quit', () => {
+    if (hasAbandonedWork()) process.kill(process.pid, 'SIGKILL');
   });
   let shutdownDone = false;
   app.on('before-quit', (event) => {
@@ -659,4 +688,7 @@ async function start(shown: () => void): Promise<void> {
       }),
     };
   }
+
+  // En dernier: la mémoire du réseau peut se faire attendre, et Duo doit déjà savoir se fermer.
+  await platform.startLiaisonIfAllowed();
 }
