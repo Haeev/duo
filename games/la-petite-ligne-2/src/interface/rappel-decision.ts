@@ -149,7 +149,9 @@ export function createDecisionBanner(root: HTMLElement, content: Content): Decis
         readAt = now;
         first = decisionReminderTexts(world, content, me)[0];
         taken = screenTaken(root);
-        toggle(banner, 'decision-rappel--bord', bannerAside(root));
+        const aside = bannerAside(root);
+        toggle(banner, 'decision-rappel--bord', aside);
+        toggle(root, 'lpl-ui--etroit', aside);
         const signature = first === undefined ? '' : `${first.head}|${first.body}`;
         if (signature !== drawn) draw(first);
         if (queued && !noticeUp(root)) queued = false;

@@ -308,9 +308,11 @@
     pop var(--d-base) var(--ease-bounce) both,
     bat 1.6s ease-in-out 0.3s infinite;
 }
+/* Grossi sur place: les trois à zéro ne poussent ni vers le rappel ni vers l'avis. */
 .lpl-ui .need--zero {
-  width: 3.5rem;
-  height: 3.5rem;
+  width: 3.375rem;
+  height: 3.375rem;
+  margin: -0.1875rem;
 }
 .lpl-ui .need--zero::after {
   content: '';
@@ -521,8 +523,8 @@
   left: 50%;
   top: 0.75rem;
   z-index: 39;
-  /* Entre les besoins (jusqu'à 26rem, habillage encré) et l'avis (24,75rem depuis la droite). */
-  max-width: min(34rem, calc(100% - 53rem));
+  /* Entre les besoins (jusqu'à 26,4rem, encrés, à zéro et qui battent) et l'avis (24,75rem depuis la droite). */
+  max-width: min(34rem, calc(100% - 54.5rem));
   transform: translateX(-50%);
   pointer-events: none;
   animation: fondu var(--d-slow) var(--ease) both;
@@ -555,6 +557,10 @@
   top: 10.25rem;
   max-width: 20.5rem;
   transform: none;
+}
+/* Et le titre d'une scène descend sous les besoins: entre eux et le bord, il ne tient pas. */
+.lpl-ui.lpl-ui--etroit .scene-title {
+  top: 4.75rem;
 }
 /* Quilles: le niveau à bulle du lanceur tient le coin; l'avis se pose dessous. */
 .lpl-ui:has(
