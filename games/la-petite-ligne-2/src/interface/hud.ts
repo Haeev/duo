@@ -40,6 +40,8 @@ const WEATHER_ICONS = {
 
 /** Projection d'un point du monde (m) vers l'écran (px CSS), `null` hors champ. */
 /** Hauteurs (m) où s'accrochent la bulle d'action et le jeton de l'autre joueur. */
+/** Écart (px) gardé entre l'avis et le rappel de décision, côte à côte. */
+const NOTICE_GAP_PX = 8;
 const PROMPT_HEIGHT = 1.1;
 const TOKEN_HEIGHT = 2.2;
 /** Hauteur (m) du jeton posé au-dessus d'une silhouette (apparence pas encore révélée). */
@@ -521,6 +523,13 @@ export function createHud(
           : 0;
       if (bottom !== noticeBottom) root.style.setProperty('--avis-bas', `${String(bottom)}px`);
       noticeBottom = bottom;
+      // Fenêtre étroite: le rappel de décision du centre laisse passer l'avis (`interface.css`).
+      const banner = bottom > 0 ? root.querySelector<HTMLElement>('.decision-rappel') : null;
+      const meets =
+        banner !== null &&
+        !banner.hidden &&
+        notice.offsetLeft < (root.clientWidth + banner.offsetWidth) / 2 + NOTICE_GAP_PX;
+      if (noticeWas || bottom === 0) toggle(root, 'hud--avis-large', meets);
 
       show(glanceLayer, glancing && !menu);
       if (glancing) {

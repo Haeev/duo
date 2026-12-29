@@ -754,6 +754,11 @@ describe('ligne « Étape franchie »', () => {
       expect(plain(stepLine(sim.world, content, me, event)?.text ?? '')).toBe(
         `Étape franchie à deux. ${fact}`,
       );
+    // Groupée avec une autre faite à deux, la ligne le dit encore (CZ07).
+    const pair = ['nuit-pension', 'abattre'].flatMap(
+      (id) => stepLine(sim.world, content, 1, { ...doneBy(0, quest, id), shared: true }) ?? [],
+    );
+    expect(plain(stepsLine(pair, 'C')?.text ?? '')).toMatch(/^2 étapes franchies à deux\. /);
     // Sans texte écrit non plus, l'avis ne nomme pas le dernier qui a parlé.
     const bare = stepLine(sim.world, withoutDoneText(content), 1, {
       ...doneBy(0, QUEST, STEP),
