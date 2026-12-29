@@ -2,14 +2,20 @@
 // profil, réglages. Chaque fichier porte un champ `schema` et passe par son
 // schéma Valibot à la lecture.
 import { randomUUID } from 'node:crypto';
-import { constants } from 'node:fs';
-import { copyFile } from 'node:fs/promises';
 import path from 'node:path';
 import * as v from 'valibot';
 import { PLAYER_COLORS } from '../../shared/players';
 import { checkPseudo } from '../../shared/pseudo';
 import type { Profile, Settings } from '../../shared/state';
-import { readJsonSafe, writeJsonSafe, type JsonRead } from './safe-write';
+import {
+  ensureCopy,
+  readJsonSafe,
+  sharedPatience,
+  type JsonRead,
+  within,
+  writeJsonSafe,
+  writeJsonTwice,
+} from './safe-write';
 import { SaveHeadSchema } from './save-head';
 
 export const DATA_FORMAT = 1;
@@ -158,14 +164,11 @@ export interface DataProblem {
 }
 
 /**
- * L'antivirus de Windows tient volontiers ces fichiers au lancement. Sans eux Duo ne démarre pas: la
- * même patience que pour la clé du duo. Au-delà, l'erreur remonte, et rien n'est tiré à neuf.
+ * L'antivirus de Windows tient volontiers ces fichiers au lancement, l'un après l'autre. Sans eux Duo
+ * ne démarre pas: une seule attente pour tous, au-delà de laquelle l'erreur remonte, disque muet
+ * compris. Rien n'est tiré à neuf.
  */
-const START_PATIENCE_MS = 5000;
-
-function readAtStart<T>(file: string, schema: v.GenericSchema<unknown, T>): Promise<JsonRead<T>> {
-  return readJsonSafe(file, schema, new Date(), undefined, START_PATIENCE_MS);
-}
+export const START_LIMIT_MS = 15_000;
 
 export class MachineStore {
   constructor(private readonly dir: string) {}
@@ -175,7 +178,16 @@ export class MachineStore {
   }
 
   /** Lit tout au démarrage; crée ce qui manque. */
-  async load(): Promise<MachineData | DataProblem> {
+  load(limitMs = START_LIMIT_MS): Promise<MachineData | DataProblem> {
+    // Un peu avant la limite: un fichier tenu garde sa vraie raison, un disque muet a la sienne.
+    return within(this.read(sharedPatience(limitMs * 0.95)), limitMs);
+  }
+
+  private async read(patience: () => number): Promise<MachineData | DataProblem> {
+    const readAtStart = <T>(
+      file: string,
+      schema: v.GenericSchema<unknown, T>,
+    ): Promise<JsonRead<T>> => readJsonSafe(file, schema, new Date(), undefined, patience());
     const recovered: string[] = [];
     const format = await readAtStart(this.file('format.json'), FormatSchema);
     if (format.status === 'ok' && format.value.format > DATA_FORMAT) {
@@ -191,24 +203,20 @@ export class MachineStore {
       machineId = machine.value.machineId;
       // Écrit une seule fois, il n'aurait jamais de copie: perdu, les parties d'ici deviendraient
       // celles d'« un autre ordinateur ».
-      await copyFile(
-        this.file('machine.json'),
-        this.file('machine.json.bak'),
-        constants.COPYFILE_EXCL,
-      ).catch(() => undefined);
+      await ensureCopy(this.file('machine.json')).catch(() => undefined);
     } else {
       if (machine.status === 'invalid' && machine.quarantined !== null) {
         recovered.push(machine.quarantined);
       }
       machineId = randomUUID();
-      for (let copy = 0; copy < 2; copy += 1)
-        await writeJsonSafe(this.file('machine.json'), { schema: 1, machineId });
+      await writeJsonTwice(this.file('machine.json'), { schema: 1, machineId });
     }
 
     const profileRead = await readAtStart(this.file('profile.json'), ProfileFileSchema);
     let profile: Profile | null = null;
     if (profileRead.status === 'ok') {
       profile = { pseudo: profileRead.value.pseudo, color: profileRead.value.color };
+      await ensureCopy(this.file('profile.json')).catch(() => undefined);
     } else if (profileRead.status === 'invalid' && profileRead.quarantined !== null) {
       recovered.push(profileRead.quarantined);
     }
@@ -225,7 +233,7 @@ export class MachineStore {
   }
 
   async saveProfile(profile: Profile): Promise<void> {
-    await writeJsonSafe(this.file('profile.json'), { schema: 1, ...profile });
+    await writeJsonTwice(this.file('profile.json'), { schema: 1, ...profile });
   }
 
   async saveSettings(settings: SettingsFile): Promise<void> {

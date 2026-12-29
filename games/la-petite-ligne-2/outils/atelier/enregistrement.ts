@@ -14,6 +14,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import * as prettier from 'prettier';
+import { asQuarterTurn, mergeMove, type Pose, startRank } from '../../src/atelier/fusion.ts';
 import type { SourceOperation } from '../../src/atelier/types';
 import { chaineChangee, fabriquer, livrer, signerLesSources } from '../lieu/chaine.ts';
 import { ecrireTout, photographier, retouchesDepuis } from '../lieu/ecriture.ts';
@@ -43,29 +44,6 @@ export class RefusEnregistrement extends Error {
     this.name = 'RefusEnregistrement';
     this.fautes = fautes;
   }
-}
-
-type Depart = Extract<SourceOperation, { op: 'deplacer' | 'retirer' }>;
-
-const asQuart = (rotation: number): 0 | 1 | 2 | 3 =>
-  ([0, 1, 2, 3] as const).find((q) => q === rotation) ?? 0;
-
-/**
- * Le rang d'un meuble de départ, qui n'a pas d'identifiant: celui que la page a vu s'il y est
- * encore, sinon l'unique meuble du même type à la même place (la liste a bougé), sinon, pour un
- * déplacement, le même rang et le même type (il a été déplacé). -1: ce n'est plus lui.
- */
-function rangDe(liste: readonly unknown[], op: Depart): number {
-  if (op.prop === undefined) return op.index;
-  const { prop, avant, index } = op;
-  const estLui = (m: unknown, place: boolean): boolean =>
-    isRecord(m) &&
-    m.prop === prop &&
-    (!place || avant === undefined || (m.x === avant.x && m.y === avant.y));
-  if (estLui(liste[index], true)) return index;
-  const autres = liste.flatMap((m, rang) => (estLui(m, true) ? [rang] : []));
-  if (autres.length === 1) return autres[0] ?? -1;
-  return op.op === 'deplacer' && estLui(liste[index], false) ? index : -1;
 }
 
 type Cible =
@@ -138,26 +116,18 @@ export function traduire(
     nom: string,
     ou: string,
     op: Extract<SourceOperation, { op: 'deplacer' }>,
-    la: { readonly x: number; readonly y: number; readonly rotation: number },
-  ): { readonly x: number; readonly y: number; readonly rotation: number } => {
-    const { avant } = op;
-    if (avant === undefined) return { x: op.x, y: op.y, rotation: op.rotation };
-    // Ce que l'opération n'a pas changé garde ce que dit la source, plus récente peut-être.
-    const memePlace = avant.x === op.x && avant.y === op.y;
-    const memeSens = avant.rotation === op.rotation;
-    if (!memePlace && (la.x !== avant.x || la.y !== avant.y))
+    la: Pose,
+  ): Pose => {
+    const vers = mergeMove(op, la);
+    if (vers.replacesPlace)
       remplaces.push(
         `« ${nom} »: ${ou} l’avait mis en (${String(la.x)}, ${String(la.y)}) depuis la copie que tu vois; ta place la remplace`,
       );
-    if (!memeSens && la.rotation !== avant.rotation)
+    if (vers.replacesTurn)
       remplaces.push(
         `« ${nom} »: ${ou} l’avait tourné (rotation ${String(la.rotation)}) depuis la copie que tu vois; ta rotation la remplace`,
       );
-    return {
-      x: memePlace ? la.x : op.x,
-      y: memePlace ? la.y : op.y,
-      rotation: memeSens ? la.rotation : op.rotation,
-    };
+    return { x: vers.x, y: vers.y, rotation: vers.rotation };
   };
   // Ordre des meubles de chaque liste (identifiant et type), pour choisir où insérer une pose.
   const ordres = new Map<string, { id: string; type: string | null }[]>([
@@ -221,7 +191,7 @@ export function traduire(
         );
         return;
       }
-      const rang = rangDe(liste, op);
+      const rang = startRank(liste, op);
       const entree: unknown = liste[rang];
       if (op.prop !== undefined && (rang < 0 || !isRecord(entree))) {
         fautes.push(
@@ -346,7 +316,7 @@ export function traduire(
         ...(quand === undefined ? {} : { quand }),
       });
     if (vers.rotation !== actuelle.rotation)
-      sortie.push({ op: 'tourner', dans: ou, id: op.id, rotation: asQuart(vers.rotation) });
+      sortie.push({ op: 'tourner', dans: ou, id: op.id, rotation: asQuarterTurn(vers.rotation) });
     // Ce qu'il porte le suit, comme dans la page: l'opération suivante part de là.
     etats.set(ou, bouger(meubles, op.id, vers));
   });
@@ -510,6 +480,7 @@ export async function enregistrerOperations(
         `${String(erreurs.length)} erreur(s) nouvelle(s) du contrôle de cohérence: corrige, ou enregistre avec --malgre "raison"`,
       ],
       controle,
+      ...avis,
       ms: ms(),
     };
   if (options.ecrire === false)

@@ -209,6 +209,70 @@ describe('une demande factice', () => {
     act(sim, 0, { type: 'talk_choose', option: 'donner' });
     expect(countItem(sim.world.players[0], 'pomme')).toBe(0);
     expect(recall(sim.world, requestKey(AUBRUNE, 'etat'))?.v).toBe('done');
+    // Personne n'avait rien remis: la réplique du second ne se dit pas (BX01).
+    expect(talkView(sim.content, sim.world, 0)?.text).not.toMatch(/Ta moitié vient de/);
+  });
+
+  it('l’autre vient de la remettre: qui n’a pas l’objet ne s’en occupe plus (BX06)', () => {
+    const sim = simAt(onlyFake('colette'), 7, 4);
+    expect(addItem(sim.content, sim.world.players[0], 'pomme', 1)).toBe(0);
+    for (const p of [0, 1] as const) {
+      expect(startTalk(contextOf(sim), p, 'colette')).toBe(true);
+      for (let i = 0; i < 6 && talkView(sim.content, sim.world, p)?.options.length === 0; i++)
+        act(sim, p, { type: 'talk_next' });
+    }
+    act(sim, 0, { type: 'talk_choose', option: 'donner' });
+    act(sim, 1, { type: 'talk_choose', option: 'plus-tard' });
+    expect(talkView(sim.content, sim.world, 1)?.text).toMatch(/^Ta moitié vient de m'apporter/);
+    act(sim, 1, { type: 'talk_next' });
+    expect(sim.world.players[1].talk).toBeNull();
+  });
+
+  it.each([
+    ['colette-pommes', /la compote cuit déjà/],
+    ['martial-mures', /cueilli.*le presbytère n'a qu'une marmite/],
+    ['barnabe-pain', /sauvé du geai/],
+  ] as const)('%s: la réponse au second parle de cette demande-là (BY06)', (id, words) => {
+    const place = content.places[AUBRUNE];
+    const said = (request: string): string => {
+      const node = place?.dialogues.find((d) => d.id === `demande-${request}`)?.nodes.deja;
+      return node?.kind === 'line' ? node.text : '';
+    };
+    expect(said(id)).toMatch(words);
+    // Aucune autre demande ne la reprend: elle ne vaudrait pas pour un autre objet.
+    const others = (place?.requests?.list ?? []).filter((r) => r.id !== id);
+    expect(others.length).toBeGreaterThan(5);
+    for (const other of others) expect(said(other.id), other.id).not.toMatch(words);
+  });
+
+  it('une réponse propre à l’habitant remplace celle des réglages (BY06)', () => {
+    const given = 'Ta moitié a été plus rapide que toi.';
+    const place = onlyFake('colette', { given }).places[AUBRUNE];
+    const line = place?.dialogues.find((d) => d.id === 'demande-factice')?.nodes.deja;
+    expect(line).toMatchObject({ kind: 'line', text: given });
+  });
+
+  it('une demande d’hier restée à l’écran ne s’honore plus après l’aube (BZ01)', () => {
+    const sim = simAt(onlyFake('colette'), 7, 4);
+    expect(addItem(sim.content, sim.world.players[0], 'pomme', 1)).toBe(0);
+    expect(startTalk(contextOf(sim), 0, 'colette')).toBe(true);
+    for (let i = 0; i < 6 && talkView(sim.content, sim.world, 0)?.options.length === 0; i++)
+      act(sim, 0, { type: 'talk_next' });
+    // Le tirage du lendemain est passé: une autre demande, ou aucune.
+    const key = (field: string): string => requestKey(AUBRUNE, field);
+    sim.world.common.day += 1;
+    for (const [field, value] of [
+      [REQUESTS.facts.day, sim.world.common.day],
+      [REQUESTS.facts.today, REQUESTS.states.none],
+      [REQUESTS.facts.state, REQUESTS.states.none],
+    ] as const)
+      remember(contextOf(sim), key(field), value, 'duo');
+    const money = sim.world.players[0].money;
+    act(sim, 0, { type: 'talk_choose', option: 'donner' });
+    expect(countItem(sim.world.players[0], 'pomme')).toBe(1);
+    expect(sim.world.players[0].money).toBe(money);
+    expect(recall(sim.world, key('faites'))).toBeNull();
+    expect(sim.world.players[0].talk).toBeNull();
   });
 
   it("sans l'objet en main, on ne peut que remettre à plus tard, et la demande reste ouverte", () => {

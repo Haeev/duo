@@ -357,7 +357,7 @@ describe('ligne « Étape franchie »', () => {
       remember(contextOf(sim), `entendu.aubrune.mado-forge.j${String(p)}`, 1, p);
     remember(contextOf(sim), deliveryKey(QUEST, 'hache-forgee'), true, 'duo');
     const [one, two] = lines(QUEST, 'hache-forgee');
-    expect(one).toBe(`Étape franchie à deux. ${factOf(QUEST, 'hache-forgee')}`);
+    expect(one).toBe(`Étape franchie à deux. ${plain(factOf(QUEST, 'hache-forgee'))}`);
     expect(two).toBe(one);
     // Un geste à deux, avec ou sans texte d'étape finie; jamais l'ordre qu'on vient d'exécuter (AZ04).
     for (const text of lines('faire-connaissance', 'bruit-temoins'))
@@ -419,7 +419,7 @@ describe('ligne « Étape franchie »', () => {
     wait(sim, 0.5);
     for (const s of screens) s.emit(events.filter((e) => e.type === 'quest_step_done'));
     for (const s of screens) {
-      expect(s.notice(0.5)).toBe(`Étape franchie à deux. ${factOf(QUEST, 'hache-forgee')}`);
+      expect(s.notice(0.5)).toBe(`Étape franchie à deux. ${plain(factOf(QUEST, 'hache-forgee'))}`);
       expect(s.notice(15)).toBe('');
     }
     const story = toldStories(sim.world, content, QUEST).find((s) => s.id === 'mado-forge');
@@ -777,7 +777,7 @@ describe('ligne « Étape franchie »', () => {
     expect(mine?.stories).toEqual([]);
   });
 
-  it('une moitié chacun chez Honorine, en vrai: les deux lisent « à deux », et la moitié de l’autre s’ouvre (CY01, BO04)', async () => {
+  it('une moitié chacun chez Honorine, en vrai: les deux lisent « à deux », sans invitation à lire la moitié de l’autre (CY01, BO04)', async () => {
     for (const last of [0, 1] as const) {
       const first = last === 0 ? 1 : 0;
       const visits = 'faire-connaissance';
@@ -817,13 +817,13 @@ describe('ligne « Étape franchie »', () => {
         { type: 'quest_step_done', quest: visits, step: 'honorine', by: last, shared: true },
       ]);
       for (const s of screens) s.emit(done);
-      const line = `Étape franchie à deux. ${plain(factOf(visits, 'honorine'))} À lire au carnet (C).`;
+      const line = `Étape franchie à deux. ${plain(factOf(visits, 'honorine'))}`;
       const reader = createStoryReader(
         { invalidate: () => undefined, goto: () => undefined, keyLabel: azertyLabel },
         content,
         () => undefined,
       );
-      // La consigne est juste pour chacun: le carnet montre en entier la moitié que l'autre a entendue.
+      // Elle se raconte au banc (`readHint: false`); le carnet la garde pour qui l'ouvre de lui-même.
       for (const [me, id, said] of [
         [last, 'honorine-debut', 'Un soir, un homme descend du train avec une valise vide'],
         [first, 'honorine-suite', "on y a mis deux tasses, et elle n'est jamais repartie"],
@@ -835,6 +835,19 @@ describe('ligne « Étape franchie »', () => {
         expect(right?.textContent).toContain(said);
       }
     }
+  });
+
+  it('`readHint: false` tait l’invitation dans la ligne groupée aussi', () => {
+    const sim = afterStory(content, []);
+    for (const id of ['honorine-debut', 'honorine-suite'])
+      remember(contextOf(sim), `entendu.aubrune.${id}.j0`, 1, 0);
+    const lines = ['honorine', 'achille'].flatMap(
+      (id) => stepLine(sim.world, content, 1, doneBy(0, 'faire-connaissance', id)) ?? [],
+    );
+    expect(lines).toHaveLength(2);
+    expect(lines[0]?.stories).toEqual([]);
+    expect(stepsLine(lines, 'C')?.stories).toEqual([]);
+    expect(stepsLine(lines, 'C')?.text).not.toContain('carnet');
   });
 
   it('image au noir: ni l’avis ni le délai de C ne s’écoulent (CV05)', async () => {

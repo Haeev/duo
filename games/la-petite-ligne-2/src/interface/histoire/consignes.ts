@@ -11,9 +11,11 @@ import type { PlayerIndex } from '../../donnees/schemas/communs';
 import type { SceneRun } from '../../donnees/schemas/scene';
 import type { DeepReadonly, ReadonlyWorld } from '../../etat/monde';
 import type { GameEvent } from '../../simulation/noyau/evenements';
+import { watchKeys } from '../clavier-perdu';
 import { el, setAttr, setText, toggle } from '../dom';
 import type { ProjectToScreen } from '../hud';
 import { fill } from '../textes';
+import { createSpokenZone } from '../zone-dite';
 import type { SceneCardModel, RowState, SceneRowModel } from './modele';
 import { createNotices } from './annonces';
 import { answers, shownProgress, shownState } from './echo';
@@ -89,9 +91,10 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
   ]);
   const layer = el('div', { class: 'scene-layer' }, [pin, card]);
   layer.hidden = true;
-  const missed = el('p', { class: 'scene-missed', role: 'status', 'aria-live': 'polite' });
+  const missed = el('p', { class: 'scene-missed', 'aria-hidden': 'true' });
+  const missedSaid = createSpokenZone('scene-manquee-dite');
   missed.hidden = true;
-  root.append(layer, missed);
+  root.append(layer, missed, missedSaid.node);
 
   let nodes: RowNodes[] = [];
   let signature = '';
@@ -117,6 +120,7 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
     const text = notices.frame(now);
     missed.hidden = text === null;
     if (text !== null) setText(missed, text);
+    missedSaid.say(text ?? '');
   }
 
   function playing(): DeepReadonly<SceneRun> | null {
@@ -320,12 +324,14 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
     heldAt = null;
     refresh();
   };
-  const onBlur = (): void => {
+  /** Clavier parti ou pause: la levée ira ailleurs, la touche ne reste pas affichée tenue. */
+  const loseKeys = (): void => {
     heldAt = null;
+    refresh();
   };
   keyTarget.addEventListener('keydown', onDown);
   keyTarget.addEventListener('keyup', onUp);
-  keyTarget.addEventListener('blur', onBlur);
+  const watch = watchKeys(keyTarget, loseKeys);
 
   return {
     frame(world, me, now) {
@@ -382,6 +388,7 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
       placePin(shown, model === null);
     },
     onEvent(event, me, now, masked = false) {
+      if (event.type === 'session_paused') loseKeys();
       const world = latest?.world;
       if (event.type === 'talk_ended' && event.farewell !== undefined && event.player === me) {
         const said = { ...event, farewell: event.farewell };
@@ -453,9 +460,10 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
     dispose() {
       keyTarget.removeEventListener('keydown', onDown);
       keyTarget.removeEventListener('keyup', onUp);
-      keyTarget.removeEventListener('blur', onBlur);
+      watch.dispose();
       layer.remove();
       missed.remove();
+      missedSaid.node.remove();
     },
   };
 }

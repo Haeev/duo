@@ -694,6 +694,36 @@ describe('C43: ce qui a été raconté se relit au carnet', () => {
     expect(reader.takeAnnounced(sim.world, 1)).toBeNull();
   });
 
+  it('`readHint: false`: ni marque ni compte; le récit se lit quand même (Honorine, avant le banc)', () => {
+    installDom();
+    const sim = afterStory(content, []);
+    remember(contextOf(sim), 'entendu.aubrune.honorine-debut.j0', 1, 0);
+    const reader = createStoryReader(
+      { invalidate: () => undefined, goto: () => undefined, keyLabel: azertyLabel },
+      content,
+      () => undefined,
+    );
+    const visits = 'faire-connaissance';
+    const [before] = [reader.counts(sim.world, 1, visits)];
+    expect(before.all).toBeGreaterThan(0);
+    expect([before.missed, before.recent]).toEqual([0, 0]);
+    reader.open(sim.world, 1, visits);
+    expect(reader.render(sim.world, 1, '').right?.[0]?.dataset.page).toBe('talk:honorine-debut');
+    // Les autres conversations de la suite se comptent toujours; celles de cette étape, jamais.
+    for (const d of placeOf(content).dialogues) remember(contextOf(sim), onceOrHeard(d), 1, 0);
+    const missed = toldStories(sim.world, content, visits).filter((s) => missedBy(s, 1));
+    const quiet = (placeOf(content).quests[visits]?.chapters ?? [])
+      .flatMap((c) => c.steps)
+      .filter((s) => s.readHint === false)
+      .map((s) => s.id);
+    // Honorine, et les deux démentis du képi.
+    expect(quiet).toEqual(['honorine', 'bruit-ambroise-dementi', 'bruit-honorine-dementi']);
+    const others = missed.filter((s) => !quiet.includes(s.step));
+    expect(others.length).toBeGreaterThan(5);
+    expect(missed.length).toBeGreaterThan(others.length);
+    expect(reader.counts(sim.world, 1, visits).missed).toBe(others.length);
+  });
+
   it('l’onglet ne compte que les récits des deux derniers jours; les pages gardent tout (CQ05)', () => {
     const page = installDom();
     const sim = afterStory(content, []);

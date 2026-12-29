@@ -46,8 +46,24 @@ function revealBothLooks(data: unknown): unknown {
   };
 }
 
+/**
+ * Version 2 vers 3: une étape ouverte retient qui y a mis la main (`work`). La part déjà faite n'a pas
+ * d'auteur connu: un `work` vide le dit, et la reprise, qui connaît les étapes, la crédite aux deux.
+ */
+function askForHands(data: unknown): unknown {
+  if (!isRecord(data) || !isRecord(data.progress) || !isRecord(data.progress.quests))
+    throw new Error('état sans progression');
+  const quests = Object.fromEntries(
+    Object.entries(data.progress.quests).map(([id, quest]) => [
+      id,
+      isRecord(quest) && quest.done === false ? { ...quest, work: {} } : quest,
+    ]),
+  );
+  return { ...data, schema: 3, progress: { ...data.progress, quests } };
+}
+
 /** `MIGRATIONS[n]`: de la version `n` à `n + 1`. */
-export const MIGRATIONS: MigrationTable = { 1: revealBothLooks };
+export const MIGRATIONS: MigrationTable = { 1: revealBothLooks, 2: askForHands };
 
 /**
  * Ce meuble en porte-t-il d'autres (une lampe sur une table) ? Il faut le contenu du jeu pour le

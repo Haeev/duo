@@ -61,8 +61,8 @@ export function bump(sim: SimContext, key: string, by: FactAuthor, amount = 1): 
   return remember(sim, key, next, by) ? next : typeof before === 'number' ? before : 0;
 }
 
-/** Un fait du duo garde le joueur dont le geste l'a écrit, ou `duo` pour les deux ensemble: l'avis d'étape le dit, même après reprise. */
-export function signFact(sim: SimContext, key: string, who: PlayerIndex | 'duo'): void {
+/** Un fait du duo garde le joueur dont la conversation l'a écrit, même après reprise. */
+export function signFact(sim: SimContext, key: string, who: PlayerIndex): void {
   const fact = sim.world.progress.memory[key];
   if (fact?.by !== 'duo' || fact.who === who) return;
   fact.who = who;

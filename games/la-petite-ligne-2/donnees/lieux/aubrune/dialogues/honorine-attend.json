@@ -3,6 +3,7 @@
   "id": "honorine-attend",
   "villager": "honorine",
   "priority": 44,
+  "quiet": true,
   "when": [
     {
       "type": "remembered",

@@ -60,13 +60,16 @@ export function pressedWhileBusy(look: Look, player: PlayerIndex, press: Press):
   return press.target === undefined && press.shown <= memoryOf(look.world).busy[player];
 }
 
-/** L'appui est perdu, et cela se voit: la bulle « Manger » clignote, le prochain appui mange. */
-const NOT_THE_MEAL: Verdict = { act: false, refusal: { reason: 'late', target: null } };
+/** L'appui est perdu, et cela se voit: la bulle « Manger » clignote, un appui neuf mange. */
+export const NOT_THE_MEAL: Extract<Verdict, { act: false }> = {
+  act: false,
+  refusal: { reason: 'late', target: null },
+};
 
 /**
  * L'appui sans cible était peut-être pour autre chose que le plat tenu: ce que ce joueur vise,
- * viserait au pas suivant s'il continue, ou visait au pas que montrait son écran. Un écran qui date
- * son appui sans rien nommer jouait un geste: s'il n'y en a pas eu ici, l'hôte l'a démenti.
+ * viserait au pas suivant s'il continue, ou visait il y a moins de `pickGraceSeconds` (le doigt est
+ * encore parti pour elle, comme pour un objet au sol). Un écran qui date son appui sans rien nommer jouait un geste: s'il n'y en a pas eu ici, l'hôte l'a démenti.
  */
 export function aimAround(
   look: Look,
@@ -75,8 +78,9 @@ export function aimAround(
   aim: Aim | null,
 ): Verdict | null {
   if (aim !== null) return late(aim);
-  if (press.target === undefined || memoryOf(look.world).aimed[player] >= press.shown - 1)
-    return NOT_THE_MEAL;
+  const last = memoryOf(look.world).aimed[player];
+  const grace = look.content.settings.gestures.pickGraceSeconds * SIM_HZ;
+  if (press.target === undefined || (last >= 0 && press.shown < last + grace)) return NOT_THE_MEAL;
   const { world, content } = look;
   const actor = world.players[player];
   const stride = actor.body.speed / SIM_HZ;

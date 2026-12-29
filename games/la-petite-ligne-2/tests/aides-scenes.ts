@@ -3,6 +3,7 @@
  * posée à Aubrune, l'histoire écartée, et des joueurs qui jouent une scène comme de vraies mains
  * (aller au point, tenir, appuyer ensemble, lire).
  */
+import { spotObject } from '../src/simulation/habitants/planning';
 import type { Content } from '../src/donnees/charger';
 import type { PlayerIndex } from '../src/donnees/schemas/communs';
 import type { SceneRun } from '../src/donnees/schemas/scene';
@@ -38,6 +39,29 @@ export function stationOnly(content: Content): Content {
   const quay = place?.map.points.quai;
   if (place === undefined || quay === undefined) throw new Error('gare absente');
   const objects = place.map.objects.filter((o) => Math.hypot(o.x - quay.x, o.y - quay.y) < 45);
+  const map = { ...place.map, objects };
+  return { ...content, places: { ...content.places, [AUBRUNE]: { ...place, map } } };
+}
+
+/**
+ * Aubrune sans ses meubles traversables, hors les barrières (elles arrêtent quand le train sonne) et
+ * ceux qu'un planning nomme: chaque obstacle reste, donc chacun marche par les mêmes chemins et
+ * rejoint le même poste. Un pas y coûte deux fois moins.
+ */
+export function obstaclesOnly(content: Content): Content {
+  const place = content.places[AUBRUNE];
+  if (place === undefined) throw new Error('Aubrune absente');
+  const posts = new Set(
+    Object.values(place.villagers).flatMap((v) =>
+      (v.life?.schedule ?? []).flatMap((entry) => spotObject(entry.at) ?? []),
+    ),
+  );
+  const objects = place.map.objects.filter((o) => {
+    const prop = content.props[o.type];
+    const stops =
+      (prop?.solid ?? false) || (prop?.bricks.some((b) => b.brick === 'barrier') ?? false);
+    return stops || posts.has(o.id);
+  });
   const map = { ...place.map, objects };
   return { ...content, places: { ...content.places, [AUBRUNE]: { ...place, map } } };
 }

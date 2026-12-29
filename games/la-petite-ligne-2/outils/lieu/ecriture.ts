@@ -27,7 +27,7 @@ function attendre(ms: number): void {
 }
 
 /** Fait un geste sur le disque, en le retentant tant que le fichier est tenu. */
-function insister(geste: () => void): void {
+export function insister(geste: () => void): void {
   for (let essai = 1; ; essai++)
     try {
       geste();

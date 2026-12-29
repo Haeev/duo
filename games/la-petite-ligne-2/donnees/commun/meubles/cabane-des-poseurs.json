@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "id": "cabane-des-poseurs",
+  "name": "Cabane des poseurs",
+  "model": "tool-shed",
+  "size": {
+    "w": 2,
+    "h": 2
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "gare",
+  "bricks": [
+    {
+      "brick": "read",
+      "verb": "Lire la porte",
+      "title": "Cabane des poseurs",
+      "rotation": "season",
+      "texts": ["À la craie: « Clé chez le chef. » D'une autre main: « Chef à la pêche. »"]
+    }
+  ],
+  "placement": {
+    "family": "exterieur"
+  }
+}

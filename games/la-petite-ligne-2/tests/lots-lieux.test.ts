@@ -606,6 +606,64 @@ describe('gabarit: un lieu de plus', () => {
     }
   });
 
+  it('FD04: le refus voit aussi une boutique, une récompense, une recette; pas un `type` qui n’est pas un meuble', () => {
+    const root = mkdtempSync(path.join(tmpdir(), 'duo-ressources-'));
+    const put = (file: string, value: unknown): void => {
+      mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+      writeFileSync(path.join(root, file), JSON.stringify(value));
+    };
+    try {
+      put('donnees/commun/ressources/caisse.json', { id: 'caisse' });
+      put('donnees/commun/meubles/tas.json', {
+        ...{ id: 'tas', series: 'rue' },
+        bricks: [{ brick: 'harvest', resource: 'caisse' }],
+      });
+      put('donnees-src/lieux/ville/lot.json', {
+        ...{ schema: 1, series: ['rue'], portraits: [], pourquoi: 'essai' },
+        ressources: ['caisse'],
+      });
+      // Un objet du sac du même nom, un événement ou une condition de ce type: aucun meuble.
+      put('donnees/commun/objets/tas.json', { id: 'tas', name: 'Tas' });
+      put('donnees/lieux/bourg/quetes/q.json', { when: [{ type: 'tas', key: 'x' }] });
+      put('donnees/_gabarits/exemple.json', { objects: [{ type: 'tas', x: 1, y: 1 }] });
+      expect(readLots(root)).toHaveLength(1);
+      for (const [file, value] of [
+        ['donnees/lieux/bourg/commerces/bazar.json', { sells: [{ prop: 'tas', price: 1 }] }],
+        ['donnees/lieux/bourg/quetes/don.json', { reward: { furniture: ['tas'] } }],
+        ['donnees/commun/recettes/r.json', { output: { prop: 'tas' } }],
+        ['donnees/lieux/bourg/carte.json', { objects: [{ id: 'a', type: 'tas', x: 1, y: 2 }] }],
+      ] as const) {
+        put(file, value);
+        expect(() => readLots(root), file).toThrow(`mais citée par ${file} (meuble « tas »)`);
+        rmSync(path.join(root, file));
+      }
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it('une série réservée: la fabrication refuse son meuble cité ailleurs, la même règle que le contrôle d’un lieu', () => {
+    const root = mkdtempSync(path.join(tmpdir(), 'duo-reserves-'));
+    const put = (file: string, value: unknown): void => {
+      mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+      writeFileSync(path.join(root, file), JSON.stringify(value));
+    };
+    try {
+      put('donnees/commun/meubles/lampe.json', { id: 'lampe', series: 'rue', bricks: [] });
+      put('donnees/lieux/ville/carte.json', { objects: [{ id: 'a', type: 'lampe' }] });
+      put('donnees-src/lieux/ville/lot.json', {
+        ...{ schema: 1, series: ['rue'], portraits: [], pourquoi: 'essai' },
+      });
+      expect(readLots(root)).toHaveLength(1);
+      put('donnees/lieux/bourg/logements/chez-soi.json', { stock: { lampe: 2 } });
+      expect(() => readLots(root)).toThrow(
+        'meuble « lampe » réservé au lot de ville, mais cité par donnees/lieux/bourg/logements/chez-soi.json',
+      );
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
   it('FB06: en jeu, une ressource réservée à un autre lot est nommée avec ce lot', () => {
     const files = dataFiles();
     const id = 'fouille-roche';

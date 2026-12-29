@@ -25,6 +25,7 @@ import {
   noteGroundTaken,
   notePicked,
   noteStep,
+  NOT_THE_MEAL,
   pressedWhileBusy,
   type Verdict,
 } from './appui';
@@ -263,8 +264,11 @@ function updateAims(sim: SimContext, justTook: readonly [boolean, boolean]): voi
 function lose(
   sim: SimContext,
   player: PlayerIndex,
-  { refusal }: Extract<Verdict, { act: false }>,
+  { refusal: said }: Extract<Verdict, { act: false }>,
 ): true {
+  // Rien à redire de la cible, mais la bulle « Manger » est là: c'est elle qui clignote.
+  const silent = said === null && aimOf(sim, player) === null;
+  const refusal = silent && heldMeal(sim, player)?.refusal === null ? NOT_THE_MEAL.refusal : said;
   if (refusal !== null) sim.emit({ type: 'refused', player, ...refusal });
   return true;
 }

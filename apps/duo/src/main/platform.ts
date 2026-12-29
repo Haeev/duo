@@ -24,6 +24,7 @@ import type {
   MatchView,
   NoticeView,
   PeerView,
+  ClockGapView,
   Profile,
   ReleaseNote,
   SalonNews,
@@ -54,6 +55,7 @@ import {
   CLOCK_DOUBT_MS,
   mergeHeads,
   shownDateOf,
+  sureDateOf,
   type SaveBackup,
   type SaveHead,
 } from './data/save-head';
@@ -187,6 +189,10 @@ const PASSING_NOTES: readonly SaveNoteView['kind'][] = ['fallback', 'conflict', 
 const SAME_PAUSE_MS = 1000;
 /** Relectures de la tête au lancement, tant qu'un autre programme la tient. */
 const RECOVER_TRIES = 5;
+/** Au-delà, l'heure du système a été changée pendant que Duo tournait. */
+const CLOCK_MOVED_MS = 60_000;
+/** Marqueur de la partie coupée, tenu au lancement: comme les autres fichiers de Duo. */
+const LIVE_PATIENCE_MS = 5000;
 /** Disque lent mais vivant, déjà signalé: les écritures suivantes ont ce délai de plus. */
 const SLOW_DISK_FACTOR = 6;
 
@@ -419,6 +425,7 @@ export class Platform {
   private readonly postponed = new Set<string>();
   /** Avance de l'heure d'en face sur celle d'ici, et ce que valait `clockSkewMs` à cet instant. */
   private peerClock: { peerId: string | null; aheadMs: number; skewMs: number } | null = null;
+  private saidSkewMs = 0;
   /** Après un refus: la fenêtre ne surgit plus, et l'accueil montre la demande. */
   private quietTimer: ReturnType<typeof setTimeout> | null = null;
   private lastIdle = true;
@@ -545,6 +552,10 @@ export class Platform {
     });
     deps.liaison.pairing?.subscribe((request, end) => {
       this.onPairing(request, end);
+    });
+    deps.liaison.onMemoryRemade?.(() => {
+      this.toast('memory-remade');
+      this.publish();
     });
     deps.liaison.subscribe((event) => {
       this.onLiaison(event);
@@ -785,6 +796,9 @@ export class Platform {
    */
   private async close(): Promise<void> {
     this.endQuiet();
+    // La clé d'un duo neuf d'abord: le système ne laisse que quelques secondes, et sans elle le code
+    // serait redemandé.
+    void this.deps.liaison.saveMemory?.();
     this.quitting = true;
     this.quitConfirm = false;
     this.publish();
@@ -901,6 +915,7 @@ export class Platform {
       notice: this.noticeView(),
       toasts: this.toasts,
       pairing: this.pairingView(),
+      clocks: this.clockGap(),
       quitConfirm: this.quitConfirm,
       closing: this.quitting,
       closingTrouble: this.quitting ? this.closingTrouble() : null,
@@ -1217,6 +1232,11 @@ export class Platform {
         break;
     }
     return { ok: true };
+  }
+
+  announceUnreadable(): void {
+    this.gameToast('game-unreadable', '', '');
+    this.publish();
   }
 
   private gameToast(kind: GameToastKind, game: string, version: string): void {
@@ -2227,6 +2247,8 @@ export class Platform {
         }
         break;
       case 'quality':
+        // L'heure de cet ordinateur vient de changer: l'autre doit le savoir.
+        if (Math.abs(clockSkewMs() - this.saidSkewMs) > CLOCK_MOVED_MS) this.sayClock();
         // Qualité du lien et heure de session pour le jeu (`duo.net.quality()`, `sessionTimeMs()`).
         if (this.running !== null) this.gameHost?.send({ type: 'link', ...event.quality });
         return;
@@ -2264,14 +2286,21 @@ export class Platform {
       case 'h-entries':
         this.historySync.receive(message);
         return;
-      case 'clock':
+      case 'clock': {
+        const before = this.heardAheadMs();
         this.peerClock = {
           // Peut précéder l'annonce de la présence.
           peerId: this.peer?.machineId ?? null,
           aheadMs: message.at - Date.now(),
           skewMs: clockSkewMs(),
         };
+        // Une heure corrigée se dit aussitôt dans les deux sens; sans changement, rien ne répond.
+        if (before === null || Math.abs(this.peerClock.aheadMs - before) > CLOCK_MOVED_MS) {
+          this.sayClock();
+          this.publish();
+        }
         return;
+      }
       case 'compare':
       case 'compared':
       case 'head':
@@ -2507,7 +2536,10 @@ export class Platform {
     try {
       const known = this.settings.unsavedEnd?.matchId;
       await this.recoverUnsavedEnd();
-      const live = await this.deps.history.recoverLive();
+      const live = await within(
+        this.deps.history.recoverLive(LIVE_PATIENCE_MS),
+        2 * LIVE_PATIENCE_MS,
+      );
       const entry = live?.entry ?? null;
       if (entry !== null && entry.matchId !== known) {
         const head = await within(
@@ -2789,7 +2821,7 @@ export class Platform {
    * toute soirée de cette sorte que l'on connaît. Horloges trop éloignées: la date ne suffira pas.
    */
   private dateEvening(running: RunningMatch, theirs: SaveHead | null): void {
-    const ahead = this.deps.liaison.peerClockAheadMs();
+    const ahead = this.heardAheadMs() ?? 0;
     const known = [this.slotHead(running.game.manifest.id), theirs].map((head) =>
       head?.over === undefined ? 0 : Date.parse(head.over) + 1,
     );
@@ -2799,13 +2831,36 @@ export class Platform {
 
   /** L'heure d'en face, comparée à celle d'ici: elle vaut encore quand le lien se coupe. */
   private clocks(): 'agree' | 'apart' | null {
+    const ahead = this.heardAheadMs();
+    if (ahead === null) return null;
+    return Math.abs(ahead) > CLOCK_DOUBT_MS ? 'apart' : 'agree';
+  }
+
+  private heardAheadMs(): number | null {
     const heard = this.peerClock;
     // Remise à l'heure ici depuis, ou longue veille: la comparaison ne vaut plus.
     if (heard === null || Math.abs(clockSkewMs() - heard.skewMs) > CLOCK_DOUBT_MS) return null;
-    return Math.abs(heard.aheadMs) > CLOCK_DOUBT_MS ? 'apart' : 'agree';
+    return heard.aheadMs;
+  }
+
+  /** Écart d'heure à montrer, tant que l'autre est là. */
+  private clockGap(): ClockGapView | null {
+    if (this.peer === null || this.peerClock === null || this.clocks() !== 'apart') return null;
+    const here = Date.now();
+    const there = here + this.peerClock.aheadMs;
+    // Une heure d'avant la dernière sauvegarde sûre ne peut pas être la bonne.
+    const known = Math.max(
+      0,
+      ...[...this.slots.values()].map((slot) =>
+        slot.kind === 'ok' ? Date.parse(sureDateOf(slot.head)) : 0,
+      ),
+    );
+    const [mine, theirs] = [here, there].map((at) => at < known - CLOCK_DOUBT_MS);
+    return { wrong: mine === theirs ? 'unknown' : mine === true ? 'self' : 'peer', here, there };
   }
 
   private sayClock(): void {
+    this.saidSkewMs = clockSkewMs();
     const version = this.peer?.appVersion ?? null;
     if (version !== null && compareVersions(version, SHARES_SAVES_SINCE) >= 0)
       this.deps.liaison.sendSave({ k: 'clock', at: Date.now() });
@@ -3852,7 +3907,11 @@ export class Platform {
   private toast(kind: ToastKind, about?: string | null | { readonly name: string }): void {
     const save = typeof about === 'object' && about !== null ? undefined : about;
     const name = typeof about === 'object' && about !== null ? about.name : this.peerName();
-    if (name === '' && !['save-changed', 'save-unchanged', 'saved-late'].includes(kind)) return;
+    if (
+      name === '' &&
+      !['memory-remade', 'save-changed', 'save-unchanged', 'saved-late'].includes(kind)
+    )
+      return;
     this.toastId += 1;
     const id = this.toastId;
     const toast: Toast = { id, kind, name, ...(save === undefined ? {} : { save }) };

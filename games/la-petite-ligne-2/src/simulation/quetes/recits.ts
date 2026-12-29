@@ -12,13 +12,13 @@
 import type { Content, PlaceContent } from '../../donnees/charger';
 import type { PlayerIndex } from '../../donnees/schemas/communs';
 import type { DialogueDef, DialogueNode } from '../../donnees/schemas/dialogue';
-import type { Condition } from '../../donnees/schemas/regles';
+import type { Condition, Effect } from '../../donnees/schemas/regles';
 import type { QuestStepDef, StepCondition } from '../../donnees/schemas/quete';
 import type { SceneDef } from '../../donnees/schemas/scene';
 import type { ReadonlyWorld } from '../../etat/monde';
 import { agreeFor } from '../dialogues/accords';
-import { heardKey, onceKey } from '../dialogues/conversation';
-import { claimsForOne } from '../dialogues/dons-uniques';
+import { exchanges, heardKey, onceKey } from '../dialogues/conversation';
+import { claimsForOne, duoFacts } from '../dialogues/dons-uniques';
 import { evaluateAll } from '../regles/conditions';
 import { playerFactKey, recall } from '../regles/memoire';
 import { beforeDecision, decisionTaken, previousDecision } from './decisions';
@@ -302,6 +302,12 @@ export function missedBy(story: ToldStory, player: PlayerIndex): boolean {
   return !story.heard[player] && story.heard[player === 0 ? 1 : 0];
 }
 
+/** L'interface invite à le lire; `readHint: false`: il se raconte entre joueurs, le carnet le garde. */
+export function invitesToRead(content: Content, story: ToldStory): boolean {
+  const steps = findQuest(content, story.quest)?.line.chapters.flatMap((c) => c.steps);
+  return steps?.find((s) => s.id === story.step)?.readHint !== false;
+}
+
 /** Le texte entier d'un récit, accordé pour le joueur qui lit. */
 export function toldLines(
   world: ReadonlyWorld,
@@ -408,7 +414,6 @@ function dialogueLines(
     if (c.type === 'all') return c.conditions.every(held);
     if (c.type === 'any') return c.conditions.some(held);
     if (c.type === 'item_in_bag') return at.delivered.has(c.item);
-    if (c.type === 'item_owned') return false;
     // Un fait que cette conversation écrit elle-même n'était pas encore là quand elle s'est dite.
     if ('key' in c && written.has(c.key)) return false;
     if (c.type !== 'decision_is') return now(c);
@@ -440,20 +445,31 @@ function dialogueLines(
     });
   }
 
-  /** Ce nœud retient pour qui parle un fait que ce joueur n'a pas: il n'y est pas passé. */
-  function notHis(id: string | null): boolean {
-    const node = id === null ? undefined : nodes[id];
-    return (
-      node?.kind === 'effects' &&
-      claimsForOne(node.effects) &&
-      node.effects.some(
+  /**
+   * Ces effets sont ceux de l'autre: ils retiennent pour qui parle un fait que lui seul a, ou l'échange du duo est signé de l'autre. Ce joueur a entendu la réponse au second.
+   */
+  function notHis(effects: readonly Effect[]): boolean {
+    const other: PlayerIndex = at.actor === 0 ? 1 : 0;
+    const his = (e: Effect, who: PlayerIndex): boolean =>
+      'key' in e && recall(world, playerFactKey(e.key, who)) !== null;
+    if (claimsForOne(effects))
+      return effects.some(
         (e) =>
           (e.type === 'remember' || e.type === 'bump') &&
           e.of === 'actor' &&
-          recall(world, playerFactKey(e.key, at.actor)) === null,
-      )
-    );
+          !his(e, at.actor) &&
+          his(e, other),
+      );
+    const kept = exchanges(effects) ? duoFacts(effects) : [];
+    return kept.some((e) => {
+      const who = 'key' in e ? recall(world, e.key)?.who : undefined;
+      return who !== undefined && who !== at.actor;
+    });
   }
+  const skips = (id: string | null): boolean => {
+    const node = id === null ? undefined : nodes[id];
+    return node?.kind === 'effects' && node.already === undefined && notHis(node.effects);
+  };
 
   function walk(from: string | null, until: string | null, seen: Set<string>): ToldLine[] {
     const out: ToldLine[] = [];
@@ -475,13 +491,20 @@ function dialogueLines(
           id = node.next;
           break;
         case 'effects':
-          id = node.next;
+          if (!notHis(node.effects)) id = node.next;
+          else if (node.already !== undefined) id = node.already;
+          else return out;
           break;
         case 'branch': {
+          // Ce que ce joueur avait alors ne se sait plus: plutôt se taire que lui prêter une
+          // réplique qu'il n'a peut-être pas entendue.
+          const unsure = node.cases.findIndex((c) => c.when.some((w) => w.type === 'item_owned'));
+          const sure = node.cases.findIndex((c) => holds(c.when));
+          if (!onward && unsure !== -1 && (sure === -1 || unsure <= sure)) return out;
           const usual = node.cases.find((c) => holds(c.when))?.next ?? node.otherwise;
           // Une moitié chacun: la part que ce joueur n'a pas retenue, c'est l'autre qui l'a eue.
-          const real = notHis(usual)
-            ? (nexts(node).find((n) => n !== null && !notHis(n)) ?? usual)
+          const real = skips(usual)
+            ? (nexts(node).find((n) => n !== null && !skips(n)) ?? usual)
             : usual;
           id = leads(real) ? real : (nexts(node).find(leads) ?? real);
           break;
@@ -494,7 +517,9 @@ function dialogueLines(
           if (first === undefined) return out;
           if (options.length === 1) {
             out.push({ kind: 'line', speaker: 'player', text: say(first.text) });
-            id = first.next;
+            if (!notHis(first.effects)) id = first.next;
+            else if (first.otherwise !== undefined) id = first.otherwise;
+            else return out;
             break;
           }
           // Les réponses se rejoignent: chacune jusqu'au premier nœud commun, puis la suite.
@@ -504,9 +529,12 @@ function dialogueLines(
             kind: 'choice',
             options: options.map((o) => ({
               text: say(o.text),
-              lines: walk(o.next, merge, new Set(seen)),
+              lines: notHis(o.effects)
+                ? walk(o.otherwise ?? null, null, new Set(seen))
+                : walk(o.next, merge, new Set(seen)),
             })),
           });
+          if (options.some((o) => notHis(o.effects))) return out;
           id = merge;
           break;
         }
