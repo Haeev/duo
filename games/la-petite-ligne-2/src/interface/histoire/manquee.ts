@@ -18,7 +18,10 @@ export function missedText(content: Content, placeId: string, sceneId: string): 
   const minute = scene?.trigger?.at ?? when.find((c) => c.type === 'time_is')?.from;
   if (scene === undefined || minute === undefined) return '';
   const feast = when.find((c) => c.type === 'event_is')?.events[0];
-  const name = (content.time.events[placeId] ?? []).find((e) => e.id === feast)?.name;
+  // Une veillée de chaque soir n'est pas une fête à attendre un an.
+  const name = (content.time.events[placeId] ?? []).find(
+    (e) => e.id === feast && e.when.type === 'date',
+  )?.name;
   const values = { titre: scene.title, heure: hourText(minute), fete: name ?? '' };
   return fill(name === undefined ? T.hour : T.feast, values);
 }
