@@ -68,14 +68,28 @@ describe('la friche du tunnel', () => {
     for (const x of [325.5, 326.5, 327.5])
       for (const y of [81.5, 82.5]) expect(sol(x, y)).toBe('potager');
     expect(map.objects.filter((o) => o.id.startsWith('jardin-bord-'))).toHaveLength(10);
-    // KL04: comparé aux modèles livrés. Le bec de la gouttière tombe dans le tonneau, sous le toit.
+    // KL04: comparé aux modèles livrés. Le bec de la gouttière tombe dans l'ouverture du tonneau
+    // (25 cm de rayon en haut), sous le toit, et son ventre ne touche pas la façade.
     const [tonneau, guerite] = [objet('jardin-tonneau'), objet('guerite-du-cantonnier')];
-    const bec = sommets('lineman-hut', 'metal').filter(([x, y]) => x > 1 && y < 1.01 && y > 0.9);
+    const loin = (s: Sommet): number =>
+      Math.hypot(guerite.x + s[0] - tonneau.x, guerite.y + s[2] - tonneau.y);
+    const corps = sommets('barrel', 'bois');
+    const haut = Math.max(...corps.map(([, y]) => y));
+    const ouverture = Math.max(
+      ...corps.filter(([, y]) => y > haut - 0.02).map(([x, , z]) => Math.hypot(x, z)),
+    );
+    expect(ouverture).toBeCloseTo(0.25, 1);
+    const metal = sommets('lineman-hut', 'metal').filter(([x]) => x > 1 && x < 1.2);
+    const bas = Math.min(...metal.filter(([, y]) => y > haut).map(([, y]) => y));
+    const bec = metal.filter(([, y]) => y >= bas && y < bas + 0.05);
     expect(bec.length).toBeGreaterThan(0);
-    const bord = Math.max(...bec.map(([, , z]) => z));
-    const rayon = Math.max(...sommets('barrel', 'bois').map(([x]) => x));
-    for (const [x, , z] of bec.filter((s) => s[2] > bord - 0.01))
-      expect(Math.hypot(guerite.x + x - tonneau.x, guerite.y + z - tonneau.y)).toBeLessThan(rayon);
+    for (const s of bec) expect(loin(s)).toBeLessThan(ouverture);
+    const rayon = Math.max(...corps.map(([x, , z]) => Math.hypot(x, z)));
+    const facade = sommets('lineman-hut', 'moellon').filter(([x]) => x > 0.9);
+    for (const [x, , z] of facade) {
+      expect(guerite.y + z).toBeLessThan(tonneau.y - Math.min(rayon, 0.3) + 0.01);
+      expect(loin([x, 0, z])).toBeGreaterThan(rayon);
+    }
     const toit = Math.max(...sommets('lineman-hut', 'tuile').map(([x]) => x));
     expect(tonneau.x + rayon).toBeLessThanOrEqual(guerite.x + toit);
   });
@@ -176,6 +190,17 @@ describe('la friche du tunnel', () => {
       );
     expect(roue(-1)).toBeLessThan(0.03);
     expect(roue(1)).toBeGreaterThan(0.15);
+  });
+
+  it('KS05: ce que l’on dit lire sur une plaque ou une porte est écrit sur le modèle', () => {
+    // Peint à plat: des traits d'une matière et d'une hauteur données, tournés vers celui qui lit.
+    const signes = (modele: string, matiere: string, bas: number, sommet: number): number =>
+      (trianglesDe('aubrune-mobilier.glb', modele).get(matiere) ?? []).filter((t) =>
+        t.every(([, y]) => y > bas && y < sommet),
+      ).length;
+    expect(signes('square-signal', 'metal', 1.08, 1.73)).toBeGreaterThan(80);
+    expect(signes('ballast-trolley', 'pierre', 0.45, 0.452)).toBeGreaterThan(5);
+    expect(signes('platelayers-shed', 'etoffe', 0.5, 1.3)).toBeGreaterThan(10);
   });
 
   it('KS06: la porte de la cabane donne sur le lorry et les traverses', () => {

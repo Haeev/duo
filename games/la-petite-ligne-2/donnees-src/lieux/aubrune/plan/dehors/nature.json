@@ -57,7 +57,6 @@
   {"id": "fouille-ballast", "nature": "fouille", "x": 112, "y": 99.8, "noeud": "tw4", "acte": 2, "heures": "toutes", "pourquoi": "le ballast de la voie ouest: boulons, plaques", "fiche": "fouille-ballast"},
   {"id": "fouille-talus", "nature": "fouille", "x": 288, "y": 95, "noeud": "pnh", "acte": 3, "heures": "toutes", "pourquoi": "le talus des Hameaux"},
   {"id": "fouille-courbe", "nature": "fouille", "x": 358.5, "y": 78.5, "noeud": "te3", "acte": 3, "heures": "toutes", "pourquoi": "la courbe de la ligne morte, avec Jeanne: au pied du tas de ballast des poseurs, boulons et plaques", "fiche": "fouille-ballast"},
-  {"id": "fouille-ouest", "nature": "fouille", "x": 314.5, "y": 81.5, "noeud": "te2", "acte": 3, "heures": "toutes", "pourquoi": "ce qu'on a jeté côté coteau en posant la courbe: boulons et plaques", "fiche": "fouille-ballast"},
   {"id": "fouille-pierre-levee", "nature": "fouille", "x": 119, "y": 26, "noeud": "c4", "acte": 3, "heures": "toutes", "pourquoi": "la Pierre Levée", "fiche": "fouille-pierre-levee"},
   {"id": "fouille-roche", "nature": "fouille", "x": 268, "y": 51, "noeud": "e3", "acte": 3, "heures": "toutes", "pourquoi": "la roche aux fossiles", "fiche": "fouille-roche"},
   {"id": "fouille-borne", "nature": "fouille", "x": 185, "y": 185, "noeud": "vr", "acte": 3, "heures": "toutes", "pourquoi": "la borne de la vieille route"},

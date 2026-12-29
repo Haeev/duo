@@ -4049,6 +4049,17 @@
       "acte": 2
     },
     {
+      "id": "ouest-caillou",
+      "type": "caillou",
+      "modele": "stone",
+      "x": 314.5,
+      "y": 81.5,
+      "rotation": 0,
+      "pourquoi": "une pierre du ballast, jetée côté coteau en posant la courbe",
+      "regarde": null,
+      "acte": 3
+    },
+    {
       "id": "ronces-tranchee-1",
       "type": "ronces",
       "modele": "bramble",
@@ -5469,8 +5480,8 @@
       "id": "jardin-tonneau",
       "type": "tonneau",
       "modele": "barrel",
-      "x": 326.6,
-      "y": 89.26,
+      "x": 326.58,
+      "y": 89.18,
       "rotation": 0,
       "pourquoi": "le tonneau d'eau de pluie du cantonnier: le bec de la gouttière tombe dedans, d'où le chevauchement voulu avec la guérite",
       "regarde": null,
@@ -10110,17 +10121,6 @@
       "acte": 3,
       "heures": "toutes",
       "pourquoi": "la courbe de la ligne morte, avec Jeanne: au pied du tas de ballast des poseurs, boulons et plaques",
-      "fiche": "fouille-ballast"
-    },
-    {
-      "id": "fouille-ouest",
-      "nature": "fouille",
-      "x": 314.5,
-      "y": 81.5,
-      "noeud": "te2",
-      "acte": 3,
-      "heures": "toutes",
-      "pourquoi": "ce qu'on a jeté côté coteau en posant la courbe: boulons et plaques",
       "fiche": "fouille-ballast"
     },
     {

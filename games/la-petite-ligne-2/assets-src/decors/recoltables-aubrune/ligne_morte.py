@@ -32,14 +32,16 @@ def _guerite(s, ctx):
     x, z, e, h = 1.25, 0.95, 0.22, 2.15
     g, d = -0.25, 0.95  # la baie
     boite(s, -x, x, 0, h + 0.3, -z, -z + e, "moellon", p[0], tremble=0.0)
-    for c in (-1, 1):
+    # Le pilier de droite est en retrait de 9 cm: le tonneau se loge sous le bec de la gouttière.
+    zd = z - 0.09
+    for c, f in ((-1, z), (1, zd)):
         a, b = sorted((c * x, c * (x - e)))
-        prisme(s, "x", a, b, [(-z + e, 0.0), (z, 0.0), (z, h), (-z + e, h + 0.27)], "moellon", p[1])
+        prisme(s, "x", a, b, [(-z + e, 0.0), (f, 0.0), (f, h + (z - f) * 0.16), (-z + e, h + 0.27)], "moellon", p[1])
     boite(s, -x + e, g, 0, h, z - e, z, "moellon", p[0], tremble=0.0)
-    boite(s, d, x - e, 0, h, z - e, z, "moellon", p[0], tremble=0.0)
+    boite(s, d, x - e, 0, h, z - e, zd, "moellon", p[0], tremble=0.0)
     boite(s, g - 0.12, d + 0.075, h - 0.2, h, z - e, z + 0.02, "pierre", p[2], tremble=0.0, sans="")
     # Le sol de terre battue, sombre: dedans, le jour n'entre que par la baie.
-    boite(s, -x + e, x - e, 0, 0.03, -z + e, z, "terre", ctx.un("terre_mouillee"), tremble=0.0)
+    boite(s, -x + e, x - e, 0, 0.03, -z + e, z - 0.03, "terre", ctx.un("terre_mouillee"), tremble=0.0)
     # Toit d'une pente, de lauzes: haut au fond, il égoutte devant la voie.
     lauze = ctx.tons("pierre_dalle")
     prisme(s, "x", -x - 0.16, x + 0.16, [(-z + 0.02, h + 0.31), (z + 0.04, h + 0.012), (z + 0.04, h + 0.122), (-z + 0.02, h + 0.42)], "tuile", lauze[1], dessus=lauze[0])
@@ -47,6 +49,7 @@ def _guerite(s, ctx):
     zinc = ctx.un("zinc")
     boite(s, -x - 0.12, x + 0.12, h - 0.055, h + 0.012, z + 0.0, z + 0.048, "metal", zinc, tremble=0.0, sans="")
     barre(s, (1.1, h - 0.05, z + 0.024), (1.1, 1.02, z + 0.024), 0.022, 6, "metal", zinc)
+    boite(s, 1.075, 1.125, 1.5, 1.54, zd - 0.01, z + 0.03, "metal", ton(zinc, 0.8), tremble=0.0, sans="")
     barre(s, (1.1, 1.03, z + 0.012), (1.1, 0.95, z + 0.028), 0.02, 6, "metal", zinc)
     # L'étagère: une planche sur deux tasseaux, contre le mur de droite, dans le jour de la baie.
     bois = ctx.un("bois_grise")
@@ -92,6 +95,20 @@ def _signal_carre(s, ctx):
             s.morceau([(a, b, z + 0.004), (a + r, b, z + 0.004), (a + r, b + r, z + 0.004), (a, b + r, z + 0.004)], [(0, 1, 2, 3)], "metal", rouge if (i + j) % 2 else blanc, coeur=(0, y0, z - 1.0))
     for a, b, l, h in ((-0.42, 3.3, 0.16, 0.34), (0.12, 3.62, 0.1, 0.42), (0.3, 3.22, 0.18, 0.2), (-0.2, 3.98, 0.12, 0.2)):
         s.morceau([(a, b, z + 0.008), (a + l * 0.6, b - 0.04, z + 0.008), (a + l, b + h, z + 0.008), (a + l * 0.1, b + h * 0.9, z + 0.008)], [(0, 1, 2, 3)], "metal", rouille, coeur=(0, y0, z - 1.0))
+    # La plaque d'émail, à hauteur d'yeux: ARRÊT ABSOLU, puis deux lignes au crayon, d'une
+    # écriture chacune (le 5 des capitales fait le S).
+    boite(s, -0.44, 0.44, 1.06, 1.74, 0.03, 0.06, "metal", ctx.un("email"), tremble=0.0, sans="")
+    encre, mine = ctx.un("nuit"), ton(ctx.un("fer"), 1.3)
+    for k, c in enumerate("ARRET"):
+        _trace(s, c, -0.37 + k * 0.156, 1.46, 0.064, 0.118, "metal", encre)
+    for k, c in enumerate("AB5OLU"):
+        _trace(s, c, -0.36 + k * 0.127, 1.29, 0.064, 0.085, "metal", encre)
+    # L'accent, au-dessus du E.
+    for a, b in ((0.106, 0.157), (0.208, 0.157)):
+        s.morceau([(a, 1.662, 0.064), (b, 1.7, 0.064), (b, 1.722, 0.064), (a, 1.684, 0.064)], [(0, 1, 2, 3)], "metal", encre, coeur=(b, 1.69, -1.0))
+    for y, traits in ((1.2, ((-0.32, 0.1), (-0.18, 0.06), (-0.08, 0.24))), (1.11, ((0.06, 0.22),))):
+        for a, l in traits:
+            s.morceau([(a, y, 0.064), (a + l, y + 0.008, 0.064), (a + l, y + 0.034, 0.064), (a, y + 0.026, 0.064)], [(0, 1, 2, 3)], "metal", mine, coeur=(a, y, -1.0))
     # La lanterne éteinte, à côté du mât, sur sa console.
     boite(s, 0.14, 0.42, 2.86, 2.9, -0.06, 0.06, "metal", fer[1], tremble=0.0, sans="")
     boite(s, 0.2, 0.38, 2.9, 3.1, -0.09, 0.09, "metal", fer[0], tremble=0.0)

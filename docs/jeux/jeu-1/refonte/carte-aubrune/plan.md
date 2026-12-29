@@ -1817,7 +1817,7 @@ Mesuré case par case sur la friche marchable, avec un cadre de jeu de 14 m cent
 | Sud-est | 22,8 % | 11,4 % | 20,7 % | 34,9 % |
 | Toute la friche | 30,5 % | 22,3 % | 25,3 % | 36,5 % |
 
-« Après »: deux raisons d'aller à l'ouest toute l'année, le bois mort au pied de la Côte (317,5; 71,5) et une fouille dans ce qu'on a jeté côté coteau en posant la courbe (314,5; 81,5).
+« Après »: deux raisons d'aller à l'ouest toute l'année, le bois mort au pied de la Côte (317,5; 71,5) et une pierre du ballast à ramasser, jetée côté coteau en posant la courbe (314,5; 81,5). Pas une fouille: elle avançait la troisième pièce de la maison d'un jour (20 au lieu des 21 du cahier 4.6).
 
 Plus grand vide (distance au meuble, à la voie ou à la lisière la plus proche): 6,7 m, en (360,5; 87,5) et en (334,5; 73,5). Cadres sans aucun meuble: 3,2 %.
 
@@ -1834,4 +1834,4 @@ Plus grand vide (distance au meuble, à la voie ou à la lisière la plus proche
 
 Le banc du signal était en (338,5; 75), d'où l'on ne voyait que le bord du ballast; celui du tunnel remplace celui de la Côte (316,5; 75), à 20 m de la voie. L'écart d'hiver accepté pour avancer le premier (55,8 % pour 55) n'a plus lieu d'être depuis que le bord est a reculé.
 
-**Le tonneau de la guérite** est sous le bec de la gouttière: sa boîte chevauche celle de la guérite, c'est voulu, les volumes ne se touchent pas.
+**Le tonneau de la guérite** est sous le bec de la gouttière, qui tombe dans son ouverture; le pilier droit de la façade recule de 9 cm pour lui faire place. Sa boîte chevauche celle de la guérite, c'est voulu, les volumes ne se touchent pas.
