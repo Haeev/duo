@@ -50,6 +50,8 @@ export const WhenSchema = v.strictObject({
   phases: v.exactOptional(v.array(v.picklist(PHASES))),
   /** Scène en cours (`common.story.scene.id`). */
   scenes: v.exactOptional(v.array(IdSchema)),
+  /** Scène arrivée à ce temps au moins (à partir de 0): la musique entre après les coups de cloche. */
+  fromBeat: v.exactOptional(v.pipe(IntSchema, v.minValue(0), v.maxValue(200))),
   /** Événements du calendrier en cours dans le lieu. */
   events: v.exactOptional(v.array(IdSchema)),
 });
@@ -119,6 +121,8 @@ export const MusicTableSchema = v.strictObject({
     listenFadeSeconds: v.exactOptional(v.pipe(FiniteSchema, v.minValue(0.1), v.maxValue(4))),
     /** Après un thème d'arrivée, la musique attend ce délai (s). */
     arrivalHoldSeconds: v.pipe(FiniteSchema, v.minValue(0), v.maxValue(30)),
+    /** Musique (s) qu'on entend au moins en arrivant dans un lieu, avant le premier silence voulu. */
+    arrivalPlaySeconds: v.pipe(FiniteSchema, v.minValue(0), v.maxValue(600)),
     /**
      * Temps (s) passé hors d'une zone avant que la musique en change. 18 s: plus long que les
      * passages de la rivière d'Aubrune, la berge vers le moulin (25,4 m, 17 s à 1,5 m/s) et la

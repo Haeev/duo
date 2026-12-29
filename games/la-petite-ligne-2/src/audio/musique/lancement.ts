@@ -28,6 +28,7 @@ const SAFE: MusicTable = {
     resyncFadeSeconds: 0.3,
     entranceFadeSeconds: 2,
     arrivalHoldSeconds: 0,
+    arrivalPlaySeconds: 60,
     jingleCooldownSeconds: 0,
     otherPlayerDb: 0,
     residentTracks: 1,

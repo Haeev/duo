@@ -364,7 +364,7 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
 
   // --- Contexte, choix, rythme -----------------------------------------------------------------
   // Tiré du flux de la partie, le même des deux côtés: les deux machines ont le même calendrier.
-  const silences = new Silences(random.int(0, 2 ** 31));
+  const silences = new Silences(random.int(0, 2 ** 31), timing.arrivalPlaySeconds);
   let lastPlace: string | null = null;
   let holdUntil = 0;
   let lastChoice: MusicChoice = choose(table, {
@@ -429,6 +429,7 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
       season: calendarOf(view.content, world.common.day).season,
       phase: world.common.phase,
       scene: world.common.story?.scene?.id ?? null,
+      beat: world.common.story?.scene?.beat ?? 0,
       ...eventsNow(world),
       own: view.content.places[world.common.place]?.def.music ?? null,
     };
@@ -441,7 +442,7 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
       // Arrivée dans un lieu: son thème court, puis la musique reprend après un instant.
       lastPlace = now.place;
       options.onPlace?.(now.place);
-      silences.skip();
+      silences.arrive();
       const arrival = table.arrivals[now.place];
       if (arrival !== undefined) {
         playJingle(arrival, true);

@@ -15,6 +15,8 @@ export interface MusicContext {
   readonly season: string;
   readonly phase: string;
   readonly scene: string | null;
+  /** Temps de la scène en cours (0: le premier). */
+  readonly beat?: number;
   readonly events: readonly string[];
   /** Heure de début (min depuis minuit) des événements en cours, par identifiant. */
   readonly eventStarts?: Readonly<Record<string, number>>;
@@ -52,12 +54,13 @@ export function bandOf(table: MusicTable, hour: number): string | null {
 /** Début (h) de la suite de tranches de `bands` qui mène à `band` sans interruption. */
 function bandsStart(table: MusicTable, bands: readonly string[], band: string): number {
   let from = table.bands[band]?.[0] ?? 0;
-  for (const _ of bands) {
-    const before = bands.find((id) => table.bands[id]?.[1] === from);
-    if (before === undefined) break;
+  const left = new Set(bands);
+  for (;;) {
+    const before = [...left].find((id) => table.bands[id]?.[1] === from);
+    if (before === undefined) return from;
+    left.delete(before);
     from = table.bands[before]?.[0] ?? from;
   }
-  return from;
 }
 
 /**
@@ -88,6 +91,7 @@ export function whenMatches(when: When, ctx: MusicContext, band: string | null):
     listed(when.seasons, ctx.season) &&
     listed(when.phases, ctx.phase) &&
     listed(when.scenes, ctx.scene) &&
+    (when.fromBeat === undefined || (ctx.scene !== null && (ctx.beat ?? 0) >= when.fromBeat)) &&
     (when.events === undefined || when.events.some((id) => ctx.events.includes(id)))
   );
 }

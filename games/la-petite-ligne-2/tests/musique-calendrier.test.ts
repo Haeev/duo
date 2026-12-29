@@ -24,7 +24,7 @@ function follow(
 ): { quiet: number[]; play: number[]; backAt: number[] } {
   const rhythm = table.pacings[pacing];
   if (rhythm === undefined || rhythm === null) throw new Error(pacing);
-  const silences = new Silences(seed);
+  const silences = new Silences(seed, 0);
   const out = { quiet: [] as number[], play: [] as number[], backAt: [] as number[] };
   let state: boolean | null = null;
   let since = SESSION;
@@ -42,19 +42,21 @@ function follow(
 }
 
 describe('calendrier commun des silences', () => {
-  it.each(BOX)('rythme %s, boucle de %d s: chaque silence tient dans sa plage', (pacing, loop) => {
-    const range = table.pacings[pacing];
-    if (range === undefined || range === null) throw new Error(pacing);
-    const { quiet, play } = follow(pacing, loop, 6 * 3600, 0.5);
-    expect(quiet.length).toBeGreaterThan(30);
-    const [low, high] = range.quietSeconds;
-    expect(Math.min(...quiet)).toBeGreaterThanOrEqual(low - 0.5);
-    expect(Math.max(...quiet)).toBeLessThanOrEqual(high + 0.5);
-    // La plage de jeu: ses bornes, à un dixième près quand les silences sont plus variés qu'elle.
-    const [least, most] = range.playSeconds;
-    expect(Math.min(...play)).toBeGreaterThanOrEqual(least * 0.85);
-    expect(Math.max(...play)).toBeLessThanOrEqual(most * 1.15);
-  });
+  it.each(BOX)(
+    'rythme %s, boucle de %d s: silences et plages de jeu tiennent dans leurs bornes',
+    (pacing, loop) => {
+      const range = table.pacings[pacing];
+      if (range === undefined || range === null) throw new Error(pacing);
+      const { quiet, play } = follow(pacing, loop, 6 * 3600, 0.5);
+      expect(quiet.length).toBeGreaterThan(30);
+      const [low, high] = range.quietSeconds;
+      expect(Math.min(...quiet)).toBeGreaterThanOrEqual(low - 0.5);
+      expect(Math.max(...quiet)).toBeLessThanOrEqual(high + 0.5);
+      const [least, most] = range.playSeconds;
+      expect(Math.min(...play)).toBeGreaterThanOrEqual(least - 0.5);
+      expect(Math.max(...play)).toBeLessThanOrEqual(most + 0.5);
+    },
+  );
 
   it("l'air revient à son début quand la plage le permet, jamais plus tard que sa borne", () => {
     const { quiet, backAt } = follow('normal', 64, 6 * 3600, 0.5);
@@ -68,7 +70,7 @@ describe('calendrier commun des silences', () => {
     const rhythm = table.pacings.normal;
     if (rhythm === undefined || rhythm === null) throw new Error('normal');
     const seedOf = (): number => createRandom(99).int(0, 2 ** 31);
-    const [mac, pc] = [new Silences(seedOf()), new Silences(seedOf())];
+    const [mac, pc] = [new Silences(seedOf(), 0), new Silences(seedOf(), 0)];
     const jitter = createRandom(5);
     let apart = 0;
     let quiet = 0;
@@ -88,7 +90,7 @@ describe('calendrier commun des silences', () => {
     const one = follow('long', 80, 3 * 3600, 1, 1);
     const two = follow('long', 80, 3 * 3600, 1, 2);
     expect(one.play).not.toEqual(two.play);
-    const silences = new Silences(3);
+    const silences = new Silences(3, 0);
     for (let t = 0; t < 1000; t++) expect(silences.quiet('steady', null, t, 0)).toBe(false);
   });
 
@@ -106,12 +108,19 @@ describe('calendrier commun des silences', () => {
   it('un silence écarté (on arrive dans un lieu) ne revient pas, le suivant oui', () => {
     const rhythm = table.pacings.normal;
     if (rhythm === undefined || rhythm === null) throw new Error('normal');
-    const silences = new Silences(7);
+    const silences = new Silences(7, 60);
     let t = SESSION;
     while (!silences.quiet('normal', rhythm, t, 30)) t += 1;
-    silences.skip();
+    silences.arrive();
     const start = t;
     while (!silences.quiet('normal', rhythm, t, 30)) t += 1;
     expect(t - start).toBeGreaterThan(rhythm.playSeconds[0]);
+    // Arrivé juste avant un silence, on entend quand même la musique du lieu.
+    while (silences.quiet('normal', rhythm, t, 64)) t += 1;
+    let next = t;
+    while (silenceAt(rhythm, 7, next) === null) next += 1;
+    silences.arrive();
+    expect(silences.quiet('normal', rhythm, next - 10, 30)).toBe(false);
+    expect(silences.quiet('normal', rhythm, next + 1, 30)).toBe(false);
   });
 });

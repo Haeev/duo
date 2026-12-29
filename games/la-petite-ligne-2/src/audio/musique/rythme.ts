@@ -15,43 +15,50 @@ export type Timeline = 'running' | 'opening';
 export interface Silence {
   /** Rang du silence dans son calendrier. */
   readonly index: number;
-  /** Depuis combien de temps il dure (s). */
-  readonly since: number;
+  /** Depuis combien de temps il peut finir (s); négatif: pas encore. */
+  readonly endable: number;
 }
 
 /**
- * Le silence prévu à cet instant (s), au plus long de sa plage, ou `null`. Un silence par période;
- * son début est tiré dans la période, d'autant plus que les plages de jeu ont le droit de varier.
+ * Le silence prévu à cet instant (s), au plus long, ou `null`: un par période, son début tiré dans
+ * la période. La fin d'un silence dépend de l'air (voir `Silences`), pas le début du suivant: pour
+ * que la plage de jeu entre les deux garde ses bornes, un silence ne varie jamais plus qu'elle.
  */
 export function silenceAt(
-  { playSeconds, quietSeconds }: Rhythm,
+  { playSeconds: [playLow, playHigh], quietSeconds: [quietLow, quietHigh] }: Rhythm,
   seed: number,
   time: number,
   timeline: Timeline = 'running',
 ): Silence | null {
-  const [playLow, playHigh] = playSeconds;
-  const [quietLow, quietHigh] = quietSeconds;
-  const period = (playLow + playHigh + quietLow + quietHigh) / 2;
-  const slack = Math.max(0, (playHigh - playLow + quietLow - quietHigh) / 2);
+  const trim = Math.max(0, (quietHigh - quietLow - (playHigh - playLow)) / 2);
+  const shortest = quietLow + trim;
+  const longest = quietHigh - trim;
+  const period = (playLow + playHigh + shortest + longest) / 2;
+  const slack = (playHigh - playLow - (longest - shortest)) / 2;
   // Une entrée commence juste après un silence: elle a devant elle une plage de jeu entière.
-  const t = timeline === 'opening' ? time + slack + quietHigh : time;
+  const t = timeline === 'opening' ? time + slack + longest : time;
   const index = Math.floor(t / period);
   const draw = createRandom(deriveSeed(seed, `${timeline}:${String(index)}`)).next();
   const since = t - (index * period + draw * slack);
-  return since >= 0 && since < quietHigh ? { index, since } : null;
+  return since >= 0 && since < longest ? { index, endable: since - shortest } : null;
 }
 
 /** Suit le calendrier pour une machine: dit si l'air voulu doit se taire maintenant. */
 export class Silences {
   /** Silence dont l'air est déjà revenu (ou qu'on a écarté). */
   private over = '';
-  private skipping = false;
+  private arriving = false;
+  private freeUntil = Number.NEGATIVE_INFINITY;
 
-  constructor(private readonly seed: number) {}
+  /** `arrivalSeconds`: ce qu'on entend au moins de la musique d'un lieu où l'on arrive. */
+  constructor(
+    private readonly seed: number,
+    private readonly arrivalSeconds: number,
+  ) {}
 
-  /** Écarte le silence en cours, s'il y en a un: on arrive dans un lieu, sa musique s'entend. */
-  skip(): void {
-    this.skipping = true;
+  /** On arrive dans un lieu (à deux): le silence en cours, ou tout proche, est écarté. */
+  arrive(): void {
+    this.arriving = true;
   }
 
   /**
@@ -67,12 +74,12 @@ export class Silences {
     timeline: Timeline = 'running',
   ): boolean {
     const silence = rhythm === null ? null : silenceAt(rhythm, this.seed, time, timeline);
-    const skipping = this.skipping;
-    this.skipping = false;
+    if (this.arriving) this.freeUntil = time + this.arrivalSeconds;
+    this.arriving = false;
     if (rhythm === null || silence === null) return false;
     const key = `${name}:${timeline}:${String(silence.index)}`;
     // La boucle a commencé il y a `position` secondes: depuis que le silence peut finir, ou avant ?
-    if (skipping || position <= silence.since - rhythm.quietSeconds[0]) this.over = key;
+    if (time < this.freeUntil || position <= silence.endable) this.over = key;
     return this.over !== key;
   }
 }

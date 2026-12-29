@@ -27,13 +27,13 @@ const at = (patch: Partial<MusicContext>): MusicContext => ({
 });
 
 describe('règles qui ouvrent une soirée', () => {
-  it('ce sont exactement les fêtes, la veillée du quai et 5 h 12', () => {
+  it('ce sont exactement les fêtes et la veillée du quai', () => {
     const own = table.rules.filter((r) => r.entrance === true).map((r) => r.id);
     // Tout ce que le calendrier met en musique, sauf les passages de train.
     const feasts = table.rules
       .filter((r) => r.when.events !== undefined && !r.id.startsWith('train-'))
       .map((r) => r.id);
-    expect([...own].sort()).toEqual([...feasts, 'cinq-heures-douze'].sort());
+    expect([...own].sort()).toEqual([...feasts].sort());
   });
 
   it.each(table.rules.filter((r) => r.entrance === true))('$id prend la main', (rule) => {
