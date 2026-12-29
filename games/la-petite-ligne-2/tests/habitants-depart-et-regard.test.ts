@@ -4,6 +4,9 @@ import { describe, expect, it } from 'vitest';
 import type { Sim } from '../src/simulation/noyau/pas';
 import { goalOf } from '../src/simulation/habitants/planning';
 import { remember } from '../src/simulation/regles/memoire';
+import { farewellText } from '../src/interface/histoire/manquee';
+import { startTalk } from '../src/simulation/dialogues/conversation';
+import type { GameEvent } from '../src/simulation/noyau/evenements';
 import { contextOf, contentWith, newSim, wait } from './aides-l3';
 import { AUBRUNE, aubruneContent, both, quietAubrune, stepHeld } from './aides-scenes';
 
@@ -50,6 +53,33 @@ describe('départ par une rame déjà repartie', () => {
     wait(sim, 0.5);
     expect(anatole(sim).life?.presence).toBe('away');
   });
+
+  it.each([344, 347, 360])(
+    'parlé à 5 h 41, l’heure passe à %d min: il prend congé et part (EQ03)',
+    (later) => {
+      const sim = waiting(315);
+      sim.world.minutes = 341;
+      const { x, y } = anatole(sim).body;
+      sim.world.players[1].body.x = x + 1;
+      sim.world.players[1].body.y = y;
+      expect(startTalk(contextOf(sim), 1, 'anatole')).toBe(true);
+      sim.world.minutes = later;
+      if (later === 360) sim.world.common.day += 1;
+      const ended: GameEvent[] = [];
+      for (let i = 0; i < 150 && anatole(sim).life?.presence !== 'away'; i++) {
+        stepHeld(sim, []);
+        ended.push(...sim.events.filter((e) => e.type === 'talk_ended'));
+        if (later !== 344) expect(anatole(sim).life?.pose).not.toBe('walk');
+      }
+      expect(ended).toEqual([
+        { type: 'talk_ended', player: 1, villager: 'anatole', farewell: true },
+      ]);
+      expect(sim.world.players[1].talk).toBeNull();
+      expect(anatole(sim).life?.presence).toBe('away');
+      if (later === 344) expect(sim.world.minutes).toBeLessThan(345);
+      expect(farewellText(content, AUBRUNE, 'anatole')).toMatch(/Contrôleur.*En voiture/);
+    },
+  );
 });
 
 describe('orientation d’un poste au point nommé', () => {
@@ -66,7 +96,7 @@ describe('orientation d’un poste au point nommé', () => {
         life: { schedule: { at: unknown }[]; arrives: unknown; leaves: unknown };
       };
       Object.assign(life, { arrives: null, leaves: null });
-      for (const line of life.schedule) line.at = { point: 'quai', facing };
+      for (const line of life.schedule) line.at = { point: 'anatole-quai', facing };
     });
     const sim = newSim(own);
     both(sim, 'hd');

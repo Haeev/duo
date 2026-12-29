@@ -255,4 +255,16 @@ describe('consignes des scènes', () => {
     expect(shown(), 'puis elle avance: 0,4 s sur 2').toBe(20);
     cards.dispose();
   });
+
+  it('le congé d’un habitant se lit chez celui qui lui parlait, pas chez l’autre (EQ03)', () => {
+    const sim = quietAubrune(content, 700);
+    for (const me of [0, 1] as const) {
+      const cards = overlay(here);
+      cards.onEvent({ type: 'talk_ended', player: 0, villager: 'anatole', farewell: true }, me, 0);
+      cards.frame(sim.world, me, 0);
+      if (me === 0) expect(shownText('.scene-missed')).toMatch(/En voiture/);
+      else expect(shownText('.scene-missed')).toBeNull();
+      cards.dispose();
+    }
+  });
 });

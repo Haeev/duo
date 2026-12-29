@@ -41,7 +41,7 @@ Un habitant vit si sa fiche a un bloc `life` (schéma `src/donnees/schemas/vie-h
 2. Rien d'autre: il se tourne en arrivant, suit du regard un joueur qui passe, puis reprend son cap.
 3. Test court: `tests/habitants-depart-et-regard.test.ts`.
 
-Qui s'en va (`leaves`) alors que sa rame est déjà repartie (partie rechargée, nuit sautée) s'efface sur place, sans marcher vers un quai vide (`missedTrain`, `monde/marchepied.ts`).
+Qui s'en va (`leaves`) alors que sa rame est déjà repartie (partie rechargée, nuit sautée) s'efface sur place, sans marcher vers un quai vide (`missedTrain`, `monde/marchepied.ts`). En conversation quand son train l'appelle, il y met fin d'une phrase (`life.farewell`, sinon une phrase commune; `talk_ended` avec `farewell`) et monte: le joueur à qui il parlait la lit.
 
 ## Pour le rendu (lecture seule, chez l'hôte et l'invité)
 

@@ -99,6 +99,8 @@
     //   ex.: [{ "type": "remembered", "key": "aubrune.acte-2.fini" }]
     "arrives": null,
     // Il reprend le train quand ces conditions deviennent vraies; null: il reste.
+    // S'il est en conversation à ce moment, il y met fin d'une courte phrase, facultative:
+    //   "farewell": "Mon train part. À bientôt."
     "leaves": null,
   },
 }

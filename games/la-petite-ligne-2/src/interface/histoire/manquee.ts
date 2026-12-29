@@ -12,6 +12,13 @@ function hourText(minute: number): string {
   return `${String(Math.floor(minute / 60) % 24)}\u00a0h${tail}`;
 }
 
+/** « Anatole : « En voiture. » »: ce que dit un habitant qui quitte la conversation pour son train. */
+export function farewellText(content: Content, placeId: string, id: string): string {
+  const { line, words } = HISTOIRE_TEXTS.farewell;
+  const def = content.places[placeId]?.villagers.find((v) => v.id === id);
+  return def === undefined ? '' : fill(line, { nom: def.name, texte: def.life?.farewell ?? words });
+}
+
 export function missedText(content: Content, placeId: string, sceneId: string): string {
   const scene = content.places[placeId]?.scenes[sceneId];
   const when = scene?.trigger?.when ?? [];
