@@ -123,10 +123,10 @@ describe('endroits nommés par la table', () => {
 });
 
 /**
- * Tracé de la rivière par le lot K (KH01). L'essai s'allume tout seul quand la carte le porte.
+ * Tracé de la rivière par le lot K (KH01): sans lui, l'essai rougit.
  * Points donnés avec le tracé: ponton, banc de la berge, pêche de l'aval; puis lavoir et place.
  */
-describe.runIf(place.map.musicZones !== undefined)('tracé de la rivière sur la vraie carte', () => {
+describe('tracé de la rivière sur la vraie carte', () => {
   it.each([
     [205.5, 130.5],
     [248, 124.5],

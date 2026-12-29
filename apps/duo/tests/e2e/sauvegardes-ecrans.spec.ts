@@ -807,3 +807,79 @@ test('HN01: ordinateur non reconnu: le code se compare, « Plus tard » par déf
     await other.close();
   }
 });
+
+test('HI01, HO07: chaque bouton de relance dit ce qu’il refait', async () => {
+  const failed = await open('salon-copie-echouee', { width: 1280, height: 900 });
+  await expect(failed.getByTestId('copie-reessayer')).toHaveText(
+    'Renvoyer la copie de la partie à Sacha',
+  );
+  await expect(
+    failed.getByRole('button', { name: 'Renvoyer la copie de la partie à Sacha' }),
+  ).toBeVisible();
+  await shot(failed, '57-copie-echouee');
+  await failed.close();
+  const missing = await open('salon-partie-pas-recue', { width: 1280, height: 900 });
+  await expect(missing.getByTestId('sauvegarde-reessayer')).toHaveText(
+    'Réessayer avec l’ordinateur de Sacha',
+  );
+  await missing.close();
+});
+
+test('HI02, HI04: « Ce n’est pas le même code » est une réponse, et l’avis reste jusqu’à « J’ai compris »', async () => {
+  const page = await open('rattachement', { width: 1536, height: 864 });
+  const different = page.getByRole('button', { name: 'Ce n’est pas le même code' });
+  await expect(different).toHaveClass(/bouton/);
+  await different.click();
+  expect(await intentions(page)).toEqual(['pairing:refuse']);
+  const notice = page.getByRole('alert');
+  await expect(notice).toContainText('Rien n’a été envoyé ni effacé');
+  await page.waitForTimeout(7000);
+  await expect(notice).toBeVisible();
+  await shot(page, '58-codes-differents');
+  // Au clavier: Échap le ferme, et le focus revient où il était.
+  await page.getByTestId('onglet-bibliotheque').focus();
+  await page.getByRole('button', { name: 'J’ai compris' }).focus();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('onglet-bibliotheque')).toBeFocused();
+  await expect(notice).toHaveCount(0);
+  await page.close();
+});
+
+test('HI03, HI05, HI08, HQ04: « Plus tard », l’attente, un Duo ancien et les parties d’avant se disent', async () => {
+  const first = await open('rattachement-premier-lancement', { width: 1280, height: 800 });
+  await expect(first.getByTestId('ecran-recherche')).toContainText('à confirmer');
+  await expect(first.getByTestId('ecran-recherche')).not.toContainText('Recherche en cours');
+  await expect(first.getByTestId('rattachement-rouvrir')).toBeVisible();
+  await fits(first);
+  await shot(first, '59-a-confirmer-au-premier-lancement');
+  await first.close();
+  const waiting = await open('rattachement-attente', { width: 1280, height: 720 });
+  await expect(waiting.getByTestId('rattachement-accord')).toContainText(
+    'Tu peux fermer cette fenêtre',
+  );
+  await expect(waiting.getByTestId('rattachement-plus-tard')).toHaveText('Fermer');
+  await shot(waiting, '60-accord-donne');
+  await waiting.close();
+  const old = await open('rattachement-muet', { width: 1280, height: 720 });
+  await expect(old.getByRole('alertdialog')).not.toContainText('Compare');
+  await expect(old.getByRole('alertdialog').getByRole('button')).toHaveCount(1);
+  await shot(old, '61-duo-trop-ancien');
+  await old.close();
+  for (const [scenario, text] of [
+    ['rattachement-parti', 'n’est plus visible'],
+    ['rattachement-relie-a-part', 'c’est à toi d’héberger'],
+  ] as const) {
+    const page = await open(scenario, { width: 1280, height: 720 });
+    await expect(page.getByRole('alert')).toContainText(text);
+    await page.close();
+  }
+});
+
+test('HI06: une sauvegarde sans nom ni date garde son repère', async () => {
+  const page = await open('salon-sans-nom', { width: 1536, height: 864 });
+  await page.getByTestId('sauvegarde-copies').click();
+  await page.getByTestId('copies-sans-nom').click();
+  const last = page.getByTestId('copie-ligne').last();
+  await expect(last).toContainText('repère 0029');
+  await page.close();
+});

@@ -581,7 +581,7 @@
         {
           "id": "oeuf",
           "objective": "Cuis un œuf au plat sur le réchaud de la maison, jaune entier, et montre-le à Honorine.",
-          "doneText": "L'œuf est parfait, dit Honorine : il est pour Marthe.",
+          "doneText": "L'œuf plaît à Honorine : il est pour Marthe.",
           "target": {
             "villager": "honorine"
           },

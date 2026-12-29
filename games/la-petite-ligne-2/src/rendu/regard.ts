@@ -35,6 +35,11 @@ export interface SceneFocus extends FocusPoint {
 export const SCENE_LOOK = {
   /** Demi-rattrapage du glissement vers le point, et du retour (s). */
   halfLife: 0.35,
+  /**
+   * Le même, pour le cadrage d'un plan (lacet, largeur) que le joueur quitte en marchant (s): son
+   * pas suit l'image, il ne doit pas tourner longtemps avec elle (JE03, JH06).
+   */
+  leaveHalfLife: 0.06,
   /** Au-delà (m), on ne quitte pas le joueur: la vue traverserait le bourg. */
   maxDistance: 45,
   /** Vitesse du joueur (m/s) à partir de laquelle sa vue lui revient. */

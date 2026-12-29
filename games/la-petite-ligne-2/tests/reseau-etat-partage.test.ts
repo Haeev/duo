@@ -349,6 +349,7 @@ function fillEverything(sim: Sim): void {
     step: 'etape-2',
     done: false,
     passed: ['etape-1'],
+    work: { 'etape-2': [1, 0] },
   };
   progress.collections.poissons = ['goujon'];
   // Trophée remis: la remise ne doit pas se rejouer chez l'invité devenu hôte.
