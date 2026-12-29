@@ -563,7 +563,8 @@ export function createInterface(options: InterfaceOptions): GameInterface {
     switch (event.type) {
       case 'refused':
         if (event.player === me) dialogue.unlock();
-        if (
+        if (event.player === me && event.reason === 'late') hud.blink(now);
+        else if (
           event.player === me &&
           !shop.isOpen() &&
           !workshop.isOpen() &&

@@ -1,9 +1,13 @@
 // La bouche du tunnel vue de la galerie (KY01, KY02, KY05) et le contrôle de `above` (KY08).
 import { readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { loadContent } from '../src/donnees/charger';
 import { sillObjectId } from '../src/donnees/seuils';
 import { aimOf } from '../src/simulation/briques/visee';
+import { createHud } from '../src/interface/hud';
+import type { PromptModel } from '../src/interface/modeles';
+import { azertyLabel } from '../src/interface/index';
+import { UI_TUNING } from '../src/interface/reglages';
 import { DECOR_MANIFEST } from '../src/rendu/lieu/decors-manifeste';
 import { SIM_HZ } from '../src/simulation/noyau/constantes';
 import { bodyCollides, type Blockers } from '../src/simulation/noyau/grille';
@@ -12,6 +16,7 @@ import { createSim, type Sim } from '../src/simulation/noyau/pas';
 import { restoreWorld } from '../src/sauvegarde/sauvegarde';
 import { interiorAt } from '../src/simulation/lieux/portes';
 import { dataFiles, MEMBERS, newSim } from './aides';
+import { installDom, type FakeElement } from './aides-dom';
 import { contentWith } from './aides-l3';
 import { run, send } from './aides-noyau';
 
@@ -221,8 +226,8 @@ describe('KY02: un objet au sol et la porte d’une maison', () => {
     };
   };
   for (const qui of ['soi', 'autre'] as const)
-    it(`KZ01, KB04: prise par ${qui}: à 0,2 s l’appui se perd sans « Plus là », à 0,4 s on sort`, () => {
-      expect(appuiApres(qui, 0.2)).toEqual({ events: [], dedans: true });
+    it(`KZ01, KB04: prise par ${qui}: à 0,2 s l’appui se perd et la bulle clignote, à 0,4 s on sort`, () => {
+      expect(appuiApres(qui, 0.2)).toEqual({ events: ['late'], dedans: true });
       expect(appuiApres(qui, 0.4)).toEqual({ events: [], dedans: false });
     });
 
@@ -321,6 +326,33 @@ describe('KY02: un objet au sol et la porte d’une maison', () => {
     };
     // Sans pile, la porte où l'on se tient; pile devant, le mieux placé des deux, jamais la porte.
     expect([vise(null), vise(0.1), vise(0.7)]).toEqual(['prop', 'ground', 'villager']);
+  });
+});
+
+describe('un appui perdu se voit', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('la bulle de la cible neuve clignote une fois, sans texte', () => {
+    const page = installDom();
+    const root = document.createElement('div') as unknown as FakeElement;
+    page.body.append(root);
+    const hud = createHud(root as unknown as HTMLElement, CONTENT, azertyLabel, undefined);
+    const { world } = partie();
+    const prompt = { kind: 'act', key: 'Espace', verb: 'Sortir', refusal: null } as PromptModel;
+    const bulle = (now: number): { eteinte: boolean; texte: string } => {
+      hud.frame({ now, world, local: 0, prompt, menu: false, yaw: 0 });
+      const node = root.querySelector('.prompt');
+      return {
+        eteinte: node?.classList.contains('prompt--blink') === true,
+        texte: root.querySelector('.prompt__why')?.textContent ?? '',
+      };
+    };
+    expect(bulle(1000)).toEqual({ eteinte: false, texte: '' });
+    hud.blink(1000);
+    expect(bulle(1000 + UI_TUNING.blinkMs / 2)).toEqual({ eteinte: true, texte: '' });
+    expect(bulle(1000 + UI_TUNING.blinkMs)).toEqual({ eteinte: false, texte: '' });
   });
 });
 

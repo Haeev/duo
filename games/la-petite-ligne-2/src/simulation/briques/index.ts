@@ -284,9 +284,8 @@ export const brickSystem: GameSystem = {
       if (!aboard && !canAct(sim, player)) return;
       const press = pressForGround(sim, player, intent.tick ?? sim.world.tick, aim?.id ?? null);
       if (press !== null && aim?.kind !== 'ground') {
-        // Un appui en retard se perd sans un mot: l'écran montre déjà la cible suivante.
-        if (press === 'gone')
-          sim.emit({ type: 'refused', player, reason: 'gone', target: aim?.id ?? null });
+        // En retard: l'écran montre déjà la cible suivante, sa bulle clignote et le prochain appui agit.
+        sim.emit({ type: 'refused', player, reason: press, target: aim?.id ?? null });
         return;
       }
       // Sans cible: un plat en main se mange (cahier 5, CA-09). Le reste (filet, appareil) revient
