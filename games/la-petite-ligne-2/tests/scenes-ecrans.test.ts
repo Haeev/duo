@@ -191,6 +191,29 @@ describe('consignes des scènes', () => {
     cards.dispose();
   });
 
+  it('une tape juste après l’ouverture d’un appui ne s’affiche pas « Appuyé » (BD04)', () => {
+    const id = 'la-repetition-de-la-fanfare';
+    const beats = content.places[AUBRUNE]?.scenes[id]?.beats ?? [];
+    const sim = quietAubrune(content, 700, 3);
+    both(sim, 'gr5');
+    queueScene(contextOf(sim), id, 0, HOOKS);
+    playThrough(sim, id, { until: beats.findIndex((b) => b.do === 'await') });
+    const cards = overlay(here);
+    const state = (): string | undefined =>
+      page.body.querySelector('.scene-row--me')?.dataset.state;
+    cards.frame(sim.world, 0, 0);
+    clock += 15;
+    page.key('keydown', 'Space');
+    cards.frame(sim.world, 0, 16);
+    expect(state()).toBe('idle');
+    page.key('keyup', 'Space');
+    clock += 100;
+    page.key('keydown', 'Space');
+    cards.frame(sim.world, 0, 120);
+    expect(state(), 'un vrai appui répond tout de suite').not.toBe('idle');
+    cards.dispose();
+  });
+
   it('une scène abandonnée se lit chez le joueur, même si le lot arrive après (AS01)', () => {
     const sim = quietAubrune(content, 700);
     let lot: ScreensLot = never;

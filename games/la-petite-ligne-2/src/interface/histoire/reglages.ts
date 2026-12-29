@@ -6,6 +6,8 @@ export interface HistoireSettings {
   readonly echoCap: number;
   /** Un appui reste affiché « appuyé » aussi longtemps (ms) avant de s'en remettre à l'hôte. */
   readonly pressEchoMs: number;
+  /** Un appui si tôt (ms, un pas de jeu) après l'ouverture du geste visait la réplique d'avant. */
+  readonly earlyTapMs: number;
   /** « Ensemble ! » reste affiché après la réussite (ms). */
   readonly togetherHoldMs: number;
   /** Message d'un geste raté (ms). */
@@ -29,6 +31,7 @@ export const HISTOIRE_SETTINGS: HistoireSettings = {
   endGuardMs: 500,
   echoCap: 0.98,
   pressEchoMs: 400,
+  earlyTapMs: 34,
   togetherHoldMs: 1400,
   gestureMessageMs: 2200,
   sceneTitleMs: 3500,
