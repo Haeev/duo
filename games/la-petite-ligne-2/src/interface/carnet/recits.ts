@@ -11,6 +11,7 @@ import { stepText } from '../../simulation/quetes/lecture';
 import {
   missedBy,
   readBy,
+  toldDay,
   toldLines,
   toldStories,
   type ToldLine,
@@ -18,17 +19,26 @@ import {
 } from '../../simulation/quetes/recits';
 import { el, icon } from '../dom';
 import { UI_TUNING } from '../reglages';
+import { noticeTime } from '../temps-avis';
 import { fill, TEXTS } from '../textes';
 import { DIRECTION_KEYS, type TabDeps, type TabHint, type TabPages } from './onglet';
 import './recits.css';
 
 const T = TEXTS.told;
 
+export interface StoryCounts {
+  /** Récits que cette suite a déjà. */
+  readonly all: number;
+  /** Ceux que ce joueur n'a ni entendus ni relus. */
+  readonly missed: number;
+  /** Parmi eux, ceux des derniers jours de jeu (`UI_TUNING.storyFreshDays`). */
+  readonly recent: number;
+}
+
 export interface StoryReader {
   /** La page de relecture est ouverte (elle remplace alors les deux pages de l'onglet). */
   isOpen(): boolean;
-  /** Combien de récits cette suite a déjà, et combien ce joueur n'a ni entendus ni relus. */
-  counts(world: ReadonlyWorld, local: PlayerIndex, quest: string): { all: number; missed: number };
+  counts(world: ReadonlyWorld, local: PlayerIndex, quest: string): StoryCounts;
   /**
    * La suite du dernier récit annoncé il y a peu par un avis et pas encore relu, `null`: aucune. Une
    * seule fois par annonce: la relecture ne s'impose pas, le carnet revient ensuite à la suite suivie.
@@ -45,20 +55,25 @@ export interface StoryReader {
 
 /** Le dernier récit qu'un avis « À relire au carnet » a annoncé, par suite: D l'ouvre d'abord. */
 const announced = new Map<string, string>();
-/** Annonces qui n'ont pas encore ouvert le carnet, dans l'ordre, avec leur heure (ms). */
+/** Annonces qui n'ont pas encore ouvert le carnet, dans l'ordre, avec leur heure (`noticeTime`). */
 let pending: { readonly quest: string; readonly key: string; readonly at: number }[] = [];
 const keyOf = (s: ToldStory): string => `${s.place}/${s.kind}/${s.id}`;
 
-export function announceStory(story: ToldStory, at: number = performance.now()): void {
+/** Annonce un récit, ou renouvelle son délai quand sa ligne revient à l'écran. */
+export function announceStory(story: ToldStory): void {
   const key = keyOf(story);
   announced.set(story.quest, key);
   // La dernière annonce passe en fin de liste: c'est sa suite que l'onglet Quêtes ouvre.
-  pending = [...pending.filter((p) => p.key !== key), { quest: story.quest, key, at }];
+  pending = [
+    ...pending.filter((p) => p.key !== key),
+    { quest: story.quest, key, at: noticeTime.ms },
+  ];
+  noticeTime.until = noticeTime.ms + UI_TUNING.storyOpenMs;
 }
 
-/** Cette annonce attend encore d'ouvrir le carnet: elle n'a ni servi, ni expiré. */
-export function stillAnnounced(story: ToldStory, now: number = performance.now()): boolean {
-  return pending.some((p) => p.key === keyOf(story) && now - p.at <= UI_TUNING.storyOpenMs);
+/** Cette annonce n'a pas encore ouvert le carnet (qu'elle ait vieilli ou non). */
+export function stillAnnounced(story: ToldStory): boolean {
+  return pending.some((p) => p.key === keyOf(story));
 }
 
 export function createStoryReader(
@@ -129,18 +144,21 @@ export function createStoryReader(
     isOpen: () => quest !== null,
     counts(world, local, id) {
       const all = toldStories(world, content, id);
-      return { all: all.length, missed: all.filter((s) => unread(world, s, local)).length };
+      const missed = all.filter((s) => unread(world, s, local));
+      const since = world.common.day - UI_TUNING.storyFreshDays;
+      const recent = missed.filter((s) => toldDay(world, content, s) > since);
+      return { all: all.length, missed: missed.length, recent: recent.length };
     },
     takeAnnounced(world, local) {
       // Trop vieille, la touche redevient celle du carnet: la marque de la suite prend le relais.
-      const open = pending.filter((p) => now() - p.at <= UI_TUNING.storyOpenMs);
+      const open = pending.filter((p) => noticeTime.ms - p.at < UI_TUNING.storyOpenMs);
       // Relu dans l'état du moment: une annonce d'une partie quittée n'ouvre rien dans la suivante.
       const next = open.findLast((p) =>
         toldStories(world, content, p.quest).some(
           (s) => keyOf(s) === p.key && unread(world, s, local),
         ),
       );
-      pending = open.filter((p) => p !== next);
+      pending = pending.filter((p) => p !== next);
       return next?.quest ?? null;
     },
     open(world, local, id) {

@@ -24,6 +24,7 @@ import {
 } from './modeles';
 import { itemThumb } from './pictos';
 import { readingExtraMs, UI_TUNING } from './reglages';
+import { noticeTime } from './temps-avis';
 import { fill, TEXTS } from './textes';
 
 const NEED_ICONS = { hunger: 'bol', sleep: 'lune', hygiene: 'goutte' } as const;
@@ -86,8 +87,6 @@ interface QueuedNotice {
   /** Sa durée (ms) et le temps qu'il lui reste, `null`: pas encore paru. */
   totalMs: number;
   left: number | null;
-  /** Coupé une fois avant d'avoir pu se lire: il est revenu, il ne reviendra plus. */
-  returned: boolean;
 }
 
 export interface Hud {
@@ -100,7 +99,8 @@ export interface Hud {
    * Un avis qui attend son tour (annonce qui ne se redira pas): il paraît après l'avis en cours et
    * les précédents de la file, dure `extraMs` de plus qu'un avis ordinaire, et son temps ne court
    * que s'il se voit, quel que soit l'écran ouvert (`avis-visible.ts`), et hors des conversations et
-   * des scènes. Coupé avant la moitié de sa durée, il revient, une fois; au-delà, il est lu.
+   * des scènes. Coupé avant d'avoir été vu la moitié de sa durée en tout, il revient; au-delà, il
+   * est lu.
    *
    * Un texte donné par une fonction s'écrit quand l'avis paraît, et se relit s'il revient; vide,
    * l'avis n'a plus lieu d'être et la file passe au suivant.
@@ -225,6 +225,8 @@ export function createHud(
   let noticeGapUntil = -1;
   let seen = true;
   let seenAt = -1;
+  let hudSeen = true;
+  let hudSeenAt = -1;
   let noticeDrawn = '';
   let lastNow: number | null = null;
 
@@ -239,18 +241,23 @@ export function createHud(
     const all = [...gifts].map(([item, n]) =>
       n === 1 ? item : fill(TEXTS.notices.givenItem, { objet: item, n }),
     );
-    const named = all.slice(-UI_TUNING.giftsNamed);
-    const more = all.length - named.length;
-    const { givenMore, givenOneMore } = TEXTS.notices;
-    const rest = more === 0 ? '' : more === 1 ? givenOneMore : fill(givenMore, { n: more });
-    return fill(TEXTS.notices.given, { nom: from, objet: named.join(', ') + rest });
+    const counts = [...gifts.values()];
+    const { given, givenMore, givenOneMore } = TEXTS.notices;
+    const write = (named: number): string => {
+      const more = counts.slice(0, -named).reduce((a, b) => a + b, 0);
+      const rest = more === 0 ? '' : more === 1 ? givenOneMore : fill(givenMore, { n: more });
+      return fill(given, { nom: from, objet: all.slice(-named).join(', ') + rest });
+    };
+    let named = UI_TUNING.giftsNamed;
+    while (named > 1 && write(named).length > UI_TUNING.stepLine.maxChars) named -= 1;
+    return write(named);
   }
 
   type NewNotice = Pick<QueuedNotice, 'iconId' | 'text' | 'extraMs'> & Partial<QueuedNotice>;
 
   /** Met cet avis dans la file, à la place de celui du même sujet s'il y en a un. */
   function enqueue(fresh: NewNotice): void {
-    const entry: QueuedNotice = { totalMs: 0, left: null, returned: false, ...fresh };
+    const entry: QueuedNotice = { totalMs: 0, left: null, ...fresh };
     const { key } = entry;
     if (key === undefined) {
       const same = (q: QueuedNotice | null): boolean => q !== null && q.text === entry.text;
@@ -267,12 +274,14 @@ export function createHud(
     else queued.push(entry);
   }
 
-  /** L'avis de la file quitte l'écran avant l'heure: lu à moitié, il est lu; sinon il revient. */
+  /**
+   * L'avis de la file quitte l'écran avant l'heure. Vu la moitié de sa durée, en une ou plusieurs
+   * fois, il est lu; sinon il reviendra.
+   */
   function cutShort(): void {
     if (turn === null || !turnDrawn) return;
     const read = turn.totalMs - (turn.left ?? turn.totalMs) >= turn.totalMs / 2;
-    if (read || turn.returned) turn = null;
-    else turn.returned = true;
+    if (read) turn = null;
     turnDrawn = false;
   }
 
@@ -286,6 +295,16 @@ export function createHud(
     if (run === null) return false;
     const beat = content.places[run.place]?.scenes[run.id]?.beats[run.beat];
     return run.fade === 'black' || beat?.do !== 'await';
+  }
+
+  /** Fait avancer l'horloge de « (C) » (`temps-avis.ts`): le HUD se voit, et personne ne lit ailleurs. */
+  function runNoticeTime(now: number, elapsed: number, idle: boolean): void {
+    if (!idle || noticeTime.ms >= noticeTime.until) return;
+    if (now >= hudSeenAt + UI_TUNING.noticeSeenMs) {
+      hudSeenAt = now;
+      hudSeen = isSeen(clock, root);
+    }
+    if (hudSeen) noticeTime.ms += elapsed;
   }
 
   /** Le tour de la file à cette image; vrai si l'avis qui a la place est à l'écran. */
@@ -320,7 +339,9 @@ export function createHud(
       }
       drawNotice(turn.iconId, text);
       if (turn.left === null) {
-        turn.totalMs = UI_TUNING.noticeMs + valueOf(turn.extraMs);
+        // Jamais moins que le temps de lire le texte, quoi que dise l'appelant.
+        turn.totalMs =
+          UI_TUNING.noticeMs + Math.max(valueOf(turn.extraMs), readingExtraMs(text.length));
         turn.left = turn.totalMs;
       }
       turnDrawn = true;
@@ -493,7 +514,9 @@ export function createHud(
       lastNow = now;
       const plain = now < noticeUntil;
       if (menu) cutShort();
-      noticeWas = !menu && (plain || runQueue(now, elapsed, reading(world, local)));
+      const held = reading(world, local);
+      noticeWas = !menu && (plain || runQueue(now, elapsed, held));
+      runNoticeTime(now, elapsed, !menu && !held);
       show(notice, noticeWas);
       // Pendant la coupure entre deux avis, l'annonce posée dessous ne remonte pas.
       const bottom = noticeWas
@@ -580,8 +603,7 @@ export function createHud(
       gifts.delete(item);
       gifts.set(item, before + count);
       if (waiting?.gifts !== undefined) return;
-      const text = (): string => giftText(from, gifts);
-      enqueue({ iconId: 'sac', text, extraMs: () => readingExtraMs(text().length), gifts });
+      enqueue({ iconId: 'sac', text: () => giftText(from, gifts), extraMs: 0, gifts });
     },
     money(now, text) {
       setText(gain, text);

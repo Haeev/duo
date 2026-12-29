@@ -10,6 +10,7 @@ import type { GameEvent } from '../src/simulation/noyau/evenements';
 import type { Sim } from '../src/simulation/noyau/pas';
 import { heardKey, startTalk } from '../src/simulation/dialogues/conversation';
 import { UI_TUNING } from '../src/interface/reglages';
+import { TEXTS } from '../src/interface/textes';
 import { deliveryKey } from '../src/simulation/quetes/faits';
 import { giveItem } from '../src/simulation/sac/actions';
 import { stepText } from '../src/simulation/quetes/lecture';
@@ -128,7 +129,7 @@ describe('ligne « Étape franchie »', () => {
 
       // Une ligne pour les deux choses: l'étape, et la conversation à relire.
       expect(other.notice()).toBe(
-        `Étape franchie dans « ${placeOf(content).quests[QUEST]?.title ?? '?'} ». À relire au carnet (C).`,
+        `À relire au carnet (C), dans « ${placeOf(content).quests[QUEST]?.title ?? '?'} » : ${sim.world.players[speaker].name} a parlé à Honorine Valade.`,
       );
       expect(screens[speaker].notice()).not.toContain('Étape franchie');
       expect(other.notice(12)).not.toContain('Étape franchie');
@@ -377,6 +378,39 @@ describe('ligne « Étape franchie »', () => {
       { ...event, decision: 'baronne', player: 0, state: 'split' },
     ] as unknown as GameEvent[]);
     expect(guest.notice(5)).toContain('« La Baronne » : deux avis différents');
+  });
+
+  it('les lignes portent de vraies espaces insécables, contre les signes seuls en début de ligne', () => {
+    const sim = afterStory(content, []);
+    const event = doneBy(0, QUEST, 'commande-jardin');
+    const told = doneBy(0, QUEST, STEP);
+    remember(contextOf(sim), 'entendu.aubrune.honorine-confidence.j0', 1, 0);
+    // Texte brut, sans l'aide `plain`: c'est l'espace elle-même qui est exigée.
+    expect(stepLine(sim.world, content, 1, event)?.text).toContain('franchie\u00a0: La commande');
+    expect(stepLine(sim.world, content, 1, told)?.text).toContain(
+      "«\u00a0La minute d'écart\u00a0»\u00a0: ",
+    );
+    const { step, decision, givenItem } = TEXTS.notices;
+    for (const text of [...Object.values(step), ...Object.values(decision).slice(1), givenItem])
+      expect(text).not.toMatch(/« | »| :|×[^\u00a0]|[^\u00a0]×/);
+  });
+
+  it('une conversation sans texte d’étape finie dit qui a parlé à qui, avec le bon article', () => {
+    const sim = afterStory(content, []);
+    remember(contextOf(sim), 'entendu.aubrune.honorine-confidence.j0', 1, 0);
+    const read = (name: string): string => {
+      const place = placeOf(content);
+      const villagers = place.villagers.map((v) => (v.id === 'honorine' ? { ...v, name } : v));
+      const named = {
+        ...content,
+        places: { ...content.places, [AUBRUNE]: { ...place, villagers } },
+      };
+      return stepLine(sim.world, named, 1, doneBy(0, QUEST, STEP))?.text ?? '';
+    };
+    const who = sim.world.players[0].name;
+    expect(read('Honorine Valade')).toContain(`${who} a parlé à Honorine Valade.`);
+    expect(read('Le Contrôleur')).toContain(`${who} a parlé au Contrôleur.`);
+    expect(read('La cheffe de gare')).toContain(`${who} a parlé à la cheffe de gare.`);
   });
 
   it('un texte d’étape finie trop long perd le nom de la suite, jamais le fait (CQ08)', () => {
