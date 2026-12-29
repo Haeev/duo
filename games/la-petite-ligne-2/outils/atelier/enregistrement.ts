@@ -11,11 +11,13 @@
  * Tout ou rien: traduction, plan obtenu, contrôle de cohérence et fabrication sont jugés avant
  * d'écrire quoi que ce soit. Utilisé par le serveur de la session (pilote et page à la main).
  */
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import * as prettier from 'prettier';
 import type { SourceOperation } from '../../src/atelier/types';
 import { fabriquer, livrer } from '../lieu/chaine.ts';
+import { ecrireTout } from '../lieu/ecriture.ts';
+import { empreinteDesSources } from '../lieu/entiers.ts';
 import { dans as dansPolygone } from '../lieu/geometrie.ts';
 import {
   appliquerOperations,
@@ -23,14 +25,7 @@ import {
   type Operation as OperationPlan,
 } from '../lieu/operations.ts';
 import { ErreurPlan, type PlanSource } from '../lieu/schema.ts';
-import {
-  chargerContexte,
-  dossierPlan,
-  ecrirePlan,
-  lirePlan,
-  PAQUET,
-  textesAEcrire,
-} from '../lieu/source.ts';
+import { chargerContexte, dossierPlan, lirePlan, PAQUET, textesAEcrire } from '../lieu/source.ts';
 import {
   type CibleControle,
   chargerFiches,
@@ -441,6 +436,7 @@ export async function enregistrerOperations(
   const dossier = dossierPlan(traduction.lieu, paquet);
   const aEcrire = textesAEcrire(dossier, apres);
   if (aEcrire.size > 0) {
+    const sources = empreinteDesSources(traduction.lieu, paquet, aEcrire);
     let fabrication: Awaited<ReturnType<typeof fabriquer>>;
     try {
       fabrication = await fabriquer(apres, chargerContexte(traduction.lieu, paquet), paquet);
@@ -454,22 +450,24 @@ export async function enregistrerOperations(
         controle,
       );
     const planDir = path.relative(paquet, dossier);
-    for (const chemin of ecrirePlan(dossier, apres, aEcrire))
+    const { changements, entiers } = livrer(traduction.lieu, paquet, fabrication.fichiers, true, {
+      sources,
+      plan: aEcrire,
+    });
+    for (const chemin of aEcrire.keys())
       source.push(path.join(planDir, chemin).split(path.sep).join('/'));
-    const { changements, entiers } = livrer(traduction.lieu, paquet, fabrication.fichiers, true);
     const chemins = (liste: typeof changements, racine: string): string[] =>
       liste.flatMap((c) =>
         c.etat === 'inchangé' ? [] : [`${racine}/lieux/${traduction.lieu}/${c.chemin}`],
       );
     fabriques = [...chemins(changements, 'donnees'), ...chemins(entiers, '.atelier')];
   }
-  const logements: string[] = [];
-  for (const [fichier, texte] of textes) {
-    const file = path.join(paquet, fichier);
-    if (readFileSync(file, 'utf8') === texte) continue;
-    writeFileSync(file, texte);
-    logements.push(fichier);
-  }
+  const logements = [...textes].flatMap(([fichier, texte]) =>
+    readFileSync(path.join(paquet, fichier), 'utf8') === texte ? [] : [fichier],
+  );
+  ecrireTout(
+    new Map(logements.map((fichier) => [path.join(paquet, fichier), textes.get(fichier) ?? ''])),
+  );
   return {
     enregistre: true,
     lieu: traduction.lieu,

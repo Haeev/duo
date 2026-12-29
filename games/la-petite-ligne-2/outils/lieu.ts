@@ -42,9 +42,9 @@ function lancer(script: string): boolean {
  * Le bilan de cohérence des intérieurs (`lieu/coherence.ts`), en alertes: il informe et n'arrête
  * jamais la chaîne, même s'il ne peut pas tourner (règles de pose absentes ou fautives).
  */
-function alerterCoherence(lieu: string): void {
+function alerterCoherence(lieu: string, paquet: string): void {
   try {
-    dire(`${bilan(controlerLieu(lieu))} (détail: pnpm coherence ${lieu})`);
+    dire(`${bilan(controlerLieu(lieu, null, paquet))} (détail: pnpm coherence ${lieu})`);
   } catch (error) {
     dire(
       `cohérence des intérieurs non contrôlée: ${error instanceof Error ? error.message : String(error)}`,
@@ -56,12 +56,14 @@ function alerterCoherence(lieu: string): void {
 function relever(lieu: string, resultat: ResultatLieu, verifier: boolean): number {
   const { fabrication, changements, entiers, avis, ms } = resultat;
   const changes = changements.filter((c) => c.etat !== 'inchangé');
+  // Plan fautif: rien n'est écrit, on dit seulement ce qui changerait.
+  const ecrit = !verifier && fabrication.rapport.erreurs.length === 0;
   for (const c of changes)
-    dire(`${verifier ? 'changerait' : 'écrit'} (${c.etat}): donnees/lieux/${lieu}/${c.chemin}`);
+    dire(`${ecrit ? 'écrit' : 'changerait'} (${c.etat}): donnees/lieux/${lieu}/${c.chemin}`);
   // La copie entière du studio: un lieu à lots n'a pas ses « pourquoi » ni ses pièces dans donnees/.
   const copies = entiers.filter((c) => c.etat !== 'inchangé');
   for (const c of copies)
-    dire(`${verifier ? 'changerait' : 'écrit'} (${c.etat}): .atelier/lieux/${lieu}/${c.chemin}`);
+    dire(`${ecrit ? 'écrit' : 'changerait'} (${c.etat}): .atelier/lieux/${lieu}/${c.chemin}`);
   if (avis !== null) dire(avis);
   const { rapport, durees } = fabrication;
   if (rapport.deplaces.length > 0)
@@ -74,12 +76,13 @@ function relever(lieu: string, resultat: ResultatLieu, verifier: boolean): numbe
     .map(([nom, duree]) => `${nom} ${duree}`)
     .join(', ');
   dire(
-    `${lieu}: ${changements.length} fichiers fabriqués, ${changes.length} ${verifier ? 'à réécrire' : 'réécrits'}, ${rapport.erreurs.length} erreur(s), en ${ms} ms (${etapes})`,
+    `${lieu}: ${changements.length} fichiers fabriqués, ${changes.length} ${ecrit ? 'réécrits' : 'à réécrire'}, ${rapport.erreurs.length} erreur(s), en ${ms} ms (${etapes})`,
   );
   return changes.length + copies.length;
 }
 
-async function main(args: readonly string[]): Promise<number> {
+/** La commande, dans ce paquet; rend le code de sortie. */
+export async function main(args: readonly string[], paquet: string = PAQUET): Promise<number> {
   const [lieu, cible] = args.filter((arg) => !arg.startsWith('--'));
   const inconnue = args.find((arg) => arg.startsWith('--') && !OPTIONS.includes(arg));
   if (lieu === undefined || inconnue !== undefined) {
@@ -87,7 +90,8 @@ async function main(args: readonly string[]): Promise<number> {
     return 1;
   }
   if (args.includes('--creer')) {
-    for (const chemin of creerPlan(lieu)) dire(`créé: donnees-src/lieux/${lieu}/plan/${chemin}`);
+    for (const chemin of creerPlan(lieu, paquet))
+      dire(`créé: donnees-src/lieux/${lieu}/plan/${chemin}`);
     dire(`Plan vide et valide. Remplis-le (donnees-src/README.md), puis: pnpm lieu ${lieu}`);
     return 0;
   }
@@ -96,13 +100,13 @@ async function main(args: readonly string[]): Promise<number> {
     return 0;
   }
   const verifier = args.includes('--verifier');
-  const resultat = await fabriquerLieu(lieu, { verifier });
+  const resultat = await fabriquerLieu(lieu, { verifier, paquet });
   let fautes = resultat.fabrication.rapport.erreurs.length;
   let changes = relever(lieu, resultat, verifier);
   if (fautes > 0) return 1;
-  alerterCoherence(lieu);
+  alerterCoherence(lieu, paquet);
 
-  const { outils } = lirePlan(dossierPlan(lieu)).lieu;
+  const { outils } = lirePlan(dossierPlan(lieu, paquet)).lieu;
   if (outils.documents !== null) {
     // Proposition de pêche du level designer: à côté des documents du plan, hors du jeu.
     const file = path.join(RACINE, outils.documents, 'peche-lieu.json');
