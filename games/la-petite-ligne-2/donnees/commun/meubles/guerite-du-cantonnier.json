@@ -15,10 +15,10 @@
     {
       "brick": "read",
       "verb": "Lire la plaque",
-      "title": "Consigne du canton",
+      "title": "Consigne du tunnel",
       "rotation": "season",
       "texts": [
-        "Émail blanc, lettres bleues: « Parcourir le canton chaque matin. Resserrer ce qui bouge. Saluer ce qui passe. »"
+        "Émail blanc, lettres bleues: « Une lampe par niche. Ne pas courir. Saluer en sortant. »"
       ]
     }
   ],

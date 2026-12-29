@@ -23,8 +23,8 @@ export const QuestSchema = v.strictObject({
   passed: v.exactOptional(v.array(IdSchema)),
   /**
    * Étapes ouvertes: ceux qui ont mis la main à ce qu'elles attendent (`quetes/auteurs.ts`), le
-   * dernier à avoir fini un ouvrage à la fin. Effacé quand l'étape est franchie. Vide: une partie de
-   * la version 2, que la reprise complète.
+   * dernier à avoir fini un ouvrage à la fin. Effacé quand l'étape est franchie. Absent tant que
+   * personne n'y a rien fait: jamais écrit vide.
    */
   work: v.exactOptional(
     v.record(IdSchema, v.pipe(v.array(v.picklist([0, 1])), v.minLength(1), v.maxLength(2))),

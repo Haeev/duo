@@ -79,6 +79,39 @@ describe('KK01: les plats demandés par un dialogue', () => {
     expect(tient(chezMarthe, 'oeuf-au-plat')).toBeNull();
   });
 
+  it('QB01: les œufs remis à Firmin, ceux qui restent se mangent; les radis se gardent encore', () => {
+    const sim = aLEtape(ACT_2, 'commande-jardin');
+    expect([tient(sim, 'oeuf'), tient(sim, 'radis')]).toEqual(['quest-meal', 'quest-meal']);
+    remember(contextOf(sim), 'aubrune.acte2.oeufs-donnes', true, 'duo');
+    expect([tient(sim, 'oeuf'), tient(sim, 'radis')]).toEqual([null, 'quest-meal']);
+    remember(contextOf(sim), 'aubrune.acte2.legumes-donnes', true, 'duo');
+    expect(tient(sim, 'radis')).toBeNull();
+  });
+
+  it.each([
+    ['la-guerre-de-la-soupe', 'radis', 'carotte', 'radis', 4],
+    ['les-lettres-en-retard', 'interets', 'confiture-de-mures', 'mures', 4],
+    ['le-fantome-du-moulin', 'mures', 'confiture-de-mures', 'mures', 4],
+  ] as const)(
+    'QB05: %s, le plat de remplacement ne se garde plus dès que l’on porte le plat demandé',
+    (quest, step, remplacant, demande, nombre) => {
+      const sim = aLEtape(quest, step);
+      expect(tient(sim, remplacant)).toBe('quest-meal');
+      sim.world.players[0].toolbar[1] = { item: demande, count: nombre - 1 };
+      expect(tient(sim, remplacant)).toBe('quest-meal');
+      sim.world.players[0].toolbar[1] = { item: demande, count: nombre };
+      expect(tient(sim, remplacant)).toBeNull();
+      expect(tient(sim, demande)).toBe('quest-meal');
+    },
+  );
+
+  it('QB05: au printemps, Firmin refuse les pommes avant deux jours: elles ne se gardent qu’ensuite', () => {
+    const sim = aLEtape(ACT_2, 'commande-jardin');
+    expect(tient(sim, 'pomme')).toBeNull();
+    sim.world.common.day += 2;
+    expect(tient(sim, 'pomme')).toBe('quest-meal');
+  });
+
   it('un plat que personne n’attend se mange, même pendant ces étapes', () => {
     expect(tient(aLEtape('la-guerre-de-la-soupe', 'radis'), 'pain')).toBeNull();
   });

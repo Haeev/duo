@@ -155,6 +155,11 @@ export const AmbienceTableSchema = v.strictObject({
   dusk: v.tuple([FiniteSchema, FiniteSchema]),
   /** Durée du fondu entre deux états (s). */
   fadeSeconds: v.pipe(FiniteSchema, v.minValue(0.1), v.maxValue(10)),
+  /**
+   * Lieux qui sont un wagon en marche (le prologue): la couche de voyage y joue, sauf pendant les
+   * scènes `stopped`, où le train est à l'arrêt.
+   */
+  aboard: v.record(IdSchema, v.strictObject({ stopped: v.array(IdSchema) })),
 });
 export type AmbienceTable = v.InferOutput<typeof AmbienceTableSchema>;
 

@@ -21,6 +21,7 @@ import {
   pointOf,
   quietAubrune,
   sceneNow,
+  stationOnly,
 } from './aides-scenes';
 
 const content = aubruneContent();
@@ -39,8 +40,8 @@ afterEach(() => {
 const here: ScreensLot = { get: () => screens, load: () => undefined, lost: () => false };
 const never: ScreensLot = { get: () => null, load: () => undefined, lost: () => false };
 
-function talking(): Sim {
-  const sim = quietAubrune(content, 700);
+function talking(town = content): Sim {
+  const sim = quietAubrune(town, 700);
   both(sim, 'pg0');
   queueScene(contextOf(sim), 'le-semaphore-manchot', 0, HOOKS);
   wait(sim, 0.1);
@@ -117,7 +118,8 @@ describe('lot des écrans de l’histoire', () => {
       },
       () => now,
     );
-    const sim = talking();
+    // Seul le narrateur parle: les meubles loin de la gare ne comptent pas, et un pas coûte moins.
+    const sim = talking(stationOnly(content));
     const band = line(lot);
     for (let i = 0; i < 20; i++) {
       band.frame(sim.world, 0, now, 16);

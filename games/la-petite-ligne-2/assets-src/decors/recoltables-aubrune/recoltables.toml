@@ -1872,7 +1872,7 @@ famille = "mobilier"
 sorte = "essieu-perdu"
 graine = 2557
 budget = 260
-pourquoi = "essieu de wagon dételé dans l'herbe (1,6 m): deux roues à boudin à l'écartement de la voie, rouillées, une cale de bois"
+pourquoi = "essieu de wagon dételé dans l'herbe (1,6 m): deux roues à boudin, l'une en l'air: l'arbre de biais sur deux bouts de traverse"
 
 [[modeles]]
 id = "ballast-trolley"
@@ -1880,7 +1880,15 @@ famille = "mobilier"
 sorte = "lorry-au-ballast"
 graine = 2559
 budget = 500
-pourquoi = "lorry de poseurs et son tas de ballast (3 x 2 m)"
+pourquoi = "lorry de poseurs, sa plaque et son tas de ballast (3 x 2 m)"
+
+[[modeles]]
+id = "platelayers-shed"
+famille = "mobilier"
+sorte = "cabane-des-poseurs"
+graine = 1223
+budget = 1200
+pourquoi = "la cabane à outils, deux lignes de craie sur la porte: celle des poseurs"
 
 [[modeles]]
 id = "stone-wall-3"
@@ -1914,7 +1922,7 @@ famille = "mobilier"
 sorte = "guerite"
 graine = 2591
 budget = 500
-pourquoi = "la guérite du cantonnier: abri de moellons de 2,5 x 2 m, baie d'1,2 m, étagère, gamelle, sifflet, calendrier; la consigne émaillée dehors"
+pourquoi = "la guérite du cantonnier: abri de moellons de 2,5 x 2 m, baie d'1,2 m, étagère, gamelle, sifflet, calendrier; la consigne émaillée et la gouttière dehors"
 
 [[modeles]]
 id = "square-signal"

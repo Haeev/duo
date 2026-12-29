@@ -226,10 +226,12 @@
         [367, 57],
         [369, 57],
         [369, 58],
-        [374, 58],
-        [376, 60],
-        [379, 61],
-        [379, 100],
+        [372, 58.4],
+        [370.5, 66],
+        [372.5, 75],
+        [371, 86],
+        [372.5, 93],
+        [372, 100],
         [296, 100]
       ],
       "contours": [
@@ -240,7 +242,7 @@
         },
         {
           "de": [366, 56],
-          "a": [376, 60],
+          "a": [372, 58.4],
           "pourquoi": "le pied du flanc est du coteau, en biais depuis le bout de l'aile: on s'arrête où la terre monte, on ne marche pas dedans"
         },
         {
@@ -249,7 +251,7 @@
           "pourquoi": "le flanc ouest du coteau, puis l'aile et le piédroit ouest: la tranchée se resserre vers la bouche"
         }
       ],
-      "surface_m2": 4101
+      "surface_m2": 3803
     }
   },
   "eaux": [
@@ -3269,12 +3271,14 @@
       { "de": [367, 56], "a": [367, 57], "voisin": "hors", "habillage": "talus" },
       { "de": [367, 57], "a": [369, 57], "voisin": "hors", "habillage": "talus" },
       { "de": [369, 57], "a": [369, 58], "voisin": "hors", "habillage": "talus" },
-      { "de": [369, 58], "a": [374, 58], "voisin": "hors", "habillage": "talus" },
-      { "de": [374, 58], "a": [376, 60], "voisin": "hors", "habillage": "talus" },
-      { "de": [376, 60], "a": [379, 61], "voisin": "hors", "habillage": "talus" },
-      { "de": [379, 61], "a": [379, 100], "voisin": "hors", "habillage": "talus" },
-      { "de": [379, 100], "a": [319.71, 100], "voisin": "hors", "habillage": "talus" },
-      { "de": [319.71, 100], "a": [296, 100], "voisin": "B", "habillage": "cloture" },
+      { "de": [369, 58], "a": [372, 58.4], "voisin": "hors", "habillage": "talus" },
+      { "de": [372, 58.4], "a": [370.5, 66], "voisin": "hors", "habillage": "talus" },
+      { "de": [370.5, 66], "a": [372.5, 75], "voisin": "hors", "habillage": "talus" },
+      { "de": [372.5, 75], "a": [371, 86], "voisin": "hors", "habillage": "talus" },
+      { "de": [371, 86], "a": [372.5, 93], "voisin": "hors", "habillage": "talus" },
+      { "de": [372.5, 93], "a": [372, 100], "voisin": "hors", "habillage": "talus" },
+      { "de": [372, 100], "a": [316, 100], "voisin": "hors", "habillage": "talus" },
+      { "de": [316, 100], "a": [296, 100], "voisin": "B", "habillage": "cloture" },
       { "de": [296, 100], "a": [296, 66], "voisin": "B", "habillage": "cloture" }
     ]
   },
@@ -5465,10 +5469,10 @@
       "id": "jardin-tonneau",
       "type": "tonneau",
       "modele": "barrel",
-      "x": 327,
-      "y": 89.5,
+      "x": 326.6,
+      "y": 89.26,
       "rotation": 0,
-      "pourquoi": "le tonneau d'eau de pluie du cantonnier, au coin de la guérite, sous l'égout du toit: l'eau tombe côté voie",
+      "pourquoi": "le tonneau d'eau de pluie du cantonnier: le bec de la gouttière tombe dedans, d'où le chevauchement voulu avec la guérite",
       "regarde": null,
       "acte": 3
     },
@@ -5824,7 +5828,7 @@
       "x": 342.5,
       "y": 72.5,
       "rotation": 0,
-      "pourquoi": "une pierre du coteau, moussue sous les arbres d'entre la guérite et le signal",
+      "pourquoi": "une pierre du coteau, moussue du côté du nord",
       "regarde": null,
       "acte": 3
     },
@@ -6117,17 +6121,6 @@
       "acte": 3
     },
     {
-      "id": "friche-m23",
-      "type": "herbes-hautes",
-      "modele": "wild-herbs",
-      "x": 375.5,
-      "y": 79.5,
-      "rotation": 0,
-      "pourquoi": "l'herbe haute déborde sur le gravier",
-      "regarde": null,
-      "acte": 3
-    },
-    {
       "id": "friche-m24",
       "type": "herbes-hautes",
       "modele": "wild-herbs",
@@ -6135,17 +6128,6 @@
       "y": 95.5,
       "rotation": 0,
       "pourquoi": "l'herbe au sud de la voie, autour de la pierre",
-      "regarde": null,
-      "acte": 3
-    },
-    {
-      "id": "friche-m26",
-      "type": "herbes-hautes",
-      "modele": "wild-herbs",
-      "x": 373.5,
-      "y": 86.5,
-      "rotation": 0,
-      "pourquoi": "l'herbe au pied de cette pierre",
       "regarde": null,
       "acte": 3
     },
@@ -6251,17 +6233,6 @@
       "acte": 3
     },
     {
-      "id": "friche-m19",
-      "type": "buisson",
-      "modele": "berry-bush-bare",
-      "x": 376.5,
-      "y": 94.5,
-      "rotation": 0,
-      "pourquoi": "un buisson au coin sud-est, contre l'orée",
-      "regarde": null,
-      "acte": 3
-    },
-    {
       "id": "friche-m28",
       "type": "buisson",
       "modele": "berry-bush-bare",
@@ -6291,17 +6262,6 @@
       "y": 97.5,
       "rotation": 0,
       "pourquoi": "la lisière du sud avance, elle aussi",
-      "regarde": null,
-      "acte": 3
-    },
-    {
-      "id": "friche-m34",
-      "type": "buisson",
-      "modele": "berry-bush-bare",
-      "x": 377.5,
-      "y": 84.5,
-      "rotation": 0,
-      "pourquoi": "un buisson à l'orée du coteau",
       "regarde": null,
       "acte": 3
     },
@@ -6336,17 +6296,6 @@
       "y": 79.5,
       "rotation": 0,
       "pourquoi": "le reste du calage du poteau: une pierre trop lourde à ramasser",
-      "regarde": null,
-      "acte": 3
-    },
-    {
-      "id": "friche-m25",
-      "type": "rocher",
-      "modele": "rock",
-      "x": 374.5,
-      "y": 87.5,
-      "rotation": 0,
-      "pourquoi": "une pierre que l'herbe a contournée, au bord de la trouée",
       "regarde": null,
       "acte": 3
     },
@@ -9372,8 +9321,8 @@
       "id": "friche-ronces-e",
       "type": "ronces",
       "modele": "bramble",
-      "x": 377.5,
-      "y": 71.5,
+      "x": 369.5,
+      "y": 70.5,
       "rotation": 0,
       "pourquoi": "la friche se referme par l'est, au pied du coteau boisé: mûres de l'été et de l'automne",
       "regarde": null,
@@ -9625,8 +9574,8 @@
       "id": "friche-bouleau-n",
       "type": "bouleau",
       "modele": "birch-tree",
-      "x": 372.5,
-      "y": 75.5,
+      "x": 367.5,
+      "y": 84.5,
       "rotation": 0,
       "pourquoi": "un bouleau: le premier arbre à prendre dans un ballast abandonné",
       "regarde": null,
@@ -9646,11 +9595,22 @@
     {
       "id": "poseurs-cabane",
       "type": "cabane-des-poseurs",
-      "modele": "tool-shed",
+      "modele": "platelayers-shed",
       "x": 361,
       "y": 79,
-      "rotation": 0,
+      "rotation": 3,
       "pourquoi": "les poseurs y rangent pelles et tire-fonds, à deux pas du ballast et des traverses; la porte vers le chantier",
+      "regarde": null,
+      "acte": 3
+    },
+    {
+      "id": "friche-branches",
+      "type": "branches",
+      "modele": "dead-branches",
+      "x": 362.5,
+      "y": 94.5,
+      "rotation": 0,
+      "pourquoi": "le bois mort que le coteau laisse tomber dans l'herbe du sud",
       "regarde": null,
       "acte": 3
     },

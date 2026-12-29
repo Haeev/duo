@@ -8,6 +8,14 @@ import { choose, type MusicChoice, type MusicContext } from './choix';
 import { Silences } from './rythme';
 import type { MusicTable, Pacing } from './schemas';
 
+/** Silences dans l'ordre: début et fin de chacun, en secondes entières d'heure de session. */
+export type Calm = readonly (readonly [from: number, to: number])[];
+
+/** La musique se tait-elle à cette heure de session (s) ? */
+export function isCalm(calm: Calm, time: number): boolean {
+  return calm.some(([from, to]) => time >= from && time < to);
+}
+
 /** Où en est ce morceau à cette heure de session (s dans la boucle). */
 export function loopPosition(table: MusicTable, track: string, time: number): number {
   const seconds = table.tracks[track]?.seconds;

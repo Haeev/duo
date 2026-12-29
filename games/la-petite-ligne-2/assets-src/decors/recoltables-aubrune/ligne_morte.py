@@ -43,6 +43,11 @@ def _guerite(s, ctx):
     # Toit d'une pente, de lauzes: haut au fond, il égoutte devant la voie.
     lauze = ctx.tons("pierre_dalle")
     prisme(s, "x", -x - 0.16, x + 0.16, [(-z + 0.02, h + 0.31), (z + 0.04, h + 0.012), (z + 0.04, h + 0.122), (-z + 0.02, h + 0.42)], "tuile", lauze[1], dessus=lauze[0])
+    # La gouttière sous l'égout, et son bec: il tombe dans le tonneau, au coin droit de la façade.
+    zinc = ctx.un("zinc")
+    boite(s, -x - 0.12, x + 0.12, h - 0.055, h + 0.012, z + 0.0, z + 0.048, "metal", zinc, tremble=0.0, sans="")
+    barre(s, (1.1, h - 0.05, z + 0.024), (1.1, 1.02, z + 0.024), 0.022, 6, "metal", zinc)
+    barre(s, (1.1, 1.03, z + 0.012), (1.1, 0.95, z + 0.028), 0.02, 6, "metal", zinc)
     # L'étagère: une planche sur deux tasseaux, contre le mur de droite, dans le jour de la baie.
     bois = ctx.un("bois_grise")
     xe = x - e
