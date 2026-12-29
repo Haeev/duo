@@ -292,6 +292,8 @@ export function createFishingOverlay(options: FishingOverlayOptions): FishingOve
   };
   options.keyTarget.addEventListener('keydown', onKey);
   options.keyTarget.addEventListener('keyup', onKey);
+  // Fenêtre quittée: un relâchement ne nous parviendrait pas, la canne tirerait seule.
+  options.keyTarget.addEventListener('blur', releaseKeys);
 
   function drawKeys(): void {
     for (const key of leftKeys) key.classList.toggle('lpl-peche--appui', keys.left);
@@ -505,6 +507,7 @@ export function createFishingOverlay(options: FishingOverlayOptions): FishingOve
     dispose() {
       options.keyTarget.removeEventListener('keydown', onKey);
       options.keyTarget.removeEventListener('keyup', onKey);
+      options.keyTarget.removeEventListener('blur', releaseKeys);
       root.remove();
     },
   };

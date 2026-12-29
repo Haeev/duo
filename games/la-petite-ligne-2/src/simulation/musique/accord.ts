@@ -166,6 +166,8 @@ export interface TuningGesture {
   press(): void;
   /** On lâche: `tuned` si le battement s'était tu, sinon `again` (rien de perdu, on reprend). */
   release(): 'tuned' | 'again' | null;
+  /** La touche tenue est perdue (fenêtre quittée, pause): la note cesse, sans verdict. */
+  drop(): void;
   advance(dtMs: number): void;
 }
 
@@ -198,6 +200,9 @@ export function createTuningGesture(startCents: number, tolerance: number): Tuni
         return 'tuned';
       }
       return 'again';
+    },
+    drop() {
+      holding = false;
     },
     advance(dtMs) {
       if (!holding) return;
