@@ -29,7 +29,7 @@ import {
 } from './horaires';
 import { stopOpen } from './liaisons';
 import { minutesUntil } from '../rue/lecture';
-import { recall } from '../regles/memoire';
+import { playerFactKey, recall } from '../regles/memoire';
 import { rideOf, sameRide } from './places';
 import { rameOfTrip } from './rames';
 import { TRAMWAY } from './reglages';
@@ -341,17 +341,19 @@ export function meetsRame(
   );
 }
 
-/** Un détail vu par la vitre: l'arrêt vers lequel on roulait, et ce qu'on a noté (`null`: pas vu). */
+/** Un détail à voir par la vitre: l'arrêt vers lequel on roule, ce qu'il y a à voir, et qui l'a vu. */
 export interface SightView {
+  readonly line: string;
   readonly stop: TramStopDef;
-  readonly text: string | null;
+  readonly text: string;
+  readonly seen: readonly [boolean, boolean];
 }
 
-export function sightKey(stop: string): string {
-  return `${TRAMWAY.memory.sights}.${stop}`;
+export function sightKey(stop: string, player: PlayerIndex): string {
+  return playerFactKey(`${TRAMWAY.memory.sights}.${stop}`, player);
 }
 
-/** Les détails des lignes ouvertes, dans l'ordre du trajet: les notés, et ceux qui restent à voir. */
+/** Les détails des lignes ouvertes, dans l'ordre du trajet. */
 export function sightsOf(look: Look): SightView[] {
   const network = networkOf(look);
   if (network === null) return [];
@@ -360,10 +362,11 @@ export function sightsOf(look: Look): SightView[] {
     if (!lineOpen(look, line)) continue;
     for (const call of line.services.flatMap((s) => s.calls)) {
       const stop = network.stops[call.stop];
-      const text = call.leg?.sight;
-      if (stop === undefined || text === undefined || out.has(stop.id)) continue;
-      const seen = recall(look.world, sightKey(stop.id)) !== null;
-      out.set(stop.id, { stop, text: seen ? text : null });
+      const sight = call.leg?.sight;
+      if (stop === undefined || sight === undefined || out.has(stop.id)) continue;
+      const by = (player: PlayerIndex): boolean =>
+        recall(look.world, sightKey(stop.id, player)) !== null;
+      out.set(stop.id, { line: line.id, stop, text: sight.text, seen: [by(0), by(1)] });
     }
   }
   return [...out.values()];

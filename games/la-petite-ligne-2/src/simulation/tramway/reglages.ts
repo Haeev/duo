@@ -56,16 +56,18 @@ export const TRAMWAY = {
     chunk: 16,
     halfView: 13,
     glimpse: 4,
+    /** Un détail se montre à moins de tant de mètres: le temps de lire, et de le voir passer. */
+    pointAt: 27,
   },
   /**
    * Paroles d'un tronçon (`paroles.ts`): jusqu'où va chacun de ses trois temps (part du tronçon), et
    * combien de secondes au moins une phrase liée à un décor le garde à l'image.
    */
   talk: { until: [0.4, 0.72, 1], least: 2.6 },
-  /** Un détail vu par la vitre se note à cette part du tronçon. */
-  sightAt: 0.5,
+  /** Passé, un détail se note dans cette part du tronçon: au-delà, l'heure a filé, on ne l'a pas vu. */
+  sightLate: 0.05,
   /** Son de courbe du dépôt: mètres après le départ. */
   curveAt: 10,
-  /** Faits écrits par un rendez-vous: `<head>.<id>` vaut `done`; par un détail vu: `<sights>.<arrêt>`. */
-  memory: { head: 'rendez-vous', done: 'fait', sights: 'tram.vu' },
+  /** Faits écrits par un rendez-vous: `<head>.<id>` vaut `done`; par un détail vu: `<sights>.<arrêt>.j<joueur>`; le cadeau d'une ligne: `<gift>.<ligne>.j<joueur>`. */
+  memory: { head: 'rendez-vous', done: 'fait', sights: 'tram.vu', gift: 'tram.cadeau' },
 } as const;

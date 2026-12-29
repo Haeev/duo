@@ -39,6 +39,22 @@ export const RIDE_SETTINGS = {
     jardins: 31,
     tour: 34,
     arcades: 30,
+    tournant: 32,
+    voies: 32,
+  },
+  /** Modèles de chaque décor. Le premier porte le détail à voir: un seul par traversée, au milieu. */
+  variants: {
+    rue: 4,
+    boulevard: 2,
+    pont: 2,
+    quai: 2,
+    viaduc: 2,
+    tunnel: 2,
+    jardins: 2,
+    tour: 2,
+    arcades: 2,
+    tournant: 2,
+    voies: 2,
   },
 
   /** Longueur d'un morceau de décor (m) et nombre de morceaux tenus prêts devant la caméra. */
@@ -48,7 +64,15 @@ export const RIDE_SETTINGS = {
   /** Plans lointains: période (m), part de la vitesse visée. */
   mid: { period: 48, share: 0.4 },
   far: { period: 24, share: 0.12 },
-  tower: { share: 0.45, x: 1.5, z: -21.5 },
+  /**
+   * L'avenue ouverte dans les maisons de l'autre rive (m dans leur période), et la tour de l'Horloge
+   * au bout, entière, vue des quais: le cadre est trop bas pour la montrer entière de près.
+   */
+  avenue: { from: 30.6, to: 35.4, tower: { z: -36.5, scale: 0.68, near: 44 } },
+  /** Vus des Hauteurs, les plans lointains sont en contrebas (m). */
+  valley: { mid: 3.4, far: 1.4 },
+  /** Tour de l'Horloge: 50 m, le cadre coupe le haut. Place dans son morceau, nu de sa façade. */
+  tower: { x: -3.6, z: -14.6, half: 3.8, height: 50, door: 2.7, dial: 7.4 },
 
   /** Rame provisoire et commune: demi-largeur, plancher au-dessus de la rue, hauteurs (m). */
   tram: {

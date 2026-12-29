@@ -14,6 +14,7 @@ import type { Vec3 } from '../occultation';
 import { borrowedTools } from './outils';
 import { type RideCast, seatsOf } from './equipage';
 import { letterShape } from './girouette';
+import { Veil } from './voile';
 import type { Shape } from './voyage-formes';
 import type { RideSettings } from './voyage-reglages';
 import type {
@@ -39,8 +40,8 @@ import {
   RideDecor,
   rideMotion,
   seeded,
-  VARIANTS,
   viewWidth,
+  walkable,
   walkerShare,
   wrap,
 } from './voyage-ville';
@@ -91,6 +92,7 @@ interface Car {
   readonly center: number;
   readonly half: number;
   readonly fadable: Fadable;
+  readonly veil: Veil;
   readonly lamp: RideLamp;
   /** Foyer de la lampe dans la caisse (repère du modèle), et vantaux avec leur course (m). */
   readonly light: readonly [number, number, number];
@@ -119,6 +121,8 @@ interface Walker {
 }
 
 const PLAYERS = [0, 1] as const;
+/** Sol de l'autre rive (`RideDecor.midground`). */
+const MID_FOOT = -2.35;
 const UP = new Vector3(0, 1, 0);
 const NO_INNER = new Vector4(0, 0, 0, 0);
 /** Lampes allumées à toute heure (tunnel): part absolue de `InkInner`. */
@@ -196,11 +200,10 @@ function endsKey(moment: RideMoment): string {
 }
 
 function moverKey(mover: RideTraffic): string {
-  return mover.kind === 'rame' ? 'rame' : `${mover.kind}/${String(Math.sign(mover.pace))}`;
+  return `${mover.kind}/${String(Math.sign(mover.pace))}`;
 }
 
 function moverShape(decor: RideDecor, mover: RideTraffic): Shape {
-  if (mover.kind === 'rame') return decor.crossing();
   return decor.vehicle(mover.kind === 'fiacre' ? 0 : 1, mover.pace > 0 ? 1 : -1);
 }
 
@@ -208,9 +211,7 @@ function moverShape(decor: RideDecor, mover: RideTraffic): Shape {
 function jointBetween(a: RideChunk, b: RideChunk): 'portal' | 'pier' | null {
   if (a.scenery === b.scenery) return null;
   if (a.scenery === 'tunnel' || b.scenery === 'tunnel') return 'portal';
-  const open = (chunk: RideChunk): boolean =>
-    chunk.scenery === 'pont' || chunk.scenery === 'viaduc';
-  return open(a) || open(b) ? 'pier' : null;
+  return walkable(a) && walkable(b) ? null : 'pier';
 }
 
 export class RideScene {
@@ -227,6 +228,8 @@ export class RideScene {
   private readonly built = new Map<string, BufferGeometry>();
   private city: { readonly slots: ReadonlyMap<RideChunk, BufferGeometry> } = { slots: new Map() };
   private readonly movers: Mesh[] = [];
+  /** La rame d'en face: les modèles de la Compagnie, comme la nôtre. */
+  private readonly oncoming = new Group();
   private readonly pier: BufferGeometry;
   private readonly portal: BufferGeometry;
   private readonly slots: Mesh[] = [];
@@ -234,6 +237,8 @@ export class RideScene {
   private readonly mid: Mesh;
   private readonly far: Mesh;
   private readonly tower = new Group();
+  /** La tour vue de loin, au bout de l'avenue. */
+  private readonly distantTower: Mesh;
   private readonly hourHand: Mesh;
   private readonly minuteHand: Mesh;
   private readonly tram = new Group();
@@ -291,20 +296,22 @@ export class RideScene {
     this.mid = this.mesh(this.own(decor.midground(2)), false);
     this.mesh(this.own(decor.line()), false);
 
-    this.tower.name = 'tour-horloge';
-    this.tower.add(this.mesh(this.own(decor.clockTower()), false));
-    this.hourHand = this.mesh(this.own(decor.hand(0.3, 0.09)), false);
-    this.minuteHand = this.mesh(this.own(decor.hand(0.45, 0.06)), false);
-    this.hourHand.position.set(0, 4.35, 1.09);
-    this.minuteHand.position.set(0, 4.35, 1.11);
+    this.tower.name = 'aiguilles';
+    this.hourHand = this.mesh(this.own(decor.hand(0.7, 0.2)), false);
+    this.minuteHand = this.mesh(this.own(decor.hand(1.05, 0.13)), false);
+    this.minuteHand.position.z = 0.03;
     this.tower.add(this.hourHand, this.minuteHand);
     this.root.add(this.tower);
+
+    this.distantTower = this.mesh(this.own(decor.distantTower()), false);
+    this.distantTower.scale.setScalar(s.avenue.tower.scale);
 
     this.buildTram(decor, inked, models, consist, manifest);
     // Bien au-dessus de la vue: sous la colline, rien ne tombe, ni devant la coupe ni dedans.
     this.rock.position.y = 30;
     this.rock.visible = false;
     this.shelter.add(this.rock);
+    this.buildOncoming(decor, inked, models, consist);
     this.showLine('A');
     this.buildCrowd(decor);
     clearBench();
@@ -441,6 +448,7 @@ export class RideScene {
         center: center + middle,
         half: length / 2,
         fadable: new Fadable(skin, new Color(0, 0, 0)),
+        veil: new Veil(skin, this.material),
         lamp,
         // Le modèle est tourné d'un quart: son z devient le x de la scène, son x le -z.
         light: at === undefined ? [middle, car.y, 0] : [at[2], at[1] - t.floor, -at[0]],
@@ -452,6 +460,45 @@ export class RideScene {
       const roof = shelterRoof(length, t.roofWidth);
       roof.position.set(center + middle, t.roof - t.floor, 0);
       this.shelter.add(roof);
+    });
+  }
+
+  private buildOncoming(
+    decor: RideDecor,
+    inked: boolean,
+    models: ModelSource | null,
+    consist: readonly { model: string; front: number; back: number }[],
+  ): void {
+    const t = this.settings.tram;
+    this.oncoming.visible = false;
+    this.root.add(this.oncoming);
+    const length = consist.reduce((sum, v) => sum + v.front + v.back, 0);
+    const bodies = consist.map((v, i) => models?.instantiate(v.model, `croisee-${String(i)}`));
+    if (bodies.length === 0 || bodies.some((body) => body === null || body === undefined)) {
+      this.oncoming.add(
+        this.mesh(this.own(decor.crossing(length / Math.max(1, consist.length))), false),
+      );
+      return;
+    }
+    let head = -length / 2;
+    bodies.forEach((made, i) => {
+      const vehicle = consist[i];
+      if (made === null || made === undefined || vehicle === undefined) return;
+      const body = inked ? inkifyModel(made, this.material) : made;
+      // L'avant du modèle (+z) vers l'ouest: elle vient à notre rencontre.
+      body.rotation.y = -Math.PI / 2;
+      body.position.set(head + vehicle.front, -t.floor, 0);
+      head += vehicle.front + vehicle.back;
+      body.traverse((node) => {
+        const sign = t.signs[node.name];
+        // Sur l'ouvrage qu'elles partagent, on croise toujours la Rapide.
+        if (sign !== undefined) node.visible = sign === 'B';
+        if (node.name === 'portes-droite' || node.name === 'marchepied-droite')
+          node.visible = false;
+        if (node.name === t.pantograph.node) node.scale.y = (t.wire - t.roof) / t.pantograph.height;
+        if (isMesh(node)) node.receiveShadow = true;
+      });
+      this.oncoming.add(body);
     });
   }
 
@@ -561,6 +608,8 @@ export class RideScene {
    * triangles ne portent jamais que les quartiers qu'on traverse. L'arrêt commun aux deux reste.
    */
   private build(plan: RidePlan, moment: RideMoment): void {
+    // Les attelages du tronçon d'avant rendent leur forme avec lui.
+    for (const mover of this.movers) mover.geometry = this.pier;
     const decor = new RideDecor(this.settings);
     const wanted = new Set<string>();
     const want = (key: string, shape: () => Shape): BufferGeometry => {
@@ -575,7 +624,7 @@ export class RideScene {
     const slots = new Map<RideChunk, BufferGeometry>();
     const place = (chunk: RideChunk, end: 0 | 1): void => {
       const { scenery, stop } = chunk;
-      const variant = chunk.variant % VARIANTS[scenery];
+      const variant = chunk.variant % this.settings.variants[scenery];
       const name = moment.ends?.[end].name ?? moment.stopName;
       slots.set(
         chunk,
@@ -589,7 +638,8 @@ export class RideScene {
       place(chunk, i < 2 ? 0 : 1);
     });
     place(plan.after, 1);
-    for (const mover of plan.traffic) want(moverKey(mover), () => moverShape(decor, mover));
+    for (const mover of plan.traffic)
+      if (mover.kind !== 'rame') want(moverKey(mover), () => moverShape(decor, mover));
     for (const [key, geometry] of this.built) {
       if (wanted.has(key)) continue;
       this.built.delete(key);
@@ -604,11 +654,17 @@ export class RideScene {
   private placeTraffic(plan: RidePlan, distance: number): void {
     const { cruise } = this.settings.motion;
     let used = 0;
+    this.oncoming.visible = false;
     for (const mover of plan.traffic) {
       // Il est à `at` quand la rame y passe; avant et après, il roule.
       const x = (mover.at - distance) * (1 - mover.pace / cruise);
       // Hors de la vue la plus large (17 m), sa demi-longueur comprise.
       if (Math.abs(x) > (mover.kind === 'rame' ? 24 : 20.5)) continue;
+      if (mover.kind === 'rame') {
+        this.oncoming.position.set(x, 0, mover.z);
+        this.oncoming.visible = true;
+        continue;
+      }
       const mesh = this.movers[used];
       const geometry = this.built.get(moverKey(mover));
       if (mesh === undefined || geometry === undefined) break;
@@ -630,6 +686,7 @@ export class RideScene {
     const first = Math.round(distance / size - (s.chunk.slots - 1) / 2);
     let joint = 0;
     let [west, east] = [Infinity, -Infinity];
+    let valley = false;
     for (let i = 0; i < s.chunk.slots; i += 1) {
       const index = first + i;
       const chunk = chunkAt(plan, index);
@@ -644,15 +701,14 @@ export class RideScene {
         mesh.position.x = x;
         mesh.userData[INK_INNER] = chunk.scenery === 'tunnel' ? ALWAYS_LIT : NO_INNER;
       }
+      valley ||= chunk.scenery === 'jardins' && Math.abs(x) < 28;
       if (chunk.scenery === 'tunnel') {
         west = Math.min(west, x - size / 2);
         east = Math.max(east, x + size / 2);
       }
       if (lamp !== undefined) {
         lamp.x = x;
-        const dark =
-          chunk.scenery === 'pont' || chunk.scenery === 'viaduc' || chunk.scenery === 'tunnel';
-        lamp.share = dark ? 0 : 1;
+        lamp.share = walkable(chunk) ? 1 : 0;
       }
       const kind = jointBetween(chunk, chunkAt(plan, index + 1));
       const mark = kind === null ? undefined : this.joints[joint];
@@ -668,6 +724,9 @@ export class RideScene {
       const mark = this.joints[joint];
       if (mark !== undefined) mark.visible = false;
     }
+    // Avant qu'un jardin n'entre dans l'image, sous le tunnel: la ville descend sans qu'on la voie bouger.
+    this.mid.position.y = valley ? -s.valley.mid : 0;
+    this.far.position.y = valley ? -s.valley.far : 0;
     this.mid.position.x = -wrap(distance * this.midShare, s.mid.period) - s.mid.period / 2;
     this.far.position.x = -wrap(distance * this.farShare, s.far.period) - s.far.period;
   }
@@ -697,11 +756,27 @@ export class RideScene {
   }
 
   private placeTower(plan: RidePlan, distance: number, minutes: number): void {
-    const s = this.settings.tower;
-    const x = plan.tower === null ? 0 : (plan.tower - distance) * s.share + s.x;
-    this.tower.visible = plan.tower !== null && Math.abs(x) < 26;
+    const { tower: s, avenue, mid } = this.settings;
+    const near = plan.tower === null ? Infinity : plan.tower - distance;
+    const far = this.distantTower;
+    // Des quais, des ponts et du viaduc; pas des Hauteurs, ni quand la vraie est à l'image.
+    far.visible = this.mid.position.y === 0 && Math.abs(near) > avenue.tower.near;
+    this.tower.visible = far.visible || Math.abs(near + s.x) < 20;
     if (!this.tower.visible) return;
-    this.tower.position.set(x, this.settings.street.ground + this.settings.street.kerb, s.z);
+    if (far.visible) {
+      // Elle tient à l'avenue, donc au plan des maisons; la rangée est posée en deux périodes.
+      const along = this.mid.position.x + (avenue.from + avenue.to) / 2;
+      const x = along < -mid.period / 2 ? along + mid.period : along;
+      far.position.set(x, MID_FOOT, avenue.tower.z);
+      const k = avenue.tower.scale;
+      this.tower.position.set(x, MID_FOOT + 4.35 * k, avenue.tower.z + 1.09 * k);
+      this.tower.scale.setScalar(0.43 * k);
+    } else {
+      // Les aiguilles sont posées sur la façade: elles défilent avec l'esplanade, comme la tour.
+      const { ground, kerb } = this.settings.street;
+      this.tower.position.set(near + s.x, ground + kerb + s.dial, s.z + 0.16);
+      this.tower.scale.setScalar(1);
+    }
     this.hourHand.rotation.z = (-minutes / 720) * Math.PI * 2;
     this.minuteHand.rotation.z = (-minutes / 60) * Math.PI * 2;
   }
@@ -782,6 +857,7 @@ export class RideScene {
         ? Math.max(goal, car.opacity - step)
         : Math.min(goal, car.opacity + step);
       car.fadable.apply(car.opacity, 0);
+      car.veil.show(car.opacity < 1);
     }
   }
 
@@ -805,7 +881,10 @@ export class RideScene {
     this.shelter.traverse((roof) => {
       if (isMesh(roof)) roof.geometry.dispose();
     });
-    for (const car of this.cars) car.fadable.dispose();
+    for (const car of this.cars) {
+      car.fadable.dispose();
+      car.veil.dispose();
+    }
     for (const mesh of this.crowd) mesh.dispose();
     // Les modèles livrés partagent leurs géométries avec leur source: elle les libère.
     for (const geometry of this.owned) geometry.dispose();

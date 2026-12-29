@@ -19,6 +19,8 @@ import { nameOf, textOf, turnOf } from '../src/simulation/tramway/paroles';
 import { depotOf, eachQuay, ramePoses, type RamePose } from '../src/simulation/tramway/rames';
 import { visitsAt } from '../src/simulation/tramway/horaires';
 import { stripComments } from '../outils/nouveau';
+import { remember } from '../src/simulation/regles/memoire';
+import { contextOf } from './aides-l3';
 import { inTown, tramContent } from './aides-tram';
 import { HAUTEFONTE } from './aides-hautefonte';
 
@@ -46,9 +48,17 @@ describe('les annonces', () => {
         for (const said of list)
           if (typeof said !== 'string' && said.scenery !== undefined)
             tied.set(said.text, said.scenery);
-    expect(tied.size).toBeGreaterThan(8);
+    // Le détail qu'un voyageur montre: lui aussi se dit devant son décor.
+    const sights = new Set<string>();
+    for (const { leg } of service.calls)
+      if (leg?.sight !== undefined) {
+        tied.set(leg.sight.text, leg.sight.scenery);
+        sights.add(leg.sight.text);
+      }
+    expect(tied.size).toBeGreaterThan(12);
     const heard = new Set<string>();
     let silences = 0;
+    let longest = 0;
     const state = sim.world.places[HAUTEFONTE];
     if (state === undefined) throw new Error('lieu');
     for (let day = 1; day <= 6; day++)
@@ -64,11 +74,15 @@ describe('les annonces', () => {
           hurry: false,
         };
         state.tramway = { rides: [ride, null], meetings: {} };
+        let quiet = 0;
         for (let minutes = departure + 0.1; minutes < departure + 40; minutes += 0.4) {
           sim.world.minutes = minutes;
           const view = rideNow(sim, 0)?.view;
           if (view?.phase !== 'rolling') continue;
           const text = rideLine(sim, ride, view)?.text ?? '';
+          // Jamais plus d'une seconde et demie sans un mot (un pas: 0,83 s).
+          quiet = text === '' ? quiet + 0.4 * (125 / 60) : 0;
+          longest = Math.max(longest, quiet);
           const network = content.time.trams[HAUTEFONTE] ?? null;
           const seconds = view.minutes * (125 / 60);
           const look = (rank: number): StopLook => {
@@ -114,6 +128,40 @@ describe('les annonces', () => {
     for (const text of tied.keys()) expect(heard, text).toContain(text);
     // Le cas existe: sans lui, la règle du silence ne serait pas éprouvée.
     expect(silences).toBeGreaterThan(0);
+    expect(longest).toBeLessThanOrEqual(1.7);
+  });
+
+  it('dans un tronçon, personne ne se répète, et la nuit ne se dit pas en plein jour', () => {
+    const sim = inTown(content, h(10));
+    const state = sim.world.places[HAUTEFONTE];
+    if (state === undefined) throw new Error('lieu');
+    // Tous les détails déjà vus: les phrases ordinaires se suivent sans rien entre elles.
+    for (const stop of ['port', 'arcades', 'hauteurs', 'gare'])
+      for (const p of [0, 1] as const)
+        remember(contextOf(sim), `tram.vu.${stop}.j${String(p)}`, 'fait', p);
+    for (const line of Object.values(content.time.trams[HAUTEFONTE]?.lines ?? {}))
+      for (const service of line.services)
+        for (const departure of departures(service))
+          for (const day of [1, 2]) {
+            sim.world.common.day = day;
+            const trip = { line: line.id, service: service.id, departure, day, from: 0 };
+            const ride = { ...trip, paid: 'cash' as const, hurry: false };
+            state.tramway = { ...state.tramway, rides: [ride, null], meetings: {} };
+            let leg = -1;
+            let said: string[] = [];
+            for (let minutes = departure + 0.1; minutes < departure + 40; minutes += 0.3) {
+              sim.world.minutes = minutes;
+              const view = rideNow(sim, 0)?.view;
+              if (view?.phase !== 'rolling') continue;
+              if (view.rank !== leg) [leg, said] = [view.rank, []];
+              const text = rideLine(sim, ride, view)?.text ?? '';
+              if (text === '' || text === said.at(-1)) continue;
+              expect(said, `${text} à ${String(minutes)}`).not.toContain(text);
+              said.push(text);
+              if (minutes < h(18, 50)) expect(text).not.toMatch(/la nuit|dort|ferment/);
+            }
+            expect(said.length).toBeGreaterThan(1);
+          }
   });
 
   it('une phrase de pluie ne se dit que s’il pleut; elle se dit bien quand il pleut', () => {
@@ -347,6 +395,16 @@ describe('les fautes de fiches refusées au chargement', () => {
       'la même personne dans quatre rames',
       set('ceinture', 'crew.0.names', ['Yvonne', 'Raymond', 'Yvonne', 'Edmond']),
       /4 noms différents attendus/,
+    ],
+    [
+      'une arrivée qui ne peut que répéter le départ',
+      set('ceinture', 'crew.2.towards.port', ['Départ.', { text: 'Le Port.', to: 1000 }]),
+      /« Le conducteur du soir » se répète vers « port » à/,
+    ],
+    [
+      'un détail à voir hors de ses décors',
+      set('ceinture', 'services.0.calls.1.leg.sight', { text: 'Là !', scenery: 'viaduc' }),
+      /le détail à voir n'est pas dans un décor du tronçon/,
     ],
     [
       'une habitante dans deux rames',

@@ -552,10 +552,19 @@ describe('un trajet', () => {
     board(sim, 1, 1);
     until(sim, h(10, 14));
     const tick = sim.world.tick;
-    for (const p of [0, 1] as const) act(sim, p, { type: 'act' });
-    const events = until(sim, h(10, 52));
+    // À chaque tronçon, l'accord se redemande: l'arrêt, même fermé, le fait tomber.
+    const events: ReturnType<typeof until> = [];
+    for (const leg of [12, 22, 32, 42]) {
+      until(sim, h(10, leg + 0.5));
+      for (const p of [0, 1] as const) {
+        expect(rideNow(sim, p)?.ride.hurry).toBe(false);
+        act(sim, p, { type: 'act' });
+      }
+      events.push(...until(sim, h(10, leg + 10)));
+    }
     const seconds = (sim.world.tick - tick) / 30;
-    expect(seconds).toBeLessThan(25);
+    // Trois arrêts à l'allure ordinaire (6 s chacun), le reste huit fois plus vite.
+    expect(seconds).toBeLessThan(40);
     expect(sim.world.minutes).toBeLessThan(h(10, 53));
     // L'entrée en gare se voit à l'allure ordinaire, avec ses freins.
     expect(events).toContainEqual(

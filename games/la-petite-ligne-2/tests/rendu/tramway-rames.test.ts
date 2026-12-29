@@ -3,7 +3,7 @@
 import '../../src/rendu/tramway/emprunts';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { Box3, MeshStandardMaterial, type Object3D } from 'three';
+import { Box3, type Mesh, MeshStandardMaterial, type Object3D, Vector3 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { Content } from '../../src/donnees/charger';
@@ -104,9 +104,32 @@ describe('la rame visée', () => {
     const [a, b] = parts.sort((p, q) => p.min.z - q.min.z);
     if (a === undefined || b === undefined) throw new Error('liseré');
     expect(b.min.z - a.max.z, 'trou à l’attelage').toBeLessThan(0.1);
-    // Hors de la tôle (il ne la blanchit pas quand la rame s'efface), au toit comme en bas.
+    // Hors de la tôle (il ne la blanchit pas quand la rame s'efface), sans trou: une tranche tous les
+    // 0,5 m, d'un bout à l'autre, a sa ligne sur les deux flancs.
     expect(rim.max.x - rim.min.x).toBeGreaterThan(2.6);
-    expect(rim.max.y - rim.min.y).toBeGreaterThan(2.5);
+    const flanks = { east: new Set<number>(), west: new Set<number>() };
+    const middle = (rim.min.x + rim.max.x) / 2;
+    const corners = [new Vector3(), new Vector3(), new Vector3()];
+    for (const node of lit) {
+      if (!isMesh(node)) continue;
+      const points = node.geometry.getAttribute('position');
+      const { index } = node.geometry;
+      const count = index?.count ?? points.count;
+      for (let i = 0; i < count; i += 3) {
+        corners.forEach((c, k) =>
+          c.fromBufferAttribute(points, index?.getX(i + k) ?? i + k).applyMatrix4(node.matrixWorld),
+        );
+        const xs = corners.map((c) => c.x);
+        const zs = corners.map((c) => c.z);
+        const side = Math.min(...xs) > middle ? 'east' : Math.max(...xs) < middle ? 'west' : null;
+        if (side === null) continue;
+        for (let z = Math.floor(Math.min(...zs) * 2); z <= Math.floor(Math.max(...zs) * 2); z += 1)
+          flanks[side].add(z);
+      }
+    }
+    for (const side of ['east', 'west'] as const)
+      for (let z = Math.ceil(hulls.min.z * 2); z < Math.floor(hulls.max.z * 2); z += 1)
+        expect(flanks[side], `${side} à ${String(z / 2)}`).toContain(z);
     // Les portes restent repérables: vantaux ouverts, marchepieds sortis au-delà du liseré.
     const step = near(layer, quay?.vehicles[0]?.y ?? 0)?.getObjectByName(
       quay?.quay.doors === 'left' ? 'marchepied-gauche' : 'marchepied-droite',
@@ -279,6 +302,55 @@ describe('deux joueurs, deux rames', () => {
     const [c, d] = moments(same);
     expect(c?.aboard).toEqual([true, true]);
     expect(d).toEqual(c);
+  });
+});
+
+describe('la rame qui cache un joueur', () => {
+  it('une seule couche transparente, sur moins d’un cinquième de l’image; elle garde ses vitres', () => {
+    const sim = inTown(content, h(10, 6));
+    const layer = layerOf();
+    show(layer, sim, h(10, 6));
+    const quay = layer.current().find((r) => r.line === 'ceinture' && r.phase === 'stopped');
+    const at = quay?.vehicles[0];
+    if (at === undefined) throw new Error('rame');
+    // Debout sur le quai, derrière la motrice pour la caméra.
+    for (let i = 0; i < 30; i += 1) show(layer, sim, h(10, 6), [{ x: at.x + 1.6, y: at.y - 1 }]);
+    const faded = cars(layer).filter((car) => {
+      let clear = false;
+      car.traverse((o) => {
+        if (isMesh(o) && !Array.isArray(o.material) && o.material.opacity < 1) clear = true;
+      });
+      return clear;
+    });
+    expect(faded.length).toBeGreaterThan(0);
+    let pixels = 0;
+    // Caméra du jeu: 50 degrés, un angle de trois quarts, 26 m de large en 16/9.
+    const [tilt, yaw] = [(50 * Math.PI) / 180, Math.PI / 4];
+    for (const car of faded) {
+      const body: Mesh[] = [];
+      car.traverse((o) => {
+        if (isMesh(o) && !Array.isArray(o.material) && o.material.transparent) body.push(o);
+      });
+      const veils = body.filter((o) => !(o.material as MeshStandardMaterial).colorWrite);
+      const skins = body.filter((o) => (o.material as MeshStandardMaterial).colorWrite);
+      // Chaque pièce a son voile, dessiné avant elle: un pixel n'est mêlé qu'une fois.
+      expect(skins.length).toBeGreaterThan(0);
+      for (const skin of skins) {
+        const veil = veils.find((o) => o.parent === skin);
+        expect(veil?.visible).toBe(true);
+        expect(veil?.geometry).toBe(skin.geometry);
+        expect(veil?.renderOrder).toBeLessThan(skin.renderOrder);
+        expect((veil?.material as MeshStandardMaterial).depthWrite).toBe(true);
+        // On voit encore une rame: les deux tiers de sa teinte, vitres comprises.
+        expect((skin.material as MeshStandardMaterial).opacity).toBeGreaterThan(0.6);
+      }
+      const box = new Box3().setFromObject(car);
+      const [sx, sy, sz] = [box.max.x - box.min.x, box.max.y - box.min.y, box.max.z - box.min.z];
+      const ground = sx * sz * Math.sin(tilt);
+      pixels += ground + (sx * Math.cos(yaw) + sz * Math.sin(yaw)) * sy * Math.cos(tilt);
+    }
+    expect(pixels / (26 * 26 * (9 / 16))).toBeLessThan(0.2);
+    layer.dispose();
   });
 });
 

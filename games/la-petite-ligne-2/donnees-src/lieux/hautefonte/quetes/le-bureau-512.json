@@ -280,7 +280,7 @@
         },
         {
           "id": "visas-restants",
-          "objective": "Trois visas restent à obtenir. Un badge provisoire ne descend encore qu'à la Gare.",
+          "objective": "Trois visas restent à obtenir. Le tram n'y dépose encore que les riverains.",
           "target": null,
           "coming": true,
           "done": [
