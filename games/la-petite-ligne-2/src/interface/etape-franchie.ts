@@ -1,11 +1,11 @@
 /**
  * Ligne « Étape franchie » (cahier 4.10, CA-32): une étape franchie par l'un l'est pour les deux,
- * et l'autre en reçoit une ligne; s'il a manqué la conversation, la même ligne dit où la relire.
+ * et l'autre en reçoit une ligne; s'il a manqué la conversation, la même ligne dit où la lire.
  * Née du seul événement `quest_step_done`: rien au chargement d'une partie, rien dans l'état.
  *
  * Elle se lit en jouant: jamais la consigne de l'étape, qui est longue et parle de ce qui reste à
- * faire. Elle dit qui, et le `doneText` de l'étape; faute de place (`stepLine.maxChars`), le nom de
- * la suite puis le prénom se perdent avant le fait.
+ * faire. Elle dit qui, et le `doneText` de l'étape. Faute de place (`stepLine.maxChars`), le nom de
+ * la suite cède d'abord, puis le prénom, puis « Étape franchie »: jamais le fait.
  */
 import type { Content } from '../donnees/charger';
 import type { PlayerIndex } from '../donnees/schemas/communs';
@@ -28,7 +28,10 @@ import { readingExtraMs, UI_TUNING } from './reglages';
 import { fill, TEXTS } from './textes';
 import { manifestKeys } from './touches';
 
-export type StepDone = Extract<GameEvent, { type: 'quest_step_done' }>;
+/** `shared`: les gestes de l'étape viennent des deux joueurs, `by` est le dernier; sinon absent. */
+export type StepDone = Extract<GameEvent, { type: 'quest_step_done' }> & {
+  readonly shared?: true;
+};
 
 /** Touche du carnet au manifeste: repli quand l'appelant ne lit pas le clavier (tests). */
 const DECLARED_KEY = (manifestKeys('notebook')[0] ?? '').replace(/^Key/, '');
@@ -42,8 +45,12 @@ export interface StepLine {
   /** Ce qui s'est passé, en une phrase; `written`: le texte d'étape finie (`doneText`). */
   readonly fact: string | null;
   readonly written: boolean;
-  /** Les conversations que la ligne dit de relire, une par suite; vide: aucune, ou déjà relues. */
+  /** Prénom de qui l'a franchie, si le fait ne le dit pas; `null` ou absent: à deux, ou inconnu. */
+  readonly by?: string | null;
+  /** Les conversations que la ligne dit de lire, une par suite; vide: aucune, ou déjà lues. */
   readonly stories: readonly ToldStory[];
+  /** Ligne groupée: les étapes que son texte dit, parmi celles qu'on lui a données. */
+  readonly cited?: readonly StepLine[];
 }
 
 function line(text: string): { readonly text: string; readonly extraMs: number } {
@@ -51,9 +58,10 @@ function line(text: string): { readonly text: string; readonly extraMs: number }
 }
 
 /**
- * La ligne pour ce joueur, `null`: il a franchi l'étape lui-même, ou chacun l'a vue passer (étape à
- * deux, scène, décision). Des objets remis ensemble, ou un geste fait à deux que rien d'autre
- * n'annonce: les deux lisent le même avis, et rien n'est à relire.
+ * La ligne pour ce joueur, `null`: il a franchi l'étape seul, ou chacun l'a vue passer (étape à deux,
+ * scène, décision). Des gestes venus des deux joueurs: les deux la lisent, le dernier à agir aussi.
+ * Des objets remis ensemble, ou un geste fait à deux que rien d'autre n'annonce: les deux lisent le
+ * même avis, et rien n'est à lire au carnet.
  */
 export function stepLine(
   world: ReadonlyWorld,
@@ -62,7 +70,7 @@ export function stepLine(
   event: StepDone,
   notebookKey: string = DECLARED_KEY,
 ): StepLine | null {
-  if (event.by === me) return null;
+  if (event.by === me && event.shared !== true) return null;
   const quest = findQuest(content, event.quest)?.line;
   const step = quest?.chapters.flatMap((c) => c.steps).find((s) => s.id === event.step);
   if (quest === undefined || step === undefined) return null;
@@ -74,33 +82,34 @@ export function stepLine(
   const missed = (shared ? [] : toldStories(world, content, event.quest)).filter(
     (s) => s.step === event.step && s.kind === 'talk' && missedBy(s, me) && !readBy(world, s, me),
   );
+  const together = shared || event.shared === true;
   const story = concludingStory(world, content, step, missed);
   const written = doneText(world, content, me, event.quest, event.step);
-  const spoke = shared ? null : spokeText(world, content, event, step, story);
+  const spoke = together ? null : spokeText(world, content, event, step, story);
   const fact = written ?? spoke;
   // Son prénom, quand le fait écrit ne le dit pas; à deux ou sans personne, il n'y en a pas.
-  const by = shared || written === null || event.by === null ? null : world.players[event.by].name;
-  const words = { suite: quest.title, touche: notebookKey, fait: fact ?? '', nom: by ?? '' };
+  const by =
+    together || written === null || event.by === null ? null : world.players[event.by].name;
+  const words = { suite: quest.title, touche: notebookKey, nom: by ?? '' };
   const T = TEXTS.notices.step;
-  // Du plus complet au plus court: le fait passe avant le prénom, le prénom avant le nom de la suite.
-  const [plain, ...full] = shared
-    ? [T.together, T.togetherFact]
-    : story === null
-      ? [
-          T.done,
-          ...(by === null ? [] : [T.doneFactBy]),
-          written === null ? T.doneSpoke : T.doneFact,
-        ]
-      : [
-          T.missed,
-          ...(by === null ? [] : [T.missedFactByIn, T.missedFactBy]),
-          T.missedFact,
-          T.missedFactShort,
-        ];
-  const text = fact === null ? undefined : full.map((f) => fill(f, words)).find(fits);
-  const { text: said, extraMs } = line(text ?? fill(plain, words));
-  const stories = story === null ? [] : [story];
-  return { text: said, extraMs, quest: quest.title, fact, written: written !== null, stories };
+  const told = story !== null;
+  // Du plus complet au plus court; `''`: le fait seul, et où lire la conversation.
+  const heads = together
+    ? [T.togetherBare, T.doneBare]
+    : by !== null
+      ? [...(told ? [T.doneByIn] : []), T.doneBy, T.doneBare]
+      : [...(told || written === null ? [T.done] : []), T.doneBare];
+  const say = (head: string, said: string | null): string =>
+    [fill(head, words), said ?? '', told ? fill(T.toRead, words) : '']
+      .filter((part) => part !== '')
+      .join(' ');
+  const text =
+    fact === null
+      ? undefined
+      : [...heads, ...(told ? [''] : [])].map((head) => say(head, fact)).find(fits);
+  const { text: said, extraMs } = line(text ?? say(together ? T.together : T.done, null));
+  const stories = told ? [story] : [];
+  return { text: said, extraMs, quest: quest.title, fact, written: written !== null, by, stories };
 }
 
 /** « à Honorine Valade », « au Contrôleur », « à la cheffe de gare ». */
@@ -134,12 +143,12 @@ function spokeText(
 const fits = (text: string): boolean => text.length <= UI_TUNING.stepLine.maxChars;
 
 /**
- * Une ligne pour plusieurs étapes, au premier de ces textes qui tient sous le plafond: les faits de
- * toutes; le dernier fait écrit pour son étape et le nombre des autres; leurs suites.
+ * Une ligne pour plusieurs étapes: leur nombre, puis au premier de ces textes qui tient sous le
+ * plafond, les faits de toutes, ou le dernier fait écrit pour son étape; sans fait, leurs suites. Le
+ * nom de la suite à lire cède d'abord, puis le prénom (le même pour toutes): jamais le fait.
  *
  * S'il y a des conversations manquées, un fait ne se cite que si la touche du carnet mène à sa suite,
- * et la suite du fait cité s'ouvre la première. Faute de place, c'est le nom de la suite à relire qui
- * se perd, jamais le fait.
+ * et c'est la conversation du fait cité qui s'ouvre la première.
  */
 export function stepsLine(lines: readonly StepLine[], notebookKey: string): StepLine | null {
   const [first] = lines;
@@ -150,12 +159,16 @@ export function stepsLine(lines: readonly StepLine[], notebookKey: string): Step
   const titlesOf = (from: readonly StepLine[]): string[] => [...new Set(from.map((l) => l.quest))];
   const opened = titlesOf(told ? missed : lines);
   const citable = lines.filter((l) => opened.includes(l.quest));
-  /** La ligne, et ses suites dans l'ordre où la touche les ouvre: celle de `cited` d'abord. */
-  const done = (text: string, cited?: StepLine): StepLine => {
+  /** La ligne, et ses conversations dans l'ordre où la touche les ouvre: celle de `chosen` d'abord. */
+  const done = (text: string, cited: readonly StepLine[], chosen?: StepLine): StepLine => {
     // Une conversation par suite, la première: celle que D ouvrira.
     const stories = new Map<string, ToldStory>();
-    const isCited = (l: StepLine): boolean => l.quest === cited?.quest;
-    for (const s of [...missed.filter(isCited), ...missed].flatMap((l) => l.stories))
+    const order = [
+      ...missed.filter((l) => l === chosen),
+      ...missed.filter((l) => l.quest === chosen?.quest),
+      ...missed,
+    ];
+    for (const s of order.flatMap((l) => l.stories))
       if (!stories.has(s.quest)) stories.set(s.quest, s);
     return {
       ...line(text),
@@ -163,6 +176,7 @@ export function stepsLine(lines: readonly StepLine[], notebookKey: string): Step
       fact: null,
       written: false,
       stories: [...stories.values()],
+      cited,
     };
   };
   /** Des suites, leurs titres entre guillemets: `named` au plus. */
@@ -171,34 +185,42 @@ export function stepsLine(lines: readonly StepLine[], notebookKey: string): Step
       .slice(0, named)
       .map((suite) => fill(T.title, { suite }))
       .join(', ') + (quests.length > named ? T.others : '');
-  const words = { n: lines.length, touche: notebookKey };
-  const reread = told ? fill(T.reread, words) : '';
+  const by = lines.every((l) => l.by === first.by) ? (first.by ?? null) : null;
+  const words = { n: lines.length, touche: notebookKey, nom: by ?? '' };
+  /** `facts` au premier texte qui tient; `suites`: les conversations à lire, si on les nomme. */
+  const say = (facts: string, suites: string | null): string | undefined => {
+    const toRead = told ? ` ${fill(T.toRead, words)}` : '';
+    const toReadIn =
+      told && suites !== null ? ` ${fill(T.toReadIn, { ...words, suites })}` : toRead;
+    const head = by === null ? T.count : T.countBy;
+    return [
+      fill(head, words) + ` ${facts}` + toReadIn,
+      fill(head, words) + ` ${facts}` + toRead,
+      fill(T.count, words) + ` ${facts}` + toRead,
+      fill(T.countShort, words) + ` ${facts}` + toRead,
+    ].find(fits);
+  };
   const facts = lines.flatMap((l) => l.fact ?? []);
   if (citable.length === lines.length && new Set(facts).size === lines.length) {
-    const all = facts.join(' ');
-    const joined = told ? all + reread : fill(T.severalFacts, { faits: all });
-    if (fits(joined)) return done(joined);
+    const text = say(facts.join(' '), null);
+    if (text !== undefined) return done(text, lines);
   }
   const last = citable.findLast((l) => l.written && l.fact !== null);
   if (last !== undefined) {
-    const others = lines.length - 1;
-    const fact = fill(others === 1 ? T.lastFactOne : T.lastFact, {
-      fait: last.fact ?? '',
-      n: others,
-    });
     // Une seule suite: le fait dit déjà laquelle. Sinon on la nomme, si elle tient.
     const suites = titles([last.quest, ...opened.filter((q) => q !== last.quest)], 1);
-    const named =
-      told && titlesOf(lines).length > 1 ? fill(T.rereadIn, { ...words, suites }) : reread;
-    const short = fill(T.lastFactShort, { fait: last.fact ?? '', n: others }) + reread;
-    const text = [fact + named, fact + reread, ...(told ? [short] : [])].find(fits);
-    if (text !== undefined) return done(text, last);
+    const text = say(last.fact ?? '', titlesOf(lines).length > 1 ? suites : null);
+    if (text !== undefined) return done(text, [last], last);
   }
-  const write = (named: number): string =>
-    fill(told ? T.severalMissed : T.several, { ...words, suites: titles(opened, named) });
+  const write = (named: number): string => {
+    const suites = titles(opened, named);
+    return told
+      ? `${fill(T.count, words)} ${fill(T.toReadIn, { ...words, suites })}`
+      : fill(T.several, { ...words, suites });
+  };
   let named = Math.min(UI_TUNING.stepLine.maxNamed, opened.length);
   while (named > 1 && !fits(write(named))) named -= 1;
-  return done(write(named));
+  return done(write(named), told ? missed : lines);
 }
 
 export { announceStory };
