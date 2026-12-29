@@ -252,10 +252,18 @@ function feastIsOn(
   );
 }
 
+/** Cette scène se joue en ce moment, ou attend, rangée derrière une autre. */
+function sceneIsOpen(world: ReadonlyWorld, scene: SceneDef | undefined): boolean {
+  const { story } = world.common;
+  return (
+    scene !== undefined &&
+    [story?.scene, ...(story?.paused ?? [])].some((run) => run?.id === scene.id)
+  );
+}
+
 /** La scène qu'attend cette étape peut encore se jouer aujourd'hui, ou se joue en ce moment. */
 function sceneStillToday(world: ReadonlyWorld, content: Content, scene: SceneDef): boolean {
-  const { story } = world.common;
-  if ([story?.scene, ...(story?.paused ?? [])].some((run) => run?.id === scene.id)) return true;
+  if (sceneIsOpen(world, scene)) return true;
   const now = minutesSinceDawn(content, world.minutes);
   return (scene.trigger?.when ?? []).every(
     (c) => c.type !== 'time_is' || now < minutesSinceDawn(content, c.to),
@@ -281,13 +289,18 @@ function feastSteps(
 ): FeastSteps {
   const event = feastOf(content, line, place);
   if (event === null) return { kind: 'ordinary' };
-  if (!feastIsOn(world, content, event, place)) return { kind: 'resting', event };
   const scenes = content.places[place]?.scenes ?? {};
   const seenStep = (step: QuestStepDef) => {
     const c = step.done.find((x) => x.type === 'scene_seen');
     return c?.type === 'scene_seen' ? c : undefined;
   };
   const awaited = (step: QuestStepDef): SceneDef | undefined => scenes[seenStep(step)?.scene ?? ''];
+  const passed = world.progress.quests[line.id]?.passed ?? [];
+  if (!feastIsOn(world, content, event, place)) {
+    // La fête est finie, mais une scène lancée à temps attend encore: revenir suffit.
+    const late = activeSteps(line, passed).filter((step) => sceneIsOpen(world, awaited(step)));
+    return late.length === 0 ? { kind: 'resting', event } : { kind: 'open', steps: late };
+  }
   // Une clôture veut l'ouverture du même jour: manquée, elle ne se lancera plus cette année.
   const lost = (step: QuestStepDef): boolean => {
     const first = scenes[seenStep(step)?.since ?? ''];
@@ -298,7 +311,7 @@ function feastSteps(
   const opening = line.chapters[0]?.steps[0];
   const scene = opening === undefined ? undefined : awaited(opening);
   const seen = scene === undefined || sceneSeenOn(world, place, scene.id) === world.common.day;
-  const steps = activeSteps(line, world.progress.quests[line.id]?.passed ?? []).filter((step) => {
+  const steps = activeSteps(line, passed).filter((step) => {
     const mine = awaited(step);
     if ((step.decision !== undefined && !seen) || lost(step)) return false;
     return mine === undefined || sceneStillToday(world, content, mine);
