@@ -13,7 +13,7 @@ import type { DialogueDef } from '../../donnees/schemas/dialogue';
 import type { ReadonlyWorld } from '../../etat/monde';
 import { activeSteps } from '../quetes/moteur';
 import { countAccepted } from '../regles/belle-qualite';
-import { awaitsAnswer, heardThisDay, playableDialogues } from './conversation';
+import { awaitsAnswer, heardThisDay, playableDialogues, stillRefused } from './conversation';
 
 interface StoryLook {
   readonly content: Content;
@@ -131,6 +131,8 @@ function relievesBlockedNeed(
  * - une réplique d'histoire (`isStoryLine`) ou de secours (`relievesBlockedNeed`) passe une fois:
  *   un dialogue `once` s'épuise de lui-même, un dialogue à volonté ne repasse pas le jour où ce
  *   joueur l'a entendu;
+ * - derrière un échange refusé aujourd'hui dont la cause dure (sale, poches pleines), seul un
+ *   secours passe encore: sinon la boutique s'ouvre;
  * - un dialogue à volonté plus prioritaire (la remarque d'hygiène) masque l'histoire, comme en
  *   face: la boutique s'ouvre;
  * - un dialogue `once` qui n'est pas de l'histoire (souvenir, confidence, cadeau) ne compte pas:
@@ -141,9 +143,13 @@ export function counterDialogue(
   player: PlayerIndex,
   villager: string,
 ): DialogueDef | null {
+  let refused = false;
   for (const dialogue of playableDialogues(look, player, villager)) {
     if (awaitsAnswer(look.world, player, dialogue)) return dialogue;
-    if (isStoryLine(look, player, dialogue) || relievesBlockedNeed(look.world, player, dialogue)) {
+    if (stillRefused(look, player, dialogue)) refused = true;
+    const relief = relievesBlockedNeed(look.world, player, dialogue);
+    if (refused && !relief) continue;
+    if (relief || isStoryLine(look, player, dialogue)) {
       if (dialogue.once !== null) return dialogue;
       return heardThisDay(look.world, player, dialogue) ? null : dialogue;
     }

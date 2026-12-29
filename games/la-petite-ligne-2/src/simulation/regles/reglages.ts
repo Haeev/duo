@@ -91,7 +91,7 @@ export interface RulesSettings {
   readonly dialogue: {
     /** États d'hygiène où un échange (option à effet) échoue et se retente une fois lavé. */
     readonly failHygiene: readonly NeedState[];
-    /** Effets qui font d'une option un échange. */
+    /** Effets qui font d'une option un échange: quelque chose change de main (répondre n'en est pas un). */
     readonly exchangeEffects: readonly Effect['type'][];
   };
   /**
@@ -158,7 +158,7 @@ export const RULES: RulesSettings = {
   bonds: { firstTalkOfDay: 5, perHeart: 100, hearts: 5, noGainHygiene: ['blocked', 'low'] },
   dialogue: {
     failHygiene: ['blocked', 'low'],
-    exchangeEffects: ['give_item', 'take_item', 'give_money', 'take_money', 'give_bag', 'remember'],
+    exchangeEffects: ['give_item', 'take_item', 'give_money', 'take_money', 'give_bag'],
   },
   memories: {
     firstCatchKey: 'souvenirs.premiere-prise',
