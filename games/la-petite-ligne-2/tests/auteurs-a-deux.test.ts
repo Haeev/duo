@@ -5,6 +5,10 @@ import type { PlayerIndex } from '../src/donnees/schemas/communs';
 import { DATA_SCHEMA } from '../src/etat/monde';
 import { restoreWorld, snapshotOf } from '../src/sauvegarde/sauvegarde';
 import { createSim, type Sim } from '../src/simulation/noyau/pas';
+import type { RoomProgress } from '../src/etat/logement';
+import { noteSpoken, noteWork } from '../src/simulation/quetes/auteurs';
+import { openSteps } from '../src/simulation/quetes/moteur';
+import { applyEffects } from '../src/simulation/regles/effets';
 import { remember, signFact } from '../src/simulation/regles/memoire';
 import { giveItem } from '../src/simulation/sac/actions';
 import { MEMBERS, newSim } from './aides';
@@ -17,6 +21,7 @@ import { ACT_1, aubruneAt, aubruneContent, open, openStep, passed } from './aide
 const content = aubruneContent();
 const LEAVERS = 'ceux-qui-partent';
 const BUSHES = ['ronces-maison-1', 'ronces-maison-2'] as const;
+const MEAL = 'aubrune.acte3.repas';
 const KITCHEN = 'aubrune.maison-du-garde.cuisine';
 
 function stepsOf(quest: string): string[] {
@@ -65,6 +70,39 @@ function sow(sim: Sim, player: PlayerIndex, cells: readonly (readonly [number, n
 
 const workOf = (sim: Sim, quest: string) => sim.world.progress.quests[quest]?.work;
 
+const SITE_FACT = 'essai-gare.maison-essai.salle';
+
+/** Le chantier d'essai, matériaux et argent réglés: il reste `seconds` de marteau. */
+function site(seconds: number) {
+  const sim = newSim();
+  wait(sim, 1 / 30);
+  const housing = 'maison-essai';
+  const state = sim.world.places['essai-gare']?.housing?.[housing];
+  const def = sim.content.places['essai-gare']?.housings[housing]?.rooms.find(
+    (r) => r.id === 'salle',
+  );
+  const stage = def?.stages.at(-1);
+  if (state === undefined || def === undefined || stage === undefined) throw new Error(housing);
+  const room: RoomProgress = {
+    state: 'works',
+    stage: def.stages.length - 1,
+    delivered: Object.fromEntries(stage.materials.map((m) => [m.item, m.count])),
+    paid: stage.cost,
+    work: Math.max(0, stage.work - seconds),
+  };
+  state.rooms.salle = room;
+  const work = (p: PlayerIndex, on: boolean): void => {
+    sim.world.players[p].body = { x: 25, y: 12, facing: 0, speed: 0 };
+    act(sim, p, { type: 'housing_work', housing, room: 'salle', on });
+  };
+  return { sim, room, work };
+}
+
+/** Qui a tenu le marteau, relu d'une sauvegarde. */
+function reopenHands(sim: Sim): readonly PlayerIndex[] | undefined {
+  return reopen(sim).world.places['essai-gare']?.housing?.['maison-essai']?.rooms.salle?.hands;
+}
+
 describe('l’étape faite à deux', () => {
   for (const last of [0, 1] as const) {
     const first: PlayerIndex = last === 0 ? 1 : 0;
@@ -90,6 +128,38 @@ describe('l’étape faite à deux', () => {
       });
       expect(seen).toEqual([[last, 'à deux']]);
       expect(workOf(sim, ACT_1)).toBeUndefined();
+    });
+
+    it(`potager semé par J${String(first + 1)}, l’autre arrose sans effet: pas « à deux » (BO01)`, () => {
+      const sim = at('potager');
+      const seen = announced(sim, 'potager', () => {
+        sow(sim, first, CELLS.slice(0, -1));
+        const wet = (watered: boolean): void => {
+          for (const plot of sim.world.places.aubrune?.objects.potager?.field?.cells ?? [])
+            if (plot !== null) plot.watered = watered;
+        };
+        const [column, row] = CELLS[0];
+        hold(sim, 'arrosoir', 1, last);
+        // La case se mouille pendant son geste (l'autre, ou la pluie): il ne sert à rien.
+        wet(false);
+        workCell(sim, column, row, 0, last);
+        act(sim, last, { type: 'act' });
+        wet(true);
+        wait(sim, 1.6);
+        // Même un coup annoncé sans case mouillée ne compte pas.
+        const stroke = {
+          type: 'work_hit',
+          player: last,
+          target: 'potager',
+          action: 'water',
+          progress: 1,
+          done: true,
+        } as const;
+        noteWork({ ...contextOf(sim), events: [stroke] }, () => openSteps(contextOf(sim)));
+        expect(workOf(sim, ACT_1)).toEqual({ potager: [first] });
+        sow(sim, first, CELLS.slice(-1));
+      });
+      expect(seen).toEqual([[first, 'seul']]);
     });
 
     it(`partie enregistrée avant ce champ, J${String(first + 1)} en a semé trois: rien de perdu`, () => {
@@ -130,21 +200,26 @@ describe('l’étape faite à deux', () => {
     });
 
     it.each([
-      ['pendant l’étape', 0, 'à deux'],
-      ['des jours avant l’étape', 3, 'seul'],
+      ['pendant l’étape', 'pendant', 0, 'à deux'],
+      ['plus tôt le même jour', 'avant', 0, 'seul'],
+      ['des jours avant l’étape', 'avant', 3, 'seul'],
     ] as const)(
       `repas: cuisine finie par J${String(first + 1)} %s, marmite portée par J${String(last + 1)} (BO03)`,
-      (_, days, how) => {
+      (_, when, days, how) => {
         const sim = aubruneAt(content, {
           [LEAVERS]: stepsOf(LEAVERS).slice(0, stepsOf(LEAVERS).indexOf('repas')),
         });
         sim.world.minutes = 660;
         const ctx = contextOf(sim);
-        Reflect.deleteProperty(sim.world.progress.memory, KITCHEN);
-        remember(ctx, KITCHEN, 'restored', 'duo');
-        signFact(ctx, KITCHEN, first);
+        for (const key of [KITCHEN, MEAL]) Reflect.deleteProperty(sim.world.progress.memory, key);
+        const restore = (): void => {
+          remember(ctx, KITCHEN, 'restored', 'duo');
+          signFact(ctx, KITCHEN, first);
+        };
+        if (when === 'avant') restore();
         sim.world.common.day += days;
-        remember(ctx, 'aubrune.acte3.repas', 'ouvert', 'duo');
+        remember(ctx, MEAL, 'ouvert', 'duo');
+        if (when === 'pendant') restore();
         const seen = announced(sim, 'repas', () => {
           giveItem(ctx, last, 'pot-au-feu', 1);
           open(sim, last, 'colette');
@@ -154,33 +229,48 @@ describe('l’étape faite à deux', () => {
     );
   }
 
+  it('un compteur monté par l’un puis par l’autre est aux deux (CW04)', () => {
+    const sim = aubruneAt(content, {});
+    const ctx = contextOf(sim);
+    const bump = { type: 'bump', key: 'aubrune.essai.compte', by: 'duo' } as const;
+    const count = (p: PlayerIndex): unknown => {
+      applyEffects(ctx, p, [bump]);
+      noteSpoken(ctx, p, [bump]);
+      return sim.world.progress.memory[bump.key]?.who;
+    };
+    expect([count(0), count(0), count(1), count(1)]).toEqual([0, 0, 'duo', 'duo']);
+  });
+
+  it.each([
+    [0, 1],
+    [1, 0],
+  ] as const)(
+    'chantier: J%i martèle longtemps, l’autre finit seul: aux deux (BX03, BX04)',
+    (long, short) => {
+      const { sim, room, work } = site(6);
+      work(long, true);
+      wait(sim, 4);
+      expect(room.hands).toEqual([long]);
+      work(long, false);
+      const resumed = reopenHands(sim);
+      expect(resumed).toEqual([long]);
+      work(short, true);
+      wait(sim, 4);
+      expect(room.state).toBe('restored');
+      expect(room.hands).toBeUndefined();
+      expect(sim.world.progress.memory[SITE_FACT]?.who).toBe('duo');
+    },
+  );
+
   it.each([
     [[0], 0],
     [[1], 1],
     [[0, 1], 'duo'],
   ] as const)('la cuisine refaite garde qui tenait le marteau: %j (BO03)', (workers, who) => {
-    const sim = newSim();
-    wait(sim, 1 / 30);
-    const housing = 'maison-essai';
-    const state = sim.world.places['essai-gare']?.housing?.[housing];
-    const room = sim.content.places['essai-gare']?.housings[housing]?.rooms.find(
-      (r) => r.id === 'salle',
-    );
-    const stage = room?.stages.at(-1);
-    if (state === undefined || room === undefined || stage === undefined) throw new Error(housing);
-    state.rooms.salle = {
-      state: 'works',
-      stage: room.stages.length - 1,
-      delivered: Object.fromEntries(stage.materials.map((m) => [m.item, m.count])),
-      paid: stage.cost,
-      work: Math.max(0, stage.work - 1),
-    };
-    for (const p of workers) {
-      sim.world.players[p].body = { x: 25, y: 12, facing: 0, speed: 0 };
-      act(sim, p, { type: 'housing_work', housing, room: 'salle', on: true });
-    }
+    const { sim, room, work } = site(1);
+    for (const p of workers) work(p, true);
     wait(sim, 2);
-    expect(state.rooms.salle.state).toBe('restored');
-    expect(sim.world.progress.memory['essai-gare.maison-essai.salle']?.who).toBe(who);
+    expect(room.state).toBe('restored');
+    expect(sim.world.progress.memory[SITE_FACT]?.who).toBe(who);
   });
 });
