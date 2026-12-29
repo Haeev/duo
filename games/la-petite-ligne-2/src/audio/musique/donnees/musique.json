@@ -16,6 +16,8 @@
     "resyncHoldSeconds": 2,
     "resyncFadeSeconds": 0.3,
     "entranceFadeSeconds": 2,
+    "trainStopSeconds": 7,
+    "jingleGroupSeconds": 0.3,
     "jingleCooldownSeconds": 2,
     "otherPlayerDb": -3,
     "residentTracks": 1,
@@ -223,7 +225,8 @@
       "file": "musique/jingle-etape-quete.ogg",
       "volumeDb": -4,
       "duckDb": -5,
-      "seconds": 2.03
+      "seconds": 2.03,
+      "yields": true
     }
   },
   "pacings": {
@@ -296,11 +299,13 @@
       "play": null,
       "pacing": "steady"
     },
+    { "id": "prologue-arret", "when": { "seen": ["l-arret"] }, "play": null, "pacing": "steady" },
     {
       "id": "prologue",
       "when": { "places": ["train-de-nuit"] },
       "play": "train",
-      "pacing": "steady"
+      "pacing": "steady",
+      "without": ["nuit-depouillee"]
     },
     {
       "id": "fin-de-chapitre",

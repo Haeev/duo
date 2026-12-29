@@ -68,14 +68,28 @@ describe('la friche du tunnel', () => {
     for (const x of [325.5, 326.5, 327.5])
       for (const y of [81.5, 82.5]) expect(sol(x, y)).toBe('potager');
     expect(map.objects.filter((o) => o.id.startsWith('jardin-bord-'))).toHaveLength(10);
-    // KL04: comparé aux modèles livrés. Le bec de la gouttière tombe dans le tonneau, sous le toit.
+    // KL04: comparé aux modèles livrés. Le bec de la gouttière tombe dans l'ouverture du tonneau
+    // (25 cm de rayon en haut), sous le toit, et son ventre ne touche pas la façade.
     const [tonneau, guerite] = [objet('jardin-tonneau'), objet('guerite-du-cantonnier')];
-    const bec = sommets('lineman-hut', 'metal').filter(([x, y]) => x > 1 && y < 1.01 && y > 0.9);
+    const loin = (s: Sommet): number =>
+      Math.hypot(guerite.x + s[0] - tonneau.x, guerite.y + s[2] - tonneau.y);
+    const corps = sommets('barrel', 'bois');
+    const haut = Math.max(...corps.map(([, y]) => y));
+    const ouverture = Math.max(
+      ...corps.filter(([, y]) => y > haut - 0.02).map(([x, , z]) => Math.hypot(x, z)),
+    );
+    expect(ouverture).toBeCloseTo(0.25, 1);
+    const metal = sommets('lineman-hut', 'metal').filter(([x]) => x > 1 && x < 1.2);
+    const bas = Math.min(...metal.filter(([, y]) => y > haut).map(([, y]) => y));
+    const bec = metal.filter(([, y]) => y >= bas && y < bas + 0.05);
     expect(bec.length).toBeGreaterThan(0);
-    const bord = Math.max(...bec.map(([, , z]) => z));
-    const rayon = Math.max(...sommets('barrel', 'bois').map(([x]) => x));
-    for (const [x, , z] of bec.filter((s) => s[2] > bord - 0.01))
-      expect(Math.hypot(guerite.x + x - tonneau.x, guerite.y + z - tonneau.y)).toBeLessThan(rayon);
+    for (const s of bec) expect(loin(s)).toBeLessThan(ouverture);
+    const rayon = Math.max(...corps.map(([x, , z]) => Math.hypot(x, z)));
+    const facade = sommets('lineman-hut', 'moellon').filter(([x]) => x > 0.9);
+    for (const [x, , z] of facade) {
+      expect(guerite.y + z).toBeLessThan(tonneau.y - Math.min(rayon, 0.3) + 0.01);
+      expect(loin([x, 0, z])).toBeGreaterThan(rayon);
+    }
     const toit = Math.max(...sommets('lineman-hut', 'tuile').map(([x]) => x));
     expect(tonneau.x + rayon).toBeLessThanOrEqual(guerite.x + toit);
   });
@@ -87,7 +101,8 @@ describe('la friche du tunnel', () => {
       'friche',
     ]);
     // KL02: un coteau boisé ferme le bord est, assez épais pour que la vue la plus
-    // large, depuis le bord de la friche, n'atteigne jamais le bout de la carte (KS01).
+    // large, tournée vers l'est depuis le bord de la friche, n'atteigne pas le bout de la carte (KS01). De
+    // biais (lacet de 45 ou 135 degrés), à 28 m, un coin de l'image le dépasse encore, derrière les arbres.
     const plein = (x: number, y: number): boolean =>
       map.blocked.some((r) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h);
     for (let y = 62; y < 100; y++)
@@ -137,6 +152,35 @@ describe('la friche du tunnel', () => {
     expect(cote(1) - cote(-1)).toBeCloseTo(1.44, 2);
   });
 
+  it.each([
+    ['friche-banc-signal', 1],
+    ['friche-banc-tunnel', 3],
+    ['poseurs-banc', 3],
+  ] as const)('%s: assis, on voit les rails', (id, quart) => {
+    const banc = objet(id);
+    expect(banc.rotation).toBe(quart);
+    // Droit devant, dans le cadre de jeu (14 m de large): 5 m vers le haut ou le bas de l'image.
+    const sens = quart === 1 ? 1 : -1;
+    const devant = [...Array(8).keys()].map((k) => axe(banc.x + sens * (k + 1), banc.y));
+    expect(Math.min(...devant)).toBeLessThan(0.75);
+  });
+
+  it('KS02: la plaque de la guérite dit la consigne que lit la scène', () => {
+    const [plaque] = content.props['guerite-du-cantonnier']?.bricks ?? [];
+    const texte = plaque?.brick === 'read' ? (plaque.texts[0] ?? '') : '';
+    const consigne = /« .* »/.exec(texte)?.[0] ?? 'aucune';
+    const dites =
+      place.scenes['la-guerite']?.beats.map((b) => (b.do === 'say' ? b.text : '')) ?? [];
+    expect(dites.some((d) => d.includes(consigne))).toBe(true);
+  });
+
+  it('QC04: le repère des fouilles est à portée de la fouille', () => {
+    const fouille = objet('fouille-courbe');
+    const repere = map.interests?.['fouille-est'];
+    if (repere === undefined) throw new Error('repère absent');
+    expect(Math.hypot(repere.x - fouille.x, repere.y - fouille.y)).toBeLessThan(2);
+  });
+
   it('KS04: l’essieu a une roue au sol et l’autre en l’air', () => {
     const roue = (signe: 1 | -1): number =>
       Math.min(
@@ -148,11 +192,59 @@ describe('la friche du tunnel', () => {
     expect(roue(1)).toBeGreaterThan(0.15);
   });
 
+  it('KS05: ce que l’on dit lire sur une plaque ou une porte est écrit sur le modèle', () => {
+    // Peint à plat: des traits d'une matière et d'une hauteur données, tournés vers celui qui lit.
+    const signes = (modele: string, matiere: string, bas: number, sommet: number): number =>
+      (trianglesDe('aubrune-mobilier.glb', modele).get(matiere) ?? []).filter((t) =>
+        t.every(([, y]) => y > bas && y < sommet),
+      ).length;
+    expect(signes('square-signal', 'metal', 1.08, 1.73)).toBeGreaterThan(80);
+    expect(signes('ballast-trolley', 'pierre', 0.45, 0.452)).toBeGreaterThan(5);
+    expect(signes('platelayers-shed', 'etoffe', 0.5, 1.3)).toBeGreaterThan(10);
+  });
+
   it('KS06: la porte de la cabane donne sur le lorry et les traverses', () => {
     const cabane = objet('poseurs-cabane');
     // Quart de tour 3: la façade regarde l'ouest.
     expect(cabane.rotation).toBe(3);
     for (const id of ['friche-lorry', 'fond-traverses']) expect(objet(id).x).toBeLessThan(cabane.x);
+  });
+
+  it('QC01: dans chaque quart, à chaque saison, 45 % au plus des cadres n’ont rien à faire', () => {
+    const donne = (type: string, saison: string): boolean =>
+      content.props[type]?.bricks.some(
+        (b) =>
+          b.brick !== 'harvest' ||
+          content.resources[b.resource]?.loot.some(
+            (l) => l.seasons.length === 0 || (l.seasons as readonly string[]).includes(saison),
+          ) === true,
+      ) === true;
+    const plein = (x: number, y: number): boolean =>
+      map.blocked.some((r) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h);
+    // Les cases où l'on marche, coupées en quatre au jardin et au signal.
+    const quarts = new Map<string, [number, number][]>();
+    for (let x = 310; x < 373; x++)
+      for (let y = 57; y < 101; y++) {
+        if (!['friche', 'friche-rocheuse', 'potager'].includes(sol(x, y) ?? '') || plein(x, y))
+          continue;
+        const quart = `${y < 80 ? 'nord' : 'sud'}-${x < 341 ? 'ouest' : 'est'}`;
+        quarts.set(quart, [...(quarts.get(quart) ?? []), [x + 0.5, y + 0.5]]);
+      }
+    expect(quarts.size).toBe(4);
+    const biais = Math.SQRT1_2;
+    for (const saison of ['spring', 'summer', 'autumn', 'winter']) {
+      const buts = map.objects.filter((o) => donne(o.type, saison));
+      // Un cadre de jeu de 14 m, tourné de 45 degrés, centré sur le joueur.
+      const vide = ([x, y]: [number, number]): boolean =>
+        !buts.some((o) => {
+          const [dx, dy] = [o.x - x, o.y - y];
+          return Math.abs(dx + dy) * biais <= 7 && Math.abs(dx - dy) * biais <= 5.14;
+        });
+      for (const [quart, cases] of quarts)
+        expect(cases.filter(vide).length / cases.length, `${quart}, ${saison}`).toBeLessThanOrEqual(
+          0.45,
+        );
+    }
   });
 
   it('KS08: au sud-est, il y a de quoi faire à chaque saison', () => {

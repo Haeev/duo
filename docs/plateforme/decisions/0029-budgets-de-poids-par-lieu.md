@@ -79,7 +79,7 @@ Démarrage après le changement, lieu fermé: `fichiers` 1 760 181 octets (79 81
 
 - `content.props`, `resources`, `places`, `awaited`, `time` et `book` sont remplacés quand un lieu arrive: le code les relit sur `content` et n'en garde pas de copie; une table qu'on en tire se garde sous la table d'origine (`WeakMap`, exemple: `allShops`).
 - Un lieu à lots ne cite que le démarrage et lui-même: chacun se charge seul. Aubrune et le socle commun ne citent d'un lieu à lots que son nom, ses points et ses objets de photo.
-- Un meuble d'une série réservée à un lieu ne se cite pas ailleurs, une ressource réservée non plus: elle, la fabrication la refuse déjà, en nommant le lot (`readLots`). En jeu, la faute arrête le démarrage si elle est dans un lieu sans lot ou dans le socle, mais seulement le voyage si elle est dans un autre lieu à lots: `tests/lots-lieux.test.ts` la refuse avant, partout. Un personnage qui se montre dans deux lieux garde son portrait au démarrage (Anatole).
+- Un meuble d'une série réservée à un lieu ne se cite pas ailleurs, une ressource réservée non plus. Une seule lecture le dit (`outils/lieu/citations.ts`), pour le contrôle d'un lieu (`pnpm lieu <lieu> --verifier`, Atelier), la fabrication (`readLots`) et les essais: le refus nomme le fichier, la clé, le meuble ou la ressource, le lieu, et dit quoi faire. En jeu, la faute arrête le démarrage si elle est dans un lieu sans lot ou dans le socle, mais seulement le voyage si elle est dans un autre lieu à lots: `tests/lots-lieux.test.ts` la refuse avant, partout. Un personnage qui se montre dans deux lieux garde son portrait au démarrage (Anatole).
 - L'avancement de l'histoire (`storyProgress`) compte les suites des lieux présents: celle d'un lieu à lots n'y entre qu'à l'arrivée, si elle a une `saga` (Hautefonte n'en a pas aujourd'hui).
 - L'Atelier et les pages de démonstration lisent tout d'un coup (`src/donnees/fichiers-outils.ts`).
 - Le code propre à Hautefonte reste dans `index`: environ 110 000 octets (foule 54 000, service 28 000, rue 27 000, immeubles 3 000). Les façades, les devantures et l'écran du service sont déjà des lots à part. En sortir le reste demande d'enregistrer après coup les systèmes de simulation, les briques et les contrôles de données, aujourd'hui importés d'office: gain de 4 % au plus, sur le code qui fait autorité chez l'hôte. Non fait.
@@ -132,3 +132,14 @@ Le son de la musique jouée reste au démarrage: le sortir ne gagnerait que 7 47
 `pnpm lieu <lieu>` retire du plan et de la carte livrés d'un lieu à lots ce que le jeu ne lit pas, avec la règle qui servait déjà à la fabrication (`outils/notes-de-production.ts`): du plan reste la carte du carnet, de la carte et des pièces tout sauf les « pourquoi ». Les textes entiers vont dans `.atelier/lieux/<lieu>/`, hors du jeu et de git; l'Atelier et `pnpm pourquoi` les lisent là, et refusent une copie dont l'empreinte ne va pas avec ses sources (le plan, les bâtiments du lieu, les ensembles, ce que la chaîne lit des meubles et des décors cités, et la chaîne elle-même, constantes du jeu comprises). Une copie périmée mais intacte s'ouvre dans l'Atelier, avec un avis, pour corriger ce qui empêche de refabriquer. `pnpm lieu <lieu> --verifier` compare les deux dossiers.
 
 Relevé, Hautefonte montée en entier: fiches 1 037 472 octets avant, 470 993 après, 204 fichiers dans les deux cas. Le lot fabriqué `fiches-hautefonte` est identique à l'octet près (335 365): le joueur ne reçoit rien de moins. Aucun budget ne change; le nombre de fichiers dépasse toujours les 160 prévus.
+
+## Amendement du 2026-12-29: décors et nombre de fiches d'Hautefonte
+
+Décision du client, questions 64 et 69 du suivi, 29 décembre 2026. Ces deux valeurs remplacent celles des tableaux plus haut.
+
+| Famille | Relevé du 2026-12-29, lieu monté | Avant | Après |
+|---|---|---|---|
+| décors hautefonte | 2 585 940 octets, 4 fichiers | 2,5 Mo, 6 fichiers | 5 Mo, 6 fichiers |
+| fiches hautefonte | 540 566 octets, 277 fichiers | 850 000 octets, 160 fichiers | 850 000 octets, 320 fichiers |
+
+Décors: 5 Mo pour la ville entière, trois quartiers de plus compris. Fiches: c'est le poids qui coûte au chargement, pas le nombre; le poids ne change pas. Le budget des données garde sa mesure et son plafond de 3,2 Mo (question 67), comme tous les autres, dont le total du paquet (56 Mo).

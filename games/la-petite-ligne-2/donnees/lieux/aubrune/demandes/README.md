@@ -7,7 +7,7 @@ Une demande est une fiche JSON de ce dossier: un habitant, un objet courant, une
 1. `pnpm nouveau demande <habitant>-<objet> aubrune` copie le gabarit commenté (`_gabarits/demande.jsonc`) ici.
 2. Remplis `villager`, `title`, `item` et `count`; `when` limite la saison (`season_is`) ou l'histoire.
 3. Écris une à deux répliques `ask` (150 caractères au plus), avec un détail concret du bourg, puis `thanks`.
-4. Fixe `reward` (`money` en centimes, `items`, `bond`) sous les plafonds de `../demandes.json` (3,00 €, 12 points).
+4. Fixe `reward` (`money` en centimes, `items`, `bond`) sous les plafonds de `../demandes.json` (3,00 €, 12 points), jamais sous ce que le meilleur commerce paie pour l'objet demandé.
 5. Écris `pourquoi`: pourquoi cet habitant, pourquoi cet objet, d'où il vient.
 6. `pnpm exec vitest run tests/demandes.test.ts tests/donnees.test.ts`: le validateur nomme toute faute, dont un objet qui ne s'obtient pas à une saison permise.
 7. Rien d'autre: ni dialogue, ni quête, ni code.
@@ -16,26 +16,26 @@ Une demande est une fiche JSON de ce dossier: un habitant, un objet courant, une
 
 - Une demande par jour au plus, six jours sur dix; jamais le même habitant deux jours de suite; jamais un habitant mobilisé par une scène d'histoire (en cours, en file, ou qui va partir aujourd'hui); si une scène le prend en cours de journée, sa demande attend.
 - Elle vaut jusqu'à l'aube suivante, sans pénalité si on la laisse passer; elle ne ressort pas avant 28 jours.
-- Jamais un jour de fête (`feastKinds` de `src/simulation/demandes/reglages.ts`): rien à écrire dans la fiche. Le concours de la soupe compte comme la fête de l'automne, bien que son type soit `contest`; les veillées du quai, le soir seulement, laissent tirer. Une demande ouverte se remet toujours: qui a l'objet en poche passe avant la réplique de fête ou de veillée de l'habitant, jamais avant l'histoire.
+- Jamais un jour de fête à date fixe (`feastKinds` de `src/simulation/demandes/reglages.ts`): rien à écrire dans la fiche. Le concours de la soupe compte comme la fête de l'automne, bien que son type soit `contest`; les veillées du quai, la première comprise, laissent tirer. Une demande ouverte se remet toujours: qui a l'objet en poche passe avant la réplique de fête ou de veillée de l'habitant, jamais avant l'histoire; remise à plus tard, elle alterne avec cette réplique.
 - Les bouquets de Marthe et de Lucie (`when` de leurs fiches): seulement si la planche porte ses fleurs ce matin-là ou si un joueur en a déjà trois.
 - Marthe attend la deuxième année: ses violettes sont de printemps, et la grille du tunnel s'ouvre après le premier. C'est accepté.
 - La bulle est celle de l'habitant qui « a quelque chose pour toi » (`hasSomethingFor`). On remet l'objet depuis le dialogue (« Tiens, c'est pour toi. », visible si l'objet est en main).
 
 ## Les douze demandes et leur pourquoi
 
-| Habitant | Objet         | Saison         | Récompense    | Pourquoi                                                                      |
-| -------- | ------------- | -------------- | ------------- | ----------------------------------------------------------------------------- |
-| Colette  | 3 pommes      | toutes         | 3,00 € + 6    | Compote du jour au café; pommes à l'épicerie                                  |
-| Ambroise | 1 ficelle     | toutes         | 1,50 € + 5    | Contrepoids de la pendule; ficelle chez Mérigot                               |
-| Jeanne   | 3 coquelicots | printemps, été | 2 pommes + 6  | Teindre un ruban; coquelicots sur la carte                                    |
-| Mado     | 2 bûches      | toutes         | 2,00 € + 6    | Feu de forge à court; bûches ramassées                                        |
-| Léon     | 1 goujon      | toutes         | 2 œufs + 8    | Un enfant veut voir un poisson; pêche                                         |
-| Margot   | 1 pierre      | toutes         | 2,00 € + 6    | Paulin dit non aux faux émoussées; pierre plate pour la meule de la forge     |
-| Armand   | 1 galet veiné | toutes         | 1,50 € + 10   | Bocal de classe; galets au bord de l'eau                                      |
-| Martial  | 3 mûres       | été, automne   | 2,50 € + 6    | Confiture du presbytère; ronces                                               |
-| Honorine | 2 girolles    | été, automne   | 3,00 € + 6    | Omelette de la doyenne; cueillette du matin                                   |
-| Marthe   | 3 violettes   | printemps      | 2 œufs + 6    | Pots de la marche du clocher; planche du cantonnier, grille du tunnel ouverte |
-| Lucie    | 3 capucines   | été            | 1 ficelle + 6 | Une photo; planche du cantonnier, grille du tunnel ouverte                    |
-| Barnabé  | 1 pain        | toutes         | 2 bûches + 5  | Casse-croûte volé par un geai; fournil Pradel                                 |
+| Habitant | Objet         | Saison         | Récompense        | Pourquoi                                                                      |
+| -------- | ------------- | -------------- | ----------------- | ----------------------------------------------------------------------------- |
+| Colette  | 3 pommes      | toutes         | 3,00 € + 6        | Compote du jour au café; pommes à l'épicerie                                  |
+| Ambroise | 1 ficelle     | toutes         | 1,50 € + 5        | Contrepoids de la pendule; ficelle chez Mérigot                               |
+| Jeanne   | 3 coquelicots | printemps, été | 3 pommes + 6      | Teindre un ruban; coquelicots sur la carte                                    |
+| Mado     | 2 bûches      | toutes         | 3,00 € + 6        | Feu de forge à court; bûches ramassées                                        |
+| Léon     | 1 goujon      | toutes         | 3 œufs + 8        | Un enfant veut voir un poisson; pêche                                         |
+| Margot   | 1 pierre      | toutes         | 2,00 € + 6        | Paulin dit non aux faux émoussées; pierre plate pour la meule de la forge     |
+| Armand   | 1 galet veiné | toutes         | 1,50 € + 10       | Bocal de classe; galets au bord de l'eau                                      |
+| Martial  | 3 mûres       | été, automne   | 2,50 € + 6        | Confiture du presbytère; ronces                                               |
+| Honorine | 2 girolles    | été, automne   | 3,00 €, 1 œuf + 6 | Omelette de la doyenne; cueillette du matin                                   |
+| Marthe   | 3 violettes   | printemps      | 2 œufs + 6        | Pots de la marche du clocher; planche du cantonnier, grille du tunnel ouverte |
+| Lucie    | 3 capucines   | été            | 1 ficelle + 6     | Une photo; planche du cantonnier, grille du tunnel ouverte                    |
+| Barnabé  | 1 pain        | toutes         | 2 bûches + 5      | Casse-croûte volé par un geai; fournil Pradel                                 |
 
 Le détail de chaque raison est dans le champ `pourquoi` de la fiche.

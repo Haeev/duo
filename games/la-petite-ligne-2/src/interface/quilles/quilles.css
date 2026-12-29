@@ -72,12 +72,14 @@
     sans-serif;
 }
 .lpl-quilles-score {
+  box-sizing: border-box;
+  max-width: calc(100cqw - 53.5rem);
   padding: 6px 16px;
   font:
     800 18px/1.3 'Nunito Sans Variable',
     system-ui,
     sans-serif;
-  white-space: nowrap;
+  text-align: center;
 }
 .lpl-quilles-niveau {
   justify-self: end;
@@ -332,9 +334,10 @@
 /*
  * Fenêtre étroite: entre les besoins (jusqu'à 26 rem) et l'avis (24,75 rem depuis la droite), le
  * score n'a plus sa place au centre. Il descend à gauche, sous l'horloge, puis le tronc et la
- * réplique. Largeur prise sur l'écran des quilles: juste aussi quand l'interface est agrandie.
+ * réplique. Le plus long (une partie seul, trois nombres à trois chiffres) demande 1 264 px, pris sur
+ * l'écran des quilles: juste aussi quand l'interface est agrandie. Au-delà, il passe à la ligne.
  */
-@container quilles (max-width: 1120px) {
+@container quilles (max-width: 1264px) {
   .lpl-quilles-haut {
     grid-template:
       'score niveau' auto
@@ -343,6 +346,7 @@
   }
   .lpl-quilles-score {
     grid-area: score;
+    max-width: calc(100cqw - 26.5rem);
     justify-self: start;
     margin-top: 104px;
   }
@@ -355,5 +359,12 @@
   }
   .lpl-quilles-replique {
     top: 208px;
+  }
+}
+
+/* Plus étroit encore, le plus long score passe à la ligne devant l'avis: la réplique descend. */
+@container quilles (max-width: 860px) {
+  .lpl-quilles-replique {
+    top: 232px;
   }
 }

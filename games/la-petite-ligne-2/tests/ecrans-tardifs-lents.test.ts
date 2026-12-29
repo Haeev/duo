@@ -1115,6 +1115,26 @@ describe('écrans à la demande: lot perdu', () => {
     expect(consigne(m)).toBe('Annoncée: quille devant à droite');
   });
 
+  it('FH05: au retour du lanceur, l’annonce du guetteur n’attend que le temps de lire « Lancer annulé »', () => {
+    const { m, down } = alone();
+    m.emit(started([0, 1]));
+    m.frames(3);
+    down.add('act');
+    m.keys.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space' }));
+    m.frames(12);
+    down.clear();
+    Object.assign(document, { focused: false });
+    m.keys.dispatchEvent(new Event('blur'));
+    m.emit(announcedPin(1, '3'));
+    m.frames(30 * 20);
+    expect(consigne(m), 'il attend le retour').toBe('Lancer annulé: dose de nouveau');
+    Object.assign(document, { focused: true });
+    m.frames(30);
+    expect(consigne(m), 'une seconde après').toBe('Lancer annulé: dose de nouveau');
+    m.frames(45);
+    expect(consigne(m)).toBe('Annoncée: quille devant à droite');
+  });
+
   it('pause pendant le dosage: « Lancer annulé » se dit aussi', () => {
     const { m, down } = alone();
     m.emit(started([0, 1]));
