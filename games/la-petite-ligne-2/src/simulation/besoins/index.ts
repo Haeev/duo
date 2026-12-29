@@ -8,7 +8,7 @@ import type { PropDef } from '../../donnees/schemas/meuble';
 import { NEED_IDS, type PlayerIndex } from '../../donnees/schemas/communs';
 import type { Intent } from '../noyau/entrees';
 import type { GameSystem, SimContext } from '../noyau/systemes';
-import { sceneIsPlaying } from '../scenes/tenue';
+import { sceneHolds } from '../scenes/tenue';
 import { stackAt, takeOne } from '../sac/inventaire';
 import { applyFoodStamina, stepStamina, type StaminaPosture } from './endurance';
 import { clampGauge, decayFor, modifiersOf, neutralModifiers, tierFor } from './jauges';
@@ -141,7 +141,7 @@ export const needsSystem: GameSystem = {
   intent: onIntent,
   step(sim) {
     // Une scène d'histoire se joue: les besoins ne baissent pas (cahier 4.3).
-    const held = sceneIsPlaying(sim);
+    const held = sceneHolds(sim);
     stepPlayer(sim, 0, held);
     stepPlayer(sim, 1, held);
     expireMealPerks(sim);

@@ -72,7 +72,7 @@ interface Clock {
 export type KnownFact = (key: string) => boolean;
 
 /** Durée (s) où une horloge réparée file rattraper l'heure, sous les yeux des joueurs. */
-const SWEEP_SECONDS = 3;
+export const SWEEP_SECONDS = 3;
 const HALF_DAY = 720;
 /** Classe de taille « petit » d'un morceau (`aInk.w`, `couches.ts`): ni hachure ni noir. */
 const SMALL_PART = 128;

@@ -261,6 +261,30 @@ describe('tri des exemplaires d’un maillage fusionné', () => {
     expect(worst).toBeLessThanOrEqual(8);
   });
 
+  it('en tournant la caméra, les tris s’étalent aussi, puis chaque marge se resserre (JE01)', () => {
+    const eye: Eye = { camera: camera(30, 30, 0.8, 0.8, 20) };
+    const cam = eye.camera;
+    if (cam === null) throw new Error('caméra absente');
+    const meshes = Array.from({ length: 40 }, (_, i) => field(eye, i * 0.01).mesh);
+    for (const mesh of meshes) drawn(mesh, cam);
+    const settled = meshes.map((mesh) => mesh.geometry.drawRange.count);
+    const frame = (yaw: number): number => {
+      const before = meshes.map((mesh) => mesh.geometry.index?.version);
+      aim(cam, 30, 30, yaw, 0.8);
+      for (const mesh of meshes) (mesh.onBeforeRender as (...args: unknown[]) => void)(0, 0, cam);
+      return meshes.filter((mesh, i) => mesh.geometry.index?.version !== before[i]).length;
+    };
+    // Un tour complet à 90 degrés par seconde. La première sortie de marge, encore ordinaire, est
+    // la plus groupée: elle se compte à part.
+    const redone = Array.from({ length: 240 }, (_, i) => frame(0.8 + ((i + 1) * Math.PI) / 120));
+    expect(Math.max(...redone.slice(0, 12))).toBeLessThanOrEqual(16);
+    expect(Math.max(...redone.slice(12))).toBeLessThanOrEqual(10);
+    let after = 0;
+    for (let i = 0; i < 40; i++) after = Math.max(after, frame(0.8 + 2 * Math.PI));
+    expect(after).toBeLessThanOrEqual(8);
+    expect(meshes.map((mesh) => mesh.geometry.drawRange.count)).toEqual(settled);
+  });
+
   it('refait le choix après un zoom avant, sur place', () => {
     const eye: Eye = { camera: camera(30, 30, 0.8, 0.8, 28) };
     const { mesh } = field(eye);

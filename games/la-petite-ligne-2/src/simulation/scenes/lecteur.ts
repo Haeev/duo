@@ -30,8 +30,7 @@ import { applyStepEffects, type StoryHooks } from '../quetes/effets';
 import { sceneKey, sceneSeenOn, storyOf } from '../quetes/faits';
 import { STORY } from '../quetes/reglages';
 import type { Spot } from '../voyage/arrivee';
-import { someoneInTheDark } from '../voyage/noir';
-import { SIM_HZ } from '../noyau/constantes';
+import { holdInTheDark, someoneInTheDark } from '../voyage/noir';
 import {
   atGesture,
   canYield,
@@ -97,6 +96,7 @@ function resume(sim: SimContext, index: number): void {
   forget(sim, index);
   if (story.scene !== null && !suspend(sim, story.scene)) return;
   run.since = sim.world.tick;
+  delete run.heldAt;
   story.scene = run;
   sim.touch('common');
 }
@@ -541,6 +541,45 @@ function followGesture(
   return true;
 }
 
+/** Suit les parties d'une attente: conditions et gestes de chacun. */
+function followAwait(
+  sim: SimContext,
+  run: SceneRun,
+  beat: Extract<BeatDef, { do: 'await' }>,
+): void {
+  const window = beat.together;
+  beat.parts.forEach((part, i) => {
+    const player = playerOfRole(run, part.role);
+    const ctx: RuleContext = { world: sim.world, content: sim.content, actor: player };
+    // Sans geste, ou acquise hors d'un geste ensemble: la partie ne change plus.
+    if (run.parts[i] === true && (part.gesture === undefined || window === undefined)) return;
+    // Les conditions d'abord: hors du rendez-vous, le geste ne compte pas (jauge vide). Un
+    // geste sans lieu se fait là où se joue la scène, pas à l'autre bout du bourg.
+    const placeless =
+      (part.gesture?.type === 'hold' || part.gesture?.type === 'press') &&
+      !part.done.some((c) => c.type === 'reach');
+    const here =
+      evaluateStepAll(ctx, part.done) &&
+      (!placeless || player === null || atGesture(sim, run, part.role, player));
+    const ok =
+      (part.gesture === undefined ||
+        player === null ||
+        followGesture(sim, run, i, part.gesture, player, window, here)) &&
+      here;
+    if (ok === run.parts[i]) return;
+    run.parts[i] = ok;
+    sim.touch('common');
+    if (part.gesture !== undefined && player !== null)
+      sim.emit({
+        type: 'scene_gesture',
+        scene: run.id,
+        part: i,
+        player,
+        state: ok ? 'done' : 'lost',
+      });
+  });
+}
+
 /** Le temps en cours est-il fini ? Applique au passage ce qu'il fait. */
 function beatDone(sim: SimContext, run: SceneRun, beat: BeatDef, hooks: StoryHooks): boolean {
   const elapsed = (sim.world.tick - run.since) * sim.dt;
@@ -574,40 +613,9 @@ function beatDone(sim: SimContext, run: SceneRun, beat: BeatDef, hooks: StoryHoo
       return elapsed >= beat.seconds;
     case 'wait':
       return elapsed >= beat.seconds;
-    case 'await': {
-      const window = beat.together;
-      beat.parts.forEach((part, i) => {
-        const player = playerOfRole(run, part.role);
-        const ctx: RuleContext = { world: sim.world, content: sim.content, actor: player };
-        // Sans geste, ou acquise hors d'un geste ensemble: la partie ne change plus.
-        if (run.parts[i] === true && (part.gesture === undefined || window === undefined)) return;
-        // Les conditions d'abord: hors du rendez-vous, le geste ne compte pas (jauge vide). Un
-        // geste sans lieu se fait là où se joue la scène, pas à l'autre bout du bourg.
-        const placeless =
-          (part.gesture?.type === 'hold' || part.gesture?.type === 'press') &&
-          !part.done.some((c) => c.type === 'reach');
-        const here =
-          evaluateStepAll(ctx, part.done) &&
-          (!placeless || player === null || atGesture(sim, run, part.role, player));
-        const ok =
-          (part.gesture === undefined ||
-            player === null ||
-            followGesture(sim, run, i, part.gesture, player, window, here)) &&
-          here;
-        if (ok === run.parts[i]) return;
-        run.parts[i] = ok;
-        sim.touch('common');
-        if (part.gesture !== undefined && player !== null)
-          sim.emit({
-            type: 'scene_gesture',
-            scene: run.id,
-            part: i,
-            player,
-            state: ok ? 'done' : 'lost',
-          });
-      });
+    case 'await':
+      followAwait(sim, run, beat);
       return beat.parts.every((_, i) => run.parts[i] === true) && !awaitingNews(sim, run);
-    }
     case 'train':
       if (beat.move === 'arrive' && beat.event !== undefined)
         callTrain(sim, run, beat.event, beat.while ?? null);
@@ -737,17 +745,29 @@ export function stepScenes(sim: SimContext, hooks: StoryHooks, checkNow: boolean
   }
   const run = sim.world.common.story?.scene ?? null;
   if (run === null) return;
-  if (someoneInTheDark(sim.world)) holdTime(sim, run);
-  runBeats(sim, hooks);
+  const { held, shift } = holdInTheDark(sim, run);
+  if (shift > 0) shiftTime(run, shift);
+  if (held) waitInTheDark(sim, run);
+  else runBeats(sim, hooks);
 }
 
-/** Un joueur ne voit pas encore l'image: les minuteries de la scène reculent d'un pas avec le monde. */
-function holdTime(sim: SimContext, run: SceneRun): void {
-  run.since += 1;
-  if (run.readAt !== undefined) run.readAt += 1;
-  if (run.camera !== null) run.camera.until += 1;
-  // L'invité relit ces heures une fois par seconde: assez pour qu'un regard ne finisse pas avant.
-  if (sim.world.tick % SIM_HZ === 0) sim.touch('common');
+/** La lumière revient: les minuteries de la scène reprennent où elles en étaient. */
+function shiftTime(run: SceneRun, ticks: number): void {
+  run.since += ticks;
+  if (run.readAt !== undefined) run.readAt += ticks;
+  if (run.camera !== null) run.camera.until += ticks;
+}
+
+/**
+ * Un joueur est au noir: rien n'avance, mais celui qui voit n'est pas gelé pour autant. Son geste
+ * compte (la scène l'attendra acquis), et l'habitant en marche s'arrête au lieu de piétiner.
+ */
+function waitInTheDark(sim: SimContext, run: SceneRun): void {
+  const beat = sceneDef(sim, run)?.beats[run.beat];
+  if (beat?.do === 'await' && beat.together === undefined) followAwait(sim, run, beat);
+  if (beat?.do !== 'walk') return;
+  const body = sim.world.places[run.place]?.villagers[beat.who]?.body;
+  if (body !== undefined) body.speed = 0;
 }
 
 /** Le temps que montrait l'écran du joueur quand il a appuyé. */
@@ -799,7 +819,7 @@ export function sceneNext(
   if (run === null || run.read[player] || !stillAt(run, at)) return;
   const beat = sceneDef(sim, run)?.beats[run.beat];
   if (beat?.do !== 'say' || !audienceOf(run, beat.to).includes(player)) return;
-  if (!run.read.some(Boolean)) run.readAt = sim.world.tick;
+  if (!run.read.some(Boolean)) run.readAt = run.heldAt ?? sim.world.tick;
   run.read[player] = true;
   sim.touch('common');
   runBeats(sim, hooks);

@@ -14,9 +14,19 @@ import { SIM_HZ } from '../src/simulation/noyau/constantes';
 import { IntentSchema } from '../src/simulation/noyau/entrees';
 import { interruptForPause } from '../src/simulation/noyau/pas';
 import { storyOf } from '../src/simulation/quetes/faits';
-import { gameContent, newSim } from './aides';
+import { restoreWorld, snapshotOf } from '../src/sauvegarde/sauvegarde';
+import { tripSeconds } from '../src/simulation/voyage/index';
+import { gameContent, MEMBERS, newSim } from './aides';
 import { act, contextOf, wait } from './aides-l3';
-import { aubruneContent, both, quietAubrune, sceneNow } from './aides-scenes';
+import {
+  AUBRUNE,
+  aubruneContent,
+  both,
+  moveTo,
+  quietAubrune,
+  sceneNow,
+  stepHeld,
+} from './aides-scenes';
 
 const content = aubruneContent();
 
@@ -108,6 +118,94 @@ describe('un joueur au noir', () => {
     // La plateforme met la partie en pause quand une liaison tombe (`hote.ts`, `pause`).
     interruptForPause(sim);
     expect(someoneInTheDark(sim.world)).toBe(false);
+  });
+
+  it('ne ramène pas l’autre au plan qu’il a refusé en marchant (JN02)', () => {
+    const sim = ruin();
+    wait(sim, 0.1);
+    const key = sceneView(sim.world, content, 0)?.camera?.key;
+    expect(key).toBeDefined();
+    act(sim, 1, { type: 'picture', ready: false });
+    for (let i = 0; i < 10; i++) {
+      wait(sim, 0.3);
+      expect(sceneView(sim.world, content, 0)?.camera?.key).toBe(key);
+    }
+    act(sim, 1, { type: 'picture', ready: true });
+    wait(sim, 0.1);
+    expect(sceneView(sim.world, content, 0)?.camera?.key).toBe(key);
+  });
+
+  it('arrête l’habitant en marche au lieu de le faire piétiner (JN06)', () => {
+    const sim = quietAubrune(content, 600);
+    both(sim, 'quai-e');
+    queueScene(contextOf(sim), 'la-pendule-repart', 0, HOOKS);
+    const body = (): { x: number; y: number; speed: number } | undefined =>
+      sim.world.places[AUBRUNE]?.villagers.ambroise?.body;
+    for (let i = 0; i < 200 && (body()?.speed ?? 0) === 0; i++) wait(sim, 0.05);
+    expect(body()?.speed).toBeGreaterThan(0);
+    act(sim, 1, { type: 'picture', ready: false });
+    wait(sim, 0.1);
+    const { x, y } = body() ?? { x: 0, y: 0 };
+    wait(sim, 2);
+    expect(body()).toMatchObject({ x, y, speed: 0 });
+    act(sim, 1, { type: 'picture', ready: true });
+    wait(sim, 0.3);
+    expect(body()?.speed).toBeGreaterThan(0);
+  });
+
+  it('garde le geste de celui qui voit: il n’a pas à le refaire (JN06)', () => {
+    const sim = quietAubrune(content, 600);
+    both(sim, 'quai');
+    queueScene(contextOf(sim), 'la-repetition', 0, HOOKS);
+    const beats = content.places[AUBRUNE]?.scenes['la-repetition']?.beats ?? [];
+    for (let i = 0; i < 200 && beats[sceneNow(sim)?.beat ?? 0]?.do !== 'await'; i++) wait(sim, 0.5);
+    const at = sceneNow(sim)?.beat ?? 0;
+    const beat = beats[at];
+    const own = beat?.do === 'await' ? beat.parts[0] : undefined;
+    const point = own?.done.find((c) => c.type === 'reach');
+    if (point?.type !== 'reach') throw new Error('rendez-vous absent');
+    act(sim, 1, { type: 'picture', ready: false });
+    moveTo(sim, sceneNow(sim)?.roleA ?? 0, point.point);
+    for (let i = 0; i < 20 * 30; i++) stepHeld(sim, [sceneNow(sim)?.roleA ?? 0]);
+    expect(sceneNow(sim)).toMatchObject({ beat: at, parts: [true, false] });
+  });
+
+  it('suspend le trajet: chacun en voit les dix secondes, et le second noir a son délai (JW04, JN01)', () => {
+    const essai = gameContent();
+    const sim = newSim(essai);
+    const { minSeconds } = essai.settings.travel;
+    act(sim, 0, { type: 'board', to: 'essai-halte' });
+    act(sim, 1, { type: 'board', to: 'essai-halte' });
+    act(sim, 1, { type: 'picture', ready: false });
+    for (const p of [0, 1] as const) act(sim, p, { type: 'place_loaded', place: 'essai-halte' });
+    wait(sim, 8);
+    expect(tripSeconds(sim)).toBeLessThan(0.5);
+    act(sim, 1, { type: 'picture', ready: true });
+    wait(sim, minSeconds - 1);
+    expect(sim.world.common.phase).toBe('travel');
+    expect(tripSeconds(sim)).toBeCloseTo(minSeconds - 1, 0);
+    // Il repasse au noir juste avant l'arrivée, et y reste: le délai repart de l'arrivée.
+    act(sim, 1, { type: 'picture', ready: false });
+    for (let i = 0; i < 40 && sim.world.common.phase === 'travel'; i++) wait(sim, 0.5);
+    expect(sim.world.common.phase).not.toBe('travel');
+    expect(sim.world.common.dark).toBeUndefined();
+    act(sim, 1, { type: 'picture', ready: false });
+    wait(sim, DARK_WAIT_SECONDS - 1);
+    expect(someoneInTheDark(sim.world)).toBe(true);
+    wait(sim, 1.2);
+    expect(someoneInTheDark(sim.world)).toBe(false);
+  });
+
+  it('ne s’écrit pas dans la sauvegarde, même faite au noir (aller et retour)', () => {
+    const sim = ruin();
+    act(sim, 1, { type: 'picture', ready: false });
+    const file = JSON.stringify(snapshotOf(sim.world, content));
+    expect(sim.world.common.dark).toBeDefined();
+    expect(file).not.toContain('"dark"');
+    const { data, dataSchema } = JSON.parse(file) as { data: never; dataSchema: number };
+    const back = restoreWorld(content, { data, dataSchema }, MEMBERS);
+    if (!back.ok) throw new Error(back.reason);
+    expect(back.world.common.dark).toBeUndefined();
   });
 
   it('ne laisse de trace ni chez l’invité, ni après une reprise, ni une fois les deux éclairés', () => {
