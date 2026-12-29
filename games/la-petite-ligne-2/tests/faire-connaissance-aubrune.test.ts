@@ -4,6 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import type { PlayerIndex } from '../src/donnees/schemas/communs';
 import { eventsOn } from '../src/simulation/monde/agenda';
+import { worldSources } from '../src/interface/carnet/lectures';
 import { hasSomethingFor } from '../src/simulation/habitants/lecture';
 import { toldLines, toldStories } from '../src/simulation/quetes/recits';
 import { glanceTarget, journal } from '../src/simulation/quetes/lecture';
@@ -615,6 +616,21 @@ describe('faire connaissance', () => {
     expect(sim.world.players[0].talk?.node).toBe(node);
     act(sim, 0, { type: 'talk_close' });
     expect(sim.world.progress.memory[key]?.v).toBe(true);
+  });
+
+  it('la carte du carnet: sans constat sur soi, aucune marque sur Ambroise (BM03)', () => {
+    const sim = atDenials();
+    for (const p of [0, 1] as const) act(sim, p, { type: 'quest_track', quest: QUEST });
+    const marks = () =>
+      ([0, 1] as const).map(
+        (p) =>
+          worldSources(sim.content)
+            .quests(sim.world, p)
+            .find((q) => q.id === QUEST)?.target ?? null,
+      );
+    expect(marks()).toEqual([expect.anything(), expect.anything()]);
+    removeAccepted(sim.content, sim.world.players[0], CONSTAT, 1);
+    expect(marks()).toEqual([null, expect.anything()]);
   });
 
   it('la version d’Honorine d’abord, celle d’Ambroise en second: même réplique (BH03)', () => {

@@ -14,7 +14,7 @@ import type { AssistLevel } from '../../etat/joueur';
 import type { Content, PlaceContent } from '../../donnees/charger';
 import type { PlayerIndex } from '../../donnees/schemas/communs';
 import { bondKey } from '../../etat/progression';
-import { glanceTarget, journal } from '../../simulation/quetes/lecture';
+import { currentTarget, glanceTarget, journal } from '../../simulation/quetes/lecture';
 import { collectionBook } from '../../simulation/collections/registre';
 import type { ReadonlyWorld } from '../../etat/monde';
 import type { GraphicsOptions } from '../../rendu/options';
@@ -355,7 +355,10 @@ export function worldSources(content: Content, extras: WorldSourcesExtras = {}):
                 place === undefined ||
                 entry.place !== world.common.place
               ? null
-              : targetOf(place, firstDef?.target ?? null);
+              : targetOf(
+                  place,
+                  firstDef === undefined ? null : currentTarget(world, content, local, firstDef),
+                );
         return {
           id: entry.quest,
           kind: entry.kind,
