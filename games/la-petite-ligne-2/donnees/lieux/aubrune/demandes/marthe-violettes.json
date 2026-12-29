@@ -6,14 +6,22 @@
   "item": "violette",
   "count": 3,
   "when": [
+    { "type": "season_is", "seasons": ["spring"] },
+    { "type": "remembered", "key": "aubrune.verrou.v8", "equals": true },
     {
-      "type": "season_is",
-      "seasons": ["spring"]
+      "type": "not",
+      "condition": {
+        "type": "event_is",
+        "events": ["fete-des-barrieres-fleuries"],
+        "when": "today"
+      }
     },
     {
-      "type": "remembered",
-      "key": "aubrune.verrou.v8",
-      "equals": true
+      "type": "any",
+      "conditions": [
+        { "type": "not", "condition": { "type": "harvested", "objects": ["jardin-planche-1"] } },
+        { "type": "item_owned", "items": ["violette"], "count": 3 }
+      ]
     }
   ],
   "ask": [
@@ -31,5 +39,5 @@
     ],
     "bond": 6
   },
-  "pourquoi": "Marthe sonne et compte tout. Les violettes viennent de la planche du cantonnier (trois par cueillette au printemps), d'où la grille du tunnel ouverte. Personne ne les achète: la récompense est en objets."
+  "pourquoi": "Marthe compte tout. Une cueillette de la planche suffit. Invendables: récompense en objets."
 }
