@@ -143,6 +143,8 @@ export class Story {
   private visitors: readonly P[] = BOTH;
   /** Une suite facultative à avancer quand l'histoire attend le lit (`null`: rien). */
   spare: (() => void) | null = null;
+  /** Gagne au moins ces centimes de plus par de vrais gestes. */
+  fillPurse: ((cents: number) => void) | null = null;
   /** Temps sans rien à faire avant l'heure du lit, en minutes de jeu. */
   readonly gaps: { readonly day: number; readonly from: string; readonly minutes: number }[] = [];
   /** Le tour de potager du matin, arrosoir en main (`null`: ce duo n'arrose jamais). */
@@ -1960,7 +1962,12 @@ export class Story {
         reasons.push(`${step.id}: remis à demain 6 jours de suite sans y arriver: ${waited}`);
       const tries = (failures.get(step.id) ?? 0) + 1;
       failures.set(step.id, tries);
-      if (tries === 1) continue;
+      if (tries === 1) {
+        // Bourses vides: un joueur retourne travailler avant de renoncer (bûches, poissons, pierres).
+        const missing = reasons.map(missingMoney).find((cents) => cents !== null) ?? null;
+        if (missing !== null) this.fillPurse?.(missing);
+        continue;
+      }
       this.force(
         quest,
         step,
