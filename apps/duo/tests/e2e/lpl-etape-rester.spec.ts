@@ -6,10 +6,24 @@ import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
-import { APP_DIR, SCREENSHOTS, closeDuo, gamePage, launchDuo, seedProfile, tempDataDir } from './duo';
+import {
+  APP_DIR,
+  SCREENSHOTS,
+  closeDuo,
+  gamePage,
+  launchDuo,
+  seedProfile,
+  tempDataDir,
+} from './duo';
 
 const GAME = path.resolve(APP_DIR, '..', '..', 'games', 'la-petite-ligne');
-const REFERENCE = path.join(GAME, 'tests', 'donnees', 'sauvegardes', 'format-4-fin-de-la-demo.json');
+const REFERENCE = path.join(
+  GAME,
+  'tests',
+  'donnees',
+  'sauvegardes',
+  'format-4-fin-de-la-demo.json',
+);
 
 /** Écrit la sauvegarde de référence dans l'emplacement 1 de l'hôte, comme la plateforme l'écrit. */
 async function seedSave(dataDir: string): Promise<void> {
@@ -46,9 +60,12 @@ async function seedSave(dataDir: string): Promise<void> {
 
 /** Clic dans la page du jeu sans attendre de navigation (rendu logiciel: une image par seconde). */
 async function clickIn(page: Page, selector: string): Promise<void> {
-  await page.locator(selector).first().evaluate((node) => {
-    (node as HTMLElement).click();
-  });
+  await page
+    .locator(selector)
+    .first()
+    .evaluate((node) => {
+      (node as HTMLElement).click();
+    });
 }
 
 test('jour 15 fini: écran d’étape chez les deux, « Rester » des deux côtés, la journée reprend', async () => {
@@ -62,6 +79,11 @@ test('jour 15 fini: écran d’étape chez les deux, « Rester » des deux côt�
   const camille = await launchDuo({ dataDir: camilleDir, port: 41430, peerPort: 41435, gameQuery });
   const sacha = await launchDuo({ dataDir: sachaDir, port: 41435, peerPort: 41430, gameQuery });
   try {
+    // Une sauvegarde sans partenaire connu: les deux joueurs comparent d'abord leur code.
+    for (const { platform } of [camille, sacha]) {
+      await expect(platform.getByTestId('rattachement-code')).toBeVisible({ timeout: 15_000 });
+      await platform.getByTestId('rattachement-meme').click();
+    }
     await expect(camille.platform.getByTestId('presence-barre')).toContainText('Sacha est là', {
       timeout: 15_000,
     });
@@ -90,9 +112,13 @@ test('jour 15 fini: écran d’étape chez les deux, « Rester » des deux côt�
 
     // Un seul choix: rien ne se passe, l'autre voit « Veut rester ».
     await clickIn(gameCamille, `${stage} [data-choice="stay"]`);
-    await expect(gameCamille.locator(`${stage} [data-choice="stay"]`)).toHaveAttribute('aria-pressed', 'true', {
-      timeout: 20_000,
-    });
+    await expect(gameCamille.locator(`${stage} [data-choice="stay"]`)).toHaveAttribute(
+      'aria-pressed',
+      'true',
+      {
+        timeout: 20_000,
+      },
+    );
     await expect(gameSacha.locator(stage)).toContainText('Veut rester', { timeout: 20_000 });
     await expect(gameSacha.locator(stage)).toBeVisible();
     await gameSacha.screenshot({ path: path.join(SCREENSHOTS, 'lpl-etape-invitee-un-choix.png') });
@@ -105,7 +131,9 @@ test('jour 15 fini: écran d’étape chez les deux, « Rester » des deux côt�
     }
     const clock = gameCamille.locator('.lpl-clock__time');
     const first = (await clock.textContent()) ?? '';
-    await expect.poll(async () => (await clock.textContent()) ?? '', { timeout: 60_000 }).not.toBe(first);
+    await expect
+      .poll(async () => (await clock.textContent()) ?? '', { timeout: 60_000 })
+      .not.toBe(first);
     await expect(gameSacha.locator('.lpl-clock__time')).not.toHaveText('', { timeout: 10_000 });
     await gameCamille.screenshot({ path: path.join(SCREENSHOTS, 'lpl-etape-reprise-hote.png') });
     await gameSacha.screenshot({ path: path.join(SCREENSHOTS, 'lpl-etape-reprise-invitee.png') });
