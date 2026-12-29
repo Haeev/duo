@@ -857,6 +857,9 @@ test('HI03, HI05, HI08, HQ04: « Plus tard », l’attente, un Duo ancien et les
   await expect(waiting.getByTestId('rattachement-accord')).toContainText(
     'Tu peux fermer cette fenêtre',
   );
+  await expect(waiting.getByTestId('rattachement-accord')).toContainText(
+    'vous comparerez un nouveau code',
+  );
   await expect(waiting.getByTestId('rattachement-plus-tard')).toHaveText('Fermer');
   await shot(waiting, '60-accord-donne');
   await waiting.close();
