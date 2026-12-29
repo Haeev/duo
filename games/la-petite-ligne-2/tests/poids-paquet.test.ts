@@ -8,7 +8,7 @@
 import { readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
-import { missingSheets, readLots } from '../outils/lots-lieux';
+import { missingSheets, readLots, staleSheets } from '../outils/lots-lieux';
 
 const ROOT = path.join(import.meta.dirname, '..');
 const MO = 1024 * 1024;
@@ -221,6 +221,11 @@ describe('poids du paquet', () => {
       if (missing.length > 0)
         process.stdout.write(
           `lieu incomplet: ${place}, fiches sous-comptées (${String(missing.length)} absentes, dont ${missing.slice(0, 3).join(', ')})\n`,
+        );
+      const stale = staleSheets(ROOT, place);
+      if (stale.length > 0)
+        process.stdout.write(
+          `lieu périmé: ${place}, ${String(stale.length)} fiches montées ne sont plus celles de leur source, dont ${stale.slice(0, 3).join(', ')}\n`,
         );
     }
   });

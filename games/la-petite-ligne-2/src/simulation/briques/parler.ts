@@ -22,7 +22,8 @@ export const talkBehaviour: EntityBehaviour = {
   refuse(look, player, id) {
     const state = look.world.places[look.world.common.place];
     if (state?.villagers[id] === undefined) return 'gone';
-    if (isLeaving(state.villagers[id])) return 'nothing-to-say';
+    // Il s'en va: la touche lui fait redire son congé (`startTalk`).
+    if (isLeaving(state.villagers[id])) return null;
     return openingDialogue(look, id, player) === null ? 'nothing-to-say' : null;
   },
   use(sim, player, id) {

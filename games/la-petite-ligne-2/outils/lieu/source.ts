@@ -35,19 +35,6 @@ export function dossierLieu(lieu: string, paquet: string = PAQUET): string {
   return path.join(paquet, 'donnees', 'lieux', lieu);
 }
 
-/** Un lieu qui a ses lots (ADR 0029): ses fiches ont leur propre budget, on ne lui livre que ce que le jeu lit. */
-export function aSesLots(lieu: string, paquet: string = PAQUET): boolean {
-  return existsSync(path.join(paquet, 'donnees-src', 'lieux', lieu, 'lot.json'));
-}
-
-/**
- * Plan et carte ENTIERS d'un lieu à lots, pour le studio (l'Atelier, `pnpm pourquoi`): état local
- * que `pnpm lieu` réécrit, ni livré ni versionné.
- */
-export function dossierEntier(lieu: string, paquet: string = PAQUET): string {
-  return path.join(paquet, '.atelier', 'lieux', lieu);
-}
-
 function lireJson(file: string, chemin: string): unknown {
   if (!existsSync(file)) throw new ErreurPlan([`${chemin}: fichier absent`]);
   try {

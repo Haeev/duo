@@ -46,7 +46,7 @@ Départ (`leaves`, `depart.ts`). Règle: un congé « train » exige une rame à
 - Rame à quai: il prend congé (`life.farewell`, sinon une phrase commune; `talk_ended` avec `farewell: 'train'`) et y monte.
 - Pas de rame ce jour-là (un soir de fête): il s'en va à pied vers `life.leavesOnFoot.at` (un bâtiment ou un point), avec sa phrase `says` (`farewell: 'foot'`). De même si la rame repart pendant qu'il marche vers elle.
 - Il ne s'efface sur place que si l'heure a sauté (nuit dormie, partie rechargée) ou si aucun joueur n'est près.
-- Pendant qu'il s'en va, on ne lui parle plus et il ne reçoit plus rien (`isLeaving`); un guichet qu'il tient ferme dès l'appel.
+- Pendant qu'il s'en va, on ne lui parle plus et il ne reçoit plus rien (`isLeaving`); la touche lui fait redire son congé, que lisent aussi les joueurs à moins de `farewellRadius` quand il est appelé (ni en conversation avec un autre, ni par-dessus un écran); un guichet qu'il tient ferme dès l'appel.
 - Partie rouverte: qui était là y reste jusqu'à son départ, même si sa rame est repartie. Tests: `tests/habitants-conge.test.ts`, `tests/habitants-reouverture.test.ts`.
 
 ## Pour le rendu (lecture seule, chez l'hôte et l'invité)

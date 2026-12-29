@@ -92,6 +92,8 @@ export interface RelayStats {
   readonly appReceived: number;
   readonly partner: 'connected' | 'unstable' | 'lost' | 'absent';
 }
+/** Ce qu'il reste de lisible d'une tête de sauvegarde refusée: de quel jeu elle est. */
+const RejectedHeadSchema = v.object({ k: v.literal('head'), game: v.string() });
 const IntentMessageSchema = v.object({ intent: GuestIntentSchema });
 
 export interface NetworkLiaisonOptions {
@@ -541,6 +543,11 @@ export class NetworkLiaison implements Liaison {
       const parsed = v.safeParse(DuoDataMessageSchema, body.save);
       if (!parsed.success) {
         this.options.journal.write('warn', 'reseau', 'sauvegarde-invalide');
+        const head = v.safeParse(RejectedHeadSchema, body.save);
+        // La partie d'en face existe, et rien ne dit ce qu'elle vaut: comme si elle n'avait pas pu se
+        // lire là-bas. La taire laisserait croire que les deux ordinateurs sont d'accord.
+        if (head.success)
+          this.emit({ type: 'save', message: { k: 'unread', game: head.output.game } });
         return;
       }
       this.emit({ type: 'save', message: parsed.output });

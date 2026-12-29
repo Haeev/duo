@@ -1,7 +1,7 @@
 // Salon (E08), hôte et invité: les deux joueurs, le jeu, la sauvegarde, le départ
 // quand c'est dit des deux côtés, puis le compte à rebours (UX section 2).
 import type { JSX } from 'preact';
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import type { AppState, Profile, SalonNews, SalonView } from '../../shared/state';
 import { send } from '../bridge';
 import { durationRange, fr, t } from '../textes';
@@ -150,6 +150,26 @@ export function Salon({
     if (document.activeElement === document.body) main.current?.focus();
   }, [noteKind, accepted, saveWindow, salon.saveSyncing]);
 
+  // Départ libre malgré un choix à lire: un « Entrée » donné par habitude ne doit pas le sauter.
+  // Le focus va au choix, qui ne répond pas à Entrée; « C'est parti » reste à une touche de là.
+  const choice = useRef<HTMLDivElement>(null);
+  const shown = useRef<string | null>(null);
+  const optional =
+    host &&
+    seconds === null &&
+    !salon.selfReady &&
+    salon.saveNote?.kind === 'found' &&
+    salon.saveNote.doubt === 'date'
+      ? salon.saveNote.id
+      : null;
+  useEffect(() => {
+    const at = document.activeElement;
+    // Une fois par choix: après « Pas encore », le focus reste où le joueur l'a laissé.
+    if (optional === null || shown.current === optional) return;
+    shown.current = optional;
+    if (at === main.current || at === document.body) choice.current?.focus();
+  }, [optional]);
+
   const leave = (): void => {
     if (host) void send('salon:close', null);
     else void send('salon:leave', null);
@@ -272,6 +292,7 @@ export function Salon({
               salon={salon}
               selfName={profile.pseudo}
               hostName={host ? profile.pseudo : peerName}
+              choice={choice}
               peerName={peerName}
               onAskNew={() => {
                 setSaveDialog('new');

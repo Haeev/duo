@@ -859,6 +859,119 @@ describe('écrans à la demande: lot perdu', () => {
     expect(guest.ui.capturing()).toBe(false);
   });
 
+  /** Une machine dont l'écran est là, et les touches qu'elle tient. */
+  function alone(): { m: Machine; table: SkittlesTable; down: Set<string> } {
+    installDom();
+    const sim = newSim(gameContent());
+    const table = createSkittlesTable(sim.content, () => 0);
+    const down = new Set<string>();
+    const m = machine(sim, 0, screenLot, new Keys(), {
+      table,
+      input: {
+        isDown: (action) => down.has(action),
+        keysOf: () => [],
+        pointer: { x: 0, y: 0, left: false },
+      },
+    });
+    m.frames(2);
+    return { m, table, down };
+  }
+  const consigne = (m: Machine): string =>
+    m.root.querySelector('.lpl-quilles-consigne')?.textContent ?? '';
+  const PAUSED = { type: 'session_paused', reason: 'link' } as unknown as GameEvent;
+
+  it('EU01: une pause pendant le dosage ne lance rien à la reprise, et l’autre ne voit plus la jauge', () => {
+    const { m, table, down } = alone();
+    m.emit(started([0, 1]));
+    m.frames(3);
+    down.add('act');
+    m.frames(12);
+    expect(table.gauge(), 'il dose').not.toBeNull();
+    const aims = (): Intent[] => intents(m, 'skittles_aim');
+    expect(aims().at(-1)).not.toMatchObject({ gauge: null });
+    m.emit(PAUSED);
+    // Le SDK relâche tout à la pause.
+    down.clear();
+    m.frames(5);
+    expect(intents(m, 'skittles_throw')).toEqual([]);
+    expect(aims().at(-1), 'jauge retombée chez le guetteur').toMatchObject({ gauge: null });
+    down.add('act');
+    m.frames(6);
+    down.clear();
+    m.frames(2);
+    expect(intents(m, 'skittles_throw'), 'une vraie boule part').toHaveLength(1);
+  });
+
+  it('EU03: le guetteur sorti emporte son annonce', () => {
+    const { m, table } = alone();
+    m.emit(started([0, 1]));
+    m.emit({ type: 'skittles_announced', player: 1, pin: '3' } as unknown as GameEvent);
+    expect(table.announced()).toBeGreaterThanOrEqual(0);
+    m.emit({ type: 'skittles_left', game: 'quilles-de-la-halte', player: 1 } as never);
+    expect(table.announced()).toBe(-1);
+  });
+
+  it('EU04: sorti pendant la dernière boule, l’autre ne lit pas qu’il finit les boules', () => {
+    const { m, table } = alone();
+    const left = { type: 'skittles_left', game: 'quilles-de-la-halte', player: 1 } as never;
+    const rolled = (ball: number): GameEvent =>
+      ({
+        ...{ type: 'skittles_rolled', game: 'quilles-de-la-halte', ball, player: ball % 2 },
+        ...{ announced: null, aimTenths: 0, spin: 0, forceMilli: 700, fallenMask: 1, points: 1 },
+        ...{ total: ball + 1, special: [] },
+      }) as unknown as GameEvent;
+    m.emit(started([0, 1]), rolled(0), left);
+    m.frames();
+    expect(consigne(m)).toContain('tu finis les boules');
+    m.emit(started([0, 1]));
+    const balls = table.game?.balls ?? 0;
+    for (let ball = 0; ball < balls; ball++) m.emit(rolled(ball));
+    m.emit(left);
+    m.frames();
+    expect(consigne(m)).toContain('a quitté la partie');
+    expect(consigne(m)).not.toContain('tu finis');
+  });
+
+  it('EU05: le tronc vide se lit d’abord, la consigne du rôle ensuite', () => {
+    const { m } = alone();
+    m.emit({ ...started([0, 1]), honor: true } as unknown as GameEvent);
+    m.frames(3);
+    expect(consigne(m)).toContain('Le tronc sonne creux');
+    m.frames(220);
+    expect(consigne(m)).not.toContain('sonne creux');
+    expect(consigne(m)).not.toBe('');
+    expect(m.shows('.lpl-quilles-consigne')).toBe(true);
+  });
+
+  it('EU06: renoncer juste quand l’écran arrive: un avis, et pas de carte de fin plus loin', async () => {
+    const held = heldLot();
+    const duo = skittlesDuo([screenLot, held.lot]);
+    const guest = duo.screens[1];
+    duo.turns(2);
+    duo.start();
+    duo.play(0, THROW);
+    duo.turns(12);
+    // Il renonce; l'écran arrive avant que l'hôte n'ait répondu.
+    guest.key('Backspace');
+    const quit = guest.sent.splice(0);
+    await held.arrive();
+    guest.frames(2);
+    guest.sent.splice(0);
+    duo.play(1, ...quit);
+    duo.turns(2);
+    expect(matchOf(duo.sim.world)?.present).toEqual([true, false]);
+    expect(guest.notice()).toBe(SAYS.leftStaked);
+    duo.tell([FINISHED]);
+    duo.turns(3);
+    expect(guest.ui.capturing()).toBe(false);
+    expect(duo.tables[1].holdsCamera(1)).toBe(false);
+    expect(guest.notice()).toContain('1,50');
+    // La partie suivante, elle, a sa carte.
+    duo.tell([started([0, 1]), FINISHED]);
+    duo.turns(2);
+    expect(guest.ui.capturing()).toBe(true);
+  });
+
   it('ES05, ES06: à l’arrivée de l’écran, Retour quitte tout de suite, et nul ne s’attend soi-même', async () => {
     const held = heldLot();
     const down = new Set<string>();

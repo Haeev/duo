@@ -146,10 +146,9 @@ export const STREET_BRICKS: BrickRegistry = {
   },
   wait: {
     verb: 'Attendre',
-    refuse(_look, player, target) {
-      return target.states.wait?.[player] !== null && target.states.wait?.[player] !== undefined
-        ? 'already-waiting'
-        : null;
+    refuse(look, player, target) {
+      if ((target.states.wait?.[player] ?? null) !== null) return 'already-waiting';
+      return (tram.now()?.shelterAsleep(look, target.id) ?? null) === null ? null : 'tram-asleep';
     },
     use(sim, player, target) {
       // L'abri d'un arrêt suit l'horaire de sa ligne; ailleurs, celui de la fiche du meuble.

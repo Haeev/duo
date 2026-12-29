@@ -1,7 +1,7 @@
 // Sauvegarde dans le salon (E08): partie à continuer ou partie neuve (confirmée, M-33), état de
 // la copie chez l'autre joueur (ADR 0030), ce que Duo a trouvé d'anormal (M-20, M-21, M-34), et
 // les copies de secours que l'hôte peut reprendre.
-import type { JSX } from 'preact';
+import type { JSX, Ref } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type {
   SaveChoiceView,
@@ -50,7 +50,12 @@ function foundText(
   role: SalonView['role'],
   peerName: string,
 ): string {
-  const texts = note.doubt === undefined ? t.sauvegardes.retrouvee : t.sauvegardes.retrouveeDoute;
+  const texts =
+    note.doubt === undefined
+      ? t.sauvegardes.retrouvee
+      : note.doubt === 'clock'
+        ? t.sauvegardes.retrouveeHorloge
+        : t.sauvegardes.retrouveeDoute;
   const [found, current] = [named(note.label, note.writtenAt), named(note.current, note.currentAt)];
   if (role === 'host')
     return note.where === 'here'
@@ -65,8 +70,8 @@ function foundText(
 
 /** Rien n'attend le choix de l'hôte: ce que lancer sans choisir fera, « Nouvelle partie » comprise. */
 function freeText(salon: SalonView): string {
-  if (salon.role !== 'host' || salon.saveNote?.kind !== 'found' || salon.saveNote.doubt !== 'date')
-    return '';
+  const note = salon.saveNote;
+  if (note?.kind !== 'found' || note.doubt !== 'date' || note.left) return '';
   const texts = t.sauvegardes.retrouveeDoute;
   return ` ${salon.saveChoice === 'new' ? texts.libreNeuve : texts.libre}`;
 }
@@ -193,7 +198,7 @@ function MissingActions({
   const note = salon.saveNote;
   const absent = note?.kind === 'conflict' && note.absent === true;
   // « Jouer sans elle » est dit, et une retrouvée d'ici attend le choix: on peut encore y renoncer.
-  const missing = note?.kind === 'found' ? note.missing : undefined;
+  const missing = note?.kind === 'found' ? note.missing?.cause : undefined;
   if (
     note?.kind !== 'unreceived' &&
     note?.kind !== 'undelivered' &&
@@ -260,12 +265,16 @@ function AlsoWithout({
   peerName: string;
   onAskOlder: () => void;
 }): JSX.Element | null {
-  if (salon.saveNote?.kind !== 'found' || salon.saveNote.missing === undefined) return null;
+  const missing = salon.saveNote?.kind === 'found' ? salon.saveNote.missing : undefined;
+  if (missing === undefined) return null;
   const texts = t.sauvegardes.pasRecue;
+  const label = missing.label === '' ? '' : named(missing.label, missing.writtenAt);
   return (
     <>
       <p class="petit texte-second" data-testid="sauvegarde-aussi-sans">
-        {salon.role === 'host' ? texts.aussiSans(peerName) : texts.aussiSansInvite(peerName)}
+        {salon.role === 'host'
+          ? texts.aussiSans(peerName, label, missing.other)
+          : texts.aussiSansInvite(peerName, label)}
       </p>
       <MissingActions salon={salon} onAskOlder={onAskOlder} />
     </>
@@ -401,17 +410,19 @@ function ChoiceRow({
   onChoose,
   waiting,
   testId = 'choix-continuer',
+  dated = t.sauvegardes.choix.derniere,
 }: {
   save: SaveChoiceView;
   where: string;
   onChoose: (() => void) | null;
   waiting: boolean;
   testId?: string;
+  dated?: (at: string) => string;
 }): JSX.Element {
   const texts = t.sauvegardes.choix;
   const details = [
     where,
-    save.writtenAt === null ? t.sauvegardes.sansDate : texts.derniere(when(save.writtenAt)),
+    save.writtenAt === null ? t.sauvegardes.sansDate : dated(when(save.writtenAt)),
     ...(save.durationMs === null ? [] : [texts.seance(playedMinutes(save.durationMs))]),
     ...(save.progress === null ? [] : [t.salon.historique.avancement(percent(save.progress))]),
   ];
@@ -505,7 +516,17 @@ function FoundList({
 }): JSX.Element {
   const { progress, waiting, run } = useSlowGesture(salon);
   const texts = t.sauvegardes;
-  const where = note.where === 'here' ? texts.choix.ici(selfName) : texts.choix.enFace(peerName);
+  const place = note.where === 'here' ? texts.choix.ici(selfName) : texts.choix.enFace(peerName);
+  const where =
+    note.doubt === 'clock'
+      ? `${texts.retrouveeHorloge.ligne}, ${place}`
+      : note.latest === true
+        ? `${texts.retrouvee.plusRecente}, ${place}`
+        : note.where === 'here'
+          ? texts.retrouvee.sansRangIci(selfName)
+          : texts.retrouvee.sansRang(peerName);
+  // « Dernière » serait de trop: une autre, ailleurs, l'est peut-être.
+  const dated = note.latest === true ? texts.choix.derniere : texts.choix.enregistree;
   return (
     <>
       <GestureLine
@@ -521,7 +542,8 @@ function FoundList({
             progress: note.progress,
             durationMs: null,
           }}
-          where={`${note.doubt === undefined ? texts.retrouvee.plusRecente : texts.retrouveeDoute.ligne}, ${where}`}
+          where={where}
+          dated={dated}
           testId="sauvegarde-retrouvee"
           waiting={waiting}
           onChoose={
@@ -540,6 +562,7 @@ function FoundList({
             durationMs: null,
           }}
           where={texts.retrouvee.proposee}
+          dated={dated}
           testId="sauvegarde-garder"
           waiting={waiting}
           onChoose={() => {
@@ -565,6 +588,7 @@ export function SaveBlock({
   onAskNew,
   onOpenCopies,
   onAskOlder,
+  choice,
 }: {
   salon: SalonView;
   selfName: string;
@@ -573,6 +597,8 @@ export function SaveBlock({
   onAskNew: () => void;
   onOpenCopies: () => void;
   onAskOlder: () => void;
+  /** Choix à lire avant de partir: le salon peut y amener le focus. */
+  choice: Ref<HTMLDivElement>;
 }): JSX.Element {
   const game = salon.game;
   if (game.saves === null) {
@@ -627,7 +653,14 @@ export function SaveBlock({
     ) : null;
   if (salon.saveNote?.kind === 'found' && salon.role === 'host')
     return (
-      <div class="choix-sauvegarde">
+      <div
+        class="choix-sauvegarde"
+        role="group"
+        aria-label={t.salon.sauvegarde}
+        tabIndex={-1}
+        ref={choice}
+        data-testid="sauvegarde-choix"
+      >
         {note}
         <FoundList salon={salon} note={salon.saveNote} selfName={selfName} peerName={peerName} />
         <AlsoWithout salon={salon} peerName={peerName} onAskOlder={onAskOlder} />
@@ -740,7 +773,8 @@ function copyDetails(copy: SaveCopyView): string {
   return [
     at,
     ...(copy.progress === null ? [] : [t.salon.historique.avancement(percent(copy.progress))]),
-    ...(copy.label === '' ? [] : [t.sauvegardes.raison[copy.ahead ? 'ahead' : copy.reason]]),
+    ...(copy.label === '' ? [t.sauvegardes.origineSansNom] : []),
+    t.sauvegardes.raison[copy.ahead ? 'ahead' : copy.reason],
     ...(copy.elsewhere ? [t.sauvegardes.fenetreCopies.ailleurs] : []),
     ...(copy.held ? [t.sauvegardes.tenue] : []),
   ].join(' · ');

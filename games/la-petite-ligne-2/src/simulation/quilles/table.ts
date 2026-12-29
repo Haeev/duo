@@ -210,6 +210,8 @@ export function createSkittlesTable(
         present[event.player] = false;
         // Sorti, on n'attend plus son écran: l'autre doit pouvoir lancer.
         awaited[event.player] = false;
+        // Comme chez l'hôte: son annonce part avec lui.
+        announced = -1;
       } else if (event.type === 'skittles_ended') {
         invite = null;
         ended = event;

@@ -12,6 +12,8 @@ import type { DecorManifest } from '../lieu/decors-manifeste';
 import type { ModelSource } from '../lieu/lieu';
 import type { Vec3 } from '../occultation';
 import { borrowedTools } from './outils';
+import { type RideCast, seatsOf } from './equipage';
+import { letterShape } from './girouette';
 import type { Shape } from './voyage-formes';
 import type { RideSettings } from './voyage-reglages';
 import type {
@@ -45,6 +47,7 @@ export { SCENERY } from '../../donnees/schemas/tramway';
 export type { RideFrame, RideMoment, Scenery } from './voyage-sequence';
 
 const {
+  BoxGeometry,
   BufferAttribute,
   BufferGeometry,
   Color,
@@ -60,6 +63,7 @@ const {
   Mesh,
   Quaternion,
   RENDER_SETTINGS,
+  SHELTER_LAYER,
   Vector3,
   Vector4,
 } = borrowedTools();
@@ -96,6 +100,9 @@ interface Car {
     readonly slide: number;
   }[];
   opacity: number;
+  /** Plancher, banquette et voyageurs, refaits quand ils changent. */
+  readonly inside: Mesh;
+  readonly length: number;
 }
 
 interface Walker {
@@ -127,6 +134,39 @@ export function geometryOf(shape: Shape): BufferGeometry {
   return geometry;
 }
 
+/** Un toit que seule la carte d'abri voit (`encre/abri.ts`): rien ne tombe dessous. */
+export function shelterRoof(length: number, depth: number): Mesh {
+  const roof = new Mesh(new BoxGeometry(length, 0.1, depth));
+  roof.layers.set(SHELTER_LAYER);
+  return roof;
+}
+
+/**
+ * La girouette d'un modèle livré: la lettre de la ligne si le modèle la porte, sinon écrite en
+ * traits à la même place, aux teintes des siennes. `null`: ce modèle n'a pas de girouette.
+ */
+export function writtenSign(body: Object3D, letter: string): Mesh | null {
+  let model: Mesh | null = null;
+  const place = body.getObjectByName('girouette-a');
+  place?.traverse((child) => {
+    if (isMesh(child)) model ??= child;
+  });
+  const like = model as Mesh | null;
+  if (place?.parent === null || place === undefined || like === null) return null;
+  const first = (name: string, fallback: number[]): number[] => {
+    const attribute = like.geometry.getAttribute(name) as THREE.BufferAttribute | undefined;
+    if (attribute === undefined) return fallback;
+    return Array.from({ length: attribute.itemSize }, (_, i) => attribute.getComponent(0, i));
+  };
+  const [r = 1, g = 1, b = 1] = first('color', [1, 1, 1]);
+  const [x = 0, y = 0, z = 0, w = 0] = first('aInk', [0, 0, 0, 0]);
+  const shape = letterShape(letter, [r, g, b], [x, y, z, w]);
+  if (shape === null) return null;
+  const sign = new Mesh(geometryOf(shape), like.material);
+  place.parent.add(sign);
+  return sign;
+}
+
 function sameScenery(a: readonly Scenery[], b: readonly Scenery[]): boolean {
   if (a === b) return true;
   if (a.length !== b.length) return false;
@@ -146,6 +186,11 @@ function jointBetween(a: RideChunk, b: RideChunk): 'portal' | 'pier' | null {
 export class RideScene {
   readonly root = new Group();
   readonly lamps: Lamp[] = [];
+  /** Ce qui abrite de la pluie et de la neige: le toit de chaque caisse, la roche du tunnel. */
+  readonly shelter = new Group();
+  /** Monte quand un toit a bougé: la carte d'abri se redessine. */
+  shelterRevision = 0;
+  private readonly rocks: Mesh[] = [];
   private readonly settings: RideSettings;
   private readonly owned: BufferGeometry[] = [];
   private readonly models: Readonly<Record<Scenery, readonly BufferGeometry[]>>;
@@ -167,6 +212,8 @@ export class RideScene {
   private readonly frame: RideFrame;
   private readonly motion: RideMotion = { distance: 0, speed: 0 };
   private readonly signs: { readonly node: Object3D; readonly letter: string }[] = [];
+  private readonly bodies: Object3D[] = [];
+  private cast = '';
   private plan: RidePlan | null = null;
   private leg = '';
   private legSeed = 0;
@@ -230,6 +277,14 @@ export class RideScene {
     this.root.add(this.tower);
 
     this.buildTram(decor, inked, models, consist, manifest);
+    for (let i = 0; i < s.chunk.slots; i += 1) {
+      // Bien au-dessus de la vue: sous la colline, rien ne tombe, ni devant la coupe ni dedans.
+      const rock = shelterRoof(s.chunk.length, 80);
+      rock.position.y = 30;
+      rock.visible = false;
+      this.rocks.push(rock);
+      this.shelter.add(rock);
+    }
     this.showLine('A');
     this.buildCrowd(decor);
     clearBench();
@@ -278,6 +333,9 @@ export class RideScene {
     this.root.add(this.tram);
     const door = this.own(decor.door());
     let head = t.head;
+    // Tant que le moment ne dit pas qui est là (`cast`): du monde ordinaire.
+    const seats = seatsOf('essai', 0, consist.length, 'calm');
+    const uniform = s.riders.uniforms[0];
     consist.forEach((vehicle, i) => {
       const length = vehicle.front + vehicle.back;
       const center = head - vehicle.front;
@@ -291,7 +349,7 @@ export class RideScene {
       root.add(skin);
       // Plancher, banquette et barres: ils restent pleins quand la coque s'efface.
       const inside = this.mesh(
-        this.own(decor.carInterior(length, s.riders[Math.min(i, s.riders.length - 1)] ?? [])),
+        this.own(decor.carInterior(length, seats[i] ?? [], i === 0 ? uniform : null)),
         true,
       );
       inside.position.x = middle;
@@ -308,6 +366,7 @@ export class RideScene {
         holder.position.y = -t.floor;
         holder.add(body);
         skin.add(holder);
+        this.bodies.push(body);
         body.traverse((node) => {
           const moving = t.moving[node.name];
           if (moving !== undefined)
@@ -367,7 +426,12 @@ export class RideScene {
         light: at === undefined ? [middle, car.y, 0] : [at[2], at[1] - t.floor, -at[0]],
         doors,
         opacity: 1,
+        inside,
+        length,
       });
+      const roof = shelterRoof(length, t.roofWidth);
+      roof.position.set(center + middle, t.roof - t.floor, 0);
+      this.shelter.add(roof);
     });
   }
 
@@ -403,6 +467,13 @@ export class RideScene {
   /** Girouette de la rame: la lettre de la ligne, `A` tant qu'on n'a rien dit. */
   showLine(letter: string): void {
     for (const sign of this.signs) sign.node.visible = sign.letter === letter;
+    if (this.signs.some((sign) => sign.letter === letter)) return;
+    for (const body of this.bodies) {
+      const sign = writtenSign(body, letter);
+      if (sign === null) continue;
+      this.owned.push(sign.geometry);
+      this.signs.push({ node: sign, letter });
+    }
   }
 
   /** Place toute la scène pour cet instant; `minutes`: heure du jeu (0 à 1440, fraction comprise). */
@@ -426,6 +497,7 @@ export class RideScene {
       this.midShare = layerShare(plan.distance, s.mid.period, s.mid.share);
       this.farShare = layerShare(plan.distance, s.far.period, s.far.share);
     }
+    if (moment.cast !== undefined && moment.cast.key !== this.cast) this.seat(moment.cast);
     const { distance } = rideMotion(moment.progress, moment.seconds, this.motion, s);
     const width = viewWidth(plan, distance, s);
     this.placeCity(plan, distance);
@@ -448,12 +520,27 @@ export class RideScene {
     return this.frame;
   }
 
+  /** De nouveaux voyageurs à bord: seule la géométrie de l'intérieur change. */
+  private seat(cast: RideCast): void {
+    this.cast = cast.key;
+    const decor = new RideDecor(this.settings);
+    this.cars.forEach((car, i) => {
+      const old = car.inside.geometry;
+      const driver = i === 0 ? cast.driver : null;
+      car.inside.geometry = this.own(decor.carInterior(car.length, cast.cars[i] ?? [], driver));
+      this.owned.splice(this.owned.indexOf(old), 1);
+      old.dispose();
+    });
+    clearBench();
+  }
+
   private placeCity(plan: RidePlan, distance: number): void {
     const s = this.settings;
     const size = s.chunk.length;
     // Le premier morceau tenu est celui dont le bord droit entre dans la vue la plus large.
     const first = Math.round(distance / size - (s.chunk.slots - 1) / 2);
     let joint = 0;
+    let rock = 0;
     for (let i = 0; i < s.chunk.slots; i += 1) {
       const index = first + i;
       const chunk = chunkAt(plan, index);
@@ -472,6 +559,13 @@ export class RideScene {
         mesh.position.x = x;
         mesh.userData[INK_INNER] = chunk.scenery === 'tunnel' ? ALWAYS_LIT : NO_INNER;
       }
+      const roof = chunk.scenery === 'tunnel' ? this.rocks[rock] : undefined;
+      if (roof !== undefined) {
+        roof.position.x = x;
+        roof.visible = true;
+        rock += 1;
+        this.shelterRevision += 1;
+      }
       if (lamp !== undefined) {
         lamp.x = x;
         const dark =
@@ -486,6 +580,11 @@ export class RideScene {
       mark.position.x = x + size / 2;
       mark.visible = true;
       joint += 1;
+    }
+    for (; rock < this.rocks.length; rock += 1) {
+      const roof = this.rocks[rock];
+      if (roof?.visible === true) this.shelterRevision += 1;
+      if (roof !== undefined) roof.visible = false;
     }
     for (; joint < this.joints.length; joint += 1) {
       const mark = this.joints[joint];
@@ -600,6 +699,10 @@ export class RideScene {
 
   dispose(): void {
     this.root.removeFromParent();
+    this.shelter.removeFromParent();
+    this.shelter.traverse((roof) => {
+      if (isMesh(roof)) roof.geometry.dispose();
+    });
     for (const car of this.cars) car.fadable.dispose();
     for (const mesh of this.crowd) mesh.dispose();
     // Les modèles livrés partagent leurs géométries avec leur source: elle les libère.

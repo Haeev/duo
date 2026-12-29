@@ -2,7 +2,7 @@
 import type { BoardLine } from '../../simulation/tramway/lecture';
 import { el } from '../dom';
 import { fill } from '../textes';
-import { bound, clock, TRAM_TEXTS } from './textes';
+import { bound, clock, price, TRAM_TEXTS } from './textes';
 
 const T = TRAM_TEXTS.board;
 
@@ -14,8 +14,19 @@ function capital(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-/** `trial`: dire où l'on descend pendant le tour d'essai (la rue; le carnet le dit arrêt par arrêt). */
-export function timetable(lines: readonly BoardLine[], trial = false): HTMLElement {
+/** Ce qu'il faut savoir avant de monter: en tête, jamais en petit. */
+function key(text: string): HTMLElement {
+  return el('p', { class: 'lpl-tram-key', text: bound(text) });
+}
+
+/** Le premier départ de la journée (minute du jour). */
+function firstOf({ bands }: BoardLine): number {
+  const [band] = bands;
+  return band === undefined ? 0 : band.from * 60 + (band.minutes[0] ?? 0);
+}
+
+/** `street`: dire le prix et où l'on descend (la rue; le carnet le dit arrêt par arrêt). */
+export function timetable(lines: readonly BoardLine[], street = false): HTMLElement {
   const notes = [...new Set(lines.flatMap((line) => line.notes))];
   return el('div', { class: 'lpl-tram-table' }, [
     ...lines.map((line) =>
@@ -24,21 +35,31 @@ export function timetable(lines: readonly BoardLine[], trial = false): HTMLEleme
           lineBadge(line.letter, line.color),
           capital(line.name),
           el('small', {
-            text: `${fill(T.towards, { arrets: line.towards.join(', ') })}${line.open ? '' : ` (${T.closedLine})`}`,
+            text: fill(T.towards, { arrets: line.towards.join(', ') }),
           }),
         ]),
-        // Une ligne réservée dit déjà qu'on n'y monte pas.
-        ...(trial && line.open && line.only !== null && line.only.length > 0
+        // Fermée, elle dit pourquoi, et c'est tout ce qu'il faut savoir.
+        ...(line.closed === null ? [] : [key(line.closed)]),
+        ...(street && line.open && line.only !== null && line.only.length > 0
+          ? [key(fill(T.only, { arrets: line.only.join(' », « ') }))]
+          : []),
+        ...(street && line.open && line.cents > 0
           ? [
               el('p', {
-                class: 'lpl-tram-note',
-                text: bound(fill(T.only, { arrets: line.only.join(' », « ') })),
+                class: 'lpl-tram-next',
+                text: bound(fill(line.ticket ? T.fare : T.fareAboard, { prix: price(line.cents) })),
               }),
             ]
           : []),
         el('p', { class: 'lpl-tram-next' }, [
-          `${T.next}: `,
-          el('b', { text: line.next.length === 0 ? T.none : line.next.map(clock).join(', ') }),
+          bound(line.next.length === 0 ? '' : `${T.next}: `),
+          el('b', {
+            text: bound(
+              line.next.length === 0
+                ? fill(T.none, { heure: clock(firstOf(line)) })
+                : line.next.map(clock).join(', '),
+            ),
+          }),
         ]),
         el(
           'dl',

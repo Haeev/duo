@@ -5,17 +5,29 @@ import {
   existsSync,
   mkdirSync,
   mkdtempSync,
+  readdirSync,
   readFileSync,
   rmSync,
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { getFileInfo } from 'prettier';
 import * as v from 'valibot';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { missingReasons, studioData } from '../outils/controle-pourquoi';
-import { enregistrer, fabriquerLieu } from '../outils/lieu/chaine';
-import { creerPlan, dossierGabarit } from '../outils/lieu/source';
+import { enregistrer, fabriquer, fabriquerLieu, livrer } from '../outils/lieu/chaine';
+import { entiersDuPaquet } from '../outils/lieu/entiers';
+import {
+  chargerContexte,
+  creerPlan,
+  dossierGabarit,
+  dossierPlan,
+  lirePlan,
+  PAQUET,
+} from '../outils/lieu/source';
+import { readLots } from '../outils/lots-lieux';
+import { piecesOf } from '../src/atelier/donnees';
 import { MapSchema } from '../src/donnees/schemas/lieu';
 import { parsePlan } from '../src/interface/carnet/plan';
 
@@ -99,4 +111,152 @@ describe('lieu à lots: le jeu ne reçoit que ce qu’il lit', () => {
     rmSync(path.join(paquet, LIVRE), { recursive: true });
     expect(studioData(paquet)['lieux/essai/carte.json']).toBeUndefined();
   });
+
+  const lot = (): void => {
+    writeFileSync(path.join(paquet, 'donnees-src/lieux/essai/lot.json'), '{}');
+  };
+  const MOBILIER = 'donnees-src/lieux/essai/plan/dehors/mobilier.json';
+  const reecrire = (): void => {
+    writeFileSync(
+      path.join(paquet, MOBILIER),
+      lire(MOBILIER).replace(BANC.pourquoi, 'banc du test, raison réécrite'),
+    );
+  };
+
+  it('EV02: --verifier voit une raison réécrite, que le fichier livré ne montre pas', async () => {
+    lot();
+    await poser();
+    reecrire();
+    const { changements, entiers, avis } = await fabriquerLieu('essai', { paquet, verifier: true });
+    expect(changements.every((c) => c.etat === 'inchangé')).toBe(true);
+    expect(entiers.filter((c) => c.etat === 'modifié').map((c) => c.chemin)).toEqual([
+      'plan.json',
+      'carte.json',
+      'empreinte.json',
+    ]);
+    expect(avis).toBeNull();
+    // Copie tronquée: vue aussi.
+    await fabriquerLieu('essai', { paquet });
+    writeFileSync(path.join(paquet, ENTIER, 'carte.json'), '{');
+    const tronquee = await fabriquerLieu('essai', { paquet, verifier: true });
+    expect(tronquee.entiers.find((c) => c.chemin === 'carte.json')?.etat).toBe('modifié');
+    // Copie absente (clone neuf): un avis qui dit quoi lancer, pas une faute.
+    rmSync(path.join(paquet, '.atelier'), { recursive: true });
+    const neuf = await fabriquerLieu('essai', { paquet, verifier: true });
+    expect(neuf.entiers).toEqual([]);
+    expect(neuf.avis).toContain('absente; lance « pnpm lieu essai »');
+  });
+
+  it('EV01, EV03: une copie périmée, tronquée ou absente n’est pas crue, et dit quoi lancer', async () => {
+    lot();
+    await poser();
+    const CARTE = 'lieux/essai/carte.json';
+    const frais = entiersDuPaquet(paquet);
+    expect(frais.manques).toEqual({});
+    expect(JSON.stringify(frais.fichiers[CARTE])).toContain(BANC.pourquoi);
+
+    const plan = lire(MOBILIER);
+    reecrire();
+    expect(entiersDuPaquet(paquet).fichiers).toEqual({});
+    expect(entiersDuPaquet(paquet).manques.essai).toMatch(/périmée; lance « pnpm lieu essai »/);
+    writeFileSync(path.join(paquet, MOBILIER), plan);
+    expect(entiersDuPaquet(paquet).manques).toEqual({});
+
+    writeFileSync(path.join(paquet, ENTIER, 'plan.json'), '{');
+    expect(entiersDuPaquet(paquet).manques.essai).toMatch(/périmée/);
+    rmSync(path.join(paquet, '.atelier'), { recursive: true });
+    expect(entiersDuPaquet(paquet).manques.essai).toMatch(/absente/);
+  });
+
+  it('EV01: lot.json retiré, la copie d’avant ne masque plus rien', async () => {
+    lot();
+    await poser();
+    rmSync(path.join(paquet, 'donnees-src/lieux/essai/lot.json'));
+    expect(entiersDuPaquet(paquet)).toEqual({ fichiers: {}, manques: {} });
+    const { fabrication } = await fabriquerLieu('essai', { paquet });
+    expect(lire(`${LIVRE}/carte.json`)).toBe(fabrication.fichiers.get('carte.json'));
+    expect(existsSync(path.join(paquet, ENTIER))).toBe(false);
+  });
+
+  it('EV05: rien ne reste à moitié écrit, et un plan écrit sans sa fabrication se voit', async () => {
+    lot();
+    await poser();
+    const restes = readdirSync(paquet, { recursive: true }).filter((f) =>
+      String(f).endsWith('.essai'),
+    );
+    expect(restes).toEqual([]);
+    // Coupure entre la source et la fabrication: la copie ne va plus avec le plan.
+    reecrire();
+    expect(entiersDuPaquet(paquet).manques.essai).toMatch(/périmée/);
+  });
+
+  it('EV08: les pièces livrées n’ont pas leurs « pourquoi », la copie les garde', () => {
+    lot();
+    const piece = {
+      ...{ id: 'salle', name: 'Salle', pourquoi: 'un abri' },
+      objects: [{ id: 'poele', pourquoi: 'au milieu, il chauffe tout' }],
+    };
+    const texte = `${JSON.stringify(piece, null, 1)}\n`;
+    livrer('essai', paquet, new Map([['interieurs/salle.json', texte]]), true);
+    expect(lire(`${LIVRE}/interieurs/salle.json`)).toBe(
+      '{"id":"salle","name":"Salle","objects":[{"id":"poele"}]}\n',
+    );
+    expect(lire(`${ENTIER}/interieurs/salle.json`)).toBe(texte);
+  });
 });
+
+describe('lieux à lots du paquet', () => {
+  it('EV06: « pnpm format » laisse les fichiers allégés tels que « pnpm lieu » les écrit', async () => {
+    const racine = path.join(PAQUET, '..', '..');
+    const ignorePath = path.join(racine, '.prettierignore');
+    const lots = readLots(PAQUET);
+    expect(lots.length).toBeGreaterThan(0);
+    for (const { place } of lots)
+      for (const nom of ['plan.json', 'carte.json', 'interieurs/salle.json']) {
+        const file = path.join(PAQUET, 'donnees', 'lieux', place, nom);
+        const { ignored } = await getFileInfo(file, { ignorePath });
+        expect(ignored, `${place}/${nom}: à ajouter à .prettierignore (ADR 0029, recette)`).toBe(
+          true,
+        );
+      }
+  });
+
+  it('EV07: l’Atelier lit les pièces nommées et les raisons dans la copie entière', async () => {
+    // Le chemin de l'Atelier (`fichiers-outils.ts`): le livré, recouvert par ce que rend la copie.
+    const ctx = chargerContexte('hautefonte');
+    const { fichiers } = await fabriquer(lirePlan(dossierPlan('hautefonte')), ctx);
+    const paquet = mkdtempSync(path.join(tmpdir(), 'duo-allege-ville-'));
+    try {
+      const source = path.join('donnees-src', 'lieux', 'hautefonte');
+      cpSync(path.join(PAQUET, source), path.join(paquet, source), { recursive: true });
+      livrer('hautefonte', paquet, fichiers, true);
+      const livre = readJsonFiles(path.join(paquet, 'donnees'));
+      const { fichiers: entiers, manques } = entiersDuPaquet(paquet);
+      expect(manques).toEqual({});
+      const space = {
+        ...{ place: 'hautefonte', interior: 'siege', origin: { x: 0, y: 0 } },
+        rect: { x: 0, y: 0, w: 1, h: 1 },
+      };
+      expect(piecesOf(livre, space), 'le livré seul ne les a pas').toEqual([]);
+      const vus = { ...livre, ...entiers };
+      expect(piecesOf(vus, space).map((p) => p.nom).length).toBeGreaterThan(2);
+      const carte = vus['lieux/hautefonte/carte.json'] as { objects: { pourquoi?: string }[] };
+      expect(carte.objects.length).toBeGreaterThan(100);
+      expect(carte.objects.every((o) => (o.pourquoi ?? '') !== '')).toBe(true);
+    } finally {
+      rmSync(paquet, { recursive: true, force: true });
+    }
+  });
+});
+
+/** Les JSON d'un dossier, par chemin relatif, comme les tables de données du jeu. */
+function readJsonFiles(dossier: string): Record<string, unknown> {
+  return Object.fromEntries(
+    readdirSync(dossier, { recursive: true, encoding: 'utf8' })
+      .filter((f) => f.endsWith('.json'))
+      .map((f) => [
+        f.split(path.sep).join('/'),
+        JSON.parse(readFileSync(path.join(dossier, f), 'utf8')) as unknown,
+      ]),
+  );
+}

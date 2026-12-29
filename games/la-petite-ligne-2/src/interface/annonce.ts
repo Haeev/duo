@@ -10,6 +10,7 @@ import type { Content } from '../donnees/charger';
 import type { CalendarEventDef } from '../donnees/schemas/temps';
 import type { ReadonlyWorld } from '../etat/monde';
 import { eventsOn } from '../simulation/monde/agenda';
+import type { PlayerIndex } from '../donnees/schemas/communs';
 import { tram } from '../simulation/tramway/porte';
 import { el, setAttr, setText, show } from './dom';
 import { fill } from './textes';
@@ -178,10 +179,13 @@ export function agendaLineNode(line: AgendaLine, variant: 'coup-d-oeil' | 'carne
 }
 
 /** Le prochain tram de chaque ligne ouverte, au coup d'œil: « La Ceinture, 14 h 24, dans 7 min ». */
-function tramLines(content: Content, world: ReadonlyWorld): AgendaLine[] {
-  return (tram.now()?.nextTram({ content, world }, 0)?.lines ?? []).map((line) => {
+function tramLines(content: Content, world: ReadonlyWorld, me: PlayerIndex): AgendaLine[] {
+  return (tram.now()?.nextTram({ content, world }, me)?.lines ?? []).map((line) => {
     const left = Math.max(1, Math.ceil(line.at - world.minutes));
-    const detail = `${formatHour(line.at)}, dans ${String(left)}${NBSP}min`;
+    const detail =
+      line.tomorrow === true
+        ? `demain à ${formatHour(line.at)}`
+        : `${formatHour(line.at)}, dans ${String(left)}${NBSP}min`;
     const name = capitalize(line.name);
     return {
       id: `tram-${line.name}`,
@@ -197,7 +201,7 @@ function tramLines(content: Content, world: ReadonlyWorld): AgendaLine[] {
 
 export interface AgendaHud {
   /** `menu`: un menu couvre l'écran (l'avis attend); `glancing`: coup d'œil ouvert. */
-  frame(now: number, world: ReadonlyWorld, menu: boolean, glancing: boolean): void;
+  frame(now: number, world: ReadonlyWorld, menu: boolean, glancing: boolean, me: PlayerIndex): void;
   dispose(): void;
 }
 
@@ -226,7 +230,7 @@ export function createAgendaHud(root: HTMLElement, content: Content): AgendaHud 
   const dawn = content.settings.clock.dayStart;
 
   return {
-    frame(now, world, menu, glancing) {
+    frame(now, world, menu, glancing, me) {
       if (now - readAt >= AGENDA_UI.readMs || now < readAt) {
         readAt = now;
         lines = agendaLines(content, world);
@@ -250,7 +254,7 @@ export function createAgendaHud(root: HTMLElement, content: Content): AgendaHud 
 
       const top =
         glancing && !menu
-          ? [...tramLines(content, world), ...lines.slice(0, AGENDA_UI.maxLines)]
+          ? [...tramLines(content, world, me), ...lines.slice(0, AGENDA_UI.maxLines)]
           : [];
       const signature = top.map((l) => l.sentence).join('|');
       if (signature !== glanceDrawn) {

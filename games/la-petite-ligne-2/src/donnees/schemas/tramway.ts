@@ -25,7 +25,6 @@ const Minute = v.pipe(IntSchema, v.minValue(0), v.maxValue(1439));
 const Meters = v.pipe(FiniteSchema, v.minValue(1), v.maxValue(400));
 /** Une phrase lue pendant le trajet: courte, elle passe en quelques secondes. */
 const Line = v.pipe(v.string(), v.minLength(2), v.maxLength(110));
-const Lines = v.pipe(v.array(Line), v.maxLength(6));
 
 /** Décors qui défilent derrière la rame pendant un tronçon (`rendu/tramway/`). */
 export const SCENERY = [
@@ -39,6 +38,22 @@ export const SCENERY = [
   'tour',
 ] as const;
 export type Scenery = (typeof SCENERY)[number];
+
+/**
+ * Une phrase du trajet: dite n'importe quand, ou seulement quand ce décor passe derrière la vitre
+ * (`scenery`) et entre ces heures (`from`, `to`: minutes du jour où l'on quitte l'arrêt).
+ */
+const SaidSchema = v.union([
+  Line,
+  v.strictObject({
+    text: Line,
+    scenery: v.exactOptional(v.picklist(SCENERY)),
+    from: v.exactOptional(Minute),
+    to: v.exactOptional(Minute),
+  }),
+]);
+export type Said = v.InferOutput<typeof SaidSchema>;
+const Lines = v.pipe(v.array(SaidSchema), v.maxLength(6));
 
 /** Portières, vues dans le sens du modèle (+z devant): +x est à gauche. */
 export const DOOR_SIDES = ['left', 'right'] as const;
@@ -80,9 +95,11 @@ const CrewSchema = v.strictObject({
   to: v.pipe(IntSchema, v.minValue(1), v.maxValue(1440)),
   name: LabelSchema,
   villager: v.nullable(IdSchema),
+  /** Elle ne conduit que la rame qui porte son numéro (`numbered` de la ligne): une seule à la fois. */
+  numbered: v.exactOptional(v.literal(true)),
   /** En poinçonnant le ticket. */
   punch: v.pipe(v.array(Line), v.minLength(1), v.maxLength(6)),
-  /** Annonces par arrêt vers lequel on roule (identifiant d'arrêt). */
+  /** Annonces par arrêt vers lequel on roule (identifiant d'arrêt); la première est celle du départ. */
   towards: v.record(IdSchema, Lines),
   /** Au terminus, quand tout le monde descend. */
   terminus: Line,
@@ -182,10 +199,27 @@ const QuaySchema = v.strictObject({
   exit: Meters,
   /** Flanc des portières qui s'ouvrent à ce quai. */
   doors: v.picklist(DOOR_SIDES),
-  /** Voie du dépôt (`rails`) qui quitte celle du quai en aval, et mètres parcourus jusque dans la halle. */
-  depot: v.nullable(v.strictObject({ track: IdSchema, run: Meters })),
+  /**
+   * Les halles du dépôt: une voie (`rails`) qui quitte celle du quai en aval, les mètres parcourus
+   * jusque dans la halle, et les rames qui y dorment la nuit (rangs dans le `cycle` de la ligne;
+   * absent: toutes). Entre deux courses d'une même journée, une rame attend dans la première.
+   */
+  depot: v.nullable(
+    v.pipe(
+      v.array(
+        v.strictObject({
+          track: IdSchema,
+          run: Meters,
+          rames: v.exactOptional(v.array(v.pipe(IntSchema, v.minValue(0), v.maxValue(23)))),
+        }),
+      ),
+      v.minLength(1),
+      v.maxLength(4),
+    ),
+  ),
 });
 export type TramQuay = v.InferOutput<typeof QuaySchema>;
+export type TramDepot = NonNullable<TramQuay['depot']>[number];
 
 /** Point du fil: x et y depuis l'origine des ouvrages (`works.origin`), hauteur au-dessus du sol (m). */
 const WirePoint = v.tuple([

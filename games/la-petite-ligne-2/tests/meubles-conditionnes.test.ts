@@ -232,8 +232,8 @@ describe('décor des fêtes d’Aubrune (données livrées)', () => {
     const nuit = shown(feteDu('nuit-des-lumignons', 21 * 60), 'fete-lumignon-');
     expect(nuit).toHaveLength(21);
     expect(nuit.some((id) => id.includes('parvis'))).toBe(false);
-    // Rosalie repart à 22 h: son lumignon s'éteint avec elle.
-    expect(shown(feteDu('nuit-des-lumignons', 23 * 60), 'fete-lumignon-')).toHaveLength(20);
+    // Rosalie veille le sien jusqu'à 2 h: il reste allumé.
+    expect(shown(feteDu('nuit-des-lumignons', 23 * 60), 'fete-lumignon-')).toHaveLength(21);
   });
 });
 

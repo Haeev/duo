@@ -9,7 +9,7 @@ import type { CalendarEventDef } from '../../donnees/schemas/temps';
 import type { SimContext } from '../noyau/systemes';
 import { evaluateAll } from '../regles/conditions';
 import { remember } from '../regles/memoire';
-import { eventDayKey, inHours, minutesSinceDawn, occursOn } from './calendrier';
+import { eventDayKey, inHours, minutesSinceDawn, occurrenceDay, occursOn } from './calendrier';
 
 interface Occurrence {
   readonly event: CalendarEventDef;
@@ -24,8 +24,11 @@ function lastStart(sim: SimContext, event: CalendarEventDef): Occurrence | null 
   const { world, content } = sim;
   const { day } = world.common;
   const start = minutesSinceDawn(content, event.hours.from);
-  const now = minutesSinceDawn(content, world.minutes);
-  for (let d = start <= now ? day : day - 1; d >= 1 && d >= day - LOOKBACK_DAYS; d--)
+  for (
+    let d = occurrenceDay(content, event, day, world.minutes);
+    d >= 1 && d >= day - LOOKBACK_DAYS;
+    d--
+  )
     if (occursOn(content, event, d)) return { event, day: d, start };
   return null;
 }
@@ -72,9 +75,11 @@ export function settleFacts(sim: SimContext): void {
     const applied = memory[agenda]?.v;
     if (typeof applied === 'number' && applied >= last.day) continue;
     const fact = last.event.activates.facts.find((f) => f.key === key);
-    const entry = memory[key];
-    if (fact === undefined || entry === undefined || entry.day > last.day) continue;
-    if (entry.v !== fact.value) remember(sim, key, fact.value, 'duo');
+    if (fact === undefined) continue;
+    // Marqué même si rien n'est à récrire: ce que l'histoire écrira ensuite, le même jour, restera.
     remember(sim, agenda, last.day, 'duo');
+    const entry = memory[key];
+    if (entry !== undefined && (entry.day > last.day || entry.v === fact.value)) continue;
+    remember(sim, key, fact.value, 'duo');
   }
 }

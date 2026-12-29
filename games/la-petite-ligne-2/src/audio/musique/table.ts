@@ -20,7 +20,10 @@ export function parseMusicTable(data: unknown): MusicTable {
   const table = result.output;
   const problems: string[] = [];
   const roles = new Set(Object.values(table.tracks).flatMap((t) => Object.keys(t.stems)));
+  const zones = new Set(Object.values(table.zones).flatMap((names) => Object.values(names)));
   const checkWhen = (when: When, where: string): void => {
+    for (const zone of when.zones ?? [])
+      if (!zones.has(zone)) problems.push(`${where}: zone inconnue « ${zone} »`);
     for (const band of when.bands ?? [])
       if (!(band in table.bands)) problems.push(`${where}: tranche inconnue « ${band} »`);
   };

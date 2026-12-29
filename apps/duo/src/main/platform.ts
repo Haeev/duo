@@ -123,6 +123,20 @@ function doubtOf(
   return foundAt !== null && currentAt !== null && foundAt < currentAt ? { doubt: 'clock' } : {};
 }
 
+/** Une date de fichier ne cache pas une vraie suite. Sinon, `first` l'emporte. */
+function surest(first: FoundNote | null, second: FoundNote | null): FoundNote | null {
+  return first?.doubt === 'date' && second !== null && second.doubt !== 'date'
+    ? second
+    : (first ?? second);
+}
+
+function missingOf(
+  note: Extract<SaveNoteView, { kind: 'unreceived' }>,
+): NonNullable<FoundNote['missing']> {
+  const { cause, label, writtenAt, other } = note;
+  return { cause, label, writtenAt, other };
+}
+
 /** L'hôte choisit avant de partir, sauf quand seule une date de fichier en fait une question. */
 function mustChoose(note: SaveNoteView | null): boolean {
   return note?.kind === 'choice' || (note?.kind === 'found' && note.doubt !== 'date');
@@ -298,6 +312,8 @@ export class Platform {
    * elles se disent encore après une relance de Duo.
    */
   private readonly conflicts = new Map<string, ConflictSides>();
+  /** Invité: la partie d'ici au moment où l'hôte a choisi de jouer sans elle. */
+  private readonly leftBehind = new Map<string, SaveSummary | null>();
   /** Invité: ce que l'hôte a dit de ses dernières sauvegardes de sortie. */
   private readonly hostExits = new Map<string, { ok: boolean; trouble: HostTrouble }>();
   private evening: EndedEvening | null = null;
@@ -410,6 +426,8 @@ export class Platform {
         else this.conflicts.set(gameId, sidesOf(kept, other));
       },
       onWithout: (gameId, on) => {
+        if (on) this.leftBehind.set(gameId, this.leftOut(gameId, false));
+        else this.leftBehind.delete(gameId);
         // L'hôte a changé d'avis sur la partie à jouer: l'invité relit avant de redire oui.
         const salon = this.sessions.peer?.salon;
         if (on && salon?.game.id === gameId && salon.guestJoined && salon.ready.guest)
@@ -1773,33 +1791,56 @@ export class Platform {
     const id = game.manifest.id;
     const cause = this.sync.undelivered(id);
     const without = this.sync.playsWithout(id);
-    const undelivered = (): SaveNoteView | null =>
-      cause === null && !without
-        ? null
-        : {
-            kind: 'undelivered',
-            label: this.saveSummary(id)?.label ?? '',
-            writtenAt: this.saveSummary(id)?.writtenAt ?? null,
-            cause: cause ?? 'transfer',
-            without,
-          };
+    const undelivered = (): SaveNoteView | null => {
+      if (cause === null && !without) return null;
+      const left = this.leftOut(id, without);
+      return {
+        kind: 'undelivered',
+        label: left?.label ?? '',
+        writtenAt: left?.writtenAt ?? null,
+        cause: cause ?? 'transfer',
+        without,
+      };
+    };
     // La copie que l'autre n'a pas pu écrire se dit déjà sous la partie (`peerCopy`).
     if (self === 'host') {
       // Sans la partie d'en face, d'accord: reste à choisir celle que l'on joue ici.
       const agreed = note?.kind === 'unreceived' && note.accepted;
-      if (note === null || agreed || PASSING_NOTES.includes(note.kind)) {
-        const found = (agreed ? this.foundNoteHere(id) : null) ?? this.foundThere(id, self);
-        if (found !== null && this.slotHead(id) !== null)
-          return agreed ? { ...found, missing: note.cause } : found;
+      const here = agreed ? this.foundNoteHere(id) : note?.kind === 'found' ? note : null;
+      if (note === null || agreed || here !== null || PASSING_NOTES.includes(note.kind)) {
+        const there = this.foundThere(id, self);
+        const found = surest(here, there);
+        if (found !== null && this.slotHead(id) !== null) {
+          if (agreed) return { ...found, missing: missingOf(note) };
+          return this.isLatest(id, found, here === null || there === null)
+            ? { ...found, latest: true }
+            : found;
+        }
       }
       return note ?? (cause === 'unread' ? undelivered() : null);
     }
     if (this.sync.slotThere(id).stuck) return { kind: 'stuck', where: 'there' };
     // L'invité ne lance rien: seul le concerne ce qui touche aussi l'autre ordinateur (M-21).
     if (note?.kind === 'choice') return note;
-    const there = this.foundThere(id, self) ?? (note?.kind === 'found' ? note : null);
+    // À égalité, celle que l'hôte a sous les yeux: c'est lui qui choisit.
+    const there = surest(this.foundThere(id, self), note?.kind === 'found' ? note : null);
     // L'hôte joue sans la partie d'ici, et doit encore choisir: les deux salons disent la même chose.
-    if (without && there !== null && !there.left) return { ...there, missing: cause ?? 'transfer' };
+    if (without && there !== null && !there.left) {
+      const left = this.leftOut(id, without);
+      return {
+        ...there,
+        missing: {
+          cause: cause ?? 'transfer',
+          label: left?.label ?? '',
+          writtenAt: left?.writtenAt ?? null,
+          other: false,
+        },
+      };
+    }
+    // L'hôte joue une partie d'un autre duo: c'est elle qui se dit. Ce qui manque ici attendra que
+    // l'on héberge.
+    if (note?.kind === 'unreceived' && this.sync.elsewhere(id) === 'there-kept')
+      return { kind: 'elsewhere', where: 'there-kept' };
     // L'hôte a pu renoncer à une partie dont il ne sait rien (comparaison sans réponse).
     if (cause !== null || without) return undelivered();
     if (there !== null) return there;
@@ -1808,6 +1849,39 @@ export class Platform {
     return note?.kind === 'conflict' || note?.kind === 'unreceived' || note?.kind === 'elsewhere'
       ? note
       : null;
+  }
+
+  /**
+   * Partie d'ici que l'autre ordinateur n'a pas: la courante, sauf si elle est à un autre duo, ou si
+   * l'hôte vient de la remplacer en jouant sans elle. `null`: rien de sûr à nommer.
+   */
+  private leftOut(gameId: string, without: boolean): SaveSummary | null {
+    const head = this.slotHead(gameId);
+    const peer = this.peer?.machineId;
+    // Depuis, l'hôte a pu en choisir une autre, arrivée ici: ce n'est pas elle qu'il laisse.
+    if (without && this.leftBehind.has(gameId)) return this.leftBehind.get(gameId) ?? null;
+    if (head === null || peer === undefined || this.ofPeer(head)) return this.saveSummary(gameId);
+    const aside = head.backups.find(
+      (copy) => copy.reason !== 'previous' && copy.members?.includes(peer) === true,
+    );
+    if (aside === undefined || aside.label === null || aside.writtenAt === null) return null;
+    return { label: aside.label, writtenAt: Date.parse(aside.writtenAt) };
+  }
+
+  /** Rien d'autre à comparer: aucune sauvegarde connue, ici ou en face, ne peut la dépasser. */
+  private isLatest(gameId: string, found: FoundNote, alone: boolean): boolean {
+    const head = this.slotHead(gameId);
+    return (
+      alone &&
+      // Une partie différente, écartée à l'instant: rien ne dit laquelle est la plus récente.
+      !this.conflicts.has(gameId) &&
+      (head === null || this.unseenAside(gameId, head) === null) &&
+      found.doubt === undefined &&
+      this.sync.phase === 'ready' &&
+      !this.sync.isBusy(gameId) &&
+      this.sync.unreceived(gameId) === null &&
+      this.sync.elsewhere(gameId) === null
+    );
   }
 
   /** Avancement de la partie du salon, si c'est bien celle de cet emplacement. */

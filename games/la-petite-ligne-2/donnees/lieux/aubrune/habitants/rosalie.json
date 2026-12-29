@@ -195,8 +195,48 @@
     },
     "arrives": [
       {
-        "type": "remembered",
-        "key": "aubrune.train.en-gare"
+        "type": "any",
+        "conditions": [
+          {
+            "type": "remembered",
+            "key": "aubrune.train.en-gare",
+            "equals": true
+          },
+          {
+            "type": "all",
+            "conditions": [
+              {
+                "type": "event_is",
+                "events": [
+                  "fete-des-barrieres-fleuries",
+                  "concours-de-la-soupe",
+                  "veillee-du-premier-train"
+                ],
+                "when": "begun"
+              },
+              {
+                "type": "time_is",
+                "from": 880,
+                "to": 1320
+              }
+            ]
+          },
+          {
+            "type": "all",
+            "conditions": [
+              {
+                "type": "event_is",
+                "events": ["nuit-des-lumignons"],
+                "when": "begun"
+              },
+              {
+                "type": "time_is",
+                "from": 880,
+                "to": 120
+              }
+            ]
+          }
+        ]
       }
     ],
     "leaves": [

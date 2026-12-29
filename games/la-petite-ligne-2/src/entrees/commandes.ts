@@ -13,6 +13,7 @@ import type { GameView } from '../session';
 import type { StepInput } from '../simulation/noyau/entrees';
 import { choiceTakesKeys, gestureAsked } from '../simulation/scenes/attente';
 import { riddenBy } from '../simulation/vehicules/places';
+import type { ShownTarget } from './cible-montree';
 import { INPUT_TUNING, type InputTuning } from './reglages';
 
 /** Ce que les commandes demandent au rendu 3D: la caméra et le repère de l'écran. */
@@ -47,6 +48,11 @@ export interface ControlsOptions {
   readonly veiled?: () => boolean;
   /** L'image est éclairée à plein (le fondu est fini); absent: dès qu'elle n'est plus au noir. */
   readonly lit?: () => boolean;
+  /**
+   * Ce que l'écran montre comme cible (`cible-montree.ts`), lu à chaque pas: l'appui la nomme.
+   * Absent: l'hôte juge l'appui sur ce que le joueur vise chez lui.
+   */
+  readonly shownTarget?: ShownTarget;
   /** Horloge en temps réel, en millisecondes (essais). */
   readonly now?: () => number;
   readonly tuning?: InputTuning;
@@ -138,6 +144,7 @@ export function createControls(options: ControlsOptions): Controls {
       seq += 1;
       const world = view.world();
       const local = view.localIndex();
+      const target = options.shownTarget?.step();
       const me = world === null || local === null ? null : world.players[local];
 
       const veiled = options.veiled?.() ?? false;
@@ -223,7 +230,11 @@ export function createControls(options: ControlsOptions): Controls {
         // Daté du pas que l'écran montre: l'hôte juge un geste minuté (balancier) sur ce pas.
         // Prise par un geste de scène, la touche part avec les commandes du pas, sans intention.
         if (act && asked === null)
-          view.send(world === null ? { type: 'act' } : { type: 'act', tick: world.tick });
+          view.send(
+            world === null
+              ? { type: 'act' }
+              : { type: 'act', tick: world.tick, ...(target === undefined ? {} : { target }) },
+          );
         // Un choix de scène prend les touches 1 à 4, le temps de choisir.
         const choosing =
           world !== null &&

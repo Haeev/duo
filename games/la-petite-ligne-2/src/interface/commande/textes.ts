@@ -4,7 +4,7 @@ import type { OrderPay } from '../../donnees/schemas/commande';
 export const ORDER_TEXTS = {
   title: 'Commande de la semaine',
   due: 'À livrer samedi, jour {jour}',
-  dueToday: 'À livrer aujourd’hui, avant le départ du train',
+  dueToday: 'À livrer aujourd’hui, avant que {nom} remonte dans son train',
   pay: {
     chest: 'Payé à la livraison, au coffre commun',
     deliverer: 'Payé à la livraison, dans ta bourse',
@@ -39,6 +39,8 @@ export const ORDER_TEXTS = {
   carnet: {
     head: 'Commande du samedi, jour {jour}',
     headToday: 'Commande du samedi : le train est là',
+    /** Rame encore à quai, mais qui reçoit y remonte. */
+    headLate: 'Commande du samedi : {nom} remonte dans son train, c’est fini pour aujourd’hui',
     line: '{objet} × {n}',
     lineDone: '{objet} : c’est livré',
     mail: 'Courrier au train : {n}',
@@ -52,7 +54,7 @@ export const ORDER_TEXTS = {
 
 /** Refus de l'écran de livraison (clés de la simulation). */
 export const ORDER_REFUSALS: Readonly<Record<string, string>> = {
-  'order-closed': 'Le train n’est pas là',
+  'order-closed': 'On ne prend plus la commande',
   'order-nothing': 'Il t’en manque',
   'order-line-done': 'Déjà livré',
   'order-unknown-line': 'Pas dans la commande',
