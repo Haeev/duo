@@ -398,7 +398,7 @@
         {
           "id": "achille",
           "objective": "« Achille, 8 ans, au Père Noël »: rends sa lettre au boulanger.",
-          "doneText": "À 8 ans, Achille voulait déjà attraper la Baronne.",
+          "doneText": "À 8 ans, Achille voulait déjà attraper la Baronne.",
           "target": {
             "villager": "achille"
           },

@@ -42,6 +42,7 @@ import { remember } from '../src/simulation/regles/memoire';
 import { giveRecipe, givePiece, givePlan, hasPiece } from '../src/simulation/regles/recompenses';
 import { MEMBERS, gameContent, newSim } from './aides';
 import { contextOf } from './aides-l3';
+import { noteSpoken } from '../src/simulation/quetes/auteurs';
 import { createVirtualLink, memoryLog } from './aides-reseau';
 
 const content = gameContent();
@@ -622,6 +623,10 @@ function playSystems(sim: Sim): { piece: string; air: string; recipe: string; pl
   expect(remember(ctx, eventDayKey('essai-gare', 'fete-essai'), 5, 'duo')).toBe(true);
   expect(remember(ctx, dueKey('essai-gare'), 6, 'duo')).toBe(true);
   expect(remember(ctx, mailKey('essai-gare', 'lettre-essai'), 1, 'duo')).toBe(true);
+  // Un fait du duo dit par un joueur garde qui l'a dit (`who`).
+  const said = { type: 'remember', key: 'essai-gare.dit-a-deux', value: true, by: 'duo' } as const;
+  expect(remember(ctx, said.key, said.value, said.by)).toBe(true);
+  noteSpoken(ctx, 1, [said]);
   // Coffre commun.
   sim.world.common.chest = 2500;
   ctx.touch('common');
