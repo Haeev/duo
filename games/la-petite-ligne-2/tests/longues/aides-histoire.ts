@@ -1887,6 +1887,7 @@ export class Story {
     const startDay = r.world.common.day;
     const failures = new Map<string, number>();
     const waits = new Map<string, number>();
+    const worked = new Set<string>();
     for (let guard = 0; guard < 600; guard++) {
       this.settle();
       for (const name of this.pendingMoments.splice(0)) this.moment(name);
@@ -1960,14 +1961,16 @@ export class Story {
       if (step === undefined) continue;
       if (tomorrow === step.id && reasons.length === 0)
         reasons.push(`${step.id}: remis à demain 6 jours de suite sans y arriver: ${waited}`);
-      const tries = (failures.get(step.id) ?? 0) + 1;
-      failures.set(step.id, tries);
-      if (tries === 1) {
-        // Bourses vides: un joueur retourne travailler avant de renoncer (bûches, poissons, pierres).
-        const missing = reasons.map(missingMoney).find((cents) => cents !== null) ?? null;
-        if (missing !== null) this.fillPurse?.(missing);
+      // Bourses vides: le duo retourne travailler, une fois par étape, avant de renoncer.
+      const missing = reasons.map(missingMoney).find((cents) => cents !== null) ?? null;
+      if (missing !== null && this.fillPurse !== null && !worked.has(step.id)) {
+        worked.add(step.id);
+        this.fillPurse(missing);
         continue;
       }
+      const tries = (failures.get(step.id) ?? 0) + 1;
+      failures.set(step.id, tries);
+      if (tries === 1) continue;
       this.force(
         quest,
         step,
