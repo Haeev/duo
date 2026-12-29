@@ -7,8 +7,8 @@ import type { BrickRegistry } from '../briques/registre';
 import type { Look } from '../briques/types';
 import type { PlayerIndex } from '../../donnees/schemas/communs';
 import type { ServiceDef } from '../../donnees/schemas/service';
-import { takeApron } from './index';
 import { closedReason, serviceOf } from './lecture';
+import { restaurant } from './porte';
 
 function defOf(look: Look, service: string): ServiceDef | null {
   return look.content.places[look.world.common.place]?.services[service] ?? null;
@@ -34,7 +34,7 @@ export const SERVICE_BRICKS: BrickRegistry = {
       return closedReason(look, def);
     },
     use(sim, player, target) {
-      takeApron(sim, player, target.params.service, target.params.post);
+      restaurant.now()?.takeApron(sim, player, target.params.service, target.params.post);
     },
   },
 };

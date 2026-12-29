@@ -22,7 +22,7 @@ import { playerInterior } from '../lieux/portes';
 import { SIM_DT, SIM_HZ } from '../noyau/constantes';
 import type { Intent } from '../noyau/entrees';
 import { startGesture } from '../noyau/gestes';
-import type { SimContext } from '../noyau/systemes';
+import type { GameSystem, SimContext } from '../noyau/systemes';
 import { evaluateAll } from '../regles/conditions';
 import { applyEffects } from '../regles/effets';
 import { bump, forget, recall, remember } from '../regles/memoire';
@@ -1261,7 +1261,7 @@ function stepSurprises(sim: SimContext, run: Running): boolean {
   return true;
 }
 
-export function step(sim: SimContext): void {
+function step(sim: SimContext): void {
   if (sim.world.common.phase !== 'day') return;
   const run = running(sim);
   if (run === null) return;
@@ -1305,7 +1305,7 @@ export function step(sim: SimContext): void {
   }
 }
 
-export function onIntent(sim: SimContext, player: PlayerIndex, intent: Intent): void {
+function onIntent(sim: SimContext, player: PlayerIndex, intent: Intent): void {
   if (
     intent.type !== 'service_gesture' &&
     intent.type !== 'service_gesture_cancel' &&
@@ -1321,3 +1321,5 @@ export function onIntent(sim: SimContext, player: PlayerIndex, intent: Intent): 
   else if (intent.type === 'service_drop') drop(sim, run, player);
   else if (run.state.work[player]?.kind === 'gesture') abandonWork(sim, run, player);
 }
+
+export const system: GameSystem = { id: 'service', step, intent: onIntent };
