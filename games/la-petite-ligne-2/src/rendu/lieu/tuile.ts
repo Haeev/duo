@@ -67,7 +67,15 @@ import {
 } from './terrain-rendu';
 import { GROUND_ORDER } from '../table';
 import { FusedBuilder, type FusedRange, showFused } from './fusion';
-import { type Eye, trianglesOf, trimBuilding, trimFused, trimSown } from './tri-exemplaires';
+import {
+  type Eye,
+  needsCut,
+  PassSorter,
+  trianglesOf,
+  trimBuilding,
+  trimFused,
+  trimSown,
+} from './tri-exemplaires';
 import { tileRect } from './tuiles';
 
 export interface TileMaterials {
@@ -402,8 +410,9 @@ export class TileView {
   driverCalls(): DriverCalls {
     let main = 0;
     let shadow = 0;
-    for (const object of this.group.children) {
-      if ((object as Partial<Mesh>).isMesh !== true) continue;
+    for (const child of this.group.children) {
+      const object = child instanceof PassSorter ? child.children[0] : child;
+      if ((object as Partial<Mesh> | undefined)?.isMesh !== true) continue;
       const mesh = object as Mesh;
       let calls = 1;
       if (mesh instanceof BatchedMesh) {
@@ -1459,7 +1468,9 @@ function* tileSteps(kit: TileKit, view: TileView, tile: number): Generator<void,
     view.buildingMeshes.set(b.id, mesh);
     if (kit.eye !== undefined) {
       yield;
-      trimBuilding(mesh, kit.eye, spansOf);
+      // Une église entière se coupait d'une traite, au-delà du temps d'une image (JI04).
+      const cut = needsCut(b.geometry) ? yield* spanSteps(b.geometry) : null;
+      trimBuilding(mesh, kit.eye, spansOf, cut);
     }
     const wallId = `${b.id}-murs`;
     view.models.set(wallId, new Fadable(mesh, modelGlow));

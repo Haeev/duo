@@ -25,31 +25,12 @@ import {
   trianglesOf,
   trimFused,
   trimSown,
+  type PassSorter,
 } from '../../src/rendu/lieu/tri-exemplaires';
 import { gameContent } from '../aides';
 import { DECOR_CALLS, DECOR_CEILING, DECOR_TARGET } from './plafonds';
+import { HOT } from './points-charges';
 import { type PlaceView, buildAubruneView } from './vue-aubrune';
-
-/** Les vues les plus chargées des 138 points du graphe de la carte (nom, x, y). */
-const HOT = [
-  ['v1', 32.5, 139.5],
-  ['vn', 26, 142.5],
-  ['tw5', 44, 97.5],
-  ['tw6', 80, 97.5],
-  ['pg0', 34, 100],
-  ['tw3', 63, 97.5],
-  ['d1', 35, 124],
-  ['bois hors jeu', 60, 60],
-  ['gr6', 259.5, 108],
-  ['porte-cafe', 254.5, 106.5],
-  ['gr5', 246.5, 108],
-  ['bj', 259.5, 126.8],
-  ['quai', 204, 102.5],
-  ['n1', 208.5, 92],
-  ['porte-ecole', 247.5, 106.5],
-  ['gr0', 182.5, 108],
-  ['porte-forge', 266.5, 106.5],
-] as const;
 
 /** Points de vue: x, y, largeur (m). Place, quai, bois serré, rivière, centre du bourg, voie. */
 const VIEWS = [
@@ -104,7 +85,7 @@ describe('budget par vue d’Aubrune', () => {
     if (church === undefined) throw new Error('église absente');
     const { geometry } = church;
     const drawn = (): number => {
-      (church.onBeforeRender as (...args: unknown[]) => void)(0, 0, aubrune.camera);
+      (church.parent as PassSorter).update(aubrune.camera);
       return geometry.drawRange.count / 3;
     };
     expect(drawn()).toBe(0);
@@ -374,9 +355,13 @@ describe('tri des exemplaires d’un maillage fusionné', () => {
       mesh.setMatrixAt(i, new Matrix4().makeTranslation(x, 0.1, z));
       mesh.setColorAt(i, new Color().setRGB(x / 60, z / 60, 0));
     });
-    trimSown(mesh, eye);
+    const sorter = trimSown(mesh, eye);
     const drawn = (by: OrthographicCamera): Set<string> => {
+      sorter.update(by);
+      // Les matrices sont déjà parties quand Three.js appelle `onBeforeRender`: rien n'y bouge.
+      const sent = mesh.instanceMatrix.version;
       (mesh.onBeforeRender as (...args: unknown[]) => void)(0, 0, by);
+      expect(mesh.instanceMatrix.version).toBe(sent);
       const out = new Set<string>();
       const at = new Matrix4();
       const tint = new Color();
