@@ -213,10 +213,7 @@ describe('HN04: l’hôte ne choisit que les deux parties qu’il a lues', () =>
     for (const machine of [a, b]) await machine.platform.refreshSaveSummaries();
     await together(net, a, b);
     await openSalon(net, a, b);
-    const read = (): { here?: string | undefined; there?: string | undefined } => {
-      const note = a.state().salon?.saveNote;
-      return note?.kind === 'choice' ? { here: note.here.id, there: note.there.id } : {};
-    };
+    const read = (): Partial<Record<'here' | 'there', string>> => a.state().salon?.choiceIds ?? {};
     await until(net, 'choix', () => read().there !== undefined);
     const stale = { ...read(), there: createHash('sha256').update('autre').digest('hex') };
     expect(await a.platform.handleIntent('salon:choose-save', { keep: 'there', ...stale })).toEqual(

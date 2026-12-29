@@ -806,6 +806,11 @@ input {
   flex: 1;
 }
 
+.notification-durable .lien {
+  flex-basis: 100%;
+  text-align: left;
+}
+
 /* Salon --------------------------------------------------------------------- */
 
 .salon {

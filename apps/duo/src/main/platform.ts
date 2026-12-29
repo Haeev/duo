@@ -1590,7 +1590,6 @@ export class Platform {
       (item) => Math.abs(item.endedAt - writtenAt) <= SAME_SESSION_MS,
     );
     return {
-      id: head.sha256,
       label: head.label,
       progress: head.progress,
       writtenAt,
@@ -1822,6 +1821,7 @@ export class Platform {
     const hasSaves = game.manifest.saves !== null;
     const head = this.slotHead(gameId);
     const note = this.noteFor(game, self);
+    const theirs = this.sync.choice(gameId);
     // Un Duo d'en face trop ancien l'est quelle que soit la partie d'ici.
     const known =
       hasSaves && this.peer !== null && (this.ofPeer(head) || this.sync.phase === 'unsupported')
@@ -1847,6 +1847,9 @@ export class Platform {
       setAside: self === 'host' && hasSaves ? this.copiesFor(gameId) : [],
       moreCopies: self === 'host' && this.moreCopies.has(gameId),
       saveNote: note,
+      ...(note?.kind === 'choice' && head !== null && theirs !== null
+        ? { choiceIds: { here: head.sha256, there: theirs.sha256 } }
+        : {}),
       saveProgress: this.progressOf(gameId, salon.game.save),
       saveSyncing: hasSaves && this.sync.isBusy(gameId),
       hostChooses: self === 'guest' && this.sync.slotThere(gameId).choosing === true,

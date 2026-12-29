@@ -234,8 +234,6 @@ export type SaveNoteView =
 
 /** L'une des deux parties entre lesquelles l'hôte choisit. */
 export interface SaveChoiceView {
-  /** Empreinte: l'hôte ne choisit que ce qu'il a sous les yeux. */
-  readonly id?: string;
   readonly label: string;
   readonly progress: number | null;
   /** Dernière sauvegarde; `null`: date inconnue. */
@@ -276,6 +274,8 @@ export interface SalonView {
   /** D'autres copies, plus anciennes, restent sur le disque sans être montrées. */
   readonly moreCopies: boolean;
   readonly saveNote: SaveNoteView | null;
+  /** Note `choice`: empreintes des deux parties montrées, que le choix de l'hôte renvoie. */
+  readonly choiceIds?: { readonly here: string; readonly there: string };
   /** Avancement de la partie proposée (0 à 1); `null` si le jeu n'en donne pas. */
   readonly saveProgress: number | null;
   /** Les deux ordinateurs comparent encore leurs sauvegardes de ce jeu. */

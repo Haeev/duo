@@ -500,7 +500,7 @@ function ChoiceList({
   const { progress, waiting, run } = useSlowGesture(salon);
   const texts = t.sauvegardes.choix;
   const choose = (keep: 'here' | 'there') => (): void => {
-    run(send('salon:choose-save', { keep, here: note.here.id, there: note.there.id }));
+    run(send('salon:choose-save', { keep, ...salon.choiceIds }));
   };
   const here = (
     <ChoiceRow
