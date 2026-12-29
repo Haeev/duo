@@ -220,6 +220,14 @@ export class CameraRig {
     this.y += (goal.y - this.y) * k;
   }
 
+  /**
+   * Point qu'une scène fait regarder, `null` hors de ce regard: ce qui le cache s'efface aussi,
+   * tant que la vue est plus près de lui que du joueur.
+   */
+  gaze(): FocusPoint | null {
+    return this.look > 0.5 ? this.lookAt : null;
+  }
+
   private goal(target: CameraTarget, bounds: MapBounds): { x: number; y: number } {
     const s = this.settings;
     const ahead = Math.min(s.lookAheadMax, target.speed * s.lookAheadSeconds);

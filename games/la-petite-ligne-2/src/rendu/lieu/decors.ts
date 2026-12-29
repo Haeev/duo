@@ -12,6 +12,8 @@ import { inkTag } from '../encre/conversion';
 import { inkCode, KIND, LAYER } from '../encre/couches';
 import { gamePlaceBuildings } from './batiments';
 import type { ModelSource } from './lieu';
+import { isMesh } from '../fondu';
+import { gameClocks } from './aiguilles';
 import {
   DECOR_MANIFEST,
   type DecorManifest,
@@ -264,7 +266,11 @@ export class DecorModels implements ModelSource {
               parts.map(([name]) => name),
               parts.filter(([, part]) => part.uv === true).map(([name]) => name),
             );
-      this.prototypes.set(node.name, merged ?? node);
+      const model = merged ?? node;
+      this.prototypes.set(node.name, model);
+      model.traverse((object) => {
+        if (isMesh(object)) gameClocks.add(node.name, object.geometry);
+      });
     }
   }
 

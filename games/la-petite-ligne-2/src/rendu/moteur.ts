@@ -97,6 +97,7 @@ import { ShopSlateLayer } from './lieu/ardoises-dessin';
 import { buildingStates, mapSignature, mapStates } from './lieu/presents';
 import { outdoorExits, type Spot } from './lieu/sorties';
 import { openGroundLocks } from './lieu/verrous';
+import { gameClocks } from './lieu/aiguilles';
 import { cityCodeReady } from './lieu/atlas-facades';
 import { LockTransitions } from './lieu/verrous-transition';
 import {
@@ -121,7 +122,7 @@ import { DEFAULT_GRAPHICS_OPTIONS, type GraphicsOptions } from './options';
 import { QualityGovernor, sizeSettingsOf, type RenderProfile } from './options-graphiques';
 import { type DisplaySurface, renderPixelSize, usefulResolutionSteps } from './qualite';
 import { closedViewWidth, floorExtent } from './cadrage';
-import { occlusionSubject } from './occultation';
+import { occlusionSubject, occlusionSubjects } from './occultation';
 import { RENDER_SETTINGS } from './reglages';
 import { createTable } from './table';
 import { Cut } from './voyage/coupure';
@@ -420,8 +421,8 @@ function fillHeld(
 const VERTICAL_PITCH = (80 * Math.PI) / 180;
 /** Vue imposée: ni fondu ni image retenue, tout se pose d'un coup. */
 const NO_PASSAGE = { exposure: 1, hold: false, cut: false } as const;
-/** Vue imposée hors du jeu: aucun sujet, donc rien ne s'efface devant lui. */
-const NO_SUBJECTS: readonly { x: number; y: number; z: number }[] = [];
+/** Dans une pièce, le sol est plat. */
+const FLAT = (): number => 0;
 
 function tripCast(world: ReadonlyWorld, place: DeepReadonly<PlaceState>): TripCast {
   const bodies: [Body, Body] = [
@@ -602,7 +603,7 @@ class Engine implements GameRenderer {
   private readonly resolveAim = (id: string): Aimable | null =>
     this.place?.aimable(id) ?? this.vehicles?.aimable(id) ?? this.characters.aimable(id);
   private frameMs = 0;
-  private readonly subjects: { x: number; y: number; z: number }[] = [{ x: 0, y: 0, z: 0 }];
+  private readonly subjects: { x: number; y: number; z: number }[] = [];
   private readonly toCamera = { x: 0, y: 1, z: 0 };
   private readonly background = new Color();
   /** Exposition des fondus au noir (sommeil, train), de 0 à 1. */
@@ -1543,19 +1544,19 @@ class Engine implements GameRenderer {
       imposed === null ? null : this.characters.playerPosition(local),
       local,
     );
-    const subjects = feet === null ? NO_SUBJECTS : this.subjects;
+    // Une scène fait regarder ailleurs: ce qui cache ce point s'efface aussi.
+    const subjects = occlusionSubjects(
+      feet,
+      imposed === null && room === null ? this.rig.gaze() : null,
+      // Les pieds sont sur le sol affiché: un meuble bas le reste aussi sur un sol en relief.
+      room === null ? this.groundAt : FLAT,
+      this.subjects,
+    );
 
     // En encre la table suit la vue: elle lit le sol dans la carte du lieu, où qu'elle soit.
     if (this.ink !== null) {
       this.table.position.x = pose.x;
       this.table.position.z = pose.y;
-    }
-    const subject = this.subjects[0];
-    if (subject !== undefined && feet !== null) {
-      subject.x = feet.x;
-      // Ses pieds sont sur le sol affiché: un meuble bas le reste aussi sur un sol en relief.
-      subject.y = room === null ? this.groundAt(feet.x, feet.y) : 0;
-      subject.z = feet.y;
     }
     place.applyOcclusion(place.occlusion.update(dt, subjects, this.toCamera));
     const radius = imposed?.reach ?? viewRadius(pose, this.aspect);
@@ -1654,6 +1655,7 @@ class Engine implements GameRenderer {
     radius: number,
     lights: InkLights | null,
   ): void {
+    gameClocks.set(world.minutes);
     const ink = this.ink;
     if (ink === null) {
       this.renderer.render(this.scene, this.camera);
