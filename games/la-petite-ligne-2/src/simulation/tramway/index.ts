@@ -383,8 +383,9 @@ function giveForSights(sim: SimContext, player: PlayerIndex, line: TramLineDef):
       ? gift.tickets
       : addItem(sim.content, sim.world.players[player], fare.ticket, gift.tickets);
   sim.touch('players');
-  if (left > 0) earn(sim, player, left * fare.cents);
-  sim.emit({ type: 'tram_gift', player, line: line.id });
+  const cents = left * fare.cents;
+  if (left > 0) earn(sim, player, cents);
+  sim.emit({ type: 'tram_gift', player, line: line.id, tickets: gift.tickets - left, cents });
 }
 
 function stepRides(sim: SimContext, place: PlaceContent): void {
