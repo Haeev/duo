@@ -23,13 +23,20 @@ export function takesForNothing(effects: readonly Effect[]): boolean {
   );
 }
 
+/** Les faits du duo que ce bloc écrit. */
+export function duoFacts(effects: readonly Effect[]): Effect[] {
+  return effects.filter((e) => (e.type === 'remember' || e.type === 'bump') && e.of === undefined);
+}
+
 /**
  * Le bloc retient pour un seul des deux ce qu'il ferme pour le duo (« une moitié chacun »): le
  * laisser jouer aux deux leur donnerait la même part, et l'autre part à personne.
  */
 export function claimsForOne(effects: readonly Effect[]): boolean {
-  const kept = effects.filter((e) => e.type === 'remember' || e.type === 'bump');
-  return kept.some((e) => e.of === 'actor') && kept.some((e) => e.of === undefined);
+  return (
+    duoFacts(effects).length > 0 &&
+    effects.some((e) => (e.type === 'remember' || e.type === 'bump') && e.of === 'actor')
+  );
 }
 
 /**
@@ -73,5 +80,25 @@ export function giftGuards(dialogue: DialogueDef): Condition[] {
     ...dialogue.when,
     ...turns,
     ...turns.map((condition): Condition => ({ type: 'not', condition })),
+  ];
+}
+
+/** Le dialogue s'ouvre sur « ouvert », et l'effet écrit autre chose: il se referme derrière lui. */
+export function closesOpening(condition: Condition, effect: Effect): boolean {
+  return (
+    effect.type === 'remember' &&
+    condition.type === 'remembered' &&
+    condition.key === effect.key &&
+    condition.of === effect.of &&
+    condition.equals !== undefined &&
+    condition.equals !== effect.value
+  );
+}
+
+/** Ce que ce dialogue exige et que ces effets rendent faux: vrai avant l'échange, plus après. */
+export function guardsOf(dialogue: DialogueDef, effects: readonly Effect[]): Condition[] {
+  return [
+    ...giftGuards(dialogue).filter((c) => effects.some((e) => guardsAgainst(c, e))),
+    ...dialogue.when.filter((c) => effects.some((e) => closesOpening(c, e))),
   ];
 }
