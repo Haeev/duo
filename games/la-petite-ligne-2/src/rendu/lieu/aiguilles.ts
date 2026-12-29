@@ -5,8 +5,10 @@
  * appel de dessin de plus, et tous les exemplaires d'un modèle partagent la même géométrie. Les
  * cadrans peints des immeubles, eux, se règlent dans le nuanceur (`dialPaint`).
  *
- * Une horloge de plus: une ligne par cadran dans `CLOCK_FACES`.
+ * Une horloge de plus: une ligne par cadran dans `CLOCK_FACES`. Une horloge arrêtée ou qui hésite:
+ * rien ici, sa marche se dit dans sa donnée (`donnees/schemas/horloge.ts`).
  */
+import type { ClockPace } from '../../donnees/schemas/horloge';
 import { type BufferAttribute, type BufferGeometry, Vector3 } from 'three';
 
 export interface ClockFace {
@@ -55,6 +57,29 @@ interface Hand {
 interface Clock {
   readonly geometry: BufferGeometry;
   readonly hands: readonly Hand[];
+  readonly model: string;
+  /** Sa marche; `null`: l'heure du monde. */
+  readonly pace: ClockPace | null;
+  /** Minute que montrent ses aiguilles. */
+  shown: number;
+  /** Elle attendait encore son fait à la dernière image; absent: jamais lue. */
+  held?: boolean;
+  /** Remise en marche: secondes écoulées depuis qu'elle a quitté l'heure où elle s'était arrêtée. */
+  sweep: number | null;
+}
+
+/** Un fait d'histoire est-il vrai ? Lu dans la progression, la même chez l'hôte et l'invité. */
+export type KnownFact = (key: string) => boolean;
+
+/** Durée (s) où une horloge réparée file rattraper l'heure, sous les yeux des joueurs. */
+const SWEEP_SECONDS = 3;
+const HALF_DAY = 720;
+/** Classe de taille « petit » d'un morceau (`aInk.w`, `couches.ts`): ni hachure ni noir. */
+const SMALL_PART = 128;
+
+function minuteOf(time: string): number {
+  const [hours = 0, minutes = 0] = time.split(':').map(Number);
+  return hours * 60 + minutes;
 }
 
 /** Vers le lecteur, et la droite du lecteur. */
@@ -130,37 +155,99 @@ export function findHands(geometry: BufferGeometry, face: ClockFace): Hand[] {
   }));
 }
 
-/** Les horloges du jeu, toutes à la même heure. */
+/**
+ * Le cadran se lit aussi à l'ombre: ses morceaux comptent comme petits, donc sans hachures (deux
+ * traits de trop passaient pour des aiguilles).
+ */
+function clearDial(geometry: BufferGeometry, face: ClockFace): void {
+  const ink = geometry.attributes.aInk;
+  if (ink === undefined) return;
+  const positions = geometry.getAttribute('position');
+  const { out } = axes(face.side);
+  const centre = new Vector3(...face.at);
+  for (let i = 0; i < positions.count; i++) {
+    point.fromBufferAttribute(positions, i).sub(centre);
+    const depth = point.dot(out);
+    if (Math.abs(depth) > DEPTH || point.addScaledVector(out, -depth).length() > face.radius * 1.15)
+      continue;
+    ink.setW(i, (ink.getW(i) % 64) + SMALL_PART);
+  }
+}
+
+/** Les horloges du jeu: à l'heure du monde, sauf celles dont la donnée dit une autre marche. */
 export class ClockHands {
   private readonly clocks: Clock[] = [];
-  private minute = Number.NaN;
+  private readonly paces = new Map<string, ClockPace>();
+
+  /** Marche de tous les cadrans d'un modèle ou d'un bâtiment (`lieu/identifiant`). */
+  setPace(model: string, pace: ClockPace): void {
+    this.paces.set(model, pace);
+  }
 
   /** Prend en charge les cadrans d'un modèle (`CLOCK_FACES`); sans effet s'il n'en a pas. */
-  add(model: string, geometry: BufferGeometry): void {
+  add(model: string, geometry: BufferGeometry, pace?: ClockPace): void {
+    // Une copie se lit sur le modèle déjà tourné: peu importe, l'heure peinte se mesure.
     const hands = (CLOCK_FACES[model] ?? []).flatMap((face) => findHands(geometry, face));
     if (hands.length === 0) return;
     // Ses sommets bougent: elle ne se recopie pas dans un maillage réuni (`fusableShape`).
     geometry.userData[LIVE_GEOMETRY] = true;
-    const clock = { geometry, hands };
-    this.clocks.push(clock);
-    if (!Number.isNaN(this.minute)) this.turn(clock);
+    for (const face of CLOCK_FACES[model] ?? []) clearDial(geometry, face);
+    this.clocks.push({
+      geometry,
+      hands,
+      model,
+      pace: pace ?? null,
+      shown: Number.NaN,
+      sweep: null,
+    });
   }
 
-  /** Met toutes les horloges à l'heure (minutes depuis minuit). */
-  set(minutes: number): void {
-    const minute = Math.floor(minutes);
-    if (minute === this.minute) return;
-    this.minute = minute;
-    for (const clock of this.clocks) this.turn(clock);
+  remove(geometry: BufferGeometry): void {
+    const at = this.clocks.findIndex((clock) => clock.geometry === geometry);
+    if (at >= 0) this.clocks.splice(at, 1);
   }
 
-  private turn({ geometry, hands }: Clock): void {
+  /** Met les horloges à l'heure (minutes depuis minuit); `dt`: secondes depuis la dernière image. */
+  set(minutes: number, known: KnownFact = () => false, dt = 0): void {
+    const now = Math.floor(minutes);
+    for (const clock of this.clocks) {
+      const wanted = this.minuteShown(clock, now, known, dt);
+      if (wanted === clock.shown) continue;
+      clock.shown = wanted;
+      this.turn(clock);
+    }
+  }
+
+  private minuteShown(clock: Clock, now: number, known: KnownFact, dt: number): number {
+    const pace = clock.pace ?? this.paces.get(clock.model);
+    if (pace === undefined) return now;
+    // Une minute en avant, une en arrière, puis elle se reprend: jamais plus de deux de retard.
+    if (pace.pace === 'hesitant') return now % 3 === 2 ? now - 2 : now;
+    const stopped = minuteOf(pace.at);
+    const held = pace.until === undefined || !known(pace.until);
+    // Réparée sous nos yeux, elle file rattraper l'heure; déjà réparée au chargement, elle y est.
+    if (clock.held === true && !held) clock.sweep = 0;
+    clock.held = held;
+    if (held) clock.sweep = null;
+    if (held) return stopped;
+    if (clock.sweep === null) return now;
+    clock.sweep += dt;
+    const t = clock.sweep / SWEEP_SECONDS;
+    if (t >= 1) {
+      clock.sweep = null;
+      return now;
+    }
+    const late = (((now - stopped) % HALF_DAY) + HALF_DAY) % HALF_DAY;
+    return stopped + late * t * t * (3 - 2 * t);
+  }
+
+  private turn({ geometry, hands, shown }: Clock): void {
     const positions = geometry.getAttribute('position');
     const normals = geometry.getAttribute('normal');
     for (const { face, turn, painted, vertices, positions: from, normals: facing } of hands) {
       const { out } = axes(face.side);
       // Sens des aiguilles vu du lecteur: à rebours autour de l'axe qui vient vers lui.
-      const angle = painted - ((this.minute % turn) / turn) * Math.PI * 2;
+      const angle = painted - ((shown % turn) / turn) * Math.PI * 2;
       const centre = new Vector3(...face.at);
       vertices.forEach((vertex, i) => {
         const at = from[i];

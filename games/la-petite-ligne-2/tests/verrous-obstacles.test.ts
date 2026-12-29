@@ -15,7 +15,7 @@ import type { PlaceScene } from '../src/rendu/lieu/lieu';
 import { mapStates } from '../src/rendu/lieu/presents';
 import { LOCK_LOOK } from '../src/rendu/lieu/reglages-verrous';
 import { HARVEST_LOOK } from '../src/rendu/lieu/reglages-recoltes';
-import { openVolumeId } from '../src/rendu/lieu/verrous';
+import { lockVolumes, openVolumeId } from '../src/rendu/lieu/verrous';
 import { LockTransitions } from '../src/rendu/lieu/verrous-transition';
 import { fabriquer } from '../outils/lieu/chaine';
 import type { PlanSource } from '../outils/lieu/schema';
@@ -693,5 +693,26 @@ describe('V10: fermé, l’édicule ne se contourne ni par la pelouse ni par le 
       volumes.some((v) => v.id === volume && v.occludes),
     );
     expect([...new Set(effaces.map(({ id: lock }) => lock))].sort()).toEqual(['v10', 'v4']);
+    // KB01: pied par pied, le portillon de la berge (son propre modèle) reste plein.
+    expect(effaces.map(({ volume }) => volume).sort()).toEqual([
+      openVolumeId('verrou-v10'),
+      openVolumeId('verrou-v4'),
+    ]);
+  });
+
+  it('un pied qui a son propre modèle s’efface si le plan l’écrit pour lui, sinon jamais', () => {
+    const v4 = place.map.locks?.v4;
+    const look = v4?.look;
+    const wicket = look?.sites.find((site) => site.model !== undefined);
+    if (v4 === undefined || look === undefined || wicket === undefined) throw new Error('V4');
+    const fadesOf = (sites: typeof look.sites): boolean | undefined =>
+      lockVolumes({
+        ...place,
+        map: { ...place.map, locks: { v4: { ...v4, look: { ...look, sites } } } },
+      }).volumes.find((v) => v.id === openVolumeId(wicket.object))?.occludes;
+    expect(fadesOf(look.sites)).toBe(false);
+    expect(
+      fadesOf(look.sites.map((s) => (s === wicket ? { ...s, fades: true as const } : s))),
+    ).toBe(true);
   });
 });

@@ -94,7 +94,6 @@
       "kind": "line",
       "speaker": "odette",
       "text": "Ta moitié m'a raconté votre semaine. Raconte-moi la tienne: je compare les deux versions, c'est comme ça que je sais tout.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -113,7 +112,6 @@
       "kind": "line",
       "speaker": "odette",
       "text": "Regarde-les, alignés sur le quai comme des bocaux sur une étagère. Je les ai tous nourris au moins une fois. Ça crée des liens.",
-      "emote": null,
       "next": null
     }
   }

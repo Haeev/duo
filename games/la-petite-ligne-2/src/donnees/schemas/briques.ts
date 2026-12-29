@@ -107,6 +107,7 @@ export const BRICK_SCHEMAS = [
       off: AlarmText,
       sleep: AlarmText,
       rings: AlarmText,
+      waits: AlarmText,
     }),
   }),
   /** Ranger: des cases comme celles du sac, partagées par les deux joueurs. */

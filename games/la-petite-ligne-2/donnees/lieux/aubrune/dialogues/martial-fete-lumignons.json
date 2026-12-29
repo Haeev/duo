@@ -60,7 +60,6 @@
       "kind": "line",
       "speaker": "martial",
       "text": "Mes bouts de cierge finissent en lumignons. L'évêché n'a pas d'avis là-dessus: je n'ai pas posé la question. Vent arrière.",
-      "emote": null,
       "next": null
     },
     "e2": {
@@ -79,7 +78,6 @@
       "kind": "line",
       "speaker": "martial",
       "text": "Ta moitié m'a demandé si c'était une fête religieuse. J'ai dit: c'est une fête. Le reste se discute en montée, pas un soir pareil.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -98,7 +96,6 @@
       "kind": "line",
       "speaker": "martial",
       "text": "Six clochers, six nuits d'été. Les cinq autres, on se couche tôt. Ici, on veille pour des gens qui ne sont pas là. Je reste.",
-      "emote": null,
       "next": null
     },
     "heure": {
@@ -121,7 +118,6 @@
       "kind": "line",
       "speaker": "martial",
       "text": "Au cimetière. Un seul, au milieu, pour tout le monde. Je ne connais pas encore les noms. Je les apprends. Il y a le temps.",
-      "emote": null,
       "next": null
     }
   }

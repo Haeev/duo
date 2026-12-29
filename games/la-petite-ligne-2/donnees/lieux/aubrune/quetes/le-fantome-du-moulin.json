@@ -19,6 +19,7 @@
         {
           "id": "farine",
           "objective": "Berthe a fini de compter sa farine. Va la voir dans la cour du moulin, et parle fort: la meule est jalouse.",
+          "doneText": "Berthe a compté: onze kilos de moins.",
           "target": {
             "villager": "berthe"
           },
@@ -50,6 +51,7 @@
         {
           "id": "leon",
           "objective": "Léon jure qu'il a vu un géant pâle. Fais-le parler: au pré le matin, sur la place l'après-midi.",
+          "doneText": "Léon a raconté son géant pâle.",
           "target": {
             "villager": "leon"
           },
@@ -82,6 +84,7 @@
         {
           "id": "jeanne",
           "objective": "Jeanne aussi a vu quelque chose au moulin. Elle a sûrement un carnet là-dessus.",
+          "doneText": "Jeanne l'a dit: il sent le beurre chaud.",
           "target": {
             "villager": "jeanne"
           },
@@ -114,6 +117,7 @@
         {
           "id": "mures",
           "objective": "Le tarif de Léon: quatre poignées de mûres (ronces de la tranchée, été et automne), ou un pot de confiture de Rosalie, au quai les jours de train.",
+          "doneText": "Léon a eu son tarif, et montré la cachette.",
           "target": {
             "villager": "leon"
           },
@@ -181,6 +185,7 @@
         {
           "id": "piste",
           "objective": "Au jour, suis les pas blancs: le portail, le chemin du Moulin, la Grand-Route. Ils mènent bien quelque part.",
+          "doneText": "Les pas blancs sont suivis jusqu'au bout.",
           "target": {
             "point": "gr6"
           },
@@ -217,6 +222,7 @@
         {
           "id": "mado",
           "objective": "Mado rit trop fort, et elle cache un torchon. Demande-lui gentiment.",
+          "doneText": "Mado a lâché le secret de Barnabé.",
           "target": {
             "villager": "mado"
           },
@@ -284,6 +290,7 @@
         {
           "id": "parrain",
           "objective": "Berthe l'a dit: on l'envoie chez un boulanger. Parle de Barnabé à Achille, au fournil.",
+          "doneText": "Achille prend Barnabé au fournil.",
           "target": {
             "villager": "achille"
           },
@@ -319,6 +326,7 @@
         {
           "id": "tablier",
           "objective": "Barnabé fait les cent pas près du fournil sans oser entrer. Porte-lui la réponse d'Achille.",
+          "doneText": "Barnabé a la réponse d'Achille.",
           "target": {
             "villager": "barnabe"
           },
@@ -358,6 +366,7 @@
         {
           "id": "brioche",
           "objective": "Va dire à Berthe où dort son fantôme, maintenant. Elle a quelque chose pour toi.",
+          "doneText": "Berthe sait qui pétrissait chez elle.",
           "target": {
             "villager": "berthe"
           },

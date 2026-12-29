@@ -34,6 +34,7 @@ import type {
   WitnessOptions,
 } from '../../src/atelier/types';
 import { chargerControle, type ControleCoherence } from './controle.ts';
+import { dossierEntier } from '../lieu/source.ts';
 import { enregistrerOperations, type ResultatEnregistrement } from './enregistrement.ts';
 
 const PACKAGE = path.resolve(import.meta.dirname, '..', '..');
@@ -47,7 +48,7 @@ const SERVER = {
   pageTimeoutMs: 120_000,
   callTimeoutMs: 180_000,
   /** Dossiers du paquet dont un changement périme la page. */
-  watched: ['src', 'donnees', 'assets', 'atelier.html'],
+  watched: ['src', 'donnees', 'assets', 'atelier.html', path.join('.atelier', 'lieux')],
   preinstalled: '/opt/pw-browsers/chromium',
   /** Un changement sur le disque moins de (ms) après une écriture de la session est le sien. */
   ownWriteMs: 5000,
@@ -200,7 +201,8 @@ class Session {
         host: '127.0.0.1',
         port: 0,
         hmr: false,
-        watch: { ignored: ['**/.atelier/**', '**/dist/**', '**/docs/**'] },
+        // De `.atelier/`, seuls comptent les plans et les cartes entiers (`dossierEntier`).
+        watch: { ignored: [/[\\/]\.atelier[\\/](?!lieux([\\/]|$))/, '**/dist/**', '**/docs/**'] },
       },
       plugins: [
         {
@@ -327,7 +329,10 @@ class Session {
       ...(malgre === undefined ? {} : { malgre }),
     });
     if (result.enregistre) {
-      this.forget([...result.source, ...result.fabriques, ...result.logements]);
+      const whole = ['plan.json', 'carte.json'].map((name) =>
+        path.join(dossierEntier(result.lieu), name),
+      );
+      this.forget([...result.source, ...result.fabriques, ...result.logements, ...whole]);
       if (list === undefined) this.operations = [];
       await this.load();
       this.reloads += 1;

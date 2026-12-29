@@ -72,21 +72,18 @@
       "kind": "line",
       "speaker": "marthe",
       "text": "Ta moitié m'a déjà répondu. Je ne te dirai pas quoi. Je ne suis pas Odette.",
-      "emote": null,
       "next": "n1"
     },
     "n1": {
       "kind": "line",
       "speaker": "marthe",
       "text": "Votre lumignon, à la barrière: il brûle pour qui ? La coutume dit: pour ceux qui partent. Je suis pour la coutume.",
-      "emote": null,
       "next": "n2"
     },
     "n2": {
       "kind": "line",
       "speaker": "marthe",
       "text": "Firmin, lui, veut qu'il brûle pour ceux qui reviennent. Depuis votre arrivée, il a des idées. Tranchez à deux, à voix haute.",
-      "emote": null,
       "next": "n3"
     },
     "n3": {
@@ -131,7 +128,6 @@
       "kind": "line",
       "speaker": "marthe",
       "text": "Parlez. La cire a toute la journée pour durcir. Moi aussi.",
-      "emote": null,
       "next": null
     },
     "accord": {
@@ -176,21 +172,18 @@
       "kind": "line",
       "speaker": "marthe",
       "text": "Une voix. Il m'en faut deux, et la même. Je ne sonne pas pour un seul avis.",
-      "emote": null,
       "next": null
     },
     "desaccord": {
       "kind": "line",
       "speaker": "marthe",
       "text": "Deux gardes, deux avis. Mettez-vous d'accord, puis revenez. Un lumignon ne brûle pas pour deux raisons contraires.",
-      "emote": null,
       "next": null
     },
     "fin": {
       "kind": "line",
       "speaker": "marthe",
       "text": "À la nuit, à la barrière, avec ta moitié. Et abritez la flamme: le vent de la tranchée n'a aucun respect.",
-      "emote": null,
       "next": null
     },
     "accord-partent": {
@@ -235,14 +228,12 @@
       "kind": "line",
       "speaker": "marthe",
       "text": "L'an dernier, votre lumignon a brûlé pour ceux qui partent. La coutume. Je l'ai regardé jusqu'à la dernière goutte de cire.",
-      "emote": null,
       "next": "an-invite-partent"
     },
     "an-invite-partent": {
       "kind": "line",
       "speaker": "marthe",
       "text": "Cette année, on garde ou on change ? Une coutume tient à ce qu'on la rallume. Tranchez à deux, à voix haute.",
-      "emote": null,
       "next": "an-moitie-partent"
     },
     "an-moitie-partent": {
@@ -265,7 +256,6 @@
       "kind": "line",
       "speaker": "marthe",
       "text": "Ta moitié m'a déjà répondu. Je ne te dirai pas quoi. Je ne suis pas Odette.",
-      "emote": null,
       "next": "an-choix-partent"
     },
     "an-choix-partent": {
@@ -352,14 +342,12 @@
       "kind": "line",
       "speaker": "marthe",
       "text": "L'an dernier, votre lumignon a brûlé pour ceux qui reviennent. Firmin l'a regardé toute la nuit. Il ne comptait même pas les minutes.",
-      "emote": null,
       "next": "an-invite-reviennent"
     },
     "an-invite-reviennent": {
       "kind": "line",
       "speaker": "marthe",
       "text": "Cette année, on garde ou on change ? Une coutume tient à ce qu'on la rallume. Tranchez à deux, à voix haute.",
-      "emote": null,
       "next": "an-moitie-reviennent"
     },
     "an-moitie-reviennent": {
@@ -382,7 +370,6 @@
       "kind": "line",
       "speaker": "marthe",
       "text": "Ta moitié m'a déjà répondu. Je ne te dirai pas quoi. Je ne suis pas Odette.",
-      "emote": null,
       "next": "an-choix-reviennent"
     },
     "an-choix-reviennent": {

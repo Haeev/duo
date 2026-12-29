@@ -37,7 +37,6 @@
       "kind": "line",
       "speaker": "rosalie",
       "text": "Rosalie Vasseur, mécanicienne. Ma locomotive s'appelle Georgette. Ne la regarde pas de travers: elle boude.",
-      "emote": null,
       "next": "t0"
     },
     "t0": {
@@ -56,7 +55,6 @@
       "kind": "line",
       "speaker": "rosalie",
       "text": "Je repars à l'heure. Toujours. Sauf quand il y a de la tarte. La tarte, c'est un cas de force majeure.",
-      "emote": null,
       "next": "t1"
     },
     "t1": {
@@ -75,7 +73,6 @@
       "kind": "line",
       "speaker": "rosalie",
       "text": "Un train de nuit crème ? Ha ! À mon dépôt, on a du noir, du vert, et du rouillé. Le crème, c'est pour les desserts.",
-      "emote": null,
       "next": "t2"
     },
     "t2": {
@@ -160,35 +157,30 @@
       "kind": "line",
       "speaker": "rosalie",
       "text": "Rails mouillés ! Georgette patine au démarrage. Elle déteste ça: elle trouve que ça fait débutante.",
-      "emote": null,
       "next": null
     },
     "brume": {
       "kind": "line",
       "speaker": "rosalie",
       "text": "Brume sur la ligne: je roule au sifflet. Un coup long à chaque courbe. Les vaches du haut me répondent.",
-      "emote": null,
       "next": null
     },
     "confitures": {
       "kind": "line",
       "speaker": "rosalie",
       "text": "Le samedi, je reste jusqu'à 14 h 40: on charge les confitures de la ferme et les bouquets. Georgette adore sentir la fraise.",
-      "emote": null,
       "next": null
     },
     "samedi": {
       "kind": "line",
       "speaker": "rosalie",
       "text": "Le samedi, je reste jusqu'à 14 h 40. Georgette boit, je casse la croûte, et le quai me raconte sa semaine.",
-      "emote": null,
       "next": null
     },
     "quai": {
       "kind": "line",
       "speaker": "rosalie",
       "text": "Un arrêt court, pas une minute de plus. Georgette reprend son souffle. Moi aussi, mais je le montre moins.",
-      "emote": null,
       "next": null
     }
   }

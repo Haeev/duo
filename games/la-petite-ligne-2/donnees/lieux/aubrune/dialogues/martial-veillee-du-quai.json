@@ -75,7 +75,6 @@
       "kind": "line",
       "speaker": "martial",
       "text": "Le soir au quai, le dimanche au parvis: j'espère les mêmes têtes. Ici, en tout cas, elles chantent sans que je demande.",
-      "emote": null,
       "next": null
     },
     "e2": {
@@ -94,7 +93,6 @@
       "kind": "line",
       "speaker": "martial",
       "text": "Ta moitié m'a gardé une place sur le banc. J'ai posé mon vélo contre la halte. Il veille aussi: il a un pneu à plat.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -113,7 +111,6 @@
       "kind": "line",
       "speaker": "martial",
       "text": "Six clochers, et un seul quai. Je vous le dis en confidence: c'est le quai qui a la meilleure acoustique.",
-      "emote": null,
       "next": null
     }
   }

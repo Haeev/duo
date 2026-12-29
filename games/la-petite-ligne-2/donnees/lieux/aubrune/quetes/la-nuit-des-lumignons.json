@@ -49,6 +49,7 @@
         {
           "id": "coquilles",
           "objective": "Il manque des coquilles pour les lumignons des derniers arrivés: porte deux œufs à Marthe, sur le parvis.",
+          "doneText": "Marthe a ses coquilles.",
           "target": {
             "villager": "marthe"
           },

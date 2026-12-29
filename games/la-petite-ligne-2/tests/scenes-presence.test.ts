@@ -381,6 +381,30 @@ describe('présence des joueurs pendant une attente', () => {
     expect(missedText(content, AUBRUNE, 'les-lisses-en-fleurs', 'late')).toMatch(/prochaine fête/);
   });
 
+  it('rouverte bien après l’heure, on a une minute pour refaire le geste (AZ05)', () => {
+    const sim = vigil();
+    moveTo(sim, 0, 'pn-s');
+    moveTo(sim, 1, 'quai');
+    sim.world.minutes = 345 + SCENE_WAITING.onStageMinutes + 10;
+    // Ils essaient depuis plus d'une minute, un appui toutes les vingt secondes.
+    for (let i = 0; i < 100 * 30; i++) stepHeld(sim, i % 600 < 30 ? [0] : []);
+    const back = reopen(sim);
+    expect(untilMissed(back, SCENE_WAITING.idleSeconds - 5)).toEqual([]);
+    expect(untilMissed(back, 10)).toEqual(['l-autorail-creme']);
+  });
+
+  it('la carte prévient dans la dernière demi-heure, pas avant (AZ05)', () => {
+    const sim = vigil();
+    moveTo(sim, 0, 'pn-s');
+    moveTo(sim, 1, 'quai');
+    const last = 345 + SCENE_WAITING.onStageMinutes - SCENE_WAITING.warningMinutes;
+    const note = (): string => sceneCardModel(sim.world, content, 0)?.note ?? '';
+    sim.world.minutes = last - 40;
+    expect(note()).not.toMatch(/heure est passée/);
+    sim.world.minutes = last + 15;
+    expect(note()).toMatch(/heure est passée/);
+  });
+
   it('une veillée de chaque soir ne renvoie pas à la prochaine fête (AW05)', () => {
     const text = missedText(content, AUBRUNE, 'la-veillee-du-quai');
     expect(text).toMatch(/18\sh\s30/);

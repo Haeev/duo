@@ -24,14 +24,12 @@
       "kind": "line",
       "speaker": "honorine",
       "text": "Quarante ans que je raconte que Marthe l'a cachée. C'était un bon mensonge: je le croyais moi-même.",
-      "emote": null,
       "next": "n3"
     },
     "n3": {
       "kind": "line",
       "speaker": "honorine",
       "text": "« Ensemble. » Elle ne viendra pas me chercher. Et moi, je ne monte plus aux échelles. Depuis mardi.",
-      "emote": null,
       "next": "fin"
     },
     "fin": {

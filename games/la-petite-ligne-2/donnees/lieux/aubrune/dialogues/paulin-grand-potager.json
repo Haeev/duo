@@ -20,7 +20,6 @@
       "kind": "line",
       "speaker": "paulin",
       "text": "Non. Je ne suis pas passé chez vous cette nuit avec la charrue.",
-      "emote": null,
       "next": "n2"
     },
     "n2": {
@@ -45,14 +44,12 @@
       "kind": "line",
       "speaker": "paulin",
       "text": "Et si quelqu'un l'a fait, ça fait vingt-quatre carrés. Et huit places au poulailler. Je dis ça.",
-      "emote": null,
       "next": "n4"
     },
     "n4": {
       "kind": "line",
       "speaker": "paulin",
       "text": "Des gardes qui tiennent la barrière, ça mange. Voilà.",
-      "emote": null,
       "next": null
     }
   }

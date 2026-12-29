@@ -27,21 +27,18 @@
       "kind": "line",
       "speaker": "basile",
       "text": "Chambre. Plancher neuf. Fenêtre.",
-      "emote": null,
       "next": "n2"
     },
     "n2": {
       "kind": "line",
       "speaker": "basile",
       "text": "Trois cents euros. Six planches. Deux bûches.",
-      "emote": null,
       "next": "n3"
     },
     "n3": {
       "kind": "line",
       "speaker": "basile",
       "text": "Le lit ira là. Au sec.",
-      "emote": null,
       "next": "etal"
     },
     "etal": {

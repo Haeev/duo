@@ -47,7 +47,6 @@
       "kind": "line",
       "speaker": "paulin",
       "text": "Non. Enfin, bonjour. Mais non quand même, au cas où tu demanderais quelque chose.",
-      "emote": null,
       "next": "t0"
     },
     "t0": {
@@ -66,7 +65,6 @@
       "kind": "line",
       "speaker": "paulin",
       "text": "Bonjour. La terre est bonne, ici. Je ne le dirai pas deux fois: elle prendrait la grosse tête.",
-      "emote": null,
       "next": "t1"
     },
     "t1": {
@@ -85,7 +83,6 @@
       "kind": "line",
       "speaker": "paulin",
       "text": "Tu veux des graines ? Vois Margot. Moi, je les donnerais, et après on n'a plus de quoi semer.",
-      "emote": null,
       "next": "t2"
     },
     "t2": {
@@ -104,7 +101,6 @@
       "kind": "line",
       "speaker": "paulin",
       "text": "Bonjour. Léon dit qu'il a labouré le champ du haut tout seul. C'est le champ du bas, et c'était moi. Mais il a regardé.",
-      "emote": null,
       "next": "t3"
     },
     "t3": {
@@ -209,42 +205,36 @@
       "kind": "line",
       "speaker": "paulin",
       "text": "Pluie. Bon pour les poireaux. Mauvais pour le foin. Je ne suis jamais content en entier. C'est un métier.",
-      "emote": null,
       "next": null
     },
     "brume": {
       "kind": "line",
       "speaker": "paulin",
       "text": "Brume. On ne voit pas le bout du rang. Je sais où il est. Enfin. Je sais où il devrait être.",
-      "emote": null,
       "next": null
     },
     "gue": {
       "kind": "line",
       "speaker": "paulin",
       "text": "Je ne bouge pas d'ici tant que le gué n'est pas refait. Non. Même pour manger. Margot m'apporte la soupe. C'est différent.",
-      "emote": null,
       "next": null
     },
     "matin": {
       "kind": "line",
       "speaker": "paulin",
       "text": "Le matin, je suis aux champs. Je bine. Un rang, puis l'autre. Ne me demande pas si ça avance: ça pousse, c'est tout.",
-      "emote": null,
       "next": null
     },
     "apres-midi": {
       "kind": "line",
       "speaker": "paulin",
       "text": "L'après-midi, je regarde lever ce que j'ai semé. Il ne se passe rien. C'est exactement ce qu'il faut.",
-      "emote": null,
       "next": null
     },
     "nuit": {
       "kind": "line",
       "speaker": "paulin",
       "text": "La journée est finie. Je ne parle pas après la soupe. Enfin, si. Mais moins.",
-      "emote": null,
       "next": null
     }
   }

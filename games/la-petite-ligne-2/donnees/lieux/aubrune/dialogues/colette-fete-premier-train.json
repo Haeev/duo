@@ -79,7 +79,6 @@
       "kind": "line",
       "speaker": "colette",
       "text": "Ta moitié et toi, vous veillerez tard. Passez prendre un bol avant la nuit: c'est la maison qui offre, et la maison insiste.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -98,7 +97,6 @@
       "kind": "line",
       "speaker": "colette",
       "text": "La part du bout de table, côté voie, on n'y touche pas. C'est pour qui arrive en retard. Demain matin, elle n'y sera plus. Je ne cherche pas à savoir.",
-      "emote": null,
       "next": null
     }
   }

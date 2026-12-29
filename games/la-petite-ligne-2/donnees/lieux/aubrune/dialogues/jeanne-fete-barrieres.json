@@ -79,7 +79,6 @@
       "kind": "line",
       "speaker": "jeanne",
       "text": "Ta moitié et toi, vous relevez la barrière à quelle heure pile ? J'ai parié sur dix-sept heures quatre. Ne vous pressez pas.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -98,7 +97,6 @@
       "kind": "line",
       "speaker": "jeanne",
       "text": "Quand la lisse remonte, il pleut des pétales. Honorine dit qu'un pétale attrapé au vol, c'est un an de chance. Elle ment peut-être.",
-      "emote": null,
       "next": null
     }
   }

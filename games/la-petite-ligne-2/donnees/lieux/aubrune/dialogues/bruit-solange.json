@@ -24,7 +24,6 @@
       "kind": "line",
       "speaker": "solange",
       "text": "Avalé, avec les boutons ? Des boutons dorés ! Quel gâchis. Quel rôle, surtout. Odette le sait ?",
-      "emote": null,
       "next": "dit"
     },
     "dit": {

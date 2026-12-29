@@ -18,6 +18,8 @@ test('trajet en train: vote des deux joueurs puis arrivée à la halte', async (
     await expect
       .poll(async () => (await side.aim(index))?.verb ?? null, { timeout: 20_000 })
       .not.toBeNull();
+  // Au noir, un appui ne compte pas: chacun agit une fois l'image éclairée.
+  await Promise.all([host.untilLit(), guest.untilLit()]);
   const departure = Date.now();
   await host.press('Space');
   await guest.press('Space');
@@ -26,6 +28,7 @@ test('trajet en train: vote des deux joueurs puis arrivée à la halte', async (
   await host.page.waitForTimeout(500);
   await host.shot('1-en-route');
 
+  await Promise.all([host.untilLit(), guest.untilLit()]);
   // Un seul vote (touche d'action) ne passe pas le trajet: la bulle attend l'autre.
   await host.press('Space');
   const waiting = await duo.until(

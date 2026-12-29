@@ -24,21 +24,18 @@
       "kind": "line",
       "speaker": "firmin",
       "text": "À cause de cette minute, le dernier train est parti sans... sans quelqu'un. Voilà.",
-      "emote": null,
       "next": "n3"
     },
     "n3-qui-1": {
       "kind": "line",
       "speaker": "firmin",
       "text": "Sans quelqu'un qui était toujours à l'heure. Ça suffit comme ça.",
-      "emote": null,
       "next": "fin"
     },
     "n3-peu-1": {
       "kind": "line",
       "speaker": "firmin",
       "text": "Sur une ligne, une minute, c'est un train. Demande à n'importe quel lapin.",
-      "emote": null,
       "next": "fin"
     },
     "n3": {
@@ -64,7 +61,6 @@
       "kind": "line",
       "speaker": "firmin",
       "text": "Qu'il avoue, et il la règle. Sinon elle restera à 5 h 12, et le règlement avec.",
-      "emote": null,
       "next": null
     }
   }

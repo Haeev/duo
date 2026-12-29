@@ -60,7 +60,6 @@
       "kind": "line",
       "speaker": "ambroise",
       "text": "Une soupe se juge à quatre-vingts degrés. Pas avant, pas après. J'ai attendu la bonne minute. Elles m'ont traité de pendule.",
-      "emote": null,
       "next": null
     },
     "e2": {
@@ -79,7 +78,6 @@
       "kind": "line",
       "speaker": "ambroise",
       "text": "Ta moitié souffle sur sa cuillère en trois temps. Régulier. Je n'ai rien à redire, et ça m'arrive peu.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -98,7 +96,6 @@
       "kind": "line",
       "speaker": "ambroise",
       "text": "Firmin trouve la panade trop épaisse, donc je la trouve parfaite. Nous sommes réconciliés: il faut bien s'entretenir.",
-      "emote": null,
       "next": null
     }
   }

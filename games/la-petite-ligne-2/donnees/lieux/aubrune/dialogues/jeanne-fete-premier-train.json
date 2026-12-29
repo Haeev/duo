@@ -79,7 +79,6 @@
       "kind": "line",
       "speaker": "jeanne",
       "text": "Ta moitié et toi, vous le voyez de près, vous. Moi, Solange me couche à dix heures. Regardez bien. Je veux tous les détails.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -98,7 +97,6 @@
       "kind": "line",
       "speaker": "jeanne",
       "text": "Firmin m'a redonné un caramel pour mon pari. Celui-là est neuf. Je préférais celui de 1987: c'était une preuve.",
-      "emote": null,
       "next": null
     }
   }

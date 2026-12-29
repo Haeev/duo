@@ -7,8 +7,9 @@
  * l'outil en main, puis ce qui peut servir, enfin ce qui est refusé (la bulle dit ce qui manque);
  * à rang égal, ce qui est dans le regard (`aimLookHalfAngleDeg`) avant ce qui n'est que plus
  * proche, puis le plus proche de l'axe du regard. Exception: un objet au sol qu'on regarde et qu'on
- * peut ramasser passe devant une porte ouverte (on la franchit aussi en marchant), même s'il a été
- * lâché là exprès; poches pleines, il est refusé et la porte redevient la cible.
+ * peut ramasser passe devant une porte ouverte (on la franchit aussi en marchant); poches pleines, il
+ * est refusé et la porte redevient la cible. Ce que le joueur a posé là lui-même (`by`) passe au
+ * contraire après la porte qu'il regarde: il s'en est défait, il veut sortir.
  */
 import type { PlaceContent } from '../../donnees/charger';
 import type { Brick, BrickId } from '../../donnees/schemas/briques';
@@ -37,6 +38,7 @@ import { tram } from '../tramway/porte';
 import { isAboard } from '../tramway/places';
 import { postureOf } from './postures';
 import { groundAimId } from './ramasser';
+import { alarmIsSet } from '../scenes/reveil';
 import { alarmBehaviour, sleepVerb } from './reveil';
 import { BRICK_BEHAVIOURS, ENTITY_BEHAVIOURS } from './registre';
 import type {
@@ -140,6 +142,7 @@ function lyingAim(look: Look, player: PlayerIndex, place: ReadPlace, bed: string
       action: 'alarm',
       verb,
       ...(second === null ? {} : { second }),
+      ...(alarmIsSet(look) ? { byConfirm: true as const } : {}),
       refusal: null,
       x: prop.x,
       y: prop.y,
@@ -209,12 +212,17 @@ export function aimOf(
   /** Le meilleur passage ouvert et le meilleur du reste, à part: l'ordre d'examen ne décide pas. */
   const passage: Best = { aim: null, rank: Number.POSITIVE_INFINITY };
   const other: Best = { aim: null, rank: Number.POSITIVE_INFINITY };
+  /** Ce que ce joueur a posé lui-même: à part, une porte dans le regard passe devant. */
+  const own: Best = { aim: null, rank: Number.POSITIVE_INFINITY };
+  let passageAhead = false;
   /** Un objet au sol dans le regard se ramasse: aucune porte ouverte ne passe devant. */
   let groundAhead = false;
-  const chosen = (): Aim | null =>
-    passage.aim === null || (groundAhead && other.aim !== null) || other.rank < passage.rank
-      ? other.aim
+  const chosen = (): Aim | null => {
+    const rest = !passageAhead && own.rank < other.rank ? own : other;
+    return passage.aim === null || (groundAhead && rest.aim !== null) || rest.rank < passage.rank
+      ? rest.aim
       : passage.aim;
+  };
 
   const consider = (
     kind: AimKind,
@@ -222,6 +230,7 @@ export function aimOf(
     x: number,
     y: number,
     pick: () => { action: ActionId; verb: string; refusal: string | null; tool: boolean } | null,
+    mine = false,
   ): void => {
     const distance = Math.hypot(x - px, y - py);
     if (distance > reach) return;
@@ -234,8 +243,10 @@ export function aimOf(
     const unseen = angle > lookHalfAngle ? 2 : 0;
     const rank =
       tier * 10 + unseen + angle / halfAngle + (CORE_TUNING.aimDistanceWeight * distance) / reach;
-    if (kind === 'ground' && tier === 1 && unseen === 0) groundAhead = true;
-    const best = picked.action === 'passage' && tier === 1 ? passage : other;
+    const open = picked.action === 'passage' && tier === 1;
+    if (kind === 'ground' && !mine && tier === 1 && unseen === 0) groundAhead = true;
+    if (open && unseen === 0) passageAhead = true;
+    const best = open ? passage : mine ? own : other;
     if (rank >= best.rank) return;
     best.rank = rank;
     best.aim = {
@@ -298,12 +309,19 @@ export function aimOf(
   const { pickup, talk } = ENTITY_BEHAVIOURS;
   for (const item of place.ground) {
     const id = groundAimId(item.id);
-    consider('ground', id, item.x, item.y, () => ({
-      action: 'pickup',
-      verb: pickup.verb,
-      refusal: exhaustedActionRefusal(look, player, 'pickup') ?? pickup.refuse(look, player, id),
-      tool: false,
-    }));
+    consider(
+      'ground',
+      id,
+      item.x,
+      item.y,
+      () => ({
+        action: 'pickup',
+        verb: pickup.verb,
+        refusal: exhaustedActionRefusal(look, player, 'pickup') ?? pickup.refuse(look, player, id),
+        tool: false,
+      }),
+      item.by === player,
+    );
   }
   for (const id in place.villagers) {
     const body = place.villagers[id]?.body;

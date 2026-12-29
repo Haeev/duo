@@ -24,14 +24,12 @@
       "kind": "line",
       "speaker": "basile",
       "text": "Quatre pages. Tous mes mots. Mis là-dedans. Un soir.",
-      "emote": null,
       "next": "n3"
     },
     "n3": {
       "kind": "line",
       "speaker": "basile",
       "text": "Pour Odette. Pas de réponse. J'ai compris: non. Depuis: économies.",
-      "emote": null,
       "next": "n4"
     },
     "n4-jamais-1": {
@@ -45,14 +43,12 @@
       "kind": "line",
       "speaker": "basile",
       "text": "Trente ans. De silence. Pour rien.",
-      "emote": null,
       "next": "fin"
     },
     "n4-pages-1": {
       "kind": "line",
       "speaker": "basile",
       "text": "Recto verso. Avec des adjectifs.",
-      "emote": null,
       "next": "fin"
     },
     "n4": {
@@ -78,7 +74,6 @@
       "kind": "line",
       "speaker": "basile",
       "text": "Porte-la. Non. Attends. ... Si. Porte-la. Moi, je rabote. Très fort.",
-      "emote": null,
       "next": null
     }
   }

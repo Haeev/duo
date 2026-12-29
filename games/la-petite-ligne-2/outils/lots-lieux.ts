@@ -84,6 +84,30 @@ export function readLots(root: string): PlaceLot[] {
   return lots;
 }
 
+/** Sources d'un lieu à lots qui ne sont pas des fiches: le plan se fabrique, `lot.json` reste ici. */
+const NOT_SHEETS = /^(plan\/|lot\.json$)/;
+
+/**
+ * Lieu monté à moitié: les fiches absentes de `donnees/lieux/<lieu>/`, alors que ce dossier existe.
+ * Vide: le lieu n'est pas monté du tout, ou il l'est en entier. Un poids relevé sur un lieu
+ * incomplet est trop faible, et rien d'autre ne le montrerait.
+ */
+export function missingSheets(root: string, place: string): string[] {
+  const mounted = path.join(root, 'donnees', 'lieux', place);
+  const source = path.join(root, 'donnees-src', 'lieux', place);
+  if (!existsSync(mounted) || !existsSync(source)) return [];
+  const sheets = readdirSync(source, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile() && entry.name.endsWith('.json'))
+    .map((entry) =>
+      path.relative(source, path.join(entry.parentPath, entry.name)).split(path.sep).join('/'),
+    )
+    .filter((file) => !NOT_SHEETS.test(file))
+    .map((file) => (file === 'lieu-du-jeu.json' ? 'lieu.json' : file));
+  return [...new Set([...sheets, 'lieu.json', 'plan.json', 'carte.json'])]
+    .filter((file) => !existsSync(path.join(mounted, file)))
+    .sort();
+}
+
 const glob = (patterns: readonly string[], options: string): string =>
   `import.meta.glob(${JSON.stringify(patterns)}, { eager: true, import: 'default'${options} })`;
 const filesGlob = (patterns: readonly string[]): string =>

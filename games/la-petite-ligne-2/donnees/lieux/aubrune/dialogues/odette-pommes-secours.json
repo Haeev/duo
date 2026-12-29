@@ -72,14 +72,12 @@
       "kind": "line",
       "speaker": "odette",
       "text": "Déjà mangées ? Avant la veillée ? ... Les deux dernières du panier. Après, c'est les pépins.",
-      "emote": null,
       "next": null
     },
     "plein": {
       "kind": "line",
       "speaker": "odette",
       "text": "Tes poches débordent. Fais de la place: mes pommes d'hiver ne voyagent pas dans les mains.",
-      "emote": null,
       "next": null
     }
   }

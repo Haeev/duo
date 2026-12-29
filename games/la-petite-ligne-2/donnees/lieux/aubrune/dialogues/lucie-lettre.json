@@ -24,21 +24,18 @@
       "kind": "line",
       "speaker": "lucie",
       "text": "« Merci pour la lanterne. On y voit clair, d'ici. Bureau 512: frappez fort, je deviens sourd. Amitiés à Firmin, qui a bien tenu le registre. É. L. »",
-      "emote": null,
       "next": "n3"
     },
     "n3-firmin-1": {
       "kind": "line",
       "speaker": "lucie",
       "text": "Il est derrière toi. Il lit par-dessus ton épaule depuis le début. Il fait celui qui regarde un nuage.",
-      "emote": null,
       "next": "fin"
     },
     "n3-hier-1": {
       "kind": "line",
       "speaker": "lucie",
       "text": "Je distribue, je n'explique pas. Si j'expliquais le courrier, je ne dormirais plus.",
-      "emote": null,
       "next": "fin"
     },
     "n3": {

@@ -60,7 +60,6 @@
       "kind": "line",
       "speaker": "paulin",
       "text": "Non. Pas de bougie dans mes foins. ... Sur la pierre du gué, oui. La pierre, ça ne brûle pas.",
-      "emote": null,
       "next": null
     },
     "e2": {
@@ -79,7 +78,6 @@
       "kind": "line",
       "speaker": "paulin",
       "text": "Ta moitié m'a demandé pour qui. Non. ... Je le dirai au gué, à la nuit. Pas devant tout le parvis.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -98,7 +96,6 @@
       "kind": "line",
       "speaker": "paulin",
       "text": "Fêter la nuit en plein été, quand elle ne dure rien. Non. ... Remarque, ça fait moins de cire.",
-      "emote": null,
       "next": null
     },
     "heure": {
@@ -121,7 +118,6 @@
       "kind": "line",
       "speaker": "paulin",
       "text": "Pour ceux qui ont tenu la ferme avant nous. Ils sont partis sans se retourner. Moi, je reste. Non, ne dis rien.",
-      "emote": null,
       "next": null
     }
   }

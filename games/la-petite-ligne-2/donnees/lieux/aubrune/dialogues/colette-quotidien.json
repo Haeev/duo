@@ -67,7 +67,6 @@
       "kind": "line",
       "speaker": "colette",
       "text": "Bonjour ! Assieds-toi. Non ? Alors reste debout, mais prends quelque chose: un client debout, ça fait désordre.",
-      "emote": null,
       "next": "t0"
     },
     "t0": {
@@ -86,7 +85,6 @@
       "kind": "line",
       "speaker": "colette",
       "text": "Te voilà ! J'ai goûté la soupe d'Odette. Elle est bonne. Je le dis une fois, et je ne le répéterai pas devant elle.",
-      "emote": null,
       "next": "t1"
     },
     "t1": {
@@ -105,7 +103,6 @@
       "kind": "line",
       "speaker": "colette",
       "text": "Bonjour ! Firmin est venu. Il a commandé « comme en 1987 ». Je lui ai servi un verre d'eau. Il a eu l'air ému.",
-      "emote": null,
       "next": "t2"
     },
     "t2": {
@@ -124,7 +121,6 @@
       "kind": "line",
       "speaker": "colette",
       "text": "Ah, toi ! Dis-moi franchement: mes rideaux. Trop jaunes ? Ne réponds pas, tu as répondu avec les yeux.",
-      "emote": null,
       "next": "t3"
     },
     "t3": {
@@ -143,7 +139,6 @@
       "kind": "line",
       "speaker": "colette",
       "text": "Bonjour ! Les quilles sont astiquées. Je te prends quand tu veux. Je gagne toujours, mais on s'amuse quand même.",
-      "emote": null,
       "next": "t4"
     },
     "t4": {
@@ -162,7 +157,6 @@
       "kind": "line",
       "speaker": "colette",
       "text": "Te voilà ! Achille s'est endormi sur mon comptoir. Je l'ai couvert d'un torchon propre. C'est ça, l'hôtellerie.",
-      "emote": null,
       "next": "t5"
     },
     "t5": {
@@ -275,42 +269,36 @@
       "kind": "line",
       "speaker": "colette",
       "text": "Le matin, c'est café et nouvelles. Les nouvelles sont gratuites, mais on les paie quand même.",
-      "emote": null,
       "next": null
     },
     "midi": {
       "kind": "line",
       "speaker": "colette",
       "text": "À midi, plat du jour. Il n'y en a qu'un. Comme ça, personne n'hésite, et moi non plus.",
-      "emote": null,
       "next": null
     },
     "soir": {
       "kind": "line",
       "speaker": "colette",
       "text": "Le soir, on pousse les tables. Si quelqu'un chante, je ne l'empêche pas. Sauf Barnabé après dix heures.",
-      "emote": null,
       "next": null
     },
     "nuit": {
       "kind": "line",
       "speaker": "colette",
       "text": "La nuit, je compte les verres. Il en manque toujours un. Je soupçonne Honorine. Elle a une poche profonde.",
-      "emote": null,
       "next": null
     },
     "pluie": {
       "kind": "line",
       "speaker": "colette",
       "text": "Il pleut: la terrasse est rentrée, les clients aussi. Un café plein un jour de pluie, ça sent la laine mouillée et la bonne humeur.",
-      "emote": null,
       "next": null
     },
     "brume": {
       "kind": "line",
       "speaker": "colette",
       "text": "Brume. On ne voit pas l'église d'ici. Marthe sonne quand même: elle n'a jamais eu besoin de voir pour avoir raison.",
-      "emote": null,
       "next": null
     }
   }

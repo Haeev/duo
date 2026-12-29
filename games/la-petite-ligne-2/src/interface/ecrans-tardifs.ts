@@ -496,18 +496,20 @@ export function createLateScreens(options: LateScreensOptions): LateScreens {
           if (event.type === 'skittles_started') {
             stake = me === null ? 0 : event.stakes[me];
             out = false;
+            returned = false;
             mateAwaited = null;
           }
           if (event.type === 'skittles_waiting' && event.player !== me)
             mateAwaited = event.on ? event.player : null;
+          if (event.type === 'skittles_left' && event.player === mateAwaited) mateAwaited = null;
           if (event.type === 'skittles_ended') {
             waited = false;
             // Partie finie avant l'écran: seule sa fin compte. Rejouer son début effacerait la fin
             // que la table porte déjà, et la carte de fin ne se fermerait plus.
             if (missing) late.forget();
-            // Sorti faute d'écran, arrêtée avant la première boule, ou lot perdu: pas de carte.
+            // Sorti ou renoncé faute d'écran, arrêtée avant la première boule, ou lot perdu: pas de carte.
             const absent = event.refund && mateAwaited !== null;
-            if (out || absent || (missing && (event.refund || lot.lost()))) {
+            if (out || absent || (missing && (returned || event.refund || lot.lost()))) {
               out = false;
               conclude(event);
               mateAwaited = null;

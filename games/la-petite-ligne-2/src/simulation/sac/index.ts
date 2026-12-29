@@ -72,7 +72,7 @@ function onIntent(sim: SimContext, player: PlayerIndex, intent: Intent): void {
         return;
       }
       setStack(state, intent.from, null);
-      dropStack(sim, player, stack);
+      dropStack(sim, player, stack, true);
       sim.touch('players');
       return;
     }

@@ -94,6 +94,8 @@ export const TEXTS = {
     'fish-none': 'Rien ne mord',
     'gift-already-today': 'Déjà offert aujourd’hui',
     gone: 'Plus là',
+    // Jamais écrit: la bulle clignote (`hud.blink`).
+    late: 'Appuie encore',
     'meal-busy': 'Repas déjà servi',
     'missing-ingredients': 'Il manque des ingrédients',
     'missing-item': 'Il te manque l’objet',

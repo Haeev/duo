@@ -67,7 +67,6 @@
       "kind": "line",
       "speaker": "lucie",
       "text": "Bonjour-bonjour ! Pas le temps, j'ai onze minutes de retard sur mon avance. Ha !",
-      "emote": null,
       "next": "t0"
     },
     "t0": {
@@ -86,7 +85,6 @@
       "kind": "line",
       "speaker": "lucie",
       "text": "Tiens, toi ! J'ai une lettre pour Basile. Elle fait trois mots. Il a répondu: deux.",
-      "emote": null,
       "next": "t1"
     },
     "t1": {
@@ -105,7 +103,6 @@
       "kind": "line",
       "speaker": "lucie",
       "text": "Salut ! J'ai photographié une poule de face, ce matin. De face ! Tu sais comme c'est rare, une poule de face ?",
-      "emote": null,
       "next": "t2"
     },
     "t2": {
@@ -124,7 +121,6 @@
       "kind": "line",
       "speaker": "lucie",
       "text": "Bonjour ! Trente ans de courrier en retard, et la plupart des lettres commencent par « Je réponds vite ». Ha !",
-      "emote": null,
       "next": "t3"
     },
     "t3": {
@@ -143,7 +139,6 @@
       "kind": "line",
       "speaker": "lucie",
       "text": "Ah, te voilà ! Souris. Non, ne souris pas. Reste comme ça. Clic. Parfait: l'air de quelqu'un qui va sourire.",
-      "emote": null,
       "next": "t4"
     },
     "t4": {
@@ -162,7 +157,6 @@
       "kind": "line",
       "speaker": "lucie",
       "text": "Bonjour ! Odette m'a demandé ce qu'il y avait dans les lettres. J'ai dit: du papier. Elle m'a privée de soupe.",
-      "emote": null,
       "next": "t5"
     },
     "t5": {
@@ -275,42 +269,36 @@
       "kind": "line",
       "speaker": "lucie",
       "text": "Le matin, je fais la place et la Grand-Route. Les chiens me connaissent. Les boîtes aux lettres aussi.",
-      "emote": null,
       "next": null
     },
     "midi": {
       "kind": "line",
       "speaker": "lucie",
       "text": "L'après-midi, je trie. C'est fou ce qu'on s'écrit, dans un bourg où tout le monde se parle.",
-      "emote": null,
       "next": null
     },
     "soir": {
       "kind": "line",
       "speaker": "lucie",
       "text": "Le soir, je développe. Dans le noir, avec une lampe rouge. Jeanne croit que je fabrique des fantômes.",
-      "emote": null,
       "next": null
     },
     "nuit": {
       "kind": "line",
       "speaker": "lucie",
       "text": "La nuit ? Je dors vite. C'est comme le reste: il faut que ce soit fait.",
-      "emote": null,
       "next": null
     },
     "pluie": {
       "kind": "line",
       "speaker": "lucie",
       "text": "Pluie ! Les adresses coulent, les timbres se décollent, et moi j'arrive quand même. Ha ! Le courrier mouillé se lit deux fois.",
-      "emote": null,
       "next": null
     },
     "brume": {
       "kind": "line",
       "speaker": "lucie",
       "text": "Par brume, je distribue à l'oreille: chaque portail grince à sa façon. Celui d'Ambroise grince à l'heure.",
-      "emote": null,
       "next": null
     }
   }

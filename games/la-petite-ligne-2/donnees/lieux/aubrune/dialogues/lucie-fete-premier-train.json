@@ -79,7 +79,6 @@
       "kind": "line",
       "speaker": "lucie",
       "text": "Ta moitié est floue sur les trois premières. Toi aussi. Vous riez trop. Ne changez rien, ce sont les meilleures.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -98,7 +97,6 @@
       "kind": "line",
       "speaker": "lucie",
       "text": "Des fenêtres ou des gouttes sur l'objectif: je n'ai toujours pas tranché. Ce soir, je laisse l'appareil dans sa sacoche. Exprès.",
-      "emote": null,
       "next": null
     }
   }

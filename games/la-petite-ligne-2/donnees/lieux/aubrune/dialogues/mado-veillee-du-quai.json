@@ -94,7 +94,6 @@
       "kind": "line",
       "speaker": "mado",
       "text": "Ta moitié rit à mes histoires. Toi, tu attends la fin. Ce sont deux bonnes façons. La mienne, c'est de rire avant.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -113,7 +112,6 @@
       "kind": "line",
       "speaker": "mado",
       "text": "Barnabé chante, Armand compte la mesure, Ambroise corrige le tempo. Trois hommes pour une chanson. Je bois ma soupe.",
-      "emote": null,
       "next": null
     }
   }

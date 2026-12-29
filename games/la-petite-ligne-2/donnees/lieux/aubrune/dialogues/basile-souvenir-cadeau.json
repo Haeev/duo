@@ -44,14 +44,12 @@
       "kind": "line",
       "speaker": "basile",
       "text": "Pour moi. Bien. Merci.",
-      "emote": null,
       "next": "etal"
     },
     "moitie": {
       "kind": "line",
       "speaker": "basile",
       "text": "Ta moitié. Puis toi. Deux cadeaux. Une étagère pour les poser. Je la fais.",
-      "emote": null,
       "next": "etal"
     },
     "etal": {

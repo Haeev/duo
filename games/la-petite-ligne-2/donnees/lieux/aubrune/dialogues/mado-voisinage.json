@@ -24,7 +24,6 @@
       "kind": "line",
       "speaker": "mado",
       "text": "Ha ! Les gardes ! Mon soufflet a deux poignées et je n'ai que deux bras, déjà pris. Une poignée chacun, approchez !",
-      "emote": null,
       "next": "dit"
     },
     "dit": {

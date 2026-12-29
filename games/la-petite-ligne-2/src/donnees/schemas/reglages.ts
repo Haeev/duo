@@ -78,6 +78,8 @@ export const SettingsSchema = v.strictObject({
     /** Aucune action courante ne bloque plus longtemps (note de ressenti: 1,5 s). */
     maxSeconds: v.pipe(FiniteSchema, v.minValue(0.2), v.maxValue(1.5)),
     pickSeconds: Seconds,
+    /** Après la disparition d'un objet au sol visé, la touche n'agit pas sur ce qui est derrière. */
+    pickGraceSeconds: v.pipe(FiniteSchema, v.minValue(0), v.maxValue(1)),
     /** Animation du ramassage au sol. */
     pickupClip: IdSchema,
     eatSeconds: Seconds,

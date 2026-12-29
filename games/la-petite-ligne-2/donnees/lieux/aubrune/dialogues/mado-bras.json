@@ -40,7 +40,6 @@
       "kind": "line",
       "speaker": "mado",
       "text": "Quatre bûches de frêne pour la chauffe, et il est à toi.",
-      "emote": null,
       "next": null
     },
     "a1": {
@@ -54,7 +53,6 @@
       "kind": "line",
       "speaker": "mado",
       "text": "Remontez-le à deux: une personne aux leviers, l'autre dehors. Et parlez-vous: ça grippe moins.",
-      "emote": null,
       "next": null
     }
   }

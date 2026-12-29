@@ -23,6 +23,7 @@ import { faceToFace, shopClosedLine, shopOffered, talkingShop } from './commerce
 import { exchangeRefusal, type ExchangeRefusal } from './echanges';
 import { giftGuards, givesSomething, guardsAgainst } from './dons-uniques';
 import { DIALOGUES } from './reglages';
+import { isLeaving } from '../habitants/depart';
 import { orderOffered } from '../commandes/lecture';
 import { todaysRequest } from '../demandes/lecture';
 import { REQUESTS } from '../demandes/reglages';
@@ -426,7 +427,9 @@ export function startTalk(
   const place = placeContent(sim.content, sim.world);
   const villagerState = sim.world.places[sim.world.common.place]?.villagers[villager];
   if (state.talk !== null || place === null || villagerState === undefined) return false;
-  const dialogue = chosen ?? pickDialogue(sim, player, villager);
+  const dialogue = isLeaving(villagerState)
+    ? null
+    : (chosen ?? pickDialogue(sim, player, villager));
   if (dialogue === null) {
     sim.emit({ type: 'refused', player, reason: 'nothing-to-say', target: villager });
     return false;
@@ -452,6 +455,31 @@ export function startTalk(
   sim.emit({ type: 'talk_started', player, villager, dialogue: dialogue.id });
   enter(sim, player, dialogue, from);
   return true;
+}
+
+/**
+ * L'étape vient de prendre ces objets à qui parle à l'habitant: qui en était resté à la demande (il
+ * n'en avait qu'une partie, l'autre apportait le reste) passe à la réponse que la remise déclenche.
+ */
+export function answerDelivery(
+  sim: SimContext,
+  player: PlayerIndex,
+  villager: string,
+  items: ReadonlySet<string>,
+): void {
+  const talk = sim.world.players[player].talk;
+  const dialogue = currentDialogue(sim, player);
+  if (talk?.villager !== villager || dialogue === null) return;
+  for (const node of Object.values(dialogue.nodes)) {
+    if (node.kind !== 'branch' || node.otherwise !== talk.node) continue;
+    const answer = node.cases.find(
+      (c) =>
+        c.when.length > 0 && c.when.every((w) => w.type === 'item_in_bag' && items.has(w.item)),
+    );
+    if (answer === undefined) continue;
+    enter(sim, player, dialogue, answer.next);
+    return;
+  }
 }
 
 /** Réplique lue: au nœud suivant. Sans effet sur un choix (il attend `choose`). */

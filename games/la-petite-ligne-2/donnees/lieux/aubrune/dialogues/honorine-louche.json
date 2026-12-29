@@ -72,21 +72,18 @@
       "kind": "line",
       "speaker": "honorine",
       "text": "Ta moitié a déjà voté. Je ne dirai rien, même sous la torture. Sauf si la torture a de la crème.",
-      "emote": null,
       "next": "n1"
     },
     "n1": {
       "kind": "line",
       "speaker": "honorine",
       "text": "La louche des gardes ne se donne qu'une fois. Elle ira au mur de la gagnante, et on en parlera à table pendant vingt ans.",
-      "emote": null,
       "next": "n2"
     },
     "n2": {
       "kind": "line",
       "speaker": "honorine",
       "text": "La soupe des mères, ou la panade du moulin ? Vous n'avez pas goûté la même: racontez-vous, et tranchez à deux.",
-      "emote": null,
       "next": "n3"
     },
     "n3": {
@@ -131,7 +128,6 @@
       "kind": "line",
       "speaker": "honorine",
       "text": "Parlez. Une soupe qui attend est meilleure. Un jury aussi.",
-      "emote": null,
       "next": null
     },
     "accord": {
@@ -176,21 +172,18 @@
       "kind": "line",
       "speaker": "honorine",
       "text": "Une voix. Il m'en faut deux, et la même. Va chercher ta moitié: je garde la louche sur mes genoux.",
-      "emote": null,
       "next": null
     },
     "desaccord": {
       "kind": "line",
       "speaker": "honorine",
       "text": "Deux gardes, deux marmites, deux avis. Ça ne m'étonne pas. Mettez-vous d'accord, et revenez.",
-      "emote": null,
       "next": null
     },
     "fin": {
       "kind": "line",
       "speaker": "honorine",
       "text": "Pas un mot avant ce soir. Le palmarès, c'est à dix-sept heures, sur la place. J'aime bien quand ça mijote.",
-      "emote": null,
       "next": null
     },
     "accord-meres": {
@@ -235,14 +228,12 @@
       "kind": "line",
       "speaker": "honorine",
       "text": "L'an dernier, la louche des gardes est allée aux mères. Elle pend entre leurs deux cuisines. Cette année, elle remet son titre en jeu.",
-      "emote": null,
       "next": "an-invite-meres"
     },
     "an-invite-meres": {
       "kind": "line",
       "speaker": "honorine",
       "text": "Elle reste où elle est, ou elle change de mur ? Vous n'avez pas goûté la même marmite: racontez-vous, et tranchez à deux.",
-      "emote": null,
       "next": "an-moitie-meres"
     },
     "an-moitie-meres": {
@@ -265,7 +256,6 @@
       "kind": "line",
       "speaker": "honorine",
       "text": "Ta moitié a déjà voté. Je ne dirai rien, même sous la torture. Sauf si la torture a de la crème.",
-      "emote": null,
       "next": "an-choix-meres"
     },
     "an-choix-meres": {
@@ -352,14 +342,12 @@
       "kind": "line",
       "speaker": "honorine",
       "text": "L'an dernier, la louche des gardes est allée au moulin. Elle pend au-dessus de la meule. Cette année, elle remet son titre en jeu.",
-      "emote": null,
       "next": "an-invite-moulin"
     },
     "an-invite-moulin": {
       "kind": "line",
       "speaker": "honorine",
       "text": "Elle reste où elle est, ou elle change de mur ? Vous n'avez pas goûté la même marmite: racontez-vous, et tranchez à deux.",
-      "emote": null,
       "next": "an-moitie-moulin"
     },
     "an-moitie-moulin": {
@@ -382,7 +370,6 @@
       "kind": "line",
       "speaker": "honorine",
       "text": "Ta moitié a déjà voté. Je ne dirai rien, même sous la torture. Sauf si la torture a de la crème.",
-      "emote": null,
       "next": "an-choix-moulin"
     },
     "an-choix-moulin": {

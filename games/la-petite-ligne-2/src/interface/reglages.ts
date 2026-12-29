@@ -44,6 +44,8 @@ export interface UiTuning {
   readonly refusalMs: number;
   /** Au-delà de tant de signes, un refus est une phrase à lire. */
   readonly refusalGlance: number;
+  /** Bulle d'action éteinte puis rallumée, quand un appui s'est perdu (ms). */
+  readonly blinkMs: number;
   readonly noticeMs: number;
   /** Temps de lecture de la ligne « Étape franchie » (une phrase entière): `baseMs` plus la longueur. */
   readonly stepLine: {
@@ -138,6 +140,7 @@ export const UI_TUNING: UiTuning = {
   worksiteFeel: { almostS: 5, littleS: 20, whileS: 60 },
   refusalMs: 1600,
   refusalGlance: 40,
+  blinkMs: 240,
   noticeMs: 4000,
   stepLine: {
     baseMs: 2000,

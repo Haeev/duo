@@ -60,7 +60,6 @@
       "kind": "line",
       "speaker": "marthe",
       "text": "Vingt coquilles, vingt mèches, un seul pot de cire. Si tout le monde attend son tour, on finit avant la nuit. Personne n'attend son tour.",
-      "emote": null,
       "next": null
     },
     "e2": {
@@ -79,7 +78,6 @@
       "kind": "line",
       "speaker": "marthe",
       "text": "Ta moitié voulait aider. J'ai dit non. Puis oui. Maintenant, c'est ta moitié qui tient le pot. Bien, en plus.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -98,7 +96,6 @@
       "kind": "line",
       "speaker": "marthe",
       "text": "Trente ans que je garde les bouts de cierge. On m'a dit: pour quoi faire ? Voilà pour quoi faire.",
-      "emote": null,
       "next": null
     },
     "heure": {
@@ -121,7 +118,6 @@
       "kind": "line",
       "speaker": "marthe",
       "text": "Au pied du clocher. Pour ceux que j'ai sonnés. Je connais tous leurs noms, et le nombre de coups. Je ne me suis jamais trompée.",
-      "emote": null,
       "next": null
     }
   }

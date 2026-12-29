@@ -57,6 +57,8 @@ export const GroundItemSchema = v.strictObject({
   stack: StackSchema,
   x: FiniteSchema,
   y: FiniteSchema,
+  /** Joueur qui l'a posé là exprès (pas tombé d'une poche pleine): une porte passe devant, pour lui. */
+  by: v.exactOptional(v.picklist([0, 1])),
 });
 
 /**

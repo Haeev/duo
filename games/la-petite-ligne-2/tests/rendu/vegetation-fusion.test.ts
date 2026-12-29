@@ -370,6 +370,28 @@ describe('houppiers d’Aubrune sur le chemin fusionné', () => {
     expect(aubrune.place.stats().fading).toBe(0);
   });
 
+  it('le garde effacé devant le joueur quand une scène regarde à côté, sans refaire sa copie', () => {
+    const { view, index, feet } = someTree();
+    const crown = view.crownSlots[index];
+    if (crown === undefined) throw new Error('houppier absent');
+    // À moins de 10 m, mais que cet arbre ne cache pas.
+    const beside = feet.clone().add(new Vector3(8, 0, 0));
+    for (const subjects of [
+      [feet, beside],
+      [beside, feet],
+    ]) {
+      step(0.016, subjects);
+      const copy = ghosts(view).find((mesh) => mesh.geometry === crown.geometry);
+      expect(copy).toBeDefined();
+      for (let i = 0; i < 40; i++) step(0.05, subjects);
+      expect(crown.slot.shown).toBe(false);
+      expect(ghosts(view)).toContain(copy);
+      expect((copy?.material as Material).opacity).toBeLessThan(0.5);
+      for (let i = 0; i < 10; i++) step(1, []);
+      expect(crown.slot.shown).toBe(true);
+    }
+  });
+
   it('retire un arbre abattu en plein fondu: la copie part, il ne revient pas', () => {
     const { view, index, feet } = someTree();
     step(0.016, [feet]);

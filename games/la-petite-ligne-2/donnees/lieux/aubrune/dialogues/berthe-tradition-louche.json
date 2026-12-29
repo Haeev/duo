@@ -60,14 +60,12 @@
       "kind": "line",
       "speaker": "berthe",
       "text": "Les mères ont la louche. La meule dit que c'est mérité. La meule est polie. Moi, je dis: l'an prochain.",
-      "emote": null,
       "next": null
     },
     "a-change": {
       "kind": "line",
       "speaker": "berthe",
       "text": "La louche est repartie chez les mères. La meule ne m'a pas adressé un clac de la journée. Elle boude mieux que moi.",
-      "emote": null,
       "next": null
     },
     "b": {
@@ -91,14 +89,12 @@
       "kind": "line",
       "speaker": "berthe",
       "text": "La louche au moulin ! Je l'ai pendue au-dessus de la meule. Elle tourne mieux depuis. Je ne l'explique pas.",
-      "emote": null,
       "next": null
     },
     "b-change": {
       "kind": "line",
       "speaker": "berthe",
       "text": "La louche est au moulin, cette fois. La meule l'a saluée d'un clac. Odette et Colette ne m'ont pas saluée du tout. Ça viendra.",
-      "emote": null,
       "next": null
     }
   }

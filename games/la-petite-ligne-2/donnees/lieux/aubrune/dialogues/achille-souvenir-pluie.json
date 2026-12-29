@@ -35,14 +35,12 @@
       "kind": "line",
       "speaker": "achille",
       "text": "Il pleut... La pâte lève mieux, les gens marchent plus vite, et moi je reste pareil. Viens près du four: tu fumes comme une miche.",
-      "emote": null,
       "next": null
     },
     "moitie": {
       "kind": "line",
       "speaker": "achille",
       "text": "Ta moitié a séché ici, ce matin. Ou hier. On sentait le pain chaud en repartant. C'est le plus beau parfum que je connaisse.",
-      "emote": null,
       "next": null
     }
   }
