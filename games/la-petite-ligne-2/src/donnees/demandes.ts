@@ -59,7 +59,7 @@ export function requestDialogue(
         next: 'merci',
         otherwise: 'deja',
       },
-      { id: 'plus-tard', text: settings.laterText, when: [], effects: [], next: null },
+      { id: 'plus-tard', text: settings.laterText, when: [], effects: [], next: 'tard' },
     ],
   };
   nodes.merci = {
@@ -69,10 +69,27 @@ export function requestDialogue(
     emote: 'joy',
     next: null,
   };
+  // Sans l'objet, « je m'en occupe » n'a plus de sens si l'autre vient de la remettre.
+  nodes.tard = {
+    kind: 'branch',
+    cases: [
+      {
+        when: [
+          {
+            type: 'remembered',
+            key: requestKey(place, REQUESTS.facts.state),
+            equals: REQUESTS.states.done,
+          },
+        ],
+        next: 'deja',
+      },
+    ],
+    otherwise: null,
+  };
   nodes.deja = {
     kind: 'line',
     speaker: request.villager,
-    text: settings.givenText,
+    text: request.given ?? settings.givenText,
     emote: null,
     next: null,
   };
