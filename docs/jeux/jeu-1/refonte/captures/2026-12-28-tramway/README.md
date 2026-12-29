@@ -25,6 +25,7 @@ Vrai rendu du jeu. 01 à 03: Atelier (`pnpm atelier voir hautefonte`). 04 à 10:
   - 39: à l'est de la tour, la place est fermée par des immeubles à l'échelle de ceux qui la traversent, leurs boutiques et des tilleuls: la ville miniature du fond ne se voit plus derrière des gens. Des voyageurs dans la rame croisée.
 - 40: Port, Gare et Hauteurs à 21 h 30, fenêtres de l'horizon allumées; en bas, la rive du pont tournant à 46 % du trajet et l'arrivée à la Gare à 86 %.
 - 41: la tour de l'Horloge entre dans le cadre vers le Port, à 76, 80, 84, 88 et 93 % du trajet et à l'arrêt: elle glisse depuis le bord droit avec son avenue, entière dès 80 %, et finit aux deux tiers de l'image.
+- 42: prise dans le jeu, à deux navigateurs, une image toutes les demi-minutes de jeu: l'entrée à la Gare vue de la rame, de 10 h 49 à 10 h 53. Verrières, tour et place passent en entier, le cadran donne la bonne heure; la rue ne revient que rame arrêtée. Le bandeau couvre la rame parce que la fenêtre est petite (960 x 540).
 - La tour de loin se voit du Port et du quai qui le suit. Vers la Gare on ne la montre pas: elle passerait derrière la rame avant de revenir devant (`distantTowerFrom`).
 - Le fond a une période de 96 m et chaque arrêt y a sa place (`mid.at`, `far.at`): quatre arrêts, quatre fonds.
 - 14: le carrefour de la rue du Terminus (21 h 29): candélabres sur leurs terre-pleins, rien sur la voie.

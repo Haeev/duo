@@ -23,11 +23,10 @@ export function createTramScreenOnDemand(
     verb: (aim, refusal, world, me) => screen?.verb(aim, refusal, world, me) ?? null,
     frame(world, me, hidden) {
       if (screen !== null) {
-        screen.frame(world, me, hidden);
-        return;
+        return screen.frame(world, me, hidden);
       }
-      if (loading || performance.now() < retryAt) return;
-      if (options.content.time.trams[world.common.place] === undefined) return;
+      if (loading || performance.now() < retryAt) return null;
+      if (options.content.time.trams[world.common.place] === undefined) return null;
       loading = true;
       read()
         .then(({ createTramScreen }) => {
@@ -37,6 +36,7 @@ export function createTramScreenOnDemand(
           loading = false;
           retryAt = performance.now() + RETRY_MS;
         });
+      return null;
     },
     key: (code, now) => screen?.key(code, now) ?? false,
     dispose() {

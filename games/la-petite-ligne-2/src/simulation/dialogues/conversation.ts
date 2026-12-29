@@ -9,12 +9,13 @@ import type { PlayerIndex } from '../../donnees/schemas/communs';
 import type { DialogueDef, DialogueNode, DialogueScreenId } from '../../donnees/schemas/dialogue';
 import type { Condition, Effect } from '../../donnees/schemas/regles';
 import type { ReadonlyWorld } from '../../etat/monde';
+import type { Fact } from '../../etat/progression';
 import type { Content } from '../../donnees/charger';
 import type { SimContext } from '../noyau/systemes';
 import { evaluateAll, type RuleContext } from '../regles/conditions';
 import { noteSpoken } from '../quetes/auteurs';
 import { applyEffects } from '../regles/effets';
-import { recall, remember } from '../regles/memoire';
+import { forget, recall, remember } from '../regles/memoire';
 import { RULES } from '../regles/reglages';
 import { choiceOf, decisionState } from '../quetes/decisions';
 import { agreeFor } from './accords';
@@ -219,6 +220,37 @@ export function heardThisDay(
   return heardToday(world, heardKey(world.common.place, dialogue, player)) >= 1;
 }
 
+/**
+ * Le fait « entendu » d'avant la conversation en cours, par joueur: un échange refusé le rend. Hors
+ * de l'état: une partie reprise a fermé ses conversations (`reprise.ts`), elle n'a rien à rendre.
+ */
+const heardBefore = new WeakMap<
+  ReadonlyWorld,
+  Map<PlayerIndex, { key: string; fact: Fact | null }>
+>();
+
+function hear(sim: SimContext, player: PlayerIndex, dialogue: DialogueDef): void {
+  const key = heardKey(sim.world.common.place, dialogue, player);
+  const known =
+    heardBefore.get(sim.world) ?? new Map<PlayerIndex, { key: string; fact: Fact | null }>();
+  known.set(player, { key, fact: sim.world.progress.memory[key] ?? null });
+  heardBefore.set(sim.world, known);
+  remember(sim, key, heardToday(sim.world, key) + 1, player);
+}
+
+/**
+ * L'échange est refusé (hygiène, poches pleines): cette écoute ne compte pas. Le comptoir tenu le
+ * redira une fois lavé, et le carnet ne prête pas à ce joueur ce que l'autre viendra conclure.
+ */
+function unhear(sim: SimContext, player: PlayerIndex, dialogue: DialogueDef): void {
+  const before = heardBefore.get(sim.world)?.get(player);
+  if (before?.key !== heardKey(sim.world.common.place, dialogue, player)) return;
+  heardBefore.get(sim.world)?.delete(player);
+  if (before.fact === null) forget(sim, before.key);
+  else sim.world.progress.memory[before.key] = before.fact;
+  sim.touch('progress');
+}
+
 /** Une option est un échange (effets qui comptent) et l'hygiène du joueur la fait échouer. */
 export function failsForHygiene(
   world: ReadonlyWorld,
@@ -230,11 +262,19 @@ export function failsForHygiene(
 }
 
 /**
- * Le bloc échange et écrit un fait (les graines d'Odette, le panier de Margot). Un achat payé n'en
- * est pas un: les commerçants servent quand même, en se pinçant le nez (cahier 4.4).
+ * Le bloc donne ou prend un objet ou un sac (la brioche de Berthe), ou retient ce qu'il a échangé.
+ * Un achat payé n'en est pas un: les commerçants servent quand même, en se pinçant le nez (cahier
+ * 4.4). `DIALOGUES.givenEvenDirty`: les rares dons qui passent quand même.
  */
-function storyExchange(effects: readonly Effect[]): boolean {
-  return exchanges(effects) && effects.some((e) => e.type === 'remember' || e.type === 'bump');
+export function storyExchange(dialogue: DialogueDef, effects: readonly Effect[]): boolean {
+  if (dialogue.id in DIALOGUES.givenEvenDirty) return false;
+  if (exchanges(effects) && effects.some((e) => e.type === 'remember' || e.type === 'bump'))
+    return true;
+  const types = effects.map((e) => e.type);
+  return (
+    !types.includes('take_money') &&
+    (types.includes('give_item') || types.includes('take_item') || types.includes('give_bag'))
+  );
 }
 
 /**
@@ -260,7 +300,10 @@ export function optionFailsForHygiene(
         id = node.already ?? null;
         continue;
       }
-      if (storyExchange(node.effects) && failsForHygiene(look.world, player, node.effects))
+      if (
+        storyExchange(dialogue, node.effects) &&
+        failsForHygiene(look.world, player, node.effects)
+      )
         return true;
       id = node.next;
     } else return false;
@@ -335,6 +378,7 @@ function refuseGift(
 ): void {
   const talk = sim.world.players[player].talk;
   if (talk === null) return;
+  unhear(sim, player, dialogue);
   if (dialogue.once !== null)
     remember(
       sim,
@@ -369,10 +413,7 @@ function chainRequest(sim: SimContext, player: PlayerIndex, ended: DialogueDef):
   const next = place.dialogues.find((d) => d.id === requestDialogueId(today.request));
   if (next === undefined || next.id === ended.id || next.once !== null) return false;
   if (!isPlayable(sim.world, place, ruleContext(sim, player), next, player)) return false;
-  if (hasNews(next)) {
-    const key = heardKey(place.def.id, next, player);
-    remember(sim, key, heardToday(sim.world, key) + 1, player);
-  }
+  if (hasNews(next)) hear(sim, player, next);
   talk.dialogue = next.id;
   talk.node = next.start;
   sim.touch('players');
@@ -475,7 +516,10 @@ function enter(
           return;
         }
         // La règle des options vaut aussi derrière une simple réplique.
-        if (storyExchange(node.effects) && failsForHygiene(sim.world, player, node.effects)) {
+        if (
+          storyExchange(dialogue, node.effects) &&
+          failsForHygiene(sim.world, player, node.effects)
+        ) {
           const target = sim.world.players[player].talk?.villager ?? null;
           sim.emit({ type: 'refused', player, reason: 'too-dirty', target });
           refuseGift(sim, player, dialogue, id, DIALOGUES.tooDirty.node);
@@ -485,6 +529,7 @@ function enter(
         if (refused !== null && (node.otherwise !== undefined || isGiftRefusal(refused))) {
           const villager = sim.world.players[player].talk?.villager ?? null;
           sim.emit({ type: 'refused', player, reason: refused, target: villager });
+          if (isGiftRefusal(refused)) unhear(sim, player, dialogue);
           // Un don sans place et sans suite prévue: rien n'est donné, on reprendra ici.
           if (node.otherwise === undefined) {
             refuseGift(sim, player, dialogue, id);
@@ -567,11 +612,8 @@ export function startTalk(
       : (resumeNode(sim.world, place.def.id, dialogue, player) ?? dialogue.start);
   if (dialogue.once !== null)
     remember(sim, onceKey(place.def.id, dialogue, player), from, onceAuthor(dialogue, player));
-  else if (hasNews(dialogue) || chosen !== undefined) {
-    // Fois entendues ce jour (une ancienne sauvegarde a `true`: une fois).
-    const key = heardKey(place.def.id, dialogue, player);
-    remember(sim, key, heardToday(sim.world, key) + 1, player);
-  }
+  // Fois entendues ce jour (une ancienne sauvegarde a `true`: une fois).
+  else if (hasNews(dialogue) || chosen !== undefined) hear(sim, player, dialogue);
   state.talk = { villager, dialogue: dialogue.id, node: from };
   villagerState.met[player] = true;
   villagerState.talkingWith = player;
@@ -669,6 +711,7 @@ export function talkChoose(sim: SimContext, player: PlayerIndex, optionId: strin
     return;
   }
   if (optionFailsForHygiene(sim, player, dialogue, option)) {
+    unhear(sim, player, dialogue);
     sim.emit({ type: 'refused', player, reason: 'too-dirty', target: talk.villager });
     return;
   }

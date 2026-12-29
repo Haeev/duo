@@ -217,7 +217,7 @@ export function passStep(
   handOver(sim, step, actor);
   answerGivers(sim, step, givers);
   state.passed = [...(state.passed ?? []), step.id];
-  forgetWork(state, step.id, activeSteps(line, state.passed));
+  forgetWork(sim, state, step, activeSteps(line, state.passed), by);
   sim.touch('progress');
   sim.emit({
     type: 'quest_step_done',

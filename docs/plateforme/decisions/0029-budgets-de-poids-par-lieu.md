@@ -132,3 +132,14 @@ Le son de la musique jouée reste au démarrage: le sortir ne gagnerait que 7 47
 `pnpm lieu <lieu>` retire du plan et de la carte livrés d'un lieu à lots ce que le jeu ne lit pas, avec la règle qui servait déjà à la fabrication (`outils/notes-de-production.ts`): du plan reste la carte du carnet, de la carte et des pièces tout sauf les « pourquoi ». Les textes entiers vont dans `.atelier/lieux/<lieu>/`, hors du jeu et de git; l'Atelier et `pnpm pourquoi` les lisent là, et refusent une copie dont l'empreinte ne va pas avec ses sources (le plan, les bâtiments du lieu, les ensembles, ce que la chaîne lit des meubles et des décors cités, et la chaîne elle-même, constantes du jeu comprises). Une copie périmée mais intacte s'ouvre dans l'Atelier, avec un avis, pour corriger ce qui empêche de refabriquer. `pnpm lieu <lieu> --verifier` compare les deux dossiers.
 
 Relevé, Hautefonte montée en entier: fiches 1 037 472 octets avant, 470 993 après, 204 fichiers dans les deux cas. Le lot fabriqué `fiches-hautefonte` est identique à l'octet près (335 365): le joueur ne reçoit rien de moins. Aucun budget ne change; le nombre de fichiers dépasse toujours les 160 prévus.
+
+## Amendement du 2026-12-29: décors et nombre de fiches d'Hautefonte
+
+Décision du client, questions 64 et 69 du suivi, 29 décembre 2026. Ces deux valeurs remplacent celles des tableaux plus haut.
+
+| Famille | Relevé du 2026-12-29, lieu monté | Avant | Après |
+|---|---|---|---|
+| décors hautefonte | 2 585 940 octets, 4 fichiers | 2,5 Mo, 6 fichiers | 5 Mo, 6 fichiers |
+| fiches hautefonte | 540 566 octets, 277 fichiers | 850 000 octets, 160 fichiers | 850 000 octets, 320 fichiers |
+
+Décors: 5 Mo pour la ville entière, trois quartiers de plus compris. Fiches: c'est le poids qui coûte au chargement, pas le nombre; le poids ne change pas. Le budget des données garde sa mesure et son plafond de 3,2 Mo (question 67), comme tous les autres, dont le total du paquet (56 Mo).
