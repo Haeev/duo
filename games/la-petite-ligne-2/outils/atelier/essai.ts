@@ -354,7 +354,9 @@ async function handPage(): Promise<void> {
       [CAFE, chair],
     );
     // Fermée sans enregistrer: la page suivante propose de reprendre, et enregistre.
-    await page.waitForTimeout(2500);
+    const kept = path.join(STATE, 'en-attente.page.json');
+    for (let i = 0; i < 300 && !existsSync(kept); i += 1) await page.waitForTimeout(200);
+    check('page à la main: la session garde ses opérations à mesure', existsSync(kept));
     page.once('dialog', (dialog) => void dialog.accept());
     await page.goto('about:blank');
     const questions: string[] = [];
@@ -381,10 +383,7 @@ async function handPage(): Promise<void> {
       (await page.locator('#panneau').textContent())?.slice(0, 200),
     );
     check('page à la main: la source est écrite', aubruneChanges() !== '');
-    check(
-      'page à la main: enregistrée, plus rien n’est gardé',
-      !existsSync(path.join(STATE, 'en-attente.page.json')),
-    );
+    check('page à la main: enregistrée, plus rien n’est gardé', !existsSync(kept));
   } finally {
     await browser.close();
   }
