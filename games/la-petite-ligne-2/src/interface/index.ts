@@ -877,6 +877,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
   const stage = late.station({
     name: TEXTS.notices.screen.names.stage,
     needs: ['music_started'],
+    settles: ['music_finished', 'music_closed'],
     onWait: () => {
       send({ type: 'music_wait', on: true });
     },
@@ -1009,8 +1010,15 @@ export function createInterface(options: InterfaceOptions): GameInterface {
         quit: () => {
           send({ type: 'skittles_quit' });
         },
-        refunded: () => {
-          hud.notice(now, 'info', TEXTS.notices.screen.refunded);
+        say: (news) => {
+          const says = TEXTS.notices.screen.skittles;
+          const text =
+            news.kind !== 'over'
+              ? says[news.kind]
+              : news.share > 0
+                ? fill(says.won, { montant: formatEuros(news.share) })
+                : says.over;
+          hud.notice(now, 'info', text);
         },
       },
     );

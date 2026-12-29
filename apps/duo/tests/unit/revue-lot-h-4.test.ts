@@ -154,7 +154,10 @@ describe('HR01: divergence dont l’autre moitié n’arrive pas', () => {
     const { net, a, b } = await pair();
     const members = { members: [a.machineId, b.machineId] };
     for (const count of [1, 2, 3]) await a.saves.write(GAME_ID, save(count), members);
-    await b.saves.write(GAME_ID, save(40), members);
+    const other = await b.saves.write(GAME_ID, save(40), members);
+    const kept = await a.saves.head(GAME_ID);
+    // Une inversion des deux dates se verrait.
+    expect(kept?.writtenAt).not.toBe(other.writtenAt);
     b.saves.revision = () => Promise.resolve(null);
     for (const machine of [a, b]) await machine.platform.refreshSaveSummaries();
     await together(net, a, b);
@@ -163,9 +166,9 @@ describe('HR01: divergence dont l’autre moitié n’arrive pas', () => {
     expect(a.state().salon?.saveNote).toEqual({
       kind: 'conflict',
       kept: 'Compteur 3',
-      keptAt: expect.any(Number) as unknown,
+      keptAt: Date.parse(kept?.writtenAt ?? ''),
       other: 'Compteur 40',
-      otherAt: expect.any(Number) as unknown,
+      otherAt: Date.parse(other.writtenAt),
       absent: true,
     });
     expect(await current(a)).toBe('Compteur 3');

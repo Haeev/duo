@@ -4881,6 +4881,19 @@
     "dead-branches"
    ]
   },
+  "delivery-cart": {
+   "budget": 700,
+   "family": "mobilier",
+   "file": "ville-places.glb",
+   "pourquoi": "le livreur la laisse chargée au bord du trottoir",
+   "size": {
+    "d": 1.08,
+    "h": 1.2,
+    "w": 2.628
+   },
+   "source": "mobilier-ville-2",
+   "triangles": 523
+  },
   "depot-workbench": {
    "bottom": 0.0,
    "budget": 260,
@@ -8880,6 +8893,23 @@
     "metal": 105
    }
   },
+  "shoeshine-stand": {
+   "budget": 420,
+   "family": "mobilier",
+   "file": "ville-places.glb",
+   "pourquoi": "le client s'assoit, le cireur travaille à ses pieds",
+   "seat": {
+    "front": 0.08,
+    "height": 0.47
+   },
+   "size": {
+    "d": 0.93,
+    "h": 1.18,
+    "w": 1.182
+   },
+   "source": "mobilier-ville-2",
+   "triangles": 260
+  },
   "shop-slate": {
    "bottom": 0.0,
    "budget": 200,
@@ -9236,12 +9266,25 @@
    "file": "ville-places.glb",
    "pourquoi": "dit « gare » au-dessus du porche, on passe dessous",
    "size": {
-    "d": 0.9,
-    "h": 6.66,
-    "w": 8.0
+    "d": 0.313,
+    "h": 6.617,
+    "w": 7.16
    },
    "source": "mobilier-ville-2",
-   "triangles": 656
+   "triangles": 556
+  },
+  "station-arch-pier": {
+   "budget": 120,
+   "family": "mobilier",
+   "file": "ville-places.glb",
+   "pourquoi": "pile de l'arche, pleine: on la contourne",
+   "size": {
+    "d": 0.9,
+    "h": 6.66,
+    "w": 0.5
+   },
+   "source": "mobilier-ville-2",
+   "triangles": 50
   },
   "station-bench": {
    "bottom": 0.0,
@@ -9711,6 +9754,19 @@
     "pierre": 10,
     "vitre": 10
    }
+  },
+  "track-guard-grid": {
+   "budget": 120,
+   "family": "mobilier",
+   "file": "ville-places.glb",
+   "pourquoi": "la rame roule dessus, les piétons s'arrêtent",
+   "size": {
+    "d": 1.0,
+    "h": 0.055,
+    "w": 3.32
+   },
+   "source": "mobilier-ville-2",
+   "triangles": 30
   },
   "train-berth": {
    "bed": {

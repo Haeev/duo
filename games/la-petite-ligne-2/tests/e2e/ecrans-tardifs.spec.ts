@@ -51,23 +51,23 @@ test('cuisine: fichier des écrans refusé, puis lent; la demande attend et s’
     // L'hôte: deux refus, le troisième essai aboutit, sans que rien ne soit demandé.
     await expect(book(host), 'écrans créés chez l’hôte').toBeAttached({ timeout: 40_000 });
     expect(asked.host).toBe(3);
-    await expect.poll(() => asked.guest, { timeout: 40_000 }).toBeGreaterThanOrEqual(3);
+    await expect.poll(() => asked.guest, { timeout: 40_000 }).toBe(3);
 
     await placeAt(duo, journal, g.index, { x: 23.5, y: 215.4 }, 'invité à la cuisinière', SOUTH);
     await placeAt(duo, journal, h.index, { x: 24.4, y: 215.4 }, 'hôte à côté', SOUTH);
     expect(await aimAt(duo, g, STOVE, STOVE.id, journal), 'cuisinière visée').toBe(true);
     const sign = guest.game().locator('.lpl-ui .lpl-attente');
     const notice = guest.game().locator('.lpl-ui .notice');
-    const before = asked.guest;
     await guest.press('Space', 200);
     await expect(notice).toContainText(TEXTS.notices.screen.names.kitchen, { timeout: 40_000 });
-    expect(asked.guest - before, 'une nouvelle série').toBeGreaterThanOrEqual(3);
+    // Trois essais au chargement, trois pour la demande, et rien d'autre quel que soit le temps
+    // passé entre les deux: sans demande, un lot perdu ne se retente pas.
+    expect(asked.guest, 'une nouvelle série, bornée').toBe(6);
     await shot(guest, '0-echec');
     await expect(book(guest)).not.toBeAttached();
 
     // Le joueur est libre: il redemande, le fichier arrive cette fois, mais lentement.
     guestLot = 'slow';
-    // Pendant la mise en place, un essai lent a pu partir: il est retenu lui aussi.
     // La touche d'action est ignorée un instant après la fermeture d'un écran: l'appui se répète.
     await actUntil(
       guest,
@@ -89,6 +89,7 @@ test('cuisine: fichier des écrans refusé, puis lent; la demande attend et s’
     await expect(sign).toBeHidden();
     await shot(guest, '2-livre-ouvert');
     await expect(book(host), 'pas chez l’hôte').toBeHidden();
+    expect(asked, 'aucune requête de trop').toEqual({ host: 3, guest: 7 });
 
     // Chez l'hôte, où tout est là, le livre s'ouvre du premier appui; puis chacun referme.
     await guest.press('Backspace', 200);

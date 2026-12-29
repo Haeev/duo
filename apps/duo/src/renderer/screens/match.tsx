@@ -6,7 +6,7 @@ import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import type { AppState, MatchView, Profile } from '../../shared/state';
 import { send } from '../bridge';
-import { clock, percent, saveTroubleText, t } from '../textes';
+import { clock, lossText, percent, saveTroubleText, t } from '../textes';
 import {
   ActionList,
   Chip,
@@ -90,7 +90,8 @@ function StopDialog({
   /** « Quitter la partie » du menu du jeu (ADR 0025): nom de l'autre joueur, s'il est connu. */
   leave?: { readonly peer: string | null } | null;
 }): JSX.Element {
-  const text = match.game.saves?.help ?? t.arret.texteParDefaut;
+  const loss = lossText(match.saveTrouble);
+  const text = loss ?? match.game.saves?.help ?? t.arret.texteParDefaut;
   const peerName = leave?.peer ?? null;
   return (
     <Dialog
@@ -115,7 +116,9 @@ function StopDialog({
       }}
       focusBack
     >
-      <p>{text}</p>
+      <p class={loss === null ? undefined : 'note-sauvegarde'} data-testid="arret-texte">
+        {text}
+      </p>
       {peerName !== null && <p class="texte-second">{t.quitterPartie.autre(peerName)}</p>}
     </Dialog>
   );

@@ -214,7 +214,15 @@ export const TEXTS = {
       giveUp: '{touche} : laisser tomber',
       retry: 'Ça tarde à s’ouvrir : nouvel essai',
       lost: 'Impossible d’ouvrir {quoi}. La partie continue : réessaie dans un moment',
-      refunded: 'La partie de quilles s’arrête : ta mise est rendue',
+      /** Une partie de quilles vécue sans son écran. */
+      skittles: {
+        refunded: 'La partie de quilles s’arrête : ta mise est rendue',
+        stopped: 'La partie de quilles s’arrête',
+        leftStaked: 'La partie de quilles continue sans toi : ta mise reste en jeu',
+        left: 'La partie de quilles continue sans toi',
+        over: 'La partie de quilles est finie, sans lot cette fois',
+        won: 'La partie de quilles est finie : ta part du lot, {montant}',
+      },
       names: {
         shop: 'la boutique',
         workshop: 'l’atelier',

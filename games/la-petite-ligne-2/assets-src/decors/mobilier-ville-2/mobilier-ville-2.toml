@@ -73,6 +73,14 @@ budget = 900
 pourquoi = "dit « gare » au-dessus du porche, on passe dessous"
 
 [[modeles]]
+id = "station-arch-pier"
+sorte = "arche-pile"
+graine = 4022
+cases = [1, 1]
+budget = 120
+pourquoi = "pile de l'arche, pleine: on la contourne"
+
+[[modeles]]
 id = "door-plate-501"
 sorte = "plaque"
 numero = "501"
@@ -178,3 +186,27 @@ graine = 4031
 cases = [4, 3]
 budget = 520
 pourquoi = "la voie du tram passe entre ses vantaux ouverts"
+
+[[modeles]]
+id = "track-guard-grid"
+sorte = "grille-de-voie"
+graine = 4032
+cases = [4, 1]
+budget = 120
+pourquoi = "la rame roule dessus, les piétons s'arrêtent"
+
+[[modeles]]
+id = "delivery-cart"
+sorte = "charrette-livraison"
+graine = 4037
+cases = [3, 1]
+budget = 700
+pourquoi = "le livreur la laisse chargée au bord du trottoir"
+
+[[modeles]]
+id = "shoeshine-stand"
+sorte = "poste-cireur"
+graine = 4041
+cases = [2, 1]
+budget = 420
+pourquoi = "le client s'assoit, le cireur travaille à ses pieds"

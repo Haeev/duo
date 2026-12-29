@@ -16,7 +16,7 @@ L'état complet (tous les lieux) en JSON, un seul emplacement, écrit par l'hôt
 - Coucher (un joueur se met au lit: `brick_used` de la brique `sleep`), aube (`day_started`) et arrivée en train (`train_arrived`): moment `auto`, lancé après le pas (jamais dedans). Les deux couchés à l'heure permise: la nuit saute dans le même pas, une seule écriture voit le matin.
 - Toutes les 300 s (`autosaveSeconds`), à chaque pause et à la fermeture: le fournisseur `saves.provide` du SDK.
 - Sur demande: `session.saveNow()` (moment `manual`, hôte seulement; chez l'invité: `refused`). Le bouton ou la touche est à brancher par l'interface (L7).
-- Un échec d'écriture n'est jamais fatal, jamais muet: Duo le dit au joueur (pont 1.3, `duo.saves.guarded`); face à un Duo plus ancien, le jeu le dit lui-même (alerte `save` de la séance). La plateforme garde les copies de secours précédentes (ADR 0009).
+- Un échec d'écriture n'est jamais fatal, jamais muet: Duo le dit au joueur (pont 1.3, `duo.saves.guarded`); face à un Duo plus ancien, le jeu le dit lui-même (alerte `save` de la séance), et le porte à l’invité (`avis.ts`, message `failed`) si l’un des deux Duo est ancien. La plateforme garde les copies de secours précédentes (ADR 0009).
 - Après un refus, rien ne s'écrit par-dessus la sauvegarde: `duo.saves.refuse` ramène au salon, où l'hôte choisit; face à un Duo plus ancien, une partie neuve commence, annoncée comme non enregistrée aux deux joueurs, au départ et à chaque pause (`avis.ts`). Un échec d'écriture est redit à chaque échec.
 
 ## Fiche du salon

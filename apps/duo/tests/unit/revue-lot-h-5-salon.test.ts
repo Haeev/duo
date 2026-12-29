@@ -489,7 +489,12 @@ describe('HW04, HY04, HR01, HV07: ce que le salon dit d’une partie écartée o
     await writeFile(path.join(slot(a.dir), 'head.json'), '{');
     await refresh(a);
     await openSalon(net, a, b);
-    expect(note(a)).toEqual({ kind: 'fallback', label: 'Compteur 1' });
+    // Elle est encore sur le disque: le salon la nomme (HA01), au lieu de la dire abîmée.
+    expect(note(a)).toMatchObject({
+      kind: 'found',
+      label: 'Compteur 2',
+      current: 'Compteur 1',
+    });
   });
 
   it('HY06: sauvegarde d’ici illisible au départ: l’hôte le lit, au lieu d’une copie sans fin', async () => {
