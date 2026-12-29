@@ -189,6 +189,7 @@ export const MusicTableSchema = v.strictObject({
   /** Tranches horaires (heure de jeu de, à; peut passer minuit), la première qui convient. */
   bands: v.record(IdSchema, v.tuple([Hour, Hour])),
   tracks: v.record(IdSchema, TrackSchema),
+  /** Du plus important au moins important: de ceux d'une même image, seul le premier sonne. */
   jingles: v.record(IdSchema, JingleSchema),
   pacings: v.record(IdSchema, PacingSchema),
   /** Le premier gabarit qui convient gagne: les cas précis d'abord, le général ensuite. */

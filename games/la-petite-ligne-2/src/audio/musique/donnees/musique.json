@@ -183,17 +183,11 @@
     }
   },
   "jingles": {
-    "prise-nouvelle": {
-      "file": "musique/jingle-prise-nouvelle.ogg",
+    "arrivee-aubrune": {
+      "file": "musique/theme-arrivee-aubrune.ogg",
       "volumeDb": -3,
-      "duckDb": -7,
-      "seconds": 2.73
-    },
-    "etape-quete": {
-      "file": "musique/jingle-etape-quete.ogg",
-      "volumeDb": -4,
-      "duckDb": -5,
-      "seconds": 2.03
+      "duckDb": -10,
+      "seconds": 5.83
     },
     "quete-terminee": {
       "file": "musique/jingle-quete-terminee.ogg",
@@ -201,11 +195,23 @@
       "duckDb": -8,
       "seconds": 4.2
     },
+    "collection-complete": {
+      "file": "musique/jingle-collection-complete.ogg",
+      "volumeDb": -3,
+      "duckDb": -8,
+      "seconds": 3.59
+    },
     "reveil": {
       "file": "musique/jingle-reveil.ogg",
       "volumeDb": -4,
       "duckDb": -6,
       "seconds": 4.03
+    },
+    "prise-nouvelle": {
+      "file": "musique/jingle-prise-nouvelle.ogg",
+      "volumeDb": -3,
+      "duckDb": -7,
+      "seconds": 2.73
     },
     "repas-partage": {
       "file": "musique/jingle-repas-partage.ogg",
@@ -213,17 +219,11 @@
       "duckDb": -6,
       "seconds": 3.81
     },
-    "collection-complete": {
-      "file": "musique/jingle-collection-complete.ogg",
-      "volumeDb": -3,
-      "duckDb": -8,
-      "seconds": 3.59
-    },
-    "arrivee-aubrune": {
-      "file": "musique/theme-arrivee-aubrune.ogg",
-      "volumeDb": -3,
-      "duckDb": -10,
-      "seconds": 5.83
+    "etape-quete": {
+      "file": "musique/jingle-etape-quete.ogg",
+      "volumeDb": -4,
+      "duckDb": -5,
+      "seconds": 2.03
     }
   },
   "pacings": {
@@ -287,6 +287,18 @@
     {
       "id": "voyage",
       "when": { "phases": ["boarding", "travel"] },
+      "play": "train",
+      "pacing": "steady"
+    },
+    {
+      "id": "prologue-seul",
+      "when": { "scenes": ["le-compartiment", "l-arret"] },
+      "play": null,
+      "pacing": "steady"
+    },
+    {
+      "id": "prologue",
+      "when": { "places": ["train-de-nuit"] },
       "play": "train",
       "pacing": "steady"
     },
@@ -397,7 +409,6 @@
     {
       "id": "apres-l-adieu",
       "when": {
-        "places": ["aubrune"],
         "bands": ["cinq-douze", "apres-douze"],
         "seen": ["en-voiture"]
       },
@@ -407,7 +418,6 @@
     {
       "id": "apres-les-coups",
       "when": {
-        "places": ["aubrune"],
         "bands": ["cinq-douze"],
         "seen": ["la-sonnerie-de-5h12", "la-pose-longue", "l-autorail-creme"]
       },
@@ -481,6 +491,7 @@
   ],
   "placeMusic": { "nightBands": ["nuit"], "pacing": "normal" },
   "modifiers": [
+    { "id": "prologue-bas", "when": { "places": ["train-de-nuit"] }, "gainDb": -6 },
     {
       "id": "temps-couvert",
       "when": { "weathers": ["rain", "storm", "snow", "mist"] },
