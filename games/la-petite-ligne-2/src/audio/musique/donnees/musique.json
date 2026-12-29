@@ -18,6 +18,7 @@
     "entranceFadeSeconds": 2,
     "trainStopSeconds": 7,
     "jingleGroupSeconds": 0.3,
+    "jingleCutSeconds": 0.05,
     "jingleCooldownSeconds": 2,
     "otherPlayerDb": -3,
     "residentTracks": 1,
@@ -413,10 +414,7 @@
     },
     {
       "id": "apres-l-adieu",
-      "when": {
-        "bands": ["cinq-douze", "apres-douze"],
-        "seen": ["en-voiture"]
-      },
+      "when": { "bands": ["cinq-douze", "apres-douze"], "seen": ["en-voiture"] },
       "play": "air-sonnerie-de-5h12",
       "pacing": "steady"
     },

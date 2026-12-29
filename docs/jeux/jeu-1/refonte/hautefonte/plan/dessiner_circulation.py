@@ -336,7 +336,7 @@ def a_contresens():
     """Les fiacres garés qui tournent le dos au sens de leur rue: (id, quart de tour qu'il faut)."""
     out = []
     for ident, (x, y, cap, _), rot, genre, _ in GAREES:
-        if genre != 'fiacre' or ident in GENANTES:
+        if genre != 'fiacre':   # à lever ou non: tant que rien ne roule, on la voit
             continue
         for (rx, ry, rw, rh), sens in SENS:
             if rx <= x <= rx + rw and ry <= y <= ry + rh and CAPS[sens] != cap:
@@ -499,7 +499,7 @@ def exporter():
                           file=[[a(x), a(y), a(d)] for x, y, d, _ in pts],
                           arrets=sorted((dict(a=a(marques[k] + plus), pause=a(repos * part / parts), retrait=r_, lieu=q) for k, plus, part, r_, q in t['arrets']), key=lambda e: e['a']),
                           repos=[dict(a=a(d), retrait=a(e)) for d, e in PLACES[nom]], heures=[[h * 60, n] for h, n in ROULE[nom]]))
-    return dict(cycle=CYCLE, tours=tours, zones=[dict(id=i, rect=list(r_), lieu=q) for i, r_, q in ZONES])
+    return dict(cycle=CYCLE, aLever=GENANTES, tours=tours, zones=[dict(id=i, rect=list(r_), lieu=q) for i, r_, q in ZONES])
 
 
 if __name__ == '__main__':

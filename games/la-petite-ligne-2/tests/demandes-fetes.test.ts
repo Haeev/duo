@@ -12,6 +12,7 @@ import {
 } from '../src/simulation/dialogues/conversation';
 import { eventsOn } from '../src/simulation/monde/agenda';
 import type { Sim } from '../src/simulation/noyau/pas';
+import { sceneKey } from '../src/simulation/quetes/faits';
 import { recall, remember } from '../src/simulation/regles/memoire';
 import { addItem, countItem } from '../src/simulation/sac/inventaire';
 import { afterStory, AUBRUNE, dayAt, placeOf, YEAR } from './aides-fetes';
@@ -160,4 +161,108 @@ describe.each(DEMANDES.map((d) => [d.id, d] as const))('%s', (_id, demande) => {
       expect(pickDialogue(sim, 1, demande.villager)?.id, quand).not.toMatch(/^demande-/);
     }
   });
+});
+
+/** L'habitant répond, on ne donne rien: une demande, sa réplique de fête ou de veillée, autre chose. */
+function reponse(sim: Sim, villager: string): string {
+  const moi = sim.world.players[0];
+  expect(startTalk(contextOf(sim), 0, villager)).toBe(true);
+  const id = moi.talk?.dialogue ?? '';
+  for (let i = 0; i < 12 && moi.talk !== null; i++) {
+    const choix = talkView(content, sim.world, 0)?.options.map((o) => o.id) ?? [];
+    if (choix.length === 0) act(sim, 0, { type: 'talk_next' });
+    else if (choix.includes('plus-tard')) act(sim, 0, { type: 'talk_choose', option: 'plus-tard' });
+    // La boutique proposée derrière: on s'en va.
+    else act(sim, 0, { type: 'talk_close' });
+  }
+  expect(moi.talk).toBeNull();
+  if (id.startsWith('demande-')) return 'demande';
+  return /-(fete|veillee)-/.test(id) ? 'fête' : id;
+}
+
+/** Un jour de veillée comme le jeu le vit: la demande s'ouvre le matin, la veillée commence le soir. */
+function jourDeVeillee(jour: number, demande: { readonly id: string }): Sim {
+  const sim = au(jour, 600, true);
+  for (const [champ, valeur] of [
+    ['jour', jour],
+    ['du-jour', demande.id],
+    ['etat', 'open'],
+  ] as const)
+    remember(contextOf(sim), requestKey(AUBRUNE, champ), valeur, 'duo');
+  return sim;
+}
+function leSoir(sim: Sim): void {
+  sim.world.minutes = 1200;
+  wait(sim, 1.1);
+  // Une scène du soir a pu suspendre la demande: vue, la demande reprend dans la seconde.
+  const { story } = sim.world.common;
+  for (const id of [story?.scene?.id, ...(story?.queue ?? [])])
+    if (id !== undefined)
+      remember(contextOf(sim), sceneKey(AUBRUNE, id), sim.world.common.day, 'duo');
+  calme(sim);
+  wait(sim, 1.1);
+  expect(recall(calme(sim).world, requestKey(AUBRUNE, 'etat'))?.v).toBe('open');
+}
+
+/** Chaque demande un jour de veillée, les quatre saisons à tour de rôle. */
+const SOIRS = DEMANDES.map((d, i) => [d.id, VEILLEES[i % VEILLEES.length] ?? 0, d] as const);
+
+describe('un jour de veillée', () => {
+  it.each(SOIRS)(
+    'PL01, %s, jour %i: entendue le matin, l’objet pris, elle se remet d’abord',
+    (_id, jour, demande) => {
+      const sim = jourDeVeillee(jour, demande);
+      // Le matin, sans l'objet: il la dit, deux fois plutôt qu'une.
+      expect([reponse(sim, demande.villager), reponse(sim, demande.villager)]).toEqual([
+        'demande',
+        'demande',
+      ]);
+      expect(addItem(content, sim.world.players[0], demande.item, demande.count)).toBe(0);
+      leSoir(sim);
+      const soir = [1, 2, 3, 4].map(() => reponse(sim, demande.villager));
+      expect(soir).toEqual(['demande', 'fête', 'demande', 'fête']);
+    },
+  );
+
+  it.each(SOIRS)(
+    'PL02, %s, jour %i: le soir, sans l’objet, il la dit une fois',
+    (_id, jour, demande) => {
+      const sim = jourDeVeillee(jour, demande);
+      leSoir(sim);
+      const soir = [1, 2, 3, 4].map(() => reponse(sim, demande.villager));
+      expect(soir).toEqual(['fête', 'demande', 'fête', 'fête']);
+      // L'objet trouvé dans la soirée: la remise passe devant, qu'il l'ait dite ou non.
+      expect(addItem(content, sim.world.players[0], demande.item, demande.count)).toBe(0);
+      expect(reponse(sim, demande.villager)).toBe('demande');
+    },
+  );
+});
+
+it('PL03: c’est la fermeture des commerces qui fait la fête, pas la forme de sa date', () => {
+  const avec = (closes: boolean): string | null => {
+    const autre = contentWith((files) => {
+      const settings = files['commun/reglages.json'] as { start: Record<string, unknown> };
+      settings.start = { ...settings.start, place: AUBRUNE, minute: 600 };
+      Object.assign(files['lieux/aubrune/demandes.json'] ?? {}, { chance: 1 });
+      const fete = files['lieux/aubrune/evenements/concours-de-la-soupe.json'] as Record<
+        string,
+        unknown
+      >;
+      // La même fête, chaque lundi au lieu du 13 de l'automne.
+      fete.when = { type: 'weekly', weekday: 'monday', seasons: [] };
+      fete.conditions = [];
+      if (!closes) Reflect.deleteProperty(fete, 'closes');
+    });
+    const sim = afterStory(autre, []);
+    // Un lundi sans aucune fête datée ni veillée de saison.
+    dayAt(sim, YEAR + 1, 600);
+    let jour = YEAR + 1;
+    while (!eventsOn(sim, AUBRUNE, jour).some((e) => e.id === 'concours-de-la-soupe')) jour++;
+    sim.world.common.day = jour;
+    sim.world.minutes = 370;
+    drawRequest(contextOf(sim), AUBRUNE);
+    return todaysRequest(autre, sim.world)?.request.id ?? null;
+  };
+  expect(avec(true)).toBeNull();
+  expect(avec(false)).not.toBeNull();
 });

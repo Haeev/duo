@@ -63,6 +63,8 @@ app.setAppUserModelId(APP_USER_MODEL_ID);
 
 /** Ce que fait un second double-clic: montrer l'attente, puis la fenêtre dès qu'elle existe. */
 let openWindow: () => void = () => undefined;
+/** `activate` vient aussi au tout premier lancement: l'attente ne se montre alors pas d'avance. */
+let reopenWindow: () => void = () => undefined;
 /** Avant, la fenêtre d'attente peut se fermer seule sans que Duo s'arrête. */
 let windowShown = false;
 
@@ -74,13 +76,25 @@ if (!app.requestSingleInstanceLock()) {
   app.on('second-instance', () => {
     openWindow();
   });
+  // Mac: relancer Duo, ou cliquer son icône du Dock, passe par ici et non par `second-instance`.
+  app.on('activate', () => {
+    reopenWindow();
+  });
   app.on('window-all-closed', () => {
     if (windowShown && !isMac) app.quit();
+  });
+  // Posé avant toute lecture. Une opération restée sans réponse retiendrait encore le processus, et
+  // son verrou: Duo ne pourrait plus se relancer.
+  app.on('quit', () => {
+    if (hasAbandonedWork()) process.kill(process.pid, 'SIGKILL');
   });
   void app.whenReady().then(() => {
     const sign = new StartupSign(showWaiting);
     openWindow = () => {
       sign.show();
+    };
+    reopenWindow = () => {
+      sign.showAgain();
     };
     const exits: StartupExits = {
       journal: async (message) => {
@@ -320,12 +334,16 @@ async function start(shown: () => void): Promise<void> {
       const outcome = await installer.repair(id);
       if (outcome?.ok !== true) return false;
       journal.write('info', 'games', 'game-repaired', { id, version: outcome.version });
-      platform.announceRepaired(outcome.name, outcome.version);
       return true;
+    },
+    repaired: ({ manifest }) => {
+      platform.announceRepaired(manifest.name, manifest.version);
+      // Écarté de la recherche en ligne le temps de sa réparation: une version neuve l'attend peut-être.
+      void updater?.checkAnew();
     },
     broken: () => {
       platform.announceUnreadable();
-      void updater?.check();
+      void updater?.checkAnew();
     },
     journal,
   });
@@ -374,15 +392,12 @@ async function start(shown: () => void): Promise<void> {
     trustedKeys: trustedKeys(),
     effectiveVersion: (id) => platform.gameVersion(id),
     isBroken: (id) => shelf.isBroken(id),
+    journal,
   });
-  /** Déjà installé, et pourtant absent de la bibliothèque: ses fichiers n'ont pas pu se lire. */
-  const showPresent = async (id: string): Promise<void> => {
-    if (platform.gameVersion(id) === null) await shelf.refresh();
-  };
   /** Installation réussie: catalogue relu (Duo est au repos), puis bibliothèque publiée. */
   const afterInstall = async (outcome: InstallOutcome): Promise<void> => {
     if (outcome.ok) await shelf.refresh();
-    else if (outcome.reason === 'not-newer') await showPresent(outcome.id);
+    else if (outcome.reason === 'not-newer') await shelf.present(outcome.id, outcome.version);
   };
   const pickPackage = async (): Promise<string | null> => {
     // Version de test: fichier désigné par l'essai, sans boîte de dialogue.
@@ -404,7 +419,7 @@ async function start(shown: () => void): Promise<void> {
   const installFromFile = async (): Promise<InstallOutcome | null> => {
     const file = await pickPackage();
     if (file === null) return null;
-    const outcome = await installer.install({ archive: file, move: false });
+    const outcome = await installer.install({ archive: file, move: false, again: true });
     journal.write(outcome.ok ? 'info' : 'warn', 'games', 'import', {
       ok: outcome.ok,
       ...(outcome.ok
@@ -412,6 +427,8 @@ async function start(shown: () => void): Promise<void> {
         : { reason: outcome.reason, ...('detail' in outcome ? { detail: outcome.detail } : {}) }),
     });
     await afterInstall(outcome);
+    // Aussitôt repris par l'antivirus: la bibliothèque tente la réparation, et dit ce qu'il en est.
+    if (outcome.ok && shelf.isBroken(outcome.id)) return null;
     return outcome;
   };
   const url = catalogueUrl();
@@ -428,14 +445,14 @@ async function start(shown: () => void): Promise<void> {
           isIdle: () => platform.canUpdate(),
           isHeld: (id) => shelf.isHeld(id),
           isBroken: (id) => shelf.isBroken(id),
-          onPresent: showPresent,
+          onPresent: (id, version) => shelf.present(id, version),
           allowUrl: allowPackageUrl,
           onStatus: (snapshot) => {
             platform.setUpdates(snapshot);
           },
           onInstalled: async (outcome) => {
             await afterInstall(outcome);
-            platform.announceInstalled(outcome);
+            if (!shelf.isBroken(outcome.id)) platform.announceInstalled(outcome);
           },
           journal,
         });
@@ -613,6 +630,7 @@ async function start(shown: () => void): Promise<void> {
   let gameHost: GameHost;
   createWindow();
   openWindow = createWindow;
+  reopenWindow = createWindow;
   windowShown = true;
   shown();
   shelf.start();
@@ -620,14 +638,6 @@ async function start(shown: () => void): Promise<void> {
     journal.write('warn', 'app', 'crash-dumps-kept', { message: String(error) });
   });
 
-  app.on('activate', () => {
-    createWindow();
-  });
-  // Tout est rangé et le journal vidé. Une lecture ou une écriture restée sans réponse retiendrait
-  // encore le processus, et son verrou: Duo ne pourrait plus se relancer.
-  app.on('quit', () => {
-    if (hasAbandonedWork()) process.kill(process.pid, 'SIGKILL');
-  });
   let shutdownDone = false;
   app.on('before-quit', (event) => {
     if (shutdownDone) return;

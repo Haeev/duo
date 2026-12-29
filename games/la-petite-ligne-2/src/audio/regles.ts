@@ -8,6 +8,8 @@ import type { EventRule, EventTable } from './schemas';
 /** Un événement que le son écoute: ceux de la simulation, et ceux que le moteur se donne (joints). */
 export interface HeardEvent {
   readonly type: string;
+  /** Un train arrivé: était-il déjà à quai au départ (`Whereabouts`) ? */
+  readonly berthed?: boolean;
 }
 
 export interface EventSound {
