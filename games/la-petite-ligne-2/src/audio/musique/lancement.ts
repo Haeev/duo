@@ -16,6 +16,7 @@ import { TimbreTableSchema, type TimbreTable } from './timbres';
 const SAFE: MusicTable = {
   timing: {
     decodeRate: 24000,
+    openingWaitSeconds: 0,
     preroll: 0,
     crossfadeSeconds: 1,
     fadeSeconds: 1,
