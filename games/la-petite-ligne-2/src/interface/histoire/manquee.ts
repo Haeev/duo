@@ -88,7 +88,10 @@ export function pausedText(
   if (run === undefined || def === undefined || !lastCallRuns({ world, content }, def, run))
     return null;
   const way = wayBack({ world, content }, def, run, me);
-  return fill(HISTOIRE_TEXTS.scene.pausedCall[way.kind], {
+  const texts = HISTOIRE_TEXTS.scene.pausedCall;
+  const held = way.kind === 'mine' ? way.heldBy : null;
+  return fill(held === null ? texts[way.kind] : texts.mineHeld, {
+    autre: held?.title ?? '',
     titre: def.title,
     consigne: way.kind === 'mine' ? agreeFor(world, me, way.hint) : '',
     nom: world.players[me === 0 ? 1 : 0].name,

@@ -357,14 +357,35 @@ export function lastCall(
  * `other`, sa part est faite, tout dépend de l'autre; `over`, rien ne la rouvre à temps.
  */
 export type WayBack =
-  { readonly kind: 'mine'; readonly hint: string } | { readonly kind: 'other' | 'over' };
+  | {
+      readonly kind: 'mine';
+      readonly hint: string;
+      /** La scène en cours, que l'autre tient à son poste: tant qu'il y est, rien ne reprend. */
+      readonly heldBy: SceneDef | null;
+    }
+  | { readonly kind: 'other' | 'over' };
 
 export function wayBack(look: Place, def: SceneDef, run: Called, me: PlayerIndex): WayBack {
   const beat = awaitOf(def, run);
   // Sans rendez-vous, y revenir ne la rouvre pas (`returningScene`).
   if (beat === null || !hasMeeting(run, beat) || !stageCanYield(look)) return { kind: 'over' };
   const mine = pendingParts(run, beat, me)[0];
-  return mine === undefined ? { kind: 'other' } : { kind: 'mine', hint: mine.hint };
+  return mine === undefined
+    ? { kind: 'other' }
+    : { kind: 'mine', hint: mine.hint, heldBy: heldByOther(look, me) };
+}
+
+/** La scène en cours si l'autre joueur y est à son poste (`returningScene` ne lui prend pas la place). */
+function heldByOther(look: Place, me: PlayerIndex): SceneDef | null {
+  const run = look.world.common.story?.scene ?? null;
+  const def = run === null ? undefined : look.content.places[run.place]?.scenes[run.id];
+  const beat = run === null || def === undefined ? null : awaitOf(def, run);
+  if (run === null || def === undefined || beat === null) return null;
+  const other = me === 0 ? 1 : 0;
+  const held = beat.parts.some(
+    (part) => playerOfRole(run, part.role) !== me && atPost(look, part, other) === true,
+  );
+  return held ? def : null;
 }
 
 /** Cette attente envoie-t-elle encore quelqu'un quelque part ? */
@@ -389,12 +410,13 @@ function stageCanYield(look: Place): boolean {
 
 /**
  * Passé son heure, la scène ne tient plus qu'au dernier appel: ceux qui y jouent et sont encore là
- * attendent la réponse au lieu de rentrer (sinon ils parleraient depuis chez eux).
+ * attendent la réponse au lieu de rentrer (sinon ils parleraient depuis chez eux). Qui marche ne
+ * fait que passer.
  */
 export function castStays(look: Place, def: SceneDef, run: SceneRun, villager: string): boolean {
   if (!canMiss(def, run) || minutesLate(look, def) === 0) return false;
-  const body = look.world.places[run.place]?.villagers[villager]?.body;
-  return body !== undefined && nearStage(look, def, run, body);
+  const v = look.world.places[run.place]?.villagers[villager];
+  return v !== undefined && v.life?.pose !== 'walk' && nearStage(look, def, run, v.body);
 }
 
 /** Scènes rangées dont le dernier appel court. Chez l'hôte seul: l'invité ne reçoit que celles-là. */

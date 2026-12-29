@@ -80,6 +80,9 @@ export const HISTOIRE_TEXTS = {
     pausedCall: {
       /** Aller à son rendez-vous la rouvre. */
       mine: '« {titre} » : l’heure est passée. {consigne} Sinon, {suite}.',
+      /** De même, mais l'autre tient la scène en cours. */
+      mineHeld:
+        '« {titre} » : l’heure est passée. {consigne} {nom} doit quitter « {autre} ». Sinon, {suite}.',
       /** Sa part est faite: tout dépend de l'autre. */
       other: '« {titre} » : l’heure est passée. Appelle {nom}, la scène l’attend. Sinon, {suite}.',
       /** Rien ne la rouvre à temps. */
