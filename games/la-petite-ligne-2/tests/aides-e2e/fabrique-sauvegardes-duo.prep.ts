@@ -5,6 +5,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, it } from 'vitest';
 import { createSim } from '../../src/simulation/noyau/pas';
+import { SEASONS } from '../../src/donnees/schemas/temps';
 import type { WorldState } from '../../src/etat/monde';
 import { markLookRevealed } from '../../src/simulation/regles/apparence';
 import { recordFind } from '../../src/simulation/collections/registre';
@@ -72,11 +73,16 @@ it('fabrique « aubrune-trophee » (trésors d’Aubrune tous trouvés sauf l’
   write('aubrune-trophee', 'Aubrune, dernier trésor', world);
 });
 
-it('fabrique « aubrune-demande » (une demande du jour ouverte, l’objet dans le sac de l’hôte)', () => {
+/** La demande que joue `demande-du-jour.spec.ts`: le tirage change avec le nombre de fiches. */
+const REQUEST = 'armand-galet';
+
+it('fabrique « aubrune-demande » (la demande d’Armand ouverte, l’objet dans le sac de l’hôte)', () => {
   const world = recette();
   const sim = createSim(content, world);
+  const first = 3;
+  const year = SEASONS.length * content.settings.clock.seasonDays;
   const seen: string[] = [];
-  for (let day = 3; day < 40; day++) {
+  for (let day = first; day < first + year; day++) {
     world.common.day = day;
     world.minutes = (day - 1) * 1440 + 600;
     const story = world.common.story;
@@ -87,12 +93,12 @@ it('fabrique « aubrune-demande » (une demande du jour ouverte, l’objet dans 
     wait(sim, 1.1);
     const open = openRequest(sim.content, world);
     seen.push(`${String(day)}:${open?.request.id ?? '-'}`);
-    if (open === null) continue;
+    if (open?.request.id !== REQUEST) continue;
     expect(addItem(sim.content, world.players[0], open.request.item, open.request.count)).toBe(0);
     write('aubrune-demande', `Aubrune, demande ${open.request.id}`, world);
     return;
   }
-  throw new Error(`aucune demande ouverte: ${seen.join(' ')}`);
+  throw new Error(`« ${REQUEST} » ne sort aucun jour de l’année: ${seen.join(' ')}`);
 });
 
 it('fabrique « aubrune-depart » (dernière étape de l’histoire: le train de 5 h 12 attend le duo)', () => {

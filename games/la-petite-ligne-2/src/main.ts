@@ -13,6 +13,7 @@ import { createShownTarget } from './entrees/cible-montree';
 import { createPressJournal } from './entrees/journal-des-touches';
 import { createControls } from './entrees/commandes';
 import { showNetAlert } from './plateforme/alerte-reseau';
+import { watchKeys } from './interface/clavier-perdu';
 import { createInterface } from './interface/index';
 import { createVeil } from './interface/voile';
 import { createPictureTeller } from './plateforme/image-dite';
@@ -277,10 +278,10 @@ const controls = createControls({
   veiled: () => renderer?.veiled() ?? false,
   lit: () => renderer?.lit() ?? true,
 });
-// Un appui donné au noir ne survit ni à une pause, ni à une fenêtre quittée.
+// Un appui donné au noir ne survit ni à une pause, ni au départ du clavier (autre fenêtre, carnet).
 duo.on('pause', controls.forget);
 duo.on('resume', controls.forget);
-window.addEventListener('blur', controls.forget);
+watchKeys(window, controls.forget);
 /** La vue telle que la dessine l'écran de repli: son `world()` rend l'état à afficher de l'image. */
 const shown = {
   ...session.view,

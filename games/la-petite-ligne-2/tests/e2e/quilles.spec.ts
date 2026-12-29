@@ -10,6 +10,7 @@
 import { expect, test } from '@playwright/test';
 import { startDuo, type Side } from '../aides-e2e/duo';
 import { aimAt, placeAt, settle, shot, uiText } from '../aides-e2e/contenu';
+import { crossings, pin, scaleTo } from '../aides-e2e/haut-de-lecran';
 import { Journal, seats } from '../aides-e2e/prologue';
 
 test.use({ viewport: { width: 320, height: 180 } });
@@ -122,6 +123,66 @@ test('quilles à deux: invitation, six boules en alternance, carte de fin chez l
     expect(after.players.map((p) => p.money)).toEqual(started.players.map((p) => p.money + half));
     await shot(host, '3-fin-hote');
     await shot(guest, '3-fin-invite');
+    expect(duo.errors).toEqual([]);
+  } finally {
+    await duo.close();
+  }
+});
+
+test('quilles: score et tronc laissent la place de l’horloge, des besoins et de l’avis', async ({
+  browser,
+}) => {
+  test.setTimeout(300_000);
+  const journal = new Journal('quilles-haut-releves.txt');
+  const duo = await startDuo(browser, 'quilles-haut', { save: 'aubrune-recette' });
+  const { host, guest } = duo;
+  try {
+    const [h, g] = await seats(duo);
+    await settle(duo, 'aubrune');
+    const barrel = { id: 'tonneau-cafe', x: 256.5, y: 111.5 };
+    await placeAt(duo, journal, h.index, { x: 258, y: 111.5 }, 'au tonneau', Math.PI);
+    await placeAt(duo, journal, g.index, { x: 258, y: 112.6 }, 'au tonneau', Math.PI);
+    for (const seat of [h, g])
+      expect(await aimAt(duo, seat, barrel, barrel.id, journal), 'tonneau visé').toBe(true);
+    await host.press('Space');
+    await expect(guest.game().locator(`${ROOT} .lpl-quilles-invitation`)).toBeVisible({
+      timeout: 40_000,
+    });
+    await guest.press('Space');
+    await expect(host.game().locator(`${ROOT} .lpl-quilles-niveau`)).toBeVisible({
+      timeout: 40_000,
+    });
+    // L'avis le plus haut (trois lignes), et les trois besoins au plus bas.
+    for (const need of ['hunger', 'sleep', 'hygiene'] as const) await duo.setNeed(h.index, need, 8);
+    await expect(host.game().locator('.lpl-ui > .needs .need--low')).toHaveCount(3, {
+      timeout: 20_000,
+    });
+    await host.game().evaluate(() => {
+      const node = document.querySelector('.lpl-ui .notice > :last-child');
+      if (node !== null)
+        node.textContent =
+          '2 étapes franchies à deux. La Compagnie a volé la minute, dit Honorine. Odette a donné des graines.';
+    });
+    const all: string[] = [];
+    for (const width of [960, 1280, 1536])
+      for (const zoom of [1, 1.15]) {
+        await host.page.setViewportSize({ width, height: Math.round((width * 9) / 16) });
+        await scaleTo(host, zoom);
+        await pin(host, { avis: true, besoins: true, réplique: true });
+        const parts = [
+          'avis',
+          'niveau',
+          'horloge',
+          'besoins',
+          'score',
+          'tronc',
+          'réplique',
+        ] as const;
+        for (const pair of await crossings(host, h.index, parts))
+          all.push(`${String(width)} x${String(zoom)}: ${pair}`);
+        if (zoom === 1 && width !== 1280) await host.shot(`haut-${String(width)}`);
+      }
+    expect(all).toEqual([]);
     expect(duo.errors).toEqual([]);
   } finally {
     await duo.close();

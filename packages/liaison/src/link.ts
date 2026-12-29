@@ -183,8 +183,9 @@ export class Link {
     return this.clock.now() - this.lastReceivedAt;
   }
 
+  /** Perdu de vue, l'autre n'est plus actif: son dernier battement ne dit rien de maintenant. */
   isActive(): boolean {
-    return this.localActive || this.peerActive;
+    return this.localActive || (this.peerActive && this.healthValue !== 'lost');
   }
 
   setLocalActive(active: boolean): void {
@@ -426,9 +427,11 @@ export class Link {
 
   private setHealth(health: LinkHealth): void {
     if (this.healthValue === health) return;
+    const before = this.isActive();
     this.healthValue = health;
     this.callbacks.log('sante', { link: this.id, health });
     this.callbacks.onHealth(health);
+    this.afterActivityChange(before);
   }
 
   private noteInvalid(reason: string): void {

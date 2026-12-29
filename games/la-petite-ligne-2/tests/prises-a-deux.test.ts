@@ -157,8 +157,7 @@ describe('ventes à deux', () => {
       ({ player, intent: { type: 'talk_choose', option: 'merci' } }) as const;
     advance(sim, [idleInput(sim.world.tick), idleInput(sim.world.tick)], [take(0), take(1)]);
     expect(soups().map((n, i) => n - (before[i] ?? 0))).toEqual([2, 0]);
-    const said = content.settings.dialogue.alreadyDone;
-    expect(talkView(content, sim.world, 1)?.text).toBe(said);
+    expect(talkView(content, sim.world, 1)?.text).toMatch(/Réclame-lui le tien/);
     const next = { player: 1, intent: { type: 'talk_next' } } as const;
     advance(sim, [idleInput(sim.world.tick), idleInput(sim.world.tick)], [next]);
     expect(sim.world.players[1].talk).toBeNull();

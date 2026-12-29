@@ -8,7 +8,8 @@
  * A3: les places d'une armoire dans `cafe`; une chaise posée par relation; `comparer`; le contrôle
  * de cohérence (un contrôle factice, `ATELIER_CONTROLE`) qui refuse, puis `--malgre`; la source
  * modifiée d'une seule ligne; `pnpm lieu aubrune --verifier` à zéro écart; l'image suivante qui
- * montre l'état enregistré; la chaise retirée et enregistrée; un dépôt sans différence.
+ * montre l'état enregistré; la chaise retirée et enregistrée; un dépôt sans différence. Puis la page
+ * ouverte à la main: enregistrer d'un clic, et ce qu'elle dit une fois rechargée.
  *
  * Il refuse de partir si les données d'Aubrune ont des changements non validés, et les remet en
  * état (git) s'il s'arrête en route. Sort en code 1 au premier écart.
@@ -16,13 +17,24 @@
  * Lancé par Node tel quel (types effacés): aucun import d'un autre fichier TypeScript.
  */
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
 import path from 'node:path';
 import { inflateSync } from 'node:zlib';
+import { chromium } from '@playwright/test';
+import type {} from '../../src/atelier/types';
 
 const HERE = import.meta.dirname;
 const PACKAGE = path.resolve(HERE, '..', '..');
 const STATE = path.join(PACKAGE, '.atelier', 'essai');
+const PREINSTALLED = '/opt/pw-browsers/chromium';
 const ROOM = 'maison-rdc';
 /** Ce que l'enregistrement peut toucher: remis en état par git si l'essai s'arrête en route. */
 const AUBRUNE = ['donnees/lieux/aubrune', 'donnees-src/lieux/aubrune'];
@@ -320,7 +332,45 @@ function edition(): void {
   notes.push(`      latences (commande entière): ${timings.join(', ')}`);
 }
 
-function main(): number {
+/**
+ * La page ouverte à la main: tourner une chaise du café, cliquer « Enregistrer », et lire dans la
+ * page rechargée ce que l'enregistrement a dit. La chaise revient ensuite par la commande.
+ */
+async function handPage(): Promise<void> {
+  const chair = 'cafe-chaise-2';
+  const url = atelier('page', CAFE).out;
+  const browser = await chromium.launch(
+    existsSync(PREINSTALLED) ? { executablePath: PREINSTALLED } : {},
+  );
+  try {
+    const page = await browser.newPage({ viewport: { width: 1600, height: 1100 } });
+    await page.goto(url, { timeout: 120_000 });
+    await page.waitForFunction(() => window.atelier !== undefined, null, { timeout: 120_000 });
+    await page.evaluate(
+      ([room, id]) => {
+        window.atelier?.ouvrir(room ?? '');
+        window.atelier?.appliquer([{ op: 'tourner', id: id ?? '', quarts: 1 }]);
+      },
+      [CAFE, chair],
+    );
+    await page.getByRole('button', { name: 'Enregistrer' }).click();
+    const told = page.getByText('Enregistré: 1 opération(s).');
+    await told.waitFor({ timeout: 120_000 }).catch(() => undefined);
+    check(
+      'page à la main: enregistrée, rechargée, elle dit ce qui a été fait',
+      await told.isVisible(),
+      (await page.locator('#panneau').textContent())?.slice(0, 200),
+    );
+    check('page à la main: la source est écrite', aubruneChanges() !== '');
+  } finally {
+    await browser.close();
+  }
+  atelier('tourner', chair, '--dans', CAFE, '--quarts', '3', '--sans-image');
+  atelier('enregistrer', '--malgre', 'essai de l’Atelier');
+  check('page à la main: la chaise revient, le dépôt est sans différence', aubruneChanges() === '');
+}
+
+async function main(): Promise<number> {
   rmSync(STATE, { recursive: true, force: true });
   if (aubruneChanges() !== '') {
     failures.push(
@@ -399,6 +449,7 @@ function main(): number {
     check('option inconnue: code 2', atelier('voir', ROOM, '--zoom', '3').code === 2);
 
     edition();
+    await handPage();
   } finally {
     const stopped = atelier('arreter');
     check('arreter ferme la session', stopped.out === '{"arretee":true}', stopped.out);
@@ -414,7 +465,7 @@ function main(): number {
   return failures.length === 0 ? 0 : 1;
 }
 
-const code = main();
+const code = await main();
 process.stdout.write(`${[...notes, ...failures].join('\n')}\n`);
 process.stdout.write(
   failures.length === 0

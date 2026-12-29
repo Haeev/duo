@@ -745,7 +745,8 @@ function regleAvisMuet(line: QuestLineDef, step: QuestStepDef, noter: Noter): vo
     sujet: null,
     quoi: probleme,
     pourquoi: `« ${step.objective} » une fois fait, l'avis « Étape franchie » n'a rien à dire`,
-    comment: 'écrire `doneText`: un fait du monde, au passé, 60 signes au plus, sans « tu »',
+    comment:
+      'écrire `doneText`: un fait du monde, au passé, 51 signes au plus avec un deux-points (60 sans), sans « tu »',
   });
 }
 

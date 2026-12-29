@@ -5,6 +5,7 @@
   pointer-events: none;
   font-family: 'Nunito Sans Variable', system-ui, sans-serif;
   color: #2a2522;
+  container: quilles / size;
 }
 .lpl-quilles[hidden],
 .lpl-quilles [hidden] {
@@ -326,4 +327,33 @@
 }
 .lpl-quilles-carte footer {
   margin-top: 12px;
+}
+
+/*
+ * Fenêtre étroite: entre les besoins (jusqu'à 26 rem) et l'avis (24,75 rem depuis la droite), le
+ * score n'a plus sa place au centre. Il descend à gauche, sous l'horloge, puis le tronc et la
+ * réplique. Largeur prise sur l'écran des quilles: juste aussi quand l'interface est agrandie.
+ */
+@container quilles (max-width: 1120px) {
+  .lpl-quilles-haut {
+    grid-template:
+      'score niveau' auto
+      'tronc niveau' auto / auto 1fr;
+    gap: 8px 12px;
+  }
+  .lpl-quilles-score {
+    grid-area: score;
+    justify-self: start;
+    margin-top: 104px;
+  }
+  .lpl-quilles-tronc {
+    grid-area: tronc;
+    margin-top: 0;
+  }
+  .lpl-quilles-niveau {
+    grid-area: niveau;
+  }
+  .lpl-quilles-replique {
+    top: 208px;
+  }
 }

@@ -50,7 +50,7 @@
     "a2": {
       "kind": "line",
       "speaker": "mado",
-      "text": "Une pour deux, pour l'instant. Que ta moitié m'apporte une hache, trois pierres et deux bûches: je lui fais la sienne.",
+      "text": "Voilà la tienne. S'il manque la sienne à ta moitié, qu'elle m'apporte une hache, trois pierres et deux bûches.",
       "next": null
     },
     "a-qui": {
@@ -65,17 +65,6 @@
             }
           ],
           "next": "autre-tri"
-        },
-        {
-          "when": [
-            {
-              "type": "item_owned",
-              "items": ["hache-forgee"],
-              "count": 2,
-              "of": "duo"
-            }
-          ],
-          "next": "les-deux"
         }
       ],
       "otherwise": "a2"
@@ -83,7 +72,7 @@
     "autre": {
       "kind": "line",
       "speaker": "mado",
-      "text": "Celle-là est à ta moitié. Pour la tienne, il me faut trois pierres, deux bûches et ta hache, tout à la fois.",
+      "text": "Celle-là est à ta moitié. Pour la tienne, il me faut trois pierres, deux bûches et une hache, tout à la fois.",
       "next": null
     },
     "autre-tri": {
@@ -122,8 +111,8 @@
         {
           "when": [
             {
-              "type": "item_owned",
-              "items": ["hache-forgee"],
+              "type": "item_in_bag",
+              "item": "hache-forgee",
               "count": 1
             }
           ],
@@ -164,12 +153,6 @@
       "kind": "line",
       "speaker": "mado",
       "text": "Celle-là est à ta moitié. Tu n'as plus de hache ? J'en vends. Rapporte-la-moi avec trois pierres et deux bûches.",
-      "next": null
-    },
-    "les-deux": {
-      "kind": "line",
-      "speaker": "mado",
-      "text": "Deux haches forgées dans la même maison. Plaignez les frênes, et ne vous disputez pas: elles coupent.",
       "next": null
     }
   }
