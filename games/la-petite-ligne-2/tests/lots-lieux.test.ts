@@ -307,6 +307,8 @@ describe('chaque lieu à lots du paquet', () => {
 
   it('aucun autre lieu ni le socle ne cite un meuble réservé', () => {
     const reserves = reservesDuPaquet(PAQUET);
+    expect(reserves.meuble.size, 'meubles réservés lus').toBeGreaterThan(100);
+    expect(reserves.ressource.size, 'ressources réservées lues').toBeGreaterThan(5);
     const { start, lotOf } = shareAll(files, lots);
     const shared = [null, ...lots.map((l) => l.place)].map(
       (here) => [here, here === null ? start : lotOf(here)] as const,
@@ -317,6 +319,25 @@ describe('chaque lieu à lots du paquet', () => {
       ),
     );
     expect(cited).toEqual([]);
+
+    // Un filet bête, sans `citations.ts`: tout texte égal à une fiche réservée, sous n'importe quelle
+    // clé sauf `id`. Une clé oubliée ou ignorée à tort par la lecture commune se voit ici.
+    const owner = new Map(
+      lots.flatMap(({ place, props }) => props.map((p) => [path.basename(p, '.json'), place])),
+    );
+    const net: string[] = [];
+    const walk = (file: string, here: string | null, node: unknown, key = ''): void => {
+      if (typeof node === 'string') {
+        const place = owner.get(node);
+        if (key !== 'id' && place !== undefined && place !== here)
+          net.push(`${file}: ${key}: « ${node} » (${place})`);
+      } else if (typeof node === 'object' && node !== null)
+        for (const [k, value] of Object.entries(node))
+          walk(file, here, value, Array.isArray(node) ? key : k);
+    };
+    for (const [here, sheets] of shared)
+      for (const [file, data] of Object.entries(sheets)) walk(file, here, data);
+    expect(net).toEqual([]);
   });
 });
 
@@ -711,8 +732,32 @@ describe('gabarit: un lieu de plus', () => {
       expect(readLots(root)).toHaveLength(1);
       put('donnees/lieux/bourg/plan.json', {
         ...plan,
-        ressources: [{ id: 'r', nature: 'fouille' }],
+        ressources: [{ id: 'r', nature: 'fouille', x: 1, y: 2 }],
       });
+      expect(() => readLots(root)).toThrow(/en « type_ressource\.fouille »/);
+    });
+
+    it('FJ04: un second lieu à lots, pas monté, est lu dans ses sources', () => {
+      put('donnees-src/lieux/combe/lot.json', { ...LOT, series: [] });
+      put('donnees-src/lieux/combe/quetes/q.json', { reward: { prop: 'pain' } });
+      expect(readLots(root)).toHaveLength(2);
+      put('donnees-src/lieux/combe/quetes/q.json', { reward: { prop: 'tas' } });
+      expect(() => readLots(root)).toThrow(
+        /cité par donnees-src\/lieux\/combe\/quetes\/q\.json, en « reward\.prop »/,
+      );
+      rmSync(path.join(root, 'donnees-src/lieux/combe'), { recursive: true });
+      put('donnees-src/lieux/ville/quetes/q.json', { reward: { prop: 'tas' } });
+      expect(readLots(root), 'chez lui').toHaveLength(1);
+    });
+
+    it('FJ06: une nature sans aucune ressource placée ne pose pas son meuble', () => {
+      const plan = (extra: object): object => ({
+        type_ressource: { fouille: 'tas' },
+        ressources: [{ id: 'r', nature: 'fouille', ...extra }],
+      });
+      put('donnees/lieux/bourg/plan.json', plan({ noeud: 'gue' }));
+      expect(readLots(root)).toHaveLength(1);
+      put('donnees/lieux/bourg/plan.json', plan({ x: 1, y: 2 }));
       expect(() => readLots(root)).toThrow(/en « type_ressource\.fouille »/);
     });
 

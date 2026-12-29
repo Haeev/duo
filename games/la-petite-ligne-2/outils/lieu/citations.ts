@@ -45,12 +45,17 @@ export interface Citation {
 /** Les champs qui nomment une ressource: d'une carte ou d'un meuble, et d'un plan. */
 const CLES_RESSOURCE = new Set(['resource', 'fiche']);
 
-/** Les types de ressource d'un plan dont la nature n'y est pas: aucun meuble n'en vient. */
+/** Les natures d'un plan qui n'ont aucune ressource placée (`x`, `y`): aucun meuble n'en vient. */
 function naturesAbsentes({
   ressources,
 }: Readonly<Record<string, unknown>>): (n: string) => boolean {
   if (!Array.isArray(ressources)) return () => false;
-  const natures = new Set(ressources.map((r) => (r as { nature?: unknown } | null)?.nature));
+  const natures = new Set(
+    ressources.flatMap((r: unknown) => {
+      const { nature, x, y } = (r ?? {}) as { nature?: unknown; x?: unknown; y?: unknown };
+      return x === undefined || y === undefined ? [] : [nature];
+    }),
+  );
   return (nature) => !natures.has(nature);
 }
 
@@ -141,6 +146,19 @@ export function fichesDeLot(paquet: string): { lieu: string; fichier: string }[]
   return (existsSync(base) ? readdirSync(base).sort() : [])
     .map((lieu) => ({ lieu, fichier: path.join(base, lieu, 'lot.json') }))
     .filter(({ fichier }) => existsSync(fichier));
+}
+
+/**
+ * Les sources d'un lieu à lots hors de son plan (quêtes, commerces, services...), en chemins depuis
+ * son dossier de `donnees-src/`: fermé, il n'est pas monté dans `donnees/`, et on les lit là.
+ */
+export function sourcesHorsPlan(paquet: string, lieu: string): string[] {
+  const dossier = path.join(paquet, 'donnees-src', 'lieux', lieu);
+  if (!existsSync(path.join(dossier, 'lot.json'))) return [];
+  return readdirSync(dossier, { recursive: true, encoding: 'utf8' })
+    .map((file) => file.split(path.sep).join('/'))
+    .filter((file) => file.endsWith('.json') && file !== 'lot.json' && !file.startsWith('plan/'))
+    .sort();
 }
 
 /** Ce qu'une fiche de lot réclame est à un seul lieu, et une série a des meubles: sinon, la faute. */

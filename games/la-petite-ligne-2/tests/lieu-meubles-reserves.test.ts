@@ -130,6 +130,15 @@ describe('meubles réservés à un autre lieu', () => {
       ).toEqual([]);
     });
 
+    it('FJ04: un lieu à lots, ses quêtes et ses commerces aussi sont lus au contrôle', () => {
+      const src = { ...plan, lieu: { ...plan.lieu, id: 'combe' } };
+      put('donnees-src/lieux/combe/lot.json', { series: [] });
+      put('donnees-src/lieux/combe/commerces/bazar.json', { sells: [{ prop: 'lampe' }] });
+      expect(fautesReserves(src, paquet)).toEqual([
+        expect.stringMatching(/^commerces\/bazar\.json: « lampe » est réservé au lot de ville/),
+      ]);
+    });
+
     it('FG04, FG05: fiche de lot illisible, mal écrite, série inconnue ou prise deux fois: dit en clair', () => {
       const lot = 'donnees-src/lieux/bourg/lot.json';
       for (const [value, attendu] of [
