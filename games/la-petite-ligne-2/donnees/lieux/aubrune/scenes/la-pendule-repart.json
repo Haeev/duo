@@ -43,6 +43,11 @@
       "to": "quai-e"
     },
     {
+      "do": "walk",
+      "who": "firmin",
+      "to": "quai-e"
+    },
+    {
       "do": "say",
       "who": "ambroise",
       "text": "Lacombe.",
@@ -147,7 +152,7 @@
         "yaw": 90,
         "width": 8
       },
-      "seconds": 5.5
+      "seconds": 9
     },
     {
       "do": "wait",
@@ -165,6 +170,10 @@
       ]
     },
     {
+      "do": "wait",
+      "seconds": 1.5
+    },
+    {
       "do": "say",
       "who": "narrator",
       "text": "Tic. Tac. La grande aiguille quitte 5 h 12, où elle habitait depuis trente ans, et file rattraper son retard.",
@@ -174,11 +183,19 @@
       "seconds": null
     },
     {
+      "do": "wait",
+      "seconds": 1.6
+    },
+    {
       "do": "camera",
       "focus": {
         "point": "quai-e"
       },
-      "seconds": 3
+      "seconds": 7
+    },
+    {
+      "do": "wait",
+      "seconds": 1.5
     },
     {
       "do": "say",
