@@ -19,7 +19,7 @@ Fichiers sonores: `assets/commun/son/musique/` (OGG Opus). Partitions, rendu et 
 
 ## Comment ça choisit
 
-1. À chaque tick (0,5 s), la régie lit le contexte: lieu (`common.place`), zone du joueur de cette machine (polygones de la carte: à deux dans deux zones, chacun a la musique de la sienne), heure de jeu, météo, saison (calendrier), phase (voyage), scène en cours, événements du calendrier.
+1. À chaque tick (0,5 s), la régie lit le contexte: lieu (`common.place`), zone du joueur de cette machine (polygones de la carte: à deux dans deux zones, chacun a la musique de la sienne), heure de jeu, météo, saison (calendrier), phase (voyage), scène en cours, événements du calendrier en cours (calculés depuis l'état et l'heure: une reprise ou un invité qui rejoint entend la fête sans l'avoir vue commencer).
 2. `rules`: la première règle dont tous les champs `when` conviennent donne le morceau (`play`) et son rythme (`pacing`). Une liste convient si elle contient la valeur; un champ absent convient toujours. Cas précis d'abord, général ensuite. `play: null`: silence voulu, l'ambiance seule.
 3. `modifiers`: toutes les couches dont les conditions conviennent s'appliquent ensemble: écart de niveau par rôle de tige (`air: -6`), écart général, passe-bas (le plus bas gagne). Pluie: plus feutré; nuit: l'air recule. Un morceau n'a pas besoin d'une variante par météo.
 4. `Pacer`: après une plage de jeu (tirée dans `playSeconds`), la musique se fond vers le silence pendant `quietSeconds`, puis revient. `steady` (rythme `null`): jamais de silence (scènes, voyage).

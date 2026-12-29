@@ -14,6 +14,7 @@ import type { AudioBus } from '@duo/sdk';
 import type { RandomSource } from '@duo/sdk/sim';
 import type { GameView } from '../../session';
 import type { GameEvent } from '../../simulation/noyau/evenements';
+import { activeEvents } from '../../simulation/monde/agenda';
 import { calendarOf } from '../../simulation/monde/calendrier';
 import { dbToGain } from '../espace';
 import { generalVolumeOf } from '../general';
@@ -35,8 +36,6 @@ export interface MusicOptions {
   /** Adresse servie d'un fichier sous `assets/commun/son/`, `null` s'il manque. */
   readonly assetUrl: (file: string) => string | null;
   readonly random: RandomSource;
-  /** Événements du calendrier en cours; absent: ceux que la régie a vus commencer. */
-  readonly activeEvents?: () => readonly string[];
   readonly storage?: Storage | null;
   readonly warn?: (message: string, data?: unknown) => void;
   /** Charge un fichier (tests: tampon fabriqué). Par défaut `fetch` puis décodage à `decodeRate`. */
@@ -318,10 +317,7 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
     duck.gain.setTargetAtTime(1, t + def.seconds, 0.6);
   }
 
-  const calendar = new Set<string>();
   const unsubscribe = view.onEvent((event: GameEvent) => {
-    if (event.type === 'calendar_started') calendar.add(event.event);
-    else if (event.type === 'calendar_ended') calendar.delete(event.event);
     const hit = jingleForEvent(table, event, view.localIndex());
     if (hit !== null) playJingle(hit.jingle, hit.own);
   });
@@ -364,7 +360,8 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
       season: calendarOf(view.content, world.common.day).season,
       phase: world.common.phase,
       scene: world.common.story?.scene?.id ?? null,
-      events: options.activeEvents?.() ?? [...calendar],
+      // Lus dans l'état, jamais retenus des annonces: une reprise ou un invité qui rejoint n'en a pas.
+      events: activeEvents({ world, content: view.content }).map((e) => e.id),
     };
   }
 
@@ -374,7 +371,6 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
     if (now.place !== lastPlace) {
       // Arrivée dans un lieu: son thème court, puis la musique reprend après un instant.
       lastPlace = now.place;
-      calendar.clear();
       pacer = new Pacer(random);
       const arrival = table.arrivals[now.place];
       if (arrival !== undefined) {
