@@ -2353,14 +2353,6 @@
       "pourquoi": "l'herbe a repris derrière le banc"
     },
     {
-      "id": "friche-m2",
-      "type": "herbes-hautes",
-      "x": 322.5,
-      "y": 72.5,
-      "rotation": 0,
-      "pourquoi": "l'herbe au pied du roncier de l'ouest"
-    },
-    {
       "id": "friche-m4",
       "type": "herbes-hautes",
       "x": 348.5,
@@ -2377,68 +2369,12 @@
       "pourquoi": "l'herbe au bord du sol foulé de la halte"
     },
     {
-      "id": "friche-m9",
-      "type": "herbes-hautes",
-      "x": 366.5,
-      "y": 76.5,
-      "rotation": 0,
-      "pourquoi": "l'herbe au pied du bloc, là où l'eau reste"
-    },
-    {
-      "id": "friche-m12",
-      "type": "herbes-hautes",
-      "x": 363.5,
-      "y": 95.5,
-      "rotation": 0,
-      "pourquoi": "l'herbe au pied du buisson du sud"
-    },
-    {
-      "id": "friche-m14",
-      "type": "herbes-hautes",
-      "x": 367.5,
-      "y": 65.5,
-      "rotation": 0,
-      "pourquoi": "l'herbe au pied du coteau"
-    },
-    {
       "id": "friche-m15",
       "type": "herbes-hautes",
       "x": 370.5,
       "y": 90.5,
       "rotation": 0,
       "pourquoi": "l'herbe autour de la trouée, au sud"
-    },
-    {
-      "id": "friche-m17",
-      "type": "herbes-hautes",
-      "x": 375.5,
-      "y": 65.5,
-      "rotation": 0,
-      "pourquoi": "l'herbe au pied du bouleau"
-    },
-    {
-      "id": "friche-m18",
-      "type": "herbes-hautes",
-      "x": 376.5,
-      "y": 97.5,
-      "rotation": 0,
-      "pourquoi": "l'herbe au pied du buisson du coin sud-est"
-    },
-    {
-      "id": "friche-m21",
-      "type": "herbes-hautes",
-      "x": 380.5,
-      "y": 73.5,
-      "rotation": 0,
-      "pourquoi": "l'herbe au pied du roncier de l'est"
-    },
-    {
-      "id": "friche-m22",
-      "type": "herbes-hautes",
-      "x": 378.5,
-      "y": 85.5,
-      "rotation": 0,
-      "pourquoi": "l'herbe sous le dernier arbre"
     },
     {
       "id": "friche-m23",
@@ -2471,22 +2407,6 @@
       "y": 71.5,
       "rotation": 0,
       "pourquoi": "l'herbe au pied du gros bloc"
-    },
-    {
-      "id": "friche-m29",
-      "type": "herbes-hautes",
-      "x": 343.5,
-      "y": 74.5,
-      "rotation": 0,
-      "pourquoi": "l'herbe à l'ombre des arbres"
-    },
-    {
-      "id": "friche-m37",
-      "type": "herbes-hautes",
-      "x": 310.5,
-      "y": 79.5,
-      "rotation": 0,
-      "pourquoi": "l'herbe au pied de ce buisson"
     },
     {
       "id": "buisson-friche-1",
@@ -5069,6 +4989,14 @@
       "y": 95.5,
       "rotation": 0,
       "pourquoi": "les cales qui tenaient l'essieu avant qu'on l'oublie là"
+    },
+    {
+      "id": "friche-lorry",
+      "type": "lorry-au-ballast",
+      "x": 373.5,
+      "y": 84,
+      "rotation": 0,
+      "pourquoi": "le dépôt de ballast des poseurs, à l'écart de la voie: la lorry y attend encore d'être chargée, l'herbe monte autour"
     },
     {
       "id": "portillon-muret-e",

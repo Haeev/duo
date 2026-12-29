@@ -104,9 +104,6 @@ const PlanLu = v.looseObject({
   sols: v.looseObject({
     par_zone: v.record(v.string(), v.string()),
     rects: v.array(v.looseObject({ sol: v.string(), rect: v.tuple([Num, Num, Num, Num]) })),
-    taches: v.optional(
-      v.array(v.looseObject({ sol: v.string(), poly: v.array(v.tuple([Num, Num])) })),
-    ),
   }),
   mobilier: v.array(v.looseObject({ id: v.string() })),
   arbres: v.array(
@@ -319,7 +316,8 @@ export function assembler(
         }
   };
   for (const { sol, rect } of plan.sols.rects) peindre(sol, rect);
-  for (const { sol, poly } of plan.sols.taches ?? []) {
+  // Lues dans la source: le plan composé part avec le jeu, leur contour n'y sert à rien.
+  for (const { sol, poly } of src.sols.taches ?? []) {
     const [xs, ys] = [poly.map(([x]) => x), poly.map(([, y]) => y)];
     const [x0, y0] = [Math.min(...xs), Math.min(...ys)];
     const cadre = [x0, y0, Math.max(...xs) - x0, Math.max(...ys) - y0] as const;

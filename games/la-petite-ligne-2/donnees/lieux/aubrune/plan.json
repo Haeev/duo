@@ -3388,121 +3388,6 @@
         "rect": [325, 81, 3, 2],
         "pourquoi": "la planche du cantonnier, derrière sa guérite: la terre bêchée se voit encore entre ses bordures"
       }
-    ],
-    "taches": [
-      {
-        "sol": "friche",
-        "poly": [
-          [306, 72],
-          [312, 67],
-          [321, 65],
-          [328, 66],
-          [331, 69],
-          [328, 72],
-          [329, 76],
-          [325, 78.5],
-          [320, 77],
-          [315, 81],
-          [309, 82],
-          [305, 78]
-        ],
-        "pourquoi": "les herbes hautes descendent de la lisière: l'ouest de la friche"
-      },
-      {
-        "sol": "friche",
-        "poly": [
-          [334, 73],
-          [338, 69.5],
-          [343, 70],
-          [346, 72.5],
-          [345, 76],
-          [340, 78],
-          [335, 77]
-        ],
-        "pourquoi": "l'herbe à l'ombre des arbres, entre le jardin et le signal"
-      },
-      {
-        "sol": "friche",
-        "poly": [
-          [341, 64],
-          [343, 58.5],
-          [347, 57],
-          [350, 59],
-          [348, 63],
-          [344, 66]
-        ],
-        "pourquoi": "l'herbe au pied du coteau, derrière le signal"
-      },
-      {
-        "sol": "friche",
-        "poly": [
-          [314, 96],
-          [321, 97],
-          [328, 95.5],
-          [332, 97],
-          [331, 101],
-          [314, 101]
-        ],
-        "pourquoi": "le sud de la voie, côté bourg: personne n'y passe, l'herbe y est haute"
-      },
-      {
-        "sol": "friche",
-        "poly": [
-          [341, 97],
-          [346, 93],
-          [352, 94],
-          [356, 90.5],
-          [361, 91],
-          [365, 94],
-          [369, 93],
-          [371, 97],
-          [370, 101],
-          [341, 101]
-        ],
-        "pourquoi": "la lisière du sud avance dans la friche, jusqu'à la halte"
-      },
-      {
-        "sol": "friche",
-        "poly": [
-          [362, 83],
-          [364, 78],
-          [368, 76],
-          [373, 77.5],
-          [377, 81],
-          [383, 82],
-          [383, 89.5],
-          [377, 90],
-          [373, 86],
-          [366, 87.5]
-        ],
-        "pourquoi": "le creux de l'est, où l'eau reste: l'herbe y a tout pris"
-      },
-      {
-        "sol": "friche",
-        "poly": [
-          [363, 66],
-          [366, 62],
-          [373, 63],
-          [383, 62],
-          [383, 71],
-          [379, 74],
-          [374, 71],
-          [371, 67],
-          [367, 68]
-        ],
-        "pourquoi": "l'herbe au pied du coteau, autour du bouleau"
-      },
-      {
-        "sol": "friche",
-        "poly": [
-          [372, 95.5],
-          [376, 92.5],
-          [383, 93],
-          [383, 101],
-          [371, 101]
-        ],
-        "pourquoi": "le coin sud-est, refermé"
-      }
     ]
   },
   "mobilier": [
@@ -6210,17 +6095,6 @@
       "acte": 3
     },
     {
-      "id": "friche-m2",
-      "type": "herbes-hautes",
-      "modele": "wild-herbs",
-      "x": 322.5,
-      "y": 72.5,
-      "rotation": 0,
-      "pourquoi": "l'herbe au pied du roncier de l'ouest",
-      "regarde": null,
-      "acte": 3
-    },
-    {
       "id": "friche-m4",
       "type": "herbes-hautes",
       "modele": "wild-herbs",
@@ -6243,39 +6117,6 @@
       "acte": 3
     },
     {
-      "id": "friche-m9",
-      "type": "herbes-hautes",
-      "modele": "wild-herbs",
-      "x": 366.5,
-      "y": 76.5,
-      "rotation": 0,
-      "pourquoi": "l'herbe au pied du bloc, là où l'eau reste",
-      "regarde": null,
-      "acte": 3
-    },
-    {
-      "id": "friche-m12",
-      "type": "herbes-hautes",
-      "modele": "wild-herbs",
-      "x": 363.5,
-      "y": 95.5,
-      "rotation": 0,
-      "pourquoi": "l'herbe au pied du buisson du sud",
-      "regarde": null,
-      "acte": 3
-    },
-    {
-      "id": "friche-m14",
-      "type": "herbes-hautes",
-      "modele": "wild-herbs",
-      "x": 367.5,
-      "y": 65.5,
-      "rotation": 0,
-      "pourquoi": "l'herbe au pied du coteau",
-      "regarde": null,
-      "acte": 3
-    },
-    {
       "id": "friche-m15",
       "type": "herbes-hautes",
       "modele": "wild-herbs",
@@ -6283,50 +6124,6 @@
       "y": 90.5,
       "rotation": 0,
       "pourquoi": "l'herbe autour de la trouée, au sud",
-      "regarde": null,
-      "acte": 3
-    },
-    {
-      "id": "friche-m17",
-      "type": "herbes-hautes",
-      "modele": "wild-herbs",
-      "x": 375.5,
-      "y": 65.5,
-      "rotation": 0,
-      "pourquoi": "l'herbe au pied du bouleau",
-      "regarde": null,
-      "acte": 3
-    },
-    {
-      "id": "friche-m18",
-      "type": "herbes-hautes",
-      "modele": "wild-herbs",
-      "x": 376.5,
-      "y": 97.5,
-      "rotation": 0,
-      "pourquoi": "l'herbe au pied du buisson du coin sud-est",
-      "regarde": null,
-      "acte": 3
-    },
-    {
-      "id": "friche-m21",
-      "type": "herbes-hautes",
-      "modele": "wild-herbs",
-      "x": 380.5,
-      "y": 73.5,
-      "rotation": 0,
-      "pourquoi": "l'herbe au pied du roncier de l'est",
-      "regarde": null,
-      "acte": 3
-    },
-    {
-      "id": "friche-m22",
-      "type": "herbes-hautes",
-      "modele": "wild-herbs",
-      "x": 378.5,
-      "y": 85.5,
-      "rotation": 0,
-      "pourquoi": "l'herbe sous le dernier arbre",
       "regarde": null,
       "acte": 3
     },
@@ -6371,28 +6168,6 @@
       "y": 71.5,
       "rotation": 0,
       "pourquoi": "l'herbe au pied du gros bloc",
-      "regarde": null,
-      "acte": 3
-    },
-    {
-      "id": "friche-m29",
-      "type": "herbes-hautes",
-      "modele": "wild-herbs",
-      "x": 343.5,
-      "y": 74.5,
-      "rotation": 0,
-      "pourquoi": "l'herbe à l'ombre des arbres",
-      "regarde": null,
-      "acte": 3
-    },
-    {
-      "id": "friche-m37",
-      "type": "herbes-hautes",
-      "modele": "wild-herbs",
-      "x": 310.5,
-      "y": 79.5,
-      "rotation": 0,
-      "pourquoi": "l'herbe au pied de ce buisson",
       "regarde": null,
       "acte": 3
     },
@@ -9876,6 +9651,17 @@
       "y": 95.5,
       "rotation": 0,
       "pourquoi": "les cales qui tenaient l'essieu avant qu'on l'oublie là",
+      "regarde": null,
+      "acte": 3
+    },
+    {
+      "id": "friche-lorry",
+      "type": "lorry-au-ballast",
+      "modele": "ballast-trolley",
+      "x": 373.5,
+      "y": 84,
+      "rotation": 0,
+      "pourquoi": "le dépôt de ballast des poseurs, à l'écart de la voie: la lorry y attend encore d'être chargée, l'herbe monte autour",
       "regarde": null,
       "acte": 3
     },

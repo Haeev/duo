@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "lorry-au-ballast",
+  "name": "Lorry et ballast",
+  "model": "ballast-trolley",
+  "size": {
+    "w": 3,
+    "h": 2
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "gare",
+  "bricks": [],
+  "placement": {
+    "family": "exterieur"
+  }
+}
