@@ -1,7 +1,8 @@
 /**
  * Tables sonores: lecture, validation et contrôle des références croisées. Ajouter un son =
  * une entrée de `donnees/sons.json` (plus, s'il répond à un événement, une ligne de
- * `donnees/evenements.json`) et un fichier sous `assets/commun/son/`.
+ * `donnees/evenements.json`) et un fichier sous `assets/commun/son/`. Un son qui ne sert que loin du
+ * premier lieu dit son `system` (`arrivees.ts`): il se charge avec ce lieu.
  */
 import * as v from 'valibot';
 import ambienceRaw from './donnees/ambiances.json';
@@ -9,6 +10,7 @@ import eventsRaw from './donnees/evenements.json';
 import soundsRaw from './donnees/sons.json';
 import tuningRaw from './donnees/reglages.json';
 import voicesRaw from './donnees/voix.json';
+import { lateSystems } from './arrivees';
 import { issueText } from './reparation';
 import {
   AmbienceTableSchema,
@@ -46,6 +48,10 @@ export function crossProblems(tables: AudioTables): readonly string[] {
   const known = (id: string, where: string): void => {
     if (!(id in sounds)) problems.push(`${where}: son inconnu « ${id} »`);
   };
+  const systems = lateSystems();
+  for (const [id, { system }] of Object.entries(sounds))
+    if (system !== undefined && !systems.includes(system))
+      problems.push(`sons.json: ${id}.system: système inconnu « ${system} »`);
   events.rules.forEach((rule, index) => {
     known(rule.sound, `evenements.json: rules.${String(index)}`);
   });

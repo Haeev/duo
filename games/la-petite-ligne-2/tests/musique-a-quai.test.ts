@@ -1,5 +1,6 @@
 // Le train déjà à quai du prologue, et ce qui attend son tour (relecture de la tranche IP et IQ:
 // IS01, IS04 à IS06, VE02 à VE06, IQ01).
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { loadMusicTable } from '../src/audio/musique/table';
 import { crossProblems, loadTables } from '../src/audio/table';
@@ -358,6 +359,12 @@ describe('le thème d’arrivée sur deux machines (VE02, VE03, VE06)', () => {
 });
 
 describe('réglages et références', () => {
+  it('main.ts dit la pause de Duo à la musique', () => {
+    const main = readFileSync(new URL('../src/main.ts', import.meta.url), 'utf8');
+    const made = main.slice(main.indexOf('createGameMusic({'));
+    expect(made.slice(0, made.indexOf('});'))).toContain('paused: () => session.paused(),');
+  });
+
   it('le freinage attendu dure ce que dure son fichier', () => {
     expect(timing.trainStopSeconds).toBe(soundSeconds('train-arrive'));
   });

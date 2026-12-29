@@ -13,6 +13,10 @@
 - Les actions de l'autre joueur s'entendent, placées et 3 dB plus bas; les retours privés (refus, argent, besoins, sac plein) ne s'entendent que chez leur joueur.
 - Niveaux de fichier: effets et notes de babil à -16 LUFS momentanés (les sons percussifs courts sont limités par la crête, à -1,2 dBFS au plus), boucles à -16 LUFS intégrés. Le niveau de jeu se règle en dB dans `donnees/sons.json`. Mesures: `assets-src/son/mesures.csv`.
 
+## Sons tardifs (FJ05, 29 décembre 2026)
+
+Un son qui ne sert que dans une ville le dit (`system` dans `sons.json`) et se charge quand elle arrive: `tramway` (10 sons), `service` (la brasserie, 12 sons) et `rue` (écouter, nourrir, attendre, chiner). Ces quatre derniers viennent de briques qu'aucun lieu du lancement ne porte; `rue-lire` sert à Aubrune (panneaux, bornes) et reste. Effets chargés et décodés au lancement: 1 667 103 octets avant, 1 360 260 après. Si Aubrune gagnait un kiosque, ses sons reviendraient d'eux-mêmes au lancement.
+
 ## Événements
 
 | Événement | Son | Niveau (dB) | Priorité | Variations | Qui l'entend |

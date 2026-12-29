@@ -8,12 +8,12 @@
  * `effects` (effets, babil, ambiance) ou `interface`.
  * Boucles par `AudioBufferSourceNode` (jamais `<audio loop>`, qui marque le raccord).
  */
-import { PLACE_SYSTEMS } from '../simulation/noyau/systemes-de-lieu';
 import type { AudioBus } from '@duo/sdk';
 import type { RandomSource } from '@duo/sdk/sim';
 import type { GameView } from '../session';
 import type { BabbleInfo } from '../interface/dialogue';
 import type { GameEvent } from '../simulation/noyau/evenements';
+import { systemHere } from './arrivees';
 import { aboardLayer, layerGains, onlyLayer } from './ambiance';
 import { Babbler } from './babil';
 import { dbToGain, place, type Placement } from './espace';
@@ -127,7 +127,7 @@ export function createAudioEngine(options: AudioEngineOptions): AudioEngine {
       return ctx.decodeAudioData(await response.arrayBuffer());
     });
   const wanted = new Set<string>();
-  /** Fichiers d'un système de lieu, par son nom: chargés à son arrivée. */
+  /** Fichiers des sons tardifs, par système (`arrivees.ts`): chargés à son arrivée. */
   const late = new Map<string, Set<string>>();
   for (const { files, system } of Object.values(tables.sounds)) {
     if (system === undefined) for (const file of files) wanted.add(file);
@@ -154,10 +154,10 @@ export function createAudioEngine(options: AudioEngineOptions): AudioEngine {
     ).then(() => undefined);
   const loading = fetchAll(wanted);
 
-  /** Les sons des systèmes de lieu qui viennent d'arriver. */
+  /** Les sons tardifs dont le système vient d'arriver. */
   function fetchLate(): void {
     for (const [system, files] of late) {
-      if (PLACE_SYSTEMS.get(system)?.now() === null) continue;
+      if (!systemHere(system, view.content)) continue;
       late.delete(system);
       void fetchAll(files);
     }
