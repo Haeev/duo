@@ -194,7 +194,8 @@
         [296, 66],
         [336, 66],
         [350, 56],
-        [360, 50],
+        [359, 51],
+        [360, 51],
         [360, 35],
         [357, 35],
         [357, 32],
@@ -215,14 +216,15 @@
         [360, 32],
         [360.02, 32],
         [360.02, 50],
-        [368, 50],
+        [364, 50],
+        [364, 52],
         [368, 52],
         [376, 60],
         [384, 62],
         [384, 100],
         [296, 100]
       ],
-      "surface_m2": 4332
+      "surface_m2": 4322
     }
   },
   "eaux": [
@@ -784,6 +786,7 @@
           "arete": ["me", "mp"],
           "modele": "wicket-mill",
           "modele_ouvert": "wicket-mill-open",
+          "plein": "0,9 m de murets et un vantail de 1,15 m: plus bas que les épaules, on voit toujours le joueur derrière",
           "emprise": { "largeur": 3, "profondeur": 1 },
           "raison": "le portillon de la berge (2 m) dans le passage de 2,4 m entre le mur du moulin et la haie, pas le portail de 4 m de la cour; trois cases (x 142 à 144) centrées sur le chemin en x 143,5 (level designer)"
         }
@@ -3209,8 +3212,9 @@
     "T": [
       { "de": [296, 66], "a": [336, 66], "voisin": "hors", "habillage": "talus" },
       { "de": [336, 66], "a": [350, 56], "voisin": "hors", "habillage": "talus" },
-      { "de": [350, 56], "a": [360, 50], "voisin": "hors", "habillage": "talus" },
-      { "de": [360, 50], "a": [360, 35], "voisin": "hors", "habillage": "talus" },
+      { "de": [350, 56], "a": [359, 51], "voisin": "hors", "habillage": "talus" },
+      { "de": [359, 51], "a": [360, 51], "voisin": "hors", "habillage": "talus" },
+      { "de": [360, 51], "a": [360, 35], "voisin": "hors", "habillage": "talus" },
       { "de": [360, 35], "a": [357, 35], "voisin": "hors", "habillage": "talus" },
       { "de": [357, 35], "a": [357, 32], "voisin": "hors", "habillage": "talus" },
       { "de": [357, 32], "a": [356, 32], "voisin": "hors", "habillage": "talus" },
@@ -3230,8 +3234,9 @@
       { "de": [359, 32], "a": [360, 32], "voisin": "hors", "habillage": "talus" },
       { "de": [360, 32], "a": [360.02, 32], "voisin": "hors", "habillage": "talus" },
       { "de": [360.02, 32], "a": [360.02, 50], "voisin": "hors", "habillage": "talus" },
-      { "de": [360.02, 50], "a": [368, 50], "voisin": "hors", "habillage": "talus" },
-      { "de": [368, 50], "a": [368, 52], "voisin": "hors", "habillage": "talus" },
+      { "de": [360.02, 50], "a": [364, 50], "voisin": "hors", "habillage": "talus" },
+      { "de": [364, 50], "a": [364, 52], "voisin": "hors", "habillage": "talus" },
+      { "de": [364, 52], "a": [368, 52], "voisin": "hors", "habillage": "talus" },
       { "de": [368, 52], "a": [376, 60], "voisin": "hors", "habillage": "talus" },
       { "de": [376, 60], "a": [384, 62], "voisin": "hors", "habillage": "talus" },
       { "de": [384, 62], "a": [384, 100], "voisin": "bord", "habillage": "bois" },
@@ -8970,6 +8975,28 @@
       "y": 30.5,
       "rotation": 3,
       "pourquoi": "les marches qui vont de la porte à la bouche de l'escalier: entre les barreaux, on voit un escalier et non un bout de chemin",
+      "regarde": null,
+      "acte": 3
+    },
+    {
+      "id": "portillon-muret-o",
+      "type": "coeur-de-muret",
+      "modele": "wicket-mill-core",
+      "x": 142.5,
+      "y": 124.5,
+      "rotation": 0,
+      "pourquoi": "la pierre du muret ouest du portillon de la berge: ouvert, seule la baie du milieu se passe",
+      "regarde": null,
+      "acte": 3
+    },
+    {
+      "id": "portillon-muret-e",
+      "type": "coeur-de-muret",
+      "modele": "wicket-mill-core",
+      "x": 144.5,
+      "y": 124.5,
+      "rotation": 0,
+      "pourquoi": "la pierre du muret est du portillon de la berge: ouvert, seule la baie du milieu se passe",
       "regarde": null,
       "acte": 3
     }

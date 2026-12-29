@@ -366,7 +366,7 @@ function fillEverything(sim: Sim): void {
     wait: [612, null],
     feed: { days: [1, 0], ticks: [40, 0] },
   };
-  place.ground.push({ id: 900, stack: { item: 'planche', count: 2 }, x: 3, y: 4 });
+  place.ground.push({ id: 900, stack: { item: 'planche', count: 2 }, x: 3, y: 4, by: 1 });
   place.nextGroundId = 901;
   place.groundDay = 3;
   place.shops = { epicerie: { day: 3, spent: 250, sold: { pomme: [1, 2] } } };
