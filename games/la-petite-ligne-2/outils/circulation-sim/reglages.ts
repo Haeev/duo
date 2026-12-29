@@ -13,34 +13,53 @@ export const REGLAGES = {
     /** Deux files plus écartées que cela ne se gênent pas (m, d'axe à axe). */
     travers: 1.8,
     regard: 14,
+    /** Longueurs de voiture pour quitter sa file ou la reprendre: elle braque, jamais de côté. */
+    ranger: 1.6,
   },
   passage: {
     /**
      * La foule est prévenue tant de secondes avant: ceux qui traversent finissent. C'est le moins;
-     * un passage plus long prend le temps qu'y met le passant le plus lent, et `marge`,
-     * sans dépasser `plafond`: au-delà, c'est quelqu'un qui longe la file.
+     * un passage plus long prend le temps qu'y met le passant le plus lent, et `marge`, sans
+     * dépasser `plafond`: au-delà, c'est quelqu'un qui longe la file.
      */
     prevenir: 5,
-    marge: 0.5,
-    plafond: 7,
+    marge: 1,
+    plafond: 8,
     /** Après une voiture, les piétons ont le passage au moins tant de secondes. */
     pietons: 5,
-    /** Deux voitures qui se suivent passent dans la même fermeture, si elle dure moins (s). */
-    convoi: 14,
+    /** Une voiture suit dans la même fermeture, si elle dure depuis moins (s). */
+    convoi: 10,
     relais: 2,
     /** Un passant gêne la file s'il en traverse l'axe à moins de tant de mètres. */
     portee: 1.3,
   },
   /** Le temps d'arrêt se règle sur la voiture de devant, entre ces parts du temps prévu. */
   arret: { court: 0.5, long: 2, ecart: 0.6 },
-  /** Borne en amont: arrêtée par un joueur depuis tant de secondes, une voiture retient les suivantes à leur arrêt. */
-  amont: { depuis: 3 },
-  patience: { parle: 5, repart: 20, pas: 0.4 },
+  /**
+   * Un seul compte par voiture, tous joueurs confondus. `repart`: elle sonne, attend `annonce`, puis
+   * avance: `approche` tant que le joueur est loin, `pas` quand elle le touche. Le compte s'efface
+   * quand elle a roulé `oubli` mètres sans personne devant, ou à un arrêt. Déjà sur un passage, elle
+   * n'attend que `surPassage`: la foule est au bord.
+   */
+  patience: {
+    parle: 5,
+    repart: 20,
+    surPassage: 8,
+    annonce: 0.5,
+    approche: 1,
+    pas: 0.4,
+    pousse: 0.5,
+    oubli: 4,
+  },
   passant: { rattrape: 0.9, devant: 0.65, travers: 0.45 },
   /** Place d'un passant debout au bord (m²), et longueur de bordure où un coin s'étale (m). */
-  corps: { surface: 0.4, bord: 3 },
-  /** Sonnette: `lieu` le même groupe de passage, `voiture` la même voiture (s); `portee` d'oreille (m). */
-  sonnette: { lieu: 60, voiture: 60, portee: 60, parMinute: 3 },
+  corps: { surface: 0.4, bord: 3, joueur: 0.3 },
+  /**
+   * Sonnette, décidée par l'hôte: `lieu` le même passage, `voiture` la même voiture (s); `portee`
+   * d'oreille (m); au plus `parMinute` à portée de n'importe quelle oreille; `gens`: à moins de tant
+   * de mètres du passage, quelqu'un l'entend.
+   */
+  sonnette: { lieu: 60, voiture: 60, portee: 60, parMinute: 3, gens: 8 },
   /** Où l'on écoute: le milieu de la place de la Gare. */
   oreille: { x: 121, y: 364 },
 } as const;

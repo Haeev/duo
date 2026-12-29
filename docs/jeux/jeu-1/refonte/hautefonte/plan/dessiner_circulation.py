@@ -336,7 +336,7 @@ def a_contresens():
     """Les fiacres garés qui tournent le dos au sens de leur rue: (id, quart de tour qu'il faut)."""
     out = []
     for ident, (x, y, cap, _), rot, genre, _ in GAREES:
-        if genre != 'fiacre' or ident in GENANTES:
+        if genre != 'fiacre':   # à lever ou non: tant que rien ne roule, on la voit
             continue
         for (rx, ry, rw, rh), sens in SENS:
             if rx <= x <= rx + rw and ry <= y <= ry + rh and CAPS[sens] != cap:
