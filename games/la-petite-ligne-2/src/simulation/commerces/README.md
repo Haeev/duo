@@ -34,9 +34,13 @@ Une fois: un dialogue `once` s'épuise; un dialogue à volonté ne repasse pas l
 
 La première écoute du jour d'une réplique d'histoire ou de quête n'est pas suivie de l'offre de la boutique (`shopOffered`), ni une réplique dite par-dessus le comptoir. Réentendue le même jour en parlant au commerçant en face (à portée de la touche d'action), elle débouche sur l'offre comme une conversation ordinaire: le fait « entendu » compte les écoutes du jour, sans champ nouveau dans l'état. Valable pour tout commerce: ajouter `"held": true` à la brique du comptoir. Test court: `tests/comptoir-tenu.test.ts`, `tests/decision-rappel.test.ts`. Test court: `tests/comptoir-tenu.test.ts` (trois dialogues en attente: un seul appui avant la boutique), `tests/decision-rappel.test.ts`.
 
+## Parts (`perPlayer` d'un article)
+
+Chaque joueur a sa part d'un réassort: le premier arrivé ne prend pas celle de l'autre (refus `share-taken`). Comptée dans `sold` de la journée, sous `<objet>-j<n>`.
+
 ## Sans vendeur (`unattended`, à la place de `keeper`)
 
-Un dépôt avec son tronc: personne ne parle, ne rachète ni ne marchande. `unattended` porte l'écriteau (`label`), le merci (`thanks`) et le refus (`noMoney`); la validation veut exactement l'un des deux, et refuse avec lui `buys`, `friendship`, `dailyNeeds`, `dailyBuyCap`, `refusal`, `lines` et `talk`. L'écran montre l'enseigne à la place du buste, sans « Vendre » ni « Parler ». Gabarit: `donnees/_gabarits/commerce-sans-vendeur.jsonc`. Test court: `tests/commerce-sans-vendeur.test.ts`.
+Un dépôt avec son tronc: personne ne parle, ne rachète ni ne marchande. `unattended` porte la plaque (`label`), comment on paie (`principle`), le merci (`thanks`) et le refus (`noMoney`); la validation veut exactement l'un des deux, et refuse avec lui `buys`, `friendship`, `dailyNeeds`, `dailyBuyCap`, `refusal`, `lines` et `talk`. L'écran montre l'enseigne à la place du buste, sans « Vendre » ni « Parler ». `pages`: ce qu'on lit une fois l'achat fait, une page par jour. Gabarit: `donnees/_gabarits/commerce-sans-vendeur.jsonc`. Test court: `tests/commerce-sans-vendeur.test.ts`.
 
 ## Paiement (`payment` d'un article)
 

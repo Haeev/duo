@@ -7,7 +7,8 @@ Un GLB par fichier de `[fichiers]`: un nœud racine par modèle, nommé par son 
 primitive par matériau (noms stables), teinte dans `COLOR_0`, normales imposées (à plat, ou
 rayonnantes pour le feuillage). Le manifeste commun `decors.json` du dossier de sortie reçoit les
 entrées de cette chaîne (`source: "recoltables-aubrune"`), la table `materials` et les cultures
-(`crops`); les entrées des autres chaînes sont gardées telles quelles.
+(`crops`); les entrées des autres chaînes sont gardées telles quelles. Un autre fichier de gabarits
+qui porte sa propre `source` (`../reperes-communs/`) n'écrit que ses entrées et ses GLB.
 
 La géométrie vient de `familles.py` (numpy seul): Blender ne fait que l'écrire en glTF.
 """
@@ -179,13 +180,13 @@ def batir(gabarits: dict, cultures: dict[str, dict]):
     return modeles, recoltes
 
 
-def fiche_de(m: dict) -> dict:
+def fiche_de(m: dict, source: str) -> dict:
     s: Atelier = m["atelier"]
     bas, haut = s.boite()
     fiche = {
         "file": f"{m['fichier']}.glb",
         "family": m["famille"],
-        "source": SOURCE,
+        "source": source,
         "triangles": s.triangles,
         "trianglesParMateriau": s.triangles_par_materiau(),
         "budget": m["budget"],
@@ -212,6 +213,7 @@ def main():
     opt = {args[i][2:]: args[i + 1] for i in range(0, len(args) - 1, 2) if args[i].startswith("--")}
     with open(opt.get("gabarits", os.path.join(ICI, "recoltables.toml")), "rb") as f:
         gabarits = tomllib.load(f)
+    source = gabarits.get("source", SOURCE)
     sortie = opt["sortie"]
     os.makedirs(sortie, exist_ok=True)
     modeles, recoltes = batir(gabarits, lire_cultures(opt["cultures"]))
@@ -221,7 +223,7 @@ def main():
     fiches = {}
     erreurs = 0
     for m in modeles:
-        fiche = fiche_de(m)
+        fiche = fiche_de(m, source)
         par_plant = fiche["triangles"] / m.get("plants", 1)
         etat = "ok" if par_plant <= fiche["budget"] else "HORS BUDGET"
         erreurs += etat != "ok"
@@ -239,7 +241,7 @@ def main():
     if os.path.exists(chemin):
         with open(chemin, encoding="utf8") as f:
             manifeste = json.load(f)
-    for ident in [i for i, e in manifeste["models"].items() if e.get("source") == SOURCE]:
+    for ident in [i for i, e in manifeste["models"].items() if e.get("source") == source]:
         del manifeste["models"][ident]
     for ident, fiche in fiches.items():
         if ident in manifeste["models"]:
@@ -247,6 +249,10 @@ def main():
             erreurs += 1
             continue
         manifeste["models"][ident] = fiche
+    if source != SOURCE:
+        manifestes.ecrire(chemin, manifeste, trier=True)
+        print(f"CONSTRUCTION {source}: {len(fiches)} modèles, {erreurs} erreur(s)")
+        sys.exit(1 if erreurs else 0)
     manifeste["materials"] = {nom: {"layer": regle["couche"], **({"kind": regle["nature"]} if "nature" in regle else {})} for nom, regle in gabarits["materiaux"].items()}
     manifeste["crops"] = recoltes
     manifestes.ecrire(chemin, manifeste, trier=True)

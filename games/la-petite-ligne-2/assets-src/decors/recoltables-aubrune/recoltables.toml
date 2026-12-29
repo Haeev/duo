@@ -592,12 +592,6 @@ etats = ["bare"]
 # Fouille: terre remuée et éclats clairs. Pêche: touffe de roseaux et piquet au bord de l'eau.
 # Insectes: grandes ombelles où les papillons se posent.
 [[modeles]]
-id = "dig-spot"
-famille = "repere"
-sorte = "fouille"
-graine = 311
-
-[[modeles]]
 id = "fishing-spot"
 famille = "repere"
 sorte = "peche"

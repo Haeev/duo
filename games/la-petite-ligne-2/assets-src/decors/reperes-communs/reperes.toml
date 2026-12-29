@@ -1,0 +1,30 @@
+# Repères de fouille communs à tous les lieux: ce qu'on voit avant de fouiller, et après.
+#
+# Chaîne à part des récoltables d'Aubrune: les deux lieux s'en servent, donc aucun des deux ne la
+# réécrit. Les formes sont dans `../recoltables-aubrune/familles.py`; ici, ce qui change d'un modèle
+# à l'autre. Ajouter un repère: README du dossier.
+
+source = "reperes-communs"
+
+[fichiers]
+repere = "commun-reperes"
+
+[budgets]
+repere = 200
+
+[materiaux]
+pierre = { couche = "face" }
+terre = { couche = "dirt" }
+
+[teintes]
+terre_billon = ["#B08D62", "#A5835B", "#BA986C"]
+terre_billon_dessus = ["#C29F73"]
+quartz = ["#F7F2E4", "#EFE6CE"]
+creux = ["#5C4531"]
+
+[[modeles]]
+id = "dig-spot"
+famille = "repere"
+sorte = "fouille"
+graine = 311
+etats = ["bare"]

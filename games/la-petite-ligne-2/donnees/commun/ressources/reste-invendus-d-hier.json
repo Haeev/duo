@@ -3,7 +3,7 @@
   "id": "reste-invendus-d-hier",
   "name": "Invendus d'hier, servez-vous",
   "kind": "dig",
-  "verb": "Se servir",
+  "verb": "Dénouer",
   "clip": "reach",
   "seconds": 1,
   "tool": null,
@@ -13,12 +13,12 @@
   "effort": 0,
   "after": "bare",
   "respawnDays": 1,
-  "takenText": "Ce paquet est promis, reviens demain",
+  "takenText": "Ficelle déjà prise, reviens demain",
   "toGround": false,
   "rolls": 1,
   "loot": [
     {
-      "item": "journal",
+      "item": "ficelle",
       "min": 1,
       "max": 1,
       "weight": 9,
