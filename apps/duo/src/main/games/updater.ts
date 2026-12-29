@@ -57,6 +57,8 @@ export interface UpdaterDeps {
   readonly allowUrl: (url: string) => boolean;
   /** Jeu présent mais dont un fichier est tenu: le retélécharger ne servirait à rien. */
   readonly isHeld?: (id: string) => boolean;
+  /** Jeu abîmé: la même version le répare. */
+  readonly isBroken?: (id: string) => boolean;
   /** L'installateur a trouvé ce jeu déjà là: la bibliothèque ne le montrait peut-être pas. */
   readonly onPresent?: (id: string) => Promise<void> | void;
   readonly onInstalled: (outcome: Extract<InstallOutcome, { ok: true }>) => Promise<void> | void;
@@ -101,6 +103,8 @@ export class GameUpdater {
   private readonly statuses = new Map<string, GameUpdateView>();
   private readonly doneTimers = new Map<string, ReturnType<typeof setTimeout>>();
   private lastCheckAt: number | null = null;
+  /** Paquets téléchargés qui n'ont pas pu réparer leur jeu. */
+  private readonly useless = new Set<string>();
 
   constructor(private readonly deps: UpdaterDeps) {}
 
@@ -249,7 +253,9 @@ export class GameUpdater {
     this.lastCheckAt = this.now();
     const wanted = entries.filter((entry) => {
       const current = this.deps.effectiveVersion(entry.id);
-      const newer = current === null || compareVersions(entry.version, current) > 0;
+      const order = current === null ? 1 : compareVersions(entry.version, current);
+      const mends = order === 0 && this.deps.isBroken?.(entry.id) === true;
+      const newer = (order > 0 || mends) && !this.useless.has(`${entry.id}@${entry.version}`);
       // Version que cette application ne sait pas faire tourner: indisponible (M-13), pas téléchargée.
       if (this.deps.isHeld?.(entry.id) === true) return false;
       return newer && bridgeCovers(entry.manifeste.sdk) && this.deps.allowUrl(entry.url);
@@ -321,6 +327,9 @@ export class GameUpdater {
         await this.deps.onPresent?.(entry.id);
         this.setStatus(entry.id, null);
       } else {
+        // Un jeu abîmé qui refuse encore ce paquet le refusera à chaque fois: une fois par lancement.
+        if (this.deps.isBroken?.(entry.id) === true)
+          this.useless.add(`${entry.id}@${entry.version}`);
         this.setStatus(entry.id, {
           kind: 'failed',
           version: entry.version,

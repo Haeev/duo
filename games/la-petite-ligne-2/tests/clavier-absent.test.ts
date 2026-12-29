@@ -1,5 +1,6 @@
 // Le clavier est parti un long moment (autre fenêtre, carnet de séance de Duo): ce qui se note attend,
 // et le geste lâché se dit. Le lâcher lui-même: `gestes-tenus.test.ts`.
+import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as screens from '../src/interface/histoire/ecrans';
 import { createSceneOverlay } from '../src/interface/histoire/scene';
@@ -58,6 +59,17 @@ function marks(seconds: number, frame: () => void, root: FakeElement): number {
 }
 
 describe('clavier absent', () => {
+  it('FH07: le jeu oublie l’appui donné au noir à la pause, à la reprise et au départ du clavier', () => {
+    // Le branchement: `main.ts` ne s'importe pas ici (canevas, plateforme), on lit ses lignes. Ce que
+    // l'oubli fait est gardé par les essais des commandes, le départ du clavier par ceux d'ici.
+    const main = readFileSync(new URL('../src/main.ts', import.meta.url), 'utf8');
+    expect(main.match(/^.*\bcontrols\.forget\b.*$/gm)).toEqual([
+      "duo.on('pause', controls.forget);",
+      "duo.on('resume', controls.forget);",
+      'watchKeys(window, controls.forget);',
+    ]);
+  });
+
   it.each(leaves)('FA02: à la cuisine, %s 12 s: rien ne se note avant le retour', (_, leave) => {
     const page = installDom();
     const m = machine(newSim(kitchenContent), 0, screenLot);

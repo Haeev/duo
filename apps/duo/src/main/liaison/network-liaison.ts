@@ -20,6 +20,7 @@ import {
 } from '@duo/liaison';
 import { DuoDataMessageSchema } from '../data/duo-data-wire';
 import { ProfileSchema } from '../data/store';
+import { abandon, readText, watch } from '../data/safe-write';
 import type { Journal, LogLevel } from '../journal';
 import type { Profile } from '../../shared/state';
 import type {
@@ -140,8 +141,12 @@ export class NetworkLiaison implements Liaison {
   private leftHere = false;
   private goneTold = false;
   private remadeListener: () => void = () => undefined;
+  private heldListener: (held: boolean) => void = () => undefined;
   /** Arrêt demandé à l'hôte, sans réponse encore. */
   private stopAsked: string | null = null;
+  private leaveAsked = false;
+  /** « Rejoindre » demandé, et l'hôte n'a pas encore montré ce joueur dans son salon. */
+  private joinAsked = false;
   private own: HostSession = EMPTY_SESSION;
   private peerSession: HostSession | null = null;
   private linkDown = false;
@@ -190,7 +195,9 @@ export class NetworkLiaison implements Liaison {
     const { options } = this;
     const store =
       options.store ??
-      (options.storePath === undefined ? createMemoryStore() : createFileStore(options.storePath));
+      (options.storePath === undefined
+        ? createMemoryStore()
+        : createFileStore(options.storePath, { read: (file) => watch(readText(file)) }));
     const link = createLiaison({
       identity: {
         machine: identity.machineId,
@@ -211,8 +218,12 @@ export class NetworkLiaison implements Liaison {
       ...(options.partnerExpected === undefined
         ? {}
         : { partnerExpected: options.partnerExpected }),
+      onAbandoned: abandon,
       onMemoryRemade: () => {
         this.remadeListener();
+      },
+      onMemoryHeld: (held) => {
+        this.heldListener(held);
       },
       config: this.configOverrides,
       driver: this.driver,
@@ -276,6 +287,10 @@ export class NetworkLiaison implements Liaison {
     this.remadeListener = listener;
   }
 
+  onMemoryHeld(listener: (held: boolean) => void): void {
+    this.heldListener = listener;
+  }
+
   async saveMemory(): Promise<void> {
     await this.link?.saveMemory();
   }
@@ -324,18 +339,26 @@ export class NetworkLiaison implements Liaison {
     this.applyOwn({ type: 'select-save', saveChoice: choice, save, picked });
   }
 
-  joinSalon(): void {
+  joinSalon(): boolean {
     const salon = this.peerSession?.salon;
-    if (salon === undefined || salon === null || salon.guestJoined || this.peer === null) return;
+    if (salon === undefined || salon === null || salon.guestJoined || this.peer === null)
+      return true;
     // Deux salons ouverts: rejoindre celui de l'autre ferme le sien (UX 2.3).
+    // L'hôte ne répond plus: la demande partirait à son retour, quand personne ne l'attend.
+    if (this.partnerLink !== 'connected') return false;
     if (this.own.salon !== null) this.applyOwn({ type: 'close' });
     this.leftHere = false;
+    this.leaveAsked = false;
+    this.joinAsked = true;
     this.sendIntent({ type: 'join' });
+    return true;
   }
 
   leaveSalon(): void {
     if (this.leaveAlone('stopped')) return;
-    if (this.joinedPeer()) this.sendIntent({ type: 'leave' });
+    if (!this.joinedPeer()) return;
+    this.leaveAsked = true;
+    this.sendIntent({ type: 'leave' });
   }
 
   setReady(ready: boolean): void {
@@ -427,6 +450,7 @@ export class NetworkLiaison implements Liaison {
     this.leftHere = true;
     this.goneTold = false;
     this.stopAsked = null;
+    this.leaveAsked = false;
     if (match !== null) {
       // D'abord la fin, que l'écran et l'historique lisent dans le salon; la sortie ensuite.
       this.peerSession = ended;
@@ -445,21 +469,28 @@ export class NetworkLiaison implements Liaison {
   private withoutMe(session: HostSession): HostSession {
     const stopped = this.stoppedHere;
     const playing = stopped !== null && session.match?.matchId === stopped.matchId;
-    if (!playing) this.stoppedHere = null;
-    if (!this.leftHere) return session;
-    if (session.salon?.guestJoined !== true) {
-      this.leftHere = false;
+    const joined = session.salon?.guestJoined === true;
+    if (!joined) this.leaveAsked = false;
+    // Seul « Rejoindre », ici, remet ce joueur au salon: d'ici là, tout état qui l'y montre est vieux.
+    if (!this.leftHere) {
+      if (joined) this.joinAsked = false;
       return session;
     }
-    if (!this.goneTold) {
-      this.goneTold = true;
-      if (playing) this.sendIntent({ type: 'stop', reason: stopped.reason });
-      this.sendIntent({ type: 'leave' });
-    }
+    if (!joined) return session;
+    this.tellGone();
     const ended = playing
       ? this.reduced(session, { type: 'stop', seat: 'guest', reason: stopped.reason })
       : session;
     return this.reduced(ended, { type: 'leave' });
+  }
+
+  /** Dit à l'hôte ce qui s'est décidé ici pendant la coupure; sans effet s'il le sait déjà. */
+  private tellGone(): void {
+    if (!this.leftHere || this.goneTold) return;
+    this.goneTold = true;
+    if (this.stoppedHere !== null)
+      this.sendIntent({ type: 'stop', reason: this.stoppedHere.reason });
+    this.sendIntent({ type: 'leave' });
   }
 
   /** Intention de cette machine: appliquée ici si elle héberge, envoyée à l'hôte sinon. */
@@ -580,8 +611,10 @@ export class NetworkLiaison implements Liaison {
       }
       // Liaison neuve ou revenue: l'autre reçoit l'état complet de mon salon.
       if (!wasConnected) {
-        this.goneTold = false;
         this.sendOwnSession();
+        // Sans attendre son état: l'hôte n'a peut-être pas vu la coupure, et n'enverrait rien.
+        this.goneTold = false;
+        this.tellGone();
       }
     }
     this.emitQuality();
@@ -590,6 +623,11 @@ export class NetworkLiaison implements Liaison {
   }
 
   private onLost(): void {
+    if (this.joinAsked) {
+      // Oubliée: l'hôte la recevra peut-être à son retour, et un départ la suivra aussitôt.
+      this.joinAsked = false;
+      this.leftHere = true;
+    }
     if (this.inSession()) {
       if (this.linkDown) return;
       this.linkDown = true;
@@ -599,6 +637,7 @@ export class NetworkLiaison implements Liaison {
       // Arrêt demandé juste avant que la coupure ne se voie: l'hôte ne l'a pas confirmé.
       if (this.stopAsked !== null && this.stopAsked === this.peerSession?.match?.matchId)
         this.leaveAlone('disconnect-stop');
+      else if (this.leaveAsked) this.leaveAlone('disconnect-stop');
       return;
     }
     // Hors séance (salon ouvert sans invité): absence après le délai du repos.

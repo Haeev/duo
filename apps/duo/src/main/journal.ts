@@ -51,10 +51,18 @@ export function createSanitizer(context: SanitizerContext): (text: string) => st
     [context.hostName.split('.')[0] ?? '', '<ordinateur>'],
     [context.userName, '<compte>'],
   ] as const) {
-    if (value.length < 3) continue;
+    if (value.length === 0) continue;
+    if (value.length < 3) {
+      // Trop court pour se chercher partout: seulement comme dossier d'un chemin.
+      const segment = `(?<=[\\\\/])${escapeRegExp(value)}(?=[\\\\/]|$)`;
+      replacements.push([new RegExp(segment, 'gi'), mask]);
+      continue;
+    }
     for (const form of formsOf(value))
       replacements.push([new RegExp(escapeRegExp(form), 'gi'), mask]);
   }
+  // Nom court de Windows (« HLNEDU~1 »): il abrège souvent celui du compte.
+  replacements.push([/(?<=[\\/])[^\\/\s"':]{1,8}(?:~|%7E)\d+(?:\.\w{1,3})?/gi, '<nom-court>']);
   // Adresses matérielles et IPv6: jamais dans le journal.
   replacements.push([/\b(?:[0-9a-f]{2}[:-]){5}[0-9a-f]{2}\b/gi, '<adresse-materielle>']);
   // IPv6 complète, ou abrégée par « :: » (une heure « 21:40:05 » ne doit pas être masquée).
@@ -65,6 +73,19 @@ export function createSanitizer(context: SanitizerContext): (text: string) => st
   ]);
   return (text) =>
     replacements.reduce((current, [pattern, mask]) => current.replace(pattern, mask), text);
+}
+
+/** `value` avec chacun de ses textes nettoyé, clés à part. */
+function cleaned(value: unknown, sanitize: (text: string) => string): unknown {
+  const plain: unknown = value === undefined ? undefined : JSON.parse(JSON.stringify(value));
+  const walk = (item: unknown): unknown => {
+    if (typeof item === 'string') return sanitize(item);
+    if (Array.isArray(item)) return item.map(walk);
+    if (typeof item === 'object' && item !== null)
+      return Object.fromEntries(Object.entries(item).map(([key, inner]) => [key, walk(inner)]));
+    return item;
+  };
+  return walk(plain);
 }
 
 function dayStamp(date: Date): string {
@@ -81,16 +102,15 @@ export function createJournal(dir: string, sanitize: (text: string) => string): 
   return {
     write(level, module, event, details) {
       const now = new Date();
-      const line = sanitize(
-        JSON.stringify({
-          at: now.toISOString(),
-          mono: Math.round(performance.now()),
-          level,
-          module,
-          event,
-          ...(details === undefined ? {} : { details }),
-        }),
-      );
+      // Les textes seuls: un compte nommé « duo » ou « user » masquerait sinon les champs du journal.
+      const line = JSON.stringify({
+        at: now.toISOString(),
+        mono: Math.round(performance.now()),
+        level,
+        module,
+        event,
+        ...(details === undefined ? {} : { details: cleaned(details, sanitize) }),
+      });
       const file = path.join(dir, `duo-${dayStamp(now)}.jsonl`);
       chain = chain.then(async () => {
         if (full) return;

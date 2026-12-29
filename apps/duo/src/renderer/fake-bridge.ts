@@ -270,6 +270,8 @@ function scenarioState(name: string | null): AppState {
           ],
         },
       };
+    case 'fin-sans-salon':
+      return { ...scenarioState('fin'), salon: null };
     case 'fin-non-enregistree': {
       const base = scenarioState('fin');
       if (base.end === null) return base;

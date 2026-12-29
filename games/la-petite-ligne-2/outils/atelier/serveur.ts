@@ -36,7 +36,14 @@ import type {
 } from '../../src/atelier/types';
 import { etatDuPaquet } from '../lieu/entiers.ts';
 import { STUDIO_MODULE } from '../lots-lieux.ts';
-import { brancheDe, garderAttente, lireAttente, nommer } from './attente.ts';
+import {
+  brancheDe,
+  garderAttente,
+  garderTombees,
+  lireAttente,
+  nommer,
+  type Tombee,
+} from './attente.ts';
 import { chargerControle, type ControleCoherence } from './controle.ts';
 import { rouvrir } from './memoire.ts';
 import { enregistrerOperations, type ResultatEnregistrement } from './enregistrement.ts';
@@ -185,6 +192,12 @@ export class Session {
   /** Une source a changé sur le disque: la page est à recharger avant la prochaine commande. */
   private stale = false;
   private operations: readonly SourceOperation[] = [];
+  /** La branche où les opérations en attente ont été faites; `null`: pas notée; `undefined`: aucune. */
+  private origin: string | null | undefined = undefined;
+  /** L'alerte de branche déjà dite: `enregistrer` n'écrit pas avant qu'elle l'ait été. */
+  private warned: string | null = null;
+  /** Pourquoi la mémoire de la session d'avant ne se lit pas: rien ne s'écrit par-dessus. */
+  private unread: string | null = null;
   private space: string | null = null;
   private witnesses = new Map<number, WitnessOptions>();
   private readonly errors: string[] = [];
@@ -273,34 +286,76 @@ export class Session {
     await this.load();
   }
 
-  /** Les opérations qu'une session d'avant avait en attente: reprises, et dites. */
-  private recall(): void {
-    if (this.memory === null) return;
-    const { attente, illisible } = lireAttente(this.memory);
+  /**
+   * Les opérations qu'une session d'avant avait en attente: reprises, et dites. Le fichier tenu par
+   * un autre programme se relit à la commande suivante. Vrai: la page a de nouvelles opérations à jouer.
+   */
+  private recall(): boolean {
+    if (this.memory === null) return false;
+    const { attente, illisible, refus } = lireAttente(this.memory);
+    this.unread = refus;
+    if (refus !== null) return false;
     if (illisible !== null)
       this.news.push(`opérations en attente illisibles, mises de côté dans ${illisible}`);
-    if (attente === null || attente.operations.length === 0) return;
-    this.operations = attente.operations;
-    const ici = this.branch();
+    const mine = this.operations;
+    if (attente === null || attente.operations.length === 0) {
+      if (mine.length > 0) this.keep(mine);
+      return false;
+    }
+    this.operations = [...attente.operations, ...mine];
+    this.origin = attente.branche;
     this.news.push(
       `${String(attente.operations.length)} opération(s) en attente reprise(s) de la session d'avant: ${nommer(attente.operations)}; ${
-        attente.branche === ici
-          ? `branche ${ici}`
-          : `ATTENTION, faites sur la branche ${attente.branche}, tu es sur ${ici}`
+        attente.branche === null ? 'branche non notée' : `branche ${attente.branche}`
       }; « pnpm atelier abandonner » pour les oublier`,
     );
+    return true;
+  }
+
+  /** L'arbre a changé de branche depuis que les opérations en attente ont été faites. */
+  private branchNote(): string | null {
+    if (this.operations.length === 0 || this.origin === undefined) return null;
+    const here = this.branch();
+    if (this.origin === here) return null;
+    return `ATTENTION, opérations en attente faites sur ${
+      this.origin === null ? 'une branche qui n’a pas été notée' : `la branche ${this.origin}`
+    }, tu es sur ${here}: les enregistrer les écrirait ici`;
   }
 
   /** Retient les opérations en attente, ici et pour la session suivante. */
   private keep(operations: readonly SourceOperation[]): void {
     this.operations = operations;
-    if (this.memory === null) return;
+    // La branche d'origine reste celle des premières, tant qu'il en reste.
+    if (operations.length === 0) this.origin = undefined;
+    else if (this.origin === undefined) this.origin = this.branch();
+    if (this.memory === null || this.unread !== null) return;
     // La commande, elle, est faite: un fichier tenu (Windows) ne la fait pas passer pour ratée.
-    const failure = garderAttente(this.memory, { branche: this.branch(), operations });
+    const failure = garderAttente(this.memory, { branche: this.origin ?? null, operations });
     if (failure !== null)
       this.news.push(
-        `c'est fait, mais les opérations en attente n'ont pas pu être gardées pour la prochaine session (${failure})`,
+        operations.length === 0
+          ? `c'est fait, mais les opérations d'avant n'ont pas pu être effacées de ${this.memory} (${failure}): la prochaine session les reprendrait, efface ce fichier`
+          : `c'est fait, mais les opérations en attente n'ont pas pu être gardées pour la prochaine session (${failure})`,
       );
+  }
+
+  /** Dit les opérations qui tombent, et les garde à part avec leur place et leur « pourquoi ». */
+  private drop(dropped: readonly Tombee[], told: readonly string[], left: number): void {
+    const kept =
+      this.memory === null || dropped.length === 0
+        ? null
+        : garderTombees(this.memory, this.origin ?? null, dropped);
+    const where =
+      kept === null
+        ? ''
+        : 'fichier' in kept
+          ? ` (gardées entières dans ${kept.fichier})`
+          : ` (pas pu être gardées à part, ${kept.echec}; les voici: ${JSON.stringify(dropped)})`;
+    this.news.push(
+      `${String(told.length)} opération(s) en attente oubliée(s), elles ne tiennent plus sur les données relues: ${told.join(', ')}; à refaire${where}${
+        left === 0 ? '' : `. ${String(left)} opération(s) restent en attente`
+      }`,
+    );
   }
 
   /** Ouvre (ou rouvre) la page et lui rend sa mémoire: opérations, espace ouvert, témoins. */
@@ -336,26 +391,25 @@ export class Session {
     if (kept.operations.length > 0) {
       // Des opérations qui ne tiennent plus sur les données relues (enregistrées par la page à la
       // main, retouchées sur le disque) tombent, une par une, plutôt que de bloquer la session.
-      const { lost, all } = await page
+      const { told, dropped, all } = await page
         .evaluate((list) => window.atelierPilote?.rejouer(list), kept.operations)
         .then(
-          (done) => ({ lost: done?.oubliees ?? [], all: false }),
-          (error: unknown) => ({
-            lost: [`${nommer(kept.operations)} (${pageMessage(error)})`],
-            all: true,
-          }),
+          (done) => ({ told: done?.oubliees ?? [], dropped: done?.tombees ?? [], all: false }),
+          (error: unknown) => {
+            const why = pageMessage(error);
+            return {
+              told: kept.operations.map((op) => `${nommer([op])} (${why})`),
+              dropped: kept.operations.map((op) => ({ op, why })),
+              all: true,
+            };
+          },
         );
       const left = all
         ? []
-        : lost.length === 0
+        : told.length === 0
           ? kept.operations
           : await page.evaluate(() => [...(window.atelier?.operations() ?? [])]);
-      if (lost.length > 0)
-        this.news.push(
-          `${String(kept.operations.length - left.length)} opération(s) en attente oubliée(s), elles ne tiennent plus sur les données relues: ${lost.join(', ')}; à refaire${
-            left.length === 0 ? '' : `. ${String(left.length)} opération(s) restent en attente`
-          }`,
-        );
+      if (told.length > 0) this.drop(dropped, told, left.length);
       this.keep(left);
     }
     this.refused = await rouvrir(
@@ -474,6 +528,13 @@ export class Session {
   private async call(call: Call): Promise<unknown> {
     let result: unknown;
     if (call.methode === 'enregistrer') {
+      const note = this.branchNote();
+      if (note !== null && note !== this.warned) {
+        this.warned = note;
+        throw new Error(
+          `${note}. Rien n'est écrit: « pnpm atelier enregistrer » encore une fois pour les écrire quand même, « pnpm atelier abandonner » pour les oublier`,
+        );
+      }
       const options = isRecord(call.args[0]) ? call.args[0] : {};
       result = await this.save(typeof options.malgre === 'string' ? options.malgre : undefined);
     } else if (call.methode === 'comparer') {
@@ -535,7 +596,9 @@ export class Session {
     rechargee: boolean;
   }> {
     this.calls += 1;
+    const recalled = this.unread !== null && this.recall();
     const reloaded =
+      recalled ||
       this.stale ||
       this.page === null ||
       this.page.isClosed() ||
@@ -565,6 +628,12 @@ export class Session {
     }
     const news = this.news;
     this.news = [];
+    this.warned = this.branchNote();
+    if (this.warned !== null) news.push(this.warned);
+    if (this.unread !== null)
+      news.push(
+        `les opérations en attente de la session d'avant ne se lisent pas (${this.unread}): rien n'est écrit par-dessus, et celles d'ici ne seront pas gardées pour la suivante tant que ce fichier est tenu: ${this.memory ?? ''}`,
+      );
     return {
       resultat: results.at(-1) ?? null,
       resultats: results,

@@ -82,7 +82,9 @@ describe('lancement du jeu livré', () => {
           when: { places: ['aubrunne'] },
           play: 'fete',
           pacing: 'long',
-        }),
+          // Le type des règles se déduit de `musique.json`: l'assertion ne sert que tant qu'aucune n'a
+          // ces champs-là exactement, et le lint la dit inutile sinon.
+        } as never),
       /lieu inconnu « aubrunne »/,
     ],
     [

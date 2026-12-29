@@ -85,6 +85,8 @@ export interface Liaison {
   start(identity: LocalIdentity): Promise<void>;
   /** Le fichier qui retient l'autre ordinateur, illisible depuis deux lancements, a été refait. */
   onMemoryRemade?(listener: () => void): void;
+  /** Ce fichier est tenu ou muet; puis il se lit. */
+  onMemoryHeld?(listener: (held: boolean) => void): void;
   /** Écrit une clé encore en attente: demandé avant tout le reste quand Duo se ferme. */
   saveMemory?(): Promise<void>;
   /** Prévient l'autre (fermeture propre), puis ferme tout. */
@@ -98,7 +100,8 @@ export interface Liaison {
   /** `picked`: geste de l'hôte, dit à l'autre joueur. */
   selectSave(choice: SalonGame['saveChoice'], save: SalonGame['save'], picked?: boolean): void;
   /** Rejoint le salon de l'autre (vaut « C'est parti »). */
-  joinSalon(): void;
+  /** Faux si l'hôte ne répond pas en ce moment: rien n'est demandé. */
+  joinSalon(): boolean;
   leaveSalon(): void;
   setReady(ready: boolean): void;
 

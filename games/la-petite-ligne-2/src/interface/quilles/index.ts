@@ -87,6 +87,8 @@ const BANNER_S = 1.8;
 const POINTS_S = 1.4;
 const LINE_S = 5;
 const NOTICE_S = 6;
+/** « Lancer annulé » se lit en deux secondes: ensuite, il laisse la place à ce qui attend derrière. */
+const DROPPED_S = 2;
 /** Garde de la carte de fin (s): Espace tapé pour lancer ne relance pas une partie. */
 const CARD_GUARD_S = 0.3;
 /** Hauteur de la jauge (px) et rayon de clic autour d'une quille (px). */
@@ -811,7 +813,8 @@ export function createSkittlesOverlay(options: SkittlesOverlayOptions): Skittles
       const awaited = role === null ? null : awaitedMate();
       // Clavier parti: ce qui a été dit attend d'être lu.
       if (awaited === null && !away) noticeLeft = Math.max(0, noticeLeft - dt);
-      if (noticeLeft <= 0 && nextNotice !== '') showNotice(nextNotice);
+      const read = noticeText === T.dropped ? NOTICE_S - DROPPED_S : 0;
+      if (noticeLeft <= read && nextNotice !== '') showNotice(nextNotice);
       setText(
         notice,
         awaited === null ? noticeText : fillText(T.waitScreen, { nom: w.players[awaited].name }),

@@ -50,12 +50,12 @@ import {
   type LocalSaves,
   type SaveStatus as SlotStatus,
 } from './data/local-saves';
-import { within, writeFailureOf } from './data/safe-write';
+import { abandon, within, writeFailureOf } from './data/safe-write';
 import {
   CLOCK_DOUBT_MS,
   mergeHeads,
   shownDateOf,
-  sureDateOf,
+  UNKNOWN_DATE,
   type SaveBackup,
   type SaveHead,
 } from './data/save-head';
@@ -553,7 +553,13 @@ export class Platform {
     deps.liaison.pairing?.subscribe((request, end) => {
       this.onPairing(request, end);
     });
+    deps.liaison.onMemoryHeld?.((held) => {
+      if (held) this.toast('memory-held');
+      else this.dropToasts('memory-held');
+      this.publish();
+    });
     deps.liaison.onMemoryRemade?.(() => {
+      this.dropToasts('memory-held');
       this.toast('memory-remade');
       this.publish();
     });
@@ -769,6 +775,7 @@ export class Platform {
       const timer = setTimeout(() => {
         this.deps.journal.write('error', 'platform', 'closing-abandoned', { limitMs });
         // Le marqueur de partie en cours et l'autre machine rendront ce qui n'a pas pu s'écrire.
+        abandon(closing);
         this.closed = true;
         resolve();
       }, limitMs);
@@ -838,7 +845,10 @@ export class Platform {
 
   private atMost(work: Promise<unknown>, ms: number): Promise<void> {
     return new Promise((resolve, reject) => {
-      const timer = setTimeout(resolve, ms);
+      const timer = setTimeout(() => {
+        abandon(work);
+        resolve();
+      }, ms);
       work
         .then(() => {
           resolve();
@@ -1022,8 +1032,9 @@ export class Platform {
         if (gameId !== undefined && this.blockedByUpdate(gameId)) {
           return { ok: false, error: 'mise à jour du jeu en cours' };
         }
-        liaison.joinSalon();
-        return { ok: true };
+        if (liaison.joinSalon()) return { ok: true };
+        this.toast('join-late');
+        return { ok: false, error: 'hôte injoignable' };
       }
       case 'salon:leave':
         liaison.leaveSalon();
@@ -1232,6 +1243,10 @@ export class Platform {
         break;
     }
     return { ok: true };
+  }
+
+  announceRepaired(name: string, version: string): void {
+    this.gameToast('game-repaired', name, version);
   }
 
   announceUnreadable(): void {
@@ -2532,13 +2547,21 @@ export class Platform {
   }
 
   /** Au lancement: séance restée ouverte au dernier arrêt brutal de cette machine (HR12). */
-  async recoverInterrupted(): Promise<void> {
+  async recoverInterrupted(limitMs = 2 * LIVE_PATIENCE_MS): Promise<void> {
+    await within(this.recoverAll(limitMs), limitMs).catch((error: unknown) => {
+      this.deps.journal.write('warn', 'platform', 'match-recovery-late', {
+        message: String(error),
+      });
+    });
+  }
+
+  private async recoverAll(limitMs: number): Promise<void> {
     try {
       const known = this.settings.unsavedEnd?.matchId;
       await this.recoverUnsavedEnd();
       const live = await within(
-        this.deps.history.recoverLive(LIVE_PATIENCE_MS),
-        2 * LIVE_PATIENCE_MS,
+        this.deps.history.recoverLive(Math.min(LIVE_PATIENCE_MS, limitMs)),
+        limitMs,
       );
       const entry = live?.entry ?? null;
       if (entry !== null && entry.matchId !== known) {
@@ -2848,11 +2871,12 @@ export class Platform {
     if (this.peer === null || this.peerClock === null || this.clocks() !== 'apart') return null;
     const here = Date.now();
     const there = here + this.peerClock.aheadMs;
-    // Une heure d'avant la dernière sauvegarde sûre ne peut pas être la bonne.
+    // Une heure d'avant une date où les deux s'accordaient ne peut pas être la bonne. Une sauvegarde
+    // jamais comparée ne prouve rien: elle vient peut-être d'une horloge en avance.
     const known = Math.max(
       0,
       ...[...this.slots.values()].map((slot) =>
-        slot.kind === 'ok' ? Date.parse(sureDateOf(slot.head)) : 0,
+        slot.kind === 'ok' ? Date.parse(slot.head.checkedAt ?? UNKNOWN_DATE) : 0,
       ),
     );
     const [mine, theirs] = [here, there].map((at) => at < known - CLOCK_DOUBT_MS);
@@ -3909,7 +3933,9 @@ export class Platform {
     const name = typeof about === 'object' && about !== null ? about.name : this.peerName();
     if (
       name === '' &&
-      !['memory-remade', 'save-changed', 'save-unchanged', 'saved-late'].includes(kind)
+      !['memory-held', 'memory-remade', 'save-changed', 'save-unchanged', 'saved-late'].includes(
+        kind,
+      )
     )
       return;
     this.toastId += 1;

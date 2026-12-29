@@ -137,7 +137,7 @@ function EndScreen({
           data-testid="fin-retour-salon"
           onClick={dismiss}
         >
-          {t.fin.retourSalon}
+          {state.salon === null ? t.fin.retourAccueil : t.fin.retourSalon}
         </button>
       </section>
     </main>

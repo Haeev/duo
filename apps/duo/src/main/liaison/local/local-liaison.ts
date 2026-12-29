@@ -216,13 +216,15 @@ export class LocalLiaison implements Liaison {
     this.applyOwn({ type: 'select-save', saveChoice: choice, save, picked });
   }
 
-  joinSalon(): void {
+  joinSalon(): boolean {
     const salon = this.peerSession?.salon;
-    if (salon === undefined || salon === null || salon.guestJoined || this.link === null) return;
+    if (salon === undefined || salon === null || salon.guestJoined || this.link === null)
+      return true;
     // Deux salons ouverts: rejoindre celui de l'autre ferme le sien (UX 2.3).
     if (this.own.salon !== null) this.applyOwn({ type: 'close' });
     this.joining = true;
     this.sendIntent({ type: 'join' });
+    return true;
   }
 
   leaveSalon(): void {
