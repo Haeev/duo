@@ -12,12 +12,14 @@ import { ProfileSchema, type Profile } from '../coeur/pair';
 import type { SlotSummary } from '../coeur/stockage';
 import { createWebSocketLink } from './lien-ws';
 import { loadManifest, showFatal } from './manifeste';
-import { createHttpStore } from './stockages';
+import { createHttpStore, createLocalGameStorage } from './stockages';
 import { mountGameView, resumeOnEscape } from './vue';
 
 const GAME_URL = '/jeu/';
 const PROFILE_KEY = 'duo-sdk-dev:profil';
 const SETTINGS_KEY = 'duo-sdk-dev:volumes';
+/** `?reglages=gardes`: les réglages du jeu passent par la plateforme, comme dans Duo (pont 1.3). */
+const KEEPS_SETTINGS = new URLSearchParams(location.search).get('reglages') === 'gardes';
 
 const ServerInfoSchema = v.object({
   addresses: v.array(v.string()),
@@ -114,6 +116,7 @@ function startGame(
         slot: 1,
         settings: readVolumes(),
         ...(role === 'host' ? { store } : {}),
+        ...(KEEPS_SETTINGS ? { gameStorage: createLocalGameStorage(manifest.id) } : {}),
         ...hooks,
       }),
   });

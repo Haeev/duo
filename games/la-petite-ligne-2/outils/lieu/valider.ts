@@ -18,6 +18,7 @@ import {
 import { fautesImmeuble } from './immeubles.ts';
 import type { Contexte } from './source.ts';
 import { fautesVoies } from './voies.ts';
+import { fautesVoiesHautes } from './voies-hautes.ts';
 
 /** Tolérance des comparaisons de longueurs (m). */
 const EPSILON = 1e-6;
@@ -377,7 +378,16 @@ export function validerPlan(src: PlanSource, ctx: Contexte): void {
           `${chemins}: verrou « ${id} »: pied « ${cle} »: aucune arête de ce verrou entre ces nœuds`,
         );
       if (vus.has(cle)) dire(`${chemins}: verrou « ${id} »: pied « ${cle} » décrit deux fois`);
-      if (verrou.efface !== undefined && p.modele !== undefined && p.plein === undefined)
+      if (p.plein !== undefined && p.efface !== undefined)
+        dire(
+          `${chemins}: verrou « ${id} »: pied « ${cle} »: « plein » et « efface » se contredisent: n'en garde qu'un`,
+        );
+      if (
+        verrou.efface !== undefined &&
+        p.modele !== undefined &&
+        p.plein === undefined &&
+        p.efface === undefined
+      )
         dire(
           `${chemins}: verrou « ${id} »: pied « ${cle} »: le verrou s'« efface », mais un pied qui a son propre modèle reste plein: écris pourquoi dans « plein », ou retire son « modele »`,
         );
@@ -520,6 +530,8 @@ export function validerPlan(src: PlanSource, ctx: Contexte): void {
 
   if (ctx.voies !== undefined)
     for (const faute of fautesVoies(src, ctx.meubles, ctx.voies)) dire(faute);
+  if (ctx.voies?.hauteurs !== undefined)
+    for (const faute of fautesVoiesHautes(src, ctx.voies.hauteurs)) dire(faute);
 
   // ---- intérieurs
   if (src.lieu.interieurs.includes('dehors'))

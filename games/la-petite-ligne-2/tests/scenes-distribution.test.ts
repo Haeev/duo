@@ -40,6 +40,8 @@ describe('distribution des scènes', () => {
       lineSeconds: 4,
       visit: (run) => {
         if (run.beat < 3) return;
+        // L'heure est arrêtée pendant la scène: l'essai fait passer 19 h lui-même.
+        if (run.beat === 5) sim.world.minutes = 1141;
         crossed ||= sim.world.minutes > 1140;
         far = Math.max(far, gapTo(sim, 'marthe'), gapTo(sim, 'honorine'));
       },

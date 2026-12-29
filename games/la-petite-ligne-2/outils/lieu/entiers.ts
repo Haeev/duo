@@ -39,55 +39,106 @@ function champ(data: unknown, cle: string): unknown {
     : undefined;
 }
 
+/** Le code sans ses commentaires en lignes entières: les retoucher ne change rien à ce qu'il fabrique. */
+function codeSeul(texte: string): string {
+  const gardees: string[] = [];
+  let commentaire = false;
+  for (const ligne of texte.split(/\r?\n/)) {
+    const nue = ligne.trim();
+    if (commentaire || nue.startsWith('/*')) {
+      commentaire = !nue.endsWith('*/');
+      continue;
+    }
+    if (nue !== '' && !nue.startsWith('//')) gardees.push(ligne.trimEnd());
+  }
+  return gardees.join('\n');
+}
+
+/**
+ * Empreinte de la chaîne telle qu'elle est sur le disque: son code, et les constantes du jeu qu'il
+ * écrit dans la carte (la hauteur d'un repère), lues dans les schémas qu'il importe.
+ */
+export function empreinteDeLaChaine(paquet: string): string {
+  const outils = path.join(paquet, 'outils');
+  const dossier = path.join(outils, 'lieu');
+  const chaine = existsSync(dossier)
+    ? readdirSync(dossier)
+        .filter((name) => name.endsWith('.ts'))
+        .sort()
+        .map((name) => path.join('lieu', name))
+    : [];
+  const lignes: string[] = [];
+  const constantes = new Set<string>();
+  for (const chemin of [...chaine, 'plan-vers-lieu.ts']) {
+    const file = path.join(outils, chemin);
+    if (!existsSync(file)) continue;
+    const code = codeSeul(readFileSync(file, 'utf8'));
+    lignes.push(`${path.basename(chemin)} ${sha(code)}`);
+    for (const [, schema] of code.matchAll(
+      /import\s+\{[^}]*\}\s+from\s+'(?:\.\.\/)+(src\/donnees\/schemas\/[^']+)'/g,
+    ))
+      if (schema !== undefined) constantes.add(schema);
+  }
+  for (const chemin of [...constantes].sort()) {
+    const file = path.join(paquet, chemin);
+    if (existsSync(file)) lignes.push(`${chemin} ${sha(codeSeul(readFileSync(file, 'utf8')))}`);
+  }
+  return sha(lignes.join('\n'));
+}
+
+/** Tous les textes d'un JSON: parmi eux, les meubles et les modèles qu'il cite. */
+function motsDe(data: unknown, mots: Set<string>): void {
+  if (typeof data === 'string') mots.add(data);
+  else if (typeof data === 'object' && data !== null)
+    for (const valeur of Object.values(data)) motsDe(valeur, mots);
+}
+
 /**
  * Empreinte de tout ce dont dépendent le plan, la carte et les pièces d'un lieu (`chargerContexte`):
- * son plan, ses bâtiments, les ensembles et les règles de pose, ce que la chaîne lit des fiches de
- * meubles et du catalogue des décors, et la chaîne elle-même. À prendre AVANT de fabriquer: une
+ * son plan, ses bâtiments, les ensembles, ce que la chaîne lit des fiches de meubles et du catalogue
+ * des décors QU'IL CITE, et la chaîne elle-même. Les règles des voies et des trottoirs n'y sont pas:
+ * elles refusent un plan, elles n'écrivent rien dans la carte. À prendre AVANT de fabriquer: une
  * source retouchée entre-temps donne une copie périmée, jamais une vieille copie crue fraîche.
  * `aVenir`: textes du plan qu'on va écrire avec la fabrication, par chemin relatif au plan.
+ * `chaine`: pour signer, celle que le processus a chargée (`chaine.ts`); pour lire, celle du disque.
  */
 export function empreinteDesSources(
   lieu: string,
   paquet: string,
   aVenir: ReadonlyMap<string, string> = new Map(),
+  chaine: string = empreinteDeLaChaine(paquet),
 ): string {
-  const lignes: string[] = [];
-  const entiers = (dossier: string, garder: (chemin: string) => boolean = () => true): void => {
-    for (const chemin of jsonDe(path.join(paquet, dossier)).filter(garder))
-      lignes.push(`${dossier}/${chemin} ${sha(readFileSync(path.join(paquet, dossier, chemin)))}`);
-  };
+  const lignes: string[] = [`chaîne ${chaine}`];
+  const cites = new Set<string>();
   const plan = path.join(paquet, PLAN(lieu));
-  for (const chemin of [...new Set([...jsonDe(plan), ...aVenir.keys()])].sort())
-    lignes.push(
-      `plan/${chemin} ${sha(aVenir.get(chemin) ?? readFileSync(path.join(plan, chemin)))}`,
-    );
-  entiers(`donnees/lieux/${lieu}/batiments`);
-  entiers('donnees-src/ensembles');
-  entiers('donnees-src/pose', (chemin) => chemin === 'voies.json' || chemin === 'rues.json');
+  for (const chemin of [...new Set([...jsonDe(plan), ...aVenir.keys()])].sort()) {
+    const texte = aVenir.get(chemin) ?? readFileSync(path.join(plan, chemin), 'utf8');
+    lignes.push(`plan/${chemin} ${sha(texte)}`);
+    // Un plan illisible se refuse à la fabrication: ici, son texte suffit.
+    try {
+      motsDe(JSON.parse(texte), cites);
+    } catch {
+      continue;
+    }
+  }
+  for (const dossier of [`donnees/lieux/${lieu}/batiments`, 'donnees-src/ensembles'])
+    for (const chemin of jsonDe(path.join(paquet, dossier)))
+      lignes.push(`${dossier}/${chemin} ${sha(readFileSync(path.join(paquet, dossier, chemin)))}`);
   // D'une fiche de meuble, seuls comptent ces champs: un nom ou un prix changé ne périme rien.
   const meubles = path.join(paquet, 'donnees', 'commun', 'meubles');
   for (const chemin of jsonDe(meubles)) {
+    if (!cites.has(chemin.slice(0, -'.json'.length))) continue;
     const fiche = JSON.parse(readFileSync(path.join(meubles, chemin), 'utf8')) as unknown;
     const lus = ['model', 'size', 'solid'].map((cle) => champ(fiche, cle) ?? null);
     lignes.push(`meubles/${chemin} ${JSON.stringify(lus)}`);
+    const modele = champ(fiche, 'model');
+    if (typeof modele === 'string') cites.add(modele);
   }
   const decors = path.join(paquet, 'assets', 'commun', 'decors', 'decors.json');
   if (existsSync(decors)) {
     const modeles = champ(JSON.parse(readFileSync(decors, 'utf8')) as unknown, 'models');
-    lignes.push(`décors ${Object.keys(modeles ?? {}).join(' ')}`);
-  }
-  const outils = path.join(paquet, 'outils');
-  const chaine = existsSync(path.join(outils, 'lieu'))
-    ? readdirSync(path.join(outils, 'lieu'))
-        .filter((name) => name.endsWith('.ts'))
-        .sort()
-        .map((name) => path.join('lieu', name))
-    : [];
-  for (const chemin of [...chaine, 'plan-vers-lieu.ts']) {
-    const file = path.join(outils, chemin);
-    // Fins de ligne à part: le même code sur les deux machines a la même empreinte.
-    if (existsSync(file))
-      lignes.push(`${path.basename(chemin)} ${sha(readFileSync(file, 'utf8').replace(/\r/g, ''))}`);
+    const presents = Object.keys(modeles ?? {}).filter((id) => cites.has(id));
+    lignes.push(`décors ${presents.sort().join(' ')}`);
   }
   return sha(lignes.join('\n'));
 }
@@ -106,31 +157,38 @@ export function avecEmpreinte(
 
 export type EtatEntiers = 'fraîche' | 'absente' | 'périmée';
 
-/** L'état de la copie d'un lieu, et ses textes par chemin si elle va avec le plan. */
-export function lireEntiers(
-  lieu: string,
-  paquet: string,
-): { readonly etat: EtatEntiers; readonly textes: ReadonlyMap<string, string> } {
+export interface CopieEntiere {
+  readonly etat: EtatEntiers;
+  /** Textes par chemin, si la copie va avec ses sources; vide sinon. */
+  readonly textes: ReadonlyMap<string, string>;
+  /** Textes intacts d'une copie périmée: ceux de la dernière fabrication, à n'ouvrir que pour corriger. */
+  readonly anciens: ReadonlyMap<string, string>;
+}
+
+/** La copie entière d'un lieu et son état. */
+export function lireEntiers(lieu: string, paquet: string): CopieEntiere {
   const dossier = dossierEntier(lieu, paquet);
+  const vide: ReadonlyMap<string, string> = new Map();
+  if (!existsSync(dossier)) return { etat: 'absente', textes: vide, anciens: vide };
   const textes = new Map<string, string>();
-  if (!existsSync(dossier)) return { etat: 'absente', textes };
   try {
     const lue = JSON.parse(readFileSync(path.join(dossier, EMPREINTE), 'utf8')) as {
       sources?: unknown;
       textes?: Record<string, unknown>;
     };
-    if (lue.sources !== empreinteDesSources(lieu, paquet))
-      return { etat: 'périmée', textes: new Map() };
     for (const [chemin, attendue] of Object.entries(lue.textes ?? {})) {
       const texte = readFileSync(path.join(dossier, chemin), 'utf8');
-      if (sha(texte) !== attendue) return { etat: 'périmée', textes: new Map() };
+      if (sha(texte) !== attendue) return { etat: 'périmée', textes: vide, anciens: vide };
       textes.set(chemin, texte);
     }
+    if (textes.has('plan.json'))
+      return lue.sources === empreinteDesSources(lieu, paquet)
+        ? { etat: 'fraîche', textes, anciens: vide }
+        : { etat: 'périmée', textes: vide, anciens: textes };
   } catch {
     // Empreinte absente ou coupée, texte disparu: une écriture interrompue.
-    return { etat: 'périmée', textes: new Map() };
   }
-  return { etat: textes.has('plan.json') ? 'fraîche' : 'périmée', textes };
+  return { etat: 'périmée', textes: vide, anciens: vide };
 }
 
 /** Ce qu'il faut faire d'une copie qu'on ne peut pas croire. */
@@ -143,6 +201,11 @@ export interface Entiers {
   readonly fichiers: Readonly<Record<string, unknown>>;
   /** Lieux montés dont la copie manque ou est périmée: ce qu'il faut lancer, par lieu. */
   readonly manques: Readonly<Record<string, string>>;
+  /**
+   * Parmi eux, ceux dont la dernière fabrication est intacte, et ses contenus par chemin: l'Atelier
+   * les ouvre pour corriger ce qui empêche de refabriquer. Personne d'autre n'y croit.
+   */
+  readonly anciens?: Readonly<Record<string, Readonly<Record<string, unknown>>>>;
 }
 
 /** Les lieux à lots montés dans ce paquet. */
@@ -167,24 +230,43 @@ export function etatDuPaquet(paquet: string): string {
     .join('\n');
 }
 
-/** Ce fichier du paquet (chemin relatif) peut-il changer les textes entiers d'un lieu ? */
+const COUVERTS = [
+  /^\.atelier\/lieux\/[^/]+\/empreinte\.json$/,
+  /^donnees-src\/lieux\/[^/]+\/(plan\/|lot\.json$)/,
+  /^donnees-src\/ensembles\//,
+  /^donnees\/commun\/meubles\//,
+  /^donnees\/lieux\/[^/]+\/batiments\//,
+  /^assets\/commun\/decors\/decors\.json$/,
+  /^outils\/(lieu\/|plan-vers-lieu\.ts$)/,
+  /^src\/donnees\/schemas\//,
+];
+
+/**
+ * Ce fichier du paquet (chemin relatif) peut-il changer les textes entiers d'un lieu ? Tout ce que
+ * couvre l'empreinte (`empreinteDesSources`), et l'empreinte elle-même.
+ */
 export function toucheLesEntiers(chemin: string): boolean {
-  return /^(\.atelier\/lieux\/[^/]+\/empreinte\.json$|donnees-src\/lieux\/[^/]+\/(plan\/|lot\.json$))/.test(
-    chemin.split(path.sep).join('/'),
-  );
+  const relatif = chemin.split(path.sep).join('/');
+  return COUVERTS.some((motif) => motif.test(relatif));
 }
 
 /** Les textes entiers de tous les lieux à lots montés dans ce paquet. */
 export function entiersDuPaquet(paquet: string): Entiers {
   const fichiers: Record<string, unknown> = {};
   const manques: Record<string, string> = {};
+  const anciens: Record<string, Record<string, unknown>> = {};
   const lieux = path.join(paquet, 'donnees', 'lieux');
   for (const lieu of lieuxMontes(paquet)) {
-    const { etat, textes } = lireEntiers(lieu, paquet);
-    if (etat !== 'fraîche') manques[lieu] = direEntiers(lieu, etat);
-    for (const [chemin, texte] of textes)
-      if (existsSync(path.join(lieux, lieu, chemin)))
-        fichiers[`lieux/${lieu}/${chemin}`] = JSON.parse(texte) as unknown;
+    const copie = lireEntiers(lieu, paquet);
+    const contenus = (textes: ReadonlyMap<string, string>): Record<string, unknown> =>
+      Object.fromEntries(
+        [...textes]
+          .filter(([chemin]) => existsSync(path.join(lieux, lieu, chemin)))
+          .map(([chemin, texte]) => [`lieux/${lieu}/${chemin}`, JSON.parse(texte) as unknown]),
+      );
+    if (copie.etat !== 'fraîche') manques[lieu] = direEntiers(lieu, copie.etat);
+    if (copie.anciens.size > 0) anciens[lieu] = contenus(copie.anciens);
+    Object.assign(fichiers, contenus(copie.textes));
   }
-  return { fichiers, manques };
+  return { fichiers, manques, ...(Object.keys(anciens).length === 0 ? {} : { anciens }) };
 }

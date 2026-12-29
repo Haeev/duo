@@ -219,7 +219,7 @@ function writes(dialogue: DialogueDef, key: string): boolean {
 /**
  * Le récit qui a conclu l'étape, parmi ceux-là: la conversation qui la franchit, sinon celle où
  * l'objet attendu est remis (elle l'exige en poche, ou elle change avec lui), sinon toute autre de
- * l'habitant qui le reçoit, sinon la dernière entendue.
+ * l'habitant qui le reçoit; à égalité, la dernière entendue.
  */
 export function concludingStory(
   world: ReadonlyWorld,
@@ -241,10 +241,8 @@ export function concludingStory(
   };
   return stories.reduce<ToldStory | null>((best, s) => {
     if (best === null) return s;
-    const by = rank(s) - rank(best);
-    return by > 0 || (by === 0 && heardDay(world, content, s) > heardDay(world, content, best))
-      ? s
-      : best;
+    const by = rank(s) - rank(best) || heardLater(world, content, s, best);
+    return by > 0 ? s : best;
   }, null);
 }
 
@@ -265,13 +263,30 @@ export function toldDay(world: ReadonlyWorld, content: Content, story: ToldStory
   return Math.max(heardDay(world, content, story), ...days);
 }
 
+/** Les clés « entendu » de cette conversation, une par joueur. */
+function heardKeys(content: Content, story: ToldStory): string[] {
+  const dialogue = content.places[story.place]?.dialogues.find((d) => d.id === story.id);
+  if (dialogue === undefined) return [];
+  const key = dialogue.once === null ? heardKey : onceKey;
+  return ([0, 1] as const).map((p) => key(story.place, dialogue, p));
+}
+
 /** Le jour où cette conversation a été entendue pour la dernière fois, 0: aucun fait ne le dit. */
 function heardDay(world: ReadonlyWorld, content: Content, story: ToldStory): number {
-  const dialogue = content.places[story.place]?.dialogues.find((d) => d.id === story.id);
-  if (dialogue === undefined) return 0;
-  const key = dialogue.once === null ? heardKey : onceKey;
-  const days = ([0, 1] as const).map((p) => recall(world, key(story.place, dialogue, p))?.day ?? 0);
-  return Math.max(...days);
+  return Math.max(0, ...heardKeys(content, story).map((k) => recall(world, k)?.day ?? 0));
+}
+
+/**
+ * Positif: `a` a été entendue après `b`. Un fait ne retient que son jour; le même jour, c'est l'ordre
+ * d'entrée dans la mémoire qui départage (la copie de l'invité et la sauvegarde le gardent).
+ */
+function heardLater(world: ReadonlyWorld, content: Content, a: ToldStory, b: ToldStory): number {
+  const days = heardDay(world, content, a) - heardDay(world, content, b);
+  if (days !== 0) return days;
+  const facts = Object.keys(world.progress.memory);
+  const entered = (s: ToldStory): number =>
+    Math.max(...heardKeys(content, s).map((k) => facts.indexOf(k)), -1);
+  return entered(a) - entered(b);
 }
 
 /**

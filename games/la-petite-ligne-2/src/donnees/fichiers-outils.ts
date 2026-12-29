@@ -14,7 +14,18 @@ export const ALL_DATA_FILES: Readonly<Record<string, unknown>> = Object.assign(
   DATA_FILES,
   ...(await Promise.all([...lotPlaces].map((place) => placeFiles(place)))),
   entiers.fichiers,
+  ...Object.values(entiers.anciens ?? {}),
 ) as Readonly<Record<string, unknown>>;
 
-/** Lieux dont la copie entière manque ou est périmée, et ce qu'il faut lancer. */
-export const INCOMPLETE_PLACES = entiers.manques;
+const among = (stale: boolean): Readonly<Record<string, string>> =>
+  Object.fromEntries(
+    Object.entries(entiers.manques).filter(
+      ([place]) => (entiers.anciens?.[place] !== undefined) === stale,
+    ),
+  );
+
+/** Lieux sans copie entière lisible, et ce qu'il faut lancer: ils ne s'ouvrent pas. */
+export const INCOMPLETE_PLACES = among(false);
+
+/** Lieux montrés tels que `pnpm lieu` les a fabriqués la dernière fois: ouverts pour être corrigés. */
+export const STALE_PLACES = among(true);

@@ -9,6 +9,7 @@ import type { Settings } from '../../donnees/schemas/reglages';
 import { standUp } from '../briques/postures';
 import { remember } from '../regles/memoire';
 import { earlyWake } from '../scenes/reveil';
+import { clockStands } from '../scenes/tenue';
 import { MINUTES_PER_DAY } from './constantes';
 import type { SimContext } from './systemes';
 
@@ -42,9 +43,13 @@ export function addMinutes(sim: SimContext, minutes: number): void {
   for (let i = 0; i < dawns; i++) startDay(sim, false);
 }
 
-/** Le temps passe, sauf dans le wagon (le trajet ajoute ses heures d'un coup à l'arrivée). */
+/**
+ * Le temps passe, sauf dans le wagon (le trajet ajoute ses heures d'un coup à l'arrivée) et pendant
+ * une scène d'histoire (cahier 4.3; exceptions dans `clockStands`).
+ */
 export function advanceClock(sim: SimContext): void {
   if (sim.world.common.phase === 'travel') return;
+  if (clockStands(sim)) return;
   addMinutes(sim, (sim.dt * 60) / sim.content.settings.clock.secondsPerHour);
 }
 

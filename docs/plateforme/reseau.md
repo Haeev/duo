@@ -246,8 +246,14 @@ Les chemins ne portent pas le numéro de protocole: deux versions incompatibles 
 
 - **Formation** (première rencontre, ADR 0009 point 2): après `welcome`, échange `pair.offer` et `pair.accept` portant chacun une clé publique X25519 éphémère. Clé du duo: HKDF-SHA256 du secret partagé, sel égal à l'identifiant du duo, information `duo/cle-liaison/1`, 32 octets (fonctions natives de `node:crypto`, vérifiées sous Node 22). Un écouteur passif du réseau ne peut pas la calculer; une usurpation active au moment même de la première rencontre resterait possible (confiance à la première rencontre, acceptée pour un foyer).
 - **Preuves**: `proof` de l'appelé, HMAC-SHA256 de la clé sur `liaison/appele`, les deux nonces et les deux identifiants de machine; preuve de l'appelant de même avec `liaison/appelant`. Comparaison en temps constant (`timingSafeEqual`). Une preuve fausse ferme la connexion, et l'adresse est ignorée 60 s.
-- **Rattachement** (machine réinstallée, ADR 0009 point 9): la liaison reste « non appairée » (présence, versions, proposition M-23) jusqu'à l'accord des deux joueurs, puis même échange qu'à la formation.
-- Une liaison non appairée n'accepte que les messages de présence, de versions, de formation et de rattachement: ni salon, ni données, ni jeu.
+- **Rattachement** (ADR 0009 point 9, ADR 0030 point 12): dès qu'un partenaire est connu ici, une machine qui ne prouve pas la clé, connue ou non, ne forme plus de duo d'elle-même. La poignée de main donne une clé neuve, gardée en mémoire seulement, et la liaison reste « à confirmer ». Une clé provisoire (`pending`: l'autre n'a encore rien envoyé avec elle) ne compte pas comme un partenaire; elle cesse de l'être dès que l'autre s'en sert, même Duo relancé entre-temps.
+  1. `pair.ask` porte l'engagement de l'émetteur: SHA-256 d'un tirage de 32 octets. Chacun envoie le sien; celui qui n'avait rien à demander répond à la demande de l'autre.
+  2. `pair.open` révèle le tirage, une fois l'engagement de l'autre reçu. Un tirage qui ne répond pas à son engagement ferme la liaison.
+  3. Les deux écrans montrent le même code de six chiffres (M-23): HMAC-SHA256 par la clé neuve de `duo/code/1` et des deux tirages, celui de la machine au plus petit identifiant d'abord, réduit modulo un million.
+  4. `pair.accept` de chacun. L'accord porte le code lu: si la demande a changé sous les yeux du joueur, il ne vaut rien. Dès son propre accord, chacun retient la clé neuve, provisoire, à côté de l'ancienne; elle la remplace quand l'autre a accepté aussi. Une coupure pile entre les deux accords ne bloque donc personne: la preuve de cette clé, au retour du lien, dit que les deux ont accepté.
+  5. `pair.refuse` ferme la liaison et oublie la clé neuve. Celui qui a refusé écarte cet identifiant une minute, pas plus: c'est peut-être celui du vrai partenaire, emprunté par un autre. Celui qui reçoit le refus ne retient rien.
+- Sans `pair.ask` en réponse sous 5 s, l'autre Duo est trop ancien pour l'échange, et l'écran le dit.
+- Une liaison à confirmer n'accepte que les messages `pair.*`: ni présence affichée, ni salon, ni données, ni jeu. Un partenaire qui prouve sa clé la remplace; un second prétendant sans clé attend. Elle ne remplace jamais une liaison prouvée et vivante, ce qui se revérifie à la fin de la poignée de main. La reprise d'une liaison (section 8.3) demande la preuve d'une clé déjà connue, que l'on appelle ou que l'on réponde: son identifiant circule en clair.
 - **Rangement**: clé et adresses retenues dans `<userData>/reseau.json`, propre à la machine, jamais répliqué, droits restreints au compte (0600 sous macOS). La clé est un secret de la machine, pas du dépôt.
 - **Pas de chiffrement** des échanges en version 1: le contenu (pseudos, entrées, sauvegardes de jeux) n'est pas sensible, il ne quitte pas la maison, et un chiffrement par TLS demanderait des certificats à fabriquer sans bibliothèque native. L'authentification protège ce qui compte: personne ne peut écrire dans les données du duo ni se faire passer pour l'autre machine. Les paquets de jeux restent vérifiés par leur signature (ADR 0010).
 
@@ -286,6 +292,7 @@ Tous ces délais tiennent sous les 10 s de CA-PF-011.
 | Famille | Messages | Fiable | Sens |
 |---|---|---|---|
 | Poignée de main | `hello`, `welcome`, `reject`, `auth`, `ready`, `pair.offer`, `pair.accept` | sans objet | les deux |
+| Rattachement | `pair.ask`, `pair.open`, `pair.accept`, `pair.refuse` (section 6.3) | oui | les deux |
 | Vivacité | `ping`, `pong`, `bye` | non (perdus sans dommage) | les deux |
 | Présence et profils | `profile.update`, `games.update` | oui | les deux |
 | Données du duo | `data.index`, `data.want`, `data.put` (contenu de 64 Kio au plus), `data.ack` | oui | les deux |
@@ -693,11 +700,13 @@ Pour un invité relancé (section 10.4) et pour une désynchronisation en lockst
 | Une page web du réseau (ou par rebond DNS) se connecte au port de Duo | en-tête `Origin` refusé; sous-protocole `duo` exigé |
 | Une adresse hors du réseau local se connecte (redirection de port mal réglée sur la box) | adresses sources non privées refusées avant toute réponse |
 | Un appareil du réseau envoie des datagrammes ou des messages aléatoires, tronqués, énormes | schémas stricts, plafonds de taille et de débit, aucune exception non rattrapée; aucun effet visible sans liaison authentifiée (CA-PF-021) |
-| Un appareil se fait passer pour le partenaire (l'identifiant de machine circule en clair dans les balises) | preuve par la clé du duo à chaque connexion; une preuve fausse ferme la connexion et met l'adresse de côté 60 s |
+| Un appareil se fait passer pour le partenaire (l'identifiant de machine circule en clair dans les balises) | preuve par la clé du duo à chaque connexion, reprise comprise; une preuve fausse ferme la connexion et met l'adresse de côté 60 s; sans clé, rattachement confirmé par les deux joueurs (section 6.3) |
 | L'invité envoie un état truqué, ou des messages en rafale | l'invité n'envoie que des intentions (aides du SDK); débit des messages de jeu plafonné; la validation du contenu revient au jeu de l'hôte |
 | Un paquet de jeu falsifié arrive par la copie LAN | signature Ed25519 vérifiée avant toute installation (ADR 0010) |
 | Données du duo corrompues par l'autre machine | contenus désignés par empreinte et vérifiés; règles de révision de l'ADR 0009; aucun chemin venu du réseau |
 | Saturation du principal par des connexions | 4 connexions non authentifiées à la fois, 5 par seconde et par adresse, poignée de main en 5 s |
+
+Le code de rattachement résiste à une machine placée entre les deux ordinateurs: l'engagement l'empêche de chercher un tirage qui donnerait le même code des deux côtés, il lui reste une chance sur un million par essai, et chaque essai demande l'accord des deux joueurs. Il ne protège que s'ils comparent vraiment. Un appareil du réseau peut faire apparaître la fenêtre, ou occuper la place d'une demande et retarder ainsi un vrai rattachement: c'est une gêne, rien ne passe.
 
 Hors menace retenue: un attaquant qui contrôle déjà le réseau domestique au moment de la première rencontre, ou un programme qui tourne déjà sur l'une des machines.
 
@@ -1026,3 +1035,4 @@ Propositions:
 | Date | Version | Changement | Auteur |
 |---|---|---|---|
 | 2026-10-30 | 0.1 | Première version, avec les ADR 0007 et 0008 et les essais jetables | dev-reseau |
+| 2026-12-29 | 0.2 | Rattachement par code comparé (6.3), menaces correspondantes (15) | lot H |

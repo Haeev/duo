@@ -15,6 +15,7 @@ async function pickApple(duo: Duo): Promise<number> {
   await expect
     .poll(async () => (await host.aim(hi))?.id ?? null, { timeout: 20_000 })
     .toBe('pommier');
+  await host.untilLit();
   await host.press('Space');
   await duo.until(
     host,

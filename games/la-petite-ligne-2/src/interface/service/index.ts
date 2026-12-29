@@ -686,8 +686,14 @@ export function createServiceScreen(options: ServiceScreenOptions): ServiceScree
   };
   options.keyTarget.addEventListener('keydown', onDown);
   options.keyTarget.addEventListener('keyup', onUp);
+  /** Fenêtre quittée ou pause: la touche levée ira ailleurs, le plat ne brûle pas pour autant. */
+  const loseKeys = (): void => {
+    game?.play.drop();
+  };
+  options.keyTarget.addEventListener('blur', loseKeys);
 
   function onEvent(event: GameEvent): void {
+    if (event.type === 'session_paused') loseKeys();
     const me = options.local();
     const world = options.world();
     if (me === null || world === null) return;
@@ -827,6 +833,7 @@ export function createServiceScreen(options: ServiceScreenOptions): ServiceScree
     dispose() {
       options.keyTarget.removeEventListener('keydown', onDown);
       options.keyTarget.removeEventListener('keyup', onUp);
+      options.keyTarget.removeEventListener('blur', loseKeys);
       root.remove();
       card.remove();
     },

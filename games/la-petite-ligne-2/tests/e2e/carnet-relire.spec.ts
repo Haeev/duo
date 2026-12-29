@@ -56,9 +56,11 @@ test('l’autre joueur relit au carnet la conversation qu’il a manquée', asyn
 
   // Une seule ligne chez l'invité: l'étape franchie, et où la relire. Rien chez l'hôte.
   await expect(guest.game().locator('.lpl-ui .notice')).toHaveText(
-    "À relire au carnet (C), dans « La minute d'écart » : Firmin veut faire revenir le train.",
+    'Étape franchie par Alix : Firmin veut faire revenir le train. À relire au carnet (C).',
   );
-  await expect(host.game().locator('.lpl-ui .notice')).not.toContainText('Firmin veut faire');
+  await expect(host.game().locator('.lpl-ui .notice')).not.toContainText(
+    /Étape franchie|À relire|Firmin veut faire/,
+  );
 
   // Caché par un écran, l'avis garde son temps (CK01). Les vraies feuilles de style décident: on
   // pose ici le fond des écrans pleins (celui des archives n'est pas chargé dans ce lieu) et la

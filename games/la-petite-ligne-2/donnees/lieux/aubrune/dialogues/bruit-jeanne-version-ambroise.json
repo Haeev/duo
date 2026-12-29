@@ -58,7 +58,7 @@
       "speaker": "jeanne",
       "text": "Ambroise dit « avalé d'un trait » ? Attends, j'écris. Et l'autre version ? Il y en a toujours une autre.",
       "emote": "joy",
-      "next": "dit"
+      "next": "tard"
     },
     "dit": {
       "kind": "effects",
@@ -76,6 +76,28 @@
       "kind": "line",
       "speaker": "jeanne",
       "text": "Ambroise dit « avalé d'un trait » ? Et Honorine « recraché » ! Attends, je recolle les deux.",
+      "emote": "joy",
+      "next": "dit"
+    },
+    "tard": {
+      "kind": "branch",
+      "cases": [
+        {
+          "when": [
+            {
+              "type": "remembered",
+              "key": "aubrune.bruit.version-honorine-dite"
+            }
+          ],
+          "next": "n3"
+        }
+      ],
+      "otherwise": "dit"
+    },
+    "n3": {
+      "kind": "line",
+      "speaker": "jeanne",
+      "text": "Oh, ta moitié me l'a dite pendant que j'écrivais ! Je recolle les deux.",
       "emote": "joy",
       "next": "dit"
     }

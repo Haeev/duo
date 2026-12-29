@@ -24,6 +24,24 @@ export function gameKey(game: string, key: string): string {
   return `${SKITTLES.memory.prefix}.${game}.${key}`;
 }
 
+/**
+ * Où est cette quille, vue du lanceur: « devant à gauche », « tout à droite ». Elles n'ont pas de
+ * numéro à l'écran, un joueur ne peut montrer que leur place.
+ */
+export function pinPlace(game: CafeGameDef, id: string): string {
+  const { layout } = game.pins;
+  const pin = layout.find((p) => p.id === id);
+  if (pin === undefined) return '';
+  const rows = layout.map((p) => p.u);
+  const middle = (Math.min(...rows) + Math.max(...rows)) / 2;
+  // À moins d'un rayon, c'est la même ligne.
+  const near = game.pins.radius;
+  const side = Math.abs(pin.v) < near ? '' : pin.v < 0 ? 'à gauche' : 'à droite';
+  const depth = Math.abs(pin.u - middle) < near ? '' : pin.u < middle ? 'devant' : 'derrière';
+  if (depth === '') return side === '' ? 'du milieu' : `tout ${side}`;
+  return side === '' ? `tout ${depth}` : `${depth} ${side}`;
+}
+
 function keeperPresent(place: PlaceContent, world: ReadonlyWorld, game: CafeGameDef): boolean {
   const state = world.places[place.def.id]?.villagers[game.keeper];
   if (state === undefined) return false;

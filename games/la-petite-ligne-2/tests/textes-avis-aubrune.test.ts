@@ -1,0 +1,58 @@
+// Les avis d'étape disent un fait vrai pour les deux joueurs (BH01 à BH07, BJ02 à BJ05): les textes
+// arrêtés après relecture, et les tournures qui n'ont plus à revenir.
+import { describe, expect, it } from 'vitest';
+import { gameContent } from './aides';
+
+const facts = new Map<string, string>(
+  Object.values(gameContent().places.aubrune?.quests ?? {}).flatMap((q) =>
+    q.chapters.flatMap((c) =>
+      c.steps.flatMap((s) =>
+        s.doneText === undefined
+          ? []
+          : [[`${q.id}/${s.id}`, s.doneText.replaceAll('\u00a0', ' ')] as const],
+      ),
+    ),
+  ),
+);
+
+/** Remplis par un seul joueur: l'avis ne dit pas à l'autre que c'est fait pour lui. */
+const FOR_ONE = {
+  'le-train-de-5h12/pompe': "L'un de vous est propre. La pompe sert aux deux.",
+  'le-train-de-5h12/outils': 'Basile prête hache et bêche à qui passe le voir.',
+  'le-train-de-5h12/besaces': "Une besace est donnée. L'autre attend chez Solange.",
+  'la-minute-d-ecart/veille-du-train': 'À vous deux, la toilette et le sommeil y sont. Et chacun ?',
+  'la-minute-d-ecart/hache-forgee': "Mado a reforgé une hache. L'autre attend ses pierres.",
+  'faire-connaissance/honorine': "Honorine a donné une moitié d'histoire à chacun.",
+};
+
+/** Une révélation se dit, elle ne s'annonce pas. */
+const TOLD = {
+  'la-minute-d-ecart/version-ambroise': "Ambroise jure que sa pendule n'a jamais varié.",
+  'la-minute-d-ecart/version-firmin': "Firmin l'a vu : la pendule avançait d'une minute.",
+  'la-minute-d-ecart/confidence': 'La Compagnie a volé la minute, dit Honorine.',
+  'la-minute-d-ecart/marthe-oeuf': "Marthe a aimé l'œuf, mais Honorine ne doit pas le savoir.",
+  'la-robe-et-la-cloche/honorine': 'Honorine croit que Marthe a caché la robe de noces.',
+  'la-robe-et-la-cloche/version': "Marthe croit qu'Honorine a vendu ou donné la robe.",
+  'ceux-qui-partent/registre': "Firmin l'avoue : six semaines du registre sont de sa main.",
+  'ceux-qui-partent/troisieme-lettre': 'É. L. écrit de Hautefonte : merci pour la lanterne.',
+};
+
+describe('avis d’étape d’Aubrune', () => {
+  it.each(Object.entries({ ...FOR_ONE, ...TOLD }))('%s', (step, text) => {
+    expect(facts.get(step)).toBe(text);
+  });
+
+  it('ni mot de studio, ni compte rendu creux, ni deux fois le même fait', () => {
+    const hollow = /\ble duo\b|a donné sa version|a dit la vérité|a eu lieu|est (atteinte?|lue?)\b/;
+    expect([...facts].filter(([, text]) => hollow.test(text))).toEqual([]);
+    expect(new Set(facts.values()).size).toBe(facts.size);
+  });
+
+  it('les avis du réveil suivent la typographie de l’interface', () => {
+    for (const bed of ['lit-simple', 'lit-double']) {
+      const alarm = gameContent().props[bed]?.bricks.find((b) => b.brick === 'alarm');
+      if (alarm?.brick !== 'alarm') throw new Error(bed);
+      for (const text of Object.values(alarm.says)) expect(text).not.toMatch(/[^\u00a0]:(?!\d)/);
+    }
+  });
+});

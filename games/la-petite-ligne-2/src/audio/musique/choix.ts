@@ -24,6 +24,8 @@ export interface MusicChoice {
   readonly rule: string | null;
   readonly track: string | null;
   readonly pacing: string;
+  /** La règle coupe le silence en cours quand elle prend la main. */
+  readonly entrance: boolean;
   /** Écart de niveau par rôle de tige (dB), somme des couches retenues. */
   readonly stemsDb: Readonly<Record<string, number>>;
   readonly gainDb: number;
@@ -51,6 +53,7 @@ export function whenMatches(when: When, ctx: MusicContext, band: string | null):
   return (
     listed(when.places, ctx.place) &&
     listed(when.zones, ctx.zone) &&
+    (when.outside === undefined || ctx.zone === null || !when.outside.includes(ctx.zone)) &&
     listed(when.bands, band) &&
     listed(when.weathers, ctx.weather) &&
     listed(when.seasons, ctx.season) &&
@@ -69,13 +72,15 @@ export function choose(table: MusicTable, ctx: MusicContext): MusicChoice {
   const rule = table.rules.find((r) => whenMatches(r.when, ctx, band)) ?? null;
   const own = rule === null ? (ctx.own ?? null) : null;
   const night = band !== null && table.placeMusic.nightBands.includes(band);
-  const track = own === null ? (rule?.play ?? null) : night ? own.night : own.day;
+  const wanted = own === null ? (rule?.play ?? null) : night ? own.night : own.day;
+  const track = wanted !== null && wanted in table.tracks ? wanted : null;
   const stemsDb: Record<string, number> = {};
   let gainDb = 0;
   let lowpassHz: number | null = null;
   const used: string[] = [];
   if (track !== null) {
     for (const modifier of table.modifiers) {
+      if (rule?.without?.includes(modifier.id) === true) continue;
       if (!whenMatches(modifier.when, ctx, band)) continue;
       used.push(modifier.id);
       gainDb += modifier.gainDb;
@@ -90,6 +95,7 @@ export function choose(table: MusicTable, ctx: MusicContext): MusicChoice {
     rule: rule?.id ?? null,
     track,
     pacing: rule?.pacing ?? (own === null ? 'steady' : table.placeMusic.pacing),
+    entrance: rule?.entrance === true,
     stemsDb,
     gainDb,
     lowpassHz,

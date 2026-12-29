@@ -16,7 +16,7 @@ export interface FocusPoint {
 
 /** `key`: le temps `camera` d'où vient ce point (un habitant filmé bouge, la clé reste). */
 export interface SceneFocus extends FocusPoint {
-  readonly key: number;
+  readonly key: number | string;
   /**
    * L'habitant filmé: ce qui le cache s'efface. Absent: la scène montre un lieu ou un objet, et le
    * point n'est que le centre de l'image, souvent derrière lui: rien ne s'efface pour ce point.
@@ -44,7 +44,7 @@ export const SCENE_LOOK = {
 } as const;
 
 let suggested: SceneFocus | null = null;
-let refused: number | null = null;
+let refused: number | string | null = null;
 
 export function suggestFocus(point: SceneFocus | null): void {
   suggested = point;

@@ -140,6 +140,8 @@ export class TrackBedLayout {
   }
 }
 
+type Talus = NonNullable<TrackBedSort['talus']>;
+
 /**
  * Pose les lits de voie d'un lieu. `sorts` doivent avoir leurs modèles livrés (`has`); sans
  * sorte disponible, aucun module (la voie garde son sol et ses traverses).
@@ -152,6 +154,11 @@ export function layTrackBeds(
   manifest: DecorManifest = DECOR_MANIFEST,
   /** Emprises des repères posés au lieu (seuls les petits arrêtent le fossé). */
   landmarks: readonly Footprint[] = [],
+  /**
+   * Case où l'on ne marche pas (`wallTest`): un talus ne se dresse que là. Où le plan laisse
+   * marcher, le lit reste au ras du sol: on s'y enfonçait jusqu'au cou. Absent: partout.
+   */
+  isWall: ((cx: number, cy: number) => boolean) | null = null,
 ): TrackBedLayout {
   const usable = settings.sorts.map((sort) =>
     [sort.model, ...(manifest.models[sort.model]?.variants ?? [])].every(
@@ -204,6 +211,18 @@ export function layTrackBeds(
     if (cx < 0 || cy < 0 || cx >= field.width || cy >= field.height) return false;
     return over.has(field.names[field.cells[cy * field.width + cx] ?? 0] ?? '');
   };
+  /** Personne ne marche-t-il là où ce talus se dresserait, de part et d'autre de la voie ? */
+  const standsClear = (track: BedTrack, s: number, talus: Talus): boolean => {
+    if (isWall === null) return true;
+    tangentAt(track, s, settings.smooth, tangent);
+    for (const side of [-1, 1])
+      for (const across of [talus.from + 0.5, talus.crest, talus.crest + 1]) {
+        const x = point.x + tangent.y * across * side;
+        const y = point.y - tangent.x * across * side;
+        if (!isWall(Math.floor(x), Math.floor(y))) return false;
+      }
+    return true;
+  };
   const sample = 0.25;
   tracks.forEach((track, index) => {
     // Tronçons où l'axe de la voie est sur une nature `over`: un passage à niveau les coupe.
@@ -229,14 +248,15 @@ export function layTrackBeds(
         const s1 = s0 + length;
         const mid = (s0 + s1) / 2;
         const toMouth = layout.toMouth(index, mid);
+        pointOn(track, mid, point);
         const sort = settings.sorts.findIndex(
           (candidate, i) =>
             usable[i] === true &&
+            (candidate.talus === undefined || standsClear(track, mid, candidate.talus)) &&
             (candidate.nearTunnel === undefined || toMouth <= candidate.nearTunnel),
         );
         const chosen = settings.sorts[sort];
         if (chosen === undefined) continue;
-        pointOn(track, mid, point);
         modules.push({
           track: index,
           sort,

@@ -20,6 +20,7 @@ import { createSim, type Sim } from '../src/simulation/noyau/pas';
 import { remember } from '../src/simulation/regles/memoire';
 import { contentWith, contextOf, wait } from './aides-l3';
 import { MEMBERS, newSim } from './aides';
+import { quiet } from './aides-scenes';
 
 type Json = Record<string, unknown>;
 const AUBRUNE = 'aubrune';
@@ -42,6 +43,8 @@ const SATURDAY = Array.from({ length: 7 }, (_, i) => i + 1).find(
 /** Aubrune un samedi après l'acte 2, à l'heure dite, joueurs posés sur le quai. */
 function saturday(minutes: number, world?: Content): Sim {
   const sim = newSim(world ?? content);
+  // L'histoire est écartée, l'accueil avec: pendant lui, l'heure attendrait (cahier 4.3).
+  quiet(sim, 300, SATURDAY ?? 6);
   sim.world.common.day = SATURDAY ?? 6;
   sim.world.minutes = minutes;
   remember(contextOf(sim), 'aubrune.acte2.fini', true, 'duo');

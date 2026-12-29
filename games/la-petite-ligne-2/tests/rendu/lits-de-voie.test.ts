@@ -4,6 +4,7 @@
 import { BoxGeometry, BufferGeometry, Color, Float32BufferAttribute } from 'three';
 import { describe, expect, it } from 'vitest';
 import { loadContent } from '../../src/donnees/charger';
+import { wallTest } from '../../src/donnees/seuils';
 import { KIND } from '../../src/rendu/encre/couches';
 import { DECOR_MANIFEST, type DecorManifest } from '../../src/rendu/lieu/decors-manifeste';
 import { layTrackBeds, trackBedGeometry } from '../../src/rendu/lieu/lits-de-voie';
@@ -237,6 +238,20 @@ describe('lits de voie', () => {
       expect(cutting).toBe(layout.toMouth(ligne, (m.s0 + m.s1) / 2) <= near);
     }
     expect(layout.modules.filter((m) => m.model.startsWith('rail-cutting')).length).toBe(near);
+  });
+
+  it('ne dresse aucun talus là où le plan laisse marcher, et le garde contre un mur', () => {
+    const isWall = wallTest(map);
+    const real = layTrackBeds(map, field, all, undefined, undefined, [], isWall);
+    const cutting = (l: typeof real): number =>
+      l.modules.filter((m) => m.model.startsWith('rail-cutting')).length;
+    // La joueuse s'enfonçait à la taille en (365,69; 54,5), au cou en (365,69; 56,5).
+    expect([isWall(365, 54), isWall(365, 56)]).toEqual([false, false]);
+    expect(cutting(real)).toBe(0);
+    expect(real.modules).toHaveLength(layout.modules.length);
+    expect(cutting(layTrackBeds(map, field, all, undefined, undefined, [], all))).toBe(
+      cutting(layout),
+    );
   });
 
   it('raccorde deux modules voisins sans jour, et porte le ballast sous les traverses', () => {

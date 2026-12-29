@@ -10,7 +10,15 @@ import type { Sim } from '../src/simulation/noyau/pas';
 import { storyOf } from '../src/simulation/quetes/faits';
 import { remember } from '../src/simulation/regles/memoire';
 import { contextOf, wait } from './aides-l3';
-import { AUBRUNE, aubruneContent, both, quietAubrune, sceneNow, stepHeld } from './aides-scenes';
+import {
+  alreadyPlayed,
+  AUBRUNE,
+  aubruneContent,
+  both,
+  quietAubrune,
+  sceneNow,
+  stepHeld,
+} from './aides-scenes';
 import { HOOKS } from '../src/simulation/quetes/crochets';
 import { queueScene } from '../src/simulation/scenes/lecteur';
 
@@ -33,6 +41,7 @@ function phase(sim: Sim): string | null {
 function beside(day: number, minutes: number): Sim {
   const after = ['acte3.fini', 'soupe.fini', 'veillee.premiere'];
   const sim = quietAubrune(content, 640, day, after);
+  alreadyPlayed(sim, 'l-appel-du-registre', 'la-lanterne-et-la-cloche');
   both(sim, 'quai');
   wait(sim, 1);
   // Un soir de fête, la rame du matin est repartie sans elle.
@@ -97,6 +106,8 @@ describe('le samedi, elle prend son train (AZ01)', () => {
     let playing = 0;
     const said: unknown[] = [];
     for (let i = 0; i < 20 * 30 && rosalie(sim).presence !== 'away'; i++) {
+      // Pendant une scène, l'heure ne court plus que si un train roule (AR25): on la pousse à la main.
+      if (sceneNow(sim) !== null) sim.world.minutes += 0.016;
       stepHeld(sim, []);
       if (sceneNow(sim) !== null) playing += 1;
       said.push(...sim.events.filter((e) => e.type === 'talk_ended'));
@@ -104,6 +115,25 @@ describe('le samedi, elle prend son train (AZ01)', () => {
     expect(playing).toBeGreaterThan(100);
     expect(rosalie(sim).presence).toBe('away');
     expect(said).toEqual([]);
+  });
+
+  it('une scène, aucun train: l’heure attend, et son congé tombe juste après, une seule fois', () => {
+    const sim = beside(SATURDAY, 874);
+    queueScene(contextOf(sim), 'le-semaphore-manchot', 0, HOOKS);
+    wait(sim, 0.1);
+    const { minutes } = sim.world;
+    for (let i = 0; i < 20 * 30; i++) {
+      stepHeld(sim, []);
+      expect(sceneNow(sim)).not.toBeNull();
+      expect(sim.events.filter((e) => e.type === 'talk_ended')).toEqual([]);
+    }
+    expect(sim.world.minutes).toBe(minutes);
+    expect(rosalie(sim).presence).toBe('here');
+    // La scène finie, elle s'en va: un mot pour chacun des deux, et plus rien ensuite.
+    storyOf(sim.world).scene = null;
+    expect(untilGone(sim, 20).said).toEqual(['train', 'train']);
+    const after = wait(sim, 10);
+    expect(after.filter((e) => e.type === 'talk_ended')).toEqual([]);
   });
 
   it('la rame appelée par l’histoire (la farce) l’attend, puis repart', () => {

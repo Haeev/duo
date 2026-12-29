@@ -218,6 +218,8 @@ export const SceneRunSchema = v.strictObject({
   beat: v.pipe(IntSchema, v.minValue(0)),
   /** Pas où ce temps a commencé. */
   since: TickSchema,
+  /** Pas où un joueur est passé au noir: les minuteries d'ici sont suspendues depuis (`voyage/noir.ts`). */
+  heldAt: v.exactOptional(TickSchema),
   /** Joueur qui tient le rôle `a` (l'autre tient `b`). */
   roleA: PlayerIndexSchema,
   /** Chaque joueur a lu la réplique en cours. */

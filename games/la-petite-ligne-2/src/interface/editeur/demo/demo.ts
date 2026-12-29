@@ -60,6 +60,7 @@ const api: DemoApi = {
 window.editeur = api;
 
 const ui = createInterface({
+  storage: null,
   root,
   view: {
     content,

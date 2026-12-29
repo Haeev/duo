@@ -73,6 +73,7 @@ async function bubble(side: Side): Promise<string> {
 
 async function open(duo: Duo): Promise<void> {
   for (const side of [duo.host, duo.guest]) {
+    await side.untilLit();
     await side.press('KeyB');
     await expect(side.game().locator('.lpl-deco')).toBeVisible();
     // La carte d'accueil, la première fois: Entrée la ferme.

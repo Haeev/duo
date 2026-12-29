@@ -1,5 +1,5 @@
 /**
- * Réglages gardés d'une séance à l'autre, sur la machine du joueur (`localStorage`), et envoi du
+ * Réglages gardés d'une séance à l'autre, sur la machine du joueur (`duo.storage`), et envoi du
  * cran d'aide à l'hôte. Ce qui est lu est validé: une valeur absente ou abîmée reprend le défaut.
  */
 import * as v from 'valibot';
@@ -8,6 +8,7 @@ import { AssistLevelSchema, type AssistLevel } from '../../etat/joueur';
 import type { ReadonlyWorld } from '../../etat/monde';
 import { assistLevelOf } from '../../simulation/aide/index';
 import type { Intent } from '../../simulation/noyau/entrees';
+import { keepValidFields, type FieldSchemas } from '../../plateforme/champs-valides';
 import type { UiSettings } from './lectures';
 
 export interface SettingsMemoryTuning {
@@ -21,37 +22,31 @@ export const SETTINGS_MEMORY: SettingsMemoryTuning = {
   resendMs: 1000,
 };
 
-/** Le peu de stockage dont on a besoin (`localStorage` en jeu, une table en test). */
+/** Le peu de stockage dont on a besoin (`duo.storage` en jeu, une table en test). */
 export interface SettingsStorage {
   getItem(key: string): string | null;
   setItem(key: string, value: string): void;
 }
 
-/** Chaque champ est facultatif (réglage ajouté depuis); un champ abîmé fait reprendre les défauts. */
-const StoredSchema = v.object({
-  volume: v.exactOptional(v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(100))),
-  needsAlways: v.exactOptional(v.boolean()),
-  scale: v.exactOptional(v.picklist(['normal', 'large', 'xlarge'])),
-  reducedMotion: v.exactOptional(v.boolean()),
-  toolbarAlways: v.exactOptional(v.boolean()),
-  shake: v.exactOptional(v.boolean()),
-  assist: v.exactOptional(AssistLevelSchema),
-});
+const FIELDS: FieldSchemas<UiSettings> = {
+  volume: v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(100)),
+  needsAlways: v.boolean(),
+  scale: v.picklist(['normal', 'large', 'xlarge']),
+  reducedMotion: v.boolean(),
+  toolbarAlways: v.boolean(),
+  shake: v.boolean(),
+  assist: AssistLevelSchema,
+};
 
-/** Réglages gardés, champ par champ par-dessus `fallback`. */
+/** Réglages gardés, champ par champ par-dessus `fallback`: un champ abîmé ne coûte que lui-même. */
 export function loadUiSettings(storage: SettingsStorage | null, fallback: UiSettings): UiSettings {
-  let raw: unknown;
   try {
     const text = storage?.getItem(SETTINGS_MEMORY.storageKey) ?? null;
-    raw = text === null ? null : JSON.parse(text);
+    return text === null ? fallback : keepValidFields(FIELDS, JSON.parse(text), fallback);
   } catch {
     // Stockage refusé ou texte abîmé: les défauts.
     return fallback;
   }
-  const parsed = v.safeParse(StoredSchema, raw);
-  if (!parsed.success) return fallback;
-  // Un champ absent (réglage ajouté depuis) garde son défaut.
-  return { ...fallback, ...parsed.output };
 }
 
 export function saveUiSettings(storage: SettingsStorage | null, ui: UiSettings): void {

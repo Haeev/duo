@@ -14,6 +14,7 @@ Les changements de l'application Duo, version par version, écrits pour les deux
 - Si la partie la plus avancée n'arrive pas d'un ordinateur à l'autre, le salon le dit aux deux, propose « Réessayer » et demande confirmation avant de jouer sans elle. L'invité est prévenu de ce choix, et l'hôte peut changer d'avis.
 - Si vos deux ordinateurs ont deux parties différentes à la première rencontre, Duo vous les montre et l'hôte choisit laquelle continue. L'autre est mise de côté, jamais effacée.
 - Si l'un des ordinateurs a été remplacé, le salon dit où se trouve votre ancienne partie et qui doit héberger pour la continuer, avant que vous n'en commenciez une autre.
+- Si Duo ne reconnaît pas l'ordinateur d'en face (réinstallé, ou un autre), il vous montre le même code sur les deux écrans: rien ne passe entre eux avant que vous ayez dit tous les deux que c'est bien lui.
 - Dans le salon, « Reprendre une autre sauvegarde »: les précédentes et les parties mises de côté, même anciennes, avec leur date et leur avancement. Duo demande confirmation avant d'en reprendre une.
 - Dans le salon, « Toutes vos séances réunies »: vos séances, votre temps de jeu ensemble et le total de ce que vous avez fait. « Voir les séances » ouvre tout l'historique, le même sur les deux ordinateurs.
 - Les jeux peuvent garder tes réglages (volume, qualité graphique) d'une séance à l'autre.
@@ -35,6 +36,7 @@ Les changements de l'application Duo, version par version, écrits pour les deux
 - Si l'ordinateur de l'hôte s'éteint d'un coup, vous lisez tous les deux de quelle sauvegarde vous repartirez.
 - Si tes réglages d'un jeu ne peuvent pas être lus au lancement, Duo te le dit et les garde pour la prochaine partie.
 - Un disque qui ne répond plus ne fige plus le chargement: Duo revient au salon et dit pourquoi.
+- Près de « C'est parti », le salon dit quelle partie va se lancer.
 - L'invitation dit quelle partie t'attend, et « C'est parti » ne vaut que pour la partie affichée: si elle change, chacun le redit.
 - Une sauvegarde abîmée ne fait plus repartir de zéro sans explication: Duo reprend la sauvegarde précédente ou celle de l'autre ordinateur.
 

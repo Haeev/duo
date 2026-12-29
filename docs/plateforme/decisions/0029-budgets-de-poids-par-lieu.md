@@ -89,7 +89,7 @@ Démarrage après le changement, lieu fermé: `fichiers` 1 760 181 octets (79 81
 1. `pnpm nouveau lieu <lieu>`, puis `pnpm lieu <lieu> --creer`: son dossier et son plan.
 2. Copier `donnees-src/_gabarits/lot.jsonc` en `donnees-src/lieux/<lieu>/lot.json`, sans les commentaires.
 3. `series`: les séries de meubles qui ne servent qu'à lui (champ `series` des fiches de `commun/meubles/`).
-4. `portraits`: les habitants qu'on ne rencontre que là.
+4. `portraits`: les habitants qu'on ne rencontre que là. `ressources` (facultatif): ce qui ne se récolte que là (`commun/ressources/`).
 5. Monter le lieu dans `donnees/lieux/<lieu>/`, puis `pnpm build`: les lots `fiches-<lieu>` et `portraits-<lieu>` apparaissent.
 6. Au-delà de 256 Ko, la fabrication refuse un lot sans budget: ajouter sa ligne à `CODE_BUDGET` (`vite.config.ts`), relevé plus 15 %, en le disant.
 7. Ajouter l'entrée du lieu dans `PLACES` (`tests/poids-paquet.test.ts`): `fiches`, et ce qu'il a de `sons`, `décors` et `portraits`. Un lieu à lots sans entrée fait échouer le test.
@@ -129,6 +129,6 @@ Le son de la musique jouée reste au démarrage: le sortir ne gagnerait que 7 47
 
 ## Amendement du 2026-12-29: un lieu à lots ne reçoit que ce que le jeu lit
 
-`pnpm lieu <lieu>` retire du plan et de la carte livrés d'un lieu à lots ce que le jeu ne lit pas, avec la règle qui servait déjà à la fabrication (`outils/notes-de-production.ts`): du plan reste la carte du carnet, de la carte et des pièces tout sauf les « pourquoi ». Les textes entiers vont dans `.atelier/lieux/<lieu>/`, hors du jeu et de git; l'Atelier et `pnpm pourquoi` les lisent là, et refusent une copie dont l'empreinte ne va pas avec ses sources (le plan, ce que la chaîne lit des fiches de meubles, des ensembles et des décors, et la chaîne elle-même). `pnpm lieu <lieu> --verifier` compare les deux dossiers.
+`pnpm lieu <lieu>` retire du plan et de la carte livrés d'un lieu à lots ce que le jeu ne lit pas, avec la règle qui servait déjà à la fabrication (`outils/notes-de-production.ts`): du plan reste la carte du carnet, de la carte et des pièces tout sauf les « pourquoi ». Les textes entiers vont dans `.atelier/lieux/<lieu>/`, hors du jeu et de git; l'Atelier et `pnpm pourquoi` les lisent là, et refusent une copie dont l'empreinte ne va pas avec ses sources (le plan, les bâtiments du lieu, les ensembles, ce que la chaîne lit des meubles et des décors cités, et la chaîne elle-même, constantes du jeu comprises). Une copie périmée mais intacte s'ouvre dans l'Atelier, avec un avis, pour corriger ce qui empêche de refabriquer. `pnpm lieu <lieu> --verifier` compare les deux dossiers.
 
 Relevé, Hautefonte montée en entier: fiches 1 037 472 octets avant, 470 993 après, 204 fichiers dans les deux cas. Le lot fabriqué `fiches-hautefonte` est identique à l'octet près (335 365): le joueur ne reçoit rien de moins. Aucun budget ne change; le nombre de fichiers dépasse toujours les 160 prévus.

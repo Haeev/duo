@@ -56,7 +56,7 @@
     "b0": {
       "kind": "line",
       "speaker": "boulanger",
-      "text": "Du pain à six heures et demie ! Avant, c'est de la pâte. Après, c'est un souvenir.",
+      "text": "Du pain à six heures et demie ! Avant, c'est de la pâte. Après, il n'y en a plus.",
       "emote": "joy",
       "next": "t0"
     },

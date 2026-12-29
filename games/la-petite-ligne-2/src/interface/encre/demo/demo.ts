@@ -167,6 +167,7 @@ if (screen === 'planche') {
         : null;
 
   const ui = createInterface({
+    storage: null,
     root,
     view: {
       content,

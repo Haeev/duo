@@ -56,6 +56,8 @@ export interface LinkCallbacks {
   /** La connexion manque ou se tait: le gestionnaire décide s'il faut rappeler. */
   onConnectionTrouble(kind: 'closed' | 'silent'): void;
   onBye(reason: ByeReason): void;
+  /** Première trame reçue: l'autre a donc installé la liaison, lui aussi. */
+  onHeard?(): void;
   /** Le tampon de réémission a débordé: la reprise devient impossible. */
   onOverflow(): void;
   onActivityChange(): void;
@@ -128,6 +130,7 @@ export class Link {
   private pingId = 0;
   private samples: ClockSample[] = [];
   private closedValue = false;
+  private heard = false;
   private stopHeartbeat: CancelTimer = () => undefined;
   private readonly stopSilenceCheck: CancelTimer;
   private invalidAt: number[] = [];
@@ -441,6 +444,10 @@ export class Link {
   }
 
   private handleFrame(frame: Frame): void {
+    if (!this.heard) {
+      this.heard = true;
+      this.callbacks.onHeard?.();
+    }
     const now = this.clock.now();
     this.lastReceivedAt = now;
     if (this.healthValue !== 'connected' && this.connection !== null) {

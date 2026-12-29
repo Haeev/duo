@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "gravats-du-chantier",
+  "name": "Gravats",
+  "model": "dig-spot",
+  "pourquoi": "Au pied d'une palissade, ce que le chantier a trouvé sous la rue et rejeté.",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": false,
+  "placeable": false,
+  "series": "metropole",
+  "bricks": [
+    {
+      "brick": "harvest",
+      "resource": "fouille-gravats-du-chantier"
+    }
+  ],
+  "placement": {
+    "family": "nature"
+  }
+}
