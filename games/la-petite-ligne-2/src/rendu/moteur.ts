@@ -1580,6 +1580,14 @@ class Engine implements GameRenderer {
     return place !== undefined && place !== (this.place?.description.id ?? null);
   }
 
+  /**
+   * Plus rien n'attend: un lieu à tramway n'est prêt qu'une fois ses rames posées. Sinon, une partie
+   * reprise à bord s'ouvrirait sur la rue avant de passer au voyage.
+   */
+  private warm(): boolean {
+    return (this.ink?.warm() ?? true) && !this.tramsLoading;
+  }
+
   lit(): boolean {
     return !this.cut.running && !this.veiled();
   }
@@ -1590,7 +1598,7 @@ class Engine implements GameRenderer {
     const view = this.options.view;
     // L'état à dessiner (chez l'invité: les autres interpolés, soi-même prédit), pas l'état logique.
     const world = view.frame(alpha);
-    this.fade = this.fadeExposure(dt) * this.cut.step(dt, this.ink?.warm() ?? true);
+    this.fade = this.fadeExposure(dt) * this.cut.step(dt, this.warm());
     this.renderer.toneMappingExposure = RENDER_SETTINGS.renderer.exposure * this.fade;
     const placeId = world?.common.place ?? null;
     this.retryTrams(dt, placeId);
@@ -2173,8 +2181,7 @@ class Engine implements GameRenderer {
       height: this.bufferHeight,
       shadows: this.renderer.shadowMap.enabled,
       frameMs: this.frameMs,
-      // Un lieu à tramway n'est prêt qu'une fois ses rames posées.
-      warm: (this.ink?.warm() ?? true) && !this.tramsLoading,
+      warm: this.warm(),
       fade: this.fade,
       tiles: this.tiled?.stats() ?? null,
       trains: this.trains?.stats ?? null,

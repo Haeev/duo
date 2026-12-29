@@ -144,6 +144,8 @@ describe('étape « visa-brasserie »', () => {
         ?.steps.map((s) => s.id);
     expect(ids()).toEqual(['escalier', 'visas-restants']);
     // Corbière reçoit les joueurs: l'étape passe, sa scène se joue, il ne reste que les visas.
+    // On passe par le palier pour aller chez lui: « Onze portes » y a été vue.
+    remember(contextOf(sim), 'scenes.hautefonte.onze-portes', sim.world.common.day, 'duo');
     remember(contextOf(sim), `${FACT}.corbiere-visite`, 'fait', 'duo');
     read(sim, () => recall(sim.world, 'scenes.hautefonte.le-the-de-corbiere') !== undefined);
     expect(passed(sim.world)).toContain('escalier');

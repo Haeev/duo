@@ -83,6 +83,9 @@ function suspend(sim: SimContext, run: SceneRun): boolean {
   if (paused.length >= SCENE_WAITING.max) return false;
   // Un geste en cours repart de zéro: ses pas de début ne valent plus rien au retour.
   delete run.gestures;
+  // De même la moitié d'un geste ensemble: seule, elle ne vaut rien, et l'avis viserait l'autre.
+  const beat = sceneDef(sim, run)?.beats[run.beat];
+  if (beat?.do === 'await' && beat.together !== undefined) run.parts = [false, false];
   run.camera = null;
   story.paused = [...paused, run];
   story.scene = null;

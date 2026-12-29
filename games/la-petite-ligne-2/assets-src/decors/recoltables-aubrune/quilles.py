@@ -135,18 +135,22 @@ def _boule(s, ctx, pans=12, segments=8):
     s.tube([anneau(k) for k in range(moitie, segments + 1)], pans, "bois", clair, tremble=0.0)
 
 
+def boite_a_fente(s, ctx, x=0.0):
+    """Une boîte de 0,15 x 0,2 m, 0,17 m de haut, centrée en `x`: fente dans le couvercle, deux
+    cerclages, cadenas devant. Celle du jeu de quilles, et le tronc seul des repères communs."""
+    fer = ctx.un("fer")
+    boite(s, x - 0.075, x + 0.075, 0.0, 0.17, -0.1, 0.1, "bois", ctx.un("bois_meuble"), tremble=0.0, dessus=ctx.un("bois_clair", 1))
+    for x0, x1 in ((x - 0.055, x - 0.04), (x + 0.04, x + 0.055)):
+        boite(s, x0, x1, 0.0, 0.1715, -0.1015, 0.1015, "metal", fer, tremble=0.0, dessus=fer)
+    _plaque_y(s, x - 0.03, x + 0.03, -0.007, 0.007, 0.1722, "metal", ctx.un("noir"))
+    s.morceau([(x - 0.012, 0.075, 0.1006), (x + 0.012, 0.075, 0.1006), (x + 0.012, 0.045, 0.1006), (x - 0.012, 0.045, 0.1006)], [(0, 1, 2, 3)], "metal", ctx.un("laiton"), coeur=(x, 0.06, 0.0))
+
+
 def _tronc(s, ctx):
     """Tronc à fente et plateau à trois boules (0,45 x 0,3 m): la boîte à l'ouest, le plateau à
     l'est, les trois boules en triangle dans le plateau."""
-    bois = ctx.un("bois_meuble")
     sombre = ctx.un("bois_sombre")
-    fer = ctx.un("fer")
-    # Boîte: 0,15 x 0,2 m, 0,17 m de haut, fente dans le couvercle, deux cerclages, cadenas devant.
-    boite(s, -0.225, -0.075, 0.0, 0.17, -0.1, 0.1, "bois", bois, tremble=0.0, dessus=ctx.un("bois_clair", 1))
-    for x0, x1 in ((-0.205, -0.19), (-0.11, -0.095)):
-        boite(s, x0, x1, 0.0, 0.1715, -0.1015, 0.1015, "metal", fer, tremble=0.0, dessus=fer)
-    _plaque_y(s, -0.18, -0.12, -0.007, 0.007, 0.1722, "metal", ctx.un("noir"))
-    s.morceau([(-0.15 - 0.012, 0.075, 0.1006), (-0.15 + 0.012, 0.075, 0.1006), (-0.15 + 0.012, 0.045, 0.1006), (-0.15 - 0.012, 0.045, 0.1006)], [(0, 1, 2, 3)], "metal", ctx.un("laiton"), coeur=(-0.15, 0.06, 0.0))
+    boite_a_fente(s, ctx, -0.15)
     # Plateau 0,29 x 0,3 m à rebord bas, les boules par-dessus.
     boite(s, -0.065, 0.225, 0.0, 0.02, -0.15, 0.15, "bois", sombre, tremble=0.0, dessus=ton(sombre, 1.12))
     for x0, x1, z0, z1 in ((-0.065, 0.225, -0.15, -0.14), (-0.065, 0.225, 0.14, 0.15), (-0.065, -0.055, -0.14, 0.14), (0.215, 0.225, -0.14, 0.14)):

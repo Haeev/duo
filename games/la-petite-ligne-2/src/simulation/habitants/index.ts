@@ -37,7 +37,7 @@ import { currentEntry, goalOf, type Goal } from './planning';
 import { attend, giveGift, showEmote, turnToward } from './presence';
 import { goInside, indoorsOf, stepOut } from './rentrer';
 import { VILLAGERS } from './reglages';
-import { sceneHold } from '../scenes/distribution';
+import { markToRejoin, sceneHold } from '../scenes/distribution';
 import { SCENE_STAGING } from '../scenes/reglages';
 import { arrivalFrame } from '../voyage/arrivee';
 import { inTrainWay, segmentAcrossStoppedTrain, trainsPresent } from '../monde/trains';
@@ -641,6 +641,54 @@ function backToPost(
   sim.touch('place');
 }
 
+/**
+ * Sa scène reprend et l'attend: il revient à la place qu'il y tenait. Parti loin, il ne ferait que
+ * parler de loin: hors de la vue des joueurs, il est repris juste au bord du cadre, sur son chemin.
+ */
+function rejoin(
+  sim: SimContext,
+  content: PlaceContent,
+  place: PlaceState,
+  id: string,
+  life: VillagerLife,
+  villager: VillagerState,
+  state: VillagerLifeState,
+  rt: Runtime,
+  mark: { readonly x: number; readonly y: number },
+): void {
+  if (rt.goal?.x === mark.x && rt.goal.y === mark.y && rt.route !== null) return;
+  const { body } = villager;
+  const hidden = state.presence === 'inside' || playerGap(sim, body.x, body.y) > REJOIN_SIGHT;
+  stepOut(content, life, villager, state);
+  leaveSeat(sim, state);
+  // Son planning le reprendra à la fin de la scène, d'où qu'il soit.
+  state.entry = -1;
+  rt.goal = { x: mark.x, y: mark.y, facing: null, seat: null };
+  backToPost(sim, content, place, id, state, rt, body);
+  if (rt.route === null || !hidden) return;
+  // Du bout du chemin vers son début, le dernier endroit que personne ne voit.
+  const { points } = rt.route;
+  for (let i = points.length - 1; i >= 0; i--) {
+    const to = points[i];
+    const from = points[i - 1] ?? body;
+    if (to === undefined) continue;
+    const length = to.jump === true ? 0 : Math.hypot(to.x - from.x, to.y - from.y);
+    for (let left = 0; left <= length; left += 1) {
+      const t = length === 0 ? 0 : left / length;
+      const x = to.x + (from.x - to.x) * t;
+      const y = to.y + (from.y - to.y) * t;
+      if (playerGap(sim, x, y) <= REJOIN_SIGHT) continue;
+      body.x = x;
+      body.y = y;
+      rt.next = i;
+      return;
+    }
+  }
+}
+
+/** Au bord du cadre, avec de la marge (m): plus loin, personne ne voit un habitant reparaître. */
+const REJOIN_SIGHT = SCENE_STAGING.sight * 1.5;
+
 /** Distance (m) au joueur le plus proche. */
 function playerGap(sim: SimContext, x: number, y: number): number {
   return Math.min(...sim.world.players.map((p) => Math.hypot(p.body.x - x, p.body.y - y)));
@@ -713,21 +761,24 @@ function liveOne(
   const plan =
     snap || (tick + index) % VILLAGERS.planEveryTicks < (near ? 1 : VILLAGERS.farEveryTicks);
   // Une scène le retient: son planning attend la fin; menée par elle, sa marche d'avant s'oublie.
-  const onStage = state.presence === 'here' || state.presence === 'arriving';
+  const onStage =
+    state.presence === 'here' || state.presence === 'arriving' || state.presence === 'inside';
   // Partie rouverte en pleine scène: qui elle avait mené à sa place y reste.
   const cast = onStage ? sceneHold(sim, def.id) : 'free';
   const called = snap && cast !== 'placed' ? 'free' : cast;
   // Attendu mais encore loin (la scène part à la minute où son planning l'y envoie): qu'il vienne.
   const hold =
     called === 'cast' && playerGap(sim, body.x, body.y) > SCENE_STAGING.sight ? 'free' : called;
-  if (hold === 'placed') {
+  const mark = snap ? null : markToRejoin(sim, def.id, called);
+  if (mark !== null) rejoin(sim, content, place, def.id, life, villager, state, rt, mark);
+  else if (hold === 'placed' && state.presence !== 'inside') {
     rt.route = null;
     state.presence = 'here';
   }
   if (plan) {
     const hidden = state.presence === 'away' && life.leaves !== null;
     const follows = updatePresence(sim, content, place, def, life, villager, state, rt, snap);
-    if (follows && hold === 'free') {
+    if (follows && hold === 'free' && mark === null) {
       const entry = currentEntry(sim, life);
       const home = state.presence === 'inside' ? indoorsOf(life, state.entry) : null;
       if (entry !== state.entry && home !== null && indoorsOf(life, entry) === home) {
