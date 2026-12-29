@@ -8,3 +8,4 @@
 - `jv01-pendule-de-la-halte-avant-apres-reparation.webp`: la pendule de la halte à 10 h 04, vue par la caméra du jeu au moment où la scène la montre. À gauche, avant la réparation, elle tient 5 h 12; à droite, après, elle est à l'heure. `horloges-15h20.webp` montrait l'erreur (la halte à l'heure dès le jour 1), gardée pour mémoire.
 - `jt01-chantier-et-piliers.webp`: derrière la palissade, la terre battue du chantier (17 h 30, 13 h); la grille vers (5 ; 319) sans pilier en double.
 - `ar11-objet-montre-avant-apres.webp`: la maison en ruine et le sémaphore manchot, au moment où leur scène les montre, 11 h 43. Avant à gauche: effacés; après à droite: entiers.
+- `lisere-de-visee-avant-apres.webp`: objet visé, avant en haut (les lattes minces du banc se remplissaient de blanc), après en bas (le liseré entoure). Le plateau clair de la table est la brillance de visée, voulue.

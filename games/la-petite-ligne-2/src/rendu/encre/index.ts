@@ -475,9 +475,9 @@ export class InkKit {
     };
   }
 
-  /** Aplat sans lumière (liseré de la cible), poussé le long des normales. */
-  flatMaterial(color: string, push: number, side: Material['side']): ShaderMaterial {
-    return createFlatMaterial(color, push, side, this.uniforms);
+  /** Aplat sans lumière (liseré), poussé le long des normales, et reculé derrière son objet. */
+  flatMaterial(color: string, push: number, side: Material['side'], behind = 0): ShaderMaterial {
+    return createFlatMaterial(color, push, side, this.uniforms, behind);
   }
 
   /** Carte du sol du lieu courant (`null`: sol de repli des lieux sans terrain). */

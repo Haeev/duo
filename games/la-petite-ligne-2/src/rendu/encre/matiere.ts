@@ -2137,6 +2137,7 @@ const FLAT_VERTEX = /* glsl */ `
 #include <skinning_pars_vertex>
 #include <batching_pars_vertex>
 uniform float uPush;
+uniform float uBehind;
 void main() {
   vec3 transformed = position + normalize(normal) * uPush;
   #include <skinbase_vertex>
@@ -2150,7 +2151,9 @@ void main() {
     #include <batching_vertex>
     model = modelMatrix * batchingMatrix;
   #endif
-  gl_Position = projectionMatrix * viewMatrix * model * vec4(transformed, 1.0);
+  vec4 seen = viewMatrix * model * vec4(transformed, 1.0);
+  seen.z -= uBehind;
+  gl_Position = projectionMatrix * seen;
 }
 `;
 
@@ -2398,12 +2401,16 @@ export function createBackdropMaterial(uniforms: InkUniforms): ShaderMaterial {
   });
 }
 
-/** Aplat d'une couleur d'écran, poussé de `push` mètres le long des normales (liseré). */
+/**
+ * Aplat d'une couleur d'écran, poussé de `push` mètres le long des normales (liseré), et reculé de
+ * `behind` mètres dans la profondeur, sans bouger à l'écran: il ne passe jamais devant son objet.
+ */
 export function createFlatMaterial(
   color: string,
   push: number,
   side: ShaderMaterialParameters['side'],
   shared: Pick<InkUniforms, 'uAuxDepth'>,
+  behind = 0,
 ): ShaderMaterial {
   const value = Number.parseInt(color.slice(1), 16);
   return new ShaderMaterial({
@@ -2416,6 +2423,7 @@ export function createFlatMaterial(
         ),
       },
       uPush: { value: push },
+      uBehind: { value: behind },
       uAuxDepth: shared.uAuxDepth,
     },
     glslVersion: GLSL3,
