@@ -109,7 +109,7 @@ export interface LateSpec<T, S> {
   /** Au-delà de cet âge (ms), un événement gardé ne vaut plus d'être rejoué. Absent: sans limite. */
   readonly staleMs?: number;
   /** Sans cet écran le joueur est pris au dépourvu, même s'il n'a rien demandé: l'échec se dit. */
-  readonly loud?: boolean;
+  readonly loud?: () => boolean;
 }
 
 /** Un écran, là ou pas encore. */
@@ -193,7 +193,7 @@ export function createLateGroup<T>(options: LateGroupOptions<T>): LateGroup<T> {
       const has = (kind: Kept<S>['kind']): boolean => kept.some((k) => k.kind === kind);
       const isWaiting = (): boolean => has('open');
       /** Son absence se dit: le joueur l'a demandé, ou se trouve pris sans lui. */
-      const isTold = (): boolean => isWaiting() || (spec.loud === true && has('need'));
+      const isTold = (): boolean => isWaiting() || (spec.loud?.() === true && has('need'));
 
       const there = lot.get();
       // Partie suivante de la même séance: le lot est là, l'écran se crée comme les autres.

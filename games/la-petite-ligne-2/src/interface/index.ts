@@ -37,7 +37,7 @@ import { CHARACTER_SETTINGS } from '../rendu/personnages/reglages';
 import { createChapterEnd } from './histoire/fin-chapitre';
 import { createSceneOverlay } from './histoire/scene';
 import { createSceneLine } from './histoire/replique';
-import { el, show } from './dom';
+import { el, setText, show } from './dom';
 import { createHud, type ProjectToScreen } from './hud';
 import { createVehicleGauge } from './vehicule';
 import { createKeyReader, type KeysOf } from './touches';
@@ -335,9 +335,10 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       hud.notice(now, 'info', fill(TEXTS.notices.screen[kind], { quoi: name }));
     },
   });
+  const giveUpText = el('span');
   const awaitedSign = el('div', { class: 'lpl-attente', role: 'status' }, [
     el('b', { text: TEXTS.notices.screen.waiting }),
-    el('span', { text: fill(TEXTS.notices.screen.giveUp, { touche: pad.label('back') }) }),
+    giveUpText,
   ]);
   awaitedSign.hidden = true;
   layer.append(awaitedSign);
@@ -1053,7 +1054,8 @@ export function createInterface(options: InterfaceOptions): GameInterface {
             ? {}
             : { projectToScreen: options.projectToScreen }),
           onCue: (cue: string) => options.onCue?.(cue),
-          blocked: () => covered() || fresh(),
+          blocked: covered,
+          fresh,
         }),
       {
         name: TEXTS.notices.screen.names.skittles,
@@ -1066,11 +1068,14 @@ export function createInterface(options: InterfaceOptions): GameInterface {
         say: (news) => {
           const says = TEXTS.notices.screen.skittles;
           const text =
-            news.kind !== 'over'
-              ? says[news.kind]
-              : news.share > 0
+            news.kind === 'over'
+              ? news.share > 0
                 ? fill(says.won, { montant: formatEuros(news.share) })
-                : says.over;
+                : says.over
+              : fill(says[news.kind], {
+                  nom: 'mate' in news ? nameOf(news.mate) : '',
+                  touche: pad.label('act'),
+                });
           hud.notice(now, 'info', text);
         },
       },
@@ -1282,6 +1287,13 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       const waitedMs = late.awaited();
       const awaited = waitedMs !== null;
       show(awaitedSign, waitedMs !== null && waitedMs >= UI_TUNING.awaitedSignMs);
+      const { giveUp, giveUpStaked } = TEXTS.notices.screen;
+      setText(
+        giveUpText,
+        fill(skittles?.giveUpCosts() === true ? giveUpStaked : giveUp, {
+          touche: pad.label('back'),
+        }),
+      );
       const shopOpen =
         !awaited &&
         (shop.isOpen() ||
@@ -1351,6 +1363,8 @@ export function createInterface(options: InterfaceOptions): GameInterface {
     capturing() {
       return (
         editor.isOpen() ||
+        // Un écran attendu, visible ou non, garde le joueur en place: Retour ou Échap le libère.
+        late.awaited() !== null ||
         dialogue.isOpen() ||
         notebook.isOpen() ||
         shop.isOpen() ||
@@ -1374,6 +1388,8 @@ export function createInterface(options: InterfaceOptions): GameInterface {
     },
     escape() {
       if (gameMenu === null) return false;
+      // L'attente de sa partie de quilles: Échap y renonce, comme Retour.
+      if (!closableOpen() && !gameMenu.isOpen() && skittles?.giveUp() === true) return true;
       handleEscape({
         screenOpen: closableOpen,
         closeScreen,
