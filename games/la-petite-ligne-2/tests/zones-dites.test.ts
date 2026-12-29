@@ -5,6 +5,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { AGENDA_UI, createAgendaHud } from '../src/interface/annonce';
 import { createDialogue } from '../src/interface/dialogue';
 import { azertyLabel } from '../src/interface/index';
+import { noticeTime } from '../src/interface/temps-avis';
 import { createVeil } from '../src/interface/voile';
 import type { TalkView } from '../src/simulation/dialogues/conversation';
 import { installDom, type FakeElement } from './aides-dom';
@@ -51,6 +52,69 @@ it('l’annonce d’une fête se dit une fois, par une zone toujours présente',
   expect(said).toEqual(['', 'Demain : Nuit des lumignons, sur le parvis, à partir de 10 h.', '']);
   hud.dispose();
   expect(root.querySelector('.annonce-dite')).toBeNull();
+});
+
+it('l’annonce d’une fête ne compte que le temps où elle se voit, et passe après l’avis et le rappel (DE01, DE06, DF01, DF02)', () => {
+  const content = aubruneContent();
+  const page = installDom();
+  const root = document.createElement('div') as unknown as FakeElement;
+  page.body.append(root);
+  const { world } = afterStory(content, []);
+  world.common.outlook = { weather: 'clear', events: ['nuit-des-lumignons'] };
+  world.minutes = AGENDA_UI.eveFrom;
+  const add = (className: string): FakeElement => {
+    const node = document.createElement('div') as unknown as FakeElement;
+    node.className = className;
+    node.hidden = true;
+    root.append(node);
+    return node;
+  };
+  const [notice, talk] = [add('notice'), add('dialogue')];
+  const hud = createAgendaHud(root as unknown as HTMLElement, content);
+  let now = 0;
+  /** Temps (ms) où elle est à l'écran. */
+  const run = (ms: number): number => {
+    let shown = 0;
+    for (const end = now + ms; now < end; now += 100) {
+      hud.frame(now, world, false, false, 0);
+      if (root.querySelector('.annonce')?.hidden === false) shown += 100;
+    }
+    return shown;
+  };
+  const zone = (): string => root.querySelector('.annonce-dite')?.textContent ?? '?';
+  // Rien ne la montre d'abord: l'avis, puis le rappel de décision.
+  notice.hidden = false;
+  expect(run(20_000)).toBe(0);
+  notice.hidden = true;
+  noticeTime.banner = true;
+  expect(run(20_000)).toBe(0);
+  expect(zone()).toBe('');
+  noticeTime.banner = false;
+  expect(run(2000)).toBe(2000);
+  expect(zone()).toContain('Nuit des lumignons');
+  // Mode déco, scène, conversation: cachée, elle attend.
+  const covers: ((on: boolean) => void)[] = [
+    (on) => void root.classList.toggle('lpl-ui--deco', on),
+    (on) => void root.classList.toggle('lpl-ui--scene', on),
+    (on) => void (talk.hidden = !on),
+  ];
+  for (const cover of covers) {
+    cover(true);
+    expect(run(20_000)).toBe(0);
+    cover(false);
+  }
+  // Fenêtre en arrière-plan, ou avis qui passe: elle reste, son temps s'arrête.
+  Object.assign(document, { focused: false });
+  run(20_000);
+  Object.assign(document, { focused: true });
+  notice.hidden = false;
+  expect(run(20_000)).toBe(20_000);
+  notice.hidden = true;
+  const rest = run(30_000);
+  expect(rest).toBeGreaterThanOrEqual(AGENDA_UI.showMs - 3000);
+  expect(rest).toBeLessThanOrEqual(AGENDA_UI.showMs);
+  expect(zone()).toBe('');
+  hud.dispose();
 });
 
 it('ce qui cache l’interface épargne les zones d’annonce: image au noir, mode déco (DC01, DC07)', () => {

@@ -5,6 +5,8 @@
 import type { ExchangeRefusal } from '../simulation/dialogues/echanges';
 export const TEXTS = {
   clock: {
+    /** Pour un lecteur d'écran, quand l'argent change. */
+    purse: '{gain}. Bourse\u00a0: {montant}',
     day: 'Jour {n}',
     sleep: 'Tu peux dormir',
     label: 'Jour {n}, {heure}. Bourse : {montant}.',
@@ -290,6 +292,12 @@ export const TEXTS = {
       split:
         'Toi : « {mien} ». {nom} : « {sien} ». Parlez-en, puis redites le même choix à {habitant}. Vous pouvez encore changer d’avis.',
       nobody: 'l’habitant concerné',
+      /** Le rappel lu, replié: le titre de la suite, puis ce qu'il reste à faire. */
+      short: {
+        theirs: 'À toi\u00a0: {habitant}',
+        mine: 'À {nom}\u00a0: {habitant}',
+        split: 'À vous deux\u00a0: {habitant}',
+      },
     },
     /** Récompense qui n'est pas un objet (`reward_given`), par nature. */
     reward: {

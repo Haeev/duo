@@ -527,6 +527,25 @@
   pointer-events: none;
   animation: fondu var(--d-slow) var(--ease) both;
 }
+/* Lu, le rappel tient sur une ligne: s'il manque de place, le titre se coupe, jamais l'action. */
+.lpl-ui .decision-rappel--repli > .decision-rappel__entier,
+.lpl-ui .decision-rappel:not(.decision-rappel--repli) > .decision-rappel__court {
+  display: none;
+}
+.lpl-ui .decision-rappel__court {
+  display: flex;
+  gap: 0.5rem;
+  min-width: 0;
+  white-space: nowrap;
+}
+.lpl-ui .decision-rappel__suite {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--rappel-accent);
+}
+.lpl-ui .decision-rappel__action {
+  flex: none;
+}
 /*
  * Fenêtre étroite (`haut-de-lecran.ts`): à gauche, sous l'horloge et la jauge d'endurance, à une place
  * fixe, loin de l'avis, des fêtes, du titre des scènes et du personnage au centre.

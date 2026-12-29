@@ -13,6 +13,10 @@ import { eventsOn } from '../simulation/monde/agenda';
 import type { PlayerIndex } from '../donnees/schemas/communs';
 import { tram } from '../simulation/tramway/porte';
 import { el, setText, show } from './dom';
+import { isSeen } from './avis-visible';
+import { noticeUp, screenTaken, talkUp } from './haut-de-lecran';
+import { UI_TUNING } from './reglages';
+import { noticeTime } from './temps-avis';
 import { createSpokenZone } from './zone-dite';
 import { fill } from './textes';
 import './annonce.css';
@@ -223,9 +227,14 @@ export function createAgendaHud(root: HTMLElement, content: Content): AgendaHud 
   const glance = el('div', { class: 'annonce-coup-d-oeil' });
   glance.hidden = true;
   const said = createSpokenZone('annonce-dite');
-  root.append(card, said.node, glance);
+  const glanceSaid = createSpokenZone('agenda-dit');
+  root.append(card, said.node, glance, glanceSaid.node);
   const shown = new Set<string>();
-  let current: { line: AgendaLine; until: number } | null = null;
+  /** `left`: temps (ms) qu'il lui reste à se lire, compté seulement quand elle se voit. */
+  let current: { line: AgendaLine; left: number } | null = null;
+  let lastNow: number | null = null;
+  let seenAt = -Infinity;
+  let seen = false;
   let glanceDrawn = '';
   let readAt = -Infinity;
   let lines: AgendaLine[] = [];
@@ -233,27 +242,44 @@ export function createAgendaHud(root: HTMLElement, content: Content): AgendaHud 
 
   return {
     frame(now, world, menu, glancing, me) {
+      const elapsed = Math.max(0, now - (lastNow ?? now));
+      lastNow = now;
+      const covered = menu || screenTaken(root) || talkUp(root);
+      // L'avis d'étape, puis le rappel de décision, puis la fête: chacun son temps de lecture.
+      const busy = noticeUp(root) || noticeTime.banner;
       if (now - readAt >= AGENDA_UI.readMs || now < readAt) {
         readAt = now;
         lines = agendaLines(content, world);
       }
-      if (current === null && !menu) {
+      if (current === null && !covered && !busy) {
         const due = lines.find(
           (l) => !shown.has(keyOf(l)) && agendaNoticeDue(l, world.minutes, dawn),
         );
         if (due !== undefined) {
           shown.add(keyOf(due));
-          current = { line: due, until: now + AGENDA_UI.showMs };
+          current = { line: due, left: AGENDA_UI.showMs };
           setText(lead, `${due.lead}${NBSP}:`);
           setText(name, due.name);
           setText(detail, due.detail);
           card.classList.toggle('annonce--jour', due.when !== 'tomorrow');
         }
       }
-      if (current !== null && now >= current.until) current = null;
-      show(card, current !== null && !menu);
-      if (current === null) said.say('');
-      else if (!menu) said.say(current.line.sentence);
+      show(card, current !== null && !covered);
+      if (current !== null && !covered) {
+        if (now >= seenAt + UI_TUNING.noticeSeenMs) {
+          seenAt = now;
+          seen = isSeen(card, root);
+        }
+        if (seen) {
+          said.say(current.line.sentence);
+          if (!busy) current.left -= elapsed;
+        }
+        if (current.left <= 0) {
+          current = null;
+          said.say('');
+          show(card, false);
+        }
+      }
 
       const top =
         glancing && !menu
@@ -265,11 +291,16 @@ export function createAgendaHud(root: HTMLElement, content: Content): AgendaHud 
         glance.replaceChildren(...top.map((l) => agendaLineNode(l, 'coup-d-oeil')));
       }
       show(glance, top.length > 0);
+      // Dit une fois en s'ouvrant: les minutes du tram qui défilent ne se redisent pas.
+      if (top.length === 0) glanceSaid.say('');
+      else if (glanceSaid.node.textContent === '')
+        glanceSaid.say(top.map((l) => l.sentence).join(' '));
     },
     dispose() {
       card.remove();
       said.node.remove();
       glance.remove();
+      glanceSaid.node.remove();
     },
   };
 }

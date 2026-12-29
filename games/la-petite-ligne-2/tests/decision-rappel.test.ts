@@ -148,6 +148,10 @@ describe('décision à deux au comptoir tenu', () => {
     expect(seen(1536)).toBe('au centre');
     head.hidden = false;
     expect(seen(1536)).toBe('caché');
+    // La partie finie, tout l'écran des quilles se referme.
+    skittles.hidden = true;
+    expect(seen(1536)).toBe('au centre');
+    skittles.hidden = false;
     // La décision attend toujours: il revient, au centre comme à gauche, autant de fois qu'il faut.
     for (const width of [1536, 960])
       for (const cover of [head, title]) {
@@ -175,5 +179,73 @@ describe('décision à deux au comptoir tenu', () => {
     expect(seen(1536)).toBe('caché');
     expect(zone?.textContent).toBe('');
     vi.unstubAllGlobals();
+  });
+
+  it('l’avis d’abord; puis le rappel, entier le temps de se lire, replié ensuite, rouvert à chaque changement (DE05 à DE07, DF03)', () => {
+    const sim = atDecision();
+    const page = installDom();
+    const root = document.createElement('div') as unknown as FakeElement;
+    page.body.append(root);
+    const banner = createDecisionBanner(root as unknown as HTMLElement, sim.content);
+    const notice = document.createElement('div') as unknown as FakeElement;
+    notice.className = 'notice';
+    notice.hidden = true;
+    root.append(notice);
+    let now = 0;
+    const heard: string[] = [];
+    const run = (ms: number): string => {
+      for (const end = now + ms; now < end;) {
+        now += 50;
+        banner.frame(sim.world, 0, false, now);
+        const text = root.querySelector('.rappel-dit')?.textContent ?? '?';
+        if (text !== heard.at(-1)) heard.push(text);
+      }
+      const node = root.querySelector('.decision-rappel');
+      if (node === null || node.hidden) return 'caché';
+      return node.className.includes('--repli') ? 'replié' : 'entier';
+    };
+    const long = 20_000;
+    expect(run(500)).toBe('caché');
+    // L'avis se lit: le rappel attend.
+    notice.hidden = false;
+    sayAtCounter(sim, 1, 'friture');
+    expect(run(long)).toBe('caché');
+    expect(heard).toEqual(['']);
+    notice.hidden = true;
+    expect(run(500)).toBe('entier');
+    expect(heard).toHaveLength(2);
+    // Une scène: il s'efface, son temps de lecture attend, et il ne se redit pas.
+    root.classList.add('lpl-ui--scene');
+    expect(run(long)).toBe('caché');
+    root.classList.remove('lpl-ui--scene');
+    expect(run(2000)).toBe('entier');
+    expect(run(long)).toBe('replié');
+    expect(heard).toHaveLength(2);
+    const line = (name: string): string =>
+      (root.querySelector(`.decision-rappel__${name}`)?.textContent ?? '').replaceAll(
+        '\u00a0',
+        ' ',
+      );
+    expect([line('suite'), line('action')]).toEqual(['La Baronne', 'À toi : Achille Pradel']);
+    // Changé pendant une scène: rien ne se dit tant qu'on ne le voit pas; entier quand il reparaît.
+    root.classList.add('lpl-ui--scene');
+    run(500);
+    sayAtCounter(sim, 0, 'relacher');
+    run(1000);
+    expect(heard.at(-1)).toBe('');
+    root.classList.remove('lpl-ui--scene');
+    expect(run(1000)).toBe('entier');
+    expect(heard.at(-1)).toContain('Toi : « On la relâche »');
+    expect(run(long)).toBe('replié');
+    expect(line('action')).toBe('À vous deux : Achille Pradel');
+    vi.unstubAllGlobals();
+  });
+
+  it('replié, celui qui a choisi lit qui doit encore répondre', () => {
+    const sim = atDecision();
+    sayAtCounter(sim, 1, 'friture');
+    expect(decisionReminderTexts(sim.world, sim.content, 1)[0]?.action).toBe(
+      `À ${sim.world.players[0].name}\u00a0: Achille Pradel`,
+    );
   });
 });

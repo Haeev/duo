@@ -13,6 +13,7 @@ import { azertyLabel } from '../src/interface/index';
 import { UI_TUNING } from '../src/interface/reglages';
 import { installDom, type FakeElement } from './aides-dom';
 import { storyReadKey } from '../src/simulation/quetes/index';
+import { decisionKey } from '../src/simulation/quetes/decisions';
 import { heardKey } from '../src/simulation/dialogues/conversation';
 import { remember } from '../src/simulation/regles/memoire';
 import { AUBRUNE, afterStory, aubruneContent, placeOf } from './aides-fetes';
@@ -1251,7 +1252,8 @@ describe('file des avis', () => {
     h.run(500);
     const clock = h.root.querySelector('.hud-clock');
     expect(clock).not.toBeNull();
-    expect(clock?.getAttribute('role')).toBeNull();
+    // Un groupe: son étiquette est nommée, sans rien annoncer (DF05).
+    expect(clock?.getAttribute('role')).toBe('group');
     expect(clock?.getAttribute('aria-live')).toBeNull();
   });
 
@@ -1320,37 +1322,93 @@ describe('file des avis', () => {
 
   it('une décision à deux ne se dit pas deux fois: le rappel la dit, l’avis se tait (DC04)', () => {
     const h = hudOf();
-    const banner = document.createElement('div') as unknown as FakeElement;
-    banner.className = 'decision-rappel';
-    banner.hidden = true;
-    const title = document.createElement('b') as unknown as FakeElement;
-    title.className = 'decision-rappel__titre';
-    title.textContent = 'Décision à deux : La Baronne';
-    banner.append(title);
-    h.root.append(banner);
+    h.sim.world.progress.quests['la-baronne'] = {
+      chapter: 'la-touche',
+      step: 'decision',
+      done: false,
+      passed: ['legende', 'heure', 'appat', 'goujons', 'affut'],
+    };
     const said = (): string => h.root.querySelector('.avis-dit')?.textContent ?? '?';
-    h.hud.notice(
-      h.now(),
-      'info',
-      'Alix a dit son choix : à toi de dire le tien',
-      'decision:baronne',
-    );
-    h.run(100);
-    // Le rappel arrive un instant après l'événement: l'avis lui laisse le temps.
-    expect(said()).toBe('');
-    banner.hidden = false;
+    const text = 'Alix a dit son choix : à toi de dire le tien';
+    remember(contextOf(h.sim), decisionKey('baronne', 0), 'relachee', 'duo');
+    h.hud.notice(h.now(), 'info', text, 'decision:baronne');
     h.run(2000);
     expect(h.raw()).toContain('à toi de dire le tien');
     expect(said()).toBe('');
-    // Une autre décision, que ce rappel ne dit pas.
+    // Une autre décision, que le rappel ne dit pas.
     h.hud.notice(h.now(), 'info', 'Autre suite', 'decision:pour-qui');
     h.run(2000);
     expect(said()).toBe('Autre suite');
-    // Décidée: le rappel s'en va, l'avis seul le dit.
-    banner.hidden = true;
+    // Chez l'invité l'événement précède l'état: l'avis attend, puis dit seul que c'est décidé.
     h.hud.notice(h.now(), 'info', 'C’est décidé', 'decision:baronne');
-    h.run(1000);
+    h.run(500);
+    expect(said()).toBe('');
+    remember(contextOf(h.sim), decisionKey('baronne'), 'relachee', 'duo');
+    h.run(500);
     expect(said()).toBe('C’est décidé');
+  });
+
+  it('l’argent gagné ou dépensé se dit une fois, avec la bourse à jour (DF04)', () => {
+    const h = hudOf();
+    const heard: string[] = [];
+    const listen = (ms: number): void => {
+      for (let t = 0; t < ms; t += FRAME) {
+        h.run(FRAME);
+        const text = (h.root.querySelector('.bourse-dite')?.textContent ?? '?').replace(
+          /\s/gu,
+          ' ',
+        );
+        if (text !== heard.at(-1)) heard.push(text);
+      }
+    };
+    const me = h.sim.world.players[1];
+    me.money = 3850;
+    listen(1000);
+    expect(heard).toEqual(['']);
+    h.hud.money(h.now(), '+3,00\u00a0€');
+    listen(200);
+    // Chez l'invité, le montant suit l'événement.
+    me.money = 4150;
+    listen(UI_TUNING.moneyFloatMs + 500);
+    expect(heard).toEqual(['', '+3,00 €. Bourse : 41,50 €', '']);
+    expect(h.root.querySelector('.bourse-dite')?.getAttribute('aria-live')).toBe('polite');
+  });
+
+  it('le coup d’œil se dit une fois en s’ouvrant (DF07)', () => {
+    const h = hudOf();
+    const heard: string[] = [];
+    const listen = (ms: number): void => {
+      for (let t = 0; t < ms; t += FRAME) {
+        h.sim.world.players[0].body.x += 0.5;
+        h.run(FRAME);
+        const text = h.root.querySelector('.coup-d-oeil-dit')?.textContent ?? '?';
+        if (text !== heard.at(-1)) heard.push(text);
+      }
+    };
+    listen(500);
+    for (let i = 0; i < 2; i++) {
+      h.hud.glance(h.now());
+      listen(UI_TUNING.glanceMs + 500);
+    }
+    // Deux ouvertures, deux annonces: l'autre qui marche ne la fait pas redire.
+    expect(heard).toHaveLength(5);
+    expect([heard[0], heard[2], heard[4]]).toEqual(['', '', '']);
+    expect(heard[1]).toContain(h.sim.world.players[0].name);
+  });
+
+  it('un avis ordinaire attend aussi que le titre d’une scène s’efface, sans perdre son temps (DA08)', () => {
+    const h = hudOf();
+    const title = document.createElement('div') as unknown as FakeElement;
+    title.className = 'scene-title';
+    h.root.append(title);
+    h.run(500);
+    h.hud.notice(h.now(), 'sac', 'Poches pleines');
+    expect(h.run(UI_TUNING.noticeMs * 2)).toEqual([]);
+    title.hidden = true;
+    const [shown, ...others] = h.run(UI_TUNING.noticeMs * 2);
+    expect(others).toEqual([]);
+    expect(shown?.text).toBe('Poches pleines');
+    expect(shown?.ms).toBeGreaterThanOrEqual(UI_TUNING.noticeMs - 2 * FRAME);
   });
 
   it('la bulle d’action se dit une fois posée, touche, verbe et raison; pas à chaque cible frôlée (DC06)', () => {
