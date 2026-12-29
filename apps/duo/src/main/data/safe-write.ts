@@ -25,8 +25,11 @@ async function delay(ms: number): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-export async function withRetries<T>(operation: () => Promise<T>): Promise<T> {
-  const deadline = Date.now() + RETRY_WINDOW_MS;
+export async function withRetries<T>(
+  operation: () => Promise<T>,
+  patienceMs = RETRY_WINDOW_MS,
+): Promise<T> {
+  const deadline = Date.now() + patienceMs;
   for (;;) {
     try {
       return await operation();
@@ -134,10 +137,11 @@ export type JsonRead<T> =
 async function tryRead<T>(
   file: string,
   schema: v.GenericSchema<unknown, T>,
+  patienceMs?: number,
 ): Promise<{ kind: 'ok'; value: T } | { kind: 'missing' } | { kind: 'invalid' }> {
   let text: string;
   try {
-    text = await withRetries(() => readFile(file, 'utf8'));
+    text = await withRetries(() => readFile(file, 'utf8'), patienceMs);
   } catch (error) {
     if (errorCode(error) === 'ENOENT') return { kind: 'missing' };
     throw error;
@@ -162,14 +166,16 @@ export async function readJsonSafe<T>(
   now: Date = new Date(),
   /** Retouche la copie `.bak` reprise, dans la même écriture que la réparation. */
   onRepair: (value: T) => T = (value) => value,
+  /** Patience devant un fichier tenu par un autre programme. */
+  patienceMs?: number,
 ): Promise<JsonRead<T>> {
-  const main = await tryRead(file, schema);
+  const main = await tryRead(file, schema, patienceMs);
   if (main.kind === 'ok') return { status: 'ok', value: main.value, from: 'file' };
-  const backup = await tryRead(`${file}.bak`, schema);
+  const backup = await tryRead(`${file}.bak`, schema, patienceMs);
   let quarantined: string | null = null;
   if (main.kind === 'invalid') {
     quarantined = `${file}.abime-${now.toISOString().replace(/[:.]/g, '-')}`;
-    await withRetries(() => rename(file, quarantined ?? file));
+    await withRetries(() => rename(file, quarantined ?? file), patienceMs);
   }
   if (backup.kind === 'ok') {
     const value = onRepair(backup.value);
