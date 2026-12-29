@@ -94,6 +94,41 @@ describe('la friche du tunnel', () => {
     expect(tonneau.x + rayon).toBeLessThanOrEqual(guerite.x + toit);
   });
 
+  it('PN01: les cinq tonneaux d’eau sont ouverts, les autres fermés', () => {
+    /** Le fond vu de dessus au centre du tonneau, sous son bord (m). */
+    const creux = (type: string): number => {
+      const modele = content.props[type]?.model ?? '';
+      const faces = [...trianglesDe('aubrune-mobilier.glb', modele).values()].flat();
+      const bord = Math.max(...faces.flat().map(([, y]) => y));
+      const dessus = faces.flatMap((t) => {
+        const [[ax, ay, az], [bx, by, bz], [cx, cy, cz]] = t;
+        const aire = (bx - ax) * (cz - az) - (cx - ax) * (bz - az);
+        if (Math.abs(aire) < 1e-9) return [];
+        const u = ((bx - 0.003) * (cz - 0.002) - (cx - 0.003) * (bz - 0.002)) / aire;
+        const v = ((cx - 0.003) * (az - 0.002) - (ax - 0.003) * (cz - 0.002)) / aire;
+        return u >= 0 && v >= 0 && u + v <= 1 ? [u * ay + v * by + (1 - u - v) * cy] : [];
+      });
+      return bord - Math.max(...dessus);
+    };
+    expect(creux('tonneau-d-eau')).toBeGreaterThan(0.05);
+    expect(creux('tonneau-d-eau')).toBeLessThan(0.15);
+    expect(creux('tonneau')).toBeLessThan(0.005);
+    // Le dehors et les intérieurs.
+    const de = (type: string): string[] =>
+      map.objects
+        .filter((o) => o.type === type)
+        .map((o) => o.id)
+        .sort();
+    expect(de('tonneau-d-eau')).toEqual([
+      'forge-tonneau',
+      'jardin-tonneau',
+      'poseurs-tonneau',
+      'tonneau-cheminots',
+      'tonneau-lucie',
+    ]);
+    expect(de('tonneau')).toHaveLength(4);
+  });
+
   it('l’herbe garde son contour libre et s’arrête avant le bord de la carte', () => {
     expect([sol(370, 82), sol(363.5, 78.5), sol(320, 72)]).toEqual([
       'friche',

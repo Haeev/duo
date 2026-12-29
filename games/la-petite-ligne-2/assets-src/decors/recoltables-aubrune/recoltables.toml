@@ -571,7 +571,8 @@ corolle = "violette"
 tiges = 5
 hauteur = 0.5
 graine = 277
-pourquoi = "la planche du cantonnier: feuillage de jardin sur sa butte noire, distinct de l'herbe folle"
+etats = ["spring", "summer", "autumn", "winter"]
+pourquoi = "la planche du cantonnier: ce qui repousse tout seul sur sa butte noire, ce qui s'y cueille se voit à chaque saison"
 
 # ---------------------------------------------------------------- bois à ramasser
 [[modeles]]
@@ -1804,6 +1805,13 @@ famille = "mobilier"
 sorte = "tonneau"
 graine = 1429
 pourquoi = "tonneau debout (1 case): douelles, quatre cercles de fer, bonde sur le ventre côté avant, fond à 85 cm où l'on pose les choses"
+
+[[modeles]]
+id = "water-barrel"
+famille = "mobilier"
+sorte = "tonneau-d-eau"
+graine = 1429
+pourquoi = "tonneau ouvert (1 case): le même fût sans son fond du haut, on voit le bord des douelles et l'eau sombre 8 cm plus bas"
 
 [[modeles]]
 id = "crossing-gate"

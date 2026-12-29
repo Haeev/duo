@@ -5444,8 +5444,8 @@
     },
     {
       "id": "tonneau-cheminots",
-      "type": "tonneau",
-      "modele": "barrel",
+      "type": "tonneau-d-eau",
+      "modele": "water-barrel",
       "x": 149.5,
       "y": 110.5,
       "rotation": 0,
@@ -5456,8 +5456,8 @@
     },
     {
       "id": "tonneau-lucie",
-      "type": "tonneau",
-      "modele": "barrel",
+      "type": "tonneau-d-eau",
+      "modele": "water-barrel",
       "x": 249.5,
       "y": 116.5,
       "rotation": 0,
@@ -5467,19 +5467,19 @@
     },
     {
       "id": "poseurs-tonneau",
-      "type": "tonneau",
-      "modele": "barrel",
+      "type": "tonneau-d-eau",
+      "modele": "water-barrel",
       "x": 351.5,
       "y": 86.5,
       "rotation": 0,
-      "pourquoi": "le tonneau d'eau des poseurs, au bout de leur banc",
+      "pourquoi": "le tonneau d'eau des poseurs, au bout de leur banc, rempli au seau",
       "regarde": null,
       "acte": 3
     },
     {
       "id": "jardin-tonneau",
-      "type": "tonneau",
-      "modele": "barrel",
+      "type": "tonneau-d-eau",
+      "modele": "water-barrel",
       "x": 326.58,
       "y": 89.18,
       "rotation": 0,
@@ -11905,12 +11905,12 @@
         },
         {
           "id": "forge-tonneau",
-          "type": "tonneau",
-          "modele": "barrel",
+          "type": "tonneau-d-eau",
+          "modele": "water-barrel",
           "x": 0.5,
           "y": 4.5,
           "rotation": 0,
-          "pourquoi": "l'eau de pluie où l'on remplit le seau de trempe, dans le coin sud-ouest près de la porte: le seau se remplit en deux pas"
+          "pourquoi": "l'eau de pluie, portée au seau, où l'on remplit celui de trempe, dans le coin sud-ouest près de la porte: le seau se remplit en deux pas"
         },
         {
           "id": "forge-lampe",
