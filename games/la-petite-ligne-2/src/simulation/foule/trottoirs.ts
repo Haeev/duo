@@ -20,6 +20,7 @@ import { drain, type Steps } from '../../donnees/etapes';
 import type { CrowdCorridorDef, CrowdDef } from '../../donnees/schemas/foule';
 import type { MapDef } from '../../donnees/schemas/lieu';
 import { GROUND, GROUND_STEP, groundAt, railGap, type CrowdGround } from './carte';
+import type { PassagesOf, StopPassage } from './passages';
 import type { CrowdSettings } from './reglages';
 
 /** Arrêt à un bout: passages toutes les `every` minutes de jeu depuis `phase`. */
@@ -27,6 +28,8 @@ export interface LaneStop {
   readonly every: number;
   readonly phase: number;
   readonly spread: number;
+  /** Les vrais passages d'un tram, s'il y en a un: ils remplacent le rythme. */
+  readonly passages: readonly StopPassage[] | null;
 }
 
 /**
@@ -583,8 +586,11 @@ export function prepareLanes(
   ys: Float64Array,
   cum: Float64Array,
   settings: CrowdSettings,
+  passages?: PassagesOf,
 ): LaneCorridor {
-  return drain(laneSteps(def, crowd, map, ground, legOf, edgeKinds, xs, ys, cum, settings));
+  return drain(
+    laneSteps(def, crowd, map, ground, legOf, edgeKinds, xs, ys, cum, settings, passages),
+  );
 }
 
 /** La même préparation, qui cède la main en route (contrôle d'un lieu qui arrive, ADR 0029). */
@@ -599,6 +605,7 @@ export function* laneSteps(
   ys: Float64Array,
   cum: Float64Array,
   settings: CrowdSettings,
+  passages?: PassagesOf,
 ): Steps<LaneCorridor> {
   const n = xs.length;
   const segments = n - 1;
@@ -678,7 +685,14 @@ export function* laneSteps(
   const stopAt = (end: 'from' | 'to'): LaneStop | null => {
     const stop = def.stops?.find((s) => s.end === end);
     if (stop === undefined) return null;
-    return { every: stop.every, phase: stop.phase ?? 0, spread: stop.spread ?? 0 };
+    const { tram } = stop;
+    const real = tram === undefined ? undefined : passages?.(tram.stop, tram.line);
+    return {
+      every: stop.every,
+      phase: stop.phase ?? 0,
+      spread: stop.spread ?? 0,
+      passages: real === undefined || real.length === 0 ? null : real,
+    };
   };
   const doorStart = nearDoor(map, xs[0] ?? 0, ys[0] ?? 0, walk.doorReach);
   const doorEnd = nearDoor(map, xs[n - 1] ?? 0, ys[n - 1] ?? 0, walk.doorReach);
@@ -871,6 +885,36 @@ export function buildLane(
   if (endSpot >= 0 && 2 * endSpot + 1 < final.length)
     push(final[2 * endSpot] ?? 0, final[2 * endSpot + 1] ?? 0, last);
   return k;
+}
+
+/** Ajoute au tracé la portière d'un tram, avant son début ou après sa fin; rend le nouveau compte. */
+export function addDoor(
+  lanes: LaneCorridor,
+  vertices: number,
+  end: 'from' | 'to',
+  x: number,
+  y: number,
+): number {
+  const { vx, vy, vc, vs } = lanes;
+  if (end === 'to') {
+    const last = vertices - 1;
+    vx[vertices] = x;
+    vy[vertices] = y;
+    vs[vertices] = vs[last] ?? 0;
+    vc[vertices] = (vc[last] ?? 0) + Math.hypot(x - (vx[last] ?? 0), y - (vy[last] ?? 0));
+    return vertices + 1;
+  }
+  const d = Math.hypot(x - (vx[0] ?? 0), y - (vy[0] ?? 0));
+  for (let k = vertices; k > 0; k--) {
+    vx[k] = vx[k - 1] ?? 0;
+    vy[k] = vy[k - 1] ?? 0;
+    vs[k] = vs[k - 1] ?? 0;
+    vc[k] = (vc[k - 1] ?? 0) + d;
+  }
+  vx[0] = x;
+  vy[0] = y;
+  vc[0] = 0;
+  return vertices + 1;
 }
 
 /** Prochain passage à un arrêt, à `time` ou après (minutes de jeu). */

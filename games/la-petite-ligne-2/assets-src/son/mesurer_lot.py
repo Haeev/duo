@@ -2,7 +2,7 @@
 fichier décodé: durée, poids, part de l'énergie sous 300 Hz (haut-parleurs de portable) et
 centroïde spectral (pour prouver que deux sons voisins se distinguent).
 
-Usage: duo-python assets-src/son/mesurer_lot.py [--lot 3|quilles|course|rue|service] [--sans-rendu]
+Usage: duo-python assets-src/son/mesurer_lot.py [--lot 3|quilles|course|rue|service|tram] [--sans-rendu]
 Ensuite: duo-python assets-src/son/controler.py (sonie, crêtes, raccords; écrit mesures.csv).
 """
 
@@ -24,8 +24,9 @@ import sons_lot3  # noqa: E402
 import sons_quilles  # noqa: E402
 import sons_rue  # noqa: E402
 import sons_service  # noqa: E402
+import sons_tram  # noqa: E402
 
-_LOTS = {"3": sons_lot3, "quilles": sons_quilles, "course": sons_course, "rue": sons_rue, "service": sons_service}
+_LOTS = {"3": sons_lot3, "quilles": sons_quilles, "course": sons_course, "rue": sons_rue, "service": sons_service, "tram": sons_tram}
 LOT = _LOTS.get(sys.argv[sys.argv.index("--lot") + 1], sons_aubrune) if "--lot" in sys.argv else sons_aubrune
 
 
@@ -39,7 +40,10 @@ def spectre(x: np.ndarray) -> tuple[float, float]:
 def main() -> int:
     if "--sans-rendu" not in sys.argv:
         for nom, fab in LOT.fichiers():
-            generer.ecrire("effets", nom, fab(generer.rng(nom)))
+            if LOT is sons_tram:
+                sons_tram.ecrire(nom, fab)
+            else:
+                generer.ecrire("effets", nom, fab(generer.rng(nom)))
     print("fichier;duree_s;ko;sous_300hz;centroide_hz")
     total = 0
     for nom, _ in LOT.fichiers():
@@ -50,6 +54,8 @@ def main() -> int:
         total += f.stat().st_size
         print(f"{nom};{len(x) / dsp.SR:.2f};{ko:.1f};{bas * 100:.0f} %;{centre:.0f}")
     print(f"total;;{total / 1024:.0f}")
+    if LOT is sons_tram:
+        print(sons_tram.mesurer_boucle())
     return 0
 
 

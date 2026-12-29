@@ -1,0 +1,94 @@
+{
+  "schema": 1,
+  "id": "jo-rendez-vous",
+  "villager": "jo",
+  "priority": 55,
+  "when": [
+    {
+      "type": "remembered",
+      "key": "hautefonte.jo.accueil",
+      "equals": "fait"
+    },
+    {
+      "type": "not",
+      "condition": {
+        "type": "remembered",
+        "key": "rendez-vous.neuf-secondes.ouvert",
+        "equals": true
+      }
+    },
+    {
+      "type": "not",
+      "condition": {
+        "type": "remembered",
+        "key": "rendez-vous.neuf-secondes",
+        "equals": "fait"
+      }
+    }
+  ],
+  "once": null,
+  "start": "a",
+  "nodes": {
+    "a": {
+      "kind": "line",
+      "speaker": "jo",
+      "text": "Isma jure que Gisèle part avec neuf secondes de retard. Il a onze ans et un calepin. Il me fait peur.",
+      "emote": null,
+      "next": "b"
+    },
+    "b": {
+      "kind": "line",
+      "speaker": "jo",
+      "text": "Pour trancher, il me faut deux témoins au même instant. À deux, ça tombe bien: un témoin chacun.",
+      "emote": null,
+      "next": "c"
+    },
+    "c": {
+      "kind": "line",
+      "speaker": "jo",
+      "text": "Chacun aura une moitié de la consigne. Toute seule, elle ne sert à rien. Alors parlez-vous.",
+      "emote": null,
+      "next": "d"
+    },
+    "d": {
+      "kind": "choice",
+      "options": [
+        {
+          "id": "accepter",
+          "text": "On s'en charge.",
+          "when": [],
+          "effects": [
+            {
+              "type": "remember",
+              "key": "rendez-vous.neuf-secondes.ouvert",
+              "value": true,
+              "by": "duo"
+            }
+          ],
+          "next": "oui"
+        },
+        {
+          "id": "plus-tard",
+          "text": "Plus tard.",
+          "when": [],
+          "effects": [],
+          "next": "non"
+        }
+      ]
+    },
+    "oui": {
+      "kind": "line",
+      "speaker": "jo",
+      "text": "Voilà vos billets. Lisez-les-vous à voix haute. Et si vous ratez, on recommence: je ne bouge pas. Enfin, si.",
+      "emote": "joy",
+      "next": null
+    },
+    "non": {
+      "kind": "line",
+      "speaker": "jo",
+      "text": "Pas de souci. Isma ne changera pas d'avis d'ici demain. Repassez me voir avant mon service.",
+      "emote": null,
+      "next": null
+    }
+  }
+}

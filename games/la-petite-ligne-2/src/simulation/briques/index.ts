@@ -16,7 +16,8 @@ import { findProp, footprintOf, type PropInstance } from '../noyau/obstacles';
 import { takeDesk } from '../rapprochements/index';
 import { useService } from '../service/index';
 import { refuseVehicle, useVehicle } from '../vehicules/cible';
-import { riddenBy } from '../vehicules/places';
+import { tram } from '../tramway/porte';
+import { isAboard } from '../tramway/places';
 import type { GameSystem, SimContext } from '../noyau/systemes';
 import { sleepThroughNight } from './dormir';
 import { gestureOf, gestureTicks } from './geste';
@@ -130,6 +131,7 @@ function perform(
       action === 'talk' ||
       action === 'vehicle' ||
       action === 'service' ||
+      action === 'tram' ||
       action === 'archive'
         ? null
         : propBrick(sim, id, action);
@@ -192,6 +194,10 @@ function begin(
     useService(sim, player, id);
     return;
   }
+  if (action === 'tram') {
+    tram.now()?.useTram(sim, player, id);
+    return;
+  }
   if (action === 'archive') {
     takeDesk(sim, player, id);
     return;
@@ -214,7 +220,7 @@ function canAct(sim: SimContext, player: PlayerIndex): boolean {
   if (actor.gesture !== null || actor.talk !== null) return false;
   if (world.common.travel?.boarded[player] === true) return false;
   const place = world.places[world.common.place];
-  if (place === undefined || riddenBy(place, player) !== null) return false;
+  if (place === undefined || isAboard(place, player)) return false;
   return postureOf(place, player) === null;
 }
 

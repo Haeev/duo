@@ -1,0 +1,44 @@
+# Le tramway d'Hautefonte (2026-12-28)
+
+Vrai rendu du jeu. 01 à 03: Atelier (`pnpm atelier voir hautefonte`). 04 à 10: parcours à deux navigateurs `tests/e2e/tramway.spec.ts`, caméra de face, écran de 1536x864 points, prénoms inventés.
+
+- 01, 02: rame de la Ceinture à quai, 10 h 07 et 21 h 40. Girouette A, phares, vitres et lanterneau allumés la nuit; la Rapide (B) derrière son butoir.
+- 03-1 à 03-4: la rame de près sous quatre angles. Portes ouvertes du côté du quai, marchepieds sortis, archet au fil, fil tenu par les consoles de façade.
+- 04, 05: montée, vue de celui qui monte (la caisse s'efface à 42 %, plancher, banquettes et voyageurs restent pleins) et vue du quai.
+- 06, 07: scène de voyage, jour et nuit. La motrice s'ouvre en coupe sur les deux joueurs.
+- 08: panneau de l'arrêt « Gare ».
+- 09, 10: l'Indicateur du carnet au même instant ou presque: chaque joueur n'a que sa moitié du billet.
+- 11: la Ceinture passe le portail de la palissade (10 h 19); les vantaux ouverts la bordent sans la toucher, le fil continue avec la voie.
+- 12: l'arrêt de jour (10 h 08) et le passage piéton au sud du quai: la rame à quai ne le barre pas.
+- 13: la rentrée au dépôt (22 h 10): la motrice tourne dans la halle 1, les bordures sont hors de la courbe.
+- 14: le carrefour de la rue du Terminus (21 h 29): candélabres sur leurs terre-pleins, rien sur la voie.
+
+Fin de course au sud: la Ceinture roule 120 m après l'arrêt; sa queue est alors à 31 m de la palissade, pour 26,4 m de vue au plus large (`tests/tramway.test.ts`).
+
+Mesures: rame de 2,3 m de large et 3,05 m de haut, deux caisses; 2 800 triangles par rame. À l'écran de l'arrêt, trois rames, le fil et les portails ajoutent 11 000 à 12 600 triangles (sur 92 000) et 35 à 40 appels de dessin (sur 59), ombres comprises.
+
+## Demandes au plan d'Hautefonte (rien n'y a été touché)
+
+Coordonnées d'avant le décalage de la Gare: ajouter 280 à chaque y.
+
+- `rampe-tram` (coordonnées actuelles), aujourd'hui un bâtiment fermé à toit plat. Attendu:
+  - emprise gardée (x 200 à 208, y 316 à 357), à ciel ouvert: ni toit ni façade au sud;
+  - deux murs latéraux de 0,35 m au plus, donc 7,3 m libres entre eux: voies à x 202 et x 206, caisse de 2,3 m, 0,5 m de jeu au moins de chaque côté;
+  - tablier en pente de 0 m (y 357) à 3,8 m (y 316), soit 9,3 %; murs un mètre au-dessus du tablier; ouverture sud sur toute la largeur; rien à moins de 4,6 m au-dessus des rails (le fil);
+  - les deux voies prolongées au nord de y 357, avec leur altitude, sur la rampe puis le viaduc, assez loin pour que la rame sorte de la vue: 40 m après le dernier endroit où l'on marche (27 m de vue, 13 m de rame);
+  - ensuite, de mon côté: la rame suit l'altitude de la voie, `approach` s'allonge, les deux portails de façade s'en vont.
+- Poteaux ou consoles du fil: absents du plan, dessinés par le rendu sur les façades.
+
+Fait dans le plan depuis: bord du quai à x 207,4; passage piéton au sud du quai (y 379,4); portail à deux vantaux ouverts; caisse du boulevard et lanterne du dépôt hors de la voie. La foule reprend ce passage pour les correspondances et laisse passer la rame qui roule ou ferme ses portes.
+
+## Limite connue
+
+Quand l'heure se met à filer (8 fois l'allure), l'heure affichée met un instant à prendre l'allure: le voyageur vu du quai est posé à l'heure exacte et devance sa rame. Écart le plus grand, calculé: 0,16 minute de jeu, soit 2,4 m à 7 m/s à 60 images par seconde (1,7 m à 30); revenu sous 0,05 minute en une demi-seconde. Ensuite, et à l'allure ordinaire, rien ne se voit.
+
+## Écarts au dossier
+
+- Le rendez-vous d'Isma demande les Quais: remplacé par « Neuf secondes », qui tient dans le quartier de la Gare.
+- Aide: la tolérance du rendez-vous s'élargit; les attentes ne sont pas réduites. Pas de filature.
+- La Rapide roule mais reste fermée: rien ne donne encore les visas complets, donc le badge.
+- Jo ne parle à quai qu'entre 14 h et 15 h, et remercie le lendemain.
+- Foule: elle monte à une rame toutes les 6 minutes (`tests/foule-ville.test.ts`), l'horaire en donne une toutes les 12: une fois sur deux, elle attend.

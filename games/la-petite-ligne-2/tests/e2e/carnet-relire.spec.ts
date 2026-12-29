@@ -56,7 +56,7 @@ test('l’autre joueur relit au carnet la conversation qu’il a manquée', asyn
 
   // Une seule ligne chez l'invité: l'étape franchie, et où la relire. Rien chez l'hôte.
   await expect(guest.game().locator('.lpl-ui .notice')).toHaveText(
-    "Étape franchie dans « La minute d'écart ». À relire au carnet (C).",
+    "À relire au carnet (C), dans « La minute d'écart » : Alix a parlé à Firmin Lacombe.",
   );
   await expect(host.game().locator('.lpl-ui .notice')).not.toContainText('Étape franchie');
 

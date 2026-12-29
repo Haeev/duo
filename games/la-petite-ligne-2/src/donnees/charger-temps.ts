@@ -28,6 +28,10 @@ import {
   type TimeFile,
 } from './schemas/temps';
 
+import type { RendezvousDef, TramLineDef, TramStopDef } from './schemas/tramway';
+import { closedDoor } from '../simulation/noyau/systeme-de-lieu';
+import { tram } from '../simulation/tramway/porte';
+
 type ById<T> = Readonly<Record<string, T>>;
 type Files = Readonly<Record<string, unknown>>;
 
@@ -37,6 +41,15 @@ export interface TimeContent {
   readonly climates: ById<ClimateDef>;
   /** Événements du calendrier de chaque lieu, dans l'ordre des noms de fichiers. */
   readonly events: ById<readonly CalendarEventDef[]>;
+  /** Tramway de chaque lieu qui en a un (`tramway/`): lignes, arrêts, rendez-vous. */
+  readonly trams: ById<TramNetwork>;
+}
+
+/** Le réseau d'un lieu, fiches rangées par type, dans l'ordre des noms de fichiers. */
+export interface TramNetwork {
+  readonly lines: ById<TramLineDef>;
+  readonly stops: ById<TramStopDef>;
+  readonly meetings: ById<RendezvousDef>;
 }
 
 export interface BookContent {
@@ -85,6 +98,18 @@ function parseFolder<T extends v.GenericSchema<unknown, { id: string }>>(
   return out;
 }
 
+/** Les fiches `tramway/` d'un lieu, `null` s'il n'en a pas. */
+function loadTrams(files: Files, base: string, problems: string[]): TramNetwork | null {
+  if (!Object.keys(files).some((path) => path.startsWith(`${base}/tramway/`))) return null;
+  const engine = tram.now();
+  if (engine === null) {
+    problems.push(closedDoor(tram, files, `${base}/tramway`));
+    return null;
+  }
+  const sheets = parseFolder(engine.TramSheetSchema, files, `${base}/tramway`, problems);
+  return engine.networkOfSheets(Object.values(sheets));
+}
+
 const PLACE_FILE = /^lieux\/([^/]+)\/lieu\.json$/;
 
 /** Le temps d'un lieu, ses zones de terrain et ses archives. */
@@ -95,6 +120,8 @@ interface PlaceTime {
   readonly nature: NatureDef | null;
   /** Dossiers d'archives et leurs pièces (vide sans `archives/`). */
   readonly archives: ArchiveContent;
+  /** Tramway (`tramway/`), `null` sans réseau. */
+  readonly trams: TramNetwork | null;
 }
 
 export function readPlaceTime(
@@ -114,6 +141,7 @@ export function readPlaceTime(
       `${base}/nature.json` in files
         ? parseAt(NatureSchema, files, `${base}/nature.json`, problems)
         : null,
+    trams: loadTrams(files, base, problems),
     events: Object.values(parseFolder(CalendarEventSchema, files, `${base}/evenements`, problems)),
     archives: {
       cases: Object.fromEntries(sheets.flatMap((s) => (s.type === 'dossier' ? [[s.id, s]] : []))),
@@ -138,6 +166,7 @@ export function loadTimeAndBook(
   const climates: Record<string, ClimateDef> = {};
   const events: Record<string, readonly CalendarEventDef[]> = {};
   const nature: Record<string, NatureDef> = {};
+  const trams: Record<string, TramNetwork> = {};
   const archives: Record<string, ArchiveContent> = {};
   for (const path of Object.keys(files).sort()) {
     const place = PLACE_FILE.exec(path)?.[1];
@@ -147,10 +176,11 @@ export function loadTimeAndBook(
     if (time.nature !== null) nature[place] = time.nature;
     events[place] = time.events;
     archives[place] = time.archives;
+    if (time.trams !== null) trams[place] = time.trams;
   }
   if (file === null || categories === null) return null;
   return {
-    time: { file, climates, events },
+    time: { file, climates, events, trams },
     book: {
       categories: categories.categories,
       entries: parseFolder(CollectionEntrySchema, files, 'commun/carnet', problems),

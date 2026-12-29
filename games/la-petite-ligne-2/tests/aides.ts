@@ -1,4 +1,6 @@
 /** Aides communes des tests: contenu du jeu, partie neuve, données fabriquées. */
+// Les tests lisent toutes les fiches d'un coup: les systèmes de lieu sont là d'office (ADR 0031).
+import '../src/simulation/noyau/systemes-de-lieu-tous';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';

@@ -2,9 +2,11 @@
  * Les lieux chargés à la demande (ADR 0029). La séance demande un lieu dès qu'un départ vers lui se
  * prépare (`foreseenPlaces`), la reprise et l'invité dès qu'ils savent où la partie se joue. Ses
  * lots se lisent, puis se contrôlent par petites tranches entre deux images: le jeu ne se fige pas
- * pendant qu'on joue encore ailleurs. Le lieu n'apparaît dans `content` qu'entier, portraits compris.
+ * pendant qu'on joue encore ailleurs. Le lieu n'apparaît dans `content` qu'entier: portraits compris,
+ * et moteurs des systèmes que sa fiche déclare (`systems`, ADR 0031).
  */
 import { placeSteps, type Content } from './charger';
+import { loadPlaceSystems } from '../simulation/noyau/systemes-de-lieu';
 import { awaitedAmong } from './lieux';
 
 /** Travail d'affilée au plus (ms): une fraction d'image à 60 images par seconde. */
@@ -27,6 +29,8 @@ export interface PlaceLoaderOptions {
   readonly content: Content;
   /** Lit les lots d'un lieu: rend ses fiches, une fois ses portraits en place. */
   readonly read: (place: string) => Promise<Files>;
+  /** Charge les systèmes que déclare un lieu (ceux du jeu par défaut). */
+  readonly systems?: (ids: readonly string[]) => Promise<void>;
   /** Le lieu vient d'entrer dans `content`. */
   readonly onLoaded?: (place: string, files: Files) => void;
 }
@@ -47,7 +51,7 @@ function breathe(): Promise<void> {
 }
 
 export function createPlaceLoader(options: PlaceLoaderOptions): PlaceLoader {
-  const { content, read, onLoaded } = options;
+  const { content, read, onLoaded, systems = loadPlaceSystems } = options;
   const asked = new Map<string, Promise<void>>();
   /** Un lieu à la fois: chacun se contrôle contre tout ce qui est déjà là. */
   let queue: Promise<void> = Promise.resolve();
@@ -55,7 +59,14 @@ export function createPlaceLoader(options: PlaceLoaderOptions): PlaceLoader {
   let failure: { readonly error: unknown } | null = null;
 
   async function bring(place: string): Promise<void> {
-    const files = await read(place);
+    // Les moteurs d'abord: ils contrôlent les fiches du lieu, et l'hôte y joue dès qu'il est là.
+    const [files] = await Promise.all([
+      read(place),
+      systems(content.awaited[place]?.systems ?? []),
+    ]).catch((cause: unknown) => {
+      const why = cause instanceof Error ? `: ${cause.message}` : '';
+      throw new Error(`le lieu « ${place} » ne peut pas s'ouvrir${why}`, { cause });
+    });
     const steps = placeSteps(content, place, files);
     for (;;) {
       const until = performance.now() + SLICE_MS;

@@ -38,7 +38,7 @@ function dated(label: string, at: number | null): string {
 
 /** « Aubrune, jour 41 » (hier à 21 h 05): les guillemets n'entourent que le nom. */
 function named(label: string, at: number | null): string {
-  const name = label === '' ? t.sauvegardes.sansNom : label;
+  const name = label === '' ? t.sauvegardes.sansNomRetrouvee : label;
   return fr`« ${name} » (${at === null ? t.sauvegardes.sansDate : when(at)})`;
 }
 
@@ -471,7 +471,7 @@ function FoundList({
       <ul class="copies-liste" data-testid="choix-parties">
         <ChoiceRow
           save={{
-            label: note.label === '' ? texts.sansNom : note.label,
+            label: note.label === '' ? texts.sansNomRetrouvee : note.label,
             writtenAt: note.writtenAt,
             progress: note.progress,
             durationMs: null,

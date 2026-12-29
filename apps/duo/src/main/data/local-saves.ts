@@ -53,6 +53,8 @@ const RECEIVED_DIR = 'recues';
 /** Parties rangées montrées au plus, et sauvegardes ordinaires retrouvées: les plus récentes. */
 const UNLISTED_MAX = 30;
 const UNLISTED_SAVES_MAX = 5;
+/** Entre l'écriture d'une révision et celle de sa tête, au plus. */
+const SAME_WRITE_MS = 60_000;
 /** Taille d'`anciennes/`, par jeu, au-delà de laquelle le journal le signale. */
 export const ARCHIVE_WARN_BYTES = 500_000_000;
 
@@ -115,15 +117,22 @@ export type SaveStatus =
       /** Tête abîmée, revenue de sa copie: la dernière sauvegarde manque à la partie. */
       readonly recovered: boolean;
       /** Sauvegarde saine, plus récente que la tête, qui n'a pas pu devenir la courante. */
-      readonly newer: SaveBackup | null;
+      readonly newer: Card | null;
+      /** Toutes celles de cette sorte, la plus récente d'abord. */
+      readonly newerAll: readonly Card[];
     };
 
 /**
  * Fiche d'une révision. `lost`: plus récente que la tête au moment d'être rangée, qui n'avait pas pu
  * la citer. Elle se propose encore tant que la partie n'a pas avancé sans elle.
  */
-const CardSchema = v.object({ ...BackupSchema.entries, lost: v.optional(v.boolean()) });
-type Card = v.InferOutput<typeof CardSchema>;
+const CardSchema = v.object({
+  ...BackupSchema.entries,
+  lost: v.optional(v.boolean()),
+  /** Empreinte de la tête dont elle est la suite. */
+  follows: v.optional(v.string()),
+});
+export type Card = v.InferOutput<typeof CardSchema>;
 
 /** Copie de secours présente sur ce disque, proposée à la reprise. */
 export type AvailableBackup = Card & {
@@ -205,6 +214,7 @@ export class LocalSaves {
     // Tête de Duo 0.4, qui n'effaçait rien: une partie recouverte par erreur (C17) peut être sa
     // courante ou l'une de ses précédentes, qui sortiraient des places en quelques écritures.
     const legacy = read.value.backups === undefined;
+    if (legacy) await this.adoptOrphans(gameId, head, read.value.previous);
     return {
       head,
       keepUncited: legacy || read.value.keepUncited === true,
@@ -214,6 +224,62 @@ export class LocalSaves {
       ],
       unreadable: false,
     };
+  }
+
+  /**
+   * Première ouverture après Duo 0.4, qui n'écrivait pas de fiche: une révision plus récente que la
+   * tête est la dernière sauvegarde, dont la tête n'a pas pu s'écrire. Seule la date des fichiers le
+   * dit: elle ne vaut que si celle de la courante colle à la sienne (dossier jamais recopié).
+   */
+  private async adoptOrphans(
+    gameId: string,
+    head: SaveHead,
+    previous: readonly string[],
+  ): Promise<void> {
+    const dir = this.slotDir(gameId);
+    try {
+      const at = Date.parse(head.writtenAt);
+      const received = await readdir(path.join(dir, RECEIVED_DIR)).catch(() => [] as string[]);
+      const own = (await stat(this.revisionFile(gameId, head.sha256))).mtimeMs;
+      if (Math.abs(own - at) > SAME_WRITE_MS) return;
+      for (const name of await readdir(dir)) {
+        const sha256 = REVISION_FILE.exec(name)?.[1];
+        if (sha256 === undefined || sha256 === head.sha256 || previous.includes(sha256)) continue;
+        // Reçue de l'autre machine: c'est sa partie, pas la suite de celle-ci.
+        if (received.includes(name)) continue;
+        const card = path.join(dir, CARDS_DIR, name);
+        const { mtime, size } = await stat(path.join(dir, name));
+        if (mtime.getTime() <= at + SAME_WRITE_MS || (await exists(card))) continue;
+        const orphan: Card = {
+          ...backupOf(head, 'previous', head.revision + 1),
+          sha256,
+          size,
+          revision: head.revision + 1,
+          label: null,
+          progress: null,
+          writtenAt: mtime.toISOString(),
+          follows: head.sha256,
+        };
+        await writeFileSafe(card, JSON.stringify(orphan), { backup: false });
+      }
+    } catch (error) {
+      if (errorCode(error) !== 'ENOENT') this.onProblem('orphans-not-read', gameId, error);
+    }
+  }
+
+  /**
+   * L'hôte a choisi de la laisser: comme toute partie mise de côté, elle garde sa ligne, que les
+   * sauvegardes ordinaires d'un autre soir ne lui prennent plus.
+   */
+  leave(gameId: string, sha256: string): Promise<void> {
+    return this.exclusive(gameId, async () => {
+      const file = path.join(this.slotDir(gameId), CARDS_DIR, `${sha256}.json`);
+      const card = parseCard(await withRetries(() => readFile(file, 'utf8')));
+      if (card?.reason !== 'previous') return;
+      await writeFileSafe(file, JSON.stringify({ ...card, reason: 'replaced', lost: true }), {
+        backup: false,
+      });
+    });
   }
 
   /** Une sauvegarde faite ici est présente, sans tête qui la désigne. */
@@ -365,7 +431,7 @@ export class LocalSaves {
     for (const sha256 of shas) {
       const file = path.join(this.slotDir(gameId), CARDS_DIR, `${sha256}.json`);
       const card = parseCard(await withRetries(() => readFile(file, 'utf8')).catch(() => ''));
-      if (card === null || card.lost === true || card.revision <= head.revision) continue;
+      if (card === null || card.lost === true || !isNewer(card, head)) continue;
       await writeFileSafe(file, JSON.stringify({ ...card, lost: true }), { backup: false });
     }
   }
@@ -498,13 +564,15 @@ export class LocalSaves {
       if (head === null) return { kind: unreadable ? 'unreadable' : 'empty' };
       const found = await this.readable(gameId, head);
       if (found === null) return { kind: 'unreadable' };
+      const newer = await this.newerThan(gameId, head);
       return {
         kind: 'ok',
         summary: summaryOf(found.copy, head),
         head,
         fallback: found.fallback,
         recovered: head.rescued === true,
-        newer: await this.newerThan(gameId, head),
+        newer: newer[0] ?? null,
+        newerAll: newer,
       };
     });
   }
@@ -565,9 +633,14 @@ export class LocalSaves {
       // proposerait plus jamais. Une fiche seule, elle, ne montre rien et part au ménage.
       const card = path.join(this.slotDir(gameId), CARDS_DIR, `${sha256}.json`);
       if (!(await exists(card)))
-        await writeFileSafe(card, JSON.stringify(backupOf(head, 'previous', head.revision)), {
-          backup: false,
-        }).catch((error: unknown) => {
+        await writeFileSafe(
+          card,
+          JSON.stringify({
+            ...backupOf(head, 'previous', head.revision),
+            ...(current === null ? {} : { follows: current.sha256 }),
+          }),
+          { backup: false },
+        ).catch((error: unknown) => {
           // Seul le dossier des fiches est tenu: la partie, elle, peut s'enregistrer.
           if (writeFailureOf(error) === 'disk-full') throw error;
           this.onProblem('card-not-written', gameId, error);
@@ -579,15 +652,12 @@ export class LocalSaves {
     });
   }
 
-  /** La plus récente sauvegarde faite ici après cette tête, qui n'a pas pu l'écrire. */
-  private async newerThan(gameId: string, head: SaveHead): Promise<SaveBackup | null> {
+  /** Sauvegardes faites ici après cette tête, qui n'a pas pu les citer: la plus récente d'abord. */
+  private async newerThan(gameId: string, head: SaveHead): Promise<Card[]> {
     const { shown } = await this.unlisted(gameId, head);
-    return (
-      shown.find(
-        ({ card, place }) =>
-          (place === 'found' || card.lost === true) && card.revision > head.revision,
-      )?.card ?? null
-    );
+    return shown
+      .filter(({ card, place }) => (place === 'found' || card.lost === true) && isNewer(card, head))
+      .map(({ card }) => card);
   }
 
   /** Des parties plus anciennes sont gardées ici sans tenir dans la liste. */
@@ -870,6 +940,21 @@ function summaryOf(copy: SaveHead | SaveBackup, head: SaveHead): SaveSummary {
     label: copy.label ?? PREVIOUS_LABEL,
     writtenAt: Date.parse(copy.writtenAt ?? head.writtenAt),
   };
+}
+
+/**
+ * Suite directe de cette tête, même réécrite avec un autre numéro (choix entre deux parties), ou
+ * numéro plus grand. Tête revenue à sa précédente (`rescued`): elle a pris le numéro de la suite.
+ */
+export function isNewer(
+  card: { readonly revision: number; readonly follows?: string | null | undefined },
+  head: SaveHead,
+): boolean {
+  return (
+    card.follows === head.sha256 ||
+    card.revision > head.revision ||
+    (head.rescued === true && card.revision === head.revision)
+  );
 }
 
 /** Le numéro compte les écritures de cette machine; l'avancement, quand le jeu en donne un, tranche. */

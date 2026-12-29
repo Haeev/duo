@@ -1,0 +1,25 @@
+// GABARIT: un arrêt de tramway. Fiche du dossier `tramway/` du lieu.
+// Créer: pnpm nouveau arret <id> <lieu>
+// Schéma: src/donnees/schemas/tramway.ts; recette pour l'ouvrir: src/simulation/tramway/README.md
+{
+  "schema": 1,
+  "kind": "arret",
+  "id": "exemple-arret",
+  "pourquoi": "Dis où il est dans le quartier, et qui y monte.",
+  // Le nom de la plaque, et le quartier.
+  "name": "Exemple",
+  "district": "le quartier d'exemple",
+  // null: à l'horaire seulement. Quand le quartier est sur la carte:
+  // "platform": {
+  //   "point": "arret-exemple",              un point de la carte, sur le quai
+  //   "boards": ["exemple-horaires"],        les objets de la carte où se lit l'horaire
+  //   "shelter": { "object": "exemple-abri", "line": "ceinture" },   ou null
+  //   "quays": [{ "line": "ceinture", "pourquoi": "...", "track": "tram-ceinture-exemple",
+  //     "comesFrom": "start", "leavesTo": "end",
+  //     "align": { "point": "arret-exemple", "vehicle": 0, "shift": 3.3 },
+  //     "approach": 40, "exit": 60, "doors": "left", "depot": null }]
+  // }
+  "platform": null,
+  // Pourquoi on n'y descend pas (110 caractères au plus); null: l'arrêt est ouvert.
+  "closed": "Exemple. L'arrêt est en travaux: les portes restent fermées.",
+}
