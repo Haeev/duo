@@ -5,7 +5,8 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { loadMusicTable } from '../src/audio/musique/table';
 import type { WorldState } from '../src/etat/monde';
-import { HostCalm, isCalm, type Calm } from '../src/simulation/ambiance/index';
+import { isCalm, type Calm } from '../src/audio/musique/calme';
+import { HostCalm } from '../src/simulation/ambiance/index';
 import { gameContent, newSim } from './aides';
 
 const content = gameContent();
@@ -157,9 +158,17 @@ describe('ce que la simulation importe du son', () => {
   });
 
   it('ni moteur audio, ni rendu, ni interface', () => {
-    const PURE = ['calme', 'choix', 'contexte', 'rythme', 'schemas'];
+    // La table se lit chez l'hôte comme chez la régie: sa réparation et ses contrôles suivent.
+    const PURE = [
+      'reparation',
+      ...['calme', 'choix', 'contenu', 'contexte', 'lancement', 'rythme', 'schemas'].map(
+        (name) => `musique/${name}`,
+      ),
+      'musique/table',
+      'musique/timbres',
+    ];
     const sound = files.filter((file) => file.startsWith('audio/'));
-    expect(sound.filter((f) => !PURE.some((name) => f === `audio/musique/${name}.ts`))).toEqual([]);
+    expect(sound.filter((f) => !PURE.some((name) => f === `audio/${name}.ts`))).toEqual([]);
     expect(files.filter((f) => /^(?:rendu|interface|entrees|plateforme)\//.test(f))).toEqual([]);
   });
 

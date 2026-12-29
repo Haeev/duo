@@ -5,26 +5,23 @@
  * heure de session: chacune n'a qu'à lire l'heure. Plusieurs d'avance, car la pause de Duo arrête les
  * pas de l'hôte, pas la musique: l'annonce doit tenir jusqu'à la reprise.
  *
- * Pas encore inscrit dans `SYSTEMS`: le champ de l'état qui portera l'annonce attend son lot.
- * Tourne dans Node: seule la logique pure de `audio/musique/` est importée ici
+ * L'annonce vit dans l'état du lieu courant (`calm`), jamais dans la sauvegarde: l'heure de session
+ * d'une autre séance ne veut plus rien dire. Tourne dans Node: seule la logique pure de `audio/musique/` est importée ici
  * (`tests/ambiance-pure.test.ts`).
  */
-import { SharedQuiet } from '../../audio/musique/calme';
+import { SharedQuiet, type Calm } from '../../audio/musique/calme';
 import { ContextReader } from '../../audio/musique/contexte';
+import raw from '../../audio/musique/donnees/musique.json';
+import { playableMusicTable } from '../../audio/musique/lancement';
 import type { MusicTable } from '../../audio/musique/schemas';
 import type { Content } from '../../donnees/charger';
-import type { ReadonlyWorld } from '../../etat/monde';
-
-/** Silences dans l'ordre: début et fin de chacun, en secondes entières d'heure de session. */
-export type Calm = readonly (readonly [from: number, to: number])[];
+import type { ReadonlyWorld, WorldState } from '../../etat/monde';
+import { SIM_DT } from '../noyau/constantes';
+import { sessionNowOf } from '../noyau/heure-session';
+import type { GameSystem } from '../noyau/systemes';
 
 /** Silences annoncés d'avance: au moins quinze minutes de pause, au rythme le plus serré. */
 export const CALM_AHEAD = 4;
-
-/** La musique se tait-elle à cette heure de session (s) ? */
-export function isCalm(calm: Calm, time: number): boolean {
-  return calm.some(([from, to]) => time >= from && time < to);
-}
 
 /** Suit le monde de l'hôte et tient l'annonce à jour. */
 export class HostCalm {
@@ -62,3 +59,33 @@ export class HostCalm {
     return this.calm;
   }
 }
+
+/** La table telle que la joue la régie; ses fautes, c'est elle qui les dit au journal. */
+let table: MusicTable | null = null;
+const hosts = new WeakMap<WorldState, HostCalm>();
+
+const same = (a: Calm, b: Calm): boolean =>
+  a.length === b.length && a.every(([from, to], i) => from === b[i]?.[0] && to === b[i][1]);
+
+export const ambienceSystem: GameSystem = {
+  id: 'ambiance',
+  step(sim) {
+    const { world, content } = sim;
+    table ??= playableMusicTable(raw, null, new Set()).table;
+    let host = hosts.get(world);
+    if (host === undefined) {
+      host = new HostCalm(table, content, world.seed);
+      hosts.set(world, host);
+    }
+    const now = sessionNowOf(world);
+    const calm = host.look(world, now === null ? world.tick * SIM_DT : now / 1000);
+    // Un lieu quitté ne garde pas l'annonce de celui où l'on est.
+    for (const [id, other] of Object.entries(world.places))
+      if (id !== world.common.place) delete other.calm;
+    const place = world.places[world.common.place];
+    if (place === undefined || same(place.calm ?? [], calm)) return;
+    if (calm.length === 0) delete place.calm;
+    else place.calm = calm.map(([from, to]) => [from, to]);
+    sim.touch('place');
+  },
+};

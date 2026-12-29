@@ -102,6 +102,16 @@ const placeSlow = {
   service: v.exactOptional(ServiceStateSchema),
   /** Tramway (`simulation/tramway/`): joueurs à bord, rendez-vous donnés; absent avant le premier. */
   tramway: v.exactOptional(TramStateSchema),
+  /**
+   * Prochains silences de la musique (`simulation/ambiance/`): début et fin, en secondes d'heure de
+   * session. Donnée de séance: jamais sauvegardée. Absent: aucun silence ne vient.
+   */
+  calm: v.exactOptional(
+    v.pipe(
+      v.array(v.tuple([v.pipe(IntSchema, v.minValue(0)), v.pipe(IntSchema, v.minValue(0))])),
+      v.maxLength(4),
+    ),
+  ),
   /** Dossiers d'archives ouverts (`simulation/rapprochements/`), absent: aucun. */
   archives: v.exactOptional(ArchiveStatesSchema),
 } as const;

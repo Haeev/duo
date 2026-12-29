@@ -12,7 +12,7 @@ La musique ne joue pas en continu et ne se choisit pas dans le code: une **table
 | `lancement.ts` | la table chez le joueur: l'entrée fautive est écartée et dite au journal, le jeu démarre toujours |
 | `rythme.ts` | `Silences`: calendrier des silences voulus, déduit de l'heure de session et de la graine; passage d'un rythme à l'autre sans sortir des bornes |
 | `calme.ts` | `SharedQuiet`: se taire ensemble. Les silences suivent la règle qui vaut hors de toute zone, la même sur les deux machines |
-| `contexte.ts` | `ContextReader`: ce que l'état du jeu dit à la musique (fêtes, scène et ses temps); lu aussi par l'hôte (`simulation/ambiance/`, calcul des silences pour les deux machines, pas encore branché) |
+| `contexte.ts` | `ContextReader`: ce que l'état du jeu dit à la musique (fêtes, scène et ses temps); lu aussi par l'hôte (`simulation/ambiance/`, calcul des silences pour les deux machines) |
 | `zones.ts` | intérieur ou zone de la carte sous le joueur, et sa tenue (`timing.zoneHoldSeconds`, `doorHoldSeconds`) |
 | `regie.ts`, `index.ts` | Web Audio: tiges synchrones, fondu enchaîné, passe-bas, recul sous les jingles; `createGameMusic` |
 | `reglages.ts` | le volume de la musique, séparé de ceux de `../reglages.ts` (clé de stockage propre); le volume général du carnet s'applique par-dessus (`../general.ts`) |
@@ -25,19 +25,19 @@ Fichiers sonores: `assets/commun/son/musique/` (OGG Opus). Partitions, rendu et 
 1. À chaque tick (0,5 s), la régie lit le contexte: lieu (`common.place`), zone du joueur de cette machine (polygones de la carte: à deux dans deux zones, chacun a la musique de la sienne), heure de jeu, météo, saison (calendrier), phase (voyage), scène en cours, événements du calendrier en cours (calculés depuis l'état et l'heure: une reprise ou un invité qui rejoint entend la fête sans l'avoir vue commencer).
 2. `rules`: la première règle dont tous les champs `when` conviennent donne le morceau (`play`) et son rythme (`pacing`). Une liste convient si elle contient la valeur; un champ absent convient toujours. Cas précis d'abord, général ensuite. `play: null`: silence voulu, l'ambiance seule. Aucune règle: la musique du lieu (`music` de son `lieu.json`), s'il en a une.
 3. `modifiers`: toutes les couches dont les conditions conviennent s'appliquent ensemble: écart de niveau par rôle de tige (`air: -6`), écart général, passe-bas (le plus bas gagne). Pluie: plus feutré; nuit: l'air recule. Un morceau n'a pas besoin d'une variante par météo.
-4. `SharedQuiet`: après une plage de jeu (`playSeconds`), la musique se fond vers le silence (`quietSeconds`), puis revient au début de l'air si sa plage le permet. Rien ne se tire sur une seule machine: les deux se taisent ensemble, où que soit chacun, si elles voient les changements au même instant. Une scène ou un rythme vu en retard par l'une peut les séparer: `tests/musique-decalage.test.ts` montre ces défauts, à lever quand l'hôte annoncera les silences (`simulation/ambiance/`, pas encore branché). Quand le rythme change, un silence commencé va à son terme et la plage de jeu en cours compte dans le nouveau rythme. `steady` (rythme `null`): jamais de silence (scènes, voyage).
+4. `SharedQuiet`: après une plage de jeu (`playSeconds`), la musique se fond vers le silence (`quietSeconds`), puis revient au début de l'air si sa plage le permet. Rien ne se tire sur une seule machine: l'hôte calcule les silences (`simulation/ambiance/`) et les annonce dans l'état du lieu; les deux régies les lisent et se taisent ensemble, où que soit chacun. Quand le rythme change, un silence commencé va à son terme et la plage de jeu en cours compte dans le nouveau rythme. `steady` (rythme `null`): jamais de silence (scènes, voyage).
 5. Arrivée dans un lieu (y compris au début de la partie): le thème court de `arrivals` part, la musique attend `arrivalHoldSeconds`.
 6. Événements: `jingleRules` (prise nouvelle, étape de quête, réveil, repas partagé...). La musique recule de `duckDb` pendant le jingle. L'autre joueur l'entend si la règle est `both`, `otherPlayerDb` plus bas.
 
 Chaque morceau = deux tiges mono qui bouclent ensemble (`fond`: basse, accompagnement, rythme; `air`: mélodie, contrechant, éclats). Fichier: amorce de `preroll` s, boucle, amorce; lecture avec `loopStart` et `loopEnd` (jamais `<audio loop>`, qui marque le raccord). Décodage à la demande à `decodeRate` (24 kHz: environ 96 Ko par seconde et par tige); au plus `residentTracks` morceaux gardés en plus de celui qui joue.
 
-## Silences annoncés par l'hôte (pas encore branché)
+## Silences annoncés par l'hôte
 
-`simulation/ambiance/` calcule les quatre prochains silences (`CALM_AHEAD`), à porter par la tranche « lieu »: `calm: [[début, fin], ...]`, en secondes de session.
+`simulation/ambiance/` calcule les quatre prochains silences (`CALM_AHEAD`), portés par la tranche « lieu »: `calm: [[début, fin], ...]`, en secondes de session. C'est une donnée de séance: `snapshotOf` la retire, la reprise l'efface, et l'hôte annonce les siens. Essais: `tests/ambiance-partagee.test.ts`, `tests/musique-decalage.test.ts`.
 
 - **Renouvellement**: recalculés toutes les 0,5 s de pas de l'hôte. Dès qu'un silence finit, un quatrième s'ajoute au bout: en jeu, l'annonce ne descend jamais sous trois silences à venir.
 - **Pause de Duo**: les pas s'arrêtent, l'annonce reste. Au pire, le quatrième silence finit 12 minutes après la pause, et la musique ne s'écarte du calendrier qu'après 14 minutes (200 graines par rythme: normal 12,8 et 16,2; `rare` 12,3 et 14,2; fêtes 17,1 et 22,3). Au-delà, elle joue sans silence jusqu'à la reprise. En heure du jeu, une pause ne coûte rien: l'horloge est arrêtée.
-- **Poids** (octets de JSON): 105 dans l'état, 200 environ par message, à chaque silence fini. Tranche « lieu » au pire: 25 502 (`tests/tailles.test.ts`), plus 1 200 estimés pour le tram (deux joueurs à bord, dix rendez-vous, huit arrêts d'horloge), plus 105, soit 26 807 sur 32 768. La foule ne garde rien dans l'état.
+- **Poids** (octets de JSON): 105 dans l'état, 200 environ par message, à chaque silence fini. Tranche « lieu » au pire: 25 502 (`tests/tailles.test.ts`), plus 1 200 pour le tram (ESTIMATION, pas une mesure: deux joueurs à bord, dix rendez-vous, huit arrêts d'horloge), plus 105, soit 26 807 sur 32 768. La foule ne garde rien dans l'état.
 
 ## Écouter un air depuis le carnet
 

@@ -1,6 +1,6 @@
 /**
  * Régie de la musique (Web Audio). Elle ne connaît aucun morceau par son nom: elle lit la table
- * (`donnees/musique.json`), demande à `choix.ts` ce qui doit jouer, à `calme.ts` quand se taire,
+ * (`donnees/musique.json`), demande à `choix.ts` ce qui doit jouer, à l'état quand se taire (`simulation/ambiance/`, chez l'hôte),
  * et fait les fondus.
  *
  * Graphe: tiges (mono, panoramique, niveau par rôle) -> gain du morceau (fondu enchaîné) -> somme
@@ -17,7 +17,7 @@ import type { GameEvent } from '../../simulation/noyau/evenements';
 import { dbToGain } from '../espace';
 import { changedFields, keepFields } from '../../plateforme/champs-valides';
 import { generalVolumeOf } from '../general';
-import { loopPosition, SharedQuiet } from './calme';
+import { isCalm, loopPosition } from './calme';
 import { choose, jingleForEvent, type MusicChoice, type MusicContext } from './choix';
 import { ContextReader } from './contexte';
 import { loadMusicSettings, type MusicSettings } from './reglages';
@@ -35,6 +35,7 @@ export interface MusicOptions {
   readonly table: MusicTable;
   /** Adresse servie d'un fichier sous `assets/commun/son/`, `null` s'il manque. */
   readonly assetUrl: (file: string) => string | null;
+  /** N'est plus lu depuis que l'hôte annonce les silences; `main.ts` le donne encore. */
   readonly random: RandomSource;
   readonly storage?: Pick<Storage, 'getItem' | 'setItem'> | null;
   /** Heure de session commune aux deux machines (ms): la position des airs et les silences s'y calent. */
@@ -128,7 +129,7 @@ const START_DELAY = 0.05;
 const RELEASE_STRETCH = 1.5;
 
 export function createMusicDirector(options: MusicOptions): MusicDirector {
-  const { host, view, table, random } = options;
+  const { host, view, table } = options;
   const ctx = host.context;
   const warn = options.warn ?? ((): void => undefined);
   const storage = options.storage ?? null;
@@ -371,13 +372,6 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
   });
 
   // --- Contexte, choix, rythme -----------------------------------------------------------------
-  // Même graine des deux côtés. Les calendriers se séparent quand une machine voit un changement plus
-  // tard que l'autre (`tests/musique-decalage.test.ts`), tant que l'hôte n'annonce pas les silences.
-  const calm = new SharedQuiet(
-    table,
-    random.int(0, 2 ** 31),
-    () => view.content.settings.clock.secondsPerHour,
-  );
   let lastPlace: string | null = null;
   let holdUntil = 0;
   let lastChoice: MusicChoice = choose(table, {
@@ -425,7 +419,6 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
       // Arrivée dans un lieu: son thème court, puis la musique reprend après un instant.
       lastPlace = now.place;
       options.onPlace?.(now.place);
-      calm.arrive();
       const arrival = table.arrivals[now.place];
       // Un thème qui ne part pas (pas encore décodé) ne fait pas attendre la musique.
       if (arrival !== undefined && playJingle(arrival, true))
@@ -439,7 +432,7 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
     }
     const held = clock < holdUntil;
     const wanted = held ? null : lastChoice.track;
-    quiet = !held && calm.quiet(now, lastChoice, options.sessionNow() / 1000);
+    quiet = !held && silent(now.place, lastChoice);
     if (active !== null && drifted(active, dt)) {
       release(active, timing.resyncFadeSeconds);
       active = null;
@@ -451,6 +444,13 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
     tone.frequency.setTargetAtTime(lastChoice.lowpassHz ?? OPEN_HZ, t, 2);
     shade.gain.setTargetAtTime(dbToGain(lastChoice.gainDb), t, 2);
     if (active !== null) stemTargets(active, lastChoice);
+  }
+
+  /** L'hôte annonce-t-il un silence, pour un air qui en a ? La même réponse sur les deux machines. */
+  function silent(place: string, { track, pacing }: MusicChoice): boolean {
+    if (track === null || (table.pacings[pacing] ?? null) === null) return false;
+    const calm = view.world()?.places[place]?.calm ?? [];
+    return isCalm(calm, options.sessionNow() / 1000);
   }
 
   /** Fait taire vite l'air en cours, l'air écouté et ceux qui s'éteignent encore: des coups vont sonner. */

@@ -1,25 +1,27 @@
 // Deux machines qui ne voient pas le monde au même instant (relecture du temps 5: IJ01, IJ03 à IJ06):
 // chacune a son propre état, reçu avec un retard, et sa propre heure de lancement. Vraie régie,
 // vraies graines, heure de session commune.
-//
-// Cinq cas sont des DÉFAUTS CONNUS: l'origine des silences est l'instant où chaque machine voit un
-// changement. L'essai exige aujourd'hui que l'écart existe, et rien d'autre: une erreur, un délai ou
-// une partie sans silence le font rougir. Quand l'hôte annoncera les silences, ils passeront à
-// `agree`, comme le dernier.
+// L'hôte annonce les silences; l'invité lit la même annonce, avec le même retard que le reste.
 import { createRandom } from '@duo/sdk';
 import { describe, expect, it } from 'vitest';
+import type { Calm } from '../src/audio/musique/calme';
 import { createMusicDirector } from '../src/audio/musique/regie';
 import { loadMusicTable } from '../src/audio/musique/table';
 import type { WorldState } from '../src/etat/monde';
+import { createPlaceState } from '../src/simulation/noyau/monde';
+import { HostCalm } from '../src/simulation/ambiance/index';
 import { gameContent, newSim } from './aides';
 import { fakeAudio, fakeLoad } from './aides-regie';
 
 const content = gameContent();
 const table = loadMusicTable();
+const place = content.places.aubrune;
+if (place === undefined) throw new Error('Aubrune absente');
+const AUBRUNE = createPlaceState(content, place);
 const { secondsPerHour } = content.settings.clock;
 const SESSION = 1_798_000_000;
 const STEP = 0.25;
-/** Les défauts se voient dès les graines 1, 3, 17, 40 et 43. */
+/** Sans l'annonce de l'hôte, elles se séparaient dès les graines 1, 3, 17, 40 et 43. */
 const SEEDS = Array.from({ length: 45 }, (_, i) => i + 1);
 
 interface Story {
@@ -51,12 +53,35 @@ function show(world: WorldState, story: Story, t: number): void {
   });
 }
 
-/** Une machine: son état à elle, sa régie; `see` avance d'un pas et dit si elle se tait. */
-function machineOf(story: Story, seed: number, local: 0 | 1): (t: number, seen: number) => boolean {
+function worldOf(story: Story): WorldState {
   const { world } = newSim(content);
   Object.assign(world.common, { place: 'aubrune', phase: 'day', weather: 'clear', day: story.day });
   world.progress.memory['aubrune.acte3.fini'] = { v: true, by: 'duo', day: 1 };
   for (const { body } of world.players) Object.assign(body, { x: 208, y: 113.5, speed: 0 });
+  return world;
+}
+const sessionAt = (seed: number, t: number): number => SESSION + seed * 17 + t;
+
+/** Ce que l'hôte annonce à chaque pas depuis son départ, dans l'ordre. */
+function announcements(story: Story, seed: number, start: number): readonly Calm[] {
+  const world = worldOf(story);
+  const host = new HostCalm(table, content, seed);
+  const line: Calm[] = [];
+  for (let t = start; t < story.seconds; t += STEP) {
+    show(world, story, t - start);
+    line.push(host.look(world, sessionAt(seed, t)));
+  }
+  return line;
+}
+
+/** Une machine: son état à elle, sa régie; rend un pas, qui dit si elle se tait. */
+function machineOf(
+  story: Story,
+  seed: number,
+  local: 0 | 1,
+  announced: readonly Calm[],
+): (t: number, seen: number) => boolean {
+  const world = worldOf(story);
   const audio = fakeAudio();
   let now = 0;
   const director = createMusicDirector({
@@ -71,11 +96,14 @@ function machineOf(story: Story, seed: number, local: 0 | 1): (t: number, seen: 
     assetUrl: (file) => `/${file}`,
     random: createRandom(seed),
     load: fakeLoad,
-    sessionNow: () => (SESSION + seed * 17 + now) * 1000,
+    sessionNow: () => sessionAt(seed, now) * 1000,
   });
   return (t, seen) => {
     now = t;
     show(world, story, seen);
+    // L'annonce arrive avec le reste de l'état, donc en retard comme lui; rien avant l'hôte.
+    const calm = announced[Math.floor(seen / STEP)] ?? [];
+    world.places.aubrune = { ...AUBRUNE, calm: calm.map(([from, to]) => [from, to]) };
     audio.advance(STEP);
     director.frame(STEP);
     return director.state().quiet;
@@ -84,8 +112,10 @@ function machineOf(story: Story, seed: number, local: 0 | 1): (t: number, seen: 
 
 /** Le plus long désaccord de suite (s) entre les deux machines, une fois les deux lancées. */
 function longestGap(story: Story, lag: Lag, seed: number): number {
-  const [host, guest] = [machineOf(story, seed, 0), machineOf(story, seed, 1)];
   const [hostStart, guestStart] = lag.start;
+  const announced = announcements(story, seed, hostStart);
+  const host = machineOf(story, seed, 0, announced);
+  const guest = machineOf(story, seed, 1, announced);
   let longest = 0;
   let gap = 0;
   let silent = 0;
@@ -118,22 +148,17 @@ describe('deux machines décalées se taisent ensemble, à un tic près', () => 
       for (const seed of SEEDS) expect(longestGap(story, together(0), seed)).toBe(0);
   });
 
-  const worst = (story: Story, lag: Lag): number =>
-    Math.max(...SEEDS.map((seed) => longestGap(story, lag, seed)));
-  const allowed = (lag: Lag): number => lag.state + table.timing.tickSeconds;
-
   it.each<[string, Story, Lag]>([
     ['fin de scène vue un tic plus tard', SCENE, together(0.5)],
     ['fin de scène vue 2 s plus tard', SCENE, together(2)],
     ['changement de rythme de 21 h vu un tic plus tard', EVENING, together(0.5)],
     ['l’invité charge 2 s de plus', EVENING, { start: [0, 2], state: 0.1 }],
     ['fête rouverte, l’hôte charge 15 s de plus', FEAST, { start: [15, 0], state: 0.1 }],
-  ])('DÉFAUT CONNU, %s: elles se séparent', (_name, story, lag) => {
-    expect(worst(story, lag)).toBeGreaterThan(20 + allowed(lag));
-  });
-
-  it('fête rouverte, l’invité charge 15 s de plus', () => {
-    const lag: Lag = { start: [0, 15], state: 0.1 };
-    expect(worst(FEAST, lag)).toBeLessThanOrEqual(allowed(lag));
+    ['fête rouverte, l’invité charge 15 s de plus', FEAST, { start: [0, 15], state: 0.1 }],
+  ])('%s', (_name, story, lag) => {
+    for (const seed of SEEDS)
+      expect(longestGap(story, lag, seed), `graine ${String(seed)}`).toBeLessThanOrEqual(
+        lag.state + table.timing.tickSeconds,
+      );
   });
 });
