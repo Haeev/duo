@@ -92,7 +92,7 @@
         {
           "id": "article-7",
           "objective": "Porte le règlement à Firmin, sur le quai.",
-          "doneText": "Firmin a lu l'article 7: zéro sur quatre.",
+          "doneText": "Firmin a lu l'article 7 : zéro sur quatre.",
           "target": {
             "villager": "firmin"
           },
@@ -517,7 +517,7 @@
         {
           "id": "version-firmin",
           "objective": "Retourne voir Firmin: il a sa version, lui aussi.",
-          "doneText": "Firmin l'a vu: la pendule avançait d'une minute.",
+          "doneText": "Firmin l'a vu : la pendule avançait d'une minute.",
           "target": {
             "villager": "firmin"
           },
@@ -549,7 +549,7 @@
         {
           "id": "odette-sait",
           "objective": "Deux têtes de mule, deux versions. Odette sait tout: demande-lui.",
-          "doneText": "Odette l'a dit: Honorine a tout vu.",
+          "doneText": "Odette l'a dit : Honorine a tout vu.",
           "target": {
             "villager": "odette"
           },
@@ -581,7 +581,7 @@
         {
           "id": "oeuf",
           "objective": "Cuis un œuf au plat sur le réchaud de la maison, jaune entier, et montre-le à Honorine.",
-          "doneText": "L'œuf est parfait, dit Honorine: il est pour Marthe.",
+          "doneText": "L'œuf est parfait, dit Honorine : il est pour Marthe.",
           "target": {
             "villager": "honorine"
           },
@@ -678,7 +678,7 @@
         {
           "id": "aveu-ambroise",
           "objective": "Dis à Ambroise ce que tu sais de l'ordre de la Compagnie.",
-          "doneText": "Ambroise l'avoue: il a obéi, et il le regrette.",
+          "doneText": "Ambroise l'avoue : il a obéi, et il le regrette.",
           "target": {
             "villager": "ambroise"
           },
@@ -1019,7 +1019,7 @@
         {
           "id": "veille-du-train",
           "objective": "Le train passe dans la matinée, entre 8 h et 13 h. D'ici là, sois reposé (au lit s'il le faut) et lavé (la pompe suffit).",
-          "doneText": "L'un de vous est propre et reposé. Et l'autre ?",
+          "doneText": "L'un de vous est propre et reposé. Et l'autre ?",
           "target": {
             "point": "maison-lit-g"
           },

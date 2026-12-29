@@ -19,7 +19,7 @@
         {
           "id": "farine",
           "objective": "Berthe a fini de compter sa farine. Va la voir dans la cour du moulin, et parle fort: la meule est jalouse.",
-          "doneText": "Berthe a compté: onze kilos de moins.",
+          "doneText": "Berthe a compté : onze kilos de moins.",
           "target": {
             "villager": "berthe"
           },
@@ -84,7 +84,7 @@
         {
           "id": "jeanne",
           "objective": "Jeanne aussi a vu quelque chose au moulin. Elle a sûrement un carnet là-dessus.",
-          "doneText": "Jeanne l'a dit: il sent le beurre chaud.",
+          "doneText": "Jeanne l'a dit : il sent le beurre chaud.",
           "target": {
             "villager": "jeanne"
           },
@@ -222,7 +222,7 @@
         {
           "id": "mado",
           "objective": "Mado rit trop fort, et elle cache un torchon. Demande-lui gentiment.",
-          "doneText": "Mado l'a dit: Barnabé pétrit la nuit, en cachette.",
+          "doneText": "Mado l'a dit : Barnabé pétrit la nuit, en cachette.",
           "target": {
             "villager": "mado"
           },

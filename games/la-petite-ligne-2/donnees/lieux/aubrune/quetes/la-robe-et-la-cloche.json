@@ -185,7 +185,7 @@
         {
           "id": "jeanne",
           "objective": "Une ficelle, des miettes de biscuit, deux enfants qui regardent ailleurs: va parler à Jeanne.",
-          "doneText": "Jeanne l'a dit: Léon tire la ficelle.",
+          "doneText": "Jeanne l'a dit : Léon tire la ficelle.",
           "target": {
             "villager": "jeanne"
           },
@@ -217,7 +217,7 @@
         {
           "id": "mot-marthe",
           "objective": "Porte à Marthe le mot de sa mère, trouvé sur la robe.",
-          "doneText": "Marthe le sait: leur mère avait monté la robe au clocher.",
+          "doneText": "Marthe le sait : leur mère avait monté la robe au clocher.",
           "target": {
             "villager": "marthe"
           },
@@ -250,7 +250,7 @@
         {
           "id": "mot-honorine",
           "objective": "Porte à Honorine le mot de sa mère, trouvé sur la robe.",
-          "doneText": "Honorine cherche un prétexte: refondre la Fêlée.",
+          "doneText": "Honorine cherche un prétexte : refondre la Fêlée.",
           "target": {
             "villager": "honorine"
           },

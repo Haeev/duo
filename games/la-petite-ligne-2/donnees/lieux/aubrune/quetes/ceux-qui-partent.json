@@ -138,7 +138,7 @@
         {
           "id": "registre",
           "objective": "Montre le registre de nuit à Firmin. Surtout les six dernières semaines.",
-          "doneText": "Firmin l'avoue: six semaines du registre sont de sa main.",
+          "doneText": "Firmin l'avoue : six semaines du registre sont de sa main.",
           "target": {
             "villager": "firmin"
           },
@@ -238,7 +238,7 @@
         {
           "id": "developpement",
           "objective": "Au matin, retrouve Lucie sur la place: la photo est développée.",
-          "doneText": "La photo est développée: neuf carrés clairs.",
+          "doneText": "La photo est développée : neuf carrés clairs.",
           "target": {
             "villager": "lucie"
           },
@@ -322,7 +322,7 @@
         {
           "id": "compte",
           "objective": "Vingt âmes au registre de la halte: demande à Firmin où en est le compte.",
-          "doneText": "Firmin a compté: il manque cinq âmes.",
+          "doneText": "Firmin a compté : il manque cinq âmes.",
           "target": {
             "villager": "firmin"
           },
@@ -473,7 +473,7 @@
         {
           "id": "moulin",
           "objective": "Berthe signera quand sa meule aura tourné: ouvre la vanne du bief, au bout de l'Île, à l'ouest.",
-          "doneText": "La vanne est ouverte: la roue tourne.",
+          "doneText": "La vanne est ouverte : la roue tourne.",
           "target": {
             "point": "v1"
           },
@@ -614,7 +614,7 @@
         {
           "id": "registre-plein",
           "objective": "Les signatures y sont: porte le registre de la halte à Firmin.",
-          "doneText": "Vingt âmes au registre: Firmin a compté.",
+          "doneText": "Vingt âmes au registre : Firmin a compté.",
           "target": {
             "villager": "firmin"
           },
@@ -723,7 +723,7 @@
         {
           "id": "marthe-manque",
           "objective": "Dis à Marthe ce qui manque sur la dalle.",
-          "doneText": "Marthe l'a dit: on ne grave pas Émile, on l'attend.",
+          "doneText": "Marthe l'a dit : on ne grave pas Émile, on l'attend.",
           "target": {
             "villager": "marthe"
           },
@@ -1379,7 +1379,7 @@
         {
           "id": "troisieme-lettre",
           "objective": "Lucie te cherche partout: elle a une lettre pour toi, postée à Hautefonte.",
-          "doneText": "É. L. écrit de Hautefonte: merci pour la lanterne.",
+          "doneText": "É. L. écrit de Hautefonte : merci pour la lanterne.",
           "target": {
             "villager": "lucie"
           },

@@ -161,7 +161,7 @@
               "text": "Achille rallume son four au bois flotté: porte-lui un morceau. Il pêche à la fosse, sur l'Île."
             }
           ],
-          "doneText": "Achille a son bois flotté: le four brûle bleu.",
+          "doneText": "Achille a son bois flotté : le four brûle bleu.",
           "target": {
             "villager": "achille"
           },
@@ -348,7 +348,7 @@
         {
           "id": "ambroise",
           "objective": "À Ambroise, au bout de la Grand-Route, il manque un contrepoids: trouve-lui un galet veiné sur la grève du gué.",
-          "doneText": "Ambroise a son contrepoids: 42 grammes.",
+          "doneText": "Ambroise a son contrepoids : 42 grammes.",
           "target": {
             "villager": "ambroise"
           },
@@ -543,7 +543,7 @@
         {
           "id": "bruit-demain",
           "objective": "Le bourg te connaît. Jeanne prépare un second pari pour demain, une fois votre nuit à la pension passée.",
-          "doneText": "La nuit est passée: Jeanne a un autre pari.",
+          "doneText": "La nuit est passée : Jeanne a un autre pari.",
           "target": {
             "point": "pension-lit-a"
           },
@@ -768,7 +768,7 @@
         {
           "id": "bruit-ambroise",
           "objective": "D'après Mado, Firmin a avalé son képi. Demande à Ambroise combien de temps ça prend.",
-          "doneText": "Ambroise a calculé: 4 h 12, boutons compris.",
+          "doneText": "Ambroise a calculé : 4 h 12, boutons compris.",
           "target": {
             "villager": "ambroise"
           },
@@ -889,7 +889,7 @@
               "text": "Odette accuse le chat d'Achille. Va lui en parler: il pêche à la fosse, sur l'Île."
             }
           ],
-          "doneText": "Achille l'a dit: il n'a pas de chat.",
+          "doneText": "Achille l'a dit : il n'a pas de chat.",
           "target": {
             "villager": "achille"
           },
@@ -1150,7 +1150,7 @@
               "text": "Plus un seul constat en poche. Firmin en a gardé le modèle: demande-lui-en un autre, sur le quai."
             }
           ],
-          "doneText": "Ambroise a lu: le képi, « avalé d'un trait ».",
+          "doneText": "Ambroise a lu : le képi, « avalé d'un trait ».",
           "target": {
             "villager": "ambroise"
           },
@@ -1198,7 +1198,7 @@
               "text": "Plus un seul constat en poche. Firmin en a gardé le modèle: demande-lui-en un autre, sur le quai."
             }
           ],
-          "doneText": "Honorine l'a lu: Firmin a recraché son képi, le pauvre.",
+          "doneText": "Honorine l'a lu : Firmin a recraché son képi, le pauvre.",
           "target": {
             "villager": "honorine"
           },
@@ -1286,7 +1286,7 @@
         {
           "id": "bruit-jeanne-gagne",
           "objective": "Jeanne recolle les deux versions. Va voir ce que le bruit est devenu.",
-          "doneText": "Jeanne a gagné son pari: le bruit court.",
+          "doneText": "Jeanne a gagné son pari : le bruit court.",
           "target": {
             "villager": "jeanne"
           },

@@ -586,7 +586,7 @@ describe('file des avis', () => {
     expect(h.run(30_000).map((s) => s.text)).toEqual(
       talks.map(({ step }) => {
         const fact = steps.find((s) => s.id === step)?.doneText ?? '?';
-        return `À relire au carnet (C), dans « ${line?.title ?? '?'} » : ${fact}`;
+        return `À relire au carnet (C), dans « ${line?.title ?? '?'} » : ${fact.replaceAll('\u00a0', ' ')}`;
       }),
     );
   });

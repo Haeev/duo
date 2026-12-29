@@ -583,7 +583,7 @@
         {
           "id": "reponse",
           "objective": "Raconte la nuit à Firmin.",
-          "doneText": "Firmin l'a dit: c'était le vent. Sûrement.",
+          "doneText": "Firmin l'a dit : c'était le vent. Sûrement.",
           "target": {
             "villager": "firmin"
           },

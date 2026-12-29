@@ -180,6 +180,11 @@ describe('contrôle des dialogues au chargement', () => {
     const told = steps.filter(({ s }) => givesNotice(s));
     expect(told.length).toBeGreaterThanOrEqual(165);
     expect(told.filter(({ s }) => (s.doneText ?? '') === '').map(({ id }) => id)).toEqual([]);
+    // Lu dans une ligne d'interface: sa typographie, l'espace insécable avant « : ; ! ? ».
+    const loose = told.filter(({ s }) =>
+      /[^\u00a0][:;!?»](?!\d)|«[^\u00a0]/.test(s.doneText ?? ''),
+    );
+    expect(loose.map(({ s }) => s.doneText)).toEqual([]);
   });
 
   it('refuse un réveil au choix sans scène d’avant l’aube', () => {

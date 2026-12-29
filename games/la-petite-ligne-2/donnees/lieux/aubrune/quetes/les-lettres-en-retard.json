@@ -124,7 +124,7 @@
         {
           "id": "basile",
           "objective": "Le pli de B. Cornu: rends-le à Basile, à son atelier. C'est lui qui dit si sa lettre part encore.",
-          "doneText": "Basile a relu sa lettre: elle part.",
+          "doneText": "Basile a relu sa lettre : elle part.",
           "target": {
             "villager": "basile"
           },
@@ -157,7 +157,7 @@
         {
           "id": "odette",
           "objective": "Basile a dit « porte-la »: remets ses quatre pages à Odette. Trente ans de retard, pas un jour de plus.",
-          "doneText": "Odette a lu Basile: dimanche, il y a de la tourte pour deux.",
+          "doneText": "Odette a lu Basile : dimanche, tourte pour deux.",
           "target": {
             "villager": "odette"
           },
@@ -194,7 +194,7 @@
         {
           "id": "marthe",
           "objective": "Le pli de M. Bousquet: rends-le à Marthe, sur le parvis.",
-          "doneText": "Marthe avait remboursé sa sœur: quatre francs vingt.",
+          "doneText": "Marthe avait remboursé sa sœur : quatre francs vingt.",
           "target": {
             "villager": "marthe"
           },

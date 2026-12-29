@@ -223,7 +223,7 @@
         {
           "id": "nuit",
           "objective": "Le concert est pour demain: va dormir, les cymbales sous l'oreiller.",
-          "doneText": "La nuit est passée: jour de concert.",
+          "doneText": "La nuit est passée : jour de concert.",
           "target": {
             "point": "maison-lit-g"
           },
@@ -261,7 +261,7 @@
         {
           "id": "trac",
           "objective": "Le train est annoncé et personne n'a vu le chef. Solange fait les cent pas devant la mercerie.",
-          "doneText": "Solange l'a dit: Armand a le trac.",
+          "doneText": "Solange l'a dit : Armand a le trac.",
           "target": {
             "villager": "solange"
           },
