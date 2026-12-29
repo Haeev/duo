@@ -10,6 +10,7 @@
 import type { PlaceContent } from '../../donnees/charger';
 import type { PlayerIndex } from '../../donnees/schemas/communs';
 import { freshTramState, type TramRide } from '../../etat/tramway';
+import { heldToolKind } from '../collections/visee';
 import { MINUTES_PER_DAY } from '../noyau/constantes';
 import { bodyCollides, nearestFreeCell } from '../noyau/grille';
 import { addMinutes } from '../noyau/horloge';
@@ -547,7 +548,12 @@ export const tramSystem: GameSystem = {
       const place = here(sim);
       // L'écran nomme ce qu'il montrait: autre chose qu'une portière n'a pas manqué la rame. Rien
       // (`null`): la portière vient peut-être de s'effacer sous le doigt, la date en décide.
-      const other = typeof intent.target === 'string' && parseRameAim(sim, intent.target) === null;
+      // Appareil ou filet en main, l'appui sans bulle est pour lui: la rame qui part se photographie.
+      const held = heldToolKind(sim.content, sim.world.players[player]);
+      const other =
+        typeof intent.target === 'string'
+          ? parseRameAim(sim, intent.target) === null
+          : intent.target === null && (held === 'camera' || held === 'net');
       const missed =
         place === undefined || other ? null : missedRame(sim, place, player, intent.tick);
       if (missed === null) return false;
