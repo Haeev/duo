@@ -192,6 +192,49 @@ export const EauRailSchema = v.strictObject({
       raison: Pourquoi,
     }),
   ),
+  /**
+   * Voies en hauteur (rampe et viaduc du tram): chaque point porte l'altitude du rail au-dessus du
+   * sol. Source du plan seulement: ni la carte ni le rendu ne les lisent encore. Leurs hauteurs
+   * libres se contrôlent dans `voies-hautes.ts`.
+   */
+  voies_hautes: v.exactOptional(
+    v.strictObject({
+      /** Épaisseur du tablier, et sa demi-largeur autour du milieu des voies (m). */
+      tablier: Num,
+      demi_largeur: Num,
+      voies: v.array(
+        v.strictObject({
+          id: Id,
+          /** La voie noyée (`rails`) qu'elle prolonge. */
+          suite_de: Id,
+          nom: Texte,
+          /** x, y, altitude du rail (m). */
+          pts: v.pipe(v.array(v.tuple([Num, Num, Num])), v.minLength(2)),
+          raison: Pourquoi,
+        }),
+      ),
+      piles: v.array(
+        v.strictObject({
+          id: Id,
+          x: Num,
+          y: Num,
+          /** Côté de la pile, et le quai qui la porte (x, y, largeur, profondeur). */
+          cote: Num,
+          quai: v.tuple([Num, Num, Num, Num]),
+          raison: Pourquoi,
+        }),
+      ),
+      arches: v.array(
+        v.strictObject({
+          id: Id,
+          rect: v.tuple([Num, Num, Num, Num]),
+          /** Hauteur de l'arche à la clé (m). */
+          cle: Num,
+          raison: Pourquoi,
+        }),
+      ),
+    }),
+  ),
 });
 
 // ---- dehors/chemins.json

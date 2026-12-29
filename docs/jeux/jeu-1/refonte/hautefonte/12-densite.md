@@ -302,7 +302,7 @@ Source: `plan/dessiner_plan.py` (`POSES_DENSITE`, `DEPOT_CORPS`, `BD_AXE`, `PASS
 - **Nourrir**: quatre coins de pigeons (parvis, place, marché, quai 9 sous le viaduc).
 
 - **Chiner**: trois `etal-des-quatre-saisons` (la marchande de la place, deux places au marché du terre-plein), un mètre libre derrière chacun pour qui le tient.
-- **Vitrines** (`COMMERCES_IMMEUBLES`): café à la brasserie et au Buffet, boulangerie et ses voisines rue du Terminus, horlogerie à l'angle de la Cité, librairie rue du Terminus sud; rue de la Lampisterie, librairie, lampisterie derrière son étal, chapellerie et mercerie à l'ouest, tabac à l'est. Le café de la Lampisterie et celui des Employés viennent de leurs terrasses. Les terrasses gardent leurs heures par défaut (7 h à 23 h, celles de la brasserie).
+- **Vitrines** (`COMMERCES_IMMEUBLES`): café à la brasserie et au Buffet, boulangerie et ses voisines rue du Terminus, horlogerie à l'angle de la Cité, librairie rue du Terminus sud; rue de la Lampisterie, librairie, lampisterie derrière son étal, chapellerie et mercerie à l'ouest, tabac à l'est. Le café de la Lampisterie et celui des Employés se déclarent eux aussi sur leurs immeubles (ils se déduisaient de leurs terrasses, et le changement de guéridons les avait effacés). Contrôle: `tests/vitrines-hautefonte.test.ts`. Les terrasses gardent leurs heures par défaut (7 h à 23 h, celles de la brasserie).
 
 ### Mesure avant et après (section 13 du script, inchangée)
 
@@ -326,29 +326,43 @@ Ce qui reste: sur la place, quatre cases de creux, un vide de 8,1 m à 22 h (seu
 **Réserve sur les tableaux de `plan.md`, 5.5 (2026-12-29).** La mesure ne se modifie pas sans l'accord du client.
 
 - **Le tableau brut vient de baisser à tort** (place 7 % puis 0 %, rue secondaire 26 % puis 14 %, 15 dépassements puis 22), alors que la ville répond mieux. La mesure compte par nom de type et ne connaît pas la brique « lire »: les panneaux, ardoises et poteaux qui se lisent maintenant ont des types neufs (le texte d'un avis est dans sa fiche, pas sur l'objet posé), donc elle ne les voit plus.
-- **La colonne à lire est « ce qui répond vraiment à la touche »**, calculée à part: seulement les objets présents à cette heure dont une brique répond, commerces à leurs heures, avec les valeurs du jeu (`src/simulation/rue/densite.ts`) et les seuils du cahier. Entre parenthèses, le même calcul avant cette tranche. Des 263 cibles notées « interagir », 112 étaient muettes; il en reste 2 sur 268, les pots du fleuriste. Le calcul par briques en compte 6: les quatre panneaux du tram n'ont pas de brique, ils ouvrent l'horaire par le tramway (`tramway/gare.json`, `boards`).
-- La mesure ne lit pas les heures non plus: « sans les feux » retire les dix feux de nuit, « à l'heure vraie » ne garde que ce qui est présent un mardi à cette heure.
+- **La colonne à lire est « ce qui répond »**: seulement les objets présents à cette heure dont une brique répond, commerces à leurs heures, avec les valeurs du jeu (`src/simulation/rue/densite.ts`) et les seuils du cahier. Le calcul par briques compte comme muets les quatre panneaux du tram: ils ouvrent l'horaire par le tramway (`tramway/gare.json`, `boards`).
+- **Refaire ces tableaux**: colonne « tableau », `python3 -I plan/dessiner_plan.py --prototype` (repris de `plan.md`, 5.5); toutes les autres, et les deux relevés qui suivent, `python3 -I plan/mesurer_reponse.py`, qui les écrit ici. « Sans les feux » retire les braseros de nuit, « à l'heure vraie » ne garde que ce qui est présent un mardi à cette heure: la mesure, elle, ne lit pas les heures.
 
-| Part des centres qui tiennent | 8 h 15: tableau | sans les feux | à l'heure vraie | ce qui répond vraiment à la touche (avant) | 22 h: tableau | sans les feux | à l'heure vraie | ce qui répond vraiment à la touche (avant) |
+<!-- genere:reponse-parts -->
+
+| Part des centres qui tiennent | 8 h 15: tableau | 8 h 15: sans les feux | 8 h 15: à l'heure vraie | 8 h 15: ce qui répond | 22 h: tableau | 22 h: sans les feux | 22 h: à l'heure vraie | 22 h: ce qui répond |
 |---|---|---|---|---|---|---|---|---|
-| place | 0 % | 0 % | 0 % | 2 % (0 %) | 6 % | 1 % | 0 % | 8 % (0 %) |
-| boulevard | 5 % | 4 % | 4 % | 7 % (0 %) | 12 % | 6 % | 5 % | 3 % (0 %) |
-| rue commerçante | 3 % | 3 % | 2 % | 0 % (0 %) | 11 % | 9 % | 11 % | 8 % (0 %) |
-| rue secondaire | 14 % | 13 % | 12 % | 17 % (1 %) | 29 % | 27 % | 26 % | 22 % (0 %) |
-| cour d'îlot | 0 % | 0 % | 0 % | 0 % (0 %) | 17 % | 6 % | 17 % | 6 % (0 %) |
-| hall et quai de gare | 1 % | 0 % | 0 % | 10 % (2 %) | 1 % | 0 % | 0 % | 34 % (5 %) |
+| place | 0 % | 0 % | 0 % | 2 % | 8 % | 3 % | 0 % | 10 % |
+| boulevard | 5 % | 4 % | 4 % | 7 % | 12 % | 6 % | 5 % | 3 % |
+| rue commerçante | 12 % | 7 % | 10 % | 2 % | 33 % | 27 % | 15 % | 11 % |
+| rue secondaire | 18 % | 16 % | 16 % | 19 % | 32 % | 30 % | 28 % | 24 % |
+| cour d'îlot | 0 % | 0 % | 0 % | 0 % | 17 % | 6 % | 17 % | 6 % |
+| hall et quai de gare | 1 % | 0 % | 0 % | 10 % | 1 % | 0 % | 0 % | 34 % |
+
+<!-- fin:reponse-parts -->
+
+<!-- genere:reponse-muets -->
+
+Cibles que la mesure note « interagir » et dont la fiche n'a aucune brique: **7 sur 220** (panneau-d-affichage, point-histoire, pot-de-fleurs, poteau-indicateur).
+
+<!-- fin:reponse-muets -->
 
 Les dépassements, réels ou voulus, un par un: `plan.md`, 5.5.
 
-**La rue commerçante, à l'heure vraie.** Par cadre, en ne comptant que ce qui répond à la touche, foule non comptée (seuils: VOIR 6, FAIRE 2, INTERAGIR 5):
+**La rue commerçante, à l'heure vraie.** Moyenne par cadre, en ne comptant que ce qui répond à la touche, foule non comptée (seuils: VOIR 6, FAIRE 2, INTERAGIR 5):
 
-| Heure | VOIR (avant, après) | FAIRE (avant, après) | INTERAGIR (avant, après) |
+<!-- genere:reponse-cadres -->
+
+| Heure | VOIR | FAIRE | INTERAGIR |
 |---|---|---|---|
-| 8 h 15 | 0,4, 1,3 | 0,4, 0,7 | 1,4, 2,8 |
-| 12 h 15 | 0,4, 1,3 | 0,4, 0,8 | 1,4, 2,9 |
-| 22 h | 0,4, 1,3 | 0,4, 0,9 | 1,4, 3,0 |
+| 8 h 15 | 1,6 | 2,7 | 5,1 |
+| 12 h 15 | 1,6 | 2,8 | 5,3 |
+| 22 h | 1,6 | 1,6 | 4,0 |
 
-Elle répond deux fois plus, elle ne tient toujours pas ses seuils de jour (aucun centre à midi). Le tabac et la librairie n'ont rien à vendre qui existe: leur ardoise et leur présentoir se lisent, et l'ardoise renvoie chez Nanou.
+<!-- fin:reponse-cadres -->
+
+Au 28 décembre, avant l'ouverture des commerces, un cadre de cette rue offrait en moyenne 0,4 chose à faire et 1,4 à toucher. Elle ne tient toujours pas ses seuils de jour. Le tabac et la librairie n'ont rien à vendre qui existe: leur ardoise et leur présentoir se lisent, et l'ardoise renvoie chez Nanou.
 
 **Rue du Terminus, de la Cité au boulevard.** La rive nord, vue, a une voiture à l'arrêt (172; 417,2), les cagettes de l'épicier (168,5; 413,5) et la table aux vieux journaux, qui se lit de 8 h à 19 h (173; 413,5). Le trottoir sud et la moitié sud de la chaussée restent vides exprès: les façades du sud les cachent à la caméra (4.1).
 

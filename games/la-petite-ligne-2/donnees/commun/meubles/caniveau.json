@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "caniveau",
+  "name": "Caniveau",
+  "model": "dig-spot",
+  "pourquoi": "Au bord d'un carrefour en pente, l'eau pousse ce que les passants perdent.",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": false,
+  "placeable": false,
+  "series": "metropole",
+  "bricks": [
+    {
+      "brick": "harvest",
+      "resource": "fouille-caniveau"
+    }
+  ],
+  "placement": {
+    "family": "nature"
+  }
+}

@@ -136,12 +136,52 @@ describe('ce que la rue rentre et sort', () => {
     expect(present(TUESDAY, 2, spot)).toEqual([]);
   });
 
-  it('sur toute la carte, aucun étal ne donne à manger sans vendeur', () => {
+  it('sur toute la carte, aucun étal ne donne à manger sans vendeur, hors les fruits tachés du primeur', () => {
     const food = (item: string): boolean => content.items[item]?.food !== null;
     const free = place.map.objects.filter((o) =>
-      content.props[o.type]?.bricks.some((b) => b.brick === 'gather' && food(b.gives.item)),
+      content.props[o.type]?.bricks.some(
+        (b) =>
+          (b.brick === 'gather' && food(b.gives.item)) ||
+          (b.brick === 'harvest' &&
+            content.resources[b.resource]?.loot.some(({ item }) => food(item))),
+      ),
     );
-    expect(free.map((o) => o.id)).toEqual([]);
+    // Voulu: ce que le primeur ne peut plus vendre, un seul par jour et pour les deux joueurs.
+    expect(free.map((o) => o.id)).toEqual(['primeur-lampisterie-taches']);
+  });
+
+  it('hors des heures de son commerce, un étal est rentré, sauf le mobilier qui reste dehors', () => {
+    // Scellés ou trop lourds: ils ferment sans bouger. Tout autre étal se rentre.
+    const stays = [
+      'etal-lampisterie',
+      'cafe-lampisterie-table-1',
+      'cafe-lampisterie-table-2',
+      'depot-presse-lampisterie',
+      'ville-cafe-lampisterie-comptoir',
+    ];
+    const stalls = place.map.objects.flatMap((o) => {
+      const shop = content.props[o.type]?.bricks.find((b) => b.brick === 'shop')?.shop;
+      const hours = shop === undefined ? undefined : place.shops[shop]?.hours;
+      return hours === undefined || stays.includes(o.id) ? [] : [{ id: o.id, hours }];
+    });
+    expect(stalls.map(({ id }) => id).sort()).toEqual([
+      'depot-pain-lampisterie',
+      'ville-boulangerie-terminus',
+      'ville-buvette-quai-9',
+      'ville-gateaux-parvis',
+      'ville-lamp-tourtes-soir',
+    ]);
+    const out: string[] = [];
+    for (const { id, hours } of stalls)
+      for (let minute = 0; minute < 1440; minute += 30) {
+        // Un quart d'heure pour installer.
+        if (minute >= hours.from - 15 && minute < hours.to) continue;
+        if (present(TUESDAY, minute / 60, [id]).length > 0)
+          out.push(`${id} à ${String(minute / 60)} h`);
+      }
+    // La buvette fait la pause: rien au quai 9 à midi.
+    expect(present(TUESDAY, 12, ['ville-buvette-quai-9'])).toEqual([]);
+    expect(out).toEqual([]);
   });
 
   it.each([

@@ -26,6 +26,18 @@ export interface ReglesVoies {
   readonly objets: ReadonlyMap<string, string>;
   /** Bâtiments que la voie traverse, par identifiant. */
   readonly batiments: ReadonlySet<string>;
+  /** Hauteurs libres autour des voies en hauteur (`voies-hautes.ts`). */
+  readonly hauteurs?: ReglesHauteurs;
+}
+
+/** Mesures des voies en hauteur (m, sauf la pente, en part de la longueur). */
+export interface ReglesHauteurs {
+  readonly pente: number;
+  readonly rail: number;
+  readonly abord: number;
+  readonly pied: number;
+  readonly pile: number;
+  readonly matiere: number;
 }
 
 type Point = readonly [number, number];

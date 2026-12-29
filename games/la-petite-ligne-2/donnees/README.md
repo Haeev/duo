@@ -112,6 +112,16 @@ Exemple: les trouvailles de berge d'Aubrune (`coquilles-de-greve`, `plumes-de-he
 5. Un point de plus: une ligne dans `meubles` de `donnees-src/lieux/<lieu>/plan/dehors/mobilier.json` (case au bord de l'eau, « pourquoi »), puis `pnpm lieu <lieu>`, qui lance `controler_trouvailles.py` (0 erreur).
 6. `pnpm test`; sans dessin, l'objet entre dans les exceptions provisoires de `tests/interface-plume.test.ts`.
 
+## Ajouter ce qu'une boutique donne une fois par jour (seau, cagette, table d'invendus)
+
+Exemple: `commun/meubles/boite-a-livres.json` et `commun/ressources/livres-a-prendre.json` (rue de la Lampisterie, Hautefonte).
+
+1. Le contenant a deux modèles, garni et vide: `states: { "bare": "<modèle>-bare" }` au manifeste (copier une entrée `don` de `assets-src/decors/chantier-ville/chantier-ville.toml`).
+2. `pnpm nouveau ressource <id>`: `kind: "dig"`, `respawnDays: 1`, `after: "bare"` (jamais `gone`: un meuble solide disparu bloquerait encore), un nom de ressource différent de celui du meuble.
+3. `pnpm nouveau meuble <id>`: `solid: true`, la brique `harvest`, la `series` du lieu, et un nom qui dit que c'est gratuit (« Invendus d'hier, servez-vous »).
+4. Poser devant la vitrine du bon commerce, à ses heures (`--quand boutiques-ouvertes`), et l'inscrire dans `donnees-src/pose/vitrines.json`.
+5. Contrôles: `tests/lampisterie-hautefonte.test.ts` et `tests/vitrines-hautefonte.test.ts`.
+
 ## Un obstacle à défaire une fois pour toutes (les ronces de la maison)
 
 Exemple: `commun/ressources/ronces-maison.json`, `commun/meubles/ronces-maison.json`, étape `debroussailler` de `lieux/aubrune/quetes/le-train-de-5h12.json`.

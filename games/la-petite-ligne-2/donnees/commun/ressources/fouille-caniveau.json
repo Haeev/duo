@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "id": "fouille-caniveau",
+  "name": "Quelque chose brille au caniveau",
+  "kind": "dig",
+  "verb": "Ramasser",
+  "clip": "reach",
+  "seconds": 1,
+  "tool": null,
+  "minTier": 0,
+  "work": 1,
+  "dirty": false,
+  "effort": 0,
+  "after": "gone",
+  "respawnDays": 1,
+  "toGround": false,
+  "rolls": 1,
+  "loot": [
+    {
+      "item": "jeton-de-cantine",
+      "min": 1,
+      "max": 1,
+      "weight": 9,
+      "rare": false,
+      "hours": null,
+      "weathers": [],
+      "seasons": []
+    },
+    {
+      "item": "vieille-piece",
+      "min": 1,
+      "max": 1,
+      "weight": 1,
+      "rare": true,
+      "hours": null,
+      "weathers": [],
+      "seasons": []
+    }
+  ]
+}
