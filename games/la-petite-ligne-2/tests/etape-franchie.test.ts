@@ -79,13 +79,23 @@ function screen(page: FakePage, sim: Sim, me: PlayerIndex) {
 }
 
 /** Le même contenu, où cette étape a un texte d'étape finie. */
-function withDoneText(from: Content, quest: string, step: string, doneText: string): Content {
+function withDoneText(
+  from: Content,
+  quest: string,
+  step: string,
+  doneText: string | undefined,
+): Content {
   const place = placeOf(from);
   const line = place.quests[quest];
   if (line === undefined) throw new Error(quest);
   const chapters = line.chapters.map((c) => ({
     ...c,
-    steps: c.steps.map((s) => (s.id === step ? { ...s, doneText } : s)),
+    steps: c.steps.map((s) => {
+      if (s.id !== step) return s;
+      const told = { ...s, doneText: doneText ?? '' };
+      if (doneText === undefined) Reflect.deleteProperty(told, 'doneText');
+      return told;
+    }),
   }));
   const quests = { ...place.quests, [quest]: { ...line, chapters } };
   return { ...from, places: { ...from.places, [AUBRUNE]: { ...place, quests } } };
@@ -413,6 +423,40 @@ describe('ligne « Étape franchie »', () => {
       { ...event, decision: 'baronne', player: 0, state: 'split' },
     ] as unknown as GameEvent[]);
     expect(guest.notice(5)).toContain('« La Baronne » : deux avis différents');
+  });
+
+  it('les lignes portent de vraies espaces insécables, contre les signes seuls en début de ligne', () => {
+    const sim = afterStory(content, []);
+    const event = doneBy(0, QUEST, 'commande-jardin');
+    const told = doneBy(0, QUEST, STEP);
+    remember(contextOf(sim), 'entendu.aubrune.honorine-confidence.j0', 1, 0);
+    // Texte brut, sans l'aide `plain`: c'est l'espace elle-même qui est exigée.
+    expect(stepLine(sim.world, content, 1, event)?.text).toContain('franchie\u00a0: La commande');
+    expect(stepLine(sim.world, content, 1, told)?.text).toContain(
+      "«\u00a0La minute d'écart\u00a0»\u00a0: ",
+    );
+    const { step, decision, givenItem } = TEXTS.notices;
+    for (const text of [...Object.values(step), ...Object.values(decision).slice(1), givenItem])
+      expect(text).not.toMatch(/« | »| :|×[^\u00a0]|[^\u00a0]×/);
+  });
+
+  it('une conversation sans texte d’étape finie dit qui a parlé à qui, avec le bon article', () => {
+    const sim = afterStory(content, []);
+    remember(contextOf(sim), 'entendu.aubrune.honorine-confidence.j0', 1, 0);
+    const read = (name: string): string => {
+      // L'étape livrée a son texte: on le retire, comme dans un lieu qui n'en a pas.
+      const place = placeOf(withDoneText(content, QUEST, STEP, undefined));
+      const villagers = place.villagers.map((v) => (v.id === 'honorine' ? { ...v, name } : v));
+      const named = {
+        ...content,
+        places: { ...content.places, [AUBRUNE]: { ...place, villagers } },
+      };
+      return stepLine(sim.world, named, 1, doneBy(0, QUEST, STEP))?.text ?? '';
+    };
+    const who = sim.world.players[0].name;
+    expect(read('Honorine Valade')).toContain(`${who} a parlé à Honorine Valade.`);
+    expect(read('Le Contrôleur')).toContain(`${who} a parlé au Contrôleur.`);
+    expect(read('La cheffe de gare')).toContain(`${who} a parlé à la cheffe de gare.`);
   });
 
   it('un texte d’étape finie trop long perd le nom de la suite, jamais le fait (CQ08)', () => {

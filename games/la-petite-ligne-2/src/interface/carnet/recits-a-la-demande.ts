@@ -70,7 +70,8 @@ export function createStoryReaderOnDemand(
   };
   return {
     isOpen: () => reader?.isOpen() ?? false,
-    counts: (world, local, quest) => ready()?.counts(world, local, quest) ?? { all: 0, missed: 0 },
+    counts: (world, local, quest) =>
+      ready()?.counts(world, local, quest) ?? { all: 0, missed: 0, recent: 0 },
     takeAnnounced: (world, local) => ready()?.takeAnnounced(world, local) ?? null,
     open(world, local, quest) {
       ready()?.open(world, local, quest);
@@ -151,16 +152,15 @@ export function createStepLines(content: Content, options: StepLinesOptions): St
       text() {
         const line = write();
         // Elle revient à l'écran: si le carnet s'est ouvert grâce à elle, ou si tout est relu, elle a
-        // servi. Une seconde lecture enverrait à une touche qui ne mène plus là.
-        if (told !== null && told.length > 0) {
-          const left = line?.stories ?? [];
-          if (left.length === 0 || !told.some((s) => lines.stillAnnounced(s))) return '';
-        }
+        // servi. Seulement vieillie, elle n'a pas été lue: elle revient, et son délai repart, car
+        // tant que « (C) » est écrit, la touche doit y mener.
+        const stories = (line?.stories ?? []).filter(
+          (s) => told === null || lines.stillAnnounced(s),
+        );
+        if (told !== null && told.length > 0 && stories.length === 0) return '';
+        told ??= stories;
         // La première suite de la ligne en dernier: c'est elle que le carnet ouvre.
-        if (told === null) {
-          told = line?.stories ?? [];
-          for (const story of [...told].reverse()) lines.announceStory(story);
-        }
+        for (const story of stories.reverse()) lines.announceStory(story);
         return line?.text ?? '';
       },
       extraMs: () => write()?.extraMs ?? 0,

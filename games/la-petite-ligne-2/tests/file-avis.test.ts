@@ -2,6 +2,7 @@
 // cours, et leur temps ne court pas sous un écran qui les cache. CK01 à CK06, CL01 (relecture de la
 // file): un résumé quand il y en a trop, et la ligne dit la vérité au moment où elle paraît.
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { Content } from '../src/donnees/charger';
 import { createStepLines, createStoryLot } from '../src/interface/carnet/recits-a-la-demande';
 import { createStoryReader } from '../src/interface/carnet/recits';
 import { stepsLine, type StepLine } from '../src/interface/etape-franchie';
@@ -21,16 +22,35 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+/** Le même contenu sans texte d'étape finie: les formes de repli, celles d'un lieu qui n'en a pas. */
+function withoutFacts(from: Content): Content {
+  const place = placeOf(from);
+  const quests = Object.fromEntries(
+    Object.entries(place.quests).map(([id, line]) => {
+      const chapters = line.chapters.map((c) => ({
+        ...c,
+        steps: c.steps.map((s) => {
+          const bare = { ...s };
+          delete bare.doneText;
+          return bare;
+        }),
+      }));
+      return [id, { ...line, chapters }];
+    }),
+  );
+  return { ...from, places: { ...from.places, [AUBRUNE]: { ...place, quests } } };
+}
+
 /** Le HUD du joueur 1, branché sur les lignes d'étape comme dans `interface/index.ts`. */
-function hudOf() {
+function hudOf(from: Content = content) {
   const page = installDom();
   const root = document.createElement('div') as unknown as FakeElement;
   page.body.append(root);
   const sim = afterStory(content, []);
-  const hud = createHud(root as unknown as HTMLElement, content, azertyLabel, undefined);
+  const hud = createHud(root as unknown as HTMLElement, from, azertyLabel, undefined);
   const lot = createStoryLot();
   let now = 0;
-  const lines = createStepLines(content, { lot, now: () => now, notebookKey: () => 'C' });
+  const lines = createStepLines(from, { lot, now: () => now, notebookKey: () => 'C' });
   return {
     hud,
     page,
@@ -38,6 +58,11 @@ function hudOf() {
     sim,
     lines,
     now: () => now,
+    /** La pause de Duo: des images sans que l'heure du HUD avance. */
+    pause(frames: number): void {
+      for (let i = 0; i < frames; i++)
+        hud.frame({ now, world: sim.world, local: 1, prompt: null, menu: false, yaw: 0 });
+    },
     async ready(): Promise<void> {
       lot.load();
       await vi.dynamicImportSettled();
@@ -246,7 +271,7 @@ describe('file des avis', () => {
   });
 
   it('au-delà de trois étapes, ou après une longue attente: une seule ligne les résume (CK04)', async () => {
-    const many = hudOf();
+    const many = hudOf(withoutFacts(content));
     await many.ready();
     for (const step of allSteps.slice(0, 10)) many.lines.onEvent(step);
     many.run(3000, true);
@@ -270,7 +295,7 @@ describe('file des avis', () => {
   });
 
   it('les étapes franchies pendant une lecture se résument à la ligne suivante (CK04)', async () => {
-    const h = hudOf();
+    const h = hudOf(withoutFacts(content));
     await h.ready();
     const [first, ...rest] = allSteps.slice(0, 6);
     if (first === undefined) throw new Error('étapes');
@@ -281,6 +306,23 @@ describe('file des avis', () => {
       expect.stringMatching(/^Étape franchie/),
       expect.stringMatching(/^5 étapes franchies dans « /),
     ]);
+  });
+
+  it('chaque étape a son texte: le résumé dit le dernier fait et le nombre des autres', async () => {
+    for (const count of [5, 10]) {
+      const h = hudOf();
+      await h.ready();
+      for (const step of allSteps.slice(0, count)) h.lines.onEvent(step);
+      h.run(3000, true);
+      const last = allSteps[count - 1];
+      const fact = Object.values(placeOf(content).quests)
+        .find((q) => q.id === last?.quest)
+        ?.chapters.flatMap((c) => c.steps)
+        .find((s) => s.id === last?.step)?.doneText;
+      expect(h.run(60_000).map((s) => s.text)).toEqual([
+        `${fact ?? '?'} Et ${String(count - 1)} autres étapes franchies.`,
+      ]);
+    }
   });
 
   it('entre deux lignes, une coupure: la seconde se voit arriver (CK06)', () => {
@@ -362,7 +404,7 @@ describe('file des avis', () => {
     expect(opened()).toBe(`talk:${one.dialogue}`);
   });
 
-  it('un avis lu ne revient pas; coupé trop tôt, il revient une fois (CQ02, CR05)', () => {
+  it('un avis lu ne revient pas; coupé trop tôt, il revient jusqu’à être lu (CQ02, CR05, CS03)', () => {
     const talk = { villager: 'firmin', dialogue: 'firmin-quotidien', node: 'n1' };
     const cuts: [string, (h: ReturnType<typeof hudOf>) => void][] = [
       ['carnet', (h) => void h.run(2000, true)],
@@ -389,8 +431,112 @@ describe('file des avis', () => {
         name,
       ).toEqual(['Coupé']);
       cut(h);
+      // Vu 1 s sur 4: pas encore lu. Encore 1,2 s, et la moitié y est, en plusieurs fois.
+      expect(
+        h.run(1300).map((s) => s.text),
+        name,
+      ).toEqual(['Coupé']);
+      cut(h);
       expect(h.run(10_000), name).toEqual([]);
     }
+  });
+
+  it('coupée plus de trente secondes, la ligne revient, et C y mène encore (CS01, CS02)', async () => {
+    const quest = 'la-minute-d-ecart';
+    const [talk] = allTalks(quest);
+    if (talk === undefined) throw new Error('récit');
+    type Bench = ReturnType<typeof hudOf>;
+    const speech = { villager: 'firmin', dialogue: 'firmin-quotidien', node: 'n1' };
+    const cases: [string, (h: Bench) => void][] = [
+      ['boutique', (h) => void h.run(90_000, true)],
+      [
+        'conversation',
+        (h) => {
+          h.sim.world.players[1].talk = speech;
+          h.run(90_000);
+          h.sim.world.players[1].talk = null;
+        },
+      ],
+      [
+        'autre fenêtre',
+        (h) => {
+          h.page.focus(false);
+          h.run(90_000);
+          h.page.focus(true);
+        },
+      ],
+      [
+        'écran devant',
+        (h) => {
+          const front = document.createElement('div') as unknown as FakeElement;
+          h.root.append(front);
+          h.page.cover(front);
+          h.run(90_000);
+          h.page.cover(null);
+        },
+      ],
+      [
+        'pause',
+        (h) => {
+          h.pause(200);
+        },
+      ],
+    ];
+    for (const [name, away] of cases) {
+      const h = hudOf();
+      await h.ready();
+      const reader = createStoryReader(
+        { invalidate: () => undefined, goto: () => undefined, keyLabel: azertyLabel },
+        content,
+        () => undefined,
+      );
+      remember(contextOf(h.sim), `entendu.${AUBRUNE}.${talk.dialogue}.j0`, 1, 0);
+      h.lines.onEvent({ type: 'quest_step_done', quest, step: talk.step, by: 0 });
+      expect(h.run(1000), name).toHaveLength(1);
+      away(h);
+      expect(h.run(1000)[0]?.text, name).toContain('À relire au carnet (C)');
+      expect(reader.takeAnnounced(h.sim.world, 1), name).toBe(quest);
+    }
+  });
+
+  it('la ligne lue et partie, C y mène trente secondes de jeu, pas davantage (CR02, CS02)', async () => {
+    const quest = 'la-minute-d-ecart';
+    const [talk] = allTalks(quest);
+    if (talk === undefined) throw new Error('récit');
+    for (const [more, expected] of [
+      [15_000, quest],
+      [UI_TUNING.storyOpenMs, null],
+    ] as const) {
+      const h = hudOf();
+      await h.ready();
+      const reader = createStoryReader(
+        { invalidate: () => undefined, goto: () => undefined, keyLabel: azertyLabel },
+        content,
+        () => undefined,
+      );
+      remember(contextOf(h.sim), `entendu.${AUBRUNE}.${talk.dialogue}.j0`, 1, 0);
+      h.lines.onEvent({ type: 'quest_step_done', quest, step: talk.step, by: 0 });
+      while (h.run(FRAME).length > 0);
+      // Une longue conversation ne compte pas.
+      h.sim.world.players[1].talk = {
+        villager: 'firmin',
+        dialogue: 'firmin-quotidien',
+        node: 'n1',
+      };
+      h.run(60_000);
+      h.sim.world.players[1].talk = null;
+      h.run(more);
+      expect(reader.takeAnnounced(h.sim.world, 1)).toBe(expected);
+    }
+  });
+
+  it('un avis long dure le temps de se lire, même si l’appelant ne le dit pas (CS05)', () => {
+    const h = hudOf();
+    const text =
+      '« La fête des barrières fleuries » : deux avis différents. Parlez-en, puis redites-le';
+    h.hud.queueNotice('info', text, 0, 'decision:a');
+    const { baseMs, perCharMs } = UI_TUNING.stepLine;
+    expect(h.run(20_000)[0]?.ms).toBeGreaterThanOrEqual(baseMs + text.length * perCharMs - FRAME);
   });
 
   it('la ligne qui a ouvert le carnet ne revient pas (CQ02)', async () => {
@@ -436,14 +582,15 @@ describe('file des avis', () => {
     const h = hudOf();
     await h.ready();
     const quest = 'la-minute-d-ecart';
-    const title = placeOf(content).quests[quest]?.title ?? '?';
+    const steps = placeOf(content).quests[quest]?.chapters.flatMap((c) => c.steps) ?? [];
     const talks = allTalks(quest).slice(0, 4);
+    const fact = steps.find((s) => s.id === talks[3]?.step)?.doneText;
     for (const { step, dialogue } of talks) {
       remember(contextOf(h.sim), `entendu.${AUBRUNE}.${dialogue}.j0`, 1, 0);
       h.lines.onEvent({ type: 'quest_step_done', quest, step, by: 0 });
     }
     expect(h.run(30_000).map((s) => s.text)).toEqual([
-      `4 étapes franchies. À relire au carnet (C) : « ${title} ».`,
+      `${fact ?? '?'} Et 3 autres étapes franchies. À relire au carnet (C).`,
     ]);
     const reader = createStoryReader(
       { invalidate: () => undefined, goto: () => undefined, keyLabel: azertyLabel },
@@ -457,7 +604,7 @@ describe('file des avis', () => {
   });
 
   it('plus de trois suites: le résumé en nomme trois au plus, d’abord celles à relire (CM04, CP05)', async () => {
-    const h = hudOf();
+    const h = hudOf(withoutFacts(content));
     await h.ready();
     const quests = [...new Set(allSteps.map((s) => s.quest))].slice(0, 5);
     expect(quests).toHaveLength(5);
@@ -500,7 +647,7 @@ describe('file des avis', () => {
       h.run(200, true);
     }
     expect(h.run(20_000).map((s) => s.text)).toEqual([
-      'Alix te donne Bûche, Pomme × 3, Pierre, et 2 autres objets',
+      'Alix te donne Bûche, Pomme × 3, Pierre, et 8 autres objets',
     ]);
     h.hud.gift('Alix', 'Pain', 1);
     h.run(1000);
@@ -513,12 +660,35 @@ describe('file des avis', () => {
     ]);
   });
 
+  it('un objet redonné passe en dernier, avec son compte entier', () => {
+    const h = hudOf();
+    for (const item of ['Radis', 'Bûche', 'Pomme', 'Pierre', 'Radis']) h.hud.gift('Alix', item, 1);
+    expect(h.run(20_000).map((s) => s.text)).toEqual([
+      'Alix te donne Pomme, Pierre, Radis × 2, et un autre objet',
+    ]);
+  });
+
+  it('la ligne de dons tient sous le plafond avec les noms les plus longs (CS06)', () => {
+    const names = Object.values(content.items)
+      .map((i) => i.name)
+      .sort((a, b) => b.length - a.length)
+      .slice(0, 12);
+    const h = hudOf();
+    for (const name of names) h.hud.gift('A'.repeat(16), name, 24);
+    const [line] = h.run(20_000);
+    expect(line?.text.length).toBeLessThanOrEqual(UI_TUNING.stepLine.maxChars);
+    // Le dernier reçu, au moins, est nommé.
+    expect(line?.text).toContain(`${names.at(-1) ?? '?'} × 24`);
+    expect(line?.text).toMatch(/, et \d+ autres objets$/);
+  });
+
   it('deux étapes qui ont chacune un texte court: on lit les textes (CQ07)', () => {
     const step = (fact: string | null, quest: string): StepLine => ({
       text: '',
       extraMs: 0,
       quest,
       fact,
+      written: fact !== null,
       stories: [],
     });
     const read = (...lines: StepLine[]): string =>
@@ -526,9 +696,14 @@ describe('file des avis', () => {
     expect(read(step('La douche est payée.', 'A'), step('Le four brûle bleu.', 'B'))).toBe(
       'Étapes franchies : La douche est payée. Le four brûle bleu.',
     );
+    // Une seule a son texte: on le lit, avec le nombre des autres.
     expect(read(step('La douche est payée.', 'A'), step(null, 'B'))).toBe(
-      '2 étapes franchies dans « A », « B ».',
+      'La douche est payée. Et une autre étape franchie.',
     );
+    expect(
+      read(step('La douche est payée.', 'A'), step('Le four brûle bleu.', 'B'), step(null, 'C')),
+    ).toBe('Le four brûle bleu. Et 2 autres étapes franchies.');
+    expect(read(step(null, 'A'), step(null, 'B'))).toBe('2 étapes franchies dans « A », « B ».');
     const long = 'Une chose bien longue à dire est faite. '.repeat(2);
     expect(read(step(long, 'A'), step(long, 'A'))).toBe('2 étapes franchies dans « A ».');
   });

@@ -13,7 +13,7 @@ import { RULES } from '../regles/reglages';
 import type { SlotRef } from '../sac/cases';
 import { stackAt, takeOne } from '../sac/inventaire';
 import { postOf } from '../service/lecture';
-import { riddenBy } from '../vehicules/places';
+import { isAboard } from '../tramway/places';
 import { applyFoodStamina, staminaCapacity } from './endurance';
 import { relieveNeed } from './soins';
 
@@ -90,7 +90,7 @@ export function heldMeal(
   if (stack === null || (content.items[stack.item]?.food ?? null) === null) return null;
   const place = world.places[world.common.place];
   if (place === undefined || world.common.travel?.boarded[player] === true) return null;
-  if (postureOf(place, player) !== null || riddenBy(place, player) !== null) return null;
+  if (postureOf(place, player) !== null || isAboard(place, player)) return null;
   if (postOf(look, player) !== null || sceneHasKey(look)) return null;
   return {
     from: { area: 'toolbar', index: actor.selected },

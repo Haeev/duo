@@ -37,7 +37,7 @@ import { CHARACTER_SETTINGS } from '../rendu/personnages/reglages';
 import { createChapterEnd } from './histoire/fin-chapitre';
 import { createSceneOverlay } from './histoire/scene';
 import { createSceneLine } from './histoire/replique';
-import { el, show } from './dom';
+import { el, setText, show } from './dom';
 import { createHud, type ProjectToScreen } from './hud';
 import { createVehicleGauge } from './vehicule';
 import { createKeyReader, type KeysOf } from './touches';
@@ -51,6 +51,8 @@ import { findProp } from '../simulation/noyau/obstacles';
 import { fitScale, formatClock, promptModel } from './modeles';
 import { createArchiveScreenOnDemand } from './rapprochements/a-la-demande';
 import { createServiceScreenOnDemand } from './service/a-la-demande';
+import { tram as tramDoor } from '../simulation/tramway/porte';
+import { createTramScreenOnDemand } from './tramway/a-la-demande';
 import type { SkittlesInput } from './quilles/index';
 import type { SkittlesTable } from '../simulation/quilles/table';
 import type { StageSoundPort } from './musique/index';
@@ -333,9 +335,10 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       hud.notice(now, 'info', fill(TEXTS.notices.screen[kind], { quoi: name }));
     },
   });
+  const giveUpText = el('span');
   const awaitedSign = el('div', { class: 'lpl-attente', role: 'status' }, [
     el('b', { text: TEXTS.notices.screen.waiting }),
-    el('span', { text: fill(TEXTS.notices.screen.giveUp, { touche: pad.label('back') }) }),
+    giveUpText,
   ]);
   awaitedSign.hidden = true;
   layer.append(awaitedSign);
@@ -414,6 +417,16 @@ export function createInterface(options: InterfaceOptions): GameInterface {
     early: () => null,
     onLate: streetSays,
   });
+  // Tramway: panneau d'arrêt, bandeau du voyageur (lot chargé à la demande).
+  const tram = createTramScreenOnDemand({
+    root: layer,
+    content: view.content,
+    keyLabel,
+    ...(keysOf === undefined ? {} : { keysOf }),
+    openGuardMs: UI_TUNING.openGuardMs,
+    nameOf: (player) => nameOf(player),
+    world: view.world,
+  });
   layer.dataset.motion = reduced() ? 'reduced' : 'full';
   const playerColors = options.playerColors ?? EDITOR_SETTINGS.fallbackAccents;
   const editor = late.editor(
@@ -491,6 +504,26 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       : { x: target.target.x, y: target.target.y, label: target.objective };
   }
 
+  /** Ce que dit la fiche d'une ligne ou d'un arrêt fermés; `null`: le texte générique. */
+  function tramRefusal(reason: string, target: string | null): string | null {
+    const network = view.content.time.trams[view.world()?.common.place ?? ''];
+    if (network === undefined || target === null) return null;
+    if (reason === 'tram-stop-closed') return network.stops[target]?.closed ?? null;
+    if (reason === 'tram-nowhere') {
+      // Ce que dit l'arrêt où elle irait: c'est lui qui est fermé.
+      const line = Object.values(network.lines).find((l) => target.startsWith(`tram-${l.id}-`));
+      const last = line?.services[0]?.calls.at(-1)?.stop;
+      return last === undefined ? null : (network.stops[last]?.closed ?? null);
+    }
+    if (reason === 'tram-line-closed')
+      // La cible nomme la ligne et l'arrêt (`rameAimId`).
+      return (
+        Object.values(network.lines).find((line) => target.startsWith(`tram-${line.id}-`))
+          ?.closed ?? null
+      );
+    return null;
+  }
+
   /** Texte d'un refus; devant un verrou ou une porte fermée, la phrase des données d'abord. */
   function refusalLine(reason: string, target: string | null): string {
     const world = view.world();
@@ -499,6 +532,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       if (says !== null) return says;
     }
     return (
+      tramRefusal(reason, target) ??
       ORDER_REFUSALS[reason] ??
       shopRefusalText(reason) ??
       COOP_REFUSALS[reason] ??
@@ -524,6 +558,8 @@ export function createInterface(options: InterfaceOptions): GameInterface {
     const vehicleNotice = vehicleGauge.onEvent(event, me, now);
     if (vehicleNotice !== null) hud.notice(now, 'train', vehicleNotice);
     streetSays(street.onEvent(event, me, now));
+    const tramNotice = tram.onEvent(event, me, now);
+    if (tramNotice !== null) hud.notice(now, 'train', tramNotice);
     switch (event.type) {
       case 'refused':
         if (event.player === me) dialogue.unlock();
@@ -837,6 +873,15 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       case 'service_swap':
       case 'service_ticket':
       case 'service_wrong':
+      case 'tram_moved':
+      case 'tram_boarded':
+      case 'tram_punched':
+      case 'tram_alighted':
+      case 'tram_board_read':
+      case 'tram_hurry':
+      case 'rendezvous_opened':
+      case 'rendezvous_met':
+      case 'rendezvous_missed':
       case 'archive_seated':
       case 'archive_sent':
       case 'archive_ready':
@@ -1009,7 +1054,8 @@ export function createInterface(options: InterfaceOptions): GameInterface {
             ? {}
             : { projectToScreen: options.projectToScreen }),
           onCue: (cue: string) => options.onCue?.(cue),
-          blocked: () => covered() || fresh(),
+          blocked: covered,
+          fresh,
         }),
       {
         name: TEXTS.notices.screen.names.skittles,
@@ -1022,11 +1068,14 @@ export function createInterface(options: InterfaceOptions): GameInterface {
         say: (news) => {
           const says = TEXTS.notices.screen.skittles;
           const text =
-            news.kind !== 'over'
-              ? says[news.kind]
-              : news.share > 0
+            news.kind === 'over'
+              ? news.share > 0
                 ? fill(says.won, { montant: formatEuros(news.share) })
-                : says.over;
+                : says.over
+              : fill(says[news.kind], {
+                  nom: 'mate' in news ? nameOf(news.mate) : '',
+                  touche: pad.label('act'),
+                });
           hud.notice(now, 'info', text);
         },
       },
@@ -1098,6 +1147,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
     else if (orderScreen.isOpen()) used = orderScreen.key(raw.code, now);
     else if (worksite.isOpen()) used = worksite.key(raw.code, now);
     else if (street.isOpen()) used = street.key(raw.code, now);
+    else if (tram.isOpen()) used = tram.key(raw.code, now);
     else if (notebook.isOpen()) used = notebook.key(raw.code, raw.shiftKey, now);
     else if (sceneLine.key(raw.code, now)) used = true;
     else if (pad.is('back', raw.code) && skittles?.giveUp() === true) used = true;
@@ -1141,6 +1191,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       orderScreen.isOpen() ||
       worksite.isOpen() ||
       street.isOpen() ||
+      tram.isOpen() ||
       notebook.isOpen() ||
       kitchen.isOpen() ||
       stage.isOpen() ||
@@ -1227,6 +1278,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       orderScreen.frame(world, me, now);
       worksite.frame(world, me, now);
       street.frame(world, me, now);
+      tram.frame(world, me, notebook.isOpen());
       kitchen.frame(dtMs);
       stage.frame(dtMs);
       deco.frame();
@@ -1238,13 +1290,21 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       const waitedMs = late.awaited();
       const awaited = waitedMs !== null;
       show(awaitedSign, waitedMs !== null && waitedMs >= UI_TUNING.awaitedSignMs);
+      const { giveUp, giveUpStaked } = TEXTS.notices.screen;
+      setText(
+        giveUpText,
+        fill(skittles?.giveUpCosts() === true ? giveUpStaked : giveUp, {
+          touche: pad.label('back'),
+        }),
+      );
       const shopOpen =
         !awaited &&
         (shop.isOpen() ||
           workshop.isOpen() ||
           orderScreen.isOpen() ||
           worksite.isOpen() ||
-          street.isOpen());
+          street.isOpen() ||
+          tram.isOpen());
       const menu =
         notebook.isOpen() ||
         dialogue.isOpen() ||
@@ -1277,6 +1337,8 @@ export function createInterface(options: InterfaceOptions): GameInterface {
         needsAlways: settingsUi().needsAlways,
         toolbarAlways: settingsUi().toolbarAlways,
         questTarget: questMarker(world, me),
+        otherAway:
+          tramDoor.now()?.awayOf({ content: view.content, world }, me === 0 ? 1 : 0) ?? null,
       });
       vehicleGauge.frame(now, world, me, menu);
       // Rappel durable d'une décision à deux: caché sous un menu, visible pendant le dialogue.
@@ -1298,11 +1360,14 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       layer.classList.toggle('lpl-ui--scene', sceneLine.inScene());
       layer.classList.toggle('lpl-ui--deco', !awaited && deco.isOpen());
       layer.classList.toggle('lpl-ui--service', service.active());
+      layer.classList.toggle('lpl-ui--tram', tram.riding());
       layer.classList.toggle('lpl-ui--archives', archives.isOpen());
     },
     capturing() {
       return (
         editor.isOpen() ||
+        // Un écran attendu, visible ou non, garde le joueur en place: Retour ou Échap le libère.
+        late.awaited() !== null ||
         dialogue.isOpen() ||
         notebook.isOpen() ||
         shop.isOpen() ||
@@ -1310,6 +1375,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
         orderScreen.isOpen() ||
         worksite.isOpen() ||
         street.isOpen() ||
+        tram.isOpen() ||
         kitchen.isOpen() ||
         stage.isOpen() ||
         deco.isOpen() ||
@@ -1325,6 +1391,8 @@ export function createInterface(options: InterfaceOptions): GameInterface {
     },
     escape() {
       if (gameMenu === null) return false;
+      // L'attente de sa partie de quilles: Échap y renonce, comme Retour.
+      if (!closableOpen() && !gameMenu.isOpen() && skittles?.giveUp() === true) return true;
       handleEscape({
         screenOpen: closableOpen,
         closeScreen,
@@ -1357,6 +1425,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       orderScreen.dispose();
       worksite.dispose();
       street.dispose();
+      tram.dispose();
       editor.dispose();
       kitchen.dispose();
       stage.dispose();

@@ -28,13 +28,14 @@ export const CROWD_LOOK = {
      * le croise ou sort du même tram), d'un écart plus court que devant un joueur. Deux corps
      * (0,25 m de rayon) ne se traversent pas.
      */
-    crowd: { clearance: 0.6, near: { ahead: 0.9, behind: 0.4 }, fade: 1.2 },
+    crowd: {
+      clearance: 0.6,
+      near: { ahead: 0.9, behind: 0.4 },
+      fade: 1.2,
+      /** Retenus ensemble au bord d'une voie: écart tenu entre deux corps, et pas le plus grand (m). */
+      still: { room: 0.6, most: 1.2 },
+    },
   },
-  /**
-   * Heure affichée (comme celle des trains, `TRAIN_LOOK`): écart (minutes de jeu) au-delà duquel
-   * elle se recale d'un coup sur l'état, et part de l'écart rattrapée à chaque image.
-   */
-  clock: { snapMinutes: 0.5, catchUp: 0.1 },
   /** Marge autour de la vue où l'on cherche les passants (m): ils entrent déjà posés. */
   viewMargin: 2,
   /**

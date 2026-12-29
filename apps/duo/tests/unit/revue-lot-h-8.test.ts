@@ -347,7 +347,7 @@ describe('HD05, HD06: arrêt brutal, et soirée finalement retrouvée', () => {
     // Comme une batterie vide: ni fin de partie, ni adieu.
     const dir = await tempDir('coupé');
     const { cp } = await import('node:fs/promises');
-    await cp(a.dir, dir, { recursive: true });
+    await cp(a.dir, dir, { recursive: true, filter: (file) => !file.endsWith('.tmp') });
     void a.liaison.stop();
     await until(net, 'l’invité le lit', () => b.state().notice?.kind === 'unsaved-end');
     expect(b.state().notice).toMatchObject({ how: 'unconfirmed' });
@@ -545,7 +545,7 @@ describe('relecture interne: la note « retrouvée » ne se contourne pas', () =
     await new Promise((resolve) => setTimeout(resolve, 150));
     const dir = await tempDir('coupé');
     const { cp } = await import('node:fs/promises');
-    await cp(a.dir, dir, { recursive: true });
+    await cp(a.dir, dir, { recursive: true, filter: (file) => !file.endsWith('.tmp') });
     void a.liaison.stop();
     await until(net, 'l’invité doute', () => b.state().notice?.kind === 'unsaved-end');
     const again = await bootMachine(net, 'Camille', dir);
@@ -561,7 +561,7 @@ describe('relecture interne: la note « retrouvée » ne se contourne pas', () =
     await new Promise((resolve) => setTimeout(resolve, 120));
     const dir = await tempDir('coupé');
     const { cp, readFile } = await import('node:fs/promises');
-    await cp(a.dir, dir, { recursive: true });
+    await cp(a.dir, dir, { recursive: true, filter: (file) => !file.endsWith('.tmp') });
     const file = path.join(dir, 'settings.json');
     const settings = JSON.parse(await readFile(file, 'utf8')) as object;
     const older = {

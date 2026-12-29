@@ -33,7 +33,8 @@ import { seatOf } from '../rapprochements/lecture';
 import { eachArchiveDesk } from '../rapprochements/visee';
 import { serviceAim } from '../service/visee';
 import { eachVehicleAim } from '../vehicules/cible';
-import { riddenBy } from '../vehicules/places';
+import { tram } from '../tramway/porte';
+import { isAboard } from '../tramway/places';
 import { postureOf } from './postures';
 import { groundAimId } from './ramasser';
 import { alarmIsSet } from '../scenes/reveil';
@@ -193,7 +194,7 @@ export function aimOf(
   if (placeContent === undefined || place === undefined || blockers === null) return null;
   const posture = postureOf(place, player);
   if (posture?.kind === 'sleep') return lyingAim(look, player, place, posture.object);
-  if (posture !== null || riddenBy(place, player) !== null) return null;
+  if (posture !== null || isAboard(place, player)) return null;
 
   // En service, seuls les meubles de son poste se visent.
   const serving = serviceAim(look, player);
@@ -250,9 +251,12 @@ export function aimOf(
     };
   };
 
+  const trams = tram.now();
   const considerProp = (prop: PropInstance): void => {
     const def = content.props[prop.type];
-    if (def === undefined || def.bricks.length === 0) return;
+    if (def === undefined) return;
+    const board = trams !== null && trams.boardStop(look, prop.id) !== null;
+    if (def.bricks.length === 0 && !board) return;
     // Parti avec sa ressource (ronces arrachées): plus dessiné, plus visé.
     if (harvestedAway(content, def, place, prop.id, world.common.day)) return;
     // Point de l'emprise le plus proche du personnage: un banc large se vise par n'importe quel bout.
@@ -262,6 +266,8 @@ export function aimOf(
     const sill = x === px && y === py ? namedDoorSill(placeContent, prop.id) : null;
     const at = sill === null ? { x, y } : alongSill(sill, px, py);
     consider('prop', prop.id, at.x, at.y, () => {
+      if (board && !boarded)
+        return { action: 'tram', verb: trams.TRAM_VERBS.read, refusal: null, tool: false };
       const found = chooseBrick(look, player, place, prop, def, registry);
       if (found === null) return null;
       const { brick, behaviour, refusal, tool } = found;
@@ -287,6 +293,9 @@ export function aimOf(
       const offered = offer();
       return offered === null ? null : { action: 'vehicle', ...offered, tool: false };
     });
+  });
+  trams?.eachRameAim(look, placeContent, player, (id, x, y, offer) => {
+    consider('vehicle', id, x, y, () => ({ action: 'tram', ...offer(), tool: false }));
   });
   const { pickup, talk } = ENTITY_BEHAVIOURS;
   for (const item of place.ground) {

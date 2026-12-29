@@ -165,6 +165,7 @@ const MATCH: MatchView = {
   localPanel: null,
   saveTrouble: null,
   saveBand: null,
+  settingsUnread: false,
 };
 
 const TROUBLE: SaveTroubleView = {
@@ -323,6 +324,8 @@ function scenarioState(name: string | null): AppState {
           ],
         },
       };
+    // La comparaison finit une seconde et demie après l'ouverture (`createFakeBridge`).
+    case 'salon-comparaison-finie':
     case 'salon-comparaison':
       return { ...BASE, salon: { ...SALON, saveSyncing: true, peerCopy: 'pending' } };
     case 'salon-duo-ancien':
@@ -550,6 +553,25 @@ function scenarioState(name: string | null): AppState {
           },
         },
       };
+    case 'reglages-non-lus':
+      return {
+        ...BASE,
+        match: { ...MATCH, settingsUnread: true, saveBand: 'settings-unread' },
+      };
+    case 'pause-reglages-non-lus':
+      return {
+        ...BASE,
+        match: {
+          ...MATCH,
+          phase: 'paused',
+          pausedBy: { self: true, peer: false },
+          settingsUnread: true,
+        },
+      };
+    case 'salon-retrouvee-comparaison': {
+      const base = scenarioState('salon-sauvegarde-retrouvee');
+      return base.salon === null ? base : { ...base, salon: { ...base.salon, saveSyncing: true } };
+    }
     case 'salon-disque-muet':
       return { ...BASE, salon: { ...SALON, saveNote: { kind: 'stuck', where: 'here' } } };
     case 'fin-perdue':
@@ -717,6 +739,14 @@ export function createFakeBridge(scenario: string | null): DuoApi {
     for (const listener of listeners) listener(state);
   };
   const ok: IntentResult = { ok: true };
+  if (scenario === 'salon-comparaison-finie')
+    setTimeout(() => {
+      if (state.salon !== null)
+        update({
+          ...state,
+          salon: { ...state.salon, saveSyncing: false, peerCopy: 'up-to-date' },
+        });
+    }, 1500);
   if (scenario === 'salon-partie-arrivee-entre-temps')
     setTimeout(() => {
       if (state.salon !== null) update({ ...state, salon: { ...state.salon, saveNote: null } });

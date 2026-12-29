@@ -84,6 +84,8 @@ export const SKITTLES = {
     /** Longueur au plus des noms gardés avec un record. */
     namesMax: 80,
     till: 'tronc',
+    /** Mise payée, tant que la première boule n'est pas partie (un fait par joueur). */
+    stake: 'mise',
     pairRecord: 'record-maison',
     pairNames: 'noms-maison',
     soloRecord: 'record-seul',

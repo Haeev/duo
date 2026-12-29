@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "id": "jo-accueil",
+  "villager": "jo",
+  "priority": 60,
+  "when": [],
+  "once": "duo",
+  "start": "a",
+  "nodes": {
+    "a": {
+      "kind": "line",
+      "speaker": "jo",
+      "text": "Ding ! Des nouveaux. Joséphine Adjovi, conductrice de la Ceinture. Jo, ça ira plus vite.",
+      "emote": "joy",
+      "next": "b"
+    },
+    "b": {
+      "kind": "line",
+      "speaker": "jo",
+      "text": "Ma motrice, c'est la 7. Elle s'appelle Gisèle. Soyez polis avec elle: elle a la rancune en laiton.",
+      "emote": null,
+      "next": "c"
+    },
+    "c": {
+      "kind": "line",
+      "speaker": "jo",
+      "text": "La Ceinture est en révision: elle fait son tour d'essai et n'ouvre ses portes qu'à la Gare.",
+      "emote": null,
+      "next": "d"
+    },
+    "d": {
+      "kind": "line",
+      "speaker": "jo",
+      "text": "Port, Arcades, Hauteurs: vous les verrez par la vitre. Pour y descendre, il faudra patienter un peu.",
+      "emote": null,
+      "next": "e"
+    },
+    "e": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "remember",
+          "key": "hautefonte.jo.accueil",
+          "value": "fait",
+          "by": "duo"
+        }
+      ],
+      "next": null
+    }
+  }
+}

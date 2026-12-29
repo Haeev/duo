@@ -1,10 +1,12 @@
 /**
  * Points d'extension de la simulation. Chaque lot expose un `GameSystem` depuis l'`index.ts` de
- * son dossier; la liste `SYSTEMS` est déjà branchée: un lot n'édite que son dossier.
+ * son dossier; la liste `SYSTEMS` est déjà branchée: un lot n'édite que son dossier. Un système qui ne
+ * sert que dans certains lieux (ADR 0031) ne s'ajoute pas ici: `systemes-de-lieu.ts` a déjà sa place.
  */
 import type { RandomSource } from '@duo/sdk/sim';
 import type { Content } from '../../donnees/charger';
 import type { PlayerIndex } from '../../donnees/schemas/communs';
+import type { PlaceState } from '../../etat/lieu';
 import type { Slice, WorldState } from '../../etat/monde';
 import { needsSystem } from '../besoins/index';
 import { fishingSystem } from '../peche/index';
@@ -37,6 +39,7 @@ import { raceSystem } from '../courses/index';
 import { streetSystem } from '../rue/index';
 import type { Intent, StepInput } from './entrees';
 import type { GameEvent } from './evenements';
+import { placeSystems } from './systemes-de-lieu';
 
 /** Ce que reçoit un système à chaque pas, chez l'hôte seulement. */
 export interface SimContext {
@@ -70,8 +73,11 @@ export interface GameSystem {
   readonly id: string;
   /** Un pas de simulation, après les intentions du pas. */
   step?(sim: SimContext): void;
-  /** Intention reçue: le système traite les siennes et ignore les autres. */
-  intent?(sim: SimContext, player: PlayerIndex, intent: Intent): void;
+  /**
+   * Intention reçue: le système traite les siennes et ignore les autres. Vrai: elle a servi, les
+   * systèmes suivants ne la reçoivent pas (un appui ne fait pas descendre du tram ET manger).
+   */
+  intent?(sim: SimContext, player: PlayerIndex, intent: Intent): unknown;
   /**
    * Règle des coupures: le système dit ici comment l'activité de `player` s'annule quand elle ne
    * peut pas se suspendre, sans rien lui coûter (ce qu'elle avait pris est rendu). Sans cette
@@ -80,6 +86,11 @@ export interface GameSystem {
    * Tableau des activités: `docs/jeux/jeu-1/refonte/reconnexion-activites.md`.
    */
   interrupt?(sim: SimContext, player: PlayerIndex, why: Interruption): void;
+  /**
+   * Systèmes de lieu seulement: le duo quitte ce lieu pour un autre. Le système y range ce qui ne
+   * doit pas l'attendre au retour.
+   */
+  leave?(sim: SimContext, place: PlaceState): void;
 }
 
 /** Ordre d'exécution à chaque pas. */
@@ -90,6 +101,8 @@ export const SYSTEMS: readonly GameSystem[] = [
   vehicleSystem,
   // Juste après: il lit la position et les passagers que le véhicule vient de prendre au pas.
   raceSystem,
+  // Avant les briques aussi: à bord d'une rame, la touche d'action fait descendre ou filer l'heure.
+  placeSystems,
   brickSystem,
   bagSystem,
   shopSystem,

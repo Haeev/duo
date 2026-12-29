@@ -187,6 +187,15 @@ export function toldStories(world: ReadonlyWorld, content: Content, quest: strin
   return [...out.values()];
 }
 
+/** Le jour où cette conversation a été entendue pour la dernière fois, 0: aucun fait ne le dit. */
+export function toldDay(world: ReadonlyWorld, content: Content, story: ToldStory): number {
+  const dialogue = content.places[story.place]?.dialogues.find((d) => d.id === story.id);
+  if (dialogue === undefined) return 0;
+  const key = dialogue.once === null ? heardKey : onceKey;
+  const days = ([0, 1] as const).map((p) => recall(world, key(story.place, dialogue, p))?.day ?? 0);
+  return Math.max(...days);
+}
+
 /**
  * Ce joueur l'a relu au carnet: retenu dans la partie (`story_read`), donc d'une séance à l'autre.
  */

@@ -15,6 +15,8 @@ export interface EventSound {
   /** Joueur qui a fait le geste (`null`: sans position, ou un coffre commun). */
   readonly actor: 0 | 1 | null;
   readonly placed: boolean;
+  /** Objet de la carte d'où vient le son (`target` de l'événement), pour un son placé sans joueur. */
+  readonly target: string | null;
   /** L'événement concerne l'autre joueur: plus bas et placé. */
   readonly own: boolean;
   /** Faire taire ce son (tenu) au lieu de le jouer. */
@@ -71,7 +73,8 @@ export function soundsForEvent(
       out.push({
         sound: rule.sound,
         actor,
-        placed: rule.placed && actor !== null,
+        placed: rule.placed && (actor !== null || typeof fields.target === 'string'),
+        target: actor === null && typeof fields.target === 'string' ? fields.target : null,
         own,
         stop: rule.stop === true,
         delay: rule.delay ?? 0,

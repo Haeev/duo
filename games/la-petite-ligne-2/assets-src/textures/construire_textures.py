@@ -22,6 +22,8 @@ from PIL import Image
 from scipy.cluster.vq import kmeans2
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import manifestes  # noqa: E402  (`assets-src/`)
 from encre import MOTIFS  # noqa: E402
 from motifs import Contexte  # noqa: E402
 
@@ -153,9 +155,7 @@ def construire(gab: dict, sortie: str, seulement: list[str]) -> None:
         }
         print(f"TEXTURES {fid}: {len(couches)} couches de {w}x{h}")
     if not seulement:
-        with open(os.path.join(sortie, "textures.json"), "w", encoding="utf-8") as fh:
-            json.dump(description, fh, ensure_ascii=False, indent=1)
-            fh.write("\n")
+        manifestes.ecrire(os.path.join(sortie, "textures.json"), description)
     print(f"TEXTURES {len(description['textures'])} textures en {time.time() - t0:.1f} s")
 
 

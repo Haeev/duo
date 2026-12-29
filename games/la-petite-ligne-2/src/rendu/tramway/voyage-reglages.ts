@@ -1,0 +1,211 @@
+/**
+ * Réglages de la scène de voyage du tramway d'Hautefonte (rendu seul): mouvement, caméra, mesures
+ * de la rame et de la rue, couleurs. Repère de la scène: x le long de la voie (la rame roule vers
+ * +x), y en hauteur (0: le plancher de la rame, donc les pieds des joueurs à bord), z vers le sud
+ * et la caméra. La rame ne bouge pas: la ville défile.
+ */
+export const RIDE_SETTINGS = {
+  motion: {
+    /** Vitesse de croisière visée (m/s): 38 km/h, un tram pressé entre deux quartiers. */
+    cruise: 10.5,
+    /** Durée du démarrage et du freinage (s), et part du tronçon qu'ils ne dépassent pas. */
+    startSeconds: 3,
+    brakeSeconds: 3.5,
+    maxRampShare: 0.3,
+    /**
+     * Pas de la distance d'un tronçon (m): multiple de la zone d'arrêt et des périodes des plans
+     * lointains, pour que la fin d'un tronçon et le début du suivant montrent la même image.
+     */
+    distanceStep: 48,
+  },
+  /** Balancement de la caisse: hauteur (m), roulis (radians) et longueurs d'onde (m parcourus). */
+  sway: { height: 0.01, roll: 0.006, heightWave: 9.5, rollWave: 15 },
+
+  /**
+   * Caméra: milieu visé en x (m), lacet et inclinaison (degrés). `rail`: où tombe le plancher de la
+   * rame, en part de la hauteur de vue sous le milieu de l'écran (la bande d'interface reste en
+   * dessous). `aspect`: format pour lequel ce cadrage est calculé. `focusHeight`: hauteur visée par
+   * le moteur (`RENDER_SETTINGS.camera.focusHeight`). `ease`: longueur (m) sur laquelle la largeur
+   * de vue passe d'un décor à l'autre.
+   */
+  camera: {
+    x: 0.4,
+    yawDeg: 6,
+    pitchDeg: 16,
+    rail: 0.235,
+    aspect: 16 / 9,
+    focusHeight: 1,
+    ease: 14,
+  },
+  /** Largeur de vue (m) par décor: serrée dans la rue et le tunnel, large sur les ouvrages. */
+  widths: {
+    rue: 29,
+    boulevard: 31,
+    pont: 32,
+    quai: 32,
+    viaduc: 33,
+    tunnel: 26,
+    jardins: 31,
+    tour: 34,
+  },
+
+  /** Longueur d'un morceau de décor (m) et nombre de morceaux tenus prêts devant la caméra. */
+  chunk: { length: 16, slots: 4, joints: 4 },
+  /** Un arrêt occupe trois morceaux: le sien et ses deux voisins (toujours les mêmes). */
+
+  /** Plans lointains: période (m), part de la vitesse visée. */
+  mid: { period: 48, share: 0.4 },
+  far: { period: 24, share: 0.12 },
+  tower: { share: 0.45, x: 1.5, z: -21.5 },
+
+  /** Rame provisoire et commune: demi-largeur, plancher au-dessus de la rue, hauteurs (m). */
+  tram: {
+    halfWidth: 1.15,
+    floor: 0.55,
+    roof: 3.05,
+    wire: 4.6,
+    /** Avant de la motrice (m): la rame s'étend derrière, vers -x. */
+    head: 5.6,
+    /** Largeur et milieu des portes provisoires, depuis le centre de chaque caisse (m). */
+    door: { x: -1.7, width: 1.3, slide: 0.62, seconds: 0.8 },
+    /**
+     * Parties mobiles d'un modèle livré, du côté de l'arrêt (sud: la droite de la marche): portes
+     * et marchepied, axe et course dans le repère du modèle (m), notés par l'artiste au manifeste.
+     */
+    moving: {
+      'portes-droite': { axis: 'z', slide: -0.8 },
+      'marchepied-droite': { axis: 'x', slide: -0.7 },
+    } as Readonly<Record<string, { readonly axis: 'x' | 'z'; readonly slide: number }>>,
+    /** Flanc nord d'un modèle livré: jamais vu, pas dessiné. */
+    unseen: ['portes-gauche', 'marchepied-gauche'] as readonly string[],
+    /** Girouettes d'un modèle livré: une par ligne, une seule se montre (`showLine`). */
+    signs: { 'girouette-a': 'A', 'girouette-b': 'B' } as Readonly<Record<string, string>>,
+    /** Archet d'un modèle livré: sa hauteur à l'échelle 1 (m); on l'étire jusqu'au fil. */
+    pantograph: { node: 'pantographe', height: 1 },
+  },
+  /** Les autres voyageurs de chaque caisse: place (part de la demi-longueur), allure, assis ou non. */
+  riders: [
+    [
+      [-0.72, 4, true],
+      [0.78, 7, true],
+      [-0.4, 11, true],
+    ],
+    [
+      [-0.68, 1, true],
+      [-0.42, 9, true],
+      [0.62, 2, true],
+      [0.32, 6, false],
+      [0.02, 5, false],
+    ],
+  ] as readonly (readonly (readonly [number, number, boolean])[])[],
+  /** Places des deux joueurs dans la motrice, face à la fenêtre sud: écart au centre, puis z (m). */
+  spots: [
+    { dx: 0, z: 0.5 },
+    { dx: 1.5, z: 0.5 },
+  ],
+
+  /** Lampes: rayon et force de la salle, des réverbères, hauteur du foyer (m). */
+  lamps: {
+    car: { radius: 4.2, gain: 0.9, y: 2.1 },
+    street: { radius: 4, gain: 0.85, y: 2.9 },
+  },
+
+  /** Passants animés: nombre, allures (m/s), secondes réelles par minute de jeu, part de la nuit. */
+  walkers: {
+    looks: 5,
+    perLook: 6,
+    speeds: [1.3, 1.8],
+    secondsPerMinute: 2.07,
+    window: 48,
+    nightShare: 0.35,
+    nightFrom: 1290,
+    nightTo: 390,
+    /** Distance (m) sur laquelle un passant s'efface au bord d'un ouvrage fermé aux piétons. */
+    margin: 1.2,
+  },
+  /** Part des fenêtres d'étage allumées la nuit, tirée une fois pour toutes par fenêtre. */
+  litShare: 0.42,
+  seed: 1913,
+
+  /** Rue: hauteur de la chaussée, trottoirs, voies (m). */
+  street: {
+    ground: -0.55,
+    kerb: 0.13,
+    north: -8.2,
+    northKerb: -5.1,
+    southKerb: 1.9,
+    southWalk: 5.6,
+    south: 24,
+    secondTrack: -3.1,
+    gauge: 1.44,
+    /** Mâts du trottoir nord (un par morceau, en son milieu): ils portent le fil et une lanterne. */
+    mastZ: -5.4,
+    lampZ: -5.95,
+    water: -3,
+    below: -6,
+    farBank: -28,
+  },
+
+  /** Tunnel en coupe: clé de voûte, nu du mur nord et plan de la coupe (m). */
+  tunnel: { crown: 6, wall: -4.7, cut: 3.6 },
+
+  colors: {
+    sky: ['#E3E6D8', '#CFDDDD', '#B5CFD8', '#9DC0D0'],
+    cloud: '#F1EFE4',
+    skyline: ['#A9B8BE', '#B5C1C3', '#9FB0B9'],
+    road: '#A39C92',
+    pavement: '#CDC3B1',
+    kerb: '#E4DBC9',
+    rail: '#6E7378',
+    groove: '#4A4744',
+    stone: ['#DCCDAE', '#D2BF9C', '#E3D7BE', '#CDB994', '#C8A98A', '#B9785E'],
+    trim: '#EFE5D0',
+    base: '#B8A88D',
+    zinc: '#8D9AA3',
+    slate: '#6C7884',
+    chimney: '#B36A4C',
+    glass: ['#7E95A0', '#8AA0A6', '#74899A'],
+    dark: ['#4C5A68', '#56636D', '#45505F'],
+    curtain: '#D9CFBC',
+    shutter: ['#7F9A8E', '#A5AFA6', '#6F8796', '#9B8468'],
+    iron: '#2F4A45',
+    ironLight: '#48695F',
+    shop: ['#7A2F2A', '#2C4A4A', '#33415E', '#5B4630', '#6B5A2E', '#4A5B3C'],
+    awning: ['#C2483C', '#D9A441', '#4F7F78', '#C46A3F'],
+    awningPale: '#F0E4CB',
+    sign: ['#D9A441', '#C2483C', '#3F6E77'],
+    lamp: '#F4E3B0',
+    trunk: '#7A5E45',
+    leaf: ['#7E9C5C', '#6E8E55', '#8FA963', '#64845A'],
+    wisteria: ['#A98BC0', '#BFA2CF', '#9479B2'],
+    flower: ['#D9685C', '#E7B84F', '#E9DCCB'],
+    hedge: '#5F7F52',
+    water: '#6F9AA0',
+    waterLight: '#A7C6C4',
+    quay: '#B3A78F',
+    quayDark: '#8F8573',
+    hull: ['#3C4650', '#7A3B32', '#2F5552'],
+    deck: '#B08E63',
+    cabin: '#E6DAC0',
+    truss: '#4E6F78',
+    trussDark: '#37525A',
+    rock: ['#574C50', '#453D47', '#62554F', '#3A3440'],
+    brick: ['#6A4C48', '#614541', '#74544E'],
+    vault: '#3A3238',
+    halo: ['#8A6A54', '#A98460'],
+    tramRed: '#A63A32',
+    tramCream: '#EFE3C6',
+    tramRoof: '#8E8C86',
+    tramFrame: '#33363C',
+    floor: '#A98863',
+    bench: '#8A6440',
+    brass: '#C8A150',
+    interior: '#CDBB96',
+    coat: ['#5E6F86', '#8C5A4A', '#6E7F5E', '#B08A4E', '#77607F', '#4C5157'],
+    skin: ['#E3B796', '#C6906C', '#EBC7A8', '#A8765A'],
+    hat: ['#3C3A40', '#6B4B3A', '#A63A32', '#C9BCA2'],
+    trousers: ['#3E434D', '#54493F', '#4B5560'],
+  },
+} as const;
+
+export type RideSettings = typeof RIDE_SETTINGS;

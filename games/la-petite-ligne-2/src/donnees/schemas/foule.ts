@@ -84,8 +84,8 @@ export const CrowdWindowSchema = v.strictObject({
 /**
  * Arrêt de tram (ou quai) à un bout du couloir: on y arrive et on attend le prochain passage (un
  * toutes les `every` minutes de jeu, à partir de `phase`), puis on monte; ceux qui partent de ce
- * bout descendent ensemble d'un tram, au même passage. L'horaire du tram (ADR 0026, lot F5)
- * reprendra ces deux nombres.
+ * bout descendent ensemble d'un tram, au même passage. `tram` les accorde aux vraies rames de cette
+ * ligne à cet arrêt; `every` et `phase` ne servent alors que de repli, sans le système « tramway ».
  */
 export const CrowdStopSchema = v.strictObject({
   end: v.picklist(['from', 'to']),
@@ -93,6 +93,7 @@ export const CrowdStopSchema = v.strictObject({
   phase: v.exactOptional(v.pipe(FiniteSchema, v.minValue(0), v.maxValue(120))),
   /** Descente étalée sur ces minutes de jeu après le passage (on ne sort pas tous d'une porte). */
   spread: v.exactOptional(v.pipe(FiniteSchema, v.minValue(0), v.maxValue(10))),
+  tram: v.exactOptional(v.strictObject({ stop: IdSchema, line: IdSchema })),
   pourquoi: TextSchema,
 });
 export type CrowdStopDef = v.InferOutput<typeof CrowdStopSchema>;
