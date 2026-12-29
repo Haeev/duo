@@ -672,6 +672,20 @@ Le tableau suppose les objets lisibles (texte par objet posé) et compte les ard
 - **Déplacés**: le banc de la Cité (y 431) et l'horloge (y 433), pour laisser 1,7 m au feu.
 - **Au lot Foule**: livreurs, chalands qui entrent et sortent, crieur en personne, banc occupé.
 
+### 5.7 Ce qui roule: plan de circulation du 2026-12-29 (proposition, rien de posé ni de codé)
+
+![Plan de circulation, vu du dessus](circulation.png)
+
+Source: `dessiner_circulation.py`, qui s'arrête si une roue quitte la chaussée ou si deux voitures ont moins de 0,5 m entre elles. Relevé: `circulation-releve.md`.
+
+- **Des tours fermés.** Toutes les rues finissent sur une palissade: une voiture ne peut entrer ni sortir par un bout sans apparaître sous les yeux. Trois tours, chacun d'une station à elle-même.
+- **Sens unique dans les rues de 6 m** (Voyageurs, Buffet, Horloge, Aiguilleurs, le long de la place, boulevard ouest): on roule d'un côté, les voitures à quai tiennent l'autre. La Lampisterie, large de 8 m, monte aussi en sens unique: ses deux rives gardent leurs voitures.
+- **Même allure, même cycle** (2,4 m/s, 156 s): personne ne rattrape personne, et le contrôle d'un seul cycle vaut pour toute la journée. Comme la foule, tout se calcule de l'heure: rien à sauvegarder, rien à transmettre.
+- **Selon l'heure**: rien de minuit à 6 h; les charrettes des Halles jusqu'à 11 h, les fiacres ensuite; deux pointes, à 8 h et 17 h.
+- **Ce que l'on gagne**: une voiture qui roule dans le cadre 47 à 80 % du temps, contre jamais aujourd'hui. **Ce que l'on ne gagne pas**: entre deux passages, le plus grand vide de la chaussée ne descend que de 14,4 à 13,0 m à midi, et pas du tout à 22 h (passants non comptés).
+- **Pas d'omnibus**: la rue raconte qu'il s'est arrêté là. **Pas de voiture au sud du carrefour**: cul-de-sac, des livreurs à pied.
+- **Il manque au moteur** de quoi faire rouler un véhicule hors des rails. À trancher: une voiture s'arrête-t-elle devant un joueur ou un passant qui traverse ? Recommandé: oui, sans jamais pousser.
+
 ## 6. Distances et temps de marche, confrontés à l'horloge
 
 Une minute de jeu dure 2,1 s réelles: on y fait 3,1 m. Les distances « du dossier 03 » sont celles d'avant la section 11.

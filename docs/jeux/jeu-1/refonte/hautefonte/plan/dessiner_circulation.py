@@ -47,6 +47,11 @@ ROULE = {'A': [(0, 0), (6, 1), (7, 2), (8, 4), (10, 3), (17, 4), (20, 3), (22, 2
          'B': [(0, 0), (6, 2), (7, 4), (9, 3), (12, 4), (14, 2), (17, 4), (20, 3), (22, 2), (23, 1)],
          'C': [(0, 0), (7, 1), (8, 3), (10, 1), (12, 3), (14, 1), (17, 3), (19, 1), (22, 0)]}
 CHARRETTES = (6, 11)                   # le tour B, du lundi au samedi
+# À quai, rive ouest de la Lampisterie que le sens unique libère: (modèle existant, x, y, de, à, pourquoi là).
+A_QUAI = [('charrette-de-livraison', 118, 389, 390, 1140, "la charrette du fleuriste et du crieur, au débouché de la place: elle garnit l'entrée de la rue dès 6 h 30"),
+          ('fiacre', 118, 389, 1140, 1440, 'le soir, un fiacre y attend la sortie du dernier train'),
+          ('charrette-de-livraison', 118, 408, 390, 1140, 'la charrette du bazar, devant sa vitrine'),
+          ('fiacre', 118, 399, 1140, 1440, 'le soir, en face du café')]
 MESURES = [('7 h', 420), ('12 h', 720), ('18 h', 1080), ('22 h', 1320)]
 CHAUSSEE = [(117, 384, 8, 64)]         # la Lampisterie, du nord au sud, carrefour compris
 
@@ -248,7 +253,7 @@ def releve():
     f = lambda v: ('%.1f' % v).replace('.', ',')
     lignes = ["| Heure | En route: A, B, C | Plus grand vide de la chaussée (y 384 à 425), aujourd'hui | Avec le plan: le plus petit, la médiane, le plus grand | Voiture qui roule dans le cadre, aujourd'hui, au plan | Bout de la rue (y 425 à 447) |", '|---|---|---|---|---|---|']
     for lib, minute in MESURES:
-        avant, fixes = vide(presents(minute)), presents(minute, True)
+        avant, fixes = vide(presents(minute)), presents(minute, True) + [(x, y) for _, x, y, de, a, _ in A_QUAI if de <= minute < a]
         apres, vus, n = [], 0, 0
         for k in range(156):
             p = places(minute - 37.4 + k / 2.083)
@@ -259,6 +264,7 @@ def releve():
         apres.sort()
         lignes.append('| %s | %s | %s m en (%s; %s) | %s, %s, %s m | 0 %%, %d %% du temps | %s m |' % (lib, ', '.join(str(en_route(t, minute)) for t in TOURS), f(avant['rue'][0]), f(avant['rue'][1][0]), f(avant['rue'][1][1]), f(apres[0]), f(apres[len(apres) // 2]), f(apres[-1]), round(100 * vus / n), f(avant['bout'][0])))
     lignes += ['', 'Au plus près, il reste %s m libres entre deux voitures (gabarits de 3,6 x 1,7 m orientés, toutes places prises, seconde par seconde sur un cycle entier; %s au moins).' % (f(AU_PLUS_PRES), f(ENTRE_DEUX)),
+               '', 'À poser rive ouest de la Lampisterie (modèles existants): ' + '; '.join('%s en (%d; %d), de %d h %02d à %d h, %s' % (t, x, y, de // 60, de % 60, a // 60, pq) for t, x, y, de, a, pq in A_QUAI) + '.',
                '', 'À lever quand ça roulera, parce que sur une file ou sur un arrêt (%d sur %d à l\'arrêt aujourd\'hui): %s.' % (len(GENANTES), sum(1 for o in PROTO['poses'] + PROTO['generes'] if o['type'] in ('fiacre', 'charrette-de-livraison')), ', '.join(GENANTES))]
     return lignes
 
@@ -294,6 +300,8 @@ def dessin():
         if p['type'] in ('fiacre', 'charrette-de-livraison'):
             a, b = P(p['x'], p['y']).split(',')
             o.append('<circle cx="%s" cy="%s" r="4.5" fill="%s" stroke="#231A17"/>' % (a, b, '#231A17' if p['id'] in GENANTES else '#fff'))
+    for _, x, y, _, _, _ in A_QUAI:
+        rect(x - 0.85, y - 1.8, 1.7, 3.6, '#7A9A6B', 'stroke="#231A17"')
     for nom, t in TOURS.items():
         pts, marques, long = TRACES[nom]
         o.append('<polyline points="%s" fill="none" stroke="%s" stroke-width="4" stroke-linejoin="round" %s/>' % (' '.join(P(x, y) for x, y, _, _ in pts), t['couleur'], 'stroke-dasharray="12 7"' if nom == 'B' else ''))
@@ -333,7 +341,7 @@ def dessin():
         o.append('<text x="%d" y="%d" font-size="12" text-anchor="middle">%d h</text>' % (x + 17, base + 16, h))
     y = base + 44
     for t in ("Même allure (%s m/s) et même cycle (%d s) pour tous: au plus près, il reste %s m libres entre deux voitures." % (str(ALLURE).replace('.', ','), CYCLE, ('%.1f' % AU_PLUS_PRES).replace('.', ',')),
-              "Ronds: voitures à l'arrêt aujourd'hui, jour et nuit; noirs, celles qui sont sur une file et rouleront. Brun: palissades; toutes les rues y finissent, donc chaque tour est fermé et rien n'apparaît sous les yeux.",
+              "Ronds: voitures à l'arrêt aujourd'hui, jour et nuit; noirs, celles qui sont sur une file et rouleront; verts, à poser rive ouest, à leurs heures. Brun: palissades; toutes les rues y finissent, donc chaque tour est fermé et rien n'apparaît sous les yeux.",
               "De minuit à 6 h, rien ne roule. La Lampisterie monte en sens unique: sa rive est garde ses voitures à quai. Le dimanche, le tour B n'a pas de charrettes.",
               "Le bout de la Lampisterie (au sud du carrefour) est un cul-de-sac: pas de voiture, des livreurs à pied. Pas d'omnibus: la rue raconte qu'il s'est arrêté là."):
         T(t, 13)
