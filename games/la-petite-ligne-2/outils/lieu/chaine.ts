@@ -5,7 +5,15 @@
  * Déterministe: le même plan donne les mêmes octets. `fabriquer` ne touche à aucun fichier (les
  * tests et l'Atelier s'en servent ainsi); `appliquer` écrit ce qui a changé, ou le dit seulement.
  */
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import path from 'node:path';
 import * as prettier from 'prettier';
 import * as v from 'valibot';
@@ -13,13 +21,12 @@ import { installerCrochets } from '../analyse/crochets.ts';
 import { stripNotes } from '../notes-de-production.ts';
 import { planToMap, type Report } from '../plan-vers-lieu.ts';
 import { assembler } from './assembler.ts';
+import { aSesLots, avecEmpreinte, direEntiers, dossierEntier, lireEntiers } from './entiers.ts';
 import { composer, textePlanCompose, type PlanCompose } from './composer.ts';
 import { appliquerOperations } from './operations.ts';
 import { idJeu, type PlanSource } from './schema.ts';
 import {
-  aSesLots,
   chargerContexte,
-  dossierEntier,
   dossierLieu,
   dossierPlan,
   ecrirePlan,
@@ -281,6 +288,7 @@ export function appliquer(
   ecrire: boolean,
 ): Changement[] {
   const changements: Changement[] = [];
+  const essais: [string, string][] = [];
   for (const [chemin, texte] of fichiers) {
     const file = path.join(dossier, chemin);
     const avant = existsSync(file) ? readFileSync(file, 'utf8') : null;
@@ -288,9 +296,12 @@ export function appliquer(
     changements.push({ chemin, etat });
     if (ecrire && etat !== 'inchangé') {
       mkdirSync(path.dirname(file), { recursive: true });
-      writeFileSync(file, texte);
+      writeFileSync(`${file}.essai`, texte);
+      essais.push([`${file}.essai`, file]);
     }
   }
+  // Tout est écrit à côté avant que rien ne prenne sa place: une coupure ne laisse pas de texte tronqué.
+  for (const [essai, file] of essais) renameSync(essai, file);
   const interieurs = path.join(dossier, 'interieurs');
   if (existsSync(interieurs))
     for (const name of readdirSync(interieurs).sort()) {
@@ -302,33 +313,52 @@ export function appliquer(
   return changements;
 }
 
-/** Ce que le jeu ne lit qu'en partie: le plan (la carte du carnet) et la carte (sans ses « pourquoi »). */
-const ALLEGES = ['plan.json', 'carte.json'] as const;
+/** Ce que le jeu ne lit qu'en partie: le plan (la carte du carnet), la carte et les pièces (sans « pourquoi »). */
+const ALLEGES = /^(plan|carte|interieurs\/[^/]+)\.json$/;
+
+export interface Livraison {
+  readonly changements: readonly Changement[];
+  /** Copie entière du studio (`entiers.ts`): ce qui change dans `dossierEntier`; vide sans lots. */
+  readonly entiers: readonly Changement[];
+  /** Copie absente: ce qu'il faut lancer (un clone neuf n'en a pas, ce n'est pas une faute). */
+  readonly avis: string | null;
+}
 
 /**
- * Livre les fichiers fabriqués dans le dossier du lieu. Un lieu à lots n'y reçoit de son plan et de
- * sa carte que ce que le jeu lit (la règle de la fabrication, `notes-de-production.ts`), sur une
- * ligne; les textes entiers vont à côté, pour l'Atelier (`dossierEntier`).
+ * Livre les fichiers fabriqués dans le dossier du lieu. Un lieu à lots n'y reçoit de son plan, de
+ * sa carte et de ses pièces que ce que le jeu lit (la règle de la fabrication,
+ * `notes-de-production.ts`), sur une ligne; les textes entiers vont à côté, pour le studio. Sans
+ * `ecrire`, les deux dossiers sont comparés: un « pourquoi » réécrit ne change que le second.
  */
 export function livrer(
   lieu: string,
   paquet: string,
   fichiers: ReadonlyMap<string, string>,
   ecrire: boolean,
-): Changement[] {
+): Livraison {
   const dossier = dossierLieu(lieu, paquet);
-  if (!aSesLots(lieu, paquet)) return appliquer(dossier, fichiers, ecrire);
+  const studio = dossierEntier(lieu, paquet);
+  if (!aSesLots(lieu, paquet)) {
+    // Un lieu qui n'a plus de lots: sa copie d'avant ne doit plus rien masquer.
+    if (ecrire) rmSync(studio, { recursive: true, force: true });
+    return { changements: appliquer(dossier, fichiers, ecrire), entiers: [], avis: null };
+  }
   const livres = new Map(fichiers);
-  const entiers = new Map<string, string>();
-  for (const chemin of ALLEGES) {
-    const texte = fichiers.get(chemin);
-    if (texte === undefined) continue;
-    entiers.set(chemin, texte);
+  const textes = new Map<string, string>();
+  for (const [chemin, texte] of fichiers) {
+    if (!ALLEGES.test(chemin)) continue;
+    textes.set(chemin, texte);
     const lu = stripNotes(`/donnees/lieux/${lieu}/${chemin}`, texte);
     livres.set(chemin, `${JSON.stringify(lu)}\n`);
   }
-  if (ecrire) appliquer(dossierEntier(lieu, paquet), entiers, true);
-  return appliquer(dossier, livres, ecrire);
+  const { etat } = lireEntiers(lieu, paquet);
+  const absente = etat === 'absente' && !ecrire;
+  const entiers = absente ? [] : appliquer(studio, avecEmpreinte(lieu, paquet, textes), ecrire);
+  return {
+    changements: appliquer(dossier, livres, ecrire),
+    entiers,
+    avis: absente ? direEntiers(lieu, etat) : null,
+  };
 }
 
 export interface OptionsLieu {
@@ -338,9 +368,8 @@ export interface OptionsLieu {
   readonly paquet?: string;
 }
 
-export interface ResultatLieu {
+export interface ResultatLieu extends Livraison {
   readonly fabrication: Fabrication;
-  readonly changements: readonly Changement[];
   /** Durée totale, lecture et écriture comprises (ms). */
   readonly ms: number;
 }
@@ -359,8 +388,8 @@ export async function fabriquerLieu(
   const src = lirePlan(dossierPlan(lieu, paquet));
   const fabrication = await fabriquer(src, chargerContexte(lieu, paquet), paquet);
   const ecrire = options.verifier !== true && fabrication.rapport.erreurs.length === 0;
-  const changements = livrer(lieu, paquet, fabrication.fichiers, ecrire);
-  return { fabrication, changements, ms: Math.round(performance.now() - started) };
+  const livraison = livrer(lieu, paquet, fabrication.fichiers, ecrire);
+  return { fabrication, ...livraison, ms: Math.round(performance.now() - started) };
 }
 
 export interface ResultatEnregistrement extends ResultatLieu {
@@ -386,6 +415,6 @@ export async function enregistrer(
   const fabrication = await fabriquer(plan, ctx, paquet);
   const ecrire = options.verifier !== true && fabrication.rapport.erreurs.length === 0;
   const source = ecrire ? ecrirePlan(dossier, plan) : [];
-  const changements = livrer(lieu, paquet, fabrication.fichiers, ecrire);
-  return { fabrication, changements, source, ms: Math.round(performance.now() - started) };
+  const livraison = livrer(lieu, paquet, fabrication.fichiers, ecrire);
+  return { fabrication, ...livraison, source, ms: Math.round(performance.now() - started) };
 }

@@ -15,6 +15,8 @@ import { doneText } from '../simulation/quetes/lecture';
 import { findQuest } from '../simulation/quetes/moteur';
 import {
   deliveredTogether,
+  concludingStory,
+  concludingTalks,
   missedBy,
   readBy,
   toldStories,
@@ -68,10 +70,10 @@ export function stepLine(
   const shared =
     deliveredTogether(world, event.quest, event.step) ||
     (event.by === null && step.done.some((c) => 'who' in c && c.who === 'both'));
-  const story =
-    (shared ? [] : toldStories(world, content, event.quest)).find(
-      (s) => s.step === event.step && s.kind === 'talk' && missedBy(s, me) && !readBy(world, s, me),
-    ) ?? null;
+  const missed = (shared ? [] : toldStories(world, content, event.quest)).filter(
+    (s) => s.step === event.step && s.kind === 'talk' && missedBy(s, me) && !readBy(world, s, me),
+  );
+  const story = concludingStory(world, content, step, missed);
   const written = doneText(world, content, me, event.quest, event.step);
   const spoke = shared ? null : spokeText(world, content, event, step, story);
   const fact = written ?? spoke;
@@ -81,7 +83,7 @@ export function stepLine(
   const [plain, ...full] = shared
     ? [T.together, T.togetherFact]
     : story === null
-      ? [T.done, T.doneFact]
+      ? [T.done, written === null ? T.doneSpoke : T.doneFact]
       : [T.missed, T.missedFact, T.missedFactShort];
   const text = fact === null ? undefined : full.map((f) => fill(f, words)).find(fits);
   const { text: said, extraMs } = line(text ?? fill(plain, words));
@@ -106,9 +108,12 @@ function spokeText(
 ): string | null {
   if (event.by === null) return null;
   const place = content.places[findQuest(content, event.quest)?.place ?? ''];
-  const talked = step.done.flatMap((c) => (c.type === 'talked' ? [c.dialogue] : []))[0];
-  const dialogue = place?.dialogues.find((d) => d.id === (story?.id ?? talked));
-  const villager = place?.villagers.find((v) => v.id === dialogue?.villager)?.name;
+  if (place === undefined) return null;
+  // Seulement si c'est la conversation qui a franchi l'étape: sinon l'avis dirait autre chose que ce
+  // qui vient d'être fait.
+  const talks = concludingTalks(place, step);
+  const dialogue = talks.find((d) => d.id === story?.id) ?? (story === null ? talks[0] : undefined);
+  const villager = place.villagers.find((v) => v.id === dialogue?.villager)?.name;
   if (villager === undefined) return null;
   const words = { nom: world.players[event.by].name, habitant: toVillager(villager) };
   return fill(TEXTS.notices.step.spoke, words);
@@ -118,9 +123,9 @@ const fits = (text: string): boolean => text.length <= UI_TUNING.stepLine.maxCha
 
 /**
  * Une ligne pour plusieurs étapes: leurs textes si chacune a le sien et que tous tiennent; sinon le
- * texte de la dernière qui en a un écrit pour elle, et le nombre des autres; sinon leurs suites, autant que le plafond en laisse. S'il y a des conversations manquées, elle nomme les
- * suites de celles-là et dit où les relire. Elle ne promet rien d'autre: le carnet ne liste pas les
- * étapes passées.
+ * texte de la dernière qui en a un écrit pour elle, et le nombre des autres; sinon leurs suites,
+ * autant que le plafond en laisse. S'il y a des conversations manquées, elle dit toujours lesquelles
+ * relire. Elle ne promet rien d'autre: le carnet ne liste pas les étapes passées.
  */
 export function stepsLine(lines: readonly StepLine[], notebookKey: string): StepLine | null {
   const [first] = lines;
@@ -141,28 +146,36 @@ export function stepsLine(lines: readonly StepLine[], notebookKey: string): Step
     written: false,
     stories: [...stories.values()],
   });
+  /** Les suites, leurs titres entre guillemets: `named` au plus. */
+  const titles = (named: number): string =>
+    quests
+      .slice(0, named)
+      .map((suite) => fill(T.title, { suite }))
+      .join(', ') + (quests.length > named ? T.others : '');
+  const words = { n: lines.length, touche: notebookKey };
   const facts = lines.flatMap((l) => l.fact ?? []);
-  const words = { n: lines.length, touche: notebookKey, faits: facts.join(' ') };
-  const all = fill(told ? T.severalMissedFacts : T.severalFacts, words);
-  if (new Set(facts).size === lines.length && fits(all)) return done(all);
+  // Le renvoi au carnet dit toujours quoi relire: rien de plus si toutes les étapes de la ligne ont
+  // leur récit, sinon les suites qui en ont un.
+  const everyTold = lines.every((l) => l.stories.length > 0);
+  const reread = (named: number): string =>
+    !told
+      ? ''
+      : everyTold
+        ? fill(T.reread, words)
+        : fill(T.rereadIn, { ...words, suites: titles(named) });
+  const all = facts.join(' ');
+  const joined = told ? all + reread(1) : fill(T.severalFacts, { faits: all });
+  if (new Set(facts).size === lines.length && fits(joined)) return done(joined);
   // Sinon la dernière étape qui a son texte, et combien d'autres.
   const last = lines.findLast((l) => l.written)?.fact;
   if (last !== undefined && last !== null) {
     const others = lines.length - 1;
     const text =
-      fill(others === 1 ? T.lastFactOne : T.lastFact, { fait: last, n: others }) +
-      (told ? fill(T.reread, words) : '');
+      fill(others === 1 ? T.lastFactOne : T.lastFact, { fait: last, n: others }) + reread(1);
     if (fits(text)) return done(text);
   }
   const write = (named: number): string =>
-    fill(told ? T.severalMissed : T.several, {
-      ...words,
-      suites:
-        quests
-          .slice(0, named)
-          .map((suite) => fill(T.title, { suite }))
-          .join(', ') + (quests.length > named ? T.others : ''),
-    });
+    fill(told ? T.severalMissed : T.several, { ...words, suites: titles(named) });
   let named = Math.min(UI_TUNING.stepLine.maxNamed, quests.length);
   while (named > 1 && !fits(write(named))) named -= 1;
   return done(write(named));

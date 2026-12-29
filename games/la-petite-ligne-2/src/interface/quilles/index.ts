@@ -224,6 +224,8 @@ export function createSkittlesOverlay(options: SkittlesOverlayOptions): Skittles
   let pointsLeft = 0;
   let noticeLeft = 0;
   let noticeText = '';
+  /** Consigne qui attend la fin de l'avis en cours. */
+  let nextNotice = '';
   let cardAge = 0;
   let cardOpen = false;
   /** Le clic en cours a servi à annoncer une quille: il ne dose pas. */
@@ -330,6 +332,13 @@ export function createSkittlesOverlay(options: SkittlesOverlayOptions): Skittles
   function showNotice(text: string): void {
     noticeText = text;
     noticeLeft = NOTICE_S;
+    nextNotice = '';
+  }
+
+  /** La consigne du rôle: elle laisse d'abord lire que le tronc est vide. */
+  function showRole(text: string): void {
+    if (noticeText === T.emptyTill && noticeLeft > 0) nextNotice = text;
+    else showNotice(text);
   }
 
   function drawWorld(role: string | null, zoom: number): void {
@@ -670,9 +679,9 @@ export function createSkittlesOverlay(options: SkittlesOverlayOptions): Skittles
             w.progress.memory[gameKey(game.id, SKITTLES.memory.played)] === undefined;
           if (first && !objectiveShown) {
             objectiveShown = true;
-            showNotice(T.objective);
+            showRole(T.objective);
           } else if (role === 'thrower')
-            showNotice(
+            showRole(
               fillText(T.role.thrower, {
                 gauche: L('left'),
                 droite: L('right'),
@@ -681,8 +690,8 @@ export function createSkittlesOverlay(options: SkittlesOverlayOptions): Skittles
                 agir: L('act'),
               }),
             );
-          else if (role === 'watcher') showNotice(T.role.watcher);
-          else showNotice(T.role.solo);
+          else if (role === 'watcher') showRole(T.role.watcher);
+          else showRole(T.role.solo);
         }
       }
       // Invitation reçue.
@@ -719,6 +728,7 @@ export function createSkittlesOverlay(options: SkittlesOverlayOptions): Skittles
       // L'écran de l'autre arrive: cela passe devant la consigne, qui reprend ensuite son temps.
       const awaited = role === null ? null : awaitedMate();
       if (awaited === null) noticeLeft = Math.max(0, noticeLeft - dt);
+      if (noticeLeft <= 0 && nextNotice !== '') showNotice(nextNotice);
       setText(
         notice,
         awaited === null ? noticeText : fillText(T.waitScreen, { nom: w.players[awaited].name }),
@@ -748,8 +758,14 @@ export function createSkittlesOverlay(options: SkittlesOverlayOptions): Skittles
     onEvent(event) {
       const me = options.local();
       if (event.type === 'skittles_invited') inviteDismissed = false;
-      // La fin et le début peuvent arriver sans une image entre les deux.
-      if (event.type === 'skittles_started' || event.type === 'skittles_ended') dropThrow();
+      // La fin et le début peuvent arriver sans une image entre les deux. À la pause, les touches
+      // se relâchent toutes seules: ce n'est pas un lancer.
+      if (
+        event.type === 'skittles_started' ||
+        event.type === 'skittles_ended' ||
+        event.type === 'session_paused'
+      )
+        dropThrow();
       if (event.type === 'skittles_started') {
         closeCard();
         lastRole = null;
@@ -763,7 +779,8 @@ export function createSkittlesOverlay(options: SkittlesOverlayOptions): Skittles
         pending = { event, delay };
       } else if (event.type === 'skittles_left' && event.player !== me && me !== null) {
         const w = options.world();
-        if (w !== null) showNotice(fillText(T.left, { nom: w.players[event.player].name }));
+        const text = table.ball() < (table.game?.balls ?? 0) ? T.left : T.leftAtEnd;
+        if (w !== null) showNotice(fillText(text, { nom: w.players[event.player].name }));
         // La consigne de qui joue seul ne recouvre pas ce départ.
         lastRole = table.roleOf(me);
       } else if (event.type === 'skittles_ended' && me !== null && event.players.includes(me)) {

@@ -7,6 +7,7 @@
  *
  * Sous Node, le code du jeu demande les crochets de `analyse/crochets.ts` (installés par le pilote).
  */
+import type { Condition } from '../../src/donnees/schemas/regles.ts';
 import type { Content, PlaceContent } from '../../src/donnees/charger.ts';
 import { defaultPlayerLook } from '../../src/rendu/personnages/apparence.ts';
 import {
@@ -109,6 +110,13 @@ export function acteComplet(content: Content, lieu: string): number {
   return Math.max(0, ...actes) + 1;
 }
 
+/** Les conditions, groupes (`all`, `any`) dépliés; ce qui est nié n'y est pas. */
+function enClair(liste: readonly Condition[]): Condition[] {
+  return liste.flatMap((c) =>
+    c.type === 'all' || c.type === 'any' ? enClair(c.conditions) : c.type === 'not' ? [] : [c],
+  );
+}
+
 /**
  * Les faits qui font arriver tous les habitants: ceux que demandent leurs conditions d'arrivée
  * (`arrives`). Ils sont écrits en jeu par des scènes, que le rejeu des actes de l'Atelier ne joue pas.
@@ -119,7 +127,7 @@ export function faitsDArrivee(
 ): Record<string, boolean | string | number> {
   const faits: Record<string, boolean | string | number> = {};
   for (const def of content.places[lieu]?.villagers ?? [])
-    for (const c of def.life?.arrives ?? [])
+    for (const c of enClair(def.life?.arrives ?? []))
       if (c.type === 'remembered') faits[c.key] = c.equals ?? true;
   return faits;
 }

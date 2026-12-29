@@ -41,6 +41,7 @@ import { tram } from '../simulation/tramway/porte';
 import { validateStreet } from '../simulation/rue/valider';
 import { validateOrders } from '../simulation/commandes/valider';
 import { validateRequests } from '../simulation/demandes/valider';
+import { crossesDawn } from '../simulation/monde/calendrier';
 
 /** Décision à deux citée par une condition ou un effet: déclarée par une étape, option connue. */
 function checkDecision(
@@ -758,6 +759,10 @@ function checkEvents(content: Content, problems: string[]): void {
     for (const event of list) {
       const at = `lieux/${placeId}/evenements/${event.id}.json`;
       for (const c of event.conditions) checkCondition(content, c, at, problems);
+      if (event.activates.facts.length > 0 && crossesDawn(content, event))
+        problems.push(
+          `${at}, hours: la plage passe l'aube, où le jour change: un événement qui pose des faits finit au plus tard à l'aube`,
+        );
       const seen = new Set<string>();
       const queue = [...(cites.get(event.id) ?? [])];
       while (queue.length > 0) {

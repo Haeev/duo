@@ -14,9 +14,11 @@ import type { TramLineDef } from '../../donnees/schemas/tramway';
 import type { ReadonlyWorld } from '../../etat/monde';
 import { MINUTES_PER_DAY } from '../../simulation/noyau/constantes';
 import { rameAimId } from '../../simulation/tramway/cible';
+import { isNumbered } from '../../simulation/tramway/horaires';
 import { rideOf } from '../../simulation/tramway/places';
 import { ramePoses, serves, type RamePose } from '../../simulation/tramway/rames';
 import { TRAMWAY } from '../../simulation/tramway/reglages';
+import type { Visit } from '../../simulation/tramway/horaires';
 import type { Aimable } from '../cible';
 import { LAYER } from '../encre/couches';
 import type { Lamp } from '../encre/matiere';
@@ -27,11 +29,13 @@ import type { VehicleMaterials } from '../lieu/trains';
 import { ShownClock } from '../horloge-affichee';
 import type { Vec3 } from '../occultation';
 import { borrowedTools } from './outils';
-import { geometryOf } from './voyage-scene';
-import { RIDE_SETTINGS, RideDecor } from './voyage-ville';
+import { castOf } from './equipage';
+import { geometryOf, shelterRoof, writtenSign } from './voyage-scene';
+import { clearBench, RIDE_SETTINGS, RideDecor } from './voyage-ville';
 
 const {
   BoxGeometry,
+  BufferGeometry,
   buildVehicleBody,
   Color,
   CylinderGeometry,
@@ -56,17 +60,23 @@ const {
 } = borrowedTools();
 type BufferGeometry = THREE.BufferGeometry;
 type Fadable = FadableModel;
+type Mesh = THREE.Mesh;
 type Object3D = THREE.Object3D;
 
 export const TRAM_LOOK = {
   /** Rames prêtes par quai: une part encore quand la suivante arrive. */
   spare: 2,
-  halfWidth: 1.15,
+  /** Demi-largeur hors tout du modèle livré (moulures et toit compris). */
+  halfWidth: 1.22,
   height: 3.05,
   /** Rame effacée devant un joueur: on y est monté, on doit encore la voir autour de soi. */
   faded: 0.42,
   /** Part de la lueur de visée: sur 13 m de tôle crème, la lueur entière éblouit. */
   glow: 0.35,
+  /** Une seule lampe pour les deux caisses: sa flaque est plus longue d'autant. */
+  lampReach: 1.5,
+  /** Le toit qui abrite suit la rame tous les tant de mètres. */
+  roofStep: 0.6,
   /** Fil et consoles: rayon (m), teintes. */
   wire: { radius: 0.022, arm: 0.045, color: '#2a2c30', iron: '#2f4a3e' },
   /** Pantographe: échelles extrêmes de son nœud. */
@@ -84,7 +94,6 @@ interface Car {
   readonly key: string;
   readonly object: Object3D;
   readonly fadable: Fadable;
-  readonly lamp: TramLamp | null;
   readonly lightAt: readonly [number, number, number] | null;
   readonly doors: Readonly<Record<'left' | 'right', Object3D | null>>;
   readonly steps: Readonly<Record<'left' | 'right', Object3D | null>>;
@@ -94,15 +103,28 @@ interface Car {
   readonly min: { x: number; y: number; z: number };
   readonly max: { x: number; y: number; z: number };
   occluding: boolean;
-  /** Plancher, banquettes et voyageurs: pleins, montrés quand la caisse s'efface. */
-  readonly inside: Object3D;
+  /** Plancher, banquettes, voyageurs, poste de conduite: pleins, montrés quand la caisse s'efface. */
+  readonly inside: Mesh;
+  /** Ce que porte `inside` en ce moment (`RideCast.key`). */
+  cast: string;
+  /** Girouettes: éteintes quand la rame rentre au dépôt. */
+  readonly signs: readonly Object3D[];
+  /** Abrite de la pluie celui qu'on voit dedans. */
+  readonly roof: Mesh;
 }
 
 interface RameView {
   readonly line: string;
   readonly stop: string;
   readonly cars: readonly Car[];
+  /** Une seule lampe par rame: la rue garde ses places de lumière (six en tout). */
+  readonly lamp: TramLamp | null;
   shown: boolean;
+  /** Le séjour qu'elle montre: elle le garde tant qu'il dure. */
+  visit: Visit | null;
+  phase: RamePose['phase'];
+  /** Poignée de la visée: porte l'échelle du rebond, que la rame ne suit pas. */
+  readonly handle: Object3D;
 }
 
 type WirePath = readonly (readonly [number, number, number])[];
@@ -140,6 +162,9 @@ export class TramLayer {
   readonly root = new Group();
   readonly lamps: Lamp[] = [];
   readonly stats: TramStats = { rames: 0, triangles: 0 };
+  /** Toits des caisses où l'on voit dedans (`encre/abri.ts`), et combien de fois ils ont bougé. */
+  readonly shelter = new Group();
+  shelterRevision = 0;
   /** Joueurs qu'on ne dessine pas: leur rame est entre deux quartiers. */
   readonly away: [boolean, boolean] = [false, false];
   private readonly views: RameView[] = [];
@@ -233,25 +258,10 @@ export class TramLayer {
     this.root.add(mesh);
   }
 
-  private readonly insides = new Map<string, BufferGeometry>();
-
-  /** L'intérieur d'une caisse, le même que dans la scène du voyage, l'avant vers +z. */
-  private insideOf(vehicle: TramLineDef['consist'][number], rank: number): BufferGeometry {
-    const key = `${vehicle.model} ${String(Math.min(rank, RIDE_SETTINGS.riders.length - 1))}`;
-    let geometry = this.insides.get(key);
-    if (geometry === undefined) {
-      const seats = RIDE_SETTINGS.riders[Math.min(rank, RIDE_SETTINGS.riders.length - 1)] ?? [];
-      geometry = geometryOf(
-        new RideDecor(RIDE_SETTINGS).carInterior(vehicle.front + vehicle.back, seats),
-      );
-      geometry.rotateY(-Math.PI / 2);
-      geometry.translate(0, TRAMWAY.seat.floor, (vehicle.front - vehicle.back) / 2);
-      this.insides.set(key, this.tracker.track(geometry));
-    }
-    return geometry;
-  }
-
   private buildRame(line: TramLineDef, stop: string, index: number): RameView {
+    // Le verre de toutes les caisses suit la même lampe.
+    const glass = this.materials.ink === null ? null : new Vector4(2, 0, 0, 0);
+    let lamp: TramLamp | null = null;
     const cars = line.consist.map((vehicle, i): Car => {
       const key = `${rameAimId(line.id, stop)}-${String(index)}-${String(i)}`;
       const sheet = this.manifest.models[vehicle.model];
@@ -264,46 +274,47 @@ export class TramLayer {
         { width: TRAM_LOOK.halfWidth * 2, height: TRAM_LOOK.height },
       );
       const light = delivered ? sheet?.light : undefined;
-      const glass =
-        light === undefined || this.materials.ink === null ? null : new Vector4(2, 0, 0, 0);
       object.traverse((child) => {
         if (!isMesh(child)) return;
         child.castShadow = true;
         child.receiveShadow = true;
-        if (glass !== null) child.userData[INK_INNER] = glass;
+        if (glass !== null && light !== undefined) child.userData[INK_INNER] = glass;
       });
       object.name = key;
       object.visible = false;
       this.root.add(object);
-      const inside = new Mesh(this.insideOf(vehicle, i), this.materials.standIn);
+      const inside = new Mesh(new BufferGeometry(), this.materials.standIn);
       inside.receiveShadow = true;
       inside.visible = false;
       this.root.add(inside);
-      const lamp: TramLamp | null =
-        light === undefined
-          ? null
-          : {
-              x: 0,
-              y: 0,
-              z: 0,
-              radius: light.radius * INK_SETTINGS.lamps.vehicle.radius,
-              shadow: false,
-              share: 0,
-              phase: 0,
-              gain: (light.gain ?? 1) * INK_SETTINGS.lamps.vehicle.gain,
-              ...(glass === null ? {} : { glass }),
-            };
-      if (lamp !== null) this.lamps.push(lamp);
+      const roof = shelterRoof(vehicle.front + vehicle.back, TRAM_LOOK.halfWidth * 2);
+      roof.visible = false;
+      this.shelter.add(roof);
+      if (light !== undefined)
+        lamp ??= {
+          x: 0,
+          y: 0,
+          z: 0,
+          radius: light.radius * INK_SETTINGS.lamps.vehicle.radius * TRAM_LOOK.lampReach,
+          shadow: false,
+          share: 0,
+          phase: 0,
+          gain: (light.gain ?? 1) * INK_SETTINGS.lamps.vehicle.gain,
+          ...(glass === null ? {} : { glass }),
+        };
       const part = (name: string): Object3D | null => object.getObjectByName(name) ?? null;
-      for (const letter of ['A', 'B']) {
-        const sign = part(`girouette-${letter.toLowerCase()}`);
-        if (sign !== null) sign.visible = letter === line.letter;
-      }
+      const known = Object.entries(RIDE_SETTINGS.tram.signs).flatMap(([name, letter]) => {
+        const node = part(name);
+        if (node !== null) node.visible = letter === line.letter;
+        return node !== null && letter === line.letter ? [node] : [];
+      });
+      // Une lettre que le modèle n'a pas s'écrit à la même place.
+      const written = known.length > 0 ? null : writtenSign(object, line.letter);
+      if (written !== null) this.tracker.track(written.geometry);
       return {
         key,
         object,
         fadable: new Fadable(object, this.glow),
-        lamp,
         lightAt: light === undefined ? null : light.at,
         doors: { left: part('portes-gauche'), right: part('portes-droite') },
         steps: { left: part('marchepied-gauche'), right: part('marchepied-droite') },
@@ -313,9 +324,32 @@ export class TramLayer {
         max: { x: 0, y: 0, z: 0 },
         occluding: false,
         inside,
+        cast: '',
+        signs: written === null ? known : [written],
+        roof,
       };
     });
-    return { line: line.id, stop, cars, shown: false };
+    const made = lamp as TramLamp | null;
+    if (made !== null) this.lamps.push(made);
+    // Sous la touche, ce sont les portes du quai qui prennent le liseré, pas treize mètres de tôle.
+    const handle = new Group();
+    handle.traverse = (visit): void => {
+      for (const car of cars)
+        for (const side of ['left', 'right'] as const)
+          for (const node of [car.doors[side], car.steps[side]])
+            if (node?.userData.quayside === true) node.traverse(visit);
+    };
+    this.root.add(handle);
+    return {
+      line: line.id,
+      stop,
+      cars,
+      lamp: made,
+      shown: false,
+      visit: null,
+      phase: 'stopped',
+      handle,
+    };
   }
 
   /** Avant les personnages: où sont les rames à cette image, et qui n'est pas à dessiner. */
@@ -384,44 +418,92 @@ export class TramLayer {
     for (let i = 0; i < this.count; i++) {
       const pose = this.pool[i];
       if (pose === undefined) continue;
-      // Une même rame garde son exemplaire: les séjours se suivent, un sur deux.
+      // Une rame garde son exemplaire tant qu'elle se voit; une nouvelle prend celui qui est libre.
       const mine = this.views.filter((v) => v.line === pose.line && v.stop === pose.stop);
-      const slot = Math.round(pose.visit.depart / 2) % Math.max(1, mine.length);
-      const view = mine[slot]?.shown === false ? mine[slot] : mine.find((v) => !v.shown);
+      const held = (v: RameView): boolean =>
+        this.pool.slice(0, this.count).some((p) => p.visit === v.visit);
+      const view =
+        mine.find((v) => v.visit === pose.visit) ?? mine.find((v) => !v.shown && !held(v));
       if (view !== undefined) this.poseRame(view, pose);
     }
-    for (const view of this.views)
+    for (const view of this.views) {
+      if (!view.shown) view.visit = null;
+      // Celle qui rentre au dépôt éteint sa salle dès qu'elle est à quai: on n'y monte plus.
+      const off = view.visit?.leaving === null && view.phase !== 'arriving';
+      if (view.lamp !== null) view.lamp.share = view.shown && !off ? 1 : 0;
       for (const car of view.cars) {
         car.object.visible = view.shown;
         car.inside.visible = view.shown && this.opacityOf(car) < 1;
-        if (car.lamp !== null) car.lamp.share = view.shown ? 1 : 0;
+        this.cover(car);
         if (view.shown || !car.occluding) continue;
         this.occlusion.remove(car.key);
         car.occluding = false;
         car.fadable.apply(1, 0);
       }
+    }
     for (const id of this.occlusion.update(dt, subjects, toCamera))
       for (const view of this.views)
         for (const car of view.cars) if (car.key === id) car.fadable.apply(this.opacityOf(car), 0);
   }
 
-  /** Est-ce la rame qui porte son numéro (la 7, Gisèle) ? Une même rame revient tous les `cycle` départs. */
-  private isNumbered(pose: RamePose): boolean {
-    const line = this.content.time.trams[this.place.def.id]?.lines[pose.line];
-    const call = pose.visit.leaving ?? pose.visit.arriving;
-    if (line?.numbered === undefined || call === null) return false;
-    const rank = Math.round((call.departure - call.service.from) / call.service.every);
-    return rank % line.numbered.cycle === line.numbered.rank;
+  /** Il ne pleut pas dans une caisse dont on voit l'intérieur; son toit suit la rame, par petits pas. */
+  private cover(car: Car): void {
+    const { roof, inside } = car;
+    const shown = inside.visible;
+    const far = Math.hypot(
+      roof.position.x - inside.position.x,
+      roof.position.z - inside.position.z,
+    );
+    if (roof.visible === shown && (!shown || far < TRAM_LOOK.roofStep)) return;
+    roof.visible = shown;
+    roof.position.copy(inside.position);
+    roof.position.y += TRAM_LOOK.height;
+    roof.rotation.y = inside.rotation.y + Math.PI / 2;
+    this.shelterRevision += 1;
+  }
+
+  /** L'intérieur montre qui est vraiment dans cette rame; refait seulement quand cela change. */
+  private fillInside(car: Car, rank: number, line: TramLineDef, pose: RamePose): void {
+    // Elle arrive: ceux du tronçon qui finit; ensuite, ceux de celui qui commence.
+    const next = pose.phase === 'arriving' ? null : pose.visit.leaving;
+    const call = next ?? pose.visit.arriving ?? pose.visit.leaving;
+    const vehicle = line.consist[rank];
+    if (call === null || vehicle === undefined) return;
+    const empty = pose.phase !== 'arriving' && pose.visit.leaving === null;
+    const leg = next === null ? call.rank : call.rank + 1;
+    const cast = castOf(this.content, this.place.def.id, line, call, leg, empty);
+    if (car.cast === cast.key) return;
+    car.cast = cast.key;
+    car.inside.geometry.dispose();
+    const geometry = geometryOf(
+      new RideDecor(RIDE_SETTINGS).carInterior(
+        vehicle.front + vehicle.back,
+        cast.cars[rank] ?? [],
+        rank === 0 ? cast.driver : null,
+      ),
+    );
+    clearBench();
+    geometry.rotateY(-Math.PI / 2);
+    geometry.translate(0, TRAMWAY.seat.floor, (vehicle.front - vehicle.back) / 2);
+    car.inside.geometry = geometry;
   }
 
   private poseRame(view: RameView, pose: RamePose): void {
     view.shown = true;
+    view.visit = pose.visit;
+    view.phase = pose.phase;
+    let lit = 0;
     this.stats.rames += 1;
-    const numbered = this.isNumbered(pose);
+    const line = this.content.time.trams[this.place.def.id]?.lines[pose.line];
+    const call = pose.visit.leaving ?? pose.visit.arriving;
+    const numbered = line !== undefined && call !== null && isNumbered(line, call);
     pose.vehicles.forEach((vehicle, i) => {
       const car = view.cars[i];
       if (car === undefined) return;
       if (car.number !== null) car.number.visible = numbered;
+      for (const sign of car.signs) sign.visible = pose.visit.leaving !== null;
+      if (line !== undefined && this.opacityOf(car) < 1) this.fillInside(car, i, line, pose);
+      if (car.inside.visible) this.stats.triangles += (car.inside.geometry.index?.count ?? 0) / 3;
       const sheet = this.manifest.models[vehicle.model];
       this.stats.triangles += sheet?.triangles ?? 12;
       const ground = this.heightAt(vehicle.x, vehicle.y);
@@ -438,6 +520,9 @@ export class TramLayer {
         const step = Math.min(1, open * 1.5);
         const leaf = car.doors[side];
         const foot = car.steps[side];
+        // La visée ne prend que les portes du quai.
+        for (const node of [leaf, foot])
+          if (node !== null) node.userData.quayside = side === pose.quay.doors;
         if (leaf !== null)
           leaf.position.z = doors * (sheet?.nodes?.[`portes-${suffix}`]?.course ?? 0);
         if (foot !== null) {
@@ -451,13 +536,17 @@ export class TramLayer {
         const rise = this.wireAt(vehicle.x, vehicle.y) - node.pivot[1];
         car.bow.scale.y = Math.min(high, Math.max(low, rise / (node.hauteur ?? 1)));
       }
-      if (car.lamp !== null && car.lightAt !== null) {
+      if (view.lamp !== null && car.lightAt !== null) {
         const [ax, ay, az] = car.lightAt;
         const sin = Math.sin(vehicle.yaw);
         const cos = Math.cos(vehicle.yaw);
-        car.lamp.x = vehicle.x + ax * cos + az * sin;
-        car.lamp.y = ground + ay;
-        car.lamp.z = vehicle.y + az * cos - ax * sin;
+        // Au milieu de la rame: la moyenne des foyers de ses caisses.
+        const at = { x: vehicle.x + ax * cos + az * sin, z: vehicle.y + az * cos - ax * sin };
+        const { lamp } = view;
+        lamp.x = (lamp.x * lit + at.x) / (lit + 1);
+        lamp.z = (lamp.z * lit + at.z) / (lit + 1);
+        lamp.y = ground + ay;
+        lit += 1;
       }
       vehicleBox(vehicle, TRAM_LOOK.halfWidth, ground, TRAM_LOOK.height, car.min, car.max);
       if (!car.occluding) {
@@ -471,24 +560,29 @@ export class TramLayer {
     return car.occluding ? Math.max(TRAM_LOOK.faded, this.occlusion.opacity(car.key)) : 1;
   }
 
-  /** La rame visée, pour son liseré. */
+  /** La rame à quai visée: ses portes prennent le liseré, toute la rame la lueur. */
   aimable(id: string): Aimable | null {
     for (const view of this.views)
-      if (view.shown && rameAimId(view.line, view.stop) === id) {
-        const car = view.cars[0];
-        if (car === undefined) return null;
+      // Celle d'avant s'éloigne encore sous le même nom: seule celle qui est à quai répond.
+      if (view.shown && view.phase === 'stopped' && rameAimId(view.line, view.stop) === id)
         return {
-          object: car.object,
+          object: view.handle,
           setGlow: (glow: number): void => {
-            car.fadable.apply(this.opacityOf(car), glow * TRAM_LOOK.glow);
+            for (const car of view.cars)
+              car.fadable.apply(this.opacityOf(car), glow * TRAM_LOOK.glow);
           },
         };
-      }
     return null;
   }
 
   dispose(): void {
-    for (const view of this.views) for (const car of view.cars) car.fadable.dispose();
+    for (const view of this.views)
+      for (const car of view.cars) {
+        car.fadable.dispose();
+        car.inside.geometry.dispose();
+        car.roof.geometry.dispose();
+      }
+    this.shelter.removeFromParent();
     this.views.length = 0;
     this.lamps.length = 0;
     this.tracker.dispose();

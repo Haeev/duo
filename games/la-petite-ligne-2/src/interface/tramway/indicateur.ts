@@ -69,7 +69,7 @@ export function createIndicator(content: Content, invalidate: () => void): Indic
             ? null
             : el('p', { class: 'lpl-tram-closed' }, [
                 el('b', { text: `${T.closedStop}. ` }),
-                closed,
+                bound(closed),
               ]),
           timetable(boardOf(look, current)),
         ],
@@ -79,11 +79,11 @@ export function createIndicator(content: Content, invalidate: () => void): Indic
             ? [el('p', { class: 'lpl-tram-lead', text: T.noMeeting })]
             : meetings.map((m) =>
                 el('article', { class: 'lpl-tram-half' }, [
-                  el('h3', { text: m.half.title }),
+                  el('h3', { text: bound(m.half.title) }),
                   el('p', { class: 'lpl-tram-when', text: m.inDays === 0 ? T.today : T.tomorrow }),
                   ...m.half.lines.map((text) => el('p', { text: bound(text) })),
                   m.late ? el('p', { class: 'lpl-tram-note', text: T.late }) : null,
-                  el('p', { class: 'lpl-tram-tell', text: fill(T.half, { nom: other }) }),
+                  el('p', { class: 'lpl-tram-tell', text: bound(fill(T.half, { nom: other })) }),
                 ]),
               )),
         ],

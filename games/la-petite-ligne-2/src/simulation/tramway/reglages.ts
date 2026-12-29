@@ -37,6 +37,8 @@ export const TRAMWAY = {
   doorSide: 1.55,
   /** À bord, la vue passe dans la rame ces minutes de jeu après le départ. */
   followMinutes: 1.9,
+  /** Sous l'abri, on n'attend jamais plus que ces minutes: au-delà, le service dort. */
+  longestWait: 60,
   /** Son de courbe du dépôt: mètres après le départ. */
   curveAt: 10,
   /** Faits écrits par un rendez-vous: `<head>.<id>` vaut `done`. */

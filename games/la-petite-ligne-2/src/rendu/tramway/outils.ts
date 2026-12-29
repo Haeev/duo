@@ -7,6 +7,7 @@
 import type * as THREE from 'three';
 import type { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { inkifyModel, inkTag } from '../encre/conversion';
+import type { SHELTER_LAYER } from '../encre/abri';
 import type { INK_INNER } from '../encre/matiere';
 import type { INK_SETTINGS } from '../encre/reglages';
 import type { Fadable, isMesh } from '../fondu';
@@ -37,6 +38,7 @@ export interface RenderTools extends ThreeParts {
   readonly mergeGeometries: typeof mergeGeometries;
   readonly inkifyModel: typeof inkifyModel;
   readonly inkTag: typeof inkTag;
+  readonly SHELTER_LAYER: typeof SHELTER_LAYER;
   readonly INK_INNER: typeof INK_INNER;
   readonly INK_SETTINGS: typeof INK_SETTINGS;
   readonly Fadable: typeof Fadable;

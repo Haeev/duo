@@ -1470,7 +1470,7 @@ Les quatre fêtes et la veillée du quai (`../ecriture-fetes.md`) se voient main
 
 - **Toute la fête**: `event_is` sur la fête, en `begun`. Le décor paraît quand la fête commence (10 h, ou 18 h 30 pour une veillée) et disparaît à l'aube suivante, quand l'agenda ne dit plus « commencée aujourd'hui »: le bourg a rangé avant le matin (`le-bourg-range-la-fete`, 6 h à 10 h, ne fait plus que relever les lisses).
 - **Les lisses fleuries** demandent en plus `aubrune.barrieres.lisses` = `baissees`: c'est la scène d'ouverture qui les baisse, la clôture qui les relève. Relevées, elles ne se dessinent pas: aucun jour ordinaire ne montre de lisse (le modèle levé n'existe pas; les lisses du plan, `level-crossing-gate`, n'ont pas de type), la fête ne fait pas exception.
-- **Les lumignons**: de 10 h à 20 h 30, les 21 lumignons coulés refroidissent en rangs sur le parvis; de 20 h 30 à l'aube, chacun est posé là où son habitant le veille (`time_is`). Celui de Rosalie s'éteint à 22 h, quand son train repart.
+- **Les lumignons**: de 10 h à 20 h 30, les 21 lumignons coulés refroidissent en rangs sur le parvis; de 20 h 30 à l'aube, chacun est posé là où son habitant le veille (`time_is`). Celui de Rosalie brûle au bout du quai, à côté d'elle.
 - **Le quai** porte un décor commun à toutes les veillées (les cinq fiches de veillée du quai) et à la Veillée du premier train: brasero, deux bancs, trois guirlandes. Les guirlandes servent aussi à la fête des barrières (le bout ouest du quai accueille Ambroise, Martial et Rosalie, et Achille sur le banc).
 
 ### Où, et pourquoi là
