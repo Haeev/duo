@@ -57,9 +57,9 @@ function lantern(): Sim {
   const sim = quietAubrune(content, 640, VEILLEE, ['acte3.fini', 'soupe.fini', 'veillee.premiere']);
   alreadyPlayed(sim, 'l-appel-du-registre');
   both(sim, 'portail');
-  wait(sim, 60);
+  // Le temps qu'Honorine traverse le bourg jusqu'au quai (87 m).
   sim.world.minutes = 1200;
-  wait(sim, 60);
+  wait(sim, 75);
   both(sim, 'quai');
   wait(sim, 1);
   playThrough(sim, 'la-lanterne-et-la-cloche', { until: 3 });
