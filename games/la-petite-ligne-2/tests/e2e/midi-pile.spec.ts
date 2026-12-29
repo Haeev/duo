@@ -298,6 +298,16 @@ test('mi-service: les deux casquettes se lèvent, les postes changent ensemble',
     await host.press('Space');
     await expect.poll(() => text(guest, 'bandeau'), { timeout: 10_000 }).toContain(raised);
     await guest.press('Space');
+    // L'annonce et la consigne du nouveau poste, chez les deux: l'hôte ne les recevait pas.
+    await Promise.all(
+      [host, guest].map((side) =>
+        expect
+          .poll(() => text(side, 'note'), { timeout: 10_000, intervals: [100] })
+          .toContain('Casquettes échangées'),
+      ),
+    );
+    await expect.poll(() => text(host, 'bandeau')).toContain('Tu vois les tickets');
+    await expect.poll(() => text(guest, 'bandeau')).toContain('Tu vois les gens');
     const done = await duo.until(guest, 'échange fait', (w) => serviceOf(w)?.tally.swaps === 1);
     expect(serviceOf(done)?.posts).toEqual(['cuisine', 'salle']);
     await expect.poll(() => text(host, 'tete'), { timeout: 20_000 }).toContain('Cuisine');

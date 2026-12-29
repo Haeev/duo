@@ -31,6 +31,7 @@ export type OfferAct =
   | 'fold'
   | 'pick-plate'
   | 'toss'
+  | 'put-back'
   | 'pick-bell'
   | 'serve-bell'
   | 'drop-dirty'
@@ -95,6 +96,15 @@ function salleOffer(
   if (object === def.room.pass) {
     if (carry?.what === 'dirty')
       return { act: 'drop-dirty', object, verb: 'Rendre la vaisselle', refusal: null };
+    // Reposer ce qu'on a pris par erreur: X, qui jette, n'est jamais la seule issue.
+    if (carry !== null)
+      return {
+        act: 'put-back',
+        object,
+        verb: carry.what === 'plate' ? `Reposer le ${String(carry.ticket)}` : 'Reposer la cloche',
+        refusal: null,
+        ...(carry.what === 'plate' ? { ticket: carry.ticket } : {}),
+      };
     const take = chosenOf(platesToTake(state), state.pick[player]);
     const first = state.tickets.find((t) => t.id === take);
     const wanted = first !== undefined && isWanted(state, first);
@@ -105,7 +115,7 @@ function salleOffer(
         act: 'toss',
         object,
         verb: `Retirer le ${String(first.id)}: client parti`,
-        refusal: carry === null ? null : 'service-hands-full',
+        refusal: null,
         ticket: first.id,
       };
     if (first === undefined || !wanted)
@@ -115,16 +125,16 @@ function salleOffer(
             act: 'pick-bell',
             object,
             verb: 'Soulever la cloche',
-            refusal: carry === null ? null : 'service-hands-full',
+            refusal: null,
           }
-        : carry === null && state.napkins < SERVICE.napkin.max
+        : state.napkins < SERVICE.napkin.max
           ? { act: 'fold', object, verb: 'Plier une serviette', refusal: null }
           : null;
     return {
       act: 'pick-plate',
       object,
       verb: `Prendre le ${String(first.id)}`,
-      refusal: carry === null ? null : 'service-hands-full',
+      refusal: null,
       ticket: first.id,
     };
   }
@@ -245,11 +255,15 @@ function cuisineOffer(
     const ticket = state.tickets.find((t) => t.id === plate);
     const recipe = ticket === undefined ? undefined : content.recipes[ticket.dish];
     if (ticket === undefined || ticket.garnished) return null;
+    // « Sans beurre »: il n'y a rien à ajouter. Plus de garniture: on en coupe, l'assiette à côté.
+    if (ticket.plain) return null;
+    if (state.garnishes === 0)
+      return { act: 'mise', object, verb: 'Couper des garnitures', refusal: null };
     return {
       act: 'garnish',
       object,
       verb: `Ajouter: ${recipe?.service?.garnish ?? ''}`,
-      refusal: state.garnishes > 0 ? null : 'service-no-garnish',
+      refusal: null,
       ticket: plate,
     };
   }
@@ -302,11 +316,11 @@ export function serviceGesture(
 }
 
 /** Permis, mais rien n'oblige à le faire: ne compte pas comme du travail en attente. */
-const OPTIONAL: ReadonlySet<OfferAct> = new Set(['swap', 'rush']);
+const OPTIONAL: ReadonlySet<OfferAct> = new Set(['swap', 'rush', 'put-back']);
 
 /**
  * Ce qui attend ce poste en ce moment, où que soit le joueur: ce qui peut se faire tout de suite
- * (le crochet et la relance à part). Vide: il n'a rien à faire. Lu par la mesure du rythme et par les robots.
+ * (le crochet, la relance et ce qu'on repose à part). Vide: il n'a rien à faire. Lu par la mesure du rythme et par les robots.
  */
 export function pendingOffers(look: Look, player: PlayerIndex): Offer[] {
   const found = serviceOf(look);

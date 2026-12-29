@@ -71,6 +71,8 @@ export const SERVICE_EVENTS = [
     kind: IdSchema,
     table: Ticket,
   }),
+  /** Une assiette jetée (touche X): son plat est à refaire. */
+  v.strictObject({ type: v.literal('service_dropped'), ticket: Ticket }),
   /** Un ticket part en cuisine. */
   v.strictObject({ type: v.literal('service_ticket'), ticket: Ticket, to: PlayerIndexSchema }),
   /** « Ticket 5 prêt ! »: une assiette au passe-plat (cloche). */
@@ -155,5 +157,8 @@ export const SERVICE_EVENTS = [
     next: v.nullable(v.strictObject({ stars: Stars, wins: Count })),
     /** Une ligne de fierté pour chacun. */
     feats: v.tuple([FeatSchema, FeatSchema]),
+    /** Interrompu: qui a quitté la salle, et peut-on reprendre un tablier aujourd'hui ? */
+    leaver: v.nullable(PlayerIndexSchema),
+    again: v.boolean(),
   }),
 ] as const;

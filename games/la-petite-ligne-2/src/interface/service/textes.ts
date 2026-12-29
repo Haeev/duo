@@ -16,7 +16,7 @@ export const SERVICE_TEXTS = {
     salle:
       'Tu vois les gens, pas les tickets. Écoute la cuisine: elle te dit quel plat porte quel numéro.',
     cuisine:
-      'Tu vois les tickets, pas les gens. Dis à la salle le numéro et le plat: elle trouvera la table.',
+      'Tu vois les tickets, pas les gens. Dis à la salle le numéro et le plat. Chaque plat a sa garniture, sauf si le ticket dit « sans ».',
   },
   /** À partir de trois étoiles, ce qui est nouveau à chaque poste. */
   tricks: {
@@ -67,7 +67,15 @@ export const SERVICE_TEXTS = {
     started: 'Le {n} n’a plus de client. Retire-le, ou garde-le au cas où.',
     crossed: 'Le {n} est rayé: le client est parti.',
   },
-  drop: 'lâcher',
+  /** Ce que fait X, selon ce qu'on porte: une assiette lâchée est perdue. */
+  drop: { plate: 'jeter: plat à refaire', dirty: 'reposer', bell: 'reposer' },
+  dropped: 'Le {n} est jeté: plat à refaire.',
+  missing: 'il manque: {garniture} (plan de travail)',
+  plain: 'sans {garniture}: prête',
+  away: {
+    mine: 'Reviens à la brasserie: {s} s',
+    theirs: '{nom} est dehors. Le service s’arrête dans {s} s.',
+  },
   mise: 'Garnitures coupées d’avance',
   cancel: 'laisser',
   /** Au-dessus d'une table, vu de la salle. */
@@ -108,6 +116,8 @@ export const SERVICE_TEXTS = {
   end: {
     title: 'Fin du service',
     stopped: 'Service interrompu',
+    leftBy: '{nom} a quitté la brasserie.',
+    again: 'Vous pouvez reprendre vos tabliers.',
     served: '{n} clients servis sur {max}',
     servedOne: '1 client servi sur {max}',
     servedNone: 'Personne n’a mangé, sur {max} attendus',

@@ -295,6 +295,8 @@ interface CommonView {
   readonly progress: number;
   readonly secondsLeft: number;
   readonly partner: PlayerIndex;
+  /** Un joueur est sorti de la salle: qui (`mine`: soi), et les secondes avant que le service s'arrête. */
+  readonly away: { readonly mine: boolean; readonly seconds: number } | null;
   /** Au passe-plat, les assiettes dont le client est parti. */
   readonly stale: readonly number[];
   /** Échange demandé: par soi (`mine`) ou par l'autre, et les secondes qui restent. */
@@ -339,6 +341,8 @@ export interface CuisineTicket {
   /** Garniture du plat, et si l'assiette l'a reçue. */
   readonly garnish: string;
   readonly garnished: boolean;
+  /** « Sans beurre »: il n'en veut pas. */
+  readonly plain: boolean;
   /** Le client a changé d'avis: le papier n'est plus celui d'avant. */
   readonly changed: boolean;
   /** La salle l'a relancé: elle voudrait qu'il parte avant les autres. */
@@ -382,6 +386,18 @@ function clientSays(
   return tick < half ? (type.served ?? null) : type.departure;
 }
 
+/** Qui est dehors, et le temps qu'il lui reste pour revenir: le premier qui ferait tout arrêter. */
+function awayOf(state: ReadonlyService, player: PlayerIndex, tick: number): CommonView['away'] {
+  const out = ([0, 1] as const).flatMap((p) => {
+    const since = state.outSince[p];
+    return since === null ? [] : [{ p, since }];
+  });
+  const first = out.sort((a, b) => a.since - b.since)[0];
+  if (first === undefined) return null;
+  const seconds = SERVICE.leaveSeconds - (tick - first.since) / SIM_HZ;
+  return { mine: first.p === player, seconds: Math.max(0, seconds) };
+}
+
 /** Ce que ce joueur voit du service, d'après son poste; `null`: il n'y est pas. */
 export function serviceView(look: ServiceLook, player: PlayerIndex): ServiceView | null {
   const found = serviceOf(look);
@@ -409,6 +425,7 @@ export function serviceView(look: ServiceLook, player: PlayerIndex): ServiceView
     progress,
     secondsLeft: Math.max(0, (state.end - tick) / SIM_HZ),
     partner: player === 0 ? 1 : 0,
+    away: awayOf(state, player, tick),
     stale: state.tickets.filter((t) => t.state === 'pass' && !isWanted(state, t)).map((t) => t.id),
     swap:
       state.swap === null
@@ -534,6 +551,7 @@ function cuisineView(
       over: t.state === 'cooking' && tick > t.until + SERVICE.dish.over * SIM_HZ,
       garnish: recipe.service?.garnish ?? '',
       garnished: t.garnished,
+      plain: t.plain,
       changed: t.changed,
       rushed: t.rushed,
       orphan: !isWanted(state, t),

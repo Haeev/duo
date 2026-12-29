@@ -215,6 +215,14 @@
   color: var(--primary);
   font-weight: 800;
 }
+.lpl-service__main .manque {
+  color: var(--accent);
+  font-weight: 800;
+}
+.lpl-service__bandeau .alerte {
+  color: var(--accent);
+  font-size: 1.375rem;
+}
 .lpl-service__main .touche {
   color: var(--ink-muted);
 }

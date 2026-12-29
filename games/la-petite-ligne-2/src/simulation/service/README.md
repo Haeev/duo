@@ -73,7 +73,7 @@ Duo attentif, 28 graines par étoile, réflexion de 0,7 s entre deux gestes, mar
 | ------- | ------- | ------ | ------------------ | ---------------------- | --------------------------------- | ------------------------------------- |
 | 1       | 8       | 3      | 1,9                | 100 %, 100 %           | 5,15 €, 5,52 €, 5,95 €            | 8 s, 0 s                              |
 | 2       | 14      | 4      | 3,4                | 98 %, 86 %             | 6,05 €, 8,08 €, 8,85 €            | 0 s, 0 s                              |
-| 3       | 20      | 5      | 4,8                | 93 %, 70 %             | 8,50 €, 10,77 €, 13,15 €          | 0 s, 0 s                              |
+| 3       | 16      | 5      | 3,8                | 98 %, 88 %             | à remesurer                       | 0 s, 0 s                              |
 | 4       | 24      | 5      | 5,8                | 90 %, 79 %             | 10,85 €, 12,89 €, 15,05 €         | 0 s, 2 s                              |
 | 5       | 24      | 5      | 5,8                | 89 %, 75 %             | 9,75 €, 12,46 €, 14,40 €          | 0 s, 2 s                              |
 
@@ -81,14 +81,16 @@ Duo attentif, 28 graines par étoile, réflexion de 0,7 s entre deux gestes, mar
 - Cinq étoiles: 27 services sur 28 servent au moins 80 % des clients (27 aussi à trois et à quatre étoiles), le pire 75 %; les perdus sont les clients difficiles (critique, pressé, dame au chapeau). Le critique repart content une fois sur deux. L'aide de patience, que les robots n'ont pas, est faite pour les duos plus lents.
 - Duos plus lents, 28 graines, part servie (moyenne, pire) et services réussis (75 % des clients). Le premier service se réussit toujours; les étoiles ne montent qu'avec des services réussis, un duo reste donc au niveau qu'il tient. Gardé par `tests/service-tenue.test.ts` et, sur les 28 graines, par `tests/longues/service-tenue.longue.ts`.
 
+Les lignes 1, 2 et 5 datent d'avant le choix aux flèches (2026-12-29), qui aide les duos soigneux: ils lancent d'abord le client le plus près de partir.
+
 | Étoiles | Soigneux et lent (1,2 s) | Débutants (1,2 s, oublient des garnitures) | Hésitants (2 s, idem) |
 | ------- | ------------------------ | ------------------------------------------ | --------------------- |
 | 1       | 100 %, 88 %, 28 sur 28   | 89 %, 88 %, 28 sur 28                      | 84 %, 75 %, 28 sur 28 |
 | 2       | 90 %, 71 %, 26 sur 28    | 89 %, 71 %, 27 sur 28                      | 64 %, 50 %, 1 sur 28  |
-| 3       | 81 %, 65 %, 25 sur 28    | 52 %, 40 %, 0 sur 28                       | non mesuré            |
+| 3       | 96 %, 88 %, 28 sur 28    | 71 %, 50 %, 13 sur 28                      | non mesuré            |
 | 5       | 69 %, 58 %, 6 sur 28     | non mesuré                                 | non mesuré            |
 
-- **La marche mesurée**: les hésitants butent à deux étoiles (1 service réussi sur 28), les débutants à trois (0 sur 28). Décision du 2026-12-28: rien ne change avant une vraie partie. Si elle bloque là, premier levier: la patience des clients à trois étoiles, avant les arrivées ou le nombre de clients; relancer ensuite le test long.
+- **La marche mesurée**: les hésitants butent à deux étoiles (1 service réussi sur 28), les débutants réussissaient 0 service sur 28 à trois. Décision du 2026-12-29: trois étoiles passe de 20 à 16 clients (écart 13,5 s au lieu de 10,8), et ils en réussissent 13 sur 28. Si une vraie partie bloque encore, premier levier: la patience des clients à trois étoiles, avant les arrivées ou le nombre de clients; relancer ensuite le test long.
 - Temps mort: rien d'utile à faire, où que soit le joueur. Il est nul dès deux étoiles parce qu'il reste toujours une serviette à plier ou une assiette à laver.
 - Cinq étoiles pressent plus que quatre à l'ouverture: cinq clients poussent la porte en douze secondes, au lieu de trois.
 - Toucher à `SERVICE.arrivals`, `client.eat`, `tip` ou au rythme d'un niveau demande de relancer `tests/service-rythme.test.ts` et `tests/service-rythme-etoiles.test.ts`.

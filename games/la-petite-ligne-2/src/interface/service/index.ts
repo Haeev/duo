@@ -529,6 +529,13 @@ export function createServiceScreen(options: ServiceScreenOptions): ServiceScree
     return `${pick}<p class="passe">${T.pass} ${pass}</p>${door}`;
   }
 
+  /** La règle de la garniture, dite avant qu'on se trompe. */
+  function garnishHtml(t: CuisineView['tickets'][number]): string {
+    const words = t.garnished ? T.withGarnish : t.plain ? T.plain : T.missing;
+    const cls = t.garnished || t.plain ? 'fait' : 'manque';
+    return `<span class="${cls}">${escape(fill(words, { garniture: t.garnish }))}</span>`;
+  }
+
   function handHtml(view: ServiceView): string {
     if (view.carry === null) return '';
     const what =
@@ -540,13 +547,17 @@ export function createServiceScreen(options: ServiceScreenOptions): ServiceScree
     let more = '';
     if (view.post === 'cuisine') {
       const t = view.tickets.find((x) => x.number === view.carry?.ticket);
-      if (t !== undefined)
-        more = `<span>${escape(t.text)}</span>${t.garnished ? `<span class="fait">${escape(fill(T.withGarnish, { garniture: t.garnish }))}</span>` : ''}`;
+      if (t !== undefined) more = `<span>${escape(t.text)}</span>${garnishHtml(t)}`;
     }
-    return `<b>${what}</b>${more}<span class="touche"><kbd>${keyLabel(options.keysOf?.('stow')[0] ?? 'KeyX')}</kbd> ${T.drop}</span>`;
+    return `<b>${what}</b>${more}<span class="touche"><kbd>${keyLabel(options.keysOf?.('stow')[0] ?? 'KeyX')}</kbd> ${T.drop[view.carry.what]}</span>`;
   }
 
   function bannerHtml(view: ServiceView): string {
+    if (view.away !== null) {
+      const s = Math.ceil(view.away.seconds);
+      const text = view.away.mine ? T.away.mine : T.away.theirs;
+      return `<b class="alerte">${escape(fill(text, { nom: nameOf(view.partner), s }))}</b>`;
+    }
     if (view.swap !== null) {
       const s = Math.ceil(view.swap.seconds);
       const text = view.swap.mine ? T.swap.mine : T.swap.theirs;
@@ -589,6 +600,7 @@ export function createServiceScreen(options: ServiceScreenOptions): ServiceScree
     const quote = event.review?.good === true ? review?.good : review?.bad;
     const feat = event.feats[me];
     return `<h2>${event.finished ? e.title : e.stopped}</h2>
+      ${event.leaver === null ? '' : `<p>${escape(fill(e.leftBy, { nom: nameOf(event.leaver) }))}${event.again ? ` ${e.again}` : ''}</p>`}
       <p class="etoiles">${stars(event.stars)}</p>
       <p>${fill(event.served === 0 ? e.servedNone : event.served === 1 ? e.servedOne : e.served, { n: event.served, max: event.expected })}</p>
       ${event.finished ? `<p class="${event.success ? 'record' : 'manque'}">${event.success ? e.won : fill(e.missed, { n: event.needed })}</p>` : ''}
@@ -677,7 +689,6 @@ export function createServiceScreen(options: ServiceScreenOptions): ServiceScree
       return;
     }
     if (event.type === 'service_swap') {
-      const post = serviceOf({ content, world })?.state.posts[me];
       if (event.what === 'expired') tell(T.swap.expired);
       else if (event.what === 'cancelled')
         tell(
@@ -685,15 +696,13 @@ export function createServiceScreen(options: ServiceScreenOptions): ServiceScree
             ? T.swap.cancelled.mine
             : fill(T.swap.cancelled.theirs, { nom: nameOf(event.by) }),
         );
-      else if (event.what === 'done') {
-        // Chez l'invité, l'état de l'échange arrive un peu après l'événement: le poste se dit à
-        // l'image, quand il a vraiment changé (`frame`).
-        briefFor = post ?? null;
-      }
+      // Fait: le nouveau poste se dit à l'image, quand l'état a vraiment changé (`frame`). Chez l'hôte
+      // il change avant l'événement, chez l'invité après.
       return;
     }
     const post = serviceView({ content, world }, me)?.post;
     if (post === undefined) return;
+    if (event.type === 'service_dropped') tell(fill(T.dropped, { n: event.ticket }));
     if (event.type === 'service_served') {
       const words = T.verdicts[event.verdict][post];
       tell(fill(words, { n: event.ticket, sous: formatEuros(event.tip) }));
