@@ -57,8 +57,6 @@ const awaitsWorkOn =
 /** Sous quelle clé de `work` se retient qui a cuisiné ce plat: chacun le sien, ou un même à deux. */
 const cooksKey = (item: string): string => `plat-${item}`;
 const duoCooksKey = (item: string): string => `duo-${item}`;
-/** Plat déjà cuisiné dans une partie d'avant: à deux, noté à l'envers pour ne valoir qu'une remise. */
-const OLD_DISH: PlayerIndex[] = [1, 0];
 
 /** Le nom de ce plat laisse-t-il la place de son préfixe ? Une clé trop longue casserait la partie. */
 export function cooksKeyFits(item: string): boolean {
@@ -124,9 +122,7 @@ function noteDish(sim: SimContext, player: PlayerIndex, item: string, shared: bo
   const key = shared ? duoCooksKey(item) : cooksKey(item);
   for (const { state, step } of openSteps(sim)) {
     if (!delivered([step]).has(item)) continue;
-    const known = state.work?.[key] ?? [];
-    // Un plat refait à deux dans une partie d'avant remplace son crédit.
-    const cooks = known[0] === OLD_DISH[0] && known.length === 2 ? [] : known;
+    const cooks = state.work?.[key] ?? [];
     const next: PlayerIndex[] = shared || cooks.some((p) => p !== player) ? [0, 1] : [player];
     if (next.length === cooks.length) continue;
     state.work = { ...state.work, [key]: next };
@@ -137,7 +133,7 @@ function noteDish(sim: SimContext, player: PlayerIndex, item: string, shared: bo
 /**
  * Un plat vient d'être remis et d'autres étapes l'attendent encore. Si les deux en avaient cuisiné,
  * le porteur a donné le sien: ce qui reste vient de l'autre. Le plat fait à deux est parti s'il y en
- * avait aussi un fait seul; le crédit d'une partie d'avant (`OLD_DISH`) ne vaut qu'une remise.
+ * avait aussi un fait seul.
  */
 function takeDish(sim: SimContext, item: string, giver: PlayerIndex | null): void {
   const [own, duo] = [cooksKey(item), duoCooksKey(item)];
@@ -145,8 +141,7 @@ function takeDish(sim: SimContext, item: string, giver: PlayerIndex | null): voi
   for (const state of new Set(states)) {
     const together = state.work?.[duo];
     const cooks = state.work?.[own] ?? [];
-    if (together !== undefined && (cooks.length > 0 || together[0] === OLD_DISH[0]))
-      dropWork(state, (key) => key === duo);
+    if (together !== undefined && cooks.length > 0) dropWork(state, (key) => key === duo);
     else if (cooks.length === 2 && giver !== null)
       state.work = { ...state.work, [own]: cooks.filter((p) => p !== giver) };
     else continue;
@@ -296,10 +291,7 @@ export function creditOldWork(world: WorldState, content: Content): void {
       const open = activeSteps(line, state.passed ?? []);
       const old = open.filter((s) => flat(s.done).some((c) => begun(world, content, place, c)));
       const dishes = [...delivered(open)].filter((i) => isDish(content, i) && dishLeft(world, i));
-      const work: [string, PlayerIndex[]][] = [
-        ...old.map((s): [string, PlayerIndex[]] => [s.id, [0, 1]]),
-        ...dishes.map((item): [string, PlayerIndex[]] => [duoCooksKey(item), OLD_DISH]),
-      ];
-      if (work.length > 0) state.work = Object.fromEntries(work);
+      const keys = [...old.map((s) => s.id), ...dishes.map(duoCooksKey)];
+      if (keys.length > 0) state.work = Object.fromEntries(keys.map((key) => [key, [0, 1]]));
     }
 }

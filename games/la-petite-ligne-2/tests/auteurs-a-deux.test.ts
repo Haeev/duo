@@ -635,19 +635,12 @@ describe('une partie de la version 2, chantier et potager entamés', () => {
     if (stored) chest.store[0] = { item: SOUP, count: 1 };
     else giveItem(contextOf(old), 0, SOUP, 1);
     const sim = fromVersion2(old);
-    expect(workOf(sim, quest)).toEqual({ [`duo-${SOUP}`]: [1, 0] });
+    expect(workOf(sim, quest)).toEqual({ [`duo-${SOUP}`]: [0, 1] });
     if (stored) giveItem(contextOf(sim), 0, SOUP, 1);
     const seen = announced(sim, 'soupe-colette', () => {
       open(sim, 0, 'colette');
     });
     expect(seen).toEqual([[0, 'à deux']]);
-    // Une seule fois (AA04): la soupe suivante est à qui la porte.
-    act(sim, 0, { type: 'talk_close' });
-    giveItem(contextOf(sim), 0, SOUP, 1);
-    const next = announced(sim, 'soupe-odette', () => {
-      open(sim, 0, 'odette');
-    });
-    expect(next).toEqual([[0, 'seul']]);
   });
 
   it('un objet attendu qui ne se cuisine pas n’est crédité à personne (QD03)', () => {
