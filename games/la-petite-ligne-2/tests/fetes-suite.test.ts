@@ -187,6 +187,8 @@ describe('C45: une fête passée ne demande plus rien au carnet', () => {
     it(`${quest}: l’heure du rendez-vous est dite, et passée elle ne se demande plus (CJ06)`, () => {
       const limit = [1020, 1230, 1020, 1140][i] ?? 0;
       const sim = afterStory(content, QUESTS);
+      // Loin du rendez-vous: une ouverture en train de se jouer se demande encore (AZ03).
+      both(sim, 'portail');
       dayAt(sim, day, 640);
       const spoken = ['17 h', '20 h 30', '17 h', '19 h'][i] ?? '?';
       expect(asked(sim, quest).replaceAll('\u00a0', ' ')).toContain(`avant ${spoken}`);
@@ -312,12 +314,14 @@ describe('AW02: la clôture suit l’ouverture de l’année', () => {
       mine.passed = steps
         .filter((s) => !s.done.some((c) => c.type === 'scene_seen' && c.scene === closing))
         .map((s) => s.id);
-      if (sim.world.common.story) sim.world.common.story.tracked = [quest, quest];
+      if (sim.world.common.story)
+        Object.assign(sim.world.common.story, { tracked: [quest, quest], scene: null });
       const asked = (): string =>
         journal(sim.world, content, 0)
           .find((e) => e.quest === quest)
           ?.steps.map((s) => s.objective)
           .join(' ') ?? '';
+      both(sim, 'portail');
       dayAt(sim, day + YEAR, limit - 5);
       expect(asked()).not.toContain(DATES[i]);
       sim.world.minutes = limit + 1;
