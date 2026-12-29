@@ -98,6 +98,17 @@ function heading(keys: readonly string[]): Point {
   return length === 0 ? { x: 0, y: 0 } : { x: x / length, y: y / length };
 }
 
+/** Le client assis à cette table, `null`: personne, ou un autre meuble. */
+function clientAt(
+  look: { content: Content; world: WorldState } | null,
+  object: string,
+): number | null {
+  const found = look === null ? null : serviceOf(look);
+  const table = found?.def.room.tables.findIndex((t) => t.table === object) ?? -1;
+  const seated = found?.state.clients.find((c) => c.table === table + 1 && c.state !== 'gone');
+  return table < 0 ? null : (seated?.id ?? null);
+}
+
 /** Ce que l'appui de ce joueur peut changer: son travail, ses mains, l'échange, un ticket relancé. */
 function signature(state: ReadonlyService, player: PlayerIndex): string {
   return JSON.stringify([
@@ -235,8 +246,8 @@ export async function playServiceByKeys(
     const act = async (code: string, name: string, state: ReadonlyService): Promise<boolean> => {
       const before = signature(state, player);
       const [from, shownFrom] = await Promise.all([look(), side.aim(player)]);
+      const pressedAt = Date.now();
       await side.press(code, PILOT.press);
-      const pressedAt = Date.now() - PILOT.press;
       const until = Date.now() + PILOT.answer;
       let answered = false;
       const offered = offerOf(from, player);
@@ -265,14 +276,20 @@ export async function playServiceByKeys(
       } else {
         const [to, shownTo] = await Promise.all([look(), side.aim(player)]);
         const seen = from === null || to === null ? 'gone' : whyLost(from, to, player);
-        const why = seen === 'ignored' && instead !== null ? 'changed' : seen;
+        // Son client s'est levé avant que l'hôte ne joue l'appui; un autre a pu s'asseoir depuis.
+        const client = offered === null ? null : clientAt(from, offered.id);
+        const judged = judgedSince(pressedAt)?.tick ?? null;
+        const left = client === null ? null : (traffic.left.get(client) ?? null);
+        const deserted = left !== null && judged !== null && left <= judged;
+        const why =
+          seen !== 'ignored' ? seen : instead !== null ? 'changed' : deserted ? 'gone' : 'ignored';
         lost[player].push({ offer: name, why });
         const at = (w: typeof from, shown: typeof shownFrom): string =>
           w === null
             ? '?'
             : `${w.world.players[player].body.x.toFixed(2)},${w.world.players[player].body.y.toFixed(2)} vise ${aimOf(w, player)?.id ?? 'rien'} (son écran: ${shown?.id ?? 'rien'}) travail ${serviceOf(w)?.state.work[player]?.kind ?? 'aucun'}`;
         log(
-          `joueur ${String(player)}, appui perdu: ${name} (${why}), ${at(from, shownFrom)}, puis ${at(to, shownTo)}; proposé ${offered?.key ?? 'rien'}, à l'arrivée ${instead ?? 'pareil'}, enfin ${offerOf(to, player)?.key ?? 'rien'}; son écran proposait ${shownFrom?.verb ?? 'rien'} et ${played ? 'a' : "n'a pas"} joué l'appui; ${String((to?.world.tick ?? 0) - (from?.world.tick ?? 0))} pas chez l'hôte`,
+          `joueur ${String(player)}, appui perdu: ${name} (${why}), ${at(from, shownFrom)}, puis ${at(to, shownTo)}; proposé ${offered?.key ?? 'rien'}, à l'arrivée ${instead ?? 'pareil'}, enfin ${offerOf(to, player)?.key ?? 'rien'}; son écran proposait ${shownFrom?.verb ?? 'rien'} et ${played ? 'a' : "n'a pas"} joué l'appui; ${String((to?.world.tick ?? 0) - (from?.world.tick ?? 0))} pas chez l'hôte; client ${String(client ?? 'aucun')} parti au pas ${String(left ?? 'jamais')}, appui jugé au pas ${String(judged ?? 'inconnu')}`,
         );
       }
       return answered;
@@ -280,6 +297,20 @@ export async function playServiceByKeys(
     /** Le premier refus reçu par l'invité depuis cet instant. */
     const refusalSince = (at: number): Refusal | null =>
       side === duo.guest ? (traffic.refusals.find((q) => q.at >= at) ?? null) : null;
+    /**
+     * Le pas où l'hôte a jugé l'appui de l'invité parti depuis cet instant, et sa place à ce pas:
+     * celui du refus, sinon le premier où l'hôte a joué la commande de l'appui (un refus peut être muet).
+     */
+    const judgedSince = (at: number): { tick: number; spot: Spot | null } | null => {
+      if (side !== duo.guest) return null;
+      const { presses, seen } = traffic;
+      const refusal = refusalSince(at);
+      if (refusal !== null) return { tick: refusal.tick, spot: seen.get(refusal.tick) ?? null };
+      const sent = presses.find((p) => p.at >= at);
+      if (sent === undefined) return null;
+      for (const [tick, spot] of seen) if (spot.ack >= sent.seq) return { tick, spot };
+      return null;
+    };
     /** Son écran: où il s'y voit, ce que sa bulle propose. */
     const screen = async (): Promise<{ body: Spot; aim: { id: string; key: string } | null }> =>
       await side.game().evaluate((p) => {
@@ -324,13 +355,9 @@ export async function playServiceByKeys(
       const before = lost[player].length;
       const answered = await act('Space', wanted.offer, state);
       lost[player].length = before;
-      const { presses, seen } = traffic;
-      const sent = presses.find((p) => p.at >= at) ?? null;
+      const sent = traffic.presses.find((p) => p.at >= at) ?? null;
       const refusal = refusalSince(at);
-      const judgedAt =
-        (refusal !== null
-          ? seen.get(refusal.tick)
-          : [...seen.values()].find((s) => sent !== null && s.ack >= sent.seq)) ?? null;
+      const judgedAt = judgedSince(at)?.spot ?? null;
       const sim = await look();
       const gap =
         sim === null || judgedAt === null

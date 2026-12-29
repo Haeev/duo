@@ -27,6 +27,8 @@ export interface Spot {
 export interface Traffic {
   readonly presses: SentPress[];
   readonly refusals: Refusal[];
+  /** Clients levés sans manger: le pas de l'hôte où chacun est parti. */
+  readonly left: Map<number, number>;
   /** Place de l'invité chez l'hôte à chaque pas, et la dernière commande que l'hôte avait jouée. */
   readonly seen: Map<number, Spot & { readonly ack: number }>;
 }
@@ -49,7 +51,7 @@ function dataOf(payload: string | Buffer): Fields | null {
 
 /** À brancher avant l'ouverture de la page (`onGuestPage`). `player`: le rang de l'invité. */
 export function listenGuest(page: Page, player: 0 | 1): Traffic {
-  const traffic: Traffic = { presses: [], refusals: [], seen: new Map() };
+  const traffic: Traffic = { presses: [], refusals: [], left: new Map(), seen: new Map() };
   page.on('websocket', (socket) => {
     socket.on('framesent', ({ payload }) => {
       const data = dataOf(payload);
@@ -66,7 +68,9 @@ export function listenGuest(page: Page, player: 0 | 1): Traffic {
     socket.on('framereceived', ({ payload }) => {
       const data = dataOf(payload);
       if (typeof data?.tick !== 'number') return;
-      for (const event of listOf(data.events).map(fieldsOf))
+      for (const event of listOf(data.events).map(fieldsOf)) {
+        if (event?.type === 'service_client' && event.what === 'lost')
+          if (typeof event.client === 'number') traffic.left.set(event.client, data.tick);
         if (event?.type === 'refused' && event.player === player)
           traffic.refusals.push({
             at: Date.now(),
@@ -74,6 +78,7 @@ export function listenGuest(page: Page, player: 0 | 1): Traffic {
             reason: textOf(event.reason) ?? '',
             target: textOf(event.target),
           });
+      }
       const [x, y, facing] = listOf(listOf(data.players)[player]);
       if (
         typeof data.ack === 'number' &&
