@@ -585,8 +585,10 @@ export function doneTextProblem(step: QuestStepDef): string | null {
   const { doneText } = step;
   if (doneText === undefined)
     return "`doneText` manque: l'avis « Étape franchie » ne dirait pas ce qui vient d'être fait";
-  if (doneText.length > STORY.doneTextMaxChars)
-    return `\`doneText\` fait ${String(doneText.length)} signes, ${String(STORY.doneTextMaxChars)} au plus`;
+  const colon = doneText.includes(':');
+  const max = colon ? STORY.doneTextColonMaxChars : STORY.doneTextMaxChars;
+  if (doneText.length > max)
+    return `\`doneText\` fait ${String(doneText.length)} signes, ${String(max)} au plus${colon ? ' avec un deux-points' : ''}`;
   return null;
 }
 
