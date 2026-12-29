@@ -55,6 +55,8 @@ export interface SkittlesOverlayOptions {
    */
   readonly fresh?: () => boolean;
   readonly onCue?: (cue: string) => void;
+  /** Où la page apprend qu'elle perd le focus. Absent: jamais. */
+  readonly focusTarget?: Pick<Window, 'addEventListener' | 'removeEventListener'>;
 }
 
 export interface SkittlesOverlay {
@@ -638,6 +640,9 @@ export function createSkittlesOverlay(options: SkittlesOverlayOptions): Skittles
     }
   }
 
+  // Fenêtre quittée (Alt+Tab): le SDK relâche les touches, ce n'est pas un lancer.
+  options.focusTarget?.addEventListener('blur', dropThrow);
+
   return {
     frame(dt) {
       const w = options.world();
@@ -788,6 +793,7 @@ export function createSkittlesOverlay(options: SkittlesOverlayOptions): Skittles
       }
     },
     dispose() {
+      options.focusTarget?.removeEventListener('blur', dropThrow);
       root.remove();
     },
   };

@@ -902,6 +902,29 @@ describe('écrans à la demande: lot perdu', () => {
     expect(intents(m, 'skittles_throw'), 'une vraie boule part').toHaveLength(1);
   });
 
+  it('la fenêtre perd le focus pendant le dosage: rien ne part, la jauge retombe chez les deux', () => {
+    const { m, table, down } = alone();
+    m.emit(started([0, 1]));
+    m.frames(3);
+    down.add('act');
+    m.frames(12);
+    expect(table.gauge(), 'il dose').not.toBeNull();
+    const aims = (): Intent[] => intents(m, 'skittles_aim');
+    expect(aims().at(-1)).not.toMatchObject({ gauge: null });
+    // Alt+Tab: le SDK relâche tout, puis la page l'apprend (ou l'inverse).
+    down.clear();
+    m.keys.dispatchEvent(new Event('blur'));
+    m.frames(5);
+    expect(intents(m, 'skittles_throw')).toEqual([]);
+    expect(table.gauge()).toBeNull();
+    expect(aims().at(-1), 'jauge retombée chez le guetteur').toMatchObject({ gauge: null });
+    down.add('act');
+    m.frames(6);
+    down.clear();
+    m.frames(2);
+    expect(intents(m, 'skittles_throw'), 'une vraie boule part').toHaveLength(1);
+  });
+
   it('EU03: le guetteur sorti emporte son annonce', () => {
     const { m, table } = alone();
     m.emit(started([0, 1]));
