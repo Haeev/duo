@@ -143,8 +143,12 @@ export interface SwiftPress {
   /** L'état a changé dans le délai; `refusal`: l'hôte a refusé, donc perdu quoi qu'il en soit. */
   readonly answered: boolean;
   readonly refusal: Refusal | null;
-  /** Sa place chez l'hôte au pas du refus, et la distance au meuble au-delà de la portée (m; négative: à portée). */
-  readonly refusedAt: Spot | null;
+  /**
+   * Sa place chez l'hôte au pas où l'appui est jugé (celui du refus, sinon le premier où l'hôte a joué
+   * la commande de l'appui: un refus peut être muet), et la distance au meuble au-delà de la portée
+   * (m; négative: à portée).
+   */
+  readonly judgedAt: Spot | null;
   readonly beyond: number | null;
 }
 
@@ -323,12 +327,15 @@ export async function playServiceByKeys(
       const { presses, seen } = traffic;
       const sent = presses.find((p) => p.at >= at) ?? null;
       const refusal = refusalSince(at);
-      const refusedAt = refusal === null ? null : (seen.get(refusal.tick) ?? null);
+      const judgedAt =
+        (refusal !== null
+          ? seen.get(refusal.tick)
+          : [...seen.values()].find((s) => sent !== null && s.ack >= sent.seq)) ?? null;
       const sim = await look();
       const gap =
-        sim === null || refusedAt === null
+        sim === null || judgedAt === null
           ? null
-          : gapTo(objectAt(sim, wanted.object), refusedAt.x, refusedAt.y);
+          : gapTo(objectAt(sim, wanted.object), judgedAt.x, judgedAt.y);
       const press: SwiftPress = {
         offer: wanted.offer,
         object: wanted.object,
@@ -339,7 +346,7 @@ export async function playServiceByKeys(
         sent,
         answered,
         refusal,
-        refusedAt,
+        judgedAt,
         beyond: gap === null ? null : gap - content.settings.reach.action,
       };
       measured.pressed.push(press);
