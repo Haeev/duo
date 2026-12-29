@@ -12,7 +12,7 @@ import type { Intent } from '../simulation/noyau/entrees';
 import { el, icon, onPointerHover } from './dom';
 import { equipModel, equippedText } from './equiper';
 import { stowedText, stowModel } from './ranger-maison';
-import { eatRefusal } from '../simulation/besoins/manger';
+import { eatRefusal, keptMeal } from '../simulation/besoins/manger';
 import { stowedWasher } from '../simulation/logement/etat';
 import {
   chestModel,
@@ -283,6 +283,7 @@ export function createNotebook(
     const page = el('div', { class: 'detail detail--sac' });
     const chosen = focusedModel(world, local);
     let refusedNote: string | null = null;
+    let keptNote: string | null = null;
     if (chosen === null)
       page.append(el('p', { class: 'detail__none', text: TEXTS.notebook.nothing }));
     else {
@@ -319,11 +320,15 @@ export function createNotebook(
       page.append(row);
       // Un bouton refusé dit toujours pourquoi.
       if (full !== null) refusedNote = refusalText(full);
+      // Gardé pour l'histoire: le bouton reste ouvert, la ligne prévient.
+      else if (model.edible && keptMeal({ content, world }, local, model.item))
+        keptNote = refusalText('quest-meal');
       if (equip.kind === 'refused') refusedNote = equip.text;
       if (stow.kind === 'refused') refusedNote = stow.text;
     }
     // Sinon, la réponse de la partie (le sac équipé a quitté sa case: la fiche est alors vide).
-    const reason = refusedNote === null ? equipNote : { ok: false, text: refusedNote };
+    const kept = keptNote === null ? equipNote : { ok: true, text: keptNote };
+    const reason = refusedNote === null ? kept : { ok: false, text: refusedNote };
     if (reason !== null)
       page.append(
         el(
@@ -729,6 +734,7 @@ export function createNotebook(
         me.tiers,
         equipNote,
         eating,
+        chosen?.model.edible === true && keptMeal({ content, world }, local, chosen.model.item),
         world.common.chest,
         store,
         tabSignature,
