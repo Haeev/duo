@@ -63,7 +63,7 @@ export interface Notebook {
   opened(): Mode['kind'];
   /**
    * Ouvre le carnet; `tab` choisit l'onglet (identifiant), sinon l'onglet Quêtes si un avis vient de
-   * dire « À relire au carnet », sinon le dernier ouvert.
+   * dire « À lire au carnet », sinon le dernier ouvert.
    */
   open(now: number, tab?: string): void;
   /** Réglages de la machine et suite suivie, tenus par les onglets. */
@@ -109,7 +109,7 @@ export function createNotebook(
 
   let mode: Mode = { kind: 'closed' };
   let tab = 0;
-  /** L'onglet d'avant le détour par une annonce « À relire »: le carnet y revient ensuite. */
+  /** L'onglet d'avant le détour par une annonce « À lire »: le carnet y revient ensuite. */
   let tabBefore: number | null = null;
   /** Case au focus: dans ses affaires (indice linéaire, barre puis sac) ou dans le meuble. */
   let side: 'mine' | 'store' = 'mine';
@@ -732,7 +732,7 @@ export function createNotebook(
         world.common.chest,
         store,
         tabSignature,
-        // Ce qui reste à relire suit les faits, les étapes et le jour: la marque de l'onglet Quêtes.
+        // Ce qui reste à lire suit les faits, les étapes et le jour: la marque de l'onglet Quêtes.
         world.common.day,
         Object.keys(world.progress.memory).length,
         Object.values(world.progress.quests).reduce((n, q) => n + (q.passed?.length ?? 0), 0),

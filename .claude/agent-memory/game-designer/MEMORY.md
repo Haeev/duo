@@ -16,6 +16,7 @@ Apprentissages durables (pièges, conventions, repères vérifiés). Pas d'avanc
 - Un dialogue `once` fermé sur un choix reprend à ce choix: un choix final « voir l'étal » (effet `open_shop`) remplace l'offre de boutique automatique, que les dialogues de priorité 10 et plus n'ont pas.
 - La condition `money_at_least` existe. `pnpm instantanes` ne joue que l'histoire: les suites secondaires demandent `pnpm test:longues`.
 - `economie_aubrune.py` et `meubles_aubrune.py` relisent les données: les relancer après tout prix de la maison.
+- `economie_aubrune.py --avec-cueillette` compte ce qui se ramasse sur la carte; `--rachat`, `--plafond`, `--repousse`, `--cout` chiffrent un réglage sans toucher aux données, `--jeu` lit une autre copie. Les plafonds des marchands freinent bien plus que les prix. Dans le graphe de la carte, les chemins `porte` et `interieur` ont des coordonnées hors carte: les écarter de toute mesure de distance.
 
 ## Conventions de rédaction
 

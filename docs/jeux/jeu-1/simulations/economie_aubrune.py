@@ -5,16 +5,24 @@ Usage (depuis la racine du dépôt): python3 -I docs/jeux/jeu-1/simulations/econ
 Le script lit les données du jeu (commerces, carte, ressources, cultures, pêche, logement): les prix et les
 quantités ne sont écrits qu'à un endroit. Seules les durées des gestes « avec la marche » sont des hypothèses,
 réunies dans HYPOTHESES et à recaler sur une vraie séance du client.
+Avec `--avec-cueillette`: ajoute ce qui se ramasse sur la carte et se vend, et compare les jours de la maison
+sans et avec (`--help` liste les réglages d'essai; sans cette option la sortie ne change pas).
 Modèle: chaque jour, le duo consacre une part de sa journée à récolter et vendre; il prend d'abord ce qui
 rapporte le plus à la seconde, dans la limite de ce que le lieu produit et de ce que chaque commerçant
 peut payer par jour (plafond). Sans hasard: les tirages (butin, pêche) sont pris à leur moyenne.
 """
+import argparse
+import heapq
 import json
+import math
 import os
+import re
 import sys
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 PKG = os.path.normpath(os.path.join(ICI, '..', '..', '..', '..', 'games', 'la-petite-ligne-2'))
+if __name__ == '__main__' and '--jeu' in sys.argv[1:-1]:
+    PKG = os.path.abspath(sys.argv[sys.argv.index('--jeu') + 1])  # lu ici: les données se chargent plus bas
 COMMUN = os.path.join(PKG, 'donnees', 'commun')
 LIEU = os.path.join(PKG, 'donnees', 'lieux', 'aubrune')
 
@@ -204,6 +212,8 @@ def activites(periode):
                       h['seconde_par_case_et_par_jour'] * cycle / recolte['count'], graine / recolte['count']))
     if periode['peche']:
         liste.append(('pêche', '*poisson', h['poissons_par_jour_au_plus'], h['seconde_par_poisson'], 0))
+    if 'cueillette' in periode:
+        liste += lots_de_cueillette(periode, periode['cueillette'], periode.get('seulement'))
     return liste
 
 
@@ -334,7 +344,7 @@ def etapes_de_la_maison(ordre):
     return out
 
 
-def jours_de_la_maison(part, ordre, part_au_coffre=0.5):
+def jours_de_la_maison(part, ordre, part_au_coffre=0.5, cueillette=False):
     """Jour où chaque étape est payée: la moitié du revenu net va au coffre commun (hypothèse du cahier).
     Plusieurs étapes se paient le même jour si le coffre suffit (le jeu ne l'interdit pas)."""
     coffre, jour, paye = 0.0, 0, []
@@ -343,6 +353,8 @@ def jours_de_la_maison(part, ordre, part_au_coffre=0.5):
     while a_payer and jour < 400:
         jour += 1
         periode = next(p for p in PERIODES if p['jours'][0] <= jour <= p['jours'][1])
+        if cueillette:
+            periode = dict(periode, cueillette=saison_du_jour(jour))
         revenu, repas, _ = journee(periode, part, cuisine)
         coffre += part_au_coffre * max(0.0, revenu - repas)
         while a_payer and jour >= a_payer[0][4] and coffre >= a_payer[0][2] + a_payer[0][3]:
@@ -413,7 +425,278 @@ def table_des_pommes():
     return '\n'.join(lignes)
 
 
+# --- Cueillette (option --avec-cueillette): ce qui se ramasse sur la carte, compté dans les données ---
+
+CUEILLETTE = {
+    # Hypothèses, réglables en ligne de commande. Une seule tournée par jour et par point.
+    'marche_par_point': 30,        # secondes réelles de marche pour chaque point visité (contrôle: tournee_mesuree)
+    'ramasser_au_sol': 1.5,        # secondes par fruit tombé, après avoir secoué l'arbre
+    'part_des_points': 1.0,        # part des points réellement visités chaque jour (1: tous, comme le reste du modèle)
+    'pluie_minutes': 60,           # HARVEST_TUNING.rainedYesterdayMinutes (src/simulation/outils/reglages.ts)
+    'palier_hache': {1: 0, 2: 0, 3: 1},  # par acte: la hache forgée (30 €) est supposée achetée à l'acte 3
+}
+# Déjà dans `activites`, compté par type de meuble: ne pas compter deux fois.
+DEJA_COMPTES = {'chene', 'caillou', 'point-de-fouille', 'tas-de-bois'}
+
+
+def saison_du_jour(jour):
+    noms = [s for _, s in SAISONS]
+    debut = noms.index(lire(COMMUN, 'temps.json')['firstSeason'])
+    return noms[(debut + (jour - 1) // REGLAGES['clock']['seasonDays']) % len(noms)]
+
+
+def acte_de(periode):
+    return PERIODES.index(next(p for p in PERIODES if p['nom'] == periode['nom'])) + 1
+
+
+def points_de_recolte():
+    """Objets de la carte qui portent une ressource hors du modèle de base: (objet, fiche de la ressource)."""
+    points = []
+    for o in CARTE['objects']:
+        if o['type'] in DEJA_COMPTES or o['type'] not in MEUBLES:
+            continue
+        for brique in MEUBLES[o['type']].get('bricks', []):
+            if brique['brick'] == 'harvest':
+                points.append((o, RESSOURCES[o.get('resource', brique['resource'])]))
+            elif brique['brick'] == 'gather' and brique['stock'] and prix_de_rachat(brique['gives']['item'], ()):
+                raise KeyError('réserve vendable non modélisée: %s' % o['id'])
+    return points
+
+
+def chemins():
+    """Chemins du dehors: les portes et les pièces ont des coordonnées à elles, hors de la carte."""
+    return [e for e in CARTE['graph']['edges'] if e['kind'] not in ('porte', 'interieur')]
+
+
+def ferme(chemin, acte):
+    """Le verrou de ce chemin se lève-t-il après cet acte ? (l'acte est écrit dans la note du verrou)"""
+    note = chemin['lock'] and CARTE['locks'][chemin['lock']]['note']
+    return bool(note) and int(re.search(r'\(acte (\d)', note).group(1)) > acte
+
+
+def distances(departs, acte):
+    """Mètres jusqu'à chaque nœud du graphe de la carte depuis `departs` ([(mètres, nœud)]), verrous des actes
+    suivants fermés."""
+    voisins = {}
+    for e in chemins():
+        if ferme(e, acte):
+            continue
+        a, b = (CARTE['graph']['nodes'][e[c]] for c in 'ab')
+        d = math.hypot(a['x'] - b['x'], a['y'] - b['y'])
+        voisins.setdefault(e['a'], []).append((e['b'], d))
+        voisins.setdefault(e['b'], []).append((e['a'], d))
+    vus, file = {}, sorted(departs)
+    while file:
+        d, n = heapq.heappop(file)
+        if n not in vus:
+            vus[n] = d
+            for m, dm in voisins.get(n, []):
+                heapq.heappush(file, (d + dm, m))
+    return vus
+
+
+def acces(o, acte):
+    """Mètres de l'objet aux deux bouts du chemin le plus proche, en passant par ce chemin: [(mètres, nœud)].
+    Vide si ce chemin est encore fermé."""
+    noeuds, mieux = CARTE['graph']['nodes'], None
+    for e in chemins():
+        a, b = noeuds[e['a']], noeuds[e['b']]
+        dx, dy = b['x'] - a['x'], b['y'] - a['y']
+        t = max(0, min(1, ((o['x'] - a['x']) * dx + (o['y'] - a['y']) * dy) / ((dx * dx + dy * dy) or 1)))
+        ecart, longueur = math.hypot(a['x'] + t * dx - o['x'], a['y'] + t * dy - o['y']), math.hypot(dx, dy)
+        if mieux is None or ecart < mieux[0]:
+            mieux = (ecart, e, [(ecart + t * longueur, e['a']), (ecart + (1 - t) * longueur, e['b'])])
+    return [] if ferme(mieux[1], acte) else mieux[2]
+
+
+DEPART = [(0.0, 'quai')]
+
+
+def ouvert(o, acte):
+    joignables = distances(DEPART, acte)
+    return any(n in joignables for _, n in acces(o, acte))
+
+
+def tournee_mesuree(acte):
+    """Contrôle de `marche_par_point`: tour des points ouverts au plus proche voisin, depuis le quai et retour,
+    par les chemins de la carte, en courant. Rend (points, mètres, secondes par point)."""
+    reste = [acces(o, acte) for o, r in points_de_recolte() if r['loot'] and ouvert(o, acte)]
+    ici, metres, n = DEPART, 0.0, len(reste)
+    while reste:
+        d = distances(ici, acte)
+        trajet, prochain = min((min(d[b] + m for m, b in p if b in d), p) for p in reste)
+        reste.remove(prochain)
+        metres, ici = metres + trajet, prochain
+    metres += distances(ici, acte)['quai']
+    return n, metres, metres / REGLAGES['movement']['runSpeed'] / max(1, n)
+
+
+def chance_de_pluie(saison):
+    """Probabilité qu'il ait plu la veille (src/simulation/monde/meteo.ts: `rainedOn`)."""
+    temps, climat = lire(COMMUN, 'temps.json'), lire(LIEU, 'climat.json')
+    poids = climat['seasons'][saison]['weights']
+    p = sum(poids.get(m, 0) for m in temps['wateringWeathers']) / sum(poids.values())
+    debut, fin, bords = REGLAGES['clock']['dayStart'], REGLAGES['clock']['nightStart'], temps['weatherSlots']
+    sec, tranches = 1.0, zip(bords, bords[1:] + [bords[0] + 1440])
+    for i, (a, b) in enumerate(tranches):
+        if min(b, fin) - max(a, debut) >= CUEILLETTE['pluie_minutes']:
+            sec *= 1 - (p if i == 0 else climat['changeChance'] * p)
+    return 1 - sec
+
+
+def butin_moyen(ressource, saison):
+    """{objet: unités par récolte} dans cette saison, trouvailles rares comprises, à la bonne heure de la journée."""
+    pluie, total = chance_de_pluie(saison), {}
+    for a_plu, chance in ((True, pluie), (False, 1 - pluie)):
+        lignes = [l for l in ressource['loot'] if not l['weathers'] and (not l['seasons'] or saison in l['seasons'])
+                  and l.get('rainedYesterday', a_plu) == a_plu]
+        poids = sum(l['weight'] for l in lignes)
+        for l in lignes:
+            total[l['item']] = (total.get(l['item'], 0)
+                                + chance * ressource['rolls'] * l['weight'] / poids * (l['min'] + l['max']) / 2)
+    return total
+
+
+def lots_de_cueillette(periode, saison, seulement=None):
+    """Mêmes lignes que `activites`, une par ressource et par objet, pour les points ouverts à cet acte.
+    `seulement`: une seule ressource (pour la mesurer à part)."""
+    acte = acte_de(periode)
+    comptes = {}
+    for o, r in points_de_recolte():
+        if seulement in (None, r['id']) and ouvert(o, acte):
+            comptes[r['id']] = comptes.get(r['id'], 0) + 1
+    lots = []
+    for ident, n in comptes.items():
+        r = RESSOURCES[ident]
+        butin = butin_moyen(r, saison)
+        if not butin or r['respawnDays'] is None:
+            continue
+        geste = r['seconds'] * r['work']
+        if r['tool'] == 'axe':
+            if r['minTier'] > CUEILLETTE['palier_hache'][acte]:
+                continue
+            hache = OBJETS['hache-forgee' if CUEILLETTE['palier_hache'][acte] else 'hache']['tool']
+            geste = r['work'] / hache['work']['power'] * hache['gestureSeconds']
+        elif r['tool'] is not None:
+            raise KeyError('outil de cueillette non modélisé: %s' % r['tool'])
+        unites = sum(butin.values())
+        secondes = (geste + CUEILLETTE['marche_par_point']) / unites
+        secondes += CUEILLETTE['ramasser_au_sol'] if r['toGround'] else 0
+        for objet, par_recolte in butin.items():
+            lots.append(('%s: %s' % (r['name'].lower(), OBJETS[objet]['name'].lower()), objet,
+                         n * CUEILLETTE['part_des_points'] * par_recolte / r['respawnDays'], secondes, 0))
+    return lots
+
+
+def table_des_ressources(part=0.40):
+    """Acte 3, duo médian, cuisine payée. Par ressource et par saison: valeur au meilleur rachat, puis gain réel de
+    cette ressource ajoutée seule (temps et plafonds déjà pris par le reste de la journée)."""
+    periode = PERIODES[-1]
+    base = journee(periode, part, True)[0]
+    lignes = ['| Ressource | Points | Repousse (jours) | Rachat au mieux | '
+              + ' | '.join(n for n, _ in SAISONS) + ' |', '|---|---|---|---|' + '---|' * len(SAISONS)]
+    comptes = {}
+    for _, r in points_de_recolte():
+        comptes[r['id']] = comptes.get(r['id'], 0) + 1
+    for ident in sorted(comptes):
+        r = RESSOURCES[ident]
+        prix = []
+        for objet in dict.fromkeys(l['item'] for l in r['loot']):
+            offres = prix_de_rachat(objet, ())
+            prix.append('%s %s' % (OBJETS[objet]['name'].lower(), euros(offres[0][0]) if offres else 'invendable'))
+        cellules = []
+        for _, saison in SAISONS:
+            p = dict(periode, cueillette=saison, seulement=ident)
+            brut = sum(l[2] * (prix_de_rachat(l[1], ()) or [(0, '')])[0][0] for l in lots_de_cueillette(p, saison, ident))
+            cellules.append('%s puis %s' % (euros(brut), euros(journee(p, part, True)[0] - base)))
+        lignes.append('| %s | %d | %s | %s | %s |' % (r['name'], comptes[ident], r['respawnDays'] or 'jamais',
+                                                     ', '.join(prix) or 'rien', ' | '.join(cellules)))
+    return '\n'.join(lignes)
+
+
+def table_du_gain():
+    """Revenu brut d'une journée, sans puis avec cueillette, par acte et par saison (cuisine payée si possible)."""
+    lignes = ['| Période | Saison | ' + ' | '.join(n for n, _ in PROFILS) + ' |', '|---|---|---|---|---|']
+    for periode in PERIODES:
+        jours = range(periode['jours'][0], min(periode['jours'][1], 10 + 4 * REGLAGES['clock']['seasonDays']) + 1)
+        for saison in dict.fromkeys(saison_du_jour(j) for j in jours):
+            cellules = []
+            for _, part in PROFILS:
+                sans, avec = (journee(p, part, True)[0] for p in (periode, dict(periode, cueillette=saison)))
+                cellules.append('%s puis %s (+%s)' % (euros(sans), euros(avec), euros(avec - sans)))
+            lignes.append('| %s | %s | %s |' % (periode['nom'], dict((s, n) for n, s in SAISONS)[saison],
+                                                ' | '.join(cellules)))
+    return '\n'.join(lignes)
+
+
+def table_des_jours_compares(ordre):
+    lignes = ['| Étape | ' + ' | '.join('%s, sans puis avec' % n for n, _ in PROFILS) + ' |', '|---|---|---|---|']
+    jours = [[dict(jours_de_la_maison(part, ordre, cueillette=c)) for c in (False, True)] for _, part in PROFILS]
+    for ident, nom, _, _, _ in etapes_de_la_maison(ordre):
+        cellules = ['%s puis %s' % tuple(j.get(ident, 'au-delà') for j in paire) for paire in jours]
+        lignes.append('| %s | %s |' % (nom, ' | '.join(cellules)))
+    return '\n'.join(lignes)
+
+
+def rapport_de_cueillette():
+    print('Hypothèses: %s\n' % ', '.join('%s = %s' % kv for kv in CUEILLETTE.items()))
+    for acte in (1, 2, 3):
+        print('Tournée de tous les points ouverts à l\'acte %d: %d points, %.0f m, %.0f s de course par point.'
+              % ((acte,) + tournee_mesuree(acte)))
+    print('Pluie la veille: %s.\n' % ', '.join('%s %.0f %%' % (n, 100 * chance_de_pluie(s)) for n, s in SAISONS))
+    print('## Ressources oubliées (acte 3, duo médian, € par jour: valeur au meilleur rachat, puis gain réel ajoutée '
+          'seule)\n\n' + table_des_ressources() + '\n')
+    print('## Revenu brut d\'une journée à deux, sans puis avec cueillette\n\n' + table_du_gain() + '\n')
+    for nom, ordre in ORDRES.items():
+        print('## Jours pour payer la maison, ordre %s, sans puis avec cueillette\n\n%s\n'
+              % (nom, table_des_jours_compares(ordre)))
+
+
+def appliquer_les_essais(args):
+    """Réglages d'essai, en mémoire seulement: ils servent à chiffrer une proposition sans toucher aux données."""
+    for essai in args.rachat:
+        cible, prix = essai.split('=')
+        commerce, objet = cible.split(':')
+        ligne = next((l for l in COMMERCES[commerce]['buys'] if l.get('item') == objet), None)
+        if ligne is None:
+            raise SystemExit('%s ne rachète pas %s' % (commerce, objet))
+        ligne['price'] = int(prix)
+    for essai in args.plafond:
+        commerce, plafond = essai.split('=')
+        COMMERCES[commerce]['dailyBuyCap'] = int(plafond)
+    for essai in args.repousse:
+        ressource, jours = essai.split('=')
+        RESSOURCES[ressource]['respawnDays'] = int(jours)
+    for essai in args.cout:
+        piece, prix = essai.split('=')
+        etapes = [e for p in MAISON['rooms'] if p['id'] == piece for e in p['stages'] if e['cost'] > 0]
+        if len(etapes) != 1:
+            raise SystemExit('pièce sans étape payante unique: %s' % piece)
+        etapes[0]['cost'] = int(prix)
+
+
+def arguments():
+    a = argparse.ArgumentParser(description="Économie d'Aubrune (La Petite Ligne, refonte).")
+    a.add_argument('--avec-cueillette', action='store_true', help='compte ce qui se ramasse sur la carte et se vend')
+    a.add_argument('--jeu', help='autre dossier du jeu (contient donnees/), pour comparer une autre version de la carte')
+    a.add_argument('--marche-cueillette', type=float, default=CUEILLETTE['marche_par_point'],
+                   help='secondes de marche par point (défaut: %(default)s)')
+    a.add_argument('--part-cueillie', type=float, default=CUEILLETTE['part_des_points'],
+                   help='part des points visités chaque jour, de 0 à 1 (défaut: %(default)s)')
+    a.add_argument('--rachat', action='append', default=[], metavar='COMMERCE:OBJET=CENTIMES', help='essai de prix')
+    a.add_argument('--plafond', action='append', default=[], metavar='COMMERCE=CENTIMES', help='essai de plafond')
+    a.add_argument('--repousse', action='append', default=[], metavar='RESSOURCE=JOURS', help='essai de repousse')
+    a.add_argument('--cout', action='append', default=[], metavar='PIECE=CENTIMES', help='essai de prix de pièce')
+    return a.parse_args()
+
+
 def main():
+    args = arguments()
+    CUEILLETTE.update(marche_par_point=args.marche_cueillette, part_des_points=args.part_cueillie)
+    appliquer_les_essais(args)
+    if args.avec_cueillette:
+        rapport_de_cueillette()
+        return 0
     print('Journée de jeu: %.0f s réelles (%.1f min)\n' % (JOUR_S, JOUR_S / 60))
     print('## Prix\n\n' + table_des_prix() + '\n')
     print('## Une case de potager, culture par culture\n\n' + table_des_cultures() + '\n')

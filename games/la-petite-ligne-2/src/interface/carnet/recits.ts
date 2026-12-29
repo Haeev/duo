@@ -53,7 +53,7 @@ export interface StoryReader {
   hints(): readonly TabHint[];
 }
 
-/** Le dernier récit qu'un avis « À relire au carnet » a annoncé, par suite: D l'ouvre d'abord. */
+/** Le dernier récit qu'un avis « À lire au carnet » a annoncé, par suite: D l'ouvre d'abord. */
 const announced = new Map<string, string>();
 /**
  * Annonces qui n'ont pas encore ouvert le carnet, dans l'ordre. `at`: heure (`noticeTime`) où leur

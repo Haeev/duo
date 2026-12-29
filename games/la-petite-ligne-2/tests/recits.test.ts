@@ -257,7 +257,7 @@ describe('C43: ce qui a été raconté se relit au carnet', () => {
         step: step.id,
         by: giver,
       });
-      expect(line?.text).toContain('À relire au carnet');
+      expect(line?.text).toContain('À lire au carnet');
     }
   });
 
@@ -278,8 +278,8 @@ describe('C43: ce qui a été raconté se relit au carnet', () => {
     const line = (quest: string, step: string): string =>
       stepLine(sim.world, content, 0, { type: 'quest_step_done', quest, step, by: 1 })?.text ?? '';
     expect(line('le-train-de-5h12', 'abattre')).toMatch(/^Étape franchie/);
-    expect(line('le-train-de-5h12', 'abattre')).not.toContain('À relire');
-    expect(line('la-guerre-de-la-soupe', 'truite')).toContain('À relire');
+    expect(line('le-train-de-5h12', 'abattre')).not.toContain('au carnet');
+    expect(line('la-guerre-de-la-soupe', 'truite')).toContain('À lire au carnet');
   });
 
   it('l’œuf remis ensemble: chacun l’a entendu (CN04)', () => {
@@ -397,7 +397,7 @@ describe('C43: ce qui a été raconté se relit au carnet', () => {
       step: 'confidence',
       by: 0,
     });
-    expect(told?.text).toContain('À relire');
+    expect(told?.text).toContain('À lire au carnet');
     const missedStory = told?.stories[0] ?? null;
     if (missedStory === null) throw new Error('récit à relire');
     announceStory(missedStory);
@@ -511,7 +511,7 @@ describe('C43: ce qui a été raconté se relit au carnet', () => {
     book.frame(sim.world, 1);
     expect(tab()).toBe('Quêtes');
     expect(title()).toContain(titleOf('la-minute-d-ecart'));
-    expect(marks()).toEqual(['1 à relire']);
+    expect(marks()).toEqual(['1 à lire']);
     book.close();
     // Pas relu: C redevient C, à l'onglet d'avant le détour; la marque de l'onglet Quêtes reste.
     book.open(0);
@@ -522,9 +522,9 @@ describe('C43: ce qui a été raconté se relit au carnet', () => {
     book.open(0, 'quests');
     book.frame(sim.world, 1);
     expect(title()).toContain(titleOf(followed));
-    expect(marks()).toEqual(['1 à relire']);
+    expect(marks()).toEqual(['1 à lire']);
     // Sur une autre page de la liste, le numéro de page dit qu'il en reste ailleurs.
-    expect(pages()).not.toContain('à relire');
+    expect(pages()).not.toContain('à lire');
     book.close();
     // Trop tard après l'avis, il n'y a plus de détour (CQ03, CR02).
     announceStory(told);
@@ -627,10 +627,10 @@ describe('C43: ce qui a été raconté se relit au carnet', () => {
     book.open(0, 'quests');
     book.frame(sim.world, 1);
     const foot = (): string => page.body.querySelector('.pages')?.textContent ?? '';
-    expect(foot()).toBe('Page 1 sur 4, 2 à relire, d’abord page 2');
+    expect(foot()).toBe('Page 1 sur 4, 2 à lire, d’abord page 2');
     book.key('KeyE', false, 9000);
     book.frame(sim.world, 1);
-    expect(foot()).toBe('Page 2 sur 4, 1 à relire page 3');
+    expect(foot()).toBe('Page 2 sur 4, 1 à lire page 3');
     book.dispose();
   });
 
@@ -721,9 +721,9 @@ describe('C43: ce qui a été raconté se relit au carnet', () => {
     if (quest === undefined) throw new Error('suite');
     quest.done = false;
     book.open(0, 'quests');
-    expect(read(day + 1)).toEqual(['2', '2 à relire']);
-    expect(read(day + 2)).toEqual(['1', '2 à relire']);
-    expect(read(day + 3)).toEqual(['', '2 à relire']);
+    expect(read(day + 1)).toEqual(['2', '2 à lire']);
+    expect(read(day + 2)).toEqual(['1', '2 à lire']);
+    expect(read(day + 3)).toEqual(['', '2 à lire']);
     // Sorti de la pastille sans avoir été lu: sa page le marque toujours, et D l'ouvre.
     book.key('KeyD', false, 5000);
     book.frame(sim.world, 1);
@@ -764,7 +764,7 @@ describe('C43: ce qui a été raconté se relit au carnet', () => {
     expect(marked).toBeGreaterThan(0);
     foots.forEach((foot, i) => {
       const here = `Page ${String(i + 1)} sur 4`;
-      expect(foot).toBe(i + 1 === marked ? here : `${here}, 1 à relire page ${String(marked)}`);
+      expect(foot).toBe(i + 1 === marked ? here : `${here}, 1 à lire page ${String(marked)}`);
     });
     book.dispose();
   });

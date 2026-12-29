@@ -7370,3 +7370,112 @@ Limites de la chasse « atelier-et-lots » : Tout est établi par lecture et pet
 - **EX02, EX03.** Essai du chemin du clic ; la phrase du cahier des quilles (« l'annonce du guetteur tient si l'autre quitte ») s'écrit sur consigne de la maître.
 - **ADR 0029.** Les trois phrases restées en arrière suivent (`resources` remplacé à l'arrivée, lot.json nomme aussi les ressources, exclusivité étendue).
 
+
+## Relecture contradictoire de 13 h 11 : lot C tranche 11, formes de l'avis d'étape
+
+Lot C, tranche 11 (`6cf73c8e`), fusionné sans conflit au-dessus de `bf7f965a`. Tête contrôlée : `07f675b5`.
+
+Contrôles relancés par la maître : types et eslint propres ; Aubrune 0 erreur ; build fermé vert (index 2 019 770 octets), poids fermé 2 sur 2 ; suite 3 464 sur 3 464 (397 fichiers, 1 363 s). Avec la fournée précédente : La Petite Ligne (premier jeu) 1 247 sur 1 247. Images regardées par la maître : `avis-etape-2026-12-29/dix-formes.png` et `en-jeu-1536x864.jpg` (lisible, rien ne déborde à 1536 points). Relecture : un relecteur d'états, deux chasses, deux contradicteurs ; aucune attente affaiblie, aucun constat important.
+
+### États des corrections
+
+| Point | État | Reste |
+|---|---|---|
+| Décision 1 (ligne groupée, compte devant) | corrige | Précision de calcul, pas un défaut : avec moins de dix étapes, un fait seul de 58 signes tient encore dans la forme longue (exactement 100 signes) ; seul le fait de 59 signes (faire-connaissance, recolle) prend « 2 étapes : ». La forme courte sert surtout aux faits cités ensemble. |
+| Décision 2 (ordre de cession) | corrige | Rien. |
+| Décision 3 (point et non deux-points) | corrige | Le deux-points reste dans « {n} étapes : », forme voulue par la décision 1 ; voir CX04. |
+| Décision 4 (À lire, et Relire sur le bouton) | corrige | Noms internes et commentaires d'essais encore en « relire » (etape-franchie.test.ts:185, file-avis.test.ts:744 et 772) : sans effet. L'historique du cahier (action de la maître) n'est pas dans ce diff. |
+| Décision 5 (à deux, shared) | en partie | À cette tête (07f675b5), aucun code n'émet `shared`. Le moteur émet { type, quest, step, by } (src/simulation/quetes/moteur.ts:219), auteurs.ts:62 ne rend que le dernier auteur, et le schéma est un strictObject sans ce champ (src/simulation/quetes/evenements.ts:14-19). L'essai fabrique l'événement à la main. Scénario : Alix et Noa entendent chacun une moitié d'Honorine, Noa finit ; en jeu, Alix lit encore « Étape franchie par Noa. » et Noa ne lit rien. C'est la part du lot B. À son arrivée, le schéma doit accepter `shared` : le canal réseau valide chaque événement avec lui (src/reseau/canaux.ts:115), un champ inconnu serait refusé chez l'invité. Aucun essai ne relie encore moteur, réseau et affichage. Détail : avec une conversation à lire et un fait de plus de 55 signes, « à deux » cède aussi (repli doneBare). |
+| CW01 | corrige | Limite voulue et gardée par l'essai (l. 926-931) : ligne lue jusqu'au bout, puis C quelques secondes après ; les étapes non citées ne reviennent pas. |
+| CW02 | en partie | Le cas reste quand l'étape citée n'a pas de conversation. `last` (l. 208) est pris dans `citable`, qui garde toute étape de la même suite, récit manqué ou non (l. 161). Scénario, La minute d'écart : J2 est en boutique plus de 60 s ; Alix parle à Firmin (article-7, conversation manquée), dégage la tranchée puis atteint le wagon (étapes de lieu, sans dialogue lié). Les trois faits ne tiennent pas. J2 lit « 3 étapes franchies par Alix. Trois frênes barrent la voie, après le wagon. À lire au carnet (C). », et C puis D ouvrent la conversation de Firmin sur l'article 7. L'essai de toutes les paires (file-avis.test.ts:839-840) ne compare que la suite, pas la page. Correction : chercher `last` d'abord dans `missed`, puis dans `citable`. Mineur. |
+| CW03 | corrige | Rien. |
+| CW04 | en partie | En jeu, le constat demeure tant que le lot B n'émet pas `shared` (moteur.ts:219, evenements.ts:14-19). |
+| CW05 | corrige | Rien. |
+| CW06 | corrige | Rien. |
+| CX01 | corrige | Rien. |
+| CX02 | corrige | Rien. |
+| CX03 | corrige | Rien. |
+| CX04 | en partie | Le double deux-points revient quand deux faits sont cités ensemble avec la tête courte. Exemple, si les deux ont un récit manqué ou sont de la même suite : « 2 étapes : Firmin a lu l'article 7 : zéro sur quatre. La tranchée est dégagée. À lire au carnet (C). » (100 signes). Par calcul, 132 paires de faits d'Aubrune sur 13 530 prennent cette tête avec un deux-points dans un fait ; toutes ne se produiront pas en jeu. C'est la conséquence de la forme décidée. Très mineur ; parade possible : ne pas prendre countShort si un fait contient un deux-points et citer le dernier fait. |
+| CX05 | corrige | Rien. |
+| CX06 | corrige | Rien. |
+| CX07 | non corrige | Au lot B : insécables dans ces six textes et essai de typographie étendu. Le lot C a bien rendu insécable « carnet (C) » (textes.ts:320-321), gardé par file-avis.test.ts:592. |
+| CT02 (essai du rang) | corrige | Rien. |
+| Arrêt du délai image au noir (CV05) | corrige | Le branchement de main.ts:255 (veiled vers le rendu) n'est pas couvert par cet essai. Aucun essai n'a été lancé : jugement par lecture. |
+| Images livrées | corrige | L'image « à deux » (hache-forgee) correspond à la remise commune déjà existante ; elle ne prouve pas le cas `shared`. Certaines formes montrées (« Firmin s'en souvient. ») utilisent un fait court que je n'ai pas cherché dans les données. |
+
+### Essais existants modifiés et essais neufs
+
+- `tests/e2e/carnet-relire.spec.ts:59` : Réalignée (décisions 3 et 4). toHaveText reste une égalité sur la ligne entière. Parcours non lancé.
+- `tests/e2e/carnet-relire.spec.ts:62` : Négation changée, encore capable de rougir : toute ligne avec un récit contient « au carnet » (textes.ts:320-321), et « Étape franchie » reste dans le motif. Garder « À relire » l'aurait rendue muette. Lecture unique, comme avant : un avis tardif chez l'hôte échapperait.
+- `tests/e2e/carnet-relire.spec.ts:127` : Réalignée (décision 4) : « 1 à lire » sur la marque de la suite.
+- `tests/etape-franchie.test.ts:187, 336, 359, 363, 366, 369, 421, 439, 513, 538, 542, 667-668` : Réalignées (décisions 3 et 4). Toutes restent des toBe sur la ligne entière ; seuls la ponctuation et « À lire » changent.
+- `tests/etape-franchie.test.ts:474-478` : Réalignée (décision 3), non affaiblie sur la règle. « par Ada. La commande » ne contient plus d'insécable, donc cette ligne n'éprouve plus l'espace et le commentaire de la l. 473 est périmé pour elle. La règle reste tenue par les guillemets (l. 476), la boucle sur tous les gabarits (l. 480) et file-avis.test.ts:592. Suggestion : retirer ou reformuler cette attente.
+- `tests/etape-franchie.test.ts:592-600` : Donnée réordonnée, renforcée : c'est la correction demandée pour CT02. Le rang 2 devant le rang 1 est maintenant réellement éprouvé.
+- `tests/etape-franchie.test.ts:673` : Réalignée (décision 4) ; l'expression exige toujours la fin exacte de la ligne, avec une espace devant en plus.
+- `tests/etape-franchie.test.ts:803-805` : Réalignées, et la seconde est plus stricte : elle exige « Étape franchie. » devant le fait de 58 signes (décision 2).
+- `tests/etape-franchie.test.ts:851` : Réalignée (décision 4), toContain comme avant.
+- `tests/file-avis.test.ts:300, 330, 626, 665, 799` : Réalignées (décisions 1 et 4, CX05). Listes ou textes exacts conservés, avec le compte devant et le prénom en plus.
+- `tests/file-avis.test.ts:370, 504, 569, 862` : Réalignées (décision 4). La l. 569 est un peu plus stricte (« À lire au carnet » au lieu de « À relire »).
+- `tests/file-avis.test.ts:378-379` : Réalignée. La négation « au carnet » peut encore rougir, mais elle est redondante avec le toBe exact de la ligne d'avant, comme auparavant.
+- `tests/file-avis.test.ts:592, 609` : Réalignées, textes exacts. La l. 592 vérifie sur le texte brut la nouvelle insécable de « carnet (C) ».
+- `tests/file-avis.test.ts:635` : Attente changée de sens (talks[0] devient talks[3]) sur la décision CW02 : la page ouverte est celle du fait cité. Toujours exacte, et elle rougirait en défaisant le changement.
+- `tests/file-avis.test.ts:730-738` : Réalignées (décision 1), textes exacts. Le commentaire « avec le nombre des autres » (l. 732) est périmé : la ligne donne maintenant le total.
+- `tests/file-avis.test.ts:740` : Donnée changée à bon droit, aucun défaut caché. À 80 signes, « 2 étapes franchies. » plus le fait font exactement 100 signes : la ligne tient et cite le fait, ce que la décision veut. L'ancienne forme en faisait 108 et tombait sur les titres. L'ancienne attente rougirait donc à 80 signes parce que la nouvelle forme est plus courte, pas à cause d'une faute. Le cas de 120 signes garde le même repli (« 2 étapes franchies dans « A ». »). Réserves : la borne 80/81 n'a pas d'essai propre, et ce repli n'est jamais atteint par un texte livré d'Aubrune (59 signes au plus).
+- `tests/file-avis.test.ts:768-775` : Réalignées (décisions 1 et 4), textes exacts. La l. 774 fixe la forme courte « 2 étapes : » avec deux faits.
+- `tests/file-avis.test.ts:875` : Négation changée, encore capable de rougir : si l'étape au récit déjà ouvert revenait, la ligne contiendrait « au carnet ». Elle est la seule à le dire directement ici, avec toHaveLength(1) et le fait attendu.
+- `tests/recits.test.ts:260, 282, 400` : Réalignées (décision 4), un peu plus strictes aux l. 282 et 400 (« À lire au carnet » en entier).
+- `tests/recits.test.ts:281` : Négation changée, encore capable de rougir : « au carnet » figure dans toute ligne qui annonce un récit. L'ancienne serait devenue toujours vraie.
+- `tests/recits.test.ts:514, 525, 630, 633, 724-726, 767` : Réalignées (décision 4) sur les gabarits toRead, toReadPage et toReadPages ; égalités exactes conservées.
+- `tests/recits.test.ts:527` : Négation « à lire » encore capable de rougir : c'est le mot exact des gabarits de pied de page (textes.ts:445-446).
+- `Ensemble des essais modifiés` : Aucune attente affaiblie, aucun toBe devenu toContain, aucun essai retiré ni sauté dans le diff lu. Essais non lancés : jugement par lecture et par calcul des longueurs.
+
+### Constats neufs
+
+| Id | Verdict | Gravité | Constat | Où |
+|---|---|---|---|---|
+| CY01 | confirme | mineur | « Étape franchie à deux » ne peut jamais paraître par `shared` : la simulation n'émet pas ce champ, et le schéma strict de l'événement ne le connaît pas | `src/simulation/quetes/moteur.ts:219` |
+| CY02 | confirme | mineur | C pressée après la moitié d'une ligne groupée : une conversation lue pendant cette même visite du carnet revient quand même en avis | `src/interface/carnet/recits-a-la-demande.ts:181` |
+| CY03 | confirme | mineur | CW02 incomplet : la ligne groupée peut citer une étape sans conversation, suivie de « À lire au carnet », et ouvrir le récit d'une autre étape | `src/interface/etape-franchie.ts:208` |
+| CY04 | confirme | mineur | En fenêtre étroite, l'avis dépasse trois lignes : 4 à 5 lignes à 960 points de large, jusqu'à 6 avec l'interface agrandie | `src/interface/interface.css:450` |
+| CY05 | confirme | mineur | C pressée juste après la fin d'une ligne groupée : les étapes qu'elle n'a pas citées sont perdues, alors que la touche sert encore 30 s | `src/interface/carnet/recits-a-la-demande.ts:179` |
+| CY06 | refute | mineur | Une ligne groupée d'étapes faites à deux ne dit jamais « à deux » | `src/interface/etape-franchie.ts:195` |
+
+Limites de la chasse « avis-a-deux-et-file » : Tout vient de la lecture du code et de calculs : aucun essai, navigateur ni build lancé, aucun scénario rejoué en jeu. Le nombre de lignes est calculé avec la police livrée (graisse 800) et les marges de la feuille de style, sans le rendu réel du navigateur ; il concorde avec les images livrées à 1536x864.  Vérifié sans défaut trouvé : - Le compte de la ligne groupée est celui des étapes réunies dans la ligne. - Le prénom n'y paraît que si toutes les étapes ont le même auteur. - L'ordre de cession (suite, prénom, « Étape franchie ») est respecté, et tous les faits d'Aubrune (59 signes au plus) tiennent sous 100 signes. - `shared` est lu avant le filtre sur l'auteur. - L'horloge des avis s'arrête quand l'image du jeu est au noir (index.ts:1272). - Chez l'invité, la ligne attend l'état qui porte l'étape. - À la reprise d'une sauvegarde, aucun avis n'est rejoué : ceux qui attendaient sont perdus, ce que l'en-tête du module annonce. - La marque « à lire » s'efface par `story_read`, retenu dans la partie.  Non établi : la fréquence réelle des lignes groupées en jeu (plus de trois étapes en attente, ou plus de 60 s d'attente) ; si l'émission de `shared` est déjà écrite sur une autre branche du lot B, je n'ai regardé que cette copie.  À savoir : avec `shared` émis, l'étape `recolle` (fait de 59 signes) perdrait « à deux » si son récit est manqué, car la ligne ferait 104 signes ; c'est conforme à l'ordre de cession.
+
+| Id | Verdict | Gravité | Constat | Où |
+|---|---|---|---|---|
+| CZ01 | confirme | mineur | « carnet (C). » reste seul sur la dernière ligne pour environ 4 avis avec renvoi sur 10 | `src/interface/textes.ts:320` |
+| CZ02 | confirme | mineur | La planche des dix formes n'a pas la largeur du jeu : l'icône manque, et trois formes portent un fait inventé | `docs/jeux/jeu-1/refonte/avis-etape-2026-12-29/dix-formes.png` |
+| CZ03 | confirme | mineur | « 2 étapes : » ou « 2 étapes franchies par Alix. » suivi d'un seul fait : on croit que ce fait vaut pour les deux étapes | `src/interface/etape-franchie.ts:212` |
+| CZ04 | confirme | mineur | « L'autre » et « l'un de vous » juste après « par Alix » : Bob se croit désigné | `donnees/lieux/aubrune/quetes/le-train-de-5h12.json:219` |
+| CZ05 | refute | mineur | « Étape franchie par Alix dans « La Baronne ». La Baronne est dans l'épuisette. » : tournure ambiguë, répétition, forme presque jamais vue | `src/interface/textes.ts:308` |
+| CZ06 | refute | mineur | L'avis dit « À lire », la page ouverte par C ne propose que « Relire (14) » sans dire où est la conversation à lire | `src/interface/textes.ts:440` |
+| CZ07 | confirme | mineur | Une ligne groupée d'étapes toutes faites à deux perd « à deux » | `src/interface/etape-franchie.ts:188` |
+| CZ08 | incertain | mineur | Lecteur d'écran : la zone d'annonce est cachée au moment où son texte change (antérieur au lot) | `src/interface/hud.ts:333` |
+
+Limites de la chasse « mots-et-lisibilite » : Méthode : lecture du code, des données et des deux images, plus des calculs. Aucun essai, build ni navigateur lancé. Les coupures de ligne sont simulées avec le fichier de police du jeu, pas relevées dans Chromium. Les comptes sur 165 supposent un récit manqué pour chaque fait ; la part réelle d'étapes dans ce cas n'est pas établie.  Écart à signaler : j'ai créé un petit script de mesure hors de la copie de lecture, `mesure_avis.py` (dossier temporaire), alors que la consigne interdisait de créer un fichier. Rien n'a été modifié dans wt-59 ni dans le dépôt.  Vérifié sans défaut : - Lisibilité sur décor clair : le cadre est opaque et sombre, contraste d'environ 12 pour 1 mesuré sur la capture en jeu. - Durée : 2 s plus 60 ms par signe, au moins 4 s, soit 8 s pour 100 signes. - Espaces insécables : présentes avant le deux-points et dans les guillemets des gabarits de l'avis. - Prénom : « par {nom} » ne demande jamais d'élision (« par Alix », « par Élise »). Un prénom composé de 16 signes tient sur la première ligne en 1536x864 à taille normale (300 à 309 points sur 320), donc il ne s'y coupe pas ; non vérifié pour les largeurs plus étroites.  Limite connue, non comptée comme constat : aucun code de la simulation n'émet encore `shared: true`, et l'événement est un strictObject sans ce champ (src/simulation/quetes/evenements.ts:14). La forme « à deux » pour deux moitiés faites chacune par un joueur ne peut donc pas encore paraître en jeu ; le registre confie cette information au lot B.
+
+
+### Détail des constats importants
+
+### Décisions de la maître
+
+- **CY01, CW04 (part du lot B).** « Étape franchie à deux » ne peut pas encore paraître : la simulation n'émet pas `shared` et le schéma strict de l'événement le refuserait chez l'invité. Le lot B l'émet, l'ajoute au schéma (`src/simulation/quetes/evenements.ts`) et relie moteur, réseau et affichage par un essai ; le lot C vérifie alors sur un vrai événement.
+- **CY03 (CW02).** `last` se cherche d'abord dans les étapes au récit manqué, puis dans les autres ; l'essai de toutes les paires compare aussi la page ouverte.
+- **CY02, CY05.** Une conversation lue pendant la visite du carnet ne revient pas en avis ; tant que la touche C sert (30 s), les étapes non citées d'une ligne finie gardent leur tour.
+- **CY04.** L'avis s'élargit en fenêtre étroite (proposition du relecteur, après contrôle qu'il ne touche pas le rappel du centre), avec une planche à 960 points de large. La règle des trois lignes vaut à toutes les largeurs.
+- **CZ01.** La consigne « À lire au carnet (C). » devient insécable en entier ; attentes en texte brut réalignées et listées.
+- **CZ03, CX04.** Quand un seul fait est cité pour plusieurs étapes : « 2 étapes franchies par Alix, dont celle-ci. {fait} », puis les formes de repli proposées, compte devant et plafond de 100 signes gardés. Pas de tête à deux-points devant un fait qui en contient un.
+- **CZ07.** « {n} étapes franchies à deux. » quand toutes les étapes de la ligne sont à deux.
+- **CZ04 (part du lot B).** Trois faits à réécrire pour ne plus dire « l'autre » après un prénom.
+- **CZ02.** La planche se refait à la largeur du jeu, avec l'icône et des faits réels.
+- **CZ08 (incertain).** À établir par un essai : la zone d'annonce pour lecteur d'écran au moment où le texte change.
+- CY06, CZ05 et CZ06 réfutés.
+- **Cahier.** La correction « À lire au carnet » (conversation jamais lue) contre « Relire » (bouton) s'inscrit à l'historique du cahier par consigne de la maître.
+
+
+## Étude de 13 h 11 : ce que rapporte la cueillette à Aubrune (CA-13)
+
+Étude confiée à un game designer (senior), vérifiée par la maître. Le script `docs/jeux/jeu-1/simulations/economie_aubrune.py` ne comptait rien de ce qui se ramasse sur la carte. Il gagne l'option `--avec-cueillette`, qui lit les données du jeu ; sans l'option, sa sortie est identique à l'octet près (vérifié par la maître sur les données de `main` et sur celles de la tête, 11 412 octets). Document : `docs/jeux/jeu-1/refonte/economie-aubrune-cueillette.md`.
+
+Résultat rejoué par la maître sur la tête : duo médian, troisième pièce au jour 19 (cahier : 21), étage au jour 32 (cahier : 34). Trois propositions chiffrées : deux plafonds de marchands baissés (jours du cahier tenus), prix des pièces relevés, ou le cahier suit le jeu. C'est un changement du cahier : question 71 posée au client, avec la recommandation « le cahier suit le jeu ». Rien n'est changé dans le jeu ni dans le cahier. À part : la violette et la capucine de la friche n'ont ni acheteur ni recette.
