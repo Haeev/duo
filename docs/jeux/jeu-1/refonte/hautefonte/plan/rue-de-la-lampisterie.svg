@@ -246,7 +246,7 @@
 <polygon points="412.4,881.8 281.8,1012.4 103.6,834.2 234.2,703.6" fill="none" stroke="#3E5A6B" stroke-width="2" stroke-dasharray="7 5"/>
 <circle cx="258.0" cy="858.0" r="10" fill="#3E5A6B"/><text x="258.0" y="862.0" font-size="12" fill="#fff" text-anchor="middle">7</text>
 <circle cx="258.0" cy="970.0" r="10" fill="#3E5A6B"/><text x="258.0" y="974.0" font-size="12" fill="#fff" text-anchor="middle">8</text>
-<circle cx="349.0" cy="1005.0" r="4" fill="#fff" stroke="#231A17"/>
+<circle cx="349.0" cy="1012.0" r="4" fill="#fff" stroke="#231A17"/>
 <circle cx="405.0" cy="543.0" r="4" fill="#fff" stroke="#231A17"/>
 <circle cx="20.0" cy="95.0" r="4" fill="#fff" stroke="#231A17"/>
 <circle cx="468.0" cy="95.0" r="4" fill="#fff" stroke="#231A17"/>
@@ -270,12 +270,14 @@
 <circle cx="167.0" cy="879.0" r="4" fill="#fff" stroke="#231A17"/>
 <circle cx="167.0" cy="753.0" r="4" fill="#fff" stroke="#231A17"/>
 <circle cx="405.0" cy="676.0" r="4" fill="#fff" stroke="#231A17"/>
+<circle cx="167.0" cy="501.0" r="4" fill="#fff" stroke="#231A17"/>
 <circle cx="405.0" cy="571.0" r="4" fill="#fff" stroke="#231A17"/>
 <circle cx="167.0" cy="1005.0" r="4" fill="#fff" stroke="#231A17"/>
+<circle cx="349.0" cy="991.0" r="4" fill="#fff" stroke="#231A17"/>
+<circle cx="349.0" cy="942.0" r="4" fill="#fff" stroke="#231A17"/>
 <circle cx="132.0" cy="543.0" r="4" fill="#fff" stroke="#231A17"/>
 <circle cx="363.0" cy="543.0" r="4" fill="#fff" stroke="#231A17"/>
 <circle cx="475.0" cy="543.0" r="4" fill="#fff" stroke="#231A17"/>
-<circle cx="349.0" cy="942.0" r="4" fill="#fff" stroke="#231A17"/>
 <circle cx="300.0" cy="368.0" r="4" fill="#fff" stroke="#231A17"/>
 <circle cx="300.0" cy="886.0" r="4" fill="#fff" stroke="#231A17"/>
 <circle cx="349.0" cy="739.0" r="4" fill="#fff" stroke="#231A17"/>
@@ -309,7 +311,7 @@
 <circle cx="181.0" cy="702.6" r="8.5" fill="#A9C6D8" stroke="#231A17"/><text x="181.0" y="706.1" font-size="10" text-anchor="middle">20</text>
 <circle cx="430.2" cy="544.4" r="8.5" fill="#A9C6D8" stroke="#231A17"/><text x="430.2" y="547.9" font-size="10" text-anchor="middle">21</text>
 <circle cx="405.0" cy="543.0" r="8.5" fill="#E0A53A" stroke="#2F6B4F" stroke-width="3"/><text x="405.0" y="546.5" font-size="10" text-anchor="middle">22</text>
-<circle cx="111.0" cy="725.0" r="8.5" fill="#E0A53A" stroke="#2F6B4F" stroke-width="3"/><text x="111.0" y="728.5" font-size="10" text-anchor="middle">23</text>
+<circle cx="349.0" cy="991.0" r="8.5" fill="#E0A53A" stroke="#2F6B4F" stroke-width="3"/><text x="349.0" y="994.5" font-size="10" text-anchor="middle">23</text>
 <circle cx="141.8" cy="723.6" r="8.5" fill="#A9C6D8" stroke="#231A17"/><text x="141.8" y="727.1" font-size="10" text-anchor="middle">24</text>
 <circle cx="405.0" cy="569.6" r="8.5" fill="#E0A53A" stroke="#2F6B4F" stroke-width="3"/><text x="405.0" y="573.1" font-size="10" text-anchor="middle">25</text>
 <circle cx="461.0" cy="544.4" r="8.5" fill="#A9C6D8" stroke="#231A17"/><text x="461.0" y="547.9" font-size="10" text-anchor="middle">26</text>
@@ -345,13 +347,13 @@
 <text x="540" y="364" font-size="13">14. ardoise de la lampisterie: lire</text>
 <text x="540" y="384" font-size="13">15. caisse du bazar: fouiller</text>
 <text x="540" y="404" font-size="13">16. marchandises du bazar (à voir)</text>
-<text x="540" y="424" font-size="13">17. dépôt de presse de Nanou: acheter le journal</text>
+<text x="540" y="424" font-size="13">17. dépôt de presse de Nanou: acheter le journal et lire la une</text>
 <text x="540" y="444" font-size="13">18. titres du jour: lire</text>
 <text x="540" y="464" font-size="13">19. fruits tachés: prendre un fruit</text>
 <text x="540" y="484" font-size="13">20. poteau du carrefour: lire</text>
 <text x="540" y="504" font-size="13">21. dernier horaire de l'omnibus: lire</text>
 <text x="540" y="524" font-size="13">22. borne-fontaine de l'omnibus: se rafraîchir</text>
-<text x="540" y="544" font-size="13">23. dépôt de pain d'Eustache: acheter du pain</text>
+<text x="540" y="544" font-size="13">23. dépôt de pain d'Eustache: acheter du pain (deux par personne)</text>
 <text x="540" y="564" font-size="13">24. plaque de la rue: lire</text>
 <text x="540" y="584" font-size="13">25. pièce au caniveau: chercher</text>
 <text x="540" y="604" font-size="13">26. ardoise du primeur: lire</text>

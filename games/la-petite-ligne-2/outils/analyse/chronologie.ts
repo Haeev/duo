@@ -810,7 +810,11 @@ export class Chronologie {
     const lieu = place.def.id;
     const shop = place.shops[id];
     if (shop === undefined) return JAMAIS;
-    const present = this.habitants.get(cleLieu(lieu, shop.keeper)) ?? JAMAIS;
+    // Un tronc n'attend personne: il vend dès que ses conditions sont vraies.
+    const present =
+      shop.unattended === undefined
+        ? (this.habitants.get(cleLieu(lieu, shop.keeper)) ?? JAMAIS)
+        : 0;
     const t = this.quandTous(shop.when ?? [], Math.max(des, present), lieu);
     const evenements = (this.content.time.events[lieu] ?? []).filter(
       (e) => e.activates.shop === id,

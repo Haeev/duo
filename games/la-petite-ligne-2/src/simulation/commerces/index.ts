@@ -22,6 +22,8 @@ import {
   pieceLine,
   restockPeriod,
   sellsToday,
+  shareKey,
+  shareLeft,
   shopDef,
   stockLeft,
 } from './prix';
@@ -36,6 +38,7 @@ export type ShopRefusal =
   | 'not-sold'
   | 'locked'
   | 'out-of-stock'
+  | 'share-taken'
   | 'pockets-full'
   | 'not-enough-money'
   | 'chest-not-allowed'
@@ -163,6 +166,10 @@ function buy(
     refuse(sim, player, 'out-of-stock', shop.id);
     return;
   }
+  if (shareLeft(sim, shop, line, player) < intent.count) {
+    refuse(sim, player, 'share-taken', shop.id);
+    return;
+  }
   const state = sim.world.players[player];
   if (roomFor(sim.content, state, line.item) < intent.count) {
     refuse(sim, player, 'pockets-full', shop.id);
@@ -183,10 +190,14 @@ function buy(
   }
 
   const day = dayOf(sim, shop);
-  if (day !== null && line.dailyStock !== null) {
+  if (day !== null) {
     const period = restockPeriod(line, sim.world.common.day);
-    const sold = day.sold[line.item];
-    day.sold[line.item] = [period, (sold?.[0] === period ? sold[1] : 0) + intent.count];
+    const count = (key: string): void => {
+      const sold = day.sold[key];
+      day.sold[key] = [period, (sold?.[0] === period ? sold[1] : 0) + intent.count];
+    };
+    if (line.dailyStock !== null) count(line.item);
+    if (line.perPlayer !== undefined) count(shareKey(line.item, player));
   }
   if (fromChest > 0) {
     sim.world.common.chest -= fromChest;
