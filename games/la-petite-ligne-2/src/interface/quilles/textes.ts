@@ -29,7 +29,8 @@ export const SKITTLES_TEXTS = {
   spin: 'Effet',
   slope: 'Pli',
   sunday: 'planche du dimanche',
-  announced: 'Annoncée: quille {pin}',
+  /** `{place}`: où elle est, vue du lanceur (`pinPlace`): aucune quille n'est numérotée. */
+  announced: 'Annoncée: quille {place}',
   noAnnounce: 'Aucune annonce',
   waitScreen: 'Ça arrive chez {nom}…',
   waitBall: 'La boule roule…',

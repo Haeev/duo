@@ -6,7 +6,7 @@ export interface InputTuning {
    * délai de jeu avalerait des appuis). Le déplacement n'est jamais concerné.
    */
   readonly actReleaseGuardMs: number;
-  /** Âge au plus d'un appui donné au noir quand l'image est éclairée à plein (ms): au-delà, oublié. */
+  /** Noir vécu au plus après un appui donné au noir (ms, images figées plafonnées): au-delà, oublié. */
   readonly veiledActMs?: number;
 }
 

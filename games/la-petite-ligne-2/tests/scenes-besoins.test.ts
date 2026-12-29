@@ -17,7 +17,7 @@ interface AwaitLike {
 const needs = (sim: Sim): object[] => sim.world.players.map((player) => ({ ...player.needs }));
 
 describe('besoins pendant une scène', () => {
-  it('ne baissent pas pendant une scène à deux, et l’horloge avance', () => {
+  it('ne baissent pas pendant une scène à deux, et l’horloge ne bouge pas', () => {
     const sim = quietAubrune(content, 300, 3);
     both(sim, 'pn-s');
     queueScene(contextOf(sim), 'l-autorail-creme', 0, HOOKS);
@@ -27,7 +27,7 @@ describe('besoins pendant une scène', () => {
     wait(sim, 4);
     expect(sceneNow(sim)?.id).toBe('l-autorail-creme');
     expect(needs(sim)).toEqual(before);
-    expect(sim.world.minutes).toBeGreaterThan(minutes);
+    expect(sim.world.minutes).toBe(minutes);
   });
 
   it('baissent tant qu’elle attend une venue', () => {

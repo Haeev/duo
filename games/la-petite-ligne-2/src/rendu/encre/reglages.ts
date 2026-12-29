@@ -176,6 +176,8 @@ export const INK_SETTINGS = {
   lampShadow: { size: 512, fovDeg: 130, near: 0.28 },
 
   /** Lampes et fenêtres retenues autour du point visé (les plus proches), et portée de recherche (m). */
+  /** Fondu d'une lampe qui prend ou perd l'une des six places de lumière (s). */
+  lampSwapSeconds: 0.35,
   lights: { reach: 26, lampRadius: 5.2, lampHeightShare: 0.86, windowReach: 3.4 },
 
   /**

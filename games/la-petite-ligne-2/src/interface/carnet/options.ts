@@ -15,7 +15,7 @@ import {
 import { ASSIST_LEVELS } from '../../etat/joueur';
 import { el, icon } from '../dom';
 import { CARNET_TUNING } from './parametres';
-import type { SettingsPort, UiScale, UiSettings } from './lectures';
+import type { SettingsLimits, SettingsPort, UiScale, UiSettings } from './lectures';
 import { DIRECTION_KEYS, type Tab, type TabDeps } from './onglet';
 import { CARNET_TEXTS } from './textes';
 
@@ -65,10 +65,12 @@ function toggle(id: SettingRowId, label: string, on: boolean): SettingRowModel {
 export interface SettingsState {
   readonly ui: UiSettings;
   readonly gfx: GraphicsOptions;
+  readonly limits?: SettingsLimits;
 }
 
 export function settingsModel(state: SettingsState): readonly SettingRowModel[] {
   const { ui, gfx } = state;
+  const imposed = state.limits?.motionImposed === true;
   return [
     {
       id: 'volume',
@@ -77,7 +79,14 @@ export function settingsModel(state: SettingsState): readonly SettingRowModel[] 
       value: `${ui.volume} %`,
       ratio: ui.volume / 100,
     },
-    { id: 'graphics', label: T.graphics, kind: 'choice', value: T.presets[gfx.preset], ratio: 0 },
+    {
+      id: 'graphics',
+      label: T.graphics,
+      kind: 'choice',
+      value: T.presets[gfx.preset],
+      ratio: 0,
+      note: T.presetNotes[gfx.preset],
+    },
     {
       id: 'assist',
       label: T.assist,
@@ -89,8 +98,12 @@ export function settingsModel(state: SettingsState): readonly SettingRowModel[] 
     toggle('needs', T.needs, ui.needsAlways),
     toggle('toolbar', T.toolbar, ui.toolbarAlways),
     { id: 'scale', label: T.scale, kind: 'choice', value: T.scales[ui.scale], ratio: 0 },
-    toggle('motion', T.motion, ui.reducedMotion),
-    { ...toggle('shake', T.shake, ui.shake), muted: ui.reducedMotion },
+    {
+      ...toggle('motion', T.motion, ui.reducedMotion || imposed),
+      muted: imposed,
+      note: imposed ? T.motionImposed : T.motionNote,
+    },
+    { ...toggle('shake', T.shake, ui.shake), muted: ui.reducedMotion || imposed },
   ];
 }
 
@@ -100,9 +113,16 @@ function cycle<V>(list: readonly V[], current: V, dir: -1 | 1): V {
   return list[next] ?? current;
 }
 
+/** Ce que le joueur doit savoir de l'onglet entier, `null`: rien. */
+export function settingsAdvice(state: SettingsState): string | null {
+  return state.limits?.durable === false ? T.notKept : null;
+}
+
 /** Applique un cran (`dir`) à une ligne : pure, rend le nouvel état. */
 export function adjustSetting(state: SettingsState, id: SettingRowId, dir: -1 | 1): SettingsState {
   const { ui, gfx } = state;
+  // Imposé ailleurs: l'appui ne change pas en cachette le choix du carnet.
+  if (id === 'motion' && state.limits?.motionImposed === true) return state;
   switch (id) {
     case 'volume':
       return {
@@ -146,13 +166,17 @@ function detailNotes(focused: SettingRowModel | undefined): HTMLElement[] {
   const out: HTMLElement[] = [];
   if (focused.note !== undefined)
     out.push(el('p', { class: 'reglages__note', text: `${focused.value}: ${focused.note}` }));
-  if (focused.muted === true) out.push(el('p', { class: 'reglages__note', text: T.shakeMuted }));
+  if (focused.muted === true && focused.id === 'shake')
+    out.push(el('p', { class: 'reglages__note', text: T.shakeMuted }));
   return out;
 }
 
 export function createSettingsTab(deps: TabDeps, port: SettingsPort): Tab {
   let row = 0;
-  const state = (): SettingsState => ({ ui: port.ui(), gfx: port.graphics() });
+  const state = (): SettingsState => {
+    const limits = port.limits?.();
+    return { ui: port.ui(), gfx: port.graphics(), ...(limits === undefined ? {} : { limits }) };
+  };
   function apply(id: SettingRowId, dir: -1 | 1): void {
     const before = state();
     const after = adjustSetting(before, id, dir);
@@ -164,6 +188,7 @@ export function createSettingsTab(deps: TabDeps, port: SettingsPort): Tab {
   return {
     render() {
       const rows = settingsModel(state());
+      const advice = settingsAdvice(state());
       const list = el('div', { class: 'reglages', role: 'group', 'aria-label': T.title });
       rows.forEach((r, i) => {
         const node = el(
@@ -230,6 +255,7 @@ export function createSettingsTab(deps: TabDeps, port: SettingsPort): Tab {
           el('div', { class: 'detail detail--reglages' }, [
             icon('rouage', 'ic vide__ic'),
             el('p', { text: T.machineOnly }),
+            ...(advice === null ? [] : [el('p', { text: advice })]),
             el('p', { text: T.assistOnly }),
             ...detailNotes(rows[row]),
           ]),
@@ -239,7 +265,7 @@ export function createSettingsTab(deps: TabDeps, port: SettingsPort): Tab {
     },
     signature() {
       const s = state();
-      return JSON.stringify([s.ui, s.gfx, row]);
+      return JSON.stringify([s.ui, s.gfx, s.limits, row]);
     },
     key(code) {
       const dir = DIRECTION_KEYS[code];
@@ -271,11 +297,12 @@ export function createSettingsTab(deps: TabDeps, port: SettingsPort): Tab {
   };
 }
 
-/** Réglages tenus en mémoire, tant que `main.ts` ne branche pas ceux de Duo. Le rendu fournit `graphics`. */
+/** Réglages tenus en mémoire; `main.ts` les garde par `onUi`. Le rendu fournit `graphics`. */
 export function memorySettings(
   graphics: { get(): GraphicsOptions; set(options: GraphicsOptions): void },
   initial: UiSettings,
   onUi: (next: UiSettings) => void = () => undefined,
+  limits?: () => SettingsLimits,
 ): SettingsPort {
   let ui = initial;
   return {
@@ -288,5 +315,6 @@ export function memorySettings(
     setGraphics: (options) => {
       graphics.set(options);
     },
+    ...(limits === undefined ? {} : { limits }),
   };
 }

@@ -118,7 +118,7 @@
     {
       "do": "say",
       "who": "firmin",
-      "text": "10 h 01, Pélissier. À la montre de la halte.",
+      "text": "L'heure juste, Pélissier. À la montre de la halte.",
       "emote": null,
       "sound": null,
       "to": "both",
@@ -139,15 +139,19 @@
         "point": "quai-e"
       },
       "offset": {
-        "x": 3.3,
-        "y": -1.1
+        "x": 4.8,
+        "y": -3.5
       },
       "shows": "halte",
       "view": {
-        "yaw": 60,
-        "width": 14
+        "yaw": 45,
+        "width": 8
       },
-      "seconds": 4
+      "seconds": 5.5
+    },
+    {
+      "do": "wait",
+      "seconds": 1.4
     },
     {
       "do": "effects",
@@ -225,7 +229,7 @@
     {
       "do": "say",
       "who": "narrator",
-      "text": "10 h 04. Le train de Rosalie entre en gare d'Aubrune et, pour la première fois en trente ans, il s'arrête.",
+      "text": "À l'heure dite, le train de Rosalie entre en gare d'Aubrune et, pour la première fois en trente ans, il s'arrête.",
       "emote": null,
       "sound": null,
       "to": "both",

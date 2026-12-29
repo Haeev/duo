@@ -10,6 +10,7 @@ import { strokesFor, BELL } from '../src/simulation/monde/reglages-cloche';
 import type { GameEvent } from '../src/simulation/noyau/evenements';
 import { newSim } from './aides';
 import { wait } from './aides-l3';
+import { alreadyPlayed } from './aides-scenes';
 
 const tables = loadTables();
 const none = (): string | null => 'herbe';
@@ -95,6 +96,8 @@ describe('cloche des heures', () => {
     const sim = newSim();
     sim.world.common.place = BELL.place;
     sim.world.common.phase = 'day';
+    wait(sim, 0.5);
+    alreadyPlayed(sim, 'firmin-en-pantoufles');
     // 8 h 03 (cloche) puis 8 h 04: la cloche en retard sonne 8 h à 8 h 04 de jeu.
     sim.world.minutes = 8 * 60 + 3;
     wait(sim, 1 / 30);

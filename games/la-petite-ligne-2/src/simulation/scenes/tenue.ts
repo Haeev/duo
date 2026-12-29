@@ -14,7 +14,8 @@
  */
 import { calledTrain, gameMinutes } from '../monde/trains-appeles';
 import type { SimContext } from '../noyau/systemes';
-import { atGesture, awaitOf, idleFor, isThere } from './attente';
+import { trainsRoll } from '../monde/trains';
+import { atGesture, awaitOf, idleFor, isThere, someoneWatches, untriedFor } from './attente';
 import { SCENE_WAITING } from './reglages';
 import { playerOfRole } from './roles';
 
@@ -44,4 +45,31 @@ export function calledTrainMoves(look: Pick<SimContext, 'world' | 'content'>): b
   if (called === null) return false;
   // Une fois partie, elle est oubliée (`stepCalledTrain`): tant qu'elle est là, elle roule encore.
   return called.to !== null || gameMinutes(look) < called.from;
+}
+
+/**
+ * Cette scène retient-elle les joueurs à ce pas (besoins figés, cahier 4.3) ? Écart au mot
+ * « figés », accordé le 2026-12-29: non quand personne n'est devant elle (une scène partie toute
+ * seule), ni quand le geste demandé n'intéresse plus personne depuis `idleSeconds`, même sur
+ * place. La nuit ne viendrait plus, et la scène qui a passé son heure ne s'abandonnerait jamais.
+ */
+export function sceneHolds(look: Pick<SimContext, 'world' | 'content' | 'dt'>): boolean {
+  if (!sceneIsPlaying(look)) return false;
+  const run = look.world.common.story?.scene ?? null;
+  const def = run === null ? undefined : look.content.places[run.place]?.scenes[run.id];
+  if (run === null || def === undefined) return false;
+  if (!someoneWatches(look, def, run)) return false;
+  return awaitOf(def, run) === null || untriedFor(look, run) < SCENE_WAITING.idleSeconds;
+}
+
+/**
+ * L'horloge s'arrête-t-elle à ce pas (cahier 4.3) ? Avec les besoins, sauf tant qu'un train ou une
+ * rame roule, appelé ou à son horaire (second écart, accordé le même jour): ses heures sont en
+ * minutes de jeu, il se figerait en pleine voie, barrières baissées et cloche en marche. À l'arrêt
+ * de tous, l'heure s'arrête, et aucun train neuf ne part avant la fin de la scène.
+ */
+export function clockStands(look: Pick<SimContext, 'world' | 'content' | 'dt'>): boolean {
+  if (!sceneHolds(look) || calledTrainMoves(look)) return false;
+  const place = look.content.places[look.world.common.place];
+  return place === undefined || !trainsRoll(look, place);
 }

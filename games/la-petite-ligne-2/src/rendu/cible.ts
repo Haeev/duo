@@ -5,12 +5,16 @@
  * `PlayerState.aim` pour le joueur local.
  */
 import {
+  AlwaysStencilFunc,
   BackSide,
   Box3,
+  DoubleSide,
   type Material,
   Mesh,
   MeshBasicMaterial,
+  NotEqualStencilFunc,
   type Object3D,
+  ReplaceStencilOp,
   Vector3,
 } from 'three';
 import type { InkKit } from './encre/index';
@@ -53,10 +57,17 @@ export interface Aimable {
 }
 
 /**
- * Recul du liseré, en épaisseurs de trait. La coque agrandie soulève le dessous d'un toit ou d'un
- * plateau plus mince que le trait: il passait au-dessus du dessus, et l'objet devenait tout blanc.
+ * Rendu encré: le liseré avance vers l'œil d'autant d'épaisseurs de trait, pour paraître aussi au
+ * ras du sol; un pochoir de l'objet l'empêche de passer dessus (une coque agrandie soulève le
+ * dessous d'un toit ou d'un plateau mince au-dessus de son dessus: il devenait tout blanc).
  */
-const RIM_BEHIND = 2.5;
+const RIM_AHEAD = 0.6;
+/** Avance du pochoir (m): il doit l'emporter sur l'objet qu'il recopie, au même endroit. */
+const MASK_AHEAD = 0.004;
+/** Après tout le reste de la scène, le pochoir puis le liseré. */
+const MASK_ORDER = 1;
+const RIM_ORDER = 2;
+const STENCIL_REF = 1;
 
 const size = new Vector3();
 const center = new Vector3();
@@ -64,6 +75,8 @@ const bounds = new Box3();
 
 export class TargetHighlight {
   private readonly rim: Material;
+  /** Pochoir de l'objet visé, `null` hors du rendu encré. */
+  private readonly mask: Material | null;
   private current: { id: string; aimable: Aimable; shells: Mesh[]; baseScale: Vector3 } | null =
     null;
   private seconds = 0;
@@ -74,9 +87,22 @@ export class TargetHighlight {
     /** Rendu encré (ADR 0023): le liseré devient un aplat qui écrit aussi l'image du contour. */
     ink: InkKit | null = null,
   ) {
-    this.rim =
-      ink?.flatMaterial(settings.rimColor, 0, BackSide, settings.rimWidth * RIM_BEHIND) ??
-      new MeshBasicMaterial({ color: settings.rimColor, side: BackSide });
+    if (ink === null) {
+      this.rim = new MeshBasicMaterial({ color: settings.rimColor, side: BackSide });
+      this.mask = null;
+      return;
+    }
+    this.rim = ink.flatMaterial(settings.rimColor, 0, BackSide, -settings.rimWidth * RIM_AHEAD);
+    this.rim.stencilWrite = true;
+    this.rim.stencilRef = STENCIL_REF;
+    this.rim.stencilFunc = NotEqualStencilFunc;
+    this.mask = ink.flatMaterial(settings.rimColor, 0, DoubleSide, -MASK_AHEAD);
+    this.mask.colorWrite = false;
+    this.mask.depthWrite = false;
+    this.mask.stencilWrite = true;
+    this.mask.stencilRef = STENCIL_REF;
+    this.mask.stencilFunc = AlwaysStencilFunc;
+    this.mask.stencilZPass = ReplaceStencilOp;
   }
 
   /** Identifiant de la cible en cours de réaction. */
@@ -127,7 +153,16 @@ export class TargetHighlight {
       if (bounds.isEmpty()) continue;
       bounds.getSize(size);
       bounds.getCenter(center);
+      if (this.mask !== null) {
+        const mask = new Mesh(geometry, this.mask);
+        mask.renderOrder = MASK_ORDER;
+        mask.castShadow = false;
+        mask.receiveShadow = false;
+        source.add(mask);
+        shells.push(mask);
+      }
       const shell = new Mesh(geometry, this.rim);
+      shell.renderOrder = RIM_ORDER;
       const grow = this.settings.rimWidth * 2;
       shell.scale.set(
         1 + grow / Math.max(size.x, grow),
@@ -168,5 +203,6 @@ export class TargetHighlight {
   dispose(): void {
     this.release();
     this.rim.dispose();
+    this.mask?.dispose();
   }
 }

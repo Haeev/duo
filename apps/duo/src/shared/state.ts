@@ -131,6 +131,8 @@ export interface SaveCopyView {
   readonly elsewhere: boolean;
   /** Gardée à part, et plus avancée que la partie en cours. */
   readonly ahead: boolean;
+  /** L'horloge a changé: sa date est fausse, et ne se montre pas. */
+  readonly clock?: true;
 }
 
 /** Seul nom d'une sauvegarde dont Duo 0.4 n'avait pas gardé le nom, avant comme après sa reprise. */
@@ -276,6 +278,8 @@ export interface SalonView {
   readonly saveProgress: number | null;
   /** Les deux ordinateurs comparent encore leurs sauvegardes de ce jeu. */
   readonly saveSyncing: boolean;
+  /** Invité: l'hôte doit d'abord choisir une partie; un « C'est parti » d'ici serait annulé. */
+  readonly hostChooses: boolean;
   /**
    * Hôte: la même partie est-elle aussi chez l'autre ? `null`: rien à dire (pas de sauvegarde,
    * personne en face). `unsupported`, dit aussi à l'invité: son Duo est trop ancien pour en
@@ -429,6 +433,9 @@ export type ToastKind =
   | 'save-unchanged'
   /** Une sauvegarde de sortie donnée pour perdue a finalement abouti. */
   | 'saved-late'
+  /** Rattachement: les deux ont confirmé le même code, ou l'un a dit qu'il différait. */
+  | 'paired'
+  | 'pairing-refused'
   | 'back'
   | 'stopped-match'
   | 'quit-duo';
@@ -469,6 +476,25 @@ export interface Settings {
   readonly uiScale: 1 | 1.25 | 1.5;
 }
 
+/** Ordinateur à confirmer: rien ne passe entre les deux avant l'accord des deux joueurs (M-23). */
+export interface PairingRequestView {
+  /**
+   * `known`: il se dit être celui du partenaire, sans pouvoir le prouver; `unknown`: jamais vu;
+   * `asked`: c'est l'autre qui ne reconnaît plus celui-ci.
+   */
+  readonly kind: 'known' | 'unknown' | 'asked';
+  /** Pseudo qu'il annonce. */
+  readonly name: string;
+  /** Six chiffres à comparer; `null` tant que l'autre n'a pas répondu. */
+  readonly code: string | null;
+  readonly accepted: boolean;
+  readonly peerAccepted: boolean;
+  /** Duo trop ancien en face pour ce rattachement. */
+  readonly silent: boolean;
+  /** Fenêtre à l'écran; sinon, l'accueil la rappelle. */
+  readonly open: boolean;
+}
+
 export interface AppState {
   readonly appVersion: string;
   readonly platform: 'darwin' | 'win32' | 'linux';
@@ -478,6 +504,7 @@ export interface AppState {
   /** État réel de la fenêtre, suivi par ses événements. */
   readonly fullscreen: boolean;
   readonly peer: PeerView;
+  readonly pairing: PairingRequestView | null;
   readonly games: readonly GameSummary[];
   readonly salon: SalonView | null;
   readonly invitation: InvitationView | null;

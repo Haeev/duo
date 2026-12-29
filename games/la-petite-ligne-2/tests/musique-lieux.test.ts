@@ -67,13 +67,18 @@ describe('musique et contenu', () => {
     expect(problems(rule({ places: [later], scenes: ['pas-encore-lue'] }))).toBe('');
   });
 
-  it('le jeu refuse au chargement une table qui ne suit pas le contenu', () => {
+  it('chez le joueur, un contenu qui ne suit pas la table ne bloque rien: le jeu démarre', () => {
+    const warned: string[] = [];
     const options = {
       audio: fakeAudio().host as unknown as Audio,
       view: { content: { ...content, places: {} }, onEvent: () => () => undefined },
       random: fakeRandom,
+      warn: (message: string) => warned.push(message),
     } as unknown as GameMusicOptions;
-    expect(() => createGameMusic(options)).toThrow(/lieu inconnu « aubrune »/);
+    expect(() => {
+      createGameMusic(options).dispose();
+    }).not.toThrow();
+    expect(warned.join('\n')).toMatch(/lieu inconnu « aubrune »/);
   });
 });
 

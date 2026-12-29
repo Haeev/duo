@@ -109,6 +109,7 @@
   bottom: 64px;
   left: 50%;
   transform: translateX(-50%);
+  width: max-content;
   max-width: min(80vw, 760px);
   padding: 8px 16px;
   font:
@@ -231,8 +232,9 @@
 .lpl-quilles-touches {
   position: absolute;
   bottom: 16px;
-  left: 50%;
-  transform: translateX(-50%);
+  /* Toute la largeur: centrées par `left: 50%`, elles passaient sur deux rangées et cachaient la consigne. */
+  left: 16px;
+  right: 16px;
   display: flex;
   gap: 8px;
   flex-wrap: wrap;

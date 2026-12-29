@@ -18,7 +18,7 @@ import { assistFactor } from '../../simulation/aide';
 import type { Intent } from '../../simulation/noyau/entrees';
 import type { GameEvent } from '../../simulation/noyau/evenements';
 import { laneToWorld } from '../../simulation/quilles/index';
-import { gameKey, recordOf, tillOf } from '../../simulation/quilles/lecture';
+import { gameKey, pinPlace, recordOf, tillOf } from '../../simulation/quilles/lecture';
 import { createRoll, rollBall, type Roll } from '../../simulation/quilles/modele';
 import { SKITTLES } from '../../simulation/quilles/reglages';
 import type { SkittlesTable } from '../../simulation/quilles/table';
@@ -273,9 +273,14 @@ export function createSkittlesOverlay(options: SkittlesOverlayOptions): Skittles
     return phase < rise ? phase / rise : 2 - phase / rise;
   }
 
+  /** Il reste une boule à lancer: après la dernière, il n'y a plus rien à annoncer. */
+  function moreBalls(): boolean {
+    return table.ball() < (table.game?.balls ?? 0);
+  }
+
   function cycleAnnounce(step: number): void {
     const game = table.game;
-    if (game === null) return;
+    if (game === null || !moreBalls()) return;
     const choices: (string | null)[] = [null, ...game.scoring.announceable];
     const current = game.pins.layout[table.announced()]?.id ?? null;
     const index = Math.max(0, choices.indexOf(current));
@@ -289,7 +294,7 @@ export function createSkittlesOverlay(options: SkittlesOverlayOptions): Skittles
   function clickAnnounce(): boolean {
     const game = table.game;
     const pointer = options.input?.pointer;
-    if (game === null || pointer === undefined) return false;
+    if (game === null || pointer === undefined || !moreBalls()) return false;
     let best: string | null = null;
     let bestD = PIN_CLICK_PX;
     for (const pin of game.pins.layout) {
@@ -324,10 +329,11 @@ export function createSkittlesOverlay(options: SkittlesOverlayOptions): Skittles
         k([L('left'), L('right')], T.keys.aim) +
         k([L('camera-left'), L('camera-right')], T.keys.spin) +
         k([L('act')], T.keys.throw) +
-        (role === 'solo' ? k([L('up'), L('down')], T.keys.announce) : '') +
+        (role === 'solo' && moreBalls() ? k([L('up'), L('down')], T.keys.announce) : '') +
         k([L('back')], T.keys.quit);
     } else if (role === 'watcher')
-      html = k([L('up'), L('down')], T.keys.announce) + k([L('back')], T.keys.quit);
+      html =
+        (moreBalls() ? k([L('up'), L('down')], T.keys.announce) : '') + k([L('back')], T.keys.quit);
     if (keys.dataset.html !== html) {
       keys.innerHTML = html;
       keys.dataset.html = html;
@@ -342,7 +348,9 @@ export function createSkittlesOverlay(options: SkittlesOverlayOptions): Skittles
 
   /** L'annonce se lit aussi: son fanion attend que la quille soit debout, et la retirer n'en a pas. */
   function tellAnnounce(pin: string | null): void {
-    showNotice(pin === null ? T.noAnnounce : fillText(T.announced, { pin }));
+    const game = table.game;
+    if (game === null) return;
+    showNotice(pin === null ? T.noAnnounce : fillText(T.announced, { place: pinPlace(game, pin) }));
   }
 
   /** La consigne du rôle: elle laisse d'abord lire que le tronc est vide. */
@@ -550,25 +558,41 @@ export function createSkittlesOverlay(options: SkittlesOverlayOptions): Skittles
   }
 
   /**
-   * L'appui qui dose, vu au clavier ou à la souris: levé par le joueur, ou relâché par Duo (carnet de
-   * séance, pause, fenêtre quittée), qui vide les actions sans touche levée. Seul le premier lance.
+   * Les touches (et le bouton) qui dosent et sont vraiment enfoncées. Duo peut vider les actions sans
+   * qu'aucune soit levée (carnet de séance, pause, fenêtre quittée): seule une levée lance.
    */
-  let press: 'none' | 'down' | 'up' = 'none';
-  const doses = (event: Event): boolean =>
+  const pressing = new Set<string>();
+  const doseOf = (event: Event): string | null =>
     event instanceof KeyboardEvent
-      ? options.input?.keysOf('act').includes(event.code) === true && !event.repeat
-      : 'button' in event && event.button === 0;
+      ? options.input?.keysOf('act').includes(event.code) === true
+        ? event.code
+        : null
+      : 'button' in event && event.button === 0
+        ? 'button'
+        : null;
   const onPress = (event: Event): void => {
-    if (doses(event)) press = 'down';
+    const key = doseOf(event);
+    if (key === null) return;
+    // Une touche tenue que le clavier répète après avoir été vidée n'est pas un nouvel appui; un
+    // appui neuf d'une touche jamais vue se lever (sa levée s'est perdue), si.
+    if (event instanceof KeyboardEvent && event.repeat) {
+      if (!holding) armed = false;
+    } else if (pressing.has(key)) armed = true;
+    pressing.add(key);
   };
   const onLift = (event: Event): void => {
-    if (doses(event) && press === 'down') press = 'up';
+    const key = doseOf(event);
+    if (key !== null) pressing.delete(key);
+  };
+  /** Pause ou fenêtre quittée: la levée ira ailleurs. */
+  const loseKeys = (): void => {
+    pressing.clear();
+    dropThrow();
   };
 
   /** Le geste en cours est oublié: il faudra relâcher la touche avant de doser de nouveau. */
   function dropThrow(): void {
     if (holding) table.setGauge(null);
-    press = 'none';
     holding = false;
     held = 0;
     armed = false;
@@ -624,12 +648,12 @@ export function createSkittlesOverlay(options: SkittlesOverlayOptions): Skittles
     if (pressed('camera-right')) spin = Math.min(model.spinLevels, spin + 1);
     if (pressed('camera-left')) spin = Math.max(-model.spinLevels, spin - 1);
     const holdDown = input.isDown('act') || (input.isDown('click') && !clickUsed);
-    if (!holdDown) armed = true;
+    if (!holdDown && pressing.size === 0) armed = true;
     else if (tooSoon()) armed = false;
     // Après la dernière boule, on attend la fin de partie de l'hôte: pas de boule en trop à l'écran.
-    const left = table.ball() < (table.game?.balls ?? 0);
-    const canThrow = left && table.ready() && table.thrower() === me && table.waiting() === null;
-    if (holding && !holdDown && press === 'down') dropThrow();
+    const canThrow =
+      moreBalls() && table.ready() && table.thrower() === me && table.waiting() === null;
+    if (holding && !holdDown && pressing.size > 0) dropThrow();
     if (holdDown && armed && canThrow) {
       holding = true;
       held += dt;
@@ -668,7 +692,7 @@ export function createSkittlesOverlay(options: SkittlesOverlayOptions): Skittles
 
   // Fenêtre quittée (Alt+Tab): le SDK relâche les touches, ce n'est pas un lancer.
   const listeners = [
-    ['blur', dropThrow],
+    ['blur', loseKeys],
     ['keydown', onPress],
     ['keyup', onLift],
     ['pointerdown', onPress],
@@ -798,12 +822,8 @@ export function createSkittlesOverlay(options: SkittlesOverlayOptions): Skittles
       if (event.type === 'skittles_invited') inviteDismissed = false;
       // La fin et le début peuvent arriver sans une image entre les deux. À la pause, les touches
       // se relâchent toutes seules: ce n'est pas un lancer.
-      if (
-        event.type === 'skittles_started' ||
-        event.type === 'skittles_ended' ||
-        event.type === 'session_paused'
-      )
-        dropThrow();
+      if (event.type === 'skittles_started' || event.type === 'skittles_ended') dropThrow();
+      if (event.type === 'session_paused') loseKeys();
       // Une consigne appartient à sa partie.
       if (event.type === 'skittles_started' || event.type === 'skittles_ended') {
         noticeLeft = 0;

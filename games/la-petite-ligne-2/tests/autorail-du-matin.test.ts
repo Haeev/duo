@@ -153,6 +153,7 @@ describe('l’autorail, matin après matin (BA02)', () => {
       expect(anatole(sim), `${which}: descendu`).not.toBe('away');
       live(sim, 341.5, true);
       for (let i = 0; i < 9 * 30 && leftWith === null; i++) {
+        if (story !== undefined) story.scene = null;
         stepHeld(sim, []);
         const gone = sim.events.some((e) => e.type === 'villager_left' && e.villager === 'anatole');
         if (gone) leftWith = phase(sim);

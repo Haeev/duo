@@ -172,6 +172,8 @@ export interface Desk {
   tune(): void;
   /** Accordage: tenir (`true`) ou lâcher (`false`) la note. */
   hold(down: boolean): void;
+  /** Accordage: la touche tenue est perdue, la note cesse sans être jugée. */
+  drop(): void;
   /** Frappe d'une touche de jeu à l'instant `airMs` de l'air. */
   press(lane: number, airMs: number): Hit | null;
   view(): DeskView;
@@ -492,6 +494,7 @@ export function createDesk(options: DeskOptions): Desk {
         // Les pas s'arrêtent, pas l'accompagnement: l'air est abandonné ici même, sans attendre
         // l'hôte (il l'annule de son côté, `interrupt` du système).
         if (state.kind === 'play' || state.kind === 'listen') close();
+        drop();
         break;
       case 'refused':
         // L'instrument de l'un ne sait pas cet air, l'air n'est pas prêt: le cahier reste ouvert.
@@ -499,6 +502,10 @@ export function createDesk(options: DeskOptions): Desk {
       default:
         break;
     }
+  }
+
+  function drop(): void {
+    if (state.kind === 'tune') state.gesture.drop();
   }
 
   return {
@@ -585,6 +592,7 @@ export function createDesk(options: DeskOptions): Desk {
       if (result === 'tuned')
         options.send({ type: 'music_tune', cents: Math.round(state.gesture.cents()) });
     },
+    drop,
     leave() {
       if (state.kind === 'tune') {
         backToBook(state.target, state.partner);

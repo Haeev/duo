@@ -52,6 +52,13 @@ export const TRIM_SETTINGS = {
    * lieu, ils sortaient tous de la même marge, et se refaisaient tous à la même image.
    */
   spread: 0.35,
+  /**
+   * Caméra qui tourne: les coins de la vue balaient vite, et tous les maillages sortaient de leur
+   * marge ensemble, toutes les trois images. Un tri que la rotation demande prend donc une marge
+   * bien plus large, tirée entre ces bornes (m) à chaque fois; la vue arrêtée, chaque maillage
+   * revient à sa marge ordinaire, étalés sur `settle` images.
+   */
+  turning: { from: 2.5, to: 7, settle: 30, angle: 0.02 },
   /** Vue gardée plus large que la vue actuelle, de tant de fois: un zoom avant refait le tri. */
   zoom: 1.3,
   /** Ce dont le vent peut écarter un sommet de sa boîte (m). */
@@ -120,6 +127,11 @@ interface Pick {
   readonly toSun: Vector3;
   count: number;
   valid: boolean;
+  /** Marge de ce choix (m); plus large que celle du maillage tant que la vue tourne. */
+  margin: number;
+  /** Axe droit de la vue au dernier dessin, et depuis combien d'images il ne bouge plus. */
+  readonly seen: Vector3;
+  still: number;
 }
 
 const corner = new Vector3();
@@ -128,16 +140,17 @@ const half = new Vector3();
 const sun = new Vector3();
 const now = new Screen();
 
-/** Marge d'un maillage (m), tirée de sa place: toujours la même, et rarement celle du voisin. */
-function marginOf(pieces: readonly FusedPiece[]): number {
-  const { margin, spread } = TRIM_SETTINGS;
+/** Tirage d'un maillage, de 0 à 1, d'après sa place: toujours le même, rarement celui du voisin. */
+function drawOf(pieces: readonly FusedPiece[]): number {
   const at = pieces[0]?.box.min;
   const draw = at === undefined ? 0.5 : Math.sin(at.x * 12.9898 + at.z * 78.233) * 43758.5453;
-  return margin * (1 + spread * ((draw - Math.floor(draw)) * 2 - 1));
+  return draw - Math.floor(draw);
 }
 
 export class FusedTrim {
   private readonly margin: number;
+  /** Son tirage: il décale ses tris de ceux des autres. */
+  private lot: number;
   /** Triangles gardés à part: la plage de la vue ou de l'ombre est réécrite depuis eux. */
   private readonly source: Uint16Array | Uint32Array;
   private readonly index: BufferAttribute;
@@ -152,7 +165,9 @@ export class FusedTrim {
     private readonly eye: Eye,
     passes: FusedPasses,
   ) {
-    this.margin = marginOf(pieces);
+    this.lot = drawOf(pieces);
+    const { margin, spread } = TRIM_SETTINGS;
+    this.margin = margin * (1 + spread * (this.lot * 2 - 1));
     const index = geometry.index;
     if (index === null) throw new Error('tri des exemplaires: géométrie sans index');
     this.source = index.array as Uint16Array | Uint32Array;
@@ -172,6 +187,9 @@ export class FusedTrim {
             toSun: new Vector3(),
             count: size,
             valid: false,
+            margin: this.margin,
+            seen: new Vector3(),
+            still: 0,
           }
         : null;
     this.view = pick(passes.view);
@@ -224,11 +242,23 @@ export class FusedTrim {
 
   private draw(pick: Pick, toSun: Vector3 | null): void {
     const { floor, zoom } = TRIM_SETTINGS;
-    const { margin } = this;
+    const { turning } = TRIM_SETTINGS;
+    pick.still = pick.seen.distanceToSquared(now.right) > 1e-10 ? 0 : pick.still + 1;
+    pick.seen.copy(now.right);
+    // La vue ne tourne plus: ce maillage reprend sa marge, à son tour.
+    if (pick.margin > this.margin && pick.still > 1 + this.lot * turning.settle) pick.valid = false;
+    const { margin } = pick;
     // Un soleil qui tourne déplace le bout des ombres: autant de marge en moins.
     const drift = toSun === null ? 0 : this.reach(this.top, toSun) * pick.toSun.distanceTo(toSun);
     const loose = pick.screen.halfWidth > now.halfWidth * zoom + margin;
     if (!pick.valid || loose || !pick.screen.holds(now, floor, this.top, margin - drift)) {
+      const turned =
+        pick.valid && pick.still === 0 && pick.screen.right.distanceTo(now.right) > turning.angle;
+      if (turned) {
+        // Suite du nombre d'or: les marges d'un même maillage ne se répètent pas.
+        this.lot = (this.lot + 0.618034) % 1;
+        pick.margin = turning.from + (turning.to - turning.from) * this.lot;
+      } else pick.margin = this.margin;
       pick.screen.copy(now);
       if (toSun !== null) pick.toSun.copy(toSun);
       pick.valid = true;
@@ -255,7 +285,7 @@ export class FusedTrim {
       at += to - from;
     };
     for (const piece of this.pieces) {
-      if (!this.shows(pick.screen, piece.box, toSun)) continue;
+      if (!this.shows(pick, piece.box, toSun)) continue;
       if (piece.start !== to) {
         flush();
         from = piece.start;
@@ -274,9 +304,9 @@ export class FusedTrim {
   }
 
   /** L'exemplaire (`toSun` nul), ou son ombre, peut-il paraître dans le rectangle et sa marge ? */
-  private shows(screen: Screen, box: Box3, toSun: Vector3 | null): boolean {
+  private shows(pick: Pick, box: Box3, toSun: Vector3 | null): boolean {
     const { sway } = TRIM_SETTINGS;
-    const { margin } = this;
+    const { margin, screen } = pick;
     box.getCenter(centre);
     box.getSize(half).multiplyScalar(0.5).addScalar(sway);
     const { right, up } = screen;
