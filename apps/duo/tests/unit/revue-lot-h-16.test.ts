@@ -250,7 +250,7 @@ describe('jeu dont un fichier est tenu au lancement', () => {
       credits: null,
     };
     await writeFile(path.join(served, 'duo-game.json'), JSON.stringify(manifest));
-    await writeFile(path.join(served, 'index.html'), '');
+    await writeFile(path.join(served, 'index.html'), '<!doctype html>');
     await writeFile(
       path.join(games, 'jeu-tenu', 'current.json'),
       JSON.stringify({ schema: 1, version: '1.0.0', sha256: null }),
@@ -651,13 +651,17 @@ describe('deux ordinateurs qui ne sont pas à la même heure', () => {
     const a = await bootMachine(net, 'Camille', await tempDir('A'));
     const b = await bootMachine(net, 'Sacha', await tempDir('B'));
     running = { net, machines: [a, b] };
-    await a.saves.write(GAME_ID, {
-      label: 'Compteur 1',
-      progress: 0.5,
-      dataSchema: 1,
-      gameVersion: '1.0.0',
-      data: new TextEncoder().encode('{"count":1}'),
-    });
+    await a.saves.write(
+      GAME_ID,
+      {
+        label: 'Compteur 1',
+        progress: 0.5,
+        dataSchema: 1,
+        gameVersion: '1.0.0',
+        data: new TextEncoder().encode('{"count":1}'),
+      },
+      { clocks: 'agree' },
+    );
     await a.platform.refreshSaveSummaries();
     offset.ms = byMs;
     const send = b.liaison.sendSave.bind(b.liaison);
@@ -729,7 +733,7 @@ describe('deux ordinateurs qui ne sont pas à la même heure', () => {
         gameVersion: '1.0.0',
         data: new TextEncoder().encode('{"count":2}'),
       },
-      { now: new Date(Date.now() + YEAR / 2) },
+      { now: new Date(Date.now() + YEAR / 2), clocks: 'agree' },
     );
     await a.platform.refreshSaveSummaries();
     expect(a.state().clocks).toMatchObject({ wrong: 'self' });

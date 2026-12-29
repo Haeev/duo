@@ -9,7 +9,7 @@
 //   5. archive gardée en `games/<id>/<version>.duogame` (copie vers l'autre
 //      machine), anciennes versions supprimées.
 // L'appelant garantit qu'aucun salon ni aucune partie n'utilise le jeu.
-import { copyFile, mkdir, readFile, readdir, rename, rm } from 'node:fs/promises';
+import { copyFile, mkdir, open, readFile, readdir, rename, rm } from 'node:fs/promises';
 import path from 'node:path';
 import * as v from 'valibot';
 import {
@@ -21,7 +21,7 @@ import {
   type PackageProblem,
   type TrustedKey,
 } from '@duo/paquet';
-import { isAbsent, patiently, writeFileSafe } from '../data/safe-write';
+import { forgetPending, isAbsent, patiently, writeFileSafe } from '../data/safe-write';
 import { bridgeCovers, checkManifest } from './manifest';
 
 export const CURRENT_FILE = 'current.json';
@@ -35,10 +35,27 @@ export const CurrentPointerSchema = v.object({
 });
 export type CurrentPointer = v.InferOutput<typeof CurrentPointerSchema>;
 
+/** Plus haute version présente à côté du pointeur: dossier ou archive. */
+export async function presentVersion(gameDir: string, patienceMs = 0): Promise<string | null> {
+  const names = await patiently(`dossier ${gameDir}`, () => readdir(gameDir), patienceMs).catch(
+    (): string[] => [],
+  );
+  const versions = names
+    .map((name) =>
+      name.endsWith(PACKAGE_EXTENSION) ? name.slice(0, -PACKAGE_EXTENSION.length) : name,
+    )
+    .filter((name) => v.is(SemverSchema, name))
+    .sort(compareVersions);
+  return versions.at(-1) ?? null;
+}
+
+/** Pointeur présent, et qui ne désigne rien: le jeu est là, abîmé. */
+export class InvalidPointer extends Error {}
+
 /**
- * Pointeur d'un jeu installé, `null` s'il est absent ou illisible. Sans copie de
- * secours: elle désignerait une version déjà supprimée. Fichier tenu au-delà de la patience: l'erreur
- * remonte, car le jeu est là.
+ * Pointeur d'un jeu installé, `null` s'il est absent. Sans copie de secours: elle désignerait une
+ * version déjà supprimée. Fichier tenu au-delà de la patience, ou invalide: l'erreur remonte, car le
+ * jeu est là.
  */
 export async function readCurrentPointer(
   gameDir: string,
@@ -46,17 +63,21 @@ export async function readCurrentPointer(
 ): Promise<CurrentPointer | null> {
   let text: string;
   try {
-    text = await patiently(() => readFile(path.join(gameDir, CURRENT_FILE), 'utf8'), patienceMs);
+    const file = path.join(gameDir, CURRENT_FILE);
+    text = await patiently(`texte ${file}`, () => readFile(file, 'utf8'), patienceMs);
   } catch (error) {
     if (isAbsent(error)) return null;
     throw error;
   }
+  let raw: unknown;
   try {
-    const parsed = v.safeParse(CurrentPointerSchema, JSON.parse(text));
-    return parsed.success ? parsed.output : null;
+    raw = JSON.parse(text);
   } catch {
-    return null;
+    throw new InvalidPointer(`${CURRENT_FILE} illisible`);
   }
+  const parsed = v.safeParse(CurrentPointerSchema, raw);
+  if (!parsed.success) throw new InvalidPointer(`${CURRENT_FILE} invalide`);
+  return parsed.output;
 }
 
 export type InstallOutcome =
@@ -98,6 +119,9 @@ export interface InstallRequest {
   readonly sha256?: string;
 }
 
+/** Suffixe des dossiers de passage: `removeOthers` les efface s'il en reste. */
+const PASSING = '.tmp';
+
 export interface InstallerDeps {
   /** `<données>/games`. */
   readonly gamesDir: string;
@@ -110,6 +134,15 @@ export interface InstallerDeps {
 
 function message(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
+}
+
+async function firstByte(file: string): Promise<void> {
+  const handle = await open(file, 'r');
+  try {
+    await handle.read(Buffer.alloc(1), 0, 1, 0);
+  } finally {
+    await handle.close();
+  }
 }
 
 const fullManifestCheck = (
@@ -152,15 +185,18 @@ export class GameInstaller {
     if (!bridgeCovers(manifest.sdk)) {
       return { ok: false, reason: 'unsupported', name: manifest.name, sdk: manifest.sdk };
     }
+    // Abîmé, il se remplace par la même version; jamais par une plus ancienne.
+    let broken = this.deps.isBroken?.(id) === true;
     let installed: string | null;
     try {
       installed = (await readCurrentPointer(path.join(this.deps.gamesDir, id)))?.version ?? null;
     } catch (error) {
       // Tenu, il désigne peut-être une version plus récente: rien ne s'écrit par-dessus. Illisible
       // depuis plusieurs essais, le jeu ne reviendra qu'en se réinstallant.
-      if (this.deps.isBroken?.(id) !== true)
+      if (!(error instanceof InvalidPointer) && !broken)
         return { ok: false, reason: 'io', detail: message(error) };
-      installed = null;
+      broken = true;
+      installed = await presentVersion(path.join(this.deps.gamesDir, id));
     }
     const known = this.deps.effectiveVersion(id);
     const previous =
@@ -169,12 +205,14 @@ export class GameInstaller {
         : known === null || compareVersions(installed, known) > 0
           ? installed
           : known;
-    if (previous !== null && compareVersions(version, previous) <= 0) {
+    const order = previous === null ? 1 : compareVersions(version, previous);
+    if (previous !== null && (order < 0 || (order === 0 && !broken))) {
       return { ok: false, reason: 'not-newer', id, name: manifest.name, version: previous };
     }
 
     const gameDir = path.join(this.deps.gamesDir, id);
-    const staging = path.join(gameDir, `${version}.tmp`);
+    const staging = path.join(gameDir, `${version}${PASSING}`);
+    const aside = path.join(gameDir, `${version}.ancien${PASSING}`);
     const finalDir = path.join(gameDir, version);
     try {
       await mkdir(gameDir, { recursive: true });
@@ -194,12 +232,27 @@ export class GameInstaller {
           detail: extracted.detail,
         };
       }
-      // Reste d'une installation interrompue, jamais pointé (sa version n'est pas plus récente sinon).
-      await rm(finalDir, { recursive: true, force: true });
-      await rename(staging, finalDir);
+      // Reste d'une installation interrompue, ou dossier abîmé: écarté une fois le neuf complet, et
+      // remis si le neuf ne peut pas prendre sa place.
+      await rm(aside, { recursive: true, force: true });
+      const had = await rename(finalDir, aside).then(
+        () => true,
+        (error: unknown) => {
+          if (isAbsent(error)) return false;
+          throw error;
+        },
+      );
+      try {
+        await rename(staging, finalDir);
+      } catch (error) {
+        if (had) await rename(aside, finalDir).catch(() => undefined);
+        throw error;
+      }
       const kept = path.join(gameDir, `${version}${PACKAGE_EXTENSION}`);
-      if (request.move) await rename(request.archive, kept);
-      else await copyFile(request.archive, kept);
+      if (path.resolve(request.archive) !== path.resolve(kept)) {
+        if (request.move) await rename(request.archive, kept);
+        else await copyFile(request.archive, kept);
+      }
       const sha256 =
         request.sha256 !== undefined && v.is(Sha256Schema, request.sha256) ? request.sha256 : null;
       const pointer: CurrentPointer = { schema: 1, version, sha256 };
@@ -210,12 +263,46 @@ export class GameInstaller {
           backup: false,
         },
       );
+      forgetPending(gameDir);
       await this.removeOthers(gameDir, version);
     } catch (error) {
       await rm(staging, { recursive: true, force: true }).catch(() => undefined);
       return { ok: false, reason: 'io', detail: message(error) };
     }
     return { ok: true, id, name: manifest.name, version, previous };
+  }
+
+  /**
+   * Jeu abîmé: le réinstalle depuis l'archive gardée à côté de lui, contrôlée comme à l'arrivée, sans
+   * réseau. Faux si elle manque, ou ne vaut pas mieux.
+   */
+  async repair(id: string): Promise<InstallOutcome | null> {
+    const gameDir = path.join(this.deps.gamesDir, id);
+    const names = await patiently(`dossier ${gameDir}`, () => readdir(gameDir), 0).catch(
+      (): string[] => [],
+    );
+    const versions = names
+      .filter((name) => name.endsWith(PACKAGE_EXTENSION))
+      .map((name) => name.slice(0, -PACKAGE_EXTENSION.length))
+      .filter((version) => v.is(SemverSchema, version))
+      .sort(compareVersions)
+      .reverse();
+    for (const version of versions) {
+      const archive = path.join(gameDir, `${version}${PACKAGE_EXTENSION}`);
+      // Muette, elle bloquerait la file des installations.
+      const answers = await patiently(`archive ${archive}`, () => firstByte(archive), 0).then(
+        () => true,
+        () => false,
+      );
+      if (!answers) continue;
+      const outcome = await this.install({
+        archive,
+        move: false,
+        expected: { id, version },
+      });
+      if (outcome.ok) return outcome;
+    }
+    return null;
   }
 
   /** Anciennes versions: aucune partie ne les utilise, puisqu'on n'installe jamais pendant une partie. */
