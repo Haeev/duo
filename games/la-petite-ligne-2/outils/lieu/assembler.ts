@@ -7,7 +7,7 @@
  */
 import * as v from 'valibot';
 import { lockPieces } from '../plan-vers-lieu.ts';
-import { bouchesParGroupe, PAS_DE_PORTE } from './bouches.ts';
+import { galeriesDuPlan, PAS_DE_PORTE } from './bouches.ts';
 import { dans, debut } from './geometrie.ts';
 import { ErreurPlan, ID_MAX, idJeu, nomsDuPassage, type PlanSource } from './schema.ts';
 import type { Contexte } from './source.ts';
@@ -683,6 +683,26 @@ export function assembler(
 }
 
 /**
+ * Une galerie coupée par une condition que les contrôles ne savent pas lire (`opens` d'un escalier ou
+ * d'une porte, heures d'un commerce): ils la croiraient ouverte. Le verrou se met sur un passage.
+ */
+function galerieGardee(src: PlanSource, pieces: readonly string[]): string[] {
+  const garde = (jeu: Readonly<Record<string, unknown>> | undefined): boolean =>
+    jeu !== undefined && (jeu.opens !== undefined || jeu.shop !== undefined);
+  return pieces.flatMap((id) => {
+    const it = src.interieurs[id];
+    if (it === undefined) return [];
+    return [
+      ...it.escaliers.filter((e) => garde(e.jeu)).map((e) => `l'escalier vers « ${e.vers} »`),
+      ...(garde(it.porte?.jeu) || garde(it.porte?.jeu_dehors) ? ['la porte'] : []),
+    ].map(
+      (quoi) =>
+        `interieurs/${id}.json: ${quoi} porte une condition (« opens » ou « shop ») dans une galerie à deux sorties (${pieces.join(', ')}): les contrôles d'accès ne savent pas la lire, mets un « verrou » sur un passage`,
+    );
+  });
+}
+
+/**
  * Pour chaque verrou fermé (avec ceux des actes suivants et les raccourcis): le graphe dit quels
  * nœuds restent fermés; la marche sur la grille ne doit pas les atteindre depuis le quai. Les
  * liaisons (le tram) comptent des deux côtés: elles mènent d'un arrêt atteint à l'autre.
@@ -701,7 +721,8 @@ function eprouverVerrous(
     for (let y = r.y; y < Math.min(H, r.y + r.h); y++)
       for (let x = r.x; x < r.x + r.w; x++) plein[y * W + x] = 1;
   const erreurs: string[] = [];
-  const groupes = bouchesParGroupe(Object.values(src.interieurs), plan.batiments);
+  const passees = galeriesDuPlan(Object.values(src.interieurs), plan.batiments);
+  erreurs.push(...passees.flatMap((g) => galerieGardee(src, g.pieces)));
   for (const [id, verrou] of Object.entries(plan.verrous)) {
     const fermes = new Set(
       Object.entries(plan.verrous)
@@ -753,7 +774,7 @@ function eprouverVerrous(
     };
     marcher(caseDe('quai'));
     // Les bouches d'un même groupe de pièces se rejoignent: en atteindre une mène aux autres.
-    const galeries = groupes.map((bouches) =>
+    const galeries = passees.map(({ bouches }) =>
       bouches
         .filter((b) => b.verrou === null || !fermes.has(b.verrou))
         .map((b) => Math.trunc(b.y) * W + Math.trunc(b.x)),

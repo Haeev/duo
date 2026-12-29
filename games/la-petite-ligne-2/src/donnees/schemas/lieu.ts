@@ -511,6 +511,11 @@ export const InteriorSchema = v.strictObject({
    */
   style: v.exactOptional(IdSchema),
   /**
+   * Ce que la pièce a sous elle au dehors, sur la grille du lieu (une galerie sous un coteau): qui
+   * est pris là dans la roche (une partie d'avant la pièce) reparaît dedans, à la même hauteur.
+   */
+  above: v.exactOptional(RectSchema),
+  /**
    * Cloisons maçonnées (conduit de cheminée, pile): des rectangles de `blocked`, que le rendu
    * dessine en pierre sur toute leur emprise, jusqu'au plafond contre un mur du fond. Rendu seul:
    * la simulation ne lit que `blocked`. Fabriqué depuis `cloisons` du plan (terme `"massif"`).
