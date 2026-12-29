@@ -48,7 +48,7 @@ function untilQuiet(bench: CutBench, now: () => number): void {
 }
 
 describe('silences annoncés aux deux machines', () => {
-  it('l’invité a l’annonce de l’hôte, quatre silences d’avance, toujours renouvelée avant le dernier', () => {
+  it('l’invité a l’annonce de l’hôte, cinq silences d’avance, toujours renouvelée avant le dernier', () => {
     const { bench, now } = pair();
     bench.run((timing.arrivalHoldSeconds + 2) * SIM_HZ);
     let changes = 0;
@@ -57,7 +57,7 @@ describe('silences annoncés aux deux machines', () => {
       bench.run(SIM_HZ);
       const calm = calmOf(bench.sim.world);
       expect(calm).toHaveLength(CALM_AHEAD);
-      // Trois silences entiers au moins restent à venir: l'annonce n'attend jamais le dernier.
+      // Tous les silences annoncés sauf un, entiers, restent à venir: l'annonce n'attend jamais le dernier.
       expect(calm.filter(([from]) => from > now()).length).toBeGreaterThanOrEqual(CALM_AHEAD - 1);
       if (JSON.stringify(calm) !== before) changes += 1;
       before = JSON.stringify(calm);
@@ -144,17 +144,17 @@ describe('sauvegarde et reprise (IL03)', () => {
 });
 
 describe('poids de l’annonce', () => {
-  it('au pire: une centaine d’octets dans l’état, deux cents par changement', () => {
+  it('au pire: 130 octets dans l’état, 230 par changement', () => {
     const place = sliceMessage(morning().world, 'place').place;
     const calm = (from: number): [number, number][] =>
       Array.from({ length: CALM_AHEAD }, (_, i) => [from + i * 300, from + i * 300 + 145]);
     const bare = byteLength(place);
     const now = { ...place, calm: calm(1_798_000_000) };
-    expect(byteLength(now) - bare).toBeLessThanOrEqual(110);
+    expect(byteLength(now) - bare).toBeLessThanOrEqual(130);
     const head = { target: 'essai-gare', rev: 99_999, baseRev: 99_998, tick: 9_999_999 };
     const { parts } = keyedParts(now, { ...place, calm: calm(1_798_000_300) }, head, 12_000);
     expect(parts).toHaveLength(1);
-    expect(byteLength(parts[0])).toBeLessThanOrEqual(220);
+    expect(byteLength(parts[0])).toBeLessThanOrEqual(230);
     expect(byteLength(parts[0])).toBeLessThan(BUDGET_BYTES.placePart / 50);
   });
 });

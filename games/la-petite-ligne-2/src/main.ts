@@ -248,7 +248,7 @@ const ui =
               music.stopListening();
             },
             current: () => music.listening(),
-            waits: () => music.tolling(),
+            waits: () => music.waits(),
           },
         },
         objectViewer,

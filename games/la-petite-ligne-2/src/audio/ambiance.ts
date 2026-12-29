@@ -19,6 +19,12 @@ function smooth(t: number): number {
   return t * t * (3 - 2 * t);
 }
 
+/** Ce lieu est-il un wagon qui roule, dans cette scène ? */
+export function rolling(table: AmbienceTable, place: string, scene: string | null): boolean {
+  const wagon = table.aboard[place];
+  return wagon !== undefined && (scene === null || !wagon.stopped.includes(scene));
+}
+
 /**
  * Gain cible (linéaire, avant le volume de la couche) de chaque couche. Jour et nuit se croisent
  * à puissance constante (le niveau total ne creuse pas au milieu du fondu).

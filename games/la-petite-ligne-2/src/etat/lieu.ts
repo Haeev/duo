@@ -109,7 +109,7 @@ const placeSlow = {
   calm: v.exactOptional(
     v.pipe(
       v.array(v.tuple([v.pipe(IntSchema, v.minValue(0)), v.pipe(IntSchema, v.minValue(0))])),
-      v.maxLength(4),
+      v.maxLength(5),
     ),
   ),
   /** Dossiers d'archives ouverts (`simulation/rapprochements/`), absent: aucun. */

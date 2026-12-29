@@ -83,6 +83,10 @@ export class ContextReader {
     if (run?.id !== this.scene) beatStarts.length = 0;
     this.scene = run?.id ?? null;
     if (run === null) return { scene: null };
+    // Une scène trouvée en route (sauvegarde, ou reprise après avoir cédé la place) a joué les temps
+    // d'avant: leurs coups de cloche sont passés, il n'y a rien à attendre.
+    if (beatStarts.length === 0)
+      while (beatStarts.length < run.beat) beatStarts.push(Number.NEGATIVE_INFINITY);
     while (beatStarts.length <= run.beat)
       beatStarts.push(this.opening ? Number.NEGATIVE_INFINITY : now);
     return { scene: run.id, beat: run.beat, beatAges: ages() };

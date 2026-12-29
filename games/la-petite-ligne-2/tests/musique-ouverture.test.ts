@@ -92,6 +92,21 @@ describe('début de partie', () => {
     director.dispose();
   });
 
+  it('une machine trop lente est seule sans thème, puis les deux jouent ensemble (IN05)', async () => {
+    vi.useFakeTimers();
+    const [fast, slow] = [opening(200), opening(openingWaitSeconds * 1000 + 400)];
+    await vi.advanceTimersByTimeAsync(openingWaitSeconds * 1000 + 1);
+    await Promise.all([fast.play(1), slow.play(1)]);
+    expect([fast, slow].map(({ audio }) => audio.starts.length)).toEqual([1, 0]);
+    await Promise.all([fast.play(8), slow.play(8)]);
+    expect([fast, slow].map(({ director }) => director.state().track)).toEqual([
+      'bourg-matin',
+      'bourg-matin',
+    ]);
+    fast.director.dispose();
+    slow.director.dispose();
+  });
+
   it('main.ts attend cette ouverture avant de lancer la boucle', () => {
     const main = readFileSync(new URL('../src/main.ts', import.meta.url), 'utf8');
     const wait = main.indexOf('await music.readyToOpen()');

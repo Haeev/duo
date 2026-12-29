@@ -13,6 +13,7 @@ import { SharedQuiet, type Calm } from '../../audio/musique/calme';
 import { ContextReader } from '../../audio/musique/contexte';
 import raw from '../../audio/musique/donnees/musique.json';
 import { playableMusicTable } from '../../audio/musique/lancement';
+import { isAboard, type MusicContext } from '../../audio/musique/choix';
 import type { MusicTable } from '../../audio/musique/schemas';
 import type { Content } from '../../donnees/charger';
 import type { ReadonlyWorld, WorldState } from '../../etat/monde';
@@ -21,7 +22,13 @@ import { sessionNowOf } from '../noyau/heure-session';
 import type { GameSystem } from '../noyau/systemes';
 
 /** Silences annoncés d'avance: au moins quinze minutes de pause, au rythme le plus serré. */
-export const CALM_AHEAD = 4;
+export const CALM_AHEAD = 5;
+
+/** Rejouée au retour d'une pause: au-delà d'une heure, ce qui précède ne change plus rien. */
+const REPLAY_SECONDS = 3600;
+
+const same = (a: Calm, b: Calm): boolean =>
+  a.length === b.length && a.every(([from, to], i) => from === b[i]?.[0] && to === b[i][1]);
 
 /** Suit le monde de l'hôte et tient l'annonce à jour. */
 export class HostCalm {
@@ -31,6 +38,7 @@ export class HostCalm {
   private holdUntil = 0;
   private slot = Number.NaN;
   private calm: Calm = [];
+  private last: { readonly context: MusicContext; readonly time: number } | null = null;
 
   constructor(
     private readonly table: MusicTable,
@@ -47,15 +55,38 @@ export class HostCalm {
     const slot = Math.floor(time / timing.tickSeconds);
     if (slot === this.slot) return this.calm;
     this.slot = slot;
+    this.replay(time);
     const now = this.reader.read(world, null, time);
-    if (now.place !== this.place) {
+    this.last = { context: now, time };
+    if (now.place !== this.place && !isAboard(now.phase)) {
       this.place = now.place;
       this.shared.arrive();
-      // Le thème d'arrivée joue d'abord: la musique garantie ne compte qu'après lui.
+      // Le thème d'arrivée joue d'abord: la musique garantie ne compte qu'après lui. L'annonce part
+      // tout de suite: une pause pendant le thème ne doit pas la trouver vide.
       this.holdUntil = now.place in arrivals ? time + timing.arrivalHoldSeconds : time;
+      return this.tell(this.shared.upcoming(now, this.holdUntil, CALM_AHEAD));
     }
-    const next = time < this.holdUntil ? [] : this.shared.upcoming(now, time, CALM_AHEAD);
-    this.calm = next.map(([from, to]) => [Math.round(from), Math.round(to)]);
+    return time < this.holdUntil
+      ? this.calm
+      : this.tell(this.shared.upcoming(now, time, CALM_AHEAD));
+  }
+
+  /**
+   * Une pause a arrêté les pas, pas la musique: les silences entendus depuis comptent, sinon la suite
+   * se croirait encore dans la plage de jeu d'avant et se tairait une seconde fois.
+   */
+  private replay(time: number): void {
+    const { tickSeconds } = this.table.timing;
+    if (this.last === null || time - this.last.time <= 2 * tickSeconds) return;
+    const { context } = this.last;
+    const from = Math.max(this.last.time + tickSeconds, this.holdUntil, time - REPLAY_SECONDS);
+    for (let t = from; t < time; t += tickSeconds) this.shared.upcoming(context, t, 0);
+  }
+
+  /** La même référence tant que rien ne change: la tranche « lieu » ne part pas pour rien. */
+  private tell(next: Calm): Calm {
+    const calm = next.map(([from, to]) => [Math.round(from), Math.round(to)] as const);
+    if (!same(this.calm, calm)) this.calm = calm;
     return this.calm;
   }
 }
@@ -63,9 +94,6 @@ export class HostCalm {
 /** La table telle que la joue la régie; ses fautes, c'est elle qui les dit au journal. */
 let table: MusicTable | null = null;
 const hosts = new WeakMap<WorldState, HostCalm>();
-
-const same = (a: Calm, b: Calm): boolean =>
-  a.length === b.length && a.every(([from, to], i) => from === b[i]?.[0] && to === b[i][1]);
 
 export const ambienceSystem: GameSystem = {
   id: 'ambiance',

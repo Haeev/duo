@@ -198,7 +198,7 @@ describe('coups de cloche des scènes', () => {
     play(world, 'la-sonnerie-de-5h12', 0);
     await wait(1);
     expect(director.listening()).toBeNull();
-    expect(director.tolling()).toBe(true);
+    expect(director.waits()).toBe(true);
     expect(audio.stops.length).toBeGreaterThan(stops);
     for (const { until } of audio.stops.slice(stops))
       expect(until).toBeLessThanOrEqual(audio.now());

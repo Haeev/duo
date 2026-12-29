@@ -30,6 +30,8 @@ interface Story {
   readonly minutes: number;
   /** Scène jouée de `from` à `to` (s depuis le départ de l'hôte): l'horloge du jeu s'arrête. */
   readonly scene?: { readonly id: string; readonly from: number; readonly to: number };
+  /** Pause de Duo de `from` à `to`: plus un pas chez l'hôte, la musique et la session continuent. */
+  readonly pause?: { readonly from: number; readonly to: number };
   readonly seconds: number;
 }
 
@@ -42,7 +44,12 @@ interface Lag {
 
 /** Remet dans `world` l'état de l'hôte `t` secondes après son départ (avant: figé). */
 function show(world: WorldState, story: Story, t: number): void {
-  const lived = Math.max(0, t);
+  const { pause } = story;
+  const real = Math.max(0, t);
+  const lived =
+    pause === undefined
+      ? real
+      : real - Math.max(0, Math.min(real, pause.to) - Math.min(real, pause.from));
   const { scene } = story;
   const frozen =
     scene === undefined ? 0 : Math.max(0, Math.min(lived, scene.to) - Math.min(lived, scene.from));
@@ -68,6 +75,12 @@ function announcements(story: Story, seed: number, start: number): readonly Calm
   const host = new HostCalm(table, content, seed);
   const line: Calm[] = [];
   for (let t = start; t < story.seconds; t += STEP) {
+    const { pause } = story;
+    const stopped = pause !== undefined && t - start >= pause.from && t - start < pause.to;
+    if (stopped) {
+      line.push(line.at(-1) ?? []);
+      continue;
+    }
     show(world, story, t - start);
     line.push(host.look(world, sessionAt(seed, t)));
   }
@@ -140,6 +153,9 @@ const SCENE: Story = {
   scene: { id: 'la-felee-sonne', from: 100, to: 130 },
   seconds: 1000,
 };
+const PAUSED: Story = { ...EVENING, pause: { from: 180, to: 480 }, seconds: 1400 };
+const PAUSED_EARLY: Story = { ...EVENING, pause: { from: 3, to: 420 }, seconds: 1200 };
+const PAUSED_SCENE: Story = { ...SCENE, pause: { from: 129, to: 330 }, seconds: 1200 };
 const together = (state: number): Lag => ({ start: [0, 0], state });
 
 describe('deux machines décalées se taisent ensemble, à un tic près', () => {
@@ -154,6 +170,9 @@ describe('deux machines décalées se taisent ensemble, à un tic près', () => 
     ['changement de rythme de 21 h vu un tic plus tard', EVENING, together(0.5)],
     ['l’invité charge 2 s de plus', EVENING, { start: [0, 2], state: 0.1 }],
     ['fête rouverte, l’hôte charge 15 s de plus', FEAST, { start: [15, 0], state: 0.1 }],
+    ['pause de cinq minutes en soirée', PAUSED, together(0.1)],
+    ['pause dès la troisième seconde', PAUSED_EARLY, together(0.1)],
+    ['pause à cheval sur la fin d’une scène', PAUSED_SCENE, together(0.5)],
     ['fête rouverte, l’invité charge 15 s de plus', FEAST, { start: [0, 15], state: 0.1 }],
   ])('%s', (_name, story, lag) => {
     for (const seed of SEEDS)

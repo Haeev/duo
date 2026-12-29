@@ -55,7 +55,7 @@ export interface EntryDetailModel {
   readonly firstBy: { readonly kind: 'player' | 'duo'; readonly index: 0 | 1 | null } | null;
   /**
    * Bouton d'écoute d'un air trouvé: `play` (Écouter), `stop` (cet air joue: Arrêter),
-   * `missing` (pas encore d'enregistrement) et `waiting` (des coups de cloche sonnent): bouton
+   * `missing` (pas encore d'enregistrement) et `waiting` (une cloche ou un instrument sonne): bouton
    * éteint, raison écrite; `none` (pas un air).
    */
   readonly listen: 'none' | 'play' | 'stop' | 'missing' | 'waiting';
@@ -72,7 +72,7 @@ export interface ListenPort {
   stop(): void;
   /** Air écouté, `null`: aucun. */
   current(): string | null;
-  /** Des coups de cloche sonnent à nu: aucun air ne se lance d'ici leur fin. Absent: jamais. */
+  /** Des coups de cloche ou un instrument joué à portée passent d'abord. Absent: jamais. */
   waits?(): boolean;
 }
 
