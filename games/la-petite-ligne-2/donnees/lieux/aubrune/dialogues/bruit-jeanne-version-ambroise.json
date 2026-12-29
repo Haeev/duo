@@ -48,7 +48,7 @@
               "key": "aubrune.bruit.version-honorine-dite"
             }
           ],
-          "next": "n2"
+          "next": "dit-2"
         }
       ],
       "otherwise": "n1"
@@ -77,7 +77,7 @@
       "speaker": "jeanne",
       "text": "Ambroise dit « avalé d'un trait » ? Et Honorine « recraché » ! Attends, je recolle les deux.",
       "emote": "joy",
-      "next": "dit"
+      "next": null
     },
     "tard": {
       "kind": "branch",
@@ -89,7 +89,7 @@
               "key": "aubrune.bruit.version-honorine-dite"
             }
           ],
-          "next": "n3"
+          "next": "dit-3"
         }
       ],
       "otherwise": "dit"
@@ -99,7 +99,31 @@
       "speaker": "jeanne",
       "text": "Oh, ta moitié me l'a dite pendant que j'écrivais ! Je recolle les deux.",
       "emote": "joy",
-      "next": "dit"
+      "next": null
+    },
+    "dit-2": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "remember",
+          "key": "aubrune.bruit.version-ambroise-dite",
+          "value": true,
+          "by": "duo"
+        }
+      ],
+      "next": "n2"
+    },
+    "dit-3": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "remember",
+          "key": "aubrune.bruit.version-ambroise-dite",
+          "value": true,
+          "by": "duo"
+        }
+      ],
+      "next": "n3"
     }
   }
 }
