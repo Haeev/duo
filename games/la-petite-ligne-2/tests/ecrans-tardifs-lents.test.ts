@@ -38,7 +38,7 @@ import {
   type Machine,
 } from './aides-ecrans-tardifs';
 import { plan } from '../outils/nouveau';
-import { matchOf } from '../src/simulation/quilles/index';
+import { laneToWorld, matchOf } from '../src/simulation/quilles/index';
 import { tillOf } from '../src/simulation/quilles/lecture';
 import { act, contentWith, contextOf, wait } from './aides-l3';
 
@@ -1030,6 +1030,108 @@ describe('écrans à la demande: lot perdu', () => {
       expect(intents(m, 'skittles_throw'), `${cas}: une vraie boule part`).toHaveLength(1);
       vi.unstubAllGlobals();
     }
+  });
+
+  /** Ctrl+N: le carnet de séance prend le clavier dans la même page. */
+  const carnet = (): Event =>
+    Object.defineProperty(new Event('focusin'), 'target', {
+      value: document.createElement('textarea'),
+    });
+
+  it('FA05, FA06: Espace levé dans le carnet de séance, la souris dose; le lancer perdu se dit', () => {
+    const { m, table, down } = alone();
+    m.emit(started([0, 1]));
+    m.frames(3);
+    down.add('act');
+    m.keys.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space' }));
+    m.frames(12);
+    expect(table.gauge(), 'il dose').not.toBeNull();
+    // Duo vide les actions, puis la note prend le clavier: la levée d'Espace n'arrive jamais.
+    down.clear();
+    m.keys.dispatchEvent(carnet());
+    m.frames(3);
+    expect(intents(m, 'skittles_throw')).toEqual([]);
+    expect(consigne(m)).toBe('Lancer annulé: dose de nouveau');
+    down.add('click');
+    m.keys.dispatchEvent(Object.assign(new Event('pointerdown'), { button: 0 }));
+    m.frames(6);
+    expect(table.gauge(), 'la souris dose').not.toBeNull();
+    down.clear();
+    m.keys.dispatchEvent(Object.assign(new Event('pointerup'), { button: 0 }));
+    m.frames(2);
+    expect(intents(m, 'skittles_throw')).toHaveLength(1);
+  });
+
+  /** Seul sur la planche, le pointeur sur une quille annonçable. */
+  function surUneQuille(): ReturnType<typeof alone> {
+    installDom();
+    const sim = newSim(gameContent());
+    const table = createSkittlesTable(sim.content, () => 0);
+    const down = new Set<string>();
+    const pointer = { x: 0, y: 0, left: false };
+    const m = machine(
+      sim,
+      0,
+      screenLot,
+      new Keys(),
+      {
+        table,
+        input: {
+          isDown: (action) => down.has(action),
+          keysOf: (action) => (action === 'act' ? ['Space'] : []),
+          pointer,
+        },
+      },
+      false,
+      (x, y) => ({ x: x * 100, y: y * 100 }),
+    );
+    m.frames(2);
+    m.emit(started([0, null]));
+    m.frames(3);
+    const game = table.game;
+    const pin = game?.pins.layout.find((p) => game.scoring.announceable.includes(p.id));
+    if (game === null || pin === undefined) throw new Error('aucune quille à annoncer');
+    const at = laneToWorld(game, pin.u, pin.v);
+    Object.assign(pointer, { x: at.x * 100, y: at.y * 100 });
+    return { m, table, down };
+  }
+
+  it('FA06: en solo, relâcher Espace pendant qu’on clique une quille lance la boule', () => {
+    const { m, table, down } = surUneQuille();
+    down.add('act');
+    m.keys.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space' }));
+    m.frames(12);
+    down.add('click');
+    m.keys.dispatchEvent(Object.assign(new Event('pointerdown'), { button: 0 }));
+    m.frames(2);
+    expect(table.announced(), 'le clic annonce').toBeGreaterThanOrEqual(0);
+    expect(table.gauge(), 'il dose toujours').not.toBeNull();
+    down.delete('act');
+    m.keys.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space' }));
+    m.frames(2);
+    expect(intents(m, 'skittles_throw')).toHaveLength(1);
+  });
+
+  it('EX02, EZ01: le clic annonce une quille et le dit, la reprend, et plus rien après la dernière boule', () => {
+    const { m, table, down } = surUneQuille();
+    const clic = (): void => {
+      down.add('click');
+      m.frames(1);
+      down.delete('click');
+      m.frames(1);
+    };
+    const annonces = (): Intent[] => intents(m, 'skittles_announce');
+    clic();
+    expect(annonces()).toHaveLength(1);
+    expect(consigne(m)).toMatch(/^Annoncée: quille /);
+    clic();
+    expect(annonces().at(-1)).toMatchObject({ pin: null });
+    expect(consigne(m)).toBe('Aucune annonce');
+    const balls = table.game?.balls ?? 0;
+    for (let ball = 0; ball < balls; ball++)
+      m.emit({ ...rolledBall(ball), player: 0 } as GameEvent);
+    clic();
+    expect(annonces()).toHaveLength(2);
   });
 
   it('EZ01: après la dernière boule, plus rien à annoncer', () => {
