@@ -317,8 +317,8 @@ export const TEXTS = {
       countShort: '{n} étapes\u00a0:',
       several: '{n} étapes franchies dans {suites}.',
       /** Jamais « relire »: ce joueur n'a pas entendu la conversation. */
-      toRead: 'À lire au carnet ({touche}).',
-      toReadIn: 'À lire au carnet ({touche})\u00a0: {suites}.',
+      toRead: 'À lire au carnet\u00a0({touche}).',
+      toReadIn: 'À lire au carnet\u00a0({touche})\u00a0: {suites}.',
       /** Un titre de suite dans ces lignes, et ce qui suit les premiers s'il y en a d'autres. */
       title: '«\u00a0{suite}\u00a0»',
       others: ' et d’autres',

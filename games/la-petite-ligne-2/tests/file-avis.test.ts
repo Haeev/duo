@@ -589,7 +589,7 @@ describe('file des avis', () => {
     remember(contextOf(h.sim), `entendu.${AUBRUNE}.firmin-reglement.j0`, 1, 0);
     h.lines.onEvent({ type: 'quest_step_done', quest, step, by: 0 });
     h.run(1000);
-    expect(h.raw()).toBe(`Étape franchie par Ada. ${fact} À lire au carnet (C).`);
+    expect(h.raw()).toBe(`Étape franchie par Ada. ${fact} À lire au carnet\u00a0(C).`);
   });
 
   it('deux étapes d’une même suite: deux lignes, chacune son fait', async () => {

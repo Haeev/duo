@@ -747,17 +747,27 @@ describe('ligne « Étape franchie »', () => {
     const sim = afterStory(content, []);
     const quest = 'le-train-de-5h12';
     const fact = plain(factOf(quest, 'nuit-pension'));
-    const event: StepDone = { ...doneBy(0, quest, 'nuit-pension'), both: true };
-    expect(plain(stepLine(sim.world, content, 1, event)?.text ?? '')).toBe(
-      `Étape franchie à deux. ${fact}`,
-    );
+    const event: StepDone = { ...doneBy(0, quest, 'nuit-pension'), shared: true };
+    // Les deux la lisent, le dernier à agir (`by`) aussi.
+    for (const me of [0, 1] as const)
+      expect(plain(stepLine(sim.world, content, me, event)?.text ?? '')).toBe(
+        `Étape franchie à deux. ${fact}`,
+      );
+    // Sans texte écrit non plus, l'avis ne nomme pas le dernier qui a parlé.
+    const bare = stepLine(sim.world, withoutDoneText(content), 1, {
+      ...doneBy(0, QUEST, STEP),
+      shared: true,
+    });
+    expect(plain(bare?.text ?? '')).toBe("Étape franchie à deux dans « La minute d'écart ».");
     // Chacun a entendu sa moitié: celle de l'autre reste à lire.
     remember(contextOf(sim), 'entendu.aubrune.honorine-confidence.j0', 1, 0);
-    const half = stepLine(sim.world, content, 1, { ...doneBy(0, QUEST, STEP), both: true });
+    const half = stepLine(sim.world, content, 1, { ...doneBy(0, QUEST, STEP), shared: true });
     expect(plain(half?.text ?? '')).toBe(
       `Étape franchie à deux. ${plain(factOf(QUEST, STEP))} À lire au carnet (C).`,
     );
     expect(half?.stories.map((s) => s.id)).toEqual(['honorine-confidence']);
+    const mine = stepLine(sim.world, content, 0, { ...doneBy(0, QUEST, STEP), shared: true });
+    expect(mine?.stories).toEqual([]);
   });
 
   it('image au noir: ni l’avis ni le délai de C ne s’écoulent (CV05)', async () => {

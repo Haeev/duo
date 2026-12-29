@@ -28,9 +28,9 @@ import { readingExtraMs, UI_TUNING } from './reglages';
 import { fill, TEXTS } from './textes';
 import { manifestKeys } from './touches';
 
-/** `both`: les gestes de l'étape viennent des deux joueurs; absent: l'événement ne le dit pas. */
+/** `shared`: les gestes de l'étape viennent des deux joueurs, `by` est le dernier; sinon absent. */
 export type StepDone = Extract<GameEvent, { type: 'quest_step_done' }> & {
-  readonly both?: boolean;
+  readonly shared?: true;
 };
 
 /** Touche du carnet au manifeste: repli quand l'appelant ne lit pas le clavier (tests). */
@@ -58,9 +58,10 @@ function line(text: string): { readonly text: string; readonly extraMs: number }
 }
 
 /**
- * La ligne pour ce joueur, `null`: il a franchi l'étape lui-même, ou chacun l'a vue passer (étape à
- * deux, scène, décision). Des objets remis ensemble, ou un geste fait à deux que rien d'autre
- * n'annonce: les deux lisent le même avis, et rien n'est à relire.
+ * La ligne pour ce joueur, `null`: il a franchi l'étape seul, ou chacun l'a vue passer (étape à deux,
+ * scène, décision). Des gestes venus des deux joueurs: les deux la lisent, le dernier à agir aussi.
+ * Des objets remis ensemble, ou un geste fait à deux que rien d'autre n'annonce: les deux lisent le
+ * même avis, et rien n'est à lire au carnet.
  */
 export function stepLine(
   world: ReadonlyWorld,
@@ -69,7 +70,7 @@ export function stepLine(
   event: StepDone,
   notebookKey: string = DECLARED_KEY,
 ): StepLine | null {
-  if (event.by === me) return null;
+  if (event.by === me && event.shared !== true) return null;
   const quest = findQuest(content, event.quest)?.line;
   const step = quest?.chapters.flatMap((c) => c.steps).find((s) => s.id === event.step);
   if (quest === undefined || step === undefined) return null;
@@ -81,11 +82,11 @@ export function stepLine(
   const missed = (shared ? [] : toldStories(world, content, event.quest)).filter(
     (s) => s.step === event.step && s.kind === 'talk' && missedBy(s, me) && !readBy(world, s, me),
   );
+  const together = shared || event.shared === true;
   const story = concludingStory(world, content, step, missed);
   const written = doneText(world, content, me, event.quest, event.step);
-  const spoke = shared ? null : spokeText(world, content, event, step, story);
+  const spoke = together ? null : spokeText(world, content, event, step, story);
   const fact = written ?? spoke;
-  const together = shared || event.both === true;
   // Son prénom, quand le fait écrit ne le dit pas; à deux ou sans personne, il n'y en a pas.
   const by =
     together || written === null || event.by === null ? null : world.players[event.by].name;
