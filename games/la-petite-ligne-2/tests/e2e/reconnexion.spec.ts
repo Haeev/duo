@@ -66,6 +66,7 @@ test('reconnexion de l’invité: coupure, retour, même état chez les deux', a
 
     // Pause de l'hôte: la sauvegarde est écrite; on lit l'état figé.
     await first.host.press('Escape', 200);
+    await first.host.game().getByRole('button', { name: /^Pause/ }).click();
     await expect(first.host.page.getByRole('button', { name: 'Quitter la partie' })).toBeVisible({
       timeout: 20_000,
     });

@@ -18,6 +18,7 @@ test('dormir à deux: réveil le lendemain à l’aube', async ({ browser }) => 
   await expect
     .poll(async () => (await host.aim(hi))?.verb ?? null, { timeout: 20_000 })
     .not.toBeNull();
+  await host.untilLit();
   await host.shot('1-bulle-lit');
   await host.press('Space');
   await host.page.waitForTimeout(2500);

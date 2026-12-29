@@ -185,6 +185,13 @@ export const UI_SCALE_FACTOR: Readonly<Record<UiScale, number>> = {
   xlarge: 1.15,
 };
 
+export interface SettingsLimits {
+  /** Le mouvement réduit est demandé par Duo ou par l'ordinateur: le carnet n'y peut rien. */
+  readonly motionImposed: boolean;
+  /** Duo garde ces réglages d'une partie à l'autre (faux: Duo d'avant le pont 1.3). */
+  readonly durable: boolean;
+}
+
 /**
  * Port des réglages: `graphics` et `setGraphics` sont ceux du rendu (`Renderer`); le reste
  * est tenu par l'interface (volume à brancher au SDK audio par `main.ts`).
@@ -194,6 +201,8 @@ export interface SettingsPort {
   setUi(next: UiSettings): void;
   graphics(): GraphicsOptions;
   setGraphics(options: GraphicsOptions): void;
+  /** Ce qui, hors du carnet, borne ces réglages; absent: rien. */
+  limits?(): SettingsLimits;
 }
 
 // ---------- Sources ----------

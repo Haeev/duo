@@ -19,6 +19,7 @@ import {
 import {
   BackupSchema,
   HeadFileSchema,
+  BROKEN_DATE,
   UNKNOWN_DATE,
   backupOf,
   headFromFile,
@@ -37,6 +38,7 @@ import {
 export const PLATFORM_MAX_SAVE_BYTES = 33_554_432;
 
 const GameIdSchema = v.pipe(v.string(), v.regex(/^[a-z][a-z0-9-]{1,31}$/));
+const OwnFormatSchema = v.object({ schema: v.pipe(v.number(), v.safeInteger(), v.minValue(1)) });
 const REVISION_FILE = /^([0-9a-f]{64})\.json$/;
 /** Révisions de Duo 0.4 et parties mises de côté sans place: gardées à part, jamais effacées. */
 const UNCITED_DIR = 'anciennes';
@@ -139,6 +141,8 @@ const CardSchema = v.object({
   dated: v.optional(v.boolean()),
   /** Dans la liste seulement: rien ne la dit plus récente, le salon ne la propose pas. */
   listed: v.optional(v.boolean()),
+  /** Écrite après la tête qu'elle suit, et datée d'avant: l'horloge a changé, sa date est fausse. */
+  clock: v.optional(v.boolean()),
   /** L'hôte a repris une sauvegarde écrite après elle, à la suite de la même tête. */
   settled: v.optional(v.boolean()),
 });
@@ -222,7 +226,7 @@ export class LocalSaves {
           (await this.orphaned(gameId)),
       };
     const head = headFromFile(read.value);
-    if (head.writtenAt === UNKNOWN_DATE) head.writtenAt = await this.fileDate(gameId, head.sha256);
+    if (head.writtenAt === BROKEN_DATE) head.writtenAt = await this.fileDate(gameId, head.sha256);
     // Tête de Duo 0.4, qui n'effaçait rien: une partie recouverte par erreur (C17) peut être sa
     // courante ou l'une de ses précédentes, qui sortiraient des places en quelques écritures.
     const legacy = read.value.backups === undefined;
@@ -277,6 +281,7 @@ export class LocalSaves {
           size,
           label: null,
           progress: null,
+          dataSchema: await this.formatOf(gameId, sha256, head.dataSchema),
           writtenAt: reliable ? mtime.toISOString() : null,
           dated: true,
           // Plus ancienne d'après son fichier: dans la liste seulement. L'horloge a pu reculer ce
@@ -319,6 +324,20 @@ export class LocalSaves {
   private async hadHead(gameId: string): Promise<boolean> {
     const names = await readdir(this.slotDir(gameId)).catch(() => [] as string[]);
     return names.some((name) => name.startsWith('head.json.abime-'));
+  }
+
+  /**
+   * Format d'une révision de Duo 0.4: celui qu'elle porte elle-même (`schema`), sinon celui de la
+   * tête. Donnée au jeu sous un format qui n'est pas le sien, elle serait dite abîmée.
+   */
+  private async formatOf(gameId: string, sha256: string, current: number): Promise<number> {
+    try {
+      const data: unknown = JSON.parse(await readFile(this.revisionFile(gameId, sha256), 'utf8'));
+      const read = v.safeParse(OwnFormatSchema, data);
+      return read.success && read.output.schema < current ? read.output.schema : current;
+    } catch {
+      return current;
+    }
   }
 
   /** Date du fichier d'une révision, quand sa tête en porte une fausse. */
@@ -611,7 +630,7 @@ export class LocalSaves {
       const newer = await this.newerThan(gameId, head);
       return {
         kind: 'ok',
-        summary: summaryOf(found.copy, head),
+        summary: summaryOf(found.copy),
         head,
         fallback: found.fallback,
         recovered: head.rescued === true,
@@ -633,7 +652,7 @@ export class LocalSaves {
       const found = await this.readable(gameId, head);
       if (found === null) return null;
       return {
-        summary: summaryOf(found.copy, head),
+        summary: summaryOf(found.copy),
         progress: found.copy.progress,
         gameVersion: found.copy.gameVersion,
         dataSchema: found.copy.dataSchema,
@@ -682,6 +701,7 @@ export class LocalSaves {
         ...backupOf(head, known?.reason ?? 'previous', head.revision),
         ...(known?.lost === true ? { lost: true } : {}),
         ...(current === null ? {} : { follows: current.sha256 }),
+        ...(current !== null && head.writtenAt < current.writtenAt ? { clock: true } : {}),
         order: await this.nextOrder(gameId),
       };
       await writeFileSafe(file, JSON.stringify(card), { backup: false }).catch((error: unknown) => {
@@ -815,7 +835,6 @@ export class LocalSaves {
     const dir = this.slotDir(gameId);
     const cited = new Set([head?.sha256, ...(head?.backups ?? []).map((copy) => copy.sha256)]);
     const found: { card: Card; place: 'archived' | 'found' }[] = [];
-    let waiting = false;
     for (const name of await readdir(path.join(dir, CARDS_DIR)).catch(() => [] as string[])) {
       const sha256 = REVISION_FILE.exec(name)?.[1];
       if (sha256 === undefined || cited.has(sha256)) continue;
@@ -828,10 +847,7 @@ export class LocalSaves {
       const card = parseCard(text);
       if (card?.sha256 !== sha256) continue;
       if (await exists(path.join(dir, name))) {
-        // Dossier recopié, dates perdues: sa ligne attend d'être rangée, à la première soirée.
-        // D'ici là, la fenêtre dit qu'il en reste d'autres.
-        if (card.listed === true && card.writtenAt === null) waiting = true;
-        else found.push({ card, place: card.listed === true ? 'archived' : 'found' });
+        found.push({ card, place: card.listed === true ? 'archived' : 'found' });
       } else if (await exists(path.join(dir, UNCITED_DIR, name)))
         found.push({ card, place: 'archived' });
     }
@@ -853,7 +869,7 @@ export class LocalSaves {
     return {
       shown: sorted.filter((item) => wanted.has(item)),
       all: sorted,
-      more: waiting || sorted.length > wanted.size || (await this.unnamed(gameId, cited)),
+      more: sorted.length > wanted.size || (await this.unnamed(gameId, cited)),
     };
   }
 
@@ -942,7 +958,8 @@ export class LocalSaves {
           dataSchema: copy.dataSchema,
           gameVersion: copy.gameVersion,
           size: data.byteLength,
-          writtenAt: copy.writtenAt ?? head?.writtenAt ?? UNKNOWN_DATE,
+          // Sans date, elle le reste: celle de la partie quittée ferait croire à la soirée d'hier.
+          writtenAt: copy.writtenAt ?? UNKNOWN_DATE,
           // Inconnus pour une copie de Duo 0.4, qui empilait aussi les parties d'un autre duo: ses
           // octets le diront avant qu'elle ne sorte d'ici (`membersOf`).
           members: copy.members,
@@ -958,7 +975,10 @@ export class LocalSaves {
           ...(head?.over === undefined ? {} : { over: head.over, unsure: head.unsure === true }),
         },
       );
-      await this.writeHead(gameId, restored, open);
+      // Rangée d'abord: redevenue une sauvegarde ordinaire, elle sortirait de la tête en quelques
+      // écritures, et ce que les joueurs ont choisi de reprendre ne s'effacerait plus sans eux.
+      const kept = { ...open, toArchive: [...new Set([...open.toArchive, sha256])] };
+      await this.writeHead(gameId, restored, kept);
       await this.settle(
         gameId,
         copy,
@@ -988,7 +1008,7 @@ export class LocalSaves {
           dataSchema: copy.dataSchema,
           gameVersion: copy.gameVersion,
           size: data.byteLength,
-          writtenAt: copy.writtenAt ?? head.writtenAt,
+          writtenAt: copy.writtenAt ?? UNKNOWN_DATE,
           members: copy.members ?? head.members,
         },
         // Abîmée ici, elle est peut-être saine en face: elle reste une autre branche, jamais absorbée.
@@ -1038,7 +1058,13 @@ export class LocalSaves {
       if (next === null) return current;
       if (current !== null && sameHead(current, next)) return current;
       if ((await this.loadRevision(gameId, next.sha256)) === null) return null;
-      await this.writeHead(gameId, next, open);
+      // La tête d'ici remplacée sans être citée: rangée, jamais effacée sur la parole de l'autre.
+      const cited = [next.sha256, ...next.backups.map((copy) => copy.sha256)];
+      const kept =
+        current === null || cited.includes(current.sha256)
+          ? open
+          : { ...open, toArchive: [...new Set([...open.toArchive, current.sha256])] };
+      await this.writeHead(gameId, next, kept);
       return next;
     });
   }
@@ -1064,10 +1090,10 @@ export class LocalSaves {
   }
 }
 
-function summaryOf(copy: SaveHead | SaveBackup, head: SaveHead): SaveSummary {
+function summaryOf(copy: SaveHead | SaveBackup): SaveSummary {
   return {
     label: copy.label ?? UNNAMED_SAVE,
-    writtenAt: Date.parse(copy.writtenAt ?? head.writtenAt),
+    writtenAt: Date.parse(copy.writtenAt ?? UNKNOWN_DATE),
   };
 }
 

@@ -827,6 +827,14 @@ input {
   margin: 0;
 }
 
+/* Se compare d'un écran à l'autre, à voix haute: grand, et chiffres de même largeur. */
+.rattachement-code {
+  font-size: 2.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+}
+
 /* Le focus y est amené sans clavier aussi (départ libre malgré un choix): il doit se voir. */
 .choix-sauvegarde:focus:not([data-amene]) {
   outline: none;
@@ -1191,6 +1199,20 @@ html[data-motion='reduced'] *::after {
 
 .ligne-actions .lien {
   align-self: center;
+}
+
+.fenetre .copies-liste ~ .lien,
+.rattachement-code ~ .lien {
+  align-self: flex-start;
+}
+
+.carte.ligne-actions {
+  flex-direction: row;
+  justify-content: space-between;
+}
+
+.carte.ligne-actions .icone {
+  vertical-align: middle;
 }
 
 .copies-liste {

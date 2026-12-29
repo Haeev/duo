@@ -336,7 +336,8 @@ type KeyTarget = Pick<Window, 'addEventListener' | 'removeEventListener'>;
  * Le clavier d'un écran qui écoute ses touches lui-même. La place dans la file des écouteurs est
  * prise dès le départ (l'ordre compte: l'écran lit une touche avant le reste de l'interface);
  * tant que l'écran manque, ses touches passent par `early`. `held`: l'écran vient de paraître et
- * cette touche ne doit pas encore l'atteindre.
+ * cette touche ne doit pas encore l'atteindre. La fenêtre quittée (`blur`) passe aussi: une touche
+ * tenue avant l'arrivée de l'écran est alors rejouée relâchée, sa levée ira ailleurs.
  */
 export function createKeyRelay(
   target: KeyTarget,
@@ -345,6 +346,8 @@ export function createKeyRelay(
 ): { readonly target: KeyTarget; dispose(): void } {
   const listeners = new Map<string, Set<(event: Event) => void>>();
   let arrived = false;
+  /** Touches enfoncées pendant l'attente. */
+  const down = new Set<string>();
   const give = (event: Event): void => {
     for (const listener of [...(listeners.get(event.type) ?? [])]) listener(event);
   };
@@ -354,13 +357,17 @@ export function createKeyRelay(
         event.preventDefault();
         event.stopImmediatePropagation();
       } else give(event);
-    } else if (event instanceof KeyboardEvent)
+    } else if (event instanceof KeyboardEvent) {
+      if (event.type === 'keydown') down.add(event.code);
+      else down.delete(event.code);
       early(event, () => {
         give(event);
       });
+    } else for (const code of [...down]) relay(new KeyboardEvent('keyup', { code }));
   };
   target.addEventListener('keydown', relay);
   target.addEventListener('keyup', relay);
+  target.addEventListener('blur', relay);
   return {
     target: {
       addEventListener(type: string, listener: unknown): void {
@@ -375,6 +382,7 @@ export function createKeyRelay(
     dispose() {
       target.removeEventListener('keydown', relay);
       target.removeEventListener('keyup', relay);
+      target.removeEventListener('blur', relay);
       listeners.clear();
     },
   };

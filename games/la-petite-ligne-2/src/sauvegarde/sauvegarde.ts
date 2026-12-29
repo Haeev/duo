@@ -65,8 +65,16 @@ export function snapshotOf(world: WorldState, content?: Content): SaveSnapshot {
     label: labelOf(summaryOf(world, content)),
     ...(progress === null ? {} : { progress }),
     dataSchema: DATA_SCHEMA,
-    data: world,
+    data: withoutPicture(world),
   };
+}
+
+/** L'état moins ce qui ne tient qu'à la séance: qui est au noir en ce moment (`voyage/noir.ts`). */
+function withoutPicture(world: WorldState): WorldState {
+  if (world.common.dark === undefined) return world;
+  const common = { ...world.common };
+  delete common.dark;
+  return { ...world, common };
 }
 
 /** Message à montrer aux joueurs à la reprise: `info` (reprise avec une remarque) ou `refused` (partie neuve). */

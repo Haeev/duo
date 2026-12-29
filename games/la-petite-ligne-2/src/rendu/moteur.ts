@@ -853,8 +853,10 @@ class Engine implements GameRenderer {
     this.trip.root.visible = true;
 
     // Horloge de la scène: elle avance à l'image et se recale doucement sur celle de l'état.
-    const wanted = tripSeconds({ world }) + alpha / SIM_HZ;
-    this.tripClock += dt;
+    // Suspendue tant qu'un joueur est au noir: le train attend, sans trembler.
+    const held = world.common.travel?.heldAt !== undefined;
+    const wanted = tripSeconds({ world }) + (held ? 0 : alpha / SIM_HZ);
+    if (!held) this.tripClock += dt;
     const gap = wanted - this.tripClock;
     if (Math.abs(gap) > 0.3) this.tripClock = wanted;
     else this.tripClock += gap * 0.1;
@@ -1570,11 +1572,15 @@ class Engine implements GameRenderer {
   }
 
   veiled(): boolean {
-    return this.cut.dark;
+    if (this.cut.dark) return true;
+    // Le lieu où l'on est n'est pas encore construit: l'image qui va le charger fige la machine
+    // plusieurs secondes, il faut l'avoir dit avant.
+    const place = this.options.view.world()?.common.place;
+    return place !== undefined && place !== (this.place?.description.id ?? null);
   }
 
   lit(): boolean {
-    return !this.cut.running;
+    return !this.cut.running && !this.veiled();
   }
 
   frame(dt: number, alpha = 0): void {
@@ -2104,7 +2110,7 @@ class Engine implements GameRenderer {
   }
 
   moveToWorld(right: number, up: number): { x: number; y: number } {
-    return screenToWorld(this.rig.yawAngle(), right, up);
+    return screenToWorld(this.rig.walkYaw(), right, up);
   }
 
   setCamera(yawDeg: number, width: number): void {

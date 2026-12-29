@@ -120,6 +120,8 @@ export interface Lamp {
   readonly shadow: boolean;
   /** Couleur ajoutée dans sa flaque, à la place de la teinte des lampes de l'ambiance. */
   readonly color?: Rgb;
+  /** Lampe d'un véhicule (rame, train): elle ne prend une place de lumière qu'après celles de la rue. */
+  readonly vehicle?: true;
   /** Force propre (1 par défaut). */
   readonly gain?: number;
   /**
@@ -420,6 +422,8 @@ export function applyAmbiance(
   windows: readonly WindowLight[],
   /** Lumière du dehors qui entre par les passages ouverts d'une pièce; `null`: aucune. */
   daylight: Rgb | null = null,
+  /** Part de chaque lampe dans le fondu des places de lumière (`LampSlots`); absente: 1. */
+  weights: readonly number[] = [],
 ): void {
   uniforms.uLit.value.set(...ambiance.lit);
   uniforms.uHalf.value.set(...ambiance.half);
@@ -440,7 +444,10 @@ export function applyAmbiance(
     const lamp = lamps[i];
     const tint = uniforms.uLampTint.value[i];
     const always = lamp?.always === true;
-    const power = lamp === undefined || (!lit && !always) ? 0 : lampPower(ambiance.lamps, lamp);
+    const power =
+      lamp === undefined || (!lit && !always)
+        ? 0
+        : lampPower(ambiance.lamps, lamp) * (weights[i] ?? 1);
     if (lamp === undefined || power <= 0) {
       slot.set(0, 0, 0, 0);
       tint?.set(0, 0, 0, 0);

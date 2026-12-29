@@ -98,6 +98,7 @@ const sent = document.getElementById('envoi');
 const queue: { player: PlayerIndex; intent: Intent }[] = [];
 
 const ui = createInterface({
+  storage: null,
   root,
   view: {
     content,

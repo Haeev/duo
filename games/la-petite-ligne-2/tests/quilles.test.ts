@@ -10,6 +10,7 @@ import type { PlayerIndex } from '../src/donnees/schemas/communs';
 import { aimOf } from '../src/simulation/briques/visee';
 import { matchOf, modelOf } from '../src/simulation/quilles/index';
 import {
+  pinPlace,
   closedReason,
   gameKey,
   recordOf,
@@ -299,6 +300,22 @@ describe('quilles: une partie (paragraphes 3, 5 et 11)', () => {
     expect(honor).toBe(true);
     expect(tillOf(sim.world, game)).toBe(0);
     expect(sim.content.places['essai-gare']?.games['quilles-essai'] !== undefined).toBe(true);
+  });
+
+  it('chaque quille a un nom à elle, vu du lanceur', () => {
+    const place = Object.values(gameContent().places).find((p) => Object.keys(p.games).length > 0);
+    const game = Object.values(place?.games ?? {})[0];
+    if (game === undefined) throw new Error('aucun jeu de café');
+    // Toutes les quilles, pas seulement les six qu'on annonce: un nom ne désigne qu'une place.
+    const noms = Object.fromEntries(
+      game.pins.layout.map((pin) => [pin.id, pinPlace(game, pin.id)]),
+    );
+    expect(noms).toEqual({
+      ...{ 1: 'tout devant', 2: 'devant à gauche', 3: 'devant à droite', 4: 'tout à gauche' },
+      ...{ 5: 'du milieu', 6: 'tout à droite', 7: 'derrière à gauche', 8: 'derrière à droite' },
+      ...{ 9: 'tout derrière' },
+    });
+    expect(new Set(Object.values(noms)).size).toBe(game.pins.layout.length);
   });
 
   it('pause pendant la jauge: Espace relâché, la jauge retombe, rien n’est lancé', () => {

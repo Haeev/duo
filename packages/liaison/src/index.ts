@@ -43,6 +43,7 @@ export { DEFAULT_CONFIG, createConfig } from './config.ts';
 export type { NetworkConfig } from './config.ts';
 export { createFileStore, createMemoryStore } from './store.ts';
 export type { LinkMemory, LinkStore, PairingRecord, RetainedAddress } from './store.ts';
+export type { PairingApi, PairingEnd, PairingView } from './pairing.ts';
 export { createNodeDriver } from './node-driver.ts';
 export { parseNetworkCommandLine } from './command-line.ts';
 export type { NetworkCommandLine } from './command-line.ts';

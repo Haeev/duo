@@ -3,18 +3,21 @@
  * de la plateforme (SDK) s'applique par-dessus; ceux-ci sont propres au jeu (onglet des réglages).
  */
 import * as v from 'valibot';
+import { keepValidFields, type FieldSchemas } from '../plateforme/champs-valides';
 import type { Category, Tuning } from './schemas';
 
 const Level = v.pipe(v.number(), v.minValue(0), v.maxValue(1));
-const SettingsSchema = v.strictObject({
+const FIELDS = {
   master: Level,
   effects: Level,
   interface: Level,
   babble: Level,
   ambience: Level,
   muted: v.boolean(),
-});
-export type AudioSettings = v.InferOutput<typeof SettingsSchema>;
+} satisfies FieldSchemas<Record<string, unknown>>;
+export type AudioSettings = {
+  readonly [K in keyof typeof FIELDS]: v.InferOutput<(typeof FIELDS)[K]>;
+};
 
 export function defaultSettings(tuning: Tuning): AudioSettings {
   return { ...tuning.defaults, muted: false };
@@ -24,7 +27,7 @@ export function categoryGain(settings: AudioSettings, category: Category): numbe
   return settings.muted ? 0 : settings.master * settings[category];
 }
 
-/** Lit les réglages enregistrés; une valeur absente ou abîmée redonne les réglages par défaut. */
+/** Lit les réglages enregistrés; un champ absent ou abîmé reprend son défaut, les autres restent. */
 export function loadSettings(
   tuning: Tuning,
   storage: Pick<Storage, 'getItem'> | null,
@@ -34,8 +37,7 @@ export function loadSettings(
   try {
     const text = storage.getItem(tuning.storageKey);
     if (text === null) return fallback;
-    const result = v.safeParse(SettingsSchema, JSON.parse(text) as unknown);
-    return result.success ? result.output : fallback;
+    return keepValidFields<AudioSettings>(FIELDS, JSON.parse(text) as unknown, fallback);
   } catch {
     return fallback;
   }

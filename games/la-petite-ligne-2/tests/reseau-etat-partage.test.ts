@@ -300,6 +300,7 @@ function fillEverything(sim: Sim): void {
     boarded: [true, false],
     loaded: [false, false],
     since: null,
+    heldAt: 4,
     skip: [false, true],
     arrival: { kind: 'hours', hours: 2 },
   };

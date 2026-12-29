@@ -28,6 +28,7 @@ import type {
   SessionView,
 } from './session.ts';
 import { EMPTY_MEMORY, createMemoryStore } from './store.ts';
+import type { PairingApi } from './pairing.ts';
 import type { LinkMemory, LinkStore } from './store.ts';
 import type { DatagramSocket, NetworkDriver, StreamServer } from './transport.ts';
 
@@ -182,6 +183,8 @@ export interface Liaison {
   setActive(active: boolean): void;
   updateProfile(profile: LiaisonProfile): void;
   updateGames(games: readonly InstalledGame[]): void;
+  /** Rattachement à confirmer par les deux joueurs; hors de là, `view()` vaut `null`. */
+  readonly pairing: PairingApi;
   readonly lobby: LobbyApi;
   readonly match: MatchApi;
 }
@@ -528,6 +531,19 @@ export function createLiaison(options: LiaisonOptions): Liaison {
     updateGames: (next) => {
       games = next;
       links.link?.sendReliable('games.update', { games: next });
+    },
+    pairing: {
+      view: () => links.pairing,
+      subscribe: (listener) =>
+        links.events.on('pairing', ({ view, end }) => {
+          listener(view, end);
+        }),
+      accept: (code) => {
+        links.acceptPairing(code);
+      },
+      refuse: () => {
+        links.refusePairing();
+      },
     },
     lobby: {
       open: (game) => session.open(game),

@@ -36,6 +36,7 @@ import type {
   SaveSummary,
   Toast,
   ToastKind,
+  PairingRequestView,
 } from '../shared/state';
 import type { GameStorageFiles } from './data/game-storage';
 import { TIMINGS, type Timings } from './config/delais';
@@ -87,6 +88,7 @@ import type {
   Liaison,
   PeerInfo,
   SessionsView,
+  PairingRequest,
 } from './liaison/liaison';
 import {
   EMPTY_SESSION,
@@ -122,7 +124,9 @@ function doubtOf(
   currentAt: number | null,
 ): Pick<FoundNote, 'doubt'> {
   if (dated === true) return { doubt: 'date' };
-  return foundAt !== null && currentAt !== null && foundAt < currentAt ? { doubt: 'clock' } : {};
+  // Zéro: date inconnue, qui ne contredit rien.
+  const known = (foundAt ?? 0) > 0 && (currentAt ?? 0) > 0;
+  return known && (foundAt ?? 0) < (currentAt ?? 0) ? { doubt: 'clock' } : {};
 }
 
 /** Une date de fichier ne cache pas une vraie suite. Sinon, `first` l'emporte. */
@@ -381,6 +385,9 @@ export class Platform {
   private window: AppWindow | null = null;
   private gameHost: GameHost | null = null;
   private publishQueued = false;
+  private pairing: PairingRequest | null = null;
+  /** Ordinateurs que le joueur a remis à plus tard: l'accueil les rappelle, sans rouvrir la fenêtre. */
+  private readonly postponed = new Set<string>();
   private lastIdle = true;
   private updates: UpdatesSnapshot = { check: { kind: 'never' }, games: new Map() };
   private appUpdate: AppUpdateView | null = null;
@@ -502,6 +509,9 @@ export class Platform {
       },
       peerAheadMs: () => deps.liaison.peerClockAheadMs(),
       journal: deps.journal,
+    });
+    deps.liaison.pairing?.subscribe((request, end) => {
+      this.onPairing(request, end);
     });
     deps.liaison.subscribe((event) => {
       this.onLiaison(event);
@@ -856,6 +866,7 @@ export class Platform {
       end: this.end,
       notice: this.noticeView(),
       toasts: this.toasts,
+      pairing: this.pairingView(),
       quitConfirm: this.quitConfirm,
       closing: this.quitting,
       closingTrouble: this.quitting ? this.closingTrouble() : null,
@@ -1001,6 +1012,18 @@ export class Platform {
       case 'end:dismiss':
         this.end = null;
         this.readFate(this.endMatchId);
+        return { ok: true };
+      case 'pairing:accept':
+        liaison.pairing?.accept((arg as IntentArgs['pairing:accept']).code);
+        return { ok: true };
+      case 'pairing:refuse':
+        liaison.pairing?.refuse();
+        return { ok: true };
+      case 'pairing:later':
+        if (this.pairing !== null) this.postponed.add(this.pairing.machineId);
+        return { ok: true };
+      case 'pairing:open':
+        if (this.pairing !== null) this.postponed.delete(this.pairing.machineId);
         return { ok: true };
       case 'notice:dismiss': {
         const about =
@@ -1198,6 +1221,8 @@ export class Platform {
           this.deps.onIdleChange(idle);
         }
         this.window?.publish(this.snapshot());
+        const { salon } = this.sessions.own;
+        if (salon !== null) this.sync.saySlot(salon.game.id);
         this.applyLayer();
       } catch (error) {
         this.deps.journal.write('error', 'platform', 'publish-failed', {
@@ -1453,8 +1478,12 @@ export class Platform {
         : found.members.includes(peer)) &&
       this.ofPeer(slot.head);
     const theirs = this.sync.slotThere(gameId).found?.sha;
+    const game = this.games.get(gameId);
+    const choosing =
+      game !== undefined && this.inSalon(gameId) && mustChoose(this.noteFor(game, 'host'));
     return {
       stuck: this.isStalled(gameId),
+      ...(choosing ? { choosing } : {}),
       left: theirs !== undefined && this.keptOver(gameId, theirs) ? theirs : null,
       found:
         found === null || !ours
@@ -1663,6 +1692,7 @@ export class Platform {
                   held: copy.held,
                   progress: copy.progress,
                   ahead: copy.ahead,
+                  ...(copy.clock === true ? { clock: true as const } : {}),
                   elsewhere:
                     this.peer !== null &&
                     copy.members !== null &&
@@ -1799,6 +1829,7 @@ export class Platform {
       saveNote: note,
       saveProgress: this.progressOf(gameId, salon.game.save),
       saveSyncing: hasSaves && this.sync.isBusy(gameId),
+      hostChooses: self === 'guest' && this.sync.slotThere(gameId).choosing === true,
       peerCopy: copy === 'unknown' ? null : copy,
       selfReady: salon.ready[self],
       peerReady: salon.ready[other],
@@ -2036,6 +2067,24 @@ export class Platform {
   }
 
   // Liaison ------------------------------------------------------------------
+
+  private onPairing(request: PairingRequest | null, end: 'done' | 'refused' | 'gone' | null): void {
+    const before = this.pairing;
+    this.pairing = request;
+    if (end === 'done') this.toast('paired');
+    else if (end === 'refused' && before !== null) {
+      // Redemandé plus tard: à l'accueil, sans que la fenêtre surgisse de nouveau.
+      this.postponed.add(before.machineId);
+      this.toast('pairing-refused');
+    }
+    this.publish();
+  }
+
+  private pairingView(): PairingRequestView | null {
+    if (this.pairing === null) return null;
+    const { machineId, ...view } = this.pairing;
+    return { ...view, open: !this.postponed.has(machineId) };
+  }
 
   private onLiaison(event: LiaisonEvent): void {
     switch (event.type) {
@@ -3689,7 +3738,11 @@ export class Platform {
   /** `save`: partie proposée maintenant; `null`: partie neuve. */
   private toast(kind: ToastKind, save?: string | null): void {
     const name = this.peerName();
-    if (name === '' && !['save-changed', 'save-unchanged', 'saved-late'].includes(kind)) return;
+    if (
+      name === '' &&
+      !['save-changed', 'save-unchanged', 'saved-late', 'paired', 'pairing-refused'].includes(kind)
+    )
+      return;
     this.toastId += 1;
     const id = this.toastId;
     const toast: Toast = { id, kind, name, ...(save === undefined ? {} : { save }) };

@@ -58,6 +58,7 @@ import {
 } from './matiere';
 import type { PaintedSign } from '../lieu/terrain-rendu';
 import { ATLAS_UNIFORM, createFacadeAtlas, litWindows } from '../lieu/atlas-facades';
+import { LampSlots } from './places-de-lampes';
 import type { RenderSnapshot } from './mesure';
 import { InkMeter } from './panneau-mesure';
 import { createMotes, type Motes } from './particules';
@@ -289,7 +290,10 @@ export class InkKit {
   private readonly dirA = new Vector3();
   private readonly dirB = new Vector3();
   private readonly clear = new Color();
-  private readonly lamps: Lamp[] = [];
+  private readonly lampSlots = new LampSlots(MAX_LAMPS, {
+    fadeSeconds: INK_SETTINGS.lampSwapSeconds,
+    reach: INK_SETTINGS.lights.reach,
+  });
   private readonly windows: WindowLight[] = [];
   private readonly stages = new StageSort();
   /** Réutilisé à chaque image (la direction du soleil est celle de l'uniforme). */
@@ -477,7 +481,7 @@ export class InkKit {
   }
 
   /** Aplat sans lumière (liseré), poussé le long des normales, et reculé derrière son objet. */
-  flatMaterial(color: string, push: number, side: Material['side'], behind = 0): ShaderMaterial {
+  flatMaterial(color: string, push: number, side?: Material['side'], behind = 0): ShaderMaterial {
     return createFlatMaterial(color, push, side, this.uniforms, behind);
   }
 
@@ -676,15 +680,9 @@ export class InkKit {
       lamp.glass.set(2, power, power, lamp.burnsByDay === true ? 1 : power);
     }
     this.lampAmount = amount;
-    nearest(
-      lights.lamps,
-      frame.focusX,
-      frame.focusZ,
-      MAX_LAMPS,
-      s.lights.reach,
-      this.lamps,
-      this.lampLit,
-    );
+    // Au noir (on change de pièce ou de lieu) ou dans une image imposée, rien à fondre.
+    const snap = frame.steady === true || frame.exposure <= 0;
+    this.lampSlots.update(lights.lamps, frame.focusX, frame.focusZ, frame.dt, snap, this.lampLit);
     nearest(
       lights.windows,
       frame.focusX,
@@ -703,7 +701,14 @@ export class InkKit {
             ambiance,
           )
         : null;
-    applyAmbiance(u, ambiance, this.lamps, this.windows, daylight);
+    applyAmbiance(
+      u,
+      ambiance,
+      this.lampSlots.lamps,
+      this.windows,
+      daylight,
+      this.lampSlots.weights,
+    );
     if (
       this.look === null ||
       frame.sheet !== this.lookSheet ||
@@ -848,12 +853,9 @@ export class InkKit {
       meter.skip(0);
     }
     // Ombre locale: la plus proche des lampes retenues qui peut en porter une, lampes allumées.
-    let caster = -1;
-    if (ambiance.lamps > 0)
-      for (let i = 0; i < this.lamps.length && caster < 0; i += 1)
-        if (this.lamps[i]?.shadow === true) caster = i;
+    const caster = ambiance.lamps > 0 ? this.lampSlots.caster() : -1;
     if (caster >= 0) meter.begin(1);
-    this.lamp.update(renderer, scene, this.depth, u, this.lamps[caster] ?? null, caster);
+    this.lamp.update(renderer, scene, this.depth, u, this.lampSlots.lamps[caster] ?? null, caster);
     if (caster >= 0) meter.end(1, this.lamp.size * this.lamp.size);
     else meter.skip(1);
 
