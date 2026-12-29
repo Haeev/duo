@@ -6,7 +6,8 @@
  * Paramètres d'URL: `decors` (liste à virgules, tous par défaut), `minute` (heure du jeu, 735 par
  * défaut), `duree` (s, 21), `bord` (`11`, `10`, `01`, `00`: joueurs à bord), `modeles=0` (rame
  * provisoire), `temps` (`clear`, `rain`, `snow`...), `monde` (`night`, `calm`, `rush`), `lettre`
- * (girouette, `A` par défaut), `bande=1` (montre la bande de l'interface), `joue=0` (temps arrêté: la page n'avance
+ * (girouette, `A` par défaut), `de` et `vers` (les deux arrêts, `Nom:décor`), `croise=1` (une rame
+ * en face sur l'ouvrage), `bande=1` (montre la bande de l'interface), `joue=0` (temps arrêté: la page n'avance
  * que par `demoTramway.show`).
  */
 import '../tramway/emprunts';
@@ -24,7 +25,13 @@ import { RENDER_SETTINGS } from '../reglages';
 import { type Load, seatsOf } from '../tramway/equipage';
 import { RIDE_SETTINGS } from '../tramway/voyage-reglages';
 import type { WorldState } from '../../etat/monde';
-import { type RideMoment, RideScene, SCENERY, type Scenery } from '../tramway/voyage-scene';
+import {
+  type RideMoment,
+  RideScene,
+  SCENERY,
+  type Scenery,
+  type StopLook,
+} from '../tramway/voyage-scene';
 
 export interface RideDemoStats {
   calls: number;
@@ -68,6 +75,11 @@ const scenery: readonly Scenery[] = SCENERY.filter((name) => wanted.includes(nam
   (a, b) => wanted.indexOf(a) - wanted.indexOf(b),
 );
 const aboard = params.get('bord') ?? '11';
+/** Un arrêt donné par l'URL: `Nom:décor`. */
+function stopParam(name: string, stop: string, look: Scenery): StopLook {
+  const [title = stop, asked] = (params.get(name) ?? '').split(':').filter((part) => part !== '');
+  return { name: title, scenery: SCENERY.find((one) => one === asked) ?? look };
+}
 
 const content = loadContent(DATA_FILES);
 const world = createWorld(content, 7, [
@@ -124,6 +136,8 @@ const moment: RideMoment = {
   stopName: 'Essai',
   seed: 42,
   aboard: [aboard.startsWith('1'), aboard.endsWith('1')],
+  ends: [stopParam('de', 'Gare', 'tour'), stopParam('vers', 'Port', 'quai')],
+  crosses: params.get('croise') === '1',
   cast: { key: load, driver, cars: seatsOf('essai', 1, CONSIST.length, load) },
 };
 let minutes = numberParam('minute', 735);

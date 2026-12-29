@@ -29,7 +29,8 @@ import {
 } from './horaires';
 import { stopOpen } from './liaisons';
 import { minutesUntil } from '../rue/lecture';
-import { rideOf } from './places';
+import { recall } from '../regles/memoire';
+import { rideOf, sameRide } from './places';
 import { rameOfTrip } from './rames';
 import { TRAMWAY } from './reglages';
 
@@ -146,6 +147,8 @@ export interface BoardLine {
   /** Prix d'un trajet (centimes), et s'il se paie d'un objet acheté d'avance. */
   readonly cents: number;
   readonly ticket: boolean;
+  /** Le tour n'est qu'une promenade: ses minutes; `null`: il mène ailleurs. */
+  readonly tour: number | null;
   /** Les arrêts qui suivent où l'on descend, quand ce n'est pas tous; `null`: partout. */
   readonly only: readonly string[] | null;
 }
@@ -189,6 +192,7 @@ export function boardOf(look: Look, stopId: string, count = 3): BoardLine[] {
         closed: lineOpen(look, line) ? null : line.closed,
         cents: line.fare.cents,
         ticket: line.fare.ticket !== null,
+        tour: promenade(network, service, rank)?.minutes ?? null,
         only: landingsOnly(network, service, rank),
       });
     }
@@ -200,11 +204,15 @@ export interface NextTram {
   readonly stop: TramStopDef;
   readonly x: number;
   readonly y: number;
-  /** `tomorrow`: le service du jour est fini, c'est la première rame du lendemain. */
+  /**
+   * `tomorrow`: le service du jour est fini, c'est la première rame du lendemain. `asleep`: il n'a
+   * pas encore repris (la nuit, après minuit).
+   */
   readonly lines: readonly {
     readonly name: string;
     readonly at: number;
     readonly tomorrow?: true;
+    readonly asleep?: true;
   }[];
 }
 
@@ -226,8 +234,11 @@ export function nextTram(look: Look, player: PlayerIndex): NextTram | null {
   const lines = Object.values(network.lines).flatMap((line) => {
     if (!lineOpen(look, line)) return [];
     const next = nextPassageAt(line, stop.id, look.world.minutes);
-    if (next !== null) return [{ name: line.name, at: next.at }];
     const [first] = passagesAt(line, stop.id);
+    if (next !== null) {
+      const night = next === first && next.at - look.world.minutes > TRAMWAY.longestWait;
+      return [{ name: line.name, at: next.at, ...(night ? { asleep: true as const } : {}) }];
+    }
     return first === undefined ? [] : [{ name: line.name, at: first.at, tomorrow: true as const }];
   });
   return { stop, x: best.x, y: best.y, lines };
@@ -249,6 +260,89 @@ export function shelterPassage(look: Look, object: string): number | null {
     return line === undefined ? null : nextBoarding(line, stop.id, look.world.minutes);
   }
   return null;
+}
+
+/** Une rame où l'on monte est-elle à quai devant cet abri ? On n'y attend pas la suivante. */
+export function shelterRame(look: Look, object: string): boolean {
+  const network = networkOf(look);
+  const place = look.content.places[look.world.common.place];
+  if (network === null || place === undefined) return false;
+  for (const stop of Object.values(network.stops)) {
+    const shelter = stop.platform?.shelter;
+    if (shelter?.object !== object) continue;
+    // L'autre voyage: c'est son retour qu'on attend, pas cette rame.
+    if (([0, 1] as const).some((p) => landingOf(look, p) !== null)) return false;
+    const line = network.lines[shelter.line];
+    if (line === undefined || !lineOpen(look, line)) return false;
+    return ramesNow(look, place).some(
+      (rame) =>
+        rame.line === line.id &&
+        rame.stop === stop.id &&
+        rame.phase === 'stopped' &&
+        rame.visit.leaving !== null &&
+        rame.visit.depart - look.world.minutes > TRAMWAY.doors.closeBefore,
+    );
+  }
+  return false;
+}
+
+/** Les deux joueurs sont dans la même rame: même course, ou l'un au terminus et l'autre qui en repart. */
+export function sameRame(look: Look): boolean {
+  const state = look.world.places[look.world.common.place];
+  if (sameRide(state)) return true;
+  const place = look.content.places[look.world.common.place];
+  const [a, b] = [rideOf(state, 0), rideOf(state, 1)];
+  if (place === undefined || a === null || b === null) return false;
+  const rames = ramesNow(look, place);
+  const mine = rameOfTrip(rames, a);
+  return mine !== null && mine === rameOfTrip(rames, b);
+}
+
+/** Un tour qui ramène à son départ, faute d'autre arrêt ouvert: une promenade, et ses minutes. */
+export function promenade(
+  network: TramNetwork | null,
+  service: TramServiceDef,
+  rank: number,
+): { readonly minutes: number; readonly stop: TramStopDef } | null {
+  const ahead = service.calls.slice(rank + 1);
+  const open = ahead.filter((call) => stopOpen(network?.stops[call.stop]));
+  const home = service.calls[rank]?.stop;
+  const [only] = open;
+  const stop = network?.stops[home ?? ''];
+  if (only === undefined || open.length > 1 || only.stop !== home || stop === undefined)
+    return null;
+  return {
+    minutes: callTime(service, 0, service.calls.indexOf(only)) - callTime(service, 0, rank),
+    stop,
+  };
+}
+
+/** Un détail vu par la vitre: l'arrêt vers lequel on roulait, et ce qu'on a noté (`null`: pas vu). */
+export interface SightView {
+  readonly stop: TramStopDef;
+  readonly text: string | null;
+}
+
+export function sightKey(stop: string): string {
+  return `${TRAMWAY.memory.sights}.${stop}`;
+}
+
+/** Les détails des lignes ouvertes, dans l'ordre du trajet: les notés, et ceux qui restent à voir. */
+export function sightsOf(look: Look): SightView[] {
+  const network = networkOf(look);
+  if (network === null) return [];
+  const out = new Map<string, SightView>();
+  for (const line of Object.values(network.lines)) {
+    if (!lineOpen(look, line)) continue;
+    for (const call of line.services.flatMap((s) => s.calls)) {
+      const stop = network.stops[call.stop];
+      const text = call.leg?.sight;
+      if (stop === undefined || text === undefined || out.has(stop.id)) continue;
+      const seen = recall(look.world, sightKey(stop.id)) !== null;
+      out.set(stop.id, { stop, text: seen ? text : null });
+    }
+  }
+  return [...out.values()];
 }
 
 /** Premier départ du matin à cet abri quand plus rien n'y passe avant longtemps; sinon `null`. */

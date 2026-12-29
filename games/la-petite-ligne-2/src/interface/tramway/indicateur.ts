@@ -6,7 +6,8 @@
 import type { Content } from '../../donnees/charger';
 import type { PlayerIndex } from '../../donnees/schemas/communs';
 import type { ReadonlyWorld } from '../../etat/monde';
-import { boardOf, meetingsOf } from '../../simulation/tramway/lecture';
+import type { Look } from '../../simulation/briques/types';
+import { boardOf, meetingsOf, sightsOf } from '../../simulation/tramway/lecture';
 import type { TabPages } from '../carnet/onglet';
 import { el } from '../dom';
 import { fill } from '../textes';
@@ -21,6 +22,26 @@ export interface Indicator {
   signature(world: ReadonlyWorld, local: PlayerIndex): string;
   /** Passe à l'arrêt voisin. */
   move(world: ReadonlyWorld, by: 1 | -1): void;
+}
+
+/** Les détails vus par la vitre, dans l'ordre du trajet; ceux qui restent à voir disent où regarder. */
+function sightPage(look: Look): HTMLElement[] {
+  const sights = sightsOf(look);
+  if (sights.length === 0) return [];
+  const seen = sights.filter((sight) => sight.text !== null).length;
+  return [
+    el('h2', {}, [
+      T.sights,
+      ' ',
+      el('small', { text: fill(T.sightsCount, { vus: seen, n: sights.length }) }),
+    ]),
+    ...sights.map(({ stop, text }) =>
+      el('p', {
+        class: text === null ? 'lpl-tram-sight lpl-tram-sight--todo' : 'lpl-tram-sight',
+        text: bound(text ?? fill(T.toSee, { arret: stop.name })),
+      }),
+    ),
+  ];
 }
 
 export function createIndicator(content: Content, invalidate: () => void): Indicator {
@@ -86,6 +107,7 @@ export function createIndicator(content: Content, invalidate: () => void): Indic
                   el('p', { class: 'lpl-tram-tell', text: bound(fill(T.half, { nom: other })) }),
                 ]),
               )),
+          ...sightPage(look),
         ],
         full: false,
       };
@@ -95,6 +117,7 @@ export function createIndicator(content: Content, invalidate: () => void): Indic
         at,
         Math.floor(world.minutes),
         meetingsOf({ content, world }, local).map((m) => [m.id, m.inDays, m.late]),
+        sightsOf({ content, world }).map((s) => s.text !== null),
       ]);
     },
     move(world, by) {

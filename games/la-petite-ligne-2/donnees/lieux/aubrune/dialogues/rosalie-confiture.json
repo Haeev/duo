@@ -84,8 +84,8 @@
           "count": 1
         }
       ],
-      "next": "merci",
-      "otherwise": "refus"
+      "next": "v-merci",
+      "otherwise": "v-refus"
     },
     "merci": {
       "kind": "line",
@@ -98,6 +98,51 @@
       "kind": "line",
       "speaker": "rosalie",
       "text": "Pas les sous, ou pas la place dans tes poches. Le pot t'attend: Georgette le garde au frais.",
+      "next": null
+    },
+    "v-merci": {
+      "kind": "branch",
+      "cases": [
+        {
+          "when": [
+            {
+              "type": "remembered",
+              "key": "aubrune.train.en-gare",
+              "equals": true
+            }
+          ],
+          "next": "merci"
+        }
+      ],
+      "otherwise": "merci-soir"
+    },
+    "v-refus": {
+      "kind": "branch",
+      "cases": [
+        {
+          "when": [
+            {
+              "type": "remembered",
+              "key": "aubrune.train.en-gare",
+              "equals": true
+            }
+          ],
+          "next": "refus"
+        }
+      ],
+      "otherwise": "refus-soir"
+    },
+    "merci-soir": {
+      "kind": "line",
+      "speaker": "rosalie",
+      "text": "Tiens. J'en ai sorti quelques-uns du fourgon avant qu'il reparte. On ne laisse pas la confiture voyager seule.",
+      "emote": "joy",
+      "next": null
+    },
+    "refus-soir": {
+      "kind": "line",
+      "speaker": "rosalie",
+      "text": "Pas les sous, ou pas la place dans tes poches. Le pot t'attend: je le garde dans ma musette.",
       "next": null
     }
   }

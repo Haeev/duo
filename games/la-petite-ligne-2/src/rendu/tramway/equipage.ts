@@ -6,7 +6,7 @@
  */
 import type { Content } from '../../donnees/charger';
 import type { TramLineDef, TramServiceDef } from '../../donnees/schemas/tramway';
-import { callTime } from '../../simulation/tramway/horaires';
+import { callTime, rameRank } from '../../simulation/tramway/horaires';
 import { crewOf } from '../../simulation/tramway/lecture';
 import { RIDE_SETTINGS } from './voyage-reglages';
 import { legSeed, seeded } from './voyage-sequence';
@@ -70,13 +70,15 @@ export function driverOf(
 ): Wear {
   const { uniforms } = RIDE_SETTINGS.riders;
   const crew = crewOf(line, call);
-  const uniform =
-    uniforms[
-      Math.max(
-        0,
-        line.crew.findIndex((c) => c === crew),
-      ) % uniforms.length
-    ];
+  // Une personne par rame: l'uniforme est le même, pas celui ou celle qui le porte.
+  const rank =
+    Math.max(
+      0,
+      line.crew.findIndex((c) => c === crew),
+    ) *
+      2 +
+    rameRank(line, call);
+  const uniform = uniforms[rank % uniforms.length];
   if (uniform === undefined) throw new Error('uniforme absent');
   const look = content.places[placeId]?.villagers.find((v) => v.id === crew?.villager)?.look;
   if (look === undefined || look === null) return uniform;

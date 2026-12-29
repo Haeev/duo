@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { loadMusicTable } from '../src/audio/musique/table';
 import type { WorldState } from '../src/etat/monde';
-import { calendarOf } from '../src/simulation/monde/calendrier';
+import { calendarOf, eventDayKey } from '../src/simulation/monde/calendrier';
 import { gameContent, newSim } from './aides';
 import { machine } from './aides-regie';
 
@@ -49,6 +49,29 @@ describe('musique des fêtes', () => {
     const { director, wait } = machine(content, world);
     await director.ready();
     await wait(hold);
+    world.minutes = 22 * 60 + 1;
+    await wait(1);
+    expect(director.state().rule).toBe('bourg-nuit');
+    director.dispose();
+  });
+
+  it('garde la valse de la première veillée toute la soirée, la scène une fois vécue', async () => {
+    const world = feastDay();
+    world.common.day = 9;
+    world.minutes = 19 * 60;
+    const { director, wait } = machine(content, world);
+    await director.ready();
+    await wait(hold);
+    expect(director.state().rule).toBe('veillee-du-quai');
+    // L'hôte a noté son début; la scène vécue retire ensuite une de ses conditions.
+    world.progress.memory[eventDayKey('aubrune', 'premiere-veillee-du-quai')] = {
+      v: 9,
+      by: 'duo',
+      day: 9,
+    };
+    world.progress.memory['aubrune.veillee.premiere'] = { v: true, by: 'duo', day: 9 };
+    await wait(1);
+    expect(director.state().rule).toBe('veillee-du-quai');
     world.minutes = 22 * 60 + 1;
     await wait(1);
     expect(director.state().rule).toBe('bourg-nuit');

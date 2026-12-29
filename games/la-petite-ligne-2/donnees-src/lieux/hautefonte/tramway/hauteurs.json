@@ -5,6 +5,7 @@
   "pourquoi": "Place du parc, au sortir du tunnel de la Colline. Son quartier n'est pas encore dans la carte: `platform` et `closed` suffiront à l'ouvrir.",
   "name": "Hauteurs",
   "district": "les Hauteurs",
+  "scenery": "jardins",
   "platform": null,
-  "closed": "Hauteurs. Sans badge validé, on ne descend qu'à la Gare. Admirer n'est pas descendre."
+  "closed": "Hauteurs. Sans visa du quartier, on ne descend pas: on admire la vue, et l'on redescend."
 }

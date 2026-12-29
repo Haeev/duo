@@ -19,6 +19,7 @@ import { formatEuros } from '../../simulation/sac/argent';
 import { el } from '../dom';
 import { itemThumb } from '../pictos';
 import { portraitMarkup } from '../portrait';
+import { formatClock } from '../modeles';
 import { fill } from '../textes';
 import { createKeyReader, type KeysOf } from '../touches';
 import { entryKey, orderScreenModel, type OrderRow, type OrderScreenModel } from './modele';
@@ -38,6 +39,8 @@ export interface OrderScreen {
 
 /** Durée d'un refus affiché sous la ligne (ms). */
 const FLASH_MS = 1800;
+/** Le guichet ferme pendant la livraison: le temps de lire pourquoi, puis l'écran se ferme (ms). */
+const CLOSING_MS = 3500;
 
 export function createOrderScreen(
   root: HTMLElement,
@@ -63,6 +66,7 @@ export function createOrderScreen(
   let reading: string | null = null;
   let openedAt = 0;
   let flash: { text: string; until: number } | null = null;
+  let closingAt: number | null = null;
   let drawn = '';
   let model: OrderScreenModel | null = null;
 
@@ -195,8 +199,8 @@ export function createOrderScreen(
     const due =
       m.due === null
         ? ''
-        : m.dueToday
-          ? fill(T.dueToday, { nom: m.receiverName })
+        : m.closesAt !== null
+          ? fill(T.dueToday, { heure: formatClock(m.closesAt) })
           : fill(T.due, { jour: m.due });
     const main = el('section', { class: 'lpl-order-main' }, [
       el('header', { class: 'lpl-order-head' }, [
@@ -308,6 +312,7 @@ export function createOrderScreen(
     focus = null;
     reading = null;
     flash = null;
+    closingAt = null;
     openedAt = now;
     drawn = '';
     layer.hidden = false;
@@ -346,8 +351,19 @@ export function createOrderScreen(
     frame(world, me, now) {
       if (place === null) return;
       model = orderScreenModel(content, world, me, place);
-      // Le train est reparti, ou le joueur s'est éloigné: l'écran se ferme.
-      if (model === null || (!model.here && now - openedAt > openGuardMs)) {
+      // Le joueur s'est éloigné: l'écran se ferme. Le guichet ferme: l'écran le dit d'abord.
+      const gone = model === null || (!model.here && now - openedAt > openGuardMs);
+      if (gone && model?.closed === true) {
+        if (closingAt === null) {
+          closingAt = now + CLOSING_MS;
+          flash = { text: T.closing, until: closingAt };
+        }
+        if (now < closingAt) {
+          draw(model, now);
+          return;
+        }
+      }
+      if (model === null || gone) {
         close();
         return;
       }

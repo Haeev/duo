@@ -5,7 +5,9 @@
 import type { Audio } from '@duo/sdk';
 import type { RandomSource } from '@duo/sdk/sim';
 import type { GameView } from '../../session';
+import { lotPlaces } from '../../donnees/lots';
 import { soundUrl } from '../fichiers';
+import { checkMusicTable } from './contenu';
 import { createMusicDirector, type MusicDirector } from './regie';
 import { createStageAudio, type StageAudio } from './scene';
 import { loadMusicTable } from './table';
@@ -15,18 +17,23 @@ export interface GameMusicOptions {
   readonly audio: Audio;
   readonly view: GameView;
   readonly random: RandomSource;
+  /** Réglages de cette machine (`plateforme/reglages-machine.ts`); absent: le stockage de la page. */
+  readonly storage?: Pick<Storage, 'getItem' | 'setItem'>;
   readonly warn?: (message: string, data?: unknown) => void;
 }
 
-/** Crée la musique du jeu avec la table et les fichiers du paquet. */
+/** Crée la musique du jeu avec la table et les fichiers du paquet; refuse un nom hors du contenu. */
 export function createGameMusic(options: GameMusicOptions): MusicDirector {
+  const table = loadMusicTable();
+  const problems = checkMusicTable(table, options.view.content, lotPlaces);
+  if (problems.length > 0) throw new Error(`Table de musique invalide:\n${problems.join('\n')}`);
   return createMusicDirector({
     host: options.audio,
     view: options.view,
-    table: loadMusicTable(),
+    table,
     assetUrl: soundUrl,
     random: options.random,
-    storage: typeof localStorage === 'undefined' ? null : localStorage,
+    storage: options.storage ?? (typeof localStorage === 'undefined' ? null : localStorage),
     ...(options.warn === undefined ? {} : { warn: options.warn }),
   });
 }

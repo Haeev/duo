@@ -1,10 +1,13 @@
 // Scène de voyage du tramway: tout se déduit du moment du tronçon et de l'heure du jeu, donc
 // l'hôte et l'invité voient la même ville; deux tronçons se raccordent sans saut à l'arrêt.
 import '../../src/rendu/tramway/emprunts';
+import { readFileSync } from 'node:fs';
 import { InstancedMesh, Mesh, MeshBasicMaterial, type Object3D } from 'three';
 import { describe, expect, it } from 'vitest';
 import { INK_INNER } from '../../src/rendu/encre/matiere';
 import { RENDER_SETTINGS } from '../../src/rendu/reglages';
+import { RideDecor, VARIANTS } from '../../src/rendu/tramway/voyage-decor';
+import type { Shape } from '../../src/rendu/tramway/voyage-formes';
 import { RIDE_SETTINGS } from '../../src/rendu/tramway/voyage-reglages';
 import {
   type RideMoment,
@@ -19,6 +22,7 @@ import {
   legDistance,
   planRide,
   rideMotion,
+  type StopLook,
   viewWidth,
   walkerShare,
 } from '../../src/rendu/tramway/voyage-sequence';
@@ -49,7 +53,7 @@ function ride(): RideScene {
 }
 
 /** Tout ce qui se voit: maillage, géométrie (rang dans la scène), place et instances. */
-function picture(scene: RideScene): string {
+function picture(scene: RideScene, reach = 25): string {
   const shown: string[] = [];
   scene.root.updateMatrixWorld(true);
   const round = (list: ArrayLike<number>): string =>
@@ -59,10 +63,13 @@ function picture(scene: RideScene): string {
     const mesh = child as Mesh;
     const x = mesh.matrixWorld.elements[12];
     // Au-delà, les morceaux tenus d'avance sont hors de la vue (17 m de part et d'autre).
-    if (Math.abs(x) > 25) return;
+    if (Math.abs(x) > reach) return;
     const count = String(mesh.geometry.getAttribute('position').count);
     shown.push(`${count}@${round(mesh.matrixWorld.elements)}`);
-    if (mesh instanceof InstancedMesh) shown.push(round(mesh.instanceMatrix.array));
+    if (!(mesh instanceof InstancedMesh)) return;
+    const places = Array.from(mesh.instanceMatrix.array);
+    for (let i = 0; i < places.length; i += 16)
+      if (Math.abs(places[i + 12] ?? 0) <= reach) shown.push(round(places.slice(i, i + 16)));
   });
   return shown.sort().join('\n');
 }
@@ -257,5 +264,244 @@ describe('scène du tramway', () => {
     expect(freed).toBe(geometries.size);
     expect(scene.lamps).toHaveLength(0);
     expect(scene.root.parent).toBeNull();
+  });
+});
+
+// ---- Les vraies fiches ---------------------------------------------------------------------
+
+interface Leg {
+  readonly minutes: number;
+  readonly scenery: readonly Scenery[];
+  readonly crosses?: true;
+}
+const sheet = (name: string): unknown =>
+  JSON.parse(
+    readFileSync(
+      new URL(`../../donnees-src/lieux/hautefonte/tramway/${name}.json`, import.meta.url),
+      'utf8',
+    ),
+  );
+const stopLook = (id: string): StopLook => {
+  const { name, scenery = 'rue' } = sheet(id) as { name: string; scenery?: Scenery };
+  return { name, scenery };
+};
+/** Chaque tronçon des deux lignes, à la durée où il roule (arrêts en route déduits). */
+function legs(): { name: string; moment: RideMoment }[] {
+  return ['ceinture', 'rapide'].flatMap((id) => {
+    const line = sheet(id) as {
+      dwell: number;
+      services: { calls: { stop: string; leg: Leg | null }[] }[];
+    };
+    return line.services.flatMap(({ calls }) =>
+      calls.flatMap(({ stop, leg }, rank) => {
+        const from = calls[rank - 1]?.stop;
+        if (leg === null || from === undefined) return [];
+        const minutes = leg.minutes - (rank === calls.length - 1 ? 0 : line.dwell);
+        const known = (one: string): StopLook => stopLook(one);
+        return [
+          {
+            name: `${id}, ${from} vers ${stop}`,
+            moment: moment({
+              leg: `${id}/${from}/${stop}`,
+              scenery: leg.scenery,
+              seconds: (minutes * 125) / 60,
+              ends: [known(from), known(stop)],
+              crosses: leg.crosses === true,
+            }),
+          },
+        ];
+      }),
+    );
+  });
+}
+
+/** Les triangles d'une forme, leurs coins en mètres (repère du morceau). */
+function* triangles({ position, index }: Shape): Generator<[number, number, number][]> {
+  for (let i = 0; i < index.length; i += 3)
+    yield [0, 1, 2].map((k): [number, number, number] => {
+      const at = (index[i + k] ?? 0) * 3;
+      return [position[at] ?? 0, position[at + 1] ?? 0, position[at + 2] ?? 0];
+    });
+}
+const span = (corners: readonly (readonly number[])[], axis: number): [number, number] => [
+  Math.min(...corners.map((c) => c[axis] ?? 0)),
+  Math.max(...corners.map((c) => c[axis] ?? 0)),
+];
+const STOPS = ['gare', 'port', 'arcades', 'hauteurs'] as const;
+
+describe('la ville des vraies lignes', () => {
+  it('chaque décor remplit l’écran au moins une fois, à chaque tronçon', () => {
+    const all = legs();
+    expect(all.length).toBeGreaterThanOrEqual(6);
+    for (const { name, moment: leg } of all) {
+      const plan = planRide(leg);
+      const filled = new Set<Scenery>();
+      for (let along = 0; along <= plan.distance; along += 0.25) {
+        const half = viewWidth(plan, along) / 2;
+        const seen = new Set<Scenery>();
+        for (let x = along - half; x <= along + half; x += 0.5)
+          seen.add(chunkAt(plan, Math.round(x / RIDE_SETTINGS.chunk.length)).scenery);
+        if (seen.size === 1) for (const one of seen) filled.add(one);
+      }
+      for (const wanted of [...leg.scenery, ...(leg.ends ?? []).map((end) => end.scenery)])
+        expect([...filled], `${name}: ${wanted}`).toContain(wanted);
+    }
+  });
+
+  it('chaque arrêt a son quartier, et son nom sur ses plaques', () => {
+    const looks = STOPS.map(stopLook);
+    expect(new Set(looks.map((look) => look.scenery)).size).toBe(4);
+    const decor = new RideDecor(RIDE_SETTINGS);
+    const size = (look: StopLook, name: string): number =>
+      decor.stop(0, look.scenery, name).index.length;
+    for (const look of looks) {
+      // Une lettre de plus au nom: des traits de plus sur la plaque.
+      expect(size(look, `${look.name}E`)).toBeGreaterThan(size(look, look.name));
+      expect(size(look, look.name)).toBeGreaterThan(size(look, ''));
+    }
+  });
+
+  it('les passants ont leur couloir: aucun meuble, aucun flâneur dedans', () => {
+    const decor = new RideDecor(RIDE_SETTINGS);
+    const floor = RIDE_SETTINGS.street.ground + RIDE_SETTINGS.street.kerb;
+    const streets = SCENERY.filter(
+      (name) => name !== 'pont' && name !== 'viaduc' && name !== 'tunnel',
+    );
+    const shapes: [string, Shape][] = [];
+    for (const name of streets)
+      for (let i = 0; i < VARIANTS[name]; i += 1)
+        shapes.push([`${name} ${String(i)}`, decor.chunk(name, i)]);
+    for (const name of streets)
+      for (const side of [-1, 0, 1] as const)
+        shapes.push([`arrêt ${name} ${String(side)}`, decor.stop(side, name, 'Essai')]);
+    for (const [name, shape] of shapes)
+      for (const corners of triangles(shape)) {
+        const [low, high] = span(corners, 1);
+        if (high < floor + 0.15 || low > floor + 1.85) continue;
+        const [north, south] = span(corners, 2);
+        for (const [from, to] of RIDE_SETTINGS.walkers.clear)
+          if (south > from + 1e-3 && north < to - 1e-3)
+            throw new Error(
+              `${name}: ${JSON.stringify(corners.map((c) => c.map((n) => Math.round(n * 100) / 100)))}`,
+            );
+      }
+    // Les files y tiennent, épaules comprises, et ne se touchent pas.
+    const { lanes, clear } = RIDE_SETTINGS.walkers;
+    for (const lane of lanes)
+      expect(clear.some(([a, b]) => lane.z - 0.33 >= a && lane.z + 0.33 <= b)).toBe(true);
+    for (const a of lanes)
+      for (const b of lanes) if (a !== b) expect(Math.abs(a.z - b.z)).toBeGreaterThan(0.66);
+  });
+
+  it('à l’arrivée, ni l’abri ni un attelage ne passe devant les deux joueurs', () => {
+    const decor = new RideDecor(RIDE_SETTINGS);
+    const pitch = (RIDE_SETTINGS.camera.pitchDeg * Math.PI) / 180;
+    const height = (y: number, z: number): number => y * Math.cos(pitch) - z * Math.sin(pitch);
+    const [feet, head] = [height(0, 0.5), height(1.75, 0.5)];
+    const shapes = STOPS.map(stopLook).flatMap(({ scenery, name }) =>
+      ([-1, 0, 1] as const).map((side) => decor.stop(side, scenery, name)),
+    );
+    for (const shape of shapes) {
+      // Largeur cachée des joueurs, par tranche de 25 cm le long de la voie.
+      const hidden = new Set<number>();
+      for (const corners of triangles(shape)) {
+        if (span(corners, 2)[0] < RIDE_SETTINGS.tram.halfWidth) continue;
+        const tops = corners.map(([, y, z]) => height(y, z));
+        // On garde au moins les jambes: seul ce qui monte à la taille compte.
+        if (Math.max(...tops) < feet + 0.75 || Math.min(...tops) > head) continue;
+        const [west, east] = span(corners, 0);
+        for (let x = Math.floor(west * 4); x <= Math.floor(east * 4); x += 1) hidden.add(x);
+      }
+      // Le poteau de l'arrêt (deux tranches au plus): un trait qui passe, pas un écran.
+      expect(hidden.size).toBeLessThanOrEqual(2);
+    }
+  });
+
+  it('la rue vit: on croise toujours quelqu’un, jamais sur un ouvrage', () => {
+    for (const { name, moment: leg } of legs()) {
+      const plan = planRide(leg);
+      expect(plan.traffic.length, name).toBeGreaterThan(0);
+      const { cruise } = RIDE_SETTINGS.motion;
+      for (const mover of plan.traffic)
+        for (let along = 0; along <= plan.distance; along += 0.5) {
+          const x = (mover.at - along) * (1 - mover.pace / cruise);
+          if (Math.abs(x) > viewWidth(plan, along) / 2 + 3) continue;
+          const under = chunkAt(plan, Math.round((along + x) / RIDE_SETTINGS.chunk.length));
+          const works = under.scenery === 'pont' || under.scenery === 'viaduc';
+          if (mover.kind !== 'rame')
+            expect(works || under.scenery === 'tunnel', `${name}: ${mover.kind}`).toBe(false);
+        }
+    }
+    const met = legs().filter(({ moment: leg }) =>
+      planRide(leg).traffic.some((mover) => mover.kind === 'rame'),
+    );
+    // La Ceinture tourne à sens unique: on ne croise une rame que là où passe aussi la Rapide.
+    expect(met.map((leg) => leg.name)).toContain('ceinture, hauteurs vers gare');
+    expect(met.some((leg) => leg.name.startsWith('rapide'))).toBe(true);
+    expect(met.map((leg) => leg.name)).not.toContain('ceinture, gare vers port');
+  });
+
+  it('d’un tronçon au suivant, l’image de l’arrêt ne change pas, tour comprise', () => {
+    const scene = ride();
+    const stopped = { stopped: true, doorsOpen: false };
+    const ring = legs().filter(({ name }) => name.startsWith('ceinture'));
+    ring.forEach(({ moment: leg, name }, i) => {
+      const next = ring[(i + 1) % ring.length]?.moment;
+      if (next === undefined) return;
+      scene.apply({ ...leg, progress: 1, ...stopped }, 0, 600);
+      const arrived = picture(scene, 21);
+      scene.apply({ ...next, progress: 0, ...stopped }, 0, 600);
+      expect(picture(scene, 21) === arrived, name).toBe(true);
+    });
+    scene.dispose();
+  });
+
+  it('tient son budget sur chaque vrai tronçon, et rend la ville du précédent', () => {
+    const scene = ride();
+    for (let turn = 0; turn < 2; turn += 1)
+      for (const { moment: leg, name } of legs())
+        for (let i = 0; i <= 40; i += 1) {
+          scene.apply({ ...leg, progress: i / 40 }, 0, 1300);
+          expect(scene.triangles, name).toBeLessThan(60_000);
+          let calls = 0;
+          scene.root.traverseVisible((child) => {
+            if (child instanceof Mesh) calls += 1;
+          });
+          expect(calls, name).toBeLessThanOrEqual(29);
+        }
+    scene.dispose();
+  });
+
+  it('à l’abri pendant le voyage: chaque caisse a son toit; sous la roche, rien ne tombe', () => {
+    const scene = ride();
+    const roofs = (): number[] => {
+      const over: number[] = [];
+      scene.shelter.traverseVisible((child) => {
+        if (child instanceof Mesh) over.push((child as Mesh).position.y);
+      });
+      return over;
+    };
+    const open = scene.apply(moment({ scenery: ['rue'], progress: 0.5 }), 0, 600);
+    const cars = scene.shelter.children.filter((roof) => roof.position.y < 5) as Mesh[];
+    expect(cars).toHaveLength(2);
+    for (const player of open.players)
+      expect(
+        cars.some((roof) => {
+          roof.geometry.computeBoundingBox();
+          const box = roof.geometry.boundingBox;
+          return (
+            box !== null &&
+            Math.abs(player.x - roof.position.x) < box.max.x &&
+            Math.abs(player.y) < box.max.z &&
+            roof.position.y > 1.9
+          );
+        }),
+      ).toBe(true);
+    expect(roofs().filter((y) => y > 5)).toEqual([]);
+    const before = scene.shelterRevision;
+    scene.apply(moment({ scenery: ['tunnel'], progress: 0.5 }), 0, 600);
+    expect(roofs().filter((y) => y > 5).length).toBeGreaterThan(1);
+    expect(scene.shelterRevision).toBeGreaterThan(before);
+    scene.dispose();
   });
 });

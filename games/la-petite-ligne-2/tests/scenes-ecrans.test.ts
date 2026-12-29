@@ -303,6 +303,23 @@ describe('consignes des scènes', () => {
     talking.dispose();
   });
 
+  it('le congé caché par un écran se lit quand on le ferme, une fois (BA04)', () => {
+    const sim = quietAubrune(content, 700);
+    const bye = { type: 'talk_ended', player: 0, villager: 'rosalie', farewell: 'train' } as const;
+    let open = true;
+    const cards = overlay(here, () => open);
+    cards.frame(sim.world, 0, 0);
+    cards.onEvent(bye, 0, 10);
+    cards.frame(sim.world, 0, 5000);
+    expect(shownText('.scene-missed')).toBeNull();
+    open = false;
+    cards.frame(sim.world, 0, 6000);
+    expect(shownText('.scene-missed')).toMatch(/Rosalie/);
+    cards.frame(sim.world, 0, 6001 + HISTOIRE_SETTINGS.farewellMs);
+    expect(shownText('.scene-missed')).toBeNull();
+    cards.dispose();
+  });
+
   it('le congé d’un habitant se lit chez celui qui lui parlait, pas chez l’autre (EQ03)', () => {
     const sim = quietAubrune(content, 700);
     for (const me of [0, 1] as const) {
