@@ -65,16 +65,26 @@ export function snapshotOf(world: WorldState, content?: Content): SaveSnapshot {
     label: labelOf(summaryOf(world, content)),
     ...(progress === null ? {} : { progress }),
     dataSchema: DATA_SCHEMA,
-    data: withoutPicture(world),
+    data: withoutSession(world),
   };
 }
 
-/** L'état moins ce qui ne tient qu'à la séance: qui est au noir en ce moment (`voyage/noir.ts`). */
-function withoutPicture(world: WorldState): WorldState {
-  if (world.common.dark === undefined) return world;
+/**
+ * L'état moins ce qui ne tient qu'à la séance: qui est au noir en ce moment (`voyage/noir.ts`) et les
+ * silences annoncés, en heure de session (`ambiance/`). Seuls les objets allégés sont recopiés.
+ */
+function withoutSession(world: WorldState): WorldState {
+  const calm = Object.values(world.places).some((place) => place.calm !== undefined);
+  if (world.common.dark === undefined && !calm) return world;
   const common = { ...world.common };
   delete common.dark;
-  return { ...world, common };
+  if (!calm) return { ...world, common };
+  const places: WorldState['places'] = {};
+  for (const [id, place] of Object.entries(world.places)) {
+    places[id] = { ...place };
+    delete places[id].calm;
+  }
+  return { ...world, common, places };
 }
 
 /** Message à montrer aux joueurs à la reprise: `info` (reprise avec une remarque) ou `refused` (partie neuve). */
@@ -126,6 +136,8 @@ export function restoreWorld(
   );
   if (!read.ok) return refusal(read.kind, read.reason);
   const world = read.world;
+  // Des silences d'une autre séance: leur heure ne veut plus rien dire, l'hôte annoncera les siens.
+  for (const place of Object.values(world.places)) delete place.calm;
   const match = matchMembers(world, members);
   if (match.kind === 'other-duo') return refusal('other-duo', 'sauvegarde d’un autre duo');
   const place = world.common.place;

@@ -450,9 +450,9 @@ export class TramLayer {
     ];
   }
 
-  /** L'heure des rames affichées, sans à-coups: `tramHour`, lissée comme leurs poses. */
-  get hour(): number {
-    return Math.max(this.minutes, this.lead ?? this.minutes);
+  /** L'avance affichée des rames surprises par une scène (`surprisedLead`), lissée comme leurs poses. */
+  get shownLead(): number {
+    return Math.max(0, (this.lead ?? this.minutes) - this.minutes);
   }
 
   /** Avant les personnages: où sont les rames à cette image, et qui n'est pas à dessiner. */

@@ -333,6 +333,9 @@ export function createHost(
         const message = { tick: sim.world.tick, events: born };
         if (fits('events', message)) events.send(message);
       }
+      // Plus un pas d'ici la reprise: ce qui attendait la cadence de sa tranche part maintenant.
+      for (const slice of SLICES)
+        if (sim.revisions[slice] !== sent[slice].revision) sendSlice(slice);
       return [{ type: 'session_paused', reason }, ...born];
     },
     onPlaceSwitch(listener) {

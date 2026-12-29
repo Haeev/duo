@@ -297,13 +297,13 @@ export function rameTime(
 }
 
 /**
- * L'heure des rames: celle du jeu, plus l'avance prise pendant les scènes qui l'ont figée
- * (`TramState.pauses`). Toute rame en mouvement y est exactement; celles qui attendent à quai sont en
- * deçà. Elle court pendant une scène tant qu'une rame roule, et retombe sur l'heure du jeu quand la
- * dernière est rattrapée. Lisse à l'écran: `TramLayer.hour`.
+ * L'avance (minutes de jeu) des rames que des scènes ont surprises en route: une durée, pas une heure.
+ * Nulle hors d'une scène, elle grandit pendant qu'elles roulent sans l'horloge, et retombe à zéro d'un
+ * coup quand la dernière est rattrapée. Une rame entrée après la scène n'en a pas, une rame à quai en a
+ * moins: l'heure d'une rame en particulier est `RamePose.time`. Lissée à l'écran: `TramLayer.shownLead`.
  */
-export function tramHour(minutes: number, pauses: readonly TramPause[] | undefined): number {
-  return (pauses ?? []).reduce((hour, { at, ran }) => (minutes >= at ? hour + ran : hour), minutes);
+export function surprisedLead(minutes: number, pauses: readonly TramPause[] | undefined): number {
+  return (pauses ?? []).reduce((lead, { at, ran }) => (minutes >= at ? lead + ran : lead), 0);
 }
 
 /** Passe les séjours qu'une scène figée à l'une de ces minutes a pu surprendre en route. */

@@ -55,9 +55,10 @@ export interface EntryDetailModel {
   readonly firstBy: { readonly kind: 'player' | 'duo'; readonly index: 0 | 1 | null } | null;
   /**
    * Bouton d'écoute d'un air trouvé: `play` (Écouter), `stop` (cet air joue: Arrêter),
-   * `missing` (pas encore d'enregistrement: bouton éteint, raison écrite), `none` (pas un air).
+   * `missing` (pas encore d'enregistrement) et `waiting` (une cloche ou un instrument sonne): bouton
+   * éteint, raison écrite; `none` (pas un air).
    */
-  readonly listen: 'none' | 'play' | 'stop' | 'missing';
+  readonly listen: 'none' | 'play' | 'stop' | 'missing' | 'waiting';
 }
 
 /**
@@ -71,6 +72,8 @@ export interface ListenPort {
   stop(): void;
   /** Air écouté, `null`: aucun. */
   current(): string | null;
+  /** Des coups de cloche ou un instrument joué à portée passent d'abord. Absent: jamais. */
+  waits?(): boolean;
 }
 
 export interface CollectionsModel {
@@ -96,6 +99,7 @@ function listenState(
 ): EntryDetailModel['listen'] {
   if (family !== 'music' || !entry.found) return 'none';
   if (listen?.can(entry.id) !== true) return 'missing';
+  if (listen.waits?.() === true) return 'waiting';
   return listen.current() === entry.id ? 'stop' : 'play';
 }
 
@@ -315,10 +319,11 @@ export function createCollectionsTab(
         }
         if (d.listen !== 'none') {
           const playing = d.listen === 'stop';
+          const off = d.listen === 'missing' || d.listen === 'waiting';
           const button = el(
             'button',
             {
-              class: `btn ecoute${playing ? ' ecoute--joue' : ' btn--primary'}`,
+              class: `btn ecoute${playing ? ' ecoute--joue' : off ? '' : ' btn--primary'}`,
               tabindex: '-1',
               'aria-pressed': playing ? 'true' : 'false',
             },
@@ -328,13 +333,21 @@ export function createCollectionsTab(
               playing ? T.stop : T.listen,
             ],
           );
-          button.disabled = d.listen === 'missing';
+          const why = d.listen === 'missing' ? T.noRecording : T.listenWaits;
+          button.disabled = off;
           button.addEventListener('click', () => {
             toggleListen(d.id, d.listen);
           });
           page.append(button);
-          if (d.listen === 'missing')
-            page.append(el('p', { class: 'ecoute__why', text: T.noRecording }));
+          if (off)
+            page.append(
+              el('p', {
+                class: 'ecoute__why',
+                text: why,
+                // Il s'éteint sous le doigt: la raison se dit. Un air sans enregistrement l'a toujours été.
+                ...(d.listen === 'waiting' ? { role: 'status' } : {}),
+              }),
+            );
           else if (playing)
             page.append(el('p', { class: 'ecoute__why', role: 'status', text: T.playing }));
         }
@@ -343,7 +356,13 @@ export function createCollectionsTab(
       return { left, right, full: false };
     },
     signature(world, local) {
-      return JSON.stringify([read(world, local), familyIndex, selected, listen?.current() ?? null]);
+      return JSON.stringify([
+        read(world, local),
+        familyIndex,
+        selected,
+        listen?.current() ?? null,
+        listen?.waits?.() ?? false,
+      ]);
     },
     key(code, shift, world, local) {
       const model = collectionsModel(read(world, local), familyIndex, selected, listen);

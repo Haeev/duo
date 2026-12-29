@@ -811,8 +811,11 @@ describe('un trajet', () => {
     until(away, h(10, 20));
     const town = away.world.places[HAUTEFONTE];
     if (town === undefined) throw new Error('lieu');
+    if (town.tramway !== undefined) town.tramway.pauses = [{ at: h(10, 19), ran: 3 }];
     placeSystems.leave?.(contextOf(away), town);
     expect(town.tramway?.rides).toEqual([null, null]);
+    // Une avance de rame ne se retrouve pas un autre jour, au retour.
+    expect(town.tramway?.pauses).toBeUndefined();
   });
 
   it('la Rapide ne s’offre jamais aujourd’hui: aucune fiche n’écrit le fait qui l’ouvre', async () => {
