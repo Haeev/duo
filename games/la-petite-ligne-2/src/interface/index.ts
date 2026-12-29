@@ -806,6 +806,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       case 'skittles_announced':
       case 'skittles_rolled':
       case 'skittles_left':
+      case 'skittles_waiting':
       case 'skittles_ended':
       case 'skittles_line':
       case 'music_note':
@@ -989,7 +990,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
   }: NonNullable<InterfaceOptions['skittles']>): SkittlesOverlay =>
     late.skittles(
       table,
-      (lot) =>
+      (lot, fresh) =>
         lot.createSkittlesOverlay({
           layer,
           content: view.content,
@@ -1003,10 +1004,13 @@ export function createInterface(options: InterfaceOptions): GameInterface {
             ? {}
             : { projectToScreen: options.projectToScreen }),
           onCue: (cue: string) => options.onCue?.(cue),
-          blocked: covered,
+          blocked: () => covered() || fresh(),
         }),
       {
         name: TEXTS.notices.screen.names.skittles,
+        wait: (on) => {
+          send({ type: 'skittles_wait', on });
+        },
         quit: () => {
           send({ type: 'skittles_quit' });
         },

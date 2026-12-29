@@ -216,6 +216,7 @@ export function createSkittlesOverlay(options: SkittlesOverlayOptions): Skittles
   let bannerLeft = 0;
   let pointsLeft = 0;
   let noticeLeft = 0;
+  let noticeText = '';
   let cardOpen = false;
   /** Le clic en cours a servi à annoncer une quille: il ne dose pas. */
   let clickUsed = false;
@@ -306,7 +307,7 @@ export function createSkittlesOverlay(options: SkittlesOverlayOptions): Skittles
   }
 
   function showNotice(text: string): void {
-    setText(notice, text);
+    noticeText = text;
     noticeLeft = NOTICE_S;
   }
 
@@ -556,7 +557,7 @@ export function createSkittlesOverlay(options: SkittlesOverlayOptions): Skittles
     if (!holdDown) armed = true;
     // Après la dernière boule, on attend la fin de partie de l'hôte: pas de boule en trop à l'écran.
     const left = table.ball() < (table.game?.balls ?? 0);
-    const canThrow = left && table.ready() && table.thrower() === me;
+    const canThrow = left && table.ready() && table.thrower() === me && table.waiting() === null;
     if (holdDown && armed && canThrow) {
       holding = true;
       held += dt;
@@ -680,8 +681,14 @@ export function createSkittlesOverlay(options: SkittlesOverlayOptions): Skittles
       banner.hidden = bannerLeft <= 0;
       pointsLeft = Math.max(0, pointsLeft - dt);
       points.hidden = pointsLeft <= 0;
-      noticeLeft = Math.max(0, noticeLeft - dt);
-      notice.hidden = noticeLeft <= 0 || cardOpen;
+      // L'écran de l'autre arrive: cela passe devant la consigne, qui reprend ensuite son temps.
+      const awaited = role === null ? null : table.waiting();
+      if (awaited === null) noticeLeft = Math.max(0, noticeLeft - dt);
+      setText(
+        notice,
+        awaited === null ? noticeText : fillText(T.waitScreen, { nom: w.players[awaited].name }),
+      );
+      notice.hidden = (awaited === null && noticeLeft <= 0) || cardOpen;
       const said = table.line();
       line.hidden = said === null || said.age > LINE_S;
       if (said !== null) {

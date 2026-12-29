@@ -492,8 +492,9 @@ describe('écrans à la demande: lot perdu', () => {
     const duo = skittlesDuo([screenLot, held.lot]);
     duo.turns(2);
     duo.start();
-    duo.turn();
+    // Boule partie avant que l'hôte sache l'invité sans écran (le temps du réseau).
     duo.play(0, THROW);
+    duo.turn();
     await held.lose(duo.turn);
     duo.turns(5);
     expect(duo.ended, 'l’autre continue').toEqual([]);
@@ -511,6 +512,85 @@ describe('écrans à la demande: lot perdu', () => {
     ]);
     duo.turns(2);
     expect(duo.screens[1].notice()).toContain('1,50');
+  });
+
+  it('la première boule attend l’écran de l’autre: cela se lit, puis la partie commence', async () => {
+    for (const without of [0, 1] as const) {
+      const held = heldLot();
+      const mate = without === 0 ? 1 : 0;
+      const duo = skittlesDuo(without === 0 ? [held.lot, screenLot] : [screenLot, held.lot]);
+      const thrower = 0;
+      duo.turns(2);
+      duo.start();
+      duo.turns(3);
+      const sign = (): string =>
+        duo.screens[mate].root.querySelector('.lpl-quilles-consigne')?.textContent ?? '';
+      const awaited = duo.sim.world.players[without].name;
+      expect(sign(), String(without)).toBe(`Ça arrive chez ${awaited}…`);
+      expect(duo.tables[mate].waiting()).toBe(without);
+      // Une boule lâchée au même instant n'est ni perdue ni jouée: elle part avec l'écran.
+      duo.play(thrower, THROW);
+      duo.turns(3);
+      expect(matchOf(duo.sim.world)?.ball).toBe(0);
+      await held.arrive();
+      duo.turns(4);
+      expect(sign()).not.toContain('Ça arrive');
+      expect(duo.tables[mate].waiting()).toBeNull();
+      expect(matchOf(duo.sim.world)?.ball).toBe(1);
+      expect(duo.purses()).toEqual([400, 201]);
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('l’écran qui n’arrive jamais: la partie attendue s’arrête, tout est rendu', async () => {
+    const held = heldLot();
+    const duo = skittlesDuo([screenLot, held.lot]);
+    const till = duo.till();
+    duo.turns(2);
+    duo.start();
+    duo.turns(2);
+    duo.play(0, THROW);
+    await held.lose(duo.turn);
+    duo.turns(5);
+    expect(duo.ended).toHaveLength(1);
+    expect(duo.purses()).toEqual([500, 301]);
+    expect(duo.till()).toBe(till);
+    expect(duo.tables[0].waiting()).toBeNull();
+  });
+
+  it('écran des quilles à peine arrivé: un Espace déjà en route ne rejoint ni ne relance', async () => {
+    installDom();
+    const sim = newSim(gameContent());
+    const table = createSkittlesTable(sim.content, () => 0);
+    const down = new Set<string>();
+    const held = heldLot();
+    const m = machine(sim, 0, held.lot, new Keys(), {
+      table,
+      input: {
+        isDown: (action) => down.has(action),
+        keysOf: () => [],
+        pointer: { x: 0, y: 0, left: false },
+      },
+    });
+    m.frames(2);
+    m.emit({
+      type: 'skittles_invited',
+      game: 'quilles-de-la-halte',
+      by: 1,
+      seconds: 60,
+    } as unknown as GameEvent);
+    m.frames(2);
+    await held.arrive();
+    m.frames();
+    expect(m.shows('.lpl-quilles-invitation')).toBe(true);
+    down.add('act');
+    m.frames(12);
+    expect(intents(m, 'skittles_join')).toEqual([]);
+    down.clear();
+    m.frames(2);
+    down.add('act');
+    m.frames(2);
+    expect(intents(m, 'skittles_join')).toHaveLength(1);
   });
 
   it('EP01: une invitation tombée ne fait plus rien charger', async () => {

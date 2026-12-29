@@ -209,6 +209,7 @@ export function createLateGroup<T>(options: LateGroupOptions<T>): LateGroup<T> {
         anchor.remove();
         const calls = kept;
         const wasAwaited = isWaiting();
+        if (wasAwaited || has('need')) shownAt = now();
         kept = [];
         let clock = calls[0]?.at ?? now();
         for (const { kind, call, at } of calls) {
@@ -218,9 +219,7 @@ export function createLateGroup<T>(options: LateGroupOptions<T>): LateGroup<T> {
           // L'écran constate son ouverture à son heure: ses propres gardes partent de là.
           if (kind === 'open') spec.advance(screen, 0, at);
         }
-        if (!wasAwaited) return;
-        shownAt = now();
-        spec.onArrive?.();
+        if (wasAwaited) spec.onArrive?.();
       }
 
       /** Lot perdu: une demande n'attend pas l'essai lent. */

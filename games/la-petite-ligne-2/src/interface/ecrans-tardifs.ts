@@ -119,9 +119,11 @@ export interface LateScreens {
   /** `quit`: rend la partie (et la mise avant la première boule) faute d'écran pour la jouer. */
   skittles(
     table: SkittlesTable,
-    create: (lot: ScreenLot) => SkittlesOverlay,
+    create: (lot: ScreenLot, fresh: () => boolean) => SkittlesOverlay,
     without?: {
       readonly name: string;
+      /** L'écran manque (`true`) puis il est là: la première boule l'attend. */
+      readonly wait: (on: boolean) => void;
       readonly quit: () => void;
       readonly say: (news: SkittlesNews) => void;
     },
@@ -388,15 +390,22 @@ export function createLateScreens(options: LateScreensOptions): LateScreens {
     },
 
     skittles(table, create, without) {
-      const late = group.add<SkittlesOverlay>({
+      const late: Late<SkittlesOverlay> = group.add<SkittlesOverlay>({
         name: without?.name ?? '',
-        create,
+        // À peine arrivé, l'écran ne lit pas encore les touches: Espace visait autre chose.
+        create: (loaded) => create(loaded, () => late.fresh(openGuardMs)),
         advance: () => undefined,
         loud: without !== undefined,
       });
       /** Partie déjà quittée, faute d'écran; et ce que ce joueur y a misé (centimes). */
       let returned = false;
       let stake = 0;
+      let waited = false;
+      const tellWait = (on: boolean): void => {
+        if (waited === on) return;
+        waited = on;
+        without?.wait(on);
+      };
 
       /** Une fin de partie que nul écran ne montrera: dite par un avis, et la caméra rendue. */
       function conclude(event: Extract<GameEvent, { type: 'skittles_ended' }>): void {
@@ -412,6 +421,7 @@ export function createLateScreens(options: LateScreensOptions): LateScreens {
           const screen = late.screen();
           // Sans l'écran, la partie avance quand même: la table ne dépend pas de lui.
           if (screen !== null) {
+            tellWait(false);
             screen.frame(dt);
             return;
           }
@@ -440,6 +450,7 @@ export function createLateScreens(options: LateScreensOptions): LateScreens {
           const me = local();
           if (event.type === 'skittles_started') stake = me === null ? 0 : event.stakes[me];
           if (event.type === 'skittles_ended') {
+            waited = false;
             // Partie finie avant l'écran: seule sa fin compte. Rejouer son début effacerait la fin
             // que la table porte déjà, et la carte de fin ne se fermerait plus.
             late.forget();
@@ -457,6 +468,8 @@ export function createLateScreens(options: LateScreensOptions): LateScreens {
           if (event.type === 'skittles_invited' || event.type === 'skittles_started')
             late.need(give);
           else late.tell(give);
+          if (event.type === 'skittles_started' && late.screen() === null)
+            tellWait(me !== null && event.players.includes(me));
         },
         dispose() {
           late.dispose();

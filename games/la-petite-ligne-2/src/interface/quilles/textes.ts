@@ -31,6 +31,7 @@ export const SKITTLES_TEXTS = {
   sunday: 'planche du dimanche',
   announced: 'Annoncée: quille {pin}',
   noAnnounce: 'Aucune annonce',
+  waitScreen: 'Ça arrive chez {nom}…',
   waitBall: 'La boule roule…',
   yourTurn: 'À toi de lancer',
   theirTurn: 'À {nom} de lancer',

@@ -456,6 +456,7 @@ export function createKitchen(
       case 'skittles_ended':
       case 'skittles_invited':
       case 'skittles_left':
+      case 'skittles_waiting':
       case 'skittles_line':
       case 'skittles_rolled':
       case 'skittles_started':
