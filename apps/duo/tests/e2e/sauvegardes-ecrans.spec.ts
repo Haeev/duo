@@ -103,7 +103,9 @@ test('C16 et C19: copie chez l’autre, score cumulé et historique complet', as
   await expect(page.getByTestId('sauvegarde-copie')).toContainText('aussi chez Sacha');
   await expect(page.getByTestId('salon-score')).toContainText('Toutes vos séances réunies');
   await expect(page.getByTestId('salon-score')).toContainText('12 séances');
-  await expect(page.getByTestId('salon-score')).toContainText('1 séance interrompue, non comptée');
+  await expect(page.getByTestId('salon-score')).toContainText(
+    '1 séance de moins de 5 min, non comptée',
+  );
   await expect(page.getByTestId('salon-score')).not.toContainText('Avancement');
   await expect(page.getByTestId('sauvegarde-avancement')).toContainText('35');
   await fits(page);

@@ -28,6 +28,7 @@ import { rameOfTrip } from '../../simulation/tramway/rames';
 import { el } from '../dom';
 import { fill } from '../textes';
 import { createKeyReader, type KeysOf } from '../touches';
+import { createSpokenZone } from '../zone-dite';
 import { lineBadge, timetable } from './horaire';
 import { bound, clock, price, TRAM_TEXTS as T } from './textes';
 import './tramway.css';
@@ -66,14 +67,19 @@ export function createTramScreen(options: TramScreenOptions): TramScreen {
   const { root, content, nameOf } = options;
   const pad = createKeyReader(options.keysOf, options.keyLabel);
   const layer = el('div', { class: 'lpl-tram-layer' });
-  const strip = el('div', { class: 'lpl-tram-strip', role: 'status' });
+  const strip = el('div', { class: 'lpl-tram-strip' });
   strip.hidden = true;
-  root.append(layer, strip);
+  // Pour un lecteur d'écran, deux zones: l'arrêt quand il change, et la réplique. Jamais tout le bandeau.
+  const stopSaid = createSpokenZone('tram-arret-dit');
+  const lineSaid = createSpokenZone('tram-replique-dite');
+  root.append(layer, strip, stopSaid.node, lineSaid.node);
   let board: string | null = null;
   let openedAt = 0;
   let drawnBoard = '';
   let drawnStrip = '';
   let aboard = false;
+  /** Le dernier arrêt dit au lecteur d'écran. */
+  let stopTold = '';
   /** Ce que ce joueur vient de demander (faire filer l'heure), avant que l'état ne le dise. */
   let asked: boolean | null = null;
   /** La ligne où ce joueur vient de monter: chez l'invité, l'événement arrive avant l'état. */
@@ -174,6 +180,9 @@ export function createTramScreen(options: TramScreenOptions): TramScreen {
     if (now === null) {
       drawnStrip = '';
       asked = null;
+      stopTold = '';
+      stopSaid.say('');
+      lineSaid.say('');
       return;
     }
     const { ride, view } = now;
@@ -220,6 +229,10 @@ export function createTramScreen(options: TramScreenOptions): TramScreen {
     if (signature === drawnStrip) return;
     drawnStrip = signature;
     const speaker = line === null ? '' : (line.speaker ?? T.ride.rider);
+    if (stopTold !== view.stop.id) stopSaid.say(bound(`${label}: ${view.stop.name}`));
+    stopTold = view.stop.id;
+    // Un silence n'efface rien: la même réplique, reprise après lui, ne se redit pas.
+    if (line !== null) lineSaid.say(bound(`${speaker}: ${line.text}`));
     strip.replaceChildren(
       el('div', { class: 'lpl-tram-strip__where' }, [
         lineBadge(view.line.letter, view.line.color),
@@ -241,7 +254,7 @@ export function createTramScreen(options: TramScreenOptions): TramScreen {
           }),
         ),
       ),
-      el('p', { class: 'lpl-tram-strip__says', 'aria-live': 'polite' }, [
+      el('p', { class: 'lpl-tram-strip__says', 'aria-hidden': 'true' }, [
         line === null ? null : el('b', { text: bound(`${speaker}: `) }),
         bound(line?.text ?? ''),
       ]),
@@ -375,6 +388,8 @@ export function createTramScreen(options: TramScreenOptions): TramScreen {
     dispose() {
       layer.remove();
       strip.remove();
+      stopSaid.node.remove();
+      lineSaid.node.remove();
     },
   };
 }
