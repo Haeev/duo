@@ -1,10 +1,12 @@
 /** Ce qu'on lit quand une scène à heure s'abandonne: laquelle, pourquoi, et quand elle revient. */
 import type { Content } from '../../donnees/charger';
+import type { PlayerIndex } from '../../donnees/schemas/communs';
 import type { Farewell } from '../../donnees/schemas/vie-habitant';
 import type { ReadonlyWorld } from '../../etat/monde';
 import { isLeaving } from '../../simulation/habitants/depart';
 import { trainFor } from '../../simulation/monde/marchepied';
 import { evaluateAll } from '../../simulation/regles/conditions';
+import { lastCall } from '../../simulation/scenes/attente';
 import { fill } from '../textes';
 import { HISTOIRE_TEXTS } from './textes';
 
@@ -74,6 +76,33 @@ export function lateFarewellText(
   return fresh
     ? farewellText(content, place.def.id, def.id, event.farewell, world, event.turn)
     : fill(HISTOIRE_TEXTS.farewell.gone[event.farewell], { nom: def.name });
+}
+
+/**
+ * Le dernier appel d'une scène rangée dans ce lieu, `null`: aucune ne va s'arrêter. Pas par-dessus
+ * une réplique: elle se lit d'abord. `read`: les scènes dont l'appel est déjà lu.
+ */
+export function pausedCall(
+  content: Content,
+  world: ReadonlyWorld,
+  me: PlayerIndex,
+  read: ReadonlySet<string>,
+): { readonly scene: string; readonly text: string } | null {
+  const story = world.common.story;
+  if (!story?.paused) return null;
+  const { scene: playing, paused } = story;
+  const scenes = content.places[world.common.place]?.scenes;
+  if (playing !== null && scenes?.[playing.id]?.beats[playing.beat]?.do === 'say') return null;
+  for (const run of paused) {
+    if (read.has(run.id)) continue;
+    const def = run.place === world.common.place ? scenes?.[run.id] : undefined;
+    const call = def === undefined ? null : lastCall({ world, content }, def, run, me);
+    if (def === undefined || call === null) continue;
+    const how = call.mine === 'stay' ? 'stay' : call.both ? 'both' : 'alone';
+    const text = HISTOIRE_TEXTS.scene.pausedCall[how];
+    return { scene: run.id, text: fill(text, { titre: def.title }) };
+  }
+  return null;
 }
 
 export function missedText(

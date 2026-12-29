@@ -15,7 +15,7 @@ import type { ProjectToScreen } from '../hud';
 import { fill } from '../textes';
 import type { SceneCardModel, RowState, SceneRowModel } from './modele';
 import { answers, shownProgress, shownState } from './echo';
-import { farewellText, lateFarewellText, missedText } from './manquee';
+import { farewellText, lateFarewellText, missedText, pausedCall } from './manquee';
 import { HISTOIRE_SETTINGS } from './reglages';
 import { HISTOIRE_TEXTS } from './textes';
 
@@ -106,6 +106,8 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
   let successUntil = 0;
   let messageUntil = 0;
   let missedUntil = 0;
+  /** Les scènes rangées dont le dernier appel est déjà lu. */
+  const called = new Set<string>();
   const doneBy = new Set<PlayerIndex>();
   let visible = false;
 
@@ -294,6 +296,15 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
     frame(world, me, now) {
       latest = { world, me, now };
       if (!missed.hidden && now >= missedUntil) missed.hidden = true;
+      // Un écran ouvert le cacherait: il attend sa fermeture.
+      const call = busy() ? null : pausedCall(options.content, world, me, called);
+      if (call !== null) {
+        called.add(call.scene);
+        setText(missed, call.text);
+        missed.hidden = false;
+        missedUntil = now + HISTOIRE_SETTINGS.missedMs;
+      }
+      if (!world.common.story?.paused) called.clear();
       model = read(world, me);
       const holding = model === null && frozen !== null && now < successUntil;
       if (model === null && !holding) {

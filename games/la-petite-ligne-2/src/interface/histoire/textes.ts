@@ -48,10 +48,25 @@ export const HISTOIRE_TEXTS = {
     },
     /** Bien après l'heure, avant que la scène ne s'arrête. */
     lastCall: {
-      stay: 'L’heure est passée : finissez maintenant, sinon la scène s’arrête.',
-      back: 'L’heure est passée : revenez au point marqué, sinon la scène s’arrête.',
+      stay: {
+        both: 'L’heure est passée : finissez maintenant, sinon la scène s’arrête.',
+        alone: 'L’heure est passée : finis maintenant, sinon la scène s’arrête.',
+      },
+      back: {
+        both: 'L’heure est passée : revenez au point marqué, sinon la scène s’arrête.',
+        alone: 'L’heure est passée : reviens au point marqué, sinon la scène s’arrête.',
+      },
       /** Aucun point n'est marqué à l'écran, et la consigne ne dit pas toujours où. */
-      backThere: 'L’heure est passée : revenez à vos places, sinon la scène s’arrête.',
+      backThere: {
+        both: 'L’heure est passée : revenez à vos places, sinon la scène s’arrête.',
+        alone: 'L’heure est passée : reviens à ta place, sinon la scène s’arrête.',
+      },
+    },
+    /** La même chose pour une scène rangée derrière une autre: sa carte n'est plus à l'écran. */
+    pausedCall: {
+      stay: '« {titre} » : l’heure est passée, elle vous attend encore un peu.',
+      both: '« {titre} » : l’heure est passée. Revenez vite, sinon elle s’arrête.',
+      alone: '« {titre} » : l’heure est passée. Reviens vite, sinon elle s’arrête.',
     },
     gauge: 'Avancement de {nom}',
     pin: 'Point à atteindre',
