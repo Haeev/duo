@@ -27,12 +27,13 @@ export const SCENE_EVENTS = [
   }),
   /**
    * `completed`: jouée jusqu'au bout (sinon abandonnée, elle reviendra). `missed`: abandonnée parce
-   * que son heure est passée sans personne; les deux joueurs le lisent.
+   * que son heure est passée, sans personne (`away`) ou sans que le geste soit fait (`late`); les
+   * deux joueurs le lisent.
    */
   v.strictObject({
     type: v.literal('scene_ended'),
     scene: IdSchema,
     completed: v.boolean(),
-    missed: v.exactOptional(v.literal(true)),
+    missed: v.exactOptional(v.picklist(['away', 'late'])),
   }),
 ] as const;

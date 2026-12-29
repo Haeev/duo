@@ -158,23 +158,36 @@ function onStage(
 interface Presence {
   here: number;
   nearby: number;
+  /** Dernier pas où quelqu'un faisait le geste demandé. */
+  gesture: number;
 }
 const presences = new WeakMap<SceneRun, Presence>();
 
 function presenceOf(look: Look, run: SceneRun): Presence {
   const known = presences.get(run);
   if (known !== undefined) return known;
-  const fresh = { here: look.world.tick, nearby: look.world.tick };
+  const fresh = {
+    here: look.world.tick,
+    nearby: look.world.tick,
+    gesture: Number.NEGATIVE_INFINITY,
+  };
   presences.set(run, fresh);
   return fresh;
+}
+
+/** Quelqu'un commence le geste: il est peut-être relâché avant le prochain contrôle. */
+export function noteGesture(look: Look, run: SceneRun): void {
+  presenceOf(look, run).gesture = look.world.tick;
 }
 
 /** À appeler à chaque contrôle: note si quelqu'un est à son poste, sur place, ou fait le geste. */
 export function notePresence(look: Look, def: SceneDef, run: SceneRun): void {
   const beat = awaitOf(def, run);
   if (beat === null) return;
+  const busy = run.gestures?.some((g) => g.down) === true;
+  if (busy) noteGesture(look, run);
   const here =
-    run.gestures?.some((g) => g.down) === true ||
+    busy ||
     peopleThere(look, run, beat) > 0 ||
     ([0, 1] as const).some((p) => onStage(look, def, run, p));
   const seen = presenceOf(look, run);
@@ -230,30 +243,37 @@ function minutesLate(look: Look, def: SceneDef): number {
   return late;
 }
 
+/** Pourquoi une scène s'abandonne: plus personne n'y est, ou le geste n'est toujours pas fait. */
+export type Missed = 'away' | 'late';
+
 /**
  * L'heure de la scène (ou sa fête) est-elle passée pendant qu'elle attendait les joueurs quelque
  * part, à un rendez-vous ou pour un geste ? Alors on l'abandonne: son déclencheur la rejouera (pas
  * d'autorail en plein midi). Jamais après des effets (ils ne se rejouent pas), ni en plein geste.
- * Quelqu'un sur place la garde `onStageMinutes`, quelqu'un dans le secteur `nearbyMinutes`. Une partie acquise n'y change rien: sinon le guet de 23 h reprendrait à midi.
+ * Quelqu'un sur place la garde `onStageMinutes`, et plus tant qu'il essaie; quelqu'un dans le
+ * secteur, `nearbyMinutes`. Une partie acquise n'y change rien: sinon le guet de 23 h reprendrait à
+ * midi. `null`: elle continue.
  */
-export function missedItsHour(look: Look, def: SceneDef, run: SceneRun): boolean {
+export function missedItsHour(look: Look, def: SceneDef, run: SceneRun): Missed | null {
   const beat = awaitOf(def, run);
-  if (beat === null) return false;
+  if (beat === null) return null;
   const somewhere = beat.parts.some(
     (part) =>
       placesOf(part).length > 0 ||
       (part.gesture !== undefined && gestureSpots(def, run.beat, part.role).length > 0),
   );
-  if (!somewhere || def.beats.slice(0, run.beat).some((b) => b.do === 'effects')) return false;
+  if (!somewhere || def.beats.slice(0, run.beat).some((b) => b.do === 'effects')) return null;
   const late = minutesLate(look, def);
-  if (late === 0 || run.gestures?.some((g) => g.down) === true) return false;
-  if (late > SCENE_WAITING.onStageMinutes) return true;
+  if (late === 0 || run.gestures?.some((g) => g.down) === true) return null;
   // L'absence se compte depuis la fermeture: qui rentrait déjà garde le temps d'arriver.
   const closed = (late * look.content.settings.clock.secondsPerHour) / 60;
   const away = (seconds: number): boolean => Math.min(seconds, closed) >= SCENE_WAITING.idleSeconds;
-  if (!away(idleFor(look, run))) return false;
-  if (late > SCENE_WAITING.nearbyMinutes) return true;
-  return away(since(look, run, presenceOf(look, run).nearby));
+  if (!away(idleFor(look, run))) {
+    const trying = !away(since(look, run, presenceOf(look, run).gesture));
+    return late > SCENE_WAITING.onStageMinutes && !trying ? 'late' : null;
+  }
+  if (late > SCENE_WAITING.nearbyMinutes) return 'away';
+  return away(since(look, run, presenceOf(look, run).nearby)) ? 'away' : null;
 }
 
 /**

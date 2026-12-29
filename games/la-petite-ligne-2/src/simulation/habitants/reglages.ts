@@ -22,6 +22,9 @@ export interface VillagerSettings {
   readonly farEveryTicks: number;
   /** Relecture du planning (pas). */
   readonly planEveryTicks: number;
+  /** L'heure avance d'un pas de plus que cela (min de jeu): elle a sauté, et cela se retient (s). */
+  readonly jumpMinutes: number;
+  readonly jumpSeconds: number;
   /** Il se tourne vers un joueur à moins de cette distance (m). */
   readonly noticeRadius: number;
   /** Vitesse à laquelle il se tourne (rad/s). */
@@ -80,6 +83,8 @@ export const VILLAGERS: VillagerSettings = {
   nearRadius: 28,
   farEveryTicks: 15,
   planEveryTicks: 30,
+  jumpMinutes: 2,
+  jumpSeconds: 2,
   noticeRadius: 3,
   turnSpeed: 6,
   greetRadius: 2.5,

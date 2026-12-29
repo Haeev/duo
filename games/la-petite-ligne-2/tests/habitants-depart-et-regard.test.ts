@@ -72,12 +72,12 @@ describe('départ par une rame déjà repartie', () => {
         if (later !== 344) expect(anatole(sim).life?.pose).not.toBe('walk');
       }
       expect(ended).toEqual([
-        { type: 'talk_ended', player: 1, villager: 'anatole', farewell: true },
+        { type: 'talk_ended', player: 1, villager: 'anatole', farewell: 'train' },
       ]);
       expect(sim.world.players[1].talk).toBeNull();
       expect(anatole(sim).life?.presence).toBe('away');
       if (later === 344) expect(sim.world.minutes).toBeLessThan(345);
-      expect(farewellText(content, AUBRUNE, 'anatole')).toMatch(/Contrôleur.*En voiture/);
+      expect(farewellText(content, AUBRUNE, 'anatole', 'train')).toMatch(/Contrôleur.*En voiture/);
     },
   );
 });

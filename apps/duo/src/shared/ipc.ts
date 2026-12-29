@@ -15,6 +15,8 @@ export interface IntentArgs {
   'salon:save-choice': { choice: SaveChoice };
   /** Hôte: reprend une copie de secours; la partie en cours est mise de côté. */
   'salon:restore-save': { id: string };
+  /** Hôte: garde la partie proposée, malgré une sauvegarde plus récente retrouvée. */
+  'salon:keep-save': null;
   /** Ouvre ou ferme la fenêtre de tout l'historique du jeu. */
   'salon:history': { open: boolean };
   /** Recommence l'échange des sauvegardes avec l'autre ordinateur. */
@@ -61,6 +63,7 @@ export const INTENT_CHANNELS = [
   'salon:close',
   'salon:save-choice',
   'salon:restore-save',
+  'salon:keep-save',
   'salon:history',
   'salon:retry-saves',
   'salon:accept-older',
@@ -100,6 +103,10 @@ export type IntentResult = { readonly ok: true } | { readonly ok: false; readonl
 
 /** Raison d'un geste que le disque retarde: ni fait, ni abandonné. */
 export const STILL_RUNNING = 'en route';
+/** Geste refusé d'emblée: le disque n'a pas fini le précédent. Rien n'a été tenté. */
+export const DISK_BUSY = 'disque occupé';
+/** Geste refusé d'emblée: les deux ordinateurs comparent leurs sauvegardes. */
+export const COMPARING = 'comparaison en cours';
 
 /** Canaux internes du preload. */
 export const IPC_INTENT_PREFIX = 'duo:intent:';

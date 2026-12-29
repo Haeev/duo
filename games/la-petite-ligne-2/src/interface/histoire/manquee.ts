@@ -12,14 +12,26 @@ function hourText(minute: number): string {
   return `${String(Math.floor(minute / 60) % 24)}\u00a0h${tail}`;
 }
 
-/** « Anatole : « En voiture. » »: ce que dit un habitant qui quitte la conversation pour son train. */
-export function farewellText(content: Content, placeId: string, id: string): string {
-  const { line, words } = HISTOIRE_TEXTS.farewell;
+/** « Rosalie : « Je file. » »: ce que dit un habitant qui met fin à la conversation pour partir. */
+export function farewellText(
+  content: Content,
+  placeId: string,
+  id: string,
+  how: 'train' | 'foot',
+): string {
+  const texts = HISTOIRE_TEXTS.farewell;
   const def = content.places[placeId]?.villagers.find((v) => v.id === id);
-  return def === undefined ? '' : fill(line, { nom: def.name, texte: def.life?.farewell ?? words });
+  if (def === undefined) return '';
+  const own = how === 'train' ? def.life?.farewell : def.life?.leavesOnFoot?.says;
+  return fill(texts.line, { nom: def.name, texte: own ?? texts[how] });
 }
 
-export function missedText(content: Content, placeId: string, sceneId: string): string {
+export function missedText(
+  content: Content,
+  placeId: string,
+  sceneId: string,
+  why: 'away' | 'late' = 'away',
+): string {
   const scene = content.places[placeId]?.scenes[sceneId];
   const when = scene?.trigger?.when ?? [];
   const minute = scene?.trigger?.at ?? when.find((c) => c.type === 'time_is')?.from;
@@ -30,5 +42,6 @@ export function missedText(content: Content, placeId: string, sceneId: string): 
     (e) => e.id === feast && e.when.type === 'date',
   )?.name;
   const values = { titre: scene.title, heure: hourText(minute), fete: name ?? '' };
+  if (why === 'late') return fill(name === undefined ? T.lateHour : T.lateFeast, values);
   return fill(name === undefined ? T.hour : T.feast, values);
 }

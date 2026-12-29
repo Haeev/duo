@@ -5,6 +5,7 @@
  */
 import type { SceneRun } from '../../donnees/schemas/scene';
 import type { CalendarEventDef, TrainDef } from '../../donnees/schemas/temps';
+import { someoneBoards } from '../habitants/depart';
 import { calledMoment, calledTrain, gameMinutes, type CalledTrain } from '../monde/trains-appeles';
 import { dwellOf, trainEvents, trainMoment, type TrainMoment } from '../monde/trains';
 import { MINUTES_PER_DAY } from '../noyau/constantes';
@@ -128,7 +129,9 @@ function held(sim: SimContext, called: CalledTrain): boolean {
   const same = (run: SceneRun | null): boolean =>
     run !== null && run.id === called.scene && run.place === called.place;
   if (same(story.scene) || (story.paused ?? []).some(same)) return true;
-  return called.while !== undefined && sim.world.progress.memory[called.while]?.v === true;
+  // Qui doit y monter (Rosalie, l'acte fini) n'est pas laissé à quai.
+  if (called.while === undefined) return false;
+  return sim.world.progress.memory[called.while]?.v === true || someoneBoards(sim);
 }
 
 /** Fait repartir la rame que plus rien ne retient, et l'oublie une fois partie. */
