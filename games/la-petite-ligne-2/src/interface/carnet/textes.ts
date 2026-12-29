@@ -172,7 +172,7 @@ export const CARNET_TEXTS = {
     keys: 'régler',
     rowKeys: 'choisir',
     notKept:
-      'Ce Duo ne garde pas ces réglages d’une partie à l’autre. Mets Duo à jour pour les retrouver.',
+      'Ce Duo ne promet pas de garder ces réglages après la partie. Mets Duo à jour pour les retrouver à coup sûr.',
     machineOnly: 'Ces réglages ne concernent que ta machine.',
     assistOnly: 'L’aide ne vaut que pour toi: l’autre joueur ne la voit pas et garde la sienne.',
     shakeMuted: 'Coupée tant que le mouvement réduit est actif.',

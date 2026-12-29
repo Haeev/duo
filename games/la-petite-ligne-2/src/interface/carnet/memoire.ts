@@ -28,8 +28,8 @@ export interface SettingsStorage {
   setItem(key: string, value: string): void;
 }
 
-const FIELDS: FieldSchemas<UiSettings> = {
-  volume: v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(100)),
+/** Le volume n'y est pas: le son le garde lui-même (`audio/reglages.ts`), en un seul exemplaire. */
+const FIELDS: FieldSchemas<Omit<UiSettings, 'volume'>> = {
   needsAlways: v.boolean(),
   scale: v.picklist(['normal', 'large', 'xlarge']),
   reducedMotion: v.boolean(),
@@ -42,7 +42,8 @@ const FIELDS: FieldSchemas<UiSettings> = {
 export function loadUiSettings(storage: SettingsStorage | null, fallback: UiSettings): UiSettings {
   try {
     const text = storage?.getItem(SETTINGS_MEMORY.storageKey) ?? null;
-    return text === null ? fallback : keepValidFields(FIELDS, JSON.parse(text), fallback);
+    if (text === null) return fallback;
+    return { ...fallback, ...keepValidFields(FIELDS, JSON.parse(text), fallback) };
   } catch {
     // Stockage refusé ou texte abîmé: les défauts.
     return fallback;
@@ -51,7 +52,7 @@ export function loadUiSettings(storage: SettingsStorage | null, fallback: UiSett
 
 export function saveUiSettings(storage: SettingsStorage | null, ui: UiSettings): void {
   try {
-    storage?.setItem(SETTINGS_MEMORY.storageKey, JSON.stringify(ui));
+    storage?.setItem(SETTINGS_MEMORY.storageKey, JSON.stringify({ ...ui, volume: undefined }));
   } catch {
     // Stockage plein ou refusé: le réglage vaut pour cette séance.
   }

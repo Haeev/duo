@@ -17,9 +17,10 @@ import type { GameEvent } from '../../simulation/noyau/evenements';
 import { calendarOf, occursOn } from '../../simulation/monde/calendrier';
 import { evaluate } from '../../simulation/regles/conditions';
 import { dbToGain } from '../espace';
+import { changedFields, keepFields } from '../../plateforme/champs-valides';
 import { generalVolumeOf } from '../general';
 import { choose, jingleForEvent, type MusicChoice, type MusicContext } from './choix';
-import { loadMusicSettings, saveMusicSettings, type MusicSettings } from './reglages';
+import { loadMusicSettings, type MusicSettings } from './reglages';
 import { Pacer } from './rythme';
 import type { MusicTable } from './schemas';
 import { heardAt, ZoneFollower } from './zones';
@@ -538,9 +539,10 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
     frame,
     settings: () => settings,
     setSettings(patch) {
-      settings = { ...settings, ...patch };
+      const changed = changedFields(settings, patch);
+      settings = { ...settings, ...changed };
       applySettings();
-      saveMusicSettings(table, storage, settings);
+      keepFields(storage, table.storageKey, changed);
     },
     state: () => ({
       track: active?.track ?? null,

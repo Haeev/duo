@@ -12,11 +12,7 @@ import { playableTables } from '../src/audio/lancement';
 import { choose, type MusicContext } from '../src/audio/musique/choix';
 import raw from '../src/audio/musique/donnees/musique.json';
 import timbresRaw from '../src/audio/musique/donnees/timbres.json';
-import {
-  createGameMusic,
-  createGameStage,
-  type GameMusicOptions,
-} from '../src/audio/musique/index';
+import { createGameMusic, type GameMusicOptions } from '../src/audio/musique/index';
 import { playableMusicTable, playableTimbres } from '../src/audio/musique/lancement';
 import { parseTables } from '../src/audio/table';
 import { lotPlaces } from '../src/donnees/lots';
