@@ -703,7 +703,11 @@ export interface EngineReport {
  */
 export interface AtelierPilotHooks {
   /** `oubliees`: celles qui ne tiennent plus, avec la raison; les autres restent en attente. */
-  rejouer(operations: readonly SourceOperation[]): { readonly oubliees: readonly string[] };
+  rejouer(operations: readonly SourceOperation[]): {
+    readonly oubliees: readonly string[];
+    /** Les mêmes, entières: de quoi les refaire. */
+    readonly tombees: readonly { readonly op: SourceOperation; readonly why: string }[];
+  };
   mesures(): EngineReport | null;
 }
 
