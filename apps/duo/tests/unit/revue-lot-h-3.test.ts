@@ -536,15 +536,15 @@ describe('HR13: ce qu’un plantage laisse de la séance', () => {
       entry('coupée', { reason: 'crash', stats: [{ label: 'Jours', value: '5' }] }),
       entry('courte', { durationMs: 60_000, stats: [{ label: 'Jours', value: '1' }] }),
     ];
-    // Le cahier validé (F08, Q5) tant que le client n'a pas répondu.
-    expect(SCORE_RULES).toEqual({ sessions: 'finished', minSessionMs: 300_000 });
+    // Décision du client (question 66).
+    expect(SCORE_RULES).toEqual({ sessions: 'played', minSessionMs: 300_000 });
     expect(scoreOf(list, { ...SCORE_RULES, sessions: 'played' })).toMatchObject({
       sessions: 2,
       ignored: 1,
       minMinutes: 5,
       stats: [{ label: 'Jours', value: 7 }],
     });
-    expect(scoreOf(list, SCORE_RULES)).toMatchObject({
+    expect(scoreOf(list, { ...SCORE_RULES, sessions: 'finished' })).toMatchObject({
       sessions: 2,
       ignored: 1,
       minMinutes: null,

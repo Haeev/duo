@@ -100,7 +100,7 @@ const SALON: SalonView = {
     {
       matchId: 'seance-1',
       endedAt: Date.now() - 3 * 86_400_000,
-      durationMs: 12 * 60_000,
+      durationMs: 3 * 60_000,
       result: 'interrupted',
       progress: 0.2,
       stats: [],
@@ -110,7 +110,7 @@ const SALON: SalonView = {
   total: {
     sessions: 12,
     ignored: 1,
-    minMinutes: null,
+    minMinutes: 5,
     elsewhere: 0,
     durationMs: 14 * 3_600_000 + 20 * 60_000,
     stats: [
