@@ -10,6 +10,7 @@ import type { Stack } from '../../etat/joueur';
 import { exhaustedActionRefusal } from '../besoins/blocage';
 import { eatFrom, heldMeal } from '../besoins/manger';
 import { isObjectAbsent } from '../lieux/presents';
+import { SIM_HZ } from '../noyau/constantes';
 import { startGesture } from '../noyau/gestes';
 import { findProp, footprintOf, type PropInstance } from '../noyau/obstacles';
 import { takeDesk } from '../rapprochements/index';
@@ -21,6 +22,7 @@ import type { GameSystem, SimContext } from '../noyau/systemes';
 import { sleepThroughNight } from './dormir';
 import { gestureOf, gestureTicks } from './geste';
 import { postureOf } from './postures';
+import { isGroundGone } from './ramasser';
 import { declineAlarm, ringAlarm } from './reveil';
 import { storePut, storeTake } from './ranger';
 import { BRICK_BEHAVIOURS, ENTITY_BEHAVIOURS } from './registre';
@@ -47,6 +49,26 @@ function pendingOf(world: object): [Pending | null, Pending | null] {
 }
 
 const PLAYERS: readonly PlayerIndex[] = [0, 1];
+
+/** Après la prise d'un objet au sol, la touche ne passe pas de porte (s): cet appui était pour lui. */
+const PICKUP_GRACE = 0.3;
+/** Pas où l'objet au sol visé par chaque joueur a disparu, pris par lui ou par l'autre. */
+const taken = new WeakMap<object, [number, number]>();
+
+function markTaken(world: { readonly tick: number }, player: PlayerIndex): void {
+  const ticks = taken.get(world) ?? [Number.NEGATIVE_INFINITY, Number.NEGATIVE_INFINITY];
+  ticks[player] = world.tick;
+  taken.set(world, ticks);
+}
+
+/**
+ * Appui parti pour un objet au sol qui vient de disparaître, alors que la cible est devenue la porte
+ * derrière lui. `shown`: le pas que l'écran du joueur montrait à l'appui.
+ */
+function meantForGround(world: object, player: PlayerIndex, shown: number): boolean {
+  const at = taken.get(world)?.[player];
+  return at !== undefined && shown < at + PICKUP_GRACE * SIM_HZ;
+}
 
 /** Le meuble de cet identifiant et sa brique, avec l'état modifiable de ses briques. */
 function propBrick(
@@ -210,7 +232,9 @@ function finishGestures(sim: SimContext): void {
     actor.gesture = null;
     pending[player] = null;
     sim.touch('players');
-    if (mine !== null) perform(sim, player, mine.kind, mine.id, mine.action, mine.clip);
+    if (mine === null) continue;
+    perform(sim, player, mine.kind, mine.id, mine.action, mine.clip);
+    if (mine.kind === 'ground') markTaken(sim.world, player);
   }
 }
 
@@ -220,6 +244,7 @@ function updateAims(sim: SimContext): void {
     const actor = sim.world.players[player];
     const aim = aimOf(sim, player)?.id ?? null;
     if (aim === actor.aim) continue;
+    if (actor.aim !== null && isGroundGone(sim, actor.aim)) markTaken(sim.world, player);
     actor.aim = aim;
     sim.touch('players');
   }
@@ -245,7 +270,10 @@ export const brickSystem: GameSystem = {
         if (meal !== null) eatFrom(sim, player, meal.from);
         return;
       }
-      if (aim.refusal !== null)
+      const shown = intent.tick ?? sim.world.tick;
+      if (aim.action === 'passage' && meantForGround(sim.world, player, shown))
+        sim.emit({ type: 'refused', player, reason: 'gone', target: aim.id });
+      else if (aim.refusal !== null)
         sim.emit({ type: 'refused', player, reason: aim.refusal, target: aim.id });
       else begin(sim, player, aim.kind, aim.id, aim.action, aim.x, aim.y);
     } else if (intent.type === 'alarm_decline') {

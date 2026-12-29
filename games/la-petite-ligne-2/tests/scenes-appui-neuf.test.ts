@@ -36,6 +36,65 @@ function roof(presser: PlayerIndex): Sim {
   return sim;
 }
 
+/** La cire et la mèche, le soir des lumignons: `holder` tient la mèche, l'autre verse (appuie). */
+function wax(holder: PlayerIndex): Sim {
+  const sim = quietAubrune(content, 700, 27, ['acte3.fini']);
+  both(sim, 'pv');
+  const story = sim.world.common.story;
+  if (story !== undefined) Object.assign(story, { scene: null, queue: [] });
+  queueScene(contextOf(sim), 'la-cire-et-la-meche', holder, HOOKS);
+  wait(sim, 0.1);
+  expect(sceneNow(sim)).toMatchObject({ id: 'la-cire-et-la-meche', roleA: holder });
+  return sim;
+}
+
+/** L'invité à travers le réseau, avec ses vraies commandes de clavier. */
+function online(sim: Sim, jitterMs: number) {
+  const clock = { now: 0 };
+  const link = createVirtualLink({ latencyMs: 80, jitterMs, lossPercent: 0 }, 7, () => clock.now);
+  const host = createHost(sim, link.host, memoryLog(), 0);
+  const guest = createGuest(content, link.guest, sim.world.players[1].member, {
+    now: () => clock.now,
+  });
+  host.sendAll();
+  const keys = { act: false, down: false, pressed: false };
+  const controls = createControls({
+    input: {
+      isDown: (action: GameAction) =>
+        (action === 'act' && keys.act) || (action === 'down' && keys.down),
+      wasPressed: (action: GameAction) => {
+        const was = action === 'act' && keys.pressed;
+        if (was) keys.pressed = false;
+        return was;
+      },
+      pointer: { right: false, movementX: 0, wheel: 0 },
+    } as never,
+    view: {
+      content,
+      world: () => guest.world(),
+      localIndex: () => guest.localIndex(),
+      send: () => undefined,
+    } as unknown as GameView,
+    now: () => clock.now,
+  });
+  const run = (
+    steps: number,
+    options: { readonly until?: () => boolean; readonly host?: StepInput } = {},
+  ): string[] => {
+    const heard: string[] = [];
+    for (let i = 0; i < steps && options.until?.() !== true; i++) {
+      clock.now += 1000 / 30;
+      link.deliver(clock.now);
+      host.step(options.host ?? HOLD);
+      heard.push(...said(sim, 1));
+      guest.step(controls.step());
+      link.deliver(clock.now);
+    }
+    return heard;
+  };
+  return { keys, run, link };
+}
+
 function gap(sim: Sim, player: PlayerIndex): number {
   const { x, y } = sim.world.players[player].body;
   return Math.hypot(x - pointOf(sim, 'hd').x, y - pointOf(sim, 'hd').y);
@@ -78,54 +137,37 @@ describe('appui neuf au rendez-vous', () => {
     expect(heard).toEqual([]);
   });
 
+  it('un appui pendant la réplique de l’autre ne vaut pas pour le geste qui suit (AY04)', () => {
+    const sim = wax(0);
+    const heard: string[] = [];
+    // Le temps d'avant finit au pas même où l'autre appuie.
+    for (let i = 0; i < 200 && sceneNow(sim)?.beat !== 4; i++) {
+      const act = i % 2 === 0;
+      const next = i > 60 && act;
+      step(
+        sim,
+        [idleInput(0), { ...idleInput(0), act }],
+        next
+          ? [0, 1].map((p) => ({ player: p as PlayerIndex, intent: { type: 'scene_next' } }))
+          : [],
+      );
+      heard.push(...said(sim, 1));
+    }
+    expect(sceneNow(sim)?.beat).toBe(4);
+    for (let i = 0; i < 30; i++) {
+      step(sim, [idleInput(0), HOLD], []);
+      heard.push(...said(sim, 1));
+    }
+    expect(heard).toEqual([]);
+  });
+
   it.each([0, 25])(
     'chez l’invité à 80 ms (gigue %d ms): même règle, vraies commandes',
     (jitterMs) => {
       const sim = roof(1);
-      const clock = { now: 0 };
-      const link = createVirtualLink(
-        { latencyMs: 80, jitterMs, lossPercent: 0 },
-        7,
-        () => clock.now,
-      );
-      const host = createHost(sim, link.host, memoryLog(), 0);
-      const guest = createGuest(content, link.guest, sim.world.players[1].member, {
-        now: () => clock.now,
-      });
-      host.sendAll();
-      const keys = { act: true, down: true, pressed: false };
-      const controls = createControls({
-        input: {
-          isDown: (action: GameAction) =>
-            (action === 'act' && keys.act) || (action === 'down' && keys.down),
-          wasPressed: (action: GameAction) => {
-            const was = action === 'act' && keys.pressed;
-            if (was) keys.pressed = false;
-            return was;
-          },
-          pointer: { right: false, movementX: 0, wheel: 0 },
-        } as never,
-        view: {
-          content,
-          world: () => guest.world(),
-          localIndex: () => guest.localIndex(),
-          send: () => undefined,
-        } as unknown as GameView,
-        now: () => clock.now,
-      });
-      const run = (steps: number, until: () => boolean = () => false): string[] => {
-        const heard: string[] = [];
-        for (let i = 0; i < steps && !until(); i++) {
-          clock.now += 1000 / 30;
-          link.deliver(clock.now);
-          host.step(HOLD);
-          heard.push(...said(sim, 1));
-          guest.step(controls.step());
-          link.deliver(clock.now);
-        }
-        return heard;
-      };
-      expect(run(400, () => gap(sim, 1) <= 2)).toEqual([]);
+      const { keys, run } = online(sim, jitterMs);
+      Object.assign(keys, { act: true, down: true });
+      expect(run(400, { until: () => gap(sim, 1) <= 2 })).toEqual([]);
       expect(gap(sim, 1)).toBeLessThanOrEqual(2);
       keys.down = false;
       expect(run(120), 'touche tenue, messages en retard').toEqual([]);
@@ -137,6 +179,45 @@ describe('appui neuf au rendez-vous', () => {
       expect(run(20)).toEqual(['start', 'done']);
     },
   );
+
+  it('la cire: appui trop tôt, expiré, Espace gardé, messages en retard: rien (AX02)', () => {
+    const sim = wax(0);
+    playThrough(sim, 'la-cire-et-la-meche', { until: 4 });
+    const { keys, run, link } = online(sim, 25);
+    run(20, { host: idleInput(0) });
+    Object.assign(keys, { act: true, pressed: true });
+    // L'hôte ne tient pas encore la mèche: l'appui expire.
+    expect(run(90, { host: idleInput(0) })).toEqual(['start', 'done', 'expired', 'lost']);
+    for (const gone of [3, 8, 20]) {
+      link.cut(true);
+      expect(run(gone), `coupure de ${String(gone)} pas`).toEqual([]);
+      link.cut(false);
+      expect(run(30)).toEqual([]);
+    }
+    expect(sceneNow(sim)?.beat).toBe(4);
+    // La mèche est tenue depuis assez longtemps: un vrai appui finit le geste.
+    keys.act = false;
+    run(20);
+    Object.assign(keys, { act: true, pressed: true });
+    run(20);
+    expect(sceneNow(sim)?.beat).toBe(5);
+  });
+
+  it('l’invité tient la mèche: un trou de 20 pas ne la lâche pas (AY02)', () => {
+    const sim = wax(1);
+    playThrough(sim, 'la-cire-et-la-meche', { until: 4 });
+    const { keys, run, link } = online(sim, 0);
+    run(20, { host: idleInput(0) });
+    Object.assign(keys, { act: true, pressed: true });
+    expect(run(40, { host: idleInput(0) })).toEqual(['start']);
+    link.cut(true);
+    expect(run(20, { host: idleInput(0) })).toEqual([]);
+    link.cut(false);
+    expect(run(50, { host: idleInput(0) })).toEqual(['done']);
+    // Une vraie coupure, elle, finit par lâcher.
+    link.cut(true);
+    expect(run(90, { host: idleInput(0) })).toEqual(['stop', 'lost']);
+  });
 });
 
 describe('file des commandes de l’invité', () => {
@@ -156,7 +237,7 @@ describe('file des commandes de l’invité', () => {
     expect(queue.next()).toMatchObject({ seq: 2, act: false, guessed: true });
     expect(queue.next()).toMatchObject({ seq: 3, act: false, guessed: true });
     queue.push([frame(2, true), frame(3, false), frame(4, false), frame(5, false)]);
-    expect([queue.next().act, queue.next().act]).toEqual([true, false]);
+    expect([queue.next().pressed, queue.next().pressed]).toEqual([true, undefined]);
   });
 
   it('un appui déjà vu ne se rejoue pas, une touche tenue reste un seul appui (AX02)', () => {
@@ -166,5 +247,34 @@ describe('file des commandes de l’invité', () => {
     queue.next();
     queue.push([frame(2, true), frame(3, false)]);
     expect(queue.next()).toMatchObject({ seq: 3, act: false });
+  });
+
+  it('relâcher et réappuyer entre deux commandes jouées fait un second appui (AY01)', () => {
+    const queue = createCommandQueue(NET_SETTINGS.input);
+    queue.push([frame(1, true)]);
+    expect(queue.next().pressed).toBeUndefined();
+    // Le relâchement arrive après sa devinée, l'appui suivant est joué.
+    queue.next();
+    queue.push([frame(2, false), frame(3, true), frame(4, true)]);
+    expect(queue.next()).toMatchObject({ seq: 3, act: true, pressed: true });
+    expect(queue.next().pressed).toBeUndefined();
+    // Les deux sont écartés.
+    queue.next();
+    queue.next();
+    queue.push([frame(5, false), frame(6, true), frame(7, true)]);
+    expect(queue.next()).toMatchObject({ seq: 7, act: true, pressed: true });
+  });
+
+  it('et ce second appui redate le geste, touche vue tenue tout du long (AY01)', () => {
+    const sim = wax(0);
+    playThrough(sim, 'la-cire-et-la-meche', { until: 4 });
+    const run = (input: StepInput): string[] => {
+      step(sim, [idleInput(0), input], []);
+      return said(sim, 1);
+    };
+    run(idleInput(0));
+    expect(run(HOLD)).toEqual(['start', 'done']);
+    for (let i = 0; i < 5; i++) expect(run(HOLD)).toEqual([]);
+    expect(run({ ...HOLD, pressed: true })).toEqual(['start']);
   });
 });

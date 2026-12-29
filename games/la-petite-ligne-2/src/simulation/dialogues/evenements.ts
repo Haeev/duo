@@ -9,12 +9,15 @@ export const DIALOGUE_EVENTS = [
     villager: IdSchema,
     dialogue: IdSchema,
   }),
-  /** `farewell`: l'habitant y met fin, son train part (sa réplique: `life.farewell`). */
+  /**
+   * `farewell`: l'habitant y met fin; `train`, sa rame l'attend (`life.farewell`); `foot`, il rentre
+   * à pied (`life.leavesOnFoot`).
+   */
   v.strictObject({
     type: v.literal('talk_ended'),
     player: PlayerIndexSchema,
     villager: IdSchema,
-    farewell: v.exactOptional(v.literal(true)),
+    farewell: v.exactOptional(v.picklist(['train', 'foot'])),
   }),
   /**
    * Une page s'affiche (réplique ou choix): le babil de `speaker` part chez les deux joueurs, le

@@ -20,7 +20,7 @@ import {
   type SaveBackup,
   type SaveHead,
 } from './save-head';
-import { PART_BYTES, type MissCause, type SaveMessage } from './save-wire';
+import { PART_BYTES, type MissCause, type SaveMessage, type SlotState } from './save-wire';
 
 const zip = promisify(gzip);
 const unzip = promisify(gunzip);
@@ -68,6 +68,10 @@ export interface SaveSyncDeps {
   readonly onClaim: (gameId: string, members: readonly string[]) => Promise<void>;
   /** Des copies mises de côté sont arrivées ici. */
   readonly onCopies: (gameId: string) => void;
+  /** Ce que l'autre salon doit dire de l'emplacement d'ici. */
+  readonly slotState?: (gameId: string) => SlotState;
+  /** L'autre machine vient de le dire du sien. */
+  readonly onSlotState?: (gameId: string) => void;
   /** Avancement de l'échange (salon à republier). */
   readonly onProgress: () => void;
   readonly journal: Journal;
@@ -109,6 +113,7 @@ interface Own {
 export interface HostTrouble {
   readonly cause: WriteFailure | 'too-large' | null;
   readonly agoMs: number | null;
+  readonly sudden?: boolean | undefined;
 }
 
 /** Résultat de la recherche d'une révision, ici puis en face. */
@@ -126,6 +131,8 @@ interface Fetch {
   tries: number;
   timer: ReturnType<typeof setTimeout> | null;
 }
+
+const NOTHING_TO_SAY: SlotState = { stuck: false, found: null, left: null };
 
 export class SaveSync {
   private phaseValue: SyncPhase = 'off';
@@ -170,6 +177,8 @@ export class SaveSync {
   private readonly foreignThere = new Map<string, 'current' | 'kept' | 'aside'>();
   /** Invité: jeux que l'hôte joue sans la partie d'ici. */
   private readonly without = new Set<string>();
+  private readonly slotsThere = new Map<string, SlotState>();
+  private readonly slotsTold = new Map<string, string>();
   /** Parties dont l'hôte a dit ce qu'est devenue la sauvegarde de sortie. */
   private exits: readonly string[] = [];
 
@@ -289,6 +298,8 @@ export class SaveSync {
     this.damagedThere.clear();
     this.foreignHere.clear();
     this.foreignThere.clear();
+    this.slotsThere.clear();
+    this.slotsTold.clear();
     // Un travail bloqué par le disque ne doit pas retenir la comparaison suivante.
     this.busy.clear();
     this.queues.clear();
@@ -393,6 +404,20 @@ export class SaveSync {
     const there = this.foreignThere.get(gameId);
     if (there === undefined) return null;
     return there === 'current' ? 'there' : `there-${there}`;
+  }
+
+  /** Sauvegarde retrouvée, ou disque muet, sur l'autre ordinateur. */
+  slotThere(gameId: string): SlotState {
+    return this.slotsThere.get(gameId) ?? NOTHING_TO_SAY;
+  }
+
+  /** Le dit à l'autre machine, si c'est neuf depuis cette connexion. */
+  saySlot(gameId: string): void {
+    if (this.peerId === null) return;
+    const state = this.deps.slotState?.(gameId) ?? NOTHING_TO_SAY;
+    const text = JSON.stringify(state);
+    if (text === (this.slotsTold.get(gameId) ?? JSON.stringify(NOTHING_TO_SAY))) return;
+    if (this.deps.send({ k: 'slot', game: gameId, ...state })) this.slotsTold.set(gameId, text);
   }
 
   /** Une partie commence: ce que le salon disait de la précédente est lu. */
@@ -534,10 +559,26 @@ export class SaveSync {
         }
         return;
       case 'elsewhere':
+        // La réponse à la comparaison peut suivre l'avis de reprise, sans en savoir autant.
+        if (
+          !message.aside &&
+          message.kept !== true &&
+          this.foreignThere.get(message.game) === 'kept'
+        )
+          return;
         this.foreignThere.set(
           message.game,
           message.aside ? 'aside' : message.kept === true ? 'kept' : 'current',
         );
+        this.changed();
+        return;
+      case 'slot':
+        this.slotsThere.set(message.game, {
+          stuck: message.stuck,
+          found: message.found,
+          left: message.left,
+        });
+        this.deps.onSlotState?.(message.game);
         this.changed();
         return;
       case 'without':
@@ -620,6 +661,9 @@ export class SaveSync {
   private async answer(epoch: number, peerId: string, asked: number): Promise<void> {
     const settling: Promise<void>[] = [];
     for (const gameId of this.deps.games()) {
+      // L'autre repart de zéro: redit même sans changement, et avant une lecture qui peut tarder.
+      this.slotsTold.delete(gameId);
+      this.saySlot(gameId);
       try {
         const { head, foreign, settled } = await within(this.ownHead(gameId, peerId), this.stallMs);
         if (this.epoch !== epoch) return;

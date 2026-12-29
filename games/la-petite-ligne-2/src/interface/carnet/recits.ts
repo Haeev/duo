@@ -30,8 +30,8 @@ export interface StoryReader {
   /** Combien de récits cette suite a déjà, et combien ce joueur n'a ni entendus ni relus. */
   counts(world: ReadonlyWorld, local: PlayerIndex, quest: string): { all: number; missed: number };
   /**
-   * La suite du dernier récit annoncé par un avis et pas encore relu, `null`: aucune. Une seule fois
-   * par annonce: la relecture ne s'impose pas, le carnet revient ensuite à la suite suivie.
+   * La suite du dernier récit annoncé il y a peu par un avis et pas encore relu, `null`: aucune. Une
+   * seule fois par annonce: la relecture ne s'impose pas, le carnet revient ensuite à la suite suivie.
    */
   takeAnnounced(world: ReadonlyWorld, local: PlayerIndex): string | null;
   open(world: ReadonlyWorld, local: PlayerIndex, quest: string): void;
@@ -45,15 +45,20 @@ export interface StoryReader {
 
 /** Le dernier récit qu'un avis « À relire au carnet » a annoncé, par suite: D l'ouvre d'abord. */
 const announced = new Map<string, string>();
-/** Une annonce n'a pas encore ouvert le carnet. */
-let fresh = false;
+/** Annonces qui n'ont pas encore ouvert le carnet, dans l'ordre, avec leur heure (ms). */
+let pending: { readonly quest: string; readonly key: string; readonly at: number }[] = [];
 const keyOf = (s: ToldStory): string => `${s.place}/${s.kind}/${s.id}`;
 
-export function announceStory(story: ToldStory): void {
+export function announceStory(story: ToldStory, at: number = performance.now()): void {
+  const key = keyOf(story);
+  announced.set(story.quest, key);
   // La dernière annonce passe en fin de liste: c'est sa suite que l'onglet Quêtes ouvre.
-  announced.delete(story.quest);
-  announced.set(story.quest, keyOf(story));
-  fresh = true;
+  pending = [...pending.filter((p) => p.key !== key), { quest: story.quest, key, at }];
+}
+
+/** Cette annonce attend encore d'ouvrir le carnet: elle n'a ni servi, ni expiré. */
+export function stillAnnounced(story: ToldStory, now: number = performance.now()): boolean {
+  return pending.some((p) => p.key === keyOf(story) && now - p.at <= UI_TUNING.storyOpenMs);
 }
 
 export function createStoryReader(
@@ -127,13 +132,16 @@ export function createStoryReader(
       return { all: all.length, missed: all.filter((s) => unread(world, s, local)).length };
     },
     takeAnnounced(world, local) {
-      if (!fresh) return null;
-      fresh = false;
+      // Trop vieille, la touche redevient celle du carnet: la marque de la suite prend le relais.
+      const open = pending.filter((p) => now() - p.at <= UI_TUNING.storyOpenMs);
       // Relu dans l'état du moment: une annonce d'une partie quittée n'ouvre rien dans la suivante.
-      const pending = [...announced].findLast(([id, key]) =>
-        toldStories(world, content, id).some((s) => keyOf(s) === key && unread(world, s, local)),
+      const next = open.findLast((p) =>
+        toldStories(world, content, p.quest).some(
+          (s) => keyOf(s) === p.key && unread(world, s, local),
+        ),
       );
-      return pending?.[0] ?? null;
+      pending = open.filter((p) => p !== next);
+      return next?.quest ?? null;
     },
     open(world, local, id) {
       const all = toldStories(world, content, id);

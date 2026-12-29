@@ -486,3 +486,51 @@ test('HC07: le focus ne se perd ni en acceptant de jouer sans elle, ni en y reno
   await expect(page.getByTestId('salon-pret')).toBeFocused();
   await page.close();
 });
+
+test('HF01, HD02: la sauvegarde retrouvée se choisit avant de partir, et l’invité la lit', async () => {
+  const page = await open('salon-sauvegarde-retrouvee', { width: 1280, height: 900 });
+  await expect(page.getByTestId('salon-pret')).toBeDisabled();
+  await expect(page.getByTestId('salon-aide')).toContainText('Choisis d’abord');
+  await expect(page.getByTestId('sauvegarde-note')).toContainText('mise de côté, pas effacée');
+  await expect(page.getByTestId('choix-partie')).toHaveCount(2);
+  await page.getByTestId('sauvegarde-garder').click();
+  expect(await intentions(page)).toContain('salon:keep-save');
+  await expect(page.getByTestId('salon-pret')).toBeEnabled();
+  await expect(page.getByTestId('salon-pret')).toBeFocused();
+  await page.close();
+  const there = await open('salon-sauvegarde-retrouvee-en-face', { width: 1280, height: 900 });
+  await expect(there.getByTestId('sauvegarde-note')).toContainText('c’est à Sacha d’héberger');
+  await expect(there.getByTestId('sauvegarde-retrouvee')).toHaveCount(0);
+  await expect(there.getByTestId('sauvegarde-garder')).toBeVisible();
+  await fits(there);
+  await shot(there, '42-retrouvee-en-face');
+  await there.close();
+  const guest = await open('salon-sauvegarde-retrouvee-invite', { width: 1280, height: 900 });
+  await expect(guest.getByTestId('sauvegarde-note')).toContainText('c’est à toi d’héberger');
+  await expect(guest.getByTestId('sauvegarde-garder')).toHaveCount(0);
+  await fits(guest);
+  await shot(guest, '43-retrouvee-chez-l-invite');
+  await guest.close();
+});
+
+test('HF04, HD05: disque muet vu de l’invité, arrêt brutal et hôte disparu', async () => {
+  const guest = await open('salon-disque-muet-invite', { width: 1280, height: 900 });
+  await expect(guest.getByTestId('sauvegarde-note')).toContainText('l’ordinateur de Sacha');
+  await shot(guest, '44-disque-muet-vu-de-l-invite');
+  await guest.close();
+  const host = await open('salon-disque-muet', { width: 1280, height: 900 });
+  await expect(host.getByTestId('sauvegarde-note')).toContainText('relance Duo');
+  await host.getByTestId('sauvegarde-copies').click({ force: true });
+  await expect(host.getByTestId('copies-liste')).toHaveCount(0);
+  await host.close();
+  for (const [scenario, text, name] of [
+    ['arret-brutal', 'arrêté d’un coup', '45-arret-brutal'],
+    ['hote-disparu', 'ne répond plus', '46-hote-disparu'],
+  ] as const) {
+    const page = await open(scenario);
+    await expect(page.getByRole('alertdialog')).toContainText(text);
+    await fits(page);
+    await shot(page, name);
+    await page.close();
+  }
+});

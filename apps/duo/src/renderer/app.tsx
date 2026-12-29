@@ -179,33 +179,53 @@ function NoticeDialog({ notice, state }: { notice: NoticeView; state: AppState }
         message="M-20"
         back={{ label: t.arretJeu.compris, testId: 'sauvegarde-refusee-compris', onClick: dismiss }}
       >
-        <p>{t.sauvegardes.refusee.chezHote(peerName ?? '')}</p>
+        <p>
+          {notice.stuck
+            ? t.sauvegardes.refusee.chezHoteMuet(peerName ?? '')
+            : t.sauvegardes.refusee.chezHote(peerName ?? '')}
+        </p>
       </Dialog>
     );
   }
   if (notice.kind === 'unsaved-end') {
     const texts = t.sauvegardes.perdue;
-    const { cause } = notice;
-    return (
-      <Dialog
-        title={texts.titre}
-        message="M-22"
-        back={{ label: t.arretJeu.compris, testId: 'fin-perdue-compris', onClick: dismiss }}
-      >
-        <p data-testid="fin-perdue">
-          {notice.where === 'here'
+    const { cause, how } = notice;
+    const what =
+      how === 'sudden'
+        ? texts.arret(notice.gameName)
+        : how === 'unconfirmed'
+          ? texts.inconnue(notice.gameName, peerName ?? '')
+          : notice.where === 'here'
             ? texts.ici(notice.gameName, cause === null ? null : t.sauvegardes.cause[cause])
             : texts.enFace(
                 notice.gameName,
                 peerName,
                 cause === null ? null : t.sauvegardes.causeHote[cause],
-              )}
-        </p>
-        <p class="texte-second">
-          {notice.lastSavedAt === null
-            ? t.sauvegardes.finRien
-            : texts.suite(when(notice.lastSavedAt))}
-        </p>
+              );
+    return (
+      <Dialog
+        title={
+          how === 'sudden'
+            ? notice.where === 'here'
+              ? texts.titreArret
+              : texts.titreArretHote(peerName ?? '')
+            : how === 'unconfirmed'
+              ? texts.titreInconnue
+              : texts.titre
+        }
+        message="M-22"
+        back={{ label: t.arretJeu.compris, testId: 'fin-perdue-compris', onClick: dismiss }}
+      >
+        <p data-testid="fin-perdue">{what}</p>
+        {how !== 'unconfirmed' && (
+          <p class="texte-second" data-testid="fin-perdue-suite">
+            {notice.found
+              ? texts.retrouvee
+              : notice.lastSavedAt === null
+                ? t.sauvegardes.finRien
+                : texts.suite(when(notice.lastSavedAt))}
+          </p>
+        )}
       </Dialog>
     );
   }

@@ -439,7 +439,7 @@ export const DoorSchema = v.strictObject({
   /** Phrase courte montrée quand elle est fermée. */
   says: v.optional(TextSchema),
   /** Largeur du passage (m), pour une porte plus large qu'une case; absente: celle des réglages. */
-  width: v.exactOptional(v.pipe(FiniteSchema, v.minValue(0.6), v.maxValue(4))),
+  width: v.exactOptional(v.pipe(FiniteSchema, v.minValue(0.6), v.maxValue(5))),
 });
 export type DoorDef = v.InferOutput<typeof DoorSchema>;
 

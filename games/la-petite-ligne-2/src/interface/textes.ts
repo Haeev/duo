@@ -256,15 +256,15 @@ export const TEXTS = {
     otherLeftTrain: '{nom} a quitté le train',
     given: '{nom} te donne {objet}',
     /** Un des dons d'une même ligne, et ce qui n'y tient pas. */
-    givenItem: '{objet} x {n}',
-    givenMore: ' et {n} autres',
-    givenOneMore: ' et un autre',
+    givenItem: '{objet}\u00a0×\u00a0{n}',
+    givenMore: ', et {n} autres objets',
+    givenOneMore: ', et un autre objet',
     toolBlunt: 'Outil émoussé',
     /** Décision à deux (`decision_changed`): l'autre a choisi, deux avis, décision prise. */
     decision: {
       waiting: '{nom} a dit son choix : à toi de dire le tien',
-      split: 'Deux avis différents : parlez-en, puis redites-le',
-      agreed: 'C’est décidé, à deux',
+      split: '«\u00a0{decision}\u00a0»\u00a0: deux avis différents. Parlez-en, puis redites-le',
+      agreed: '«\u00a0{decision}\u00a0»\u00a0: c’est décidé, à deux',
     },
     /**
      * Rappel durable d'une décision à deux ouverte (bandeau du HUD et onglet Quêtes du carnet):
@@ -287,17 +287,22 @@ export const TEXTS = {
     },
     /** Étape franchie par l'autre joueur (`etape-franchie.ts`); `missed`: dans une conversation que celui-ci n'a pas entendue. */
     step: {
-      done: 'Étape franchie dans « {suite} ».',
-      doneFact: 'Étape franchie : {fait}',
-      missed: 'Étape franchie dans « {suite} ». À relire au carnet ({touche}).',
-      missedFact: 'À relire au carnet ({touche}), dans « {suite} » : {fait}',
+      done: 'Étape franchie dans «\u00a0{suite}\u00a0».',
+      doneFact: 'Étape franchie\u00a0: {fait}',
+      missed: 'Étape franchie dans «\u00a0{suite}\u00a0». À relire au carnet ({touche}).',
+      missedFact: 'À relire au carnet ({touche}), dans «\u00a0{suite}\u00a0»\u00a0: {fait}',
+      /** Le même, quand le nom de la suite ne tient pas: la touche l'ouvre de toute façon. */
+      missedFactShort: '{fait} À relire au carnet ({touche}).',
       /** Les deux l'ont faite ensemble: chacun la lit. */
-      together: 'Étape franchie à deux dans « {suite} ».',
-      togetherFact: 'Étape franchie à deux : {fait}',
-      /** Trop de lignes en attente: une seule pour toutes. */
-      several: '{n} étapes franchies : {suites}.',
-      severalMissed: '{n} étapes franchies. À relire au carnet ({touche}) : {suites}.',
-      /** Après les premières suites nommées, s'il y en a d'autres. */
+      together: 'Étape franchie à deux dans «\u00a0{suite}\u00a0».',
+      togetherFact: 'Étape franchie à deux\u00a0: {fait}',
+      /** Plusieurs étapes en une ligne; `...Facts`: chacune a son texte, et tous tiennent. */
+      several: '{n} étapes franchies dans {suites}.',
+      severalFacts: 'Étapes franchies\u00a0: {faits}',
+      severalMissed: '{n} étapes franchies. À relire au carnet ({touche})\u00a0: {suites}.',
+      severalMissedFacts: '{faits} À relire au carnet ({touche}).',
+      /** Un titre de suite dans ces lignes, et ce qui suit les premiers s'il y en a d'autres. */
+      title: '«\u00a0{suite}\u00a0»',
       others: ' et d’autres',
     },
     /** Rappel de la course, une fois (`astuce-course.ts`); `{touche}` selon le clavier réel. */
@@ -418,6 +423,8 @@ export const TEXTS = {
     missed: '{n} conversations entendues sans toi',
     /** Marque d'une suite dans la liste (`{n}` récits). */
     toRead: '{n} à relire',
+    /** Près du numéro de page: il y en a sur d'autres pages de la liste. */
+    toReadElsewhere: '{page}, {n} à relire sur les autres',
     heardBy: 'Entendu par {nom}',
     heardBoth: 'Entendu par vous deux',
     talk: 'Conversation',

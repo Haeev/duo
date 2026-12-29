@@ -139,7 +139,7 @@ describe('le réveil de 5 h', () => {
     let missed = false;
     for (let i = 0; i < 90 * 30 && !missed; i++) {
       const heard = act(sim, 0, { type: 'scene_next' });
-      missed = heard.some((e) => e.type === 'scene_ended' && e.missed === true);
+      missed = heard.some((e) => e.type === 'scene_ended' && e.missed === 'away');
     }
     expect(missed).toBe(true);
     sim.world.minutes = 21 * 60;

@@ -201,8 +201,8 @@ function currentDialogue(sim: SimContext, player: PlayerIndex): DialogueDef | nu
   );
 }
 
-/** Ferme la conversation; `farewell`: c'est l'habitant qui y met fin. */
-export function endTalk(sim: SimContext, player: PlayerIndex, farewell = false): void {
+/** Ferme la conversation; `farewell`: c'est l'habitant qui y met fin, pour son train ou à pied. */
+export function endTalk(sim: SimContext, player: PlayerIndex, farewell?: 'train' | 'foot'): void {
   const state = sim.world.players[player];
   const talk = state.talk;
   if (talk === null) return;
@@ -218,7 +218,7 @@ export function endTalk(sim: SimContext, player: PlayerIndex, farewell = false):
     type: 'talk_ended',
     player,
     villager: talk.villager,
-    ...(farewell ? { farewell: true as const } : {}),
+    ...(farewell === undefined ? {} : { farewell }),
   });
 }
 

@@ -45,7 +45,7 @@ import type { Lot } from './a-la-demande';
 import { createGameMenu, type GameMenuPlatform } from './menu-jeu/ecran';
 import { handleEscape } from './menu-jeu/echap';
 import { createRunHint } from './astuce-course';
-import { createDecisionBanner } from './rappel-decision';
+import { createDecisionBanner, decisionTitle } from './rappel-decision';
 import { createAgendaHud } from './annonce';
 import { findProp } from '../simulation/noyau/obstacles';
 import { fitScale, formatClock, promptModel } from './modeles';
@@ -657,8 +657,12 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       case 'decision_changed':
         // Celui qui vient de choisir seul lit la suite dans son dialogue: l'annonce est pour l'autre.
         if (event.state !== 'waiting' || event.player === other) {
-          const text = fill(TEXTS.notices.decision[event.state], { nom: nameOf(other) });
-          if (event.state === 'waiting') hud.notice(now, 'info', text);
+          const text = fill(TEXTS.notices.decision[event.state], {
+            nom: nameOf(other),
+            decision: decisionTitle(view.content, event.decision),
+          });
+          if (event.state === 'waiting')
+            hud.notice(now, 'info', text, `decision:${event.decision}`);
           else hud.queueNotice('info', text, 0, `decision:${event.decision}`);
         }
         break;
