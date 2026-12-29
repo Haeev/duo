@@ -413,6 +413,7 @@ export function composer(src: PlanSource, ctx: Contexte): PlanCompose {
       par_chemin: src.sols.par_chemin,
       par_parcelle: src.sols.par_parcelle,
       rects: src.sols.rects,
+      ...(src.sols.taches === undefined ? {} : { taches: src.sols.taches }),
     },
     mobilier: src.mobilier.meubles.map((m) => meubleDehors(m, src, ctx)),
     vegetation: src.nature.vegetation,

@@ -563,6 +563,16 @@ hauteur = 0.3
 graine = 271
 pose = { cap = true, echelle = [1.35, 1.55] }
 
+[[modeles]]
+id = "garden-gone-wild"
+famille = "fleur"
+sorte = "jardin-fou"
+corolle = "violette"
+tiges = 5
+hauteur = 0.5
+graine = 277
+pourquoi = "la planche du cantonnier: violettes, capucines et poireaux montés sur leur butte noire; elle ne ressemble pas à l'herbe folle qui l'entoure, on voit qu'elle se cueille"
+
 # ---------------------------------------------------------------- bois à ramasser
 [[modeles]]
 id = "dead-branches"
