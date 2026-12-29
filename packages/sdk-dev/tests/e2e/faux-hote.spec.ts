@@ -31,7 +31,13 @@ async function announced(page: Page, address: string): Promise<readonly boolean[
   await page.addInitScript(() => {
     const store: boolean[] = [];
     Object.assign(window, { __reglages: store });
-    const { postMessage } = MessagePort.prototype;
+    // La méthode d'origine reste dans son descripteur: rappelée avec le port qui envoie.
+    const original = Object.getOwnPropertyDescriptor(MessagePort.prototype, 'postMessage');
+    const send = original?.value as (
+      this: MessagePort,
+      message: unknown,
+      options?: unknown,
+    ) => void;
     MessagePort.prototype.postMessage = function (
       this: MessagePort,
       // Les deux signatures de `postMessage`: `Parameters` n'en garderait que la dernière.
@@ -39,7 +45,7 @@ async function announced(page: Page, address: string): Promise<readonly boolean[
     ): void {
       const message = sent[0] as { type?: string } | null;
       if (message?.type === 'init') store.push('storage' in message);
-      postMessage.apply(this, sent as Parameters<MessagePort['postMessage']>);
+      send.apply(this, sent);
     };
   });
   await page.goto(address);
