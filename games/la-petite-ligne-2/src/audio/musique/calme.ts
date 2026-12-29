@@ -40,6 +40,17 @@ export class SharedQuiet {
     this.silences.arrive();
   }
 
+  /**
+   * Le silence en cours ou le prochain (heure de session, s), si rien ne change d'ici là; `null`:
+   * ce qui joue ici n'en a pas. Pour l'hôte, qui l'annonce aux deux machines.
+   */
+  upcoming(now: MusicContext, time: number): readonly [number, number] | null {
+    const choice = choose(this.table, { ...now, zone: null });
+    this.quiet({ ...now, zone: null }, choice, time);
+    if (choice.track === null || this.rhythm(choice) === null) return null;
+    return this.silences.upcoming(time, this.table.tracks[choice.track]?.seconds ?? 0);
+  }
+
   /** `choice`: ce que cette machine joue dans `now`; `time`: heure de session (s). */
   quiet(now: MusicContext, choice: MusicChoice, time: number): boolean {
     if (this.leapt(now.hour, time)) this.silences.renew();

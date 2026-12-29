@@ -157,6 +157,29 @@ export class Silences {
     return this.silent(time, position);
   }
 
+  /**
+   * Le silence en cours, ou le prochain si rien ne change d'ici là: son début et sa fin (heure de
+   * session, s). `loopSeconds`: durée de l'air de référence, sur un début de laquelle il finit.
+   */
+  upcoming(time: number, loopSeconds: number): readonly [number, number] | null {
+    if (this.calendar === null || this.rested) return null;
+    const { name, rhythm, from } = this.calendar;
+    const shape = shapeOf(rhythm);
+    const label = from === null ? 'running' : `opening:${name}`;
+    // Heure de session où commencerait la période 0.
+    const origin = from === null ? 0 : from - opened(shape, 0);
+    const now = Math.floor((time - origin) / shape.period);
+    for (let index = now; index < now + 4; index++) {
+      if (index === this.over) continue;
+      const start = origin + startOf(shape, this.seed, label, index);
+      const endable = start + shape.shortest;
+      const back = loopSeconds > 0 ? Math.ceil(endable / loopSeconds) * loopSeconds : endable;
+      const end = Math.min(back, start + shape.longest);
+      if (end > time && start >= this.freeUntil) return [start, end];
+    }
+    return null;
+  }
+
   private planned(time: number): Silence | null {
     if (this.calendar === null) return null;
     const { name, rhythm, from } = this.calendar;

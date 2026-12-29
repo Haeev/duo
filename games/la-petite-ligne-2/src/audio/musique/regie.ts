@@ -12,17 +12,14 @@
  */
 import type { AudioBus } from '@duo/sdk';
 import type { RandomSource } from '@duo/sdk/sim';
-import type { ReadonlyWorld } from '../../etat/monde';
 import type { GameView } from '../../session';
 import type { GameEvent } from '../../simulation/noyau/evenements';
-import { calendarOf, occursOn } from '../../simulation/monde/calendrier';
-import { evaluate } from '../../simulation/regles/conditions';
 import { dbToGain } from '../espace';
 import { changedFields, keepFields } from '../../plateforme/champs-valides';
 import { generalVolumeOf } from '../general';
-import { sceneSeenOn } from '../../simulation/quetes/faits';
 import { loopPosition, SharedQuiet } from './calme';
-import { choose, jingleForEvent, stillTolling, type MusicChoice, type MusicContext } from './choix';
+import { choose, jingleForEvent, type MusicChoice, type MusicContext } from './choix';
+import { ContextReader } from './contexte';
 import { loadMusicSettings, type MusicSettings } from './reglages';
 import type { MusicTable } from './schemas';
 import { heardAt, ZoneFollower } from './zones';
@@ -391,10 +388,7 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
   let opening = false;
   let tickClock = 0;
   let tickSlot = Number.NaN;
-  let sceneId: string | null = null;
-  /** Instant (horloge des images) où la scène en cours a atteint chacun de ses temps. */
-  const beatStarts: number[] = [];
-  const seenNames = [...new Set(table.rules.flatMap(({ when }) => when.seen ?? []))];
+  const reader = new ContextReader(table, view.content);
 
   const follower = new ZoneFollower(timing);
 
@@ -408,68 +402,12 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
     return follower.update(dt, place, heard, at?.speed ?? 0);
   }
 
-  /**
-   * Événements du calendrier en cours et leur heure de début. Lus dans l'état, jamais retenus des
-   * annonces: une reprise ou un invité qui rejoint n'en a pas. Commencé, un événement dure jusqu'à
-   * son heure de fin, même si la scène vécue a retiré une de ses conditions (la première veillée).
-   */
-  function eventsNow(world: ReadonlyWorld): Pick<MusicContext, 'events' | 'eventStarts'> {
-    const { content } = view;
-    const list = (content.time.events[world.common.place] ?? []).filter(
-      (event) =>
-        occursOn(content, event, world.common.day) &&
-        evaluate(
-          { world, content, actor: null },
-          { type: 'event_is', events: [event.id], when: 'on' },
-        ),
-    );
-    return {
-      events: list.map((event) => event.id),
-      eventStarts: Object.fromEntries(list.map((event) => [event.id, event.hours.from])),
-    };
-  }
-
-  /** La scène en cours, son temps, et depuis quand elle a atteint chacun. */
-  function sceneNow(world: ReadonlyWorld): Pick<MusicContext, 'scene' | 'beat' | 'beatAges'> {
-    const run = world.common.story?.scene ?? null;
-    const heard = {
-      scene: sceneId,
-      beat: beatStarts.length - 1,
-      beatAges: beatStarts.map((start) => clock - start),
-    };
-    // Lue d'une traite, la scène finit avant ses coups de cloche: on les laisse sonner.
-    if (run === null && stillTolling(table, heard)) return heard;
-    if (run?.id !== sceneId) beatStarts.length = 0;
-    sceneId = run?.id ?? null;
-    if (run === null) return { scene: null };
-    while (beatStarts.length <= run.beat) beatStarts.push(clock);
-    return { scene: run.id, beat: run.beat, beatAges: beatStarts.map((start) => clock - start) };
-  }
-
-  /** Scènes nommées par la table que ce lieu a vécues aujourd'hui, lues dans l'état. */
-  function seenToday(world: ReadonlyWorld): readonly string[] {
-    const { place, day } = world.common;
-    const scenes = view.content.places[place]?.scenes ?? {};
-    return seenNames.filter((id) => id in scenes && sceneSeenOn(world, place, id) === day);
-  }
-
   function contextNow(dt: number): MusicContext | null {
     const world = view.world();
     if (world === null) return null;
     const local = view.localIndex();
-    const zone = zoneNow(dt, world.common.place, local === null ? null : world.players[local].body);
-    return {
-      place: world.common.place,
-      zone,
-      hour: (world.minutes / 60) % 24,
-      weather: world.common.weather,
-      season: calendarOf(view.content, world.common.day).season,
-      phase: world.common.phase,
-      ...sceneNow(world),
-      seen: seenToday(world),
-      ...eventsNow(world),
-      own: view.content.places[world.common.place]?.def.music ?? null,
-    };
+    const at = local === null ? null : world.players[local].body;
+    return reader.read(world, zoneNow(dt, world.common.place, at), clock);
   }
 
   function tick(dt: number): void {
