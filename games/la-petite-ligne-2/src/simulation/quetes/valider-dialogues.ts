@@ -61,7 +61,7 @@ function nextOf(dialogue: DialogueDef, id: string): (string | null)[] {
     case 'line':
       return [node.next];
     case 'choice':
-      return node.options.map((o) => o.next);
+      return node.options.flatMap((o) => [o.next, o.otherwise ?? null]);
     case 'branch':
       return [...node.cases.map((c) => c.next), node.otherwise];
     case 'effects':

@@ -36,6 +36,8 @@
           // du monde, 60 signes au plus, jamais un ordre ni « tu » (l'autre l'a peut-être faite).
           // Obligatoire, sauf étape `together`, scène vue ou décision (chacun l'a vécue).
           "doneText": "La cheffe de gare a ses pommes.",
+          // Facultatif: "readHint": false si chacun n'a entendu que sa moitié et doit la raconter à
+          // l'autre (l'avis n'envoie pas la lire au carnet).
           // Repère du coup d'œil (touche G, 3 s): { "point": "<point de la carte>" },
           // { "villager": "<habitant>" } ou null.
           "target": { "villager": "cheffe-de-gare" },

@@ -62,6 +62,31 @@ const ready = async (machine: Machine): Promise<boolean> =>
 const compared = (net: SimNetwork, machine: Machine): Promise<void> =>
   until(net, 'comparées', () => machine.state().salon?.saveSyncing === false);
 
+async function strandedOn(dir: string): Promise<unknown[]> {
+  const loaded = await new MachineStore(dir).load();
+  return 'settings' in loaded ? Object.values(loaded.settings.strandedSaves) : [];
+}
+
+async function arrived(net: SimNetwork, machine: Machine, label: string): Promise<void> {
+  const start = Date.now();
+  const here = async (): Promise<boolean> =>
+    (await machine.saves.head(GAME_ID))?.label === label ||
+    (await machine.saves.backups(GAME_ID)).some((copy) => copy.label === label);
+  while (!(await here())) {
+    if (Date.now() - start > 6000) throw new Error(`jamais arrivée: ${label}`);
+    await settle(net, 50);
+  }
+}
+
+/** Noté dès l'attente, effacé à l'arrivée: le disque suit, un peu plus tard. */
+async function notedOnly(net: SimNetwork, machine: Machine, count: number): Promise<void> {
+  const start = Date.now();
+  while ((await strandedOn(machine.dir)).length !== count) {
+    if (Date.now() - start > 6000) throw new Error(`manques notés: jamais ${String(count)}`);
+    await settle(net, 50);
+  }
+}
+
 const sayYes = (machine: Machine): Promise<unknown> =>
   machine.platform.handleIntent('pairing:accept', { code: machine.state().pairing?.code ?? '' });
 
@@ -268,9 +293,45 @@ describe('LIMITE-1: le manque survit à la fermeture de Duo', () => {
     await other.platform.refreshSaveSummaries();
     await b.platform.handleIntent('salon:retry-saves', null);
     await settle(net, 1000);
+    await arrived(net, b, 'Compteur 701');
+    await notedOnly(net, b, 1);
     const loaded = await new MachineStore(b.dir).load();
     const noted = 'settings' in loaded ? Object.values(loaded.settings.strandedSaves) : [];
     expect(noted).toMatchObject([{ head: { label: 'Compteur 3' } }]);
+  });
+
+  it('Duo arrêté pendant la copie, deux manques sur le disque: au retour, aucun de trop', async () => {
+    const { net, a, b } = await kept();
+    await shutdown(net, a);
+    const other = await bootMachine(net, 'Camille', await tempDir('C'));
+    const common = { members: [other.machineId, b.machineId] };
+    await other.saves.write(GAME_ID, save(701), common);
+    await other.platform.refreshSaveSummaries();
+    running = { net, machines: [other, b] };
+    // La partie de cet ordinateur est annoncée, et ses octets n'arrivent jamais.
+    const send = other.liaison.sendSave.bind(other.liaison);
+    other.liaison.sendSave = (message) => message.k === 'part' || send(message);
+    await sameCode(net, other, b);
+    for (const machine of [other, b]) await sayYes(machine);
+    await together(net, other, b);
+    await notedOnly(net, b, 2);
+    for (const machine of [b, other]) await shutdown(net, machine);
+    expect(await strandedOn(b.dir)).toHaveLength(2);
+
+    const [again, back] = [
+      await bootMachine(net, 'Camille', other.dir),
+      await bootMachine(net, 'Sacha', b.dir),
+    ];
+    running = { net, machines: [again, back] };
+    await together(net, again, back);
+    await openSalon(net, again, back);
+    await compared(net, again);
+    await notedOnly(net, back, 1);
+    // Reste celui de l'autre ordinateur, qui n'est toujours pas arrivé; rien n'est dit face à celui-ci.
+    expect(await strandedOn(b.dir)).toMatchObject([{ head: { label: 'Compteur 3' } }]);
+    expect([kind(again), kind(back)]).not.toContain('unreceived');
+    const copies = (await back.saves.backups(GAME_ID)).map((copy) => copy.label);
+    expect([(await back.saves.head(GAME_ID))?.label, ...copies]).toContain('Compteur 701');
   });
 
   it('sans accord, ou codes différents: ni salon, ni sauvegarde, ni séance ne passe', async () => {

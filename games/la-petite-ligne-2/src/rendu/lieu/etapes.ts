@@ -164,3 +164,12 @@ export function* spanSteps(geometry: BufferGeometry): Generator<void, FusedPiece
   }
   return pieces;
 }
+
+/** `spanSteps` d'une traite: un bâtiment dont l'histoire vient de changer l'état. */
+export function spansOf(geometry: BufferGeometry): FusedPiece[] {
+  const work = spanSteps(geometry);
+  for (;;) {
+    const step = work.next();
+    if (step.done === true) return step.value;
+  }
+}

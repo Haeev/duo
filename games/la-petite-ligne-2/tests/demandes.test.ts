@@ -193,6 +193,10 @@ describe('une demande factice', () => {
     expect(sim.world.players.map((p) => countItem(p, 'pomme'))).toEqual([0, 1]);
     expect(sim.world.players.map((p, i) => p.money - (money[i] ?? 0))).toEqual([100, 0]);
     expect(recall(sim.world, requestKey(AUBRUNE, 'faites'))?.v).toBe(1);
+    // Le second a sa réponse, puis la conversation se ferme d'elle-même.
+    expect(talkView(sim.content, sim.world, 1)?.text).toMatch(/^Ta moitié vient de m'apporter/);
+    act(sim, 1, { type: 'talk_next' });
+    expect(sim.world.players[1].talk).toBeNull();
   });
 
   it("sans l'objet en main, on ne peut que remettre à plus tard, et la demande reste ouverte", () => {

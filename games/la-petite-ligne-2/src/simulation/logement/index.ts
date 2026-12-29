@@ -18,7 +18,7 @@ import { endGestureOf, startGesture } from '../noyau/gestes';
 import { bodyCollides } from '../noyau/grille';
 import { currentBlockers, findProp } from '../noyau/obstacles';
 import type { GameSystem, Interruption, SimContext } from '../noyau/systemes';
-import { recall, remember } from '../regles/memoire';
+import { recall, remember, signFact } from '../regles/memoire';
 import type { SlotRef } from '../sac/cases';
 import { areaSlots, countItem, removeItem, setStack, stackAt } from '../sac/inventaire';
 import {
@@ -100,7 +100,7 @@ function refreshComfort(sim: SimContext, ctx: Ctx): void {
 }
 
 /** Finit l'étape si tout y est (matériaux, argent, travail); la pièce est restaurée après la dernière. */
-function tryAdvance(sim: SimContext, ctx: Ctx, room: RoomDef): void {
+function tryAdvance(sim: SimContext, worker: PlayerIndex | 'duo', ctx: Ctx, room: RoomDef): void {
   const progress = ctx.state.rooms[room.id];
   const stage = progress === undefined ? undefined : room.stages[progress.stage];
   if (progress === undefined || stage === undefined) return;
@@ -117,7 +117,9 @@ function tryAdvance(sim: SimContext, ctx: Ctx, room: RoomDef): void {
       ctx.state.working[0] === room.id ? null : ctx.state.working[0],
       ctx.state.working[1] === room.id ? null : ctx.state.working[1],
     ];
-    remember(sim, factKey(sim, ctx.def, room.id), RESTORED, 'duo');
+    const restored = factKey(sim, ctx.def, room.id);
+    remember(sim, restored, RESTORED, 'duo');
+    signFact(sim, restored, worker);
   } else progress.stage = finished + 1;
   sim.touch('place');
   sim.emit({ type: 'room_progress', housing: ctx.def.id, room: room.id, stage: finished, done });
@@ -156,7 +158,7 @@ function supply(sim: SimContext, player: PlayerIndex, ctx: Ctx, room: RoomDef): 
   begin(ctx, room);
   sim.touch('players');
   sim.touch('place');
-  tryAdvance(sim, ctx, room);
+  tryAdvance(sim, player, ctx, room);
 }
 
 /** Paie le reste de l'étape: le coffre commun d'abord, la bourse de qui paie pour compléter. */
@@ -197,7 +199,7 @@ function payStage(sim: SimContext, player: PlayerIndex, ctx: Ctx, room: RoomDef)
     remember(sim, factKey(sim, ctx.def, paidFactDetail(room.id)), true, 'duo');
   begin(ctx, room);
   sim.touch('place');
-  tryAdvance(sim, ctx, room);
+  tryAdvance(sim, player, ctx, room);
 }
 
 function work(sim: SimContext, player: PlayerIndex, ctx: Ctx, room: RoomDef, on: boolean): void {
@@ -232,7 +234,7 @@ function work(sim: SimContext, player: PlayerIndex, ctx: Ctx, room: RoomDef, on:
     until: sim.world.tick + Math.round(HOUSING_TUNING.workGestureSeconds * SIM_HZ),
     long: true,
   });
-  tryAdvance(sim, ctx, room);
+  tryAdvance(sim, player, ctx, room);
 }
 
 /** L'étape en cours a-t-elle reçu ses matériaux et son argent ? Sinon, rien à faire au marteau. */
@@ -378,7 +380,7 @@ function stepWork(sim: SimContext, ctx: Ctx): void {
     if (room === undefined || progress === undefined) continue;
     const together = working[0] === roomId && working[1] === roomId;
     progress.work += sim.dt * (together ? HOUSING_TUNING.duoWorkRate : 1);
-    tryAdvance(sim, ctx, room);
+    tryAdvance(sim, together ? 'duo' : working[0] === roomId ? 0 : 1, ctx, room);
   }
 }
 

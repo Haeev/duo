@@ -110,23 +110,42 @@ export class PlaceView {
     const sun = new OrthographicCamera();
     sun.layers.enable(SUN_LAYER);
     this.scene.traverse((object) => {
-      if (object.userData.fused !== true && !object.name.startsWith('meubles-')) return;
+      const { fused, trimmed } = object.userData;
+      if (fused !== true && trimmed !== true && !object.name.startsWith('meubles-')) return;
       const mesh = object as Mesh;
       for (const camera of [this.camera, sun])
         (mesh.onBeforeRender as Hook)(null, this.scene, camera, mesh.geometry, mesh.material, null);
     });
   }
 
-  /** Pose la caméra du jeu au-dessus de (x, y): tuiles construites, passes triées. */
-  look(x: number, y: number, width: number, minutes = 720): void {
+  /**
+   * La caméra tourne d'un tour complet sur place, à l'allure du jeu et à la cadence du PC de
+   * référence: ce que chaque image dessinerait, tris de la rotation (à marge large) compris.
+   */
+  *spin(x: number, y: number, width: number, minutes: number, fps = 30): Generator<ViewCount> {
+    const { defaultYawDeg, yawSpeedDeg } = gameCameraSettings('encre');
+    this.look(x, y, width, minutes);
+    this.count();
+    for (let turned = yawSpeedDeg / fps; turned < 360; turned += yawSpeedDeg / fps) {
+      this.look(x, y, width, minutes, defaultYawDeg + turned);
+      yield this.count();
+    }
+  }
+
+  /**
+   * Pose la caméra du jeu au-dessus de (x, y): tuiles construites, passes triées. `yaw`: suite d'une
+   * rotation, les tris de l'image d'avant restent.
+   */
+  look(x: number, y: number, width: number, minutes = 720, yaw: number | null = null): void {
     const settings = gameCameraSettings('encre');
     const rig = new CameraRig(settings);
-    rig.set(settings.defaultYawDeg, width);
+    rig.set(yaw ?? settings.defaultYawDeg, width);
     const pose = { ...rig.pose(), x, y };
     const dir = towardCamera(pose);
     this.radius = viewRadius(pose, ASPECT);
     this.focus.set(x, 0, y);
-    this.forget(`${String(x)},${String(y)},${String(width)}`);
+    if (yaw === null) this.forget(`${String(x)},${String(y)},${String(width)}`);
+    else this.seen = '';
     const { camera } = this;
     camera.left = -width / 2;
     camera.right = width / 2;

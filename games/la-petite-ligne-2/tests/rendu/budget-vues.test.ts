@@ -7,7 +7,12 @@
 import { Box3, BufferAttribute, BufferGeometry, Mesh, OrthographicCamera, Vector3 } from 'three';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { SUN_LAYER } from '../../src/rendu/encre/ombres';
-import { type Eye, type FusedPiece, trimFused } from '../../src/rendu/lieu/tri-exemplaires';
+import {
+  type Eye,
+  type FusedPiece,
+  trianglesOf,
+  trimFused,
+} from '../../src/rendu/lieu/tri-exemplaires';
 import { gameContent } from '../aides';
 import { DECOR_CALLS, DECOR_CEILING } from './plafonds';
 import { type PlaceView, buildAubruneView } from './vue-aubrune';
@@ -64,6 +69,37 @@ describe('budget par vue d’Aubrune', () => {
         }
       expect(over).toEqual([]);
     });
+
+  // Le joueur tourne la vue comme il veut, et s'arrête où il veut (JH03).
+  it('tient le plafond à tous les angles, et pendant que la caméra tourne', () => {
+    const over: string[] = [];
+    for (const [name, x, y, minutes] of [
+      ['porte-ecole', 247.5, 106.5, 1080],
+      ['tw5', 44, 97.5, 450],
+    ] as const) {
+      const turn = [...aubrune.spin(x, y, 28, minutes)].map((view) => view.triangles);
+      expect(turn.length).toBeGreaterThan(90);
+      const worst = Math.max(...turn);
+      if (worst > DECOR_TRIANGLES) over.push(`${name}: ${String(worst)}`);
+    }
+    expect(over).toEqual([]);
+  });
+
+  it('n’envoie d’un bâtiment que les morceaux vus: une église hors du cadre ne coûte rien', () => {
+    aubrune.look(247.5, 106.5, 28, 450);
+    const church = aubrune.tiled.root.getObjectByName('eglise') as Mesh | undefined;
+    if (church === undefined) throw new Error('église absente');
+    const { geometry } = church;
+    const drawn = (): number => {
+      (church.onBeforeRender as (...args: unknown[]) => void)(0, 0, aubrune.camera);
+      return geometry.drawRange.count / 3;
+    };
+    expect(drawn()).toBe(0);
+    aubrune.look(church.position.x, church.position.z, 28, 450);
+    const whole = trianglesOf(geometry);
+    expect(whole).toBeGreaterThan(10_000);
+    expect(drawn()).toBeGreaterThan(whole * 0.5);
+  });
 
   it('compte la même chose quel que soit le chemin suivi', () => {
     const measure = (x: number, y: number, minutes: number): number => {

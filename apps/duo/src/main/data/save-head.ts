@@ -72,6 +72,10 @@ const BackupSchema = v.object({
   size: v.nullable(Count),
   writtenAt: v.nullable(DateSchema),
   members: Members,
+  /** Reprise un soir par les joueurs: en quittant sa place, elle se range au lieu de s'effacer. */
+  kept: v.optional(v.literal(true)),
+  /** Écrite après celle qu'elle suit, et datée d'avant: sa date est peut-être fausse. */
+  clock: v.optional(v.boolean()),
 });
 export type SaveBackup = v.InferOutput<typeof BackupSchema>;
 export { BackupSchema };
@@ -110,6 +114,8 @@ const marks = {
   restored: v.optional(v.literal(true)),
   /** Une sauvegarde plus récente était abîmée: les deux salons le disent, jusqu'à la suivante. */
   rescued: v.optional(v.literal(true)),
+  /** Sa date est antérieure à celle de la sauvegarde qu'elle suit: l'horloge a changé. */
+  clock: v.optional(v.boolean()),
 };
 
 /** Tête complète: celle qu'on écrit et celle qui voyage d'une machine à l'autre. */
@@ -132,6 +138,8 @@ const StoredBackupSchema = v.object({
   size: v.fallback(BackupSchema.entries.size, null),
   writtenAt: v.fallback(BackupSchema.entries.writtenAt, null),
   members: v.fallback(Members, null),
+  kept: v.fallback(BackupSchema.entries.kept, undefined),
+  clock: v.fallback(BackupSchema.entries.clock, undefined),
 });
 
 /**
@@ -153,6 +161,7 @@ const StoredHeadSchema = v.object({
   unsure: v.fallback(marks.unsure, undefined),
   restored: v.fallback(marks.restored, undefined),
   rescued: v.fallback(marks.rescued, undefined),
+  clock: v.fallback(marks.clock, undefined),
   /**
    * Des révisions que la tête ne cite pas attendent d'être rangées dans `anciennes/`: aucune ne
    * s'efface tant que ce marqueur est là.
@@ -287,6 +296,8 @@ export function backupOf(head: SaveHead, reason: SaveBackup['reason'], at: numbe
     size: head.size,
     writtenAt: head.writtenAt === UNKNOWN_DATE ? null : head.writtenAt,
     members: head.members,
+    ...(head.restored === true ? { kept: true as const } : {}),
+    ...(head.clock === true ? { clock: true } : {}),
   };
 }
 
@@ -334,6 +345,7 @@ export function nextHead(
     readonly unread?: boolean;
     readonly restored?: boolean;
     readonly rescued?: boolean;
+    readonly clock?: boolean;
   },
 ): SaveHead {
   const reason = options.reason ?? 'previous';
@@ -350,6 +362,7 @@ export function nextHead(
     ...(options.over !== undefined && options.unsure === true ? { unsure: true as const } : {}),
     ...(options.restored === true ? { restored: true as const } : {}),
     ...(options.rescued === true ? { rescued: true as const } : {}),
+    ...(options.clock === true ? { clock: true } : {}),
     ancestors:
       current === null
         ? []

@@ -4,6 +4,7 @@
  * +x), y en hauteur (0: le plancher de la rame, donc les pieds des joueurs à bord), z vers le sud
  * et la caméra. La rame ne bouge pas: la ville défile.
  */
+import type { Scenery } from '../../donnees/schemas/tramway';
 import { TRAMWAY } from '../../simulation/tramway/reglages';
 
 export const RIDE_SETTINGS = {
@@ -53,9 +54,12 @@ export const RIDE_SETTINGS = {
     jardins: 2,
     tour: 2,
     arcades: 2,
-    tournant: 2,
+    tournant: 3,
     voies: 2,
   },
+
+  /** Le premier morceau d'une traversée d'au moins trois a son modèle: la rive et le pivot du pont. */
+  banks: { tournant: 2 } as Readonly<Partial<Record<Scenery, number>>>,
 
   /** Longueur d'un morceau de décor (m) et nombre de morceaux tenus prêts devant la caméra. */
   chunk: { length: TRAMWAY.ride.chunk, slots: 4, joints: 4 },
@@ -66,13 +70,45 @@ export const RIDE_SETTINGS = {
   far: { period: 24, share: 0.12 },
   /**
    * L'avenue ouverte dans les maisons de l'autre rive (m dans leur période), et la tour de l'Horloge
-   * au bout, entière, vue des quais: le cadre est trop bas pour la montrer entière de près.
+   * au bout, entière, vue des quais: le cadre est trop bas pour la montrer entière de près. `low`: les
+   * maisons basses qui la bordent. `foot`: hauteur des arbres qui cachent son pied (m du modèle).
+   * `dial`: centre du cadran, son nu et son échelle. `real`: à moins de tant de mètres de la vraie, on
+   * ne montre pas celle-ci; `edge`: elle ne paraît ni ne disparaît qu'au-delà de cette abscisse, hors
+   * de l'image (`distantTowerSpan`).
    */
-  avenue: { from: 30.6, to: 35.4, tower: { z: -36.5, scale: 0.68, near: 44 } },
-  /** Vus des Hauteurs, les plans lointains sont en contrebas (m). */
-  valley: { mid: 3.4, far: 1.4 },
+  avenue: {
+    from: 30.6,
+    to: 35.4,
+    low: { within: 10, levels: 2 },
+    tower: {
+      z: -31.2,
+      scale: 0.87,
+      foot: 1.9,
+      dial: { y: 4.57, z: 1.2, scale: 1.52 },
+      hands: { scale: 0.6, thick: 1.5 },
+      real: 22,
+      edge: 19.5,
+    },
+  },
+  /**
+   * Des Hauteurs, la ville est en contrebas (`valleyTown`): hauteur de la terrasse et son bord, puis
+   * les rangs de toits: combien, le premier (z, égout), l'écart et la pente de l'un à l'autre. `far`: la
+   * ligne des toits descend d'autant.
+   */
+  valley: {
+    terrace: 1.15,
+    edge: -12.4,
+    rows: 4,
+    z: -22.5,
+    step: 6,
+    roof: -1.5,
+    fall: 0.15,
+    far: 1,
+  },
   /** Tour de l'Horloge: 50 m, le cadre coupe le haut. Place dans son morceau, nu de sa façade. */
   tower: { x: -3.6, z: -14.6, half: 5, height: 50, door: 2.7, dial: 7.4 },
+  /** Le bout du hall de la Gare, à l'ouest de la tour: nu de sa façade, hauteur bâtie (m). */
+  hall: { z: -15.2, height: 13.8 },
 
   /** Rame provisoire et commune: demi-largeur, plancher au-dessus de la rue, hauteurs (m). */
   tram: {
@@ -223,6 +259,7 @@ export const RIDE_SETTINGS = {
   colors: {
     sky: ['#E3E6D8', '#CFDDDD', '#B5CFD8', '#9DC0D0'],
     cloud: '#F1EFE4',
+    haze: '#8E9FA8',
     skyline: ['#A9B8BE', '#B5C1C3', '#9FB0B9'],
     road: '#A39C92',
     pavement: '#CDC3B1',
