@@ -23,21 +23,18 @@
       "kind": "line",
       "speaker": "jeanne",
       "text": "Quarante et un. Un par nuit où j'ai entendu la sonnerie. Toujours 5 h 12. Tu trouves que le vent est ponctuel, toi ?",
-      "emote": null,
       "next": "n3"
     },
     "n3-vent-1": {
       "kind": "line",
       "speaker": "jeanne",
       "text": "Alors le jour devrait sonner aussi. Je parie deux caramels.",
-      "emote": null,
       "next": "n4"
     },
     "n3-cabane-1": {
       "kind": "line",
       "speaker": "jeanne",
       "text": "Je sais. Sinon je dis à Solange qui a mangé un caramel.",
-      "emote": null,
       "next": "n4"
     },
     "n3": {
@@ -63,7 +60,6 @@
       "kind": "line",
       "speaker": "jeanne",
       "text": "Tu peux venir. Mais on frappe: trois coups, puis deux.",
-      "emote": null,
       "next": null
     }
   }

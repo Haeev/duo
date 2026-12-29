@@ -24,7 +24,6 @@
       "kind": "line",
       "speaker": "odette",
       "text": "J'ai deux poules de trop: Pimprenelle et Capucine. Elles s'ennuient, chez moi.",
-      "emote": null,
       "next": "choix"
     },
     "choix": {
@@ -76,7 +75,6 @@
       "kind": "line",
       "speaker": "odette",
       "text": "Pimprenelle, oui. Capucine a un caractère. Comme moi. Alors ?",
-      "emote": null,
       "next": "choix2"
     },
     "choix2": {
@@ -135,7 +133,6 @@
       "kind": "line",
       "speaker": "odette",
       "text": "Elles dormiront dans ton jardin. Basile leur fera un poulailler, s'il trouve trois mots pour dire oui.",
-      "emote": null,
       "next": null
     }
   }

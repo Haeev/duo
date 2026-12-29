@@ -60,7 +60,6 @@
       "kind": "line",
       "speaker": "marthe",
       "text": "Une fleur par personne. J'ai compté: il en manque deux. Les vôtres. Je ne dis pas ça pour presser.",
-      "emote": null,
       "next": null
     },
     "e2": {
@@ -79,7 +78,6 @@
       "kind": "line",
       "speaker": "marthe",
       "text": "Ta moitié noue mieux que toi. Ce n'est pas un reproche. C'est un fait: j'ai regardé les deux nœuds.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -98,7 +96,6 @@
       "kind": "line",
       "speaker": "marthe",
       "text": "Je sonnerai à dix-sept heures. Un coup par lisse. Deux coups, donc. Honorine en voulait douze: c'est non.",
-      "emote": null,
       "next": null
     }
   }

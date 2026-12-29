@@ -23,7 +23,7 @@
     "n1": {
       "kind": "line",
       "speaker": "jeanne",
-      "text": "« Firmin a avalé son képi » ! Et ça partait d'un croissant ! Et Achille n'a même pas de chat !",
+      "text": "« Firmin a recraché son képi, d'un trait, et c'est signé » ! Ça partait d'un croissant ! Et Achille n'a même pas de chat !",
       "emote": "joy",
       "next": "dit"
     },
@@ -42,8 +42,7 @@
     "n2": {
       "kind": "line",
       "speaker": "jeanne",
-      "text": "J'ai gagné, mais tout le bourg vous a parlé: vous aussi. Solange donne deux savons. Elle dit que ce n'est pas un message.",
-      "emote": null,
+      "text": "Même un papier officiel n'arrive pas entier: j'ai gagné. Mais tout le bourg vous a parlé. Solange donne deux savons. Sans message, dit-elle.",
       "next": null
     }
   }

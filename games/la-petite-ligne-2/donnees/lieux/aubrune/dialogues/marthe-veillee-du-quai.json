@@ -75,7 +75,6 @@
       "kind": "line",
       "speaker": "marthe",
       "text": "Je sonne dix-huit heures trente pour la veillée. Ce n'est pas une heure d'église. Le curé n'a rien dit. Il vient.",
-      "emote": null,
       "next": null
     },
     "e2": {
@@ -94,7 +93,6 @@
       "kind": "line",
       "speaker": "marthe",
       "text": "Ta moitié ne coupe pas la parole. Toi non plus. Sur ce quai, c'est une rareté. Je vous garde le bout du banc.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -113,7 +111,6 @@
       "kind": "line",
       "speaker": "marthe",
       "text": "Honorine n'a dansé avec aucun préfet. Elle a dansé avec le facteur d'alors. Il s'appelait Préfet. Voilà l'histoire vraie.",
-      "emote": null,
       "next": null
     }
   }

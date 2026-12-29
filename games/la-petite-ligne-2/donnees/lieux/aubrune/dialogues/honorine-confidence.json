@@ -24,28 +24,24 @@
       "kind": "line",
       "speaker": "honorine",
       "text": "La nuit de la fermeture, la Compagnie a envoyé un ordre à Ambroise: avancer la pendule d'une minute.",
-      "emote": null,
       "next": "n3"
     },
     "n3": {
       "kind": "line",
       "speaker": "honorine",
       "text": "Pour que le dernier train parte une minute plus tôt. Sans Émile. Il aurait refusé de fermer la ligne, tu comprends: on l'a semé.",
-      "emote": null,
       "next": "n4"
     },
     "n4": {
       "kind": "line",
       "speaker": "honorine",
       "text": "Ambroise a obéi. Firmin l'a vu. La pendule avançait, c'est vrai. Et Ambroise n'a rien volé, c'est vrai aussi.",
-      "emote": null,
       "next": "n5"
     },
     "n5-mens-1": {
       "kind": "line",
       "speaker": "honorine",
       "text": "Je mens sur les préfets, les renards et mon âge. Jamais sur les gens qui partent.",
-      "emote": null,
       "next": "n6"
     },
     "n5": {
@@ -71,7 +67,6 @@
       "kind": "line",
       "speaker": "honorine",
       "text": "Émile est arrivé sur le quai à l'heure. La vraie. Il a regardé les feux du train rapetisser. Il a remis sa casquette.",
-      "emote": null,
       "next": "n7"
     },
     "n7": {
@@ -85,7 +80,6 @@
       "kind": "line",
       "speaker": "honorine",
       "text": "Va le dire à ces deux ânes. Séparément: ensemble, ils n'entendent rien.",
-      "emote": null,
       "next": null
     }
   }

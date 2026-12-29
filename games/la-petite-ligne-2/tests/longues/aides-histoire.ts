@@ -143,6 +143,8 @@ export class Story {
   private visitors: readonly P[] = BOTH;
   /** Une suite facultative à avancer quand l'histoire attend le lit (`null`: rien). */
   spare: (() => void) | null = null;
+  /** Gagne au moins ces centimes de plus par de vrais gestes. */
+  fillPurse: ((cents: number) => void) | null = null;
   /** Temps sans rien à faire avant l'heure du lit, en minutes de jeu. */
   readonly gaps: { readonly day: number; readonly from: string; readonly minutes: number }[] = [];
   /** Le tour de potager du matin, arrosoir en main (`null`: ce duo n'arrose jamais). */
@@ -412,6 +414,8 @@ export class Story {
         r.wait(0.4);
         // Le train attend et le réveil se choisit: le premier couché le met, comme le dit l'objectif.
         if (aimOf(r.sim, p)?.action === 'alarm' && !alarmIsSet(r.sim)) {
+          // Le court délai où l'appui qui couche ne répond pas.
+          r.wait(0.5);
           r.send(p, { type: 'act' });
           r.wait(0.2);
           r.note(`j${String(p)} met le réveil pour le train`);
@@ -1883,6 +1887,7 @@ export class Story {
     const startDay = r.world.common.day;
     const failures = new Map<string, number>();
     const waits = new Map<string, number>();
+    const worked = new Set<string>();
     for (let guard = 0; guard < 600; guard++) {
       this.settle();
       for (const name of this.pendingMoments.splice(0)) this.moment(name);
@@ -1956,6 +1961,13 @@ export class Story {
       if (step === undefined) continue;
       if (tomorrow === step.id && reasons.length === 0)
         reasons.push(`${step.id}: remis à demain 6 jours de suite sans y arriver: ${waited}`);
+      // Bourses vides: le duo retourne travailler, une fois par étape, avant de renoncer.
+      const missing = reasons.map(missingMoney).find((cents) => cents !== null) ?? null;
+      if (missing !== null && this.fillPurse !== null && !worked.has(step.id)) {
+        worked.add(step.id);
+        this.fillPurse(missing);
+        continue;
+      }
       const tries = (failures.get(step.id) ?? 0) + 1;
       failures.set(step.id, tries);
       if (tries === 1) continue;

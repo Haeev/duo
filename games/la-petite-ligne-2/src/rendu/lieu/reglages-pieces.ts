@@ -169,7 +169,7 @@ export const ROOM_STYLES: Readonly<Record<string, RoomStyle>> = {
   tunnel: {
     ...cave,
     pourquoi:
-      'tunnel de chemin de fer: moellons nus, sol de dalles, aucune applique, seules les lampes des niches éclairent',
+      'tunnel de chemin de fer: moellons nus, sol de dalles, aucune applique, seules les lampes des niches éclairent; pas de brume: essayée à 0,25 puis 0,6, elle ne se voyait pas et coûtait deux lectures de texture par pixel',
     lamps: null,
   },
   eglise: {

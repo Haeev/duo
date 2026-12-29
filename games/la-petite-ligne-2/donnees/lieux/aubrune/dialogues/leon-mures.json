@@ -17,14 +17,12 @@
       "kind": "line",
       "speaker": "leon",
       "text": "Quatre poignées de mûres, et je te montre la cachette. C'est pas que j'ai peur d'y aller. C'est que j'ai du foin à sauter.",
-      "emote": null,
       "next": "n2"
     },
     "n2": {
       "kind": "line",
       "speaker": "leon",
       "text": "Pas de mûres en ce moment ? Rosalie en vend en pot, au quai, les jours de train. C'est des mûres aussi, en plus collant.",
-      "emote": null,
       "next": null
     }
   }

@@ -24,7 +24,6 @@
       "kind": "line",
       "speaker": "honorine",
       "text": "Alors, recollée ? Qui l'attendait, sur ce banc, l'homme à la valise ?",
-      "emote": null,
       "next": "choix"
     },
     "choix": {

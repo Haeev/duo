@@ -60,7 +60,6 @@
       "kind": "line",
       "speaker": "margot",
       "text": "Les légumes des deux marmites viennent de chez nous. Paulin fait le tour des tables pour l'entendre dire. Il appelle ça « vérifier ».",
-      "emote": null,
       "next": null
     },
     "e2": {
@@ -79,7 +78,6 @@
       "kind": "line",
       "speaker": "margot",
       "text": "Ta moitié a complimenté les carottes. Paulin a dit non, puis il est parti en remplir un cageot. Faites comme si c'était une surprise.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -98,7 +96,6 @@
       "kind": "line",
       "speaker": "margot",
       "text": "À la ferme, la soupe, c'est tous les soirs. Ici, c'est une fête. Je crois que c'est la même soupe. C'est la table qui change.",
-      "emote": null,
       "next": null
     }
   }

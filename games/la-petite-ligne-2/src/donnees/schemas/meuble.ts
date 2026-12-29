@@ -15,6 +15,7 @@ import {
 import { BrickSchema } from './briques';
 import { DecoSchema } from './logement';
 import { GestureFeedbackOverrideSchema } from './retour-geste';
+import { ClockPaceSchema } from './horloge';
 import { PlacementSchema } from './placement';
 
 const Cells = v.pipe(IntSchema, v.minValue(1), v.maxValue(8));
@@ -40,6 +41,19 @@ export const PropSchema = v.strictObject({
    * se dessine à cette hauteur. Absent: rien ne se pose dessus.
    */
   top: v.exactOptional(v.pipe(FiniteSchema, v.minValue(0.05), v.maxValue(3))),
+  /** Marche de son cadran (`horloge.ts`); absent: une horloge suit l'heure du monde. */
+  clock: v.exactOptional(ClockPaceSchema),
+  /**
+   * Passage ouvert sur le dehors (bouche de tunnel, porche, soupirail): la lumière du dehors, à sa
+   * couleur de l'heure, entre au sol sur la largeur du passage et s'éteint à `reach` mètres;
+   * `height`: hauteur du vide (m). Absent: rien n'entre.
+   */
+  daylight: v.exactOptional(
+    v.strictObject({
+      reach: v.pipe(FiniteSchema, v.minValue(0.5), v.maxValue(8)),
+      height: v.pipe(FiniteSchema, v.minValue(0.3), v.maxValue(6)),
+    }),
+  ),
   /** Ce qu'il sait faire, dans l'ordre de priorité de la touche d'action; une brique de chaque sorte au plus. */
   bricks: v.pipe(v.array(BrickSchema), v.maxLength(4)),
   /** Mode déco: couche, surface, dedans ou dehors, confort (`logement.ts`); absent: au sol, dedans, confort 1. */

@@ -24,7 +24,6 @@
       "kind": "line",
       "speaker": "firmin",
       "text": "Un: une pendule à l'heure. Deux: un signal qui marche. Trois: une voie dégagée. Quatre: une commande prête sur le quai.",
-      "emote": null,
       "next": "n3"
     },
     "n3": {
@@ -38,7 +37,6 @@
       "kind": "line",
       "speaker": "firmin",
       "text": "Aucun. Le vent n'a pas d'article. Au travail.",
-      "emote": null,
       "next": "fin"
     },
     "n4": {
@@ -64,7 +62,6 @@
       "kind": "line",
       "speaker": "firmin",
       "text": "La voie d'abord: vers l'ouest, après la barrière. Des ronces jusqu'au poste d'aiguillage. Tu en as pour des jours. Parfait.",
-      "emote": null,
       "next": null
     }
   }

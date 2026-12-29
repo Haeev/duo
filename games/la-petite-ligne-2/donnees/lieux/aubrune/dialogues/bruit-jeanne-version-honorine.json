@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "id": "bruit-jeanne-version-honorine",
+  "villager": "jeanne",
+  "priority": 62,
+  "when": [
+    {
+      "type": "remembered",
+      "key": "aubrune.bruit.jeanne-versions",
+      "equals": "ouvert"
+    },
+    {
+      "type": "remembered",
+      "key": "aubrune.bruit.honorine-entendu",
+      "of": "actor"
+    },
+    {
+      "type": "not",
+      "condition": {
+        "type": "remembered",
+        "key": "aubrune.bruit.version-honorine-dite"
+      }
+    }
+  ],
+  "once": null,
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "kind": "line",
+      "speaker": "jeanne",
+      "text": "Honorine dit « recraché » ? Oh, le pauvre ! Attends, j'écris. Et l'autre version ? Ne me dis pas que c'est la même.",
+      "emote": "joy",
+      "next": "dit"
+    },
+    "dit": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "remember",
+          "key": "aubrune.bruit.version-honorine-dite",
+          "value": true,
+          "by": "duo"
+        }
+      ],
+      "next": null
+    }
+  }
+}

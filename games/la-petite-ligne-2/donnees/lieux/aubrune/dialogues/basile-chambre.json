@@ -17,7 +17,6 @@
       "kind": "line",
       "speaker": "basile",
       "text": "Cave ? Non. Pas sur le plan.",
-      "emote": null,
       "next": "n2"
     },
     "n2": {
@@ -31,14 +30,12 @@
       "kind": "line",
       "speaker": "basile",
       "text": "Oui. Du long. Du sec.",
-      "emote": null,
       "next": "fin"
     },
     "n3-mots-1": {
       "kind": "line",
       "speaker": "basile",
       "text": "Quinze. Fatigué.",
-      "emote": null,
       "next": "fin"
     },
     "n3": {
@@ -64,7 +61,6 @@
       "kind": "line",
       "speaker": "basile",
       "text": "Ma coupe. Là-haut, sur la Côte. Barrière ouverte. Huit bûches.",
-      "emote": null,
       "next": null
     }
   }

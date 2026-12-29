@@ -24,7 +24,6 @@
       "kind": "line",
       "speaker": "armand",
       "text": "Les clarinettes. Je les ai gardées sous le bras, au cas où. Enfin, c'est un peu pour ça que je suis là.",
-      "emote": null,
       "next": "donner"
     },
     "donner": {
@@ -57,7 +56,6 @@
       "kind": "line",
       "speaker": "armand",
       "text": "Toujours pleines, vos poches. Enfin, je ne suis pas pressé.",
-      "emote": null,
       "next": null
     }
   }

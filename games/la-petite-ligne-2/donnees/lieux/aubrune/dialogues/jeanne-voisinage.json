@@ -25,7 +25,6 @@
       "kind": "line",
       "speaker": "jeanne",
       "text": "Je parie que vous ne connaîtrez personne ici ! Une coquille de la grève, et je note votre nom pour de vrai.",
-      "emote": null,
       "next": "dit"
     },
     "dit": {

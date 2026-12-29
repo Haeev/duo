@@ -40,7 +40,7 @@ function placesOf(part: Part): Part['done'] {
 }
 
 /** Le joueur de cette partie est-il à son rendez-vous ? `null`: elle n'en donne pas. */
-function isThere(look: Place, run: RoleHolder, part: Part): boolean | null {
+export function isThere(look: Place, run: RoleHolder, part: Part): boolean | null {
   const places = placesOf(part);
   if (places.length === 0) return null;
   const actor = playerOfRole(run, part.role);

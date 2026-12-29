@@ -17,7 +17,6 @@
       "kind": "line",
       "speaker": "colette",
       "text": "Les légumes, c'est moi qui les donne: je les avais pris chez les Delmas pour ma soupe. Ma soupe attendra. Firmin, non.",
-      "emote": null,
       "next": "don"
     },
     "don": {
@@ -45,7 +44,6 @@
       "kind": "line",
       "speaker": "colette",
       "text": "Deux carottes, un poireau, deux pommes de terre. Le jarret, Honorine s'en charge. La cuisine, c'est vous.",
-      "emote": null,
       "next": null
     }
   }

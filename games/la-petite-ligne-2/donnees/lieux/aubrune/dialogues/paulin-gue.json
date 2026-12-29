@@ -33,14 +33,12 @@
       "kind": "line",
       "speaker": "paulin",
       "text": "Le milieu du gué emporté par la crue. Ma charrette ne nage pas. Six pierres plates, des grèves, et je signe ton papier.",
-      "emote": null,
       "next": "n2"
     },
     "n2": {
       "kind": "line",
       "speaker": "paulin",
       "text": "Pas avant. Je suis têtu. Demande à Margot: elle te le dira gentiment.",
-      "emote": null,
       "next": null
     },
     "a1": {
@@ -54,7 +52,6 @@
       "kind": "line",
       "speaker": "paulin",
       "text": "Voilà. Un gué. Ça ne se signe pas, un gué, mais ça se respecte. Ton registre, par contre: donne.",
-      "emote": null,
       "next": null
     }
   }

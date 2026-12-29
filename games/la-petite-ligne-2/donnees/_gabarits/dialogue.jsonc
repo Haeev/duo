@@ -51,7 +51,8 @@
   "start": "bonjour",
   "nodes": {
     // Réplique: 150 caractères au plus (trois lignes du bandeau). "speaker": un habitant ou "player".
-    // "emote": surprise, question, joy, anger, sad, idea, ou null. "next": nœud suivant, null = fin.
+    // "emote": surprise, question, joy, anger, sad, idea; absent: aucune (ne pas
+    //   écrire null: les fiches sont embarquées). "next": nœud suivant, null = fin.
     // "opens" (facultatif): un écran ouvert chez celui qui lit, une fois la réplique lue; le fermer
     //   passe au nœud suivant. Écrans: "character-editor" (l'éditeur de personnage). Exemple:
     //   donnees/lieux/train-de-nuit/dialogues/controleur-papiers.json (nœud "photo").

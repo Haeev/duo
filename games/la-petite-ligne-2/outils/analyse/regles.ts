@@ -16,6 +16,7 @@ export const REGLES = [
   'fait-orphelin',
   'porte-fermee',
   'a-deux',
+  'avis-muet',
 ] as const;
 export type Regle = (typeof REGLES)[number];
 

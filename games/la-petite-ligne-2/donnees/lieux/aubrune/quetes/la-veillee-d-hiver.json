@@ -49,6 +49,7 @@
         {
           "id": "pommes",
           "objective": "La table du quai manque de dessert: Odette a des pommes d'hiver. Fais-en cuire deux au réchaud et porte-les à Colette.",
+          "doneText": "La table du quai a son dessert.",
           "target": {
             "villager": "colette"
           },

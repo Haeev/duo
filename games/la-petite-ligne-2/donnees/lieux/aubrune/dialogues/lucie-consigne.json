@@ -17,7 +17,6 @@
       "kind": "line",
       "speaker": "lucie",
       "text": "Bonjour-bonjour ! J'ai épluché le registre de la Poste. Année 1987: « Un sac en souffrance, consigne de la halte d'Aubrune. »",
-      "emote": null,
       "next": "n2"
     },
     "n2": {
@@ -31,14 +30,12 @@
       "kind": "line",
       "speaker": "lucie",
       "text": "Pas si vite: la consigne est fermée, et la clé est dans la poche de Firmin. Avec tout le reste.",
-      "emote": null,
       "next": "fin"
     },
     "n3-dedans-1": {
       "kind": "line",
       "speaker": "lucie",
       "text": "Du papier ! C'est ce que je réponds à Odette. À toi, je dis: du papier qui attend.",
-      "emote": null,
       "next": "fin"
     },
     "n3": {
@@ -64,7 +61,6 @@
       "kind": "line",
       "speaker": "lucie",
       "text": "Demande-lui la clé. À moi, il répond par des numéros d'articles. Toi, il t'aime bien: il te répond par des horaires.",
-      "emote": null,
       "next": null
     }
   }

@@ -79,7 +79,6 @@
       "kind": "line",
       "speaker": "lucie",
       "text": "Ta moitié est sur ma photo de dix heures, de dos, un bouquet à la main. Très réussie, la photo. Je vous la tire en double.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -98,7 +97,6 @@
       "kind": "line",
       "speaker": "lucie",
       "text": "J'ai accroché une enveloppe vide à la lisse, avec les fleurs. Pour les lettres qui arriveront. Ça compte comme une fleur, non ?",
-      "emote": null,
       "next": null
     }
   }

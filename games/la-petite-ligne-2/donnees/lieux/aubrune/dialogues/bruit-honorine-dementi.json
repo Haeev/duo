@@ -15,6 +15,11 @@
         "type": "remembered",
         "key": "aubrune.bruit.honorine-dementi-dit"
       }
+    },
+    {
+      "type": "item_in_bag",
+      "item": "constat-du-kepi",
+      "count": 1
     }
   ],
   "once": null,
@@ -23,20 +28,37 @@
     "n1": {
       "kind": "line",
       "speaker": "honorine",
-      "text": "Non mâché ? Quel dommage. J'ai dit à tout le monde que je l'avais vu faire. Bon. Je dirai que c'était un autre képi.",
-      "emote": null,
-      "next": "dit"
+      "text": "Un papier signé, pour un képi ? Alors c'est grave. On ne signe pas pour rien.",
+      "next": "prise"
     },
-    "dit": {
+    "prise": {
       "kind": "effects",
       "effects": [
+        {
+          "type": "take_item",
+          "item": "constat-du-kepi",
+          "count": 1
+        },
         {
           "type": "remember",
           "key": "aubrune.bruit.honorine-dementi-dit",
           "value": true,
           "by": "duo"
+        },
+        {
+          "type": "remember",
+          "key": "aubrune.bruit.honorine-entendu",
+          "value": true,
+          "by": "actor",
+          "of": "actor"
         }
       ],
+      "next": "n2"
+    },
+    "n2": {
+      "kind": "line",
+      "speaker": "honorine",
+      "text": "Et s'il l'a sur la tête, c'est qu'il l'a recraché. Le pauvre homme ! Je vais prévenir Jeanne, avec des ménagements.",
       "next": null
     }
   }

@@ -60,7 +60,6 @@
       "kind": "line",
       "speaker": "armand",
       "text": "La cire fond à soixante-deux degrés. Enfin... je l'ai lu. J'ai aussi lu qu'il ne fallait pas y mettre le doigt. Trop tard.",
-      "emote": null,
       "next": null
     },
     "e2": {
@@ -79,7 +78,6 @@
       "kind": "line",
       "speaker": "armand",
       "text": "Ta moitié m'a posé une question sur les étoiles. Enfin... j'ai répondu sur les grenouilles. Je crois que ça a plu quand même.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -98,7 +96,6 @@
       "kind": "line",
       "speaker": "armand",
       "text": "Les enfants ont fait le leur en classe. Celui de Léon a trois mèches. Enfin... c'est un chandelier, techniquement.",
-      "emote": null,
       "next": null
     },
     "heure": {
@@ -121,7 +118,6 @@
       "kind": "line",
       "speaker": "armand",
       "text": "Au lavoir. Pour mon premier maître d'école. Il disait: parle plus fort. Enfin... ici, les grenouilles m'entendent très bien.",
-      "emote": null,
       "next": null
     }
   }

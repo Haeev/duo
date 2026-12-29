@@ -60,7 +60,6 @@
       "kind": "line",
       "speaker": "achille",
       "text": "Une veillée, c'est une nuit où tout le monde fait mon métier: rester debout en attendant que ça lève. Je me sens moins seul.",
-      "emote": null,
       "next": null
     },
     "e2": {
@@ -79,7 +78,6 @@
       "kind": "line",
       "speaker": "achille",
       "text": "Ta moitié m'a demandé si je verrais le premier train. Je pétris à cette heure-là, dos à la voie. Toutes les nuits, je le rate d'un dos.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -98,7 +96,6 @@
       "kind": "line",
       "speaker": "achille",
       "text": "J'ai mis la pâte de la tourte à lever sur le banc du quai. Elle a pris l'air de la voie. Ça donne un goût de départ.",
-      "emote": null,
       "next": null
     }
   }

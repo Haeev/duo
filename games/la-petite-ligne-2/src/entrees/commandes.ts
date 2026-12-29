@@ -7,6 +7,8 @@
 import type { Input } from '@duo/sdk';
 import type { GameAction } from '../actions';
 import type { CameraInput } from '../rendu/camera';
+import type { PlayerIndex } from '../donnees/schemas/communs';
+import type { ReadonlyWorld } from '../etat/monde';
 import type { GameView } from '../session';
 import type { StepInput } from '../simulation/noyau/entrees';
 import { choiceTakesKeys, gestureAsked } from '../simulation/scenes/attente';
@@ -36,6 +38,15 @@ export interface ControlsOptions {
    * action, ni caméra ne partent à la simulation tant que c'est vrai.
    */
   readonly captured?: () => boolean;
+  /**
+   * L'image de cette machine est au noir: rien ne part. Le dernier appui d'action donné au noir est
+   * retenu; il ne part qu'à pleine lumière (`lit`), s'il a moins de `veiledActMs`, si la partie en
+   * est au même endroit, et jamais pour ce que le joueur n'a pas pu lire (`blindAct`). La première
+   * touche d'après compte tout de suite (aucun écran ne vient de se fermer).
+   */
+  readonly veiled?: () => boolean;
+  /** L'image est éclairée à plein (le fondu est fini); absent: dès qu'elle n'est plus au noir. */
+  readonly lit?: () => boolean;
   /** Horloge en temps réel, en millisecondes (essais). */
   readonly now?: () => number;
   readonly tuning?: InputTuning;
@@ -44,6 +55,8 @@ export interface ControlsOptions {
 export interface Controls {
   /** À appeler une fois par pas de simulation: envoie les intentions, renvoie les commandes tenues. */
   step(): StepInput;
+  /** Pause, reprise, fenêtre quittée: l'appui retenu au noir est oublié. */
+  readonly forget: () => void;
 }
 
 const SLOTS: readonly GameAction[] = ['slot-1', 'slot-2', 'slot-3', 'slot-4', 'slot-5'];
@@ -71,6 +84,30 @@ export function worldMove(
   out.moveY = (-forward * cos + side * sin) / length;
 }
 
+/** Ce joueur est-il à bord d'un tram ? */
+function onTram(world: ReadonlyWorld, local: PlayerIndex): boolean {
+  return (world.places[world.common.place]?.tramway?.rides[local] ?? null) !== null;
+}
+
+/** Où en est la partie: un appui retenu ne passe pas d'une phase, d'un lieu ou d'une scène à l'autre. */
+function moment(world: ReadonlyWorld | null, local: PlayerIndex | null): string {
+  if (world === null || local === null) return '';
+  const run = world.common.story?.scene ?? null;
+  const beat = run === null ? '' : `${run.id}:${String(run.beat)}`;
+  return `${world.common.phase}|${world.common.place}|${String(onTram(world, local))}|${beat}`;
+}
+
+/** Un appui à l'aveugle vaudrait ici une réponse: vote du trajet, demande à bord du tram, réveil au lit, geste de scène. */
+function blindAct(view: GameView, world: ReadonlyWorld | null, local: PlayerIndex | null): boolean {
+  if (world === null || local === null) return false;
+  return (
+    world.common.phase === 'travel' ||
+    onTram(world, local) ||
+    view.aim(local)?.second !== undefined ||
+    gestureAsked({ world, content: view.content }, local) !== null
+  );
+}
+
 export function createControls(options: ControlsOptions): Controls {
   const { input, view } = options;
   const camera = options.camera ?? null;
@@ -85,6 +122,8 @@ export function createControls(options: ControlsOptions): Controls {
   // relâchée et que le délai en temps réel soit passé: un Espace tardif ne rouvre pas la conversation.
   let actLocked = false;
   let unlockAt = 0;
+  /** Dernier appui d'action donné au noir: son heure (ms) et où en était la partie. */
+  let held: { readonly at: number; readonly where: string } | null = null;
   /** L'appui que la scène demandait au pas précédent (scène et temps), `null`: aucun. */
   let pressAsked: string | null = null;
   let wasDown = false;
@@ -92,19 +131,24 @@ export function createControls(options: ControlsOptions): Controls {
   let beatShown: string | null | undefined;
 
   return {
+    forget: () => {
+      held = null;
+    },
     step() {
       seq += 1;
       const world = view.world();
       const local = view.localIndex();
       const me = world === null || local === null ? null : world.players[local];
 
-      const captured = wasCaptured || (options.captured?.() ?? false);
+      const veiled = options.veiled?.() ?? false;
+      const captured = wasCaptured || (options.captured?.() ?? false) || veiled;
       const nowCaptured = options.captured?.() ?? false;
       if (wasCaptured && !nowCaptured) {
         actLocked = true;
         unlockAt = now() + tuning.actReleaseGuardMs;
       }
       if (nowCaptured) actLocked = false;
+      const screenHeld = wasCaptured;
       wasCaptured = nowCaptured;
 
       const forward = captured ? 0 : (input.isDown('up') ? 1 : 0) - (input.isDown('down') ? 1 : 0);
@@ -131,6 +175,15 @@ export function createControls(options: ControlsOptions): Controls {
 
       // Les appuis sont toujours lus (ils ne restent pas en attente), mais ignorés sous capture.
       let act = input.wasPressed('act');
+      // Un écran qui a la touche, ou qui vient de la rendre, l'a déjà prise pour lui.
+      if (nowCaptured || screenHeld) held = null;
+      else if (veiled) {
+        if (act) held = { at: now(), where: moment(world, local) };
+      } else if (held !== null && (options.lit?.() ?? true)) {
+        const fresh = now() - held.at < (tuning.veiledActMs ?? 0);
+        act ||= fresh && held.where === moment(world, local) && !blindAct(view, world, local);
+        held = null;
+      }
       // Un geste demandé par une scène prend la touche: elle ne vise plus rien d'autre, le verrou
       // n'a plus de raison d'être. Tenue depuis la réplique, elle commence le maintien; un appui
       // demandé (`press`), lui, doit être neuf.

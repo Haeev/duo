@@ -60,7 +60,6 @@
       "kind": "line",
       "speaker": "firmin",
       "text": "Aucun train avant 5 h 12. Je le sais. Je suis sur le quai depuis six heures quand même. Un quai, ça s'occupe.",
-      "emote": null,
       "next": null
     },
     "e2": {
@@ -79,7 +78,6 @@
       "kind": "line",
       "speaker": "firmin",
       "text": "Ta moitié a la craie, toi le registre. Ou l'inverse. Mon oncle faisait tout seul. Il aurait donné cher pour être deux.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -98,7 +96,6 @@
       "kind": "line",
       "speaker": "firmin",
       "text": "Le premier matin, je vous ai parlé d'un car. Il n'y a jamais eu de car. ... N'en parlons plus. Reprends de la tourte.",
-      "emote": null,
       "next": null
     }
   }

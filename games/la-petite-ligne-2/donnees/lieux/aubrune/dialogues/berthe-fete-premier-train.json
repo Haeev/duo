@@ -60,7 +60,6 @@
       "kind": "line",
       "speaker": "berthe",
       "text": "J'ai moulu exprès pour la tourte. Farine de veillée: je la passe deux fois. Ma meule a râlé. Elle râle, mais elle le fait.",
-      "emote": null,
       "next": null
     },
     "e2": {
@@ -79,7 +78,6 @@
       "kind": "line",
       "speaker": "berthe",
       "text": "Ta moitié et toi, vous êtes la raison pour laquelle mon moulin tourne. Je ne le dirai pas deux fois. Ma meule, si: elle radote.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -98,7 +96,6 @@
       "kind": "line",
       "speaker": "berthe",
       "text": "Un train qui revient, un moulin qui repart. On dit que ça n'a aucun rapport. C'est la même eau, pourtant, et les mêmes gens.",
-      "emote": null,
       "next": null
     }
   }

@@ -60,7 +60,6 @@
       "kind": "line",
       "speaker": "martial",
       "text": "On m'a demandé de bénir les marmites. J'ai béni les cuisinières: c'est plus sûr, et ça couvre les soupes à venir.",
-      "emote": null,
       "next": null
     },
     "e2": {
@@ -79,7 +78,6 @@
       "kind": "line",
       "speaker": "martial",
       "text": "Ta moitié m'a servi sans que je demande. C'est ce que j'essaie d'expliquer en chaire depuis des années. En une louche, c'était fait.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -98,7 +96,6 @@
       "kind": "line",
       "speaker": "martial",
       "text": "Une soupe chaude après une côte, vent de face: je ne connais pas de meilleure preuve. De quoi ? Je cherche encore. Mais c'en est une.",
-      "emote": null,
       "next": null
     }
   }

@@ -26,6 +26,8 @@ export interface TestProbe {
   phase(): string | null;
   /** Lieu construit par le rendu (`null`: aucun). */
   placeId(): string | null;
+  /** L'image de cette machine est éclairée à plein (ni au noir, ni en fondu); vrai sans rendu. */
+  lit(): boolean;
   /** Statistiques du rendu de la dernière image (appels de dessin, triangles...). */
   stats(): unknown;
   /** Hôte seulement: place un joueur (mètres, repère de la carte). Faux chez l'invité. */
@@ -92,6 +94,7 @@ export function installTestProbe(options: ProbeOptions): TestProbe {
     aim: (player) => (player === 0 || player === 1 ? view.aim(player) : null),
     phase: () => view.world()?.common.phase ?? null,
     placeId: () => renderer?.placeId() ?? null,
+    lit: () => renderer?.lit() ?? true,
     stats: () => renderer?.stats() ?? null,
     teleport(player, x, y, facing) {
       const target = playerOf(player);

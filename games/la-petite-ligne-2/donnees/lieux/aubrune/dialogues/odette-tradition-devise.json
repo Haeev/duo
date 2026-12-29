@@ -60,14 +60,12 @@
       "kind": "line",
       "speaker": "odette",
       "text": "La devise d'Ambroise au tableau. Il passe devant tous les matins pour la relire. Il croit que je ne le vois pas.",
-      "emote": null,
       "next": null
     },
     "a-change": {
       "kind": "line",
       "speaker": "odette",
       "text": "Ma devise est effacée, celle d'Ambroise est revenue. Je ne dirai rien. Je l'ai déjà dit à trois personnes, ça ne compte plus.",
-      "emote": null,
       "next": null
     },
     "b": {
@@ -91,14 +89,12 @@
       "kind": "line",
       "speaker": "odette",
       "text": "« On a de la place. » Ma proposition, au tableau. Bon, celle de Firmin. Mais c'est moi qui l'ai dite.",
-      "emote": null,
       "next": null
     },
     "b-change": {
       "kind": "line",
       "speaker": "odette",
       "text": "Ma devise au tableau, cette année ! Je passe devant trois fois par jour pour vérifier que la craie tient.",
-      "emote": null,
       "next": null
     }
   }

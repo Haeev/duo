@@ -65,6 +65,8 @@ import {
   type RenderStyle,
 } from './encre/index';
 import { type LampHost, placeLights } from './encre/lumieres';
+import { beyondVolumes } from './lieu/hors-carte';
+import { passageDaylight } from './lieu/jour-des-passages';
 import {
   describeDynamic,
   describePlace,
@@ -297,6 +299,13 @@ export interface GameRenderer {
    * (`FrameInfo` de la boucle du SDK). Le moteur dessine `view.frame(alpha)`.
    */
   frame(dt: number, alpha?: number): void;
+  /**
+   * L'image est au noir (ouverture, départ, arrivée): rien ne se voit, donc ce joueur ne doit ni
+   * marcher, ni agir, ni lire (`main.ts`). Propre à chaque machine.
+   */
+  veiled(): boolean;
+  /** Le fondu d'après le noir est fini: l'image est éclairée à plein. */
+  lit(): boolean;
   /** Lieu construit et affiché (`null`: aucun), pour annoncer `place_loaded` à l'hôte. */
   placeId(): string | null;
   /**
@@ -1276,6 +1285,8 @@ class Engine implements GameRenderer {
     this.litFinder = null;
     this.litBuildings = new Map();
     this.lampHosts = lampHosts(this.options.view.content, id);
+    for (const [building, { clock }] of gameLightSheets(id))
+      if (clock !== null) gameClocks.setPace(`${id}/${building}`, clock);
     this.spaces = null;
     this.room = undefined;
     this.exits = [];
@@ -1300,7 +1311,12 @@ class Engine implements GameRenderer {
       content,
       place,
       // Repères des coins de pêche et des zones à insectes: fixes, tirés des données du lieu.
-      [...markerVolumes(content, id), ...fences, ...(this.options.extras?.(id) ?? [])],
+      [
+        ...markerVolumes(content, id),
+        ...beyondVolumes(place),
+        ...fences,
+        ...(this.options.extras?.(id) ?? []),
+      ],
       undefined,
       !tiled,
     );
@@ -1337,6 +1353,7 @@ class Engine implements GameRenderer {
         },
       );
       this.tiled.eye.camera = this.camera;
+      this.tiled.daylight = (room) => passageDaylight(place, content.props, room);
       this.scene.add(this.tiled.root);
     }
     this.place = new PlaceScene(
@@ -1518,6 +1535,14 @@ class Engine implements GameRenderer {
     else camera.up.set(0, 1, 0);
     camera.lookAt(pose.x, focusHeight, pose.y);
     camera.updateProjectionMatrix();
+  }
+
+  veiled(): boolean {
+    return this.cut.dark;
+  }
+
+  lit(): boolean {
+    return !this.cut.running;
   }
 
   frame(dt: number, alpha = 0): void {
@@ -1736,6 +1761,9 @@ class Engine implements GameRenderer {
       this.table.position.x = pose.x;
       this.table.position.z = pose.y;
     }
+    const onShow = imposed === null ? this.rig.shows() : null;
+    place.occlusion.shown = onShow;
+    if (this.tiled !== null) this.tiled.occlusion.shown = onShow;
     place.applyOcclusion(place.occlusion.update(dt, subjects, this.toCamera));
     const radius = imposed?.reach ?? viewRadius(pose, this.aspect);
     this.held.x = pose.x;
@@ -1835,7 +1863,10 @@ class Engine implements GameRenderer {
     radius: number,
     lights: InkLights | null,
   ): void {
-    gameClocks.set(world.minutes);
+    const { memory } = world.progress;
+    // Une vue d'outil montre l'heure finale, sans attendre l'aiguille qui file.
+    const passed = this.imposed === null ? dt : Infinity;
+    gameClocks.set(world.minutes, (key) => memory[key]?.v === true, passed);
     const ink = this.ink;
     if (ink === null) {
       this.renderer.render(this.scene, this.camera);

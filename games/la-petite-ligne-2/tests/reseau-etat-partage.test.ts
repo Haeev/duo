@@ -57,6 +57,8 @@ const LOCAL: Readonly<Record<string, string>> = {
     'état du générateur aléatoire de la simulation: il change à chaque pas et ne sert qu’à l’hôte, seul à simuler',
   'world.common.story.queue':
     'file des scènes à jouer: l’hôte seul les lance; l’invité, qui y lirait un voyage à venir (`foreseenPlaces`), l’apprend par la scène en cours ou le départ demandé',
+  'world.common.dark':
+    'qui est au noir: chaque machine le dit à l’hôte, qui seul retient l’histoire; l’invité sait déjà ce qu’il voit',
   'world.common.story.paused':
     'scènes rangées qui attendent ailleurs: l’hôte seul les reprend, et huit d’entre elles ne tiennent pas dans la tranche « commun »',
   'world.common.story.departure':
@@ -300,6 +302,7 @@ function fillEverything(sim: Sim): void {
     skip: [false, true],
     arrival: { kind: 'hours', hours: 2 },
   };
+  world.common.dark = [4, null];
   world.common.story = {
     tracked: ['suite-essai', null],
     scene: null,

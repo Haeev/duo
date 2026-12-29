@@ -60,7 +60,6 @@
       "kind": "line",
       "speaker": "paulin",
       "text": "Veiller pour un train. Non. ... J'ai apporté des pommes de terre pour la braise. Ce n'est pas pour le train. C'est pour la braise.",
-      "emote": null,
       "next": null
     },
     "e2": {
@@ -79,7 +78,6 @@
       "kind": "line",
       "speaker": "paulin",
       "text": "Ta moitié m'a dit « à l'an prochain ». Non. ... Si. On sera là. La ferme ne bouge pas, moi non plus.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -98,7 +96,6 @@
       "kind": "line",
       "speaker": "paulin",
       "text": "On a signé après le gué, pas avant. Margot sur la ligne dix-huit, moi sur la dix-neuf. Je voulais la vingt: elle était plus près du bord.",
-      "emote": null,
       "next": null
     }
   }

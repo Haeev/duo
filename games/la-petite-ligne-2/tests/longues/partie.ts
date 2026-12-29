@@ -190,6 +190,9 @@ export function createGame(options: GameOptions = {}): Game {
     story.waitWhy = `épargne: ${String(duoMoney(story))} c sur ${String(goal.cents)} c pour la pièce ${room}`;
     return 'demain';
   };
+  story.fillPurse = (cents) => {
+    workForMoney(story, duoMoney(story) + cents + SAVING_MARGIN, SAVING_UNTIL);
+  };
   story.ride = (key) => rideFor(story, key);
   story.pairCatch = (key) => pairCatchFor(story, key);
   // Le toit posé, l'ardoise de la salle propose « Balayer et emménager »: aucune étape ne le

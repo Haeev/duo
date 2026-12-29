@@ -24,7 +24,6 @@
       "kind": "line",
       "speaker": "achille",
       "text": "Mon chat ?... Mmh. Je n'ai pas de chat. Mais Firmin, lui, reçoit des condoléances. Va voir.",
-      "emote": null,
       "next": "dit"
     },
     "dit": {

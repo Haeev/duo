@@ -75,7 +75,6 @@
       "kind": "line",
       "speaker": "armand",
       "text": "À la veillée, je ne corrige pas de cahiers. Enfin... j'en ai deux dans ma poche. Mais je ne les sors pas. C'est déjà ça.",
-      "emote": null,
       "next": null
     },
     "e2": {
@@ -94,7 +93,6 @@
       "kind": "line",
       "speaker": "armand",
       "text": "Ta moitié m'a demandé de chanter avec Barnabé. Enfin... j'ai battu la mesure avec ma cuillère. C'est de la musique aussi.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -113,7 +111,6 @@
       "kind": "line",
       "speaker": "armand",
       "text": "Sur un quai, je parle mieux qu'ailleurs. Enfin... personne ne me regarde: tout le monde regarde la voie. C'est l'idéal.",
-      "emote": null,
       "next": null
     }
   }

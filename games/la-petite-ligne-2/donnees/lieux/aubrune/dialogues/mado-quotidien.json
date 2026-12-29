@@ -67,7 +67,6 @@
       "kind": "line",
       "speaker": "mado",
       "text": "Salut ! Vite, dis bonjour, j'ai du fer au feu !",
-      "emote": null,
       "next": "t0"
     },
     "t0": {
@@ -86,7 +85,6 @@
       "kind": "line",
       "speaker": "mado",
       "text": "Ha ! Te voilà. J'ai tapé si fort ce matin que la cloche m'a répondu.",
-      "emote": null,
       "next": "t1"
     },
     "t1": {
@@ -105,7 +103,6 @@
       "kind": "line",
       "speaker": "mado",
       "text": "Bonjour ! Pas le temps. Enfin si, deux secondes. Une. Voilà.",
-      "emote": null,
       "next": "t2"
     },
     "t2": {
@@ -124,7 +121,6 @@
       "kind": "line",
       "speaker": "mado",
       "text": "Salut ! Tu veux tenir le marteau ? Non ? Tant pis, c'est le meilleur moment.",
-      "emote": null,
       "next": "t3"
     },
     "t3": {
@@ -143,7 +139,6 @@
       "kind": "line",
       "speaker": "mado",
       "text": "Ha ha ! Bonjour ! Ne fais pas attention aux étincelles, elles sont gentilles.",
-      "emote": null,
       "next": "t4"
     },
     "t4": {
@@ -162,7 +157,6 @@
       "kind": "line",
       "speaker": "mado",
       "text": "Te voilà ! Le fer, c'est comme les gens: tant que c'est chaud, ça se discute.",
-      "emote": null,
       "next": "t5"
     },
     "t5": {
@@ -275,42 +269,36 @@
       "kind": "line",
       "speaker": "mado",
       "text": "Le matin, la forge chauffe. Moi aussi. On démarre ensemble.",
-      "emote": null,
       "next": null
     },
     "midi": {
       "kind": "line",
       "speaker": "mado",
       "text": "Midi ! Je mange d'une main et je tape de l'autre. Ça va plus vite.",
-      "emote": null,
       "next": null
     },
     "soir": {
       "kind": "line",
       "speaker": "mado",
       "text": "Le soir, je range les pinces. Elles ne restent jamais rangées.",
-      "emote": null,
       "next": null
     },
     "nuit": {
       "kind": "line",
       "speaker": "mado",
       "text": "La nuit, le fer refroidit. C'est le seul moment où il se tait. Moi pas.",
-      "emote": null,
       "next": null
     },
     "pluie": {
       "kind": "line",
       "speaker": "mado",
       "text": "Pluie sur l'enclume: ça siffle ! J'adore.",
-      "emote": null,
       "next": null
     },
     "brume": {
       "kind": "line",
       "speaker": "mado",
       "text": "La brume entre dans la forge et ressort en vapeur.",
-      "emote": null,
       "next": null
     }
   }
