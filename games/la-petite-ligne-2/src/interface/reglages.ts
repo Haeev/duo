@@ -3,6 +3,8 @@
  * Valeurs d'`interface.md` (sections 3, 5.2, 6) et de `references-de-ressenti.md` (section 3).
  */
 export interface UiTuning {
+  /** Attente d'un écran à la demande avant de la montrer (ms): plus courte, elle clignoterait. */
+  readonly awaitedSignMs: number;
   /** Repli de la barre d'outils après le dernier changement (ms). */
   readonly toolbarFoldMs: number;
   /** Durée du coup d'œil (ms). */
@@ -107,6 +109,7 @@ export interface UiTuning {
 }
 
 export const UI_TUNING: UiTuning = {
+  awaitedSignMs: 300,
   toolbarFoldMs: 3000,
   glanceMs: 3000,
   tierShowMs: 4000,
