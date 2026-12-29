@@ -17,7 +17,7 @@
 
 | Événement | Son | Niveau (dB) | Priorité | Variations | Qui l'entend |
 |---|---|---|---|---|---|
-| pas sur l'herbe, la terre, le pavé (un par foulée de 0,85 m) | `pas-herbe`, `pas-terre`, `pas-pave` | -14, -13, -9 | 3 | 3 variantes, hauteur 5 à 6 %, niveau 1,5 dB | les deux, l'autre placé |
+| pas sur l'herbe, la terre, le pavé (un par foulée de 0,85 m) | `pas-herbe`, `pas-terre`, `pas-pave` | -14, -7, -7 | 3 | 3 variantes, hauteur 5 à 6 %, niveau 1,5 dB | les deux, l'autre placé |
 | cible visée qui change | `cible` | -10 | 3 | hauteur 2 % | soi |
 | geste réussi (général) | `reussite` | -8 | 2 | niveau 0,5 dB | les deux |
 | geste réussi, ramasser | `ramasser` | -8 | 2 | hauteur 5 % | les deux |
@@ -68,11 +68,13 @@ Sources: `assets-src/son/sons_aubrune.py` (une fabrique par son, table `SONS` av
 | scène `la-felee-sonne` temps 0 | `cloche-felee`: la petite cloche fendue, partiels désaccordés qui battent, un peu de râpe; drôle, pas inquiétante | -11 | 1 | aucune | les deux |
 | `calendar_started` de `train-du-samedi`, `depart-du-train-du-samedi`, `autorail-de-5h12`, `depart-de-l-autorail` (le train passe la barrière) | `passage-a-niveau`: timbre électrique (si 5) frappé 9 fois par seconde, 3,5 s | -13 | 2 | aucune | les deux |
 | scène `la-sonnerie-de-5h12` temps 1, `la-pose-longue` temps 2 | `cinq-douze`: deux coups isolés du même timbre, de loin, puis un roulement grave qu'on peut prendre pour le vent | -8 | 1 | aucune | les deux |
-| pas sur `bois` (plancher), `eau` (gué), `gravier` (galets, ballast), `tapis`; `sable` joue `pas-terre` | `pas-bois`, `pas-eau`, `pas-gravier`, `pas-tapis` (3 variantes chacun) | -10, -15, -12, -15 | 3 | hauteur 5 à 6 %, niveau 1,5 dB | les deux, l'autre placé |
+| pas sur `bois` (plancher), `eau` (gué), `gravier` (galets, ballast), `tapis`; `sable` joue `pas-terre` | `pas-bois`, `pas-eau`, `pas-gravier`, `pas-tapis` (3 variantes chacun) | -6, -15, -10, -12 | 3 | hauteur 5 à 6 %, niveau 1,5 dB | les deux, l'autre placé |
 
 `monnaie` reste dans la table, sans règle (remplacé par `pieces-vente` et `pieces-achat`). Le joueur qui cuisine entend aussi `poser` (signal `dish` de l'interface) avec `plat-reussi`: l'assiette posée sous le tintement, voulu.
 
 **Mesures** (ffmpeg `ebur128`, fichiers décodés; `assets-src/son/mesures.csv`): sonie momentanée maximale de -16,0 à -19,4 LUFS pour les sons de plus de 0,4 s (sauf `peche-moulinet`, -22,9, limité par la crête de ses cliquets: niveau de jeu -8 dB au lieu de -10), crêtes de -1,2 à -6,9 dBFS; les sons de moins de 0,4 s (pas, découpe, meuble posé, déclic) sont limités par leur crête (-1,3 à -2,4 dBFS), mesurés de -20 à -29 LUFS par une fenêtre plus longue qu'eux, comme les pas du lot L9. Part de l'énergie sous 300 Hz: 0 à 14 % partout, sauf `meuble-poser` (49 à 52 %, sous le plafond de 60 %). Poids: 44 fichiers, 382 Ko. Mémoire décodée: environ 50 s de son mono, soit 9,6 Mo à 48 kHz, dont 30 s pour les cinq cloches et sonneries (candidates à un décodage à la demande si le plafond l'exige).
+
+**Pas, un même niveau** (29 décembre 2026, constat C74): les trois variantes d'un sol sortent à la sonie de la plus faible (0,3 LU d'écart au plus), puis `volumeDb` met les sols à moins de 3 LU les uns des autres: en jeu, herbe -33,3, terre -33,8, pavé -34,3, gravier -33,8, bois -34,6, eau -33,8, tapis -36,1 LUFS momentanés. `controler.py` et `tests/pas-niveaux.test.ts` refusent un écart plus grand.
 
 ### Points d'accroche (branchés le 2026-11-11 au matin, `src/audio/donnees/evenements.json`, test `tests/audio-accroches.test.ts`)
 
@@ -177,7 +179,7 @@ Réponse 72 du client: « un air différent selon l'heure et la météo, et selo
 - **Silences voulus**: après 150 à 240 s de musique (90 à 150 s la nuit et au 5 h 12), 50 à 100 s de calme (90 à 170 s la nuit) où seule l'ambiance reste. Pas de silence pendant le voyage ni les scènes.
 - **Thème d'arrivée**: un lieu qu'on atteint (ou la partie qui commence) joue son thème court de 5,8 s, la musique attend 5 s.
 - **Jingles**: la musique recule de 5 à 10 dB pendant le jingle et revient doucement. L'autre joueur entend les jingles « les deux » 3 dB plus bas; le repas partagé ne s'entend que chez son joueur.
-- **Réglage du joueur**: volume de la musique séparé (`setSettings({ music })`, défaut 0,8, clé `la-petite-ligne-2.musique`) et coupure; la musique sort sur le bus `music` du SDK, sous les effets (niveau de jeu -6 dB).
+- **Réglage du joueur**: volume de la musique séparé (`setSettings({ music })`, défaut 0,8, clé `la-petite-ligne-2.musique`) et coupure; le curseur « Volume » du carnet s'applique par-dessus, aux effets comme à la musique (29 décembre 2026). Elle sort sur le bus `music` du SDK, sous les effets (niveau de jeu -6 dB au volume d'origine: `levelDb` -4,06 et curseur à 80 %).
 
 ### Morceaux (60 à 90 s, boucle sans couture, deux tiges `fond` et `air`)
 
