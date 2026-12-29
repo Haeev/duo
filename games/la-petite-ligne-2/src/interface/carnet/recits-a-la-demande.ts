@@ -7,8 +7,7 @@ import type { Content } from '../../donnees/charger';
 import type { PlayerIndex } from '../../donnees/schemas/communs';
 import type { ReadonlyWorld } from '../../etat/monde';
 import type { Intent } from '../../simulation/noyau/entrees';
-import type { GameEvent } from '../../simulation/noyau/evenements';
-import type { StepLine } from '../etape-franchie';
+import type { StepDone, StepLine } from '../etape-franchie';
 import { UI_TUNING } from '../reglages';
 import { noticeTime } from '../temps-avis';
 import type { TabDeps } from './onglet';
@@ -16,7 +15,6 @@ import type { StoryReader } from './recits';
 import type * as Recits from './recits-lot';
 
 type Lot = typeof Recits;
-type StepDone = Extract<GameEvent, { type: 'quest_step_done' }>;
 
 /** Délai avant de retenter un chargement qui a échoué (ms). */
 const RETRY_MS = 5000;
@@ -114,7 +112,7 @@ export interface StepLinesOptions {
  * porte l'étape et qui a entendu quoi: la ligne attend cet état, et le lot qui sait l'écrire.
  *
  * Le HUD n'en a jamais plus d'une d'avance: c'est en paraissant qu'elle s'écrit, d'après l'état du
- * moment (rien « à relire » qui l'ait déjà été), qu'elle dit au carnet quel récit D ouvrira, et
+ * moment (rien « à lire » qui l'ait déjà été), qu'elle dit au carnet quel récit D ouvrira, et
  * qu'elle résume les autres s'il y en a trop, ou si elles attendent depuis longtemps.
  */
 export function createStepLines(content: Content, options: StepLinesOptions): StepLines {
@@ -124,15 +122,29 @@ export function createStepLines(content: Content, options: StepLinesOptions): St
   let given = false;
   let last: { readonly world: ReadonlyWorld; readonly me: PlayerIndex } | null = null;
   let begun = false;
-  /** Lignes parues et pas encore lues, avec les récits qu'elles annoncent. */
-  let shown: { readonly text: unknown; readonly stories: StepLine['stories'] }[] = [];
+  /** Lignes parues et pas encore lues; `gone`: elle a cédé la place. */
+  let shown: { readonly text: unknown; readonly gone: () => void }[] = [];
 
   function next(lines: Lot): ReadyLine {
     let taken: readonly StepDone[] | null = null;
     /** Récits que la ligne a annoncés en paraissant, `null`: pas encore parue. */
     let told: StepLine['stories'] | null = null;
-    /** Étapes de cette ligne qui ont annoncé un récit. */
+    /** Étapes de cette ligne qui ont annoncé un récit, et celles que son texte a dites. */
     const missed = new Set<StepDone>();
+    let cited: readonly StepDone[] = [];
+    /** La touche du carnet a mené à l'une des conversations de cette ligne. */
+    const opened = (lines: Lot): boolean => (told ?? []).some((s) => !lines.stillAnnounced(s));
+    /**
+     * Ce qui reste à dire. Une étape a servi si son récit est lu, ou si le texte l'a dite et que la
+     * touche du carnet a mené à sa suite.
+     */
+    const left = (lines: Lot): StepDone[] => {
+      const quests = (told ?? []).filter((s) => !lines.stillAnnounced(s)).map((s) => s.quest);
+      const served = (e: StepDone): boolean =>
+        (cited.includes(e) && quests.includes(e.quest)) ||
+        (missed.has(e) && storiesOf(e).length === 0);
+      return (taken ?? []).filter((e) => !served(e));
+    };
     const storiesOf = (event: StepDone): StepLine['stories'] =>
       last === null
         ? []
@@ -153,26 +165,32 @@ export function createStepLines(content: Content, options: StepLinesOptions): St
         ready = ready.filter((r) => !goes(r));
         given = false;
       }
-      return lines.stepsLine(
-        taken.flatMap((event) => lines.stepLine(world, content, me, event, notebookKey()) ?? []),
-        notebookKey(),
-      );
+      const events = new Map<StepLine, StepDone>();
+      for (const event of taken) {
+        const one = lines.stepLine(world, content, me, event, notebookKey());
+        if (one !== null) events.set(one, event);
+      }
+      const line = lines.stepsLine([...events.keys()], notebookKey());
+      cited = (line?.cited ?? [...events.keys()]).flatMap((l) => events.get(l) ?? []);
+      return line;
+    };
+    // Lue jusqu'au bout, le délai de la touche commence. Quittée pour le carnet qu'elle ouvrait, les
+    // étapes qu'elle n'a pas dites reprennent leur tour, qu'elle ait été assez vue ou non.
+    const gone = (): void => {
+      const stories = told ?? [];
+      if (opened(lines)) ready = [...left(lines).map((event) => ({ event, at: now() })), ...ready];
+      lines.startStoryDelay(stories);
     };
     const made: ReadyLine = {
       text() {
-        // Elle revient à l'écran. Une étape dont le récit est relu, ou dont l'annonce a ouvert le
-        // carnet, a servi: elle s'en va. Les autres, sans récit ou pas encore ouvertes, se relisent.
-        if (told !== null) {
-          const opened = told.filter((s) => !lines.stillAnnounced(s)).map((s) => s.quest);
-          taken =
-            taken?.filter(
-              (e) => !missed.has(e) || (!opened.includes(e.quest) && storiesOf(e).length > 0),
-            ) ?? null;
-        }
+        // Elle revient à l'écran: ce qui a servi s'en va, le reste se relit. Le carnet qu'elle
+        // annonçait s'est ouvert: elle a fini, `gone` rend leur tour aux étapes qu'elle n'a pas dites.
+        if (told === null) shown.push({ text: made.text, gone });
+        else if (opened(lines)) return '';
+        else taken = left(lines);
         const line = write();
         const stories = [...(line?.stories ?? [])];
         for (const event of taken ?? []) if (storiesOf(event).length > 0) missed.add(event);
-        if (told === null && stories.length > 0) shown.push({ text: made.text, stories });
         told = stories;
         // La première suite de la ligne en dernier: c'est elle que le carnet ouvre.
         for (const story of [...stories].reverse()) lines.announceStory(story);
@@ -196,9 +214,9 @@ export function createStepLines(content: Content, options: StepLinesOptions): St
       }
       if (!begun) lines.forgetAnnounced();
       begun = true;
-      // La ligne a cédé la place: elle est lue, et le délai de la touche commence.
-      for (const s of shown) if (noticeTime.current !== s.text) lines.startStoryDelay(s.stories);
+      const over = shown.filter((s) => noticeTime.current !== s.text);
       shown = shown.filter((s) => noticeTime.current === s.text);
+      for (const s of over) s.gone();
       for (const event of waiting.splice(0)) {
         if (world.progress.quests[event.quest]?.passed?.includes(event.step) !== true)
           waiting.push(event);
