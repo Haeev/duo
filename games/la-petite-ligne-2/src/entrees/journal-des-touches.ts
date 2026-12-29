@@ -4,7 +4,7 @@
  * qui a été tapé pendant le gel lui arrive en un seul pas, sans ordre ni nombre. La retenue des
  * touches données au noir (`retenue-au-noir.ts`) lit donc ce journal.
  */
-import type { Input } from '@duo/sdk';
+import { type Input, isTypingTarget } from '@duo/sdk';
 import type { GameAction } from '../actions';
 
 export interface Press {
@@ -39,7 +39,8 @@ export function createPressJournal(
     'keydown',
     (event) => {
       const { code, repeat, timeStamp } = event as KeyboardEvent;
-      if (repeat) return;
+      // Même filtre que le SDK: ce qu'on écrit dans une note ne joue pas.
+      if (repeat || isTypingTarget(event)) return;
       for (const action of JOURNAL_ACTIONS)
         if (input.keysOf(action).includes(code)) presses.push({ action, at: timeStamp });
     },
