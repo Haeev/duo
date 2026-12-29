@@ -446,8 +446,11 @@
   display: inline-flex;
   align-items: flex-start;
   gap: 0.5rem;
-  /* En pour cent de l'interface (son zoom compris): jamais sur le rappel de décision du centre. */
-  max-width: min(24rem, 26%);
+  /*
+   * Trois lignes au plus à toute largeur de fenêtre: jamais moins de 24rem. En fenêtre étroite, il
+   * croiserait le rappel de décision du centre, qui descend sous lui (`--rappel-haut`, le HUD).
+   */
+  max-width: 24rem;
   line-height: 1.3;
   padding: 0.5rem 0.875rem;
   background: var(--paper-raised);
@@ -515,7 +518,8 @@
 .lpl-ui > .decision-rappel {
   position: absolute;
   left: 50%;
-  top: 0.75rem;
+  /* Descendu par le HUD quand l'avis arriverait dessus. */
+  top: var(--rappel-haut, 0.75rem);
   z-index: 39;
   max-width: min(34rem, calc(100% - 34rem));
   transform: translateX(-50%);

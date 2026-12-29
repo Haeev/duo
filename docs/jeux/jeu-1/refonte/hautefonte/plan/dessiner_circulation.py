@@ -32,21 +32,24 @@ ENTRE_DEUX = 0.5                       # m libres au moins entre deux voitures (
 # retrait vers le trottoir pour laisser passer, ce qu'on y fait).
 TOURS = {
     'A': dict(nom='fiacres du boulevard', couleur='#B5452F', places=4, tour=[(182, 350), (194, 350), (194, 420), (121, 420), (121, 390), (182, 390)], files={0: 0.3, 1: 1.0, 3: MONTEE, 4: 1.1, 5: -1.0},
-              arrets=[(5, 14, 0.6, 3.0, "la station du Buffet: on souffle, on attend le train"), (1, 31, 0.4, 0.0, "boulevard: on dépose à l'arrêt du tram, passé le passage des piétons")],
+              arrets=[(5, 14, 0.6, 0.0, "la station du Buffet: on souffle, on attend le train"), (1, 31, 0.4, 0.0, "boulevard: on dépose à l'arrêt du tram, passé le passage des piétons")],
               pourquoi="du boulevard à la gare: rue du Terminus, la Lampisterie en montant, rue des Voyageurs, puis la rue du Buffet et l'Horloge"),
     'B': dict(nom='tour de la gare', couleur='#8A6A1F', places=4, tour=[(182, 420), (121, 420), (121, 390), (182, 390)], files={1: MONTEE, 2: 1.1, 3: 1.0},
-              arrets=[(1, 11, 0.36, 3.4, 'la Lampisterie, à quai devant le primeur: on dépose'),
-                      (3, 5, 0.32, 0.8, 'rue du Buffet: on prend la file des fiacres'),
-                      (3, 12.5, 0.32, 0.8, 'rue du Buffet: tête de file, on charge')],
+              arrets=[(1, 11, 0.36, 3.0, 'la Lampisterie, à quai devant le primeur: on dépose'),
+                      (3, 5, 0.32, 0.0, 'rue du Buffet: on prend la file des fiacres'),
+                      (3, 12.5, 0.32, 0.0, 'rue du Buffet: tête de file, on charge')],
               pourquoi="le tour court, celui qui fait vivre la rue"),
     'C': dict(nom='tour des bureaux', couleur='#3E5A6B', places=3, tour=[(48, 327), (90, 327), (90, 420), (48, 420)], files={1: 1.0, 3: -1.0},
-              arrets=[(0, 20, 0.6, 0.8, 'rue de la Compagnie, au pied du siège'), (3, 40, 0.4, 3.0, 'rue des Aiguilleurs: les logements')],
+              arrets=[(0, 20, 0.6, 0.8, 'rue de la Compagnie, au pied du siège'), (3, 40, 0.4, 2.7, 'rue des Aiguilleurs: les logements')],
               pourquoi="rue de la Compagnie, le Terminus, les Aiguilleurs: les employés"),
-    'D': dict(nom='charrettes à bras', couleur='#5E7A4A', places=2, gabarit=CHARRETTE, allure=AU_PAS, virage=1.4, tour=[(121, 427.5), (121, 440)], files={0: 1.3, 1: 1.3},
-              arrets=[(0, 7, 0.55, 1.0, 'bout de la Lampisterie, rive ouest: un livreur monte ses caisses'), (1, 9, 0.45, 0.0, 'rive est: il charge les vides')],
+    'D': dict(nom='charrettes à bras', couleur='#5E7A4A', places=2, gabarit=CHARRETTE, allure=AU_PAS, virage=1.4, tour=[(121, 427.5), (121, 440)], files={0: 1.0, 1: 1.0},
+              arrets=[(0, 9, 0.55, 0.0, 'bout de la Lampisterie, rive ouest: un livreur monte ses caisses'), (1, 9, 0.45, 0.0, 'rive est: il charge les vides')],
               pourquoi="le cul-de-sac au sud du carrefour, poussées par un livreur à pied: aucun cheval n'y tournerait"),
 }
-# Places du tour occupées, selon l'heure; les autres voitures attendent à leur station, hors de la rue.
+# La place de chacune hors service: on l'y voit à l'arrêt, elle en part et elle y revient (x, y), dans l'ordre du service.
+REPOS = {'A': [(183.7, 358.8), (183.7, 367.35), (183.7, 375.9), (183.7, 384.45)], 'B': [(183.7, 404.5), (162, 388.6), (150, 388.6), (138, 388.6)],
+         'C': [(91.7, 342), (91.7, 402), (49.7, 358)], 'D': [(118.1, 438.5), (118.1, 431.5)]}
+# Combien roulent, selon l'heure; les autres attendent à leur place.
 ROULE = {'A': [(0, 0), (6, 1), (7, 2), (8, 4), (10, 3), (17, 4), (20, 3), (22, 2), (23, 1)],
          'B': [(0, 0), (6, 2), (7, 4), (9, 3), (12, 4), (14, 2), (17, 4), (20, 3), (22, 2), (23, 1)],
          'C': [(0, 0), (7, 1), (8, 3), (10, 1), (12, 3), (14, 1), (17, 3), (19, 1), (22, 0)],
@@ -214,20 +217,18 @@ def places(minute):
 
 
 def genantes():
-    """Les voitures à l'arrêt aujourd'hui qui sont sur une file ou sur un arrêt: ce sont elles qui rouleront."""
+    """Les voitures à l'arrêt aujourd'hui qui gêneraient: trop près d'une file, d'un arrêt ou d'une place de repos."""
     out = []
     for o in PROTO['poses'] + PROTO['generes']:
         if o['type'] not in ('fiacre', 'charrette-de-livraison'):
             continue
-        long_x = o['rotation'] % 2 == 1
+        # La charrette à bras est modelée d'est en ouest, le fiacre du nord au sud.
+        en_x = (o['rotation'] % 2 == 1) == (o['type'] == 'fiacre')
+        elle = (o['x'], o['y'], (1, 0) if en_x else (0, 1), FIACRE if o['type'] == 'fiacre' else (2.7, 1.1))
         for nom in TOURS:
-            pts = [(x, y) for x, y, _, _ in TRACES[nom][0]] + [ou(nom, (a + b) / 2)[:2] for a, b, _, _, r in HORAIRES[nom] if r]
-            # La charrette à bras est modelée d'est en ouest, le fiacre du nord au sud.
-            long_, large = FIACRE if o['type'] == 'fiacre' else (2.7, 1.1)
-            en_x = long_x if o['type'] == 'fiacre' else not long_x
-            dx, dy = (long_ / 2, large / 2) if en_x else (large / 2, long_ / 2)
-            demi = gabarit(nom)[1] / 2
-            if any(abs(x - o['x']) < dx + demi and abs(y - o['y']) < dy + demi for x, y in pts):
+            sur_la_file = [ou(nom, k) for k in range(int(CYCLE))]
+            repos = [(x, y, (1, 0) if y == 388.6 else (0, 1), gabarit(nom)) for x, y in REPOS[nom]]
+            if any(math.dist(p[:2], elle[:2]) < 8 and libre(p, elle) < 0.3 for p in sur_la_file + repos):
                 out.append(o['id'])
                 break
     return out
@@ -292,7 +293,7 @@ def releve():
         lignes.append('| %s | %s | %s m en (%s; %s) | %s, %s, %s m | 0 %%, %d %% du temps | %s, %s m |' % (lib, ', '.join(str(en_route(t, minute)) for t in TOURS), f(avant['rue'][0]), f(avant['rue'][1][0]), f(avant['rue'][1][1]), f(apres[0]), f(apres[len(apres) // 2]), f(apres[-1]), round(100 * vus / n), f(avant['bout'][0]), f(bouts[len(bouts) // 2])))
     lignes += ['', 'Au plus près, il reste %s m libres entre deux voitures (fiacre attelé de 4,9 x 1,7 m, charrette et son livreur de 3,4 x 1,1 m, orientés, toutes places prises, seconde par seconde sur un cycle entier; %s au moins).' % (f(AU_PLUS_PRES), f(ENTRE_DEUX)),
                '', 'À poser rive ouest de la Lampisterie (modèles existants): ' + '; '.join('%s en (%d; %d), de %d h %02d à %d h, %s' % (t, x, y, de // 60, de % 60, a // 60, pq) for t, x, y, de, a, pq in A_QUAI) + '.',
-               '', 'À lever quand ça roulera, parce que sur une file ou sur un arrêt (%d sur %d à l\'arrêt aujourd\'hui): %s.' % (len(GENANTES), sum(1 for o in PROTO['poses'] + PROTO['generes'] if o['type'] in ('fiacre', 'charrette-de-livraison')), ', '.join(GENANTES))]
+               '', 'À lever quand ça roulera, parce que sur une file, sur un arrêt ou à la place de celles qui rouleront (%d sur %d à l\'arrêt aujourd\'hui): %s.' % (len(GENANTES), sum(1 for o in PROTO['poses'] + PROTO['generes'] if o['type'] in ('fiacre', 'charrette-de-livraison')), ', '.join(GENANTES))]
     return lignes
 
 
@@ -327,6 +328,11 @@ def dessin():
         if p['type'] in ('fiacre', 'charrette-de-livraison'):
             a, b = P(p['x'], p['y']).split(',')
             o.append('<circle cx="%s" cy="%s" r="4.5" fill="%s" stroke="#231A17"/>' % (a, b, '#231A17' if p['id'] in GENANTES else '#fff'))
+    for nom, places_ in REPOS.items():
+        for x, y in places_:
+            l, w = gabarit(nom)
+            l, w = (l, w) if y == 388.6 else (w, l)
+            rect(x - l / 2, y - w / 2, l, w, TOURS[nom]['couleur'], 'stroke="#231A17" opacity="0.85"')
     for _, x, y, _, _, _ in A_QUAI:
         rect(x - 0.85, y - 1.8, 1.7, 3.6, '#7A9A6B', 'stroke="#231A17"')
     for x, y, w, h, _ in PASSAGES:
@@ -371,7 +377,7 @@ def dessin():
         o.append('<text x="%d" y="%d" font-size="12" text-anchor="middle">%d h</text>' % (x + 17, base + 16, h))
     y = base + 44
     for t in ("Fiacres au trot (%s m/s), charrettes au pas, même cycle (%d s) pour tous: au plus près, il reste %s m libres entre deux voitures." % (str(ALLURE).replace('.', ','), CYCLE, ('%.1f' % AU_PLUS_PRES).replace('.', ',')),
-              "Ronds: voitures à l'arrêt aujourd'hui, jour et nuit; noirs, celles qui sont sur une file et rouleront; verts, à poser rive ouest, à leurs heures.",
+              "Ronds: voitures à l'arrêt aujourd'hui, jour et nuit; noirs, celles qui cèdent la place aux voitures qui roulent; rectangles de couleur, la place de chacune hors service; verts, à poser rive ouest, à leurs heures.",
               "Rayures blanches: où les passants traversent; la voiture attend au bord une trouée assez longue. Brun: palissades; toutes les rues y finissent, donc chaque tour est fermé.",
               "De minuit à 6 h, rien ne roule. La Lampisterie monte en sens unique: sa rive est garde ses voitures à quai.",
               "Le bout de la Lampisterie (au sud du carrefour) est un cul-de-sac: pas de cheval, des charrettes poussées à la main, de 6 h à midi puis de 14 h à 18 h. Pas d'omnibus: la rue raconte qu'il s'est arrêté là."):

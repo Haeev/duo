@@ -140,14 +140,35 @@ function hourText(minutes: number): string {
 }
 
 /** L'objectif de l'étape là où elle en est (`objectives`), avant remplacement de ses mots. */
-function currentObjective(world: ReadonlyWorld, content: Content, step: QuestStepDef): string {
-  return currentLine(world, content, step)?.text ?? step.objective;
+function currentObjective(
+  world: ReadonlyWorld,
+  content: Content,
+  player: PlayerIndex,
+  step: QuestStepDef,
+): string {
+  return currentLine(world, content, player, step)?.text ?? step.objective;
 }
 
-/** La ligne d'`objectives` en cours, `undefined`: l'objectif de départ. */
-function currentLine(world: ReadonlyWorld, content: Content, step: QuestStepDef) {
-  const context = { world, content, actor: null };
+/** La ligne d'`objectives` en cours pour ce joueur, `undefined`: l'objectif de départ. */
+function currentLine(
+  world: ReadonlyWorld,
+  content: Content,
+  player: PlayerIndex,
+  step: QuestStepDef,
+) {
+  const context = { world, content, actor: player };
   return step.objectives?.find((o) => evaluateStepAll(context, o.when));
+}
+
+/** Ce que vise l'étape pour ce joueur, là où elle en est: la cible de sa ligne, sinon la sienne. */
+export function currentTarget(
+  world: ReadonlyWorld,
+  content: Content,
+  player: PlayerIndex,
+  step: QuestStepDef,
+): QuestStepDef['target'] {
+  const said = currentLine(world, content, player, step)?.target;
+  return said === undefined ? step.target : said;
 }
 
 /**
@@ -332,7 +353,7 @@ export function journal(
                 world,
                 content,
                 player,
-                currentObjective(world, content, s),
+                currentObjective(world, content, player, s),
                 place,
               ),
               together: s.together,
@@ -430,8 +451,7 @@ export function glanceTarget(
   if (place === undefined) return null;
   const steps = feast.kind === 'open' ? feast.steps : activeSteps(found.line, state.passed ?? []);
   for (const step of steps) {
-    const said = currentLine(world, content, step)?.target;
-    const t = said === undefined ? step.target : said;
+    const t = currentTarget(world, content, player, step);
     if (t === null) continue;
     const head = {
       quest,
@@ -440,7 +460,7 @@ export function glanceTarget(
         world,
         content,
         player,
-        currentObjective(world, content, step),
+        currentObjective(world, content, player, step),
         found.place,
       ),
     };

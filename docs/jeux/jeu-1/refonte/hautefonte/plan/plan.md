@@ -680,7 +680,7 @@ Le tableau suppose les objets lisibles (texte par objet posé) et compte les ard
 
 Source: `dessiner_circulation.py`, qui s'arrête si une roue quitte la chaussée ou si deux voitures ont moins de 0,5 m entre elles. Relevé: `circulation-releve.md`.
 
-- **Des tours fermés.** Toutes les rues finissent sur une palissade: une voiture ne peut entrer ni sortir par un bout sans apparaître sous les yeux. Quatre tours, chacun d'un arrêt à lui-même. Une voiture prend ou quitte son service à un arrêt, et seulement si aucun des deux joueurs n'est à moins de 30 m.
+- **Des tours fermés.** Toutes les rues finissent sur une palissade: une voiture ne peut entrer ni sortir par un bout sans apparaître sous les yeux. Quatre tours. Chaque voiture a sa place au bord de la rue (rectangles de couleur): hors service, on l'y voit à l'arrêt; elle en part et elle y revient. Rien ne naît ni ne disparaît. Douze des trente-six voitures immobiles d'aujourd'hui cèdent la place à ces treize-là.
 - **Trois tours de fiacres** (A, B, C), attelés, 4,9 m de long. **Un tour de charrettes à bras** (D), poussées par un livreur à pied dans le cul-de-sac au sud du carrefour, le matin et l'après-midi. La charrette que nous avons n'a pas de cheval: elle ne trotte pas, et il n'y a pas de charrette attelée sans modèle neuf.
 - **Sens unique dans les rues de 6 m** (Voyageurs, Buffet, Horloge, Aiguilleurs, le long de la place, boulevard ouest): on roule d'un côté, les voitures à quai tiennent l'autre. La Lampisterie, large de 8 m, monte aussi en sens unique: ses deux rives gardent leurs voitures.
 - **Même cycle pour tous** (156 s; 2,4 m/s au trot, 1,2 m/s à bras): le contrôle d'un seul cycle vaut pour toute la journée.
@@ -688,13 +688,11 @@ Source: `dessiner_circulation.py`, qui s'arrête si une roue quitte la chaussée
 - **Ce que l'on gagne**: une voiture qui roule dans le cadre 47 à 80 % du temps, contre jamais aujourd'hui. **Ce que l'on ne gagne pas**: entre deux passages, le plus grand vide de la chaussée ne descend que de 14,4 à 13,0 m à midi, et pas du tout à 22 h (passants non comptés).
 - **Pas d'omnibus**: la rue raconte qu'il s'est arrêté là.
 
-**Les passants traversent, la voiture attend.** Dix passages, relevés sur la foule du jeu pendant une journée entière, une demi-seconde à la fois (rayures du plan). Où est un passant se calcule de l'heure: la voiture sait donc d'avance quand le passage sera libre, et ne s'y engage que si elle peut le franchir d'un trait. Simulé de 8 h à 22 h avec les onze fiacres et les deux charrettes: 122 attentes, 2,6 s en moyenne, 25 s au plus; personne n'est touché; l'arrêt suivant rend le retard dans 99 % des cas, car on y reste de 17 à 70 s.
+**Les passants traversent, la voiture attend.** Dix passages, relevés sur la foule du jeu pendant une journée entière, une demi-seconde à la fois (rayures du plan). Où est un passant se calcule de l'heure: la voiture sait donc d'avance quand le passage sera libre, et ne s'y engage que si elle peut le franchir d'un trait. Une journée entière jouée avec la vraie foule: 111 attentes, 2,9 s en moyenne, 11,6 s au plus; personne n'est touché (mais si un joueur retient une voiture au milieu d'un passage, les passants marchent au travers); deux véhicules gardent toujours 0,46 m entre eux.
 
 **Un joueur sur la chaussée, la voiture s'arrête**, à 2 m devant lui et 0,6 m sur les côtés, et attend. Elle ne pousse ni ne blesse. Une autre voiture derrière elle s'arrête aussi.
 
-**La même chose sur les deux ordinateurs, sans rien envoyer de neuf.** L'hôte envoie déjà la place des deux joueurs à chaque pas. Les deux machines décident aux mêmes pas (un sur six, soit cinq fois par seconde) avec la place confirmée à ce pas-là, jamais avec celle que l'invité devine: mêmes entrées, même décision. L'arrêt en cours vit en mémoire, ni sauvegardé ni transmis. Deux cas font un écart, que l'arrêt suivant efface: un message perdu au moment d'une décision, et un invité qui arrive pendant qu'un joueur retient une voiture. Simulé au pire (l'une des deux machines toujours en retard de 0,1 s, un joueur qui traîne sur la chaussée sans arrêt pendant 83 minutes réelles): plus d'une seconde d'écart 0,17 % du temps, 4 s au plus, pendant 34 s au plus. **La seconde n'est donc pas garantie dans ces deux cas.**
-
-**Ce que l'ADR 0026 dit autrement** (décision 6: le trafic ne cède pas et bloque): le tram garde cette règle, les voitures cèdent. À amender si ce plan est accordé. Pour qu'un joueur ne traverse pas une voiture arrêtée, elle bloque ses cases comme la draisine: une ligne à ajouter dans `src/simulation/noyau/obstacles.ts`.
+**La même chose sur les deux ordinateurs, sans rien envoyer de neuf.** L'hôte envoie déjà la place des deux joueurs à chaque pas; les deux machines décident aux mêmes pas, des mêmes positions. Le modèle (place prévue moins un retard), ses limites mesurées et ce qui change pour le trafic sont dans l'amendement de l'ADR 0026. **La seconde d'écart n'est pas garantie** à un invité qui arrive pendant que l'autre traîne sur la chaussée: jusqu'à 30 s, effacé en 3 minutes au plus.
 
 **Coût** (à mesurer par F9 sur le PC, rien n'y est vérifié):
 
@@ -714,34 +712,23 @@ Le cheval et les roues sont immobiles dans le modèle: les jambes et les roues t
 ```jsonc
 {
   "schema": 1,
+  "pourquoi": "...",
   "cycle": 156, // secondes réelles, le même pour tous les tours
   "cars": {
-    "fiacre": {
-      "prop": "fiacre", // une fiche de meuble: son modèle
-      "length": 4.9,
-      "width": 1.7,
-      "speed": 2.4,
-      "legs": [{ "along": 1.2, "height": 0.95 }], // ce qui trotte
-      "wheels": [{ "along": -1.6, "radius": 0.55 }], // ce qui tourne
-      "pushedBy": false, // vrai: un livreur derrière
-      "pourquoi": "le fiacre des stations"
-    }
+    // Une fiche de meuble donne le modèle; gabarit avec le cheval ou le pousseur (m), allure (m/s).
+    "fiacre": { "prop": "fiacre", "length": 4.9, "width": 1.7, "speed": 2.4, "pourquoi": "..." },
+    "charrette": { "prop": "charrette-de-livraison", "length": 3.4, "width": 1.1, "speed": 1.2, "pushed": true, "pourquoi": "..." }
   },
   "tours": {
     "gare": {
       "car": "fiacre",
-      "places": 4,
-      "start": 36, // secondes de décalage dans le cycle
-      // Carrefours du tour, et le côté tenu jusqu'au suivant (m, à droite du milieu de la rue).
-      "path": [
-        { "node": "terminus-buffet", "side": 2.2 },
-        { "node": "lamp-terminus", "side": -0.4 },
-        { "node": "lamp-voyageurs", "side": 1.1 },
-        { "node": "voyageurs-e", "side": 1.0 }
-      ],
-      "stops": [
-        { "after": "lamp-terminus", "shift": 11, "seconds": 30, "aside": 3.4, "pourquoi": "à quai devant le primeur" }
-      ],
+      "turn": 4, // rayon des virages
+      "start": 36, // décalage dans le cycle (s)
+      // Carrefours, et le côté tenu jusqu'au suivant (m, à droite de l'axe).
+      "corners": [{ "x": 182, "y": 420, "side": 2.2 }, { "x": 121, "y": 420, "side": -0.4 }],
+      "stops": [{ "corner": 1, "shift": 11, "aside": 3, "share": 0.36, "pourquoi": "à quai devant le primeur" }],
+      // Une place par voiture, dans l'ordre du service.
+      "rests": [{ "corner": 3, "shift": 4, "aside": -2.7, "pourquoi": "devant le Buffet" }],
       "hours": [{ "minute": 360, "cars": 2 }, { "minute": 420, "cars": 4 }],
       "pourquoi": "le tour court, celui qui fait vivre la rue"
     }
@@ -749,7 +736,7 @@ Le cheval et les roues sont immobiles dans le modèle: les jambes et les roues t
 }
 ```
 
-Les nombres sont des exemples. Les passages ne s'écrivent pas: `pnpm lieu` les tire de `foule.json`. Il refuserait une roue hors de la chaussée, deux voitures à moins de 0,5 m, un arrêt sur un passage, un nœud inconnu, un cycle plus court que le tour. Gabarit commenté, recette et essai d'un tour factice viennent avec le code.
+Les nombres sont des exemples; le vrai fichier sort de `dessiner_circulation.py`, personne n'y tape de coordonnées. Les jambes et les roues à animer viendront avec l'essai sur un fiacre. Les passages ne s'écrivent pas: `pnpm lieu` les tire de `foule.json`. Il refuserait une roue hors de la chaussée, deux voitures à moins de 0,5 m, un arrêt ou une place de repos sur le chemin des passants, un cycle plus court que le tour. Gabarit commenté, recette et essai d'un tour factice viennent avec le code.
 
 **Le creux de 15 h.** Dans le cadre de la Lampisterie (18 x 13 m, trois places, quatre jours), 3,15 passants à 15 h contre 4,66 à midi. En montant la densité de la rue à 0,75 à 15 h (0,45 aujourd'hui), et celle de la gare à 0,45 à 14 h et 0,6 à 16 h (0,3 et 0,4): 4,27 à 15 h et 4,96 à 16 h; les autres heures ne bougent pas. Cela reste un creux, plus un vide. À poser au temps 2.
 
