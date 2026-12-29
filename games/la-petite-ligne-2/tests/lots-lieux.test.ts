@@ -642,6 +642,28 @@ describe('gabarit: un lieu de plus', () => {
     }
   });
 
+  it('une série réservée: la fabrication refuse son meuble cité ailleurs, la même règle que le contrôle d’un lieu', () => {
+    const root = mkdtempSync(path.join(tmpdir(), 'duo-reserves-'));
+    const put = (file: string, value: unknown): void => {
+      mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+      writeFileSync(path.join(root, file), JSON.stringify(value));
+    };
+    try {
+      put('donnees/commun/meubles/lampe.json', { id: 'lampe', series: 'rue', bricks: [] });
+      put('donnees/lieux/ville/carte.json', { objects: [{ id: 'a', type: 'lampe' }] });
+      put('donnees-src/lieux/ville/lot.json', {
+        ...{ schema: 1, series: ['rue'], portraits: [], pourquoi: 'essai' },
+      });
+      expect(readLots(root)).toHaveLength(1);
+      put('donnees/lieux/bourg/logements/chez-soi.json', { stock: { lampe: 2 } });
+      expect(() => readLots(root)).toThrow(
+        'meuble « lampe » réservé au lot de ville, mais cité par donnees/lieux/bourg/logements/chez-soi.json',
+      );
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
   it('FB06: en jeu, une ressource réservée à un autre lot est nommée avec ce lot', () => {
     const files = dataFiles();
     const id = 'fouille-roche';

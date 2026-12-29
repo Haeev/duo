@@ -16,6 +16,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import * as v from 'valibot';
 import type { Plugin } from 'vite';
+import { citationsDe, meublesReserves } from './lieu/citations.ts';
 import { entiersDuPaquet, toucheLesEntiers } from './lieu/entiers.ts';
 
 const PREFIX = 'virtual:lots/';
@@ -62,41 +63,21 @@ function citesResource(node: unknown, id: string): boolean {
 }
 
 /**
- * Le JSON cite-t-il l'un de ces meubles: posé, vendu, offert, fabriqué ? Un champ `type` n'en nomme
- * un que sur un objet de carte ou un meuble (ailleurs: une condition, un événement); `id` jamais.
- */
-function citesProp(node: unknown, props: ReadonlySet<string>): string | null {
-  if (typeof node === 'string') return props.has(node) ? node : null;
-  if (typeof node !== 'object' || node === null) return null;
-  const object = node as Readonly<Record<string, unknown>>;
-  const placed = 'id' in object || ('x' in object && 'y' in object);
-  for (const [key, value] of Object.entries(object)) {
-    if (!Array.isArray(node) && (key === 'id' || (key === 'type' && !placed))) continue;
-    const found = citesProp(value, props);
-    if (found !== null) return found;
-  }
-  return null;
-}
-
-/**
- * Une ressource réservée n'est pas au démarrage: citée hors du lot, par son nom ou par un meuble
- * réservé qui la donne, elle arrêterait le jeu livré.
+ * Un meuble ou une ressource réservés ne sont pas au démarrage: cités hors du lot, ils arrêteraient
+ * le jeu livré. Une ressource l'est aussi par un meuble réservé qui la donne. La règle qui dit
+ * qu'un JSON cite un meuble est celle du contrôle des lieux (`lieu/citations.ts`).
  */
 function checkReserved(root: string, lots: readonly PlaceLot[], tell: Tell): void {
-  const claims = lots.flatMap((lot) =>
-    lot.ressources.map((id) => ({
-      id,
-      lot,
-      /** Meubles réservés qui la donnent. */
-      givers: new Set(
-        lot.props
-          .filter((file) => file.startsWith(`${PROPS}/`))
-          .filter((file) => citesResource(readJson(path.join(root, file)), id))
-          .map((file) => path.basename(file, '.json')),
-      ),
-    })),
+  const claims = lots.flatMap((lot) => lot.ressources.map((id) => ({ id, lot })));
+  const reserved = meublesReserves(root);
+  if (claims.length === 0 && reserved.size === 0) return;
+  /** Les ressources réservées que donne chaque meuble réservé. */
+  const given = new Map(
+    [...reserved.keys()].map((prop) => {
+      const sheet = readJson(path.join(root, PROPS, `${prop}.json`));
+      return [prop, claims.filter(({ id }) => citesResource(sheet, id)).map(({ id }) => id)];
+    }),
   );
-  if (claims.length === 0) return;
   const data = path.join(root, 'donnees');
   const files = ['commun', 'lieux'].flatMap((folder) =>
     !existsSync(path.join(data, folder))
@@ -106,25 +87,33 @@ function checkReserved(root: string, lots: readonly PlaceLot[], tell: Tell): voi
           .map((file) => `/donnees/${folder}/${file.split(path.sep).join('/')}`),
   );
   for (const file of files.sort()) {
-    const text = readFileSync(path.join(root, file), 'utf8');
-    for (const { id, lot, givers } of claims) {
-      if (file.startsWith(`/donnees/lieux/${lot.place}/`) || lot.props.includes(file)) continue;
-      const names = [id, ...givers].some((name) => text.includes(`"${name}"`));
-      if (!names) continue;
-      const data = JSON.parse(text) as unknown;
-      const giver = citesProp(data, givers);
-      if (giver === null && !citesResource(data, id)) continue;
-      tell(
-        `donnees-src/lieux/${lot.place}/lot.json: ressource « ${id} » réservée au lot de ${lot.place}, mais citée par ${file.slice(1)}${giver === null ? '' : ` (meuble « ${giver} »)`}`,
-        lot.place,
-        id,
-      );
+    const ours = (lot: PlaceLot): boolean =>
+      file.startsWith(`/donnees/lieux/${lot.place}/`) || lot.props.includes(file);
+    const json = readJson(path.join(root, file));
+    const props = new Set(citationsDe(json, reserved).map(({ meuble }) => meuble));
+    for (const lot of lots) {
+      if (ours(lot)) continue;
+      const head = `donnees-src/lieux/${lot.place}/lot.json:`;
+      const cited = [...props].filter((prop) => reserved.get(prop) === lot.place);
+      for (const id of lot.ressources) {
+        const giver = cited.find((prop) => given.get(prop)?.includes(id) === true);
+        if (giver === undefined && !citesResource(json, id)) continue;
+        tell(
+          `${head} ressource « ${id} » réservée au lot de ${lot.place}, mais citée par ${file.slice(1)}${giver === undefined ? '' : ` (meuble « ${giver} »)`}`,
+          `${RESOURCES}/${id}.json`,
+        );
+      }
+      for (const prop of cited)
+        tell(
+          `${head} meuble « ${prop} » réservé au lot de ${lot.place}, mais cité par ${file.slice(1)}`,
+          `${PROPS}/${prop}.json`,
+        );
     }
   }
 }
 
-/** Reçoit une ressource mal réservée: la faute, le lieu du lot et la ressource. */
-type Tell = (fault: string, place: string, id: string) => void;
+/** Reçoit une fiche mal réservée: la faute et le chemin de la fiche. */
+type Tell = (fault: string, sheet: string) => void;
 const refuse: Tell = (fault) => {
   throw new Error(fault);
 };
@@ -135,25 +124,21 @@ export function readLots(root: string): PlaceLot[] {
 }
 
 /**
- * Les mêmes pour un serveur (Atelier, `pnpm dev`): une ressource mal réservée reste au démarrage, et
+ * Les mêmes pour un serveur (Atelier, `pnpm dev`): une fiche mal réservée reste au démarrage, et
  * sa faute se lit dans la page au lieu de la fermer. Seule la fabrication du jeu la refuse.
  */
 function lotsToWorkOn(root: string): { readonly lots: PlaceLot[]; readonly faults: string[] } {
   const faults: string[] = [];
   const wrong = new Set<string>();
-  const lots = lotsOf(root, (fault, place, id) => {
+  const lots = lotsOf(root, (fault, sheet) => {
     faults.push(fault);
-    wrong.add(`${place} ${id}`);
+    wrong.add(sheet);
   });
-  const kept = lots.map((lot) => {
-    const out = lot.ressources.filter((id) => wrong.has(`${lot.place} ${id}`));
-    const sheets = new Set(out.map((id) => `${RESOURCES}/${id}.json`));
-    return {
-      ...lot,
-      props: lot.props.filter((file) => !sheets.has(file)),
-      ressources: lot.ressources.filter((id) => !out.includes(id)),
-    };
-  });
+  const kept = lots.map((lot) => ({
+    ...lot,
+    props: lot.props.filter((file) => !wrong.has(file)),
+    ressources: lot.ressources.filter((id) => !wrong.has(`${RESOURCES}/${id}.json`)),
+  }));
   return { lots: kept, faults };
 }
 
@@ -195,11 +180,7 @@ function lotsOf(root: string, tell: Tell): PlaceLot[] {
     const sheets = ressources.map((id) => `${RESOURCES}/${id}.json`);
     for (const [i, sheet] of sheets.entries())
       if (!existsSync(path.join(root, sheet)))
-        tell(
-          `${file}: ressource « ${ressources[i] ?? ''} » sans fiche (${sheet.slice(1)})`,
-          place,
-          ressources[i] ?? '',
-        );
+        tell(`${file}: ressource « ${ressources[i] ?? ''} » sans fiche (${sheet.slice(1)})`, sheet);
     lots.push({
       place,
       props: [...series.flatMap((id) => seriesOf.get(id) ?? []), ...sheets],
