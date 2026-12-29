@@ -33,7 +33,9 @@ export function createCommandQueue(settings: NetSettings['input']): CommandQueue
   let stale = 0;
   /** Touche d'action de la dernière commande reçue et sortie de la file, jouée ou écartée. */
   let act = false;
-  /** Un appui était dans une commande écartée: la prochaine jouée le porte (un tap ne se perd pas). */
+  /** Touche d'action de la dernière commande jouée telle quelle. */
+  let shown = false;
+  /** Un appui, ou le relâchement d'avant, était dans une commande écartée: la prochaine jouée le dit. */
   let owed = false;
 
   function drop(frame: StepInput | undefined): void {
@@ -42,23 +44,19 @@ export function createCommandQueue(settings: NetSettings['input']): CommandQueue
     act = frame.act;
   }
 
-  /** La commande ne change rien après `before`: ni pas, ni appui ou relâchement de l'action. */
-  function idleAfter(frame: StepInput, before: StepInput | null): boolean {
-    return !moving(frame, settings.moveDeadzone) && frame.act === (before?.act ?? false);
-  }
-
   /**
    * Rattrapage d'un retard (rafale après un trou): on écarte d'abord les commandes sans effet.
    * Un pas de marche n'est écarté qu'au-delà du plafond (machine figée): l'invité reculerait.
    */
   function catchUp(): void {
-    let before = last;
+    let before = act;
     for (let i = 0; i < frames.length && frames.length > settings.idleBuffered;) {
       const frame = frames[i];
       if (frame === undefined) break;
-      if (idleAfter(frame, before)) frames.splice(i, 1);
+      // Sans effet: ni pas, ni appui ou relâchement de l'action.
+      if (!moving(frame, settings.moveDeadzone) && frame.act === before) frames.splice(i, 1);
       else {
-        before = frame;
+        before = frame.act;
         i += 1;
       }
     }
@@ -83,8 +81,10 @@ export function createCommandQueue(settings: NetSettings['input']): CommandQueue
         last = frame;
         ack = frame.seq;
         stale = 0;
+        const pressed = owed || (frame.act && !act && shown);
         act = frame.act;
-        const played = owed && !frame.act ? { ...frame, act: true } : frame;
+        shown = frame.act;
+        const played = pressed ? { ...frame, pressed: true as const } : frame;
         owed = false;
         return played;
       }

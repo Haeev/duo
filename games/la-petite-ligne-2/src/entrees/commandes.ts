@@ -87,6 +87,7 @@ export function createControls(options: ControlsOptions): Controls {
   let unlockAt = 0;
   /** L'appui que la scène demandait au pas précédent (scène et temps), `null`: aucun. */
   let pressAsked: string | null = null;
+  let wasDown = false;
 
   return {
     step() {
@@ -137,8 +138,11 @@ export function createControls(options: ControlsOptions): Controls {
           : gestureAsked({ world, content: view.content }, local);
       const run = world?.common.story?.scene ?? null;
       const press = asked === 'press' && run !== null ? `${run.id}:${String(run.beat)}` : null;
-      // On arrive au rendez-vous touche déjà tenue: cet appui-là n'était pas pour la scène.
-      if (press !== null && press !== pressAsked && input.isDown('act') && !act) actLocked = true;
+      // On arrive au rendez-vous touche déjà tenue, ou la fenêtre reprend la main sous une touche
+      // restée enfoncée (elle se rabaisse sans appui): cet appui-là n'était pas pour la scène.
+      const down = input.isDown('act');
+      if (press !== null && down && !act && (press !== pressAsked || !wasDown)) actLocked = true;
+      wasDown = down;
       pressAsked = press;
       if (asked === 'hold' || (asked === 'press' && act)) actLocked = false;
       if (actLocked) {
@@ -183,8 +187,9 @@ export function createControls(options: ControlsOptions): Controls {
         moveX: captured ? 0 : move.moveX,
         moveY: captured ? 0 : move.moveY,
         run: !captured && input.isDown('run'),
-        // Un appui bref, relâché avant ce pas, compte pour le geste demandé: il dure un pas.
-        act: !captured && !actLocked && (input.isDown('act') || (asked !== null && act)),
+        // La touche ne part que pour un geste que l'écran demande: tenue en attendant la lecture de
+        // l'autre, elle vaudrait pour un geste pas encore vu. Un appui bref dure un pas.
+        act: !captured && !actLocked && (asked !== null || world === null) && (down || act),
       };
     },
   };

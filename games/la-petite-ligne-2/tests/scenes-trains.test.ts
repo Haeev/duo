@@ -66,9 +66,16 @@ describe('trains de l’histoire', () => {
     later.world.common.day += 1;
     wait(later, 0.5);
     expect(onTrack(later)).toBe('train-du-samedi:stopped');
-    // La fin de l'acte la rappelle à la ligne: il repart.
+    // La fin de l'acte la rappelle à la ligne: il l'attend, elle monte, il repart (AZ01).
     remember(contextOf(later), 'aubrune.train.en-gare', false, 'duo');
-    wait(later, 3);
+    const aboard = (): boolean =>
+      later.world.places[AUBRUNE]?.villagers.rosalie?.life?.presence === 'away';
+    for (let i = 0; i < 900 && !aboard(); i++) {
+      expect(onTrack(later)).toBe('train-du-samedi:stopped');
+      stepHeld(later, []);
+    }
+    expect(aboard(), 'montée').toBe(true);
+    wait(later, 0.5);
     expect(onTrack(later)).toBe('train-du-samedi:leaving');
     wait(later, 25);
     expect(onTrack(later)).toBe('');

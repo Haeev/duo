@@ -299,6 +299,35 @@ describe('AW02: la clôture suit l’ouverture de l’année', () => {
       expect(sim.world.common.story?.scene?.id).toBe(closing);
     });
 
+    it(`${quest}: ouverture manquée l’an suivant, plus rien ne mène à la clôture (AZ03)`, () => {
+      const limit = [1020, 1230, 1020, 1140][i] ?? 0;
+      const sim = opened(quest, day, scene);
+      const line = placeOf(content).quests[quest];
+      const steps = (line?.chapters ?? []).flatMap((c) => c.steps);
+      // Tout est fait la première année, sauf la clôture.
+      const mine = sim.world.progress.quests[quest];
+      if (mine === undefined) throw new Error(quest);
+      mine.passed = steps
+        .filter((s) => !s.done.some((c) => c.type === 'scene_seen' && c.scene === closing))
+        .map((s) => s.id);
+      if (sim.world.common.story) sim.world.common.story.tracked = [quest, quest];
+      const asked = (): string =>
+        journal(sim.world, content, 0)
+          .find((e) => e.quest === quest)
+          ?.steps.map((s) => s.objective)
+          .join(' ') ?? '';
+      dayAt(sim, day + YEAR, limit - 5);
+      expect(asked()).not.toContain(DATES[i]);
+      sim.world.minutes = limit + 1;
+      expect(asked()).toContain(DATES[i]);
+      expect(glanceTarget(sim.world, content, 0)).toBeNull();
+      sim.world.minutes = minute;
+      expect(asked()).toContain(DATES[i]);
+      // L'ouverture jouée ce jour-là, la clôture se demande.
+      remember(contextOf(sim), `scenes.aubrune.${scene}`, day + YEAR, 'duo');
+      expect(asked()).not.toContain(DATES[i]);
+    });
+
     it(`${quest}: la clôture d’une autre année ne donne pas les récompenses de celle-ci`, () => {
       const sim = afterStory(content, QUESTS);
       // Loin de l'ouverture: c'est la mémoire qui la dit vue.
