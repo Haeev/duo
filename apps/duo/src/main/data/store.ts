@@ -8,6 +8,7 @@ import { PLAYER_COLORS } from '../../shared/players';
 import { checkPseudo } from '../../shared/pseudo';
 import type { Profile, Settings } from '../../shared/state';
 import { readJsonSafe, writeJsonSafe } from './safe-write';
+import { SaveHeadSchema } from './save-head';
 
 export const DATA_FORMAT = 1;
 
@@ -91,6 +92,25 @@ const SettingsFileSchema = v.object({
     v.record(v.pipe(v.string(), v.maxLength(64)), v.array(v.pipe(v.string(), v.maxLength(64)))),
     {},
   ),
+  /**
+   * Partie commune qui n'est jamais arrivée ici, et que l'autre ordinateur a mise de côté
+   * pour celle d'un autre duo: celui qui héberge ensuite doit le lire, même Duo relancé.
+   * Clé: jeu et ordinateur d'en face.
+   */
+  strandedSaves: v.fallback(
+    v.optional(
+      v.record(
+        v.pipe(v.string(), v.maxLength(128)),
+        v.object({
+          head: SaveHeadSchema,
+          other: v.boolean(),
+        }),
+      ),
+      {},
+    ),
+    // Un simple rappel: illisible, il ne doit pas emporter les réglages.
+    {},
+  ),
   /** Dernière partie mise de côté par Duo que le salon de chaque jeu a dite (son rang, `at`). */
   seenConflicts: v.optional(
     v.record(v.pipe(v.string(), v.maxLength(64)), v.pipe(v.number(), v.minValue(0))),
@@ -112,6 +132,7 @@ export const DEFAULT_SETTINGS: SettingsFile = {
   unsavedEnd: null,
   lastLostExit: null,
   keptOver: {},
+  strandedSaves: {},
 };
 
 export interface MachineData {

@@ -132,10 +132,11 @@ describe('HH02: « Jouer sans elle » ne cache pas la retrouvée d’ici', () =>
     const { net, a, b } = await without();
     const id = (noteOf(a) as { id: string }).id;
     expect((await a.platform.handleIntent('salon:restore-save', { id })).ok).toBe(true);
-    await settle(net, 1000);
-    // L'accord donné tient: l'hôte lit ce qu'il laisse, l'invité ce que l'on joue sans lui prendre.
-    expect(noteOf(a)).toMatchObject({ kind: 'unreceived', accepted: true, label: 'Compteur 4' });
-    expect(noteOf(b)).toMatchObject({ kind: 'undelivered', without: true });
+    await until(net, 'copiée', () => a.state().salon?.peerCopy === 'up-to-date');
+    // Les fichiers de l'invité ne se lisent plus dans ce montage: les deux salons disent la reprise.
+    await until(net, 'dite aux deux', () => kind(a) === 'fallback' && kind(b) === 'fallback');
+    expect(noteOf(a)).toMatchObject({ kind: 'fallback', label: 'Compteur 41' });
+    expect(noteOf(b)).toMatchObject({ kind: 'fallback', label: 'Compteur 41' });
     expect(a.state().salon?.save).toMatchObject({ label: 'Compteur 41' });
     const labels = (await b.saves.backups(GAME_ID)).map((copy) => copy.label);
     expect([...labels, (await b.saves.head(GAME_ID))?.label]).toContain('Compteur 4');
