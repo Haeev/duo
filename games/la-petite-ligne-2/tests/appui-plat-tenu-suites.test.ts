@@ -3,6 +3,7 @@
 // photo prend la rame qui part (KK06).
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createMealHint } from '../src/interface/astuce-plat-garde';
+import { azertyLabel } from '../src/interface/index';
 import { eatPrompt } from '../src/interface/manger';
 import { refusalText, TEXTS } from '../src/interface/textes';
 import { eatRefusal, heldMeal } from '../src/simulation/besoins/manger';
@@ -262,7 +263,7 @@ describe('KK03: le plat gardé se dit en peu de mots, et se mange depuis le sac'
     ecran.emit(appui);
     ecran.frames(2);
     expect(ecran.notice().replaceAll('\u00a0', ' ')).toContain(
-      'Tu peux le manger depuis le carnet (C).',
+      `Tu peux le manger depuis le carnet (${azertyLabel('KeyC')}).`,
     );
     const vus = new Map<string, string>();
     const memoire = {

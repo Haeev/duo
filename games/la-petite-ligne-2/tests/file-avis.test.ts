@@ -1397,6 +1397,59 @@ describe('file des avis', () => {
     expect(heard).toHaveLength(5);
     expect([heard[0], heard[2], heard[4]]).toEqual(['', '', '']);
     expect(heard[1]).toContain(h.sim.world.players[0].name);
+    // Et de quel côté: l'œil le lit au bord de l'écran (DK04).
+    expect(heard[1]).toMatch(/, à droite, à \d+ m\./u);
+  });
+
+  it('le jeton du coup d’œil se range sous le rappel, sans le couvrir (DJ01, DJ04)', () => {
+    const h = hudOf();
+    const banner = document.createElement('div') as unknown as FakeElement;
+    banner.className = 'decision-rappel';
+    h.root.append(banner);
+    const token = h.root.querySelector('.glance-other');
+    if (token === null) throw new Error('jeton');
+    const box = (left: number, top: number, w: number, height: number): object => ({
+      left,
+      top,
+      right: left + w,
+      bottom: top + height,
+      width: w,
+      height,
+    });
+    Object.assign(banner, { getBoundingClientRect: () => box(400, 10, 400, 80) });
+    const at = (): number => Number.parseFloat(String(token.style.top));
+    Object.assign(token, { getBoundingClientRect: () => box(550, at() - 15, 100, 30) });
+    // L'autre est au nord: son jeton se pose en haut, au milieu.
+    const [me, other] = [h.sim.world.players[1].body, h.sim.world.players[0].body];
+    Object.assign(other, { x: me.x, y: me.y - 60 });
+    h.hud.glance(h.now());
+    h.run(200);
+    expect(at() - 15).toBeGreaterThanOrEqual(90);
+    banner.hidden = true;
+    h.run(200);
+    expect(at() - 15).toBeLessThan(90);
+  });
+
+  it('l’objet pris en main se dit quand on change de case, et la barre nomme ses cases (DK07)', () => {
+    const h = hudOf();
+    const me = h.sim.world.players[1];
+    me.toolbar[0] = { item: 'pain', count: 2 };
+    me.toolbar[1] = null;
+    me.selected = 0;
+    const said = (): string => h.root.querySelector('.en-main-dit')?.textContent ?? '?';
+    h.run(300);
+    expect(said()).toBe('');
+    me.selected = 1;
+    h.run(FRAME);
+    expect(said()).toBe('Case vide.');
+    me.selected = 0;
+    h.run(FRAME);
+    expect(said()).toMatch(/^Pain, 2 sur/u);
+    // Une bouchée ne le redit pas.
+    me.toolbar[0] = { item: 'pain', count: 1 };
+    h.run(FRAME);
+    expect(said()).toMatch(/^Pain, 2 sur/u);
+    expect(h.root.querySelector('.slot')?.getAttribute('role')).toBe('img');
   });
 
   it('un avis ordinaire attend aussi que le titre d’une scène s’efface, sans perdre son temps (DA08)', () => {
