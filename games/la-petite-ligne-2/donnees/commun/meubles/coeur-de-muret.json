@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "coeur-de-muret",
+  "name": "Muret",
+  "model": "wicket-mill-core",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": null,
+  "pourquoi": "La pierre d'un côté du portillon de la berge: ouvert, seule la baie se passe. Caché dans le muret du modèle du verrou.",
+  "bricks": [],
+  "placement": {
+    "family": "exterieur"
+  }
+}

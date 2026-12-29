@@ -185,11 +185,12 @@ def _coeur_de_jambage(s, ctx):
 def _bouche_de_tunnel(s, ctx):
     """La sortie vue de la galerie: les pieds de l'arc du portail (4,6 m d'ouverture, comme dehors,
     dans une galerie de 5 m), chaulés jusqu'à 1 m pour qu'on les trouve dans le noir, et le seuil de
-    pierre claire entre eux. Ils dépassent de 20 cm: un corps qui longe la paroi ne les touche pas."""
+    pierre claire entre eux. Ils sont pris dans la paroi, qui arrête: 3 cm de saillie, pas plus,
+    pour qu'un corps qui la longe ne les traverse pas."""
     p = ctx.tons("pierre_claire")
-    boite(s, -2.28, 2.28, 0, 0.025, -0.4, -0.06, "pierre", p[2], tremble=0.0)
+    boite(s, -2.45, 2.45, 0, 0.025, -0.4, -0.06, "pierre", p[2], tremble=0.0)
     for c in (-1, 1):
-        a, b = sorted((c * 2.3, c * 2.5))
+        a, b = sorted((c * 2.47, c * 2.5))
         boite(s, a, b, 0, 1.0, -0.5, 0.3, "pierre", ctx.un("email"), tremble=0.0)
         boite(s, a, b, 1.0, 1.25, -0.5, 0.3, "moellon", p[0], tremble=0.0)
     return {}
@@ -203,6 +204,13 @@ def _plaque_de_tunnel(s, ctx):
     noir = ctx.un("noir")
     boite(s, -0.08, 0.24, 1.15, 1.21, -0.455, -0.44, "metal", noir, tremble=0.0, sans="z-")
     prisme(s, "z", -0.455, -0.44, [(-0.26, 1.18), (-0.08, 1.07), (-0.08, 1.29)], "metal", noir)
+    return {}
+
+
+def _coeur_de_muret(s, ctx):
+    """Le coeur d'un muret du portillon de la berge (0,9 m de haut, 0,3 m d'épaisseur): il tient dedans.
+    Il arrête, portillon ouvert ou non: on passe par la baie, pas à travers la pierre."""
+    boite(s, -0.35, 0.35, 0, 0.8, -0.1, 0.1, "moellon", ctx.tons("pierre_claire")[0], tremble=0.0)
     return {}
 
 
@@ -377,6 +385,7 @@ LIGNE_MORTE = {
     "niche-de-l-escalier": _niche_de_l_escalier,
     "dallage-de-courette": _dallage_de_courette,
     "coeur-de-jambage": _coeur_de_jambage,
+    "coeur-de-muret": _coeur_de_muret,
     "bouche-de-tunnel": _bouche_de_tunnel,
     "plaque-de-tunnel": _plaque_de_tunnel,
     "niche-de-l-escalier-ouverte": lambda s, ctx: _niche_de_l_escalier(s, ctx, True),
