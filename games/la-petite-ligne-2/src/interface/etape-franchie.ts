@@ -35,12 +35,19 @@ export interface StepLine {
   readonly extraMs: number;
   /** Titre de la suite dont l'étape est franchie. */
   readonly quest: string;
+  /** Le texte d'étape finie, `null`: elle n'en a pas. */
+  readonly fact: string | null;
   /** Les conversations que la ligne dit de relire, une par suite; vide: aucune, ou déjà relues. */
   readonly stories: readonly ToldStory[];
 }
 
-function line(text: string, quest: string, stories: readonly ToldStory[]): StepLine {
-  return { text, extraMs: readingExtraMs(text.length), quest, stories };
+function line(
+  text: string,
+  quest: string,
+  fact: string | null,
+  stories: readonly ToldStory[],
+): StepLine {
+  return { text, extraMs: readingExtraMs(text.length), quest, fact, stories };
 }
 
 /**
@@ -71,27 +78,28 @@ export function stepLine(
   const fact = doneText(world, content, me, event.quest, event.step);
   const words = { suite: quest.title, touche: notebookKey, fait: fact ?? '' };
   const T = TEXTS.notices.step;
-  const [plain, withFact] = shared
+  // Du plus complet au plus court: le texte de l'étape passe avant le nom de sa suite.
+  const [plain, ...full] = shared
     ? [T.together, T.togetherFact]
     : story === null
       ? [T.done, T.doneFact]
-      : [T.missed, T.missedFact];
-  const short = fill(plain, words);
-  const full = fill(withFact, words);
-  const fits = fact !== null && full.length <= UI_TUNING.stepLine.maxChars;
-  return line(fits ? full : short, quest.title, story === null ? [] : [story]);
+      : [T.missed, T.missedFact, T.missedFactShort];
+  const text = fact === null ? undefined : full.map((f) => fill(f, words)).find(fits);
+  return line(text ?? fill(plain, words), quest.title, fact, story === null ? [] : [story]);
 }
 
+const fits = (text: string): boolean => text.length <= UI_TUNING.stepLine.maxChars;
+
 /**
- * Une ligne pour plusieurs étapes. S'il y a des conversations manquées, elle nomme leurs suites et
- * dit où les relire; sinon, les suites des étapes. Autant de noms que le plafond en laisse. Elle ne
- * promet rien d'autre: le carnet ne liste pas les étapes passées.
+ * Une ligne pour plusieurs étapes: leurs textes si chacune en a un et que tous tiennent; sinon leurs
+ * suites, autant que le plafond en laisse. S'il y a des conversations manquées, elle nomme les
+ * suites de celles-là et dit où les relire. Elle ne promet rien d'autre: le carnet ne liste pas les
+ * étapes passées.
  */
 export function stepsLine(lines: readonly StepLine[], notebookKey: string): StepLine | null {
   const [first] = lines;
   if (first === undefined || lines.length === 1) return first ?? null;
-  const { several, severalMissed, others } = TEXTS.notices.step;
-  const { maxNamed, maxChars } = UI_TUNING.stepLine;
+  const T = TEXTS.notices.step;
   // Une par suite, la première: celle que D ouvrira.
   const stories = new Map<string, ToldStory>();
   for (const s of lines.flatMap((l) => l.stories))
@@ -100,15 +108,24 @@ export function stepsLine(lines: readonly StepLine[], notebookKey: string): Step
   const quests = [
     ...new Set(lines.filter((l) => !told || l.stories.length > 0).map((l) => l.quest)),
   ];
+  const done = (text: string): StepLine =>
+    line(text, quests.join(', '), null, [...stories.values()]);
+  const facts = lines.flatMap((l) => l.fact ?? []);
+  const words = { n: lines.length, touche: notebookKey, faits: facts.join(' ') };
+  const all = fill(told ? T.severalMissedFacts : T.severalFacts, words);
+  if (facts.length === lines.length && fits(all)) return done(all);
   const write = (named: number): string =>
-    fill(told ? severalMissed : several, {
-      n: lines.length,
-      touche: notebookKey,
-      suites: quests.slice(0, named).join(', ') + (quests.length > named ? others : ''),
+    fill(told ? T.severalMissed : T.several, {
+      ...words,
+      suites:
+        quests
+          .slice(0, named)
+          .map((suite) => fill(T.title, { suite }))
+          .join(', ') + (quests.length > named ? T.others : ''),
     });
-  let named = Math.min(maxNamed, quests.length);
-  while (named > 1 && write(named).length > maxChars) named -= 1;
-  return line(write(named), quests.join(', '), [...stories.values()]);
+  let named = Math.min(UI_TUNING.stepLine.maxNamed, quests.length);
+  while (named > 1 && !fits(write(named))) named -= 1;
+  return done(write(named));
 }
 
 export { announceStory };

@@ -623,7 +623,8 @@ export function createInterface(options: InterfaceOptions): GameInterface {
         // Celui qui vient de choisir seul lit la suite dans son dialogue: l'annonce est pour l'autre.
         if (event.state !== 'waiting' || event.player === other) {
           const text = fill(TEXTS.notices.decision[event.state], { nom: nameOf(other) });
-          if (event.state === 'waiting') hud.notice(now, 'info', text);
+          if (event.state === 'waiting')
+            hud.notice(now, 'info', text, `decision:${event.decision}`);
           else hud.queueNotice('info', text, 0, `decision:${event.decision}`);
         }
         break;

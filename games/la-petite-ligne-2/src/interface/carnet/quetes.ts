@@ -510,6 +510,8 @@ function relireNode(told: { all: number; missed: number }, open: () => void): HT
 export interface QuestsTab extends Tab {
   /** Choisit la suite d'un récit qu'un avis vient d'annoncer; vrai: il y en avait une. */
   showAnnounced(world: ReadonlyWorld, local: PlayerIndex): boolean;
+  /** Conversations entendues sans ce joueur et pas encore relues, toutes suites comprises. */
+  toRead(world: ReadonlyWorld, local: PlayerIndex): number;
 }
 
 export function createQuestsTab(
@@ -533,7 +535,16 @@ export function createQuestsTab(
     stories?.open(world, local, id);
   };
 
+  const missedIn = (world: ReadonlyWorld, local: PlayerIndex, ids: readonly string[]): number =>
+    ids.reduce((n, id) => n + (stories?.counts(world, local, id).missed ?? 0), 0);
+
   return {
+    toRead: (world, local) =>
+      missedIn(
+        world,
+        local,
+        lines(world, local).map((l) => l.id),
+      ),
     showAnnounced(world, local) {
       const id = stories?.takeAnnounced(world, local) ?? null;
       if (id === null) return false;
@@ -575,13 +586,21 @@ export function createQuestsTab(
       const others = el('div', { class: 'quetes' });
       for (const c of model.others) others.append(draw(c, false));
       left.push(others);
-      if (model.pageCount > 1)
-        left.push(
-          el('div', {
-            class: 'pages',
-            text: fill(T.page, { n: model.page + 1, max: model.pageCount }),
-          }),
+      if (model.pageCount > 1) {
+        const shown = new Set([model.main, ...model.others].flatMap((c) => c?.ids ?? []));
+        const elsewhere = missedIn(
+          world,
+          local,
+          all.map((l) => l.id).filter((id) => !shown.has(id)),
         );
+        const page = fill(T.page, { n: model.page + 1, max: model.pageCount });
+        left.push(
+          el('div', { class: 'pages' }, [
+            elsewhere === 0 ? null : icon('plume'),
+            elsewhere === 0 ? page : fill(TEXTS.told.toReadElsewhere, { page, n: elsewhere }),
+          ]),
+        );
+      }
       const d = model.detail;
       const right: (HTMLElement | null)[] = [];
       if (d !== null) {
