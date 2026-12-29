@@ -349,12 +349,13 @@ export function lastCall(
   };
   const other = me === 0 ? 1 : 0;
   const ask = askOf(me);
-  return { ask, both: ask === 'back' ? away(other) : askOf(other) === ask };
+  return { ask, both: askOf(other) === ask };
 }
 
 /**
  * Comment une scène rangée peut encore reprendre, vu de ce joueur: `mine`, il va faire sa consigne;
- * `other`, sa part est faite, tout dépend de l'autre; `over`, rien ne la rouvre à temps.
+ * `other`, sa part est faite, tout dépend de l'autre; `after`, elle reprendra quand celle qui se
+ * joue sera finie; `over`, rien ne la rouvre à temps.
  */
 export type WayBack =
   | {
@@ -363,16 +364,28 @@ export type WayBack =
       /** La scène en cours, que l'autre tient à son poste: tant qu'il y est, rien ne reprend. */
       readonly heldBy: SceneDef | null;
     }
-  | { readonly kind: 'other' | 'over' };
+  | { readonly kind: 'other'; readonly hint: string }
+  | { readonly kind: 'after'; readonly current: SceneDef }
+  | { readonly kind: 'over' };
 
 export function wayBack(look: Place, def: SceneDef, run: Called, me: PlayerIndex): WayBack {
   const beat = awaitOf(def, run);
-  // Sans rendez-vous, y revenir ne la rouvre pas (`returningScene`).
-  if (beat === null || !hasMeeting(run, beat) || !stageCanYield(look)) return { kind: 'over' };
+  const { story } = look.world.common;
+  // Un départ demandé passe avant toute reprise.
+  if (beat === null || story?.departure !== undefined) return { kind: 'over' };
+  const current = story?.scene ?? null;
+  const playing = current === null ? undefined : defOf(look, current);
+  // Sans rendez-vous, y revenir ne la rouvre pas (`returningScene`): elle attend la fin de l'autre.
+  if (!hasMeeting(run, beat) || !stageCanYield(look))
+    return playing === undefined ? { kind: 'over' } : { kind: 'after', current: playing };
   const mine = pendingParts(run, beat, me)[0];
-  return mine === undefined
-    ? { kind: 'other' }
-    : { kind: 'mine', hint: mine.hint, heldBy: heldByOther(look, me) };
+  if (mine !== undefined) return { kind: 'mine', hint: mine.hint, heldBy: heldByOther(look, me) };
+  const theirs = pendingParts(run, beat, me === 0 ? 1 : 0)[0];
+  return theirs === undefined ? { kind: 'over' } : { kind: 'other', hint: theirs.hint };
+}
+
+function defOf(look: Place, run: Pick<SceneRun, 'id' | 'place'>): SceneDef | undefined {
+  return look.content.places[run.place]?.scenes[run.id];
 }
 
 /** La scène en cours si l'autre joueur y est à son poste (`returningScene` ne lui prend pas la place). */
@@ -396,12 +409,10 @@ function hasMeeting(run: Pick<Called, 'parts'>, beat: AwaitBeat): boolean {
 /**
  * La place se libérera-t-elle si les joueurs vont ailleurs ? Oui si elle est vide, ou tenue par une
  * scène qui attend une venue. Un geste sans rendez-vous ne cède qu'après `idleSeconds`: trop tard
- * pour un dernier appel. Un départ demandé passe avant toute reprise. Lu pareil sur les deux machines.
+ * pour un dernier appel. Lu pareil sur les deux machines.
  */
 function stageCanYield(look: Place): boolean {
-  const { story } = look.world.common;
-  if (story?.departure !== undefined) return false;
-  const current = story?.scene ?? null;
+  const current = look.world.common.story?.scene ?? null;
   if (current === null) return true;
   const def = look.content.places[current.place]?.scenes[current.id];
   const beat = def === undefined ? null : awaitOf(def, current);

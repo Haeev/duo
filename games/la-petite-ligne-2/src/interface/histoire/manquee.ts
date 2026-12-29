@@ -9,7 +9,8 @@ import { evaluateAll } from '../../simulation/regles/conditions';
 import { lastCallRuns, wayBack } from '../../simulation/scenes/attente';
 import { agreeFor } from '../../simulation/dialogues/accords';
 import { fill } from '../textes';
-import { againText, returnOf } from './retour';
+import { returnOf, returnText } from '../../simulation/quetes/retour';
+import { againKey } from './modele';
 import { HISTOIRE_TEXTS } from './textes';
 
 const T = HISTOIRE_TEXTS.missed;
@@ -88,28 +89,42 @@ export function pausedText(
   if (run === undefined || def === undefined || !lastCallRuns({ world, content }, def, run))
     return null;
   const way = wayBack({ world, content }, def, run, me);
+  const other = me === 0 ? 1 : 0;
   const texts = HISTOIRE_TEXTS.scene.pausedCall;
   const held = way.kind === 'mine' ? way.heldBy : null;
-  return fill(held === null ? texts[way.kind] : texts.mineHeld, {
-    autre: held?.title ?? '',
+  const back = returnOf(content, place, scene, world.common.day);
+  const call = held === null ? texts[way.kind] : texts.mineHeld;
+  // Une consigne finit déjà par son point.
+  const stop = way.kind === 'mine' && held === null ? '' : '.';
+  return fill(call + stop + HISTOIRE_TEXTS.scene.pausedAgain[againKey(back)], {
+    autre: (way.kind === 'after' ? way.current : held)?.title ?? '',
     titre: def.title,
-    consigne: way.kind === 'mine' ? agreeFor(world, me, way.hint) : '',
-    nom: world.players[me === 0 ? 1 : 0].name,
-    suite: againText(content, place, scene),
+    consigne:
+      way.kind === 'mine' || way.kind === 'other'
+        ? agreeFor(world, way.kind === 'mine' ? me : other, way.hint)
+        : '',
+    nom: world.players[other].name,
+    retour: back === null ? '' : returnText(back),
   });
 }
 
+/** Une scène à heure s'est arrêtée sans être finie: pourquoi, et quand elle revient après `day`. */
 export function missedText(
   content: Content,
   placeId: string,
   sceneId: string,
   why: 'away' | 'late' = 'away',
+  day = 1,
 ): string {
   const scene = content.places[placeId]?.scenes[sceneId];
-  const back = returnOf(content, placeId, sceneId);
+  const back = returnOf(content, placeId, sceneId, day);
   if (scene === undefined || back === null) return '';
-  const { hour, feast } = back;
-  const values = { titre: scene.title, heure: hour, fete: feast ?? '' };
-  if (why === 'late') return fill(feast === null ? T.lateHour : T.lateFeast, values);
-  return fill(feast === null ? T.hour : T.feast, values);
+  const retour = returnText(back);
+  return fill(T[why], {
+    titre: scene.title,
+    suite: fill(back.opens ? T.opening : T.again, {
+      retour,
+      Retour: retour.charAt(0).toUpperCase() + retour.slice(1),
+    }),
+  });
 }

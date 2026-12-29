@@ -1,8 +1,11 @@
 // Une scène qu'on laisse puis qu'on reprend (relecture de la tranche 12: AO02, AQ01, QA01, QA02):
 // l'avis dit qui doit bouger, le carnet garde la clôture tant qu'elle attend, et les habitants
 // reviennent à leur place au lieu de parler de loin.
-import { describe, expect, it } from 'vitest';
-import { pausedText } from '../src/interface/histoire/manquee';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import * as screens from '../src/interface/histoire/ecrans';
+import { missedText, pausedText } from '../src/interface/histoire/manquee';
+import { sceneCardModel } from '../src/interface/histoire/modele';
+import { createSceneOverlay } from '../src/interface/histoire/scene';
 import type { Sim } from '../src/simulation/noyau/pas';
 import { HOOKS } from '../src/simulation/quetes/crochets';
 import { storyOf } from '../src/simulation/quetes/faits';
@@ -11,6 +14,7 @@ import { remember } from '../src/simulation/regles/memoire';
 import { sceneHold } from '../src/simulation/scenes/distribution';
 import { queueScene } from '../src/simulation/scenes/lecteur';
 import { SCENE_STAGING, SCENE_WAITING } from '../src/simulation/scenes/reglages';
+import { installDom } from './aides-dom';
 import { contextOf, wait } from './aides-l3';
 import {
   AUBRUNE,
@@ -121,6 +125,151 @@ describe('le carnet garde la clôture d’une fête tant qu’elle attend (AQ01)
     ).toEqual([last.id]);
     delete story.paused;
     expect(entry()?.resting, 'abandonnée').toBe(true);
+  });
+});
+
+describe('une seule formule pour dire quand elle revient (AQ02 à AQ05, QA06)', () => {
+  /** « rendez-vous le 13 de l'hiver, à 10 h », sans la majuscule ni les espaces insécables. */
+  const formula = (text: string): string | undefined =>
+    /rendez-vous[^.]*?à \d+ h( \d+)?/i.exec(text.replaceAll('\u00a0', ' '))?.[0].toLowerCase();
+
+  it.each([
+    ['la-veillee-d-hiver', 55, 'l-appel-du-registre', 5, 1140, 'le 13 de l’hiver, à 10 h'],
+    ['la-veillee-d-hiver', 55, 'la-lanterne-et-la-cloche', 3, 1320, 'le 13 de l’hiver, à 10 h'],
+    ['la-nuit-des-lumignons', 27, 'la-cire-et-la-meche', 4, 1230, 'le 13 de l’été, à 10 h'],
+  ] as const)(
+    '%s, jour %i, %s: carte, avis rangé, arrêt et carnet disent la même date',
+    (...row) => {
+      const [quest, day, scene, beat, over, expected] = row;
+      const sim = quietAubrune(content, 640, day, ['acte3.fini', 'soupe.fini', 'veillee.premiere']);
+      const story = storyOf(sim.world);
+      Object.assign(story, { scene: null, queue: [] });
+      queueScene(contextOf(sim), scene, 0, HOOKS);
+      const run = sceneNow(sim);
+      if (run?.id !== scene) throw new Error(scene);
+      run.beat = beat;
+      both(sim, 'portail');
+      sim.world.minutes = (over + 5) % 1440;
+      const card = sceneCardModel(sim.world, content, 0)?.note ?? '';
+      Object.assign(story, { scene: null, paused: [run] });
+      const shelved = pausedText(content, sim.world, 0, scene) ?? '';
+      delete story.paused;
+      const ended = missedText(content, AUBRUNE, scene, 'away', day);
+      const line = content.places[AUBRUNE]?.quests[quest];
+      const first = line?.chapters[0]?.steps[0]?.id ?? '';
+      sim.world.progress.quests[quest] = {
+        chapter: line?.chapters[0]?.id ?? '',
+        step: first,
+        done: false,
+        passed: [],
+      };
+      sim.world.minutes = over === 1230 ? 130 : 1330;
+      const book = journal(sim.world, content, 0).find((e) => e.quest === quest);
+      expect(book?.resting).toBe(true);
+      const all = [card, shelved, ended, book?.steps[0]?.objective ?? ''].map(formula);
+      expect(all).toEqual(Array.from({ length: 4 }, () => `rendez-vous ${expected}`));
+      // L'ouverture manquée emporte le reste, et on le dit; la clôture, non.
+      const opens = scene !== 'la-lanterne-et-la-cloche';
+      for (const text of [card, shelved, ended])
+        expect(/ni vote, ni clôture, ni récompense/i.test(text), text).toBe(opens);
+    },
+  );
+
+  it('la date vient du calendrier: une fête déplacée, le texte suit; les veillées, la prochaine', () => {
+    const moved = aubruneContent((files) => {
+      Object.assign(files['lieux/aubrune/evenements/veillee-du-premier-train.json'] ?? {}, {
+        when: { type: 'date', season: 'winter', day: 9 },
+      });
+    });
+    const at = (c: typeof content, scene: string, day: number) =>
+      formula(missedText(c, AUBRUNE, scene, 'late', day));
+    expect(at(moved, 'la-lanterne-et-la-cloche', 51)).toBe('rendez-vous le 9 de l’hiver, à 10 h');
+    expect(at(content, 'le-banc-du-samedi', 6)).toBe('rendez-vous le 6 de l’été, à 18 h 30');
+    expect(at(content, 'le-banc-du-samedi', 48)).toBe('rendez-vous le 6 du printemps, à 18 h 30');
+    expect(at(content, 'l-autorail-creme', 3)).toBe('rendez-vous à 5 h 12');
+  });
+});
+
+describe('les annonces à l’écran (AO03, AP02, AP06)', () => {
+  let page: ReturnType<typeof installDom>;
+  beforeEach(() => {
+    page = installDom();
+  });
+  afterEach(() => {
+    page.body.replaceChildren();
+  });
+  const cards = () =>
+    createSceneOverlay(
+      {
+        root: page.body as unknown as HTMLElement,
+        content,
+        keyLabel: () => 'Espace',
+        keyTarget: window,
+        busy: () => false,
+      },
+      { get: () => screens, load: () => undefined, lost: () => false },
+    );
+  const shownNow = (): string | null => {
+    const node = page.body.querySelector('.scene-missed');
+    return node === null || node.hidden ? null : node.textContent;
+  };
+  function shelved(): Sim {
+    const sim = quietAubrune(content, 311.8, 3);
+    open(sim, 'aubrune.acte3.veillee');
+    both(sim, 'pn-s');
+    wait(sim, 1);
+    playThrough(sim, 'l-autorail-creme', { until: 2 });
+    both(sim, 'portail');
+    shelve(sim, 'les-leviers');
+    sim.world.minutes = 356;
+    return sim;
+  }
+
+  it('une scène reprise puis rangée de nouveau ne redit pas son appel le même jour', () => {
+    const sim = shelved();
+    const overlay = cards();
+    overlay.frame(sim.world, 1, 0);
+    expect(shownNow()).toMatch(/L'autorail crème/);
+    const story = storyOf(sim.world);
+    const { paused } = story;
+    // Chez l'invité, la liste disparaît dès que l'appel ne court plus.
+    delete story.paused;
+    overlay.frame(sim.world, 1, 20_000);
+    expect(shownNow()).toBeNull();
+    if (paused !== undefined) story.paused = paused;
+    overlay.frame(sim.world, 1, 21_000);
+    expect(shownNow(), 'déjà lu').toBeNull();
+    overlay.dispose();
+  });
+
+  it('un au revoir retenu par la scène ne bloque pas le dernier appel', () => {
+    const sim = shelved();
+    sim.world.minutes = 340;
+    const overlay = cards();
+    overlay.frame(sim.world, 0, 0);
+    // Masqué par un écran refermé depuis: il attend la fin de la scène en cours.
+    const story = storyOf(sim.world);
+    const run = story.scene;
+    story.scene = null;
+    overlay.frame(sim.world, 0, 5);
+    overlay.onEvent(
+      { type: 'talk_ended', player: 0, villager: 'rosalie', farewell: 'foot' },
+      0,
+      10,
+    );
+    expect(shownNow()).toMatch(/Rosalie/);
+    story.scene = run;
+    overlay.frame(sim.world, 0, 20);
+    expect(shownNow(), 'retenu').toBeNull();
+    sim.world.minutes = 356;
+    overlay.frame(sim.world, 0, 30);
+    expect(shownNow()).toMatch(/L'autorail crème/);
+    // La scène finie, il reprend là où on l'avait coupé.
+    story.scene = null;
+    delete story.paused;
+    overlay.frame(sim.world, 0, 20_000);
+    expect(shownNow()).toMatch(/Rosalie/);
+    overlay.dispose();
   });
 });
 
