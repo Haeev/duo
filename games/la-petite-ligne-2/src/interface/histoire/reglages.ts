@@ -14,6 +14,13 @@ export interface HistoireSettings {
   readonly sceneTitleMs: number;
   /** Fondu au noir ou retour quand la durée n'est pas lue dans la scène (ms). */
   readonly fadeFallbackMs: number;
+  /** Annonce d'une scène abandonnée, son heure passée (ms): deux phrases à lire. */
+  readonly missedMs: number;
+  /** Écrans illisibles: délai avant un nouvel essai (ms), et nombre d'essais. */
+  readonly retryMs: number;
+  readonly loadTries: number;
+  /** Écrans en chemin: la réplique retient la marche et l'action au plus ce temps (ms). */
+  readonly loadHoldMs: number;
 }
 
 export const HISTOIRE_SETTINGS: HistoireSettings = {
@@ -24,4 +31,8 @@ export const HISTOIRE_SETTINGS: HistoireSettings = {
   gestureMessageMs: 2200,
   sceneTitleMs: 3500,
   fadeFallbackMs: 600,
+  missedMs: 10_000,
+  retryMs: 3000,
+  loadTries: 4,
+  loadHoldMs: 1500,
 };

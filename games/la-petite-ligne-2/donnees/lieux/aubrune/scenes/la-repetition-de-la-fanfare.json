@@ -32,6 +32,11 @@
   "beats": [
     {
       "do": "walk",
+      "who": "armand",
+      "to": "gr5"
+    },
+    {
+      "do": "walk",
       "who": "solange",
       "to": "gr5"
     },

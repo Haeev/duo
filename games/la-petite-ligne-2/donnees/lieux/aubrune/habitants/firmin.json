@@ -55,7 +55,7 @@
     "home": "firmin",
     "schedule": [
       {
-        "from": 600,
+        "from": 555,
         "to": 1320,
         "days": ["sat"],
         "seasons": ["spring"],
@@ -63,7 +63,7 @@
           {
             "type": "event_is",
             "events": ["fete-des-barrieres-fleuries"],
-            "when": "begun"
+            "when": "today"
           }
         ],
         "at": {
@@ -74,7 +74,7 @@
       },
       {
         "from": 600,
-        "to": 1230,
+        "to": 1195,
         "days": ["sat"],
         "seasons": ["summer"],
         "when": [
@@ -91,7 +91,7 @@
         "gesture": null
       },
       {
-        "from": 1230,
+        "from": 1195,
         "to": 120,
         "days": ["sat"],
         "seasons": ["summer"],
@@ -127,7 +127,7 @@
         "gesture": null
       },
       {
-        "from": 600,
+        "from": 555,
         "to": 1320,
         "days": ["sat"],
         "seasons": ["winter"],
@@ -135,7 +135,7 @@
           {
             "type": "event_is",
             "events": ["veillee-du-premier-train"],
-            "when": "begun"
+            "when": "today"
           }
         ],
         "at": {

@@ -11,6 +11,10 @@
       "focus": {
         "point": "pg0"
       },
+      "offset": {
+        "x": -1.5,
+        "y": -8.5
+      },
       "seconds": 4
     },
     {

@@ -50,23 +50,28 @@
       "seconds": null
     },
     {
-      "do": "effects",
-      "effects": [
-        {
-          "type": "remember",
-          "key": "aubrune.train.en-gare",
-          "value": true,
-          "by": "duo"
-        }
-      ]
+      "do": "train",
+      "move": "arrive",
+      "event": "train-du-samedi"
     },
     {
       "do": "say",
       "who": "narrator",
-      "text": "Un sifflet, un panache: le train de Rosalie débouche de la tranchée. Armand lève sa baguette. De dos. Face à la locomotive.",
+      "text": "Un sifflet, un panache: voilà le train de Rosalie. Armand lève sa baguette. De dos. Face à la locomotive.",
       "emote": null,
       "sound": "Tchou ! Tchou !",
       "to": "both",
+      "seconds": null
+    },
+    {
+      "do": "train",
+      "move": "wait"
+    },
+    {
+      "do": "camera",
+      "focus": {
+        "point": "quai"
+      },
       "seconds": null
     },
     {
@@ -146,9 +151,13 @@
       "seconds": null
     },
     {
+      "do": "train",
+      "move": "leave"
+    },
+    {
       "do": "say",
       "who": "narrator",
-      "text": "Le train repart dans son nuage. Rosalie siffle la mesure jusqu'au tournant de la tranchée. Presque juste.",
+      "text": "Rosalie reprend la mesure au sifflet, dans un nuage de vapeur, jusqu'à la dernière note. Presque juste.",
       "emote": null,
       "sound": "Tchou !",
       "to": "both",
@@ -157,12 +166,6 @@
     {
       "do": "effects",
       "effects": [
-        {
-          "type": "remember",
-          "key": "aubrune.train.en-gare",
-          "value": false,
-          "by": "duo"
-        },
         {
           "type": "remember",
           "key": "aubrune.fanfare.fondee",

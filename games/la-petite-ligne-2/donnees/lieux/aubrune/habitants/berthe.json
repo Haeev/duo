@@ -94,7 +94,7 @@
         "gesture": null
       },
       {
-        "from": 600,
+        "from": 555,
         "to": 1320,
         "days": ["sat"],
         "seasons": ["autumn"],
@@ -102,7 +102,7 @@
           {
             "type": "event_is",
             "events": ["concours-de-la-soupe"],
-            "when": "begun"
+            "when": "today"
           }
         ],
         "at": {

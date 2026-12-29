@@ -19,7 +19,9 @@
   "trigger": null,
   // Les temps, dans l'ordre. "who": un habitant, "a" ou "b" (personnage d'un joueur), "narrator".
   "beats": [
-    // Caméra suggérée (la caméra reste libre): { "point": ... } ou { "villager": ... }, en secondes.
+    // Caméra suggérée (la caméra reste libre): { "point": ... } ou { "villager": ... }, en secondes
+    // (null: jusqu'au prochain temps « camera » ou la fin de la scène). "offset": { "x", "y" } en
+    // mètres (est, sud), facultatif: décale le centre pour cadrer un sujet haut ou à côté du point.
     { "do": "camera", "focus": { "villager": "cheffe-de-gare" }, "seconds": 3 },
     // Un habitant marche jusqu'à un point de la carte; le temps suivant attend son arrivée.
     { "do": "walk", "who": "cheffe-de-gare", "to": "guichet" },
@@ -78,6 +80,37 @@
       ],
       "together": 0.5,
     },
+    // Choix (« choose »): un rôle choisit avec les touches 1 à 4, l'autre voit l'effet. "answer": le
+    // rang de la bonne option (0 pour la première). Chaque mauvaise option raconte à chacun ce qu'il
+    // en voit ("says") et ne coûte rien. Sans "together". Pour que les joueurs se parlent, donne à un
+    // rôle ce qui manque à l'autre (l'ordre à l'un, les étiquettes à l'autre), par des répliques "to".
+    {
+      "do": "await",
+      "parts": [
+        {
+          "role": "a",
+          "hint": "Quel fil d'abord ? Demande à ta moitié.",
+          "done": [],
+          "gesture": {
+            "type": "choose",
+            "options": [
+              {
+                "label": "Le fil rouge",
+                "says": { "a": "Il ne se passe rien.", "b": "Une poule traverse le quai." },
+              },
+              { "label": "Le fil bleu" },
+            ],
+            "answer": 1,
+          },
+        },
+      ],
+    },
+    // Un train entre en gare pour la scène: la rame d'un événement du lieu qui a un `train`.
+    //   { "do": "train", "move": "arrive", "event": "train-du-samedi" }   elle approche, la scène continue
+    //   { "do": "train", "move": "wait" }                                 attend qu'elle soit arrêtée
+    //   { "do": "train", "move": "leave" }                                elle repart
+    // Sans "leave", elle part à la fin de la scène; "while": "<fait>" (avec "arrive") la garde à
+    // quai tant que ce fait est vrai.
     { "do": "fade", "to": "black", "seconds": 1 },
     // Effets: ceux des étapes de quête. Départ en train à la fin de la scène:
     //   { "type": "travel_to", "place": "<lieu>" }

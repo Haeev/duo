@@ -5,6 +5,7 @@
  */
 import * as v from 'valibot';
 import { FiniteSchema, IdSchema, IntSchema, TickSchema } from '../donnees/schemas/communs';
+import { SceneRunSchema, StoryStateSchema } from '../donnees/schemas/scene';
 import { CommonSchema } from '../etat/commun';
 import { StaminaValueSchema } from '../etat/endurance';
 import { PlayerSlowSchema } from '../etat/joueur';
@@ -38,7 +39,13 @@ export const CHANNEL = {
   placePart: PLACE_PART_CHANNEL,
 } as const;
 
-/** Budget de chaque message, en octets de JSON. Tenu par `tests/tailles.test.ts` et par l'hôte à l'envoi. */
+/** Limite du SDK par message, en octets: au-delà, il arrête la partie des deux côtés. */
+export const SDK_MESSAGE_BYTES = 65_536;
+
+/**
+ * Budget de chaque message, en octets de JSON. Tenu par `tests/tailles.test.ts`, qui garde 15 % de
+ * libre dans « commun »; dépassé en jeu, l'hôte le journalise et le message part quand même.
+ */
 export const BUDGET_BYTES = {
   guestInput: 2048,
   common: 1024,
@@ -90,6 +97,8 @@ export const FastSchema = v.strictObject({
   /** Dernière commande de l'invité jouée par l'hôte (réconciliation de la prédiction), -1 avant la première. */
   ack: v.pipe(IntSchema, v.minValue(-1)),
   minutes: FiniteSchema,
+  /** Jour de cette heure: lu dans « commun », il passait l'aube avant ou après elle. */
+  day: v.pipe(IntSchema, v.minValue(1)),
   /** Lieu de ces positions: pendant un voyage, l'invité écarte un instantané d'un lieu qu'il n'a pas encore. */
   place: IdSchema,
   players: v.tuple([MoverSchema, MoverSchema]),
@@ -122,6 +131,45 @@ export const SLICE_SCHEMAS = {
   progress: v.strictObject({ tick: TickSchema, progress: ProgressSchema }),
   place: v.strictObject({ tick: TickSchema, id: IdSchema, place: PlaceSlowSchema }),
 } as const;
+const StoryEntries = StoryStateSchema.entries;
+/**
+ * « commun » tel qu'il voyage (`packCommon`, `tranches.ts`). Les annonces de demain y sont le rang
+ * de leur fiche dans le calendrier du lieu, le même des deux côtés, comme les habitants du canal
+ * rapide: en toutes lettres, elles prenaient à elles seules le quart du budget. Une annonce sans
+ * fiche garde son nom. La scène et la rame ne disent leur lieu que s'il n'est pas le lieu courant.
+ */
+export const CommonWireSchema = v.strictObject({
+  tick: TickSchema,
+  seed: IntSchema,
+  common: v.strictObject({
+    ...CommonSchema.entries,
+    outlook: v.exactOptional(
+      v.strictObject({
+        ...CommonSchema.entries.outlook.wrapped.entries,
+        events: v.pipe(
+          v.array(v.union([v.pipe(IntSchema, v.minValue(0)), IdSchema])),
+          v.maxLength(8),
+        ),
+      }),
+    ),
+    story: v.exactOptional(
+      v.strictObject({
+        ...StoryEntries,
+        scene: v.nullable(
+          v.strictObject({ ...SceneRunSchema.entries, place: v.exactOptional(IdSchema) }),
+        ),
+        train: v.exactOptional(
+          v.strictObject({
+            ...StoryEntries.train.wrapped.entries,
+            place: v.exactOptional(IdSchema),
+          }),
+        ),
+      }),
+    ),
+  }),
+});
+export type CommonWire = v.InferOutput<typeof CommonWireSchema>;
+
 export type SliceMessage<S extends Slice> = v.InferOutput<(typeof SLICE_SCHEMAS)[S]>;
 
 /** La progression par morceaux (canal `progressPart`, fiable): schéma tenu par `progression.ts`. */

@@ -188,7 +188,7 @@ function playScene(sim: Sim, id: string): void {
         const who: PlayerIndex = part.role === 'b' ? (run.roleA === 0 ? 1 : 0) : run.roleA;
         for (const c of part.done) if (c.type === 'reach') moveTo(sim, who, c.point);
         if (part.gesture?.type === 'press') pressers.push(who);
-        else if (part.gesture !== undefined) {
+        else if (part.gesture !== undefined && part.gesture.type !== 'choose') {
           if (part.gesture.type === 'stand') moveTo(sim, who, part.gesture.point);
           else holders.push(who);
           seconds = Math.max(seconds, part.gesture.seconds);
@@ -600,7 +600,7 @@ describe('écriture des suites secondaires d’Aubrune', () => {
     wait(sim, 1);
     playScene(sim, 'le-concert-du-quai');
     expect(sim.world.progress.quests[Q]?.done).toBe(true);
-    expect(fact(sim, 'aubrune.train.en-gare')).toBe(false);
+    expect(fact(sim, 'aubrune.train.en-gare')).toBeUndefined();
     expect(sim.world.players.map((p, i) => p.money - (money[i] ?? 0))).toEqual([1000, 1000]);
   });
 
