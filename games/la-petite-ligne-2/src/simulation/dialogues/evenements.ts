@@ -11,7 +11,8 @@ export const DIALOGUE_EVENTS = [
   }),
   /**
    * `farewell`: l'habitant y met fin; `train`, sa rame l'attend (`life.farewell`); `foot`, il rentre
-   * à pied (`life.leavesOnFoot`).
+   * à pied (`life.leavesOnFoot`). Un joueur tout proche, ou qui lui parle pendant qu'il part, le reçoit
+   * aussi, sans conversation ouverte.
    */
   v.strictObject({
     type: v.literal('talk_ended'),

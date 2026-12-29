@@ -93,6 +93,8 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
   let nodes: RowNodes[] = [];
   let signature = '';
   let beatKey = '';
+  /** Quand la carte de ce temps est apparue (`performance.now`). */
+  let beatAt = Number.NEGATIVE_INFINITY;
   /** Touche d'action tenue ici depuis cet instant (`performance.now`), `null`: relâchée. */
   let heldAt: number | null = null;
   /** Le joueur était à son rendez-vous à l'image précédente. */
@@ -267,6 +269,10 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
 
   const onDown = (raw: Event): void => {
     if (!(raw instanceof KeyboardEvent) || raw.code !== 'Space' || raw.repeat) return;
+    // Comme à l'envoi (`entrees/commandes.ts`): une tape tombée quand le geste s'ouvre visait la
+    // réplique d'avant, elle ne s'affiche pas « Appuyé ».
+    const asked = model?.rows.find((r) => r.who === 'me')?.gesture?.type;
+    if (asked === 'press' && performance.now() - beatAt < HISTOIRE_SETTINGS.earlyTapMs) return;
     heldAt = performance.now();
     // Réponse immédiate: la jauge et la touche réagissent dans l'événement, pas à l'image suivante.
     refresh();
@@ -313,6 +319,7 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
         const key = `${model.scene}:${String(model.beat)}`;
         if (key !== beatKey) {
           beatKey = key;
+          beatAt = performance.now();
           doneBy.clear();
           messageUntil = 0;
           wasThere = false;

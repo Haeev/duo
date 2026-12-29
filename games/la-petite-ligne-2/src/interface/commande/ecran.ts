@@ -192,7 +192,12 @@ export function createOrderScreen(
         ? [el('p', { class: 'lpl-order-empty', text: T.empty })]
         : m.rows.map((row) => rowNode(row, current?.kind === 'line' && current.id === row.id)),
     );
-    const due = m.due === null ? '' : m.dueToday ? T.dueToday : fill(T.due, { jour: m.due });
+    const due =
+      m.due === null
+        ? ''
+        : m.dueToday
+          ? fill(T.dueToday, { nom: m.receiverName })
+          : fill(T.due, { jour: m.due });
     const main = el('section', { class: 'lpl-order-main' }, [
       el('header', { class: 'lpl-order-head' }, [
         el('div', { class: 'lpl-order-head__title' }, [

@@ -454,6 +454,21 @@ function stillHeld(sim: SimContext, g: GestureRun): boolean {
   return false;
 }
 
+/** Un geste « tiens » en cours dont le joueur se tait: la prochaine commande dira s'il tenait. */
+function awaitingNews(sim: SimContext, run: SceneRun): boolean {
+  const beat = sceneDef(sim, run)?.beats[run.beat];
+  if (beat?.do !== 'await' || beat.together === undefined) return false;
+  return beat.parts.some((part, i) => {
+    const player = playerOfRole(run, part.role);
+    return (
+      part.gesture?.type === 'hold' &&
+      player !== null &&
+      run.gestures?.[i === 0 ? 0 : 1].down === true &&
+      (actKeys.get(sim.world)?.unheard[player] ?? null) !== null
+    );
+  });
+}
+
 /**
  * Suit le geste d'une partie (touche d'action tenue, position du joueur) et dit s'il est réussi
  * maintenant; `here`: ses autres conditions sont réunies (il est au rendez-vous). Chaque début, arrêt ou expiration part en événement `scene_gesture`.
@@ -511,6 +526,8 @@ function followGesture(
     }
   }
   if (g.since === null) return false;
+  // L'autre tenait, et on ne l'entend plus: l'appui l'attend, sinon il lirait « Trop tôt » à tort.
+  if (gesture.type === 'press' && awaitingNews(sim, run)) g.since += 1;
   const elapsed = (tick - g.since) * sim.dt;
   if (gesture.type === 'hold' && unheard !== null)
     // Rien ne s'achève sans nouvelles: la prochaine commande dira s'il tenait encore.
@@ -589,7 +606,7 @@ function beatDone(sim: SimContext, run: SceneRun, beat: BeatDef, hooks: StoryHoo
             state: ok ? 'done' : 'lost',
           });
       });
-      return beat.parts.every((_, i) => run.parts[i] === true);
+      return beat.parts.every((_, i) => run.parts[i] === true) && !awaitingNews(sim, run);
     }
     case 'train':
       if (beat.move === 'arrive' && beat.event !== undefined)

@@ -266,6 +266,31 @@ describe('silence de l’invité pendant un geste tenu', () => {
     expect(play(silent, 59, GUESSED)).toEqual([]);
     expect(play(silent, 3, GUESSED)).toEqual(['stop']);
   });
+
+  it('l’hôte appuie au bon moment, l’invité se tait: ni « Trop tôt », ni fin sans nouvelles (BD01, BD02)', () => {
+    for (const quiet of [80, 95]) {
+      const sim = candle();
+      const both = (steps: number, host: boolean, input: StepInput): string[] => {
+        const heard: string[] = [];
+        for (let i = 0; i < steps; i++) {
+          step(sim, [{ ...idleInput(0), act: host }, input], []);
+          for (const e of sim.events)
+            if (e.type === 'scene_gesture') heard.push(`${String(e.player)}:${e.state}`);
+        }
+        return heard;
+      };
+      both(5, false, idleInput(0));
+      // Silence juste avant la fin du maintien (80 pas), ou juste après (95).
+      both(quiet, false, HOLD);
+      both(12, false, GUESSED);
+      const pressed = both(40, true, GUESSED);
+      expect(pressed, String(quiet)).toContain('0:start');
+      expect(pressed.join(' ')).not.toMatch(/expired|lost/);
+      expect(sceneNow(sim)?.beat, 'pas de fin sans nouvelles').toBe(4);
+      both(2, true, HOLD);
+      expect(sceneNow(sim)?.beat).toBe(5);
+    }
+  });
 });
 
 describe('file des commandes de l’invité', () => {
