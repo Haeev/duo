@@ -4,9 +4,9 @@ Fabriqué par `dessiner_lampisterie.py`; raisons et décisions dans `plan.md`, 5
 
 | Heure | Centres qui tiennent, aujourd'hui | Plan entier | Plan entier, hors carrefour |
 |---|---|---|---|
-| 8 h 15 | 19 sur 224 (8 %) | 131 sur 224 (58 %) | 123 sur 168 (73 %) |
-| 12 h 15 | 19 sur 224 (8 %) | 131 sur 224 (58 %) | 123 sur 168 (73 %) |
-| 18 h | 19 sur 224 (8 %) | 131 sur 224 (58 %) | 123 sur 168 (73 %) |
+| 8 h 15 | 36 sur 224 (16 %) | 133 sur 224 (59 %) | 125 sur 168 (74 %) |
+| 12 h 15 | 36 sur 224 (16 %) | 133 sur 224 (59 %) | 125 sur 168 (74 %) |
+| 18 h | 36 sur 224 (16 %) | 133 sur 224 (59 %) | 125 sur 168 (74 %) |
 
 | Cadre (centre) | Heure | Répond aujourd'hui: faire, toucher | Répondra: faire, toucher | Ce qui s'ajoute: on y voit | on y fait | on y lit ou touche |
 |---|---|---|---|---|---|---|
@@ -16,18 +16,18 @@ Fabriqué par `dessiner_lampisterie.py`; raisons et décisions dans `plan.md`, 5
 | 2 (121; 396) | 8 h 15 | 3, 6 | 3, 9 | rien | rien | ardoise de la mercerie, affiche du chapelier, ardoise du café, côté Voyageurs |
 | 2 (121; 396) | 12 h 15 | 3, 6 | 3, 9 | rien | rien | ardoise de la mercerie, affiche du chapelier, ardoise du café, côté Voyageurs |
 | 2 (121; 396) | 18 h | 3, 6 | 3, 9 | rien | rien | ardoise de la mercerie, affiche du chapelier, ardoise du café, côté Voyageurs |
-| 3 (121; 404) | 8 h 15 | 1, 6 | 1, 8 | rien | rien | ardoise du café, ardoise de la lampisterie |
-| 3 (121; 404) | 12 h 15 | 2, 7 | 2, 9 | rien | rien | ardoise du café, ardoise de la lampisterie |
-| 3 (121; 404) | 18 h | 2, 7 | 2, 9 | rien | rien | ardoise du café, ardoise de la lampisterie |
-| 4 (121; 412) | 8 h 15 | 4, 5 | 4, 6 | rien | rien | titres du jour |
-| 4 (121; 412) | 12 h 15 | 4, 5 | 4, 6 | rien | rien | titres du jour |
-| 4 (121; 412) | 18 h | 4, 5 | 4, 6 | rien | rien | titres du jour |
-| 5 (121; 420) | 8 h 15 | 0, 0 | 0, 1 | rien | rien | titres du jour |
-| 5 (121; 420) | 12 h 15 | 0, 0 | 0, 1 | rien | rien | titres du jour |
-| 5 (121; 420) | 18 h | 0, 0 | 0, 1 | rien | rien | titres du jour |
-| 6 (121; 428) | 8 h 15 | 3, 4 | 3, 6 | rien | rien | poteau du carrefour, plaque de la rue |
-| 6 (121; 428) | 12 h 15 | 3, 4 | 3, 6 | rien | rien | poteau du carrefour, plaque de la rue |
-| 6 (121; 428) | 18 h | 3, 4 | 3, 6 | rien | rien | poteau du carrefour, plaque de la rue |
+| 3 (121; 404) | 8 h 15 | 1, 8 | 1, 10 | rien | rien | ardoise du café, ardoise de la lampisterie |
+| 3 (121; 404) | 12 h 15 | 2, 9 | 2, 11 | rien | rien | ardoise du café, ardoise de la lampisterie |
+| 3 (121; 404) | 18 h | 2, 9 | 2, 11 | rien | rien | ardoise du café, ardoise de la lampisterie |
+| 4 (121; 412) | 8 h 15 | 4, 7 | 4, 8 | rien | rien | titres du jour |
+| 4 (121; 412) | 12 h 15 | 4, 7 | 4, 8 | rien | rien | titres du jour |
+| 4 (121; 412) | 18 h | 4, 7 | 4, 8 | rien | rien | titres du jour |
+| 5 (121; 420) | 8 h 15 | 1, 1 | 1, 2 | rien | rien | titres du jour |
+| 5 (121; 420) | 12 h 15 | 1, 1 | 1, 2 | rien | rien | titres du jour |
+| 5 (121; 420) | 18 h | 1, 1 | 1, 2 | rien | rien | titres du jour |
+| 6 (121; 428) | 8 h 15 | 4, 5 | 4, 7 | rien | rien | poteau du carrefour, plaque de la rue |
+| 6 (121; 428) | 12 h 15 | 4, 5 | 4, 7 | rien | rien | poteau du carrefour, plaque de la rue |
+| 6 (121; 428) | 18 h | 4, 5 | 4, 7 | rien | rien | poteau du carrefour, plaque de la rue |
 | 7 (121; 436) | 8 h 15 | 2, 7 | 2, 8 | rien | rien | ardoise de la pharmacie sud |
 | 7 (121; 436) | 12 h 15 | 2, 7 | 2, 8 | rien | rien | ardoise de la pharmacie sud |
 | 7 (121; 436) | 18 h | 2, 7 | 2, 8 | rien | rien | ardoise de la pharmacie sud |
@@ -42,9 +42,9 @@ Fabriqué par `dessiner_lampisterie.py`; raisons et décisions dans `plan.md`, 5
 | 3 | ardoise de la mercerie | 114,5; 393 | toujours | lire | entre sa vitrine et la caisse à fouiller, qu'elle annonce |
 | 4 | affiche du chapelier | 114,5; 394,6 | toujours | lire | la vitrine est cachée à la caméra: son annonce sort sur le trottoir |
 | 5 | caisse du chapelier (posé) | 114,5; 395,5 | 8 h à 19 h | voir | livraison du matin, avant la porte cochère (y 398,5), laissée libre |
-| 6 | invendus du matin (posé) | 127,5; 383,5 | 6 h 30 à 19 h | prendre un journal | à la sortie de la place, au bord de l'allée où passe toute la gare: le crieur y laisse sa pile |
+| 6 | invendus du matin (posé) | 127,5; 383,5 | 8 h à 19 h | prendre la ficelle | à la sortie de la place, au bord de l'allée où passe toute la gare: le crieur y laisse ses paquets d'invendus pour le chiffonnier |
 | 7 | trains du jour | 115; 382,4 | toujours | lire | à l'angle ouest du débouché, à côté du candélabre: qui remonte vers la gare lit son train avant d'y entrer |
-| 8 | manchette | 128; 385,4 | 6 h 30 à 19 h | lire | la une d'hier au-dessus de la pile, à l'angle: « Invendus d'hier, servez-vous » |
+| 8 | manchette | 128; 385,4 | 6 h 30 à 19 h | lire | la une d'hier au-dessus de la pile, à l'angle: les nouvelles sont les mêmes, elles ont dormi |
 | 9 | colonne d'affiches (posé) | 131,5; 383,3 | toujours | lire | à l'angle de la rue des Voyageurs, tournée vers ceux qui sortent |
 | 10 | voiture à l'arrêt (posé) | 131,5; 387,4 | 6 h à 22 h | écouter le cocher | au bord de la rue des Voyageurs, elle guette la sortie de la gare |
 | 11 | guéridon 1 (posé) | 127,5; 399,5 | 7 h à 23 h | commander à table | déjà posé, muet: on s'assoit et Suzon sert (comptoir du café, même commerce) |
@@ -53,13 +53,13 @@ Fabriqué par `dessiner_lampisterie.py`; raisons et décisions dans `plan.md`, 5
 | 14 | ardoise de la lampisterie | 114,5; 403,9 | toujours | lire | devant sa vitrine, de l'autre côté du tabouret d'Isidore: il répare aussi |
 | 15 | caisse du bazar (posé) | 114,5; 407 | 8 h à 19 h | fouiller | le bazar sort ses fins de série: autre contenu que la mercerie |
 | 16 | marchandises du bazar (posé) | 114,5; 408,2 | 8 h à 19 h | voir | à côté de la caisse: on voit que la boutique est ouverte |
-| 17 | dépôt de presse de Nanou (posé) | 114,5; 410,5 | 5 h 30 à 21 h | acheter le journal et lire la une | au coin de la rue du Terminus, dernier pas avant le carrefour: une table sans vendeur et ses boîtes en fer où l'on laisse sa pièce |
+| 17 | dépôt de presse de Nanou (posé) | 114,5; 410,5 | 6 h à 21 h | acheter le journal et lire la une | au coin de la rue du Terminus, dernier pas avant le carrefour: une table sans vendeur et ses boîtes en fer où l'on laisse sa pièce |
 | 18 | titres du jour | 114,6; 413,8 | toujours | lire | à l'angle, à côté du dépôt: on lit les titres des deux rues, même quand il est fermé |
 | 19 | fruits tachés (posé) | 127,5; 410,4 | 8 h à 19 h | prendre un fruit | ce que le primeur ne vend plus, au bout de ses cagettes |
 | 20 | poteau du carrefour | 115,5; 424,9 | toujours | lire | au coin sud-ouest, au bord du trottoir: quatre rues, quatre flèches, lues avant de traverser |
 | 21 | dernier horaire de l'omnibus | 133,3; 413,6 | toujours | lire | à côté de la borne-fontaine, où l'omnibus attendait: « Départ toutes les vingt minutes, chevaux permettant » |
 | 22 | borne-fontaine de l'omnibus (posé) | 131,5; 413,5 | toujours | se rafraîchir | au coin nord-est, contre la façade: les cochers y remplissent encore leur seau, et le trop-plein court au caniveau d'à côté |
-| 23 | dépôt de pain d'Eustache (posé) | 127,5; 445,5 | 6 h 30 à 19 h | acheter du pain (deux par personne) | devant la crémerie, entre le banc et la pompe: ceux de la Cité partent avant l'ouverture des boutiques; une table sans vendeur, deux corbeilles et un tronc |
+| 23 | dépôt de pain d'Eustache (posé) | 127,5; 431 | 6 h 30 à 19 h | acheter du pain (deux par personne) | au pied de la Cité, entre le feu des livreurs et l'horloge, à sept mètres de sa porte: tous ceux qui en partent passent devant, avant l'ouverture des boutiques; une table sans vendeur, deux corbeilles et un tronc |
 | 24 | plaque de la rue | 112,7; 426,4 | toujours | lire | angle sud-ouest, au mur: pourquoi la rue s'appelle Terminus |
 | 25 | pièce au caniveau (posé) | 131,5; 415,4 | toujours | chercher | angle nord-est: la rue descend vers le carrefour, l'eau y pousse ce que les passants perdent |
 | 26 | ardoise du primeur | 135,5; 413,6 | toujours | lire | devant sa seconde vitrine, rue du Terminus: « Fruits tachés, pour qui veut », et les prix des beaux |
@@ -83,7 +83,7 @@ Fabriqué par `dessiner_lampisterie.py`; raisons et décisions dans `plan.md`, 5
 |---|---|---|---|
 | fleuriste, seau 1 | « Fleurs d'hier, à qui veut » | bleuet, parfois une giroflée | personne ne les rachète |
 | fleuriste, seau 2 | « Fleurs d'hier, à qui veut » | violette, parfois une pensée | personne ne les rachète |
-| invendus du matin | « Invendus d'hier, servez-vous » | journal, rarement une vieille pièce | journal: rien; vieille pièce: 2,00 € à la mercerie d'Aubrune |
+| invendus du matin | « Ficelle des invendus, servez-vous » | ficelle, rarement une vieille pièce | ficelle: rien; vieille pièce: 2,00 € à la mercerie d'Aubrune |
 | caisse du bazar | « Fins de série, une par jour » | ficelle, rarement une bille d'agate | personne ne les rachète |
 | fruits tachés | « Fruits tachés, pour qui veut » | pomme, parfois une tomate | 0,50 € la pomme à la charrette des quatre-saisons; la tomate 0,60 à 0,80 € à Aubrune |
 | livres à prendre | « Boîte à livres, servez-vous » | pile de livres, parfois un journal | personne ne les rachète |
