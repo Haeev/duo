@@ -3,7 +3,7 @@
 import '../../src/rendu/tramway/emprunts';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { MeshStandardMaterial, type Object3D } from 'three';
+import { Box3, MeshStandardMaterial, type Object3D } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { Content } from '../../src/donnees/charger';
@@ -79,13 +79,41 @@ describe('la rame visée', () => {
     handle?.traverse((o) => {
       if (isMesh(o)) lit.push(o);
     });
-    // Les portes et marchepieds du quai, des deux caisses, à la place de la rame à quai.
-    expect(lit.length).toBeGreaterThanOrEqual(4);
+    // Les deux caisses de la rame à quai, chacune sur toute sa longueur et sa hauteur.
+    expect(lit).toHaveLength(2);
     layer.root.updateMatrixWorld(true);
-    for (const node of lit) {
-      const z = node.matrixWorld.elements[14];
-      expect(quay?.vehicles.some((car) => Math.abs(car.y - z) < 4)).toBe(true);
-    }
+    // Mesuré dans la rue: d'un bout à l'autre des deux caisses, attelage compris, et tout autour.
+    const rim = new Box3();
+    const parts = lit.map((node) => new Box3().setFromObject(node));
+    for (const part of parts) rim.union(part);
+    const hulls = new Box3();
+    const hull = (car: Object3D): Box3 => {
+      const box = new Box3();
+      car.children
+        .filter((child) => child.name !== 'lisere' && child.name !== 'pantographe')
+        .forEach((child) => box.expandByObject(child));
+      return box;
+    };
+    const atQuay = (quay?.vehicles ?? []).map((v) => near(layer, v.y));
+    expect(atQuay).toHaveLength(2);
+    for (const car of atQuay) if (car !== undefined) hulls.union(hull(car));
+    expect(rim.min.z).toBeLessThan(hulls.min.z);
+    expect(rim.max.z).toBeGreaterThan(hulls.max.z);
+    expect(hulls.min.z - rim.min.z).toBeLessThan(0.4);
+    expect(rim.max.z - hulls.max.z).toBeLessThan(0.4);
+    const [a, b] = parts.sort((p, q) => p.min.z - q.min.z);
+    if (a === undefined || b === undefined) throw new Error('liseré');
+    expect(b.min.z - a.max.z, 'trou à l’attelage').toBeLessThan(0.1);
+    // Hors de la tôle (il ne la blanchit pas quand la rame s'efface), au toit comme en bas.
+    expect(rim.max.x - rim.min.x).toBeGreaterThan(2.6);
+    expect(rim.max.y - rim.min.y).toBeGreaterThan(2.5);
+    // Les portes restent repérables: vantaux ouverts, marchepieds sortis au-delà du liseré.
+    const step = near(layer, quay?.vehicles[0]?.y ?? 0)?.getObjectByName(
+      quay?.quay.doors === 'left' ? 'marchepied-gauche' : 'marchepied-droite',
+    );
+    if (step === undefined) throw new Error('marchepied');
+    const foot = new Box3().setFromObject(step);
+    expect(Math.max(foot.max.x - rim.max.x, rim.min.x - foot.min.x)).toBeGreaterThan(0.2);
     // Le rebond de la visée ne fait pas gonfler treize mètres de tôle.
     const car = near(layer, quay?.vehicles[0]?.y ?? 0);
     handle?.scale.setScalar(1.08);
@@ -286,7 +314,9 @@ describe('le budget des vues, rames comprises', () => {
       }
     rows.sort((a, b) => b.triangles - a.triangles);
     const [worst] = rows;
-    process.stdout.write(`vue la plus lourde avec les rames: ${JSON.stringify(rows.slice(0, 3))}\n`);
+    process.stdout.write(
+      `vue la plus lourde avec les rames: ${JSON.stringify(rows.slice(0, 3))}\n`,
+    );
     // Les rames sont bien dans la mesure.
     expect(Math.max(...rows.map((r) => r.rames))).toBeGreaterThan(10_000);
     expect(worst?.triangles).toBeLessThan(DECOR_CEILING.hautefonte ?? 0);

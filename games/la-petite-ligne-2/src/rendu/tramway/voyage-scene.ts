@@ -22,7 +22,9 @@ import type {
   RideMoment,
   RideMotion,
   RidePlan,
+  RideTraffic,
   Scenery,
+  StopLook,
 } from './voyage-sequence';
 import {
   cameraDepth,
@@ -36,15 +38,15 @@ import {
   RIDE_SETTINGS,
   RideDecor,
   rideMotion,
-  sceneryModels,
   seeded,
+  VARIANTS,
   viewWidth,
   walkerShare,
   wrap,
 } from './voyage-ville';
 
 export { SCENERY } from '../../donnees/schemas/tramway';
-export type { RideFrame, RideMoment, Scenery } from './voyage-sequence';
+export type { RideFrame, RideMoment, Scenery, StopLook } from './voyage-sequence';
 
 const {
   BoxGeometry,
@@ -167,11 +169,39 @@ export function writtenSign(body: Object3D, letter: string): Mesh | null {
   return sign;
 }
 
+type WalkLane = RideSettings['walkers']['lanes'][number];
+
+/** La file d'un passant, tirée selon la part de chacune. */
+function laneOf(lanes: RideSettings['walkers']['lanes'], draw: number): WalkLane {
+  let left = draw;
+  for (const lane of lanes) {
+    left -= lane.share;
+    if (left < 0) return lane;
+  }
+  return lanes[0];
+}
+
 function sameScenery(a: readonly Scenery[], b: readonly Scenery[]): boolean {
   if (a === b) return true;
   if (a.length !== b.length) return false;
   for (let i = 0; i < a.length; i += 1) if (a[i] !== b[i]) return false;
   return true;
+}
+
+/** Les deux arrêts d'un tronçon, en un mot: ils changent la ville comme ses décors. */
+function endsKey(moment: RideMoment): string {
+  const end = (look: StopLook): string => `${look.scenery}:${look.name}`;
+  const ends = moment.ends === undefined ? moment.stopName : moment.ends.map(end).join('>');
+  return moment.crosses === true ? `${ends}+` : ends;
+}
+
+function moverKey(mover: RideTraffic): string {
+  return mover.kind === 'rame' ? 'rame' : `${mover.kind}/${String(Math.sign(mover.pace))}`;
+}
+
+function moverShape(decor: RideDecor, mover: RideTraffic): Shape {
+  if (mover.kind === 'rame') return decor.crossing();
+  return decor.vehicle(mover.kind === 'fiacre' ? 0 : 1, mover.pace > 0 ? 1 : -1);
 }
 
 /** Un ouvrage a une tête de pierre à ses deux bouts; le tunnel, un portail. */
@@ -193,8 +223,10 @@ export class RideScene {
   private readonly rocks: Mesh[] = [];
   private readonly settings: RideSettings;
   private readonly owned: BufferGeometry[] = [];
-  private readonly models: Readonly<Record<Scenery, readonly BufferGeometry[]>>;
-  private readonly stops: readonly [BufferGeometry, BufferGeometry, BufferGeometry];
+  /** Les morceaux du tronçon en cours, par nom: ceux du précédent sont rendus à son arrivée. */
+  private readonly built = new Map<string, BufferGeometry>();
+  private city: { readonly slots: ReadonlyMap<RideChunk, BufferGeometry> } = { slots: new Map() };
+  private readonly movers: Mesh[] = [];
   private readonly pier: BufferGeometry;
   private readonly portal: BufferGeometry;
   private readonly slots: Mesh[] = [];
@@ -219,6 +251,7 @@ export class RideScene {
   private legSeed = 0;
   private legSeconds = 0;
   private legScenery: readonly Scenery[] = [];
+  private legEnds = '';
   private quiet = false;
   private doorOpen = -1;
   private midShare = 0;
@@ -240,28 +273,19 @@ export class RideScene {
     const s = this.settings;
     const decor = new RideDecor(s);
     this.root.name = 'voyage-tramway';
-    const shapes = sceneryModels(decor);
-    const built = (scenery: Scenery): readonly BufferGeometry[] =>
-      shapes[scenery].map((shape) => this.own(shape));
-    this.models = {
-      rue: built('rue'),
-      boulevard: built('boulevard'),
-      pont: built('pont'),
-      quai: built('quai'),
-      viaduc: built('viaduc'),
-      tunnel: built('tunnel'),
-      jardins: built('jardins'),
-      tour: built('tour'),
-    };
-    this.stops = [this.own(decor.stop(-1)), this.own(decor.stop(0)), this.own(decor.stop(1))];
     this.pier = this.own(decor.pier());
     this.portal = this.own(decor.portal());
 
-    for (let i = 0; i < s.chunk.slots; i += 1) this.slots.push(this.mesh(this.stops[1], true));
+    for (let i = 0; i < s.chunk.slots; i += 1) this.slots.push(this.mesh(this.pier, true));
     for (let i = 0; i < s.chunk.joints; i += 1) {
       const joint = this.mesh(this.pier, true);
       joint.visible = false;
       this.joints.push(joint);
+    }
+    for (let i = 0; i < s.traffic.movers; i += 1) {
+      const mover = this.mesh(this.pier, true);
+      mover.visible = false;
+      this.movers.push(mover);
     }
     this.far = this.mesh(this.own(decor.skyline(4)), false);
     this.mid = this.mesh(this.own(decor.midground(2)), false);
@@ -447,17 +471,15 @@ export class RideScene {
       this.root.add(mesh);
       this.crowd.push(mesh);
       for (let slot = 0; slot < w.perLook; slot += 1) {
-        const south = random() < 0.2;
-        const speed = w.speeds[0] + random() * (w.speeds[1] - w.speeds[0]);
         // Chacun marche à droite: vers l'est au bord de la chaussée, vers l'ouest le long des murs.
-        const east = random() < 0.5;
+        const lane = laneOf(w.lanes, random());
         this.walkers.push({
           mesh: look,
           slot,
           // Répartis sur la rue, chaque allure mêlée aux autres: ni grappe ni trou.
-          home: ((look + slot * w.looks + random() * 0.8) / (w.looks * w.perLook)) * w.window,
-          z: south ? 4 + random() * 0.8 : east ? -6.35 - random() * 0.35 : -6.95 - random() * 0.3,
-          pace: (south ? random() < 0.5 : east) ? speed : -speed,
+          home: ((look + slot * w.looks + random() * 0.5) / (w.looks * w.perLook)) * w.window,
+          z: lane.z,
+          pace: lane.pace,
           rank: random(),
         });
       }
@@ -485,7 +507,8 @@ export class RideScene {
       moment.leg !== this.leg ||
       moment.seed !== this.legSeed ||
       moment.seconds !== this.legSeconds ||
-      !sameScenery(moment.scenery, this.legScenery)
+      !sameScenery(moment.scenery, this.legScenery) ||
+      endsKey(moment) !== this.legEnds
     ) {
       plan = planRide(moment, s);
       this.plan = plan;
@@ -493,16 +516,19 @@ export class RideScene {
       this.legSeed = moment.seed;
       this.legSeconds = moment.seconds;
       this.legScenery = moment.scenery;
+      this.legEnds = endsKey(moment);
+      this.build(plan, moment);
       this.quiet = quietHour(minutes, s);
       this.midShare = layerShare(plan.distance, s.mid.period, s.mid.share);
       this.farShare = layerShare(plan.distance, s.far.period, s.far.share);
     }
     if (moment.cast !== undefined && moment.cast.key !== this.cast) this.seat(moment.cast);
-    const { distance } = rideMotion(moment.progress, moment.seconds, this.motion, s);
+    const { distance } = rideMotion(moment.progress, moment.seconds, this.motion, s.motion);
     const width = viewWidth(plan, distance, s);
     this.placeCity(plan, distance);
     this.placeTower(plan, distance, minutes);
     this.placeWalkers(plan, distance, minutes);
+    this.placeTraffic(plan, distance);
     const lift = this.placeTram(plan, moment, distance, dt);
 
     const camera = this.frame.camera;
@@ -534,6 +560,73 @@ export class RideScene {
     clearBench();
   }
 
+  /**
+   * Bâtit la ville d'un tronçon, la rame à l'arrêt, et rend celle du précédent: la mémoire et les
+   * triangles ne portent jamais que les quartiers qu'on traverse. L'arrêt commun aux deux reste.
+   */
+  private build(plan: RidePlan, moment: RideMoment): void {
+    const decor = new RideDecor(this.settings);
+    const wanted = new Set<string>();
+    const want = (key: string, shape: () => Shape): BufferGeometry => {
+      wanted.add(key);
+      let geometry = this.built.get(key);
+      if (geometry === undefined) {
+        geometry = this.own(shape());
+        this.built.set(key, geometry);
+      }
+      return geometry;
+    };
+    const slots = new Map<RideChunk, BufferGeometry>();
+    const place = (chunk: RideChunk, end: 0 | 1): void => {
+      const { scenery, stop } = chunk;
+      const variant = chunk.variant % VARIANTS[scenery];
+      const name = moment.ends?.[end].name ?? moment.stopName;
+      slots.set(
+        chunk,
+        stop === null
+          ? want(`${scenery}/${String(variant)}`, () => decor.chunk(scenery, variant))
+          : want(`${name}/${scenery}/${String(stop)}`, () => decor.stop(stop, scenery, name)),
+      );
+    };
+    place(plan.before, 0);
+    plan.chunks.forEach((chunk, i) => {
+      place(chunk, i < 2 ? 0 : 1);
+    });
+    place(plan.after, 1);
+    for (const mover of plan.traffic) want(moverKey(mover), () => moverShape(decor, mover));
+    for (const [key, geometry] of this.built) {
+      if (wanted.has(key)) continue;
+      this.built.delete(key);
+      this.owned.splice(this.owned.indexOf(geometry), 1);
+      geometry.dispose();
+    }
+    this.city = { slots };
+    clearBench();
+  }
+
+  /** Attelages et rame d'en face, à la seconde du tronçon: les deux machines les voient au même endroit. */
+  private placeTraffic(plan: RidePlan, distance: number): void {
+    const { cruise } = this.settings.motion;
+    let used = 0;
+    for (const mover of plan.traffic) {
+      // Il est à `at` quand la rame y passe; avant et après, il roule.
+      const x = (mover.at - distance) * (1 - mover.pace / cruise);
+      // Hors de la vue la plus large (17 m), sa demi-longueur comprise.
+      if (Math.abs(x) > (mover.kind === 'rame' ? 24 : 20.5)) continue;
+      const mesh = this.movers[used];
+      const geometry = this.built.get(moverKey(mover));
+      if (mesh === undefined || geometry === undefined) break;
+      if (mesh.geometry !== geometry) mesh.geometry = geometry;
+      mesh.position.set(x, 0, mover.z);
+      mesh.visible = true;
+      used += 1;
+    }
+    for (; used < this.movers.length; used += 1) {
+      const mesh = this.movers[used];
+      if (mesh !== undefined) mesh.visible = false;
+    }
+  }
+
   private placeCity(plan: RidePlan, distance: number): void {
     const s = this.settings;
     const size = s.chunk.length;
@@ -550,11 +643,7 @@ export class RideScene {
       const lamp = this.street[rank];
       const x = index * size - distance;
       if (mesh !== undefined) {
-        const list = this.models[chunk.scenery];
-        const geometry =
-          chunk.stop === null
-            ? list[chunk.variant % list.length]
-            : this.stops[chunk.stop === -1 ? 0 : chunk.stop === 0 ? 1 : 2];
+        const geometry = this.city.slots.get(chunk);
         if (geometry !== undefined && mesh.geometry !== geometry) mesh.geometry = geometry;
         mesh.position.x = x;
         mesh.userData[INK_INNER] = chunk.scenery === 'tunnel' ? ALWAYS_LIT : NO_INNER;

@@ -5,11 +5,12 @@
  */
 import { TRAMWAY } from './reglages';
 import type { Content } from '../../donnees/charger';
+import type { TramNetwork } from '../../donnees/charger-temps';
 import type { Said, TramLineDef, TramQuay } from '../../donnees/schemas/tramway';
 import type { Condition, Effect } from '../../donnees/schemas/regles';
 import { trackOf } from '../monde/trains';
 import { callTime, departures, visitsAt } from './horaires';
-import { crewOf, sayable, TALK } from './paroles';
+import { crewOf, sayable, stretchOf } from './paroles';
 import { secondsPerMinute, visibleAround } from './rames';
 
 export interface TramCheckers {
@@ -18,19 +19,24 @@ export interface TramCheckers {
 }
 
 /** Les phrases liées à un décor ou à des heures qu'aucune course ne fait entendre. */
-function neverSaid(line: TramLineDef): string[] {
+function neverSaid(content: Content, network: TramNetwork, line: TramLineDef): string[] {
   const all = new Set<Said>();
   const heard = new Set<Said>();
+  const spm = secondsPerMinute(content);
   for (const service of line.services)
     service.calls.forEach((call, rank) => {
-      const { leg } = call;
-      if (leg === null) return;
-      for (const said of leg.riders) all.add(said);
+      if (call.leg === null) return;
+      const { riders } = call.leg;
+      for (const said of riders) all.add(said);
+      const last = rank === service.calls.length - 1;
+      const minutes = call.leg.minutes - (last ? 0 : line.dwell);
+      const leg = stretchOf(network, service, rank, minutes * spm);
       for (const departure of departures(service)) {
         const own = crewOf(line, { service, departure })?.towards[call.stop] ?? [];
-        const left = callTime(service, departure, rank) - leg.minutes;
-        for (const beat of TALK.keys())
-          for (const { said } of sayable(beat, leg.scenery, own, leg.riders, left)) heard.add(said);
+        const left = callTime(service, departure, rank) - call.leg.minutes;
+        for (const beat of TRAMWAY.talk.until.keys())
+          for (const { said } of sayable(beat, own, riders, { leg, minutes: left, rain: true }))
+            heard.add(said);
       }
     });
   for (const crew of line.crew)
@@ -38,6 +44,29 @@ function neverSaid(line: TramLineDef): string[] {
   return [...all].flatMap((said) =>
     heard.has(said) || typeof said === 'string' ? [] : [said.text],
   );
+}
+
+/** Deux conducteurs sans fiche ne sont pas la même personne: un nom par rame qui tourne. */
+function sharedNames(line: TramLineDef): string[] {
+  const cycle = line.numbered?.cycle ?? 1;
+  return line.crew.flatMap((crew) => {
+    if (crew.villager !== null || crew.names === undefined) return [];
+    const { names } = crew;
+    return names.length >= cycle && new Set(names).size === names.length
+      ? []
+      : [`« ${crew.name} »: ${String(cycle)} noms différents attendus, un par rame (\`names\`)`];
+  });
+}
+
+/** Une ligne qui s'arrête à un quai ouvert y a sa voie: sinon le panneau l'annonce et rien ne vient. */
+function missingQuays(network: TramNetwork, line: TramLineDef): string[] {
+  const stops = new Set(line.services.flatMap((s) => s.calls.map((call) => call.stop)));
+  return [...stops].flatMap((id) => {
+    const quays = network.stops[id]?.platform?.quays;
+    return quays === undefined || quays.some((quay) => quay.line === line.id)
+      ? []
+      : [`passe à l'arrêt « ${id} », qui n'a pas de quai pour elle (\`quays\` de ${id}.json)`];
+  });
 }
 
 /** Deux lignes sur la même voie: jamais deux rames au même quai. */
@@ -153,7 +182,10 @@ export function validateTrams(content: Content, check: TramCheckers): string[] {
         if (crew.numbered === true && line.numbered === undefined)
           problems.push(`${at}: « ${crew.name} » conduit la rame numérotée, la ligne n'en a pas`);
       }
-      for (const text of neverSaid(line)) problems.push(`${at}: phrase jamais dite « ${text} »`);
+      for (const text of neverSaid(content, network, line))
+        problems.push(`${at}: phrase jamais dite « ${text} »`);
+      for (const fault of [...sharedNames(line), ...missingQuays(network, line)])
+        problems.push(`${at}: ${fault}`);
     }
     problems.push(...twoAtOnce(Object.values(network.lines), file));
     for (const stop of Object.values(network.stops)) {
