@@ -7,6 +7,7 @@ import type { AppUpdateView } from '../shared/app-update';
 import {
   COMPARING,
   DISK_BUSY,
+  SAVE_CHANGED,
   STILL_RUNNING,
   type IntentArgs,
   type IntentChannel,
@@ -47,7 +48,7 @@ import {
   type SaveStatus as SlotStatus,
 } from './data/local-saves';
 import { within, writeFailureOf } from './data/safe-write';
-import type { SaveBackup, SaveHead } from './data/save-head';
+import { mergeHeads, type SaveBackup, type SaveHead } from './data/save-head';
 import { SaveSync, type HostTrouble } from './data/save-sync';
 import type { SlotState } from './data/save-wire';
 import { SCORE_RULES, scoreOf, type ScoreRules } from './data/score';
@@ -109,6 +110,7 @@ const HISTORY_FULL = 500;
 /** Première version, après la 0.4.0 publiée, qui tient la même partie sur les deux ordinateurs. */
 const SHARES_SAVES_SINCE = '0.4.1';
 type FoundNote = Extract<SaveNoteView, { kind: 'found' }>;
+type Missing = NonNullable<FoundNote['missing']>;
 
 const dateOf = (card: Card): number | null =>
   card.writtenAt === null ? null : Date.parse(card.writtenAt);
@@ -130,11 +132,9 @@ function surest(first: FoundNote | null, second: FoundNote | null): FoundNote | 
     : (first ?? second);
 }
 
-function missingOf(
-  note: Extract<SaveNoteView, { kind: 'unreceived' }>,
-): NonNullable<FoundNote['missing']> {
+function missingOf(note: Extract<SaveNoteView, { kind: 'unreceived' }>): Missing {
   const { cause, label, writtenAt, other } = note;
-  return { cause, label, writtenAt, other };
+  return { cause, label, writtenAt, rank: label === '' ? null : other ? 'other' : 'ahead' };
 }
 
 /** L'hôte choisit avant de partir, sauf quand seule une date de fichier en fait une question. */
@@ -313,7 +313,10 @@ export class Platform {
    */
   private readonly conflicts = new Map<string, ConflictSides>();
   /** Invité: la partie d'ici au moment où l'hôte a choisi de jouer sans elle. */
-  private readonly leftBehind = new Map<string, SaveSummary | null>();
+  private readonly leftBehind = new Map<
+    string,
+    { readonly save: SaveSummary | null; readonly rank: Missing['rank'] }
+  >();
   /** Invité: ce que l'hôte a dit de ses dernières sauvegardes de sortie. */
   private readonly hostExits = new Map<string, { ok: boolean; trouble: HostTrouble }>();
   private evening: EndedEvening | null = null;
@@ -426,7 +429,11 @@ export class Platform {
         else this.conflicts.set(gameId, sidesOf(kept, other));
       },
       onWithout: (gameId, on) => {
-        if (on) this.leftBehind.set(gameId, this.leftOut(gameId, false));
+        if (on)
+          this.leftBehind.set(gameId, {
+            save: this.leftOut(gameId, false),
+            rank: this.rankHere(gameId),
+          });
         else this.leftBehind.delete(gameId);
         // L'hôte a changé d'avis sur la partie à jouer: l'invité relit avant de redire oui.
         const salon = this.sessions.peer?.salon;
@@ -441,6 +448,15 @@ export class Platform {
       onClaim: async (gameId, members) => {
         const changed = await deps.history.assign(gameId, members, 'unknown');
         if (changed > 0) this.loadHistory(gameId);
+      },
+      onStranded: (key, stranded) => {
+        const others = Object.entries(this.settings.strandedSaves).filter(([id]) => id !== key);
+        const strandedSaves = Object.fromEntries(
+          stranded === null ? others : [...others, [key, stranded]],
+        );
+        void this.updateSettings({ strandedSaves }).catch((error: unknown) => {
+          this.logSettingsError(error);
+        });
       },
       onCopies: (gameId) => {
         void this.refreshSave(gameId);
@@ -472,6 +488,7 @@ export class Platform {
       compareTimeoutMs: this.timings.compareMs,
       stallMs: this.timings.stallMs,
     });
+    this.sync.recall(deps.settings.strandedSaves);
     this.historySync = new HistorySync({
       history: deps.history,
       selfId: deps.machineId,
@@ -911,7 +928,7 @@ export class Platform {
           this.restoreSave(gameId, (arg as IntentArgs['salon:restore-save']).id),
         );
       case 'salon:keep-save':
-        return this.keepSave();
+        return this.keepSave((arg as IntentArgs['salon:keep-save'])?.id ?? null);
       case 'salon:history':
         this.fullHistoryOpen = (arg as IntentArgs['salon:history']).open;
         return { ok: true };
@@ -1302,6 +1319,7 @@ export class Platform {
         cause: missed.cause,
         other: missed.other,
         accepted,
+        ...(missed.refused === true ? { refused: true } : {}),
       };
     const elsewhere = this.sync.isBusy(id) ? null : this.sync.elsewhere(id);
     if (slot === undefined || slot.kind === 'empty')
@@ -1356,13 +1374,15 @@ export class Platform {
     const common = peer !== undefined && this.ofPeer(head);
     // L'hôte joue sans la partie d'en face: arrivée ici sans pouvoir s'inscrire, c'est toujours elle.
     const agreed = this.sync.isAccepted(gameId);
-    const left = agreed
-      ? [this.sync.peerSha(gameId), this.sync.unreceived(gameId)?.head?.sha256]
-      : [];
+    const left = agreed ? [this.sync.unreceived(gameId)?.head?.sha256] : [];
+    const current = this.sync.peerSha(gameId);
     const newer =
       newerAll.find(
         (card) =>
-          (!common || card.members?.includes(peer) !== false) && !left.includes(card.sha256),
+          (!common || card.members?.includes(peer) !== false) &&
+          !left.includes(card.sha256) &&
+          // Reçue d'en face sans avoir pu s'inscrire: déjà proposée là-bas, elle n'en cache pas une autre.
+          card.sha256 !== current,
       ) ?? null;
     if (newer === null || this.keptOver(gameId, newer.sha256)) return null;
     // Laissée de côté, elle ne dispense plus de dire celle-ci.
@@ -1479,11 +1499,13 @@ export class Platform {
   }
 
   /** L'hôte garde la partie proposée: la retrouvée ira dans la liste, et ce choix ne se redemande pas. */
-  private keepSave(): IntentResult {
+  private keepSave(id: string | null): IntentResult {
     const { salon, match } = this.sessions.own;
     const note = this.salonView()?.saveNote ?? null;
     if (salon === null || match !== null || note?.kind !== 'found')
       return { ok: false, error: 'rien à garder' };
+    // La note a changé pendant le geste: rien ne s'écarte sans avoir été lu.
+    if (id !== null && id !== note.id) return { ok: false, error: SAVE_CHANGED };
     const gameId = salon.game.id;
     const kept = [...(this.settings.keptOver[gameId] ?? []), note.id].slice(-KEPT_OVER_MAX);
     this.deps.journal.write('info', 'saves', 'found-left', { game: gameId, where: note.where });
@@ -1800,6 +1822,7 @@ export class Platform {
         writtenAt: left?.writtenAt ?? null,
         cause: cause ?? 'transfer',
         without,
+        ...(without && this.leftBehind.get(id)?.rank === 'ahead' ? { ahead: true } : {}),
       };
     };
     // La copie que l'autre n'a pas pu écrire se dit déjà sous la partie (`peerCopy`).
@@ -1812,9 +1835,7 @@ export class Platform {
         const found = surest(here, there);
         if (found !== null && this.slotHead(id) !== null) {
           if (agreed) return { ...found, missing: missingOf(note) };
-          return this.isLatest(id, found, here === null || there === null)
-            ? { ...found, latest: true }
-            : found;
+          return this.isLatest(id, found) ? { ...found, latest: true } : found;
         }
       }
       return note ?? (cause === 'unread' ? undelivered() : null);
@@ -1823,7 +1844,10 @@ export class Platform {
     // L'invité ne lance rien: seul le concerne ce qui touche aussi l'autre ordinateur (M-21).
     if (note?.kind === 'choice') return note;
     // À égalité, celle que l'hôte a sous les yeux: c'est lui qui choisit.
-    const there = surest(this.foundThere(id, self), note?.kind === 'found' ? note : null);
+    const mine = note?.kind === 'found' ? note : null;
+    const theirs = this.foundThere(id, self);
+    // Celle d'ici que l'hôte a déjà laissée ne cache pas ce qu'il lit maintenant.
+    const there = mine?.left === true ? (theirs ?? mine) : surest(theirs, mine);
     // L'hôte joue sans la partie d'ici, et doit encore choisir: les deux salons disent la même chose.
     if (without && there !== null && !there.left) {
       const left = this.leftOut(id, without);
@@ -1833,14 +1857,18 @@ export class Platform {
           cause: cause ?? 'transfer',
           label: left?.label ?? '',
           writtenAt: left?.writtenAt ?? null,
-          other: false,
+          rank: this.leftBehind.get(id)?.rank ?? null,
         },
       };
     }
     // L'hôte joue une partie d'un autre duo: c'est elle qui se dit. Ce qui manque ici attendra que
     // l'on héberge.
-    if (note?.kind === 'unreceived' && this.sync.elsewhere(id) === 'there-kept')
-      return { kind: 'elsewhere', where: 'there-kept' };
+    const elsewhere = this.sync.elsewhere(id);
+    if (
+      note?.kind === 'unreceived' &&
+      (elsewhere === 'there-kept' || (elsewhere === 'there' && note.cause === 'set-aside'))
+    )
+      return { kind: 'elsewhere', where: elsewhere };
     // L'hôte a pu renoncer à une partie dont il ne sait rien (comparaison sans réponse).
     if (cause !== null || without) return undelivered();
     if (there !== null) return there;
@@ -1859,7 +1887,8 @@ export class Platform {
     const head = this.slotHead(gameId);
     const peer = this.peer?.machineId;
     // Depuis, l'hôte a pu en choisir une autre, arrivée ici: ce n'est pas elle qu'il laisse.
-    if (without && this.leftBehind.has(gameId)) return this.leftBehind.get(gameId) ?? null;
+    const left = without ? this.leftBehind.get(gameId) : undefined;
+    if (left !== undefined) return left.save;
     if (head === null || peer === undefined || this.ofPeer(head)) return this.saveSummary(gameId);
     const aside = head.backups.find(
       (copy) => copy.reason !== 'previous' && copy.members?.includes(peer) === true,
@@ -1868,14 +1897,32 @@ export class Platform {
     return { label: aside.label, writtenAt: Date.parse(aside.writtenAt) };
   }
 
+  /** Invité: ce que vaut la partie d'ici face à celle que l'hôte va jouer. */
+  private rankHere(gameId: string): Missing['rank'] {
+    const [own, theirs] = [this.slotHead(gameId), this.sync.peerHead(gameId)];
+    if (own === null || theirs === null || !this.ofPeer(own)) return null;
+    const { relation } = mergeHeads(own, theirs);
+    return relation === 'first' ? 'ahead' : relation === 'diverged' ? 'other' : null;
+  }
+
   /** Rien d'autre à comparer: aucune sauvegarde connue, ici ou en face, ne peut la dépasser. */
-  private isLatest(gameId: string, found: FoundNote, alone: boolean): boolean {
-    const head = this.slotHead(gameId);
+  private isLatest(gameId: string, found: FoundNote): boolean {
+    const slot = this.slots.get(gameId);
+    if (slot?.kind !== 'ok') return false;
+    const { head, newerAll } = slot;
+    // Même laissée par l'hôte, une autre retrouvée existe: rien ne les classe d'un ordinateur à
+    // l'autre, ni quand une date parle seule.
+    const rivals =
+      found.where === 'there'
+        ? newerAll.filter((card) => card.sha256 !== found.id)
+        : newerAll.filter((card) => card.sha256 !== found.id && card.dated === true);
+    const across = found.where === 'here' ? this.sync.slotThere(gameId).found : null;
     return (
-      alone &&
+      rivals.length === 0 &&
+      (across === null || across.sha === found.id) &&
       // Une partie différente, écartée à l'instant: rien ne dit laquelle est la plus récente.
       !this.conflicts.has(gameId) &&
-      (head === null || this.unseenAside(gameId, head) === null) &&
+      this.unseenAside(gameId, head) === null &&
       found.doubt === undefined &&
       this.sync.phase === 'ready' &&
       !this.sync.isBusy(gameId) &&
@@ -2006,7 +2053,7 @@ export class Platform {
         if (this.peer !== null) this.compareWith(this.peer.machineId);
         break;
       case 'save':
-        this.receiveData(event.message);
+        this.receiveData(event.message, event.refused === true);
         return;
       case 'link':
         this.linkUp = event.up;
@@ -2071,7 +2118,7 @@ export class Platform {
     }
   }
 
-  private receiveData(message: DuoDataMessage): void {
+  private receiveData(message: DuoDataMessage, refused: boolean): void {
     switch (message.k) {
       case 'h-list':
       case 'h-refs':
@@ -2093,7 +2140,7 @@ export class Platform {
       case 'without':
       case 'slot':
       case 'exit':
-        this.sync.receive(message);
+        this.sync.receive(message, refused);
     }
   }
 

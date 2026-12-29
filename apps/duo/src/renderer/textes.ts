@@ -268,6 +268,8 @@ export const t = {
     sauvegarde: 'Sauvegarde',
     continuer: (label: string, at: string): string => fr`Continuer : ${label} (${at})`,
     nouvellePartie: 'Nouvelle partie',
+    /** Rien n'est encore choisi: l'hôte a une autre sauvegarde sous les yeux. */
+    proposeePour: (detail: string): string => fr`Partie proposée pour le moment : ${detail}`,
     choisiePar: (host: string, detail: string): string =>
       fr`Sauvegarde choisie par ${host} : ${detail}`,
     sansSauvegarde: fr`Ce jeu ne garde pas de sauvegarde : chaque partie repart de zéro.`,
@@ -370,6 +372,7 @@ export const t = {
       ici: (name: string): string => fr`sur l'ordinateur ${de(name)} (cet ordinateur)`,
       enFace: (name: string): string => fr`sur l'ordinateur ${de(name)}`,
       derniere: (at: string): string => fr`dernière sauvegarde ${at}`,
+      groupe: fr`Choix de la sauvegarde. Entrée ne lance rien ici : Tab mène aux boutons.`,
       enregistree: (at: string): string => fr`enregistrée ${/^\d/.test(at) ? 'le ' : ''}${at}`,
       seance: (duration: string): string => fr`dernière séance de ${duration}`,
       continuer: 'Continuer celle-ci',
@@ -387,11 +390,11 @@ export const t = {
     retrouvee: {
       hote: (found: string, current: string): string =>
         fr`Une sauvegarde plus récente que la partie proposée a été retrouvée sur cet ordinateur : ${found}. La partie proposée : ${current}. Choisis celle que vous continuez : l'autre sera mise de côté, pas effacée.`,
-      invite: (name: string, found: string, current: string): string =>
-        fr`Une sauvegarde plus récente que la partie proposée a été retrouvée sur l'ordinateur ${de(name)} : ${found}. La partie proposée : ${current}. C'est à ${name} de choisir : l'autre sera mise de côté, pas effacée.`,
+      invite: (name: string, found: string): string =>
+        fr`Une sauvegarde plus récente que la partie proposée a été retrouvée sur l'ordinateur ${de(name)} : ${found}. C'est à ${name} de choisir : l'autre sera mise de côté, pas effacée.`,
       /** Chez celui qui a rejoint. */
       iciInvite: (name: string, found: string): string =>
-        fr`Une sauvegarde plus récente que la partie proposée est sur cet ordinateur : ${found}. Pour la reprendre, c'est à toi d'héberger : ${gestesHeberger(name)}`,
+        fr`Une sauvegarde plus récente que la partie proposée est sur cet ordinateur : ${found}. Pour la reprendre, c'est à toi d'héberger : ${gestesHeberger(name)} Si vous jouez depuis chez ${name}, elle restera ici, mise de côté, pas effacée.`,
       iciLaissee: (name: string, found: string): string =>
         fr`${name} a choisi de continuer la partie proposée. La sauvegarde plus récente de cet ordinateur, ${found}, reste ici, pas effacée.`,
       enFace: (name: string, found: string, current: string): string =>
@@ -408,10 +411,10 @@ export const t = {
         fr`Duo a retrouvé une autre sauvegarde sur cet ordinateur : ${found}. La partie proposée : ${current}. Les dates ne suffisent pas à dire laquelle est la dernière. Choisis celle que vous continuez : l'autre sera mise de côté, pas effacée.`,
       libre: 'Sans choix, vous continuez la partie proposée.',
       libreNeuve: 'Sans choix, vous commencez une nouvelle partie.',
-      invite: (name: string, found: string, current: string): string =>
-        fr`Duo a retrouvé une autre sauvegarde sur l'ordinateur ${de(name)} : ${found}. La partie proposée : ${current}. Les dates ne suffisent pas à dire laquelle est la dernière. C'est à ${name} de choisir : l'autre sera mise de côté, pas effacée.`,
+      invite: (name: string, found: string): string =>
+        fr`Duo a retrouvé une autre sauvegarde sur l'ordinateur ${de(name)} : ${found}. Les dates ne suffisent pas à dire laquelle est la dernière. C'est à ${name} de choisir : l'autre sera mise de côté, pas effacée.`,
       iciInvite: (name: string, found: string): string =>
-        fr`Duo a retrouvé une autre sauvegarde sur cet ordinateur : ${found}. Les dates ne suffisent pas à dire si elle suit la partie proposée. Pour la reprendre, c'est à toi d'héberger : ${gestesHeberger(name)}`,
+        fr`Duo a retrouvé une autre sauvegarde sur cet ordinateur : ${found}. Les dates ne suffisent pas à dire si elle suit la partie proposée. Pour la reprendre, c'est à toi d'héberger : ${gestesHeberger(name)} Si vous jouez depuis chez ${name}, elle restera ici, mise de côté, pas effacée.`,
       iciLaissee: (name: string, found: string): string =>
         fr`${name} a choisi de continuer la partie proposée. L'autre sauvegarde de cet ordinateur, ${found}, reste ici, pas effacée.`,
       enFace: (name: string, found: string, current: string): string =>
@@ -420,15 +423,15 @@ export const t = {
     /** Datée d'avant, mais Duo sait qu'elle a été écrite après: l'horloge a changé entre-temps. */
     retrouveeHorloge: {
       hote: (found: string, current: string): string =>
-        fr`Duo a retrouvé sur cet ordinateur une sauvegarde écrite après la partie proposée : ${found}. La partie proposée : ${current}. Ne te fie pas aux dates : l'heure d'un ordinateur a changé entre les deux. Choisis celle que vous continuez : l'autre sera mise de côté, pas effacée.`,
-      invite: (name: string, found: string, current: string): string =>
-        fr`Duo a retrouvé sur l'ordinateur ${de(name)} une sauvegarde écrite après la partie proposée : ${found}. La partie proposée : ${current}. Ne te fie pas aux dates : l'heure d'un ordinateur a changé entre les deux. C'est à ${name} de choisir : l'autre sera mise de côté, pas effacée.`,
+        fr`Duo a retrouvé sur cet ordinateur une sauvegarde écrite après la partie proposée : ${found}. La partie proposée : ${current}. L'heure d'un ordinateur a changé entre les deux : leurs dates ne valent rien. Choisis celle que vous continuez : l'autre sera mise de côté, pas effacée.`,
+      invite: (name: string, found: string): string =>
+        fr`Duo a retrouvé sur l'ordinateur ${de(name)} une sauvegarde écrite après la partie proposée : ${found}. C'est à ${name} de choisir : l'autre sera mise de côté, pas effacée.`,
       iciInvite: (name: string, found: string): string =>
-        fr`Duo a retrouvé sur cet ordinateur une sauvegarde écrite après la partie proposée, même si sa date dit l'inverse : ${found}. Pour la reprendre, c'est à toi d'héberger : ${gestesHeberger(name)}`,
+        fr`Duo a retrouvé sur cet ordinateur une sauvegarde écrite après la partie proposée : ${found}. Pour la reprendre, c'est à toi d'héberger : ${gestesHeberger(name)} Si vous jouez depuis chez ${name}, elle restera ici, mise de côté, pas effacée.`,
       iciLaissee: (name: string, found: string): string =>
         fr`${name} a choisi de continuer la partie proposée. L'autre sauvegarde de cet ordinateur, ${found}, reste ici, pas effacée.`,
       enFace: (name: string, found: string, current: string): string =>
-        fr`Duo a retrouvé sur l'ordinateur ${de(name)} une sauvegarde écrite après la partie proposée, même si sa date dit l'inverse : ${found}. Pour la reprendre, c'est à ${name} d'héberger. Si vous jouez depuis ici, vous continuerez ${current}, et l'autre restera chez ${name}, mise de côté, pas effacée.`,
+        fr`Duo a retrouvé sur l'ordinateur ${de(name)} une sauvegarde écrite après la partie proposée : ${found}. Pour la reprendre, c'est à ${name} d'héberger. Si vous jouez depuis ici, vous continuerez ${current}, et l'autre restera chez ${name}, mise de côté, pas effacée.`,
       ligne: 'écrite après la partie proposée',
     },
     disqueMuet: fr`Le disque tarde à répondre. Duo continue d'essayer : attendez avant de jouer.`,
@@ -440,17 +443,27 @@ export const t = {
     plusRecente: (version: string): string =>
       fr`Cette partie vient d'une version plus récente du jeu (${version}). Mets le jeu à jour pour la reprendre.`,
     plusRecenteCourt: fr`Mets le jeu à jour pour reprendre cette partie.`,
-    ouvrirCopies: (count: number): string => `Reprendre une autre sauvegarde (${count})`,
+    ouvrirCopies: (count: number): string =>
+      count === 0 ? 'Autres sauvegardes gardées' : `Reprendre une autre sauvegarde (${count})`,
+    dateFaussee: fr`date faussée par un changement d'heure`,
+    change: fr`La sauvegarde affichée vient de changer : relis avant de choisir.`,
+    /** Invité, quand l'hôte a choisi une partie neuve: la sienne n'est nommée nulle part ailleurs. */
+    dejaLa: (current: string): string => fr`Partie déjà enregistrée : ${current}.`,
     /** L'autre ordinateur a une suite de la partie, ou une autre, pas arrivée ici (HR01). */
     pasRecue: {
+      /** Tête refusée à la validation: les deux disent que c'est le Duo de l'hôte qui n'y arrive pas. */
+      refusee: (name: string): string =>
+        fr`La partie de l'ordinateur ${de(name)} est bien arrivée, mais ce Duo n'a pas pu la lire. Elle est peut-être plus avancée que celle d'ici.`,
       hote: (label: string, name: string, cause: PasRecueCause, other: boolean): string =>
-        cause === 'unread'
-          ? fr`L'ordinateur ${de(name)} n'arrive pas à lire sa sauvegarde. Elle est peut-être plus avancée que celle d'ici.`
-          : cause === 'silent'
-            ? fr`La comparaison des sauvegardes n'a pas abouti : le Duo ${de(name)} n'a pas répondu. Sa partie est peut-être plus avancée que celle d'ici.`
-            : other
-              ? fr`Une autre partie (${label}) est sur l'ordinateur ${de(name)}, mais elle n'a pas pu arriver ici : ${causePasRecue(cause)}.`
-              : fr`Une partie plus avancée (${label}) est sur l'ordinateur ${de(name)}, mais elle n'a pas pu arriver ici : ${causePasRecue(cause)}.`,
+        cause === 'set-aside'
+          ? fr`Une partie ${other ? 'différente' : 'plus avancée'} (${label}) est sur l'ordinateur ${de(name)}, mise de côté derrière une partie faite avec un autre ordinateur. Pour la continuer, c'est à ${name} d'héberger et de la choisir dans « Reprendre une autre sauvegarde ».`
+          : cause === 'unread'
+            ? fr`L'ordinateur ${de(name)} n'arrive pas à lire sa sauvegarde. Elle est peut-être plus avancée que celle d'ici.`
+            : cause === 'silent'
+              ? fr`La comparaison des sauvegardes n'a pas abouti : le Duo ${de(name)} n'a pas répondu. Sa partie est peut-être plus avancée que celle d'ici.`
+              : other
+                ? fr`Une autre partie (${label}) est sur l'ordinateur ${de(name)}, mais elle n'a pas pu arriver ici : ${causePasRecue(cause)}.`
+                : fr`Une partie plus avancée (${label}) est sur l'ordinateur ${de(name)}, mais elle n'a pas pu arriver ici : ${causePasRecue(cause)}.`,
       invite: (label: string, name: string, cause: PasRecueCause): string =>
         cause === 'unread'
           ? fr`L'ordinateur ${de(name)} n'arrive pas à lire sa sauvegarde.`
@@ -462,27 +475,31 @@ export const t = {
           ? fr`La sauvegarde de cet ordinateur n'a pas pu être lue pour partir chez ${name}. Réessayez avant de jouer.`
           : sansEssai(cause)
             ? fr`Votre partie (${label}) est sur cet ordinateur et ne peut pas aller chez ${name} : ${cause === 'damaged' ? fr`ses informations sont abîmées` : 'elle est trop grosse pour Duo'}. Pour la continuer, c'est à toi d'héberger : ${gestesHeberger(name)}`
-            : fr`Votre partie (${label}) est sur cet ordinateur, mais elle n'a pas pu arriver chez ${name}. Réessayez avant de jouer, ou héberge depuis ici : ${gestesHeberger(name)}`,
+            : cause === 'other'
+              ? fr`Votre partie (${label}) est sur cet ordinateur, mais le Duo ${de(name)} n'a pas pu la prendre. Réessayez avant de jouer, ou héberge depuis ici : ${gestesHeberger(name)}`
+              : fr`Votre partie (${label}) est sur cet ordinateur, mais elle n'a pas pu arriver chez ${name}. Réessayez avant de jouer, ou héberge depuis ici : ${gestesHeberger(name)}`,
       /** Invité: l'hôte a confirmé « Jouer sans elle ». */
-      laissee: (label: string, name: string): string =>
+      laissee: (label: string, name: string, ahead: boolean): string =>
         label === ''
           ? fr`${name} a choisi de jouer sans la partie de cet ordinateur. Elle y reste : ce que vous jouerez maintenant ne la continuera pas.`
-          : fr`${name} a choisi de jouer sans votre partie (${label}). Elle reste sur cet ordinateur : ce que vous jouerez maintenant ne la continuera pas.`,
+          : fr`${name} a choisi de jouer sans votre partie (${label})${ahead ? ', plus avancée' : ''}. Elle reste sur cet ordinateur : ce que vous jouerez maintenant ne la continuera pas.`,
       reessayer: 'Réessayer',
       lancerQuandMeme: 'Jouer sans elle',
       attendre: fr`Finalement, l'attendre`,
       /** Sous une sauvegarde retrouvée ici: « elle » seul désignerait celle-ci. */
-      aussiSans: (name: string, label: string, other: boolean): string =>
+      aussiSans: (name: string, label: string, rank: 'ahead' | 'other' | null): string =>
         label === ''
-          ? fr`Vous jouerez aussi sans la partie de l'ordinateur ${de(name)} : elle y reste, pas effacée.`
-          : fr`Vous jouerez aussi sans une partie ${other ? 'différente' : 'plus avancée'}, ${label} : elle reste sur l'ordinateur ${de(name)}, pas effacée.`,
-      aussiSansInvite: (name: string, label: string): string =>
+          ? fr`Vous jouerez aussi sans la partie de l'ordinateur ${de(name)} : elle y reste, pas effacée, et ne sera pas continuée.`
+          : fr`Vous jouerez aussi sans ${label}${rangLaisse(rank)} : elle reste sur l'ordinateur ${de(name)}, pas effacée, et ne sera pas continuée.`,
+      aussiSansInvite: (name: string, label: string, rank: 'ahead' | 'other' | null): string =>
         label === ''
-          ? fr`${name} a choisi de jouer sans la partie de cet ordinateur : elle y reste, pas effacée.`
-          : fr`${name} a choisi de jouer sans la partie de cet ordinateur, ${label} : elle y reste, pas effacée.`,
+          ? fr`${name} a choisi de jouer sans la partie de cet ordinateur : elle y reste, pas effacée, et ne sera pas continuée.`
+          : fr`${name} a choisi de jouer sans ${label}${rangLaisse(rank)} : elle reste sur cet ordinateur, pas effacée, et ne sera pas continuée.`,
       acceptee: (name: string): string =>
         fr`Vous jouerez sans elle. Elle reste sur l'ordinateur ${de(name)}.`,
       court: (cause: PasRecueCause): string => {
+        if (cause === 'set-aside')
+          return fr`Cette partie est mise de côté sur l'autre ordinateur. L'autre joueur peut héberger et la reprendre, ou choisis de jouer sans elle.`;
         if (sansEssai(cause))
           return fr`Cette partie ne peut pas venir ici. Fais héberger l'autre joueur, ou choisis de jouer sans elle.`;
         if (cause === 'unread')
@@ -510,7 +527,7 @@ export const t = {
     sansNom: UNNAMED_SAVE,
     sansDate: 'date inconnue',
     /** Seul Duo 0.4 laissait des sauvegardes sans nom. */
-    origineSansNom: fr`venue d'un Duo plus ancien, gardée sur cet ordinateur`,
+    origineSansNom: fr`venue d'un Duo plus ancien`,
     raison: {
       previous: 'sauvegarde précédente',
       replaced: 'partie mise de côté',
@@ -531,7 +548,7 @@ export const t = {
       titre: 'Reprendre une autre sauvegarde',
       texte: fr`La partie en cours sera mise de côté à son tour : rien n'est effacé.`,
       anciennes: 'Autres parties gardées',
-      davantage: fr`D'autres sauvegardes, plus anciennes, sont gardées sur cet ordinateur sans être montrées ici.`,
+      davantage: fr`D'autres sauvegardes sont gardées sur cet ordinateur sans être montrées ici.`,
       ailleurs: 'avec un autre ordinateur',
       confirmer: (label: string): string => fr`Reprendre « ${label} » ?`,
       consequence: (current: string): string =>
@@ -785,6 +802,10 @@ type DepartCause = Extract<NoticeView, { kind: 'save-not-received' }>['cause'];
 /** Trop grosse, abîmée ou mise de côté là-bas: recommencer donnerait la même réponse. */
 export function sansEssai(cause: PasRecueCause): boolean {
   return cause === 'too-large' || cause === 'damaged' || cause === 'set-aside';
+}
+
+function rangLaisse(rank: 'ahead' | 'other' | null): string {
+  return rank === 'ahead' ? ', plus avancée' : rank === 'other' ? ', une partie différente' : '';
 }
 
 function causePasRecue(cause: PasRecueCause): string {
