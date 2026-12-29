@@ -139,12 +139,12 @@
         "point": "quai-e"
       },
       "offset": {
-        "x": 4.8,
-        "y": -3.5
+        "x": 7.25,
+        "y": 0
       },
       "shows": "halte",
       "view": {
-        "yaw": 45,
+        "yaw": 90,
         "width": 8
       },
       "seconds": 5.5
@@ -172,6 +172,13 @@
       "sound": "Tic, tac",
       "to": "both",
       "seconds": null
+    },
+    {
+      "do": "camera",
+      "focus": {
+        "point": "quai-e"
+      },
+      "seconds": 3
     },
     {
       "do": "say",
