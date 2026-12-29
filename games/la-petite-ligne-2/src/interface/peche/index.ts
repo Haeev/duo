@@ -204,6 +204,8 @@ export function createFishingOverlay(options: FishingOverlayOptions): FishingOve
   let reelCueIn = 0;
   let zoneDrawn = -1;
   const keys = { left: false, right: false, space: false };
+  /** La canne s'est lâchée toute seule. */
+  let dropped = false;
   /** Touches enfoncées sous un autre écran: elles ne comptent qu'une fois relâchées puis rappuyées. */
   const swallowed = new Set<string>();
   /** À l'épuisette: couloir visé et position affichée (glisse d'un couloir à l'autre). */
@@ -218,6 +220,15 @@ export function createFishingOverlay(options: FishingOverlayOptions): FishingOve
     keys.left = false;
     keys.right = false;
     keys.space = false;
+  }
+
+  /** Clavier parti ou pause: ce qui était tenu se lâche, et cela se dit jusqu'à l'appui suivant. */
+  function loseKeys(): void {
+    if ((keys.left || keys.right || keys.space) && (game !== null || netting)) {
+      dropped = true;
+      hint.textContent = FISHING_TEXTS.dropped;
+    }
+    releaseKeys();
   }
 
   function steer(): -1 | 0 | 1 {
@@ -253,6 +264,7 @@ export function createFishingOverlay(options: FishingOverlayOptions): FishingOve
     if (is('left')) keys.left = down;
     else if (is('right')) keys.right = down;
     else if (is('act')) keys.space = down;
+    if (keys.left || keys.right || keys.space) dropped = false;
     const keyOfGame = is('left') || is('right') || is('act') || is('down');
     if (!down || raw.repeat) {
       if ((game !== null || netting) && keyOfGame) raw.preventDefault();
@@ -294,7 +306,7 @@ export function createFishingOverlay(options: FishingOverlayOptions): FishingOve
   options.keyTarget.addEventListener('keydown', onKey);
   options.keyTarget.addEventListener('keyup', onKey);
   // Un relâchement ne nous parviendrait pas, la canne tirerait seule.
-  const watch = watchKeys(options.keyTarget, releaseKeys);
+  const watch = watchKeys(options.keyTarget, loseKeys);
 
   function drawKeys(): void {
     for (const key of leftKeys) key.classList.toggle('lpl-peche--appui', keys.left);
@@ -328,7 +340,7 @@ export function createFishingOverlay(options: FishingOverlayOptions): FishingOve
     pull.setAttribute('transform', `rotate(${(phase.side * 55 + shake).toFixed(1)})`);
     pull.style.opacity = pulling ? (1 - 0.45 * fatigue).toFixed(2) : '0';
     strength.setAttribute('width', (120 * (1 - fatigue)).toFixed(1));
-    if (noticeLeft <= 0)
+    if (noticeLeft <= 0 && !dropped)
       hint.textContent = FISHING_TEXTS.pairRod.replace('{espace}', pad.label('act'));
   }
 
@@ -350,7 +362,7 @@ export function createFishingOverlay(options: FishingOverlayOptions): FishingOve
     shadow.style.opacity = rising ? (0.45 + 0.45 * k).toFixed(2) : '0.16';
     bubbles.style.opacity = pairWarning(phase) ? '1' : '0';
     bubbles.setAttribute('transform', `translate(${(side * 72).toFixed(1)} -70)`);
-    if (noticeLeft <= 0)
+    if (noticeLeft <= 0 && !dropped)
       hint.textContent = FISHING_TEXTS.pairNet
         .replace('{gauche}', pad.label('left'))
         .replace('{droite}', pad.label('right'))
@@ -435,6 +447,8 @@ export function createFishingOverlay(options: FishingOverlayOptions): FishingOve
         }
       }
       if (noticeLeft > 0) noticeLeft -= dt;
+      if (game === null && !netting) dropped = false;
+      root.classList.toggle('lpl-peche--lache', dropped);
       if (options.blocked?.() === true) releaseKeys();
       const world = options.world();
       const me = options.local();
@@ -458,7 +472,8 @@ export function createFishingOverlay(options: FishingOverlayOptions): FishingOve
         return;
       }
       game.hold({ steer: steer(), reel: keys.space });
-      for (const intent of game.update(dt, world)) send(intent);
+      // Clavier parti: la ligne attend. À deux, c'est l'hôte qui la mène: elle continue.
+      for (const intent of game.update(watch.away() ? 0 : dt, world)) send(intent);
       const phase = game.phase();
       if (phase.kind === 'aim') drawBait(world, me, game.bait());
       if ((phase.kind === 'fight' || phase.kind === 'pair') && keys.space) {
@@ -483,7 +498,7 @@ export function createFishingOverlay(options: FishingOverlayOptions): FishingOve
     onEvent(event) {
       // Pause: le clavier passe à la plateforme, un relâchement ne nous parviendrait pas.
       if (event.type === 'session_paused') {
-        releaseKeys();
+        loseKeys();
         return;
       }
       const me = options.local();

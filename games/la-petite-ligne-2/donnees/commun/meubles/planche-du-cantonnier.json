@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "planche-du-cantonnier",
   "name": "Planche envahie",
-  "model": "wild-herbs",
+  "model": "garden-gone-wild",
   "pourquoi": "Ce qui repousse tout seul dans une planche de jardin que personne ne tient plus: une chose par saison.",
   "size": {
     "w": 1,

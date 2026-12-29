@@ -65,6 +65,17 @@
             }
           ],
           "next": "autre-tri"
+        },
+        {
+          "when": [
+            {
+              "type": "item_owned",
+              "items": ["hache-forgee"],
+              "count": 2,
+              "of": "duo"
+            }
+          ],
+          "next": "les-deux"
         }
       ],
       "otherwise": "a2"
@@ -153,6 +164,12 @@
       "kind": "line",
       "speaker": "mado",
       "text": "Celle-là est à ta moitié. Tu n'as plus de hache ? J'en vends. Rapporte-la-moi avec trois pierres et deux bûches.",
+      "next": null
+    },
+    "les-deux": {
+      "kind": "line",
+      "speaker": "mado",
+      "text": "Deux haches forgées dans la même maison. Plaignez les frênes, et ne vous disputez pas: elles coupent.",
       "next": null
     }
   }

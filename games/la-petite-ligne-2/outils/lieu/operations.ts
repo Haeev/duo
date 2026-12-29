@@ -93,6 +93,15 @@ export type Operation = v.InferOutput<typeof OperationSchema>;
 
 type Meuble = MeubleDehors | MeubleInterieur;
 
+/** Ce qu'il faut d'un meuble pour le déplacer avec ce qu'il porte. */
+export interface Porte {
+  readonly id: string;
+  readonly x: number;
+  readonly y: number;
+  readonly rotation: number;
+  readonly on?: string | undefined;
+}
+
 /** Cosinus et sinus d'un nombre de quarts de tour: exacts, sans passer par les radians. */
 const QUARTS: readonly (readonly [number, number])[] = [
   [1, 0],
@@ -105,7 +114,7 @@ const QUARTS: readonly (readonly [number, number])[] = [
  * Déplace (et tourne) un meuble avec ce qu'il porte: les objets posés sur lui gardent leur place
  * sur son plateau. Même convention que la pose d'origine: un quart de tour envoie (dx, dy) sur (dy, -dx).
  */
-function bouger<T extends Meuble>(
+export function bouger<T extends Porte>(
   meubles: readonly T[],
   id: string,
   vers: { readonly x: number; readonly y: number; readonly rotation: number },
