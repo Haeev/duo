@@ -238,6 +238,12 @@ describe('musique selon la zone', () => {
             content.places[place]?.interiors.find((room) => room.id === id),
           `${place}.${id}`,
         ).toBeDefined();
+    // Un intérieur inventé est refusé comme une zone inventée.
+    const attic = structuredClone(table);
+    attic.zones.aubrune = { ...attic.zones.aubrune, 'moulin-grenier': 'hors-du-bourg' };
+    expect(checkMusicTable(parseMusicTable(attic), content, lotPlaces).join('\n')).toMatch(
+      /zones\.aubrune\.moulin-grenier: ni zone ni intérieur de ce lieu/,
+    );
     const problems = (rule: MusicTable['rules'][number]): string => {
       const copy = structuredClone(table);
       copy.rules.push(rule);
