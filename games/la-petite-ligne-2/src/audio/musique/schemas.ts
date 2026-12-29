@@ -62,8 +62,8 @@ export const RuleSchema = v.strictObject({
   play: v.nullable(IdSchema),
   pacing: IdSchema,
   /**
-   * Vrai: en prenant la main, la règle coupe le silence en cours et repart d'une plage de jeu
-   * entière. Pour ce qui dure peu et doit s'entendre dès son début (veillée, fête, 5 h 12).
+   * Vrai: la règle a son propre calendrier, qui s'ouvre avec elle sur une plage de jeu entière; en
+   * prenant la main, elle coupe donc le silence en cours, et l'air entre en `entranceFadeSeconds`. Pour ce qui dure peu et doit s'entendre dès son début (veillée, fête, 5 h 12).
    */
   entrance: v.exactOptional(v.boolean()),
   /** Couches (`modifiers`) que cette règle refuse, même quand leurs conditions conviennent. */
@@ -140,6 +140,10 @@ export const MusicTableSchema = v.strictObject({
      */
     resyncSeconds: v.pipe(FiniteSchema, v.minValue(0.05), v.maxValue(10)),
     resyncHoldSeconds: v.pipe(FiniteSchema, v.minValue(0), v.maxValue(30)),
+    /** Fondu (s) du recalage: court, pour ne pas entendre l'air sur lui-même. */
+    resyncFadeSeconds: v.pipe(FiniteSchema, v.minValue(0.05), v.maxValue(2)),
+    /** Fondu (s) d'entrée d'une veillée, d'une fête ou de 5 h 12 (`entrance`). */
+    entranceFadeSeconds: v.pipe(FiniteSchema, v.minValue(0.5), v.maxValue(20)),
     /** Délai minimal (s) entre deux lectures du même jingle. */
     jingleCooldownSeconds: v.pipe(FiniteSchema, v.minValue(0), v.maxValue(20)),
     /** Les gestes de l'autre joueur: jingle un peu plus bas (dB). */
