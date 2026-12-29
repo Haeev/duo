@@ -353,6 +353,25 @@ async function handPage(): Promise<void> {
       },
       [CAFE, chair],
     );
+    // Fermée sans enregistrer: la page suivante propose de reprendre, et enregistre.
+    await page.waitForTimeout(2500);
+    page.once('dialog', (dialog) => void dialog.accept());
+    await page.goto('about:blank');
+    const questions: string[] = [];
+    page.on('dialog', (dialog) => {
+      questions.push(dialog.message());
+      void dialog.accept();
+    });
+    await page.goto(url, { timeout: 120_000 });
+    await page
+      .waitForFunction(() => window.atelier?.operations().length === 1, null, { timeout: 120_000 })
+      .catch(() => undefined);
+    check(
+      'page à la main fermée sans enregistrer: la suivante propose ses opérations, et les reprend',
+      questions.some((q) => q.includes(`tourner ${chair}`) || q.includes(`deplacer ${chair}`)) &&
+        (await page.evaluate(() => window.atelier?.operations().length)) === 1,
+      questions.join(' | '),
+    );
     await page.getByRole('button', { name: 'Enregistrer' }).click();
     const told = page.getByText('Enregistré: 1 opération(s).');
     await told.waitFor({ timeout: 120_000 }).catch(() => undefined);
@@ -362,6 +381,10 @@ async function handPage(): Promise<void> {
       (await page.locator('#panneau').textContent())?.slice(0, 200),
     );
     check('page à la main: la source est écrite', aubruneChanges() !== '');
+    check(
+      'page à la main: enregistrée, plus rien n’est gardé',
+      !existsSync(path.join(STATE, 'en-attente.page.json')),
+    );
   } finally {
     await browser.close();
   }

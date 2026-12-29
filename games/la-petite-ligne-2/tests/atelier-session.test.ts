@@ -15,6 +15,8 @@ const disque = vi.hoisted(() => ({
   refus: null as string | null,
   /** Pourquoi la page ne peut plus rejouer les opérations en attente. */
   rejeu: null as string | null,
+  /** La page est fermée en plein rejeu. */
+  perdue: false,
   /** Meubles disparus: leurs opérations tombent, les autres restent. */
   partis: [] as string[],
 }));
@@ -65,7 +67,6 @@ function page(): object {
       if (disque.rejeu !== null) throw new Error(disque.rejeu);
       ops = list.filter((op) => !disque.partis.includes((op as { id: string }).id));
       return {
-        oubliees: disque.partis.map((id) => `retirer ${id} (introuvable)`),
         tombees: list
           .filter((op) => disque.partis.includes((op as { id: string }).id))
           .map((op) => ({ op, why: 'introuvable' })),
@@ -100,7 +101,7 @@ function page(): object {
     goto: () => Promise.resolve(),
     waitForFunction: () => Promise.resolve(),
     close: () => Promise.resolve(),
-    isClosed: () => false,
+    isClosed: () => disque.perdue,
     evaluate: async (run: (arg: unknown) => unknown, arg: unknown) => {
       vi.stubGlobal('window', { atelier, atelierPilote });
       return await run(arg);
@@ -134,7 +135,7 @@ const appel = (
 describe('session de l’Atelier', () => {
   let session: Session;
   beforeEach(async () => {
-    Object.assign(disque, { etat: 'frais', refus: null, rejeu: null, partis: [] });
+    Object.assign(disque, { etat: 'frais', refus: null, rejeu: null, partis: [], perdue: false });
     pages.length = 0;
     session = new Session();
     await session.start();
@@ -378,6 +379,90 @@ describe('session de l’Atelier', () => {
       mkdirSync(memoire);
       const { avis } = await une.run(appel('reinitialiser'));
       expect(avis).toMatch(/pas pu être effacées.*prochaine session les reprendrait/s);
+      await une.stop();
+    });
+
+    it('IX01: passer sur une autre branche ne sort rien de la file: gardé, dit, et revenu ensuite', async () => {
+      const memoire = path.join(dossier, 'en-attente.json');
+      let branche = 'lot-a';
+      const une = new Session(memoire, () => branche);
+      await une.start();
+      await une.run(appel('appliquer', [OP]));
+      branche = 'lot-b';
+      Object.assign(disque, { etat: 'lot-b', partis: ['chaise-1'] });
+      const ailleurs = await une.run(appel('operations'));
+      expect(ailleurs.resultat).toEqual([]);
+      expect(ailleurs.avis).toMatch(/1 opération.*autre branche.*gardées.*lot-a.*chaise-1/s);
+      expect(readdirSync(dossier), 'rien n’est tombé').toEqual(['en-attente.json']);
+      // Une pose faite ici est d'ici: elle s'enregistre sans alerte (IX02).
+      const ici = { ...OP, id: 'chaise-2' };
+      expect((await une.run(appel('appliquer', [ici]))).avis).toBeNull();
+      await une.stop();
+      branche = 'lot-a';
+      Object.assign(disque, { etat: 'lot-a', partis: ['chaise-2'] });
+      const retour = new Session(memoire, () => branche);
+      await retour.start();
+      const { resultat, avis } = await retour.run(appel('operations'));
+      expect(resultat).toEqual([OP]);
+      expect(avis).toMatch(/gardées en attente pour lot-b.*chaise-2/s);
+      expect(avis).not.toMatch(/ATTENTION/);
+      await retour.run(appel('reinitialiser'));
+      expect(readdirSync(dossier), 'abandonner oublie tout').toEqual([]);
+      await retour.stop();
+    });
+
+    it('IX02: chaque opération garde sa branche, l’alerte ne compte que celles d’ailleurs', async () => {
+      let branche = 'lot-a';
+      const une = new Session(path.join(dossier, 'en-attente.json'), () => branche);
+      await une.start();
+      await une.run(appel('appliquer', [OP]));
+      branche = 'lot-b';
+      const { avis } = await une.run(appel('appliquer', [{ ...OP, id: 'chaise-2' }]));
+      expect(avis).toMatch(/ATTENTION, 1 opération.*lot-a/s);
+      branche = 'lot-a';
+      const retour = await une.run(appel('operations'));
+      expect(retour.avis, 'de retour, celle de lot-b est d’ailleurs').toMatch(
+        /ATTENTION, 1 opération.*lot-b, tu es sur lot-a/s,
+      );
+      await une.stop();
+    });
+
+    it('IX04: des opérations viennent de tomber: `enregistrer` le dit avant d’écrire', async () => {
+      const une = await ouvrir(path.join(dossier, 'en-attente.json'));
+      await une.run(appel('appliquer', [OP, { ...OP, id: 'chaise-2' }]));
+      Object.assign(disque, { etat: 'autre', partis: ['chaise-1'] });
+      ecrites.length = 0;
+      await expect(une.run(appel('enregistrer'))).rejects.toThrow(
+        /chaise-1 \(introuvable\).*Rien n'est écrit/s,
+      );
+      expect(ecrites).toEqual([]);
+      await une.run(appel('enregistrer'));
+      expect(ecrites).toEqual([[{ ...OP, id: 'chaise-2' }]]);
+      await une.stop();
+    });
+
+    it('IX06: une écriture coupée laisse la file d’avant', async () => {
+      const memoire = path.join(dossier, 'en-attente.json');
+      const une = await ouvrir(memoire);
+      await une.run(appel('appliquer', [OP]));
+      const avant = readFileSync(memoire, 'utf8');
+      // L'écriture à côté échoue: un dossier tient déjà ce nom.
+      mkdirSync(`${memoire}.${String(process.pid)}.essai`);
+      const { avis } = await une.run(appel('appliquer', [{ ...OP, id: 'chaise-2' }]));
+      expect(avis).toMatch(/pas pu être gardées/);
+      expect(readFileSync(memoire, 'utf8')).toBe(avant);
+      rmSync(`${memoire}.${String(process.pid)}.essai`, { recursive: true });
+      await une.stop();
+    });
+
+    it('IX07: la page tombe pendant la reprise: rien ne sort de la file, et la suivante reprend tout', async () => {
+      const une = await ouvrir(path.join(dossier, 'en-attente.json'));
+      await une.run(appel('appliquer', [OP]));
+      Object.assign(disque, { etat: 'autre', rejeu: 'Target closed', perdue: true });
+      await expect(une.run(appel('operations'))).rejects.toThrow(/tombée.*1 opération.*gardées/s);
+      Object.assign(disque, { rejeu: null, perdue: false });
+      expect((await une.run(appel('operations'))).resultat).toEqual([OP]);
+      expect(readdirSync(dossier)).toEqual(['en-attente.json']);
       await une.stop();
     });
 
