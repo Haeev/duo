@@ -179,6 +179,11 @@ export function createControls(options: ControlsOptions): Controls {
       if (nowCaptured || screenHeld) held = null;
       else if (veiled) {
         if (act) held = { at: now(), where: moment(world, local) };
+      } else if (act) {
+        // Un appui neuf remplace celui du noir: un seul des deux agit. En plein fondu, il ne répond
+        // pas non plus à ce qui commence à peine à se voir.
+        held = null;
+        if (!(options.lit?.() ?? true) && blindAct(view, world, local)) act = false;
       } else if (held !== null && (options.lit?.() ?? true)) {
         const fresh = now() - held.at < (tuning.veiledActMs ?? 0);
         act ||= fresh && held.where === moment(world, local) && !blindAct(view, world, local);

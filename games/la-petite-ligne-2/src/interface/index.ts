@@ -903,29 +903,34 @@ export function createInterface(options: InterfaceOptions): GameInterface {
   }
   const keyTarget = options.keyTarget ?? window;
   const veiled = (): boolean => options.veiled?.() ?? false;
+  type KeyListener = (event: Event) => void;
+  type KeyTarget = Pick<Window, 'addEventListener' | 'removeEventListener'>;
+  /** Le clavier, muet au noir (une touche relâchée passe toujours); `heard`: qui l'écoute. */
+  const deafInTheDark = (heard: Map<KeyListener, KeyListener>): KeyTarget =>
+    ({
+      addEventListener(type: string, listener: unknown, opts?: unknown): void {
+        if (type !== 'keydown' || typeof listener !== 'function') {
+          keyTarget.addEventListener(type, listener as EventListener, opts as boolean);
+          return;
+        }
+        const lit: KeyListener = (event) => {
+          if (!veiled()) (listener as KeyListener)(event);
+        };
+        heard.set(listener as KeyListener, lit);
+        keyTarget.addEventListener(type, lit, opts as boolean);
+      },
+      removeEventListener(type: string, listener: unknown, opts?: unknown): void {
+        const lit = type === 'keydown' ? heard.get(listener as KeyListener) : undefined;
+        if (lit !== undefined) heard.delete(listener as KeyListener);
+        keyTarget.removeEventListener(type, lit ?? (listener as EventListener), opts as boolean);
+      },
+    }) as KeyTarget;
   // Les écrans qui écoutent la touche eux-mêmes (cuisine, musique, basse-cour) passent par ce
   // relais: Échap, qui n'arrive jamais par le DOM, peut ainsi leur être rendue par le même chemin.
-  // Au noir, ils n'écoutent pas non plus.
-  type KeyListener = (event: Event) => void;
   const ownKeyListeners = new Map<KeyListener, KeyListener>();
-  const screenKeys: Pick<Window, 'addEventListener' | 'removeEventListener'> = {
-    addEventListener(type: string, listener: unknown, opts?: unknown): void {
-      if (type !== 'keydown' || typeof listener !== 'function') {
-        keyTarget.addEventListener(type, listener as EventListener, opts as boolean);
-        return;
-      }
-      const heard: KeyListener = (event) => {
-        if (!veiled()) (listener as KeyListener)(event);
-      };
-      ownKeyListeners.set(listener as KeyListener, heard);
-      keyTarget.addEventListener(type, heard, opts as boolean);
-    },
-    removeEventListener(type: string, listener: unknown, opts?: unknown): void {
-      const heard = type === 'keydown' ? ownKeyListeners.get(listener as KeyListener) : undefined;
-      if (heard !== undefined) ownKeyListeners.delete(listener as KeyListener);
-      keyTarget.removeEventListener(type, heard ?? (listener as EventListener), opts as boolean);
-    },
-  } as Pick<Window, 'addEventListener' | 'removeEventListener'>;
+  const screenKeys = deafInTheDark(ownKeyListeners);
+  /** La pêche et les consignes des scènes: sourdes au noir, sans être des écrans qu'Échap ferme. */
+  const playKeys = deafInTheDark(new Map());
   const kitchen = late.station({
     name: TEXTS.notices.screen.names.kitchen,
     keyTarget: screenKeys,
@@ -994,7 +999,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
     root: layer,
     content: view.content,
     keyLabel,
-    keyTarget,
+    keyTarget: playKeys,
     busy: () =>
       editor.isOpen() ||
       gameMenu?.isOpen() === true ||
@@ -1043,7 +1048,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       aim: view.aim,
       send,
       keyLabel,
-      keyTarget,
+      keyTarget: playKeys,
       onCue: (cue: string) => options.onCue?.(cue),
       // Une réplique ou un geste de scène prend aussi la touche d'action, canne en main ou non.
       blocked: () => covered() || sceneLine.capturing() || sceneOverlay.active(),
@@ -1417,7 +1422,8 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       // L'attente de sa partie de quilles: Échap y renonce, comme Retour.
       if (!closableOpen() && !gameMenu.isOpen() && skittles?.giveUp() === true) return true;
       handleEscape({
-        screenOpen: closableOpen,
+        // Au noir, un écran resté ouvert ne se voit pas: Échap mène au menu, comme sans lui.
+        screenOpen: () => !veiled() && closableOpen(),
         closeScreen,
         menuOpen: () => gameMenu.isOpen(),
         openMenu: () => {

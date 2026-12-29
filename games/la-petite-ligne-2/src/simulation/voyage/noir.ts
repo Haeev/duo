@@ -1,7 +1,7 @@
 /**
  * L'image au noir d'un joueur (ouverture d'une partie, départ, arrivée), dite à l'hôte par sa
  * machine (intention `picture`). Tant que l'un des deux est au noir, l'histoire l'attend: aucun
- * temps minuté d'une scène ne court, aucune réplique ne passe sans lui. Un plafond évite qu'une
+ * temps minuté d'une scène ou d'un trajet ne court, aucune réplique ne passe sans lui. Un plafond évite qu'une
  * machine perdue retienne la partie. Une machine qui ne dit rien (essais, écran de repli) est
  * tenue pour éclairée.
  */
@@ -31,4 +31,32 @@ export function someoneInTheDark(world: Pick<ReadonlyWorld, 'common' | 'tick'>):
     dark?.some((since) => since !== null && world.tick - since < DARK_WAIT_SECONDS * SIM_HZ) ??
     false
   );
+}
+
+/** Une suite de minuteries que le noir suspend (une scène, un trajet). */
+interface Holdable {
+  heldAt?: number;
+}
+
+/**
+ * Suspend `held` tant que quelqu'un est au noir. Rend de combien de pas décaler ses minuteries
+ * quand la lumière revient (0 sinon), et si elles sont suspendues en ce moment.
+ */
+export function holdInTheDark(
+  sim: SimContext,
+  held: Holdable,
+): { readonly held: boolean; readonly shift: number } {
+  const { tick } = sim.world;
+  if (someoneInTheDark(sim.world)) {
+    if (held.heldAt === undefined) {
+      held.heldAt = tick;
+      sim.touch('common');
+    }
+    return { held: true, shift: 0 };
+  }
+  if (held.heldAt === undefined) return { held: false, shift: 0 };
+  const shift = tick - held.heldAt;
+  delete held.heldAt;
+  sim.touch('common');
+  return { held: false, shift };
 }

@@ -84,6 +84,27 @@ describe('appui retenu au noir', () => {
     expect(t.sent).toEqual(['act']);
   });
 
+  it('laisse la place à un appui neuf donné pendant le fondu: un seul des deux agit (JN05)', () => {
+    const t = bench();
+    t.press();
+    t.state.veiled = false;
+    t.press();
+    t.state.lit = true;
+    t.controls.step();
+    t.controls.step();
+    expect(t.sent).toEqual(['act']);
+    // Dans le train, à peine éclairé, cet appui-là voterait à l'aveugle.
+    const riding = newSim(content);
+    riding.world.common.phase = 'travel';
+    const ride = bench(riding);
+    ride.state.veiled = false;
+    ride.press();
+    expect(ride.sent).toEqual([]);
+    ride.state.lit = true;
+    ride.press();
+    expect(ride.sent).toEqual(['act']);
+  });
+
   it('est oublié au-delà d’une seconde, même après une longue attente', () => {
     expect(INPUT_TUNING.veiledActMs).toBe(1000);
     for (const wait of [1000, 4000, 180_000]) {
@@ -174,11 +195,15 @@ describe('interface au noir', () => {
     vi.unstubAllGlobals();
   });
 
-  it('n’écoute que le menu d’Échap, qui répond, et se tait ailleurs', () => {
+  function machine(): {
+    page: ReturnType<typeof installDom>;
+    ui: ReturnType<typeof createInterface>;
+    sent: string[];
+    state: { veiled: boolean; lying: boolean };
+  } {
     const page = installDom();
     const sim = newSim(content);
     const sent: string[] = [];
-    const paused = vi.fn();
     const state = { veiled: true, lying: true };
     const ui = createInterface({
       root: page.body as unknown as HTMLElement,
@@ -194,11 +219,16 @@ describe('interface au noir', () => {
       editorAtStart: false,
       veiled: () => state.veiled,
       gameMenu: {
-        requestPause: paused,
+        requestPause: () => undefined,
         openSettings: () => undefined,
         leave: () => undefined,
       },
     });
+    return { page, ui, sent, state };
+  }
+
+  it('n’écoute que le menu d’Échap, qui répond, et se tait ailleurs', () => {
+    const { page, ui, sent, state } = machine();
     ui.frame(0.1);
     // Au lit, Entrée vaut « Dormir sans réveil »: au noir, rien ne part; Tab n'ouvre pas le carnet.
     for (const code of ['Enter', 'Space', 'Tab', 'KeyR']) page.key('keydown', code);
@@ -216,6 +246,20 @@ describe('interface au noir', () => {
     state.lying = true;
     page.key('keydown', 'Enter');
     expect(sent).toEqual(['alarm_decline']);
+    ui.dispose();
+  });
+
+  it('un écran resté ouvert derrière le noir ne retient pas Échap (JN04)', () => {
+    const { page, ui, state } = machine();
+    const menu = (): boolean => page.body.querySelector('.lpl-gmenu-layer')?.hidden === false;
+    state.veiled = false;
+    state.lying = false;
+    ui.frame(0.1);
+    page.key('keydown', 'KeyC');
+    expect(ui.capturing()).toBe(true);
+    state.veiled = true;
+    ui.escape();
+    expect(menu()).toBe(true);
     ui.dispose();
   });
 });

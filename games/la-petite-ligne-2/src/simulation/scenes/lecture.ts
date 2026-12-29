@@ -64,7 +64,7 @@ export interface SceneView {
   readonly camera: {
     readonly x: number;
     readonly y: number;
-    readonly key: number;
+    readonly key: string;
     /** L'habitant filmé, là où il est; `null`: la scène montre un lieu ou un objet. */
     readonly person: { readonly x: number; readonly y: number } | null;
     /** L'objet montré, qui reste plein; `null`: aucun, ou un geste est demandé. */
@@ -174,7 +174,8 @@ export function sceneView(
   }
   const wanted = run.camera !== null && run.camera.until > world.tick ? run.camera : null;
   const at = wanted === null ? null : focusAt(world, content, run.place, wanted.focus);
-  // `until` distingue deux temps `camera`: qui a refusé l'un (il marche) accepte le suivant.
+  // La clé est le temps `camera` lui-même: qui l'a refusé (il marche) accepte le suivant, et la
+  // durée du plan peut se décaler (un joueur au noir) sans qu'il revienne.
   const shot = shotOf(def, run.beat);
   const camera =
     wanted === null || at === null
@@ -182,7 +183,7 @@ export function sceneView(
       : {
           x: at.x + (shot?.offset?.x ?? 0),
           y: at.y + (shot?.offset?.y ?? 0),
-          key: wanted.until,
+          key: `${def.id}:${String(shot === null ? -1 : def.beats.indexOf(shot))}`,
           person: 'villager' in wanted.focus ? at : null,
           shows: beat.do === 'await' ? null : (shot?.shows ?? null),
           view: shot?.view ?? null,
