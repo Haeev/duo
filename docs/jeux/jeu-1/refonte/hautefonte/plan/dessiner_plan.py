@@ -2738,7 +2738,7 @@ DEPOT_CORPS = [
 BD_AXE = 194
 NOM_FILE_EST = 'file est du boulevard, entre le terre-plein et la Ceinture'
 BD_FILE_OUEST = ('bd-n', 'bd-horloge', 'bd-arret', 'bd-voyageurs', 'bd-terminus', 'bd-s')
-HORLOGE_BD = (346, 356)                # y du débouché de la rue de l'Horloge sur le boulevard, trottoirs arrondis compris
+DEBOUCHES_BD = [(346, 354), (386, 394), (415, 425)]     # y des débouchés sur le boulevard: Horloge, Voyageurs, Terminus, un mètre de bordure compris
 ARBRES_TERRE_PLEIN = [(y, "tilleul du terre-plein du boulevard, en quinconce avec la rangée du trottoir ouest: l'allée double d'un boulevard de gare")
                       for y in (370.5, 404.5, 435.5)]
 
@@ -3057,7 +3057,7 @@ POSES_DENSITE = [
      "borne-fontaine du terre-plein des tilleuls, au débouché de la rue de l'Horloge: on y boit en allant au tram"),
     ('colonne-bd', 'colonne-d-affiches', 187.5, 370.5, 0,
      "colonne d'affiches du terre-plein, face à l'arrêt du tram: on lit le programme en attendant la Ceinture"),
-    ('caisse-bd', 'caisse-de-legumes', 187.5, 420.5, 0,
+    ('caisse-bd', 'caisse-de-legumes', 188.5, 414.5, 0,
      "cagettes du primeur du coin de la rue du Terminus, sorties sur le terre-plein à côté des seaux du fleuriste"),
     ('abri-arret', 'abri-de-tram', 210, 363.5, 3,
      "l'abri de l'arrêt « Gare », sur le quai du tram, entre le poteau et le banc: on y attend la Ceinture à couvert"),
@@ -3906,12 +3906,22 @@ def exporter_prototype(ecrire=True):
                                                'G|V': 'cloture', 'V|G': 'cloture', 'Q|V': 'grille', 'V|Q': 'grille',
                                                'V|E': 'grille', 'E|V': 'grille', 'V|hors': 'cloture', 'V|bord': 'cloture'},
                  'exceptions': []}
-    arbres = [{'id': 'tilleul-bd-o-%d' % y_du_nom(y), 'type': 'tilleul', 'x': 190.5, 'y': y - LIEU_DY,
-               'pourquoi': "arbre d'alignement du boulevard de la Mirande, tous les 12 m sur le trottoir ouest, entre le boulevard et la contre-allée du Buffet, au bord de la chaussée (2 m de trottoir libre derrière la rangée, où passe la foule); la rangée est cède la place au tram et à sa rampe (plan v2)"}
-              for y in ARBRES_BD if LIEU_CADRE[1] < y < LIEU_CADRE[1] + LIEU_CADRE[3]
-              and not HORLOGE_BD[0] < y - LIEU_DY < HORLOGE_BD[1]]   # la rangée s'ouvre au débouché de la rue de l'Horloge: un arbre y serait sur la chaussée
+    # La rangée s'ouvre au débouché des rues (Horloge, Terminus): un arbre y serait sur la chaussée. Celui qui frôle la rue des
+    # Voyageurs recule d'un mètre au nord. Le nom garde le y d'origine.
+    rangee = [(y, y - LIEU_DY - (1 if y - LIEU_DY == 386.5 else 0)) for y in ARBRES_BD if LIEU_CADRE[1] < y < LIEU_CADRE[1] + LIEU_CADRE[3]]
+    arbres = [{'id': 'tilleul-bd-o-%d' % y_du_nom(nom), 'type': 'tilleul', 'x': 189.5, 'y': y,
+               'pourquoi': "arbre d'alignement du boulevard de la Mirande, tous les 12 m sur le trottoir ouest, entre le boulevard et la contre-allée du Buffet: 1,5 m de pied jusqu'à la bordure, 4 m de trottoir libre derrière la rangée, où passe la foule; la rangée est cède la place au tram et à sa rampe (plan v2)"}
+              for nom, y in rangee if not any(a <= y <= b for a, b in DEBOUCHES_BD)]
     arbres += [{'id': aid, 'type': 'tilleul', 'x': x, 'y': y - LIEU_DY, 'pourquoi': raison} for aid, x, y, raison in ARBRES_PLACE]
     arbres += [{'id': 'tilleul-bd-tp-%d' % y_du_nom(y), 'type': 'tilleul', 'x': 199.5, 'y': y, 'pourquoi': raison} for y, raison in ARBRES_TERRE_PLEIN]
+    # Un arbre a son pied: 0,8 m au moins entre le milieu du tronc et une chaussée (le rendu y dessine sa grille).
+    ilots = [r_[:4] for _, rs in REFUGES for r_ in rs]
+    for a_ in arbres:
+        for _, rs in CHAUSSEES:
+            for x_, y_, w_, h_ in rs:
+                d_ = math.hypot(max(x_ - a_['x'], 0, a_['x'] - x_ - w_), max(y_ - a_['y'], 0, a_['y'] - y_ - h_))
+                if d_ < 0.8 and not any(q[0] + 0.8 <= a_['x'] <= q[0] + q[2] - 0.8 and q[1] + 0.8 <= a_['y'] <= q[1] + q[3] - 0.8 for q in ilots):
+                    raise SystemExit("arbre « %s » (%g; %g): son tronc est à %.1f m d'une chaussée, il en faut 0,8" % (a_['id'], a_['x'], a_['y'], d_))
     points = [
         {'id': 'arrivee-9bis', 'nom': "quai 9 bis, descente de l'autorail", 'type': 'histoire', 'noeud': 'descente', 'x': 52, 'y': 311.5, 'acte': 1},
         {'id': 'consigne', 'nom': 'la consigne (coffre commun)', 'type': 'service', 'noeud': 'tete-quais', 'x': CONSIGNE[0], 'y': CONSIGNE[1] - LIEU_DY, 'acte': 1},

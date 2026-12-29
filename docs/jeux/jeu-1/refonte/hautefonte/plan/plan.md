@@ -442,11 +442,11 @@ Lecture: les vides et les trajets baissent partout, aucun type ne tient encore s
 | place | 6, 2, 4; 12 m; 8 m | 15 h | 0 % / 0 % | 8,6 m (112; 350) | 33 m² | 24 m |
 | place | 6, 2, 4; 12 m; 8 m | 18 h | 0 % / 0 % | 8,6 m (112; 350) | 33 m² | 24 m |
 | place | 6, 2, 4; 12 m; 8 m | 22 h (nuit) | 6 % / 0 % | 10,8 m (124; 346) | 257 m² | 37 m |
-| boulevard | 5, 1, 3; 15 m; 9 m | 8 h 15 | 4 % / 0 % | 15,6 m (208; 448) | 107 m² | 14 m |
-| boulevard | 5, 1, 3; 15 m; 9 m | 12 h 15 | 4 % / 0 % | 15,6 m (208; 448) | 107 m² | 14 m |
-| boulevard | 5, 1, 3; 15 m; 9 m | 15 h | 3 % / 0 % | 15,6 m (208; 448) | 107 m² | 15 m |
-| boulevard | 5, 1, 3; 15 m; 9 m | 18 h | 4 % / 0 % | 15,6 m (208; 448) | 107 m² | 14 m |
-| boulevard | 5, 1, 3; 15 m; 9 m | 22 h (nuit) | 11 % / 0 % | 15,6 m (208; 448) | 358 m² | 21 m |
+| boulevard | 5, 1, 3; 15 m; 9 m | 8 h 15 | 5 % / 0 % | 15,6 m (208; 448) | 107 m² | 14 m |
+| boulevard | 5, 1, 3; 15 m; 9 m | 12 h 15 | 5 % / 0 % | 15,6 m (208; 448) | 107 m² | 14 m |
+| boulevard | 5, 1, 3; 15 m; 9 m | 15 h | 4 % / 0 % | 15,6 m (208; 448) | 107 m² | 15 m |
+| boulevard | 5, 1, 3; 15 m; 9 m | 18 h | 5 % / 0 % | 15,6 m (208; 448) | 107 m² | 14 m |
+| boulevard | 5, 1, 3; 15 m; 9 m | 22 h (nuit) | 12 % / 0 % | 15,6 m (208; 448) | 378 m² | 21 m |
 | rue commerçante | 6, 2, 5; 8 m; 6 m | 8 h 15 | 16 % / 0 % | 5,7 m (120; 434) | 0 m² | 7 m |
 | rue commerçante | 6, 2, 5; 8 m; 6 m | 12 h 15 | 16 % / 0 % | 5,7 m (120; 434) | 0 m² | 7 m |
 | rue commerçante | 6, 2, 5; 8 m; 6 m | 15 h | 16 % / 0 % | 5,7 m (120; 434) | 0 m² | 7 m |
@@ -510,7 +510,7 @@ La rue commerçante de jour est commentée dans `12-densite.md`, section 8.
 |---|---|---|---|
 | 8 h 15, 12 h 15, 15 h, 18 h | boulevard | vide | 15,6 m en (207,5; 447,5), seuil 9 m |
 | 8 h 15, 12 h 15, 15 h, 18 h | boulevard | creux | 107 m² de x 188 à 200, y 316 à 338 |
-| 8 h 15, 12 h 15, 15 h, 18 h | boulevard | cadres | 4 % des centres tiennent (seuil 95 %); il manque surtout voir (676 centres, par ex. (190,5; 394,5)) |
+| 8 h 15, 12 h 15, 15 h, 18 h | boulevard | cadres | 5 % des centres tiennent (seuil 95 %); il manque surtout voir (669 centres, par ex. (190,5; 394,5)) |
 | 8 h 15, 12 h 15, 15 h, 18 h | cour d'îlot | vide | 8,9 m en (63,5; 377,5), seuil 8 m |
 | 8 h 15, 12 h 15, 15 h, 18 h | cour d'îlot | creux | 17 m² de x 63 à 68, y 374 à 381 |
 | 8 h 15, 12 h 15, 15 h, 18 h | cour d'îlot | cadres | 0 % des centres tiennent (seuil 95 %); il manque surtout voir (180 centres, par ex. (72,5; 402,5)) |
