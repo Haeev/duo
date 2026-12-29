@@ -6,6 +6,7 @@
 import type { DialogueDef } from '../../donnees/schemas/dialogue';
 import type { PlayerIndex } from '../../donnees/schemas/communs';
 import { pickDialogue, startTalk } from '../dialogues/conversation';
+import { isLeaving } from '../habitants/depart';
 import type { SimContext } from '../noyau/systemes';
 import type { EntityBehaviour, Look } from './types';
 
@@ -21,6 +22,7 @@ export const talkBehaviour: EntityBehaviour = {
   refuse(look, player, id) {
     const state = look.world.places[look.world.common.place];
     if (state?.villagers[id] === undefined) return 'gone';
+    if (isLeaving(state.villagers[id])) return 'nothing-to-say';
     return openingDialogue(look, id, player) === null ? 'nothing-to-say' : null;
   },
   use(sim, player, id) {

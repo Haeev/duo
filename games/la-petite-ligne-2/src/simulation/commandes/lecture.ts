@@ -10,6 +10,7 @@ import type { CalendarEventDef } from '../../donnees/schemas/temps';
 import type { ReadonlyWorld } from '../../etat/monde';
 import type { Stack } from '../../etat/joueur';
 import type { Look } from '../briques/types';
+import { mustLeave } from '../habitants/depart';
 import { eventsOn } from '../monde/agenda';
 import { inHours, minutesSinceDawn } from '../monde/calendrier';
 import { ORDERS } from './reglages';
@@ -100,10 +101,13 @@ export function dueDayOf(look: Look, place: string): number | null {
   return null;
 }
 
-/** L'événement du guichet est-il en cours dans ce lieu, à l'heure de l'état ? */
+/** L'événement du guichet est-il en cours dans ce lieu, et qui reçoit pas encore appelé à sa rame ? */
 export function deskOpen(look: Look, place: string): boolean {
   const event = deskEventOn(look, place, look.world.common.day);
-  return event !== null && inHours(event.hours, look.world.minutes);
+  if (event === null || !inHours(event.hours, look.world.minutes)) return false;
+  const receiver = ordersOf(look.content, place)?.desk.receiver;
+  const def = look.content.places[place]?.villagers.find((v) => v.id === receiver);
+  return def === undefined || !mustLeave(look, def);
 }
 
 export interface OrderLineView {

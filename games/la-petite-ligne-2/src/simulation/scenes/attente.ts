@@ -20,7 +20,7 @@ type Look = Pick<SimContext, 'world' | 'content' | 'dt'>;
 type Place = Pick<BrickLook, 'world' | 'content'>;
 
 /** L'attente où en est cette scène, `null` si elle n'attend pas les joueurs. */
-export function awaitOf(def: SceneDef, run: SceneRun): AwaitBeat | null {
+export function awaitOf(def: SceneDef, run: Pick<SceneRun, 'beat'>): AwaitBeat | null {
   const beat = def.beats[run.beat];
   return beat?.do === 'await' ? beat : null;
 }
@@ -169,7 +169,7 @@ function presenceOf(look: Look, run: SceneRun): Presence {
   const fresh = {
     here: look.world.tick,
     nearby: look.world.tick,
-    gesture: Number.NEGATIVE_INFINITY,
+    gesture: look.world.tick,
   };
   presences.set(run, fresh);
   return fresh;
@@ -226,7 +226,7 @@ export function inWindow(minutes: number, at: number): boolean {
 }
 
 /** Minutes de jeu écoulées depuis la fin de la fenêtre d'un déclencheur; 0: elle y est encore. */
-function minutesLate(look: Look, def: SceneDef): number {
+function minutesLate(look: Place, def: SceneDef): number {
   const { trigger } = def;
   if (trigger === null) return 0;
   const ctx = { world: look.world, content: look.content, actor: null };
@@ -243,6 +243,22 @@ function minutesLate(look: Look, def: SceneDef): number {
   return late;
 }
 
+/** Cette attente peut-elle s'abandonner ? Elle a un lieu, et rien d'écrit avant elle. */
+function canMiss(def: SceneDef, run: Pick<SceneRun, 'beat'>): boolean {
+  const somewhere = awaitOf(def, run)?.parts.some(
+    (part) =>
+      placesOf(part).length > 0 ||
+      (part.gesture !== undefined && gestureSpots(def, run.beat, part.role).length > 0),
+  );
+  return somewhere === true && !def.beats.slice(0, run.beat).some((b) => b.do === 'effects');
+}
+
+/** La scène ne tient plus que par ceux qui essaient, ou presque: la carte les prévient. */
+export function lastCall(look: Place, def: SceneDef, run: Pick<SceneRun, 'beat'>): boolean {
+  if (!canMiss(def, run)) return false;
+  return minutesLate(look, def) > SCENE_WAITING.onStageMinutes - SCENE_WAITING.warningMinutes;
+}
+
 /** Pourquoi une scène s'abandonne: plus personne n'y est, ou le geste n'est toujours pas fait. */
 export type Missed = 'away' | 'late';
 
@@ -255,14 +271,7 @@ export type Missed = 'away' | 'late';
  * midi. `null`: elle continue.
  */
 export function missedItsHour(look: Look, def: SceneDef, run: SceneRun): Missed | null {
-  const beat = awaitOf(def, run);
-  if (beat === null) return null;
-  const somewhere = beat.parts.some(
-    (part) =>
-      placesOf(part).length > 0 ||
-      (part.gesture !== undefined && gestureSpots(def, run.beat, part.role).length > 0),
-  );
-  if (!somewhere || def.beats.slice(0, run.beat).some((b) => b.do === 'effects')) return null;
+  if (!canMiss(def, run)) return null;
   const late = minutesLate(look, def);
   if (late === 0 || run.gestures?.some((g) => g.down) === true) return null;
   // L'absence se compte depuis la fermeture: qui rentrait déjà garde le temps d'arriver.

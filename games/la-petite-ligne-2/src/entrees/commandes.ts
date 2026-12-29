@@ -127,6 +127,8 @@ export function createControls(options: ControlsOptions): Controls {
   /** L'appui que la scène demandait au pas précédent (scène et temps), `null`: aucun. */
   let pressAsked: string | null = null;
   let wasDown = false;
+  /** Le temps de scène que montrait le pas précédent; `null`: aucun, `undefined`: premier pas. */
+  let beatShown: string | null | undefined;
 
   return {
     forget: () => {
@@ -196,6 +198,12 @@ export function createControls(options: ControlsOptions): Controls {
       const down = input.isDown('act');
       if (press !== null && down && !act && (press !== pressAsked || !wasDown)) actLocked = true;
       wasDown = down;
+      // Une tape tombée au pas où le geste s'ouvre visait la réplique d'avant.
+      const beatNow = run === null ? null : `${run.id}:${String(run.beat)}`;
+      const early = press !== null && beatShown !== undefined && beatShown !== beatNow;
+      if (early && (down || act)) actLocked = true;
+      if (early) act = false;
+      beatShown = beatNow;
       pressAsked = press;
       if (asked === 'hold' || (asked === 'press' && act)) actLocked = false;
       if (actLocked) {
