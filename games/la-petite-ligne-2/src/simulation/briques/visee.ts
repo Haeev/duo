@@ -8,11 +8,14 @@
  * à rang égal, ce qui est dans le regard (`aimLookHalfAngleDeg`) avant ce qui n'est que plus
  * proche, puis le plus proche de l'axe du regard.
  */
+import type { PlaceContent } from '../../donnees/charger';
 import type { Brick, BrickId } from '../../donnees/schemas/briques';
 import type { PlayerIndex } from '../../donnees/schemas/communs';
 import { isPosed } from '../../donnees/poses';
 import type { PropDef } from '../../donnees/schemas/meuble';
+import { sillObjectId, type Sill } from '../../donnees/seuils';
 import { exhaustedActionRefusal } from '../besoins/blocage';
+import { doorOfObject, sillsOf } from '../lieux/portes';
 import { isObjectPresent } from '../lieux/presents';
 import { isWallCell, type Blockers } from '../noyau/grille';
 import {
@@ -140,6 +143,25 @@ function lyingAim(look: Look, player: PlayerIndex, place: ReadPlace, bed: string
   return null;
 }
 
+/**
+ * Le seuil, au mur, de la porte que montre ce meuble nommé par la carte (la bouche d'un tunnel); `null`
+ * pour une porte posée d'office. Debout sur un tel meuble, on ne le vise que tourné vers la sortie:
+ * sinon qui vient d'entrer se verrait proposer de ressortir.
+ */
+function namedDoorSill(place: PlaceContent, object: string): Sill | null {
+  const found = doorOfObject(place, object);
+  if (found === null || object === sillObjectId(found.id)) return null;
+  const sill = sillsOf(place)[found.id];
+  return sill?.kind === 'wall' ? sill : null;
+}
+
+/** Le point du seuil le plus proche de (x, y), sur la largeur du passage. */
+function alongSill(sill: Sill, x: number, y: number): { readonly x: number; readonly y: number } {
+  const across = (x - sill.x) * -sill.ny + (y - sill.y) * sill.nx;
+  const t = Math.max(-sill.halfWidth, Math.min(sill.halfWidth, across));
+  return { x: sill.x - sill.ny * t, y: sill.y + sill.nx * t };
+}
+
 /** La cible de la touche d'action de ce joueur, `null` s'il n'y en a pas. */
 export function aimOf(
   look: Look,
@@ -175,6 +197,8 @@ export function aimOf(
   const lookHalfAngle = (lookDeg * Math.PI) / 180;
   let best: Aim | null = null;
   let bestRank = Number.POSITIVE_INFINITY;
+  /** La meilleure cible est un passage ouvert: un objet au sol qu'on regarde passe devant lui. */
+  let bestIsPassage = false;
 
   const consider = (
     kind: AimKind,
@@ -194,8 +218,10 @@ export function aimOf(
     const unseen = angle > lookHalfAngle ? 2 : 0;
     const rank =
       tier * 10 + unseen + angle / halfAngle + (CORE_TUNING.aimDistanceWeight * distance) / reach;
-    if (rank >= bestRank) return;
+    const overPassage = kind === 'ground' && bestIsPassage && tier === 1 && unseen === 0;
+    if (rank >= bestRank && !overPassage) return;
     bestRank = rank;
+    bestIsPassage = picked.action === 'passage' && tier === 1;
     best = { kind, id, action: picked.action, verb: picked.verb, refusal: picked.refusal, x, y };
   };
 
@@ -208,7 +234,9 @@ export function aimOf(
     const size = footprintOf(def, prop.rotation);
     const x = Math.max(prop.x - size.w / 2, Math.min(px, prop.x + size.w / 2));
     const y = Math.max(prop.y - size.h / 2, Math.min(py, prop.y + size.h / 2));
-    consider('prop', prop.id, x, y, () => {
+    const sill = x === px && y === py ? namedDoorSill(placeContent, prop.id) : null;
+    const at = sill === null ? { x, y } : alongSill(sill, px, py);
+    consider('prop', prop.id, at.x, at.y, () => {
       const chosen = chooseBrick(look, player, place, prop, def, registry);
       if (chosen === null) return null;
       const { brick, behaviour, refusal, tool } = chosen;

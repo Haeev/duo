@@ -428,7 +428,7 @@ def _edicule(s: Atelier, ctx):
 
 def _porte_escalier(s: Atelier, ctx, g, ouvert):
     """Tête de l'escalier de service du tunnel: l'édicule (voir `_edicule`, décalé de EDI_DZ vers +z pour tenir centré) et sa porte à barreaux
-    de 1,1 x 2 m, poussée à 12 cm de la façade. La chaîne et le cadenas sont derrière les barreaux,
+    de 1,1 x 2 m, à deux vantaux, poussée à 12 cm de la façade. La chaîne et le cadenas sont derrière les barreaux,
     côté -z (la courette): du belvédère, où l'on bute, on les voit sans les atteindre."""
     with s.groupe(at(0.0, 0.0, EDI_DZ)):
         fer = ctx.un("fer")
@@ -436,19 +436,22 @@ def _porte_escalier(s: Atelier, ctx, g, ouvert):
         _edicule(s, ctx)
         z0 = EDI_PORTE_Z
         zc = z0 - 0.05
-        with s.groupe(at(0.0, 0.0, z0)):
-            with _ouvre(s, -1, 0.547, ouvert, -1, 0.022):
-                _vantail_grille(s, ctx, -1, 1.085, 0.02, 1.98, 4, pointes=False, fer=fer)
+        # Deux vantaux de 0,54 m: rabattus, ils tiennent dans l'épaisseur de l'édicule.
+        for sgn in (-1, 1):
+            with s.groupe(at(0.0, 0.0, z0)):
+                with _ouvre(s, sgn, 0.547, ouvert, -1, 0.022):
+                    _vantail_grille(s, ctx, sgn, 0.54, 0.02, 1.98, 2, pointes=False, fer=fer)
         if not ouvert:
-            # Du piton du jambage droit au montant de la porte, par le cadenas.
-            haut = _cadenas(s, 0.36, 1.12, zc, laiton, fer)
-            _chaine(s, [(0.549, 1.3, zc), (0.45, 1.22, zc), haut], fer)
-            _chaine(s, [haut, (0.33, 1.22, zc), (0.309, 1.3, z0 - 0.012)], fer)
+            # La chaîne passe derrière les deux montants du milieu, le cadenas pend entre deux barreaux.
+            haut = _cadenas(s, 0.112, 1.12, zc, laiton, fer)
+            for c in (-1, 1):
+                _chaine(s, [(c * 0.03, 1.32, z0 - 0.012), (c * 0.07, 1.24, zc), haut], fer)
         else:
-            # La chaîne pend au piton, le cadenas ouvert au bout.
-            bas = 0.78
-            _chaine(s, [(0.549, 1.3, zc), (0.47, 1.05, zc), (0.42, bas + 0.08, zc)], fer)
-            _cadenas(s, 0.42, bas + 0.002, zc, laiton, fer, ouvert=True)
+            # Pendus à un clou de la façade, hors de la baie: la chaîne défaite, le cadenas ouvert.
+            x, z = 0.8, 0.23
+            _tige(s, [(x, 1.42, 0.19), (x, 1.42, z + 0.02)], 0.012, "metal", fer, pans=3, bouts=(False, True))
+            _chaine(s, [(x, 1.42, z), (x - 0.05, 1.1, z), (x, 0.96, z)], fer)
+            _cadenas(s, x, 0.88, z, laiton, fer, ouvert=True)
 
 
 # ---------------------------------------------------------------------- V11: le portillon du poste

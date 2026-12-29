@@ -236,8 +236,9 @@ export const CheminsSchema = v.strictObject({
        */
       modele_ouvert: v.exactOptional(v.nullable(Id)),
       /**
-       * `true`: levé, on passe sous ce qui reste (un édicule), qui s'efface alors devant le joueur
-       * qu'il cache. Un portail ou une barrière ouverts, à côté desquels on passe, restent pleins.
+       * `true`: levé, ce qui reste cache le joueur qui passe dessous ou derrière (un édicule, des
+       * vantaux de planches), et s'efface alors devant lui. Une grille ou une perche, où l'on voit
+       * à travers, restent pleines.
        */
       efface: v.exactOptional(v.literal(true)),
       /**
