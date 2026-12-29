@@ -1,6 +1,6 @@
 /**
  * Régie de la musique (Web Audio). Elle ne connaît aucun morceau par son nom: elle lit la table
- * (`donnees/musique.json`), demande à `choix.ts` ce qui doit jouer, à `rythme.ts` quand se taire,
+ * (`donnees/musique.json`), demande à `choix.ts` ce qui doit jouer, à `calme.ts` quand se taire,
  * et fait les fondus.
  *
  * Graphe: tiges (mono, panoramique, niveau par rôle) -> gain du morceau (fondu enchaîné) -> somme
@@ -20,9 +20,10 @@ import { evaluate } from '../../simulation/regles/conditions';
 import { dbToGain } from '../espace';
 import { changedFields, keepFields } from '../../plateforme/champs-valides';
 import { generalVolumeOf } from '../general';
+import { sceneSeenOn } from '../../simulation/quetes/faits';
+import { loopPosition, SharedQuiet } from './calme';
 import { choose, jingleForEvent, type MusicChoice, type MusicContext } from './choix';
 import { loadMusicSettings, type MusicSettings } from './reglages';
-import { Silences } from './rythme';
 import type { MusicTable } from './schemas';
 import { heardAt, ZoneFollower } from './zones';
 
@@ -171,13 +172,13 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
   async function loadFile(file: string): Promise<AudioBuffer | null> {
     const url = options.assetUrl(file);
     if (url === null) {
-      warn('musique: fichier absent', { file });
+      warn(`musique: fichier absent: ${file}`);
       return null;
     }
     try {
       return await load(url);
     } catch (error) {
-      warn('musique: fichier illisible', { file, error: String(error) });
+      warn(`musique: fichier illisible: ${file} (${String(error)})`);
       return null;
     }
   }
@@ -280,10 +281,7 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
 
   /** Où en est ce morceau d'après l'heure de session (s dans la boucle), à `ahead` s d'ici. */
   function sessionPosition(id: string, ahead = 0): number {
-    const seconds = table.tracks[id]?.seconds;
-    if (seconds === undefined) return 0;
-    const position = (options.sessionNow() / 1000 + ahead) % seconds;
-    return position < 0 ? position + seconds : position;
+    return loopPosition(table, id, options.sessionNow() / 1000 + ahead);
   }
 
   let driftFor = 0;
@@ -299,11 +297,15 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
     return apart && driftFor >= timing.resyncHoldSeconds;
   }
 
-  function release(voice: Voice, seconds: number): void {
+  function fadeOut(voice: Voice, seconds: number): void {
     const t = ctx.currentTime;
     voice.gain.gain.cancelScheduledValues(t);
     voice.gain.gain.setTargetAtTime(0, t, seconds / 3);
     for (const { source } of voice.stems.values()) source.stop(t + seconds * RELEASE_STRETCH);
+  }
+
+  function release(voice: Voice, seconds: number): void {
+    fadeOut(voice, seconds);
     leaving.push(voice);
     const source = voice.stems.values().next().value?.source;
     if (source === undefined) return;
@@ -364,7 +366,11 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
 
   // --- Contexte, choix, rythme -----------------------------------------------------------------
   // Tiré du flux de la partie, le même des deux côtés: les deux machines ont le même calendrier.
-  const silences = new Silences(random.int(0, 2 ** 31), timing.arrivalPlaySeconds);
+  const calm = new SharedQuiet(
+    table,
+    random.int(0, 2 ** 31),
+    () => view.content.settings.clock.secondsPerHour,
+  );
   let lastPlace: string | null = null;
   let holdUntil = 0;
   let lastChoice: MusicChoice = choose(table, {
@@ -382,6 +388,11 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
   let resyncing = false;
   let opening = false;
   let tickClock = 0;
+  let tickSlot = Number.NaN;
+  let sceneId: string | null = null;
+  /** Instant (horloge des images) où la scène en cours a atteint chacun de ses temps. */
+  const beatStarts: number[] = [];
+  const seenNames = [...new Set(table.rules.flatMap(({ when }) => when.seen ?? []))];
 
   const follower = new ZoneFollower(timing);
 
@@ -416,6 +427,27 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
     };
   }
 
+  /** La scène en cours, son temps, et depuis quand elle a atteint chacun. */
+  function sceneNow(world: ReadonlyWorld): Pick<MusicContext, 'scene' | 'beat' | 'beatAges'> {
+    const run = world.common.story?.scene ?? null;
+    if (run?.id !== sceneId) beatStarts.length = 0;
+    sceneId = run?.id ?? null;
+    if (run === null) return { scene: null };
+    while (beatStarts.length <= run.beat) beatStarts.push(clock);
+    return {
+      scene: run.id,
+      beat: run.beat,
+      beatAges: beatStarts.map((start) => clock - start),
+    };
+  }
+
+  /** Scènes nommées par la table que ce lieu a vécues aujourd'hui, lues dans l'état. */
+  function seenToday(world: ReadonlyWorld): readonly string[] {
+    const { place, day } = world.common;
+    const scenes = view.content.places[place]?.scenes ?? {};
+    return seenNames.filter((id) => id in scenes && sceneSeenOn(world, place, id) === day);
+  }
+
   function contextNow(dt: number): MusicContext | null {
     const world = view.world();
     if (world === null) return null;
@@ -428,8 +460,8 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
       weather: world.common.weather,
       season: calendarOf(view.content, world.common.day).season,
       phase: world.common.phase,
-      scene: world.common.story?.scene?.id ?? null,
-      beat: world.common.story?.scene?.beat ?? 0,
+      ...sceneNow(world),
+      seen: seenToday(world),
       ...eventsNow(world),
       own: view.content.places[world.common.place]?.def.music ?? null,
     };
@@ -442,7 +474,7 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
       // Arrivée dans un lieu: son thème court, puis la musique reprend après un instant.
       lastPlace = now.place;
       options.onPlace?.(now.place);
-      silences.arrive();
+      calm.arrive();
       const arrival = table.arrivals[now.place];
       if (arrival !== undefined) {
         playJingle(arrival, true);
@@ -451,9 +483,13 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
     }
     const before = lastChoice.rule;
     lastChoice = choose(table, now);
-    if (lastChoice.entrance && lastChoice.rule !== before) opening = true;
-    const wanted = clock < holdUntil ? null : lastChoice.track;
-    quiet = wanted !== null && silent(wanted, lastChoice);
+    if (lastChoice.rule !== before) {
+      if (lastChoice.entrance) opening = true;
+      if (lastChoice.clearSeconds !== null) clearAir(lastChoice.clearSeconds);
+    }
+    const held = clock < holdUntil;
+    const wanted = held ? null : lastChoice.track;
+    quiet = !held && calm.quiet(now, lastChoice, options.sessionNow() / 1000);
     if (active !== null && drifted(active, dt)) {
       release(active, timing.resyncFadeSeconds);
       active = null;
@@ -467,14 +503,11 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
     if (active !== null) stemTargets(active, lastChoice);
   }
 
-  /** Le calendrier commun veut-il un silence ? Une soirée a le sien, compté sur l'heure du jeu. */
-  function silent(track: string, { pacing, openSince }: MusicChoice): boolean {
-    const rhythm = table.pacings[pacing] ?? null;
-    const position = sessionPosition(track);
-    if (openSince === null)
-      return silences.quiet(pacing, rhythm, options.sessionNow() / 1000, position);
-    const since = (openSince * view.content.settings.clock.secondsPerHour) / 60;
-    return silences.quiet(pacing, rhythm, since, position, 'opening');
+  /** Fait taire vite l'air en cours et ceux qui s'éteignent encore: des coups vont sonner. */
+  function clearAir(seconds: number): void {
+    for (const voice of leaving) fadeOut(voice, seconds);
+    if (active !== null) release(active, seconds);
+    active = null;
   }
 
   /** Fondu d'entrée d'un morceau: court pour un recalage, franc pour l'ouverture d'une soirée. */
@@ -554,7 +587,10 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
     clock += dt;
     if (listened !== null && clock >= listened.endsAt) stopListening();
     tickClock += dt;
-    if (tickClock < timing.tickSeconds) return;
+    // Les deux machines regardent aux mêmes instants de la session, sauf si son heure n'avance pas.
+    const slot = Math.floor(options.sessionNow() / 1000 / timing.tickSeconds);
+    if (slot === tickSlot && tickClock < 2 * timing.tickSeconds) return;
+    tickSlot = slot;
     const elapsed = tickClock;
     tickClock = 0;
     tick(elapsed);

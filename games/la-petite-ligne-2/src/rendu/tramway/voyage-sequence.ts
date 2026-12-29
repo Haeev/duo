@@ -72,6 +72,39 @@ export function wrap(value: number, period: number): number {
   return value - Math.floor(value / period) * period;
 }
 
+/** Abscisse du milieu de l'avenue de l'autre rive, la plus proche du centre de l'image. */
+export function avenueX(
+  distance: number,
+  share: number,
+  { mid, avenue }: RideSettings = RIDE_SETTINGS,
+): number {
+  const x = (avenue.from + avenue.to - mid.period) / 2 - wrap(distance * share, mid.period);
+  return x < -mid.period / 2 ? x + mid.period : x;
+}
+
+/**
+ * Où l'on voit la tour de loin: jusqu'à `until` m du départ, puis de nouveau à partir de `again`. Entre
+ * les deux, la vraie est à l'image. Elle ne paraît et ne disparaît qu'avec l'avenue hors du cadre:
+ * jamais une tour qui s'allume au milieu du ciel.
+ */
+export function distantTowerSpan(
+  plan: Pick<RidePlan, 'distance' | 'tower'>,
+  share: number,
+  s: RideSettings = RIDE_SETTINGS,
+): { readonly until: number; readonly again: number } {
+  if (plan.tower === null) return { until: Infinity, again: Infinity };
+  const { real, edge } = s.avenue.tower;
+  const out = (d: number): boolean => Math.abs(avenueX(d, share, s)) > edge;
+  let until = plan.tower - real;
+  while (until >= 0 && !out(until)) until -= 0.5;
+  let again = plan.tower + real;
+  while (again <= plan.distance && !out(again)) again += 0.5;
+  return {
+    until: until < 0 ? -Infinity : until,
+    again: again > plan.distance ? Infinity : again,
+  };
+}
+
 /** Vitesse d'un plan lointain, en part de celle de la rame: un nombre entier de périodes par tronçon. */
 export function layerShare(distance: number, period: number, share: number): number {
   return (Math.max(1, Math.round((distance * share) / period)) * period) / distance;
@@ -125,8 +158,11 @@ export function planRide(moment: PlannedLeg, s: RideSettings = RIDE_SETTINGS): R
     if (i <= 1) return { scenery, stop: i === 0 ? 0 : 1, variant: 0 };
     if (i >= last - 1) return { scenery, stop: i === last ? 0 : -1, variant: 0 };
     // Le premier modèle, celui du détail à voir, une seule fois: au milieu de la traversée.
-    const others = s.variants[scenery] - 1;
-    const variant = i === middleOf(row, scenery) ? 0 : 1 + ((first + i) % others);
+    const bank = s.banks[scenery];
+    const others = s.variants[scenery] - (bank === undefined ? 1 : 2);
+    const middle = middleOf(row, scenery);
+    const opens = bank !== undefined && row[i - 1] !== scenery && middle !== i;
+    const variant = middle === i ? 0 : opens ? bank : 1 + ((first + i) % others);
     return { scenery, stop: null, variant };
   });
   // La tour n'est que dans un morceau: celui de l'arrêt, ou le milieu de l'esplanade traversée.

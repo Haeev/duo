@@ -40,6 +40,7 @@ import {
   rameOfTrip,
   visibleAround,
   pauseRuns,
+  rameAhead,
   type DoorSpot,
   type RamePose,
 } from './rames';
@@ -385,8 +386,9 @@ function giveForSights(sim: SimContext, player: PlayerIndex, line: TramLineDef):
       ? gift.tickets
       : addItem(sim.content, sim.world.players[player], fare.ticket, gift.tickets);
   sim.touch('players');
-  if (left > 0) earn(sim, player, left * fare.cents);
-  sim.emit({ type: 'tram_gift', player, line: line.id });
+  const cents = left * fare.cents;
+  if (left > 0) earn(sim, player, cents);
+  sim.emit({ type: 'tram_gift', player, line: line.id, tickets: gift.tickets - left, cents });
 }
 
 function stepRides(sim: SimContext, place: PlaceContent): void {
@@ -479,41 +481,51 @@ function announce(sim: SimContext, place: PlaceContent): void {
   }
 }
 
+/** Deux heures à moins de cela (minutes) sont la même: l'horloge n'a pas bougé d'un pas à l'autre. */
+const SAME_MINUTE = 1e-6;
+
 const clocks = new WeakMap<object, { minutes: number; waited: number }>();
 
 /**
  * L'horloge s'est-elle figée depuis le pas précédent (une scène d'histoire) ? Les rames finissent leur
- * mouvement; ensuite l'heure les rattrape, et l'on oublie la pause.
+ * mouvement; l'heure les rattrape, et l'on oublie les pauses quand plus aucune n'est en avance.
  */
 function stepPause(sim: SimContext, place: PlaceContent): void {
   const { minutes } = sim.world;
   const state = sim.world.places[place.def.id];
   const clock = clocks.get(sim.world) ?? { minutes: Number.NaN, waited: 0 };
   clocks.set(sim.world, clock);
-  const stands = clock.minutes === minutes;
+  const stands = Math.abs(clock.minutes - minutes) < SAME_MINUTE;
   clock.minutes = minutes;
   if (state === undefined) return;
-  const pauses = state.tramway?.pauses;
-  if (!stands) {
-    clock.waited = 0;
-    const left = pauses?.filter(({ at, ran }) => minutes >= at && minutes < at + ran);
-    if (state.tramway === undefined || pauses === undefined || left?.length === pauses.length)
-      return;
-    if (left === undefined || left.length === 0) Reflect.deleteProperty(state.tramway, 'pauses');
-    else state.tramway.pauses = left;
+  const pauses = state.tramway?.pauses ?? [];
+  const last = pauses.at(-1);
+  const current = last !== undefined && Math.abs(last.at - minutes) < SAME_MINUTE ? last : null;
+  if (stands) {
+    clock.waited += sim.dt;
+    // Tout de suite au premier pas, pour que la rame ne marque pas l'arrêt; puis de temps en temps.
+    if (current !== null && clock.waited + 1e-9 < TRAMWAY.pause.stepSeconds) return;
+  }
+  const ran = clock.waited / secondsPerMinute(sim.content);
+  clock.waited = 0;
+  if (stands) {
+    const pause = current ?? { at: minutes, ran: 0 };
+    const others = pauses.filter((p) => p !== pause);
+    if (!pauseRuns(sim.content, place.def.id, [...others, pause])) return;
+    const tram = (state.tramway ??= freshTramState());
+    tram.pauses = [...others, { at: pause.at, ran: pause.ran + ran }].slice(-TRAMWAY.pause.most);
     sim.touch('place');
     return;
   }
-  clock.waited += sim.dt;
-  if (clock.waited + 1e-9 < TRAMWAY.pause.stepSeconds) return;
-  const ran = clock.waited / secondsPerMinute(sim.content);
-  clock.waited = 0;
-  const current = pauses?.at(-1);
-  const pause = current?.at === minutes ? current : { at: minutes, ran: 0 };
-  if (!pauseRuns(sim.content, place.def.id, pause)) return;
-  const tram = (state.tramway ??= freshTramState());
-  const others = (pauses ?? []).filter((p) => p !== pause);
-  tram.pauses = [...others, { at: pause.at, ran: pause.ran + ran }].slice(-TRAMWAY.pause.most);
+  if (state.tramway === undefined || last === undefined) return;
+  // L'affichage suit l'heure d'un rien en retard: la pause s'oublie quand lui aussi est rattrapé.
+  const shown = Math.max(last.at, minutes - TRAMWAY.pause.late);
+  if (minutes < last.at || !rameAhead(sim.content, place.def.id, shown, pauses))
+    Reflect.deleteProperty(state.tramway, 'pauses');
+  // Les derniers pas de la scène, pas encore écrits.
+  else if (ran > 0)
+    state.tramway.pauses = [...pauses.slice(0, -1), { at: last.at, ran: last.ran + ran }];
+  else return;
   sim.touch('place');
 }
 
@@ -550,7 +562,10 @@ export const tramSystem: GameSystem = {
   },
   leave(sim, place) {
     // Un départ d'histoire peut surprendre un voyageur: son trajet ne l'attend pas au retour.
-    if (place.tramway !== undefined) place.tramway.rides = [null, null];
+    if (place.tramway !== undefined) {
+      place.tramway.rides = [null, null];
+      Reflect.deleteProperty(place.tramway, 'pauses');
+    }
     for (const player of PLAYERS) noteTurn(sim, player, '');
   },
   step(sim) {

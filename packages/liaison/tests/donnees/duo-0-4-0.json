@@ -1,0 +1,31 @@
+{
+  "origine": "Trames émises par le code de Duo 0.4.0 (étiquette v0.4.0), tirages et horloge fixés",
+  "cle": "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc",
+  "duo": "0123456789abcdef0123456789abcdef",
+  "liaison": "99999999999999999999999999999999",
+  "ordinaire": {
+    "appelant": [
+      "{\"app\":\"duo\",\"envelope\":1,\"machine\":\"bbbbbbbb-0000-4000-8000-000000000002\",\"appVersion\":\"0.4.0\",\"protocol\":1,\"instance\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"profile\":{\"pseudo\":\"Sacha\",\"color\":\"carre\"},\"computer\":\"ORDI\",\"games\":[],\"duos\":[\"d9c67cd8\"],\"type\":\"hello\",\"nonce\":\"IiIiIiIiIiIiIiIiIiIiIg\",\"pairKey\":\"Kk88e1pvvtkA5XXizejpKm4UZsRSQii6pt8QUvmqhio\"}",
+      "{\"type\":\"auth\",\"proof\":\"lCSHjV1c9MV6dPwdqRm2yxEYeIl7fUX_1cfDOc6Fu9Q\"}",
+      "{\"type\":\"ping\",\"id\":1,\"t0\":1000,\"ack\":0,\"active\":false}",
+      "{\"k\":\"busy\",\"type\":\"app.save\",\"seq\":1}",
+      "base64url:AQEAAAAAAAIBAgM"
+    ],
+    "appele": [
+      "{\"app\":\"duo\",\"envelope\":1,\"machine\":\"bbbbbbbb-0000-4000-8000-000000000002\",\"appVersion\":\"0.4.0\",\"protocol\":1,\"instance\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"profile\":{\"pseudo\":\"Sacha\",\"color\":\"carre\"},\"computer\":\"ORDI\",\"games\":[],\"duos\":[\"d9c67cd8\"],\"type\":\"welcome\",\"nonce\":\"IiIiIiIiIiIiIiIiIiIiIg\",\"link\":\"99999999999999999999999999999999\",\"resumed\":false,\"received\":0,\"proof\":\"P4f-kpvbqVb1fbhyX0F9ysH537OBeahlYU2d2kY0Pys\"}",
+      "{\"type\":\"ready\",\"link\":\"99999999999999999999999999999999\"}",
+      "{\"type\":\"ping\",\"id\":1,\"t0\":1000,\"ack\":0,\"active\":false}",
+      "{\"k\":\"busy\",\"type\":\"app.save\",\"seq\":1}",
+      "base64url:AQEAAAAAAAIBAgM"
+    ]
+  },
+  "hasard": {
+    "appelant": [
+      "{\"app\":\"duo\",\"envelope\":1,\"machine\":\"bbbbbbbb-0000-4000-8000-000000000002\",\"appVersion\":\"0.4.0\",\"protocol\":1,\"instance\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"profile\":{\"pseudo\":\"Sacha\",\"color\":\"carre\"},\"computer\":\"ORDI\",\"games\":[],\"duos\":[\"d9c67cd8\"],\"type\":\"hello\",\"nonce\":\"IiIiIiIiIiIiIiIi1V6hAQ\",\"pairKey\":\"R3aXBXUZiPRq0CzghzfB-aL8daR-RF2dEPOpJWctagg\"}",
+      "{\"type\":\"auth\",\"proof\":\"BpIOq7ha3zKfQxAl_mX3SWOkjPtC90Y1_ucK-M3KIVY\"}"
+    ],
+    "appele": [
+      "{\"app\":\"duo\",\"envelope\":1,\"machine\":\"bbbbbbbb-0000-4000-8000-000000000002\",\"appVersion\":\"0.4.0\",\"protocol\":1,\"instance\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"profile\":{\"pseudo\":\"Sacha\",\"color\":\"carre\"},\"computer\":\"ORDI\",\"games\":[],\"duos\":[\"d9c67cd8\"],\"type\":\"welcome\",\"nonce\":\"IiIiIiIiIiIiIiIi1V6hAQ\",\"link\":\"99999999999999999999999999999999\",\"resumed\":false,\"received\":0,\"proof\":\"daVcczwTYf1XdI8J6WdwwNrrhzVIkCUXtX10lcjeimU\"}"
+    ]
+  }
+}

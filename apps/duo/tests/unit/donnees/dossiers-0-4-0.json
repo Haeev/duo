@@ -1,0 +1,89 @@
+{
+  "origine": "Dossiers de données écrits par le code de Duo 0.4.0 (étiquette v0.4.0): première rencontre des deux ordinateurs, puis cinq sauvegardes chez Camille. Prénoms et identifiants inventés pour l'essai.",
+  "Camille": {
+    "machineId": "e9ea64b0-3b5f-4056-acf8-c620c6c5eb70",
+    "fichiers": {
+      "format.json": {
+        "modifie": "2026-12-29T12:45:06.861Z",
+        "texte": "{\n  \"schema\": 1,\n  \"format\": 1\n}\n"
+      },
+      "historique-local/jeu-essai/20261229T124507Z-soiree-1.json": {
+        "modifie": "2026-12-29T12:45:07.232Z",
+        "texte": "{\n  \"schema\": 1,\n  \"matchId\": \"soiree-1\",\n  \"gameId\": \"jeu-essai\",\n  \"gameVersion\": \"1.0.0\",\n  \"play\": \"session\",\n  \"role\": \"host\",\n  \"endedAt\": \"2026-12-29T12:45:07.232Z\",\n  \"durationMs\": 3600000,\n  \"reason\": \"stopped\",\n  \"outcome\": null,\n  \"progress\": 0.5,\n  \"stats\": []\n}\n"
+      },
+      "machine.json": {
+        "modifie": "2026-12-29T12:45:06.863Z",
+        "texte": "{\n  \"schema\": 1,\n  \"machineId\": \"e9ea64b0-3b5f-4056-acf8-c620c6c5eb70\"\n}\n"
+      },
+      "profile.json": {
+        "modifie": "2026-12-29T12:45:06.865Z",
+        "texte": "{\n  \"schema\": 1,\n  \"pseudo\": \"Camille\",\n  \"color\": \"orb\"\n}\n"
+      },
+      "reseau.json": {
+        "modifie": "2026-12-29T12:45:06.892Z",
+        "texte": "{\n  \"format\": 1,\n  \"pairings\": [\n    {\n      \"duo\": \"6f3bb23089cef395bbe2d57e4e0ddd9b\",\n      \"partner\": \"36a53592-e9f9-4227-a602-fce75c873ee1\",\n      \"key\": \"qi598zKwBsnmp2Fd4nq3TrFG31daZU3vP759IdMpgbo\",\n      \"createdAt\": \"2026-12-29T12:45:06.888Z\"\n    }\n  ],\n  \"addresses\": []\n}"
+      },
+      "sauvegardes-locales/jeu-essai/1/2b063db434dea902b27e2843172baa68d16187f2579ceb42606b9c79be8eb699.json": {
+        "modifie": "2026-12-29T12:45:07.164Z",
+        "texte": "{\"count\":5,\"joueurs\":[\"e9ea64b0-3b5f-4056-acf8-c620c6c5eb70\",\"36a53592-e9f9-4227-a602-fce75c873ee1\"]}"
+      },
+      "sauvegardes-locales/jeu-essai/1/91911b5a68d25a9d94004ed422c5ac5347dff35ba7adc674276976c4bc9c9097.json": {
+        "modifie": "2026-12-29T12:45:07.100Z",
+        "texte": "{\"count\":4,\"joueurs\":[\"e9ea64b0-3b5f-4056-acf8-c620c6c5eb70\",\"36a53592-e9f9-4227-a602-fce75c873ee1\"]}"
+      },
+      "sauvegardes-locales/jeu-essai/1/9511586743fd3caa874d1f0cf7a768fd17ac6b5b1b8404a4e2cc60c71c662e15.json": {
+        "modifie": "2026-12-29T12:45:07.036Z",
+        "texte": "{\"count\":3,\"joueurs\":[\"e9ea64b0-3b5f-4056-acf8-c620c6c5eb70\",\"36a53592-e9f9-4227-a602-fce75c873ee1\"]}"
+      },
+      "sauvegardes-locales/jeu-essai/1/b0c0717ac676e8486c5c654a670b69b5729312935abafa449efaa4951bdab8c8.json": {
+        "modifie": "2026-12-29T12:45:06.904Z",
+        "texte": "{\"count\":1,\"joueurs\":[\"e9ea64b0-3b5f-4056-acf8-c620c6c5eb70\",\"36a53592-e9f9-4227-a602-fce75c873ee1\"]}"
+      },
+      "sauvegardes-locales/jeu-essai/1/c41e5240f87a1c0b56a6a29ddf80842e2ad37a01f9662fa3d48647d0914f05b1.json": {
+        "modifie": "2026-12-29T12:45:06.968Z",
+        "texte": "{\"count\":2,\"joueurs\":[\"e9ea64b0-3b5f-4056-acf8-c620c6c5eb70\",\"36a53592-e9f9-4227-a602-fce75c873ee1\"]}"
+      },
+      "sauvegardes-locales/jeu-essai/1/head.json": {
+        "modifie": "2026-12-29T12:45:07.170Z",
+        "texte": "{\n  \"schema\": 1,\n  \"revision\": 5,\n  \"sha256\": \"2b063db434dea902b27e2843172baa68d16187f2579ceb42606b9c79be8eb699\",\n  \"label\": \"Compteur 5\",\n  \"progress\": 0.5,\n  \"dataSchema\": 7,\n  \"gameVersion\": \"1.0.0\",\n  \"size\": 101,\n  \"writtenAt\": \"2026-12-29T12:45:07.167Z\",\n  \"previous\": [\n    \"91911b5a68d25a9d94004ed422c5ac5347dff35ba7adc674276976c4bc9c9097\",\n    \"9511586743fd3caa874d1f0cf7a768fd17ac6b5b1b8404a4e2cc60c71c662e15\",\n    \"c41e5240f87a1c0b56a6a29ddf80842e2ad37a01f9662fa3d48647d0914f05b1\"\n  ]\n}\n"
+      },
+      "sauvegardes-locales/jeu-essai/1/head.json.bak": {
+        "modifie": "2026-12-29T12:45:07.170Z",
+        "texte": "{\n  \"schema\": 1,\n  \"revision\": 4,\n  \"sha256\": \"91911b5a68d25a9d94004ed422c5ac5347dff35ba7adc674276976c4bc9c9097\",\n  \"label\": \"Compteur 4\",\n  \"progress\": 0.4,\n  \"dataSchema\": 7,\n  \"gameVersion\": \"1.0.0\",\n  \"size\": 101,\n  \"writtenAt\": \"2026-12-29T12:45:07.102Z\",\n  \"previous\": [\n    \"9511586743fd3caa874d1f0cf7a768fd17ac6b5b1b8404a4e2cc60c71c662e15\",\n    \"c41e5240f87a1c0b56a6a29ddf80842e2ad37a01f9662fa3d48647d0914f05b1\",\n    \"b0c0717ac676e8486c5c654a670b69b5729312935abafa449efaa4951bdab8c8\"\n  ]\n}\n"
+      },
+      "settings.json": {
+        "modifie": "2026-12-29T12:45:06.866Z",
+        "texte": "{\n  \"schema\": 1,\n  \"reducedMotion\": null,\n  \"uiScale\": 1,\n  \"networkAccepted\": true,\n  \"setupDone\": true,\n  \"fullscreen\": false,\n  \"seenGameVersions\": {}\n}\n"
+      }
+    }
+  },
+  "Sacha": {
+    "machineId": "36a53592-e9f9-4227-a602-fce75c873ee1",
+    "fichiers": {
+      "format.json": {
+        "modifie": "2026-12-29T12:45:06.871Z",
+        "texte": "{\n  \"schema\": 1,\n  \"format\": 1\n}\n"
+      },
+      "historique-local/jeu-essai/20261229T124507Z-soiree-1.json": {
+        "modifie": "2026-12-29T12:45:07.232Z",
+        "texte": "{\n  \"schema\": 1,\n  \"matchId\": \"soiree-1\",\n  \"gameId\": \"jeu-essai\",\n  \"gameVersion\": \"1.0.0\",\n  \"play\": \"session\",\n  \"role\": \"guest\",\n  \"endedAt\": \"2026-12-29T12:45:07.235Z\",\n  \"durationMs\": 3600000,\n  \"reason\": \"stopped\",\n  \"outcome\": null,\n  \"progress\": 0.5,\n  \"stats\": []\n}\n"
+      },
+      "machine.json": {
+        "modifie": "2026-12-29T12:45:06.873Z",
+        "texte": "{\n  \"schema\": 1,\n  \"machineId\": \"36a53592-e9f9-4227-a602-fce75c873ee1\"\n}\n"
+      },
+      "profile.json": {
+        "modifie": "2026-12-29T12:45:06.875Z",
+        "texte": "{\n  \"schema\": 1,\n  \"pseudo\": \"Sacha\",\n  \"color\": \"crescent\"\n}\n"
+      },
+      "reseau.json": {
+        "modifie": "2026-12-29T12:45:06.897Z",
+        "texte": "{\n  \"format\": 1,\n  \"pairings\": [\n    {\n      \"duo\": \"6f3bb23089cef395bbe2d57e4e0ddd9b\",\n      \"partner\": \"e9ea64b0-3b5f-4056-acf8-c620c6c5eb70\",\n      \"key\": \"qi598zKwBsnmp2Fd4nq3TrFG31daZU3vP759IdMpgbo\",\n      \"createdAt\": \"2026-12-29T12:45:06.890Z\"\n    }\n  ],\n  \"addresses\": [\n    {\n      \"host\": \"192.168.1.10\",\n      \"port\": 39420,\n      \"partner\": \"e9ea64b0-3b5f-4056-acf8-c620c6c5eb70\",\n      \"lastSuccessAt\": \"2026-12-29T12:45:06.890Z\"\n    }\n  ]\n}"
+      },
+      "settings.json": {
+        "modifie": "2026-12-29T12:45:06.877Z",
+        "texte": "{\n  \"schema\": 1,\n  \"reducedMotion\": null,\n  \"uiScale\": 1,\n  \"networkAccepted\": true,\n  \"setupDone\": true,\n  \"fullscreen\": false,\n  \"seenGameVersions\": {}\n}\n"
+      }
+    }
+  }
+}

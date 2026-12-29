@@ -285,7 +285,14 @@ export function createTramScreen(options: TramScreenOptions): TramScreen {
       }
       if (event.type === 'tram_gift') {
         const gift = content.time.trams[world?.common.place ?? '']?.lines[event.line]?.gift;
-        return !mine || gift === undefined ? null : { text: bound(gift.said), key: 'tram-gift' };
+        if (!mine || gift === undefined) return null;
+        const tickets = T.notices.giftTickets[event.tickets - 1] ?? '';
+        const prix = price(event.cents);
+        const cadeau =
+          event.cents === 0
+            ? tickets
+            : fill(tickets === '' ? T.notices.giftCents : T.notices.giftBoth, { tickets, prix });
+        return { text: bound(fill(gift.said, { cadeau })), key: 'tram-gift' };
       }
       if (event.type === 'rendezvous_opened')
         return { text: bound(T.notices.meeting), key: 'rendez-vous' };

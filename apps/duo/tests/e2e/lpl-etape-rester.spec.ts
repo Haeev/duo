@@ -62,6 +62,11 @@ test('jour 15 fini: écran d’étape chez les deux, « Rester » des deux côt�
   const camille = await launchDuo({ dataDir: camilleDir, port: 41430, peerPort: 41435, gameQuery });
   const sacha = await launchDuo({ dataDir: sachaDir, port: 41435, peerPort: 41430, gameQuery });
   try {
+    // Une sauvegarde sans partenaire connu: les deux joueurs comparent d'abord leur code.
+    for (const { platform } of [camille, sacha]) {
+      await expect(platform.getByTestId('rattachement-code')).toBeVisible({ timeout: 15_000 });
+      await platform.getByTestId('rattachement-meme').click();
+    }
     await expect(camille.platform.getByTestId('presence-barre')).toContainText('Sacha est là', {
       timeout: 15_000,
     });

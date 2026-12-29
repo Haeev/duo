@@ -404,6 +404,23 @@ describe('contrôle des dialogues au chargement', () => {
     expect(found[0]).toMatch(/margot-legumes \(fin-injouable\).*legumes/);
   });
 
+  it('`readHint` ne vaut que sur une étape qu’une conversation franchit, et seulement à faux (BO04)', () => {
+    const hinted =
+      (id: string, value: unknown): (() => unknown) =>
+      () =>
+        contentWith((files: Record<string, Json>) => {
+          const quest = files['lieux/aubrune/quetes/faire-connaissance.json'] as unknown as {
+            chapters: { steps: Json[] }[];
+          };
+          const step = quest.chapters.flatMap((c) => c.steps).find((s) => s.id === id);
+          if (step === undefined) throw new Error(id);
+          step.readHint = value;
+        });
+    expect(hinted('jeanne', false)).not.toThrow();
+    expect(hinted('bruit-demain', false)).toThrow(/bruit-demain.*`readHint` sans conversation/);
+    expect(hinted('honorine', true)).toThrow(/readHint/);
+  });
+
   it('refuse un habitant ou un point inconnu visé par une ligne d’objectif (BI04)', () => {
     const aimed =
       (target: Json): (() => unknown) =>

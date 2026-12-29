@@ -425,6 +425,7 @@
           "id": "honorine",
           "objective": "Honorine a une histoire pour vous, Grand-Route. Une moitié pour toi, l'autre pour ta moitié: allez-y chacun.",
           "doneText": "Honorine a donné une moitié d'histoire à chacun.",
+          "readHint": false,
           "target": {
             "villager": "honorine"
           },
@@ -1232,7 +1233,7 @@
               "target": null
             }
           ],
-          "doneText": "Honorine l'a lu : Firmin a recraché son képi, le pauvre.",
+          "doneText": "Honorine l'a lu : Firmin a recraché son képi.",
           "target": {
             "villager": "honorine"
           },
