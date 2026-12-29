@@ -56,6 +56,7 @@ test.beforeAll(() => {
 
 interface ServiceProbe {
   readonly phase: string;
+  readonly patience: number;
   readonly posts: readonly (string | null)[];
   readonly tables: readonly { readonly state: string }[];
   readonly clients: readonly { readonly table: number | null; readonly state: string }[];
@@ -429,9 +430,10 @@ async function askForHelp(guest: Side): Promise<void> {
 }
 
 /**
- * Un service à une étoile, joué en entier aux touches, jusqu'à la carte de fin. Avec l'aide partagée
- * (les clients patientent moitié plus): ici une image dure cent vingt millisecondes et une touche de
- * l'invité met une seconde à agir, donc une assiette partie à temps arrivait devant une chaise vide.
+ * Un service à une étoile, joué en entier aux touches, jusqu'à la carte de fin. Le déroulé gardé se
+ * joue avec l'aide partagée (les clients patientent moitié plus): en rendu logiciel, huit images par
+ * seconde et une seconde entre une touche de l'invité et l'hôte, une assiette partie à temps arrivait
+ * devant une chaise vide. La mesure (`swift`) se joue sans aide.
  */
 async function playOneStar(
   duo: Duo,
@@ -449,7 +451,7 @@ async function playOneStar(
     server: { middlewareMode: true, hmr: false, watch: null },
   });
   try {
-    await askForHelp(guest);
+    if (swift === undefined) await askForHelp(guest);
     await host.press('Space');
     await expect
       .poll(() => text(guest, 'bandeau'), { timeout: 20_000 })
@@ -460,7 +462,11 @@ async function playOneStar(
     await expect.poll(() => text(guest, 'bandeau')).toContain('Service à 1 étoile');
     await guest.press('Space');
     await duo.until(guest, 'service ouvert', (w) => serviceOf(w)?.phase === 'open');
-    await expect.poll(() => text(host, 'bandeau')).toContain('Aide partagée: 50 %');
+    await duo.until(
+      host,
+      swift === undefined ? 'aide partagée au plus haut' : 'sans aide partagée',
+      (w) => serviceOf(w)?.patience === (swift === undefined ? 1.5 : 1),
+    );
     // Par Vite: le pilote lit la simulation, dont les réglages en JSON, que Playwright ne charge pas.
     const pilot = (await vite.ssrLoadModule('/tests/aides-e2e/pilote-service.ts')) as typeof Pilot;
     const done = await pilot.playServiceByKeys(
@@ -521,7 +527,9 @@ test('le déroulé complet d’un service aux touches: tabliers, postes échang�
     const { refusals: all, presses, closed } = heard(traffic);
     const refusals = all.filter((r) => r.tick < (closed[0] ?? Infinity));
     expect(presses.length, 'le trafic de l’invité est écouté').toBeGreaterThan(5);
-    journal.log(`refus reçus par l'invité: ${JSON.stringify(all)}`);
+    journal.log(
+      `refus reçus par l'invité: ${JSON.stringify(refusals)}; après la fermeture, comptés à part: ${JSON.stringify(all.slice(refusals.length))}`,
+    );
     expect(refusals.length).toBeLessThanOrEqual(second.lost.length);
     await shot(host, 'etoiles-service-entier');
     expect(duo.errors).toEqual([]);
