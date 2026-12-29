@@ -291,6 +291,8 @@ export function createSkittlesOverlay(options: SkittlesOverlayOptions): Skittles
     const k = (labels: string[], text: string): string =>
       `<span>${labels.map((l) => `<kbd>${l}</kbd>`).join('')} ${text}</span>`;
     if (cardOpen) html = '';
+    // En attendant l'écran de l'autre, rien ne se joue: on ne peut que patienter ou partir.
+    else if (role !== null && table.waiting() !== null) html = k([L('back')], T.keys.quit);
     else if (role === 'thrower' || role === 'solo') {
       html =
         k([L('left'), L('right')], T.keys.aim) +
@@ -400,7 +402,11 @@ export function createSkittlesOverlay(options: SkittlesOverlayOptions): Skittles
   ): void {
     const game = table.game;
     const thrower = table.thrower();
-    const show = game !== null && thrower !== null && (role === 'thrower' || role === 'solo');
+    const show =
+      game !== null &&
+      thrower !== null &&
+      (role === 'thrower' || role === 'solo') &&
+      table.waiting() === null;
     gauge.hidden = !show;
     if (!show) return;
     const body = w.players[thrower].body;

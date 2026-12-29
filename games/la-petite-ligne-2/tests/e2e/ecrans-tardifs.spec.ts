@@ -139,7 +139,19 @@ test('quilles: la première boule attend l’écran de l’invité, et cela se l
     await guest.press('Space');
     await expect(score(host)).toContainText('Boule 1 / 6', { timeout: 30_000 });
     await expect(says).toHaveText('Ça arrive chez Noa…', { timeout: 10_000 });
+    // Lisible aussi en petite fenêtre: rien ne passe devant.
+    const [sign, keys] = [
+      await says.boundingBox(),
+      await host.game().locator('.lpl-quilles-touches').boundingBox(),
+    ];
+    if (sign === null || keys === null) throw new Error('signe ou touches absents');
+    expect(sign.y + sign.height, 'signe au-dessus des touches').toBeLessThanOrEqual(keys.y);
+    await expect(host.game().locator('.lpl-quilles-jauge')).toBeHidden();
     await shot(host, '1-attend-l-autre');
+    await host.page.setViewportSize({ width: 1536, height: 864 });
+    await host.page.waitForTimeout(2500);
+    await shot(host, '1-attend-l-autre-1536');
+    await host.page.setViewportSize({ width: 640, height: 360 });
     // L'hôte dose et lâche: rien ne part.
     await host.press('Space', 1100);
     await host.page.waitForTimeout(1500);
