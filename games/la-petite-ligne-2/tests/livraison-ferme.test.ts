@@ -101,6 +101,7 @@ describe('le guichet ferme pendant la livraison', () => {
       expect(shown('.lpl-order-due')).toBe('Livraison finie pour aujourd’hui');
       expect(shown('.lpl-order-row__asked')).toMatch(/1 sur 4/);
       expect(page.body.querySelector('.lpl-order-row__state--go')).toBeNull();
+      expect(shown('.lpl-order-keys')).not.toMatch(/livrer/i);
       expect(shown('.lpl-order-flash')).toMatch(/Le reste attendra/);
       // Une touche, et le refus de l'hôte en retard, n'effacent pas l'explication (BK04).
       for (const key of ['KeyT', 'Space', 'ArrowDown']) screen.key(key, 1100);

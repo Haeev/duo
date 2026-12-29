@@ -255,10 +255,15 @@ export function createOrderScreen(
       flash === null || flash.until < now
         ? null
         : el('p', { class: 'lpl-order-flash', role: 'alert', text: flash.text }),
+      // Guichet fermé: plus rien à livrer, il reste les lettres à relire.
       el('footer', { class: 'lpl-order-keys' }, [
-        el('span', {}, [chipOf('up'), chipOf('down'), T.keys.pick]),
-        el('span', {}, [chipOf('act'), T.keys.act]),
-        el('span', {}, [chip('KeyT'), T.keys.all]),
+        m.entries.length < 2 && m.closed
+          ? null
+          : el('span', {}, [chipOf('up'), chipOf('down'), T.keys.pick]),
+        m.closed && m.entries.length === 0
+          ? null
+          : el('span', {}, [chipOf('act'), m.closed ? T.keys.read : T.keys.act]),
+        m.closed ? null : el('span', {}, [chip('KeyT'), T.keys.all]),
         el('span', {}, [chipOf('back'), T.keys.close]),
       ]),
     ]);

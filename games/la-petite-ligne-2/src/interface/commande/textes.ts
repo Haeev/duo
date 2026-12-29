@@ -39,6 +39,7 @@ export const ORDER_TEXTS = {
   keys: {
     pick: 'Choisir',
     act: 'Livrer, prendre, lire',
+    read: 'Lire',
     all: 'Tout livrer',
     close: 'Fermer',
     back: 'Reposer la lettre',
