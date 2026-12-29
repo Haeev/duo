@@ -366,7 +366,7 @@
         {
           "id": "brioche",
           "objective": "Va dire à Berthe où dort son fantôme, maintenant. Elle a quelque chose pour toi.",
-          "doneText": "Berthe sait où dort son fantôme.",
+          "doneText": "Berthe sait qui pétrissait chez elle.",
           "target": {
             "villager": "berthe"
           },

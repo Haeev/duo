@@ -272,6 +272,7 @@ describe('habitants', () => {
             {
               id: 'voir',
               objective: 'Va voir le facteur.',
+              doneText: 'Le facteur est vu.',
               target: { villager: 'facteur' },
               // Fin atteignable (le validateur de quêtes refuse un fait que rien n'écrit).
               done: [{ type: 'item_in_bag', item: 'pierre', count: 1 }],
