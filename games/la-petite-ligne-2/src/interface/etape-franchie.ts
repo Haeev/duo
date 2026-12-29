@@ -154,14 +154,17 @@ export function stepsLine(lines: readonly StepLine[], notebookKey: string): Step
       .join(', ') + (quests.length > named ? T.others : '');
   const words = { n: lines.length, touche: notebookKey };
   const facts = lines.flatMap((l) => l.fact ?? []);
-  // Le renvoi au carnet dit toujours quoi relire: les phrases elles-mêmes si toutes ont leur récit,
-  // sinon les suites.
+  // Le renvoi au carnet dit toujours quoi relire: rien de plus si toutes les étapes de la ligne ont
+  // leur récit, sinon les suites qui en ont un.
   const everyTold = lines.every((l) => l.stories.length > 0);
   const reread = (named: number): string =>
-    !told ? '' : fill(T.rereadIn, { ...words, suites: titles(named) });
+    !told
+      ? ''
+      : everyTold
+        ? fill(T.reread, words)
+        : fill(T.rereadIn, { ...words, suites: titles(named) });
   const all = facts.join(' ');
-  const allTold = everyTold ? all + fill(T.reread, words) : all + reread(1);
-  const joined = told ? allTold : fill(T.severalFacts, { faits: all });
+  const joined = told ? all + reread(1) : fill(T.severalFacts, { faits: all });
   if (new Set(facts).size === lines.length && fits(joined)) return done(joined);
   // Sinon la dernière étape qui a son texte, et combien d'autres.
   const last = lines.findLast((l) => l.written)?.fact;
