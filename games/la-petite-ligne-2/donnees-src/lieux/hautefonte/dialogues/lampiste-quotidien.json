@@ -1,0 +1,114 @@
+{
+  "schema": 1,
+  "id": "lampiste-quotidien",
+  "villager": "lampiste",
+  "priority": 0,
+  "when": [],
+  "once": null,
+  "start": "tour",
+  "nodes": {
+    "tour": {
+      "kind": "branch",
+      "cases": [
+        {
+          "when": [
+            {
+              "type": "not",
+              "condition": {
+                "type": "need_at_least",
+                "need": "hygiene",
+                "value": 21
+              }
+            }
+          ],
+          "next": "sale"
+        },
+        {
+          "when": [
+            {
+              "type": "remembered",
+              "key": "hautefonte.tour.lampiste",
+              "equals": 1
+            }
+          ],
+          "next": "b1"
+        },
+        {
+          "when": [
+            {
+              "type": "remembered",
+              "key": "hautefonte.tour.lampiste",
+              "equals": 2
+            }
+          ],
+          "next": "b2"
+        }
+      ],
+      "otherwise": "b0"
+    },
+    "sale": {
+      "kind": "line",
+      "speaker": "lampiste",
+      "text": "Tu sens la suie. Et je m'y connais. Il y a une borne-fontaine en haut de la rue.",
+      "emote": "surprise",
+      "next": null
+    },
+    "b0": {
+      "kind": "line",
+      "speaker": "lampiste",
+      "text": "La rue s'appelle Lampisterie parce qu'on y faisait toutes les lampes de la Compagnie. Il en reste une. Moi, je veux dire.",
+      "emote": null,
+      "next": "t0"
+    },
+    "t0": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "remember",
+          "key": "hautefonte.tour.lampiste",
+          "value": 1,
+          "by": "duo"
+        }
+      ],
+      "next": null
+    },
+    "b1": {
+      "kind": "line",
+      "speaker": "lampiste",
+      "text": "Une lampe, ça ne chasse pas la nuit. Ça lui demande poliment de reculer.",
+      "emote": null,
+      "next": "t1"
+    },
+    "t1": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "remember",
+          "key": "hautefonte.tour.lampiste",
+          "value": 2,
+          "by": "duo"
+        }
+      ],
+      "next": null
+    },
+    "b2": {
+      "kind": "line",
+      "speaker": "lampiste",
+      "text": "Le soir, je compte les fenêtres allumées. Quand il y en a une de plus, je me dis que quelqu'un est arrivé.",
+      "emote": "joy",
+      "next": "t2"
+    },
+    "t2": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "remember",
+          "key": "hautefonte.tour.lampiste",
+          "value": 0,
+          "by": "duo"
+        }
+      ],
+      "next": null
+    }
+  }
+}

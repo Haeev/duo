@@ -1,0 +1,87 @@
+{
+  "schema": 1,
+  "id": "porteur-de-nuit",
+  "name": "Bastien Sangle",
+  "temper": "cheerful",
+  "look": {
+    "shape": "adult-m-round",
+    "skin": 3,
+    "pieces": [
+      {
+        "slot": "body",
+        "id": "body-base",
+        "colors": []
+      },
+      {
+        "slot": "head",
+        "id": "head-square",
+        "colors": [2, 0]
+      },
+      {
+        "slot": "hat",
+        "id": "hat-cap",
+        "colors": [20]
+      },
+      {
+        "slot": "top",
+        "id": "top-sweater",
+        "colors": [13]
+      },
+      {
+        "slot": "bottom",
+        "id": "bottom-trousers",
+        "colors": [20]
+      },
+      {
+        "slot": "shoes",
+        "id": "shoes-boots",
+        "colors": [0, 1]
+      }
+    ]
+  },
+  "stands": "poste-porteur",
+  "voice": "low",
+  "pocketsFull": "Chargé comme un quai, tu es. Pose, je te garde ça au chaud.",
+  "life": {
+    "home": "gare-aile-est",
+    "schedule": [
+      {
+        "from": 1190,
+        "to": 1410,
+        "at": {
+          "object": "ville-feu-parvis",
+          "side": "front"
+        },
+        "activity": "se-chauffer",
+        "gesture": null
+      },
+      {
+        "from": 1410,
+        "to": 1190,
+        "at": {
+          "indoors": "gare-aile-est"
+        },
+        "activity": "rentrer",
+        "gesture": null
+      }
+    ],
+    "greeting": "joy",
+    "reactions": [
+      {
+        "act": "runs",
+        "emote": "surprise"
+      },
+      {
+        "act": "dirty",
+        "emote": "smell"
+      }
+    ],
+    "gifts": {
+      "loved": [],
+      "liked": ["pain", "sandwich"],
+      "disliked": []
+    },
+    "arrives": null,
+    "leaves": null
+  }
+}

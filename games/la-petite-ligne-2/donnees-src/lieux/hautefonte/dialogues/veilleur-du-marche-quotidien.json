@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "id": "veilleur-du-marche-quotidien",
+  "villager": "veilleur-du-marche",
+  "priority": 0,
+  "when": [],
+  "once": null,
+  "start": "tour",
+  "nodes": {
+    "tour": {
+      "kind": "branch",
+      "cases": [
+        {
+          "when": [
+            {
+              "type": "not",
+              "condition": {
+                "type": "need_at_least",
+                "need": "hygiene",
+                "value": 21
+              }
+            }
+          ],
+          "next": "sale"
+        },
+        {
+          "when": [
+            {
+              "type": "remembered",
+              "key": "hautefonte.tour.veilleur-du-marche",
+              "equals": 1
+            }
+          ],
+          "next": "b1"
+        }
+      ],
+      "otherwise": "b0"
+    },
+    "sale": {
+      "kind": "line",
+      "speaker": "veilleur-du-marche",
+      "text": "Les rats du marché sont plus propres. L'abreuvoir est par là-haut.",
+      "emote": "surprise",
+      "next": null
+    },
+    "b0": {
+      "kind": "line",
+      "speaker": "veilleur-du-marche",
+      "text": "Je garde des bâches. Sous les bâches, des choux. Personne n'a jamais volé un chou. C'est grâce à moi.",
+      "emote": null,
+      "next": "t0"
+    },
+    "t0": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "remember",
+          "key": "hautefonte.tour.veilleur-du-marche",
+          "value": 1,
+          "by": "duo"
+        }
+      ],
+      "next": null
+    },
+    "b1": {
+      "kind": "line",
+      "speaker": "veilleur-du-marche",
+      "text": "Vers trois heures, la ville se tait. On entend l'horloge penser.",
+      "emote": null,
+      "next": "t1"
+    },
+    "t1": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "remember",
+          "key": "hautefonte.tour.veilleur-du-marche",
+          "value": 0,
+          "by": "duo"
+        }
+      ],
+      "next": null
+    }
+  }
+}

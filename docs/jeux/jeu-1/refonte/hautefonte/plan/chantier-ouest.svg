@@ -1,0 +1,635 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 1400" font-family="sans-serif" fill="#231A17"><rect width="1240" height="1400" fill="#F6F0E2"/>
+<text x="20" y="34" font-size="21" font-weight="bold">Chantier de l'ouest: la rue neuve et son égout (proposition, rien de posé; nord en haut)</text>
+<rect x="20.0" y="60.0" width="480.0" height="660.0" fill="#DCC796" />
+<rect x="20.0" y="60.0" width="360.0" height="270.0" fill="#BDB4A4" />
+<rect x="20.0" y="540.0" width="135.0" height="180.0" fill="#C9A97A" />
+<rect x="20.0" y="330.0" width="480.0" height="210.0" fill="#E4DAC2" />
+<rect x="20.0" y="375.0" width="480.0" height="120.0" fill="#BFB6A6" />
+<rect x="380.0" y="60.0" width="120.0" height="270.0" fill="#B98C6A" stroke="#231A17"/>
+<rect x="350.0" y="540.0" width="150.0" height="180.0" fill="#B98C6A" stroke="#231A17"/>
+<rect x="320.0" y="540.0" width="30.0" height="180.0" fill="#D9B06A" stroke="#8A6A3A" stroke-dasharray="2 5"/>
+<rect x="164.0" y="540.0" width="27.0" height="180.0" fill="#A88A5C" />
+<rect x="200.0" y="360.0" width="60.0" height="360.0" fill="#5B4636" stroke="#231A17" stroke-width="2"/>
+<rect x="200.0" y="382.5" width="60.0" height="3.8" fill="#D9B06A" />
+<rect x="200.0" y="420.0" width="60.0" height="3.8" fill="#D9B06A" />
+<rect x="200.0" y="457.5" width="60.0" height="3.8" fill="#D9B06A" />
+<rect x="200.0" y="495.0" width="60.0" height="3.8" fill="#D9B06A" />
+<rect x="200.0" y="532.5" width="60.0" height="3.8" fill="#D9B06A" />
+<rect x="200.0" y="570.0" width="60.0" height="3.8" fill="#D9B06A" />
+<rect x="200.0" y="607.5" width="60.0" height="3.8" fill="#D9B06A" />
+<rect x="200.0" y="645.0" width="60.0" height="3.8" fill="#D9B06A" />
+<rect x="200.0" y="682.5" width="60.0" height="3.8" fill="#D9B06A" />
+<rect x="191.0" y="405.0" width="78.0" height="60.0" fill="#D9B06A" stroke="#231A17"/>
+<clipPath id="k0"><rect x="20" y="60" width="480" height="660"/></clipPath>
+<polyline clip-path="url(#k0)" points="20.0,445.5 260.0,445.5 284.0,490.5 284.0,1774.5 260.0,1819.5 20.0,1819.5" fill="none" stroke="#7A6038" stroke-width="2.5" stroke-dasharray="9 4"/>
+<clipPath id="k0"><rect x="20" y="60" width="480" height="660"/></clipPath>
+<polyline clip-path="url(#k0)" points="20.0,424.5 260.0,424.5 305.0,469.5 305.0,1795.5 260.0,1840.5 20.0,1840.5" fill="none" stroke="#7A6038" stroke-width="2.5" stroke-dasharray="9 4"/>
+<rect x="340.2" y="330.0" width="4.5" height="210.0" fill="#7A4B22" />
+<circle cx="297.5" cy="457.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="297.5" cy="592.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="312.5" cy="202.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="207.5" cy="307.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="312.5" cy="337.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="207.5" cy="442.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="312.5" cy="472.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="312.5" cy="607.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="222.5" cy="322.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="297.5" cy="382.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="297.5" cy="517.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="312.5" cy="262.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="207.5" cy="367.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="312.5" cy="397.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="207.5" cy="502.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="312.5" cy="532.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="252.5" cy="397.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="252.5" cy="532.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="297.5" cy="307.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="297.5" cy="442.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="297.5" cy="577.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="312.5" cy="187.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="207.5" cy="292.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="312.5" cy="322.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="312.5" cy="457.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="252.5" cy="322.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="252.5" cy="457.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="342.5" cy="592.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="297.5" cy="232.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="297.5" cy="367.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="297.5" cy="502.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="237.5" cy="502.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="312.5" cy="247.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="252.5" cy="247.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="252.5" cy="382.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="252.5" cy="517.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="342.5" cy="517.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="342.5" cy="652.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="297.5" cy="292.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="297.5" cy="427.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="237.5" cy="292.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="237.5" cy="427.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="252.5" cy="307.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="342.5" cy="307.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="252.5" cy="442.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="342.5" cy="442.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="342.5" cy="577.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="297.5" cy="217.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="297.5" cy="352.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="327.5" cy="637.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="282.5" cy="412.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="237.5" cy="352.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="282.5" cy="547.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="237.5" cy="487.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="342.5" cy="232.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="252.5" cy="367.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="342.5" cy="367.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="342.5" cy="502.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="342.5" cy="637.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="327.5" cy="427.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="327.5" cy="562.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="282.5" cy="337.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="237.5" cy="277.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="282.5" cy="472.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="237.5" cy="412.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="237.5" cy="547.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="252.5" cy="292.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="342.5" cy="292.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="342.5" cy="427.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="342.5" cy="562.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="327.5" cy="352.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="327.5" cy="487.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="327.5" cy="622.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="282.5" cy="262.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="282.5" cy="397.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="237.5" cy="337.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="282.5" cy="532.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="237.5" cy="472.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="222.5" cy="532.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="342.5" cy="217.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="342.5" cy="352.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="267.5" cy="457.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="327.5" cy="277.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="327.5" cy="412.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="327.5" cy="547.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="282.5" cy="322.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="237.5" cy="262.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="282.5" cy="457.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="222.5" cy="457.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="342.5" cy="277.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="267.5" cy="247.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="267.5" cy="382.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="267.5" cy="517.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="327.5" cy="202.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="327.5" cy="337.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="327.5" cy="472.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="327.5" cy="607.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="282.5" cy="247.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="282.5" cy="382.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="222.5" cy="382.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="222.5" cy="517.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="267.5" cy="307.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="267.5" cy="442.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="267.5" cy="577.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="327.5" cy="262.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="327.5" cy="397.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="207.5" cy="427.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="312.5" cy="592.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="222.5" cy="307.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="222.5" cy="442.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="267.5" cy="232.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="267.5" cy="367.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="267.5" cy="502.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="327.5" cy="187.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="327.5" cy="322.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="207.5" cy="352.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="312.5" cy="382.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="207.5" cy="487.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="312.5" cy="517.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="222.5" cy="367.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="222.5" cy="502.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="267.5" cy="292.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="267.5" cy="427.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="297.5" cy="562.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="312.5" cy="307.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="207.5" cy="412.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="312.5" cy="442.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="312.5" cy="577.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="222.5" cy="292.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="297.5" cy="487.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="312.5" cy="232.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="207.5" cy="337.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="312.5" cy="367.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="207.5" cy="472.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="312.5" cy="502.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="252.5" cy="502.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="297.5" cy="277.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="297.5" cy="412.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="297.5" cy="547.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="312.5" cy="292.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="207.5" cy="397.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="312.5" cy="427.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="252.5" cy="427.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="252.5" cy="562.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="297.5" cy="202.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="297.5" cy="337.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="297.5" cy="472.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="297.5" cy="607.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="312.5" cy="217.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="312.5" cy="352.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="252.5" cy="352.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="252.5" cy="487.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="342.5" cy="487.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="342.5" cy="622.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="297.5" cy="262.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="297.5" cy="397.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="297.5" cy="532.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="237.5" cy="397.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="282.5" cy="592.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="237.5" cy="532.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="252.5" cy="277.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="252.5" cy="412.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="342.5" cy="412.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="252.5" cy="547.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="342.5" cy="547.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="297.5" cy="322.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="237.5" cy="322.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="282.5" cy="517.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="237.5" cy="457.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="342.5" cy="202.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="252.5" cy="337.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="342.5" cy="337.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="252.5" cy="472.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="342.5" cy="472.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="342.5" cy="607.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="297.5" cy="247.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="327.5" cy="532.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="282.5" cy="307.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="282.5" cy="442.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="237.5" cy="382.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="282.5" cy="577.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="237.5" cy="517.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="252.5" cy="262.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="342.5" cy="262.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="342.5" cy="397.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="342.5" cy="532.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="327.5" cy="457.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="327.5" cy="592.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="282.5" cy="232.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="282.5" cy="367.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="237.5" cy="307.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="282.5" cy="502.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="237.5" cy="442.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="342.5" cy="187.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="342.5" cy="322.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="342.5" cy="457.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="267.5" cy="562.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="327.5" cy="247.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="327.5" cy="382.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="327.5" cy="517.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="282.5" cy="292.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="282.5" cy="427.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="237.5" cy="367.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="282.5" cy="562.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="222.5" cy="427.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="342.5" cy="247.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="342.5" cy="382.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="267.5" cy="352.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="267.5" cy="487.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="327.5" cy="172.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="327.5" cy="307.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="327.5" cy="442.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="327.5" cy="577.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="282.5" cy="217.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="282.5" cy="352.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="282.5" cy="487.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="222.5" cy="352.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="222.5" cy="487.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="267.5" cy="277.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="267.5" cy="412.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="267.5" cy="547.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="327.5" cy="232.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="327.5" cy="367.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="327.5" cy="502.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="282.5" cy="277.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="312.5" cy="562.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="222.5" cy="277.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="222.5" cy="412.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="267.5" cy="337.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="267.5" cy="472.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="327.5" cy="292.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="207.5" cy="322.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="207.5" cy="457.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="312.5" cy="487.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="312.5" cy="622.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="222.5" cy="337.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="222.5" cy="472.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="267.5" cy="262.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="267.5" cy="397.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="267.5" cy="532.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="327.5" cy="217.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="312.5" cy="277.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="207.5" cy="382.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="312.5" cy="412.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="207.5" cy="517.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="312.5" cy="547.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="222.5" cy="397.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="267.5" cy="322.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="282.5" cy="367.5" r="9" fill="#E0A53A" stroke="#231A17"/><text x="282.5" y="371.5" font-size="11" text-anchor="middle">1</text>
+<circle cx="305.0" cy="351.0" r="9" fill="#E0A53A" stroke="#231A17"/><text x="305.0" y="355.0" font-size="11" text-anchor="middle">2</text>
+<circle cx="269.0" cy="504.0" r="9" fill="#E0A53A" stroke="#231A17"/><text x="269.0" y="508.0" font-size="11" text-anchor="middle">3</text>
+<circle cx="269.0" cy="525.0" r="9" fill="#E0A53A" stroke="#231A17"/><text x="269.0" y="529.0" font-size="11" text-anchor="middle">4</text>
+<circle cx="230.0" cy="555.0" r="9" fill="#E58E73" stroke="#231A17"/><text x="230.0" y="559.0" font-size="11" text-anchor="middle">5</text>
+<circle cx="270.5" cy="576.0" r="9" fill="#E0A53A" stroke="#231A17"/><text x="270.5" y="580.0" font-size="11" text-anchor="middle">6</text>
+<circle cx="255.5" cy="615.0" r="9" fill="#E0A53A" stroke="#231A17"/><text x="255.5" y="619.0" font-size="11" text-anchor="middle">7</text>
+<circle cx="317.0" cy="577.5" r="9" fill="#E0A53A" stroke="#231A17"/><text x="317.0" y="581.5" font-size="11" text-anchor="middle">8</text>
+<circle cx="317.0" cy="622.5" r="9" fill="#E0A53A" stroke="#231A17"/><text x="317.0" y="626.5" font-size="11" text-anchor="middle">9</text>
+<circle cx="294.5" cy="652.5" r="9" fill="#E0A53A" stroke="#231A17"/><text x="294.5" y="656.5" font-size="11" text-anchor="middle">10</text>
+<circle cx="263.0" cy="396.0" r="9" fill="#E58E73" stroke="#231A17"/><text x="263.0" y="400.0" font-size="11" text-anchor="middle">11</text>
+<circle cx="179.0" cy="507.0" r="9" fill="#E0A53A" stroke="#231A17"/><text x="179.0" y="511.0" font-size="11" text-anchor="middle">12</text>
+<circle cx="191.0" cy="478.5" r="9" fill="#E0A53A" stroke="#231A17"/><text x="191.0" y="482.5" font-size="11" text-anchor="middle">13</text>
+<circle cx="290.0" cy="217.5" r="9" fill="#E0A53A" stroke="#231A17"/><text x="290.0" y="221.5" font-size="11" text-anchor="middle">24</text>
+<text x="26.0" y="420.0" font-size="13">rue de la Compagnie,</text>
+<text x="26.0" y="465.0" font-size="13">vers la ville basse</text>
+<text x="26.0" y="210.0" font-size="13">emprise des voies</text>
+<text x="384.5" y="210.0" font-size="13">siège</text>
+<text x="384.5" y="630.0" font-size="13">îlot des</text>
+<text x="384.5" y="651.0" font-size="13">Aiguilleurs</text>
+<text x="26.0" y="630.0" font-size="13">terrain de Belair:</text>
+<text x="26.0" y="651.0" font-size="13">l'immeuble viendra là</text>
+<rect x="20.0" y="760.0" width="480.0" height="600.0" fill="#DCC796" />
+<rect x="20.0" y="760.0" width="135.0" height="195.0" fill="#C9A97A" />
+<rect x="20.0" y="955.0" width="480.0" height="210.0" fill="#E4DAC2" />
+<rect x="20.0" y="1000.0" width="480.0" height="120.0" fill="#BFB6A6" />
+<rect x="350.0" y="760.0" width="150.0" height="195.0" fill="#B98C6A" stroke="#231A17"/>
+<rect x="320.0" y="760.0" width="30.0" height="195.0" fill="#D9B06A" stroke="#8A6A3A" stroke-dasharray="2 5"/>
+<rect x="164.0" y="760.0" width="27.0" height="195.0" fill="#A88A5C" />
+<rect x="200.0" y="760.0" width="60.0" height="375.0" fill="#5B4636" stroke="#231A17" stroke-width="2"/>
+<rect x="200.0" y="775.0" width="60.0" height="3.8" fill="#D9B06A" />
+<rect x="200.0" y="812.5" width="60.0" height="3.8" fill="#D9B06A" />
+<rect x="200.0" y="850.0" width="60.0" height="3.8" fill="#D9B06A" />
+<rect x="200.0" y="887.5" width="60.0" height="3.8" fill="#D9B06A" />
+<rect x="200.0" y="925.0" width="60.0" height="3.8" fill="#D9B06A" />
+<rect x="200.0" y="962.5" width="60.0" height="3.8" fill="#D9B06A" />
+<rect x="200.0" y="1000.0" width="60.0" height="3.8" fill="#D9B06A" />
+<rect x="200.0" y="1037.5" width="60.0" height="3.8" fill="#D9B06A" />
+<rect x="200.0" y="1075.0" width="60.0" height="3.8" fill="#D9B06A" />
+<rect x="200.0" y="1112.5" width="60.0" height="3.8" fill="#D9B06A" />
+<rect x="191.0" y="1030.0" width="78.0" height="60.0" fill="#D9B06A" stroke="#231A17"/>
+<clipPath id="k1"><rect x="20" y="760" width="480" height="600"/></clipPath>
+<polyline clip-path="url(#k1)" points="20.0,-324.5 260.0,-324.5 284.0,-279.5 284.0,1004.5 260.0,1049.5 20.0,1049.5" fill="none" stroke="#7A6038" stroke-width="2.5" stroke-dasharray="9 4"/>
+<clipPath id="k1"><rect x="20" y="760" width="480" height="600"/></clipPath>
+<polyline clip-path="url(#k1)" points="20.0,-345.5 260.0,-345.5 305.0,-300.5 305.0,1025.5 260.0,1070.5 20.0,1070.5" fill="none" stroke="#7A6038" stroke-width="2.5" stroke-dasharray="9 4"/>
+<rect x="340.2" y="955.0" width="4.5" height="210.0" fill="#7A4B22" />
+<circle cx="342.5" cy="857.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="267.5" cy="962.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="267.5" cy="1097.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="327.5" cy="917.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="327.5" cy="1052.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="327.5" cy="1187.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="282.5" cy="962.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="312.5" cy="1247.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="222.5" cy="962.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="222.5" cy="1097.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="267.5" cy="887.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="267.5" cy="1022.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="267.5" cy="1157.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="327.5" cy="842.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="327.5" cy="977.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="207.5" cy="1007.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="207.5" cy="1142.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="312.5" cy="1172.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="222.5" cy="1022.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="222.5" cy="1157.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="267.5" cy="947.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="267.5" cy="1082.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="327.5" cy="902.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="207.5" cy="932.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="312.5" cy="962.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="207.5" cy="1067.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="312.5" cy="1097.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="312.5" cy="1232.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="222.5" cy="947.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="222.5" cy="1082.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="267.5" cy="872.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="267.5" cy="1007.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="297.5" cy="1142.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="312.5" cy="887.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="207.5" cy="992.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="312.5" cy="1022.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="207.5" cy="1127.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="312.5" cy="1157.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="297.5" cy="1067.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="297.5" cy="1202.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="312.5" cy="812.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="207.5" cy="917.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="312.5" cy="947.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="207.5" cy="1052.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="312.5" cy="1082.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="312.5" cy="1217.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="252.5" cy="1082.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="297.5" cy="857.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="297.5" cy="992.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="297.5" cy="1127.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="312.5" cy="872.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="207.5" cy="977.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="312.5" cy="1007.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="252.5" cy="1007.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="252.5" cy="1142.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="342.5" cy="1277.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="297.5" cy="917.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="297.5" cy="1052.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="297.5" cy="1187.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="312.5" cy="932.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="252.5" cy="932.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="252.5" cy="1067.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="342.5" cy="1067.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="342.5" cy="1202.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="297.5" cy="842.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="297.5" cy="977.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="297.5" cy="1112.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="237.5" cy="977.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="282.5" cy="1172.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="237.5" cy="1112.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="252.5" cy="992.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="342.5" cy="992.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="252.5" cy="1127.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="342.5" cy="1127.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="342.5" cy="1262.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="297.5" cy="902.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="237.5" cy="902.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="282.5" cy="1097.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="237.5" cy="1037.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="237.5" cy="1172.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="252.5" cy="917.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="342.5" cy="917.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="252.5" cy="1052.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="342.5" cy="1052.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="342.5" cy="1187.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="297.5" cy="827.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="327.5" cy="1112.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="327.5" cy="1247.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="282.5" cy="887.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="282.5" cy="1022.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="237.5" cy="962.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="282.5" cy="1157.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="237.5" cy="1097.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="342.5" cy="842.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="342.5" cy="977.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="342.5" cy="1112.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="342.5" cy="1247.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="327.5" cy="1037.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="327.5" cy="1172.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="282.5" cy="947.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="237.5" cy="887.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="282.5" cy="1082.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="237.5" cy="1022.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="282.5" cy="1217.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="237.5" cy="1157.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="342.5" cy="902.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="342.5" cy="1037.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="267.5" cy="1142.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="327.5" cy="827.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="327.5" cy="962.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="327.5" cy="1097.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="327.5" cy="1232.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="282.5" cy="872.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="282.5" cy="1007.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="237.5" cy="947.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="282.5" cy="1142.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="222.5" cy="1007.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="222.5" cy="1142.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="342.5" cy="827.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="342.5" cy="962.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="267.5" cy="932.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="267.5" cy="1067.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="267.5" cy="1202.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="327.5" cy="887.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="327.5" cy="1022.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="327.5" cy="1157.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="282.5" cy="932.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="282.5" cy="1067.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="222.5" cy="932.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="222.5" cy="1067.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="267.5" cy="857.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="267.5" cy="992.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="267.5" cy="1127.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="327.5" cy="812.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="327.5" cy="947.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="327.5" cy="1082.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="207.5" cy="1112.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="282.5" cy="857.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="312.5" cy="1142.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="222.5" cy="992.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="222.5" cy="1127.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="267.5" cy="917.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="267.5" cy="1052.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="267.5" cy="1187.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="327.5" cy="872.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="207.5" cy="1037.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="312.5" cy="1067.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="312.5" cy="1202.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="222.5" cy="917.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="222.5" cy="1052.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="267.5" cy="977.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="267.5" cy="1112.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="327.5" cy="797.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="312.5" cy="857.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="207.5" cy="962.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="312.5" cy="992.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="207.5" cy="1097.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="312.5" cy="1127.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="222.5" cy="977.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="267.5" cy="902.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="297.5" cy="1037.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="297.5" cy="1172.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="312.5" cy="917.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="207.5" cy="1022.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="312.5" cy="1052.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="312.5" cy="1187.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="222.5" cy="902.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="252.5" cy="1187.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="297.5" cy="962.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="297.5" cy="1097.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="297.5" cy="1232.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="312.5" cy="842.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="207.5" cy="947.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="312.5" cy="977.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="207.5" cy="1082.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="312.5" cy="1112.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="252.5" cy="977.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="252.5" cy="1112.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="297.5" cy="887.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="297.5" cy="1022.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="297.5" cy="1157.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="312.5" cy="902.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="312.5" cy="1037.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="252.5" cy="902.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="252.5" cy="1037.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="252.5" cy="1172.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="342.5" cy="1172.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="297.5" cy="947.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="297.5" cy="1082.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="297.5" cy="1217.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="237.5" cy="1082.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="312.5" cy="827.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="252.5" cy="962.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="252.5" cy="1097.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="342.5" cy="1097.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="342.5" cy="1232.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="297.5" cy="872.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="297.5" cy="1007.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="237.5" cy="1007.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="282.5" cy="1202.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="237.5" cy="1142.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="252.5" cy="887.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="342.5" cy="887.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="252.5" cy="1022.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="342.5" cy="1022.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="252.5" cy="1157.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="342.5" cy="1157.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="297.5" cy="932.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="327.5" cy="1217.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="282.5" cy="992.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="237.5" cy="932.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="282.5" cy="1127.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="237.5" cy="1067.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="342.5" cy="812.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="252.5" cy="947.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="342.5" cy="947.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="342.5" cy="1082.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="342.5" cy="1217.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="327.5" cy="1007.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="327.5" cy="1142.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="282.5" cy="917.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="282.5" cy="1052.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="237.5" cy="992.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="282.5" cy="1187.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="237.5" cy="1127.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="252.5" cy="872.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="342.5" cy="872.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="342.5" cy="1007.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="342.5" cy="1142.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="327.5" cy="932.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="327.5" cy="1067.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="327.5" cy="1202.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="282.5" cy="842.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="282.5" cy="977.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="237.5" cy="917.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="282.5" cy="1112.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="237.5" cy="1052.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="222.5" cy="1112.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="342.5" cy="932.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="267.5" cy="1037.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="267.5" cy="1172.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="327.5" cy="857.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="327.5" cy="992.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="327.5" cy="1127.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="327.5" cy="1262.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="282.5" cy="902.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="282.5" cy="1037.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="222.5" cy="1037.5" r="1.5" fill="#3E5A6B"/>
+<circle cx="329.0" cy="991.0" r="9" fill="#E0A53A" stroke="#231A17"/><text x="329.0" y="995.0" font-size="11" text-anchor="middle">14</text>
+<circle cx="317.0" cy="857.5" r="9" fill="#E0A53A" stroke="#231A17"/><text x="317.0" y="861.5" font-size="11" text-anchor="middle">15</text>
+<circle cx="317.0" cy="902.5" r="9" fill="#E0A53A" stroke="#231A17"/><text x="317.0" y="906.5" font-size="11" text-anchor="middle">16</text>
+<circle cx="269.0" cy="880.0" r="9" fill="#E0A53A" stroke="#231A17"/><text x="269.0" y="884.0" font-size="11" text-anchor="middle">17</text>
+<circle cx="269.0" cy="928.0" r="9" fill="#E0A53A" stroke="#231A17"/><text x="269.0" y="932.0" font-size="11" text-anchor="middle">18</text>
+<circle cx="230.0" cy="925.0" r="9" fill="#E58E73" stroke="#231A17"/><text x="230.0" y="929.0" font-size="11" text-anchor="middle">19</text>
+<circle cx="269.0" cy="1141.0" r="9" fill="#E0A53A" stroke="#231A17"/><text x="269.0" y="1145.0" font-size="11" text-anchor="middle">20</text>
+<circle cx="294.5" cy="940.0" r="9" fill="#E0A53A" stroke="#231A17"/><text x="294.5" y="944.0" font-size="11" text-anchor="middle">21</text>
+<circle cx="305.0" cy="1150.0" r="9" fill="#E0A53A" stroke="#231A17"/><text x="305.0" y="1154.0" font-size="11" text-anchor="middle">22</text>
+<circle cx="185.0" cy="985.0" r="9" fill="#E0A53A" stroke="#231A17"/><text x="185.0" y="989.0" font-size="11" text-anchor="middle">23</text>
+<text x="26.0" y="1033.0" font-size="13">rue du Terminus,</text>
+<text x="26.0" y="1111.0" font-size="13">vers la ville basse</text>
+<text x="384.5" y="835.0" font-size="13">îlot des</text>
+<text x="384.5" y="856.0" font-size="13">Aiguilleurs</text>
+<text x="26.0" y="835.0" font-size="13">terrain de Belair</text>
+<text x="530" y="84" font-size="16" font-weight="bold">Les objets</text>
+<text x="530" y="105" font-size="13" >1. Déjà là: la rangée de la rue continue au-delà du chantier</text>
+<text x="530" y="126" font-size="13" >2. Les étais de la fouille, déchargés à l'entrée de la piste, sur le trottoir nord</text>
+<text x="530" y="147" font-size="13" >3. L'eau du mortier, au bord de la fouille, au sud du pont</text>
+<text x="530" y="168" font-size="13" >4. La chaux, contre le tonneau: les maçons gâchent ici</text>
+<text x="530" y="189" font-size="13" >5. Trois perches et un treuil au-dessus de la fouille: on remonte la terre au seau</text>
+<text x="530" y="210" font-size="13" >6. La brouette sous le treuil: le seau s'y vide</text>
+<text x="530" y="231" font-size="13" >7. L'échelle par où l'on descend, contre l'étai</text>
+<text x="530" y="252" font-size="13" >8. Garde-corps entre la piste et le passage de planches</text>
+<text x="530" y="273" font-size="13" >9. Garde-corps, suite</text>
+<text x="530" y="294" font-size="13" >10. Un tombereau en charge, sur la piste, tourné vers le sud: il sort par la rue du Terminus</text>
+<text x="530" y="315" font-size="13" >11. La lanterne rouge au coin du pont: la nuit, on voit le trou</text>
+<text x="530" y="336" font-size="13" >12. La cabane du gardien, au coin de la rue de la Compagnie, d'où il voit le pont et la fouille</text>
+<text x="530" y="357" font-size="13" >13. Son feu, la nuit, devant sa porte</text>
+<text x="530" y="378" font-size="13" >14. Déjà là, à reculer de 3 m vers l'est: les tombereaux tournent à sa place d'aujourd'hui (x 1,5)</text>
+<text x="530" y="399" font-size="13" >15. Garde-corps du passage de planches</text>
+<text x="530" y="420" font-size="13" >16. Garde-corps, suite</text>
+<text x="530" y="441" font-size="13" >17. Les cintres de la voûte: ce tronçon, plus avancé, se maçonne</text>
+<text x="530" y="462" font-size="13" >18. La pierre de taille prête à descendre</text>
+<text x="530" y="483" font-size="13" >19. Le second treuil: ici il descend la pierre</text>
+<text x="530" y="504" font-size="13" >20. L'eau du second mortier, au sud du pont</text>
+<text x="530" y="525" font-size="13" >21. Le tombereau vide, qui attend que le pont soit libre</text>
+<text x="530" y="546" font-size="13" >22. Les étais repris au tronçon fini, à remonter au nord</text>
+<text x="530" y="567" font-size="13" >23. Les outils, côté ville basse</text>
+<text x="530" y="588" font-size="13" >24. Au nord de la grille: les traverses de réserve de la voie 9, chez la Compagnie, pas au chantier</text>
+<text x="530" y="628" font-size="16" font-weight="bold">Coupe en travers, à y 338 (ouest à gauche)</text>
+<rect x="662.0" y="758.0" width="72.0" height="100.8" fill="#C9A97A" stroke="#231A17" stroke-width="0.7"/>
+<rect x="734.0" y="844.4" width="96.0" height="14.4" fill="#C9A97A" stroke="#231A17" stroke-width="0.7"/>
+<rect x="830.0" y="758.0" width="144.0" height="100.8" fill="#C9A97A" stroke="#231A17" stroke-width="0.7"/>
+<rect x="676.4" y="731.6" width="43.2" height="26.4" fill="#A88A5C" stroke="#231A17" stroke-width="0.7"/>
+<rect x="748.4" y="798.8" width="67.2" height="45.6" fill="#A65F46" stroke="#231A17" stroke-width="0.7"/>
+<rect x="734.0" y="777.2" width="96.0" height="4.8" fill="#8A6A3A" stroke="#231A17" stroke-width="0.7"/>
+<rect x="926.0" y="755.1" width="48.0" height="2.9" fill="#8A6A3A" stroke="#231A17" stroke-width="0.7"/>
+<rect x="918.8" y="719.6" width="3.6" height="38.4" fill="#7A4B22" stroke="#231A17" stroke-width="0.7"/>
+<rect x="974.0" y="652.4" width="48.0" height="105.6" fill="#B98C6A" stroke="#231A17" stroke-width="0.7"/>
+<rect x="858.8" y="722.0" width="52.8" height="28.8" fill="#5B4636" stroke="#231A17" stroke-width="0.7"/>
+<text x="530" y="883" font-size="13" >déblais 1,8 m | fouille 4 m, profonde de 3,6 m, étais tous les 2,5 m, voûte de brique au fond</text>
+<text x="530" y="902" font-size="13" >| bord 1 m | piste 2,6 m | garde-corps | planches 2 m | vitrines</text>
+<text x="530" y="938" font-size="16" font-weight="bold">Ce que montre la caméra (points bleus)</text>
+<text x="530" y="959" font-size="13" >Au plus près de la palissade, le cadre de 18 m va jusqu'à x -4.</text>
+<text x="530" y="980" font-size="13" >Entre y 342 et y 402, on ne voit jamais rien: inutile de l'habiller.</text>
+<text x="530" y="1001" font-size="13" >Plus grand vide dans ce qui se voit: 6,5 m aujourd'hui, 4,5 m au plan.</text>
+<text x="530" y="1041" font-size="16" font-weight="bold">Qui y travaille, et quand</text>
+<text x="530" y="1062" font-size="13" >7 h à 12 h et 13 h à 18 h, du lundi au samedi: deux hommes au treuil nord, un puisatier</text>
+<text x="530" y="1083" font-size="13" >dans la fouille, deux maçons au treuil sud, un charretier. 12 h à 13 h: assis sur les étais.</text>
+<text x="530" y="1104" font-size="13" >20 h à 5 h: le gardien et son feu. Dimanche: personne, le tombereau dételé.</text>
+<text x="530" y="1125" font-size="13" >Tombereaux: ils entrent par la rue de la Compagnie (pont nord), descendent la piste, sortent</text>
+<text x="530" y="1146" font-size="13" >par la rue du Terminus (pont sud). Un seul sens: ils ne se croisent pas. Tirets bruns: ornières.</text>
+<circle cx="538" cy="1180" r="8" fill="#E0A53A" stroke="#231A17"/><text x="554" y="1184" font-size="13">modèle existant</text>
+<circle cx="538" cy="1202" r="8" fill="#E58E73" stroke="#231A17"/><text x="554" y="1206" font-size="13">modèle à faire</text>
+</svg>

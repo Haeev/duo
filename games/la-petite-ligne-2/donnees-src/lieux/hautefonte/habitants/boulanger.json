@@ -1,0 +1,103 @@
+{
+  "schema": 1,
+  "id": "boulanger",
+  "name": "Eustache Fournier",
+  "temper": "chatty",
+  "look": {
+    "shape": "adult-m-round",
+    "skin": 5,
+    "pieces": [
+      {
+        "slot": "body",
+        "id": "body-base",
+        "colors": []
+      },
+      {
+        "slot": "head",
+        "id": "head-square",
+        "colors": [0, 0]
+      },
+      {
+        "slot": "hair",
+        "id": "hair-short",
+        "colors": [0]
+      },
+      {
+        "slot": "top",
+        "id": "top-tee",
+        "colors": [1]
+      },
+      {
+        "slot": "accessory",
+        "id": "accessory-apron",
+        "colors": [1, 0]
+      },
+      {
+        "slot": "bottom",
+        "id": "bottom-trousers",
+        "colors": [12]
+      },
+      {
+        "slot": "shoes",
+        "id": "shoes-clogs",
+        "colors": [1, 0]
+      }
+    ]
+  },
+  "stands": "poste-boulanger",
+  "voice": "low",
+  "pocketsFull": "Plus un trou de libre ! Mange quelque chose, ça fera de la place.",
+  "life": {
+    "home": "g-aiguilleurs-e-s",
+    "schedule": [
+      {
+        "from": 380,
+        "to": 390,
+        "at": {
+          "object": "ville-boulangerie-terminus",
+          "side": "behind"
+        },
+        "activity": "sortir-la-fournee",
+        "gesture": null
+      },
+      {
+        "from": 390,
+        "to": 1140,
+        "at": {
+          "object": "ville-boulangerie-terminus",
+          "side": "behind"
+        },
+        "activity": "tenir-la-boulangerie",
+        "gesture": null,
+        "shop": "boulangerie-du-terminus"
+      },
+      {
+        "from": 1140,
+        "to": 380,
+        "at": {
+          "indoors": "g-aiguilleurs-e-s"
+        },
+        "activity": "rentrer",
+        "gesture": null
+      }
+    ],
+    "greeting": "joy",
+    "reactions": [
+      {
+        "act": "runs",
+        "emote": "surprise"
+      },
+      {
+        "act": "dirty",
+        "emote": "smell"
+      }
+    ],
+    "gifts": {
+      "loved": ["oeuf-roux"],
+      "liked": ["farine", "pomme"],
+      "disliked": []
+    },
+    "arrives": null,
+    "leaves": null
+  }
+}

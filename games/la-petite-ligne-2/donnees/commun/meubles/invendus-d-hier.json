@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "invendus-d-hier",
+  "name": "Invendus d'hier, servez-vous",
+  "model": "newspaper-table",
+  "pourquoi": "La table du crieur à la sortie de la place: le journal d'hier ne se vend plus, il se donne.",
+  "size": {
+    "w": 2,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "metropole",
+  "bricks": [
+    {
+      "brick": "harvest",
+      "resource": "reste-invendus-d-hier"
+    }
+  ],
+  "placement": {
+    "family": "installation"
+  }
+}

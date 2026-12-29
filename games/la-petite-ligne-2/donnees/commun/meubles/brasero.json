@@ -10,7 +10,17 @@
   "solid": true,
   "placeable": false,
   "series": null,
-  "bricks": [],
+  "bricks": [
+    {
+      "brick": "relieve",
+      "verb": "Se réchauffer",
+      "clip": "reach",
+      "seconds": 4,
+      "need": "sleep",
+      "amount": 6,
+      "cap": 45
+    }
+  ],
   "placement": {
     "family": "fete"
   }
