@@ -245,12 +245,17 @@ export const brickSystem: GameSystem = {
       const aboard = sim.world.common.travel?.boarded[player] === true;
       const seen = aimOf(sim, player);
       // Couché, une seule action: le réveil de son lit, sans se relever ni se tourner.
-      if (seen?.action === 'alarm') {
+      if (seen?.action === 'alarm' && (intent.target ?? seen.id) === seen.id) {
         perform(sim, player, seen.kind, seen.id, seen.action, null);
         return;
       }
       if (!aboard && !canAct(sim, player)) return;
-      const verdict = judgePress(sim, player, { shown: intent.tick ?? sim.world.tick }, seen);
+      const verdict = judgePress(
+        sim,
+        player,
+        { shown: intent.tick ?? sim.world.tick, target: intent.target },
+        seen,
+      );
       if (!verdict.act) {
         if (verdict.refusal !== null) sim.emit({ type: 'refused', player, ...verdict.refusal });
         return;

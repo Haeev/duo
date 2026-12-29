@@ -24,11 +24,12 @@ export function createShownTarget(
     const world = view.world();
     if (world === null) return undefined;
     const shown = view.aim(player)?.id ?? null;
-    if (ground !== null && shown !== ground) {
-      if (isGroundGone({ content: view.content, world }, ground)) {
+    // Pendant qu'on le ramasse, l'étiquette n'a pas encore changé, même si l'objet est déjà parti.
+    const picking = ground !== null && world.players[player].gesture?.target === ground;
+    if (ground !== null && shown !== ground && !picking) {
+      if (isGroundGone({ content: view.content, world }, ground))
         vanished = { id: ground, tick: world.tick, next: shown };
-        ground = null;
-      } else if (world.players[player].gesture?.target !== ground) ground = null;
+      ground = null;
     }
     if (shown !== null && groundTarget(shown)) ground = shown;
     if (vanished !== null) {
