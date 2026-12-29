@@ -1,5 +1,5 @@
 // Rattachement (reseau.md, 6.3): aucun duo d'office quand un partenaire est déjà connu.
-import { mkdir, mkdtemp, readFile, stat, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -896,6 +896,147 @@ describe('HP04, HQ03: la mémoire de la liaison ne se perd pas en silence', () =
   });
 });
 
+describe('mémoire de la liaison: relecture contradictoire', () => {
+  const folder = async (): Promise<string> =>
+    path.join(await mkdtemp(path.join(os.tmpdir(), 'duo-liaison-')), 'reseau.json');
+  const memoryOf = (duo: string, key: string, host: string): LinkMemory => ({
+    pairings: [
+      {
+        duo: duo.repeat(32),
+        partner: PC_ID,
+        key: key.repeat(43),
+        createdAt: '2026-12-29T00:00:00.000Z',
+      },
+    ],
+    addresses: [{ host, port: 47_800, partner: PC_ID, lastSuccessAt: '2026-12-29T00:00:00.000Z' }],
+  });
+  const [old, fresh] = [memoryOf('0', 'A', '192.168.1.20'), memoryOf('1', 'Q', '192.168.1.21')];
+  const text = (memory: LinkMemory): string => JSON.stringify({ format: 1, ...memory }, null, 2);
+  const keys = async (file: string): Promise<readonly string[]> =>
+    (JSON.parse(await readFile(file, 'utf8')) as LinkMemory).pairings.map(({ key }) => key);
+  const pause = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
+  const held = (blocked: Set<string>) => (name: string) =>
+    blocked.has(name)
+      ? Promise.reject(Object.assign(new Error('EBUSY'), { code: 'EBUSY' }))
+      : readFile(name, 'utf8');
+
+  it('une copie en retard se refait dès le lancement', async () => {
+    const file = await folder();
+    await writeFile(file, text(fresh));
+    await writeFile(`${file}.bak`, text(old));
+    const store = createFileStore(file);
+    await store.save(await store.load());
+    expect(await keys(`${file}.bak`)).toEqual(await keys(file));
+  });
+
+  it('une clé venue d’une copie en retard n’écarte pas celle du fichier tenu', async () => {
+    const file = await folder();
+    await writeFile(file, text(fresh));
+    await writeFile(`${file}.bak`, text(old));
+    const blocked = new Set([file]);
+    const net = new SimNetwork();
+    const mac = createMachine(net, MAC, MAC_ID, 'Camille', {
+      store: createFileStore(file, { heldMs: 50, read: held(blocked) }),
+    });
+    await mac.liaison.start();
+    const pc = createMachine(
+      net,
+      PC,
+      PC_ID,
+      'Sacha',
+      {},
+      {
+        pairings: fresh.pairings.map((entry) => ({ ...entry, partner: MAC_ID })),
+        addresses: [],
+      },
+    );
+    await pc.liaison.start();
+    blocked.clear();
+    for (let turn = 0; turn < 60 && !isPresent(mac); turn += 1) {
+      net.clock.advance(500);
+      await pause(10);
+    }
+    expect([isPresent(mac), isPresent(pc)]).toEqual([true, true]);
+    await stopMachine(net, mac);
+    expect(await keys(file)).toEqual(fresh.pairings.map(({ key }) => key));
+  });
+
+  it('fichier abîmé et copie tenue: la copie se relit, et ne s’écrase pas avant', async () => {
+    const file = await folder();
+    await writeFile(file, 'illisible');
+    await writeFile(`${file}.bak`, text(old));
+    const blocked = new Set([`${file}.bak`]);
+    const store = createFileStore(file, { heldMs: 50, read: held(blocked) });
+    const empty = await store.load();
+    expect(empty.pairings).toEqual([]);
+    await store.save(empty).catch(() => undefined);
+    await store.save(empty).catch(() => undefined);
+    expect(await readFile(`${file}.bak`, 'utf8')).toBe(text(old));
+    blocked.clear();
+    expect((await store.recover?.())?.pairings).toEqual(old.pairings);
+    await store.save(empty);
+    expect(await keys(file)).toEqual(old.pairings.map(({ key }) => key));
+  });
+
+  it('les adresses d’un fichier tenu ne s’effacent pas', async () => {
+    const file = await folder();
+    await writeFile(file, text(fresh));
+    const blocked = new Set([file]);
+    const store = createFileStore(file, { heldMs: 50, read: held(blocked) });
+    const empty = await store.load();
+    blocked.clear();
+    await store.save(empty);
+    expect(await createFileStore(file).load()).toEqual(fresh);
+  });
+
+  it('fichier abîmé, puis écriture impossible: le lancement suivant s’en souvient', async () => {
+    const file = await folder();
+    await writeFile(file, 'illisible');
+    await mkdir(`${file}.tmp`);
+    const store = createFileStore(file, { heldMs: 50 });
+    await store.load();
+    await expect(store.save({ pairings: [], addresses: [] })).rejects.toThrow();
+    await rm(`${file}.tmp`, { recursive: true });
+    const again = createFileStore(file, { heldMs: 50 });
+    await again.load();
+    expect(again.damaged?.()).toBe(true);
+  });
+
+  it('un disque lent ne laisse jamais deux écritures s’empiler, et garde la dernière mémoire', async () => {
+    const pair = createPair();
+    const waiting: ((ok: boolean) => void)[] = [];
+    let kept = 0;
+    const mac = createMachine(pair.net, MAC, MAC_ID, 'Camille', {
+      store: {
+        load: () => Promise.resolve({ pairings: [], addresses: [] }),
+        save: (memory) =>
+          new Promise((resolve, reject) => {
+            waiting.push((ok) => {
+              if (!ok) {
+                reject(new Error('disque lent'));
+                return;
+              }
+              kept = memory.pairings.length;
+              resolve();
+            });
+          }),
+      },
+    });
+    await startPair({ net: pair.net, mac, pc: pair.pc }, 1000);
+    for (const end of waiting.splice(0)) end(false);
+    await pause(5);
+    for (let turn = 0; turn < 20; turn += 1) {
+      pair.net.clock.advance(1000);
+      await pause(1);
+    }
+    expect(waiting).toHaveLength(1);
+    waiting.shift()?.(true);
+    await pause(5);
+    expect(kept).toBe(1);
+    await stopMachine(pair.net, mac);
+  });
+});
+
 describe('retrait d’une clé refusée', () => {
   it('ne porte que sur elle, même sous l’identifiant de duo de la vraie', async () => {
     const pair = createPair();
@@ -941,6 +1082,94 @@ describe('partenaire perdu de vue', () => {
     expect(absent()).toBe(false);
     mac.liaison.setActive(true, false);
     advanceUntil(net, () => code(mac) !== null, 40_000);
+  });
+
+  it('en pleine partie, un adieu sans preuve ne la finit pas; au salon, il retire la présence', async () => {
+    for (const playing of [true, false]) {
+      const pair = createPair();
+      await startPair(pair, 1000);
+      const { net, mac } = pair;
+      mac.liaison.setActive(true, playing);
+      net.clock.advance(1000);
+      net.cut(MAC, PC);
+      net.clock.advance(4000);
+      const fake = createMachine(net, '192.168.1.66', PC_ID, 'Sacha');
+      await fake.liaison.start();
+      net.clock.advance(1000);
+      await stopMachine(net, fake);
+      net.clock.advance(500);
+      expect(isPresent(mac), String(playing)).toBe(playing);
+    }
+  });
+
+  it('plusieurs appels ouverts ensemble ne passent pas sous l’attente', async () => {
+    const pair = createPair();
+    await startPair(pair, 1000);
+    const { net } = pair;
+    await stopMachine(net, pair.pc);
+    net.removeHost(PC);
+    let asks = 0;
+    let turn = 0;
+    const attempt = (holdMs: number): void => {
+      turn += 1;
+      const host = `192.168.1.${String(30 + (turn % 200))}`;
+      net.removeHost(host);
+      const driver = net.addHost(host);
+      const machine = `cccccccc-0000-4000-8000-${String(turn).padStart(12, '0')}`;
+      driver.dialer.dial({ host: MAC, port: DEFAULT_CONFIG.basePort }, 1000, {
+        onFail: () => undefined,
+        onOpen: (raw) => {
+          let sent = 0;
+          // Le `hello` part tout de suite, la suite attend son tour.
+          const connection: Connection = {
+            remote: raw.remote,
+            direction: raw.direction,
+            bufferedAmount: raw.bufferedAmount,
+            setHandlers: (handlers) => {
+              raw.setHandlers(handlers);
+            },
+            close: (reason, text) => {
+              raw.close(reason, text);
+            },
+            send: (frame) => {
+              sent += 1;
+              if (sent === 2)
+                net.clock.setTimeout(() => {
+                  raw.send(frame);
+                }, holdMs);
+              else raw.send(frame);
+            },
+          };
+          runCallerHandshake({
+            clock: net.clock,
+            config: DEFAULT_CONFIG,
+            random: driver.random,
+            connection,
+            self: { ...impostor, machine },
+            decideKey: () => ({ kind: 'new-duo-allowed' }),
+            onDone: (result) => {
+              if (!result.ok) return;
+              const sealed = result.value.connection;
+              sealed.setHandlers({
+                onClose: () => undefined,
+                onFrame: (frame) => {
+                  if (typeof frame !== 'string' || !frame.includes('pair.open')) return;
+                  asks += 1;
+                  sealed.close(1000, 'interrompu');
+                },
+              });
+              sealed.send(JSON.stringify({ type: 'pair.ask', seq: 1, commit: 'A'.repeat(43) }));
+            },
+          });
+        },
+      });
+    };
+    for (let second = 0; second < 1200; second += 1) {
+      if (second % 5 === 0) for (let lane = 0; lane < 4; lane += 1) attempt(100 + lane * 800);
+      net.clock.advance(1000);
+    }
+    expect(asks).toBeGreaterThan(3);
+    expect(asks).toBeLessThan(30);
   });
 
   it('refus envoyé une fois le code montré: il se fait attendre aussi', async () => {

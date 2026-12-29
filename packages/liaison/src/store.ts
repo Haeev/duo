@@ -1,4 +1,4 @@
-import { mkdir, open, readFile, rename } from 'node:fs/promises';
+import { copyFile, mkdir, open, readFile, rename } from 'node:fs/promises';
 import path from 'node:path';
 import * as v from 'valibot';
 
@@ -47,8 +47,8 @@ export interface LinkStore {
   save(memory: LinkMemory): Promise<void>;
   /** La mémoire existait et n'a pas pu se relire: un partenaire est peut-être oublié. */
   damaged?(): boolean;
-  /** Clés d'un fichier tenu au lancement, relues depuis; rendues une seule fois. */
-  recover?(): Promise<readonly PairingRecord[]>;
+  /** Contenu d'un fichier tenu au lancement, relu depuis; rendu une seule fois. */
+  recover?(): Promise<LinkMemory>;
 }
 
 export function createMemoryStore(
@@ -94,18 +94,33 @@ function codeOf(error: unknown): string {
   return error instanceof Error && 'code' in error ? String(error.code) : '';
 }
 
-/** Les clés de `found` que `pairings` n'a pas, sauf d'un partenaire relié depuis. */
+/**
+ * `memory`, et ce que `found` a de plus, sauf la clé d'un partenaire relié depuis. Une clé de `loaded`
+ * vient de la copie de secours, peut-être en retard: elle n'écarte rien, et la preuve départagera.
+ */
 export function withRecovered(
-  pairings: readonly PairingRecord[],
-  found: readonly PairingRecord[],
-): readonly PairingRecord[] {
+  memory: LinkMemory,
+  found: LinkMemory,
+  loaded: ReadonlySet<string>,
+): LinkMemory {
+  const { pairings, addresses } = memory;
   const linked = new Set(
-    pairings.filter((entry) => entry.pending !== true).map((entry) => entry.partner),
+    pairings
+      .filter((entry) => entry.pending !== true && !loaded.has(entry.key))
+      .map((entry) => entry.partner),
   );
-  const kept = found.filter(
-    (entry) => !linked.has(entry.partner) && !pairings.some(({ key }) => key === entry.key),
-  );
-  return [...pairings, ...kept].slice(0, 16);
+  const keys = new Set(keysOf(pairings));
+  const known = new Set(addresses.map(({ host, port }) => `${host}:${String(port)}`));
+  return {
+    pairings: [
+      ...pairings,
+      ...found.pairings.filter((entry) => !linked.has(entry.partner) && !keys.has(entry.key)),
+    ].slice(0, 16),
+    addresses: [
+      ...addresses,
+      ...found.addresses.filter(({ host, port }) => !known.has(`${host}:${String(port)}`)),
+    ].slice(0, MAX_ADDRESSES),
+  };
 }
 
 type ReadText = (file: string) => Promise<string>;
@@ -171,17 +186,27 @@ export function createFileStore(filePath: string, options: FileStoreOptions = {}
   /** `spoilt`: ne vaut rien, à garder à part. `held`: pas encore lu, donc jamais écrasé. */
   let place: 'sound' | 'spoilt' | 'held' = 'sound';
   let onDisk: Found | null = null;
-  /** La copie contient encore une clé retirée. */
-  let stale = false;
-  let backedUp = false;
-  /** Clés relues après coup: celles du fichier tenu au lancement. */
-  let recovered: readonly PairingRecord[] = [];
+  let copy: 'unread' | 'held' | 'sound' | 'none' = 'unread';
+  let copyKeys: readonly string[] = [];
+  /** Le fichier ne vaut rien et la copie est tenue: elle seule a peut-être la clé. */
+  let copyNeeded = false;
+  /** Clés du lancement venues de la copie. */
+  let loaded: ReadonlySet<string> = new Set();
+  /** Relu après coup: ce qui était tenu au lancement. */
+  let recovered: LinkMemory = EMPTY_MEMORY;
   let told = true;
+  let next: LinkMemory = EMPTY_MEMORY;
+  let waiting: Promise<void> | null = null;
 
   const queue = <T>(task: () => Promise<T>): Promise<T> => {
     const next = chain.then(task, task);
     chain = next.catch(() => undefined);
     return next;
+  };
+
+  const found = (memory: LinkMemory): void => {
+    recovered = memory;
+    told = memory.pairings.length === 0 && memory.addresses.length === 0;
   };
 
   const readAgain = async (patienceMs: number): Promise<void> => {
@@ -190,50 +215,78 @@ export function createFileStore(filePath: string, options: FileStoreOptions = {}
     place = main === 'damaged' ? 'spoilt' : 'sound';
     if (typeof main !== 'object') return;
     onDisk = main;
-    recovered = main.memory.pairings;
-    told = recovered.length === 0;
+    copyNeeded = false;
+    found(main.memory);
+  };
+
+  const readCopy = async (patienceMs: number): Promise<LinkMemory | null> => {
+    const saved = await readMemory(backup, read, patienceMs);
+    if (typeof saved === 'object') {
+      copy = 'sound';
+      copyKeys = keysOf(saved.memory.pairings);
+      return saved.memory;
+    }
+    copy = saved === 'held' ? 'held' : 'none';
+    return null;
+  };
+
+  const readCopyAgain = async (patienceMs: number): Promise<void> => {
+    const saved = await readCopy(patienceMs);
+    if (copyNeeded && saved !== null) found(saved);
+    if (copy !== 'held') copyNeeded = false;
+  };
+
+  const writeCopy = async (text: string, keys: readonly string[]): Promise<unknown> => {
+    if (copyNeeded) return new Error('copie de secours tenue, pas encore relue');
+    try {
+      await writeDurable(backup, text, BACKUP_HELD_MS);
+      copy = 'sound';
+      copyKeys = keys;
+      return null;
+    } catch (error) {
+      return error;
+    }
   };
 
   const write = async (latest: LinkMemory): Promise<void> => {
     if (place === 'held') await readAgain(heldMs);
     if (place === 'held') throw new Error('reseau.json tenu par un autre programme');
-    const pairings = withRecovered(latest.pairings, recovered);
-    if (pairings.some((entry) => entry.pending !== true)) damaged = false;
+    if (copy === 'unread' || copy === 'held') await readCopyAgain(BACKUP_HELD_MS);
+    const memory = withRecovered(latest, recovered, loaded);
+    // Rendu à la liaison, qui l'a repris: sa mémoire seule fait foi, retraits compris.
+    if (told && recovered.pairings.some(({ key }) => keysOf(latest.pairings).includes(key)))
+      recovered = EMPTY_MEMORY;
+    if (memory.pairings.some((entry) => entry.pending !== true)) damaged = false;
     const text = JSON.stringify(
-      { format: 1, pairings, addresses: latest.addresses, ...(damaged ? { lost: true } : {}) },
+      { format: 1, ...memory, ...(damaged ? { lost: true } : {}) },
       null,
       2,
     );
-    await mkdir(path.dirname(filePath), { recursive: true });
-    if (text === onDisk?.text && !stale) {
-      backedUp ||= typeof (await readMemory(backup, read, BACKUP_HELD_MS)) === 'object';
-      if (backedUp) return;
-    }
-    if (place === 'spoilt') {
-      await unheld(() => rename(filePath, `${filePath}.abime`), heldMs).catch((error: unknown) => {
-        if (codeOf(error) !== 'ENOENT') throw error;
-      });
-      place = 'sound';
-    }
+    const keys = keysOf(memory.pairings);
     // Une clé retirée (refusée, ou remplacée) ne doit pas revenir par la copie de secours.
-    const keys = new Set(keysOf(pairings));
-    if (onDisk !== null && keysOf(onDisk.memory.pairings).some((key) => !keys.has(key)))
-      stale = true;
-    // La copie ne vaut que comme secours: tenue, elle n'empêche pas d'écrire la vraie clé.
+    const current = (some: readonly string[]): boolean => some.every((key) => keys.includes(key));
     let failure: unknown = null;
-    const copy = async (content: string): Promise<void> => {
-      try {
-        await writeDurable(backup, content, BACKUP_HELD_MS);
-        backedUp = true;
-        stale = false;
-      } catch (error) {
-        failure = error;
-      }
-    };
-    if (onDisk !== null && !stale) await copy(onDisk.text);
-    await writeDurable(filePath, text, heldMs);
-    onDisk = { text, memory: { ...latest, pairings }, lost: damaged };
-    if (stale) await copy(text);
+    if (text === onDisk?.text) {
+      if (copy !== 'sound' || !current(copyKeys)) failure = await writeCopy(text, keys);
+    } else {
+      await mkdir(path.dirname(filePath), { recursive: true });
+      // Copié et non déplacé: si l'écriture échoue, le lancement suivant le trouve encore abîmé.
+      if (place === 'spoilt')
+        await unheld(() => copyFile(filePath, `${filePath}.abime`), heldMs).catch(
+          (error: unknown) => {
+            if (codeOf(error) !== 'ENOENT') throw error;
+          },
+        );
+      const before = onDisk !== null && current(keysOf(onDisk.memory.pairings)) ? onDisk : null;
+      // La copie ne vaut que comme secours: tenue, elle n'empêche pas d'écrire la vraie clé.
+      if (before !== null) failure = await writeCopy(before.text, keysOf(before.memory.pairings));
+      await writeDurable(filePath, text, heldMs);
+      place = 'sound';
+      const retired = (onDisk !== null && before === null) || !current(copyKeys);
+      onDisk = { text, memory, lost: damaged };
+      if (retired) failure = await writeCopy(text, keys);
+    }
+    if (failure === null && copyNeeded) failure = new Error('copie de secours pas encore relue');
     if (failure !== null)
       throw failure instanceof Error ? failure : new Error('copie de secours non écrite');
   };
@@ -249,16 +302,27 @@ export function createFileStore(filePath: string, options: FileStoreOptions = {}
           return main.memory;
         }
         if (main !== 'missing') place = main === 'held' ? 'held' : 'spoilt';
-        const saved = await readMemory(backup, read, heldMs);
+        const saved = await readCopy(heldMs);
+        copyNeeded = saved === null && copy === 'held';
+        loaded = new Set(keysOf(saved?.pairings ?? []));
         // La copie date d'une écriture plus tôt: sa clé peut manquer, ou être encore provisoire.
-        damaged = main !== 'missing' || saved !== 'missing';
-        return typeof saved === 'object' ? saved.memory : EMPTY_MEMORY;
+        damaged = main !== 'missing' || copy !== 'none';
+        return saved ?? EMPTY_MEMORY;
       }),
-    save: (latest) => queue(() => write(latest)),
+    // Une écriture pas encore commencée prend la dernière mémoire: un disque lent n'empile rien.
+    save: (latest) => {
+      next = latest;
+      waiting ??= queue(() => {
+        waiting = null;
+        return write(next);
+      });
+      return waiting;
+    },
     recover: () =>
       queue(async () => {
         if (place === 'held') await readAgain(0);
-        if (told) return [];
+        if (copyNeeded) await readCopyAgain(0);
+        if (told) return EMPTY_MEMORY;
         told = true;
         return recovered;
       }),

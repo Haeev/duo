@@ -337,7 +337,7 @@ export class LinkManager {
         // Scellée pendant l'ouverture: celle de l'appel, en clair, ne sert plus.
         const { hello, connection: sealed, link: linkId, resumed, key, duo, newDuo } = result.value;
         // Le vrai partenaire a pu revenir pendant cette poignée de main.
-        if (newDuo && !this.mayDisplace()) {
+        if (newDuo && (this.isHeldBack() || !this.mayDisplace())) {
           sealed.close(4003, 'not-paired');
           return;
         }
@@ -361,12 +361,14 @@ export class LinkManager {
 
   /**
    * Adieu reçu par UDP. Si la liaison vit encore, son propre `bye` fait foi; sinon
-   * l'autre Duo s'est fermé pendant la coupure: présence retirée aussitôt.
+   * l'autre Duo s'est fermé pendant la coupure: présence retirée aussitôt. Cet adieu n'est pas
+   * prouvé: en pleine partie, il ne la finit pas, et la coupure s'affiche comme telle.
    */
   peerQuit(machine: string): void {
     const link = this.linkValue;
     if (link?.peer.machine !== machine) return;
     if (link.hasConnection && link.health === 'connected') return;
+    if (this.options.playing()) return;
     this.closeLink(link, 'bye');
   }
 
@@ -809,7 +811,7 @@ export class LinkManager {
           return;
         }
         const { welcome, connection: sealed, key, duo, newDuo } = result.value;
-        if (newDuo && !this.mayDisplace()) {
+        if (newDuo && (this.isHeldBack() || !this.mayDisplace())) {
           sealed.close(4003, 'not-paired');
           onResult({ ok: false, failure: 'not-paired' });
           return;
