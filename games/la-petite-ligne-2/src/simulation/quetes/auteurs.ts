@@ -180,7 +180,9 @@ export function creditOldWork(world: WorldState, content: Content): void {
       if (state?.work === undefined || Object.keys(state.work).length > 0) continue;
       const steps = state.done ? [] : activeSteps(line, state.passed ?? []);
       const old = steps.filter((s) => flat(s.done).some((c) => begun(world, content, place, c)));
-      if (old.length === 0) delete state.work;
-      else state.work = Object.fromEntries(old.map((s) => [s.id, [0, 1]]));
+      state.work = Object.fromEntries(old.map((s) => [s.id, [0, 1]]));
     }
+  // Rien d'entamé, ou une suite que le jeu n'a plus: la question posée par la migration s'efface.
+  for (const state of Object.values(world.progress.quests))
+    if (state.work !== undefined && Object.keys(state.work).length === 0) delete state.work;
 }
