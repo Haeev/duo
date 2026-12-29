@@ -12,7 +12,7 @@
  * `qualite` (`high` par défaut), `echelle` (netteté du rendu encré, 1 par défaut).
  */
 import { type Content, loadContent, type PlaceContent } from '../donnees/charger';
-import { ALL_DATA_FILES, INCOMPLETE_PLACES } from '../donnees/fichiers-outils';
+import { ALL_DATA_FILES, INCOMPLETE_PLACES, STALE_PLACES } from '../donnees/fichiers-outils';
 import { floorExtent } from '../rendu/cadrage';
 import { INK_SETTINGS } from '../rendu/encre/reglages';
 import { createRenderer, gameDecorModels, type GameRenderer } from '../rendu/index';
@@ -574,6 +574,8 @@ function drawLayers(scene: Scene, pose: ViewOverride, kind: ViewKind, target: Po
       for (const alert of alertes ?? []) alerts.push(`${layer.id}: ${alert}`);
     }
   lastProjection = proj;
+  const stale = staleNote();
+  if (stale !== null) alerts.unshift(stale);
   return { proj, seen, reports, alerts };
 }
 
@@ -742,6 +744,14 @@ async function ready(): Promise<Diagnostic> {
 // ---------------------------------------------------------------------------------------------
 // API
 
+/** Lieu périmé, ouvert pour être corrigé: on montre la dernière fabrication, et on le dit. */
+function staleNote(): string | null {
+  const stale = space === null ? undefined : STALE_PLACES[space.place];
+  return stale === undefined
+    ? null
+    : `${stale}; en attendant, tu vois sa dernière fabrication. S'il refuse de se refabriquer, corrige-le ici puis enregistre`;
+}
+
 function stateReport(): StateReport {
   return {
     pret: renderer !== null && !dirty && !worldStale,
@@ -752,6 +762,7 @@ function stateReport(): StateReport {
     calques: layers,
     taille: size,
     operations: operations.length,
+    avis: staleNote(),
     lieux: Object.values(content.places).map((place) => ({
       id: place.def.id,
       interieurs: place.interiors.map((room) => room.id),
@@ -777,6 +788,8 @@ function open(id: string, options: MomentOptions = {}): StateReport {
   }
   space = next;
   moment = nextMoment;
+  const stale = staleNote();
+  if (stale !== null) showError(stale);
   refreshPanel();
   return stateReport();
 }

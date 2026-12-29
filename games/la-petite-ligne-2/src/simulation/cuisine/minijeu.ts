@@ -47,6 +47,8 @@ export interface MinigameView {
 export interface Minigame {
   /** Touche enfoncée (`down`) ou relâchée; `true` si le mini-jeu s'en sert. */
   key(code: string, down: boolean): boolean;
+  /** La touche tenue est perdue (fenêtre quittée, pause): le feu se lâche sans être noté. */
+  drop(): void;
   /** Avance de `dt` secondes; rend la note d'une étape finie pendant ce temps, sinon `null`. */
   update(dt: number): number | null;
   view(): MinigameView;
@@ -274,6 +276,13 @@ export function createMinigame(options: MinigameOptions): Minigame {
       const current = step();
       if (current === undefined || !playing()) return false;
       return down ? onPress(code, current) : onRelease(code, current);
+    },
+    drop() {
+      if (!state.holding) return;
+      state.holding = false;
+      state.gauge = 0;
+      // La patience repart: le temps passé à tenir ne compte pas contre le joueur.
+      state.last = state.t - settings.leadIn;
     },
     update(dt) {
       lastMarkAge += dt;

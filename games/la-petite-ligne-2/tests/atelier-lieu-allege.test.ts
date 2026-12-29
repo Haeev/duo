@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { rouvrir } from '../outils/atelier/memoire';
-import { avecEmpreinte, empreinteDesSources } from '../outils/lieu/entiers';
+import { avecEmpreinte, empreinteDesSources, toucheLesEntiers } from '../outils/lieu/entiers';
 import { placeLots, STUDIO_MODULE } from '../outils/lots-lieux';
 import { openSpace } from '../src/atelier/donnees';
 import type { WitnessOptions } from '../src/atelier/types';
@@ -48,6 +48,51 @@ describe('lieu à lots dans l’Atelier', () => {
     expect(() => openSpace(content, piece, manques)).toThrow(/lance « pnpm lieu aubrune »/);
     expect(openSpace(content, 'essai-gare', manques).place).toBe('essai-gare');
     expect(openSpace(content, piece, {}).interior).toBe(piece);
+  });
+
+  it('EY02: un lieu périmé s’ouvre pour être corrigé, avec son avis; sans copie, il reste fermé', async () => {
+    vi.resetModules();
+    vi.doMock('virtual:lots/entiers', () => ({
+      default: {
+        fichiers: {},
+        manques: { ville: 'copie périmée', bourg: 'copie absente' },
+        anciens: { ville: { 'lieux/ville/plan.json': 'ancien' } },
+      },
+    }));
+    vi.doMock('../src/donnees/lots', async (original) => ({
+      ...(await original<object>()),
+      lotPlaces: new Set(['ville']),
+      placeFiles: () => Promise.resolve({ 'lieux/ville/plan.json': 'livré' }),
+    }));
+    const outils = await import('../src/donnees/fichiers-outils');
+    expect(outils.ALL_DATA_FILES['lieux/ville/plan.json']).toBe('ancien');
+    expect(outils.INCOMPLETE_PLACES).toEqual({ bourg: 'copie absente' });
+    expect(outils.STALE_PLACES).toEqual({ ville: 'copie périmée' });
+  });
+
+  it('EY08: la page est prévenue pour tout ce que couvre l’empreinte, et pour rien d’autre', () => {
+    for (const chemin of [
+      'donnees/commun/meubles/banc.json',
+      'donnees/lieux/ville/batiments/gare.json',
+      'donnees-src/ensembles/table.json',
+      'assets/commun/decors/decors.json',
+      'outils/lieu/composer.ts',
+      'outils/plan-vers-lieu.ts',
+      'src/donnees/schemas/immeubles.ts',
+      'donnees-src/lieux/ville/plan/dehors/mobilier.json',
+      'donnees-src/lieux/ville/lot.json',
+      '.atelier/lieux/ville/empreinte.json',
+    ])
+      expect(toucheLesEntiers(path.normalize(chemin)), chemin).toBe(true);
+    for (const chemin of [
+      'src/main.ts',
+      'donnees/lieux/ville/carte.json',
+      'donnees/commun/objets.json',
+      'donnees-src/lieux/ville/dialogues/bonjour.json',
+      '.atelier/lieux/ville/carte.json',
+      'outils/atelier/pilote.ts',
+    ])
+      expect(toucheLesEntiers(path.normalize(chemin)), chemin).toBe(false);
   });
 
   it('EW04: un espace refusé au rechargement ne lève pas, et ses témoins attendent', async () => {

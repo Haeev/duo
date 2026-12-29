@@ -236,6 +236,64 @@ describe('lieu à lots: le jeu ne reçoit que ce qu’il lit', () => {
     }
   });
 
+  it('EY06, EY07: les constantes du jeu écrites dans la carte comptent; un commentaire, un meuble ou un décor d’ailleurs, non', async () => {
+    const put = (chemin: string, texte: string): void => {
+      mkdirSync(path.dirname(path.join(paquet, chemin)), { recursive: true });
+      writeFileSync(path.join(paquet, chemin), texte);
+    };
+    const CHAINE = 'outils/lieu/immeubles.ts';
+    const CONSTANTES = 'src/donnees/schemas/immeubles.ts';
+    put(CHAINE, "import { HAUTEURS } from '../../src/donnees/schemas/immeubles.ts';\nexport {};\n");
+    put(CONSTANTES, 'export const HAUTEURS = { quai: 0.55 };\n');
+    put('assets/commun/decors/decors.json', '{"models":{"bench":{}}}');
+    lot();
+    await poser();
+    const perime = (): boolean => entiersDuPaquet(paquet).manques.essai !== undefined;
+    expect(perime()).toBe(false);
+
+    put('donnees/commun/meubles/ailleurs.json', '{"model":"x","size":{"w":1,"h":1},"solid":true}');
+    expect(perime(), 'un meuble que le plan ne cite pas').toBe(false);
+    put('assets/commun/decors/decors.json', '{"models":{"bench":{},"autre":{}}}');
+    expect(perime(), 'un décor que le plan ne cite pas').toBe(false);
+    put('donnees-src/pose/rues.json', '{"exceptions":{"trottoir":{"aubrune":[]}}}');
+    expect(perime(), 'une exception d’un autre lieu').toBe(false);
+    const chaine = lire(CHAINE);
+    put(CHAINE, `/**\n * Un mot de plus.\n */\n// et ici\n${chaine}`);
+    expect(perime(), 'un commentaire').toBe(false);
+    put(CHAINE, `${chaine}export const x = 1;\n`);
+    expect(perime(), 'du code').toBe(true);
+    put(CHAINE, chaine);
+    put(CONSTANTES, 'export const HAUTEURS = { quai: 0.6 };\n');
+    expect(perime(), 'une constante écrite dans la carte').toBe(true);
+  });
+
+  it('EY01: un processus ne signe que du code qu’il a chargé', async () => {
+    const CHAINE = path.join(paquet, 'outils/lieu/composer.ts');
+    mkdirSync(path.dirname(CHAINE), { recursive: true });
+    writeFileSync(CHAINE, 'export const version = 1;\n');
+    lot();
+    await poser();
+    expect(entiersDuPaquet(paquet).manques).toEqual({});
+    // Le code change sur le disque; ce processus, lui, fabrique encore avec l'ancien.
+    writeFileSync(CHAINE, 'export const version = 2;\n');
+    await fabriquerLieu('essai', { paquet });
+    expect(entiersDuPaquet(paquet).manques.essai).toMatch(/périmée/);
+  });
+
+  it('EY02: une copie périmée mais intacte se rend à part, pour corriger; tronquée ou absente, non', async () => {
+    lot();
+    await poser();
+    expect(entiersDuPaquet(paquet).anciens).toBeUndefined();
+    reecrire();
+    const { fichiers, anciens, manques } = entiersDuPaquet(paquet);
+    expect(fichiers).toEqual({});
+    expect(manques.essai).toMatch(/périmée/);
+    expect(Object.keys(anciens ?? {})).toEqual(['essai']);
+    expect(JSON.stringify(anciens?.essai?.['lieux/essai/carte.json'])).toContain(BANC.pourquoi);
+    writeFileSync(path.join(paquet, ENTIER, 'carte.json'), '{');
+    expect(entiersDuPaquet(paquet).anciens).toBeUndefined();
+  });
+
   it('EW01: un plan retouché pendant la fabrication ne donne pas une vieille copie crue fraîche', async () => {
     lot();
     await poser();

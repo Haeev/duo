@@ -12,6 +12,8 @@
   // autre lieu (Anatole) n'y va pas: son portrait reste au démarrage.
   // Une série sans meuble ou un portrait sans dessin arrête la fabrication.
   "portraits": ["habitant-du-lieu"],
+  // Facultatif: ressources (donnees/commun/ressources/<id>.json) qui ne se récoltent qu'ici.
+  "ressources": [],
   // Pourquoi ces séries et ces visages, et pas d'autres.
   "pourquoi": "ce qu'on ne voit que dans ce lieu"
 }

@@ -24,6 +24,7 @@ import {
   type ServerResponse,
 } from 'node:http';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { type Browser, chromium, type Page } from '@playwright/test';
 import { createServer, type ViteDevServer } from 'vite';
 import type {
@@ -111,10 +112,6 @@ function option(name: string): string {
   return value;
 }
 
-const stateDir = option('dossier');
-const stamp = option('empreinte');
-const sessionFile = path.join(stateDir, 'session.json');
-
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
@@ -179,7 +176,7 @@ function pageMessage(error: unknown): string {
   return first.replace(/^page\.evaluate: /, '').replace(/^(AtelierError|Error): /, '');
 }
 
-class Session {
+export class Session {
   private vite: ViteDevServer | null = null;
   private browser: Browser | null = null;
   private page: Page | null = null;
@@ -192,6 +189,8 @@ class Session {
   private readonly errors: string[] = [];
   /** Pourquoi l'espace gardé en mémoire ne s'est pas rouvert (`memoire.ts`), `null`: il l'est. */
   private refused: string | null = null;
+  /** Le lieu ouvert vient d'une copie périmée: ce que la page en dit. */
+  private avis: string | null = null;
   /** Copies entières des lieux à lots, telles que la page les a lues (`etatDuPaquet`). */
   private entiers = '';
   /** Fichiers que la session vient d'écrire (et quand): leur changement ne périme pas la page. */
@@ -460,6 +459,7 @@ class Session {
     if (space !== this.space) this.witnesses.clear();
     this.space = space;
     if (space !== null) this.refused = null;
+    this.avis = state?.avis ?? null;
     if (call.methode === 'temoin') {
       const witness = call.args[0] as WitnessOptions;
       this.witnesses.set(witness.temoin ?? 0, witness);
@@ -471,6 +471,7 @@ class Session {
     resultat: unknown;
     resultats: readonly unknown[];
     image: string | null;
+    avis: string | null;
     rechargee: boolean;
   }> {
     this.calls += 1;
@@ -502,7 +503,13 @@ class Session {
       }
       results.push(result);
     }
-    return { resultat: results.at(-1) ?? null, resultats: results, image, rechargee: reloaded };
+    return {
+      resultat: results.at(-1) ?? null,
+      resultats: results,
+      image,
+      avis: this.avis,
+      rechargee: reloaded,
+    };
   }
 
   async stop(): Promise<void> {
@@ -512,6 +519,9 @@ class Session {
 }
 
 async function main(): Promise<void> {
+  const stateDir = option('dossier');
+  const stamp = option('empreinte');
+  const sessionFile = path.join(stateDir, 'session.json');
   mkdirSync(stateDir, { recursive: true });
   const session = new Session();
   const started = new Date().toISOString();
@@ -585,10 +595,11 @@ async function main(): Promise<void> {
   process.on('SIGINT', () => void shutdown());
 }
 
-main().catch((error: unknown) => {
-  process.stderr.write(
-    `${error instanceof Error ? (error.stack ?? error.message) : String(error)}\n`,
-  );
-  rmSync(sessionFile, { force: true });
-  process.exit(1);
-});
+if (process.argv[1] !== undefined && fileURLToPath(import.meta.url) === process.argv[1])
+  main().catch((error: unknown) => {
+    process.stderr.write(
+      `${error instanceof Error ? (error.stack ?? error.message) : String(error)}\n`,
+    );
+    rmSync(path.join(option('dossier'), 'session.json'), { force: true });
+    process.exit(1);
+  });

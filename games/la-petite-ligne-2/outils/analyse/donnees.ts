@@ -6,6 +6,8 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadContent, type Content } from '../../src/donnees/charger.ts';
+// Les outils lisent tous les lieux d'un coup: leurs systèmes sont là d'office (ADR 0031).
+import '../../src/simulation/noyau/systemes-de-lieu-tous.ts';
 import { lireReglages, type Reglages } from './regles.ts';
 
 /** Dossier du jeu (`games/la-petite-ligne-2`). */

@@ -13,14 +13,23 @@ import {
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { enregistrerOperations } from '../outils/atelier/enregistrement';
 import { main } from '../outils/lieu';
 import { enregistrer, fabriquerLieu } from '../outils/lieu/chaine';
 import { ecrireTout } from '../outils/lieu/ecriture';
 import { entiersDuPaquet } from '../outils/lieu/entiers';
 import { creerPlan, dossierGabarit } from '../outils/lieu/source';
+import type { SourceOperation } from '../src/atelier/types';
 
 /** Refus à venir: `file` finit ainsi, `fois` renommages refusés (Infinity: toujours). */
-const refus = vi.hoisted(() => ({ fin: '', fois: 0, vus: [] as string[] }));
+const refus = vi.hoisted(() => ({
+  fin: '',
+  fois: 0,
+  vus: [] as string[],
+  /** Retraits refusés de la même façon. */
+  retrait: '',
+  retraits: 0,
+}));
 vi.mock('node:fs', async (original) => {
   const fs = await original<typeof Fs>();
   const renameSync: typeof fs.renameSync = (de, vers) => {
@@ -31,7 +40,14 @@ vi.mock('node:fs', async (original) => {
     }
     fs.renameSync(de, vers);
   };
-  return { ...fs, default: { ...fs, renameSync }, renameSync };
+  const rmSync: typeof fs.rmSync = (file, options) => {
+    if (refus.retraits > 0 && refus.retrait !== '' && String(file).endsWith(refus.retrait)) {
+      refus.retraits -= 1;
+      throw Object.assign(new Error('EPERM: operation not permitted'), { code: 'EPERM' });
+    }
+    fs.rmSync(file, options);
+  };
+  return { ...fs, default: { ...fs, renameSync, rmSync }, renameSync, rmSync };
 });
 
 const BANC = {
@@ -41,7 +57,7 @@ const BANC = {
 
 let paquet: string;
 beforeEach(async () => {
-  Object.assign(refus, { fin: '', fois: 0, vus: [] });
+  Object.assign(refus, { fin: '', fois: 0, vus: [], retrait: '', retraits: 0 });
   paquet = mkdtempSync(path.join(tmpdir(), 'duo-ecriture-'));
   cpSync(dossierGabarit(), dossierGabarit(paquet), { recursive: true });
   const meubles = path.join(paquet, 'donnees', 'commun', 'meubles');
@@ -114,6 +130,59 @@ describe('écrire un lieu d’un bloc', () => {
       );
     }).toThrow(/neuf-b\.json: écriture refusée/);
     expect(etat()).toEqual(avant);
+  });
+
+  it('EY03: pose et meuble de départ enregistrés ensemble: tout, ou rien', async () => {
+    const LOGEMENT = 'donnees/lieux/essai/logements/chez-soi.json';
+    mkdirSync(path.dirname(path.join(paquet, LOGEMENT)), { recursive: true });
+    const furnished = [{ prop: 'banc-factice', x: 1.5, y: 1.5, rotation: 0 }];
+    writeFileSync(path.join(paquet, LOGEMENT), JSON.stringify({ furnished }));
+    const { id, type, x, y, pourquoi } = BANC;
+    const operations: SourceOperation[] = [
+      {
+        ...{ op: 'poser', fichier: 'lieux/essai/carte.json', liste: 'objects' },
+        objet: { id, type, x, y, rotation: 0, pourquoi },
+      },
+      {
+        ...{ op: 'deplacer', fichier: 'lieux/essai/logements/chez-soi.json', liste: 'furnished' },
+        ...{ id: 'banc-factice', index: 0, x: 3.5, y: 2.5, rotation: 0 },
+      },
+    ];
+    const avant = etat();
+    Object.assign(refus, { fin: 'chez-soi.json', fois: Infinity });
+    await expect(enregistrerOperations(operations, { paquet })).rejects.toThrow(
+      /chez-soi\.json: écriture refusée \(EPERM\); rien n’a changé/,
+    );
+    expect(etat()).toEqual(avant);
+    refus.fois = 0;
+    expect(await enregistrerOperations(operations, { paquet })).toMatchObject({
+      ...{ enregistre: true, source: ['donnees-src/lieux/essai/plan/dehors/mobilier.json'] },
+      logements: [LOGEMENT],
+    });
+    expect(etat()[path.normalize(LOGEMENT)]).toContain('3.5');
+  });
+
+  it('EY04: un fichier d’essai ou un retrait tenu: réessayé, puis dit avec ce qui reste', () => {
+    const [a, b] = [path.join(paquet, 'a.json'), path.join(paquet, 'b.json')];
+    writeFileSync(b, 'à retirer');
+    Object.assign(refus, { retrait: 'b.json', retraits: 3 });
+    ecrireTout(new Map([[a, '1']]), [b]);
+    expect(etat()['b.json']).toBeUndefined();
+    // Un retrait qui tient bon: rien n'a changé, le texte neuf compris.
+    writeFileSync(b, 'à retirer');
+    const avant = etat();
+    Object.assign(refus, { retrait: 'b.json', retraits: Infinity });
+    expect(() => {
+      ecrireTout(new Map([[a, '2']]), [b]);
+    }).toThrow(/b\.json: écriture refusée \(EPERM\); rien n’a changé/);
+    expect(etat()).toEqual(avant);
+    // L'essai lui-même ne se retire pas: le message le nomme, au lieu d'une erreur brute.
+    Object.assign(refus, { fin: 'a.json', fois: Infinity, retrait: 'a.json.essai' });
+    expect(() => {
+      ecrireTout(new Map([[a, '3']]));
+    }).toThrow(/a\.json: écriture refusée .*à effacer à la main: .*a\.json\.essai/s);
+    refus.retraits = 0;
+    expect(readFileSync(a, 'utf8')).toBe('1');
   });
 
   it('EW06: plan fautif, rien n’est écrit et la commande ne dit pas le contraire', async () => {
