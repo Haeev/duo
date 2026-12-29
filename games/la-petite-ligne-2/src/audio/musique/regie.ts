@@ -22,7 +22,8 @@ import {
   choose,
   isAboard,
   jingleForEvent,
-  startsTolling,
+  stillTolling,
+  tollSeconds,
   type MusicChoice,
   type MusicContext,
 } from './choix';
@@ -130,6 +131,8 @@ interface Voice {
 
 const OPEN_HZ = 20000;
 const REMOVED_DB = -60;
+/** Un jingle à peine parti, repris par un plus important, s'éteint sans claquer (s). */
+const JINGLE_CUT_SECONDS = 0.05;
 /** Marge avant un départ (s): toutes les tiges partent au même instant. */
 const START_DELAY = 0.05;
 /** Un fondu de sortie est éteint après ce multiple de sa durée. */
@@ -343,13 +346,32 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
   const lastJingle = new Map<string, number>();
   const ranks = new Map(Object.keys(table.jingles).map((id, rank) => [id, rank]));
   const rankOf = (id: string): number => ranks.get(id) ?? Number.POSITIVE_INFINITY;
-  /** Celui parti dans l'image en cours: un plus important, né au même pas, prend sa place. */
-  let fresh: { readonly id: string; readonly own: boolean; readonly cancel: () => void } | null =
-    null;
-  /** Des coups partent dans cette image: le prochain tic le lira dans l'état. */
-  let tollStarts = false;
+  /** Le dernier parti: un plus important, né juste après, prend sa place. */
+  let recent: {
+    readonly id: string;
+    readonly own: boolean;
+    readonly at: number;
+    /** Fin de son fichier (horloge des images). */
+    readonly until: number;
+    /** Le fait taire en tant de secondes. */
+    readonly fade: (seconds: number) => void;
+    readonly undo: () => void;
+  } | null = null;
+  interface Queued {
+    readonly id: string;
+    readonly own: boolean;
+    readonly at: number;
+  }
+  /** Il laisse à un plus important le temps de naître (`yields`). */
+  let yielding: Queued | null = null;
   /** Des coups de cloche sonnent: le plus important attend leur fin, la récompense n'est pas perdue. */
-  let waitingJingle: { readonly id: string; readonly own: boolean } | null = null;
+  let waitingJingle: Queued | null = null;
+  /** Thème du lieu où l'on descend, et l'instant à partir duquel il peut sonner. */
+  let theme: Queued | null = null;
+  /** Fin des coups que le dernier événement a fait partir; l'état le dit aussi, parfois plus tard. */
+  let tollEnds = Number.NEGATIVE_INFINITY;
+  const best = (a: Queued | null, b: Queued): Queued =>
+    a === null || rankOf(b.id) < rankOf(a.id) ? b : a;
   let clock = 0;
 
   /** Vrai: il part. */
@@ -360,9 +382,9 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
     if (def === undefined || buffer === undefined) return false;
     const last = lastJingle.get(id);
     if (last !== undefined && clock - last < timing.jingleCooldownSeconds) return false;
-    if (fresh !== null) {
-      if (rankOf(fresh.id) <= rankOf(id)) return false;
-      fresh.cancel();
+    if (recent !== null && clock - recent.at < timing.jingleGroupSeconds) {
+      if (rankOf(recent.id) <= rankOf(id)) return false;
+      recent.fade(clock === recent.at ? 0 : JINGLE_CUT_SECONDS);
     }
     lastJingle.set(id, clock);
     const t = ctx.currentTime;
@@ -381,11 +403,17 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
     duck.gain.cancelScheduledValues(t);
     duck.gain.setTargetAtTime(dbToGain(def.duckDb), t, 0.08);
     duck.gain.setTargetAtTime(1, t + def.seconds, 0.6);
-    fresh = {
+    recent = {
       id,
       own,
-      cancel: () => {
-        source.stop(t);
+      at: clock,
+      until: clock + def.seconds,
+      fade: (seconds) => {
+        const now = ctx.currentTime;
+        gain.gain.setTargetAtTime(0, now, seconds / 3);
+        source.stop(now + seconds);
+      },
+      undo: () => {
         if (last === undefined) lastJingle.delete(id);
         else lastJingle.set(id, last);
       },
@@ -393,34 +421,70 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
     return true;
   }
 
-  /** Un jingle né d'un événement: tout de suite, ou après les coups de cloche. */
+  /** Un jingle né d'un événement: tout de suite, ou après ce qui passe avant lui. */
   function announce(id: string, own: boolean): void {
-    if (!tolling()) playJingle(id, own);
-    else if (waitingJingle === null || rankOf(id) < rankOf(waitingJingle.id))
-      waitingJingle = { id, own };
-  }
-
-  function playWaiting(): void {
-    if (waitingJingle === null || tolling()) return;
-    const { id, own } = waitingJingle;
-    waitingJingle = null;
+    const mine = { id, own, at: clock + timing.jingleGroupSeconds };
+    if (tolling()) {
+      waitingJingle = best(waitingJingle, mine);
+      return;
+    }
+    if (table.jingles[id]?.yields === true) {
+      const grouped = recent !== null && clock - recent.at < timing.jingleGroupSeconds;
+      if (!grouped || rankOf(id) < rankOf(recent?.id ?? '')) yielding = best(yielding, mine);
+      return;
+    }
+    if (yielding !== null && rankOf(id) < rankOf(yielding.id)) yielding = null;
     playJingle(id, own);
   }
 
+  /** À chaque image: ce qui attendait son tour. */
+  function playQueued(): void {
+    if (tolling()) {
+      if (yielding !== null) waitingJingle = best(waitingJingle, yielding);
+      yielding = null;
+      return;
+    }
+    if (yielding !== null && clock >= yielding.at) {
+      const { id, own } = yielding;
+      yielding = null;
+      playJingle(id, own);
+    }
+    if (waitingJingle !== null) {
+      const { id, own } = waitingJingle;
+      waitingJingle = null;
+      playJingle(id, own);
+    }
+    // Le thème passe après un petit air commencé: jamais deux mélodies à la fois.
+    if (theme !== null && clock >= theme.at && clock >= (recent?.until ?? 0)) {
+      const { id } = theme;
+      theme = null;
+      // Un thème qui ne part pas (pas encore décodé) ne fait pas attendre la musique.
+      if (playJingle(id, true)) holdUntil = clock + timing.arrivalHoldSeconds;
+    }
+  }
+
+  /** Des coups partent: rien de commencé ne les couvre. */
+  function startToll(seconds: number): void {
+    tollEnds = clock + seconds;
+    const clear = lastChoice.clearSeconds ?? timing.resyncFadeSeconds;
+    clearAir(clear);
+    if (recent === null || clock >= recent.until) return;
+    // À peine parti, il attend avec les autres; entamé, il a été entendu.
+    if (clock - recent.at < timing.jingleGroupSeconds) {
+      const { id, own, at } = recent;
+      recent.undo();
+      waitingJingle = best(waitingJingle, { id, own, at });
+      recent.fade(clock === at ? 0 : clear);
+    } else recent.fade(clear);
+    recent = null;
+  }
+
   const unsubscribe = view.onEvent((event: GameEvent) => {
-    // Ses coups de cloche partent avec l'événement: l'air se tait sans attendre le prochain tic.
     if (event.type === 'scene_beat') {
       tickSlot = Number.NaN;
-      if (startsTolling(table, event.scene, event.beat)) {
-        tollStarts = true;
-        // Un jingle parti dans la même image les couvrirait: il attend avec les autres.
-        if (fresh !== null) {
-          const { id, own, cancel } = fresh;
-          fresh = null;
-          cancel();
-          announce(id, own);
-        }
-      }
+      // Ses coups de cloche partent avec l'événement, avant que l'état ne le dise.
+      const seconds = tollSeconds(table, event.scene, event.beat);
+      if (seconds > 0) startToll(seconds);
     }
     const hit = jingleForEvent(table, event, view.localIndex());
     if (hit !== null) announce(hit.jingle, hit.own);
@@ -430,6 +494,7 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
   let lastPlace: string | null = null;
   /** Dernier lieu où le duo a posé le pied: au départ du train, `place` est déjà celui d'arrivée. */
   let arrivedPlace: string | null = null;
+  let riding = false;
   let holdUntil = 0;
   let lastChoice: MusicChoice = choose(table, {
     place: '',
@@ -442,7 +507,9 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
     events: [],
   });
   let quiet = false;
-  const tolling = (): boolean => tollStarts || lastChoice.clearSeconds !== null;
+  let heard: MusicContext | null = null;
+  /** Des coups de cloche sonnent. L'air, lui, se tait dès le début de leur scène (`clearSeconds`). */
+  const tolling = (): boolean => clock < tollEnds || (heard !== null && stillTolling(table, heard));
   /** « Écouter » attend: des coups de cloche, ou un instrument joué à portée, passent d'abord. */
   const waits = (): boolean => tolling() || hushed;
   /** Le prochain départ est un recalage, ou l'ouverture d'une soirée: son fondu en dépend. */
@@ -479,22 +546,24 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
       lastPlace = now.place;
       options.onPlace?.(now.place);
     }
-    if (now.place !== arrivedPlace && !isAboard(now.phase)) {
-      // On y descend: son thème court, puis la musique reprend après un instant.
+    const rode = riding;
+    riding = isAboard(now.phase);
+    if (now.place !== arrivedPlace && !riding) {
+      // On y descend: le train s'arrête, son thème court sonne, puis la musique reprend.
       arrivedPlace = now.place;
-      const arrival = table.arrivals[now.place];
-      // Un thème qui ne part pas (pas encore décodé) ne fait pas attendre la musique.
-      if (arrival !== undefined && playJingle(arrival, true))
-        holdUntil = clock + timing.arrivalHoldSeconds;
+      const id = table.arrivals[now.place];
+      if (id !== undefined)
+        theme = { id, own: true, at: clock + (rode ? timing.trainStopSeconds : 0) };
     }
+    heard = now;
     const before = lastChoice.rule;
     lastChoice = choose(table, now);
     if (lastChoice.rule !== before) {
       if (lastChoice.entrance) opening = true;
       if (lastChoice.clearSeconds !== null) clearAir(lastChoice.clearSeconds);
     }
-    playWaiting();
-    const held = clock < holdUntil;
+    playQueued();
+    const held = theme !== null || clock < holdUntil;
     const wanted = held ? null : lastChoice.track;
     quiet = !held && silent(now.place, lastChoice);
     if (active !== null && drifted(active, dt)) {
@@ -601,14 +670,8 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
 
   function frame(dt: number): void {
     if (disposed) return;
-    look(dt);
-    // Les événements du prochain pas appartiennent à l'image suivante.
-    fresh = null;
-    tollStarts = false;
-  }
-
-  function look(dt: number): void {
     clock += dt;
+    playQueued();
     if (listened !== null && clock >= listened.endsAt) stopListening();
     tickClock += dt;
     // Les deux machines regardent aux mêmes instants de la session, sauf si son heure n'avance pas.
