@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import type { PlayerIndex } from '../src/donnees/schemas/communs';
 import { stepLine } from '../src/interface/etape-franchie';
 import type { Sim } from '../src/simulation/noyau/pas';
+import { stepActor } from '../src/simulation/quetes/moteur';
 import { deliveredBy, deliveryKey } from '../src/simulation/quetes/faits';
 import { countAccepted, removeAccepted } from '../src/simulation/regles/belle-qualite';
 import { giveItem } from '../src/simulation/sac/actions';
@@ -176,6 +177,23 @@ describe('l’auteur d’une étape', () => {
       expect([held(owner, 'hache'), held(owner, 'hache-forgee')]).toEqual([0, 1]);
       expect([held(other, 'hache'), held(other, 'hache-forgee')]).toEqual([0, 0]);
     });
+
+  it('un don après un geste commun: chacun son jour, et toujours à qui a la place (BW02)', () => {
+    const steps = content.places.aubrune?.quests[LETTERS]?.chapters.flatMap((c) => c.steps) ?? [];
+    const back = steps.find((step) => step.id === 'retour');
+    if (back === undefined) throw new Error('retour');
+    const sim = aubruneAt(content, {});
+    const look = { world: sim.world, content };
+    sim.world.common.day = 7;
+    expect(stepActor(look, back, null)).toBe(0);
+    sim.world.common.day = 8;
+    expect(stepActor(look, back, null)).toBe(1);
+    // Les poches de celui dont c'est le tour débordent: à l'autre.
+    while (giveItem(contextOf(sim), 1, 'pierre', 1) > 0);
+    expect(stepActor(look, back, null)).toBe(0);
+    // L'auteur, s'il y en a un, garde son don.
+    expect(stepActor(look, back, 1)).toBe(1);
+  });
 
   it('chacun ses objets, un seul devant Mado: rien ne passe', () => {
     const sim = atForge();

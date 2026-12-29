@@ -397,7 +397,8 @@
             {
               "type": "give_item",
               "item": "graines-oeillet",
-              "count": 3
+              "count": 2,
+              "to": "duo"
             }
           ]
         }

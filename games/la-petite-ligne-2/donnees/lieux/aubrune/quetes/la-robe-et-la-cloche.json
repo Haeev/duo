@@ -390,7 +390,8 @@
             {
               "type": "give_item",
               "item": "griffes-de-muguet",
-              "count": 2
+              "count": 1,
+              "to": "duo"
             },
             {
               "type": "give_item",

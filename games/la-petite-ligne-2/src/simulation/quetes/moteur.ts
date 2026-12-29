@@ -175,7 +175,8 @@ export function stepGiftRefusal(
 
 /**
  * À qui vont les effets d'une étape franchie sans auteur (remise à deux): à qui a sur soi ce qu'elle
- * reprend (`take_item`), et qui reçoit donc ce qu'elle rend; sinon au premier joueur.
+ * reprend (`take_item`), et qui reçoit donc ce qu'elle rend. Un don sans `to` après une scène ou un
+ * geste commun: à qui a la place; si les deux l'ont, chacun son jour, jamais toujours au même.
  */
 export function stepActor(
   look: { readonly world: ReadonlyWorld; readonly content: Content },
@@ -184,7 +185,13 @@ export function stepActor(
 ): PlayerIndex {
   if (by !== null) return by;
   const taken = step.onDone.filter((e) => e.type === 'take_item');
-  if (taken.length === 0) return 0;
+  if (taken.length === 0) {
+    const gifts = step.onDone.filter((e) => e.type === 'give_item' && e.to === undefined);
+    if (gifts.length === 0 || step.done.some((c) => c.type === 'deliver')) return 0;
+    const turn: PlayerIndex = look.world.common.day % 2 === 0 ? 1 : 0;
+    const hasRoom = exchangeRefusal(look, turn, gifts as Effect[]) === null;
+    return hasRoom ? turn : turn === 0 ? 1 : 0;
+  }
   const holds = (p: PlayerIndex): boolean =>
     taken.every((e) => countAccepted(look.content, look.world.players[p], e.item) >= e.count);
   return !holds(0) && holds(1) ? 1 : 0;
