@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "etal-de-tourtes-du-soir",
-  "name": "Étal de tourtes du soir",
+  "name": "Étal de tourtes à regarder",
   "model": "etal",
   "size": {
     "w": 1,
@@ -9,7 +9,7 @@
   },
   "solid": true,
   "placeable": false,
-  "pourquoi": "La table de la marchande de tourtes, le soir, rue de la Lampisterie: elle se regarde. Elle ne vendra que le jour où la marchande sera là.",
+  "pourquoi": "Un étal que personne ne tient encore (le soir rue de la Lampisterie, la buvette du quai 9, la boulangerie du Terminus): il se regarde. Il ne vendra que le jour où quelqu'un le tiendra.",
   "series": null,
   "bricks": [],
   "placement": {

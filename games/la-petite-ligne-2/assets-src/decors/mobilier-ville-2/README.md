@@ -10,7 +10,9 @@ bash games/la-petite-ligne-2/assets-src/decors/mobilier-ville-2/construire.sh
 | ----------------------- | ----------------------------------------------------------------------- |
 | `mobilier-ville-2.toml` | une entrée par modèle, et les teintes ajoutées au nuancier              |
 | `places.py`             | les formes, une fonction par `sorte`; lettres et chiffres dans `SIGNES` |
-| `construire_places.py`  | écriture du GLB (230 000 octets au plus), contrôles, manifeste          |
+| `construire_places.py`  | écriture du GLB (310 000 octets au plus), contrôles, manifeste          |
+
+Le plafond (`POIDS_MAX`) est passé de 255 000 à 310 000 octets pour la charrette du livreur et le poste du cireur (c6d70f41); avec l'arche du porche et ses piles, le fichier en pèse 307 580. Il ne se relève plus sans l'accord du manager.
 
 À savoir avant de poser (rotation 0, façade au sud):
 

@@ -777,7 +777,7 @@
       "leve": "Berthe arrive avec la clé (acte 3)",
       "objet": "portail cadenassé",
       "modele": "gate-padlocked",
-      "efface": "les vantaux de planches cachent le joueur qui passe derrière; le portail s'efface en entier, vantail nord et portillon de la berge compris: exception acceptée, un verrou n'a qu'un réglage et cela dure un ou deux pas",
+      "efface": "les vantaux de planches cachent le joueur qui passe derrière. Exception mesurée: le portail s'efface d'un bloc, piliers et vantail nord compris, sur 5 à 7 m de traversée (environ 4 s au pas); on garde ce défaut plutôt qu'un joueur caché, tant que le rendu juge le modèle entier. Le portillon de la berge, plus bas que les épaules, reste plein",
       "emprise": { "largeur": 4, "profondeur": 1 },
       "pieds": [
         {
@@ -13354,25 +13354,7 @@
           "x": 2.5,
           "y": 35.5,
           "rotation": 2,
-          "pourquoi": "la sortie, dans l'axe des rails: son seuil de pierre claire, sur les 3 m où l'on passe"
-        },
-        {
-          "id": "tunnel-borne-o",
-          "type": "borne-de-tunnel",
-          "modele": "tunnel-bollard",
-          "x": 0.5,
-          "y": 35.5,
-          "rotation": 2,
-          "pourquoi": "à l'ouest de la sortie, contre la paroi: elle borde les 3 m où l'on passe et se voit dans le noir"
-        },
-        {
-          "id": "tunnel-borne-e",
-          "type": "borne-de-tunnel",
-          "modele": "tunnel-bollard",
-          "x": 4.5,
-          "y": 35.5,
-          "rotation": 2,
-          "pourquoi": "à l'est de la sortie, contre la paroi: elle borde les 3 m où l'on passe et se voit dans le noir"
+          "pourquoi": "la tête du tunnel vue du dedans: les pieds de l'arc du portail (4,6 m d'ouverture, comme dehors), blanchis à la chaux, et leur seuil; on sort sur toute la largeur"
         },
         {
           "id": "tunnel-plaque",
@@ -13442,7 +13424,7 @@
           "regard": 2,
           "dehors": { "x": 362.5, "y": 50.5, "regard": 0 },
           "noeud": "portail",
-          "largeur": 3,
+          "largeur": 4.6,
           "objet": "tunnel-sortie",
           "pourquoi": "la bouche du tunnel, sous l'arc du portail, dans l'axe des rails"
         },

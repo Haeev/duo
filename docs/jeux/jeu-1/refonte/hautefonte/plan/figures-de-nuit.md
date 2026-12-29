@@ -30,4 +30,4 @@ Puis un candélabre à l'angle de huit autres carrefours dont le milieu restait 
 
 À venir: un kiosque de cocher et une vespasienne, dont la demande est écrite dans `demande-3d-nuit.md`.
 
-Places gardées pour deux horloges de rue, quand leurs aiguilles suivront l'heure du monde: (188,5; 424,5) au coin du boulevard, à la place du candélabre; (125,5; 428,5) au bord de la Lampisterie, devant l'horlogerie (et non au milieu du trottoir, où elle gênait).
+Deux horloges de rue à quatre cadrans, dont les aiguilles suivent l'heure du monde, se lisent à la lumière d'un candélabre voisin qui reste en place: (190,5; 426,5) au coin du boulevard et de la rue du Terminus, (127,5; 432,5) contre la façade de la Cité, entre le banc et la boîte aux lettres.

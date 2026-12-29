@@ -2,7 +2,7 @@
 
 Pour la Gare d'Hautefonte, la nuit (relecture PS08). Création du studio, style encre du jeu, teintes de la Compagnie (`Teintes` de `assets-src/decors/`), par script Blender dans la chaîne `mobilier-ville`. Repère: mètres, façade au sud (rotation 0), origine au sol au milieu de l'emprise. Époque de la maquette: un temps sans date, fonte et bois peint, perches de tram, pas de néon.
 
-**Poids**: les décors de la ville tiennent en 2,5 Mio et 6 fichiers. `ville-places.glb` est à 200 octets de son plafond de 310 000: ces deux modèles demandent soit un relèvement de ce plafond (le total de la ville a environ 140 ko de marge), soit un autre fichier. À décider par la maître avant de lancer.
+**Poids** (relevé du 2026-12-29): les décors de la ville tiennent en 2,5 Mio et 6 fichiers; `ville-mobilier.glb` (2 024 044 octets) et `ville-places.glb` (307 580) en laissent 289 816. Mais `ville-places.glb` n'est plus qu'à 2 420 octets de son propre plafond de 310 000 (`POIDS_MAX`): ces deux modèles demandent soit un relèvement de ce plafond, soit un autre fichier. À décider par la maître avant de lancer.
 
 ## 1. Kiosque de cocher (`cabman-shelter`)
 
