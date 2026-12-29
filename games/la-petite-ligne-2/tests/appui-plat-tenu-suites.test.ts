@@ -258,10 +258,12 @@ describe('KK03: le plat gardé se dit en peu de mots, et se mange depuis le sac'
     const appui = { type: 'refused', player: 0, reason: 'quest-meal', target: null } as const;
     ecran.emit({ ...appui, player: 1 });
     ecran.frames(2);
-    expect(ecran.notice()).not.toContain(TEXTS.notices.mealHint);
+    expect(ecran.notice()).not.toContain('Tu peux le manger');
     ecran.emit(appui);
     ecran.frames(2);
-    expect(ecran.notice()).toContain('Tu peux le manger depuis le sac.');
+    expect(ecran.notice().replaceAll('\u00a0', ' ')).toContain(
+      'Tu peux le manger depuis le carnet (C).',
+    );
     const vus = new Map<string, string>();
     const memoire = {
       getItem: (k: string) => vus.get(k) ?? null,
@@ -276,6 +278,63 @@ describe('KK03: le plat gardé se dit en peu de mots, et se mange depuis le sac'
     // Sans mémoire de la machine: une fois par partie.
     const sans = createMealHint(null);
     expect([sans.first(), sans.first()]).toEqual([true, false]);
+    vi.unstubAllGlobals();
+  });
+
+  it('l’avis n’est noté « vu » qu’une fois à l’écran, et ne paraît pas longtemps après (IR03)', () => {
+    installDom();
+    const { sim, refus } = oeufDesLumignons();
+    expect(ANNEE.some((jour) => refus(jour) === 'quest-meal')).toBe(true);
+    const ecran = machine(sim, 0, heldLot().lot);
+    const appui = { type: 'refused', player: 0, reason: 'quest-meal', target: null } as const;
+    const dit = (): boolean => ecran.notice().includes('Tu peux le manger');
+    ecran.frames(2);
+    // Une conversation tient la file: l'avis attend, trop longtemps pour servir encore.
+    sim.world.players[0].talk = { villager: 'firmin', dialogue: 'firmin-quotidien', node: 'n1' };
+    ecran.emit(appui);
+    ecran.frames(2200);
+    sim.world.players[0].talk = null;
+    ecran.frames(40);
+    expect(dit()).toBe(false);
+    // Jamais lu: le refus suivant le dit, une fois, et l'autre refus ne le répète pas.
+    ecran.emit(appui);
+    ecran.frames(4);
+    expect(dit()).toBe(true);
+    ecran.frames(400);
+    expect(dit()).toBe(false);
+    ecran.emit(appui);
+    ecran.frames(40);
+    expect(dit()).toBe(false);
+    vi.unstubAllGlobals();
+  });
+
+  it('la réponse de la partie passe avant la mention, qui revient après une flèche (IR01)', () => {
+    installDom();
+    const { sim, refus } = oeufDesLumignons();
+    expect(ANNEE.some((jour) => refus(jour) === 'quest-meal')).toBe(true);
+    const ecran = machine(sim, 0, heldLot().lot);
+    ecran.frames(2);
+    ecran.key('KeyC');
+    ecran.frames(2);
+    const dit = (): string | undefined => ecran.root.querySelector('.equip-note')?.textContent;
+    expect(dit()).toBe('L’histoire en a besoin');
+    for (const reason of ['too-far', 'other-pockets-full', 'tram-drop']) {
+      ecran.emit({ type: 'refused', player: 0, reason, target: null });
+      ecran.frames(2);
+      expect(dit(), reason).toBe(refusalText(reason));
+      ecran.key('ArrowRight');
+      ecran.key('ArrowLeft');
+      ecran.frames(2);
+      expect(dit(), reason).toBe('L’histoire en a besoin');
+    }
+    // Ventre plein, le bouton se refuse: la réponse au don passe encore avant.
+    sim.world.players[0].needs.hunger = 100;
+    ecran.frames(2);
+    const full = dit();
+    ecran.emit({ type: 'refused', player: 0, reason: 'too-far', target: null });
+    ecran.frames(2);
+    expect(dit()).toBe(refusalText('too-far'));
+    expect(full).not.toBe(refusalText('too-far'));
     vi.unstubAllGlobals();
   });
 

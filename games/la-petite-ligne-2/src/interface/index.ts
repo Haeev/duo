@@ -266,6 +266,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
   let glanceUntil = -1;
   const runHint = createRunHint(view.content, options.storage);
   const mealHint = createMealHint(options.storage);
+  let mealHintShown = false;
   // Répliques qui ouvrent un écran (`opens` des données): la table des écrans ouvrables.
   const dialogueScreens = createDialogueScreens(
     {
@@ -605,8 +606,22 @@ export function createInterface(options: InterfaceOptions): GameInterface {
           !shownInDeco
         )
           hud.refusal(now, refusalLine(event.reason, event.target));
-        if (event.player === me && event.reason === 'quest-meal' && mealHint.first())
-          hud.queueNotice('sac', TEXTS.notices.mealHint);
+        if (event.player === me && event.reason === 'quest-meal' && !mealHintShown) {
+          // Noté « vu » quand il paraît; trop vieux, il ne dirait plus de quel plat il parle.
+          const at = now;
+          hud.queueNotice(
+            'sac',
+            () => {
+              if (!mealHintShown && now - at > UI_TUNING.stepLine.staleMs) return '';
+              mealHintShown ||= mealHint.first();
+              return mealHintShown
+                ? fill(TEXTS.notices.mealHint, { touche: pad.label('notebook') })
+                : '';
+            },
+            0,
+            'plat-garde',
+          );
+        }
         // Un train est attendu: la fiche du véhicule dit pourquoi il ne part pas.
         if (event.player === me && event.reason === 'train-due' && event.target !== null) {
           const world = view.world();

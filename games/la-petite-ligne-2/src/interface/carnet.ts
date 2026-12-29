@@ -328,9 +328,10 @@ export function createNotebook(
       if (equip.kind === 'refused') refusedNote = equip.text;
       if (stow.kind === 'refused') refusedNote = stow.text;
     }
-    // Sinon, la réponse de la partie (le sac équipé a quitté sa case: la fiche est alors vide).
-    const kept = keptNote === null ? equipNote : { ok: true, text: keptNote };
-    const reason = refusedNote === null ? kept : { ok: false, text: refusedNote };
+    // La réponse de la partie d'abord (« Trop loin »), jusqu'à la case suivante: une mention permanente
+    // la cacherait, et le HUD ne la redit pas.
+    const kept = keptNote === null ? null : { ok: true, text: keptNote };
+    const reason = equipNote ?? (refusedNote === null ? kept : { ok: false, text: refusedNote });
     if (reason !== null)
       page.append(
         el('div', { class: `equip-note equip-note--${reason.ok ? 'ok' : 'refus'}` }, [
