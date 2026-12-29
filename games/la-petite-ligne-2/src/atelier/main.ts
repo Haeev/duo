@@ -12,7 +12,12 @@
  * `qualite` (`high` par défaut), `echelle` (netteté du rendu encré, 1 par défaut).
  */
 import { type Content, loadContent, type PlaceContent } from '../donnees/charger';
-import { ALL_DATA_FILES, INCOMPLETE_PLACES, STALE_PLACES } from '../donnees/fichiers-outils';
+import {
+  ALL_DATA_FILES,
+  INCOMPLETE_PLACES,
+  LOT_FAULTS,
+  STALE_PLACES,
+} from '../donnees/fichiers-outils';
 import { floorExtent } from '../rendu/cadrage';
 import { INK_SETTINGS } from '../rendu/encre/reglages';
 import { createRenderer, gameDecorModels, type GameRenderer } from '../rendu/index';
@@ -81,6 +86,7 @@ import {
   showroom,
   standingSpot,
 } from './catalogue';
+import { keepSaved, readSaved } from './enregistre';
 import { findPlaces } from './places';
 import { drawLegend, drawTitle, PLANCHE, plancheViews, type Slot } from './planche';
 import {
@@ -751,14 +757,17 @@ async function ready(): Promise<Diagnostic> {
 // ---------------------------------------------------------------------------------------------
 // API
 
-/** Lieu périmé, ouvert pour être corrigé: on montre la dernière fabrication, et on le dit. */
+/**
+ * Ce qu'il faut savoir de ce qui est ouvert: un lieu périmé, montré tel que fabriqué la dernière
+ * fois, et les ressources mal réservées.
+ */
 function staleNote(): string | null {
-  if (space === null) return null;
+  const faults = LOT_FAULTS.length === 0 ? null : LOT_FAULTS.join('; ');
+  if (space === null) return faults;
   const stale = STALE_PLACES[space.place];
   const partly = opened.avis[space.place];
-  return stale === undefined
-    ? null
-    : `${partly === undefined ? '' : `${partly}; `}${stale}; en attendant, tu vois sa dernière fabrication. S'il refuse de se refabriquer, corrige-le ici puis enregistre`;
+  if (stale === undefined) return faults;
+  return `${faults === null ? '' : `${faults}; `}${partly === undefined ? '' : `${partly}; `}${stale}; en attendant, tu vois sa dernière fabrication. S'il refuse de se refabriquer, corrige-le ici puis enregistre`;
 }
 
 function stateReport(): StateReport {
@@ -797,8 +806,6 @@ function open(id: string, options: MomentOptions = {}): StateReport {
   }
   space = next;
   moment = nextMoment;
-  const stale = staleNote();
-  if (stale !== null) showError(stale);
   refreshPanel();
   return stateReport();
 }
@@ -1169,9 +1176,12 @@ function changeLines(before: Content, after: Content, placeId: string): ChangeLi
 }
 
 async function compareView(
-  controle: readonly CoherenceNote[] = [],
+  checked: readonly CoherenceNote[] = [],
   format?: ImageFormat,
 ): Promise<{ diagnostic: CompareReport; image: string }> {
+  const said = staleNote();
+  const controle: readonly CoherenceNote[] =
+    said === null ? checked : [{ niveau: 'alerte', message: said }, ...checked];
   const started = performance.now();
   const open = requireSpace();
   const lines = changeLines(baseContent, content, open.place);
@@ -1968,6 +1978,10 @@ function refreshPanel(): void {
     }),
   );
 
+  const said = staleNote();
+  const note = said === null ? null : document.createElement('p');
+  if (note !== null) note.textContent = said;
+
   const errors = document.createElement('pre');
   errors.className = 'erreur';
   errors.textContent = panelError;
@@ -1975,6 +1989,7 @@ function refreshPanel(): void {
 
   panel.replaceChildren(
     block('Atelier', places),
+    ...(note === null ? [] : [block('À savoir', note)]),
     block(`Heure: ${momentReport(content, moment).heure}`, hour),
     block('Vue', ...views),
     block('Calques', ...toggles),
@@ -1985,7 +2000,7 @@ function refreshPanel(): void {
 }
 
 /** Ce que le dernier enregistrement a dit (panneau). */
-let saveStatus = '';
+let saveStatus = readSaved(window.sessionStorage);
 
 /**
  * Enregistre les opérations en attente par la session du pilote (`pnpm atelier page`), qui écrit
@@ -2025,13 +2040,16 @@ async function saveFromPage(malgre?: string): Promise<void> {
       raison?: string;
       fautes?: string[];
       controle?: CoherenceNote[];
+      operations?: { page: number };
+      avis?: string[];
     };
   };
   const result = reply.resultat;
   if (reply.ok !== true || result === undefined) {
     saveStatus = `Refusé: ${reply.erreur ?? 'réponse illisible'}`;
   } else if (result.enregistre === true) {
-    // La page repart de l'espace ouvert, sur les données écrites.
+    // La page repart de l'espace ouvert, sur les données écrites; elle y dira ce qui a été remplacé.
+    keepSaved(window.sessionStorage, result);
     if (space !== null)
       params.set(
         'lieu',

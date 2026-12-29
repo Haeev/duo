@@ -20,8 +20,6 @@ export interface HistoireSettings {
   readonly missedMs: number;
   /** Congé d'un habitant que son train appelle (ms): une phrase. */
   readonly farewellMs: number;
-  /** Un congé caché par un écran se lit encore à sa fermeture pendant ce temps (ms). */
-  readonly maskedMs: number;
   /** Une conversation fermée depuis moins que cela (ms) est celle que le congé vient de finir. */
   readonly ownTalkMs: number;
   /** Écrans illisibles: délai avant un nouvel essai (ms), et nombre d'essais. */
@@ -43,7 +41,6 @@ export const HISTOIRE_SETTINGS: HistoireSettings = {
   missedMs: 10_000,
   farewellMs: 5000,
   ownTalkMs: 1000,
-  maskedMs: 90_000,
   retryMs: 3000,
   loadTries: 4,
   loadHoldMs: 1500,

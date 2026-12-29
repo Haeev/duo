@@ -986,6 +986,27 @@ def _une_fleur(entree: dict, ctx: Contexte, graine: float) -> Atelier:
             s.tube([(x, 0, z, 0.009), (x + penche(graine + i, 0.03), h, z + penche(graine + i + 2, 0.03), 0.007)], 3, "tige", tige[i % len(tige)], rond=True)
             _corolle(s, x + penche(graine + i, 0.03), h, z + penche(graine + i + 2, 0.03), 0.05, 5, corolle[i % len(corolle)], ton(corolle[0], 0.8), graine + i, creux=0.012)
         return s
+    if sorte == "jardin-fou":
+        # Ce qui repousse dans la planche du cantonnier: une butte de terre noire, des violettes et
+        # des capucines au ras, des poireaux montés. Rien de tel dans l'herbe d'à côté.
+        terre = ctx.tons("terre_mouillee")
+        s.octa(0.36, 0.07, 0.3, at(0, 0, 0, graine), "terre", terre[0], dessus=ctx.un("terre_mouillee_dessus"))
+        futs, lames = ctx.tons("poireau_fut"), ctx.tons("poireau_feuille")
+        for i, (x, z) in enumerate(((-0.14, -0.1), (0.13, -0.12))):
+            s.tube([(x, 0.03, z, 0.032), (x, H * 0.45, z, 0.028)], 5, "fleur", futs[i])
+            for k in range(3):
+                a = (k - 1) * 0.9 + 0.2
+                s.feuille((x, H * 0.4, z), (math.sin(a), 0.9, math.sin(a) * 0.4), H * 0.72, 0.09, "tige", lames[k % len(lames)], envers=ton(lames[0], 0.8), cambre=0.55)
+        for i in range(n):
+            a = graine + i / n * math.tau
+            x, z = math.cos(a) * 0.25, 0.06 + math.sin(a) * 0.19
+            feuilles = ctx.tons("feuille_capucine")
+            for k in range(1 + i % 2):
+                b = a + k * 2.6
+                s.feuille((x, 0.03, z), (math.cos(b), 0.55, math.sin(b)), 0.17, 0.12, "tige", feuilles[(i + k) % len(feuilles)], envers=ton(feuilles[0], 0.75), cambre=0.35)
+            tons = corolle if i % 2 == 0 else ctx.tons("capucine")
+            _corolle(s, x, 0.15, z, 0.075, 5, tons[i % len(tons)], ton(tons[0], 0.8), graine + i)
+        return s
     _touffe_d_herbe(s, ctx, 0, 0, graine, 0.2, 6)
     for i in range(n):
         a = graine + i * 2.4

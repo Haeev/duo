@@ -14,6 +14,7 @@ import {
   openSpace,
   replayOperations,
 } from '../src/atelier/donnees';
+import { keepSaved, readSaved } from '../src/atelier/enregistre';
 import type { WitnessOptions } from '../src/atelier/types';
 import { dataFiles, gameContent } from './aides';
 
@@ -112,6 +113,20 @@ describe('lieu à lots dans l’Atelier', () => {
     expect(() => openableContent({ ...files, 'lieux/aubrune/carte.json': {} }, perimes)).toThrow(
       /aubrune\/carte\.json/,
     );
+  });
+
+  it('FD05: la page garde l’avis d’un enregistrement, et le montre une fois rechargée', () => {
+    const tiroir = new Map<string, string>();
+    const garde = {
+      getItem: (key: string) => tiroir.get(key) ?? null,
+      setItem: (key: string, value: string) => void tiroir.set(key, value),
+      removeItem: (key: string) => void tiroir.delete(key),
+    };
+    keepSaved(garde, { operations: { page: 2 }, avis: ['« banc »: ta place la remplace'] });
+    expect(readSaved(garde)).toBe('Enregistré: 2 opération(s). « banc »: ta place la remplace');
+    expect(readSaved(garde), 'une seule fois').toBe('');
+    keepSaved(garde, { operations: { page: 1 } });
+    expect(readSaved(garde)).toBe('Enregistré: 1 opération(s).');
   });
 
   it('EY08: la page est prévenue pour tout ce que couvre l’empreinte, et pour rien d’autre', () => {

@@ -37,7 +37,7 @@
     }
   },
   "bands": {
-    "cinq-douze": [4.75, 5.25],
+    "cinq-douze": [5, 5.25],
     "apres-douze": [5.25, 5.75],
     "aube": [5, 8],
     "matin": [8, 12.5],
@@ -228,7 +228,7 @@
   "pacings": {
     "steady": null,
     "normal": { "playSeconds": [150, 240], "quietSeconds": [50, 100] },
-    "rare": { "playSeconds": [90, 150], "quietSeconds": [100, 160] },
+    "rare": { "playSeconds": [90, 150], "quietSeconds": [115, 145] },
     "long": { "playSeconds": [240, 360], "quietSeconds": [40, 70] }
   },
   "rules": [
@@ -257,9 +257,21 @@
       "pacing": "steady"
     },
     {
+      "id": "felee-nuit",
+      "when": { "scenes": ["la-felee-sonne"], "afterSeconds": 5 },
+      "play": "bourg-nuit",
+      "pacing": "steady"
+    },
+    {
       "id": "coups-a-nu",
       "when": {
-        "scenes": ["la-sonnerie-de-5h12", "la-pose-longue", "l-autorail-creme", "en-voiture"]
+        "scenes": [
+          "la-sonnerie-de-5h12",
+          "la-pose-longue",
+          "l-autorail-creme",
+          "en-voiture",
+          "la-felee-sonne"
+        ]
       },
       "play": null,
       "pacing": "steady",
@@ -374,6 +386,16 @@
       "when": { "events": ["train-du-samedi"] },
       "play": "air-sifflet-du-samedi",
       "pacing": "normal"
+    },
+    {
+      "id": "apres-l-adieu",
+      "when": {
+        "places": ["aubrune"],
+        "bands": ["cinq-douze", "apres-douze"],
+        "seen": ["en-voiture"]
+      },
+      "play": "air-sonnerie-de-5h12",
+      "pacing": "steady"
     },
     {
       "id": "apres-les-coups",

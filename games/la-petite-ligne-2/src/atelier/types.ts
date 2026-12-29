@@ -339,6 +339,8 @@ export type SourceOperation =
        * n'est pas réécrit, le plan peut être plus récent que la page.
        */
       readonly avant?: { readonly x: number; readonly y: number; readonly rotation: Quarter };
+      /** Meuble de départ d'un logement: son type, pour le reconnaître si la liste a bougé. */
+      readonly prop?: string;
       /** Nouveau « pourquoi » (meubles de `objects` seulement). */
       readonly pourquoi?: string;
       /** Condition de présence nommée du plan (dehors seulement), pour l'enregistrement. */
@@ -350,6 +352,10 @@ export type SourceOperation =
       readonly liste: 'objects' | 'furnished';
       readonly id: string;
       readonly index: number;
+      /** Meuble de départ d'un logement: son type, pour le reconnaître si la liste a bougé. */
+      readonly prop?: string;
+      /** Meuble de départ: où la page le montrait. */
+      readonly avant?: { readonly x: number; readonly y: number; readonly rotation: Quarter };
     };
 
 export interface ApplyReport {

@@ -1,0 +1,100 @@
+// Le haut de l'écran mesuré dans la page: qui y est, avec quelle taille, et qui croise qui. Un élément
+// absent ou sans taille est une erreur, jamais un croisement de moins.
+import { probeCall } from './contenu';
+import type { Side } from './duo';
+
+/** Ce qu'on mesure en haut de l'écran; chacun doit être là, avec une taille, quand on l'attend. */
+export const PARTS = {
+  avis: '.notice',
+  rappel: '.decision-rappel',
+  fête: '.annonce',
+  horloge: '.hud-clock',
+  besoins: '.needs',
+  endurance: '.stamina',
+  niveau: '.lpl-quilles .lpl-quilles-niveau',
+} as const;
+export type Part = keyof typeof PARTS | 'personnage';
+
+/** Tient ces éléments montrés (ou cachés), quoi qu'en dise le jeu à chaque image; `null`: les rend. */
+export async function pin(side: Side, shown: Partial<Record<Part, boolean>>): Promise<void> {
+  await side.game().evaluate(
+    ([parts, wanted]) => {
+      for (const [name, on] of Object.entries(wanted)) {
+        const node = document.querySelector<HTMLElement>(
+          `.lpl-ui > ${(parts as Record<string, string>)[name] ?? '?'}`,
+        );
+        if (node === null) throw new Error(`absent: ${name}`);
+        Reflect.deleteProperty(node, 'hidden');
+        node.hidden = !on;
+        Object.defineProperty(node, 'hidden', {
+          get: () => !on,
+          set: () => undefined,
+          configurable: true,
+        });
+      }
+    },
+    [PARTS, shown] as const,
+  );
+}
+
+/** Taille d'interface tenue, comme le réglage du carnet la pose à chaque image. */
+export async function scaleTo(side: Side, zoom: number): Promise<void> {
+  await side.game().evaluate((value) => {
+    const style = document.querySelector<HTMLElement>('.lpl-ui')?.style;
+    if (style === undefined) throw new Error('interface');
+    Reflect.deleteProperty(style, 'zoom');
+    style.setProperty('zoom', String(value));
+    Object.defineProperty(style, 'zoom', {
+      get: () => String(value),
+      set: () => undefined,
+      configurable: true,
+    });
+  }, zoom);
+}
+
+/** Les paires qui se croisent parmi ces éléments, et ceux qui sortent de l'écran. */
+export async function crossings(
+  side: Side,
+  index: number,
+  wanted: readonly Part[],
+): Promise<string[]> {
+  // Deux relevés du rappel et de la file au moins.
+  await side.page.waitForTimeout(700);
+  const body = (await side.world())?.players[index]?.body;
+  if (body === undefined) throw new Error('joueur');
+  const at = async (height: number): Promise<{ x: number; y: number }> => {
+    const p = (await probeCall(side, 'project', body.x, body.y, height)) as {
+      x: number;
+      y: number;
+    };
+    return p;
+  };
+  const [feet, head] = [await at(0), await at(1.9)];
+  const half = (feet.y - head.y) * 0.25;
+  return await side.game().evaluate(
+    ([parts, names, person]) => {
+      const boxes = names.map((name) => {
+        if (name === 'personnage') return { name, ...person };
+        const node = document.querySelector<HTMLElement>(`.lpl-ui > ${parts[name]}`);
+        const b = node?.getBoundingClientRect();
+        if (b === undefined || b.width < 20 || b.height < 5)
+          throw new Error(`sans taille: ${name}`);
+        return { name, left: b.left, right: b.right, top: b.top, bottom: b.bottom };
+      });
+      const out = boxes
+        .filter((b) => b.left < 0 || b.top < -4 || b.right > innerWidth || b.bottom > innerHeight)
+        .map((b) => `${b.name} hors de l'écran`);
+      boxes.forEach((a, i) => {
+        for (const b of boxes.slice(i + 1))
+          if (a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom)
+            out.push(`${a.name} et ${b.name}`);
+      });
+      return out;
+    },
+    [
+      PARTS,
+      wanted,
+      { left: feet.x - half, right: feet.x + half, top: head.y, bottom: feet.y },
+    ] as const,
+  );
+}

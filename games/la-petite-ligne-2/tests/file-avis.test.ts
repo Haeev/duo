@@ -43,6 +43,24 @@ function withoutFacts(from: Content): Content {
   return { ...from, places: { ...from.places, [AUBRUNE]: { ...place, quests } } };
 }
 
+/** Le même contenu, où ces étapes ont ces textes. */
+function withFacts(from: Content, facts: Readonly<Record<string, string>>): Content {
+  const place = placeOf(from);
+  const quests = Object.fromEntries(
+    Object.entries(place.quests).map(([id, line]) => {
+      const chapters = line.chapters.map((c) => ({
+        ...c,
+        steps: c.steps.map((s) => {
+          const doneText = facts[s.id];
+          return doneText === undefined ? s : { ...s, doneText };
+        }),
+      }));
+      return [id, { ...line, chapters }];
+    }),
+  );
+  return { ...from, places: { ...from.places, [AUBRUNE]: { ...place, quests } } };
+}
+
 /** Le HUD du joueur 1, branché sur les lignes d'étape comme dans `interface/index.ts`. */
 function hudOf(from: Content = content) {
   const page = installDom();
@@ -1161,6 +1179,81 @@ describe('file des avis', () => {
     listen(1000);
     listen(1000, true);
     expect(heard.slice(-2)).toEqual(['Une', '']);
+  });
+
+  it('après C, un fait déjà lu ne revient pas; coupé trop tôt, il revient (DB01)', async () => {
+    // Deux faits courts dans la même ligne, chacun avec sa conversation à lire.
+    for (const [before, back] of [
+      [500, 1],
+      [6000, 0],
+      [12_000, 0],
+    ] as const) {
+      const h = hudOf(
+        withFacts(content, {
+          confidence: 'Honorine a parlé.',
+          version: 'Marthe a parlé.',
+        }),
+      );
+      await h.ready();
+      for (const [quest, step] of [
+        ['la-minute-d-ecart', 'confidence'],
+        ['la-robe-et-la-cloche', 'version'],
+      ] as const) {
+        const talk = allTalks(quest).find((t) => t.step === step);
+        remember(contextOf(h.sim), `entendu.${AUBRUNE}.${talk?.dialogue ?? '?'}.j0`, 1, 0);
+        h.lines.onEvent({ type: 'quest_step_done', quest, step, by: 0 });
+      }
+      h.run(UI_TUNING.stepLine.staleMs + 1000, true);
+      const [seen] = h.run(before);
+      expect(seen?.text).toBe(
+        '2 étapes franchies par Ada. Honorine a parlé. Marthe a parlé. À lire au carnet (C).',
+      );
+      const reader = createStoryReader(
+        { invalidate: () => undefined, goto: () => undefined, keyLabel: azertyLabel },
+        content,
+        () => undefined,
+      );
+      expect(reader.takeAnnounced(h.sim.world, 1)).not.toBeNull();
+      h.run(3000, true);
+      expect(h.run(40_000), String(before)).toHaveLength(back);
+    }
+  });
+
+  it('les étapes qui reviennent après C se disent une à une, sans être recomptées (DB03)', async () => {
+    const { h, reader, fact } = await grouped([
+      { quest: 'la-robe-et-la-cloche', step: 'version', missed: true },
+      ...allSteps.slice(0, 5).map(({ quest, step }) => ({ quest, step, missed: false })),
+    ]);
+    expect(h.run(6000)[0]?.text).toMatch(/^6 étapes/);
+    expect(reader.takeAnnounced(h.sim.world, 1)).toBe('la-robe-et-la-cloche');
+    // Une étape neuve arrive entre-temps: elle ne se compte pas avec elles.
+    const fresh = allSteps[5];
+    if (fresh === undefined) throw new Error('étape');
+    h.lines.onEvent(fresh);
+    h.run(3000, true);
+    expect(h.run(120_000).map((s) => s.text)).toEqual(
+      allSteps.slice(0, 6).map(({ quest, step }) => `Étape franchie par Ada. ${fact(quest, step)}`),
+    );
+  });
+
+  it('l’avis attend que le titre d’une scène s’efface (DA08)', () => {
+    const h = hudOf();
+    const title = document.createElement('div') as unknown as FakeElement;
+    title.className = 'scene-title';
+    h.root.append(title);
+    h.hud.queueNotice('plume', 'Une');
+    expect(h.run(3500)).toEqual([]);
+    title.hidden = true;
+    expect(h.run(1000).map((s) => s.text)).toEqual(['Une']);
+  });
+
+  it('l’horloge n’est pas une zone d’annonce: elle parlerait toutes les deux secondes (DA07)', () => {
+    const h = hudOf();
+    h.run(500);
+    const clock = h.root.querySelector('.hud-clock');
+    expect(clock).not.toBeNull();
+    expect(clock?.getAttribute('role')).toBeNull();
+    expect(clock?.getAttribute('aria-live')).toBeNull();
   });
 
   it('un désaccord dépassé ne se lit pas: la décision prend sa place (CP01)', () => {

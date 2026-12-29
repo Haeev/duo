@@ -61,12 +61,36 @@ function citesResource(node: unknown, id: string): boolean {
   );
 }
 
+/** Le JSON d'un lieu pose-t-il l'un de ces meubles (`type` d'un objet, `prop` d'un logement) ? */
+function placesProp(node: unknown, props: ReadonlySet<string>): string | null {
+  if (typeof node !== 'object' || node === null) return null;
+  for (const [key, value] of Object.entries(node)) {
+    if ((key === 'type' || key === 'prop') && typeof value === 'string' && props.has(value))
+      return value;
+    const inside = placesProp(value, props);
+    if (inside !== null) return inside;
+  }
+  return null;
+}
+
 /**
- * Une ressource réservée n'est pas au démarrage: citée par un meuble hors du lot ou par un autre
- * lieu, elle arrêterait le jeu livré. La fabrication la refuse avant.
+ * Une ressource réservée n'est pas au démarrage: citée par un meuble hors du lot, ou posée dans un
+ * autre lieu (par son nom ou par un meuble réservé qui la donne), elle arrêterait le jeu livré.
  */
-function checkReserved(root: string, lots: readonly PlaceLot[]): void {
-  const claims = lots.flatMap((lot) => lot.ressources.map((id) => ({ id, lot })));
+function checkReserved(root: string, lots: readonly PlaceLot[], tell: Tell): void {
+  const claims = lots.flatMap((lot) =>
+    lot.ressources.map((id) => ({
+      id,
+      lot,
+      /** Meubles réservés qui la donnent. */
+      givers: new Set(
+        lot.props
+          .filter((file) => file.startsWith(`${PROPS}/`))
+          .filter((file) => citesResource(readJson(path.join(root, file)), id))
+          .map((file) => path.basename(file, '.json')),
+      ),
+    })),
+  );
   if (claims.length === 0) return;
   const data = path.join(root, 'donnees');
   const files = ['commun/meubles', 'lieux'].flatMap((folder) =>
@@ -78,18 +102,57 @@ function checkReserved(root: string, lots: readonly PlaceLot[]): void {
   );
   for (const file of files.sort()) {
     const text = readFileSync(path.join(root, file), 'utf8');
-    for (const { id, lot } of claims) {
+    for (const { id, lot, givers } of claims) {
       if (file.startsWith(`/donnees/lieux/${lot.place}/`) || lot.props.includes(file)) continue;
-      if (!text.includes(`"${id}"`) || !citesResource(JSON.parse(text), id)) continue;
-      throw new Error(
-        `donnees-src/lieux/${lot.place}/lot.json: ressource « ${id} » réservée au lot de ${lot.place}, mais citée par ${file.slice(1)}`,
+      const names = [id, ...givers].some((name) => text.includes(`"${name}"`));
+      if (!names) continue;
+      const data = JSON.parse(text) as unknown;
+      const giver = file.startsWith('/donnees/lieux/') ? placesProp(data, givers) : null;
+      if (giver === null && !citesResource(data, id)) continue;
+      tell(
+        `donnees-src/lieux/${lot.place}/lot.json: ressource « ${id} » réservée au lot de ${lot.place}, mais citée par ${file.slice(1)}${giver === null ? '' : ` (meuble « ${giver} »)`}`,
+        lot.place,
+        id,
       );
     }
   }
 }
 
+/** Reçoit une ressource mal réservée: la faute, le lieu du lot et la ressource. */
+type Tell = (fault: string, place: string, id: string) => void;
+const refuse: Tell = (fault) => {
+  throw new Error(fault);
+};
+
 /** Les lots déclarés dans ce paquet, dans l'ordre des lieux. Lève si une déclaration est fausse. */
 export function readLots(root: string): PlaceLot[] {
+  return lotsOf(root, refuse);
+}
+
+/**
+ * Les mêmes pour un serveur (Atelier, `pnpm dev`): une ressource mal réservée reste au démarrage, et
+ * sa faute se lit dans la page au lieu de la fermer. Seule la fabrication du jeu la refuse.
+ */
+function lotsToWorkOn(root: string): { readonly lots: PlaceLot[]; readonly faults: string[] } {
+  const faults: string[] = [];
+  const wrong = new Set<string>();
+  const lots = lotsOf(root, (fault, place, id) => {
+    faults.push(fault);
+    wrong.add(`${place} ${id}`);
+  });
+  const kept = lots.map((lot) => {
+    const out = lot.ressources.filter((id) => wrong.has(`${lot.place} ${id}`));
+    const sheets = new Set(out.map((id) => `${RESOURCES}/${id}.json`));
+    return {
+      ...lot,
+      props: lot.props.filter((file) => !sheets.has(file)),
+      ressources: lot.ressources.filter((id) => !out.includes(id)),
+    };
+  });
+  return { lots: kept, faults };
+}
+
+function lotsOf(root: string, tell: Tell): PlaceLot[] {
   const base = path.join(root, 'donnees-src', 'lieux');
   if (!existsSync(base)) return [];
   const seriesOf = new Map<string, string[]>();
@@ -127,8 +190,10 @@ export function readLots(root: string): PlaceLot[] {
     const sheets = ressources.map((id) => `${RESOURCES}/${id}.json`);
     for (const [i, sheet] of sheets.entries())
       if (!existsSync(path.join(root, sheet)))
-        throw new Error(
+        tell(
           `${file}: ressource « ${ressources[i] ?? ''} » sans fiche (${sheet.slice(1)})`,
+          place,
+          ressources[i] ?? '',
         );
     lots.push({
       place,
@@ -137,7 +202,7 @@ export function readLots(root: string): PlaceLot[] {
       portraits,
     });
   }
-  checkReserved(root, lots);
+  checkReserved(root, lots, tell);
   return lots;
 }
 
@@ -247,13 +312,24 @@ function moduleCode(name: string, lots: readonly PlaceLot[]): string | null {
   return null;
 }
 
+/** Ce qui cloche dans les `lot.json`, pour le dire dans la page de l'Atelier. */
+function faultsOf(root: string): string[] {
+  try {
+    return lotsToWorkOn(root).faults;
+  } catch (error) {
+    return [error instanceof Error ? error.message : String(error)];
+  }
+}
+
 /** Le greffon de Vite et de Vitest qui fournit les modules `virtual:lots/...`. */
 export function placeLots(): Plugin {
   let root = '';
+  let building = false;
   return {
     name: 'lpl-lots-lieux',
     configResolved(config) {
       root = config.root;
+      building = config.command === 'build';
     },
     // Page ouverte (`pnpm dev`): le module des textes entiers se relit dès que le disque change, et la
     // page se recharge. L'Atelier, lui, recharge la sienne entre deux commandes.
@@ -272,8 +348,12 @@ export function placeLots(): Plugin {
     },
     load(id) {
       if (!id.startsWith(`\0${PREFIX}`)) return null;
-      if (id === STUDIO_MODULE) return `export default ${JSON.stringify(entiersDuPaquet(root))};\n`;
-      return moduleCode(id.slice(PREFIX.length + 1), readLots(root));
+      if (id === STUDIO_MODULE)
+        return `export default ${JSON.stringify({ ...entiersDuPaquet(root), fautes: faultsOf(root) })};\n`;
+      return moduleCode(
+        id.slice(PREFIX.length + 1),
+        building ? readLots(root) : lotsToWorkOn(root).lots,
+      );
     },
   };
 }
