@@ -434,7 +434,7 @@ sequenceDiagram
 
 ### 8.7 Scores
 
-Fonction pure de l'historique, recalculée à l'affichage: victoires et égalités par jeu et au total pour les jeux en affrontement; nombre de parties et dernière progression pour les jeux en coopération. Les parties interrompues ne comptent pour rien dans le score; l'historique les affiche.
+Fonction pure de l'historique, recalculée à l'affichage: victoires et égalités par jeu et au total pour les jeux en affrontement; nombre de parties et dernière progression pour les jeux en coopération. Les parties interrompues d'un jeu avec fin de partie ne comptent pour rien dans le score; une séance compte dès 5 minutes, quelle que soit sa fin; l'historique les affiche.
 
 ## 9. Distribution des jeux
 
@@ -561,7 +561,7 @@ PC Windows 11, hypothèse prudente: Intel Core i3 de 8e génération (2 cœurs, 
 | F06 Déconnexion | pause des deux côtés, reconnexion, l'hôte garde l'état; marqueur de partie en cours et reprise à la dernière sauvegarde si Duo s'arrête chez l'hôte | sûre | ce qui suit la dernière sauvegarde est perdu si l'hôte s'arrête: la sauvegarde automatique du jeu le borne |
 | F07 Sauvegardes | révisions immuables et tête, écriture sûre, réplication, chaîne de révisions, copies de secours | sûre | place disque des grosses sauvegardes (jusqu'à 80 Mo pour 20 Mo et trois versions précédentes) |
 | F08 Historique | une entrée immuable par partie, écrite par l'hôte, union des deux copies; parties interrompues inscrites | sûre | 2 000 fichiers à lire sous Windows avec antivirus: mesure en CI, cache si besoin |
-| F09 Score cumulé | fonction pure de l'historique, parties interrompues exclues | sûre | aucun notable |
+| F09 Score cumulé | fonction pure de l'historique, parties interrompues exclues, séances comptées dès 5 minutes | sûre | aucun notable |
 | F10 Réglages | `settings.json` local; volumes reliés aux bus du SDK; taille de l'interface en `rem`; liaisons de touches tirées du manifeste | sûre | le HUD d'un jeu ne suit la taille de l'interface que s'il lit la valeur du SDK |
 | F11 Installation | electron-builder, ad hoc pour arm64, NSIS par utilisateur pour x64 (ADR 0011) | faisable | Gatekeeper à chaque version sous macOS, SmartScreen, Smart App Control bloquant |
 | F12 Nouveaux jeux | paquets signés sur GitHub Releases, catalogue, copie LAN dans les deux sens, import par fichier | sûre si le dépôt reste public | dépôt privé: second dépôt public ou import manuel |

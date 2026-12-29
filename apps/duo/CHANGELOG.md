@@ -16,7 +16,7 @@ Les changements de l'application Duo, version par version, écrits pour les deux
 - Si l'un des ordinateurs a été remplacé, le salon dit où se trouve votre ancienne partie et qui doit héberger pour la continuer, avant que vous n'en commenciez une autre.
 - Si Duo ne reconnaît pas l'ordinateur d'en face (réinstallé, ou un autre), il vous montre le même code sur les deux écrans: rien ne passe entre eux avant que vous ayez dit tous les deux que c'est bien lui.
 - Dans le salon, « Reprendre une autre sauvegarde »: les précédentes et les parties mises de côté, même anciennes, avec leur date et leur avancement. Duo demande confirmation avant d'en reprendre une.
-- Dans le salon, « Toutes vos séances réunies »: vos séances, votre temps de jeu ensemble et le total de ce que vous avez fait. « Voir les séances » ouvre tout l'historique, le même sur les deux ordinateurs.
+- Dans le salon, « Toutes vos séances réunies »: vos séances, votre temps de jeu ensemble et le total de ce que vous avez fait. Une séance compte dès 5 minutes de jeu, même si elle finit par une coupure ou en quittant Duo. « Voir les séances » ouvre tout l'historique, le même sur les deux ordinateurs.
 - Les jeux peuvent garder tes réglages (volume, qualité graphique) d'une séance à l'autre.
 
 ### Modifié

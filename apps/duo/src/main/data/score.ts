@@ -6,18 +6,15 @@ import { resultOf, type HistoryEntry } from './local-history';
 export interface ScoreRules {
   /**
    * Séances qui comptent. `played`: toutes celles qui ont duré `minSessionMs`, quelle que soit leur
-   * fin; `finished`: toutes sauf les interrompues, comme le dit le cahier validé (F08, Q5).
+   * fin; `finished`: toutes sauf les interrompues, la règle du cahier avant la question 66.
    */
   readonly sessions: 'played' | 'finished';
   /** Sert à `played` seulement. */
   readonly minSessionMs: number;
 }
 
-/**
- * Le seul réglage à changer selon la réponse du client (ADR 0030, point 6): `finished` est la règle
- * du cahier validé, active; `played` la proposition du manager.
- */
-export const SCORE_RULES: ScoreRules = { sessions: 'finished', minSessionMs: 5 * 60_000 };
+/** Décision du client (question 66 du suivi, 29 décembre 2026; ADR 0030, point 6). */
+export const SCORE_RULES: ScoreRules = { sessions: 'played', minSessionMs: 5 * 60_000 };
 
 /** Lignes de statistiques additionnées montrées au plus. */
 const MAX_STATS = 6;
