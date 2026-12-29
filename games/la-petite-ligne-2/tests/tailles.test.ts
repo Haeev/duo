@@ -127,6 +127,11 @@ function worstCase(): ReturnType<typeof newSim> {
       talkingWith: null,
       body: { x: 1, y: 1, facing: 0, speed: 0 },
     };
+  // Les cinq silences annoncés par l'hôte (`simulation/ambiance/`).
+  place.calm = Array.from({ length: 5 }, (_, i) => [
+    1_798_000_000 + i * 300,
+    1_798_000_145 + i * 300,
+  ]);
   sim.world.common.story = worstStory();
   sim.world.common.outlook = {
     weather: 'overcast',

@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "cabane-des-poseurs",
   "name": "Cabane des poseurs",
-  "model": "tool-shed",
+  "model": "platelayers-shed",
   "size": {
     "w": 2,
     "h": 2

@@ -294,6 +294,8 @@ const ui = createInterface({
         listening = null;
       },
       current: () => listening,
+      // `?cloche=1`: des coups de cloche sonnent, le bouton « Écouter » attend.
+      waits: () => new URLSearchParams(location.search).get('cloche') === '1',
     },
   },
   ...(histoire.project

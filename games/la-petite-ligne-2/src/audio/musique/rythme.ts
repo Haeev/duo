@@ -1,11 +1,9 @@
 /**
  * Rythme de la musique: elle ne joue pas en continu. Après une plage de jeu, un silence voulu où
- * seule l'ambiance reste, puis elle revient. Les deux joueurs sont dans la même pièce: le
- * calendrier des silences se déduit de l'heure commune et de la graine de la partie, sans rien
- * échanger. Limite connue: son origine est l'instant où chaque machine voit une scène finir ou un
- * rythme changer; deux machines qui le voient décalé peuvent se séparer, jusqu'à ce que l'hôte annonce
- * les silences (`simulation/ambiance/`, pas encore branché). Tous ses temps sont en heure de session (s):
- * l'horloge du jeu s'arrête pendant une scène, un silence compté dessus ne finirait pas.
+ * seule l'ambiance reste, puis elle revient. Le calendrier des silences se déduit de l'heure commune
+ * et de la graine de la partie. Seul l'hôte le suit (`simulation/ambiance/`), et l'annonce aux deux
+ * machines. Tous ses temps sont en heure de session (s): l'horloge du jeu s'arrête pendant une
+ * scène, un silence compté dessus ne finirait pas.
  * Logique pure (testée dans Node).
  */
 import { createRandom, deriveSeed } from '@duo/sdk/sim';

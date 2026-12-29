@@ -2,6 +2,7 @@
   "dawn": [5.5, 7.5],
   "dusk": [19, 21],
   "fadeSeconds": 3,
+  "aboard": { "train-de-nuit": { "stopped": ["l-arret"] } },
   "layers": {
     "jour": { "file": "ambiances/jour.ogg", "when": "day", "volumeDb": -22 },
     "nuit": { "file": "ambiances/nuit.ogg", "when": "night", "volumeDb": -22 },

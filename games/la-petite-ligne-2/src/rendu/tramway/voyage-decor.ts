@@ -24,6 +24,8 @@ const FACE: Ink = { layer: LAYER.face };
 const PANE: Ink = { kind: KIND.window };
 /** Sans trait: la suite du morceau d'avant. */
 const SAME: Ink = { same: true };
+/** Une fenêtre lointaine, sans trait: elle s'allume la nuit. */
+const HOME: Ink = { kind: KIND.window, same: true };
 const FLAME: Ink = { kind: KIND.flame };
 
 function pick<T>(list: readonly T[], random: Random): T {
@@ -141,11 +143,11 @@ export class RideDecor {
       m.box(-0.03, 0.03, wire, wire + 0.3, track - 0.03, track + 0.03, c.iron);
     if (!lantern) return;
     const y = this.s.lamps.street.y;
-    const lz = this.s.street.lampZ;
-    m.box(-0.03, 0.03, y + 0.42, y + 0.48, lz, z, c.iron);
-    m.drum(0.2, 0.05, y + 0.22, y + 0.42, 0, lz, c.iron, 6);
-    m.drum(0.1, 0.17, y - 0.2, y + 0.22, 0, lz, c.lamp, 6, FLAME);
-    m.drum(0.05, 0.1, y - 0.26, y - 0.2, 0, lz, c.iron, 6);
+    const lx = this.s.street.lampX;
+    m.box(lx - 0.03, 0, y + 0.42, y + 0.48, z - 0.03, z + 0.03, c.iron);
+    m.drum(0.2, 0.05, y + 0.22, y + 0.42, lx, z, c.iron, 6);
+    m.drum(0.1, 0.17, y - 0.2, y + 0.22, lx, z, c.lamp, 6, FLAME);
+    m.drum(0.05, 0.1, y - 0.26, y - 0.2, lx, z, c.iron, 6);
   }
 
   // ---- Mobilier et verdure ----------------------------------------------------------------
@@ -531,6 +533,8 @@ export class RideDecor {
     const m = new Mold();
     this.paint(m, scenery, variant);
     if (variant === 0 && scenery === 'quai') this.garden(m, -4.95, -15.5);
+    if (scenery === 'tour')
+      this.square(m, variant === 0 ? this.s.tower.x + this.s.tower.half : -8, variant + 1);
     return m.finish();
   }
 
@@ -924,7 +928,7 @@ export class RideDecor {
     m.box(-H, edge, -9, f, t.farBank, -5.25, c.quay, WALL);
     m.slab(-H, edge - 0.45, t.farBank, -5.25, f + 0.01, c.pavement, SLAB);
     m.box(-H, edge, -9, g - 0.03, -5.25, t.south, c.quay, WALL);
-    m.slab(-H, edge - 0.45, 2, t.south, g - 0.02, c.road, SLAB);
+    m.slab(-H, edge - 0.45, 2, t.south, g - 0.01, c.road, SLAB);
     m.box(edge - 0.45, edge, f, f + 0.1, t.farBank, -5.25, c.kerb);
     // La pile ronde, sa couronne et son chemin de roulement.
     m.piece(6);
@@ -956,6 +960,69 @@ export class RideDecor {
     this.crates(m, -4.6, -19);
     this.tree(m, -6.4, -11.5, 4.6, seeded(this.s.seed + 443), f);
     this.bench(m, -1.2, -8.2);
+    this.boatyard(m);
+  }
+
+  /**
+   * Au sud de la voie, la cale du pontier: sa barque de service retournée sur des tréteaux, qu'on
+   * goudronne, une charrette à bras, des cordages et deux pêcheurs au bord. Tout reste plus bas que le
+   * plancher de la rame: rien ne passe devant les joueurs.
+   */
+  private boatyard(m: Mold): void {
+    const c = this.s.colors;
+    const g = this.ground;
+    for (const z of [7, 10.5, 14]) this.bollard(m, 1.4, z, g);
+    // La barque, quille en l'air: deux pans de bordé et sa quille, entre deux tréteaux.
+    const [a, b, z, y] = [-6.6, -2.6, 8.6, g + 0.55];
+    m.piece(3);
+    for (const x of [a + 0.7, b - 0.7])
+      for (const dz of [-0.45, 0.45])
+        m.box(x - 0.05, x + 0.05, g, y + 0.1, z + dz - 0.05, z + dz + 0.05, c.bench, WOOD);
+    const hull = c.hull[1];
+    m.quad([a, y, z, a + 0.7, y, z + 0.75, a + 0.7, y + 0.55, z, a, y + 0.3, z], hull, WOOD, 1);
+    m.quad(
+      [a + 0.7, y, z + 0.75, b, y, z + 0.7, b, y + 0.5, z, a + 0.7, y + 0.55, z],
+      hull,
+      { ...WOOD, same: true },
+      4,
+    );
+    m.quad(
+      [a + 0.7, y + 0.55, z, b, y + 0.5, z, b, y, z - 0.7, a + 0.7, y, z - 0.75],
+      hull,
+      { ...WOOD, same: true },
+      4,
+    );
+    m.bar(a, y + 0.34, a + 0.7, y + 0.6, z + 0.02, 0.07, c.trim);
+    m.bar(a + 0.7, y + 0.6, b, y + 0.55, z + 0.02, 0.07, c.trim, { same: true });
+    m.bar(a + 0.9, y + 0.2, b, y + 0.17, z + 0.62, 0.06, c.trim);
+    this.person(m, -1.9, g, z + 0.3, -Math.PI / 2, 4);
+    m.piece(0.6);
+    m.drum(0.2, 0.22, g, g + 0.34, -2, z + 1.1, c.groove, 9);
+    // Cordages lovés, barils, et la charrette à bras qui les a menés là.
+    for (const [x, dz] of [
+      [0.3, 7.9],
+      [-0.5, 12.4],
+    ] as const) {
+      m.piece(0.8);
+      m.drum(0.42, 0.38, g, g + 0.16, x, dz, c.deck, 10);
+      m.drum(0.32, 0.28, g + 0.16, g + 0.28, x, dz, c.bench, 10);
+    }
+    m.piece(2.4);
+    m.box(-6.4, -4.2, g + 0.62, g + 0.86, 11.6, 12.7, c.hull[2], WOOD);
+    for (const x of [-5.9, -5.2]) m.drum(0.3, 0.28, g + 0.86, g + 1.55, x, 12.1, c.bench, 9, WOOD);
+    this.disc(m, -5.3, g + 0.42, 12.74, 0.42, c.groove);
+    this.disc(m, -5.3, g + 0.42, 12.76, 0.32, c.awning[1]);
+    m.bar(-4.2, g + 0.74, -3.1, g + 0.1, 12.6, 0.07, c.bench);
+    // Deux pêcheurs assis au bord, leur ligne à l'eau.
+    for (const [dz, look] of [
+      [9, 7],
+      [12, 1],
+    ] as const) {
+      this.person(m, 1.35, g + 0.42, dz, Math.PI / 2, look, 0, true);
+      m.box(1.05, 1.45, g, g + 0.4, dz - 0.2, dz + 0.2, c.deck, WOOD);
+      m.bar(1.6, g + 0.95, 3.3, g + 1.7, dz + 0.1, 0.04, c.trunk);
+      m.panel(3.29, 3.31, g - 1.9, g + 1.7, dz + 0.1, c.curtain);
+    }
   }
 
   /** Les haubans du portique planté à `pivot`: la part comprise entre `from` et `to` (morceau). */
@@ -1697,6 +1764,17 @@ export class RideDecor {
     for (const x of [-6, -2, 2, 6]) this.bollard(m, x, this.s.street.southWalk - 0.3);
   }
 
+  /** Le côté est de la place: des immeubles, leurs boutiques, et des tilleuls d'alignement devant. */
+  private square(m: Mold, from: number, seed: number): void {
+    const { z, trees, levels } = this.s.square;
+    const random = seeded(this.s.seed + 919 * seed);
+    const parts = Math.max(1, Math.round((8 - from) / 6.5));
+    const wide = (8 - from) / parts;
+    for (let i = 0; i < parts; i += 1)
+      this.building(m, from + i * wide, from + (i + 1) * wide, z, levels, random, true);
+    for (let x = 6; x > from + 1; x -= 4) this.tree(m, x, trees, 3.9, random);
+  }
+
   /** La borne-fontaine de fonte verte de la place: on y boit en sortant du train. */
   private pump(m: Mold, x: number, z: number): void {
     const c = this.s.colors;
@@ -1799,7 +1877,10 @@ export class RideDecor {
     const m = new Mold();
     const f = this.walk;
     this.paint(m, scenery, side === 0 ? 0 : 1);
+    // À l'ouest de la tour, le hall; à l'est, les immeubles de la place.
     if (scenery === 'tour' && side === -1) this.hall(m);
+    if (scenery === 'tour' && side !== -1)
+      this.square(m, side === 0 ? this.s.tower.x + this.s.tower.half : -8, side + 1);
     this.foreground(m, scenery, side);
     if (side === -1) this.shelter(m, 4.6, name, WAITING[scenery]?.shelter ?? [3, 8]);
     else if (side === 0) {
@@ -1935,7 +2016,7 @@ export class RideDecor {
         for (const x of [2.1, 3.9]) this.disc(m, x, g + 0.4, 8.34, 0.4, c.groove);
         m.bar(4.4, g + 0.85, 5.3, g + 0.98, 8.2, 0.07, c.bench);
         this.person(m, 5.5, g, 7.8, -Math.PI / 2, 7);
-      } else this.bicycle(m, -4, 5.3);
+      } else this.bicycle(m, -5.02, 5.3);
     } else if (scenery === 'jardins') {
       if (side === -1) {
         // Le jardinier: sa brouette, et les arbustes qu'il va planter.
@@ -1950,7 +2031,7 @@ export class RideDecor {
           m.drum(0.2, 0.26, g, g + 0.35, x, 7.8, c.awning[3], 8);
           m.ball(0.36, 0.42, 0.36, x, g + 0.75, 7.8, c.leaf[2], LEAF, 8, 5);
         }
-      } else this.painter(m, -3);
+      } else this.dogWalker(m, -3);
     } else if (side === 1) this.carriage(m, -3.6, 8.6, 1, 1);
   }
 
@@ -1981,23 +2062,20 @@ export class RideDecor {
       m.ball(0.07, 0.17, 0.07, x + dx, f + 1.02, z, c.awning[1], {}, 6, 4);
   }
 
-  /** Un peintre du dimanche, son chevalet au bord du trottoir: il regarde les jardins et la vue. */
-  private painter(m: Mold, x: number): void {
+  /** Une promeneuse et son chien, au bord du trottoir: aux Hauteurs, on marche pour la vue. */
+  private dogWalker(m: Mold, x: number): void {
     const c = this.s.colors;
     const f = this.walk;
-    const z = 5.32;
-    m.piece(1.5);
-    for (const [a, b] of [
-      [-0.32, -0.04],
-      [0.32, 0.04],
-    ] as const)
-      m.bar(x + a, f, x + b, f + 1.5, z, 0.05, c.bench, WOOD);
-    m.box(x - 0.36, x + 0.36, f + 0.62, f + 1.16, z + 0.02, z + 0.06, c.trim);
-    m.panel(x - 0.31, x + 0.31, f + 0.92, f + 1.11, z + 0.07, c.sky[2]);
-    m.panel(x - 0.31, x + 0.31, f + 0.67, f + 0.92, z + 0.07, c.leaf[1], { same: true });
-    m.ball(0.09, 0.08, 0.01, x + 0.12, f + 0.95, z + 0.08, c.wisteria[0], {}, 6, 3);
-    m.box(x + 0.5, x + 0.86, f, f + 0.2, z - 0.1, z + 0.14, c.bench, WOOD);
-    this.person(m, x - 0.75, f, z + 0.06, Math.PI, 9);
+    const z = 5.38;
+    this.person(m, x, f, z, Math.PI, 9);
+    m.piece(0.8);
+    m.ball(0.27, 0.12, 0.1, x + 0.95, f + 0.34, z, c.trim, {}, 8, 5);
+    m.ball(0.12, 0.11, 0.09, x + 1.25, f + 0.5, z, c.trim, {}, 7, 4);
+    m.ball(0.06, 0.08, 0.05, x + 1.2, f + 0.52, z + 0.07, c.bench, {}, 5, 3);
+    for (const dx of [0.75, 0.84, 1.06, 1.14])
+      m.box(x + dx - 0.025, x + dx + 0.025, f, f + 0.28, z - 0.03, z + 0.03, c.trim);
+    m.bar(x + 0.7, f + 0.4, x + 0.58, f + 0.62, z + 0.02, 0.05, c.trim);
+    m.bar(x + 0.27, f + 0.8, x + 1.14, f + 0.52, z + 0.06, 0.025, c.groove);
   }
 
   // ---- Circulation ------------------------------------------------------------------------
@@ -2127,6 +2205,33 @@ export class RideDecor {
     }
   }
 
+  /**
+   * Ceux qu'on aperçoit derrière les vitres de la rame d'en face, dans la caisse `car`: des bustes à
+   * plat contre le verre (vus du sud), un par baie, jamais au droit d'une porte.
+   */
+  faces(car: number): Shape {
+    const c = this.s.colors;
+    const m = new Mold();
+    // Hauteurs du modèle, depuis la rue: bas de vitre à 1,44 m, haut à 2,32 m.
+    const sill = 1.45;
+    for (const [i, x] of (car === 0 ? [-2.78, -0.95, 0.12, 0.8] : [-2.7, -0.7, 0.35]).entries()) {
+      const look = car * 5 + i * 3 + 1;
+      m.piece(0.6);
+      const coat = c.coat[look % c.coat.length] ?? c.coat[0];
+      m.quad(
+        [x - 0.24, sill, 0, x + 0.24, sill, 0, x + 0.15, sill + 0.24, 0, x - 0.15, sill + 0.24, 0],
+        coat,
+        {},
+        0.5,
+      );
+      this.disc(m, x, sill + 0.38, 0.004, 0.12, c.skin[look % c.skin.length] ?? c.skin[0]);
+      const hat = c.hat[look % c.hat.length] ?? c.hat[0];
+      m.panel(x - 0.18, x + 0.18, sill + 0.46, sill + 0.5, 0.008, hat);
+      m.panel(x - 0.11, x + 0.11, sill + 0.5, sill + 0.61, 0.008, hat, SAME);
+    }
+    return m.finish();
+  }
+
   /** La rame d'en face quand le modèle livré manque: les mêmes caisses que la nôtre, sans les portes. */
   crossing(length: number): Shape {
     const m = new Mold();
@@ -2193,46 +2298,26 @@ export class RideDecor {
 
   // ---- Plans lointains --------------------------------------------------------------------
 
-  /** Rangée d'immeubles de l'autre rive: petits, entiers, toits et cheminées visibles. */
-  midground(copies: number): Shape {
-    const { colors: c, street: t } = this.s;
+  /**
+   * Rangée d'immeubles de l'autre rive: petits, entiers, toits et cheminées visibles. Hauts comme dans
+   * une grande ville; ils ne s'abaissent qu'autour de l'avenue de la tour.
+   */
+  midground(): Shape {
+    const { colors: c, street: t, spill, avenue } = this.s;
     const m = new Mold();
     const period = this.s.mid.period;
     const z = t.farBank;
     const foot = -2.35;
+    const [west, east] = [-spill, period + spill];
+    const seen = (a: number, b: number): boolean => b > west && a < east;
     m.seamless();
-    m.box(0, copies * period, -9, foot, z - 1, z, c.quay, WALL);
-    m.panel(0, copies * period, foot - 0.02, foot + 0.1, z + 0.05, c.trim);
-    for (let copy = 0; copy < copies; copy += 1) {
+    m.box(west, east, -9, foot, z - 1, z, c.quay, WALL);
+    m.panel(west, east, foot - 0.02, foot + 0.1, z + 0.05, c.trim);
+    for (const x of [-period, 0, period]) {
       const random = seeded(this.s.seed + 1103);
-      const x = copy * period;
       // Une avenue s'ouvre entre les maisons: on y voit loin (`avenue`).
-      const { from, to } = this.s.avenue;
-      m.seamless();
-      // Ses trottoirs, ses arbres, et la maison qui la ferme: sans la tour, elle mène quelque part.
-      m.slab(x + from, x + to, z - 5.6, z - 0.4, foot + 0.02, c.road);
-      for (const [a, b] of [
-        [from, from + 0.8],
-        [to - 0.8, to],
-      ] as const) {
-        m.slab(x + a, x + b, z - 5.6, z - 0.4, foot + 0.09, c.pavement);
-        for (const deep of [2.2, 4.4]) {
-          m.piece(1.2);
-          m.ball(
-            0.42,
-            0.55,
-            0.4,
-            x + (a + b) / 2,
-            foot + 1.05,
-            z - deep,
-            pick(c.leaf, random),
-            LEAF,
-            7,
-            4,
-          );
-        }
-      }
-      this.smallHouse(m, x + from - 0.6, x + to + 0.6, z - 5.6, foot, 1, random);
+      const { from, to } = avenue;
+      if (seen(x + from, x + to)) this.avenue(m, x + from, x + to, z, foot);
       for (const [start, end] of [
         [0, from],
         [to, period],
@@ -2243,23 +2328,47 @@ export class RideDecor {
           if (x + end - b < 2.4) b = x + end;
           // Plus bas vers l'avenue: la tour domine les siennes, à l'image comme en ville.
           const off = Math.max(0, x + from - b, a - x - to);
-          const levels =
-            off < this.s.avenue.low.within
-              ? this.s.avenue.low.levels
-              : Math.min(5, 3 + Math.floor((off - this.s.avenue.low.within) / 3 + random() * 1.6));
-          this.smallHouse(m, a, b, z - 0.9, foot, levels, random);
+          const tall = 4 + Math.floor(random() * 3);
+          const levels = avenue.low.find((step) => off < step.within)?.levels ?? tall;
+          // Le hasard d'une maison ne dépend pas de ce qu'on bâtit avant elle.
+          const own = seeded(this.s.seed + Math.round((a - x) * 100));
+          if (seen(a, b)) this.smallHouse(m, a, b, z - 0.9, foot, levels, own);
           a = b;
         }
       }
-      for (let i = 0; i < 14; i += 1) {
-        const tx = x + 1.4 + i * (period / 14);
-        if (tx > x + from - 0.4 && tx < x + to + 0.4) continue;
-        m.piece(1.4);
-        m.drum(0.05, 0.04, foot, foot + 0.6, tx, z - 0.4, c.trunk, 5);
-        m.ball(0.5, 0.52, 0.4, tx, foot + 0.95, z - 0.4, pick(c.leaf, random), LEAF, 7, 4);
+      const trees = period / 3.43;
+      for (let i = 0; i < Math.floor(trees); i += 1) {
+        const tx = x + 1.4 + i * (period / Math.floor(trees));
+        const leaf = pick(c.leaf, random);
+        if (!seen(tx, tx) || (tx > x + from - 0.4 && tx < x + to + 0.4)) continue;
+        this.smallTree(m, tx, z - 0.4, foot, 0.5, leaf);
       }
     }
     return m.finish();
+  }
+
+  /** L'avenue: ses trottoirs, ses arbres, et la maison qui la ferme: sans la tour, elle mène quelque part. */
+  private avenue(m: Mold, from: number, to: number, z: number, foot: number): void {
+    const c = this.s.colors;
+    const random = seeded(this.s.seed + 1117);
+    m.seamless();
+    m.slab(from, to, z - 5.6, z - 0.4, foot + 0.02, c.road);
+    for (const [a, b] of [
+      [from, from + 0.8],
+      [to - 0.8, to],
+    ] as const) {
+      m.slab(a, b, z - 5.6, z - 0.4, foot + 0.09, c.pavement);
+      for (const deep of [2.2, 4.4])
+        this.smallTree(m, (a + b) / 2, z - deep, foot + 0.09, 0.42, pick(c.leaf, random));
+    }
+    this.smallHouse(m, from - 0.6, to + 0.6, z - 5.6, foot, 1, random);
+  }
+
+  /** Un arbre du fond: son tronc, puis sa boule, qui le coiffe sans jour. */
+  private smallTree(m: Mold, x: number, z: number, foot: number, r: number, leaf: string): void {
+    m.piece(1.4);
+    m.drum(0.05, 0.04, foot, foot + 0.6, x, z, this.s.colors.trunk, 5);
+    m.ball(r, r * 1.04, r * 0.8, x, foot + 0.45 + r, z, leaf, LEAF, 7, 4);
   }
 
   /**
@@ -2267,17 +2376,17 @@ export class RideDecor {
    * contrebas, chacun un peu plus bas que le précédent, jusqu'à la brume. Même période que
    * `midground`: elle défile pareil.
    */
-  valleyTown(copies: number): Shape {
+  valleyTown(): Shape {
     const { colors: c, valley } = this.s;
     const m = new Mold();
-    const period = this.s.mid.period;
-    for (let copy = 0; copy < copies; copy += 1) {
+    const { period } = valley;
+    for (const start of [-period / 2, period / 2]) {
       const random = seeded(this.s.seed + 1153);
       for (let row = 0; row < valley.rows; row += 1) {
         const z = valley.z - row * valley.step;
         const eave = valley.roof - row * valley.fall;
-        const end = (copy + 1) * period;
-        let a = copy * period;
+        const end = start + period;
+        let a = start;
         while (a < end - 0.1) {
           let b = a + 2.2 + random() * 2.4;
           if (end - b < 2) b = end;
@@ -2286,7 +2395,7 @@ export class RideDecor {
         }
         // Des arbres entre deux rangs: jardins et squares.
         for (let i = 0; i < 5; i += 1) {
-          const x = copy * period + (i + random()) * (period / 5);
+          const x = start + (i + random()) * (period / 5);
           m.piece(1.4);
           m.ball(0.75, 0.6, 0.5, x, eave - 0.75, z + 0.7, pick(c.leaf, random), LEAF, 7, 4);
         }
@@ -2400,21 +2509,22 @@ export class RideDecor {
         if (lit) m.panel(x - w, x + w, y, y + 0.62, z + 0.03, pick(c.glass, random), PANE);
         else m.panel(x - w, x + w, y, y + 0.62, z + 0.03, pick(c.dark, random));
       }
+    // Une maison de trois niveaux est de celles qui bordent l'avenue: pas de souche devant la tour.
+    if (levels === 3) return;
     const cx = x0 + 0.5 + random() * 0.6;
     m.box(cx - 0.18, cx + 0.18, top + 0.3, top + 1.25, z - 0.9, z - 0.6, c.chimney);
     m.box(cx - 0.23, cx + 0.23, top + 1.25, top + 1.33, z - 0.95, z - 0.55, c.trim);
   }
 
   /** Ligne des toits au loin, dans la brume: pignons, dômes et hautes cheminées d'usine. */
-  skyline(copies: number): Shape {
+  skyline(): Shape {
     const c = this.s.colors;
     const m = new Mold();
     const period = this.s.far.period;
     const z = -44;
     const foot = -9;
-    for (let copy = 0; copy < copies; copy += 1) {
+    for (const x of [-period / 2, period / 2]) {
       const random = seeded(this.s.seed + 1201);
-      const x = copy * period;
       let a = x;
       while (a < x + period - 0.05) {
         let b = a + 1.6 + random() * 2;
@@ -2425,10 +2535,14 @@ export class RideDecor {
         const deep = z + random() * 0.5;
         m.piece(4);
         m.panel(a, b, foot, top, deep, tint);
-        // Des étages et des fenêtres, à peine plus foncés que la brume: une ville, pas un mur.
+        // Des étages et des fenêtres, à peine plus foncés que la brume: une ville, pas un mur. La nuit,
+        // une sur trois s'allume, comme partout.
         for (let y = top - 0.55; y > top - 3.6; y -= 0.62)
-          for (let wx = a + 0.3; wx < b - 0.3; wx += 0.46)
-            if (random() < 0.72) m.panel(wx, wx + 0.18, y, y + 0.3, deep + 0.01, c.haze, SAME);
+          for (let wx = a + 0.3; wx < b - 0.3; wx += 0.46) {
+            const draw = random();
+            if (draw > 0.72) continue;
+            m.panel(wx, wx + 0.18, y, y + 0.3, deep + 0.01, c.haze, draw < 0.25 ? HOME : SAME);
+          }
         const mid = (a + b) / 2;
         const shape = random();
         if (shape < 0.4)
