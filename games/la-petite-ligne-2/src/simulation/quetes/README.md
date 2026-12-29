@@ -14,7 +14,7 @@ Une suite (`donnees/lieux/<lieu>/quetes/<id>.json`, schéma `src/donnees/schemas
 - `travel_to` (lieu, `ending` facultatif): départ des deux en train une fois la scène en cours finie (`voyage/`). Vers un lieu absent du jeu, l'écran de fin de chapitre `ending` (`id` unique dans le lieu, `title`, `lines`) s'affiche: état `common.story.ending`, lecture `chapterEndView`, intention `chapter_end_close` (chacun ferme le sien). Le validateur exige `ending` quand le lieu n'existe pas.
 - `saga` (facultatif) d'une suite: `{ id, title, act }`, les suites d'une même histoire au carnet (`journal`: champ `saga`). Le validateur veut un même titre et un acte par suite.
 - `faits.ts`: zones ouvertes (`isZoneOpen`), habitants arrivés (`hasArrived`), scènes vues; ce sont des faits de la mémoire (`zones.<lieu>.<zone>`, `habitants.<lieu>.<habitant>`, `scenes.<lieu>.<scène>`). Le déplacement, le rendu et la présence des habitants lisent ces fonctions.
-- `lecture.ts` (interface): `journal` (carnet), `stepText` (notification « Étape franchie »), `seenScenes` (scènes à relire), `glanceTarget` (coup d'œil de 3 s: point ou habitant visé par la suite suivie du joueur).
+- `lecture.ts` (interface): `journal` (carnet), `doneText` (texte d'étape finie, pour l'avis « Étape franchie »), `stepText` (le même, sinon l'objectif de départ, en intitulé des récits au carnet), `seenScenes` (scènes à relire), `glanceTarget` (coup d'œil de 3 s: point ou habitant visé par la suite suivie du joueur).
 - `valider.ts`: branché dans `donnees/valider.ts`; refuse toute suite qui peut se bloquer (voir l'en-tête du fichier).
 - `reglages.ts`: rayons, délais, vitesses (à migrer dans `reglages.json`).
 

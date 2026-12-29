@@ -9136,7 +9136,7 @@
    "budget": 500,
    "family": "verrou",
    "file": "aubrune-verrous.glb",
-   "pourquoi": "V10, tête de l'escalier de service du tunnel: passage de 3 m entre les fourrés; emprise 3 x 1 m. Édicule de pierre de 3 m de large et 1,5 m de profondeur (de -0,75 à +0,75: le test de calage veut le modèle centré sur son emprise, 25 cm de sortie au plus), couvert d'un toit de tuiles à une pente (2,5 à 2,9 m, bas côté façade); façade à deux jambages et linteau, porte à barreaux de 1,1 x 2 m, chaîne et cadenas côté +z, plaque émaillée à trois marches au-dessus de la porte. On ne la contourne plus: les murs ferment les trois côtés",
+   "pourquoi": "V10, devant la courette de l'escalier de service du tunnel; emprise 3 x 1 m. Édicule de pierre de 3 m de large, murs dans la case qui arrête (1 m), toit de tuiles à une pente compris 1,1 m; façade à deux jambages et linteau, baie nue au fond; porte de 1,1 x 2 m à deux vantaux de barreaux, chaîne et cadenas derrière eux, côté courette (-z): du belvédère on les voit sans les atteindre; plaque émaillée à trois marches au-dessus",
    "size": {
     "d": 1.1,
     "h": 2.9,
@@ -9158,7 +9158,7 @@
    "budget": 500,
    "family": "verrou",
    "file": "aubrune-verrous.glb",
-   "pourquoi": "ouverte depuis le tunnel: porte rabattue vers -z à l'intérieur de l'édicule, la chaîne pend au piton du jambage, cadenas ouvert au bout",
+   "pourquoi": "ouverte depuis la courette: les deux vantaux rabattus vers -z dans l'épaisseur de l'édicule, la chaîne et le cadenas ouvert pendus dans l'embrasure du fond, du côté où on les a défaits, hors du passage",
    "size": {
     "d": 1.1,
     "h": 2.9,
@@ -10296,23 +10296,6 @@
     "metal": 538
    }
   },
-  "tunnel-bollard": {
-   "bottom": 0.0,
-   "budget": 70,
-   "family": "mobilier",
-   "file": "aubrune-mobilier.glb",
-   "pourquoi": "chasse-roue blanchi à la chaux, de chaque côté de la sortie du tunnel",
-   "size": {
-    "d": 0.84,
-    "h": 0.74,
-    "w": 0.84
-   },
-   "source": "recoltables-aubrune",
-   "triangles": 44,
-   "trianglesParMateriau": {
-    "pierre": 44
-   }
-  },
   "tunnel-mark": {
    "bottom": 0.0,
    "budget": 60,
@@ -10336,16 +10319,17 @@
    "budget": 140,
    "family": "mobilier",
    "file": "aubrune-mobilier.glb",
-   "pourquoi": "la sortie du tunnel vue du dedans: seuil de pierre claire en travers des rails",
+   "pourquoi": "la sortie du tunnel vue du dedans: les pieds de l'arc du portail, chaulés, et le seuil de pierre claire",
    "size": {
-    "d": 0.34,
-    "h": 0.025,
-    "w": 3.0
+    "d": 0.8,
+    "h": 1.25,
+    "w": 5.0
    },
    "source": "recoltables-aubrune",
-   "triangles": 10,
+   "triangles": 50,
    "trianglesParMateriau": {
-    "pierre": 10
+    "moellon": 20,
+    "pierre": 30
    }
   },
   "tunnel-niche": {

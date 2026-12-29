@@ -773,7 +773,7 @@ function galeriesGardees(
           );
         if (jeu?.shop !== undefined)
           fautes.push(
-            `${ou} suit un commerce (« shop ») ${galerie}: il reste fermé tant que son commerçant n'est pas arrivé; écris ses heures en « opens » (« time_is »), ou retire l'autre sortie`,
+            `${ou} suit un commerce (« shop ») ${galerie}: il reste fermé tant que son commerçant n'est pas arrivé; écris ses heures en « opens » (« time_is », « weekday_is »), ou retire l'autre sortie`,
           );
       };
       for (const e of it.escaliers) lire(`l'escalier vers « ${e.vers} »`, e.jeu);
