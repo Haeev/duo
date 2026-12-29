@@ -13,6 +13,7 @@ pnpm circulation --joueurs occupes     les mêmes en dialogue: on ne les écarte
 - `plan.ts`: la file à pas constant, et les blocs (zones et passages qu'une voiture réserve d'un coup).
 - `voitures.ts`: ce que l'hôte ferait. Il ne lit aucun passant.
 - `passants.ts`: ce que l'écran montrerait, les passants retenus au bord puis rattrapant leur heure.
+- `gabarit.ts`: ce que le lieu pose à moins de 0,3 m du flanc d'une voiture, le long de chaque file. L'essai le refuse; les véhicules immobiles que le plan lèvera (`aLever`) ne comptent pas.
 - `reglages.ts`: toutes les valeurs de l'amendement.
 - `simuler.ts`: la journée et le relevé. Les passages se trouvent seuls: là où la foule coupe une file.
 

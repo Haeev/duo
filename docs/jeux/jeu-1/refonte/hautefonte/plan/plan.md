@@ -437,16 +437,16 @@ Lecture: les vides et les trajets baissent partout, aucun type ne tient encore s
 <!-- genere:densite-cadres:debut -->
 | Type d'endroit | Seuils (VOIR, FAIRE, INTERAGIR; trajet; vide) | Heure | Centres qui tiennent (plan / moteur) | Plus grand vide | Surface creuse | Plus long trajet sans rencontre |
 |---|---|---|---|---|---|---|
-| place | 6, 2, 4; 12 m; 8 m | 8 h 15 | 0 % / 0 % | 8,6 m (112; 350) | 32 m² | 24 m |
-| place | 6, 2, 4; 12 m; 8 m | 12 h 15 | 0 % / 0 % | 8,6 m (112; 350) | 32 m² | 24 m |
-| place | 6, 2, 4; 12 m; 8 m | 15 h | 0 % / 0 % | 8,6 m (112; 350) | 32 m² | 24 m |
-| place | 6, 2, 4; 12 m; 8 m | 18 h | 0 % / 0 % | 8,6 m (112; 350) | 32 m² | 24 m |
-| place | 6, 2, 4; 12 m; 8 m | 22 h (nuit) | 6 % / 0 % | 10,8 m (124; 346) | 256 m² | 37 m |
-| boulevard | 5, 1, 3; 15 m; 9 m | 8 h 15 | 5 % / 0 % | 15,6 m (208; 448) | 107 m² | 14 m |
-| boulevard | 5, 1, 3; 15 m; 9 m | 12 h 15 | 5 % / 0 % | 15,6 m (208; 448) | 107 m² | 14 m |
-| boulevard | 5, 1, 3; 15 m; 9 m | 15 h | 4 % / 0 % | 15,6 m (208; 448) | 107 m² | 15 m |
-| boulevard | 5, 1, 3; 15 m; 9 m | 18 h | 5 % / 0 % | 15,6 m (208; 448) | 107 m² | 14 m |
-| boulevard | 5, 1, 3; 15 m; 9 m | 22 h (nuit) | 12 % / 0 % | 15,6 m (208; 448) | 358 m² | 21 m |
+| place | 6, 2, 4; 12 m; 8 m | 8 h 15 | 0 % / 0 % | 8,6 m (112; 350) | 33 m² | 24 m |
+| place | 6, 2, 4; 12 m; 8 m | 12 h 15 | 0 % / 0 % | 8,6 m (112; 350) | 33 m² | 24 m |
+| place | 6, 2, 4; 12 m; 8 m | 15 h | 0 % / 0 % | 8,6 m (112; 350) | 33 m² | 24 m |
+| place | 6, 2, 4; 12 m; 8 m | 18 h | 0 % / 0 % | 8,6 m (112; 350) | 33 m² | 24 m |
+| place | 6, 2, 4; 12 m; 8 m | 22 h (nuit) | 6 % / 0 % | 10,8 m (124; 346) | 257 m² | 37 m |
+| boulevard | 5, 1, 3; 15 m; 9 m | 8 h 15 | 4 % / 0 % | 15,6 m (208; 448) | 107 m² | 14 m |
+| boulevard | 5, 1, 3; 15 m; 9 m | 12 h 15 | 4 % / 0 % | 15,6 m (208; 448) | 107 m² | 14 m |
+| boulevard | 5, 1, 3; 15 m; 9 m | 15 h | 3 % / 0 % | 15,6 m (208; 448) | 107 m² | 15 m |
+| boulevard | 5, 1, 3; 15 m; 9 m | 18 h | 4 % / 0 % | 15,6 m (208; 448) | 107 m² | 14 m |
+| boulevard | 5, 1, 3; 15 m; 9 m | 22 h (nuit) | 11 % / 0 % | 15,6 m (208; 448) | 358 m² | 21 m |
 | rue commerçante | 6, 2, 5; 8 m; 6 m | 8 h 15 | 17 % / 0 % | 5,7 m (120; 434) | 0 m² | 7 m |
 | rue commerçante | 6, 2, 5; 8 m; 6 m | 12 h 15 | 17 % / 0 % | 5,7 m (120; 434) | 0 m² | 7 m |
 | rue commerçante | 6, 2, 5; 8 m; 6 m | 15 h | 17 % / 0 % | 5,7 m (120; 434) | 0 m² | 7 m |
@@ -510,12 +510,12 @@ La rue commerçante de jour est commentée dans `12-densite.md`, section 8.
 |---|---|---|---|
 | 8 h 15, 12 h 15, 15 h, 18 h | boulevard | vide | 15,6 m en (207,5; 447,5), seuil 9 m |
 | 8 h 15, 12 h 15, 15 h, 18 h | boulevard | creux | 107 m² de x 188 à 200, y 316 à 338 |
-| 8 h 15, 12 h 15, 15 h, 18 h | boulevard | cadres | 5 % des centres tiennent (seuil 95 %); il manque surtout voir (671 centres, par ex. (190,5; 394,5)) |
+| 8 h 15, 12 h 15, 15 h, 18 h | boulevard | cadres | 4 % des centres tiennent (seuil 95 %); il manque surtout voir (676 centres, par ex. (190,5; 394,5)) |
 | 8 h 15, 12 h 15, 15 h, 18 h | cour d'îlot | vide | 8,9 m en (63,5; 377,5), seuil 8 m |
 | 8 h 15, 12 h 15, 15 h, 18 h | cour d'îlot | creux | 17 m² de x 63 à 68, y 374 à 381 |
 | 8 h 15, 12 h 15, 15 h, 18 h | cour d'îlot | cadres | 0 % des centres tiennent (seuil 95 %); il manque surtout voir (180 centres, par ex. (72,5; 402,5)) |
 | 8 h 15, 12 h 15, 15 h, 18 h, 22 h | place | vide | 8,6 m en (111,5; 349,5), seuil 8 m |
-| 8 h 15, 12 h 15, 15 h, 18 h, 22 h | place | creux | 32 m² de x 108 à 116, y 346 à 352 |
+| 8 h 15, 12 h 15, 15 h, 18 h, 22 h | place | creux | 33 m² de x 107 à 116, y 346 à 352 |
 | 8 h 15, 12 h 15, 15 h, 18 h, 22 h | place | trajet | 24 m de (122,0; 344,2) à (145,0; 349,8), seuil 12 m |
 | 8 h 15, 12 h 15, 15 h, 18 h | place | cadres | 0 % des centres tiennent (seuil 95 %); il manque surtout voir (703 centres, par ex. (130,5; 380,5)) |
 | 8 h 15, 12 h 15, 15 h, 18 h | hall et quai de gare | vide | 12,6 m en (125,5; 308,5), seuil 9 m |
@@ -632,8 +632,8 @@ La rue commerçante de jour est commentée dans `12-densite.md`, section 8.
 | arret-gare | point-service | 208,5; 366,0 | 0, 1, 1 | la donnée du service |
 | consigne | point-service | 102,0; 309,8 | 0, 1, 1 | la donnée du service |
 | dortoir | point-service | 127,0; 437,5 | 0, 1, 1 | la donnée du service |
-| fleuriste-boulevard-1 | pot-de-fleurs | 190,5; 416,5 | 1, 1, 1 | un commerce de Hautefonte (fleuriste, E18) |
-| fleuriste-boulevard-2 | pot-de-fleurs | 190,5; 415,5 | 1, 1, 1 | un commerce de Hautefonte (fleuriste, E18) |
+| fleuriste-boulevard-1 | pot-de-fleurs | 190,5; 414,5 | 1, 1, 1 | un commerce de Hautefonte (fleuriste, E18) |
+| fleuriste-boulevard-2 | pot-de-fleurs | 190,5; 413,5 | 1, 1, 1 | un commerce de Hautefonte (fleuriste, E18) |
 | arret-poteau | poteau-indicateur | 208,5; 359,5 | 1, 0, 1 | brique read |
 | ville-tramways-plan | poteau-indicateur | 211,5; 332,0 | 1, 0, 1 | brique read |
 | fleuriste-lamp-1 | seau-de-bleuets | 114,5; 385,5 | 1, 1, 1 | un commerce de Hautefonte (fleuriste, E18) |

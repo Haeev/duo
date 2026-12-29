@@ -2738,6 +2738,7 @@ DEPOT_CORPS = [
 BD_AXE = 194
 NOM_FILE_EST = 'file est du boulevard, entre le terre-plein et la Ceinture'
 BD_FILE_OUEST = ('bd-n', 'bd-horloge', 'bd-arret', 'bd-voyageurs', 'bd-terminus', 'bd-s')
+HORLOGE_BD = (346, 356)                # y du débouché de la rue de l'Horloge sur le boulevard, trottoirs arrondis compris
 ARBRES_TERRE_PLEIN = [(y, "tilleul du terre-plein du boulevard, en quinconce avec la rangée du trottoir ouest: l'allée double d'un boulevard de gare")
                       for y in (370.5, 404.5, 435.5)]
 
@@ -3037,9 +3038,9 @@ POSES_DENSITE = [
     ('marchande-2', 'caisse-de-legumes', 101.5, 373.5, 0, "seconde cagette de la marchande des quatre-saisons"),
     ('ardoise-marchande', 'ardoise-de-boutique', 95.5, 373.5, 0,
      "l'ardoise de la marchande des quatre-saisons, au bord du trottoir, à cinq pas de ses cagettes: on lit les prix du jour de la rue"),
-    ('fontaine-place-o', 'fontaine-de-ville', 102, 346.5, 0,
+    ('fontaine-place-o', 'fontaine-de-ville', 102, 344.5, 0,
      "borne-fontaine de fonte au coin nord-ouest de la place, entre la boîte jaune et la station de fiacres: cochers et "
-     "voyageurs y boivent (la soif se soulage)"),
+     "voyageurs y boivent (la soif se soulage); à 2 m du chemin des fiacres: qui boit n'est pas dans la file"),
     ('banc-place-o-2', 'banc', 97.5, 362.5, 1,
      "banc du bord ouest de la place, tourné vers elle (est): on y lit son journal en attendant le train, au soleil de l'après-midi"),
     # Le parvis: le kiosque, la colonne de la sortie et les bancs y sont déjà; on ajoute ce qui attend les voyageurs.
@@ -3905,7 +3906,8 @@ def exporter_prototype(ecrire=True):
                  'exceptions': []}
     arbres = [{'id': 'tilleul-bd-o-%d' % y_du_nom(y), 'type': 'tilleul', 'x': 190.5, 'y': y - LIEU_DY,
                'pourquoi': "arbre d'alignement du boulevard de la Mirande, tous les 12 m sur le trottoir ouest, entre le boulevard et la contre-allée du Buffet, au bord de la chaussée (2 m de trottoir libre derrière la rangée, où passe la foule); la rangée est cède la place au tram et à sa rampe (plan v2)"}
-              for y in ARBRES_BD if LIEU_CADRE[1] < y < LIEU_CADRE[1] + LIEU_CADRE[3]]
+              for y in ARBRES_BD if LIEU_CADRE[1] < y < LIEU_CADRE[1] + LIEU_CADRE[3]
+              and not HORLOGE_BD[0] < y - LIEU_DY < HORLOGE_BD[1]]   # la rangée s'ouvre au débouché de la rue de l'Horloge: un arbre y serait sur la chaussée
     arbres += [{'id': aid, 'type': 'tilleul', 'x': x, 'y': y - LIEU_DY, 'pourquoi': raison} for aid, x, y, raison in ARBRES_PLACE]
     arbres += [{'id': 'tilleul-bd-tp-%d' % y_du_nom(y), 'type': 'tilleul', 'x': 199.5, 'y': y, 'pourquoi': raison} for y, raison in ARBRES_TERRE_PLEIN]
     points = [

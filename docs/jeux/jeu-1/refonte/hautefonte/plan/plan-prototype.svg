@@ -601,7 +601,6 @@
 <rect x="375.0" y="417.5" width="45.0" height="20.0" fill="#D8D0C2" stroke="none"/>
 <circle cx="952.5" cy="192.5" r="11" fill="#9CB57E" stroke="#5E7A44" opacity="0.85"/>
 <circle cx="952.5" cy="252.5" r="11" fill="#9CB57E" stroke="#5E7A44" opacity="0.85"/>
-<circle cx="952.5" cy="312.5" r="11" fill="#9CB57E" stroke="#5E7A44" opacity="0.85"/>
 <circle cx="952.5" cy="372.5" r="11" fill="#9CB57E" stroke="#5E7A44" opacity="0.85"/>
 <circle cx="952.5" cy="432.5" r="11" fill="#9CB57E" stroke="#5E7A44" opacity="0.85"/>
 <circle cx="952.5" cy="492.5" r="11" fill="#9CB57E" stroke="#5E7A44" opacity="0.85"/>
@@ -690,8 +689,8 @@
 <circle cx="692.5" cy="432.5" r="1.8" fill="#6E9A4E" stroke="#2E2A26" stroke-width="0.6"/>
 <circle cx="692.5" cy="452.5" r="1.8" fill="#6E9A4E" stroke="#2E2A26" stroke-width="0.6"/>
 <circle cx="692.5" cy="472.5" r="1.8" fill="#6E9A4E" stroke="#2E2A26" stroke-width="0.6"/>
-<circle cx="952.5" cy="642.5" r="1.8" fill="#6E9A4E" stroke="#2E2A26" stroke-width="0.6"/>
-<circle cx="952.5" cy="637.5" r="1.8" fill="#6E9A4E" stroke="#2E2A26" stroke-width="0.6"/>
+<circle cx="952.5" cy="632.5" r="1.8" fill="#6E9A4E" stroke="#2E2A26" stroke-width="0.6"/>
+<circle cx="952.5" cy="627.5" r="1.8" fill="#6E9A4E" stroke="#2E2A26" stroke-width="0.6"/>
 <circle cx="572.5" cy="482.5" r="1.8" fill="#6E9A4E" stroke="#2E2A26" stroke-width="0.6"/>
 <circle cx="572.5" cy="492.5" r="1.8" fill="#6E9A4E" stroke="#2E2A26" stroke-width="0.6"/>
 <circle cx="572.5" cy="502.5" r="1.8" fill="#6E9A4E" stroke="#2E2A26" stroke-width="0.6"/>
@@ -922,7 +921,7 @@
 <rect x="500.5" y="425.5" width="4.0" height="4.0" fill="#B5452F" stroke="#2E2A26" stroke-width="0.6"/>
 <rect x="505.5" y="425.5" width="4.0" height="4.0" fill="#B5452F" stroke="#2E2A26" stroke-width="0.6"/>
 <rect x="475.5" y="425.5" width="4.0" height="4.0" fill="#B5452F" stroke="#2E2A26" stroke-width="0.6"/>
-<rect x="508.0" y="290.5" width="4.0" height="4.0" fill="#B5452F" stroke="#2E2A26" stroke-width="0.6"/>
+<rect x="508.0" y="280.5" width="4.0" height="4.0" fill="#B5452F" stroke="#2E2A26" stroke-width="0.6"/>
 <rect x="485.0" y="370.0" width="5.0" height="5.0" fill="#8C6A40" stroke="#2E2A26" stroke-width="0.6"/>
 <rect x="750.5" y="245.5" width="4.0" height="4.0" fill="#B5452F" stroke="#2E2A26" stroke-width="0.6"/>
 <rect x="690.5" y="210.5" width="4.0" height="4.0" fill="#B5452F" stroke="#2E2A26" stroke-width="0.6"/>
