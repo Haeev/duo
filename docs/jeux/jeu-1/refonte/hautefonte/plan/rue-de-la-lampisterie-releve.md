@@ -59,8 +59,8 @@ Fabriqué par `dessiner_lampisterie.py`; raisons et décisions dans `plan.md`, 5
 | 20 | fruits tachés (posé) | 127,5; 410,4 | 8 h à 19 h | prendre un fruit | ce que le primeur ne vend plus, au bout de ses cagettes |
 | 21 | poteau du carrefour | 121; 418,3 | toujours | lire | au bord nord du refuge: quatre rues, quatre flèches |
 | 22 | dernier horaire de l'omnibus | 122,5; 418,7 | toujours | lire | resté sur le refuge où l'omnibus tournait: « Départ toutes les vingt minutes, chevaux permettant » |
-| 23 | borne-fontaine de l'omnibus (posé) | 122,1; 421,1 | toujours | se rafraîchir | les chevaux de l'omnibus y buvaient entre deux tours; les cochers y remplissent encore leur seau |
-| 24 | colonne du refuge (posé) | 119,9; 418,9 | toujours | lire | au coin nord-ouest du refuge; le sud reste libre, la foule y passe |
+| 23 | borne-fontaine de l'omnibus (posé) | 122,5; 420,5 | toujours | se rafraîchir | les chevaux de l'omnibus y buvaient entre deux tours; les cochers y remplissent encore leur seau |
+| 24 | colonne du refuge (posé) | 119,9; 418,9 | toujours | lire | au coin nord-ouest du refuge; tout le sud reste libre, la foule y passe |
 | 25 | dépôt de pain d'Eustache (posé) | 114,5; 426,5 | 7 h à 19 h | acheter du pain | angle sud-ouest: la boulangerie du Terminus est 44 m plus à l'ouest, elle vend aussi au carrefour |
 | 26 | plaque de la rue | 112,7; 426,4 | toujours | lire | angle sud-ouest, au mur: pourquoi la rue s'appelle Terminus |
 | 27 | pièce au caniveau (posé) | 131,5; 415,4 | toujours | chercher | angle nord-est: la rue descend vers le carrefour, l'eau y pousse ce que les passants perdent |

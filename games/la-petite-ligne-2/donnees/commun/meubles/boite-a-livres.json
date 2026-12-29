@@ -14,7 +14,7 @@
   "bricks": [
     {
       "brick": "harvest",
-      "resource": "boite-a-livres"
+      "resource": "livres-a-prendre"
     }
   ],
   "placement": {

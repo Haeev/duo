@@ -96,7 +96,7 @@ describe('la rue de la Lampisterie', () => {
   });
 
   it('la boîte à livres vidée reste sur le trottoir, planches nues', () => {
-    expect(content.resources['boite-a-livres']?.after).toBe('bare');
+    expect(content.resources['livres-a-prendre']?.after).toBe('bare');
     const model = content.props['boite-a-livres']?.model ?? '';
     const bare = decors.models[model]?.states?.bare ?? '';
     expect(decors.models[bare]).toBeDefined();
