@@ -207,7 +207,7 @@ export function aimOf(
   if (posture !== null || isAboard(place, player)) return null;
 
   // En service, seuls les meubles de son poste se visent.
-  const serving = serviceAim(look, player);
+  const serving = serviceAim(look, player, only);
   if (serving !== undefined) return serving;
   // Installé à un pupitre d'archives: c'est son écran qui lit les touches.
   if (seatOf(look, player) !== null) return null;

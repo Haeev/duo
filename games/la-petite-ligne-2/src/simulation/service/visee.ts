@@ -16,7 +16,8 @@ function wrap(angle: number): number {
   return a;
 }
 
-export function serviceAim(look: Look, player: PlayerIndex): Aim | null | undefined {
+/** `only`: ne juge que ce meuble, comme `aimOf`. */
+export function serviceAim(look: Look, player: PlayerIndex, only?: string): Aim | null | undefined {
   const post = postOf(look, player);
   const def = serviceOf(look)?.def;
   if (post === null || def === undefined) return undefined;
@@ -30,6 +31,7 @@ export function serviceAim(look: Look, player: PlayerIndex): Aim | null | undefi
   let best: Aim | null = null;
   let bestRank = Number.POSITIVE_INFINITY;
   for (const id of postObjects(def, post)) {
+    if (only !== undefined && id !== only) continue;
     const prop = findProp(placeContent, place, id);
     const sheet = prop === null ? undefined : content.props[prop.type];
     if (prop === null || sheet === undefined) continue;
