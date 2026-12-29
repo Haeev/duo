@@ -49,29 +49,39 @@ function pendingOf(world: object): [Pending | null, Pending | null] {
 
 const PLAYERS: readonly PlayerIndex[] = [0, 1];
 
-/** Pas où l'objet au sol visé par chaque joueur a disparu, pris par lui ou par l'autre. */
-const taken = new WeakMap<object, [number, number]>();
+/** Prise d'un objet au sol qu'un joueur visait, par lui ou par l'autre: le pas, et ce qu'il vise depuis. */
+interface Taken {
+  readonly tick: number;
+  readonly next: string | null;
+}
+const taken = new WeakMap<object, [Taken | null, Taken | null]>();
 
-function markTaken(world: { readonly tick: number }, player: PlayerIndex): void {
-  const ticks = taken.get(world) ?? [Number.NEGATIVE_INFINITY, Number.NEGATIVE_INFINITY];
-  ticks[player] = world.tick;
-  taken.set(world, ticks);
+function takenOf(world: object): [Taken | null, Taken | null] {
+  let both = taken.get(world);
+  if (both === undefined) {
+    both = [null, null];
+    taken.set(world, both);
+  }
+  return both;
 }
 
 /**
  * Appui parti pour un objet au sol qui vient de disparaître: il ne sert à rien d'autre. `gone`: l'écran
- * montrait encore l'objet; `late`: il ne le montre plus depuis moins de `pickGraceSeconds`, le doigt
- * était déjà parti. `shown`: le pas que l'écran du joueur montrait à l'appui.
+ * montrait encore l'objet; `late`: il montre depuis moins de `pickGraceSeconds` ce que la prise a
+ * découvert (`aim`), le doigt était déjà parti. Une cible venue autrement (on s'est tourné vers un
+ * habitant) n'est pas retenue. `shown`: le pas que l'écran du joueur montrait à l'appui.
  */
 function pressForGround(
   sim: SimContext,
   player: PlayerIndex,
   shown: number,
+  aim: string | null,
 ): 'gone' | 'late' | null {
-  const at = taken.get(sim.world)?.[player];
-  if (at === undefined || shown >= at + sim.content.settings.gestures.pickGraceSeconds * SIM_HZ)
-    return null;
-  return shown < at ? 'gone' : 'late';
+  const last = takenOf(sim.world)[player];
+  if (last === null) return null;
+  if (shown < last.tick) return 'gone';
+  const grace = sim.content.settings.gestures.pickGraceSeconds * SIM_HZ;
+  return shown < last.tick + grace && aim === last.next ? 'late' : null;
 }
 
 /** Le meuble de cet identifiant et sa brique, avec l'état modifiable de ses briques. */
@@ -217,8 +227,9 @@ function storeInReach(sim: SimContext, player: PlayerIndex, id: string): (Stack 
   return sim.world.places[sim.world.common.place]?.objects[id]?.store ?? null;
 }
 
-/** Finit les gestes arrivés à terme. */
-function finishGestures(sim: SimContext): void {
+/** Finit les gestes arrivés à terme. Rend qui vient de prendre un objet au sol jusqu'au dernier. */
+function finishGestures(sim: SimContext): [boolean, boolean] {
+  const justTook: [boolean, boolean] = [false, false];
   const pending = pendingOf(sim.world);
   for (const player of PLAYERS) {
     const actor = sim.world.players[player];
@@ -234,17 +245,19 @@ function finishGestures(sim: SimContext): void {
     if (mine === null) continue;
     perform(sim, player, mine.kind, mine.id, mine.action, mine.clip);
     // Ramassage partiel ou refusé: l'objet est toujours là, rien n'a disparu.
-    if (mine.kind === 'ground' && isGroundGone(sim, mine.id)) markTaken(sim.world, player);
+    if (mine.kind === 'ground' && isGroundGone(sim, mine.id)) justTook[player] = true;
   }
+  return justTook;
 }
 
 /** Écrit la cible de chaque joueur dans l'état, quand elle change. */
-function updateAims(sim: SimContext): void {
+function updateAims(sim: SimContext, justTook: readonly [boolean, boolean]): void {
   for (const player of PLAYERS) {
     const actor = sim.world.players[player];
     const aim = aimOf(sim, player)?.id ?? null;
+    if (justTook[player] || (actor.aim !== null && isGroundGone(sim, actor.aim)))
+      takenOf(sim.world)[player] = { tick: sim.world.tick, next: aim };
     if (aim === actor.aim) continue;
-    if (actor.aim !== null && isGroundGone(sim, actor.aim)) markTaken(sim.world, player);
     actor.aim = aim;
     sim.touch('players');
   }
@@ -263,7 +276,7 @@ export const brickSystem: GameSystem = {
         return;
       }
       if (!aboard && !canAct(sim, player)) return;
-      const press = pressForGround(sim, player, intent.tick ?? sim.world.tick);
+      const press = pressForGround(sim, player, intent.tick ?? sim.world.tick, aim?.id ?? null);
       if (press !== null && aim?.kind !== 'ground') {
         // Un appui en retard se perd sans un mot: l'écran montre déjà la cible suivante.
         if (press === 'gone')
@@ -306,9 +319,9 @@ export const brickSystem: GameSystem = {
     }
   },
   step(sim) {
-    finishGestures(sim);
+    const justTook = finishGestures(sim);
     ringAlarm(sim);
     sleepThroughNight(sim);
-    updateAims(sim);
+    updateAims(sim, justTook);
   },
 };

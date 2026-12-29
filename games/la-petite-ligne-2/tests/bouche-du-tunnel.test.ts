@@ -1,4 +1,5 @@
 // La bouche du tunnel vue de la galerie (KY01, KY02, KY05) et le contrôle de `above` (KY08).
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { loadContent } from '../src/donnees/charger';
 import { sillObjectId } from '../src/donnees/seuils';
@@ -7,9 +8,10 @@ import { DECOR_MANIFEST } from '../src/rendu/lieu/decors-manifeste';
 import { SIM_HZ } from '../src/simulation/noyau/constantes';
 import { bodyCollides, type Blockers } from '../src/simulation/noyau/grille';
 import { currentBlockers } from '../src/simulation/noyau/obstacles';
-import type { Sim } from '../src/simulation/noyau/pas';
+import { createSim, type Sim } from '../src/simulation/noyau/pas';
+import { restoreWorld } from '../src/sauvegarde/sauvegarde';
 import { interiorAt } from '../src/simulation/lieux/portes';
-import { dataFiles, newSim } from './aides';
+import { dataFiles, MEMBERS, newSim } from './aides';
 import { contentWith } from './aides-l3';
 import { run, send } from './aides-noyau';
 
@@ -257,6 +259,27 @@ describe('KY02: un objet au sol et la porte d’une maison', () => {
     expect([sim.world.players[0].talk, sim.world.players[0].gesture]).toEqual([null, null]);
   });
 
+  it('après une prise, une cible où l’on vient de se tourner répond tout de suite', () => {
+    const sim = devant({ x: seuil.x - vx * 0.4, y: seuil.y - vy * 0.4 });
+    const { body } = sim.world.players[0];
+    // Dos à la porte: la prise ne découvre rien; puis on se retourne et on appuie aussitôt.
+    body.facing = Math.atan2(-vy, -vx);
+    const pile = sim.world.places.aubrune?.ground[0];
+    if (pile === undefined) throw new Error('pile absente');
+    [pile.x, pile.y] = [body.x - vx * 0.4, body.y - vy * 0.4];
+    body.x -= vx * 0.4;
+    body.y -= vy * 0.4;
+    run(sim, 0.1);
+    expect(sim.world.players[0].aim).toBe('sol-901');
+    sim.world.places.aubrune?.ground.pop();
+    run(sim, 1 / SIM_HZ);
+    sim.world.players[0].body.facing = Math.atan2(vy, vx);
+    run(sim, 1 / SIM_HZ);
+    send(sim, 0, { type: 'act', tick: sim.world.tick });
+    const apres = sim.world.players[0].body;
+    expect(interiorAt(PLACE, apres.x, apres.y)).toBeNull();
+  });
+
   it('KZ02: ce que l’on a posé soi-même devant sa porte ne retient pas; l’autre peut le ramasser', () => {
     const sim = devant({ x: 0, y: 0 });
     const place = sim.world.places.aubrune;
@@ -299,6 +322,64 @@ describe('KY02: un objet au sol et la porte d’une maison', () => {
     // Sans pile, la porte où l'on se tient; pile devant, le mieux placé des deux, jamais la porte.
     expect([vise(null), vise(0.1), vise(0.7)]).toEqual(['prop', 'ground', 'villager']);
   });
+});
+
+describe('une pile et son auteur (`by`), à la reprise', () => {
+  const lire = (piles: readonly object[], membres = MEMBERS): Sim => {
+    // Une vraie partie 0.24.0; aucune de ses pareilles n'a de pile au sol, on y pose la sienne.
+    const url = new URL('./donnees/sauvegardes-0.24.0/nuit-du-train.json', import.meta.url);
+    const data = JSON.parse(readFileSync(url, 'utf8')) as {
+      places: Record<string, { ground: object[] }>;
+    };
+    data.places.aubrune?.ground.push(...piles);
+    const lu = restoreWorld(CONTENT, { dataSchema: 2, data }, membres);
+    if (!lu.ok) throw new Error(lu.reason);
+    return createSim(CONTENT, lu.world);
+  };
+  const PORTE = 'maison-rdc-porte';
+  const seuil = PLACE.map.doors?.[PORTE] ?? { x: 0, y: 0 };
+  const pile = (by?: number): object => ({
+    id: 901,
+    stack: { item: 'bois', count: 1 },
+    x: seuil.x + 0.1,
+    y: seuil.y,
+    ...(by === undefined ? {} : { by }),
+  });
+  /** Ce que vise chaque joueur, devant la pile et la porte de la maison (à l'est). */
+  const visees = (sim: Sim): (string | undefined)[] => {
+    sim.world.common.phase = 'day';
+    return ([0, 1] as const).map((p) => {
+      const actor = sim.world.players[p];
+      actor.body = { x: seuil.x - 0.5, y: seuil.y, facing: 0, speed: 0 };
+      actor.gesture = null;
+      actor.talk = null;
+      return aimOf(sim, p)?.action;
+    });
+  };
+
+  it('0.24.0, sans auteur: relue telle quelle, chacun la ramasse', () => {
+    const sim = lire([pile()]);
+    expect(sim.world.places.aubrune?.ground).toEqual([pile()]);
+    expect(visees(sim)).toEqual(['pickup', 'pickup']);
+  });
+
+  for (const [cas, membres] of [
+    ['hôte et invité inversés', [MEMBERS[1], MEMBERS[0]]],
+    ['un joueur parti, remplacé', [MEMBERS[0], { id: 'membre-c', name: 'Cléo' }]],
+  ] as const)
+    it(`${cas}: l’auteur reste le personnage, rien n’est bloqué`, () => {
+      for (const by of [0, 1] as const) {
+        const sim = lire([pile(by)], membres);
+        // La porte passe devant sa propre pile; l'autre la ramasse.
+        expect(visees(sim)).toEqual(by === 0 ? ['passage', 'pickup'] : ['pickup', 'passage']);
+        // Loin de toute porte, son auteur la reprend.
+        const [item] = sim.world.places.aubrune?.ground ?? [];
+        if (item === undefined) throw new Error('pile absente');
+        [item.x, item.y] = [TUNNEL.x + 2.5, TUNNEL.y + 25];
+        sim.world.players[by].body = { x: item.x - 0.5, y: item.y, facing: 0, speed: 0 };
+        expect(aimOf(sim, by)?.action).toBe('pickup');
+      }
+    });
 });
 
 describe('KY08: « above » est contrôlé au chargement', () => {
