@@ -88,8 +88,8 @@ export const RIDE_SETTINGS = {
    * au bout, entière, vue des quais: le cadre est trop bas pour la montrer entière de près. `low`: les
    * maisons basses qui la bordent, de proche en proche (m); au-delà, l'autre rive reprend sa hauteur. `foot`: hauteur des arbres qui cachent son pied (m du modèle).
    * `dial`: centre du cadran, son nu et son échelle. `real`: à moins de tant de mètres de la vraie, on
-   * ne montre pas celle-ci; `edge`: elle ne paraît ni ne disparaît qu'au-delà de cette abscisse, hors
-   * de l'image (`distantTowerSpan`).
+   * ne montre pas celle-ci; `edge`: elle ne paraît qu'au-delà de cette abscisse, hors de l'image
+   * (`distantTowerFrom`).
    */
   avenue: {
     from: 74.6,
@@ -236,6 +236,11 @@ export const RIDE_SETTINGS = {
     nightShare: 0.35,
     nightFrom: 1290,
     nightTo: 390,
+    /**
+     * Le soir, ils rentrent un par un, et reparaissent de même au matin: le dernier `span` minutes de
+     * jeu après le premier, chacun en `each` minutes.
+     */
+    turn: { span: 25, each: 2 },
     /** Distance (m) sur laquelle un passant s'efface au bord d'un ouvrage fermé aux piétons. */
     margin: 1.6,
   },
