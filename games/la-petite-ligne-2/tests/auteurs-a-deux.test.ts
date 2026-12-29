@@ -549,6 +549,23 @@ describe('une partie de la version 2, chantier et potager entamés', () => {
     expect(seen).toEqual([[0, 'à deux']]);
   });
 
+  it('repas: la cuisine refaite avant la migration est aux deux, la marmite portée par un seul (CC01)', () => {
+    const steps = stepsOf(LEAVERS);
+    const old = aubruneAt(content, { [LEAVERS]: steps.slice(0, steps.indexOf('repas')) });
+    old.world.minutes = 660;
+    remember(contextOf(old), MEAL, 'ouvert', 'duo');
+    noteBuilding(contextOf(old), 0, KITCHEN);
+    remember(contextOf(old), KITCHEN, 'restored', 'duo');
+    const sim = fromVersion2(old);
+    expect(workOf(sim, LEAVERS)).toEqual({ repas: [0, 1] });
+    const seen = announced(sim, 'repas', () => {
+      giveItem(contextOf(sim), 1, 'pot-au-feu', 1);
+      open(sim, 1, 'colette');
+    });
+    expect(seen).toEqual([[1, 'à deux']]);
+    expect(workOf(sim, LEAVERS)).toBeUndefined();
+  });
+
   it('rien d’entamé: rien de crédité, et aucune trace vide ne reste', () => {
     const sim = fromVersion2(at('potager'));
     expect(Object.values(sim.world.progress.quests).filter((q) => q.work !== undefined)).toEqual(
