@@ -416,12 +416,40 @@ export async function startDuo(
     );
     if (!ok) throw new Error(`sonde de l’hôte: ${method} refusé`);
   };
+  /**
+   * Un déplacement d'un coup éteint la vue comme une porte, et l'action donnée là est oubliée (JK03):
+   * on attend que cette machine l'ait vu, puis que son image soit revenue.
+   */
+  const afterJump = async (one: Side, player: number, x: number, y: number): Promise<void> => {
+    await one.game().evaluate(
+      async ({ player, x, y }) => {
+        interface Probe {
+          lit(): boolean;
+          world(): { players: { body: { x: number; y: number } }[] } | null;
+        }
+        const probe = (window as unknown as { __lplSonde?: Probe }).__lplSonde;
+        const image = (): Promise<number> => new Promise((done) => requestAnimationFrame(done));
+        const seen = (): boolean => {
+          const body = probe?.world()?.players[player]?.body;
+          return body !== undefined && Math.hypot(body.x - x, body.y - y) < 0.5;
+        };
+        const started = performance.now();
+        while (!seen() && performance.now() - started < 3000) await image();
+        for (let i = 0; i < 2; i++) await image();
+        while (probe?.lit() === false && performance.now() - started < 60_000) await image();
+      },
+      { player, x, y },
+    );
+  };
   const duo: Duo = {
     host,
     guest,
     contexts,
     errors,
-    teleport: (player, x, y, facing) => hostProbe('teleport', [player, x, y, facing]),
+    async teleport(player, x, y, facing) {
+      await hostProbe('teleport', [player, x, y, facing]);
+      await Promise.all([host, guest].map(async (one) => { await afterJump(one, player, x, y); }));
+    },
     setNeed: (player, need, value) => hostProbe('setNeed', [player, need, value]),
     setMinutes: (minutes) => hostProbe('setMinutes', [minutes]),
     async until(who, label, predicate, timeoutMs = 20_000) {
