@@ -37,7 +37,7 @@
     }
   },
   "bands": {
-    "cinq-douze": [4.75, 5.25],
+    "cinq-douze": [5, 5.25],
     "apres-douze": [5.25, 5.75],
     "aube": [5, 8],
     "matin": [8, 12.5],

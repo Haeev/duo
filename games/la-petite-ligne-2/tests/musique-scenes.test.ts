@@ -23,7 +23,7 @@ const TO = (table.bands['apres-douze']?.[1] ?? 0) * 60;
 /** Scène de la fenêtre laissée sous la musique du moment, et pourquoi. Aucune aujourd'hui. */
 const EXCEPTIONS: Readonly<Record<string, string>> = {};
 
-/** Scènes que l'heure peut lancer entre 4 h 45 et 5 h 45. */
+/** Scènes que l'heure peut lancer entre 5 h et 5 h 45. */
 const inWindow = Object.entries(content.places).flatMap(([place, { scenes }]) =>
   Object.values(scenes)
     .filter(({ trigger }) => {
@@ -88,7 +88,7 @@ const play = (world: WorldState, id: string, beat: number): void => {
 type Stop = FakeAudio['stops'][number] & { readonly source: object };
 const session = (elapsed: number): number => SESSION + elapsed;
 
-describe('scènes lancées entre 4 h 45 et 5 h 45', () => {
+describe('scènes lancées entre 5 h et 5 h 45', () => {
   it('ce sont les quatre scènes de 5 h 12', () => {
     expect(inWindow.map(({ id }) => id).sort()).toEqual([
       'en-voiture',
