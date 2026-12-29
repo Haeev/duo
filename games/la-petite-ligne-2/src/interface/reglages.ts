@@ -66,8 +66,8 @@ export interface UiTuning {
   /** Temps passé sur un récit du carnet pour qu'il compte comme relu (ms). */
   readonly storyReadMs: number;
   /**
-   * Après un avis « À relire », temps (ms) où la touche du carnet mène à la suite annoncée. Il court
-   * avec celui des avis (`temps-avis.ts`).
+   * Après un avis « À relire », temps (ms) où la touche du carnet mène encore à la suite annoncée. Il
+   * commence quand l'avis est lu, et ne s'arrête qu'en pause.
    */
   readonly storyOpenMs: number;
   /** Jours de jeu, aujourd'hui compris, dont les récits manqués comptent sur l'onglet Quêtes. */
