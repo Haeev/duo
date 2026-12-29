@@ -5,6 +5,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { soundsForEvent } from '../src/audio/regles';
 import { loadTables } from '../src/audio/table';
 import type { Content } from '../src/donnees/charger';
+import { isDrowned, SHOUT } from '../src/interface/service/cri';
 import { SERVICE_TEXTS } from '../src/interface/service/textes';
 import { withClients } from '../src/rendu/service/clients';
 import { feedbackFor } from '../src/rendu/gestes/retours';
@@ -184,4 +185,11 @@ it('S27: un besoin à zéro n’arrête pas un service commencé, mais empêche 
   sim.world.players[0].needs.hunger = 0;
   standAt(sim, 0, def().room.tables[0]?.table ?? '');
   expect(aimOf(sim, 0)).toMatchObject({ action: 'service', refusal: null });
+});
+
+it('le toast de Léonce ne se fait pas couper par une commande', () => {
+  expect(isDrowned('order', 'toast', SHOUT.seconds)).toBe(true);
+  expect(isDrowned('order', 'toast', SHOUT.seconds - SHOUT.held)).toBe(false);
+  expect(isDrowned('order', 'ready', SHOUT.seconds)).toBe(false);
+  expect(isDrowned('end', 'toast', SHOUT.seconds)).toBe(false);
 });

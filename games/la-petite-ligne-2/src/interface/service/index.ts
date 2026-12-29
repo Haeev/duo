@@ -9,7 +9,7 @@
  */
 import type { Content } from '../../donnees/charger';
 import type { PlayerIndex } from '../../donnees/schemas/communs';
-import type { Post, ServiceDef } from '../../donnees/schemas/service';
+import type { Post, ServiceDef, ServiceLines } from '../../donnees/schemas/service';
 import type { ReadonlyWorld } from '../../etat/monde';
 import { assistFactor } from '../../simulation/aide/index';
 import { modifiersOf } from '../../simulation/besoins/jauges';
@@ -26,6 +26,7 @@ import {
 } from '../../simulation/service/lecture';
 import { dishGesture, gestureAim, MISE, ticketText } from '../../simulation/service/plats';
 import { formatEuros } from '../../simulation/sac/argent';
+import { isDrowned, SHOUT } from './cri';
 import { cookPicto, gaugeHtml } from '../cuisine/jauge';
 import { el, setText, show, toggle } from '../dom';
 import type { ProjectToScreen } from '../hud';
@@ -63,7 +64,6 @@ export interface ServiceScreen {
 type Ended = Extract<GameEvent, { type: 'service_ended' }>;
 
 /** Durées d'affichage (s) et hauteurs des étiquettes du monde (m). */
-const SHOUT_S = 3.5;
 const NOTE_S = 3;
 const BRIEF_S = 9;
 const END_GUARD_S = 0.6;
@@ -199,6 +199,7 @@ export function createServiceScreen(options: ServiceScreenOptions): ServiceScree
   options.layer.append(card);
 
   let shoutLeft = 0;
+  let shouted: keyof ServiceLines | null = null;
   let noteLeft = 0;
   let briefLeft = 0;
   let briefFor: Post | null = null;
@@ -640,9 +641,10 @@ export function createServiceScreen(options: ServiceScreenOptions): ServiceScree
       const keeper = content.places[world.common.place]?.villagers.find(
         (v) => v.id === def?.keeper,
       );
-      if (text === undefined) return;
+      if (text === undefined || isDrowned(event.moment, shouted, shoutLeft)) return;
+      shouted = event.moment;
       say(shout, `<b>${escape(keeper?.name.split(' ')[0] ?? '')}</b> ${escape(text)}`);
-      shoutLeft = SHOUT_S;
+      shoutLeft = SHOUT.seconds;
       return;
     }
     if (event.type === 'service_swap') {

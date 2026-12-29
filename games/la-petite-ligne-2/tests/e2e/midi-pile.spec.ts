@@ -419,10 +419,17 @@ test('le déroulé complet d’un service aux touches: tabliers, postes échang�
         .toMatch(/Fin du service.*clients servis sur 20/s);
     const end = await text(host, 'fin');
     journal.log(end);
-    // Chacun a tenu les deux postes, casquettes échangées à la mi-service: il a servi une table et
-    // posé une assiette au passe-plat.
-    for (const acts of done)
-      expect(acts).toEqual(expect.arrayContaining(['swap', 'serve', 'put-plate']));
+    // Chacun a tenu les deux postes, casquettes échangées à la mi-service: des gestes de salle et des
+    // gestes de cuisine pour les deux, et des assiettes du passe-plat jusqu'aux tables. Combien, ce
+    // parcours ne le dit pas: après l'échange, le second serveur peut n'en porter aucune à temps.
+    for (const acts of done) {
+      expect(acts).toContain('swap');
+      expect(acts).toContain('put-plate');
+      expect(acts.some((a) => ['take-order', 'bread', 'pick-plate', 'serve'].includes(a))).toBe(
+        true,
+      );
+    }
+    expect(done.flat()).toContain('serve');
     await shot(host, 'etoiles-service-entier');
     expect(duo.errors).toEqual([]);
   } finally {

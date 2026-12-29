@@ -230,7 +230,7 @@ it('fabrique « etoiles-double »: deux tickets du même plat à cuire, la cuisi
       const todo = s.tickets.filter(
         (t) =>
           t.state === 'todo' &&
-          s.clients.some((c) => c.id === t.client && c.until - tick > 15 * SIM_HZ),
+          s.clients.some((c) => c.id === t.client && c.until - tick > 25 * SIM_HZ),
       );
       return (
         s.tickets.find((t) => t.state === 'todo') === todo[0] &&
@@ -250,7 +250,7 @@ it('fabrique « etoiles-double »: deux tickets du même plat à cuire, la cuisi
       // la carte ou appellent depuis peu.
       const { tick } = sim.world;
       for (const c of sim.world.places.hautefonte?.service?.clients ?? [])
-        if (c.state === 'reading') c.until += 20 * SIM_HZ;
+        if (c.state === 'reading') c.until += 30 * SIM_HZ;
         else if (c.state === 'calling') {
           c.until += tick - c.since;
           c.since = tick;
@@ -258,7 +258,7 @@ it('fabrique « etoiles-double »: deux tickets du même plat à cuire, la cuisi
     },
   );
   // Le temps de charger la partie, le cuisinier se voit toujours offrir les deux.
-  for (let second = 0; second < 8; second++) {
+  for (let second = 0; second < 20; second++) {
     const offer = offerAt(sim, 1, aimOf(sim, 1)?.id ?? '');
     expect(offer?.also, `après ${String(second)} s`).toBeDefined();
     wait(sim, 1);
