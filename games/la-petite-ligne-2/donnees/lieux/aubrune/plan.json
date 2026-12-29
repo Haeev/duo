@@ -222,7 +222,11 @@
         [365, 53],
         [366, 53],
         [366, 56],
-        [372, 56],
+        [367, 56],
+        [367, 57],
+        [369, 57],
+        [369, 58],
+        [374, 58],
         [376, 60],
         [384, 62],
         [384, 100],
@@ -233,9 +237,19 @@
           "de": [364, 50],
           "a": [366, 56],
           "pourquoi": "la pierre du piédroit est et de son aile, puis le coteau derrière: on n'entre dans le tunnel que sous l'arc"
+        },
+        {
+          "de": [366, 56],
+          "a": [376, 60],
+          "pourquoi": "le pied du flanc est du coteau, en biais depuis le bout de l'aile: on s'arrête où la terre monte, on ne marche pas dedans"
+        },
+        {
+          "de": [336, 66],
+          "a": [360, 51],
+          "pourquoi": "le flanc ouest du coteau, puis l'aile et le piédroit ouest: la tranchée se resserre vers la bouche"
         }
       ],
-      "surface_m2": 4305
+      "surface_m2": 4295
     }
   },
   "eaux": [
@@ -797,9 +811,9 @@
           "arete": ["me", "mp"],
           "modele": "wicket-mill",
           "modele_ouvert": "wicket-mill-open",
-          "plein": "0,9 m de murets et un vantail de 1,15 m: plus bas que les épaules, on voit toujours le joueur derrière",
+          "plein": "0,9 m de murets et deux vantaux de 1,15 m: plus bas que les épaules, on voit toujours le joueur derrière",
           "emprise": { "largeur": 3, "profondeur": 1 },
-          "raison": "le portillon de la berge (2 m) dans le passage de 2,4 m entre le mur du moulin et la haie, pas le portail de 4 m de la cour; trois cases (x 142 à 144) centrées sur le chemin en x 143,5 (level designer)"
+          "raison": "le portillon de la berge: il mène de la cour du moulin au sentier de la berge et à l'Île, sans refaire le tour par le portail; la même clé l'ouvre. Deux vantaux de 0,58 m entre deux piliers (1,2 m de passage) et leurs murets ferment les 2,4 m entre le mur du moulin et la haie, pas le portail de 4 m de la cour; trois cases (x 142 à 144) centrées sur le chemin en x 143,5 (level designer)"
         }
       ],
       "pas_encore": "Le portail du moulin est cadenassé. Pas encore: la clé est partie avec le meunier."
@@ -3251,8 +3265,12 @@
       { "de": [365, 52], "a": [365, 53], "voisin": "hors", "habillage": "talus" },
       { "de": [365, 53], "a": [366, 53], "voisin": "hors", "habillage": "talus" },
       { "de": [366, 53], "a": [366, 56], "voisin": "hors", "habillage": "talus" },
-      { "de": [366, 56], "a": [372, 56], "voisin": "hors", "habillage": "talus" },
-      { "de": [372, 56], "a": [376, 60], "voisin": "hors", "habillage": "talus" },
+      { "de": [366, 56], "a": [367, 56], "voisin": "hors", "habillage": "talus" },
+      { "de": [367, 56], "a": [367, 57], "voisin": "hors", "habillage": "talus" },
+      { "de": [367, 57], "a": [369, 57], "voisin": "hors", "habillage": "talus" },
+      { "de": [369, 57], "a": [369, 58], "voisin": "hors", "habillage": "talus" },
+      { "de": [369, 58], "a": [374, 58], "voisin": "hors", "habillage": "talus" },
+      { "de": [374, 58], "a": [376, 60], "voisin": "hors", "habillage": "talus" },
       { "de": [376, 60], "a": [384, 62], "voisin": "hors", "habillage": "talus" },
       { "de": [384, 62], "a": [384, 100], "voisin": "bord", "habillage": "bois" },
       { "de": [384, 100], "a": [316, 100], "voisin": "hors", "habillage": "talus" },
