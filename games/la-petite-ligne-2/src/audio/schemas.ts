@@ -32,6 +32,8 @@ export const SoundDefSchema = v.strictObject({
    * Son tenu (une sonnerie): après une lecture jusqu'à `to`, il reprend de `from` à `to` (s, sur
    * des attaques du fichier) jusqu'à ce qu'une règle `stop` le fasse taire.
    */
+  /** Système de lieu (ADR 0031) sans lequel il ne sert pas: ses fichiers se chargent avec lui. */
+  system: v.exactOptional(IdSchema),
   loop: v.exactOptional(
     v.strictObject({
       from: v.pipe(FiniteSchema, v.minValue(0)),
@@ -166,8 +168,11 @@ const EventName = v.pipe(v.string(), v.regex(/^[a-z_]+$/));
  * de `rate[0]` à son seuil à `rate[1]` au seuil suivant (à `top` pour la dernière).
  */
 export const HeldSchema = v.strictObject({
-  /** `vehicle.speed`: la plus grande vitesse des véhicules de voie sortis du lieu (m/s). */
-  source: v.picklist(['vehicle.speed']),
+  /**
+   * `vehicle.speed`: la plus grande vitesse des véhicules de voie sortis du lieu (m/s);
+   * `tram.riding`: 1 quand ce joueur roule en tram, 0 sinon.
+   */
+  source: v.picklist(['vehicle.speed', 'tram.riding']),
   steps: v.pipe(
     v.array(v.strictObject({ from: v.pipe(FiniteSchema, v.minValue(0)), sound: IdSchema })),
     v.minLength(1),

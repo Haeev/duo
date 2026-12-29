@@ -9,6 +9,7 @@ import type { PlaceContent } from '../../src/donnees/charger.ts';
 import { areaAt, doorChain } from '../../src/simulation/lieux/traversee.ts';
 import { lockCount, locksOf } from '../../src/simulation/lieux/verrous.ts';
 import { fillReach } from '../../src/simulation/lieux/zones.ts';
+import type { TramLink } from '../../src/simulation/tramway/liaisons.ts';
 
 /** Rayon (cases) autour d'une cible posée sur une case pleine (un comptoir, un arbre). */
 const AUTOUR = 2;
@@ -19,7 +20,11 @@ export class Acces {
   private readonly masques = new Map<string, Uint8Array>();
   private readonly arrivee: { x: number; y: number } | null;
 
-  constructor(readonly place: PlaceContent) {
+  /** `liaisons`: les quais que le tramway du lieu relie (vide sans tramway). */
+  constructor(
+    readonly place: PlaceContent,
+    private readonly liaisons: readonly TramLink[],
+  ) {
     this.arrivee = place.map.points[place.def.station.arrival] ?? null;
   }
 
@@ -28,8 +33,9 @@ export class Acces {
     return locksOf(this.place).map(([id]) => id);
   }
 
-  private masque(ouverts: ReadonlySet<string>): Uint8Array {
-    const cle = [...ouverts].sort().join(',');
+  /** `lignes`: celles que l'histoire doit encore ouvrir comptent aussi. */
+  private masque(ouverts: ReadonlySet<string>, lignes: boolean): Uint8Array {
+    const cle = `${lignes ? 'toutes ' : ''}${[...ouverts].sort().join(',')}`;
     let m = this.masques.get(cle);
     if (m === undefined) {
       const etats = new Uint8Array(lockCount(this.place));
@@ -37,7 +43,12 @@ export class Acces {
         etats[i] = ouverts.has(id) ? 1 : 0;
       });
       m = new Uint8Array(this.place.map.width * this.place.map.height);
-      fillReach(this.place, etats, m);
+      fillReach(
+        this.place,
+        etats,
+        m,
+        this.liaisons.filter((l) => lignes || l.lines.some((line) => line.open.length === 0)),
+      );
       this.masques.set(cle, m);
     }
     return m;
@@ -57,10 +68,10 @@ export class Acces {
     return false;
   }
 
-  /** Atteint-on (x, y) à pied depuis l'arrivée, ces verrous ouverts ? */
-  atteint(x: number, y: number, ouverts: ReadonlySet<string>): boolean {
+  /** Atteint-on (x, y) à pied ou en tramway depuis l'arrivée, ces verrous ouverts ? */
+  atteint(x: number, y: number, ouverts: ReadonlySet<string>, lignes = false): boolean {
     if (this.arrivee === null) return false;
-    const m = this.masque(ouverts);
+    const m = this.masque(ouverts, lignes);
     if (areaAt(this.place, x, y) === '') return this.caseAtteinte(m, x, y);
     const chaine = doorChain(this.place, this.arrivee.x, this.arrivee.y, x, y);
     if (chaine === null) return false;
@@ -69,9 +80,9 @@ export class Acces {
     return this.caseAtteinte(m, premiere.fromX, premiere.fromY);
   }
 
-  /** `oui` avec ces verrous, `verrou` seulement une fois tous ouverts, `non` jamais. */
+  /** `oui` avec ces verrous, `verrou` seulement une fois tous ouverts (lignes de tram comprises), `non` jamais. */
   juger(x: number, y: number, ouverts: ReadonlySet<string>): Atteinte {
     if (this.atteint(x, y, ouverts)) return 'oui';
-    return this.atteint(x, y, new Set(this.verrous())) ? 'verrou' : 'non';
+    return this.atteint(x, y, new Set(this.verrous()), true) ? 'verrou' : 'non';
   }
 }

@@ -306,7 +306,9 @@ export interface MatchView {
   /** Dernière écriture en échec, tant qu'une autre n'a pas réussi. */
   readonly saveTrouble: SaveTroubleView | null;
   /** Bandeau de sauvegarde par-dessus le jeu, quelques secondes. */
-  readonly saveBand: 'failed' | 'recovered' | null;
+  readonly saveBand: 'failed' | 'recovered' | 'settings-unread' | null;
+  /** Réglages du jeu illisibles au lancement: ceux d'origine servent, les autres sont gardés. */
+  readonly settingsUnread: boolean;
 }
 
 /**

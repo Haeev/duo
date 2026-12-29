@@ -67,6 +67,8 @@ export const SaveMessageSchema = v.variant('k', [
       v.object({
         sha: Sha,
         revision: SaveHeadSchema.entries.revision,
+        /** Tête dont elle est la suite. */
+        follows: v.nullable(Sha),
         ...Described,
         current: v.object(Described),
       }),

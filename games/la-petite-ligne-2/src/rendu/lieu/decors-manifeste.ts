@@ -21,6 +21,10 @@ const DecorNodeSchema = v.object({
   baissee: v.optional(v.number()),
   levee: v.optional(v.number()),
   rayon: v.optional(v.pipe(v.number(), v.minValue(0.01))),
+  /** Glissement le long de `axe` (m, signé): portière ou marchepied d'une rame. */
+  course: v.optional(v.number()),
+  /** Hauteur déployée au-dessus du pivot (m): pantographe, mis à l'échelle jusqu'au fil. */
+  hauteur: v.optional(v.pipe(v.number(), v.minValue(0.01))),
   /** La partie garde ses coordonnées de texture: le jeu y plaque une image (face d'une ardoise). */
   uv: v.optional(v.boolean()),
 });
@@ -118,6 +122,12 @@ export function decorSeats(
         : { height: model.seat.height, front: model.seat.front };
   return seats;
 }
+
+/**
+ * Fichiers d'un seul système de lieu (ADR 0031): ils n'attendent pas au lancement, le rendu de ce
+ * système les demande avec son lot (`DecorModels.need`).
+ */
+export const LATE_DECORS: ReadonlySet<string> = new Set(['ville-tramway.glb']);
 
 /** Fichiers GLB à charger pour avoir tous les modèles du manifeste. */
 export function decorFiles(manifest: DecorManifest = DECOR_MANIFEST): string[] {

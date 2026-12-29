@@ -31,6 +31,7 @@ import { requestCameraShake } from './rendu/camera';
 import { plansOf } from './interface/carnet/plan';
 import { DEFAULT_GRAPHICS_OPTIONS } from './rendu/options';
 import { SIM_HZ } from './simulation/noyau/constantes';
+import { loadPlaceSystems, systemsWanted } from './simulation/noyau/systemes-de-lieu';
 import { createSkittlesTable } from './simulation/quilles/table';
 
 /** Attente du premier état chez l'invité avant de se déclarer prêt (ms), et pas de l'attente. */
@@ -46,6 +47,8 @@ const portraitsLoaded = loadStartPortraits();
 duo.reportLoading(0.2);
 // Fiches de données: lot à part (`vite.config.ts`), embarqué, lu en entier avant le contenu.
 const { DATA_FILES } = await import('./donnees/fichiers');
+// Systèmes que déclarent les lieux du démarrage (ADR 0031); les autres arrivent avec leur lieu.
+await loadPlaceSystems(systemsWanted(DATA_FILES, lotPlaces));
 const content = loadContent(DATA_FILES, lotPlaces);
 // Plans des lieux pour la carte du carnet; ceux des lieux à lots s'ajoutent à leur arrivée.
 const plans = plansOf(DATA_FILES);

@@ -1,0 +1,115 @@
+{
+  "schema": 1,
+  "id": "jo",
+  "name": "Joséphine « Jo » Adjovi",
+  "temper": "cheerful",
+  "look": {
+    "shape": "adult-f-medium",
+    "skin": 6,
+    "pieces": [
+      {
+        "slot": "body",
+        "id": "body-base",
+        "colors": []
+      },
+      {
+        "slot": "head",
+        "id": "head-round",
+        "colors": [0, 0]
+      },
+      {
+        "slot": "hair",
+        "id": "hair-bun",
+        "colors": [0]
+      },
+      {
+        "slot": "hat",
+        "id": "hat-cap",
+        "colors": [3]
+      },
+      {
+        "slot": "top",
+        "id": "top-sweater",
+        "colors": [0]
+      },
+      {
+        "slot": "accessory",
+        "id": "accessory-vest",
+        "colors": [17, 0, 4]
+      },
+      {
+        "slot": "bottom",
+        "id": "bottom-trousers",
+        "colors": [23]
+      },
+      {
+        "slot": "shoes",
+        "id": "shoes-boots",
+        "colors": [2, 0]
+      }
+    ]
+  },
+  "stands": "depot-trams",
+  "voice": "bright",
+  "pocketsFull": "Tes poches sont pleines. Fais de la place: à bord comme ici, rien ne voyage debout.",
+  "life": {
+    "home": "cite-o",
+    "schedule": [
+      {
+        "from": 840,
+        "to": 885,
+        "at": {
+          "seat": "brasserie-chaise-g1"
+        },
+        "activity": "dejeuner",
+        "gesture": null
+      },
+      {
+        "from": 885,
+        "to": 900,
+        "at": {
+          "object": "ville-depot-service",
+          "side": "front"
+        },
+        "activity": "lire",
+        "gesture": null
+      },
+      {
+        "from": 900,
+        "to": 1440,
+        "at": {
+          "indoors": "depot-trams"
+        },
+        "activity": "conduire",
+        "gesture": null
+      },
+      {
+        "from": 0,
+        "to": 840,
+        "at": {
+          "indoors": "cite-o"
+        },
+        "activity": "rentrer",
+        "gesture": null
+      }
+    ],
+    "greeting": "joy",
+    "reactions": [
+      {
+        "act": "runs",
+        "emote": "surprise"
+      },
+      {
+        "act": "dirty",
+        "emote": "smell"
+      }
+    ],
+    "gifts": {
+      "loved": [],
+      "liked": ["pain", "oeuf"],
+      "disliked": []
+    },
+    "arrives": null,
+    "leaves": null
+  }
+}

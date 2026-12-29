@@ -191,6 +191,12 @@ export const TEXTS = {
     'too-dirty': 'Lave-toi d’abord',
     'too-far': 'Trop loin',
     'train-due': 'Un train arrive',
+    'tram-doors': 'Les portes sont fermées',
+    'tram-line-closed': 'Ligne fermée',
+    'tram-nowhere': 'Cette ligne ne mène encore nulle part',
+    'tram-no-fare': 'Il te faut un ticket: 0,50 €',
+    'tram-stop-closed': 'On ne descend pas ici',
+    'tram-to-depot': 'Cette rame rentre au dépôt',
     'vehicle-moving': 'Ça roule encore',
     'too-fast': 'Trop vite',
     'tool-too-weak': 'Outil trop faible',
@@ -212,6 +218,8 @@ export const TEXTS = {
     screen: {
       waiting: 'Ça arrive…',
       giveUp: '{touche} : laisser tomber',
+      /** Aux quilles, une boule déjà partie. */
+      giveUpStaked: '{touche} : laisser tomber, ta mise reste en jeu',
       retry: 'Ça tarde à s’ouvrir : nouvel essai',
       lost: 'Impossible d’ouvrir {quoi}. La partie continue : réessaie dans un moment',
       /** Une partie de quilles vécue sans son écran. */
@@ -220,6 +228,9 @@ export const TEXTS = {
         stopped: 'La partie de quilles s’arrête',
         refundedHere: 'Le jeu de quilles ne s’ouvre pas chez toi : ta mise est rendue',
         stoppedHere: 'Le jeu de quilles ne s’ouvre pas chez toi : la partie s’arrête',
+        refundedThere: 'Le jeu de quilles ne s’est pas ouvert chez {nom} : ta mise est rendue',
+        stoppedThere: 'Le jeu de quilles ne s’est pas ouvert chez {nom} : la partie s’arrête',
+        invited: '{nom} lance une partie de quilles : {touche} au tonneau pour jouer aussi',
         leftStaked:
           'Le jeu de quilles ne s’ouvre pas chez toi : la partie continue, ta mise reste en jeu',
         left: 'Le jeu de quilles ne s’ouvre pas chez toi : la partie continue sans toi',
@@ -290,9 +301,15 @@ export const TEXTS = {
       /** Les deux l'ont faite ensemble: chacun la lit. */
       together: 'Étape franchie à deux dans «\u00a0{suite}\u00a0».',
       togetherFact: 'Étape franchie à deux\u00a0: {fait}',
+      /** Étape à conversation sans texte à elle: qui a parlé à qui. */
+      spoke: '{nom} a parlé {habitant}.',
       /** Plusieurs étapes en une ligne; `...Facts`: chacune a son texte, et tous tiennent. */
       several: '{n} étapes franchies dans {suites}.',
       severalFacts: 'Étapes franchies\u00a0: {faits}',
+      /** Le texte de la dernière qui en a un, et le nombre des autres. */
+      lastFact: '{fait} Et {n} autres étapes franchies.',
+      lastFactOne: '{fait} Et une autre étape franchie.',
+      reread: ' À relire au carnet ({touche}).',
       severalMissed: '{n} étapes franchies. À relire au carnet ({touche})\u00a0: {suites}.',
       severalMissedFacts: '{faits} À relire au carnet ({touche}).',
       /** Un titre de suite dans ces lignes, et ce qui suit les premiers s'il y en a d'autres. */
@@ -336,6 +353,8 @@ export const TEXTS = {
   },
   glance: {
     other: '{nom}, à {n} m',
+    /** L'autre est entre deux quartiers: où et quand il descendra. */
+    otherAway: '{nom}, en tram, de retour à {heure}',
     questSoon: 'Quête : bientôt',
   },
   dialogue: {
@@ -415,8 +434,9 @@ export const TEXTS = {
     missed: '{n} conversations entendues sans toi',
     /** Marque d'une suite dans la liste (`{n}` récits). */
     toRead: '{n} à relire',
-    /** Près du numéro de page: il y en a sur d'autres pages de la liste. */
-    toReadElsewhere: '{page}, {n} à relire sur les autres',
+    /** Près du numéro de page: ce qui reste à relire ailleurs, sur une page ou plusieurs. */
+    toReadPage: '{page}, {n} à relire page {autre}',
+    toReadPages: '{page}, {n} à relire, d’abord page {autre}',
     heardBy: 'Entendu par {nom}',
     heardBoth: 'Entendu par vous deux',
     talk: 'Conversation',

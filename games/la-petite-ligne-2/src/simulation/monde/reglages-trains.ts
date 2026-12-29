@@ -10,6 +10,8 @@ export const TRAINS = {
   halfWidth: 1.47,
   /** Emprise prolongée devant et derrière une rame qui roule (m): on est écarté avant le choc. */
   movingMargin: 3,
+  /** Joueur surpris devant une rame de rue: jusqu'où on le range de côté, et de combien en combien (m). */
+  aside: { reach: 7, step: 0.25 },
   /** Pas d'échantillonnage de l'emprise, le long de la rame et en travers (m). */
   sample: 0.25,
   /** Position de la tête arrondie à ce pas (m): les obstacles ne sont refaits qu'à ce rythme. */

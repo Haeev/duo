@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "id": "jo-neuf-secondes",
+  "villager": "jo",
+  "priority": 65,
+  "when": [
+    {
+      "type": "remembered",
+      "key": "rendez-vous.neuf-secondes",
+      "equals": "fait"
+    }
+  ],
+  "once": "duo",
+  "start": "a",
+  "nodes": {
+    "a": {
+      "kind": "line",
+      "speaker": "jo",
+      "text": "Neuf secondes. Gisèle, tu m'as fait ça, à moi ? Vingt ans que je la défends devant tout le monde.",
+      "emote": "surprise",
+      "next": "b"
+    },
+    "b": {
+      "kind": "line",
+      "speaker": "jo",
+      "text": "Merci à vous deux. Deux témoins, un seul instant: même moi, je ne peux plus discuter.",
+      "emote": "joy",
+      "next": "c"
+    },
+    "c": {
+      "kind": "line",
+      "speaker": "jo",
+      "text": "Isma va l'écrire dans son calepin, en majuscules. Je ne m'en remettrai pas avant le prochain arrêt.",
+      "emote": null,
+      "next": null
+    }
+  }
+}

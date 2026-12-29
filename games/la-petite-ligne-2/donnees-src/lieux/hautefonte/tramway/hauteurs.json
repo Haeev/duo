@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "kind": "arret",
+  "id": "hauteurs",
+  "pourquoi": "Place du parc, au sortir du tunnel de la Colline. Son quartier n'est pas encore dans la carte: `platform` et `closed` suffiront à l'ouvrir.",
+  "name": "Hauteurs",
+  "district": "les Hauteurs",
+  "platform": null,
+  "closed": "Hauteurs. Tour d'essai, rame en révision: on admire, et l'on ne descend qu'à la Gare."
+}
