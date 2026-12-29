@@ -35,6 +35,11 @@ export const SKITTLES_INTENTS = [
   }),
   /** Accepter ou refuser la planche du dimanche proposée après trois parties ratées. */
   v.strictObject({ type: v.literal('skittles_help'), accept: v.boolean() }),
+  /**
+   * L'écran des quilles de ce joueur n'est pas encore prêt (`on`), puis il l'est: la première boule
+   * l'attend, il aurait payé une partie qu'il ne peut pas jouer.
+   */
+  v.strictObject({ type: v.literal('skittles_wait'), on: v.boolean() }),
   /** Quitter la partie (la mise est rendue avant la première boule). */
   v.strictObject({ type: v.literal('skittles_quit') }),
 ] as const;
