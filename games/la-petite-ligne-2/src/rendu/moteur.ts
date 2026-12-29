@@ -292,6 +292,8 @@ export interface GameRenderer {
    * marcher, ni agir, ni lire (`main.ts`). Propre à chaque machine.
    */
   veiled(): boolean;
+  /** Le fondu d'après le noir est fini: l'image est éclairée à plein. */
+  lit(): boolean;
   /** Lieu construit et affiché (`null`: aucun), pour annoncer `place_loaded` à l'hôte. */
   placeId(): string | null;
   /**
@@ -1361,6 +1363,10 @@ class Engine implements GameRenderer {
 
   veiled(): boolean {
     return this.cut.dark;
+  }
+
+  lit(): boolean {
+    return !this.cut.running;
   }
 
   frame(dt: number, alpha = 0): void {

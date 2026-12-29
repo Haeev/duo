@@ -2,8 +2,9 @@
 // tombent pendant le noir, et la lumière remonte sans saut.
 import { describe, expect, it } from 'vitest';
 import { Cut } from '../../src/rendu/voyage/coupure';
+import { TRIP_SETTINGS } from '../../src/rendu/voyage/reglages';
 
-const SETTINGS = { fadeSeconds: 0.35, holdSeconds: 8 };
+const SETTINGS = TRIP_SETTINGS;
 
 describe('coupure au noir', () => {
   it('n’assombrit rien tant qu’elle n’a pas commencé', () => {
@@ -37,8 +38,16 @@ describe('coupure au noir', () => {
     expect(cut.dark).toBe(false);
   });
 
-  it('borne le noir en temps réel, si longues que soient les images', () => {
-    for (const image of [0.1, 0.25, 1, 2]) {
+  it('ne compte pas l’image du chargement: tout le délai reste après elle', () => {
+    const cut = new Cut(SETTINGS);
+    cut.start();
+    cut.step(2.9, false);
+    for (let t = 1; t < SETTINGS.holdSeconds; t++) expect(cut.step(1, false)).toBe(0);
+    expect(cut.dark).toBe(true);
+  });
+
+  it('borne le noir en temps réel: le délai et une image, jusqu’à cinq secondes par image', () => {
+    for (const image of [0.1, 0.25, 1, 2, 3.5, 5]) {
       const cut = new Cut(SETTINGS);
       cut.start();
       cut.step(4, false);

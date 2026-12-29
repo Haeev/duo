@@ -120,7 +120,7 @@ describe('aiguilles des horloges', () => {
       [23 * 60 + 45, 352.5, 270],
       [10, 5, 60],
     ] as const) {
-      gameClocks.set(minutes + 0.4, () => true, 60);
+      gameClocks.set(minutes + 0.4, name === 'aubrune/halte' ? () => true : undefined, 60);
       for (const hands of read(name)) {
         expect(hands).toHaveLength(2);
         const off = (a = 0, b = 0): number => Math.abs(((a - b + 540) % 360) - 180);

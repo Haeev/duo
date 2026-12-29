@@ -218,6 +218,7 @@ const ui =
         objectViewer,
         stage: { sound: stageSound, sessionNow: () => duo.net.sessionTimeMs() },
         editorAtStart: !probed,
+        veiled: () => renderer.veiled(),
         skittles: { table: skittles, input: duo.input },
         deco: { render: renderer, keysOf: (action) => duo.input.keysOf(action) },
         keysOf: (action) => duo.input.keysOf(action),
@@ -245,7 +246,12 @@ const controls = createControls({
   captured: () => ui?.capturing() ?? false,
   // Au noir, on ne marche ni n'agit à l'aveugle.
   veiled: () => renderer?.veiled() ?? false,
+  lit: () => renderer?.lit() ?? true,
 });
+// Un appui donné au noir ne survit ni à une pause, ni à une fenêtre quittée.
+duo.on('pause', controls.forget);
+duo.on('resume', controls.forget);
+window.addEventListener('blur', controls.forget);
 /** La vue telle que la dessine l'écran de repli: son `world()` rend l'état à afficher de l'image. */
 const shown = {
   ...session.view,
@@ -255,6 +261,8 @@ const shown = {
   },
 };
 const veil = createVeil(document.body);
+/** Ce que l'hôte sait de l'image de cette machine (`simulation/voyage/noir.ts`). */
+let darkTold = false;
 /** Lieu d'arrivée déjà déclaré chargé pour le voyage en cours. */
 let loadedFor: string | null = null;
 
@@ -262,6 +270,11 @@ duo.loop.start({
   hz: SIM_HZ,
   step: () => {
     session.step(controls.step());
+    const dark = renderer?.veiled() ?? false;
+    if (dark !== darkTold && session.view.world() !== null) {
+      darkTold = dark;
+      session.view.send({ type: 'picture', ready: !dark });
+    }
     // Dans le wagon, chaque machine construit le lieu d'arrivée puis le dit à l'hôte. Le rendu
     // le construit dès que `common.place` change; sans rendu, les données suffisent.
     const common = session.view.world()?.common;
@@ -282,7 +295,8 @@ duo.loop.start({
       // Après le rendu: la projection lit la caméra de l'image qui vient d'être dessinée.
       // En pause, les pas sont arrêtés: l'interface arrête ses horloges avec eux (un combat de
       // pêche ou une cuisson joués ici continueraient seuls, et l'hôte refuserait le résultat).
-      if (!veil.frame(renderer.veiled(), frame.dt)) ui?.frame(session.paused() ? 0 : frame.dt);
+      veil.frame(renderer.veiled(), frame.dt);
+      ui?.frame(session.paused() ? 0 : frame.dt);
       return;
     }
     // L'image lit l'état à afficher (interpolé et prédit chez l'invité), pas l'état logique.

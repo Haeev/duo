@@ -37,7 +37,7 @@ function setup(): {
     captured: () => state.captured,
     veiled: () => state.veiled,
     now: () => state.time,
-    tuning: { actReleaseGuardMs: 300 },
+    tuning: { actReleaseGuardMs: 300, veiledActMs: 1000 },
   });
   return { step: () => controls.step(), sent, down, pressed, state };
 }
@@ -56,7 +56,7 @@ describe('image au noir', () => {
     expect(t.sent).toEqual(['act']);
   });
 
-  it('des appuis donnés au noir, un seul part avec la lumière', () => {
+  it('des appuis donnés au noir juste avant la lumière, un seul part', () => {
     const t = setup();
     t.state.veiled = true;
     for (let i = 0; i < 3; i++) {
@@ -64,7 +64,7 @@ describe('image au noir', () => {
       t.step();
     }
     expect(t.sent).toEqual([]);
-    t.state.time = 4000;
+    t.state.time = 900;
     t.step();
     t.state.veiled = false;
     t.step();

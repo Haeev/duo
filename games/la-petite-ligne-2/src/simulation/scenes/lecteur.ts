@@ -29,6 +29,8 @@ import { applyStepEffects, type StoryHooks } from '../quetes/effets';
 import { sceneKey, sceneSeenOn, storyOf } from '../quetes/faits';
 import { STORY } from '../quetes/reglages';
 import type { Spot } from '../voyage/arrivee';
+import { someoneInTheDark } from '../voyage/noir';
+import { SIM_HZ } from '../noyau/constantes';
 import {
   atGesture,
   canYield,
@@ -589,6 +591,8 @@ function beatDone(sim: SimContext, run: SceneRun, beat: BeatDef, hooks: StoryHoo
 }
 
 function runBeats(sim: SimContext, hooks: StoryHooks): void {
+  // L'histoire attend l'image des deux joueurs.
+  if (someoneInTheDark(sim.world)) return;
   for (let guard = 0; guard < MAX_INSTANT_BEATS; guard++) {
     const run = sim.world.common.story?.scene ?? null;
     if (run === null) return;
@@ -693,7 +697,19 @@ export function stepScenes(sim: SimContext, hooks: StoryHooks, checkNow: boolean
       if (back !== null) resume(sim, back);
     }
   }
-  if ((sim.world.common.story?.scene ?? null) !== null) runBeats(sim, hooks);
+  const run = sim.world.common.story?.scene ?? null;
+  if (run === null) return;
+  if (someoneInTheDark(sim.world)) holdTime(sim, run);
+  runBeats(sim, hooks);
+}
+
+/** Un joueur ne voit pas encore l'image: les minuteries de la scène reculent d'un pas avec le monde. */
+function holdTime(sim: SimContext, run: SceneRun): void {
+  run.since += 1;
+  if (run.readAt !== undefined) run.readAt += 1;
+  if (run.camera !== null) run.camera.until += 1;
+  // L'invité relit ces heures une fois par seconde: assez pour qu'un regard ne finisse pas avant.
+  if (sim.world.tick % SIM_HZ === 0) sim.touch('common');
 }
 
 /** Le temps que montrait l'écran du joueur quand il a appuyé. */

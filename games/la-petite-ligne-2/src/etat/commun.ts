@@ -49,5 +49,10 @@ export const CommonSchema = v.strictObject({
   travel: v.nullable(TravelSchema),
   /** Suivi des quêtes et scène en cours (`simulation/quetes/`, `scenes/`); absent: rien encore. */
   story: v.exactOptional(StoryStateSchema),
+  /**
+   * Pas où l'image de chaque joueur est passée au noir (`simulation/voyage/noir.ts`), `null`:
+   * éclairée. Chez l'hôte seulement, et jamais après une reprise. Absent: personne n'est au noir.
+   */
+  dark: v.exactOptional(v.tuple([v.nullable(TickSchema), v.nullable(TickSchema)])),
 });
 export type CommonState = v.InferOutput<typeof CommonSchema>;

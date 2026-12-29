@@ -118,6 +118,7 @@ export function settleForResume(content: Content, world: WorldState): void {
   if (common.phase === 'travel') completeTrip(sim);
   common.phase = 'day';
   common.travel = null;
+  delete common.dark;
   for (const player of world.players) {
     player.gesture = null;
     player.talk = null;

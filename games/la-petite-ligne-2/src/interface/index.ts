@@ -121,6 +121,11 @@ export interface InterfaceOptions {
    * vient d'une réplique de dialogue (`opens`). Défaut: oui.
    */
   readonly editorAtStart?: boolean;
+  /**
+   * L'image est au noir (`voile.ts`): seul le menu d'Échap répond et avance, le reste est caché et
+   * n'écoute plus.
+   */
+  readonly veiled?: () => boolean;
   /** Écoute du clavier (`window` par défaut). */
   readonly keyTarget?: Pick<Window, 'addEventListener' | 'removeEventListener'>;
   /**
@@ -227,6 +232,8 @@ export function createInterface(options: InterfaceOptions): GameInterface {
   thumbs?.observe(layer, { childList: true, subtree: true });
 
   let now = 0;
+  /** Horloge du menu d'Échap: elle court même au noir. */
+  let menuNow = now;
   const hud = createHud(layer, view.content, keyLabel, options.projectToScreen);
   // Étapes franchies par l'autre joueur: une ligne chacune.
   const stepLines = createStepLines(view.content, {
@@ -849,19 +856,28 @@ export function createInterface(options: InterfaceOptions): GameInterface {
     }
   }
   const keyTarget = options.keyTarget ?? window;
+  const veiled = (): boolean => options.veiled?.() ?? false;
   // Les écrans qui écoutent la touche eux-mêmes (cuisine, musique, basse-cour) passent par ce
   // relais: Échap, qui n'arrive jamais par le DOM, peut ainsi leur être rendue par le même chemin.
-  const ownKeyListeners = new Set<(event: Event) => void>();
+  // Au noir, ils n'écoutent pas non plus.
+  type KeyListener = (event: Event) => void;
+  const ownKeyListeners = new Map<KeyListener, KeyListener>();
   const screenKeys: Pick<Window, 'addEventListener' | 'removeEventListener'> = {
     addEventListener(type: string, listener: unknown, opts?: unknown): void {
-      if (type === 'keydown' && typeof listener === 'function')
-        ownKeyListeners.add(listener as (event: Event) => void);
-      keyTarget.addEventListener(type, listener as EventListener, opts as boolean);
+      if (type !== 'keydown' || typeof listener !== 'function') {
+        keyTarget.addEventListener(type, listener as EventListener, opts as boolean);
+        return;
+      }
+      const heard: KeyListener = (event) => {
+        if (!veiled()) (listener as KeyListener)(event);
+      };
+      ownKeyListeners.set(listener as KeyListener, heard);
+      keyTarget.addEventListener(type, heard, opts as boolean);
     },
     removeEventListener(type: string, listener: unknown, opts?: unknown): void {
-      if (type === 'keydown' && typeof listener === 'function')
-        ownKeyListeners.delete(listener as (event: Event) => void);
-      keyTarget.removeEventListener(type, listener as EventListener, opts as boolean);
+      const heard = type === 'keydown' ? ownKeyListeners.get(listener as KeyListener) : undefined;
+      if (heard !== undefined) ownKeyListeners.delete(listener as KeyListener);
+      keyTarget.removeEventListener(type, heard ?? (listener as EventListener), opts as boolean);
     },
   } as Pick<Window, 'addEventListener' | 'removeEventListener'>;
   const kitchen = late.station({
@@ -1073,9 +1089,11 @@ export function createInterface(options: InterfaceOptions): GameInterface {
     // Le menu du jeu est modal: il lit seulement ses touches.
     if (gameMenu?.isOpen() === true) {
       if (!raw.repeat || raw.code === 'ArrowDown' || raw.code === 'ArrowUp')
-        if (gameMenu.key(raw.code, now)) raw.preventDefault();
+        if (gameMenu.key(raw.code, menuNow)) raw.preventDefault();
       return;
     }
+    // Au noir, une touche répondrait à une question que personne n'a vue.
+    if (veiled()) return;
     // La fin de chapitre passe devant tout: une touche pour continuer, le reste est avalé.
     if (chapterEnd.isOpen()) {
       if (!raw.repeat && chapterEnd.key(raw.code, now)) raw.preventDefault();
@@ -1160,7 +1178,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
   const closeScreen = (): void => {
     const back = new KeyboardEvent('keydown', { code: 'Escape', cancelable: true });
     onKey(back);
-    for (const listener of [...ownKeyListeners]) listener(back);
+    for (const listener of [...ownKeyListeners.keys()]) listener(back);
   };
 
   let notebookWas = notebook.opened();
@@ -1171,7 +1189,9 @@ export function createInterface(options: InterfaceOptions): GameInterface {
     },
     frame(dt) {
       const dtMs = Math.max(0, Math.min(250, dt * 1000));
-      now += dtMs;
+      menuNow += dtMs;
+      // Au noir, un avis ne vieillit pas: personne ne l'a lu.
+      if (!veiled()) now += dtMs;
       layer.dataset.motion = reduced() ? 'reduced' : 'full';
       layer.style.zoom = String(
         fitScale(
@@ -1185,7 +1205,9 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       const world = view.world();
       const me = local();
       layer.hidden = world === null || me === null;
-      if (world === null || me === null) return;
+      const dark = veiled();
+      layer.classList.toggle('lpl-ui--noir', dark);
+      if (world === null || me === null || dark) return;
       late.frame();
       // Visage à composer: l'éditeur s'ouvre dès que son code est là et que rien d'autre n'a la main.
       if (!editorShown) {
@@ -1327,7 +1349,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
         closeScreen,
         menuOpen: () => gameMenu.isOpen(),
         openMenu: () => {
-          gameMenu.open(now);
+          gameMenu.open(menuNow);
         },
         closeMenu: () => {
           gameMenu.close();

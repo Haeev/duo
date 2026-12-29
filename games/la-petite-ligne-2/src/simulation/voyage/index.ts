@@ -25,6 +25,7 @@ import { createPlaceState, placeAtArrival } from '../noyau/monde';
 import { CORE_TUNING } from '../noyau/reglages-noyau';
 import type { GameSystem, SimContext } from '../noyau/systemes';
 import { STORY } from '../quetes/reglages';
+import { setPicture } from './noir';
 
 const PLAYERS: readonly PlayerIndex[] = [0, 1];
 
@@ -270,6 +271,10 @@ export const travelSystem: GameSystem = {
       if (common.phase !== 'travel' || travel?.to !== intent.place || travel.loaded[player]) return;
       travel.loaded[player] = true;
       sim.touch('common');
+      return;
+    }
+    if (intent.type === 'picture') {
+      setPicture(sim, player, intent.ready);
       return;
     }
     if (intent.type !== 'board') return;

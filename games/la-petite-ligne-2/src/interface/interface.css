@@ -351,6 +351,11 @@
   }
 }
 
+/* Image au noir: seul le menu d'Échap se montre par-dessus. */
+.lpl-ui--noir > :not(.lpl-gmenu-layer) {
+  visibility: hidden;
+}
+
 /* Écran demandé dont le code arrive (`a-la-demande.ts`) */
 .lpl-ui .lpl-attente {
   position: absolute;
