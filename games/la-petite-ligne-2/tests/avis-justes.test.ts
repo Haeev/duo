@@ -5,6 +5,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import * as screens from '../src/interface/histoire/ecrans';
 import { missedText, pausedText } from '../src/interface/histoire/manquee';
+import { HISTOIRE_SETTINGS } from '../src/interface/histoire/reglages';
 import { createSceneOverlay } from '../src/interface/histoire/scene';
 import { eventDayKey } from '../src/simulation/monde/calendrier';
 import type { Sim } from '../src/simulation/noyau/pas';
@@ -388,7 +389,8 @@ describe('une ouverture jamais lancée se dit manquée (QE02)', () => {
     expect(over(sim)).toBe(false);
     sim.world.minutes = 1141;
     expect(over(sim), 'l’agenda peut cesser d’inviter').toBe(true);
-    expect(read(1000)).toBe(
+    expect(read(1000), 'le temps que l’hôte dise si elle est rangée').toBe('');
+    expect(read(1000 + HISTOIRE_SETTINGS.feastWaitMs)).toBe(
       'Veillée du premier train : l’heure est passée. Ni vote, ni clôture, ni récompense cette fois : rendez-vous l’an prochain, le 13 de l’hiver (jour 111), à 10 h.',
     );
     read(60_000);
@@ -410,8 +412,9 @@ describe('une ouverture jamais lancée se dit manquée (QE02)', () => {
       };
       sim.world.minutes = 1141;
       if (hostFirst) tell(500);
-      expect(read(1000)).toMatch(/Ni vote, ni clôture/);
-      if (!hostFirst) tell(1500);
+      read(1000);
+      expect(read(4000)).toMatch(/Ni vote, ni clôture/);
+      if (!hostFirst) tell(4500);
       read(60_000);
       expect(read(61_000), hostFirst ? 'hôte d’abord' : 'hôte ensuite').toBe('');
       overlay.dispose();
@@ -430,7 +433,8 @@ describe('une ouverture jamais lancée se dit manquée (QE02)', () => {
       read(0);
       sim.world.minutes = 1141;
       expect(over(sim)).toBe(false);
-      expect(read(1000)).not.toMatch(/Veillée du premier train/);
+      read(1000);
+      expect(read(4000)).not.toMatch(/Veillée du premier train/);
       overlay.dispose();
       page.body.replaceChildren();
     }
@@ -438,7 +442,46 @@ describe('une ouverture jamais lancée se dit manquée (QE02)', () => {
     late.world.minutes = 1200;
     const { read, overlay } = screen(() => late.world);
     read(0);
-    expect(read(1000)).toBe('');
+    read(1000);
+    expect(read(4000)).toBe('');
     overlay.dispose();
   });
+
+  /** L'invité ne reçoit les scènes rangées qu'à leur dernier appel (`reseau/tranches.ts`). */
+  it.each(['partie rouverte', 'scène vue commencer'])(
+    'chez l’invité, l’ouverture rangée n’est pas dite manquée: %s',
+    (how) => {
+      const sim = eve();
+      queueScene(contextOf(sim), 'l-appel-du-registre', 0, HOOKS);
+      const story = storyOf(sim.world);
+      const run = story.scene;
+      if (run === null) throw new Error('pas de scène');
+      run.beat = 5;
+      const { read, overlay } = screen(() => sim.world);
+      if (how === 'scène vue commencer') read(0);
+      story.scene = null;
+      sim.world.minutes = 1135;
+      read(1000);
+      sim.world.minutes = 1141;
+      expect(read(2000)).toBe('');
+      if (how === 'scène vue commencer') {
+        // Quelqu'un est sur place: l'appel, et la liste, ne viennent que bien plus tard.
+        expect(read(30_000)).toBe('');
+      } else {
+        story.paused = [run];
+        expect(read(3000), 'le dernier appel').toMatch(/L'appel du registre/);
+        read(60_000);
+      }
+      // Abandonnée pour de bon: l'hôte le dit, et cela se lit.
+      delete story.paused;
+      sim.world.minutes = 1300;
+      overlay.onEvent(
+        { type: 'scene_ended', scene: 'l-appel-du-registre', completed: false, missed: 'away' },
+        1,
+        61_000,
+      );
+      expect(read(61_100)).toMatch(/L'appel du registre.*Ni vote, ni clôture/);
+      overlay.dispose();
+    },
+  );
 });

@@ -11,7 +11,7 @@ import type { PlayerIndex } from '../../donnees/schemas/communs';
 import type { SceneRun } from '../../donnees/schemas/scene';
 import type { DeepReadonly, ReadonlyWorld } from '../../etat/monde';
 import type { GameEvent } from '../../simulation/noyau/evenements';
-import { feastMissed, sceneIsOpen } from '../../simulation/quetes/lecture';
+import { feastMissed } from '../../simulation/quetes/lecture';
 import { openingOf } from '../../simulation/quetes/retour';
 import { dayItClosed } from '../../simulation/scenes/attente';
 import { watchKeys } from '../clavier-perdu';
@@ -121,6 +121,8 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
    * machines.
    */
   const called = new Set<string>();
+  /** Les scènes que ce joueur a vues commencer, avec le jour. */
+  const begun = new Set<string>();
   /** Les ouvertures de fête déjà dites manquées, avec le jour: l'hôte annonce celles de sa file. */
   const told = new Set<string>();
   /** Au dernier contrôle, le jour et les fêtes dont l'ouverture pouvait encore se lancer. */
@@ -175,13 +177,17 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
     }
   }
 
+  const feastKey = (scene: string, day: number): string => `ouverture:${scene}:${String(day)}`;
+
   /**
    * L'heure d'une ouverture de fête passe sans que la scène se soit lancée: personne d'autre ne le
-   * dirait. Commencée puis abandonnée, c'est l'hôte qui l'annonce (`scene_ended`).
+   * dirait. Commencée puis abandonnée, c'est l'hôte qui l'annonce (`scene_ended`): l'invité, qui ne
+   * reçoit une scène rangée qu'à son dernier appel, se souvient de l'avoir vue commencer.
    */
   function tellFeasts(world: ReadonlyWorld, now: number): void {
     const { content } = options;
-    const { place, day } = world.common;
+    const { place, day, story } = world.common;
+    if (story?.scene) begun.add(feastKey(story.scene.id, day));
     const minute = Math.floor(world.minutes);
     if (minute === hoped.minute && day === hoped.day) return;
     const before = hoped;
@@ -189,24 +195,30 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
     for (const event of content.time.events[place] ?? []) {
       const opening = openingOf(content, place, event);
       if (opening === null) continue;
-      if (!feastMissed(world, content, event, place)) {
-        if (!sceneIsOpen(world, opening)) hoped.events.add(event.id);
-      } else if (before.day === day && before.events.has(event.id))
-        tellOver(opening.id, place, day, neverText(content, place, opening.id, event, day), now);
+      if (!feastMissed(world, content, event, place)) hoped.events.add(event.id);
+      else if (before.day === day && before.events.has(event.id)) {
+        const key = feastKey(opening.id, day);
+        if (begun.has(key) || told.has(key) || notices.waits(key)) continue;
+        const text = neverText(content, place, opening.id, event, day);
+        const missed = (): boolean => {
+          const at = latest?.world;
+          return (
+            at !== undefined && (at.common.day !== day || feastMissed(at, content, event, place))
+          );
+        };
+        const ready = now + HISTOIRE_SETTINGS.feastWaitMs;
+        notices.push(
+          {
+            text: () => (missed() && !begun.has(key) ? text : null),
+            ms: HISTOIRE_SETTINGS.missedMs,
+            held: () => busy() || talking() || (latest?.now ?? now) < ready,
+            key,
+            onShown: () => told.add(key),
+          },
+          now,
+        );
+      }
     }
-  }
-
-  /** Une scène manquée; une ouverture de fête, une fois par jour, qu'on l'apprenne d'ici ou de l'hôte. */
-  function tellOver(scene: string, place: string, day: number, text: string, now: number): void {
-    const { content } = options;
-    const key = `${scene}:${String(day)}`;
-    if (told.has(key)) return;
-    const events = content.time.events[place] ?? [];
-    if (events.some((e) => openingOf(content, place, e)?.id === scene)) told.add(key);
-    notices.push(
-      { text: () => text, ms: HISTOIRE_SETTINGS.missedMs, held: () => busy() || talking() },
-      now,
-    );
   }
 
   function heldMs(): number | null {
@@ -514,7 +526,18 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
           world.common.day,
           world,
         );
-        tellOver(event.scene, world.common.place, world.common.day, text, now);
+        const { place, day } = world.common;
+        const key = feastKey(event.scene, day);
+        // Une ouverture qui attendait dans la file de l'hôte: ce joueur l'a peut-être déjà lu d'ici.
+        if (!told.has(key) && !notices.waits(key)) {
+          const feasts = options.content.time.events[place] ?? [];
+          if (feasts.some((e) => openingOf(options.content, place, e)?.id === event.scene))
+            told.add(key);
+          notices.push(
+            { text: () => text, ms: HISTOIRE_SETTINGS.missedMs, held: () => busy() || talking() },
+            now,
+          );
+        }
       }
       if (latest !== null) showNotice(now);
       if (event.type !== 'scene_gesture') return;
