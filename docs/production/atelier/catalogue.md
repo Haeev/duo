@@ -2,7 +2,7 @@
 
 Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-2`): ne pas retoucher à la main, un test vérifie qu'il est à jour. Outil C2 de l'Atelier (`docs/production/atelier.md`). Planches à l'échelle: `pnpm atelier catalogue --famille <famille>`, une fiche: `pnpm atelier catalogue --fiche <identifiant>`.
 
-- 387 fiches de `donnees/commun/meubles/`, rangées par famille de pose (`donnees-src/pose/familles.json`).
+- 388 fiches de `donnees/commun/meubles/`, rangées par famille de pose (`donnees-src/pose/familles.json`).
 - Modèle: largeur le long de la façade x profondeur x hauteur, en mètres, mesurées sur le modèle livré (`assets/commun/decors/decors.json`).
 - Emprise: cases de 1 m déclarées par la fiche (largeur x profondeur), façade au sud.
 - Poses: exemplaires posés dans Aubrune (carte, intérieurs, mobilier de départ des logements).
@@ -182,6 +182,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `pile-de-livres` | Pile de livres | objet-pose | 0,26 x 0,2 x 0,19 | 1 x 1 | - | 8 | 0 |
 | `pots-de-gres` | Pots de grès | objet-pose | 0,38 x 0,28 x 0,24 | 1 x 1 | - | 4 | 0 |
 | `quille-d-honneur` | Quille d'honneur | objet-pose | 0,3 x 0,2 x 0,43 | 1 x 1 | - | 0 | 0 |
+| `tronc-a-fente` | Tronc à fente | objet-pose | 0,2 x 0,27 x 0,23 | 1 x 1 | - | 0 | 0 |
 | `tronc-des-quilles` | Tronc des quilles | objet-pose | 0,45 x 0,3 x 0,17 | 1 x 1 | - | 1 | 0 |
 | `trophee-fleurs` | Vase des quatre saisons | objet-pose | 0,25 x 0,21 x 0,43 | 1 x 1 | - | 0 | 0 |
 | `trophee-musiques` | Boîte à musique | objet-pose | 0,26 x 0,2 x 0,15 | 1 x 1 | - | 0 | 0 |
