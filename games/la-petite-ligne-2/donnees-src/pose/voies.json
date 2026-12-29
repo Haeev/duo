@@ -3,7 +3,7 @@
   "dit": "Rien sur l'emprise d'une voie (outils/lieu/voies.ts): ni meuble, ni arbre, ni ressource, ni bâtiment, ni clôture de lisière (sauf au bout de la voie, qu'elle ferme), ni verrou (sauf sur une arête « voie »), ni trottoir sous une rame de tram. L'emprise est ce que balaie la plus longue caisse posée sur ses deux bogies, plus une marge: elle s'élargit donc dans les coudes. Mètres.",
   "caisses": {
     "train": { "longueur": 14.52, "largeur": 2.93, "marge": 0.035 },
-    "tram": { "longueur": 6.6, "largeur": 2.3, "marge": 0.15 }
+    "tram": { "longueur": 6.6, "largeur": 2.44, "marge": 0.15 }
   },
   "bogies": 0.7,
   "permis": {
