@@ -21,15 +21,16 @@ export function createSceneOverlay(
   let talked: { readonly villager: string; readonly at: number } | null = null;
   /** Le congé caché par un écran ouvert. */
   let masked: { readonly event: GameEvent; readonly at: number } | null = null;
-  const early: (readonly [event: GameEvent, me: PlayerIndex])[] = [];
+  const early: (readonly [event: GameEvent, me: PlayerIndex, replayed: boolean])[] = [];
 
   return {
     frame(world, me, now) {
       suggestFocus(sceneView(world, options.content, me)?.camera ?? null);
       const { talk } = world.players[me];
       if (talk !== null) talked = { villager: talk.villager, at: now };
-      if (masked !== null && !options.busy()) {
-        if (now - masked.at < HISTOIRE_SETTINGS.maskedMs) early.push([masked.event, me]);
+      // Ni par-dessus un écran, ni par-dessus une scène commencée entre-temps.
+      if (masked !== null && !options.busy() && (world.common.story?.scene ?? null) === null) {
+        if (now - masked.at < HISTOIRE_SETTINGS.maskedMs) early.push([masked.event, me, true]);
         masked = null;
       }
       if (overlay === null) {
@@ -44,12 +45,15 @@ export function createSceneOverlay(
       }
       overlay?.frame(world, me, now);
       if (overlay !== null)
-        for (const [event, who] of early.splice(0)) overlay.onEvent(event, who, now);
+        for (const [event, who, replayed] of early.splice(0))
+          overlay.onEvent(event, who, now, replayed);
     },
     onEvent(event, me, now) {
       // Un congé ne passe pas par-dessus un écran ouvert, sauf celui de la conversation qu'il ferme: il se lit
       // quand l'écran se ferme.
       if (event.type === 'talk_ended' && event.farewell !== undefined && options.busy()) {
+        // Celui de l'autre ne regarde pas cet écran, et ne prend pas la place du sien.
+        if (event.player !== me) return;
         const own =
           talked?.villager === event.villager && now - talked.at < HISTOIRE_SETTINGS.ownTalkMs;
         if (!own) {
@@ -63,7 +67,7 @@ export function createSceneOverlay(
         (event.type === 'scene_ended' && event.missed) ||
         (event.type === 'talk_ended' && event.farewell)
       )
-        early.push([event, me]);
+        early.push([event, me, false]);
     },
     active: () => overlay?.active() ?? false,
     dispose() {

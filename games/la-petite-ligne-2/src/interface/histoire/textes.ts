@@ -50,8 +50,8 @@ export const HISTOIRE_TEXTS = {
     lastCall: {
       stay: 'L’heure est passée : finissez maintenant, sinon la scène s’arrête.',
       back: 'L’heure est passée : revenez au point marqué, sinon la scène s’arrête.',
-      /** Aucun point n'est marqué à l'écran: la consigne dit où. */
-      backThere: 'L’heure est passée : revenez où la consigne le dit, sinon la scène s’arrête.',
+      /** Aucun point n'est marqué à l'écran, et la consigne ne dit pas toujours où. */
+      backThere: 'L’heure est passée : revenez à vos places, sinon la scène s’arrête.',
     },
     gauge: 'Avancement de {nom}',
     pin: 'Point à atteindre',
@@ -61,6 +61,11 @@ export const HISTOIRE_TEXTS = {
     line: '{nom} : « {texte} »',
     train: 'Mon train part. À bientôt.',
     foot: 'Je rentre. À bientôt.',
+    /** Relu trop tard, l'écran qui le cachait refermé. */
+    gone: {
+      train: '{nom} n’est plus là : son train est reparti.',
+      foot: '{nom} n’est plus là : c’était l’heure de rentrer.',
+    },
   },
   /** Une scène à heure s'est abandonnée: l'heure est passée et plus personne n'y était. */
   missed: {

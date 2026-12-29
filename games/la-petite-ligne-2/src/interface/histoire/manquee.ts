@@ -2,11 +2,20 @@
 import type { Content } from '../../donnees/charger';
 import type { Farewell } from '../../donnees/schemas/vie-habitant';
 import type { ReadonlyWorld } from '../../etat/monde';
+import { isLeaving } from '../../simulation/habitants/depart';
+import { trainFor } from '../../simulation/monde/marchepied';
 import { evaluateAll } from '../../simulation/regles/conditions';
 import { fill } from '../textes';
 import { HISTOIRE_TEXTS } from './textes';
 
 const T = HISTOIRE_TEXTS.missed;
+
+/** Un congé tel que l'hôte l'envoie. */
+interface Farewelled {
+  readonly villager: string;
+  readonly farewell: 'train' | 'foot';
+  readonly turn?: number;
+}
 
 /** « 5 h 12 », « 23 h »: l'heure de jeu d'une minute du jour. */
 function hourText(minute: number): string {
@@ -15,16 +24,18 @@ function hourText(minute: number): string {
   return `${String(Math.floor(minute / 60) % 24)}\u00a0h${tail}`;
 }
 
-/** La phrase du jour; `world` absent: la première. */
+/** La phrase de ce départ (`turn`); `world` absent: sans regarder leurs conditions. */
 function pick(
   farewell: Farewell | undefined,
   content: Content,
   world: ReadonlyWorld | null,
+  turn: number,
 ): string | undefined {
   if (farewell === undefined || typeof farewell === 'string') return farewell;
-  if (world === null) return farewell[0]?.says;
-  const fit = farewell.filter((f) => evaluateAll({ world, content, actor: null }, f.when ?? []));
-  return fit[world.common.day % Math.max(1, fit.length)]?.says;
+  const fit = farewell.filter(
+    (f) => world === null || evaluateAll({ world, content, actor: null }, f.when ?? []),
+  );
+  return fit[turn % Math.max(1, fit.length)]?.says;
 }
 
 /** « Rosalie : « Je file. » »: ce que dit un habitant qui met fin à la conversation pour partir. */
@@ -34,12 +45,35 @@ export function farewellText(
   id: string,
   how: 'train' | 'foot',
   world: ReadonlyWorld | null = null,
+  turn = 0,
 ): string {
   const texts = HISTOIRE_TEXTS.farewell;
   const def = content.places[placeId]?.villagers.find((v) => v.id === id);
   if (def === undefined) return '';
   const own = how === 'train' ? def.life?.farewell : def.life?.leavesOnFoot?.says;
-  return fill(texts.line, { nom: def.name, texte: pick(own, content, world) ?? texts[how] });
+  return fill(texts.line, { nom: def.name, texte: pick(own, content, world, turn) ?? texts[how] });
+}
+
+/**
+ * Le même congé, relu après coup (un écran le cachait): ses mots tant qu'ils sont vrais (sa rame est
+ * là, ou il marche encore vers chez lui), sinon ce qui s'est passé.
+ */
+export function lateFarewellText(
+  content: Content,
+  world: ReadonlyWorld,
+  event: Farewelled,
+): string {
+  const place = content.places[world.common.place];
+  const def = place?.villagers.find((v) => v.id === event.villager);
+  if (place === undefined || def === undefined) return '';
+  const villager = world.places[world.common.place]?.villagers[event.villager];
+  const fresh =
+    event.farewell === 'train'
+      ? trainFor({ content, world }, place) === 'here'
+      : isLeaving(villager);
+  return fresh
+    ? farewellText(content, place.def.id, def.id, event.farewell, world, event.turn)
+    : fill(HISTOIRE_TEXTS.farewell.gone[event.farewell], { nom: def.name });
 }
 
 export function missedText(

@@ -18,13 +18,20 @@ import type { WorldState } from '../../etat/monde';
 import type { Intent } from '../noyau/entrees';
 import type { GameSystem, SimContext } from '../noyau/systemes';
 import { evaluateAll } from '../regles/conditions';
-import { recall, remember } from '../regles/memoire';
+import { bump, recall, remember } from '../regles/memoire';
 import { bodyCollides } from '../noyau/grille';
 import { placeBlockers } from '../noyau/obstacles';
 import { type AvoidSegment, findRoute, type Route } from './chemins';
 import { closedDoorSet, closedLockSet } from '../lieux/chemins';
 import { endTalk } from '../dialogues/conversation';
-import { clockJumped, isLeaving, mustLeave, sayFarewell, watchClock } from './depart';
+import {
+  clockJumped,
+  departuresKey,
+  isLeaving,
+  mustLeave,
+  sayFarewell,
+  watchClock,
+} from './depart';
 import { listeningTo } from './ecoute';
 import { currentEntry, goalOf, type Goal } from './planning';
 import { attend, giveGift, showEmote, turnToward } from './presence';
@@ -338,6 +345,9 @@ function updatePresence(
   // dedans. Sous les yeux des joueurs, il s'en va à pied.
   const aboard = train === 'gone' && (clockJumped(sim) || !nearPlayers(sim, body.x, body.y));
   const how = train === 'here' || aboard ? 'train' : 'foot';
+  // Un départ de plus: ses mots changent d'une fois à l'autre.
+  if (train !== null && !snap && state.presence !== 'leaving')
+    bump(sim, departuresKey(def.id), 'duo');
   if (train !== null && !snap)
     for (const p of [0, 1] as const)
       if (sim.world.players[p].talk?.villager === def.id) endTalk(sim, p, how);

@@ -15,7 +15,7 @@ import type { ProjectToScreen } from '../hud';
 import { fill } from '../textes';
 import type { SceneCardModel, RowState, SceneRowModel } from './modele';
 import { answers, shownProgress, shownState } from './echo';
-import { farewellText, missedText } from './manquee';
+import { farewellText, lateFarewellText, missedText } from './manquee';
 import { HISTOIRE_SETTINGS } from './reglages';
 import { HISTOIRE_TEXTS } from './textes';
 
@@ -23,7 +23,8 @@ const T = HISTOIRE_TEXTS.scene;
 
 export interface SceneOverlay {
   frame(world: ReadonlyWorld, me: PlayerIndex, now: number): void;
-  onEvent(event: GameEvent, me: PlayerIndex, now: number): void;
+  /** `replayed`: un congé relu après coup, l'écran qui le cachait refermé. */
+  onEvent(event: GameEvent, me: PlayerIndex, now: number, replayed?: boolean): void;
   /** Une consigne à geste est affichée: la touche d'action sert à la scène, pas à la bulle d'action. */
   active(): boolean;
   dispose(): void;
@@ -342,18 +343,21 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
       update(shown, now, model === null);
       placePin(shown, model === null);
     },
-    onEvent(event, me, now) {
+    onEvent(event, me, now, replayed = false) {
       const world = latest?.world;
       if (event.type === 'talk_ended' && event.farewell !== undefined && event.player === me) {
         setText(
           missed,
-          farewellText(
-            options.content,
-            world?.common.place ?? '',
-            event.villager,
-            event.farewell,
-            world ?? null,
-          ),
+          replayed && world !== undefined
+            ? lateFarewellText(options.content, world, { ...event, farewell: event.farewell })
+            : farewellText(
+                options.content,
+                world?.common.place ?? '',
+                event.villager,
+                event.farewell,
+                world ?? null,
+                event.turn,
+              ),
         );
         missed.hidden = missed.textContent === '';
         missedUntil = now + HISTOIRE_SETTINGS.farewellMs;
