@@ -38,6 +38,11 @@ export interface IntentArgs {
   'match:panel-close': null;
   'end:dismiss': null;
   'notice:dismiss': null;
+  /** Rattachement: même code, codes différents, plus tard, ou rouvrir la fenêtre. */
+  'pairing:accept': null;
+  'pairing:refuse': null;
+  'pairing:later': null;
+  'pairing:open': null;
   'app:quit-confirm': null;
   'app:quit-cancel': null;
   'window:toggle-fullscreen': null;
@@ -79,6 +84,10 @@ export const INTENT_CHANNELS = [
   'match:panel-close',
   'end:dismiss',
   'notice:dismiss',
+  'pairing:accept',
+  'pairing:refuse',
+  'pairing:later',
+  'pairing:open',
   'app:quit-confirm',
   'app:quit-cancel',
   'window:toggle-fullscreen',

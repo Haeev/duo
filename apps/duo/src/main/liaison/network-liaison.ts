@@ -32,6 +32,7 @@ import type {
   PeerInfo,
   SessionsView,
   StopReason,
+  PairingControl,
 } from './liaison';
 import {
   GuestIntentSchema,
@@ -141,6 +142,15 @@ export class NetworkLiaison implements Liaison {
   private relayRefused = 0;
   private readonly counters = { gameSent: 0, gameReceived: 0, appSent: 0, appReceived: 0 };
 
+  private pairingListener: Parameters<PairingControl['subscribe']>[0] | null = null;
+  readonly pairing: PairingControl = {
+    subscribe: (listener) => {
+      this.pairingListener = listener;
+    },
+    accept: () => this.link?.pairing.accept(),
+    refuse: () => this.link?.pairing.refuse(),
+  };
+
   constructor(private readonly options: NetworkLiaisonOptions) {
     this.configOverrides = {
       ...APP_NETWORK_CONFIG,
@@ -203,6 +213,22 @@ export class NetworkLiaison implements Liaison {
     });
     link.on('game', ({ channel, payload }) => {
       this.onGame(channel, payload);
+    });
+    link.pairing.subscribe((view, end) => {
+      this.pairingListener?.(
+        view === null
+          ? null
+          : {
+              machineId: view.machine,
+              kind: view.kind,
+              name: this.peerProfile(view.pseudo, 'crescent').pseudo,
+              code: view.code,
+              accepted: view.accepted,
+              peerAccepted: view.peerAccepted,
+              silent: view.silent,
+            },
+        end,
+      );
     });
     link.on('incompatible', (info) => {
       this.options.journal.write('warn', 'reseau', 'protocole-different', {

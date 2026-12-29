@@ -16,8 +16,14 @@ import { fr, percent, playedMinutes, sansEssai, t, when } from '../textes';
 import { Dialog, Icon } from '../ui/components';
 
 /** L'hôte ne peut pas lancer: comparaison en cours, ou partie d'une version plus récente du jeu. */
-export function saveReason(salon: SalonView): string | null {
-  if (salon.role !== 'host') return null;
+export function saveReason(salon: SalonView, peerName: string): string | null {
+  if (salon.role !== 'host') {
+    // Son « C'est parti » serait annulé par le choix de l'hôte: autant qu'il le sache avant.
+    const { saveNote: note } = salon;
+    const pending =
+      note?.kind === 'choice' || (note?.kind === 'found' && !note.left && note.doubt !== 'date');
+    return pending ? t.sauvegardes.choix.attendHote(peerName) : null;
+  }
   if (salon.saveSyncing) return t.sauvegardes.comparaison;
   if (salon.saveNote?.kind === 'stuck') return t.sauvegardes.disqueMuet;
   if (
@@ -61,7 +67,8 @@ function foundText(
         ? t.sauvegardes.retrouveeHorloge
         : t.sauvegardes.retrouveeDoute;
   // Une date à laquelle on dit de ne pas se fier ne se montre pas.
-  const name = note.doubt === 'clock' ? quoted : named;
+  // Chez l'hôte, les deux lignes du dessous portent déjà les dates.
+  const name = note.doubt === 'clock' || role === 'host' ? quoted : named;
   const [found, current] = [name(note.label, note.writtenAt), name(note.current, note.currentAt)];
   if (role === 'host')
     return note.where === 'here'
@@ -211,9 +218,11 @@ function GestureLine({
 /** Réessayer (les deux places) et, pour l'hôte, lancer sans la partie de l'autre (confirmé). */
 function MissingActions({
   salon,
+  peerName,
   onAskOlder,
 }: {
   salon: SalonView;
+  peerName: string;
   onAskOlder: () => void;
 }): JSX.Element | null {
   const note = salon.saveNote;
@@ -247,7 +256,7 @@ function MissingActions({
             void send('salon:retry-saves', null);
           }}
         >
-          {texts.reessayer}
+          {texts.reessayer(peerName)}
         </button>
       )}
       {host && !accepted && (
@@ -269,7 +278,7 @@ function MissingActions({
             void send('salon:await-older', null);
           }}
         >
-          {texts.attendre}
+          {texts.attendre(peerName)}
         </button>
       )}
     </div>
@@ -297,7 +306,7 @@ function AlsoWithout({
           ? texts.aussiSans(peerName, label, missing.rank)
           : texts.aussiSansInvite(peerName, label, missing.rank)}
       </p>
-      <MissingActions salon={salon} onAskOlder={onAskOlder} />
+      <MissingActions salon={salon} peerName={peerName} onAskOlder={onAskOlder} />
     </>
   );
 }
@@ -650,7 +659,7 @@ export function SaveBlock({
             ` ${t.sauvegardes.pasRecue.acceptee(peerName)}`}
         </p>
         {salon.saveNote.kind !== 'found' && (
-          <MissingActions salon={salon} onAskOlder={onAskOlder} />
+          <MissingActions salon={salon} peerName={peerName} onAskOlder={onAskOlder} />
         )}
       </>
     );
@@ -667,8 +676,9 @@ export function SaveBlock({
         />
       </div>
     );
+  const listed = otherCopies(salon);
   const copies =
-    salon.setAside.length > 0 || salon.moreCopies ? (
+    listed.length > 0 || salon.moreCopies ? (
       <button
         type="button"
         class="lien petit"
@@ -678,7 +688,7 @@ export function SaveBlock({
           if (salon.saveNote?.kind !== 'stuck') onOpenCopies();
         }}
       >
-        {t.sauvegardes.ouvrirCopies(salon.setAside.length)}
+        {t.sauvegardes.ouvrirCopies(listed.length)}
       </button>
     ) : null;
   if (salon.saveNote?.kind === 'found' && salon.role === 'host')
@@ -805,21 +815,54 @@ export function NewGameDialog({
   );
 }
 
+/** Ce que l'on lancera, dit près du bouton; `null`: ce jeu n'enregistre rien. */
+export function launching(salon: SalonView): string | null {
+  if (salon.game.saves === null) return null;
+  if (salon.saveChoice === 'new' || salon.save === null) return t.salon.nouvellePartie;
+  const { label, writtenAt } = salon.save;
+  const note = salon.saveNote;
+  return note?.kind === 'found' && note.doubt === 'clock' ? label : `${label} (${when(writtenAt)})`;
+}
+
+/** Les autres sauvegardes: celle que la note montre déjà n'en est pas une. */
+function otherCopies(salon: SalonView): readonly SaveCopyView[] {
+  const note = salon.saveNote;
+  return note?.kind === 'found' && note.where === 'here'
+    ? salon.setAside.filter((copy) => copy.id !== note.id)
+    : salon.setAside;
+}
+
+/** Duo 0.4 n'a pas gardé son nom; reprise, elle porte celui que Duo lui donne. */
+const unnamed = (copy: SaveCopyView): boolean =>
+  copy.label === '' || copy.label === t.sauvegardes.sansNom;
+
+/** Date montrée et lue; fausse ou inconnue, elle ne se donne pas pour vraie. */
+function copyDate(copy: SaveCopyView): string {
+  if (copy.clock === true) return t.sauvegardes.dateFaussee;
+  return copy.writtenAt === null ? t.sauvegardes.sansDate : when(copy.writtenAt);
+}
+
+/** Des lignes au même nom ne se distinguent que par leur heure, ou par leur rang. */
+function copyName(copy: SaveCopyView, rank: number): string {
+  if (!unnamed(copy)) return copy.label;
+  const texts = t.sauvegardes.fenetreCopies;
+  return copy.writtenAt === null || copy.clock === true
+    ? texts.sansNomNi(rank)
+    : texts.sansNom(copyDate(copy));
+}
+
+/** Lignes sans nom montrées d'emblée: au-delà, elles noieraient les parties qui en ont un. */
+const UNNAMED_SHOWN = 5;
+
 /** « hier à 21 h 05 · avancement : 62 % · partie mise de côté ». */
-function copyDetails(copy: SaveCopyView, note: SaveNoteView | null): string {
-  const wrong = note?.kind === 'found' && note.doubt === 'clock' && note.id === copy.id;
-  const at = wrong
-    ? t.sauvegardes.dateFaussee
-    : copy.writtenAt === null
-      ? t.sauvegardes.sansDate
-      : when(copy.writtenAt);
+function copyDetails(copy: SaveCopyView): string {
   return [
-    at,
+    ...(unnamed(copy) && copy.writtenAt !== null && copy.clock !== true ? [] : [copyDate(copy)]),
     ...(copy.progress === null ? [] : [t.salon.historique.avancement(percent(copy.progress))]),
-    ...(copy.label === '' ? [t.sauvegardes.origineSansNom] : []),
+    ...(unnamed(copy) ? [t.sauvegardes.origineSansNom] : []),
     // Sans nom, sa date est celle d'un fichier: rien ne la dit « plus ancienne ».
     t.sauvegardes.raison[
-      copy.ahead ? 'ahead' : copy.label === '' && copy.reason === 'archived' ? 'found' : copy.reason
+      copy.ahead ? 'ahead' : unnamed(copy) && copy.reason === 'archived' ? 'found' : copy.reason
     ],
     ...(copy.elsewhere ? [t.sauvegardes.fenetreCopies.ailleurs] : []),
     ...(copy.held ? [t.sauvegardes.tenue] : []),
@@ -828,28 +871,28 @@ function copyDetails(copy: SaveCopyView, note: SaveNoteView | null): string {
 
 function CopyRow({
   copy,
-  note,
+  name,
   onRestore,
 }: {
   copy: SaveCopyView;
-  note: SaveNoteView | null;
+  name: string;
   onRestore: (copy: SaveCopyView) => void;
 }): JSX.Element {
-  const label = copy.label === '' ? t.sauvegardes.sansNom : copy.label;
-  const at = copy.writtenAt === null ? t.sauvegardes.sansDate : when(copy.writtenAt);
   return (
     <li class="copie-ligne" data-testid="copie-ligne" data-raison={copy.reason}>
       <span>
-        <span class="libelle">{label}</span>
-        <span class="petit texte-second copie-detail">{copyDetails(copy, note)}</span>
+        <span class="libelle">{name}</span>
+        <span class="petit texte-second copie-detail">{copyDetails(copy)}</span>
       </span>
       <button
         type="button"
         class="bouton bouton-secondaire"
-        aria-label={t.sauvegardes.reprendreNom(label, at)}
+        data-copie={copy.id}
+        aria-label={t.sauvegardes.reprendreNom(name, copyDate(copy))}
+        aria-disabled={copy.held}
         data-testid="copie-reprendre"
         onClick={() => {
-          onRestore(copy);
+          if (!copy.held) onRestore(copy);
         }}
       >
         {t.sauvegardes.reprendre}
@@ -867,6 +910,18 @@ export function CopiesDialog({
   onClose: () => void;
 }): JSX.Element {
   const [chosen, setChosen] = useState<SaveCopyView | null>(null);
+  const [all, setAll] = useState(false);
+  const last = useRef<string | null>(null);
+  const list = useRef<HTMLUListElement>(null);
+  // Retour de la confirmation, ou lignes découvertes: la liste reprend où le joueur l'avait quittée.
+  // Ici et non dans la ligne: la fenêtre donne d'abord le focus à son propre bouton.
+  useEffect(() => {
+    if (chosen !== null || last.current === null) return;
+    list.current?.querySelector<HTMLElement>(`[data-copie="${last.current}"]`)?.focus();
+  }, [chosen, all]);
+  const listed = otherCopies(salon);
+  const nameless = listed.filter(unnamed);
+  const nameOf = (copy: SaveCopyView): string => copyName(copy, nameless.indexOf(copy) + 1);
   const { progress, waiting, run } = useSlowGesture(salon);
   const texts = t.sauvegardes.fenetreCopies;
   const going = progress === 'busy' || progress === 'late';
@@ -878,7 +933,9 @@ export function CopiesDialog({
     wasStuck.current = stuck;
   }, [stuck, progress]);
   if (chosen !== null) {
-    const label = chosen.label === '' ? t.sauvegardes.sansNom : chosen.label;
+    const label = nameOf(chosen);
+    const current = salon.save;
+    const wrong = salon.saveNote?.kind === 'found' && salon.saveNote.doubt === 'clock';
     return (
       <Dialog
         key="confirmer"
@@ -904,10 +961,12 @@ export function CopiesDialog({
         focusBack
       >
         <p class="petit texte-second" data-testid="copie-choisie">
-          {copyDetails(chosen, salon.saveNote)}
+          {copyDetails(chosen)}
         </p>
-        {salon.save !== null && (
-          <p>{texts.consequence(dated(salon.save.label, salon.save.writtenAt))}</p>
+        {current !== null && (
+          <p>
+            {texts.consequence(wrong ? current.label : dated(current.label, current.writtenAt))}
+          </p>
         )}
         <GestureLine progress={progress} busy={texts.enCours} failed={texts.echec} />
       </Dialog>
@@ -917,9 +976,19 @@ export function CopiesDialog({
   const first = (copy: SaveCopyView): boolean => copy.ahead || copy.reason === 'found';
   const old = (copy: SaveCopyView): boolean => copy.reason === 'archived' && !copy.ahead;
   const row = (copy: SaveCopyView): JSX.Element => (
-    <CopyRow key={copy.id} copy={copy} note={salon.saveNote} onRestore={setChosen} />
+    <CopyRow
+      key={copy.id}
+      copy={copy}
+      name={nameOf(copy)}
+      onRestore={(picked) => {
+        last.current = picked.id;
+        setChosen(picked);
+      }}
+    />
   );
-  const archived = salon.setAside.filter(old);
+  const hidden = all ? [] : nameless.slice(UNNAMED_SHOWN);
+  const shown = listed.filter((copy) => !hidden.includes(copy));
+  const archived = shown.filter(old);
   return (
     <Dialog
       key="liste"
@@ -927,9 +996,9 @@ export function CopiesDialog({
       back={{ label: texts.fermer, testId: 'copies-fermer', onClick: onClose }}
     >
       <p>{texts.texte}</p>
-      <ul class="copies-liste" data-testid="copies-liste">
-        {salon.setAside.filter(first).map(row)}
-        {salon.setAside.filter((copy) => !old(copy) && !first(copy)).map(row)}
+      <ul class="copies-liste" data-testid="copies-liste" ref={list}>
+        {shown.filter(first).map(row)}
+        {shown.filter((copy) => !old(copy) && !first(copy)).map(row)}
         {archived.length > 0 && (
           <li class="surtitre" data-testid="copies-anciennes">
             {texts.anciennes}
@@ -937,6 +1006,20 @@ export function CopiesDialog({
         )}
         {archived.map(row)}
       </ul>
+      {hidden.length > 0 && (
+        <button
+          type="button"
+          class="lien petit"
+          data-testid="copies-sans-nom"
+          onClick={() => {
+            // Le bouton disparaît: le focus va à la première ligne qu'il découvre.
+            last.current = hidden[0]?.id ?? null;
+            setAll(true);
+          }}
+        >
+          {texts.autresSansNom(hidden.length)}
+        </button>
+      )}
       {salon.moreCopies && (
         <p class="petit texte-second" data-testid="copies-davantage">
           {texts.davantage}

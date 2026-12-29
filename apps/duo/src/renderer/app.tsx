@@ -14,6 +14,7 @@ import { appState, send } from './bridge';
 import { FirstLaunch } from './screens/first-launch';
 import { Launcher } from './screens/home';
 import { MatchLayer } from './screens/match';
+import { PairingDialog } from './screens/pairing-dialog';
 import { Salon } from './screens/salon';
 import { lossText, playedDuration, t, when } from './textes';
 import { Dialog, Icon, IconSprite, PlayerCard, Sky, Toasts } from './ui/components';
@@ -333,6 +334,9 @@ export function App(): JSX.Element | null {
       <IconSprite />
       <Scene state={state} />
       {state.notice !== null && <NoticeDialog notice={state.notice} state={state} />}
+      {state.pairing?.open === true && state.match === null && state.notice === null && (
+        <PairingDialog request={state.pairing} />
+      )}
       {state.quitConfirm && <QuitDialog trouble={state.match?.saveTrouble ?? null} />}
       <Toasts toasts={state.toasts} />
     </>

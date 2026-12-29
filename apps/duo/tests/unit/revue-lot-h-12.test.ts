@@ -185,14 +185,14 @@ describe('une sauvegarde qui n’a que sa date', () => {
     expect((await saves.read(GAME_ID))?.data).toEqual(save(41).data);
   });
 
-  it('LIMITE-2: dossier recopié: dites tout de suite, dans la liste sans date après une soirée', async () => {
+  it('LIMITE-2: dossier recopié: dans la liste, sans date', async () => {
     const dir = await tempDir('A');
     const saves = new LocalSaves(dir);
     await saves.write(GAME_ID, save(1), { ...BOTH, now: new Date(Date.now() - DAY) });
     await as04(dir);
     await orphan(dir, 7, Date.now());
     expect(await saves.status(GAME_ID)).toMatchObject({ kind: 'ok', newer: null });
-    expect(await saves.hasMore(GAME_ID)).toBe(true);
+    expect(await saves.backups(GAME_ID)).toMatchObject([{ label: null, writtenAt: null }]);
     await saves.write(GAME_ID, save(2), BOTH);
     const copy = (await saves.backups(GAME_ID)).find((item) => item.dated === true);
     expect(copy).toMatchObject({ label: null, writtenAt: null, ahead: false });
