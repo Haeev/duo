@@ -217,7 +217,7 @@
         {
           "id": "mot-marthe",
           "objective": "Porte à Marthe le mot de sa mère, trouvé sur la robe.",
-          "doneText": "Marthe le sait : leur mère avait monté la robe au clocher.",
+          "doneText": "Marthe l'a lu : leur mère a mis la robe au clocher.",
           "target": {
             "villager": "marthe"
           },

@@ -39,6 +39,18 @@ describe('la pendule repart', () => {
     const shot = beats[looks];
     expect(shot?.do === 'camera' ? shot.seconds : 0).toBeGreaterThan(waited + SWEEP_SECONDS);
   });
+
+  it('la poignée de main se lit sur le quai, jamais sur le toit de la halte (JH05)', () => {
+    const beats = content.places[AUBRUNE]?.scenes['la-pendule-repart']?.beats ?? [];
+    const shake = beats.findIndex(
+      (b) => b.do === 'say' && b.text.startsWith('Firmin tend la main'),
+    );
+    expect(shake).toBeGreaterThan(0);
+    const shot = beats.slice(0, shake).findLast((b) => b.do === 'camera');
+    if (shot?.do !== 'camera') throw new Error('aucun plan avant la poignée de main');
+    expect(shot.shows).toBeUndefined();
+    expect(shot.focus).toEqual({ point: 'quai-e' });
+  });
 });
 
 it('une vraie scène qui filme un habitant donne sa place, là où il est', () => {

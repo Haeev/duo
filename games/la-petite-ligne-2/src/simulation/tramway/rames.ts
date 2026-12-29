@@ -269,8 +269,9 @@ function restOf(line: TramLineDef, quay: TramQuay, visit: Visit, at: number, spm
 }
 
 /**
- * L'heure d'une rame quand des scènes ont figé l'horloge: elle finit son mouvement sans elle, puis
- * l'attend. Jamais en retard sur l'horloge, donc l'horaire affiché reste vrai.
+ * L'heure d'une rame quand des scènes ont figé l'horloge: elle roule pendant la scène, et garde cette
+ * avance quand l'heure reprend, à son allure, jusqu'au bout de son mouvement; là, elle attend que l'heure
+ * la rattrape. Jamais en retard sur l'horloge, donc l'horaire affiché reste vrai.
  */
 export function rameTime(
   line: TramLineDef,
@@ -280,26 +281,76 @@ export function rameTime(
   spm: number,
   pauses: readonly TramPause[],
 ): number {
-  let time = minutes;
-  for (const { at, ran } of pauses)
-    if (minutes >= at)
-      time = Math.max(time, Math.min(at + ran, restOf(line, quay, visit, at, spm)));
-  return time;
+  // D'une scène à la suivante: à `from`, son heure était `time`, et `rest` borne son mouvement.
+  let from = 0;
+  let time = 0;
+  let rest = 0;
+  const hour = (at: number): number => Math.max(at, Math.min(time + at - from, rest));
+  for (const { at, ran } of pauses) {
+    if (minutes < at) continue;
+    const reached = hour(at);
+    rest = restOf(line, quay, visit, reached, spm);
+    time = Math.min(reached + ran, rest);
+    from = at;
+  }
+  return hour(minutes);
 }
 
-/** Une rame a-t-elle encore un mouvement à finir, l'horloge figée à cette pause ? */
-export function pauseRuns(content: Content, placeId: string, { at, ran }: TramPause): boolean {
+/**
+ * L'heure des rames: celle du jeu, plus l'avance prise pendant les scènes qui l'ont figée
+ * (`TramState.pauses`). Toute rame en mouvement y est exactement; celles qui attendent à quai sont en
+ * deçà. Elle court pendant une scène tant qu'une rame roule, et retombe sur l'heure du jeu quand la
+ * dernière est rattrapée. Lisse à l'écran: `TramLayer.hour`.
+ */
+export function tramHour(minutes: number, pauses: readonly TramPause[] | undefined): number {
+  return (pauses ?? []).reduce((hour, { at, ran }) => (minutes >= at ? hour + ran : hour), minutes);
+}
+
+/** Passe les séjours qu'une scène figée à l'une de ces minutes a pu surprendre en route. */
+function someVisit(
+  content: Content,
+  placeId: string,
+  pauses: readonly TramPause[],
+  test: (line: TramLineDef, quay: TramQuay, visit: Visit, spm: number) => boolean,
+): boolean {
   const spm = secondsPerMinute(content);
-  let runs = false;
+  let found = false;
   eachQuay(content, placeId, (line, stop, quay) => {
     const window = windowOf(line, quay, spm);
-    for (const visit of visitsAt(line, stop.id)) {
-      if (runs || visit.arrive - window > at) break;
-      if (visit.depart + window < at) continue;
-      runs = at + ran < restOf(line, quay, visit, at, spm) && at <= visit.depart + window;
-    }
+    for (const visit of found ? [] : visitsAt(line, stop.id))
+      if (pauses.some(({ at }) => at >= visit.arrive - window && at <= visit.depart + window))
+        found ||= test(line, quay, visit, spm);
   });
-  return runs;
+  return found;
+}
+
+/** Une rame a-t-elle encore un mouvement à finir, l'horloge figée à la dernière de ces pauses ? */
+export function pauseRuns(
+  content: Content,
+  placeId: string,
+  pauses: readonly TramPause[],
+): boolean {
+  const last = pauses.at(-1);
+  if (last === undefined) return false;
+  return someVisit(content, placeId, pauses, (line, quay, visit, spm) => {
+    const time = rameTime(line, quay, visit, last.at, spm, pauses);
+    return time < restOf(line, quay, visit, time, spm);
+  });
+}
+
+/** Une rame est-elle encore en avance sur l'heure `minutes` ? Sinon, ces pauses sont du passé. */
+export function rameAhead(
+  content: Content,
+  placeId: string,
+  minutes: number,
+  pauses: readonly TramPause[],
+): boolean {
+  return someVisit(
+    content,
+    placeId,
+    pauses,
+    (line, quay, visit, spm) => rameTime(line, quay, visit, minutes, spm, pauses) > minutes,
+  );
 }
 
 /** Les rames en vue du lieu à l'heure `minutes`, écrites dans `pool` (réutilisé); rend leur nombre. */

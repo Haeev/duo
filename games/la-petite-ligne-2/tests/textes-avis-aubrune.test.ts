@@ -37,13 +37,17 @@ const TOLD = {
   'la-minute-d-ecart/wagon': "Quelqu'un a dormi dans le wagon, et compté les jours.",
   'la-robe-et-la-cloche/honorine': 'Honorine croit que Marthe a caché la robe de noces.',
   'la-robe-et-la-cloche/version': "Marthe croit qu'Honorine a vendu ou donné la robe.",
-  'ceux-qui-partent/registre': "Firmin l'avoue : six semaines du registre sont de sa main.",
+  'ceux-qui-partent/registre': "Firmin l'avoue : six semaines sont de sa main.",
   'ceux-qui-partent/troisieme-lettre': 'É. L. écrit de Hautefonte : merci pour la lanterne.',
 };
 
 describe('avis d’étape d’Aubrune', () => {
   it.each(Object.entries({ ...FOR_ONE, ...TOLD }))('%s', (step, text) => {
     expect(facts.get(step)).toBe(text);
+  });
+
+  it('un fait à deux-points tient aussi dans l’avis groupé: 51 signes au plus', () => {
+    expect([...facts].filter(([, text]) => text.includes(' :') && text.length > 51)).toEqual([]);
   });
 
   it('ni mot de studio, ni compte rendu creux, ni deux fois le même fait', () => {

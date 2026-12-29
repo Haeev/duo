@@ -6,7 +6,9 @@
  * Paramètres d'URL: `decors` (liste à virgules, tous par défaut), `minute` (heure du jeu, 735 par
  * défaut), `duree` (s, 21), `bord` (`11`, `10`, `01`, `00`: joueurs à bord), `modeles=0` (rame
  * provisoire), `temps` (`clear`, `rain`, `snow`...), `monde` (`night`, `calm`, `rush`), `lettre`
- * (girouette, `A` par défaut), `de` et `vers` (les deux arrêts, `Nom:décor`), `croise=1` (une rame
+ * (girouette, `A` par défaut), `troncon` (`ceinture:port`: le vrai tronçon qui mène à cet arrêt, sa
+ * durée, ses décors et ses deux arrêts lus dans les fiches; il l'emporte sur `duree`, `decors`, `de`
+ * et `vers`), `de` et `vers` (les deux arrêts, `Nom:décor`), `croise=1` (une rame
  * en face sur l'ouvrage), `bande=1` (montre la bande de l'interface), `joue=0` (temps arrêté: la page n'avance
  * que par `demoTramway.show`).
  */
@@ -81,7 +83,54 @@ function stopParam(name: string, stop: string, look: Scenery): StopLook {
   return { name: title, scenery: SCENERY.find((one) => one === asked) ?? look };
 }
 
+interface LineSheet {
+  readonly letter: string;
+  readonly dwell: number;
+  readonly services: readonly {
+    readonly calls: readonly {
+      readonly stop: string;
+      readonly leg: {
+        readonly minutes: number;
+        readonly scenery: readonly Scenery[];
+        readonly crosses?: boolean;
+      } | null;
+    }[];
+  }[];
+}
+const SHEETS: Readonly<Record<string, unknown>> = import.meta.glob(
+  '../../../donnees-src/lieux/hautefonte/tramway/*.json',
+  { eager: true, import: 'default' },
+);
+const sheet = (id: string): unknown =>
+  SHEETS[`../../../donnees-src/lieux/hautefonte/tramway/${id}.json`];
+
 const content = loadContent(DATA_FILES);
+/** Le vrai tronçon demandé (`ligne:arrêt atteint`), à la durée où il roule en jeu. */
+function realLeg(name: string | null): Partial<RideMoment> & { letter?: string } {
+  if (name === null) return {};
+  const [id = '', stop = ''] = name.split(':');
+  const line = sheet(id) as LineSheet | undefined;
+  for (const { calls } of line?.services ?? [])
+    for (const [rank, call] of calls.entries()) {
+      const from = calls[rank - 1]?.stop;
+      if (line === undefined || call.stop !== stop || call.leg === null || from === undefined)
+        continue;
+      const look = (one: string): StopLook => {
+        const { name: title, scenery: around = 'rue' } = sheet(one) as Partial<StopLook>;
+        return { name: title ?? one, scenery: around };
+      };
+      const minutes = call.leg.minutes - (rank === calls.length - 1 ? 0 : line.dwell);
+      return {
+        scenery: call.leg.scenery,
+        seconds: (minutes * content.settings.clock.secondsPerHour) / 60,
+        ends: [look(from), look(stop)],
+        crosses: call.leg.crosses === true,
+        letter: line.letter,
+      };
+    }
+  throw new Error(`tronçon inconnu: ${name}`);
+}
+const { letter = params.get('lettre') ?? 'A', ...real } = realLeg(params.get('troncon'));
 const world = createWorld(content, 7, [
   { id: 'demo-a', name: 'Joueur 1' },
   { id: 'demo-b', name: 'Joueur 2' },
@@ -121,7 +170,7 @@ const ride = new RideScene(ink.volume, true, source, CONSIST);
 const buildMs = performance.now() - began;
 scene.add(ride.root, ride.shelter);
 ink.setShelterRoots([ride.shelter]);
-ride.showLine(params.get('lettre') ?? 'A');
+ride.showLine(letter);
 const weather = (params.get('temps') ?? 'clear') as WorldState['common']['weather'];
 const load = (params.get('monde') ?? 'calm') as Load;
 const [driver] = RIDE_SETTINGS.riders.uniforms;
@@ -139,6 +188,7 @@ const moment: RideMoment = {
   ends: [stopParam('de', 'Gare', 'tour'), stopParam('vers', 'Port', 'quai')],
   crosses: params.get('croise') === '1',
   cast: { key: load, driver, cars: seatsOf('essai', 1, CONSIST.length, load) },
+  ...real,
 };
 let minutes = numberParam('minute', 735);
 const toCamera = { x: 0, y: 1, z: 0 };

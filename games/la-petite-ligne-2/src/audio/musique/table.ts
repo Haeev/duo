@@ -7,6 +7,7 @@
 import * as v from 'valibot';
 import { issuePath, issueText, type FaultPath } from '../reparation';
 import raw from './donnees/musique.json';
+import { trimmedQuiet } from './rythme';
 import { MusicTableSchema, type MusicTable, type When } from './schemas';
 
 /** Une faute: le chemin de ce qui est en cause dans la table, et ce qu'on en dit. */
@@ -18,6 +19,22 @@ export interface MusicFault {
    * qui la porte joue quand même, sans elle.
    */
   readonly harmless?: boolean;
+}
+
+/** Un rythme dont une borne serait rognée sans un mot, ou à l'envers. */
+function pacingFaults(table: MusicTable): readonly MusicFault[] {
+  return Object.entries(table.pacings).flatMap(([id, rhythm]): MusicFault[] => {
+    if (rhythm === null) return [];
+    const at = ['pacings', id];
+    const ranges = [rhythm.playSeconds, rhythm.quietSeconds];
+    if (ranges.some(([low, high]) => low > high))
+      return [{ at, text: `pacings.${id}: bornes à l'envers` }];
+    const [low, high] = trimmedQuiet(rhythm);
+    const [least, most] = rhythm.quietSeconds;
+    if (low === least && high === most) return [];
+    const text = `pacings.${id}: le silence varie plus que le jeu, il tiendrait de ${String(low)} à ${String(high)} s: écris ces bornes`;
+    return [{ at, text, harmless: true }];
+  });
 }
 
 function crossFaults(table: MusicTable): readonly MusicFault[] {
@@ -52,6 +69,7 @@ function crossFaults(table: MusicTable): readonly MusicFault[] {
     for (const stem of Object.keys(modifier.stemsDb))
       if (!roles.has(stem)) say(`tige inconnue « ${stem} »`);
   });
+  faults.push(...pacingFaults(table));
   table.jingleRules.forEach((rule, i) => {
     if (!(rule.jingle in table.jingles))
       faults.push({

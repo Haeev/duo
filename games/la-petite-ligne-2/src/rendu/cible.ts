@@ -8,6 +8,7 @@ import {
   AlwaysStencilFunc,
   BackSide,
   Box3,
+  type BufferGeometry,
   DoubleSide,
   type Material,
   Mesh,
@@ -19,6 +20,7 @@ import {
 } from 'three';
 import type { InkKit } from './encre/index';
 import { isMesh } from './fondu';
+import { disposeParts, partsAboveGround } from './parties-visibles';
 import { RENDER_SETTINGS } from './reglages';
 
 export type TargetSettings = typeof RENDER_SETTINGS.target;
@@ -77,8 +79,14 @@ export class TargetHighlight {
   private readonly rim: Material;
   /** Pochoir de l'objet visé, `null` hors du rendu encré. */
   private readonly mask: Material | null;
-  private current: { id: string; aimable: Aimable; shells: Mesh[]; baseScale: Vector3 } | null =
-    null;
+  private current: {
+    id: string;
+    aimable: Aimable;
+    shells: Mesh[];
+    /** Géométries faites pour ce liseré (parties enfouies retirées), à libérer avec lui. */
+    own: BufferGeometry[];
+    baseScale: Vector3;
+  } | null = null;
   private seconds = 0;
 
   constructor(
@@ -86,6 +94,8 @@ export class TargetHighlight {
     private readonly settings: TargetSettings = RENDER_SETTINGS.target,
     /** Rendu encré (ADR 0023): le liseré devient un aplat qui écrit aussi l'image du contour. */
     ink: InkKit | null = null,
+    /** Le sol sous l'objet visé: ses morceaux enfouis n'ont pas de liseré (rendu encré). */
+    private readonly groundAt: (x: number, y: number) => number = () => Number.NEGATIVE_INFINITY,
   ) {
     if (ink === null) {
       this.rim = new MeshBasicMaterial({ color: settings.rimColor, side: BackSide });
@@ -122,7 +132,7 @@ export class TargetHighlight {
         this.current = {
           id,
           aimable,
-          shells: this.addShells(aimable.object),
+          ...this.addShells(aimable.object),
           baseScale: aimable.object.scale.clone(),
         };
         this.seconds = 0;
@@ -140,12 +150,13 @@ export class TargetHighlight {
    * Liseré: une coque de l'objet, un peu plus grande, dont on ne voit que l'intérieur. Elle
    * dépasse de `rimWidth` autour de la silhouette, sans post-traitement ni programme coûteux.
    */
-  private addShells(root: Object3D): Mesh[] {
+  private addShells(root: Object3D): { shells: Mesh[]; own: BufferGeometry[] } {
     const sources: Mesh[] = [];
     root.traverse((object) => {
       if (isMesh(object) && !('isSkinnedMesh' in object)) sources.push(object);
     });
     const shells: Mesh[] = [];
+    const own: BufferGeometry[] = [];
     for (const source of sources) {
       const geometry = source.geometry;
       if (geometry.boundingBox === null) geometry.computeBoundingBox();
@@ -161,7 +172,9 @@ export class TargetHighlight {
         source.add(mask);
         shells.push(mask);
       }
-      const shell = new Mesh(geometry, this.rim);
+      const shown = this.mask === null ? geometry : partsAboveGround(source, this.groundAt);
+      if (shown !== geometry) own.push(shown);
+      const shell = new Mesh(shown, this.rim);
       shell.renderOrder = RIM_ORDER;
       const grow = this.settings.rimWidth * 2;
       shell.scale.set(
@@ -179,7 +192,7 @@ export class TargetHighlight {
       source.add(shell);
       shells.push(shell);
     }
-    return shells;
+    return { shells, own };
   }
 
   /** Rend l'objet visé à son état de repos (changement de cible, départ du lieu). */
@@ -187,6 +200,7 @@ export class TargetHighlight {
     const current = this.current;
     if (current === null) return;
     for (const shell of current.shells) shell.removeFromParent();
+    for (const geometry of current.own) disposeParts(geometry);
     current.aimable.object.scale.copy(current.baseScale);
     current.aimable.setGlow(0);
     this.current = null;

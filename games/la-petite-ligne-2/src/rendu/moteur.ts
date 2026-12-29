@@ -759,6 +759,7 @@ class Engine implements GameRenderer {
       options.reducedMotion ?? false,
       RENDER_SETTINGS.target,
       this.ink,
+      this.groundAt,
     );
     this.decoLayer = new DecoLayer(this.ink);
     this.scene.add(this.decoLayer.root);

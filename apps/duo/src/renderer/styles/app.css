@@ -796,6 +796,21 @@ input {
   animation: monte var(--duration-medium) var(--easing-enter);
 }
 
+/* Se ferme à la main: la pile, elle, laisse passer les clics. */
+.notification-durable {
+  pointer-events: auto;
+  flex-wrap: wrap;
+}
+
+.notification-durable > span {
+  flex: 1;
+}
+
+.notification-durable .lien {
+  flex-basis: 100%;
+  text-align: left;
+}
+
 /* Salon --------------------------------------------------------------------- */
 
 .salon {
@@ -1201,8 +1216,7 @@ html[data-motion='reduced'] *::after {
   align-self: center;
 }
 
-.fenetre .copies-liste ~ .lien,
-.rattachement-code ~ .lien {
+.fenetre .copies-liste ~ .lien {
   align-self: flex-start;
 }
 

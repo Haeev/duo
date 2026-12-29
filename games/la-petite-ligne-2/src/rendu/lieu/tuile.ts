@@ -30,7 +30,7 @@ import { Fadable } from '../fondu';
 import type { HeightProfile, OccluderBox } from '../occultation';
 import { ResourceTracker } from '../ressources';
 import { FadingMesh, GeometryBuilder } from './geometrie';
-import { drain, joinSteps, spanSteps } from './etapes';
+import { drain, joinSteps, spansOf, spanSteps } from './etapes';
 import { CITY_SETTINGS, PAINTED_KIND } from './reglages-immeubles';
 import {
   DECOR_MANIFEST,
@@ -67,7 +67,7 @@ import {
 } from './terrain-rendu';
 import { GROUND_ORDER } from '../table';
 import { FusedBuilder, type FusedRange, showFused } from './fusion';
-import { type Eye, trimFused } from './tri-exemplaires';
+import { type Eye, trianglesOf, trimBuilding, trimFused } from './tri-exemplaires';
 import { tileRect } from './tuiles';
 
 export interface TileMaterials {
@@ -346,7 +346,7 @@ export class TileView {
 
   add(mesh: Mesh, instances = 1, shadowOnly = false): void {
     const geometry = mesh.geometry;
-    this.count(mesh, triangleCount(geometry) * instances, shadowOnly);
+    this.count(mesh, trianglesOf(geometry) * instances, shadowOnly);
   }
 
   /** Range un maillage dont on connaît les triangles (maillage regroupé de plusieurs modèles). */
@@ -731,10 +731,6 @@ function instances(
   return mesh;
 }
 
-function triangleCount(geometry: BufferGeometry): number {
-  return (geometry.index?.count ?? geometry.getAttribute('position').count) / 3;
-}
-
 /** Faces gardées par plongée minimale, par géométrie source (les sources restent au lieu). */
 const facing = new WeakMap<BufferGeometry, Map<number, BufferGeometry>>();
 const fa = new Vector3();
@@ -1102,7 +1098,7 @@ function batchOf(
   for (const entry of entries) {
     const id = mesh.addInstance(ids.get(entry.geometry) ?? 0);
     mesh.setMatrixAt(id, posePlanting(entry.item));
-    triangles += triangleCount(entry.geometry);
+    triangles += trianglesOf(entry.geometry);
     each(mesh, id, entry);
   }
   mesh.computeBoundingBox();
@@ -1457,6 +1453,10 @@ function* tileSteps(kit: TileKit, view: TileView, tile: number): Generator<void,
     if (b.hearth !== undefined) mesh.userData[INK_HEARTH] = b.hearth;
     view.add(mesh);
     view.buildingMeshes.set(b.id, mesh);
+    if (kit.eye !== undefined) {
+      yield;
+      trimBuilding(mesh, kit.eye, spansOf);
+    }
     const wallId = `${b.id}-murs`;
     view.models.set(wallId, new Fadable(mesh, modelGlow));
     view.occluders.push({
