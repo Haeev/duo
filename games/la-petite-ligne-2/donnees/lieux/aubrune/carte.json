@@ -960,6 +960,30 @@
       "pourquoi": "sur la tournière des champs des Delmas, entre le chemin des Champs et le labour: le coquelicot pousse au bord des blés"
     },
     {
+      "id": "friche-coquelicots-signal",
+      "type": "coquelicots",
+      "x": 347.5,
+      "y": 66.5,
+      "rotation": 0,
+      "pourquoi": "la terre remuée quand on a planté le signal: des coquelicots y lèvent"
+    },
+    {
+      "id": "friche-coquelicots-halte",
+      "type": "coquelicots",
+      "x": 355.5,
+      "y": 88.5,
+      "rotation": 0,
+      "pourquoi": "le sol foulé par les poseurs, devant leur halte: les coquelicots y viennent les premiers"
+    },
+    {
+      "id": "friche-coquelicots-e",
+      "type": "coquelicots",
+      "x": 369.5,
+      "y": 88.5,
+      "rotation": 0,
+      "pourquoi": "une trouée de terre nue dans l'herbe"
+    },
+    {
       "id": "enclume-forge",
       "type": "enclume",
       "x": 262.5,
@@ -1863,6 +1887,22 @@
       "pourquoi": "le tonneau d'eau de pluie de Lucie, sous la descente de gouttière au coin sud-est de sa maison, à trois pas de son portillon: l'eau de son carré"
     },
     {
+      "id": "jardin-beche",
+      "type": "tonneau",
+      "x": 323.5,
+      "y": 84.5,
+      "rotation": 0,
+      "pourquoi": "le tonneau d'eau de pluie du jardin, à l'angle de la guérite"
+    },
+    {
+      "id": "poseurs-tonneau",
+      "type": "tonneau",
+      "x": 360.5,
+      "y": 85.5,
+      "rotation": 0,
+      "pourquoi": "le tonneau d'eau des poseurs, au bout de leur banc"
+    },
+    {
       "id": "herbes-voie-1",
       "type": "herbes-hautes",
       "x": 149.5,
@@ -2055,6 +2095,14 @@
       "pourquoi": "un bloc moussu au pied de la forêt"
     },
     {
+      "id": "friche-m7",
+      "type": "gros-rocher-moussu",
+      "x": 368,
+      "y": 75,
+      "rotation": 0,
+      "pourquoi": "un bloc du coteau resté au milieu de la friche, moussu: le repère du creux, à l'est de la courbe"
+    },
+    {
       "id": "rocher-oree-1",
       "type": "rocher-moussu",
       "x": 110.5,
@@ -2077,6 +2125,22 @@
       "y": 44.5,
       "rotation": 0,
       "pourquoi": "pierre qui affleure dans le fond bas de l'étang, côté sud-est: elle dit où l'eau est basse et sert de perchoir au héron; loin du coin de pêche (ouest)"
+    },
+    {
+      "id": "friche-m5",
+      "type": "rocher-moussu",
+      "x": 349.5,
+      "y": 58.5,
+      "rotation": 0,
+      "pourquoi": "une pierre descendue du coteau, au pied du dernier poteau du fil"
+    },
+    {
+      "id": "friche-m32",
+      "type": "rocher-moussu",
+      "x": 342.5,
+      "y": 72.5,
+      "rotation": 0,
+      "pourquoi": "une pierre du coteau, moussue sous les arbres d'entre la guérite et le signal"
     },
     {
       "id": "buches-oree",
@@ -2273,6 +2337,158 @@
       "pourquoi": "une seconde touffe dans la cour du moulin à l'arrêt"
     },
     {
+      "id": "jardin-planche-2",
+      "type": "herbes-hautes",
+      "x": 327.5,
+      "y": 82.5,
+      "rotation": 0,
+      "pourquoi": "la planche envahie: l'herbe a pris la moitié des légumes"
+    },
+    {
+      "id": "jardin-planche-3",
+      "type": "herbes-hautes",
+      "x": 325.5,
+      "y": 82.5,
+      "rotation": 0,
+      "pourquoi": "la planche envahie, côté ouest"
+    },
+    {
+      "id": "poseurs-herbe",
+      "type": "herbes-hautes",
+      "x": 361.5,
+      "y": 82.5,
+      "rotation": 0,
+      "pourquoi": "l'herbe a repris derrière le banc"
+    },
+    {
+      "id": "friche-m2",
+      "type": "herbes-hautes",
+      "x": 322.5,
+      "y": 72.5,
+      "rotation": 0,
+      "pourquoi": "l'herbe au pied du roncier de l'ouest"
+    },
+    {
+      "id": "friche-m4",
+      "type": "herbes-hautes",
+      "x": 348.5,
+      "y": 68.5,
+      "rotation": 0,
+      "pourquoi": "l'herbe autour de la terre remuée du signal"
+    },
+    {
+      "id": "friche-m6",
+      "type": "herbes-hautes",
+      "x": 353.5,
+      "y": 90.5,
+      "rotation": 0,
+      "pourquoi": "l'herbe au bord du sol foulé de la halte"
+    },
+    {
+      "id": "friche-m9",
+      "type": "herbes-hautes",
+      "x": 366.5,
+      "y": 76.5,
+      "rotation": 0,
+      "pourquoi": "l'herbe au pied du bloc, là où l'eau reste"
+    },
+    {
+      "id": "friche-m12",
+      "type": "herbes-hautes",
+      "x": 363.5,
+      "y": 95.5,
+      "rotation": 0,
+      "pourquoi": "l'herbe au pied du buisson du sud"
+    },
+    {
+      "id": "friche-m14",
+      "type": "herbes-hautes",
+      "x": 367.5,
+      "y": 65.5,
+      "rotation": 0,
+      "pourquoi": "l'herbe au pied du coteau"
+    },
+    {
+      "id": "friche-m15",
+      "type": "herbes-hautes",
+      "x": 370.5,
+      "y": 90.5,
+      "rotation": 0,
+      "pourquoi": "l'herbe autour de la trouée, au sud"
+    },
+    {
+      "id": "friche-m17",
+      "type": "herbes-hautes",
+      "x": 375.5,
+      "y": 65.5,
+      "rotation": 0,
+      "pourquoi": "l'herbe au pied du bouleau"
+    },
+    {
+      "id": "friche-m18",
+      "type": "herbes-hautes",
+      "x": 376.5,
+      "y": 97.5,
+      "rotation": 0,
+      "pourquoi": "l'herbe au pied du buisson du coin sud-est"
+    },
+    {
+      "id": "friche-m21",
+      "type": "herbes-hautes",
+      "x": 380.5,
+      "y": 73.5,
+      "rotation": 0,
+      "pourquoi": "l'herbe au pied du roncier de l'est"
+    },
+    {
+      "id": "friche-m22",
+      "type": "herbes-hautes",
+      "x": 378.5,
+      "y": 85.5,
+      "rotation": 0,
+      "pourquoi": "l'herbe sous le dernier arbre"
+    },
+    {
+      "id": "friche-m23",
+      "type": "herbes-hautes",
+      "x": 375.5,
+      "y": 79.5,
+      "rotation": 0,
+      "pourquoi": "l'herbe au pied de l'arbre de la friche"
+    },
+    {
+      "id": "friche-m24",
+      "type": "herbes-hautes",
+      "x": 337.5,
+      "y": 95.5,
+      "rotation": 0,
+      "pourquoi": "l'herbe au sud de la voie, autour de la pierre"
+    },
+    {
+      "id": "friche-m26",
+      "type": "herbes-hautes",
+      "x": 373.5,
+      "y": 86.5,
+      "rotation": 0,
+      "pourquoi": "l'herbe au pied de cette pierre"
+    },
+    {
+      "id": "friche-m27",
+      "type": "herbes-hautes",
+      "x": 368.5,
+      "y": 71.5,
+      "rotation": 0,
+      "pourquoi": "l'herbe entre le gros bloc et son éclat"
+    },
+    {
+      "id": "friche-m29",
+      "type": "herbes-hautes",
+      "x": 343.5,
+      "y": 74.5,
+      "rotation": 0,
+      "pourquoi": "l'herbe à l'ombre des arbres"
+    },
+    {
       "id": "buisson-friche-1",
       "type": "buisson",
       "x": 93.5,
@@ -2289,12 +2505,132 @@
       "pourquoi": "un buisson de la friche"
     },
     {
+      "id": "jardin-buisson",
+      "type": "buisson",
+      "x": 324.5,
+      "y": 80.5,
+      "rotation": 0,
+      "pourquoi": "la haie du jardin, plus taillée: il n'en reste qu'un buisson"
+    },
+    {
+      "id": "friche-m1",
+      "type": "buisson",
+      "x": 321.5,
+      "y": 74.5,
+      "rotation": 0,
+      "pourquoi": "le roncier de l'ouest s'appuie sur ce buisson"
+    },
+    {
+      "id": "friche-m8",
+      "type": "buisson",
+      "x": 369.5,
+      "y": 76.5,
+      "rotation": 0,
+      "pourquoi": "un buisson à l'abri du bloc"
+    },
+    {
+      "id": "friche-m11",
+      "type": "buisson",
+      "x": 365.5,
+      "y": 96.5,
+      "rotation": 0,
+      "pourquoi": "le sud de la friche, où personne ne passe: un buisson s'y ferme"
+    },
+    {
+      "id": "friche-m13",
+      "type": "buisson",
+      "x": 369.5,
+      "y": 63.5,
+      "rotation": 0,
+      "pourquoi": "un buisson au pied du coteau, à l'abri du vent"
+    },
+    {
+      "id": "friche-m16",
+      "type": "buisson",
+      "x": 367.5,
+      "y": 89.5,
+      "rotation": 0,
+      "pourquoi": "un buisson au bord de la trouée"
+    },
+    {
+      "id": "friche-m19",
+      "type": "buisson",
+      "x": 376.5,
+      "y": 94.5,
+      "rotation": 0,
+      "pourquoi": "un buisson au coin sud-est, que rien n'arrête plus"
+    },
+    {
+      "id": "friche-m20",
+      "type": "buisson",
+      "x": 382.5,
+      "y": 73.5,
+      "rotation": 0,
+      "pourquoi": "le roncier de l'est et son buisson"
+    },
+    {
+      "id": "friche-m28",
+      "type": "buisson",
+      "x": 340.5,
+      "y": 70.5,
+      "rotation": 0,
+      "pourquoi": "un buisson en avant des arbres, là où le bois mort s'arrête"
+    },
+    {
+      "id": "friche-m31",
+      "type": "buisson",
+      "x": 330.5,
+      "y": 67.5,
+      "rotation": 0,
+      "pourquoi": "la lisière avance dans la friche: un buisson devant les arbres"
+    },
+    {
+      "id": "friche-m33",
+      "type": "buisson",
+      "x": 351.5,
+      "y": 97.5,
+      "rotation": 0,
+      "pourquoi": "la lisière du sud avance, elle aussi"
+    },
+    {
+      "id": "friche-m34",
+      "type": "buisson",
+      "x": 380.5,
+      "y": 84.5,
+      "rotation": 0,
+      "pourquoi": "un buisson sous le dernier arbre avant le bord"
+    },
+    {
       "id": "rocher-friche",
       "type": "rocher",
       "x": 98.5,
       "y": 89.5,
       "rotation": 0,
       "pourquoi": "un rocher laissé là quand on a tracé la voie, dans la friche"
+    },
+    {
+      "id": "friche-m3",
+      "type": "rocher",
+      "x": 337.5,
+      "y": 79.5,
+      "rotation": 0,
+      "pourquoi": "le reste du calage du poteau: une pierre trop lourde à ramasser"
+    },
+    {
+      "id": "friche-m25",
+      "type": "rocher",
+      "x": 374.5,
+      "y": 87.5,
+      "rotation": 0,
+      "pourquoi": "une pierre que l'herbe a contournée, entre la trouée et l'arbre"
+    },
+    {
+      "id": "friche-m30",
+      "type": "rocher",
+      "x": 335.5,
+      "y": 94.5,
+      "rotation": 0,
+      "pourquoi": "une pierre roulée au sud de la voie, trop lourde à ramasser: elle garde ce coin du pré"
     },
     {
       "id": "fete-lisse-nord",
@@ -3678,6 +4014,54 @@
       "pourquoi": "bordure du potager des joueurs: planche de 1 m bout à bout sur le bord est, côté pompe de la terre, pour dire où finit le carré bêchable (24 cases) et retenir la terre"
     },
     {
+      "id": "jardin-bord-1",
+      "type": "bordure-de-carre",
+      "x": 325.5,
+      "y": 83.5,
+      "rotation": 0,
+      "pourquoi": "le bord de la planche du cantonnier, côté guérite: il se voit encore sous l'herbe"
+    },
+    {
+      "id": "jardin-bord-2",
+      "type": "bordure-de-carre",
+      "x": 326.5,
+      "y": 83.5,
+      "rotation": 0,
+      "pourquoi": "le bord de la planche du cantonnier, suite"
+    },
+    {
+      "id": "jardin-bord-3",
+      "type": "bordure-de-carre",
+      "x": 327.5,
+      "y": 83.5,
+      "rotation": 0,
+      "pourquoi": "le bord de la planche du cantonnier, bout est"
+    },
+    {
+      "id": "jardin-bord-4",
+      "type": "bordure-de-carre",
+      "x": 325.5,
+      "y": 81.5,
+      "rotation": 0,
+      "pourquoi": "le bord nord de la planche du cantonnier"
+    },
+    {
+      "id": "jardin-bord-5",
+      "type": "bordure-de-carre",
+      "x": 326.5,
+      "y": 81.5,
+      "rotation": 0,
+      "pourquoi": "le bord nord de la planche, suite"
+    },
+    {
+      "id": "jardin-bord-6",
+      "type": "bordure-de-carre",
+      "x": 327.5,
+      "y": 81.5,
+      "rotation": 0,
+      "pourquoi": "le bord nord de la planche, bout est"
+    },
+    {
       "id": "remise-levier",
       "type": "levier-d-aiguille",
       "x": 202.5,
@@ -3965,6 +4349,14 @@
       "y": 95.5,
       "rotation": 0,
       "pourquoi": "le marchepied de Jeanne, sous la porte ouverte: le plancher est à un mètre; hors du gabarit du train"
+    },
+    {
+      "id": "poseurs-caisse",
+      "type": "caisse",
+      "x": 359.5,
+      "y": 81.5,
+      "rotation": 0,
+      "pourquoi": "la caisse à tire-fonds, entre les traverses et le banc"
     },
     {
       "id": "garage-levier",
@@ -4255,6 +4647,14 @@
       "pourquoi": "l'arrosoir de tous, au pied de la pompe"
     },
     {
+      "id": "jardin-arrosoir",
+      "type": "arrosoir-de-zinc",
+      "x": 328.5,
+      "y": 83.5,
+      "rotation": 1,
+      "pourquoi": "l'arrosoir percé, laissé au bout de la planche"
+    },
+    {
       "id": "cimetiere-banc",
       "type": "banc",
       "x": 273.5,
@@ -4407,6 +4807,22 @@
       "pourquoi": "la friche gagne sur le côté sud: mûres de l'été et de l'automne"
     },
     {
+      "id": "friche-ronces-o",
+      "type": "ronces",
+      "x": 320.5,
+      "y": 72.5,
+      "rotation": 0,
+      "pourquoi": "la lisière de la Côte descend dans la friche: les ronces ouvrent la marche"
+    },
+    {
+      "id": "friche-ronces-e",
+      "type": "ronces",
+      "x": 381.5,
+      "y": 71.5,
+      "rotation": 0,
+      "pourquoi": "la friche se referme par l'est: mûres de l'été et de l'automne"
+    },
+    {
       "id": "guerite-du-cantonnier",
       "type": "guerite-du-cantonnier",
       "x": 325.5,
@@ -4421,6 +4837,14 @@
       "y": 88.5,
       "rotation": 0,
       "pourquoi": "contre la guérite, à l'abri, face à la voie: la pause du cantonnier"
+    },
+    {
+      "id": "poseurs-banc",
+      "type": "banc-de-ferme",
+      "x": 360.5,
+      "y": 83.5,
+      "rotation": 3,
+      "pourquoi": "la halte des poseurs, à 6 m de la voie, près des traverses à poser: on s'y assoit face à la voie"
     },
     {
       "id": "pierre-levee",
@@ -4481,10 +4905,10 @@
     {
       "id": "fond-rocher",
       "type": "gros-rocher",
-      "x": 363.5,
-      "y": 69,
+      "x": 367,
+      "y": 70,
       "rotation": 0,
-      "pourquoi": "un gros bloc de la friche, au dehors de la courbe, à 7 m de la voie: les poseurs l'ont roulé là pour passer"
+      "pourquoi": "un gros bloc de la friche, au dehors de la courbe, à 10 m de la voie, hors de la terre de la tranchée: les poseurs l'ont roulé là pour passer"
     },
     {
       "id": "signal-carre",
@@ -4533,6 +4957,38 @@
       "y": 124.5,
       "rotation": 0,
       "pourquoi": "la pierre du muret ouest du portillon de la berge: ouvert, seule la baie du milieu se passe"
+    },
+    {
+      "id": "jardin-planche-1",
+      "type": "planche-du-cantonnier",
+      "x": 326.5,
+      "y": 82.5,
+      "rotation": 0,
+      "pourquoi": "l'ancien jardin du cantonnier, derrière sa guérite: ce qui repousse seul dans la planche, une chose par saison"
+    },
+    {
+      "id": "jardin-pommier",
+      "type": "pommier-d-automne",
+      "x": 330.5,
+      "y": 80.5,
+      "rotation": 0,
+      "pourquoi": "le pommier du cantonnier, retourné au sauvage: il ne donne plus qu'à l'automne"
+    },
+    {
+      "id": "poseurs-brasero",
+      "type": "brasero-eteint",
+      "x": 358.5,
+      "y": 84.5,
+      "rotation": 0,
+      "pourquoi": "le brasero des poseurs, entre le banc et la voie, froid depuis la fermeture"
+    },
+    {
+      "id": "friche-bouleau-n",
+      "type": "bouleau",
+      "x": 376.5,
+      "y": 63.5,
+      "rotation": 0,
+      "pourquoi": "un bouleau: le premier arbre à prendre dans un ballast abandonné"
     },
     {
       "id": "portillon-muret-e",
@@ -7204,5 +7660,26 @@
       "opens": [{ "type": "remembered", "key": "aubrune.verrou.v10", "equals": true }],
       "says": "La porte de l'escalier de service est fermée. Pas encore: la cachette d'Émile d'abord, au fond, à deux."
     }
-  }
+  },
+  "musicZones": [
+    {
+      "name": "riviere",
+      "polygon": [
+        [168, 124],
+        [250, 124],
+        [274, 126],
+        [294, 128.5],
+        [318, 132.8],
+        [322, 148.5],
+        [286, 141.5],
+        [248, 138.5],
+        [204, 138.5],
+        [190, 139.1],
+        [190, 143],
+        [178, 143],
+        [178, 139.7],
+        [168, 140.1]
+      ]
+    }
+  ]
 }

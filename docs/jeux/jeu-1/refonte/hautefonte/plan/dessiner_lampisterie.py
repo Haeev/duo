@@ -41,7 +41,6 @@ NEUFS = [
     ('trains du jour', 'panneau-d-affichage', 115, 382.4, 1, 0, 1, JOUR, 'lire', "à l'angle ouest du débouché, à côté du candélabre: qui remonte vers la gare lit son train avant d'y entrer"),
     ('manchette', 'journal', 128, 385.4, 1, 0, 1, (390, 1140), 'lire', "la une d'hier au-dessus de la pile, à l'angle: « Invendus d'hier, servez-vous »"),
     ("colonne d'affiches", 'colonne-d-affiches', 131.5, 383.3, 1, 0, 1, JOUR, 'lire', "à l'angle de la rue des Voyageurs, tournée vers ceux qui sortent"),
-    ('cagettes pour la brasserie', 'caisse-de-legumes', 130, 384.5, 1, 0, 0, (360, 1140), '', 'déposées au coin par les Halles, près de la cuisine'),
     ('voiture à l\'arrêt', 'fiacre', 131.5, 387.4, 1, 0, 1, (360, 1320), 'écouter le cocher', 'au bord de la rue des Voyageurs, elle guette la sortie de la gare'),
     ('guéridon 1', 'gueridon-de-marbre', 127.5, 399.5, 0, 1, 1, CAFE, 'commander à table', "déjà posé, muet: on s'assoit et Suzon sert (comptoir du café, même commerce)"),
     ('guéridon 2', 'gueridon-de-marbre', 127.5, 403.5, 0, 1, 1, CAFE, 'commander à table', 'déjà posé, muet: la même chose, à deux face à face'),
@@ -52,11 +51,10 @@ NEUFS = [
     ('dépôt de presse de Nanou', 'depot-de-presse', 114.5, 410.5, 0, 1, 1, (420, 1260), 'acheter le journal', "au coin de la rue du Terminus, dernier pas avant le carrefour: même commerce que le kiosque de la gare, on laisse sa pièce dans le tronc"),
     ('titres du jour', 'panneau-d-affichage', 114.6, 413.8, 1, 0, 1, JOUR, 'lire', "à l'angle, à côté du dépôt: on lit les titres des deux rues, même quand il est fermé"),
     ('fruits tachés', 'caisse-a-un-euro', 127.5, 410.4, 0, 1, 1, BOUTIQUE, 'prendre un fruit', 'ce que le primeur ne vend plus, au bout de ses cagettes'),
-    ('poteau du carrefour', 'poteau-indicateur', 121, 418.3, 1, 0, 1, JOUR, 'lire', 'au bord nord du refuge: quatre rues, quatre flèches'),
-    ("dernier horaire de l'omnibus", 'panneau-d-affichage', 122.5, 418.7, 1, 0, 1, JOUR, 'lire', "resté sur le refuge où l'omnibus tournait: « Départ toutes les vingt minutes, chevaux permettant »"),
-    ("borne-fontaine de l'omnibus", 'pompe', 122.5, 420.5, 0, 1, 1, JOUR, 'se rafraîchir', "les chevaux de l'omnibus y buvaient entre deux tours; les cochers y remplissent encore leur seau"),
-    ('colonne du refuge', 'colonne-d-affiches', 119.9, 418.9, 1, 0, 1, JOUR, 'lire', "au coin nord-ouest du refuge; tout le sud reste libre, la foule y passe"),
-    ("dépôt de pain d'Eustache", 'depot-de-pain', 114.5, 426.5, 0, 1, 1, (420, 1140), 'acheter du pain', "angle sud-ouest: la boulangerie du Terminus est 44 m plus à l'ouest, elle vend aussi au carrefour"),
+    ('poteau du carrefour', 'poteau-indicateur', 115.5, 424.9, 1, 0, 1, JOUR, 'lire', 'au coin sud-ouest, au bord du trottoir: quatre rues, quatre flèches, lues avant de traverser'),
+    ("dernier horaire de l'omnibus", 'panneau-d-affichage', 133.3, 413.6, 1, 0, 1, JOUR, 'lire', "à côté de la borne-fontaine, où l'omnibus attendait: « Départ toutes les vingt minutes, chevaux permettant »"),
+    ("borne-fontaine de l'omnibus", 'pompe', 131.5, 413.5, 0, 1, 1, JOUR, 'se rafraîchir', "au coin nord-est, contre la façade: les cochers y remplissent encore leur seau, et le trop-plein court au caniveau d'à côté"),
+    ("dépôt de pain d'Eustache", 'depot-de-pain', 110.5, 426.5, 0, 1, 1, (420, 1140), 'acheter du pain', "dos à la façade, premier trottoir après le carrefour: la boulangerie du Terminus est 40 m plus à l'ouest"),
     ('plaque de la rue', 'panneau-d-affichage', 112.7, 426.4, 1, 0, 1, JOUR, 'lire', "angle sud-ouest, au mur: pourquoi la rue s'appelle Terminus"),
     ('pièce au caniveau', 'point-de-fouille', 131.5, 415.4, 0, 1, 1, JOUR, 'chercher', "angle nord-est: la rue descend vers le carrefour, l'eau y pousse ce que les passants perdent"),
     ('ardoise du primeur', 'ardoise-de-boutique', 135.5, 413.6, 1, 0, 1, JOUR, 'lire', "devant sa seconde vitrine, rue du Terminus: « Fruits tachés, pour qui veut », et les prix des beaux"),
@@ -90,8 +88,8 @@ GRATUIT = [
 ]
 A_DEPLACER = "le banc de la Cité d'un mètre au sud (y 431) et l'horloge de 0,4 m (y 432,9), pour laisser 1,7 m au feu"
 # Déjà posé (2026-12-29): compté par le prototype lui-même, donc plus ajouté ici.
-POSES = {'borne-fontaine de l\'omnibus', 'colonne du refuge', 'dépôt de presse de Nanou', "dépôt de pain d'Eustache", 'pièce au caniveau', 'gravats du chantier', "voiture à l'angle sud-est",
-         'caisse du chapelier', 'cagettes pour la brasserie', 'livraison du café', 'marchandises du bazar', 'cartons de la librairie', 'bidons du crémier',
+POSES = {'borne-fontaine de l\'omnibus', 'dépôt de presse de Nanou', "dépôt de pain d'Eustache", 'pièce au caniveau', 'gravats du chantier', "voiture à l'angle sud-est",
+         'caisse du chapelier', 'livraison du café', 'marchandises du bazar', 'cartons de la librairie', 'bidons du crémier',
          'fleuriste, seau 1', 'fleuriste, seau 2', 'invendus du matin', "colonne d'affiches", "voiture à l'arrêt", 'guéridon 1', 'guéridon 2',
          'caisse du bazar', 'fruits tachés', 'feu des livreurs', 'livres à prendre', 'boutons et rubans', 'pompe de la Cité'}
 CENTRES = [(121, y) for y in range(388, 445, 8)]
@@ -180,7 +178,7 @@ def controler():
     for e in AJOUTS:
         if any(math.hypot(e['x'] - d[0], e['y'] - d[1]) < 1.5 for d in portes):
             fautes.append('%s: devant une porte' % e['id'])
-        refuge = 119 < e['x'] < 123 and 418 < e['y'] < 422       # 4 m de chaussée libre dans les angles: on tourne autour
+        refuge = 120 < e['x'] < 122 and 419 < e['y'] < 421       # 4 m de chaussée libre dans les angles: on tourne autour
         if 378 <= e['y'] < 446 and 116 < e['x'] < 126 and not refuge and e['id'] != 'avis de Belair':
             fautes.append('%s: dans le passage de la foule' % e['id'])
     for p in CENTRES:

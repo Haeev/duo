@@ -320,6 +320,51 @@ describe('consignes des scènes', () => {
     cards.dispose();
   });
 
+  it('les deux près de lui, un écran ouvert chez l’un: chacun lit le sien, sur chaque machine (BK01)', () => {
+    const sim = quietAubrune(content, 700);
+    const bye = (player: 0 | 1) =>
+      ({ type: 'talk_ended', player, villager: 'rosalie', farewell: 'train' }) as const;
+    for (const me of [0, 1] as const)
+      for (const busy of [true, false]) {
+        let open = busy;
+        const cards = overlay(here, () => open);
+        cards.frame(sim.world, me, 0);
+        // L'hôte les envoie dans cet ordre, aux deux machines.
+        cards.onEvent(bye(0), me, 10);
+        cards.onEvent(bye(1), me, 10);
+        open = false;
+        cards.frame(sim.world, me, 20);
+        const where = `joueur ${String(me)}, écran ${busy ? 'ouvert' : 'fermé'}`;
+        expect(shownText('.scene-missed'), where).toMatch(/Rosalie/);
+        cards.dispose();
+      }
+  });
+
+  it('relu trop tard, il ne dit plus que le train part, ni par-dessus une scène (BK02, BK06)', () => {
+    const sim = quietAubrune(content, 860, 6);
+    wait(sim, 2);
+    const bye = { type: 'talk_ended', player: 0, villager: 'rosalie', farewell: 'train' } as const;
+    const read = (minutes: number, scene = false): string | null => {
+      let open = true;
+      const cards = overlay(here, () => open);
+      cards.frame(sim.world, 0, 0);
+      cards.onEvent(bye, 0, 10);
+      if (scene) queueScene(contextOf(sim), 'le-semaphore-manchot', 0, HOOKS);
+      expect(sceneNow(sim) !== null).toBe(scene);
+      sim.world.minutes = minutes;
+      open = false;
+      cards.frame(sim.world, 0, 20);
+      const text = shownText('.scene-missed');
+      cards.dispose();
+      return text;
+    };
+    // Borne: la rame est à quai jusqu'à 14 h 40.
+    expect(read(879)).toMatch(/le train part/);
+    expect(read(880)).toMatch(/n’est plus là.*reparti/);
+    expect(read(920)).not.toMatch(/le train part/);
+    expect(read(879, true)).toBeNull();
+  });
+
   it('le congé d’un habitant se lit chez celui qui lui parlait, pas chez l’autre (EQ03)', () => {
     const sim = quietAubrune(content, 700);
     for (const me of [0, 1] as const) {

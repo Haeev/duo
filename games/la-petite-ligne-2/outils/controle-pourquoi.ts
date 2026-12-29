@@ -1,7 +1,8 @@
 /**
  * Contrôle « cohérence du monde » (CLAUDE.md): liste les éléments posés sans note de placement
  * (`pourquoi`): le lieu lui-même, chaque meuble de la carte, chaque objet au sol, chaque
- * intérieur. Il informe et ne bloque jamais (code de sortie 0); le moteur ignore ces notes.
+ * intérieur. Il informe et ne bloque pas (code de sortie 0; 1 si le lieu demandé n'est pas lisible
+ * du tout: absent, pas monté, mal nommé); le moteur ignore ces notes.
  *   pnpm pourquoi            -> tous les lieux
  *   pnpm pourquoi essai-gare -> un seul lieu
  * Lancé par Node tel quel (types effacés).
@@ -90,10 +91,33 @@ export function studioData(
   return { ...readData(join(root, 'donnees')), ...fichiers };
 }
 
-function main(args: readonly string[]): void {
-  const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+
+/** Le lieu demandé n'a rien à lire: pourquoi, ou `null` s'il est là. */
+function introuvable(root: string, place: string): string | null {
+  const present = (...parts: string[]): boolean => existsSync(join(root, ...parts));
+  if (present('donnees', 'lieux', place, 'carte.json')) return null;
+  if (present('donnees-src', 'lieux', place))
+    return `lieu ${place}: pas monté; lance « pnpm lieu ${place} »`;
+  const known = ['donnees', 'donnees-src'].flatMap((base) =>
+    present(base, 'lieux')
+      ? readdirSync(join(root, base, 'lieux'), { withFileTypes: true })
+          .filter((entry) => entry.isDirectory() && !entry.name.startsWith('_'))
+          .map((entry) => entry.name)
+      : [],
+  );
+  return `lieu inconnu: « ${place} ». Connus: ${[...new Set(known)].sort().join(', ')}`;
+}
+
+/** Rend le code de sortie: 0, ou 1 si le lieu demandé n'a pas pu être lu. */
+export function main(args: readonly string[], root: string = ROOT): number {
   if (!existsSync(join(root, 'donnees'))) throw new Error('dossier donnees/ introuvable');
   const only = args[0] ?? null;
+  const refusal = only === null ? null : introuvable(root, only);
+  if (refusal !== null) {
+    process.stdout.write(`${refusal}\n`);
+    return 1;
+  }
   // Une copie absente ou périmée ne dit rien de ce lieu: on le passe, en disant quoi lancer.
   const entiers = entiersDuPaquet(root);
   const { manques } = entiers;
@@ -101,19 +125,20 @@ function main(args: readonly string[]): void {
   for (const place of unknown) process.stdout.write(`${manques[place] ?? ''}\n`);
   const missing = missingReasons(studioData(root, entiers), only, unknown);
   if (missing.length === 0) {
-    if (only !== null && unknown.includes(only)) return;
+    if (only !== null && unknown.includes(only)) return 0;
     process.stdout.write(
       `${unknown.length > 0 ? 'Ailleurs, tous' : 'Tous'} les éléments posés ont leur « pourquoi ».\n`,
     );
-    return;
+    return 0;
   }
   process.stdout.write(`${String(missing.length)} élément(s) sans « pourquoi »:\n`);
   for (const line of missing) process.stdout.write(`- ${line}\n`);
+  return 0;
 }
 
 if (process.argv[1] !== undefined && fileURLToPath(import.meta.url) === process.argv[1]) {
   try {
-    main(process.argv.slice(2));
+    process.exitCode = main(process.argv.slice(2));
   } catch (error) {
     process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`);
     process.exitCode = 1;

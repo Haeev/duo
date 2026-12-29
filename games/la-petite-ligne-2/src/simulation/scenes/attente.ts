@@ -39,12 +39,16 @@ function placesOf(part: Part): Part['done'] {
   return places;
 }
 
-/** Le joueur de cette partie est-il à son rendez-vous ? `null`: elle n'en donne pas. */
-export function isThere(look: Place, run: RoleHolder, part: Part): boolean | null {
+/** Ce joueur (`null`: l'un ou l'autre) est-il au rendez-vous de cette partie ? `null`: elle n'en a pas. */
+function atPost(look: Place, part: Part, actor: PlayerIndex | null): boolean | null {
   const places = placesOf(part);
   if (places.length === 0) return null;
-  const actor = playerOfRole(run, part.role);
   return evaluateStepAll({ world: look.world, content: look.content, actor }, places);
+}
+
+/** Le joueur de cette partie est-il à son rendez-vous ? `null`: elle n'en donne pas. */
+export function isThere(look: Place, run: RoleHolder, part: Part): boolean | null {
+  return atPost(look, part, playerOfRole(run, part.role));
 }
 
 /** Parties de cette attente dont le joueur est déjà à son rendez-vous. */
@@ -175,7 +179,7 @@ function presenceOf(look: Look, run: SceneRun): Presence {
   return fresh;
 }
 
-/** Quelqu'un commence le geste: il est peut-être relâché avant le prochain contrôle. */
+/** Quelqu'un commence le geste (relâché, peut-être, avant le prochain contrôle) ou tente un choix. */
 export function noteGesture(look: Look, run: SceneRun): void {
   presenceOf(look, run).gesture = look.world.tick;
 }
@@ -269,24 +273,38 @@ function canMiss(def: SceneDef, run: Pick<SceneRun, 'beat'>): boolean {
   return somewhere === true && !def.beats.slice(0, run.beat).some((b) => b.do === 'effects');
 }
 
+/** Ce que le dernier appel demande à un joueur, et si l'autre en est au même point. */
+export interface LastCall {
+  readonly mine: 'stay' | 'back';
+  readonly both: boolean;
+}
+
 /**
- * La scène va s'arrêter: la carte prévient `warningMinutes` avant, selon où sont les joueurs. Sur
- * place (`stay`), ils finissent; encore dans le secteur ou partis (`back`), ils reviennent.
+ * La scène va s'arrêter: on prévient `warningMinutes` avant, chacun selon sa place. Sur place
+ * (`stay`), il finit; encore dans le secteur ou parti (`back`), il revient. Le délai, lui, est
+ * commun: quelqu'un sur place retient la scène pour les deux. Vaut aussi pour une scène rangée.
  */
 export function lastCall(
   look: Place,
   def: SceneDef,
   run: Pick<SceneRun, 'id' | 'place' | 'beat' | 'roleA'>,
-): 'stay' | 'back' | null {
+  me: PlayerIndex,
+): LastCall | null {
   const beat = awaitOf(def, run);
   if (beat === null || !canMiss(def, run)) return null;
   const { onStageMinutes, nearbyMinutes, warningMinutes } = SCENE_WAITING;
-  const here =
-    peopleThere(look, run, beat) > 0 || ([0, 1] as const).some((p) => onStage(look, def, run, p));
+  const present = (p: PlayerIndex): boolean =>
+    onStage(look, def, run, p) ||
+    beat.parts.some((part) => {
+      const holder = playerOfRole(run, part.role);
+      return (holder === null || holder === p) && atPost(look, part, p) === true;
+    });
+  const [mine, theirs] = [present(me), present(me === 0 ? 1 : 0)];
+  const here = mine || theirs;
   const nearby = ([0, 1] as const).some((p) => whereItBegan(look, def, p));
   const limit = here ? onStageMinutes : nearby ? nearbyMinutes : 0;
   if (minutesLate(look, def) <= Math.max(0, limit - warningMinutes)) return null;
-  return here ? 'stay' : 'back';
+  return { mine: mine ? 'stay' : 'back', both: mine === theirs };
 }
 
 /** Pourquoi une scène s'abandonne: plus personne n'y est, ou le geste n'est toujours pas fait. */
@@ -361,6 +379,19 @@ export function choicePart(
     if (isThere(look, run, part) !== false) return { index, gesture: part.gesture };
   }
   return null;
+}
+
+/**
+ * Les deux joueurs cherchent-ils la réponse d'un choix affiché ? L'un devant ses options, l'autre à
+ * son dernier rendez-vous (au pied du signal): se parler ne passe par aucune touche.
+ */
+export function thinkingTogether(look: Place, run: SceneRun, beat: AwaitBeat): boolean {
+  return ([0, 1] as const).some((p) => {
+    const asked = choicePart(look, run, beat, p);
+    if (asked === null || run.parts[asked.index] === true) return false;
+    const other = p === 0 ? 1 : 0;
+    return atGesture(look, run, other === run.roleA ? 'a' : 'b', other);
+  });
 }
 
 /** Les touches 1 à 4 de ce joueur servent-elles à un choix de la scène, et non à sa barre ? */

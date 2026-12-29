@@ -1,30 +1,19 @@
 /**
- * La table de musique chez le joueur: une faute n'empêche jamais le jeu de démarrer. L'entrée
- * fautive (une règle, un morceau, une zone...) est écartée et dite au journal, le reste joue; une
- * table illisible donne un jeu sans musique. Le refus strict reste aux essais (`table.ts`,
- * `contenu.ts`), qui lisent la même table avant qu'elle ne parte.
+ * La table de musique et les timbres chez le joueur: une faute n'empêche jamais le jeu de démarrer
+ * et ne coûte que ce qu'elle touche. L'entrée fautive (une règle, un morceau, une zone...) est
+ * écartée et dite au journal; une référence morte (une couche, un rythme absents) laisse jouer ce
+ * qui la porte. Le refus strict reste aux essais (`table.ts`, `contenu.ts`), qui lisent la même
+ * table avant qu'elle ne parte.
  */
 import type { Content } from '../../donnees/charger';
+import { MAX_ROUNDS, readRepaired, repair, repairable, type Repair } from '../reparation';
 import { contentFaults } from './contenu';
 import type { MusicTable } from './schemas';
-import { readMusicTable, type MusicFault } from './table';
+import { readMusicTable } from './table';
+import { TimbreTableSchema, type TimbreTable } from './timbres';
 
-/** Chaque tour écarte au moins une entrée; une table livrée n'en demande aucun. */
-const MAX_ROUNDS = 50;
-/** Longueur du chemin de ce qu'on écarte, par partie de la table; absente: indispensable. */
-const REMOVABLE: Readonly<Record<string, number>> = {
-  rules: 2,
-  modifiers: 2,
-  jingleRules: 2,
-  tracks: 2,
-  jingles: 2,
-  bands: 2,
-  pacings: 2,
-  arrivals: 2,
-  zones: 3,
-};
-
-const SILENT: MusicTable = {
+/** Valeurs sûres: une partie illisible de la table reprend la sienne; toutes ensemble, le silence. */
+const SAFE: MusicTable = {
   timing: {
     decodeRate: 24000,
     preroll: 0,
@@ -36,7 +25,10 @@ const SILENT: MusicTable = {
     doorHoldSeconds: 0,
     resyncSeconds: 1,
     resyncHoldSeconds: 1,
+    resyncFadeSeconds: 0.3,
+    entranceFadeSeconds: 2,
     arrivalHoldSeconds: 0,
+    arrivalPlaySeconds: 60,
     jingleCooldownSeconds: 0,
     otherPlayerDb: 0,
     residentTracks: 1,
@@ -48,38 +40,28 @@ const SILENT: MusicTable = {
   jingles: {},
   pacings: {},
   rules: [],
-  placeMusic: { nightBands: [], pacing: 'aucun' },
+  placeMusic: { nightBands: ['nuit'], pacing: 'normal' },
   modifiers: [],
   jingleRules: [],
   arrivals: {},
-  defaults: { music: 0, levelDb: 0 },
-  storageKey: 'la-petite-ligne-2.musique-absente',
+  defaults: { music: 0.8, levelDb: -4 },
+  storageKey: 'la-petite-ligne-2.musique',
 };
 
-type Bag = Record<string | number, unknown>;
-const isBag = (value: unknown): value is Bag => typeof value === 'object' && value !== null;
-
-/** Écarte les entrées en faute; `false`: l'une d'elles est indispensable. */
-function remove(data: Bag, faults: readonly MusicFault[]): boolean {
-  const paths = new Map<string, readonly (string | number)[]>();
-  for (const { at } of faults) {
-    const depth = REMOVABLE[String(at[0])];
-    if (depth === undefined || at.length < 2) return false;
-    const path = at.slice(0, depth);
-    paths.set(path.join('.'), path);
-  }
-  // Dans une liste, du dernier au premier: les rangs qui restent à lire ne bougent pas.
-  const ordered = [...paths.values()].sort((a, b) => Number(b.at(-1)) - Number(a.at(-1)) || 0);
-  for (const path of ordered) {
-    let owner: unknown = data;
-    for (const key of path.slice(0, -1)) owner = isBag(owner) ? owner[key] : undefined;
-    const last = path.at(-1);
-    if (last === undefined) return false;
-    if (Array.isArray(owner)) owner.splice(Number(last), 1);
-    else if (isBag(owner)) Reflect.deleteProperty(owner, last);
-  }
-  return true;
-}
+const REPAIR: Repair = {
+  entries: {
+    rules: 2,
+    modifiers: 2,
+    jingleRules: 2,
+    tracks: 2,
+    jingles: 2,
+    bands: 2,
+    pacings: 2,
+    arrivals: 2,
+    zones: 3,
+  },
+  safe: { ...SAFE },
+};
 
 export interface PlayableMusic {
   readonly table: MusicTable;
@@ -94,21 +76,67 @@ export function playableMusicTable(
   later: ReadonlySet<string>,
 ): PlayableMusic {
   const problems = new Set<string>();
-  const data = structuredClone(raw);
-  if (!isBag(data)) return { table: SILENT, problems: ['table de musique illisible'] };
+  const data = repairable(raw);
   for (let round = 0; round < MAX_ROUNDS; round++) {
-    const read = readMusicTable(data);
-    const faults =
-      'faults' in read
-        ? read.faults
-        : content === null
-          ? []
-          : contentFaults(read.table, content, later).filter((fault) => fault.unsure !== true);
-    for (const fault of faults) problems.add(fault.text);
-    const inTable = 'faults' in read ? faults : faults.filter((fault) => fault.at.length > 0);
-    if ('table' in read && inTable.length === 0)
-      return { table: read.table, problems: [...problems] };
-    if (!remove(data, inTable)) break;
+    const { table, faults } = readMusicTable(data);
+    const all =
+      table === null || content === null
+        ? faults
+        : [...faults, ...contentFaults(table, content, later).filter((f) => f.unsure !== true)];
+    for (const fault of all) problems.add(fault.text);
+    // `at` vide, table bien formée: une faute des fiches d'un lieu, à dire seulement.
+    const broken = all.filter(
+      (fault) => fault.harmless !== true && (table === null || fault.at.length > 0),
+    );
+    if (table !== null && broken.length === 0) {
+      if (table.rules.length === 0) problems.add('aucune règle lisible: aucune musique ne jouera');
+      return { table, problems: [...problems] };
+    }
+    // Sans ses durées, la régie n'a plus de repères: mieux vaut le silence qu'une musique au hasard.
+    if (broken.some((fault) => fault.at[0] === 'timing')) break;
+    repair(
+      data,
+      broken.map((fault) => fault.at),
+      REPAIR,
+    );
   }
-  return { table: SILENT, problems: [...problems] };
+  problems.add('table irréparable: aucune musique ne jouera');
+  return { table: SAFE, problems: [...problems] };
+}
+
+const SAFE_TIMBRES: TimbreTable = {
+  fallback: 'simple',
+  countIn: { hz: 1320, accentHz: 1760, ms: 45, volumeDb: -14 },
+  timbres: {
+    simple: {
+      harmonics: [1, 0.5, 0.25],
+      attackMs: 30,
+      decayMs: 180,
+      sustain: 0.8,
+      releaseMs: 90,
+      lowpassHz: 4000,
+      volumeDb: -10,
+    },
+  },
+};
+
+/** Les timbres des instruments joués; il en reste toujours un, celui de repli. */
+export function playableTimbres(raw: unknown): {
+  readonly table: TimbreTable;
+  readonly problems: readonly string[];
+} {
+  const { table, problems } = readRepaired(TimbreTableSchema, 'timbres.json', raw, {
+    entries: { timbres: 2 },
+    safe: { ...SAFE_TIMBRES },
+  });
+  if (table.timbres[table.fallback] !== undefined) return { table, problems };
+  const text = `timbres.json: le timbre de repli « ${table.fallback} » n'existe pas`;
+  const [other] = Object.keys(table.timbres);
+  return {
+    table:
+      other === undefined
+        ? { ...table, fallback: SAFE_TIMBRES.fallback, timbres: SAFE_TIMBRES.timbres }
+        : { ...table, fallback: other },
+    problems: [...problems, text],
+  };
 }

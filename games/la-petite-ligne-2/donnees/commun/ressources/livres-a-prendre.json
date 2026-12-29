@@ -13,6 +13,7 @@
   "effort": 0,
   "after": "bare",
   "respawnDays": 1,
+  "takenText": "Tout est prêté, reviens demain",
   "toGround": false,
   "rolls": 1,
   "loot": [

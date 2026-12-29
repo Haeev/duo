@@ -264,7 +264,7 @@ def _vantail_plein(s: Atelier, ctx, sgn, L, y0, y1):
 
 
 def _portail_moulin(s: Atelier, ctx, g, ouvert):
-    """Portail de la cour du moulin (et du portillon de la berge, même clé), sur l'emprise du
+    """Portail de la cour du moulin (le portillon de la berge, même clé, a le sien), sur l'emprise du
     verrou (4 x 1 m): deux piliers de moellons de 0,4 m et 2 m, deux vantaux de planches de 1,6 m
     entre eux (3,2 m de passage)."""
     pierre = ctx.tons("pierre_claire")

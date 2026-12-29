@@ -58,7 +58,7 @@ Les portraits et les fiches de tous les lieux étaient dans deux lots lus au dé
 
 Option 3. Les trois plafonds du démarrage ne changent pas.
 
-- `donnees-src/lieux/<lieu>/lot.json` nomme les séries de meubles et les portraits qui ne servent qu'à ce lieu. Le greffon `outils/lots-lieux.ts` en fait deux lots, `fiches-<lieu>` et `portraits-<lieu>`. Un lieu sans `lot.json` (Aubrune, les lieux d'essai) reste au démarrage.
+- `donnees-src/lieux/<lieu>/lot.json` nomme les séries de meubles, les portraits et les ressources à récolter qui ne servent qu'à ce lieu. Le greffon `outils/lots-lieux.ts` en fait deux lots, `fiches-<lieu>` et `portraits-<lieu>`. Un lieu sans `lot.json` (Aubrune, les lieux d'essai) reste au démarrage.
 - La fiche `lieu.json` reste au démarrage: le jeu sait que le lieu existe et s'il est ouvert (`content.awaited`). Un lieu fermé ne charge rien d'autre.
 - Chaque machine lit ses lots d'avance, dès qu'un départ se prépare: montée à bord, départ demandé, scène en cours qui en demande un (`foreseenPlaces`). Si le lieu n'est pas prêt à l'heure du départ, le départ attend. L'invité garde l'ancien lieu à l'écran tant que le nouveau n'est pas entier.
 - Reprise: l'hôte charge, avant d'ouvrir la séance, le lieu de la sauvegarde et tous ceux où l'on est allé; l'invité fait de même avant d'afficher quoi que ce soit.
@@ -77,9 +77,9 @@ Démarrage après le changement, lieu fermé: `fichiers` 1 760 181 octets (79 81
 
 ### Conséquences
 
-- `content.props`, `places`, `awaited`, `time` et `book` sont remplacés quand un lieu arrive: le code les relit sur `content` et n'en garde pas de copie; une table qu'on en tire se garde sous la table d'origine (`WeakMap`, exemple: `allShops`).
+- `content.props`, `resources`, `places`, `awaited`, `time` et `book` sont remplacés quand un lieu arrive: le code les relit sur `content` et n'en garde pas de copie; une table qu'on en tire se garde sous la table d'origine (`WeakMap`, exemple: `allShops`).
 - Un lieu à lots ne cite que le démarrage et lui-même: chacun se charge seul. Aubrune et le socle commun ne citent d'un lieu à lots que son nom, ses points et ses objets de photo.
-- Un meuble d'une série réservée à un lieu ne se cite pas ailleurs. En jeu, la faute arrête le démarrage si elle est dans un lieu sans lot ou dans le socle, mais seulement le voyage si elle est dans un autre lieu à lots: `tests/lots-lieux.test.ts` la refuse avant, partout. Un personnage qui se montre dans deux lieux garde son portrait au démarrage (Anatole).
+- Un meuble d'une série réservée à un lieu ne se cite pas ailleurs, une ressource réservée non plus: elle, la fabrication la refuse déjà, en nommant le lot (`readLots`). En jeu, la faute arrête le démarrage si elle est dans un lieu sans lot ou dans le socle, mais seulement le voyage si elle est dans un autre lieu à lots: `tests/lots-lieux.test.ts` la refuse avant, partout. Un personnage qui se montre dans deux lieux garde son portrait au démarrage (Anatole).
 - L'avancement de l'histoire (`storyProgress`) compte les suites des lieux présents: celle d'un lieu à lots n'y entre qu'à l'arrivée, si elle a une `saga` (Hautefonte n'en a pas aujourd'hui).
 - L'Atelier et les pages de démonstration lisent tout d'un coup (`src/donnees/fichiers-outils.ts`).
 - Le code propre à Hautefonte reste dans `index`: environ 110 000 octets (foule 54 000, service 28 000, rue 27 000, immeubles 3 000). Les façades, les devantures et l'écran du service sont déjà des lots à part. En sortir le reste demande d'enregistrer après coup les systèmes de simulation, les briques et les contrôles de données, aujourd'hui importés d'office: gain de 4 % au plus, sur le code qui fait autorité chez l'hôte. Non fait.

@@ -110,10 +110,73 @@ export function openSpace(
   id: string,
   incomplete: Readonly<Record<string, string>>,
 ): OpenSpace {
+  // Mis de côté, il n'est pas dans le contenu: sa raison vaut mieux que « lieu inconnu ».
+  const asked = id.split('/')[0] ?? id;
+  if (content.awaited[asked] !== undefined && incomplete[asked] !== undefined)
+    throw new AtelierError(incomplete[asked]);
   const space = resolveSpace(content, id);
   const refusal = incomplete[space.place];
   if (refusal !== undefined) throw new AtelierError(refusal);
   return space;
+}
+
+export interface OpenableContent {
+  /** Les données telles qu'ouvertes: sans la foule d'un lieu où elle est fausse. */
+  readonly files: Readonly<Files>;
+  readonly content: Content;
+  /** Lieux mis de côté, et pourquoi. */
+  readonly refus: Readonly<Record<string, string>>;
+  /** Lieux ouverts en partie, et ce qui manque. */
+  readonly avis: Readonly<Record<string, string>>;
+}
+
+/**
+ * Le contenu à ouvrir. La dernière fabrication d'un lieu périmé (`stale`) peut ne plus passer le
+ * contrôle du jeu, une fiche de meuble ayant changé depuis: on l'ouvre sans sa foule si elle seule
+ * est fausse, sinon on le met de côté. Il ne ferme jamais les autres. Une faute d'ailleurs se lève.
+ */
+export function openableContent(
+  files: Readonly<Files>,
+  stale: Readonly<Record<string, string>>,
+): OpenableContent {
+  const attempt = (given: Readonly<Files>, apart: Iterable<string>): Content | ContentError => {
+    try {
+      return loadContent(given, new Set(apart));
+    } catch (error) {
+      if (error instanceof ContentError) return error;
+      throw error;
+    }
+  };
+  const first = attempt(files, []);
+  if (!(first instanceof ContentError)) return { files, content: first, refus: {}, avis: {} };
+  const said = (error: ContentError): string => error.problems.slice(0, 3).join('; ');
+  const refus: Record<string, string> = {};
+  const avis: Record<string, string> = {};
+  let kept: Readonly<Files> = files;
+  const apart = new Set(Object.keys(stale));
+  let content = attempt(files, apart);
+  if (content instanceof ContentError) throw first;
+  for (const [place, note] of Object.entries(stale)) {
+    apart.delete(place);
+    const whole = attempt(kept, apart);
+    if (!(whole instanceof ContentError)) {
+      content = whole;
+      continue;
+    }
+    const crowd = `lieux/${place}/foule.json`;
+    const quiet = Object.fromEntries(Object.entries(kept).filter(([file]) => file !== crowd));
+    const without = attempt(quiet, apart);
+    if (without instanceof ContentError) {
+      apart.add(place);
+      refus[place] =
+        `${note}; en attendant, sa dernière fabrication ne se lit plus: ${said(without)}`;
+      continue;
+    }
+    content = without;
+    kept = quiet;
+    avis[place] = `ouvert sans sa foule, qui ne passe plus le contrôle: ${said(whole)}`;
+  }
+  return { files: kept, content, refus, avis };
 }
 
 /** L'intérieur qui contient ce point de la carte (murs compris, à `margin` près), `null`: dehors. */
@@ -376,7 +439,7 @@ export function resolveOperation(
   const from = placeId === space.place ? space.origin : { x: 0, y: 0 };
   if (op.op === 'tourner') {
     const rotation = op.rotation ?? asQuarter(current.rotation + (op.quarts ?? 1));
-    return { op: 'deplacer', ...source, id: op.id, x: current.x, y: current.y, rotation };
+    return { op: 'deplacer', ...source, id: op.id, ...current, rotation, avant: current };
   }
   const x = op.x === undefined ? current.x + (op.dx ?? 0) : op.x + from.x - origin.x + (op.dx ?? 0);
   const y = op.y === undefined ? current.y + (op.dy ?? 0) : op.y + from.y - origin.y + (op.dy ?? 0);
@@ -394,6 +457,7 @@ export function resolveOperation(
     x: round(x),
     y: round(y),
     rotation: op.rotation ?? current.rotation,
+    avant: current,
     ...(op.pourquoi === undefined ? {} : { pourquoi: op.pourquoi }),
     ...(op.quand === undefined ? {} : { quand: op.quand }),
   };
@@ -700,7 +764,7 @@ export function applyOperations(
     const resolved = resolveOperation(draft, current, space, op);
     writeOperation(draft, base, resolved);
     try {
-      current = loadContent(draft);
+      current = loadContent(draft, new Set(Object.keys(content.awaited)));
     } catch (error) {
       if (error instanceof ContentError)
         throw new AtelierError(
@@ -717,8 +781,10 @@ export function applyOperations(
 export function replayOperations(
   base: Readonly<Files>,
   operations: readonly SourceOperation[],
+  /** Le contenu ouvert: les lieux qu'il a mis de côté le restent. */
+  opened?: Pick<Content, 'awaited'>,
 ): { files: Files; content: Content } {
   const files: Files = { ...base };
   for (const op of operations) writeOperation(files, base, op);
-  return { files, content: loadContent(files) };
+  return { files, content: loadContent(files, new Set(Object.keys(opened?.awaited ?? {}))) };
 }

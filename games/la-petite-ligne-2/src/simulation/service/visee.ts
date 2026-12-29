@@ -7,13 +7,25 @@ import type { PlayerIndex } from '../../donnees/schemas/communs';
 import type { Aim, Look, Near } from '../briques/types';
 import { findProp, footprintOf } from '../noyau/obstacles';
 import { postOf, serviceOf } from './lecture';
-import { offerAt, postObjects } from './offres';
+import { offerAt, postObjects, type Offer } from './offres';
 
 function wrap(angle: number): number {
   let a = angle % (Math.PI * 2);
   if (a > Math.PI) a -= Math.PI * 2;
   if (a < -Math.PI) a += Math.PI * 2;
   return a;
+}
+
+/**
+ * Clé de la proposition (`Aim.key`). À une table, le meuble dit tout; au passe-plat et aux postes de
+ * cuisine, c'est le ticket qui décide de l'effet: la clé le porte, et le verbe reste libre.
+ */
+function offerName({ act, table, ticket, also }: Offer): string {
+  const name = `service-${act}`;
+  if (ticket === undefined || table !== undefined) return name;
+  return also === undefined
+    ? `${name}-${String(ticket)}`
+    : `${name}-${String(ticket)}-${String(also)}`;
 }
 
 /** `only`: ne juge que ce meuble, comme `aimOf`. */
@@ -58,8 +70,7 @@ export function serviceAim(
       id,
       action: 'service',
       verb: offer.verb,
-      // Le verbe nomme un ticket: le geste, lui, ne change pas de nom.
-      key: `service-${offer.act}`,
+      key: offerName(offer),
       refusal: offer.refusal,
       x,
       y,

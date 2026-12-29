@@ -15,6 +15,13 @@ export function dataTable(
 /** Les lieux dont le contenu n'est pas au démarrage. */
 export const lotPlaces: ReadonlySet<string> = new Set(Object.keys(lots));
 
+/** Les ressources absentes du démarrage, et le lieu dont le lot les réserve. */
+export const reservedResources: ReadonlyMap<string, string> = new Map(
+  Object.entries(lots).flatMap(([place, lot]) =>
+    lot.reserved.map((id): [string, string] => [id, place]),
+  ),
+);
+
 /** Les fiches du lot d'un lieu, par chemin relatif à `donnees/`. */
 export async function placeFiles(place: string): Promise<Readonly<Record<string, unknown>>> {
   const lot = lots[place];

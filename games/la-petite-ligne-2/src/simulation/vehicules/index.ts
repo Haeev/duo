@@ -341,6 +341,8 @@ export const vehicleSystem: GameSystem = {
   id: 'vehicules',
   intent(sim, player, intent) {
     if (intent.type !== 'act' || sim.world.common.phase !== 'day') return;
+    // À bord, l'écran ne montre aucune cible: un appui qui en nomme une est le double de « Monter ».
+    if (typeof intent.target === 'string') return;
     const placeState = sim.world.places[sim.world.common.place];
     const place = sim.content.places[sim.world.common.place];
     if (placeState === undefined || place === undefined) return;
