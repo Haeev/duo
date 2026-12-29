@@ -88,13 +88,37 @@ function withoutHere<T extends { place: string }>(
   return place === here ? rest : { ...rest, place };
 }
 
+/** Le rang d'une scène dans les fiches de ce lieu, le même des deux côtés; `null`: sans fiche. */
+function sceneRank(content: Content, place: string, id: string): number | null {
+  const rank = Object.keys(content.places[place]?.scenes ?? {}).indexOf(id);
+  return rank === -1 ? null : rank;
+}
+
+function sceneAt(content: Content, place: string, rank: number): string | undefined {
+  return Object.keys(content.places[place]?.scenes ?? {})[rank];
+}
+
+type SceneWire = NonNullable<NonNullable<Wired['story']>['scene']>;
+
+/** La scène en cours: son rang au lieu courant; ailleurs, ou sans fiche, son nom. */
+function packScene(run: SceneRun, here: string, content: Content): SceneWire {
+  const rank = run.place === here ? sceneRank(content, here, run.id) : null;
+  return { ...withoutHere(run, here), id: rank ?? run.id };
+}
+
+/** `null`: un rang que ces fiches n'ont pas (deux versions du jeu, déjà refusées à l'entrée). */
+function unpackScene(wire: SceneWire, here: string, content: Content): SceneRun | null {
+  const id = typeof wire.id === 'number' ? sceneAt(content, here, wire.id) : wire.id;
+  return id === undefined ? null : { place: here, ...wire, id };
+}
+
 type CalledWire = NonNullable<NonNullable<Wired['story']>['paused']>;
 
 /** La scène rangée au plus court: quatre nombres, le reste ne sert pas à son dernier appel. */
 function packCalled(run: SceneRun | undefined, here: string, content: Content): CalledWire | null {
   if (run?.place !== here) return null;
-  const rank = Object.keys(content.places[here]?.scenes ?? {}).indexOf(run.id);
-  if (rank === -1) return null;
+  const rank = sceneRank(content, here, run.id);
+  if (rank === null) return null;
   const [a, b] = run.parts;
   return [rank, run.beat, run.roleA, a ? (b ? 3 : 1) : b ? 2 : 0];
 }
@@ -104,7 +128,7 @@ function unpackCalled(
   here: string,
   content: Content,
 ): SceneRun | null {
-  const id = Object.keys(content.places[here]?.scenes ?? {})[rank];
+  const id = sceneAt(content, here, rank);
   if (id === undefined) return null;
   return {
     ...{ id, place: here, beat, since: 0, roleA, read: [false, false] },
@@ -127,8 +151,13 @@ export function packCommon(message: SliceMessage<'common'>, content: Content): C
     common.outlook = { ...outlook, events };
   }
   if (story !== undefined) {
-    const { scene, train, paused, ...kept } = story;
-    common.story = { ...kept, scene: scene === null ? null : withoutHere(scene, rest.place) };
+    const { tracked, scene, train, paused, ending, departure } = story;
+    common.story = {
+      tracked,
+      ...(ending === undefined ? {} : { ending }),
+      ...(departure === undefined ? {} : { departure }),
+      scene: scene === null ? null : packScene(scene, rest.place, content),
+    };
     const called = packCalled(paused?.[0], rest.place, content);
     if (called !== null) common.story.paused = called;
     if (train !== undefined) common.story.train = withoutHere(train, rest.place);
@@ -150,7 +179,11 @@ export function unpackCommon(wire: Wired, content: Content): CommonState {
   }
   if (story !== undefined) {
     const { scene, train, paused, ...kept } = story;
-    common.story = { ...kept, scene: scene === null ? null : { place: rest.place, ...scene } };
+    common.story = {
+      ...kept,
+      queue: [],
+      scene: scene === null ? null : unpackScene(scene, rest.place, content),
+    };
     const called = paused === undefined ? null : unpackCalled(paused, rest.place, content);
     if (called !== null) common.story.paused = [called];
     if (train !== undefined) common.story.train = { place: rest.place, ...train };

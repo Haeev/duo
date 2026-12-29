@@ -37,8 +37,8 @@ import {
   createRideFrame,
   distantTowerFrom,
   driftOf,
+  outdoorShare,
   planRide,
-  quietHour,
   RIDE_SETTINGS,
   RideDecor,
   rideMotion,
@@ -299,7 +299,6 @@ export class RideScene {
   private legSeconds = 0;
   private legScenery: readonly Scenery[] = [];
   private legEnds = '';
-  private quiet = false;
   private doorOpen = -1;
   private midDrift: Drift = { from: 0, share: 0 };
   private farDrift: Drift = { from: 0, share: 0 };
@@ -644,7 +643,6 @@ export class RideScene {
       this.legScenery = moment.scenery;
       this.legEnds = endsKey(moment);
       this.build(plan, moment);
-      this.quiet = quietHour(minutes, s);
       this.midDrift = driftOf(plan, s.mid);
       this.farDrift = driftOf(plan, s.far);
       this.towerFrom = distantTowerFrom(plan, this.midDrift, s);
@@ -884,8 +882,7 @@ export class RideScene {
       const mesh = this.crowd[walker.mesh];
       if (mesh === undefined) continue;
       const x = wrap(walker.home + walker.pace * seconds - distance, w.window) - w.window / 2;
-      const out = this.quiet && walker.rank > w.nightShare;
-      const share = out ? 0 : walkerShare(plan, x + distance, s);
+      const share = outdoorShare(minutes, walker.rank, s) * walkerShare(plan, x + distance, s);
       const step = seconds * Math.abs(walker.pace) * 4.2 + walker.home;
       this.place.set(x, foot + Math.abs(Math.sin(step)) * 0.035, walker.z);
       this.turn.setFromAxisAngle(

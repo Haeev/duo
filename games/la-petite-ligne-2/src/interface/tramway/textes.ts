@@ -62,6 +62,9 @@ export const TRAM_TEXTS = {
     otherAlighted: '{nom} est de retour sur le quai',
     otherLeft: '{nom} est [[partie|parti]] en tram, de retour à {heure}',
     otherStayed: '{nom} est [[restée|resté]] à quai',
+    /** Seul devant une scène que l'autre, à bord, ferait attendre. */
+    sceneKept:
+      'La suite se joue à deux: {nom} est en tram, de retour à {heure}. Attends ici, ou reviens à cette heure-là',
     otherHurry: '{nom} aimerait que l’heure file',
     otherHurryAshore: '{nom} veut faire filer l’heure: va attendre sous l’abri du tram',
     sight: 'Vu par la vitre: {vus} sur {n}, noté au carnet (Carte, l’Indicateur)',

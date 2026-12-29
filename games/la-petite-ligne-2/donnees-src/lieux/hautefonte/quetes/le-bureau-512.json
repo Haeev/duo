@@ -175,6 +175,10 @@
               "type": "remembered",
               "key": "hautefonte.acte1.corbiere-visite",
               "equals": "fait"
+            },
+            {
+              "type": "scene_seen",
+              "scene": "onze-portes"
             }
           ],
           "together": false,
