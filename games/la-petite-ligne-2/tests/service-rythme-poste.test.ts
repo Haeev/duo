@@ -169,12 +169,14 @@ it('les serveurs de trop sont un filet: ils ne notent qu’un client qui s’imp
 
 it('le cadre: au fond de la cuisine, la vue ne montre pas plus d’un mètre au-delà du mur', () => {
   const room = { x: 100, y: 50, width: 24, height: 14 };
-  const view = { width: 14, yaw: 0 };
+  const view = { width: 14, yaw: 0, pitch: Math.PI / 3 };
   const b = serviceBounds(room, view, 2);
   const farthest = (b.x ?? 0) + b.width - 2;
   expect(farthest + view.width / 2).toBeCloseTo(room.x + room.width + 1, 5);
-  expect(b).toMatchObject({ y: 50, height: 14 });
+  const lowest = (b.y ?? 0) + b.height - 2;
+  const depth = (view.width * 9) / 16 / Math.sin(view.pitch);
+  expect(lowest + depth / 2).toBeCloseTo(room.y + room.height + 1, 5);
   // Pièce plus étroite que la vue: on vise son milieu.
-  const wide = serviceBounds(room, { width: 40, yaw: 0 }, 2);
+  const wide = serviceBounds(room, { width: 40, yaw: 0, pitch: Math.PI / 3 }, 2);
   expect((wide.x ?? 0) + wide.width / 2).toBeCloseTo(112, 5);
 });

@@ -14,7 +14,10 @@ export const SERVICE = {
     served: 'servis',
     record: 'record',
     reward: 'don-',
-    /** Services réussis (`success`), tous créneaux: ce sont eux qui ouvrent les étoiles. */
+    /**
+     * Services réussis (`success`) à la plus haute étoile ouverte, tous créneaux: ce sont eux qui
+     * ouvrent la suivante.
+     */
     success: 'reussis',
     /** Étoiles du dernier service joué, du dernier réussi, et services ratés de suite. */
     played: 'jouee',

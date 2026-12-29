@@ -137,13 +137,14 @@ export const SERVICE_TEXTS = {
     won: 'Service réussi !',
     /** Le seuil, toujours dit; ce n'est jamais une faute. */
     missed: 'Il fallait servir {n} clients. Rien n’est perdu: on recommence demain.',
-    next: 'Encore {n} services réussis pour la {etoile} étoile.',
-    nextOne: 'Encore 1 service réussi pour la {etoile} étoile.',
+    next: 'Encore {n} services réussis à {niveau} pour la {etoile} étoile.',
+    nextOne: 'Encore 1 service réussi à {niveau} pour la {etoile} étoile.',
+    level: { one: '1 étoile', many: '{n} étoiles' },
     ordinal: ['', 'première', 'deuxième', 'troisième', 'quatrième', 'cinquième'],
     tips: 'Pourboires',
-    bonus: 'dont {sous} de prime de rapidité',
-    tidy: 'dont {sous} de rangement',
-    hands: 'dont {sous} de prime à quatre mains: vous avez tous les deux servi et cuisiné',
+    /** Les primes, et de quoi elles sont faites. */
+    bonus: 'dont {sous} de primes: {quoi}',
+    primes: { calm: 'rapidité', tidy: 'rangement', hands: 'à quatre mains' },
     share: 'Ta part',
     record: { won: 'Votre meilleur service !', tips: 'Record de pourboires' },
     /** Une ligne pour chacun: ce qu'il a fait de bien, jamais un classement. */

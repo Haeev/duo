@@ -126,6 +126,8 @@ export const ServiceStateSchema = v.strictObject({
   phase: v.picklist(['gathering', 'open']),
   posts: Pair(v.nullable(PostSchema)),
   stars: v.pipe(IntSchema, v.minValue(1), v.maxValue(5)),
+  /** Joué à la plus haute étoile ouverte: réussi, il compte pour la suivante. */
+  ranked: v.boolean(),
   /** Pas de l'ouverture et de la fermeture prévue, moitié du service comprise entre les deux. */
   start: TickSchema,
   end: TickSchema,

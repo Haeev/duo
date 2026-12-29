@@ -417,6 +417,7 @@ function fillEverything(sim: Sim): void {
     phase: 'open',
     posts: ['salle', 'cuisine'],
     stars: 1,
+    ranked: true,
     start: 1000,
     end: 8500,
     halfTold: true,

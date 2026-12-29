@@ -190,7 +190,7 @@ export class ServiceLayer {
     place: string,
     room: string | null,
     bounds: MapBounds,
-    view: { readonly width: number; readonly yaw: number },
+    view: { readonly width: number; readonly yaw: number; readonly pitch: number },
   ): MapBounds | null {
     const services = this.content.places[place]?.services ?? {};
     if (room === null || !Object.values(services).some((s) => s.interior === room)) return null;

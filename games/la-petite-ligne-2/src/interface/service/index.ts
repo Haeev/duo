@@ -617,7 +617,11 @@ export function createServiceScreen(options: ServiceScreenOptions): ServiceScree
         : content.places[options.world()?.common.place ?? '']?.clients[event.review.type]?.review;
     const quote = event.review?.good === true ? review?.good : review?.bad;
     const feat = event.feats[me];
-    const calm = event.bonus - event.tidy - event.hands;
+    const primes = [
+      ...(event.bonus > event.tidy + event.hands ? [e.primes.calm] : []),
+      ...(event.tidy > 0 ? [e.primes.tidy] : []),
+      ...(event.hands > 0 ? [e.primes.hands] : []),
+    ];
     return `<h2>${event.finished ? e.title : e.stopped}</h2>
       ${event.leaver === null ? '' : `<p>${escape(fill(e.leftBy, { nom: nameOf(event.leaver) }))}${event.again ? ` ${e.again}` : ''}</p>`}
       <p class="etoiles">${stars(event.stars)}</p>
@@ -626,15 +630,13 @@ export function createServiceScreen(options: ServiceScreenOptions): ServiceScree
       ${event.lost > 0 ? `<p>${event.lost === 1 ? e.lostOne : fill(e.lost, { n: event.lost })}</p>` : ''}
       ${event.finished && event.left > 0 ? `<p>${event.left === 1 ? e.leftOne : fill(e.left, { n: event.left })}</p>` : ''}
       <p class="sous">${e.tips} <b>${formatEuros(event.tips)}</b></p>
-      ${calm > 0 ? `<p><small>${fill(e.bonus, { sous: formatEuros(calm) })}</small></p>` : ''}
-      ${event.tidy > 0 ? `<p><small>${fill(e.tidy, { sous: formatEuros(event.tidy) })}</small></p>` : ''}
-      ${event.hands > 0 ? `<p><small>${fill(e.hands, { sous: formatEuros(event.hands) })}</small></p>` : ''}
+      ${event.bonus > 0 ? `<p><small>${fill(e.bonus, { sous: formatEuros(event.bonus), quoi: primes.join(', ') })}</small></p>` : ''}
       <p>${e.share} <b>${formatEuros(event.shares[me])}</b></p>
       ${event.record ? `<p class="${event.success ? 'record' : ''}">${event.success ? e.record.won : e.record.tips}</p>` : ''}
       <p class="fierte">${fill(e.feats[feat.what][feat.n === 1 ? 'one' : 'many'], { n: feat.n })}</p>
       ${quote === undefined ? '' : `<p class="gazette">${escape(quote)}</p>`}
       ${event.rise === null ? '' : `<p class="record">${fill(e.rise, { n: event.rise, etoiles: stars(event.rise) })}</p>`}
-      ${event.rise !== null || event.next === null || !event.finished ? '' : `<p><small>${fill(event.next.wins === 1 ? e.nextOne : e.next, { n: event.next.wins, etoile: e.ordinal[event.next.stars] ?? '' })}</small></p>`}
+      ${event.rise !== null || event.next === null || !event.finished ? '' : `<p><small>${fill(event.next.wins === 1 ? e.nextOne : e.next, { n: event.next.wins, niveau: event.next.stars === 2 ? e.level.one : fill(e.level.many, { n: event.next.stars - 1 }), etoile: e.ordinal[event.next.stars] ?? '' })}</small></p>`}
       <p class="touche"><kbd>${keyLabel('Space')}</kbd> ${e.close}</p>`;
   }
 

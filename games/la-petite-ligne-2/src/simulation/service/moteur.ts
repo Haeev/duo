@@ -150,6 +150,7 @@ function emptyState(def: ServiceDef, session: string | null): ServiceState {
     phase: 'gathering',
     posts: [null, null],
     stars: 1,
+    ranked: true,
     start: 0,
     end: 0,
     halfTold: false,
@@ -233,6 +234,7 @@ function open(sim: SimContext, state: ServiceState, def: ServiceDef): void {
   const seconds = Math.max(0, ((session ?? def).to - world.minutes) * secondsPerMinute);
   state.phase = 'open';
   state.stars = level.stars;
+  state.ranked = level.stars >= levelOf(sim, def).stars;
   state.start = world.tick;
   state.end = world.tick + ticks(seconds);
   state.patience = Math.max(assistFactor(world, 0), assistFactor(world, 1));
@@ -1079,7 +1081,8 @@ function close(
     remember(sim, key(m.served), state.tally.served, 'duo');
     remember(sim, key(m.played), state.stars, 'duo');
     if (success) {
-      bump(sim, key(m.success), 'duo');
+      // Une étoile se gagne à son niveau: rejouer plus bas entraîne, et ne débloque rien.
+      if (state.ranked) bump(sim, key(m.success), 'duo');
       remember(sim, key(m.won), state.stars, 'duo');
       remember(sim, key(m.failed), 0, 'duo');
       // Pris trop tard, il ne pouvait pas réussir: il ne compte pas comme raté.
@@ -1100,7 +1103,8 @@ function close(
     remember(sim, once, true, 'duo');
     applyEffects(sim, 0, reward.effects);
   }
-  shout(sim, run, 'end');
+  // Interrompu à midi vingt, on ne crie pas « quatorze heures ».
+  if (finished) shout(sim, run, 'end');
   const open = levelOf(sim, def).stars;
   sim.emit({
     type: 'service_ended',

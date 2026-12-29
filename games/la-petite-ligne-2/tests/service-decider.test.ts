@@ -250,6 +250,22 @@ describe('la carte de fin', () => {
     expect([facts('rates'), facts('jouee'), facts('reussie')]).toEqual([0, 1, 1]);
   });
 
+  it('une étoile se gagne à son niveau: rejouer plus bas ne débloque rien', () => {
+    const wins = (stars: 1 | 2): unknown => {
+      const sim = brasserieAt(content, NOON, { wins: STARS_AT[2] });
+      fact(sim, 'reussie', stars === 1 ? 0 : 1);
+      takeAprons(sim);
+      expect(stateOf(sim).stars).toBe(stars);
+      expect(finish(sim, 14)).toMatchObject({
+        success: true,
+        next: { stars: 3, wins: stars === 1 ? 2 : 1 },
+      });
+      return recall(sim.world, `services.${SERVICE_ID}.reussis`)?.v;
+    };
+    expect(wins(1)).toBe(STARS_AT[2]);
+    expect(wins(2)).toBe(STARS_AT[2] + 1);
+  });
+
   it('donne à chacun sa ligne de fierté, différente de celle de l’autre', () => {
     const sim = brasserieAt(content, NOON);
     takeAprons(sim);
