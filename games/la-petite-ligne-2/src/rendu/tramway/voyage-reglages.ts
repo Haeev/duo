@@ -66,20 +66,38 @@ export const RIDE_SETTINGS = {
   /** Un arrêt occupe trois morceaux: le sien et ses deux voisins (toujours les mêmes). */
 
   /** Plans lointains: période (m), part de la vitesse visée. */
-  mid: { period: 48, share: 0.4 },
-  far: { period: 24, share: 0.12 },
+  /**
+   * `at`: où en est le plan quand on est arrêté dans ce quartier (m de sa période; `rue` pour les
+   * autres décors): chaque arrêt a son fond, et l'on y retrouve toujours le même. Les écarts tiennent
+   * la part voulue sur tous les tronçons des deux lignes, de 0,3 à 0,5 pour les maisons.
+   */
+  mid: {
+    period: 96,
+    share: 0.4,
+    at: { rue: 20, tour: 2, quai: 70, arcades: 46, jardins: 14 },
+  },
+  far: {
+    period: 48,
+    share: 0.12,
+    at: { rue: 20, tour: 2, quai: 14, arcades: 26, jardins: 38 },
+  },
+  /** Un plan lointain est bâti jusqu'à tant de mètres au-delà de sa période, de chaque côté. */
+  spill: 24,
   /**
    * L'avenue ouverte dans les maisons de l'autre rive (m dans leur période), et la tour de l'Horloge
    * au bout, entière, vue des quais: le cadre est trop bas pour la montrer entière de près. `low`: les
-   * maisons basses qui la bordent. `foot`: hauteur des arbres qui cachent son pied (m du modèle).
+   * maisons basses qui la bordent, de proche en proche (m); au-delà, l'autre rive reprend sa hauteur. `foot`: hauteur des arbres qui cachent son pied (m du modèle).
    * `dial`: centre du cadran, son nu et son échelle. `real`: à moins de tant de mètres de la vraie, on
    * ne montre pas celle-ci; `edge`: elle ne paraît ni ne disparaît qu'au-delà de cette abscisse, hors
    * de l'image (`distantTowerSpan`).
    */
   avenue: {
-    from: 30.6,
-    to: 35.4,
-    low: { within: 10, levels: 2 },
+    from: 74.6,
+    to: 79.4,
+    low: [
+      { within: 4.5, levels: 2 },
+      { within: 10, levels: 3 },
+    ],
     tower: {
       z: -31.2,
       scale: 0.87,
@@ -96,6 +114,7 @@ export const RIDE_SETTINGS = {
    * ligne des toits descend d'autant.
    */
   valley: {
+    period: 48,
     terrace: 1.15,
     edge: -12.4,
     rows: 4,
@@ -109,6 +128,11 @@ export const RIDE_SETTINGS = {
   tower: { x: -3.6, z: -14.6, half: 5, height: 50, door: 2.7, dial: 7.4 },
   /** Le bout du hall de la Gare, à l'ouest de la tour: nu de sa façade, hauteur bâtie (m). */
   hall: { z: -15.2, height: 13.8 },
+  /**
+   * La place de la Gare est fermée par des immeubles à l'échelle de ceux qui la traversent, coupés par
+   * le cadre: la ville miniature du fond ne se voit jamais derrière des gens. Nu des façades et arbres.
+   */
+  square: { z: -20.4, trees: -18.4, levels: 5 },
 
   /** Rame provisoire et commune: demi-largeur, plancher au-dessus de la rue, hauteurs (m). */
   tram: {
@@ -137,6 +161,8 @@ export const RIDE_SETTINGS = {
     } as Readonly<Record<string, { readonly axis: 'x' | 'z'; readonly slide: number }>>,
     /** Flanc nord d'un modèle livré: jamais vu, pas dessiné. */
     unseen: ['portes-gauche', 'marchepied-gauche'] as readonly string[],
+    /** Nu des vitres d'un modèle livré, un rien devant (m): les visages de la rame d'en face. */
+    pane: 1.11,
     /** Girouettes d'un modèle livré: une par ligne, une seule se montre (`showLine`). */
     signs: { 'girouette-a': 'A', 'girouette-b': 'B' } as Readonly<Record<string, string>>,
     /** Archet d'un modèle livré: sa hauteur à l'échelle 1 (m); on l'étire jusqu'au fil. */
@@ -243,7 +269,8 @@ export const RIDE_SETTINGS = {
     gauge: 1.44,
     /** Mâts du trottoir nord (un par morceau, en son milieu): ils portent le fil et une lanterne. */
     mastZ: -5.4,
-    lampZ: -5.95,
+    /** La lanterne est à côté de son mât, à l'opposé de la potence du fil: rien ne la cache. */
+    lampX: -0.62,
     water: -3,
     below: -6,
     /** Sous le viaduc de la Mirande: ses rails sont à 3,96 m de la rue, comme au plan (`voies_hautes`). */
