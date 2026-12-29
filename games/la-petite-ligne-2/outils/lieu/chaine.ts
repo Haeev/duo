@@ -13,7 +13,7 @@ import { installerCrochets } from '../analyse/crochets.ts';
 import { stripNotes } from '../notes-de-production.ts';
 import { planToMap, type Report } from '../plan-vers-lieu.ts';
 import { assembler } from './assembler.ts';
-import { ecrireTout } from './ecriture.ts';
+import { ecrireTout, photographier, retouchesDepuis } from './ecriture.ts';
 import {
   aSesLots,
   avecEmpreinte,
@@ -25,7 +25,7 @@ import {
 } from './entiers.ts';
 import { composer, textePlanCompose, type PlanCompose } from './composer.ts';
 import { appliquerOperations } from './operations.ts';
-import { idJeu, type PlanSource } from './schema.ts';
+import { ErreurPlan, idJeu, type PlanSource } from './schema.ts';
 import {
   chargerContexte,
   dossierLieu,
@@ -340,6 +340,12 @@ export function signerLesSources(
   return empreinteDesSources(lieu, paquet, aVenir, chargee);
 }
 
+/** Le code de la fabrication a-t-il changé sur le disque depuis que ce processus l'a chargé ? */
+export function chaineChangee(paquet: string): boolean {
+  const chargee = chargees.get(paquet);
+  return chargee !== undefined && chargee !== empreinteDeLaChaine(paquet);
+}
+
 export interface AvecLaLivraison {
   /** Empreinte des sources, prise avant de fabriquer (absente: celle du disque, maintenant). */
   readonly sources?: string;
@@ -456,11 +462,14 @@ export async function enregistrer(
   const paquet = options.paquet ?? PAQUET;
   const dossier = dossierPlan(lieu, paquet);
   const ctx = chargerContexte(lieu, paquet);
+  const lu = photographier([dossier]);
   const plan = appliquerOperations(lirePlan(dossier), operations, ctx);
   const textes = textesAEcrire(dossier, plan);
   const sources = signerLesSources(lieu, paquet, textes);
   const fabrication = await fabriquer(plan, ctx, paquet);
   const ecrire = options.verifier !== true && fabrication.rapport.erreurs.length === 0;
+  const retouches = ecrire ? retouchesDepuis(lu, paquet) : [];
+  if (retouches.length > 0) throw new ErreurPlan(retouches);
   const livraison = livrer(lieu, paquet, fabrication.fichiers, ecrire, { sources, plan: textes });
   const source = ecrire ? [...textes.keys()] : [];
   return { fabrication, ...livraison, source, ms: Math.round(performance.now() - started) };

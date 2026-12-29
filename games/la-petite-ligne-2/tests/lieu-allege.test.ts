@@ -15,7 +15,7 @@ import path from 'node:path';
 import { getFileInfo } from 'prettier';
 import * as v from 'valibot';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { missingReasons, studioData } from '../outils/controle-pourquoi';
+import { main as pourquoi, missingReasons, studioData } from '../outils/controle-pourquoi';
 import { enregistrer, fabriquer, fabriquerLieu, livrer } from '../outils/lieu/chaine';
 import { main } from '../outils/lieu';
 import {
@@ -267,6 +267,28 @@ describe('lieu à lots: le jeu ne reçoit que ce qu’il lit', () => {
     expect(perime(), 'une constante écrite dans la carte').toBe(true);
   });
 
+  it('FB05: les noms que la chaîne écrit d’elle-même comptent: restes d’un verrou, fiche de ses obstacles', async () => {
+    const put = (chemin: string, texte: string): void => {
+      mkdirSync(path.dirname(path.join(paquet, chemin)), { recursive: true });
+      writeFileSync(path.join(paquet, chemin), texte);
+    };
+    const OBSTACLE = 'donnees/commun/meubles/obstacle-de-verrou.json';
+    const fiche = (solid: boolean): string =>
+      JSON.stringify({ model: 'caisse', size: { w: 2, h: 1 }, solid });
+    put(OBSTACLE, fiche(false));
+    put('assets/commun/decors/decors.json', '{"models":{"bench":{}}}');
+    lot();
+    await poser();
+    const perime = (): boolean => entiersDuPaquet(paquet).manques.essai !== undefined;
+    expect(perime()).toBe(false);
+    put(OBSTACLE, fiche(true));
+    expect(perime(), 'la fiche des obstacles').toBe(true);
+    put(OBSTACLE, fiche(false));
+    expect(perime()).toBe(false);
+    put('assets/commun/decors/decors.json', '{"models":{"bench":{},"bench-open":{}}}');
+    expect(perime(), 'les restes d’un modèle cité').toBe(true);
+  });
+
   it('EY01: un processus ne signe que du code qu’il a chargé', async () => {
     const CHAINE = path.join(paquet, 'outils/lieu/composer.ts');
     mkdirSync(path.dirname(CHAINE), { recursive: true });
@@ -336,6 +358,30 @@ describe('lieu à lots: le jeu ne reçoit que ce qu’il lit', () => {
     } finally {
       dits.mockRestore();
     }
+  });
+
+  it('FB04: « pnpm pourquoi » d’un lieu absent, non monté ou mal nommé le dit et sort en 1', async () => {
+    const lancer = (...args: string[]): { code: number; texte: string } => {
+      const dits = vi.spyOn(process.stdout, 'write').mockReturnValue(true);
+      try {
+        const code = pourquoi(args, paquet);
+        return { code, texte: dits.mock.calls.map(([dit]) => String(dit)).join('') };
+      } finally {
+        dits.mockRestore();
+      }
+    };
+    lot();
+    const absent = lancer('essai');
+    expect(absent.code).toBe(1);
+    expect(absent.texte).toContain('lieu essai: pas monté; lance « pnpm lieu essai »');
+    const faux = lancer('esai');
+    expect(faux.code).toBe(1);
+    expect(faux.texte).toMatch(/lieu inconnu: « esai »/);
+    expect(absent.texte + faux.texte).not.toMatch(/ont leur/);
+    await poser();
+    writeFileSync(path.join(paquet, LIVRE, 'lieu.json'), '{"pourquoi":"essai"}');
+    expect(lancer('essai').code, 'monté: une note manquante informe, sans bloquer').toBe(0);
+    expect(lancer().code).toBe(0);
   });
 
   it('EV08: les pièces livrées n’ont pas leurs « pourquoi », la copie les garde', () => {

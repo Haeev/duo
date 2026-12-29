@@ -4,6 +4,8 @@ declare module 'virtual:lots/lieux' {
   interface PlaceLotSource {
     files(): Promise<Readonly<Record<string, unknown>>>;
     portraits(): Promise<Readonly<Record<string, string>>>;
+    /** Ressources à récolter que ce lot réserve. */
+    readonly reserved: readonly string[];
   }
   const lots: Readonly<Record<string, PlaceLotSource>>;
   export default lots;
