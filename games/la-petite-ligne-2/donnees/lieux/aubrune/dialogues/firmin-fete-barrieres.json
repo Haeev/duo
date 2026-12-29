@@ -60,7 +60,6 @@
       "kind": "line",
       "speaker": "firmin",
       "text": "Lisses baissées à dix heures, relevées à dix-sept. Entre les deux, aucun train prévu. J'ai vérifié trois fois. On ne sait jamais.",
-      "emote": null,
       "next": null
     },
     "e2": {
@@ -79,7 +78,6 @@
       "kind": "line",
       "speaker": "firmin",
       "text": "Ta moitié tient l'autre lisse. Un passage à niveau, ça se garde à deux: baisser, et regarder. Mon oncle faisait les deux. Il courait beaucoup.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -98,7 +96,6 @@
       "kind": "line",
       "speaker": "firmin",
       "text": "Mon oncle fleurissait la sienne de capucines. Ça grimpe, ça s'accroche, ça gêne la manœuvre. Il disait: « Justement. »",
-      "emote": null,
       "next": null
     }
   }

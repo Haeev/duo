@@ -60,7 +60,6 @@
       "kind": "line",
       "speaker": "margot",
       "text": "Paulin a dit non aux fleurs. Regarde la lisse sud, tout en bas: les bleuets, c'est lui. Il les a noués à l'aube, sans témoin.",
-      "emote": null,
       "next": null
     },
     "e2": {
@@ -79,7 +78,6 @@
       "kind": "line",
       "speaker": "margot",
       "text": "Ta moitié a fait sourire Paulin. Je l'ai vu. Un tiers de sourire, côté gauche. Je l'ai noté.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -98,7 +96,6 @@
       "kind": "line",
       "speaker": "margot",
       "text": "Au printemps, je donne des graines à qui relève la barrière. Une fleur se fane; une tomate, on en reparle en août.",
-      "emote": null,
       "next": null
     }
   }

@@ -36,14 +36,12 @@
       "kind": "line",
       "speaker": "margot",
       "text": "À cette heure ? Tout dort, mon chou, même le coq, et lui se lève à quatre heures. Rentre, ou je te borde dans le foin.",
-      "emote": null,
       "next": "etal"
     },
     "moitie": {
       "kind": "line",
       "speaker": "margot",
       "text": "Vous faites des rondes ? Ta moitié est passée l'autre soir. Mes poules vont finir par vous prendre pour le renard.",
-      "emote": null,
       "next": "etal"
     },
     "etal": {

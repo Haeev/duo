@@ -16,6 +16,7 @@ function etape(id: string, done: Json[], plus: Json = {}): Json {
   return {
     id,
     objective: `Étape factice ${id}.`,
+    doneText: `Étape factice ${id} finie.`,
     target: null,
     done,
     together: false,
@@ -114,6 +115,8 @@ const QUETES: Json[] = [
     etape('choisir', [{ type: 'talked', dialogue: 'd-porte', node: 'fin' }]),
   ]),
   quete('ko-a-deux', 'side', [etape('ensemble', [sac('pomme')], { together: true })]),
+  // Son `doneText` est retiré une fois les données chargées: le chargement le réclame.
+  quete('ko-avis-muet', 'side', [etape('taire', [sac('pomme')])]),
   // Le cas sain de chaque règle, en une suite.
   quete('saine', 'main', [
     etape('pomme', [sac('pomme')], { onDone: [don('pomme')] }),
@@ -155,6 +158,8 @@ beforeAll(() => {
   content.places[LIEU]?.dialogues
     .find((d) => d.id === 'd-orphelin')
     ?.when.push({ type: 'remembered', key: 'essai-gare.analyse.inconnu', equals: true });
+  const muette = content.places[LIEU]?.quests['ko-avis-muet']?.chapters[0]?.steps[0];
+  if (muette !== undefined) Reflect.deleteProperty(muette, 'doneText');
   constats = analyserQuetes(content, LIEU, null, chargerReglages()).constats;
 });
 
@@ -169,6 +174,7 @@ describe('analyse des quêtes', () => {
     ['place', 'ko-place', 'alerte'],
     ['porte-fermee', 'ko-porte-fermee', 'alerte'],
     ['a-deux', 'ko-a-deux', 'info'],
+    ['avis-muet', 'ko-avis-muet', 'alerte'],
   ] as const)('%s se déclenche sur %s', (regle, id, gravite) => {
     const trouves = de(regle, id);
     expect(trouves.length, JSON.stringify(constats.filter((c) => c.quete === id))).toBeGreaterThan(

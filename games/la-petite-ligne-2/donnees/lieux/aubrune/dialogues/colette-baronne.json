@@ -17,7 +17,6 @@
       "kind": "line",
       "speaker": "colette",
       "text": "La Baronne ! Maman avait sa photo au mur. Enfin: la photo du grand-père Pradel, trempé, avec une canne cassée.",
-      "emote": null,
       "next": "n2"
     },
     "n2": {
@@ -31,7 +30,6 @@
       "kind": "line",
       "speaker": "colette",
       "text": "Deux goujons, un par ligne. Portez-les à Achille. Et si vous la sortez, passez par ici: mon mur attend la suite de la photo.",
-      "emote": null,
       "next": null
     }
   }

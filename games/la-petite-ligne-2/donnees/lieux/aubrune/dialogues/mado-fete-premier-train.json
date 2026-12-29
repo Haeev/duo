@@ -79,7 +79,6 @@
       "kind": "line",
       "speaker": "mado",
       "text": "Ta moitié a des gants ? Non ? Barnabé en a tricoté. Oui, tricoté. Avec ses mains de bûcheron. Ils vont à tout le monde: ils sont énormes.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -98,7 +97,6 @@
       "kind": "line",
       "speaker": "mado",
       "text": "J'ai serti le verre de la lanterne, tu te souviens ? Ce soir, on la lève. Si le verre tombe, je ne suis pas là, je n'ai jamais existé.",
-      "emote": null,
       "next": null
     }
   }

@@ -44,14 +44,12 @@
       "kind": "line",
       "speaker": "berthe",
       "text": "Un cadeau. Bon. Je le montre à ma meule: elle aime savoir ce qui entre ici. Elle dit merci. Moi aussi, mais elle l'a dit avant.",
-      "emote": null,
       "next": null
     },
     "moitie": {
       "kind": "line",
       "speaker": "berthe",
       "text": "Ta moitié, puis toi. Ma meule dit que vous lorgnez sur la farine. Moi, je dis que chez vous, on sait vivre.",
-      "emote": null,
       "next": null
     }
   }

@@ -44,14 +44,12 @@
       "kind": "line",
       "speaker": "achille",
       "text": "Un cadeau... Je croyais rêver. Je rêve souvent, remarque. Mais dans mes rêves, on ne m'offre que de la levure.",
-      "emote": null,
       "next": null
     },
     "moitie": {
       "kind": "line",
       "speaker": "achille",
       "text": "Ta moitié, puis toi... Deux cadeaux, c'est une fournée. Je vais les laisser lever sur l'étagère, sous un torchon.",
-      "emote": null,
       "next": null
     }
   }

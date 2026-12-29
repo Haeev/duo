@@ -17,7 +17,6 @@
       "kind": "line",
       "speaker": "margot",
       "text": "Ton potager, six carrés ? Paulin a dit « un jardin de poupée ». Chez lui, ça veut dire qu'il veut aider.",
-      "emote": null,
       "next": "n2"
     },
     "n2": {
@@ -49,7 +48,6 @@
       "kind": "line",
       "speaker": "margot",
       "text": "Ne le remercie pas trop fort. Il dirait non.",
-      "emote": null,
       "next": "etal"
     },
     "etal": {

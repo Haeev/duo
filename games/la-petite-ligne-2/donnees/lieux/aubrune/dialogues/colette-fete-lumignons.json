@@ -79,7 +79,6 @@
       "kind": "line",
       "speaker": "colette",
       "text": "Ta moitié a une petite mine. Fais-lui manger quelque chose avant la nuit: on ne veille pas le ventre vide. Ordre du café.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -98,7 +97,6 @@
       "kind": "line",
       "speaker": "colette",
       "text": "Ce soir, je laisse la lanterne du café allumée et la porte ouverte. Qui a froid entre. Qui a soif aussi. Qui a les deux s'assoit.",
-      "emote": null,
       "next": null
     },
     "heure": {
@@ -121,7 +119,6 @@
       "kind": "line",
       "speaker": "colette",
       "text": "Sur le tonneau de la terrasse. Pour ma mère. Elle tenait un café, elle aussi. Elle disait: une lumière dehors, c'est déjà un client.",
-      "emote": null,
       "next": null
     }
   }

@@ -17,14 +17,12 @@
       "kind": "line",
       "speaker": "achille",
       "text": "Mmh ? « Achille, 8 ans, au Père Noël. » C'est mon écriture. Elle n'a pas bougé.",
-      "emote": null,
       "next": "n2"
     },
     "n2": {
       "kind": "line",
       "speaker": "achille",
       "text": "« Cher Père Noël, je voudrais une canne plus grande que celle de papa, pour attraper la Baronne. Je promets de ne pas m'endormir. »",
-      "emote": null,
       "next": "n3"
     },
     "n3": {
@@ -38,14 +36,12 @@
       "kind": "line",
       "speaker": "achille",
       "text": "Sûrement. Il faisait semblant de pétrir. Il pétrissait très mal quand j'écrivais.",
-      "emote": null,
       "next": "fin"
     },
     "n4-promesse-1": {
       "kind": "line",
       "speaker": "achille",
       "text": "Tenue jusqu'au 26 décembre. Vers quatre heures.",
-      "emote": null,
       "next": "fin"
     },
     "n4": {
@@ -71,7 +67,6 @@
       "kind": "line",
       "speaker": "achille",
       "text": "Je la range dans le pot à levain. Les bonnes choses, je les mets là. Elles gonflent.",
-      "emote": null,
       "next": null
     }
   }

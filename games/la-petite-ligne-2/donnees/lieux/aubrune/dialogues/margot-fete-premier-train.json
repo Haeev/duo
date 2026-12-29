@@ -60,7 +60,6 @@
       "kind": "line",
       "speaker": "margot",
       "text": "Paulin a dit non à la veillée. Il est sur le quai depuis midi, il tisonne la braise et il a répondu « présent » avant son tour.",
-      "emote": null,
       "next": null
     },
     "e2": {
@@ -79,7 +78,6 @@
       "kind": "line",
       "speaker": "margot",
       "text": "Ta moitié et toi, vous avez fait signer vingt personnes dans un registre. Dont Paulin. Je ne sais pas comment vous avez fait.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -98,7 +96,6 @@
       "kind": "line",
       "speaker": "margot",
       "text": "Quand on est descendus de ce train, on ne connaissait personne. Ce soir, je connais le prénom de tout le quai, et de trois poules.",
-      "emote": null,
       "next": null
     }
   }

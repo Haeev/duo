@@ -60,7 +60,6 @@
       "kind": "line",
       "speaker": "achille",
       "text": "J'ai pétri une couronne. Elle a levé pendant que je dormais contre la lisse. C'est la barrière qui m'a réveillé. Enfin, Firmin.",
-      "emote": null,
       "next": null
     },
     "e2": {
@@ -79,7 +78,6 @@
       "kind": "line",
       "speaker": "achille",
       "text": "Ta moitié m'a dit bonjour. Ou c'était hier. Les jours de fête, je mélange: tout sent la fleur et le pain chaud.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -98,7 +96,6 @@
       "kind": "line",
       "speaker": "achille",
       "text": "Une fleur, c'est une pâte qui a réussi toute seule. Sans four. Ça me vexe un peu, tous les printemps.",
-      "emote": null,
       "next": null
     }
   }

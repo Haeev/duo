@@ -33,7 +33,6 @@
       "kind": "line",
       "speaker": "rosalie",
       "text": "La commande est chargée, la paie du dépôt suit. Et voilà un sac de toile: cadeau de la maison, on en a trop.",
-      "emote": null,
       "next": "n4"
     },
     "n4": {
@@ -47,7 +46,6 @@
       "kind": "line",
       "speaker": "rosalie",
       "text": "Connais pas. Mais il écrit bien droit, pour quelqu'un qui n'existe pas à mon dépôt.",
-      "emote": null,
       "next": "fin"
     },
     "n5-nuit-1": {
@@ -80,7 +78,6 @@
       "kind": "line",
       "speaker": "rosalie",
       "text": "Ouvre-la donc. Moi, je repars à 10 h 40, et à l'heure: j'ai une réputation.",
-      "emote": null,
       "next": null
     }
   }

@@ -72,21 +72,18 @@
       "kind": "line",
       "speaker": "honorine",
       "text": "Ta moitié m'a déjà dit son idée. Je ne te la souffle pas: à toi de dire la tienne.",
-      "emote": null,
       "next": "n1"
     },
     "n1": {
       "kind": "line",
       "speaker": "honorine",
       "text": "Quand la lisse remonte, le premier qui passe dessous a droit à un vœu. De mon temps, c'était la doyenne. La doyenne, c'est moi.",
-      "emote": null,
       "next": "n2"
     },
     "n2": {
       "kind": "line",
       "speaker": "honorine",
       "text": "Jeanne prétend que c'est aux enfants: ils ont plus de vœux à faire. Les gardes tranchent. À deux, et à voix haute.",
-      "emote": null,
       "next": "n3"
     },
     "n3": {
@@ -131,7 +128,6 @@
       "kind": "line",
       "speaker": "honorine",
       "text": "Parlez. J'ai attendu trente ans que cette barrière redescende, je peux attendre un quart d'heure.",
-      "emote": null,
       "next": null
     },
     "accord": {
@@ -176,21 +172,18 @@
       "kind": "line",
       "speaker": "honorine",
       "text": "Une voix. Il m'en faut deux, et la même. Va chercher ta moitié, je ne bouge pas d'ici.",
-      "emote": null,
       "next": null
     },
     "desaccord": {
       "kind": "line",
       "speaker": "honorine",
       "text": "Deux gardes, deux avis. Mettez-vous d'accord, et revenez me le dire. Je compte les pétales en attendant.",
-      "emote": null,
       "next": null
     },
     "fin": {
       "kind": "line",
       "speaker": "honorine",
       "text": "Va le dire à Jeanne. Elle a parié sur votre réponse, et je veux voir sa tête.",
-      "emote": null,
       "next": null
     },
     "accord-doyenne": {
@@ -235,14 +228,12 @@
       "kind": "line",
       "speaker": "honorine",
       "text": "L'an dernier, la doyenne est passée la première. Mon vœu s'est réalisé, je ne dirai pas lequel. Je ne dirais pas non à un deuxième.",
-      "emote": null,
       "next": "an-invite-doyenne"
     },
     "an-invite-doyenne": {
       "kind": "line",
       "speaker": "honorine",
       "text": "Une tradition, ça se garde ou ça se change: c'est vous qui tenez la barrière. À deux, et à voix haute.",
-      "emote": null,
       "next": "an-moitie-doyenne"
     },
     "an-moitie-doyenne": {
@@ -265,7 +256,6 @@
       "kind": "line",
       "speaker": "honorine",
       "text": "Ta moitié m'a déjà dit son idée. Je ne te la souffle pas: à toi de dire la tienne.",
-      "emote": null,
       "next": "an-choix-doyenne"
     },
     "an-choix-doyenne": {
@@ -352,14 +342,12 @@
       "kind": "line",
       "speaker": "honorine",
       "text": "L'an dernier, les enfants sont passés les premiers. Jeanne a gagné son pari: elle n'a parlé que de ça de toute l'année.",
-      "emote": null,
       "next": "an-invite-enfants"
     },
     "an-invite-enfants": {
       "kind": "line",
       "speaker": "honorine",
       "text": "Une tradition, ça se garde ou ça se change: c'est vous qui tenez la barrière. À deux, et à voix haute.",
-      "emote": null,
       "next": "an-moitie-enfants"
     },
     "an-moitie-enfants": {
@@ -382,7 +370,6 @@
       "kind": "line",
       "speaker": "honorine",
       "text": "Ta moitié m'a déjà dit son idée. Je ne te la souffle pas: à toi de dire la tienne.",
-      "emote": null,
       "next": "an-choix-enfants"
     },
     "an-choix-enfants": {

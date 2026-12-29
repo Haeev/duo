@@ -17,21 +17,18 @@
       "kind": "line",
       "speaker": "firmin",
       "text": "La pendule ? Arrêtée sur 5 h 12. Depuis la fermeture. Ne fais pas cette tête: c'est une heure comme une autre.",
-      "emote": null,
       "next": "n2"
     },
     "n2": {
       "kind": "line",
       "speaker": "firmin",
       "text": "Seul un régleur de la Compagnie a le droit d'y toucher. Article 22. Il en reste un. Au bout de la rue.",
-      "emote": null,
       "next": "n3"
     },
     "n3-ambroise-1": {
       "kind": "line",
       "speaker": "firmin",
       "text": "Vas-y, toi. Lui et moi, on ne se parle plus. Trente ans. Pour une minute.",
-      "emote": null,
       "next": "fin"
     },
     "n3-montre-1": {
@@ -64,7 +61,6 @@
       "kind": "line",
       "speaker": "firmin",
       "text": "Demande-lui sa version. Elle est fausse, mais elle est courte.",
-      "emote": null,
       "next": null
     }
   }

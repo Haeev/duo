@@ -36,14 +36,12 @@
       "kind": "line",
       "speaker": "firmin",
       "text": "22 h passées. Le quai est fermé au public. Tu n'es pas le public: tu es de la maison. Reste. On ne dit rien, c'est le service de nuit.",
-      "emote": null,
       "next": null
     },
     "moitie": {
       "kind": "line",
       "speaker": "firmin",
       "text": "Ta moitié a fait le quart d'avant. Vous vous relayez sans le savoir. C'est comme ça qu'on tenait la halte, autrefois.",
-      "emote": null,
       "next": null
     }
   }

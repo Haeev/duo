@@ -60,7 +60,6 @@
       "kind": "line",
       "speaker": "armand",
       "text": "J'ai expliqué l'ébullition aux enfants devant la marmite. Enfin... Odette m'a prêté la louche comme baguette. J'ai dirigé la vapeur.",
-      "emote": null,
       "next": null
     },
     "e2": {
@@ -79,7 +78,6 @@
       "kind": "line",
       "speaker": "armand",
       "text": "Ta moitié m'a demandé mon avis. Enfin... j'en ai deux. Un par marmite. Je les ai notés au tableau, pour être juste.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -98,7 +96,6 @@
       "kind": "line",
       "speaker": "armand",
       "text": "Quand j'ai le trac, je ne peux rien avaler. Aujourd'hui j'en suis à trois bols. Enfin... c'est donc que je vais bien.",
-      "emote": null,
       "next": null
     }
   }

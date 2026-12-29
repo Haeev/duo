@@ -79,7 +79,6 @@
       "kind": "line",
       "speaker": "rosalie",
       "text": "Ta moitié m'a donné une coquille pour le dépôt. Je la poserai sur l'établi. Les gars diront que je deviens sentimentale. Exact.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -98,7 +97,6 @@
       "kind": "line",
       "speaker": "rosalie",
       "text": "Un bourg qui s'éclaire par terre au lieu d'en l'air. Il n'y a qu'ici. Je le dis sans me moquer: il n'y a qu'ici.",
-      "emote": null,
       "next": null
     },
     "heure": {
@@ -121,7 +119,6 @@
       "kind": "line",
       "speaker": "rosalie",
       "text": "Le mien est parti sur le tampon de Georgette. Pour les lignes fermées. Il y en a plus que d'ouvertes. Celle-ci a de la chance.",
-      "emote": null,
       "next": null
     }
   }

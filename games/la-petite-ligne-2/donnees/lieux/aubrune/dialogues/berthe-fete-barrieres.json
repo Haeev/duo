@@ -60,7 +60,6 @@
       "kind": "line",
       "speaker": "berthe",
       "text": "J'ai mis un épi de l'an dernier. Ce n'est pas une fleur ? Ma meule dit que si. Elle s'y connaît: tout ce qui pousse finit chez elle.",
-      "emote": null,
       "next": null
     },
     "e2": {
@@ -79,7 +78,6 @@
       "kind": "line",
       "speaker": "berthe",
       "text": "Ta moitié et toi, vous dites bonjour pareil. Ça s'attrape, à force. Ma meule et moi, on grince pareil.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -98,7 +96,6 @@
       "kind": "line",
       "speaker": "berthe",
       "text": "Une barrière qui se lève, c'est comme une vanne qu'on ouvre: après, tout circule. Je suis meunière, je sais ce que je dis.",
-      "emote": null,
       "next": null
     }
   }

@@ -11,8 +11,9 @@ import type { ReadonlyWorld } from '../../etat/monde';
 import type { SimContext } from '../noyau/systemes';
 import type { Effect } from '../../donnees/schemas/regles';
 import type { PlayerState } from '../../etat/joueur';
+import { answerDelivery } from '../dialogues/conversation';
 import { exchangeRefusal, type ExchangeRefusal } from '../dialogues/echanges';
-import { removeAccepted } from '../regles/belle-qualite';
+import { countAccepted, removeAccepted } from '../regles/belle-qualite';
 import type { RuleContext } from '../regles/conditions';
 import { recall, remember } from '../regles/memoire';
 import { STORY } from './reglages';
@@ -172,6 +173,30 @@ export function stepGiftRefusal(
   );
 }
 
+/**
+ * À qui vont les effets d'une étape franchie sans auteur (remise à deux): à qui a sur soi ce qu'elle
+ * reprend (`take_item`), et qui reçoit donc ce qu'elle rend. Un don sans `to` après une scène ou un
+ * geste commun: à qui a la place; si les deux l'ont, chacun son jour, jamais toujours au même.
+ */
+export function stepActor(
+  look: { readonly world: ReadonlyWorld; readonly content: Content },
+  step: QuestStepDef,
+  by: PlayerIndex | null,
+): PlayerIndex {
+  if (by !== null) return by;
+  const taken = step.onDone.filter((e) => e.type === 'take_item');
+  if (taken.length === 0) {
+    const gifts = step.onDone.filter((e) => e.type === 'give_item' && e.to === undefined);
+    if (gifts.length === 0 || step.done.some((c) => c.type === 'deliver')) return 0;
+    const turn: PlayerIndex = look.world.common.day % 2 === 0 ? 1 : 0;
+    const hasRoom = exchangeRefusal(look, turn, gifts as Effect[]) === null;
+    return hasRoom ? turn : turn === 0 ? 1 : 0;
+  }
+  const holds = (p: PlayerIndex): boolean =>
+    taken.every((e) => countAccepted(look.content, look.world.players[p], e.item) >= e.count);
+  return !holds(0) && holds(1) ? 1 : 0;
+}
+
 /** Franchit une étape ouverte, pour les deux joueurs. */
 export function passStep(
   sim: SimContext,
@@ -180,13 +205,14 @@ export function passStep(
   by: PlayerIndex | null,
   hooks: StoryHooks,
 ): void {
-  const actor = by ?? 0;
+  const actor = stepActor(sim, step, by);
   const state = sim.world.progress.quests[line.id];
   if (state === undefined || state.done) return;
   const before = activeSteps(line, state.passed ?? []).map((s) => s.id);
   if (!before.includes(step.id)) return;
   const givers = giversOf(sim, step);
   handOver(sim, step, actor);
+  answerGivers(sim, step, givers);
   state.passed = [...(state.passed ?? []), step.id];
   sim.touch('progress');
   sim.emit({ type: 'quest_step_done', quest: line.id, step: step.id, by });
@@ -211,6 +237,16 @@ export function passStep(
     actor,
     hooks,
   );
+}
+
+/** La remise prise, chacun de ceux qui l'ont faite lit la réponse de l'habitant. */
+function answerGivers(sim: SimContext, step: QuestStepDef, givers: readonly PlayerIndex[]): void {
+  const taken = new Map<string, Set<string>>();
+  for (const c of step.done)
+    if (c.type === 'deliver')
+      taken.set(c.villager, (taken.get(c.villager) ?? new Set<string>()).add(c.item));
+  for (const [villager, items] of taken)
+    for (const player of givers) answerDelivery(sim, player, villager, items);
 }
 
 /** Les joueurs qui tiennent, devant l'habitant, au moins un des objets que l'étape attend. */
@@ -265,7 +301,7 @@ export function checkQuests(sim: SimContext, hooks: StoryHooks): void {
       healOpening(sim, step, hooks);
       const doer = stepDoer(sim, step);
       if (doer === null) continue;
-      const actor = doer.by ?? 0;
+      const actor = stepActor(sim, step, doer.by);
       // Un don d'étape ne tombe jamais au sol: l'étape attend qu'il y ait de la place.
       const refused = stepGiftRefusal(sim, step, actor);
       if (refused === null) passStep(sim, line, step, doer.by, hooks);

@@ -19,6 +19,7 @@
         {
           "id": "consigne",
           "objective": "Lucie a trouvé une ligne étrange au registre de la Poste. Va la voir: sur la place le matin, à sa grille ensuite.",
+          "doneText": "Lucie a trouvé un sac postal oublié.",
           "target": {
             "villager": "lucie"
           },
@@ -50,6 +51,7 @@
         {
           "id": "franc",
           "objective": "Firmin exige son « franc de garde »: déterre une vieille pièce à la bêche, aux fouilles du talus, et porte-la-lui.",
+          "doneText": "Firmin a eu son franc de garde.",
           "target": {
             "villager": "firmin"
           },
@@ -122,6 +124,7 @@
         {
           "id": "basile",
           "objective": "Le pli de B. Cornu: rends-le à Basile, à son atelier. C'est lui qui dit si sa lettre part encore.",
+          "doneText": "Basile a relu sa lettre: elle part.",
           "target": {
             "villager": "basile"
           },
@@ -154,6 +157,7 @@
         {
           "id": "odette",
           "objective": "Basile a dit « porte-la »: remets ses quatre pages à Odette. Trente ans de retard, pas un jour de plus.",
+          "doneText": "Odette a lu les quatre pages de Basile.",
           "target": {
             "villager": "odette"
           },
@@ -190,6 +194,7 @@
         {
           "id": "marthe",
           "objective": "Le pli de M. Bousquet: rends-le à Marthe, sur le parvis.",
+          "doneText": "Marthe a retrouvé ses quatre francs vingt.",
           "target": {
             "villager": "marthe"
           },
@@ -222,6 +227,7 @@
         {
           "id": "interets",
           "objective": "Les intérêts d'Honorine: quatre poignées de mûres (ronces de la tranchée, été, automne), ou un pot de confiture de Rosalie, au quai un jour de train.",
+          "doneText": "Honorine a eu ses intérêts.",
           "target": {
             "villager": "honorine"
           },
@@ -252,6 +258,7 @@
         {
           "id": "recu",
           "objective": "Porte à Marthe le reçu de sa sœur. Et regarde bien sa tête.",
+          "doneText": "Marthe a le reçu de sa sœur.",
           "target": {
             "villager": "marthe"
           },
@@ -283,6 +290,7 @@
         {
           "id": "colette",
           "objective": "Le pli de L. Lafon est adressé à une pensionnaire de quatorze ans: Colette, aujourd'hui au café.",
+          "doneText": "Colette a la recette de sa mère.",
           "target": {
             "villager": "colette"
           },
@@ -315,6 +323,7 @@
         {
           "id": "oeufs",
           "objective": "Colette refait la tarte de sa mère: il lui manque deux œufs. Ton poulailler en a.",
+          "doneText": "Colette a ses œufs pour la tarte.",
           "target": {
             "villager": "colette"
           },
@@ -356,6 +365,7 @@
         {
           "id": "firmin",
           "objective": "Le pli de F. Lacombe à la Direction: rends-le à Firmin. Doucement.",
+          "doneText": "Firmin a classé sa demande de mutation.",
           "target": {
             "villager": "firmin"
           },
@@ -388,6 +398,7 @@
         {
           "id": "achille",
           "objective": "« Achille, 8 ans, au Père Noël »: rends sa lettre au boulanger.",
+          "doneText": "Achille a relu sa lettre au Père Noël.",
           "target": {
             "villager": "achille"
           },
@@ -426,6 +437,7 @@
         {
           "id": "sixieme",
           "objective": "Cinq lettres rendues. Lucie garde la sixième: va la lui réclamer.",
+          "doneText": "Lucie garde la sixième lettre pour le duo.",
           "target": {
             "villager": "lucie"
           },
@@ -525,6 +537,7 @@
         {
           "id": "aller",
           "objective": "Sortez la draisine à la porte de la remise, montez chacun d'un côté et pompez à tour de rôle jusqu'au passage de l'Église.",
+          "doneText": "La draisine est au passage de l'Église.",
           "target": {
             "point": "pne"
           },
@@ -556,6 +569,7 @@
         {
           "id": "retour",
           "objective": "Ramenez la draisine à la halte: frein serré, sens inversé, et l'on repart en cadence.",
+          "doneText": "La draisine est rentrée à la halte.",
           "target": {
             "point": "trav"
           },

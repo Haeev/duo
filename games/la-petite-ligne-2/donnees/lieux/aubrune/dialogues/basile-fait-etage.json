@@ -16,14 +16,12 @@
       "kind": "line",
       "speaker": "basile",
       "text": "Étage fini. Maison finie.",
-      "emote": null,
       "next": "n2"
     },
     "n2": {
       "kind": "line",
       "speaker": "basile",
       "text": "Émile dirait rien. Bon signe.",
-      "emote": null,
       "next": "etal"
     },
     "etal": {

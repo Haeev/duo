@@ -35,14 +35,12 @@
       "kind": "line",
       "speaker": "armand",
       "text": "Il pleut. Les grenouilles sont contentes, donc moi aussi. Enfin, je crois. Je n'ai pas vérifié pour moi.",
-      "emote": null,
       "next": null
     },
     "moitie": {
       "kind": "line",
       "speaker": "armand",
       "text": "Ta moitié est passée sous la pluie aussi. J'ai dit « bonjour » sans bafouiller. Demande-lui. C'est vrai.",
-      "emote": null,
       "next": null
     }
   }

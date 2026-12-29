@@ -35,14 +35,12 @@
       "kind": "line",
       "speaker": "ambroise",
       "text": "Tu mouilles mon parquet. L'humidité dérègle tout. ... Reste là, près du poêle. Je dis ça pour le parquet.",
-      "emote": null,
       "next": null
     },
     "moitie": {
       "kind": "line",
       "speaker": "ambroise",
       "text": "Ta moitié a dégoutté ici il y a une heure. J'ai épongé. Je recommence. Pas d'excuses: ça prend du temps.",
-      "emote": null,
       "next": null
     }
   }

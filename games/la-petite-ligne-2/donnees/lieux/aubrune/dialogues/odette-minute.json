@@ -24,21 +24,18 @@
       "kind": "line",
       "speaker": "odette",
       "text": "Je vais te dire: ils ont raison, l'un comme l'autre. C'est bien ça, le malheur. Si l'un des deux avait tort, ce serait réglé depuis longtemps.",
-      "emote": null,
       "next": "n3"
     },
     "n3": {
       "kind": "line",
       "speaker": "odette",
       "text": "Mais moi, je n'y étais pas: je comptais ma caisse. Honorine, si. De sa fenêtre, elle voit la voie.",
-      "emote": null,
       "next": "n4"
     },
     "n4-ment-1": {
       "kind": "line",
       "speaker": "odette",
       "text": "Pour s'amuser. Mais elle dit la vérité à qui lui fait plaisir. C'est son tarif.",
-      "emote": null,
       "next": "fin"
     },
     "n4": {

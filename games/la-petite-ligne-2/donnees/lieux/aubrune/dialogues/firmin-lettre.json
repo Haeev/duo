@@ -57,21 +57,18 @@
       "kind": "line",
       "speaker": "firmin",
       "text": "Elle est en sûreté. Ma poche ferme à bouton depuis 1987.",
-      "emote": null,
       "next": "fin"
     },
     "lacombe": {
       "kind": "line",
       "speaker": "firmin",
       "text": "Un Lacombe. Il y en a eu plusieurs. Ils sont tous partis. Voilà.",
-      "emote": null,
       "next": "fin"
     },
     "fin": {
       "kind": "line",
       "speaker": "firmin",
       "text": "Le logement fourni, c'est la maison du garde-barrière, après la barrière. Fournie en courants d'air.",
-      "emote": null,
       "next": null
     }
   }

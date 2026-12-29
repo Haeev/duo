@@ -29,6 +29,7 @@ import { isStoryCondition } from './conditions';
 import { decisionKey, previousDecisionKey } from './decisions';
 import { OBJECTIVE_TOKENS, objectiveTokens } from './lecture';
 import { prerequisites } from './moteur';
+import { STORY } from './reglages';
 import { checkDialogues } from './valider-dialogues';
 
 /** Les contrôles de référence des conditions et effets communs (`donnees/valider.ts`). */
@@ -179,11 +180,37 @@ const ENGINE_HEADS: ReadonlySet<string> = new Set([
   ...['essai', 'zones'],
 ]);
 
+/** La suite d'un fait du moteur, là où elle nomme un lieu, un habitant, un dialogue ou une scène. */
+function checkEngineKey(env: Env, key: string, at: string): void {
+  const [head = '', second = '', third = ''] = key.split('.');
+  const places = Object.values(env.content.places);
+  const unknown = (what: string, name: string): void => {
+    env.problems.push(`${at}: ${what} « ${name} » dans le fait « ${key} »`);
+  };
+  if (head === 'amitie' || (head === 'habitants' && !placeIsKnown(env.content, second))) {
+    if (!places.some((p) => hasVillager(p, second))) unknown('habitant inconnu', second);
+    return;
+  }
+  if (!['dialogues', 'entendu', 'scenes', 'zones', 'habitants'].includes(head)) return;
+  if (!placeIsKnown(env.content, second)) {
+    unknown('lieu inconnu', second);
+    return;
+  }
+  // Un lieu connu mais pas encore chargé (ADR 0029) se contrôle à son arrivée.
+  const place = env.content.places[second];
+  if (place === undefined) return;
+  if ((head === 'dialogues' || head === 'entendu') && !place.dialogues.some((d) => d.id === third))
+    unknown('dialogue inconnu', third);
+  if (head === 'scenes' && !(third in place.scenes)) unknown('scène inconnue', third);
+  if (head === 'habitants' && !hasVillager(place, third)) unknown('habitant inconnu', third);
+}
+
 /** Un fait contrôlé ? Un premier mot inconnu (« aubrnue ») est refusé: rien ne l'écrirait jamais. */
 function isChecked(env: Env, key: string, at: string): boolean {
   const head = key.split('.')[0] ?? '';
   if (env.heads.has(head)) return true;
-  if (!ENGINE_HEADS.has(head) && !placeIsKnown(env.content, head))
+  if (ENGINE_HEADS.has(head)) checkEngineKey(env, key, at);
+  else if (!placeIsKnown(env.content, head))
     env.problems.push(`${at}: famille de fait inconnue « ${head} » (fait « ${key} »)`);
   return false;
 }
@@ -507,6 +534,30 @@ function checkComing(
     env.problems.push(`${where}: \`done\` peut être vrai, retire \`coming\``);
 }
 
+/**
+ * L'étape peut donner un avis « Étape franchie » (`interface/etape-franchie.ts`): ni étape vue des
+ * deux (réunis, scène, décision), ni étape qu'on ne peut pas encore finir.
+ */
+export function givesNotice(step: QuestStepDef): boolean {
+  return (
+    !step.together &&
+    step.decision === undefined &&
+    step.coming !== true &&
+    !step.done.some((c) => c.type === 'scene_seen')
+  );
+}
+
+/** Ce qui manque au `doneText` d'une étape qui donne un avis; `null`: rien. */
+export function doneTextProblem(step: QuestStepDef): string | null {
+  if (!givesNotice(step)) return null;
+  const { doneText } = step;
+  if (doneText === undefined)
+    return "`doneText` manque: l'avis « Étape franchie » ne dirait pas ce qui vient d'être fait";
+  if (doneText.length > STORY.doneTextMaxChars)
+    return `\`doneText\` fait ${String(doneText.length)} signes, ${String(STORY.doneTextMaxChars)} au plus`;
+  return null;
+}
+
 function checkQuest(env: Env, line: QuestLineDef): void {
   const { place, problems } = env;
   const at = `lieu ${place.def.id}, quête ${line.id}`;
@@ -568,6 +619,10 @@ function checkQuest(env: Env, line: QuestLineDef): void {
         problems.push(
           `${where}: \`doneText\` manque (l'objectif change en chemin ou cite une somme)`,
         );
+      else if (!STORY.doneTextPending.includes(place.def.id)) {
+        const problem = doneTextProblem(step);
+        if (problem !== null) problems.push(`${where}: ${problem}`);
+      }
       for (const text of [
         step.objective,
         ...(step.objectives ?? []).map((o) => o.text),
