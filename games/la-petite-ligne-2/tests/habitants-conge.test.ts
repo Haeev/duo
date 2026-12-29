@@ -5,6 +5,7 @@ import { farewellText } from '../src/interface/histoire/manquee';
 import { startTalk } from '../src/simulation/dialogues/conversation';
 import { trainPoses, type TrainPose } from '../src/simulation/monde/trains';
 import { gameMinutes } from '../src/simulation/monde/trains-appeles';
+import { VILLAGERS } from '../src/simulation/habitants/reglages';
 import type { Sim } from '../src/simulation/noyau/pas';
 import { storyOf } from '../src/simulation/quetes/faits';
 import { remember } from '../src/simulation/regles/memoire';
@@ -79,6 +80,13 @@ describe('le samedi, elle prend son train (AZ01)', () => {
     expect(sim.world.minutes).toBeLessThan(880);
     // Les deux sont tout près: chacun lit son congé, en conversation ou non (BC03).
     expect(said).toEqual(['train', 'train']);
+  });
+
+  it('qui parle à un autre, ou se tient loin, ne reçoit pas son congé (BC03)', () => {
+    const sim = beside(SATURDAY, 874);
+    sim.world.players[0].talk = { villager: 'firmin', dialogue: 'essai', node: 'essai' };
+    sim.world.players[1].body.x += VILLAGERS.farewellRadius + 2;
+    expect(untilGone(sim, 20).said).toEqual([]);
   });
 
   it('la rame appelée par l’histoire (la farce) l’attend, puis repart', () => {

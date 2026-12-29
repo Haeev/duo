@@ -10,17 +10,22 @@ import { sceneView } from '../../simulation/scenes/lecture';
 import { screensLot, type ScreensLot } from './charge';
 import type { SceneOverlay, SceneOverlayOptions } from './consignes';
 import { sceneCardModel } from './modele';
+import { HISTOIRE_SETTINGS } from './reglages';
 
 export function createSceneOverlay(
   options: SceneOverlayOptions,
   lot: ScreensLot = screensLot,
 ): SceneOverlay {
   let overlay: SceneOverlay | null = null;
+  /** Le dernier habitant à qui ce joueur parlait, et quand (ms). */
+  let talked: { readonly villager: string; readonly at: number } | null = null;
   const early: (readonly [event: GameEvent, me: PlayerIndex])[] = [];
 
   return {
     frame(world, me, now) {
       suggestFocus(sceneView(world, options.content, me)?.camera ?? null);
+      const { talk } = world.players[me];
+      if (talk !== null) talked = { villager: talk.villager, at: now };
       if (overlay === null) {
         if ((world.common.story?.scene ?? null) === null && early.length === 0) return;
         lot.load();
@@ -36,6 +41,12 @@ export function createSceneOverlay(
         for (const [event, who] of early.splice(0)) overlay.onEvent(event, who, now);
     },
     onEvent(event, me, now) {
+      // Un congé ne passe pas par-dessus un écran ouvert, sauf celui de la conversation qu'il ferme.
+      if (event.type === 'talk_ended' && event.farewell !== undefined && options.busy()) {
+        const own =
+          talked?.villager === event.villager && now - talked.at < HISTOIRE_SETTINGS.ownTalkMs;
+        if (!own) return;
+      }
       if (overlay !== null) overlay.onEvent(event, me, now);
       else if (
         event.type === 'scene_gesture' ||
