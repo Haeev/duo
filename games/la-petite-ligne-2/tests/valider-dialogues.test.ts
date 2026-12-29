@@ -348,16 +348,43 @@ describe('contrôle des dialogues au chargement', () => {
     },
   );
 
+  it('laisse chacun faire son propre échange: une pièce rendue, un repas payé une fois (BM02)', () => {
+    const automatic = (id: string): readonly Effect['type'][][] =>
+      Object.values(
+        contentWith(() => undefined).places.aubrune?.dialogues.find((d) => d.id === id)?.nodes ??
+          {},
+      ).flatMap((n) => (n.kind === 'effects' ? [n.effects.map((e) => e.type)] : []));
+    // Un objet rendu contre l'objet pris, sans fait du duo: la deuxième hache, la confiture.
+    for (const id of ['mado-hache-moitie', 'rosalie-confiture'])
+      expect(automatic(id).some((t) => t.includes('give_item') && !t.includes('remember'))).toBe(
+        true,
+      );
+    // Un service payé une fois par joueur, admis pour cela seul.
+    expect(automatic('achille-boutique')).toContainEqual(['take_money', 'change_need']);
+    expect(problems(() => undefined)).toBe('');
+    expect(
+      problems((dialogue) => {
+        dialogue('achille-boutique').once = null;
+      }),
+    ).toMatch(/achille-boutique \(prise-repetable\)/);
+    expect(
+      problems((dialogue) => {
+        for (const node of Object.values(dialogue('mado-hache-moitie').nodes))
+          if (node.kind === 'effects')
+            node.effects = [
+              ...node.effects,
+              { type: 'remember', key: 'aubrune.essai', value: true, by: 'duo' },
+            ];
+      }),
+    ).toMatch(/mado-hache-moitie \(prise-repetable\)/);
+  });
+
   it('refuse une vente choisie que rien ne ferme au second (BI02)', () => {
     for (const id of ['odette-vente', 'achille-vente'])
       expect(
         problems((dialogue) => {
           const sale = dialogue(id);
           sale.when = sale.when.filter((c) => c.type !== 'not');
-          delete sale.nodes.marche;
-          for (const node of Object.values(sale.nodes))
-            if (node.kind === 'choice' && node.options[0] !== undefined)
-              node.options[0].next = 'vente';
         }),
       ).toMatch(new RegExp(`${id} \\(prise-repetable\\)`));
   });

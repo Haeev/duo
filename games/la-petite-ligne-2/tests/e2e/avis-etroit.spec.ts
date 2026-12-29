@@ -1,9 +1,13 @@
 // L'avis d'étape tient en trois lignes à toute largeur de fenêtre (CY04), dès 960 points, la plus
-// petite que Duo accepte; il ne croise jamais le rappel de décision du centre, qui passe dessous.
+// petite que Duo accepte. Le rappel de décision ne croise ni lui, ni l'horloge, ni les besoins, ni
+// l'annonce d'une fête, ni le personnage (DA03 à DA06). Aux quilles, l'avis laisse voir le niveau à
+// bulle du lanceur (DA01).
 import { expect, test } from '@playwright/test';
-import { settle } from '../aides-e2e/contenu';
+import { aimAt, placeAt, settle } from '../aides-e2e/contenu';
 import { readToEnd, talkScreen } from '../aides-e2e/conversation';
 import { startDuo, type Side } from '../aides-e2e/duo';
+import { crossings, pin, scaleTo, type Part } from '../aides-e2e/haut-de-lecran';
+import { Journal, seats } from '../aides-e2e/prologue';
 
 test.use({ viewport: { width: 320, height: 180 } });
 
@@ -69,7 +73,7 @@ async function spoken(side: Side): Promise<string[]> {
   }
 }
 
-test('en fenêtre étroite, l’avis tient en trois lignes et le rappel passe dessous', async ({
+test('l’avis tient en trois lignes, et rien ne se croise en haut de l’écran', async ({
   browser,
 }) => {
   test.setTimeout(600_000);
@@ -134,12 +138,16 @@ test('en fenêtre étroite, l’avis tient en trois lignes et le rappel passe de
     talking = (await talkScreen(host)).state !== 'closed';
   }
   expect(talking, 'conversation avec Firmin').toBe(true);
-  // Un rappel de décision au centre, à sa largeur maximale.
+  // Un rappel de décision au centre: un désaccord, le plus long de ses textes.
   await guest.game().evaluate(() => {
     const banner = document.querySelector<HTMLElement>('.lpl-ui > .decision-rappel');
     const text = banner?.querySelector('.decision-rappel__texte');
+    const title = banner?.querySelector('.decision-rappel__titre');
+    if (title !== null && title !== undefined)
+      title.textContent = 'Décision à deux : La fête des barrières fleuries';
     if (banner === null || text === null || text === undefined) return;
-    text.textContent = 'Alix a choisi, à toi de dire ton choix à Achille. '.repeat(3);
+    text.textContent =
+      'Toi : « On la relâche dans le bief ». Alix : « On la garde pour la fête ». Parlez-en, puis redites le même choix à Achille Roux. Vous pouvez encore changer d’avis.';
     banner.hidden = false;
   });
   // Ce que voit un lecteur d'écran (CZ08): la zone d'annonce est dans l'arbre avant l'avis, vide.
@@ -155,52 +163,36 @@ test('en fenêtre étroite, l’avis tient en trois lignes et le rappel passe de
   expect(await spoken(guest)).toEqual([
     'Étape franchie par Alix. Firmin veut faire revenir le train. À lire au carnet (C).',
   ]);
-  // Seul avec l'avis, puis avec l'annonce d'une fête, posée sous l'avis; interface agrandie ou non.
-  for (const feast of [false, true])
-    for (const zoom of [1, 1.15]) {
-      const seen = await guest.game().evaluate(
-        async ([shown, scale]) => {
-          const layer = document.querySelector<HTMLElement>('.lpl-ui');
-          const annonce = layer?.querySelector<HTMLElement>('.annonce');
-          if (layer === null || annonce === null || annonce === undefined) return null;
-          annonce.hidden = !shown;
-          if (shown && annonce.textContent === '')
-            annonce.textContent = 'La fête est demain. '.repeat(6);
-          // Le jeu remet sa taille à chaque image: on la tient le temps de deux images du HUD.
-          let boxes: DOMRect[] = [];
-          for (let i = 0; i < 4; i++) {
-            await new Promise((done) => requestAnimationFrame(done));
-            layer.style.zoom = String(scale);
-            boxes = ['.notice', '.decision-rappel', '.annonce', '.clock', '.needs'].flatMap((s) => {
-              const node = layer.querySelector<HTMLElement>(`:scope > ${s}`);
-              return node === null || node.hidden ? [] : [node.getBoundingClientRect()];
-            });
-          }
-          const [, banner] = boxes;
-          if (banner === undefined) return null;
-          return {
-            count: boxes.length,
-            inside: banner.left >= 0 && banner.right <= innerWidth && banner.bottom <= innerHeight,
-            crossed: boxes.filter(
-              (b) =>
-                b !== banner &&
-                b.left < banner.right &&
-                banner.left < b.right &&
-                b.top < banner.bottom &&
-                banner.top < b.bottom,
-            ).length,
-          };
-        },
-        [feast, zoom] as const,
-      );
-      const name = `fête ${String(feast)}, taille ${String(zoom)}`;
-      expect(seen?.count, name).toBeGreaterThanOrEqual(feast ? 3 : 2);
-      expect(seen, name).toMatchObject({ inside: true, crossed: 0 });
-    }
+  // Les trois besoins au plus bas, l'endurance, l'annonce d'une fête: tout ce qui vit en haut.
+  const gi = await guest.local();
+  for (const need of ['hunger', 'sleep', 'hygiene'] as const) await duo.setNeed(gi, need, 8);
   await guest.game().evaluate(() => {
-    const annonce = document.querySelector<HTMLElement>('.lpl-ui > .annonce');
-    if (annonce !== null) annonce.hidden = true;
+    const parts = {
+      lead: 'Aujourd’hui :',
+      nom: 'Fête des barrières fleuries',
+      detail: 'Au passage à niveau, à partir de 10 h',
+    };
+    for (const [name, text] of Object.entries(parts)) {
+      const node = document.querySelector(`.lpl-ui .annonce__${name}`);
+      if (node !== null) node.textContent = text;
+    }
   });
+  const all: string[] = [];
+  const measure = async (shown: boolean): Promise<void> => {
+    for (const width of [960, 1280, 1536])
+      for (const zoom of [1, 1.15])
+        for (const feast of [false, true]) {
+          await guest.page.setViewportSize({ width, height: Math.round((width * 9) / 16) });
+          await scaleTo(guest, zoom);
+          await pin(guest, { rappel: true, endurance: true, fête: feast });
+          const parts: Part[] = ['rappel', 'horloge', 'besoins', 'endurance', 'personnage'];
+          if (shown) parts.push('avis');
+          if (feast) parts.push('fête');
+          for (const pair of await crossings(guest, gi, parts))
+            all.push(`${String(width)} x${String(zoom)}${shown ? ' avec avis' : ''}: ${pair}`);
+        }
+  };
+  await measure(true);
   await expect(notice).toBeVisible();
   await guest.game().evaluate(() => {
     document.hasFocus = () => true;
@@ -208,9 +200,46 @@ test('en fenêtre étroite, l’avis tient en trois lignes et le rappel passe de
   // L'avis parti, le rappel remonte à sa place.
   await expect(notice).toBeHidden({ timeout: 20_000 });
   expect(await spoken(guest)).toEqual(['']);
-  await expect
-    .poll(async () => (await guest.game().locator('.lpl-ui > .decision-rappel').boundingBox())?.y)
-    .toBeLessThan(20);
+  await measure(false);
+  expect(all).toEqual([]);
   expect(duo.errors).toEqual([]);
   await duo.close();
+});
+
+test('quilles: l’avis laisse voir le niveau à bulle du lanceur', async ({ browser }) => {
+  test.setTimeout(300_000);
+  const journal = new Journal('avis-quilles-releves.txt');
+  const duo = await startDuo(browser, 'avis-quilles', { save: 'aubrune-recette' });
+  const { host, guest } = duo;
+  try {
+    const [h, g] = await seats(duo);
+    await settle(duo, 'aubrune');
+    const barrel = { id: 'tonneau-cafe', x: 256.5, y: 111.5 };
+    await placeAt(duo, journal, h.index, { x: 258, y: 111.5 }, 'au tonneau', Math.PI);
+    await placeAt(duo, journal, g.index, { x: 258, y: 112.6 }, 'au tonneau', Math.PI);
+    for (const seat of [h, g])
+      expect(await aimAt(duo, seat, barrel, barrel.id, journal), 'tonneau visé').toBe(true);
+    await host.press('Space');
+    await expect(guest.game().locator('.lpl-quilles-invitation')).toBeVisible({ timeout: 40_000 });
+    await guest.press('Space');
+    await expect(host.game().locator('.lpl-quilles-niveau')).toBeVisible({ timeout: 40_000 });
+    await host.game().evaluate((said) => {
+      const node = document.querySelector('.lpl-ui .notice > :last-child');
+      if (node !== null) node.textContent = said;
+    }, LONGEST[1] ?? '');
+    const all: string[] = [];
+    for (const width of [960, 1280, 1536])
+      for (const zoom of [1, 1.15]) {
+        await host.page.setViewportSize({ width, height: Math.round((width * 9) / 16) });
+        await scaleTo(host, zoom);
+        await pin(host, { avis: true });
+        for (const pair of await crossings(host, h.index, ['avis', 'niveau', 'horloge']))
+          all.push(`${String(width)} x${String(zoom)}: ${pair}`);
+      }
+    expect(all).toEqual([]);
+    await host.shot('1-niveau-et-avis');
+    expect(duo.errors).toEqual([]);
+  } finally {
+    await duo.close();
+  }
 });

@@ -118,7 +118,8 @@ export interface StepLinesOptions {
 export function createStepLines(content: Content, options: StepLinesOptions): StepLines {
   const { now, notebookKey, lot = storyLot } = options;
   const waiting: StepDone[] = [];
-  let ready: { readonly event: StepDone; readonly at: number }[] = [];
+  /** `again`: une ligne groupée l'a déjà comptée sans la dire; elle se lit seule, sans se recompter. */
+  let ready: { readonly event: StepDone; readonly at: number; readonly again?: true }[] = [];
   let given = false;
   let last: { readonly world: ReadonlyWorld; readonly me: PlayerIndex } | null = null;
   let begun = false;
@@ -137,14 +138,16 @@ export function createStepLines(content: Content, options: StepLinesOptions): St
     let cited: readonly StepDone[] = [];
     /** La touche du carnet a mené à l'une des conversations de cette ligne. */
     const opened = (lines: Lot): boolean => (told ?? []).some((s) => !lines.stillAnnounced(s));
+    /** Coupée avant d'avoir été assez vue: ce qu'elle a dit n'est pas lu. */
+    let unread = false;
     /**
-     * Ce qui reste à dire. Une étape a servi si son récit est lu, ou si le texte l'a dite et que la
-     * touche du carnet a mené à sa suite.
+     * Ce qui reste à dire. Une étape a servi si son récit est lu, ou si le texte l'a dite et qu'il
+     * a été lu, ou que la touche du carnet a mené à sa suite.
      */
     const left = (lines: Lot): StepDone[] => {
       const quests = (told ?? []).filter((s) => !lines.stillAnnounced(s)).map((s) => s.quest);
       return (taken ?? []).filter(
-        (e) => !(cited.includes(e) && quests.includes(e.quest)) && !readSince(e),
+        (e) => !(cited.includes(e) && (!unread || quests.includes(e.quest))) && !readSince(e),
       );
     };
     const storiesOf = (event: StepDone): StepLine['stories'] =>
@@ -158,13 +161,18 @@ export function createStepLines(content: Content, options: StepLinesOptions): St
       if (taken === null) {
         ready = ready.filter((r) => !readSince(r.event));
         const { maxLines, staleMs } = UI_TUNING.stepLine;
-        const old = now() - (ready[0]?.at ?? now()) > staleMs;
+        const fresh = ready.filter((r) => r.again === undefined);
+        const old = now() - (fresh[0]?.at ?? now()) > staleMs;
         const textOf = (event: StepDone): string | undefined =>
           lines.stepLine(world, content, me, event, notebookKey())?.text;
-        const first = ready[0] === undefined ? undefined : textOf(ready[0].event);
+        const [head] = ready;
+        const first = head === undefined ? undefined : textOf(head.event);
         // Deux étapes d'une suite se diraient pareil: une ligne pour les deux, avec leur nombre.
         const goes = (r: (typeof ready)[number]): boolean =>
-          ready.length > maxLines || old || textOf(r.event) === first;
+          r === head ||
+          (head?.again === undefined &&
+            r.again === undefined &&
+            (fresh.length > maxLines || old || textOf(r.event) === first));
         taken = ready.filter(goes).map((r) => r.event);
         ready = ready.filter((r) => !goes(r));
         given = false;
@@ -182,7 +190,10 @@ export function createStepLines(content: Content, options: StepLinesOptions): St
     // servi: les étapes qu'elle n'a pas dites reprennent leur tour quand la touche sert.
     const back = (): boolean => {
       if (!opened(lines)) return false;
-      ready = [...left(lines).map((event) => ({ event, at: now() })), ...ready];
+      ready = [
+        ...left(lines).map((event) => ({ event, at: now(), again: true as const })),
+        ...ready,
+      ];
       return true;
     };
     const gone = (): void => {
@@ -194,8 +205,12 @@ export function createStepLines(content: Content, options: StepLinesOptions): St
         // Elle revient à l'écran: ce qui a servi s'en va, le reste se relit. Le carnet qu'elle
         // annonçait s'est ouvert: elle a fini, `gone` rend leur tour aux étapes qu'elle n'a pas dites.
         if (told === null) shown.push({ text: made.text, gone });
-        else if (opened(lines)) return '';
-        else taken = left(lines);
+        else {
+          unread = true;
+          if (opened(lines)) return '';
+          taken = left(lines);
+          unread = false;
+        }
         const line = write();
         const stories = [...(line?.stories ?? [])];
         for (const event of taken ?? []) if (storiesOf(event).length > 0) missed.add(event);

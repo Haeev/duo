@@ -110,6 +110,8 @@ export const SettingsSchema = v.strictObject({
      * garde): texte par défaut, remplacé par `pocketsFull` de sa fiche s'il en a un.
      */
     pocketsFull: v.pipe(v.string(), v.minLength(1), v.maxLength(150)),
+    /** Ce que dit un habitant au second, quand les deux joueurs font le même échange en même temps. */
+    alreadyDone: v.pipe(v.string(), v.minLength(1), v.maxLength(150)),
   }),
 });
 export type Settings = v.InferOutput<typeof SettingsSchema>;

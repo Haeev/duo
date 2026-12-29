@@ -17,7 +17,7 @@
  *
  * Lancé par Node tel quel (types effacés): ses imports relatifs portent l'extension `.ts`.
  */
-import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import {
   createServer as createHttpServer,
   type IncomingMessage,
@@ -176,6 +176,12 @@ function pageMessage(error: unknown): string {
   return first.replace(/^page\.evaluate: /, '').replace(/^(AtelierError|Error): /, '');
 }
 
+/** Des opérations en quelques mots: leur geste et leur meuble. */
+function namesOf(operations: readonly SourceOperation[]): string {
+  const names = operations.map((op) => `${op.op} ${op.op === 'poser' ? op.objet.id : op.id}`);
+  return `${names.slice(0, 8).join(', ')}${names.length > 8 ? '...' : ''}`;
+}
+
 export class Session {
   private vite: ViteDevServer | null = null;
   private browser: Browser | null = null;
@@ -191,6 +197,8 @@ export class Session {
   private refused: string | null = null;
   /** Le lieu ouvert vient d'une copie périmée: ce que la page en dit. */
   private avis: string | null = null;
+  /** Ce que la prochaine réponse doit dire: opérations reprises ou oubliées. */
+  private news: string[] = [];
   /** Copies entières des lieux à lots, telles que la page les a lues (`etatDuPaquet`). */
   private entiers = '';
   /** Fichiers que la session vient d'écrire (et quand): leur changement ne périme pas la page. */
@@ -198,6 +206,12 @@ export class Session {
   private controle: ControleCoherence | null = null;
   /** Une commande à la fois: la page n'a qu'un état (pilote et page à la main passent par là). */
   private queue: Promise<unknown> = Promise.resolve();
+  /** Où garder les opérations en attente d'une session à la suivante, `null`: nulle part. */
+  private readonly memory: string | null;
+  constructor(memory: string | null = null) {
+    this.memory = memory;
+  }
+
   calls = 0;
   reloads = 0;
   /** Adresse de la page pour un humain (panneau et souris), servie par le même Vite. */
@@ -252,6 +266,7 @@ export class Session {
         this.stale = true;
     });
     this.controle = await chargerControle(PACKAGE);
+    this.recall();
     const custom = process.env.DUO_CHROMIUM;
     this.browser = await chromium.launch(
       custom !== undefined || existsSync(SERVER.preinstalled)
@@ -259,6 +274,33 @@ export class Session {
         : {},
     );
     await this.load();
+  }
+
+  /** Les opérations qu'une session d'avant avait en attente: reprises, et dites. */
+  private recall(): void {
+    if (this.memory === null || !existsSync(this.memory)) return;
+    try {
+      const kept: unknown = JSON.parse(readFileSync(this.memory, 'utf8'));
+      if (!Array.isArray(kept) || kept.length === 0) return;
+      this.operations = kept as SourceOperation[];
+    } catch {
+      this.news.push(`opérations en attente illisibles (${this.memory}): oubliées`);
+      return;
+    }
+    this.news.push(
+      `${String(this.operations.length)} opération(s) en attente reprise(s) de la session d'avant: ${namesOf(this.operations)}; « pnpm atelier abandonner » pour les oublier`,
+    );
+  }
+
+  /** Retient les opérations en attente, ici et pour la session suivante. */
+  private keep(operations: readonly SourceOperation[]): void {
+    this.operations = operations;
+    if (this.memory === null) return;
+    if (operations.length === 0) rmSync(this.memory, { force: true });
+    else {
+      mkdirSync(path.dirname(this.memory), { recursive: true });
+      writeFileSync(this.memory, JSON.stringify(operations));
+    }
   }
 
   /** Ouvre (ou rouvre) la page et lui rend sa mémoire: opérations, espace ouvert, témoins. */
@@ -293,14 +335,18 @@ export class Session {
     this.refused = null;
     if (kept.operations.length > 0) {
       // Des opérations qui ne tiennent plus sur les données relues (enregistrées par la page à la
-      // main, retouchées sur le disque) sont oubliées plutôt que de bloquer la session.
-      const replayed = await page
+      // main, retouchées sur le disque) sont oubliées plutôt que de bloquer la session, et on le dit.
+      const failure = await page
         .evaluate((list) => window.atelierPilote?.rejouer(list), kept.operations)
         .then(
-          () => true,
-          () => false,
+          () => null,
+          (error: unknown) => pageMessage(error),
         );
-      this.operations = replayed ? kept.operations : [];
+      if (failure !== null)
+        this.news.push(
+          `${String(kept.operations.length)} opération(s) en attente oubliée(s), elles ne tiennent plus sur les données relues: ${namesOf(kept.operations)} (${failure}); à refaire`,
+        );
+      this.keep(failure === null ? kept.operations : []);
     }
     this.refused = await rouvrir(
       {
@@ -347,7 +393,7 @@ export class Session {
     });
     if (result.enregistre) {
       this.forget([...result.source, ...result.fabriques, ...result.logements]);
-      if (list === undefined) this.operations = [];
+      if (list === undefined) this.keep([]);
       await this.load();
       this.reloads += 1;
     }
@@ -369,7 +415,11 @@ export class Session {
     const old = result.controle
       .filter((d) => d.ancien === true)
       .map((d) => ({ ...d, message: `déjà là avant: ${d.message}` }));
-    return [...refused, ...fresh, ...old];
+    const replaced = (result.avis ?? []).map((message): CoherenceNote => ({
+      niveau: 'alerte',
+      message,
+    }));
+    return [...refused, ...replaced, ...fresh, ...old];
   }
 
   private async saveFromPage(request: IncomingMessage, response: ServerResponse): Promise<void> {
@@ -446,7 +496,7 @@ export class Session {
       call.methode === 'reinitialiser' ||
       call.methode === 'annuler'
     )
-      this.operations = await page.evaluate(() => [...(window.atelier?.operations() ?? [])]);
+      this.keep(await page.evaluate(() => [...(window.atelier?.operations() ?? [])]));
     const state: StateReport | undefined = await page.evaluate(() => window.atelier?.etat());
     const space =
       state === undefined || state.lieu === null
@@ -503,11 +553,13 @@ export class Session {
       }
       results.push(result);
     }
+    const news = this.news;
+    this.news = [];
     return {
       resultat: results.at(-1) ?? null,
       resultats: results,
       image,
-      avis: this.avis,
+      avis: [...news, ...(this.avis === null ? [] : [this.avis])].join('; ') || null,
       rechargee: reloaded,
     };
   }
@@ -523,7 +575,7 @@ async function main(): Promise<void> {
   const stamp = option('empreinte');
   const sessionFile = path.join(stateDir, 'session.json');
   mkdirSync(stateDir, { recursive: true });
-  const session = new Session();
+  const session = new Session(path.join(stateDir, 'en-attente.json'));
   const started = new Date().toISOString();
   let idle: NodeJS.Timeout | null = null;
   let closing = false;

@@ -7,6 +7,8 @@ import type { Sim } from '../src/simulation/noyau/pas';
 import { stepActor } from '../src/simulation/quetes/moteur';
 import { deliveredBy, deliveryKey } from '../src/simulation/quetes/faits';
 import { countAccepted, removeAccepted } from '../src/simulation/regles/belle-qualite';
+import { evaluateAll } from '../src/simulation/regles/conditions';
+import { talkView } from '../src/simulation/dialogues/conversation';
 import { forget, remember } from '../src/simulation/regles/memoire';
 import { giveItem } from '../src/simulation/sac/actions';
 import { act, contentWith, contextOf, wait } from './aides-l3';
@@ -218,6 +220,36 @@ describe('l’auteur d’une étape', () => {
     expect(passed(sim, ACT_2)).toContain('hache-forgee');
     act(sim, 1, { type: 'talk_next' });
     expect(sim.world.players[1].talk?.node).toBe(node);
+  });
+
+  it('Mado ne réclame rien pour qui a déjà sa hache forgée (BQ04)', () => {
+    for (const [forged, node, said] of [
+      [0, 'a2', /apporte une hache, trois pierres et deux bûches/],
+      [1, 'les-deux', /^Deux haches forgées/],
+    ] as const) {
+      const sim = atForge();
+      if (forged > 0) giveItem(contextOf(sim), 1, 'hache-forgee', 1);
+      while (removeAccepted(sim.content, sim.world.players[0], 'hache', 1));
+      giveItem(contextOf(sim), 0, 'hache', 1);
+      open(sim, 0, 'mado');
+      giveItem(contextOf(sim), 0, 'pierre', 3);
+      giveItem(contextOf(sim), 0, 'buche', 2);
+      wait(sim, 0.5);
+      act(sim, 0, { type: 'talk_next' });
+      expect(sim.world.players[0].talk?.node).toBe(node);
+      expect(talkView(sim.content, sim.world, 0)?.text).toMatch(said);
+    }
+  });
+
+  it('Mado ne parle d’arrosoir qu’à qui a sa hache forgée (BP02)', () => {
+    const sim = atForge();
+    remember(contextOf(sim), 'aubrune.acte2.hache-forgee', 'fait', 'duo');
+    giveItem(contextOf(sim), 0, 'hache-forgee', 1);
+    const plan = content.places.aubrune?.dialogues.find((d) => d.id === 'mado-plan-arrosoir');
+    const opens = ([0, 1] as const).map((actor) =>
+      evaluateAll({ world: sim.world, content, actor }, plan?.when ?? []),
+    );
+    expect(opens).toEqual([true, false]);
   });
 
   it('un don après un geste commun: chacun son jour, et toujours à qui a la place (BW02)', () => {

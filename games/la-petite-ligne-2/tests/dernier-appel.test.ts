@@ -53,18 +53,16 @@ describe('le dernier appel, à chacun selon sa place (BE02, BF03)', () => {
     for (const me of PLAYERS) expect(note(sim, me)).toMatch(/finissez maintenant/);
   });
 
-  it.each([0, 1] as const)(
-    'le joueur %d seul sur place: finis pour lui, reviens pour l’autre',
-    (p) => {
-      const sim = vigil();
-      moveTo(sim, p, p === 0 ? 'pn-s' : 'quai');
-      moveTo(sim, p === 0 ? 1 : 0, 'portail');
-      sim.world.minutes = late;
-      expect(note(sim, p)).toMatch(/finis maintenant/);
-      expect(note(sim, p === 0 ? 1 : 0)).toMatch(/reviens/);
-      expect(note(sim, p === 0 ? 1 : 0)).not.toMatch(/fini|revenez/);
-    },
-  );
+  it.each([0, 1] as const)('le joueur %d seul sur place: appelle l’autre, qui lit reviens', (p) => {
+    const sim = vigil();
+    moveTo(sim, p, p === 0 ? 'pn-s' : 'quai');
+    moveTo(sim, p === 0 ? 1 : 0, 'portail');
+    sim.world.minutes = late;
+    // Le final se fait à deux: seul, il ne peut pas finir (AN01).
+    expect(note(sim, p)).toMatch(/appelle .*attend/);
+    expect(note(sim, p === 0 ? 1 : 0)).toMatch(/reviens/);
+    expect(note(sim, p === 0 ? 1 : 0)).not.toMatch(/fini|revenez/);
+  });
 });
 
 describe('une scène rangée dont l’heure passe (BF04)', () => {
@@ -115,7 +113,11 @@ describe('une scène rangée dont l’heure passe (BF04)', () => {
     sim.world.minutes = 350;
     expect(read(100)).toBeNull();
     sim.world.minutes = 356;
-    expect(read(200)).toMatch(/L'autorail crème.*heure est passée.*[Rr]evenez/);
+    expect(read(200)).toMatch(
+      me === 0
+        ? /L'autorail crème.*heure est passée.*manivelle/
+        : /L'autorail crème.*heure est passée.*lanterne/,
+    );
     expect(read(60_000), 'lu une fois, il s’efface').toBeNull();
     // Il reste du temps pour revenir.
     wait(sim, 5);
