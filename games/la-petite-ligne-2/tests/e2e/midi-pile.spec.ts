@@ -450,7 +450,8 @@ test('le déroulé complet d’un service aux touches: tabliers, postes échang�
     expect(until(second.acts), 'l’invité envoie une assiette').toContain('put-plate');
     expect(since(first.acts), 'l’hôte envoie une assiette').toContain('put-plate');
     // Un appui agit toujours sur ce que montrait la bulle, à l'arrêt comme en marche, chez l'un comme
-    // chez l'autre. Seule excuse: la cible n'était plus à faire (le client est parti).
+    // chez l'autre. Seule excuse: la cible n'était plus à faire (le client est parti, ou le meuble
+    // proposait déjà autre chose: le jeu refuse exprès et la bulle clignote).
     for (const { lost } of done) expect(lost.filter((l) => l.why !== 'gone')).toEqual([]);
     await shot(host, 'etoiles-service-entier');
     expect(duo.errors).toEqual([]);
