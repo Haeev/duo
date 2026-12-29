@@ -9,10 +9,6 @@
     { "type": "season_is", "seasons": ["summer"] },
     { "type": "remembered", "key": "aubrune.verrou.v8", "equals": true },
     {
-      "type": "not",
-      "condition": { "type": "event_is", "events": ["nuit-des-lumignons"], "when": "today" }
-    },
-    {
       "type": "any",
       "conditions": [
         { "type": "not", "condition": { "type": "harvested", "objects": ["jardin-planche-1"] } },

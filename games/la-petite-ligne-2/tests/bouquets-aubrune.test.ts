@@ -19,9 +19,9 @@ const aubrune = content.places.aubrune;
 const PLANCHE = 'jardin-planche-1';
 
 describe.each([
-  ['violette', 'marthe-violettes', 'spring', 'fete-des-barrieres-fleuries'],
-  ['capucine', 'lucie-capucines', 'summer', 'nuit-des-lumignons'],
-] as const)('%s', (fleur, demande, saison, fete) => {
+  ['violette', 'marthe-violettes', 'spring'],
+  ['capucine', 'lucie-capucines', 'summer'],
+] as const)('%s', (fleur, demande, saison) => {
   it('aucun marchand, d’Aubrune ni d’Hautefonte, n’en donne un prix', async () => {
     const tout = await openHautefonte();
     const marchands = Object.values(tout.places).flatMap((lieu) => Object.values(lieu.shops));
@@ -37,7 +37,6 @@ describe.each([
     expect(fiche.when).toEqual([
       { type: 'season_is', seasons: [saison] },
       { type: 'remembered', key: 'aubrune.verrou.v8', equals: true },
-      { type: 'not', condition: { type: 'event_is', events: [fete], when: 'today' } },
       {
         type: 'any',
         conditions: [
