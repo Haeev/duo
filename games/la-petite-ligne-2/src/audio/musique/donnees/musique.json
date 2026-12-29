@@ -7,11 +7,13 @@
     "fadeSeconds": 4,
     "listenFadeSeconds": 0.8,
     "arrivalHoldSeconds": 5,
+    "zoneHoldSeconds": 3,
     "jingleCooldownSeconds": 2,
     "otherPlayerDb": -3,
     "residentTracks": 1,
     "tickSeconds": 0.5
   },
+  "zones": { "aubrune": { "r": "riviere" } },
   "bands": {
     "cinq-douze": [4.75, 5.5],
     "aube": [5, 8],
@@ -392,6 +394,6 @@
     "essai-gare": "arrivee-aubrune",
     "essai-halte": "arrivee-aubrune"
   },
-  "defaults": { "music": 0.8, "levelDb": -6 },
+  "defaults": { "music": 0.8, "levelDb": -4.06 },
   "storageKey": "la-petite-ligne-2.musique"
 }

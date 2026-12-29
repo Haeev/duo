@@ -13,6 +13,7 @@ Un son du monde naît d'un événement de l'hôte ou de l'état, jamais d'une en
 | `donnees/reglages.json`                                                                             | écoute placée (distances, panoramique, autre joueur), pas (foulée, surfaces), plafond de voix, volumes par défaut                                      |
 | `schemas.ts`, `table.ts`                                                                            | schémas Valibot et contrôle croisé (un son nommé qui n'existe pas, un timbre trop loin de sa note, un fichier absent: l'erreur nomme fichier et champ) |
 | `regles.ts`, `babil.ts`, `pas.ts`, `tenus.ts`, `ambiance.ts`, `espace.ts`, `reglages.ts`, `pool.ts` | logique pure, testée dans Node                                                                                                                         |
+| `general.ts`                                                                                        | volume général du carnet, commun aux effets et à la musique                                                                                            |
 | `moteur.ts`, `index.ts`, `fichiers.ts`                                                              | Web Audio: graphe, lecture, boucles; `createGameAudio`                                                                                                 |
 
 Fichiers sonores: `assets/commun/son/{effets,babil,ambiances}/`. Sources et script de génération: `assets-src/son/` (`generer.py`, deuxième lot dans `sons_aubrune.py` rendu et mesuré par `mesurer_lot.py`, troisième lot (draisine, applaudissements, épuisette) dans `sons_lot3.py` (`mesurer_lot.py --lot 3`, `planche_lot.py --lot 3`), `controler.py`, mesures dans `mesures.csv`).
@@ -27,11 +28,11 @@ La **musique** (airs par heure, météo et lieu, silences, jingles) a son propre
 - **Babil**: `engine.onBabble` à brancher sur `onBabble` de l'interface; la voix vient du champ `voice` de la fiche de l'habitant, qui nomme une entrée de `voix.json`.
 - **Ambiances**: jour et nuit fondus selon `world.minutes`, couche de trajet pendant la phase `travel`.
 - **Interface sans événement** (ouvrir le carnet, choisir, fermer un rangement, poser): `engine.cue('carnet-ouvre')`, sons de `cues`.
-- **Réglages du joueur**: `engine.setSettings({ master, effects, interface, babble, ambience, muted })`, enregistrés dans `localStorage`. Le volume de la plateforme s'applique par-dessus (bus du SDK: effets, interface).
+- **Réglages du joueur**: `engine.setSettings({ master, effects, interface, babble, ambience, muted })`, enregistrés dans `localStorage`. `master` (curseur « Volume » du carnet) et `muted` valent aussi pour la musique, qui les suit seule (`general.ts`, un volume par sortie audio). Le volume de la plateforme s'applique par-dessus (bus du SDK: effets, interface).
 
 ## Recette: ajouter un son
 
-1. Génère ou dépose `assets/commun/son/effets/<nom>.ogg` (OGG, mono, 48 kHz; effets calés à -16 LUFS momentanés, boucles à -16 LUFS intégrés, crête sous -1 dBFS). Pour en fabriquer un: ajoute une fonction dans `assets-src/son/generer.py`, puis `duo-python assets-src/son/generer.py --seulement <nom>` et `duo-python assets-src/son/controler.py`.
+1. Génère ou dépose `assets/commun/son/effets/<nom>.ogg` (OGG, mono, 48 kHz; effets calés à -16 LUFS momentanés, boucles à -16 LUFS intégrés, crête sous -1 dBFS). Pour en fabriquer un: ajoute une fonction dans `assets-src/son/generer.py`, puis `duo-python assets-src/son/generer.py --seulement <nom>` et `duo-python assets-src/son/controler.py`. Pas d'un sol nouveau (`pas-<sol>-1` à `3`): inscris sa fonction dans `PAS`, ses variantes sortent au même niveau, et `volumeDb` amène le sol à moins de 3 LU des autres.
 2. Ajoute une entrée à `donnees/sons.json` (copie d'une voisine).
 3. S'il répond à un événement de la simulation, ajoute une ligne à `rules` de `donnees/evenements.json` (cas précis avant cas général); s'il répond à l'interface, une ligne à `cues`.
 4. Son tenu (une sonnerie qui dure tant qu'un état dure): `loop` (`from`, `to` en secondes, sur deux attaques du fichier) dans `sons.json`, une règle qui le joue et une règle `"stop": true` qui le fait taire (fondu `heldFadeSeconds` de `reglages.json`); exemple: `crossing_bell` et `passage-a-niveau`.
