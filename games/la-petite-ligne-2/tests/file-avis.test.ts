@@ -864,8 +864,7 @@ describe('file des avis', () => {
           if (/^\d+ étapes(, dont)?\u00a0:/.test(text))
             for (const c of cited) expect(c.fact, text).not.toContain(':');
           // Un seul fait pour plusieurs étapes: la ligne dit que c'est l'une d'elles (CZ03).
-          if (cited.length === 1)
-            expect(text).toMatch(/^\d+ étapes.*, dont( celle-ci\.|\u00a0:) |^1 étape sur \d+\. /);
+          if (cited.length === 1) expect(text).toMatch(/^\d+ étapes.*, dont( celle-ci\.|\u00a0:) /);
         }
       }
     // Au milieu de neuf autres: le fait se lit encore, même le plus long.
@@ -1045,7 +1044,6 @@ describe('file des avis', () => {
       [long, '2 étapes, dont :'],
       // Un deux-points par phrase: celui du fait suffit.
       ['Un fait de cinquante signes : ni plus ni moins, là.', '2 étapes, dont celle-ci.'],
-      [long.replace(' pour', ' : pour').replace(', ici', ''), '1 étape sur 2.'],
     ];
     for (const [fact, head] of forms)
       expect(read(other, step(fact, 'Une suite', true, 'Alix'))).toBe(`${head} ${fact} ${read1}`);
@@ -1254,6 +1252,104 @@ describe('file des avis', () => {
     expect(clock).not.toBeNull();
     expect(clock?.getAttribute('role')).toBeNull();
     expect(clock?.getAttribute('aria-live')).toBeNull();
+  });
+
+  it('la voix part avec l’image: rien tant que l’avis ne se voit pas (DC02)', () => {
+    const cases: [string, (h: ReturnType<typeof hudOf>, on: boolean) => void][] = [
+      ['fenêtre en arrière-plan', (_, on) => void Object.assign(document, { focused: !on })],
+      [
+        'écran devant',
+        (h, on) => {
+          const cover = document.createElement('div') as unknown as FakeElement;
+          if (on) h.root.append(cover);
+          Object.assign(document, { front: on ? cover : null });
+        },
+      ],
+      [
+        'menu Échap',
+        (h, on) => {
+          let layer = h.root.querySelector('.lpl-gmenu-layer');
+          if (layer === null) {
+            layer = document.createElement('div') as unknown as FakeElement;
+            layer.className = 'lpl-gmenu-layer';
+            h.root.append(layer);
+          }
+          layer.hidden = !on;
+        },
+      ],
+    ];
+    for (const [name, hide] of cases) {
+      const h = hudOf();
+      h.run(500);
+      const said = (): string => h.root.querySelector('.avis-dit')?.textContent ?? '?';
+      hide(h, true);
+      h.hud.queueNotice('plume', 'Une');
+      h.run(1500);
+      expect(h.raw(), name).toBe('Une');
+      expect(said(), name).toBe('');
+      hide(h, false);
+      h.run(500);
+      expect(said(), name).toBe('Une');
+      // Caché après avoir été dit: il ne se redit pas.
+      hide(h, true);
+      h.run(500);
+      expect(said(), name).toBe('Une');
+      hide(h, false);
+    }
+  });
+
+  it('le même avis redit avant d’avoir disparu s’entend de nouveau (DC05)', () => {
+    const h = hudOf();
+    const heard: string[] = [];
+    const listen = (ms: number): void => {
+      for (let t = 0; t < ms; t += FRAME) {
+        h.run(FRAME);
+        const text = h.root.querySelector('.avis-dit')?.textContent ?? '?';
+        if (text !== heard.at(-1)) heard.push(text);
+      }
+    };
+    h.hud.notice(h.now(), 'sac', 'Poches pleines');
+    listen(1000);
+    h.hud.notice(h.now(), 'sac', 'Poches pleines');
+    listen(1000);
+    expect(heard).toEqual(['Poches pleines', '', 'Poches pleines']);
+    // À l'œil, rien n'a clignoté.
+    expect(h.raw()).toBe('Poches pleines');
+  });
+
+  it('une décision à deux ne se dit pas deux fois: le rappel la dit, l’avis se tait (DC04)', () => {
+    const h = hudOf();
+    const banner = document.createElement('div') as unknown as FakeElement;
+    banner.className = 'decision-rappel';
+    banner.hidden = true;
+    const title = document.createElement('b') as unknown as FakeElement;
+    title.className = 'decision-rappel__titre';
+    title.textContent = 'Décision à deux : La Baronne';
+    banner.append(title);
+    h.root.append(banner);
+    const said = (): string => h.root.querySelector('.avis-dit')?.textContent ?? '?';
+    h.hud.notice(
+      h.now(),
+      'info',
+      'Alix a dit son choix : à toi de dire le tien',
+      'decision:baronne',
+    );
+    h.run(100);
+    // Le rappel arrive un instant après l'événement: l'avis lui laisse le temps.
+    expect(said()).toBe('');
+    banner.hidden = false;
+    h.run(2000);
+    expect(h.raw()).toContain('à toi de dire le tien');
+    expect(said()).toBe('');
+    // Une autre décision, que ce rappel ne dit pas.
+    h.hud.notice(h.now(), 'info', 'Autre suite', 'decision:pour-qui');
+    h.run(2000);
+    expect(said()).toBe('Autre suite');
+    // Décidée: le rappel s'en va, l'avis seul le dit.
+    banner.hidden = true;
+    h.hud.notice(h.now(), 'info', 'C’est décidé', 'decision:baronne');
+    h.run(1000);
+    expect(said()).toBe('C’est décidé');
   });
 
   it('un désaccord dépassé ne se lit pas: la décision prend sa place (CP01)', () => {

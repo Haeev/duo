@@ -24,10 +24,14 @@ import {
 } from './modeles';
 import { itemThumb } from './pictos';
 import { readingExtraMs, refusalTime, UI_TUNING } from './reglages';
-import { sceneTitleUp } from './haut-de-lecran';
+import { bannerSays, gameMenuUp, sceneTitleUp } from './haut-de-lecran';
+import { decisionTitle } from './rappel-decision';
 import { noticeTime } from './temps-avis';
 import { createSpokenZone } from './zone-dite';
 import { fill, TEXTS } from './textes';
+
+/** Sujet d'un avis de décision à deux (`queueNotice`, `index.ts`), suivi de son identifiant. */
+const DECISION_KEY = 'decision:';
 
 const NEED_ICONS = { hunger: 'bol', sleep: 'lune', hygiene: 'goutte' } as const;
 /** Picto du temps qu'il fait, à côté du jour (par beau temps: soleil le jour, lune la nuit). */
@@ -237,6 +241,8 @@ export function createHud(
   let seen = true;
   let seenAt = -1;
   let noticeDrawn = '';
+  /** L'avis à dire: son texte, depuis quand, et la dernière fois qu'on a regardé s'il se voit. */
+  let voice = { text: '', since: 0, at: -Infinity };
   let lastNow: number | null = null;
 
   function drawNotice(iconId: string, text: string): void {
@@ -306,6 +312,27 @@ export function createHud(
     if (run === null) return false;
     const beat = content.places[run.place]?.scenes[run.id]?.beats[run.beat];
     return run.fade === 'black' || beat?.do !== 'await';
+  }
+
+  /**
+   * La voix part avec l'image: l'avis se dit quand il se voit (fenêtre devant, rien par-dessus, menu
+   * d'Échap fermé), une fois. Un avis de décision laisse la parole au rappel qui dit la même chose.
+   */
+  function speak(now: number): void {
+    const text = noticeWas ? noticeText.textContent : '';
+    if (text !== voice.text) {
+      voice = { text, since: now, at: -Infinity };
+      noticeSaid.say('');
+    }
+    if (text === '' || now < voice.since || now < voice.at + UI_TUNING.noticeSeenMs) return;
+    voice.at = now;
+    const key = now < noticeUntil ? plainKey : (turn?.key ?? null);
+    if (key?.startsWith(DECISION_KEY) === true) {
+      // Le rappel se relit quelques fois par seconde: le temps qu'il paraisse, ou s'en aille.
+      if (now - voice.since <= UI_TUNING.reminderReadMs) return;
+      if (bannerSays(root, decisionTitle(content, key.slice(DECISION_KEY.length)))) return;
+    }
+    if (isSeen(notice, root) && !gameMenuUp(root)) noticeSaid.say(text);
   }
 
   /** Le tour de la file à cette image; vrai si l'avis qui a la place est à l'écran. */
@@ -521,7 +548,7 @@ export function createHud(
       noticeTime.ms += elapsed;
       noticeTime.current = turn?.text ?? null;
       show(notice, noticeWas);
-      noticeSaid.say(noticeWas ? noticeText.textContent : '');
+      speak(now);
       // Pendant la coupure entre deux avis, l'annonce posée dessous ne remonte pas.
       const bottom = noticeWas
         ? notice.offsetTop + notice.offsetHeight
@@ -596,6 +623,11 @@ export function createHud(
         if (at >= 0) queued.splice(at, 1);
       }
       plainKey = key ?? null;
+      // Le même, encore affiché: la zone se vide un instant, et il se redit.
+      if (noticeWas && noticeText.textContent === text) {
+        voice = { text, since: now + UI_TUNING.noticeGapMs, at: -Infinity };
+        noticeSaid.say('');
+      }
       drawNotice(iconId, text);
       noticeUntil = now + UI_TUNING.noticeMs;
     },
