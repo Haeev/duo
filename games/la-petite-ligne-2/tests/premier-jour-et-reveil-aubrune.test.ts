@@ -9,7 +9,7 @@ import { RULES } from '../src/simulation/regles/reglages';
 import { step as advance, type Sim } from '../src/simulation/noyau/pas';
 import { aimOf } from '../src/simulation/briques/visee';
 import { STORY } from '../src/simulation/quetes/reglages';
-import { alarmIsSet } from '../src/simulation/scenes/reveil';
+import { alarmAnswer, alarmIsSet } from '../src/simulation/scenes/reveil';
 import { isLying, lieDown, standBy } from './aides-prologue';
 import { standUp } from '../src/simulation/briques/postures';
 import { act, contextOf, wait } from './aides-l3';
@@ -223,6 +223,7 @@ describe('le réveil de 5 h', () => {
       );
       expect(isLying(sim, first)).toBe(true);
       // Mis: Espace n'y touche plus, Entrée le coupe, et la question se repose.
+      expect(aimOf(sim, first)?.second).toBeUndefined();
       expect(aimOf(sim, first)).toMatchObject({ verb: 'Couper le réveil', byConfirm: true });
       expect(promptModel(content, sim.world, first, aimOf(sim, first), keys)).toMatchObject({
         key: 'Entrée',
@@ -231,6 +232,10 @@ describe('le réveil de 5 h', () => {
       expect(alarmIsSet(sim)).toBe(true);
       act(sim, first, { type: 'alarm_cut' });
       expect(alarmIsSet(sim)).toBe(false);
+      // Entrée en double: le second appui ne répond pas à la question qui se repose (BF03).
+      act(sim, first, { type: 'alarm_decline' });
+      expect(alarmAnswer({ content, world: sim.world })).toBeNull();
+      wait(sim, STORY.alarmGuardSeconds);
       expect(aimOf(sim, first)?.second).toBe('Dormir sans réveil');
       act(sim, first, { type: 'act' });
       lieDown(sim, other, beds[other]);
@@ -319,6 +324,7 @@ describe('le réveil de 5 h', () => {
     for (const [a, b] of [
       ['act', 'act'],
       ['act', 'alarm_decline'],
+      ['alarm_decline', 'act'],
     ] as const) {
       const sim = evening('depart', 'aubrune.acte3.depart');
       const day = sim.world.common.day;
@@ -352,22 +358,84 @@ describe('le réveil de 5 h', () => {
     expect(aimOf(sim, 1)?.verb).toBe('Réveil pour le train');
   });
 
-  for (const sleepers of [[0, 1], [0], [1]] as const)
-    it(`sans réponse à 5 h, le réveil sonne d’office (BV05): au lit ${sleepers.map((p) => `J${String(p + 1)}`).join(' et ')}`, () => {
+  for (const sleeper of [0, 1] as const)
+    it(`sans réponse à 5 h, le réveil sonne d’office (BV05): J${String(sleeper + 1)} seul au lit`, () => {
       const sim = evening('depart', 'aubrune.acte3.depart');
-      for (const p of sleepers) rest(sim, p);
+      rest(sim, sleeper);
       const day = sim.world.common.day;
-      // Couchés depuis plus de `alarmLateSeconds` quand 5 h arrive.
+      // Au lit depuis plus de `alarmLateSeconds` quand 5 h arrive.
       sim.world.minutes = 296;
       const rung = wait(sim, 9).filter((e) => e.type === 'alarm_set');
-      expect(rung).toMatchObject(
-        sleepers.map((player) => ({ player, answer: 'rings', minutes: 300 })),
-      );
-      expect(rung).toHaveLength(sleepers.length);
-      for (const p of sleepers) expect(isLying(sim, p)).toBe(false);
+      expect(rung).toEqual([
+        expect.objectContaining({ player: sleeper, answer: 'rings', minutes: 300 }),
+      ]);
+      expect(isLying(sim, sleeper)).toBe(false);
       expect(sim.world.common.day).toBe(day);
       expect(sim.world.minutes).toBeLessThan(302);
     });
+
+  it('sans réponse à 5 h, les deux au lit: un seul avis, et une vraie nuit (BF02, BF04)', () => {
+    const sim = evening('depart', 'aubrune.acte3.depart');
+    toBed(sim);
+    const day = sim.world.common.day;
+    sim.world.minutes = 296;
+    const events = wait(sim, 9);
+    expect(events.filter((e) => e.type === 'alarm_set')).toEqual([
+      expect.objectContaining({ answer: 'both', minutes: 300 }),
+    ]);
+    // Le fondu et la sauvegarde d'une nuit dormie, et le sommeil du lit.
+    expect(events).toContainEqual({ type: 'day_started', day, slept: true });
+    for (const p of [0, 1] as const) {
+      expect(isLying(sim, p)).toBe(false);
+      expect(sim.world.players[p].needs.sleep).toBeGreaterThan(80);
+    }
+    expect(sim.world.common.day).toBe(day);
+    expect(sim.world.minutes).toBeLessThan(302);
+  });
+
+  it('qui a dit « sans réveil » se relève: son refus part avec lui, l’autre dort encore (BV01)', () => {
+    const sim = evening('depart', 'aubrune.acte3.depart');
+    rest(sim, 0);
+    rest(sim, 1);
+    sim.world.minutes = 14 * 60;
+    act(sim, 0, { type: 'alarm_decline' });
+    standUp(contextOf(sim), 0);
+    wait(sim, 0.1);
+    expect(isLying(sim, 1)).toBe(true);
+    expect(alarmAnswer({ content, world: sim.world })).toBeNull();
+  });
+
+  for (const refuser of [0, 1] as const)
+    it(`J${String(refuser + 1)} a refusé des heures plus tôt: la question se repose à qui se couche (BF01)`, () => {
+      const sim = evening('depart', 'aubrune.acte3.depart');
+      const other = refuser === 0 ? 1 : 0;
+      const day = sim.world.common.day;
+      rest(sim, refuser);
+      act(sim, refuser, { type: 'alarm_decline' });
+      wait(sim, 5);
+      standBy(sim, other, `lit-pension-${String(other + 1)}`);
+      wait(sim, 0.3);
+      expect(act(sim, other, { type: 'act' })).toContainEqual(
+        expect.objectContaining({ type: 'alarm_set', answer: 'waits' }),
+      );
+      wait(sim, 0.7);
+      expect(sim.world.common.day).toBe(day);
+      act(sim, other, { type: 'act' });
+      wait(sim, 0.1);
+      expect(Math.floor(sim.world.minutes)).toBe(300);
+      expect(sim.world.common.day).toBe(day);
+    });
+
+  it('veiller jusqu’à 5 h 04 reste une nuit blanche, même si le réveil sonne ensuite (BF05)', () => {
+    const sim = evening('depart', 'aubrune.acte3.depart');
+    sim.world.minutes = 304;
+    rest(sim, 0);
+    wait(sim, STORY.alarmLateSeconds + 1);
+    expect(isLying(sim, 0)).toBe(false);
+    sim.world.minutes = 359.9;
+    wait(sim, 1);
+    expect(recall(sim.world, playerFactKey(RULES.memories.sleeplessKey, 0))).not.toBeNull();
+  });
 
   it('« sans réveil » dit: rien ne sonne à 5 h, le train passe', () => {
     const sim = evening('depart', 'aubrune.acte3.depart');

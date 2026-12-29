@@ -92,3 +92,34 @@ test('R2 couchés ensemble sans réponse: la nuit attend, puis « dormir » mèn
   expect(duo.errors).toEqual([]);
   await duo.close();
 });
+
+test('R3 couchés ensemble, personne ne répond: à 5 h il sonne pour les deux', async ({
+  browser,
+}) => {
+  test.setTimeout(600_000);
+  const { duo, host, guest, day } = await bedtime(browser, 'r3-reveil');
+  for (const side of [guest, host]) {
+    await side.press('Space');
+    await expect
+      .poll(async () => await uiText(side, BUBBLE), { timeout: 30_000 })
+      .toContain('Réveil pour le train');
+  }
+  await duo.setMinutes(4 * 60 + 56);
+  await Promise.all(
+    [host, guest].map(async (side) => {
+      await expect
+        .poll(async () => await uiText(side, NOTICE), { timeout: 60_000, intervals: [100] })
+        .toMatch(/Le réveil sonne.*5\sh\s00.*Debout tous les deux/);
+      // Le temps de la photo, la fenêtre se dit en arrière-plan: l'avis attend (CM06).
+      await side.game().evaluate(() => {
+        document.hasFocus = () => false;
+      });
+      await shot(side, `1-sonne-${side === host ? 'hote' : 'invite'}`);
+    }),
+  );
+  const up = await duo.until(guest, 'debout à 5 h', (w) => w.minutes >= 5 * 60, 30_000);
+  expect(up.common.day).toBe(day);
+  expect(up.minutes).toBeLessThan(5 * 60 + 12);
+  expect(duo.errors).toEqual([]);
+  await duo.close();
+});
