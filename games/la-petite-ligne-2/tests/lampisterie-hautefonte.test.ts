@@ -133,7 +133,7 @@ describe('la rue de la Lampisterie', () => {
     );
     wait(sim, 2);
     expect(held(sim, ['pile-de-livres'])).toBe(before);
-    expect(sim.world.players[1].toolbar.some((x) => x !== null && /livres/.test(x.item))).toBe(
+    expect(sim.world.players[1].toolbar.some((x) => x?.item.includes('livres') === true)).toBe(
       true,
     );
   });

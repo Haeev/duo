@@ -17,7 +17,7 @@ describe('simulateur de circulation', () => {
       (o) => !plan.aLever.includes(o.id),
     );
     expect(genants.map((o) => `${o.id}, tour ${o.tour}: ${o.libre.toFixed(2)} m`)).toEqual([]);
-  }, 30_000);
+  });
 
   it('à la pointe, personne ne se bloque ni ne se touche, et la foule n’attend pas longtemps', async () => {
     const r = await simuler({ ...pointe, joueurs: 'aucun' });
@@ -33,17 +33,13 @@ describe('simulateur de circulation', () => {
     const boulevard = huit.vues[CADRES.findIndex((c) => c.nom === 'boulevard')];
     expect(boulevard?.voiture).toBeGreaterThan(0);
     expect(boulevard?.roule).toBeGreaterThan(boulevard?.voiture ?? Infinity);
-  }, 90_000);
+  });
 
-  // Les autres façons de gêner (`marchent`, `parlent`) et les journées: `pnpm circulation`.
-  it.each(['plantes', 'relais'] as const)(
-    'deux joueurs sur les files (%s): la route se libère toujours, sans toucher personne',
-    async (joueurs) => {
-      const r = await simuler({ ...pointe, duree: 25, joueurs });
-      expect([r.contacts, r.boucles]).toEqual([0, 0]);
-      expect(r.depasse.duree).toBeLessThan(120);
-      expect(r.minuteSonnettes).toBeLessThanOrEqual(3);
-    },
-    90_000,
-  );
+  // Les autres façons de gêner et les journées entières: `pnpm circulation`, `tests/longues/`.
+  it('deux joueurs plantés sur les files: la route se libère toujours, sans toucher personne', async () => {
+    const r = await simuler({ ...pointe, duree: 25, joueurs: 'plantes' });
+    expect([r.contacts, r.boucles]).toEqual([0, 0]);
+    expect(r.depasse.duree).toBeLessThan(120);
+    expect(r.minuteSonnettes).toBeLessThanOrEqual(3);
+  });
 });
