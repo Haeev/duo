@@ -28,7 +28,12 @@ async function tapInTheDark(side: Side, codes: readonly string[], next = false):
         world(): { players: { selected: number | null }[] } | null;
       }
       const probe = (window as unknown as { __lplSonde: Probe }).__lplSonde;
-      const out = { inTheDark: 0, tappedAt: 0, litAt: null as number | null, inHandAt: null as number | null };
+      const out = {
+        inTheDark: 0,
+        tappedAt: 0,
+        litAt: null as number | null,
+        inHandAt: null as number | null,
+      };
       let due = 0;
       const frame = (): Promise<number> => new Promise((done) => requestAnimationFrame(done));
       for (;;) {
@@ -100,11 +105,14 @@ test('au noir du départ, Espace ne vote pas pour passer le trajet', async ({ br
       .poll(async () => (await side.aim(index))?.verb ?? null, { timeout: 20_000 })
       .not.toBeNull();
   await host.untilLit();
-  const tapping = tapInTheDark(host, ['Space'], true);
+  await guest.untilLit();
+  const tapping = Promise.all(
+    [host, guest].map(async (side) => await tapInTheDark(side, ['Space'], true)),
+  );
   await host.press('Space');
   await guest.press('Space');
-  const tap = await tapping;
-  expect(tap.inTheDark, 'au moins un appui donné au noir').toBeGreaterThan(0);
+  for (const [i, tap] of (await tapping).entries())
+    expect(tap.inTheDark, `au moins un appui donné au noir (${String(i)})`).toBeGreaterThan(0);
   const riding = await duo.until(host, 'monde lu', () => true);
   expect(riding.common.phase).toBe('travel');
   expect(riding.common.travel?.skip ?? [false, false]).toEqual([false, false]);
