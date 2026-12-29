@@ -19,6 +19,7 @@ import { ramesNow } from '../monde/trains';
 import { playerFactKey, recall, remember } from '../regles/memoire';
 import { minutesUntil } from '../rue/lecture';
 import { earn, pay } from '../sac/argent';
+import { sceneHolds } from '../scenes/tenue';
 import { addItem, removeItem } from '../sac/inventaire';
 import { boardStop, fareOf, parseRameAim, rameAt, refuseRame } from './cible';
 import type { RameMoment } from './evenements';
@@ -337,6 +338,8 @@ function hurryRoom(sim: SimContext, player: PlayerIndex): number | null {
 function hurryClock(sim: SimContext): boolean {
   const state = sim.world.places[sim.world.common.place];
   if (rideOf(state, 0)?.hurry !== true && rideOf(state, 1)?.hurry !== true) return false;
+  // Une scène se joue: l'heure ne file pas par-dessus. Le souhait reste, il reprend après.
+  if (sceneHolds(sim)) return false;
   const rooms = PLAYERS.map((p) => hurryRoom(sim, p));
   const room = Math.min(...rooms.map((r) => r ?? 0));
   if (room > 0) {
