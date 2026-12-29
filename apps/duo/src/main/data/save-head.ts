@@ -90,6 +90,8 @@ const coreEntries = {
 
 /** Date d'une tête dont la sienne est fausse: `LocalSaves` la remplace par celle du fichier. */
 export const UNKNOWN_DATE = '1970-01-01T00:00:00.000Z';
+/** Date illisible dans une tête: celle du fichier la remplace. */
+export const BROKEN_DATE = '1970-01-01T00:00:00.001Z';
 
 const BACKUP_PLACES = HEAD_LIMITS.previous + HEAD_LIMITS.setAside + HEAD_LIMITS.refused;
 
@@ -141,7 +143,7 @@ const StoredBackupSchema = v.object({
 const StoredHeadSchema = v.object({
   ...coreEntries,
   revision: v.fallback(v.nullable(coreEntries.revision), null),
-  writtenAt: v.fallback(DateSchema, UNKNOWN_DATE),
+  writtenAt: v.fallback(DateSchema, BROKEN_DATE),
   previous: v.array(Sha),
   ancestors: v.optional(SaveHeadSchema.entries.ancestors),
   members: v.optional(Members),
@@ -283,7 +285,7 @@ export function backupOf(head: SaveHead, reason: SaveBackup['reason'], at: numbe
     dataSchema: head.dataSchema,
     gameVersion: head.gameVersion,
     size: head.size,
-    writtenAt: head.writtenAt,
+    writtenAt: head.writtenAt === UNKNOWN_DATE ? null : head.writtenAt,
     members: head.members,
   };
 }

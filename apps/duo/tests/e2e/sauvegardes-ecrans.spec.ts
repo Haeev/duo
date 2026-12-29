@@ -722,3 +722,88 @@ test('HM05, HM08: le bloc du choix se dit et se voit; l’invité ne lit pas « 
   await fits(guest);
   await guest.close();
 });
+
+test('HO02, HO06: trente sauvegardes sans nom: distinguées, repliées, et la liste garde sa place', async () => {
+  const page = await open('salon-sans-nom', { width: 1536, height: 864 });
+  await page.getByTestId('sauvegarde-copies').click();
+  const rows = page.getByTestId('copie-ligne');
+  await expect(rows).toHaveCount(7);
+  await expect(page.getByTestId('copies-liste')).toContainText('peut-être faussée');
+  await fits(page);
+  await shot(page, '53-sauvegardes-sans-nom');
+  await page.getByTestId('copies-sans-nom').click();
+  await expect(rows).toHaveCount(32);
+  const names = await rows.locator('.libelle').allTextContents();
+  expect(new Set(names).size).toBe(32);
+  // La date fausse n'est pas lue pour vraie, et une date inconnue ne se devine pas.
+  const wrong = rows.filter({ hasText: 'jour 12' }).getByTestId('copie-reprendre');
+  await expect(wrong).toHaveAccessibleName(/peut-être faussée/);
+  const last = rows.last().getByTestId('copie-reprendre');
+  await expect(last).toHaveAccessibleName(/date inconnue/);
+  await last.click();
+  await page.getByTestId('copie-retour').click();
+  await expect(rows.last().getByTestId('copie-reprendre')).toBeFocused();
+  await expect(rows.last()).toBeInViewport();
+  await page.close();
+});
+
+test('HO04, HO05, HO08, HL05: ce qui se lancera, l’invité prévenu, et ce que l’écran envoie', async () => {
+  const free = await open('salon-sauvegarde-doute', { width: 1280, height: 900 });
+  await expect(free.getByTestId('salon-partie')).toContainText('Aubrune, jour 39');
+  await free.getByTestId('sauvegarde-garder').click();
+  expect(await sentWith(free, 'salon:keep-save')).toEqual([{ id: 'b'.repeat(64) }]);
+  await free.close();
+  const guest = await open('salon-sauvegarde-horloge-invite', { width: 1280, height: 900 });
+  await expect(guest.getByTestId('salon-pret')).toBeDisabled();
+  await expect(guest.getByTestId('salon-aide')).toContainText('Sacha choisit d’abord');
+  await expect(guest.getByTestId('salon-partie')).toHaveCount(0);
+  await guest.close();
+  const copies = await open('salon-parties-anciennes');
+  await copies.getByTestId('sauvegarde-copies').click();
+  const held = copies.getByTestId('copie-ligne').filter({ hasText: 'occupée' });
+  await expect(held.getByTestId('copie-reprendre')).toBeDisabled();
+  await copies.close();
+});
+
+test('HN01: ordinateur non reconnu: le code se compare, « Plus tard » par défaut, au clavier', async () => {
+  const page = await open('rattachement', { width: 1536, height: 864 });
+  const window = page.getByRole('alertdialog');
+  await expect(window).toContainText('Duo ne le reconnaît pas');
+  await expect(window).toContainText('Compare avec l’écran de Sacha');
+  const code = page.getByTestId('rattachement-code');
+  await expect(code).toHaveText('482 913');
+  // Chiffre par chiffre, et non « quatre cent quatre-vingt-deux mille ».
+  await expect(code).toHaveAccessibleName('Code à comparer : 4, 8, 2, 9, 1, 3');
+  await expect(page.getByTestId('rattachement-plus-tard')).toBeFocused();
+  await fits(page);
+  await shot(page, '54-ordinateur-non-reconnu');
+  await enter(page);
+  expect(await intentions(page)).toEqual(['pairing:later']);
+  await expect(page.getByTestId('rattachement-rappel')).toContainText('attend d’être relié');
+  await fits(page);
+  await shot(page, '55-rappel-a-l-accueil');
+  await page.getByTestId('rattachement-rouvrir').click();
+  await expect(window).toBeVisible();
+  await page.waitForTimeout(350);
+  await page.keyboard.press('Escape');
+  await expect(window).toHaveCount(0);
+  await page.close();
+  const here = await open('rattachement-ici', { width: 1536, height: 864 });
+  await expect(here.getByRole('alertdialog')).toContainText('ne reconnaît pas celui-ci');
+  await fits(here);
+  await shot(here, '56-ordinateur-non-reconnu-chez-l-autre');
+  await here.getByTestId('rattachement-meme').click();
+  expect(await intentions(here)).toEqual(['pairing:accept']);
+  await expect(here.getByTestId('rattachement-accord')).toContainText('En attente de Sacha');
+  await expect(here.getByTestId('rattachement-meme')).toBeDisabled();
+  await here.close();
+  for (const [scenario, text] of [
+    ['rattachement-inconnu', 'Un ordinateur inconnu se présente sous le nom de Sacha'],
+    ['rattachement-muet', 'Mets Duo à jour sur l’ordinateur de Sacha'],
+  ] as const) {
+    const other = await open(scenario, { width: 1280, height: 720 });
+    await expect(other.getByRole('alertdialog')).toContainText(text);
+    await fits(other);
+    await other.close();
+  }
+});
