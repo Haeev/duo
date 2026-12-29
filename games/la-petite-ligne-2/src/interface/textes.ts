@@ -254,8 +254,8 @@ export const TEXTS = {
     /** Décision à deux (`decision_changed`): l'autre a choisi, deux avis, décision prise. */
     decision: {
       waiting: '{nom} a dit son choix : à toi de dire le tien',
-      split: 'Deux avis différents : parlez-en, puis redites-le',
-      agreed: 'C’est décidé, à deux',
+      split: '«\u00a0{decision}\u00a0»\u00a0: deux avis différents. Parlez-en, puis redites-le',
+      agreed: '«\u00a0{decision}\u00a0»\u00a0: c’est décidé, à deux',
     },
     /**
      * Rappel durable d'une décision à deux ouverte (bandeau du HUD et onglet Quêtes du carnet):

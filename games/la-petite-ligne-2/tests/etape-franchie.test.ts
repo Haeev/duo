@@ -10,7 +10,6 @@ import type { GameEvent } from '../src/simulation/noyau/evenements';
 import type { Sim } from '../src/simulation/noyau/pas';
 import { heardKey, startTalk } from '../src/simulation/dialogues/conversation';
 import { UI_TUNING } from '../src/interface/reglages';
-import { TEXTS } from '../src/interface/textes';
 import { deliveryKey } from '../src/simulation/quetes/faits';
 import { giveItem } from '../src/simulation/sac/actions';
 import { stepText } from '../src/simulation/quetes/lecture';
@@ -372,7 +371,12 @@ describe('ligne « Étape franchie »', () => {
     guest.emit([{ ...event, player: 1, state: 'agreed' }] as unknown as GameEvent[]);
     expect(guest.notice()).toBe('');
     sim.world.players[1].talk = null;
-    expect(guest.notice(1)).toContain('décidé, à deux');
+    expect(guest.notice(1)).toBe('« La fête des barrières fleuries » : c’est décidé, à deux');
+    // Un désaccord qui tient se lit, avec le nom de la décision (CP01).
+    guest.emit([
+      { ...event, decision: 'baronne', player: 0, state: 'split' },
+    ] as unknown as GameEvent[]);
+    expect(guest.notice(5)).toContain('« La Baronne » : deux avis différents');
   });
 
   it('un texte d’étape finie trop long perd le nom de la suite, jamais le fait (CQ08)', () => {
@@ -397,7 +401,7 @@ describe('ligne « Étape franchie »', () => {
     guest.notice();
     page.key('keydown', 'KeyC');
     const gift = { type: 'item_given', from: 0, to: 1, item: 'oeuf', count: 2 };
-    const choice = { type: 'decision_changed', decision: 'passage', player: 0, option: 'a' };
+    const choice = { type: 'decision_changed', decision: 'baronne', player: 0, option: 'a' };
     const room = { type: 'room_progress', housing: 'maison-du-garde', room: 'cuisine' };
     guest.emit([
       gift,
@@ -420,7 +424,7 @@ describe('ligne « Étape franchie »', () => {
     expect(seen).toHaveLength(3);
     // Les deux dons en une ligne, avec leur compte (CP06); le désaccord dépassé n'est pas dit (CP01).
     expect(seen[0]).toContain(`${content.items.oeuf?.name ?? '?'} × 4`);
-    expect(seen[2]).toBe(TEXTS.notices.decision.agreed);
+    expect(seen[2]).toBe('« La Baronne » : c’est décidé, à deux');
   });
 
   it('chez l’invité, l’événement précède la progression: la ligne attend l’état et dit tout', async () => {
