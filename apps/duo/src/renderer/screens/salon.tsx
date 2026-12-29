@@ -167,7 +167,12 @@ export function Salon({
     // Une fois par choix: après « Pas encore », le focus reste où le joueur l'a laissé.
     if (optional === null || shown.current === optional) return;
     shown.current = optional;
-    if (at === main.current || at === document.body) choice.current?.focus();
+    const block = choice.current;
+    if (block === null || (at !== main.current && at !== document.body)) return;
+    // Cadre visible quel que soit le geste d'avant; un clic du joueur dans le bloc n'en dessine pas.
+    block.dataset.amene = '';
+    block.addEventListener('blur', () => delete block.dataset.amene, { once: true });
+    block.focus();
   }, [optional]);
 
   const leave = (): void => {

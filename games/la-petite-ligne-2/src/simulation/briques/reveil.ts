@@ -9,7 +9,7 @@ import type { PlayerIndex } from '../../donnees/schemas/communs';
 import { SIM_HZ } from '../noyau/constantes';
 import { canSkipNight, EARLY_WAKE_KEY } from '../noyau/horloge';
 import { STORY } from '../quetes/reglages';
-import { playerFactKey, remember } from '../regles/memoire';
+import { playerFactKey, recall, remember } from '../regles/memoire';
 import {
   ALARM_ANSWERS,
   ALARM_KEY,
@@ -31,13 +31,18 @@ function inert(look: Look, player: PlayerIndex, target: BrickView<AlarmBrick>): 
   return offeredAlarm(look) === null;
 }
 
-/** Pas où chaque joueur s'est couché: l'appui qui couche, ou son double, ne répond pas à la question. */
+/** Pas où chaque joueur s'est couché, et où l'on vient de couper le réveil. */
 const lainAt = new WeakMap<object, [number, number]>();
+const cutAt = new WeakMap<object, number>();
 
 export function noteLying(sim: SimContext, player: PlayerIndex): void {
   const at = lainAt.get(sim.world) ?? [-Infinity, -Infinity];
   at[player] = sim.world.tick;
   lainAt.set(sim.world, at);
+  // Un refus dit plus tôt ne décide pas pour qui se couche à l'instant: la question se repose.
+  const other: PlayerIndex = player === 0 ? 1 : 0;
+  if (alarmAnswer(sim) === false && lying(sim, other) !== null)
+    remember(sim, ALARM_KEY, ALARM_ANSWERS.none, 'duo');
 }
 
 function justLain(
@@ -49,6 +54,12 @@ function justLain(
   return sim.world.tick - at < seconds * SIM_HZ;
 }
 
+/** L'appui qui couche ou qui coupe le réveil, ou son double, ne répond pas à la question. */
+function justAsked(sim: SimContext, player: PlayerIndex): boolean {
+  const cut = cutAt.get(sim.world) ?? -Infinity;
+  return justLain(sim, player) || sim.world.tick - cut < STORY.alarmGuardSeconds * SIM_HZ;
+}
+
 /** Retient la réponse et la dit aux deux; sans effet si la question n'est plus posée. */
 function answer(
   sim: SimContext,
@@ -58,8 +69,8 @@ function answer(
   said: 'set' | 'off' | 'sleep',
 ): void {
   const minutes = offeredAlarm(sim);
-  if (minutes === null || justLain(sim, player)) return;
-  remember(sim, ALARM_KEY, value, 'duo');
+  if (minutes === null || justAsked(sim, player)) return;
+  remember(sim, ALARM_KEY, value, player);
   sim.emit({ type: 'alarm_set', player, target: bed, answer: said, minutes });
 }
 
@@ -87,7 +98,9 @@ export function declineAlarm(sim: SimContext, player: PlayerIndex, bed: string):
 
 /** Coupe le réveil mis: la question se repose. */
 export function cutAlarm(sim: SimContext, player: PlayerIndex, bed: string): void {
-  if (alarmIsSet(sim)) answer(sim, player, bed, ALARM_ANSWERS.none, 'off');
+  if (!alarmIsSet(sim)) return;
+  answer(sim, player, bed, ALARM_ANSWERS.none, 'off');
+  if (!alarmIsSet(sim)) cutAt.set(sim.world, sim.world.tick);
 }
 
 function lying(sim: SimContext, player: PlayerIndex): string | null {
@@ -112,25 +125,50 @@ function stillAsking(sim: SimContext, minutes: number, player: PlayerIndex): boo
   return justLain(sim, player, STORY.alarmLateSeconds);
 }
 
+/** Il était au lit quand l'heure du réveil est venue: il a dormi, et non veillé jusque-là. */
+function wasAsleep(sim: SimContext, minutes: number, player: PlayerIndex): boolean {
+  const { secondsPerHour } = sim.content.settings.clock;
+  const since = ((sim.world.minutes - minutes) * secondsPerHour) / 60;
+  return !justLain(sim, player, since);
+}
+
+/** Qui a dit « sans réveil » s'est relevé: son refus part avec lui, même si l'autre dort encore. */
+function refusalLeft(sim: SimContext): boolean {
+  if (alarmAnswer(sim) !== false) return false;
+  const by = recall(sim.world, ALARM_KEY)?.by;
+  return (by === 0 || by === 1) && lying(sim, by) === null;
+}
+
 /**
  * Le réveil sonne à son heure, mis ou resté sans réponse, même si l'autre a veillé (la nuit n'a pas
- * sauté): qui est couché se lève, et les deux le lisent. Plus personne au lit: la réponse ne vaut plus, elle était pour ce coucher.
+ * sauté): qui est couché se lève, et les deux le lisent. Les deux au lit: c'est la nuit entière qui
+ * passe (`sleepThroughNight`: sommeil, fondu, sauvegarde), et un seul avis pour eux deux. Plus
+ * personne au lit: la réponse ne vaut plus, elle était pour ce coucher.
  */
 export function tendAlarm(sim: SimContext): void {
   const beds = ([0, 1] as const).flatMap((player) => {
     const bed = lying(sim, player);
     return bed === null ? [] : [{ player, bed }];
   });
-  const minutes = beds.length === 0 ? null : alarmDue(sim);
-  if (minutes !== null && beds.some(({ player }) => stillAsking(sim, minutes, player))) return;
-  if (minutes === null && (beds.length > 0 || alarmAnswer(sim) === null)) return;
-  remember(sim, ALARM_KEY, ALARM_ANSWERS.none, 'duo');
-  if (minutes === null) return;
-  for (const { player, bed } of beds) {
-    standUp(sim, player);
-    // Il a dormi: l'aube qui vient n'est pas pour lui une nuit blanche (`regles/souvenirs.ts`).
-    remember(sim, playerFactKey(EARLY_WAKE_KEY, player), true, player);
-    sim.touch('players');
-    sim.emit({ type: 'alarm_set', player, target: bed, answer: 'rings', minutes });
+  const [first, second] = beds;
+  if (first === undefined) {
+    if (alarmAnswer(sim) !== null) remember(sim, ALARM_KEY, ALARM_ANSWERS.none, 'duo');
+    return;
   }
+  if (refusalLeft(sim)) remember(sim, ALARM_KEY, ALARM_ANSWERS.none, 'duo');
+  const minutes = alarmDue(sim);
+  if (minutes === null || beds.some(({ player }) => stillAsking(sim, minutes, player))) return;
+  if (second !== undefined) {
+    remember(sim, ALARM_KEY, ALARM_ANSWERS.set, 'duo');
+    sim.emit({ type: 'alarm_set', player: 0, target: first.bed, answer: 'both', minutes });
+    return;
+  }
+  const { player, bed } = first;
+  const slept = wasAsleep(sim, minutes, player);
+  remember(sim, ALARM_KEY, ALARM_ANSWERS.none, 'duo');
+  standUp(sim, player);
+  // Son réveil a sonné, une fois. Il a dormi: l'aube qui vient n'est pas pour lui une nuit blanche.
+  remember(sim, playerFactKey(EARLY_WAKE_KEY, player), slept, player);
+  sim.touch('players');
+  sim.emit({ type: 'alarm_set', player, target: bed, answer: 'rings', minutes });
 }

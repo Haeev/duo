@@ -68,6 +68,8 @@ export interface SaveSyncDeps {
   readonly onClaim: (gameId: string, members: readonly string[]) => Promise<void>;
   /** Des copies mises de côté sont arrivées ici. */
   readonly onCopies: (gameId: string) => void;
+  /** Partie commune restée en face, mise de côté: à retenir après la fermeture de Duo, ou à oublier. */
+  readonly onStranded?: (key: string, stranded: Stranded | null) => void;
   /** Ce que l'autre salon doit dire de l'emplacement d'ici. */
   readonly slotState?: (gameId: string) => SlotState;
   /** L'autre machine vient de le dire du sien. */
@@ -97,6 +99,13 @@ export interface Unreceived {
   readonly head: SaveHead | null;
   readonly cause: MissCause | 'unread' | 'silent' | 'set-aside';
   /** Une autre partie, et non la suite de celle d'ici. */
+  readonly other: boolean;
+  /** Arrivée, mais illisible pour ce Duo. */
+  readonly refused?: boolean;
+}
+
+export interface Stranded {
+  readonly head: SaveHead;
   readonly other: boolean;
 }
 
@@ -149,11 +158,12 @@ export class SaveSync {
     { sha: string | null; revision: number; ok: boolean; cause?: MissCause | undefined }
   >();
   private readonly missed = new Map<string, Unreceived>();
+  private readonly headsThere = new Map<string, SaveHead>();
   /**
    * Partie commune qui n'est pas arrivée, et que l'autre machine a mise de côté depuis pour celle d'un
    * autre duo: une nouvelle comparaison n'en parlerait plus, et elle manque toujours ici.
    */
-  private readonly stranded = new Map<string, Unreceived>();
+  private readonly stranded = new Map<string, Stranded>();
   /** Jeux dont la sauvegarde d'ici n'a pas pu se lire à la dernière comparaison. */
   private readonly unreadHere = new Set<string>();
   private outgoing: { sha: string; data: Buffer } | null = null;
@@ -202,8 +212,6 @@ export class SaveSync {
     // Le même Duo après un hoquet du lien: l'accord tient, et se recontrôle contre le même manque.
     if (this.peerId !== peerId || this.instance !== instance) {
       this.dropAccepted();
-      if (this.strandedPeer !== peerId) this.stranded.clear();
-      this.strandedPeer = peerId;
       this.without.clear();
     }
     this.instance = instance;
@@ -222,7 +230,6 @@ export class SaveSync {
   }
 
   private shares = true;
-  private strandedPeer = '';
 
   private startComparing(): void {
     this.phaseValue = 'comparing';
@@ -300,6 +307,7 @@ export class SaveSync {
     if (this.compareTimer !== null) clearTimeout(this.compareTimer);
     this.compareTimer = null;
     this.peerHeads.clear();
+    this.headsThere.clear();
     this.missed.clear();
     this.unreadHere.clear();
     this.choices.clear();
@@ -329,11 +337,43 @@ export class SaveSync {
     );
   }
 
+  /** L'autre ordinateur en est à la partie d'un autre duo; `aside`: il l'a laissée pour la commune. */
+  private isForeignThere(gameId: string): boolean {
+    const there = this.foreignThere.get(gameId);
+    return there === 'current' || there === 'kept';
+  }
+
+  /** Manques retenus avant la dernière fermeture de Duo. */
+  recall(entries: Readonly<Record<string, Stranded>>): void {
+    for (const [key, entry] of Object.entries(entries)) this.stranded.set(key, entry);
+  }
+
+  /** Un manque par ordinateur d'en face: la tête d'un tiers n'efface pas celui des deux joueurs. */
+  private strandedKey(gameId: string): string {
+    return `${gameId}/${this.peerId ?? ''}`;
+  }
+
+  private forgetStranded(gameId: string): void {
+    const key = this.strandedKey(gameId);
+    if (this.stranded.delete(key)) this.deps.onStranded?.(key, null);
+  }
+
+  /** Seulement quand l'autre garde la partie d'un autre duo: sinon, la comparaison le redira. */
+  private keepStranded(gameId: string): void {
+    const key = this.strandedKey(gameId);
+    const stranded = this.stranded.get(key);
+    if (stranded !== undefined && this.isForeignThere(gameId))
+      this.deps.onStranded?.(key, stranded);
+  }
+
   /** Ce que l'autre a de plus avancé et qui n'est pas arrivé ici. */
   unreceived(gameId: string): Unreceived | null {
-    const stranded = this.foreignThere.has(gameId) ? this.stranded.get(gameId) : undefined;
+    const stranded = this.isForeignThere(gameId)
+      ? this.stranded.get(this.strandedKey(gameId))
+      : undefined;
     // Réessayer n'y changera rien tant que l'autre garde celle de l'autre duo.
-    if (stranded !== undefined) return { ...stranded, cause: 'set-aside' };
+    if (stranded !== undefined)
+      return { head: stranded.head, cause: 'set-aside', other: stranded.other };
     const missed = this.missed.get(gameId);
     if (missed !== undefined) return missed;
     // Il devrait répondre: sa partie est peut-être plus récente que celle d'ici.
@@ -368,7 +408,13 @@ export class SaveSync {
   /** Retenu pour le salon; si l'hôte l'avait déjà accepté, l'autre le réapprend. */
   private miss(gameId: string, missed: Unreceived): void {
     this.missed.set(gameId, missed);
-    if (missed.head !== null) this.stranded.set(gameId, missed);
+    if (missed.head !== null && this.peerId !== null) {
+      const { head, other } = missed;
+      // Sans sa lignée ni ses copies: il n'en reste que de quoi la nommer.
+      const short = { ...head, ancestors: [], backups: [] };
+      this.stranded.set(this.strandedKey(gameId), { head: short, other });
+      this.keepStranded(gameId);
+    }
     if (this.accepted.has(gameId) && !this.isAccepted(gameId)) this.withdraw(gameId);
     if (this.isAccepted(gameId)) this.deps.send({ k: 'without', game: gameId, on: true });
   }
@@ -376,7 +422,7 @@ export class SaveSync {
   /** Plus rien ne manque: l'accord donné pour ce manque tombe avec lui. */
   private arrived(gameId: string): void {
     this.missed.delete(gameId);
-    this.stranded.delete(gameId);
+    this.forgetStranded(gameId);
     this.withdraw(gameId);
   }
 
@@ -466,6 +512,11 @@ export class SaveSync {
 
   peerRevision(gameId: string): number {
     return this.peerHeads.get(gameId)?.revision ?? 0;
+  }
+
+  /** Dernière tête dite par l'autre machine, avec sa lignée. */
+  peerHead(gameId: string): SaveHead | null {
+    return this.headsThere.get(gameId) ?? null;
   }
 
   /** Révision en vigueur en face, `null` si elle n'en a pas dit. */
@@ -558,7 +609,8 @@ export class SaveSync {
     this.deps.send({ k: 'head', game: gameId, head: { ...head, backups } });
   }
 
-  receive(message: SaveMessage): void {
+  /** `refused`: une tête est arrivée, et n'a pas passé la validation d'ici. */
+  receive(message: SaveMessage, refused = false): void {
     // Arrivé avant que la liaison ne soit annoncée ici: `connect` répondra.
     if (message.k === 'compare') {
       this.answerDue = true;
@@ -592,6 +644,7 @@ export class SaveSync {
           message.game,
           message.aside ? 'aside' : message.kept === true ? 'kept' : 'current',
         );
+        this.keepStranded(message.game);
         this.changed();
         return;
       case 'slot':
@@ -629,12 +682,12 @@ export class SaveSync {
       case 'head':
         // Une tête ne part que si la partie est aux deux joueurs présents: l'autre n'y est plus.
         if (this.foreignThere.get(message.game) !== 'aside') this.foreignThere.delete(message.game);
-        this.stranded.delete(message.game);
+        this.forgetStranded(message.game);
         this.onHead(message.game, message.head);
         return;
       case 'unread':
         if (this.deps.games().includes(message.game)) {
-          this.miss(message.game, { head: null, cause: 'unread', other: false });
+          this.miss(message.game, { head: null, cause: 'unread', other: false, refused });
           this.deps.send({ k: 'have', game: message.game, sha: null, ok: false, cause: 'other' });
           this.changed();
         }
@@ -698,6 +751,13 @@ export class SaveSync {
         if (this.epoch !== epoch) return;
         settling.push(settled);
         if (this.unreadHere.delete(gameId)) this.changed();
+        // Arrivée depuis par un autre chemin: elle ne manque plus.
+        const missing = this.stranded.get(this.strandedKey(gameId))?.head.sha256;
+        if (
+          missing !== undefined &&
+          (head?.sha256 === missing || head?.ancestors.includes(missing))
+        )
+          this.forgetStranded(gameId);
         if (head !== null) this.sendHead(gameId, head);
         if (foreign) {
           this.foreignHere.add(gameId);
@@ -812,6 +872,7 @@ export class SaveSync {
   private onHead(gameId: string, head: SaveHead): void {
     const { peerId, epoch } = this;
     if (peerId === null || !this.deps.games().includes(gameId)) return;
+    this.headsThere.set(gameId, head);
     this.peerHeads.set(gameId, {
       sha: head.sha256,
       revision: this.peerRevision(gameId),

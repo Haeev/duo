@@ -547,7 +547,11 @@ export class NetworkLiaison implements Liaison {
         // La partie d'en face existe, et rien ne dit ce qu'elle vaut: comme si elle n'avait pas pu se
         // lire là-bas. La taire laisserait croire que les deux ordinateurs sont d'accord.
         if (head.success)
-          this.emit({ type: 'save', message: { k: 'unread', game: head.output.game } });
+          this.emit({
+            type: 'save',
+            message: { k: 'unread', game: head.output.game },
+            refused: true,
+          });
         return;
       }
       this.emit({ type: 'save', message: parsed.output });

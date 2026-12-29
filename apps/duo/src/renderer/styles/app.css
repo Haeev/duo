@@ -827,6 +827,16 @@ input {
   margin: 0;
 }
 
+/* Le focus y est amené sans clavier aussi (départ libre malgré un choix): il doit se voir. */
+.choix-sauvegarde:focus:not([data-amene]) {
+  outline: none;
+}
+
+.choix-sauvegarde[data-amene]:focus {
+  outline: var(--stroke-focus) solid var(--color-focus);
+  outline-offset: var(--stroke-focus-offset);
+}
+
 .choix-sauvegarde {
   display: flex;
   flex-direction: column;
