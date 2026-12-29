@@ -11,6 +11,7 @@ import type {
   SaveTroubleView,
   ToastKind,
 } from '../shared/state';
+import { UNNAMED_SAVE } from '../shared/state';
 
 const NBSP = String.fromCharCode(0xa0);
 const NNBSP = String.fromCharCode(0x202f);
@@ -397,6 +398,22 @@ export const t = {
       plusRecente: 'la plus récente',
       proposee: 'la partie proposée',
     },
+    /** Les dates se contredisent, ou parlent seules: aucune des deux n'est dite « la plus récente ». */
+    retrouveeDoute: {
+      hote: (found: string, current: string): string =>
+        fr`Duo a retrouvé une autre sauvegarde sur cet ordinateur : ${found}. La partie proposée : ${current}. Les dates ne suffisent pas à dire laquelle est la dernière. Choisis celle que vous continuez : l'autre sera mise de côté, pas effacée.`,
+      libre: 'Sans choix, vous continuez la partie proposée.',
+      libreNeuve: 'Sans choix, vous commencez une nouvelle partie.',
+      invite: (name: string, found: string, current: string): string =>
+        fr`Duo a retrouvé une autre sauvegarde sur l'ordinateur ${de(name)} : ${found}. La partie proposée : ${current}. Les dates ne suffisent pas à dire laquelle est la dernière. C'est à ${name} de choisir : l'autre sera mise de côté, pas effacée.`,
+      iciInvite: (name: string, found: string): string =>
+        fr`Duo a retrouvé une autre sauvegarde sur cet ordinateur : ${found}. Les dates ne suffisent pas à dire si elle suit la partie proposée. Pour la reprendre, c'est à toi d'héberger : ${gestesHeberger(name)}`,
+      iciLaissee: (name: string, found: string): string =>
+        fr`${name} a choisi de continuer la partie proposée. L'autre sauvegarde de cet ordinateur, ${found}, reste ici, pas effacée.`,
+      enFace: (name: string, found: string, current: string): string =>
+        fr`Duo a retrouvé une autre sauvegarde sur l'ordinateur ${de(name)} : ${found}. Les dates ne suffisent pas à dire laquelle est la dernière. Pour la reprendre, c'est à ${name} d'héberger : elle reste chez ${name}, pas effacée. La partie proposée : ${current}.`,
+      ligne: 'sauvegarde retrouvée',
+    },
     disqueMuet: fr`Le disque tarde à répondre. Duo continue d'essayer : attendez avant de jouer.`,
     disqueMuetSuite: fr`Si cela dure, relance Duo : vous reprendrez la dernière sauvegarde.`,
     disqueMuetEnFace: (name: string): string =>
@@ -437,6 +454,11 @@ export const t = {
       reessayer: 'Réessayer',
       lancerQuandMeme: 'Jouer sans elle',
       attendre: fr`Finalement, l'attendre`,
+      /** Sous une sauvegarde retrouvée ici: « elle » seul désignerait celle-ci. */
+      aussiSans: (name: string): string =>
+        fr`Vous jouerez aussi sans la partie de l'ordinateur ${de(name)} : elle y reste, pas effacée.`,
+      aussiSansInvite: (name: string): string =>
+        fr`${name} a choisi de jouer sans la partie de cet ordinateur : elle y reste, pas effacée.`,
       acceptee: (name: string): string =>
         fr`Vous jouerez sans elle. Elle reste sur l'ordinateur ${de(name)}.`,
       court: (cause: PasRecueCause): string => {
@@ -464,9 +486,7 @@ export const t = {
     reprendre: 'Reprendre',
     tenue: 'occupée par un autre programme pour le moment, réessaie plus tard',
     reprendreNom: (label: string, at: string): string => `Reprendre ${label}, ${at}`,
-    sansNom: 'Sauvegarde précédente',
-    /** Dernière sauvegarde de Duo 0.4, jamais citée par sa tête: elle n'a pas gardé son nom. */
-    sansNomRetrouvee: 'Dernière sauvegarde, sans nom',
+    sansNom: UNNAMED_SAVE,
     sansDate: 'date inconnue',
     raison: {
       previous: 'sauvegarde précédente',

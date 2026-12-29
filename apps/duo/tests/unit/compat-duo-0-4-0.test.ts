@@ -26,6 +26,7 @@ import {
   type Machine,
 } from './aides-plateforme';
 import * as published from './schema-duo-0-4-0';
+import { onApp, type Reception } from './reception-duo-0-4-0';
 
 let running: { net: SimNetwork; machines: Machine[] } | null = null;
 afterEach(async () => {
@@ -127,5 +128,33 @@ describe('un Duo 0.4.0 en face comprend tout ce que celui-ci envoie', () => {
     expect([...kinds].sort()).toEqual(['intent', 'session']);
     expect(b.journal.map((line) => line.event)).not.toContain('salon-invalide');
     expect((await b.history.all('jeu-essai'))[0]?.reason).toBe('disconnect-stop');
+  });
+
+  it('messages « save »: ignorés sans erreur, et le salon qui les entoure se lit', async () => {
+    const net = new SimNetwork({ seed: 9 });
+    const a = await bootMachine(net, 'Camille', await tempDir('A'));
+    const b = await bootMachine(net, 'Sacha', await tempDir('B'));
+    running = { net, machines: [a, b] };
+    const sent: { type: string; body: Record<string, unknown> }[] = [];
+    for (const machine of [a, b]) {
+      const send = machine.liaison.sendSave.bind(machine.liaison);
+      machine.liaison.sendSave = (message) => {
+        sent.push({ type: 'save', body: json(message) as Record<string, unknown> });
+        return send(message);
+      };
+    }
+    await together(net, a, b);
+    await openSalon(net, a, b);
+    await play(net, a, b);
+    a.liaison.stopMatch('stopped');
+    await until(net, 'fin', () => a.state().match === null && b.state().match === null);
+    await settle(net, 300);
+    expect(new Set(sent.map(({ body }) => body.k)).size).toBeGreaterThan(2);
+    const old: Reception = { warnings: [], applied: [] };
+    for (const { type, body } of sent) onApp(type, body, old);
+    expect(old).toEqual({ warnings: [], applied: [] });
+    // Le même récepteur lit bien ce qu'il connaît: le silence plus haut n'est pas le sien.
+    onApp('intent', { intent: intentToWire({ type: 'join' }) }, old);
+    expect(old).toEqual({ warnings: [], applied: ['intent'] });
   });
 });
