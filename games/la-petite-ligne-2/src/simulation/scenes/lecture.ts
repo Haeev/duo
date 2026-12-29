@@ -61,7 +61,13 @@ export interface SceneView {
   readonly roleName: string | null;
   readonly beat: SceneBeatView;
   /** Caméra suggérée tant qu'elle dure, `null`: libre. */
-  readonly camera: { readonly x: number; readonly y: number; readonly key: number } | null;
+  readonly camera: {
+    readonly x: number;
+    readonly y: number;
+    readonly key: number;
+    /** L'habitant filmé, là où il est; `null`: la scène montre un lieu ou un objet. */
+    readonly person: { readonly x: number; readonly y: number } | null;
+  } | null;
   readonly fade: 'black' | 'clear';
 }
 
@@ -164,7 +170,14 @@ export function sceneView(
   // `until` distingue deux temps `camera`: qui a refusé l'un (il marche) accepte le suivant.
   const off = offsetOf(def, run.beat);
   const camera =
-    wanted === null || at === null ? null : { x: at.x + off.x, y: at.y + off.y, key: wanted.until };
+    wanted === null || at === null
+      ? null
+      : {
+          x: at.x + off.x,
+          y: at.y + off.y,
+          key: wanted.until,
+          person: 'villager' in wanted.focus ? at : null,
+        };
   return {
     scene: def.id,
     title: def.title,

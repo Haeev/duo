@@ -17,6 +17,12 @@ export interface FocusPoint {
 /** `key`: le temps `camera` d'où vient ce point (un habitant filmé bouge, la clé reste). */
 export interface SceneFocus extends FocusPoint {
   readonly key: number;
+  /**
+   * L'habitant filmé: ce qui le cache s'efface. Absent: la scène montre un lieu ou un objet, et le
+   * point n'est que le centre de l'image, souvent derrière lui: rien ne s'efface pour ce point,
+   * sinon l'objet montré disparaîtrait (maison en ruine, sémaphore).
+   */
+  readonly person?: FocusPoint | null;
 }
 
 /** Réglages du regard d'une scène. */
@@ -37,6 +43,11 @@ let refused: number | null = null;
 export function suggestFocus(point: SceneFocus | null): void {
   suggested = point;
   if (point === null) refused = null;
+}
+
+/** L'habitant que la scène filme en ce moment, `null`: aucun. */
+export function filmedPerson(): FocusPoint | null {
+  return suggested?.person ?? null;
 }
 
 /** Toutes les tuiles que montre une vue centrée en (x, y) sont-elles tenues autour du joueur ? */

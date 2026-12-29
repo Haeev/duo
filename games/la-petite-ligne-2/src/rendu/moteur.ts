@@ -1557,7 +1557,7 @@ class Engine implements GameRenderer {
     );
     // Une scène fait regarder ailleurs: ce qui cache ce point s'efface aussi.
     const subjects = occlusionSubjects(
-      feet,
+      imposed === null && this.rig.showsPlace() ? null : feet,
       imposed === null && room === null ? this.rig.gaze() : null,
       // Les pieds sont sur le sol affiché: un meuble bas le reste aussi sur un sol en relief.
       room === null ? this.groundAt : FLAT,

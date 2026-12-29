@@ -7,7 +7,7 @@
  * le nord (le haut de l'écran est au nord); le lacet croît dans le sens horaire vu du dessus
  * (PI/2: le haut de l'écran est à l'est).
  */
-import { focusFor, SCENE_LOOK, type FocusPoint } from './regard';
+import { filmedPerson, focusFor, SCENE_LOOK, type FocusPoint } from './regard';
 import { RENDER_SETTINGS } from './reglages';
 
 export type CameraSettings = { readonly [K in keyof typeof RENDER_SETTINGS.camera]: number } & {
@@ -221,11 +221,19 @@ export class CameraRig {
   }
 
   /**
-   * Point qu'une scène fait regarder, `null` hors de ce regard: ce qui le cache s'efface aussi,
-   * tant que la vue est plus près de lui que du joueur.
+   * L'habitant qu'une scène fait regarder, `null` hors de ce regard: ce qui le cache s'efface aussi,
+   * tant que la vue est plus près de lui que du joueur. Un lieu montré n'efface rien (`regard.ts`).
    */
   gaze(): FocusPoint | null {
-    return this.look > 0.5 ? this.lookAt : null;
+    return this.look > 0.5 ? filmedPerson() : null;
+  }
+
+  /**
+   * La vue est sur un lieu ou un objet que la scène montre: rien ne s'efface, pas même devant le
+   * joueur (debout derrière la maison en ruine, il l'effaçait). Dès qu'il marche, sa vue lui revient.
+   */
+  showsPlace(): boolean {
+    return this.look > 0.5 && filmedPerson() === null;
   }
 
   private goal(target: CameraTarget, bounds: MapBounds): { x: number; y: number } {

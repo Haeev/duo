@@ -34,8 +34,17 @@ describe('sujets de l’effacement pendant une scène', () => {
     };
     expect(run(2)).toBe(1);
     expect(occlusion.isHidden('rame')).toBe(false);
-    suggestFocus({ ...WAGON, key: 1 });
+    // La scène montre un lieu: le point est derrière l'objet montré, qui ne s'efface pas.
+    suggestFocus({ ...WAGON, key: 1, person: null });
+    expect(rig.showsPlace()).toBe(false);
+    expect(run(2)).toBe(1);
+    // Et rien ne s'efface devant le joueur non plus, tant que la vue y est (`moteur.ts`).
+    expect(rig.showsPlace()).toBe(true);
+    expect(occlusion.isHidden('rame')).toBe(false);
+    // Elle filme un habitant: ce qui le cache s'efface.
+    suggestFocus({ ...WAGON, key: 2, person: WAGON });
     expect(run(2)).toBe(2);
+    expect(rig.showsPlace()).toBe(false);
     expect(occlusion.isHidden('rame')).toBe(true);
     suggestFocus(null);
     expect(run(3)).toBe(1);
