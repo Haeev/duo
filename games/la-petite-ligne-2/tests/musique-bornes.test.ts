@@ -187,7 +187,7 @@ const rhythm = (id: string): NonNullable<MusicTable['pacings'][string]> => {
 
 describe('d’un bout à l’autre de la journée', () => {
   it.each<[string, Life]>([
-    ['un jour ordinaire, jusqu’à 4 h 45', { from: 6, to: 28.75 }],
+    ['un jour ordinaire, jusqu’à 5 h', { from: 6, to: 29 }],
     ['un jour de fête', { from: 9, to: 26, events: FEAST }],
     ['un soir de veillée', { from: 15, to: 26, events: VIGIL }],
   ])('%s: chaque silence et chaque plage de jeu tiennent leurs bornes', (_name, life) => {
