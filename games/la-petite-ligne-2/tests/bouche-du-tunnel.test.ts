@@ -1,6 +1,7 @@
 // La bouche du tunnel vue de la galerie (KY01, KY02, KY05) et le contrôle de `above` (KY08).
 import { describe, expect, it } from 'vitest';
 import { loadContent } from '../src/donnees/charger';
+import { sillObjectId } from '../src/donnees/seuils';
 import { aimOf } from '../src/simulation/briques/visee';
 import { bodyCollides } from '../src/simulation/noyau/grille';
 import { currentBlockers } from '../src/simulation/noyau/obstacles';
@@ -8,7 +9,7 @@ import type { Sim } from '../src/simulation/noyau/pas';
 import { interiorAt } from '../src/simulation/lieux/portes';
 import { dataFiles, newSim } from './aides';
 import { contentWith } from './aides-l3';
-import { send } from './aides-noyau';
+import { run, send } from './aides-noyau';
 
 const CONTENT = contentWith((files) => {
   const settings = files['commun/reglages.json'] as { start: Record<string, unknown> };
@@ -70,6 +71,46 @@ describe('la bouche du tunnel', () => {
     expect([0.8, 1.35, 2.5, 3.65, 4.2].map(pris)).toEqual([true, false, false, false, true]);
     const sortie = PLACE.map.doors?.['tunnel-bouche'];
     expect(sortie?.width).toBe(3);
+  });
+});
+
+describe('KY02: un objet au sol et la porte d’une maison', () => {
+  const PORTE = 'maison-rdc-porte';
+  const seuil = PLACE.map.doors?.[PORTE] ?? { x: 0, y: 0, facing: 0 };
+  /** Vers la porte: l'inverse du regard de qui entre. */
+  const [vx, vy] = (
+    [
+      [0, -1],
+      [-1, 0],
+      [0, 1],
+      [1, 0],
+    ] as const
+  )[seuil.facing];
+  const devant = (pile: { x: number; y: number }): Sim => {
+    const sim = partie();
+    sim.world.players[0].body = {
+      x: seuil.x - vx * 0.4,
+      y: seuil.y - vy * 0.4,
+      facing: Math.atan2(vy, vx),
+      speed: 0,
+    };
+    sim.world.places.aubrune?.ground.push({ id: 901, stack: { item: 'bois', count: 1 }, ...pile });
+    return sim;
+  };
+  const porte = { id: sillObjectId(PORTE), verb: 'Sortir' };
+
+  it('posé sur le seuil et regardé: on le ramasse, puis la porte redevient la cible', () => {
+    const sim = devant({ x: seuil.x + vx * 0.2, y: seuil.y + vy * 0.2 });
+    expect(aimOf(sim, 0)?.kind).toBe('ground');
+    send(sim, 0, { type: 'act' });
+    run(sim, 2);
+    expect(sim.world.places.aubrune?.ground).toEqual([]);
+    expect(aimOf(sim, 0)).toMatchObject(porte);
+  });
+
+  it('posé à côté, hors du regard: la porte reste la cible', () => {
+    const sim = devant({ x: seuil.x - vx * 0.4 - vy * 0.6, y: seuil.y - vy * 0.4 + vx * 0.6 });
+    expect(aimOf(sim, 0)).toMatchObject(porte);
   });
 });
 

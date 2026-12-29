@@ -242,11 +242,11 @@ export const CheminsSchema = v.strictObject({
        */
       modele_ouvert: v.exactOptional(v.nullable(Id)),
       /**
-       * `true`: levé, ce qui reste cache le joueur qui passe dessous ou derrière (un édicule, des
+       * Présent (sa raison): levé, ce qui reste cache le joueur qui passe dessous ou derrière (un édicule, des
        * vantaux de planches), et s'efface alors devant lui. Une grille ou une perche, où l'on voit
        * à travers, restent pleines.
        */
-      efface: v.exactOptional(v.literal(true)),
+      efface: v.exactOptional(Pourquoi),
       /**
        * L'obstacle vu de face (m): `largeur` en travers du passage, `profondeur` le long. C'est
        * aussi son emprise de collision fermé: on bute contre ce qu'on voit, pas plus large.

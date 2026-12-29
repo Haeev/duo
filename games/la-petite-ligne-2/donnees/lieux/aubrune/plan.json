@@ -777,7 +777,7 @@
       "leve": "Berthe arrive avec la clé (acte 3)",
       "objet": "portail cadenassé",
       "modele": "gate-padlocked",
-      "efface": true,
+      "efface": "les vantaux de planches cachent le joueur qui passe derrière; le portail s'efface en entier, vantail nord et portillon de la berge compris: exception acceptée, un verrou n'a qu'un réglage et cela dure un ou deux pas",
       "emprise": { "largeur": 4, "profondeur": 1 },
       "pieds": [
         {
@@ -857,7 +857,7 @@
       "leve": "on tire le verrou depuis le tunnel: raccourci vers le belvédère (acte 3)",
       "objet": "chaîne",
       "modele": "stair-door-chained",
-      "efface": true,
+      "efface": "on passe sous l'édicule: son toit et ses murs cachent qui débouche de l'escalier",
       "emprise": { "largeur": 3, "profondeur": 1 },
       "pas_encore": "La porte de l'escalier est fermée d'une chaîne, de l'autre côté. Pas encore: elle s'ouvre d'en bas."
     },
