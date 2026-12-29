@@ -9,6 +9,8 @@ import type { VillagerDef } from '../src/donnees/schemas/habitant';
 import type { Condition } from '../src/donnees/schemas/regles';
 import { bondKey } from '../src/etat/progression';
 import { startTalk } from '../src/simulation/dialogues/conversation';
+import { SIM_DT } from '../src/simulation/noyau/constantes';
+import { trainPoses, type TrainPose } from '../src/simulation/monde/trains';
 import type { Sim } from '../src/simulation/noyau/pas';
 import { evaluateAll } from '../src/simulation/regles/conditions';
 import { remember } from '../src/simulation/regles/memoire';
@@ -579,9 +581,39 @@ describe("vie quotidienne des habitants d'Aubrune", () => {
       wait(sim, 2);
       expect(fact('aubrune.autorail.en-gare')).toBe(true);
       expect(present('anatole')).toBe(true);
+      // Le départ commence à 342, rame à quai: en jeu, l'heure ne saute pas par-dessus l'embarquement.
+      sim.world.minutes = 343;
+      wait(sim, 2);
       sim.world.minutes = 347;
       wait(sim, 2);
       expect(fact('aubrune.autorail.en-gare')).toBe(false);
     }
+  });
+
+  it('au départ de 5 h 12, le Contrôleur monte tant que la rame est à quai', () => {
+    const sim = freshSim();
+    remember(contextOf(sim), 'aubrune.acte2.fini', true, 'duo');
+    remember(contextOf(sim), 'aubrune.depart.fait', true, 'duo');
+    sim.world.common.day = 8;
+    sim.world.minutes = 315;
+    wait(sim, 2);
+    const anatole = () => sim.world.places[AUBRUNE]?.villagers.anatole;
+    const trains = (): TrainPose[] => {
+      const pool: TrainPose[] = [];
+      return pool.slice(0, trainPoses(sim, AUBRUNE, sim.world.minutes, pool));
+    };
+    // Le temps de marcher de son point d'arrivée à son poste.
+    wait(sim, 8);
+    sim.world.minutes = 341.8;
+    let last = Number.NaN;
+    for (let i = 0; i < 600 && anatole()?.life?.presence !== 'away'; i++) {
+      last = anatole()?.body.y ?? Number.NaN;
+      wait(sim, SIM_DT);
+      if (anatole()?.life?.presence !== 'away')
+        expect(trains().map((t) => t.phase)).toEqual(['stopped']);
+    }
+    expect(anatole()?.life?.presence).toBe('away');
+    expect(trains().map((t) => t.phase)).toEqual(['stopped']);
+    expect(last).toBeLessThan(100.3);
   });
 });
