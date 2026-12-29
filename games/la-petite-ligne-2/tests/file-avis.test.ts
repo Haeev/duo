@@ -437,6 +437,13 @@ describe('file des avis', () => {
     // Une apparition: coupures comprises, le texte ne disparaît pas pour revenir.
     const shown = Array.from({ length: 200 }, () => h.run(FRAME)[0]?.text ?? '');
     expect(shown.filter((s, i) => s !== '' && shown[i - 1] !== s)).toEqual(['Même avis']);
+    // De même s'il est à l'écran quand le second arrive.
+    h.hud.queueNotice('info', 'Encore');
+    h.run(1000);
+    h.hud.queueNotice('info', 'Encore');
+    const left = h.run(20_000);
+    expect(left.map((s) => s.text)).toEqual(['Encore']);
+    expect(left[0]?.ms).toBeLessThan(UI_TUNING.noticeMs);
   });
 
   it('pendant une scène l’avis se retire, puis revient; l’annonce ne remonte pas à la coupure (CP08)', () => {
