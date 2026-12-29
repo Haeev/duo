@@ -10,7 +10,7 @@
   },
   "solid": false,
   "placeable": false,
-  "series": "ville",
+  "series": null,
   "clock": {
     "pace": "hesitant"
   },
