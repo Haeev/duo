@@ -398,6 +398,61 @@ describe('l’étape faite à deux', () => {
     expect(bring(1, 'odette')).toEqual([[1, 'à deux']]);
   });
 
+  it('deux soupes, une chacun, le même les porte toutes les deux: seul, puis à deux (AA01)', () => {
+    const { sim, cook, bring } = twoSoups();
+    cook(0);
+    cook(1);
+    expect(bring(0, 'colette')).toEqual([[0, 'seul']]);
+    expect(removeItem(sim.world.players[1], SOUP, 1)).toBe(true);
+    giveItem(contextOf(sim), 0, SOUP, 1);
+    expect(bring(0, 'odette')).toEqual([[0, 'à deux']]);
+  });
+
+  for (const cooks of [[0, 1], [0]] as const)
+    it(`Veillée: deux pommes cuites par ${cooks.length === 2 ? 'les deux' : 'J1'}, portées par J1 (AA01)`, () => {
+      const base = content.places.aubrune;
+      const line = base?.quests['la-veillee-d-hiver'];
+      if (base === undefined || line === undefined) throw new Error('veillée');
+      // Le jour de fête n'est pas le sujet: seule la remise compte ici.
+      const chapters = line.chapters.map((c) => ({
+        ...c,
+        steps: c.steps.map((s) => ({ ...s, done: s.done.filter((d) => d.type !== 'event_is') })),
+      }));
+      const winter: Content = {
+        ...content,
+        places: {
+          ...content.places,
+          aubrune: { ...base, quests: { ...base.quests, [line.id]: { ...line, chapters } } },
+        },
+      };
+      const steps = stepsOf(line.id);
+      const sim = aubruneAt(winter, { [line.id]: steps.slice(0, steps.indexOf('pommes')) });
+      sim.world.minutes = 660;
+      openStep(sim, 'aubrune.premier-train.pommes');
+      const apple = 'pomme-cuite';
+      giveItem(contextOf(sim), 0, apple, 2);
+      for (const player of cooks)
+        noteWork({
+          ...contextOf(sim),
+          events: [
+            {
+              type: 'dish_cooked',
+              player,
+              recipe: apple,
+              quality: 2,
+              item: apple,
+              count: 1,
+              first: false,
+              shared: false,
+            },
+          ],
+        });
+      const seen = announced(sim, 'pommes', () => {
+        open(sim, 0, 'colette');
+      });
+      expect(seen).toEqual([[0, cooks.length === 2 ? 'à deux' : 'seul']]);
+    });
+
   it('une soupe faite à deux reste à deux, même si chacun en a aussi fait une (CE01)', () => {
     const { cook, bring } = twoSoups();
     cook(0);
@@ -580,12 +635,19 @@ describe('une partie de la version 2, chantier et potager entamés', () => {
     if (stored) chest.store[0] = { item: SOUP, count: 1 };
     else giveItem(contextOf(old), 0, SOUP, 1);
     const sim = fromVersion2(old);
-    expect(workOf(sim, quest)).toEqual({ [`duo-${SOUP}`]: [0, 1] });
+    expect(workOf(sim, quest)).toEqual({ [`duo-${SOUP}`]: [1, 0] });
     if (stored) giveItem(contextOf(sim), 0, SOUP, 1);
     const seen = announced(sim, 'soupe-colette', () => {
       open(sim, 0, 'colette');
     });
     expect(seen).toEqual([[0, 'à deux']]);
+    // Une seule fois (AA04): la soupe suivante est à qui la porte.
+    act(sim, 0, { type: 'talk_close' });
+    giveItem(contextOf(sim), 0, SOUP, 1);
+    const next = announced(sim, 'soupe-odette', () => {
+      open(sim, 0, 'odette');
+    });
+    expect(next).toEqual([[0, 'seul']]);
   });
 
   it('un objet attendu qui ne se cuisine pas n’est crédité à personne (QD03)', () => {
