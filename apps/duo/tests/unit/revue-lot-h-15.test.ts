@@ -1,10 +1,22 @@
 // Quinzième tranche du lot H: constats SA et SB de la relecture du 29 décembre 2026, 16 h 25.
 import * as fs from 'node:fs/promises';
+import { rm } from 'node:fs/promises';
 import path from 'node:path';
+import { SimNetwork } from '@duo/liaison/sim';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { LocalSaves, type SaveWrite, type WriteOptions } from '../../src/main/data/local-saves';
+import type { SaveHead } from '../../src/main/data/save-head';
 import { DEFAULT_SETTINGS, MachineStore } from '../../src/main/data/store';
 import { startSafely } from '../../src/main/startup';
-import { tempDir } from './aides-plateforme';
+import {
+  GAME_ID,
+  bootMachine,
+  shutdown,
+  tempDir,
+  together,
+  until,
+  type Machine,
+} from './aides-plateforme';
 
 vi.setConfig({ testTimeout: 20_000 });
 
@@ -22,9 +34,12 @@ vi.mock('node:fs/promises', async (original) => {
         : real.readFile(...args),
   };
 });
-afterEach(() => {
+let running: { net: SimNetwork; machines: Machine[] } | null = null;
+afterEach(async () => {
   held.clear();
   vi.restoreAllMocks();
+  for (const machine of running?.machines ?? []) if (running) await shutdown(running.net, machine);
+  running = null;
 });
 
 const FILES = ['format.json', 'machine.json', 'profile.json', 'settings.json'];
@@ -98,5 +113,178 @@ describe('SA03: fichiers de Duo tenus au lancement', () => {
       leave,
     });
     expect(leave).not.toHaveBeenCalled();
+  });
+});
+
+describe('SA06: toutes les sauvegardes faites avec une horloge fausse', () => {
+  const MONTH = 30 * 86_400_000;
+  const save = (count: number): SaveWrite => ({
+    label: `Compteur ${String(count)}`,
+    progress: 0.5,
+    dataSchema: 7,
+    gameVersion: '1.0.0',
+    data: new TextEncoder().encode(JSON.stringify({ count })),
+  });
+  const BOTH = { members: ['machine-du-mac', 'machine-du-pc'] };
+  const doubted = async (saves: LocalSaves): Promise<boolean> =>
+    (await saves.head(GAME_ID))?.clock === true;
+  const at = (ms: number): { members: string[]; now: Date } => ({ ...BOTH, now: new Date(ms) });
+
+  it('sont marquées jusqu’à dépasser la dernière date sûre, au-delà des copies citées', async () => {
+    const saves = new LocalSaves(await tempDir('A'));
+    const sure = Date.now();
+    await saves.write(GAME_ID, save(0), at(sure));
+    for (let count = 1; count <= 12; count += 1) {
+      await saves.write(GAME_ID, save(count), at(sure - MONTH + count * 60_000));
+      expect(await doubted(saves), String(count)).toBe(true);
+    }
+    await saves.write(GAME_ID, save(20), at(sure + 60_000));
+    expect(await doubted(saves)).toBe(false);
+  });
+
+  it('une copie reprise ne fait pas oublier la dernière date sûre', async () => {
+    const saves = new LocalSaves(await tempDir('A'));
+    const sure = Date.now();
+    const old = await saves.write(GAME_ID, save(0), at(sure - 2 * MONTH));
+    await saves.write(GAME_ID, save(1), at(sure));
+    await saves.restore(GAME_ID, old.sha256);
+    expect(await doubted(saves)).toBe(false);
+    await saves.write(GAME_ID, save(2), at(sure - MONTH));
+    expect(await doubted(saves)).toBe(true);
+  });
+
+  it('les deux horloges tranchent: d’accord, la date est sûre; éloignées, aucune ne l’est', async () => {
+    const saves = new LocalSaves(await tempDir('A'));
+    const now = Date.now();
+    await saves.write(GAME_ID, save(0), at(now + 12 * MONTH));
+    await saves.write(GAME_ID, save(1), at(now));
+    expect(await doubted(saves)).toBe(true);
+    await saves.write(GAME_ID, save(2), { ...at(now + 1000), clocks: 'agree' });
+    expect(await doubted(saves)).toBe(false);
+    await saves.write(GAME_ID, save(3), at(now + 2000));
+    expect(await doubted(saves)).toBe(false);
+    await saves.write(GAME_ID, save(4), { ...at(now + MONTH), clocks: 'apart' });
+    expect(await doubted(saves)).toBe(true);
+    // Une avance que l'autre dément ne sert pas de date sûre.
+    await saves.write(GAME_ID, save(5), at(now + 3000));
+    expect(await doubted(saves)).toBe(false);
+  });
+});
+
+describe('avis et rappel après un refus', () => {
+  const asked = (machine: Machine): string | null => machine.state().pairing?.code ?? null;
+  const kinds = (machine: Machine): string[] => machine.state().toasts.map((toast) => toast.kind);
+  const both = (net: SimNetwork, a: Machine, b: Machine): Promise<void> =>
+    until(net, 'demandé aux deux', () => asked(a) !== null && asked(b) !== null, 200_000);
+
+  /** Le PC a perdu la clé du duo: les deux écrans demandent de comparer un code. */
+  async function lost(): Promise<{ net: SimNetwork; a: Machine; b: Machine }> {
+    const net = new SimNetwork({ seed: 10 });
+    const a = await bootMachine(net, 'Camille', await tempDir('A'));
+    const first = await bootMachine(net, 'Sacha', await tempDir('B'));
+    running = { net, machines: [a, first] };
+    await together(net, a, first);
+    await until(net, 'relié', () => a.journal.some((line) => line.event === 'duo-forme'));
+    await shutdown(net, first);
+    await rm(path.join(first.dir, 'reseau.json'));
+    await rm(path.join(first.dir, 'reseau.json.bak'), { force: true });
+    await first.saves.write(GAME_ID, {
+      label: 'Compteur 1',
+      progress: 0.5,
+      dataSchema: 1,
+      gameVersion: '1.0.0',
+      data: new TextEncoder().encode('{"count":1}'),
+    });
+    const b = await bootMachine(net, 'Sacha', first.dir);
+    running = { net, machines: [a, b] };
+    await both(net, a, b);
+    return { net, a, b };
+  }
+
+  /** Les dix minutes de silence, sans les attendre. */
+  function silences(): (() => void)[] {
+    const ends: (() => void)[] = [];
+    const real = globalThis.setTimeout;
+    vi.spyOn(globalThis, 'setTimeout').mockImplementation((run: () => void, ms?: number) => {
+      if (ms === 10 * 60_000) ends.push(run);
+      return real(run, ms);
+    });
+    return ends;
+  }
+
+  async function refused(net: SimNetwork, a: Machine, b: Machine): Promise<void> {
+    await b.platform.handleIntent('pairing:refuse', null);
+    await until(net, 'fini', () => a.state().pairing === null && b.state().pairing === null);
+    await both(net, a, b);
+  }
+
+  it('refus répétés: un seul avis; reliés, il disparaît', async () => {
+    const { net, a, b } = await lost();
+    for (let round = 0; round < 3; round += 1) await refused(net, a, b);
+    for (const machine of [a, b])
+      expect(kinds(machine).filter((kind) => kind === 'pairing-refused')).toHaveLength(1);
+    for (const machine of [a, b])
+      await machine.platform.handleIntent('pairing:accept', { code: asked(machine) ?? '' });
+    await together(net, a, b);
+    for (const machine of [a, b]) expect(kinds(machine)).not.toContain('pairing-refused');
+  });
+
+  it('dix minutes sans fenêtre, puis elle s’ouvre d’elle-même', async () => {
+    const { net, a, b } = await lost();
+    const ends = silences();
+    await refused(net, a, b);
+    expect([a, b].map((machine) => machine.state().pairing?.open)).toEqual([false, false]);
+    expect(ends).toHaveLength(2);
+    ends.forEach((end) => {
+      end();
+    });
+    expect([a, b].map((machine) => machine.state().pairing?.open)).toEqual([true, true]);
+  });
+
+  it('« Plus tard » reste le choix du joueur, silence fini ou non; rouvrir met fin au silence', async () => {
+    const { net, a, b } = await lost();
+    const ends = silences();
+    await refused(net, a, b);
+    await a.platform.handleIntent('pairing:open', null);
+    expect(a.state().pairing?.open).toBe(true);
+    await b.platform.handleIntent('pairing:later', null);
+    ends.forEach((end) => {
+      end();
+    });
+    expect(b.state().pairing?.open).toBe(false);
+  });
+});
+
+describe('HQ01: reprise manquée chez l’invité', () => {
+  it('une partie mise de côté, reçue comme simple précédente, reste ici', async () => {
+    const saves = new LocalSaves(await tempDir('B'));
+    const members = { members: ['machine-du-mac', 'machine-du-pc'] };
+    const write = (count: number, options: WriteOptions = {}): Promise<SaveHead> =>
+      saves.write(
+        GAME_ID,
+        {
+          label: `Compteur ${String(count)}`,
+          progress: 0.5,
+          dataSchema: 7,
+          gameVersion: '1.0.0',
+          data: new TextEncoder().encode(JSON.stringify({ count })),
+        },
+        { ...members, ...options },
+      );
+    const aside = await write(40);
+    await write(1, { replaces: 'replaced' });
+    // L'hôte l'a reprise puis a continué: seule la tête d'après arrive, sans dire la reprise.
+    await saves.updateHead(GAME_ID, (current) =>
+      current === null
+        ? null
+        : {
+            ...current,
+            revision: current.revision + 2,
+            backups: current.backups.map((copy) => ({ ...copy, reason: 'previous' as const })),
+          },
+    );
+    for (const count of [50, 51, 52, 53, 54, 55]) await write(count);
+    const left = (await saves.backups(GAME_ID)).filter((copy) => copy.sha256 === aside.sha256);
+    expect(left).toMatchObject([{ place: 'archived', held: false }]);
   });
 });

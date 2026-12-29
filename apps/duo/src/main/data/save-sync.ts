@@ -16,6 +16,7 @@ import {
   mergeHeads,
   needsChoice,
   nextHead,
+  sureDateOf,
   sameHead,
   type SaveBackup,
   type SaveHead,
@@ -1135,6 +1136,8 @@ export class SaveSync {
             floor: theirs.revision,
             alone: false,
             rescued: reason === 'previous',
+            clock: theirs.clock === true,
+            sureAt: sureDateOf(theirs),
           }),
     );
     if (written?.sha256 !== theirs.sha256 || this.epoch !== epoch) return;

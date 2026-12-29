@@ -114,8 +114,10 @@ const marks = {
   restored: v.optional(v.literal(true)),
   /** Une sauvegarde plus récente était abîmée: les deux salons le disent, jusqu'à la suivante. */
   rescued: v.optional(v.literal(true)),
-  /** Sa date est antérieure à celle de la sauvegarde qu'elle suit: l'horloge a changé. */
+  /** Datée d'avant la dernière date sûre de la partie: l'horloge a changé, sa date ne prouve rien. */
   clock: v.optional(v.boolean()),
+  /** Cette dernière date sûre, tant que la courante ne la dépasse pas. */
+  sureAt: v.optional(DateSchema),
 };
 
 /** Tête complète: celle qu'on écrit et celle qui voyage d'une machine à l'autre. */
@@ -162,6 +164,7 @@ const StoredHeadSchema = v.object({
   restored: v.fallback(marks.restored, undefined),
   rescued: v.fallback(marks.rescued, undefined),
   clock: v.fallback(marks.clock, undefined),
+  sureAt: v.fallback(marks.sureAt, undefined),
   /**
    * Des révisions que la tête ne cite pas attendent d'être rangées dans `anciennes/`: aucune ne
    * s'efface tant que ce marqueur est là.
@@ -301,6 +304,14 @@ export function backupOf(head: SaveHead, reason: SaveBackup['reason'], at: numbe
   };
 }
 
+/** Dernière date sûre de la partie: une sauvegarde datée d'avant a une horloge douteuse. */
+export function sureDateOf(head: SaveHead | null): string {
+  if (head === null) return UNKNOWN_DATE;
+  if (head.sureAt !== undefined && (head.clock === true || head.sureAt > head.writtenAt))
+    return head.sureAt;
+  return head.writtenAt;
+}
+
 export type HeadContent = Omit<
   SaveHead,
   'schema' | 'revision' | 'ancestors' | 'backups' | keyof typeof marks
@@ -346,9 +357,12 @@ export function nextHead(
     readonly restored?: boolean;
     readonly rescued?: boolean;
     readonly clock?: boolean;
+    /** Dernière date sûre; par défaut, celle de la courante. */
+    readonly sureAt?: string;
   },
 ): SaveHead {
   const reason = options.reason ?? 'previous';
+  const sureAt = options.sureAt ?? sureDateOf(current);
   const revision = Math.min(
     HEAD_LIMITS.revision,
     Math.max(current?.revision ?? 0, options.floor ?? 0) + 1,
@@ -363,6 +377,9 @@ export function nextHead(
     ...(options.restored === true ? { restored: true as const } : {}),
     ...(options.rescued === true ? { rescued: true as const } : {}),
     ...(options.clock === true ? { clock: true } : {}),
+    ...(sureAt !== UNKNOWN_DATE && (options.clock === true || sureAt > content.writtenAt)
+      ? { sureAt }
+      : {}),
     ancestors:
       current === null
         ? []

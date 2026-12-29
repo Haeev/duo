@@ -25,6 +25,7 @@ import {
   headFromFile,
   headToFile,
   nextHead,
+  sureDateOf,
   previousOf,
   sameHead,
   type BackupReason,
@@ -104,6 +105,8 @@ export interface WriteOptions {
   /** Début de la soirée jouée en laissant de côté la partie d'en face. */
   readonly over?: Date | null;
   readonly unsure?: boolean;
+  /** Les deux horloges, si elles se sont comparées: d'accord, elles disent vrai; sinon, on ne sait. */
+  readonly clocks?: 'agree' | 'apart' | null;
   /** Empreinte d'une courante que personne n'a pu lire: l'écriture n'en est pas la suite. */
   readonly unread?: () => string | null;
 }
@@ -717,8 +720,11 @@ export class LocalSaves {
         ...((options.over ?? null) === null ? {} : { over: options.over?.toISOString() ?? '' }),
         ...(options.unsure === undefined ? {} : { unsure: options.unsure }),
         unread: current !== null && options.unread?.() === current.sha256,
-        // L'horloge a changé entre les deux: rien ne dit laquelle des deux dates est la vraie.
-        clock: current !== null && content.writtenAt < current.writtenAt,
+        // L'horloge a changé depuis: rien ne dit laquelle des dates est la vraie, sauf l'autre machine.
+        clock:
+          options.clocks === 'apart' ||
+          (options.clocks !== 'agree' && content.writtenAt < sureDateOf(current)),
+        ...(options.clocks === 'agree' ? { sureAt: content.writtenAt } : {}),
       });
       // La fiche d'abord: disque plein ou Duo tué entre les deux, une révision sans fiche ne se
       // proposerait plus jamais. Une fiche seule, elle, ne montre rien et part au ménage.

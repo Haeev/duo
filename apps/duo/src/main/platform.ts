@@ -410,7 +410,8 @@ export class Platform {
   private pairing: PairingRequest | null = null;
   /** Ordinateurs que le joueur a remis à plus tard: l'accueil les rappelle, sans rouvrir la fenêtre. */
   private readonly postponed = new Set<string>();
-  private quietUntil = 0;
+  /** Après un refus: la fenêtre ne surgit plus, et l'accueil montre la demande. */
+  private quietTimer: ReturnType<typeof setTimeout> | null = null;
   private lastIdle = true;
   private updates: UpdatesSnapshot = { check: { kind: 'never' }, games: new Map() };
   private appUpdate: AppUpdateView | null = null;
@@ -774,6 +775,7 @@ export class Platform {
    * depuis chaque place, avant de couper la liaison (HR12).
    */
   private async close(): Promise<void> {
+    this.endQuiet();
     this.quitting = true;
     this.quitConfirm = false;
     this.publish();
@@ -1052,6 +1054,7 @@ export class Platform {
         return { ok: true };
       case 'pairing:open':
         if (this.pairing !== null) this.postponed.delete(this.pairing.machineId);
+        this.endQuiet();
         return { ok: true };
       case 'notice:dismiss': {
         const about =
@@ -2113,19 +2116,14 @@ export class Platform {
   private onPairing(request: PairingRequest | null, end: 'done' | 'refused' | 'gone' | null): void {
     const before = this.pairing;
     this.pairing = request;
-    // Après un refus, qui se représente (sous ce nom ou un autre) attend à l'accueil: la fenêtre ne
-    // surgit plus toute seule.
-    if (request !== null && before === null && this.now() < this.quietUntil)
-      this.postponed.add(request.machineId);
     // Démentis par la suite: l'ordinateur est revenu, ou les deux sont reliés.
     if (request !== null && before === null) this.dropToasts('pairing-gone');
     if (before !== null && end === 'done') {
-      this.quietUntil = 0;
+      this.endQuiet();
       this.dropToasts('pairing-gone', 'pairing-refused');
       this.toast(before.kind === 'unknown' ? 'paired-apart' : 'paired', { name: before.name });
     } else if (before !== null && end === 'refused') {
-      this.postponed.add(before.machineId);
-      this.quietUntil = this.now() + PAIRING_QUIET_MS;
+      this.startQuiet();
       this.toast('pairing-refused', { name: before.name });
     } else if (before?.accepted === true && end === 'gone') {
       // Il avait dit oui: à son retour, le nouveau code s'affiche sans attendre à l'accueil.
@@ -2135,6 +2133,23 @@ export class Platform {
     this.publish();
   }
 
+  /**
+   * Un refus fait taire la fenêtre pour tous, le temps d'un silence, et ne vaut pas « Plus tard »: le
+   * vrai partenaire se représente peut-être sous l'identifiant que l'on vient de refuser.
+   */
+  private startQuiet(): void {
+    this.endQuiet();
+    this.quietTimer = setTimeout(() => {
+      this.quietTimer = null;
+      this.publish();
+    }, PAIRING_QUIET_MS);
+  }
+
+  private endQuiet(): void {
+    if (this.quietTimer !== null) clearTimeout(this.quietTimer);
+    this.quietTimer = null;
+  }
+
   private dropToasts(...kinds: readonly ToastKind[]): void {
     this.toasts = this.toasts.filter((toast) => 'game' in toast || !kinds.includes(toast.kind));
   }
@@ -2142,7 +2157,7 @@ export class Platform {
   private pairingView(): PairingRequestView | null {
     if (this.pairing === null) return null;
     const { machineId, ...view } = this.pairing;
-    return { ...view, open: !this.postponed.has(machineId) };
+    return { ...view, open: this.quietTimer === null && !this.postponed.has(machineId) };
   }
 
   private onLiaison(event: LiaisonEvent): void {
@@ -2151,8 +2166,10 @@ export class Platform {
         // L'historique montré est celui des deux joueurs présents.
         if (event.peer?.machineId !== this.peer?.machineId) this.historyCache.clear();
         this.peer = event.peer;
-        if (event.peer !== null) this.lastPeerProfile = event.peer.profile;
-        else {
+        if (event.peer !== null) {
+          this.lastPeerProfile = event.peer.profile;
+          this.dropToasts('pairing-gone');
+        } else {
           this.sync.disconnect();
           this.historySync.disconnect();
         }
@@ -2756,6 +2773,11 @@ export class Platform {
     );
     running.over = new Date(Math.max(Date.now() + Math.max(0, ahead), ...known));
     running.overUnsure = Math.abs(ahead) > CLOCK_DOUBT_MS;
+  }
+
+  private clocks(): 'agree' | 'apart' | null {
+    if (!this.deps.liaison.clocksMeasured()) return null;
+    return Math.abs(this.deps.liaison.peerClockAheadMs()) > CLOCK_DOUBT_MS ? 'apart' : 'agree';
   }
 
   /** La sauvegarde ne peut pas être reprise: retour au salon, avec la raison; rien n'est écrit. */
@@ -3718,6 +3740,7 @@ export class Platform {
           alone: !running.compared && running.over === null,
           over: running.over,
           unsure: running.overUnsure,
+          clocks: this.clocks(),
           unread: () => running.unreadSha,
           ...(running.members === null ? {} : { members: running.members }),
         },
@@ -3802,6 +3825,8 @@ export class Platform {
     this.toastId += 1;
     const id = this.toastId;
     const toast: Toast = { id, kind, name, ...(save === undefined ? {} : { save }) };
+    // Un avis à lire par sorte: le dernier remplace celui d'avant.
+    if (isLasting(toast)) this.dropToasts(kind);
     this.toasts = shownToasts([...this.toasts, toast]);
     if (isLasting(toast)) return;
     setTimeout(() => {

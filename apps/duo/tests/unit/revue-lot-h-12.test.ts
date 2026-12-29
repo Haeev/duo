@@ -12,6 +12,7 @@ import { t } from '../../src/renderer/textes';
 import {
   GAME_ID,
   bootMachine,
+  eventually,
   openSalon,
   settle,
   shutdown,
@@ -267,7 +268,7 @@ describe('LIMITE-1: le manque survit à la fermeture de Duo', () => {
     await until(net, 'copiée', () => a.state().salon?.peerCopy === 'up-to-date');
     await compared(net, again);
     expect(kind(again)).not.toBe('unreceived');
-    await settle(net, 500);
+    await notedOnly(net, again, 0);
     const loaded = await new MachineStore(again.dir).load();
     expect('settings' in loaded ? loaded.settings.strandedSaves : null).toEqual({});
   });
@@ -394,7 +395,13 @@ describe('les deux salons, la même histoire', () => {
     const theirs = await a.saves.write(GAME_ID, save(2), members);
     for (const machine of [a, b]) await machine.platform.refreshSaveSummaries();
     b.saves.updateHead = async (gameId, change) => {
-      const spy = vi.spyOn(safeWrite, 'writeJsonSafe').mockRejectedValue(failure('EBUSY'));
+      // Seul le disque de l'invité refuse: l'hôte écrit au même moment, par le même module.
+      const real = safeWrite.writeJsonSafe;
+      const spy = vi
+        .spyOn(safeWrite, 'writeJsonSafe')
+        .mockImplementation((file, ...rest) =>
+          file.startsWith(b.dir) ? Promise.reject(failure('EBUSY')) : real(file, ...rest),
+        );
       try {
         return await LocalSaves.prototype.updateHead.call(b.saves, gameId, change);
       } finally {
@@ -404,9 +411,13 @@ describe('les deux salons, la même histoire', () => {
     await together(net, a, b);
     await openSalon(net, a, b);
     await compared(net, a);
-    await settle(net, 1000);
+    // Reçue sans pouvoir s'écrire: ses octets sont là, la tête non.
+    await eventually(net, 'octets reçus', async () => {
+      const read = await b.saves.status(GAME_ID);
+      return read.kind === 'ok' && read.newerAll.some((copy) => copy.sha256 === theirs.sha256);
+    });
     await b.platform.refreshSaveSummaries();
-    await settle(net, 1000);
+    await until(net, 'dite', () => found(a)?.label === 'Compteur 41');
     const status = await b.saves.status(GAME_ID);
     expect(status).toMatchObject({
       newerAll: [{ sha256: theirs.sha256 }, { label: 'Compteur 41' }],
