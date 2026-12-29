@@ -1,6 +1,6 @@
 // L'allure du fiacre (`rendu/circulation/allure.ts`): roues et jambes posées sur le modèle livré.
 import { describe, expect, it } from 'vitest';
-import { CAB_GAIT, gaitParts, legPose, writeGait } from '../src/rendu/circulation/allure';
+import { CAB_GAIT, gaitParts, gaitRig, poseGait, writeGait } from '../src/rendu/circulation/allure';
 
 /** Un sommet par morceau: caisse, dessus d'une roue, pied avant gauche. */
 const REST = {
@@ -10,8 +10,8 @@ const REST = {
 
 function posed(distance: number, trot = 1): Float32Array {
   const out = REST.positions.slice();
-  const parts = gaitParts(REST.positions, CAB_GAIT);
-  writeGait(REST, parts, CAB_GAIT, distance, trot, out, REST.normals.slice());
+  const rig = gaitRig(REST.positions, CAB_GAIT);
+  writeGait(REST, rig, distance, trot, out, REST.normals.slice());
   return out;
 }
 
@@ -28,9 +28,11 @@ describe('allure du fiacre', () => {
 
   it('le pied posé recule d’autant que le fiacre avance: il ne glisse pas', () => {
     // Pied au sol pendant la première moitié de la foulée; sa place sur la route ne bouge pas.
+    const rig = gaitRig(REST.positions, CAB_GAIT);
     const ground = [0.1, 0.4, 0.8].map((d) => {
-      const { hip } = legPose(CAB_GAIT, d / CAB_GAIT.stride);
-      return d + CAB_GAIT.hip * Math.tan(hip);
+      poseGait(rig, d, 1);
+      const [cos = 1, sin = 0] = rig.legs;
+      return d + (CAB_GAIT.hip * sin) / cos;
     });
     for (const place of ground) expect(place).toBeCloseTo(ground[0] ?? Number.NaN, 4);
   });

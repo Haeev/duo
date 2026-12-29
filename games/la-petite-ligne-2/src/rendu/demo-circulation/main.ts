@@ -5,13 +5,16 @@
  * `pnpm dev`, puis `http://localhost:5173/src/rendu/demo-circulation/index.html`.
  *
  * Paramètres d'URL: `distance` (m parcourus, 0 par défaut), `trot` (0 arrêté, 1 en marche),
- * `fiacres` (0 à 5, 1 par défaut), `minute` (heure du jeu), `lacet`, `largeur`.
+ * `fiacres` (0 à 5, 1 par défaut), `cocher` (0: siège vide, comme à une place de repos), `minute`
+ * (heure du jeu), `lacet`, `largeur`. `demoCirculation.cost(n, images)` mesure la pose de `n`
+ * fiacres pendant `images` images: temps par image et octets créés.
  */
 import { loadContent } from '../../donnees/charger';
 import { ALL_DATA_FILES } from '../../donnees/fichiers-outils';
 import type { GameView } from '../../session';
 import { createPlaceState, createWorld } from '../../simulation/noyau/monde';
-import { CAB_GAIT, gaitParts, writeGait } from '../circulation/allure';
+import { CAB_GAIT, gaitRig, writeGait } from '../circulation/allure';
+import { withCoachman } from '../circulation/cocher';
 import { createRenderer, gameDecorModels, type RenderStats, type SceneVolume } from '../index';
 import { DEFAULT_GRAPHICS_OPTIONS } from '../options';
 
@@ -19,10 +22,14 @@ const PLACE = 'essai-circulation';
 
 declare global {
   interface Window {
-    demoCirculation: { ready: boolean; stats: RenderStats | null };
+    demoCirculation: {
+      ready: boolean;
+      stats: RenderStats | null;
+      cost: (cars: number, frames: number) => { ms: number; worst: number; moving: number } | null;
+    };
   }
 }
-const api: Window['demoCirculation'] = { ready: false, stats: null };
+const api: Window['demoCirculation'] = { ready: false, stats: null, cost: () => null };
 window.demoCirculation = api;
 
 const canvas = document.getElementById('scene');
@@ -89,13 +96,33 @@ await models.need(['ville-mobilier.glb']);
 await models.ready;
 const geometry = models.geometryOf('hackney-cab');
 if (geometry === null) throw new Error('fiacre absent');
+if (numberParam('cocher', 1) !== 0) geometry.copy(withCoachman(geometry));
 const positions = geometry.getAttribute('position').array;
 const normals = geometry.getAttribute('normal').array;
 if (!(positions instanceof Float32Array) || !(normals instanceof Float32Array))
   throw new Error('fiacre: attributs inattendus');
 const rest = { positions: positions.slice(), normals: normals.slice() };
-const parts = gaitParts(rest.positions, CAB_GAIT);
-writeGait(rest, parts, CAB_GAIT, distance, numberParam('trot', 1), positions, normals);
+const rig = gaitRig(rest.positions, CAB_GAIT);
+writeGait(rest, rig, distance, numberParam('trot', 1), positions, normals);
+api.cost = (count, frames) => {
+  const cars = Array.from({ length: count }, () => ({
+    positions: rest.positions.slice(),
+    normals: rest.normals.slice(),
+  }));
+  let total = 0;
+  let worst = 0;
+  for (let k = 0; k < frames; k++) {
+    const start = performance.now();
+    for (let i = 0; i < cars.length; i++) {
+      const car = cars[i];
+      if (car !== undefined) writeGait(rest, rig, k * 0.04 + i, 1, car.positions, car.normals);
+    }
+    const spent = performance.now() - start;
+    total += spent;
+    worst = Math.max(worst, spent);
+  }
+  return { ms: total / frames, worst, moving: rig.moving.length };
+};
 
 /** Des fiacres qui se suivent vers l'est, avancés de `distance`. */
 const cabs = Array.from(

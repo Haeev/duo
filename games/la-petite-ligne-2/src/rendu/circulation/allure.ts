@@ -81,75 +81,123 @@ export function gaitParts(positions: Float32Array, gait: Gait): Uint8Array {
   return parts;
 }
 
-/** Angle de la hanche et pli du genou d'une jambe, au moment `u` (0 à 1) de sa foulée. */
-export function legPose(gait: Gait, u: number): { readonly hip: number; readonly knee: number } {
-  const half = gait.stride / 4;
-  if (u < 0.5) {
-    // Au sol: le pied recule exactement de ce que le véhicule avance.
-    return { hip: Math.atan2(half * (1 - 4 * u), gait.hip), knee: 0 };
+/**
+ * De quoi poser l'allure sans rien créer à chaque image: les sommets qui bougent (les autres ne
+ * sont jamais relus) et la place de la pose des jambes. Un exemplaire par modèle suffit.
+ */
+export interface GaitRig {
+  readonly gait: Gait;
+  readonly parts: Uint8Array;
+  readonly moving: Uint32Array;
+  /** Par jambe: cosinus et sinus de la hanche, du genou, puis des deux ensemble. */
+  readonly legs: Float64Array;
+  /** Par roue: cosinus et sinus. */
+  readonly wheels: Float64Array;
+}
+
+export function gaitRig(positions: Float32Array, gait: Gait): GaitRig {
+  const parts = gaitParts(positions, gait);
+  const moving: number[] = [];
+  parts.forEach((part, i) => {
+    if (part > 0) moving.push(i);
+  });
+  return {
+    gait,
+    parts,
+    moving: Uint32Array.from(moving),
+    legs: new Float64Array(gait.legs.length * 6),
+    wheels: new Float64Array(gait.wheels.length * 2),
+  };
+}
+
+/**
+ * Pose des roues et des jambes pour `distance` mètres parcourus, écrite dans `rig`. Les angles se
+ * calculent ici même: un nombre à virgule rendu par une fonction serait un objet créé.
+ */
+export function poseGait(rig: GaitRig, distance: number, trot: number): void {
+  const { gait, legs, wheels } = rig;
+  let at = 0;
+  for (const wheel of gait.wheels) {
+    wheels[at++] = Math.cos(distance / wheel.radius);
+    wheels[at++] = Math.sin(distance / wheel.radius);
   }
-  // En l'air: la jambe revient devant, le genou plié.
-  const t = (u - 0.5) * 2;
-  const back = Math.atan2(half, gait.hip);
-  const ease = t * t * (3 - 2 * t);
-  return { hip: back * (2 * ease - 1), knee: gait.fold * Math.sin(Math.PI * t) };
+  const half = gait.stride / 4;
+  at = 0;
+  for (const leg of gait.legs) {
+    const turns = distance / gait.stride + leg.phase;
+    const u = turns - Math.floor(turns);
+    let hip: number;
+    let knee = 0;
+    // Au sol: le pied recule exactement de ce que le véhicule avance.
+    if (u < 0.5) hip = Math.atan2(half * (1 - 4 * u), gait.hip) * trot;
+    else {
+      // En l'air: la jambe revient devant, le genou plié.
+      const t = (u - 0.5) * 2;
+      hip = Math.atan2(half, gait.hip) * (2 * t * t * (3 - 2 * t) - 1) * trot;
+      knee = -gait.fold * Math.sin(Math.PI * t) * trot;
+    }
+    legs[at++] = Math.cos(hip);
+    legs[at++] = Math.sin(hip);
+    legs[at++] = Math.cos(knee);
+    legs[at++] = Math.sin(knee);
+    legs[at++] = Math.cos(hip + knee);
+    legs[at++] = Math.sin(hip + knee);
+  }
 }
 
 /**
  * Écrit `out` (positions, puis `outNormals`) pour `distance` mètres parcourus. `trot` de 0
- * (arrêté, jambes droites) à 1 (allure établie).
+ * (arrêté, jambes droites) à 1 (allure établie). Appelé à chaque image: rien n'y est créé.
  */
 export function writeGait(
   rest: { readonly positions: Float32Array; readonly normals: Float32Array },
-  parts: Uint8Array,
-  gait: Gait,
+  rig: GaitRig,
   distance: number,
   trot: number,
   out: Float32Array,
   outNormals: Float32Array,
 ): void {
-  const poses = gait.legs.map((leg) => {
-    const u = distance / gait.stride + leg.phase;
-    const pose = legPose(gait, u - Math.floor(u));
-    return { hip: pose.hip * trot, knee: pose.knee * trot };
-  });
-  for (let i = 0; i < parts.length; i++) {
+  poseGait(rig, distance, trot);
+  const { gait, parts, moving, legs, wheels } = rig;
+  const { positions, normals } = rest;
+  for (const i of moving) {
     const at = i * 3;
-    const part = parts[i] ?? 0;
-    if (part === 0) continue;
-    const y = rest.positions[at + 1] ?? 0;
-    const z = rest.positions[at + 2] ?? 0;
-    const ny = rest.normals[at + 1] ?? 0;
-    const nz = rest.normals[at + 2] ?? 0;
-    const wheel = gait.wheels[part - 1];
+    const part = (parts[i] ?? 1) - 1;
+    const y = positions[at + 1] ?? 0;
+    const z = positions[at + 2] ?? 0;
+    const ny = normals[at + 1] ?? 0;
+    const nz = normals[at + 2] ?? 0;
+    const wheel = gait.wheels[part];
     if (wheel !== undefined) {
-      const a = distance / wheel.radius;
-      const [c, s] = [Math.cos(a), Math.sin(a)];
+      const c = wheels[part * 2] ?? 1;
+      const s = wheels[part * 2 + 1] ?? 0;
       out[at + 1] = wheel.y + (y - wheel.y) * c - (z - wheel.z) * s;
       out[at + 2] = wheel.z + (y - wheel.y) * s + (z - wheel.z) * c;
       outNormals[at + 1] = ny * c - nz * s;
       outNormals[at + 2] = ny * s + nz * c;
       continue;
     }
-    const index = part - 1 - gait.wheels.length;
+    const index = part - gait.wheels.length;
     const leg = gait.legs[index];
-    const pose = poses[index];
-    if (leg === undefined || pose === undefined) continue;
+    if (leg === undefined) continue;
+    const o = index * 6;
     // Le bas de la jambe se plie vers l'arrière autour du genou, puis toute la jambe balance.
+    const low = y < gait.knee;
     let py = y;
     let pz = z;
-    let turn = 0;
-    if (y < gait.knee) {
-      turn = -pose.knee;
-      const [c, s] = [Math.cos(turn), Math.sin(turn)];
-      py = gait.knee + (y - gait.knee) * c + (z - leg.z) * s;
-      pz = leg.z - (y - gait.knee) * s + (z - leg.z) * c;
+    if (low) {
+      const kc = legs[o + 2] ?? 1;
+      const ks = legs[o + 3] ?? 0;
+      py = gait.knee + (y - gait.knee) * kc + (z - leg.z) * ks;
+      pz = leg.z - (y - gait.knee) * ks + (z - leg.z) * kc;
     }
-    const [c, s] = [Math.cos(pose.hip), Math.sin(pose.hip)];
+    const c = legs[o] ?? 1;
+    const s = legs[o + 1] ?? 0;
     out[at + 1] = gait.hip + (py - gait.hip) * c + (pz - leg.z) * s;
     out[at + 2] = leg.z - (py - gait.hip) * s + (pz - leg.z) * c;
-    const [tc, ts] = [Math.cos(pose.hip + turn), Math.sin(pose.hip + turn)];
-    outNormals[at + 1] = ny * tc + nz * ts;
-    outNormals[at + 2] = -ny * ts + nz * tc;
+    const nc = legs[low ? o + 4 : o] ?? 1;
+    const ns = legs[low ? o + 5 : o + 1] ?? 0;
+    outNormals[at + 1] = ny * nc + nz * ns;
+    outNormals[at + 2] = -ny * ns + nz * nc;
   }
 }
