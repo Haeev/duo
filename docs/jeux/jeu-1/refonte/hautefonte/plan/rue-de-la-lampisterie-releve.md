@@ -4,9 +4,9 @@ Fabriqué par `dessiner_lampisterie.py`; raisons et décisions dans `plan.md`, 5
 
 | Heure | Centres qui tiennent, aujourd'hui | Plan entier | Plan entier, hors carrefour |
 |---|---|---|---|
-| 8 h 15 | 36 sur 224 (16 %) | 133 sur 224 (59 %) | 125 sur 168 (74 %) |
-| 12 h 15 | 36 sur 224 (16 %) | 133 sur 224 (59 %) | 125 sur 168 (74 %) |
-| 18 h | 36 sur 224 (16 %) | 133 sur 224 (59 %) | 125 sur 168 (74 %) |
+| 8 h 15 | 106 sur 224 (47 %) | 183 sur 224 (82 %) | 154 sur 168 (92 %) |
+| 12 h 15 | 120 sur 224 (54 %) | 194 sur 224 (87 %) | 165 sur 168 (98 %) |
+| 18 h | 119 sur 224 (53 %) | 194 sur 224 (87 %) | 165 sur 168 (98 %) |
 
 | Cadre (centre) | Heure | Répond aujourd'hui: faire, toucher | Répondra: faire, toucher | Ce qui s'ajoute: on y voit | on y fait | on y lit ou touche |
 |---|---|---|---|---|---|---|
