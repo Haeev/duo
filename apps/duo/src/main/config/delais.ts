@@ -38,6 +38,8 @@ export interface Timings {
    * le retient plus de 5 s.
    */
   readonly systemClosingMs: number;
+  /** Bandeau par-dessus le jeu (échec de sauvegarde, réglages non lus). */
+  readonly saveBandMs: number;
   readonly beatMs: number;
 }
 
@@ -53,5 +55,6 @@ export const TIMINGS: Timings = {
   exitSaveMs: 5000,
   closingTotalMs: CLOSING_MAX_SECONDS * 1000,
   systemClosingMs: 4500,
+  saveBandMs: 10_000,
   beatMs: PLAY_CLOCK.beatMs,
 };

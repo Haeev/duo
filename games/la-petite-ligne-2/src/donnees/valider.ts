@@ -35,6 +35,8 @@ import { checkPlans } from '../simulation/fabrication/valider';
 import { validateMusic } from '../simulation/musique/valider';
 import { validateArchives } from '../simulation/rapprochements/valider';
 import { validateServices } from '../simulation/service/valider';
+import { PLACE_SYSTEMS } from '../simulation/noyau/systemes-de-lieu';
+import { tram } from '../simulation/tramway/porte';
 import { validateStreet } from '../simulation/rue/valider';
 import { validateOrders } from '../simulation/commandes/valider';
 import { validateRequests } from '../simulation/demandes/valider';
@@ -929,6 +931,18 @@ export function* contentChecks(content: Content): Steps<string[]> {
   problems.push(...validateStreet(content));
   yield;
   problems.push(...validateServices(content, { condition: checkCondition, effect: checkEffect }));
+  yield;
+  for (const place of [
+    ...Object.values(content.places).map((p) => p.def),
+    ...Object.values(content.awaited),
+  ])
+    for (const id of place.systems ?? [])
+      if (!PLACE_SYSTEMS.has(id))
+        problems.push(`lieux/${place.id}/lieu.json: système de lieu inconnu « ${id} »`);
+  problems.push(
+    ...(tram.now()?.validateTrams(content, { condition: checkCondition, effect: checkEffect }) ??
+      []),
+  );
   yield;
   problems.push(...validateArchives(content, { effect: checkEffect }));
   yield;

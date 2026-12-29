@@ -23,6 +23,7 @@ import { checkAgreementTags } from '../dialogues/accords';
 import { housingFacts } from '../logement/faits';
 import { archiveFacts, ARCHIVE_FACT_HEAD } from '../rapprochements/faits';
 import { serviceFacts, SERVICE_FACT_HEAD } from '../service/faits';
+import { tram } from '../tramway/porte';
 import { playerFactKey } from '../regles/memoire';
 import { isStoryCondition } from './conditions';
 import { decisionKey, previousDecisionKey } from './decisions';
@@ -110,6 +111,10 @@ export function collectFacts(content: Content): Map<string, FactValues> {
       for (const [key, values] of shopFacts(content, shop)) add(key, values);
     for (const def of Object.values(place.services))
       for (const [key, values] of serviceFacts(def)) add(key, values);
+    const trams = tram.now();
+    if (trams !== null)
+      for (const id of Object.keys(content.time.trams[place.def.id]?.meetings ?? {}))
+        add(trams.meetingKey(id), new Set([trams.TRAMWAY.memory.done]));
     const archives = content.book.archives[place.def.id];
     if (archives !== undefined)
       for (const [key, values] of archiveFacts(archives)) add(key, values);
@@ -138,6 +143,8 @@ function checkedHeads(content: Content): Set<string> {
   heads.add(firstBuyKey('x').split('.')[0] ?? '');
   heads.add(soldKey('x', 'y').split('.')[0] ?? '');
   heads.add(SERVICE_FACT_HEAD);
+  const trams = tram.now();
+  if (trams !== null) heads.add(trams.TRAMWAY.memory.head);
   heads.add(ARCHIVE_FACT_HEAD);
   return heads;
 }

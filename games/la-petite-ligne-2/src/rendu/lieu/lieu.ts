@@ -58,6 +58,8 @@ export interface ModelSource {
   instantiate(model: string, key?: string, state?: string | null): Object3D | null;
   /** Géométrie fusionnée d'un modèle, à poser en instances (végétation semée des grands lieux). */
   geometryOf?(model: string): BufferGeometry | null;
+  /** Charge des fichiers qui n'étaient pas du lancement (`LATE_DECORS`). */
+  need?(files: Iterable<string>): Promise<void>;
 }
 
 const bounds = new Box3();

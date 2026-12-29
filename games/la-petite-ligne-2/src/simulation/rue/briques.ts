@@ -19,6 +19,7 @@ import { inHours } from '../monde/calendrier';
 import { SIM_HZ } from '../noyau/constantes';
 import { bump, otherPlayer, recall, remember } from '../regles/memoire';
 import { removeItem } from '../sac/inventaire';
+import { tram } from '../tramway/porte';
 import { nextPassage, readVariant } from './lecture';
 import { STREET } from './reglages';
 
@@ -151,7 +152,9 @@ export const STREET_BRICKS: BrickRegistry = {
         : null;
     },
     use(sim, player, target) {
-      const at = nextPassage(target.params, sim.world.minutes);
+      // L'abri d'un arrêt suit l'horaire de sa ligne; ailleurs, celui de la fiche du meuble.
+      const at =
+        tram.now()?.shelterPassage(sim, target.id) ?? nextPassage(target.params, sim.world.minutes);
       const waiting = (target.states.wait ??= [null, null]);
       waiting[player] = at;
       sim.touch('place');

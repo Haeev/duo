@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "kind": "arret",
+  "id": "arcades",
+  "pourquoi": "Devant les Halles; la Rapide y a son terminus, trois minutes de correspondance. Son quartier n'est pas encore dans la carte: `platform` et `closed` suffiront à l'ouvrir.",
+  "name": "Arcades",
+  "district": "les Arcades",
+  "platform": null,
+  "closed": "Arcades. Rame en révision: c'est un tour d'essai, les portes ne s'ouvrent qu'à la Gare."
+}

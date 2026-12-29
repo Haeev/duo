@@ -732,7 +732,8 @@ export function createNotebook(
         world.common.chest,
         store,
         tabSignature,
-        // Ce qui reste à relire suit les faits et les étapes: la marque de l'onglet Quêtes.
+        // Ce qui reste à relire suit les faits, les étapes et le jour: la marque de l'onglet Quêtes.
+        world.common.day,
         Object.keys(world.progress.memory).length,
         Object.values(world.progress.quests).reduce((n, q) => n + (q.passed?.length ?? 0), 0),
       ]);

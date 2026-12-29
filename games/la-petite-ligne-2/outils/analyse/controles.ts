@@ -650,7 +650,7 @@ function regleHabitant(ctx: Contexte, line: QuestLineDef, step: QuestStepDef, no
       continue;
     }
     const endroits = endroitsHabitant(ctx, id);
-    if (endroits.length > 0 && !endroits.some((e) => ctx.acces.atteint(e.x, e.y, tous)))
+    if (endroits.length > 0 && !endroits.some((e) => ctx.acces.atteint(e.x, e.y, tous, true)))
       noter('habitant', principale, {
         ...base,
         sujet: `habitant ${id}`,

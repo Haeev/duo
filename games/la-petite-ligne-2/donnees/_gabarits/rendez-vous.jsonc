@@ -1,0 +1,30 @@
+// GABARIT: un rendez-vous à deux endroits, à la même heure. Fiche du dossier `tramway/` du lieu.
+// Créer: pnpm nouveau rendez-vous <id> <lieu>
+// Schéma: src/donnees/schemas/tramway.ts; moteur et recette: src/simulation/tramway/README.md
+{
+  "schema": 1,
+  "kind": "rendez-vous",
+  "id": "exemple-rendez-vous",
+  "pourquoi": "Dis qui a besoin de deux personnes au même instant, et pourquoi.",
+  "title": "Le rendez-vous d'exemple",
+  // Quand il est donné: d'ordinaire un fait écrit par un dialogue ("rendez-vous.<id>.ouvert").
+  "when": [{ "type": "need_at_least", "need": "hunger", "value": 0 }],
+  // Un joueur à chaque endroit, dans l'ordre qu'ils veulent. "point": un point de la carte et son rayon (m);
+  // "aboard": monté dans une ligne (et "departure": seulement la course qui part à cette minute).
+  "spots": [
+    { "type": "point", "name": "à l'arrêt", "point": "arret-gare", "radius": 5 },
+    { "type": "point", "name": "au kiosque", "point": "kiosque-client", "radius": 3 },
+  ],
+  // L'heure (minutes du jour), et l'écart permis avant et après.
+  "at": 900,
+  "tolerance": 1,
+  // Une moitié d'énoncé par joueur: aucune ne suffit seule. Le moteur choisit à qui va laquelle.
+  "halves": [
+    { "title": "La moitié des lieux", "lines": ["Tu sais où. Ta moitié sait quand."] },
+    { "title": "La moitié de l'heure", "lines": ["Tu sais quand. Ta moitié sait où."] },
+  ],
+  "met": "Vous y étiez tous les deux.",
+  "missed": "Manqué. Demain, même heure.",
+  // Effets de la réussite. Le fait "rendez-vous.<id>" vaut alors "fait": les dialogues le lisent.
+  "effects": [],
+}

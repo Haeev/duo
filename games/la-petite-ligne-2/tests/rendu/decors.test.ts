@@ -68,6 +68,8 @@ describe('décors livrés', () => {
       // Arrivé le 2026-12-28: palissades, arche du porche, étals, plaques et fontaine, chaîne
       // `assets-src/decors/mobilier-ville-2/`.
       'ville-places.glb',
+      // Arrivé le 2026-12-28 : la rame du tramway d'Hautefonte.
+      'ville-tramway.glb',
     ]);
   });
 

@@ -24,6 +24,7 @@ import { MINUTES_PER_DAY } from '../noyau/constantes';
 import { createPlaceState, placeAtArrival } from '../noyau/monde';
 import { CORE_TUNING } from '../noyau/reglages-noyau';
 import type { GameSystem, SimContext } from '../noyau/systemes';
+import { placeSystems } from '../noyau/systemes-de-lieu';
 import { STORY } from '../quetes/reglages';
 import { setPicture } from './noir';
 
@@ -119,6 +120,7 @@ function depart(sim: SimContext, to: string, arrival?: TripArrival): void {
     actor.gesture = null;
     actor.aim = null;
   }
+  placeSystems.leave?.(sim, left);
   left.leftOn = world.common.day;
   world.common.place = to;
   const known = world.places[to];

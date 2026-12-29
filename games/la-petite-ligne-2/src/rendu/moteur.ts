@@ -4,6 +4,7 @@
  * construit depuis ses données (ADR 0018). Le moteur ne nomme aucun contenu: tout vient des
  * données et des réglages.
  */
+import { LATE_DECORS } from './lieu/decors-manifeste';
 import type { Mesh } from 'three';
 import {
   ACESFilmicToneMapping,
@@ -129,6 +130,14 @@ import { RENDER_SETTINGS } from './reglages';
 import { createTable } from './table';
 import { Cut } from './voyage/coupure';
 import { TRIP_SETTINGS } from './voyage/reglages';
+import {
+  type CrowdYield,
+  loadTramRender,
+  type RideScene,
+  type TramLayer,
+  type TramRender,
+  type TramStats,
+} from './tramway/index';
 import { TripScene } from './voyage/scene';
 import { withClients } from './service/clients';
 import { ServiceLayer } from './service/couche';
@@ -235,6 +244,8 @@ export interface RenderStats {
   readonly tiles: TileStats | null;
   /** Trains des événements à l'écran (`lieu/trains.ts`), `null` dans un lieu sans train. */
   readonly trains: TrainStats | null;
+  /** Rames du tramway à l'écran (`tramway/`), `null` sans réseau. */
+  readonly trams: TramStats | null;
   /** Foule d'ambiance (`foule/couche.ts`, ADR 0026), `null` dans un lieu sans foule. */
   readonly crowd: CrowdStats | null;
 }
@@ -488,6 +499,13 @@ class Engine implements GameRenderer {
   private tiled: TiledPlace | null = null;
   /** Trains des événements du lieu (grand lieu dont un événement amène un train), `null` sinon. */
   private trains: TrainLayer | null = null;
+  /** Tramway du lieu (`tramway/`, lot chargé à l'entrée), et la scène du voyage de ce joueur. */
+  private trams: TramLayer | null = null;
+  private tramsLoading = false;
+  private tramKit: TramRender | null = null;
+  private ride: RideScene | null = null;
+  /** Passants arrêtés au bord de la voie quand une rame roule. */
+  private crowdYield: CrowdYield | null = null;
   /** Foule d'ambiance du lieu (ADR 0026): seulement s'il la déclare (`foule.json`). */
   private crowd: CrowdLayer | null = null;
   /** Pieds affichés des deux joueurs, relus à chaque image pour le pas de côté de la foule. */
@@ -609,8 +627,14 @@ class Engine implements GameRenderer {
   private readonly groundAt = (x: number, y: number): number => this.tiled?.heightAt(x, y) ?? 0;
   private readonly waterAt = (x: number, y: number): number | null =>
     this.tiled?.waterSurfaceAt(x, y) ?? null;
+  /** Sous un voyageur debout dans une rame, le plancher; ailleurs, le sol. */
+  private readonly standAt = (x: number, y: number): number =>
+    this.trams?.floorAt(x, y) ?? this.groundAt(x, y);
   private readonly resolveAim = (id: string): Aimable | null =>
-    this.place?.aimable(id) ?? this.vehicles?.aimable(id) ?? this.characters.aimable(id);
+    this.place?.aimable(id) ??
+    this.trams?.aimable(id) ??
+    this.vehicles?.aimable(id) ??
+    this.characters.aimable(id);
   private frameMs = 0;
   private readonly subjects: { x: number; y: number; z: number }[] = [];
   private readonly toCamera = { x: 0, y: 1, z: 0 };
@@ -887,6 +911,145 @@ class Engine implements GameRenderer {
     this.startCut();
   }
 
+  /** Demande le lot du tramway, puis pose ses rames si l'on est toujours dans ce lieu. */
+  private loadTrams(id: string, place: PlaceContent): void {
+    if (this.tramKit !== null) {
+      this.placeTrams(this.tramKit, place);
+      return;
+    }
+    this.tramsLoading = true;
+    const models = this.options.models?.need?.(LATE_DECORS);
+    void Promise.all([loadTramRender(), models]).then(([kit]) => {
+      this.tramsLoading = false;
+      this.tramKit = kit;
+      if (this.disposed || this.place?.description.id !== id || this.trams !== null) return;
+      this.placeTrams(kit, place);
+      this.refreshLights(this.place);
+    });
+  }
+
+  private placeTrams(kit: TramRender, place: PlaceContent): void {
+    this.trams = new kit.TramLayer(
+      place,
+      this.options.view.content,
+      this.options.models ?? null,
+      { standIn: this.standInMaterial, ink: this.ink?.volume ?? null },
+      this.groundAt,
+    );
+    this.crowdYield = new kit.CrowdYield(place);
+    this.scene.add(this.trams.root);
+  }
+
+  private dropTrams(): void {
+    this.endRide();
+    this.trams?.dispose();
+    this.trams = null;
+    this.crowdYield = null;
+  }
+
+  /** Un voyageur parti hors de la vue ne se dessine pas. */
+  private hiddenPlayers(): readonly [boolean, boolean] {
+    const away = this.trams?.away;
+    if (away === undefined) return this.hidden;
+    return [this.hidden[0] || away[0], this.hidden[1] || away[1]];
+  }
+
+  /**
+   * Ce joueur est en tram entre deux quartiers: la ville défile à la place de la rue (l'autre
+   * joueur, resté à quai, voit toujours la sienne).
+   */
+  private drawRide(dt: number, world: ReadonlyWorld, local: 0 | 1): boolean {
+    const kit = this.tramKit;
+    const state = world.places[world.common.place];
+    const { content } = this.options.view;
+    const moment =
+      kit === null || this.trams === null || this.imposed !== null
+        ? null
+        : kit.rideMoment(content, world, this.trams, local);
+    if (kit === null || moment === null || state === undefined) {
+      this.endRide();
+      return false;
+    }
+    if (this.ride === null) {
+      const line = content.time.trams[world.common.place]?.lines[moment.line];
+      this.ride = new kit.RideScene(
+        this.standInMaterial,
+        this.ink !== null,
+        this.options.models ?? null,
+        line?.consist ?? [],
+      );
+      this.ride.showLine(line?.letter ?? 'A');
+      this.scene.add(this.ride.root);
+      this.tripCast = tripCast(world, state);
+      this.characters.reset();
+      this.highlight.release();
+      this.startCut();
+    }
+    const cast = this.tripCast;
+    if (cast === null) return false;
+    this.showStreet(false);
+    const frame = this.ride.apply(moment, dt, this.trams?.minutes ?? world.minutes);
+    for (const index of PLAYER_INDICES) {
+      const actor = frame.players[index];
+      const body = cast.bodies[index];
+      body.x = actor.x;
+      body.y = actor.y;
+      body.facing = actor.facing;
+      body.speed = actor.speed;
+    }
+    const floor = frame.players[local].z ?? 0;
+    const pose = this.tripPose;
+    Object.assign(pose, frame.camera);
+    this.characters.update({
+      dt,
+      world: cast.world,
+      place: cast.place,
+      cameraYaw: pose.yaw,
+      hidden: [!frame.players[0].visible, !frame.players[1].visible],
+      ground: () => floor,
+    });
+    this.poseCamera(pose);
+    this.ride.fade(dt, frame.players, this.toCamera);
+    this.highlight.update(dt, null, this.resolveAim);
+    const radius = viewRadius(pose, this.aspect);
+    this.daylight.update(world.minutes, pose.x, pose.y, radius);
+    this.background.copy(this.daylight.tableColor);
+    this.indoor = false;
+    this.forgetPassage();
+    // La ville continue de se bâtir, cachée, là où il descendra.
+    const ahead = kit.rideAhead(content, world, local);
+    this.tiled?.update(dt, ahead.x, ahead.y, radius, 0, [], this.toCamera);
+    this.tripLights.lamps = this.ride.lamps;
+    this.draw(dt, world, pose.x, pose.y, radius, this.tripLights);
+    this.measure(dt);
+    return true;
+  }
+
+  /** Montre ou cache tout ce qui est dans la rue. */
+  private showStreet(shown: boolean): void {
+    if (this.place !== null) this.place.root.visible = shown;
+    if (this.tiled !== null) this.tiled.root.visible = shown;
+    if (this.trains !== null) this.trains.root.visible = shown;
+    if (this.smoke !== null) this.smoke.mesh.visible = shown && this.smokeOn;
+    if (this.trams !== null) this.trams.root.visible = shown;
+    if (this.crowd !== null) this.crowd.mesh.visible = shown;
+    if (this.vehicles !== null) this.vehicles.root.visible = shown;
+    if (this.skittles !== null) this.skittles.root.visible = shown;
+    if (this.service !== null) this.service.root.visible = shown;
+    this.table.visible = shown;
+  }
+
+  private endRide(): void {
+    if (this.ride === null) return;
+    this.ride.dispose();
+    this.ride = null;
+    this.tripCast = null;
+    this.showStreet(true);
+    this.characters.reset();
+    this.rig.detach();
+    this.startCut();
+  }
+
   /** Arrivée dans un lieu, scène du train: aucun saut à fondre, aucune image à retenir. */
   private forgetPassage(): void {
     this.passage.reset();
@@ -936,6 +1099,11 @@ class Engine implements GameRenderer {
     if (outdoor && this.trains !== null && this.trains.lamps.length > 0)
       this.lights = {
         lamps: [...this.lights.lamps, ...this.trains.lamps],
+        windows: this.lights.windows,
+      };
+    if (outdoor && this.trams !== null && this.trams.lamps.length > 0)
+      this.lights = {
+        lamps: [...this.lights.lamps, ...this.trams.lamps],
         windows: this.lights.windows,
       };
   }
@@ -1091,6 +1259,7 @@ class Engine implements GameRenderer {
     this.place = null;
     this.tiled?.dispose();
     this.tiled = null;
+    this.dropTrams();
     this.trains?.dispose();
     this.trains = null;
     this.crowd?.dispose();
@@ -1223,6 +1392,7 @@ class Engine implements GameRenderer {
       );
       this.scene.add(this.trains.root);
     }
+    if (tiled && content.time.trams[id] !== undefined) this.loadTrams(id, place);
     // Foule d'ambiance (rendu encré): un lieu sans `foule.json` n'en crée rien.
     if (this.ink !== null && CrowdLayer.wanted(place)) {
       this.crowd = new CrowdLayer(place, content, this.ink, this.groundAt);
@@ -1393,6 +1563,7 @@ class Engine implements GameRenderer {
         this.place = null;
         this.tiled?.dispose();
         this.tiled = null;
+        this.dropTrams();
         this.trains?.dispose();
         this.trains = null;
         this.crowd?.dispose();
@@ -1419,6 +1590,10 @@ class Engine implements GameRenderer {
       world?.common.phase === 'travel' && (world.common.travel?.since ?? null) !== null;
     if (world !== null && travelling && this.drawTrip(dt, alpha, world)) return;
     this.endTrip();
+    if (world !== null) {
+      this.trams?.advance(dt, world);
+      if (this.drawRide(dt, world, view.localIndex() ?? 0)) return;
+    }
     // Le lieu voulu attend encore son code (`cityCodeReady`): l'ancien ne se montre pas à sa place.
     const place = this.place?.description.id === placeId ? this.place : null;
     const state = world === null || placeId === null ? undefined : world.places[placeId];
@@ -1528,6 +1703,9 @@ class Engine implements GameRenderer {
       this.vehicles.root.visible = room === null;
       this.vehicles.advance(dt, world);
     }
+    if (this.trams !== null) {
+      this.trams.root.visible = room === null;
+    }
     if (this.skittles !== null) {
       this.skittles.root.visible = room === null;
       if (this.options.skittles !== undefined) this.skittles.update(this.options.skittles, dt);
@@ -1538,8 +1716,8 @@ class Engine implements GameRenderer {
       place: this.service === null ? state : withClients(view.content, world, state, local),
       cameraYaw: this.rig.yawAngle(),
       visibleAt: this.visibleAt,
-      hidden: imposed?.hidePlayers ?? this.hidden,
-      ground: (this.tiled?.relief ?? null) === null ? null : this.groundAt,
+      hidden: imposed?.hidePlayers ?? this.hiddenPlayers(),
+      ground: (this.tiled?.relief ?? null) === null ? null : this.standAt,
       ...(this.vehicles === null ? {} : { riders: this.vehicles.riders }),
     });
     this.service?.update(world, local, (index) => this.characters.playerPosition(index));
@@ -1617,13 +1795,15 @@ class Engine implements GameRenderer {
       this.trains.root.visible = room === null;
       if (room === null) this.trains.update(dt, world, subjects, this.toCamera);
     }
+    if (this.trams !== null && room === null) this.trams.update(dt, subjects, this.toCamera);
     if (this.crowd !== null) {
       // Dehors seulement, comme les trains.
       this.crowd.mesh.visible = room === null;
       if (room === null) {
         this.crowdPlayers[0] = this.characters.playerPosition(0);
         this.crowdPlayers[1] = this.characters.playerPosition(1);
-        this.crowd.update(dt, world, this.held, this.crowdPlayers);
+        if (this.trams !== null) this.crowdYield?.begin(this.trams.current());
+        this.crowd.update(dt, world, this.held, this.crowdPlayers, this.crowdYield);
       }
     }
     if (this.vehicles !== null && room === null)
@@ -1945,10 +2125,12 @@ class Engine implements GameRenderer {
       height: this.bufferHeight,
       shadows: this.renderer.shadowMap.enabled,
       frameMs: this.frameMs,
-      warm: this.ink?.warm() ?? true,
+      // Un lieu à tramway n'est prêt qu'une fois ses rames posées.
+      warm: (this.ink?.warm() ?? true) && !this.tramsLoading,
       fade: this.fade,
       tiles: this.tiled?.stats() ?? null,
       trains: this.trains?.stats ?? null,
+      trams: this.trams?.stats ?? null,
       crowd: this.crowd?.stats ?? null,
     };
   }
@@ -1969,6 +2151,7 @@ class Engine implements GameRenderer {
     this.place = null;
     this.tiled?.dispose();
     this.tiled = null;
+    this.dropTrams();
     this.trains?.dispose();
     this.trains = null;
     this.crowd?.dispose();

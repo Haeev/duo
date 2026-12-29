@@ -16,6 +16,7 @@ import { DIRECTION_KEYS, type Direction, type Tab, type TabDeps } from './onglet
 import type { PlanRead } from './plan';
 import type { FollowStore } from './quetes';
 import type { SharedTabState } from './habitants';
+import type { Indicator } from '../tramway/indicateur';
 import { CARNET_TEXTS } from './textes';
 
 const T = CARNET_TEXTS.map;
@@ -309,13 +310,44 @@ export interface MapTabOptions {
     followed: string | null,
   ) => { x: number; y: number } | null;
   readonly shared: SharedTabState;
+  /** Page de l'Indicateur du tramway (lot à part), `null` dans un lieu sans tramway. */
+  readonly timetable?: (world: ReadonlyWorld) => (() => Promise<Indicator>) | null;
 }
+
+/** Touche qui passe de la carte aux horaires du tramway. */
+const TIMETABLE_KEY = 'KeyH';
 
 export function createMapTab(deps: TabDeps, options: MapTabOptions): Tab {
   let cursor: string | null = null;
   /** Les positions ne bougent à l'écran que toutes les `mapRefreshMs`. */
   let refresh = 0;
   let consumedFocus: string | null = null;
+  /** L'Indicateur est la seconde page de l'onglet; son code se charge à la première ouverture. */
+  let timetable = false;
+  let indicator: Indicator | null = null;
+
+  function openTimetable(world: ReadonlyWorld): boolean {
+    const load = options.timetable?.(world) ?? null;
+    if (load === null) return false;
+    timetable = !timetable;
+    if (timetable && indicator === null)
+      void load().then((page) => {
+        indicator = page;
+        deps.invalidate();
+      });
+    deps.invalidate();
+    return true;
+  }
+
+  function timetableButton(world: ReadonlyWorld): HTMLElement | null {
+    if ((options.timetable?.(world) ?? null) === null) return null;
+    const button = el('button', { type: 'button', class: 'carte__horaires' }, [
+      el('span', { class: 'key', text: deps.keyLabel(TIMETABLE_KEY) }),
+      T.timetable,
+    ]);
+    button.addEventListener('click', () => openTimetable(world));
+    return button;
+  }
 
   function placeFor(read: MapRead, model: MapModel, local: PlayerIndex): string | null {
     const focus = options.shared.mapFocus;
@@ -333,6 +365,10 @@ export function createMapTab(deps: TabDeps, options: MapTabOptions): Tab {
 
   return {
     render(world, local) {
+      if (timetable && (options.timetable?.(world) ?? null) !== null) {
+        if (indicator !== null) return indicator.render(world, local);
+        return { left: [el('p', { text: T.timetableLoading })], right: null, full: true };
+      }
       const read = options.read(world, local);
       if (read === null) {
         const hint = options.hint?.(world) ?? null;
@@ -343,6 +379,7 @@ export function createMapTab(deps: TabDeps, options: MapTabOptions): Tab {
               el('h2', { text: T.none }),
               ...(hint === null ? [] : [el('p', { text: hint })]),
             ]),
+            timetableButton(world),
           ],
           right: null,
           full: true,
@@ -391,9 +428,14 @@ export function createMapTab(deps: TabDeps, options: MapTabOptions): Tab {
             text: `${p.name}${p.occupants.length > 0 ? ` : ${p.occupants.map((o) => o.name).join(', ')}` : ''}`,
           }),
         );
-      return { left: [frame, caption, legend, list], right: null, full: true };
+      return {
+        left: [frame, caption, legend, timetableButton(world), list],
+        right: null,
+        full: true,
+      };
     },
     signature(world, local) {
+      if (timetable) return `horaires ${indicator?.signature(world, local) ?? ''}`;
       const read = options.read(world, local);
       if (read === null) return 'none';
       const bucket = Math.floor(performance.now() / CARNET_TUNING.mapRefreshMs);
@@ -408,8 +450,14 @@ export function createMapTab(deps: TabDeps, options: MapTabOptions): Tab {
       ]);
     },
     key(code, _shift, world, local) {
+      if (code === TIMETABLE_KEY) return openTimetable(world);
       const dir = DIRECTION_KEYS[code];
       if (dir === undefined) return false;
+      if (timetable) {
+        if (dir === 'left' || dir === 'right') indicator?.move(world, dir === 'left' ? -1 : 1);
+        deps.invalidate();
+        return true;
+      }
       const read = options.read(world, local);
       if (read === null) return true;
       const model = mapModel(read);
@@ -418,10 +466,16 @@ export function createMapTab(deps: TabDeps, options: MapTabOptions): Tab {
       return true;
     },
     hints() {
+      if (timetable)
+        return [
+          { codes: ['KeyA', 'KeyD'], label: T.stopKeys },
+          { codes: [TIMETABLE_KEY], label: T.backToMap },
+        ];
       return [{ codes: ['KeyW', 'KeyA', 'KeyS', 'KeyD'], label: T.cursorKeys }];
     },
     closed() {
       cursor = null;
+      timetable = false;
       options.shared.mapFocus = null;
       consumedFocus = null;
     },

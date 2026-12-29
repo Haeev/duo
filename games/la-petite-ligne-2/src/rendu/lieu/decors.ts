@@ -21,6 +21,7 @@ import {
   decorFiles,
   firstPiece,
   jitterOf,
+  LATE_DECORS,
   shownModel,
 } from './decors-manifeste';
 
@@ -230,21 +231,34 @@ export class DecorModels implements ModelSource {
 
   constructor(
     private readonly manifest: DecorManifest = DECOR_MANIFEST,
-    load: (file: string) => Promise<GLTF> = loadFromAssets,
+    private readonly load: (file: string) => Promise<GLTF> = loadFromAssets,
     /** Autre chargement à attendre avec les décors (bâtiments des lieux). */
     also: Promise<void> = Promise.resolve(),
+    /** Fichiers que `ready` n'attend pas: ils se demandent (`need`). */
+    late: ReadonlySet<string> = new Set(),
   ) {
-    this.ready = Promise.all(
-      decorFiles(manifest).map(async (file) => {
-        this.store(file, await load(file));
+    this.ready = this.need(decorFiles(manifest).filter((file) => !late.has(file))).then(() => also);
+  }
+
+  private readonly asked = new Map<string, Promise<void>>();
+
+  /** Charge ces fichiers, une fois chacun. Se résout toujours. */
+  need(files: Iterable<string>): Promise<void> {
+    return Promise.all(
+      [...files].map((file) => {
+        let one = this.asked.get(file);
+        if (one === undefined) {
+          // Un fichier manquant ou abîmé: ses modèles restent en formes provisoires.
+          one = this.read(file).catch(() => undefined);
+          this.asked.set(file, one);
+        }
+        return one;
       }),
-    )
-      .then(
-        () => undefined,
-        // Un fichier manquant ou abîmé: ses modèles restent en formes provisoires, la partie continue.
-        () => undefined,
-      )
-      .then(() => also);
+    ).then(() => undefined);
+  }
+
+  private async read(file: string): Promise<void> {
+    this.store(file, await this.load(file));
   }
 
   /** Range les modèles d'un fichier; leur numéro de pièce ne dépend ni de son arrivée ni des autres. */
@@ -252,6 +266,12 @@ export class DecorModels implements ModelSource {
     const { manifest } = this;
     let piece = firstPiece(file);
     floatAttributes(gltf.scene);
+    // Deux modèles d'un même fichier peuvent nommer pareil leurs parties (les portières des deux
+    // caisses d'une rame): le chargeur renomme la seconde, on lui rend son nom du manifeste.
+    gltf.scene.traverse((node) => {
+      const { name } = node.userData as { name?: unknown };
+      if (typeof name === 'string') node.name = name;
+    });
     for (const node of gltf.scene.children) {
       const sheet = manifest.models[node.name];
       if (sheet === undefined) continue;
@@ -328,6 +348,11 @@ let shared: DecorModels | null = null;
 export function gameDecorModels(): DecorModels {
   // Le jeu attend `ready` avant d'entrer dans le premier lieu: les bâtiments livrés des lieux
   // (rendu encré) se chargent dans la même attente, sinon ils resteraient en volumes provisoires.
-  shared ??= new DecorModels(DECOR_MANIFEST, loadFromAssets, gamePlaceBuildings().ready);
+  shared ??= new DecorModels(
+    DECOR_MANIFEST,
+    loadFromAssets,
+    gamePlaceBuildings().ready,
+    LATE_DECORS,
+  );
   return shared;
 }

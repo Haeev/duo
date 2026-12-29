@@ -2,6 +2,7 @@
  * Toutes les fiches d'un coup, lots des lieux compris: pour l'Atelier et les pages de
  * démonstration, qui ne voyagent pas. Le jeu lit `fichiers.ts`, puis les lots à la demande.
  */
+import '../simulation/noyau/systemes-de-lieu-tous';
 import { DATA_FILES } from './fichiers';
 import { lotPlaces, placeFiles } from './lots';
 

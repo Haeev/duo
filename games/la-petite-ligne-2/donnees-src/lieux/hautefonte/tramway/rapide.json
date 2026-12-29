@@ -1,0 +1,131 @@
+{
+  "schema": 1,
+  "kind": "ligne-de-tram",
+  "id": "rapide",
+  "pourquoi": "Le direct de la Gare aux Arcades par le viaduc de la Mirande (03, section 3): huit minutes, toutes les vingt minutes de 6 h à 21 h 40, dans les deux sens. Deux postes de conduite: elle rebrousse au butoir, au pied de la rampe.",
+  "name": "la Rapide",
+  "letter": "B",
+  "color": "#B5472F",
+  "services": [
+    {
+      "id": "aller",
+      "calls": [
+        {
+          "stop": "gare",
+          "leg": null
+        },
+        {
+          "stop": "arcades",
+          "leg": {
+            "minutes": 8,
+            "scenery": ["viaduc", "pont", "rue"],
+            "riders": [
+              "Sur la Mirande, je regarde mes chaussures. Au moins, j'ai les deux.",
+              "Avec la Rapide, on gagne du temps. Personne ne sait où il le range.",
+              "Le vent secoue le pont. Ma voisine récite l'horaire pour se calmer."
+            ]
+          }
+        }
+      ],
+      "from": 360,
+      "to": 1300,
+      "every": 20,
+      "extra": [],
+      "cancelled": []
+    },
+    {
+      "id": "retour",
+      "calls": [
+        {
+          "stop": "arcades",
+          "leg": null
+        },
+        {
+          "stop": "gare",
+          "leg": {
+            "minutes": 8,
+            "scenery": ["rue", "pont", "viaduc"],
+            "riders": [
+              "Les vitrines des Arcades, ça coûte cher même à regarder.",
+              "La statue aurait salué la dernière rame. Ou bien c'était le vin.",
+              "Averse sur la Mirande: on voit la ville à travers une carafe."
+            ]
+          }
+        }
+      ],
+      "from": 360,
+      "to": 1300,
+      "every": 20,
+      "extra": [],
+      "cancelled": []
+    }
+  ],
+  "dwell": 1,
+  "layover": 12,
+  "lead": 2,
+  "rest": 3,
+  "speed": {
+    "cruise": 7,
+    "accel": 0.9,
+    "depot": 3
+  },
+  "consist": [
+    {
+      "model": "tram-city-motor",
+      "front": 3.3,
+      "back": 3.3,
+      "doors": [1.9, -1.9]
+    },
+    {
+      "model": "tram-city-trailer",
+      "front": 3.3,
+      "back": 3.3,
+      "doors": [1.9, -1.9]
+    }
+  ],
+  "fare": {
+    "cents": 50,
+    "ticket": "ticket-de-tramway",
+    "free": [
+      {
+        "type": "remembered",
+        "key": "hautefonte.acte1.visas-complets",
+        "equals": "fait"
+      }
+    ]
+  },
+  "open": [
+    {
+      "type": "remembered",
+      "key": "hautefonte.acte1.visas-complets",
+      "equals": "fait"
+    }
+  ],
+  "closed": "La Rapide est réservée aux badges de service. La Compagnie est lente, pas méchante.",
+  "crew": [
+    {
+      "from": 0,
+      "to": 1440,
+      "name": "Le conducteur de la Rapide",
+      "villager": null,
+      "punch": [
+        "Ticket. Clac. Suivant.",
+        "Un trou, pas deux. Le règlement est formel.",
+        "Poinçonné. Avancez vers le fond, il est derrière vous."
+      ],
+      "towards": {
+        "arcades": [
+          "Direct. Pas d'arrêt. Pas de bavardage.",
+          "Pont. Dévers. Accrochez-vous avant, pas pendant.",
+          "Huit minutes. Je ne les arrondis pas."
+        ],
+        "gare": [
+          "Retour. Même pont. Sens inverse.",
+          "Gare dans huit minutes. Sept si vous cessez de me le demander.",
+          "Regardez devant. C'est là que nous allons."
+        ]
+      },
+      "terminus": "{arret}. Terminus. Descendez dans l'ordre où vous êtes montés."
+    }
+  ]
+}

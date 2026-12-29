@@ -16,12 +16,14 @@
  *   `sourcils`: { `couleur`, `epais` }; `iris`; `nez` (rond, pointu, fort);
  * - `haut`: { `type` (pull, col-roule, tee, debardeur, robe, veste), `couleur`, `col` (robe: couleur
  *   du col claudine; veste: couleur de la chemise) }; `gilet`: couleur ou null; `bonnet`: { `couleur`, `bas` (cache les yeux) };
- *   `casquette`: { `couleur`, `lisere`, `bas` };
+ * - `casquette`: { `couleur`, `lisere`, `bas` } (hat-cap de contrôleur); sans `lisere`, casquette
+ *   plate à courte visière. Absente si la fiche n'en porte pas;
  * - `bouche`: humeur de repos (sourire, coin, plat); `yeux`: ouverts, mi-clos (endormi), caches;
  *   `content`: rire ou clin (clin d'oeil); `pilosite`: moustache, barbe, trois-jours;
- *   `lunettes`: rondes; `joues`: rougeur au repos; `accessoires`: noms de `PROPS` (le métier);
+ *   `lunettes`: rondes; `joues`: rougeur au repos; `teinte_joues`: tissu de la rougeur du rire (peaux sombres; rose sinon); `accessoires`: noms de `PROPS` (le métier);
  * - `compact`: contours encrés écrits en écarts (même dessin, moitié moins d'octets). Les portraits
  *   d'avant le budget du lot ne le portent pas: ils ne changent pas d'un octet.
+ * - `pas`: pas d'échantillonnage du trait (1.1 sinon); un peu plus large, il allège un portrait chargé.
  * Couleurs: noms du nuancier 0.2 (`nuancier-v02.json`), tissus et cheveux du catalogue.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -481,6 +483,21 @@ const PROPS = {
   <path d="${P`M${C - 84} 232 Q${C - 90} 212 ${C - 78} 203 L${C - 60} 202 Q${C - 48} 212 ${C - 56} 232 Z`}" fill="${skin}"/>
   <path d="${P`M${C - 76} 212 Q${C - 68} 208 ${C - 60} 212 M${C - 77} 221 Q${C - 68} 217 ${C - 59} 221`}" fill="none" stroke="${INK}" data-w="0.5"/>`,
   }),
+  // Conductrice de tramway: deux cloches de laiton sur une même poignée, une grave et une aiguë.
+  cloches: (g, b, { skin }) => {
+    const bell = (x, y, w, h, id) =>
+      `<circle cx="${n(x)}" cy="${n(y + h + 2)}" r="${n(w * 0.27)}" fill="${LEATHER_DARK}" data-w="0.5"/>
+  <path id="${id}" d="${P`M${x - w} ${y + h} Q${x - w * 0.62} ${y + h * 0.75} ${x - w * 0.62} ${y + h * 0.4} Q${x - w * 0.55} ${y} ${x} ${y} Q${x + w * 0.55} ${y} ${x + w * 0.62} ${y + h * 0.4} Q${x + w * 0.62} ${y + h * 0.75} ${x + w} ${y + h} Z`}" fill="${BRASS}" data-w="0.7"/>
+  <path data-clip="${id}" data-w="0" d="${P`M${x + w * 0.2} ${y - 2} L${x + w + 3} ${y - 2} L${x + w + 3} ${y + h + 2} L${x + w * 0.35} ${y + h + 2} Z`}" fill="#8E6A26"/>`;
+    return {
+      front: `<path d="${P`M${C - 58} 212 L${C - 57} 157 L${C - 50} 157 L${C - 49} 212 Z`}" fill="${LEATHER}" data-w="0.6"/>
+  <path d="${P`M${C - 75} 160 L${C - 33} 160 L${C - 33} 165 L${C - 75} 165 Z`}" fill="${STEEL}" data-w="0.55"/>
+  ${bell(C - 75, 157, 16, 29, 'cloche-grave')}
+  ${bell(C - 33, 157, 11, 20, 'cloche-aigue')}
+  <path d="${P`M${C - 72} 232 Q${C - 77} 214 ${C - 65} 207 L${C - 43} 206 Q${C - 32} 215 ${C - 39} 232 Z`}" fill="${skin}"/>
+  <path d="${P`M${C - 63} 215 Q${C - 54} 211 ${C - 45} 215 M${C - 64} 223 Q${C - 54} 219 ${C - 44} 223`}" fill="none" stroke="${INK}" data-w="0.5"/>`,
+    };
+  },
   // Agent de consigne: l'étiquette numérotée d'un bagage, au bout de sa ficelle.
   etiquette: (g, b) => ({
     front: `<path data-w="0.5" fill="none" stroke="${INK}" d="${P`M${C + 18} ${b.ty + 12} Q${C + 34} ${b.ty + 20} ${C + 36} ${b.ty + 32}`}"/>
@@ -603,6 +620,25 @@ function beanie(g, b, hairColor) {
       .join(' ')}"/>`,
   );
   return out;
+}
+/**
+ * Casquette plate (hat-cap): calotte large et aplatie, courte visière, bouton au sommet. La visière
+ * s'arrête au-dessus des sourcils les plus hauts (surprise), que les calques peignent par-dessus.
+ */
+function flatCap(g, k) {
+  const { L, R, T } = g;
+  const c = tissu(k.couleur);
+  const sh = shade(c);
+  // Le vert bouteille s'éclaire du ton clair de la fonte d'Hautefonte, même teinte (le canard tire au bleu).
+  const hi = k.couleur === 'bouteille' ? '#5E8A72' : SHINE_FABRIC(c);
+  return [
+    `<ellipse cx="${C}" cy="${n(T - 25)}" rx="7" ry="4" fill="${c}" data-w="0.6"/>`,
+    `<path id="casquette" d="${P`M${L - 4} ${T + 29} Q${L - 19} ${T + 4} ${L + 1} ${T - 10} Q${L + 20} ${T - 24} ${C} ${T - 24} Q${R - 20} ${T - 24} ${R - 1} ${T - 10} Q${R + 19} ${T + 4} ${R + 4} ${T + 29} Q${C} ${T + 2} ${L - 4} ${T + 29} Z`}" fill="${c}"/>`,
+    `<path data-clip="casquette" data-w="0" d="${P`M${C + 22} ${T - 30} Q${R - 2} ${T - 4} ${R - 12} ${T + 34} L${R + 30} ${T + 34} L${R + 30} ${T - 30} Z`}" fill="${sh}"/>`,
+    `<path data-clip="casquette" data-w="0" d="${P`M${L - 4} ${T + 4} Q${L + 6} ${T - 12} ${C - 22} ${T - 17} Q${L + 16} ${T - 8} ${L + 4} ${T + 9} Z`}" fill="${hi}"/>`,
+    `<path data-w="0.4" fill="none" stroke="${INK}" d="${P`M${C - 6} ${T - 21} Q${C - 26} ${T - 12} ${C - 30} ${T + 10} M${C + 6} ${T - 21} Q${C + 26} ${T - 12} ${C + 30} ${T + 10}`}"/>`,
+    `<path id="visiere" d="${P`M${L + 9} ${T + 20} Q${C} ${T - 4} ${R - 9} ${T + 20} Q${C} ${T + 29} ${L + 9} ${T + 20} Z`}" fill="${sh}"/>`,
+  ];
 }
 /** Pompon d'un ton plus clair que le bonnet (ou du même s'il n'y en a pas). */
 function SHINE_FABRIC(c) {
@@ -806,7 +842,9 @@ function compose(id, f) {
     );
   if (f.casquette !== null && f.casquette !== undefined)
     base.push(
-      ...cap(g, f.casquette, h.couleur === null ? poil(f.sous_bonnet ?? 'noir') : h.couleur),
+      ...(f.casquette.lisere === undefined
+        ? flatCap(g, f.casquette)
+        : cap(g, f.casquette, h.couleur === null ? poil(f.sous_bonnet ?? 'noir') : h.couleur)),
     );
   if (f.lunettes === 'rondes')
     base.push(
@@ -817,7 +855,8 @@ function compose(id, f) {
   // Calques d'expression.
   const hidden = f.yeux === 'caches';
   const rest = MOUTHS[f.bouche] ?? MOUTHS.sourire;
-  const cheeks = `<g data-w="0"><ellipse cx="${n(eL - 10)}" cy="${n(ey + 22)}" rx="9" ry="5.5" fill="${CHEEK}"/><ellipse cx="${n(eR + 10)}" cy="${n(ey + 22)}" rx="9" ry="5.5" fill="${CHEEK}"/></g>`;
+  const blush = f.teinte_joues === undefined ? CHEEK : tissu(f.teinte_joues);
+  const cheeks = `<g data-w="0"><ellipse cx="${n(eL - 10)}" cy="${n(ey + 22)}" rx="9" ry="5.5" fill="${blush}"/><ellipse cx="${n(eR + 10)}" cy="${n(ey + 22)}" rx="9" ry="5.5" fill="${blush}"/></g>`;
   const B = (e, o) => brow(e, ey, s, browC, thick, o);
   const pair = (fn) => [fn(eL, 'g'), fn(eR, 'd')].join('\n    ');
   const layers = {
@@ -874,7 +913,7 @@ function compose(id, f) {
   ${note}
   Calques d'expression: neutre, content, soucieux, surpris, fache.
 -->
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 190 230" data-trait="6" data-pas="1.1" data-tremble="0.45" data-halo="4"${f.compact === true ? ' data-compact="1"' : ''}>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 190 230" data-trait="6" data-pas="${String(f.pas ?? 1.1)}" data-tremble="0.45" data-halo="4"${f.compact === true ? ' data-compact="1"' : ''}>
   ${base.join('\n  ')}
 ${exprMarkup}
 </svg>

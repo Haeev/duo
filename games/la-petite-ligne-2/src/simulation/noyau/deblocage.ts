@@ -17,11 +17,15 @@ import {
 } from './grille';
 import { closedDoorSet } from '../lieux/chemins';
 import { interiorAt } from '../lieux/portes';
+import { tram } from '../tramway/porte';
 import { currentBlockers } from './obstacles';
 
 const anchor: Vec2 = { x: 0, y: 0 };
 
-/** Les portes d'une carte (`map.doors`): elles relient les pièces d'un lieu sur la même grille. */
+/**
+ * Les portes d'une carte (`map.doors`), qui relient les pièces d'un lieu sur la même grille, et les
+ * quais que relie le tramway (`tramway/liaisons.ts`), sous la même forme.
+ */
 export type Doors = Readonly<
   Record<string, { readonly x: number; readonly y: number; readonly to: string }>
 >;
@@ -35,10 +39,11 @@ const AROUND = [
 ] as const;
 
 /**
- * Cases d'où l'on rejoint à pied le point d'arrivée du lieu (le quai): de là, tout se joue. Une
- * porte atteinte relie la pièce de sa jumelle si l'on peut en RESSORTIR: qui est entré dans une
- * maison fermée à clé depuis n'y est pas coincé, il y reparaît donc à la reprise. `shut`: portes
- * qui ne s'ouvrent pas à qui se tient devant elles (la courette du tunnel, verrou tiré).
+ * Cases d'où l'on rejoint le point d'arrivée du lieu (le quai): de là, tout se joue. Une porte
+ * atteinte relie la pièce de sa jumelle si l'on peut en RESSORTIR: qui est entré dans une maison
+ * fermée à clé depuis n'y est pas coincé, il y reparaît donc à la reprise. `shut`: portes qui ne
+ * s'ouvrent pas à qui se tient devant elles (la courette du tunnel, verrou tiré). Un quartier que
+ * seul le tramway relie suit la même règle, de quai à quai, sans verrou.
  */
 function connected(
   b: Blockers,
@@ -137,6 +142,11 @@ function nearestOf(
 
 const spot: Vec2 = { x: 0, y: 0 };
 
+/** Ce qui relie deux morceaux du lieu: ses portes, et les quais d'un tramway. */
+function waysOf(content: Content, place: PlaceContent): Doors | undefined {
+  return tram.now()?.doorsAndTrams(content, place.def.id) ?? place.map.doors;
+}
+
 function covers(r: Rect, at: Readonly<Vec2>): boolean {
   return at.x >= r.x && at.y >= r.y && at.x < r.x + r.w && at.y < r.y + r.h;
 }
@@ -172,7 +182,7 @@ export function freeGround(content: Content, world: WorldState): void {
   if (!place.interiors.some((room) => room.above !== undefined)) return;
   const b = currentBlockers(content, world);
   if (b === null) return;
-  const doors = place.map.doors;
+  const doors = waysOf(content, place);
   const shut = closedDoorSet({ content, world }, place, '');
   const { radius } = content.settings.movement;
   // Un seul parcours de la carte pour tous les objets, et seulement s'il en reste à juger.
@@ -196,7 +206,7 @@ export function freePlayer(content: Content, world: WorldState, player: PlayerIn
   if (place === undefined || b === null || arrival === undefined) return false;
   const body = world.players[player].body;
   const radius = content.settings.movement.radius;
-  const doors = place.map.doors;
+  const doors = waysOf(content, place);
   const shut = closedDoorSet({ content, world }, place, '');
   const reach = connected(b, arrival.x, arrival.y, doors, shut);
   const cell = Math.floor(body.y) * b.width + Math.floor(body.x);
@@ -205,6 +215,37 @@ export function freePlayer(content: Content, world: WorldState, player: PlayerIn
     if (!nearestOf(reach, b.width, body.x, body.y, spot)) return false;
   body.x = spot.x;
   body.y = spot.y;
+  body.speed = 0;
+  return true;
+}
+
+/**
+ * Pose ce joueur à la première de ces places où il tient et d'où il rejoint le quai d'arrivée. Faux
+ * si aucune ne convient.
+ */
+export function movePlayerTo(
+  content: Content,
+  world: WorldState,
+  player: PlayerIndex,
+  spots: readonly Vec2[],
+): boolean {
+  if (spots.length === 0) return false;
+  const place = content.places[world.common.place];
+  const arrival = place?.map.points[place.def.station.arrival];
+  const b = currentBlockers(content, world);
+  if (b === null || place === undefined || arrival === undefined) return false;
+  const radius = content.settings.movement.radius;
+  const doors = waysOf(content, place);
+  const shut = closedDoorSet({ content, world }, place, '');
+  const reached = connected(b, arrival.x, arrival.y, doors, shut);
+  const found = spots.find(
+    ({ x, y }) =>
+      !bodyCollides(b, x, y, radius) && reached.has(Math.floor(y) * b.width + Math.floor(x)),
+  );
+  if (found === undefined) return false;
+  const { body } = world.players[player];
+  body.x = found.x;
+  body.y = found.y;
   body.speed = 0;
   return true;
 }
