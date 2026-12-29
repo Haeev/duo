@@ -12,6 +12,7 @@ import type { Intent } from '../../simulation/noyau/entrees';
 import type { GameEvent } from '../../simulation/noyau/evenements';
 import {
   allShops,
+  pageOfDay,
   shopSays,
   shopSaysRefusal,
   type ShopMoment,
@@ -93,6 +94,8 @@ export function createShopScreen(
   let drawn = '';
   let model: ShopModel | null = null;
   let message: { text: string; until: number; mood: 'yes' | 'no' | 'joy' } | null = null;
+  /** Ce qu'on lit de l'article acheté à un tronc, jusqu'à la fermeture. */
+  let page: string | null = null;
   let last: { world: ReadonlyWorld; me: PlayerIndex } | null = null;
 
   /**
@@ -180,24 +183,16 @@ export function createShopScreen(
 
   function confirm(): void {
     const detail = model?.detail ?? null;
-    if (ui === null || detail === null) return;
+    if (ui === null || model === null || detail === null) return;
     if (detail.quantity === 0) {
-      const reason =
-        detail.tile.state === 'refused'
-          ? 'not-wanted'
-          : detail.tile.state === 'out-of-stock'
-            ? 'out-of-stock'
-            : detail.tile.state === 'owned'
-              ? 'already-owned'
-              : ui.tab === 'buy'
-                ? 'not-enough-money'
-                : 'shop-cap-reached';
+      const reason = detail.blocked ?? 'gone';
       say(keeperRefuses(reason), 'no', performance.now());
       return;
     }
     if (detail.tile.kind === 'piece')
       send({ type: 'shop_buy_piece', shop: ui.shop, piece: detail.tile.item });
-    else if (ui.tab === 'buy')
+    // L'onglet montré: un tronc n'a que celui des achats.
+    else if (model.tab === 'buy')
       send({
         type: 'shop_buy',
         shop: ui.shop,
@@ -324,6 +319,7 @@ export function createShopScreen(
       world.players[me].money,
       world.common.chest,
       message?.text,
+      page,
     ]);
     if (!force && signature === drawn) return;
     drawn = signature;
@@ -347,13 +343,13 @@ export function createShopScreen(
       message?.mood === 'joy' && !alone
         ? el('div', { class: 'shop-emote', 'aria-hidden': 'true', text: '♪' })
         : null,
-      // L'écriteau du tronc est toujours là: ce que c'est, puis ce qu'il répond.
+      // L'écriteau du tronc est toujours là: comment on paie, ce qu'il répond, puis ce qu'on lit.
       message === null && !alone
         ? null
         : el('div', {
             class: `shop-say shop-say--${message?.mood ?? 'yes'}`,
             role: 'status',
-            text: message?.text ?? shop.name,
+            text: message?.text ?? page ?? shop.unattended?.principle ?? '',
           }),
       el('div', { class: 'shop-keeper__counter' }, [
         el('div', { class: 'shop-keeper__plate' }, [icon(shop.icon ?? 'echoppe'), keeperName]),
@@ -642,9 +638,9 @@ export function createShopScreen(
               ? `${shopRefusalText('not-enough-money') ?? ''}${fill(SHOP_TEXTS.tooExpensive, { montant: formatEuros((d.tile.unit ?? 0) - purse) })}`
               : d.tile.state === 'owned'
                 ? SHOP_TEXTS.mine
-                : d.quantity === 0 && m.tab === 'sell'
-                  ? (shopRefusalText('shop-cap-reached') ?? '')
-                  : null;
+                : d.blocked === null
+                  ? null
+                  : (shopRefusalText(d.blocked) ?? '');
       const refused = d.tile.state === 'refused';
       side.append(
         thumb,
@@ -715,6 +711,7 @@ export function createShopScreen(
 
   function close(): void {
     ui = null;
+    page = null;
     model = null;
     message = null;
     drawn = '';
@@ -728,6 +725,7 @@ export function createShopScreen(
     },
     open(shop, now) {
       ui = { shop, tab: 'buy', focus: 0, quantity: 1, chest: false };
+      page = null;
       openedAt = now;
       drawn = '';
       message = null;
@@ -744,6 +742,9 @@ export function createShopScreen(
         case 'shop_bought':
           if (event.player === me && ui?.shop === event.shop) {
             say(keeperSays('bought', SHOP_TEXTS.bought), 'yes', performance.now());
+            const bought = allShops(content).get(event.shop);
+            if (bought !== undefined && last !== null)
+              page = pageOfDay(bought, last.world.common.day);
             flyCoins(event.count, false);
           }
           return;
@@ -791,7 +792,8 @@ export function createShopScreen(
       if (pad.is('camera-left', code)) {
         setUi({ tab: 'buy', focus: 0, quantity: 1, chest: false });
       } else if (pad.is('camera-right', code)) {
-        setUi({ tab: 'sell', focus: 0, quantity: 1, chest: false });
+        if (m?.shop.unattended === undefined)
+          setUi({ tab: 'sell', focus: 0, quantity: 1, chest: false });
       } else if (pad.is('left', code)) {
         setUi({ quantity: Math.max(1, (m?.detail?.quantity ?? 1) - 1) });
       } else if (pad.is('right', code)) {

@@ -126,7 +126,7 @@ Exemple: `commun/meubles/boite-a-livres.json` et `commun/ressources/livres-a-pre
 
 Exemple: `depot-de-presse` et `depot-de-pain` d'Hautefonte (`commerces/` du lieu et `commun/meubles/`).
 
-1. `pnpm nouveau commerce-sans-vendeur <id> <lieu>`: la plaque (`label`), l'écriteau (`thanks`, `noMoney`), les heures, un ou deux articles.
+1. `pnpm nouveau commerce-sans-vendeur <id> <lieu>`: la plaque (`label`), comment on paie (`principle`), l'écriteau (`thanks`, `noMoney`), les heures, un ou deux articles.
 2. Pas de `keeper`, `buys` vide, ni `talk`, ni `lines`, ni amitié: le chargement les refuse.
 3. `pnpm nouveau meuble <id>`: la brique `{ "brick": "shop", "shop": "<id>" }`, sans `held`; la `series` du lieu.
 4. Poser le meuble par l'Atelier, aux mêmes heures que le commerce (`--quand`).
