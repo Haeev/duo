@@ -8,7 +8,7 @@ import { stepActor } from '../src/simulation/quetes/moteur';
 import { deliveredBy, deliveryKey } from '../src/simulation/quetes/faits';
 import { countAccepted, removeAccepted } from '../src/simulation/regles/belle-qualite';
 import { evaluateAll } from '../src/simulation/regles/conditions';
-import { pickDialogue, talkView } from '../src/simulation/dialogues/conversation';
+import { talkView } from '../src/simulation/dialogues/conversation';
 import { forget, remember } from '../src/simulation/regles/memoire';
 import { giveItem } from '../src/simulation/sac/actions';
 import { act, contentWith, contextOf, wait } from './aides-l3';
@@ -252,16 +252,17 @@ describe('l’auteur d’une étape', () => {
     const chest = Object.values(sim.world.places.aubrune?.objects ?? {}).find((o) => o.store);
     if (chest?.store === undefined) throw new Error('coffre');
     chest.store[0] = { item: 'hache-forgee', count: 1 };
-    for (const p of [0, 1] as const)
-      expect(pickDialogue(sim, p, 'mado')?.id).not.toBe('mado-plan-arrosoir');
-    // La même hache en poche: elle en parle.
+    const plan = content.places.aubrune?.dialogues.find((d) => d.id === 'mado-plan-arrosoir');
+    if (plan === undefined) throw new Error('mado-plan-arrosoir');
+    const opens = (): boolean[] =>
+      ([0, 1] as const).map((actor) =>
+        evaluateAll({ world: sim.world, content, actor }, plan.when),
+      );
+    expect(opens()).toEqual([false, false]);
+    // La même hache en poche: elle en parle, à qui la porte.
     chest.store[0] = null;
     giveItem(contextOf(sim), 0, 'hache-forgee', 1);
-    const plan = content.places.aubrune?.dialogues.find((d) => d.id === 'mado-plan-arrosoir');
-    const opens = ([0, 1] as const).map((actor) =>
-      evaluateAll({ world: sim.world, content, actor }, plan?.when ?? []),
-    );
-    expect(opens).toEqual([true, false]);
+    expect(opens()).toEqual([true, false]);
   });
 
   it('Mado ne parle d’arrosoir qu’à qui a sa hache forgée (BP02)', () => {

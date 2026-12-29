@@ -84,6 +84,9 @@ function heardBy(
   const by = (player: PlayerIndex): boolean => {
     if (dialogue.once === null) return recall(world, heardKey(place, dialogue, player)) !== null;
     const fact = recall(world, onceKey(place, dialogue, player));
+    // Resté à un échange (refusé, ou laissé là): il n'en a pas entendu la fin.
+    const at = typeof fact?.v === 'string' ? dialogue.nodes[fact.v] : undefined;
+    if (at?.kind === 'effects' || at?.kind === 'choice') return false;
     return fact !== null && (dialogue.once === 'player' || fact.by === player);
   };
   return [by(0), by(1)];
