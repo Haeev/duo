@@ -32,13 +32,14 @@ ENTRE_DEUX = 0.5                       # m libres au moins entre deux voitures (
 # retrait vers le trottoir pour laisser passer, ce qu'on y fait).
 TOURS = {
     'A': dict(nom='fiacres du boulevard', couleur='#B5452F', places=4, tour=[(182, 350), (194, 350), (194, 420), (121, 420), (121, 390), (182, 390)], files={0: 0.3, 1: 1.0, 3: MONTEE, 4: 1.1, 5: -1.0},
-              arrets=[(5, 14, 0.6, 0.0, "la station du Buffet: on souffle, on attend le train"), (1, 31, 0.4, 0.0, "boulevard: on dépose à l'arrêt du tram, passé le passage des piétons")],
+              arrets=[(5, 14, 0.7, 0.0, "la station du Buffet: on souffle, on attend le train"), (1, 31, 0.3, 0.0, "boulevard: on dépose à l'arrêt du tram, passé le passage des piétons")],
               pourquoi="du boulevard à la gare: rue du Terminus, la Lampisterie en montant, rue des Voyageurs, puis la rue du Buffet et l'Horloge"),
-    'B': dict(nom='tour de la gare', couleur='#8A6A1F', places=4, tour=[(182, 420), (121, 420), (121, 390), (182, 390)], files={1: MONTEE, 2: 1.1, 3: 1.0},
-              arrets=[(1, 11, 0.36, 3.0, 'la Lampisterie, à quai devant le primeur: on dépose'),
-                      (3, 5, 0.32, 0.0, 'rue du Buffet: on prend la file des fiacres'),
-                      (3, 12.5, 0.32, 0.0, 'rue du Buffet: tête de file, on charge')],
-              pourquoi="le tour court, celui qui fait vivre la rue"),
+    'B': dict(nom='tour de la gare', couleur='#8A6A1F', places=4,
+              tour=[(89, 348.6), (89, 422.2), (123.6, 422.2), (123.6, 405.5), (120.6, 399), (120.6, 380), (106.6, 380), (106.6, 348.6)], files={k: 0 for k in range(8)},
+              virage=2.4, arrets=[(2, 11.5, 0.3, 0.0, 'la Lampisterie, devant le primeur: on dépose'),
+                      (6, 4, 0.5, 0.0, 'place de la Gare: on prend la file de la station'),
+                      (6, 13, 0.2, 0.0, 'tête de file: on charge qui sort du train')],
+              pourquoi="du Terminus à la station de la gare par la Lampisterie, et retour le long de la place: jamais devant le hall, la foule n'y laisse aucune trouée"),
     'C': dict(nom='tour des bureaux', couleur='#3E5A6B', places=3, tour=[(48, 327), (90, 327), (90, 420), (48, 420)], files={1: 1.0, 3: -1.0},
               arrets=[(0, 20, 0.6, 0.8, 'rue de la Compagnie, au pied du siège'), (3, 40, 0.4, 2.7, 'rue des Aiguilleurs: les logements')],
               pourquoi="rue de la Compagnie, le Terminus, les Aiguilleurs: les employés"),
@@ -47,10 +48,11 @@ TOURS = {
               pourquoi="le cul-de-sac au sud du carrefour, poussées par un livreur à pied: aucun cheval n'y tournerait"),
 }
 # La place de chacune hors service: on l'y voit à l'arrêt, elle en part et elle y revient (x, y), dans l'ordre du service.
-REPOS = {'A': [(183.7, 358.8), (183.7, 367.35), (183.7, 375.9), (183.7, 384.45)], 'B': [(183.7, 404.5), (162, 388.6), (150, 388.6), (138, 388.6)],
-         'C': [(91.7, 342), (91.7, 402), (49.7, 358)], 'D': [(118.1, 438.5), (118.1, 431.5)]}
+REPOS = {'A': [(183.7, 372), (162, 388.6), (150, 388.6), (138, 388.6)], 'B': [(109.1, 351.5), (109.1, 365.5), (91.7, 372), (91.7, 384.5)],
+         'C': [(91.7, 340), (91.7, 402), (49.7, 358)], 'D': [(118.1, 438.5), (118.1, 431.5)]}
+SEUILS = [(93, 346, 3, 5.2, "le bateau du trottoir ouest de la place: la station de fiacres sort par là")]
 # Combien roulent, selon l'heure; les autres attendent à leur place.
-ROULE = {'A': [(0, 0), (6, 1), (7, 2), (8, 4), (10, 3), (17, 4), (20, 3), (22, 2), (23, 1)],
+ROULE = {'A': [(0, 1), (3, 0), (6, 1), (7, 2), (8, 4), (10, 3), (17, 4), (20, 3), (22, 2), (23, 1)],
          'B': [(0, 0), (6, 2), (7, 4), (9, 3), (12, 4), (14, 2), (17, 4), (20, 3), (22, 2), (23, 1)],
          'C': [(0, 0), (7, 1), (8, 3), (10, 1), (12, 3), (14, 1), (17, 3), (19, 1), (22, 0)],
          'D': [(0, 0), (6, 2), (11, 1), (12, 0), (14, 1), (18, 0)]}
@@ -63,7 +65,11 @@ A_QUAI = [('charrette-de-livraison', 118, 389, 390, 1140, "la charrette du fleur
 # (x, y, largeur, hauteur, qui passe là).
 PASSAGES = [(124, 389, 5, 4, 'du hall et de la Lampisterie vers la rue des Voyageurs et le tram'), (119, 414, 8, 6, 'le carrefour: la Cité, le Terminus, la gare'),
             (178, 392, 6, 5, 'de la rue des Voyageurs au boulevard'), (178, 412, 6, 5, 'du Terminus au boulevard'), (190.5, 376, 5, 5, "l'arrêt du tram"),
-            (178, 350, 5, 5, "l'Horloge"), (49, 326, 7, 5, 'les Aiguilleurs et le siège'), (86, 328, 5, 7, 'de la gare au siège'), (87, 413, 5, 5, 'le Terminus'), (45, 413, 5, 5, 'les logements des Aiguilleurs')]
+            (178, 350, 5, 5, "l'Horloge"), (49, 326, 7, 5, 'les Aiguilleurs et le siège'), (86, 328, 5, 7, 'de la gare au siège'), (87, 413, 5, 5, 'le Terminus'), (45, 413, 5, 5, 'les logements des Aiguilleurs'), (112, 377, 10, 6, 'sur la place, du hall à la Lampisterie: pavé, sans bandes')]
+# Le sens de chaque rue, rive par rive (rectangle, quart de tour d'un fiacre garé): on tient sa droite, ou le sens unique.
+SENS = [((87, 331, 6, 85), 0), ((45, 331, 6, 85), 2), ((117, 384, 8, 32), 2), ((125, 387, 54, 6), 1), ((179, 353, 6, 34), 2), ((146, 347, 45, 6), 1),
+        ((191, 316, 6, 100), 0), ((0, 416, 224, 4), 3), ((0, 420, 224, 4), 1), ((0, 323, 87, 4), 3), ((0, 327, 87, 4), 1)]
+PLACE = [(96, 344, 15, 40), (111, 372, 20, 12)]   # le côté ouest de la place, pavé d'un tenant: on y roule au pas, la foule n'y passe pas
 MESURES = [('7 h', 420), ('12 h', 720), ('18 h', 1080), ('22 h', 1320)]
 CHAUSSEE = [(117, 384, 8, 64)]         # la Lampisterie, du nord au sud, carrefour compris
 
@@ -87,7 +93,7 @@ def allure(nom):
 def trace(t, pas=0.25):
     """La file du tour, coins arrondis: [(x, y, distance, normale de droite)], et la distance de chaque carrefour."""
     tour, n = t['tour'], len(t['tour'])
-    dirs, files = [], [t['files'].get(i, FILE) for i in range(n)]
+    dirs, files, coude = [], [t['files'].get(i, FILE) for i in range(n)], t.get('virage', VIRAGE)
     for i in range(n):
         (ax, ay), (bx, by) = tour[i], tour[(i + 1) % n]
         d = math.dist((ax, ay), (bx, by))
@@ -105,7 +111,7 @@ def trace(t, pas=0.25):
                           y + (a[1] - y) * math.cos(math.pi * k / 8) + uy * files[i] * math.sin(math.pi * k / 8)) for k in range(1, 8)] + [b]
         else:
             c = (x + rx * files[i] + qx * files[j], y + ry * files[i] + qy * files[j])
-            p0, p2 = (c[0] - ux * VIRAGE, c[1] - uy * VIRAGE), (c[0] + vx * VIRAGE, c[1] + vy * VIRAGE)
+            p0, p2 = (c[0] - ux * coude, c[1] - uy * coude), (c[0] + vx * coude, c[1] + vy * coude)
             arc = [tuple((1 - k / 8) ** 2 * p0[q] + 2 * k / 8 * (1 - k / 8) * c[q] + (k / 8) ** 2 * p2[q] for q in (0, 1)) for k in range(9)]
         pts.append((j, arc))
     pts = pts[-1:] + pts[:-1]            # on part du premier carrefour
@@ -130,8 +136,11 @@ def trace(t, pas=0.25):
 TRACES = {nom: trace(t) for nom, t in TOURS.items()}
 
 
+SE_RANGER = 1.6                        # longueurs de voiture pour quitter sa file ou la reprendre: elle avance en braquant, jamais de côté
+
+
 def horaire(nom):
-    """Un tour: [(début, fin, distance de départ, distance d'arrivée, retrait)]. Route et arrêts font un cycle entier."""
+    """Un tour: [(début, fin, distance de départ, distance d'arrivée)]. Route et arrêts font un cycle entier."""
     t = TOURS[nom]
     _, marques, long = TRACES[nom]
     v = allure(nom)
@@ -142,8 +151,8 @@ def horaire(nom):
         raise SystemExit('tour %s: un arrêt au-delà de la fin du tour' % nom)
     out, s, temps = [], 0.0, 0.0
     parts = sum(p for _, _, p, _, _ in t['arrets'])
-    for d, pause, retrait in sorted((marques[k] + plus, repos * part / parts, r) for k, plus, part, r, _ in t['arrets']) + [(long, 0, 0)]:
-        out += [(temps, temps + (d - s) / v, s, d, 0), (temps + (d - s) / v, temps + (d - s) / v + pause, d, d, retrait)]
+    for d, pause in sorted((marques[k] + plus, repos * part / parts) for k, plus, part, _, _ in t['arrets']) + [(long, 0)]:
+        out += [(temps, temps + (d - s) / v, s, d), (temps + (d - s) / v, temps + (d - s) / v + pause, d, d)]
         temps, s = temps + (d - s) / v + pause, d
     return out
 
@@ -151,22 +160,66 @@ def horaire(nom):
 HORAIRES = {nom: horaire(nom) for nom in TOURS}
 
 
-def ou(nom, t):
+def projeter(nom, p):
+    """Où une place de repos tombe sur le tour: (mètres depuis le départ, mètres à droite de la file)."""
+    x, y, s, (rx, ry) = min(TRACES[nom][0], key=lambda q: math.dist(q[:2], p))
+    return s, (p[0] - x) * rx + (p[1] - y) * ry
+
+
+PLACES = {nom: [projeter(nom, p) for p in REPOS[nom]] for nom in TOURS}
+RETRAITS = {nom: [(TRACES[nom][1][k] + plus, r) for k, plus, _, r, _ in t['arrets'] if r] for nom, t in TOURS.items()}
+
+
+def au_repos(nom, k):
+    """Le moment du cycle où la voiture k passe devant sa place."""
+    s = PLACES[nom][k][0]
+    a, _, s0, _ = next(h for h in HORAIRES[nom] if h[3] > h[2] and h[2] <= s < h[3])
+    return a + (s - s0) / allure(nom)
+
+
+AU_REPOS = {(nom, k): au_repos(nom, k) for nom in TOURS for k in range(TOURS[nom]['places'])}
+
+
+def braquer(ecart, retrait, portee):
+    """Retrait à `ecart` mètres de l'endroit, et de combien il change par mètre: la voiture tourne d'autant."""
+    k = max(0.0, 1 - abs(ecart) / portee)
+    return retrait * k * k * (3 - 2 * k), (0 if ecart == 0 else -math.copysign(1, ecart)) * retrait * 6 * k * (1 - k) / portee
+
+
+def en_service(nom, k, t):
+    return en_route(nom, (t / SECONDES_PAR_MINUTE) % 1440) > k
+
+
+def ou(nom, k, t):
+    """Où est la voiture k à l'instant t (s depuis minuit): (x, y, sens, gabarit, roule)."""
     pts, _, long = TRACES[nom]
-    for a, b, s0, s1, retrait in HORAIRES[nom]:
-        if a <= t < b:
-            s = s0 + (s1 - s0) * (t - a) / (b - a)
-            x, y, _, (rx, ry) = pts[min(len(pts) - 1, int(s / long * len(pts)))]
-            # On se range et l'on repart en deux secondes.
-            r = retrait * min(1, (t - a) / 2, (b - t) / 2) if retrait else 0
-            return x + rx * r, y + ry * r, (ry, -rx), gabarit(nom)
-    return pts[0][0], pts[0][1], (pts[0][3][1], -pts[0][3][0]), gabarit(nom)
+    u = (t + DEPARTS.get(nom, 0) + k * CYCLE / TOURS[nom]['places']) % CYCLE
+    depuis = (u - AU_REPOS[nom, k]) % CYCLE
+    passage = t - depuis
+    portee = SE_RANGER * gabarit(nom)[0]
+    place_s, place_r = PLACES[nom][k]
+    autres = lambda s: [braquer((s - a + long / 2) % long - long / 2, r, portee) for a, r in RETRAITS[nom]]
+    roule = False
+    if not en_service(nom, k, passage):
+        s, r, pente = place_s, place_r, 0
+    else:
+        a, _, s0, s1 = next(h for h in HORAIRES[nom] if h[0] <= u < h[1])
+        roule = s1 > s0
+        s = s0 + (u - a) * allure(nom) if roule else s0
+        r, pente = (sum(q) for q in zip((0, 0), *autres(s)))
+        if not en_service(nom, k, passage + (-CYCLE if depuis < CYCLE / 2 else CYCLE)):
+            propre = place_r - sum(q[0] for q in autres(place_s))
+            dr, dp = braquer((s - place_s + long / 2) % long - long / 2, propre, portee)
+            r, pente = r + dr, pente + dp
+    x, y, _, (rx, ry) = pts[min(len(pts) - 1, int(s / long * len(pts)))]
+    d = math.hypot(1, pente)
+    return x + rx * r, y + ry * r, ((ry + rx * pente) / d, (-rx + ry * pente) / d), gabarit(nom), roule
 
 
 def libre(p, q):
     """Mètres libres entre deux voitures: le plus grand écart le long ou en travers de l'une ou de l'autre."""
     pire = -99.0
-    for (x, y, (ux, uy), (l1, w1)), (x2, y2, (vx, vy), (l2, w2)) in ((p, q), (q, p)):
+    for (x, y, (ux, uy), (l1, w1)), (x2, y2, (vx, vy), (l2, w2)) in ((p[:4], q[:4]), (q[:4], p[:4])):
         c, t = abs(ux * vx + uy * vy), abs(ux * vy - uy * vx)
         demi_l, demi_t = (l2 * c + w2 * t) / 2, (l2 * t + w2 * c) / 2
         along, travers = abs((x2 - x) * ux + (y2 - y) * uy), abs((x2 - x) * uy - (y2 - y) * ux)
@@ -175,83 +228,123 @@ def libre(p, q):
 
 
 def regler():
-    """Les départs des tours B et C qui laissent le plus de place entre deux voitures, toutes places prises."""
-    pas = 1.0
-    temps = [k * pas for k in range(int(CYCLE / pas))]
-    pos = {nom: [ou(nom, t) for t in temps] for nom in TOURS}
+    """Les départs des tours qui laissent le plus de place entre deux voitures, toutes en route. Le meilleur ensemble:
+    l'écart de deux tours ne dépend que de la différence de leurs départs."""
+    global DEPARTS
+    DEPARTS = {}
+    n = int(CYCLE)
+    pos = {nom: [ou(nom, 0, 8 * 60 * SECONDES_PAR_MINUTE + t) for t in range(n)] for nom in TOURS}
 
-    def file_(nom, decalage):
-        n = len(temps)
-        return [[pos[nom][int((k + decalage + j * CYCLE / TOURS[nom]['places']) % CYCLE)] for j in range(TOURS[nom]['places'])] for k in range(n)]
-    choix, posees, plus_pres = {}, [], 99.0
-    for nom in TOURS:
-        meilleur = (-99, 0)
-        for dec in range(0, int(CYCLE / TOURS[nom]['places']), 1):
-            f = file_(nom, dec)
-            pire = 99.0
-            for k in range(len(temps)):
-                if pire <= meilleur[0]:
-                    break
-                autres = [q for g in posees for q in g[k]]
-                for i, p in enumerate(f[k]):
-                    pire = min([pire] + [libre(p, q) for q in autres if math.dist(p[:2], q[:2]) < 9] + [libre(p, q) for q in f[k][i + 1:] if math.dist(p[:2], q[:2]) < 9])
-            meilleur = max(meilleur, (pire, dec))
-        choix[nom] = meilleur[1]
-        posees.append(file_(nom, meilleur[1]))
-        plus_pres = min(plus_pres, meilleur[0])
-    return choix, plus_pres
+    def ecart(a, b, decalage, meme=False):
+        pas = int(CYCLE / TOURS[b]['places'])
+        return min([99.0] + [libre(pos[a][t], pos[b][(t + decalage + j * pas) % n]) for t in range(n) for j in range(1 if meme else 0, TOURS[b]['places'])
+                             if math.dist(pos[a][t][:2], pos[b][(t + decalage + j * pas) % n][:2]) < 9])
+    noms = list(TOURS)
+    if min(ecart(nom, nom, 0, True) for nom in noms) < ENTRE_DEUX:
+        raise SystemExit("deux voitures d'un même tour se touchent")
+    table = {(a, b): [ecart(a, b, d) for d in range(n)] for i, a in enumerate(noms) for b in noms[i + 1:]}
+    choix = {noms[0]: 0}
+    essais = [(99.0, choix)]
+    for nom in noms[1:]:
+        essais = [(min([m] + [table[a, nom][(d - e[a]) % n] for a in e]), {**e, nom: d}) for m, e in essais for d in range(0, int(CYCLE / TOURS[nom]['places']))]
+        essais = [e for e in essais if e[0] >= ENTRE_DEUX] or essais
+    return max(essais, key=lambda e: e[0])[1]
 
 
-DEPARTS, AU_PLUS_PRES = regler()
-
-
+DEPARTS = regler()
 def places(minute):
-    """Où sont les voitures en route à cette minute."""
+    """Où sont les voitures en service à cette minute: [(tour, x, y)]."""
+    t = minute * SECONDES_PAR_MINUTE
+    return [(nom, *ou(nom, k, t)[:2]) for nom in TOURS for k in range(TOURS[nom]['places'])]
+
+
+def roulent(minute):
+    """Celles qui avancent à cette minute: [(x, y)]."""
+    lieu = [ou(nom, k, minute * SECONDES_PAR_MINUTE) for nom in TOURS for k in range(TOURS[nom]['places'])]
+    return [p[:2] for p in lieu if p[4]]
+
+
+CAPS = [(0, 1), (1, 0), (0, -1), (-1, 0)]    # où regarde un fiacre posé, par quart de tour: sud, est, nord, ouest
+
+
+def garees():
+    """Les voitures immobiles d'aujourd'hui: [(id, (x, y, sens, gabarit), rotation, type, condition)]."""
     out = []
-    for nom, t in TOURS.items():
-        for k in range(en_route(nom, minute)):
-            # Les places se remplissent en s'écartant: 0, 2, 1, 3.
-            j = [0, 2, 1, 3][k] if t['places'] == 4 else k
-            out.append((nom, *(ou(nom, (minute * SECONDES_PAR_MINUTE + DEPARTS[nom] + j * CYCLE / t['places']) % CYCLE)[:2])))
+    for o in PROTO['poses'] + PROTO['generes']:
+        if o['type'] == 'fiacre':
+            out.append((o['id'], (o['x'], o['y'], CAPS[o['rotation']], FIACRE), o['rotation'], 'fiacre', o.get('quand')))
+        elif o['type'] == 'charrette-de-livraison':       # modelée d'est en ouest, celle du plan du nord au sud
+            out.append((o['id'], (o['x'], o['y'], (1, 0) if o['rotation'] % 2 == 0 else (0, 1), (2.7, 1.1)), o['rotation'], 'charrette', o.get('quand')))
     return out
 
 
+GAREES = garees()
+INSTANTS = [m_ * SECONDES_PAR_MINUTE + t for m_ in sorted({int(h * 60) for v in ROULE.values() for h, _ in v}) for t in range(int(2 * CYCLE))]
+TOUTES = [(nom, k) for nom in TOURS for k in range(TOURS[nom]['places'])]
+JOURNEE = [(t, {c: ou(*c, t) for c in TOUTES}) for t in INSTANTS]      # chaque changement d'heure, puis deux cycles
+
+
 def genantes():
-    """Les voitures à l'arrêt aujourd'hui qui gêneraient: trop près d'une file, d'un arrêt ou d'une place de repos."""
+    """Les voitures immobiles à lever: à moins de 0,5 m d'une voiture qui roule, se range ou se repose."""
     out = []
-    for o in PROTO['poses'] + PROTO['generes']:
-        if o['type'] not in ('fiacre', 'charrette-de-livraison'):
-            continue
-        # La charrette à bras est modelée d'est en ouest, le fiacre du nord au sud.
-        en_x = (o['rotation'] % 2 == 1) == (o['type'] == 'fiacre')
-        elle = (o['x'], o['y'], (1, 0) if en_x else (0, 1), FIACRE if o['type'] == 'fiacre' else (2.7, 1.1))
-        for nom in TOURS:
-            sur_la_file = [ou(nom, k) for k in range(int(CYCLE))]
-            repos = [(x, y, (1, 0) if y == 388.6 else (0, 1), gabarit(nom)) for x, y in REPOS[nom]]
-            if any(math.dist(p[:2], elle[:2]) < 8 and libre(p, elle) < 0.3 for p in sur_la_file + repos):
-                out.append(o['id'])
-                break
+    for ident, g, _, _, _ in GAREES:
+        if any(math.dist(p[:2], g[:2]) < 8 and libre(p, g) < ENTRE_DEUX for _, lieu in JOURNEE for p in lieu.values()):
+            out.append(ident)
     return out
 
 
 GENANTES = genantes()
+FAUTES, AU_PLUS_PRES = [], 0.0            # remplis plus bas, une fois les voitures à quai connues
 
 
-def hors_chaussee():
-    """Les places d'un tour où une roue monte sur un trottoir ou un refuge (sols de `dessiner_plan.py`)."""
-    route = [r for _, rects in m.CHAUSSEES for r in rects]
+def quai(minute):
+    """Les voitures à poser rive ouest, à cette minute, comme des gabarits."""
+    return [((x, y), (x, y, (0, 1), FIACRE if t == 'fiacre' else (2.7, 1.1))) for t, x, y, de, a, _ in A_QUAI if de <= minute < a]
+
+
+def fautes_du_plan():
+    """Ce qui arrête le script: voitures trop près (en route, garées, à quai, au repos), roue hors de la chaussée, arrêt ou
+    place sur un passage, voiture garée à contresens. Relevé seconde par seconde après chaque changement d'heure."""
+    route = [r[:4] for _, rects in m.CHAUSSEES for r in rects] + [r[:4] for r in SEUILS] + PLACE
     refuges = [r for _, rects in m.REFUGES for r in rects]
-    fautes = set()
-    for nom in TOURS:
-        for k in range(int(CYCLE * 2)):
-            x, y, (ux, uy), (long_, large) = ou(nom, k / 2)
+    pires, fautes = {}, set()
+    restent = [(i, g) for i, g, _, _, _ in GAREES if i not in GENANTES]
+    for t, lieu in JOURNEE:
+        minute = (t / SECONDES_PAR_MINUTE) % 1440
+        fixes = restent + quai(minute)
+        for n, (c, p) in enumerate(lieu.items()):
+            nom_c = '%s%d' % c
+            for autre, q in [('%s%d' % d, q) for d, q in list(lieu.items())[:n]] + fixes:
+                if math.dist(p[:2], q[:2]) < 8:
+                    pires[nom_c, autre] = min(pires.get((nom_c, autre), 99), libre(p, q))
+            x, y, (ux, uy), (long_, large), roule = p
             for a in (-long_ / 2, long_ / 2):
                 for b in (-large / 2, large / 2):
                     px, py = x + ux * a - uy * b, y + uy * a + ux * b
                     if (not any(rx <= px <= rx + rw and ry <= py <= ry + rh for rx, ry, rw, rh in route)
                             or any(rx < px < rx + rw and ry < py < ry + rh for rx, ry, rw, rh in refuges)):
-                        fautes.add('%s (%d; %d)' % (nom, round(x), round(y)))
-    return sorted(fautes)
+                        fautes.add('%s: une roue hors de la chaussée en (%d; %d)' % (nom_c, round(x), round(y)))
+            if not roule and any(rx < x < rx + rw and ry < y < ry + rh for rx, ry, rw, rh, _ in PASSAGES):
+                fautes.add('%s: arrêtée sur un passage en (%d; %d)' % (nom_c, round(x), round(y)))
+    fautes |= {'%s et %s: %.2f m' % (a, b, d) for (a, b), d in pires.items() if d < ENTRE_DEUX}
+    fautes |= {'%s et %s: %.2f m' % (a[0], b[0], libre(a[1], b[1])) for a in restent for b in quai(480) + quai(1200) if libre(a[1], b[1]) < ENTRE_DEUX}
+    return sorted(fautes), min(pires.values())
+
+
+def a_contresens():
+    """Les fiacres garés qui tournent le dos au sens de leur rue: (id, quart de tour qu'il faut)."""
+    out = []
+    for ident, (x, y, cap, _), rot, genre, _ in GAREES:
+        if genre != 'fiacre' or ident in GENANTES:
+            continue
+        for (rx, ry, rw, rh), sens in SENS:
+            if rx <= x <= rx + rw and ry <= y <= ry + rh and CAPS[sens] != cap:
+                out.append((ident, sens))
+    return out
+
+
+FAUTES, AU_PLUS_PRES = fautes_du_plan()
+CONTRESENS = a_contresens()
 
 
 def presents(minute, sans=False):
@@ -285,15 +378,18 @@ def releve():
             v = vide(fixes + [(x, y) for _, x, y in p])
             apres.append(v['rue'][0])
             bouts.append(v['bout'][0])
+            en_marche = roulent(minute - 37.4 + k / 2.083)
             for cy in (396, 404, 412):
                 n += 1
-                vus += any(abs((x - 121) + (y - cy)) * 0.7071 <= 9 and abs((x - 121) - (y - cy)) * 0.7071 <= 6.6 for _, x, y in p)
+                vus += any(abs((x - 121) + (y - cy)) * 0.7071 <= 9 and abs((x - 121) - (y - cy)) * 0.7071 <= 6.6 for x, y in en_marche)
         apres.sort()
         bouts.sort()
         lignes.append('| %s | %s | %s m en (%s; %s) | %s, %s, %s m | 0 %%, %d %% du temps | %s, %s m |' % (lib, ', '.join(str(en_route(t, minute)) for t in TOURS), f(avant['rue'][0]), f(avant['rue'][1][0]), f(avant['rue'][1][1]), f(apres[0]), f(apres[len(apres) // 2]), f(apres[-1]), round(100 * vus / n), f(avant['bout'][0]), f(bouts[len(bouts) // 2])))
-    lignes += ['', 'Au plus près, il reste %s m libres entre deux voitures (fiacre attelé de 4,9 x 1,7 m, charrette et son livreur de 3,4 x 1,1 m, orientés, toutes places prises, seconde par seconde sur un cycle entier; %s au moins).' % (f(AU_PLUS_PRES), f(ENTRE_DEUX)),
+    lignes += ['', 'Au plus près, il reste %s m libres entre deux voitures (fiacre attelé de 4,9 x 1,7 m, charrette et son livreur de 3,4 x 1,1 m, orientés; en route, garées, à quai ou au repos, seconde par seconde après chaque changement d\'heure; %s au moins).' % (f(AU_PLUS_PRES), f(ENTRE_DEUX)),
                '', 'À poser rive ouest de la Lampisterie (modèles existants): ' + '; '.join('%s en (%d; %d), de %d h %02d à %d h, %s' % (t, x, y, de // 60, de % 60, a // 60, pq) for t, x, y, de, a, pq in A_QUAI) + '.',
                '', 'À lever quand ça roulera, parce que sur une file, sur un arrêt ou à la place de celles qui rouleront (%d sur %d à l\'arrêt aujourd\'hui): %s.' % (len(GENANTES), sum(1 for o in PROTO['poses'] + PROTO['generes'] if o['type'] in ('fiacre', 'charrette-de-livraison')), ', '.join(GENANTES))]
+    lignes += ['', "À tourner dans le sens de leur rue (%d): %s." % (len(CONTRESENS), ', '.join('%s (%s)' % (i, ('sud', 'est', 'nord', 'ouest')[q]) for i, q in CONTRESENS)),
+               '', "À peindre au sol, une bande de passage par endroit où la foule traverse: " + '; '.join('(%s; %s), %s x %s m, %s' % (x, y, w, h, q) for x, y, w, h, q in PASSAGES if not q.startswith('sur la place')) + '.']
     return lignes
 
 
@@ -359,7 +455,7 @@ def dessin():
     for nom, t in TOURS.items():
         o.append('<rect x="20" y="%d" width="26" height="6" fill="%s"/>' % (y - 8, t['couleur']))
         T('%s, %s: %s. %d m, %d voitures au plus.' % (nom, t['nom'], t['pourquoi'], TRACES[nom][2], t['places']), 14, '', 56)
-        pauses = {round(s0): b - a for a, b, s0, s1, r in HORAIRES[nom] if s0 == s1}
+        pauses = {round(s0): b - a for a, b, s0, s1 in HORAIRES[nom] if s0 == s1}
         for n, (k, plus, _, _, quoi) in enumerate(t['arrets']):
             y += 20
             d = min(pauses, key=lambda v: abs(v - TRACES[nom][1][k] - plus))
@@ -379,7 +475,7 @@ def dessin():
     for t in ("Fiacres au trot (%s m/s), charrettes au pas, même cycle (%d s) pour tous: au plus près, il reste %s m libres entre deux voitures." % (str(ALLURE).replace('.', ','), CYCLE, ('%.1f' % AU_PLUS_PRES).replace('.', ',')),
               "Ronds: voitures à l'arrêt aujourd'hui, jour et nuit; noirs, celles qui cèdent la place aux voitures qui roulent; rectangles de couleur, la place de chacune hors service; verts, à poser rive ouest, à leurs heures.",
               "Rayures blanches: où les passants traversent; la voiture attend au bord une trouée assez longue. Brun: palissades; toutes les rues y finissent, donc chaque tour est fermé.",
-              "De minuit à 6 h, rien ne roule. La Lampisterie monte en sens unique: sa rive est garde ses voitures à quai.",
+              "De minuit à 3 h, un seul fiacre, pour qui n'a plus de tram; puis rien jusqu'à 6 h. La Lampisterie monte en sens unique: sa rive est garde ses voitures à quai.",
               "Le bout de la Lampisterie (au sud du carrefour) est un cul-de-sac: pas de cheval, des charrettes poussées à la main, de 6 h à midi puis de 14 h à 18 h. Pas d'omnibus: la rue raconte qu'il s'est arrêté là."):
         T(t, 13)
         y += 20
@@ -387,11 +483,8 @@ def dessin():
 
 
 if __name__ == '__main__':
-    if AU_PLUS_PRES < ENTRE_DEUX:
-        raise SystemExit("deux voitures se touchent: %.2f m libres" % AU_PLUS_PRES)
-    fautes = hors_chaussee()
-    if fautes:
-        raise SystemExit('une roue hors de la chaussée: ' + ', '.join(fautes))
+    if FAUTES:
+        raise SystemExit('\n'.join(FAUTES))
     lignes = releve()
     print('\n'.join(lignes))
     open(os.path.join(ICI, 'circulation.svg'), 'w', encoding='utf-8').write(dessin())

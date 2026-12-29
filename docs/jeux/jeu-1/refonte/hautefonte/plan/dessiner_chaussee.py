@@ -28,6 +28,8 @@ AVANCEES = [(117, 392.3, 1.6, 3.6, "entre la charrette du fleuriste et le fiacre
 # Meubles sur les avancées et au caniveau: (type existant, x, y, pourquoi).
 MEUBLES = [('reverbere', 118, 394, "celui de (116,5; 392,5), avancé: il éclaire la chaussée et non la façade"),
            ('banc-de-ville', 117.8, 404.1, "dos aux vitrines, face à la rue: on y regarde passer les fiacres")]
+# Celles où l'on cherche ce que l'eau a poussé (fiche `caniveau`, une fois par jour), du côté que la caméra montre.
+FOUILLES = [(124.5, 411.4), (117.5, 428.6)]
 EGOUTS = [(117.5, 411.4), (124.5, 411.4), (117.5, 428.6), (124.5, 428.6), (129, 416.5), (112.5, 416.5)]
 
 
@@ -45,19 +47,18 @@ def bandes(x, y, w, h, sens):
 
 def controler():
     """Rien sur une file, rien sur un arrêt: les avancées laissent 0,3 m à la voiture qui passe."""
-    fautes = []
-    for nom in c.TOURS:
-        for k in range(int(c.CYCLE * 2)):
-            x, y, u, (l, w) = c.ou(nom, k / 2)
+    fautes = set()
+    for _, lieu in c.JOURNEE:
+        for (nom, k), p in lieu.items():
             for ax, ay, aw, ah, _ in AVANCEES:
-                if c.libre((x, y, u, (l, w)), (ax + aw / 2, ay + ah / 2, (0, 1), (ah, aw))) < 0.3:
-                    fautes.append('%s passe à moins de 0,3 m de l\'avancée (%s; %s)' % (nom, ax, ay))
+                if c.libre(p, (ax + aw / 2, ay + ah / 2, (0, 1), (ah, aw))) < 0.3:
+                    fautes.add('%s%d passe à moins de 0,3 m de l\'avancée (%s; %s)' % (nom, k, ax, ay))
     for t, x, y, _, _, _ in c.A_QUAI:
         l, w = c.FIACRE if t == 'fiacre' else (2.7, 1.1)
         for ax, ay, aw, ah, _ in AVANCEES:
             if c.libre((x, y, (0, 1), (l, w)), (ax + aw / 2, ay + ah / 2, (0, 1), (ah, aw))) < 0.3:
-                fautes.append('le quai (%s; %s) touche une avancée' % (x, y))
-    return sorted(set(fautes))
+                fautes.add('le quai (%s; %s) touche une avancée' % (x, y))
+    return sorted(fautes)
 
 
 def releve():
@@ -102,7 +103,7 @@ def dessin():
     for x, y, w, h, _ in AVANCEES:
         rect(x, y, w, h, '#E4DAC2', 'stroke="#231A17" stroke-width="2"')
     for x, y in EGOUTS:
-        rect(x - 0.45, y - 0.3, 0.9, 0.6, '#231A17')
+        rect(x - 0.45, y - 0.3, 0.9, 0.6, '#B5452F' if (x, y) in FOUILLES else '#231A17')
     for nom, t in c.TOURS.items():
         o.append('<polyline points="%s" fill="none" stroke="%s" stroke-width="%.1f" opacity="0.22"/>' % (' '.join('%.1f,%.1f' % (X(x), Y(y)) for x, y, _, _ in c.TRACES[nom][0]), t['couleur'], c.gabarit(nom)[1] * K))
     for _, x, y, _, _, _ in c.A_QUAI:
@@ -135,7 +136,7 @@ def dessin():
         T('(%s; %s), %s x %s m: %s' % (a[0], a[1], a[2], a[3], a[4]))
     for n, (t, x, yy, pq) in enumerate(MEUBLES):
         T('%d. %s: %s' % (n + 1, t, pq))
-    T("Bouches d'égout (noir)", 15, 'font-weight="bold"')
+    T("Bouches d'égout (noir; rouge: à fouiller, une fois par jour)", 15, 'font-weight="bold"')
     T("juste avant chaque passage, au caniveau: l'eau descend vers le carrefour et n'y traverse pas les gens")
     T('Vert: voitures à quai et charrettes au repos. Bandes de couleur: la largeur que prennent les voitures qui roulent.')
     return '\n'.join(o + ['</svg>'])

@@ -673,32 +673,31 @@ Le tableau suppose les objets lisibles (texte par objet posé) et compte les ard
 - **Déplacés**: le banc de la Cité (y 431) et l'horloge (y 433), pour laisser 1,7 m au feu.
 - **Au lot Foule**: livreurs, chalands qui entrent et sortent, crieur en personne, banc occupé.
 
-### 5.7 Ce qui roule: plan de circulation du 2026-12-29 (proposition, rien de posé ni de codé)
+### 5.7 Ce qui roule: plan de circulation du 2026-12-29 (proposition, rien de posé ni de branché)
 
 ![Plan de circulation, vu du dessus](circulation.png)
 
-Source: `dessiner_circulation.py`, qui s'arrête si une roue quitte la chaussée ou si deux voitures ont moins de 0,5 m entre elles. Relevé: `circulation-releve.md`.
+Source: `dessiner_circulation.py`. Il s'arrête si une roue quitte la chaussée, si une voiture s'arrête sur un passage, ou si deux voitures ont moins de 0,5 m entre elles: en route, garées, à quai à leurs heures, au repos, et pendant qu'elles se rangent. Aujourd'hui, 0,6 m au plus près. Relevé: `circulation-releve.md`.
 
-- **Des tours fermés.** Toutes les rues finissent sur une palissade: une voiture ne peut entrer ni sortir par un bout sans apparaître sous les yeux. Quatre tours. Chaque voiture a sa place au bord de la rue (rectangles de couleur): hors service, on l'y voit à l'arrêt; elle en part et elle y revient. Rien ne naît ni ne disparaît. Douze des trente-six voitures immobiles d'aujourd'hui cèdent la place à ces treize-là.
-- **Trois tours de fiacres** (A, B, C), attelés, 4,9 m de long. **Un tour de charrettes à bras** (D), poussées par un livreur à pied dans le cul-de-sac au sud du carrefour, le matin et l'après-midi. La charrette que nous avons n'a pas de cheval: elle ne trotte pas, et il n'y a pas de charrette attelée sans modèle neuf.
-- **Sens unique dans les rues de 6 m** (Voyageurs, Buffet, Horloge, Aiguilleurs, le long de la place, boulevard ouest): on roule d'un côté, les voitures à quai tiennent l'autre. La Lampisterie, large de 8 m, monte aussi en sens unique: ses deux rives gardent leurs voitures.
-- **Même cycle pour tous** (156 s; 2,4 m/s au trot, 1,2 m/s à bras): le contrôle d'un seul cycle vaut pour toute la journée.
-- **Selon l'heure**: rien de minuit à 6 h, deux pointes, à 8 h et 17 h.
-- **Ce que l'on gagne**: une voiture qui roule dans le cadre 47 à 80 % du temps, contre jamais aujourd'hui. **Ce que l'on ne gagne pas**: entre deux passages, le plus grand vide de la chaussée ne descend que de 14,4 à 13,0 m à midi, et pas du tout à 22 h (passants non comptés).
+- **Des tours fermés.** Toutes les rues finissent sur une palissade: une voiture ne peut entrer ni sortir par un bout sans apparaître sous les yeux. Chaque voiture a sa place au bord de la rue (rectangles de couleur): hors service, on l'y voit à l'arrêt; elle en part et elle y revient, en avançant et en braquant.
+- **Quatre tours**: A, du boulevard à la gare; B, le tour de la gare; C, les bureaux, tous trois en fiacres (4,9 m avec le cheval); D, deux charrettes à bras poussées par un livreur, dans le cul-de-sac au sud du carrefour. Notre charrette n'a pas de cheval, elle ne trotte pas.
+- **Le tour B passe à la gare et prend la file de la station**, par le côté ouest de la place. Devant le hall, c'est impossible: de 7 h à 20 h, la foule n'y laisse presque jamais 4,5 s de trouée. À l'ouest, le passage est toujours libre. Il faut un bateau de trottoir en (93 à 96; 346 à 351).
+- **Sens unique dans les rues de 6 m et dans la Lampisterie**: on roule d'un côté, les voitures à quai tiennent l'autre.
+- **Selon l'heure**: deux pointes, à 8 h et 17 h; de minuit à 3 h, un seul fiacre, pour qui n'a plus de tram.
+- **Les voitures immobiles**: seize des trente-six voitures immobiles laissent leur place aux treize qui roulent; sept de celles qui restent sont à tourner dans le sens de leur rue (liste au relevé).
+- **Ce que l'on gagne**: une voiture qui avance dans le cadre de la Lampisterie 29 % du temps à midi, 35 % à 18 h, 11 % à 7 h, contre jamais aujourd'hui. Les versions précédentes annonçaient 47 à 81 %: elles comptaient aussi les voitures arrêtées en service. **Ce que l'on ne gagne pas**: le plus grand vide de la chaussée ne descend que de 14,4 à 13,0 m à midi (voir 5.8).
 - **Pas d'omnibus**: la rue raconte qu'il s'est arrêté là.
 
-**Les passants traversent, la voiture attend.** Dix passages, relevés sur la foule du jeu pendant une journée entière, une demi-seconde à la fois (rayures du plan). Où est un passant se calcule de l'heure: la voiture sait donc d'avance quand le passage sera libre, et ne s'y engage que si elle peut le franchir d'un trait. Une journée entière jouée avec la vraie foule: 111 attentes, 2,9 s en moyenne, 11,6 s au plus; personne n'est touché (mais si un joueur retient une voiture au milieu d'un passage, les passants marchent au travers); deux véhicules gardent toujours 0,46 m entre eux.
+**Dix passages** où la foule coupe une file, à peindre au sol (liste au relevé); un onzième, sur la place, reste sans bandes: c'est une place. Une journée entière jouée avec la vraie foule: 113 attentes, 4,2 s en moyenne, 33 s au plus.
 
-**Un joueur sur la chaussée, la voiture s'arrête**, à 2 m devant lui et 0,6 m sur les côtés, et attend. Elle ne pousse ni ne blesse. Une autre voiture derrière elle s'arrête aussi.
-
-**La même chose sur les deux ordinateurs, sans rien envoyer de neuf.** L'hôte envoie déjà la place des deux joueurs à chaque pas; les deux machines décident aux mêmes pas, des mêmes positions. Le modèle (place prévue moins un retard), ses limites mesurées et ce qui change pour le trafic sont dans l'amendement de l'ADR 0026. **La seconde d'écart n'est pas garantie** à un invité qui arrive pendant que l'autre traîne sur la chaussée: jusqu'à 30 s, effacé en 3 minutes au plus.
+**Un joueur sur la chaussée, la voiture s'arrête** à 2 m devant lui, et celles de derrière aussi. L'hôte décide seul et envoie le retard des voitures en retard; l'invité l'applique. Règles, jonctions, cas de l'heure et limites: amendement de l'ADR 0026.
 
 **Coût** (à mesurer par F9 sur le PC, rien n'y est vérifié):
 
 | | Mesuré ou calculé |
 |---|---|
 | Triangles | fiacre et cheval 1 098, charrette 523, livreur 244 (la silhouette de la foule) |
-| Au plus dans l'image | 3 véhicules en vue de 14 m, 5 fiacres en vue de 28 m: 5 490 triangles, le double avec l'ombre du soleil |
+| Au plus dans l'image | 4 véhicules en vue de 14 m, 5 fiacres en vue de 28 m: 5 490 triangles, le double avec l'ombre du soleil |
 | En moyenne dans l'image | 0,6 en vue de 14 m, 1,1 en vue de 28 m |
 | Appels de dessin | 6 au plus (fiacres, charrettes, livreurs; scène et ombre), sur les 8 que l'ADR 0026 donne au trafic |
 | Pixels | un fiacre couvre 5,3 % de l'image en vue de 14 m (109 000 pixels sur 1920x1080), 1,3 % en vue de 28 m; au pire 16 %, en moyenne 3 %. Opaque, sans transparence: il remplace des pavés, il ne s'y ajoute pas |
@@ -735,7 +734,7 @@ Le cheval et les roues sont immobiles dans le modèle: les jambes et les roues t
 }
 ```
 
-Les nombres sont des exemples; le vrai fichier sort de `dessiner_circulation.py`, personne n'y tape de coordonnées. Les jambes et les roues à animer viendront avec l'essai sur un fiacre. Les passages ne s'écrivent pas: `pnpm lieu` les tire de `foule.json`. Il refuserait une roue hors de la chaussée, deux voitures à moins de 0,5 m, un arrêt ou une place de repos sur le chemin des passants, un cycle plus court que le tour. Gabarit commenté, recette et essai d'un tour factice viennent avec le code.
+Les nombres sont des exemples; le vrai fichier sort de `dessiner_circulation.py`, personne n'y tape de coordonnées. Les jambes et les roues à animer viendront avec l'essai sur un fiacre. Les passages ne s'écrivent pas: `pnpm lieu` les tire de `foule.json`. Les jonctions et leur ordre s'y ajoutent (`junctions`). Il refuserait une roue hors de la chaussée, deux voitures à moins de 0,5 m, un arrêt ou une place de repos sur le chemin des passants, un cycle plus court que le tour. Gabarit commenté, recette et essai d'un tour factice viennent avec le code.
 
 **Le creux de 15 h.** Dans le cadre de la Lampisterie (18 x 13 m, trois places, quatre jours), 3,15 passants à 15 h contre 4,66 à midi. En montant la densité de la rue à 0,75 à 15 h (0,45 aujourd'hui), et celle de la gare à 0,45 à 14 h et 0,6 à 16 h (0,3 et 0,4): 4,27 à 15 h et 4,96 à 16 h; les autres heures ne bougent pas. Cela reste un creux, plus un vide. À poser au temps 2.
 
@@ -749,18 +748,33 @@ Source: `dessiner_chaussee.py`. Médiane du plus grand cercle de chaussée vide 
 
 | Heure | Aujourd'hui | Voitures qui roulent | Et avancées meublées | Et ce qui est au sol | Bout de la rue: aujourd'hui, tout compris |
 |---|---|---|---|---|---|
-| 7 h | 15,6 | 13,0 | 13,0 | **10,3** | 14,6, 10,0 m |
-| 12 h | 14,4 | 13,0 | 13,0 | **10,3** | 12,8, 12,6 m |
-| 18 h | 14,4 | 13,0 | 13,0 | **10,3** | 12,8, 12,6 m |
-| 22 h | 15,6 | 15,6 | 15,2 | **10,3** | 16,1, 12,6 m |
+| 7 h | 15,6 | 13,0 | 13,0 | **10,3** | 16,1, 10,0 m |
+| 12 h | 14,4 | 13,0 | 13,0 | **10,3** | 12,8, 10,0 m |
+| 18 h | 14,4 | 13,0 | 13,0 | **10,3** | 12,8, 10,0 m |
+| 22 h | 15,6 | 13,3 | 13,0 | **10,3** | 16,1, 10,0 m |
 
 - **Quatre passages peints**, là où la foule traverse déjà: débouché de la rue des Voyageurs, bras nord, ouest et sud du carrefour (le bras est l'est déjà). Le moteur sait les peindre. C'est ce qui réduit le vide: 13,0 à 10,3 m.
 - **Deux avancées de trottoir**, rive ouest, entre les places de quai: la rue à sens unique n'a plus besoin de ses 8 m. Un réverbère avancé sur l'une, un banc sur l'autre. Elles ne changent presque pas la mesure, mais elles cassent le long ruban et protègent qui traverse.
-- **Six bouches d'égout**, juste avant chaque passage. Le modèle existe (26 triangles), la rue n'en a aucune.
-- **Reste vide**: le milieu de la file, entre la rue des Voyageurs et le carrefour. C'est là que passent les voitures, 47 à 81 % du temps dans le cadre.
+- **Six bouches d'égout**, juste avant chaque passage: le modèle existe (26 triangles), la rue n'en a aucune. À deux d'entre elles, on cherche ce que l'eau a poussé, une fois par jour.
+- **Reste vide**: le milieu de la file, entre la rue des Voyageurs et le carrefour. C'est là que passent les voitures.
 - **Écarté**: les rails et les aiguilles (le tram ne passe pas ici, et la foule lit les rails comme une voie à ne pas longer); un sol différent pour la station (aucune nature de sol ne convient).
 - **Impossible sans modèle ni dessin neuf**: flaques, crottin, paille des Halles, marquage des stations. À rouvrir avec la question du plafond des décors.
 - **À vérifier avant de poser**: qu'un passage ajouté au graphe ne change pas le chemin des couloirs de foule ni les essais du tramway; que l'avancée reçoit bien sa bordure; que rien ne cache les vitrines.
+
+### 5.9 La circulation comme jeu (proposition du 2026-12-29, sans code)
+
+1. **Prendre un fiacre**: à une place de repos ou à un arrêt, 1 €. On choisit entre les arrêts du tour, on monte à deux, le fiacre fait son vrai trajet; on descend où l'on veut quand il s'arrête.
+2. **Le cocher parle**: arrêté par un joueur, il lâche une phrase, jamais deux fois la même dans la journée. Au troisième arrêt, il descend du siège et salue: « Après vous, je n'ai que ça à faire. »
+3. **Flatter le cheval**: les douze chevaux retirés se retrouvent aux places de repos, avec leur picotin. Chacun a un nom et se souvient de qui l'a nourri.
+4. **Le fiacre de nuit**: de minuit à 3 h, un seul roule. C'est le dernier moyen de rentrer après le dernier tram; il coûte 2 €.
+5. **Les charrettes livrent vraiment**: trois caisses par tournée, une boutique chacune. Une caisse tombe parfois: la rapporter vaut un petit quelque chose de la boutique.
+6. **À deux**: l'un arrête le fiacre, l'autre charge le paquet; seul, on fait deux voyages.
+7. Ordre proposé: 2 et 3 avec les premières voitures (textes et brique `feed`, déjà là), puis 1, puis 5 et 6, puis 4.
+8. Le schéma leur garde la place: un arrêt a un nom, un véhicule a un rang fixe, une place de repos est un endroit que l'on vise.
+9. À éviter: aucune quête sur l'heure d'un fiacre, il n'en a pas.
+10. À trancher: les prix (à équilibrer), et monter à bord d'un véhicule qui a du retard (question à l'architecte).
+
+**Le tronc à deux** (proposition, sans code): quand il ne reste plus de pain, celui qui a pris ses deux parts peut en reposer une sur la table, pour l'autre. La table la garde jusqu'au soir avec un mot à son nom. Si l'autre la prend, Eustache le sait le lendemain et le dit aux deux.
 
 ## 6. Distances et temps de marche, confrontés à l'horloge
 
