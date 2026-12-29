@@ -21,7 +21,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `tabouret-sauge` | Tabouret sauge | siege | 0,34 x 0,36 x 0,46 | 1 x 1 | sit | 0 | 0 |
 | `banc` | Banc | banc | 1,7 x 0,53 x 0,88 | 2 x 1 | perform, sit | 17 | 0 |
 | `banc-d-eglise` | Banc d'église | banc | 2 x 0,86 x 0,97 | 2 x 1 | sit | 14 | 0 |
-| `banc-de-ferme` | Banc de ferme | banc | 1,86 x 0,36 x 0,45 | 2 x 1 | sit | 6 | 0 |
+| `banc-de-ferme` | Banc de ferme | banc | 1,86 x 0,36 x 0,45 | 2 x 1 | sit | 7 | 0 |
 | `banc-de-hall` | Banc de hall | banc | 1,94 x 0,61 x 0,98 | 2 x 1 | sit | 0 | 0 |
 | `banc-de-quai` | Banc de quai | banc | 2,03 x 0,61 x 1,1 | 2 x 1 | wait, sit | 0 | 1 |
 | `banc-de-table` | Banc de table | banc | 1,6 x 0,32 x 0,46 | 2 x 1 | sit | 4 | 0 |

@@ -1811,24 +1811,24 @@ Mesuré case par case sur la friche marchable, avec un cadre de jeu de 14 m cent
 
 | Cadres sans rien à faire | Printemps | Été | Automne | Hiver |
 |---|---|---|---|---|
-| Nord-ouest, avant puis après | 80,1 → 39,3 % | 51,5 → 30,2 % | 45,1 → 23,9 % | 81,0 → 40,2 % |
+| Nord-ouest, avant puis après | 80,1 → 26,9 % | 51,5 → 23,3 % | 45,1 → 20,5 % | 81,0 → 27,8 % |
 | Sud-ouest, avant puis après | 45,2 → 40,3 % | 40,1 → 35,2 % | 36,5 → 31,6 % | 45,2 → 40,3 % |
 | Nord-est | 25,5 % | 17,0 % | 26,0 % | 34,4 % |
 | Sud-est | 22,8 % | 11,4 % | 20,7 % | 34,9 % |
-| Toute la friche | 31,1 % | 22,5 % | 25,5 % | 37,1 % |
+| Toute la friche | 28,5 % | 21,1 % | 24,8 % | 34,6 % |
 
-« Après »: deux raisons d'aller à l'ouest toute l'année, le bois mort sous le premier arbre de la lisière (323,5; 66,5) et une pierre descendue de la Côte, dans l'herbe (314,5; 76,5). Le rendu sème les arbres en évitant les meubles: un meuble posé au pied d'un arbre semé le fait disparaître, il faut regarder l'image après la pose. Pas une fouille: elle avançait la troisième pièce de la maison d'un jour (20 au lieu des 21 du cahier 4.6).
+« Après »: trois raisons d'aller à l'ouest toute l'année, le banc, le bois mort sous le premier arbre de la lisière (323,5; 66,5) et une pierre descendue de la Côte, dans l'herbe (314,5; 76,5). Le rendu sème les arbres en évitant les meubles: un meuble posé au pied d'un arbre semé le fait disparaître, il faut regarder l'image après la pose. Pas une fouille: elle avançait la troisième pièce de la maison d'un jour (20 au lieu des 21 du cahier 4.6).
 
-**Aux trois lacets, au zoom de départ et après ramassage** (pire saison, lacets 45, 90 et 135 degrés; mesuré le 2026-12-29, à la main). « Ramassé »: il ne reste que ce qui est permanent (s'asseoir, lire).
+**Aux trois lacets, au zoom de départ et après ramassage** (pire saison, lacets 45, 90 et 135 degrés; mesuré le 2026-12-29). « Ramassé »: il ne reste que ce qui est permanent (s'asseoir, lire).
 
 | Pire des trois lacets | 14 m | 18 m | 14 m, ramassé | 18 m, ramassé |
 |---|---|---|---|---|
-| Nord-ouest | 42,0 % | 22,1 % | 91,2 % | 83,1 % |
-| Sud-ouest | 40,3 % | 24,6 % | 53,8 % | 38,7 % |
+| Nord-ouest | 28,2 % | 13,1 % | 60,7 % | 40,4 % (83,1 % sans le banc) |
+| Sud-ouest | 40,3 % | 24,6 % | 53,6 % | 37,5 % |
 | Nord-est | 34,4 % | 15,6 % | 35,3 % | 16,6 % |
 | Sud-est | 36,6 % | 23,6 % | 70,7 % | 57,7 % |
 
-Reste dû: une raison permanente au nord-ouest (PN02), proposée et en attente d'accord.
+**Cible à part:** 45 % au plus au nord-ouest, à 18 m, tout ramassé, aux trois lacets (essai PN02). C'est le banc de l'ouest (326; 72,5) qui la tient: le repos du cantonnier, à l'écart de la voie. **Limite écrite:** le sud-est garde jusqu'à 57,7 % de cadres vides une fois tout ramassé.
 
 Plus grand vide (distance au meuble, à la voie ou à la lisière la plus proche): 6,7 m, en (360,5; 87,5) et en (334,5; 73,5). Cadres sans aucun meuble: 3,2 %.
 
@@ -1840,6 +1840,7 @@ Plus grand vide (distance au meuble, à la voie ou à la lisière la plus proche
 |---|---|
 | guérite (323; 88,5) | la voie, au sud, à 6 m |
 | halte des poseurs (351,5; 84,5) | la voie, à l'ouest, le brasero à côté |
+| ouest (326; 72,5) | le jardin du cantonnier, au sud, à 9 m, le dos aux arbres |
 | signal (342,5; 76) | la voie, à l'est, à 6 m: on voit les rails |
 | tunnel (365,5; 64) | la voie, à l'ouest, à 7 m, en contrebas du portail: on y regardait passer les trains sortis du tunnel |
 

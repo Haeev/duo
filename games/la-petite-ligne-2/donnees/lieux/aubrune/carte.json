@@ -4800,6 +4800,14 @@
       "pourquoi": "face à la voie, en contrebas du portail: on y regardait passer les trains sortis du tunnel"
     },
     {
+      "id": "ouest-banc",
+      "type": "banc-de-ferme",
+      "x": 326,
+      "y": 72.5,
+      "rotation": 0,
+      "pourquoi": "le repos du cantonnier, à l'écart de la voie, face à son jardin"
+    },
+    {
       "id": "pierre-levee",
       "type": "pierre-levee",
       "x": 119,

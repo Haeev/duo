@@ -9395,6 +9395,17 @@
       "acte": 3
     },
     {
+      "id": "ouest-banc",
+      "type": "banc-de-ferme",
+      "modele": "bench-farm",
+      "x": 326,
+      "y": 72.5,
+      "rotation": 0,
+      "pourquoi": "le repos du cantonnier, à l'écart de la voie, face à son jardin",
+      "regarde": null,
+      "acte": 3
+    },
+    {
       "id": "pierre-levee",
       "type": "pierre-levee",
       "modele": "standing-stone",
