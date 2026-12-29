@@ -4,7 +4,12 @@
  * plus par tuile qui en a. Un lieu sans étage n'appelle rien d'ici.
  */
 import { type BufferGeometry, Color } from 'three';
-import { type AltitudeField, stairMeasures, treadsOf, WALL_BATTER } from '../../donnees/altitude';
+import {
+  type AltitudeField,
+  stairMeasures,
+  treadsOf,
+  WALL_BATTER,
+} from '../../donnees/schemas/altitude';
 import type { StairDef } from '../../donnees/schemas/etages';
 import { inkCode, LAYER } from '../encre/couches';
 import { GeometryBuilder } from './geometrie';

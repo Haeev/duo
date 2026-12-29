@@ -2,9 +2,10 @@
  * Lecture du relief en étages (ADR 0028): la grille d'altitude d'une carte, et le profil de ses
  * escaliers. Fonctions pures, sans Three.js: partagées par la fabrication, le rendu et les tests.
  * Tout se calcule de la carte, en entiers (mm): l'hôte et l'invité trouvent la même grille, rien ne
- * part sur le réseau. Lu aussi par Node tel quel: aucun import qui survive à l'effacement des types.
+ * part sur le réseau. Lu aussi par Node tel quel: aucun import qui survive à l'effacement des types. Rangé avec
+ * les schémas: l'empreinte de la fabrication suit ce que la chaîne importe d'ici.
  */
-import type { AltitudeDef, StairDef } from './schemas/etages';
+import type { AltitudeDef, StairDef } from './etages';
 
 interface Sized {
   readonly width: number;

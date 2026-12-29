@@ -7,7 +7,7 @@ import { type BufferGeometry, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { calculerEtages, EtagesSchema } from '../../outils/lieu/etages';
 import { dossierPlan } from '../../outils/lieu/source';
-import { AltitudeField } from '../../src/donnees/altitude';
+import { AltitudeField } from '../../src/donnees/schemas/altitude';
 import { FOCUS_RISE, FocusRise } from '../../src/rendu/hauteur-visee';
 import {
   liftGround,

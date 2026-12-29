@@ -4,7 +4,7 @@
  * mur, le personnage est caché. Un bâtiment ou un arbre s'efface devant le joueur, pas le terrain:
  * lui seul compte ici.
  */
-import { wallSurface } from '../../src/donnees/altitude.ts';
+import { wallSurface } from '../../src/donnees/schemas/altitude.ts';
 import type { NatureEtage, ReliefEtages } from './etages.ts';
 
 export interface CameraEtages {

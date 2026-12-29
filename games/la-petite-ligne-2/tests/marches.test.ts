@@ -5,7 +5,8 @@ import { encodeRuns } from '../src/donnees/carte';
 import type { MapDef } from '../src/donnees/schemas/lieu';
 import { type Blockers, bodyCollides } from '../src/simulation/noyau/grille';
 import { walkStep } from '../src/simulation/noyau/deplacement';
-import { onStairs, STAIRS, stairFactor } from '../src/simulation/noyau/marches';
+import { onStairs, stairFactor } from '../src/simulation/noyau/marches';
+import { STAIRS } from '../src/simulation/noyau/reglages-marches';
 import { gameContent } from './aides';
 
 const W = 80;

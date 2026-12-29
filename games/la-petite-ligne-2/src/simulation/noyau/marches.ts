@@ -5,20 +5,7 @@
  */
 import type { MapDef } from '../../donnees/schemas/lieu';
 import { decodeTerrain } from '../../donnees/carte';
-
-export const STAIRS = {
-  /** Nature de sol des marches. */
-  nature: 'escalier',
-  /** Part du pas de marche le long de la pente (question 3 de l'ADR): raide, sans être lent. */
-  pace: 0.8,
-  /**
-   * Un mètre de pente vaut tant en plan, pour des marches à taille humaine et leurs paliers
-   * (17 m en plan pour 18,8 m de marches): le corps avance en plan, il en fait d'autant moins.
-   */
-  plan: 0.905,
-  /** On ne court pas dans les marches. */
-  run: false,
-} as const;
+import { STAIRS } from './reglages-marches';
 
 type StairMap = Pick<MapDef, 'terrain' | 'width' | 'height'>;
 

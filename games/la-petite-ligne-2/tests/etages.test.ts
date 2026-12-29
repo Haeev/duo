@@ -15,7 +15,7 @@ import {
   encodeAltitudes,
   stairHeight,
   treadsOf,
-} from '../src/donnees/altitude';
+} from '../src/donnees/schemas/altitude';
 import { AltitudeSchema } from '../src/donnees/schemas/etages';
 
 const W = 160;

@@ -9,9 +9,10 @@
  * niveau de l'étage qu'il rejoint; dans un versant (la montagne hors du jeu), il continue de monter.
  */
 import * as v from 'valibot';
-import { encodeAltitudes, stairHeight, stairMeasures } from '../../src/donnees/altitude.ts';
+import { encodeAltitudes, stairHeight, stairMeasures } from '../../src/donnees/schemas/altitude.ts';
 import type { AltitudeDef, StairDef } from '../../src/donnees/schemas/etages.ts';
 import { dans, type Point } from './geometrie.ts';
+import { REGLES_ETAGES } from './reglages-etages.ts';
 
 const Num = v.pipe(v.number(), v.finite());
 const Pt = v.tuple([Num, Num]);
@@ -94,22 +95,8 @@ export type Etages = v.InferOutput<typeof EtagesSchema>;
 type Rampe = Extract<Etages['liaisons'][number], { sorte: 'rampe' }>;
 type Escalier = Extract<Etages['liaisons'][number], { sorte: 'escalier' }>;
 
-/** Mesures à taille humaine (celles de `dessiner_plan.py`) et pentes (ADR 0028, règle 3). */
-export const REGLES_ETAGES = {
-  /** Plus raide que cela (35 degrés), un talus est un mur. */
-  talus: 0.7,
-  rampe: 0.12,
-  contremarche: [0.15, 0.18],
-  giron: [0.27, 0.33],
-  volee: 16,
-  /** Écart permis entre un bout de liaison et le sol qu'il rejoint (m). */
-  raccord: 0.05,
-} as const;
-
-/** Sous les marches, le sol passe au-dessous de la rampe des pieds (m): il ne les perce pas. */
-const SOUS_MARCHES = 0.2;
-/** Tolérance des pentes: un talus s'écrit au centimètre. */
-const TOLERANCE = 0.01;
+/** Pente (m par m) au-delà de laquelle un talus est un mur. */
+const RAIDE = Math.tan((REGLES_ETAGES.talusDegres * Math.PI) / 180);
 
 export type NatureEtage = 'talus' | 'mur' | 'escalier' | 'rampe' | 'etage';
 
@@ -300,7 +287,7 @@ export function calculerEtages(
         sources.push([
           ax + (bx - ax) * t - ((by - ay) / length) * w,
           ay + (by - ay) * t + ((bx - ax) / length) * w,
-          stairHeight(jeu, s) - SOUS_MARCHES,
+          stairHeight(jeu, s) - REGLES_ETAGES.sousMarches,
         ]);
       }
   }
@@ -342,9 +329,9 @@ export function calculerEtages(
         Math.abs(so - no),
         Math.abs(se - ne),
       );
-      if (natures[i] === 'talus' && pente <= REGLES_ETAGES.talus + TOLERANCE)
+      if (natures[i] === 'talus' && pente <= RAIDE + REGLES_ETAGES.tolerance)
         pire = Math.max(pire, pente);
-      if (pente <= REGLES_ETAGES.talus + TOLERANCE) continue;
+      if (pente <= RAIDE + REGLES_ETAGES.tolerance) continue;
       const mur = murs.find(
         (m) =>
           surTrace(
@@ -364,7 +351,7 @@ export function calculerEtages(
     }
   if (oublis.length > 0)
     fautes.push(
-      `${String(oublis.length)} case(s) plus raides que 35 degrés sans mur déclaré: ${oublis.slice(0, 6).join(', ')}`,
+      `${String(oublis.length)} case(s) plus raides que ${String(REGLES_ETAGES.talusDegres)} degrés sans mur déclaré: ${oublis.slice(0, 6).join(', ')}`,
     );
   for (const [id, cases] of prises)
     if (cases.length === 0) fautes.push(`mur « ${id} »: il ne tient aucune marche du terrain`);
@@ -388,6 +375,42 @@ export function calculerEtages(
     murs: hauteurs,
     penteTalus: (Math.atan(pire) * 180) / Math.PI,
   };
+}
+
+/**
+ * Pose les étages sur le sol de la carte: talus et murs prennent la nature `talus`, qui arrête la
+ * marche, et les marches la nature `escalier`. Une case `intouchable` (eau, bâtiment, hors du jeu)
+ * garde la sienne. Rend le code du talus.
+ */
+export function poserEtages(
+  relief: ReliefEtages,
+  sol: Uint8Array,
+  intouchable: ReadonlySet<number>,
+  codeDe: (nature: string) => number,
+): number {
+  const talus = codeDe('talus');
+  const escalier = codeDe('escalier');
+  relief.natures.forEach((nature, i) => {
+    if (intouchable.has(sol[i] ?? 0)) return;
+    if (nature === 'escalier') sol[i] = escalier;
+    else if (nature === 'talus' || nature === 'mur') sol[i] = talus;
+  });
+  return talus;
+}
+
+/** Les mesures du relief d'un lieu, une ligne chacune (`pnpm coherence <lieu>`). */
+export function direEtages(source: Etages, largeur: number, hauteur: number): string[] {
+  const relief = calculerEtages(source, largeur, hauteur);
+  const n = (value: number, digits: number): string => value.toFixed(digits).replace('.', ',');
+  return [
+    `tenu    talus: ${n(relief.penteTalus, 1)} degrés au plus raide (${String(REGLES_ETAGES.talusDegres)} au plus)`,
+    ...[...relief.murs].map(([id, haut]) => `mesure  mur « ${id} »: ${n(haut, 1)} m au plus haut`),
+    ...(relief.altitude.stairs ?? []).map((stair) => {
+      const { riser, going } = stairMeasures(stair);
+      return `mesure  escalier « ${stair.id} »: ${String(stair.steps)} marches de ${n(riser * 100, 1)} cm, giron ${n(going * 100, 1)} cm`;
+    }),
+    ...relief.fautes.map((faute) => `ERREUR  ${faute}`),
+  ];
 }
 
 /** Suites de cases d'une même ligne: x, y, longueur. */
@@ -444,7 +467,7 @@ export function fautesLiaisons({ etages, liaisons }: Etages): string[] {
         const pente = Math.abs(b[2] - a[2]) / Math.hypot(b[0] - a[0], b[1] - a[1]);
         if (pente > REGLES_ETAGES.rampe)
           fautes.push(
-            `rampe « ${l.id} »: ${nombre(pente * 100, 1)} % au tronçon ${String(k + 1)} (12 % au plus)`,
+            `rampe « ${l.id} »: ${nombre(pente * 100, 1)} % au tronçon ${String(k + 1)} (${nombre(REGLES_ETAGES.rampe * 100, 0)} % au plus)`,
           );
       });
       continue;
@@ -452,9 +475,13 @@ export function fautesLiaisons({ etages, liaisons }: Etages): string[] {
     const { riser, going } = stairMeasures(escalierDuJeu(l));
     const { contremarche, giron, volee } = REGLES_ETAGES;
     if (riser < contremarche[0] || riser > contremarche[1])
-      fautes.push(`escalier « ${l.id} »: contremarche de ${nombre(riser * 100, 1)} cm (15 à 18)`);
+      fautes.push(
+        `escalier « ${l.id} »: contremarche de ${nombre(riser * 100, 1)} cm (${nombre(contremarche[0] * 100, 0)} à ${nombre(contremarche[1] * 100, 0)})`,
+      );
     if (going < giron[0] || going > giron[1])
-      fautes.push(`escalier « ${l.id} »: giron de ${nombre(going * 100, 1)} cm (27 à 33)`);
+      fautes.push(
+        `escalier « ${l.id} »: giron de ${nombre(going * 100, 1)} cm (${nombre(giron[0] * 100, 0)} à ${nombre(giron[1] * 100, 0)})`,
+      );
     const bornes = [0, ...l.paliers, l.marches];
     if (bornes.some((b, k) => k > 0 && b <= (bornes[k - 1] ?? 0)))
       fautes.push(`escalier « ${l.id} »: ses paliers ne sont pas dans l'ordre des marches`);
