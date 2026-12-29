@@ -314,6 +314,38 @@ describe('après une nuit dormie (II02)', () => {
   });
 });
 
+describe('de la nuit au mystère (II04)', () => {
+  it('jamais plus de 3 min 10 sans musique, silence de nuit et ambiance de 5 h compris', () => {
+    let worst = 0;
+    for (let seed = 1; seed <= 300; seed++) {
+      const calm = new SharedQuiet(table, seed, () => secondsPerHour);
+      let mute = 0;
+      for (let t = 0; t < 2.5 * secondsPerHour; t += DT) {
+        const ctx = at({ hour: 3.5 + t / secondsPerHour });
+        const choice = choose(table, ctx);
+        const quiet = calm.quiet(ctx, choice, SESSION + seed * 31 + t);
+        mute = quiet || choice.track === null ? mute + DT : 0;
+        worst = Math.max(worst, mute);
+      }
+    }
+    expect(worst).toBeGreaterThan(145);
+    expect(worst).toBeLessThanOrEqual(190);
+  });
+
+  it('nuit dormie, vue par la régie: le matin entre en musique (II02)', async () => {
+    const world = aubrune(23 * 60, 3);
+    const { director, wait } = machine(content, world, 0, table, session);
+    await director.ready();
+    for (let i = 0; i < 700 && !director.state().quiet; i++) await wait(0.5);
+    expect(director.state()).toMatchObject({ quiet: true, track: null });
+    world.minutes = 6 * 60;
+    world.common.day += 1;
+    await wait(1);
+    expect(director.state()).toMatchObject({ quiet: false, track: 'bourg-aube' });
+    director.dispose();
+  });
+});
+
 describe('hasard des silences (II05)', () => {
   it.each(['normal', 'rare', 'long'])('le rythme %s ne bat pas comme une horloge', (id) => {
     const starts: number[] = [];

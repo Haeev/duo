@@ -38,6 +38,8 @@ function eventsNow(
 export class ContextReader {
   private scene: string | null = null;
   private readonly beatStarts: number[] = [];
+  /** Première lecture: une scène déjà en cours vient d'une sauvegarde, ses coups sont passés. */
+  private opening = true;
   private readonly seenNames: readonly string[];
 
   constructor(
@@ -50,7 +52,9 @@ export class ContextReader {
   /** `now`: une horloge en secondes, toujours la même d'un appel à l'autre. */
   read(world: ReadonlyWorld, zone: string | null, now: number): MusicContext {
     const { content } = this;
-    const { place, weather, phase, day } = world.common;
+    const { place, weather, phase, day, story } = world.common;
+    const scene = this.sceneNow(world, now);
+    this.opening = false;
     return {
       place,
       zone,
@@ -58,7 +62,8 @@ export class ContextReader {
       weather,
       season: calendarOf(content, day).season,
       phase,
-      ...this.sceneNow(world, now),
+      ...scene,
+      ending: story?.departure !== undefined || story?.ending !== undefined,
       seen: this.seenToday(world),
       ...eventsNow(world, content),
       own: content.places[place]?.def.music ?? null,
@@ -78,7 +83,8 @@ export class ContextReader {
     if (run?.id !== this.scene) beatStarts.length = 0;
     this.scene = run?.id ?? null;
     if (run === null) return { scene: null };
-    while (beatStarts.length <= run.beat) beatStarts.push(now);
+    while (beatStarts.length <= run.beat)
+      beatStarts.push(this.opening ? Number.NEGATIVE_INFINITY : now);
     return { scene: run.id, beat: run.beat, beatAges: ages() };
   }
 

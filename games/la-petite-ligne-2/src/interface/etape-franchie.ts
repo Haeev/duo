@@ -81,7 +81,9 @@ export function stepLine(
   const shared =
     deliveredTogether(world, event.quest, event.step) ||
     (event.by === null && step.done.some((c) => 'who' in c && c.who === 'both'));
-  const missed = (shared ? [] : toldStories(world, content, event.quest)).filter(
+  // `readHint: false`: le jeu veut qu'on se la raconte; le carnet la garde, l'avis n'y invite pas.
+  const silent = shared || step.readHint === false;
+  const missed = (silent ? [] : toldStories(world, content, event.quest)).filter(
     (s) => s.step === event.step && s.kind === 'talk' && missedBy(s, me) && !readBy(world, s, me),
   );
   const together = shared || event.shared === true;
@@ -235,7 +237,7 @@ export function stepsLine(lines: readonly StepLine[], notebookKey: string): Step
       last.fact ?? '',
       titlesOf(lines).length > 1 ? suites : null,
       { by: T.oneBy, together: T.oneTogether, count: T.one },
-      [T.oneShort, T.oneColon, T.oneRank],
+      [T.oneShort, T.oneColon],
     );
     if (text !== undefined) return done(text, [last], last);
   }
