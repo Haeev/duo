@@ -13,7 +13,7 @@ import { toldLines, type ToldStory } from '../src/simulation/quetes/recits';
 import { forget, remember } from '../src/simulation/regles/memoire';
 import { giveItem } from '../src/simulation/sac/actions';
 import { act, contextOf } from './aides-l3';
-import { aubruneAt, aubruneContent } from './aides-suites-aubrune';
+import { aubruneAt, aubruneContent, open, talk } from './aides-suites-aubrune';
 
 const content = aubruneContent();
 const dialogues = content.places.aubrune?.dialogues ?? [];
@@ -300,6 +300,75 @@ describe('réponse au second', () => {
     const read = JSON.stringify(toldLines(sim.world, content, 1, story));
     expect(read).toContain('Cling');
     expect(read).not.toMatch(/Celle-là est à ta moitié|J'en vends/);
+  });
+});
+
+describe('répliques vraies pour qui les entend', () => {
+  it('Margot sert les deux paniers: le second ne s’entend pas demander si l’autre passera (CB04)', () => {
+    const sim = aubruneAt(content, {});
+    remember(contextOf(sim), 'aubrune.soupe.legumes', 'ouvert', 'duo');
+    for (const p of [0, 1] as const) talk(sim, p, 'margot');
+    for (const p of [0, 1] as const) {
+      expect(open(sim, p, 'margot')).toBe('margot-legumes');
+      act(sim, p, { type: 'talk_next' });
+      expect(talkView(content, sim.world, p)?.text).toBe(
+        'Une carotte, un poireau, une pomme de terre: de quoi faire une marmite. Un panier par paire de bras: ta moitié a droit au sien.',
+      );
+      act(sim, p, { type: 'talk_close' });
+    }
+  });
+
+  it('Marthe ne fixe pas le soir du guet: l’objectif le dit, fête ou non (CG04)', () => {
+    const said = Object.values(dialogues.find((d) => d.id === 'marthe-robe')?.nodes ?? {}).map(
+      (n) => (n.kind === 'line' ? n.text : ''),
+    );
+    expect(said.join(' ')).toMatch(/Veille avec ta moitié, sur le parvis/);
+    expect(said.join(' ')).not.toMatch(/ce soir|demain/i);
+  });
+});
+
+describe('relecture: ce que chacun a entendu, ni plus ni moins (CG03)', () => {
+  const told = (id: string, quest: string, step: string): ToldStory => ({
+    place: 'aubrune',
+    quest,
+    step,
+    kind: 'talk',
+    id,
+    title: '',
+    heard: [true, true],
+  });
+  const read = (sim: Sim, p: PlayerIndex, story: ToldStory): string =>
+    JSON.stringify(toldLines(sim.world, content, p, story));
+
+  it('Margot: celui qui avait déjà ses légumes ne relit pas le panier de l’autre', () => {
+    const sim = aubruneAt(content, {});
+    const ctx = contextOf(sim);
+    remember(ctx, 'aubrune.soupe.legumes', 'ouvert', 'duo');
+    for (const item of ['carotte', 'poireau', 'pomme-de-terre']) giveItem(ctx, 0, item, 1);
+    // Son cadeau passe d'abord, une fois à chacun.
+    for (const p of [0, 1] as const) talk(sim, p, 'margot');
+    expect(talk(sim, 0, 'margot')).toEqual(['margot-legumes#a1']);
+    expect(talk(sim, 1, 'margot')).toContain('margot-legumes#n3');
+    const story = told('margot-legumes', 'la-guerre-de-la-soupe', 'legumes');
+    expect(read(sim, 0, story)).toContain('tu as tout sur toi');
+    expect(read(sim, 0, story)).not.toMatch(/Pour Honorine|Un panier par paire/);
+    expect(read(sim, 1, story)).toMatch(/Pour Honorine.*Un panier par paire/);
+    expect(read(sim, 1, story)).not.toContain('tu as tout sur toi');
+  });
+
+  it('Odette: J1 a eu ses graines un jour, J2 les siennes le lendemain, chacun les relit', () => {
+    const sim = aubruneAt(content, {});
+    const ctx = contextOf(sim);
+    remember(ctx, 'aubrune.acte1.potager', 'ouvert', 'duo');
+    forget(ctx, 'aubrune.acte1.graines-redonnees');
+    remember(ctx, 'aubrune.acte1.graines', true, 'duo');
+    const story = told('odette-graines-encore', 'le-train-de-5h12', 'potager');
+    for (const p of [0, 1] as const) {
+      sim.world.common.day += 2;
+      expect(talk(sim, p, 'odette').join()).toContain('odette-graines-encore#n1');
+    }
+    for (const p of [0, 1] as const)
+      expect(read(sim, p, story)).toMatch(/trois graines de plus.*(Repasse demain|sème ça)/);
   });
 });
 

@@ -8,7 +8,7 @@ import { stepActor } from '../src/simulation/quetes/moteur';
 import { deliveredBy, deliveryKey } from '../src/simulation/quetes/faits';
 import { countAccepted, removeAccepted } from '../src/simulation/regles/belle-qualite';
 import { evaluateAll } from '../src/simulation/regles/conditions';
-import { talkView } from '../src/simulation/dialogues/conversation';
+import { pickDialogue, talkView } from '../src/simulation/dialogues/conversation';
 import { forget, remember } from '../src/simulation/regles/memoire';
 import { giveItem } from '../src/simulation/sac/actions';
 import { act, contentWith, contextOf, wait } from './aides-l3';
@@ -222,13 +222,14 @@ describe('l’auteur d’une étape', () => {
     expect(sim.world.players[1].talk?.node).toBe(node);
   });
 
-  it('Mado ne réclame rien pour qui a déjà sa hache forgée (BQ04)', () => {
-    for (const [forged, node, said] of [
-      [0, 'a2', /apporte une hache, trois pierres et deux bûches/],
-      [1, 'a2', /^Voilà la tienne\. S'il manque la sienne/],
-    ] as const) {
+  it.each([
+    ['n’a pas sa hache forgée', 0],
+    ['l’a déjà', 1],
+  ] as const)(
+    'Mado, au premier servi quand l’autre %s: « s’il lui manque », sans rien réclamer (BQ04)',
+    (_, forged) => {
       const sim = atForge();
-      if (forged > 0) giveItem(contextOf(sim), 1, 'hache-forgee', 1);
+      if (forged > 0) giveItem(contextOf(sim), 1, 'hache-forgee', forged);
       while (removeAccepted(sim.content, sim.world.players[0], 'hache', 1));
       giveItem(contextOf(sim), 0, 'hache', 1);
       open(sim, 0, 'mado');
@@ -236,9 +237,31 @@ describe('l’auteur d’une étape', () => {
       giveItem(contextOf(sim), 0, 'buche', 2);
       wait(sim, 0.5);
       act(sim, 0, { type: 'talk_next' });
-      expect(sim.world.players[0].talk?.node).toBe(node);
-      expect(talkView(sim.content, sim.world, 0)?.text).toMatch(said);
-    }
+      // La même phrase dans les deux cas: Mado ne sait pas ce que l'autre a sur lui.
+      expect(talkView(sim.content, sim.world, 0)?.text).toBe(
+        "Voilà la tienne. S'il manque la sienne à ta moitié, qu'elle m'apporte une hache, trois pierres et deux bûches.",
+      );
+    },
+  );
+
+  it('hache forgée au coffre: Mado ne parle d’arrosoir à personne (CB03)', () => {
+    const sim = atForge();
+    remember(contextOf(sim), 'aubrune.acte2.hache-forgee', 'fait', 'duo');
+    for (const p of [0, 1] as const)
+      while (removeAccepted(sim.content, sim.world.players[p], 'hache-forgee', 1));
+    const chest = Object.values(sim.world.places.aubrune?.objects ?? {}).find((o) => o.store);
+    if (chest?.store === undefined) throw new Error('coffre');
+    chest.store[0] = { item: 'hache-forgee', count: 1 };
+    for (const p of [0, 1] as const)
+      expect(pickDialogue(sim, p, 'mado')?.id).not.toBe('mado-plan-arrosoir');
+    // La même hache en poche: elle en parle.
+    chest.store[0] = null;
+    giveItem(contextOf(sim), 0, 'hache-forgee', 1);
+    const plan = content.places.aubrune?.dialogues.find((d) => d.id === 'mado-plan-arrosoir');
+    const opens = ([0, 1] as const).map((actor) =>
+      evaluateAll({ world: sim.world, content, actor }, plan?.when ?? []),
+    );
+    expect(opens).toEqual([true, false]);
   });
 
   it('Mado ne parle d’arrosoir qu’à qui a sa hache forgée (BP02)', () => {
