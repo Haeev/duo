@@ -109,14 +109,15 @@ function signature(state: ReadonlyService, player: PlayerIndex): string {
 
 /**
  * Un appui resté sans effet, et pourquoi. `moving`: il glissait encore chez l'hôte quand l'appui y
- * est arrivé; `gone`: ce qu'il visait n'était plus à faire (le client est parti, ou le même meuble
- * proposait déjà autre chose quand l'appui est arrivé: plier, puis une assiette posée au passe-plat;
- * le jeu refuse alors et la bulle clignote, `judgePress`); `ignored`: arrêté
- * devant la bonne cible, et rien, ou son écran qui ne la montre pas. Ce dernier cas n'a aucune excuse.
+ * est arrivé; `gone`: ce qu'il visait n'était plus à faire (le client est parti); `changed`: arrêté
+ * devant le bon meuble, qui proposait déjà autre chose quand l'appui est arrivé (plier, puis une
+ * assiette posée au passe-plat): le jeu refuse exprès et la bulle clignote (`judgePress`);
+ * `ignored`: arrêté devant la bonne cible, et rien, ou son écran qui ne la montre pas. Ce dernier cas
+ * n'a aucune excuse.
  */
 export interface LostPress {
   readonly offer: string;
-  readonly why: 'moving' | 'gone' | 'ignored';
+  readonly why: 'moving' | 'gone' | 'changed' | 'ignored';
 }
 
 /** Ce que chaque joueur a fait, dans l'ordre, et ses appuis perdus. */
@@ -204,8 +205,11 @@ export async function playServiceByKeys(
       /** Autre proposition du même meuble, vue pendant que l'appui faisait route vers l'hôte. */
       let instead: string | null = null;
       const arrived = Date.now() + lag;
+      /** Son écran a-t-il joué l'appui (la bulle s'efface pendant le geste prédit) ? */
+      let played = false;
       while (!answered && Date.now() < until) {
-        const now = await look();
+        const [now, own] = await Promise.all([look(), side.aim(player)]);
+        played ||= own === null;
         const after = now === null ? null : serviceOf(now);
         answered = after === null || signature(after.state, player) !== before;
         const offer = offerOf(now, player);
@@ -220,14 +224,14 @@ export async function playServiceByKeys(
       } else {
         const [to, shownTo] = await Promise.all([look(), side.aim(player)]);
         const seen = from === null || to === null ? 'gone' : whyLost(from, to, player);
-        const why = seen === 'ignored' && instead !== null ? 'gone' : seen;
+        const why = seen === 'ignored' && instead !== null ? 'changed' : seen;
         lost[player].push({ offer: name, why });
         const at = (w: typeof from, shown: typeof shownFrom): string =>
           w === null
             ? '?'
             : `${w.world.players[player].body.x.toFixed(2)},${w.world.players[player].body.y.toFixed(2)} vise ${aimOf(w, player)?.id ?? 'rien'} (son écran: ${shown?.id ?? 'rien'}) travail ${serviceOf(w)?.state.work[player]?.kind ?? 'aucun'}`;
         log(
-          `joueur ${String(player)}, appui perdu: ${name} (${why}), ${at(from, shownFrom)}, puis ${at(to, shownTo)}; proposé ${offered?.key ?? 'rien'}, à l'arrivée ${instead ?? 'pareil'}, enfin ${offerOf(to, player)?.key ?? 'rien'}`,
+          `joueur ${String(player)}, appui perdu: ${name} (${why}), ${at(from, shownFrom)}, puis ${at(to, shownTo)}; proposé ${offered?.key ?? 'rien'}, à l'arrivée ${instead ?? 'pareil'}, enfin ${offerOf(to, player)?.key ?? 'rien'}; son écran proposait ${shownFrom?.verb ?? 'rien'} et ${played ? 'a' : "n'a pas"} joué l'appui; ${String((to?.world.tick ?? 0) - (from?.world.tick ?? 0))} pas chez l'hôte`,
         );
       }
     };
@@ -346,8 +350,9 @@ export async function playServiceByKeys(
       goal = '';
     }
     await hold([]);
+    const changed = lost[player].filter((l) => l.why === 'changed').length;
     log(
-      `joueur ${String(player)}: ${told[player].join(' ')} (appuis perdus: ${lost[player].map((l) => `${l.offer} ${l.why}`).join(', ') || 'aucun'})`,
+      `joueur ${String(player)}: ${told[player].join(' ')} (appuis perdus: ${lost[player].map((l) => `${l.offer} ${l.why}`).join(', ') || 'aucun'}; proposition changée sous le doigt: ${String(changed)})`,
     );
   }
 
