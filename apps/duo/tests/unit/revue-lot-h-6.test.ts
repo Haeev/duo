@@ -300,8 +300,10 @@ describe('HZ03, HL03, HL04: horloges fausses', () => {
     await shared(a, b, 1);
     await b.saves.write(GAME_ID, save(100));
     a.saves.storeRevision = () => Promise.reject(failure('EBUSY'));
+    const send = b.liaison.sendSave.bind(b.liaison);
+    b.liaison.sendSave = (message) =>
+      send(message.k === 'clock' ? { ...message, at: message.at + 2 * DAY } : message);
     await together(net, a, b);
-    vi.spyOn(a.liaison, 'peerClockAheadMs').mockReturnValue(2 * DAY);
     await openSalon(net, a, b);
     await until(net, 'dit', () => kind(a) === 'unreceived');
     await a.platform.handleIntent('salon:accept-older', null);

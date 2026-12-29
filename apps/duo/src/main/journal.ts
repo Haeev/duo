@@ -26,22 +26,34 @@ function escapeRegExp(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+/** Écritures d'un même texte dans une trace: accents composés ou non, JSON, adresse `file:///`. */
+function formsOf(text: string): string[] {
+  const forms = [text, text.normalize('NFC'), text.normalize('NFD')].flatMap((form) => {
+    const url = encodeURI(form).replace(/#/g, '%23').replace(/\?/g, '%3F');
+    // Deux fois: un texte JSON cité dans un message, lui-même écrit en JSON.
+    const quoted = JSON.stringify(form).slice(1, -1);
+    return [form, quoted, JSON.stringify(quoted).slice(1, -1), url, encodeURIComponent(form)];
+  });
+  return [...new Set(forms)].sort((a, b) => b.length - a.length);
+}
+
 /** Retire du texte ce qui identifie la machine ou la personne (ADR 0015). */
 export function createSanitizer(context: SanitizerContext): (text: string) => string {
   const replacements: [RegExp, string][] = [];
   const home = context.homeDir.replace(/[\\/]+$/, '');
   if (home.length > 1) {
-    replacements.push([new RegExp(escapeRegExp(home), 'gi'), '~']);
-    const forward = home.replace(/\\/g, '/');
-    if (forward !== home) replacements.push([new RegExp(escapeRegExp(forward), 'gi'), '~']);
-    const escaped = JSON.stringify(home).slice(1, -1);
-    if (escaped !== home) replacements.push([new RegExp(escapeRegExp(escaped), 'gi'), '~']);
+    for (const form of [...formsOf(home), ...formsOf(home.replace(/\\/g, '/'))])
+      replacements.push([new RegExp(escapeRegExp(form), 'gi'), '~']);
   }
   for (const [value, mask] of [
     [context.hostName, '<ordinateur>'],
+    // « MacBook-de-Zoe.local » s'écrit aussi sans son suffixe.
+    [context.hostName.split('.')[0] ?? '', '<ordinateur>'],
     [context.userName, '<compte>'],
   ] as const) {
-    if (value.length >= 3) replacements.push([new RegExp(escapeRegExp(value), 'gi'), mask]);
+    if (value.length < 3) continue;
+    for (const form of formsOf(value))
+      replacements.push([new RegExp(escapeRegExp(form), 'gi'), mask]);
   }
   // Adresses matérielles et IPv6: jamais dans le journal.
   replacements.push([/\b(?:[0-9a-f]{2}[:-]){5}[0-9a-f]{2}\b/gi, '<adresse-materielle>']);

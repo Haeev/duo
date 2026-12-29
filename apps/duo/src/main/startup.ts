@@ -7,7 +7,41 @@ export interface StartupExits {
   /** Écrit au journal, et attend que ce soit sur le disque. */
   journal(message: string): Promise<void>;
   tell(title: string, body: string): void;
-  leave(): void;
+  /** `stuck`: le disque n'a pas répondu, et retient encore le processus. */
+  leave(stuck: boolean): void;
+}
+
+/** Au-delà, un écran vide passerait pour un double-clic manqué. */
+const SAY_AFTER_MS = 3000;
+
+/** Signe d'attente du lancement: seul, il attend `SAY_AFTER_MS`; relancé par le joueur, il vient aussitôt. */
+export class StartupSign {
+  private close: (() => void) | null = null;
+  private over = false;
+  private readonly timer: ReturnType<typeof setTimeout>;
+
+  constructor(
+    /** Le montre à l'écran; rend de quoi le refermer. */
+    private readonly wait: (text: string) => () => void,
+    afterMs = SAY_AFTER_MS,
+  ) {
+    this.timer = setTimeout(() => {
+      this.show();
+    }, afterMs);
+  }
+
+  show(): void {
+    if (this.over || this.close !== null) return;
+    this.close = this.wait(fr`Duo attend qu'un autre programme libère ses fichiers.`);
+  }
+
+  /** La fenêtre de Duo est là, ou le démarrage a échoué. */
+  end(): void {
+    this.over = true;
+    clearTimeout(this.timer);
+    this.close?.();
+    this.close = null;
+  }
 }
 
 function reasonOf(error: unknown): string {
@@ -22,15 +56,21 @@ function reasonOf(error: unknown): string {
   }
 }
 
-export async function startSafely(start: () => Promise<void>, exits: StartupExits): Promise<void> {
+export async function startSafely(
+  start: () => Promise<void>,
+  exits: StartupExits,
+  sign: StartupSign | null = null,
+): Promise<void> {
   try {
     await start();
+    sign?.end();
   } catch (error) {
+    sign?.end();
     await exits.journal(error instanceof Error ? (error.stack ?? error.message) : String(error));
     exits.tell(
       fr`Duo n'a pas pu démarrer`,
       `${reasonOf(error)}\n\n${fr`Tes sauvegardes n'ont pas été touchées.`}`,
     );
-    exits.leave();
+    exits.leave(writeFailureOf(error) === 'stuck');
   }
 }
