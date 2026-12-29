@@ -368,9 +368,10 @@ function updatePresence(
       }
       return false;
     }
-    // Il descend du train: sur le quai, puis à pied jusqu'à son poste. Rame déjà repartie (levés
-    // tard un jour de fête): il est arrivé sans nous, le voilà à son poste.
-    const arrival = trainFor(sim, content) === 'gone' ? null : arrivalFrame(content);
+    // Il descend du train: sur le quai, puis à pied jusqu'à son poste. Qui va et vient
+    // en train, sa rame déjà repartie (levés tard un jour de fête): arrivé sans nous, il est à son poste.
+    const missed = life.leaves !== null && trainFor(sim, content) === 'gone';
+    const arrival = missed ? null : arrivalFrame(content);
     if (arrival !== null && !snap) {
       body.x = arrival.x;
       body.y = arrival.y;
@@ -706,7 +707,7 @@ function liveOne(
     state.presence = 'here';
   }
   if (plan) {
-    const hidden = state.presence === 'away';
+    const hidden = state.presence === 'away' && life.leaves !== null;
     const follows = updatePresence(sim, content, place, def, life, villager, state, rt, snap);
     if (follows && hold === 'free') {
       const entry = currentEntry(sim, life);
