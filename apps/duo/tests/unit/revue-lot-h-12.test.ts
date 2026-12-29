@@ -62,6 +62,12 @@ const ready = async (machine: Machine): Promise<boolean> =>
 const compared = (net: SimNetwork, machine: Machine): Promise<void> =>
   until(net, 'comparées', () => machine.state().salon?.saveSyncing === false);
 
+/** Un ordinateur inconnu en face d'un partenaire connu: le même code s'affiche des deux côtés. */
+async function sameCode(net: SimNetwork, one: Machine, two: Machine): Promise<void> {
+  const code = (machine: Machine): string | null => machine.state().pairing?.code ?? null;
+  await until(net, 'même code', () => code(one) !== null && code(one) === code(two));
+}
+
 /** Écrit la révision et sa fiche, mais pas la tête: `head.json` est tenu par un autre programme. */
 async function headless(saves: LocalSaves, count: number, members: Members, now?: Date) {
   const held = vi.spyOn(safeWrite, 'writeJsonSafe').mockRejectedValue(failure('EBUSY'));
@@ -245,6 +251,8 @@ describe('LIMITE-1: le manque survit à la fermeture de Duo', () => {
     await other.saves.write(GAME_ID, save(700), { members: [other.machineId, 'ancien-pc'] });
     await other.platform.refreshSaveSummaries();
     running = { net, machines: [other, b] };
+    await sameCode(net, other, b);
+    for (const machine of [other, b]) await machine.platform.handleIntent('pairing:accept', null);
     await together(net, other, b);
     await openSalon(net, b, other);
     await compared(net, b);
@@ -260,6 +268,55 @@ describe('LIMITE-1: le manque survit à la fermeture de Duo', () => {
     const loaded = await new MachineStore(b.dir).load();
     const noted = 'settings' in loaded ? Object.values(loaded.settings.strandedSaves) : [];
     expect(noted).toMatchObject([{ head: { label: 'Compteur 3' } }]);
+  });
+
+  it('sans accord, ou codes différents: ni salon, ni sauvegarde, ni séance ne passe', async () => {
+    const { net, a, b } = await kept();
+    await shutdown(net, a);
+    const memory = async (): Promise<unknown> => {
+      const read = JSON.parse(await readFile(path.join(b.dir, 'reseau.json'), 'utf8')) as {
+        pairings: unknown;
+      };
+      return read.pairings;
+    };
+    const key = await memory();
+    const other = await bootMachine(net, 'Camille', await tempDir('C'));
+    await other.saves.write(GAME_ID, save(700), { members: [other.machineId, b.machineId] });
+    await other.platform.refreshSaveSummaries();
+    running = { net, machines: [other, b] };
+    const head = await b.saves.head(GAME_ID);
+    const got: string[] = [];
+    b.liaison.subscribe((event) => {
+      if (['save', 'game', 'connected'].includes(event.type)) got.push(event.type);
+    });
+    await sameCode(net, other, b);
+    got.length = 0;
+    const passed: boolean[] = [];
+    const nothing = async (): Promise<void> => {
+      await settle(net, 3000);
+      passed.push(
+        b.liaison.sendSave({ k: 'compare', n: 1 }),
+        other.liaison.sendSave({ k: 'compare', n: 1 }),
+        b.liaison.sendSave({ k: 'h-list' }),
+        other.liaison.sendSave({ k: 'h-list' }),
+      );
+      expect(passed).not.toContain(true);
+      expect(got).toEqual([]);
+      expect(b.state().peer.status).not.toBe('present');
+      expect(other.state().invitation).toBeNull();
+      expect(await b.saves.head(GAME_ID)).toEqual(head);
+      expect(await memory()).toEqual(key);
+    };
+    await b.platform.handleIntent('salon:open', { gameId: GAME_ID });
+    await nothing();
+    // Un seul des deux dit oui: toujours rien.
+    await other.platform.handleIntent('pairing:accept', null);
+    await nothing();
+    // Les codes différaient: tout se ferme, et ne se redemande pas.
+    await b.platform.handleIntent('pairing:refuse', null);
+    await until(net, 'fermé', () => b.state().pairing === null && other.state().pairing === null);
+    await nothing();
+    expect([b.state().pairing, other.state().pairing]).toEqual([null, null]);
   });
 });
 
