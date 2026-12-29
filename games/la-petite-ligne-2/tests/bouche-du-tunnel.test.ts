@@ -3,8 +3,6 @@ import { describe, expect, it } from 'vitest';
 import { loadContent } from '../src/donnees/charger';
 import { sillObjectId } from '../src/donnees/seuils';
 import { aimOf } from '../src/simulation/briques/visee';
-import { bodyCollides } from '../src/simulation/noyau/grille';
-import { currentBlockers } from '../src/simulation/noyau/obstacles';
 import type { Sim } from '../src/simulation/noyau/pas';
 import { interiorAt } from '../src/simulation/lieux/portes';
 import { dataFiles, newSim } from './aides';
@@ -63,14 +61,18 @@ describe('la bouche du tunnel', () => {
     }
   });
 
-  it('KY05: les bornes arrêtent, et tout ce qui est entre elles mène dehors', () => {
-    const b = currentBlockers(CONTENT, partie().world);
-    if (b === null) throw new Error('obstacles absents');
-    const { radius } = CONTENT.settings.movement;
-    const pris = (x: number): boolean => bodyCollides(b, TUNNEL.x + x, TUNNEL.y + 35.5, radius);
-    expect([0.8, 1.35, 2.5, 3.65, 4.2].map(pris)).toEqual([true, false, false, false, true]);
-    const sortie = PLACE.map.doors?.['tunnel-bouche'];
-    expect(sortie?.width).toBe(3);
+  it('KA01: on sort à pied et par la touche sur toute la largeur, parois comprises', () => {
+    for (const x of [0.3, 1.2, 2.5, 3.8, 4.7]) {
+      const sim = partie();
+      debout(sim, x, 34, SUD);
+      run(sim, 1);
+      expect(sim.world.players[0].body.x - TUNNEL.x, 'rien ne pousse').toBeCloseTo(x, 1);
+      debout(sim, x, 34.9, SUD);
+      expect(aimOf(sim, 0), String(x)).toMatchObject({ id: 'tunnel-sortie', verb: 'Sortir' });
+      run(sim, 2, { moveY: 1 });
+      const { body } = sim.world.players[0];
+      expect(interiorAt(PLACE, body.x, body.y), `à pied, x ${String(x)}`).toBeNull();
+    }
   });
 });
 
@@ -111,6 +113,59 @@ describe('KY02: un objet au sol et la porte d’une maison', () => {
   it('posé à côté, hors du regard: la porte reste la cible', () => {
     const sim = devant({ x: seuil.x - vx * 0.4 - vy * 0.6, y: seuil.y - vy * 0.4 + vx * 0.6 });
     expect(aimOf(sim, 0)).toMatchObject(porte);
+  });
+
+  it('poches pleines: la pile se refuse, la porte reste la cible', () => {
+    const sim = devant({ x: seuil.x + vx * 0.2, y: seuil.y + vy * 0.2 });
+    const actor = sim.world.players[0];
+    const plein = { item: 'journal', count: 1 };
+    actor.toolbar.forEach((_, i) => (actor.toolbar[i] = { ...plein }));
+    actor.bag?.slots.forEach((_, i) => {
+      if (actor.bag !== null) actor.bag.slots[i] = { ...plein };
+    });
+    expect(aimOf(sim, 0)).toMatchObject(porte);
+  });
+
+  it('KZ01: l’appui parti pour la pile que l’autre vient de prendre ne fait pas sortir', () => {
+    const sim = devant({ x: seuil.x + vx * 0.2, y: seuil.y + vy * 0.2 });
+    run(sim, 0.1);
+    expect(sim.world.players[0].aim).toBe('sol-901');
+    const vu = sim.world.tick;
+    sim.world.places.aubrune?.ground.pop();
+    run(sim, 0.1);
+    const dedans = (): boolean =>
+      interiorAt(PLACE, sim.world.players[0].body.x, sim.world.players[0].body.y) !== null;
+    expect(send(sim, 0, { type: 'act', tick: vu })).toContainEqual(
+      expect.objectContaining({ type: 'refused', reason: 'gone' }),
+    );
+    expect(dedans()).toBe(true);
+    run(sim, 0.5);
+    send(sim, 0, { type: 'act', tick: sim.world.tick });
+    expect(dedans()).toBe(false);
+  });
+
+  it('KZ03: un habitant dans l’embrasure se vise de même, que la pile soit là ou non lue avant', () => {
+    const fournil = PLACE.map.doors?.['porte-fournil'] ?? { x: 0, y: 0 };
+    const vise = (pile: number | null): string | undefined => {
+      const sim = partie();
+      sim.world.players[0].body = { x: fournil.x, y: fournil.y - 0.1, facing: SUD, speed: 0 };
+      const place = sim.world.places.aubrune;
+      if (place === undefined) throw new Error('état d’Aubrune absent');
+      for (const v of Object.values(place.villagers)) v.body.x = -50;
+      const achille = place.villagers.achille;
+      if (achille === undefined) throw new Error('Achille absent');
+      achille.body = { ...achille.body, x: fournil.x, y: fournil.y + 0.5 };
+      if (pile !== null)
+        place.ground.push({
+          id: 901,
+          stack: { item: 'bois', count: 1 },
+          x: fournil.x,
+          y: fournil.y + pile,
+        });
+      return aimOf(sim, 0)?.kind;
+    };
+    // Sans pile, la porte où l'on se tient; pile devant, le mieux placé des deux, jamais la porte.
+    expect([vise(null), vise(0.1), vise(0.7)]).toEqual(['prop', 'ground', 'villager']);
   });
 });
 

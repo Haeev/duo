@@ -21,6 +21,11 @@ function groundIndex(look: Look, aimId: string): number {
   return state.ground.findIndex((item) => item.id === id);
 }
 
+/** Cette cible était un objet au sol, et il n'y est plus. */
+export function isGroundGone(look: Look, aimId: string): boolean {
+  return aimId.startsWith(PREFIX) && groundIndex(look, aimId) < 0;
+}
+
 export const pickupBehaviour: EntityBehaviour = {
   verb: 'Ramasser',
   gesture(look) {

@@ -103,23 +103,7 @@
       "x": 2.5,
       "y": 35.5,
       "rotation": 2,
-      "pourquoi": "la sortie, dans l'axe des rails: son seuil de pierre claire, sur les 3 m où l'on passe"
-    },
-    {
-      "id": "tunnel-borne-o",
-      "type": "borne-de-tunnel",
-      "x": 0.5,
-      "y": 35.5,
-      "rotation": 2,
-      "pourquoi": "à l'ouest de la sortie, contre la paroi: elle borde les 3 m où l'on passe et se voit dans le noir"
-    },
-    {
-      "id": "tunnel-borne-e",
-      "type": "borne-de-tunnel",
-      "x": 4.5,
-      "y": 35.5,
-      "rotation": 2,
-      "pourquoi": "à l'est de la sortie, contre la paroi: elle borde les 3 m où l'on passe et se voit dans le noir"
+      "pourquoi": "la tête du tunnel vue du dedans: les pieds de l'arc du portail (4,6 m d'ouverture, comme dehors), blanchis à la chaux, et leur seuil; on sort sur toute la largeur"
     },
     {
       "id": "tunnel-plaque",
@@ -186,7 +170,7 @@
       "facing": 2,
       "to": "passage-tunnel-bouche",
       "object": "tunnel-sortie",
-      "width": 3
+      "width": 4.6
     },
     "tunnel-escalier": {
       "x": 4.5,

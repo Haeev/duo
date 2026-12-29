@@ -1985,15 +1985,7 @@ famille = "mobilier"
 sorte = "bouche-de-tunnel"
 graine = 2699
 budget = 140
-pourquoi = "la sortie du tunnel vue du dedans: seuil de pierre claire en travers des rails"
-
-[[modeles]]
-id = "tunnel-bollard"
-famille = "mobilier"
-sorte = "borne-de-tunnel"
-graine = 2711
-budget = 70
-pourquoi = "chasse-roue blanchi à la chaux, de chaque côté de la sortie du tunnel"
+pourquoi = "la sortie du tunnel vue du dedans: les pieds de l'arc du portail, chaulés, et le seuil de pierre claire"
 
 [[modeles]]
 id = "tunnel-mark"
@@ -2663,8 +2655,8 @@ pourquoi_ouvert = "le tablier refait avec les planches de la ferme: plancher de 
 id = "stair-door-chained"
 famille = "verrou"
 graine = 3121
-pourquoi = "V10, tête de l'escalier de service du tunnel: passage de 3 m entre les fourrés; emprise 3 x 1 m. Édicule de pierre de 3 m de large et 1,5 m de profondeur (de -0,75 à +0,75: le test de calage veut le modèle centré sur son emprise, 25 cm de sortie au plus), couvert d'un toit de tuiles à une pente (2,5 à 2,9 m, bas côté façade); façade à deux jambages et linteau, porte à barreaux de 1,1 x 2 m, chaîne et cadenas côté +z, plaque émaillée à trois marches au-dessus de la porte. On ne la contourne plus: les murs ferment les trois côtés"
-pourquoi_ouvert = "ouverte depuis le tunnel: porte rabattue vers -z à l'intérieur de l'édicule, la chaîne pend au piton du jambage, cadenas ouvert au bout"
+pourquoi = "V10, devant la courette de l'escalier de service du tunnel; emprise 3 x 1 m. Édicule de pierre de 3 m de large, murs dans la case qui arrête (1 m), toit de tuiles à une pente compris 1,1 m; façade à deux jambages et linteau, baie nue au fond; porte de 1,1 x 2 m à deux vantaux de barreaux, chaîne et cadenas derrière eux, côté courette (-z): du belvédère on les voit sans les atteindre; plaque émaillée à trois marches au-dessus"
+pourquoi_ouvert = "ouverte depuis la courette: les deux vantaux rabattus vers -z dans l'épaisseur de l'édicule, la chaîne et le cadenas ouvert pendus dans l'embrasure du fond, du côté où on les a défaits, hors du passage"
 
 [[modeles]]
 id = "wicket-latched"
