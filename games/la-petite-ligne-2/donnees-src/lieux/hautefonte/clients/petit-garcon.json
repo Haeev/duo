@@ -43,5 +43,10 @@
         "colors": [1, 1]
       }
     ]
+  },
+  "served": "C'est comme la dame, mais en meilleur !",
+  "lost": "Cent ! J'ai fini de compter. Je rentre goûter.",
+  "quirks": {
+    "copies": "dame-au-chapeau"
   }
 }

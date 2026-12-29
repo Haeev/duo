@@ -29,6 +29,9 @@ export const PLATE_LOOK = {
   china: '#f4ecd8',
   food: '#c9803a',
   used: '#b9ab8e',
+  /** La cloche de l'assiette oubliée: étain, et son bouton. */
+  bell: '#a9a499',
+  knob: '#6f6a62',
   /** Une assiette de plus que de couverts, du passe-plat et des mains: jamais à court. */
   pool: 16,
   /** Hauteur des mains (m) et distance devant le corps. */
@@ -39,8 +42,8 @@ export const PLATE_LOOK = {
   spacing: 0.36,
 } as const;
 
-type Kind = 'full' | 'empty' | 'used';
-const KINDS: readonly Kind[] = ['full', 'empty', 'used'];
+type Kind = 'full' | 'empty' | 'used' | 'bell';
+const KINDS: readonly Kind[] = ['full', 'empty', 'used', 'bell'];
 
 function painted(geometry: BufferGeometry, hex: string): BufferGeometry {
   const plain = geometry.index === null ? geometry : geometry.toNonIndexed();
@@ -59,7 +62,13 @@ function plateGeometry(kind: Kind): BufferGeometry {
   const dish = new CylinderGeometry(p.radius, p.radius * 0.7, p.height, 18);
   dish.translate(0, p.height / 2, 0);
   const parts = [painted(dish, p.china)];
-  if (kind !== 'empty') {
+  if (kind === 'bell') {
+    const dome = new SphereGeometry(p.radius * 0.86, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2);
+    dome.translate(0, p.height, 0);
+    const knob = new SphereGeometry(p.radius * 0.16, 8, 6);
+    knob.translate(0, p.height + p.radius * 0.96, 0);
+    parts.push(painted(dome, p.bell), painted(knob, p.knob));
+  } else if (kind !== 'empty') {
     const food = new SphereGeometry(p.radius * (kind === 'full' ? 0.58 : 0.4), 12, 8);
     food.scale(1, kind === 'full' ? 0.55 : 0.12, 0.8);
     food.translate(0, p.height, 0);
@@ -145,21 +154,23 @@ export class ServiceLayer {
       }
     const pass = topOf(def.room.pass);
     if (pass !== null)
-      view.pass.forEach((_, i) => {
-        const p = PLATE_LOOK.spacing;
-        this.put(
-          'full',
-          pass.x + ((i % 2) - 0.5) * p,
-          pass.top,
-          pass.y + (Math.floor(i / 2) - 0.5) * p,
-        );
-      });
+      [...view.pass.map(() => 'full' as const), ...(view.bell ? ['bell' as const] : [])].forEach(
+        (kind, i) => {
+          const p = PLATE_LOOK.spacing;
+          this.put(
+            kind,
+            pass.x + ((i % 2) - 0.5) * p,
+            pass.top,
+            pass.y + (Math.floor(i / 2) - 0.5) * p,
+          );
+        },
+      );
     const feet = view.carry === null ? null : at(local);
     if (feet !== null) {
       const { facing } = world.players[local].body;
       const { hand } = PLATE_LOOK;
       this.put(
-        view.carry?.what === 'plate' ? 'full' : 'used',
+        view.carry?.what === 'plate' ? 'full' : view.carry?.what === 'bell' ? 'bell' : 'used',
         feet.x + Math.cos(facing) * hand.reach,
         hand.height,
         feet.y + Math.sin(facing) * hand.reach,

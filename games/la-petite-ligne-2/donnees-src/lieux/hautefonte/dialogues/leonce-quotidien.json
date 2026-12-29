@@ -20,10 +20,29 @@
             {
               "type": "time_is",
               "from": 720,
-              "to": 751
+              "to": 781
             }
           ],
           "next": "midi"
+        },
+        {
+          "when": [
+            {
+              "type": "fact_at_least",
+              "key": "services.midi-pile.reussis",
+              "value": 7
+            },
+            {
+              "type": "weekday_is",
+              "weekdays": ["monday", "tuesday", "wednesday", "thursday", "friday"]
+            },
+            {
+              "type": "time_is",
+              "from": 1140,
+              "to": 1201
+            }
+          ],
+          "next": "soir"
         },
         {
           "when": [
@@ -72,6 +91,13 @@
       "kind": "line",
       "speaker": "leonce",
       "text": "Midi ! Un tablier pour toi, un pour ta moitié: ils sont au mur. Un service par jour, et ça me repose la voix.",
+      "emote": "joy",
+      "next": null
+    },
+    "soir": {
+      "kind": "line",
+      "speaker": "leonce",
+      "text": "Dix-neuf heures ! Les tabliers sont au mur, les bougies sont aux tables. N'inversez pas.",
       "emote": "joy",
       "next": null
     },

@@ -19,8 +19,16 @@
     {
       "on": "gesture_started",
       "where": {
-        "clip": "wash",
-        "target": "brasserie-plonge"
+        "clip": "dresser"
+      },
+      "sound": "poser",
+      "audience": "own",
+      "placed": true
+    },
+    {
+      "on": "gesture_started",
+      "where": {
+        "clip": "laver-assiette"
       },
       "sound": "rue-service-vaisselle",
       "audience": "both",
@@ -46,6 +54,39 @@
       "placed": false
     },
     {
+      "on": "service_changed",
+      "sound": "rue-service-ticket",
+      "actor": "to",
+      "audience": "own",
+      "placed": false
+    },
+    {
+      "on": "service_rushed",
+      "sound": "rue-service-ticket",
+      "actor": "to",
+      "audience": "own",
+      "placed": false
+    },
+    {
+      "on": "service_bell",
+      "where": {
+        "what": "out"
+      },
+      "sound": "rue-service-cloche",
+      "audience": "both",
+      "placed": false
+    },
+    {
+      "on": "service_bell",
+      "where": {
+        "what": "eaten"
+      },
+      "sound": "rue-service-assiette",
+      "actor": "to",
+      "audience": "own",
+      "placed": false
+    },
+    {
       "on": "service_served",
       "sound": "rue-service-assiette",
       "actor": "to",
@@ -63,6 +104,29 @@
       "audience": "own",
       "placed": false,
       "delay": 0.3
+    },
+    {
+      "on": "service_apron",
+      "sound": "poser",
+      "audience": "both",
+      "placed": false
+    },
+    {
+      "on": "service_wrong",
+      "sound": "refus",
+      "actor": "to",
+      "audience": "own",
+      "placed": false
+    },
+    {
+      "on": "service_client",
+      "where": {
+        "what": "seated"
+      },
+      "sound": "porte",
+      "actor": "to",
+      "audience": "own",
+      "placed": false
     },
     {
       "on": "service_client",
@@ -112,13 +176,11 @@
       "placed": false
     },
     {
-      "on": "service_ended",
+      "on": "service_swap",
       "where": {
-        "tips": {
-          "gt": 0
-        }
+        "what": "expired"
       },
-      "sound": "rue-service-pieces",
+      "sound": "rue-service-tablier-annule",
       "audience": "both",
       "placed": false
     },
@@ -287,6 +349,16 @@
     {
       "on": "money_changed",
       "where": {
+        "by": "service"
+      },
+      "sound": "rue-service-pieces",
+      "actor": "who",
+      "audience": "own",
+      "placed": false
+    },
+    {
+      "on": "money_changed",
+      "where": {
         "delta": {
           "gt": 0
         }
@@ -322,9 +394,7 @@
     },
     {
       "on": "fish_caught",
-      "where": {
-        "together": true
-      },
+      "where": { "together": true },
       "sound": "epuisette-plonge",
       "audience": "both",
       "placed": true

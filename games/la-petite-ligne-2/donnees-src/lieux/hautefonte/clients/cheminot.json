@@ -48,5 +48,11 @@
         "colors": [1, 1]
       }
     ]
+  },
+  "served": "C'est chaud. Rien n'est jamais chaud, à la voie 11.",
+  "lost": "Mon train, lui, est à l'heure. Je mangerai le règlement.",
+  "stars": {
+    "from": 1,
+    "to": 1
   }
 }

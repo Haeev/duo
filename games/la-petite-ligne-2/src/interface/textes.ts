@@ -170,7 +170,7 @@ export const TEXTS = {
     'service-cooking': 'Ça cuit encore',
     'service-done-today': 'Déjà fait aujourd’hui',
     'service-hands-full': 'Mains prises',
-    'service-hours': 'Reviens à midi',
+    'service-hours': 'Pas à cette heure-ci',
     'service-locked': 'Parle d’abord au patron',
     'service-no-garnish': 'Plus de garniture coupée',
     'service-no-plate': 'Plus d’assiette propre',

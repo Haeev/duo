@@ -19,7 +19,7 @@
     },
     {
       "type": "time_is",
-      "from": 751,
+      "from": 781,
       "to": 840
     }
   ],
@@ -36,7 +36,7 @@
     "n2": {
       "kind": "line",
       "speaker": "leonce",
-      "text": "Demain, midi pile. Les tabliers sont au mur: la salle d'un côté, la cuisine de l'autre. À prendre avant la demie.",
+      "text": "Demain, midi pile. Les tabliers sont au mur: la salle d'un côté, la cuisine de l'autre. À prendre avant une heure.",
       "emote": null,
       "next": "note"
     },

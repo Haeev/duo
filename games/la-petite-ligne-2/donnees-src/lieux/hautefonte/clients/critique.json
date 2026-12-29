@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "id": "critique",
+  "name": "le critique de la Gazette",
+  "patience": 35,
+  "tic": "J'écris: « On attend. » Point. À la ligne.",
+  "likes": [],
+  "dislikes": [],
+  "arrival": "Je suis ici par hasard. J'ai apporté ma serviette, pour écrire.",
+  "departure": "Je ne dis rien. Tout est sur la serviette.",
+  "look": {
+    "shape": "adult-m-round",
+    "skin": 0,
+    "pieces": [
+      {
+        "slot": "body",
+        "id": "body-base",
+        "colors": []
+      },
+      {
+        "slot": "head",
+        "id": "head-square",
+        "colors": [7, 0]
+      },
+      {
+        "slot": "hair",
+        "id": "hair-side-part",
+        "colors": [7]
+      },
+      {
+        "slot": "hat",
+        "id": "hat-cap",
+        "colors": [0]
+      },
+      {
+        "slot": "accessory",
+        "id": "accessory-scarf",
+        "colors": [4, 0]
+      },
+      {
+        "slot": "top",
+        "id": "top-sweater",
+        "colors": [14]
+      },
+      {
+        "slot": "bottom",
+        "id": "bottom-trousers",
+        "colors": [23]
+      },
+      {
+        "slot": "shoes",
+        "id": "shoes-pebble",
+        "colors": [1, 0]
+      }
+    ]
+  },
+  "served": "J'écris: « Tiens. » C'est un compliment. J'en ai fait trois en dix ans.",
+  "lost": "J'écris: « Parti affamé. » Ce sera le titre.",
+  "quirks": {
+    "eat": 10,
+    "strict": true
+  },
+  "stars": {
+    "from": 3,
+    "to": 5
+  },
+  "review": {
+    "good": "« Au Terminus, on arrive enfin quelque part. » La Gazette, page 4, sur une serviette.",
+    "bad": "« J'ai mangé. Je n'en dirai pas plus, on me lit. » La Gazette, page 4, tout en bas."
+  }
+}

@@ -75,6 +75,8 @@ Auteur: game-designer, 2026-12-04. Demande du client: « introduire des gameplay
 | Après la première suite secondaire | 3 | 20 clients, le critique de la Gazette, plat imposé |
 | Pendant la suite | 4 à 5 | 24 clients, service du soir, « soirée spéciale » aux fêtes |
 
+*En jeu depuis le 2026-12-28 (mesures: `src/simulation/service/README.md`):* une étoile s'ouvre au nombre de services **réussis** (75 % des clients servis): 2, 4, 7 puis 11, tant que l'acte 2 et la première suite secondaire ne sont pas en données; leurs faits s'ajouteront à la condition. Quatre types à deux étoiles (gourmand, dame au chapeau, enfant, amoureux), six à partir de trois (critique et pressé). Service du soir et soirée spéciale (le 14 de chaque saison, 19 h à 21 h, toast de Léonce) à partir de quatre étoiles.
+
 **Récompenses.** Pourboires (6 à 14 € par service pour un duo), les 2 recettes de brasserie de Léonce (sandre meunière et croque du Terminus, 08 section 3.5), tablier de brasserie (tenue), amitié de Léonce.
 
 **Ce qui est drôle.** Les types de clients ont des tics écrits (le critique note tout sur une serviette; un enfant commande « la même chose que la dame, mais sans la dame »); Léonce hurle les ordres en vieux français de cuisine; une assiette oubliée sous la cloche sort deux services plus tard, à un client qui n'a rien commandé et qui la mange quand même; le tablier est trop grand pour l'un des deux.

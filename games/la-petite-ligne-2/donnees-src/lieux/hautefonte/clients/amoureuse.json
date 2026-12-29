@@ -38,5 +38,11 @@
         "colors": [0, 0]
       }
     ]
+  },
+  "served": "Oh. Il aurait adoré. Il aurait pris autre chose.",
+  "lost": "Il est peut-être passé pendant que je regardais la cuisine.",
+  "stars": {
+    "from": 1,
+    "to": 1
   }
 }
