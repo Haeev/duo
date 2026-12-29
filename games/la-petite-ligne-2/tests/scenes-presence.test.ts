@@ -139,6 +139,8 @@ describe('présence des joueurs pendant une attente', () => {
   it('une scène à heure qui s’abandonne le dit aux deux, avec l’heure du retour (AS01)', () => {
     const sim = vigil();
     both(sim, 'portail');
+    // La fenêtre ferme à 5 h 55; l'absence se compte de là.
+    sim.world.minutes = 345;
     const told: GameEvent[] = [];
     for (let i = 0; i < LONG * 30; i++) {
       stepHeld(sim, []);
@@ -157,6 +159,7 @@ describe('présence des joueurs pendant une attente', () => {
   it('une scène rangée dont l’heure passe s’annonce aussi (AS01)', () => {
     const sim = vigil();
     both(sim, 'pl');
+    sim.world.minutes = 345;
     const story = sim.world.common.story;
     if (story === undefined || story.scene === null) throw new Error('pas de scène');
     Object.assign(story, { paused: [story.scene], scene: null });
@@ -302,5 +305,59 @@ describe('présence des joueurs pendant une attente', () => {
       expect(untilMissed(sim, LONG), later).toEqual(['les-lisses-en-fleurs']);
       expect(missedText(content, AUBRUNE, 'les-lisses-en-fleurs')).toMatch(/prochaine fête/);
     }
+  });
+
+  function lissesAtGesture(): Sim {
+    const sim = quietAubrune(content, 640, 13, ['acte3.fini', 'soupe.fini']);
+    both(sim, 'pn-s');
+    for (let i = 0; i < 100 && sceneNow(sim)?.id !== 'les-lisses-en-fleurs'; i++) wait(sim, 0.5);
+    playThrough(sim, 'les-lisses-en-fleurs', { until: 5 });
+    expect(sceneNow(sim)).toMatchObject({ id: 'les-lisses-en-fleurs', beat: 5 });
+    return sim;
+  }
+
+  it('rentré chez soi pendant la fête, on a encore le temps de revenir à la fermeture (AW01)', () => {
+    const sim = lissesAtGesture();
+    both(sim, 'hd');
+    sim.world.minutes = 975;
+    expect(untilMissed(sim, 90)).toEqual([]);
+    expect(sim.world.minutes).toBeGreaterThan(1017);
+    sim.world.minutes = 1021;
+    expect(untilMissed(sim, 10)).toEqual([]);
+    both(sim, 'pn-s');
+    expect(untilMissed(sim, 10)).toEqual([]);
+    expect(sceneNow(sim)).toMatchObject({ id: 'les-lisses-en-fleurs', beat: 5 });
+  });
+
+  it('partis loin avant la fermeture, on a encore une minute, pas plus (AW01)', () => {
+    const sim = lissesAtGesture();
+    both(sim, 'portail');
+    sim.world.minutes = 975;
+    wait(sim, 90);
+    sim.world.minutes = 1021;
+    expect(untilMissed(sim, 40)).toEqual([]);
+    expect(untilMissed(sim, 30)).toEqual(['les-lisses-en-fleurs']);
+  });
+
+  it('clavier lâché à son poste: le guet de nuit ne reprend pas au matin (AW03)', () => {
+    const sim = quietAubrune(content, 1400, 3);
+    open(sim, 'aubrune.fantome.premier-guet');
+    both(sim, 'guet-moulin');
+    wait(sim, 0.5);
+    playThrough(sim, 'le-geant-pale', { until: 5 });
+    sim.world.minutes = 120 + SCENE_WAITING.onStageMinutes - 10;
+    expect(untilMissed(sim, 10)).toEqual([]);
+    // Un geste tenu à cet instant la garde.
+    for (let i = 0; i < 10; i++) stepHeld(sim, [0]);
+    sim.world.minutes = 120 + SCENE_WAITING.onStageMinutes + 5;
+    for (let i = 0; i < 20; i++) stepHeld(sim, [0]);
+    expect(sceneNow(sim)?.id).toBe('le-geant-pale');
+    expect(untilMissed(sim, 10)).toEqual(['le-geant-pale']);
+  });
+
+  it('une veillée de chaque soir ne renvoie pas à la prochaine fête (AW05)', () => {
+    const text = missedText(content, AUBRUNE, 'la-veillee-du-quai');
+    expect(text).toMatch(/18\sh\s30/);
+    expect(text).not.toContain('fête');
   });
 });

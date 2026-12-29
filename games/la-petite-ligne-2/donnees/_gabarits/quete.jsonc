@@ -29,6 +29,10 @@
           "id": "cueillir",
           // Ligne du carnet: quoi faire, en une phrase, au tutoiement. Accords: [[féminin|masculin]].
           "objective": "Cueille trois pommes pour la cheffe de gare.",
+          // Facultatif, étape faite en plusieurs fois: la première ligne vraie remplace l'objectif.
+          // "objectives": [{ "when": [{ "type": "remembered", "key": "..." }], "text": "Il reste..." }],
+          // L'étape une fois faite, au passé. Obligatoire avec `objectives`, {caisse} ou {devis:...}.
+          // "doneText": "La cheffe de gare a ses pommes.",
           // Repère du coup d'œil (touche G, 3 s): { "point": "<point de la carte>" },
           // { "villager": "<habitant>" } ou null.
           "target": { "villager": "cheffe-de-gare" },
@@ -48,6 +52,7 @@
           //   { "type": "reach", "point": "quai", "who": "one" }   (ou "both"; "radius" en m)
           //   { "type": "talked", "dialogue": "accueil", "node": "fin" }   (node facultatif)
           //   { "type": "together" }   { "type": "scene_seen", "scene": "..." }
+          //   (scène de fête, qui revient: "today": true, ou "since": "<scène d'ouverture>")
           //   { "type": "posture", "posture": "sleep", "who": "both" }   (assis: "sit"; "one" ou "both")
           //   { "type": "quest_step", "quest": "...", "step": "..." }
           // Décision à deux: l'étape la déclare et attend l'accord des deux joueurs.

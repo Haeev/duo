@@ -11,6 +11,8 @@ import { SlotRefSchema } from '../sac/cases';
 const Target = IdSchema;
 
 export const BRICK_INTENTS = [
+  /** Couché, réveil proposé: « dormir jusqu'au matin » (brique `alarm`); « le mettre » est `act`. */
+  v.strictObject({ type: v.literal('alarm_decline') }),
   v.strictObject({ type: v.literal('use_brick'), target: Target, brick: v.picklist(BRICK_IDS) }),
   /** Brique `store`: déposer une case du joueur dans le meuble, ou reprendre une case du meuble. */
   v.strictObject({ type: v.literal('store_put'), target: Target, from: SlotRefSchema }),

@@ -5,12 +5,12 @@
   "model": "stair-court-paving",
   "size": {
     "w": 3,
-    "h": 2
+    "h": 3
   },
   "solid": false,
   "placeable": false,
   "series": null,
-  "pourquoi": "Les marches de la courette, entre la porte du belvédère et la bouche de l'escalier du tunnel: on marche dessus.",
+  "pourquoi": "Les marches de la porte du belvédère à la bouche de l'escalier, d'un seul tenant: on marche dessus, elles restent quand l'édicule s'efface.",
   "bricks": [],
   "placement": {
     "family": "exterieur"

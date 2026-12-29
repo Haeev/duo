@@ -19,6 +19,7 @@
         {
           "id": "epargne",
           "objective": "Basile remonte la cuisinière d'Émile pour {devis:maison-du-garde.cuisine}, 4 planches et 4 pierres, à régler à l'ardoise. Vous avez {caisse}.",
+          "doneText": "La cuisinière d'Émile est payée à Basile.",
           "target": {
             "villager": "basile"
           },

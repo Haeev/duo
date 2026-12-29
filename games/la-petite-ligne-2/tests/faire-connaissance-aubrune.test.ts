@@ -3,6 +3,7 @@
 // ni ne cache rien.
 import { describe, expect, it } from 'vitest';
 import type { PlayerIndex } from '../src/donnees/schemas/communs';
+import { journal } from '../src/simulation/quetes/lecture';
 import { countHeld } from '../src/simulation/regles/conditions';
 import { remember } from '../src/simulation/regles/memoire';
 import { giveItem } from '../src/simulation/sac/actions';
@@ -53,6 +54,11 @@ function sitBoth(sim: Sim, bench: string): void {
     wait(sim, 0.4);
   }
 }
+
+const objectiveOf = (sim: Sim, step: string): string | undefined =>
+  journal(sim.world, sim.content, 0)
+    .find((q) => q.quest === QUEST)
+    ?.steps.find((s) => s.id === step)?.objective;
 
 describe('faire connaissance', () => {
   it('s’ouvre à la toilette du premier matin, toutes les visites d’un coup; jamais après l’acte 1', () => {
@@ -202,6 +208,8 @@ describe('faire connaissance', () => {
       'achille',
       'firmin',
       'firmin',
+      'honorine',
+      'ambroise',
       'jeanne',
     ]);
     round.forEach((villager, i) => {
@@ -212,6 +220,13 @@ describe('faire connaissance', () => {
         wait(sim, 0.4);
         expect(passed(sim, QUEST)).not.toContain('bruit-temoins');
         moveTo(sim, 1, 'quai');
+        // Firmin déjeune: pas de témoins sans képi (BT08).
+        const now = sim.world.minutes;
+        sim.world.minutes = 13 * 60;
+        wait(sim, 0.4);
+        expect(passed(sim, QUEST)).not.toContain('bruit-temoins');
+        expect(objectiveOf(sim, 'bruit-temoins')).toMatch(/Firmin a quitté le quai/);
+        sim.world.minutes = now;
         wait(sim, 0.4);
         expect(passed(sim, QUEST)).toContain('bruit-temoins');
       }
@@ -243,6 +258,19 @@ describe('faire connaissance', () => {
       expect(talk(sim, other, villager)[0]).toBe(`${villager}-voisinage-apres#n1`);
       expect(talk(sim, other, villager)[0]).not.toContain('voisinage');
     });
+  });
+
+  it('Achille parti pêcher sur l’Île: l’objectif y envoie, le soir non (BT07)', () => {
+    const sim = arrival();
+    expect(objectiveOf(sim, 'achille')).toMatch(/au fournil/);
+    remember(contextOf(sim), 'aubrune.acte2.lecon', 'fait', 'duo');
+    sim.world.minutes = 600;
+    expect(objectiveOf(sim, 'achille')).toMatch(/à la fosse, sur l'Île/);
+    sim.world.minutes = 1100;
+    expect(objectiveOf(sim, 'achille')).toMatch(/au fournil/);
+    remember(contextOf(sim), 'aubrune.acte2.fosse', 'fait', 'duo');
+    sim.world.minutes = 600;
+    expect(objectiveOf(sim, 'achille')).toMatch(/au fournil/);
   });
 
   it('négligée, chaque demande se dit une fois à chacun et ne cache plus rien', () => {

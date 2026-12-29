@@ -20,15 +20,21 @@ export function sceneKey(place: string, scene: string): string {
   return `scenes.${place}.${scene}`;
 }
 
-/** Écrit au nom du joueur qui a remis les objets d'une étape `deliver`. */
+/** Écrit au nom de qui a remis les objets d'une étape `deliver`: un joueur, ou le duo ensemble. */
 export function deliveryKey(quest: string, step: string): string {
   return `remises.${quest}.${step}`;
 }
 
-/** Qui a remis les objets de cette étape, `null`: pas une remise, ou franchie avant que ce soit retenu. */
-export function deliveredBy(world: ReadonlyWorld, quest: string, step: string): PlayerIndex | null {
-  const by = world.progress.memory[deliveryKey(quest, step)]?.by;
-  return by === undefined || by === 'duo' ? null : by;
+/**
+ * Qui a remis les objets de cette étape (`duo`: les deux ensemble), `null`: pas une remise, ou franchie
+ * avant que ce soit retenu.
+ */
+export function deliveredBy(
+  world: ReadonlyWorld,
+  quest: string,
+  step: string,
+): PlayerIndex | 'duo' | null {
+  return world.progress.memory[deliveryKey(quest, step)]?.by ?? null;
 }
 
 /** Zone ouverte par l'histoire (effet `unlock_zone`), pour le déplacement et le rendu. */

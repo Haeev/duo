@@ -71,6 +71,11 @@ describe('l’arrivée à Hautefonte et le kiosque, à deux', () => {
       [expect.stringContaining('horaire')],
     ]);
     expect(heard[0]).toContain('« Départs: néant. »');
+    // Le carnet dit la consigne, pas le quai où l'on est déjà.
+    for (const p of BOTH)
+      expect(journal(sim.world, content, p)[0]?.steps.map((s) => s.objective)).toContain(
+        'Porte ta valise à la consigne, au bout du quai, côté hall.',
+      );
 
     // La valise jusqu'à la consigne: tant que personne n'y est, l'étape attend.
     wait(sim, 2);

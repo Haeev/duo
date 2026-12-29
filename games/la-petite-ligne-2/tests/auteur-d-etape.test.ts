@@ -4,12 +4,22 @@ import { describe, expect, it } from 'vitest';
 import type { PlayerIndex } from '../src/donnees/schemas/communs';
 import { stepLine } from '../src/interface/etape-franchie';
 import type { Sim } from '../src/simulation/noyau/pas';
-import { deliveredBy } from '../src/simulation/quetes/faits';
+import { deliveredBy, deliveryKey } from '../src/simulation/quetes/faits';
 import { giveItem } from '../src/simulation/sac/actions';
-import { act, contextOf, wait } from './aides-l3';
+import { act, contentWith, contextOf, wait } from './aides-l3';
 import { CELLS, hold, workCell } from './aides-potager';
 import { faceObject, strikeUntilHarvested } from './aides-geste';
-import { ACT_1, aubruneAt, aubruneContent, open, openStep, readOn } from './aides-suites-aubrune';
+import {
+  ACT_1,
+  ACT_2,
+  aubruneAt,
+  aubruneContent,
+  moveTo,
+  open,
+  openStep,
+  passed,
+  readOn,
+} from './aides-suites-aubrune';
 
 const content = aubruneContent();
 const LETTERS = 'les-lettres-en-retard';
@@ -113,6 +123,71 @@ describe('l’auteur d’une étape', () => {
       expect(deliveredBy(sim.world, LETTERS, 'oeufs')).toBe(player);
     });
   }
+
+  /** L'acte 2 devant Mado: trois pierres et deux bûches pour la hache. */
+  function atForge(): Sim {
+    const steps = content.places.aubrune?.quests[ACT_2]?.chapters.flatMap((c) => c.steps) ?? [];
+    const at = steps.findIndex((s) => s.id === 'hache-forgee');
+    const sim = aubruneAt(content, { [ACT_2]: steps.slice(0, at).map((s) => s.id) });
+    openStep(sim, 'aubrune.acte2.hache-forgee');
+    return sim;
+  }
+
+  for (const [title, first, second] of [
+    ['l’un les pierres, l’autre les bûches', ['pierre'], ['buche']],
+    ['chacun tout', ['pierre', 'buche'], ['pierre', 'buche']],
+  ] as const)
+    it(`remise à deux au même pas (${title}): le duo, un seul événement (CN04)`, () => {
+      const sim = atForge();
+      const by = doer(sim, ACT_2, 'hache-forgee', () => {
+        const give = (p: PlayerIndex, items: readonly string[]): void => {
+          for (const item of items) giveItem(contextOf(sim), p, item, item === 'pierre' ? 3 : 2);
+        };
+        for (const p of [0, 1] as const) open(sim, p, 'mado');
+        give(0, first);
+        give(1, second);
+      });
+      expect(by).toBeNull();
+      expect(deliveredBy(sim.world, ACT_2, 'hache-forgee')).toBe('duo');
+      expect(sim.world.progress.memory[deliveryKey(ACT_2, 'hache-forgee')]?.v).toBe(true);
+    });
+
+  it('chacun ses objets, un seul devant Mado: rien ne passe', () => {
+    const sim = atForge();
+    giveItem(contextOf(sim), 0, 'pierre', 3);
+    giveItem(contextOf(sim), 1, 'buche', 2);
+    open(sim, 0, 'mado');
+    wait(sim, 0.5);
+    expect(passed(sim, ACT_2)).not.toContain('hache-forgee');
+  });
+
+  for (const player of [0, 1] as const)
+    it(`J${String(player + 1)} remet, l’autre remplit le reste de l’étape: l’auteur`, () => {
+      // Étape d'essai: une remise à Mado, et quelqu'un sur la place.
+      const mixed = contentWith((files) => {
+        const settings = files['commun/reglages.json'] as { start: Record<string, unknown> };
+        settings.start = { ...settings.start, place: 'aubrune', minute: 600 };
+        const line = files[`lieux/aubrune/quetes/${ACT_2}.json`] as unknown as {
+          chapters: { steps: { id: string; done: unknown[] }[] }[];
+        };
+        for (const step of line.chapters.flatMap((c) => c.steps))
+          if (step.id === 'hache-forgee')
+            step.done.push({ type: 'reach', point: 'pl', radius: 4, who: 'one' });
+      });
+      const steps = mixed.places.aubrune?.quests[ACT_2]?.chapters.flatMap((c) => c.steps) ?? [];
+      const at = steps.findIndex((s) => s.id === 'hache-forgee');
+      const sim = aubruneAt(mixed, { [ACT_2]: steps.slice(0, at).map((s) => s.id) });
+      openStep(sim, 'aubrune.acte2.hache-forgee');
+      const other: PlayerIndex = player === 0 ? 1 : 0;
+      const by = doer(sim, ACT_2, 'hache-forgee', () => {
+        moveTo(sim, other, 'pl');
+        open(sim, player, 'mado');
+        giveItem(contextOf(sim), player, 'pierre', 3);
+        giveItem(contextOf(sim), player, 'buche', 2);
+      });
+      expect(by).toBe(player);
+      expect(deliveredBy(sim.world, ACT_2, 'hache-forgee')).toBe(player);
+    });
 
   it('une nuit passée n’est le geste de personne', () => {
     const sim = before('nuit-pension');

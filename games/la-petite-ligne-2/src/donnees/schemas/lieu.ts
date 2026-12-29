@@ -231,6 +231,8 @@ export const LockSchema = v.strictObject({
     v.strictObject({
       model: v.nullable(IdSchema),
       open: v.nullable(IdSchema),
+      /** Levé, on passe SOUS ce qui reste (un édicule): il s'efface devant le joueur qu'il cache. */
+      fades: v.exactOptional(v.literal(true)),
       sites: v.pipe(
         v.array(
           v.strictObject({

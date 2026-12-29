@@ -15,7 +15,7 @@ import type { ProjectToScreen } from '../hud';
 import { fill } from '../textes';
 import type { SceneCardModel, RowState, SceneRowModel } from './modele';
 import { answers, shownProgress, shownState } from './echo';
-import { missedText } from './manquee';
+import { farewellText, missedText } from './manquee';
 import { HISTOIRE_SETTINGS } from './reglages';
 import { HISTOIRE_TEXTS } from './textes';
 
@@ -337,6 +337,11 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
     },
     onEvent(event, me, now) {
       const world = latest?.world;
+      if (event.type === 'talk_ended' && event.farewell === true && event.player === me) {
+        setText(missed, farewellText(options.content, world?.common.place ?? '', event.villager));
+        missed.hidden = missed.textContent === '';
+        missedUntil = now + HISTOIRE_SETTINGS.farewellMs;
+      }
       if (event.type === 'scene_ended' && event.missed === true && world !== undefined) {
         setText(missed, missedText(options.content, world.common.place, event.scene));
         missed.hidden = missed.textContent === '';

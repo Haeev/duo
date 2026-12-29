@@ -275,6 +275,8 @@ export const TEXTS = {
     /** Étape franchie par l'autre joueur (`etape-franchie.ts`); `doneMissed`: dans une conversation que celui-ci n'a pas entendue. */
     step: {
       done: 'Étape franchie : {etape}',
+      /** Les deux l'ont faite ensemble: chacun la lit. */
+      together: 'Étape franchie à deux : {etape}',
       doneMissed: 'Étape franchie : {etape} À relire au carnet ({touche}), dans « {suite} ».',
       /** Trop de lignes en attente: une seule pour toutes. */
       several: '{n} étapes franchies : {suites}.',
