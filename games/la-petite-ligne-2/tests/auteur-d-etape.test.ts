@@ -5,6 +5,7 @@ import type { PlayerIndex } from '../src/donnees/schemas/communs';
 import { stepLine } from '../src/interface/etape-franchie';
 import type { Sim } from '../src/simulation/noyau/pas';
 import { deliveredBy, deliveryKey } from '../src/simulation/quetes/faits';
+import { countAccepted, removeAccepted } from '../src/simulation/regles/belle-qualite';
 import { giveItem } from '../src/simulation/sac/actions';
 import { act, contentWith, contextOf, wait } from './aides-l3';
 import { CELLS, hold, workCell } from './aides-potager';
@@ -156,6 +157,24 @@ describe('l’auteur d’une étape', () => {
         expect(talk?.node).toBe('a1');
       }
       expect(sim.world.progress.memory[deliveryKey(ACT_2, 'hache-forgee')]?.v).toBe(true);
+    });
+
+  for (const owner of [0, 1] as const)
+    it(`remise à deux, la hache à J${String(owner + 1)}: Mado la lui reprend et la lui rend reforgée (BW02)`, () => {
+      const sim = atForge();
+      const held = (p: PlayerIndex, item: string): number =>
+        countAccepted(sim.content, sim.world.players[p], item);
+      const other = owner === 0 ? 1 : 0;
+      for (const p of [0, 1] as const)
+        removeAccepted(sim.content, sim.world.players[p], 'hache', held(p, 'hache'));
+      giveItem(contextOf(sim), owner, 'hache', 1);
+      for (const p of [0, 1] as const) open(sim, p, 'mado');
+      giveItem(contextOf(sim), 0, 'pierre', 3);
+      giveItem(contextOf(sim), 1, 'buche', 2);
+      wait(sim, 0.5);
+      expect(passed(sim, ACT_2)).toContain('hache-forgee');
+      expect([held(owner, 'hache'), held(owner, 'hache-forgee')]).toEqual([0, 1]);
+      expect([held(other, 'hache'), held(other, 'hache-forgee')]).toEqual([0, 0]);
     });
 
   it('chacun ses objets, un seul devant Mado: rien ne passe', () => {

@@ -13,7 +13,7 @@ import type { Effect } from '../../donnees/schemas/regles';
 import type { PlayerState } from '../../etat/joueur';
 import { answerDelivery } from '../dialogues/conversation';
 import { exchangeRefusal, type ExchangeRefusal } from '../dialogues/echanges';
-import { removeAccepted } from '../regles/belle-qualite';
+import { countAccepted, removeAccepted } from '../regles/belle-qualite';
 import type { RuleContext } from '../regles/conditions';
 import { recall, remember } from '../regles/memoire';
 import { STORY } from './reglages';
@@ -173,6 +173,23 @@ export function stepGiftRefusal(
   );
 }
 
+/**
+ * À qui vont les effets d'une étape franchie sans auteur (remise à deux): à qui a sur soi ce qu'elle
+ * reprend (`take_item`), et qui reçoit donc ce qu'elle rend; sinon au premier joueur.
+ */
+export function stepActor(
+  look: { readonly world: ReadonlyWorld; readonly content: Content },
+  step: QuestStepDef,
+  by: PlayerIndex | null,
+): PlayerIndex {
+  if (by !== null) return by;
+  const taken = step.onDone.filter((e) => e.type === 'take_item');
+  if (taken.length === 0) return 0;
+  const holds = (p: PlayerIndex): boolean =>
+    taken.every((e) => countAccepted(look.content, look.world.players[p], e.item) >= e.count);
+  return !holds(0) && holds(1) ? 1 : 0;
+}
+
 /** Franchit une étape ouverte, pour les deux joueurs. */
 export function passStep(
   sim: SimContext,
@@ -181,7 +198,7 @@ export function passStep(
   by: PlayerIndex | null,
   hooks: StoryHooks,
 ): void {
-  const actor = by ?? 0;
+  const actor = stepActor(sim, step, by);
   const state = sim.world.progress.quests[line.id];
   if (state === undefined || state.done) return;
   const before = activeSteps(line, state.passed ?? []).map((s) => s.id);
@@ -277,7 +294,7 @@ export function checkQuests(sim: SimContext, hooks: StoryHooks): void {
       healOpening(sim, step, hooks);
       const doer = stepDoer(sim, step);
       if (doer === null) continue;
-      const actor = doer.by ?? 0;
+      const actor = stepActor(sim, step, doer.by);
       // Un don d'étape ne tombe jamais au sol: l'étape attend qu'il y ait de la place.
       const refused = stepGiftRefusal(sim, step, actor);
       if (refused === null) passStep(sim, line, step, doer.by, hooks);
