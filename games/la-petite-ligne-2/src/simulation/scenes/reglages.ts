@@ -53,6 +53,10 @@ export interface SceneWaitingSettings {
    * place) la garde encore ce temps, en minutes de jeu: il lisait la consigne, il n'est pas parti.
    */
   readonly nearbyMinutes: number;
+  /** Le secteur d'une scène va au moins jusque-là (m): le devant de la maison pour la barrière. */
+  readonly nearbyRadius: number;
+  /** De même pour un joueur sur place, clavier lâché: au-delà, il ferait nuit en plein jour. */
+  readonly onStageMinutes: number;
   /** Un joueur à moins de cela (m) d'un point où la scène se joue y est présent. */
   readonly stageRadius: number;
   /**
@@ -67,6 +71,8 @@ export interface SceneWaitingSettings {
 export const SCENE_WAITING: SceneWaitingSettings = {
   idleSeconds: 60,
   nearbyMinutes: 60,
+  nearbyRadius: 25,
+  onStageMinutes: 120,
   stageRadius: 10,
   releaseGraceSeconds: 0.4,
   max: 8,

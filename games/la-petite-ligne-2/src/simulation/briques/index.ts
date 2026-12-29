@@ -20,6 +20,7 @@ import type { GameSystem, SimContext } from '../noyau/systemes';
 import { sleepThroughNight } from './dormir';
 import { gestureOf, gestureTicks } from './geste';
 import { postureOf } from './postures';
+import { declineAlarm, ringAlarm } from './reveil';
 import { storePut, storeTake } from './ranger';
 import { BRICK_BEHAVIOURS, ENTITY_BEHAVIOURS } from './registre';
 import type { ActionId, AimKind } from './types';
@@ -241,6 +242,9 @@ export const brickSystem: GameSystem = {
       if (aim.refusal !== null)
         sim.emit({ type: 'refused', player, reason: aim.refusal, target: aim.id });
       else begin(sim, player, aim.kind, aim.id, aim.action, aim.x, aim.y);
+    } else if (intent.type === 'alarm_decline') {
+      const aim = aimOf(sim, player);
+      if (aim?.action === 'alarm') declineAlarm(sim, player, aim.id);
     } else if (intent.type === 'use_brick') {
       if (!canAct(sim, player)) return;
       const found = propBrick(sim, intent.target, intent.brick);
@@ -265,6 +269,7 @@ export const brickSystem: GameSystem = {
   },
   step(sim) {
     finishGestures(sim);
+    ringAlarm(sim);
     sleepThroughNight(sim);
     updateAims(sim);
   },

@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "firmin-radis-merci",
   "villager": "firmin",
-  "priority": 61,
+  "priority": 62,
   "when": [
     {
       "type": "remembered",
@@ -46,6 +46,53 @@
       "kind": "line",
       "speaker": "firmin",
       "text": "Radis, quatre. Fanes comprises. Je coche, je signe, et je les range par taille.",
+      "emote": null,
+      "next": "suite"
+    },
+    "suite": {
+      "kind": "branch",
+      "cases": [
+        {
+          "when": [
+            {
+              "type": "not",
+              "condition": {
+                "type": "remembered",
+                "key": "aubrune.acte2.oeufs-donnes"
+              }
+            },
+            {
+              "type": "item_in_bag",
+              "item": "oeuf",
+              "count": 4
+            }
+          ],
+          "next": "oeufs"
+        }
+      ],
+      "otherwise": null
+    },
+    "oeufs": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "take_item",
+          "item": "oeuf",
+          "count": 4
+        },
+        {
+          "type": "remember",
+          "key": "aubrune.acte2.oeufs-donnes",
+          "value": true,
+          "by": "duo"
+        }
+      ],
+      "next": "a2"
+    },
+    "a2": {
+      "kind": "line",
+      "speaker": "firmin",
+      "text": "Œufs, quatre. Aucun de fêlé. Je coche, et je les pose loin du bord.",
       "emote": null,
       "next": null
     }

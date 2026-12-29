@@ -141,7 +141,15 @@ export function createHud(
   const promptKey = el('span', { class: 'key' });
   const promptVerb = el('span', { class: 'prompt__verb' });
   const promptWhy = el('span', { class: 'prompt__why' });
-  const prompt = el('div', { class: 'prompt', role: 'status' }, [promptKey, promptVerb, promptWhy]);
+  const secondKey = el('span', { class: 'key' });
+  const secondVerb = el('span', { class: 'prompt__verb' });
+  const prompt = el('div', { class: 'prompt', role: 'status' }, [
+    promptKey,
+    promptVerb,
+    secondKey,
+    secondVerb,
+    promptWhy,
+  ]);
   prompt.hidden = true;
 
   // Avis (haut droite, un seul à la fois) et coup d'œil.
@@ -349,14 +357,20 @@ export function createHud(
         setText(promptKey, model?.key ?? keyLabel('Space'));
         setText(promptVerb, model?.verb ?? '');
         show(promptVerb, model !== null);
+        const second = model?.kind === 'act' ? model.second : undefined;
+        setText(secondKey, second?.key ?? '');
+        setText(secondVerb, second?.verb ?? '');
+        show(secondKey, second !== undefined);
+        show(secondVerb, second !== undefined);
         const why = refusing
           ? refusalText
           : (model?.refusal ?? (model?.kind === 'board' ? model.waiting : null));
         setText(promptWhy, why ?? '');
         show(promptWhy, why !== null && why !== '');
         toggle(prompt, 'prompt--no', model?.refusal !== null && model?.refusal !== undefined);
+        // Deux réponses font une bulle large: au milieu, en bas, elle ne passe jamais sous l'horloge.
         const at =
-          model?.kind === 'act' && project !== undefined
+          model?.kind === 'act' && second === undefined && project !== undefined
             ? project(model.x, model.y, PROMPT_HEIGHT)
             : null;
         toggle(prompt, 'prompt--anchored', at !== null);

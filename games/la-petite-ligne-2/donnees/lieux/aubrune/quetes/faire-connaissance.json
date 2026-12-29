@@ -135,6 +135,32 @@
         {
           "id": "achille",
           "objective": "Achille rallume son four au bois flotté: porte-lui un morceau au fournil. La rivière en laisse sur la grève et en aval.",
+          "objectives": [
+            {
+              "when": [
+                {
+                  "type": "remembered",
+                  "key": "aubrune.acte2.lecon",
+                  "equals": "fait"
+                },
+                {
+                  "type": "not",
+                  "condition": {
+                    "type": "remembered",
+                    "key": "aubrune.acte2.fosse",
+                    "equals": "fait"
+                  }
+                },
+                {
+                  "type": "time_is",
+                  "from": 420,
+                  "to": 1080
+                }
+              ],
+              "text": "Achille rallume son four au bois flotté: porte-lui un morceau. Il pêche à la fosse, sur l'Île."
+            }
+          ],
+          "doneText": "Achille a son bois flotté: le four brûle bleu.",
           "target": {
             "villager": "achille"
           },
@@ -818,6 +844,32 @@
         {
           "id": "bruit-achille",
           "objective": "Odette accuse le chat d'Achille. Va lui en parler, au fournil.",
+          "objectives": [
+            {
+              "when": [
+                {
+                  "type": "remembered",
+                  "key": "aubrune.acte2.lecon",
+                  "equals": "fait"
+                },
+                {
+                  "type": "not",
+                  "condition": {
+                    "type": "remembered",
+                    "key": "aubrune.acte2.fosse",
+                    "equals": "fait"
+                  }
+                },
+                {
+                  "type": "time_is",
+                  "from": 420,
+                  "to": 1080
+                }
+              ],
+              "text": "Odette accuse le chat d'Achille. Va lui en parler: il pêche à la fosse, sur l'Île."
+            }
+          ],
+          "doneText": "Achille l'a dit: il n'a pas de chat.",
           "target": {
             "villager": "achille"
           },
@@ -880,6 +932,29 @@
         {
           "id": "bruit-temoins",
           "objective": "Firmin veut deux témoins: tenez-vous à deux devant lui, au milieu du quai, et regardez bien le képi.",
+          "objectives": [
+            {
+              "when": [
+                {
+                  "type": "any",
+                  "conditions": [
+                    {
+                      "type": "time_is",
+                      "from": 720,
+                      "to": 840
+                    },
+                    {
+                      "type": "time_is",
+                      "from": 1260,
+                      "to": 420
+                    }
+                  ]
+                }
+              ],
+              "text": "Firmin a quitté le quai, avec le képi. Retrouvez-le à deux au milieu du quai, le matin dès 7 h ou l'après-midi dès 14 h."
+            }
+          ],
+          "doneText": "Le képi de Firmin a ses deux témoins.",
           "target": {
             "point": "quai"
           },
@@ -890,6 +965,21 @@
               "point": "quai",
               "radius": 4,
               "who": "both"
+            },
+            {
+              "type": "any",
+              "conditions": [
+                {
+                  "type": "time_is",
+                  "from": 420,
+                  "to": 720
+                },
+                {
+                  "type": "time_is",
+                  "from": 840,
+                  "to": 1260
+                }
+              ]
             }
           ],
           "together": false,
@@ -942,12 +1032,74 @@
           ]
         },
         {
+          "id": "bruit-ambroise-dementi",
+          "objective": "Ambroise chronomètre encore la digestion du képi. Montre-lui le constat, au bout de la Grand-Route. À deux, partagez-vous la tournée.",
+          "target": {
+            "villager": "ambroise"
+          },
+          "after": ["bruit-firmin-constat"],
+          "done": [
+            {
+              "type": "remembered",
+              "key": "aubrune.bruit.ambroise-dementi-dit"
+            }
+          ],
+          "together": false,
+          "onStart": [
+            {
+              "type": "remember",
+              "key": "aubrune.bruit.ambroise-dementi",
+              "value": "ouvert",
+              "by": "duo"
+            }
+          ],
+          "onDone": [
+            {
+              "type": "remember",
+              "key": "aubrune.bruit.ambroise-dementi",
+              "value": "fait",
+              "by": "duo"
+            }
+          ]
+        },
+        {
+          "id": "bruit-honorine-dementi",
+          "objective": "Honorine raconte déjà le képi avalé à qui veut l'entendre. Montre-lui le constat, Grand-Route.",
+          "target": {
+            "villager": "honorine"
+          },
+          "after": ["bruit-firmin-constat"],
+          "done": [
+            {
+              "type": "remembered",
+              "key": "aubrune.bruit.honorine-dementi-dit"
+            }
+          ],
+          "together": false,
+          "onStart": [
+            {
+              "type": "remember",
+              "key": "aubrune.bruit.honorine-dementi",
+              "value": "ouvert",
+              "by": "duo"
+            }
+          ],
+          "onDone": [
+            {
+              "type": "remember",
+              "key": "aubrune.bruit.honorine-dementi",
+              "value": "fait",
+              "by": "duo"
+            }
+          ]
+        },
+        {
           "id": "bruit-jeanne-gagne",
           "objective": "Le bruit a fait le tour du bourg. Rapporte à Jeanne ce qu'il est devenu.",
           "target": {
             "villager": "jeanne"
           },
-          "after": ["bruit-firmin-constat"],
+          "after": ["bruit-ambroise-dementi", "bruit-honorine-dementi"],
           "done": [
             {
               "type": "remembered",

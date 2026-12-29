@@ -16,6 +16,11 @@
         "when": "begun"
       },
       {
+        "type": "scene_seen",
+        "scene": "les-marmites-de-la-place",
+        "today": true
+      },
+      {
         "type": "time_is",
         "from": 1020,
         "to": 1320

@@ -34,7 +34,7 @@ import { eachVehicleAim } from '../vehicules/cible';
 import { riddenBy } from '../vehicules/places';
 import { postureOf } from './postures';
 import { groundAimId } from './ramasser';
-import { alarmBehaviour } from './reveil';
+import { alarmBehaviour, sleepVerb } from './reveil';
 import { BRICK_BEHAVIOURS, ENTITY_BEHAVIOURS } from './registre';
 import type {
   ActionId,
@@ -130,11 +130,13 @@ function lyingAim(look: Look, player: PlayerIndex, place: ReadPlace, bed: string
     const view = { ...brickView(place, prop, brick), params: brick };
     if (alarmBehaviour.inert?.(look, player, view) === true) return null;
     const verb = alarmBehaviour.verbOf?.(look, player, view) ?? brick.verb;
+    const second = sleepVerb(look, brick);
     return {
       kind: 'prop',
       id: prop.id,
       action: 'alarm',
       verb,
+      ...(second === null ? {} : { second }),
       refusal: null,
       x: prop.x,
       y: prop.y,

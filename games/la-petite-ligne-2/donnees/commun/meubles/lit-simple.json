@@ -25,9 +25,12 @@
       "brick": "alarm",
       "verb": "Réveil pour le train",
       "stopVerb": "Couper le réveil",
+      "sleepVerb": "Dormir sans réveil",
       "says": {
         "set": "{nom} met le réveil: {heure}",
-        "off": "{nom} coupe le réveil"
+        "off": "{nom} coupe le réveil",
+        "sleep": "{nom} préfère dormir jusqu'au matin",
+        "rings": "Le réveil sonne: {heure}. {nom} se lève"
       }
     }
   ],

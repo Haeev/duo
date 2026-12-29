@@ -185,13 +185,15 @@ export function passStep(
   if (state === undefined || state.done) return;
   const before = activeSteps(line, state.passed ?? []).map((s) => s.id);
   if (!before.includes(step.id)) return;
+  const givers = giversOf(sim, step);
   handOver(sim, step, actor);
   state.passed = [...(state.passed ?? []), step.id];
   sim.touch('progress');
   sim.emit({ type: 'quest_step_done', quest: line.id, step: step.id, by });
   // Qui a remis: le carnet le lit, même quand l'autre avait ouvert la demande.
-  if (by !== null && step.done.some((c) => c.type === 'deliver'))
-    remember(sim, deliveryKey(line.id, step.id), true, by);
+  const giver = givers.length === 2 && by === null ? 'duo' : by;
+  if (giver !== null && step.done.some((c) => c.type === 'deliver'))
+    remember(sim, deliveryKey(line.id, step.id), true, giver);
   applyStepEffects(sim, actor, step.onDone, hooks);
   const after = activeSteps(line, state.passed);
   if (after.length === 0) {
@@ -211,6 +213,14 @@ export function passStep(
   );
 }
 
+/** Les joueurs qui tiennent, devant l'habitant, au moins un des objets que l'étape attend. */
+function giversOf(sim: SimContext, step: QuestStepDef): PlayerIndex[] {
+  const { world, content } = sim;
+  return ([0, 1] as const).filter((actor) =>
+    step.done.some((c) => c.type === 'deliver' && evaluateStepAll({ world, content, actor }, [c])),
+  );
+}
+
 /** Qui a franchi l'étape (`by`, `null`: personne en particulier); `null`: pas encore faite. */
 function stepDoer(sim: SimContext, step: QuestStepDef): { readonly by: PlayerIndex | null } | null {
   if (step.together && !playersTogether(sim.world)) return null;
@@ -219,9 +229,12 @@ function stepDoer(sim: SimContext, step: QuestStepDef): { readonly by: PlayerInd
   const [first, second] = [done(0), done(1)];
   // Vraie pour un seul: c'est lui. Pour les deux: une condition commune, à l'auteur du geste.
   if (first !== second) return { by: first ? 0 : 1 };
-  if (first) return { by: authorOf(sim, step) };
-  // Conditions partagées entre les deux (l'un apporte, l'autre est au rendez-vous).
-  return done(null) ? { by: authorOf(sim, step) } : null;
+  // Ni l'un ni l'autre seul: conditions partagées (l'un apporte, l'autre est au rendez-vous).
+  if (!first && !done(null)) return null;
+  // Une remise est à qui parle à l'habitant, l'objet en poche; à deux ensemble, à personne seul.
+  const givers = giversOf(sim, step);
+  if (givers.length === 2) return { by: null };
+  return { by: givers[0] ?? authorOf(sim, step) };
 }
 
 /**

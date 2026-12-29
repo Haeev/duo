@@ -23,7 +23,11 @@ const Minute = v.pipe(IntSchema, v.minValue(0), v.maxValue(1440));
  * rentre, on ne le voit plus (présence `inside`) jusqu'à la ligne suivante.
  */
 export const SpotSchema = v.union([
-  v.strictObject({ point: IdSchema }),
+  v.strictObject({
+    point: IdSchema,
+    /** Où il regarde, arrivé (la voie, sa porte); absent: dans le sens où il est venu. */
+    facing: v.exactOptional(v.picklist(['north', 'east', 'south', 'west'])),
+  }),
   v.strictObject({ seat: IdSchema }),
   v.strictObject({ bed: IdSchema }),
   v.strictObject({ indoors: IdSchema }),
@@ -89,5 +93,7 @@ export const VillagerLifeSchema = v.strictObject({
   arrives: v.nullable(v.pipe(v.array(ConditionSchema), v.minLength(1))),
   /** Il reprend le train quand ces conditions deviennent vraies. `null`: il reste. */
   leaves: v.nullable(v.pipe(v.array(ConditionSchema), v.minLength(1))),
+  /** Ce qu'il dit en quittant une conversation pour son train; absent: une phrase commune. */
+  farewell: v.exactOptional(v.pipe(v.string(), v.minLength(1), v.maxLength(80))),
 });
 export type VillagerLife = v.InferOutput<typeof VillagerLifeSchema>;

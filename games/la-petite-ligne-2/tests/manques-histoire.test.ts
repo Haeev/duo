@@ -294,9 +294,13 @@ describe('gestes des scènes à deux rôles', () => {
     // L'autre arrive au quai pendant que le levier est tenu: le temps passe.
     moveTo(sim, 1, 'quai');
     events = wait(sim, 0.7, holding(0));
-    expect(events.filter((e) => e.type === 'scene_gesture' && e.state === 'done')).toHaveLength(2);
+    // Un seul geste réussi: le levier encore tenu ne vaut pas l'appui du temps suivant (AX01).
+    expect(events.filter((e) => e.type === 'scene_gesture' && e.state === 'done')).toEqual([
+      { type: 'scene_gesture', scene: 'gestes', part: 1, player: 1, state: 'done' },
+    ]);
     expect(sim.world.common.story?.scene?.beat).toBe(1);
     // Appuis à une seconde d'écart: le premier expire.
+    wait(sim, 0.1, holding());
     wait(sim, 0.1, holding(0));
     events = wait(sim, 1, holding());
     expect(events).toContainEqual(expect.objectContaining({ state: 'expired', player: 0 }));

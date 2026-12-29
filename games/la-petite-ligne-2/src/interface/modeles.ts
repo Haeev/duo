@@ -193,6 +193,8 @@ export type PromptModel =
       readonly kind: 'act';
       readonly key: string;
       readonly verb: string;
+      /** Seconde réponse possible, avec sa touche. */
+      readonly second?: { readonly key: string; readonly verb: string };
       readonly refusal: string | null;
       readonly x: number;
       readonly y: number;
@@ -215,7 +217,7 @@ export function promptModel(
   world: ReadonlyWorld,
   local: PlayerIndex,
   aim: Aim | null,
-  keys: { readonly act: string; readonly board: string },
+  keys: { readonly act: string; readonly board: string; readonly confirm?: string },
 ): PromptModel | null {
   const me = world.players[local];
   if (me.talk !== null) return null;
@@ -224,6 +226,9 @@ export function promptModel(
       kind: 'act',
       key: keys.act,
       verb: aim.verb,
+      ...(aim.second === undefined
+        ? {}
+        : { second: { key: keys.confirm ?? '', verb: aim.second } }),
       refusal: aim.refusal === null ? null : refusalText(aim.refusal),
       x: aim.x,
       y: aim.y,

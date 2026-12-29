@@ -36,8 +36,8 @@ describe('la commande de radis', () => {
         expect(game.lines[ACT_1]).toBe(true);
         expect(game.robot.blocked).toEqual([]);
         expect(game.robot.cheats).toEqual([]);
-        // Minutes réelles sans rien au carnet avant l'heure du lit, mesurées le 2026-12-28: 3,1 le jour
-        // de l'arrivée, 9,7 le lendemain (le lit de la maison n'ouvre qu'à 15 h, CA-05).
+        // Minutes réelles sans rien au carnet avant l'heure du lit, mesurées le 2026-12-29: 3,1 le jour
+        // de l'arrivée, 8,6 à 9,0 le lendemain (le lit de la maison n'ouvre qu'à 15 h, CA-05).
         const hour = game.robot.content.settings.clock.secondsPerHour;
         const early = game.story.gaps.filter((g) => g.day <= 3);
         expect(early.length).toBeGreaterThan(0);

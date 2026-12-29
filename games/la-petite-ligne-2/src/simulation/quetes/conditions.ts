@@ -93,8 +93,11 @@ function evaluateStory(ctx: RuleContext, c: StoryCondition): boolean {
       const holds = (p: PlayerIndex): boolean => postureOf(state, p)?.kind === c.posture;
       return c.who === 'both' ? holds(0) && holds(1) : forActor(ctx, holds);
     }
-    case 'scene_seen':
-      return sceneSeenOn(world, placeId, c.scene) !== null;
+    case 'scene_seen': {
+      const day = sceneSeenOn(world, placeId, c.scene);
+      if (day === null || (c.today === true && day !== world.common.day)) return false;
+      return c.since === undefined || day >= (sceneSeenOn(world, placeId, c.since) ?? 0);
+    }
     case 'quest_step':
       return questStepPassed(world, c.quest, c.step);
   }
