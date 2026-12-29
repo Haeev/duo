@@ -14,7 +14,7 @@ import type { SimContext } from '../noyau/systemes';
 import { evaluateAll, type RuleContext } from '../regles/conditions';
 import { noteSpoken } from '../quetes/auteurs';
 import { applyEffects } from '../regles/effets';
-import { recall, remember } from '../regles/memoire';
+import { forget, recall, remember } from '../regles/memoire';
 import { RULES } from '../regles/reglages';
 import { choiceOf, decisionState } from '../quetes/decisions';
 import { agreeFor } from './accords';
@@ -32,7 +32,7 @@ import {
 import { DIALOGUES } from './reglages';
 import { answerLeaving, farewellTurn, isLeaving } from '../habitants/depart';
 import { orderOffered } from '../commandes/lecture';
-import { requestToHandOver, todaysRequest } from '../demandes/lecture';
+import { requestOf, requestToHandOver, todaysRequest } from '../demandes/lecture';
 import { REQUESTS } from '../demandes/reglages';
 import { requestDialogueId } from '../../donnees/demandes';
 
@@ -107,10 +107,40 @@ function isFeastChat(dialogue: DialogueDef): boolean {
 }
 
 /**
+ * Fait « remise à plus tard » d'une petite demande, face à un habitant qui a aussi sa réplique de fête:
+ * c'est à elle de passer ensuite. On ne se fie pas aux écoutes du jour: la demande a pu être entendue
+ * le matin, avant la fête.
+ */
+function postponedKey(place: string, player: PlayerIndex): string {
+  return `${DIALOGUES.postponedPrefix}.${place}.j${String(player)}`;
+}
+
+/**
+ * La petite demande qui prend le pas sur ce bavardage de fête, sinon `null`. Qui a de quoi la remettre
+ * passe devant, une conversation sur deux s'il remet à plus tard. Qui n'a pas l'objet entend la
+ * réplique de fête, puis la demande une fois, s'il ne l'a pas encore entendue ce jour.
+ */
+function requestOverChat(
+  sim: { readonly world: ReadonlyWorld; readonly content: Content },
+  place: PlaceContent,
+  player: PlayerIndex,
+  chat: DialogueDef,
+): DialogueDef | null {
+  const { world } = sim;
+  const request = requestOf(sim, chat.villager);
+  if (request === null) return null;
+  const asked = place.dialogues.find((d) => d.id === requestDialogueId(request));
+  if (asked === undefined) return null;
+  if (requestToHandOver(sim, player, chat.villager) === null)
+    return heardThisDay(world, player, chat) && !heardThisDay(world, player, asked) ? asked : null;
+  const postponed = recall(world, postponedKey(place.def.id, player));
+  return postponed?.day === world.common.day && postponed.v === true ? null : asked;
+}
+
+/**
  * Le dialogue à jouer: le plus prioritaire dont les conditions sont vraies et qui n'est pas épuisé.
- * Une petite demande que ce joueur a de quoi remettre passe avant le bavardage de fête, jamais avant
- * l'histoire: sinon sa bulle réclamerait un objet que l'habitant ne prend pas. Remise à plus tard, elle
- * laisse la réplique de fête à la conversation suivante, puis revient.
+ * Une petite demande peut passer avant le bavardage de fête (`requestOverChat`), jamais avant
+ * l'histoire: sinon sa bulle réclamerait un objet que l'habitant ne prend pas.
  */
 export function pickDialogue(
   sim: { readonly world: ReadonlyWorld; readonly content: Content },
@@ -119,6 +149,17 @@ export function pickDialogue(
 ): DialogueDef | null {
   const place = placeContent(sim.content, sim.world);
   if (place === null) return null;
+  const best = topDialogue(sim, place, player, villager);
+  if (best === null || !isFeastChat(best)) return best;
+  return requestOverChat(sim, place, player, best) ?? best;
+}
+
+function topDialogue(
+  sim: { readonly world: ReadonlyWorld; readonly content: Content },
+  place: PlaceContent,
+  player: PlayerIndex,
+  villager: string,
+): DialogueDef | null {
   const ctx: RuleContext = { world: sim.world, content: sim.content, actor: player };
   let best: DialogueDef | null = null;
   for (const dialogue of place.dialogues) {
@@ -126,16 +167,24 @@ export function pickDialogue(
     if (best !== null && dialogue.priority <= best.priority) continue;
     if (isPlayable(sim.world, place, ctx, dialogue, player)) best = dialogue;
   }
-  if (best !== null && isFeastChat(best)) {
-    const request = requestToHandOver(sim, player, villager);
-    const id = request === null ? null : requestDialogueId(request);
-    const asked = place.dialogues.find((d) => d.id === id);
-    if (asked === undefined) return best;
-    const times = (d: DialogueDef): number =>
-      heardToday(sim.world, heardKey(place.def.id, d, player));
-    return times(asked) > times(best) ? best : asked;
-  }
   return best;
+}
+
+/** Retient qui, de la demande ou du bavardage de fête, vient de passer (`postponedKey`). */
+function noteTurn(
+  sim: SimContext,
+  place: PlaceContent,
+  player: PlayerIndex,
+  dialogue: DialogueDef,
+): void {
+  const key = postponedKey(place.def.id, player);
+  if (isFeastChat(dialogue)) {
+    forget(sim, key);
+    return;
+  }
+  if (requestToHandOver(sim, player, dialogue.villager) === null) return;
+  const best = topDialogue(sim, place, player, dialogue.villager);
+  if (best !== null && best !== dialogue && isFeastChat(best)) remember(sim, key, true, player);
 }
 
 /**
@@ -560,6 +609,7 @@ export function startTalk(
     sim.emit({ type: 'refused', player, reason: 'nothing-to-say', target: villager });
     return false;
   }
+  noteTurn(sim, place, player, dialogue);
   // Un dialogue `once` entamé puis fermé reprend au nœud où il s'était arrêté.
   const from =
     dialogue.once === null
