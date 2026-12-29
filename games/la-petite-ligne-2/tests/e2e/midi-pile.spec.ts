@@ -413,7 +413,26 @@ async function openStars(
 // jeu tourne à dix images par seconde et une touche de l'invité met près d'une seconde à agir, donc le
 // nombre de clients servis ne dit rien du jeu. Qu'un service se réussisse est gardé par la simulation:
 // à une étoile, 75 % des clients même par des débutants (`tests/longues/service-tenue.longue.ts`).
-/** Un service à une étoile, joué en entier aux touches, jusqu'à la carte de fin. */
+/** L'invité règle l'aide au plus haut dans son carnet, comme un joueur. */
+async function askForHelp(guest: Side): Promise<void> {
+  await guest.press('KeyC');
+  const book = guest.game().locator('.lpl-ui .carnet');
+  await expect(book).toBeVisible();
+  await book.getByRole('tab', { name: 'Réglages' }).click();
+  const row = book.locator('.reglage').filter({ hasText: 'Aide aux mini-jeux' });
+  for (const level of ['Coup de pouce', 'Grand coup de pouce']) {
+    await row.getByRole('button', { name: '+' }).click();
+    await expect(row.locator('.reglage__valeur')).toHaveText(level);
+  }
+  await guest.press('KeyC');
+  await expect(book).toBeHidden();
+}
+
+/**
+ * Un service à une étoile, joué en entier aux touches, jusqu'à la carte de fin. Avec l'aide partagée
+ * (les clients patientent moitié plus): ici une image dure cent vingt millisecondes et une touche de
+ * l'invité met une seconde à agir, donc une assiette partie à temps arrivait devant une chaise vide.
+ */
 async function playOneStar(
   duo: Duo,
   journal: Journal,
@@ -430,6 +449,7 @@ async function playOneStar(
     server: { middlewareMode: true, hmr: false, watch: null },
   });
   try {
+    await askForHelp(guest);
     await host.press('Space');
     await expect
       .poll(() => text(guest, 'bandeau'), { timeout: 20_000 })
@@ -440,6 +460,7 @@ async function playOneStar(
     await expect.poll(() => text(guest, 'bandeau')).toContain('Service à 1 étoile');
     await guest.press('Space');
     await duo.until(guest, 'service ouvert', (w) => serviceOf(w)?.phase === 'open');
+    await expect.poll(() => text(host, 'bandeau')).toContain('Aide partagée: 50 %');
     // Par Vite: le pilote lit la simulation, dont les réglages en JSON, que Playwright ne charge pas.
     const pilot = (await vite.ssrLoadModule('/tests/aides-e2e/pilote-service.ts')) as typeof Pilot;
     const done = await pilot.playServiceByKeys(
@@ -496,9 +517,11 @@ test('le déroulé complet d’un service aux touches: tabliers, postes échang�
     expect(lost.filter((l) => l.why !== 'gone' && l.why !== 'changed')).toEqual([]);
     expect(lost.filter((l) => l.why === 'changed').length).toBeLessThanOrEqual(1);
     // Un refus de l'hôte que le pilote n'aurait pas compté est un appui perdu lui aussi.
-    const { refusals, presses } = heard(traffic);
+    // Après la fermeture, la touche ne vise plus le service.
+    const { refusals: all, presses, closed } = heard(traffic);
+    const refusals = all.filter((r) => r.tick < (closed[0] ?? Infinity));
     expect(presses.length, 'le trafic de l’invité est écouté').toBeGreaterThan(5);
-    journal.log(`refus reçus par l'invité: ${JSON.stringify(refusals)}`);
+    journal.log(`refus reçus par l'invité: ${JSON.stringify(all)}`);
     expect(refusals.length).toBeLessThanOrEqual(second.lost.length);
     await shot(host, 'etoiles-service-entier');
     expect(duo.errors).toEqual([]);
