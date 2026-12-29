@@ -1,0 +1,867 @@
+{
+ "schema": 1,
+ "note": "Les fiches que le plan demanderait, telles qu'elles seraient écrites: elles servent à la pesée. Rien n'est posé dans le jeu.",
+ "type_en_petite": {
+  "vache-au-pre": "vache",
+  "genisse": "vache"
+ },
+ "fichiers": {
+  "donnees/commun/meubles/vache.json": {
+   "versions": [
+    "petite",
+    "pleine"
+   ],
+   "contenu": {
+    "schema": 1,
+    "id": "vache",
+    "name": "Vache",
+    "model": "cow",
+    "size": {
+     "w": 3,
+     "h": 1
+    },
+    "solid": true,
+    "placeable": false,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "harvest",
+      "resource": "vache"
+     }
+    ],
+    "placement": {
+     "family": "exterieur"
+    }
+   }
+  },
+  "donnees/commun/ressources/vache.json": {
+   "versions": [
+    "petite",
+    "pleine"
+   ],
+   "contenu": {
+    "schema": 1,
+    "id": "vache",
+    "name": "Vache",
+    "kind": "pick",
+    "verb": "Traire",
+    "clip": "pick-low",
+    "seconds": 0.6,
+    "tool": null,
+    "minTier": 0,
+    "work": 6,
+    "dirty": false,
+    "effort": 0,
+    "after": "bare",
+    "respawnDays": 1,
+    "takenText": "Déjà traite aujourd'hui",
+    "toGround": false,
+    "rolls": 1,
+    "loot": [
+     {
+      "item": "lait",
+      "min": 1,
+      "max": 1,
+      "weight": 1,
+      "rare": false,
+      "hours": null,
+      "weathers": [],
+      "seasons": []
+     }
+    ]
+   }
+  },
+  "donnees/commun/objets/lait.json": {
+   "versions": [
+    "petite",
+    "pleine"
+   ],
+   "contenu": {
+    "schema": 1,
+    "id": "lait",
+    "name": "Lait",
+    "family": "food",
+    "stack": 6,
+    "food": {
+     "hunger": 1
+    },
+    "tool": null
+   }
+  },
+  "donnees/commun/meubles/banc-de-ruches.json": {
+   "versions": [
+    "petite",
+    "pleine"
+   ],
+   "contenu": {
+    "schema": 1,
+    "id": "banc-de-ruches",
+    "name": "Banc de ruches",
+    "model": "beehives",
+    "size": {
+     "w": 3,
+     "h": 1
+    },
+    "solid": true,
+    "placeable": false,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "harvest",
+      "resource": "ruches"
+     }
+    ],
+    "placement": {
+     "family": "exterieur"
+    }
+   }
+  },
+  "donnees/commun/ressources/ruches.json": {
+   "versions": [
+    "petite",
+    "pleine"
+   ],
+   "contenu": {
+    "schema": 1,
+    "id": "ruches",
+    "name": "Ruches",
+    "kind": "pick",
+    "verb": "Récolter",
+    "clip": "reach",
+    "seconds": 0.6,
+    "tool": null,
+    "minTier": 0,
+    "work": 8,
+    "dirty": false,
+    "effort": 0,
+    "after": "bare",
+    "respawnDays": 7,
+    "takenText": "Laisse-leur le reste",
+    "toGround": false,
+    "rolls": 1,
+    "loot": [
+     {
+      "item": "miel",
+      "min": 2,
+      "max": 2,
+      "weight": 1,
+      "rare": false,
+      "hours": null,
+      "weathers": [],
+      "seasons": [
+       "spring",
+       "summer"
+      ]
+     }
+    ],
+    "feedback": {
+     "particles": {
+      "colors": [
+       "#d8d4cc",
+       "#b9b4aa"
+      ]
+     }
+    }
+   }
+  },
+  "donnees/commun/objets/miel.json": {
+   "versions": [
+    "petite",
+    "pleine"
+   ],
+   "contenu": {
+    "schema": 1,
+    "id": "miel",
+    "name": "Miel",
+    "family": "food",
+    "stack": 6,
+    "food": {
+     "hunger": 2
+    },
+    "tool": null
+   }
+  },
+  "donnees/commun/meubles/vache-au-pre.json": {
+   "versions": [
+    "pleine"
+   ],
+   "contenu": {
+    "schema": 1,
+    "id": "vache-au-pre",
+    "name": "Vache",
+    "model": "cow",
+    "size": {
+     "w": 3,
+     "h": 1
+    },
+    "solid": true,
+    "placeable": false,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "harvest",
+      "resource": "caresse"
+     }
+    ],
+    "placement": {
+     "family": "exterieur"
+    }
+   }
+  },
+  "donnees/commun/ressources/caresse.json": {
+   "versions": [
+    "pleine"
+   ],
+   "contenu": {
+    "schema": 1,
+    "id": "caresse",
+    "name": "Vache",
+    "kind": "pick",
+    "verb": "Caresser",
+    "clip": "reach",
+    "seconds": 0.6,
+    "tool": null,
+    "minTier": 0,
+    "work": 1,
+    "dirty": false,
+    "effort": 0,
+    "after": "bare",
+    "respawnDays": 1,
+    "takenText": "Elle rumine, contente",
+    "toGround": false,
+    "rolls": 1,
+    "loot": []
+   }
+  },
+  "donnees/commun/meubles/genisse.json": {
+   "versions": [
+    "pleine"
+   ],
+   "contenu": {
+    "schema": 1,
+    "id": "genisse",
+    "name": "Génisse",
+    "model": "heifer",
+    "size": {
+     "w": 2,
+     "h": 1
+    },
+    "solid": true,
+    "placeable": false,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "harvest",
+      "resource": "caresse"
+     }
+    ],
+    "placement": {
+     "family": "exterieur"
+    }
+   }
+  },
+  "donnees/commun/meubles/meule-de-foin.json": {
+   "versions": [
+    "pleine"
+   ],
+   "contenu": {
+    "schema": 1,
+    "id": "meule-de-foin",
+    "name": "Meule de foin",
+    "model": "haystack",
+    "size": {
+     "w": 2,
+     "h": 2
+    },
+    "solid": true,
+    "placeable": false,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "sit",
+      "seats": 2,
+      "restPerMinute": 6
+     }
+    ],
+    "placement": {
+     "family": "exterieur"
+    }
+   }
+  },
+  "donnees/commun/meubles/rang-a-biner.json": {
+   "versions": [
+    "pleine"
+   ],
+   "contenu": {
+    "schema": 1,
+    "id": "rang-a-biner",
+    "name": "Mauvaises herbes",
+    "model": "wild-herbs",
+    "size": {
+     "w": 1,
+     "h": 1
+    },
+    "solid": false,
+    "placeable": false,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "harvest",
+      "resource": "rang-a-biner"
+     }
+    ],
+    "placement": {
+     "family": "nature"
+    }
+   }
+  },
+  "donnees/commun/ressources/rang-a-biner.json": {
+   "versions": [
+    "pleine"
+   ],
+   "contenu": {
+    "schema": 1,
+    "id": "rang-a-biner",
+    "name": "Mauvaises herbes",
+    "kind": "pick",
+    "verb": "Biner",
+    "clip": "pick-low",
+    "seconds": 0.5,
+    "tool": null,
+    "minTier": 0,
+    "work": 3,
+    "dirty": false,
+    "effort": 0,
+    "after": "gone",
+    "respawnDays": 3,
+    "takenText": "Le rang est propre",
+    "toGround": false,
+    "rolls": 1,
+    "loot": [
+     {
+      "item": "grain",
+      "min": 1,
+      "max": 1,
+      "weight": 1,
+      "rare": false,
+      "hours": null,
+      "weathers": [],
+      "seasons": []
+     }
+    ]
+   }
+  },
+  "donnees/commun/meubles/piquet-a-ruban.json": {
+   "versions": [
+    "pleine"
+   ],
+   "contenu": {
+    "schema": 1,
+    "id": "piquet-a-ruban",
+    "name": "Piquet au ruban rouge",
+    "model": "ribbon-stake",
+    "size": {
+     "w": 1,
+     "h": 1
+    },
+    "solid": true,
+    "placeable": false,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "read",
+      "verb": "Regarder",
+      "title": "Un piquet de Paulin",
+      "texts": [
+       "Un piquet de châtaignier, un ruban rouge. Le nœud est très soigné.",
+       "Le ruban est neuf. Le piquet, lui, a l'âge de Léon.",
+       "De ce piquet, on voit le suivant. Sauf les jours de brume."
+      ],
+      "rotation": "day"
+     }
+    ],
+    "placement": {
+     "family": "exterieur"
+    }
+   }
+  },
+  "donnees/commun/meubles/charrue.json": {
+   "versions": [
+    "pleine"
+   ],
+   "contenu": {
+    "schema": 1,
+    "id": "charrue",
+    "name": "Charrue",
+    "model": "plough",
+    "size": {
+     "w": 3,
+     "h": 1
+    },
+    "solid": true,
+    "placeable": false,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "read",
+      "verb": "Regarder",
+      "title": "La charrue des Delmas",
+      "texts": [
+       "Le soc brille comme une cuillère. Le reste a rouillé en paix."
+      ],
+      "rotation": "day"
+     }
+    ],
+    "placement": {
+     "family": "exterieur"
+    }
+   }
+  },
+  "donnees/commun/meubles/charrette-a-foin.json": {
+   "versions": [
+    "pleine"
+   ],
+   "contenu": {
+    "schema": 1,
+    "id": "charrette-a-foin",
+    "name": "Charrette à foin",
+    "model": "hay-cart",
+    "size": {
+     "w": 4,
+     "h": 2
+    },
+    "solid": true,
+    "placeable": false,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "sit",
+      "seats": 2,
+      "restPerMinute": 6
+     }
+    ],
+    "placement": {
+     "family": "exterieur"
+    }
+   }
+  },
+  "donnees/commun/meubles/balancoire.json": {
+   "versions": [
+    "pleine"
+   ],
+   "contenu": {
+    "schema": 1,
+    "id": "balancoire",
+    "name": "Balançoire",
+    "model": "tree-swing",
+    "size": {
+     "w": 2,
+     "h": 1
+    },
+    "solid": false,
+    "placeable": false,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "sit",
+      "seats": 1,
+      "restPerMinute": 6
+     }
+    ],
+    "placement": {
+     "family": "exterieur"
+    }
+   }
+  },
+  "donnees/commun/meubles/croix-de-chemin.json": {
+   "versions": [
+    "pleine"
+   ],
+   "contenu": {
+    "schema": 1,
+    "id": "croix-de-chemin",
+    "name": "Croix de chemin",
+    "model": "wayside-cross",
+    "size": {
+     "w": 1,
+     "h": 1
+    },
+    "solid": true,
+    "placeable": false,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "read",
+      "verb": "Regarder",
+      "title": "La croix de chemin",
+      "texts": [
+       "Une croix de pierre sur deux marches. La route continuait. L'herbe, non: elle s'est arrêtée là pour regarder."
+      ],
+      "rotation": "day"
+     }
+    ],
+    "placement": {
+     "family": "exterieur"
+    }
+   }
+  },
+  "donnees/commun/meubles/etable-ouverte.json": {
+   "versions": [
+    "pleine"
+   ],
+   "contenu": {
+    "schema": 1,
+    "id": "etable-ouverte",
+    "name": "Étable ouverte",
+    "model": "cow-shed",
+    "size": {
+     "w": 7,
+     "h": 4
+    },
+    "solid": false,
+    "placeable": false,
+    "series": null,
+    "bricks": [],
+    "placement": {
+     "family": "exterieur"
+    }
+   }
+  },
+  "donnees/commun/meubles/barriere-de-pre.json": {
+   "versions": [
+    "pleine"
+   ],
+   "contenu": {
+    "schema": 1,
+    "id": "barriere-de-pre",
+    "name": "Barrière de pré",
+    "model": "field-gate-open",
+    "size": {
+     "w": 4,
+     "h": 1
+    },
+    "solid": false,
+    "placeable": false,
+    "series": null,
+    "bricks": [],
+    "placement": {
+     "family": "exterieur"
+    }
+   }
+  },
+  "donnees/commun/meubles/cloture-de-pre.json": {
+   "versions": [
+    "pleine"
+   ],
+   "contenu": {
+    "schema": 1,
+    "id": "cloture-de-pre",
+    "name": "Clôture de pré",
+    "model": "field-fence-5",
+    "size": {
+     "w": 5,
+     "h": 1
+    },
+    "solid": true,
+    "placeable": false,
+    "series": null,
+    "bricks": [],
+    "placement": {
+     "family": "exterieur"
+    }
+   }
+  },
+  "donnees/commun/objets/lait-chaud-au-miel.json": {
+   "versions": [
+    "pleine"
+   ],
+   "contenu": {
+    "schema": 1,
+    "id": "lait-chaud-au-miel",
+    "name": "Lait chaud au miel",
+    "family": "food",
+    "stack": 3,
+    "food": {
+     "hunger": 3,
+     "stamina": {
+      "refill": 0.25
+     }
+    },
+    "tool": null
+   }
+  },
+  "donnees/commun/recettes/lait-chaud-au-miel.json": {
+   "versions": [
+    "pleine"
+   ],
+   "contenu": {
+    "schema": 1,
+    "id": "lait-chaud-au-miel",
+    "name": "Lait chaud au miel",
+    "station": "stove",
+    "inputs": [
+     {
+      "item": "lait",
+      "count": 2
+     },
+     {
+      "item": "miel",
+      "count": 1
+     }
+    ],
+    "output": {
+     "item": "lait-chaud-au-miel",
+     "count": 2
+    },
+    "seconds": 10,
+    "known": "start",
+    "steps": [
+     {
+      "kind": "heat",
+      "count": 5
+     },
+     {
+      "kind": "stir",
+      "count": 10
+     }
+    ],
+    "service": {
+     "hint": "du lait doux",
+     "garnish": "miel"
+    }
+   }
+  }
+ },
+ "modeles": {
+  "cow": {
+   "versions": [
+    "petite",
+    "pleine"
+   ],
+   "taille": "2,5 m du mufle à la queue, 1,35 m au garrot",
+   "fiche": {
+    "bottom": 0.0,
+    "budget": 1800,
+    "family": "mobilier",
+    "file": "aubrune-ferme.glb",
+    "size": {
+     "d": 0.75,
+     "h": 1.45,
+     "w": 2.5
+    },
+    "source": "ferme-aubrune",
+    "triangles": 1500
+   }
+  },
+  "beehives": {
+   "versions": [
+    "petite",
+    "pleine"
+   ],
+   "taille": "3 ruches de 50 x 50 cm sur un banc de 2,6 m, 1,05 m de haut",
+   "fiche": {
+    "bottom": 0.0,
+    "budget": 450,
+    "family": "mobilier",
+    "file": "aubrune-ferme.glb",
+    "size": {
+     "d": 0.6,
+     "h": 1.05,
+     "w": 2.6
+    },
+    "source": "ferme-aubrune",
+    "triangles": 300
+   }
+  },
+  "heifer": {
+   "versions": [
+    "pleine"
+   ],
+   "taille": "2 m de long, 1,15 m au garrot, piquet et corde compris",
+   "fiche": {
+    "bottom": 0.0,
+    "budget": 1600,
+    "family": "mobilier",
+    "file": "aubrune-ferme.glb",
+    "size": {
+     "d": 0.6,
+     "h": 1.25,
+     "w": 2.0
+    },
+    "source": "ferme-aubrune",
+    "triangles": 1300
+   }
+  },
+  "haystack": {
+   "versions": [
+    "pleine"
+   ],
+   "taille": "1,9 m de large, 1,3 m de haut, un creux à 45 cm pour deux",
+   "fiche": {
+    "bottom": 0.0,
+    "budget": 400,
+    "family": "mobilier",
+    "file": "aubrune-ferme.glb",
+    "size": {
+     "d": 1.8,
+     "h": 1.3,
+     "w": 1.9
+    },
+    "source": "ferme-aubrune",
+    "triangles": 240
+   }
+  },
+  "ribbon-stake": {
+   "versions": [
+    "pleine"
+   ],
+   "taille": "1,3 m de haut, 8 cm de diamètre",
+   "fiche": {
+    "bottom": 0.0,
+    "budget": 120,
+    "family": "mobilier",
+    "file": "aubrune-ferme.glb",
+    "size": {
+     "d": 0.12,
+     "h": 1.3,
+     "w": 0.3
+    },
+    "source": "ferme-aubrune",
+    "triangles": 60
+   }
+  },
+  "plough": {
+   "versions": [
+    "pleine"
+   ],
+   "taille": "2,6 m de long mancherons compris, 1 m de haut",
+   "fiche": {
+    "bottom": 0.0,
+    "budget": 500,
+    "family": "mobilier",
+    "file": "aubrune-ferme.glb",
+    "size": {
+     "d": 0.8,
+     "h": 1.0,
+     "w": 2.6
+    },
+    "source": "ferme-aubrune",
+    "triangles": 320
+   }
+  },
+  "hay-cart": {
+   "versions": [
+    "pleine"
+   ],
+   "taille": "3,6 x 1,8 m brancards compris, plateau à 80 cm",
+   "fiche": {
+    "bottom": 0.0,
+    "budget": 900,
+    "family": "mobilier",
+    "file": "aubrune-ferme.glb",
+    "size": {
+     "d": 1.8,
+     "h": 2.0,
+     "w": 3.6
+    },
+    "source": "ferme-aubrune",
+    "triangles": 600
+   }
+  },
+  "tree-swing": {
+   "versions": [
+    "pleine"
+   ],
+   "taille": "planche de 60 cm à 45 cm du sol, cordes de 2 m",
+   "fiche": {
+    "bottom": 0.0,
+    "budget": 200,
+    "family": "mobilier",
+    "file": "aubrune-ferme.glb",
+    "size": {
+     "d": 0.4,
+     "h": 2.4,
+     "w": 1.6
+    },
+    "source": "ferme-aubrune",
+    "triangles": 100
+   }
+  },
+  "wayside-cross": {
+   "versions": [
+    "pleine"
+   ],
+   "taille": "1,9 m de haut sur deux marches de 95 cm",
+   "fiche": {
+    "bottom": 0.0,
+    "budget": 350,
+    "family": "mobilier",
+    "file": "aubrune-ferme.glb",
+    "size": {
+     "d": 0.95,
+     "h": 1.9,
+     "w": 0.95
+    },
+    "source": "ferme-aubrune",
+    "triangles": 200
+   }
+  },
+  "cow-shed": {
+   "versions": [
+    "pleine"
+   ],
+   "taille": "7 x 4 m, 3 m sous le pignon, 2,2 m sur les poteaux",
+   "fiche": {
+    "bottom": 0.0,
+    "budget": 800,
+    "family": "mobilier",
+    "file": "aubrune-ferme.glb",
+    "size": {
+     "d": 4.0,
+     "h": 3.0,
+     "w": 7.0
+    },
+    "source": "ferme-aubrune",
+    "triangles": 520
+   }
+  },
+  "field-gate-open": {
+   "versions": [
+    "pleine"
+   ],
+   "taille": "3,5 m de passage, 1,2 m de haut, montrée ouverte",
+   "fiche": {
+    "bottom": 0.0,
+    "budget": 250,
+    "family": "mobilier",
+    "file": "aubrune-ferme.glb",
+    "size": {
+     "d": 0.3,
+     "h": 1.2,
+     "w": 3.6
+    },
+    "source": "ferme-aubrune",
+    "triangles": 120
+   }
+  },
+  "field-fence-5": {
+   "versions": [
+    "pleine"
+   ],
+   "taille": "5 m, trois lisses, 1,1 m de haut",
+   "fiche": {
+    "bottom": 0.0,
+    "budget": 180,
+    "family": "mobilier",
+    "file": "aubrune-ferme.glb",
+    "size": {
+     "d": 0.12,
+     "h": 1.1,
+     "w": 5.0
+    },
+    "source": "ferme-aubrune",
+    "triangles": 90
+   }
+  }
+ }
+}
