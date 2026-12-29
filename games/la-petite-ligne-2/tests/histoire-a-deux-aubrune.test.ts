@@ -68,8 +68,8 @@ describe('l’histoire d’Aubrune à deux', () => {
     const text = content.places.aubrune?.quests[ACT_2]?.chapters
       .flatMap((c) => c.steps)
       .find((s) => s.id === 'veille-du-train')?.doneText;
-    // « À vous deux »: il y en a un de propre et un de reposé, le même ou non; à chacun de voir.
-    expect(text).toBe('À vous deux, la toilette et le sommeil y sont. Et chacun\u00a0?');
+    // Un propre et un reposé suffisent, le même ou non: l'avis dit à chacun ce qu'il lui reste à voir.
+    expect(text).toBe('Avant le train, que chacun ait dormi et fait sa toilette.');
     const { players } = sim.world;
     const both =
       players.some((p) => p.needs.sleep >= 80) && players.some((p) => p.needs.hygiene >= 55);
