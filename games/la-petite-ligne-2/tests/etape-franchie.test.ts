@@ -10,7 +10,6 @@ import type { GameEvent } from '../src/simulation/noyau/evenements';
 import type { Sim } from '../src/simulation/noyau/pas';
 import { heardKey, startTalk } from '../src/simulation/dialogues/conversation';
 import { UI_TUNING } from '../src/interface/reglages';
-import { TEXTS } from '../src/interface/textes';
 import { deliveryKey } from '../src/simulation/quetes/faits';
 import { giveItem } from '../src/simulation/sac/actions';
 import { stepText } from '../src/simulation/quetes/lecture';
@@ -41,6 +40,9 @@ function atStep(): Sim {
   return sim;
 }
 
+/** Les espaces insécables ne changent pas ce qui se lit. */
+const plain = (text: string): string => text.replaceAll('\u00a0', ' ');
+
 /** L'écran d'un joueur: ce que montre son avis, et chaque avis nouveau. */
 function screen(page: FakePage, sim: Sim, me: PlayerIndex) {
   const root = document.createElement('div') as unknown as FakeElement;
@@ -70,7 +72,7 @@ function screen(page: FakePage, sim: Sim, me: PlayerIndex) {
     notice(seconds = 0.1): string {
       for (let t = 0; t < seconds; t += 0.1) ui.frame(0.1);
       const node = root.querySelector('.notice');
-      return node === null || node.hidden ? '' : node.textContent;
+      return node === null || node.hidden ? '' : plain(node.textContent);
     },
   };
 }
@@ -278,7 +280,7 @@ describe('ligne « Étape franchie »', () => {
       if (!quest.passed.includes(at.id)) speak();
       const done = events.find((e) => e.type === 'quest_step_done' && e.step === at.id);
       if (done?.type !== 'quest_step_done') throw new Error('commande non livrée');
-      const text = stepLine(sim.world, content, 1, done)?.text ?? '';
+      const text = plain(stepLine(sim.world, content, 1, done)?.text ?? '');
       expect(text).toBe(
         `À relire au carnet (C), dans « ${placeOf(content).quests[QUEST]?.title ?? '?'} » : La commande du jardin est livrée à Firmin.`,
       );
@@ -292,12 +294,12 @@ describe('ligne « Étape franchie »', () => {
 
   it('remis ensemble, ou un geste à deux: le même avis chez les deux, rien à relire (BW02, BU05)', () => {
     const sim = afterStory(content, []);
-    const lines = (quest: string, step: string): (string | undefined)[] =>
+    const lines = (quest: string, step: string): string[] =>
       ([0, 1] as const).map((me) => {
         const event = { type: 'quest_step_done', quest, step, by: null } as const;
         const line = stepLine(sim.world, content, me, event);
         expect(line?.stories).toEqual([]);
-        return line?.text;
+        return plain(line?.text ?? '');
       });
     for (const p of [0, 1] as const)
       remember(contextOf(sim), `entendu.aubrune.mado-forge.j${String(p)}`, 1, p);
@@ -364,10 +366,51 @@ describe('ligne « Étape franchie »', () => {
       ['la-cuisine-d-emile', 'epargne', "La cuisinière d'Émile est remontée."],
     ] as const) {
       expect(stepText(sim.world, content, 1, quest, step), quest).toBe(text);
-      expect(stepLine(sim.world, content, 1, doneBy(0, quest, step))?.text, quest).toBe(
-        `Étape franchie : ${text}`,
-      );
+      expect(
+        plain(stepLine(sim.world, content, 1, doneBy(0, quest, step))?.text ?? ''),
+        quest,
+      ).toBe(`Étape franchie : ${text}`);
     }
+  });
+
+  it('« à toi de dire le tien » s’efface dès la réponse (CR04)', () => {
+    const page = installDom();
+    const sim = afterStory(content, []);
+    const guest = screen(page, sim, 1);
+    guest.notice();
+    const event = { type: 'decision_changed', decision: 'premier-passage', option: 'enfants' };
+    guest.emit([{ ...event, player: 0, state: 'waiting' }] as unknown as GameEvent[]);
+    expect(guest.notice(1)).toContain('à toi de dire le tien');
+    // Il répond dans sa conversation, une seconde après: l'avis ne lui redemande rien.
+    sim.world.players[1].talk = {
+      villager: 'honorine',
+      dialogue: 'honorine-quotidien',
+      node: 'n1',
+    };
+    guest.emit([{ ...event, player: 1, state: 'agreed' }] as unknown as GameEvent[]);
+    expect(guest.notice()).toBe('');
+    sim.world.players[1].talk = null;
+    expect(guest.notice(1)).toBe('« La fête des barrières fleuries » : c’est décidé, à deux');
+    // Un désaccord qui tient se lit, avec le nom de la décision (CP01).
+    guest.emit([
+      { ...event, decision: 'baronne', player: 0, state: 'split' },
+    ] as unknown as GameEvent[]);
+    expect(guest.notice(5)).toContain('« La Baronne » : deux avis différents');
+  });
+
+  it('un texte d’étape finie trop long perd le nom de la suite, jamais le fait (CQ08)', () => {
+    const sim = afterStory(content, []);
+    remember(contextOf(sim), 'entendu.aubrune.honorine-confidence.j0', 1, 0);
+    const read = (fact: string): string =>
+      plain(
+        stepLine(sim.world, withDoneText(content, QUEST, STEP, fact), 1, doneBy(0, QUEST, STEP))
+          ?.text ?? '',
+      );
+    const fact = 'La cuisine est refaite, et le pot-au-feu est chez Colette.';
+    expect(read('C’est fait.')).toBe(
+      "À relire au carnet (C), dans « La minute d'écart » : C’est fait.",
+    );
+    expect(read(fact)).toBe(`${fact} À relire au carnet (C).`);
   });
 
   it('don, pièce finie et décision: lus après le carnet; une simple avancée, non (CM03)', () => {
@@ -377,7 +420,7 @@ describe('ligne « Étape franchie »', () => {
     guest.notice();
     page.key('keydown', 'KeyC');
     const gift = { type: 'item_given', from: 0, to: 1, item: 'oeuf', count: 2 };
-    const choice = { type: 'decision_changed', decision: 'passage', player: 0, option: 'a' };
+    const choice = { type: 'decision_changed', decision: 'baronne', player: 0, option: 'a' };
     const room = { type: 'room_progress', housing: 'maison-du-garde', room: 'cuisine' };
     guest.emit([
       gift,
@@ -399,8 +442,8 @@ describe('ligne « Étape franchie »', () => {
     }
     expect(seen).toHaveLength(3);
     // Les deux dons en une ligne, avec leur compte (CP06); le désaccord dépassé n'est pas dit (CP01).
-    expect(seen[0]).toContain(`${content.items.oeuf?.name ?? '?'} x 4`);
-    expect(seen[2]).toBe(TEXTS.notices.decision.agreed);
+    expect(seen[0]).toContain(`${content.items.oeuf?.name ?? '?'} × 4`);
+    expect(seen[2]).toBe('« La Baronne » : c’est décidé, à deux');
   });
 
   it('chez l’invité, l’événement précède la progression: la ligne attend l’état et dit tout', async () => {

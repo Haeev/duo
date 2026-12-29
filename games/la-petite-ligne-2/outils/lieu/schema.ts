@@ -613,7 +613,7 @@ export const InterieurSchema = v.strictObject({
         /** Meuble de la pièce montré à ce passage (brique `passage`); absent: la porte ordinaire. */
         objet: v.exactOptional(Id),
         /** Largeur du passage (m), des deux côtés; absente: celle des réglages du jeu. */
-        largeur: v.exactOptional(v.pipe(Num, v.minValue(0.6), v.maxValue(4))),
+        largeur: v.exactOptional(v.pipe(Num, v.minValue(0.6), v.maxValue(5))),
         pourquoi: Pourquoi,
       }),
     ),

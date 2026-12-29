@@ -67,7 +67,7 @@
   "lamp-n": {"x": 121, "y": 384, "zone": "G"},
   "lamp-voyageurs": {"x": 121, "y": 390, "zone": "G"},
   "lamp-404": {"x": 121, "y": 404, "zone": "G"},
-  "lamp-terminus": {"x": 121, "y": 420, "zone": "G"},
+  "lamp-terminus": {"x": 121, "y": 421, "zone": "G"},
   "lamp-s": {"x": 121, "y": 447, "zone": "V", "impasse": "la rue de la Lampisterie continue vers la Cité des cheminots, hors du prototype: palissade de chantier Belair"},
   "voyageurs-e": {"x": 182, "y": 390, "zone": "G"},
   "buffet-s": {"x": 182, "y": 413, "zone": "G"},

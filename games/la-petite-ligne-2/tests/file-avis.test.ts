@@ -4,6 +4,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createStepLines, createStoryLot } from '../src/interface/carnet/recits-a-la-demande';
 import { createStoryReader } from '../src/interface/carnet/recits';
+import { stepsLine, type StepLine } from '../src/interface/etape-franchie';
 import { createHud } from '../src/interface/hud';
 import { azertyLabel } from '../src/interface/index';
 import { UI_TUNING } from '../src/interface/reglages';
@@ -50,7 +51,7 @@ function hudOf() {
         if (stepped !== null) hud.queueNotice('plume', stepped.text, stepped.extraMs);
         hud.frame({ now, world: sim.world, local: 1, prompt: null, menu, yaw: 0 });
         const node = root.querySelector('.notice');
-        const text = node === null || node.hidden ? '' : node.textContent;
+        const text = node === null || node.hidden ? '' : node.textContent.replaceAll('\u00a0', ' ');
         const last = seen.at(-1);
         if (last?.text === text) last.ms += FRAME;
         else seen.push({ text, ms: FRAME });
@@ -250,7 +251,9 @@ describe('file des avis', () => {
     for (const step of allSteps.slice(0, 10)) many.lines.onEvent(step);
     many.run(3000, true);
     const seen = many.run(60_000);
-    expect(seen.map((s) => s.text)).toEqual([expect.stringMatching(/^10 étapes franchies : /)]);
+    expect(seen.map((s) => s.text)).toEqual([
+      expect.stringMatching(/^10 étapes franchies dans « /),
+    ]);
 
     // Il nomme les suites, et ne promet rien que le carnet n'ait pas (CM04).
     const first = placeOf(content).quests[allSteps[0]?.quest ?? '']?.title ?? '?';
@@ -262,7 +265,7 @@ describe('file des avis', () => {
     for (const step of allSteps.slice(0, 2)) old.lines.onEvent(step);
     old.run(UI_TUNING.stepLine.staleMs + 1000, true);
     expect(old.run(60_000).map((s) => s.text)).toEqual([
-      expect.stringMatching(/^2 étapes franchies : /),
+      'Étapes franchies : Basile a le bois du plancher. Paulin a ses pierres pour le gué.',
     ]);
   });
 
@@ -276,7 +279,7 @@ describe('file des avis', () => {
     for (const step of rest) h.lines.onEvent(step);
     expect(h.run(60_000).map((s) => s.text)).toEqual([
       expect.stringMatching(/^Étape franchie/),
-      expect.stringMatching(/^5 étapes franchies : /),
+      expect.stringMatching(/^5 étapes franchies dans « /),
     ]);
   });
 
@@ -317,16 +320,97 @@ describe('file des avis', () => {
     };
     expect(h.run(1000)[0]?.text).toContain('À relire au carnet');
     expect(opened()).toBe(`talk:${one.dialogue}`);
-    // Les deux relus, carnet ouvert: ni la ligne en cours ni la suivante n'y renvoient plus.
+    // Les deux relus, carnet ouvert: la ligne en cours a servi, la suivante n'y renvoie plus.
     for (const { dialogue } of talks)
       remember(contextOf(h.sim), storyReadKey(AUBRUNE, dialogue, 1), true, 1);
     h.run(1000, true);
     const after = h.run(30_000);
-    expect(after).toHaveLength(2);
-    for (const s of after) {
-      expect(s.text).toMatch(/^Étape franchie/);
-      expect(s.text).not.toContain('À relire');
+    expect(after).toHaveLength(1);
+    expect(after[0]?.text).toBe("Étape franchie : Firmin a gardé la lettre d'embauche.");
+    expect(after[0]?.text).not.toContain('À relire');
+  });
+
+  it('un récit n’est annoncé au carnet que lorsque sa ligne paraît (CL01)', async () => {
+    const h = hudOf();
+    await h.ready();
+    const quest = 'la-minute-d-ecart';
+    const [one, two] = allTalks(quest);
+    if (one === undefined || two === undefined) throw new Error('récits');
+    const reader = createStoryReader(
+      { invalidate: () => undefined, goto: () => undefined, keyLabel: azertyLabel },
+      content,
+      () => undefined,
+    );
+    const opened = (): string => {
+      reader.open(h.sim.world, 1, quest);
+      return reader.render(h.sim.world, 1, '').right?.[0]?.dataset.page ?? '';
+    };
+    const pass = ({ step, dialogue }: { step: string; dialogue: string }): void => {
+      remember(contextOf(h.sim), `entendu.${AUBRUNE}.${dialogue}.j0`, 1, 0);
+      h.lines.onEvent({ type: 'quest_step_done', quest, step, by: 0 });
+    };
+    // La seconde d'abord dans l'histoire: l'ordre du carnet ne peut pas donner raison par hasard.
+    pass(two);
+    expect(h.run(1000)).toHaveLength(1);
+    // Même suite, pendant que la première ligne se lit: D ouvre toujours celle qui est à l'écran.
+    pass(one);
+    h.run(1000);
+    expect(opened()).toBe(`talk:${two.dialogue}`);
+    // Sa ligne paraît à son tour: D la suit.
+    while (h.run(FRAME).length > 0);
+    h.run(1000);
+    expect(opened()).toBe(`talk:${one.dialogue}`);
+  });
+
+  it('un avis lu ne revient pas; coupé trop tôt, il revient une fois (CQ02, CR05)', () => {
+    const talk = { villager: 'firmin', dialogue: 'firmin-quotidien', node: 'n1' };
+    const cuts: [string, (h: ReturnType<typeof hudOf>) => void][] = [
+      ['carnet', (h) => void h.run(2000, true)],
+      [
+        'conversation',
+        (h) => {
+          h.sim.world.players[1].talk = talk;
+          h.run(2000);
+          h.sim.world.players[1].talk = null;
+        },
+      ],
+    ];
+    for (const [name, cut] of cuts) {
+      const h = hudOf();
+      h.hud.queueNotice('info', 'Lu');
+      h.run(3800);
+      cut(h);
+      expect(h.run(10_000), name).toEqual([]);
+      h.hud.queueNotice('info', 'Coupé');
+      h.run(500);
+      cut(h);
+      expect(
+        h.run(500).map((s) => s.text),
+        name,
+      ).toEqual(['Coupé']);
+      cut(h);
+      expect(h.run(10_000), name).toEqual([]);
     }
+  });
+
+  it('la ligne qui a ouvert le carnet ne revient pas (CQ02)', async () => {
+    const h = hudOf();
+    await h.ready();
+    const quest = 'la-minute-d-ecart';
+    const [talk] = allTalks(quest);
+    if (talk === undefined) throw new Error('récit');
+    remember(contextOf(h.sim), `entendu.${AUBRUNE}.${talk.dialogue}.j0`, 1, 0);
+    h.lines.onEvent({ type: 'quest_step_done', quest, step: talk.step, by: 0 });
+    expect(h.run(1000)[0]?.text).toContain('À relire');
+    const reader = createStoryReader(
+      { invalidate: () => undefined, goto: () => undefined, keyLabel: azertyLabel },
+      content,
+      () => undefined,
+    );
+    // C, refermé sans relire: l'annonce a servi, la marque de la suite prend le relais.
+    expect(reader.takeAnnounced(h.sim.world, 1)).toBe(quest);
+    h.run(1000, true);
+    expect(h.run(20_000)).toEqual([]);
   });
 
   it('deux étapes d’une même suite: deux lignes, chacune son fait', async () => {
@@ -359,7 +443,7 @@ describe('file des avis', () => {
       h.lines.onEvent({ type: 'quest_step_done', quest, step, by: 0 });
     }
     expect(h.run(30_000).map((s) => s.text)).toEqual([
-      `4 étapes franchies. À relire au carnet (C) : ${title}.`,
+      `4 étapes franchies. À relire au carnet (C) : « ${title} ».`,
     ]);
     const reader = createStoryReader(
       { invalidate: () => undefined, goto: () => undefined, keyLabel: azertyLabel },
@@ -383,7 +467,7 @@ describe('file des avis', () => {
       if (step !== undefined) h.lines.onEvent(step);
     }
     const [plain] = h.run(30_000);
-    expect(plain?.text).toMatch(/^5 étapes franchies : .* et d’autres\.$/);
+    expect(plain?.text).toMatch(/^5 étapes franchies dans « .* » et d’autres\.$/);
     expect(plain?.text.length).toBeLessThanOrEqual(UI_TUNING.stepLine.maxChars);
     expect(quests.filter((q) => plain?.text.includes(titleOf(q))).length).toBeLessThanOrEqual(3);
 
@@ -398,7 +482,7 @@ describe('file des avis', () => {
     }
     h.lines.onEvent({ type: 'quest_step_done', quest: told, step: talk.step, by: 0 });
     expect(h.run(30_000).map((s) => s.text)).toEqual([
-      `5 étapes franchies. À relire au carnet (C) : ${titleOf(told)}.`,
+      `5 étapes franchies. À relire au carnet (C) : « ${titleOf(told)} ».`,
     ]);
   });
 
@@ -416,20 +500,37 @@ describe('file des avis', () => {
       h.run(200, true);
     }
     expect(h.run(20_000).map((s) => s.text)).toEqual([
-      'Alix te donne Œuf x 4, Radis x 4, Bûche et 2 autres',
+      'Alix te donne Bûche, Pomme × 3, Pierre, et 2 autres objets',
     ]);
     h.hud.gift('Alix', 'Pain', 1);
-    expect(h.run(20_000).map((s) => s.text)).toEqual(['Alix te donne Pain']);
-    // Un don pendant la lecture complète la ligne à l'écran.
-    h.hud.gift('Alix', 'Pain', 1);
     h.run(1000);
+    // Pendant qu'elle se lit: ce qui arrive a sa ligne, nommé, sans recompter ce qui est déjà lu.
     h.hud.gift('Alix', 'Pain', 2);
-    expect(
-      h
-        .run(20_000)
-        .map((s) => s.text)
-        .at(-1),
-    ).toBe('Alix te donne Pain x 3');
+    h.hud.gift('Alix', 'Truite', 1);
+    expect(h.run(20_000).map((s) => s.text)).toEqual([
+      'Alix te donne Pain',
+      'Alix te donne Pain × 2, Truite',
+    ]);
+  });
+
+  it('deux étapes qui ont chacune un texte court: on lit les textes (CQ07)', () => {
+    const step = (fact: string | null, quest: string): StepLine => ({
+      text: '',
+      extraMs: 0,
+      quest,
+      fact,
+      stories: [],
+    });
+    const read = (...lines: StepLine[]): string =>
+      stepsLine(lines, 'C')?.text.replaceAll('\u00a0', ' ') ?? '';
+    expect(read(step('La douche est payée.', 'A'), step('Le four brûle bleu.', 'B'))).toBe(
+      'Étapes franchies : La douche est payée. Le four brûle bleu.',
+    );
+    expect(read(step('La douche est payée.', 'A'), step(null, 'B'))).toBe(
+      '2 étapes franchies dans « A », « B ».',
+    );
+    const long = 'Une chose bien longue à dire est faite. '.repeat(2);
+    expect(read(step(long, 'A'), step(long, 'A'))).toBe('2 étapes franchies dans « A ».');
   });
 
   it('un désaccord dépassé ne se lit pas: la décision prend sa place (CP01)', () => {

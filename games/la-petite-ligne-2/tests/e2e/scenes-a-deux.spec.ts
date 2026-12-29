@@ -313,7 +313,8 @@ for (const name of ['wagon', 'semaphore', 'maison'])
   test(`cadre du regard: ${name}`, async ({ browser }) => {
     const duo = await startDuo(browser, `cadre-${name}`, { save: `cadre-${name}` });
     await duo.until(duo.host, 'scène ouverte', (w) => (w.common.story?.scene ?? null) !== null);
-    await duo.host.page.waitForTimeout(2500);
+    // L'image reste noire jusqu'à la fin des compilations.
+    await duo.host.page.waitForTimeout(9000);
     await Promise.all([duo.host.shot('regard-hote'), duo.guest.shot('regard-invite')]);
     expect(duo.errors).toEqual([]);
     await duo.close();

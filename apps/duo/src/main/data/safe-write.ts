@@ -182,5 +182,5 @@ export async function readJsonSafe<T>(
 
 /** Supprime un fichier s'il existe (tests et ménage). */
 export async function removeFile(file: string): Promise<void> {
-  await rm(file, { force: true });
+  await withRetries(() => rm(file, { force: true }));
 }

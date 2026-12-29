@@ -13,6 +13,7 @@ import {
   removeFile,
   withRetries,
   writeFileSafe,
+  writeFailureOf,
   writeJsonSafe,
 } from './safe-write';
 import {
@@ -117,13 +118,22 @@ export type SaveStatus =
       readonly newer: SaveBackup | null;
     };
 
+/**
+ * Fiche d'une révision. `lost`: plus récente que la tête au moment d'être rangée, qui n'avait pas pu
+ * la citer. Elle se propose encore tant que la partie n'a pas avancé sans elle.
+ */
+const CardSchema = v.object({ ...BackupSchema.entries, lost: v.optional(v.boolean()) });
+type Card = v.InferOutput<typeof CardSchema>;
+
 /** Copie de secours présente sur ce disque, proposée à la reprise. */
-export type AvailableBackup = SaveBackup & {
+export type AvailableBackup = Card & {
   readonly size: number;
   /** `cited`: par la tête; `archived`: dans `anciennes/`; `found`: saine, mais citée nulle part. */
   readonly place: 'cited' | 'archived' | 'found';
   /** Tenue par un autre programme: elle existe, et se reprendra plus tard. */
   readonly held: boolean;
+  /** Hors de la tête, et plus avancée que la partie en cours. */
+  readonly ahead: boolean;
 };
 
 interface OpenHead {
@@ -251,13 +261,8 @@ export class LocalSaves {
     const kept = await this.archiveCopies(gameId, wanted, new Set([...cited, ...still]));
     // Précédentes ordinaires qui sortent de leur place: les seules que Duo efface.
     const outdated = this.outdated(open, cited);
-    const complete = await this.archiveUncited(
-      gameId,
-      head,
-      open,
-      new Set([...outdated, ...wanted]),
-    );
-    const archived = kept.length === 0 && complete;
+    const moved = await this.archiveUncited(gameId, head, open, new Set([...outdated, ...wanted]));
+    const archived = kept.length === 0 && moved !== null;
     await writeJsonSafe(path.join(this.slotDir(gameId), 'head.json'), {
       ...headToFile(head),
       ...(archived ? {} : { keepUncited: true }),
@@ -265,7 +270,7 @@ export class LocalSaves {
     });
     const copied = wanted.filter((sha256) => !kept.includes(sha256) && !cited.has(sha256));
     await this.sweep(gameId, outdated, copied, cited);
-    if (open.keepUncited || wanted.length > 0) await this.measureArchive(gameId);
+    if (open.keepUncited || wanted.length > 0 || moved !== 0) await this.measureArchive(gameId);
   }
 
   private outdated(open: OpenHead, cited: ReadonlySet<string>): ReadonlySet<string> {
@@ -329,7 +334,7 @@ export class LocalSaves {
   /**
    * Range dans `anciennes/` les révisions que la nouvelle tête ne cite pas, sauf celles qui
    * s'effacent (`outdated`) et les restes d'un transfert. Une soirée dont la tête n'a pas pu
-   * s'écrire est là: rien ne la distingue mieux que sa fiche. Vrai seulement si toutes y sont.
+   * s'écrire est là: rien ne la distingue mieux que sa fiche. Rend leur nombre, `null` si l'une n'a pas pu l'être.
    */
   private async archiveUncited(
     gameId: string,
@@ -337,7 +342,7 @@ export class LocalSaves {
     open: OpenHead,
     /** Celles qui s'effacent, et celles qui viennent d'être rangées. */
     settled: ReadonlySet<string>,
-  ): Promise<boolean> {
+  ): Promise<number | null> {
     try {
       const dir = this.slotDir(gameId);
       const received = new Set(await readdir(path.join(dir, RECEIVED_DIR)).catch(() => []));
@@ -346,10 +351,22 @@ export class LocalSaves {
         .filter((name) => open.keepUncited || !received.has(name))
         .map((name) => name.replace(/\.json$/, ''))
         .filter((sha256) => !settled.has(sha256));
-      return (await this.archiveCopies(gameId, shas, new Set())).length === 0;
+      if (open.head !== null) await this.markLost(gameId, shas, open.head);
+      const missing = await this.archiveCopies(gameId, shas, new Set());
+      return missing.length === 0 ? shas.length : null;
     } catch (error) {
       this.onProblem('uncited-not-moved', gameId, error);
-      return false;
+      return null;
+    }
+  }
+
+  /** Avant de les ranger: la note du salon ne dépend plus de l'endroit où elles sont. */
+  private async markLost(gameId: string, shas: readonly string[], head: SaveHead): Promise<void> {
+    for (const sha256 of shas) {
+      const file = path.join(this.slotDir(gameId), CARDS_DIR, `${sha256}.json`);
+      const card = parseCard(await withRetries(() => readFile(file, 'utf8')).catch(() => ''));
+      if (card === null || card.lost === true || card.revision <= head.revision) continue;
+      await writeFileSafe(file, JSON.stringify({ ...card, lost: true }), { backup: false });
     }
   }
 
@@ -392,9 +409,18 @@ export class LocalSaves {
     try {
       for (const name of await readdir(dir))
         if (name.endsWith('.json.tmp')) await drop(path.join(dir, name));
+      const archived: string[] = await readdir(path.join(dir, UNCITED_DIR)).catch(
+        (error: unknown) => {
+          // Illisible un instant n'est pas vide: sans leur fiche, ces parties ne se proposent plus.
+          if (errorCode(error) === 'ENOENT') return [];
+          throw error;
+        },
+      );
       for (const sha256 of outdated) {
         // La fiche d'abord: si la révision résiste, elle ne passera pas pour une partie retrouvée.
-        await drop(path.join(dir, CARDS_DIR, `${sha256}.json`));
+        // Sauf si un exemplaire reste rangé (partie ancienne reprise un soir): elle le propose.
+        if (!archived.includes(`${sha256}.json`))
+          await drop(path.join(dir, CARDS_DIR, `${sha256}.json`));
         await drop(path.join(dir, `${sha256}.json`));
       }
       for (const sha256 of copied) await drop(path.join(dir, `${sha256}.json`));
@@ -404,11 +430,6 @@ export class LocalSaves {
         // Pas encore citée: un transfert en cours, ou resté sans suite. L'autre machine l'a.
         if (!present.has(name) || cited.has(name.replace(/\.json$/, '')))
           await drop(path.join(received, name));
-      const archived = await readdir(path.join(dir, UNCITED_DIR)).catch((error: unknown) => {
-        // Illisible un instant n'est pas vide: sans leur fiche, ces parties ne se proposent plus.
-        if (errorCode(error) === 'ENOENT') return [];
-        throw error;
-      });
       const kept = new Set([...present, ...archived]);
       for (const name of await readdir(path.join(dir, CARDS_DIR)).catch(() => [] as string[]))
         if (!kept.has(name)) await drop(path.join(dir, CARDS_DIR, name));
@@ -522,7 +543,6 @@ export class LocalSaves {
         // Rien de neuf à écrire, sauf si le fichier s'est abîmé entre-temps.
         if ((await this.loadRevision(gameId, sha256)) !== null) return current;
       }
-      await writeFileSafe(this.revisionFile(gameId, sha256), save.data, { backup: false });
       const content: HeadContent = {
         sha256,
         label: save.label.slice(0, 40),
@@ -541,6 +561,18 @@ export class LocalSaves {
         ...(options.unsure === undefined ? {} : { unsure: options.unsure }),
         unread: current !== null && options.unread?.() === current.sha256,
       });
+      // La fiche d'abord: disque plein ou Duo tué entre les deux, une révision sans fiche ne se
+      // proposerait plus jamais. Une fiche seule, elle, ne montre rien et part au ménage.
+      const card = path.join(this.slotDir(gameId), CARDS_DIR, `${sha256}.json`);
+      if (!(await exists(card)))
+        await writeFileSafe(card, JSON.stringify(backupOf(head, 'previous', head.revision)), {
+          backup: false,
+        }).catch((error: unknown) => {
+          // Seul le dossier des fiches est tenu: la partie, elle, peut s'enregistrer.
+          if (writeFailureOf(error) === 'disk-full') throw error;
+          this.onProblem('card-not-written', gameId, error);
+        });
+      await writeFileSafe(this.revisionFile(gameId, sha256), save.data, { backup: false });
       await this.writeHead(gameId, head, open);
       options.onWritten?.();
       return head;
@@ -551,8 +583,10 @@ export class LocalSaves {
   private async newerThan(gameId: string, head: SaveHead): Promise<SaveBackup | null> {
     const { shown } = await this.unlisted(gameId, head);
     return (
-      shown.find(({ card, place }) => place === 'found' && card.revision > head.revision)?.card ??
-      null
+      shown.find(
+        ({ card, place }) =>
+          (place === 'found' || card.lost === true) && card.revision > head.revision,
+      )?.card ?? null
     );
   }
 
@@ -579,9 +613,15 @@ export class LocalSaves {
     const known = open.head === null ? [] : [backupOf(open.head, 'previous', open.head.revision)];
     const cards = [
       ...leaving,
+      // Rangées pour ne jamais s'effacer: des parties, pas des sauvegardes ordinaires. Duo 0.4
+      // empilait sous ce nom jusqu'à une partie recouverte par erreur (C17). Avant les places de la tête, qui les diraient « précédentes ».
+      ...[...known, ...(open.head?.backups ?? [])]
+        .filter((copy) => archived.has(copy.sha256))
+        .map((copy) =>
+          copy.reason === 'previous' ? { ...copy, reason: 'replaced' as const } : copy,
+        ),
       backupOf(head, 'previous', head.revision),
       ...head.backups,
-      ...[...known, ...(open.head?.backups ?? [])].filter((copy) => archived.has(copy.sha256)),
     ];
     try {
       const have = new Set(await readdir(dir).catch(() => [] as string[]));
@@ -601,10 +641,10 @@ export class LocalSaves {
   private async unlisted(
     gameId: string,
     head: SaveHead | null,
-  ): Promise<{ shown: { card: SaveBackup; place: 'archived' | 'found' }[]; more: boolean }> {
+  ): Promise<{ shown: { card: Card; place: 'archived' | 'found' }[]; more: boolean }> {
     const dir = this.slotDir(gameId);
     const cited = new Set([head?.sha256, ...(head?.backups ?? []).map((copy) => copy.sha256)]);
-    const found: { card: SaveBackup; place: 'archived' | 'found' }[] = [];
+    const found: { card: Card; place: 'archived' | 'found' }[] = [];
     for (const name of await readdir(path.join(dir, CARDS_DIR)).catch(() => [] as string[])) {
       const sha256 = REVISION_FILE.exec(name)?.[1];
       if (sha256 === undefined || cited.has(sha256)) continue;
@@ -634,7 +674,7 @@ export class LocalSaves {
     ]);
     return {
       shown: sorted.filter((item) => wanted.has(item)),
-      more: games.length > UNLISTED_MAX,
+      more: games.length > UNLISTED_MAX || saves.length > UNLISTED_SAVES_MAX,
     };
   }
 
@@ -652,7 +692,7 @@ export class LocalSaves {
   private async candidates(
     gameId: string,
     head: SaveHead | null,
-  ): Promise<{ card: SaveBackup; place: AvailableBackup['place'] }[]> {
+  ): Promise<{ card: Card; place: AvailableBackup['place'] }[]> {
     return [
       ...(head?.backups ?? []).map((card) => ({ card, place: 'cited' as const })),
       ...(await this.unlisted(gameId, head)).shown,
@@ -668,12 +708,14 @@ export class LocalSaves {
       const { head } = await this.openHead(gameId);
       const found: AvailableBackup[] = [];
       for (const { card, place } of await this.candidates(gameId, head)) {
+        const ahead = place !== 'cited' && head !== null && isAhead(card, head);
         try {
           const data = await this.loadAt(gameId, card.sha256, place);
-          if (data !== null) found.push({ ...card, size: data.byteLength, place, held: false });
+          if (data !== null)
+            found.push({ ...card, size: data.byteLength, place, held: false, ahead });
         } catch (error) {
           this.onProblem('backup-held', gameId, error);
-          found.push({ ...card, size: card.size ?? 0, place, held: true });
+          found.push({ ...card, size: card.size ?? 0, place, held: true, ahead });
         }
       }
       return found;
@@ -830,9 +872,16 @@ function summaryOf(copy: SaveHead | SaveBackup, head: SaveHead): SaveSummary {
   };
 }
 
-function parseCard(text: string): SaveBackup | null {
+/** Le numéro compte les écritures de cette machine; l'avancement, quand le jeu en donne un, tranche. */
+function isAhead(card: SaveBackup, head: SaveHead): boolean {
+  return card.progress !== null && head.progress !== null && card.progress !== head.progress
+    ? card.progress > head.progress
+    : card.revision > head.revision;
+}
+
+function parseCard(text: string): Card | null {
   try {
-    const read = v.safeParse(BackupSchema, JSON.parse(text));
+    const read = v.safeParse(CardSchema, JSON.parse(text));
     return read.success ? read.output : null;
   } catch {
     return null;

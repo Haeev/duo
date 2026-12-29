@@ -2447,7 +2447,7 @@ PROTO_NOEUDS = {
     'bd-terminus': ((198, 420), 'G', None),
     'bd-s': ((198, 447), 'G', 'le boulevard continue vers le pont des Tramways, hors du prototype: palissade de chantier Belair'),
     'lamp-n': ((121, 384), 'G', None), 'lamp-voyageurs': ((121, 390), 'G', None), 'lamp-404': ((121, 404), 'G', None),
-    'lamp-terminus': ((121, 420), 'G', None),
+    'lamp-terminus': ((121, 421), 'G', None),      # au bord sud du refuge: son candélabre est au milieu (121; 420)
     'lamp-s': ((121, 447), 'G', 'la rue de la Lampisterie continue vers la Cité des cheminots, hors du prototype: palissade de chantier Belair'),
     'voyageurs-e': ((182, 390), 'G', None), 'buffet-s': ((182, 413), 'G', None), 'terminus-buffet': ((182, 420), 'G', None),
     'terminus-o': ((7.5, 420), 'G', "la rue du Terminus continue vers l'ouest hors du prototype: palissade de chantier Belair"),
@@ -2727,6 +2727,7 @@ CHAUSSEES = [
     # Le bateau devant chaque porte cochère du dépôt: la bordure s'abaisse, la voie entre de plain-pied; l'îlot s'arrête là où
     # la caisse, qui coupe la courbe sur ses bogies, ne le survole plus (règle des voies).
     ('entrées des halles du dépôt des trams', [(208, 382, 4, 7), (208, 392, 4, 7), (208, 403, 4, 7)]),
+    ('porte cochère de la cour de la loge', [(84, 371, 3, 5)]),      # la bordure s'abaisse devant le passage (y 371,5 à 375,5)
 ]
 REFUGES = [('refuge de la rue du Terminus', [(93, 419, 6, 2)]),
            ('refuge du carrefour de la Lampisterie', [(120, 419, 2, 2)]),
@@ -2790,6 +2791,7 @@ def mobilier_genere(bats, noeuds, arbres, poses):
     pts_noeuds = [(n['x'], n['y'] + LIEU_DY) for n in noeuds.values()]
     occupes = [(a['x'], a['y'] + LIEU_DY) for a in arbres] + [(m_['x'], m_['y'] + LIEU_DY) for m_ in poses]
     lampes = [(m_['x'], m_['y']) for m_ in poses if m_['type'] in ('reverbere', 'candelabre')]     # deux lampadaires côte à côte (S35)
+    lampes += [(p[2], p[3]) for p in POSES_DENSITE if p[1] == 'candelabre']      # le réverbère glisse ou s'efface, le candélabre reste
     place = PLACES[0]['rect']
     x0, y0, w0, h0 = LIEU_CADRE
 
@@ -2883,7 +2885,7 @@ RUES_DENSITE = {
     'compagnie': (-1, ['banc', 'colonne-d-affiches', 'ardoise-de-boutique', 'banc', 'fontaine-de-ville', 'caisse-de-legumes'], 10,
                   "la rue des employés du siège, longue de 84 m: elle n'avait que ses réverbères"),
     'compagnie-s': (1, ['banc', 'caisse-de-legumes', 'colonne-d-affiches', 'ardoise-de-boutique'], 6,
-                    "le long de la place et au sud: le trottoir est, devant l'îlot de la Lampisterie"),
+                    "le long de la place et au sud: le trottoir est, puis devant l'îlot de la Lampisterie"),
     'horloge': (-1, ['ardoise-de-boutique', 'banc', 'colonne-d-affiches', 'caisse-de-legumes'], 6,
                 "devant l'hôtel des Voyageurs, le chemin de l'arrêt"),
     'voyageurs': (-1, ['banc', 'caisse-de-legumes', 'colonne-d-affiches', 'ardoise-de-boutique', 'fontaine-de-ville'], 12,
@@ -2895,6 +2897,13 @@ RUES_DENSITE = {
     'lampisterie': (1, ['banc', 'ardoise-de-boutique', 'colonne-d-affiches', 'caisse-de-legumes'], 26,
                     "la rue commerçante, trottoir est (vu), dans la file des tables du café; le trottoir ouest, caché, garde ses étals"),
 }
+# Là où aucun corps de bâtiment ne tient derrière le trottoir: ce qu'il y a à la place, et la rotation d'un banc. Les cagettes
+# et l'ardoise d'une boutique n'y vont pas (_DENS_BOUTIQUE); l'emplacement reste compté dans le cycle.
+_DENS_SANS_MUR = {
+    'compagnie': ("posé%s au nord du trottoir, dos au quai 9 bis", 0),
+    'compagnie-s': ("au bord de la place, tourné%s vers elle", 1),
+}
+_DENS_BOUTIQUE = ('caisse-de-legumes', 'ardoise-de-boutique')
 # Taille au sol (le long de la rue, en travers) des meubles du cycle, pour la place libre.
 _DENS_TAILLE = {'banc': (2, 1), 'fontaine-de-ville': (2, 2)}
 
@@ -2917,8 +2926,8 @@ POSES_DENSITE = [
      "cagettes de la marchande des quatre-saisons au débouché de la rue de la Compagnie sur la place: on achète ses "
      "légumes en rentrant du train"),
     ('marchande-2', 'caisse-de-legumes', 101.5, 373.5, 0, "seconde cagette de la marchande des quatre-saisons"),
-    ('ardoise-marchande', 'ardoise-de-boutique', 102.5, 373.5, 0,
-     "l'ardoise de la marchande des quatre-saisons: les prix du jour à la craie"),
+    ('ardoise-marchande', 'ardoise-de-boutique', 95.5, 373.5, 0,
+     "l'ardoise de la marchande des quatre-saisons, au bord du trottoir, à cinq pas de ses cagettes: on lit les prix du jour de la rue"),
     ('fontaine-place-o', 'fontaine-de-ville', 102, 346.5, 0,
      "borne-fontaine de fonte au coin nord-ouest de la place, entre la boîte jaune et la station de fiacres: cochers et "
      "voyageurs y boivent (la soif se soulage)"),
@@ -3132,10 +3141,12 @@ POSES_DENSITE += [
     ('voiture-voyageurs-1', 'fiacre', 142, 388, 1, _VOITURE % ('nord de la rue des Voyageurs', "elle dépose des clients à la brasserie", '4 m')),
     ('voiture-voyageurs-2', 'fiacre', 159, 388, 1, _VOITURE % ('nord de la rue des Voyageurs', "elle livre la cuisine de la brasserie", '4 m')),
     ('voiture-terminus-1', 'fiacre', 65, 417.2, 1, _VOITURE % ('nord de la rue du Terminus', "elle livre la farine de la boulangerie", '6 m')),
+    ('voiture-terminus-4', 'fiacre', 172, 417.2, 1, _VOITURE % ('nord de la rue du Terminus', "elle va prendre la file de la station, au coin", '6 m')),
+    ('terminus-journaux', 'presentoir-a-journaux', 173, 413.5, 0, "la table aux vieux journaux du bouquiniste, contre la façade vue: entre la Cité et le tram, de quoi s'arrêter et lire", 'boutiques-ouvertes'),
     ('voiture-terminus-2', 'fiacre', 214, 417.2, 1, _VOITURE % ('nord de la rue du Terminus', "elle descend au halage", '6 m')),
     # Le quai 9, côté voie (la caméra ne voit que ses 6 premiers mètres).
     ('banc-quai-9-voie-3', 'banc-de-quai', 137.5, 304.5, 2, "banc de quai côté voie, tourné vers elle, à l'est du porche: on y attend la rame de banlieue (E38)"),
-    ('buvette-quai-9', 'etal-de-tourte', 143.5, 304.5, 0, "buvette roulante du quai 9, entre deux bancs, là où l'on attend la rame: café et tourte aux pointes (E16)"),
+    ('buvette-quai-9', 'etal-de-tourtes-du-soir', 143.5, 304.5, 0, "buvette roulante du quai 9, entre deux bancs, là où l'on attend la rame: café et tourte aux pointes (E16)"),
     ('cagette-buvette', 'caisse-de-legumes', 144.5, 304.5, 0, "la réserve de la buvette roulante du quai"),
     ('ardoise-buvette', 'ardoise-de-boutique', 145.5, 304.5, 0, "l'ardoise de la buvette du quai: le café et la part de tourte"),
     ('banc-quai-9-voie-4', 'banc-de-quai', 183, 304.5, 2, "banc de quai côté voie, entre les horaires et le bout est du quai: on y attend la rame de banlieue (E38)"),
@@ -3213,13 +3224,16 @@ POSES_DENSITE += [
     ('buffet-ardoise', 'ardoise-de-boutique', 187.5, 404.5, 3, "ardoise du Buffet, au bord de sa terrasse sous les tilleuls: le plat du jour, tourné vers la contre-allée"),
     ('aiguilleurs-poteau', 'poteau-indicateur', 51.5, 425.5, 3, "poteau au coin de la rue du Terminus, au bord du trottoir est: la gare au nord, la Cité et la rue de la Lampisterie à l'est; le seul repère de ce bout de rue"),
     ('aiguilleurs-avis', 'panneau-d-affichage', 51.5, 436.5, 3, "avis de Belair au bord du trottoir, dix pas avant la palissade: la rue est barrée, on le sait avant d'y être"),
-    ('loge-poteau', 'poteau-indicateur', 86.5, 371.5, 1, "poteau au bord du passage de la loge: il nomme la cour et ses escaliers, que la façade ne laisse pas deviner"),
+    ('loge-poteau', 'poteau-indicateur', 86.5, 369.5, 1, "poteau au nord du passage de la loge: il nomme la cour et ses escaliers, que la façade ne laisse pas deviner"),
     # Livraisons, petit métier et étal du soir (demande du client: toujours quelque chose à voir ou à faire).
     ('lamp-charrette', 'charrette-de-livraison', 124.4, 409.5, 1, "charrette du livreur au carrefour, au bord du trottoir est, celui que la caméra montre: il monte la commande du tabac; il reste 6,8 m de chaussée libre", 'livraisons'),
     ('buffet-charrette', 'charrette-de-livraison', 184.4, 410, 1, "charrette arrêtée derrière la voiture du Buffet, le long des tilleuls: les tonneaux du soir; la contre-allée garde 4,8 m", 'livraisons'),
     ('aiguilleurs-charrette', 'charrette-de-livraison', 50.4, 378.5, 1, "charrette du charbonnier et du tonnelier, entre deux voitures à l'arrêt: une rue de logements se fait livrer à la main", 'livraisons'),
     ('buffet-cireur', 'poste-de-cireur', 187.5, 398.8, 3, "poste du cireur sous les tilleuls, entre le passage du dépôt et le Buffet, tourné vers la contre-allée: on s'y assoit avant de prendre son train", 'cireur-installe'),
-    ('compagnie-etal-soir', 'etal-de-marche', 85, 321, 0, "étal des invendus des Halles, adossé à la grille du quai 9 bis, sur le chemin des employés qui sortent du siège: de 14 h à 19 h, pour la sortie des bureaux; les Halles ne donnent leurs invendus qu'après midi", 'etal-du-soir'),
+    ('compagnie-horaires', 'panneau-d-affichage', 64.5, 320.5, 0, "horaires de l'autorail d'Aubrune au nord du trottoir, dos au quai 9 bis: l'employé qui rentre au pays les lit sans entrer dans la gare"),
+    ('compagnie-s-chariot', 'chariot-a-bagages', 97, 341.5, 0, "chariot du porteur, au bord de la place, à hauteur de la voiture qui charge pour un voyageur de l'aile des bagages"),
+    ('boulangerie-terminus', 'etal-de-tourtes-du-soir', 70.5, 413.5, 0, "l'étal de la boulangerie du Terminus contre sa vitrine, tourné vers la rue (sud): il se regarde; le pain se vendra quand la boulangerie aura quelqu'un", 'etals-ouverts'),
+    ('compagnie-etal-soir', 'etal-de-marche', 85, 321, 0, "étal des invendus des Halles, au nord du trottoir, dos au quai 9 bis, sur le chemin des employés qui sortent du siège: de 14 h à 19 h, pour la sortie des bureaux; les Halles ne donnent leurs invendus qu'après midi", 'etal-du-soir'),
     ('compagnie-ardoise-soir', 'ardoise-de-boutique', 87.5, 322.5, 0, "ardoise de l'étal du soir, au bord du trottoir: les invendus du jour et leur prix", 'etal-du-soir'),
     ('kiosque-ardoise', 'ardoise-de-boutique', 132.5, 364.5, 3, "ardoise du kiosque, au bord du terre-plein: la une du soir, pour qui traverse la place sans passer devant le guichet"),
     ('horloge-colonne-tour', 'colonne-d-affiches', 148.5, 342.5, 0, "colonne à l'angle de la rue de l'Horloge, contre le pied de la tour: elle se lit de la place, la nuit aussi"),
@@ -3245,19 +3259,21 @@ FEUX_DE_NUIT = [
     ('quai-9', 162, 304, 'feu-des-services', "brasero du chef de manœuvre, à côté du banc du quai 9: les wagons se trient la nuit"),
 ]
 POSES_DENSITE += [('feu-' + i, 'brasero', x, y, 0, pq, quand) for i, x, y, quand, pq in FEUX_DE_NUIT]
-# Ce qu'une métropole montre encore après 21 h: ses affiches éclairées et de quoi manger. Pas d'horloge de rue: les
-# aiguilles du modèle ne tournent pas (relecture PS01).
+# Ce qu'une métropole montre encore après 21 h: ses affiches éclairées et de quoi manger. Les deux
+# horloges de rue sont à côté d'un candélabre, jamais à sa place: on lit l'heure à sa lumière.
 POSES_DENSITE += [
     ('bd-candelabre-terminus', 'candelabre', 188.5, 424.5, 0, "candélabre au coin de la rue du Terminus: il éclaire l'angle, le trottoir et la colonne d'affiches"),
     ('bd-colonne-terminus', 'colonne-d-affiches', 190.5, 424.5, 0, "colonne d'affiches sur la ligne des tilleuls, à deux pas du candélabre: le programme du cabaret se lit à l'heure où l'on y va, le trottoir reste libre"),
     ('lamp-candelabre-cite', 'candelabre', 125.5, 428.5, 0, "candélabre au bord de la Lampisterie, au sud du passage: l'angle de la Cité et la colonne d'affiches s'éclairent"),
+    ('bd-horloge-terminus', 'horloge-sur-pied', 190.5, 426.5, 0, "horloge à quatre cadrans au coin de la rue du Terminus et du boulevard, au bord de la bordure, sous la lumière du candélabre: on voit si l'on a le temps d'attraper son tram"),
+    ('lamp-horloge-cite', 'horloge-sur-pied', 127.5, 432.5, 0, "horloge à quatre cadrans contre la façade de la Cité, entre le banc et la boîte aux lettres, sous la lumière du candélabre: les cheminots de la Cité y règlent leur montre en partant au service"),
     ('lamp-tourtes-soir', 'etal-de-tourtes-du-soir', 127.5, 409.5, 3, "la marchande de tourtes du parvis, le soir: à 20 h elle suit les gens rue de la Lampisterie, près du réverbère du tabac; elle se tient au sud de sa table, et remballe à 23 h", 'soir-des-tourtes'),
     ('dortoir-parvis', 'avis-du-dortoir', 127.5, 333.5, 0, "l'avis du dortoir à la sortie de la gare, à côté du réverbère du porche, donc lisible la nuit: qui débarque sans lit sait où dormir, et que c'est gratuit"),
 ]
 # Le milieu des grands cadres (relecture PS08): l'eau et la lumière au débouché de la place, un refuge au carrefour.
 POSES_DENSITE += [
     ('place-s-fontaine', 'fontaine-de-ville', 127, 381, 0, "fontaine au débouché de la place sur la Lampisterie, à l'est du flot: on y boit en attendant de traverser, elle s'entend quand la place se tait"),
-    ('place-s-candelabre', 'candelabre', 125.5, 382.5, 0, "candélabre de la fontaine: le bas de la place, noir la nuit, a son point de lumière"),
+    ('place-s-candelabre', 'candelabre', 128.5, 382.5, 0, "candélabre de la fontaine, au coin est de la Lampisterie: le bas de la place, noir la nuit, a son point de lumière; il répond au réverbère du coin ouest"),
     ('refuge-lamp-candelabre', 'candelabre', 121, 420, 0, "candélabre à trois lanternes au milieu du carrefour, sur son refuge: les voitures tournent autour, il reste 3 m de chaque côté; il ne bloque pas les pas, par exception: plein, il prend les quatre cases du refuge et chasse sur la chaussée les passants de la Cité"),
     ('palissade-est-316', 'palissade-de-chantier', 224.5, 317, 1, "palissade au bout du trottoir nord de la maison des Tramways: sans elle, on butait sur rien"),
     ('palissade-est-358', 'palissade-de-chantier', 224.5, 359, 1, "palissade au fond du passage entre la maison des Tramways et l'atelier du dépôt: Belair l'a fermé"),
@@ -3281,12 +3297,14 @@ POSES_DENSITE += [('carrefour-' + i, 'candelabre', x, y, 0, 'candélabre ' + pq)
 _MARCHE = {'type': 'any', 'conditions': [{'type': 'all', 'conditions': [{'type': 'weekday_is', 'weekdays': ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']}, {'type': 'time_is', 'from': 420, 'to': 1140}]},
                                           {'type': 'all', 'conditions': [{'type': 'weekday_is', 'weekdays': ['sunday']}, {'type': 'time_is', 'from': 420, 'to': 780}]}]}
 CONDITIONS = {
-    'etals-ouverts': {'pourquoi': "l'étal de tourtes du parvis est garni de 7 h à 19 h, dimanche compris: une gare a toujours des voyageurs",
+    'etals-ouverts': {'pourquoi': "l'étal de tourtes du parvis et celui de la boulangerie du Terminus sont garnis de 7 h à 19 h, dimanche compris: une gare a toujours des voyageurs",
                       'when': [{'type': 'time_is', 'from': 420, 'to': 1140}]},
-    'quatre-saisons-garnie': {'pourquoi': "les porteurs des Halles laissent la charrette garnie à 6 h 45; la marchande des quatre-saisons y vend de 7 h à 19 h",
-                              'when': [{'type': 'time_is', 'from': 405, 'to': 1140}]},
-    'quatre-saisons-pliee': {'pourquoi': "à 19 h la marchande a tout rentré: sa charrette reste bâchée jusqu'à la livraison des Halles, à 6 h 45",
-                             'when': [{'type': 'time_is', 'from': 1140, 'to': 405}]},
+    'buvette-ouverte': {'pourquoi': "la buvette du quai 9 est là de 6 h à 20 h: avant la rame de 6 h 31, jusqu'à la fin de la pointe du soir",
+                        'when': [{'type': 'time_is', 'from': 360, 'to': 1200}]},
+    'quatre-saisons-garnie': {'pourquoi': "les porteurs des Halles laissent la charrette garnie à 6 h 15; la marchande des quatre-saisons y vend de 7 h à 19 h",
+                              'when': [{'type': 'time_is', 'from': 375, 'to': 1140}]},
+    'quatre-saisons-pliee': {'pourquoi': "à 19 h la marchande a tout rentré: sa charrette reste bâchée jusqu'à la livraison des Halles, à 6 h 15",
+                             'when': [{'type': 'time_is', 'from': 1140, 'to': 375}]},
     'feu-de-garde': {'pourquoi': "les feux de garde (marché, chantier, siège) brûlent toute la nuit, de 20 h à 5 h: quelqu'un y veille",
         'when': [{'type': 'time_is', 'from': 1200, 'to': 300}]},
     'feu-des-porteurs': {'pourquoi': "les porteurs se chauffent de 20 h à 23 h 30, jusqu'aux derniers voyageurs",
@@ -3321,6 +3339,8 @@ CONDITIONS = {
 QUAND = {pid: 'jour-des-pigeons' for pid in ('pigeons-parvis-e', 'pigeons-place', 'marche-pigeons', 'pigeons-quai-9', 'bd-n-pigeons')}
 QUAND |= {pid: 'etals-ouverts' for pid in (
     'gateaux-parvis', 'gateaux-cagette', 'gateaux-ardoise')}
+QUAND |= {pid: 'buvette-ouverte' for pid in ('buvette-quai-9', 'cagette-buvette', 'ardoise-buvette')}
+QUAND['caisse-bd'] = 'boutiques-ouvertes'
 QUAND |= {pid: 'marche-ouvert' for pid in (
     'marche-tonneau', 'marche-caisse', 'marche-etal-1', 'marche-cagette-1', 'marche-cagette-2', 'marche-cagette-5',
     'marche-sacs-1', 'marche-ardoise-1', 'marche-cagette-3', 'marche-etal-2', 'marche-cagette-4', 'marche-cagette-6', 'marche-ardoise-2')}
@@ -3405,11 +3425,26 @@ def mobilier_densite(bats, noeuds, occupes_lieu):
                         rot = (0 if cote < 0 else 2) if horizontal else (3 if cote > 0 else 1)
                     else:
                         rot = 0
+                    dos = (trouve[0] + nx * cote * (prof / 2 + 1), trouve[1] + ny * cote * (prof / 2 + 1))
+                    if not any(dans_rect(dos, rr, -0.1) for rr in obstacles):
+                        k += 1
+                        s += PAS_DENSITE
+                        if typ in _DENS_BOUTIQUE:
+                            continue
+                        lieu, rot_banc = _DENS_SANS_MUR[rid]
+                        txt = {'banc': "banc de la %s, " + lieu % '' + ": on s'y assoit, on y joue un air; le trottoir garde 2 m libres",
+                               'colonne-d-affiches': "colonne d'affiches de la %s, " + lieu % 'e' + ": programme du cabaret, fêtes, avis de la Compagnie, petites annonces (E21); on la lit en passant",
+                               'fontaine-de-ville': "borne-fontaine de fonte de la %s, " + lieu % 'e' + ": on y boit (la soif se soulage), une par rue, comme dans une vraie ville"}[typ] % r['nom']
+                        out.append({'id': 'ville-%s-%s-%d-%d' % (rid, typ.split('-')[0], int(trouve[0]), y_du_nom(trouve[1])),
+                                    'type': typ, 'x': trouve[0], 'y': round(trouve[1] - LIEU_DY, 2), 'rotation': rot_banc if typ == 'banc' else 0,
+                                    'pourquoi': '%s (%s)' % (txt, raison), 'acte': 1})
+                        continue
                     txt = _DENS_POURQUOI[typ]
                     txt = txt % ((nom_cote, r['nom']) if typ in ('caisse-de-legumes', 'ardoise-de-boutique') else (r['nom'], nom_cote))
                     out.append({'id': 'ville-%s-%s-%d-%d' % (rid, typ.split('-')[0], int(trouve[0]), y_du_nom(trouve[1])),
                                 'type': typ, 'x': trouve[0], 'y': round(trouve[1] - LIEU_DY, 2), 'rotation': rot,
-                                'pourquoi': '%s (%s)' % (txt, raison), 'acte': 1})
+                                'pourquoi': '%s (%s)' % (txt, raison), 'acte': 1,
+                                **({'quand': 'boutiques-ouvertes'} if typ in _DENS_BOUTIQUE else {})})
                     k += 1
                 s += PAS_DENSITE
     for pid, typ, x, y, rot, pourquoi, *quand in POSES_DENSITE:

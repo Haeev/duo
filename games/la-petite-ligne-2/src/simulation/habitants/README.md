@@ -21,7 +21,7 @@ Un habitant vit si sa fiche a un bloc `life` (schéma `src/donnees/schemas/vie-h
 - **Retour au poste**: à plus de `returnDistance` de son but sans trajet (mené ailleurs par une scène, poussé), il y retourne à pied à la relecture suivante du planning; jamais pendant une scène, une conversation ou assis.
 - **Commerces**: une ligne `shop` ouvre le commerce quand le commerçant est arrivé à son poste (`isShopOpen`). Un commerçant sans `life` suit les heures du commerce.
 - **Mémoire** (faits datés, lisibles par la condition `remembered`): `habitants.<id>.salut.j<n>` (bonjour du jour), `habitants.<id>.cadeau.j<n>` (dernier cadeau, valeur: l'objet), `habitants.<id>.cadeaux.j<n>` (compteur), `habitants.<id>.adore.j<n>`, `habitants.<id>.arrive`, `habitants.<id>.parti`. L'amitié passe par `dialogues/amitie.ts` (`addBond`).
-- **Train**: `arrives` faux, il attend hors de la carte (`offstage`, ni visible ni visable); vrai, il descend au point d'arrivée de la gare et marche jusqu'à son poste. `leaves`: il marche jusqu'au quai et disparaît.
+- **Train**: `arrives` faux, il attend hors de la carte (`offstage`, ni visible ni visable); vrai, il descend au point d'arrivée de la gare et marche jusqu'à son poste. `leaves`: il monte dans sa rame, ou rentre à pied (plus bas).
 - **Conversation**: on lui parle, il s'arrête et écoute; si sa ligne de planning change pendant ce temps, il reprend son trajet à la fin de la conversation (debout, `stand`, en attendant).
 - **Économe**: à plus de `nearRadius` des deux joueurs, un pas sur `farEveryTicks`; le planning se relit tous les `planEveryTicks`. Chemins et minuteries ne sont pas dans l'état: à la reprise d'une sauvegarde ou au retour dans le lieu, chacun est posé à son poste du moment.
 
@@ -41,7 +41,11 @@ Un habitant vit si sa fiche a un bloc `life` (schéma `src/donnees/schemas/vie-h
 2. Rien d'autre: il se tourne en arrivant, suit du regard un joueur qui passe, puis reprend son cap.
 3. Test court: `tests/habitants-depart-et-regard.test.ts`.
 
-Qui s'en va (`leaves`) alors que sa rame est déjà repartie (partie rechargée, nuit sautée) s'efface sur place, sans marcher vers un quai vide (`missedTrain`, `monde/marchepied.ts`). En conversation quand son train l'appelle, il y met fin d'une phrase (`life.farewell`, sinon une phrase commune; `talk_ended` avec `farewell`) et monte: le joueur à qui il parlait la lit.
+Départ (`leaves`, `depart.ts`). Règle: un congé « train » exige une rame à quai ce jour-là, et `leaves` devient vrai trois à dix minutes de jeu avant qu'elle parte, le temps de marcher jusqu'au marchepied (Rosalie, le samedi: le fait tombe à 14 h 36, la rame part à 14 h 40). Une rame appelée par une scène attend qui doit y monter.
+
+- Rame à quai: il prend congé (`life.farewell`, sinon une phrase commune; `talk_ended` avec `farewell: 'train'`) et y monte.
+- Pas de rame ce jour-là (un soir de fête): il s'en va à pied vers `life.leavesOnFoot.at` (un bâtiment ou un point), avec sa phrase `says` (`farewell: 'foot'`).
+- Il ne s'efface sur place que si l'heure a sauté (nuit dormie, partie rechargée) ou si aucun joueur n'est près.
 
 ## Pour le rendu (lecture seule, chez l'hôte et l'invité)
 
