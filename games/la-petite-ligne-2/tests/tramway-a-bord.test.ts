@@ -11,7 +11,13 @@ import { applyEffects } from '../src/simulation/regles/effets';
 import { remember } from '../src/simulation/regles/memoire';
 import { equipBag } from '../src/simulation/sac/actions';
 import { countItem } from '../src/simulation/sac/inventaire';
-import { awayOf, rideNow, shelterRame, sightsOf } from '../src/simulation/tramway/lecture';
+import {
+  awayOf,
+  rideLine,
+  rideNow,
+  shelterRame,
+  sightsOf,
+} from '../src/simulation/tramway/lecture';
 import { noteMemories } from '../src/simulation/regles/souvenirs';
 import { STREET_BRICKS } from '../src/simulation/rue/briques';
 import { act, contextOf, wait } from './aides-l3';
@@ -157,21 +163,72 @@ describe('sous l’abri et par la vitre', () => {
     expect(shelterRame(sim, 'ville-abri-arret')).toBe(false);
   });
 
-  it('chaque tronçon a son détail: noté une fois pour les deux, et gardé', () => {
+  it('chaque tronçon a son détail: montré pendant qu’il passe, puis noté par qui était à bord', () => {
     const sim = inTown(content, h(10, 5));
-    expect(sightsOf(sim).map((s) => s.text)).toEqual([null, null, null, null]);
+    const seen = (p: PlayerIndex): boolean[] => sightsOf(sim).map((s) => s.seen[p]);
+    expect(seen(0)).toEqual([false, false, false, false]);
     board(sim, 0);
-    const events = until(sim, h(10, 53));
-    expect(events.filter((e) => e.type === 'tram_sight').map((e) => e.stop)).toEqual([
-      'port',
-      'arcades',
-      'hauteurs',
-      'gare',
+    const events: ReturnType<typeof until> = [];
+    const shown = new Map<string, number>();
+    while (sim.world.minutes < h(10, 53)) {
+      events.push(...wait(sim, 0.1));
+      const now = rideNow(sim, 0);
+      if (now === null) continue;
+      const line = rideLine(sim, now.ride, now.view);
+      const { sight } = now.view.service.calls[now.view.rank]?.leg ?? {};
+      if (line === null || line.text !== sight?.text) continue;
+      // C'est un voyageur qui le montre, et rien n'est encore noté.
+      expect(line.speaker).toBeNull();
+      expect(sightsOf(sim).find((s) => s.stop.id === now.view.stop.id)?.seen[0]).toBe(false);
+      shown.set(now.view.stop.id, (shown.get(now.view.stop.id) ?? 0) + 0.1);
+    }
+    expect([...shown.keys()]).toEqual(['port', 'arcades', 'hauteurs', 'gare']);
+    for (const seconds of shown.values()) expect(seconds).toBeGreaterThan(2.6);
+    const noted = events.filter((e) => e.type === 'tram_sight');
+    expect(noted.map((e) => [e.player, e.stop])).toEqual([
+      [0, 'port'],
+      [0, 'arcades'],
+      [0, 'hauteurs'],
+      [0, 'gare'],
     ]);
-    expect(sightsOf(sim).every((s) => s.text !== null)).toBe(true);
+    expect(seen(0)).toEqual([true, true, true, true]);
+    // Resté à quai, on n'a rien vu.
+    expect(seen(1)).toEqual([false, false, false, false]);
+    // Au quatrième, les tickets de la Compagnie, une seule fois.
+    expect(events.filter((e) => e.type === 'tram_gift')).toHaveLength(1);
+    expect(has(sim, 0, 'ticket-de-tramway')).toBe(2);
+    expect(has(sim, 1, 'ticket-de-tramway')).toBe(0);
     until(sim, h(10, 55));
     board(sim, 0);
-    expect(until(sim, h(11, 45)).some((e) => e.type === 'tram_sight')).toBe(false);
+    const again = until(sim, h(11, 45));
+    expect(again.some((e) => e.type === 'tram_sight' || e.type === 'tram_gift')).toBe(false);
+  });
+
+  it('le cadeau, sac plein: son prix en pièces, rien au sol', () => {
+    const sim = inTown(content, h(10, 5));
+    for (const stop of ['port', 'arcades', 'hauteurs'])
+      remember(contextOf(sim), `tram.vu.${stop}.j0`, 'fait', 0);
+    board(sim, 0);
+    fill(sim, 0);
+    const { money } = sim.world.players[0];
+    const events = until(sim, h(10, 53));
+    expect(events.some((e) => e.type === 'tram_gift')).toBe(true);
+    expect(sim.world.players[0].money).toBe(money + 100);
+    expect(ground(sim)).toEqual([]);
+  });
+
+  it('l’heure qui file ne se demande que pour un tronçon, et n’y laisse rien voir', () => {
+    const sim = inTown(content, h(10, 5));
+    board(sim, 0);
+    board(sim, 1);
+    until(sim, h(10, 12.5));
+    for (const p of [0, 1] as const) act(sim, p, { type: 'act' });
+    const events = until(sim, h(10, 20.5));
+    // À l'arrêt fermé, le vœu tombe; rien n'a été noté.
+    for (const p of [0, 1] as const) expect(rideNow(sim, p)?.ride.hurry).toBe(false);
+    expect(events.some((e) => e.type === 'tram_sight')).toBe(false);
+    // Le tronçon suivant se fait à l'allure ordinaire: son détail se voit.
+    expect(until(sim, h(10, 31)).filter((e) => e.type === 'tram_sight')).toHaveLength(2);
   });
 
   it('le corps gardé d’un voyageur n’est pas une promenade à deux sous la pluie', () => {

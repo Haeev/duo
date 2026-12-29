@@ -4,7 +4,7 @@
  * en cours; la sauvegarde les reprend tels quels, l'heure dit où en est le trajet.
  */
 import * as v from 'valibot';
-import { IdSchema, IntSchema } from '../donnees/schemas/communs';
+import { FiniteSchema, IdSchema, IntSchema } from '../donnees/schemas/communs';
 
 const Day = v.pipe(IntSchema, v.minValue(1));
 const Minute = v.pipe(IntSchema, v.minValue(0), v.maxValue(1439));
@@ -36,9 +36,21 @@ export const MeetingSchema = v.strictObject({
   late: v.boolean(),
 });
 
+/**
+ * L'horloge s'est figée à `at` (une scène d'histoire): les rames ont fini leur mouvement pendant `ran`
+ * minutes, puis elles attendent que l'heure les rattrape. Oubliée quand c'est fait.
+ */
+export const TramPauseSchema = v.strictObject({
+  at: v.pipe(FiniteSchema, v.minValue(0), v.maxValue(1440)),
+  ran: v.pipe(FiniteSchema, v.minValue(0), v.maxValue(120)),
+});
+export type TramPause = v.InferOutput<typeof TramPauseSchema>;
+
 export const TramStateSchema = v.strictObject({
   rides: v.tuple([v.nullable(TramRideSchema), v.nullable(TramRideSchema)]),
   meetings: v.record(IdSchema, MeetingSchema),
+  /** Les scènes que l'heure n'a pas encore rattrapées, dans l'ordre; absent: aucune. */
+  pauses: v.exactOptional(v.pipe(v.array(TramPauseSchema), v.maxLength(8))),
 });
 export type TramState = v.InferOutput<typeof TramStateSchema>;
 

@@ -7370,3 +7370,257 @@ Limites de la chasse « atelier-et-lots » : Tout est établi par lecture et pet
 - **EX02, EX03.** Essai du chemin du clic ; la phrase du cahier des quilles (« l'annonce du guetteur tient si l'autre quitte ») s'écrit sur consigne de la maître.
 - **ADR 0029.** Les trois phrases restées en arrière suivent (`resources` remplacé à l'arrivée, lot.json nomme aussi les ressources, exclusivité étendue).
 
+
+## Relecture contradictoire de 13 h 11 : lot C tranche 11, formes de l'avis d'étape
+
+Lot C, tranche 11 (`6cf73c8e`), fusionné sans conflit au-dessus de `bf7f965a`. Tête contrôlée : `07f675b5`.
+
+Contrôles relancés par la maître : types et eslint propres ; Aubrune 0 erreur ; build fermé vert (index 2 019 770 octets), poids fermé 2 sur 2 ; suite 3 464 sur 3 464 (397 fichiers, 1 363 s). Avec la fournée précédente : La Petite Ligne (premier jeu) 1 247 sur 1 247. Images regardées par la maître : `avis-etape-2026-12-29/dix-formes.png` et `en-jeu-1536x864.jpg` (lisible, rien ne déborde à 1536 points). Relecture : un relecteur d'états, deux chasses, deux contradicteurs ; aucune attente affaiblie, aucun constat important.
+
+### États des corrections
+
+| Point | État | Reste |
+|---|---|---|
+| Décision 1 (ligne groupée, compte devant) | corrige | Précision de calcul, pas un défaut : avec moins de dix étapes, un fait seul de 58 signes tient encore dans la forme longue (exactement 100 signes) ; seul le fait de 59 signes (faire-connaissance, recolle) prend « 2 étapes : ». La forme courte sert surtout aux faits cités ensemble. |
+| Décision 2 (ordre de cession) | corrige | Rien. |
+| Décision 3 (point et non deux-points) | corrige | Le deux-points reste dans « {n} étapes : », forme voulue par la décision 1 ; voir CX04. |
+| Décision 4 (À lire, et Relire sur le bouton) | corrige | Noms internes et commentaires d'essais encore en « relire » (etape-franchie.test.ts:185, file-avis.test.ts:744 et 772) : sans effet. L'historique du cahier (action de la maître) n'est pas dans ce diff. |
+| Décision 5 (à deux, shared) | en partie | À cette tête (07f675b5), aucun code n'émet `shared`. Le moteur émet { type, quest, step, by } (src/simulation/quetes/moteur.ts:219), auteurs.ts:62 ne rend que le dernier auteur, et le schéma est un strictObject sans ce champ (src/simulation/quetes/evenements.ts:14-19). L'essai fabrique l'événement à la main. Scénario : Alix et Noa entendent chacun une moitié d'Honorine, Noa finit ; en jeu, Alix lit encore « Étape franchie par Noa. » et Noa ne lit rien. C'est la part du lot B. À son arrivée, le schéma doit accepter `shared` : le canal réseau valide chaque événement avec lui (src/reseau/canaux.ts:115), un champ inconnu serait refusé chez l'invité. Aucun essai ne relie encore moteur, réseau et affichage. Détail : avec une conversation à lire et un fait de plus de 55 signes, « à deux » cède aussi (repli doneBare). |
+| CW01 | corrige | Limite voulue et gardée par l'essai (l. 926-931) : ligne lue jusqu'au bout, puis C quelques secondes après ; les étapes non citées ne reviennent pas. |
+| CW02 | en partie | Le cas reste quand l'étape citée n'a pas de conversation. `last` (l. 208) est pris dans `citable`, qui garde toute étape de la même suite, récit manqué ou non (l. 161). Scénario, La minute d'écart : J2 est en boutique plus de 60 s ; Alix parle à Firmin (article-7, conversation manquée), dégage la tranchée puis atteint le wagon (étapes de lieu, sans dialogue lié). Les trois faits ne tiennent pas. J2 lit « 3 étapes franchies par Alix. Trois frênes barrent la voie, après le wagon. À lire au carnet (C). », et C puis D ouvrent la conversation de Firmin sur l'article 7. L'essai de toutes les paires (file-avis.test.ts:839-840) ne compare que la suite, pas la page. Correction : chercher `last` d'abord dans `missed`, puis dans `citable`. Mineur. |
+| CW03 | corrige | Rien. |
+| CW04 | en partie | En jeu, le constat demeure tant que le lot B n'émet pas `shared` (moteur.ts:219, evenements.ts:14-19). |
+| CW05 | corrige | Rien. |
+| CW06 | corrige | Rien. |
+| CX01 | corrige | Rien. |
+| CX02 | corrige | Rien. |
+| CX03 | corrige | Rien. |
+| CX04 | en partie | Le double deux-points revient quand deux faits sont cités ensemble avec la tête courte. Exemple, si les deux ont un récit manqué ou sont de la même suite : « 2 étapes : Firmin a lu l'article 7 : zéro sur quatre. La tranchée est dégagée. À lire au carnet (C). » (100 signes). Par calcul, 132 paires de faits d'Aubrune sur 13 530 prennent cette tête avec un deux-points dans un fait ; toutes ne se produiront pas en jeu. C'est la conséquence de la forme décidée. Très mineur ; parade possible : ne pas prendre countShort si un fait contient un deux-points et citer le dernier fait. |
+| CX05 | corrige | Rien. |
+| CX06 | corrige | Rien. |
+| CX07 | non corrige | Au lot B : insécables dans ces six textes et essai de typographie étendu. Le lot C a bien rendu insécable « carnet (C) » (textes.ts:320-321), gardé par file-avis.test.ts:592. |
+| CT02 (essai du rang) | corrige | Rien. |
+| Arrêt du délai image au noir (CV05) | corrige | Le branchement de main.ts:255 (veiled vers le rendu) n'est pas couvert par cet essai. Aucun essai n'a été lancé : jugement par lecture. |
+| Images livrées | corrige | L'image « à deux » (hache-forgee) correspond à la remise commune déjà existante ; elle ne prouve pas le cas `shared`. Certaines formes montrées (« Firmin s'en souvient. ») utilisent un fait court que je n'ai pas cherché dans les données. |
+
+### Essais existants modifiés et essais neufs
+
+- `tests/e2e/carnet-relire.spec.ts:59` : Réalignée (décisions 3 et 4). toHaveText reste une égalité sur la ligne entière. Parcours non lancé.
+- `tests/e2e/carnet-relire.spec.ts:62` : Négation changée, encore capable de rougir : toute ligne avec un récit contient « au carnet » (textes.ts:320-321), et « Étape franchie » reste dans le motif. Garder « À relire » l'aurait rendue muette. Lecture unique, comme avant : un avis tardif chez l'hôte échapperait.
+- `tests/e2e/carnet-relire.spec.ts:127` : Réalignée (décision 4) : « 1 à lire » sur la marque de la suite.
+- `tests/etape-franchie.test.ts:187, 336, 359, 363, 366, 369, 421, 439, 513, 538, 542, 667-668` : Réalignées (décisions 3 et 4). Toutes restent des toBe sur la ligne entière ; seuls la ponctuation et « À lire » changent.
+- `tests/etape-franchie.test.ts:474-478` : Réalignée (décision 3), non affaiblie sur la règle. « par Ada. La commande » ne contient plus d'insécable, donc cette ligne n'éprouve plus l'espace et le commentaire de la l. 473 est périmé pour elle. La règle reste tenue par les guillemets (l. 476), la boucle sur tous les gabarits (l. 480) et file-avis.test.ts:592. Suggestion : retirer ou reformuler cette attente.
+- `tests/etape-franchie.test.ts:592-600` : Donnée réordonnée, renforcée : c'est la correction demandée pour CT02. Le rang 2 devant le rang 1 est maintenant réellement éprouvé.
+- `tests/etape-franchie.test.ts:673` : Réalignée (décision 4) ; l'expression exige toujours la fin exacte de la ligne, avec une espace devant en plus.
+- `tests/etape-franchie.test.ts:803-805` : Réalignées, et la seconde est plus stricte : elle exige « Étape franchie. » devant le fait de 58 signes (décision 2).
+- `tests/etape-franchie.test.ts:851` : Réalignée (décision 4), toContain comme avant.
+- `tests/file-avis.test.ts:300, 330, 626, 665, 799` : Réalignées (décisions 1 et 4, CX05). Listes ou textes exacts conservés, avec le compte devant et le prénom en plus.
+- `tests/file-avis.test.ts:370, 504, 569, 862` : Réalignées (décision 4). La l. 569 est un peu plus stricte (« À lire au carnet » au lieu de « À relire »).
+- `tests/file-avis.test.ts:378-379` : Réalignée. La négation « au carnet » peut encore rougir, mais elle est redondante avec le toBe exact de la ligne d'avant, comme auparavant.
+- `tests/file-avis.test.ts:592, 609` : Réalignées, textes exacts. La l. 592 vérifie sur le texte brut la nouvelle insécable de « carnet (C) ».
+- `tests/file-avis.test.ts:635` : Attente changée de sens (talks[0] devient talks[3]) sur la décision CW02 : la page ouverte est celle du fait cité. Toujours exacte, et elle rougirait en défaisant le changement.
+- `tests/file-avis.test.ts:730-738` : Réalignées (décision 1), textes exacts. Le commentaire « avec le nombre des autres » (l. 732) est périmé : la ligne donne maintenant le total.
+- `tests/file-avis.test.ts:740` : Donnée changée à bon droit, aucun défaut caché. À 80 signes, « 2 étapes franchies. » plus le fait font exactement 100 signes : la ligne tient et cite le fait, ce que la décision veut. L'ancienne forme en faisait 108 et tombait sur les titres. L'ancienne attente rougirait donc à 80 signes parce que la nouvelle forme est plus courte, pas à cause d'une faute. Le cas de 120 signes garde le même repli (« 2 étapes franchies dans « A ». »). Réserves : la borne 80/81 n'a pas d'essai propre, et ce repli n'est jamais atteint par un texte livré d'Aubrune (59 signes au plus).
+- `tests/file-avis.test.ts:768-775` : Réalignées (décisions 1 et 4), textes exacts. La l. 774 fixe la forme courte « 2 étapes : » avec deux faits.
+- `tests/file-avis.test.ts:875` : Négation changée, encore capable de rougir : si l'étape au récit déjà ouvert revenait, la ligne contiendrait « au carnet ». Elle est la seule à le dire directement ici, avec toHaveLength(1) et le fait attendu.
+- `tests/recits.test.ts:260, 282, 400` : Réalignées (décision 4), un peu plus strictes aux l. 282 et 400 (« À lire au carnet » en entier).
+- `tests/recits.test.ts:281` : Négation changée, encore capable de rougir : « au carnet » figure dans toute ligne qui annonce un récit. L'ancienne serait devenue toujours vraie.
+- `tests/recits.test.ts:514, 525, 630, 633, 724-726, 767` : Réalignées (décision 4) sur les gabarits toRead, toReadPage et toReadPages ; égalités exactes conservées.
+- `tests/recits.test.ts:527` : Négation « à lire » encore capable de rougir : c'est le mot exact des gabarits de pied de page (textes.ts:445-446).
+- `Ensemble des essais modifiés` : Aucune attente affaiblie, aucun toBe devenu toContain, aucun essai retiré ni sauté dans le diff lu. Essais non lancés : jugement par lecture et par calcul des longueurs.
+
+### Constats neufs
+
+| Id | Verdict | Gravité | Constat | Où |
+|---|---|---|---|---|
+| CY01 | confirme | mineur | « Étape franchie à deux » ne peut jamais paraître par `shared` : la simulation n'émet pas ce champ, et le schéma strict de l'événement ne le connaît pas | `src/simulation/quetes/moteur.ts:219` |
+| CY02 | confirme | mineur | C pressée après la moitié d'une ligne groupée : une conversation lue pendant cette même visite du carnet revient quand même en avis | `src/interface/carnet/recits-a-la-demande.ts:181` |
+| CY03 | confirme | mineur | CW02 incomplet : la ligne groupée peut citer une étape sans conversation, suivie de « À lire au carnet », et ouvrir le récit d'une autre étape | `src/interface/etape-franchie.ts:208` |
+| CY04 | confirme | mineur | En fenêtre étroite, l'avis dépasse trois lignes : 4 à 5 lignes à 960 points de large, jusqu'à 6 avec l'interface agrandie | `src/interface/interface.css:450` |
+| CY05 | confirme | mineur | C pressée juste après la fin d'une ligne groupée : les étapes qu'elle n'a pas citées sont perdues, alors que la touche sert encore 30 s | `src/interface/carnet/recits-a-la-demande.ts:179` |
+| CY06 | refute | mineur | Une ligne groupée d'étapes faites à deux ne dit jamais « à deux » | `src/interface/etape-franchie.ts:195` |
+
+Limites de la chasse « avis-a-deux-et-file » : Tout vient de la lecture du code et de calculs : aucun essai, navigateur ni build lancé, aucun scénario rejoué en jeu. Le nombre de lignes est calculé avec la police livrée (graisse 800) et les marges de la feuille de style, sans le rendu réel du navigateur ; il concorde avec les images livrées à 1536x864.  Vérifié sans défaut trouvé : - Le compte de la ligne groupée est celui des étapes réunies dans la ligne. - Le prénom n'y paraît que si toutes les étapes ont le même auteur. - L'ordre de cession (suite, prénom, « Étape franchie ») est respecté, et tous les faits d'Aubrune (59 signes au plus) tiennent sous 100 signes. - `shared` est lu avant le filtre sur l'auteur. - L'horloge des avis s'arrête quand l'image du jeu est au noir (index.ts:1272). - Chez l'invité, la ligne attend l'état qui porte l'étape. - À la reprise d'une sauvegarde, aucun avis n'est rejoué : ceux qui attendaient sont perdus, ce que l'en-tête du module annonce. - La marque « à lire » s'efface par `story_read`, retenu dans la partie.  Non établi : la fréquence réelle des lignes groupées en jeu (plus de trois étapes en attente, ou plus de 60 s d'attente) ; si l'émission de `shared` est déjà écrite sur une autre branche du lot B, je n'ai regardé que cette copie.  À savoir : avec `shared` émis, l'étape `recolle` (fait de 59 signes) perdrait « à deux » si son récit est manqué, car la ligne ferait 104 signes ; c'est conforme à l'ordre de cession.
+
+| Id | Verdict | Gravité | Constat | Où |
+|---|---|---|---|---|
+| CZ01 | confirme | mineur | « carnet (C). » reste seul sur la dernière ligne pour environ 4 avis avec renvoi sur 10 | `src/interface/textes.ts:320` |
+| CZ02 | confirme | mineur | La planche des dix formes n'a pas la largeur du jeu : l'icône manque, et trois formes portent un fait inventé | `docs/jeux/jeu-1/refonte/avis-etape-2026-12-29/dix-formes.png` |
+| CZ03 | confirme | mineur | « 2 étapes : » ou « 2 étapes franchies par Alix. » suivi d'un seul fait : on croit que ce fait vaut pour les deux étapes | `src/interface/etape-franchie.ts:212` |
+| CZ04 | confirme | mineur | « L'autre » et « l'un de vous » juste après « par Alix » : Bob se croit désigné | `donnees/lieux/aubrune/quetes/le-train-de-5h12.json:219` |
+| CZ05 | refute | mineur | « Étape franchie par Alix dans « La Baronne ». La Baronne est dans l'épuisette. » : tournure ambiguë, répétition, forme presque jamais vue | `src/interface/textes.ts:308` |
+| CZ06 | refute | mineur | L'avis dit « À lire », la page ouverte par C ne propose que « Relire (14) » sans dire où est la conversation à lire | `src/interface/textes.ts:440` |
+| CZ07 | confirme | mineur | Une ligne groupée d'étapes toutes faites à deux perd « à deux » | `src/interface/etape-franchie.ts:188` |
+| CZ08 | incertain | mineur | Lecteur d'écran : la zone d'annonce est cachée au moment où son texte change (antérieur au lot) | `src/interface/hud.ts:333` |
+
+Limites de la chasse « mots-et-lisibilite » : Méthode : lecture du code, des données et des deux images, plus des calculs. Aucun essai, build ni navigateur lancé. Les coupures de ligne sont simulées avec le fichier de police du jeu, pas relevées dans Chromium. Les comptes sur 165 supposent un récit manqué pour chaque fait ; la part réelle d'étapes dans ce cas n'est pas établie.  Écart à signaler : j'ai créé un petit script de mesure hors de la copie de lecture, `mesure_avis.py` (dossier temporaire), alors que la consigne interdisait de créer un fichier. Rien n'a été modifié dans wt-59 ni dans le dépôt.  Vérifié sans défaut : - Lisibilité sur décor clair : le cadre est opaque et sombre, contraste d'environ 12 pour 1 mesuré sur la capture en jeu. - Durée : 2 s plus 60 ms par signe, au moins 4 s, soit 8 s pour 100 signes. - Espaces insécables : présentes avant le deux-points et dans les guillemets des gabarits de l'avis. - Prénom : « par {nom} » ne demande jamais d'élision (« par Alix », « par Élise »). Un prénom composé de 16 signes tient sur la première ligne en 1536x864 à taille normale (300 à 309 points sur 320), donc il ne s'y coupe pas ; non vérifié pour les largeurs plus étroites.  Limite connue, non comptée comme constat : aucun code de la simulation n'émet encore `shared: true`, et l'événement est un strictObject sans ce champ (src/simulation/quetes/evenements.ts:14). La forme « à deux » pour deux moitiés faites chacune par un joueur ne peut donc pas encore paraître en jeu ; le registre confie cette information au lot B.
+
+
+### Détail des constats importants
+
+### Décisions de la maître
+
+- **CY01, CW04 (part du lot B).** « Étape franchie à deux » ne peut pas encore paraître : la simulation n'émet pas `shared` et le schéma strict de l'événement le refuserait chez l'invité. Le lot B l'émet, l'ajoute au schéma (`src/simulation/quetes/evenements.ts`) et relie moteur, réseau et affichage par un essai ; le lot C vérifie alors sur un vrai événement.
+- **CY03 (CW02).** `last` se cherche d'abord dans les étapes au récit manqué, puis dans les autres ; l'essai de toutes les paires compare aussi la page ouverte.
+- **CY02, CY05.** Une conversation lue pendant la visite du carnet ne revient pas en avis ; tant que la touche C sert (30 s), les étapes non citées d'une ligne finie gardent leur tour.
+- **CY04.** L'avis s'élargit en fenêtre étroite (proposition du relecteur, après contrôle qu'il ne touche pas le rappel du centre), avec une planche à 960 points de large. La règle des trois lignes vaut à toutes les largeurs.
+- **CZ01.** La consigne « À lire au carnet (C). » devient insécable en entier ; attentes en texte brut réalignées et listées.
+- **CZ03, CX04.** Quand un seul fait est cité pour plusieurs étapes : « 2 étapes franchies par Alix, dont celle-ci. {fait} », puis les formes de repli proposées, compte devant et plafond de 100 signes gardés. Pas de tête à deux-points devant un fait qui en contient un.
+- **CZ07.** « {n} étapes franchies à deux. » quand toutes les étapes de la ligne sont à deux.
+- **CZ04 (part du lot B).** Trois faits à réécrire pour ne plus dire « l'autre » après un prénom.
+- **CZ02.** La planche se refait à la largeur du jeu, avec l'icône et des faits réels.
+- **CZ08 (incertain).** À établir par un essai : la zone d'annonce pour lecteur d'écran au moment où le texte change.
+- CY06, CZ05 et CZ06 réfutés.
+- **Cahier.** La correction « À lire au carnet » (conversation jamais lue) contre « Relire » (bouton) s'inscrit à l'historique du cahier par consigne de la maître.
+
+
+## Étude de 13 h 11 : ce que rapporte la cueillette à Aubrune (CA-13)
+
+Étude confiée à un game designer (senior), vérifiée par la maître. Le script `docs/jeux/jeu-1/simulations/economie_aubrune.py` ne comptait rien de ce qui se ramasse sur la carte. Il gagne l'option `--avec-cueillette`, qui lit les données du jeu ; sans l'option, sa sortie est identique à l'octet près (vérifié par la maître sur les données de `main` et sur celles de la tête, 11 412 octets). Document : `docs/jeux/jeu-1/refonte/economie-aubrune-cueillette.md`.
+
+Résultat rejoué par la maître sur la tête : duo médian, troisième pièce au jour 19 (cahier : 21), étage au jour 32 (cahier : 34). Trois propositions chiffrées : deux plafonds de marchands baissés (jours du cahier tenus), prix des pièces relevés, ou le cahier suit le jeu. C'est un changement du cahier : question 71 posée au client, avec la recommandation « le cahier suit le jeu ». Rien n'est changé dans le jeu ni dans le cahier. À part : la violette et la capucine de la friche n'ont ni acheteur ni recette.
+
+## Relecture contradictoire de 13 h 42 : tramway d'Hautefonte, tranche 4
+
+Tramway d'Hautefonte, tranche 4 (`90de1103`), fusionné sans conflit. Tête contrôlée : `3bbedcfa` (avec le second sha du lot B et la petite tâche 3).
+
+Contrôles relancés par la maître sur `3bbedcfa` : types et eslint propres ; Aubrune 0 erreur, quêtes 0 erreur, cohérence 0 erreur ; Hautefonte fabriquée, cohérence 0 erreur ; build monté vert, poids monté rouge sur le seul nombre de fiches (265 pour 160, question 69, inchangé) ; build fermé vert (index 2 019 890 octets), poids fermé 2 sur 2 ; sons code 0 ; suite complète 3 489 sur 3 489 (398 fichiers, 1 460 s). Images regardées par la maître : `38-tranche-4-vers-hauteurs-avant-apres` (tunnel puis terrasse des Hauteurs) et `40-tour-de-nuit-port-et-gare` (rame éclairée lisible, tour coupée par le cadre à la Gare). Relecture : un relecteur d'états, deux chasses, deux contradicteurs. Sept essais existants modifiés, tous jugés réalignés ou renforcés ; le budget de la rame reste mesuré dans son cas coûteux.
+
+### États des corrections
+
+| Point | État | Reste |
+|---|---|---|
+| TY01 | en partie | 1) L'ancienne maquette sert encore, réduite, au bout de l'avenue (distantTower, voyage-decor.ts:2018, échelle 0,68). Elle fait environ 5,5 m de haut avec une porte d'environ 0,63 m, pied visible sur la chaussée, et paraît plus basse que les maisons voisines (planches 36 et 37). La vue est orthographique et la correction demandait un pied caché. 2) Par calcul, non vu à l'écran : sur la Rapide Gare vers Arcades, le viaduc commence dès 24 m et la tour lointaine s'allume d'un coup à 44 m (avenue.tower.near), à environ -6 m du milieu, en pleine image. La Rapide est encore fermée. 3) L'essai lit tower.door et tower.height dans les réglages, pas la porte dessinée ni la tour lointaine. |
+| TY02 | corrige | L'essai compare les noms de décor, pas les formes : si « voies » dessinait le pont tournant, il resterait vert. |
+| TY03 | corrige | Aucun essai : aucun fichier de tests ne lit « valley » ni la hauteur des plans lointains. Mettre valley.mid à 0 laisserait tout vert. |
+| TY04 | corrige | Le côté n'est gardé par aucun essai : un abri remis au nord ne cacherait personne et resterait vert. |
+| TY05 | corrige | 1) Vitres allumées la nuit : aucun essai, seulement la planche 32. 2) La borne « moins d'un cinquième » mesure la surface des boîtes des caisses effacées, pas les couches. Une caisse vaut environ 6 à 7 % de l'image (mon calcul) : elle ne rougirait qu'avec trois caisses ou plus. Sans le voile, ce chiffre serait le même ; seules les assertions sur le voile gardent TY05. |
+| TY06 | corrige | 1) Aucun voyageur ne se voit dans la rame croisée, ce que le constat relevait aussi. 2) Aucun essai : RideScene est toujours construit avec models = null (tests/rendu/tramway-voyage.test.ts:53), donc seule la coque de secours est testée. 3) Coût hors mesure : avec les vrais modèles (17 et 13 maillages par rame dans ville-tramway.glb, certains cachés), la rame croisée passe d'un appel à une vingtaine. Le plafond de 29 appels ne se mesure que sur la rame provisoire. L'angle mort existait déjà pour notre rame ; cette tranche l'agrandit. |
+| TY07 | en partie | 1) La scène reste figée : tout est fondu dans le morceau immobile, dont un livreur assis sur une bicyclette à l'arrêt sur la chaussée (bicycle, :1704). 2) Cette bicyclette revient à l'identique aux Arcades et aux Hauteurs, côté est. 3) Les voyageurs du quai sont les mêmes aux quatre arrêts. 4) Aucun essai propre : « les quatre arrêts se distinguent » compare la forme entière, donc retirer foreground resterait vert. |
+| TY08 | corrige | Aucun essai. Le nouveau pilier passe devant la rame en marche ; l'essai « ne cache pas les joueurs » ne couvre que les arrêts, donc ce masquage bref n'est ni mesuré ni interdit. |
+| TX08 | corrige | rien |
+| TZ01 | corrige | Aucun essai : remettre « Sans visa » resterait vert. Rien ne contrôle non plus que Jo et l'objectif soient retirés quand un quartier ouvre ; ce n'est écrit que dans le README des captures. |
+| TZ02 | corrige | L'essai ne joue que les jours 1 et 2, détails déjà vus ; je n'ai pas trouvé de défaut hors de ce champ. |
+| TZ03 | corrige | L'avis « Vu par la vitre : n sur 4 » (interface/tramway/index.ts, tram_sight) n'a pas d'essai. |
+| TZ04 | corrige | rien |
+| TZ05 | corrige | Les trois mentions de l'Indicateur (interface/tramway/indicateur.ts, sightPage) et la phrase du cadeau n'ont aucun essai : une inversion entre toi et l'autre passerait. |
+| TZ06 | corrige | rien |
+| TZ07 | corrige | rien |
+| HORLOGE (tramway.pauses, ownClock) | corrige | 1) JF02 reste ouvert : hurryClock (index.ts:344) et l'attente à deux (rue/index.ts:117) appellent addMinutes sans lire clockStands. Une scène ne démarre pas si quelqu'un est à bord (lecteur.ts:124), donc le cas demande de monter pendant une scène ; je n'ai pas établi qu'il est jouable. 2) Le lissage à l'écran (rendu/tramway/rames.ts:411, pausesShown) n'a aucun essai : tout est testé en simulation. 3) À la neuvième pause non rattrapée, la plus ancienne est jetée sans contrôle de saut ; l'essai des dix scènes vérifie seulement la longueur et le vidage. |
+| ACCORD A (borne de 45 s) | corrige | rien |
+| SILENCE (annoncé 1,5 s, essayé à 1,7 s) | en partie | Le commentaire « jamais plus d'une seconde et demie » est inexact. L'essai ne joue que la Ceinture et des détails jamais vus : le pire cas réel (1,1 s, détail déjà noté) et la Rapide ne sont pas mesurés, alors que le README des captures dit « les deux lignes, détails vus ou non ». Correction : pas de 0,05 min, borne à 1,5 s, les deux lignes, détails vus et non vus. |
+| VALIDER.TS | corrige | slice(0, 4) limite le nombre de messages, pas le refus. repeated compare deux phrases à conditions par identité d'objet : deux fiches au texte identique mais aux bornes différentes passeraient pour deux phrases distinctes. |
+
+### Essais existants modifiés et essais neufs
+
+- `tests/rendu/tramway-voyage.test.ts` : Non affaibli dans l'ensemble, réaligné sur TY04 et TX08. 1) La liste des ouvrages passe par walkable(), qui contient les cinq ouvrages : même règle, étendue. 2) Masquage des joueurs : l'ancien total de deux tranches cachées par forme devient deux tranches d'un seul tenant. C'est plus souple pris seul, et nécessaire pour les poteaux du nouvel abri au sud. En échange, une mesure directe fait glisser chaque forme devant les deux silhouettes : un tiers caché au plus. 3) Roches : « plus d'une » devient « exactement une », avec la couverture au demi-mètre et le nombre de redessins. Réserve : le plafond de 29 appels ne voit pas la rame croisée livrée (models = null).
+- `tests/tramway-a-bord.test.ts` : Non affaibli, réaligné sur TZ03 et TZ05. L'ordre des quatre détails reste en égalité stricte, avec le joueur en plus. « Noté une fois pour les deux » devient « noté par qui était à bord », conforme à la décision. S'y ajoutent la durée d'affichage, le cadeau, le sac plein et l'heure qui file.
+- `tests/rendu/tramway-rames.test.ts` : Non affaibli. Liseré : la hauteur de plus de 2,5 m tombe avec le second anneau (TY05) ; une présence tous les 0,5 m sur les deux flancs la remplace, plus stricte sur les trous. Budget : le cas coûteux reste mesuré. Depuis cette tranche, l'intérieur ne se dessine que si un joueur est dans la rame ; sans le joueur ajouté, l'essai aurait perdu ce cas. À 8 h 17 et 18 h 17, le trajet ajouté (8 h 24 et 18 h 24) est bien celui de la rame à quai, et le point visé (206, 366) tombe entre ses deux caisses : intérieur, coque et voile sont comptés. Plafonds inchangés (tests/rendu/plafonds.ts non modifié). Deux réserves : à 22 h 06, le départ fabriqué (22 h 13) n'existe pas, donc aucun intérieur n'est mesuré, ce qui correspond au jeu puisque la rame rentre vide au dépôt ; et rien n'affirme que l'intérieur est visible, donc un changement d'horaire sortirait ce cas de la mesure en silence. Ajouter cette assertion.
+- `tests/tramway-ecran.test.ts` : Non affaibli, plutôt renforcé. Deux textes sont réalignés sur TZ07. L'attente sur « une autre rame » exige maintenant deux bandeaux non vides, ce que la relecture demandait. Nouvel essai de « Monter, vers... » avec un Port ouvert factice, demandé aussi.
+- `tests/tramway.test.ts` : Réaligné sur TZ04 et l'accord A, non affaibli. La borne passe de 25 à 45 s, ce qui s'explique par trois arrêts de 6,25 s à l'allure ordinaire. L'essai ajoute qu'un seul volontaire ne fait pas filer l'heure et que l'accord tombe à chaque tronçon.
+- `tests/tramway-paroles.test.ts` : Non affaibli : le seuil passe de plus de 8 à plus de 12 phrases liées à un décor, détails compris. Le nouveau contrôle du silence est plus lâche que son commentaire : il garde « pas trois relevés muets de suite », donc un rouge certain à partir de 2,5 s seulement, sur la seule Ceinture, détails jamais vus.
+- `tests/reseau-etat-partage.test.ts` : Non affaibli : une ligne ajoutée (pauses) à l'état rempli, donc le nouveau champ est couvert par l'essai de partage. Aucune ligne retirée.
+
+### Constats neufs
+
+| Id | Verdict | Gravité | Constat | Où |
+|---|---|---|---|---|
+| TA01 | confirme | important | Quand la scène finit avant le mouvement d'une rame, la rame s'arrête net en pleine rue, puis repart d'un coup | `src/simulation/tramway/rames.ts:286` |
+| TA02 | confirme | mineur | Sac plein, l'avis du cadeau annonce deux tickets alors que le joueur a reçu des pièces | `src/interface/tramway/index.ts:288` |
+
+Limites de la chasse « horloge-rames-et-jeu-a-deux » : Lecture et calcul seulement : aucun essai lancé, aucune partie jouée, aucune image regardée. La durée de lecture d'une scène est supposée ; les durées et les distances des rames sont calculées.  Points examinés sans défaut retenu : - Neuvième pause : `slice(-8)` oublie la plus ancienne, et une rame qui n'avançait que par elle reculerait. Il faudrait neuf scènes dont l'heure n'a pas rattrapé la première, soit moins de 21 s réelles d'horloge en marche au total. Je n'ai trouvé aucun enchaînement des scènes livrées qui y mène. - Minuit et sommeil : le filtre (`minutes >= at` et `minutes < at + ran`) efface la pause dès que l'heure sort de sa fenêtre. Une nuit dormie du soir au matin la vide. - Départ en train : `leave` (tramway/index.ts:543) n'efface pas les pauses. Une pause pas encore rattrapée resterait dans la sauvegarde et ne jouerait qu'en revenant un autre jour dans la même fenêtre d'environ 10 minutes de jeu. Effacer `pauses` dans `leave` suffirait. Trop improbable pour un constat. - Sauvegarde et reprise : la pause est validée par le schéma et gardée au premier pas. Un trajet se relit par l'heure. - Invité arrivé en cours : les pauses sont dans la tranche du lieu, envoyée complète. Je n'ai pas mesuré le débit de cette tranche, touchée jusqu'à dix fois par seconde pendant une scène. - `ownClock` : posé dans `freshRame`, seule fabrique de rames trouvée. Aucune pose oubliée. - Joueur à bord et scène de l'autre : une scène ne part pas tant que quelqu'un est à bord (scenes/lecteur.ts, `stageFree`, cas déjà suivi par TW01). Monter pendant une scène est possible : la rame reste à quai et repart à l'heure dite. - Deux joueurs dans deux rames : l'heure ne file que si les deux le demandent, et chaque vœu tombe à son arrêt. - Cadeau : un par joueur, une seule fois (fait mémorisé avant le don), jamais au sol.  Borne de 45 s : je n'ai pas trouvé le texte de l'accord A. La seule borne de 45 s repérée est dans tests/tramway.test.ts (tour complet à deux, vœu redemandé à chaque tronçon). Elle passe de 25 à 45 s, avec sa raison écrite (trois arrêts fermés de 6,25 s). Je n'ai pas vérifié la durée réelle en l'exécutant.  Non établi : si les passants de la foule, figés avec l'horloge, se trouvent sur un passage piéton quand une rame finit sa sortie. Je n'ai pas trouvé de code qui les fasse céder la voie, mais je n'ai pas pu le voir en jeu.
+
+| Id | Verdict | Gravité | Constat | Où |
+|---|---|---|---|---|
+| TB01 | confirme | mineur | Le pont tournant ne peut pas tourner : la cabine du pontier est maçonnée dans la course de la volée, le mât est posé hors de sa pile, et l'ouvrage contredit le plan | `src/rendu/tramway/voyage-decor.ts:835` |
+| TB02 | confirme | mineur | Les vignettes à 55 % et 70 % des captures 36 à 38 ne montrent pas le trajet du jeu : elles sont prises sur un tronçon de 21 s et 192 m, le vrai fait 14,6 s et 144 m | `docs/jeux/jeu-1/refonte/captures/2026-12-28-tramway/README.md:28` |
+| TB03 | confirme | important | Vue du Port, la tour de 50 m n'est pas plus haute que les immeubles d'à côté : une maquette au bout d'une rue | `src/rendu/tramway/voyage-reglages.ts:80` |
+| TB04 | confirme | mineur | À l'arrêt « Gare », il n'y a pas de gare : la tour est seule sur une esplanade, alors que le plan l'accole au hall | `src/rendu/tramway/voyage-decor.ts:1510` |
+| TB05 | confirme | mineur | Les Hauteurs n'ont pas de vue : la terrasse cache presque toute la ville descendue, il reste deux toits devant de grands panneaux gris vides | `src/rendu/tramway/voyage-scene.ts:728` |
+| TB06 | confirme | mineur | À la Gare, l'avenue sans sa tour devient une rampe grise qui monte et s'arrête dans le ciel | `src/rendu/tramway/voyage-decor.ts:1873` |
+| TB07 | confirme | mineur | Le cadran de l'Horloge est barré de cinq traits horizontaux, que la grande horloge rend visibles et qui se confondent avec les aiguilles | `src/rendu/tramway/voyage-decor.ts:2112` |
+| TB08 | confirme | mineur | Les chevaux des fiacres et charrettes se lisent comme des chameaux, et la nouvelle station de fiacres les met au premier plan de la Gare | `src/rendu/tramway/voyage-decor.ts:1755` |
+
+Limites de la chasse « voyage-metropole-et-rendu » : Lecture seule : rien n'a été lancé. Les positions, projections et instants viennent du code et de petits calculs ; les images ont été lues à leur taille livrée, avec quelques agrandissements faits dans le dossier temporaire puis effacés.  Coût par pixel : je n'ai rien trouvé à signaler, mais aucun temps d'image n'est mesuré. La ville du voyage est en matière opaque. Le voile (voile.ts) ramène la caisse effacée à une seule couche mêlée, au prix d'une seconde passe de profondeur sur ses pièces. La carte d'abri ne se redessine plus en plein tunnel. Je n'ai pas vérifié la part d'un cinquième d'image annoncée.  Rame à quai (31 à 33) : une seule couche, vitres allumées la nuit, un seul contour au sol. La visée est imposée dans l'Atelier, donc je n'ai pas vu le passage du plein à l'effacé en jeu.  Ce qui tient : le pont de pierre se distingue du pont tournant, le viaduc porte sur ses palées, l'abri est du bon côté, le portail du tunnel est posé au sol, les plaques se lisent la nuit.  Vu sans en faire un constat : - Le reste de TY07 : aux quatre arrêts, les mêmes personnages attendent aux mêmes places (manteau jaune et assis vert sous l'abri, deux chapeaux rouges à droite). Seul le premier plan de la chaussée change. - À l'arrêt du Port, l'arbre est exactement derrière le mât et sa lanterne (36 et 40). - Le pied sud du portail du tunnel passe devant les joueurs pendant une fraction de seconde. - Dans le plan, le pont du Port est une rampe au-dessus d'une rue ; ici il passe sur des voies ferrées. Je n'ai pas trouvé si cet écart est décidé par écrit. - Sur la Rapide, encore fermée aux joueurs, la tour lointaine apparaît d'un coup dans le cadre sur le viaduc, à 44 m du départ (calcul). À corriger avant d'ouvrir cette ligne.
+
+
+### Détail des constats importants
+
+**TA01.** L'avance d'une rame vaut `min(at + ran, restOf)` (rames.ts:284-286). `ran` ne grandit que tant que l'horloge est figée (tramway/index.ts:494-513). Dès que l'heure reprend, `at + ran` devient donc une constante, et `max(minutes, at + ran)` immobilise la rame jusqu'à ce que l'horloge la rattrape. L'arrêt dure autant que la partie de la scène où elle roulait.  Exemple : la Ceinture de 10 h 12 quitte la Gare. Elle met 21 s réelles à sortir (`exit` 120 m, gare.json:35 ; 7 m/s, accélération 0,9). Cinq secondes après, un joueur finit de parler à Corbière et la scène d'une réplique « Trois sucres » part (le-bureau-512.json, `play_scene` le-the-de-corbiere). Le duo la lit en 6 s. Calcul fait avec les formules du code : la rame est à 11,7 m au début de la scène et à 49,8 m à la fin. Elle reste à 49,8 m pendant 6 s, puis repart d'un coup à 7 m/s.  Pendant cet arrêt, sa pose dit toujours `moving` et 7 m/s : la voie reste barrée avec la marge d'une rame qui roule (monde/trains.ts:474 et 497). Une rame en approche (6,7 s) fait de même à quelques mètres du quai, portes fermées.  Même cause si une seconde scène commence avant le rattrapage : la rame attend encore que `at2 + ran2` dépasse l'ancienne avance. L'hôte et l'invité voient le même arrêt. C'est une régression du lot : avant, l'horloge courait jusqu'à l'arrêt des rames.  L'essai ne le voit pas. « la scène finie, l'heure rattrape » fige 40 s, assez pour que tout soit à quai. « une seconde scène » fige 12 s, mais n'exige que moins d'un mètre par dixième de seconde, ce qu'une rame immobile respecte (tests/tramway-horloge.test.ts).
+
+Correction proposée : Garder l'avance pendant que l'heure court, au lieu d'une heure fixe : pour chaque pause où la rame était en vue, `time = max(minutes, min(minutes + ran, restOf(...)))`, les avances de plusieurs pauses s'ajoutant. La rame finit alors son mouvement à son allure, puis attend. N'oublier une pause (tramway/index.ts:495) que lorsque plus aucune rame n'est en avance, et non dès que `minutes >= at + ran`. Adapter `pauseRuns` de la même façon.  Ajouter un essai : figer 3 s puis 6 s pendant une sortie de 120 m et pendant une approche, et exiger que la tête avance à chaque dixième de seconde jusqu'au quai ou à la sortie de vue.
+
+**TB03.** Captures 36 (droite), 37 (gauche) et 40 (gauche). La tour lointaine fait 7,75 m à la flèche, multipliés par 0,68, soit 5,3 m. Les maisons qui l'encadrent ont 4 à 6 niveaux de 1,02 m (voyage-decor.ts:1882 et 1906), soit 5,2 à 7,2 m avec le toit. La tour égale donc une maison de quatre étages et reste sous celles de six. Elle ne semble dépasser que parce qu'elle est posée 7,6 m plus au nord. Son pied, sa porte et son perron se voient en entier au milieu de la chaussée. L'agrandissement a corrigé la tour de la Gare, pas celle-ci, que l'on voit au Port et au début du trajet vers les Arcades. À la même minute, un voyageur dit « La tour est si haute qu'on peut être en retard de très loin ». Son cadran fait environ 38 pixels de large sur l'écran de 1536 points : l'heure ne s'y lit pas de jour (capture 37).
+
+Correction proposée : Le haut du cadre est déjà atteint (calcul : flèche à 13,1 m projetés pour 13,2), donc agrandir seul ne suffit pas. Baisser à 2 ou 3 niveaux les maisons sur 10 m de part et d'autre de l'avenue, avancer la tour à z -30 avec une échelle d'environ 0,9 (7,3 m, soit près du double de ses voisines) et cacher son soubassement derrière un rang de toits bas ou d'arbres. Élargir le cadran, avec deux aiguilles épaisses et quatre repères. Essai : hauteur de la tour au moins 1,7 fois celle de la plus haute maison à moins de 10 m.
+
+### Décisions de la maître
+
+- **TA01 (important).** Quand une scène finit avant le mouvement d'une rame, la rame ne s'arrête plus net : elle garde son avance et finit son mouvement à son allure (correction proposée par le relecteur), avec l'essai « figer 3 s puis 6 s pendant une sortie de quai ». À faire avant tout le reste.
+- **TB03 (important) et TY01.** La tour vue du Port doit dominer ses voisines : maisons basses de part et d'autre de l'avenue, tour avancée et agrandie, pied caché, cadran lisible (TB07 : un seul code de partie pour l'émail). Essai sur le rapport des hauteurs. La Rapide : la tour lointaine ne s'allume plus d'un coup en pleine image.
+- **TB04.** À l'arrêt « Gare », l'amorce du hall s'accole à l'ouest de la tour, comme au plan ; la vasque redevient la borne de fonte verte du dossier.
+- **TB01.** Le pont tournant suit le plan : pile et pivot contre une rive, cabine hors du cercle balayé, portique à deux jambes.
+- **TB02.** Les planches 36 à 38 se refont à la vraie durée du tronçon (14,58 s) ; la page d'essai lit la durée dans les données ; si la tour doit se voir du pont, un essai le garde sur les vraies durées.
+- **TB05, TB06.** Les Hauteurs ont une vraie vue (toits et fenêtres en contrebas, pas des panneaux gris) ; l'avenue sans tour reçoit trottoirs et fond.
+- **TB08.** Le cheval se redessine (encolure inclinée, oreilles) : il sert aussi aux voitures de la future circulation.
+- **TY07.** La bicyclette quitte la chaussée et ne revient pas à l'identique à deux arrêts ; les voyageurs du quai varient par arrêt.
+- **TA02.** Sac plein, l'avis dit ce qui a été donné (le prix des tickets).
+- **Essais manquants à écrire** (aucun ne garde aujourd'hui la correction) : TY03 (ville en contrebas), TY04 (côté de l'abri), TY05 (vitres de nuit), TY06 (rame croisée avec les vrais modèles, coût mesuré : le plafond d'appels ne se mesure que sur la rame provisoire), TY08, TZ01.
+- **Silence.** Le commentaire dit vrai ou l'essai garde 1,5 s : la mesure se fait sur les deux lignes et le cas « détail déjà noté ».
+- **TW01** attend toujours « lecteur.ts libre pour le tramway ».
+
+
+## Relecture contradictoire de 13 h 42 : lot B, « à deux », et petite tâche 3
+
+Lot B, second sha (`f3126e73`) et petite tâche 3 (`7e81c339`), fusionnés sans conflit. Tête contrôlée : `3bbedcfa`, mêmes contrôles que la section du tramway ci-dessus.
+
+Relecture : un relecteur d'états, une chasse, un contradicteur. Quatre essais existants modifiés, tous jugés renforcés (ajouts seuls). Aucun constat important après contradiction.
+
+### États des corrections
+
+| Point | État | Reste |
+|---|---|---|
+| CY01 | corrige | L'essai demandé par la maître (« relie moteur, réseau et affichage par un essai », revue ligne 7463) n'existe pas. Chaque morceau est essayé à part : le moteur sur `sim.events` seulement (tests/histoire-a-deux-aubrune.test.ts:102-136), l'affichage avec un événement fabriqué (tests/etape-franchie.test.ts:747-772). Aucun essai ne fait passer un `quest_step_done` avec `shared` par `EventsSchema` ou par l'invité ; l'ajout de reseau-etat-partage ne couvre que `who` dans la mémoire. Scénario non gardé : si `shared` disparaît du schéma strict, l'essai du moteur et celui de l'affichage restent verts à l'exécution, alors que l'invité perdrait tout le message d'événements du pas. Seul le contrôle des types le verrait. À ajouter : la scène d'Honorine jouée par hôte et invité, avec l'avis lu sur les deux écrans. |
+| CW04 | en partie | Constats mineurs. 1) Potager ou ronces après reprise : J1 sème trois cases, on quitte, on reprend, J2 sème les trois autres. Les gestes vivent hors de la sauvegarde (en-tête d'auteurs.ts:1-5, WeakMap ligne 20), donc J1 lit « Étape franchie par J2 » et J2 rien : le défaut d'origine demeure là. La limite est écrite, sans essai. 2) `forgetHelpers` (auteurs.ts:50-61) garde le dernier à avoir touché l'objet avant l'ouverture, alors que son commentaire dit que « le travail d'avant ne compte plus ». J1 bêche ou arrose une case avant l'étape potager, J2 sème les six après : l'avis dit « à deux ». Aucun essai ne couvre cette fonction, ni `shared` sur une récolte ou un semis. 3) Toute étape avec une remise sort par `{ by: giver }` ou par `first !== second` (moteur.ts:281, 288), sans `authorsOf`. Dans les données lues, seul `repas` (ceux-qui-partent) mêle une remise et un fait, et ce fait (cuisine restaurée, logement/index.ts:120) n'a de toute façon pas de `who`. Les remises simultanées restent dites « à deux » par `deliveredTogether`. 4) Latent : un compteur (`fact_at_least`) monté par les deux ne retient que le dernier (auteurs.ts:72-74 écarte `spoken.players`). Aucune étape livrée n'emploie cette condition. 5) Essai non modifié devenu trompeur : voir auteur-d-etape.test.ts dans tests_affaiblis. |
+| CZ04 | non corrige | Réécrire les trois faits, comme la maître l'a confié au lot B (revue ligne 7470). Le lot livré ne l'annonce pas. |
+| Insécables des six faits (décision du lot C tranche 10) | corrige | rien |
+| PC02 (petite tâche 3) | corrige | Limites mineures. L'essai donne au second écran le monde de l'hôte, pas la réplique d'un invité passée par le réseau. La brique `gather` (cueillir.ts:42) émet aussi `not-yet-back`, mais n'a pas de `takenText` : elle dit toujours « Pas encore repoussé », c'est hors de la demande. |
+| PC01 (et PB02) | non corrige | Ces diffs réparent le mécanisme, pas les données : le texte reste à écrire dans les fiches des dons, tâche confiée aux plans d'Hautefonte (revue, décisions de 11 h 50). Hautefonte est fermé dans le jeu livré, donc sans effet visible aujourd'hui. |
+| PC03 à PC06, PD01 à PD08 | non verifiable | Hors de ces deux lots ; leur état actuel dans la copie n'a pas été relu. |
+
+### Essais existants modifiés et essais neufs
+
+- `tests/histoire-a-deux-aubrune.test.ts` : Non affaibli, renforcé : seulement des ajouts, aucune attente existante touchée. Les quatre cas d'Honorine (chaque joueur en dernier, avec et sans reprise) et la commande du jardin rougiraient si le moteur n'émettait plus `shared` ; le cas de reprise rougirait sans `who`. Le témoin inverse est là (radis et œufs du même joueur : `shared` absent). Limite : l'essai s'arrête à `sim.events`, sans réseau ni affichage, et ne couvre ni semis ni récolte.
+- `tests/reprise-texte.test.ts` : Non affaibli, renforcé : les trois essais d'origine sont inchangés, deux sont ajoutés avec un vrai appui du second joueur et la vraie interface. Le premier rougit si l'on défait le changement. Le second (« Pas encore repoussé » sans champ) garde le repli et serait vert avant comme après, ce qui est normal.
+- `tests/reseau-etat-partage.test.ts` : Réaligné et renforcé, pas affaibli : l'essai exige que chaque champ déclaré de l'état soit rempli par le scénario, donc le nouveau champ `who` imposait cet ajout. `who` n'a pas été mis dans la liste des exceptions `LOCAL` : la comparaison hôte et invité prouve qu'il voyage. L'ajout ne prouve rien sur `shared`, qui est un champ d'événement.
+- `tests/valider-dialogues.test.ts` : Non affaibli, renforcé : une attente ajoutée (chiffre suivi d'une espace ordinaire et d'une lettre, ou « h » suivi d'un chiffre), les précédentes sont intactes. Elle rougirait sur les anciens textes des six faits. Elle ne porte que sur les faits d'Aubrune.
+- `tests/auteur-d-etape.test.ts (non modifié par ces diffs)` : Non affaibli par une modification, mais devenu trompeur. L'aide `doer` refabrique l'événement avec `by` seul (lignes 55-58) et perd `shared`. Pour les ronces et la sixième case, où les deux joueurs travaillent, le moteur émet désormais `shared: true` d'après la lecture du code, et l'auteur reçoit lui aussi la ligne en jeu ; l'essai affirme pourtant « jamais chez l'auteur » et reste vert. À corriger : passer le vrai événement à `stepLine` et attendre `shared` dans ces deux cas, ce qui couvrirait aussi la récolte et le semis. Aucun essai n'a été lancé, conclusion par lecture.
+
+### Constats neufs
+
+| Id | Verdict | Gravité | Constat | Où |
+|---|---|---|---|---|
+| BO01 | confirme | mineur | Ronces arrachées ensemble : l'avis dit « par Bob » parce que seul le dernier coup de chaque pied compte | `src/simulation/quetes/auteurs.ts:45` |
+| BO02 | refute | mineur | Potager : « Étape franchie à deux » alors qu'un seul a bêché et semé les six cases | `src/simulation/quetes/auteurs.ts:58` |
+| BO03 | confirme | mineur | Étape « repas » (cuisine à refaire et pot-au-feu) : la remise efface la part de l'autre, jamais « à deux » | `src/simulation/quetes/moteur.ts:281` |
+| BO04 | confirme | mineur | Honorine : le dernier à l'écouter est maintenant invité à lire au carnet la moitié qu'il doit demander à l'autre | `src/interface/etape-franchie.ts:82` |
+| BO05 | confirme | mineur | Reprise entre deux gestes au jardin : la part d'avant la sauvegarde est perdue, l'étape revient au dernier seul | `src/simulation/quetes/auteurs.ts:20` |
+
+Limites de la chasse « a-deux-en-jeu » : Tout est établi par lecture et petits calculs : aucun essai, build ni navigateur lancé, aucun scénario rejoué, aucune image regardée. La copie de lecture est à 3bbedcfa (tranche tramway par-dessus 772e80cc) ; cette tranche ne touche aucun des fichiers source cités (quetes, etape-franchie, modeles, conversation).  Cinq constats et non huit : je n'ai rien trouvé d'autre d'assez solide.  Vérifié sans défaut trouvé : - Trace `who` des faits : une seule valeur par fait déjà existant, sauvée avec la progression, remplacée et non empilée, donc ni croissance ni poids réseau notable. `noteSpoken` ne touche la tranche que si l'auteur change. La trace en mémoire des gestes est bornée par le nombre d'objets et de faits, et reste chez l'hôte. - Les trois étapes d'Aubrune à deux faits de conversation (honorine, commande-jardin, bruit-jeanne-versions) : pas de faux « à deux » trouvé. Les faits sont protégés contre la réécriture par l'autre, y compris si les deux parlent ensemble à Firmin ou à Honorine. - Aucune étape livrée n'emploie `fact_at_least` ; si une le fait un jour, `who` ne garde que le dernier joueur, donc un compteur monté à deux ne dira jamais « à deux » (auteurs.ts:74). - Avis pendant un écran, une conversation ou une scène : la file attend, comme avant ce lot. La perte de « à deux » dans une ligne groupée est déjà connue (CZ07), non reprise ici. - `shared` est lu de la même façon chez l'hôte et l'invité ; le schéma strict de l'événement l'accepte. Une différence de version entre les deux jeux est refusée à la connexion (reseau/compatibilite.ts). - `takenText` à l'appui : même fonction que la bulle, repli « Pas encore repoussé » pour les cueillettes sans fiche `harvest`. Il est rendu pour « pas encore revenu » seulement, donc jamais après la repousse, hormis la fin normale de l'affichage (1,6 s). Il fait 2 à 40 signes. Il ne distingue pas celui qui vient de prendre l'objet, comme le texte commun avant lui. Aucune fiche livrée ne le remplit encore (PC01, connu). - Insécables : aucune comparaison de texte cassée trouvée dans src. Les cinq avis « à deux » calculés tiennent sous 100 signes, renvoi au carnet compris (82 à 93). Le retour à la ligne en 960x540 n'a pas été rendu, donc pas établi. La place d'un `takenText` de 40 signes dans la bulle au bord de l'écran non plus.
+
+
+### Détail des constats importants
+
+### Décisions de la maître
+
+- **CY01.** Corrigé. Il manque l'essai demandé : la scène d'Honorine jouée par un hôte et un invité, l'avis lu sur les deux écrans (aujourd'hui, retirer `shared` du schéma strict ferait perdre à l'invité tous les événements du pas sans qu'un essai rougisse).
+- **BO01.** Les coups non finals comptent : deux joueurs sur le même pied de ronces lisent « à deux ».
+- **BO05, CW04 (1).** Les gestes du jardin (semis, ronces) gardent leur auteur à la sauvegarde, comme les faits : la limite écrite ne tient plus lieu de correction, puisque l'avis ment après une reprise. À borner et à purger à la fin de l'étape.
+- **CW04 (2).** `forgetHelpers` fait ce que dit son commentaire (le travail d'avant l'ouverture de l'étape ne compte plus), avec un essai.
+- **BO03.** Une étape avec remise et fait (« repas ») : la part de l'autre compte ; le fait de restauration reçoit son auteur.
+- **BO04.** Le dernier à écouter Honorine n'est pas invité à lire au carnet la moitié qu'il doit demander à l'autre : pour un récit que l'autre seul a entendu, l'avis dit de le lui demander, ou se tait.
+- **Essai trompeur.** `tests/auteur-d-etape.test.ts` : l'aide `doer` passe le vrai événement (avec `shared`) ; l'attente « jamais chez l'auteur » se réaligne sur la décision « à deux » (ligne à signaler avant de pousser).
+- **CZ04.** Les trois faits restent à réécrire (consigne déjà envoyée au lot B).
+- **PC01.** Le mécanisme est réparé ; le texte `takenText` des fiches des dons reste à écrire par les plans d'Hautefonte.
+- BO02 réfuté.
+

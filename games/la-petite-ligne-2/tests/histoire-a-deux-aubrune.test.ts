@@ -4,7 +4,10 @@ import { describe, expect, it } from 'vitest';
 import type { PlayerIndex } from '../src/donnees/schemas/communs';
 import type { Sim } from '../src/simulation/noyau/pas';
 import { remember } from '../src/simulation/regles/memoire';
-import { contextOf, wait } from './aides-l3';
+import { giveItem } from '../src/simulation/sac/actions';
+import { startTalk } from '../src/simulation/dialogues/conversation';
+import { visit } from './aides-visite';
+import { act, contextOf, wait } from './aides-l3';
 import { reopen } from './aides-scenes';
 import { ACT_1, ACT_2, aubruneAt, aubruneContent, passed, talk } from './aides-suites-aubrune';
 
@@ -72,4 +75,63 @@ describe('l’histoire d’Aubrune à deux', () => {
       players.some((p) => p.needs.sleep >= 80) && players.some((p) => p.needs.hygiene >= 55);
     expect(both).toBe(done);
   });
+
+  const doneEvent = (events: Sim['events'], step: string) =>
+    events.find((e) => e.type === 'quest_step_done' && e.step === step);
+
+  /** Parle jusqu'à ouvrir ce dialogue, le lit, et rend les événements. */
+  function tell(sim: Sim, player: PlayerIndex, villager: string, id: string): Sim['events'] {
+    const dialogue = content.places.aubrune?.dialogues.find((d) => d.id === id);
+    if (dialogue === undefined) throw new Error(id);
+    const events: Sim['events'] = [];
+    visit(sim, player, villager);
+    expect(startTalk(contextOf(sim), player, villager, dialogue)).toBe(true);
+    for (let i = 0; i < 8 && sim.world.players[player].talk !== null; i++) {
+      act(sim, player, { type: 'talk_next' });
+      events.push(...sim.events, ...wait(sim, 0.3));
+    }
+    return events;
+  }
+
+  function honorineOpen(): Sim {
+    const sim = aubruneAt(content, { [ACT_1]: true, [VISITS]: stepsUntil(VISITS, 'honorine') });
+    sim.world.minutes = 600;
+    for (const key of ['honorine-suite', 'honorine-debut'])
+      Reflect.deleteProperty(sim.world.progress.memory, `aubrune.voisins.${key}`);
+    remember(contextOf(sim), 'aubrune.voisins.honorine', 'ouvert', 'duo');
+    return sim;
+  }
+
+  for (const last of [0, 1] as const)
+    for (const saved of [false, true])
+      it(`une moitié chacun, J${String(last + 1)} le dernier${saved ? ', partie reprise entre les deux' : ''}: étape faite à deux`, () => {
+        const first = last === 0 ? 1 : 0;
+        let sim = honorineOpen();
+        expect(
+          doneEvent(tell(sim, first, 'honorine', 'honorine-debut'), 'honorine'),
+        ).toBeUndefined();
+        if (saved) sim = reopen(sim);
+        expect(doneEvent(tell(sim, last, 'honorine', 'honorine-suite'), 'honorine')).toMatchObject({
+          by: last,
+          shared: true,
+        });
+      });
+
+  for (const [eggs, shared] of [
+    [1, true],
+    [0, undefined],
+  ] as const)
+    it(`commande du jardin: radis de J1, œufs de J${String(eggs + 1)}`, () => {
+      const sim = aubruneAt(content, { [ACT_2]: stepsUntil(ACT_2, 'commande-jardin') });
+      sim.world.minutes = 600;
+      for (const key of ['legumes-donnes', 'oeufs-donnes'])
+        Reflect.deleteProperty(sim.world.progress.memory, `aubrune.acte2.${key}`);
+      remember(contextOf(sim), 'aubrune.acte2.commande-jardin', 'ouvert', 'duo');
+      expect(giveItem(contextOf(sim), 0, 'radis', 4)).toBe(4);
+      tell(sim, 0, 'firmin', 'firmin-radis-merci');
+      expect(giveItem(contextOf(sim), eggs, 'oeuf', 4)).toBe(4);
+      const done = doneEvent(tell(sim, eggs, 'firmin', 'firmin-oeufs-merci'), 'commande-jardin');
+      expect(done).toMatchObject({ by: eggs });
+      expect(done?.type === 'quest_step_done' ? done.shared : null).toBe(shared);
+    });
 });

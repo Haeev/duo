@@ -176,7 +176,7 @@
         {
           "id": "lucie",
           "objective": "Une lueur, ça se photographie. La factrice a un appareil et pas une minute: tente ta chance.",
-          "doneText": "Lucie photographiera la voie à 5 h 12.",
+          "doneText": "Lucie photographiera la voie à 5 h 12.",
           "target": {
             "villager": "lucie"
           },
@@ -1191,7 +1191,7 @@
         {
           "id": "marthe-sonne",
           "objective": "Porte à Marthe l'heure certifiée par Ambroise.",
-          "doneText": "Marthe sonnera à 5 h 12, la vraie.",
+          "doneText": "Marthe sonnera à 5 h 12, la vraie.",
           "target": {
             "villager": "marthe"
           },
