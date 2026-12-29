@@ -530,10 +530,9 @@ export const tramSystem: GameSystem = {
       if (stale) return true;
       // Trop tard: l'appui était pour la rame, il ne sert à rien d'autre (ni au plat en main).
       const place = here(sim);
-      // L'écran nomme ce qu'il montrait: autre chose qu'une portière n'a pas manqué la rame.
-      const other =
-        intent.target !== undefined &&
-        (intent.target === null || parseRameAim(sim, intent.target) === null);
+      // L'écran nomme ce qu'il montrait: autre chose qu'une portière n'a pas manqué la rame. Rien
+      // (`null`): la portière vient peut-être de s'effacer sous le doigt, la date en décide.
+      const other = typeof intent.target === 'string' && parseRameAim(sim, intent.target) === null;
       const missed =
         place === undefined || other ? null : missedRame(sim, place, player, intent.tick);
       if (missed === null) return false;

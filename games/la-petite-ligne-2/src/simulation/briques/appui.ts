@@ -19,13 +19,15 @@ interface Memory {
   readonly taken: [Taken | null, Taken | null];
   /** Le dernier objet que chacun a ramassé jusqu'au bout, ou arraché pour de bon. */
   readonly picked: [string | null, string | null];
+  /** Le dernier pas où chacun était en plein geste. */
+  readonly busy: [number, number];
 }
 const memories = new WeakMap<object, Memory>();
 
 function memoryOf(world: object): Memory {
   let memory = memories.get(world);
   if (memory === undefined) {
-    memory = { taken: [null, null], picked: [null, null] };
+    memory = { taken: [null, null], picked: [null, null], busy: [-1, -1] };
     memories.set(world, memory);
   }
   return memory;
@@ -39,6 +41,41 @@ export function noteGroundTaken(look: Look, player: PlayerIndex, next: string | 
 /** Ce joueur vient de prendre cet objet au sol jusqu'au dernier, ou d'arracher ce meuble. */
 export function notePicked(look: Look, player: PlayerIndex, id: string): void {
   memoryOf(look.world).picked[player] = id;
+}
+
+/** À chaque pas: ce joueur est en plein geste. */
+export function noteBusy(look: Look, player: PlayerIndex): void {
+  if (look.world.players[player].gesture !== null)
+    memoryOf(look.world).busy[player] = look.world.tick;
+}
+
+/**
+ * Appui donné pendant son propre geste (l'écran ne nomme alors rien) et reçu après sa fin: il se
+ * perd, comme chez l'hôte où le geste court encore.
+ */
+export function pressedWhileBusy(look: Look, player: PlayerIndex, press: Press): boolean {
+  return press.target === undefined && press.shown <= memoryOf(look.world).busy[player];
+}
+
+/**
+ * Ce que ce joueur vise, viserait au pas suivant s'il continue, ou visait au pas d'avant: l'appui
+ * sans cible lui était peut-être destiné, il ne mange pas le plat tenu.
+ */
+export function aimAround(look: Look, player: PlayerIndex, aim: Aim | null): Verdict | null {
+  if (aim !== null) return late(aim);
+  const { world, content } = look;
+  const actor = world.players[player];
+  const stride = actor.body.speed / SIM_HZ;
+  if (stride <= 0) return null;
+  const at = (way: 1 | -1): boolean => {
+    const x = actor.body.x + way * stride * Math.cos(actor.body.facing);
+    const y = actor.body.y + way * stride * Math.sin(actor.body.facing);
+    const moved = { ...actor, body: { ...actor.body, x, y } };
+    const [first, second] = world.players;
+    const players = player === 0 ? ([moved, second] as const) : ([first, moved] as const);
+    return aimOf({ content, world: { ...world, players } }, player) !== null;
+  };
+  return at(1) || at(-1) ? SILENT : null;
 }
 
 /**
