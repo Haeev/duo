@@ -3,7 +3,13 @@
 // les copies de secours que l'hôte peut reprendre.
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
-import type { SaveChoiceView, SaveCopyView, SaveNoteView, SalonView } from '../../shared/state';
+import type {
+  SaveChoiceView,
+  SaveCopyView,
+  SaveNoteView,
+  SaveSummary,
+  SalonView,
+} from '../../shared/state';
 import { send } from '../bridge';
 import { percent, playedMinutes, sansEssai, t, when } from '../textes';
 import { Dialog, Icon } from '../ui/components';
@@ -20,18 +26,33 @@ export function saveReason(salon: SalonView): string | null {
   return null;
 }
 
+/** Nom d'une partie et sa vraie date: l'heure du nom est souvent celle du jeu. */
+function dated(label: string, at: number | null): string {
+  return label === '' || at === null
+    ? label
+    : `${label}, ${t.sauvegardes.choix.derniere(when(at))}`;
+}
+
 function noteText(note: SaveNoteView, role: SalonView['role'], peerName: string): string {
   const missing = t.sauvegardes.pasRecue;
   switch (note.kind) {
     case 'conflict':
       if (note.absent === true)
-        return t.sauvegardes.divergenceAbsente(note.kept, note.other, peerName);
+        return t.sauvegardes.divergenceAbsente(
+          dated(note.kept, note.keptAt),
+          dated(note.other, note.otherAt),
+          peerName,
+        );
       return note.foreign === true
-        ? t.sauvegardes.divergenceAilleurs(note.kept, note.other)
-        : t.sauvegardes.divergence(note.kept, note.other);
+        ? t.sauvegardes.divergenceAilleurs(
+            dated(note.kept, note.keptAt),
+            dated(note.other, note.otherAt),
+          )
+        : t.sauvegardes.divergence(dated(note.kept, note.keptAt), dated(note.other, note.otherAt));
     case 'elsewhere': {
       const texts = t.sauvegardes.ailleurs;
-      if (note.where === 'here') return role === 'host' ? texts.ici : texts.iciInvite(peerName);
+      if (note.where === 'here')
+        return role === 'host' ? texts.ici(peerName) : texts.iciInvite(peerName);
       return note.where !== 'there-aside' ? enFace(role, peerName) : texts.enFaceDeCote(peerName);
     }
     case 'choice':
@@ -44,12 +65,12 @@ function noteText(note: SaveNoteView, role: SalonView['role'], peerName: string)
       return t.sauvegardes.plusRecente(note.version);
     case 'unreceived':
       return role === 'host'
-        ? missing.hote(note.label, peerName, note.cause, note.other)
-        : missing.invite(note.label, peerName, note.cause);
+        ? missing.hote(dated(note.label, note.writtenAt), peerName, note.cause, note.other)
+        : missing.invite(dated(note.label, note.writtenAt), peerName, note.cause);
     case 'undelivered':
       return note.without
-        ? missing.laissee(note.label, peerName)
-        : missing.pasLivree(note.label, peerName, note.cause);
+        ? missing.laissee(dated(note.label, note.writtenAt), peerName)
+        : missing.pasLivree(dated(note.label, note.writtenAt), peerName, note.cause);
   }
 }
 
@@ -74,8 +95,9 @@ function MissingActions({
           type="button"
           class="bouton bouton-secondaire"
           data-testid="sauvegarde-reessayer"
-          disabled={salon.saveSyncing}
+          aria-disabled={salon.saveSyncing}
           onClick={() => {
+            if (salon.saveSyncing) return;
             void send('salon:retry-saves', null);
           }}
         >
@@ -111,10 +133,15 @@ function MissingActions({
 /** Jouer sans la partie de l'autre se confirme: elle ne sera pas continuée. */
 export function OlderGameDialog({
   label,
+  writtenAt,
+  playing,
   peerName,
   onClose,
 }: {
   label: string;
+  writtenAt: number | null;
+  /** Partie jouée à la place; `null`: une neuve. */
+  playing: SaveSummary | null;
   peerName: string;
   onClose: () => void;
 }): JSX.Element {
@@ -135,6 +162,18 @@ export function OlderGameDialog({
       focusBack
     >
       <p>{texts.texte(label, peerName)}</p>
+      <dl class="parties-comparees">
+        {label !== '' && (
+          <>
+            <dt class="petit texte-second">{texts.aLaisser}</dt>
+            <dd data-testid="sans-elle-laissee">{dated(label, writtenAt)}</dd>
+          </>
+        )}
+        <dt class="petit texte-second">{texts.aJouer}</dt>
+        <dd data-testid="sans-elle-jouee">
+          {playing === null ? texts.partieNeuve : dated(playing.label, playing.writtenAt)}
+        </dd>
+      </dl>
     </Dialog>
   );
 }
@@ -163,7 +202,13 @@ function PeerCopyLine({
         data-etat="unsupported"
       >
         <Icon name="info" size="small" />
-        {texts.ancienInvite(peerName)}
+        {salon.localSave === null
+          ? texts.ancienInvite(peerName)
+          : texts.ancienInvitePartie(
+              peerName,
+              salon.localSave.label,
+              when(salon.localSave.writtenAt),
+            )}
       </p>
     );
   const alone = salon.save === null;
@@ -253,10 +298,12 @@ function ChoiceRow({
 function ChoiceList({
   note,
   host,
+  selfName,
   peerName,
 }: {
   note: Extract<SaveNoteView, { kind: 'choice' }>;
   host: boolean;
+  selfName: string;
   peerName: string;
 }): JSX.Element {
   const [failed, setFailed] = useState(false);
@@ -266,6 +313,23 @@ function ChoiceList({
       setFailed(!result.ok);
     });
   };
+  const here = (
+    <ChoiceRow
+      key="here"
+      save={note.here}
+      where={texts.ici(selfName)}
+      onChoose={host ? choose('here') : null}
+    />
+  );
+  const there = (
+    <ChoiceRow
+      key="there"
+      save={note.there}
+      where={texts.enFace(peerName)}
+      onChoose={host ? choose('there') : null}
+    />
+  );
+  // Celle de l'hôte d'abord, sur les deux écrans: « prends la première » désigne la même.
   return (
     <>
       {failed && (
@@ -274,12 +338,7 @@ function ChoiceList({
         </p>
       )}
       <ul class="copies-liste" data-testid="choix-parties">
-        <ChoiceRow save={note.here} where={texts.ici} onChoose={host ? choose('here') : null} />
-        <ChoiceRow
-          save={note.there}
-          where={texts.enFace(peerName)}
-          onChoose={host ? choose('there') : null}
-        />
+        {host ? [here, there] : [there, here]}
       </ul>
     </>
   );
@@ -293,6 +352,7 @@ function enFace(role: SalonView['role'], peerName: string): string {
 
 export function SaveBlock({
   salon,
+  selfName,
   hostName,
   peerName,
   onAskNew,
@@ -300,6 +360,7 @@ export function SaveBlock({
   onAskOlder,
 }: {
   salon: SalonView;
+  selfName: string;
   hostName: string;
   peerName: string;
   onAskNew: () => void;
@@ -331,7 +392,12 @@ export function SaveBlock({
     return (
       <div class="choix-sauvegarde">
         {note}
-        <ChoiceList note={salon.saveNote} host={salon.role === 'host'} peerName={peerName} />
+        <ChoiceList
+          note={salon.saveNote}
+          host={salon.role === 'host'}
+          selfName={selfName}
+          peerName={peerName}
+        />
       </div>
     );
   const save = salon.save;
@@ -455,6 +521,7 @@ function CopyRow({
         <span class="libelle">{label}</span>
         <span class="petit texte-second copie-detail">
           {copy.label === '' ? at : `${at} · ${t.sauvegardes.raison[copy.reason]}`}
+          {copy.held && ` · ${t.sauvegardes.tenue}`}
         </span>
       </span>
       <button

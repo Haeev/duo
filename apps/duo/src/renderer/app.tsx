@@ -75,7 +75,8 @@ function EndScreen({
         )}
         {end.saveTrouble !== null && (
           <p class="ligne-icone note-sauvegarde" role="alert" data-testid="fin-non-enregistree">
-            <Icon name="warning" size="small" /> {t.sauvegardes.finEchec(end.saveTrouble.cause)}{' '}
+            <Icon name="warning" size="small" />{' '}
+            {t.sauvegardes.finEchec(end.saveTrouble, peer?.pseudo ?? '')}{' '}
             {end.lastSavedAt === null
               ? t.sauvegardes.finRien
               : t.sauvegardes.finDerniere(when(end.lastSavedAt))}

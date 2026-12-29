@@ -32,6 +32,9 @@ export const SAVE_TEXTS = {
   /** Échec d'écriture, dit par le jeu quand Duo ne sait pas le dire lui-même. */
   failed:
     'La sauvegarde n’a pas pu être écrite sur cet ordinateur. La partie continue, mais vérifie la place libre sur le disque.',
+  /** Même joueur, ordinateur remplacé ou dossier de Duo refait. */
+  newComputer:
+    '{name} joue depuis un nouvel ordinateur. Le personnage est à recréer, le reste est repris.',
   replacedGuest:
     '{name} prend la place de {previous}. Le personnage est à recréer, le reste est repris.',
 } as const;

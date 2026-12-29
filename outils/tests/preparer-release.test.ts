@@ -7,6 +7,7 @@ import {
   firstSentence,
   formatChecksums,
   hasForbiddenDash,
+  versionRefusal,
 } from '../preparer-release.mjs';
 
 const CHANGELOG = `# Journal des versions de Duo
@@ -69,6 +70,13 @@ describe('firstSentence', () => {
 });
 
 describe('contrôles et fichiers produits', () => {
+  it('refuse de publier ce code sous un numéro inférieur à 0.5.0', () => {
+    for (const version of ['0.4.1', '0.4.99', '0.1.0', 'abc'])
+      expect(versionRefusal(version), version).toContain('0.5.0');
+    for (const version of ['0.5.0', '0.5.1', '0.10.0', '1.0.0'])
+      expect(versionRefusal(version), version).toBeNull();
+  });
+
   it('repère les tirets interdits', () => {
     expect(hasForbiddenDash(`a ${String.fromCharCode(0x2013)} b`)).toBe(true);
     expect(hasForbiddenDash('a - b')).toBe(false);

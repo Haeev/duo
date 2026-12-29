@@ -9,7 +9,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import * as v from 'valibot';
-import { bouchesParGroupe } from './lieu/bouches.ts';
+import { galeriesDuPlan } from './lieu/bouches.ts';
 
 // ---- Le plan (format `plan-de-lieu`, version 1, composé par `outils/lieu/composer.ts`) ----
 
@@ -903,8 +903,8 @@ export function planToMap(
     return { a: cellOf(ax, ay), b: cellOf(bx, by), locked: l.verrou !== null };
   });
   // Bouches d'un même groupe de pièces: en atteindre une mène aux autres, par la galerie.
-  const galleries = bouchesParGroupe(plan.interieurs ?? [], plan.batiments).map((mouths) =>
-    mouths.map((m) => ({ cell: cellOf(m.x, m.y), locked: m.verrou !== null })),
+  const galleries = galeriesDuPlan(plan.interieurs ?? [], plan.batiments).map((g) =>
+    g.bouches.map((m) => ({ cell: cellOf(m.x, m.y), locked: m.verrou !== null })),
   );
   const flood = (start: number, closed: boolean): Uint8Array => {
     const seen = new Uint8Array(n);

@@ -12,6 +12,8 @@ export interface SalonGame {
   readonly saveChoice: 'continue' | 'new';
   /** Sauvegarde que l'hôte reprendrait (« Continuer »), pour l'affichage chez l'invité. */
   readonly save: { readonly label: string; readonly writtenAt: number } | null;
+  /** Nombre de choix faits par l'hôte lui-même dans ce salon; absent: Duo 0.4, qui ne le dit pas. */
+  readonly picked?: number | undefined;
 }
 
 export interface SalonState {
@@ -80,6 +82,8 @@ export type SessionInput =
       readonly type: 'select-save';
       readonly saveChoice: SalonGame['saveChoice'];
       readonly save: SalonGame['save'];
+      /** Geste de l'hôte, et non d'un Duo qui suit une partie arrivée ou finie. */
+      readonly picked?: boolean;
     }
   | { readonly type: 'join' }
   | { readonly type: 'leave' }
@@ -171,7 +175,9 @@ function apply(
       if (
         salon === null ||
         match !== null ||
-        (salon.game.saveChoice === input.saveChoice &&
+        // Un geste de l'hôte compte toujours, même pour garder la partie déjà montrée.
+        (input.picked !== true &&
+          salon.game.saveChoice === input.saveChoice &&
           salon.game.save?.label === input.save?.label &&
           salon.game.save?.writtenAt === input.save?.writtenAt)
       ) {
@@ -182,7 +188,12 @@ function apply(
         ...state,
         salon: {
           ...salon,
-          game: { ...salon.game, saveChoice: input.saveChoice, save: input.save },
+          game: {
+            ...salon.game,
+            saveChoice: input.saveChoice,
+            save: input.save,
+            picked: (salon.game.picked ?? 0) + (input.picked === true ? 1 : 0),
+          },
           ready: BOTH_FALSE,
           countdownEndsAt: null,
         },

@@ -10,6 +10,7 @@ export const PART_BYTES = 48 * 1024;
 export const MISS_CAUSES = [
   'disk-full',
   'locked',
+  'stuck',
   'other',
   'transfer',
   'too-large',
@@ -19,15 +20,21 @@ export type MissCause = (typeof MISS_CAUSES)[number];
 
 const Game = v.pipe(v.string(), v.regex(/^[a-z][a-z0-9-]{1,31}$/));
 const Sha = v.pipe(v.string(), v.regex(/^[0-9a-f]{64}$/));
+const Count = v.pipe(v.number(), v.safeInteger(), v.minValue(0));
+const Trouble = {
+  cause: v.nullable(v.picklist(['disk-full', 'locked', 'stuck', 'too-large', 'other'])),
+  /** Temps écoulé depuis la dernière sauvegarde réussie, sans passer par une horloge. */
+  agoMs: v.nullable(Count),
+};
 const Offset = v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(64 * 1024 * 1024));
 
 export const SaveMessageSchema = v.variant('k', [
   /** Demande à l'autre toutes ses têtes (à chaque connexion). */
-  v.object({ k: v.literal('compare') }),
+  v.object({ k: v.literal('compare'), n: Count }),
   /** Tête d'un emplacement: réponse à `compare`, ou écriture qui vient d'avoir lieu. */
   v.object({ k: v.literal('head'), game: Game, head: SaveHeadSchema }),
-  /** Fin de la réponse à `compare`. */
-  v.object({ k: v.literal('compared') }),
+  /** Fin de la réponse à la comparaison `n`: celle d'une comparaison abandonnée ne vaut rien. */
+  v.object({ k: v.literal('compared'), n: Count }),
   /** Cette machine a une sauvegarde de ce jeu, mais n'arrive pas à la lire (fichier tenu). */
   v.object({ k: v.literal('unread'), game: Game }),
   /** Travail long en cours (rangement, lecture lente): ne pas conclure du silence. */
@@ -50,6 +57,13 @@ export const SaveMessageSchema = v.variant('k', [
     k: v.literal('exit'),
     match: v.pipe(v.string(), v.minLength(1), v.maxLength(64)),
     ok: v.boolean(),
+    ...Trouble,
+  }),
+  /** L'hôte n'arrive pas à enregistrer la partie en cours (`cause`), ou de nouveau (`null`). */
+  v.object({
+    k: v.literal('trouble'),
+    match: v.pipe(v.string(), v.minLength(1), v.maxLength(64)),
+    ...Trouble,
   }),
   /** Demande un morceau d'une révision: c'est toujours celui qui reçoit qui mène le transfert. */
   v.object({ k: v.literal('want'), game: Game, sha: Sha, offset: Offset }),

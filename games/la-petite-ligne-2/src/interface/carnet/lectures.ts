@@ -339,7 +339,7 @@ export function worldSources(content: Content, extras: WorldSourcesExtras = {}):
         const firstDef = def?.chapters.flatMap((c) => c.steps).find((st) => st.id === first?.id);
         const target =
           glance?.quest === entry.quest
-            ? { x: glance.target.x, y: glance.target.y }
+            ? { x: glance.goal.x, y: glance.goal.y }
             : entry.done ||
                 entry.resting === true ||
                 place === undefined ||

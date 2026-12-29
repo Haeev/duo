@@ -9084,6 +9084,23 @@
     "etoffe": 40
    }
   },
+  "stair-court-paving": {
+   "bottom": 0.0,
+   "budget": 140,
+   "family": "mobilier",
+   "file": "aubrune-mobilier.glb",
+   "pourquoi": "courette de l'escalier de service: les marches de la porte à la bouche, un nez clair à chacune",
+   "size": {
+    "d": 1.72,
+    "h": 0.056,
+    "w": 1.3
+   },
+   "source": "recoltables-aubrune",
+   "triangles": 96,
+   "trianglesParMateriau": {
+    "moellon": 96
+   }
+  },
   "stair-door-chained": {
    "bottom": 0.0,
    "budget": 500,
@@ -9099,10 +9116,10 @@
    "states": {
     "open": "stair-door-chained-open"
    },
-   "triangles": 244,
+   "triangles": 274,
    "trianglesParMateriau": {
     "metal": 152,
-    "moellon": 80,
+    "moellon": 110,
     "tuile": 12
    }
   },
@@ -9122,11 +9139,28 @@
     "model": "stair-door-chained",
     "state": "open"
    },
-   "triangles": 232,
+   "triangles": 262,
    "trianglesParMateriau": {
     "metal": 140,
-    "moellon": 80,
+    "moellon": 110,
     "tuile": 12
+   }
+  },
+  "stair-door-core": {
+   "bottom": 0.0,
+   "budget": 20,
+   "family": "mobilier",
+   "file": "aubrune-mobilier.glb",
+   "pourquoi": "coeur de maçonnerie d'un jambage de l'édicule, tout entier dans la pierre: il arrête",
+   "size": {
+    "d": 0.2,
+    "h": 1.2,
+    "w": 0.8
+   },
+   "source": "recoltables-aubrune",
+   "triangles": 10,
+   "trianglesParMateriau": {
+    "moellon": 10
    }
   },
   "stair-head": {
@@ -9141,13 +9175,13 @@
     "w": 2.82
    },
    "source": "recoltables-aubrune",
-   "triangles": 276,
+   "triangles": 286,
    "trianglesParMateriau": {
     "metal": 64,
     "moellon": 44,
     "mousse": 84,
     "pierre": 72,
-    "terre": 12
+    "terre": 22
    }
   },
   "standing-clock": {
@@ -10249,17 +10283,36 @@
    "budget": 300,
    "family": "mobilier",
    "file": "aubrune-mobilier.glb",
-   "pourquoi": "la deuxième niche: l'arc de pierre autour de la porte de l'escalier de service, plaque aux trois marches, lampe au jambage",
+   "pourquoi": "la deuxième niche: l'arc de pierre autour de la porte de l'escalier de service, plaque aux trois marches, lampe au jambage, barre du verrou en travers",
    "size": {
     "d": 0.48,
     "h": 2.04,
-    "w": 1.84
+    "w": 1.9
    },
    "source": "recoltables-aubrune",
-   "triangles": 200,
+   "triangles": 268,
    "trianglesParMateriau": {
     "braise": 22,
-    "metal": 82,
+    "metal": 150,
+    "pierre": 96
+   }
+  },
+  "tunnel-niche-stairs-open": {
+   "bottom": 0.0,
+   "budget": 300,
+   "family": "mobilier",
+   "file": "aubrune-mobilier.glb",
+   "pourquoi": "la deuxième niche une fois le verrou tiré: la barre debout contre la paroi, les crochets vides",
+   "size": {
+    "d": 0.5,
+    "h": 2.04,
+    "w": 2.075
+   },
+   "source": "recoltables-aubrune",
+   "triangles": 268,
+   "trianglesParMateriau": {
+    "braise": 22,
+    "metal": 150,
     "pierre": 96
    }
   },

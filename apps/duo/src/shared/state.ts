@@ -121,7 +121,10 @@ export interface SaveCopyView {
   readonly label: string;
   /** `null`: date inconnue (copie laissée par Duo 0.4). */
   readonly writtenAt: number | null;
-  readonly reason: 'previous' | 'replaced' | 'conflict' | 'refused';
+  /** `archived`: partie plus ancienne, sortie des places de la tête; `found`: tête perdue. */
+  readonly reason: 'previous' | 'replaced' | 'conflict' | 'refused' | 'archived' | 'found';
+  /** Un autre programme tient son fichier: elle se reprendra plus tard. */
+  readonly held: boolean;
 }
 
 /** Ce que Duo a à dire de la sauvegarde à l'ouverture du salon. */
@@ -130,7 +133,9 @@ export type SaveNoteView =
   | {
       readonly kind: 'conflict';
       readonly kept: string;
+      readonly keptAt: number | null;
       readonly other: string;
+      readonly otherAt: number | null;
       /** La partie mise de côté n'est que sur l'autre ordinateur. */
       readonly absent?: true;
       /** Elle avait été faite avec un autre ordinateur. */
@@ -169,6 +174,7 @@ export type SaveNoteView =
   | {
       readonly kind: 'undelivered';
       readonly label: string;
+      readonly writtenAt: number | null;
       readonly cause: SaveTroubleView['cause'] | 'transfer' | 'unread' | 'damaged';
       /** Invité: l'hôte a choisi de jouer sans elle. */
       readonly without: boolean;
@@ -186,9 +192,13 @@ export interface SaveChoiceView {
 
 /** Écriture impossible (M-22): la partie continue, ce qui suit `lastSavedAt` n'est pas gardé. */
 export interface SaveTroubleView {
-  /** `save`: la partie elle-même; `copy`: seulement la copie de cet ordinateur (invité). */
-  readonly what: 'save' | 'copy';
-  readonly cause: 'disk-full' | 'locked' | 'too-large' | 'other';
+  /**
+   * `save`: la partie elle-même; `copy`: seulement la copie de cet ordinateur (invité); `host`: la
+   * partie, sur l'ordinateur de l'hôte (dit à l'invité).
+   */
+  readonly what: 'save' | 'copy' | 'host';
+  /** `stuck`: le système n'a jamais répondu. */
+  readonly cause: 'disk-full' | 'locked' | 'stuck' | 'too-large' | 'other';
   readonly lastSavedAt: number | null;
 }
 
@@ -205,6 +215,8 @@ export interface SalonView {
   readonly saveChoice: SaveChoice;
   /** Sauvegarde reprise, vue de l'hôte (l'invité la voit aussi). */
   readonly save: SaveSummary | null;
+  /** Invité face à un Duo trop ancien: la partie de cet ordinateur, que l'hôte ne voit pas. */
+  readonly localSave: SaveSummary | null;
   /** Hôte: copies de secours présentes sur cet ordinateur, la plus récente d'abord. */
   readonly setAside: readonly SaveCopyView[];
   readonly saveNote: SaveNoteView | null;
@@ -343,6 +355,8 @@ export type Toast =
       readonly kind: ToastKind;
       /** Pseudo de l'autre joueur. */
       readonly name: string;
+      /** `other-save`: partie que l'hôte a choisie, `null` pour une partie neuve. */
+      readonly save?: string | null;
     }
   | {
       readonly id: number;

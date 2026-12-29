@@ -63,14 +63,22 @@ const EntryFileSchema = v.pipe(
   v.object({
     ...HistoryEntrySchema.entries,
     cut: v.fallback(v.optional(v.literal(true)), undefined),
+    /** Quand cette machine l'a inscrite, à son horloge. */
+    seenAt: v.fallback(v.optional(DateSchema), undefined),
   }),
-  v.transform(({ cut, ...entry }): HistoryEntry =>
-    cut === true && entry.reason === 'stopped' ? { ...entry, reason: 'disconnect-stop' } : entry,
-  ),
+  v.transform(({ cut, seenAt, ...entry }): { entry: HistoryEntry; seenAt: string | null } => ({
+    entry:
+      cut === true && entry.reason === 'stopped' ? { ...entry, reason: 'disconnect-stop' } : entry,
+    seenAt: seenAt ?? null,
+  })),
 );
 
-function entryToFile(entry: HistoryEntry): unknown {
-  return entry.reason === 'disconnect-stop' ? { ...entry, reason: 'stopped', cut: true } : entry;
+function entryToFile(entry: HistoryEntry, seenAt: string | null = null): object {
+  return {
+    ...entry,
+    ...(entry.reason === 'disconnect-stop' ? { reason: 'stopped', cut: true } : {}),
+    ...(seenAt === null ? {} : { seenAt }),
+  };
 }
 
 /** Issue d'une entrée, vue de cette machine. */
@@ -176,8 +184,14 @@ function sameEntry(a: HistoryEntry, b: HistoryEntry): boolean {
   return content(a) === content(b) && String(a.members) === String(b.members);
 }
 
-function newestFirst(a: HistoryEntry, b: HistoryEntry): number {
-  return compareText(b.endedAt, a.endedAt) || compareText(a.matchId, b.matchId);
+/**
+ * Rang d'une séance. Écrite par une horloge en avance, elle est dans le futur: elle prend la date où
+ * cette machine l'a inscrite, sinon elle resterait en tête et cacherait les soirées suivantes.
+ */
+function rankOf({ entry, seenAt }: Known, now: number): string {
+  const limit = now + 86_400_000;
+  if (Date.parse(entry.endedAt) <= limit) return entry.endedAt;
+  return seenAt !== null && Date.parse(seenAt) <= limit ? seenAt : '';
 }
 
 /** Fichiers lus en même temps au plus. */
@@ -194,6 +208,7 @@ function compactTime(iso: string): string {
 interface Known {
   entry: HistoryEntry;
   readonly file: string;
+  readonly seenAt: string | null;
 }
 
 export class LocalHistory {
@@ -233,10 +248,11 @@ export class LocalHistory {
     const file =
       known?.file ??
       path.join(this.gameDir(entry.gameId), `${compactTime(entry.endedAt)}-${entry.matchId}.json`);
-    await writeFileSafe(file, `${JSON.stringify(entryToFile(entry), null, 2)}\n`, {
+    const seenAt = known === null ? new Date().toISOString() : known.seenAt;
+    await writeFileSafe(file, `${JSON.stringify(entryToFile(entry, seenAt), null, 2)}\n`, {
       backup: false,
     });
-    (await this.load(entry.gameId)).set(entry.matchId, { entry, file });
+    (await this.load(entry.gameId)).set(entry.matchId, { entry, file, seenAt });
     return entry;
   }
 
@@ -299,7 +315,7 @@ export class LocalHistory {
           const file = path.join(this.gameDir(gameId), name);
           try {
             const read = await readJsonSafe(file, EntryFileSchema);
-            return read.status === 'ok' ? { entry: read.value, file } : null;
+            return read.status === 'ok' ? { ...read.value, file } : null;
           } catch {
             // Fichier tenu par un autre programme: la prochaine lecture recommencera.
             whole = false;
@@ -338,7 +354,7 @@ export class LocalHistory {
   async recoverLive(): Promise<HistoryEntry | null> {
     const read = await readJsonSafe(this.liveFile(), EntryFileSchema);
     if (read.status !== 'ok') return null;
-    const entry = await this.record(read.value);
+    const entry = await this.record(read.value.entry);
     await this.keepLive(null);
     return entry;
   }
@@ -367,7 +383,8 @@ export class LocalHistory {
         ),
       );
       for (const read of reads)
-        if (read?.status === 'ok' && read.value.gameId === gameId) entries.push(read.value);
+        if (read?.status === 'ok' && read.value.entry.gameId === gameId)
+          entries.push(read.value.entry);
     }
     return entries;
   }
@@ -376,6 +393,13 @@ export class LocalHistory {
   async all(gameId: string): Promise<HistoryEntry[]> {
     if (!v.is(GameIdSchema, gameId)) return [];
     const entries = await this.exclusive(() => this.load(gameId));
-    return [...entries.values()].map(({ entry }) => entry).sort(newestFirst);
+    const now = Date.now();
+    return [...entries.values()]
+      .map((known) => ({ known, rank: rankOf(known, now) }))
+      .sort(
+        (a, b) =>
+          compareText(b.rank, a.rank) || compareText(a.known.entry.matchId, b.known.entry.matchId),
+      )
+      .map(({ known }) => known.entry);
   }
 }

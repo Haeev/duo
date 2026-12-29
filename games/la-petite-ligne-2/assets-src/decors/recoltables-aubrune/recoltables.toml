@@ -1953,7 +1953,31 @@ famille = "mobilier"
 sorte = "niche-de-l-escalier"
 graine = 2677
 budget = 300
-pourquoi = "la deuxième niche: l'arc de pierre autour de la porte de l'escalier de service, plaque aux trois marches, lampe au jambage"
+pourquoi = "la deuxième niche: l'arc de pierre autour de la porte de l'escalier de service, plaque aux trois marches, lampe au jambage, barre du verrou en travers"
+
+[[modeles]]
+id = "stair-court-paving"
+famille = "mobilier"
+sorte = "dallage-de-courette"
+graine = 2687
+budget = 140
+pourquoi = "courette de l'escalier de service: les marches de la porte à la bouche, un nez clair à chacune"
+
+[[modeles]]
+id = "stair-door-core"
+famille = "mobilier"
+sorte = "coeur-de-jambage"
+graine = 2689
+budget = 20
+pourquoi = "coeur de maçonnerie d'un jambage de l'édicule, tout entier dans la pierre: il arrête"
+
+[[modeles]]
+id = "tunnel-niche-stairs-open"
+famille = "mobilier"
+sorte = "niche-de-l-escalier-ouverte"
+graine = 2677
+budget = 300
+pourquoi = "la deuxième niche une fois le verrou tiré: la barre debout contre la paroi, les crochets vides"
 
 [[modeles]]
 id = "tunnel-rubble"
