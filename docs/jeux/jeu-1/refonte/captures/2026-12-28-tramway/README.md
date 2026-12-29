@@ -18,17 +18,24 @@ Vrai rendu du jeu. 01 à 03: Atelier (`pnpm atelier voir hautefonte`). 04 à 10:
 - 27 à 30 (tranche 3): les quatre tronçons de la Ceinture, avant (en haut) et après (en bas), aux mêmes instants (55 %, 70 % et 94 % du trajet). Chaque décor remplit l'écran; l'arrivée montre le quartier de l'arrêt (canal, arcades, jardins, tour) et son nom; l'abri est passé au nord et ne cache plus les joueurs; fiacres et charrettes sur la chaussée et la seconde voie; couloirs des passants libres.
 - 31 à 33: la rame visée, de jour, de nuit et de dessus. Un seul contour, au bas des deux caisses. Quand elle cache un joueur, elle s'efface en une seule couche transparente et garde ses vitres, allumées la nuit. Atelier, visée imposée le temps de la capture.
 - 34: les Arcades la nuit, plaque éclairée. 35: la rame d'en face sur le viaduc, et les aiguilleurs aux boules dessous.
-- 36 à 39 (tranche 4): les quatre tronçons, avant (en haut) et après (en bas), à 55 %, 70 % et à l'arrêt. Pont tournant et cabine du pontier vers le Port, avec la tour de l'Horloge entière au bout de l'avenue; pont du Port en pierre sur les voies vers les Arcades; ville en contrebas des Hauteurs; tour de 50 m sur l'esplanade de la Gare, coupée par le cadre. Abri du côté où l'on monte, premier plan propre à chaque quartier, portail du tunnel posé au sol, rame croisée aux modèles de la Compagnie.
-- 40: la tour, la nuit, du Port et de la Gare.
+- 36 à 39 (tranches 4 et 5): les quatre tronçons de la Ceinture à leur vraie durée (14,58 s, et 20,83 s vers la Gare), tranche 4 en haut, tranche 5 en bas, aux mêmes instants: 55 %, 70 % et à l'arrêt. Page d'essai, `?joue=0&troncon=ceinture:port` (la durée, les décors et les deux arrêts sont lus dans les fiches).
+  - 36: le pont tournant suit le plan: la pile et le pivot contre la rive d'où l'on vient, la cabine du pontier à terre, un portique à deux jambes, une volée de 22 m et sa pile de repos. À l'arrêt, la tour domine des maisons de deux niveaux; son pied est derrière les arbres du square.
+  - 37: la bicyclette est posée sur le trottoir, aux Arcades seulement; d'autres voyageurs à chaque arrêt.
+  - 38: des Hauteurs, la ville en contrebas, quatre rangs de toits et de fenêtres; un peintre et son chevalet.
+  - 39: le bout du hall accolé à l'ouest de la tour, la borne de fonte verte, les chevaux redessinés.
+- 40: les arrêts Port, Gare et Hauteurs à 21 h 30: les deux cadrans, les baies du hall et les fenêtres de la ville basse allumés.
+- La tour se voit du Port, du viaduc et du pont de fer, pas du pont tournant: l'avenue qui y mène n'entre dans l'image qu'aux abords du quai (`distantTowerSpan`).
 - 14: le carrefour de la rue du Terminus (21 h 29): candélabres sur leurs terre-pleins, rien sur la voie.
 
 Fin de course au sud: la Ceinture roule 120 m après l'arrêt; sa queue est alors à 31 m de la palissade, pour 26,4 m de vue au plus large (`tests/tramway.test.ts`).
 
 Mesures: rame de 2,44 m de large hors tout (le rendu et les essais de collision comptent la même; pour bloquer un joueur, le jeu prend 2,94 m, comme pour tout train) et 3,05 m de haut, deux caisses; 2 800 triangles par rame. À l'écran de l'arrêt, trois rames, le fil et les portails ajoutent 11 000 à 12 600 triangles (sur 92 000) et 35 à 40 appels de dessin (sur 59), ombres comprises. Relevé du 2026-12-29, rames dans la mesure, tous les points du graphe à 7 h 30 et 18 h 17, vue de 28 m: au pire 113 404 triangles (ouest du quai 9), 81 347 triangles et 108 appels à l'arrêt, pour un plafond de 136 000 (`tests/rendu/tramway-rames.test.ts` garde les points de l'arrêt).
 
+Voyage, vrais modèles, voile de la rame compris: 28 appels de dessin au pire pour un plafond de 29 (`tests/rendu/tramway-ville.test.ts`). Avant la tranche 5, la mesure ne portait que sur la rame provisoire; avec les vrais modèles, la rame et la rame croisée en ajoutaient une dizaine. Les pièces fixes d'une caisse sont maintenant soudées.
+
 ## Annonces liées à un décor (tranche 4)
 
-Relevé sur toutes les courses des deux lignes, quatre jours, temps clair et pluie, détails vus ou non: chaque phrase commence après l'entrée de son décor et finit avant sa sortie. Silence entre deux phrases: 0,9 % du temps, 1,1 s au plus (borne de l'essai: 1,7 s, deux pas de mesure). Contrôlé par `tests/tramway-paroles.test.ts`.
+Relevé sur toutes les courses des deux lignes, quatre jours, temps clair et pluie, détails vus ou non: chaque phrase commence après l'entrée de son décor et finit avant sa sortie. Silence entre deux phrases, au dixième de seconde, sur les deux lignes, détails vus ou non: 1,15 s au plus (gardé à 1,2 s). Contrôlé par `tests/tramway-paroles.test.ts`.
 
 | Trajet | Annonce | Dite | Décor à l'image |
 | --- | --- | --- | --- |

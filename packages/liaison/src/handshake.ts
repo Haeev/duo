@@ -1,7 +1,13 @@
 import * as v from 'valibot';
 import type { Clock, CancelTimer } from './clock.ts';
 import type { NetworkConfig } from './config.ts';
-import { computeProof, deriveDuoKey, generatePairKey, verifyProof } from './crypto.ts';
+import {
+  computeProof,
+  duoFingerprint,
+  deriveDuoKey,
+  generatePairKey,
+  verifyProof,
+} from './crypto.ts';
 import type { ProofContext } from './crypto.ts';
 import {
   AuthSchema,
@@ -13,9 +19,9 @@ import {
   parseJson,
 } from './protocol.ts';
 import type { FrozenEnvelope, Hello, InstalledGame, RejectReason, Welcome } from './protocol.ts';
-import { toBase64Url } from './random.ts';
 import type { RandomSource } from './random.ts';
-import type { Connection, Frame } from './transport.ts';
+import { canSeal, markedNonce, sealConnection, sealKeys } from './seal.ts';
+import type { Connection, ConnectionHandlers, Frame } from './transport.ts';
 
 /** Identité que chaque Duo présente dans sa poignée de main (champs de l'ADR 0006). */
 export interface SelfIdentity {
@@ -80,7 +86,8 @@ interface Steps {
 }
 
 function guard(
-  connection: Connection,
+  /** Celle du moment: scellée en cours de route, elle remplace la première. */
+  connection: () => Connection,
   clock: Clock,
   timeoutMs: number,
   onTimeout: () => void,
@@ -91,7 +98,7 @@ function guard(
     timers,
     finish: () => {
       for (const cancel of timers) cancel();
-      connection.setHandlers({ onFrame: () => undefined, onClose: () => undefined });
+      connection().setHandlers({ onFrame: () => undefined, onClose: () => undefined });
     },
   };
 }
@@ -104,6 +111,8 @@ export type CallerKeyDecision =
 
 export interface CallerSuccess {
   readonly welcome: Welcome;
+  /** Celle à garder: scellée si les deux Duo savent le faire. */
+  readonly connection: Connection;
   readonly key: Uint8Array;
   readonly duo: string;
   readonly newDuo: boolean;
@@ -123,9 +132,10 @@ export interface CallerHandshakeOptions {
 
 /** Côté appelant: `hello`, puis `welcome` ou `reject`, puis `auth`, puis `ready`. Rend une fonction d'abandon. */
 export function runCallerHandshake(options: CallerHandshakeOptions): () => void {
-  const { connection, clock, config, self } = options;
+  const { clock, config, self } = options;
+  let { connection } = options;
   const pairKey = generatePairKey();
-  const nonce = toBase64Url(options.random.bytes(16));
+  const nonce = markedNonce(options.random);
   let stage: 'welcome' | 'ready' | 'done' = 'welcome';
   let pending: CallerSuccess | null = null;
 
@@ -136,16 +146,30 @@ export function runCallerHandshake(options: CallerHandshakeOptions): () => void 
     if (!result.ok) connection.close(4003, result.failure);
     options.onDone(result);
   };
-  const steps = guard(connection, clock, config.handshakeTimeoutMs, () => {
-    end({ ok: false, failure: stage === 'welcome' ? 'not-duo' : 'timeout' });
-  });
+  const steps = guard(
+    () => connection,
+    clock,
+    config.handshakeTimeoutMs,
+    () => {
+      end({ ok: false, failure: stage === 'welcome' ? 'not-duo' : 'timeout' });
+    },
+  );
   steps.timers.push(
     clock.setTimeout(() => {
       if (stage === 'welcome') end({ ok: false, failure: 'not-duo' });
     }, config.helloTimeoutMs),
   );
 
-  connection.setHandlers({
+  const hello: Record<string, unknown> = {
+    ...identityFields(self, config),
+    type: 'hello',
+    nonce,
+    pairKey: pairKey.publicKey,
+  };
+  if (options.resume !== undefined) hello.resume = options.resume;
+  const opening = JSON.stringify(hello);
+
+  const handlers: ConnectionHandlers = {
     onClose: () => {
       end({ ok: false, failure: stage === 'welcome' ? 'not-duo' : 'closed' });
     },
@@ -217,7 +241,11 @@ export function runCallerHandshake(options: CallerHandshakeOptions): () => void 
           end({ ok: false, failure: 'bad-proof', peer: envelope.output });
           return;
         }
-        pending = { welcome: welcome.output, key, duo, newDuo };
+        if (canSeal(welcome.output.nonce)) {
+          connection = sealConnection(connection, sealKeys(key, opening, frame, 'appelant'));
+          connection.setHandlers(handlers);
+        }
+        pending = { welcome: welcome.output, connection, key, duo, newDuo };
         stage = 'ready';
         connection.send(
           JSON.stringify({ type: 'auth', proof: computeProof(key, 'appelant', context) }),
@@ -235,16 +263,10 @@ export function runCallerHandshake(options: CallerHandshakeOptions): () => void 
         end({ ok: true, value: success });
       }
     },
-  });
-
-  const hello: Record<string, unknown> = {
-    ...identityFields(self, config),
-    type: 'hello',
-    nonce,
-    pairKey: pairKey.publicKey,
   };
-  if (options.resume !== undefined) hello.resume = options.resume;
-  connection.send(JSON.stringify(hello));
+
+  connection.setHandlers(handlers);
+  connection.send(opening);
 
   return () => {
     end({ ok: false, failure: 'closed' });
@@ -266,6 +288,8 @@ export type CalleeDecision =
 
 export interface CalleeSuccess {
   readonly hello: Hello;
+  /** Celle à garder: scellée si les deux Duo savent le faire. */
+  readonly connection: Connection;
   readonly link: string;
   readonly resumed: boolean;
   readonly key: Uint8Array;
@@ -288,7 +312,8 @@ export interface CalleeHandshakeOptions {
 
 /** Côté appelé: attend `hello`, répond `welcome` ou `reject`, vérifie `auth`, envoie `ready`. */
 export function runCalleeHandshake(options: CalleeHandshakeOptions): () => void {
-  const { connection, clock, config, self } = options;
+  const { clock, config, self } = options;
+  let { connection } = options;
   let stage: 'hello' | 'auth' | 'done' = 'hello';
   let expected: { context: ProofContext; success: CalleeSuccess } | null = null;
 
@@ -302,16 +327,21 @@ export function runCalleeHandshake(options: CalleeHandshakeOptions): () => void 
     }
     options.onDone(result);
   };
-  const steps = guard(connection, clock, config.handshakeTimeoutMs, () => {
-    end({ ok: false, failure: 'timeout' });
-  });
+  const steps = guard(
+    () => connection,
+    clock,
+    config.handshakeTimeoutMs,
+    () => {
+      end({ ok: false, failure: 'timeout' });
+    },
+  );
   steps.timers.push(
     clock.setTimeout(() => {
       if (stage === 'hello') end({ ok: false, failure: 'timeout' });
     }, config.helloTimeoutMs),
   );
 
-  connection.setHandlers({
+  const handlers: ConnectionHandlers = {
     onClose: () => {
       end({ ok: false, failure: 'closed' });
     },
@@ -359,7 +389,7 @@ export function runCalleeHandshake(options: CalleeHandshakeOptions): () => void 
           end({ ok: false, failure: 'malformed' }, 'malformed');
           return;
         }
-        const nonce = toBase64Url(options.random.bytes(16));
+        const nonce = markedNonce(options.random);
         const context: ProofContext = {
           callerNonce: hello.output.nonce,
           calleeNonce: nonce,
@@ -377,10 +407,16 @@ export function runCalleeHandshake(options: CalleeHandshakeOptions): () => void 
           proof: computeProof(key, 'appele', context),
         };
         if (pairing !== undefined) welcome.pairing = pairing;
+        else {
+          // Au-delà de huit duos, la liste annoncée est coupée: celui-ci y est toujours.
+          const used = duoFingerprint(decision.key.duo);
+          welcome.duos = [used, ...self.duos.filter((duo) => duo !== used)].slice(0, 8);
+        }
         expected = {
           context,
           success: {
             hello: hello.output,
+            connection,
             link: decision.link,
             resumed: decision.resumed,
             key,
@@ -389,7 +425,13 @@ export function runCalleeHandshake(options: CalleeHandshakeOptions): () => void 
           },
         };
         stage = 'auth';
-        connection.send(JSON.stringify(welcome));
+        const answer = JSON.stringify(welcome);
+        connection.send(answer);
+        if (canSeal(hello.output.nonce)) {
+          connection = sealConnection(connection, sealKeys(key, frame, answer, 'appele'));
+          connection.setHandlers(handlers);
+          expected.success = { ...expected.success, connection };
+        }
         return;
       }
       if (stage === 'auth') {
@@ -407,7 +449,8 @@ export function runCalleeHandshake(options: CalleeHandshakeOptions): () => void 
         end({ ok: true, value: success });
       }
     },
-  });
+  };
+  connection.setHandlers(handlers);
 
   return () => {
     end({ ok: false, failure: 'closed' });

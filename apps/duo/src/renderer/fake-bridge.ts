@@ -384,8 +384,10 @@ function scenarioState(name: string | null): AppState {
     case 'rattachement-attente':
     case 'rattachement-muet':
     case 'rattachement-plus-tard':
+    case 'rattachement-premier-lancement':
       return {
         ...BASE,
+        setup: { networkAccepted: true, done: name !== 'rattachement-premier-lancement' },
         peer: { status: 'unknown' },
         pairing: {
           kind:
@@ -399,8 +401,20 @@ function scenarioState(name: string | null): AppState {
           accepted: name === 'rattachement-attente',
           peerAccepted: false,
           silent: name === 'rattachement-muet',
-          open: name !== 'rattachement-plus-tard',
+          open: name !== 'rattachement-plus-tard' && name !== 'rattachement-premier-lancement',
         },
+      };
+    case 'rattachement-parti':
+    case 'rattachement-relie-a-part':
+      return {
+        ...BASE,
+        toasts: [
+          {
+            id: 1,
+            kind: name === 'rattachement-parti' ? 'pairing-gone' : 'paired-apart',
+            name: 'Sacha',
+          },
+        ],
       };
     // Duo 0.4 n'effaçait rien et ne nommait rien: trente lignes, dont deux sans date.
     case 'salon-sans-nom':
@@ -419,7 +433,7 @@ function scenarioState(name: string | null): AppState {
               held: false,
             } as SaveCopyView,
             ...Array.from({ length: 30 }, (_, index): SaveCopyView => ({
-              id: String(index).padStart(64, '0'),
+              id: String(index).padStart(4, '0').padEnd(64, '0'),
               label: '',
               writtenAt: index < 28 ? Date.now() - 90_000_000 - index * 300_000 : null,
               reason: 'archived',
@@ -957,8 +971,15 @@ export function createFakeBridge(scenario: string | null): DuoApi {
           if (state.pairing !== null)
             update({ ...state, pairing: { ...state.pairing, accepted: true } });
           break;
+        case 'toast:dismiss':
+          update({ ...state, toasts: [] });
+          break;
         case 'pairing:refuse':
-          update({ ...state, pairing: null });
+          update({
+            ...state,
+            pairing: null,
+            toasts: [{ id: 1, kind: 'pairing-refused', name: 'Sacha' }],
+          });
           break;
         case 'pairing:later':
         case 'pairing:open':

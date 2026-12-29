@@ -42,6 +42,11 @@ export const DialogueNodeSchema = v.variant('kind', [
           when: v.array(ConditionSchema),
           effects: v.array(EffectSchema),
           next: Next,
+          /**
+           * Nœud lu à la place quand l'autre joueur vient de faire cet échange: rien n'est pris ni
+           * donné. Absent: l'habitant n'a plus rien à dire, la conversation se ferme.
+           */
+          otherwise: v.exactOptional(IdSchema),
         }),
       ),
       v.minLength(2),

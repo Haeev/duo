@@ -2,7 +2,7 @@
 // plan, un regard tenu ou un geste demandé ne suspend rien, et le cadran de la halte se voit
 // quels que soient le lacet et le zoom du joueur.
 import { afterEach, describe, expect, it } from 'vitest';
-import { CameraRig, towardCamera } from '../../src/rendu/camera';
+import { CameraRig, screenToWorld, towardCamera } from '../../src/rendu/camera';
 import { CLOCK_FACES } from '../../src/rendu/lieu/aiguilles';
 import { gameCameraSettings } from '../../src/rendu/moteur';
 import { suggestFocus } from '../../src/rendu/regard';
@@ -93,8 +93,6 @@ describe('le cadran de la halte (JX03)', () => {
         run(0.5);
         suggestFocus({ ...at, key: yaw * 100 + width, shows: 'halte', view: shot.view ?? null });
         run(2.5);
-        // Qui repart en marchant va droit, dans son repère à lui, pendant que la vue lui revient.
-        expect(Math.cos(rig.walkYaw() - yaw * DEG)).toBeCloseTo(1, 6);
         const pose = rig.pose();
         const to = towardCamera(pose);
         const label = `lacet ${String(yaw)}, largeur ${String(width)}`;
@@ -118,7 +116,18 @@ describe('le cadran de la halte (JX03)', () => {
             head < -half || head - 0.3 > half || Math.abs(side) > pose.width / 2 + 0.2;
           expect(outside, `${label}, tête en (${String(x)}; ${String(z)})`).toBe(true);
         }
+        // Au premier pas, « haut » monte à l'écran, puis la marche et la vue reviennent vite au lacet
+        // du joueur (JH06): son pas ne tourne plus au-delà de 0,4 s.
+        const up0 = screenToWorld(rig.walkYaw(), 0, 1);
+        const climb = up0.x * Math.sin(rig.yawAngle()) - up0.y * Math.cos(rig.yawAngle());
+        expect(climb, `${label}, premier pas`).toBeCloseTo(1, 6);
         suggestFocus(null);
+        for (let t = 0; t < 0.4; t += 1 / 30)
+          rig.update(1 / 30, {}, { ...target, speed: 3 }, bounds);
+        for (const back of [rig.walkYaw(), rig.yawAngle()])
+          expect(Math.cos(back - yaw * DEG), `${label}, après 0,4 s`).toBeGreaterThan(
+            Math.cos(3 * DEG),
+          );
         run(5);
         expect(Math.cos(rig.yawAngle() - yaw * DEG), label).toBeCloseTo(1, 4);
         expect(rig.pose().width, label).toBeCloseTo(width, 1);

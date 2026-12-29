@@ -2,6 +2,8 @@
 // profil, réglages. Chaque fichier porte un champ `schema` et passe par son
 // schéma Valibot à la lecture.
 import { randomUUID } from 'node:crypto';
+import { constants } from 'node:fs';
+import { copyFile } from 'node:fs/promises';
 import path from 'node:path';
 import * as v from 'valibot';
 import { PLAYER_COLORS } from '../../shared/players';
@@ -177,12 +179,20 @@ export class MachineStore {
     let machineId: string;
     if (machine.status === 'ok') {
       machineId = machine.value.machineId;
+      // Écrit une seule fois, il n'aurait jamais de copie: perdu, les parties d'ici deviendraient
+      // celles d'« un autre ordinateur ».
+      await copyFile(
+        this.file('machine.json'),
+        this.file('machine.json.bak'),
+        constants.COPYFILE_EXCL,
+      ).catch(() => undefined);
     } else {
       if (machine.status === 'invalid' && machine.quarantined !== null) {
         recovered.push(machine.quarantined);
       }
       machineId = randomUUID();
-      await writeJsonSafe(this.file('machine.json'), { schema: 1, machineId });
+      for (let copy = 0; copy < 2; copy += 1)
+        await writeJsonSafe(this.file('machine.json'), { schema: 1, machineId });
     }
 
     const profileRead = await readJsonSafe(this.file('profile.json'), ProfileFileSchema);

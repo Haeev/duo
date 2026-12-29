@@ -93,11 +93,13 @@ describe('scène de 5 h 12', () => {
     expect(director.state()).toMatchObject({ quiet: true, track: null });
     const scene = { id: 'la-sonnerie-de-5h12', beat: 1 };
     Object.assign(world.common, { story: { scene } });
-    // Les deux coups sonnent à nu, le mystère entre au temps suivant.
+    // Les deux coups sonnent à nu jusqu'au bout de leur fichier (7 s), même lus tout de suite (IH08).
     await wait(1);
     expect(director.state()).toMatchObject({ rule: 'coups-a-nu', track: null });
     scene.beat = 2;
     await wait(1);
+    expect(director.state()).toMatchObject({ rule: 'coups-a-nu', track: null });
+    await wait(6);
     expect(director.state()).toMatchObject({ rule: 'sonnerie-mystere', track: 'mystere' });
     director.dispose();
   });

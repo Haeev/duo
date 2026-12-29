@@ -471,7 +471,7 @@ describe('ligne « Étape franchie »', () => {
     const event = doneBy(0, QUEST, 'commande-jardin');
     const told = doneBy(0, QUEST, STEP);
     remember(contextOf(sim), 'entendu.aubrune.honorine-confidence.j0', 1, 0);
-    // Texte brut, sans l'aide `plain`: c'est l'espace elle-même qui est exigée.
+    // Texte brut, sans l'aide `plain`: autour du nom de la suite, c'est l'espace elle-même qui est exigée.
     expect(stepLine(sim.world, content, 1, event)?.text).toContain('par Ada. La commande');
     const short = withDoneText(content, QUEST, STEP, 'C’est fait.');
     expect(stepLine(sim.world, short, 1, told)?.text).toContain(

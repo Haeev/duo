@@ -3,7 +3,7 @@
 // main/ipc-schemas.ts) et vérifie que l'émetteur est la vue plateforme.
 // À la fusion, cette table rejoint @duo/protocol.
 import type { PlayerColor } from './players';
-import type { AppState, SaveChoice, Settings } from './state';
+import type { AppState, SaveChoice, Settings, Toast, ToastKind } from './state';
 
 export interface IntentArgs {
   'profile:save': { pseudo: string; color: PlayerColor };
@@ -27,7 +27,12 @@ export interface IntentArgs {
   /** Hôte: revient sur ce choix. */
   'salon:await-older': null;
   /** Hôte: laquelle des deux parties différentes continue. */
-  'salon:choose-save': { readonly keep: 'here' | 'there' };
+  /** `here` et `there`: les deux parties lues; refusé si l'une a changé depuis (`SAVE_CHANGED`). */
+  'salon:choose-save': {
+    readonly keep: 'here' | 'there';
+    readonly here?: string | undefined;
+    readonly there?: string | undefined;
+  };
   'salon:join': null;
   'salon:leave': null;
   'salon:ready': { ready: boolean };
@@ -38,6 +43,8 @@ export interface IntentArgs {
   'match:panel-close': null;
   'end:dismiss': null;
   'notice:dismiss': null;
+  /** « J'ai compris » d'un avis qui reste à l'écran. */
+  'toast:dismiss': { readonly id: number };
   /** Rattachement: même code, codes différents, plus tard, ou rouvrir la fenêtre. */
   'pairing:accept': { readonly code: string };
   'pairing:refuse': null;
@@ -84,6 +91,7 @@ export const INTENT_CHANNELS = [
   'match:panel-close',
   'end:dismiss',
   'notice:dismiss',
+  'toast:dismiss',
   'pairing:accept',
   'pairing:refuse',
   'pairing:later',
@@ -131,3 +139,9 @@ export interface DuoApi {
   getState(): Promise<AppState>;
   onState(listener: (state: AppState) => void): () => void;
 }
+
+/** Avis à lire sans se presser: ils restent jusqu'à « J'ai compris ». */
+const LASTING_TOASTS: readonly ToastKind[] = ['paired-apart', 'pairing-refused', 'pairing-gone'];
+
+export const isLasting = (toast: Toast): boolean =>
+  !('game' in toast) && LASTING_TOASTS.includes(toast.kind);

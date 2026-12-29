@@ -3,7 +3,7 @@
  * carte au bord du quai, pour placer le son. `rendezvous_met`: les deux étaient à leur place.
  */
 import * as v from 'valibot';
-import { IdSchema, PlayerIndexSchema } from '../../donnees/schemas/communs';
+import { IdSchema, IntSchema, PlayerIndexSchema } from '../../donnees/schemas/communs';
 import { FARES } from '../../etat/tramway';
 
 export const RAME_MOMENTS = [
@@ -47,8 +47,14 @@ export const TRAM_EVENTS = [
     line: IdSchema,
     stop: IdSchema,
   }),
-  /** Il a vu tous les détails de cette ligne: son cadeau (`gift` de la fiche). */
-  v.strictObject({ type: v.literal('tram_gift'), player: PlayerIndexSchema, line: IdSchema }),
+  /** Il a vu tous les détails de cette ligne: son cadeau, en tickets, et en pièces faute de place. */
+  v.strictObject({
+    type: v.literal('tram_gift'),
+    player: PlayerIndexSchema,
+    line: IdSchema,
+    tickets: v.pipe(IntSchema, v.minValue(0)),
+    cents: v.pipe(IntSchema, v.minValue(0)),
+  }),
   v.strictObject({ type: v.literal('rendezvous_opened'), id: IdSchema }),
   v.strictObject({ type: v.literal('rendezvous_met'), id: IdSchema }),
   v.strictObject({ type: v.literal('rendezvous_missed'), id: IdSchema }),
