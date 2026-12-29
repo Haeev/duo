@@ -1059,11 +1059,12 @@ function close(
   const needed = Math.ceil(SERVICE.success * planned);
   const success = finished && state.tally.served >= needed;
   const before = levelOf(sim, def).stars;
-  const bonus = Math.floor(state.tally.calm / def.calm.every) * def.calm.cents;
+  const calm = Math.floor(state.tally.calm / def.calm.every) * def.calm.cents;
   const tidyCents = state.tidied * SERVICE.closing.cents;
   const both = state.tally.by.every((b) => b.served > 0 && b.dishes > 0);
   const hands = both ? SERVICE.swap.hands : 0;
-  const tips = state.tally.tips + bonus + tidyCents + hands;
+  const bonus = calm + tidyCents + hands;
+  const tips = state.tally.tips + bonus;
   const half = Math.floor(tips / 2);
   const shares: [number, number] = [tips - half, half];
   for (const p of PLAYERS) if (shares[p] > 0) earn(sim, p, shares[p], 'service');

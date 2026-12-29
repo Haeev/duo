@@ -617,6 +617,7 @@ export function createServiceScreen(options: ServiceScreenOptions): ServiceScree
         : content.places[options.world()?.common.place ?? '']?.clients[event.review.type]?.review;
     const quote = event.review?.good === true ? review?.good : review?.bad;
     const feat = event.feats[me];
+    const calm = event.bonus - event.tidy - event.hands;
     return `<h2>${event.finished ? e.title : e.stopped}</h2>
       ${event.leaver === null ? '' : `<p>${escape(fill(e.leftBy, { nom: nameOf(event.leaver) }))}${event.again ? ` ${e.again}` : ''}</p>`}
       <p class="etoiles">${stars(event.stars)}</p>
@@ -625,7 +626,7 @@ export function createServiceScreen(options: ServiceScreenOptions): ServiceScree
       ${event.lost > 0 ? `<p>${event.lost === 1 ? e.lostOne : fill(e.lost, { n: event.lost })}</p>` : ''}
       ${event.finished && event.left > 0 ? `<p>${event.left === 1 ? e.leftOne : fill(e.left, { n: event.left })}</p>` : ''}
       <p class="sous">${e.tips} <b>${formatEuros(event.tips)}</b></p>
-      ${event.bonus > 0 ? `<p><small>${fill(e.bonus, { sous: formatEuros(event.bonus) })}</small></p>` : ''}
+      ${calm > 0 ? `<p><small>${fill(e.bonus, { sous: formatEuros(calm) })}</small></p>` : ''}
       ${event.tidy > 0 ? `<p><small>${fill(e.tidy, { sous: formatEuros(event.tidy) })}</small></p>` : ''}
       ${event.hands > 0 ? `<p><small>${fill(e.hands, { sous: formatEuros(event.hands) })}</small></p>` : ''}
       <p>${e.share} <b>${formatEuros(event.shares[me])}</b></p>
