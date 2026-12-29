@@ -133,6 +133,9 @@ export interface SaveCopyView {
   readonly ahead: boolean;
 }
 
+/** Seul nom d'une sauvegarde dont Duo 0.4 n'avait pas gardé le nom, avant comme après sa reprise. */
+export const UNNAMED_SAVE = 'Sauvegarde sans nom';
+
 /** Ce que Duo a à dire de la sauvegarde à l'ouverture du salon. */
 export type SaveNoteView =
   /** Les deux ordinateurs avaient deux parties différentes (M-21). */
@@ -174,6 +177,13 @@ export type SaveNoteView =
       readonly current: string;
       readonly currentAt: number;
       readonly currentProgress: number | null;
+      /**
+       * Rien ne permet de la dire « plus récente ». `date`: seule la date de son fichier le dit
+       * (Duo 0.4), et le départ reste libre; `clock`: datée d'avant la partie dont elle est la suite.
+       */
+      readonly doubt?: 'date' | 'clock';
+      /** L'hôte joue sans la partie de l'autre ordinateur, qui n'est pas arrivée pour cette raison. */
+      readonly missing?: Extract<SaveNoteView, { kind: 'unreceived' }>['cause'];
     }
   /** Le disque de l'hôte n'a pas encore répondu à une lecture ou à une reprise. */
   | { readonly kind: 'stuck'; readonly where: 'here' | 'there' }

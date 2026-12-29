@@ -68,7 +68,9 @@ export const SaveMessageSchema = v.variant('k', [
         sha: Sha,
         revision: SaveHeadSchema.entries.revision,
         /** Tête dont elle est la suite. */
-        follows: v.nullable(Sha),
+        follows: v.optional(v.nullable(Sha)),
+        /** Seule la date de son fichier la dit plus récente. */
+        dated: v.optional(v.boolean()),
         ...Described,
         current: v.object(Described),
       }),

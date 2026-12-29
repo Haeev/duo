@@ -553,6 +553,32 @@ function scenarioState(name: string | null): AppState {
           },
         },
       };
+    case 'salon-sauvegarde-doute':
+    case 'salon-sauvegarde-doute-invite':
+    case 'salon-sauvegarde-doute-neuve':
+    case 'salon-retrouvee-sans-elle': {
+      const base = scenarioState('salon-sauvegarde-retrouvee');
+      const note = base.salon?.saveNote;
+      if (base.salon === null || note?.kind !== 'found') return base;
+      return {
+        ...base,
+        salon: {
+          ...base.salon,
+          role: name === 'salon-sauvegarde-doute-invite' ? 'guest' : 'host',
+          saveChoice: name === 'salon-sauvegarde-doute-neuve' ? 'new' : 'continue',
+          saveNote:
+            name === 'salon-retrouvee-sans-elle'
+              ? { ...note, missing: 'transfer' }
+              : {
+                  ...note,
+                  where: name === 'salon-sauvegarde-doute-invite' ? 'there' : 'here',
+                  label: '',
+                  progress: null,
+                  doubt: 'date',
+                },
+        },
+      };
+    }
     case 'reglages-non-lus':
       return {
         ...BASE,

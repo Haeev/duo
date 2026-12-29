@@ -22,8 +22,10 @@ import tomllib
 ICI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ICI)
 sys.path.insert(0, os.path.join(ICI, "..", "recoltables-aubrune"))
+sys.path.insert(0, os.path.join(ICI, "..", ".."))
 
 import bpy  # noqa: E402
+import manifestes  # noqa: E402  (`assets-src/`)
 
 from construire import exporter, objet, vider  # noqa: E402  (chaîne des récoltables)
 from ville import SORTES, Teintes  # noqa: E402
@@ -99,9 +101,7 @@ def main():
             erreurs += 1
             continue
         manifeste["models"][ident] = fiche
-    with open(chemin, "w", encoding="utf8") as f:
-        json.dump(manifeste, f, ensure_ascii=False, indent=1, sort_keys=True)
-        f.write("\n")
+    manifestes.ecrire(chemin, manifeste, trier=True)
     total = sum(f["triangles"] for f in fiches.values())
     print(f"CONSTRUCTION mobilier-ville: {len(fiches)} modèles, {total} triangles, {erreurs} erreur(s)")
     if erreurs:
