@@ -78,8 +78,8 @@ const PAIRING_SILENT_MS = 5000;
 const REFUSED_MS = 60_000;
 
 /**
- * Demandes arrêtées avant le code: une machine placée entre les deux ordinateurs calcule son code la
- * première, et recommencerait sans bruit jusqu'à en trouver deux égaux. Les premières ne coûtent rien
+ * Demandes finies sans accord: une machine placée entre les deux ordinateurs calcule son code la
+ * première, et recommencerait jusqu'à en trouver deux égaux. Les premières ne coûtent rien
  * (Wi-Fi hésitant), les suivantes se font attendre, d'où qu'elles viennent.
  */
 const FREE_BREAKS = 3;
@@ -101,6 +101,8 @@ export interface LinkManagerOptions {
   readonly self: (machine?: string | null) => SelfIdentity;
   /** Un partenaire a existé, même si sa clé est perdue: rien ne vaut plus une première rencontre. */
   readonly partnerExpected: () => boolean;
+  /** Une partie est en cours: rien ne prend la place du partenaire perdu de vue. */
+  readonly playing: () => boolean;
   readonly memory: () => LinkMemory;
   readonly remember: (update: (memory: LinkMemory) => LinkMemory) => void;
   readonly pairingPolicy: PairingPolicy;
@@ -196,7 +198,17 @@ export class LinkManager {
     if (asking === null) return;
     this.refused.set(asking.host, this.options.clock.now() + REFUSED_MS);
     asking.link.sendReliable('pair.refuse');
-    this.dropPairing(asking, 'refused');
+    this.dropPairing(asking, 'refused', true);
+  }
+
+  /** Clés relues après coup: si celle d'en face en est, plus rien n'est à comparer. */
+  recalled(): void {
+    const asking = this.confirming;
+    if (asking === null) return;
+    const { machine } = asking.link.peer;
+    const { pairings } = this.options.memory();
+    if (pairings.some((pairing) => pairing.partner === machine && pairing.pending !== true))
+      this.dropPairing(asking, 'gone', true);
   }
 
   /** Adresses candidates d'une machine (balises, réponses, adresses retenues). */
@@ -423,8 +435,11 @@ export class LinkManager {
     if (this.confirming !== null) return !link.hasConnection || link.health !== 'connected';
     if (!this.hasPartner()) return true;
     // Salon ouvert, on attend le partenaire; mais s'il revient sans sa clé, il ne pourrait jamais
-    // se présenter.
-    return link.health === 'lost' && (!link.isActive() || link.silenceMs() > LOST_YIELD_MS);
+    // se présenter. En pleine partie, non: elle finirait avant tout accord des joueurs.
+    return (
+      link.health === 'lost' &&
+      (!link.isActive() || (!this.options.playing() && link.silenceMs() > LOST_YIELD_MS))
+    );
   }
 
   /** Demande aux deux joueurs de comparer leur code; `demoted`: la liaison passait déjà pour sûre. */
@@ -466,13 +481,14 @@ export class LinkManager {
     this.events.emit('pairing', { view: this.pairing, end });
   }
 
-  private endPairing(end: PairingEnd): void {
+  /** `here`: le joueur d'ici a dit non, ou Duo a retrouvé la clé: l'autre n'y est pour rien. */
+  private endPairing(end: PairingEnd, here = false): void {
     if (this.confirming === null) return;
     this.confirming.stopTimer();
     // Sans son engagement, celui d'en face n'a rien pu apprendre: Duo 0.4, ou lien coupé trop tôt.
-    const { code, peerCommit } = this.confirming;
+    // Sinon toute fin sans accord compte, code affiché ou non: il peut le montrer puis se retirer.
     if (end === 'done') this.breaks = 0;
-    else if (code === null && peerCommit !== null) this.noteBreak();
+    else if (!here && this.confirming.peerCommit !== null) this.noteBreak();
     this.confirming = null;
     this.options.log('rattachement-fini', { end });
     this.sayPairing(end);
@@ -490,12 +506,12 @@ export class LinkManager {
     return this.hasPartner() && this.options.clock.now() < this.nextAskAt;
   }
 
-  private dropPairing(asking: Confirmation, end: PairingEnd): void {
+  private dropPairing(asking: Confirmation, end: PairingEnd, here = false): void {
     if (this.linkValue === asking.link) this.linkValue = null;
     this.stopReconnect();
     asking.link.close('reset', true);
     if (end === 'refused') this.forget(asking);
-    this.endPairing(end);
+    this.endPairing(end, here);
   }
 
   private settlePairing(asking: Confirmation): void {
