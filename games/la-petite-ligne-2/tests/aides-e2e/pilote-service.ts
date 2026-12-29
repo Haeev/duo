@@ -33,10 +33,15 @@ const PILOT = {
    * l'appui de l'invité met près d'une seconde à revenir de l'hôte: plus court, on appuyait deux fois.
    */
   press: 180,
-  answer: 2_000,
+  answer: 3_500,
   /** Retard supposé entre une touche et son effet chez l'hôte, puis bornes de ce qu'on mesure (ms). */
   lag: [300, 900],
   lagRange: [100, 1_500],
+  /**
+   * Après un mini-jeu, le jeu verrouille Espace un instant exprès (`actReleaseGuardMs`): on attend
+   * ce temps, en plus du retard, comme un joueur qui relève la tête (ms).
+   */
+  afterGame: 600,
   /** Part d'une nouvelle mesure du retard dans l'estimation. */
   lagShare: 0.4,
 } as const;
@@ -52,6 +57,20 @@ function keysFor(dx: number, dy: number): string[] {
   const x = Math.round(Math.cos(angle) * 10);
   const y = Math.round(Math.sin(angle) * 10);
   return [...(x > 1 ? ['d'] : x < -1 ? ['a'] : []), ...(y > 1 ? ['s'] : y < -1 ? ['w'] : [])];
+}
+
+function whyLost(
+  from: { content: Content; world: WorldState },
+  to: { content: Content; world: WorldState },
+  player: PlayerIndex,
+): LostPress['why'] {
+  const [a, b] = [from.world.players[player].body, to.world.players[player].body];
+  if (Math.hypot(a.x - b.x, a.y - b.y) > 0.02 || Math.abs(a.facing - b.facing) > 0.02)
+    return 'moving';
+  const aimed = aimOf(from, player)?.id;
+  // Décidé sur une lecture d'avant: le temps d'appuyer, il avait fini de glisser hors de portée.
+  if (aimed === undefined) return 'moving';
+  return aimOf(to, player)?.id === aimed ? 'ignored' : 'gone';
 }
 
 interface Point {
@@ -79,15 +98,31 @@ function signature(state: ReadonlyService, player: PlayerIndex): string {
   ]);
 }
 
-/** Joue le service ouvert jusqu'à sa fermeture; rend les gestes faits par chaque joueur. */
+/**
+ * Un appui resté sans effet, et pourquoi. `moving`: il glissait encore chez l'hôte quand l'appui y
+ * est arrivé; `gone`: ce qu'il visait n'était plus à faire (le client est parti); `ignored`: arrêté
+ * devant la bonne cible, et rien. Ce dernier cas n'a aucune excuse.
+ */
+export interface LostPress {
+  readonly offer: string;
+  readonly why: 'moving' | 'gone' | 'ignored';
+}
+
+/** Ce que chaque joueur a fait, dans l'ordre, et ses appuis perdus. */
+export interface Played {
+  readonly acts: readonly string[];
+  readonly lost: readonly LostPress[];
+}
+
+/** Joue le service ouvert jusqu'à sa fermeture. */
 export async function playServiceByKeys(
   duo: Duo,
   content: Content,
   seats: readonly [Seat, Seat],
   log: (text: string) => void,
-): Promise<readonly [string[], string[]]> {
+): Promise<readonly [Played, Played]> {
   const done: [string[], string[]] = [[], []];
-  const missed: [number, number] = [0, 0];
+  const lost: [LostPress[], LostPress[]] = [[], []];
   const robots = createRobots(ATTENTIVE);
   const { walkSpeed: walk, runSpeed: run } = content.settings.movement;
   const speeds = { walk, run };
@@ -148,6 +183,7 @@ export async function playServiceByKeys(
     // Un appui entre deux images longues se perd: tenu, puis on attend que l'hôte réponde.
     const act = async (code: string, name: string, state: ReadonlyService): Promise<void> => {
       const before = signature(state, player);
+      const from = await look();
       await side.press(code, PILOT.press);
       const until = Date.now() + PILOT.answer;
       let answered = false;
@@ -157,9 +193,19 @@ export async function playServiceByKeys(
         answered = after === null || signature(after.state, player) !== before;
       }
       if (answered) done[player].push(name);
-      else missed[player] += 1;
+      else {
+        const to = await look();
+        const why = from === null || to === null ? 'gone' : whyLost(from, to, player);
+        lost[player].push({ offer: name, why });
+        const at = (w: typeof from): string =>
+          w === null
+            ? '?'
+            : `${w.world.players[player].body.x.toFixed(2)},${w.world.players[player].body.y.toFixed(2)} vise ${aimOf(w, player)?.id ?? 'rien'} travail ${serviceOf(w)?.state.work[player]?.kind ?? 'aucun'}`;
+        log(`joueur ${String(player)}, appui perdu: ${name} (${why}), ${at(from)}, puis ${at(to)}`);
+      }
     };
     let goal = '';
+    let playing = false;
     let path: { x: number; y: number }[] = [];
     await side.game().evaluate(() => {
       window.focus();
@@ -175,8 +221,14 @@ export async function playServiceByKeys(
         await hold([]);
         goal = '';
         // Le mini-jeu se joue à Espace; un autre travail se laisse finir.
-        if (work.kind === 'gesture') await side.press('Space', 160);
+        playing = work.kind === 'gesture';
+        if (playing) await side.press('Space', 160);
         else await side.page.waitForTimeout(80);
+        continue;
+      }
+      if (playing) {
+        playing = false;
+        await side.page.waitForTimeout(PILOT.afterGame + lag);
         continue;
       }
       const carry = state.carry[player];
@@ -248,10 +300,13 @@ export async function playServiceByKeys(
     }
     await hold([]);
     log(
-      `joueur ${String(player)}: ${done[player].join(' ')} (appuis perdus: ${String(missed[player])})`,
+      `joueur ${String(player)}: ${done[player].join(' ')} (appuis perdus: ${lost[player].map((l) => `${l.offer} ${l.why}`).join(', ') || 'aucun'})`,
     );
   }
 
   await Promise.all(seats.map(drive));
-  return done;
+  return [
+    { acts: done[0], lost: lost[0] },
+    { acts: done[1], lost: lost[1] },
+  ];
 }
