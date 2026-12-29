@@ -18,7 +18,7 @@
           "done": [
             {
               "type": "reach",
-              "point": "po",
+              "point": "poste-cabine-leviers",
               "who": "one",
               "radius": 3
             }
@@ -41,7 +41,7 @@
     {
       "do": "say",
       "who": "narrator",
-      "text": "Trois leviers. Les étiquettes ont déteint: « S.MA....E », « AIG...LE », « NE PAS T..... ».",
+      "text": "Trois leviers. Les étiquettes ont déteint: « S.MA....E », « AIG...LE », « NE PAS T..... ». Rien ne dit dans quel ordre.",
       "emote": null,
       "sound": null,
       "to": "a",
@@ -59,29 +59,100 @@
     {
       "do": "say",
       "who": "narrator",
-      "text": "Tu tires le premier levier. Demande à ta moitié ce qui bouge, dehors.",
+      "text": "Au pied du mât, à la craie, l'écriture de Mado: « L'aiguille d'abord. Le bras après. Sinon ça boude. » De la cabine, on ne la voit pas: dis-le.",
       "emote": null,
       "sound": null,
-      "to": "a",
+      "to": "b",
       "seconds": null
+    },
+    {
+      "do": "await",
+      "parts": [
+        {
+          "role": "a",
+          "hint": "Par quel levier commencer ? Demande à ta moitié ce qu'on voit dehors.",
+          "done": [
+            {
+              "type": "reach",
+              "point": "poste-cabine-leviers",
+              "who": "one",
+              "radius": 3
+            }
+          ],
+          "gesture": {
+            "type": "choose",
+            "options": [
+              {
+                "label": "« S.MA....E »",
+                "says": {
+                  "a": "Le levier part à moitié, puis revient tout seul dans son cran. Vexé.",
+                  "b": "Le bras du signal tressaille, hésite et se ravise. À tes pieds, rien n'a bougé."
+                }
+              },
+              {
+                "label": "« AIG...LE »"
+              },
+              {
+                "label": "« NE PAS T..... »",
+                "says": {
+                  "a": "Sous le plancher, une corne de brume. Une vraie. Tu remets le levier tout doucement.",
+                  "b": "Une corne de brume mugit dans la cabine. Trois mésanges te regardent. Toi."
+                }
+              }
+            ],
+            "answer": 1
+          }
+        }
+      ]
     },
     {
       "do": "say",
       "who": "narrator",
-      "text": "L'aiguille claque à tes pieds. Le signal, lui, ne bronche pas. Dis-le vite !",
+      "text": "L'aiguille claque à tes pieds et se colle au rail. Le signal, lui, ne bronche pas. C'était le bon: dis-le vite !",
       "emote": null,
       "sound": "Clac !",
       "to": "b",
       "seconds": null
     },
     {
-      "do": "say",
-      "who": "narrator",
-      "text": "Le deuxième, alors. Il résiste. Tu tires des deux mains.",
-      "emote": null,
-      "sound": null,
-      "to": "a",
-      "seconds": null
+      "do": "await",
+      "parts": [
+        {
+          "role": "a",
+          "hint": "Et maintenant ? Demande à ta moitié ce qui reste à faire.",
+          "done": [
+            {
+              "type": "reach",
+              "point": "poste-cabine-leviers",
+              "who": "one",
+              "radius": 3
+            }
+          ],
+          "gesture": {
+            "type": "choose",
+            "options": [
+              {
+                "label": "« S.MA....E »"
+              },
+              {
+                "label": "« AIG...LE »",
+                "says": {
+                  "a": "Clac, reclac. Ce levier-là a déjà fait son travail, et il te le rappelle.",
+                  "b": "L'aiguille s'écarte, puis se recolle au rail. On dirait un soupir. Le bras n'a pas bougé."
+                }
+              },
+              {
+                "label": "« NE PAS T..... »",
+                "says": {
+                  "a": "La corne de brume, encore. Au loin, un chien répond.",
+                  "b": "La corne de brume, encore. Les mésanges ont rentré la tête. Le bras n'a pas bougé."
+                }
+              }
+            ],
+            "answer": 0
+          }
+        }
+      ]
     },
     {
       "do": "say",
@@ -97,19 +168,23 @@
       "parts": [
         {
           "role": "a",
-          "hint": "Tiens le levier, sans forcer.",
+          "hint": "Retiens le levier du signal, sans forcer, jusqu'à ce que ta moitié ait fini: appuie et tiens.",
           "done": [
             {
               "type": "reach",
-              "point": "po",
+              "point": "poste-cabine-leviers",
               "who": "one",
-              "radius": 4
+              "radius": 3
             }
-          ]
+          ],
+          "gesture": {
+            "type": "hold",
+            "seconds": 1.5
+          }
         },
         {
           "role": "b",
-          "hint": "Porte le nid à l'abri, sur le rebord du poste.",
+          "hint": "Porte le nid à l'abri, sur le rebord du poste: vas-y, puis appuie.",
           "done": [
             {
               "type": "reach",
@@ -117,9 +192,13 @@
               "who": "one",
               "radius": 4
             }
-          ]
+          ],
+          "gesture": {
+            "type": "press"
+          }
         }
-      ]
+      ],
+      "together": 0.5
     },
     {
       "do": "say",
@@ -133,7 +212,7 @@
     {
       "do": "say",
       "who": "narrator",
-      "text": "Reste le troisième levier. « NE PAS T..... ». Tu ne le touches pas. Tu es très [[fière|fier]] de toi.",
+      "text": "Reste le levier « NE PAS T..... ». Tu lui tournes le dos. Tu es très [[fière|fier]] de toi.",
       "emote": null,
       "sound": null,
       "to": "a",

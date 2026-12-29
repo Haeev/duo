@@ -9,6 +9,7 @@ import type { GameAction } from '../actions';
 import type { CameraInput } from '../rendu/camera';
 import type { GameView } from '../session';
 import type { StepInput } from '../simulation/noyau/entrees';
+import { choiceTakesKeys, gestureAsked } from '../simulation/scenes/attente';
 import { riddenBy } from '../simulation/vehicules/places';
 import { INPUT_TUNING, type InputTuning } from './reglages';
 
@@ -84,6 +85,8 @@ export function createControls(options: ControlsOptions): Controls {
   // relâchée et que le délai en temps réel soit passé: un Espace tardif ne rouvre pas la conversation.
   let actLocked = false;
   let unlockAt = 0;
+  /** L'appui que la scène demandait au pas précédent (scène et temps), `null`: aucun. */
+  let pressAsked: string | null = null;
 
   return {
     step() {
@@ -125,6 +128,19 @@ export function createControls(options: ControlsOptions): Controls {
 
       // Les appuis sont toujours lus (ils ne restent pas en attente), mais ignorés sous capture.
       let act = input.wasPressed('act');
+      // Un geste demandé par une scène prend la touche: elle ne vise plus rien d'autre, le verrou
+      // n'a plus de raison d'être. Tenue depuis la réplique, elle commence le maintien; un appui
+      // demandé (`press`), lui, doit être neuf.
+      const asked =
+        captured || world === null || local === null
+          ? null
+          : gestureAsked({ world, content: view.content }, local);
+      const run = world?.common.story?.scene ?? null;
+      const press = asked === 'press' && run !== null ? `${run.id}:${String(run.beat)}` : null;
+      // On arrive au rendez-vous touche déjà tenue: cet appui-là n'était pas pour la scène.
+      if (press !== null && press !== pressAsked && input.isDown('act') && !act) actLocked = true;
+      pressAsked = press;
+      if (asked === 'hold' || (asked === 'press' && act)) actLocked = false;
       if (actLocked) {
         if (!input.isDown('act') && now() >= unlockAt) actLocked = false;
         else act = false;
@@ -135,9 +151,23 @@ export function createControls(options: ControlsOptions): Controls {
       const picked = SLOTS.map((action) => input.wasPressed(action));
       if (!captured) {
         // Daté du pas que l'écran montre: l'hôte juge un geste minuté (balancier) sur ce pas.
-        if (act) view.send(world === null ? { type: 'act' } : { type: 'act', tick: world.tick });
+        // Prise par un geste de scène, la touche part avec les commandes du pas, sans intention.
+        if (act && asked === null)
+          view.send(world === null ? { type: 'act' } : { type: 'act', tick: world.tick });
+        // Un choix de scène prend les touches 1 à 4, le temps de choisir.
+        const choosing =
+          world !== null &&
+          local !== null &&
+          picked.some(Boolean) &&
+          choiceTakesKeys({ world, content: view.content }, local);
         picked.forEach((pressed, slot) => {
-          if (pressed) view.send({ type: 'select_slot', slot });
+          if (!pressed) return;
+          if (!choosing) view.send({ type: 'select_slot', slot });
+          else if (slot < 4) {
+            const run = world.common.story?.scene ?? null;
+            const at = run === null ? {} : { at: { scene: run.id, beat: run.beat } };
+            view.send({ type: 'scene_choose', option: slot, ...at });
+          }
         });
         if (next && me !== null && me.toolbar.length > 0)
           view.send({ type: 'select_slot', slot: ((me.selected ?? -1) + 1) % me.toolbar.length });
@@ -153,7 +183,8 @@ export function createControls(options: ControlsOptions): Controls {
         moveX: captured ? 0 : move.moveX,
         moveY: captured ? 0 : move.moveY,
         run: !captured && input.isDown('run'),
-        act: !captured && !actLocked && input.isDown('act'),
+        // Un appui bref, relâché avant ce pas, compte pour le geste demandé: il dure un pas.
+        act: !captured && !actLocked && (input.isDown('act') || (asked !== null && act)),
       };
     },
   };

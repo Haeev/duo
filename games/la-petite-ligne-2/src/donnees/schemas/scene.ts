@@ -18,6 +18,7 @@ import {
 } from './communs';
 import { EMOTES } from './dialogue';
 import { StepConditionSchema, StepEffectSchema } from './quete';
+import { FactKeySchema } from './regles';
 import { TripArrivalSchema } from './trajet';
 
 const Seconds = v.pipe(FiniteSchema, v.minValue(0), v.maxValue(60));
@@ -51,6 +52,25 @@ export const GestureSchema = v.variant('type', [
     radius: v.exactOptional(v.pipe(FiniteSchema, v.minValue(0.5), v.maxValue(10))),
     seconds: Seconds,
   }),
+  /**
+   * `choose`: choisir parmi `options` (touches 1 à 4). Seul le joueur du rôle les lit; `answer`
+   * est le rang de la bonne. Une autre ne coûte rien: `says` raconte à chaque rôle ce qu'il en
+   * voit, et c'est en se le disant que les deux joueurs trouvent.
+   */
+  v.strictObject({
+    type: v.literal('choose'),
+    options: v.pipe(
+      v.array(
+        v.strictObject({
+          label: LabelSchema,
+          says: v.exactOptional(v.strictObject({ a: TextSchema, b: TextSchema })),
+        }),
+      ),
+      v.minLength(2),
+      v.maxLength(4),
+    ),
+    answer: v.pipe(IntSchema, v.minValue(0), v.maxValue(3)),
+  }),
 ]);
 export type GestureDef = v.InferOutput<typeof GestureSchema>;
 
@@ -58,6 +78,10 @@ export type GestureDef = v.InferOutput<typeof GestureSchema>;
 export const GestureRunSchema = v.strictObject({
   down: v.boolean(),
   since: v.nullable(TickSchema),
+  /** Pas où la touche s'est lue relâchée pour la première fois; absent: tenue, ou geste arrêté. */
+  offSince: v.exactOptional(TickSchema),
+  /** `choose`: rang de la dernière option choisie; absent: aucune encore. */
+  tried: v.exactOptional(v.pipe(IntSchema, v.minValue(0), v.maxValue(3))),
 });
 export type GestureRun = v.InferOutput<typeof GestureRunSchema>;
 
@@ -86,8 +110,17 @@ export const BeatSchema = v.variant('do', [
     emote: v.nullable(v.picklist(EMOTES)),
     sound: v.nullable(LabelSchema),
   }),
-  /** Caméra suggérée: chaque machine peut s'y tourner pendant `seconds` (la caméra reste libre). */
-  v.strictObject({ do: v.literal('camera'), focus: FocusSchema, seconds: Seconds }),
+  /**
+   * Caméra suggérée: chaque machine s'y tourne pendant `seconds` (la caméra reste libre); `null`:
+   * jusqu'au prochain temps `camera` ou la fin de la scène, si lentement qu'on lise.
+   */
+  v.strictObject({
+    do: v.literal('camera'),
+    focus: FocusSchema,
+    /** Décalage du centre de l'image (m, est et sud): un sujet haut se cadre au-dessus du point. */
+    offset: v.exactOptional(v.strictObject({ x: FiniteSchema, y: FiniteSchema })),
+    seconds: v.nullable(Seconds),
+  }),
   /** Fondu au noir (`black`) ou retour à l'image (`clear`), en `seconds`. */
   v.strictObject({ do: v.literal('fade'), to: v.picklist(['black', 'clear']), seconds: Seconds }),
   v.strictObject({ do: v.literal('wait'), seconds: Seconds }),
@@ -117,6 +150,18 @@ export const BeatSchema = v.variant('do', [
      * durent). Absent: chaque partie est acquise une fois réussie.
      */
     together: v.exactOptional(Seconds),
+  }),
+  /**
+   * Une rame entre en gare pour la scène, à l'heure où elle se joue: `arrive` l'appelle (`event`:
+   * l'événement du lieu dont le champ `train` la décrit) et la scène continue pendant qu'elle
+   * approche; `wait` attend qu'elle soit arrêtée; `leave` la fait repartir. Sans `leave`, elle part
+   * à la fin de la scène, ou quand le fait `while` n'est plus vrai (Rosalie reste à quai).
+   */
+  v.strictObject({
+    do: v.literal('train'),
+    move: v.picklist(['arrive', 'wait', 'leave']),
+    event: v.exactOptional(IdSchema),
+    while: v.exactOptional(FactKeySchema),
   }),
   v.strictObject({ do: v.literal('effects'), effects: v.array(StepEffectSchema) }),
 ]);
@@ -178,6 +223,27 @@ export const StoryStateSchema = v.strictObject({
   tracked: v.tuple([v.nullable(IdSchema), v.nullable(IdSchema)]),
   scene: v.nullable(SceneRunSchema),
   queue: v.pipe(v.array(IdSchema), v.maxLength(4)),
+  /**
+   * Scènes arrêtées sur une attente qui ont cédé la place à une autre, avec leur temps en cours
+   * (`simulation/scenes/attente.ts`); absent: aucune, et dans toute sauvegarde d'avant la 0.25.
+   */
+  paused: v.exactOptional(v.pipe(v.array(SceneRunSchema), v.maxLength(8))),
+  /**
+   * Rame appelée par une scène (`simulation/monde/trains-appeles.ts`): elle s'arrête à `from` et
+   * repart à `to` (`null`: pas encore), en minutes de jeu depuis l'aube du premier jour. Absent:
+   * aucune, et dans toute sauvegarde d'avant la 0.25. `scene` et `while` (qui la retient) ne
+   * servent qu'à l'hôte: l'invité ne les reçoit pas.
+   */
+  train: v.exactOptional(
+    v.strictObject({
+      event: IdSchema,
+      place: IdSchema,
+      scene: v.exactOptional(IdSchema),
+      from: v.pipe(FiniteSchema, v.minValue(0)),
+      to: v.nullable(v.pipe(FiniteSchema, v.minValue(0))),
+      while: v.exactOptional(FactKeySchema),
+    }),
+  ),
   /** Départ demandé par l'effet `travel_to`, pris quand la scène en cours est finie. */
   departure: v.exactOptional(
     v.strictObject({

@@ -21,7 +21,7 @@ import {
 import { WebGLRenderLists } from 'three/src/renderers/webgl/WebGLRenderLists.js';
 import type { Content } from '../../src/donnees/charger';
 import type { InkUniforms } from '../../src/rendu/encre/matiere';
-import { StageSort, SunShadow } from '../../src/rendu/encre/ombres';
+import { StageSort, SUN_LAYER, SunShadow } from '../../src/rendu/encre/ombres';
 import { CameraRig, towardCamera, viewRadius } from '../../src/rendu/camera';
 import { gameCameraSettings } from '../../src/rendu/moteur';
 import { describePlace } from '../../src/rendu/lieu/description';
@@ -70,6 +70,8 @@ type Hook = (
   group: unknown,
 ) => void;
 
+const TOP = { x: 0, y: 1, z: 0 };
+
 export class PlaceView {
   readonly scene = new Scene();
   readonly camera = new OrthographicCamera();
@@ -88,6 +90,33 @@ export class PlaceView {
     this.scene.add(table, tiled.root, place.root);
   }
 
+  /** Dernière vue posée: une autre heure au même endroit garde les tuiles. */
+  private seen = '';
+
+  /**
+   * Même départ pour chaque vue: les tuiles gardées de la précédente sont rendues, et les tris
+   * d'exemplaires refaits (un tri reste valable 3 m autour de la vue qui l'a fait). Sans cela le
+   * compte d'un point dépendait du chemin suivi, de 13 % au pire.
+   */
+  private forget(key: string): void {
+    if (key !== this.seen) {
+      const { width, height } = this.tiled.map;
+      const corner = this.focus.x > width / 2 ? 0 : width;
+      this.tiled.update(0.016, corner, this.focus.z > height / 2 ? 0 : height, 1, 0, [], TOP);
+    }
+    this.seen = key;
+    this.camera.position.set(-5000, 100, -5000);
+    this.camera.updateMatrixWorld();
+    const sun = new OrthographicCamera();
+    sun.layers.enable(SUN_LAYER);
+    this.scene.traverse((object) => {
+      if (object.userData.fused !== true && !object.name.startsWith('meubles-')) return;
+      const mesh = object as Mesh;
+      for (const camera of [this.camera, sun])
+        (mesh.onBeforeRender as Hook)(null, this.scene, camera, mesh.geometry, mesh.material, null);
+    });
+  }
+
   /** Pose la caméra du jeu au-dessus de (x, y): tuiles construites, passes triées. */
   look(x: number, y: number, width: number, minutes = 720): void {
     const settings = gameCameraSettings('encre');
@@ -97,6 +126,7 @@ export class PlaceView {
     const dir = towardCamera(pose);
     this.radius = viewRadius(pose, ASPECT);
     this.focus.set(x, 0, y);
+    this.forget(`${String(x)},${String(y)},${String(width)}`);
     const { camera } = this;
     camera.left = -width / 2;
     camera.right = width / 2;

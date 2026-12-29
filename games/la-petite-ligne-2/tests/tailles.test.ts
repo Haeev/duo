@@ -1,10 +1,19 @@
 // Budgets de taille des messages (ADR 0019): tenus au départ et sur un état fabriqué « au pire ».
 import * as v from 'valibot';
 import { afterAll, describe, expect, it } from 'vitest';
+import type { SceneRun, StoryState } from '../src/donnees/schemas/scene';
+import { SCENE_WAITING } from '../src/simulation/scenes/reglages';
 import { SLICES, WorldSchema } from '../src/etat/monde';
 import type { Stack } from '../src/etat/joueur';
-import { BUDGET_BYTES, FastSchema, SLICE_SCHEMAS } from '../src/reseau/canaux';
-import { byteLength, currentPlace, fastMessage, sliceMessage } from '../src/reseau/tranches';
+import { BUDGET_BYTES, CommonWireSchema, FastSchema, SLICE_SCHEMAS } from '../src/reseau/canaux';
+import {
+  byteLength,
+  currentPlace,
+  fastMessage,
+  packCommon,
+  sliceMessage,
+  unpackCommon,
+} from '../src/reseau/tranches';
 import { snapshotOf } from '../src/sauvegarde/sauvegarde';
 import { gameContent, newSim } from './aides';
 
@@ -13,6 +22,69 @@ const SDK_LIMIT = 64 * 1024;
 const SAVE_BUDGET = 512 * 1024;
 
 const content = gameContent();
+/** Part du budget de « commun » qui reste libre au pire: l'histoire et le calendrier grandissent. */
+const COMMON_FREE = 0.15;
+
+/** Le même contenu, où le lieu de l'état au pire a ses huit annonces, au bout d'un long calendrier. */
+function withCalendar(world: ReturnType<typeof newSim>['world']): typeof content {
+  const model = Object.values(content.time.events)
+    .flat()
+    .find((e) => e.announce);
+  if (model === undefined) throw new Error('aucun événement annoncé');
+  const other = Array.from({ length: 100 }, (_, i) => ({ ...model, id: `autre-${String(i)}` }));
+  const announced = (world.common.outlook?.events ?? []).map((id) => ({ ...model, id }));
+  const events = { ...content.time.events, [world.common.place]: [...other, ...announced] };
+  return { ...content, time: { ...content.time, events } };
+}
+
+/**
+ * L'histoire au plus chargé: une scène en plein geste à deux, la caméra posée, huit scènes rangées
+ * qui attendent ailleurs, une rame appelée, la file pleine, un départ et une fin de chapitre.
+ * Les noms sont les plus longs d'Aubrune.
+ */
+function worstStory(): StoryState {
+  const tick = 9_999_999;
+  const run = (id: string): SceneRun => ({
+    id,
+    place: 'combe-veilleuse',
+    beat: 19,
+    since: tick,
+    roleA: 1,
+    read: [false, false],
+    parts: [false, false],
+    camera: { focus: { point: 'halte-p-guichet' }, until: tick },
+    fade: 'clear',
+  });
+  return {
+    tracked: ['la-fete-des-barrieres-fleuries', 'la-fete-des-barrieres-fleuries'],
+    scene: {
+      ...run('la-repetition-de-la-fanfare'),
+      readAt: tick,
+      gestures: [
+        // Un choix raté d'un côté, un geste tenu de l'autre: la paire la plus longue.
+        { down: false, since: null, tried: 3 },
+        { down: true, since: tick, offSince: tick },
+      ],
+    },
+    queue: Array.from({ length: 4 }, () => 'la-veillee-du-premier-train'),
+    paused: Array.from({ length: SCENE_WAITING.max }, () => run('le-lumignon-de-la-barriere')),
+    train: {
+      event: 'depart-du-train-du-samedi',
+      place: 'combe-veilleuse',
+      scene: 'la-repetition-de-la-fanfare',
+      from: 123_456.789012345,
+      to: 123_456.789012345,
+      while: 'aubrune.autorail.en-gare',
+    },
+    departure: {
+      to: 'combe-veilleuse',
+      since: tick,
+      ending: 'a-suivre-combe-veilleuse',
+      arrival: { kind: 'night', minute: 480, wakeAt: 85 },
+    },
+    ending: { place: 'combe-veilleuse', id: 'a-suivre-combe-veilleuse', closed: [false, false] },
+  };
+}
 
 /** Le pire que les règles du jalon 1 permettent: sacs pleins, sol jonché, mémoire et collections remplies. */
 function worstCase(): ReturnType<typeof newSim> {
@@ -51,6 +123,12 @@ function worstCase(): ReturnType<typeof newSim> {
       talkingWith: null,
       body: { x: 1, y: 1, facing: 0, speed: 0 },
     };
+  sim.world.common.story = worstStory();
+  sim.world.common.outlook = {
+    weather: 'overcast',
+    events: Array.from({ length: 8 }, (_, i) => `veillee-du-quai-printemps-${String(i)}`),
+  };
+  sim.world.common.chest = 9_999_999;
   const progress = sim.world.progress;
   for (let i = 0; i < 300; i++)
     progress.memory[`essai-gare.sujet-${i}.detail`] = { v: `valeur-${i}`, by: 'duo', day: 999 };
@@ -95,11 +173,24 @@ describe('tailles des messages', () => {
     expect(v.safeParse(WorldSchema, sim.world).success).toBe(true);
     const sizes: Record<string, number> = {};
     for (const slice of SLICES) {
+      // « commun » se mesure plus bas, tel qu'il voyage.
+      if (slice === 'common') continue;
       sizes[slice] = byteLength(sliceMessage(sim.world, slice));
       expect(sizes[slice], slice).toBeLessThanOrEqual(BUDGET_BYTES[slice]);
     }
     sizes.fast = byteLength(fastMessage(sim.world, content, 123_456));
     expect(sizes.fast).toBeLessThanOrEqual(BUDGET_BYTES.fast);
+    // La scène et la rame sont au lieu courant, le plus long nom des lieux livrés.
+    sim.world.common.place = 'combe-veilleuse';
+    // « commun » voyage avec ses annonces par leur rang: c'est cette taille que l'hôte mesure.
+    const calendar = withCalendar(sim.world);
+    const wire = packCommon(sliceMessage(sim.world, 'common'), calendar);
+    sizes.common = byteLength(wire);
+    expect(sizes.common).toBeLessThanOrEqual(BUDGET_BYTES.common * (1 - COMMON_FREE));
+    const received = v.parse(CommonWireSchema, JSON.parse(JSON.stringify(wire)));
+    expect(unpackCommon(received.common, calendar)).toEqual(
+      sliceMessage(sim.world, 'common').common,
+    );
     // Aucun budget n'approche la limite du SDK: un message refusé n'arrête jamais la partie.
     for (const budget of Object.values(BUDGET_BYTES))
       expect(budget).toBeLessThanOrEqual(SDK_LIMIT / 2);
@@ -110,6 +201,16 @@ describe('tailles des messages', () => {
       place: true,
       fast: true,
     });
+    // À l'embarquement, une scène encore en cours et le trajet voyagent ensemble.
+    sim.world.common.phase = 'boarding';
+    sim.world.common.travel = {
+      to: 'combe-veilleuse',
+      boarded: [false, false],
+      loaded: [false, false],
+      since: null,
+    };
+    sizes.commonBoarding = byteLength(packCommon(sliceMessage(sim.world, 'common'), calendar));
+    expect(sizes.commonBoarding).toBeLessThanOrEqual(BUDGET_BYTES.common * (1 - COMMON_FREE));
     TAILLES_AU_PIRE = sizes;
   });
 

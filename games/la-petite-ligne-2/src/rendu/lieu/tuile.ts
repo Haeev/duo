@@ -22,7 +22,6 @@ import {
   Quaternion,
   Vector3,
 } from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { MapDef } from '../../donnees/schemas/lieu';
 import { KIND, LAYER, SWAP } from '../encre/couches';
 import { INK_HEARTH, INK_INNER, type InkHearth, type InkInner } from '../encre/matiere';
@@ -31,6 +30,7 @@ import { Fadable } from '../fondu';
 import type { HeightProfile, OccluderBox } from '../occultation';
 import { ResourceTracker } from '../ressources';
 import { FadingMesh, GeometryBuilder } from './geometrie';
+import { drain, joinSteps, spanSteps } from './etapes';
 import { CITY_SETTINGS, PAINTED_KIND } from './reglages-immeubles';
 import {
   DECOR_MANIFEST,
@@ -41,7 +41,7 @@ import {
 } from './decors-manifeste';
 import type { KeepOut } from './emprises';
 import type { RunCell, RunLayout } from './files';
-import { builtRunGeometry } from './files-construites';
+import { builtRunSteps } from './files-construites';
 import { type TrackBedLayout, trackBedSteps } from './lits-de-voie';
 import type { RunSort } from './reglages-files';
 import {
@@ -947,11 +947,11 @@ interface PlantEntry {
  * cachées retirées, aucune ombre portée), et tout ce qui porte les ombres sans se dessiner (les
  * versions allégées des arbres, et les souches et buissons dans leur forme entière).
  */
-function plantEntries(
+function* plantEntries(
   kit: TileKit,
   planted: Plantings,
   compact: boolean,
-): { shown: PlantEntry[]; cast: PlantEntry[] } {
+): Generator<void, { shown: PlantEntry[]; cast: PlantEntry[] }> {
   const pitch = (kit.look ?? HARVEST_LOOK).semis.minPitchDeg ?? null;
   const shown: PlantEntry[] = [];
   const cast: PlantEntry[] = [];
@@ -961,6 +961,8 @@ function plantEntries(
     const whole = plantForm(source, model);
     const faces = visibleFaces(whole, pitch);
     const geometry = compact ? compactForm(faces) : faces;
+    // La première fois, retirer les faces cachées d'un modèle prend du temps.
+    yield;
     for (const item of list) {
       shown.push({ geometry, model, item });
       // Sans version allégée pour la porter, la forme entière porte son ombre elle-même.
@@ -983,7 +985,7 @@ function plantEntries(
  */
 function* fusePlantings(kit: TileKit, view: TileView, planted: Plantings): Generator<void, void> {
   const manifest = kit.manifest ?? DECOR_MANIFEST;
-  const { shown, cast } = plantEntries(kit, planted, true);
+  const { shown, cast } = yield* plantEntries(kit, planted, true);
   const material = kit.materials.instanced;
   const { eye } = kit;
   const visible = yield* fuse(view, shown, material, 'vegetation', false, eye, (slot, entry) => {
@@ -1029,7 +1031,8 @@ function* fuse(
     each(new FusedSlot(builder.add(entry.geometry, entry.item)), entry);
     if ((n + 1) % FUSED_PER_STEP === 0) yield;
   }
-  const geometry = builder.build();
+  yield;
+  const geometry = yield* builder.steps();
   const mesh = new Mesh(view.tracker.track(geometry), material);
   mesh.name = name;
   mesh.userData.fused = true;
@@ -1053,7 +1056,7 @@ function* fuse(
 function batchPlantings(kit: TileKit, view: TileView, planted: Plantings): void {
   const manifest = kit.manifest ?? DECOR_MANIFEST;
   const material = kit.materials.batched ?? kit.materials.instanced;
-  const { shown, cast } = plantEntries(kit, planted, false);
+  const { shown, cast } = drain(plantEntries(kit, planted, false));
   const visible = batchOf(view, shown, material, 'vegetation', false, (mesh, id, entry) => {
     const tree = entry.item.tree;
     if (tree === null) return;
@@ -1238,9 +1241,35 @@ function* instancePlantings(
   }
 }
 
-/** Construit la tuile par étapes: chaque `yield` rend la main au moteur (budget par image). */
+/**
+ * Construit la tuile par étapes: chaque `yield` rend la main au moteur (budget par image).
+ * Abandonnée en route (`return`) ou en panne, elle libère ce qu'elle avait déjà fait.
+ */
 export function* buildTile(kit: TileKit, tile: number): Generator<void, TileView> {
   const view = new TileView(tile);
+  let done = false;
+  try {
+    yield* tileSteps(kit, view, tile);
+    done = true;
+    return view;
+  } finally {
+    if (!done) view.dispose();
+  }
+}
+
+/**
+ * Dallages, ballast et files (haies, murs, grilles): seuls partent les morceaux que la vue montre, ou dont l'ombre y tombe
+ * (`sun`), comme pour les arbres. Le maillage reste un seul appel et garde son ordre.
+ */
+function* trimGround(kit: TileKit, mesh: Mesh, sun: boolean): Generator<void, void> {
+  if (kit.eye === undefined) return;
+  yield;
+  const pieces = yield* spanSteps(mesh.geometry);
+  mesh.userData.fused = true;
+  trimFused(mesh, pieces, kit.eye, { view: true, sun, others: true });
+}
+
+function* tileSteps(kit: TileKit, view: TileView, tile: number): Generator<void, void> {
   const { materials, shapes } = kit;
 
   const relief = kit.relief ?? null;
@@ -1268,6 +1297,7 @@ export function* buildTile(kit: TileKit, tile: number): Generator<void, TileView
         mesh.receiveShadow = true;
         mesh.userData.ground = true;
         view.add(mesh);
+        yield* trimGround(kit, mesh, false);
       }
   }
   yield;
@@ -1329,13 +1359,14 @@ export function* buildTile(kit: TileKit, tile: number): Generator<void, TileView
       const built = runs.sorts[sort]?.built;
       const geometry =
         built === undefined
-          ? runGeometry(cells, kit.plants, relief, runs.sorts[sort])
-          : builtRunGeometry(cells, runs, built, relief);
+          ? yield* runSteps(cells, kit.plants, relief, runs.sorts[sort])
+          : yield* builtRunSteps(cells, runs, built, relief);
       if (geometry === null) continue;
       const mesh = new Mesh(view.tracker.track(geometry), materials.ground);
       mesh.name = `file-${sort}`;
       mesh.receiveShadow = true;
       view.add(mesh);
+      yield* trimGround(kit, mesh, true);
       yield;
     }
 
@@ -1355,6 +1386,7 @@ export function* buildTile(kit: TileKit, tile: number): Generator<void, TileView
       mesh.name = 'lit-de-voie';
       mesh.receiveShadow = true;
       view.add(mesh);
+      yield* trimGround(kit, mesh, true);
       yield;
     }
   }
@@ -1554,10 +1586,36 @@ export function* buildTile(kit: TileKit, tile: number): Generator<void, TileView
       backing.paintAs([PAINTED_KIND.plain, 0, 0, 0]);
       const t = foot.thickness;
       const wall = { base: 0, h: foot.height, yaw: 0, color: foot.color };
-      for (const side of [-1, 1]) {
-        backing.box({ ...wall, x, z: z + (side * (d - t)) / 2, w, d: t });
-        backing.box({ ...wall, x: x + (side * (w - t)) / 2, z, w: t, d: d - t * 2 });
-      }
+      for (const side of [-1, 1])
+        for (const [along, isX] of [
+          [w, true],
+          [d - t * 2, false],
+        ] as const) {
+          // Un mur, d'un bout à l'autre, ou en deux morceaux de part et d'autre de la porte.
+          const [cx, cz] = isX ? [x, z + (side * (d - t)) / 2] : [x + (side * (w - t)) / 2, z];
+          const at = b.entrance;
+          const facing = isX ? (side > 0 ? 'south' : 'north') : side > 0 ? 'east' : 'west';
+          const gap =
+            at === undefined || b.doorSide !== facing ? null : isX ? at.x - cx : at.y - cz;
+          const spans =
+            gap === null
+              ? [[-along / 2, along / 2] as const]
+              : [
+                  [-along / 2, gap - foot.door / 2] as const,
+                  [gap + foot.door / 2, along / 2] as const,
+                ];
+          for (const [from, to] of spans) {
+            if (to - from < 0.05) continue;
+            const mid = (from + to) / 2;
+            backing.box({
+              ...wall,
+              x: isX ? cx + mid : cx,
+              z: isX ? cz : cz + mid,
+              w: isX ? to - from : t,
+              d: isX ? t : to - from,
+            });
+          }
+        }
     }
     const parts: [GeometryBuilder, Material, string][] = [
       [walls, materials.ground, 'murs'],
@@ -1568,7 +1626,7 @@ export function* buildTile(kit: TileKit, tile: number): Generator<void, TileView
       parts.push([painted, materials.facade, 'facades']);
     for (const [builder, material, name] of parts) {
       yield;
-      const geometry = builder.build();
+      const geometry = yield* builder.steps();
       if (geometry === null) continue;
       const fading = new FadingMesh(view.tracker.track(geometry), material, builder.ranges);
       fading.mesh.name = name;
@@ -1577,8 +1635,10 @@ export function* buildTile(kit: TileKit, tile: number): Generator<void, TileView
       view.fading.push(fading);
     }
   }
-  return view;
 }
+
+/** Modules de file posés entre deux pauses. */
+const MODULES_PER_STEP = 8;
 
 /**
  * Modules d'une sorte de file dans une tuile, fusionnés en un maillage posé à l'origine du lieu:
@@ -1587,12 +1647,12 @@ export function* buildTile(kit: TileKit, tile: number): Generator<void, TileView
  * modules ni d'une tuile à l'autre. Chaque sommet suit le relief du sol sous lui (hauteur
  * continue: deux modules voisins se rejoignent exactement); le pied s'enfonce de `bury`.
  */
-function runGeometry(
+function* runSteps(
   cells: readonly RunCell[],
   plants: TilePlants,
   relief: Relief | null,
   sort?: RunSort,
-): BufferGeometry | null {
+): Generator<void, BufferGeometry | null> {
   const parts: BufferGeometry[] = [];
   const bury = relief?.settings.mesh.bury ?? 0;
   const across = sort?.scale?.across ?? 1;
@@ -1635,12 +1695,11 @@ function runGeometry(
       ink.setY(i, size * 64 + cell.piece);
     }
     parts.push(part);
+    if (parts.length % MODULES_PER_STEP === 0) yield;
   }
   if (parts.length === 0) return null;
-  const merged = mergeGeometries(parts);
-  for (const part of parts) part.dispose();
-  merged.computeBoundingBox();
-  merged.computeBoundingSphere();
+  const merged = new BufferGeometry();
+  yield* joinSteps(parts, merged);
   return merged;
 }
 

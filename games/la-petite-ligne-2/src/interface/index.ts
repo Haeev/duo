@@ -615,7 +615,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
             : event.kind === 'plan'
               ? c.plans[event.id]?.name
               : c.pieces[event.id]?.name;
-        hud.notice(now, 'info', fill(TEXTS.notices.reward[event.kind], { nom: name ?? event.id }));
+        hud.queueNotice('info', fill(TEXTS.notices.reward[event.kind], { nom: name ?? event.id }));
         break;
       }
       case 'order_renewed':
@@ -654,8 +654,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
           );
         break;
       case 'trophy_granted':
-        hud.notice(
-          now,
+        hud.queueNotice(
           'sac',
           fill(DECO_TEXTS.trophy, {
             meuble: view.content.props[event.prop]?.name ?? event.prop,

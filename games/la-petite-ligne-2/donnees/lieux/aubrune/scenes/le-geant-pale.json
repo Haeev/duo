@@ -31,6 +31,11 @@
   },
   "beats": [
     {
+      "do": "walk",
+      "who": "berthe",
+      "to": "guet-moulin"
+    },
+    {
       "do": "say",
       "who": "berthe",
       "text": "Vous voilà. Je veille aussi: je dors d'un œil, l'autre compte les sacs. Pas un mot. Il vient par le portillon de la berge.",

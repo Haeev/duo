@@ -35,6 +35,7 @@ import {
 } from './reglages-relief';
 import { type GroundField, hash01, railSegments } from './terrain-rendu';
 import { CityGround } from './bords-de-ville';
+import { drain } from './etapes';
 
 export type ReliefMap = Pick<
   MapDef,
@@ -1026,8 +1027,14 @@ export class Relief {
    * celle où elle commence, et aucun joint ne suit le bord des tuiles.
    */
   slabs(rect: { x0: number; y0: number; x1: number; y1: number }): Slab[] {
+    return drain(this.slabSteps(rect));
+  }
+
+  /** Les mêmes dalles, par étapes (`etapes.ts`): quatre lignes de cases à la fois. */
+  *slabSteps(rect: { x0: number; y0: number; x1: number; y1: number }): Generator<void, Slab[]> {
     const out: Slab[] = [];
     for (let cy = rect.y0; cy < rect.y1; cy++) {
+      if ((cy - rect.y0) % 4 === 3) yield;
       let cx = rect.x0;
       while (cx < rect.x1) {
         const profile = this.profileAt(cx, cy);

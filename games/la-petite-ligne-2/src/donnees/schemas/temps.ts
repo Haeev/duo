@@ -217,5 +217,10 @@ export const CalendarEventSchema = v.strictObject({
   ),
   /** Le train qui arrive pour l'événement et repart à sa fin (absent: aucun). */
   train: v.exactOptional(TrainSchema),
+  /**
+   * `true`: jamais au calendrier. L'événement ne fait que décrire la rame qu'une scène fait entrer
+   * en gare (temps `train`), à l'heure où elle se joue.
+   */
+  called: v.exactOptional(v.literal(true)),
 });
 export type CalendarEventDef = v.InferOutput<typeof CalendarEventSchema>;

@@ -19,7 +19,7 @@
 import * as v from 'valibot';
 import type { Content, PlaceContent } from '../../donnees/charger';
 import { SIGN_TEXT } from '../../donnees/schemas/immeubles';
-import type { DoorDef } from '../../donnees/schemas/lieu';
+import { type DoorDef, isLandmark } from '../../donnees/schemas/lieu';
 import type { HearthPool, LIT_BY_ACTIVITY, LIT_LEVELS } from '../../donnees/schemas/batiment';
 import {
   BuildingLightingSchema,
@@ -35,6 +35,7 @@ import type { LampHost } from '../encre/lumieres';
 import type { Lamp, WindowLight } from '../encre/matiere';
 import { INK_SETTINGS } from '../encre/reglages';
 import { keyDraw } from './decors-manifeste';
+import { HOUSE_SLOTS } from './reglages-immeubles';
 import { buildingStates } from './presents';
 
 /**
@@ -153,16 +154,17 @@ export interface LitSpot {
   readonly room: string | null;
 }
 
-/** Un commerce tenu dans un immeuble de ville: nom peint et heures de sa fiche (minutes). */
+/** Un immeuble de ville où un commerce est tenu: nom peint, fiches, rang parmi ceux du lieu. */
 export interface TradingHouse {
   readonly name: string;
-  readonly from: number;
-  readonly to: number;
+  readonly shops: readonly string[];
+  /** Place de sa part allumée dans l'uniforme des façades; -1: aucune (kiosque, ou un de trop). */
+  readonly slot: number;
 }
 
 /**
  * Les immeubles de ville où un commerçant tient boutique (son poste est dans l'immeuble): leur
- * devanture porte le nom de la fiche, et s'éteint à son heure.
+ * devanture porte le nom de la première fiche, et s'éclaire tant que l'une d'elles est ouverte.
  */
 export function tradingHouses(
   content: Content,
@@ -170,19 +172,49 @@ export function tradingHouses(
 ): ReadonlyMap<string, TradingHouse> {
   const out = new Map<string, TradingHouse>();
   const find = buildingFinder(place);
+  let slots = 0;
   for (const shop of Object.values(place.shops)) {
     const life = place.villagers.find((villager) => villager.id === shop.keeper)?.life;
     const post = life?.schedule.find((entry) => entry.shop === shop.id);
     const goal = post === undefined ? null : goalOf(content, place, post.at, () => false);
     const spot = goal === null ? null : find(goal.x, goal.y);
-    if (spot === null || place.map.buildings?.[spot.building]?.form === undefined) continue;
+    const form = spot === null ? undefined : place.map.buildings?.[spot.building]?.form;
+    if (spot === null || form === undefined) continue;
+    const known = out.get(spot.building);
+    if (known !== undefined) {
+      out.set(spot.building, { ...known, shops: [...known.shops, shop.id] });
+      continue;
+    }
     const name = shop.name.toUpperCase();
+    const slot = isLandmark(form) || slots >= HOUSE_SLOTS ? -1 : slots++;
     out.set(spot.building, {
       name: SIGN_TEXT.pattern.test(name) ? name : '',
-      ...shop.hours,
+      shops: [shop.id],
+      slot,
     });
   }
   return out;
+}
+
+/**
+ * Les immeubles dont un commerce est ouvert à cet instant, comme la simulation l'entend: heures de
+ * la fiche (qui peuvent passer minuit), conditions d'histoire, fermeture d'un jour de fête.
+ */
+export function openHouses(
+  look: Look,
+  place: PlaceContent,
+  houses: ReadonlyMap<string, TradingHouse>,
+): ReadonlySet<string> {
+  const open = new Set<string>();
+  for (const [id, { shops }] of houses)
+    if (
+      shops.some((shop) => {
+        const def = place.shops[shop];
+        return def !== undefined && isTrading(look, def);
+      })
+    )
+      open.add(id);
+  return open;
 }
 
 /** Lanterne de porte d'un commerce tenu: posée au milieu de la case devant le mur (m). */

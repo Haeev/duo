@@ -7,6 +7,7 @@ import type { PlayerIndex } from '../donnees/schemas/communs';
 import type { ReadonlyWorld } from '../etat/monde';
 import { openRequest } from '../simulation/demandes/lecture';
 import { lookRevealed } from '../simulation/regles/apparence';
+import { isSeen } from './avis-visible';
 import { el, icon, setAttr, setText, show, toggle } from './dom';
 import { createStaminaGauge } from './endurance';
 import {
@@ -64,16 +65,33 @@ export interface HudFrame {
   readonly questTarget?: { readonly x: number; readonly y: number; readonly label: string } | null;
 }
 
+/** Une valeur, ou de quoi la calculer le moment venu. */
+export type Later<T extends string | number> = T | (() => T);
+
+function valueOf<T extends string | number>(later: Later<T>): T {
+  return typeof later === 'function' ? later() : later;
+}
+
+interface QueuedNotice {
+  readonly iconId: string;
+  readonly text: Later<string>;
+  readonly extraMs: Later<number>;
+  /** Temps qu'il lui reste (ms), `null`: pas encore paru. */
+  left: number | null;
+}
+
 export interface Hud {
   frame(f: HudFrame): void;
   glance(now: number): void;
   refusal(now: number, text: string): void;
   notice(now: number, iconId: string, text: string): void;
   /**
-   * Un avis qui attend son tour: il paraît après l'avis en cours et les précédents de la file, dure
-   * `extraMs` de plus qu'un avis ordinaire, et son temps ne court que visible (pas sous un menu).
+   * Un avis qui attend son tour (annonce qui ne se redira pas): il paraît après l'avis en cours et
+   * les précédents de la file, dure `extraMs` de plus qu'un avis ordinaire, et son temps ne court
+   * que s'il se voit, quel que soit l'écran ouvert (`avis-visible.ts`). Un texte donné par une
+   * fonction s'écrit quand l'avis paraît, et se relit à chaque retour à l'écran.
    */
-  queueNotice(iconId: string, text: string, extraMs: number): void;
+  queueNotice(iconId: string, text: Later<string>, extraMs?: Later<number>): void;
   money(now: number, text: string): void;
   dispose(): void;
 }
@@ -176,9 +194,14 @@ export function createHud(
   let refusalText = '';
   let noticeUntil = -1;
   let gainUntil = -1;
-  /** File des avis qui attendent; `turn`: celui qui a la place, avec le temps qu'il lui reste. */
-  const queued: { readonly iconId: string; readonly text: string; left: number }[] = [];
-  let turn: (typeof queued)[number] | null = null;
+  /** File des avis qui attendent; `turn`: celui qui a la place; `turnDrawn`: il est écrit. */
+  const queued: QueuedNotice[] = [];
+  let turn: QueuedNotice | null = null;
+  let turnDrawn = false;
+  let noticeWas = false;
+  let noticeGapUntil = -1;
+  let seen = true;
+  let seenAt = -1;
   let noticeDrawn = '';
   let lastNow: number | null = null;
 
@@ -186,6 +209,36 @@ export function createHud(
     if (noticeDrawn !== iconId) noticeIcon.replaceChildren(icon(iconId));
     noticeDrawn = iconId;
     setText(noticeText, text);
+  }
+
+  /** Le tour de la file à cette image; vrai si l'avis qui a la place est à l'écran. */
+  function runQueue(now: number, elapsed: number): boolean {
+    if (turn !== null && turnDrawn) {
+      if (now >= seenAt + UI_TUNING.noticeSeenMs) {
+        seenAt = now;
+        seen = noticeWas ? isSeen(notice, root) : true;
+      }
+      if (seen && noticeWas && turn.left !== null) turn.left -= elapsed;
+      if (turn.left !== null && turn.left <= 0) turn = null;
+    }
+    if (turn === null) {
+      turn = queued.shift() ?? null;
+      turnDrawn = false;
+    }
+    if (turn === null) return false;
+    if (!turnDrawn) {
+      // Une coupure avant de changer de ligne: sinon la suivante passe pour la même.
+      if (noticeWas) noticeGapUntil = now + UI_TUNING.noticeGapMs;
+      if (now < noticeGapUntil) return false;
+    }
+    if (!turnDrawn || !noticeWas) {
+      drawNotice(turn.iconId, valueOf(turn.text));
+      turn.left ??= UI_TUNING.noticeMs + valueOf(turn.extraMs);
+      turnDrawn = true;
+      seen = true;
+      seenAt = now;
+    }
+    return true;
   }
 
   function drawToolbar(world: ReadonlyWorld, local: PlayerIndex): void {
@@ -350,12 +403,8 @@ export function createHud(
       const elapsed = Math.max(0, now - (lastNow ?? now));
       lastNow = now;
       const plain = now < noticeUntil;
-      if (!plain && !menu) {
-        if (turn !== null) turn.left -= elapsed;
-        if (turn === null || turn.left <= 0) turn = queued.shift() ?? null;
-        if (turn !== null) drawNotice(turn.iconId, turn.text);
-      }
-      show(notice, (plain || turn !== null) && !menu);
+      noticeWas = !menu && (plain || runQueue(now, elapsed));
+      show(notice, noticeWas);
 
       show(glanceLayer, glancing && !menu);
       if (glancing) {
@@ -411,10 +460,12 @@ export function createHud(
       drawNotice(iconId, text);
       noticeUntil = now + UI_TUNING.noticeMs;
       // L'avis de la file coupé en route reprend ensuite, le temps de se lire.
-      if (turn !== null) turn.left = Math.max(turn.left, UI_TUNING.noticeMs / 2);
+      if (turn !== null && turn.left !== null)
+        turn.left = Math.max(turn.left, UI_TUNING.noticeMs / 2);
+      turnDrawn = false;
     },
-    queueNotice(iconId, text, extraMs) {
-      queued.push({ iconId, text, left: UI_TUNING.noticeMs + extraMs });
+    queueNotice(iconId, text, extraMs = 0) {
+      queued.push({ iconId, text, extraMs, left: null });
     },
     money(now, text) {
       setText(gain, text);

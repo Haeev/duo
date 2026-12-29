@@ -14,9 +14,6 @@ import { inkTag } from '../../src/rendu/encre/conversion';
 import type { PlaceDescription, SceneVolume } from '../../src/rendu/lieu/description';
 import { type ModelSource, PlaceScene } from '../../src/rendu/lieu/lieu';
 import { HARVEST_LOOK } from '../../src/rendu/lieu/reglages-recoltes';
-import { gameContent } from '../aides';
-import { INK_SETTINGS } from '../../src/rendu/encre/reglages';
-import { buildAubruneView } from './vue-aubrune';
 
 const ink = new MeshStandardMaterial();
 
@@ -163,6 +160,27 @@ describe('meubles fixes réunis par carré', () => {
     expect(shown(s, 'a', 2)).toEqual(JOINED);
   });
 
+  it('reprend un meuble prêté à un geste dès qu’on ne le demande plus', () => {
+    const s = scene();
+    for (let i = 0; i < 3; i++) {
+      expect(s.lend('c')?.visible).toBe(true);
+      s.regroup();
+      expect(shown(s, 'c', 6)).toEqual(APART);
+    }
+    s.regroup();
+    expect(shown(s, 'c', 6)).toEqual(JOINED);
+    // Prêté juste après un changement d'état: il n'a pas encore de place dans son carré.
+    s.setStates(new Map([['a', 'chipped']]));
+    s.lend('a');
+    while (s.regroup());
+    expect(shown(s, 'a', 2)).toEqual(JOINED);
+    // Une barrière garde sa prise, même si un geste passe par elle.
+    s.objectOf('c');
+    s.lend('c');
+    for (let i = 0; i < 3; i++) s.regroup();
+    expect(shown(s, 'c', 6)).toEqual(APART);
+  });
+
   it('montre tout de suite un changement d’état, et ne garde rien d’un meuble parti', () => {
     const s = scene();
     s.setStates(
@@ -180,14 +198,47 @@ describe('meubles fixes réunis par carré', () => {
     expect(shown(s, 'c', 6)).toEqual(JOINED);
   });
 
-  it('attend qu’un meuble visé revienne au repos pour refaire son carré', () => {
+  it('refait un carré sans attendre un meuble visé, qui y rentre une fois au repos', () => {
     const s = scene();
     s.setStates(new Map([['a', 'chipped']]));
     s.aimable('b')?.setGlow(0.1);
+    // Les autres sont réunis tout de suite (JR02), et rien n'est refait tant que la visée dure.
+    expect(s.regroup()).toBe(true);
     expect(s.regroup()).toBe(false);
+    expect(shown(s, 'a', 2)).toEqual(JOINED);
+    expect(shown(s, 'c', 6)).toEqual(JOINED);
     expect(shown(s, 'b', 4)).toEqual(APART);
     s.aimable('b')?.setGlow(0);
     expect(s.regroup()).toBe(true);
+    for (const [id, x] of [
+      ['a', 2],
+      ['b', 4],
+      ['c', 6],
+    ] as const)
+      expect(shown(s, id, x), id).toEqual(JOINED);
+  });
+
+  it('ne refait pas le carré à chaque meuble visé, l’un après l’autre', () => {
+    const s = scene();
+    s.setStates(new Map([['a', 'chipped']]));
+    s.aimable('b')?.setGlow(0.1);
+    expect(s.regroup()).toBe(true);
+    // La visée passe de « b » à « c », puis à « a », et revient: rien n'est refait.
+    for (const [from, to] of [
+      ['b', 'c'],
+      ['c', 'a'],
+      ['a', 'c'],
+    ] as const) {
+      s.aimable(from)?.setGlow(0);
+      s.aimable(to)?.setGlow(0.1);
+      for (let i = 0; i < 3; i++) expect(s.regroup(), `${from} puis ${to}`).toBe(false);
+    }
+    expect(shown(s, 'a', 2)).toEqual(JOINED);
+    expect(shown(s, 'b', 4)).toEqual(APART);
+    // Plus rien n'est visé: une seule réfection rend « b » à son carré.
+    s.aimable('c')?.setGlow(0);
+    expect(s.regroup()).toBe(true);
+    expect(s.regroup()).toBe(false);
     for (const [id, x] of [
       ['a', 2],
       ['b', 4],
@@ -224,28 +275,4 @@ describe('meubles fixes réunis par carré', () => {
     expect(freed.has(second)).toBe(true);
     expect(freed.has(shared)).toBe(false);
   });
-});
-
-describe('appels de dessin par vue d’Aubrune', () => {
-  /**
-   * Part du budget de 200 appels laissée au décor: les 21 habitants (deux maillages chacun, dans la
-   * scène et dans l'ombre) tiennent dans le reste, même tous réunis sur la place.
-   */
-  const DECOR_CALLS = INK_SETTINGS.budget.calls - 21 * 2 * 2;
-
-  it('laisse la place des habitants dans le budget, en vue de 28 m', async () => {
-    const aubrune = await buildAubruneView();
-    const nodes = gameContent().places.aubrune?.map.graph?.nodes ?? {};
-    const over: string[] = [];
-    for (const id of ['gr6', 'gr5', 'porte-cafe', 'bj', 'quai', 'quai-o', 'porte-eglise', 'pl']) {
-      const node = nodes[id];
-      if (node === undefined) throw new Error(`point absent: ${id}`);
-      for (const minutes of [450, 720, 1080]) {
-        aubrune.look(node.x, node.y, 28, minutes);
-        const { calls } = aubrune.count();
-        if (calls > DECOR_CALLS) over.push(`${id} à ${String(minutes)}: ${String(calls)}`);
-      }
-    }
-    expect(over).toEqual([]);
-  }, 20_000);
 });

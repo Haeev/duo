@@ -16,12 +16,15 @@ import { interruptForPause, step, type AuthoredIntent, type Sim } from '../simul
 import {
   BUDGET_BYTES,
   CHANNEL,
+  CommonWireSchema,
   EventsSchema,
   FastSchema,
   GuestInputSchema,
+  SDK_MESSAGE_BYTES,
   SLICE_EVERY_TICKS,
   SLICE_KEEPALIVE_TICKS,
   SLICE_SCHEMAS,
+  type CommonWire,
   type SliceMessage,
 } from './canaux';
 import { createCommandQueue } from './file-commandes';
@@ -34,7 +37,7 @@ import {
 import { PLACE_PART_CHANNEL, PlacePartSchema } from './etat-lieu';
 import { cloneDoc, keyedParts } from './par-cles';
 import { NET_SETTINGS, type NetSettings } from './reglages';
-import { byteLength, fastMessage, sliceMessage } from './tranches';
+import { byteLength, fastMessage, packCommon, sliceMessage } from './tranches';
 
 /** Changement de lieu vu par une machine: le jeu montre l'attente, puis charge le lieu. */
 export interface PlaceSwitch {
@@ -89,9 +92,10 @@ export interface HostOptions {
   readonly settings?: NetSettings;
 }
 
-type SliceChannels = {
-  readonly [S in Exclude<Slice, 'progress' | 'place'>]: NetChannel<SliceMessage<S>>;
-};
+interface SliceChannels {
+  readonly common: NetChannel<CommonWire>;
+  readonly players: NetChannel<SliceMessage<'players'>>;
+}
 type Budgeted = keyof typeof BUDGET_BYTES;
 
 export function createHost(
@@ -108,7 +112,7 @@ export function createHost(
   const fast = net.channel(CHANNEL.fast, { mode: 'latest', schema: FastSchema });
   const events = net.channel(CHANNEL.events, { mode: 'reliable', schema: EventsSchema });
   const slices: SliceChannels = {
-    common: net.channel(CHANNEL.common, { mode: 'latest', schema: SLICE_SCHEMAS.common }),
+    common: net.channel(CHANNEL.common, { mode: 'latest', schema: CommonWireSchema }),
     players: net.channel(CHANNEL.players, { mode: 'latest', schema: SLICE_SCHEMAS.players }),
   };
   const placeChannel = net.channel(PLACE_PART_CHANNEL, {
@@ -129,6 +133,11 @@ export function createHost(
   const queue = createCommandQueue(settings.input);
   const switchListeners = new Set<(change: PlaceSwitch) => void>();
   const largest: Record<string, number> = {};
+  /**
+   * Canaux dont le dernier message dépassait son budget, et s'il est parti quand même: chaque
+   * changement se journalise, pas chaque pas.
+   */
+  const over = new Map<Budgeted, boolean>();
   /** Progression (à plat, `progressDoc`) telle que l'invité la connaît après la dernière révision envoyée. */
   let sentProgress: Record<string, unknown> | null = null;
   let progressRev = -1;
@@ -145,17 +154,22 @@ export function createHost(
   });
 
   /**
-   * Jamais d'exception pour une taille: un message hors budget est refusé et journalisé, la
-   * partie continue (le SDK l'arrêterait des deux côtés au-delà de 64 Kio).
+   * Jamais d'exception pour une taille. Hors budget, un message est journalisé et part quand même:
+   * retenu, il laissait l'invité sur un état ancien, et sans état du tout à la reconnexion. Seul un
+   * message au-delà de la limite du SDK (il arrêterait la partie des deux côtés) est refusé.
    */
   function fits(channel: Budgeted, message: unknown): boolean {
     const bytes = byteLength(message);
     const budget = BUDGET_BYTES[channel];
     largest[channel] = Math.max(largest[channel] ?? 0, bytes);
+    const sendable = bytes <= SDK_MESSAGE_BYTES;
     if (bytes > budget) {
-      log.error('message hors budget, non envoyé', { channel, bytes, budget });
-      return false;
+      if (over.get(channel) !== sendable)
+        log.error('message hors budget', { channel, bytes, budget, sendable });
+      over.set(channel, sendable);
+      return sendable;
     }
+    over.delete(channel);
     if (bytes > budget * settings.warnShare)
       log.warn('message proche de son budget', { channel, bytes, budget });
     return true;
@@ -165,7 +179,7 @@ export function createHost(
    * Progression: différence depuis la dernière révision, ou complète (`full`, premier envoi,
    * reprise, filet). Tous ses champs partent, sans liste écrite ici (`progression.ts`).
    */
-  function sendProgress(full: boolean): void {
+  function sendProgress(full: boolean): boolean {
     const current = progressDoc(sim.world.progress);
     const base = full ? null : sentProgress;
     const head = {
@@ -176,62 +190,70 @@ export function createHost(
     };
     const revision = keyedParts(base, current, head, settings.progress.partBytes);
     // Une différence vide n'a rien à dire; une révision complète part toujours (reprise, filet).
-    if (revision.empty && !revision.full) return;
+    if (revision.empty && !revision.full) return true;
     for (const part of revision.parts)
       if (!fits('progressPart', part)) {
         // Un morceau refusé casserait la révision: la prochaine part complète.
         sentProgress = null;
-        return;
+        return false;
       }
     for (const part of revision.parts) progressChannel.send(part);
     progressRev += 1;
     sentProgress = cloneDoc(current);
     if (revision.full) progressFullTick = sim.world.tick;
+    return true;
   }
 
   /**
    * État lent du lieu: différence depuis la dernière révision, ou complète (`full`, premier envoi,
    * reprise, changement de lieu). Seules les entités modifiées partent.
    */
-  function sendPlace(full: boolean): void {
+  function sendPlace(full: boolean): boolean {
     const { id, place: current } = sliceMessage(sim.world, 'place');
     const base = full || sentPlace?.id !== id ? null : sentPlace.state;
     const head = { target: id, rev: placeRev + 1, baseRev: placeRev, tick: sim.world.tick };
     const revision = keyedParts(base, current, head, settings.place.partBytes);
-    if (revision.empty && !revision.full) return;
+    if (revision.empty && !revision.full) return true;
     for (const part of revision.parts)
       if (!fits('placePart', part)) {
         // Un morceau refusé casserait la révision: la prochaine part complète.
         sentPlace = null;
-        return;
+        return false;
       }
     for (const part of revision.parts) placeChannel.send(part);
     placeRev += 1;
     sentPlace = { id, state: cloneDoc(current) };
     if (revision.full) placeFullTick = sim.world.tick;
+    return true;
   }
 
-  function sendSlice(slice: Slice, full = false): void {
+  /** Envoie une tranche; faux: rien n'est parti (message au-delà de la limite du SDK). */
+  function trySlice(slice: Slice, full: boolean): boolean {
     // Un cas par tranche: chaque canal garde le type exact de son message.
     switch (slice) {
       case 'common': {
-        const message = sliceMessage(sim.world, 'common');
-        if (fits(slice, message)) slices.common.send(message);
-        break;
+        const message = packCommon(sliceMessage(sim.world, 'common'), sim.content);
+        if (!fits(slice, message)) return false;
+        slices.common.send(message);
+        return true;
       }
       case 'players': {
         const message = sliceMessage(sim.world, 'players');
-        if (fits(slice, message)) slices.players.send(message);
-        break;
+        if (!fits(slice, message)) return false;
+        slices.players.send(message);
+        return true;
       }
       case 'progress':
-        sendProgress(full || sentProgress === null);
-        break;
+        return sendProgress(full || sentProgress === null);
       case 'place':
-        sendPlace(full);
-        break;
+        return sendPlace(full);
     }
-    sent[slice] = { revision: sim.revisions[slice], tick: sim.world.tick };
+  }
+
+  function sendSlice(slice: Slice, full = false): void {
+    // Rien n'est parti: aucune révision n'est tenue pour envoyée, la tranche repart à sa cadence.
+    const revision = trySlice(slice, full) ? sim.revisions[slice] : -1;
+    sent[slice] = { revision, tick: sim.world.tick };
   }
 
   /**

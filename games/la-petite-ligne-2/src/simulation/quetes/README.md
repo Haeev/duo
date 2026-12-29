@@ -18,7 +18,7 @@ Une suite (`donnees/lieux/<lieu>/quetes/<id>.json`, schéma `src/donnees/schemas
 - `valider.ts`: branché dans `donnees/valider.ts`; refuse toute suite qui peut se bloquer (voir l'en-tête du fichier).
 - `reglages.ts`: rayons, délais, vitesses (à migrer dans `reglages.json`).
 
-Événements: `quest_opened`, `quest_step_done` (`by`: le joueur dont le geste l'a remplie, `null` sans auteur; `auteurs.ts`), `quest_done`, `chapter_ended`. Intentions: `quest_track`, `chapter_end_close`, `story_read` (conversation relue au carnet: fait `relu.<lieu>.<dialogue>.j<n>` de celui qui l'envoie). Le système n'évalue que les suites du lieu où l'on joue, tous les `checkEveryTicks` pas. Qui a remis les objets d'une étape `deliver`: `deliveredBy` de `faits.ts`.
+Événements: `quest_opened`, `quest_step_done` (`by`: le joueur dont le geste l'a remplie, `null` sans auteur; `auteurs.ts`), `quest_done`, `chapter_ended`. Intentions: `quest_track`, `chapter_end_close`, `story_read` (conversation relue au carnet: fait `relu.<lieu>.<dialogue>.j<n>` de celui qui l'envoie). Le système n'évalue que les suites du lieu où l'on joue, tous les `checkEveryTicks` pas. Qui a remis les objets d'une étape `deliver`: `deliveredBy` de `faits.ts` (le carnet lui rend le récit et le signale à relire à l'autre).
 
 ## Décision à deux (recette)
 

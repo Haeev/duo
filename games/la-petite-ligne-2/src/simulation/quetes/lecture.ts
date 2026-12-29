@@ -343,7 +343,7 @@ export function stepText(
   const def = found?.line.chapters.flatMap((c) => c.steps).find((s) => s.id === step);
   return found === null || def === undefined
     ? null
-    : objectiveText(world, content, player, def.doneText ?? def.objective, found.place);
+    : objectiveText(world, content, player, currentObjective(world, content, def), found.place);
 }
 
 /** Scènes vues, à relire au carnet. */
