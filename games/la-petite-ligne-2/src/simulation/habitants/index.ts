@@ -56,6 +56,8 @@ interface Runtime {
   trainWait: number;
   /** Il marche vers une rame à quai: si elle part sans lui, il change de but. */
   boarding: boolean;
+  /** Joueurs à qui il doit son congé: une scène se jouait quand il est parti. */
+  readonly owed: Set<PlayerIndex>;
   readonly lastReact: Map<string, number>;
 }
 
@@ -348,18 +350,21 @@ function updatePresence(
   // Un départ de plus: ses mots changent d'une fois à l'autre.
   if (train !== null && !snap && state.presence !== 'leaving')
     bump(sim, departuresKey(def.id), 'duo');
+  // Une scène se joue: sa phrase tomberait par-dessus une réplique. Il la dira à la fin.
+  const playing = (sim.world.common.story?.scene ?? null) !== null;
   if (train !== null && !snap)
-    for (const p of [0, 1] as const)
-      if (sim.world.players[p].talk?.villager === def.id) endTalk(sim, p, how);
-      else if (
-        state.presence !== 'leaving' &&
-        !aboard &&
-        // Une scène se joue: sa phrase tomberait par-dessus une réplique.
-        (sim.world.common.story?.scene ?? null) === null &&
-        Math.hypot(sim.world.players[p].body.x - body.x, sim.world.players[p].body.y - body.y) <=
-          VILLAGERS.farewellRadius
-      )
+    for (const p of [0, 1] as const) {
+      if (sim.world.players[p].talk?.villager === def.id) {
+        endTalk(sim, p, how);
+        rt.owed.delete(p);
+        continue;
+      }
+      if (state.presence !== 'leaving') rt.owed.add(p);
+      if (playing || !rt.owed.delete(p) || aboard) continue;
+      const { x, y } = sim.world.players[p].body;
+      if (Math.hypot(x - body.x, y - body.y) <= VILLAGERS.farewellRadius)
         sayFarewell(sim, p, def.id, how);
+    }
   // Reprise: qui était là y reste jusqu'à son départ, même si sa rame est repartie (soir de fête).
   const stayed =
     snap && state.presence !== 'away' && recall(sim.world, `habitants.${def.id}.arrive`) !== null;
@@ -674,6 +679,7 @@ function liveOne(
       waited: 0,
       trainWait: 0,
       boarding: false,
+      owed: new Set(),
       lastReact: new Map(),
     };
     all.set(def.id, rt);
