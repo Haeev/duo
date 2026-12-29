@@ -761,8 +761,7 @@ class Engine implements GameRenderer {
     this.highlight = new TargetHighlight(
       options.reducedMotion ?? false,
       RENDER_SETTINGS.target,
-      this.ink,
-      this.groundAt,
+      this.ink === null ? null : { kit: this.ink, groundAt: this.groundAt },
     );
     this.decoLayer = new DecoLayer(this.ink);
     this.scene.add(this.decoLayer.root);
