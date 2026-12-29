@@ -14,7 +14,7 @@ import { idleInput, type Intent } from '../src/simulation/noyau/entrees';
 import type { Sim } from '../src/simulation/noyau/pas';
 import { serviceOf } from '../src/simulation/service/lecture';
 import { MEMBERS } from './aides';
-import { openHautefonte } from './aides-hautefonte';
+import { HAUTEFONTE, openHautefonte } from './aides-hautefonte';
 import { brasserieAt, takeAprons } from './aides-midi';
 import { createVirtualLink, memoryLog } from './aides-reseau';
 import { standAt } from './aides-service';
@@ -36,6 +36,10 @@ interface Banc {
   /** Un écran ordinaire, ouvert par-dessus. */
   ecran(ouvert: boolean): void;
   oublie(): void;
+  /** L'image au noir. */
+  noir(oui: boolean): void;
+  /** Le service ferme: plus de poste, plus de geste. */
+  ferme(): void;
   /** L'image se fige: le temps passe, aucun pas ne se joue. */
   fige(ms: number): void;
   /** Le geste est-il en cours chez l'hôte ? */
@@ -43,7 +47,7 @@ interface Banc {
 }
 
 /** `moi` garnit au plan de travail; le geste vient de finir et l'écran de rendre la main. */
-function banc(moi: 0 | 1): Banc {
+function banc(moi: 0 | 1, fin: 'geste' | 'fermeture' = 'geste'): Banc {
   const sim = brasserieAt(content, 720, { seed: 7 });
   takeAprons(sim, moi === 0 ? 1 : 0);
   const planche = serviceOf(sim)?.def.room.prep[0];
@@ -76,6 +80,7 @@ function banc(moi: 0 | 1): Banc {
   let neuf = false;
   let tenue = false;
   let ecran = false;
+  let noir = false;
   // L'écran suit l'état à l'image d'après: le geste ouvert ou fermé se voit un pas plus tard.
   let jeu = false;
   const controls = createControls({
@@ -86,6 +91,8 @@ function banc(moi: 0 | 1): Banc {
     } as never,
     view,
     captured: () => jeu || ecran,
+    veiled: () => noir,
+    lit: () => !noir,
     now: () => now,
     shownTarget: createShownTarget(view),
   });
@@ -113,6 +120,14 @@ function banc(moi: 0 | 1): Banc {
       ecran = ouvert;
     },
     oublie: controls.forget,
+    noir(oui) {
+      noir = oui;
+    },
+    ferme() {
+      const place = sim.world.places[HAUTEFONTE];
+      if (place !== undefined) Reflect.deleteProperty(place, 'service');
+      sim.revisions.place += 1;
+    },
     fige(ms) {
       now += ms;
     },
@@ -125,7 +140,8 @@ function banc(moi: 0 | 1): Banc {
   expect(appuis).toHaveLength(1);
   appuis.length = 0;
   // Le dernier coup de couteau finit le geste: c'est aussi la touche d'action.
-  envoie({ type: 'service_gesture', grade: 3 });
+  if (fin === 'fermeture') b.ferme();
+  else envoie({ type: 'service_gesture', grade: 3 });
   b.pas({ neuf: true, tenue: true });
   for (let i = 0; i < SIM_HZ && enGeste(); i++) b.pas({ tenue: true });
   expect(b.geste()).toBe(false);
@@ -167,14 +183,44 @@ describe.each([
     expect(b.appuis).toHaveLength(1);
   });
 
-  it('il vise ce que l’écran montre au moment où il se joue', () => {
-    const b = banc(moi);
-    b.pas({ neuf: true });
-    const { body } = b.sim.world.players[moi];
-    body.facing += Math.PI;
-    attend(b, 3 * VERROU);
-    const vue = aimOf(b.sim, moi)?.id ?? null;
-    expect(b.appuis.map((a) => a.target)).toEqual([vue]);
+  it('KI04: il ne se joue que si la bulle est restée la même', () => {
+    const memes = banc(moi);
+    memes.pas({ neuf: true });
+    const vue = aimOf(memes.sim, moi)?.id;
+    attend(memes, 3 * VERROU);
+    expect(memes.appuis.map((a) => a.target)).toEqual([vue]);
+    const autre = banc(moi);
+    autre.pas({ neuf: true });
+    autre.sim.world.players[moi].body.facing += Math.PI;
+    attend(autre, 3 * VERROU);
+    expect(aimOf(autre.sim, moi)?.id).not.toBe(vue);
+    expect(autre.appuis).toEqual([]);
+  });
+
+  it('KI03: le service ferme en plein geste, ou pendant le verrou: rien ne part', () => {
+    const plein = banc(moi, 'fermeture');
+    plein.pas({ neuf: true });
+    attend(plein, 3 * VERROU);
+    const pendant = banc(moi);
+    pendant.pas({ neuf: true });
+    pendant.ferme();
+    attend(pendant, 3 * VERROU);
+    expect([plein.appuis, pendant.appuis]).toEqual([[], []]);
+  });
+
+  it('le noir, ou une autre phase de la partie, l’oublient', () => {
+    const noir = banc(moi);
+    noir.pas({ neuf: true });
+    noir.noir(true);
+    attend(noir, 2);
+    noir.noir(false);
+    attend(noir, 3 * VERROU);
+    const phase = banc(moi);
+    phase.pas({ neuf: true });
+    phase.sim.world.common.phase = 'boarding';
+    phase.sim.revisions.common += 1;
+    attend(phase, 3 * VERROU);
+    expect([noir.appuis, phase.appuis]).toEqual([[], []]);
   });
 
   it('un écran ouvert entre-temps le prend: rien ne part, même une fois refermé', () => {

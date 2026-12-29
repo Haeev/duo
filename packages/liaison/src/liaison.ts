@@ -27,7 +27,7 @@ import type {
   SessionNotice,
   SessionView,
 } from './session.ts';
-import { EMPTY_MEMORY, createMemoryStore } from './store.ts';
+import { EMPTY_MEMORY, createMemoryStore, withRecovered } from './store.ts';
 import type { PairingApi } from './pairing.ts';
 import type { LinkMemory, LinkStore, PairingRecord } from './store.ts';
 import type { DatagramSocket, NetworkDriver, StreamServer } from './transport.ts';
@@ -182,7 +182,8 @@ export interface Liaison {
    */
   sendApp(type: string, body: Readonly<Record<string, unknown>>): boolean;
   /** Salon externe: régime actif (battement de 500 ms, perte à 2 s) tant que vrai. */
-  setActive(active: boolean): void;
+  /** `playing`: une partie est en cours, et non un simple salon. */
+  setActive(active: boolean, playing?: boolean): void;
   updateProfile(profile: LiaisonProfile): void;
   updateGames(games: readonly InstalledGame[]): void;
   /** Rattachement à confirmer par les deux joueurs; hors de là, `view()` vaut `null`. */
@@ -204,7 +205,13 @@ function compareSemver(a: string, b: string): number {
 }
 
 /** Disque muet: Duo se ferme quand même. */
-const STOP_WRITE_MS = 1000;
+const STOP_WRITE_MS = 6000;
+/** Écriture à refaire, ou fichier encore tenu. */
+const MEMORY_CHECK_MS = 1000;
+/** Au lancement, l'écoute n'attend pas davantage. */
+const START_WRITE_MS = 1000;
+/** Un fichier qui ne s'écrit jamais se retente de moins en moins souvent. */
+const RETRY_MAX_MS = 60_000;
 
 /** Crée le réseau de Duo pour le processus principal. Rien n'écoute avant `start()` (CA-PF-079). */
 export function createLiaison(options: LiaisonOptions): Liaison {
@@ -240,6 +247,42 @@ export function createLiaison(options: LiaisonOptions): Liaison {
   const timers: CancelTimer[] = [];
   /** Dernière écriture de la mémoire: l'arrêt l'attend, sinon une clé oubliée ou neuve se perd. */
   let written: Promise<void> = Promise.resolve();
+  let writing = 0;
+  /** La dernière écriture a échoué: sans nouvel essai, un code serait redemandé au lancement. */
+  let unwritten = false;
+  /** Nouveaux essais de suite, sans succès. */
+  let retries = 0;
+  let retryAt = 0;
+  const persist = (): void => {
+    writing += 1;
+    written = store
+      .save(memory)
+      .then(
+        () => {
+          unwritten = false;
+          retries = 0;
+        },
+        (error: unknown) => {
+          if (!unwritten) log('memoire-non-ecrite', { error: String(error) });
+          unwritten = true;
+          retryAt = driver.clock.now() + Math.min(RETRY_MAX_MS, MEMORY_CHECK_MS * 2 ** retries);
+        },
+      )
+      .finally(() => {
+        writing -= 1;
+      });
+  };
+  let externalPlaying = false;
+  let loadedKeys: ReadonlySet<string> = new Set();
+  /** Clés d'un `reseau.json` tenu au lancement: relues, elles servent aussitôt. */
+  const recall = async (): Promise<void> => {
+    const found = (await store.recover?.()) ?? EMPTY_MEMORY;
+    if (found.pairings.length === 0 && found.addresses.length === 0) return;
+    memory = withRecovered(memory, found, loadedKeys);
+    log('memoire-retrouvee', { cles: found.pairings.length });
+    persist();
+    links.recalled();
+  };
   const events = new Emitter<LiaisonEvents>((error) => {
     log('erreur-ecouteur', { error: String(error) });
   });
@@ -272,7 +315,7 @@ export function createLiaison(options: LiaisonOptions): Liaison {
     };
   };
 
-  const links = new LinkManager({
+  const links: LinkManager = new LinkManager({
     config,
     clock: driver.clock,
     random: driver.random,
@@ -281,16 +324,15 @@ export function createLiaison(options: LiaisonOptions): Liaison {
     memory: () => memory,
     remember: (update) => {
       memory = update(memory);
-      written = store.save(memory).catch((error: unknown) => {
-        log('memoire-non-ecrite', { error: String(error) });
-      });
+      persist();
     },
     pairingPolicy: options.pairingPolicy ?? 'any',
     partnerExpected: () => store.damaged?.() === true || options.partnerExpected?.() === true,
+    playing: () => externalPlaying || (session.view().lobby?.match ?? null) !== null,
     log,
   });
 
-  const session = new SessionController({
+  const session: SessionController = new SessionController({
     config,
     clock: driver.clock,
     random: driver.random,
@@ -481,10 +523,15 @@ export function createLiaison(options: LiaisonOptions): Liaison {
       memory = await store.load();
       // Venue de Duo 0.4, ou réparée: elle n'a peut-être pas de copie de secours, et rien ne la
       // réécrirait du côté qui est toujours appelé.
-      if (memory.pairings.length > 0)
-        await store.save(memory).catch((error: unknown) => {
-          log('memoire-non-ecrite', { error: String(error) });
-        });
+      loadedKeys = new Set(memory.pairings.map(({ key }) => key));
+      if (memory.pairings.length > 0) {
+        persist();
+        // Un fichier tenu ne retarde pas l'écoute.
+        await Promise.race([
+          written,
+          new Promise((resolve) => setTimeout(resolve, START_WRITE_MS)),
+        ]);
+      }
       const problems: string[] = [];
       // Écoute TCP d'abord: c'est elle qui déclenche l'alerte du pare-feu de Windows (ADR 0008).
       await listenWithFallback(problems);
@@ -498,6 +545,19 @@ export function createLiaison(options: LiaisonOptions): Liaison {
             if (links.link !== null) return;
             for (const address of memory.addresses)
               links.probe({ host: address.host, port: address.port });
+          },
+        ),
+      );
+      timers.push(
+        every(
+          driver.clock,
+          () => MEMORY_CHECK_MS,
+          () => {
+            if (unwritten && writing === 0 && driver.clock.now() >= retryAt) {
+              retries += 1;
+              persist();
+            }
+            void recall();
           },
         ),
       );
@@ -515,7 +575,12 @@ export function createLiaison(options: LiaisonOptions): Liaison {
       await server?.close();
       server = null;
       session.dispose();
-      await Promise.race([written, new Promise((resolve) => setTimeout(resolve, STOP_WRITE_MS))]);
+      const settled = written.then(() => {
+        if (!unwritten) return;
+        persist();
+        return written;
+      });
+      await Promise.race([settled, new Promise((resolve) => setTimeout(resolve, STOP_WRITE_MS))]);
       log('arrete', {});
     },
     on: (event, listener) => events.on(event, listener),
@@ -541,7 +606,8 @@ export function createLiaison(options: LiaisonOptions): Liaison {
       link.sendReliable(`app.${type}`, body);
       return true;
     },
-    setActive: (active) => {
+    setActive: (active, playing = false) => {
+      externalPlaying = playing;
       session.setExternalActive(active);
     },
     updateProfile: (next) => {

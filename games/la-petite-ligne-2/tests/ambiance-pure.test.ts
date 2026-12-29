@@ -23,13 +23,19 @@ function aubrune(day: number, minutes: number): WorldState {
   return world;
 }
 
-/** L'annonce de l'hôte à chaque pas, l'heure du jeu avançant avec la session. */
-function announced(seed: number, day: number, from: number, seconds: number): (Calm | null)[] {
+/** L'annonce de l'hôte à chaque pas; l'heure du jeu suit la session, et s'arrête après `stop` s. */
+function announced(
+  seed: number,
+  day: number,
+  from: number,
+  seconds: number,
+  stop = Infinity,
+): Calm[] {
   const world = aubrune(day, from);
   const host = new HostCalm(table, content, seed);
-  const line: (Calm | null)[] = [];
+  const line: Calm[] = [];
   for (let t = 0; t < seconds; t += DT) {
-    world.minutes = (from + (t * 60) / secondsPerHour) % 1440;
+    world.minutes = (from + (Math.min(t, stop) * 60) / secondsPerHour) % 1440;
     line.push(host.look(world, SESSION + seed * 17 + t));
   }
   return line;
@@ -50,9 +56,9 @@ describe('silences annoncés par l’hôte', () => {
         let [apart, silent] = [0, 0];
         for (let i = lag; i < line.length; i++) {
           const time = SESSION + seed * 17 + i * DT;
-          const host = isCalm(line[i] ?? null, time);
+          const host = isCalm(line[i] ?? [], time);
           if (host) silent += DT;
-          if (host !== isCalm(line[i - lag] ?? null, time)) apart += DT;
+          if (host !== isCalm(line[i - lag] ?? [], time)) apart += DT;
         }
         // Au moins deux silences de fête, de 40 s au plus court.
         expect(silent).toBeGreaterThanOrEqual(78);
@@ -69,14 +75,31 @@ describe('silences annoncés par l’hôte', () => {
     const high = Math.max(...Object.values(table.pacings).map((p) => p?.quietSeconds[1] ?? 0));
     let long = 0;
     for (const seed of SEEDS)
-      for (const calm of new Set(announced(seed, day, from, 1300).map((c) => JSON.stringify(c)))) {
-        const window = JSON.parse(calm) as Calm | null;
-        if (window === null) continue;
-        expect(window[1] - window[0]).toBeGreaterThanOrEqual(low - 1);
-        expect(window[1] - window[0]).toBeLessThanOrEqual(high + 1);
+      for (const [start, end] of announced(seed, day, from, 1300).flat()) {
+        expect(end - start).toBeGreaterThanOrEqual(low - 1);
+        expect(end - start).toBeLessThanOrEqual(high + 1);
         long += 1;
       }
     expect(long).toBeGreaterThan(SEEDS.length);
+  });
+
+  it('en pause, l’hôte ne fait plus un pas: l’annonce tient quinze minutes (IL01)', () => {
+    for (const seed of SEEDS) {
+      const stopped = 400;
+      const all = announced(seed, 3, 14 * 60, stopped + 900, stopped);
+      const held = all[stopped / DT] ?? [];
+      let silent = 0;
+      for (let t = stopped; t < stopped + 900; t += DT) {
+        const time = SESSION + seed * 17 + t;
+        const calm = isCalm(held, time);
+        if (calm) silent += DT;
+        // Les mêmes silences que si l'hôte avait continué, l'heure du jeu arrêtée.
+        expect(calm, `graine ${String(seed)}, ${String(t)} s`).toBe(
+          isCalm(all[t / DT] ?? [], time),
+        );
+      }
+      expect(silent).toBeGreaterThan(100);
+    }
   });
 
   it('les 60 premières secondes de musique sont garanties', () => {
@@ -96,24 +119,36 @@ describe('silences annoncés par l’hôte', () => {
 describe('ce que la simulation importe du son', () => {
   const SRC = path.join(import.meta.dirname, '../src');
 
-  /** Les fichiers du jeu importés pour de bon (les types s'effacent), de proche en proche. */
-  function closure(start: string): readonly string[] {
+  const IMPORT = /^(?:import|export)\s+(?!type\b)(?:([^;'"]*?)\bfrom\s+)?['"]([^'"]+)['"]/gm;
+  const strip = (text: string): string =>
+    text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '$1');
+  const codeOf = (file: string): string => strip(readFileSync(path.join(SRC, file), 'utf8'));
+
+  /** Ce qui est importé pour de bon (les types s'effacent), de proche en proche: fichiers et paquets. */
+  function closure(start: string): { files: readonly string[]; packages: readonly string[] } {
     const seen = new Set([start]);
-    for (const file of seen) {
-      const text = readFileSync(file, 'utf8');
-      for (const [, target = ''] of text.matchAll(
-        /^(?:import|export)\s+(?!type\b)(?:[^;'"]*?\bfrom\s+)?['"](\.[^'"]+)['"]/gm,
+    const packages = new Set<string>();
+    for (const file of seen)
+      for (const [, names = '', target = ''] of strip(readFileSync(file, 'utf8')).matchAll(
+        IMPORT,
       )) {
+        const listed = /^\{([\s\S]*)\}\s*$/.exec(names.trim())?.[1]?.split(',') ?? [];
+        const kept = listed.map((name) => name.trim()).filter(Boolean);
+        if (kept.length > 0 && kept.every((name) => name.startsWith('type '))) continue;
+        if (!target.startsWith('.')) {
+          packages.add(target);
+          continue;
+        }
         const base = path.resolve(path.dirname(file), target);
         const found = [base, `${base}.ts`, path.join(base, 'index.ts')].find(
-          (f) => f.endsWith('.ts') && existsSync(f),
+          (f) => /\.(?:ts|json)$/.test(f) && existsSync(f),
         );
-        if (found !== undefined) seen.add(found);
+        if (found === undefined) throw new Error(`${file}: import introuvable « ${target} »`);
+        if (found.endsWith('.ts')) seen.add(found);
       }
-    }
-    return [...seen].map((file) => path.relative(SRC, file));
+    return { files: [...seen].map((file) => path.relative(SRC, file)), packages: [...packages] };
   }
-  const files = closure(path.join(SRC, 'simulation/ambiance/index.ts'));
+  const { files, packages } = closure(path.join(SRC, 'simulation/ambiance/index.ts'));
 
   it('suit bien les imports jusqu’à la logique de la musique', () => {
     expect(files).toEqual(
@@ -128,13 +163,16 @@ describe('ce que la simulation importe du son', () => {
     expect(files.filter((f) => /^(?:rendu|interface|entrees|plateforme)\//.test(f))).toEqual([]);
   });
 
-  it('ni DOM, ni Web Audio, ni effet à l’import dans ces fichiers du son', () => {
-    for (const file of files.filter((f) => /^(?:audio|simulation\/ambiance)\//.test(f))) {
-      const code = readFileSync(path.join(SRC, file), 'utf8')
-        .replace(/\/\*[\s\S]*?\*\//g, '')
-        .replace(/\/\/.*$/gm, '');
+  it('deux paquets seulement, ceux qui tournent dans Node', () => {
+    expect([...packages].sort()).toEqual(['@duo/sdk/sim', 'valibot']);
+  });
+
+  it('aucun fichier atteint, simulation comprise, ne touche au navigateur ni n’importe à la volée', () => {
+    expect(files.length).toBeGreaterThan(15);
+    for (const file of files) {
+      const code = codeOf(file);
       expect(code, file).not.toMatch(
-        /\b(?:AudioContext|AudioNode|AudioBuffer|document|window|navigator|localStorage|fetch|requestAnimationFrame|performance|setTimeout|setInterval|Math\.random|Date)\b(?!:)/,
+        /\b(?:AudioContext|OfflineAudioContext|AudioNode|AudioBuffer|HTMLElement|localStorage|requestAnimationFrame|setTimeout|setInterval)\b|\b(?:document|window|navigator|performance|Math\.random|Date)\s*[.(]|\bfetch\(|\bimport\s*\(|\bimport\.meta\b/,
       );
       // À la racine d'un fichier: des déclarations, jamais un appel lancé pour son effet.
       expect(code, file).not.toMatch(/^(?:[a-zA-Z_$][\w$.]*\(|new |await |void )/m);

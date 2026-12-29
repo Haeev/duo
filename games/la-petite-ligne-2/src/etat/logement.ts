@@ -21,6 +21,8 @@ export const RoomProgressSchema = v.strictObject({
   paid: CentsSchema,
   /** Secondes de travail faites sur l'étape en cours. */
   work: v.pipe(FiniteSchema, v.minValue(0)),
+  /** Ceux qui ont tenu le marteau sur ce chantier; effacé quand la pièce est restaurée. */
+  hands: v.exactOptional(v.pipe(v.array(v.picklist([0, 1])), v.minLength(1), v.maxLength(2))),
 });
 export type RoomProgress = v.InferOutput<typeof RoomProgressSchema>;
 

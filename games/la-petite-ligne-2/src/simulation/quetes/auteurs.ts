@@ -28,7 +28,10 @@ export function noteSpoken(sim: SimContext, player: PlayerIndex, effects: readon
     if (e.type !== 'remember' && e.type !== 'bump') continue;
     const key = e.of === 'actor' ? playerFactKey(e.key, player) : e.key;
     ticks.set(key, sim.world.tick);
-    signFact(sim, key, player);
+    // Un compteur monté par l'un puis par l'autre est aux deux.
+    const known = recall(sim.world, key)?.who;
+    const both = e.type === 'bump' && known !== undefined && known !== player;
+    signFact(sim, key, both ? 'duo' : player);
   }
 }
 
@@ -52,7 +55,8 @@ function asksWorkOn(step: QuestStepDef, id: string): boolean {
  */
 export function noteWork(sim: SimContext, openSteps: () => readonly OpenStep[]): void {
   const strokes = (sim.events ?? []).flatMap((e) =>
-    e.type === 'work_hit' || e.type === 'plot_changed' ? [e] : [],
+    // Un arrosage ne compte que s'il a mouillé une case (`plot_changed`).
+    (e.type === 'work_hit' && e.action !== 'water') || e.type === 'plot_changed' ? [e] : [],
   );
   if (strokes.length === 0) return;
   const steps = openSteps();
@@ -92,11 +96,20 @@ function factDeeds(sim: SimContext, step: QuestStepDef): Deed[] {
     e.type === 'remember' && e.of === undefined ? [recall(sim.world, e.key)?.day ?? 1] : [],
   );
   const since = Math.min(...opened, sim.world.common.day);
+  // Le même jour, l'ordre d'écriture de la mémoire dit ce qui était là avant l'ouverture.
+  const written = Object.keys(sim.world.progress.memory);
+  const start = Math.min(
+    ...step.onStart.flatMap((e) =>
+      e.type === 'remember' && e.of === undefined ? [written.indexOf(e.key)] : [],
+    ),
+  );
+  const before = (key: string, day: number): boolean =>
+    opened.length > 0 && (day < since || (day === since && written.indexOf(key) < start));
   return flat(step.done).flatMap((c) => {
     if ((c.type !== 'remembered' && c.type !== 'fact_at_least') || c.of !== undefined) return [];
     const fact = recall(sim.world, c.key);
     const who = fact?.by === 'duo' ? fact.who : fact?.by;
-    if (fact === null || who === undefined || (opened.length > 0 && fact.day < since)) return [];
+    if (fact === null || who === undefined || before(c.key, fact.day)) return [];
     return [{ who, day: fact.day, tick: spokenAt.get(sim.world)?.get(c.key) ?? 0 }];
   });
 }

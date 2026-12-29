@@ -267,8 +267,8 @@ describe('dialogue de la photo entamé puis interrompu', () => {
 });
 
 describe('migration des parties de la version 1', () => {
-  it('la version courante est la 2: l’apparence se révèle par un fait', () => {
-    expect(DATA_SCHEMA).toBe(2);
+  it('la version courante est la 3; depuis la 2, l’apparence se révèle par un fait', () => {
+    expect(DATA_SCHEMA).toBe(3);
   });
 
   it('une partie commencée avant la photo reste révélée, personnages et reste intacts', () => {
@@ -288,7 +288,7 @@ describe('migration des parties de la version 1', () => {
     const read = readSave(v1);
     if (!read.ok) throw new Error(read.reason);
     expect(read.from).toBe(1);
-    expect(read.world.schema).toBe(2);
+    expect(read.world.schema).toBe(3);
     for (const p of [0, 1] as const) expect(lookRevealed(read.world, p)).toBe(true);
     // Clés figées en littéral: la migration ne suit pas les réglages vivants.
     expect(read.world.progress.memory['joueurs.apparence.j0']).toBeDefined();

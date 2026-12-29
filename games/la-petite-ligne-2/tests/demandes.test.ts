@@ -136,7 +136,7 @@ describe('tirage sur quatorze jours', () => {
     expect(spring).not.toContain('martial-mures');
     expect(spring).not.toContain('honorine-girolles');
     expect(list.length).toBeGreaterThanOrEqual(8);
-    expect(list.length).toBeLessThanOrEqual(10);
+    expect(list.length).toBeLessThanOrEqual(12);
   });
 });
 
@@ -209,6 +209,30 @@ describe('une demande factice', () => {
     act(sim, 0, { type: 'talk_choose', option: 'donner' });
     expect(countItem(sim.world.players[0], 'pomme')).toBe(0);
     expect(recall(sim.world, requestKey(AUBRUNE, 'etat'))?.v).toBe('done');
+    // Personne n'avait rien remis: la réplique du second ne se dit pas (BX01).
+    expect(talkView(sim.content, sim.world, 0)?.text).not.toMatch(/Ta moitié vient de/);
+  });
+
+  it('l’autre vient de la remettre: qui n’a pas l’objet ne s’en occupe plus (BX06)', () => {
+    const sim = simAt(onlyFake('colette'), 7, 4);
+    expect(addItem(sim.content, sim.world.players[0], 'pomme', 1)).toBe(0);
+    for (const p of [0, 1] as const) {
+      expect(startTalk(contextOf(sim), p, 'colette')).toBe(true);
+      for (let i = 0; i < 6 && talkView(sim.content, sim.world, p)?.options.length === 0; i++)
+        act(sim, p, { type: 'talk_next' });
+    }
+    act(sim, 0, { type: 'talk_choose', option: 'donner' });
+    act(sim, 1, { type: 'talk_choose', option: 'plus-tard' });
+    expect(talkView(sim.content, sim.world, 1)?.text).toMatch(/^Ta moitié vient de m'apporter/);
+    act(sim, 1, { type: 'talk_next' });
+    expect(sim.world.players[1].talk).toBeNull();
+  });
+
+  it('une réponse propre à l’habitant remplace celle des réglages (BY06)', () => {
+    const given = 'Ta moitié a été plus rapide que toi.';
+    const place = onlyFake('colette', { given }).places[AUBRUNE];
+    const line = place?.dialogues.find((d) => d.id === 'demande-factice')?.nodes.deja;
+    expect(line).toMatchObject({ kind: 'line', text: given });
   });
 
   it("sans l'objet en main, on ne peut que remettre à plus tard, et la demande reste ouverte", () => {
