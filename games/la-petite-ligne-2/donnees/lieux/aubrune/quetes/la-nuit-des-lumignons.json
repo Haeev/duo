@@ -131,7 +131,8 @@
           "done": [
             {
               "type": "scene_seen",
-              "scene": "le-lumignon-de-la-barriere"
+              "scene": "le-lumignon-de-la-barriere",
+              "since": "la-cire-et-la-meche"
             }
           ],
           "together": false,
