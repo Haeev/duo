@@ -55,20 +55,32 @@ export interface StoryReader {
 
 /** Le dernier récit qu'un avis « À relire au carnet » a annoncé, par suite: D l'ouvre d'abord. */
 const announced = new Map<string, string>();
-/** Annonces qui n'ont pas encore ouvert le carnet, dans l'ordre, avec leur heure (`noticeTime`). */
-let pending: { readonly quest: string; readonly key: string; readonly at: number }[] = [];
+/**
+ * Annonces qui n'ont pas encore ouvert le carnet, dans l'ordre. `at`: heure (`noticeTime`) où leur
+ * ligne a fini de se lire, `null`: elle est encore à l'écran, ou doit y revenir.
+ */
+let pending: { readonly quest: string; readonly key: string; readonly at: number | null }[] = [];
 const keyOf = (s: ToldStory): string => `${s.place}/${s.kind}/${s.id}`;
 
-/** Annonce un récit, ou renouvelle son délai quand sa ligne revient à l'écran. */
+/** La ligne qui annonce ce récit paraît, ou revient: la touche du carnet y mène, sans délai. */
 export function announceStory(story: ToldStory): void {
   const key = keyOf(story);
   announced.set(story.quest, key);
   // La dernière annonce passe en fin de liste: c'est sa suite que l'onglet Quêtes ouvre.
-  pending = [
-    ...pending.filter((p) => p.key !== key),
-    { quest: story.quest, key, at: noticeTime.ms },
-  ];
-  noticeTime.until = noticeTime.ms + UI_TUNING.storyOpenMs;
+  pending = [...pending.filter((p) => p.key !== key), { quest: story.quest, key, at: null }];
+}
+
+/** Leur ligne est lue: la touche y mène encore `storyOpenMs`, quoi que fasse le joueur entre-temps. */
+export function startStoryDelay(stories: readonly ToldStory[]): void {
+  const keys = new Set(stories.map(keyOf));
+  pending = pending.map((p) =>
+    p.at === null && keys.has(p.key) ? { ...p, at: noticeTime.ms } : p,
+  );
+}
+
+/** Une partie commence: les annonces de la précédente ne la concernent pas. */
+export function forgetAnnounced(): void {
+  pending = [];
 }
 
 /** Cette annonce n'a pas encore ouvert le carnet (qu'elle ait vieilli ou non). */
@@ -151,7 +163,9 @@ export function createStoryReader(
     },
     takeAnnounced(world, local) {
       // Trop vieille, la touche redevient celle du carnet: la marque de la suite prend le relais.
-      const open = pending.filter((p) => noticeTime.ms - p.at < UI_TUNING.storyOpenMs);
+      const open = pending.filter(
+        (p) => p.at === null || noticeTime.ms - p.at < UI_TUNING.storyOpenMs,
+      );
       // Relu dans l'état du moment: une annonce d'une partie quittée n'ouvre rien dans la suivante.
       const next = open.findLast((p) =>
         toldStories(world, content, p.quest).some(

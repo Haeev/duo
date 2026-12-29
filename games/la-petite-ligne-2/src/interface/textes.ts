@@ -296,6 +296,8 @@ export const TEXTS = {
     step: {
       done: 'Étape franchie dans «\u00a0{suite}\u00a0».',
       doneFact: 'Étape franchie\u00a0: {fait}',
+      /** L'étape sans texte à elle, franchie en parlant: la suite, puis qui a parlé à qui. */
+      doneSpoke: 'Étape franchie dans «\u00a0{suite}\u00a0»\u00a0: {fait}',
       missed: 'Étape franchie dans «\u00a0{suite}\u00a0». À relire au carnet ({touche}).',
       missedFact: 'À relire au carnet ({touche}), dans «\u00a0{suite}\u00a0»\u00a0: {fait}',
       /** Le même, quand le nom de la suite ne tient pas: la touche l'ouvre de toute façon. */
@@ -312,8 +314,8 @@ export const TEXTS = {
       lastFact: '{fait} Et {n} autres étapes franchies.',
       lastFactOne: '{fait} Et une autre étape franchie.',
       reread: ' À relire au carnet ({touche}).',
+      rereadIn: ' À relire au carnet ({touche})\u00a0: {suites}.',
       severalMissed: '{n} étapes franchies. À relire au carnet ({touche})\u00a0: {suites}.',
-      severalMissedFacts: '{faits} À relire au carnet ({touche}).',
       /** Un titre de suite dans ces lignes, et ce qui suit les premiers s'il y en a d'autres. */
       title: '«\u00a0{suite}\u00a0»',
       others: ' et d’autres',

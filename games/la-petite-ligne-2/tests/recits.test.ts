@@ -1,8 +1,8 @@
 // C43 de l'audit du 28 décembre 2026 (cahier 4.10, CA-32): une conversation d'histoire entendue par
 // un seul joueur se relit chez l'autre au carnet, comme les scènes; rien n'est imposé aux deux.
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createStoryReader } from '../src/interface/carnet/recits';
-import { storyLot } from '../src/interface/carnet/recits-a-la-demande';
+import { createStoryReader, startStoryDelay } from '../src/interface/carnet/recits';
+import { createStepLines, storyLot } from '../src/interface/carnet/recits-a-la-demande';
 import { announceStory, stepLine } from '../src/interface/etape-franchie';
 import { createNotebook } from '../src/interface/carnet';
 import { azertyLabel } from '../src/interface/index';
@@ -528,6 +528,7 @@ describe('C43: ce qui a été raconté se relit au carnet', () => {
     book.close();
     // Trop tard après l'avis, il n'y a plus de détour (CQ03, CR02).
     announceStory(told);
+    startStoryDelay([told]);
     noticeTime.ms += UI_TUNING.storyOpenMs;
     book.open(0, 'settings');
     book.close();
@@ -574,7 +575,122 @@ describe('C43: ce qui a été raconté se relit au carnet', () => {
     expect(reader.takeAnnounced(sim.world, 1)).toBe(first.quest);
     expect(reader.takeAnnounced(sim.world, 1)).toBeNull();
     announceStory(first);
+    // Tant que sa ligne n'est pas lue, le délai ne commence pas.
     noticeTime.ms += UI_TUNING.storyOpenMs;
+    startStoryDelay([first]);
+    noticeTime.ms += UI_TUNING.storyOpenMs - 1;
+    expect(reader.takeAnnounced(sim.world, 1)).toBe(first.quest);
+    announceStory(first);
+    startStoryDelay([first]);
+    noticeTime.ms += UI_TUNING.storyOpenMs;
+    expect(reader.takeAnnounced(sim.world, 1)).toBeNull();
+  });
+
+  it('des récits sur deux autres pages: le total, et la page la plus proche (CS07)', () => {
+    const page = installDom();
+    const sim = afterStory(content, []);
+    const book = createNotebook(
+      page.body as unknown as HTMLElement,
+      content,
+      () => undefined,
+      azertyLabel,
+      0,
+    );
+    book.frame(sim.world, 1);
+    book.open(0, 'quests');
+    book.frame(sim.world, 1);
+    // Une suite secondaire par page de la liste, dans l'ordre où le carnet les montre.
+    const titles: string[][] = [];
+    for (let i = 0; i < 4; i++) {
+      titles.push(page.body.querySelectorAll('.quete .quete__titre').map((n) => n.textContent));
+      book.key('KeyE', false, 1000 + i);
+      book.frame(sim.world, 1);
+    }
+    book.close();
+    const side = Object.values(placeOf(content).quests);
+    const missOn = (at: number): void => {
+      for (const title of titles[at] ?? []) {
+        const quest = side.find((q) => q.title === title);
+        const step = quest?.chapters
+          .flatMap((c) => c.steps)
+          .find((s) => s.done.some((c) => c.type === 'talked') && s.decision === undefined);
+        const talked = step?.done.flatMap((c) => (c.type === 'talked' ? [c.dialogue] : []))[0];
+        const dialogue = placeOf(content).dialogues.find((d) => d.id === talked);
+        if (dialogue === undefined) continue;
+        remember(contextOf(sim), onceOrHeard(dialogue), 1, 0);
+        return;
+      }
+      throw new Error(`page ${String(at + 1)} sans conversation`);
+    };
+    missOn(1);
+    missOn(2);
+    book.open(0, 'quests');
+    book.frame(sim.world, 1);
+    const foot = (): string => page.body.querySelector('.pages')?.textContent ?? '';
+    expect(foot()).toBe('Page 1 sur 4, 2 à relire, d’abord page 2');
+    book.key('KeyE', false, 9000);
+    book.frame(sim.world, 1);
+    expect(foot()).toBe('Page 2 sur 4, 1 à relire page 3');
+    book.dispose();
+  });
+
+  it('entendu il y a longtemps, franchi aujourd’hui: le récit est nouveau sur l’onglet (CT05)', () => {
+    const page = installDom();
+    const sim = afterStory(content, []);
+    const quest = sim.world.progress.quests['ceux-qui-partent'];
+    if (quest?.passed === undefined) throw new Error('suite');
+    quest.passed = quest.passed.filter((s) => s !== 'moulin');
+    const step = placeOf(content)
+      .quests['ceux-qui-partent']?.chapters.flatMap((c) => c.steps)
+      .find((s) => s.id === 'moulin');
+    if (step === undefined) throw new Error('moulin');
+    remember(contextOf(sim), 'entendu.aubrune.berthe-vanne.j0', 1, 0);
+    const book = createNotebook(
+      page.body as unknown as HTMLElement,
+      content,
+      () => undefined,
+      azertyLabel,
+      0,
+    );
+    const mark = (): string => page.body.querySelector('.signet__marque')?.textContent ?? '';
+    sim.world.common.day += 5;
+    book.frame(sim.world, 1);
+    book.open(0);
+    book.frame(sim.world, 1);
+    expect(mark()).toBe('');
+    quest.passed.push('moulin');
+    for (const e of step.onDone)
+      if (e.type === 'remember') remember(contextOf(sim), e.key, e.value, 'duo');
+    book.frame(sim.world, 1);
+    expect(mark()).toBe('1');
+    book.dispose();
+  });
+
+  it('une annonce jamais lue ne passe pas d’une partie à la suivante', async () => {
+    const lot = await import('../src/interface/carnet/recits-lot');
+    const sim = afterStory(content, []);
+    remember(contextOf(sim), 'entendu.aubrune.berthe-vanne.j0', 1, 0);
+    const told = toldStories(sim.world, content, 'ceux-qui-partent').find(
+      (s) => s.id === 'berthe-vanne',
+    );
+    if (told === undefined) throw new Error('récit');
+    const options = {
+      now: () => 0,
+      notebookKey: () => 'C',
+      lot: { get: () => lot, load: () => undefined },
+    };
+    const reader = createStoryReader(
+      { invalidate: () => undefined, goto: () => undefined, keyLabel: azertyLabel },
+      content,
+      () => undefined,
+    );
+    const game = createStepLines(content, options);
+    game.frame(sim.world, 1);
+    announceStory(told);
+    game.frame(sim.world, 1);
+    expect(reader.takeAnnounced(sim.world, 1)).toBe('ceux-qui-partent');
+    announceStory(told);
+    createStepLines(content, options).frame(sim.world, 1);
     expect(reader.takeAnnounced(sim.world, 1)).toBeNull();
   });
 
@@ -608,6 +724,11 @@ describe('C43: ce qui a été raconté se relit au carnet', () => {
     expect(read(day + 1)).toEqual(['2', '2 à relire']);
     expect(read(day + 2)).toEqual(['1', '2 à relire']);
     expect(read(day + 3)).toEqual(['', '2 à relire']);
+    // Sorti de la pastille sans avoir été lu: sa page le marque toujours, et D l'ouvre.
+    book.key('KeyD', false, 5000);
+    book.frame(sim.world, 1);
+    expect(page.body.querySelectorAll('.recit--manque')).toHaveLength(2);
+    expect(page.body.querySelector('.recit-page')?.dataset.page).toMatch(/^talk:/);
     book.dispose();
   });
 
@@ -631,17 +752,20 @@ describe('C43: ce qui a été raconté se relit au carnet', () => {
     book.frame(sim.world, 1);
     book.open(0, 'quests');
     book.frame(sim.world, 1);
-    const seen: string[] = [];
-    for (let i = 0; i < 4; i++) {
-      const cards = page.body.querySelectorAll('.a-relire').length;
-      const foot = page.body.querySelector('.pages')?.textContent ?? '';
-      expect(cards === 0, foot).toBe(foot.includes('à relire page'));
-      seen.push(foot);
+    const foots: string[] = [];
+    let marked = 0;
+    for (let i = 1; i <= 4; i++) {
+      foots.push(page.body.querySelector('.pages')?.textContent ?? '');
+      if (page.body.querySelectorAll('.a-relire').length > 0) marked = i;
       book.key('KeyE', false, 1000 + i);
       book.frame(sim.world, 1);
     }
-    expect(seen.some((s) => s.includes('1 à relire page'))).toBe(true);
-    expect(seen.some((s) => !s.includes('à relire'))).toBe(true);
+    // Sur les autres pages, le numéro exact de celle qui porte la marque; sur elle, rien.
+    expect(marked).toBeGreaterThan(0);
+    foots.forEach((foot, i) => {
+      const here = `Page ${String(i + 1)} sur 4`;
+      expect(foot).toBe(i + 1 === marked ? here : `${here}, 1 à relire page ${String(marked)}`);
+    });
     book.dispose();
   });
 

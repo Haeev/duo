@@ -1,6 +1,6 @@
 /**
- * L'horloge de la touche « À relire au carnet (C) » (`carnet/recits.ts`): elle avance avec le temps
- * des avis, donc ni en pause, ni sous un écran, ni pendant une conversation, ni jeu en arrière-plan
- * (`hud.ts`). `until`: heure jusqu'à laquelle quelqu'un la lit; au-delà, le HUD ne s'en occupe plus.
+ * Ce que le HUD dit de la file des avis à qui en dépend sans lui parler (`carnet/recits.ts`: la
+ * touche « À relire au carnet (C) »). `ms`: l'horloge du HUD, arrêtée en pause seulement.
+ * `current`: le texte de l'avis qui a la place, tant qu'il n'est pas lu, coupé ou non.
  */
-export const noticeTime = { ms: 0, until: 0 };
+export const noticeTime: { ms: number; current: unknown } = { ms: 0, current: null };

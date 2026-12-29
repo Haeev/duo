@@ -228,8 +228,6 @@ export function createHud(
   let noticeGapUntil = -1;
   let seen = true;
   let seenAt = -1;
-  let hudSeen = true;
-  let hudSeenAt = -1;
   let noticeDrawn = '';
   let lastNow: number | null = null;
 
@@ -298,16 +296,6 @@ export function createHud(
     if (run === null) return false;
     const beat = content.places[run.place]?.scenes[run.id]?.beats[run.beat];
     return run.fade === 'black' || beat?.do !== 'await';
-  }
-
-  /** Fait avancer l'horloge de « (C) » (`temps-avis.ts`): le HUD se voit, et personne ne lit ailleurs. */
-  function runNoticeTime(now: number, elapsed: number, idle: boolean): void {
-    if (!idle || noticeTime.ms >= noticeTime.until) return;
-    if (now >= hudSeenAt + UI_TUNING.noticeSeenMs) {
-      hudSeenAt = now;
-      hudSeen = isSeen(clock, root);
-    }
-    if (hudSeen) noticeTime.ms += elapsed;
   }
 
   /** Le tour de la file à cette image; vrai si l'avis qui a la place est à l'écran. */
@@ -518,9 +506,9 @@ export function createHud(
       lastNow = now;
       const plain = now < noticeUntil;
       if (menu) cutShort();
-      const held = reading(world, local);
-      noticeWas = !menu && (plain || runQueue(now, elapsed, held));
-      runNoticeTime(now, elapsed, !menu && !held);
+      noticeWas = !menu && (plain || runQueue(now, elapsed, reading(world, local)));
+      noticeTime.ms += elapsed;
+      noticeTime.current = turn?.text ?? null;
       show(notice, noticeWas);
       // Pendant la coupure entre deux avis, l'annonce posée dessous ne remonte pas.
       const bottom = noticeWas
