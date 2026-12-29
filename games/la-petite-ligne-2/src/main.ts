@@ -265,7 +265,11 @@ const shown = {
 };
 const veil = createVeil(document.body);
 /** Ce que l'hôte sait de l'image de cette machine (`simulation/voyage/noir.ts`). */
-let darkTold = false;
+let pictureTold = '';
+duo.on('resume', () => {
+  // Une pause l'a fait oublier à l'hôte (liaison perdue, joueur revenu).
+  pictureTold = '';
+});
 /** Lieu d'arrivée déjà déclaré chargé pour le voyage en cours. */
 let loadedFor: string | null = null;
 
@@ -274,13 +278,15 @@ duo.loop.start({
   step: () => {
     session.step(controls.step());
     const dark = renderer?.veiled() ?? false;
-    if (dark !== darkTold && session.view.world() !== null) {
-      darkTold = dark;
-      session.view.send({ type: 'picture', ready: !dark });
-    }
     // Dans le wagon, chaque machine construit le lieu d'arrivée puis le dit à l'hôte. Le rendu
     // le construit dès que `common.place` change; sans rendu, les données suffisent.
     const common = session.view.world()?.common;
+    // Éclairée, il n'y a rien à dire à l'hôte, sauf que le noir annoncé pour ce lieu est fini.
+    const picture = dark && common !== undefined ? common.place : '';
+    if (common !== undefined && picture !== pictureTold) {
+      pictureTold = picture;
+      session.view.send({ type: 'picture', ready: !dark });
+    }
     if (common?.phase !== 'travel') loadedFor = null;
     else if (common.travel !== null && loadedFor !== common.travel.to) {
       const to = common.travel.to;

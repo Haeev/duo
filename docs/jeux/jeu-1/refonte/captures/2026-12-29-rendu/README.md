@@ -13,3 +13,4 @@
 - `portail-du-moulin-avant-apres.webp`: le portail du moulin levé, traversé mètre par mètre (x de 142 à 149); avant en haut, il s’effaçait d’un bloc; après en bas, il reste plein tant qu’aucune de ses parties ne cache.
 - `jx06-chantier-habille.webp`: la terre du chantier hors carte (ouest de Hautefonte), habillée de tas, planches, tombereaux et ornières; déclarés dans `beyond` de la fiche du lieu, 13 h, 17 h 30 et 10 h.
 - `jx03-cadran-de-la-halte.webp`: le cadrage du plan « la grande aiguille quitte 5 h 12 » (lacet 60, 14 m), le même quels que soient le lacet et le zoom du joueur; la halte, objet montré, reste pleine.
+- `lisere-toit-du-tram-avant-apres.webp`: portière visée; à gauche (tramway), le toit du lanterneau devenait blanc vif; à droite, le liseré ne le recouvre plus.
