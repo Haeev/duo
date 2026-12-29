@@ -73,47 +73,63 @@ describe('notes de production', () => {
     expect(counted, 'seuls les modèles à braise gardent un compte').toEqual(embers);
   });
 
-  it('sans les « pourquoi » des cartes, le jeu lit exactement les mêmes lieux', async () => {
-    // Hautefonte assemblée en mémoire, tous les autres lieux du paquet.
-    const files = await hautefonteFiles();
-    const light = Object.fromEntries(
-      Object.entries(files).map(([file, data]) => [
-        file,
-        stripNotes(`/donnees/${file}`, JSON.stringify(data)) ?? data,
-      ]),
-    );
-    const maps = Object.keys(files).filter((f) =>
-      /^lieux\/[^/]+\/((carte|plan)\.json|interieurs\/)/.test(f),
-    );
-    expect(maps.some((f) => f.includes('/hautefonte/interieurs/'))).toBe(true);
-    for (const file of maps) expect(JSON.stringify(light[file]), file).not.toContain('"pourquoi":');
-    const plans = plansOf(files);
-    expect(Object.keys(plans)).toEqual(expect.arrayContaining(['aubrune', 'hautefonte']));
-    expect(plansOf(light)).toEqual(plans);
-    // La part lue est petite: un plan de nouveau entier se verrait ici.
-    const size = (file: string, table: Record<string, unknown>): number =>
-      JSON.stringify(table[file]).length;
-    for (const id of Object.keys(plans)) {
-      const file = `lieux/${id}/plan.json`;
-      expect(size(file, light), file).toBeLessThan(size(file, files) / 4);
-    }
-    const whole = loadContent(files);
-    const played = loadContent(light);
-    const bare = (map: unknown): unknown =>
-      JSON.parse(
-        JSON.stringify(map, (key, value: unknown) => (key === 'pourquoi' ? undefined : value)),
+  describe('sans les « pourquoi » des cartes, le jeu lit exactement les mêmes lieux', () => {
+    let files: Awaited<ReturnType<typeof hautefonteFiles>>;
+    let light: typeof files;
+    let maps: string[];
+
+    beforeAll(async () => {
+      // Hautefonte assemblée en mémoire, tous les autres lieux du paquet.
+      files = await hautefonteFiles();
+      light = Object.fromEntries(
+        Object.entries(files).map(([file, data]) => [
+          file,
+          stripNotes(`/donnees/${file}`, JSON.stringify(data)) ?? data,
+        ]),
+      ) as typeof files;
+      maps = Object.keys(files).filter((f) =>
+        /^lieux\/[^/]+\/((carte|plan)\.json|interieurs\/)/.test(f),
       );
-    for (const [id, place] of Object.entries(whole.places)) {
-      const { map, interiors, ...rest } = place;
-      const other = played.places[id];
-      expect(bare(other?.map), id).toEqual(bare(map));
-      expect(bare(other?.interiors), id).toEqual(bare(interiors));
-      expect({ ...other, map: undefined, interiors: undefined }, id).toEqual({
-        ...rest,
-        map: undefined,
-        interiors: undefined,
-      });
-    }
+    });
+
+    it('les cartes n’en ont plus', () => {
+      expect(maps.some((f) => f.includes('/hautefonte/interieurs/'))).toBe(true);
+      for (const file of maps)
+        expect(JSON.stringify(light[file]), file).not.toContain('"pourquoi":');
+    });
+
+    it('les plans se lisent pareil, et la part lue est petite', () => {
+      const plans = plansOf(files);
+      expect(Object.keys(plans)).toEqual(expect.arrayContaining(['aubrune', 'hautefonte']));
+      expect(plansOf(light)).toEqual(plans);
+      // La part lue est petite: un plan de nouveau entier se verrait ici.
+      const size = (file: string, table: Record<string, unknown>): number =>
+        JSON.stringify(table[file]).length;
+      for (const id of Object.keys(plans)) {
+        const file = `lieux/${id}/plan.json`;
+        expect(size(file, light), file).toBeLessThan(size(file, files) / 4);
+      }
+    });
+
+    it('le jeu charge les mêmes lieux', () => {
+      const whole = loadContent(files);
+      const played = loadContent(light);
+      const bare = (map: unknown): unknown =>
+        JSON.parse(
+          JSON.stringify(map, (key, value: unknown) => (key === 'pourquoi' ? undefined : value)),
+        );
+      for (const [id, place] of Object.entries(whole.places)) {
+        const { map, interiors, ...rest } = place;
+        const other = played.places[id];
+        expect(bare(other?.map), id).toEqual(bare(map));
+        expect(bare(other?.interiors), id).toEqual(bare(interiors));
+        expect({ ...other, map: undefined, interiors: undefined }, id).toEqual({
+          ...rest,
+          map: undefined,
+          interiors: undefined,
+        });
+      }
+    });
   });
 
   it('un autre fichier n’est pas touché', () => {
