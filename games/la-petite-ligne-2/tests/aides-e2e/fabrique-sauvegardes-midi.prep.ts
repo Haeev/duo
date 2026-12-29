@@ -246,14 +246,16 @@ it('fabrique « etoiles-double »: deux tickets du même plat à cuire, la cuisi
       const start = pendingOffers(sim, 1).find((o) => o.act === 'start-dish');
       if (start === undefined) throw new Error('aucun feu libre');
       standAt(sim, 1, start.object);
-      // Une commande de client pressé passerait devant les deux tickets: les autres tables lisent
-      // la carte ou appellent depuis peu.
-      const { tick } = sim.world;
+      // La commande d'un client pressé passerait devant les deux tickets: personne n'entre, ne finit
+      // de lire la carte ni ne se fait noter par le patron avant une demi-minute.
+      const later = 30 * SIM_HZ;
       for (const c of sim.world.places.hautefonte?.service?.clients ?? [])
-        if (c.state === 'reading') c.until += 30 * SIM_HZ;
+        if (c.state === 'door')
+          Object.assign(c, { state: 'expected', until: sim.world.tick + later });
+        else if (c.state === 'expected' || c.state === 'reading') c.until += later;
         else if (c.state === 'calling') {
-          c.until += tick - c.since;
-          c.since = tick;
+          c.until += later;
+          c.since += later;
         }
     },
   );
