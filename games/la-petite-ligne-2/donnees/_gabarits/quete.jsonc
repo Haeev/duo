@@ -33,7 +33,7 @@
           // "objectives": [{ "when": [{ "type": "remembered", "key": "..." }], "text": "Il reste..." }],
           //   (facultatif sur la ligne: "target", si le repère change avec elle)
           // L'étape une fois faite, dite aux deux par l'avis « Étape franchie » et au carnet: un fait
-          // du monde, 60 signes au plus, jamais un ordre ni « tu » (l'autre l'a peut-être faite).
+          // du monde, 51 signes au plus (60 sans deux-points), jamais un ordre ni « tu » (l'autre l'a peut-être faite).
           // Obligatoire, sauf étape `together`, scène vue ou décision (chacun l'a vécue).
           "doneText": "La cheffe de gare a ses pommes.",
           // Facultatif: "readHint": false si chacun n'a entendu que sa moitié et doit la raconter à

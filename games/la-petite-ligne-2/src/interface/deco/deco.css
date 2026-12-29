@@ -37,8 +37,8 @@
 .lpl-deco > * {
   position: absolute;
 }
-/* Pendant le mode déco, le reste de l'interface se retire: la pièce et ses meubles d'abord. */
-.lpl-ui--deco > :not(.lpl-deco) {
+/* Pendant le mode déco, le reste de l'interface se retire (sauf les zones d'annonce): la pièce et ses meubles d'abord. */
+.lpl-ui--deco > :not(.lpl-deco, .sr-only) {
   visibility: hidden !important;
 }
 .lpl-deco__pointer {

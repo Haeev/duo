@@ -38,13 +38,29 @@ const TOLD = {
   'la-minute-d-ecart/wagon': 'Dans le wagon, quarante et un bâtons et « 5 h 12 ».',
   'la-robe-et-la-cloche/honorine': 'Honorine croit que Marthe a caché la robe de noces.',
   'la-robe-et-la-cloche/version': "Marthe croit qu'Honorine a vendu ou donné la robe.",
-  'ceux-qui-partent/registre': "Firmin l'avoue : six semaines sont de sa main.",
+  'ceux-qui-partent/registre': "Firmin avoue : six semaines du registre, c'est lui.",
+  'ceux-qui-partent/marthe-manque': "Émile n'est pas gravé : Marthe dit qu'on l'attend.",
+  'la-baronne/legende': "Personne n'a jamais tenté la Baronne à deux.",
+  'les-lettres-en-retard/marthe': 'Marthe avait rendu à sa sœur quatre francs vingt.',
   'ceux-qui-partent/troisieme-lettre': 'É. L. écrit de Hautefonte : merci pour la lanterne.',
 };
 
 describe('avis d’étape d’Aubrune', () => {
   it.each(Object.entries({ ...FOR_ONE, ...TOLD }))('%s', (step, text) => {
     expect(facts.get(step)).toBe(text);
+  });
+
+  it('chacun sa part: ces étapes, et elles seules, n’envoient pas lire celle de l’autre (BO04, BX05)', () => {
+    const quiet = Object.values(gameContent().places.aubrune?.quests ?? {}).flatMap((q) =>
+      q.chapters.flatMap((c) =>
+        c.steps.flatMap((s) => (s.readHint === false ? [`${q.id}/${s.id}`] : [])),
+      ),
+    );
+    expect(quiet).toEqual([
+      'faire-connaissance/honorine',
+      'faire-connaissance/bruit-ambroise-dementi',
+      'faire-connaissance/bruit-honorine-dementi',
+    ]);
   });
 
   it('un fait à deux-points tient aussi dans l’avis groupé: 51 signes au plus', () => {

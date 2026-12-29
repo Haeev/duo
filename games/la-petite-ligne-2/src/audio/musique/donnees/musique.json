@@ -1,6 +1,7 @@
 {
   "timing": {
     "decodeRate": 24000,
+    "openingWaitSeconds": 2,
     "preroll": 1,
     "crossfadeSeconds": 6,
     "fadeSeconds": 4,
@@ -287,6 +288,12 @@
       "id": "voyage",
       "when": { "phases": ["boarding", "travel"] },
       "play": "train",
+      "pacing": "steady"
+    },
+    {
+      "id": "fin-de-chapitre",
+      "when": { "places": ["aubrune"], "ending": true },
+      "play": "air-sonnerie-de-5h12",
       "pacing": "steady"
     },
     {
