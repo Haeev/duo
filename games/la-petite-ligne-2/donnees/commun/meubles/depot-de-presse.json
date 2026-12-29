@@ -3,7 +3,7 @@
   "id": "depot-de-presse",
   "name": "Dépôt de presse",
   "model": "newspaper-table",
-  "pourquoi": "Nanou y laisse ses journaux du jour: on prend, on laisse sa pièce dans le tronc. Rien ne s'y achète encore: un commerce sans vendeur demande un ajout au moteur, et la vraie boutique ferait parler Nanou à 45 m de là.",
+  "pourquoi": "Nanou y laisse ses journaux du jour: on prend, on laisse sa pièce dans le tronc. Personne derrière: elle est à son kiosque.",
   "size": {
     "w": 2,
     "h": 1
@@ -11,7 +11,12 @@
   "solid": true,
   "placeable": false,
   "series": "metropole",
-  "bricks": [],
+  "bricks": [
+    {
+      "brick": "shop",
+      "shop": "depot-de-presse"
+    }
+  ],
   "placement": {
     "family": "installation"
   }

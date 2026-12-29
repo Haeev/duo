@@ -345,7 +345,9 @@ describe('les heures du siège', () => {
       expect(text).toMatch(/8 h 30 à 18 h/);
       expect(text).toMatch(/samedi (de )?9 h à 12 h/);
     }
-    const said = JSON.stringify(place.dialogues.find((d) => d.id === 'corbiere-premiere-visite')?.nodes);
+    const said = JSON.stringify(
+      place.dialogues.find((d) => d.id === 'corbiere-premiere-visite')?.nodes,
+    );
     expect(said).toMatch(/"passage-samedi":[^}]*avant midi/);
     expect(said).toMatch(/"passage-semaine":[^}]*avant dix-huit heures/);
     expect(said).toMatch(/"saturday"\]\}\],"next":"passage-samedi"/);

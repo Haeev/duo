@@ -152,17 +152,19 @@ describe('la rue de la Lampisterie', () => {
     expect(new Set(texts.values()).size).toBe(texts.size);
   });
 
-  it.each(['depot-pain-lampisterie', 'depot-presse-lampisterie'])(
-    '%s ne fait pas parler un vendeur absent, et se rentre la nuit',
-    (id) => {
-      const object = place.map.objects.find((o) => o.id === id);
-      const bricks = content.props[object?.type ?? '']?.bricks ?? [];
-      // Une brique `shop` ouvrirait la boutique de qui se tient à 45 m, avec sa voix.
-      expect(bricks.some((b) => b.brick === 'shop')).toBe(false);
-      expect(presentIn(at(10), id)).toBe(true);
-      expect(presentIn(at(3), id)).toBe(false);
-    },
-  );
+  it.each([
+    ['depot-pain-lampisterie', 'depot-de-pain'],
+    ['depot-presse-lampisterie', 'depot-de-presse'],
+  ])('%s vend sans personne derrière, et se rentre la nuit', (id, shop) => {
+    const sim = at(10);
+    visitObject(sim, 0, id);
+    expect(act(sim, 0, { type: 'act' })).toContainEqual(
+      expect.objectContaining({ type: 'shop_opened', player: 0, shop }),
+    );
+    act(sim, 0, { type: 'shop_talk', shop });
+    expect(sim.world.players[0].talk).toBeNull();
+    expect(presentIn(at(3), id)).toBe(false);
+  });
 
   it('les boutiques rentrent leurs étals la nuit, la pompe reste', () => {
     const sim = at(21);

@@ -82,7 +82,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `autel` | Autel | installation | 1,97 x 0,97 x 1,31 | 2 x 1 | - | 1 | 0 |
 | `cagettes-de-legumes` | Cagettes de légumes | installation | 1,87 x 0,54 x 0,7 | 2 x 1 | - | 0 | 0 |
 | `casier-a-bouteilles` | Casier à bouteilles | installation | 1,9 x 0,52 x 0,95 | 2 x 1 | - | 0 | 0 |
-| `depot-de-presse` | Dépôt de presse | installation | 1,2 x 0,56 x 0,57 | 2 x 1 | - | 0 | 0 |
+| `depot-de-presse` | Dépôt de presse | installation | 1,2 x 0,56 x 0,57 | 2 x 1 | shop | 0 | 0 |
 | `desserte-de-salle` | Desserte de salle | installation | 1,96 x 0,55 x 1,42 | 2 x 1 | - | 0 | 0 |
 | `fourneau-de-brasserie` | Fourneau à marmites | installation | 1,94 x 0,92 x 1,33 | 2 x 1 | - | 0 | 0 |
 | `invendus-d-hier` | Invendus d'hier, servez-vous | installation | 1,24 x 0,52 x 0,75 | 2 x 1 | harvest | 0 | 0 |
@@ -105,7 +105,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `zinc-de-bar` | Zinc de bar | comptoir | 2 x 0,81 x 1,29 | 2 x 1 | - | 0 | 0 |
 | `zinc-de-bar-a-pompe` | Zinc à pompe | comptoir | 2 x 0,81 x 1,3 | 2 x 1 | - | 0 | 0 |
 | `zinc-de-caisse` | Zinc à caisse | comptoir | 0,99 x 0,81 x 1,3 | 1 x 1 | - | 0 | 0 |
-| `depot-de-pain` | Dépôt de pain | etal | 0,84 x 0,65 x 0,99 | 1 x 1 | - | 0 | 0 |
+| `depot-de-pain` | Dépôt de pain | etal | 0,84 x 0,65 x 0,99 | 1 x 1 | shop | 0 | 0 |
 | `etal-bache` | Étal bâché | etal | 1,82 x 1,04 x 1,12 | 2 x 1 | - | 0 | 0 |
 | `etal-de-haches` | Râtelier de haches | etal | 0,93 x 0,43 x 1,45 | 1 x 1 | gather | 2 | 0 |
 | `etal-de-haches-forgees` | Râtelier de haches forgées | etal | 0,93 x 0,43 x 1,45 | 1 x 1 | gather | 0 | 0 |

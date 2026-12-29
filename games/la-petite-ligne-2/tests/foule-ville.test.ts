@@ -342,11 +342,13 @@ describe('foule d’Hautefonte: passants', () => {
   it('s’écarte d’un joueur posé sur sa ligne sans quitter son trottoir, et ne ralentit pas', () => {
     const plan = planOf(content);
     // Sept instants autour de 18 h: un seul peut tomber dans un creux.
-    const walkers = [1065, 1070, 1075, 1080, 1085, 1090, 1095].flatMap((minutes) =>
-      at(plan, minutes, { minX: 112, minY: 398, maxX: 130, maxY: 412 }).filter(
+    const walkers = [1065, 1070, 1075, 1080, 1085, 1090, 1095].flatMap((minutes) => {
+      const moving = at(plan, minutes, { minX: 112, minY: 398, maxX: 130, maxY: 412 }).filter(
         (w) => (w.moving ?? 1) === 1,
-      ),
-    );
+      );
+      expect(moving.length, `minute ${String(minutes)}`).toBeGreaterThanOrEqual(1);
+      return moving;
+    });
     expect(walkers.length).toBeGreaterThan(21);
     for (const w of walkers) {
       // Un joueur 1 m devant lui, pile sur sa ligne.

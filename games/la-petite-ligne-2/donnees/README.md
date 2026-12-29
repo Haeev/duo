@@ -122,6 +122,16 @@ Exemple: `commun/meubles/boite-a-livres.json` et `commun/ressources/livres-a-pre
 4. Poser devant la vitrine du bon commerce, à ses heures (`--quand boutiques-ouvertes`), et l'inscrire dans `donnees-src/pose/vitrines.json`.
 5. Contrôles: `tests/lampisterie-hautefonte.test.ts` et `tests/vitrines-hautefonte.test.ts`.
 
+## Ajouter un commerce sans vendeur (une table, un prix, un tronc)
+
+Exemple: `depot-de-presse` et `depot-de-pain` d'Hautefonte (`commerces/` du lieu et `commun/meubles/`).
+
+1. `pnpm nouveau commerce-sans-vendeur <id> <lieu>`: la plaque (`label`), l'écriteau (`thanks`, `noMoney`), les heures, un ou deux articles.
+2. Pas de `keeper`, `buys` vide, ni `talk`, ni `lines`, ni amitié: le chargement les refuse.
+3. `pnpm nouveau meuble <id>`: la brique `{ "brick": "shop", "shop": "<id>" }`, sans `held`; la `series` du lieu.
+4. Poser le meuble par l'Atelier, aux mêmes heures que le commerce (`--quand`).
+5. L'écran n'a ni portrait, ni « Parler », ni onglet « Vendre ». Contrôle: `tests/commerce-sans-vendeur.test.ts`.
+
 ## Un obstacle à défaire une fois pour toutes (les ronces de la maison)
 
 Exemple: `commun/ressources/ronces-maison.json`, `commun/meubles/ronces-maison.json`, étape `debroussailler` de `lieux/aubrune/quetes/le-train-de-5h12.json`.

@@ -164,6 +164,8 @@ describe('ce que la rue rentre et sort', () => {
       return hours === undefined || stays.includes(o.id) ? [] : [{ id: o.id, hours }];
     });
     expect(stalls.map(({ id }) => id).sort()).toEqual([
+      'depot-pain-lampisterie',
+      'depot-presse-lampisterie',
       'ville-boulangerie-terminus',
       'ville-buvette-quai-9',
       'ville-gateaux-parvis',

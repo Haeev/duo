@@ -110,8 +110,16 @@ export const ShopSchema = v.strictObject({
   schema: FileVersionSchema,
   id: IdSchema,
   name: LabelSchema,
-  /** L'habitant qui tient le commerce. */
-  keeper: IdSchema,
+  /** L'habitant qui tient le commerce. Absent (lu ''): un tronc, `unattended` dit ce qu'on y lit. */
+  keeper: v.optional(v.union([IdSchema, v.literal('')]), ''),
+  /**
+   * Commerce sans vendeur (une table, un prix, un tronc): ni portrait, ni « Parler », ni amitié, ni
+   * rachat. `label`: la plaque à la place du nom; `thanks`, `noMoney`: ce que dit l'écriteau après
+   * un achat, et quand l'argent manque. Exactement l'un des deux: `keeper` ou `unattended`.
+   */
+  unattended: v.exactOptional(
+    v.strictObject({ label: LabelSchema, thanks: TextSchema, noMoney: TextSchema }),
+  ),
   /** Picto du métier sur la plaque du commerçant (sprite de l'interface); absent: une échoppe. */
   icon: v.exactOptional(IdSchema),
   /** Heures d'ouverture, en minutes depuis minuit; la plage peut passer minuit. */
