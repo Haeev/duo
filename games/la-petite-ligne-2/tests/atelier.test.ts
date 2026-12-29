@@ -57,6 +57,22 @@ describe('atelier: espaces et opérations en mémoire', () => {
     expect(() => resolveSpace(content, 'nulle-part')).toThrow(AtelierError);
   });
 
+  it('FB01: chaque opération dit ce que la page montrait avant elle', () => {
+    const before = content.places[found.place]?.map.objects.find((o) => o.id === found.seat);
+    if (before === undefined) throw new Error('siège absent');
+    const seen = {
+      x: before.x - space.origin.x,
+      y: before.y - space.origin.y,
+      rotation: before.rotation,
+    };
+    const { applied } = applyOperations(base, base, content, space, [
+      { op: 'deplacer', id: found.seat, dx: -0.5 },
+      { op: 'tourner', id: found.seat, quarts: 1 },
+    ]);
+    expect(applied[0]).toMatchObject({ avant: seen });
+    expect(applied[1], 'après la première').toMatchObject({ avant: { ...seen, x: seen.x - 0.5 } });
+  });
+
   it('déplace un meuble: la source reçoit les coordonnées de son fichier, le dépôt reste intact', () => {
     const before = content.places[found.place]?.map.objects.find((o) => o.id === found.seat);
     expect(before).toBeDefined();

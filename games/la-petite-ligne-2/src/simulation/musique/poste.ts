@@ -124,6 +124,8 @@ export type DeskView =
       /** L'autre tient le diapason. */
       readonly pair: boolean;
       readonly result: 'tuned' | 'again' | null;
+      /** La note s'est lâchée toute seule (clavier parti): à reprendre. */
+      readonly dropped: boolean;
     }
   /** On a rejoint l'autre, qui choisit l'air. */
   | { readonly kind: 'wait' }
@@ -646,6 +648,7 @@ export function createDesk(options: DeskOptions): Desk {
             holding: state.gesture.holding(),
             pair: state.fork.pair,
             result: state.result,
+            dropped: state.gesture.dropped(),
           };
         case 'wait':
           return { kind: 'wait' };

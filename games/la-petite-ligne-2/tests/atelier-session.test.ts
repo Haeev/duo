@@ -1,12 +1,20 @@
 // La session de l'Atelier (`outils/atelier/serveur.ts`) devant une copie entière qui change: la vraie
 // classe, avec un Vite et un navigateur factices (le vrai: `pnpm atelier:essai`).
 import type * as Playwright from '@playwright/test';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import type * as Vite from 'vite';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type * as Entiers from '../outils/lieu/entiers';
 import { Session } from '../outils/atelier/serveur';
 
-const disque = vi.hoisted(() => ({ etat: 'frais', refus: null as string | null }));
+const disque = vi.hoisted(() => ({
+  etat: 'frais',
+  refus: null as string | null,
+  /** Pourquoi la page ne peut plus rejouer les opérations en attente. */
+  rejeu: null as string | null,
+}));
 /** Ce que la page factice a reçu: un tableau par page ouverte. */
 const pages = vi.hoisted(() => [] as unknown[][]);
 
@@ -33,6 +41,13 @@ function page(): object {
   const recu: unknown[] = [];
   pages.push(recu);
   let lieu: string | null = null;
+  let ops: unknown[] = [];
+  const atelierPilote = {
+    rejouer: (list: unknown[]) => {
+      if (disque.rejeu !== null) throw new Error(disque.rejeu);
+      ops = [...list];
+    },
+  };
   const atelier = {
     ouvrir: (id: string) => {
       if (id === 'hautefonte' && disque.refus !== null) throw new Error(disque.refus);
@@ -46,7 +61,13 @@ function page(): object {
       if (lieu === null) throw new Error('rien n’est ouvert');
       return [lieu];
     },
-    operations: () => [],
+    operations: () => ops,
+    appliquer: (list: unknown[]) => {
+      ops = [...ops, ...list];
+    },
+    reinitialiser: () => {
+      ops = [];
+    },
     etat: () => ({ lieu, interieur: null, avis: lieu === 'hautefonte' ? 'copie périmée' : null }),
   };
   return {
@@ -56,7 +77,7 @@ function page(): object {
     close: () => Promise.resolve(),
     isClosed: () => false,
     evaluate: async (run: (arg: unknown) => unknown, arg: unknown) => {
-      vi.stubGlobal('window', { atelier });
+      vi.stubGlobal('window', { atelier, atelierPilote });
       return await run(arg);
     },
   };
@@ -69,7 +90,10 @@ vi.mock('@playwright/test', async (original) => ({
   },
 }));
 
-const appel = (methode: 'ouvrir' | 'temoin' | 'objets', ...args: unknown[]) => ({
+const appel = (
+  methode: 'ouvrir' | 'temoin' | 'objets' | 'operations' | 'appliquer' | 'reinitialiser',
+  ...args: unknown[]
+) => ({
   appels: [{ methode, args }],
   sortie: null,
 });
@@ -77,7 +101,7 @@ const appel = (methode: 'ouvrir' | 'temoin' | 'objets', ...args: unknown[]) => (
 describe('session de l’Atelier', () => {
   let session: Session;
   beforeEach(async () => {
-    Object.assign(disque, { etat: 'frais', refus: null });
+    Object.assign(disque, { etat: 'frais', refus: null, rejeu: null });
     pages.length = 0;
     session = new Session();
     await session.start();
@@ -109,6 +133,47 @@ describe('session de l’Atelier', () => {
     Object.assign(disque, { etat: 'encore', refus: 'lance pnpm lieu hautefonte' });
     expect((await session.run(appel('ouvrir', 'aubrune'))).rechargee).toBe(true);
     expect((await session.run(appel('objets'))).resultat).toEqual(['aubrune']);
+  });
+
+  const OP = { op: 'retirer', fichier: 'f', liste: 'objects', id: 'chaise-1', index: 0 };
+
+  it('FD02: des opérations qui ne tiennent plus se disent, une fois, avec leur nom et la raison', async () => {
+    await session.run(appel('appliquer', [OP]));
+    expect((await session.run(appel('operations'))).resultat).toHaveLength(1);
+    Object.assign(disque, { etat: 'autre', rejeu: 'chaise-1: introuvable' });
+    const suite = await session.run(appel('operations'));
+    expect(suite.resultat).toEqual([]);
+    expect(suite.avis).toMatch(/1 opération.*oubliée.*retirer chaise-1.*introuvable/s);
+    expect((await session.run(appel('operations'))).avis).toBeNull();
+  });
+
+  it('FD02: une session relancée reprend les opérations en attente et le dit; abandonnées, non', async () => {
+    const dossier = mkdtempSync(path.join(tmpdir(), 'duo-session-'));
+    const memoire = path.join(dossier, 'en-attente.json');
+    const ouvrir = async (): Promise<Session> => {
+      const une = new Session(memoire);
+      await une.start();
+      return une;
+    };
+    try {
+      const premiere = await ouvrir();
+      await premiere.run(appel('appliquer', [OP]));
+      await premiere.stop();
+      const seconde = await ouvrir();
+      const reprise = await seconde.run(appel('operations'));
+      expect(reprise.resultat).toEqual([OP]);
+      expect(reprise.avis).toMatch(
+        /1 opération.*reprise.*retirer chaise-1.*pnpm atelier abandonner/s,
+      );
+      await seconde.run(appel('reinitialiser'));
+      await seconde.stop();
+      const troisieme = await ouvrir();
+      const vide = await troisieme.run(appel('operations'));
+      expect(vide).toMatchObject({ resultat: [], avis: null });
+      await troisieme.stop();
+    } finally {
+      rmSync(dossier, { recursive: true, force: true });
+    }
   });
 
   it('EY02: l’avis d’un lieu périmé accompagne chaque réponse, et cesse ailleurs', async () => {
