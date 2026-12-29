@@ -1,5 +1,5 @@
 // Neuvième tranche du lot H: constats HG et réglages de la relecture du 29 décembre 2026, 4 h 20.
-import { mkdir, readFile, rm, utimes, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, readdir, rm, utimes, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { SimNetwork } from '@duo/liaison/sim';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -11,6 +11,7 @@ import { t } from '../../src/renderer/textes';
 import {
   GAME_ID,
   bootMachine,
+  eventually,
   openSalon,
   play,
   settle,
@@ -64,6 +65,14 @@ function holdHead(): { release: () => void } {
       json.mockRestore();
     },
   };
+}
+
+async function started(deps: Partial<PlatformDeps> = {}) {
+  const all = await pair(deps);
+  await together(all.net, all.a, all.b);
+  await openSalon(all.net, all.a, all.b);
+  await play(all.net, all.a, all.b);
+  return all;
 }
 
 /** Un soir, la tête n'a pas pu s'écrire: la sauvegarde 41 est saine, et « retrouvée ». */
@@ -527,4 +536,39 @@ it('« C’est parti » pendant la comparaison: refusé, puis accepté dès qu�
 it('réglages non lus: le joueur apprend que ceux de ce soir peuvent ne pas être gardés', () => {
   expect(t.sauvegardes.reglagesNonLus).toContain('sont gardés');
   expect(t.sauvegardes.reglagesNonLus).toContain('peut ne pas être gardé');
+});
+
+describe('coupure pendant l’écriture du marqueur: un `.tmp` reste sur le disque', () => {
+  const live = (dir: string): string => path.join(dir, 'historique-local', 'en-cours.json');
+
+  for (const alone of [false, true])
+    for (const whole of [true, false])
+      it(`${whole ? 'entier' : 'tronqué'}, ${alone ? 'seul' : 'à côté du vrai fichier'}`, async () => {
+        const { net, a, b } = await started({ timings: { beatMs: 50 } });
+        a.game.count = 3;
+        await a.game.save('auto');
+        await eventually(net, 'marqueur', async () =>
+          (await readFile(live(a.dir), 'utf8').catch(() => '')).includes('matchId'),
+        );
+        const dir = await tempDir('coupé');
+        const { cp } = await import('node:fs/promises');
+        await cp(a.dir, dir, { recursive: true, filter: (file) => !file.endsWith('.tmp') });
+        const real = JSON.parse(await readFile(live(dir), 'utf8')) as { matchId: string };
+        // Une autre soirée dans le `.tmp`: le prendre pour le marqueur se verrait.
+        const text = JSON.stringify({ ...real, matchId: 'jamais-aboutie' });
+        await writeFile(`${live(dir)}.tmp`, whole ? text : text.slice(0, 40));
+        if (alone) await rm(live(dir));
+        void a.liaison.stop();
+
+        const again = await bootMachine(net, 'Camille', dir);
+        running = { net, machines: [again, b, a] };
+        const written = (await again.history.all(GAME_ID)).map((entry) => entry.matchId);
+        // Seul, c'est la toute première écriture du marqueur, à l'instant du départ: rien à perdre.
+        expect(written).toEqual(alone ? [] : [real.matchId]);
+        if (alone) expect(again.state().notice).toBeNull();
+        else expect(again.state().notice).toMatchObject({ kind: 'unsaved-end', how: 'sudden' });
+        expect((await again.saves.summary(GAME_ID))?.label).toBe('Compteur 3');
+        const left = await readdir(path.dirname(live(dir)));
+        expect(left.filter((name) => name.endsWith('.tmp'))).toEqual([]);
+      });
 });
