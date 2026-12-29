@@ -280,3 +280,5 @@ Rien de ce lot n'a été écouté: tout est déduit du code et des essais. Les d
 10. **Le prologue**: le roulement du wagon dès la première image, l'entrée tout bas de `train` après « Le compartiment », puis le petit matin seul, de l'arrêt à la descente: le train ne repart pas.
 11. **La première arrivée à Aubrune**: le train s'arrête, puis le thème sonne, une fois, sur les deux ordinateurs, et rien ne s'y superpose. Les 7 s d'attente paraissent-elles longues ?
 12. **Une pause de Duo**, 3 minutes puis 20, en soirée: les deux musiques se taisent et reprennent ensemble pendant et après.
+13. **Un petit air coupé par des coups de cloche**: si une étape de quête finit juste avant les coups d'une scène de 5 h 12, son air s'éteint en 0,3 s. Rare; la coupure s'entend-elle comme un accroc ?
+14. **« Écouter » et les lecteurs d'écran**: VoiceOver sur le Mac, le Narrateur sur le PC, carnet ouvert à la page d'un air pendant que l'autre joue d'un instrument tout près. Attendu: le bouton est dit éteint, et la phrase « Ça sonne déjà par ici. Tu pourras écouter juste après. » est lue une fois.
