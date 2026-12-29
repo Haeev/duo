@@ -104,9 +104,10 @@ export const SERVICE = {
   garnish: { start: 1, max: 5, helped: 3, batch: 2, step: { kind: 'chop', count: 6 } },
   /**
    * Ce que fait la salle entre deux tables, au passe-plat: une serviette pliée d'avance (`max` au
-   * plus) donne `patience` secondes au prochain client qui appelle.
+   * plus) donne `patience` secondes au prochain client qui attend son plat; tant qu'il en reste, une
+   * table se dresse en `set` s.
    */
-  napkin: { max: 14, patience: 3 },
+  napkin: { max: 14, patience: 5, set: 0.6 },
   dish: {
     /** Sur le feu après le geste; trop cuit au-delà de `over` (un cran de moins). */
     cook: 6,
@@ -123,6 +124,23 @@ export const SERVICE = {
   passCapacity: 4,
   /** Échange de postes: l'autre a ce délai pour passer sa casquette au crochet. */
   swapSeconds: 5,
+  /**
+   * L'échange: Léonce l'annonce à cette part du service (`SERVICE.half`, ou celle du niveau), le
+   * bandeau le propose `call` s puis se fait petit. Nouvelle équipe: ceux qui attendent regagnent
+   * `fresh` s; `hands` (centimes): la prime si chacun a servi et envoyé une assiette.
+   */
+  half: 0.5,
+  swap: { call: 10, fresh: 5, hands: 50 },
+  /**
+   * La dernière demi-minute: plus personne n'entre, on range. Chaque table remise en état et chaque
+   * assiette lavée rapporte `cents`, `max` fois au plus.
+   */
+  closing: { seconds: 30, cents: 5, max: 12 },
+  /**
+   * Le serveur de trop qui note, aux niveaux `help.spare`: seulement qui a perdu la moitié de sa patience d'appel, et pas plus
+   * d'une commande toutes les `gap` s. Un filet, pas un remplaçant.
+   */
+  notes: { gap: 12, mood: 0.5 },
   /** Hors de la salle plus longtemps, le service s'arrête là. */
   leaveSeconds: 12,
   tip: {

@@ -312,7 +312,10 @@ export function serviceGesture(
 ): GestureSpec | null {
   const act = offerAt(look, player, object)?.act;
   const kind = act === undefined ? undefined : WORK_OF[act];
-  return kind === undefined ? null : SERVICE.work[kind];
+  if (kind === undefined) return null;
+  const spec = SERVICE.work[kind];
+  const napkins = serviceOf(look)?.state.napkins ?? 0;
+  return kind === 'set' && napkins > 0 ? { ...spec, seconds: SERVICE.napkin.set } : spec;
 }
 
 /** Permis, mais rien n'oblige à le faire: ne compte pas comme du travail en attente. */

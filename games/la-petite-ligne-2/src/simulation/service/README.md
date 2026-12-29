@@ -26,6 +26,10 @@ Contrat: `docs/jeux/jeu-1/refonte/hautefonte/02-gameplay-exclusif.md`, section 3
 - **Étoile gagnée, étoile jouée**: les étoiles ouvertes (`levelOf`) ne se perdent jamais. `proposedStars` propose la dernière réussie plus une, ou une de moins après `SERVICE.easeAfter` ratés de suite. Un service pris trop tard pour réussir ne compte pas comme raté.
 - **Heures**: on prend son tablier de 12 h à 13 h (`lastStart`), le soir de 19 h à 20 h. Pris tard, il reste moins de clients, donc le service ne compte pas toujours comme réussi: la part se compte sur les clients du niveau.
 - **Besoins**: un joueur à bout (faim, sommeil) ne peut pas prendre un tablier, mais un service commencé va au bout. La visée du service passe avant le contrôle des besoins, exprès: personne ne reste bloqué en plein coup de feu.
+- **Serviettes** (`SERVICE.napkin`): tant qu'il en reste une, une table se dresse en `set` s; la suivante à commander en consomme une et patiente `patience` s de plus.
+- **Dernière demi-minute** (`SERVICE.closing`): le patron l'annonce, et chaque table dressée ou assiette lavée rapporte quelques centimes.
+- **Échange** (`SERVICE.swap`, `half` du niveau): proposé en grand `call` s, puis un signe au crochet; ceux qui attendent regagnent `fresh` s; prime `hands` si chacun a servi et envoyé une assiette.
+- **Personne n'est servi à moitié**: un client dont on prend la commande, ou à qui on pose du pain, ne se lève pas avant la fin du geste.
 - **Un client perdu** rend 5 s de patience à tous ceux qui attendent (`client.solace`): un coup de feu mal parti ne vide pas la salle.
 - **Face au meuble** (`approche.ts`): pendant un geste, l'hôte tourne le joueur vers le meuble et l'avance d'un petit pas jusqu'à la place libre la plus proche (`SERVICE.stand`). La visée, elle, accepte toujours un meuble pris de biais.
 - **Gestes et sons**: `servir`, `dresser` et `laver-assiette` sont des clips à lui (`assets-src/personnages/gestes.py`), et la cuisson prend `cook-stir`, cuillère en main (`commun/gestes/au-piano.json`). Le système n'émet pas `gesture_done`: il hériterait des sons et des feuilles de la cueillette.
@@ -58,7 +62,7 @@ Un niveau (`levels`) est une ligne de champs: conditions, clients, tables ouvert
 
 - **Ce qui ouvre une étoile**: le nombre de services réussis (`reussis`: au moins 75 % des clients attendus servis), tous créneaux ensemble. Un service raté ne compte pas et ne coûte rien. **Provisoire** (2, 4, 7 et 11 services réussis): le cahier ouvre les étoiles par l'histoire; quand l'acte 2 et la première suite secondaire seront en données, leurs faits s'ajoutent au `when` du niveau (`any`).
 - **Plat imposé** (`imposed`, `impose`): un quatrième plat, connu du duo ou non. On le commande et on le paie comme un plat aimé.
-- **Coups de main** (`help`): les « deux serveurs de trop » refont une table, lavent une assiette, notent la commande de qui appelle depuis longtemps; Léonce coupe une garniture. Chacun à son allure, donc les joueurs gagnent à les devancer.
+- **Coups de main** (`help`): les « deux serveurs de trop » refont une table, lavent une assiette, notent la commande de qui appelle depuis longtemps (à quatre et cinq étoiles, `spare`: seulement qui a perdu la moitié de sa patience, une toutes les 12 s au plus); Léonce coupe une garniture. Chacun à son allure, donc les joueurs gagnent à les devancer.
 - **Cuisine chargée**: `batch`, deux tickets du même plat partent d'un geste; `rush`, la salle relance un ticket: il est marqué, la cuisine décide.
 - **Manies** (`quirks`): `whim` corrige un ticket en cours, `copies` commande comme un voisin à la garniture près, `strict` paie tout ou rien, `loud` est marqué pressé d'office, `read` et `eat` changent ses durées.
 - **L'assiette oubliée**: ce qui reste au passe-plat à la fermeture ressort deux services plus tard sous une cloche. La salle la sert à qui n'a pas encore commandé. Lâchée, elle retourne au passe-plat.
@@ -71,24 +75,25 @@ Duo attentif, 28 graines par étoile, réflexion de 0,7 s entre deux gestes, mar
 
 | Étoiles | Clients | Tables | Tickets par minute | Servis (moyenne, pire) | Pourboires (moins, moyenne, plus) | Plus long temps mort (salle, cuisine) |
 | ------- | ------- | ------ | ------------------ | ---------------------- | --------------------------------- | ------------------------------------- |
-| 1       | 8       | 3      | 1,9                | 100 %, 100 %           | 5,15 €, 5,52 €, 5,95 €            | 8 s, 0 s                              |
-| 2       | 14      | 4      | 3,4                | 98 %, 86 %             | 6,05 €, 8,08 €, 8,85 €            | 0 s, 0 s                              |
-| 3       | 16      | 5      | 3,8                | 98 %, 88 %             | à remesurer                       | 0 s, 0 s                              |
-| 4       | 24      | 5      | 5,8                | 90 %, 79 %             | 10,85 €, 12,89 €, 15,05 €         | 0 s, 2 s                              |
-| 5       | 24      | 5      | 5,8                | 89 %, 75 %             | 9,75 €, 12,46 €, 14,40 €          | 0 s, 2 s                              |
+| 1       | 8       | 3      | 1,9                | 100 %, 100 %           | 6,15 €, 6,54 €, 6,90 €            | 8 s, 0 s                              |
+| 2       | 14      | 4      | 3,4                | 99 %, 93 %             | 8,45 €, 9,15 €, 9,95 €            | 0 s, 0 s                              |
+| 3       | 16      | 5      | 3,8                | R3                     | S3                                | 0 s, 0 s                              |
+| 4       | 20      | 5      | 4,8                | 88 %, 80 %             | 9,25 €, 10,83 €, 12,00 €          | 0 s, 3 s                              |
+| 5       | 20      | 5      | 4,8                | 89 %, 80 %             | 9,55 €, 10,78 €, 12,45 €          | 0 s, 4 s                              |
 
 - À une étoile, le duo du tutoriel (5 graines) sert aussi tout le monde, pour 3,90 € à 4,55 €.
-- Cinq étoiles: 27 services sur 28 servent au moins 80 % des clients (27 aussi à trois et à quatre étoiles), le pire 75 %; les perdus sont les clients difficiles (critique, pressé, dame au chapeau). Le critique repart content une fois sur deux. L'aide de patience, que les robots n'ont pas, est faite pour les duos plus lents.
+- Mesuré le 2026-12-29, 8 à 28 graines par ligne. À quatre et cinq étoiles, le duo note 97 % des commandes lui-même: les serveurs de trop ne sont qu'un filet. L'aide de patience, que les robots n'ont pas, est faite pour les duos plus lents.
 - Duos plus lents, 28 graines, part servie (moyenne, pire) et services réussis (75 % des clients). Le premier service se réussit toujours; les étoiles ne montent qu'avec des services réussis, un duo reste donc au niveau qu'il tient. Gardé par `tests/service-tenue.test.ts` et, sur les 28 graines, par `tests/longues/service-tenue.longue.ts`.
 
-Les lignes 1, 2 et 5 datent d'avant le choix aux flèches (2026-12-29), qui aide les duos soigneux: ils lancent d'abord le client le plus près de partir.
+La ligne 2 date d'avant le choix aux flèches (2026-12-29), qui aide les duos soigneux: ils lancent d'abord le client le plus près de partir.
 
 | Étoiles | Soigneux et lent (1,2 s) | Débutants (1,2 s, oublient des garnitures) | Hésitants (2 s, idem) |
 | ------- | ------------------------ | ------------------------------------------ | --------------------- |
-| 1       | 100 %, 88 %, 28 sur 28   | 89 %, 88 %, 28 sur 28                      | 84 %, 75 %, 28 sur 28 |
+| 1       | 100 %, 88 %, 28 sur 28   | 91 %, 88 %, 10 sur 10                      | 84 %, 75 %, 14 sur 14 |
 | 2       | 90 %, 71 %, 26 sur 28    | 89 %, 71 %, 27 sur 28                      | 64 %, 50 %, 1 sur 28  |
-| 3       | 96 %, 88 %, 28 sur 28    | 71 %, 50 %, 13 sur 28                      | non mesuré            |
-| 5       | 69 %, 58 %, 6 sur 28     | non mesuré                                 | non mesuré            |
+| 3       | 96 %, 88 %, 28 sur 28    | 72 %, 63 %, 13 sur 28                      | non mesuré            |
+| 4       | 76 %, 70 %, 12 sur 14    | non mesuré                                 | non mesuré            |
+| 5       | 73 %, 65 %, 7 sur 14     | non mesuré                                 | non mesuré            |
 
 - **La marche mesurée**: les hésitants butent à deux étoiles (1 service réussi sur 28), les débutants réussissaient 0 service sur 28 à trois. Décision du 2026-12-29: trois étoiles passe de 20 à 16 clients (écart 13,5 s au lieu de 10,8), et ils en réussissent 13 sur 28. Si une vraie partie bloque encore, premier levier: la patience des clients à trois étoiles, avant les arrivées ou le nombre de clients; relancer ensuite le test long.
 - Temps mort: rien d'utile à faire, où que soit le joueur. Il est nul dès deux étoiles parce qu'il reste toujours une serviette à plier ou une assiette à laver.

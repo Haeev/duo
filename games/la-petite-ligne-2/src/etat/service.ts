@@ -131,6 +131,9 @@ export const ServiceStateSchema = v.strictObject({
   end: TickSchema,
   /** Le patron a crié la mi-service. */
   halfTold: v.boolean(),
+  /** Le patron a crié la dernière demi-minute, et ce qu'on y a rangé. */
+  closing: v.boolean(),
+  tidied: Count,
   /** Le toast du patron est porté (créneaux `toast`). */
   toasted: v.boolean(),
   /** L'ardoise du jour (recettes). */
@@ -182,7 +185,12 @@ export const ServiceStateSchema = v.strictObject({
   /** L'assiette oubliée qui ressort aujourd'hui. */
   bell: v.nullable(v.strictObject({ dish: IdSchema, state: v.picklist(BELL_STATES) })),
   /** Pas où chaque coup de main (serveurs de trop, patron) finit ce qu'il fait, 0: rien à faire. */
-  help: v.strictObject({ tables: TickSchema, dishes: TickSchema, garnishes: TickSchema }),
+  help: v.strictObject({
+    tables: TickSchema,
+    dishes: TickSchema,
+    garnishes: TickSchema,
+    orders: TickSchema,
+  }),
   /** Le client qui écrit sur le service a été servi, et tout était parfait ou non. */
   review: v.nullable(v.strictObject({ type: IdSchema, good: v.boolean() })),
   /** Facteur de patience de l'aide partagée (le plus haut réglage des deux), figé à l'ouverture. */

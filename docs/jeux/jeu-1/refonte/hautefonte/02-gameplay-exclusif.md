@@ -76,9 +76,15 @@ Auteur: game-designer, 2026-12-04. Demande du client: « introduire des gameplay
 | Après la première suite secondaire | 3 | 20 clients, le critique de la Gazette, plat imposé |
 | Pendant la suite | 4 à 5 | 24 clients, service du soir, « soirée spéciale » aux fêtes |
 
-*En jeu depuis le 2026-12-28 (mesures: `src/simulation/service/README.md`):* une étoile s'ouvre au nombre de services **réussis** (75 % des clients servis): 2, 4, 7 puis 11, tant que l'acte 2 et la première suite secondaire ne sont pas en données; leurs faits s'ajouteront à la condition. Quatre types à deux étoiles (gourmand, dame au chapeau, enfant, amoureux), six à partir de trois (critique et pressé). À trois étoiles, 16 clients au lieu des 20 du tableau: à 20, un duo débutant n'y réussissait jamais.
+*En jeu depuis le 2026-12-28 (mesures: `src/simulation/service/README.md`):* une étoile s'ouvre au nombre de services **réussis** (75 % des clients servis): 2, 4, 7 puis 11, tant que l'acte 2 et la première suite secondaire ne sont pas en données; leurs faits s'ajouteront à la condition. Quatre types à deux étoiles (gourmand, dame au chapeau, enfant, amoureux), six à partir de trois (critique et pressé). À trois étoiles, 16 clients au lieu des 20 du tableau: à 20, un duo débutant n'y réussissait jamais. À quatre et cinq, 20 au lieu de 24: les joueurs notent et débarrassent eux-mêmes.
 
 *Étoile gagnée, étoile jouée (décision du 2026-12-29):* une étoile ouverte est acquise à vie. L'étoile jouée se choisit au crochet parmi celles ouvertes; par défaut, la dernière réussie plus une. Après deux services ratés de suite, Léonce propose de lui-même une étoile de moins. Un service réussi compte pour l'étoile suivante, quelle que soit l'étoile jouée.
+
+*Rien pour rien (décision du 2026-12-29):* une serviette pliée fait dresser la table plus vite, puis fait patienter qui a commandé. La dernière demi-minute, on range: chaque table remise en état et chaque assiette lavée rapporte 0,05 €. À quatre et cinq étoiles, les serveurs de trop sont un filet: ils ne notent que la commande d'un client à bout de patience, une à la fois.
+
+*Pourquoi changer de poste (décision du 2026-12-29):* Léonce le propose dix secondes, puis un simple signe reste au crochet. Nouvelle équipe: ceux qui attendent regagnent 5 s de patience, et 0,50 € de prime « à quatre mains » si chacun a servi et envoyé une assiette. À une étoile, il le propose à 40 % du service, pour laisser des clients au second serveur.
+
+*Ne jamais punir une règle qu'on n'a pas dite (décision du 2026-12-29):* la garniture manquante s'affiche avec l'assiette en main; X dit ce qu'il jette et n'est jamais la seule issue; sortir de la salle affiche un compte à rebours chez les deux. Le critique vient une fois par service, et son avis s'imprime même s'il part sans manger.
 
 *Carte de fin (décision du 2026-12-29):* elle dit si le service est réussi, le seuil, qui était encore à table à la fermeture, les services réussis qui manquent pour l'étoile suivante, et à chacun une ligne sur ce qu'il a bien fait. « Votre meilleur service » seulement s'il est réussi, sinon « Record de pourboires ».
 

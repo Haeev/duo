@@ -30,6 +30,7 @@ import { earn } from '../sac/argent';
 import {
   admittedTypes,
   closedReason,
+  halfTick,
   currentSlot,
   levelOf,
   linesOf,
@@ -152,6 +153,8 @@ function emptyState(def: ServiceDef, session: string | null): ServiceState {
     start: 0,
     end: 0,
     halfTold: false,
+    closing: false,
+    tidied: 0,
     toasted: false,
     menu: [],
     imposed: null,
@@ -170,7 +173,7 @@ function emptyState(def: ServiceDef, session: string | null): ServiceState {
     outSince: [null, null],
     tally: { served: 0, lost: 0, calm: 0, tips: 0, swaps: 0, by: [noFeats(), noFeats()] },
     bell: null,
-    help: { tables: 0, dishes: 0, garnishes: 0 },
+    help: { tables: 0, dishes: 0, garnishes: 0, orders: 0 },
     review: null,
     patience: 1,
   };
@@ -444,10 +447,6 @@ function stepClients(sim: SimContext, run: Running): boolean {
     if (client.state === 'expected') enter(client, 'door', tick, ticks(SERVICE.client.door));
     else if (client.state === 'reading') {
       enter(client, 'calling', tick, patienceTicks(sim, run, client));
-      if (state.napkins > 0) {
-        state.napkins -= 1;
-        client.until += ticks(SERVICE.napkin.patience);
-      }
     } else if (client.state === 'eating') {
       if (client.table !== null) setTable(run, client.table, 'dirty');
       client.state = 'gone';
@@ -458,6 +457,16 @@ function stepClients(sim: SimContext, run: Running): boolean {
 
 // ---------- Travaux et actions
 
+/** Une serviette pliée d'avance, et la table se dresse plus vite. */
+function workSeconds(state: ServiceState, kind: Exclude<ServiceWork['kind'], 'gesture'>): number {
+  return kind === 'set' && state.napkins > 0 ? SERVICE.napkin.set : SERVICE.work[kind].seconds;
+}
+
+/** Ce qu'on range dans la dernière demi-minute compte. */
+function tidy(state: ServiceState): void {
+  if (state.closing) state.tidied = Math.min(SERVICE.closing.max, state.tidied + 1);
+}
+
 function work(
   sim: SimContext,
   run: Running,
@@ -465,7 +474,8 @@ function work(
   kind: Exclude<ServiceWork['kind'], 'gesture'>,
   offer: Offer,
 ): void {
-  const { seconds, clip, long } = SERVICE.work[kind];
+  const { clip, long } = SERVICE.work[kind];
+  const seconds = workSeconds(run.state, kind);
   const until = sim.world.tick + ticks(seconds);
   run.state.work[player] = {
     kind,
@@ -607,6 +617,7 @@ function finishWork(sim: SimContext, run: Running, player: PlayerIndex): void {
       state.carry[player] = { what: 'dirty', table };
       break;
     case 'set':
+      tidy(state);
       setTable(run, table, 'set');
       break;
     case 'fold':
@@ -625,6 +636,7 @@ function finishWork(sim: SimContext, run: Running, player: PlayerIndex): void {
         state.plates.dirty -= 1;
         state.plates.clean += 1;
         state.tally.by[player].washed += 1;
+        tidy(state);
       }
       break;
   }
@@ -693,6 +705,10 @@ function takeOrder(sim: SimContext, run: Running, client: ServiceClient): void {
     rushed: quirksOf(sim, client.type).loud === true,
   });
   enter(client, 'waiting', sim.world.tick, patienceTicks(sim, run, client));
+  if (state.napkins > 0) {
+    state.napkins -= 1;
+    client.until += ticks(SERVICE.napkin.patience);
+  }
   sim.emit({ type: 'service_ticket', ticket: id, to: holder(run, 'cuisine') });
   shout(sim, run, 'order');
 }
@@ -852,6 +868,10 @@ function swap(sim: SimContext, run: Running, player: PlayerIndex, object: string
   state.pick = [null, null];
   state.swap = null;
   state.tally.swaps += 1;
+  // Nouvelle équipe: ceux qui attendent se laissent faire.
+  for (const client of state.clients)
+    if (client.state === 'calling' || client.state === 'waiting')
+      client.until += ticks(SERVICE.swap.fresh);
   sim.emit({ type: 'service_swap', what: 'done', by: player });
 }
 
@@ -1040,7 +1060,10 @@ function close(
   const success = finished && state.tally.served >= needed;
   const before = levelOf(sim, def).stars;
   const bonus = Math.floor(state.tally.calm / def.calm.every) * def.calm.cents;
-  const tips = state.tally.tips + bonus;
+  const tidyCents = state.tidied * SERVICE.closing.cents;
+  const both = state.tally.by.every((b) => b.served > 0 && b.dishes > 0);
+  const hands = both ? SERVICE.swap.hands : 0;
+  const tips = state.tally.tips + bonus + tidyCents + hands;
   const half = Math.floor(tips / 2);
   const shares: [number, number] = [tips - half, half];
   for (const p of PLAYERS) if (shares[p] > 0) earn(sim, p, shares[p], 'service');
@@ -1087,6 +1110,8 @@ function close(
     expected: state.clients.length,
     tips,
     bonus,
+    tidy: tidyCents,
+    hands,
     shares,
     record,
     stars: state.stars,
@@ -1189,12 +1214,19 @@ function stepHelp(sim: SimContext, run: Running): void {
   )
     state.garnishes += 1;
   if (pace.orders === undefined) return;
+  const { tick } = sim.world;
+  if (tick < state.help.orders) return;
   const patient = ticks(pace.orders);
   const late = state.clients.find(
-    (c) => c.state === 'calling' && sim.world.tick >= c.since + patient && !taken(c.table),
+    (c) =>
+      c.state === 'calling' &&
+      tick >= c.since + patient &&
+      (pace.spare !== true || patienceLeft(c, tick) < SERVICE.notes.mood) &&
+      !taken(c.table),
   );
   if (late === undefined) return;
   takeOrder(sim, run, late);
+  if (pace.spare === true) state.help.orders = tick + ticks(SERVICE.notes.gap);
   sim.touch('place');
 }
 
@@ -1250,7 +1282,12 @@ export function step(sim: SimContext): void {
   }
   stepHelp(sim, run);
   if (stepSurprises(sim, run)) sim.touch('place');
-  if (!state.halfTold && tick >= (state.start + state.end) / 2) {
+  if (!state.closing && tick >= state.end - ticks(SERVICE.closing.seconds)) {
+    state.closing = true;
+    shout(sim, run, 'closing');
+    sim.touch('place');
+  }
+  if (!state.halfTold && tick >= halfTick(state, def)) {
     state.halfTold = true;
     shout(sim, run, 'half');
     sim.touch('place');

@@ -261,6 +261,8 @@ export interface SalleClient {
   readonly name: string;
   readonly state: 'reading' | 'calling' | 'waiting' | 'eating';
   readonly mood: Mood;
+  /** Patience qui lui reste (1: toute), pour qui attend. */
+  readonly left: number;
   /** Ce qu'il dit en ce moment. */
   readonly says: string | null;
   /** La vignette, une fois la commande prise. */
@@ -303,6 +305,10 @@ interface CommonView {
   readonly swap: { readonly mine: boolean; readonly seconds: number } | null;
   /** Mi-service passée sans échange: le crochet appelle. */
   readonly swapDue: boolean;
+  /** L'invitation vient d'être criée: elle se dit en grand, puis se fait petite au crochet. */
+  readonly swapCall: boolean;
+  /** La dernière demi-minute: on range. */
+  readonly closing: boolean;
 }
 
 export interface SalleView extends CommonView {
@@ -386,6 +392,12 @@ function clientSays(
   return tick < half ? (type.served ?? null) : type.departure;
 }
 
+/** Le pas où le patron annonce l'échange de postes. */
+export function halfTick(state: ReadonlyService, def: ServiceDef): number {
+  const half = def.levels.find((l) => l.stars === state.stars)?.half ?? SERVICE.half;
+  return state.start + (state.end - state.start) * half;
+}
+
 /** Qui est dehors, et le temps qu'il lui reste pour revenir: le premier qui ferait tout arrêter. */
 function awayOf(state: ReadonlyService, player: PlayerIndex, tick: number): CommonView['away'] {
   const out = ([0, 1] as const).flatMap((p) => {
@@ -435,6 +447,11 @@ export function serviceView(look: ServiceLook, player: PlayerIndex): ServiceView
             seconds: Math.max(0, (state.swap.until - tick) / SIM_HZ),
           },
     swapDue: state.halfTold && state.tally.swaps === 0,
+    swapCall:
+      state.halfTold &&
+      state.tally.swaps === 0 &&
+      tick < halfTick(state, def) + SERVICE.swap.call * SIM_HZ,
+    closing: state.closing,
   };
   const onPass = state.tickets.filter((t) => t.state === 'pass').map((t) => t.id);
   const carry = state.carry[player];
@@ -488,6 +505,7 @@ function salleView(
       name,
       state: at,
       mood: moodOf(client, world.tick),
+      left: at === 'calling' || at === 'waiting' ? patienceLeft(client, world.tick) : 1,
       says: clientSays(content, place, client, changed, world.tick),
       order: ordered ? order : null,
     };

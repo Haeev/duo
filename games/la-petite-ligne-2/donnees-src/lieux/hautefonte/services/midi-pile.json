@@ -77,6 +77,7 @@
     {
       "stars": 1,
       "when": [],
+      "half": 0.4,
       "clients": 8,
       "covers": 3,
       "dishes": 3,
@@ -159,14 +160,14 @@
           "value": 7
         }
       ],
-      "clients": 24,
+      "clients": 20,
       "covers": 5,
       "dishes": 3,
       "minPatience": 30,
       "imposed": true,
       "pace": {
-        "every": 9.8,
-        "atLeast": 7,
+        "every": 12,
+        "atLeast": 9,
         "tail": 32,
         "wave": 3
       },
@@ -176,12 +177,13 @@
         "dirty": 12
       },
       "help": {
-        "tables": 4,
+        "tables": 9,
         "dishes": 7,
         "garnishes": 5,
-        "orders": 4
+        "orders": 4,
+        "spare": true
       },
-      "start": "Midi ! Vingt-quatre bouches ! Tout le monde sur le pont, et le pont, c'est vous !",
+      "start": "Midi ! Vingt bouches ! Tout le monde sur le pont, et le pont, c'est vous !",
       "batch": true,
       "cook": 4,
       "rush": true
@@ -195,14 +197,14 @@
           "value": 11
         }
       ],
-      "clients": 24,
+      "clients": 20,
       "covers": 5,
       "dishes": 3,
       "minPatience": 30,
       "imposed": true,
       "pace": {
-        "every": 9.8,
-        "atLeast": 7,
+        "every": 12,
+        "atLeast": 9,
         "tail": 32,
         "wave": 5
       },
@@ -212,10 +214,11 @@
         "dirty": 12
       },
       "help": {
-        "tables": 4,
+        "tables": 9,
         "dishes": 7,
         "garnishes": 5,
-        "orders": 3
+        "orders": 3,
+        "spare": true
       },
       "start": "Midi ! Cinq étoiles ! À la locomotive, on n'en avait qu'une: le phare !",
       "batch": true,
@@ -313,6 +316,10 @@
     "bell": [
       "Qu'est-ce qu'il y a sous cette cloche ? Depuis quand ? ... Servez-la à qui n'a rien demandé !",
       "Une assiette oubliée ! Elle a deux services de bouteille. Trouvez-lui quelqu'un !"
+    ],
+    "closing": [
+      "Encore trente secondes ! On ne sert plus, on range: chaque table compte, chaque assiette aussi !",
+      "Dernier appel ! Tables droites, assiettes propres, et je paie la différence !"
     ],
     "smaller": [
       "Hier, la vapeur a manqué. Aujourd'hui, on roule plus petit, et on arrive à l'heure !",

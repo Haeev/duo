@@ -420,6 +420,8 @@ function fillEverything(sim: Sim): void {
     start: 1000,
     end: 8500,
     halfTold: true,
+    closing: true,
+    tidied: 2,
     toasted: false,
     menu: ['soupe-de-legumes', 'tartine-grillee', 'pomme-cuite'],
     imposed: 'pomme-cuite',
@@ -528,7 +530,7 @@ function fillEverything(sim: Sim): void {
       ],
     },
     bell: { dish: 'tartine-grillee', state: 'pass' },
-    help: { tables: 5400, dishes: 5420, garnishes: 5440 },
+    help: { tables: 5400, dishes: 5420, garnishes: 5440, orders: 5460 },
     review: { type: 'gourmand', good: true },
     patience: 1.25,
   };

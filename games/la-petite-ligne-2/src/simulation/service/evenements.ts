@@ -22,6 +22,7 @@ export const SHOUTS = [
   'bell',
   'toast',
   'smaller',
+  'closing',
 ] as const;
 
 /** Ce qu'un joueur a le mieux fait, et combien de fois. */
@@ -141,6 +142,9 @@ export const SERVICE_EVENTS = [
     expected: Count,
     tips: CentsSchema,
     bonus: CentsSchema,
+    /** Dont le rangement de la dernière demi-minute, et la prime à quatre mains. */
+    tidy: CentsSchema,
+    hands: CentsSchema,
     shares: v.tuple([CentsSchema, CentsSchema]),
     record: v.boolean(),
     stars: Stars,

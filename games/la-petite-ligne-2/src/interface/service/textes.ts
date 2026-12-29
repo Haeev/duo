@@ -79,8 +79,17 @@ export const SERVICE_TEXTS = {
   mise: 'Garnitures coupées d’avance',
   cancel: 'laisser',
   /** Au-dessus d'une table, vu de la salle. */
-  over: { calling: 'Garçon !', eating: 'Miam', dirty: 'à débarrasser', bare: 'à dresser' },
+  over: {
+    calling: 'Garçon !',
+    callingAgain: 'Garçon !!',
+    eating: 'Miam',
+    dirty: 'à débarrasser',
+    bare: 'à dresser',
+  },
   mood: { calm: 'Hum hum…', uneasy: 'Hé ho ?', angry: 'Pfff !' },
+  /** La même humeur, en mots, sur les papiers de la salle. */
+  waits: { calm: '', uneasy: 's’impatiente', angry: 'va partir !' },
+  closing: 'On range ! Chaque table et chaque assiette: +{sous}',
   verdicts: {
     good: { cuisine: 'Le {n} est servi.', salle: '+{sous}' },
     garnish: {
@@ -106,7 +115,7 @@ export const SERVICE_TEXTS = {
     cuisine: 'L’assiette oubliée a trouvé preneur.',
   },
   swap: {
-    due: 'On change ! Va au crochet de ton côté.',
+    due: 'On change ? Nouvelle équipe: les clients patientent mieux, et une prime si chacun a servi et cuisiné. Va au crochet.',
     mine: 'Casquette levée. {nom} a {s} s pour lever la sienne.',
     theirs: '{nom} lève sa casquette ! Va au crochet: {s} s',
     cancelled: { mine: 'Tu gardes ta casquette.', theirs: '{nom} garde sa casquette.' },
@@ -133,6 +142,8 @@ export const SERVICE_TEXTS = {
     ordinal: ['', 'première', 'deuxième', 'troisième', 'quatrième', 'cinquième'],
     tips: 'Pourboires',
     bonus: 'dont {sous} de prime de rapidité',
+    tidy: 'dont {sous} de rangement',
+    hands: 'dont {sous} de prime à quatre mains: vous avez tous les deux servi et cuisiné',
     share: 'Ta part',
     record: { won: 'Votre meilleur service !', tips: 'Record de pourboires' },
     /** Une ligne pour chacun: ce qu'il a fait de bien, jamais un classement. */

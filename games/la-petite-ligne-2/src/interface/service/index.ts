@@ -27,6 +27,7 @@ import {
 } from '../../simulation/service/lecture';
 import { dishGesture, gestureAim, MISE, ticketText } from '../../simulation/service/plats';
 import { formatEuros } from '../../simulation/sac/argent';
+import { SERVICE } from '../../simulation/service/reglages';
 import { isDrowned, SHOUT } from './cri';
 import { cookPicto, gaugeHtml } from '../cuisine/jauge';
 import { el, setText, show, toggle } from '../dom';
@@ -74,7 +75,7 @@ const END_WAIT_S = 0.4;
 const TRICKS_FROM = 3;
 /** Les flèches choisissent, sans rebindage: comme celles du dressage (`cuisine/minijeu.ts`). */
 const PICK: Readonly<Partial<Record<string, -1 | 1>>> = { ArrowLeft: -1, ArrowRight: 1 };
-const HEIGHT = { client: 1.9, table: 1.05, pass: 1.15, fire: 1.25, veil: 1.3 } as const;
+const HEIGHT = { client: 1.9, table: 1.05, pass: 1.15, fire: 1.25, veil: 1.3, hook: 2 } as const;
 
 /** Du passe-plat à la cloison qui sépare les deux postes (m). */
 const WALL = 0.75;
@@ -106,6 +107,8 @@ const BUBBLE = {
 /** Ce que dit un client, avant de savoir où sa bulle tient. */
 interface Speech {
   readonly seat: string;
+  /** Numéro de sa table, redit quand la bulle s'écarte de lui. */
+  readonly table: number;
   readonly cls: string;
   readonly word: string;
   readonly says: string | null;
@@ -324,7 +327,12 @@ export function createServiceScreen(options: ServiceScreenOptions): ServiceScree
         const aside = at.y - height < UNDER_HEAD;
         const bottom = aside ? UNDER_HEAD + height : at.y;
         let left = aside ? at.x + b.aside : at.x - width / 2;
+        // Entière dans l'écran, et hors des papiers.
+        const screen = options.layer.clientWidth || Number.POSITIVE_INFINITY;
+        left = Math.max(b.gap, Math.min(left, screen - width - b.gap));
         if (bottom - height < papers.bottom) left = Math.max(left, papers.right + b.gap);
+        // Écartée de son client, la bulle dit sa table.
+        const away = Math.abs(left + width / 2 - at.x) > b.aside / 2;
         const box: Box = { left, top: bottom - height, right: left + width, bottom };
         const covered = taken.some(
           (o) =>
@@ -332,7 +340,8 @@ export function createServiceScreen(options: ServiceScreenOptions): ServiceScree
         );
         if (covered) continue;
         taken.push(box);
-        const word = s.word === '' ? '' : `<em>${escape(s.word)}</em>`;
+        const from = away ? `${String(s.table)} · ` : '';
+        const word = s.word === '' && !away ? '' : `<em>${from}${escape(s.word)}</em>`;
         const text = says === null ? '' : `<span>${escape(says)}</span>`;
         html += `<div class="lpl-service__etiquette ${s.cls}" style="left:${(left + width / 2).toFixed(0)}px;top:${bottom.toFixed(0)}px">${word}${text}</div>`;
         break;
@@ -358,7 +367,7 @@ export function createServiceScreen(options: ServiceScreenOptions): ServiceScree
         c.state === 'calling'
           ? c.mood === 'calm'
             ? T.over.calling
-            : T.mood[c.mood]
+            : T.over.callingAgain
           : c.state === 'waiting'
             ? T.mood[c.mood]
             : c.state === 'eating'
@@ -367,13 +376,14 @@ export function createServiceScreen(options: ServiceScreenOptions): ServiceScree
       const mood = { calm: 0, uneasy: 2, angry: 4 }[c.mood];
       speeches.push({
         seat,
+        table: t.number,
         cls: `client ${c.state} ${c.mood}`,
         word,
         says: c.says,
         rank: mood + (c.state === 'calling' ? 1.5 : c.says === null ? 0 : 1),
       });
     }
-    return html + bubbles(speeches) + passTags(view, def);
+    return html + bubbles(speeches) + passTags(view, def) + hookTag(view, def);
   }
 
   /** Une assiette au passe-plat: barrée si son client est parti, encadrée si c'est elle qu'on prendra. */
@@ -409,7 +419,13 @@ export function createServiceScreen(options: ServiceScreenOptions): ServiceScree
         `<b>${String(t.number)}</b><i style="--part:${(t.cooked * 100).toFixed(0)}%"></i>`,
       );
     }
-    return html + passTags(view, def);
+    return html + passTags(view, def) + hookTag(view, def);
+  }
+
+  /** L'échange reste possible: un signe au crochet, sans insister. */
+  function hookTag(view: ServiceView, def: ServiceDef): string {
+    if (!view.swapDue || view.swapCall) return '';
+    return tag(def.room.hooks[view.post], HEIGHT.hook, 'crochet', '<b>⇄</b>');
   }
 
   /** Voile posé sur l'autre pièce: on n'en voit rien, on s'en parle. */
@@ -492,7 +508,7 @@ export function createServiceScreen(options: ServiceScreenOptions): ServiceScree
       );
       const rows = orders.map(
         (o) =>
-          `<li class="${o.mood}${o.order === null ? ' appel' : ''}"><small>${fill(T.table, { n: o.n })}</small><span>${escape(o.order ?? T.over.calling)}</span></li>`,
+          `<li class="${o.mood}${o.order === null ? ' appel' : ''}"><small>${fill(T.table, { n: o.n })}${o.mood === 'calm' ? '' : ` <em>${T.waits[o.mood]}</em>`}<i class="patience" style="--part:${(Math.ceil(o.left * 20) * 5).toFixed(0)}%"></i></small><span>${escape(o.order ?? T.over.calling)}</span></li>`,
       );
       return `<h3>${T.orders}</h3><ul>${rows.length === 0 ? `<li class="rien">${T.noOrder}</li>` : rows.join('')}</ul>${boardHtml(view)}`;
     }
@@ -565,7 +581,9 @@ export function createServiceScreen(options: ServiceScreenOptions): ServiceScree
     }
     if (briefLeft > 0)
       return escape(view.stars >= TRICKS_FROM ? T.tricks[view.post] : T.brief[view.post]);
-    return view.swapDue ? `<b>${T.swap.due}</b>` : '';
+    if (view.closing)
+      return `<b>${fill(T.closing, { sous: formatEuros(SERVICE.closing.cents) })}</b>`;
+    return view.swapCall ? `<b>${T.swap.due}</b>` : '';
   }
 
   /** Avant l'ouverture: à qui manque le tablier. */
@@ -608,6 +626,8 @@ export function createServiceScreen(options: ServiceScreenOptions): ServiceScree
       ${event.finished && event.left > 0 ? `<p>${event.left === 1 ? e.leftOne : fill(e.left, { n: event.left })}</p>` : ''}
       <p class="sous">${e.tips} <b>${formatEuros(event.tips)}</b></p>
       ${event.bonus > 0 ? `<p><small>${fill(e.bonus, { sous: formatEuros(event.bonus) })}</small></p>` : ''}
+      ${event.tidy > 0 ? `<p><small>${fill(e.tidy, { sous: formatEuros(event.tidy) })}</small></p>` : ''}
+      ${event.hands > 0 ? `<p><small>${fill(e.hands, { sous: formatEuros(event.hands) })}</small></p>` : ''}
       <p>${e.share} <b>${formatEuros(event.shares[me])}</b></p>
       ${event.record ? `<p class="${event.success ? 'record' : ''}">${event.success ? e.record.won : e.record.tips}</p>` : ''}
       <p class="fierte">${fill(e.feats[feat.what][feat.n === 1 ? 'one' : 'many'], { n: feat.n })}</p>

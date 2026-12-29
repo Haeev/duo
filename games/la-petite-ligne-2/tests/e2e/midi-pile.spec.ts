@@ -147,7 +147,9 @@ test('un client de bout en bout, au clavier: commande, plat, passe-plat, table',
       const gap = (p: Point): number => Math.hypot(p.x - here.x, p.y - here.y);
       return spots.reduce((x, y) => (gap(x) <= gap(y) ? x : y));
     };
-    await walk(duo, journal, map, [near(a, salle), near(b, cuisine)], `${a ?? ''} ${b ?? ''}`);
+    await walk(duo, journal, map, [near(a, salle), near(b, cuisine)], `${a ?? ''} ${b ?? ''}`, {
+      passed: true,
+    });
   };
   const state = async (): Promise<ServiceProbe> => {
     const world = await duo.host.world();
@@ -388,9 +390,10 @@ async function openStars(browser: Browser, save: string): Promise<Duo> {
   return duo;
 }
 
-// Ce parcours prouve le déroulé, rien d'autre: tabliers pris, commandes, cuisson, passe-plat, table,
-// postes échangés, carte finale, tout aux touches. La difficulté se garde dans la simulation
-// (`tests/service-tenue.test.ts`): ici, le jeu tourne à quelques images par seconde.
+// Le service entier, aux touches, réussi: étoile choisie au crochet, tabliers, commandes, cuisson,
+// passe-plat, table, postes échangés, carte finale. À une étoile exprès: ici le jeu tourne à quelques
+// images par seconde, et chaque lecture coûte au pilote un dixième de seconde. Les étoiles d'au-dessus
+// se jugent dans la simulation (`tests/service-tenue.test.ts`, `tests/service-rythme-poste.test.ts`).
 test('le déroulé complet d’un service aux touches: tabliers, postes échangés, carte finale', async ({
   browser,
 }) => {
@@ -410,7 +413,11 @@ test('le déroulé complet d’un service aux touches: tabliers, postes échang�
     await host.press('Space');
     await expect
       .poll(() => text(guest, 'bandeau'), { timeout: 20_000 })
-      .toContain('a pris la salle');
+      .toContain('Service à 3 étoiles');
+    await host.press('ArrowLeft');
+    await expect.poll(() => text(guest, 'bandeau')).toContain('Service à 2 étoiles');
+    await host.press('ArrowLeft');
+    await expect.poll(() => text(guest, 'bandeau')).toContain('Service à 1 étoile');
     await guest.press('Space');
     await duo.until(guest, 'service ouvert', (w) => serviceOf(w)?.phase === 'open');
     // Par Vite: le pilote lit la simulation, dont les réglages en JSON, que Playwright ne charge pas.
@@ -426,20 +433,15 @@ test('le déroulé complet d’un service aux touches: tabliers, postes échang�
     for (const side of [host, guest])
       await expect
         .poll(() => text(side, 'fin'), { timeout: 60_000 })
-        .toMatch(/Fin du service.*clients servis sur 16/s);
+        .toMatch(/Fin du service.*clients? servis? sur 8/s);
     const end = await text(host, 'fin');
     journal.log(end);
-    // Chacun a tenu les deux postes, casquettes échangées à la mi-service: des gestes de salle et des
-    // gestes de cuisine pour les deux, et des assiettes du passe-plat jusqu'aux tables. Combien, ce
-    // parcours ne le dit pas: après l'échange, le second serveur peut n'en porter aucune à temps.
-    for (const acts of done) {
-      expect(acts).toContain('swap');
-      expect(acts).toContain('put-plate');
-      expect(acts.some((a) => ['take-order', 'bread', 'pick-plate', 'serve'].includes(a))).toBe(
-        true,
-      );
-    }
-    expect(done.flat()).toContain('serve');
+    // Chacun a tenu les deux postes: servi une table et posé une assiette au passe-plat.
+    for (const acts of done)
+      expect(acts).toEqual(expect.arrayContaining(['swap', 'serve', 'put-plate']));
+    // Six clients sur huit: le seuil d'un service réussi, celui des joueurs.
+    expect(Number(/(\d+) clients? servis?/.exec(end)?.[1])).toBeGreaterThanOrEqual(6);
+    expect(end).toContain('Service réussi !');
     await shot(host, 'etoiles-service-entier');
     expect(duo.errors).toEqual([]);
   } finally {

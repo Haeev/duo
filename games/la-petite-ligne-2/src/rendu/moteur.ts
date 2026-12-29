@@ -1530,7 +1530,13 @@ class Engine implements GameRenderer {
     // À bord, la vue anticipe dans le sens de la voie, à la vitesse du véhicule.
     if (imposed === null) this.vehicles?.motion(local, this.target);
     if (imposed === null) this.frameSkittles(dt, local);
-    this.rig.update(dt, this.input, this.target, this.bounds);
+    const framed = this.service?.frame(
+      world.common.place,
+      this.room ?? null,
+      this.bounds,
+      this.rig.pose(),
+    );
+    this.rig.update(dt, this.input, this.target, framed ?? this.bounds);
     this.input.dragPixels = 0;
     this.input.wheel = 0;
     const pose = imposed ?? this.decoView(dt, this.rig.pose());

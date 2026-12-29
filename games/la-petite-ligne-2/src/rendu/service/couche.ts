@@ -22,6 +22,9 @@ import type { ReadonlyWorld } from '../../etat/monde';
 import { serviceOf, serviceView } from '../../simulation/service/lecture';
 import { inkTag } from '../encre/conversion';
 import { LAYER } from '../encre/couches';
+import type { MapBounds } from '../camera';
+import { RENDER_SETTINGS } from '../reglages';
+import { serviceBounds } from './cadre';
 
 export const PLATE_LOOK = {
   radius: 0.17,
@@ -180,6 +183,18 @@ export class ServiceLayer {
       const node: Object3D | undefined = this.plates[i]?.node;
       if (node !== undefined) node.visible = false;
     }
+  }
+
+  /** Les bornes de la vue dans la pièce d'un service (`cadre.ts`), `null`: ce n'en est pas une. */
+  frame(
+    place: string,
+    room: string | null,
+    bounds: MapBounds,
+    view: { readonly width: number; readonly yaw: number },
+  ): MapBounds | null {
+    const services = this.content.places[place]?.services ?? {};
+    if (room === null || !Object.values(services).some((s) => s.interior === room)) return null;
+    return serviceBounds(bounds, view, RENDER_SETTINGS.camera.edgeMargin);
   }
 
   dispose(): void {

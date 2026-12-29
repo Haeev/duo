@@ -118,6 +118,8 @@ export const ServiceLevelSchema = v.strictObject({
   rush: v.exactOptional(v.literal(true)),
   /** Durée visée d'un geste de cuisine (s). */
   aim: v.exactOptional(v.pipe(FiniteSchema, v.minValue(3), v.maxValue(6))),
+  /** Part du service où le patron annonce l'échange de postes (la moitié sans ce champ). */
+  half: v.exactOptional(v.pipe(FiniteSchema, v.minValue(0.2), v.maxValue(0.8))),
   /** Vaisselle au départ. */
   plates: v.exactOptional(
     v.strictObject({
@@ -128,7 +130,8 @@ export const ServiceLevelSchema = v.strictObject({
   /**
    * Les serveurs de trop du patron: l'un refait une table, l'autre lave une assiette, et le patron
    * coupe une garniture, toutes les tant de secondes. Les joueurs vont plus vite s'ils s'y mettent.
-   * `orders`: qui appelle depuis tant de secondes voit un serveur de trop noter sa commande.
+   * `orders`: qui appelle depuis tant de secondes voit un serveur de trop noter sa commande. `spare`:
+   * un filet seulement, pour qui a perdu la moitié de sa patience, une commande à la fois.
    */
   help: v.exactOptional(
     v.strictObject({
@@ -136,6 +139,7 @@ export const ServiceLevelSchema = v.strictObject({
       dishes: v.exactOptional(Seconds),
       garnishes: v.exactOptional(Seconds),
       orders: v.exactOptional(Seconds),
+      spare: v.exactOptional(v.literal(true)),
     }),
   ),
   /** Ce que crie le patron à l'ouverture de ce niveau (à la place de `lines.start`). */
@@ -155,6 +159,8 @@ export const ServiceLinesSchema = v.strictObject({
   lost: v.exactOptional(Shouts),
   bell: v.exactOptional(Shouts),
   toast: v.exactOptional(Shouts),
+  /** La dernière demi-minute: on range. */
+  closing: v.exactOptional(Shouts),
   /** Il propose plus petit, après deux services ratés de suite. */
   smaller: v.exactOptional(Shouts),
 });
