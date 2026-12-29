@@ -1531,10 +1531,10 @@ export class TiledPlace {
               break;
             }
           }
-          if (!hit && fade === undefined) continue;
-          seen.add(key);
-          if (fade === undefined) this.startCrownFade(key, view, index);
-          else fade.hidden = hit;
+          // Plusieurs sujets (le joueur, et le point qu'une scène regarde): l'arbre qui cache l'un
+          // d'eux s'efface, quoi qu'en disent les autres. Écrit après eux tous, plus bas.
+          if (hit) seen.add(key);
+          if (hit && fade === undefined) this.startCrownFade(key, view, index);
         }
       }
     }
@@ -1544,7 +1544,7 @@ export class TiledPlace {
         this.dropCrownFade(key, fade);
         continue;
       }
-      if (!seen.has(key)) fade.hidden = false;
+      fade.hidden = seen.has(key);
       const goal = fade.hidden ? s.fadedOpacity : 1;
       const seconds = fade.hidden ? s.fadeOutSeconds : s.fadeInSeconds;
       const stepSize = ((1 - s.fadedOpacity) * dt) / Math.max(0.01, seconds);

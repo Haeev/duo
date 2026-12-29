@@ -1753,8 +1753,6 @@ void main() {
     float water = step(5.5, kind) * step(kind, 6.5);
     // Fond des joints d'un dallage: relevé à l'ombre (les hachures courtes s'y lisent encore).
     float joint = step(6.5, kind) * step(kind, 7.5);
-    // Sol hors de la carte: une teinte, aucun dessin.
-    float bare = 0.0;
     if (flatGround > 0.5) {
       // Sol: teinte et matière de la case lues dans la carte du lieu, au point décalé par les
       // limites adoucies (la frontière entre deux natures ne suit pas la grille); un léger
@@ -1794,11 +1792,19 @@ void main() {
       code = mod(code, 32.0);
       float grassy = step(15.5, code);
       layer = mod(code, 16.0);
-      // Au-delà de la carte, la case du bord se prolonge sans fin: un dallage y répéterait le même
-      // carreau de texture à perte de vue. Il ne garde que sa teinte.
-      vec2 past = abs(g * uGroundRect.zw + uGroundRect.xy - 0.5);
-      if (uGroundRect.z > 0.0 && abs(layer - ${LAYER.slab.toFixed(1)}) < 0.5) bare = step(0.5, max(past.x, past.y));
       base = cell.rgb;
+      // Au-delà de la carte, la case du bord se prolonge sans fin: un dallage y dessinait un damier
+      // de deux tons coupé net. Derrière la palissade, la terre battue du chantier (un sol dessiné
+      // comme un autre), jusqu'où porte la vue.
+      vec2 past = abs(g * uGroundRect.zw + uGroundRect.xy - 0.5);
+      if (uGroundRect.z > 0.0 && abs(layer - ${LAYER.slab.toFixed(1)}) < 0.5 && max(past.x, past.y) > 0.5) {
+        base = vec3(${hex(INK_SETTINGS.ground.beyond)
+          .map((c) => c.toFixed(4))
+          .join(', ')});
+        layer = ${String(LAYER.dirt)}.0;
+        fine = 0.0;
+        border = 0.0;
+      }
       // Berge: à moins de 80 cm environ de l'eau, l'herbe laisse voir la terre (bord tremblé, l'ourlet
       // d'herbe reste en haut de la pente); plus bas la terre est mouillée, et au ras de l'eau un
       // liseré clair bat lentement.
@@ -1866,8 +1872,6 @@ void main() {
     #else
       vec4 drawn = texture(uLayers, vec3(tuv, layer));
     #endif
-    // Neutre, pas nul: B et A portent la pente du relief, dont le plat vaut 0,5.
-    drawn = mix(drawn, vec4(0.0, 0.0, 0.5, 0.5), bare);
     if (flatGround < 0.5 && water < 0.5) {
       // Saison des volumes: feuillage (deux teintes, choisies par objet d'après son numéro de
       // pièce, qui change d'une place à l'autre) et tiges comme l'herbe; neige sur le dessus des

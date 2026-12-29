@@ -59,6 +59,20 @@ describe('Hautefonte: budget par vue', () => {
   });
 });
 
+describe('Hautefonte: ombres écartées au soleil bas', () => {
+  it('aucune ne tombait dans le cadre', () => {
+    let dropped = 0;
+    for (const [name, x, y] of SPOTS)
+      for (const minutes of [420, 450, 1080, 1170]) {
+        city.look(x, y, 28, minutes);
+        const found = city.droppedShadows();
+        expect(found.wrong, `${name} à ${String(minutes)}`).toEqual([]);
+        dropped += found.dropped;
+      }
+    expect(dropped).toBeGreaterThan(100);
+  });
+});
+
 describe('Hautefonte: rien ne fige à l’arrivée ni aux portes', () => {
   const up = { x: 0, y: 1, z: 0 };
   const named = (name: string): Object3D | undefined => city.tiled.root.getObjectByName(name);

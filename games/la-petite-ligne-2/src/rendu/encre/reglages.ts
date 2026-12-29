@@ -248,6 +248,8 @@ export const INK_SETTINGS = {
 
   /** Sol: couche de traits par surface entendue, et sols « durs » dont le bord reste droit. */
   ground: {
+    /** Terre battue au-delà d'une carte bordée d'un dallage (le chantier derrière la palissade). */
+    beyond: '#a5916b',
     layers: {
       herbe: 'grass',
       terre: 'dirt',
