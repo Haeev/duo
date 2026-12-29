@@ -5,6 +5,7 @@
  */
 import * as v from 'valibot';
 import manifestJson from '../../../assets/commun/decors/decors.json';
+import shippedJson from './pieces-livrees.json';
 import { emberSheet } from './braises';
 import { LAYER, type LayerName } from '../encre/couches';
 
@@ -150,30 +151,28 @@ export function decorFiles(manifest: DecorManifest = DECOR_MANIFEST): string[] {
 }
 
 /**
- * Premier numéro de pièce des modèles de chaque fichier (`inkCode`: contour, teinte d'un buisson).
- * Des nombres fixes, ceux de l'image livrée au 2026-12-28: ajouter un décor à un fichier ne change
- * la teinte de rien dans les autres. Un fichier absent d'ici tire le sien de son nom.
+ * Numéro de pièce de chaque modèle de l'image livrée au 2026-12-28 (`inkCode`: contour entre
+ * voisins, teinte d'un buisson). La liste est figée: aucun modèle ne s'y ajoute ni n'en sort.
  */
-const FIRST_PIECE: Readonly<Record<string, number>> = {
-  'aubrune-arbres': 0,
-  'aubrune-fetes': 46,
-  'aubrune-lisieres': 59,
-  'aubrune-luminaires': 74,
-  'aubrune-meubles': 77,
-  'aubrune-mobilier': 103,
-  'aubrune-objets': 198,
-  'aubrune-ouvrages': 240,
-  'aubrune-potager': 246,
-  'aubrune-recoltes': 336,
-  'aubrune-salle-d-eau': 363,
-  'aubrune-trains': 365,
-  'aubrune-verrous': 370,
-  'ville-mobilier': 394,
-};
+const SHIPPED_PIECES: ReadonlyMap<string, number> = new Map(
+  Object.values(shippedJson).flatMap(({ first, models }) =>
+    models.map((model, rank): [string, number] => [model, first + rank]),
+  ),
+);
+export const SHIPPED_MODELS: ReadonlySet<string> = new Set(SHIPPED_PIECES.keys());
 
-export function firstPiece(file: string): number {
-  const name = file.replace(/\.glb$/u, '');
-  return FIRST_PIECE[name] ?? Math.floor(keyDraw(name, 47) * 62);
+/** Les numéros des modèles neufs commencent plus loin que tous ceux de l'image livrée. */
+const FRESH_PIECES = { first: 1000, count: 1_000_000 } as const;
+
+/**
+ * Numéro de pièce d'un modèle: celui de l'image livrée, sinon un tirage de son nom. Il ne dépend ni
+ * de son fichier ni de ses voisins: ajouter, retirer ou déplacer un décor ne change aucun autre.
+ */
+export function pieceOf(model: string): number {
+  return (
+    SHIPPED_PIECES.get(model) ??
+    FRESH_PIECES.first + Math.floor(keyDraw(model, 47) * FRESH_PIECES.count)
+  );
 }
 
 /** Tirage stable de 0 à 1 d'après une clé (l'identifiant d'un exemplaire posé). */

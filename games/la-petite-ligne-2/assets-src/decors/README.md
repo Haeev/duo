@@ -23,6 +23,15 @@ Chacune a son README (recette d'ajout sans code, contrôle, planche sur le rendu
 
 Un modèle ne passe ici que si deux lieux au moins le montrent. Un modèle d'un seul lieu reste dans la chaîne de ce lieu.
 
+### Numéro de pièce: rien à faire
+
+Le trait entre deux décors voisins et la teinte d'un buisson viennent d'un numéro propre à chaque **modèle** (`pieceOf`, `src/rendu/lieu/decors-manifeste.ts`):
+
+- un modèle de l'image livrée au 2026-12-28 garde le sien, écrit dans `src/rendu/lieu/pieces-livrees.json`. Cette liste est figée: on n'y ajoute rien, on n'en retire rien, même si le modèle change de fichier;
+- un modèle neuf tire le sien de son `id`. Le renommer change donc un peu son trait.
+
+Ajouter, retirer ou déplacer un décor ne change ainsi aucun de ses voisins. `tests/rendu/numeros-de-piece.test.ts` le garde, et refuse deux modèles neufs au même numéro (il faudrait en renommer un). Le trait n'a que 62 valeurs: deux modèles peuvent se partager la même à l'écran.
+
 ## Teintes en 16 bits (`quantifier_couleurs.py`)
 
 Blender écrit les teintes des sommets (`COLOR_0`) en flottants 32 bits. `exporter` (`recoltables-aubrune/construire.py`, repris par `mobilier-ville/`) les range aussitôt en entiers de 16 bits normalisés: 4 octets de moins par sommet (environ 840 Ko sur la famille des décors), écart inférieur à 0,002 pas de 1/255, image inchangée. Pas en 8 bits: les teintes sont linéaires, des sombres bougeraient jusqu'à 3 pas sRGB. Le jeu ramène tout en flottants à l'arrivée (`floatAttributes`, `src/rendu/lieu/decors.ts`). Sur des GLB déjà écrits: `python3 games/la-petite-ligne-2/assets-src/decors/quantifier_couleurs.py games/la-petite-ligne-2/assets/commun/decors` (relançable, un fichier déjà quantifié reste tel quel).
