@@ -245,7 +245,7 @@ def _lorry_au_ballast(s, ctx):
         for z in (-0.72, 0.72):
             s.tube([(x, 0.16, z - 0.035, 0.16), (x, 0.16, z + 0.035, 0.16)], 8, "metal", rouille, bouts=(True, True), coupe=ton(rouille, 1.2))
     for z in (-0.5, 0.5):
-        boite(s, -1.5, -0.1, 0.28, 0.38, z - 0.05, z + 0.05, "bois", ton(planches[1], 0.8))
+        boite(s, -1.5, -0.1, 0.2, 0.39, z - 0.05, z + 0.05, "bois", ton(planches[1], 0.8))
     for k in range(4):
         z = -0.8 + k * 0.4
         boite(s, -1.48, -0.12, 0.38, 0.43, z, z + 0.38, "bois", planches[k % len(planches)], tremble=0.004)
@@ -255,11 +255,12 @@ def _lorry_au_ballast(s, ctx):
         for i in range(cailloux):
             a = graine + i * 2.4
             d = r * math.sqrt((i + 0.6) / cailloux) * 0.98
-            haut = h * max(0.0, 1 - d / r) * 0.95
+            p = d / r
+            haut = h * (0.55 * (1 - p) / 0.45 if p > 0.55 else 0.55 + 0.45 * (0.55 - p) / 0.43)
             g = 0.085 + 0.03 * ((i * 7) % 3) / 2
-            s.octa(g, g * 0.8, g, at(x + math.cos(a) * d, y + haut + g * 0.3, z + math.sin(a) * d, a), "pierre", pierres[i % len(pierres)], dessus=pierres[2])
+            s.octa(g, g * 0.8, g, at(x + math.cos(a) * d, y + haut + g * 0.1, z + math.sin(a) * d, a), "pierre", pierres[i % len(pierres)], dessus=pierres[2])
 
-    tas(-0.82, 0.43, 0.0, 0.4, 0.17, 5, 1.3)
+    tas(-0.82, 0.42, 0.0, 0.4, 0.17, 5, 1.3)
     tas(0.55, 0.0, -0.02, 0.95, 0.62, 20, 0.4)
     return {}
 

@@ -987,29 +987,19 @@ def _une_fleur(entree: dict, ctx: Contexte, graine: float) -> Atelier:
             _corolle(s, x + penche(graine + i, 0.03), h, z + penche(graine + i + 2, 0.03), 0.05, 5, corolle[i % len(corolle)], ton(corolle[0], 0.8), graine + i, creux=0.012)
         return s
     if sorte == "jardin-fou":
-        # Ce qui repousse dans la planche du cantonnier: une butte de terre noire, des violettes et
-        # des capucines au ras, des poireaux montés. Rien de tel dans l'herbe d'à côté.
+        # Ce qui repousse dans la planche du cantonnier: du feuillage de jardin sur une butte de terre
+        # noire, ni fleur ni légume (ce qui se cueille change avec la saison, le modèle non).
         terre = ctx.tons("terre_mouillee")
         s.octa(0.36, 0.07, 0.3, at(0, 0, 0, graine), "terre", terre[0], dessus=ctx.un("terre_mouillee_dessus"))
-        futs, lames = ctx.tons("poireau_fut"), ctx.tons("poireau_feuille")
-        for i, (x, z) in enumerate(((-0.14, -0.1), (0.13, -0.12))):
-            s.tube([(x, 0.03, z, 0.032), (x, H * 0.45, z, 0.028)], 5, "fleur", futs[i])
-            for k in range(3):
-                a = (k - 1) * 0.9 + 0.2
-                s.feuille((x, H * 0.4, z), (math.sin(a), 0.9, math.sin(a) * 0.4), H * 0.72, 0.09, "tige", lames[k % len(lames)], envers=ton(lames[0], 0.8), cambre=0.55)
+        lames, rondes = ctx.tons("poireau_feuille"), ctx.tons("feuille_capucine")
         for i in range(n):
             a = graine + i / n * math.tau
-            x, z = math.cos(a) * 0.25, 0.06 + math.sin(a) * 0.19
-            feuilles = ctx.tons("feuille_capucine")
-            for k in range(1 + i % 2):
-                b = a + k * 2.6
-                s.feuille((x, 0.03, z), (math.cos(b), 0.55, math.sin(b)), 0.17, 0.12, "tige", feuilles[(i + k) % len(feuilles)], envers=ton(feuilles[0], 0.75), cambre=0.35)
-            tons = corolle if i % 2 == 0 else ctx.tons("capucine")
-            _corolle(s, x, 0.15, z, 0.075, 5, tons[i % len(tons)], ton(tons[0], 0.8), graine + i)
-        # Pommes de terre ressorties de la butte, côté caméra: ce qui se cueille à l'automne.
-        patates = ctx.tons("patate")
-        for i, (x, z) in enumerate(((-0.05, 0.31), (0.09, 0.28))):
-            s.octa(0.055, 0.04, 0.045, at(x, 0.035, z, i * 1.9), "fruit", patates[i % len(patates)])
+            d = 0.0 if i == 0 else 0.17
+            x, z = math.cos(a) * d, math.sin(a) * d
+            for k in range(3):
+                b = a + k * 2.1 + i
+                tons = lames if i % 2 == 0 else rondes
+                s.feuille((x, 0.045 if i == 0 else 0.022, z), (math.cos(b) * 0.7, 0.9, math.sin(b) * 0.7), H * (0.95 if i % 2 == 0 else 0.62), H * (0.24 if i % 2 == 0 else 0.42), "tige", tons[(i + k) % len(tons)], envers=ton(tons[0], 0.78), cambre=0.45)
         return s
     _touffe_d_herbe(s, ctx, 0, 0, graine, 0.2, 6)
     for i in range(n):
