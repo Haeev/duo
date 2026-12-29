@@ -82,7 +82,7 @@ describe('lancement du jeu livré', () => {
           when: { places: ['aubrunne'] },
           play: 'fete',
           pacing: 'long',
-        } as never),
+        }),
       /lieu inconnu « aubrunne »/,
     ],
     [
