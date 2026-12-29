@@ -45,8 +45,10 @@ export interface StepLine {
   /** Ce qui s'est passé, en une phrase; `written`: le texte d'étape finie (`doneText`). */
   readonly fact: string | null;
   readonly written: boolean;
-  /** Prénom de qui l'a franchie, si le fait ne le dit pas; `null` ou absent: à deux, ou inconnu. */
+  /** Prénom de qui l'a franchie, si le fait ne le dit pas; `null` ou absent: voir `together`, ou inconnu. */
   readonly by?: string | null;
+  /** Franchie à deux. */
+  readonly together?: boolean;
   /** Les conversations que la ligne dit de lire, une par suite; vide: aucune, ou déjà lues. */
   readonly stories: readonly ToldStory[];
   /** Ligne groupée: les étapes que son texte dit, parmi celles qu'on lui a données. */
@@ -109,7 +111,16 @@ export function stepLine(
       : [...heads, ...(told ? [''] : [])].map((head) => say(head, fact)).find(fits);
   const { text: said, extraMs } = line(text ?? say(together ? T.together : T.done, null));
   const stories = told ? [story] : [];
-  return { text: said, extraMs, quest: quest.title, fact, written: written !== null, by, stories };
+  return {
+    text: said,
+    extraMs,
+    quest: quest.title,
+    fact,
+    written: written !== null,
+    by,
+    together,
+    stories,
+  };
 }
 
 /** « à Honorine Valade », « au Contrôleur », « à la cheffe de gare ». */
@@ -145,7 +156,8 @@ const fits = (text: string): boolean => text.length <= UI_TUNING.stepLine.maxCha
 /**
  * Une ligne pour plusieurs étapes: leur nombre, puis au premier de ces textes qui tient sous le
  * plafond, les faits de toutes, ou le dernier fait écrit pour son étape; sans fait, leurs suites. Le
- * nom de la suite à lire cède d'abord, puis le prénom (le même pour toutes): jamais le fait.
+ * nom de la suite à lire cède d'abord, puis le prénom (le même pour toutes) ou « à deux »: jamais le
+ * fait. Un fait seul se dit « dont celle-ci », et une tête à deux-points n'en précède jamais un autre.
  *
  * S'il y a des conversations manquées, un fait ne se cite que si la touche du carnet mène à sa suite,
  * et c'est la conversation du fait cité qui s'ouvre la première.
@@ -186,30 +198,45 @@ export function stepsLine(lines: readonly StepLine[], notebookKey: string): Step
       .map((suite) => fill(T.title, { suite }))
       .join(', ') + (quests.length > named ? T.others : '');
   const by = lines.every((l) => l.by === first.by) ? (first.by ?? null) : null;
+  const together = lines.every((l) => l.together === true);
   const words = { n: lines.length, touche: notebookKey, nom: by ?? '' };
   /** `facts` au premier texte qui tient; `suites`: les conversations à lire, si on les nomme. */
-  const say = (facts: string, suites: string | null): string | undefined => {
-    const toRead = told ? ` ${fill(T.toRead, words)}` : '';
-    const toReadIn =
-      told && suites !== null ? ` ${fill(T.toReadIn, { ...words, suites })}` : toRead;
-    const head = by === null ? T.count : T.countBy;
+  const say = (
+    facts: string,
+    suites: string | null,
+    heads: Record<'by' | 'together' | 'count', string>,
+    short: readonly string[],
+  ): string | undefined => {
+    const toRead = told ? fill(T.toRead, words) : '';
+    const toReadIn = told && suites !== null ? fill(T.toReadIn, { ...words, suites }) : toRead;
+    const full = by !== null ? heads.by : together ? heads.together : heads.count;
+    const write = (head: string, tail: string): string =>
+      [fill(head, words), facts, tail].filter((part) => part !== '').join(' ');
     return [
-      fill(head, words) + ` ${facts}` + toReadIn,
-      fill(head, words) + ` ${facts}` + toRead,
-      fill(T.count, words) + ` ${facts}` + toRead,
-      fill(T.countShort, words) + ` ${facts}` + toRead,
+      write(full, toReadIn),
+      ...[full, heads.count, ...short]
+        .filter((head) => !(head.endsWith(':') && facts.includes(':')))
+        .map((head) => write(head, toRead)),
     ].find(fits);
   };
   const facts = lines.flatMap((l) => l.fact ?? []);
   if (citable.length === lines.length && new Set(facts).size === lines.length) {
-    const text = say(facts.join(' '), null);
+    const heads = { by: T.countBy, together: T.countTogether, count: T.count };
+    const text = say(facts.join(' '), null, heads, [T.countShort]);
     if (text !== undefined) return done(text, lines);
   }
-  const last = citable.findLast((l) => l.written && l.fact !== null);
+  // Une étape dont la conversation est à lire d'abord: c'est sa page que la touche ouvre.
+  const said = (l: StepLine): boolean => l.written && l.fact !== null;
+  const last = missed.findLast(said) ?? citable.findLast(said);
   if (last !== undefined) {
     // Une seule suite: le fait dit déjà laquelle. Sinon on la nomme, si elle tient.
     const suites = titles([last.quest, ...opened.filter((q) => q !== last.quest)], 1);
-    const text = say(last.fact ?? '', titlesOf(lines).length > 1 ? suites : null);
+    const text = say(
+      last.fact ?? '',
+      titlesOf(lines).length > 1 ? suites : null,
+      { by: T.oneBy, together: T.oneTogether, count: T.one },
+      [T.oneShort, T.oneColon, T.oneRank],
+    );
     if (text !== undefined) return done(text, [last], last);
   }
   const write = (named: number): string => {

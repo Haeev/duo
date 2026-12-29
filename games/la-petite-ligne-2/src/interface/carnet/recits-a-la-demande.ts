@@ -124,13 +124,16 @@ export function createStepLines(content: Content, options: StepLinesOptions): St
   let begun = false;
   /** Lignes parues et pas encore lues; `gone`: elle a cédé la place. */
   let shown: { readonly text: unknown; readonly gone: () => void }[] = [];
+  /** Lignes lues dont la touche du carnet sert encore, jusqu'à `until`; `back`: elle a servi. */
+  let served: { readonly until: number; readonly back: () => boolean }[] = [];
+  /** Étapes qui ont annoncé un récit: lu depuis, elles n'ont plus rien à dire. */
+  const missed = new Set<StepDone>();
 
   function next(lines: Lot): ReadyLine {
     let taken: readonly StepDone[] | null = null;
     /** Récits que la ligne a annoncés en paraissant, `null`: pas encore parue. */
     let told: StepLine['stories'] | null = null;
-    /** Étapes de cette ligne qui ont annoncé un récit, et celles que son texte a dites. */
-    const missed = new Set<StepDone>();
+    /** Étapes de cette ligne que son texte a dites. */
     let cited: readonly StepDone[] = [];
     /** La touche du carnet a mené à l'une des conversations de cette ligne. */
     const opened = (lines: Lot): boolean => (told ?? []).some((s) => !lines.stillAnnounced(s));
@@ -140,19 +143,20 @@ export function createStepLines(content: Content, options: StepLinesOptions): St
      */
     const left = (lines: Lot): StepDone[] => {
       const quests = (told ?? []).filter((s) => !lines.stillAnnounced(s)).map((s) => s.quest);
-      const served = (e: StepDone): boolean =>
-        (cited.includes(e) && quests.includes(e.quest)) ||
-        (missed.has(e) && storiesOf(e).length === 0);
-      return (taken ?? []).filter((e) => !served(e));
+      return (taken ?? []).filter(
+        (e) => !(cited.includes(e) && quests.includes(e.quest)) && !readSince(e),
+      );
     };
     const storiesOf = (event: StepDone): StepLine['stories'] =>
       last === null
         ? []
         : (lines.stepLine(last.world, content, last.me, event, notebookKey())?.stories ?? []);
+    const readSince = (e: StepDone): boolean => missed.has(e) && storiesOf(e).length === 0;
     const write = (): StepLine | null => {
       if (last === null) return null;
       const { world, me } = last;
       if (taken === null) {
+        ready = ready.filter((r) => !readSince(r.event));
         const { maxLines, staleMs } = UI_TUNING.stepLine;
         const old = now() - (ready[0]?.at ?? now()) > staleMs;
         const textOf = (event: StepDone): string | undefined =>
@@ -174,12 +178,16 @@ export function createStepLines(content: Content, options: StepLinesOptions): St
       cited = (line?.cited ?? [...events.keys()]).flatMap((l) => events.get(l) ?? []);
       return line;
     };
-    // Lue jusqu'au bout, le délai de la touche commence. Quittée pour le carnet qu'elle ouvrait, les
-    // étapes qu'elle n'a pas dites reprennent leur tour, qu'elle ait été assez vue ou non.
+    // Quittée pour le carnet qu'elle ouvrait, assez vue ou non, ou lue sans que sa touche ait encore
+    // servi: les étapes qu'elle n'a pas dites reprennent leur tour quand la touche sert.
+    const back = (): boolean => {
+      if (!opened(lines)) return false;
+      ready = [...left(lines).map((event) => ({ event, at: now() })), ...ready];
+      return true;
+    };
     const gone = (): void => {
-      const stories = told ?? [];
-      if (opened(lines)) ready = [...left(lines).map((event) => ({ event, at: now() })), ...ready];
-      lines.startStoryDelay(stories);
+      if (!back()) served.push({ until: noticeTime.ms + UI_TUNING.storyOpenMs, back });
+      lines.startStoryDelay(told ?? []);
     };
     const made: ReadyLine = {
       text() {
@@ -216,6 +224,7 @@ export function createStepLines(content: Content, options: StepLinesOptions): St
       begun = true;
       const over = shown.filter((s) => noticeTime.current !== s.text);
       shown = shown.filter((s) => noticeTime.current === s.text);
+      served = served.filter((s) => !s.back() && noticeTime.ms < s.until);
       for (const s of over) s.gone();
       for (const event of waiting.splice(0)) {
         if (world.progress.quests[event.quest]?.passed?.includes(event.step) !== true)

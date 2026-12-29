@@ -4,6 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import type { PlayerIndex } from '../src/donnees/schemas/communs';
 import { eventsOn } from '../src/simulation/monde/agenda';
+import { hasSomethingFor } from '../src/simulation/habitants/lecture';
 import { glanceTarget, journal } from '../src/simulation/quetes/lecture';
 import { startTalk } from '../src/simulation/dialogues/conversation';
 import { idleInput } from '../src/simulation/noyau/entrees';
@@ -469,15 +470,33 @@ describe('faire connaissance', () => {
       expect(startTalk(contextOf(sim), p, 'honorine', debut)).toBe(true);
     }
     const next = (player: PlayerIndex) => ({ player, intent: { type: 'talk_next' } as const });
-    for (let i = 0; i < 4; i++)
-      advance(sim, [idleInput(sim.world.tick), idleInput(sim.world.tick)], [next(0), next(1)]);
+    // La fin vient dans la même conversation, sans refermer ni reparler.
+    advance(sim, [idleInput(sim.world.tick), idleInput(sim.world.tick)], [next(0), next(1)]);
+    expect(sim.world.players.map((p) => p.talk?.node)).toEqual(['n2', 'fin-1']);
     const { memory } = sim.world.progress;
     expect([memory[half(0)]?.v, memory[half(1)]?.v]).toEqual([true, undefined]);
     for (const p of [0, 1] as const) act(sim, p, { type: 'talk_close' });
+    // Fermer sur la réplique qui conclut ne perd rien: le fait est déjà écrit (BM06).
     wait(sim, 0.4);
-    for (const p of [0, 1] as const)
-      if (!passed(sim, QUEST).includes('honorine')) talk(sim, p, 'honorine');
     expect(passed(sim, QUEST)).toContain('honorine');
+  });
+
+  it('sans l’aiguillage, la garde seule ne donne qu’une moitié (BJ01)', () => {
+    const debut = content.places.aubrune?.dialogues.find((d) => d.id === 'honorine-debut');
+    if (debut?.nodes.dit === undefined) throw new Error('honorine-debut');
+    // Tout droit au don, avec la garde du dialogue, puis sans aucune garde écrite.
+    for (const when of [debut.when, debut.when.filter((c) => c.type !== 'not')]) {
+      const sim = atHonorine();
+      for (const p of [0, 1] as const)
+        startTalk(contextOf(sim), p, 'honorine', {
+          ...debut,
+          when,
+          start: 'dit',
+          nodes: { dit: debut.nodes.dit },
+        });
+      const { memory } = sim.world.progress;
+      expect([memory[half(0)]?.v, memory[half(1)]?.v]).toEqual([true, undefined]);
+    }
   });
 
   for (const player of [0, 1] as const)
@@ -485,7 +504,10 @@ describe('faire connaissance', () => {
       const sim = atHonorine();
       remember(contextOf(sim), 'aubrune.voisins.honorine-debut', true, 'duo');
       for (const p of [0, 1] as const) remember(contextOf(sim), half(p), true, p);
-      expect(talk(sim, player, 'honorine')[0]).toBe('honorine-suite#n1');
+      const said = talk(sim, player, 'honorine');
+      expect(said[0]).toBe('honorine-suite#n1');
+      // Il a déjà eu le début d'elle: elle ne l'envoie pas le redemander (BN05).
+      expect(said).toContain('honorine-suite#n3');
       wait(sim, 0.4);
       expect(passed(sim, QUEST)).toContain('honorine');
     });
@@ -506,6 +528,54 @@ describe('faire connaissance', () => {
     const next = (player: PlayerIndex) => ({ player, intent: { type: 'talk_next' } as const });
     advance(sim, [idleInput(sim.world.tick), idleInput(sim.world.tick)], [next(0), next(1)]);
     expect(sim.world.players[1].talk?.node).toBe('n3');
+    for (const p of [0, 1] as const) act(sim, p, { type: 'talk_close' });
+    wait(sim, 0.4);
+    expect(passed(sim, QUEST)).toContain('bruit-jeanne-versions');
+  });
+
+  it('la version d’Honorine d’abord, celle d’Ambroise en second: même réplique (BH03)', () => {
+    const sim = atDenials();
+    sim.world.progress.quests[QUEST]?.passed?.push(
+      'bruit-ambroise-dementi',
+      'bruit-honorine-dementi',
+    );
+    remember(contextOf(sim), 'aubrune.bruit.honorine-entendu.j0', true, 0);
+    remember(contextOf(sim), 'aubrune.bruit.ambroise-entendu.j1', true, 1);
+    wait(sim, 0.4);
+    for (const p of [0, 1] as const) {
+      visit(sim, p, 'jeanne');
+      expect(startTalk(contextOf(sim), p, 'jeanne')).toBe(true);
+    }
+    expect(sim.world.players[1].talk?.dialogue).toBe('bruit-jeanne-version-ambroise');
+    const next = (player: PlayerIndex) => ({ player, intent: { type: 'talk_next' } as const });
+    advance(sim, [idleInput(sim.world.tick), idleInput(sim.world.tick)], [next(0), next(1)]);
+    expect(sim.world.players[1].talk?.node).toBe('n3');
+  });
+
+  it('un seul constat: le repère et la bulle suivent celui qui l’a en poche (BM03, BI04)', () => {
+    const sim = atDenials();
+    for (const p of [0, 1] as const) act(sim, p, { type: 'quest_track', quest: QUEST });
+    const state = sim.world.progress.quests[QUEST];
+    if (state === undefined) throw new Error(QUEST);
+    Object.assign(state, { chapter: 'le-bruit', step: 'bruit-ambroise-dementi' });
+    // Sans aucun dialogue en attente: seule l'étape du constat peut allumer la bulle.
+    const { aubrune } = sim.content.places;
+    if (aubrune === undefined) throw new Error('aubrune');
+    const quiet = {
+      world: sim.world,
+      content: { ...sim.content, places: { aubrune: { ...aubrune, dialogues: [] } } },
+    };
+    const waits = (villager: string) =>
+      ([0, 1] as const).map((p) => hasSomethingFor(quiet, villager, p));
+    expect(waits('ambroise')).toEqual([true, true]);
+    removeAccepted(sim.content, sim.world.players[0], CONSTAT, 1);
+    expect(glanceTarget(sim.world, sim.content, 0)).toBeNull();
+    expect(objectiveOf(sim, 'bruit-ambroise-dementi')).toMatch(/pas de constat sur toi/);
+    expect(glanceTarget(sim.world, sim.content, 1)?.target.id).toBe('ambroise');
+    expect(waits('ambroise')).toEqual([false, true]);
+    removeAccepted(sim.content, sim.world.players[1], CONSTAT, 1);
+    expect(waits('ambroise')).toEqual([false, false]);
+    expect(waits('firmin')).toEqual([true, true]);
   });
 
   it('plus de constat: le repère mène chez Firmin, pas chez le témoin (BI04)', () => {

@@ -138,3 +138,34 @@ Taille: S (moins de 2 jours), M (une semaine), L (plusieurs semaines). Rang: sen
 ## Questions pour le client (via le manager)
 
 - Le tram qui ne cède pas: il sonne et il faut s'écarter, comme le train d'Aubrune, au lieu de freiner pour les joueurs. Recommandation: accepter; l'horaire exact et sans réseau vaut plus que le freinage, et le dossier en fait déjà une règle de ville (« traverser derrière lui coûte quelques secondes »).
+
+## Amendement proposé du 2026-12-29: les voitures cèdent, le tram non
+
+Statut: proposé, à relire par la session maître avant tout code livré. Il ne change que la décision 6 (trafic), pour les fiacres et les charrettes d'Hautefonte.
+
+**Ce qui ne change pas.** Le tram et les rames suivent leur horaire, bloquent leurs cases et n'attendent personne. Rien n'est sauvegardé ni transmis.
+
+**Ce qui change.** Un fiacre ou une charrette s'arrête devant un joueur, un habitant ou un passant qui traverse, et devant le véhicule qui le précède. Il ne pousse, ne blesse et ne traverse personne.
+
+1. **Sa place est sa place prévue, moins un retard.** La place prévue est une fonction pure de l'heure. Le retard grandit tant que la voie est prise, puis se résorbe: 25 % d'allure en plus en route, un arrêt écourté (5 s au moins).
+2. **Les passants se prévoient, les joueurs non.** La marche d'un passant se calcule de l'heure: au bord d'un passage, le véhicule ne s'engage que s'il peut le franchir d'un trait. Devant un joueur, il s'arrête où il est.
+3. **Les deux machines décident aux mêmes pas**, un sur six (cinq fois par seconde), d'après la position des joueurs confirmée à ce pas-là. Le retard est intégré sur les pas de l'hôte, jamais sur les images: c'est la seule exception à la règle « jamais intégré », et elle s'arrête aux véhicules.
+4. **Un véhicule arrêté bloque ses cases**, comme la draisine (une ligne dans `noyau/obstacles.ts`); en marche, il ne bloque pas, puisqu'il s'arrête avant de toucher.
+5. **Il ne naît ni ne disparaît.** Hors service, il est à l'arrêt à sa place, visible; il en part et il y revient quand son tour y passe.
+6. **L'heure figée** (scène d'histoire) ne le fige pas en pleine rue: il va jusqu'à son prochain arrêt et y attend. Il ne retient jamais l'horloge.
+
+**Limites connues**, mesurées sur le plan d'Hautefonte et sa vraie foule, un joueur traînant sans arrêt sur la chaussée:
+
+| Cas | Écart entre les deux écrans |
+|---|---|
+| L'invité reçoit tout | aucun |
+| Il manque une décision sur mille | plus d'une seconde 0,2 % du temps, 1,5 s au plus |
+| Il manque une décision sur cent | plus d'une seconde 5 % du temps, 27 s au plus |
+| Il arrive, un joueur planté devant un véhicule | aucun: il voit ce véhicule arrêté |
+| Il arrive pendant que l'autre va et vient sur la chaussée | jusqu'à 30 s, effacé en 3 minutes au plus |
+
+Et si un joueur retient un véhicule au milieu d'un passage, les passants, qui n'attendent jamais, marchent au travers: 1 min 45 s en douze journées ainsi jouées. Sans joueur sur la chaussée, personne n'est touché.
+
+**À trancher: envoyer ou non le retard.** Un écart ne se voit guère; mais au point 4, un véhicule arrêté chez l'hôte et pas chez l'invité arrêterait l'invité contre rien. Recommandation: ne rien sauvegarder, mais envoyer le retard des seuls véhicules en retard (rien le reste du temps). L'écart disparaît dans tous ces cas. Cela contredit « rien de transmis »: à la session maître de choisir. À défaut, renoncer au point 4.
+
+**Conséquence.** Un véhicule n'a pas d'horaire fiable: aucun jeu ne peut s'appuyer sur « le fiacre de 8 h 10 ». Le tram garde ce rôle.
