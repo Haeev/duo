@@ -34,11 +34,12 @@ async function announced(page: Page, address: string): Promise<readonly boolean[
     const { postMessage } = MessagePort.prototype;
     MessagePort.prototype.postMessage = function (
       this: MessagePort,
-      ...sent: Parameters<MessagePort['postMessage']>
+      // Les deux signatures de `postMessage`: `Parameters` n'en garderait que la dernière.
+      ...sent: [message: unknown, options?: StructuredSerializeOptions | Transferable[]]
     ): void {
       const message = sent[0] as { type?: string } | null;
       if (message?.type === 'init') store.push('storage' in message);
-      postMessage.apply(this, sent);
+      postMessage.apply(this, sent as Parameters<MessagePort['postMessage']>);
     };
   });
   await page.goto(address);
