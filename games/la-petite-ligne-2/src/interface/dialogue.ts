@@ -12,7 +12,7 @@ import { choiceKeyOutcome } from './garde-choix';
 import { paginate, Typewriter } from './modeles';
 import { moodOfEmote, portraitMarkup } from './portrait';
 import { UI_TUNING } from './reglages';
-import { blockedText, TEXTS } from './textes';
+import { blockedText, fill, TEXTS } from './textes';
 import { createSpokenZone } from './zone-dite';
 import { createKeyReader, type KeysOf } from './touches';
 
@@ -36,6 +36,9 @@ export interface DialogueWindow {
   unlock(): void;
   dispose(): void;
 }
+
+/** Une phrase dite se ferme par un point. */
+const closed = (text: string): string => (/[.!?…»]$/u.test(text) ? text : `${text}.`);
 
 /** Ce qui, dans les options, change l'affichage sans changer de nœud. */
 function optionsKey(view: TalkView): string {
@@ -65,6 +68,7 @@ export function createDialogue(
   // Écrite lettre à lettre: pour un lecteur d'écran, la zone la dit d'un coup.
   const text = el('p', { class: 'dlg__text' });
   const said = createSpokenZone('replique-dite');
+  const choiceSaid = createSpokenZone('choix-dit');
   const nextKey = el('span', { class: 'key' });
   const next = el('div', { class: 'dlg__next' }, [nextKey, el('i')]);
   const band = el('section', { class: 'dlg' }, [bust, provisional, name, text, next]);
@@ -75,7 +79,7 @@ export function createDialogue(
   });
   const layer = el('div', { class: 'dialogue' }, [choices, band]);
   layer.hidden = true;
-  root.append(layer, said.node);
+  root.append(layer, said.node, choiceSaid.node);
 
   let current: TalkView | null = null;
   let villager = '';
@@ -85,6 +89,12 @@ export function createDialogue(
   let openedAt = 0;
   /** Une intention est partie: on attend le nœud suivant sans renvoyer. */
   let pending = false;
+  /** Qui a parlé en dernier, dans cette conversation. */
+  let speaker = '';
+  /** Les choix de ce nœud sont annoncés; ce qui s'est dit; la raison d'un refus, à redire. */
+  let introduced = false;
+  let choiceTold = '';
+  let reasonToSay = '';
   /** Garde des choix (`garde-choix.ts`): instant d'apparition, armés, décision à deux, rappel. */
   let shownAt = 0;
   let armed = false;
@@ -96,7 +106,14 @@ export function createDialogue(
 
   function startPage(): void {
     writer.start(pages[page] ?? '', reduced());
-    said.say(pages[page] ?? '');
+    // Qui parle, quand cela change, puis sa réplique.
+    const who = current?.speaker ?? '';
+    const lead =
+      who === speaker
+        ? ''
+        : `${who === villager ? name.textContent : TEXTS.dialogue.speakerPlayer}\u00a0: `;
+    speaker = who;
+    said.say(`${lead}${pages[page] ?? ''}`);
     setText(text, writer.visible);
   }
 
@@ -105,19 +122,25 @@ export function createDialogue(
   let triedId = '';
   let clock = 0;
 
+  /** Pourquoi cette option échouerait, `null`: elle est possible. */
+  function reasonOf(option: TalkView['options'][number]): string | null {
+    if (option.blocked !== null) return blockedText(option.blocked, otherName());
+    return option.fails === null ? null : TEXTS.dialogue.fails;
+  }
+
   function drawChoices(): void {
     choices.replaceChildren();
     const options = current?.options ?? [];
     options.forEach((option, i) => {
       const blocked = option.blocked;
-      const why = blocked === null ? null : blockedText(blocked, otherName());
+      const why = reasonOf(option);
       const classes = [
         'choice',
         i === focus ? 'focus' : '',
         // Une option impossible prend l'habillage des options qui échoueront (tirets, texte atténué).
         option.fails !== null || blocked !== null ? 'choice--fails' : '',
         blocked !== null ? 'choice--blocked' : '',
-        blocked !== null && option.id === triedId && clock < triedUntil ? 'choice--tried' : '',
+        why !== null && option.id === triedId && clock < triedUntil ? 'choice--tried' : '',
       ];
       const button = el(
         'button',
@@ -128,7 +151,6 @@ export function createDialogue(
           'aria-disabled': blocked === null ? null : 'true',
           'aria-label':
             why === null ? null : `${option.text}. ${TEXTS.dialogue.blockedLabel}\u00a0: ${why}`,
-          title: option.fails !== null ? TEXTS.dialogue.fails : null,
           tabindex: '-1',
         },
         [
@@ -164,6 +186,39 @@ export function createDialogue(
     if (options.length > 0) choices.append(hintNode());
     show(choices, visible);
     markChoices();
+    sayChoice(visible);
+  }
+
+  /** Les choix à leur arrivée, puis celui que l'on vise, avec sa raison s'il est impossible. */
+  function sayChoice(visible: boolean): void {
+    const option = current?.options[focus];
+    if (!visible || option === undefined) {
+      introduced = false;
+      choiceTold = '';
+      choiceSaid.say('');
+      return;
+    }
+    const why = reasonOf(option);
+    const n = current?.options.length ?? 0;
+    const texts = TEXTS.dialogue;
+    const one = [
+      fill(texts.choiceSaid, { i: focus + 1, n, choix: option.text }),
+      ...(why === null ? [] : [`${texts.blockedLabel}\u00a0: ${why}`]),
+    ]
+      .map(closed)
+      .join(' ');
+    if (one === choiceTold) return;
+    choiceTold = one;
+    if (introduced) {
+      choiceSaid.say(one);
+      return;
+    }
+    introduced = true;
+    const title = decision ? texts.choicesDecision : texts.choices;
+    const key = decision
+      ? ''
+      : ` ${fill(texts.choiceKey, { touche: pad.label('act'), verbe: texts.choose })}`;
+    choiceSaid.say(`${fill(texts.choicesSaid, { titre: title, n })} ${one}${key}`);
   }
 
   /** La touche qui valide, sous les choix: Entrée pour une décision à deux, sinon Espace. */
@@ -209,6 +264,8 @@ export function createDialogue(
           current = null;
           layer.hidden = true;
           said.say('');
+          choiceSaid.say('');
+          speaker = '';
         }
         return;
       }
@@ -237,6 +294,9 @@ export function createDialogue(
       // Nœud nouveau: ses choix repartent cachés, donc avec une garde neuve.
       decision = isDecision;
       remindUntil = 0;
+      introduced = false;
+      choiceTold = '';
+      choiceSaid.say('');
       show(choices, false);
       // Expression du portrait: l'émotion de la réplique, quand c'est l'habitant qui parle.
       bust.setAttribute(
@@ -255,6 +315,10 @@ export function createDialogue(
     frame(dtMs) {
       clock += dtMs;
       if (current === null) return;
+      if (reasonToSay !== '') {
+        choiceSaid.say(reasonToSay);
+        reasonToSay = '';
+      }
       if (triedId !== '' && clock >= triedUntil) {
         triedId = '';
         drawChoices();
@@ -311,13 +375,18 @@ export function createDialogue(
     choose(index) {
       const option = current?.options[index];
       if (option === undefined || pending || !writer.done) return;
-      if (option.blocked !== null) {
-        // L'échange échouerait: on n'envoie rien, la raison déjà écrite ressort un instant.
+      const why = reasonOf(option);
+      if (why !== null) {
+        // L'échange échouerait: la raison déjà écrite ressort un instant.
         triedId = option.id;
         triedUntil = clock + 1400;
         drawChoices();
-        return;
+        // Vidée d'abord: la même raison, deux fois, s'entend deux fois.
+        choiceSaid.say('');
+        reasonToSay = closed(`${TEXTS.dialogue.blockedLabel}\u00a0: ${why}`);
       }
+      // Impossible: on n'envoie rien. Trop sale: l'hôte tranche, la toilette a pu se finir.
+      if (option.blocked !== null) return;
       pending = true;
       send({ type: 'talk_choose', option: option.id });
     },
@@ -327,6 +396,7 @@ export function createDialogue(
     dispose() {
       layer.remove();
       said.node.remove();
+      choiceSaid.node.remove();
     },
   };
   return api;
