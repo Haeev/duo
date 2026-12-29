@@ -109,15 +109,17 @@ function clientAt(
   return table < 0 ? null : (seated?.id ?? null);
 }
 
-/** Ce que l'appui de ce joueur peut changer: son travail, ses mains, l'échange, un ticket relancé. */
-function signature(state: ReadonlyService, player: PlayerIndex): string {
+/**
+ * Ce que ce geste-là peut changer: son travail, ses mains, l'échange. Les tickets ne comptent que pour
+ * les deux gestes qui ne touchent qu'eux: un ticket qui bouge ailleurs n'est pas une réponse.
+ */
+function signature(state: ReadonlyService, player: PlayerIndex, offer: string): string {
   return JSON.stringify([
     state.work[player],
     state.carry[player],
-    state.swap,
-    state.posts,
-    state.tickets.filter((t) => t.rushed).length,
-    state.tickets.length,
+    offer === 'swap' ? [state.swap, state.posts] : null,
+    offer === 'rush' ? state.tickets.filter((t) => t.rushed).length : null,
+    offer === 'toss' ? state.tickets.map((t) => t.id) : null,
   ]);
 }
 
@@ -244,7 +246,7 @@ export async function playServiceByKeys(
     };
     // Un appui entre deux images longues se perd: tenu, puis on attend que l'hôte réponde.
     const act = async (code: string, name: string, state: ReadonlyService): Promise<boolean> => {
-      const before = signature(state, player);
+      const before = signature(state, player, name);
       const [from, shownFrom] = await Promise.all([look(), side.aim(player)]);
       const pressedAt = Date.now();
       await side.press(code, PILOT.press);
@@ -260,7 +262,7 @@ export async function playServiceByKeys(
         const [now, own] = await Promise.all([look(), side.aim(player)]);
         played ||= own === null;
         const after = now === null ? null : serviceOf(now);
-        answered = after === null || signature(after.state, player) !== before;
+        answered = after === null || signature(after.state, player, name) !== before;
         const offer = offerOf(now, player);
         // L'appui de l'invité est jugé quand l'hôte le refuse, pas à une heure devinée.
         const refusal = refusalSince(pressedAt);
@@ -268,6 +270,8 @@ export async function playServiceByKeys(
         if (judged && offer?.id === offered?.id && offer?.key !== offered?.key)
           instead ??= offer?.key ?? null;
       }
+      // Refusé, donc perdu, quoi qu'il ait changé d'autre au même moment.
+      if (refusalSince(pressedAt) !== null) answered = false;
       if (answered) {
         done[player].push(name);
         const world = (await look())?.world;
