@@ -228,7 +228,10 @@ export function createInterface(options: InterfaceOptions): GameInterface {
   let now = 0;
   const hud = createHud(layer, view.content, keyLabel, options.projectToScreen);
   // Étapes franchies par l'autre joueur: une ligne chacune.
-  const stepLines = createStepLines(view.content);
+  const stepLines = createStepLines(view.content, {
+    now: () => now,
+    notebookKey: () => pad.label('notebook'),
+  });
   const decisionBanner = createDecisionBanner(layer, view.content);
   // Indicateur de rythme de la draisine, pour qui est à bord.
   const vehicleGauge = createVehicleGauge(
@@ -581,8 +584,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       }
       case 'item_given':
         if (event.to === me)
-          hud.notice(
-            now,
+          hud.queueNotice(
             'sac',
             fill(TEXTS.notices.given, {
               nom: nameOf(event.from),
@@ -598,12 +600,11 @@ export function createInterface(options: InterfaceOptions): GameInterface {
         break;
       case 'decision_changed':
         // Celui qui vient de choisir seul lit la suite dans son dialogue: l'annonce est pour l'autre.
-        if (event.state !== 'waiting' || event.player === other)
-          hud.notice(
-            now,
-            'info',
-            fill(TEXTS.notices.decision[event.state], { nom: nameOf(other) }),
-          );
+        if (event.state !== 'waiting' || event.player === other) {
+          const text = fill(TEXTS.notices.decision[event.state], { nom: nameOf(other) });
+          if (event.state === 'waiting') hud.notice(now, 'info', text);
+          else hud.queueNotice('info', text);
+        }
         break;
       case 'reward_given': {
         // Une pièce de tenue n'entre que dans la garde-robe de qui la reçoit (`by`): à lui seul l'annonce.
@@ -644,14 +645,13 @@ export function createInterface(options: InterfaceOptions): GameInterface {
           );
         break;
       case 'room_progress':
-        if (!shownInSite || event.done)
-          hud.notice(
-            now,
-            'info',
-            fill(event.done ? SITE_TEXTS.notices.finished : SITE_TEXTS.notices.stage, {
-              piece: roomName(event.room, event.housing),
-            }),
-          );
+        if (!shownInSite || event.done) {
+          const text = fill(event.done ? SITE_TEXTS.notices.finished : SITE_TEXTS.notices.stage, {
+            piece: roomName(event.room, event.housing),
+          });
+          if (event.done) hud.queueNotice('info', text);
+          else hud.notice(now, 'info', text);
+        }
         break;
       case 'trophy_granted':
         hud.queueNotice(

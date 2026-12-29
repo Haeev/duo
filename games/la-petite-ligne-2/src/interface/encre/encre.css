@@ -528,7 +528,7 @@
 }
 [data-lpl-style='encre'] .lpl-ui .annonce {
   /* Sous l'avis court et le débord de son ombre. */
-  top: 5.25rem;
+  top: max(5.25rem, var(--avis-bas, 0px) + 1.25rem);
   rotate: -0.7deg;
   animation: encre-pose var(--d-base) steps(3, end) both;
 }

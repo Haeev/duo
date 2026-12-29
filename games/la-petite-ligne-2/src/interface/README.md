@@ -33,7 +33,7 @@ Carnet en petite fenêtre: chaque page a une zone `.page__zone` qui défile (mol
 
 Limite connue de « Déjà raconté » (`carnet/recits.ts`): les scènes `la-veillee-du-quai` et `le-banc-du-samedi` ne tiennent à aucune quête, elles ne se relisent donc pas au carnet.
 
-Avis (`hud.ts`): `notice` pour ce qui se redira (poches pleines, coffre, train), tout de suite et sans attendre; `queueNotice` pour une annonce unique (étape franchie, recette, trophée), lue à son tour, dont le temps ne court que si elle se voit (`avis-visible.ts` le demande à la page: aucun écran à déclarer). Au-delà de `stepLine.maxLines` étapes, une ligne les résume.
+Avis (`hud.ts`): `notice` pour ce qui se redira (poches pleines, coffre, train), tout de suite et sans attendre; `queueNotice` pour une annonce unique (étape franchie, recette, trophée, don, pièce finie, décision prise), lue à son tour, dont le temps ne court que si elle se voit (`avis-visible.ts` le demande à la page: aucun écran à déclarer), jeu au premier plan, hors d'une conversation, d'une réplique ou du noir d'une scène. Au-delà de `stepLine.maxLines` étapes, une ligne les résume.
 
 Autre limite acceptée: une partie enregistrée avant le souvenir `decisions.<id>.avant`, déjà en troisième année ou plus, n'a pas l'avant-dernier vote de ses fêtes. La relecture y passe le rappel de l'an dernier jusqu'à la prochaine réouverture de la fête; aucune migration, le vote n'a été retenu nulle part.
 

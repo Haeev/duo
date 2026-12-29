@@ -52,6 +52,7 @@ export class FakeElement extends FakeNode {
   clientWidth = 0;
   offsetWidth = 0;
   offsetHeight = 0;
+  offsetTop = 0;
   value = '';
   disabled = false;
 
@@ -349,6 +350,9 @@ const fakeDocument = Object.assign(new EventTarget(), {
   /** Ce qui est devant, à tout point de la page: les essais l'écrivent (aucune mise en page). */
   front: null as FakeElement | null,
   elementFromPoint: () => fakeDocument.front,
+  /** La fenêtre du jeu a la main. */
+  focused: true,
+  hasFocus: () => fakeDocument.focused,
   createElement: (tag: string) => make(tag, false),
   createElementNS: (_ns: string, tag: string) => make(tag, true),
   createComment: () => new FakeNode(),
@@ -362,6 +366,8 @@ export interface FakePage {
   readonly window: EventTarget;
   /** Met cet élément devant tous les autres, `null`: plus rien. */
   cover(node: FakeElement | null): void;
+  /** Le joueur est dans le jeu, ou dans une autre fenêtre. */
+  focus(on: boolean): void;
   /** Une touche enfoncée ou relâchée, reçue par `window` comme dans la page du jeu. */
   key(type: 'keydown' | 'keyup', code: string, repeat?: boolean): void;
 }
@@ -379,6 +385,7 @@ export function installDom(): FakePage {
   fakeDocument.documentElement = make('html', false);
   fakeDocument.activeElement = null;
   fakeDocument.front = null;
+  fakeDocument.focused = true;
   const globals: Record<string, unknown> = {
     window,
     document: fakeDocument,
@@ -400,6 +407,9 @@ export function installDom(): FakePage {
   return {
     body: fakeDocument.body,
     window,
+    focus(on) {
+      fakeDocument.focused = on;
+    },
     cover(node) {
       fakeDocument.front = node;
     },
