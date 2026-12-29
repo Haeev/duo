@@ -564,6 +564,16 @@ hauteur = 0.3
 graine = 271
 pose = { cap = true, echelle = [1.35, 1.55] }
 
+[[modeles]]
+id = "garden-gone-wild"
+famille = "fleur"
+sorte = "jardin-fou"
+corolle = "violette"
+tiges = 5
+hauteur = 0.5
+graine = 277
+pourquoi = "la planche du cantonnier: violettes, capucines et poireaux montés sur leur butte noire; elle ne ressemble pas à l'herbe folle qui l'entoure, on voit qu'elle se cueille"
+
 # ---------------------------------------------------------------- bois à ramasser
 [[modeles]]
 id = "dead-branches"
@@ -1865,6 +1875,14 @@ sorte = "essieu-perdu"
 graine = 2557
 budget = 260
 pourquoi = "essieu de wagon dételé dans l'herbe (1,6 m): deux roues à boudin à l'écartement de la voie, rouillées, une cale de bois"
+
+[[modeles]]
+id = "ballast-trolley"
+famille = "mobilier"
+sorte = "lorry-au-ballast"
+graine = 2559
+budget = 500
+pourquoi = "lorry de poseurs laissée contre son tas de ballast (3 x 2 m): le chantier de la tranchée s'est arrêté là"
 
 [[modeles]]
 id = "stone-wall-3"

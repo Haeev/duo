@@ -234,7 +234,38 @@ def _essieu_perdu(s, ctx):
     return {}
 
 
+def _lorry_au_ballast(s, ctx):
+    """Une lorry de poseurs abandonnée contre son tas de ballast: plateau de planches et quatre petites
+    roues, un bout de chargement resté dessus; le tas de pierres cassées lui monte au flanc."""
+    rouille = ctx.un("rouille_wagon")
+    pierres, planches = ctx.tons("ballast"), ctx.tons("bois_grise")
+    # La lorry (1,3 x 1,1 m), à gauche; le plateau à 42 cm, à hauteur de bras pour charger.
+    for x in (-1.18, -0.42):
+        s.tube([(x, 0.16, -0.5, 0.035), (x, 0.16, 0.5, 0.035)], 5, "metal", ton(rouille, 0.8))
+        for z in (-0.5, 0.5):
+            s.tube([(x, 0.16, z - 0.035, 0.16), (x, 0.16, z + 0.035, 0.16)], 8, "metal", rouille, bouts=(True, True), coupe=ton(rouille, 1.2))
+    for z in (-0.36, 0.36):
+        boite(s, -1.5, -0.1, 0.28, 0.38, z - 0.05, z + 0.05, "bois", ton(planches[1], 0.8))
+    for k in range(4):
+        z = -0.55 + k * 0.28
+        boite(s, -1.48, -0.12, 0.38, 0.43, z, z + 0.26, "bois", planches[k % len(planches)], tremble=0.004)
+    # Ballast: un cône bas de pierres cassées, sa croûte de cailloux, et quelques-uns restés à bord.
+    def tas(x, y, z, r, h, cailloux, graine):
+        s.tube([(x, y, z, r), (x, y + h * 0.55, z, r * 0.55), (x, y + h, z, r * 0.12)], 9, "pierre", ton(pierres[1], 0.92), bouts=(False, True), tremble=0.03, coupe=pierres[2])
+        for i in range(cailloux):
+            a = graine + i * 2.4
+            d = r * math.sqrt((i + 0.6) / cailloux) * 0.98
+            haut = h * max(0.0, 1 - d / r) * 0.95
+            g = 0.085 + 0.03 * ((i * 7) % 3) / 2
+            s.octa(g, g * 0.8, g, at(x + math.cos(a) * d, y + haut + g * 0.3, z + math.sin(a) * d, a), "pierre", pierres[i % len(pierres)], dessus=pierres[2])
+
+    tas(-0.82, 0.43, 0.0, 0.4, 0.17, 5, 1.3)
+    tas(0.55, 0.0, -0.02, 0.95, 0.62, 20, 0.4)
+    return {}
+
+
 LIGNE_OUBLIEE = {
+    "lorry-au-ballast": _lorry_au_ballast,
     "essieu-perdu": _essieu_perdu,
     "wagon-oublie": _wagon_oublie,
     "dalle-des-lacombe": _dalle_des_lacombe,

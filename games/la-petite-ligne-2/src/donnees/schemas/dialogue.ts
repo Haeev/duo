@@ -44,7 +44,7 @@ export const DialogueNodeSchema = v.variant('kind', [
           next: Next,
           /**
            * Nœud lu à la place quand l'autre joueur vient de faire cet échange: rien n'est pris ni
-           * donné. Absent: l'habitant n'a plus rien à dire, la conversation se ferme.
+           * donné. Absent: la réplique commune (`dialogue.alreadyDone` de `reglages.json`).
            */
           otherwise: v.exactOptional(IdSchema),
         }),

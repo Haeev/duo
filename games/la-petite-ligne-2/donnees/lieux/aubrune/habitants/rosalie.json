@@ -330,7 +330,7 @@
         "says": "Georgette siffle, je grimpe. À samedi !"
       },
       {
-        "says": "Frein desserré: je ne retiens plus Georgette. À samedi !"
+        "says": "Georgette s'impatiente, je monte. À samedi !"
       }
     ],
     "leavesOnFoot": {
@@ -339,7 +339,7 @@
       },
       "says": [
         {
-          "says": "Je dors à la pension. Bonne nuit !",
+          "says": "Je rentre dormir à la pension. Bonne nuit !",
           "when": [
             {
               "type": "time_is",
@@ -349,7 +349,7 @@
           ]
         },
         {
-          "says": "Partie sans moi ! Le chauffeur s'en tire. Je dors à la pension.",
+          "says": "Le chauffeur ramène Georgette. Moi, je dors à la pension.",
           "when": [
             {
               "type": "time_is",

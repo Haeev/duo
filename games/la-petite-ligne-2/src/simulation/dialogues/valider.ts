@@ -29,6 +29,7 @@ export function validateDialogueTexts(content: Content): string[] {
     DIALOGUES.shopClosed.node,
     DIALOGUES.orderOffer.node,
     DIALOGUES.giftRefused.node,
+    DIALOGUES.alreadyDone.node,
   ];
   for (const place of Object.values(content.places)) {
     for (const dialogue of place.dialogues)

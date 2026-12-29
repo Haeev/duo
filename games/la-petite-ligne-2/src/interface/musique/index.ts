@@ -212,7 +212,9 @@ export function createStage(options: StageOptions): StageScreen {
   let beat = { phase: 0, el: null as HTMLElement | null, word: null as HTMLElement | null };
 
   function tuneHtml(view: Extract<DeskView, { kind: 'tune' }>): string {
-    const word = view.result === 'tuned' ? T.tuneTuned : view.result === 'again' ? T.tuneAgain : '';
+    const heard =
+      view.result === 'tuned' ? T.tuneTuned : view.result === 'again' ? T.tuneAgain : '';
+    const word = view.dropped ? T.tuneDropped : heard;
     const pair = view.pair
       ? `<p class="lpl-mus-duo on">${escapeHtml(fillText(T.tunePair, { nom: nameOf(mate()) }))}</p>`
       : '';

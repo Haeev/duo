@@ -24,6 +24,7 @@ import {
   entiersDuPaquet,
   etatDuPaquet,
   lireEntiers,
+  toucheLesEntiers,
 } from '../outils/lieu/entiers';
 import {
   chargerContexte,
@@ -300,6 +301,32 @@ describe('lieu à lots: le jeu ne reçoit que ce qu’il lit', () => {
     writeFileSync(CHAINE, 'export const version = 2;\n');
     await fabriquerLieu('essai', { paquet });
     expect(entiersDuPaquet(paquet).manques.essai).toMatch(/périmée/);
+  });
+
+  it('FB02: le code qui allège la carte livrée compte dans l’empreinte', async () => {
+    const NOTES = 'outils/notes-de-production.ts';
+    mkdirSync(path.dirname(path.join(paquet, NOTES)), { recursive: true });
+    writeFileSync(path.join(paquet, NOTES), 'export const version = 1;\n');
+    lot();
+    await poser();
+    expect(entiersDuPaquet(paquet).manques).toEqual({});
+    writeFileSync(path.join(paquet, NOTES), 'export const version = 2;\n');
+    expect(entiersDuPaquet(paquet).manques.essai).toMatch(/périmée/);
+    expect(toucheLesEntiers(path.normalize(NOTES))).toBe(true);
+  });
+
+  it('FB04: un lieu demandé dont la copie est périmée n’est pas contrôlé: sortie 1', async () => {
+    lot();
+    await poser();
+    writeFileSync(path.join(paquet, LIVRE, 'lieu.json'), '{"pourquoi":"essai"}');
+    reecrire();
+    const dits = vi.spyOn(process.stdout, 'write').mockReturnValue(true);
+    try {
+      expect(pourquoi(['essai'], paquet)).toBe(1);
+      expect(pourquoi([], paquet), 'sans lieu demandé, il informe').toBe(0);
+    } finally {
+      dits.mockRestore();
+    }
   });
 
   it('EY02: une copie périmée mais intacte se rend à part, pour corriger; tronquée ou absente, non', async () => {
