@@ -1099,6 +1099,34 @@ describe('écrans à la demande: lot perdu', () => {
     expect(intents(m, 'skittles_throw')).toHaveLength(1);
   });
 
+  it('FF07: l’annonce du guetteur n’écrase pas « Lancer annulé », elle se lit après', () => {
+    const { m, down } = alone();
+    m.emit(started([0, 1]));
+    m.frames(3);
+    down.add('act');
+    m.keys.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space' }));
+    m.frames(12);
+    down.clear();
+    m.keys.dispatchEvent(new Event('blur'));
+    m.emit(announcedPin(1, '3'));
+    m.frames(2);
+    expect(consigne(m)).toBe('Lancer annulé: dose de nouveau');
+    m.frames(30 * 8);
+    expect(consigne(m)).toBe('Annoncée: quille devant à droite');
+  });
+
+  it('pause pendant le dosage: « Lancer annulé » se dit aussi', () => {
+    const { m, down } = alone();
+    m.emit(started([0, 1]));
+    m.frames(3);
+    down.add('act');
+    m.frames(12);
+    m.emit(PAUSED);
+    down.clear();
+    m.frames(2);
+    expect(consigne(m)).toBe('Lancer annulé: dose de nouveau');
+  });
+
   it('FC01: un clic dans la note du carnet de séance ne lance rien non plus', () => {
     const { m, table, down } = alone();
     m.emit(started([0, 1]));

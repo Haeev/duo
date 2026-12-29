@@ -1,4 +1,4 @@
-import { copyFile, mkdir, open, readFile, rename } from 'node:fs/promises';
+import { copyFile, lstat, mkdir, open, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import * as v from 'valibot';
 
@@ -47,6 +47,8 @@ export interface LinkStore {
   save(memory: LinkMemory): Promise<void>;
   /** La mémoire existait et n'a pas pu se relire: un partenaire est peut-être oublié. */
   damaged?(): boolean;
+  /** Illisible deux lancements de suite, le fichier a été gardé à part et refait: dit une seule fois. */
+  remade?(): boolean;
   /** Contenu d'un fichier tenu au lancement, relu depuis; rendu une seule fois. */
   recover?(): Promise<LinkMemory>;
 }
@@ -77,6 +79,13 @@ const HELD_MS = 5000;
 /** La copie de secours n'attend guère: le fichier lui-même passe d'abord. */
 const BACKUP_HELD_MS = 500;
 const HELD_STEP_MS = 50;
+
+async function exists(file: string): Promise<boolean> {
+  return lstat(file).then(
+    () => true,
+    () => false,
+  );
+}
 
 async function unheld<T>(operation: () => Promise<T>, patienceMs = HELD_MS): Promise<T> {
   for (let turn = 1; ; turn += 1) {
@@ -181,10 +190,14 @@ const keysOf = (pairings: readonly PairingRecord[]): readonly string[] =>
 export function createFileStore(filePath: string, options: FileStoreOptions = {}): LinkStore {
   const { heldMs = HELD_MS, read = readText } = options;
   const backup = `${filePath}.bak`;
+  /** Présent: le lancement d'avant n'a jamais pu lire le fichier, de toute la soirée. */
+  const unreadMark = `${filePath}.illisible`;
   let chain: Promise<unknown> = Promise.resolve();
   let damaged = false;
   /** `spoilt`: ne vaut rien, à garder à part. `held`: pas encore lu, donc jamais écrasé. */
   let place: 'sound' | 'spoilt' | 'held' = 'sound';
+  /** Illisible pour la deuxième fois de suite. */
+  let givenUp = false;
   let onDisk: Found | null = null;
   let copy: 'unread' | 'held' | 'sound' | 'none' = 'unread';
   let copyKeys: readonly string[] = [];
@@ -195,6 +208,7 @@ export function createFileStore(filePath: string, options: FileStoreOptions = {}
   /** Relu après coup: ce qui était tenu au lancement. */
   let recovered: LinkMemory = EMPTY_MEMORY;
   let told = true;
+  let remade = false;
   let next: LinkMemory = EMPTY_MEMORY;
   let waiting: Promise<void> | null = null;
 
@@ -213,6 +227,8 @@ export function createFileStore(filePath: string, options: FileStoreOptions = {}
     const main = await readMemory(filePath, read, patienceMs);
     if (main === 'held') return;
     place = main === 'damaged' ? 'spoilt' : 'sound';
+    givenUp = false;
+    await rm(unreadMark, { force: true }).catch(() => undefined);
     if (typeof main !== 'object') return;
     onDisk = main;
     copyNeeded = false;
@@ -248,8 +264,23 @@ export function createFileStore(filePath: string, options: FileStoreOptions = {}
     }
   };
 
+  /** Gardé à part, sous un nom libre: jamais effacé, même illisible (on le déplace alors). */
+  const setAside = async (): Promise<void> => {
+    let aside = `${filePath}.abime`;
+    for (let rank = 2; await exists(aside); rank += 1) aside = `${filePath}.abime-${String(rank)}`;
+    try {
+      await copyFile(filePath, aside);
+    } catch (error) {
+      if (codeOf(error) === 'ENOENT') return;
+      await rm(aside, { force: true }).catch(() => undefined);
+      await unheld(() => rename(filePath, aside), heldMs);
+    }
+  };
+
   const write = async (latest: LinkMemory): Promise<void> => {
-    if (place === 'held') await readAgain(heldMs);
+    // Libéré depuis, il n'est pas perdu: une dernière lecture avant de le mettre de côté.
+    if (place === 'held') await readAgain(givenUp ? 0 : heldMs);
+    if (place === 'held' && givenUp) place = 'spoilt';
     if (place === 'held') throw new Error('reseau.json tenu par un autre programme');
     if (copy === 'unread' || copy === 'held') await readCopyAgain(BACKUP_HELD_MS);
     const memory = withRecovered(latest, recovered, loaded);
@@ -271,17 +302,17 @@ export function createFileStore(filePath: string, options: FileStoreOptions = {}
     } else {
       await mkdir(path.dirname(filePath), { recursive: true });
       // Copié et non déplacé: si l'écriture échoue, le lancement suivant le trouve encore abîmé.
-      if (place === 'spoilt')
-        await unheld(() => copyFile(filePath, `${filePath}.abime`), heldMs).catch(
-          (error: unknown) => {
-            if (codeOf(error) !== 'ENOENT') throw error;
-          },
-        );
+      if (place === 'spoilt') await setAside();
       const before = onDisk !== null && current(keysOf(onDisk.memory.pairings)) ? onDisk : null;
       // La copie ne vaut que comme secours: tenue, elle n'empêche pas d'écrire la vraie clé.
       if (before !== null) failure = await writeCopy(before.text, keysOf(before.memory.pairings));
       await writeDurable(filePath, text, heldMs);
       place = 'sound';
+      if (givenUp) {
+        givenUp = false;
+        remade = true;
+        await rm(unreadMark, { force: true }).catch(() => undefined);
+      }
       const retired = (onDisk !== null && before === null) || !current(copyKeys);
       onDisk = { text, memory, lost: damaged };
       if (retired) failure = await writeCopy(text, keys);
@@ -299,9 +330,15 @@ export function createFileStore(filePath: string, options: FileStoreOptions = {}
         if (typeof main === 'object') {
           onDisk = main;
           damaged = main.lost;
+          await rm(unreadMark, { force: true }).catch(() => undefined);
           return main.memory;
         }
         if (main !== 'missing') place = main === 'held' ? 'held' : 'spoilt';
+        if (main === 'held') {
+          // Une fois, il est peut-être seulement tenu. Deux lancements de suite, il ne se lira plus.
+          givenUp = await exists(unreadMark);
+          if (!givenUp) await writeFile(unreadMark, '').catch(() => undefined);
+        }
         const saved = await readCopy(heldMs);
         copyNeeded = saved === null && copy === 'held';
         loaded = new Set(keysOf(saved?.pairings ?? []));
@@ -310,6 +347,11 @@ export function createFileStore(filePath: string, options: FileStoreOptions = {}
         return saved ?? EMPTY_MEMORY;
       }),
     // Une écriture pas encore commencée prend la dernière mémoire: un disque lent n'empile rien.
+    remade: () => {
+      const once = remade;
+      remade = false;
+      return once;
+    },
     save: (latest) => {
       next = latest;
       waiting ??= queue(() => {

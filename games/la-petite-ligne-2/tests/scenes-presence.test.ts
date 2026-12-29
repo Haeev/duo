@@ -17,6 +17,7 @@ import {
   both,
   gapTo,
   moveTo,
+  obstaclesOnly,
   open,
   playThrough,
   pointOf,
@@ -29,10 +30,12 @@ import {
   stepHeld,
 } from './aides-scenes';
 
-const content = aubruneContent();
+const content = obstaclesOnly(aubruneContent());
+/** Le final ne se joue qu'à la gare et au passage à niveau. */
+const station = stationOnly(content);
 const LONG = SCENE_WAITING.idleSeconds + 30;
 
-function vigil(town = content): Sim {
+function vigil(town = station): Sim {
   const sim = quietAubrune(town, 311.8, 3);
   open(sim, 'aubrune.acte3.veillee');
   both(sim, 'pn-s');
@@ -363,7 +366,7 @@ describe('présence des joueurs pendant une attente', () => {
   });
 
   it('restés à deux et qui essaient encore: le final ne s’abandonne pas (AZ05)', () => {
-    const sim = vigil(stationOnly(content));
+    const sim = vigil();
     moveTo(sim, 0, 'pn-s');
     moveTo(sim, 1, 'quai');
     sim.world.minutes = 345 + SCENE_WAITING.onStageMinutes + 10;
@@ -387,7 +390,7 @@ describe('présence des joueurs pendant une attente', () => {
   });
 
   it('rouverte bien après l’heure, on a une minute pour refaire le geste (AZ05)', () => {
-    const sim = vigil(stationOnly(content));
+    const sim = vigil();
     moveTo(sim, 0, 'pn-s');
     moveTo(sim, 1, 'quai');
     sim.world.minutes = 345 + SCENE_WAITING.onStageMinutes + 10;

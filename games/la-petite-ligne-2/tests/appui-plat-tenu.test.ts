@@ -202,7 +202,7 @@ describe.each([0, 1] as const)('KI02, KG06: `target: null`, joueur %i', (moi) =>
     if (place === undefined) throw new Error('aucune place au bord de la bulle');
     put(sim, moi, place.x, place.y, place.cap);
     sim.world.players[moi].body.speed = content.settings.movement.walkSpeed;
-    appuie(sim);
+    expect(raisons(appuie(sim))).toEqual(['late']);
     expect(reste(sim, moi)).toBe(2);
   });
 

@@ -26,8 +26,9 @@ import {
   readScenes,
   talk,
 } from './aides-suites-aubrune';
+import { obstaclesOnly } from './aides-scenes';
 
-const content = aubruneContent();
+const content = obstaclesOnly(aubruneContent());
 const stepsOf = (quest: string): string[] =>
   content.places.aubrune?.quests[quest]?.chapters.flatMap((c) => c.steps.map((s) => s.id)) ?? [];
 const objective = (quest: string, step: string): string =>

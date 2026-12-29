@@ -6,21 +6,25 @@
   "item": "capucine",
   "count": 3,
   "when": [
+    { "type": "season_is", "seasons": ["summer"] },
+    { "type": "remembered", "key": "aubrune.verrou.v8", "equals": true },
     {
-      "type": "season_is",
-      "seasons": ["summer"]
+      "type": "not",
+      "condition": { "type": "event_is", "events": ["nuit-des-lumignons"], "when": "today" }
     },
     {
-      "type": "remembered",
-      "key": "aubrune.verrou.v8",
-      "equals": true
+      "type": "any",
+      "conditions": [
+        { "type": "not", "condition": { "type": "harvested", "objects": ["jardin-planche-1"] } },
+        { "type": "item_owned", "items": ["capucine"], "count": 3 }
+      ]
     }
   ],
   "ask": [
     "Ha ! Il me faut de l'orange vif pour une photo. En noir et blanc, oui. Trois capucines, et je te dirai si ça se voit."
   ],
   "emote": "joy",
-  "thanks": "Ha ! Ça ne se voit pas du tout. Très réussie, la photo. Tiens, une ficelle: je l'avais prise pour nouer le bouquet.",
+  "thanks": "Ha ! Trois, et bien orange. Je les photographie tout à l'heure: tout sera gris, et moi je saurai. Tiens, une ficelle, j'en ai trop pour le bouquet.",
   "reward": {
     "money": 0,
     "items": [
@@ -31,5 +35,5 @@
     ],
     "bond": 6
   },
-  "pourquoi": "Lucie est factrice et photographe. Les capucines viennent de la planche du cantonnier (trois par cueillette l'été), d'où la grille du tunnel ouverte. Personne ne les achète: la récompense est en objets."
+  "pourquoi": "Lucie photographie. Une cueillette de la planche suffit. Invendables: récompense en objets."
 }

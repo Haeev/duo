@@ -219,6 +219,7 @@ export class SaveSync {
     this.reset();
     this.peerId = peerId;
     this.shares = shares;
+    this.capable = shares;
     if (shares) this.startComparing();
     else {
       this.phaseValue = 'unsupported';
@@ -231,6 +232,8 @@ export class SaveSync {
   }
 
   private shares = true;
+  /** L'autre Duo a une version qui sait partager les sauvegardes. */
+  private capable = true;
 
   private startComparing(): void {
     this.phaseValue = 'comparing';
@@ -618,6 +621,8 @@ export class SaveSync {
       this.asked = message.n;
     }
     if (this.peerId === null) return;
+    // Un Duo trop ancien n'en envoie jamais: ce message, sur une liaison en clair, n'est pas de lui.
+    if (!this.capable) return;
     this.heard();
     switch (message.k) {
       case 'compare':

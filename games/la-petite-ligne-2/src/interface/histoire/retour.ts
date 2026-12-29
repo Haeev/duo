@@ -1,4 +1,4 @@
-/** Quand une scène à heure recommencera: à son heure, ou à la prochaine fête. */
+/** Quand une scène à heure recommencera: à son heure, ou à la même fête l'an prochain. */
 import type { Content } from '../../donnees/charger';
 import { fill } from '../textes';
 import { HISTOIRE_TEXTS } from './textes';
@@ -28,9 +28,15 @@ export function returnOf(
   return { hour: hourText(minute), feast: feast?.name ?? null };
 }
 
-/** « il faudra tout recommencer à 5 h 12 »: la fin d'un dernier appel. */
+/**
+ * « il faudra tout recommencer à 5 h 12 »: la fin d'un dernier appel. Une fête a sa date: on la
+ * nomme, une autre fête ne ramènerait pas cette scène.
+ */
 export function againText(content: Content, placeId: string, sceneId: string): string {
   const back = returnOf(content, placeId, sceneId);
   const texts = HISTOIRE_TEXTS.scene.again;
-  return back?.feast === null ? fill(texts.hour, { heure: back.hour }) : texts.feast;
+  if (back === null) return texts.any;
+  return back.feast === null
+    ? fill(texts.hour, { heure: back.hour })
+    : fill(texts.feast, { fete: back.feast });
 }

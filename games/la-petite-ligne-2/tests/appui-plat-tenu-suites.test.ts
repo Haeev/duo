@@ -1,15 +1,19 @@
 // Suite de appui-plat-tenu: la fête au repos ne garde plus son plat (KG06), la cible qui s'éloigne ou
 // le geste démenti ne font pas manger (KK02, KK07), chaque refus se dit (KK03, KK05), et l'appareil
 // photo prend la rame qui part (KK06).
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { eatPrompt } from '../src/interface/manger';
-import { refusalText } from '../src/interface/textes';
-import { heldMeal } from '../src/simulation/besoins/manger';
+import { refusalText, TEXTS } from '../src/interface/textes';
+import { eatRefusal, heldMeal } from '../src/simulation/besoins/manger';
 import { aimOf } from '../src/simulation/briques/visee';
+import { requestKey } from '../src/simulation/demandes/reglages';
 import { SIM_HZ } from '../src/simulation/noyau/constantes';
 import type { GameEvent } from '../src/simulation/noyau/evenements';
 import type { Sim } from '../src/simulation/noyau/pas';
-import { act, wait } from './aides-l3';
+import { installDom, type FakeElement } from './aides-dom';
+import { heldLot, machine } from './aides-ecrans-tardifs';
+import { act, contextOf, wait } from './aides-l3';
+import { remember } from '../src/simulation/regles/memoire';
 import { afterStory, aubruneContent, dayAt } from './aides-fetes';
 import { put } from './aides-noyau';
 import { aubruneAt } from './aides-suites-aubrune';
@@ -57,6 +61,128 @@ describe('KG06: le plat d’une fête', () => {
   });
 });
 
+/** Après l'histoire, un œuf en main et l'étape de la Nuit des lumignons qui en demande un. */
+function oeufDesLumignons(): { sim: Sim; refus: (jour: number) => string | null | undefined } {
+  const sim = afterStory(content, ['la-nuit-des-lumignons']);
+  const etapes =
+    content.places.aubrune?.quests['la-nuit-des-lumignons']?.chapters.flatMap((c) =>
+      c.steps.map((s) => ({ chapter: c.id, ...s })),
+    ) ?? [];
+  const n = etapes.findIndex((e) => e.done.some((d) => d.type === 'deliver' && d.item === 'oeuf'));
+  const etape = etapes[n];
+  if (etape === undefined) throw new Error('étape de l’œuf absente');
+  sim.world.progress.quests['la-nuit-des-lumignons'] = {
+    chapter: etape.chapter,
+    step: etape.id,
+    done: false,
+    passed: etapes.slice(0, n).map((e) => e.id),
+  };
+  const refus = (jour: number): string | null | undefined => {
+    dayAt(sim, jour, 12 * 60);
+    if (sim.world.common.story !== undefined) sim.world.common.story.scene = null;
+    enMain(sim, 'oeuf');
+    return heldMeal(sim, 0)?.refusal;
+  };
+  return { sim, refus };
+}
+const ANNEE = Array.from({ length: 56 }, (_, i) => 56 + i);
+
+it('KG06: l’œuf de la Nuit des lumignons se garde ce jour-là, et se mange le reste de l’année', () => {
+  const { refus } = oeufDesLumignons();
+  const jours = ANNEE.map(refus);
+  expect(jours.filter((r) => r === 'quest-meal')).toHaveLength(1);
+  expect(jours.filter((r) => r === null)).toHaveLength(55);
+});
+
+/** Un plat en main, une bûche visée devant soi. */
+function devantLaBuche(): { sim: Sim; pile: { x: number } } {
+  const sim = dansLaFriche();
+  enMain(sim, 'pain');
+  const { body } = sim.world.players[0];
+  const pile = { id: 901, stack: { item: 'buche', count: 1 }, x: body.x + 0.7, y: body.y };
+  sim.world.places.aubrune?.ground.push(pile);
+  wait(sim, 0.2);
+  expect(sim.world.players[0].aim).toBe('sol-901');
+  return { sim, pile };
+}
+
+describe('KK02: la grâce des objets au sol vaut pour le plat tenu', () => {
+  it.each([
+    [100, 2, ['late']],
+    [250, 2, ['late']],
+    [400, 1, []],
+  ])('appui %i ms après que la cible s’efface: il reste %i pains', (ms, pains, refus) => {
+    const { sim, pile } = devantLaBuche();
+    pile.x += 30;
+    wait(sim, ms / 1000);
+    const events = act(sim, 0, { type: 'act', tick: sim.world.tick, target: null });
+    expect(reste(sim)).toBe(pains);
+    expect(raisons(events)).toEqual(refus);
+  });
+
+  it('l’appui nommait une cible sortie du regard: il se perd, et la bulle « Manger » le montre', () => {
+    const { sim } = devantLaBuche();
+    sim.world.players[0].body.facing += Math.PI;
+    wait(sim, 1 / SIM_HZ);
+    expect(aimOf(sim, 0)).toBeNull();
+    const appui = { type: 'act', tick: sim.world.tick, target: 'sol-901' } as const;
+    expect(raisons(act(sim, 0, appui))).toEqual(['late']);
+    expect(reste(sim)).toBe(2);
+    // Sans plat, aucune bulle à montrer: silence.
+    sim.world.players[0].toolbar[0] = null;
+    expect(raisons(act(sim, 0, { ...appui, tick: sim.world.tick }))).toEqual([]);
+  });
+});
+
+describe('le retour à l’écran', () => {
+  beforeEach(() => {
+    installDom();
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('la bulle « Manger » clignote quand l’appui se perd', () => {
+    const { sim, pile } = devantLaBuche();
+    const ecran = machine(sim, 0, heldLot().lot);
+    ecran.frames(3);
+    pile.x += 30;
+    wait(sim, 0.1);
+    ecran.frames(1);
+    const bulle = (): FakeElement | null => ecran.root.querySelector('.prompt');
+    expect(ecran.shows('.prompt')).toBe(true);
+    expect(bulle()?.textContent).toMatch(/Manger/);
+    ecran.emit(...act(sim, 0, { type: 'act', tick: sim.world.tick, target: null }));
+    ecran.frames(1);
+    expect(bulle()?.classList.contains('prompt--blink')).toBe(true);
+    expect(reste(sim)).toBe(2);
+  });
+});
+
+describe('ventre plein, petites demandes', () => {
+  it('sans faim, le plat gardé dit « plus faim », pas qu’il est gardé', () => {
+    const { sim, refus } = oeufDesLumignons();
+    expect(ANNEE.some((jour) => refus(jour) === 'quest-meal')).toBe(true);
+    sim.world.players[0].needs.hunger = 100;
+    expect(heldMeal(sim, 0)?.refusal).toBe('not-hungry');
+  });
+
+  it.each([
+    ['barnabe-pain', 'pain'],
+    ['colette-pommes', 'pomme'],
+    ['martial-mures', 'mures'],
+  ])('la petite demande %s ne garde pas le plat', (demande, item) => {
+    const fiche = content.places.aubrune?.requests?.list.find((r) => r.item === item);
+    expect(fiche?.id).toBe(demande);
+    const sim = dansLaFriche();
+    for (const q of Object.values(sim.world.progress.quests)) q.done = true;
+    remember(contextOf(sim), requestKey('aubrune', 'du-jour'), demande, 'duo');
+    remember(contextOf(sim), requestKey('aubrune', 'etat'), 'open', 'duo');
+    enMain(sim, item);
+    expect(heldMeal(sim, 0)?.refusal).toBeNull();
+  });
+});
+
 describe('KK02, KK07: ce que l’écran montrait à l’instant', () => {
   it.each([
     ['l’écran le dit', { target: null }],
@@ -86,16 +212,27 @@ describe('KK02, KK07: ce que l’écran montrait à l’instant', () => {
     enMain(sim, 'pain');
     wait(sim, 1);
     // L'écran de l'invité joue encore son geste: il ne nomme rien, mais date son appui.
-    act(sim, 0, { type: 'act', tick: sim.world.tick });
+    expect(raisons(act(sim, 0, { type: 'act', tick: sim.world.tick }))).toEqual(['late']);
     expect(reste(sim)).toBe(2);
   });
 });
 
-describe('KK03: le refus dit comment faire', () => {
-  it('le plat attendu renvoie au sac, sans bulle « Manger »', () => {
-    expect(refusalText('quest-meal')).toMatch(/sac/);
-    expect(refusalText('quest-meal')).not.toBe(refusalText('story-item'));
-    const sim = afterStory(content, []);
+describe('KK03: le plat gardé se dit en peu de mots, et se mange depuis le sac', () => {
+  it('le refus a son propre texte, quatre mots au plus', () => {
+    const texte = refusalText('quest-meal');
+    expect([TEXTS.refusalDefault, refusalText('story-item')]).not.toContain(texte);
+    expect(texte.split(' ').length).toBeLessThanOrEqual(4);
+  });
+
+  it('un pain ordinaire a sa bulle « Manger »; le plat gardé non, et le sac le laisse manger', () => {
+    const { sim, refus } = oeufDesLumignons();
+    expect(ANNEE.some((jour) => refus(jour) === 'quest-meal')).toBe(true);
+    expect(eatPrompt(content, sim.world, 0, 'Espace')).toBeNull();
+    // Le bouton du sac: celui-ci n'est pas grisé, et l'hôte sert.
+    expect(eatRefusal(sim, 0, 'oeuf')).toBeNull();
+    const events = act(sim, 0, { type: 'eat', from: { area: 'toolbar', index: 0 } });
+    expect(events).toContainEqual({ type: 'ate', player: 0, item: 'oeuf' });
+    expect(reste(sim)).toBe(1);
     enMain(sim, 'pain');
     expect(eatPrompt(content, sim.world, 0, 'Espace')).not.toBeNull();
   });
@@ -103,7 +240,8 @@ describe('KK03: le refus dit comment faire', () => {
 
 describe('KK06: la rame qui part', () => {
   it.each([
-    ['appareil-photo', 'photo'],
+    ['appareil-photo', 'geste'],
+    ['filet', 'geste'],
     ['tartine', 'refus'],
   ] as const)('%s en main, sans bulle: %s', async (item, attendu) => {
     const ville = await tramContent();
@@ -115,7 +253,7 @@ describe('KK06: la rame qui part', () => {
     const events = act(sim, 0, { type: 'act', tick: sim.world.tick, target: null });
     expect(raisons(events).includes('tram-gone')).toBe(attendu === 'refus');
     expect(
-      sim.world.players[0].gesture !== null || events.some((e) => e.type.startsWith('photo')),
-    ).toBe(attendu === 'photo');
+      sim.world.players[0].gesture !== null || events.some((e) => /^photo|^net_swung/.test(e.type)),
+    ).toBe(attendu === 'geste');
   });
 });

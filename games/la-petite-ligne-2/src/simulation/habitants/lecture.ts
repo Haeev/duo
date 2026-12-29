@@ -73,7 +73,8 @@ export function hasSomethingFor(look: Look, villager: string, player: PlayerInde
   const state = look.world.places[look.world.common.place]?.villagers[villager];
   if (state === undefined || isOffstage(state.life?.presence)) return false;
   const dialogue = pickDialogue(look, player, villager);
-  if (dialogue !== null && dialogue.priority >= VILLAGERS.bubblePriority) return true;
+  if (dialogue !== null && dialogue.quiet !== true && dialogue.priority >= VILLAGERS.bubblePriority)
+    return true;
   const place = look.content.places[look.world.common.place];
   for (const [id, progress] of Object.entries(look.world.progress.quests)) {
     if (progress.done) continue;

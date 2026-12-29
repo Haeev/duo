@@ -712,7 +712,13 @@ describe('C43: ce qui a été raconté se relit au carnet', () => {
     // Les autres conversations de la suite se comptent toujours; celles de cette étape, jamais.
     for (const d of placeOf(content).dialogues) remember(contextOf(sim), onceOrHeard(d), 1, 0);
     const missed = toldStories(sim.world, content, visits).filter((s) => missedBy(s, 1));
-    const others = missed.filter((s) => s.step !== 'honorine');
+    const quiet = (placeOf(content).quests[visits]?.chapters ?? [])
+      .flatMap((c) => c.steps)
+      .filter((s) => s.readHint === false)
+      .map((s) => s.id);
+    // Honorine, et les deux démentis du képi.
+    expect(quiet).toEqual(['honorine', 'bruit-ambroise-dementi', 'bruit-honorine-dementi']);
+    const others = missed.filter((s) => !quiet.includes(s.step));
     expect(others.length).toBeGreaterThan(5);
     expect(missed.length).toBeGreaterThan(others.length);
     expect(reader.counts(sim.world, 1, visits).missed).toBe(others.length);

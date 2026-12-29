@@ -352,15 +352,16 @@ export function createSkittlesOverlay(options: SkittlesOverlayOptions): Skittles
   }
 
   /** L'annonce se lit aussi: son fanion attend que la quille soit debout, et la retirer n'en a pas. */
-  function tellAnnounce(pin: string | null): void {
+  function tellAnnounce(pin: string | null, show: (text: string) => void = showNotice): void {
     const game = table.game;
     if (game === null) return;
-    showNotice(pin === null ? T.noAnnounce : fillText(T.announced, { place: pinPlace(game, pin) }));
+    show(pin === null ? T.noAnnounce : fillText(T.announced, { place: pinPlace(game, pin) }));
   }
 
-  /** La consigne du rôle: elle laisse d'abord lire que le tronc est vide. */
-  function showRole(text: string): void {
-    if (noticeText === T.emptyTill && noticeLeft > 0) nextNotice = text;
+  /** Ce qui peut attendre laisse d'abord lire que le tronc est vide, ou qu'un lancer est perdu. */
+  function showAfter(text: string): void {
+    if (noticeLeft > 0 && (noticeText === T.emptyTill || noticeText === T.dropped))
+      nextNotice = text;
     else showNotice(text);
   }
 
@@ -760,9 +761,9 @@ export function createSkittlesOverlay(options: SkittlesOverlayOptions): Skittles
             w.progress.memory[gameKey(game.id, SKITTLES.memory.played)] === undefined;
           if (first && !objectiveShown) {
             objectiveShown = true;
-            showRole(T.objective);
+            showAfter(T.objective);
           } else if (role === 'thrower')
-            showRole(
+            showAfter(
               fillText(T.role.thrower, {
                 gauche: L('left'),
                 droite: L('right'),
@@ -771,8 +772,8 @@ export function createSkittlesOverlay(options: SkittlesOverlayOptions): Skittles
                 agir: L('act'),
               }),
             );
-          else if (role === 'watcher') showRole(T.role.watcher);
-          else showRole(T.role.solo);
+          else if (role === 'watcher') showAfter(T.role.watcher);
+          else showAfter(T.role.solo);
         }
       }
       // Invitation reçue.
@@ -861,7 +862,7 @@ export function createSkittlesOverlay(options: SkittlesOverlayOptions): Skittles
           show !== null && model !== null ? Math.max(0, show.roll.steps * model.dt - show.t) : 0;
         pending = { event, delay };
       } else if (event.type === 'skittles_announced' && event.player !== me) {
-        tellAnnounce(event.pin);
+        tellAnnounce(event.pin, showAfter);
       } else if (event.type === 'skittles_left' && event.player !== me && me !== null) {
         const w = options.world();
         const text = table.ball() < (table.game?.balls ?? 0) ? T.left : T.leftAtEnd;

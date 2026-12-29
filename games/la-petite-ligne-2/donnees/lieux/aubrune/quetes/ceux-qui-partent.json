@@ -818,7 +818,7 @@
               "text": "La cuisine est payée. Finissez les travaux à l'ardoise: 4 planches, 4 pierres, le marteau. Puis un pot-au-feu à deux pour Colette."
             }
           ],
-          "doneText": "La cuisine est refaite, et Colette a son pot-au-feu.",
+          "doneText": "Colette a son pot-au-feu.",
           "target": {
             "villager": "colette"
           },
