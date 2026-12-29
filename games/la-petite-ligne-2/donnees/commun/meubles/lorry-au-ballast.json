@@ -10,7 +10,17 @@
   "solid": true,
   "placeable": false,
   "series": "gare",
-  "bricks": [],
+  "bricks": [
+    {
+      "brick": "read",
+      "verb": "Lire la plaque",
+      "title": "Lorry de service",
+      "rotation": "season",
+      "texts": [
+        "« Deux hommes pour la poser, deux pour l'ôter. Ne jamais la laisser sur la voie. » Elle n'y est pas."
+      ]
+    }
+  ],
   "placement": {
     "family": "exterieur"
   }

@@ -100,7 +100,7 @@ function refreshComfort(sim: SimContext, ctx: Ctx): void {
 }
 
 /** Finit l'étape si tout y est (matériaux, argent, travail); la pièce est restaurée après la dernière. */
-function tryAdvance(sim: SimContext, worker: PlayerIndex | 'duo', ctx: Ctx, room: RoomDef): void {
+function tryAdvance(sim: SimContext, player: PlayerIndex, ctx: Ctx, room: RoomDef): void {
   const progress = ctx.state.rooms[room.id];
   const stage = progress === undefined ? undefined : room.stages[progress.stage];
   if (progress === undefined || stage === undefined) return;
@@ -119,7 +119,10 @@ function tryAdvance(sim: SimContext, worker: PlayerIndex | 'duo', ctx: Ctx, room
     ];
     const restored = factKey(sim, ctx.def, room.id);
     remember(sim, restored, RESTORED, 'duo');
-    signFact(sim, restored, worker);
+    // Au marteau, chaque coup compte; sans marteau (matériaux, argent), à qui a mis le dernier.
+    const hands = progress.hands ?? [player];
+    signFact(sim, restored, hands.length === 2 ? 'duo' : (hands[0] ?? player));
+    delete progress.hands;
   } else progress.stage = finished + 1;
   sim.touch('place');
   sim.emit({ type: 'room_progress', housing: ctx.def.id, room: room.id, stage: finished, done });
@@ -379,8 +382,15 @@ function stepWork(sim: SimContext, ctx: Ctx): void {
     const progress = ctx.state.rooms[roomId];
     if (room === undefined || progress === undefined) continue;
     const together = working[0] === roomId && working[1] === roomId;
+    const hands = ([0, 1] as const).filter(
+      (p) => working[p] === roomId || progress.hands?.includes(p) === true,
+    );
+    if (hands.length !== (progress.hands?.length ?? 0)) {
+      progress.hands = hands;
+      sim.touch('place');
+    }
     progress.work += sim.dt * (together ? HOUSING_TUNING.duoWorkRate : 1);
-    tryAdvance(sim, together ? 'duo' : working[0] === roomId ? 0 : 1, ctx, room);
+    tryAdvance(sim, working[0] === roomId ? 0 : 1, ctx, room);
   }
 }
 

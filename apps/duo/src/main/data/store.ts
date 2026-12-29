@@ -9,7 +9,7 @@ import * as v from 'valibot';
 import { PLAYER_COLORS } from '../../shared/players';
 import { checkPseudo } from '../../shared/pseudo';
 import type { Profile, Settings } from '../../shared/state';
-import { readJsonSafe, writeJsonSafe } from './safe-write';
+import { readJsonSafe, writeJsonSafe, type JsonRead } from './safe-write';
 import { SaveHeadSchema } from './save-head';
 
 export const DATA_FORMAT = 1;
@@ -157,6 +157,16 @@ export interface DataProblem {
   readonly format: number;
 }
 
+/**
+ * L'antivirus de Windows tient volontiers ces fichiers au lancement. Sans eux Duo ne démarre pas: la
+ * même patience que pour la clé du duo. Au-delà, l'erreur remonte, et rien n'est tiré à neuf.
+ */
+const START_PATIENCE_MS = 5000;
+
+function readAtStart<T>(file: string, schema: v.GenericSchema<unknown, T>): Promise<JsonRead<T>> {
+  return readJsonSafe(file, schema, new Date(), undefined, START_PATIENCE_MS);
+}
+
 export class MachineStore {
   constructor(private readonly dir: string) {}
 
@@ -167,7 +177,7 @@ export class MachineStore {
   /** Lit tout au démarrage; crée ce qui manque. */
   async load(): Promise<MachineData | DataProblem> {
     const recovered: string[] = [];
-    const format = await readJsonSafe(this.file('format.json'), FormatSchema);
+    const format = await readAtStart(this.file('format.json'), FormatSchema);
     if (format.status === 'ok' && format.value.format > DATA_FORMAT) {
       return { kind: 'format-too-new', format: format.value.format };
     }
@@ -175,7 +185,7 @@ export class MachineStore {
       await writeJsonSafe(this.file('format.json'), { schema: 1, format: DATA_FORMAT });
     }
 
-    const machine = await readJsonSafe(this.file('machine.json'), MachineSchema);
+    const machine = await readAtStart(this.file('machine.json'), MachineSchema);
     let machineId: string;
     if (machine.status === 'ok') {
       machineId = machine.value.machineId;
@@ -195,7 +205,7 @@ export class MachineStore {
         await writeJsonSafe(this.file('machine.json'), { schema: 1, machineId });
     }
 
-    const profileRead = await readJsonSafe(this.file('profile.json'), ProfileFileSchema);
+    const profileRead = await readAtStart(this.file('profile.json'), ProfileFileSchema);
     let profile: Profile | null = null;
     if (profileRead.status === 'ok') {
       profile = { pseudo: profileRead.value.pseudo, color: profileRead.value.color };
@@ -203,7 +213,7 @@ export class MachineStore {
       recovered.push(profileRead.quarantined);
     }
 
-    const settingsRead = await readJsonSafe(this.file('settings.json'), SettingsFileSchema);
+    const settingsRead = await readAtStart(this.file('settings.json'), SettingsFileSchema);
     let settings = DEFAULT_SETTINGS;
     if (settingsRead.status === 'ok') {
       settings = settingsRead.value;

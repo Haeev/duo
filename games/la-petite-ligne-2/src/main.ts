@@ -297,6 +297,8 @@ duo.on('resume', picture.resync);
 /** Lieu d'arrivée déjà déclaré chargé pour le voyage en cours. */
 let loadedFor: string | null = null;
 
+// Sinon le thème d'arrivée, demandé à la première image, ne serait pas encore décodé.
+await music.readyToOpen();
 duo.loop.start({
   hz: SIM_HZ,
   step: () => {

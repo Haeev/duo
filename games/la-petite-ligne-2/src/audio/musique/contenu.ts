@@ -96,6 +96,13 @@ export function contentFaults(
         faults.push({ at, text: `${at.join('.')}: zone et intérieur du même nom` });
     }
   }
+  for (const [id, rhythm] of Object.entries(table.pacings))
+    if (rhythm !== null && rhythm.playSeconds[0] === rhythm.playSeconds[1])
+      faults.push({
+        at: ['pacings', id],
+        text: `pacings.${id}: durées fixes, les silences battraient comme une horloge`,
+        harmless: true,
+      });
   // Fautes des fiches du lieu, hors de la table: `at` vide.
   const reads = (when: When, id: string, name: string): boolean =>
     (when.places?.includes(id) ?? true) &&

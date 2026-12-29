@@ -11,7 +11,17 @@
   "placeable": false,
   "series": null,
   "pourquoi": "Abri de pierre au milieu de la courbe de la ligne morte (scène la-guerite).",
-  "bricks": [],
+  "bricks": [
+    {
+      "brick": "read",
+      "verb": "Lire la plaque",
+      "title": "Consigne du canton",
+      "rotation": "season",
+      "texts": [
+        "Émail blanc, lettres bleues: « Parcourir le canton chaque matin. Resserrer ce qui bouge. Saluer ce qui passe. »"
+      ]
+    }
+  ],
   "placement": {
     "family": "exterieur"
   }

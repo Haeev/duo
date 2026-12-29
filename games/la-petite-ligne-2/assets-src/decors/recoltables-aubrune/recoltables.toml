@@ -571,7 +571,7 @@ corolle = "violette"
 tiges = 5
 hauteur = 0.5
 graine = 277
-pourquoi = "la planche du cantonnier: violettes, capucines et poireaux montés sur leur butte noire; elle ne ressemble pas à l'herbe folle qui l'entoure, on voit qu'elle se cueille"
+pourquoi = "la planche du cantonnier: feuillage de jardin sur sa butte noire, distinct de l'herbe folle"
 
 # ---------------------------------------------------------------- bois à ramasser
 [[modeles]]
@@ -1880,7 +1880,7 @@ famille = "mobilier"
 sorte = "lorry-au-ballast"
 graine = 2559
 budget = 500
-pourquoi = "lorry de poseurs laissée contre son tas de ballast (3 x 2 m): le chantier de la tranchée s'est arrêté là"
+pourquoi = "lorry de poseurs et son tas de ballast (3 x 2 m)"
 
 [[modeles]]
 id = "stone-wall-3"

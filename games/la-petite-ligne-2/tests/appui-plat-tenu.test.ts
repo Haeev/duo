@@ -202,7 +202,7 @@ describe.each([0, 1] as const)('KI02, KG06: `target: null`, joueur %i', (moi) =>
     if (place === undefined) throw new Error('aucune place au bord de la bulle');
     put(sim, moi, place.x, place.y, place.cap);
     sim.world.players[moi].body.speed = content.settings.movement.walkSpeed;
-    appuie(sim);
+    expect(raisons(appuie(sim))).toEqual(['late']);
     expect(reste(sim, moi)).toBe(2);
   });
 
@@ -210,7 +210,7 @@ describe.each([0, 1] as const)('KI02, KG06: `target: null`, joueur %i', (moi) =>
     const sim = midi(moi, 'pot-au-feu', { [ACT_3]: avantLeRepas() });
     nullePart(sim, moi);
     expect(eatPrompt(content, sim.world, moi, 'Espace')).toBeNull();
-    expect(raisons(appuie(sim))).toEqual(['story-item']);
+    expect(raisons(appuie(sim))).toEqual(['quest-meal']);
     expect(reste(sim, moi)).toBe(2);
     // Sans l'étape, c'est un plat comme un autre.
     for (const q of Object.values(sim.world.progress.quests)) q.done = true;
