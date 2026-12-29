@@ -34,7 +34,7 @@
   {"sol": "vase", "rect": [227, 46, 18, 3], "pourquoi": "le bord de l'étang côté digue, roseaux"},
   {"sol": "gravier", "rect": [185, 99, 27, 4], "pourquoi": "le quai: gravier entre deux bordures de pierre"},
   {"sol": "friche", "rect": [20, 84, 80, 20], "pourquoi": "la clairière du poste et la plaine du garage: herbe folle sur l'ancien ballast"},
-  {"sol": "labour", "rect": [325, 81, 3, 2], "pourquoi": "la planche du cantonnier, derrière sa guérite: la terre bêchée se voit encore entre ses bordures"}
+  {"sol": "potager", "rect": [325, 81, 3, 2], "pourquoi": "la planche du cantonnier, derrière sa guérite: la terre bêchée se voit encore entre ses bordures"}
  ],
  "taches": [
   {"sol": "friche", "poly": [[306, 72], [312, 67], [321, 65], [328, 66], [331, 69], [328, 72], [329, 76], [325, 78.5], [320, 77], [315, 81], [309, 82], [305, 78]], "pourquoi": "les herbes hautes descendent de la lisière: l'ouest de la friche"},

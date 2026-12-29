@@ -228,8 +228,8 @@
         [369, 58],
         [374, 58],
         [376, 60],
-        [384, 62],
-        [384, 100],
+        [379, 61],
+        [379, 100],
         [296, 100]
       ],
       "contours": [
@@ -249,7 +249,7 @@
           "pourquoi": "le flanc ouest du coteau, puis l'aile et le piédroit ouest: la tranchée se resserre vers la bouche"
         }
       ],
-      "surface_m2": 4295
+      "surface_m2": 4101
     }
   },
   "eaux": [
@@ -3271,10 +3271,10 @@
       { "de": [369, 57], "a": [369, 58], "voisin": "hors", "habillage": "talus" },
       { "de": [369, 58], "a": [374, 58], "voisin": "hors", "habillage": "talus" },
       { "de": [374, 58], "a": [376, 60], "voisin": "hors", "habillage": "talus" },
-      { "de": [376, 60], "a": [384, 62], "voisin": "hors", "habillage": "talus" },
-      { "de": [384, 62], "a": [384, 100], "voisin": "bord", "habillage": "bois" },
-      { "de": [384, 100], "a": [316, 100], "voisin": "hors", "habillage": "talus" },
-      { "de": [316, 100], "a": [296, 100], "voisin": "B", "habillage": "cloture" },
+      { "de": [376, 60], "a": [379, 61], "voisin": "hors", "habillage": "talus" },
+      { "de": [379, 61], "a": [379, 100], "voisin": "hors", "habillage": "talus" },
+      { "de": [379, 100], "a": [319.71, 100], "voisin": "hors", "habillage": "talus" },
+      { "de": [319.71, 100], "a": [296, 100], "voisin": "B", "habillage": "cloture" },
       { "de": [296, 100], "a": [296, 66], "voisin": "B", "habillage": "cloture" }
     ]
   },
@@ -3384,7 +3384,7 @@
         "pourquoi": "la clairière du poste et la plaine du garage: herbe folle sur l'ancien ballast"
       },
       {
-        "sol": "labour",
+        "sol": "potager",
         "rect": [325, 81, 3, 2],
         "pourquoi": "la planche du cantonnier, derrière sa guérite: la terre bêchée se voit encore entre ses bordures"
       }
@@ -5465,10 +5465,10 @@
       "id": "jardin-tonneau",
       "type": "tonneau",
       "modele": "barrel",
-      "x": 323.5,
-      "y": 87.5,
+      "x": 327,
+      "y": 89.5,
       "rotation": 0,
-      "pourquoi": "le tonneau d'eau de pluie du cantonnier, contre sa guérite, sous l'égout du toit",
+      "pourquoi": "le tonneau d'eau de pluie du cantonnier, au coin de la guérite, sous l'égout du toit: l'eau tombe côté voie",
       "regarde": null,
       "acte": 3
     },
@@ -6134,7 +6134,7 @@
       "x": 375.5,
       "y": 79.5,
       "rotation": 0,
-      "pourquoi": "l'herbe au pied de l'arbre de la friche",
+      "pourquoi": "l'herbe haute déborde sur le gravier",
       "regarde": null,
       "acte": 3
     },
@@ -6268,18 +6268,7 @@
       "x": 376.5,
       "y": 94.5,
       "rotation": 0,
-      "pourquoi": "un buisson au coin sud-est, que rien n'arrête plus",
-      "regarde": null,
-      "acte": 3
-    },
-    {
-      "id": "friche-m20",
-      "type": "buisson",
-      "modele": "berry-bush-bare",
-      "x": 382.5,
-      "y": 73.5,
-      "rotation": 0,
-      "pourquoi": "le roncier de l'est et son buisson",
+      "pourquoi": "un buisson au coin sud-est, contre l'orée",
       "regarde": null,
       "acte": 3
     },
@@ -6320,10 +6309,10 @@
       "id": "friche-m34",
       "type": "buisson",
       "modele": "berry-bush-bare",
-      "x": 380.5,
+      "x": 377.5,
       "y": 84.5,
       "rotation": 0,
-      "pourquoi": "un buisson sous le dernier arbre avant le bord",
+      "pourquoi": "un buisson à l'orée du coteau",
       "regarde": null,
       "acte": 3
     },
@@ -6368,7 +6357,7 @@
       "x": 374.5,
       "y": 87.5,
       "rotation": 0,
-      "pourquoi": "une pierre que l'herbe a contournée, entre la trouée et l'arbre",
+      "pourquoi": "une pierre que l'herbe a contournée, au bord de la trouée",
       "regarde": null,
       "acte": 3
     },
@@ -9394,10 +9383,10 @@
       "id": "friche-ronces-e",
       "type": "ronces",
       "modele": "bramble",
-      "x": 381.5,
+      "x": 377.5,
       "y": 71.5,
       "rotation": 0,
-      "pourquoi": "la friche se referme par l'est: mûres de l'été et de l'automne",
+      "pourquoi": "la friche se referme par l'est, au pied du coteau boisé: mûres de l'été et de l'automne",
       "regarde": null,
       "acte": 3
     },

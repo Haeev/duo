@@ -56,13 +56,14 @@ describe('la friche du tunnel', () => {
     expect(pareils.map((p) => p.id)).toEqual(['planche-du-cantonnier']);
   });
 
-  it('KJ07: le jardin est en terre bêchée, bordé des quatre côtés, le tonneau contre la guérite', () => {
+  it('KJ07: le jardin est en terre bêchée, bordé des quatre côtés, le tonneau sous l’égout du toit', () => {
     for (const x of [325.5, 326.5, 327.5])
-      for (const y of [81.5, 82.5]) expect(sol(x, y)).toBe('labour');
+      for (const y of [81.5, 82.5]) expect(sol(x, y)).toBe('potager');
     expect(map.objects.filter((o) => o.id.startsWith('jardin-bord-'))).toHaveLength(10);
     const [tonneau, guerite] = [objet('jardin-tonneau'), objet('guerite-du-cantonnier')];
-    expect(guerite.x - 1.5 - (tonneau.x + 0.5)).toBeCloseTo(0);
-    expect(Math.abs(tonneau.y - guerite.y)).toBeLessThan(1);
+    // Le toit de la guérite n'a qu'une pente, vers la voie: le tonneau est au pied de cette façade.
+    expect(tonneau.y - 0.5 - (guerite.y + 1)).toBeCloseTo(0);
+    expect(Math.abs(tonneau.x - guerite.x)).toBeLessThanOrEqual(1.5);
   });
 
   it('l’herbe garde son contour libre et s’arrête avant le bord de la carte', () => {
@@ -71,7 +72,9 @@ describe('la friche du tunnel', () => {
       'friche-rocheuse',
       'friche',
     ]);
-    // Hors de la carte, le décor prolonge la dernière case: l'herbe haute y laisserait un vide.
-    for (let y = 62; y < 100; y++) expect(sol(383.5, y)).not.toBe('friche');
+    // KL02: un coteau boisé ferme le bord est, cinq cases que personne ne traverse.
+    for (let y = 62; y < 100; y++)
+      for (let x = 379.5; x < 384; x++)
+        expect(sol(x, y), `${String(x)}; ${String(y)}`).toBe('lisiere');
   });
 });
