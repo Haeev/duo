@@ -408,6 +408,39 @@ describe('écriture des suites secondaires d’Aubrune', () => {
     expect(talk(sim, 0, 'honorine')[0]).toBe('honorine-souvenir-sel#souvenir');
   });
 
+  it.each(['ferme sur le panier', 'a déjà les trois légumes', 'a déjà eu et vidé son panier'])(
+    'les légumes de Margot: qui %s franchit quand même l’étape (BM01)',
+    (how) => {
+      const Q = 'la-guerre-de-la-soupe';
+      const sim = aubrune(Q);
+      const steps = stepsOf(sim, Q);
+      const state = sim.world.progress.quests[Q];
+      if (state === undefined) throw new Error(Q);
+      state.passed = steps.slice(0, steps.indexOf('legumes'));
+      wait(sim, 0.4);
+      expect(passed(sim, Q)).not.toContain('legumes');
+      if (how === 'a déjà les trois légumes')
+        carry(sim, 0, { carotte: 1, poireau: 1, 'pomme-de-terre': 1 });
+      // Une partie arrêtée là: le panier retenu, rien d'écrit pour le duo.
+      if (how === 'a déjà eu et vidé son panier')
+        remember(contextOf(sim), 'aubrune.soupe.panier.j0', true, 0);
+      visit(sim, 0, 'margot');
+      expect(startTalk(contextOf(sim), 0, 'margot')).toBe(true);
+      const first = sim.world.players[0].talk?.node;
+      if (first === 'n1') act(sim, 0, { type: 'talk_next' });
+      expect([first, sim.world.players[0].talk?.node]).toEqual(
+        how === 'ferme sur le panier'
+          ? ['n1', 'n3']
+          : how === 'a déjà les trois légumes'
+            ? ['a1', 'a1']
+            : ['deja', 'deja'],
+      );
+      act(sim, 0, { type: 'talk_close' });
+      wait(sim, 0.4);
+      expect(passed(sim, Q)).toContain('legumes');
+    },
+  );
+
   it('« La guerre de la soupe »: par beau temps, Achille dépanne en truite après deux jours', () => {
     const Q = 'la-guerre-de-la-soupe';
     const sim = aubrune(Q);

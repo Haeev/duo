@@ -543,7 +543,7 @@
         {
           "id": "bruit-demain",
           "objective": "Le bourg te connaît. Jeanne prépare un second pari pour demain, une fois votre nuit à la pension passée.",
-          "doneText": "Jeanne tient un autre pari, sur la place.",
+          "doneText": "Jeanne tient un autre pari : va le lui demander.",
           "target": {
             "point": "pension-lit-a"
           },
@@ -1151,6 +1151,20 @@
               "target": {
                 "villager": "firmin"
               }
+            },
+            {
+              "when": [
+                {
+                  "type": "not",
+                  "condition": {
+                    "type": "item_in_bag",
+                    "item": "constat-du-kepi",
+                    "count": 1
+                  }
+                }
+              ],
+              "text": "Tu n'as pas de constat sur toi: ta moitié en a un, ou il est resté au coffre. Il est pour Ambroise.",
+              "target": null
             }
           ],
           "doneText": "Ambroise a lu : le képi, « avalé d'un trait ».",
@@ -1202,6 +1216,20 @@
               "target": {
                 "villager": "firmin"
               }
+            },
+            {
+              "when": [
+                {
+                  "type": "not",
+                  "condition": {
+                    "type": "item_in_bag",
+                    "item": "constat-du-kepi",
+                    "count": 1
+                  }
+                }
+              ],
+              "text": "Tu n'as pas de constat sur toi: ta moitié en a un, ou il est resté au coffre. Il est pour Honorine.",
+              "target": null
             }
           ],
           "doneText": "Honorine l'a lu : Firmin a recraché son képi, le pauvre.",

@@ -336,9 +336,8 @@
           },
           "done": [
             {
-              "type": "talked",
-              "dialogue": "margot-legumes",
-              "node": "fin"
+              "type": "remembered",
+              "key": "aubrune.soupe.legumes-dits"
             }
           ],
           "together": false,
