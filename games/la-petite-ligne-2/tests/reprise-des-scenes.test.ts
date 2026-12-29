@@ -137,6 +137,7 @@ describe('une seule formule pour dire quand elle revient (AQ02 à AQ05, QA06)', 
     ['la-veillee-d-hiver', 55, 'l-appel-du-registre', 5, 1140, 'le 13 de l’hiver, à 10 h'],
     ['la-veillee-d-hiver', 55, 'la-lanterne-et-la-cloche', 3, 1320, 'le 13 de l’hiver, à 10 h'],
     ['la-nuit-des-lumignons', 27, 'la-cire-et-la-meche', 4, 1230, 'le 13 de l’été, à 10 h'],
+    ['la-nuit-des-lumignons', 27, 'le-lumignon-de-la-barriere', 4, 120, 'le 13 de l’été, à 10 h'],
   ] as const)(
     '%s, jour %i, %s: carte, avis rangé, arrêt et carnet disent la même date',
     (...row) => {
@@ -163,13 +164,17 @@ describe('une seule formule pour dire quand elle revient (AQ02 à AQ05, QA06)', 
         done: false,
         passed: [],
       };
-      sim.world.minutes = over === 1230 ? 130 : 1330;
+      sim.world.minutes = quest === 'la-nuit-des-lumignons' ? 130 : 1330;
       const book = journal(sim.world, content, 0).find((e) => e.quest === quest);
       expect(book?.resting).toBe(true);
+      // Les avis disent la date; le carnet nomme aussi la fête.
+      const feast =
+        quest === 'la-veillee-d-hiver' ? 'Veillée du premier train' : 'Nuit des lumignons';
+      expect(book?.steps[0]?.objective).toContain(feast);
       const all = [card, shelved, ended, book?.steps[0]?.objective ?? ''].map(formula);
       expect(all).toEqual(Array.from({ length: 4 }, () => `rendez-vous ${expected}`));
       // L'ouverture manquée emporte le reste, et on le dit; la clôture, non.
-      const opens = scene !== 'la-lanterne-et-la-cloche';
+      const opens = scene === 'l-appel-du-registre' || scene === 'la-cire-et-la-meche';
       for (const text of [card, shelved, ended])
         expect(/ni vote, ni clôture, ni récompense/i.test(text), text).toBe(opens);
     },
