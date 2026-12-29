@@ -14,9 +14,11 @@ import { TEXTS } from '../src/interface/textes';
 import { deliveryKey } from '../src/simulation/quetes/faits';
 import { giveItem } from '../src/simulation/sac/actions';
 import { stepText } from '../src/simulation/quetes/lecture';
+import { toldStories } from '../src/simulation/quetes/recits';
 import { remember } from '../src/simulation/regles/memoire';
 import { installDom, type FakeElement, type FakePage } from './aides-dom';
 import { AUBRUNE, afterStory, aubruneContent, placeOf } from './aides-fetes';
+import { aubruneAt, open, openStep, passed } from './aides-suites-aubrune';
 import { visit } from './aides-visite';
 import { act, contextOf, wait } from './aides-l3';
 
@@ -271,9 +273,10 @@ describe('ligne « Étape franchie »', () => {
       const done = events.find((e) => e.type === 'quest_step_done' && e.step === at.id);
       if (done?.type !== 'quest_step_done') throw new Error('commande non livrée');
       const text = stepLine(sim.world, content, 1, done)?.text ?? '';
-      expect(text).toMatch(/^Étape franchie/);
+      expect(text).toBe(
+        `À relire au carnet (C), dans « ${placeOf(content).quests[QUEST]?.title ?? '?'} » : La commande du jardin est livrée à Firmin.`,
+      );
       for (const { text: partial } of at.objectives ?? []) expect(text).not.toContain(partial);
-      // Le texte d'étape finie, dès que la suite en a un.
       const told = withDoneText(content, QUEST, at.id, 'La commande est livrée.');
       expect(stepLine(sim.world, told, 1, done)?.text).toContain('La commande est livrée.');
       expect(text).not.toContain(at.objective);
@@ -296,12 +299,56 @@ describe('ligne « Étape franchie »', () => {
     const [one, two] = lines(QUEST, 'hache-forgee');
     expect(one).toMatch(/^Étape franchie à deux dans « /);
     expect(two).toBe(one);
+    // Un geste à deux, avec ou sans texte d'étape finie; jamais l'ordre qu'on vient d'exécuter (AZ04).
+    for (const text of lines('faire-connaissance', 'bruit-temoins'))
+      expect(text).toBe('Étape franchie à deux : Le képi de Firmin a ses deux témoins.');
     for (const step of ['pose', 'soufflet', 'banc'])
       for (const text of lines('faire-connaissance', step))
         expect(text, step).toMatch(/^Étape franchie à deux dans « /);
     // Personne en particulier (une nuit passée): l'avis ordinaire.
     for (const text of lines('le-train-de-5h12', 'nuit-pension'))
       expect(text).toMatch(/^Étape franchie dans « /);
+  });
+
+  it('la hache remise ensemble à Mado: un avis commun, un récit entendu par les deux (CN04, BW02)', async () => {
+    const page = installDom();
+    const steps = placeOf(content).quests[QUEST]?.chapters.flatMap((c) => c.steps) ?? [];
+    const at = steps.findIndex((s) => s.id === 'hache-forgee');
+    const sim = aubruneAt(content, { [QUEST]: steps.slice(0, at).map((s) => s.id) });
+    openStep(sim, 'aubrune.acte2.hache-forgee');
+    const screens = [screen(page, sim, 0), screen(page, sim, 1)] as const;
+    for (const s of screens) s.notice();
+    await vi.dynamicImportSettled();
+    // L'un a les pierres, l'autre les bûches: ils parlent ensemble à Mado.
+    for (const p of [0, 1] as const) expect(open(sim, p, 'mado')).toBe('mado-forge');
+    giveItem(contextOf(sim), 0, 'pierre', 3);
+    giveItem(contextOf(sim), 1, 'buche', 2);
+    const events = wait(sim, 0.5);
+    expect(passed(sim, QUEST)).toContain('hache-forgee');
+    for (const p of [0, 1] as const) events.push(...act(sim, p, { type: 'talk_close' }));
+    wait(sim, 0.5);
+    for (const s of screens) s.emit(events.filter((e) => e.type === 'quest_step_done'));
+    const title = placeOf(content).quests[QUEST]?.title ?? '?';
+    for (const s of screens) {
+      expect(s.notice(0.5)).toBe(`Étape franchie à deux dans « ${title} ».`);
+      expect(s.notice(15)).toBe('');
+    }
+    const story = toldStories(sim.world, content, QUEST).find((s) => s.id === 'mado-forge');
+    expect(story?.heard).toEqual([true, true]);
+  });
+
+  it('les textes d’étape finie se lisent en intitulé des récits, jamais la consigne', () => {
+    const sim = afterStory(content, []);
+    for (const [quest, step, text] of [
+      [QUEST, 'commande-jardin', 'La commande du jardin est livrée à Firmin.'],
+      ['la-salle-d-eau', 'epargne', 'La douche est payée à Basile.'],
+      ['la-cuisine-d-emile', 'epargne', "La cuisinière d'Émile est payée à Basile."],
+    ] as const) {
+      expect(stepText(sim.world, content, 1, quest, step), quest).toBe(text);
+      expect(stepLine(sim.world, content, 1, doneBy(0, quest, step))?.text, quest).toBe(
+        `Étape franchie : ${text}`,
+      );
+    }
   });
 
   it('don, pièce finie et décision: lus après le carnet; une simple avancée, non (CM03)', () => {

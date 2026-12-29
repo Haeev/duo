@@ -149,7 +149,7 @@ function currentObjective(world: ReadonlyWorld, content: Content, step: QuestSte
  * Ce que dit une étape finie: son `doneText`, sinon l'objectif de départ. Jamais une ligne
  * d'`objectives`: elle parle de ce qui reste à faire, et sa condition reste vraie après coup.
  */
-function doneTextOf(step: QuestStepDef & { readonly doneText?: string }): string {
+function doneTextOf(step: QuestStepDef): string {
   return step.doneText ?? step.objective;
 }
 
@@ -348,9 +348,7 @@ export function doneText(
   step: string,
 ): string | null {
   const found = findQuest(content, quest);
-  const def: (QuestStepDef & { readonly doneText?: string }) | undefined = found?.line.chapters
-    .flatMap((c) => c.steps)
-    .find((s) => s.id === step);
+  const def = found?.line.chapters.flatMap((c) => c.steps).find((s) => s.id === step);
   return found === null || def?.doneText === undefined
     ? null
     : objectiveText(world, content, player, def.doneText, found.place);
