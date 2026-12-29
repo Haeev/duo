@@ -32,11 +32,11 @@ pnpm atelier comparer | annuler | abandonner | enregistrer [--malgre "raison"]
 pnpm atelier etat | page [espace] | arreter | aide
 ```
 
-- **Session**: la première commande la lance (environ 7 s), les suivantes la réutilisent. Elle s'éteint seule après 30 minutes sans appel (`ATELIER_VEILLE_MIN`), ou par `pnpm atelier arreter`. Les opérations en attente survivent à la session (`en-attente.json`): la suivante les reprend et le dit, `pnpm atelier abandonner` les oublie. Son état (port, pid, journal, images) vit dans `.atelier/` du paquet, ignoré par git: chaque arbre de travail a donc sa session, sans collision. `ATELIER_DOSSIER` déplace ce dossier.
+- **Session**: la première commande la lance (environ 7 s), les suivantes la réutilisent. Elle s'éteint seule après 30 minutes sans appel (`ATELIER_VEILLE_MIN`), ou par `pnpm atelier arreter`. Les opérations en attente survivent à la session (`en-attente.json`): la suivante les reprend et dit leur meuble, leur endroit et leur branche (en prévenant si l'arbre a changé de branche), `pnpm atelier abandonner` les oublie. Un fichier illisible est mis de côté (`en-attente.illisible.json`). Son état (port, pid, journal, images) vit dans `.atelier/` du paquet, ignoré par git: chaque arbre de travail a donc sa session, sans collision. `ATELIER_DOSSIER` déplace ce dossier.
 - **Sorties**: du JSON compact sur une ligne (`image` est un chemin absolu), sauf `objets` (texte à tabulations, `--json` pour du JSON) et `aide`. Codes de sortie: 0 réussi, 1 refusé par l'Atelier (lieu inconnu, opération impossible), 2 commande mal écrite, 3 session en panne.
 - **Sans mémoire cachée**: `voir` et `planche` repartent toujours du moment par défaut (jour 1, printemps, midi, temps clair, acte 1) et des options de la ligne. Seuls restent d'une commande à l'autre les témoins posés et les opérations en mémoire.
 - **Repère**: un intérieur ouvert se lit dans ses propres coordonnées (celles de son fichier), un lieu dans celles de sa carte. x vers l'est, y vers le sud, en mètres. Rotation: 0 façade au sud, 1 à l'est, 2 au nord, 3 à l'ouest.
-- **Sources modifiées**: quand un fichier de `src/` ou de `donnees/` change, la vue suivante recharge la page et rejoue les opérations, l'espace ouvert et les témoins. Des opérations qui ne tiennent plus sur les données relues sont oubliées, et la réponse les nomme.
+- **Sources modifiées**: quand un fichier de `src/` ou de `donnees/` change, la vue suivante recharge la page et rejoue les opérations, l'espace ouvert et les témoins. Rejouée, une opération montre ce qui sera enregistré: ce qu'elle n'a pas changé suit les données relues. Celle qui ne tient plus tombe seule, et la réponse la nomme avec sa raison; les autres restent.
 
 ### Caméras (`--vue`)
 

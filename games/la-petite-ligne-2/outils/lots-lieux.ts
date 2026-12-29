@@ -61,21 +61,26 @@ function citesResource(node: unknown, id: string): boolean {
   );
 }
 
-/** Le JSON d'un lieu pose-t-il l'un de ces meubles (`type` d'un objet, `prop` d'un logement) ? */
-function placesProp(node: unknown, props: ReadonlySet<string>): string | null {
+/**
+ * Le JSON cite-t-il l'un de ces meubles: posé, vendu, offert, fabriqué ? Un champ `type` n'en nomme
+ * un que sur un objet de carte ou un meuble (ailleurs: une condition, un événement); `id` jamais.
+ */
+function citesProp(node: unknown, props: ReadonlySet<string>): string | null {
+  if (typeof node === 'string') return props.has(node) ? node : null;
   if (typeof node !== 'object' || node === null) return null;
-  for (const [key, value] of Object.entries(node)) {
-    if ((key === 'type' || key === 'prop') && typeof value === 'string' && props.has(value))
-      return value;
-    const inside = placesProp(value, props);
-    if (inside !== null) return inside;
+  const object = node as Readonly<Record<string, unknown>>;
+  const placed = 'id' in object || ('x' in object && 'y' in object);
+  for (const [key, value] of Object.entries(object)) {
+    if (!Array.isArray(node) && (key === 'id' || (key === 'type' && !placed))) continue;
+    const found = citesProp(value, props);
+    if (found !== null) return found;
   }
   return null;
 }
 
 /**
- * Une ressource réservée n'est pas au démarrage: citée par un meuble hors du lot, ou posée dans un
- * autre lieu (par son nom ou par un meuble réservé qui la donne), elle arrêterait le jeu livré.
+ * Une ressource réservée n'est pas au démarrage: citée hors du lot, par son nom ou par un meuble
+ * réservé qui la donne, elle arrêterait le jeu livré.
  */
 function checkReserved(root: string, lots: readonly PlaceLot[], tell: Tell): void {
   const claims = lots.flatMap((lot) =>
@@ -93,7 +98,7 @@ function checkReserved(root: string, lots: readonly PlaceLot[], tell: Tell): voi
   );
   if (claims.length === 0) return;
   const data = path.join(root, 'donnees');
-  const files = ['commun/meubles', 'lieux'].flatMap((folder) =>
+  const files = ['commun', 'lieux'].flatMap((folder) =>
     !existsSync(path.join(data, folder))
       ? []
       : readdirSync(path.join(data, folder), { recursive: true, encoding: 'utf8' })
@@ -107,7 +112,7 @@ function checkReserved(root: string, lots: readonly PlaceLot[], tell: Tell): voi
       const names = [id, ...givers].some((name) => text.includes(`"${name}"`));
       if (!names) continue;
       const data = JSON.parse(text) as unknown;
-      const giver = file.startsWith('/donnees/lieux/') ? placesProp(data, givers) : null;
+      const giver = citesProp(data, givers);
       if (giver === null && !citesResource(data, id)) continue;
       tell(
         `donnees-src/lieux/${lot.place}/lot.json: ressource « ${id} » réservée au lot de ${lot.place}, mais citée par ${file.slice(1)}${giver === null ? '' : ` (meuble « ${giver} »)`}`,
