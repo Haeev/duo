@@ -496,7 +496,8 @@ test('le déroulé complet d’un service aux touches: tabliers, postes échang�
     expect(lost.filter((l) => l.why !== 'gone' && l.why !== 'changed')).toEqual([]);
     expect(lost.filter((l) => l.why === 'changed').length).toBeLessThanOrEqual(1);
     // Un refus de l'hôte que le pilote n'aurait pas compté est un appui perdu lui aussi.
-    const refusals = heard(traffic).refusals;
+    const { refusals, presses } = heard(traffic);
+    expect(presses.length, 'le trafic de l’invité est écouté').toBeGreaterThan(5);
     journal.log(`refus reçus par l'invité: ${JSON.stringify(refusals)}`);
     expect(refusals.length).toBeLessThanOrEqual(second.lost.length);
     await shot(host, 'etoiles-service-entier');

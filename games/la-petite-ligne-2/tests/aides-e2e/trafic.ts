@@ -39,7 +39,9 @@ const listOf = (value: unknown): readonly unknown[] => (Array.isArray(value) ? v
 
 function dataOf(payload: string | Buffer): Fields | null {
   try {
-    return fieldsOf(fieldsOf(JSON.parse(payload.toString()))?.data);
+    // Le relais porte le message du jeu en texte: du JSON dans du JSON.
+    const data = fieldsOf(JSON.parse(payload.toString()))?.data;
+    return typeof data === 'string' ? fieldsOf(JSON.parse(data)) : null;
   } catch {
     return null;
   }
