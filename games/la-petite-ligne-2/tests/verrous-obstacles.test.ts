@@ -685,14 +685,13 @@ describe('V10: fermé, l’édicule ne se contourne ni par la pelouse ni par le 
     for (let i = 0; i < 5; i++) occlusion.update(1, [{ x: 358.4, y: 0, z: 30.5 }], toCamera);
     expect(occlusion.isHidden(openVolumeId(object))).toBe(true);
     expect(volumes.find((v) => v.id === object)?.occludes).toBe(false);
-    // KX04: un portail ou une barrière levés restent pleins, on passe à côté.
-    const restes = new Set(
-      [...locksOf(place)].flatMap(([, l]) =>
-        (l.look?.sites ?? []).map((s) => openVolumeId(s.object)),
-      ),
+    // KX04, KY04: s'effacent aussi les planches du moulin; grilles et perche restent pleines.
+    const restes = [...locksOf(place)].flatMap(([id, l]) =>
+      (l.look?.sites ?? []).map((s) => ({ id, volume: openVolumeId(s.object) })),
     );
-    expect(volumes.filter((v) => restes.has(v.id) && v.occludes).map((v) => v.id)).toEqual([
-      openVolumeId(object),
-    ]);
+    const effaces = restes.filter(({ volume }) =>
+      volumes.some((v) => v.id === volume && v.occludes),
+    );
+    expect([...new Set(effaces.map(({ id: lock }) => lock))].sort()).toEqual(['v10', 'v4']);
   });
 });

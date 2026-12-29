@@ -777,6 +777,7 @@
       "leve": "Berthe arrive avec la clé (acte 3)",
       "objet": "portail cadenassé",
       "modele": "gate-padlocked",
+      "efface": "les vantaux de planches cachent le joueur qui passe derrière; le portail s'efface en entier, vantail nord et portillon de la berge compris: exception acceptée, un verrou n'a qu'un réglage et cela dure un ou deux pas",
       "emprise": { "largeur": 4, "profondeur": 1 },
       "pieds": [
         {
@@ -856,7 +857,7 @@
       "leve": "on tire le verrou depuis le tunnel: raccourci vers le belvédère (acte 3)",
       "objet": "chaîne",
       "modele": "stair-door-chained",
-      "efface": true,
+      "efface": "on passe sous l'édicule: son toit et ses murs cachent qui débouche de l'escalier",
       "emprise": { "largeur": 3, "profondeur": 1 },
       "pas_encore": "La porte de l'escalier est fermée d'une chaîne, de l'autre côté. Pas encore: elle s'ouvre d'en bas."
     },
@@ -13353,7 +13354,25 @@
           "x": 2.5,
           "y": 35.5,
           "rotation": 2,
-          "pourquoi": "la sortie, dans l'axe des rails: le seuil et ses deux bornes blanches se voient de loin dans le noir"
+          "pourquoi": "la sortie, dans l'axe des rails: son seuil de pierre claire, sur les 3 m où l'on passe"
+        },
+        {
+          "id": "tunnel-borne-o",
+          "type": "borne-de-tunnel",
+          "modele": "tunnel-bollard",
+          "x": 0.5,
+          "y": 35.5,
+          "rotation": 2,
+          "pourquoi": "à l'ouest de la sortie, contre la paroi: elle borde les 3 m où l'on passe et se voit dans le noir"
+        },
+        {
+          "id": "tunnel-borne-e",
+          "type": "borne-de-tunnel",
+          "modele": "tunnel-bollard",
+          "x": 4.5,
+          "y": 35.5,
+          "rotation": 2,
+          "pourquoi": "à l'est de la sortie, contre la paroi: elle borde les 3 m où l'on passe et se voit dans le noir"
         },
         {
           "id": "tunnel-plaque",

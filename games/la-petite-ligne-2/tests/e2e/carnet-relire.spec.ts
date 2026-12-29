@@ -55,7 +55,9 @@ test('l’autre joueur relit au carnet la conversation qu’il a manquée', asyn
   );
 
   // Une seule ligne chez l'invité: l'étape franchie, et où la relire. Rien chez l'hôte.
-  await expect(guest.game().locator('.lpl-ui .notice')).toContainText('À relire au carnet (C)');
+  await expect(guest.game().locator('.lpl-ui .notice')).toHaveText(
+    "Étape franchie dans « La minute d'écart ». À relire au carnet (C).",
+  );
   await expect(host.game().locator('.lpl-ui .notice')).not.toContainText('Étape franchie');
 
   // Caché par un écran, l'avis garde son temps (CK01). Les vraies feuilles de style décident: on
@@ -117,10 +119,10 @@ test('l’autre joueur relit au carnet la conversation qu’il a manquée', asyn
   await guest.press('KeyC');
   const book = guest.game().locator('.lpl-ui .carnet');
   await expect(book).toBeVisible();
-  await guest.press('KeyE');
-  // Il s'ouvre sur la suite dont l'avis a parlé, pas sur la suite suivie (CM01).
+  // C l'ouvre sur l'onglet Quêtes, à la suite dont l'avis a parlé (CP02), qui porte sa marque.
   await expect(book.locator('.signet[aria-selected=true]')).toHaveAttribute('title', 'Quêtes');
   await expect(book.locator('.detail--quete h2')).toContainText('La minute d');
+  await expect(book.locator('.acte.focus .a-relire')).toContainText('1 à relire');
   await expect(book.locator('.relire__manque')).toContainText('sans toi');
   await wide(guest, '1-quete-relire');
   await guest.press('KeyD');

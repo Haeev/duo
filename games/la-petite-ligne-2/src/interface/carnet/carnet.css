@@ -144,6 +144,19 @@
   font-size: 1.375rem;
   white-space: normal;
 }
+.lpl-ui .quete__suivi {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+/* « 2 à relire »: une conversation entendue sans ce joueur, sur la carte de sa suite. */
+.lpl-ui .a-relire {
+  flex: none;
+}
+.lpl-ui .a-relire .ic {
+  width: 0.875rem;
+  height: 0.875rem;
+}
 .lpl-ui .perles {
   display: flex;
   gap: 0.3125rem;

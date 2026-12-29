@@ -642,12 +642,10 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       }
       case 'item_given':
         if (event.to === me)
-          hud.queueNotice(
-            'sac',
-            fill(TEXTS.notices.given, {
-              nom: nameOf(event.from),
-              objet: view.content.items[event.item]?.name ?? event.item,
-            }),
+          hud.gift(
+            nameOf(event.from),
+            view.content.items[event.item]?.name ?? event.item,
+            event.count,
           );
         break;
       case 'tool_blunt':
@@ -661,7 +659,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
         if (event.state !== 'waiting' || event.player === other) {
           const text = fill(TEXTS.notices.decision[event.state], { nom: nameOf(other) });
           if (event.state === 'waiting') hud.notice(now, 'info', text);
-          else hud.queueNotice('info', text);
+          else hud.queueNotice('info', text, 0, `decision:${event.decision}`);
         }
         break;
       case 'reward_given': {

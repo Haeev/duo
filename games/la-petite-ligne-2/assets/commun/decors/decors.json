@@ -9146,9 +9146,9 @@
    "states": {
     "open": "stair-door-chained-open"
    },
-   "triangles": 244,
+   "triangles": 276,
    "trianglesParMateriau": {
-    "metal": 152,
+    "metal": 184,
     "moellon": 80,
     "tuile": 12
    }
@@ -9160,7 +9160,7 @@
    "file": "aubrune-verrous.glb",
    "pourquoi": "ouverte depuis le tunnel: porte rabattue vers -z à l'intérieur de l'édicule, la chaîne pend au piton du jambage, cadenas ouvert au bout",
    "size": {
-    "d": 1.267,
+    "d": 1.1,
     "h": 2.9,
     "w": 3.0
    },
@@ -9169,9 +9169,9 @@
     "model": "stair-door-chained",
     "state": "open"
    },
-   "triangles": 232,
+   "triangles": 271,
    "trianglesParMateriau": {
-    "metal": 140,
+    "metal": 179,
     "moellon": 80,
     "tuile": 12
    }
@@ -10501,6 +10501,23 @@
     "metal": 538
    }
   },
+  "tunnel-bollard": {
+   "bottom": 0.0,
+   "budget": 70,
+   "family": "mobilier",
+   "file": "aubrune-mobilier.glb",
+   "pourquoi": "chasse-roue blanchi à la chaux, de chaque côté de la sortie du tunnel",
+   "size": {
+    "d": 0.84,
+    "h": 0.74,
+    "w": 0.84
+   },
+   "source": "recoltables-aubrune",
+   "triangles": 44,
+   "trianglesParMateriau": {
+    "pierre": 44
+   }
+  },
   "tunnel-mark": {
    "bottom": 0.0,
    "budget": 60,
@@ -10524,16 +10541,16 @@
    "budget": 140,
    "family": "mobilier",
    "file": "aubrune-mobilier.glb",
-   "pourquoi": "la sortie du tunnel vue du dedans: seuil de pierre claire et deux bornes blanchies à la chaux",
+   "pourquoi": "la sortie du tunnel vue du dedans: seuil de pierre claire en travers des rails",
    "size": {
     "d": 0.34,
-    "h": 0.7,
-    "w": 3.62
+    "h": 0.025,
+    "w": 3.0
    },
    "source": "recoltables-aubrune",
-   "triangles": 98,
+   "triangles": 10,
    "trianglesParMateriau": {
-    "pierre": 98
+    "pierre": 10
    }
   },
   "tunnel-niche": {

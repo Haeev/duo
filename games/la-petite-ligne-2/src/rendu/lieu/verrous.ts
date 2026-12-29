@@ -92,8 +92,8 @@ export interface LockVolumes {
  * Les deux existent toujours; l'état (`lockStates`) dit lequel se dessine. Fermé, l'obstacle
  * n'entre pas dans l'occultation: c'est ce contre quoi le joueur bute; effacé dès qu'on s'en
  * approche (rayon du joueur vers la caméra, `occultation.ts`), il laissait un mur invisible.
- * Levé, seuls s'effacent les restes sous lesquels on passe (`look.fades`, l'édicule de V10); un
- * portail ouvert reste plein. Comme partout, l'effacement suit le joueur de cet écran, pas l'autre.
+ * Levé, seuls s'effacent les restes qui cachent un joueur (`look.fades`: l'édicule de V10, les
+ * planches de V4); une grille ouverte reste pleine. Comme partout, l'effacement suit le joueur de cet écran, pas l'autre.
  */
 export function lockVolumes(
   place: PlaceContent,

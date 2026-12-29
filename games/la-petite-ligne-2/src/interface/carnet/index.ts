@@ -62,6 +62,8 @@ export interface CarnetTabs {
   key(tab: TabId, code: string, shift: boolean, world: ReadonlyWorld, local: PlayerIndex): boolean;
   hints(tab: TabId): readonly TabHint[];
   closed(world: ReadonlyWorld, local: PlayerIndex): void;
+  /** Une annonce « À relire » attend: l'onglet Quêtes se place dessus (une fois), et l'on rend vrai. */
+  showAnnounced(world: ReadonlyWorld, local: PlayerIndex): boolean;
   /** Suite suivie par ce joueur (lue par le coup d'œil). */
   readonly follow: FollowStore;
   readonly settings: SettingsPort;
@@ -89,22 +91,23 @@ export function createCarnetTabs(options: CarnetTabsOptions): CarnetTabs {
     keyLabel: options.keyLabel,
   };
 
+  const quests = createQuestsTab(
+    deps,
+    (w, l) => sources.quests(w, l),
+    follow,
+    (w, l) => {
+      // La commande du samedi du lieu courant, en tête comme un rappel (affichée à l'avance).
+      const order = orderReminder(options.content, w, w.common.place);
+      return [
+        ...decisionReminderTexts(w, options.content, l),
+        ...(order === null ? [] : [{ quest: 'commande', ...order, split: false }]),
+      ];
+    },
+    (w) => agendaLines(options.content, w),
+    createStoryReaderOnDemand(deps, options.content, options.send ?? (() => undefined)),
+  );
   const tabs: Readonly<Record<TabId, Tab>> = {
-    quests: createQuestsTab(
-      deps,
-      (w, l) => sources.quests(w, l),
-      follow,
-      (w, l) => {
-        // La commande du samedi du lieu courant, en tête comme un rappel (affichée à l'avance).
-        const order = orderReminder(options.content, w, w.common.place);
-        return [
-          ...decisionReminderTexts(w, options.content, l),
-          ...(order === null ? [] : [{ quest: 'commande', ...order, split: false }]),
-        ];
-      },
-      (w) => agendaLines(options.content, w),
-      createStoryReaderOnDemand(deps, options.content, options.send ?? (() => undefined)),
-    ),
+    quests,
     villagers: createVillagersTab(deps, (w, l) => sources.villagers(w, l), shared),
     collections: createCollectionsTab(
       deps,
@@ -145,6 +148,7 @@ export function createCarnetTabs(options: CarnetTabsOptions): CarnetTabs {
     closed(w, l) {
       for (const tab of Object.values(tabs)) tab.closed(w, l);
     },
+    showAnnounced: (w, l) => quests.showAnnounced(w, l),
     follow,
     settings,
   };
