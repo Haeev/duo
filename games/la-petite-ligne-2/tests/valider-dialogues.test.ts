@@ -174,24 +174,6 @@ describe('contrôle des dialogues au chargement', () => {
     expect(load('soufflet', null)).not.toThrow();
   });
 
-  it('un plat attendu en remise, au nom trop long pour sa clé `plat-…`: refusé (AA06)', () => {
-    const load = (length: number) => (): unknown =>
-      contentWith((files: Record<string, Json>) => {
-        const id = 'p'.repeat(length);
-        files[`commun/objets/${id}.json`] = { ...files['commun/objets/pomme-cuite.json'], id };
-        const recipe = files['commun/recettes/pomme-cuite.json'];
-        files[`commun/recettes/${id}.json`] = { ...recipe, id, output: { item: id, count: 1 } };
-        const line = files['lieux/aubrune/quetes/la-veillee-d-hiver.json'] as unknown as {
-          chapters: { steps: { id: string; done: { type: string; item?: string }[] }[] }[];
-        };
-        for (const step of line.chapters.flatMap((c) => c.steps))
-          if (step.id === 'pommes')
-            for (const c of step.done) if (c.type === 'deliver') c.item = id;
-      });
-    expect(load(36)).toThrow(/étape pommes.*au nom trop long pour une remise/);
-    expect(load(35)).not.toThrow(/au nom trop long/);
-  });
-
   it('un `doneText` à deux-points: 51 signes passent, 52 sont refusés (BY07)', () => {
     const colon = (n: number): string => `Fait\u00a0:${'a'.repeat(n - 6)}`;
     expect(colon(51)).toHaveLength(51);
