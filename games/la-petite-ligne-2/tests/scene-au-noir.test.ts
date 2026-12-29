@@ -18,7 +18,7 @@ import { restoreWorld, snapshotOf } from '../src/sauvegarde/sauvegarde';
 import { tripSeconds } from '../src/simulation/voyage/index';
 import { gameContent, MEMBERS, newSim } from './aides';
 import { act, contextOf, wait } from './aides-l3';
-import { AUBRUNE, aubruneContent, both, quietAubrune, sceneNow } from './aides-scenes';
+import { aubruneContent, both, quietAubrune, sceneNow } from './aides-scenes';
 
 const content = aubruneContent();
 

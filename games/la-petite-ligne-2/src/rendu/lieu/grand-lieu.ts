@@ -28,7 +28,7 @@ import {
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { tileGrid } from '../../donnees/carte';
 import type { MapDef } from '../../donnees/schemas/lieu';
-import { DOORS, doorSills } from '../../donnees/seuils';
+import { DOORS, doorSills, wallTest } from '../../donnees/seuils';
 import type { InkKit } from '../encre/index';
 import { inkUnit } from '../encre/conversion';
 import { KIND, LAYER } from '../encre/couches';
@@ -563,6 +563,7 @@ export class TiledPlace {
             undefined,
             undefined,
             this.landmarkPoses.map((pose) => pose.footprint),
+            wallTest(map),
           );
     this.plants = ink === null ? null : plants;
     const kept: Footprint[] = [

@@ -14,3 +14,4 @@
 - `jx06-chantier-habille.webp`: la terre du chantier hors carte (ouest de Hautefonte), habillée de tas, planches, tombereaux et ornières; déclarés dans `beyond` de la fiche du lieu, 13 h, 17 h 30 et 10 h.
 - `jx03-cadran-de-la-halte.webp`: le plan de la pendule qui repart (lacet 45, 8 m, le même pour tous): 5 h 12 posé au centre pendant 1,4 s, puis l’heure du monde une fois l’aiguille arrivée. La joueuse est au quai, sous l’auvent, hors de l’image. Deux vues de l’Atelier, la halte tenue pleine comme en jeu.
 - `lisere-toit-du-tram-avant-apres.webp`: portière visée; à gauche (tramway), le toit du lanterneau devenait blanc vif; à droite, le liseré ne le recouvre plus.
+- `talus-du-tunnel-avant-apres.webp`: tête du tunnel, en (365,7; 54,5), (365,7; 56,5) et vue du dessus; avant en haut (la joueuse dans le talus jusqu’à la taille, puis au cou), après en bas: aucun talus là où le plan laisse marcher.
