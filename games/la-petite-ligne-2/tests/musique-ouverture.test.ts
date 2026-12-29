@@ -15,6 +15,7 @@ const { arrivalHoldSeconds, openingWaitSeconds } = table.timing;
 /** Une partie qui commence, des fichiers qui mettent `loadMs` à se décoder. */
 function opening(loadMs: number): {
   audio: ReturnType<typeof fakeAudio>;
+  warn: ReturnType<typeof vi.fn<(message: string) => void>>;
   director: ReturnType<typeof createMusicDirector>;
   play: (seconds: number) => Promise<void>;
 } {
@@ -22,6 +23,7 @@ function opening(loadMs: number): {
   Object.assign(world.common, { place: 'aubrune', phase: 'day', weather: 'clear', day: 3 });
   world.minutes = 10 * 60;
   const audio = fakeAudio();
+  const warn = vi.fn<(message: string) => void>();
   const director = createMusicDirector({
     host: audio.host,
     view: {
@@ -33,6 +35,7 @@ function opening(loadMs: number): {
     table,
     assetUrl: (file) => `/${file}`,
     random: fakeRandom,
+    warn,
     load: () =>
       new Promise((resolve) =>
         setTimeout(() => {
@@ -43,6 +46,7 @@ function opening(loadMs: number): {
   });
   return {
     audio,
+    warn,
     director,
     async play(seconds) {
       for (let t = 0; t < seconds; t += 0.5) {
@@ -95,7 +99,11 @@ describe('début de partie', () => {
   it('une machine trop lente est seule sans thème, puis les deux jouent ensemble (IN05)', async () => {
     vi.useFakeTimers();
     const [fast, slow] = [opening(200), opening(openingWaitSeconds * 1000 + 400)];
+    for (const { director } of [fast, slow]) void director.readyToOpen();
     await vi.advanceTimersByTimeAsync(openingWaitSeconds * 1000 + 1);
+    // Le journal de la machine lente le dit, pas celui de l'autre.
+    expect(fast.warn).not.toHaveBeenCalled();
+    expect(slow.warn.mock.calls).toEqual([[expect.stringMatching(/thèmes pas prêts après 2 s/)]]);
     await Promise.all([fast.play(1), slow.play(1)]);
     expect([fast, slow].map(({ audio }) => audio.starts.length)).toEqual([1, 0]);
     await Promise.all([fast.play(8), slow.play(8)]);

@@ -642,11 +642,20 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
       playJingle(id, own);
     },
     ready: () => ready,
-    readyToOpen: () =>
-      Promise.race([
+    async readyToOpen() {
+      const late = Symbol('late');
+      const wait = timing.openingWaitSeconds;
+      const first = await Promise.race([
         ready,
-        new Promise<void>((resolve) => setTimeout(resolve, timing.openingWaitSeconds * 1000)),
-      ]),
+        new Promise<symbol>((resolve) => {
+          setTimeout(() => {
+            resolve(late);
+          }, wait * 1000);
+        }),
+      ]);
+      if (first === late)
+        warn(`musique: thèmes pas prêts après ${String(wait)} s, la partie s'ouvre sans eux`);
+    },
     listenable: (trackId) => table.tracks[trackId] !== undefined,
     listen,
     stopListening: () => {

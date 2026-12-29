@@ -38,7 +38,7 @@ Chaque morceau = deux tiges mono qui bouclent ensemble (`fond`: basse, accompagn
 - **Renouvellement**: recalculés toutes les 0,5 s de pas de l'hôte. Dès qu'un silence finit, un cinquième s'ajoute au bout: en jeu, l'annonce ne descend jamais sous quatre silences à venir. Elle part dès l'arrivée, thème compris. Rien n'a changé: même référence, la tranche ne part pas.
 - **Pause de Duo**: les pas s'arrêtent, l'annonce reste. Au pire (150 graines par rythme, minutes réelles après la pause), le cinquième silence finit à 16,3 et la musique ne s'écarte du calendrier qu'à 18,4 (`rare`, la nuit); 17,1 et 20,8 en rythme normal; 23,2 et 28,1 pour les fêtes. Au-delà, elle joue sans silence jusqu'à la reprise. À la reprise, l'hôte rejoue le temps passé: les silences entendus comptent. En heure du jeu, une pause ne coûte rien: l'horloge est arrêtée.
 - **Annonce absente** (avant l'hôte, dans le train): la musique joue sans silence. La régie ne calcule jamais rien elle-même.
-- **Poids** (octets de JSON): 130 dans l'état, 230 par message, à chaque silence fini. Tranche « lieu » au pire: 25 502 (`tests/tailles.test.ts`), plus 1 200 pour le tram (ESTIMATION, pas une mesure: deux joueurs à bord, dix rendez-vous, huit arrêts d'horloge), plus 130, soit 26 832 sur 32 768. La foule ne garde rien dans l'état.
+- **Poids** (octets de JSON): 130 dans l'état, 230 par message, à chaque silence fini. Tranche « lieu » au pire, annonce comprise: 25 631 (`tests/tailles.test.ts`), plus 1 200 pour le tram (ESTIMATION, pas une mesure: deux joueurs à bord, dix rendez-vous, huit arrêts d'horloge), soit 26 831 sur 32 768. La foule ne garde rien dans l'état.
 
 ## Écouter un air depuis le carnet
 
