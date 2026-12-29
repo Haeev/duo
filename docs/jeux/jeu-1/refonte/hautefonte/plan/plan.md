@@ -742,6 +742,27 @@ Les nombres sont des exemples; le vrai fichier sort de `dessiner_circulation.py`
 
 **L'entrée de la rue à 6 h 30**: la charrette du fleuriste au débouché de la place, deux fiacres du tour B, un du tour A, deux charrettes au sud. Le cadre reste sans aucun passant 22 % du temps à cette heure, et 25 % à 22 h.
 
+### 5.8 La chaussée nue: plan du 2026-12-29 (proposition, rien de posé)
+
+![La chaussée de la Lampisterie, vue du dessus](chaussee.png)
+
+Source: `dessiner_chaussee.py`. Médiane du plus grand cercle de chaussée vide (m), selon ce que l'on ajoute; la mesure est celle de 5.7, inchangée, et la dernière colonne compte aussi ce qui est au sol.
+
+| Heure | Aujourd'hui | Voitures qui roulent | Et avancées meublées | Et ce qui est au sol | Bout de la rue: aujourd'hui, tout compris |
+|---|---|---|---|---|---|
+| 7 h | 15,6 | 13,0 | 13,0 | **10,3** | 14,6, 10,0 m |
+| 12 h | 14,4 | 13,0 | 13,0 | **10,3** | 12,8, 12,6 m |
+| 18 h | 14,4 | 13,0 | 13,0 | **10,3** | 12,8, 12,6 m |
+| 22 h | 15,6 | 15,6 | 15,2 | **10,3** | 16,1, 12,6 m |
+
+- **Quatre passages peints**, là où la foule traverse déjà: débouché de la rue des Voyageurs, bras nord, ouest et sud du carrefour (le bras est l'est déjà). Le moteur sait les peindre. C'est ce qui réduit le vide: 13,0 à 10,3 m.
+- **Deux avancées de trottoir**, rive ouest, entre les places de quai: la rue à sens unique n'a plus besoin de ses 8 m. Un réverbère avancé sur l'une, un banc sur l'autre. Elles ne changent presque pas la mesure, mais elles cassent le long ruban et protègent qui traverse.
+- **Six bouches d'égout**, juste avant chaque passage. Le modèle existe (26 triangles), la rue n'en a aucune.
+- **Reste vide**: le milieu de la file, entre la rue des Voyageurs et le carrefour. C'est là que passent les voitures, 47 à 81 % du temps dans le cadre.
+- **Écarté**: les rails et les aiguilles (le tram ne passe pas ici, et la foule lit les rails comme une voie à ne pas longer); un sol différent pour la station (aucune nature de sol ne convient).
+- **Impossible sans modèle ni dessin neuf**: flaques, crottin, paille des Halles, marquage des stations. À rouvrir avec la question du plafond des décors.
+- **À vérifier avant de poser**: qu'un passage ajouté au graphe ne change pas le chemin des couloirs de foule ni les essais du tramway; que l'avancée reçoit bien sa bordure; que rien ne cache les vitrines.
+
 ## 6. Distances et temps de marche, confrontés à l'horloge
 
 Une minute de jeu dure 2,1 s réelles: on y fait 3,1 m. Les distances « du dossier 03 » sont celles d'avant la section 11.
