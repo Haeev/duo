@@ -656,6 +656,8 @@ export function assembler(
   }
   if (oublies.length > 0) throw new ErreurPlan(oublies);
   carte.doors = portes;
+  if (src.zones.musique !== undefined)
+    carte.musicZones = src.zones.musique.map(({ nom, poly }) => ({ name: nom, polygon: poly }));
   // Les points d'intérêt des nœuds souterrains: leur place sur la colline, leur nœud dans la pièce.
   for (const p of plan.points_interet)
     if (plan.noeuds[p.noeud]?.dans !== undefined)

@@ -231,6 +231,13 @@ export const ZoneSchema = v.strictObject({
 export type ZoneDef = v.InferOutput<typeof ZoneSchema>;
 
 /**
+ * Où la musique du lieu change sans que la zone de jeu change (la berge du bourg entend la rivière).
+ * Posée par-dessus `zones`, elle passe devant; `name`: le nom que lisent les règles de la musique.
+ */
+export const MusicZoneSchema = v.strictObject({ name: IdSchema, polygon: PolygonSchema });
+export type MusicZoneDef = v.InferOutput<typeof MusicZoneSchema>;
+
+/**
  * Verrou d'histoire: un passage fermé par un obstacle visible (`object`, `null` tant que le décor
  * n'est pas posé) qui s'ouvre quand toutes les conditions `opens` sont vraies (d'ordinaire un fait
  * retenu, `remembered`). Fermé, ses rectangles bloquent comme un mur (un portail et un portillon
@@ -503,6 +510,8 @@ export const MapSchema = v.strictObject({
   terrain: v.optional(TerrainSchema),
   floor: v.optional(FloorSchema),
   zones: v.optional(v.record(IdSchema, ZoneSchema)),
+  /** Dans l'ordre: la première qui contient le joueur l'emporte. */
+  musicZones: v.exactOptional(v.array(MusicZoneSchema)),
   locks: v.optional(v.record(IdSchema, LockSchema)),
   /** Graphe des chemins tiré du plan: les habitants marchent dessus (absent: A* sur la grille). */
   graph: v.optional(PathGraphSchema),
