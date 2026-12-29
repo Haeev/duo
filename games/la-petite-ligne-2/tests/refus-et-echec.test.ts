@@ -40,8 +40,7 @@ function facingOldDuo(duo: Host): Host {
 
 function guestOnOldDuo<T extends object>(duo: T): T {
   return new Proxy(duo, {
-    get: (target, key) =>
-      key === 'savesGuarded' ? false : (Reflect.get(target, key) as unknown),
+    get: (target, key) => (key === 'savesGuarded' ? false : (Reflect.get(target, key) as unknown)),
   });
 }
 
