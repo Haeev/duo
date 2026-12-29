@@ -327,7 +327,7 @@ describe('file des avis', () => {
         ?.chapters.flatMap((c) => c.steps)
         .find((s) => s.id === last?.step)?.doneText;
       expect(h.run(60_000).map((s) => s.text)).toEqual([
-        `${String(count)} étapes franchies par Ada. ${fact ?? '?'}`,
+        `${String(count)} étapes franchies par Ada, dont celle-ci. ${fact ?? '?'}`,
       ]);
     }
   });
@@ -589,7 +589,9 @@ describe('file des avis', () => {
     remember(contextOf(h.sim), `entendu.${AUBRUNE}.firmin-reglement.j0`, 1, 0);
     h.lines.onEvent({ type: 'quest_step_done', quest, step, by: 0 });
     h.run(1000);
-    expect(h.raw()).toBe(`Étape franchie par Ada. ${fact} À lire au carnet\u00a0(C).`);
+    expect(h.raw()).toBe(
+      `Étape franchie par Ada. ${fact} À\u00a0lire\u00a0au\u00a0carnet\u00a0(C).`,
+    );
   });
 
   it('deux étapes d’une même suite: deux lignes, chacune son fait', async () => {
@@ -623,7 +625,7 @@ describe('file des avis', () => {
       h.lines.onEvent({ type: 'quest_step_done', quest, step, by: 0 });
     }
     expect(h.run(30_000).map((s) => s.text)).toEqual([
-      `4 étapes franchies par Ada. ${fact ?? '?'} À lire au carnet (C).`,
+      `4 étapes franchies, dont celle-ci. ${fact ?? '?'} À lire au carnet (C).`,
     ]);
     const reader = createStoryReader(
       { invalidate: () => undefined, goto: () => undefined, keyLabel: azertyLabel },
@@ -729,13 +731,13 @@ describe('file des avis', () => {
     expect(read(step('La douche est payée.', 'A'), step('Le four brûle bleu.', 'B'))).toBe(
       '2 étapes franchies. La douche est payée. Le four brûle bleu.',
     );
-    // Une seule a son texte: on le lit, avec le nombre des autres.
+    // Une seule a son texte: on le lit, avec leur nombre, et la ligne dit que c'est l'une d'elles.
     expect(read(step('La douche est payée.', 'A'), step(null, 'B'))).toBe(
-      '2 étapes franchies. La douche est payée.',
+      '2 étapes franchies, dont celle-ci. La douche est payée.',
     );
     expect(
       read(step('La douche est payée.', 'A'), step('Le four brûle bleu.', 'B'), step(null, 'C')),
-    ).toBe('3 étapes franchies. Le four brûle bleu.');
+    ).toBe('3 étapes franchies, dont celle-ci. Le four brûle bleu.');
     expect(read(step(null, 'A'), step(null, 'B'))).toBe('2 étapes franchies dans « A », « B ».');
     const long = 'Une chose bien longue à dire est faite. '.repeat(3);
     expect(read(step(long, 'A'), step(long, 'A'))).toBe('2 étapes franchies dans « A ».');
@@ -796,7 +798,7 @@ describe('file des avis', () => {
     h.run(UI_TUNING.stepLine.staleMs + 1000, true);
     const [seen] = h.run(1000);
     expect(seen?.text).toBe(
-      `2 étapes franchies par Ada. ${factOf('la-robe-et-la-cloche', 'version')} À lire au carnet (C).`,
+      `2 étapes, dont celle-ci. ${factOf('la-robe-et-la-cloche', 'version')} À lire au carnet (C).`,
     );
     const reader = createStoryReader(
       { invalidate: () => undefined, goto: () => undefined, keyLabel: azertyLabel },
@@ -838,6 +840,14 @@ describe('file des avis', () => {
           // La première suite est celle que C ouvre: seule, son fait est cité.
           if (cited.length === 1) expect(cited[0]?.quest).toBe(titleOf(line?.stories[0]?.quest));
           for (const c of cited) expect([...open].map(titleOf), text).toContain(c.quest);
+          // Et la page ouverte est la sienne: jamais « À lire » après un fait sans conversation (CY03).
+          if (cited.length === 1) expect(line?.stories[0], text).toEqual(cited[0]?.stories[0]);
+          // Jamais deux fois deux-points: la tête qui en a un ne précède pas un fait qui en a (CX04).
+          if (/^\d+ étapes(, dont)?\u00a0:/.test(text))
+            for (const c of cited) expect(c.fact, text).not.toContain(':');
+          // Un seul fait pour plusieurs étapes: la ligne dit que c'est l'une d'elles (CZ03).
+          if (cited.length === 1)
+            expect(text).toMatch(/^\d+ étapes.*, dont( celle-ci\.|\u00a0:) |^1 étape sur \d+\. /);
         }
       }
     // Au milieu de neuf autres: le fait se lit encore, même le plus long.
@@ -911,7 +921,7 @@ describe('file des avis', () => {
       const seen = h.run(before);
       expect(seen).toHaveLength(1);
       expect(seen[0]?.text).toBe(
-        `3 étapes franchies par Ada. ${fact('la-robe-et-la-cloche', 'version')} À lire au carnet (C).`,
+        `3 étapes, dont celle-ci. ${fact('la-robe-et-la-cloche', 'version')} À lire au carnet (C).`,
       );
       expect(reader.takeAnnounced(h.sim.world, 1)).toBe('la-robe-et-la-cloche');
       h.run(3000, true);
@@ -1007,19 +1017,116 @@ describe('file des avis', () => {
     // Un fait sans récit ne se cite pas: la suite à lire se nomme, puis cède, puis le prénom.
     const other = step(long, 'B', false, 'Alix');
     expect(read(other, step('Un fait court.', 'A', true, 'Alix'))).toBe(
-      '2 étapes franchies par Alix. Un fait court. À lire au carnet (C) : « A ».',
+      '2 étapes franchies par Alix, dont celle-ci. Un fait court. À lire au carnet (C) : « A ».',
     );
-    expect(
-      read(other, step('Un fait un peu moins court, disons.', 'Une suite', true, 'Alix')),
-    ).toBe(
-      '2 étapes franchies par Alix. Un fait un peu moins court, disons. À lire au carnet (C).',
+    const read1 = 'À lire au carnet (C).';
+    const forms: readonly [string, string][] = [
+      ['Un fait un peu long, disons.', '2 étapes franchies par Alix, dont celle-ci.'],
+      ['Un fait de quarante signes, ou à peu près.', '2 étapes franchies, dont celle-ci.'],
+      ['Un fait de cinquante signes, ni plus ni moins, là.', '2 étapes, dont celle-ci.'],
+      [long, '2 étapes, dont :'],
+      // Un deux-points par phrase: celui du fait suffit.
+      ['Un fait de cinquante signes : ni plus ni moins, là.', '2 étapes, dont celle-ci.'],
+      [long.replace(' pour', ' : pour').replace(', ici', ''), '1 étape sur 2.'],
+    ];
+    for (const [fact, head] of forms)
+      expect(read(other, step(fact, 'Une suite', true, 'Alix'))).toBe(`${head} ${fact} ${read1}`);
+    // Plusieurs faits: la tête courte cède aussi la place quand l'un d'eux a son deux-points.
+    const [a, b] = ['Marthe a compté : trois cloches en tout.', 'Un second fait, tout bon.'];
+    expect(read(step(b, 'A', true, null), step(a.replace(' :', ','), 'A', true, null))).toBe(
+      `2 étapes : ${b} ${a.replace(' :', ',')} ${read1}`,
     );
-    const middle = 'Un fait de cinquante signes, ni plus ni moins, là.';
-    expect(read(other, step(middle, 'A', true, 'Alix'))).toBe(
-      `2 étapes franchies. ${middle} À lire au carnet (C).`,
+    expect(read(step(b, 'A', true, null), step(a, 'A', true, null))).toBe(
+      `2 étapes franchies, dont celle-ci. ${a} ${read1}`,
     );
-    expect(read(other, step(long, 'A', true, 'Alix'))).toBe(
-      `2 étapes : ${long} À lire au carnet (C).`,
+  });
+
+  it('une étape sans conversation ne prend pas la place de celle qu’on peut lire (CY03)', async () => {
+    // Bob en boutique: Alix parle à Firmin, dégage la tranchée, puis atteint le wagon.
+    const { h, reader, fact } = await grouped([
+      { quest: 'la-minute-d-ecart', step: 'article-7', missed: true },
+      { quest: 'la-minute-d-ecart', step: 'tranchee', missed: false },
+      { quest: 'la-minute-d-ecart', step: 'wagon', missed: false },
+    ]);
+    expect(h.run(1000)[0]?.text).toBe(
+      `3 étapes franchies, dont celle-ci. ${fact('la-minute-d-ecart', 'article-7')} À lire au carnet (C).`,
+    );
+    expect(reader.takeAnnounced(h.sim.world, 1)).toBe('la-minute-d-ecart');
+    reader.open(h.sim.world, 1, 'la-minute-d-ecart');
+    expect(reader.render(h.sim.world, 1, '').right?.[0]?.dataset.page).toBe(
+      'talk:firmin-reglement',
+    );
+  });
+
+  it('une conversation lue pendant la visite du carnet ne revient pas en avis (CY02)', async () => {
+    for (const before of [500, 6000]) {
+      const { h, reader, fact } = await grouped([
+        { quest: 'la-minute-d-ecart', step: 'confidence', missed: true },
+        { quest: 'la-guerre-de-la-soupe', step: 'truite', missed: false },
+        { quest: 'la-robe-et-la-cloche', step: 'version', missed: true },
+      ]);
+      h.run(before);
+      expect(reader.takeAnnounced(h.sim.world, 1)).toBe('la-robe-et-la-cloche');
+      h.run(1000, true);
+      // Carnet ouvert, il lit aussi l'autre conversation.
+      remember(contextOf(h.sim), storyReadKey(AUBRUNE, 'honorine-confidence', 1), true, 1);
+      h.run(3000, true);
+      expect(
+        h.run(40_000).map((s) => s.text),
+        String(before),
+      ).toEqual([`Étape franchie par Ada. ${fact('la-guerre-de-la-soupe', 'truite')}`]);
+    }
+  });
+
+  it('ligne lue jusqu’au bout, puis C: les étapes non dites reviennent tant que C sert (CY05)', async () => {
+    for (const [wait, back] of [
+      [5000, true],
+      [UI_TUNING.storyOpenMs + 1000, false],
+    ] as const) {
+      const { h, reader, fact } = await grouped([
+        { quest: 'la-minute-d-ecart', step: 'confidence', missed: true },
+        { quest: 'la-guerre-de-la-soupe', step: 'truite', missed: false },
+        { quest: 'la-robe-et-la-cloche', step: 'version', missed: true },
+      ]);
+      const [whole] = h.run(12_000);
+      expect(whole?.ms).toBeLessThan(12_000);
+      expect(h.run(wait)).toEqual([]);
+      expect(reader.takeAnnounced(h.sim.world, 1)).toBe(back ? 'la-robe-et-la-cloche' : null);
+      h.run(3000, true);
+      const seen = h.run(40_000).map((s) => s.text);
+      expect(seen).toHaveLength(back ? 2 : 0);
+      if (!back) continue;
+      expect(seen[0]).toContain(fact('la-minute-d-ecart', 'confidence'));
+      expect(seen[1]).toContain(fact('la-guerre-de-la-soupe', 'truite'));
+    }
+  });
+
+  it('des étapes toutes faites à deux: la ligne groupée le dit, au rang du prénom (CZ07)', () => {
+    const step = (fact: string, together: boolean): StepLine => ({
+      text: '',
+      extraMs: 0,
+      quest: 'A',
+      fact,
+      written: true,
+      by: null,
+      together,
+      stories: [],
+    });
+    const read = (...lines: StepLine[]): string =>
+      stepsLine(lines, 'C')?.text.replaceAll('\u00a0', ' ') ?? '';
+    expect(read(step('Un.', true), step('Deux.', true))).toBe(
+      '2 étapes franchies à deux. Un. Deux.',
+    );
+    expect(read(step('Un.', true), step('Deux.', false))).toBe('2 étapes franchies. Un. Deux.');
+    const long = `${'Un fait. '.repeat(6)}Fin.`;
+    expect(long).toHaveLength(58);
+    expect(read(step(long, true), step(long, true))).toBe(
+      `2 étapes franchies à deux, dont celle-ci. ${long}`,
+    );
+    const longer = `${'Un fait. '.repeat(6)}Un autre.`;
+    expect(longer).toHaveLength(63);
+    expect(read(step(longer, true), step(longer, true))).toBe(
+      `2 étapes franchies, dont celle-ci. ${longer}`,
     );
   });
 
