@@ -330,7 +330,7 @@
         "says": "Georgette siffle, je grimpe. À samedi !"
       },
       {
-        "says": "C'est l'heure, et l'heure, c'est ma réputation. À samedi !"
+        "says": "Frein desserré: je ne retiens plus Georgette. À samedi !"
       }
     ],
     "leavesOnFoot": {
@@ -349,7 +349,7 @@
           ]
         },
         {
-          "says": "Tant pis pour le train: je passe la nuit à la pension.",
+          "says": "Partie sans moi ! Le chauffeur s'en tire. Je dors à la pension.",
           "when": [
             {
               "type": "time_is",

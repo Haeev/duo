@@ -321,3 +321,35 @@ describe('la charrette des quatre-saisons', () => {
         expect(line.price, line.item).toBeGreaterThanOrEqual(best(line.item));
   });
 });
+
+describe('les heures du siège', () => {
+  it('la porte, le carnet et Corbière disent la même heure de fermeture, en semaine et le samedi', () => {
+    const door = place.map.doors?.['porte-siege'];
+    if (door === undefined) throw new Error('porte du siège absente');
+    const sim = throughArrival(content);
+    const closing = (weekday: number): number => {
+      sim.world.common.day = weekday;
+      let last = 0;
+      for (let minute = 0; minute < 1440; minute += 15) {
+        sim.world.minutes = minute;
+        if (doorRefusal(sim, 0, door) === null) last = minute + 15;
+      }
+      return last / 60;
+    };
+    // Jour 9: un mardi; jour 13: un samedi; jour 14: un dimanche.
+    expect([closing(TUESDAY), closing(13), closing(14)]).toEqual([18, 12, 0]);
+    const objectives = Object.values(place.quests)
+      .flatMap((quest) => JSON.stringify(quest).match(/"objective":"[^"]*bureau 511[^"]*"/g) ?? [])
+      .join();
+    for (const text of [door.says ?? '', objectives]) {
+      expect(text).toMatch(/8 h 30 à 18 h/);
+      expect(text).toMatch(/samedi (de )?9 h à 12 h/);
+    }
+    const said = JSON.stringify(
+      place.dialogues.find((d) => d.id === 'corbiere-premiere-visite')?.nodes,
+    );
+    expect(said).toMatch(/"passage-samedi":[^}]*avant midi/);
+    expect(said).toMatch(/"passage-semaine":[^}]*avant dix-huit heures/);
+    expect(said).toMatch(/"saturday"\]\}\],"next":"passage-samedi"/);
+  });
+});

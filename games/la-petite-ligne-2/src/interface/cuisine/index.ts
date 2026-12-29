@@ -23,6 +23,7 @@ import type { MealBeat } from '../../simulation/cuisine/reglages';
 import { mealBeatsBetween, mealSceneOver } from '../../simulation/cuisine/scene';
 import type { Intent } from '../../simulation/noyau/entrees';
 import type { GameEvent } from '../../simulation/noyau/evenements';
+import { watchKeys } from '../clavier-perdu';
 import { itemThumb } from '../pictos';
 import { isBack, type KeysOf } from '../touches';
 import { cookPicto as picto, gaugeHtml, PICTOS } from './jauge';
@@ -301,11 +302,11 @@ export function createKitchen(
   };
   keyTarget.addEventListener('keydown', onDown);
   keyTarget.addEventListener('keyup', onUp);
-  /** Fenêtre quittée ou pause: la touche levée ira ailleurs, le plat ne brûle pas pour autant. */
+  /** Clavier parti ou pause: la touche levée ira ailleurs, le plat ne brûle pas pour autant. */
   const loseKeys = (): void => {
     if (screen.kind === 'play') screen.game.drop();
   };
-  keyTarget.addEventListener('blur', loseKeys);
+  const watch = watchKeys(keyTarget, loseKeys);
 
   function onEvent(event: GameEvent): void {
     const me = view.localIndex();
@@ -555,7 +556,8 @@ export function createKitchen(
       const dt = dtMs / 1000;
       if (screen.kind === 'play') {
         const before = screen.game.view();
-        const grade = screen.game.update(dt);
+        // Clavier parti: le geste attend, aucun ne se note pendant l'absence.
+        const grade = screen.game.update(watch.away() ? 0 : dt);
         const after = screen.game.view();
         if (after.lastMark !== null && after.lastMarkAge < before.lastMarkAge)
           options.onCue?.({ type: 'mark', kind: before.kind, grade: after.lastMark });
@@ -580,7 +582,7 @@ export function createKitchen(
     dispose() {
       keyTarget.removeEventListener('keydown', onDown);
       keyTarget.removeEventListener('keyup', onUp);
-      keyTarget.removeEventListener('blur', loseKeys);
+      watch.dispose();
       root.remove();
       meal.remove();
     },

@@ -37,6 +37,7 @@ import { createPlaceAssembler, PLACE_PART_CHANNEL, PlacePartSchema } from './eta
 import { createProgressAssembler, PROGRESS_PART_CHANNEL, ProgressPartSchema } from './progression';
 import { NET_SETTINGS, type NetSettings } from './reglages';
 import { dayAndMinutes, gameTime } from '../simulation/monde/trains-appeles';
+import { groundAimId, groundTarget } from '../simulation/briques/ramasser';
 import { unpackCommon } from './tranches';
 
 /** Où en est le lieu chez l'invité: le jeu montre l'attente pendant `switching`. */
@@ -65,6 +66,12 @@ export interface Guest {
    * (`alpha` de la boucle), geste prédit. Objet neuf, à ne pas garder d'une image à l'autre.
    */
   render(nowMs: number, alpha: number): WorldState | null;
+  /**
+   * L'état d'où ce joueur agit: le dernier connu, lui-même à la place et dans le geste prédits, sans
+   * la pile qu'il vient de ramasser (l'hôte l'a dit, l'état du lieu arrive jusqu'à 6 pas après).
+   * La bulle et le geste prédit en partent. Lecture pure.
+   */
+  predicted(): WorldState | null;
   /** Personnage de cette machine, d'après l'identifiant de membre; `null` avant le premier état. */
   localIndex(): PlayerIndex | null;
   /** Intention du joueur: part au prochain pas; un début de geste est joué tout de suite. */
@@ -173,6 +180,8 @@ export function createGuest(
   /** Pas locaux depuis le dernier instantané (estimation du pas courant de l'hôte). */
   let stepsSinceFast = 0;
   let gesture: PendingGesture | null = null;
+  /** L'objet au sol que l'hôte dit ramassé, le temps que l'état du lieu le retire. */
+  let pickedUp: { readonly target: string; readonly tick: number } | null = null;
   let lastRender: number | null = null;
   let me: PlayerIndex | null = null;
 
@@ -216,6 +225,7 @@ export function createGuest(
     snapshots.clear();
     walk.reset();
     gesture = null;
+    pickedUp = null;
     status = { kind: 'switching', from: before, to };
     for (const listener of switchListeners) listener({ from: before, to });
   }
@@ -239,7 +249,12 @@ export function createGuest(
   }
 
   function onEvents(message: { tick: number; events: readonly GameEvent[] }): void {
+    // Poches pleines: il en reste au sol, la pile ne disparaît pas.
+    const partial = message.events.some((e) => e.type === 'pockets_full' && e.player === me);
     for (const event of message.events) {
+      if (event.type === 'gesture_done' && event.player === me && !partial)
+        if (event.target !== null && groundTarget(event.target))
+          pickedUp = { target: event.target, tick: message.tick };
       if (gesture !== null && 'player' in event && event.player === me) {
         if (event.type === 'gesture_started' && gesture.confirmed === null) {
           // Déjà joué par prédiction: on ne le rejoue pas.
@@ -277,6 +292,7 @@ export function createGuest(
         const done = placeParts.receive(message);
         if (done === null) return;
         place = { tick: done.tick, id: done.target, place: done.state };
+        if (pickedUp !== null && done.tick >= pickedUp.tick) pickedUp = null;
         stale = true;
       }),
     net.channel(CHANNEL.events, { mode: 'reliable', schema: EventsSchema }).onMessage(onEvents),
@@ -340,6 +356,29 @@ export function createGuest(
     return { ...w, players: both };
   }
 
+  function predicted(): WorldState | null {
+    const w = world();
+    if (w === null || me === null || behind(w)) return w;
+    const shown = withGesture(w);
+    const body = walk.place();
+    const mine = shown.players[me];
+    const moved = body === null ? mine : { ...mine, body: { ...body } };
+    const id = shown.common.place;
+    const here = shown.places[id];
+    const gone = pickedUp?.target;
+    return {
+      ...shown,
+      players: me === 0 ? [moved, shown.players[1]] : [shown.players[0], moved],
+      places:
+        gone === undefined || here === undefined
+          ? shown.places
+          : {
+              ...shown.places,
+              [id]: { ...here, ground: here.ground.filter((g) => groundAimId(g.id) !== gone) },
+            },
+    };
+  }
+
   function moverOf(target: { x: number; y: number; facing: number; speed: number }): Mover {
     return { x: target.x, y: target.y, facing: target.facing, speed: target.speed };
   }
@@ -349,6 +388,7 @@ export function createGuest(
       return world() !== null;
     },
     world,
+    predicted,
     render(nowMs, alpha) {
       const w = world();
       if (w === null) return null;
@@ -410,19 +450,19 @@ export function createGuest(
     },
     queueIntent(intent) {
       intents.push(intent);
-      const w = world();
+      const w = predicted();
       if (w === null || me === null || gesture !== null) return;
-      const predicted = predictor.gesture(withGesture(w), me, intent);
-      if (predicted === null) return;
+      const begun = predictor.gesture(w, me, intent);
+      if (begun === null) return;
       gesture = {
-        gesture: predicted,
+        gesture: begun,
         seq: null,
         startTick: hostTick + stepsSinceFast,
         confirmed: null,
         age: 0,
       };
       // Réponse au pas même de l'appui: animation, son et rebond de la cible partent d'ici.
-      emit({ type: 'gesture_started', player: me, clip: predicted.clip, target: predicted.target });
+      emit({ type: 'gesture_started', player: me, clip: begun.clip, target: begun.target });
     },
     step(frame) {
       const sentIntents = intents.splice(0, 16);
@@ -460,6 +500,7 @@ export function createGuest(
       snapshots.clear();
       walk.reset();
       gesture = null;
+      pickedUp = null;
       lastRender = null;
     },
     stats() {

@@ -523,6 +523,56 @@ describe('gabarit: un lieu de plus', () => {
     expect(content.resources['fouille-roche']).toBeDefined();
   });
 
+  it('FB06: une ressource réservée citée hors du lot est refusée à la fabrication, lot nommé', () => {
+    const root = mkdtempSync(path.join(tmpdir(), 'duo-ressources-'));
+    const put = (file: string, value: unknown): void => {
+      mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+      writeFileSync(path.join(root, file), JSON.stringify(value));
+    };
+    const prop = (series: string | null): object => ({
+      series,
+      bricks: [{ brick: 'harvest', resource: 'caisse' }],
+    });
+    try {
+      put('donnees/commun/ressources/caisse.json', { id: 'caisse' });
+      // Un meuble du même nom que la ressource ne la cite pas.
+      put('donnees/commun/meubles/caisse.json', { id: 'caisse', series: null, bricks: [] });
+      put('donnees/lieux/bourg/carte.json', { objects: [{ id: 'a', type: 'caisse' }] });
+      put('donnees/commun/meubles/tas.json', prop('rue'));
+      put('donnees/lieux/ville/carte.json', { objects: [{ id: 'b', resource: 'caisse' }] });
+      put('donnees-src/lieux/ville/lot.json', {
+        ...{ schema: 1, series: ['rue'], portraits: [], pourquoi: 'essai' },
+        ressources: ['caisse'],
+      });
+      expect(readLots(root), 'le lieu et ses meubles la citent').toHaveLength(1);
+
+      put('donnees/commun/meubles/tas-commun.json', prop(null));
+      expect(() => readLots(root)).toThrow(
+        /ville\/lot\.json: ressource « caisse » réservée au lot de ville, mais citée par donnees\/commun\/meubles\/tas-commun\.json/,
+      );
+      rmSync(path.join(root, 'donnees/commun/meubles/tas-commun.json'));
+      put('donnees/lieux/bourg/carte.json', { objects: [{ id: 'a', resource: 'caisse' }] });
+      expect(() => readLots(root)).toThrow(
+        /réservée au lot de ville, mais citée par donnees\/lieux\/bourg\/carte\.json/,
+      );
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it('FB06: en jeu, une ressource réservée à un autre lot est nommée avec ce lot', () => {
+    const files = dataFiles();
+    const id = 'fouille-roche';
+    const start = Object.fromEntries(
+      Object.entries(files).filter(([file]) => file !== `commun/ressources/${id}.json`),
+    );
+    const reserved = new Map([[id, ID]]);
+    expect(() => loadContent(start, new Set(), reserved)).toThrow(
+      /ressource « fouille-roche » réservée au lot de lieu-factice/,
+    );
+    expect(() => loadContent(start)).toThrow(/ressource inconnue « fouille-roche »/);
+  });
+
   it('le lieu du gabarit, arrivé par son lot, est jouable comme les autres', async () => {
     const files = dataFiles();
     for (const file of plan(path.join(PAQUET, 'donnees', '_gabarits'), 'lieu', ID, null))

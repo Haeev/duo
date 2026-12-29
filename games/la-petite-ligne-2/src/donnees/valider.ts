@@ -17,7 +17,7 @@ import type { DialogueDef } from './schemas/dialogue';
 import { GROUP_MAX_SPAN, PLACE_BRICK_OBJECTS_MAX, type MapObject } from './schemas/lieu';
 import type { PropDef } from './schemas/meuble';
 import type { Look } from './schemas/personnage';
-import { validateHarvestContent } from './schemas/recolte';
+import { missingResource, validateHarvestContent } from './schemas/recolte';
 import { validateFarmContent } from '../simulation/elevage/valider';
 import type { Condition, Effect } from './schemas/regles';
 import type { RailVehicleDef } from './schemas/vehicule';
@@ -374,7 +374,20 @@ function checkBricks(content: Content, prop: PropDef, problems: string[]): void 
 
 function checkShop(content: Content, place: PlaceContent, shop: ShopDef, problems: string[]): void {
   const at = `lieu ${place.def.id}, commerce ${shop.id}`;
-  if (!place.villagers.some((v) => v.id === shop.keeper))
+  if (shop.unattended !== undefined) {
+    // Un tronc: personne à qui parler, rien à lui vendre, aucune amitié à gagner.
+    const { keeper, buys, friendship, dailyNeeds, dailyBuyCap, refusal, lines, talk } = shop;
+    if (keeper !== '') problems.push(`${at}: \`keeper\` ou \`unattended\`, pas les deux`);
+    const extra = { friendship, dailyNeeds, dailyBuyCap, refusal, lines, talk };
+    const spoken = Object.entries(extra).flatMap(([key, value]) =>
+      value === undefined ? [] : key,
+    );
+    if (buys.length > 0) spoken.unshift('buys');
+    if (spoken.length > 0)
+      problems.push(`${at}: sans vendeur (\`unattended\`), donc sans ${spoken.join(', ')}`);
+  } else if (shop.keeper === '')
+    problems.push(`${at}: ni \`keeper\` (l'habitant qui le tient) ni \`unattended\` (un tronc)`);
+  else if (!place.villagers.some((v) => v.id === shop.keeper))
     problems.push(`${at}: habitant inconnu « ${shop.keeper} »`);
   for (const problem of shopProblems(content, shop)) problems.push(`${at}: ${problem}`);
   for (const c of shop.when ?? []) checkCondition(content, c, `${at}, when`, problems);
@@ -392,7 +405,7 @@ function checkOwnResource(
 ): void {
   const own = content.resources[id];
   if (own === undefined) {
-    problems.push(`${where}: ressource inconnue « ${id} »`);
+    problems.push(`${where}: ${missingResource(content, id)}`);
     return;
   }
   const brick = prop.bricks.find((b) => b.brick === 'harvest');

@@ -6,12 +6,15 @@
     "fadeSeconds": 4,
     "listenFadeSeconds": 0.8,
     "arrivalHoldSeconds": 5,
+    "arrivalPlaySeconds": 60,
     "zoneHoldSeconds": 18,
     "stillHoldSeconds": 5,
     "stillSpeed": 0.2,
     "doorHoldSeconds": 2,
-    "resyncSeconds": 0.25,
+    "resyncSeconds": 0.08,
     "resyncHoldSeconds": 2,
+    "resyncFadeSeconds": 0.3,
+    "entranceFadeSeconds": 2,
     "jingleCooldownSeconds": 2,
     "otherPlayerDb": -3,
     "residentTracks": 1,
@@ -34,7 +37,8 @@
     }
   },
   "bands": {
-    "cinq-douze": [4.75, 5.5],
+    "cinq-douze": [4.75, 5.25],
+    "apres-douze": [5.25, 5.75],
     "aube": [5, 8],
     "matin": [8, 12.5],
     "apres-midi": [12.5, 18],
@@ -230,7 +234,25 @@
   "rules": [
     {
       "id": "sonnerie-mystere",
-      "when": { "scenes": ["la-sonnerie-de-5h12", "sonnerie"] },
+      "when": { "scenes": ["la-sonnerie-de-5h12", "l-autorail-creme"], "fromBeat": 2 },
+      "play": "mystere",
+      "pacing": "steady"
+    },
+    {
+      "id": "pose-longue-mystere",
+      "when": { "scenes": ["la-pose-longue"], "fromBeat": 3 },
+      "play": "mystere",
+      "pacing": "steady"
+    },
+    {
+      "id": "coups-a-nu",
+      "when": { "scenes": ["la-sonnerie-de-5h12", "la-pose-longue", "l-autorail-creme"] },
+      "play": null,
+      "pacing": "steady"
+    },
+    {
+      "id": "sonnerie-d-essai",
+      "when": { "scenes": ["sonnerie"] },
       "play": "mystere",
       "pacing": "steady"
     },
@@ -339,11 +361,16 @@
       "pacing": "normal"
     },
     {
-      "id": "cinq-heures-douze",
+      "id": "avant-cinq-heures-douze",
       "when": { "places": ["aubrune", "essai-gare", "essai-halte"], "bands": ["cinq-douze"] },
+      "play": null,
+      "pacing": "steady"
+    },
+    {
+      "id": "cinq-heures-douze",
+      "when": { "places": ["aubrune", "essai-gare", "essai-halte"], "bands": ["apres-douze"] },
       "play": "mystere",
-      "pacing": "rare",
-      "entrance": true
+      "pacing": "steady"
     },
     {
       "id": "riviere-la-nuit",

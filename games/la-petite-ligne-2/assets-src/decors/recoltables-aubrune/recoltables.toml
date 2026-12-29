@@ -1170,6 +1170,13 @@ lumiere = { rayon = 3.6, couleur = "#E2843A", force = 0.8 }
 pourquoi = "brasero de Mado sur le quai, la veillée d'hiver: on s'y chauffe les mains, les pommes de terre cuisent dans la braise"
 
 [[modeles]]
+id = "brazier-dead"
+famille = "fete"
+sorte = "brasero-eteint"
+graine = 1218
+pourquoi = "brasero éteint des poseurs, dans la friche du tunnel: cendre et bûches noircies, ni flamme ni lumière; personne n'y a fait de feu depuis la fermeture"
+
+[[modeles]]
 id = "crossing-gate-flowered"
 famille = "fete"
 sorte = "lisse-fleurie"
@@ -2614,14 +2621,14 @@ pourquoi_ouvert = "débités à la hache améliorée: six billes de 1,8 m en pyr
 id = "gate-padlocked"
 famille = "verrou"
 graine = 3109
-pourquoi = "V4, portail de la cour du moulin et portillon de la berge (deux pieds): emprise 4 x 1 m chacun. Deux piliers de moellons de 0,4 m et 2 m, deux vantaux de planches de 1,6 m; chaîne et gros cadenas de laiton au milieu, vers +z (où l'on bute)"
+pourquoi = "V4, portail de la cour du moulin: emprise 4 x 1 m (le portillon de la berge, même clé, a son modèle: `wicket-mill`). Deux piliers de moellons de 0,4 m et 2 m, deux vantaux de planches de 1,6 m; chaîne et gros cadenas de laiton au milieu, vers +z (où l'on bute)"
 pourquoi_ouvert = "ouvert par Berthe: les deux vantaux rabattus du même côté (-z) contre les piliers, la chaîne pend au vantail de droite"
 
 [[modeles]]
 id = "wicket-mill"
 famille = "verrou"
 graine = 3125
-pourquoi = "N19 (revue 7), portillon de la berge du moulin, entre le mur du moulin et le bout de la haie: emprise 3 x 1 m. Deux vantaux de planches grises de 0,58 m entre deux piliers de moellons de 0,3 m (1,8 m), flanqués de deux murets de moellons de 0,9 m jusqu'aux 3 m de l'emprise, cadenassé comme le portail de la cour (même famille: moellon clair, bois gris, fer, laiton): chaîne d'un piton à l'autre, cadenas au joint, vers +z (côté berge: c'est par là que l'on arrive et que l'on trouve fermé)"
+pourquoi = "N19 (revue 7), portillon de la berge du moulin, entre le mur du moulin et le bout de la haie: emprise 3 x 1 m. Deux vantaux de planches grises de 0,58 m entre deux piliers de moellons de 0,3 m (1,8 m dehors en dehors, 1 m libre une fois ouvert), flanqués de deux murets de moellons de 0,9 m jusqu'aux 3 m de l'emprise, cadenassé comme le portail de la cour (même famille: moellon clair, bois gris, fer, laiton): chaîne d'un piton à l'autre, cadenas au joint, vers +z (côté berge: c'est par là que l'on arrive et que l'on trouve fermé)"
 pourquoi_ouvert = "ouvert: chaque vantail rabattu vers -z (côté cour) contre son pilier, dans la case que les murets arrêtent (un vantail d'1,2 m se traversait); la chaîne pend à un piton, côté berge, sur la face du pilier de droite, cadenas ouvert au bout; les murets restent"
 
 [[modeles]]

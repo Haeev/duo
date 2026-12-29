@@ -2475,6 +2475,7 @@ PROTO_NOEUDS = {
     'bd-s': ((198, 447), 'G', 'le boulevard continue vers le pont des Tramways, hors du prototype: palissade de chantier Belair'),
     'lamp-n': ((121, 384), 'G', None), 'lamp-voyageurs': ((121, 390), 'G', None), 'lamp-404': ((121, 404), 'G', None),
     'lamp-terminus': ((121, 421), 'G', None),      # dans le refuge, au sud du candélabre: ce côté reste libre, la foule passe par l'axe de la rue
+    'lamp-cite': ((121, 443.5), 'G', None),        # en face de la dernière porte de la rue, au sud de la voiture à l'arrêt: la foule y entre droit, sans couper la chaussée en biais
     'lamp-s': ((121, 447), 'G', 'la rue de la Lampisterie continue vers la Cité des cheminots, hors du prototype: palissade de chantier Belair'),
     'voyageurs-e': ((182, 390), 'G', None), 'buffet-s': ((182, 413), 'G', None), 'terminus-buffet': ((182, 420), 'G', None),
     'terminus-o': ((7.5, 420), 'G', "la rue du Terminus continue vers l'ouest hors du prototype: palissade de chantier Belair"),
@@ -2569,7 +2570,7 @@ PROTO_ARETES = [
     ('aig-n', 'aig-373', 'route', 'rue des Aiguilleurs'), ('aig-373', 'aig-terminus', 'route', 'rue des Aiguilleurs'),
     ('aig-terminus', 'aig-s', 'route', 'rue des Aiguilleurs'), ('lamp-n', 'lamp-voyageurs', 'route', 'rue de la Lampisterie'),
     ('lamp-voyageurs', 'lamp-404', 'route', 'rue de la Lampisterie'), ('lamp-404', 'lamp-terminus', 'route', 'rue de la Lampisterie'),
-    ('lamp-terminus', 'lamp-s', 'route', 'rue de la Lampisterie'), ('terminus-o', 'terminus-24', 'route', 'rue du Terminus'),
+    ('lamp-terminus', 'lamp-cite', 'route', 'rue de la Lampisterie'), ('lamp-cite', 'lamp-s', 'route', 'rue de la Lampisterie'), ('terminus-o', 'terminus-24', 'route', 'rue du Terminus'),
     ('terminus-24', 'aig-terminus', 'route', 'rue du Terminus'), ('aig-terminus', 'comp-terminus', 'route', 'rue du Terminus'),
     ('comp-terminus', 'lamp-terminus', 'route', 'rue du Terminus'), ('lamp-terminus', 'terminus-buffet', 'route', 'rue du Terminus'),
     ('terminus-buffet', 'bd-terminus', 'route', 'rue du Terminus'), ('bd-terminus', 'terminus-e', 'route', 'rue du Terminus'),
@@ -2589,7 +2590,7 @@ RAISON_QUAI = {
     'quai-10-11': "quai en îlot des voies 10 et 11 (impasses de banlieue de l'est); sa tête rejoint le bout du quai 9",
 }
 # Portes dont le nœud de rue le plus proche est derrière un mur: on dit par où l'on y vient.
-NOEUD_PORTE = {'porte-maison-tramways-o': 'maison-tramways', 'porte-maison-tramways-n': 'tramways-n',
+NOEUD_PORTE = {'porte-cite-o': 'lamp-terminus', 'porte-maison-tramways-o': 'maison-tramways', 'porte-maison-tramways-n': 'tramways-n',
                'porte-hotel-voyageurs-n': 'objets-trouves'}
 NOEUD_QUAI = {'quai-9bis': 'quai', 'quai-9': 'quai-9', 'quai-9-tete': 'tete-quais', 'quai-7-8': 'quai-9', 'quai-10-11': 'quai-9-e'}
 
@@ -2815,7 +2816,7 @@ def voies_hautes():
 
 
 REFUGES = [('refuge de la rue du Terminus', [(93, 419, 6, 2)]),
-           ('refuge du carrefour de la Lampisterie', [(119, 418, 4, 4)]),
+           ('refuge du carrefour de la Lampisterie', [(120, 419, 2, 2)]),     # 3 m de chaussée de chaque côté: une voiture tourne autour
            ('terre-plein du boulevard de la Mirande', [(197, 316, 3, 48), (197, 364, 4, 52), (197, 424, 4, 24)])]
 LARGEUR_ARETES = {('porche-n', 'hall'): 8, ('hall', 'porche-s'): 8, ('loge-passage', 'loge-cour'): 4,
                   ('rampe-pied', 'bd-arret'): 5}      # 5 m: sinon une seule case de terre-plein reste isolée au pied du butoir de la Rapide
@@ -3423,6 +3424,8 @@ CONDITIONS = {
                    'when': [{'type': 'time_is', 'from': 360, 'to': 1140}, {'type': 'weekday_is', 'weekdays': ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']}]},
     'etal-du-soir': {'pourquoi': "l'étal des invendus s'installe à 14 h et remballe à 19 h, du lundi au vendredi: il couvre la sortie des bureaux, sur le chemin de ceux qui ne passent pas par la place",
                      'when': [{'type': 'time_is', 'from': 840, 'to': 1140}, {'type': 'weekday_is', 'weekdays': ['monday', 'tuesday', 'wednesday', 'thursday', 'friday']}]},
+    'kiosque-ouvert': {'pourquoi': "le dépôt de presse suit le kiosque: on pose la table avec les journaux de 5 h 30, on la rentre à 21 h",
+                       'when': [{'type': 'time_is', 'from': 330, 'to': 1260}]},
     'boutiques-ouvertes': {'pourquoi': "ce qu'un commerçant sort sur le trottoir, il le rentre: de 8 h à 19 h",
                            'when': [{'type': 'time_is', 'from': 480, 'to': 1140}]},
 }

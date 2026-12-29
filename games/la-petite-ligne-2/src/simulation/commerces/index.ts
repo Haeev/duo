@@ -324,6 +324,11 @@ function talkToKeeper(sim: SimContext, player: PlayerIndex, id: string): void {
     refuse(sim, player, 'too-far', id);
     return;
   }
+  // Un tronc: personne à qui parler.
+  if (shop.unattended !== undefined) {
+    refuse(sim, player, 'gone', id);
+    return;
+  }
   // Le refus vise le commerce: l'écran de boutique, encore ouvert, le fait dire au commerçant.
   const refusal = talkBehaviour.refuse(sim, player, shop.keeper);
   if (refusal !== null) sim.emit({ type: 'refused', player, reason: refusal, target: id });

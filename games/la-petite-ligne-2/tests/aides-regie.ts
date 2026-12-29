@@ -16,6 +16,8 @@ export interface FakeAudio {
   readonly host: MusicOptions['host'];
   /** Départs de source: instant et position dans le fichier (s). */
   readonly starts: readonly { readonly at: number; readonly offset: number }[];
+  /** Arrêts demandés: à quel moment, pour quand. */
+  readonly stops: readonly { readonly at: number; readonly until: number }[];
   /** Horloge du contexte (s). */
   now(): number;
   /** Avance l'horloge du contexte. */
@@ -27,6 +29,7 @@ export interface FakeAudio {
 export function fakeAudio(): FakeAudio {
   const nodes: FakeNode[] = [];
   const starts: { at: number; offset: number }[] = [];
+  const stops: { at: number; until: number; source: Record<string, unknown> }[] = [];
   const param = (value: number): Record<string, unknown> => {
     const p: Record<string, unknown> = { value };
     p.setTargetAtTime = (target: number): void => {
@@ -52,7 +55,9 @@ export function fakeAudio(): FakeAudio {
       start: (at: number, offset = 0): void => {
         starts.push({ at, offset });
       },
-      stop: (): void => undefined,
+      stop: (until = clock.currentTime): void => {
+        stops.push({ at: clock.currentTime, until, source: made });
+      },
     };
     nodes.push(made);
     return made;
@@ -73,9 +78,15 @@ export function fakeAudio(): FakeAudio {
   const context = clock as unknown as BaseAudioContext;
   return {
     starts,
+    stops,
     now: () => clock.currentTime,
     advance: (seconds) => {
+      const before = clock.currentTime;
       clock.currentTime += seconds;
+      // Une source arrivée à son arrêt prévient, comme dans un navigateur.
+      for (const { until, source } of [...stops])
+        if (until > before && until <= clock.currentTime)
+          (source.onended as (() => void) | null)?.();
     },
     host: { context, bus: (name) => bus(name) as unknown as AudioNode },
     into: (name) => nodes.filter((n) => n.to.includes(bus(name))),
@@ -96,8 +107,8 @@ export function machine(
   world: WorldState,
   local: 0 | 1 = 0,
   table: MusicTable = loadMusicTable(),
-  /** Heure de session (s) lue par cette machine; absente: aucune. */
-  session?: () => number,
+  /** Heure de session (s) lue par cette machine, d'après le temps écoulé (s); le même par défaut. */
+  session: (elapsed: number) => number = (elapsed) => elapsed,
 ): {
   readonly director: ReturnType<typeof createMusicDirector>;
   readonly audio: FakeAudio;
@@ -123,7 +134,7 @@ export function machine(
     assetUrl: (file) => `/${file}`,
     random: fakeRandom,
     load: fakeLoad,
-    ...(session === undefined ? {} : { sessionNow: () => session() * 1000 }),
+    sessionNow: () => session(audio.now()) * 1000,
   });
   return {
     director,

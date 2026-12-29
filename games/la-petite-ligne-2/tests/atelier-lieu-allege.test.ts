@@ -8,9 +8,14 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { rouvrir } from '../outils/atelier/memoire';
 import { avecEmpreinte, empreinteDesSources, toucheLesEntiers } from '../outils/lieu/entiers';
 import { placeLots, STUDIO_MODULE } from '../outils/lots-lieux';
-import { openSpace } from '../src/atelier/donnees';
+import {
+  applyOperations,
+  openableContent,
+  openSpace,
+  replayOperations,
+} from '../src/atelier/donnees';
 import type { WitnessOptions } from '../src/atelier/types';
-import { gameContent } from './aides';
+import { dataFiles, gameContent } from './aides';
 
 afterEach(() => {
   vi.doUnmock('virtual:lots/entiers');
@@ -68,6 +73,45 @@ describe('lieu à lots dans l’Atelier', () => {
     expect(outils.ALL_DATA_FILES['lieux/ville/plan.json']).toBe('ancien');
     expect(outils.INCOMPLETE_PLACES).toEqual({ bourg: 'copie absente' });
     expect(outils.STALE_PLACES).toEqual({ ville: 'copie périmée' });
+  });
+
+  it('FB03: un lieu périmé aux données fausses n’empêche plus d’ouvrir les autres', () => {
+    const files = dataFiles();
+    const perimes = { 'essai-gare': 'copie périmée' };
+    const sain = openableContent(files, perimes);
+    expect(sain.refus).toEqual({});
+    expect(sain.avis).toEqual({});
+    expect(sain.files).toBe(files);
+
+    // Sa foule seule est fausse: il s'ouvre sans elle, et le dit.
+    const foule = openableContent({ ...files, 'lieux/essai-gare/foule.json': {} }, perimes);
+    expect(foule.content.places['essai-gare']).toBeDefined();
+    expect(foule.files['lieux/essai-gare/foule.json']).toBeUndefined();
+    expect(foule.avis['essai-gare']).toMatch(/sans sa foule.*foule\.json/s);
+
+    // Sa carte ne se lit plus: lui seul reste fermé, avec la faute.
+    const carte = openableContent({ ...files, 'lieux/essai-gare/carte.json': {} }, perimes);
+    expect(carte.content.places.aubrune).toBeDefined();
+    expect(carte.content.places['essai-gare']).toBeUndefined();
+    expect(() => openSpace(carte.content, 'essai-gare', carte.refus)).toThrow(
+      /copie périmée.*carte\.json/s,
+    );
+    // Une pose ailleurs passe, le lieu mis de côté ne revient pas la bloquer.
+    const space = openSpace(carte.content, 'aubrune', carte.refus);
+    const banc = carte.content.places.aubrune?.map.objects.find((o) => o.id === 'siege-banc-place');
+    const id =
+      banc?.id ?? carte.content.places.aubrune?.map.objects.find((o) => o.type === 'banc')?.id;
+    const tourne = applyOperations(carte.files, carte.files, carte.content, space, [
+      { op: 'tourner', id: id ?? '', quarts: 0 },
+    ]);
+    expect(
+      replayOperations(carte.files, tourne.applied, carte.content).content.awaited,
+    ).toHaveProperty('essai-gare');
+
+    // La faute est ailleurs que dans un lieu périmé: elle se dit telle quelle.
+    expect(() => openableContent({ ...files, 'lieux/aubrune/carte.json': {} }, perimes)).toThrow(
+      /aubrune\/carte\.json/,
+    );
   });
 
   it('EY08: la page est prévenue pour tout ce que couvre l’empreinte, et pour rien d’autre', () => {

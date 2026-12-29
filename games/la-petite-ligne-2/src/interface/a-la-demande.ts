@@ -10,6 +10,8 @@
  * demande relance aussitôt une série rapide; un événement gardé, lui, attend au rythme lent.
  */
 
+import { losesKeys, LOSS_EVENTS } from './clavier-perdu';
+
 /** Attente avant chaque nouvel essai rapide (ms); un essai de plus que d'attentes. */
 export const RETRY_DELAYS_MS: readonly number[] = [1000, 3000];
 /** Attente entre deux essais, lot perdu (ms). */
@@ -336,8 +338,8 @@ type KeyTarget = Pick<Window, 'addEventListener' | 'removeEventListener'>;
  * Le clavier d'un écran qui écoute ses touches lui-même. La place dans la file des écouteurs est
  * prise dès le départ (l'ordre compte: l'écran lit une touche avant le reste de l'interface);
  * tant que l'écran manque, ses touches passent par `early`. `held`: l'écran vient de paraître et
- * cette touche ne doit pas encore l'atteindre. La fenêtre quittée (`blur`) passe aussi: une touche
- * tenue avant l'arrivée de l'écran est alors rejouée relâchée, sa levée ira ailleurs.
+ * cette touche ne doit pas encore l'atteindre. Le départ du clavier (`LOSS_EVENTS`) passe aussi: une
+ * touche tenue avant l'arrivée de l'écran est alors rejouée relâchée, sa levée ira ailleurs.
  */
 export function createKeyRelay(
   target: KeyTarget,
@@ -363,11 +365,12 @@ export function createKeyRelay(
       early(event, () => {
         give(event);
       });
-    } else for (const code of [...down]) relay(new KeyboardEvent('keyup', { code }));
+    } else if (losesKeys(event))
+      for (const code of [...down]) relay(new KeyboardEvent('keyup', { code }));
   };
   target.addEventListener('keydown', relay);
   target.addEventListener('keyup', relay);
-  target.addEventListener('blur', relay);
+  for (const type of LOSS_EVENTS) target.addEventListener(type, relay);
   return {
     target: {
       addEventListener(type: string, listener: unknown): void {
@@ -382,7 +385,7 @@ export function createKeyRelay(
     dispose() {
       target.removeEventListener('keydown', relay);
       target.removeEventListener('keyup', relay);
-      target.removeEventListener('blur', relay);
+      for (const type of LOSS_EVENTS) target.removeEventListener(type, relay);
       listeners.clear();
     },
   };

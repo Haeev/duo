@@ -11,8 +11,9 @@
   "work": 1,
   "dirty": false,
   "effort": 0,
-  "after": "gone",
+  "after": "bare",
   "respawnDays": 1,
+  "takenText": "Déjà retournés, repasse demain",
   "toGround": false,
   "rolls": 1,
   "loot": [

@@ -75,6 +75,7 @@ export interface ShopDetail {
 
 export interface ShopModel {
   readonly shop: ShopDef;
+  /** Le commerçant, ou ce que dit la plaque d'un commerce sans vendeur. */
   readonly keeperName: string;
   readonly tab: ShopTab;
   /** Onglet Vendre: rachetés d'abord, puis refusés. Onglet Acheter: les articles visibles. */
@@ -259,8 +260,10 @@ export function shopModel(
 ): ShopModel | null {
   const shop = shopDef({ content, world }, ui.shop);
   if (shop === null) return null;
+  // Un tronc ne rachète rien: il n'a que l'onglet Acheter.
+  const tab = shop.unattended === undefined ? ui.tab : 'buy';
   const tiles =
-    ui.tab === 'buy'
+    tab === 'buy'
       ? buyTiles(content, world, me, shop, ui.chest)
       : sellTiles(content, world, me, shop);
   const refusedFrom = tiles.findIndex((t) => t.state === 'refused');
@@ -282,12 +285,12 @@ export function shopModel(
     };
   } else if (tile !== null) {
     const line =
-      ui.tab === 'buy'
+      tab === 'buy'
         ? sellsToday({ content, world }, shop).find((l) => l.item === tile.item)
         : undefined;
     const payment = line?.payment ?? 'purse';
     const chest: ShopDetail['chest'] =
-      ui.tab === 'sell' || payment === 'purse'
+      tab === 'sell' || payment === 'purse'
         ? 'never'
         : payment === 'household'
           ? 'always'
@@ -296,7 +299,7 @@ export function shopModel(
     const unit = tile.unit ?? 0;
     let max = 0;
     if (tile.state !== 'refused' && unit > 0) {
-      if (ui.tab === 'buy') {
+      if (tab === 'buy') {
         const wallet = world.players[me].money + (useChest ? world.common.chest : 0);
         max = Math.min(
           tile.stock ?? SHOP_TUNING.maxCount,
@@ -324,12 +327,12 @@ export function shopModel(
   }
   return {
     shop,
-    keeperName: villagerName(content, shop.keeper),
-    tab: ui.tab,
+    keeperName: shop.unattended?.label ?? villagerName(content, shop.keeper),
+    tab,
     tiles,
     refusedFrom: refusedFrom === -1 ? tiles.length : refusedFrom,
     focus,
     detail,
-    news: keeperHasNews(content, world, me, shop.keeper),
+    news: shop.unattended === undefined && keeperHasNews(content, world, me, shop.keeper),
   };
 }

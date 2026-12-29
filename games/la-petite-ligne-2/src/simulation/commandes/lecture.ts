@@ -146,6 +146,12 @@ export function deskClosesAt(look: Look, place: string): number | null {
   return at;
 }
 
+/** Minute où part la rame du guichet ouvert aujourd'hui; `null`: pas de rame. */
+export function deskTrainAt(look: Look, place: string): number | null {
+  const event = deskEventOn(look, place, look.world.common.day);
+  return event?.train === undefined || !deskOpen(look, place) ? null : event.hours.to;
+}
+
 export interface OrderLineView {
   readonly id: string;
   readonly item: string;

@@ -1,0 +1,22 @@
+// GABARIT: un commerce sans vendeur: une table, un prix, un tronc où l'on laisse sa pièce.
+// Créer: pnpm nouveau commerce-sans-vendeur <id> <lieu>   -> donnees/lieux/<lieu>/commerces/<id>.json
+// Schéma: src/donnees/schemas/commerce.ts (`unattended`). Rien à toucher au moteur.
+// Il s'ouvre par un meuble à la brique { "brick": "shop", "shop": "<id>" }, sans "held", posé sur la carte.
+// Ni portrait, ni « Parler », ni rachat, ni amitié: ces champs-là sont refusés au chargement.
+{
+  "schema": 1,
+  "id": "exemple-tronc",
+  "name": "Dépôt d'exemple",
+  "unattended": {
+    // La plaque, à la place du nom d'un commerçant (40 signes au plus).
+    "label": "Tronc: laisse ta pièce",
+    // Ce que dit l'écriteau après un achat, et quand l'argent manque. Écrit, pas parlé.
+    "thanks": "Merci pour la boîte.",
+    "noMoney": "Il manque une pièce. Le tronc attendra.",
+  },
+  // Heures, en minutes depuis minuit: celles où la table est dehors (le même `quand` au plan).
+  "hours": { "from": 480, "to": 1140 },
+  // Un ou deux articles, au prix de la vraie boutique (centimes, multiples de 10).
+  "sells": [{ "item": "pain", "price": 120, "dailyStock": 4 }],
+  "buys": [],
+}

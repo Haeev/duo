@@ -334,6 +334,11 @@ export type SourceOperation =
       readonly x: number;
       readonly y: number;
       readonly rotation: Quarter;
+      /**
+       * La place et le sens que la page montrait avant l'opération: ce qu'elle n'a pas changé
+       * n'est pas réécrit, le plan peut être plus récent que la page.
+       */
+      readonly avant?: { readonly x: number; readonly y: number; readonly rotation: Quarter };
       /** Nouveau « pourquoi » (meubles de `objects` seulement). */
       readonly pourquoi?: string;
       /** Condition de présence nommée du plan (dehors seulement), pour l'enregistrement. */

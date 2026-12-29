@@ -22,6 +22,7 @@ import type { Intent } from '../../simulation/noyau/entrees';
 import type { GameEvent } from '../../simulation/noyau/evenements';
 import { formatEuros } from '../../simulation/sac/argent';
 import { layoutOf, lineAt, notesOnLine, STAFF, xOf, type PageLayout } from './mise-en-page';
+import { watchKeys } from '../clavier-perdu';
 import { createKeyReader, type KeysOf } from '../touches';
 import { fillText, MUSIC_TEXTS as T } from './textes';
 import './musique.css';
@@ -493,12 +494,10 @@ export function createStage(options: StageOptions): StageScreen {
   };
   keyTarget.addEventListener('keydown', onDown);
   keyTarget.addEventListener('keyup', onUp);
-  // Fenêtre quittée: les touches levées iront ailleurs.
-  const onBlur = (): void => {
+  const watch = watchKeys(keyTarget, () => {
     held.fill(false);
     desk.drop();
-  };
-  keyTarget.addEventListener('blur', onBlur);
+  });
 
   return {
     onEvent(event) {
@@ -513,7 +512,7 @@ export function createStage(options: StageOptions): StageScreen {
     dispose() {
       keyTarget.removeEventListener('keydown', onDown);
       keyTarget.removeEventListener('keyup', onUp);
-      keyTarget.removeEventListener('blur', onBlur);
+      watch.dispose();
       root.remove();
     },
   };

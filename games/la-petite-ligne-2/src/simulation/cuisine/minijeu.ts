@@ -42,12 +42,17 @@ export interface MinigameView {
   /** Remuer: premier appui fait. Cuire: feu tenu. */
   readonly started: boolean;
   readonly holding: boolean;
+  /** Cuire: le feu s'est lâché tout seul, la touche encore tenue ne compte plus. */
+  readonly dropped: boolean;
 }
 
 export interface Minigame {
   /** Touche enfoncée (`down`) ou relâchée; `true` si le mini-jeu s'en sert. */
   key(code: string, down: boolean): boolean;
-  /** La touche tenue est perdue (fenêtre quittée, pause): le feu se lâche sans être noté. */
+  /**
+   * La touche tenue est perdue (clavier parti, pause): le feu se lâche sans être noté, sauf s'il
+   * était déjà trop monté: un geste raté reste raté.
+   */
   drop(): void;
   /** Avance de `dt` secondes; rend la note d'une étape finie pendant ce temps, sinon `null`. */
   update(dt: number): number | null;
@@ -62,6 +67,7 @@ interface StepState {
   scored: boolean[];
   last: number | null;
   holding: boolean;
+  dropped: boolean;
   gauge: number;
   center: number;
   arrows: string[];
@@ -122,6 +128,7 @@ export function createMinigame(options: MinigameOptions): Minigame {
       scored: [],
       last: null,
       holding: false,
+      dropped: false,
       gauge: 0,
       center: current === undefined ? 0.5 : zoneCenter(current.kind),
       arrows,
@@ -177,6 +184,7 @@ export function createMinigame(options: MinigameOptions): Minigame {
       case 'heat':
         if (code !== COOK_KEYS.action) return false;
         state.holding = true;
+        state.dropped = false;
         return true;
       case 'season': {
         if (code !== COOK_KEYS.action) return false;
@@ -278,8 +286,11 @@ export function createMinigame(options: MinigameOptions): Minigame {
       return down ? onPress(code, current) : onRelease(code, current);
     },
     drop() {
-      if (!state.holding) return;
+      const current = step();
+      if (!state.holding || current === undefined) return;
+      if (state.gauge > state.center + tuning(current).good) onRelease(COOK_KEYS.action, current);
       state.holding = false;
+      state.dropped = true;
       state.gauge = 0;
       // La patience repart: le temps passé à tenir ne compte pas contre le joueur.
       state.last = state.t - settings.leadIn;
@@ -324,6 +335,7 @@ export function createMinigame(options: MinigameOptions): Minigame {
         finished: current === undefined,
         started: state.last !== null,
         holding: state.holding,
+        dropped: state.dropped,
       };
     },
   };

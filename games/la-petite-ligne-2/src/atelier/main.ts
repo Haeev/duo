@@ -43,6 +43,7 @@ import {
 } from './calques';
 import {
   applyOperations,
+  openableContent,
   AtelierError,
   type Files,
   interiorAt,
@@ -189,17 +190,23 @@ function context2d(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
 // ---------------------------------------------------------------------------------------------
 // État de la page
 
-const base: Readonly<Files> = ALL_DATA_FILES;
+const opened = openableContent(ALL_DATA_FILES, { ...INCOMPLETE_PLACES, ...STALE_PLACES });
+const base: Readonly<Files> = opened.files;
 let files: Files = { ...base };
+/** Lieux qui ne s'ouvrent pas, et ce qu'il faut lancer. */
+const closedPlaces = { ...INCOMPLETE_PLACES, ...opened.refus };
+/** Relit des données retouchées; les lieux mis de côté à l'ouverture le restent. */
+const reread = (given: Readonly<Files>): Content =>
+  loadContent(given, new Set(Object.keys(opened.content.awaited)));
 /** Les données du dépôt, telles que la page les a chargées: « avant » de `comparer`. */
-const baseContent: Content = loadContent(base);
+const baseContent: Content = opened.content;
 let content: Content = baseContent;
 /**
  * Un contenu neuf tiré des données du dépôt: le moteur garde des ressources par contenu et les
  * libère avec le lieu; montrer à nouveau un contenu déjà quitté donnerait une image vide.
  */
 function freshBase(): Content {
-  return loadContent(base);
+  return reread(base);
 }
 let operations: SourceOperation[] = [];
 let space: OpenSpace | null = null;
@@ -746,10 +753,12 @@ async function ready(): Promise<Diagnostic> {
 
 /** Lieu périmé, ouvert pour être corrigé: on montre la dernière fabrication, et on le dit. */
 function staleNote(): string | null {
-  const stale = space === null ? undefined : STALE_PLACES[space.place];
+  if (space === null) return null;
+  const stale = STALE_PLACES[space.place];
+  const partly = opened.avis[space.place];
   return stale === undefined
     ? null
-    : `${stale}; en attendant, tu vois sa dernière fabrication. S'il refuse de se refabriquer, corrige-le ici puis enregistre`;
+    : `${partly === undefined ? '' : `${partly}; `}${stale}; en attendant, tu vois sa dernière fabrication. S'il refuse de se refabriquer, corrige-le ici puis enregistre`;
 }
 
 function stateReport(): StateReport {
@@ -772,7 +781,7 @@ function stateReport(): StateReport {
 }
 
 function open(id: string, options: MomentOptions = {}): StateReport {
-  const next = openSpace(content, id, INCOMPLETE_PLACES);
+  const next = openSpace(content, id, closedPlaces);
   const nextMoment = mergeMoment(content, DEFAULT_MOMENT, options);
   const changed = space?.place !== next.place || space.interior !== next.interior;
   if (changed) {
@@ -1192,7 +1201,7 @@ async function compareView(
         titre: `après (${String(operations.length)} opération(s) en attente)`,
         files: kept.files,
         // Le contenu en mémoire a quitté le moteur pendant la vue d'avant: on le relit à neuf.
-        content: loadContent(kept.files),
+        content: reread(kept.files),
         changes: {
           ids: here.filter((l) => l.genre !== 'retire').map((l) => l.id),
           anciennes: here.flatMap((l) => {
@@ -1259,7 +1268,7 @@ async function compareView(
       content = shown;
       dirty = true;
     } else {
-      content = loadContent(kept.files);
+      content = reread(kept.files);
       contentChanged();
     }
   }
@@ -1570,7 +1579,7 @@ async function catalogueView(
   let frames = 0;
   try {
     files = { ...kept.files, ...show.files };
-    content = loadContent(files);
+    content = reread(files);
     space = resolveSpace(content, CATALOGUE.place);
     moment = DEFAULT_MOMENT;
     selected = null;
@@ -1736,7 +1745,7 @@ async function catalogueView(
     layers = kept.layers;
     focusOverride = null;
     // Le contenu de la salle a quitté le moteur: on relit les fichiers à neuf.
-    content = loadContent(kept.files);
+    content = reread(kept.files);
     contentChanged();
   }
 }
@@ -1825,7 +1834,7 @@ window.atelier = api;
  * contrat `AtelierApi`, elle ne sert qu'à lui.
  */
 function replay(list: readonly SourceOperation[]): number {
-  const result = replayOperations(base, list);
+  const result = replayOperations(base, list, opened.content);
   files = result.files;
   content = result.content;
   operations = [...list];

@@ -23,7 +23,7 @@ import { faceToFace, shopClosedLine, shopOffered, talkingShop } from './commerce
 import { exchangeRefusal, type ExchangeRefusal } from './echanges';
 import { claimsForOne, giftGuards, guardsAgainst } from './dons-uniques';
 import { DIALOGUES } from './reglages';
-import { answerLeaving, isLeaving } from '../habitants/depart';
+import { answerLeaving, farewellTurn, isLeaving } from '../habitants/depart';
 import { orderOffered } from '../commandes/lecture';
 import { todaysRequest } from '../demandes/lecture';
 import { REQUESTS } from '../demandes/reglages';
@@ -219,7 +219,7 @@ export function endTalk(sim: SimContext, player: PlayerIndex, farewell?: 'train'
     type: 'talk_ended',
     player,
     villager: talk.villager,
-    ...(farewell === undefined ? {} : { farewell }),
+    ...(farewell === undefined ? {} : { farewell, ...farewellTurn(sim, talk.villager) }),
   });
 }
 
