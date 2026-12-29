@@ -1809,10 +1809,12 @@ Mesuré case par case sur la friche marchable, avec un cadre de jeu de 14 m cent
 |---|---|
 | Plus grand vide (distance au meuble, à la voie ou à la lisière la plus proche) | 6,7 m, en (361,5; 86,5) |
 | Cadres sans aucun meuble | 4,4 % |
-| Cadres sans rien à faire, été et automne | 31,9 % |
-| Cadres sans rien à faire, hiver (sans cueillette) | 54,9 % |
+| Cadres sans rien à faire, été et automne | 32,4 % |
+| Cadres sans rien à faire, hiver (sans cueillette) | 55,8 % (cible 55) |
 
 **Vide voulu.** Le gravier entre la halte des poseurs et la cabane reste nu: c'est l'aire où l'on posait le ballast et tournait les traverses, et rien n'y repousse encore. La ligne est abandonnée: on doit y sentir que le travail s'est arrêté. L'herbe autour n'a que des touffes et des pierres pour la même raison, et chaque vide se traverse en moins de dix secondes.
+
+**Écart accepté (décision du 2026-12-29).** Le banc du signal a été avancé vers la voie: d'où il était, on ne voyait que le bord du ballast, et un banc regarde quelque chose. L'hiver passe de 54,9 à 55,8 % de cadres sans rien à faire, pour une cible de 55.
 
 **Ce que regarde chaque banc.**
 
@@ -1820,7 +1822,7 @@ Mesuré case par case sur la friche marchable, avec un cadre de jeu de 14 m cent
 |---|---|
 | guérite (323; 88,5) | la voie, au sud, à 6 m |
 | halte des poseurs (351,5; 84,5) | la voie, à l'ouest, le brasero à côté |
-| signal (338,5; 75) | la voie, à l'est, à 13 m: à la caméra on voit le bord du ballast, pas les rails |
+| signal (342,5; 76) | la voie, à l'est, à 6 m: on voit les rails |
 | tunnel (365,5; 64) | la voie, à l'ouest, à 7 m, en contrebas du portail |
 
 Le banc du tunnel remplace celui de la Côte (316,5; 75), qui était à 20 m de la voie et ne regardait que de l'herbe.

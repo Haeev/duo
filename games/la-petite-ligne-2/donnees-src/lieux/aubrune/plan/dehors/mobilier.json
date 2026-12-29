@@ -494,7 +494,7 @@
   {"id": "guerite-du-cantonnier", "type": "guerite-du-cantonnier", "x": 325.5, "y": 88, "rotation": 0, "pourquoi": "au milieu de la courbe, hors du ballast: le cantonnier voyait les deux bouts de son canton; la baie au sud, sur la voie", "acte": 3},
   {"id": "guerite-banc", "type": "banc-de-ferme", "x": 323, "y": 88.5, "rotation": 0, "pourquoi": "contre la guérite, à l'abri, face à la voie: la pause du cantonnier", "acte": 3},
   {"id": "poseurs-banc", "type": "banc-de-ferme", "x": 351.5, "y": 84.5, "rotation": 3, "pourquoi": "la halte des poseurs, à 6 m de l'axe de la voie, entre la voie et les traverses à poser: on s'y assoit face à la voie", "acte": 3},
-  {"id": "friche-banc-signal", "type": "banc-de-ferme", "x": 338.5, "y": 75, "rotation": 1, "pourquoi": "entre la guérite et le signal, face à la voie: les poseurs y attendaient que la ligne soit libre", "acte": 3},
+  {"id": "friche-banc-signal", "type": "banc-de-ferme", "x": 342.5, "y": 76, "rotation": 1, "pourquoi": "entre la guérite et le signal, face à la voie: les poseurs y attendaient que la ligne soit libre", "acte": 3},
   {"id": "friche-banc-tunnel", "type": "banc-de-ferme", "x": 365.5, "y": 64, "rotation": 3, "pourquoi": "face à la voie: on y guettait la sortie du tunnel", "acte": 3},
   {"id": "pierre-levee", "type": "pierre-levee", "x": 119, "y": 23, "rotation": 0, "pourquoi": "la Pierre Levée, trois pas au-dessus du point où l'on fouille à son pied: le lieu portait son nom sans la pierre", "acte": 3},
   {"id": "oratoire-de-la-source", "type": "oratoire-de-la-source", "x": 240, "y": 16.5, "rotation": 0, "pourquoi": "au-dessus de la source, tourné vers le sentier et vers le ru qui en part", "acte": 3},
