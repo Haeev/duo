@@ -510,7 +510,8 @@ export function createSkittlesOverlay(options: SkittlesOverlayOptions): Skittles
       fillText(T.head.record, { n: recordOf(w, game, 'pair').score }),
     ];
     if (!pair) parts.push(fillText(T.head.solo, { n: record.score }));
-    setText(head, parts.join(' · '));
+    // Espace insécable devant le point: à la ligne, il reste au bout de la première.
+    setText(head, parts.join('\u00a0· '));
     setText(
       till,
       started.honor
