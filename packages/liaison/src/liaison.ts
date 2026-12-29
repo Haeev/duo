@@ -254,6 +254,7 @@ export function createLiaison(options: LiaisonOptions): Liaison {
   let server: StreamServer | null = null;
   let socket: DatagramSocket | null = null;
   let started = false;
+  const isStarted = (): boolean => started;
   const timers: CancelTimer[] = [];
   /** Dernière écriture de la mémoire: l'arrêt l'attend, sinon une clé oubliée ou neuve se perd. */
   let written: Promise<void> = Promise.resolve();
@@ -544,6 +545,8 @@ export function createLiaison(options: LiaisonOptions): Liaison {
       }
       started = true;
       memory = await store.load();
+      // Duo s'est fermé pendant la lecture: rien ne doit plus s'ouvrir.
+      if (!isStarted()) return { tcpPort: null, udpPort: null, problems: [] };
       // Venue de Duo 0.4, ou réparée: elle n'a peut-être pas de copie de secours, et rien ne la
       // réécrirait du côté qui est toujours appelé.
       loadedKeys = new Set(memory.pairings.map(({ key }) => key));

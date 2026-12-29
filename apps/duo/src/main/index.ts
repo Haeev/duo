@@ -619,7 +619,6 @@ async function start(shown: () => void): Promise<void> {
   void pruneCrashDumps(app.getPath('crashDumps')).catch((error: unknown) => {
     journal.write('warn', 'app', 'crash-dumps-kept', { message: String(error) });
   });
-  await platform.startLiaisonIfAllowed();
 
   app.on('activate', () => {
     createWindow();
@@ -689,4 +688,7 @@ async function start(shown: () => void): Promise<void> {
       }),
     };
   }
+
+  // En dernier: la mémoire du réseau peut se faire attendre, et Duo doit déjà savoir se fermer.
+  await platform.startLiaisonIfAllowed();
 }

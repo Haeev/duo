@@ -221,6 +221,35 @@ describe('fichier muet: aucune réponse du disque', () => {
   });
 });
 
+describe('fermé pendant la première lecture', () => {
+  it('rien ne s’ouvre après coup', async () => {
+    const net = new SimNetwork();
+    let answer: () => void = () => undefined;
+    const liaison = createLiaison({
+      identity: {
+        machine: 'aaaaaaaa-0000-4000-8000-000000000001',
+        appVersion: '0.1.0',
+        computer: 'MAC',
+      },
+      profile: { pseudo: 'Camille', color: 'rond' },
+      driver: net.addHost('192.168.1.10'),
+      store: {
+        load: () =>
+          new Promise((resolve) => {
+            answer = () => {
+              resolve(EMPTY);
+            };
+          }),
+        save: () => Promise.resolve(),
+      },
+    });
+    const starting = liaison.start();
+    await liaison.stop();
+    answer();
+    expect(await starting).toEqual({ tcpPort: null, udpPort: null, problems: [] });
+  });
+});
+
 describe('SF07: copies gardées à part', () => {
   it('écriture impossible, retentée: une seule copie de ce soir, les autres soirs restent', async () => {
     const file = await folder();

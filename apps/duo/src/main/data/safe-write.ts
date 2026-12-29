@@ -177,7 +177,8 @@ export function watch<T>(work: Promise<T>, ms = RETRY_WINDOW_MS): Promise<T> {
 
 /** Le système retient peut-être encore le processus: une sortie ordinaire ne finirait pas. */
 export function hasAbandonedWork(): boolean {
-  return abandoned.size > 0;
+  // Une lecture encore ouverte à la sortie n'intéresse plus personne, si récente soit-elle.
+  return abandoned.size > 0 || pending.size > 0;
 }
 
 export function noAnswer(): Error {
