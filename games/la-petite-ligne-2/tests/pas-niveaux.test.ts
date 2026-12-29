@@ -34,6 +34,10 @@ const mean = (levels: readonly number[]): number =>
   levels.reduce((sum, level) => sum + level, 0) / levels.length;
 
 const ffmpeg = spawnSync('ffmpeg', ['-version']).status === 0;
+if (!ffmpeg)
+  process.stdout.write(
+    'NIVEAUX DES PAS NON CONTRÔLÉS sur les fichiers: ffmpeg absent, seul le relevé mesures.csv est lu\n',
+  );
 
 describe('niveaux des pas', () => {
   it('couvrent les sept sols', () => {
