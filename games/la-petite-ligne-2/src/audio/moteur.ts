@@ -49,7 +49,7 @@ export interface AudioEngineOptions {
   readonly cameraYaw: () => number;
   /** Surface sous un point (`grass`, `dirt`, `paved`); absent: la surface par défaut. */
   readonly surfaceAt?: (x: number, y: number) => string | null;
-  readonly storage?: Storage | null;
+  readonly storage?: Pick<Storage, 'getItem' | 'setItem'> | null;
   readonly now?: () => number;
   readonly warn?: (message: string, data?: unknown) => void;
   /** Charge un fichier (tests: tampon fabriqué). Par défaut `fetch` puis `decodeAudioData`. */

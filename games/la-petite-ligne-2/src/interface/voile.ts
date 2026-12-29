@@ -15,7 +15,7 @@ export interface Veil {
 
 export function createVeil(root: HTMLElement): Veil {
   const layer = el('div', { class: 'lpl-ui' }, [
-    el('div', { class: 'lpl-attente', role: 'status', text: TEXT }),
+    el('div', { class: 'lpl-voile', role: 'status', text: TEXT }),
   ]);
   layer.hidden = true;
   root.append(layer);

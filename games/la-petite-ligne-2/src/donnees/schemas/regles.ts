@@ -61,9 +61,9 @@ export type Condition =
   /**
    * Au moins `count` exemplaires de ces objets (l'un ou l'autre, comptés ensemble) à celui qui agit:
    * barre, sac, et rangements de tous les lieux (coffres, partagés par le duo). Pour savoir s'il a
-   * encore un outil prêté, même rangé ou amélioré à la forge.
+   * encore un outil prêté, même rangé ou amélioré à la forge. `of: "duo"`: les poches des deux ensemble.
    */
-  | { type: 'item_owned'; items: string[]; count: number }
+  | { type: 'item_owned'; items: string[]; count: number; of?: 'duo' }
   /**
    * Tous ces objets de la carte du lieu courant (meubles à brique `harvest`) ont été récoltés et ne
    * sont pas revenus: les ronces de la maison arrachées (ressource sans retour, `respawnDays: null`).
@@ -167,6 +167,7 @@ export const ConditionSchema: v.GenericSchema<Condition> = v.lazy(() =>
       type: v.literal('item_owned'),
       items: v.pipe(v.array(IdSchema), v.minLength(1), v.maxLength(8)),
       count: v.pipe(CountSchema, v.minValue(1)),
+      of: v.exactOptional(v.literal('duo')),
     }),
     v.strictObject({
       type: v.literal('harvested'),

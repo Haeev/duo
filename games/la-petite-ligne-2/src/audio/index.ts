@@ -15,6 +15,8 @@ export interface GameAudioOptions {
   readonly random: RandomSource;
   readonly cameraYaw: () => number;
   readonly surfaceAt?: (x: number, y: number) => string | null;
+  /** Réglages de cette machine (`plateforme/reglages-machine.ts`); absent: le stockage de la page. */
+  readonly storage?: Pick<Storage, 'getItem' | 'setItem'>;
   readonly warn?: (message: string, data?: unknown) => void;
 }
 
@@ -27,7 +29,7 @@ export function createGameAudio(options: GameAudioOptions): AudioEngine {
     assetUrl: soundUrl,
     random: options.random,
     cameraYaw: options.cameraYaw,
-    storage: typeof localStorage === 'undefined' ? null : localStorage,
+    storage: options.storage ?? (typeof localStorage === 'undefined' ? null : localStorage),
     ...(options.surfaceAt === undefined ? {} : { surfaceAt: options.surfaceAt }),
     ...(options.warn === undefined ? {} : { warn: options.warn }),
   });

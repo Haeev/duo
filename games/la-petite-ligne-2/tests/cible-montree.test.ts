@@ -124,19 +124,41 @@ describe('ce qu’en fait l’hôte', () => {
     expect(dit(juge(sim, 0, PORTE))).toBe(`agit sur ${PORTE}`);
   });
 
-  it.each(['inconnue', 'sol-', 'sol-999', '__proto__', 'gare-porte'])(
-    'cible « %s », inconnue ou hors de portée: un refus, jamais une autre action',
+  it.each(['inconnue', 'sol-', 'sol-999', '__proto__'])(
+    'cible « %s », inconnue ou disparue: « Plus là »',
     (target) => {
-      const sim = devantLaPile();
-      const verdict = juge(sim, 0, target);
-      expect(verdict.act).toBe(false);
-      expect(['gone', 'too-far']).toContain(dit(verdict));
+      expect(dit(juge(devantLaPile(), 0, target))).toBe('gone');
     },
   );
 
-  it('hors de la journée, une cible nommée n’ouvre rien', () => {
+  it('cible qui existe, hors de portée: « Trop loin »', () => {
+    expect(dit(juge(devantLaPile(), 0, 's-porte-fournil'))).toBe('too-far');
+  });
+
+  it('à portée mais plus proposée: la bulle d’aujourd’hui clignote; sans bulle, silence', () => {
+    const sim = devantLaPile();
+    const { body } = sim.world.players[0];
+    body.facing = Math.PI;
+    expect(aimOf(sim, 0)).toBeNull();
+    expect(dit(juge(sim, 0, PORTE))).toBe('silence');
+    const [pile] = sim.world.places.aubrune?.ground ?? [];
+    if (pile === undefined) throw new Error('pile absente');
+    pile.x = body.x - 0.5;
+    expect(aimOf(sim, 0)?.id).toBe(PILE);
+    expect(dit(juge(sim, 0, PORTE))).toBe('late');
+  });
+
+  it('KF02: la porte que l’on vient de franchir: silence', () => {
+    const sim = devantLaPile();
+    send(sim, 0, { type: 'act', target: PORTE });
+    const { x, y } = sim.world.players[0].body;
+    expect(Math.hypot(x - seuil.x, y - seuil.y)).toBeGreaterThan(3);
+    expect(dit(juge(sim, 0, PORTE))).toBe('silence');
+  });
+
+  it('hors de la journée, une cible nommée n’ouvre rien et ne dit rien', () => {
     const sim = devantLaPile();
     sim.world.common.phase = 'arrival';
-    expect(dit(juge(sim, 0, PORTE))).toBe('too-far');
+    expect(dit(juge(sim, 0, PORTE))).toBe('silence');
   });
 });

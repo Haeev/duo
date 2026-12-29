@@ -573,6 +573,9 @@ function scenarioState(name: string | null): AppState {
     case 'salon-sauvegarde-doute':
     case 'salon-sauvegarde-doute-invite':
     case 'salon-sauvegarde-doute-neuve':
+    case 'salon-sauvegarde-horloge':
+    case 'salon-sauvegarde-horloge-invite':
+    case 'salon-sauvegarde-horloge-neuve-invite':
     case 'salon-retrouvee-sans-elle-invite':
     case 'salon-retrouvee-sans-elle': {
       const base = scenarioState('salon-sauvegarde-retrouvee');
@@ -583,7 +586,7 @@ function scenarioState(name: string | null): AppState {
         salon: {
           ...base.salon,
           role: name.endsWith('-invite') ? 'guest' : 'host',
-          saveChoice: name === 'salon-sauvegarde-doute-neuve' ? 'new' : 'continue',
+          saveChoice: name.includes('-neuve') ? 'new' : 'continue',
           saveNote: name.startsWith('salon-retrouvee-sans-elle')
             ? {
                 ...withoutRank(note),
@@ -592,16 +595,23 @@ function scenarioState(name: string | null): AppState {
                   cause: 'transfer',
                   label: 'Aubrune, jour 45, 23 h 05',
                   writtenAt: Date.now() - 40_000_000,
-                  other: false,
+                  rank: 'ahead',
                 },
               }
-            : {
-                ...withoutRank(note),
-                where: name.endsWith('-invite') ? 'there' : 'here',
-                label: '',
-                progress: null,
-                doubt: 'date',
-              },
+            : name.startsWith('salon-sauvegarde-horloge')
+              ? {
+                  ...withoutRank(note),
+                  where: name.endsWith('-invite') ? 'there' : 'here',
+                  writtenAt: note.currentAt - 86_400_000,
+                  doubt: 'clock',
+                }
+              : {
+                  ...withoutRank(note),
+                  where: name.endsWith('-invite') ? 'there' : 'here',
+                  label: '',
+                  progress: null,
+                  doubt: 'date',
+                },
         },
       };
     }

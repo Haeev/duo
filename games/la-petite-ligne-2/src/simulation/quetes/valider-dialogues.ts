@@ -8,7 +8,7 @@ import type { PlaceContent } from '../../donnees/charger';
 import type { DialogueDef } from '../../donnees/schemas/dialogue';
 import type { QuestStepDef } from '../../donnees/schemas/quete';
 import type { Condition, Effect } from '../../donnees/schemas/regles';
-import { giftGuards, givesSomething, guardsAgainst } from '../dialogues/dons-uniques';
+import { giftGuards, givesSomething, guardsAgainst, takesForDuo } from '../dialogues/dons-uniques';
 import { prerequisites } from './moteur';
 
 /**
@@ -150,6 +150,22 @@ function checkGifts(dialogue: DialogueDef, opened: readonly StepRef[], report: R
     );
 }
 
+/** Ce qui est pris pour le duo se retient par un fait qu'une garde du dialogue exclut. */
+function checkTakings(dialogue: DialogueDef, report: Report): void {
+  if (dialogue.once === 'duo') return;
+  const guards = giftGuards(dialogue);
+  const open = blocksOf(dialogue).some(
+    (b) =>
+      takesForDuo(b.effects) && !guards.some((c) => b.effects.some((e) => guardsAgainst(c, e))),
+  );
+  if (open)
+    report(
+      'prise-repetable',
+      dialogue,
+      'prend un objet à chacun des deux joueurs s’ils lisent ensemble: exclus du `when` le fait écrit avec la prise',
+    );
+}
+
 /** Une étape attend un nœud que le dialogue, une fois son choix fait, ne peut plus rejouer. */
 function checkAwaitedNode(dialogue: DialogueDef, ref: StepRef, node: string, report: Report): void {
   if (dialogue.once !== null) return;
@@ -261,8 +277,10 @@ export function checkDialogues(
     else problems.push(`lieu ${place.def.id}, dialogue ${dialogue.id} (${rule}): ${text}`);
   };
   const facts = openingFacts(place);
-  for (const dialogue of place.dialogues)
+  for (const dialogue of place.dialogues) {
     checkGifts(dialogue, openedBy(dialogue.when, facts), report);
+    checkTakings(dialogue, report);
+  }
   const awaited: { dialogue: DialogueDef; ref: StepRef }[] = [];
   for (const line of Object.values(place.quests))
     for (const chapter of line.chapters)

@@ -183,7 +183,14 @@ export type SaveNoteView =
        */
       readonly doubt?: 'date' | 'clock';
       /** L'hôte joue sans la partie de l'autre ordinateur, qui n'est pas arrivée pour cette raison. */
-      readonly missing?: Omit<Extract<SaveNoteView, { kind: 'unreceived' }>, 'kind' | 'accepted'>;
+      readonly missing?: {
+        readonly cause: Extract<SaveNoteView, { kind: 'unreceived' }>['cause'];
+        /** Vide: rien de sûr à nommer. */
+        readonly label: string;
+        readonly writtenAt: number | null;
+        /** Face à la partie proposée: sa suite, une autre partie, ou inconnue. */
+        readonly rank: 'ahead' | 'other' | null;
+      };
       /** Aucune sauvegarde connue des deux ordinateurs n'est plus récente. */
       readonly latest?: true;
     }
@@ -208,6 +215,8 @@ export type SaveNoteView =
       readonly other: boolean;
       /** Hôte: il a choisi de lancer malgré tout. */
       readonly accepted: boolean;
+      /** `unread`: elle est arrivée, et c'est le Duo d'ici qui n'a pas pu la lire. */
+      readonly refused?: true;
     }
   /** La partie d'ici n'a pas pu arriver en face (chez l'hôte: seulement si elle n'a pas pu se lire). */
   | {
@@ -217,6 +226,8 @@ export type SaveNoteView =
       readonly cause: SaveTroubleView['cause'] | 'transfer' | 'unread' | 'damaged';
       /** Invité: l'hôte a choisi de jouer sans elle. */
       readonly without: boolean;
+      /** Elle est la suite de celle que l'hôte va jouer. */
+      readonly ahead?: true;
     };
 
 /** L'une des deux parties entre lesquelles l'hôte choisit. */

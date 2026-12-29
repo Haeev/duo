@@ -14,10 +14,17 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { getFileInfo } from 'prettier';
 import * as v from 'valibot';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { missingReasons, studioData } from '../outils/controle-pourquoi';
 import { enregistrer, fabriquer, fabriquerLieu, livrer } from '../outils/lieu/chaine';
-import { entiersDuPaquet } from '../outils/lieu/entiers';
+import { main } from '../outils/lieu';
+import {
+  avecEmpreinte,
+  empreinteDesSources,
+  entiersDuPaquet,
+  etatDuPaquet,
+  lireEntiers,
+} from '../outils/lieu/entiers';
 import {
   chargerContexte,
   creerPlan,
@@ -60,6 +67,13 @@ describe('lieu à lots: le jeu ne reçoit que ce qu’il lit', () => {
   afterEach(() => {
     rmSync(paquet, { recursive: true, force: true });
   });
+
+  /** Récrit des textes de la copie entière avec leur empreinte, comme si la chaîne les avait rendus. */
+  const reposer = (changes: ReadonlyMap<string, string>): void => {
+    const textes = new Map([...lireEntiers('essai', paquet).textes, ...changes]);
+    for (const [nom, texte] of avecEmpreinte(empreinteDesSources('essai', paquet), textes))
+      writeFileSync(path.join(paquet, ENTIER, nom), texte);
+  };
 
   const poser = (): ReturnType<typeof enregistrer> =>
     enregistrer('essai', [{ op: 'poser', dans: 'dehors', meuble: BANC }], { paquet });
@@ -105,7 +119,8 @@ describe('lieu à lots: le jeu ne reçoit que ce qu’il lit', () => {
     expect(missingReasons(studioData(paquet))).toEqual([]);
     const carte = json(`${ENTIER}/carte.json`) as { objects: Record<string, unknown>[] };
     for (const objet of carte.objects) delete objet.pourquoi;
-    writeFileSync(path.join(paquet, ENTIER, 'carte.json'), JSON.stringify(carte));
+    reposer(new Map([['carte.json', JSON.stringify(carte)]]));
+    expect(entiersDuPaquet(paquet).manques, 'copie crue: c’est elle qu’on lit').toEqual({});
     expect(missingReasons(studioData(paquet))).toEqual(['lieu essai, meuble banc-essai']);
     // Lieu démonté: un reste du studio ne le fait pas revenir.
     rmSync(path.join(paquet, LIVRE), { recursive: true });
@@ -190,6 +205,81 @@ describe('lieu à lots: le jeu ne reçoit que ce qu’il lit', () => {
     expect(entiersDuPaquet(paquet).manques.essai).toMatch(/périmée/);
   });
 
+  it('EW03: une fiche de meuble, un ensemble, un décor ou la chaîne changent, la copie est périmée', async () => {
+    lot();
+    await poser();
+    const fiche = 'donnees/commun/meubles/banc-factice.json';
+    const perime = (): boolean => entiersDuPaquet(paquet).manques.essai !== undefined;
+    const avant = lire(fiche);
+    writeFileSync(path.join(paquet, fiche), avant.replace('{', '{"name":"Banc",'));
+    expect(perime(), 'un nom que la chaîne ne lit pas').toBe(false);
+    for (const [de, vers] of [
+      ['"bench"', '"bench-park"'],
+      ['"w":2', '"w":3'],
+      ['"solid":true', '"solid":false'],
+    ] as const) {
+      writeFileSync(path.join(paquet, fiche), avant.replace(de, vers));
+      expect(perime(), vers).toBe(true);
+    }
+    writeFileSync(path.join(paquet, fiche), avant);
+    expect(perime()).toBe(false);
+    for (const [chemin, texte] of [
+      ['donnees-src/ensembles/table.json', '{}'],
+      ['assets/commun/decors/decors.json', '{"models":{"bench":{}}}'],
+      ['outils/lieu/composer.ts', 'export {};'],
+    ] as const) {
+      mkdirSync(path.dirname(path.join(paquet, chemin)), { recursive: true });
+      writeFileSync(path.join(paquet, chemin), texte);
+      expect(perime(), chemin).toBe(true);
+      rmSync(path.join(paquet, chemin));
+      expect(perime(), `${chemin} retiré`).toBe(false);
+    }
+  });
+
+  it('EW01: un plan retouché pendant la fabrication ne donne pas une vieille copie crue fraîche', async () => {
+    lot();
+    await poser();
+    const fabrication = fabriquerLieu('essai', { paquet });
+    // `fabriquerLieu` a déjà lu le plan: le reste (mise en forme) est asynchrone.
+    reecrire();
+    await fabrication;
+    expect(lire(`${ENTIER}/carte.json`)).not.toContain('raison réécrite');
+    expect(entiersDuPaquet(paquet).manques.essai).toMatch(/périmée/);
+  });
+
+  it('EW02: l’état du paquet change avec la copie, sans attendre un signal du disque', async () => {
+    lot();
+    await poser();
+    const vus = [etatDuPaquet(paquet)];
+    reecrire();
+    vus.push(etatDuPaquet(paquet));
+    await fabriquerLieu('essai', { paquet });
+    vus.push(etatDuPaquet(paquet));
+    rmSync(path.join(paquet, '.atelier'), { recursive: true });
+    vus.push(etatDuPaquet(paquet));
+    expect(new Set(vus).size).toBe(4);
+  });
+
+  it('la commande: code 1 si la copie entière n’est plus à jour, 0 sinon ou si elle manque', async () => {
+    lot();
+    await poser();
+    const dits = vi.spyOn(process.stdout, 'write').mockReturnValue(true);
+    try {
+      const verifier = (): Promise<number> => main(['essai', '--verifier'], paquet);
+      expect(await verifier()).toBe(0);
+      reecrire();
+      expect(await verifier(), 'raison réécrite').toBe(1);
+      expect(await main(['essai'], paquet)).toBe(0);
+      expect(await verifier(), 'refabriqué').toBe(0);
+      rmSync(path.join(paquet, '.atelier'), { recursive: true });
+      dits.mockClear();
+      expect(await verifier(), 'clone neuf').toBe(0);
+      expect(dits.mock.calls.join('')).toContain('absente; lance « pnpm lieu essai »');
+    } finally {
+      dits.mockRestore();
+    }
+  });
+
   it('EV08: les pièces livrées n’ont pas leurs « pourquoi », la copie les garde', () => {
     lot();
     const piece = {
@@ -219,6 +309,19 @@ describe('lieux à lots du paquet', () => {
           true,
         );
       }
+    // Et pas plus large: les fiches écrites à la main restent contrôlées.
+    for (const file of [
+      ...lots.flatMap(({ place }) =>
+        ['lieu.json', 'foule.json', 'dialogues/bonjour.json', 'quetes/une.json'].map(
+          (nom) => `lieux/${place}/${nom}`,
+        ),
+      ),
+      ...['plan.json', 'carte.json', 'interieurs/halte.json'].map((nom) => `lieux/aubrune/${nom}`),
+      'commun/meubles/banc.json',
+    ]) {
+      const { ignored } = await getFileInfo(path.join(PAQUET, 'donnees', file), { ignorePath });
+      expect(ignored, `${file}: doit rester contrôlé`).toBe(false);
+    }
   });
 
   it('EV07: l’Atelier lit les pièces nommées et les raisons dans la copie entière', async () => {

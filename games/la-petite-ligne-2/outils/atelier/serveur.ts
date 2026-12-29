@@ -33,8 +33,10 @@ import type {
   StateReport,
   WitnessOptions,
 } from '../../src/atelier/types';
+import { etatDuPaquet } from '../lieu/entiers.ts';
 import { STUDIO_MODULE } from '../lots-lieux.ts';
 import { chargerControle, type ControleCoherence } from './controle.ts';
+import { rouvrir } from './memoire.ts';
 import { enregistrerOperations, type ResultatEnregistrement } from './enregistrement.ts';
 
 const PACKAGE = path.resolve(import.meta.dirname, '..', '..');
@@ -188,6 +190,10 @@ class Session {
   private space: string | null = null;
   private witnesses = new Map<number, WitnessOptions>();
   private readonly errors: string[] = [];
+  /** Pourquoi l'espace gardé en mémoire ne s'est pas rouvert (`memoire.ts`), `null`: il l'est. */
+  private refused: string | null = null;
+  /** Copies entières des lieux à lots, telles que la page les a lues (`etatDuPaquet`). */
+  private entiers = '';
   /** Fichiers que la session vient d'écrire (et quand): leur changement ne périme pas la page. */
   private readonly written = new Map<string, number>();
   private controle: ControleCoherence | null = null;
@@ -260,6 +266,7 @@ class Session {
   private async load(): Promise<void> {
     if (this.browser === null) throw new Error('navigateur fermé');
     await this.page?.close();
+    this.entiers = etatDuPaquet(PACKAGE);
     // Module fabriqué à la lecture (`outils/lots-lieux.ts`): Vite ne sait pas qu'il a vieilli.
     const graph = this.vite?.environments.client.moduleGraph;
     const whole = graph?.getModuleById(STUDIO_MODULE);
@@ -282,10 +289,9 @@ class Session {
       });
     this.page = page;
     this.stale = false;
-    const kept = { operations: this.operations, space: this.space, witnesses: this.witnesses };
+    const kept = { operations: this.operations };
     this.operations = [];
-    this.space = null;
-    this.witnesses = new Map();
+    this.refused = null;
     if (kept.operations.length > 0) {
       // Des opérations qui ne tiennent plus sur les données relues (enregistrées par la page à la
       // main, retouchées sur le disque) sont oubliées plutôt que de bloquer la session.
@@ -297,14 +303,14 @@ class Session {
         );
       this.operations = replayed ? kept.operations : [];
     }
-    if (kept.space !== null) {
-      await page.evaluate((id) => window.atelier?.ouvrir(id), kept.space);
-      this.space = kept.space;
-      for (const witness of kept.witnesses.values()) {
-        await page.evaluate((options) => window.atelier?.temoin(options), witness);
-        this.witnesses.set(witness.temoin ?? 0, witness);
-      }
-    }
+    this.refused = await rouvrir(
+      {
+        ouvrir: (id) => page.evaluate((space) => window.atelier?.ouvrir(space), id),
+        temoin: (options) => page.evaluate((witness) => window.atelier?.temoin(witness), options),
+      },
+      this.space,
+      this.witnesses.values(),
+    ).then((message) => (message === null ? null : pageMessage(new Error(message))));
   }
 
   /** Une tâche après l'autre, dans l'ordre d'arrivée. */
@@ -415,7 +421,12 @@ class Session {
       const notes = await this.check();
       const format: ImageFormat = call.args[0] === 'webp' ? 'webp' : 'png';
       result = await this.pageCall('comparer', [notes, format]);
-    } else result = await this.pageCall(call.methode, call.args);
+    } else
+      result = await this.pageCall(call.methode, call.args).catch(async (error: unknown) => {
+        // Rien d'ouvert parce que l'espace a été refusé au rechargement: c'est cela qu'il faut lire.
+        const open = await this.page?.evaluate(() => window.atelier?.etat().lieu ?? null);
+        throw this.refused !== null && open === null ? new Error(this.refused) : error;
+      });
     const page = this.livePage();
     // L'interface du jeu (`voir --interface`) est faite de HTML posé sur le canevas: l'image est
     // alors une capture de la page, cadrée sur la scène.
@@ -444,8 +455,11 @@ class Session {
         : state.interieur === null
           ? state.lieu
           : `${state.lieu}/${state.interieur}`;
+    // Page sans rien d'ouvert après un refus (`catalogue`, `etat`): la mémoire attend toujours.
+    if (space === null && this.refused !== null) return result;
     if (space !== this.space) this.witnesses.clear();
     this.space = space;
+    if (space !== null) this.refused = null;
     if (call.methode === 'temoin') {
       const witness = call.args[0] as WitnessOptions;
       this.witnesses.set(witness.temoin ?? 0, witness);
@@ -460,7 +474,11 @@ class Session {
     rechargee: boolean;
   }> {
     this.calls += 1;
-    const reloaded = this.stale || this.page === null || this.page.isClosed();
+    const reloaded =
+      this.stale ||
+      this.page === null ||
+      this.page.isClosed() ||
+      this.entiers !== etatDuPaquet(PACKAGE);
     if (reloaded) {
       await this.load();
       this.reloads += 1;

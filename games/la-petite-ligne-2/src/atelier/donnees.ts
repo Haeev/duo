@@ -100,6 +100,22 @@ export function resolveSpace(content: Content, id: string): OpenSpace {
   throw new AtelierError(`lieu ou intérieur inconnu: « ${id} ». Connus: ${known}`);
 }
 
+/**
+ * L'espace à ouvrir. Un lieu dont la copie entière manque ou est périmée (`incomplete`: ce qu'il faut
+ * lancer, par lieu) ne s'ouvre pas: sans ses pièces nommées ni ses « pourquoi », l'Atelier
+ * répondrait faux.
+ */
+export function openSpace(
+  content: Content,
+  id: string,
+  incomplete: Readonly<Record<string, string>>,
+): OpenSpace {
+  const space = resolveSpace(content, id);
+  const refusal = incomplete[space.place];
+  if (refusal !== undefined) throw new AtelierError(refusal);
+  return space;
+}
+
 /** L'intérieur qui contient ce point de la carte (murs compris, à `margin` près), `null`: dehors. */
 export function interiorAt(
   place: PlaceContent,
