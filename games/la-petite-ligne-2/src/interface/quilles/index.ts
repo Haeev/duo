@@ -49,6 +49,11 @@ export interface SkittlesOverlayOptions {
    * souris. Une boule en cours de dosage est reposée, jamais lancée. Absent: jamais.
    */
   readonly blocked?: () => boolean;
+  /**
+   * L'écran vient de paraître: action et clic visent encore ce qu'il y avait avant, ils ne valident
+   * rien. Quitter reste possible. Absent: jamais.
+   */
+  readonly fresh?: () => boolean;
   readonly onCue?: (cue: string) => void;
 }
 
@@ -79,6 +84,8 @@ const BANNER_S = 1.8;
 const POINTS_S = 1.4;
 const LINE_S = 5;
 const NOTICE_S = 6;
+/** Garde de la carte de fin (s): Espace tapé pour lancer ne relance pas une partie. */
+const CARD_GUARD_S = 0.3;
 /** Hauteur de la jauge (px) et rayon de clic autour d'une quille (px). */
 const GAUGE_H = 180;
 const PIN_CLICK_PX = 26;
@@ -217,6 +224,7 @@ export function createSkittlesOverlay(options: SkittlesOverlayOptions): Skittles
   let pointsLeft = 0;
   let noticeLeft = 0;
   let noticeText = '';
+  let cardAge = 0;
   let cardOpen = false;
   /** Le clic en cours a servi à annoncer une quille: il ne dose pas. */
   let clickUsed = false;
@@ -234,10 +242,21 @@ export function createSkittlesOverlay(options: SkittlesOverlayOptions): Skittles
     return code === undefined ? '?' : keyLabel(code);
   }
 
+  /** L'écran ou la carte de fin vient de paraître: un appui déjà en route ne doit rien y valider. */
+  function tooSoon(): boolean {
+    return options.fresh?.() === true || (cardOpen && cardAge < CARD_GUARD_S);
+  }
+
+  /** L'autre joueur, si la partie attend son écran. */
+  function awaitedMate(): PlayerIndex | null {
+    const awaited = table.waiting();
+    return awaited === options.local() ? null : awaited;
+  }
+
   function pressed(action: GameAction): boolean {
     const down = options.input?.isDown(action) ?? false;
     const was = previous.get(action) ?? false;
-    return down && !was;
+    return down && !was && !((action === 'act' || action === 'click') && tooSoon());
   }
 
   function project(x: number, y: number, h: number): { x: number; y: number } | null {
@@ -292,7 +311,7 @@ export function createSkittlesOverlay(options: SkittlesOverlayOptions): Skittles
       `<span>${labels.map((l) => `<kbd>${l}</kbd>`).join('')} ${text}</span>`;
     if (cardOpen) html = '';
     // En attendant l'écran de l'autre, rien ne se joue: on ne peut que patienter ou partir.
-    else if (role !== null && table.waiting() !== null) html = k([L('back')], T.keys.quit);
+    else if (role !== null && awaitedMate() !== null) html = k([L('back')], T.keys.quit);
     else if (role === 'thrower' || role === 'solo') {
       html =
         k([L('left'), L('right')], T.keys.aim) +
@@ -406,7 +425,7 @@ export function createSkittlesOverlay(options: SkittlesOverlayOptions): Skittles
       game !== null &&
       thrower !== null &&
       (role === 'thrower' || role === 'solo') &&
-      table.waiting() === null;
+      awaitedMate() === null;
     gauge.hidden = !show;
     if (!show) return;
     const body = w.players[thrower].body;
@@ -473,6 +492,7 @@ export function createSkittlesOverlay(options: SkittlesOverlayOptions): Skittles
   ): void {
     const game = table.game;
     cardOpen = true;
+    cardAge = 0;
     const rows: string[] = [
       `<h2>${T.end.title}</h2>`,
       `<p class="total">${fillText(T.end.total, { n: event.total })}</p>`,
@@ -561,6 +581,7 @@ export function createSkittlesOverlay(options: SkittlesOverlayOptions): Skittles
     if (pressed('camera-left')) spin = Math.max(-model.spinLevels, spin - 1);
     const holdDown = input.isDown('act') || (input.isDown('click') && !clickUsed);
     if (!holdDown) armed = true;
+    else if (tooSoon()) armed = false;
     // Après la dernière boule, on attend la fin de partie de l'hôte: pas de boule en trop à l'écran.
     const left = table.ball() < (table.game?.balls ?? 0);
     const canThrow = left && table.ready() && table.thrower() === me && table.waiting() === null;
@@ -605,6 +626,7 @@ export function createSkittlesOverlay(options: SkittlesOverlayOptions): Skittles
       const w = options.world();
       const me = options.local();
       table.frame(dt);
+      cardAge += dt;
       const role = table.roleOf(me);
       const invited = inviteDismissed ? null : table.invited();
       const visible = w !== null && me !== null && (role !== null || cardOpen || invited !== null);
@@ -688,7 +710,7 @@ export function createSkittlesOverlay(options: SkittlesOverlayOptions): Skittles
       pointsLeft = Math.max(0, pointsLeft - dt);
       points.hidden = pointsLeft <= 0;
       // L'écran de l'autre arrive: cela passe devant la consigne, qui reprend ensuite son temps.
-      const awaited = role === null ? null : table.waiting();
+      const awaited = role === null ? null : awaitedMate();
       if (awaited === null) noticeLeft = Math.max(0, noticeLeft - dt);
       setText(
         notice,

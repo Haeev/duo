@@ -212,6 +212,8 @@ export const TEXTS = {
     screen: {
       waiting: 'Ça arrive…',
       giveUp: '{touche} : laisser tomber',
+      /** Aux quilles, une boule déjà partie. */
+      giveUpStaked: '{touche} : laisser tomber, ta mise reste en jeu',
       retry: 'Ça tarde à s’ouvrir : nouvel essai',
       lost: 'Impossible d’ouvrir {quoi}. La partie continue : réessaie dans un moment',
       /** Une partie de quilles vécue sans son écran. */
@@ -220,6 +222,9 @@ export const TEXTS = {
         stopped: 'La partie de quilles s’arrête',
         refundedHere: 'Le jeu de quilles ne s’ouvre pas chez toi : ta mise est rendue',
         stoppedHere: 'Le jeu de quilles ne s’ouvre pas chez toi : la partie s’arrête',
+        refundedThere: 'Le jeu de quilles ne s’est pas ouvert chez {nom} : ta mise est rendue',
+        stoppedThere: 'Le jeu de quilles ne s’est pas ouvert chez {nom} : la partie s’arrête',
+        invited: '{nom} lance une partie de quilles : {touche} au tonneau pour jouer aussi',
         leftStaked:
           'Le jeu de quilles ne s’ouvre pas chez toi : la partie continue, ta mise reste en jeu',
         left: 'Le jeu de quilles ne s’ouvre pas chez toi : la partie continue sans toi',
