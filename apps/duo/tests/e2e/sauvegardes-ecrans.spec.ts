@@ -568,3 +568,17 @@ test('réglages du jeu non lus: dits au joueur, en jeu et en pause', async () =>
   await shot(pause, '48-pause-reglages-non-lus');
   await pause.close();
 });
+
+test('« C’est parti » pendant la comparaison: la raison est dite, puis le bouton revit', async () => {
+  const page = await open('salon-comparaison-finie');
+  await expect(page.getByTestId('salon-pret')).toBeDisabled();
+  await expect(page.getByTestId('salon-aide')).toContainText('compare les sauvegardes');
+  await page.getByTestId('salon-pret').click({ force: true });
+  expect(await intentions(page)).not.toContain('salon:ready');
+  await expect(page.getByTestId('salon-pret')).toBeEnabled();
+  await expect(page.getByTestId('salon-pret')).toBeFocused();
+  await expect(page.getByTestId('salon-aide')).toContainText('dès que vous avez dit');
+  await enter(page);
+  await expect.poll(() => intentions(page)).toContain('salon:ready');
+  await page.close();
+});

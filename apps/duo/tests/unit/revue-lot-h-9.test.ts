@@ -7,6 +7,7 @@ import { LocalSaves, type SaveWrite } from '../../src/main/data/local-saves';
 import * as safeWrite from '../../src/main/data/safe-write';
 import type { PlatformDeps } from '../../src/main/platform';
 import { GameStorageFiles } from '../../src/main/data/game-storage';
+import { t } from '../../src/renderer/textes';
 import {
   GAME_ID,
   bootMachine,
@@ -501,4 +502,29 @@ describe('relecture interne: retrouvées, réglages et bandeaux', () => {
     await until(net, 'redit', () => a.state().match?.saveBand === 'settings-unread');
     await until(net, 'fini', () => a.state().match?.saveBand === null);
   });
+});
+
+it('« C’est parti » pendant la comparaison: refusé, puis accepté dès qu’elle est finie', async () => {
+  const { net, a, b } = await pair();
+  await shared(a, b, { members: [a.machineId, b.machineId] });
+  await refresh(a, b);
+  await together(net, a, b);
+  await openSalon(net, a, b);
+  await until(net, 'comparées', () => a.state().salon?.saveSyncing === false);
+  await a.platform.handleIntent('salon:retry-saves', null);
+  // Ce que l'écran montre à ce moment: la comparaison, donc un bouton inerte et sa raison.
+  expect(a.state().salon?.saveSyncing).toBe(true);
+  expect(await a.platform.handleIntent('salon:ready', { ready: true })).toEqual({
+    ok: false,
+    error: 'sauvegarde pas encore prête',
+  });
+  expect(a.state().salon).toMatchObject({ selfReady: false, countdownEndsAt: null });
+  await until(net, 'finie', () => a.state().salon?.saveSyncing === false);
+  expect(await ready(a)).toBe(true);
+  await until(net, 'partie', () => a.state().match?.phase === 'playing');
+});
+
+it('réglages non lus: le joueur apprend que ceux de ce soir peuvent ne pas être gardés', () => {
+  expect(t.sauvegardes.reglagesNonLus).toContain('sont gardés');
+  expect(t.sauvegardes.reglagesNonLus).toContain('peut ne pas être gardé');
 });
