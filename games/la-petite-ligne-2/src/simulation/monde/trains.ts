@@ -45,6 +45,8 @@ export interface TrainPose {
   phase: TrainPhase;
   /** Vrai à l'arrivée et au départ: l'emprise s'allonge devant et derrière. */
   moving: boolean;
+  /** Vrai: elle finit son mouvement à son heure à elle (tramway), celle du jeu ne l'attend pas. */
+  ownClock?: boolean;
   /** Tête de la rame (m, depuis le début de la voie): de quoi suivre son avance. */
   head: number;
   /** Voie suivie (`rails` de la carte). */
@@ -578,10 +580,13 @@ export function trainsPresent(look: Look, place: PlaceContent): boolean {
   return current(look, place).count > 0;
 }
 
-/** Un train roule-t-il en ce moment dans ce lieu ? Ses heures sont en minutes de jeu. */
+/** Un train qui suit l'heure du jeu roule-t-il en ce moment dans ce lieu ? */
 export function trainsRoll(look: Look, place: PlaceContent): boolean {
   const { count, pool } = current(look, place);
-  for (let i = 0; i < count; i++) if (pool[i]?.moving === true) return true;
+  for (let i = 0; i < count; i++) {
+    const pose = pool[i];
+    if (pose?.moving === true && pose.ownClock !== true) return true;
+  }
   return false;
 }
 

@@ -7,6 +7,7 @@ import { HOOKS } from '../src/simulation/quetes/crochets';
 import { queueScene } from '../src/simulation/scenes/lecteur';
 import { SCENE_WAITING } from '../src/simulation/scenes/reglages';
 import { clockStands, sceneHolds } from '../src/simulation/scenes/tenue';
+import { tram } from '../src/simulation/tramway/porte';
 import { contextOf, wait } from './aides-l3';
 import {
   AUBRUNE,
@@ -98,6 +99,35 @@ describe('les écarts', () => {
     wait(sim, 3);
     expect(sim.world.minutes).toBeCloseTo(minutes, 1);
     expect(sim.world.players[0].needs.hunger).toBe(hunger);
+  });
+
+  it('une rame du tramway qui a son heure à elle (`ownClock`) ne la retient pas', () => {
+    const real = tram.now();
+    if (real === null) throw new Error('tramway fermé');
+    const pose = { event: 'rame', phase: 'leaving', moving: true, vehicles: [] };
+    const stands = (...poses: object[]): boolean => {
+      const sim = quietAubrune(content, 700, 3);
+      both(sim, 'quai');
+      queueScene(contextOf(sim), 'firmin-en-pantoufles', 0, HOOKS);
+      wait(sim, 0.1);
+      expect(sceneHolds(contextOf(sim))).toBe(true);
+      sim.world.minutes += 1;
+      const ramePoses = (_c: unknown, _p: unknown, _m: unknown, pool: object[]): number => {
+        pool.splice(0, pool.length, ...poses);
+        return poses.length;
+      };
+      tram.provide({ ...real, ramePoses });
+      try {
+        return clockStands(contextOf(sim));
+      } finally {
+        tram.provide(real);
+      }
+    };
+    expect(stands(pose), 'sans heure à elle, elle finit son mouvement').toBe(false);
+    expect(stands({ ...pose, ownClock: true })).toBe(true);
+    expect(stands({ ...pose, ownClock: true }, pose), 'une autre rame suit l’heure du jeu').toBe(
+      false,
+    );
   });
 
   it('une scène sans personne devant elle ne retient ni l’heure ni les besoins', () => {
