@@ -201,6 +201,10 @@ describe('les rames visibles', () => {
       { ...frame, id: 'vantail ouest', x1: middle - GATE_OPENING / 2 },
       { ...frame, id: 'vantail est', x0: middle + GATE_OPENING / 2 },
     );
+    // La grille sous les rails est la voie; les vantaux, eux, restent des obstacles.
+    expect(solids.map((s) => s.id)).toEqual(
+      expect.arrayContaining(['vantail ouest', 'vantail est']),
+    );
     const hits = new Set<string>();
     const inside = (
       car: RamePose['vehicles'][number],
