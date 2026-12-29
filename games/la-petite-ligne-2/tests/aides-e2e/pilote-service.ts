@@ -41,12 +41,6 @@ const PILOT = {
   /** Retard supposé entre une touche et son effet chez l'hôte, puis bornes de ce qu'on mesure (ms). */
   lag: [300, 900],
   lagRange: [100, 1_500],
-  /**
-   * Après un mini-jeu, le jeu verrouille Espace un instant exprès (`actReleaseGuardMs`): on attend
-   * ce temps, en plus du retard. Un appui neuf donné là est avalé sans un signe: en attente du lot K
-   * (décision du 2026-12-29: le retenir et le jouer à la fin du verrou), cette attente partira alors.
-   */
-  afterGame: 600,
   /** Part d'une nouvelle mesure du retard dans l'estimation. */
   lagShare: 0.4,
 } as const;
@@ -220,7 +214,6 @@ export async function playServiceByKeys(
     let goal = '';
     /** Depuis quand il attend, arrêté, que son écran montre ce que l'hôte vise déjà. */
     let blind: number | null = null;
-    let playing = false;
     let path: { x: number; y: number }[] = [];
     await side.game().evaluate(() => {
       window.focus();
@@ -236,14 +229,8 @@ export async function playServiceByKeys(
         await hold([]);
         goal = '';
         // Le mini-jeu se joue à Espace; un autre travail se laisse finir.
-        playing = work.kind === 'gesture';
-        if (playing) await side.press('Space', 160);
+        if (work.kind === 'gesture') await side.press('Space', 160);
         else await side.page.waitForTimeout(80);
-        continue;
-      }
-      if (playing) {
-        playing = false;
-        await side.page.waitForTimeout(PILOT.afterGame + lag);
         continue;
       }
       const carry = state.carry[player];

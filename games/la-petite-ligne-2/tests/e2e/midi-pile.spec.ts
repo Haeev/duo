@@ -390,14 +390,6 @@ async function openStars(browser: Browser, save: string): Promise<Duo> {
   return duo;
 }
 
-/**
- * L'écran de l'invité calcule sa cible depuis sa place confirmée par l'hôte, pas depuis sa place
- * prédite: en marche, il montre un verbe que l'hôte ne juge plus bon, et l'appui se perd sans un mot.
- * En attente du lot K, tranche 13 (décision du 2026-12-29: l'hôte joue l'intention avec la commande de
- * marche où elle est née): passer à vrai dès qu'elle est fusionnée.
- */
-const GUEST_AIM_FIXED = false as boolean;
-
 // Le service entier, aux touches: étoile choisie au crochet, tabliers, commandes, cuisson, passe-plat,
 // table, postes échangés, carte finale. Ce parcours garde des mécanismes, pas une performance: ici le
 // jeu tourne à dix images par seconde et une touche de l'invité met près d'une seconde à agir, donc le
@@ -457,15 +449,9 @@ test('le déroulé complet d’un service aux touches: tabliers, postes échang�
     expect(since(second.acts), 'l’invité sert après l’échange').toContain('serve');
     expect(until(second.acts), 'l’invité envoie une assiette').toContain('put-plate');
     expect(since(first.acts), 'l’hôte envoie une assiette').toContain('put-plate');
-    // Arrêté devant la bonne cible, un appui agit toujours, chez l'un comme chez l'autre.
-    for (const { lost } of done) expect(lost.filter((l) => l.why === 'ignored')).toEqual([]);
-    const moving = second.lost.filter((l) => l.why === 'moving');
-    if (GUEST_AIM_FIXED) expect(moving).toEqual([]);
-    else if (moving.length > 0)
-      test.info().annotations.push({
-        type: 'en attente du lot K',
-        description: `${String(moving.length)} appuis de l’invité perdus en marche`,
-      });
+    // Un appui agit toujours sur ce que montrait la bulle, à l'arrêt comme en marche, chez l'un comme
+    // chez l'autre. Seule excuse: la cible n'était plus à faire (le client est parti).
+    for (const { lost } of done) expect(lost.filter((l) => l.why !== 'gone')).toEqual([]);
     await shot(host, 'etoiles-service-entier');
     expect(duo.errors).toEqual([]);
   } finally {
