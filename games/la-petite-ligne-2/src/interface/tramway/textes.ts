@@ -5,10 +5,11 @@ export const TRAM_TEXTS = {
     close: 'Fermer',
     towards: 'vers {arrets}',
     next: 'Prochains départs',
-    none: 'Plus de départ aujourd’hui',
-    closedLine: 'réservée',
+    none: 'Plus de départ ce soir. Premier tram demain à {heure}',
+    fare: 'Ticket: {prix}, au kiosque ou à bord',
+    fareAboard: 'Trajet: {prix}, à payer à bord',
     /** Tant que d'autres quartiers sont fermés: la même tournure que l'Indicateur (`closedStop`). */
-    only: 'Tour d’essai: on ne descend encore qu’à l’arrêt « {arrets} »',
+    only: 'Tu fais le tour, mais on ne descend encore qu’à l’arrêt « {arrets} »',
     band: 'de {de} h à {a} h',
     hour: 'à {de} h',
   },
@@ -36,18 +37,34 @@ export const TRAM_TEXTS = {
     rider: 'Un voyageur',
     alight: 'descendre',
     hurry: 'faire filer l’heure',
-    unhurry: 'regarder la ville',
+    unhurry: 'ne plus faire filer l’heure',
     hurrying: 'L’heure file',
-    waitOther: 'Il faut que {nom} attende aussi un tram, ou soit à bord et le veuille',
+    waitOther: 'On attend {nom}: sous l’abri du tram, ou à bord et d’accord avec toi',
+    opening: 'Les portes s’ouvrent',
+    closing: 'Les portes se ferment',
+    together: '{nom} est à bord',
+    alone: '{nom} n’est pas à bord: la rame part à l’heure, sans attendre',
+    left: '{nom} est à quai. De retour à {heure}',
+    elsewhere: '{nom} est dans une autre rame',
   },
   notices: {
     ticket: 'Ticket poinçonné',
-    cash: 'Ticket pris à bord, poinçonné',
+    cash: 'Ticket payé à bord, poinçonné: {prix}',
     badge: 'Badge de service: libre passage',
     otherBoarded: '{nom} est dans la rame',
     otherAlighted: '{nom} est de retour sur le quai',
+    otherLeft: '{nom} est [[partie|parti]] en tram, de retour à {heure}',
+    otherStayed: '{nom} est [[restée|resté]] à quai',
     otherHurry: '{nom} aimerait que l’heure file',
+    otherHurryAshore: '{nom} veut faire filer l’heure: va attendre sous l’abri du tram',
     meeting: 'Un rendez-vous: ta moitié est dans l’Indicateur (carnet, Carte)',
+  },
+  /** La bulle devant la portière. */
+  aim: {
+    to: 'Monter, {ligne} vers {arrets} ({prix})',
+    closed: 'Monter, {ligne}',
+    ticket: '1 ticket',
+    free: 'gratuit',
   },
   glance: '{ligne}: {heure} (dans {n} min)',
 } as const;
@@ -58,9 +75,19 @@ export function clock(minutes: number): string {
   return `${String(Math.floor(m / 60))} h ${String(m % 60).padStart(2, '0')}`;
 }
 
-/** Guillemets, « ? » et heures ne se séparent pas de leur mot en bout de ligne. */
+/** Prix en toutes lettres: « 0,50 € ». */
+export function price(cents: number): string {
+  return `${(cents / 100).toFixed(2).replace('.', ',')}\u00a0€`;
+}
+
+/**
+ * La typographie des fiches et des textes du tram: apostrophe courbe, espace insécable devant les
+ * deux-points, et rien qui se sépare de son mot en bout de ligne (guillemets, « ? », heures).
+ */
 export function bound(text: string): string {
   return text
+    .replace(/'/g, '’')
+    .replace(/(\S) ?:(?=\s|$)/g, '$1\u00a0:')
     .replace(/(\d) h\b(?: (?=\d))?/g, (hit, digit: string) =>
       hit.endsWith(' ') ? `${digit}\u00a0h\u00a0` : `${digit}\u00a0h`,
     )

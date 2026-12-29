@@ -16,6 +16,7 @@ import {
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { inkifyModel, inkTag } from '../encre/conversion';
+import { SHELTER_LAYER } from '../encre/abri';
 import { INK_INNER } from '../encre/matiere';
 import { INK_SETTINGS } from '../encre/reglages';
 import { Fadable, isMesh } from '../fondu';
@@ -43,6 +44,7 @@ lendTools({
   mergeGeometries,
   inkifyModel,
   inkTag,
+  SHELTER_LAYER,
   INK_INNER,
   INK_SETTINGS,
   Fadable,

@@ -4,9 +4,10 @@ import type { PlayerIndex } from '../../donnees/schemas/communs';
 import type { ReadonlyWorld } from '../../etat/monde';
 import { absoluteMinutes, rideNow } from '../../simulation/tramway/lecture';
 import { stopOpen } from '../../simulation/tramway/liaisons';
-import { rideOf } from '../../simulation/tramway/places';
+import { sameRide } from '../../simulation/tramway/places';
 import { rameOfTrip, secondsPerMinute, type RamePose } from '../../simulation/tramway/rames';
 import { TRAMWAY } from '../../simulation/tramway/reglages';
+import { castOf } from './equipage';
 import type { RideMoment } from './voyage-scene';
 
 /** Les rames affichées, et l'heure où elles le sont (`TramLayer`). */
@@ -41,12 +42,7 @@ export function rideMoment(
     const gone = rame.phase === 'leaving' ? minutes - rame.visit.depart : -1;
     if (gone < TRAMWAY.followMinutes) return null;
   }
-  const other = rideOf(world.places[world.common.place], local === 0 ? 1 : 0);
-  const together =
-    other?.line === ride.line &&
-    other.service === ride.service &&
-    other.departure === ride.departure &&
-    other.day === ride.day;
+  const together = sameRide(world.places[world.common.place]);
   return {
     line: ride.line,
     leg: `${ride.line}-${ride.service}-${String(view.rank)}`,
@@ -54,9 +50,17 @@ export function rideMoment(
     progress: view.progress,
     seconds: Math.max(1, view.minutes) * secondsPerMinute(content),
     stopped: view.phase === 'stopped',
-    doorsOpen: view.phase === 'stopped' && view.stop.closed === null,
+    // La ville descend à tous les arrêts; seuls les joueurs y sont retenus (`closed`).
+    doorsOpen: view.phase === 'stopped',
     stopName: view.stop.name,
     seed: world.seed,
+    cast: castOf(
+      content,
+      world.common.place,
+      view.line,
+      { service: view.service, departure: ride.departure },
+      view.rank,
+    ),
     aboard: [local === 0 || together, local === 1 || together],
   };
 }

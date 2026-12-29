@@ -937,7 +937,8 @@ class Engine implements GameRenderer {
       this.groundAt,
     );
     this.crowdYield = new kit.CrowdYield(place);
-    this.scene.add(this.trams.root);
+    this.scene.add(this.trams.root, this.trams.shelter);
+    this.shelterStreet();
   }
 
   private dropTrams(): void {
@@ -979,7 +980,8 @@ class Engine implements GameRenderer {
         line?.consist ?? [],
       );
       this.ride.showLine(line?.letter ?? 'A');
-      this.scene.add(this.ride.root);
+      this.scene.add(this.ride.root, this.ride.shelter);
+      this.ink?.setShelterRoots([this.ride.shelter]);
       this.tripCast = tripCast(world, state);
       this.characters.reset();
       this.highlight.release();
@@ -1043,11 +1045,21 @@ class Engine implements GameRenderer {
     if (this.ride === null) return;
     this.ride.dispose();
     this.ride = null;
+    this.shelterStreet();
     this.tripCast = null;
     this.showStreet(true);
     this.characters.reset();
     this.rig.detach();
     this.startCut();
+  }
+
+  /** Ce qui abrite de la pluie et de la neige dans la rue: le décor fixe, et la rame où l'on voit. */
+  private shelterStreet(): void {
+    this.ink?.setShelterRoots([
+      ...(this.tiled === null ? [] : [this.tiled.root]),
+      ...(this.place === null ? [] : [this.place.root]),
+      ...(this.trams === null ? [] : [this.trams.shelter]),
+    ]);
   }
 
   /** Arrivée dans un lieu, scène du train: aucun saut à fondre, aucune image à retenir. */
@@ -1437,10 +1449,7 @@ class Engine implements GameRenderer {
       this.tiled?.groundShift ?? null,
       this.tiled?.relief?.edges.steps ?? 1,
     );
-    // Le décor fixe du lieu abrite de la pluie et de la neige; ni les trains ni les personnages.
-    this.ink?.setShelterRoots(
-      this.tiled === null ? [this.place.root] : [this.tiled.root, this.place.root],
-    );
+    this.shelterStreet();
     this.characters.reset();
     this.rig.detach();
     this.frameClosedPlace(place.def.ambience?.indoor === true ? place.map : null);
@@ -1885,7 +1894,9 @@ class Engine implements GameRenderer {
     frame.focusZ = focusZ;
     frame.focusY = this.groundAt(focusX, focusZ);
     frame.viewRadius = radius;
-    frame.shelterRevision = this.tiled?.revision ?? 0;
+    frame.shelterRevision =
+      this.ride?.shelterRevision ??
+      (this.tiled?.revision ?? 0) + (this.trams?.shelterRevision ?? 0);
     frame.lights = lights;
     frame.exposure = this.fade;
     frame.steady = this.imposed !== null;

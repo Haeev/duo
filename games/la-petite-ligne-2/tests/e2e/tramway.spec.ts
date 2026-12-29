@@ -16,10 +16,13 @@ const SMALL = { width: 320, height: 180 } as const;
 const REFERENCE = { width: 1536, height: 864 } as const;
 
 test.use({ viewport: SMALL });
-test.skip(
-  !existsSync(join(ROOT, 'donnees/lieux/hautefonte/lieu.json')),
-  'Hautefonte n’est pas montée dans donnees/ (lieu pas encore livré)',
-);
+const mounted = existsSync(join(ROOT, 'donnees/lieux/hautefonte/lieu.json'));
+// Les rapports ne disent que « skipped »: la raison s'écrit une fois, avant les parcours.
+if (!mounted && process.env.TEST_WORKER_INDEX === undefined)
+  process.stdout.write(
+    'Parcours du tramway ignoré : lieu non monté (donnees/lieux/hautefonte/ absent). Aucun des cinq parcours n’est vérifié.\n',
+  );
+test.skip(!mounted, 'ignoré : lieu non monté (Hautefonte n’est pas dans donnees/)');
 
 let vite: ViteDevServer | undefined;
 let viteUrl = '';
@@ -159,7 +162,7 @@ test('le voyage à deux: la ville défile, l’heure file, on descend à la Gare
     for (const side of [host, guest])
       await pressUntil(side, 'Space', async () => {
         const text = await strip(side);
-        return text === '' || text.includes('regarder la ville');
+        return text === '' || text.includes('ne plus faire filer l’heure');
       });
     // Au terminus, chacun est reposé sur le quai.
     await duo.until(host, 'descendus', (w) => ridesOf(w).every((r) => r === null), 200_000);

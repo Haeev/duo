@@ -17,6 +17,7 @@ import {
 } from './grille';
 import { closedDoorSet } from '../lieux/chemins';
 import { interiorAt } from '../lieux/portes';
+import { rideOf } from '../tramway/places';
 import { tram } from '../tramway/porte';
 import { currentBlockers } from './obstacles';
 
@@ -198,8 +199,12 @@ export function freeGround(content: Content, world: WorldState): void {
   }
 }
 
-/** Dégage ce joueur s'il est pris. Renvoie vrai s'il a été replacé. */
+/**
+ * Dégage ce joueur s'il est pris. Renvoie vrai s'il a été replacé. Jamais un voyageur: entre deux
+ * quartiers, son corps attend hors de la rue, et la rame le reposera.
+ */
 export function freePlayer(content: Content, world: WorldState, player: PlayerIndex): boolean {
+  if (rideOf(world.places[world.common.place], player) !== null) return false;
   const place = content.places[world.common.place];
   const arrival = place?.map.points[place.def.station.arrival];
   const b = currentBlockers(content, world);

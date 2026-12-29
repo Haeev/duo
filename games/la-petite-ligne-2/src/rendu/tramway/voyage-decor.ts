@@ -8,6 +8,7 @@
 import { KIND, LAYER } from '../encre/couches';
 import { type Ink, Mold, type Shape } from './voyage-formes';
 import type { RideSettings } from './voyage-reglages';
+import type { Seat, Wear } from './equipage';
 import { type Scenery, seeded } from './voyage-sequence';
 
 type Random = () => number;
@@ -122,12 +123,13 @@ export class RideDecor {
     look: number,
     stride = 0,
     seated = false,
+    wear: Wear | null = null,
   ): void {
     const c = this.s.colors;
-    const coat = c.coat[look % c.coat.length] ?? c.coat[0];
-    const skin = c.skin[(look * 3 + 1) % c.skin.length] ?? c.skin[0];
-    const cloth = c.trousers[look % c.trousers.length] ?? c.trousers[0];
-    const hat = c.hat[(look * 5) % c.hat.length] ?? c.hat[0];
+    const coat = wear?.coat ?? c.coat[look % c.coat.length] ?? c.coat[0];
+    const skin = wear?.skin ?? c.skin[(look * 3 + 1) % c.skin.length] ?? c.skin[0];
+    const cloth = wear?.trousers ?? c.trousers[look % c.trousers.length] ?? c.trousers[0];
+    const hat = wear?.hat ?? c.hat[(look * 5) % c.hat.length] ?? c.hat[0];
     m.piece(1.7);
     m.at(x, seated ? y - 0.36 : y, z, yaw);
     m.whole = true;
@@ -1558,8 +1560,11 @@ export class RideDecor {
 
   // ---- Rame -------------------------------------------------------------------------------
 
-  /** L'intérieur d'une caisse, qui reste plein devant les joueurs: plancher, paroi nord, bancs. */
-  carInterior(length: number, seats: readonly (readonly [number, number, boolean])[]): Shape {
+  /**
+   * L'intérieur d'une caisse, qui reste plein devant les joueurs: plancher, paroi nord, bancs,
+   * voyageurs, et à l'avant de la motrice le poste de conduite (`driver`).
+   */
+  carInterior(length: number, seats: readonly Seat[], driver: Wear | null = null): Shape {
     const { colors: c, tram } = this.s;
     const m = new Mold();
     const a = -length / 2 + 0.16;
@@ -1590,6 +1595,7 @@ export class RideDecor {
     for (let x = a + 1.4; x < b - 1; x += 0.7)
       m.panel(x - 0.03, x + 0.03, 1.8, 2.02, 0.14, c.bench);
     this.passengers(m, length, seats);
+    if (driver !== null) this.post(m, b, driver);
     return m.finish();
   }
 
@@ -1692,12 +1698,19 @@ export class RideDecor {
     return m.finish();
   }
 
+  /** Le poste de conduite, contre la face avant (x `front`): pupitre, manivelle, et qui la tient. */
+  private post(m: Mold, front: number, driver: Wear): void {
+    const { colors: c, riders } = this.s;
+    m.piece(2);
+    m.box(front - 0.42, front - 0.08, 0, 0.92, -0.5, 0.42, c.tramFrame);
+    m.box(front - 0.46, front - 0.06, 0.92, 0.98, -0.54, 0.46, c.bench, WOOD);
+    m.drum(0.09, 0.09, 0.98, 1.06, front - 0.28, -0.05, c.brass, 8);
+    m.box(front - 0.48, front - 0.2, 1.06, 1.1, -0.07, -0.02, c.brass);
+    this.person(m, front - riders.post, 0, -0.1, Math.PI / 2, 0, 0, false, driver);
+  }
+
   /** Les autres voyageurs d'une caisse: assis sur la banquette, debout à une barre. */
-  private passengers(
-    m: Mold,
-    length: number,
-    seats: readonly (readonly [number, number, boolean])[],
-  ): void {
+  private passengers(m: Mold, length: number, seats: readonly Seat[]): void {
     const w = this.s.tram.halfWidth;
     for (const [share, look, seated] of seats) {
       const x = share * (length / 2);

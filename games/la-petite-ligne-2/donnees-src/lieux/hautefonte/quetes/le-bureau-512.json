@@ -276,7 +276,7 @@
         },
         {
           "id": "visas-restants",
-          "objective": "Trois visas restent à obtenir. La Ceinture n'y mène pas encore: ses rames sont en révision.",
+          "objective": "Trois visas restent à obtenir. Un badge provisoire ne descend encore qu'à la Gare.",
           "target": null,
           "coming": true,
           "done": [
