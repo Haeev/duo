@@ -3,13 +3,18 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { PlaceContent } from '../src/donnees/charger';
 import { type AltitudeField, altitudeOf } from '../src/donnees/schemas/altitude';
+import { idleInput } from '../src/simulation/noyau/entrees';
 import { createPlaceState } from '../src/simulation/noyau/monde';
+import { step } from '../src/simulation/noyau/pas';
+import { createPredictor } from '../src/simulation/noyau/prediction';
 import { findRoute } from '../src/simulation/habitants/chemins';
 import { type Blockers, reachableCells } from '../src/simulation/noyau/grille';
 import { walkStep } from '../src/simulation/noyau/deplacement';
 import { stairFactor } from '../src/simulation/noyau/marches';
 import { STAIRS } from '../src/simulation/noyau/reglages-marches';
-import { buildCombe, type Combe } from './aides-combe';
+import { newSim } from './aides';
+import { buildCombe, COMBE, type Combe } from './aides-combe';
+import { put } from './aides-noyau';
 
 let combe: Combe;
 let field: AltitudeField;
@@ -68,6 +73,36 @@ describe('marcher dans la pente', () => {
     const wanted = 19 / (movement.walkSpeed * STAIRS.pace);
     expect(Math.abs(left - entered - wanted)).toBeLessThan(0.2);
     expect(field.standAt(body.x, body.y)).toBeCloseTo(8, 2);
+  });
+
+  it('dans le jeu, la touche de course ne fait que monter au pas, chez l’hôte comme chez l’invité', () => {
+    const { content, place } = combe;
+    const sim = newSim(content);
+    const { world } = sim;
+    world.places[COMBE] = createPlaceState(content, place);
+    world.common.place = COMBE;
+    world.common.phase = 'day';
+    world.common.travel = null;
+    put(sim, 0, 60, 209, 0);
+    put(sim, 1, 42, 186, 0);
+    const ghost = { ...world.players[1].body };
+    const predictor = createPredictor(content);
+    const up = { ...idleInput(0), moveY: -1, run: true };
+    const pace = content.settings.movement.walkSpeed * STAIRS.pace * STAIRS.plan;
+    let steps = 0;
+    for (let k = 0; k < 800 && world.players[1].body.y > 165; k++) {
+      predictor.walk(world, 1, ghost, up);
+      step(sim, [idleInput(k), up], []);
+      const { body } = world.players[1];
+      expect(ghost).toEqual(body);
+      // Passé l'élan pris en courant: le pas des marches (12 % de plus au mieux, joueur bien reposé).
+      if (body.y < 181 && body.y > 166) {
+        steps += 1;
+        expect(body.speed).toBeLessThanOrEqual(pace * 1.12);
+      }
+    }
+    expect(steps).toBeGreaterThan(100);
+    expect(world.players[1].body.y).toBeLessThanOrEqual(165);
   });
 
   it('le haut ne se rejoint que par l’escalier et la rampe', () => {

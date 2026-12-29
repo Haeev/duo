@@ -33,3 +33,8 @@ export function onStairs(map: StairMap, x: number, y: number): boolean {
 export function stairFactor(map: StairMap, x: number, y: number): number {
   return onStairs(map, x, y) ? STAIRS.pace * STAIRS.plan : 1;
 }
+
+/** Peut-on courir en (x, y) ? Partout, sauf dans des marches si le réglage le dit. */
+export function mayRunAt(map: StairMap, x: number, y: number): boolean {
+  return STAIRS.run || !onStairs(map, x, y);
+}
