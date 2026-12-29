@@ -40,3 +40,10 @@ it.each([
     expect(won.length).toBeLessThanOrEqual(most);
   },
 );
+
+it('cinq étoiles restent nettement plus dures que quatre pour un duo lent', () => {
+  const at = (stars: 4 | 5): number =>
+    mean([1, 2, 3].map((seed) => shareServed(content, stars, seed, SLOW)));
+  // Relevé: 77 % et 65 %.
+  expect(at(4) - at(5)).toBeGreaterThanOrEqual(0.05);
+});

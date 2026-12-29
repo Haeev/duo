@@ -83,7 +83,7 @@ Duo attentif, 28 graines par étoile, réflexion de 0,7 s entre deux gestes, mar
 
 - À une étoile, le duo du tutoriel (5 graines) sert aussi tout le monde, pour 3,90 € à 4,55 €.
 - Mesuré le 2026-12-29: 28 graines à quatre et cinq étoiles, 14 à trois. À quatre et cinq étoiles, le duo note 97 % des commandes lui-même: les serveurs de trop ne sont qu'un filet. L'aide de patience, que les robots n'ont pas, est faite pour les duos plus lents.
-- Duos plus lents, 28 graines, part servie (moyenne, pire) et services réussis (75 % des clients). Le premier service se réussit toujours; les étoiles ne montent qu'avec des services réussis, un duo reste donc au niveau qu'il tient. Gardé par `tests/service-tenue.test.ts` et, sur les 28 graines, par `tests/longues/service-tenue.longue.ts`.
+- Duos plus lents, 28 graines, part servie (moyenne, pire) et services réussis (75 % des clients). Le premier service se réussit toujours; les étoiles ne montent qu'avec des services réussis, un duo reste donc au niveau qu'il tient. Gardé en entier par `tests/longues/service-tenue.longue.ts`; `tests/service-tenue.test.ts` n'en joue que les 80 premières secondes.
 
 La ligne 2 date d'avant le choix aux flèches (2026-12-29), qui aide les duos soigneux: ils lancent d'abord le client le plus près de partir.
 
@@ -98,4 +98,4 @@ La ligne 2 date d'avant le choix aux flèches (2026-12-29), qui aide les duos so
 - **La marche mesurée**: les hésitants butent à deux étoiles (1 service réussi sur 28), les débutants réussissaient 0 service sur 28 à trois. Décision du 2026-12-29: trois étoiles passe de 20 à 16 clients (écart 13,5 s au lieu de 10,8), et ils en réussissent 13 sur 28. Si une vraie partie bloque encore, premier levier: la patience des clients à trois étoiles, avant les arrivées ou le nombre de clients; relancer ensuite le test long.
 - Temps mort: rien d'utile à faire, où que soit le joueur. Il est nul dès deux étoiles parce qu'il reste toujours une serviette à plier ou une assiette à laver.
 - **Ce qui rend cinq étoiles plus dur que quatre**: un duo rodé réussit 22 services sur 28 au lieu de 28, un duo lent 7 au lieu de 25. Cinq clients poussent la porte en douze secondes au lieu de trois, ils sont 21 au lieu de 20, et les plats restent 6,5 s sur le feu au lieu de 4. C'est la cuisson qui règle la difficulté: elle pèse autant sur tous les duos. Ajouter des clients écarte les duos lents bien avant de gêner les autres (à 24, aucun n'y arrive).
-- Toucher à `SERVICE.arrivals`, `client.eat`, `tip` ou au rythme d'un niveau demande de relancer `tests/service-rythme.test.ts` et `tests/service-rythme-etoiles.test.ts`.
+- Toucher à `SERVICE.arrivals`, `client.eat`, `tip` ou au rythme d'un niveau demande de relancer les essais longs `service-rythme` et `service-tenue` (`tests/longues`): la suite rapide ne joue que l'ouverture.

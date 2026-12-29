@@ -402,7 +402,7 @@ const GUEST_AIM_FIXED = false as boolean;
 // table, postes échangés, carte finale. Ce parcours garde des mécanismes, pas une performance: ici le
 // jeu tourne à dix images par seconde et une touche de l'invité met près d'une seconde à agir, donc le
 // nombre de clients servis ne dit rien du jeu. Qu'un service se réussisse est gardé par la simulation:
-// à une étoile, 75 % des clients même par des débutants (`tests/service-tenue.test.ts`).
+// à une étoile, 75 % des clients même par des débutants (`tests/longues/service-tenue.longue.ts`).
 test('le déroulé complet d’un service aux touches: tabliers, postes échangés, carte finale', async ({
   browser,
 }) => {

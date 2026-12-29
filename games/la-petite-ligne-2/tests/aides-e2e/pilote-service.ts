@@ -12,6 +12,7 @@ import { loadContent, type Content } from '../../src/donnees/charger';
 import type { PlayerIndex } from '../../src/donnees/schemas/communs';
 import type { WorldState } from '../../src/etat/monde';
 import { aimOf } from '../../src/simulation/briques/visee';
+import { SIM_HZ } from '../../src/simulation/noyau/constantes';
 import { serviceOf, type ReadonlyService } from '../../src/simulation/service/lecture';
 import { gameDataFiles } from '../aides';
 import { ATTENTIVE, createRobots, gapTo, isStraight, objectAt, pathTo } from '../robots-service';
@@ -123,6 +124,8 @@ export async function playServiceByKeys(
   log: (text: string) => void,
 ): Promise<readonly [Played, Played]> {
   const done: [string[], string[]] = [[], []];
+  /** Les mêmes gestes, chacun à sa seconde de service, pour le journal. */
+  const told: [string[], string[]] = [[], []];
   const lost: [LostPress[], LostPress[]] = [[], []];
   const robots = createRobots(ATTENTIVE);
   const { walkSpeed: walk, runSpeed: run } = content.settings.movement;
@@ -193,8 +196,12 @@ export async function playServiceByKeys(
         const after = now === null ? null : serviceOf(now);
         answered = after === null || signature(after.state, player) !== before;
       }
-      if (answered) done[player].push(name);
-      else {
+      if (answered) {
+        done[player].push(name);
+        const world = (await look())?.world;
+        const second = world === undefined ? '?' : ((world.tick - state.start) / SIM_HZ).toFixed(0);
+        told[player].push(`${name}@${second}`);
+      } else {
         const [to, shownTo] = await Promise.all([look(), side.aim(player)]);
         const why = from === null || to === null ? 'gone' : whyLost(from, to, player);
         lost[player].push({ offer: name, why });
@@ -303,7 +310,7 @@ export async function playServiceByKeys(
     }
     await hold([]);
     log(
-      `joueur ${String(player)}: ${done[player].join(' ')} (appuis perdus: ${lost[player].map((l) => `${l.offer} ${l.why}`).join(', ') || 'aucun'})`,
+      `joueur ${String(player)}: ${told[player].join(' ')} (appuis perdus: ${lost[player].map((l) => `${l.offer} ${l.why}`).join(', ') || 'aucun'})`,
     );
   }
 

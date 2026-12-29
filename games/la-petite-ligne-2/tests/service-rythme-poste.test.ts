@@ -1,8 +1,7 @@
-// Midi pile, le rythme et l'écran (relecture du 2026-12-29: MP04, MP05, MP08), et l'assertion
-// demandée en échange du parcours desserré: après l'échange, chacun des deux a servi.
+// Midi pile, le rythme et l'écran (relecture du 2026-12-29: MP04, MP05, MP08). Après l'échange, chacun
+// des deux a servi: `tests/longues/service-rythme.longue.ts`, qui joue le service entier.
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { Content } from '../src/donnees/charger';
-import type { GameEvent } from '../src/simulation/noyau/evenements';
 import type { Sim } from '../src/simulation/noyau/pas';
 import { serviceBounds } from '../src/rendu/service/cadre';
 import { halfTick, serviceView } from '../src/simulation/service/lecture';
@@ -11,7 +10,7 @@ import { SIM_HZ } from '../src/simulation/noyau/constantes';
 import { HAUTEFONTE, openHautefonte } from './aides-hautefonte';
 import { act, wait } from './aides-l3';
 import { brasserieAt, SERVICE_ID, STARS_AT, takeAprons, type Stars } from './aides-midi';
-import { ATTENTIVE, playService, standAt } from './aides-service';
+import { standAt } from './aides-service';
 
 let content: Content;
 beforeAll(async () => {
@@ -41,29 +40,6 @@ function jumpTo(sim: Sim, tick: number): void {
   state.start -= by;
   state.end -= by;
 }
-
-it.each([
-  [1, 0],
-  [1, 1],
-  [5, 0],
-  [5, 1],
-] as const)(
-  '%i étoile(s), joueur %i en salle à l’ouverture: après l’échange, chacun des deux a servi',
-  (stars, salle) => {
-    const { events } = playService(opened(stars, salle), ATTENTIVE);
-    const swapped = events.findIndex((e) => e.type === 'service_swap' && e.what === 'done');
-    expect(swapped).toBeGreaterThan(0);
-    const by = (list: readonly GameEvent[]): Set<number> =>
-      new Set(list.flatMap((e) => (e.type === 'service_served' ? [e.to] : [])));
-    expect(by(events.slice(0, swapped))).toEqual(new Set([salle]));
-    expect(by(events.slice(swapped))).toEqual(new Set([salle === 0 ? 1 : 0]));
-    expect(events.find((e) => e.type === 'service_ended')).toMatchObject({
-      success: true,
-      hands: SERVICE.swap.hands,
-    });
-  },
-  25_000,
-);
 
 describe('l’échange', () => {
   it('se propose dix secondes, puis se fait petit; il rend de la patience', () => {
