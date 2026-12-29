@@ -24,7 +24,7 @@ import { placeBlockers } from '../noyau/obstacles';
 import { type AvoidSegment, findRoute, type Route } from './chemins';
 import { closedDoorSet, closedLockSet } from '../lieux/chemins';
 import { endTalk } from '../dialogues/conversation';
-import { clockJumped, isLeaving, mustLeave, watchClock } from './depart';
+import { clockJumped, isLeaving, mustLeave, sayFarewell, watchClock } from './depart';
 import { listeningTo } from './ecoute';
 import { currentEntry, goalOf, type Goal } from './planning';
 import { attend, giveGift, showEmote, turnToward } from './presence';
@@ -337,15 +337,20 @@ function updatePresence(
   // Sa rame est partie sans qu'on l'ait vu monter (l'heure a sauté, ou personne n'est là): il est
   // dedans. Sous les yeux des joueurs, il s'en va à pied.
   const aboard = train === 'gone' && (clockJumped(sim) || !nearPlayers(sim, body.x, body.y));
+  const how = train === 'here' || aboard ? 'train' : 'foot';
   if (train !== null && !snap)
     for (const p of [0, 1] as const)
-      if (sim.world.players[p].talk?.villager === def.id)
-        endTalk(sim, p, train === 'here' || aboard ? 'train' : 'foot');
+      if (sim.world.players[p].talk?.villager === def.id) endTalk(sim, p, how);
+      else if (
+        state.presence !== 'leaving' &&
+        !aboard &&
+        Math.hypot(sim.world.players[p].body.x - body.x, sim.world.players[p].body.y - body.y) <=
+          VILLAGERS.farewellRadius
+      )
+        sayFarewell(sim, p, def.id, how);
   // Reprise: qui était là y reste jusqu'à son départ, même si sa rame est repartie (soir de fête).
   const stayed =
-    snap &&
-    state.presence !== 'away' &&
-    recall(sim.world, `habitants.${def.id}.arrive`) !== null;
+    snap && state.presence !== 'away' && recall(sim.world, `habitants.${def.id}.arrive`) !== null;
   if (state.presence === 'away' || aboard || (snap && ((!came && !stayed) || gone))) {
     if (!came || gone) {
       if (state.presence !== 'away' || body.x !== VILLAGERS.offstage.x) {
@@ -363,8 +368,9 @@ function updatePresence(
       }
       return false;
     }
-    // Il descend du train: sur le quai, puis à pied jusqu'à son poste.
-    const arrival = arrivalFrame(content);
+    // Il descend du train: sur le quai, puis à pied jusqu'à son poste. Rame déjà repartie (levés
+    // tard un jour de fête): il est arrivé sans nous, le voilà à son poste.
+    const arrival = trainFor(sim, content) === 'gone' ? null : arrivalFrame(content);
     if (arrival !== null && !snap) {
       body.x = arrival.x;
       body.y = arrival.y;
@@ -372,7 +378,10 @@ function updatePresence(
       state.presence = 'arriving';
       remember(sim, `habitants.${def.id}.arrive`, true, 'duo');
       sim.emit({ type: 'villager_arrived', villager: def.id });
-    } else state.presence = 'here';
+    } else {
+      state.presence = 'here';
+      if (!snap) remember(sim, `habitants.${def.id}.arrive`, true, 'duo');
+    }
     state.entry = -1;
     sim.touch('place');
     return true;
@@ -697,6 +706,7 @@ function liveOne(
     state.presence = 'here';
   }
   if (plan) {
+    const hidden = state.presence === 'away';
     const follows = updatePresence(sim, content, place, def, life, villager, state, rt, snap);
     if (follows && hold === 'free') {
       const entry = currentEntry(sim, life);
@@ -718,7 +728,7 @@ function liveOne(
           villager,
           state,
           rt,
-          snap && state.presence === 'here',
+          (snap || hidden) && state.presence === 'here',
         );
       } else if (strayed(villager, state, rt))
         backToPost(sim, content, place, def.id, state, rt, villager.body);

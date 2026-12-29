@@ -2,13 +2,14 @@
 // calendrier se posent dans l'ordre des heures, Rosalie tient sa soirée de fête, et le chargement
 // refuse un habitant qui annoncerait un train absent.
 import { describe, expect, it } from 'vitest';
-import { deskOpen } from '../src/simulation/commandes/lecture';
-import { pickDialogue, startTalk } from '../src/simulation/dialogues/conversation';
+import { orderReminder } from '../src/interface/commande/modele';
+import { deskEventNow, deskOpen } from '../src/simulation/commandes/lecture';
+import { onceKey, pickDialogue, startTalk } from '../src/simulation/dialogues/conversation';
 import { talkBehaviour } from '../src/simulation/briques/parler';
 import { trainPoses, type TrainPose } from '../src/simulation/monde/trains';
 import type { Sim } from '../src/simulation/noyau/pas';
 import { recall, remember } from '../src/simulation/regles/memoire';
-import { contentWith, contextOf, newSim, wait } from './aides-l3';
+import { act, contentWith, contextOf, newSim, wait } from './aides-l3';
 import {
   AUBRUNE,
   aubruneContent,
@@ -43,7 +44,7 @@ function dayAt(day: number, minutes: number, own = content): Sim {
   const sim = quietAubrune(own, 640, day, AFTER);
   both(sim, 'quai');
   wait(sim, 1);
-  if (day !== SATURDAY) {
+  if (day !== SATURDAY && (minutes > 880 || minutes < 360)) {
     sim.world.minutes = 880;
     wait(sim, 1);
   }
@@ -60,17 +61,20 @@ function phase(sim: Sim): string | null {
 }
 
 describe('le samedi, rouvert ou dormi (BA02)', () => {
-  it.each([870, 877, 879.5, 882])('rouvert à %d min: elle est partie avec sa rame', (minutes) => {
-    const sim = reopen(dayAt(SATURDAY, minutes - 1.5));
-    sim.world.minutes = minutes;
-    wait(sim, 30);
-    expect(sim.world.minutes).toBeGreaterThan(880);
-    expect(recall(sim.world, EN_GARE)?.v).toBe(false);
-    expect(rosalie(sim).presence).toBe('away');
-    sim.world.common.day += 3;
-    wait(sim, 1);
-    expect(rosalie(sim).presence).toBe('away');
-  });
+  it.each([870, 877, 879.5, 882])(
+    'témoin, rouvert à %d min: elle est partie avec sa rame',
+    (minutes) => {
+      const sim = reopen(dayAt(SATURDAY, minutes - 1.5));
+      sim.world.minutes = minutes;
+      wait(sim, 30);
+      expect(sim.world.minutes).toBeGreaterThan(880);
+      expect(recall(sim.world, EN_GARE)?.v).toBe(false);
+      expect(rosalie(sim).presence).toBe('away');
+      sim.world.common.day += 3;
+      wait(sim, 1);
+      expect(rosalie(sim).presence).toBe('away');
+    },
+  );
 
   it('toute la plage dormie: au réveil, le train n’est plus en gare', () => {
     const sim = dayAt(SATURDAY, 800);
@@ -127,25 +131,66 @@ describe('le samedi, rouvert ou dormi (BA02)', () => {
   });
 });
 
-describe('les soirs de fête (BA01, BA03, AZ02)', () => {
-  it.each(FEASTS)('%s: rouverte le soir, elle est là, puis elle part à pied', (_, day, end) => {
-    const sim = reopen(dayAt(day, 1200));
-    wait(sim, 1);
-    expect(rosalie(sim).presence).toBe('here');
-    sim.world.minutes = (end + 1439) % 1440;
-    for (const p of [0, 1] as const)
-      Object.assign(sim.world.players[p].body, { x: rosalie(sim).x + 1 + p, y: rosalie(sim).y });
-    const left: unknown[] = [];
-    for (let i = 0; i < 90 * 30 && rosalie(sim).presence !== 'away'; i++) {
-      stepHeld(sim, []);
-      left.push(...sim.events.filter((e) => e.type === 'villager_left'));
-    }
-    expect(left).toHaveLength(1);
-    // Rouverte ensuite: elle dort à la pension.
-    const after = reopen(sim);
-    wait(after, 1);
-    expect(rosalie(after).presence).toBe('away');
+describe('faits d’agenda (BA02, BC05)', () => {
+  const event = (from: number, to: number) => ({
+    schema: 1,
+    id: 'factice',
+    name: 'Événement factice',
+    kind: 'other',
+    when: { type: 'date', season: 'spring', day: 1 },
+    days: 1,
+    hours: { from, to },
+    conditions: [],
+    announce: false,
+    activates: { facts: [{ key: 'essai-gare.qui', value: 'agenda' }], shop: null, tune: null },
   });
+  const withEvent = (from: number, to: number) => () =>
+    contentWith((files) => {
+      files['lieux/essai-gare/evenements/factice.json'] = event(from, to);
+    });
+
+  it('un fait jamais écrit est posé, même manqué, et n’écrase pas ensuite l’histoire', () => {
+    const sim = newSim(withEvent(600, 650)());
+    sim.world.minutes = 500;
+    wait(sim, 0.2);
+    sim.world.minutes = 700;
+    wait(sim, 0.2);
+    expect(recall(sim.world, 'essai-gare.qui')?.v).toBe('agenda');
+    remember(contextOf(sim), 'essai-gare.qui', 'histoire', 'duo');
+    const back = reopen(sim);
+    wait(back, 0.2);
+    expect(recall(back.world, 'essai-gare.qui')?.v).toBe('histoire');
+  });
+
+  it('une plage qui passe l’aube est refusée s’il pose des faits, finir à l’aube est admis', () => {
+    expect(withEvent(342, 365)).toThrow(/factice\.json, hours: la plage passe l'aube/);
+    expect(withEvent(342, 360)).not.toThrow();
+    expect(withEvent(1200, 120)).not.toThrow();
+  });
+});
+
+describe('les soirs de fête (BA01, BA03, AZ02)', () => {
+  it.each(FEASTS)(
+    'témoin, %s: rouverte le soir, elle est là, puis elle part à pied',
+    (_, day, end) => {
+      const sim = reopen(dayAt(day, 1200));
+      wait(sim, 1);
+      expect(rosalie(sim).presence).toBe('here');
+      sim.world.minutes = (end + 1439) % 1440;
+      for (const p of [0, 1] as const)
+        Object.assign(sim.world.players[p].body, { x: rosalie(sim).x + 1 + p, y: rosalie(sim).y });
+      const left: unknown[] = [];
+      for (let i = 0; i < 90 * 30 && rosalie(sim).presence !== 'away'; i++) {
+        stepHeld(sim, []);
+        left.push(...sim.events.filter((e) => e.type === 'villager_left'));
+      }
+      expect(left).toHaveLength(1);
+      // Rouverte ensuite: elle dort à la pension.
+      const after = reopen(sim);
+      wait(after, 1);
+      expect(rosalie(after).presence).toBe('away');
+    },
+  );
 
   it('qui n’arrive que rame à quai reste aussi, partie rouverte après le départ de la rame', () => {
     const strict = aubruneContent((files) => {
@@ -161,15 +206,68 @@ describe('les soirs de fête (BA01, BA03, AZ02)', () => {
   it.each(FEASTS)('%s: tant qu’elle est là, elle tient son dialogue de fête', (feast, day, end) => {
     for (const minutes of [700, 885, 1300, (end + 1435) % 1440]) {
       const sim = dayAt(day, minutes);
+      // Rame à quai, son cadeau du premier samedi passe devant, une seule fois.
+      const gift = content.places[AUBRUNE]?.dialogues.find((d) => d.id === 'rosalie-don-sifflet');
+      if (gift === undefined) throw new Error('rosalie-don-sifflet');
+      remember(contextOf(sim), onceKey(AUBRUNE, gift, 0), 'fin', 'duo');
       const dialogue = pickDialogue(sim, 0, 'rosalie');
-      // Les cadeaux et souvenirs à usage unique passent parfois d'abord; aucun ne parle de départ.
       expect(dialogue?.id, String(minutes)).toBe(`rosalie-fete-${feast}`);
       const said = Object.values(dialogue?.nodes ?? {})
         .map((n) => (n.kind === 'line' ? n.text : ''))
         .join(' ');
       expect(said).not.toMatch(/je repars|14 h 40|depuis la cabine/i);
-      expect(said).toMatch(feast === 'soupe' ? /au chauffeur/ : /pension/);
+      expect(said).toMatch(/pension/);
+      // « Georgette et moi, je dors »: se lisait à l'envers.
+      expect(said).not.toMatch(/Georgette et moi|sur le tampon/);
     }
+  });
+});
+
+describe('jours de fête: elle vient par son train (BC01)', () => {
+  it.each(FEASTS)('%s: personne au quai avant l’arrêt de 10 h 04, puis elle descend', (_, day) => {
+    const sim = quietAubrune(content, 598, day, AFTER);
+    remember(contextOf(sim), EN_GARE, false, 'duo');
+    both(sim, 'quai');
+    for (let i = 0; i < 20 * 30 && sim.world.minutes < 603.5; i++) {
+      stepHeld(sim, []);
+      expect(rosalie(sim).presence, String(sim.world.minutes)).toBe('away');
+    }
+    wait(sim, 3);
+    expect(phase(sim)).toBe('stopped');
+    expect(['arriving', 'here']).toContain(rosalie(sim).presence);
+  });
+
+  it.each(FEASTS)(
+    '%s: levés à 15 h, ils la trouvent à son poste, pas au milieu des voies',
+    (_, day) => {
+      const sim = quietAubrune(content, 500, day, AFTER);
+      remember(contextOf(sim), EN_GARE, false, 'duo');
+      sim.world.minutes = 900;
+      wait(sim, 2.5);
+      const { x, y, presence } = rosalie(sim);
+      expect(presence).toBe('here');
+      wait(sim, 1);
+      expect(Math.hypot(rosalie(sim).x - x, rosalie(sim).y - y)).toBeLessThan(0.5);
+    },
+  );
+});
+
+describe('la commande et le courrier du samedi (BC02, BC04)', () => {
+  it('rame encore à quai, Rosalie appelée: le carnet dit pourquoi c’est fini', () => {
+    const head = (sim: Sim): string => orderReminder(content, sim.world, AUBRUNE)?.head ?? '';
+    const before = dayAt(SATURDAY, 870);
+    expect(head(before)).toMatch(/le train est là/);
+    expect(head(dayAt(SATURDAY, 877))).toMatch(/Rosalie.*remonte dans son train/);
+    expect(head(dayAt(SATURDAY, 885))).toMatch(/jour \d+/);
+  });
+
+  it('le duo est ailleurs: le train du samedi apporte quand même le courrier', () => {
+    const sim = dayAt(SATURDAY, 700);
+    sim.world.common.day += 7;
+    remember(contextOf(sim), EN_GARE, false, 'duo');
+    sim.world.common.place = 'essai-halte';
+    expect(deskEventNow(sim, AUBRUNE)).toBe(true);
+    expect(deskOpen(sim, AUBRUNE)).toBe(true);
   });
 });
 
@@ -193,8 +291,21 @@ describe('de 14 h 36 à 14 h 40 (BA04, BA05)', () => {
       if (rosalie(sim).presence !== 'leaving') continue;
       refused += 1;
       for (const p of [0, 1] as const) {
-        expect(talkBehaviour.refuse(sim, p, 'rosalie')).toBe('nothing-to-say');
+        // La touche ne dit pas « Rien à dire »: elle redit son congé, sans s'arrêter (BC03).
+        expect(talkBehaviour.refuse(sim, p, 'rosalie')).toBeNull();
+        const { events } = sim;
+        const before = events.length;
         expect(startTalk(contextOf(sim), p, 'rosalie')).toBe(false);
+        expect(sim.world.players[p].talk).toBeNull();
+        expect(events.slice(before)).toEqual([
+          { type: 'talk_ended', player: p, villager: 'rosalie', farewell: 'train' },
+        ]);
+        // Un cadeau non plus ne la retient pas.
+        const heard = act(sim, p, { type: 'give_gift', villager: 'rosalie' });
+        expect(heard).toContainEqual(
+          expect.objectContaining({ type: 'refused', player: p, target: 'rosalie' }),
+        );
+        if (rosalie(sim).presence !== 'leaving') break;
       }
     }
     expect(refused).toBeGreaterThan(10);
@@ -233,7 +344,7 @@ describe('le chargement refuse un départ fautif (gabarit)', () => {
       files['lieux/aubrune/habitants/factice.json'] = factice;
     });
 
-  it('sans faute, il est admis', () => {
+  it('témoin: sans faute, il est admis', () => {
     expect(withLife(() => undefined)).not.toThrow();
   });
   it.each([{ point: 'nulle-part' }, { indoors: 'nulle-part' }])('rentre nulle part: %o', (at) => {
@@ -270,7 +381,7 @@ describe('la cachette d’Émile: Jeanne ôte la barre (KW02)', () => {
     const open = (): boolean => recall(sim.world, 'aubrune.verrou.v10') !== null;
     const beats = content.places[AUBRUNE]?.scenes['la-cachette-d-emile']?.beats ?? [];
     const line = beats.findIndex(
-      (b) => b.do === 'say' && b.text.includes('je file l’ôter'.replace('’', "'")),
+      (b) => b.do === 'say' && b.text.includes('je file l’enlever'.replace('’', "'")),
     );
     playThrough(sim, 'la-cachette-d-emile', { until: line });
     expect(open()).toBe(false);

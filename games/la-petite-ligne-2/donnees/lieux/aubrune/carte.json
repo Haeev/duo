@@ -2840,9 +2840,9 @@
       "rotation": 0,
       "when": [
         { "type": "event_is", "events": ["nuit-des-lumignons"], "when": "begun" },
-        { "type": "time_is", "from": 1230, "to": 1320 }
+        { "type": "time_is", "from": 1230, "to": 360 }
       ],
-      "pourquoi": "sur le quai, au bout est, face à la locomotive à l'arrêt, jusqu'au départ de 22 h"
+      "pourquoi": "sur le quai, au bout est, face à la voie, à un mètre de Rosalie qui le veille jusqu'à 2 h"
     },
     {
       "id": "fete-soupe-marmite-meres",

@@ -150,7 +150,7 @@
     {
       "do": "say",
       "who": "jeanne",
-      "text": "Y a un escalier dans la deuxième niche. La barre est de ce côté: je file l'ôter. Ça monte au belvédère: c'est plus court, et on voit tout.",
+      "text": "Y a un escalier dans la deuxième niche. La barre est de ce côté: je file l'enlever. Ça monte au belvédère: c'est plus court, et on voit tout.",
       "emote": null,
       "sound": null,
       "to": "both",

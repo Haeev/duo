@@ -77,7 +77,8 @@ describe('le samedi, elle prend son train (AZ01)', () => {
     expect(jump).toBeLessThan(0.2);
     expect(train, 'la rame est encore à quai').toBe('stopped');
     expect(sim.world.minutes).toBeLessThan(880);
-    expect(said).toEqual(talking ? ['train'] : []);
+    // Les deux sont tout près: chacun lit son congé, en conversation ou non (BC03).
+    expect(said).toEqual(['train', 'train']);
   });
 
   it('la rame appelée par l’histoire (la farce) l’attend, puis repart', () => {
@@ -136,7 +137,7 @@ describe('les soirs de fête, elle rentre à pied (AZ02)', () => {
     const sim = beside(day, minutes);
     expect(startTalk(contextOf(sim), 0, 'rosalie')).toBe(true);
     const { start, last, jump, said } = untilGone(sim, 120);
-    expect(said).toEqual(['foot']);
+    expect(said).toEqual(['foot', 'foot']);
     expect(jump).toBeLessThan(0.2);
     expect(Math.hypot(last.x - start.x, last.y - start.y)).toBeGreaterThan(5);
     expect(Math.hypot(last.x - 194, last.y - 116), 'à la porte de la pension').toBeLessThan(3);
