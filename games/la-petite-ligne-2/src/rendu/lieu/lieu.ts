@@ -44,6 +44,7 @@ import { HARVEST_LOOK } from './reglages-recoltes';
 import { type FusedRange, showFused } from './fusion';
 import { fusableShape, fuseShapes, type Shape, squareOf } from './meubles-fusionnes';
 import { floorGeometry } from './sol';
+import { gameClocks } from './aiguilles';
 import type { Eye } from './tri-exemplaires';
 
 /**
@@ -234,6 +235,8 @@ export class PlaceScene {
   private outside = true;
   /** Verre des lampes posées (modèles à lumière déclarée), par identifiant de volume. */
   private readonly glasses = new Map<string, InkInner>();
+  /** Aiguilles propres à un meuble de ce lieu (`clock`), rendues avec lui. */
+  private readonly clocks: BufferGeometry[] = [];
 
   constructor(
     readonly description: PlaceDescription,
@@ -320,6 +323,17 @@ export class PlaceScene {
         if (volume.seasonless === true) child.userData[INK_SEASONLESS] = true;
       }
     });
+    // Une horloge à sa propre marche a ses propres aiguilles: ses sœurs gardent l'heure du monde.
+    const { clock } = volume;
+    if (clock !== undefined && volume.model !== null) {
+      const { model: name } = volume;
+      object.traverse((child) => {
+        if (!isMesh(child)) return;
+        child.geometry = this.tracker.track(child.geometry.clone());
+        gameClocks.add(name, child.geometry, clock);
+        this.clocks.push(child.geometry);
+      });
+    }
     object.name = volume.id;
     // Posé sur le sol tel qu'il est affiché: rien ne flotte ni ne s'enfonce sur un sol en relief
     // (sauf un décor flottant, posé à la surface de l'eau).
@@ -694,6 +708,8 @@ export class PlaceScene {
     this.occlusion.clear();
     this.root.removeFromParent();
     this.root.clear();
+    for (const geometry of this.clocks) gameClocks.remove(geometry);
+    this.clocks.length = 0;
     this.tracker.dispose();
   }
 }

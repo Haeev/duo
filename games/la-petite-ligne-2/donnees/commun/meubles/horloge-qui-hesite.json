@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "horloge-qui-hesite",
+  "name": "Horloge qui hésite",
+  "model": "wall-clock",
+  "pourquoi": "La même horloge qu'ailleurs, mais elle hésite: l'aiguille avance d'une minute, revient, se reprend. Au cinquième, le temps ne passe pas comme en bas.",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": false,
+  "placeable": false,
+  "series": "ville",
+  "clock": {
+    "pace": "hesitant"
+  },
+  "bricks": [],
+  "placement": {
+    "family": "mural",
+    "extent": 0.35
+  }
+}

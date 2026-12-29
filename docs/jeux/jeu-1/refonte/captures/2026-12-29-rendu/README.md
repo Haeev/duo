@@ -5,3 +5,5 @@
 - `nuit-19h-22h30-1h-avant-apres.webp`: rue des Aiguilleurs, avant en haut, après en bas. La part des fenêtres allumées baisse dans la nuit.
 - `nuit-22h30-facades.webp`: deux vues de face à 22 h 30, après.
 - `horloges-15h20.webp`: quai 9, arche du porche, siège (deux horloges), gare et école d'Aubrune, toutes à 15 h 20.
+- `jv01-pendule-de-la-halte-avant-apres-reparation.webp`: la pendule de la halte à 10 h 04, vue par la caméra du jeu au moment où la scène la montre. À gauche, avant la réparation, elle tient 5 h 12; à droite, après, elle est à l'heure. `horloges-15h20.webp` montrait l'erreur (la halte à l'heure dès le jour 1), gardée pour mémoire.
+- `jt01-chantier-et-piliers.webp`: derrière la palissade, la terre battue du chantier (17 h 30, 13 h); la grille vers (5 ; 319) sans pilier en double.
