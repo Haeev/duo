@@ -29,6 +29,7 @@ import { isStoryCondition } from './conditions';
 import { decisionKey, previousDecisionKey } from './decisions';
 import { OBJECTIVE_TOKENS, objectiveTokens } from './lecture';
 import { prerequisites } from './moteur';
+import { RULES } from '../regles/reglages';
 import { STORY } from './reglages';
 import { checkDialogues } from './valider-dialogues';
 
@@ -180,6 +181,18 @@ const ENGINE_HEADS: ReadonlySet<string> = new Set([
   ...['essai', 'zones'],
 ]);
 
+/** Familles du moteur dont le deuxième mot est un lieu. */
+const PLACE_FACTS: ReadonlySet<string> = new Set([
+  ...['commande', 'demandes', 'dialogues', 'entendu', 'habitants', 'relu', 'scenes', 'zones'],
+]);
+
+/** Les souvenirs que le moteur retient (`regles/souvenirs.ts`, première prise). */
+const MEMORY_KEYS: ReadonlySet<string> = new Set([
+  RULES.memories.firstCatchKey,
+  RULES.memories.sleeplessKey,
+  RULES.memories.rainTogetherKey,
+]);
+
 /** La suite d'un fait du moteur, là où elle nomme un lieu, un habitant, un dialogue ou une scène. */
 function checkEngineKey(env: Env, key: string, at: string): void {
   const [head = '', second = '', third = ''] = key.split('.');
@@ -191,7 +204,22 @@ function checkEngineKey(env: Env, key: string, at: string): void {
     if (!places.some((p) => hasVillager(p, second))) unknown('habitant inconnu', second);
     return;
   }
-  if (!['dialogues', 'entendu', 'scenes', 'zones', 'habitants'].includes(head)) return;
+  if (head === 'remises') {
+    const line = places.map((p) => p.quests[second]).find((q) => q !== undefined);
+    if (line === undefined) unknown('suite inconnue', second);
+    else if (!line.chapters.some((c) => c.steps.some((s) => s.id === third)))
+      unknown('étape inconnue', third);
+    return;
+  }
+  if (head === 'souvenirs') {
+    if (!MEMORY_KEYS.has(`${head}.${second}`)) unknown('souvenir inconnu', second);
+    return;
+  }
+  if (head === 'objets') {
+    if (second === 'obtenu' && !(third in env.content.items)) unknown('objet inconnu', third);
+    return;
+  }
+  if (!PLACE_FACTS.has(head)) return;
   if (!placeIsKnown(env.content, second)) {
     unknown('lieu inconnu', second);
     return;
@@ -199,7 +227,10 @@ function checkEngineKey(env: Env, key: string, at: string): void {
   // Un lieu connu mais pas encore chargé (ADR 0029) se contrôle à son arrivée.
   const place = env.content.places[second];
   if (place === undefined) return;
-  if ((head === 'dialogues' || head === 'entendu') && !place.dialogues.some((d) => d.id === third))
+  if (
+    ['dialogues', 'entendu', 'relu'].includes(head) &&
+    !place.dialogues.some((d) => d.id === third)
+  )
     unknown('dialogue inconnu', third);
   if (head === 'scenes' && !(third in place.scenes)) unknown('scène inconnue', third);
   if (head === 'habitants' && !hasVillager(place, third)) unknown('habitant inconnu', third);

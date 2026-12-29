@@ -41,7 +41,14 @@ export function timetable(lines: readonly BoardLine[], street = false): HTMLElem
         // Fermée, elle dit pourquoi, et c'est tout ce qu'il faut savoir.
         ...(line.closed === null ? [] : [key(line.closed)]),
         ...(street && line.open && line.only !== null && line.only.length > 0
-          ? [key(fill(T.only, { arrets: line.only.join(' », « ') }))]
+          ? [
+              key(
+                fill(line.tour === null ? T.only : T.tour, {
+                  arrets: line.only.join(' », « '),
+                  minutes: line.tour ?? 0,
+                }),
+              ),
+            ]
           : []),
         ...(street && line.open && line.cents > 0
           ? [

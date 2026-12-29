@@ -107,6 +107,7 @@ export const BRICK_SCHEMAS = [
       off: AlarmText,
       sleep: AlarmText,
       rings: AlarmText,
+      both: AlarmText,
       waits: AlarmText,
     }),
   }),

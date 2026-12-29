@@ -2,11 +2,19 @@
  * L'écran du tramway est un lot à part: il se charge à l'entrée d'un lieu qui a un réseau. Les
  * événements reçus pendant le chargement ne se rejouent pas: ce ne sont que des avis.
  */
+import type * as Screen from './index';
 import type { TramScreen, TramScreenOptions } from './index';
 
-export function createTramScreenOnDemand(options: TramScreenOptions): TramScreen {
+const RETRY_MS = 5000;
+
+export function createTramScreenOnDemand(
+  options: TramScreenOptions,
+  read: () => Promise<Pick<typeof Screen, 'createTramScreen'>> = () => import('./index'),
+): TramScreen {
   let screen: TramScreen | null = null;
   let loading = false;
+  /** Un lot qui ne se lit pas se redemande: sans lui, ni bandeau, ni panneau, ni prix. */
+  let retryAt = 0;
   let disposed = false;
   return {
     isOpen: () => screen?.isOpen() ?? false,
@@ -18,11 +26,17 @@ export function createTramScreenOnDemand(options: TramScreenOptions): TramScreen
         screen.frame(world, me, hidden);
         return;
       }
-      if (loading || options.content.time.trams[world.common.place] === undefined) return;
+      if (loading || performance.now() < retryAt) return;
+      if (options.content.time.trams[world.common.place] === undefined) return;
       loading = true;
-      void import('./index').then(({ createTramScreen }) => {
-        if (!disposed) screen = createTramScreen(options);
-      });
+      read()
+        .then(({ createTramScreen }) => {
+          if (!disposed) screen = createTramScreen(options);
+        })
+        .catch(() => {
+          loading = false;
+          retryAt = performance.now() + RETRY_MS;
+        });
     },
     key: (code, now) => screen?.key(code, now) ?? false,
     dispose() {

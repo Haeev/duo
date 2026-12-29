@@ -55,6 +55,8 @@ export interface SkittlesOverlayOptions {
    */
   readonly fresh?: () => boolean;
   readonly onCue?: (cue: string) => void;
+  /** Où la page reçoit ses touches et apprend qu'elle perd le focus. Absent: les actions seules. */
+  readonly keyTarget?: Pick<Window, 'addEventListener' | 'removeEventListener'>;
 }
 
 export interface SkittlesOverlay {
@@ -280,6 +282,7 @@ export function createSkittlesOverlay(options: SkittlesOverlayOptions): Skittles
     const next = choices[(index + step + choices.length) % choices.length] ?? null;
     table.setLocalAnnounce(next);
     send({ type: 'skittles_announce', pin: next });
+    tellAnnounce(next);
   }
 
   /** Clic sur une quille annonçable: la quille la plus proche du pointeur à l'écran. */
@@ -302,8 +305,10 @@ export function createSkittlesOverlay(options: SkittlesOverlayOptions): Skittles
     }
     if (best === null) return false;
     const same = game.pins.layout[table.announced()]?.id === best;
-    table.setLocalAnnounce(same ? null : best);
-    send({ type: 'skittles_announce', pin: same ? null : best });
+    const next = same ? null : best;
+    table.setLocalAnnounce(next);
+    send({ type: 'skittles_announce', pin: next });
+    tellAnnounce(next);
     return true;
   }
 
@@ -333,6 +338,11 @@ export function createSkittlesOverlay(options: SkittlesOverlayOptions): Skittles
     noticeText = text;
     noticeLeft = NOTICE_S;
     nextNotice = '';
+  }
+
+  /** L'annonce se lit aussi: son fanion attend que la quille soit debout, et la retirer n'en a pas. */
+  function tellAnnounce(pin: string | null): void {
+    showNotice(pin === null ? T.noAnnounce : fillText(T.announced, { pin }));
   }
 
   /** La consigne du rôle: elle laisse d'abord lire que le tronc est vide. */
@@ -539,9 +549,26 @@ export function createSkittlesOverlay(options: SkittlesOverlayOptions): Skittles
     table.dismissEnd();
   }
 
+  /**
+   * L'appui qui dose, vu au clavier ou à la souris: levé par le joueur, ou relâché par Duo (carnet de
+   * séance, pause, fenêtre quittée), qui vide les actions sans touche levée. Seul le premier lance.
+   */
+  let press: 'none' | 'down' | 'up' = 'none';
+  const doses = (event: Event): boolean =>
+    event instanceof KeyboardEvent
+      ? options.input?.keysOf('act').includes(event.code) === true && !event.repeat
+      : 'button' in event && event.button === 0;
+  const onPress = (event: Event): void => {
+    if (doses(event)) press = 'down';
+  };
+  const onLift = (event: Event): void => {
+    if (doses(event) && press === 'down') press = 'up';
+  };
+
   /** Le geste en cours est oublié: il faudra relâcher la touche avant de doser de nouveau. */
   function dropThrow(): void {
     if (holding) table.setGauge(null);
+    press = 'none';
     holding = false;
     held = 0;
     armed = false;
@@ -602,6 +629,7 @@ export function createSkittlesOverlay(options: SkittlesOverlayOptions): Skittles
     // Après la dernière boule, on attend la fin de partie de l'hôte: pas de boule en trop à l'écran.
     const left = table.ball() < (table.game?.balls ?? 0);
     const canThrow = left && table.ready() && table.thrower() === me && table.waiting() === null;
+    if (holding && !holdDown && press === 'down') dropThrow();
     if (holdDown && armed && canThrow) {
       holding = true;
       held += dt;
@@ -637,6 +665,16 @@ export function createSkittlesOverlay(options: SkittlesOverlayOptions): Skittles
       sendLeft = 1 / SKITTLES.aimPerSecond;
     }
   }
+
+  // Fenêtre quittée (Alt+Tab): le SDK relâche les touches, ce n'est pas un lancer.
+  const listeners = [
+    ['blur', dropThrow],
+    ['keydown', onPress],
+    ['keyup', onLift],
+    ['pointerdown', onPress],
+    ['pointerup', onLift],
+  ] as const;
+  for (const [type, listener] of listeners) options.keyTarget?.addEventListener(type, listener);
 
   return {
     frame(dt) {
@@ -766,6 +804,11 @@ export function createSkittlesOverlay(options: SkittlesOverlayOptions): Skittles
         event.type === 'session_paused'
       )
         dropThrow();
+      // Une consigne appartient à sa partie.
+      if (event.type === 'skittles_started' || event.type === 'skittles_ended') {
+        noticeLeft = 0;
+        nextNotice = '';
+      }
       if (event.type === 'skittles_started') {
         closeCard();
         lastRole = null;
@@ -777,6 +820,8 @@ export function createSkittlesOverlay(options: SkittlesOverlayOptions): Skittles
         const delay =
           show !== null && model !== null ? Math.max(0, show.roll.steps * model.dt - show.t) : 0;
         pending = { event, delay };
+      } else if (event.type === 'skittles_announced' && event.player !== me) {
+        tellAnnounce(event.pin);
       } else if (event.type === 'skittles_left' && event.player !== me && me !== null) {
         const w = options.world();
         const text = table.ball() < (table.game?.balls ?? 0) ? T.left : T.leftAtEnd;
@@ -788,6 +833,8 @@ export function createSkittlesOverlay(options: SkittlesOverlayOptions): Skittles
       }
     },
     dispose() {
+      for (const [type, listener] of listeners)
+        options.keyTarget?.removeEventListener(type, listener);
       root.remove();
     },
   };

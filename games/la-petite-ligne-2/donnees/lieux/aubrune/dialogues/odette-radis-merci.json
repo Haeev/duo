@@ -10,6 +10,13 @@
       "equals": "ouvert"
     },
     {
+      "type": "not",
+      "condition": {
+        "type": "remembered",
+        "key": "aubrune.soupe.radis-donnes"
+      }
+    },
+    {
       "type": "item_in_bag",
       "item": "radis",
       "count": 4

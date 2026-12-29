@@ -76,6 +76,12 @@ function checkVillager(
       ['arrives', life.arrives],
       ['leaves', life.leaves],
     ];
+    for (const [name, farewell] of [
+      ['farewell', life.farewell],
+      ['leavesOnFoot', life.leavesOnFoot?.says],
+    ] as const)
+      if (farewell !== undefined && typeof farewell !== 'string')
+        farewell.forEach((f, i) => lists.push([`${name} ${String(i)}, when`, f.when]));
     life.schedule.forEach((entry, i) => {
       lists.push([`schedule ${String(i)}, when`, entry.when]);
     });

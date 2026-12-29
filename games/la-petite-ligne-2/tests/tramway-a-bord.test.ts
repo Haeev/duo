@@ -11,7 +11,9 @@ import { applyEffects } from '../src/simulation/regles/effets';
 import { remember } from '../src/simulation/regles/memoire';
 import { equipBag } from '../src/simulation/sac/actions';
 import { countItem } from '../src/simulation/sac/inventaire';
-import { awayOf, rideNow } from '../src/simulation/tramway/lecture';
+import { awayOf, rideNow, shelterRame, sightsOf } from '../src/simulation/tramway/lecture';
+import { noteMemories } from '../src/simulation/regles/souvenirs';
+import { STREET_BRICKS } from '../src/simulation/rue/briques';
 import { act, contextOf, wait } from './aides-l3';
 import { put } from './aides-noyau';
 import { HAUTEFONTE } from './aides-hautefonte';
@@ -109,6 +111,84 @@ describe('ce qu’on a sur soi, à bord', () => {
     act(sim, 0, { type: 'act' });
     expect(rideNow(sim, 0)).toBeNull();
     expect(sim.world.players[0].money).toBe(500);
+  });
+});
+
+describe('redescendre avant le départ rend le prix, jamais plus', () => {
+  const down = (sim: Sim): void => {
+    wait(sim, 0.6);
+    act(sim, 0, { type: 'act' });
+    expect(rideNow(sim, 0)).toBeNull();
+  };
+  it('avec le badge de service: rien de pris, rien de rendu', () => {
+    const sim = inTown(content, h(10, 5));
+    remember(contextOf(sim), 'hautefonte.acte1.visas-complets', 'fait', 'duo');
+    sim.world.players[0].toolbar[0] = { item: 'ticket-de-tramway', count: 1 };
+    board(sim, 0);
+    expect(rideNow(sim, 0)?.ride.paid).toBe('badge');
+    down(sim);
+    expect(sim.world.players[0].money).toBe(500);
+    expect(has(sim, 0, 'ticket-de-tramway')).toBe(1);
+  });
+
+  it('ticket poinçonné, sac rempli depuis: le ticket revient en pièces, rien au sol', () => {
+    const sim = inTown(content, h(10, 5));
+    sim.world.players[0].toolbar[0] = { item: 'ticket-de-tramway', count: 1 };
+    board(sim, 0);
+    expect(rideNow(sim, 0)?.ride.paid).toBe('ticket');
+    fill(sim, 0);
+    down(sim);
+    expect(sim.world.players[0].money).toBe(550);
+    expect(has(sim, 0, 'ticket-de-tramway')).toBe(0);
+    expect(ground(sim)).toEqual([]);
+  });
+});
+
+describe('sous l’abri et par la vitre', () => {
+  it('une rame à quai: « Attendre » renvoie vers elle; partie, on attend la suivante', () => {
+    const sim = inTown(content, h(10, 5));
+    const bench = content.places[HAUTEFONTE]?.map.objects.find((o) => o.id === 'ville-abri-arret');
+    if (bench === undefined) throw new Error('abri');
+    until(sim, h(10, 6));
+    expect(shelterRame(sim, 'ville-abri-arret')).toBe(true);
+    const refusal = STREET_BRICKS.wait?.refuse(sim, 0, { id: bench.id, states: {} } as never);
+    expect(refusal).toBe('tram-here');
+    until(sim, h(10, 12.5));
+    expect(shelterRame(sim, 'ville-abri-arret')).toBe(false);
+  });
+
+  it('chaque tronçon a son détail: noté une fois pour les deux, et gardé', () => {
+    const sim = inTown(content, h(10, 5));
+    expect(sightsOf(sim).map((s) => s.text)).toEqual([null, null, null, null]);
+    board(sim, 0);
+    const events = until(sim, h(10, 53));
+    expect(events.filter((e) => e.type === 'tram_sight').map((e) => e.stop)).toEqual([
+      'port',
+      'arcades',
+      'hauteurs',
+      'gare',
+    ]);
+    expect(sightsOf(sim).every((s) => s.text !== null)).toBe(true);
+    until(sim, h(10, 55));
+    board(sim, 0);
+    expect(until(sim, h(11, 45)).some((e) => e.type === 'tram_sight')).toBe(false);
+  });
+
+  it('le corps gardé d’un voyageur n’est pas une promenade à deux sous la pluie', () => {
+    const together = (riding: boolean): boolean => {
+      const sim = inTown(content, h(10, 5));
+      if (riding) board(sim, 0);
+      until(sim, h(10, 16));
+      // L'autre se tient là où le voyageur a laissé son corps.
+      const { x, y } = sim.world.players[0].body;
+      put(sim, 1, x, y, 0);
+      sim.world.common.weather = 'rain';
+      const before = JSON.stringify(sim.world.progress.memory);
+      noteMemories(contextOf(sim));
+      return JSON.stringify(sim.world.progress.memory) !== before;
+    };
+    expect(together(false)).toBe(true);
+    expect(together(true)).toBe(false);
   });
 });
 

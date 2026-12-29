@@ -5,6 +5,7 @@
   "pourquoi": "Devant les Halles; la Rapide y a son terminus, trois minutes de correspondance. Son quartier n'est pas encore dans la carte: `platform` et `closed` suffiront à l'ouvrir.",
   "name": "Arcades",
   "district": "les Arcades",
+  "scenery": "arcades",
   "platform": null,
-  "closed": "Arcades. Sans badge validé, on ne descend qu'à la Gare. Regarder les vitrines reste gratuit."
+  "closed": "Arcades. Sans visa du quartier, on ne descend pas: on regarde les vitrines passer."
 }

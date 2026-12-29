@@ -179,11 +179,12 @@ describe('ce que lit l’invité', () => {
     await a.platform.handleIntent('salon:accept-older', null);
     const id = (noteOf(a) as { id: string }).id;
     expect((await a.platform.handleIntent('salon:restore-save', { id })).ok).toBe(true);
-    await until(net, 'reçue', () => noteOf(b)?.kind !== 'found');
-    await settle(net, 1000);
+    await until(net, 'copiée', () => a.state().salon?.peerCopy === 'up-to-date');
+    await until(net, 'dite aux deux', () => kind(a) === 'conflict' && kind(b) === 'conflict');
     expect(a.state().salon?.save).toMatchObject({ label: 'Compteur 41' });
-    expect(noteOf(a)).toMatchObject({ kind: 'unreceived', accepted: true, label: 'Compteur 4' });
-    expect(noteOf(b)).toMatchObject({ kind: 'undelivered', without: true, label: 'Compteur 4' });
+    const sides = { kind: 'conflict', kept: 'Compteur 41', other: 'Compteur 4' };
+    expect(noteOf(a)).toMatchObject(sides);
+    expect(noteOf(b)).toMatchObject(sides);
   });
 
   it('HK02: il a réessayé lui-même: il lit quand même la retrouvée après l’accord', async () => {
