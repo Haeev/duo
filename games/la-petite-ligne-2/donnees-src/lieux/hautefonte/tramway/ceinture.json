@@ -2,7 +2,7 @@
   "schema": 1,
   "kind": "ligne-de-tram",
   "id": "ceinture",
-  "pourquoi": "Le tour de la ville, à sens unique (03, section 3): dix minutes par quartier, une rame toutes les douze minutes de 6 h à 22 h, puis la dernière à 23 h. Quatre rames tournent; la nuit elles dorment au dépôt, en face de l'arrêt.",
+  "pourquoi": "Le tour de la ville, à sens unique (03, section 3): dix minutes par quartier, une rame toutes les douze minutes de 6 h à 22 h, puis la dernière à 23 h. Quatre rames tournent; la nuit elles dorment au dépôt, en face de l'arrêt. Au dépôt, 4 m/s (`speed.depot`): à 3, celle de 6 h 24 sortirait de la halle 2 dans la rame partie à 6 h 12.",
   "name": "la Ceinture",
   "letter": "A",
   "color": "#2F6B4F",
@@ -21,7 +21,10 @@
             "scenery": ["boulevard", "pont", "quai"],
             "riders": [
               "On dit que des chaussures gauches disparaissent sur les Quais. Les droites sont vexées.",
-              "Le canal fume ce matin. Ou alors c'est le marinier.",
+              {
+                "text": "Le canal fume ce matin. Ou alors c'est le marinier.",
+                "to": 660
+              },
               "La tour est si haute qu'on peut être en retard de très loin."
             ]
           }
@@ -30,7 +33,7 @@
           "stop": "arcades",
           "leg": {
             "minutes": 10,
-            "scenery": ["quai", "viaduc", "rue"],
+            "scenery": ["quai", "pont", "rue"],
             "riders": [
               "L'inspectrice cherche une statue qui change de pose. Moi, je change de siège.",
               "Aux Arcades, même la pluie a l'air d'être en vitrine.",
@@ -54,7 +57,7 @@
           "stop": "gare",
           "leg": {
             "minutes": 10,
-            "scenery": ["tour", "tunnel", "boulevard"],
+            "scenery": ["tunnel", "viaduc", "tour"],
             "riders": [
               "À toute heure, la Gare sent le café et le départ.",
               "Chaussures gauches, statue, perroquet: l'inspectrice a une semaine chargée.",
@@ -82,7 +85,7 @@
   "speed": {
     "cruise": 7,
     "accel": 0.9,
-    "depot": 3
+    "depot": 4
   },
   "consist": [
     {
@@ -135,23 +138,41 @@
       "towards": {
         "port": [
           "Départ. Tenez la barre. La barre ne vous tiendra pas.",
-          "Port en vue. Le canal est mouillé. Je n'ai rien d'autre à signaler.",
+          {
+            "text": "Port en vue. Le canal est mouillé. Je n'ai rien d'autre à signaler.",
+            "scenery": "quai"
+          },
           "Une mouette sur la voie. Elle a priorité. Elle le sait."
         ],
         "arcades": [
           "Virage à droite. Il était là hier. Il est encore là.",
-          "Arcades. Commerces. Gardez vos sous, les portes restent fermées.",
+          {
+            "text": "Arcades. Commerces. Gardez vos sous: ils sont mieux chez vous.",
+            "scenery": "rue"
+          },
           "Il pleut ou il a plu. La voie glisse dans les deux cas."
         ],
         "hauteurs": [
           "Côte. Puissance maximale. Ne vous attendez pas à un miracle.",
-          "Hauteurs. Vue dégagée. Je regarde les rails.",
-          "Les glycines empiètent sur le gabarit. J'ai écrit trois fois."
+          {
+            "text": "Hauteurs. Vue dégagée. Je regarde les rails.",
+            "scenery": "jardins"
+          },
+          {
+            "text": "Les glycines empiètent sur le gabarit. J'ai écrit trois fois.",
+            "scenery": "jardins"
+          }
         ],
         "gare": [
           "Descente. Frein vérifié. Une fois. Ça suffit.",
-          "Gare. Douze horloges. Choisissez-en une et tenez-vous-y.",
-          "Arrivée prévue. Arrivée effective. Aucun commentaire."
+          {
+            "text": "Gare. Douze horloges. Choisissez-en une et tenez-vous-y.",
+            "scenery": "tour"
+          },
+          {
+            "text": "Arrivée prévue. Arrivée effective. Aucun commentaire.",
+            "scenery": "tour"
+          }
         ]
       },
       "terminus": "Gare. Terminus. Descendez dans l'ordre où vous êtes montés."
@@ -161,6 +182,7 @@
       "to": 1440,
       "name": "Jo",
       "villager": "jo",
+      "numbered": true,
       "punch": [
         "Clac. Voilà un ticket qui a voyagé avant toi.",
         "Un trou en forme de demi-lune. Gisèle trouve que ça te va bien.",
@@ -168,24 +190,42 @@
       ],
       "towards": {
         "port": [
-          "Ding ! Direction le Port. On regarde, on ne descend pas: Gisèle est en tour d'essai.",
-          "À gauche, la tour de l'Horloge. Elle est à l'heure. Elle fait ça pour me vexer.",
-          "Voilà le pont tournant. Il s'ouvre le soir pour une péniche. Elle ne dit jamais merci."
+          "Ding ! Derrière nous, la tour de l'Horloge. Elle est à l'heure. Elle fait ça pour me vexer.",
+          "Direction le Port. Gisèle connaît le chemin, moi je lui tiens compagnie.",
+          {
+            "text": "Voilà le pont tournant. Il s'ouvre le soir pour une péniche. Elle ne dit jamais merci.",
+            "scenery": "pont"
+          }
         ],
         "arcades": [
           "Ding ! On longe l'eau. Penchez-vous pour voir, pas pour tomber.",
-          "Les Arcades arrivent: tout y brille, surtout ce qu'on ne peut pas payer.",
-          "Gisèle ralentit toute seule devant les vitrines. Je l'ai prise sur le fait."
+          {
+            "text": "Les Arcades arrivent: tout y brille, surtout ce qu'on ne peut pas payer.",
+            "scenery": "rue"
+          },
+          {
+            "text": "Gisèle ralentit toute seule devant les vitrines. Je l'ai prise sur le fait.",
+            "scenery": "rue"
+          }
         ],
         "hauteurs": [
           "Ding ! Ça monte. Gisèle souffle, c'est son âge. Soyez polis, ne dites rien.",
-          "Les glycines des Hauteurs. Quand la fenêtre est ouverte, on les a gratuitement.",
+          {
+            "text": "Les glycines des Hauteurs. Quand la fenêtre est ouverte, on les a gratuitement.",
+            "scenery": "jardins"
+          },
           "Là-haut, la radio. Si je parle trop bas, ils me prendront peut-être à l'antenne."
         ],
         "gare": [
           "Ding ! On redescend. Gisèle adore: c'est la seule fois où elle arrive en avance.",
-          "La Gare approche. Vos valises aussi, si vous les avez oubliées à la consigne.",
-          "Tour d'essai terminé. Elle a tenu. Je lui dirai bravo quand elle n'écoutera pas."
+          {
+            "text": "La Gare approche. Vos valises aussi, si vous les avez oubliées à la consigne.",
+            "scenery": "tour"
+          },
+          {
+            "text": "La boucle est bouclée. Elle a tenu. Je lui dirai bravo quand elle n'écoutera pas.",
+            "scenery": "tour"
+          }
         ]
       },
       "terminus": "Gare. Tout le monde descend. Les valises aussi, c'est mieux.",
@@ -193,6 +233,32 @@
         "day": "thursday",
         "line": "Le 7 est en retard, conformément à ce qu'Isma avait prévu."
       }
+    },
+    {
+      "from": 900,
+      "to": 1440,
+      "name": "Le conducteur du soir",
+      "villager": null,
+      "punch": ["Clac. Bonsoir. L'un des deux était pour vous.", "Poinçonné. Le trou est offert."],
+      "towards": {
+        "port": [
+          "Départ. On suit la nuit, elle connaît la ligne.",
+          "Le Port, bientôt. L'eau dort. Pas moi."
+        ],
+        "arcades": [
+          "On repart. Doucement: la voie a eu une longue journée.",
+          "Bientôt les Arcades. Les vitrines ferment, les prix restent."
+        ],
+        "hauteurs": [
+          "Ça monte. Elle râle, elle y va quand même.",
+          "Les Hauteurs, bientôt. Il y fera plus frais, et plus calme."
+        ],
+        "gare": [
+          "On redescend. Je freine: c'est la moitié du métier.",
+          "La Gare, bientôt. Quelqu'un vous attend, ou un banc."
+        ]
+      },
+      "terminus": "Gare. Terminus. Bonne soirée, et prenez l'autre trottoir: il est plus sec."
     }
   ]
 }

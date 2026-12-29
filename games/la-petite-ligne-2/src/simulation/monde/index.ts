@@ -10,7 +10,7 @@ import { decisionsReopenedBy, reopenDecision } from '../quetes/decisions';
 import { remember } from '../regles/memoire';
 import { noteMemories } from '../regles/souvenirs';
 import { activeEvents, announcedFor } from './agenda';
-import { eventDayKey } from './calendrier';
+import { eventDayKey, occurrenceDay } from './calendrier';
 import { freePlayer, movePlayerTo } from '../noyau/deblocage';
 import { stopPlayer } from '../noyau/deplacement';
 import { settleFacts, writeFacts } from './faits-agenda';
@@ -117,6 +117,7 @@ function step(sim: SimContext): void {
     sim.emit({ type: 'rain_watered', place, day });
   }
 
+  const rejoined = memo.place !== place;
   // Reprise, autre lieu, autre jour ou heure sautée: des événements ont pu passer sans nous.
   const settle =
     memo.place !== place ||
@@ -142,14 +143,17 @@ function step(sim: SimContext): void {
     // Début de l'occurrence du jour (une fois, même après une reprise): `event_is` le lit, et
     // les décisions rejouables de cet événement se rouvrent.
     const key = eventDayKey(place, event.id);
-    const known = world.progress.memory[key]?.v === day;
+    const occurrence = occurrenceDay(content, event, day, world.minutes);
+    const marked = world.progress.memory[key]?.v;
+    const known = typeof marked === 'number' && marked >= occurrence;
     if (!known) {
       for (const decision of decisionsReopenedBy(content, event.id)) reopenDecision(sim, decision);
-      remember(sim, key, day, 'duo');
+      remember(sim, key, occurrence, 'duo');
     }
     if (memo.active.has(event.id)) continue;
-    // Déjà posés aujourd'hui (reprise, retour dans le lieu): l'histoire a pu les récrire depuis.
-    if (!known) writeFacts(sim, event);
+    // Il commence sous nos yeux: ses faits se posent. Retrouvé en cours (reprise, retour dans le
+    // lieu) et déjà marqué: l'histoire a pu les récrire depuis.
+    if (!known || !rejoined) writeFacts(sim, event);
     sim.emit({ type: 'calendar_started', place, event: event.id });
   }
   memo.active = now;

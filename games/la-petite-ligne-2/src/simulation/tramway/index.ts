@@ -21,7 +21,14 @@ import { earn, pay } from '../sac/argent';
 import { addItem, removeItem } from '../sac/inventaire';
 import { boardStop, fareOf, parseRameAim, rameAt, refuseRame } from './cible';
 import type { RameMoment } from './evenements';
-import { absoluteMinutes, networkOf, rideView, stopOpen, type RideView } from './lecture';
+import {
+  absoluteMinutes,
+  networkOf,
+  rideView,
+  shelterPassage,
+  stopOpen,
+  type RideView,
+} from './lecture';
 import { rideOf } from './places';
 import {
   eachDoor,
@@ -76,6 +83,40 @@ function noteTurn(sim: SimContext, player: PlayerIndex, where: string): void {
   if (!first || where === 'waiting') turn.at[player] = sim.world.tick;
 }
 
+/** Dernière portière visée par chaque joueur, et quand. Hors de l'état, comme `turns`. */
+interface LastAim {
+  readonly id: [string, string];
+  readonly at: [number, number];
+}
+const lastAims = new WeakMap<object, LastAim>();
+
+function noteAims(sim: SimContext): void {
+  for (const player of PLAYERS) {
+    const { aim } = sim.world.players[player];
+    if (aim === null || parseRameAim(sim, aim) === null) continue;
+    let last = lastAims.get(sim.world);
+    if (last === undefined) {
+      last = { id: ['', ''], at: [-Infinity, -Infinity] };
+      lastAims.set(sim.world, last);
+    }
+    last.id[player] = aim;
+    last.at[player] = sim.world.tick;
+  }
+}
+
+/** Il voyait encore cette portière quand il a appuyé, et la rame vient de partir: laquelle ? */
+function missedRame(
+  sim: SimContext,
+  place: PlaceContent,
+  player: PlayerIndex,
+  tick: number | undefined,
+): string | null {
+  const last = lastAims.get(sim.world);
+  if (last === undefined || rameAt(sim, place, last.id[player]) !== null) return null;
+  const pressed = (tick ?? sim.world.tick) - TRAMWAY.pressGuard / sim.dt;
+  return last.at[player] >= pressed ? last.id[player] : null;
+}
+
 /** Cet appui répond-il à une situation déjà passée (double appui, ou retard du réseau) ? */
 function stalePress(sim: SimContext, player: PlayerIndex, tick: number | undefined): boolean {
   const at = turnOf(sim.world).at[player];
@@ -124,8 +165,22 @@ export function useTram(sim: SimContext, player: PlayerIndex, id: string): void 
   };
   sim.touch('place');
   noteTurn(sim, player, 'waiting');
+  retimeWaits(sim);
   sim.emit({ type: 'tram_boarded', player, line: line.id, stop: rame.stop });
   sim.emit({ type: 'tram_punched', player, paid });
+}
+
+/** Qui attend sous l'abri d'un arrêt attend la rame de l'autre: elle change quand il monte ou descend. */
+function retimeWaits(sim: SimContext): void {
+  const objects = sim.world.places[sim.world.common.place]?.objects ?? {};
+  for (const id in objects) {
+    const wait = objects[id]?.wait;
+    if (wait === undefined || wait.every((at) => at === null)) continue;
+    const at = shelterPassage(sim, id);
+    if (at === null) continue;
+    for (const player of PLAYERS) if (wait[player] !== null) wait[player] = at;
+    sim.touch('place');
+  }
 }
 
 /** Rend le prix d'un trajet qui n'a pas commencé. */
@@ -150,6 +205,7 @@ function setDown(sim: SimContext, player: PlayerIndex, ride: TramRide, stopId: s
   const rame = rameOf(sim, place, ride);
   state.tramway.rides[player] = null;
   noteTurn(sim, player, '');
+  retimeWaits(sim);
   sim.touch('place');
   sim.emit({ type: 'tram_alighted', player, stop: stopId });
   const blockers = currentBlockers(sim.content, sim.world);
@@ -188,6 +244,8 @@ function setDown(sim: SimContext, player: PlayerIndex, ride: TramRide, stopId: s
 function actAboard(sim: SimContext, player: PlayerIndex, ride: TramRide, view: RideView): void {
   if (view.phase === 'rolling') {
     ride.hurry = !ride.hurry;
+    // Un second appui parti avant d'avoir vu la réponse ne défait pas le premier.
+    turnOf(sim.world).at[player] = sim.world.tick;
     sim.touch('place');
     sim.emit({ type: 'tram_hurry', player, on: ride.hurry });
     return;
@@ -379,7 +437,15 @@ export const tramSystem: GameSystem = {
     if (intent.type !== 'act' || !running(sim)) return false;
     const ride = sim.world.places[sim.world.common.place]?.tramway?.rides[player] ?? null;
     const stale = stalePress(sim, player, intent.tick);
-    if (ride === null) return stale;
+    if (ride === null) {
+      if (stale) return true;
+      // Trop tard: l'appui était pour la rame, il ne sert à rien d'autre (ni au plat en main).
+      const place = here(sim);
+      const missed = place === undefined ? null : missedRame(sim, place, player, intent.tick);
+      if (missed === null) return false;
+      sim.emit({ type: 'refused', player, reason: 'tram-gone', target: missed });
+      return true;
+    }
     const view = rideView(sim, ride);
     if (view !== null && !stale) actAboard(sim, player, ride, view);
     // À bord, la touche d'action est au tram: jamais au plat, au filet ni à l'appareil en main.
@@ -394,6 +460,7 @@ export const tramSystem: GameSystem = {
     const place = here(sim);
     if (place === undefined || networkOf(sim) === null) return;
     if (!running(sim)) return;
+    noteAims(sim);
     announce(sim, place);
     stepRides(sim, place);
     stepMeetings(sim);

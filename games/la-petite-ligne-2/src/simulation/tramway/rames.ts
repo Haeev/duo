@@ -9,9 +9,9 @@
  * sur la voie, habitants qui attendent au bord valent pour elles sans code de plus.
  */
 import type { Content, PlaceContent } from '../../donnees/charger';
-import type { TramLineDef, TramQuay, TramStopDef } from '../../donnees/schemas/tramway';
+import type { TramDepot, TramLineDef, TramQuay, TramStopDef } from '../../donnees/schemas/tramway';
 import { poseOnTrack, project, trackOf, type TrainPose } from '../monde/trains';
-import { visitsAt, type TripCall, type Visit } from './horaires';
+import { departures, rameRank, visitsAt, type TripCall, type Visit } from './horaires';
 import { TRAMWAY } from './reglages';
 
 export interface RamePose extends TrainPose {
@@ -56,14 +56,34 @@ export function secondsPerMinute(content: Content): number {
   return content.settings.clock.secondsPerHour / 60;
 }
 
+/**
+ * La halle de la rame de ce séjour, `null` si le quai n'a pas de dépôt: celle où elle dort la nuit;
+ * dans la journée, entre deux courses, la première, la plus proche: elle en ressort sans couper la
+ * route à la rame qui vient de partir.
+ */
+export function depotOf(line: TramLineDef, quay: TramQuay, visit: Visit): TramDepot | null {
+  const call = visit.leaving ?? visit.arriving;
+  if (quay.depot === null) return null;
+  const rank = call === null ? 0 : rameRank(line, call);
+  const out = visit.to === 'depot' ? 1 : -1;
+  const again =
+    call !== null &&
+    departures(call.service).some(
+      (departure) =>
+        (departure - call.departure) * out > 0 &&
+        rameRank(line, { service: call.service, departure }) === rank,
+    );
+  if (again) return quay.depot[0] ?? null;
+  return quay.depot.find((hall) => hall.rames?.includes(rank) ?? true) ?? null;
+}
+
 function stretch(
   line: TramLineDef,
   quay: TramQuay,
-  way: 'line' | 'depot',
+  depot: TramDepot | null,
   side: 'in' | 'out',
   spm: number,
 ): Stretch {
-  const depot = way === 'depot' ? quay.depot : null;
   const distance = depot === null ? (side === 'in' ? quay.approach : quay.exit) : depot.run;
   const cruise = depot === null ? line.speed.cruise : line.speed.depot;
   return { distance, cruise, minutes: runSeconds(distance, cruise, line.speed.accel) / spm };
@@ -76,9 +96,10 @@ export function visibleAround(
   visit: Visit,
   spm: number,
 ): { readonly before: number; readonly after: number } {
+  const hall = depotOf(line, quay, visit);
   return {
-    before: stretch(line, quay, visit.from, 'in', spm).minutes,
-    after: stretch(line, quay, visit.to, 'out', spm).minutes,
+    before: stretch(line, quay, visit.from === 'depot' ? hall : null, 'in', spm).minutes,
+    after: stretch(line, quay, visit.to === 'depot' ? hall : null, 'out', spm).minutes,
   };
 }
 
@@ -109,11 +130,12 @@ export function poseRame(
   const arriving = minutes < visit.arrive;
   const leaving = minutes >= visit.depart;
   const way = arriving ? visit.from : visit.to;
-  const leg = stretch(line, quay, way, arriving ? 'in' : 'out', spm);
+  const depot = way === 'depot' ? depotOf(line, quay, visit) : null;
+  const leg = stretch(line, quay, depot, arriving ? 'in' : 'out', spm);
   const since = arriving ? visit.arrive - minutes : leaving ? minutes - visit.depart : 0;
   if (since > leg.minutes) return false;
-  const depot = way === 'depot' && (arriving || leaving) ? quay.depot : null;
-  const trackId = depot === null ? quay.track : `${quay.track}+${depot.track}`;
+  const trackId =
+    depot === null || !(arriving || leaving) ? quay.track : `${quay.track}+${depot.track}`;
   const track = trackOf(place, trackId);
   const point = place.map.points[quay.align.point];
   if (track === null || point === undefined) return false;
@@ -210,11 +232,10 @@ const windows = new WeakMap<TramQuay, number>();
 function windowOf(line: TramLineDef, quay: TramQuay, spm: number): number {
   let window = windows.get(quay);
   if (window === undefined) {
-    const ways = quay.depot === null ? (['line'] as const) : (['line', 'depot'] as const);
     window = Math.max(
-      ...ways.flatMap((way) => [
-        stretch(line, quay, way, 'in', spm).minutes,
-        stretch(line, quay, way, 'out', spm).minutes,
+      ...[null, ...(quay.depot ?? [])].flatMap((hall) => [
+        stretch(line, quay, hall, 'in', spm).minutes,
+        stretch(line, quay, hall, 'out', spm).minutes,
       ]),
     );
     windows.set(quay, window);

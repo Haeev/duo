@@ -59,7 +59,7 @@
     "l1": {
       "kind": "line",
       "speaker": "rosalie",
-      "text": "Ce soir, le chauffeur ramène Georgette et moi, je dors à la pension. Vos lumignons, je veux les voir de tout près. Veinarde.",
+      "text": "Le chauffeur ramène Georgette. Moi, je dors à la pension: vos lumignons, je veux les voir de tout près. Veinarde.",
       "emote": "joy",
       "next": null
     },
@@ -118,7 +118,7 @@
     "nuit": {
       "kind": "line",
       "speaker": "rosalie",
-      "text": "Le mien est parti sur le tampon de Georgette. Pour les lignes fermées. Il y en a plus que d'ouvertes. Celle-ci a de la chance.",
+      "text": "Le mien, je l'ai posé face à la voie. Pour les lignes fermées. Il y en a plus que d'ouvertes. Celle-ci a de la chance.",
       "next": null
     }
   }

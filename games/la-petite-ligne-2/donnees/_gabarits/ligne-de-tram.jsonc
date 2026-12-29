@@ -8,6 +8,7 @@
   "pourquoi": "Dis quels quartiers elle relie, et pourquoi à cette cadence.",
   // Avec son article, telle qu'on la lit au panneau.
   "name": "la Navette",
+  // De A à Z: elle s'écrit d'elle-même sur la girouette des rames.
   "letter": "C",
   "color": "#5A4E8C",
   // Un service par sens: ses arrêts dans l'ordre. "leg": le tronçon qui mène à l'arrêt (null au premier).
@@ -53,6 +54,9 @@
   "open": [],
   "closed": "Cette ligne n'est pas encore ouverte.",
   // Qui conduit à quelle heure, et ses phrases (110 caractères au plus), par arrêt vers lequel on roule.
+  // La première annonce le départ. Une phrase liée à un décor du tronçon ne se dit que quand il passe:
+  // { "text": "Le pont.", "scenery": "pont" }; à des heures: "from", "to" (minutes du jour).
+  // "numbered": true: ne conduit que la rame numérotée ("numbered" de la ligne).
   "crew": [
     {
       "from": 0,

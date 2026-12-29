@@ -96,6 +96,23 @@ export function nextPassageAt(line: TramLineDef, stop: string, minutes: number):
   return passagesAt(line, stop).find((p) => p.at > minutes) ?? null;
 }
 
+/** Quelle rame fait cette course: son rang parmi les `cycle` qui tournent sur la ligne. */
+export function rameRank(
+  line: TramLineDef,
+  call: { readonly service: TramServiceDef; readonly departure: number },
+): number {
+  const { from, every } = call.service;
+  return Math.max(0, Math.round((call.departure - from) / every)) % (line.numbered?.cycle ?? 1);
+}
+
+/** Est-ce la rame qui porte son numéro (la 7, Gisèle) ? */
+export function isNumbered(
+  line: TramLineDef,
+  call: { readonly service: TramServiceDef; readonly departure: number },
+): boolean {
+  return rameRank(line, call) === line.numbered?.rank;
+}
+
 const visitsOf = new WeakMap<TramLineDef, Map<string, readonly Visit[]>>();
 
 /**

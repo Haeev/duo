@@ -47,7 +47,10 @@ export const HISTOIRE_TEXTS = {
       wrongOther: '{nom} vient d’essayer : regarde ce que ça fait',
     },
     /** Bien après l'heure, avant que la scène ne s'arrête. */
-    lastCall: 'L’heure est passée : faites-le maintenant, sinon la scène s’arrête.',
+    lastCall: {
+      stay: 'L’heure est passée : finissez maintenant, sinon la scène s’arrête.',
+      back: 'L’heure est passée : revenez au point marqué, sinon la scène s’arrête.',
+    },
     gauge: 'Avancement de {nom}',
     pin: 'Point à atteindre',
   },

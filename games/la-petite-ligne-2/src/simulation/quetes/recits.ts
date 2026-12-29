@@ -13,7 +13,7 @@ import type { Content, PlaceContent } from '../../donnees/charger';
 import type { PlayerIndex } from '../../donnees/schemas/communs';
 import type { DialogueDef, DialogueNode } from '../../donnees/schemas/dialogue';
 import type { Condition } from '../../donnees/schemas/regles';
-import type { QuestStepDef } from '../../donnees/schemas/quete';
+import type { QuestStepDef, StepCondition } from '../../donnees/schemas/quete';
 import type { SceneDef } from '../../donnees/schemas/scene';
 import type { ReadonlyWorld } from '../../etat/monde';
 import { agreeFor } from '../dialogues/accords';
@@ -187,8 +187,86 @@ export function toldStories(world: ReadonlyWorld, content: Content, quest: strin
   return [...out.values()];
 }
 
-/** Le jour où cette conversation a été entendue pour la dernière fois, 0: aucun fait ne le dit. */
+/** Les conversations qui franchissent cette étape à elles seules; vide: elle se franchit autrement. */
+export function concludingTalks(place: PlaceContent, step: QuestStepDef): readonly DialogueDef[] {
+  const flat = (cs: readonly StepCondition[]): StepCondition[] =>
+    cs.flatMap((c) => (c.type === 'all' || c.type === 'any' ? flat(c.conditions) : [c]));
+  const out = new Set<DialogueDef>();
+  for (const c of flat(step.done)) {
+    const talks = place.dialogues.filter((d) =>
+      c.type === 'talked'
+        ? d.id === c.dialogue
+        : (c.type === 'remembered' || c.type === 'fact_at_least') && writes(d, c.key),
+    );
+    if (talks.length === 0) return [];
+    for (const d of talks) out.add(d);
+  }
+  return [...out];
+}
+
+/** Cette conversation écrit ce fait. */
+function writes(dialogue: DialogueDef, key: string): boolean {
+  const all = Object.values(dialogue.nodes).flatMap((n) =>
+    n.kind === 'effects'
+      ? n.effects
+      : n.kind === 'choice'
+        ? n.options.flatMap((o) => o.effects)
+        : [],
+  );
+  return all.some((e) => (e.type === 'remember' || e.type === 'bump') && e.key === key);
+}
+
+/**
+ * Le récit qui a conclu l'étape, parmi ceux-là: la conversation qui la franchit, sinon celle où
+ * l'objet attendu est remis (elle l'exige en poche, ou elle change avec lui), sinon toute autre de
+ * l'habitant qui le reçoit, sinon la dernière entendue.
+ */
+export function concludingStory(
+  world: ReadonlyWorld,
+  content: Content,
+  step: QuestStepDef,
+  stories: readonly ToldStory[],
+): ToldStory | null {
+  const rank = (story: ToldStory): number => {
+    const place = content.places[story.place];
+    const dialogue = place?.dialogues.find((d) => d.id === story.id);
+    if (place === undefined || dialogue === undefined) return 0;
+    if (concludingTalks(place, step).includes(dialogue)) return 3;
+    const items = step.done.flatMap((c) =>
+      c.type === 'deliver' && c.villager === dialogue.villager ? [c.item] : [],
+    );
+    if (items.length === 0) return 0;
+    const carried = dialogue.when.some((c) => c.type === 'item_in_bag' && items.includes(c.item));
+    return carried || turnsOnDelivery(step, dialogue) ? 2 : 1;
+  };
+  return stories.reduce<ToldStory | null>((best, s) => {
+    if (best === null) return s;
+    const by = rank(s) - rank(best);
+    return by > 0 || (by === 0 && heardDay(world, content, s) > heardDay(world, content, best))
+      ? s
+      : best;
+  }, null);
+}
+
+/**
+ * Le jour où ce récit est entré au carnet: le dernier de l'écoute et de l'étape franchie (les faits
+ * qu'elle écrit alors), 0: aucun fait ne le dit.
+ */
 export function toldDay(world: ReadonlyWorld, content: Content, story: ToldStory): number {
+  const step = findQuest(content, story.quest)
+    ?.line.chapters.flatMap((c) => c.steps)
+    .find((s) => s.id === story.step);
+  const keys = (step?.onDone ?? []).flatMap((e) =>
+    e.type === 'remember' && e.of === undefined ? [e.key] : [],
+  );
+  const days = [deliveryKey(story.quest, story.step), ...keys].map(
+    (k) => recall(world, k)?.day ?? 0,
+  );
+  return Math.max(heardDay(world, content, story), ...days);
+}
+
+/** Le jour où cette conversation a été entendue pour la dernière fois, 0: aucun fait ne le dit. */
+function heardDay(world: ReadonlyWorld, content: Content, story: ToldStory): number {
   const dialogue = content.places[story.place]?.dialogues.find((d) => d.id === story.id);
   if (dialogue === undefined) return 0;
   const key = dialogue.once === null ? heardKey : onceKey;

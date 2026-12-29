@@ -12,6 +12,7 @@ export function createTramScreenOnDemand(options: TramScreenOptions): TramScreen
     isOpen: () => screen?.isOpen() ?? false,
     riding: () => screen?.riding() ?? false,
     onEvent: (event, me, now) => screen?.onEvent(event, me, now) ?? null,
+    verb: (aim, refusal, world, me) => screen?.verb(aim, refusal, world, me) ?? null,
     frame(world, me, hidden) {
       if (screen !== null) {
         screen.frame(world, me, hidden);
