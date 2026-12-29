@@ -29,12 +29,22 @@ interface Stay {
 }
 
 it('relève chaque passage dans la file', () => {
-  const game = createGame();
+  // Écrit au fil de la partie: une passe d'une demi-heure se suit, et une passe coupée se lit.
+  const game = createGame({
+    onFlush: () => {
+      write();
+    },
+  });
   const { robot } = game;
   const stays: Stay[] = [];
   const open = new Map<string, Stay>();
   let longest = 0;
   let scenes = 0;
+  const write = (): void => {
+    mkdirSync(OUT, { recursive: true });
+    const report = { end: robot.clock(), scenes, longest, lines: game.lines, stays };
+    writeFileSync(join(OUT, 'file-de-scenes.json'), JSON.stringify(report, null, 2));
+  };
   const step = robot.step.bind(robot);
   robot.step = (...args) => {
     const before = robot.world.common.story?.scene?.id ?? null;
@@ -74,10 +84,8 @@ it('relève chaque passage dans la file', () => {
     game.play([...MAIN_LINES, ...SIDE_LINES]);
     game.liveUntilDay(FESTIVAL_SATURDAY);
   } finally {
-    mkdirSync(OUT, { recursive: true });
-    const report = { end: robot.clock(), scenes, longest, lines: game.lines, stays };
-    writeFileSync(join(OUT, 'file-de-scenes.json'), JSON.stringify(report, null, 2));
+    write();
   }
   expect(scenes).toBeGreaterThan(0);
   expect(stays.filter((s) => s.end === 'écartée')).toEqual([]);
-});
+}, 5_400_000);
