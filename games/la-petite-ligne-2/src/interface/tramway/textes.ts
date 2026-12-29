@@ -7,6 +7,8 @@ export const TRAM_TEXTS = {
     next: 'Prochains départs',
     none: 'Plus de départ aujourd’hui',
     closedLine: 'réservée',
+    /** Tant que d'autres quartiers sont fermés: la même tournure que l'Indicateur (`closedStop`). */
+    only: 'Tour d’essai: on ne descend encore qu’à l’arrêt « {arrets} »',
     band: 'de {de} h à {a} h',
     hour: 'à {de} h',
   },

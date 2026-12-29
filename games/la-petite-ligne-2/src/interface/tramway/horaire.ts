@@ -14,7 +14,8 @@ function capital(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-export function timetable(lines: readonly BoardLine[]): HTMLElement {
+/** `trial`: dire où l'on descend pendant le tour d'essai (la rue; le carnet le dit arrêt par arrêt). */
+export function timetable(lines: readonly BoardLine[], trial = false): HTMLElement {
   const notes = [...new Set(lines.flatMap((line) => line.notes))];
   return el('div', { class: 'lpl-tram-table' }, [
     ...lines.map((line) =>
@@ -26,6 +27,15 @@ export function timetable(lines: readonly BoardLine[]): HTMLElement {
             text: `${fill(T.towards, { arrets: line.towards.join(', ') })}${line.open ? '' : ` (${T.closedLine})`}`,
           }),
         ]),
+        // Une ligne réservée dit déjà qu'on n'y monte pas.
+        ...(trial && line.open && line.only !== null && line.only.length > 0
+          ? [
+              el('p', {
+                class: 'lpl-tram-note',
+                text: bound(fill(T.only, { arrets: line.only.join(' », « ') })),
+              }),
+            ]
+          : []),
         el('p', { class: 'lpl-tram-next' }, [
           `${T.next}: `,
           el('b', { text: line.next.length === 0 ? T.none : line.next.map(clock).join(', ') }),

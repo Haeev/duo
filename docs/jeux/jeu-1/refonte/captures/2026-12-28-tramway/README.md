@@ -29,6 +29,10 @@ Coordonnées d'avant le décalage de la Gare: ajouter 280 à chaque y.
 
 Fait dans le plan depuis: bord du quai à x 207,4; passage piéton au sud du quai (y 375,5); portail à deux vantaux ouverts; caisse du boulevard et lanterne du dépôt hors de la voie. La foule reprend ce passage pour les correspondances et laisse passer la rame qui roule ou ferme ses portes.
 
+## Limite connue
+
+Quand l'heure se met à filer (8 fois l'allure), l'heure affichée met un instant à prendre l'allure: le voyageur vu du quai est posé à l'heure exacte et devance sa rame. Écart le plus grand, calculé: 0,16 minute de jeu, soit 2,4 m à 7 m/s à 60 images par seconde (1,7 m à 30); revenu sous 0,05 minute en une demi-seconde. Ensuite, et à l'allure ordinaire, rien ne se voit.
+
 ## Écarts au dossier
 
 - Le rendez-vous d'Isma demande les Quais: remplacé par « Neuf secondes », qui tient dans le quartier de la Gare.

@@ -67,7 +67,7 @@ export function createTramScreen(options: TramScreenOptions): TramScreen {
     layer.replaceChildren(
       el('article', { class: 'lpl-tram-card', role: 'dialog', 'aria-label': title }, [
         el('header', {}, [el('h2', { text: title }), el('time', { text: clock(world.minutes) })]),
-        timetable(boardOf({ content, world }, stop)),
+        timetable(boardOf({ content, world }, stop), true),
         el('p', { class: 'lpl-tram-keys' }, [chip('back'), T.board.close]),
       ]),
     );

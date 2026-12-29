@@ -207,6 +207,9 @@ test('le panneau de l’arrêt et l’Indicateur: chacun sa moitié de billet', 
     await pressUntil(host, 'Space', async () =>
       (await uiText(host, '.lpl-tram-card')).includes('Prochains départs'),
     );
+    expect((await uiText(host, '.lpl-tram-card')).replace(/\s+/g, ' ')).toContain(
+      'on ne descend encore qu’à l’arrêt « Gare »',
+    );
     await shot(host, 'tram-panneau');
     await pressUntil(host, 'Backspace', async () => (await uiText(host, '.lpl-tram-card')) === '');
     const halves: string[] = [];

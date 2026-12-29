@@ -181,6 +181,18 @@ export interface BoardLine {
   /** Lignes imprimées au bas (rames supprimées). */
   readonly notes: readonly string[];
   readonly open: boolean;
+  /** Les arrêts qui suivent où l'on descend, quand ce n'est pas tous; `null`: partout. */
+  readonly only: readonly string[] | null;
+}
+
+function landingsOnly(
+  network: TramNetwork,
+  service: TramServiceDef,
+  rank: number,
+): readonly string[] | null {
+  const ahead = service.calls.slice(rank + 1).map((call) => network.stops[call.stop]);
+  const open = ahead.filter((stop) => stopOpen(stop));
+  return open.length === ahead.length ? null : open.flatMap((stop) => stop?.name ?? []);
 }
 
 /** L'horaire affiché à un arrêt: chaque service qui y passe. */
@@ -209,6 +221,7 @@ export function boardOf(look: Look, stopId: string, count = 3): BoardLine[] {
         bands: hourBands(times.map((p) => p.at)),
         notes: service.cancelled.map((c) => c.note),
         open: lineOpen(look, line),
+        only: landingsOnly(network, service, rank),
       });
     }
   return out;

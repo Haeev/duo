@@ -912,6 +912,7 @@ describe('ce qui se lit', () => {
     const panel = boardOf(sim, 'gare').find((b) => b.line === 'ceinture');
     expect(panel?.next).toEqual([h(10, 24), h(10, 36), h(10, 48)]);
     expect(panel?.towards).toEqual(['Port', 'Arcades', 'Hauteurs', 'Gare']);
+    expect(panel?.only).toEqual(['Gare']);
     expect(nextTram(sim, 0)?.lines).toEqual([{ name: 'la Ceinture', at: h(10, 24) }]);
     // Sous l'abri, on attend la rame qui se présente: elle repart à l'heure dite.
     expect(shelterPassage(sim, 'ville-abri-arret')).toBe(h(10, 16));
