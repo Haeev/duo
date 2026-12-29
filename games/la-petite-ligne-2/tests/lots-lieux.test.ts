@@ -18,7 +18,7 @@ import { build } from 'vite';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import manifest from '../duo-game.json';
 import { dossierGabarit, PAQUET } from '../outils/lieu/source';
-import { missingSheets, placeLots, readLots } from '../outils/lots-lieux';
+import { missingSheets, placeLots, readLots, staleSheets } from '../outils/lots-lieux';
 import { plan } from '../outils/nouveau';
 import type { GameAction } from '../src/actions';
 import { ContentError, loadContent, type Content } from '../src/donnees/charger';
@@ -419,6 +419,30 @@ describe('gabarit: un lieu de plus', () => {
       for (const file of ['lieu.json', 'dialogues/bonjour.json'])
         put(`donnees/lieux/essai/${file}`);
       expect(missingSheets(root, 'essai'), 'entier').toEqual([]);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it('une pièce fabriquée absente et une fiche périmée se voient aussi', () => {
+    const root = mkdtempSync(path.join(tmpdir(), 'duo-montage-'));
+    const put = (file: string, text = '{}'): void => {
+      mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+      writeFileSync(path.join(root, file), text);
+    };
+    try {
+      for (const file of ['lieu-du-jeu.json', 'dialogues/bonjour.json', 'foule.json']) {
+        put(`donnees-src/lieux/essai/${file}`, '{"texte":"bonjour"}');
+        put(`donnees/lieux/essai/${file.replace('-du-jeu', '')}`, '{ "texte": "bonjour" }\n');
+      }
+      put('donnees-src/lieux/essai/plan/interieurs/salle.json');
+      for (const file of ['carte.json', 'plan.json']) put(`donnees/lieux/essai/${file}`);
+      expect(missingSheets(root, 'essai')).toEqual(['interieurs/salle.json']);
+      put('donnees/lieux/essai/interieurs/salle.json');
+      expect(missingSheets(root, 'essai')).toEqual([]);
+      expect(staleSheets(root, 'essai'), 'même contenu, autre mise en forme').toEqual([]);
+      put('donnees-src/lieux/essai/dialogues/bonjour.json', '{"texte":"bonjour, toi"}');
+      expect(staleSheets(root, 'essai')).toEqual(['dialogues/bonjour.json']);
     } finally {
       rmSync(root, { recursive: true, force: true });
     }

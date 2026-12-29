@@ -33,8 +33,8 @@ import type {
   StateReport,
   WitnessOptions,
 } from '../../src/atelier/types';
+import { STUDIO_MODULE } from '../lots-lieux.ts';
 import { chargerControle, type ControleCoherence } from './controle.ts';
-import { dossierEntier } from '../lieu/source.ts';
 import { enregistrerOperations, type ResultatEnregistrement } from './enregistrement.ts';
 
 const PACKAGE = path.resolve(import.meta.dirname, '..', '..');
@@ -48,7 +48,15 @@ const SERVER = {
   pageTimeoutMs: 120_000,
   callTimeoutMs: 180_000,
   /** Dossiers du paquet dont un changement périme la page. */
-  watched: ['src', 'donnees', 'assets', 'atelier.html', path.join('.atelier', 'lieux')],
+  watched: [
+    'src',
+    'donnees',
+    'assets',
+    'atelier.html',
+    path.join('.atelier', 'lieux'),
+    // Un plan retouché périme la copie entière d'un lieu à lots: la page doit le dire.
+    path.join('donnees-src', 'lieux'),
+  ],
   preinstalled: '/opt/pw-browsers/chromium',
   /** Un changement sur le disque moins de (ms) après une écriture de la session est le sien. */
   ownWriteMs: 5000,
@@ -201,7 +209,7 @@ class Session {
         host: '127.0.0.1',
         port: 0,
         hmr: false,
-        // De `.atelier/`, seuls comptent les plans et les cartes entiers (`dossierEntier`).
+        // De `.atelier/`, seuls comptent les plans et les cartes entiers (`outils/lieu/entiers.ts`).
         watch: { ignored: [/[\\/]\.atelier[\\/](?!lieux([\\/]|$))/, '**/dist/**', '**/docs/**'] },
       },
       plugins: [
@@ -252,6 +260,10 @@ class Session {
   private async load(): Promise<void> {
     if (this.browser === null) throw new Error('navigateur fermé');
     await this.page?.close();
+    // Module fabriqué à la lecture (`outils/lots-lieux.ts`): Vite ne sait pas qu'il a vieilli.
+    const graph = this.vite?.environments.client.moduleGraph;
+    const whole = graph?.getModuleById(STUDIO_MODULE);
+    if (whole !== undefined) graph?.invalidateModule(whole);
     const page = await this.browser.newPage({
       viewport: SERVER.viewport,
       deviceScaleFactor: 1,
@@ -329,10 +341,7 @@ class Session {
       ...(malgre === undefined ? {} : { malgre }),
     });
     if (result.enregistre) {
-      const whole = ['plan.json', 'carte.json'].map((name) =>
-        path.join(dossierEntier(result.lieu), name),
-      );
-      this.forget([...result.source, ...result.fabriques, ...result.logements, ...whole]);
+      this.forget([...result.source, ...result.fabriques, ...result.logements]);
       if (list === undefined) this.operations = [];
       await this.load();
       this.reloads += 1;

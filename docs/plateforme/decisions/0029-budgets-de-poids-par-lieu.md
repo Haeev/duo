@@ -93,7 +93,7 @@ Démarrage après le changement, lieu fermé: `fichiers` 1 760 181 octets (79 81
 5. Monter le lieu dans `donnees/lieux/<lieu>/`, puis `pnpm build`: les lots `fiches-<lieu>` et `portraits-<lieu>` apparaissent.
 6. Au-delà de 256 Ko, la fabrication refuse un lot sans budget: ajouter sa ligne à `CODE_BUDGET` (`vite.config.ts`), relevé plus 15 %, en le disant.
 7. Ajouter l'entrée du lieu dans `PLACES` (`tests/poids-paquet.test.ts`): `fiches`, et ce qu'il a de `sons`, `décors` et `portraits`. Un lieu à lots sans entrée fait échouer le test.
-8. `pnpm vitest run tests/lots-lieux.test.ts tests/poids-paquet.test.ts`.
+8. Ajouter à `.prettierignore` son `plan.json`, sa `carte.json` et ses `interieurs/`: `pnpm lieu` les écrit sur une ligne. Puis `pnpm vitest run tests/lots-lieux.test.ts tests/lieu-allege.test.ts tests/poids-paquet.test.ts`.
 9. Aucun fichier de `src/` à toucher: s'il en faut un, c'est le moteur qui est à corriger.
 
 ## Amendement du 2026-12-28 (soir): budget du démarrage
@@ -129,6 +129,6 @@ Le son de la musique jouée reste au démarrage: le sortir ne gagnerait que 7 47
 
 ## Amendement du 2026-12-29: un lieu à lots ne reçoit que ce que le jeu lit
 
-`pnpm lieu <lieu>` retire du plan et de la carte livrés d'un lieu à lots ce que le jeu ne lit pas, avec la règle qui servait déjà à la fabrication (`outils/notes-de-production.ts`): du plan reste la carte du carnet, de la carte tout sauf les « pourquoi ». Les deux textes entiers vont dans `.atelier/lieux/<lieu>/`, hors du jeu et de git; l'Atelier et `pnpm pourquoi` les lisent là.
+`pnpm lieu <lieu>` retire du plan et de la carte livrés d'un lieu à lots ce que le jeu ne lit pas, avec la règle qui servait déjà à la fabrication (`outils/notes-de-production.ts`): du plan reste la carte du carnet, de la carte et des pièces tout sauf les « pourquoi ». Les textes entiers vont dans `.atelier/lieux/<lieu>/`, hors du jeu et de git; l'Atelier et `pnpm pourquoi` les lisent là, et refusent une copie dont l'empreinte ne va pas avec le plan. `pnpm lieu <lieu> --verifier` compare les deux dossiers.
 
 Relevé, Hautefonte montée en entier: fiches 1 037 472 octets avant, 470 993 après, 204 fichiers dans les deux cas. Le lot fabriqué `fiches-hautefonte` est identique à l'octet près (335 365): le joueur ne reçoit rien de moins. Aucun budget ne change; le nombre de fichiers dépasse toujours les 160 prévus.
