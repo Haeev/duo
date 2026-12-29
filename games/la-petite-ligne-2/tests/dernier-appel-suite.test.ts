@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { PlayerIndex } from '../src/donnees/schemas/communs';
 import type { WorldState } from '../src/etat/monde';
 import * as screens from '../src/interface/histoire/ecrans';
+import { missedText } from '../src/interface/histoire/manquee';
 import { sceneCardModel } from '../src/interface/histoire/modele';
 import { HISTOIRE_SETTINGS } from '../src/interface/histoire/reglages';
 import { createSceneOverlay } from '../src/interface/histoire/scene';
@@ -32,6 +33,7 @@ import {
   quietAubrune,
   sceneNow,
   speakersOf,
+  stepHeld,
 } from './aides-scenes';
 
 const content = aubruneContent();
@@ -205,7 +207,9 @@ describe('chacun lit ce qu’il peut faire (AM03, AN01, AN02, AN05, AN06)', () =
       1320 + SCENE_WAITING.onStageMinutes - SCENE_WAITING.warningMinutes - 1440 + 15;
     sim.world.minutes = (sim.world.minutes + 1440) % 1440;
     for (const me of PLAYERS)
-      expect(note(sim, me)).toMatch(/finissez maintenant.*recommencer à la prochaine fête/);
+      expect(note(sim, me)).toMatch(
+        /finissez maintenant.*recommencer l’an prochain \(Veillée du premier train\)/,
+      );
   });
 });
 
@@ -218,7 +222,9 @@ describe('l’avis d’une scène rangée (AM02, AN03, AN04, BF04)', () => {
     for (const me of PLAYERS) {
       const text = cardsFor(() => sim.world, me).read(0) ?? '';
       page.body.replaceChildren();
-      expect(text).toMatch(/La lanterne et la cloche.*heure est passée.*s’arrête.*prochaine fête/);
+      expect(text).toMatch(
+        /La lanterne et la cloche.*heure est passée.*s’arrête.*l’an prochain \(Veillée du premier train\)/,
+      );
       expect(text).not.toMatch(/[Rr]ev(iens|enez)|encore un peu/);
     }
   });
@@ -237,23 +243,117 @@ describe('l’avis d’une scène rangée (AM02, AN03, AN04, BF04)', () => {
   });
 });
 
-describe('la ponctuation des consignes, écrites collées dans les fiches', () => {
-  it('à l’écran, une espace insécable devant « : ; ! ? », sur la carte comme dans l’avis', () => {
-    const sim = vigil();
-    for (const me of PLAYERS) {
-      const hints = sceneCardModel(sim.world, content, me)?.rows.map((row) => row.text) ?? [];
-      expect(hints).toHaveLength(2);
-      for (const text of hints) expect(text).toMatch(/\u00a0: appuie et tiens\.$/);
-    }
+describe('le même avis sur les deux machines, et une promesse tenue (AO01, AO02, AO04)', () => {
+  /** L'avis de ce joueur, lu sur l'hôte et chez l'invité. */
+  function readBoth(sim: Sim, me: PlayerIndex): readonly (string | null)[] {
+    return [(): WorldState => sim.world, (): WorldState => guestWorld(sim)].map((world) => {
+      const text = cardsFor(world, me).read(0);
+      page.body.replaceChildren();
+      return text;
+    });
+  }
+
+  it('sa part est faite: tout dépend de l’autre, et on le nomme', () => {
+    const sim = quietAubrune(content, 1400, 3);
+    open(sim, 'aubrune.fantome.second-guet');
+    both(sim, 'guet-moulin');
+    wait(sim, 0.5);
+    playThrough(sim, 'la-main-dans-la-pate', { until: 2 });
+    const run = sceneNow(sim);
+    if (run === null) throw new Error('pas de scène');
+    // Le guet: `a` contre le mur du moulin, `b` à la cachette de Léon. `a` y est déjà passé.
+    Object.assign(run, { beat: 2, parts: [true, false], roleA: 0 });
     both(sim, 'portail');
     shelve(sim, 'les-leviers');
-    sim.world.minutes = 356;
-    const text = cardsFor(() => sim.world, 0).read(0) ?? '';
-    expect(text).toMatch(/manivelle\u00a0: appuie/);
-    expect(text, 'aucun signe double collé, ni après une espace simple').not.toMatch(
-      /[^\u00a0][:;!?](\s|$)/,
-    );
+    sim.world.minutes = 125;
+    wait(sim, 0.5);
+    const [a, b] = [readBoth(sim, 0), readBoth(sim, 1)];
+    const other = sim.world.players[1].name;
+    expect(a[0]).toContain(`Appelle ${other}, la scène l’attend`);
+    expect(a[1]).toBe(a[0]);
+    expect(b[0]).toMatch(/cachette de Léon/);
+    expect(b[1]).toBe(b[0]);
   });
+
+  it('la scène en cours ne peut pas céder: l’avis ne promet rien', () => {
+    const sim = vigil();
+    both(sim, 'portail');
+    shelve(sim, 'la-repetition-de-la-fanfare');
+    playThrough(sim, 'la-repetition-de-la-fanfare', { until: 6 });
+    both(sim, 'portail');
+    sim.world.minutes = 356;
+    wait(sim, 0.5);
+    for (const me of PLAYERS)
+      for (const text of readBoth(sim, me)) {
+        expect(text).toMatch(/L'autorail crème.*s’arrête bientôt/);
+        expect(text).not.toMatch(/manivelle|lanterne|Appelle/);
+      }
+  });
+
+  it('plus rien à faire et parti: il appelle l’autre, il ne revient pas pour rien', () => {
+    const sim = quietAubrune(content, 1350, 3);
+    open(sim, 'aubrune.soupe.guet');
+    both(sim, 'gr3');
+    wait(sim, 0.5);
+    playThrough(sim, 'la-main-dans-le-sel', { until: 11 });
+    both(sim, 'portail');
+    sim.world.minutes = 100;
+    expect(note(sim, 0)).toMatch(/appelle .*attend/);
+    expect(note(sim, 0)).not.toMatch(/consigne/);
+    expect(note(sim, 1)).toMatch(/revenez/);
+  });
+
+  it('deux scènes rangées en retard: l’invité lit la première, puis les deux annonces d’arrêt', () => {
+    const sim = lantern();
+    const story = sim.world.common.story;
+    if (story === undefined || story.scene === null) throw new Error('pas de scène');
+    Object.assign(story, { paused: [{ ...story.scene, id: 'la-veillee-du-quai', beat: 5 }] });
+    both(sim, 'portail');
+    shelve(sim, 'les-leviers');
+    const guest = cardsFor(() => guestWorld(sim), 1);
+    sim.world.minutes = 1321;
+    const seen: string[] = [];
+    let now = 0;
+    for (let i = 0; i < 100 * 30; i++) {
+      stepHeld(sim, []);
+      now += 1000 / 30;
+      for (const e of sim.events) if (e.type === 'scene_ended') guest.tell(e, now);
+      const text = guest.read(now);
+      if (text !== null && seen.at(-1) !== text) seen.push(text);
+    }
+    expect(seen).toHaveLength(3);
+    expect(seen[0]).toMatch(/La veillée du quai.*s’arrête bientôt/);
+    const ended = seen.slice(1).join(' ');
+    expect(ended).toMatch(/La veillée du quai/);
+    expect(ended).toMatch(/La lanterne et la cloche/);
+    expect(ended).not.toMatch(/bientôt/);
+  }, 60_000);
+});
+
+describe('l’annonce d’abandon dit vrai sans geste (AO06)', () => {
+  it.each(['la-main-dans-le-sel', 'l-autorail-creme'])('%s: « avant la fin »', (id) => {
+    const text = missedText(content, AUBRUNE, id, 'late');
+    expect(text).toMatch(/l’heure est passée avant la fin/);
+    expect(text).not.toMatch(/geste/);
+  });
+});
+
+describe('une scène du soir rangée garde ses habitants pendant son appel (AO05)', () => {
+  it('la lanterne rangée à 22 h: Firmin et Honorine sont encore au quai', () => {
+    const sim = lantern();
+    for (const p of PLAYERS)
+      Object.assign(sim.world.players[p].body, { x: pointOf(sim, 'quai').x - 20 + p, y: 102 });
+    shelve(sim, 'les-leviers');
+    sim.world.minutes = 1319;
+    wait(sim, 60);
+    expect(sim.world.minutes).toBeGreaterThan(1340);
+    expect(sim.world.common.story?.paused?.[0]?.id).toBe('la-lanterne-et-la-cloche');
+    for (const id of ['firmin', 'honorine']) {
+      const body = sim.world.places[AUBRUNE]?.villagers[id]?.body ?? { x: 0, y: 0 };
+      const at = pointOf(sim, 'quai');
+      expect(Math.hypot(body.x - at.x, body.y - at.y), id).toBeLessThan(12);
+    }
+  }, 60_000);
 });
 
 describe('une file: rien ne s’efface sans avoir été lisible (AM05, AM06, AN08)', () => {

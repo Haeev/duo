@@ -14,7 +14,6 @@ import { gestureSpot, lastCall, type LastCall } from '../../simulation/scenes/at
 import { sceneView } from '../../simulation/scenes/lecture';
 import { moodOfEmote, type PortraitMood } from '../portrait';
 import { fill } from '../textes';
-import { spaced } from '../typographie';
 import { againText } from './retour';
 import { HISTOIRE_TEXTS } from './textes';
 
@@ -198,7 +197,7 @@ function rowsFor(
       who,
       player,
       name,
-      text: spaced(hint.text),
+      text: hint.text,
       done: hint.done,
       state: hint.done ? 'done' : active ? 'active' : 'idle',
       gesture,

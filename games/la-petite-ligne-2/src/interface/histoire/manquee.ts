@@ -9,7 +9,6 @@ import { evaluateAll } from '../../simulation/regles/conditions';
 import { lastCallRuns, wayBack } from '../../simulation/scenes/attente';
 import { agreeFor } from '../../simulation/dialogues/accords';
 import { fill } from '../textes';
-import { spaced } from '../typographie';
 import { againText, returnOf } from './retour';
 import { HISTOIRE_TEXTS } from './textes';
 
@@ -88,11 +87,11 @@ export function pausedText(
   const def = content.places[place]?.scenes[scene];
   if (run === undefined || def === undefined || !lastCallRuns({ world, content }, def, run))
     return null;
-  const way = wayBack(def, run, me);
-  const texts = HISTOIRE_TEXTS.scene.pausedCall;
-  return fill(way === null ? texts.over : texts.way, {
+  const way = wayBack({ world, content }, def, run, me);
+  return fill(HISTOIRE_TEXTS.scene.pausedCall[way.kind], {
     titre: def.title,
-    consigne: way === null ? '' : spaced(agreeFor(world, me, way.hint)),
+    consigne: way.kind === 'mine' ? agreeFor(world, me, way.hint) : '',
+    nom: world.players[me === 0 ? 1 : 0].name,
     suite: againText(content, place, scene),
   });
 }
