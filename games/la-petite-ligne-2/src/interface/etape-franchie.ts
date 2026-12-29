@@ -237,7 +237,7 @@ export function stepsLine(lines: readonly StepLine[], notebookKey: string): Step
       last.fact ?? '',
       titlesOf(lines).length > 1 ? suites : null,
       { by: T.oneBy, together: T.oneTogether, count: T.one },
-      [T.oneShort, T.oneDone],
+      [T.oneShort, T.oneColon],
     );
     if (text !== undefined) return done(text, [last], last);
   }

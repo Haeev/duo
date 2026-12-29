@@ -332,7 +332,7 @@ export const TEXTS = {
       oneBy: '{n} étapes franchies par {nom}, dont celle-ci.',
       oneTogether: '{n} étapes franchies à deux, dont celle-ci.',
       oneShort: '{n} étapes, dont celle-ci.',
-      oneDone: '{n} étapes faites.',
+      oneColon: '{n} étapes, dont\u00a0:',
       several: '{n} étapes franchies dans {suites}.',
       /** Jamais « relire »: ce joueur n'a pas entendu la conversation. */
       toRead: 'À\u00a0lire\u00a0au\u00a0carnet\u00a0({touche}).',

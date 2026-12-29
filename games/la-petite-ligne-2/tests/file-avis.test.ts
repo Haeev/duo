@@ -868,7 +868,7 @@ describe('file des avis', () => {
           if (/^\d+ étapes(, dont)?\u00a0:/.test(text))
             for (const c of cited) expect(c.fact, text).not.toContain(':');
           // Un seul fait pour plusieurs étapes: la ligne dit que c'est l'une d'elles (CZ03).
-          if (cited.length === 1) expect(text).toMatch(/^\d+ étapes(.*, dont celle-ci| faites)\. /);
+          if (cited.length === 1) expect(text).toMatch(/^\d+ étapes.*, dont( celle-ci\.|\u00a0:) /);
         }
       }
     // Au milieu de neuf autres: le fait se lit encore, même le plus long.
@@ -1045,7 +1045,7 @@ describe('file des avis', () => {
       ['Un fait un peu long, disons.', '2 étapes franchies par Alix, dont celle-ci.'],
       ['Un fait de quarante signes, ou à peu près.', '2 étapes franchies, dont celle-ci.'],
       ['Un fait de cinquante signes, ni plus ni moins, là.', '2 étapes, dont celle-ci.'],
-      [long, '2 étapes faites.'],
+      [long, '2 étapes, dont :'],
       // Un deux-points par phrase: celui du fait suffit.
       ['Un fait de cinquante signes : ni plus ni moins, là.', '2 étapes, dont celle-ci.'],
     ];

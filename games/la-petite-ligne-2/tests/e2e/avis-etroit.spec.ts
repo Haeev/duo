@@ -166,6 +166,22 @@ test('l’avis tient en trois lignes, et rien ne se croise en haut de l’écran
   // Ce que voit un lecteur d'écran (CZ08): la zone d'annonce est dans l'arbre avant l'avis, vide.
   expect(await spoken(guest)).toEqual(['']);
   await readToEnd(host);
+  // Dit, l'avis est figé dans la même image: une machine lente ne le voit pas s'effacer. La page se
+  // croit en arrière-plan, et l'avis attend (CM06).
+  await guest.game().evaluate(
+    () =>
+      new Promise<void>((done) => {
+        const look = (): void => {
+          if ((document.querySelector('.lpl-ui > .avis-dit')?.textContent ?? '') === '') {
+            requestAnimationFrame(look);
+            return;
+          }
+          document.hasFocus = () => false;
+          done();
+        };
+        look();
+      }),
+  );
   const notice = guest.game().locator('.lpl-ui .notice');
   await expect(notice).toContainText('Firmin veut faire revenir le train.', { timeout: 30_000 });
   // L'avis paru, la même zone porte son texte, et lui seul le porte: il ne se dit pas deux fois.
@@ -174,10 +190,6 @@ test('l’avis tient en trois lignes, et rien ne se croise en haut de l’écran
     .toEqual([
       'Étape franchie par Alix. Firmin veut faire revenir le train. À lire au carnet (C).',
     ]);
-  // Dite en arrière-plan le temps des mesures: l'avis attend (CM06).
-  await guest.game().evaluate(() => {
-    document.hasFocus = () => false;
-  });
   // Les trois besoins à zéro, médaillons grossis, l'endurance, l'annonce d'une fête: tout ce qui vit en haut.
   const gi = await guest.local();
   for (const need of ['hunger', 'sleep', 'hygiene'] as const) await duo.setNeed(gi, need, 0);
