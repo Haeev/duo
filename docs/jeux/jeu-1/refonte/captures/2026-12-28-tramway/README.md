@@ -18,20 +18,22 @@ Vrai rendu du jeu. 01 à 03: Atelier (`pnpm atelier voir hautefonte`). 04 à 10:
 - 27 à 30 (tranche 3): les quatre tronçons de la Ceinture, avant (en haut) et après (en bas), aux mêmes instants (55 %, 70 % et 94 % du trajet). Chaque décor remplit l'écran; l'arrivée montre le quartier de l'arrêt (canal, arcades, jardins, tour) et son nom; l'abri est passé au nord et ne cache plus les joueurs; fiacres et charrettes sur la chaussée et la seconde voie; couloirs des passants libres.
 - 31 à 33: la rame visée, de jour, de nuit et de dessus. Un seul contour, au bas des deux caisses. Quand elle cache un joueur, elle s'efface en une seule couche transparente et garde ses vitres, allumées la nuit. Atelier, visée imposée le temps de la capture.
 - 34: les Arcades la nuit, plaque éclairée. 35: la rame d'en face sur le viaduc, et les aiguilleurs aux boules dessous.
-- 36 à 39 (tranches 4 et 5): les quatre tronçons de la Ceinture à leur vraie durée (14,58 s, et 20,83 s vers la Gare), tranche 4 en haut, tranche 5 en bas, aux mêmes instants: 55 %, 70 % et à l'arrêt. Page d'essai, `?joue=0&troncon=ceinture:port` (la durée, les décors et les deux arrêts sont lus dans les fiches).
-  - 36: le pont tournant suit le plan: la pile et le pivot contre la rive d'où l'on vient, la cabine du pontier à terre, un portique à deux jambes, une volée de 22 m et sa pile de repos. À l'arrêt, la tour domine des maisons de deux niveaux; son pied est derrière les arbres du square.
-  - 37: la bicyclette est posée sur le trottoir, aux Arcades seulement; d'autres voyageurs à chaque arrêt.
-  - 38: des Hauteurs, la ville en contrebas, quatre rangs de toits et de fenêtres; un peintre et son chevalet.
-  - 39: le bout du hall accolé à l'ouest de la tour, la borne de fonte verte, les chevaux redessinés.
-- 40: les arrêts Port, Gare et Hauteurs à 21 h 30: les deux cadrans, les baies du hall et les fenêtres de la ville basse allumés.
-- La tour se voit du Port, du viaduc et du pont de fer, pas du pont tournant: l'avenue qui y mène n'entre dans l'image qu'aux abords du quai (`distantTowerSpan`).
+- 36 à 39 (tranches 5 et 6): les quatre tronçons de la Ceinture à leur vraie durée (14,58 s, et 20,83 s vers la Gare), tranche 5 en haut, tranche 6 en bas, aux mêmes instants: 55 %, 70 % et à l'arrêt. Page d'essai, `?joue=0&troncon=ceinture:port` (la durée, les décors et les deux arrêts sont lus dans les fiches).
+  - 36: l'autre rive a 4 à 6 niveaux et ne s'abaisse qu'autour de la tour. Au sud du pont tournant, la cale du pontier: c'est là qu'il entretient sa barque de service, d'où les cordages, la charrette et les barils; deux pêcheurs au bord.
+  - 37: la bicyclette est contre une borne; un fond propre à cet arrêt.
+  - 38: des Hauteurs, la ville en contrebas; une promeneuse et son chien.
+  - 39: à l'est de la tour, la place est fermée par des immeubles à l'échelle de ceux qui la traversent, leurs boutiques et des tilleuls: la ville miniature du fond ne se voit plus derrière des gens. Des voyageurs dans la rame croisée.
+- 40: Port, Gare et Hauteurs à 21 h 30, fenêtres de l'horizon allumées; en bas, la rive du pont tournant à 46 % du trajet et l'arrivée à la Gare à 86 %.
+- 41: la tour de l'Horloge entre dans le cadre vers le Port, à 76, 80, 84, 88 et 93 % du trajet et à l'arrêt: elle glisse depuis le bord droit avec son avenue, entière dès 80 %, et finit aux deux tiers de l'image.
+- La tour de loin se voit du Port et du quai qui le suit. Vers la Gare on ne la montre pas: elle passerait derrière la rame avant de revenir devant (`distantTowerFrom`).
+- Le fond a une période de 96 m et chaque arrêt y a sa place (`mid.at`, `far.at`): quatre arrêts, quatre fonds.
 - 14: le carrefour de la rue du Terminus (21 h 29): candélabres sur leurs terre-pleins, rien sur la voie.
 
 Fin de course au sud: la Ceinture roule 120 m après l'arrêt; sa queue est alors à 31 m de la palissade, pour 26,4 m de vue au plus large (`tests/tramway.test.ts`).
 
 Mesures: rame de 2,44 m de large hors tout (le rendu et les essais de collision comptent la même; pour bloquer un joueur, le jeu prend 2,94 m, comme pour tout train) et 3,05 m de haut, deux caisses; 2 800 triangles par rame. À l'écran de l'arrêt, trois rames, le fil et les portails ajoutent 11 000 à 12 600 triangles (sur 92 000) et 35 à 40 appels de dessin (sur 59), ombres comprises. Relevé du 2026-12-29, rames dans la mesure, tous les points du graphe à 7 h 30 et 18 h 17, vue de 28 m: au pire 113 404 triangles (ouest du quai 9), 81 347 triangles et 108 appels à l'arrêt, pour un plafond de 136 000 (`tests/rendu/tramway-rames.test.ts` garde les points de l'arrêt).
 
-Voyage, vrais modèles, voile de la rame compris: 28 appels de dessin au pire pour un plafond de 29 (`tests/rendu/tramway-ville.test.ts`). Avant la tranche 5, la mesure ne portait que sur la rame provisoire; avec les vrais modèles, la rame et la rame croisée en ajoutaient une dizaine. Les pièces fixes d'une caisse sont maintenant soudées.
+Voyage, vrais modèles, voile de la rame compris: 27 appels de dessin au pire pour un plafond de 29, 58 635 triangles pour 60 000 (`tests/rendu/tramway-ville.test.ts`). Avant la tranche 5, la mesure ne portait que sur la rame provisoire; avec les vrais modèles, la rame et la rame croisée en ajoutaient une dizaine. Les pièces fixes d'une caisse sont maintenant soudées.
 
 ## Annonces liées à un décor (tranche 4)
 

@@ -296,19 +296,19 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `dalle-des-lacombe` | Dalle des Lacombe | exterieur | 1,97 x 2,55 x 0,76 | 2 x 3 | - | 1 | 0 |
 | `enseigne-de-consigne` | Enseigne de la consigne | exterieur | 1,9 x 0,25 x 2,26 | 2 x 1 | - | 0 | 0 |
 | `epouvantail` | Épouvantail | exterieur | 0,99 x 0,42 x 1,7 | 1 x 1 | - | 2 | 0 |
-| `essieu-perdu` | Essieu de wagon | exterieur | 1,6 x 0,82 x 0,8 | 2 x 1 | read | 2 | 0 |
+| `essieu-perdu` | Essieu de wagon | exterieur | 1,66 x 0,8 x 1,01 | 2 x 1 | read | 2 | 0 |
 | `etabli-de-depot` | Établi du dépôt | exterieur | 1,84 x 0,83 x 1,13 | 2 x 1 | - | 0 | 0 |
 | `etal-de-marche` | Étal de marché | exterieur | 2,92 x 1,8 x 2,42 | 3 x 2 | - | 0 | 0 |
 | `fiacre` | Fiacre | exterieur | 1,64 x 4,82 x 2,18 | 2 x 6 | read | 0 | 0 |
 | `fiacre-au-loin` | Fiacre au loin | exterieur | 1,64 x 4,82 x 2,18 | 2 x 6 | - | 0 | 0 |
 | `fontaine-de-ville` | Fontaine | exterieur | 1,66 x 1,66 x 2,68 | 2 x 2 | relieve | 0 | 0 |
 | `fontaine-des-arcades` | Fontaine des Arcades | exterieur | 5,34 x 5,34 x 2,94 | 6 x 6 | - | 0 | 0 |
-| `guerite-du-cantonnier` | Guérite du cantonnier | exterieur | 2,95 x 1,94 x 2,57 | 3 x 2 | read | 1 | 0 |
+| `guerite-du-cantonnier` | Guérite du cantonnier | exterieur | 2,95 x 1,95 x 2,57 | 3 x 2 | read | 1 | 0 |
 | `heurtoir` | Heurtoir | exterieur | 1,96 x 0,92 x 0,94 | 2 x 1 | - | 1 | 0 |
 | `lanterne-de-quai` | Lanterne de quai | exterieur | 0,53 x 0,96 x 3 | 1 x 1 | - | 3 | 0 |
 | `levier-d-aiguille` | Levier d'aiguille | exterieur | 0,96 x 0,44 x 0,68 | 1 x 1 | - | 2 | 0 |
 | `lisse-de-passage-a-niveau` | Lisse de passage à niveau | exterieur | 4,4 x 0,46 x 1,68 | 5 x 1 | barrier | 2 | 0 |
-| `lorry-au-ballast` | Lorry et ballast | exterieur | 2,99 x 1,87 x 0,66 | 3 x 2 | read | 1 | 0 |
+| `lorry-au-ballast` | Lorry et ballast | exterieur | 2,99 x 1,86 x 0,66 | 3 x 2 | read | 1 | 0 |
 | `muret` | Muret de pierre | exterieur | 1 x 0,46 x 1 | 1 x 1 | - | 8 | 0 |
 | `muret-d-angle` | Muret de pierre, angle | exterieur | 0,73 x 0,73 x 1 | 1 x 1 | - | 4 | 0 |
 | `muret-de-3-m` | Muret de pierre, 3 m | exterieur | 3 x 0,46 x 1 | 3 x 1 | - | 10 | 0 |
@@ -363,8 +363,8 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `tonneau-en-perce` | Tonneau en perce | fete | 0,69 x 0,79 x 1,11 | 1 x 1 | - | 2 | 0 |
 | `bois-echoue` | Bois échoué | nature | 0,93 x 0,89 x 0,16 | 1 x 1 | - | 2 | 0 |
 | `bouleau` | Bouleau | nature | 2,6 x 2,31 x 5,98 | 1 x 1 | harvest | 1 | 0 |
-| `branches` | Branches mortes | nature | 0,89 x 0,95 x 0,26 | 1 x 1 | harvest | 2 | 0 |
-| `buisson` | Buisson | nature | 1,16 x 1,12 x 0,78 | 1 x 1 | - | 26 | 0 |
+| `branches` | Branches mortes | nature | 0,89 x 0,95 x 0,26 | 1 x 1 | harvest | 3 | 0 |
+| `buisson` | Buisson | nature | 1,16 x 1,12 x 0,78 | 1 x 1 | - | 24 | 0 |
 | `caillou` | Caillou | nature | 0,61 x 0,46 x 0,19 | 1 x 1 | harvest | 10 | 0 |
 | `caniveau` | Caniveau | nature | 0,72 x 0,78 x 0,21 | 1 x 1 | harvest | 0 | 0 |
 | `chene` | Chêne | nature | 4,54 x 4,75 x 4,6 | 1 x 1 | harvest | 11 | 0 |
@@ -378,7 +378,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `gros-chene` | Gros chêne | nature | 6,29 x 6,59 x 5,81 | 2 x 2 | harvest | 2 | 0 |
 | `gros-rocher` | Gros rocher | nature | 1,42 x 1,42 x 0,96 | 2 x 2 | - | 2 | 0 |
 | `gros-rocher-moussu` | Gros rocher moussu | nature | 1,45 x 1,43 x 0,86 | 2 x 2 | - | 4 | 0 |
-| `herbes-hautes` | Herbes hautes | nature | 0,73 x 0,7 x 0,37 | 1 x 1 | - | 50 | 0 |
+| `herbes-hautes` | Herbes hautes | nature | 0,73 x 0,7 x 0,37 | 1 x 1 | - | 48 | 0 |
 | `laisse-de-crue` | Laisse de crue | nature | 0,91 x 0,81 x 0,26 | 1 x 1 | harvest | 3 | 0 |
 | `limnees-de-l-etang` | Escargots d'eau vides | nature | 0,68 x 0,64 x 0,12 | 1 x 1 | harvest | 2 | 0 |
 | `mulettes-du-bief` | Mulettes de l'anse | nature | 0,62 x 0,61 x 0,06 | 1 x 1 | harvest | 2 | 0 |
@@ -390,7 +390,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `point-de-fouille` | Sol qui scintille | nature | 0,72 x 0,78 x 0,21 | 1 x 1 | harvest | 6 | 0 |
 | `pommier` | Pommier | nature | 4,26 x 4,3 x 3,17 | 1 x 1 | gather | 0 | 0 |
 | `pommier-d-automne` | Pommier | nature | 4,26 x 4,3 x 3,17 | 1 x 1 | harvest | 2 | 0 |
-| `rocher` | Rocher | nature | 0,93 x 0,7 x 0,48 | 1 x 1 | - | 10 | 0 |
+| `rocher` | Rocher | nature | 0,93 x 0,7 x 0,48 | 1 x 1 | - | 9 | 0 |
 | `rocher-moussu` | Rocher moussu | nature | 0,96 x 0,88 x 0,5 | 1 x 1 | - | 7 | 0 |
 | `ronces` | Ronces à mûres | nature | 1,3 x 1,17 x 0,79 | 1 x 1 | harvest | 7 | 0 |
 | `ronces-maison` | Ronces | nature | 1,3 x 1,17 x 0,79 | 1 x 1 | harvest | 2 | 0 |

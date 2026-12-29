@@ -3,10 +3,13 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import type { Calm } from '../src/audio/musique/calme';
 import { bandOf, choose, jingleForEvent, type MusicContext } from '../src/audio/musique/choix';
 import { createMusicDirector, type MusicOptions } from '../src/audio/musique/regie';
+import { HostCalm } from '../src/simulation/ambiance/index';
 import { Silences } from '../src/audio/musique/rythme';
 import { loadMusicTable, parseMusicTable } from '../src/audio/musique/table';
+import type { WorldState } from '../src/etat/monde';
 import type { GameEvent } from '../src/simulation/noyau/evenements';
 import { gameContent } from './aides';
 
@@ -282,14 +285,18 @@ describe('régie', () => {
     const { host, started } = fakeHost();
     const listeners: ((e: GameEvent) => void)[] = [];
     const body = { x: 0, y: 0, facing: 0, speed: 0 };
+    const world = {
+      minutes,
+      common: { phase: 'day', place: 'essai-gare', day: 1, weather: 'clear' },
+      players: [{ body }, { body }],
+      places: { 'essai-gare': { calm: [] as Calm } },
+    };
+    // L'hôte annonce les silences, la régie les lit.
+    const announcer = new HostCalm(tableToUse, content, 0);
     const view = {
       content,
       localIndex: () => 0,
-      world: () => ({
-        minutes,
-        common: { phase: 'day', place: 'essai-gare', day: 1, weather: 'clear' },
-        players: [{ body }, { body }],
-      }),
+      world: () => world,
       onEvent: (l: (e: GameEvent) => void) => {
         listeners.push(l);
         return () => undefined;
@@ -311,6 +318,7 @@ describe('régie', () => {
       ...made,
       frame: (dt: number): void => {
         now += dt;
+        world.places['essai-gare'].calm = announcer.look(world as unknown as WorldState, now);
         made.frame(dt);
       },
     };

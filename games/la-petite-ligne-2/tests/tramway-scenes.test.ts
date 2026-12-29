@@ -64,26 +64,71 @@ describe('un déclencheur vu pendant un voyage', () => {
     expect(sim.world.common.story?.queue).not.toContain(id);
   });
 
-  it('« Onze portes »: l’un au cinquième, l’autre en tram; l’étape passe, la scène n’est pas perdue', () => {
-    const sim = inTown(real, BEFORE);
-    door(sim, true);
-    remember(contextOf(sim), 'hautefonte.acte1.escalier', 'ouvert', 'duo');
-    const landing = real.places[HAUTEFONTE]?.map.points['palier-cinquieme'];
-    if (landing === undefined) throw new Error('palier');
-    Object.assign(sim.world.players[1].body, { x: landing.x, y: landing.y });
-    wait(sim, 1.5);
-    expect(played(sim, 'onze-portes')).toBe(false);
-    remember(contextOf(sim), 'hautefonte.acte1.escalier', 'fait', 'duo');
-    wait(sim, 1);
-    door(sim, false);
-    wait(sim, 1.5);
-    expect(played(sim, 'onze-portes')).toBe(true);
-    // Les rôles sont ceux qu'elle aurait eus sans le voyage.
-    const calm = inTown(real, BEFORE);
-    remember(contextOf(calm), 'hautefonte.acte1.escalier', 'ouvert', 'duo');
-    Object.assign(calm.world.players[1].body, { x: landing.x, y: landing.y });
-    wait(calm, 1.5);
-    expect(calm.world.common.story?.scene?.id).toBe('onze-portes');
-    expect(sim.world.common.story?.scene?.roleA).toBe(calm.world.common.story?.scene?.roleA);
+  describe('« Onze portes »: l’un au cinquième, l’autre en tram', () => {
+    const STAIRS = 'hautefonte.acte1.escalier';
+    const ID = 'onze-portes';
+    const queued = (sim: Sim): boolean => sim.world.common.story?.queue.includes(ID) === true;
+    const goTo = (sim: Sim, point: string): void => {
+      const at = real.places[HAUTEFONTE]?.map.points[point];
+      if (at === undefined) throw new Error(point);
+      Object.assign(sim.world.players[1].body, { x: at.x, y: at.y });
+    };
+    /** Le joueur 1 est passé sur le palier pendant que le joueur 0 roule: la scène est en file. */
+    const waiting = (): Sim => {
+      const sim = inTown(real, BEFORE);
+      door(sim, true);
+      remember(contextOf(sim), STAIRS, 'ouvert', 'duo');
+      goTo(sim, 'palier-cinquieme');
+      wait(sim, 1.5);
+      expect(played(sim, ID)).toBe(false);
+      expect(queued(sim)).toBe(true);
+      return sim;
+    };
+
+    it('resté sur le palier: elle se joue à la descente, et le rôle des portes est à lui', () => {
+      const sim = waiting();
+      door(sim, false);
+      wait(sim, 1.5);
+      expect(sim.world.common.story?.scene).toMatchObject({ id: ID, roleA: 1 });
+    });
+
+    it('sans voyage non plus, le rôle des portes ne va pas à celui qui est dans la rue', () => {
+      const sim = inTown(real, BEFORE);
+      remember(contextOf(sim), STAIRS, 'ouvert', 'duo');
+      goTo(sim, 'palier-cinquieme');
+      wait(sim, 1.5);
+      expect(sim.world.common.story?.scene).toMatchObject({ id: ID, roleA: 1 });
+    });
+
+    it('parti avant la descente: elle attend son retour, sans retenir les autres', () => {
+      const sim = waiting();
+      goTo(sim, 'arret-gare');
+      door(sim, false);
+      wait(sim, 1.5);
+      expect(played(sim, ID)).toBe(false);
+      expect(queued(sim)).toBe(true);
+      // Une autre scène, mise en file après elle, passe devant.
+      const { story } = sim.world.common;
+      story?.queue.push('quatre-visas');
+      wait(sim, 0.5);
+      expect(played(sim, 'quatre-visas')).toBe(true);
+      expect(queued(sim)).toBe(true);
+      if (story !== undefined) story.scene = null;
+      goTo(sim, 'palier-cinquieme');
+      wait(sim, 0.5);
+      expect(played(sim, ID)).toBe(true);
+    });
+
+    it('la visite déjà faite: son introduction ne se joue plus, ni en bas ni là-haut', () => {
+      const sim = waiting();
+      remember(contextOf(sim), STAIRS, 'fait', 'duo');
+      door(sim, false);
+      wait(sim, 1.5);
+      expect(played(sim, ID)).toBe(false);
+      expect(queued(sim)).toBe(false);
+      goTo(sim, 'palier-cinquieme');
+      wait(sim, 1.5);
+      expect(played(sim, ID)).toBe(false);
+    });
   });
 });

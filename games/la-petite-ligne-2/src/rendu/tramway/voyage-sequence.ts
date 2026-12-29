@@ -75,39 +75,57 @@ export function wrap(value: number, period: number): number {
 /** Abscisse du milieu de l'avenue de l'autre rive, la plus proche du centre de l'image. */
 export function avenueX(
   distance: number,
-  share: number,
+  drift: Drift,
   { mid, avenue }: RideSettings = RIDE_SETTINGS,
 ): number {
-  const x = (avenue.from + avenue.to - mid.period) / 2 - wrap(distance * share, mid.period);
+  const x = (avenue.from + avenue.to) / 2 - wrap(drift.from + distance * drift.share, mid.period);
   return x < -mid.period / 2 ? x + mid.period : x;
 }
 
 /**
- * Où l'on voit la tour de loin: jusqu'à `until` m du départ, puis de nouveau à partir de `again`. Entre
- * les deux, la vraie est à l'image. Elle ne paraît et ne disparaît qu'avec l'avenue hors du cadre:
- * jamais une tour qui s'allume au milieu du ciel.
+ * À partir de quelle distance on voit la tour de loin. Elle reste derrière quand on la quitte, et l'on
+ * n'arrive jamais à une tour déjà dépassée: vers son arrêt, on ne la montre pas. Elle ne paraît qu'avec
+ * l'avenue hors du cadre: jamais une tour qui s'allume au milieu du ciel.
  */
-export function distantTowerSpan(
+export function distantTowerFrom(
   plan: Pick<RidePlan, 'distance' | 'tower'>,
-  share: number,
+  drift: Drift,
   s: RideSettings = RIDE_SETTINGS,
-): { readonly until: number; readonly again: number } {
-  if (plan.tower === null) return { until: Infinity, again: Infinity };
+): number {
+  if (plan.tower === null) return -Infinity;
+  if (plan.tower >= plan.distance) return Infinity;
   const { real, edge } = s.avenue.tower;
-  const out = (d: number): boolean => Math.abs(avenueX(d, share, s)) > edge;
-  let until = plan.tower - real;
-  while (until >= 0 && !out(until)) until -= 0.5;
-  let again = plan.tower + real;
-  while (again <= plan.distance && !out(again)) again += 0.5;
-  return {
-    until: until < 0 ? -Infinity : until,
-    again: again > plan.distance ? Infinity : again,
-  };
+  let from = plan.tower + real;
+  while (from <= plan.distance && Math.abs(avenueX(from, drift, s)) <= edge) from += 0.5;
+  return from > plan.distance ? Infinity : from;
 }
 
-/** Vitesse d'un plan lointain, en part de celle de la rame: un nombre entier de périodes par tronçon. */
-export function layerShare(distance: number, period: number, share: number): number {
-  return (Math.max(1, Math.round((distance * share) / period)) * period) / distance;
+/**
+ * Vitesse d'un plan lointain, en part de celle de la rame, au plus près de `share`: au bout du tronçon,
+ * il a avancé de `shift` à un nombre entier de périodes près.
+ */
+export function layerShare(distance: number, period: number, share: number, shift = 0): number {
+  const turns = Math.round((distance * share - shift) / period);
+  const travel = shift + turns * period;
+  return (travel > 0 ? travel : travel + period) / distance;
+}
+
+/** Un plan lointain sur un tronçon: où il en est au départ (m de sa période), et sa vitesse. */
+export interface Drift {
+  readonly from: number;
+  readonly share: number;
+}
+
+/** Le plan passe du fond de l'arrêt quitté à celui de l'arrêt atteint. */
+export function driftOf(
+  plan: Pick<RidePlan, 'distance' | 'before' | 'after'>,
+  layer: RideSettings['mid'] | RideSettings['far'],
+): Drift {
+  const at = (scenery: Scenery): number =>
+    (layer.at as Readonly<Partial<Record<Scenery, number>>>)[scenery] ?? layer.at.rue;
+  const from = at(plan.before.scenery);
+  const shift = at(plan.after.scenery) - from;
+  return { from, share: layerShare(plan.distance, layer.period, layer.share, shift) };
 }
 
 /** Morceau de décor: son décor, et lequel de ses modèles. */
