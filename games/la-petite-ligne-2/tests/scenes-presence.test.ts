@@ -278,7 +278,8 @@ describe('présence des joueurs pendant une attente', () => {
   });
 
   it('le géant pâle quitté au geste ne se joue pas à 14 h (AU03)', () => {
-    const sim = quietAubrune(content, 1400, 3);
+    // Seuls l'heure et l'abandon se vérifient ici, pas le décor autour du moulin.
+    const sim = quietAubrune(stationOnly(content), 1400, 3);
     open(sim, 'aubrune.fantome.premier-guet');
     both(sim, 'guet-moulin');
     wait(sim, 0.5);
@@ -312,7 +313,7 @@ describe('présence des joueurs pendant une attente', () => {
   });
 
   function lissesAtGesture(): Sim {
-    const sim = quietAubrune(content, 640, 13, ['acte3.fini', 'soupe.fini']);
+    const sim = quietAubrune(stationOnly(content), 640, 13, ['acte3.fini', 'soupe.fini']);
     both(sim, 'pn-s');
     for (let i = 0; i < 100 && sceneNow(sim)?.id !== 'les-lisses-en-fleurs'; i++) wait(sim, 0.5);
     playThrough(sim, 'les-lisses-en-fleurs', { until: 5 });
