@@ -36,14 +36,12 @@
       "kind": "line",
       "speaker": "colette",
       "text": "Je ferme, là. Mais tu as une tête à vouloir une soupe. Reviens demain: la nuit, mes fourneaux boudent.",
-      "emote": null,
       "next": null
     },
     "moitie": {
       "kind": "line",
       "speaker": "colette",
       "text": "Ta moitié aussi traîne tard. Chez vous, on ne dort jamais ? Dites à votre lit que je compatis.",
-      "emote": null,
       "next": null
     }
   }

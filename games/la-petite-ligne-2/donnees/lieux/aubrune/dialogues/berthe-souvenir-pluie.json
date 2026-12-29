@@ -35,14 +35,12 @@
       "kind": "line",
       "speaker": "berthe",
       "text": "Il pleut. Le bief monte, la roue force, la meule chante plus aigu. Elle adore ça. C'est une diva.",
-      "emote": null,
       "next": null
     },
     "moitie": {
       "kind": "line",
       "speaker": "berthe",
       "text": "Ta moitié est venue sous la pluie, toi aussi. Ma meule a compté: deux visites par temps de chien. Elle est flattée.",
-      "emote": null,
       "next": null
     }
   }

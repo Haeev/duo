@@ -75,7 +75,6 @@
       "kind": "line",
       "speaker": "anatole",
       "text": "Le banc du quai est encore tiède. Vingt personnes, environ. Je sais compter un quai vide: c'est mon métier.",
-      "emote": null,
       "next": null
     },
     "e2": {
@@ -94,7 +93,6 @@
       "kind": "line",
       "speaker": "anatole",
       "text": "Dis à ta moitié qu'on a oublié un bol sur le banc. Je l'ai rangé sous le tableau des horaires. Article 31: objets trouvés.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -113,7 +111,6 @@
       "kind": "line",
       "speaker": "anatole",
       "text": "Vous veillez le soir, et moi je passe la nuit. Nous nous manquons de sept heures. Sur cette ligne, c'est presque une correspondance.",
-      "emote": null,
       "next": null
     }
   }

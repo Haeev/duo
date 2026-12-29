@@ -4,7 +4,9 @@ import { describe, expect, it } from 'vitest';
 import type { PlayerIndex } from '../src/donnees/schemas/communs';
 import { stepLine } from '../src/interface/etape-franchie';
 import type { Sim } from '../src/simulation/noyau/pas';
+import { stepActor } from '../src/simulation/quetes/moteur';
 import { deliveredBy, deliveryKey } from '../src/simulation/quetes/faits';
+import { countAccepted, removeAccepted } from '../src/simulation/regles/belle-qualite';
 import { giveItem } from '../src/simulation/sac/actions';
 import { act, contentWith, contextOf, wait } from './aides-l3';
 import { CELLS, hold, workCell } from './aides-potager';
@@ -149,8 +151,49 @@ describe('l’auteur d’une étape', () => {
       });
       expect(by).toBeNull();
       expect(deliveredBy(sim.world, ACT_2, 'hache-forgee')).toBe('duo');
+      // Les deux lisent la réponse de Mado, plus la demande (BW02).
+      for (const p of [0, 1] as const) {
+        const talk = sim.world.players[p].talk;
+        expect(talk).toMatchObject({ villager: 'mado', dialogue: 'mado-forge' });
+        expect(talk?.node).toBe('a1');
+      }
       expect(sim.world.progress.memory[deliveryKey(ACT_2, 'hache-forgee')]?.v).toBe(true);
     });
+
+  for (const owner of [0, 1] as const)
+    it(`remise à deux, la hache à J${String(owner + 1)}: Mado la lui reprend et la lui rend reforgée (BW02)`, () => {
+      const sim = atForge();
+      const held = (p: PlayerIndex, item: string): number =>
+        countAccepted(sim.content, sim.world.players[p], item);
+      const other = owner === 0 ? 1 : 0;
+      for (const p of [0, 1] as const)
+        removeAccepted(sim.content, sim.world.players[p], 'hache', held(p, 'hache'));
+      giveItem(contextOf(sim), owner, 'hache', 1);
+      for (const p of [0, 1] as const) open(sim, p, 'mado');
+      giveItem(contextOf(sim), 0, 'pierre', 3);
+      giveItem(contextOf(sim), 1, 'buche', 2);
+      wait(sim, 0.5);
+      expect(passed(sim, ACT_2)).toContain('hache-forgee');
+      expect([held(owner, 'hache'), held(owner, 'hache-forgee')]).toEqual([0, 1]);
+      expect([held(other, 'hache'), held(other, 'hache-forgee')]).toEqual([0, 0]);
+    });
+
+  it('un don après un geste commun: chacun son jour, et toujours à qui a la place (BW02)', () => {
+    const steps = content.places.aubrune?.quests[LETTERS]?.chapters.flatMap((c) => c.steps) ?? [];
+    const back = steps.find((step) => step.id === 'retour');
+    if (back === undefined) throw new Error('retour');
+    const sim = aubruneAt(content, {});
+    const look = { world: sim.world, content };
+    sim.world.common.day = 7;
+    expect(stepActor(look, back, null)).toBe(0);
+    sim.world.common.day = 8;
+    expect(stepActor(look, back, null)).toBe(1);
+    // Les poches de celui dont c'est le tour débordent: à l'autre.
+    while (giveItem(contextOf(sim), 1, 'pierre', 1) > 0);
+    expect(stepActor(look, back, null)).toBe(0);
+    // L'auteur, s'il y en a un, garde son don.
+    expect(stepActor(look, back, 1)).toBe(1);
+  });
 
   it('chacun ses objets, un seul devant Mado: rien ne passe', () => {
     const sim = atForge();

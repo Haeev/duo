@@ -98,6 +98,7 @@
         {
           "id": "jeanne",
           "objective": "Jeanne parie que vous ne connaîtrez personne au bourg. Apporte-lui une coquille de la grève du gué, au bout du chemin sous la maison.",
+          "doneText": "Jeanne a sa coquille, et l'a mise au carnet.",
           "target": {
             "villager": "jeanne"
           },
@@ -198,6 +199,7 @@
         {
           "id": "mado",
           "objective": "Le soufflet de Mado a deux poignées: allez la voir à la forge, à deux.",
+          "doneText": "Mado a montré les poignées de son soufflet.",
           "target": {
             "villager": "mado"
           },
@@ -229,6 +231,7 @@
         {
           "id": "soufflet",
           "objective": "Une poignée chacun: tenez-vous à deux devant le foyer de Mado, dans la forge.",
+          "doneText": "Le soufflet de Mado a soufflé à deux.",
           "target": {
             "point": "mado-foyer"
           },
@@ -268,6 +271,7 @@
         {
           "id": "solange",
           "objective": "Solange cherche deux silhouettes pour sa vitrine: passe à la mercerie.",
+          "doneText": "Solange attend deux silhouettes au banc.",
           "target": {
             "villager": "solange"
           },
@@ -299,6 +303,7 @@
         {
           "id": "pose",
           "objective": "Tenez la pose pour Solange: asseyez-vous à deux au banc de la place.",
+          "doneText": "Solange a ses deux silhouettes.",
           "target": {
             "point": "siege-banc-place"
           },
@@ -343,6 +348,7 @@
         {
           "id": "ambroise",
           "objective": "À Ambroise, au bout de la Grand-Route, il manque un contrepoids: trouve-lui un galet veiné sur la grève du gué.",
+          "doneText": "Ambroise a son contrepoids: 42 grammes.",
           "target": {
             "villager": "ambroise"
           },
@@ -380,6 +386,7 @@
         {
           "id": "marthe",
           "objective": "Marthe a cassé un bol au lavoir et ne le dira pas: rapporte-lui un tesson de faïence, sur le parvis.",
+          "doneText": "Marthe a retrouvé le bleu de sa mère.",
           "target": {
             "villager": "marthe"
           },
@@ -417,6 +424,7 @@
         {
           "id": "honorine",
           "objective": "Honorine a une histoire pour vous, Grand-Route. Une moitié pour toi, l'autre pour ta moitié: allez-y chacun.",
+          "doneText": "L'histoire d'Honorine est entendue en entier.",
           "target": {
             "villager": "honorine"
           },
@@ -452,6 +460,7 @@
         {
           "id": "banc",
           "objective": "L'histoire d'Honorine est en deux morceaux: asseyez-vous à deux au banc de la berge, et recollez-la à voix haute.",
+          "doneText": "L'histoire d'Honorine est recollée.",
           "target": {
             "point": "siege-banc-berge"
           },
@@ -490,6 +499,7 @@
         {
           "id": "recolle",
           "objective": "Raconte à Honorine l'histoire recollée.",
+          "doneText": "Honorine a entendu son histoire recollée.",
           "target": {
             "villager": "honorine"
           },
@@ -533,6 +543,7 @@
         {
           "id": "bruit-demain",
           "objective": "Le bourg te connaît. Jeanne prépare un second pari pour demain, une fois votre nuit à la pension passée.",
+          "doneText": "La nuit est passée: Jeanne a un autre pari.",
           "target": {
             "point": "pension-lit-a"
           },
@@ -565,6 +576,7 @@
         {
           "id": "bruit-jeanne-lance",
           "objective": "Jeanne a un second pari, sur la place: ce qu'on dit au bourg ne revient jamais entier.",
+          "doneText": "Jeanne a lancé le bruit du croissant.",
           "target": {
             "villager": "jeanne"
           },
@@ -596,6 +608,7 @@
         {
           "id": "bruit-marthe",
           "objective": "Répète à Marthe, sur le parvis: « Le chat d'Achille a volé un croissant. »",
+          "doneText": "Marthe a compris que le chat vole.",
           "target": {
             "villager": "marthe"
           },
@@ -627,6 +640,7 @@
         {
           "id": "bruit-basile",
           "objective": "Marthe a compris que le chat vole. Répète-le à Basile, à son atelier.",
+          "doneText": "Basile demande si le chat vole haut.",
           "target": {
             "villager": "basile"
           },
@@ -658,6 +672,7 @@
         {
           "id": "bruit-honorine",
           "objective": "Basile demande si le chat vole haut. Va le dire à Honorine, Grand-Route.",
+          "doneText": "Honorine a vu le chat voler en képi.",
           "target": {
             "villager": "honorine"
           },
@@ -689,6 +704,7 @@
         {
           "id": "bruit-firmin",
           "objective": "Honorine a vu le chat: il volait en képi. Répète-le à Firmin, sur le quai.",
+          "doneText": "Firmin croit qu'on lui a volé son képi.",
           "target": {
             "villager": "firmin"
           },
@@ -720,6 +736,7 @@
         {
           "id": "bruit-mado",
           "objective": "Firmin croit qu'on lui a volé son képi. Raconte ça à Mado, à la forge.",
+          "doneText": "Mado dit que Firmin a avalé son képi.",
           "target": {
             "villager": "mado"
           },
@@ -751,6 +768,7 @@
         {
           "id": "bruit-ambroise",
           "objective": "D'après Mado, Firmin a avalé son képi. Demande à Ambroise combien de temps ça prend.",
+          "doneText": "Ambroise a calculé: 4 h 12, boutons compris.",
           "target": {
             "villager": "ambroise"
           },
@@ -782,6 +800,7 @@
         {
           "id": "bruit-solange",
           "objective": "Quatre heures douze, dit Ambroise, boutons compris. Solange voudra tout savoir, à la mercerie.",
+          "doneText": "Solange plaint les boutons du képi.",
           "target": {
             "villager": "solange"
           },
@@ -813,6 +832,7 @@
         {
           "id": "bruit-odette",
           "objective": "Solange plaint les boutons du képi. Odette doit l'apprendre: file à l'épicerie.",
+          "doneText": "Odette accuse le chat d'Achille.",
           "target": {
             "villager": "odette"
           },
@@ -901,6 +921,7 @@
         {
           "id": "bruit-firmin-outre",
           "objective": "Achille n'a pas de chat, et Firmin reçoit des condoléances pour son képi. Va le voir, sur le quai.",
+          "doneText": "Firmin réclame deux témoins pour son képi.",
           "target": {
             "villager": "firmin"
           },
@@ -933,6 +954,20 @@
           "id": "bruit-temoins",
           "objective": "Firmin veut deux témoins: tenez-vous à deux devant lui, au milieu du quai, et regardez bien le képi.",
           "objectives": [
+            {
+              "when": [
+                {
+                  "type": "event_is",
+                  "events": [
+                    "fete-des-barrieres-fleuries",
+                    "nuit-des-lumignons",
+                    "concours-de-la-soupe"
+                  ],
+                  "when": "begun"
+                }
+              ],
+              "text": "C'est la fête: Firmin et son képi ne sont pas à leur poste. Retrouvez-le demain, à deux, au milieu du quai."
+            },
             {
               "when": [
                 {
@@ -980,6 +1015,18 @@
                   "to": 1260
                 }
               ]
+            },
+            {
+              "type": "not",
+              "condition": {
+                "type": "event_is",
+                "events": [
+                  "fete-des-barrieres-fleuries",
+                  "nuit-des-lumignons",
+                  "concours-de-la-soupe"
+                ],
+                "when": "begun"
+              }
             }
           ],
           "together": false,
@@ -1002,7 +1049,8 @@
         },
         {
           "id": "bruit-firmin-constat",
-          "objective": "Vous avez vu le képi, à deux. Dis-le à Firmin: il lui faut un constat.",
+          "objective": "Vous avez vu le képi, à deux. Dis-le à Firmin: il dresse un constat, un exemplaire par témoin.",
+          "doneText": "Le constat du képi est signé, en double.",
           "target": {
             "villager": "firmin"
           },
@@ -1033,7 +1081,8 @@
         },
         {
           "id": "bruit-ambroise-dementi",
-          "objective": "Ambroise chronomètre encore la digestion du képi. Montre-lui le constat, au bout de la Grand-Route. À deux, partagez-vous la tournée.",
+          "objective": "Un constat chacun, pour deux lecteurs. L'un va chez Ambroise, qui chronomètre encore le képi avalé: retiens bien ce qu'il en dit.",
+          "doneText": "Ambroise a lu le constat, à sa façon.",
           "target": {
             "villager": "ambroise"
           },
@@ -1064,7 +1113,8 @@
         },
         {
           "id": "bruit-honorine-dementi",
-          "objective": "Honorine raconte déjà le képi avalé à qui veut l'entendre. Montre-lui le constat, Grand-Route.",
+          "objective": "L'autre constat est pour Honorine, qui plaint déjà Firmin. Retiens bien ce qu'elle en dit: Jeanne voudra les deux versions.",
+          "doneText": "Honorine a lu le constat, à sa façon.",
           "target": {
             "villager": "honorine"
           },
@@ -1094,12 +1144,69 @@
           ]
         },
         {
-          "id": "bruit-jeanne-gagne",
-          "objective": "Le bruit a fait le tour du bourg. Rapporte à Jeanne ce qu'il est devenu.",
+          "id": "bruit-jeanne-versions",
+          "objective": "Ambroise et Honorine n'ont pas lu la même chose. Chacun de vous en a entendu un: rapporte ta version à Jeanne.",
+          "objectives": [
+            {
+              "when": [
+                {
+                  "type": "remembered",
+                  "key": "aubrune.bruit.version-ambroise-dite"
+                }
+              ],
+              "text": "Jeanne a la version d'Ambroise. Il lui manque celle d'Honorine: à qui l'a entendue de la raconter."
+            },
+            {
+              "when": [
+                {
+                  "type": "remembered",
+                  "key": "aubrune.bruit.version-honorine-dite"
+                }
+              ],
+              "text": "Jeanne a la version d'Honorine. Il lui manque celle d'Ambroise: à qui l'a entendue de la raconter."
+            }
+          ],
+          "doneText": "Jeanne a les deux versions du constat.",
           "target": {
             "villager": "jeanne"
           },
           "after": ["bruit-ambroise-dementi", "bruit-honorine-dementi"],
+          "done": [
+            {
+              "type": "remembered",
+              "key": "aubrune.bruit.version-ambroise-dite"
+            },
+            {
+              "type": "remembered",
+              "key": "aubrune.bruit.version-honorine-dite"
+            }
+          ],
+          "together": false,
+          "onStart": [
+            {
+              "type": "remember",
+              "key": "aubrune.bruit.jeanne-versions",
+              "value": "ouvert",
+              "by": "duo"
+            }
+          ],
+          "onDone": [
+            {
+              "type": "remember",
+              "key": "aubrune.bruit.jeanne-versions",
+              "value": "fait",
+              "by": "duo"
+            }
+          ]
+        },
+        {
+          "id": "bruit-jeanne-gagne",
+          "objective": "Jeanne recolle les deux versions. Va voir ce que le bruit est devenu.",
+          "doneText": "Jeanne a gagné son pari: le bruit court.",
+          "target": {
+            "villager": "jeanne"
+          },
+          "after": ["bruit-jeanne-versions"],
           "done": [
             {
               "type": "remembered",

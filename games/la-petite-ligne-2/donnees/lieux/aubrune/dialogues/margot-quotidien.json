@@ -47,7 +47,6 @@
       "kind": "line",
       "speaker": "margot",
       "text": "Bonjour ! Paulin t'a dit non ? C'est sa façon de dire bonjour. Je traduis depuis quinze ans.",
-      "emote": null,
       "next": "t0"
     },
     "t0": {
@@ -66,7 +65,6 @@
       "kind": "line",
       "speaker": "margot",
       "text": "Te voilà ! J'ai des graines, des œufs, et un mari qui boude un piquet de clôture. Par quoi je commence ?",
-      "emote": null,
       "next": "t1"
     },
     "t1": {
@@ -85,7 +83,6 @@
       "kind": "line",
       "speaker": "margot",
       "text": "Bonjour ! Odette m'a déjà tout raconté sur tout le monde. J'ai fait semblant de ne pas écouter. Je sais tout.",
-      "emote": null,
       "next": "t2"
     },
     "t2": {
@@ -104,7 +101,6 @@
       "kind": "line",
       "speaker": "margot",
       "text": "Ah, bonjour ! Léon a dit à l'instituteur qu'il parlait six langues. On en est à expliquer lesquelles.",
-      "emote": null,
       "next": "t3"
     },
     "t3": {
@@ -209,42 +205,36 @@
       "kind": "line",
       "speaker": "margot",
       "text": "Il pleut ! Les poules boudent, Paulin sourit. Enfin, il desserre les dents. Pour lui, c'est un sourire.",
-      "emote": null,
       "next": null
     },
     "brume": {
       "kind": "line",
       "speaker": "margot",
       "text": "Quelle brume ! J'ai perdu Paulin entre deux rangs, ce matin. Je l'ai retrouvé au bruit: il disait non à un piquet.",
-      "emote": null,
       "next": null
     },
     "gue": {
       "kind": "line",
       "speaker": "margot",
       "text": "On campe à la grève en attendant le gué. Paulin fait la tête à la rivière. Elle ne cède pas. Lui non plus.",
-      "emote": null,
       "next": null
     },
     "matin": {
       "kind": "line",
       "speaker": "margot",
       "text": "Le matin, la cour sent la terre mouillée et le café. Je sors l'étal à sept heures. Les carottes d'abord: elles aiment être vues.",
-      "emote": null,
       "next": null
     },
     "apres-midi": {
       "kind": "line",
       "speaker": "margot",
       "text": "L'après-midi, je tiens la cour et je trie les graines. Paulin est aux champs. On se parle par-dessus la haie, à coups de menton.",
-      "emote": null,
       "next": null
     },
     "nuit": {
       "kind": "line",
       "speaker": "margot",
       "text": "À cette heure, je ferme les volets et je compte les poules. Il en manque toujours une. Elle revient toujours. C'est son heure à elle.",
-      "emote": null,
       "next": null
     }
   }

@@ -15,6 +15,11 @@
         "type": "remembered",
         "key": "aubrune.bruit.ambroise-dementi-dit"
       }
+    },
+    {
+      "type": "item_in_bag",
+      "item": "constat-du-kepi",
+      "count": 1
     }
   ],
   "once": null,
@@ -23,20 +28,37 @@
     "n1": {
       "kind": "line",
       "speaker": "ambroise",
-      "text": "Présent, non mâché. ... Alors, quatre heures douze, c'était le temps d'autre chose. Je vais devoir tout recompter.",
-      "emote": null,
-      "next": "dit"
+      "text": "Présent. Non mâché. Signé. ... Hm. Donc avalé d'un trait.",
+      "next": "prise"
     },
-    "dit": {
+    "prise": {
       "kind": "effects",
       "effects": [
+        {
+          "type": "take_item",
+          "item": "constat-du-kepi",
+          "count": 1
+        },
         {
           "type": "remember",
           "key": "aubrune.bruit.ambroise-dementi-dit",
           "value": true,
           "by": "duo"
+        },
+        {
+          "type": "remember",
+          "key": "aubrune.bruit.ambroise-entendu",
+          "value": true,
+          "by": "actor",
+          "of": "actor"
         }
       ],
+      "next": "n2"
+    },
+    "n2": {
+      "kind": "line",
+      "speaker": "ambroise",
+      "text": "Quatre heures douze tient toujours. Je garde le papier: il le prouve.",
       "next": null
     }
   }

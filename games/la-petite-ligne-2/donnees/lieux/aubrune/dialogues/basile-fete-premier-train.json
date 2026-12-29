@@ -60,7 +60,6 @@
       "kind": "line",
       "speaker": "basile",
       "text": "Banc refait. Pour ce soir. Assieds-toi.",
-      "emote": null,
       "next": null
     },
     "e2": {
@@ -79,7 +78,6 @@
       "kind": "line",
       "speaker": "basile",
       "text": "Ta moitié aussi. Deux places. Exprès.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -98,7 +96,6 @@
       "kind": "line",
       "speaker": "basile",
       "text": "Un rêve, j'avais dit. Beau rêve. Je reste.",
-      "emote": null,
       "next": null
     }
   }

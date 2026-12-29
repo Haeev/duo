@@ -134,6 +134,33 @@
       "seconds": null
     },
     {
+      "do": "camera",
+      "focus": {
+        "point": "quai-e"
+      },
+      "offset": {
+        "x": 3.3,
+        "y": -1.1
+      },
+      "shows": "halte",
+      "view": {
+        "yaw": 60,
+        "width": 14
+      },
+      "seconds": 4
+    },
+    {
+      "do": "effects",
+      "effects": [
+        {
+          "type": "remember",
+          "key": "aubrune.halte.pendule",
+          "value": true,
+          "by": "duo"
+        }
+      ]
+    },
+    {
       "do": "say",
       "who": "narrator",
       "text": "Tic. Tac. La grande aiguille quitte 5 h 12, où elle habitait depuis trente ans, et file rattraper son retard.",
@@ -150,17 +177,6 @@
       "sound": null,
       "to": "both",
       "seconds": null
-    },
-    {
-      "do": "effects",
-      "effects": [
-        {
-          "type": "remember",
-          "key": "aubrune.halte.pendule",
-          "value": true,
-          "by": "duo"
-        }
-      ]
     },
     {
       "do": "train",

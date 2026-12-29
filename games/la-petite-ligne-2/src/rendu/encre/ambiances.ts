@@ -557,6 +557,19 @@ export function ambianceAt(book: AmbianceBook, query: AmbianceQuery): Ambiance {
   return out;
 }
 
+/**
+ * Lumière du dehors à ajouter dans une pièce sombre là où elle entre par un passage ouvert: ce qui
+ * manque au ton d'ombre de la pièce pour rejoindre le ton clair du dehors, canal par canal. Pleine
+ * le jour, bleue sous la lune, presque nulle par nuit couverte.
+ */
+export function daylightThrough(outside: Readonly<Ambiance>, room: Readonly<Ambiance>): Rgb {
+  return [
+    Math.max(0, outside.lit[0] - room.shade[0]),
+    Math.max(0, outside.lit[1] - room.shade[1]),
+    Math.max(0, outside.lit[2] - room.shade[2]),
+  ];
+}
+
 /** Ce que la saison et la météo posent sur les surfaces, et ce qui tombe du ciel. */
 export interface WeatherLook {
   readonly surfaces: Surfaces;

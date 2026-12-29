@@ -459,14 +459,6 @@
    "pourquoi": "le second banc, dos au mur sud, face au 509"
   },
   {
-   "id": "c5-horloge",
-   "type": "horloge-murale",
-   "x": 32.5,
-   "y": 6.5,
-   "rotation": 3,
-   "pourquoi": "l'horloge du couloir, au mur est, au bout: elle hésite"
-  },
-  {
    "id": "c5-journaux",
    "type": "pile-de-livres",
    "x": 18.5,
@@ -603,6 +595,14 @@
    "y": 3.5,
    "rotation": 3,
    "pourquoi": "le numéro 511 au mur est de son bureau: le mur du fond est pris par les registres de Corbière; on le lit de biais depuis le couloir, en arrivant au bout"
+  },
+  {
+   "id": "c5-horloge",
+   "type": "horloge-qui-hesite",
+   "x": 32.5,
+   "y": 6.5,
+   "rotation": 3,
+   "pourquoi": "l'horloge du couloir, au mur est, au bout: elle avance d'une minute, revient, se reprend; au cinquième, le temps ne passe pas comme en bas"
   },
   {
    "id": "c5-502",

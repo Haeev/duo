@@ -39,14 +39,12 @@
       "kind": "line",
       "speaker": "margot",
       "text": "On vend les légumes du jour, le grain et les graines. Moins cher qu'au bourg, mais ne le répète pas à Odette.",
-      "emote": null,
       "next": "n3"
     },
     "n3": {
       "kind": "line",
       "speaker": "margot",
       "text": "Et je te prends tes mûres et tes coquelicots: confitures et bouquets partent par le train du samedi.",
-      "emote": null,
       "next": "choix"
     },
     "choix": {
@@ -107,7 +105,6 @@
       "kind": "line",
       "speaker": "margot",
       "text": "Ah. Poches trop pleines ou bourse trop vide ? Dans les deux cas, je te la garde.",
-      "emote": null,
       "next": null
     }
   }

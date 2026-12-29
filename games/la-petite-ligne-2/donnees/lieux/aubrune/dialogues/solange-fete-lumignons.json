@@ -79,7 +79,6 @@
       "kind": "line",
       "speaker": "solange",
       "text": "Ta moitié a le trac ? Dis-lui que ce soir, la rampe est par terre et que personne ne regarde. C'est le meilleur théâtre.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -98,7 +97,6 @@
       "kind": "line",
       "speaker": "solange",
       "text": "Marthe distribue les coquilles comme des rôles. Moi, j'ai eu une petite, fêlée. Rôle de composition.",
-      "emote": null,
       "next": null
     },
     "heure": {
@@ -121,7 +119,6 @@
       "kind": "line",
       "speaker": "solange",
       "text": "Devant la mercerie. Pour les salles où j'ai joué. Elles s'éteignaient toujours trop tôt. Celle-ci, je la laisse brûler jusqu'au bout.",
-      "emote": null,
       "next": null
     }
   }

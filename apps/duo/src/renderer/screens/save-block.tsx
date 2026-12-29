@@ -20,7 +20,10 @@ export function saveReason(salon: SalonView): string | null {
   if (salon.role !== 'host') return null;
   if (salon.saveSyncing) return t.sauvegardes.comparaison;
   if (salon.saveNote?.kind === 'stuck') return t.sauvegardes.disqueMuet;
-  if (salon.saveNote?.kind === 'choice' || salon.saveNote?.kind === 'found')
+  if (
+    salon.saveNote?.kind === 'choice' ||
+    (salon.saveNote?.kind === 'found' && salon.saveNote.doubt !== 'date')
+  )
     return t.sauvegardes.choix.court;
   if (salon.saveChoice === 'continue' && salon.saveNote?.kind === 'newer')
     return t.sauvegardes.plusRecenteCourt;
@@ -38,7 +41,7 @@ function dated(label: string, at: number | null): string {
 
 /** « Aubrune, jour 41 » (hier à 21 h 05): les guillemets n'entourent que le nom. */
 function named(label: string, at: number | null): string {
-  const name = label === '' ? t.sauvegardes.sansNomRetrouvee : label;
+  const name = label === '' ? t.sauvegardes.sansNom : label;
   return fr`« ${name} » (${at === null ? t.sauvegardes.sansDate : when(at)})`;
 }
 
@@ -47,7 +50,7 @@ function foundText(
   role: SalonView['role'],
   peerName: string,
 ): string {
-  const texts = t.sauvegardes.retrouvee;
+  const texts = note.doubt === undefined ? t.sauvegardes.retrouvee : t.sauvegardes.retrouveeDoute;
   const [found, current] = [named(note.label, note.writtenAt), named(note.current, note.currentAt)];
   if (role === 'host')
     return note.where === 'here'
@@ -58,6 +61,14 @@ function foundText(
       ? texts.iciLaissee(peerName, found)
       : texts.iciInvite(peerName, found)
     : texts.invite(peerName, found, current);
+}
+
+/** Rien n'attend le choix de l'hôte: ce que lancer sans choisir fera, « Nouvelle partie » comprise. */
+function freeText(salon: SalonView): string {
+  if (salon.role !== 'host' || salon.saveNote?.kind !== 'found' || salon.saveNote.doubt !== 'date')
+    return '';
+  const texts = t.sauvegardes.retrouveeDoute;
+  return ` ${salon.saveChoice === 'new' ? texts.libreNeuve : texts.libre}`;
 }
 
 function noteText(note: SaveNoteView, role: SalonView['role'], peerName: string): string {
@@ -181,10 +192,22 @@ function MissingActions({
 }): JSX.Element | null {
   const note = salon.saveNote;
   const absent = note?.kind === 'conflict' && note.absent === true;
-  if (note?.kind !== 'unreceived' && note?.kind !== 'undelivered' && !absent) return null;
+  // « Jouer sans elle » est dit, et une retrouvée d'ici attend le choix: on peut encore y renoncer.
+  const missing = note?.kind === 'found' ? note.missing : undefined;
+  if (
+    note?.kind !== 'unreceived' &&
+    note?.kind !== 'undelivered' &&
+    missing === undefined &&
+    !absent
+  )
+    return null;
   const texts = t.sauvegardes.pasRecue;
-  const host = salon.role === 'host' && note.kind === 'unreceived';
-  const retry = note.kind === 'conflict' || !sansEssai(note.cause);
+  const host = salon.role === 'host' && (note?.kind === 'unreceived' || missing !== undefined);
+  const accepted = missing !== undefined || (note?.kind === 'unreceived' && note.accepted);
+  const cause =
+    missing ??
+    (note?.kind === 'unreceived' || note?.kind === 'undelivered' ? note.cause : undefined);
+  const retry = cause === undefined || !sansEssai(cause);
   return (
     <div class="ligne-actions">
       {retry && (
@@ -201,7 +224,7 @@ function MissingActions({
           {texts.reessayer}
         </button>
       )}
-      {host && !note.accepted && (
+      {host && !accepted && (
         <button
           type="button"
           class="lien petit"
@@ -211,7 +234,7 @@ function MissingActions({
           {texts.lancerQuandMeme}
         </button>
       )}
-      {host && note.accepted && (
+      {host && accepted && (
         <button
           type="button"
           class="lien petit"
@@ -224,6 +247,28 @@ function MissingActions({
         </button>
       )}
     </div>
+  );
+}
+
+/** Sous une sauvegarde retrouvée: l'accord « Jouer sans elle », qui vaut pour une autre partie. */
+function AlsoWithout({
+  salon,
+  peerName,
+  onAskOlder,
+}: {
+  salon: SalonView;
+  peerName: string;
+  onAskOlder: () => void;
+}): JSX.Element | null {
+  if (salon.saveNote?.kind !== 'found' || salon.saveNote.missing === undefined) return null;
+  const texts = t.sauvegardes.pasRecue;
+  return (
+    <>
+      <p class="petit texte-second" data-testid="sauvegarde-aussi-sans">
+        {salon.role === 'host' ? texts.aussiSans(peerName) : texts.aussiSansInvite(peerName)}
+      </p>
+      <MissingActions salon={salon} onAskOlder={onAskOlder} />
+    </>
   );
 }
 
@@ -471,12 +516,12 @@ function FoundList({
       <ul class="copies-liste" data-testid="choix-parties">
         <ChoiceRow
           save={{
-            label: note.label === '' ? texts.sansNomRetrouvee : note.label,
+            label: note.label === '' ? texts.sansNom : note.label,
             writtenAt: note.writtenAt,
             progress: note.progress,
             durationMs: null,
           }}
-          where={`${texts.retrouvee.plusRecente}, ${where}`}
+          where={`${note.doubt === undefined ? texts.retrouvee.plusRecente : texts.retrouveeDoute.ligne}, ${where}`}
           testId="sauvegarde-retrouvee"
           waiting={waiting}
           onChoose={
@@ -543,11 +588,14 @@ export function SaveBlock({
           data-note={salon.saveNote.kind}
         >
           <Icon name="warning" size="small" /> {noteText(salon.saveNote, salon.role, peerName)}
+          {freeText(salon)}
           {salon.saveNote.kind === 'unreceived' &&
             salon.saveNote.accepted &&
             ` ${t.sauvegardes.pasRecue.acceptee(peerName)}`}
         </p>
-        <MissingActions salon={salon} onAskOlder={onAskOlder} />
+        {salon.saveNote.kind !== 'found' && (
+          <MissingActions salon={salon} onAskOlder={onAskOlder} />
+        )}
       </>
     );
   if (salon.saveNote?.kind === 'choice')
@@ -582,6 +630,7 @@ export function SaveBlock({
       <div class="choix-sauvegarde">
         {note}
         <FoundList salon={salon} note={salon.saveNote} selfName={selfName} peerName={peerName} />
+        <AlsoWithout salon={salon} peerName={peerName} onAskOlder={onAskOlder} />
         {copies}
       </div>
     );
@@ -602,6 +651,9 @@ export function SaveBlock({
         <p data-testid="salon-sauvegarde-invite">{t.salon.choisiePar(hostName, detail)}</p>
         {progress}
         {note}
+        {salon.saveNote?.kind === 'found' && (
+          <AlsoWithout salon={salon} peerName={peerName} onAskOlder={onAskOlder} />
+        )}
         <PeerCopyLine salon={salon} peerName={peerName} />
       </>
     );

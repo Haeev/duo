@@ -60,7 +60,6 @@
       "kind": "line",
       "speaker": "marthe",
       "text": "Je sonnerai dix-neuf heures, puis plus rien jusqu'au matin. Les nuits de veillée, la cloche se tait: on écoute la voie.",
-      "emote": null,
       "next": null
     },
     "e2": {
@@ -79,7 +78,6 @@
       "kind": "line",
       "speaker": "marthe",
       "text": "Ta moitié tiendra la cloche du quai. Dis-lui: un coup. Sec. Pas de fioritures. Les fioritures, c'est pour les mariages.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -98,7 +96,6 @@
       "kind": "line",
       "speaker": "marthe",
       "text": "Honorine avait la fièvre, à sept ans. Je le maintiens. ... Je n'étais pas née. On me l'a raconté. Elle me l'a trop bien raconté.",
-      "emote": null,
       "next": null
     }
   }

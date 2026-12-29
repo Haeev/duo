@@ -60,7 +60,6 @@
       "kind": "line",
       "speaker": "anatole",
       "text": "Des pétales sur la voie. Article 12: « La voie est tenue dégagée. » ... Je n'ai rien vu. Il faisait nuit.",
-      "emote": null,
       "next": null
     },
     "e2": {
@@ -79,7 +78,6 @@
       "kind": "line",
       "speaker": "anatole",
       "text": "Votre barrière sent le lilas. Dis à ta moitié que c'est noté au rapport. En bien.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -98,7 +96,6 @@
       "kind": "line",
       "speaker": "anatole",
       "text": "On ne m'invite pas aux fêtes. Je passe après. Il reste toujours une fleur sur la lisse. Je suppose qu'elle est pour moi.",
-      "emote": null,
       "next": null
     }
   }

@@ -24,7 +24,6 @@
       "kind": "line",
       "speaker": "marthe",
       "text": "Le chat d'Achille a volé... Volé ? Vole ? Un chat, ça ne vole pas. Demande à Basile, lui au moins ne rira pas.",
-      "emote": null,
       "next": "dit"
     },
     "dit": {

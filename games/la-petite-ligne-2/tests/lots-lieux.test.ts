@@ -18,7 +18,7 @@ import { build } from 'vite';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import manifest from '../duo-game.json';
 import { dossierGabarit, PAQUET } from '../outils/lieu/source';
-import { placeLots, readLots } from '../outils/lots-lieux';
+import { missingSheets, placeLots, readLots } from '../outils/lots-lieux';
 import { plan } from '../outils/nouveau';
 import type { GameAction } from '../src/actions';
 import { ContentError, loadContent, type Content } from '../src/donnees/charger';
@@ -401,6 +401,27 @@ describe('gabarit: un lieu de plus', () => {
     expect(() => readLots(paquet)).toThrow(/lot\.json: portrait « habitant-du-lieu » sans dessin/);
     write(file, JSON.stringify(lot));
     expect(readLots(paquet)).toHaveLength(1);
+  });
+
+  it('un lieu monté à moitié se voit; fermé ou entier, rien à dire', () => {
+    const root = mkdtempSync(path.join(tmpdir(), 'duo-montage-'));
+    const put = (file: string): void => {
+      mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+      writeFileSync(path.join(root, file), '{}');
+    };
+    try {
+      const sheets = ['lot.json', 'plan/sols.json', 'lieu-du-jeu.json', 'dialogues/bonjour.json'];
+      for (const file of sheets) put(`donnees-src/lieux/essai/${file}`);
+      expect(missingSheets(root, 'essai'), 'fermé').toEqual([]);
+      // `pnpm lieu` seul: la carte et le plan, sans l'histoire.
+      for (const file of ['carte.json', 'plan.json']) put(`donnees/lieux/essai/${file}`);
+      expect(missingSheets(root, 'essai')).toEqual(['dialogues/bonjour.json', 'lieu.json']);
+      for (const file of ['lieu.json', 'dialogues/bonjour.json'])
+        put(`donnees/lieux/essai/${file}`);
+      expect(missingSheets(root, 'essai'), 'entier').toEqual([]);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 
   it('le lieu du gabarit, arrivé par son lot, est jouable comme les autres', async () => {

@@ -35,14 +35,12 @@
       "kind": "line",
       "speaker": "barnabe",
       "text": "Il pleut. Je ne coupe pas sous la pluie: le manche glisse, et les arbres ont l'air de pleurer. Ça me coupe la chanson.",
-      "emote": null,
       "next": null
     },
     "moitie": {
       "kind": "line",
       "speaker": "barnabe",
       "text": "Ta moitié est passée sous la pluie. Je lui ai tenu ma veste au-dessus de la tête. Elle fait un bon toit, ma veste.",
-      "emote": null,
       "next": null
     }
   }

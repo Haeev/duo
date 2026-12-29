@@ -69,6 +69,12 @@
       "gravite": "info",
       "secondaire": "info",
       "dit": "étapes qui exigent les deux joueurs au même endroit, avec le texte affiché (à relire)"
+    },
+    "avis-muet": {
+      "active": true,
+      "gravite": "alerte",
+      "secondaire": "alerte",
+      "dit": "toute étape qui donne un avis « Étape franchie » dit ce qui est fait (`doneText`, 60 signes au plus)"
     }
   }
 }

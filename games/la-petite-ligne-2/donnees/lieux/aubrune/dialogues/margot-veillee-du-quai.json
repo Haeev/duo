@@ -75,7 +75,6 @@
       "kind": "line",
       "speaker": "margot",
       "text": "Paulin a dit non à la veillée. On est là. Il se met toujours au même endroit: il dit que c'est pour surveiller la braise.",
-      "emote": null,
       "next": null
     },
     "e2": {
@@ -94,7 +93,6 @@
       "kind": "line",
       "speaker": "margot",
       "text": "Ta moitié et toi, passez à la ferme dans la semaine. Paulin a dit non. Il a déjà sorti deux chaises. Elles sont devant la porte.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -113,7 +111,6 @@
       "kind": "line",
       "speaker": "margot",
       "text": "À la ferme, le soir, on entend les bêtes. Ici, on entend les gens. Il faut les deux dans une semaine, sinon on penche.",
-      "emote": null,
       "next": null
     }
   }

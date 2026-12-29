@@ -39,7 +39,9 @@ function sceneForGuest(run: SceneRun): SceneRun {
  * la fin et l'heure du départ, qui a appelé la rame et ce qui la retient. Huit scènes rangées
  * feraient à elles seules deux fois le budget de la tranche, renvoyé à chaque changement.
  */
-function commonForGuest(common: CommonState): CommonState {
+function commonForGuest(state: CommonState): CommonState {
+  const common = { ...state };
+  delete common.dark;
   if (common.story === undefined) return common;
   const { tracked, scene, train, ending, departure } = common.story;
   const story: StoryState = {

@@ -60,7 +60,6 @@
       "kind": "line",
       "speaker": "barnabe",
       "text": "J'ai apporté des écorces de châtaignier: ça flotte, ça porte une coquille. Berthe en veut une pour la rivière. Je chante en les taillant.",
-      "emote": null,
       "next": null
     },
     "e2": {
@@ -79,7 +78,6 @@
       "kind": "line",
       "speaker": "barnabe",
       "text": "Ta moitié a une belle voix pour dire « attention, c'est chaud ». On l'entend du bout du parvis. Je la veux dans ma chanson.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -98,7 +96,6 @@
       "kind": "line",
       "speaker": "barnabe",
       "text": "Dans le bois, la nuit, je n'allume jamais rien. Les bêtes n'aiment pas. Ce soir, je leur ai demandé pardon d'avance.",
-      "emote": null,
       "next": null
     },
     "heure": {
@@ -121,7 +118,6 @@
       "kind": "line",
       "speaker": "barnabe",
       "text": "Devant la forge, à côté de celui de Mado. Pour les arbres que j'ai couchés. Un bûcheron qui ne dit pas merci, c'est un voleur.",
-      "emote": null,
       "next": null
     }
   }

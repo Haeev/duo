@@ -530,6 +530,14 @@ export function createSkittlesOverlay(options: SkittlesOverlayOptions): Skittles
     table.dismissEnd();
   }
 
+  /** Le geste en cours est oublié: il faudra relâcher la touche avant de doser de nouveau. */
+  function dropThrow(): void {
+    if (holding) table.setGauge(null);
+    holding = false;
+    held = 0;
+    armed = false;
+  }
+
   function handleInput(dt: number, w: ReadonlyWorld, me: PlayerIndex, role: string | null): void {
     const input = options.input;
     if (input === null) return;
@@ -634,19 +642,18 @@ export function createSkittlesOverlay(options: SkittlesOverlayOptions): Skittles
       const blocked = options.blocked?.() === true;
       if (blocked || wasBlocked) {
         // Il faudra relâcher la touche qui referme l'écran avant de doser de nouveau.
-        if (holding) {
-          table.setGauge(null);
-          // Le guetteur voit la jauge par la visée envoyée: sans ce dernier envoi, elle s'y figerait.
-          if (role === 'thrower') {
-            sentAim = { aimTenths: Math.round(aimValue), spin, gauge: null };
-            send({ type: 'skittles_aim', ...sentAim });
-          }
+        // Le guetteur voit la jauge par la visée envoyée: sans ce dernier envoi, elle s'y figerait.
+        if (holding && role === 'thrower') {
+          sentAim = { aimTenths: Math.round(aimValue), spin, gauge: null };
+          send({ type: 'skittles_aim', ...sentAim });
         }
-        holding = false;
-        held = 0;
-        armed = false;
+        dropThrow();
         wasBlocked = blocked;
-      } else if (w !== null && me !== null && dt > 0) handleInput(dt, w, me, role);
+      } else {
+        // Hors partie, aucun geste ne reste en cours: il partirait seul à la suivante.
+        if (role === null) dropThrow();
+        if (w !== null && me !== null && dt > 0) handleInput(dt, w, me, role);
+      }
       for (const action of WATCHED) previous.set(action, options.input?.isDown(action) ?? false);
       if (!visible) return;
       const zoom = Number(options.layer.style.zoom) || 1;
@@ -741,6 +748,8 @@ export function createSkittlesOverlay(options: SkittlesOverlayOptions): Skittles
     onEvent(event) {
       const me = options.local();
       if (event.type === 'skittles_invited') inviteDismissed = false;
+      // La fin et le début peuvent arriver sans une image entre les deux.
+      if (event.type === 'skittles_started' || event.type === 'skittles_ended') dropThrow();
       if (event.type === 'skittles_started') {
         closeCard();
         lastRole = null;
@@ -755,6 +764,8 @@ export function createSkittlesOverlay(options: SkittlesOverlayOptions): Skittles
       } else if (event.type === 'skittles_left' && event.player !== me && me !== null) {
         const w = options.world();
         if (w !== null) showNotice(fillText(T.left, { nom: w.players[event.player].name }));
+        // La consigne de qui joue seul ne recouvre pas ce départ.
+        lastRole = table.roleOf(me);
       } else if (event.type === 'skittles_ended' && me !== null && event.players.includes(me)) {
         openCard(event, options.world());
       }

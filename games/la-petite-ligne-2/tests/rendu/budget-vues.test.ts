@@ -146,11 +146,11 @@ describe('ordre de dessin des sols', () => {
 
 describe('tri des exemplaires d’un maillage fusionné', () => {
   /** Un exemplaire tous les 2 m sur 60 m de côté: un triangle dressé de 1 à 7 m. */
-  function field(eye: Eye): { mesh: Mesh; pieces: FusedPiece[] } {
+  function field(eye: Eye, shift = 0): { mesh: Mesh; pieces: FusedPiece[] } {
     const pieces: FusedPiece[] = [];
     const positions: number[] = [];
     for (let i = 0; i < 900; i++) {
-      const x = (i % 30) * 2;
+      const x = (i % 30) * 2 + shift;
       const z = Math.floor(i / 30) * 2;
       const height = 1 + ((i * 7) % 13) / 2;
       positions.push(x, 0, z, x + 1, 0, z, x, height, z + 0.5);
@@ -237,6 +237,28 @@ describe('tri des exemplaires d’un maillage fusionné', () => {
     }
     // Le tri tient plusieurs images: il n'est pas refait à chacune.
     expect(refreshed).toBeLessThan(120);
+  });
+
+  it('n’en refait que quelques-uns par image en marchant, jamais tous', () => {
+    const eye: Eye = { camera: camera(30, 30, 0.8, 0.8, 20) };
+    const cam = eye.camera;
+    if (cam === null) throw new Error('caméra absente');
+    const meshes = Array.from({ length: 40 }, (_, i) => field(eye, i * 0.01).mesh);
+    for (const mesh of meshes) drawn(mesh, cam);
+    let worst = 0;
+    let total = 0;
+    // 20 m à 4 m/s, soixante images par seconde.
+    for (let step = 0; step < 300; step++) {
+      const before = meshes.map((mesh) => mesh.geometry.index?.version);
+      aim(cam, 30 + (step * 4) / 60, 30, 0.8, 0.8);
+      for (const mesh of meshes) (mesh.onBeforeRender as (...args: unknown[]) => void)(0, 0, cam);
+      const redone = meshes.filter((mesh, i) => mesh.geometry.index?.version !== before[i]).length;
+      worst = Math.max(worst, redone);
+      total += redone;
+    }
+    expect(total).toBeGreaterThan(200);
+    // Relevé du 2026-12-29: 7 au pire sur 40.
+    expect(worst).toBeLessThanOrEqual(8);
   });
 
   it('refait le choix après un zoom avant, sur place', () => {

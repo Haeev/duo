@@ -34,14 +34,12 @@
       "kind": "line",
       "speaker": "basile",
       "text": "J'achète les bûches. Un euro quarante.",
-      "emote": null,
       "next": "n3"
     },
     "n3": {
       "kind": "line",
       "speaker": "basile",
       "text": "Pas de crédit.",
-      "emote": null,
       "next": "choix"
     },
     "choix": {
@@ -102,7 +100,6 @@
       "kind": "line",
       "speaker": "basile",
       "text": "Pas la place. Ou pas les sous. Reviens.",
-      "emote": null,
       "next": null
     }
   }

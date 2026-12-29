@@ -94,7 +94,6 @@
       "kind": "line",
       "speaker": "leon",
       "text": "Ta moitié sait faire des ricochets ? Moi, j'en fais douze. Enfin... sept. Dis-lui de venir au bief, je lui montre les sept.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -113,7 +112,6 @@
       "kind": "line",
       "speaker": "leon",
       "text": "Jeanne se cache derrière le banc pour rester plus tard. Moi, je me cache mieux. Enfin... papa m'a trouvé en premier. Mais mieux.",
-      "emote": null,
       "next": null
     }
   }

@@ -117,6 +117,7 @@ function counterContent(): Content {
             {
               id: 'nouvelle',
               objective: 'Écoute la nouvelle d’Odette.',
+              doneText: 'Odette a dit la nouvelle.',
               target: { villager: KEEPER },
               done: [{ type: 'remembered', key: STEP_DONE, equals: true }],
               together: false,

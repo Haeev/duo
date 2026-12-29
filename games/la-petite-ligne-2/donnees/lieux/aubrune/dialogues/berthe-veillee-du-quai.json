@@ -75,7 +75,6 @@
       "kind": "line",
       "speaker": "berthe",
       "text": "Toute la semaine, je parle à une meule. À la veillée, je parle à des gens. Ils répondent plus vite, mais ils grincent autant.",
-      "emote": null,
       "next": null
     },
     "e2": {
@@ -94,7 +93,6 @@
       "kind": "line",
       "speaker": "berthe",
       "text": "Ta moitié m'a demandé des nouvelles du moulin. Il tourne. Dis-lui qu'il tourne rond, et que c'est gentil d'avoir demandé.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -113,7 +111,6 @@
       "kind": "line",
       "speaker": "berthe",
       "text": "Je descends du moulin à pied, par le chemin. Je remonte à la lanterne. Ça fait la plus belle route de ma semaine.",
-      "emote": null,
       "next": null
     }
   }

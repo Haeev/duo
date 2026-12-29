@@ -7,7 +7,7 @@
  * le nord (le haut de l'écran est au nord); le lacet croît dans le sens horaire vu du dessus
  * (PI/2: le haut de l'écran est à l'est).
  */
-import { focusFor, SCENE_LOOK, type FocusPoint } from './regard';
+import { currentShot, filmedPerson, focusFor, SCENE_LOOK, type FocusPoint } from './regard';
 import { RENDER_SETTINGS } from './reglages';
 
 export type CameraSettings = { readonly [K in keyof typeof RENDER_SETTINGS.camera]: number } & {
@@ -122,6 +122,11 @@ export function screenToWorld(yaw: number, right: number, up: number): { x: numb
   return { x: right * cos + up * sin, y: right * sin - up * cos };
 }
 
+/** Plus court tour d'un lacet à l'autre (radians, de -pi à pi). */
+function turnBetween(from: number, to: number): number {
+  return Math.atan2(Math.sin(to - from), Math.cos(to - from));
+}
+
 /** Format d'écran supposé pour borner le regard d'une scène (l'anneau, lui, lit le vrai). */
 const SCENE_ASPECT = 16 / 9;
 
@@ -137,6 +142,11 @@ export class CameraRig {
   /** Regard d'une scène: part du chemin faite vers son point (0: le joueur), et ce point. */
   private look = 0;
   private lookAt: FocusPoint = { x: 0, y: 0 };
+  /** La vue suit un plan. */
+  private watching = false;
+  /** Cadrage d'un plan (lacet en radians, largeur en m) et part du chemin faite vers lui. */
+  private framing = { yaw: 0, width: 0 };
+  private framed = 0;
   /** Vibration: dernière demande vue, temps restant, durée totale, horloge des secousses. */
   private shakeSeen = shakeRequests.serial;
   private shakeLeft = 0;
@@ -210,7 +220,9 @@ export class CameraRig {
 
     // Regard d'une scène: la vue glisse du joueur au point proposé, et revient de même.
     const focus = focusFor(target, viewRadius(this.pose(), SCENE_ASPECT));
+    this.watching = focus !== null;
     if (focus !== null) this.lookAt = { x: focus.x, y: focus.y };
+    this.frame(dt, focus === null ? null : (currentShot()?.view ?? null));
     this.look += ((focus === null ? 0 : 1) - this.look) * approach(dt, SCENE_LOOK.halfLife);
 
     // Suivi: léger retard, anticipation dans le sens de la marche.
@@ -221,11 +233,34 @@ export class CameraRig {
   }
 
   /**
-   * Point qu'une scène fait regarder, `null` hors de ce regard: ce qui le cache s'efface aussi,
-   * tant que la vue est plus près de lui que du joueur.
+   * L'habitant qu'une scène fait regarder, `null` hors de ce regard: ce qui le cache s'efface aussi,
+   * tant que la vue est plus près de lui que du joueur. Un lieu montré n'efface rien (`regard.ts`).
    */
   gaze(): FocusPoint | null {
-    return this.look > 0.5 ? this.lookAt : null;
+    return this.look > 0.5 ? filmedPerson() : null;
+  }
+
+  /**
+   * L'objet que la scène montre en ce moment, `null`: aucun. Il reste plein, même devant le joueur
+   * (debout derrière la maison en ruine, il l'effaçait); tout le reste s'efface comme d'habitude.
+   */
+  shows(): string | null {
+    return this.watching ? (currentShot()?.shows ?? null) : null;
+  }
+
+  /** Glisse vers le cadrage demandé par le plan, ou revient à celui du joueur (`null`). */
+  private frame(dt: number, wanted: { readonly yaw: number; readonly width: number } | null): void {
+    const k = approach(dt, SCENE_LOOK.halfLife);
+    if (wanted !== null) {
+      const yaw = wanted.yaw * DEG;
+      const { framing } = this;
+      // D'un cadrage à l'autre sans saut; le premier est pris tel quel (il ne pèse encore rien).
+      const share = this.framed === 0 ? 1 : k;
+      framing.yaw += turnBetween(framing.yaw, yaw) * share;
+      framing.width += (wanted.width - framing.width) * share;
+    }
+    this.framed += ((wanted === null ? 0 : 1) - this.framed) * k;
+    if (wanted === null && this.framed < 1e-3) this.framed = 0;
   }
 
   private goal(target: CameraTarget, bounds: MapBounds): { x: number; y: number } {
@@ -251,25 +286,33 @@ export class CameraRig {
 
   /** Lacet affiché (radians): le déplacement, l'audio et les panneaux le lisent. */
   yawAngle(): number {
-    return this.yaw;
+    return this.framed === 0
+      ? this.yaw
+      : wrapAngle(this.yaw + turnBetween(this.yaw, this.framing.yaw) * this.framed);
+  }
+
+  /** Largeur affichée (m): celle du joueur, ou celle du plan d'une scène. */
+  private shownWidth(): number {
+    return this.width + (this.framing.width - this.width) * this.framed;
   }
 
   pose(): CameraPose {
     const s = this.settings;
     const full = s.pitchFullWidth ?? s.maxWidth;
-    const t = Math.min(1, Math.max(0, (this.width - s.minWidth) / (full - s.minWidth)));
+    const width = this.shownWidth();
+    const t = Math.min(1, Math.max(0, (width - s.minWidth) / (full - s.minWidth)));
     // Adouci surtout tout près: l'inclinaison retrouve vite sa plongée entière en s'éloignant.
     const eased = 1 - (1 - t) * (1 - t);
     // Vibration: deux sinus désaccordés, amortis au carré jusqu'à zéro.
     const fade = this.shakeTotal > 0 ? (this.shakeLeft / this.shakeTotal) ** 2 : 0;
-    const amp = fade * CAMERA_SHAKE.share * this.width;
+    const amp = fade * CAMERA_SHAKE.share * width;
     const phase = this.shakeClock * CAMERA_SHAKE.hertz * TAU;
     return {
       x: this.x + amp * Math.sin(phase),
       y: this.y + amp * Math.sin(phase * 1.37 + 1),
-      yaw: this.yaw,
+      yaw: this.yawAngle(),
       pitch: (s.pitchNearDeg + (s.pitchFarDeg - s.pitchNearDeg) * eased) * DEG,
-      width: this.width,
+      width,
     };
   }
 }

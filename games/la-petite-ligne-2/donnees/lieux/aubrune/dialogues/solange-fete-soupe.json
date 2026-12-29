@@ -79,7 +79,6 @@
       "kind": "line",
       "speaker": "solange",
       "text": "Ta moitié et toi, au jury. Ne souriez pas en goûtant: un juré qui sourit, c'est un spectateur. Froncez. Voilà.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -98,7 +97,6 @@
       "kind": "line",
       "speaker": "solange",
       "text": "J'ai goûté en fermant les yeux, comme au théâtre quand la pièce est mauvaise. Là, c'était pour mieux sentir. Nuance.",
-      "emote": null,
       "next": null
     }
   }

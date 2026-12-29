@@ -10,9 +10,11 @@ export const DECOR_CALLS = INK_SETTINGS.budget.calls - 21 * 2 * 2;
 /**
  * Triangles: la part du décor (`INK_SETTINGS.budget.decor`); les personnages et les effets ont le
  * reste. Relevé de tous les points du graphe, vue de 28 m, quatre heures
- * (`tests/longues/budget-points-de-vue.longue.ts`, 2026-12-29): 177 478 à Aubrune (porte de la
- * forge, 18 h; 177 400 à tw5, 7 h 30), 114 108 à Hautefonte (bout du quai 9, 7 h 30). La marge est
- * pour ce qui reste à poser. Ces bornes ne se relèvent pas.
+ * (`tests/longues/budget-points-de-vue.longue.ts`, 2026-12-29, tête 936150ae du
+ * tramway fusionnée): 179 849 à Aubrune (tw5, 7 h 30; 176 878 à la porte de la forge, 18 h),
+ * 112 274 à Hautefonte (bout du quai 9, 7 h 30; sans aucune rame de tramway). À Aubrune, il reste
+ * 151 triangles sous la cible de 180 000: le prochain objet posé à tw5 la dépasse, il doit y
+ * reprendre ce qu'il ajoute. Ces bornes ne se relèvent pas.
  */
 export const DECOR_CEILING: Readonly<Record<string, number>> = {
   aubrune: INK_SETTINGS.budget.decor,

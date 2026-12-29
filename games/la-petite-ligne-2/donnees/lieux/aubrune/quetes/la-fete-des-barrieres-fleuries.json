@@ -49,6 +49,7 @@
         {
           "id": "bouquet",
           "objective": "Les lisses du garde attendent leurs fleurs: porte trois coquelicots à Firmin. Faute de fleurs, trois radis du potager.",
+          "doneText": "Les lisses du garde sont garnies.",
           "target": {
             "villager": "firmin"
           },

@@ -60,7 +60,6 @@
       "kind": "line",
       "speaker": "basile",
       "text": "Treillis neuf. En chêne. Ça tiendra les fleurs.",
-      "emote": null,
       "next": null
     },
     "e2": {
@@ -79,7 +78,6 @@
       "kind": "line",
       "speaker": "basile",
       "text": "Ta moitié. Bons bras. Dis-lui.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -98,7 +96,6 @@
       "kind": "line",
       "speaker": "basile",
       "text": "Une barrière. Du bois, des fleurs. Bien.",
-      "emote": null,
       "next": null
     }
   }

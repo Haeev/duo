@@ -79,7 +79,6 @@
       "kind": "line",
       "speaker": "odette",
       "text": "Ta moitié a froid ? Amène-la près du brasero. Je sais tout, y compris qui a les mains gelées. Vous deux.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -98,7 +97,6 @@
       "kind": "line",
       "speaker": "odette",
       "text": "Un camion de laitier, j'ai dit. Je le maintiens. Mais je veille quand même: on ne sait jamais ce qu'un laitier peut livrer.",
-      "emote": null,
       "next": null
     }
   }

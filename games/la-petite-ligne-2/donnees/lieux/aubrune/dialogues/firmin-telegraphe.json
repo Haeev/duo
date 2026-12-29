@@ -17,7 +17,6 @@
       "kind": "line",
       "speaker": "firmin",
       "text": "Signal: oui. Voie: oui. Commande: oui. Pendule: demain, si l'autre tête de mule vient. Trois et demi sur quatre.",
-      "emote": null,
       "next": "n2"
     },
     "n2": {
@@ -31,14 +30,12 @@
       "kind": "line",
       "speaker": "firmin",
       "text": "On n'a pas de cafetière non plus. Depuis trente ans. Elle le sait: c'est de l'humour de mécanicienne.",
-      "emote": null,
       "next": "fin"
     },
     "n3-compte-1": {
       "kind": "line",
       "speaker": "firmin",
       "text": "Je compte toujours. C'est mon métier.",
-      "emote": null,
       "next": "fin"
     },
     "n3": {
@@ -64,7 +61,6 @@
       "kind": "line",
       "speaker": "firmin",
       "text": "Dors tôt. Lave-toi. Demain, il y aura des gens. Ça ne nous est pas arrivé depuis 1987.",
-      "emote": null,
       "next": null
     }
   }

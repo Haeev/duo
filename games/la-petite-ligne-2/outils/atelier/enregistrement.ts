@@ -15,7 +15,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import * as prettier from 'prettier';
 import type { SourceOperation } from '../../src/atelier/types';
-import { appliquer, fabriquer } from '../lieu/chaine.ts';
+import { fabriquer, livrer } from '../lieu/chaine.ts';
 import { dans as dansPolygone } from '../lieu/geometrie.ts';
 import {
   appliquerOperations,
@@ -25,7 +25,6 @@ import {
 import { ErreurPlan, type PlanSource } from '../lieu/schema.ts';
 import {
   chargerContexte,
-  dossierLieu,
   dossierPlan,
   ecrirePlan,
   lirePlan,
@@ -457,7 +456,7 @@ export async function enregistrerOperations(
     const planDir = path.relative(paquet, dossier);
     for (const chemin of ecrirePlan(dossier, apres, aEcrire))
       source.push(path.join(planDir, chemin).split(path.sep).join('/'));
-    fabriques = appliquer(dossierLieu(traduction.lieu, paquet), fabrication.fichiers, true)
+    fabriques = livrer(traduction.lieu, paquet, fabrication.fichiers, true)
       .filter((c) => c.etat !== 'inchangé')
       .map((c) => `donnees/lieux/${traduction.lieu}/${c.chemin}`);
   }

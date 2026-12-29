@@ -44,14 +44,12 @@
       "kind": "line",
       "speaker": "ambroise",
       "text": "Qu'est-ce que c'est ? Un cadeau. Je n'en veux pas. Pose-le sur l'établi. Pas là. Là. Bon. Merci. N'en parlons plus.",
-      "emote": null,
       "next": null
     },
     "moitie": {
       "kind": "line",
       "speaker": "ambroise",
       "text": "Ta moitié, et maintenant toi. Je vais devoir ranger. J'ai horreur de ranger. Je le ferai avec soin.",
-      "emote": null,
       "next": null
     }
   }

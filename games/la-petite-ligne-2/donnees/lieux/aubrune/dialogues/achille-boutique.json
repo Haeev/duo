@@ -44,14 +44,12 @@
       "kind": "line",
       "speaker": "achille",
       "text": "Je prends les œufs, les pommes, les mûres, et les bûches pour le four. Un œuf, je le paie ce qu'il vaut: un euro.",
-      "emote": null,
       "next": "n3"
     },
     "n3": {
       "kind": "line",
       "speaker": "achille",
       "text": "Et je vends le pain. Encore tiède. Le tiède, c'est le souvenir du four.",
-      "emote": null,
       "next": "choix"
     },
     "choix": {
@@ -113,7 +111,6 @@
       "kind": "line",
       "speaker": "achille",
       "text": "Il te manque quelques sous. Le pain attendra. Il est patient, lui: c'est moi qui me lève tôt.",
-      "emote": null,
       "next": null
     }
   }

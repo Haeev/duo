@@ -44,14 +44,12 @@
       "kind": "line",
       "speaker": "firmin",
       "text": "Un cadeau. Reçu à l'heure dite, en bon état. Je signe. ... C'est une habitude. Merci, garde.",
-      "emote": null,
       "next": null
     },
     "moitie": {
       "kind": "line",
       "speaker": "firmin",
       "text": "Deuxième colis du même foyer: ta moitié a livré le premier. Je vais ouvrir une ligne au registre: « Arrivages agréables ».",
-      "emote": null,
       "next": null
     }
   }

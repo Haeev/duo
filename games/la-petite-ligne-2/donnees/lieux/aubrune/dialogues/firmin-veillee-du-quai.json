@@ -75,7 +75,6 @@
       "kind": "line",
       "speaker": "firmin",
       "text": "Les soirs de veillée, je n'annonce rien. Aucun départ, aucune arrivée. C'est le seul moment où un chef de halte est en avance.",
-      "emote": null,
       "next": null
     },
     "e2": {
@@ -94,7 +93,6 @@
       "kind": "line",
       "speaker": "firmin",
       "text": "Ta moitié est là ? Bien. Le banc est prévu pour deux. Je l'ai mesuré: deux gardes, ou un Ambroise avec ses coudes.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -113,7 +111,6 @@
       "kind": "line",
       "speaker": "firmin",
       "text": "Mon oncle veillait seul sur ce quai. Ce soir, on est une vingtaine. Je ne sais pas ce qu'il en dirait. Si. Il dirait: « Enfin. »",
-      "emote": null,
       "next": null
     }
   }

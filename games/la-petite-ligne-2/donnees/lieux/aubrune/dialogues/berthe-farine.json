@@ -34,14 +34,12 @@
       "kind": "line",
       "speaker": "berthe",
       "text": "Tiens: la première mouture. Elle est grise, elle est moche, elle est à nous.",
-      "emote": null,
       "next": "fin"
     },
     "fin": {
       "kind": "line",
       "speaker": "berthe",
       "text": "Et donne ton registre. « Berthe Lavergne, Meunière. » Avec un grand M. C'est un métier, pas un passe-temps.",
-      "emote": null,
       "next": null
     }
   }
