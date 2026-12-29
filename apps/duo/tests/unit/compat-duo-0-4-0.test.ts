@@ -112,10 +112,24 @@ describe('un Duo 0.4.0 en face comprend tout ce que celui-ci envoie', () => {
     }
     await openSalon(net, a, b);
     await play(net, a, b);
-    b.liaison.stopMatch('disconnect-stop');
+    /** Le lien tombe, `stopper` arrête la partie de son côté, puis le lien revient. */
+    const stopWhileCut = async (stopper: Machine): Promise<void> => {
+      net.cut('192.168.1.10', '192.168.1.20');
+      await until(net, 'coupure vue', () =>
+        [a, b].every((machine) => machine.state().match?.phase === 'link-lost'),
+      );
+      await stopper.platform.handleIntent('match:stop', null);
+      await until(net, 'arrêtée ici', () => stopper.state().match === null);
+      net.restore('192.168.1.10', '192.168.1.20');
+    };
+    await stopWhileCut(b);
     await until(net, 'fin', () => a.state().match === null && b.state().match === null);
+    // L'invité est rentré à l'accueil: il rejoint.
+    await until(net, 'invitation', () => b.state().invitation !== null);
+    await b.platform.handleIntent('salon:join', null);
+    await until(net, 'revenu', () => a.state().salon?.peerSeat === 'joined');
     await play(net, a, b);
-    a.liaison.stopMatch('disconnect-stop');
+    await stopWhileCut(a);
     await until(net, 'fin', () => a.state().match === null && b.state().match === null);
     await settle(net, 300);
     const read = { session: published.HostSessionSchema, intent: published.GuestIntentSchema };

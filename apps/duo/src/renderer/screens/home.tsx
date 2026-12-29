@@ -11,6 +11,7 @@ import { FullscreenSetting } from '../ui/fullscreen-setting';
 import { markScreenChange, useEscape, useInitialFocus } from '../ui/keyboard';
 import { AppUpdateBanner } from '../ui/app-update-banner';
 import { UpdateBanner, gateFor, gateReason, majTextes } from '../ui/update-banner';
+import { ClockGap } from './clock-gap';
 import { PairingReminder } from './pairing-dialog';
 
 export type Tab = 'home' | 'library' | 'settings';
@@ -121,6 +122,7 @@ function Home({ state, profile }: { state: AppState; profile: Profile }): JSX.El
   return (
     <section class="accueil" data-testid="ecran-accueil">
       <PresenceCard state={state} profile={profile} />
+      <ClockGap state={state} />
       {state.pairing !== null && !state.pairing.open && <PairingReminder request={state.pairing} />}
       <div class="accueil-actions">
         <div class="carte carte-action">

@@ -225,7 +225,7 @@ describe('l’auteur d’une étape', () => {
   it('Mado ne réclame rien pour qui a déjà sa hache forgée (BQ04)', () => {
     for (const [forged, node, said] of [
       [0, 'a2', /apporte une hache, trois pierres et deux bûches/],
-      [1, 'les-deux', /^Deux haches forgées/],
+      [1, 'a2', /^Voilà la tienne\. S'il manque la sienne/],
     ] as const) {
       const sim = atForge();
       if (forged > 0) giveItem(contextOf(sim), 1, 'hache-forgee', 1);

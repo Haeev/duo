@@ -14,6 +14,8 @@ export const PARTS = {
   niveau: '.lpl-quilles .lpl-quilles-niveau',
   score: '.lpl-quilles .lpl-quilles-score',
   'titre de scène': '.scene-say > .scene-title',
+  tronc: '.lpl-quilles .lpl-quilles-tronc',
+  réplique: '.lpl-quilles .lpl-quilles-replique',
 } as const;
 export type Part = keyof typeof PARTS | 'personnage';
 

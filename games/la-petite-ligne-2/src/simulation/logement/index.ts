@@ -18,7 +18,8 @@ import { endGestureOf, startGesture } from '../noyau/gestes';
 import { bodyCollides } from '../noyau/grille';
 import { currentBlockers, findProp } from '../noyau/obstacles';
 import type { GameSystem, Interruption, SimContext } from '../noyau/systemes';
-import { recall, remember, signFact } from '../regles/memoire';
+import { noteBuilding } from '../quetes/auteurs';
+import { recall, remember } from '../regles/memoire';
 import type { SlotRef } from '../sac/cases';
 import { areaSlots, countItem, removeItem, setStack, stackAt } from '../sac/inventaire';
 import {
@@ -100,7 +101,7 @@ function refreshComfort(sim: SimContext, ctx: Ctx): void {
 }
 
 /** Finit l'étape si tout y est (matériaux, argent, travail); la pièce est restaurée après la dernière. */
-function tryAdvance(sim: SimContext, player: PlayerIndex, ctx: Ctx, room: RoomDef): void {
+function tryAdvance(sim: SimContext, ctx: Ctx, room: RoomDef): void {
   const progress = ctx.state.rooms[room.id];
   const stage = progress === undefined ? undefined : room.stages[progress.stage];
   if (progress === undefined || stage === undefined) return;
@@ -117,12 +118,7 @@ function tryAdvance(sim: SimContext, player: PlayerIndex, ctx: Ctx, room: RoomDe
       ctx.state.working[0] === room.id ? null : ctx.state.working[0],
       ctx.state.working[1] === room.id ? null : ctx.state.working[1],
     ];
-    const restored = factKey(sim, ctx.def, room.id);
-    remember(sim, restored, RESTORED, 'duo');
-    // Au marteau, chaque coup compte; sans marteau (matériaux, argent), à qui a mis le dernier.
-    const hands = progress.hands ?? [player];
-    signFact(sim, restored, hands.length === 2 ? 'duo' : (hands[0] ?? player));
-    delete progress.hands;
+    remember(sim, factKey(sim, ctx.def, room.id), RESTORED, 'duo');
   } else progress.stage = finished + 1;
   sim.touch('place');
   sim.emit({ type: 'room_progress', housing: ctx.def.id, room: room.id, stage: finished, done });
@@ -159,9 +155,10 @@ function supply(sim: SimContext, player: PlayerIndex, ctx: Ctx, room: RoomDef): 
     return;
   }
   begin(ctx, room);
+  noteBuilding(sim, player, factKey(sim, ctx.def, room.id));
   sim.touch('players');
   sim.touch('place');
-  tryAdvance(sim, player, ctx, room);
+  tryAdvance(sim, ctx, room);
 }
 
 /** Paie le reste de l'étape: le coffre commun d'abord, la bourse de qui paie pour compléter. */
@@ -201,8 +198,9 @@ function payStage(sim: SimContext, player: PlayerIndex, ctx: Ctx, room: RoomDef)
   if (progress.stage === room.stages.length - 1)
     remember(sim, factKey(sim, ctx.def, paidFactDetail(room.id)), true, 'duo');
   begin(ctx, room);
+  noteBuilding(sim, player, factKey(sim, ctx.def, room.id));
   sim.touch('place');
-  tryAdvance(sim, player, ctx, room);
+  tryAdvance(sim, ctx, room);
 }
 
 function work(sim: SimContext, player: PlayerIndex, ctx: Ctx, room: RoomDef, on: boolean): void {
@@ -230,6 +228,7 @@ function work(sim: SimContext, player: PlayerIndex, ctx: Ctx, room: RoomDef, on:
   }
   ctx.state.working[player] = room.id;
   begin(ctx, room);
+  noteBuilding(sim, player, factKey(sim, ctx.def, room.id));
   sim.touch('place');
   startGesture(sim, player, {
     clip: HOUSING_TUNING.workClip,
@@ -237,7 +236,7 @@ function work(sim: SimContext, player: PlayerIndex, ctx: Ctx, room: RoomDef, on:
     until: sim.world.tick + Math.round(HOUSING_TUNING.workGestureSeconds * SIM_HZ),
     long: true,
   });
-  tryAdvance(sim, player, ctx, room);
+  tryAdvance(sim, ctx, room);
 }
 
 /** L'étape en cours a-t-elle reçu ses matériaux et son argent ? Sinon, rien à faire au marteau. */
@@ -382,15 +381,10 @@ function stepWork(sim: SimContext, ctx: Ctx): void {
     const progress = ctx.state.rooms[roomId];
     if (room === undefined || progress === undefined) continue;
     const together = working[0] === roomId && working[1] === roomId;
-    const hands = ([0, 1] as const).filter(
-      (p) => working[p] === roomId || progress.hands?.includes(p) === true,
-    );
-    if (hands.length !== (progress.hands?.length ?? 0)) {
-      progress.hands = hands;
-      sim.touch('place');
-    }
+    for (const p of [0, 1] as const)
+      if (working[p] === roomId) noteBuilding(sim, p, factKey(sim, ctx.def, roomId), false);
     progress.work += sim.dt * (together ? HOUSING_TUNING.duoWorkRate : 1);
-    tryAdvance(sim, working[0] === roomId ? 0 : 1, ctx, room);
+    tryAdvance(sim, ctx, room);
   }
 }
 
@@ -834,8 +828,10 @@ function onInterrupt(sim: SimContext, player: PlayerIndex, why: Interruption): v
     const state = pstate.housing?.[def.id];
     if (state === undefined) continue;
     release(sim, player, { place, pstate, def, state });
-    if (why !== 'reload' || !state.decorating[player]) continue;
+    // Personne ne tient plus rien à la reprise: ni mode déco, ni marteau (le chantier avancerait seul).
+    if (why !== 'reload' || (!state.decorating[player] && state.working[player] === null)) continue;
     state.decorating[player] = false;
+    state.working[player] = null;
     sim.touch('place');
   }
 }

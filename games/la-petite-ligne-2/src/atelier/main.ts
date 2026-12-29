@@ -1843,13 +1843,17 @@ window.atelier = api;
  * Rejoue des opérations déjà résolues (le pilote, après un rechargement de la page): hors du
  * contrat `AtelierApi`, elle ne sert qu'à lui.
  */
-function replay(list: readonly SourceOperation[]): number {
+function replay(list: readonly SourceOperation[]): { oubliees: string[] } {
   const result = replayOperations(base, list, opened.content);
   files = result.files;
   content = result.content;
-  operations = [...list];
+  operations = [...result.kept];
   contentChanged();
-  return operations.length;
+  return {
+    oubliees: result.dropped.map(
+      ({ op, why }) => `${op.op} ${op.op === 'poser' ? op.objet.id : op.id} (${why})`,
+    ),
+  };
 }
 window.atelierPilote = {
   rejouer: replay,

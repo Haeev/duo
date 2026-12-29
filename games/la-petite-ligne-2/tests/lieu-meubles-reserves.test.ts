@@ -1,7 +1,11 @@
 // Un meuble réservé au lot d'un autre lieu est refusé par le contrôle du lieu et par l'Atelier: le jeu
 // livré, où ce lieu est fermé, ne chargerait pas celui qui le cite.
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { appliquerOperations } from '../outils/lieu/operations';
+import { fautesReserves } from '../outils/lieu/reserves';
 import { ErreurPlan, type PlanSource } from '../outils/lieu/schema';
 import { chargerContexte, dossierPlan, lirePlan } from '../outils/lieu/source';
 import { validerPlan } from '../outils/lieu/valider';
@@ -43,6 +47,47 @@ describe('meubles réservés à un autre lieu', () => {
       expect.stringMatching(/« bidon-d-huile » est réservé au lot de hautefonte/),
     );
     expect(dites.join()).toContain(ou === 'dehors' ? 'mobilier.json' : `${ou}.json`);
+  });
+
+  it('la nature aussi: un arbre, et le meuble posé pour une ressource; une essence n’est pas un meuble', () => {
+    const [arbre] = plan.nature.arbres;
+    const [ressource] = plan.nature.ressources;
+    if (arbre === undefined || ressource === undefined) throw new Error('nature vide');
+    const dites = (nature: Partial<PlanSource['nature']>): string =>
+      fautesReserves({ ...plan, nature: { ...plan.nature, ...nature } }).join();
+    const type = 'bidon-d-huile';
+    expect(dites({ arbres: [{ ...arbre, type }] })).toMatch(
+      /nature\.json: « .* »: « bidon-d-huile »/,
+    );
+    const { type_ressource } = plan.nature;
+    expect(dites({ type_ressource: { ...type_ressource, [ressource.nature]: type } })).toContain(
+      'nature.json: « bidon-d-huile » est réservé',
+    );
+    const [vegetation] = plan.nature.vegetation;
+    if (vegetation === undefined) throw new Error('aucune végétation');
+    expect(dites({ vegetation: [{ ...vegetation, modeles: [type] }] })).toBe('');
+  });
+
+  it.each([
+    ['de départ', { furnished: [{ prop: 'lampe', x: 1, y: 1, rotation: 0 }] }],
+    ['en réserve', { stock: { lampe: 1 } }],
+  ])('un logement aussi: meuble %s', (_, logement) => {
+    const paquet = mkdtempSync(path.join(tmpdir(), 'duo-reserves-'));
+    const put = (file: string, value: unknown): void => {
+      mkdirSync(path.dirname(path.join(paquet, file)), { recursive: true });
+      writeFileSync(path.join(paquet, file), JSON.stringify(value));
+    };
+    try {
+      put('donnees/commun/meubles/lampe.json', { series: 'rue' });
+      put('donnees-src/lieux/ville/lot.json', { series: ['rue'] });
+      expect(fautesReserves(plan, paquet)).toEqual([]);
+      put('donnees/lieux/aubrune/logements/chez-soi.json', { id: 'chez-soi', ...logement });
+      expect(fautesReserves(plan, paquet).join()).toContain(
+        'logements/chez-soi.json: « chez-soi »: « lampe » est réservé au lot de ville',
+      );
+    } finally {
+      rmSync(paquet, { recursive: true, force: true });
+    }
   });
 
   it('chez lui, il se pose', () => {

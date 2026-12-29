@@ -90,7 +90,8 @@ describe('notes de production', () => {
       maps = Object.keys(files).filter((f) =>
         /^lieux\/[^/]+\/((carte|plan)\.json|interieurs\/)/.test(f),
       );
-    });
+      // Le délai qu’avait l’essai quand l’assemblage y était.
+    }, 20_000);
 
     it('les cartes n’en ont plus', () => {
       expect(maps.some((f) => f.includes('/hautefonte/interieurs/'))).toBe(true);

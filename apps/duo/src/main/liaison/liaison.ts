@@ -83,6 +83,10 @@ export interface Liaison {
   peerClockAheadMs(): number;
   /** Démarre l'écoute et la recherche de l'autre ordinateur (après l'accord réseau de E03). */
   start(identity: LocalIdentity): Promise<void>;
+  /** Le fichier qui retient l'autre ordinateur, illisible depuis deux lancements, a été refait. */
+  onMemoryRemade?(listener: () => void): void;
+  /** Écrit une clé encore en attente: demandé avant tout le reste quand Duo se ferme. */
+  saveMemory?(): Promise<void>;
   /** Prévient l'autre (fermeture propre), puis ferme tout. */
   stop(): Promise<void>;
   setProfile(profile: Profile): void;

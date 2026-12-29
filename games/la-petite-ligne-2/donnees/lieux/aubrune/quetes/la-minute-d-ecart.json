@@ -243,7 +243,7 @@
         {
           "id": "hache-forgee",
           "objective": "Porte à Mado trois pierres des grèves et deux bûches: elle reforge ta hache.",
-          "doneText": "Hache reforgée. Autant de pierres et bûches pour la seconde.",
+          "doneText": "Hache reforgée. Seconde : hache, pierres et bûches.",
           "target": {
             "villager": "mado"
           },

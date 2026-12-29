@@ -44,8 +44,9 @@ export function stationOnly(content: Content): Content {
 }
 
 /**
- * Aubrune sans ses meubles traversables, hors ceux qu'un planning nomme: chaque obstacle reste, donc
- * chacun marche par les mêmes chemins et rejoint le même poste. Un pas y coûte deux fois moins.
+ * Aubrune sans ses meubles traversables, hors les barrières (elles arrêtent quand le train sonne) et
+ * ceux qu'un planning nomme: chaque obstacle reste, donc chacun marche par les mêmes chemins et
+ * rejoint le même poste. Un pas y coûte deux fois moins.
  */
 export function obstaclesOnly(content: Content): Content {
   const place = content.places[AUBRUNE];
@@ -55,9 +56,12 @@ export function obstaclesOnly(content: Content): Content {
       (v.life?.schedule ?? []).flatMap((entry) => spotObject(entry.at) ?? []),
     ),
   );
-  const objects = place.map.objects.filter(
-    (o) => content.props[o.type]?.solid === true || posts.has(o.id),
-  );
+  const objects = place.map.objects.filter((o) => {
+    const prop = content.props[o.type];
+    const stops =
+      (prop?.solid ?? false) || (prop?.bricks.some((b) => b.brick === 'barrier') ?? false);
+    return stops || posts.has(o.id);
+  });
   const map = { ...place.map, objects };
   return { ...content, places: { ...content.places, [AUBRUNE]: { ...place, map } } };
 }

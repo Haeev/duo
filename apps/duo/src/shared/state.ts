@@ -442,6 +442,8 @@ export type ToastKind =
   | 'pairing-refused'
   /** L'autre ordinateur est parti après l'accord donné ici. */
   | 'pairing-gone'
+  /** Le fichier qui retient l'autre ordinateur ne se lisait plus: gardé à part, et refait. */
+  | 'memory-remade'
   | 'back'
   | 'stopped-match'
   | 'quit-duo';
@@ -455,6 +457,8 @@ export type GameToastKind =
   | 'install-unsupported'
   | 'install-busy'
   | 'install-failed'
+  /** Jeu installé qui ne se lit plus depuis plusieurs essais. */
+  | 'game-unreadable'
   /** Réglages du jeu non enregistrés sur cette machine (M-22). */
   | 'game-settings-failed';
 
@@ -483,6 +487,13 @@ export interface Settings {
 }
 
 /** Ordinateur à confirmer: rien ne passe entre les deux avant l'accord des deux joueurs (M-23). */
+export interface ClockGapView {
+  /** Celui dont l'heure est d'avant vos dernières sauvegardes; `unknown`: rien ne le dit. */
+  readonly wrong: 'self' | 'peer' | 'unknown';
+  readonly here: number;
+  readonly there: number;
+}
+
 export interface PairingRequestView {
   /**
    * `known`: il se dit être celui du partenaire, sans pouvoir le prouver; `unknown`: jamais vu;
@@ -511,6 +522,8 @@ export interface AppState {
   readonly fullscreen: boolean;
   readonly peer: PeerView;
   readonly pairing: PairingRequestView | null;
+  /** Les deux ordinateurs ne sont pas à la même heure: les dates ne veulent plus rien dire. */
+  readonly clocks?: ClockGapView | null;
   readonly games: readonly GameSummary[];
   readonly salon: SalonView | null;
   readonly invitation: InvitationView | null;

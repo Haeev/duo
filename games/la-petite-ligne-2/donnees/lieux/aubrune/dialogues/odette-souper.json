@@ -47,7 +47,8 @@
               "by": "duo"
             }
           ],
-          "next": "fin"
+          "next": "fin",
+          "otherwise": "deja"
         },
         {
           "id": "herbes",
@@ -84,7 +85,8 @@
               "by": "duo"
             }
           ],
-          "next": "fin"
+          "next": "fin",
+          "otherwise": "deja"
         },
         {
           "id": "plus-tard",
@@ -99,6 +101,12 @@
       "kind": "line",
       "speaker": "odette",
       "text": "Une pour toi, une pour ta moitié. Mangez chaud, et au lit: les lits sont faits.",
+      "next": null
+    },
+    "deja": {
+      "kind": "line",
+      "speaker": "odette",
+      "text": "Ta moitié vient de prendre les deux bols. Réclame-lui le tien, et mange chaud.",
       "next": null
     }
   }

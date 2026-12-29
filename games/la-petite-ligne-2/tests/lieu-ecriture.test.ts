@@ -308,6 +308,23 @@ describe('écrire un lieu d’un bloc', () => {
     expect(fait.avis?.join()).toMatch(/« banc-essai »: le plan l’avait mis en \(14\.5, 10\.5\)/);
   });
 
+  it('FE: refusé par le contrôle de cohérence, l’avis d’une place remplacée se lit quand même', async () => {
+    await poser();
+    ecrire(MOBILIER, lire(MOBILIER).replace('"x": 10.5', '"x": 14.5'));
+    const vu = { x: 10.5, y: 10.5, rotation: 0 } as const;
+    const op: SourceOperation = {
+      ...{ op: 'deplacer', fichier: 'lieux/essai/carte.json', liste: 'objects' },
+      ...{ id: BANC.id, index: 0, ...vu, y: 12.5, avant: vu },
+    };
+    let appels = 0;
+    const refuse = await enregistrerOperations([op], {
+      paquet,
+      controle: () => ((appels += 1) === 1 ? [] : [{ niveau: 'erreur', message: 'sur le seuil' }]),
+    });
+    expect(refuse).toMatchObject({ enregistre: false, raison: 'controle' });
+    expect(refuse.avis?.join()).toMatch(/le plan l’avait mis en \(14\.5/);
+  });
+
   it('FD03: tourner un meuble puis redresser ce qu’il porte: les deux s’écrivent', async () => {
     await poser();
     const pose = await enregistrer(

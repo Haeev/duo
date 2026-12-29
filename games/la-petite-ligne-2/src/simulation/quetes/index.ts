@@ -9,7 +9,7 @@ import { playerFactKey, remember } from '../regles/memoire';
 import { noteWork } from './auteurs';
 import { HOOKS } from './crochets';
 import { payWaitingGifts } from './dons';
-import { checkQuests, openSteps, trackQuest } from './moteur';
+import { checkQuests, trackQuest } from './moteur';
 import { STORY } from './reglages';
 
 function onIntent(sim: SimContext, player: PlayerIndex, intent: Intent): void {
@@ -43,7 +43,7 @@ export const questSystem: GameSystem = {
   id: 'quetes',
   step(sim) {
     if (sim.world.common.phase !== 'day') return;
-    noteWork(sim, () => openSteps(sim));
+    noteWork(sim);
     if (sim.world.tick % STORY.checkEveryTicks !== 0) return;
     checkQuests(sim, HOOKS);
     payWaitingGifts(sim);
