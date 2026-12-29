@@ -709,14 +709,13 @@ describe('C43: ce qui a été raconté se relit au carnet', () => {
     expect([before.missed, before.recent]).toEqual([0, 0]);
     reader.open(sim.world, 1, visits);
     expect(reader.render(sim.world, 1, '').right?.[0]?.dataset.page).toBe('talk:honorine-debut');
-    // Une autre conversation de la même suite se compte toujours.
-    const other = toldStories(sim.world, content, visits).find(
-      (s) => s.kind === 'talk' && s.step !== 'honorine',
-    );
-    const dialogue = placeOf(content).dialogues.find((d) => d.id === other?.id);
-    if (dialogue === undefined) throw new Error('récit');
-    remember(contextOf(sim), onceOrHeard(dialogue), 1, 0);
-    expect(reader.counts(sim.world, 1, visits).missed).toBe(1);
+    // Les autres conversations de la suite se comptent toujours; celles de cette étape, jamais.
+    for (const d of placeOf(content).dialogues) remember(contextOf(sim), onceOrHeard(d), 1, 0);
+    const missed = toldStories(sim.world, content, visits).filter((s) => missedBy(s, 1));
+    const others = missed.filter((s) => s.step !== 'honorine');
+    expect(others.length).toBeGreaterThan(5);
+    expect(missed.length).toBeGreaterThan(others.length);
+    expect(reader.counts(sim.world, 1, visits).missed).toBe(others.length);
   });
 
   it('l’onglet ne compte que les récits des deux derniers jours; les pages gardent tout (CQ05)', () => {
