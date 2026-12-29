@@ -23,14 +23,12 @@
       "kind": "line",
       "speaker": "martial",
       "text": "On m'a dit: « Aubrune, vingt âmes, un train revenu. » J'ai demandé qui avait fait ça. On m'a répondu: « les gardes ». Enchanté.",
-      "emote": null,
       "next": "n3"
     },
     "n3": {
       "kind": "line",
       "speaker": "martial",
       "text": "Le presbytère est contre l'église, porte sur le parvis. Frappe fort: si je ne réponds pas, c'est que je suis dans une côte.",
-      "emote": null,
       "next": null
     }
   }

@@ -60,7 +60,6 @@
       "kind": "line",
       "speaker": "ambroise",
       "text": "Ce soir, la pendule du quai et la montre de Firmin disent la même heure. À la seconde. Ça n'arrivera plus avant l'an prochain.",
-      "emote": null,
       "next": null
     },
     "e2": {
@@ -79,7 +78,6 @@
       "kind": "line",
       "speaker": "ambroise",
       "text": "Ta moitié m'a demandé combien il reste jusqu'à 5 h 12. J'ai donné les heures, les minutes et un ordre de grandeur en secondes.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -98,7 +96,6 @@
       "kind": "line",
       "speaker": "ambroise",
       "text": "La minute, je l'ai rendue. On ne peut plus la rendre à qui elle manquait. Alors je la rends au quai, à la veillée.",
-      "emote": null,
       "next": null
     }
   }

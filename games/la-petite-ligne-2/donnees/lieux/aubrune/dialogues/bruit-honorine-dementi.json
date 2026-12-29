@@ -29,7 +29,6 @@
       "kind": "line",
       "speaker": "honorine",
       "text": "Un papier signé, pour un képi ? Alors c'est grave. On ne signe pas pour rien.",
-      "emote": null,
       "next": "prise"
     },
     "prise": {
@@ -60,7 +59,6 @@
       "kind": "line",
       "speaker": "honorine",
       "text": "Et s'il l'a sur la tête, c'est qu'il l'a recraché. Le pauvre homme ! Je vais prévenir Jeanne, avec des ménagements.",
-      "emote": null,
       "next": null
     }
   }

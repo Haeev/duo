@@ -24,21 +24,18 @@
       "kind": "line",
       "speaker": "jeanne",
       "text": "C'est au fond du tunnel. Tout au fond, là où ça souffle tiède. Il y a une boîte en fer. J'ai rien pris. J'ai regardé. Tous les jeudis.",
-      "emote": null,
       "next": "n3"
     },
     "n3-emmene-1": {
       "kind": "line",
       "speaker": "jeanne",
       "text": "Je passe par mon trou, sous la grille. Toi, tu es trop [[grande|grand]]: prends la clé de Firmin.",
-      "emote": null,
       "next": "fin"
     },
     "n3-peur-1": {
       "kind": "line",
       "speaker": "jeanne",
       "text": "Il y a une lampe par niche. Et je parie toujours que j'ai pas peur. Comme ça, je suis obligée.",
-      "emote": null,
       "next": "fin"
     },
     "n3": {
@@ -64,7 +61,6 @@
       "kind": "line",
       "speaker": "jeanne",
       "text": "Rendez-vous au fond. Quand tu ouvres la grille, je pars. Je parie que j'arrive avant. Suis les rails: y en a que deux.",
-      "emote": null,
       "next": null
     }
   }

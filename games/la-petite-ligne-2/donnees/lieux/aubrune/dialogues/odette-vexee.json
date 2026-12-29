@@ -24,14 +24,12 @@
       "kind": "line",
       "speaker": "odette",
       "text": "Je ne suis pas vexée. Je constate. On cuisine chez la concurrence, on me prend ma viande et on me laisse les os.",
-      "emote": null,
       "next": "n3"
     },
     "n3-meilleure-1": {
       "kind": "line",
       "speaker": "odette",
       "text": "Évidemment ! La soupe aux herbes de maman. Trente ans que je la sers, personne n'en est mort.",
-      "emote": null,
       "next": "fin"
     },
     "n3-colette-1": {
@@ -64,7 +62,6 @@
       "kind": "line",
       "speaker": "odette",
       "text": "Je sors ma marmite sur la place. Qu'elle sorte la sienne. Le bourg goûte, le bourg vote. Va le lui dire. Avec les formes.",
-      "emote": null,
       "next": null
     }
   }

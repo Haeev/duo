@@ -79,7 +79,6 @@
       "kind": "line",
       "speaker": "jeanne",
       "text": "Ta moitié et toi, vous allumez à la barrière. Moi, je serai juste à côté. Pas pour vous: pour la voie. Au cas où.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -98,7 +97,6 @@
       "kind": "line",
       "speaker": "jeanne",
       "text": "Léon dit qu'un lumignon, c'est fait pour les fantômes. Je lui ai dit qu'il n'y en a pas ici. Il a eu l'air déçu.",
-      "emote": null,
       "next": null
     },
     "heure": {
@@ -121,7 +119,6 @@
       "kind": "line",
       "speaker": "jeanne",
       "text": "Pour le train de 5 h 12. Je sais, ce n'est pas quelqu'un. Mais il part et il revient: ça compte double.",
-      "emote": null,
       "next": null
     }
   }

@@ -60,7 +60,6 @@
       "kind": "line",
       "speaker": "martial",
       "text": "On m'a dit: tu verras, on veille pour un train. J'ai six clochers, je connais l'attente. Celle-ci sent meilleur.",
-      "emote": null,
       "next": null
     },
     "e2": {
@@ -79,7 +78,6 @@
       "kind": "line",
       "speaker": "martial",
       "text": "Ta moitié m'a expliqué le 5 h 12. J'ai tout compris, sauf le début, le milieu et la fin. J'ai dit: je veillerai un peu, alors.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -98,7 +96,6 @@
       "kind": "line",
       "speaker": "martial",
       "text": "On me demande si c'est un miracle, ce train. Je réponds qu'il est en retard, et que les miracles sont ponctuels. Ça clôt le débat.",
-      "emote": null,
       "next": null
     }
   }

@@ -25,7 +25,6 @@
       "kind": "line",
       "speaker": "ambroise",
       "text": "Hm. Une horloge sans contrepoids est une armoire. Un galet veiné. Un seul. Le bon.",
-      "emote": null,
       "next": "dit"
     },
     "dit": {

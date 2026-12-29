@@ -24,21 +24,18 @@
       "kind": "line",
       "speaker": "firmin",
       "text": "Le vrai. Celui de Rosalie. Il fait demi-tour à la gare d'avant, six kilomètres plus bas. On l'entend siffler, les jours de vent.",
-      "emote": null,
       "next": "n3"
     },
     "n3-signe-1": {
       "kind": "line",
       "speaker": "firmin",
       "text": "Signe ! Il lui faut une halte « en service ». C'est écrit dans le règlement.",
-      "emote": null,
       "next": "fin"
     },
     "n3-pourquoi-1": {
       "kind": "line",
       "speaker": "firmin",
       "text": "Une halte fermée, c'est un caillou au bord de la voie. On ne s'arrête pas pour un caillou.",
-      "emote": null,
       "next": "fin"
     },
     "n3": {
@@ -64,7 +61,6 @@
       "kind": "line",
       "speaker": "firmin",
       "text": "Le règlement de la Compagnie est resté dans la cuisine du garde-barrière. Sous les gravats. Vois Basile: il refait la cuisine contre six bûches.",
-      "emote": null,
       "next": null
     }
   }

@@ -60,7 +60,6 @@
       "kind": "line",
       "speaker": "basile",
       "text": "Coquille. Cire. Mèche. Simple.",
-      "emote": null,
       "next": null
     },
     "e2": {
@@ -79,7 +78,6 @@
       "kind": "line",
       "speaker": "basile",
       "text": "Ta moitié. Mains sûres. Bien.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -98,7 +96,6 @@
       "kind": "line",
       "speaker": "basile",
       "text": "Trente planchettes. Pour les poser. Rabotées.",
-      "emote": null,
       "next": null
     },
     "heure": {
@@ -121,7 +118,6 @@
       "kind": "line",
       "speaker": "basile",
       "text": "Pour mon père. Menuisier. Il aurait dit: « Trop de cire. »",
-      "emote": null,
       "next": null
     }
   }

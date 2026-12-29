@@ -24,14 +24,12 @@
       "kind": "line",
       "speaker": "odette",
       "text": "C'est elle. Qui d'autre ? Elle a peur de perdre. Je refais une marmite, et cette nuit, quelqu'un veille sous ma tonnelle.",
-      "emote": null,
       "next": "fin"
     },
     "fin": {
       "kind": "line",
       "speaker": "odette",
       "text": "Si tu vois quelqu'un, ne dis rien: tousse. Je descendrai avec la louche.",
-      "emote": null,
       "next": null
     }
   }

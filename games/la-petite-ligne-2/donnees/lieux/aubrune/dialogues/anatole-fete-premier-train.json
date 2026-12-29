@@ -60,7 +60,6 @@
       "kind": "line",
       "speaker": "anatole",
       "text": "Une lanterne levée à la nuit tombée. Un coup de cloche. C'est conforme à l'usage de 1987. Je ne pensais pas le revoir.",
-      "emote": null,
       "next": null
     },
     "e2": {
@@ -79,7 +78,6 @@
       "kind": "line",
       "speaker": "anatole",
       "text": "Votre quai sent la tourte et le feu de bois. Dis à ta moitié que l'arrêt a duré une minute de plus. Motif: l'odeur.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -98,7 +96,6 @@
       "kind": "line",
       "speaker": "anatole",
       "text": "Il y avait une part en bout de table, côté voie. Personne n'a su me dire pour qui. Je l'ai prise. J'étais en retard, de toute façon.",
-      "emote": null,
       "next": null
     }
   }

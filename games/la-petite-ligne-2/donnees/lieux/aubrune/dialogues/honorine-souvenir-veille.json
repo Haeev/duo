@@ -36,14 +36,12 @@
       "kind": "line",
       "speaker": "honorine",
       "text": "Tu ne dors pas ? À mon âge, on dort par politesse. La nuit, je compte les fenêtres allumées. Avec la vôtre, ça en fait une de plus.",
-      "emote": null,
       "next": null
     },
     "moitie": {
       "kind": "line",
       "speaker": "honorine",
       "text": "Ta moitié est venue l'autre nuit. Je lui ai raconté ma fugue de 1950. Demande-lui si elle m'a crue.",
-      "emote": null,
       "next": null
     }
   }

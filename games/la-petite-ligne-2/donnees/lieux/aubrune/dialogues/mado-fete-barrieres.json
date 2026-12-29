@@ -79,7 +79,6 @@
       "kind": "line",
       "speaker": "mado",
       "text": "Ta moitié a de la poigne ? Parce que vingt bouquets sur une lisse, ça pèse. Ha ! J'ai hâte de voir ça.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -98,7 +97,6 @@
       "kind": "line",
       "speaker": "mado",
       "text": "Des fleurs sur du fer. Moi, je trouve que c'est le fer qui gagne. Mais je ne le dis qu'à toi.",
-      "emote": null,
       "next": null
     }
   }

@@ -17,7 +17,6 @@
       "kind": "line",
       "speaker": "odette",
       "text": "Une lettre ? Pour moi ? De qui ? Non, ne dis rien, je devine. Du notaire. De ma cousine. De... Basile ?",
-      "emote": null,
       "next": "n2"
     },
     "n2": {
@@ -31,21 +30,18 @@
       "kind": "line",
       "speaker": "odette",
       "text": "Quatre pages. Il écrit « votre soupe », « vos mains », « le quai à six heures ». Et il a souligné « si vous voulez bien ».",
-      "emote": null,
       "next": "n4"
     },
     "n4-silence-1": {
       "kind": "line",
       "speaker": "odette",
       "text": "Marque le jour. Ça n'arrivera pas deux fois.",
-      "emote": null,
       "next": "n5"
     },
     "n4-repondre-1": {
       "kind": "line",
       "speaker": "odette",
       "text": "Par la poste ? Pour que ça mette trente ans ? Ah non.",
-      "emote": null,
       "next": "n5"
     },
     "n4": {
@@ -71,7 +67,6 @@
       "kind": "line",
       "speaker": "odette",
       "text": "Je sais tout sur tout le monde depuis trente ans. Et ça dormait dans un sac, à cent mètres. Cet âne aurait pu le dire en face.",
-      "emote": null,
       "next": "fin"
     },
     "fin": {

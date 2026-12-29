@@ -36,14 +36,12 @@
       "kind": "line",
       "speaker": "jeanne",
       "text": "Chut ! T'as rien vu. Je dors, là. Officiellement. Je parie que tu sais pas marcher sans faire craquer le gravier.",
-      "emote": null,
       "next": null
     },
     "moitie": {
       "kind": "line",
       "speaker": "jeanne",
       "text": "Ta moitié m'a déjà vue dehors la nuit. Elle a rien dit à Solange. Toi non plus, hein ? On parie ? Non, on parie pas là-dessus.",
-      "emote": null,
       "next": null
     }
   }

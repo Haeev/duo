@@ -75,7 +75,6 @@
       "kind": "line",
       "speaker": "paulin",
       "text": "Non, on ne reste pas tard: les bêtes n'attendent pas. ... Encore un bol. Les bêtes attendront un bol.",
-      "emote": null,
       "next": null
     },
     "e2": {
@@ -94,7 +93,6 @@
       "kind": "line",
       "speaker": "paulin",
       "text": "Ta moitié m'a demandé comment allaient les champs. Non. ... Bien. Ils vont bien. Ça fait plaisir qu'on demande.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -113,7 +111,6 @@
       "kind": "line",
       "speaker": "paulin",
       "text": "S'asseoir pour rien, le soir. Non. ... Remarque, ce n'est pas pour rien: je regarde les rails. Ça ressemble à des sillons.",
-      "emote": null,
       "next": null
     }
   }

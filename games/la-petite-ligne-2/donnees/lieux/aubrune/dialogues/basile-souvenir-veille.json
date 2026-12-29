@@ -36,14 +36,12 @@
       "kind": "line",
       "speaker": "basile",
       "text": "Tard. Pipe finie. Étoiles pas finies. Regarde avec moi. Chut.",
-      "emote": null,
       "next": "etal"
     },
     "moitie": {
       "kind": "line",
       "speaker": "basile",
       "text": "Ta moitié l'autre nuit. Toi ce soir. Même seuil. Même silence. Bien.",
-      "emote": null,
       "next": "etal"
     },
     "etal": {

@@ -79,7 +79,6 @@
       "kind": "line",
       "speaker": "rosalie",
       "text": "Ta moitié m'a rempli une gamelle pour la route. Bien tassée. Voilà quelqu'un qui connaît les cheminots.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -98,7 +97,6 @@
       "kind": "line",
       "speaker": "rosalie",
       "text": "Je vote pour celle qui tient au corps. Une mécanicienne juge la soupe au kilomètre: celle-ci me mène à Hautefonte et retour.",
-      "emote": null,
       "next": null
     }
   }

@@ -36,14 +36,12 @@
       "kind": "line",
       "speaker": "ambroise",
       "text": "À cette heure ? Les honnêtes gens dorment. Moi, j'écoute. ... Puisque tu es là: tu entends celle du fond ? Elle hésite. Comme moi.",
-      "emote": null,
       "next": null
     },
     "moitie": {
       "kind": "line",
       "speaker": "ambroise",
       "text": "Ta moitié est passée l'autre nuit. Nous avons écouté onze minutes sans parler. C'est la visite la plus agréable de l'année.",
-      "emote": null,
       "next": null
     }
   }

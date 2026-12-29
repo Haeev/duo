@@ -23,14 +23,12 @@
       "kind": "line",
       "speaker": "armand",
       "text": "En classe, je parle très bien. C'est dehors que les phrases... Bref. Les fossiles. J'aime beaucoup les fossiles.",
-      "emote": null,
       "next": "n3"
     },
     "n3": {
       "kind": "line",
       "speaker": "armand",
       "text": "Si tu en trouves, ou un insecte, apporte-le dans la cour de l'école. Là, je saurai quoi dire.",
-      "emote": null,
       "next": null
     }
   }

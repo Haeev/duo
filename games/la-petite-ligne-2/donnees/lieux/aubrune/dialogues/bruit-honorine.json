@@ -24,7 +24,6 @@
       "kind": "line",
       "speaker": "honorine",
       "text": "Un chat qui vole haut ? Je l'ai connu ! Il portait un képi, et saluait avant d'atterrir. Raconte-le à Firmin.",
-      "emote": null,
       "next": "dit"
     },
     "dit": {

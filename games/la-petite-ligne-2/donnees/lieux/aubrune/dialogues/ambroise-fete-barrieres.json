@@ -60,7 +60,6 @@
       "kind": "line",
       "speaker": "ambroise",
       "text": "On relève à dix-sept heures. Pas « vers » dix-sept heures. Firmin dit « précises », mais sa montre a ses humeurs.",
-      "emote": null,
       "next": null
     },
     "e2": {
@@ -79,7 +78,6 @@
       "kind": "line",
       "speaker": "ambroise",
       "text": "Ta moitié m'a demandé l'heure. Poliment. Ça se perd. J'ai donné les secondes en plus.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -98,7 +96,6 @@
       "kind": "line",
       "speaker": "ambroise",
       "text": "Autrefois, la fête commençait quand la pendule marquait dix heures. C'est moi qui la réglais. Ce matin, elle a marqué dix heures. Pile.",
-      "emote": null,
       "next": null
     }
   }

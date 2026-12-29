@@ -25,7 +25,6 @@
       "kind": "line",
       "speaker": "marthe",
       "text": "Un bol ? Quel bol ? ... S'il en reste un morceau au lavoir, le bleu, je veux bien le regarder. De loin.",
-      "emote": null,
       "next": "dit"
     },
     "dit": {

@@ -69,7 +69,6 @@
       "kind": "line",
       "speaker": "margot",
       "text": "Pour Honorine ? Elle m'a commandé « de quoi réconcilier deux têtes de mule ». J'ai compris: des légumes à soupe.",
-      "emote": null,
       "next": "n2"
     },
     "n2": {
@@ -104,28 +103,24 @@
       "kind": "line",
       "speaker": "margot",
       "text": "Une carotte, un poireau, une pomme de terre: de quoi faire une marmite. Ta moitié passe prendre les siens ? Une marmite par paire de bras.",
-      "emote": null,
       "next": "fin"
     },
     "fin": {
       "kind": "line",
       "speaker": "margot",
       "text": "Paulin dit que la soupe ne réconcilie personne. Il dit ça la bouche pleine.",
-      "emote": null,
       "next": null
     },
     "deja": {
       "kind": "line",
       "speaker": "margot",
       "text": "Ton panier du jour est parti, et les poireaux ne repoussent pas à la minute. Repasse demain: je t'en refais un.",
-      "emote": null,
       "next": null
     },
     "a1": {
       "kind": "line",
       "speaker": "margot",
       "text": "Tu as ton panier: carotte, poireau, pomme de terre. À la cuisinière ! Et si la soupe rate, reviens: j'ai un champ entier d'excuses.",
-      "emote": null,
       "next": null
     }
   }

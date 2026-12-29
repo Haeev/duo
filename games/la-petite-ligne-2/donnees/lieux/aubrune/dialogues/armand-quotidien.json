@@ -67,7 +67,6 @@
       "kind": "line",
       "speaker": "armand",
       "text": "Oh. Bonjour. Je... oui. Bonjour. Voilà. C'était un bonjour.",
-      "emote": null,
       "next": "t0"
     },
     "t0": {
@@ -86,7 +85,6 @@
       "kind": "line",
       "speaker": "armand",
       "text": "Ah ! Toi. Pardon. J'ai trouvé une ammonite dans le talus. Elle a cent millions d'années. Elle, au moins, ne me presse pas.",
-      "emote": null,
       "next": "t1"
     },
     "t1": {
@@ -105,7 +103,6 @@
       "kind": "line",
       "speaker": "armand",
       "text": "Bonjour. Jeanne m'a demandé si les tunnels respirent. J'ai dit oui. Je crois que j'aurais dû dire « ça dépend ».",
-      "emote": null,
       "next": "t2"
     },
     "t2": {
@@ -124,7 +121,6 @@
       "kind": "line",
       "speaker": "armand",
       "text": "Bonjour ! Enfin, bonjour. J'ai préparé une leçon sur les libellules. J'ai neuf élèves. Dont sept libellules.",
-      "emote": null,
       "next": "t3"
     },
     "t3": {
@@ -143,7 +139,6 @@
       "kind": "line",
       "speaker": "armand",
       "text": "Oh, c'est toi. Tant mieux. Avec toi, les mots viennent presque dans l'ordre.",
-      "emote": null,
       "next": "t4"
     },
     "t4": {
@@ -162,7 +157,6 @@
       "kind": "line",
       "speaker": "armand",
       "text": "Bonjour. Léon affirme qu'il a « déjà été instituteur ». Je lui ai laissé le tableau cinq minutes. C'était instructif.",
-      "emote": null,
       "next": "t5"
     },
     "t5": {
@@ -275,42 +269,36 @@
       "kind": "line",
       "speaker": "armand",
       "text": "Le matin, je fais classe. Au pupitre, je n'ai peur de rien. C'est en descendant de l'estrade que ça se gâte.",
-      "emote": null,
       "next": null
     },
     "midi": {
       "kind": "line",
       "speaker": "armand",
       "text": "L'après-midi, leçon de choses dans la cour. Si tu as un insecte ou un fossile, je suis ton homme. Enfin, ton instituteur.",
-      "emote": null,
       "next": null
     },
     "soir": {
       "kind": "line",
       "speaker": "armand",
       "text": "Le soir, je vais au lavoir. Les grenouilles chantent en mesure. Presque. Je bats la mesure quand personne ne regarde.",
-      "emote": null,
       "next": null
     },
     "nuit": {
       "kind": "line",
       "speaker": "armand",
       "text": "La nuit, je corrige. Jeanne a écrit: « 5 h 12 est un nombre premier. » C'est faux, mais c'est joliment dit.",
-      "emote": null,
       "next": null
     },
     "pluie": {
       "kind": "line",
       "speaker": "armand",
       "text": "Jour de pluie: leçon en classe. Je préfère. Dehors, les phrases s'envolent. Dedans, elles restent au tableau.",
-      "emote": null,
       "next": null
     },
     "brume": {
       "kind": "line",
       "speaker": "armand",
       "text": "La brume, c'est de l'eau qui n'ose pas tomber. Je... je la comprends assez bien.",
-      "emote": null,
       "next": null
     }
   }
