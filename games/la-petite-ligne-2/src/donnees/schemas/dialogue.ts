@@ -74,6 +74,8 @@ export const DialogueNodeSchema = v.variant('kind', [
     effects: v.pipe(v.array(EffectSchema), v.minLength(1)),
     next: Next,
     otherwise: v.exactOptional(IdSchema),
+    /** Nœud lu par le second quand l'autre vient de faire cet échange (`otherwise` d'une option). */
+    already: v.exactOptional(IdSchema),
   }),
 ]);
 export type DialogueNode = v.InferOutput<typeof DialogueNodeSchema>;
@@ -84,6 +86,8 @@ export const DialogueSchema = v.strictObject({
   villager: IdSchema,
   /** Le plus prioritaire dont `when` est vrai est joué. */
   priority: IntSchema,
+  /** Réplique d'attente: elle se dit, mais n'allume pas la bulle « a quelque chose pour toi ». */
+  quiet: v.exactOptional(v.literal(true)),
   when: v.array(ConditionSchema),
   /** Joué une seule fois pour le duo, pour chaque joueur, ou à volonté. */
   once: v.nullable(v.picklist(['duo', 'player'])),

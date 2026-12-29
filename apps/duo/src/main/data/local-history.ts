@@ -362,6 +362,9 @@ export class LocalHistory {
     return found;
   }
 
+  /** Le marqueur laissé par le dernier lancement a été lu, ou n'existe pas. */
+  private liveRead = false;
+
   private liveFile(): string {
     return path.join(this.dir, 'historique-local', 'en-cours.json');
   }
@@ -371,6 +374,12 @@ export class LocalHistory {
    * `null` l'efface, une fois la vraie fin inscrite.
    */
   async keepLive(entry: HistoryEntry | null, settled = false): Promise<void> {
+    // Celle d'avant la coupure n'a pas encore pu se lire: elle s'inscrit d'abord, jamais recouverte.
+    if (entry !== null && !this.liveRead) await this.recoverLive();
+    await this.writeLive(entry, settled);
+  }
+
+  private async writeLive(entry: HistoryEntry | null, settled: boolean): Promise<void> {
     await this.exclusive(async () => {
       if (entry === null) await removeFile(this.liveFile());
       else
@@ -381,14 +390,26 @@ export class LocalHistory {
   }
 
   /** Partie restée ouverte au dernier arrêt (coupure de courant, plantage de Duo): inscrite ici. `settled`: en pause, et déjà enregistrée. */
-  async recoverLive(): Promise<{ entry: HistoryEntry; settled: boolean } | null> {
+  async recoverLive(
+    patienceMs?: number,
+  ): Promise<{ entry: HistoryEntry; settled: boolean } | null> {
     // Coupure en pleine écriture: ce reste n'a jamais remplacé le vrai fichier, il ne vaut rien.
     await removeFile(`${this.liveFile()}.tmp`).catch(() => undefined);
-    const read = await readJsonSafe(this.liveFile(), EntryFileSchema);
-    if (read.status !== 'ok') return null;
+    const read = await readJsonSafe(
+      this.liveFile(),
+      EntryFileSchema,
+      new Date(),
+      undefined,
+      patienceMs,
+    );
+    if (read.status !== 'ok') {
+      this.liveRead = true;
+      return null;
+    }
     const settled = await readJsonSafe(this.liveFile(), SettledSchema);
     const entry = await this.record(read.value.entry);
-    await this.keepLive(null);
+    await this.writeLive(null, false);
+    this.liveRead = true;
     return { entry, settled: settled.status === 'ok' && settled.value.settled };
   }
 

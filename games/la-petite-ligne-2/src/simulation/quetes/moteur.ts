@@ -19,7 +19,7 @@ import type { RuleContext } from '../regles/conditions';
 import { recall, remember } from '../regles/memoire';
 import { STORY } from './reglages';
 import { evaluateStepAll, playersTogether } from './conditions';
-import { authorsOf, forgetWork, type OpenStep } from './auteurs';
+import { authorsOf, forgetWork } from './auteurs';
 import { applyStepEffects, type StoryHooks } from './effets';
 import { deliveryKey, storyOf } from './faits';
 
@@ -297,16 +297,6 @@ function healOpening(sim: SimContext, step: QuestStepDef, hooks: StoryHooks): vo
     (e) => e.type === 'remember' && e.of === undefined && recall(sim.world, e.key) === null,
   );
   if (missing.length > 0) applyStepEffects(sim, 0, missing, hooks);
-}
-
-/** Les étapes ouvertes du lieu où l'on joue, chacune avec l'avancement de sa suite. */
-export function openSteps(sim: SimContext): OpenStep[] {
-  const place = sim.content.places[sim.world.common.place];
-  return Object.values(place?.quests ?? {}).flatMap((line) => {
-    const state = sim.world.progress.quests[line.id];
-    if (state === undefined || state.done) return [];
-    return activeSteps(line, state.passed ?? []).map((step) => ({ state, step }));
-  });
 }
 
 /** Ouvre ce qui doit l'être et franchit ce qui est fait, dans le lieu où l'on joue. */

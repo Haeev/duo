@@ -1122,6 +1122,14 @@ const CATALOGUE_OPTIONS = [
   'webp',
 ];
 
+const said = new Set<string>();
+/** L'avis d'une réponse (opérations reprises, lieu périmé), une fois par commande: rien ne le mange. */
+function sayOnce(avis: string | null | undefined): void {
+  if (typeof avis !== 'string' || said.has(avis)) return;
+  said.add(avis);
+  process.stderr.write(`atelier: ${avis}\n`);
+}
+
 /** Un appel de la page qui rend une image, écrite à `sortie` par la session. */
 async function render(
   session: SessionInfo,
@@ -1136,8 +1144,15 @@ async function render(
       `la session ne répond pas (${error instanceof Error ? error.message : String(error)}); relance après « pnpm atelier arreter »`,
     );
   }
-  const reply = answer as { ok?: boolean; erreur?: string; resultat?: unknown; image?: string };
+  const reply = answer as {
+    ok?: boolean;
+    erreur?: string;
+    resultat?: unknown;
+    image?: string;
+    avis?: string | null;
+  };
   if (reply.ok !== true) throw new CommandError(reply.erreur ?? 'réponse illisible de la session');
+  sayOnce(reply.avis);
   return { resultat: reply.resultat, image: reply.image ?? null };
 }
 
@@ -1502,7 +1517,7 @@ async function main(): Promise<number> {
     avis?: string | null;
   };
   if (reply.ok !== true) throw new CommandError(reply.erreur ?? 'réponse illisible de la session');
-  if (typeof reply.avis === 'string') process.stderr.write(`atelier: ${reply.avis}\n`);
+  sayOnce(reply.avis);
   const ms = Date.now() - started;
   process.stdout.write(`${todo.print(reply.resultat, reply.image ?? null, ms, reply.resultats)}\n`);
   if (fresh)

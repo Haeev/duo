@@ -12,6 +12,9 @@ export const PARTS = {
   besoins: '.needs',
   endurance: '.stamina',
   niveau: '.lpl-quilles .lpl-quilles-niveau',
+  score: '.lpl-quilles .lpl-quilles-score',
+  tronc: '.lpl-quilles .lpl-quilles-tronc',
+  réplique: '.lpl-quilles .lpl-quilles-replique',
 } as const;
 export type Part = keyof typeof PARTS | 'personnage';
 

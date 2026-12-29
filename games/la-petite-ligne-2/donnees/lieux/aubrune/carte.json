@@ -2419,7 +2419,7 @@
     {
       "id": "jardin-buisson",
       "type": "buisson",
-      "x": 324.5,
+      "x": 323.5,
       "y": 80.5,
       "rotation": 0,
       "pourquoi": "la haie du jardin, plus taillée: il n'en reste qu'un buisson"
@@ -4815,20 +4815,20 @@
       "pourquoi": "la halte des poseurs, à 6 m de l'axe de la voie, entre la voie et les traverses à poser: on s'y assoit face à la voie"
     },
     {
-      "id": "friche-banc-cote",
-      "type": "banc-de-ferme",
-      "x": 316.5,
-      "y": 75,
-      "rotation": 0,
-      "pourquoi": "un banc de la Compagnie, dos à la Côte: on y voit toute la courbe"
-    },
-    {
       "id": "friche-banc-signal",
       "type": "banc-de-ferme",
-      "x": 338.5,
-      "y": 75,
+      "x": 342.5,
+      "y": 76,
       "rotation": 1,
       "pourquoi": "entre la guérite et le signal, face à la voie: les poseurs y attendaient que la ligne soit libre"
+    },
+    {
+      "id": "friche-banc-tunnel",
+      "type": "banc-de-ferme",
+      "x": 365.5,
+      "y": 64,
+      "rotation": 3,
+      "pourquoi": "face à la voie: on y guettait la sortie du tunnel"
     },
     {
       "id": "pierre-levee",

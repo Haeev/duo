@@ -1,7 +1,7 @@
 // La session de l'Atelier (`outils/atelier/serveur.ts`) devant une copie entière qui change: la vraie
 // classe, avec un Vite et un navigateur factices (le vrai: `pnpm atelier:essai`).
 import type * as Playwright from '@playwright/test';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import type * as Vite from 'vite';
@@ -14,6 +14,8 @@ const disque = vi.hoisted(() => ({
   refus: null as string | null,
   /** Pourquoi la page ne peut plus rejouer les opérations en attente. */
   rejeu: null as string | null,
+  /** Meubles disparus: leurs opérations tombent, les autres restent. */
+  partis: [] as string[],
 }));
 /** Ce que la page factice a reçu: un tableau par page ouverte. */
 const pages = vi.hoisted(() => [] as unknown[][]);
@@ -45,7 +47,8 @@ function page(): object {
   const atelierPilote = {
     rejouer: (list: unknown[]) => {
       if (disque.rejeu !== null) throw new Error(disque.rejeu);
-      ops = [...list];
+      ops = list.filter((op) => !disque.partis.includes((op as { id: string }).id));
+      return { oubliees: disque.partis.map((id) => `retirer ${id} (introuvable)`) };
     },
   };
   const atelier = {
@@ -101,7 +104,7 @@ const appel = (
 describe('session de l’Atelier', () => {
   let session: Session;
   beforeEach(async () => {
-    Object.assign(disque, { etat: 'frais', refus: null, rejeu: null });
+    Object.assign(disque, { etat: 'frais', refus: null, rejeu: null, partis: [] });
     pages.length = 0;
     session = new Session();
     await session.start();
@@ -174,6 +177,73 @@ describe('session de l’Atelier', () => {
     } finally {
       rmSync(dossier, { recursive: true, force: true });
     }
+  });
+
+  it('FE: une opération qui ne tient plus se dit, les autres restent en attente', async () => {
+    const autre = { ...OP, id: 'chaise-2' };
+    await session.run(appel('appliquer', [OP, autre]));
+    Object.assign(disque, { etat: 'autre', partis: ['chaise-1'] });
+    const suite = await session.run(appel('operations'));
+    expect(suite.resultat).toEqual([autre]);
+    expect(suite.avis).toMatch(
+      /oubliée.*retirer chaise-1 \(introuvable\).*1 opération.*en attente/s,
+    );
+  });
+
+  describe('mémoire d’une session à l’autre', () => {
+    let dossier: string;
+    const ouvrir = async (memoire: string, branche = 'une-branche'): Promise<Session> => {
+      const une = new Session(memoire, () => branche);
+      await une.start();
+      return une;
+    };
+    beforeEach(() => {
+      dossier = mkdtempSync(path.join(tmpdir(), 'duo-session-'));
+    });
+    afterEach(() => {
+      rmSync(dossier, { recursive: true, force: true });
+    });
+
+    it('FD02: un contenu inattendu ne bloque aucune commande, et se met de côté', async () => {
+      const memoire = path.join(dossier, 'en-attente.json');
+      for (const texte of ['[null]', '{"schema":1}', '[{"op":"voler"}]', 'pas du json']) {
+        writeFileSync(memoire, texte);
+        const une = await ouvrir(memoire);
+        const suite = await une.run(appel('operations'));
+        expect(suite.resultat, texte).toEqual([]);
+        expect(suite.avis, texte).toMatch(/illisibles.*en-attente\.illisible\.json/);
+        expect(readFileSync(path.join(dossier, 'en-attente.illisible.json'), 'utf8')).toBe(texte);
+        expect((await une.run(appel('reinitialiser'))).avis).toBeNull();
+        await une.stop();
+      }
+    });
+
+    it('FE: la reprise dit le lieu et la branche, et prévient si la branche a changé', async () => {
+      const memoire = path.join(dossier, 'en-attente.json');
+      const op = { ...OP, fichier: 'lieux/aubrune/interieurs/cafe.json' };
+      const premiere = await ouvrir(memoire, 'lot-a');
+      await premiere.run(appel('appliquer', [op]));
+      await premiere.stop();
+      const meme = await ouvrir(memoire, 'lot-a');
+      const reprise = (await meme.run(appel('operations'))).avis;
+      expect(reprise).toMatch(/retirer chaise-1 \(aubrune\/cafe\).*branche lot-a/s);
+      expect(reprise).not.toMatch(/ATTENTION/);
+      await meme.stop();
+      const autre = await ouvrir(memoire, 'lot-b');
+      expect((await autre.run(appel('operations'))).avis).toMatch(
+        /ATTENTION.*faites sur la branche lot-a.*tu es sur lot-b/s,
+      );
+      await autre.stop();
+    });
+
+    it('FE: mémoire impossible à écrire: la commande appliquée réussit, et cela se dit', async () => {
+      writeFileSync(path.join(dossier, 'fichier'), '');
+      const une = await ouvrir(path.join(dossier, 'fichier', 'en-attente.json'));
+      const suite = await une.run(appel('appliquer', [OP]));
+      expect(suite.avis).toMatch(/pas pu être gardées.*prochaine session/s);
+      expect((await une.run(appel('operations'))).resultat).toEqual([OP]);
+      await une.stop();
+    });
   });
 
   it('EY02: l’avis d’un lieu périmé accompagne chaque réponse, et cesse ailleurs', async () => {

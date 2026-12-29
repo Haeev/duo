@@ -194,7 +194,7 @@
         {
           "id": "marthe",
           "objective": "Le pli de M. Bousquet: rends-le à Marthe, sur le parvis.",
-          "doneText": "Marthe avait rendu à sa sœur quatre francs vingt.",
+          "doneText": "Marthe avait posté à sa sœur quatre francs vingt.",
           "target": {
             "villager": "marthe"
           },

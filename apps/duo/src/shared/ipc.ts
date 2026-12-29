@@ -141,7 +141,12 @@ export interface DuoApi {
 }
 
 /** Avis à lire sans se presser: ils restent jusqu'à « J'ai compris ». */
-const LASTING_TOASTS: readonly ToastKind[] = ['paired-apart', 'pairing-refused', 'pairing-gone'];
+const LASTING_TOASTS: readonly ToastKind[] = [
+  'paired-apart',
+  'pairing-refused',
+  'pairing-gone',
+  'memory-remade',
+];
 
 export const isLasting = (toast: Toast): boolean =>
   !('game' in toast) && LASTING_TOASTS.includes(toast.kind);
