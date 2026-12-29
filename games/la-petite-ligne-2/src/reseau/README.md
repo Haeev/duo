@@ -39,6 +39,8 @@ Règle: l'état connu de l'invité (`guest.world()`) est égal à celui de l'hô
 | `progress` (mémoire, amitiés, quêtes, album, prix...)         | canal 8, différences par clé | 15 pas au plus après le changement; complète: départ, reprise, filet        |
 | lieu courant (meubles, logement, pêche, véhicules, commerces) | canal 5, différences par clé | 6 pas au plus après le changement; complète: départ, reprise, voyage, filet |
 
+Pendant un trajet, « commun » ne dit rien du lieu quitté (QF02): ni les annonces de demain (recalculées au pas de la descente), ni la scène, ni la rame, qui partiraient en toutes lettres. Le pire d'un trajet passe de 1 189 à 514 octets (`tests/tailles.test.ts`), et l'invité retrouve l'état de l'hôte à l'arrivée (`tests/reseau-trajet.test.ts`).
+
 Aucune de ces étapes ne nomme les champs: un champ ajouté à un schéma de `src/etat/` est transmis sans rien coder ici (`slowOf` et `slowOfPlace` retirent seulement ce qui part sur le canal rapide; `progression.ts` lit la forme de `ProgressSchema`). Le test `reseau-etat-partage` le garantit de deux façons: l'égalité après un scénario qui touche chaque sous-système, et la couverture (tout champ déclaré dans `WorldSchema` doit recevoir une valeur dans `fillEverything`, sinon le test échoue et nomme le champ).
 
 Trois trous fermés ce jour-là, à ne pas rouvrir:

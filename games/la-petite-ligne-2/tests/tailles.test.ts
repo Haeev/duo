@@ -6,7 +6,13 @@ import { isCalling, missedItsHour } from '../src/simulation/scenes/attente';
 import { SCENE_WAITING } from '../src/simulation/scenes/reglages';
 import { SLICES, WorldSchema } from '../src/etat/monde';
 import type { Stack } from '../src/etat/joueur';
-import { BUDGET_BYTES, CommonWireSchema, FastSchema, SLICE_SCHEMAS } from '../src/reseau/canaux';
+import {
+  BUDGET_BYTES,
+  CommonWireSchema,
+  FastSchema,
+  SLICE_SCHEMAS,
+  type CommonWire,
+} from '../src/reseau/canaux';
 import {
   byteLength,
   currentPlace,
@@ -309,6 +315,72 @@ describe('tailles des messages', () => {
     process.stdout.write(`« commun » au vrai pire (octets): ${JSON.stringify(sizes)}\n`);
     for (const [when, bytes] of Object.entries(sizes))
       expect(bytes, when).toBeLessThanOrEqual(LIMIT);
+  });
+
+  /** Le vrai pire d'un trajet: parti d'Aubrune en pleine fête, tout ce que l'hôte en garde encore. */
+  function longestTravel(): ReturnType<typeof longestCommon> {
+    const { sim, full } = longestCommon();
+    const { common } = sim.world;
+    const { story } = common;
+    if (!story?.scene || story.train === undefined) throw new Error('histoire');
+    // Demain dans le lieu quitté: ces annonces n'ont pas de rang dans le calendrier d'arrivée.
+    const left = (content.time.events.aubrune ?? []).map((e) => e.id);
+    const events = left.sort((a, b) => b.length - a.length).slice(0, 8);
+    expect(events).toHaveLength(8);
+    common.outlook = { weather: 'overcast', events };
+    story.scene.place = 'aubrune';
+    story.train.place = 'aubrune';
+    common.phase = 'travel';
+    common.travel = {
+      to: common.place,
+      boarded: [true, true],
+      loaded: [false, false],
+      since: 9_999_999,
+      heldAt: 9_999_999,
+      skip: [false, true],
+      arrival: { kind: 'night', minute: 1439, wakeAt: 100 },
+    };
+    expect(v.safeParse(WorldSchema, sim.world).success).toBe(true);
+    return { sim, full };
+  }
+
+  it('« commun » en plein trajet ne dit rien du lieu quitté, et tient (QF02)', () => {
+    const { sim, full } = longestTravel();
+    const { common } = sim.world;
+    const send = (): CommonWire => packCommon(sliceMessage(sim.world, 'common'), full);
+    const trip = send();
+    const sizes: Record<string, number> = { trajet: byteLength(trip) };
+    // La descente: demain est déjà celui du nouveau lieu, l'histoire se range au retour du jour.
+    common.phase = 'arrival';
+    common.travel = {
+      to: common.place,
+      boarded: [true, true],
+      loaded: [true, true],
+      since: 9_999_999,
+    };
+    common.outlook = {
+      weather: 'overcast',
+      events: Array.from({ length: 8 }, (_, i) => `veillee-du-quai-printemps-${String(i)}`),
+    };
+    const landing = send();
+    sizes.descente = byteLength(landing);
+    // Le jour est revenu mais un joueur est encore au noir: l'hôte n'a pas encore rangé la scène.
+    common.phase = 'day';
+    common.travel = null;
+    sizes.retour = byteLength(send());
+    process.stdout.write(`« commun » au pire d’un trajet (octets): ${JSON.stringify(sizes)}\n`);
+    for (const [when, bytes] of Object.entries(sizes))
+      expect(bytes, when).toBeLessThanOrEqual(LIMIT);
+    expect(trip.common).not.toHaveProperty('outlook');
+    expect(landing.common.outlook?.events).toHaveLength(8);
+    for (const { common: wire } of [trip, landing]) {
+      expect(wire.story?.scene).toBeNull();
+      expect(wire.story).not.toHaveProperty('train');
+      // Ce qui n'est pas du lieu quitté part toujours.
+      expect(wire.story?.tracked).toEqual(common.story?.tracked);
+      expect(wire.story?.ending).toEqual(common.story?.ending);
+    }
+    expect(trip.common.travel).toMatchObject({ heldAt: 9_999_999, skip: [false, true] });
   });
 
   it('la scène en cours voyage par son rang et revient telle quelle, rang inconnu compris', () => {

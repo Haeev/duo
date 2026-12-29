@@ -39,12 +39,20 @@ function sceneForGuest(run: SceneRun): SceneRun {
  * d'avance, `foreseenPlaces`), et la scène rangée dont le dernier appel court. Restent chez l'hôte (il les sauvegarde): la file, les autres scènes rangées,
  * la fin et l'heure du départ, qui a appelé la rame et ce qui la retient. Huit scènes rangées
  * feraient à elles seules deux fois le budget de la tranche, renvoyé à chaque changement.
+ *
+ * Du lieu quitté, rien ne part (QF02): ses annonces de demain et sa scène n'ont pas de rang au lieu
+ * d'arrivée et partiraient en toutes lettres. L'hôte recalcule les annonces au pas même de la
+ * descente, et range ou finit la scène au retour du jour: la tranche repart alors, juste.
  */
 function commonForGuest(state: CommonState): CommonState {
   const common = { ...state };
   delete common.dark;
+  if (common.phase === 'travel') delete common.outlook;
   if (common.story === undefined) return common;
-  const { tracked, scene, train, ending, departure } = common.story;
+  const { tracked, train, ending, departure } = common.story;
+  const onTheWay = common.phase === 'travel' || common.phase === 'arrival';
+  const left = onTheWay && common.story.scene?.place !== common.place;
+  const scene = left ? null : common.story.scene;
   const story: StoryState = {
     tracked,
     scene: scene === null ? null : sceneForGuest(scene),
@@ -57,7 +65,8 @@ function commonForGuest(state: CommonState): CommonState {
   // Un voyage déjà commencé dit lui-même où l'on va.
   if (departure !== undefined && common.travel === null)
     story.departure = { to: departure.to, since: departure.since, ending: null };
-  if (train !== undefined)
+  // Une rame ne se voit que dans son lieu.
+  if (train?.place === common.place)
     story.train = { event: train.event, place: train.place, from: train.from, to: train.to };
   return { ...common, story };
 }
