@@ -6,7 +6,8 @@
  * Deux navigateurs en rendu logiciel tournent à dix images par seconde: une touche de l'invité met
  * de 0,6 à 1,1 s à se voir chez l'hôte (51 ms à soixante images par seconde, mesuré le 2026-12-29).
  * Un joueur voit son personnage répondre tout de suite; le pilote, lui, ne lit que l'hôte. Il mesure
- * donc ce retard, se voit là où ses touches l'auront mené, et n'appuie qu'une fois arrêté.
+ * donc ce retard, se voit là où ses touches l'auront mené, et n'appuie qu'une fois arrêté, quand son
+ * propre écran montre la cible: le jeu refuse exprès un appui donné sur une autre bulle.
  */
 import { loadContent, type Content } from '../../src/donnees/charger';
 import type { PlayerIndex } from '../../src/donnees/schemas/communs';
@@ -35,6 +36,8 @@ const PILOT = {
    */
   press: 180,
   answer: 3_500,
+  /** Arrêté devant la bonne cible, son écran doit la montrer dans ce délai (ms): sinon, un défaut. */
+  shown: 3_000,
   /** Retard supposé entre une touche et son effet chez l'hôte, puis bornes de ce qu'on mesure (ms). */
   lag: [300, 900],
   lagRange: [100, 1_500],
@@ -103,7 +106,7 @@ function signature(state: ReadonlyService, player: PlayerIndex): string {
 /**
  * Un appui resté sans effet, et pourquoi. `moving`: il glissait encore chez l'hôte quand l'appui y
  * est arrivé; `gone`: ce qu'il visait n'était plus à faire (le client est parti); `ignored`: arrêté
- * devant la bonne cible, et rien. Ce dernier cas n'a aucune excuse.
+ * devant la bonne cible, et rien, ou son écran qui ne la montre pas. Ce dernier cas n'a aucune excuse.
  */
 export interface LostPress {
   readonly offer: string;
@@ -215,6 +218,8 @@ export async function playServiceByKeys(
       }
     };
     let goal = '';
+    /** Depuis quand il attend, arrêté, que son écran montre ce que l'hôte vise déjà. */
+    let blind: number | null = null;
     let playing = false;
     let path: { x: number; y: number }[] = [];
     await side.game().evaluate(() => {
@@ -257,6 +262,7 @@ export async function playServiceByKeys(
       const key = `${wanted.offer}:${wanted.object}`;
       if (goal !== key) {
         goal = key;
+        blind = null;
         path = pathTo(sim, player, wanted.object);
       }
       const seen = sim.world.players[player].body;
@@ -277,6 +283,20 @@ export async function playServiceByKeys(
           await side.page.waitForTimeout(150);
           continue;
         }
+        const shown = await side.aim(player);
+        if (shown?.id !== wanted.object) {
+          blind ??= Date.now();
+          if (Date.now() - blind > PILOT.shown) {
+            blind = null;
+            lost[player].push({ offer: wanted.offer, why: 'ignored' });
+            log(
+              `joueur ${String(player)}, arrêté devant ${wanted.object} (${wanted.offer}): son écran montre toujours ${shown?.id ?? 'rien'}`,
+            );
+          }
+          await side.page.waitForTimeout(40);
+          continue;
+        }
+        blind = null;
         await act('Space', wanted.offer, state);
         goal = '';
         await side.page.waitForTimeout(PILOT.think);
@@ -303,6 +323,7 @@ export async function playServiceByKeys(
         await side.page.waitForTimeout(40);
         continue;
       }
+      blind = null;
       await hold(keysFor(target.x - body.x, target.y - body.y));
       await side.page.waitForTimeout(PILOT.nudge);
       await hold([]);
