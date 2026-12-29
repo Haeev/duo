@@ -69,7 +69,10 @@ export const PlaceSchema = v.strictObject({
   links: v.array(IdSchema),
   /** Activités offertes ici (réponse 28: selon le lieu). */
   activities: v.array(IdSchema),
-  /** Musiques du lieu, de jour et de nuit (`assets/lieux/<id>/son/`), `null` tant qu'elles ne sont pas livrées. */
+  /**
+   * Musique du lieu, de jour et de nuit: morceaux de `audio/musique/donnees/musique.json`, joués
+   * quand aucune de ses règles ne convient; `null`: l'ambiance seule.
+   */
   music: v.nullable(v.strictObject({ day: IdSchema, night: IdSchema })),
   /** Coins de pêche du lieu (`schemas/peche.ts`). */
   fishing: v.exactOptional(v.pipe(v.array(FishingSpotSchema), v.maxLength(12))),

@@ -1,8 +1,9 @@
 // Musique de la zone où se tient le joueur de cette machine (audit d'Aubrune, C29): la vraie
 // carte, la vraie table et la vraie régie, sans zone donnée à la main.
 import { describe, expect, it } from 'vitest';
+import { choose, type MusicContext } from '../src/audio/musique/choix';
 import { loadMusicTable, parseMusicTable } from '../src/audio/musique/table';
-import { zoneIn } from '../src/audio/musique/zones';
+import { ZoneFollower, zoneIn } from '../src/audio/musique/zones';
 import type { WorldState } from '../src/etat/monde';
 import { zoneAt } from '../src/simulation/lieux/index';
 import { gameContent, newSim } from './aides';
@@ -35,6 +36,17 @@ function aubrune(minutes: number): WorldState {
 function stand(world: WorldState, player: 0 | 1, at: { x: number; y: number }): void {
   Object.assign(world.players[player].body, at);
 }
+
+const DAY: MusicContext = {
+  place: 'aubrune',
+  zone: null,
+  hour: 15,
+  weather: 'clear',
+  season: 'spring',
+  phase: 'day',
+  scene: null,
+  events: [],
+};
 
 describe('musique selon la zone', () => {
   it('joue le morceau de la rivière au bord de la rivière, celui du bourg au bourg', async () => {
@@ -80,6 +92,72 @@ describe('musique selon la zone', () => {
     director.dispose();
   });
 
+  it('ne change rien pour une simple traversée, même à bout de forces', () => {
+    // Passages de la zone de la rivière relevés sur le graphe de la carte: la passerelle (9 m, à
+    // demi-vitesse quand un besoin est à zéro) et la berge vers le moulin (25,4 m, à la marche).
+    const { walkSpeed } = content.settings.movement;
+    for (const seconds of [9 / (walkSpeed / 2), 25.4 / walkSpeed]) {
+      const follower = new ZoneFollower(table.timing.zoneHoldSeconds, 0);
+      follower.update(0.5, 'aubrune', { zone: null, indoor: false });
+      for (let t = 0.5; t < seconds; t += 0.5)
+        expect(follower.update(0.5, 'aubrune', { zone: 'riviere', indoor: false })).toBeNull();
+    }
+  });
+
+  it('reprend le morceau quitté depuis peu là où il en était', async () => {
+    const world = aubrune(15 * 60);
+    stand(world, 0, VILLAGE);
+    const { director, audio, wait } = machine(content, world);
+    await director.ready();
+    await wait(hold);
+    const away = table.timing.zoneHoldSeconds + 2;
+    stand(world, 0, RIVER);
+    await wait(away);
+    expect(director.state().track).toBe('riviere');
+    const first = audio.starts.at(-3);
+    const river = audio.starts.at(-1);
+    stand(world, 0, VILLAGE);
+    await wait(away);
+    expect(director.state().track).toBe('bourg-apres-midi');
+    const back = audio.starts.at(-1);
+    if (first === undefined || river === undefined || back === undefined) throw new Error('départ');
+    // Il avait joué de `first` jusqu'au départ de la rivière.
+    expect(first.offset).toBe(table.timing.preroll);
+    expect(Math.abs(back.offset - (first.offset + river.at - first.at))).toBeLessThan(0.1);
+    director.dispose();
+  });
+
+  it('repart du début après une longue absence', async () => {
+    const world = aubrune(15 * 60);
+    stand(world, 0, VILLAGE);
+    const copy = structuredClone(table);
+    copy.timing.resumeSeconds = 10;
+    const { director, audio, wait } = machine(content, world, 0, copy);
+    await director.ready();
+    await wait(hold);
+    stand(world, 0, RIVER);
+    await wait(table.timing.zoneHoldSeconds + 12);
+    stand(world, 0, VILLAGE);
+    await wait(table.timing.zoneHoldSeconds + 2);
+    expect(director.state().track).toBe('bourg-apres-midi');
+    expect(audio.starts.at(-1)?.offset).toBe(table.timing.preroll);
+    director.dispose();
+  });
+
+  it("joue l'air de la rivière à chaque lieu que la carte met dans sa zone, et nulle part ailleurs", () => {
+    const { map } = content.places.aubrune ?? {};
+    const byWater = ['fosse', 'ile-insectes', 'saule-ile', 'vanne', 'greve-ile'];
+    const inRiver: string[] = [];
+    for (const [id, { x, y }] of Object.entries(map?.interests ?? {})) {
+      const zone = zoneIn(map?.zones, x, y);
+      const named = zone === null ? null : (table.zones.aubrune?.[zone] ?? null);
+      const { track } = choose(table, { ...DAY, zone: named });
+      if (track === 'riviere') inRiver.push(id);
+      expect(track === 'riviere', id).toBe(zone === 'r');
+    }
+    expect(inRiver).toEqual(expect.arrayContaining(byWater));
+  });
+
   it('lit la même zone que les règles du jeu, partout dans Aubrune', () => {
     const world = aubrune(600);
     const place = content.places.aubrune;
@@ -98,5 +176,15 @@ describe('musique selon la zone', () => {
     const copy = structuredClone(table);
     copy.rules.push({ id: 'faute', when: { zones: ['nulle-part'] }, play: null, pacing: 'steady' });
     expect(() => parseMusicTable(copy)).toThrow(/\(faute\): zone inconnue « nulle-part »/);
+    const foreign = structuredClone(table);
+    foreign.rules.push({
+      id: 'ailleurs',
+      when: { places: ['aubrune', 'essai-gare'], zones: ['riviere'] },
+      play: null,
+      pacing: 'steady',
+    });
+    expect(() => parseMusicTable(foreign)).toThrow(
+      /\(ailleurs\): « essai-gare » n'a aucune zone de la règle/,
+    );
   });
 });

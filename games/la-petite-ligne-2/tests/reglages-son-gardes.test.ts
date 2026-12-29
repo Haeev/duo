@@ -3,10 +3,11 @@ import type { Audio } from '@duo/sdk';
 import { describe, expect, it } from 'vitest';
 import { createGameAudio, type GameAudioOptions } from '../src/audio/index';
 import { createGameMusic } from '../src/audio/musique/index';
+import { gameContent } from './aides';
 import { fakeAudio, fakeRandom } from './aides-regie';
 
 const view = {
-  content: { places: {} },
+  content: gameContent(),
   localIndex: () => 0,
   world: () => null,
   aim: () => null,
@@ -14,6 +15,21 @@ const view = {
 } as unknown as GameAudioOptions['view'];
 
 describe('volume gardé par Duo', () => {
+  it('le curseur règle les effets et la musique créés pour le jeu sur la même sortie', () => {
+    const fake = fakeAudio();
+    const audio = fake.host as unknown as Audio;
+    const sound = createGameAudio({ audio, view, random: fakeRandom, cameraYaw: () => 0 });
+    const music = createGameMusic({ audio, view, random: fakeRandom });
+    const heard = (): number[] =>
+      ['music', 'effects'].flatMap((bus) => fake.into(bus).map((n) => n.gain.value));
+    expect(heard().length).toBeGreaterThan(1);
+    for (const gain of heard()) expect(gain).toBeGreaterThan(0);
+    sound.setSettings({ master: 0 });
+    for (const gain of heard()) expect(gain).toBe(0);
+    music.dispose();
+    sound.dispose();
+  });
+
   it("se retrouve à la partie d'après, effets et musique", () => {
     const table = new Map<string, string>();
     const storage: GameAudioOptions['storage'] = {

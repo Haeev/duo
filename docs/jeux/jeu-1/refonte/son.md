@@ -176,6 +176,7 @@ Réponse 72 du client: « un air différent selon l'heure et la météo, et selo
 
 - **Une table de données** (`src/audio/musique/donnees/musique.json`): des règles « contexte vers morceau » (lieu, zone, tranche horaire, météo, saison, phase de voyage, scène en cours, événement du calendrier; première règle qui convient), des **couches** qui s'appliquent ensemble (pluie ou brume: passe-bas à 4,2 kHz, air 3 dB plus bas, ensemble 1,5 dB plus bas; orage: passe-bas à 3 kHz; nuit: air 6 dB plus bas, passe-bas à 5,5 kHz; hiver: un peu plus doux), des rythmes de silence, des jingles. Ajouter un morceau ou une règle = des lignes de données.
 - **Fondus**: enchaîné de 6 s entre deux morceaux (les deux tiges changent ensemble), 4 s vers un silence ou depuis un silence; niveaux de tige et passe-bas se déplacent en 2 à 4 s (pas de saut quand la pluie tombe).
+- **Zones et intérieurs** (29 décembre 2026): une zone change la musique après 18 s passées dedans, pour qu'une simple traversée ne change rien (passerelle des Jardins: 9 m; berge vers le moulin: 25,4 m, 17 s à la marche); une porte passée, après 2 s. Un morceau quitté depuis moins de 3 minutes reprend où il en était; après un silence voulu, il repart du début. Un lieu sans règle joue la `music` de son `lieu.json`.
 - **Silences voulus**: après 150 à 240 s de musique (90 à 150 s la nuit et au 5 h 12), 50 à 100 s de calme (90 à 170 s la nuit) où seule l'ambiance reste. Pas de silence pendant le voyage ni les scènes.
 - **Thème d'arrivée**: un lieu qu'on atteint (ou la partie qui commence) joue son thème court de 5,8 s, la musique attend 5 s.
 - **Jingles**: la musique recule de 5 à 10 dB pendant le jingle et revient doucement. L'autre joueur entend les jingles « les deux » 3 dB plus bas; le repas partagé ne s'entend que chez son joueur.
@@ -191,7 +192,7 @@ Réponse 72 du client: « un air différent selon l'heure et la météo, et selo
 | `bourg-soir` | 18 h à 21 h | 4/4, 80 | 72 s | mi (mode relatif: le motif décalé d'un degré) | accordéon lent, guitare, contrebasse, clarinette en tierce, éclats de glockenspiel |
 | `bourg-nuit` | 21 h à 5 h | 4/4, 60 | 64 s | sol | piano seul (le début de chaque phrase du motif), contrebasse à l'archet, un éclat de verre de loin en loin |
 | `bourg-pluie` | pluie, orage, neige, de jour | 4/4, 80 | 72 s | sol | piano doux, gouttes de glockenspiel, contrebasse à l'archet, clarinette lointaine |
-| `riviere` | zone `riviere` d'Aubrune | 6/8, 72 | 70 s | ré mixolydien (mélodie une quarte plus bas) | guitare qui coule, piano en ruisseau aigu, clarinette, glockenspiel |
+| `riviere` | zone `riviere` d'Aubrune (zone `r` de la carte) | 6/8, 72 | 70 s | ré mixolydien (mélodie une quarte plus bas) | guitare qui coule, piano en ruisseau aigu, clarinette, glockenspiel |
 | `train` | embarquement, voyage, visiteur du samedi | 4/4, 120 | 64 s | sol | brosses en balancement, contrebasse qui marche, guitare, accordéon puis clarinette |
 | `mystere` | 4 h 45 à 5 h 30, scène `sonnerie` | 4/4, 60 | 60 s | mi mineur | quelques notes de piano séparées de silences, contrebasse à l'archet, éclats de verre |
 | `fete` | événement de fête | 3/4, 108 | 80 s | sol | valse: contrebasse, guitare, accordéon, clarinette, piano, glockenspiel |
