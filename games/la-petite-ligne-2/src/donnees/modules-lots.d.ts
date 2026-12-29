@@ -15,6 +15,8 @@ declare module 'virtual:lots/entiers' {
   const entiers: {
     readonly fichiers: Readonly<Record<string, unknown>>;
     readonly manques: Readonly<Record<string, string>>;
+    /** Ressources mal réservées dans un `lot.json`: la fabrication du jeu les refuserait. */
+    readonly fautes?: readonly string[];
     readonly anciens?: Readonly<Record<string, Readonly<Record<string, unknown>>>>;
   };
   export default entiers;

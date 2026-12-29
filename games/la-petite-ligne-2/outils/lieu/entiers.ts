@@ -56,7 +56,7 @@ function codeSeul(texte: string): string {
 }
 
 /**
- * Empreinte de la chaîne telle qu'elle est sur le disque: son code, et les constantes du jeu qu'il
+ * Empreinte de la chaîne telle qu'elle est sur le disque: son code (allègement compris), et les constantes du jeu qu'il
  * écrit dans la carte (la hauteur d'un repère), lues dans les schémas qu'il importe.
  */
 export function empreinteDeLaChaine(paquet: string): string {
@@ -70,7 +70,7 @@ export function empreinteDeLaChaine(paquet: string): string {
     : [];
   const lignes: string[] = [];
   const constantes = new Set<string>();
-  for (const chemin of [...chaine, 'plan-vers-lieu.ts']) {
+  for (const chemin of [...chaine, 'notes-de-production.ts', 'plan-vers-lieu.ts']) {
     const file = path.join(outils, chemin);
     if (!existsSync(file)) continue;
     const code = codeSeul(readFileSync(file, 'utf8'));
@@ -239,7 +239,7 @@ const COUVERTS = [
   /^donnees\/commun\/meubles\//,
   /^donnees\/lieux\/[^/]+\/batiments\//,
   /^assets\/commun\/decors\/decors\.json$/,
-  /^outils\/(lieu\/|plan-vers-lieu\.ts$)/,
+  /^outils\/(lieu\/|(notes-de-production|plan-vers-lieu)\.ts$)/,
   /^src\/donnees\/schemas\//,
 ];
 

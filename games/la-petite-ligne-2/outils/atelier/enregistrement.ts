@@ -17,12 +17,13 @@ import * as prettier from 'prettier';
 import type { SourceOperation } from '../../src/atelier/types';
 import { chaineChangee, fabriquer, livrer, signerLesSources } from '../lieu/chaine.ts';
 import { ecrireTout, photographier, retouchesDepuis } from '../lieu/ecriture.ts';
-import { lireEntiers } from '../lieu/entiers.ts';
 import { dans as dansPolygone } from '../lieu/geometrie.ts';
 import {
   appliquerOperations,
+  bouger,
   DEHORS,
   type Operation as OperationPlan,
+  type Porte,
 } from '../lieu/operations.ts';
 import { ErreurPlan, type PlanSource } from '../lieu/schema.ts';
 import { chargerContexte, dossierPlan, lirePlan, PAQUET, textesAEcrire } from '../lieu/source.ts';
@@ -44,7 +45,28 @@ export class RefusEnregistrement extends Error {
   }
 }
 
-type MeubleDuPlan = PlanSource['interieurs'][string]['meubles'][number];
+type Depart = Extract<SourceOperation, { op: 'deplacer' | 'retirer' }>;
+
+const asQuart = (rotation: number): 0 | 1 | 2 | 3 =>
+  ([0, 1, 2, 3] as const).find((q) => q === rotation) ?? 0;
+
+/**
+ * Le rang d'un meuble de départ, qui n'a pas d'identifiant: celui que la page a vu s'il y est
+ * encore, sinon l'unique meuble du même type à la même place (la liste a bougé), sinon, pour un
+ * déplacement, le même rang et le même type (il a été déplacé). -1: ce n'est plus lui.
+ */
+function rangDe(liste: readonly unknown[], op: Depart): number {
+  if (op.prop === undefined) return op.index;
+  const { prop, avant, index } = op;
+  const estLui = (m: unknown, place: boolean): boolean =>
+    isRecord(m) &&
+    m.prop === prop &&
+    (!place || avant === undefined || (m.x === avant.x && m.y === avant.y));
+  if (estLui(liste[index], true)) return index;
+  const autres = liste.flatMap((m, rang) => (estLui(m, true) ? [rang] : []));
+  if (autres.length === 1) return autres[0] ?? -1;
+  return op.op === 'deplacer' && estLui(liste[index], false) ? index : -1;
+}
 
 type Cible =
   | { readonly genre: 'dehors'; readonly lieu: string }
@@ -105,23 +127,38 @@ export function traduire(
   const dehors = new Set<string>();
   // Le lieu visé, fixé par la première opération (objet: lu et écrit depuis la boucle).
   const vise: { lieu: string | null } = { lieu: null };
-  // Rotation courante des meubles du plan, tenue à jour au fil des opérations (pour `tourner`).
-  const rotations = new Map<string, number>();
-  for (const m of plan.mobilier.meubles) rotations.set(`${DEHORS}:${m.id}`, m.rotation);
-  // Leur place au plan, tant qu'aucune opération n'a déplacé ce qui les porte.
-  const places = new Map<string, { readonly x: number; readonly y: number }>();
-  const porteurs = new Map<string, string>();
+  // Les meubles du plan tels que les opérations déjà traduites les laissent (porteurs compris).
+  const etats = new Map<string, readonly Porte[]>([
+    [DEHORS, plan.mobilier.meubles],
+    ...Object.entries(plan.interieurs).map(([id, it]) => [id, it.meubles] as const),
+  ]);
   const remplaces: string[] = [];
-  const retenir = (ou: string, m: (typeof plan.mobilier.meubles)[number] | MeubleDuPlan): void => {
-    places.set(`${ou}:${m.id}`, { x: m.x, y: m.y });
-    if (typeof m.on === 'string') porteurs.set(`${ou}:${m.id}`, `${ou}:${m.on}`);
+  /** Une place ou un sens que la page ne montrait pas, et que l'opération remplace. */
+  const comparerVu = (
+    nom: string,
+    ou: string,
+    op: Extract<SourceOperation, { op: 'deplacer' }>,
+    la: { readonly x: number; readonly y: number; readonly rotation: number },
+  ): { readonly x: number; readonly y: number; readonly rotation: number } => {
+    const { avant } = op;
+    if (avant === undefined) return { x: op.x, y: op.y, rotation: op.rotation };
+    // Ce que l'opération n'a pas changé garde ce que dit la source, plus récente peut-être.
+    const memePlace = avant.x === op.x && avant.y === op.y;
+    const memeSens = avant.rotation === op.rotation;
+    if (!memePlace && (la.x !== avant.x || la.y !== avant.y))
+      remplaces.push(
+        `« ${nom} »: ${ou} l’avait mis en (${String(la.x)}, ${String(la.y)}) depuis la copie que tu vois; ta place la remplace`,
+      );
+    if (!memeSens && la.rotation !== avant.rotation)
+      remplaces.push(
+        `« ${nom} »: ${ou} l’avait tourné (rotation ${String(la.rotation)}) depuis la copie que tu vois; ta rotation la remplace`,
+      );
+    return {
+      x: memePlace ? la.x : op.x,
+      y: memePlace ? la.y : op.y,
+      rotation: memeSens ? la.rotation : op.rotation,
+    };
   };
-  for (const m of plan.mobilier.meubles) retenir(DEHORS, m);
-  for (const [id, interieur] of Object.entries(plan.interieurs))
-    for (const m of interieur.meubles) {
-      rotations.set(`${id}:${m.id}`, m.rotation);
-      retenir(id, m);
-    }
   // Ordre des meubles de chaque liste (identifiant et type), pour choisir où insérer une pose.
   const ordres = new Map<string, { id: string; type: string | null }[]>([
     [DEHORS, plan.mobilier.meubles.map((m) => ({ id: m.id, type: m.type }))],
@@ -184,22 +221,32 @@ export function traduire(
         );
         return;
       }
-      const entree: unknown = liste[op.index];
+      const rang = rangDe(liste, op);
+      const entree: unknown = liste[rang];
+      if (op.prop !== undefined && (rang < 0 || !isRecord(entree))) {
+        fautes.push(
+          `${titre}: le meuble de départ « ${op.prop} » n’est plus au rang ${String(op.index)} de ${cible.fichier}, ni là où tu l’as vu; recommence sur la page rechargée`,
+        );
+        return;
+      }
       if (!isRecord(entree)) {
         fautes.push(
           `${titre}: aucun meuble de départ au rang ${String(op.index)} de ${cible.fichier}`,
         );
         return;
       }
-      if (op.op === 'retirer') liste.splice(op.index, 1);
+      if (op.op === 'retirer') liste.splice(rang, 1);
       else {
         if (op.pourquoi !== undefined || op.quand !== undefined) {
           fautes.push(`${titre}: un meuble de départ n'a ni « pourquoi » ni « quand »`);
           return;
         }
-        entree.x = op.x;
-        entree.y = op.y;
-        entree.rotation = op.rotation;
+        const la = {
+          x: Number(entree.x),
+          y: Number(entree.y),
+          rotation: Number(entree.rotation ?? 0),
+        };
+        Object.assign(entree, comparerVu(op.prop ?? op.id, 'le logement', op, la));
       }
       return;
     }
@@ -256,12 +303,13 @@ export function traduire(
           ...apresPour(ou, o),
         });
       } else sortie.push({ op: 'poser', dans: ou, meuble: commun, ...apresPour(ou, o) });
-      rotations.set(`${ou}:${o.id}`, o.rotation);
+      const pose: Porte = { ...o, on: typeof o.on === 'string' ? o.on : undefined };
+      etats.set(ou, [...(etats.get(ou) ?? []), pose]);
       noter(o.id);
       return;
     }
-    const cle = `${ou}:${op.id}`;
-    const actuelle = rotations.get(cle);
+    const meubles = etats.get(ou) ?? [];
+    const actuelle = meubles.find((m) => m.id === op.id);
     if (actuelle === undefined) {
       fautes.push(
         cible.genre === 'dehors'
@@ -273,7 +321,10 @@ export function traduire(
     noter(op.id);
     if (op.op === 'retirer') {
       sortie.push({ op: 'retirer', dans: ou, id: op.id });
-      rotations.delete(cle);
+      etats.set(
+        ou,
+        meubles.filter((m) => m.id !== op.id),
+      );
       const liste = ordres.get(ou);
       if (liste !== undefined)
         liste.splice(
@@ -282,38 +333,22 @@ export function traduire(
         );
       return;
     }
-    // Ce que l'opération n'a pas changé garde ce que dit le plan, plus récent peut-être que la page.
-    const { avant } = op;
-    const auPlan = places.get(cle);
-    const memePlace = avant?.x === op.x && avant.y === op.y;
-    const memeSens = avant?.rotation === op.rotation;
-    const place = memePlace && auPlan !== undefined ? auPlan : { x: op.x, y: op.y };
-    if (avant !== undefined && auPlan !== undefined && !memePlace)
-      if (auPlan.x !== avant.x || auPlan.y !== avant.y)
-        remplaces.push(
-          `« ${op.id} »: le plan l’avait mis en (${String(auPlan.x)}, ${String(auPlan.y)}) depuis la copie que tu vois; ta place la remplace`,
-        );
-    if (avant !== undefined && !memeSens && actuelle !== avant.rotation)
-      remplaces.push(
-        `« ${op.id} »: le plan l’avait tourné (rotation ${String(actuelle)}) depuis la copie que tu vois; ta rotation la remplace`,
-      );
-    if (!memePlace || op.pourquoi !== undefined || quand !== undefined) {
+    const vers = comparerVu(op.id, 'le plan', op, actuelle);
+    const bouge = vers.x !== actuelle.x || vers.y !== actuelle.y;
+    if (bouge || op.avant === undefined || op.pourquoi !== undefined || quand !== undefined)
       sortie.push({
         op: 'deplacer',
         dans: ou,
         id: op.id,
-        ...place,
+        x: vers.x,
+        y: vers.y,
         ...(op.pourquoi === undefined ? {} : { pourquoi: op.pourquoi }),
         ...(quand === undefined ? {} : { quand }),
       });
-      places.set(cle, place);
-    }
-    if (!memeSens && op.rotation !== actuelle) {
-      sortie.push({ op: 'tourner', dans: ou, id: op.id, rotation: op.rotation });
-      rotations.set(cle, op.rotation);
-    }
-    // Ce qu'il porte l'a suivi: sa place au plan n'est plus celle qu'on avait lue.
-    for (const [porte, porteur] of porteurs) if (porteur === cle) places.delete(porte);
+    if (vers.rotation !== actuelle.rotation)
+      sortie.push({ op: 'tourner', dans: ou, id: op.id, rotation: asQuart(vers.rotation) });
+    // Ce qu'il porte le suit, comme dans la page: l'opération suivante part de là.
+    etats.set(ou, bouger(meubles, op.id, vers));
   });
   if (fautes.length > 0) throw new RefusEnregistrement(fautes);
   if (vise.lieu === null) throw new RefusEnregistrement(['aucune opération à enregistrer']);
@@ -440,7 +475,7 @@ export async function enregistrerOperations(
   if (premier === undefined) return refus(['aucune opération en attente']);
   if (options.ecrire !== false && chaineChangee(paquet))
     return refus([
-      'le code de la fabrication a changé depuis l’ouverture de la session, qui fabriquerait avec l’ancien; note tes opérations en attente (elles sont à refaire), lance « pnpm atelier arreter », puis recommence',
+      'le code de la fabrication a changé depuis l’ouverture de la session, qui fabriquerait avec l’ancien; lance « pnpm atelier arreter », puis recommence: les opérations en attente de la session sont gardées (celles d’une page ouverte à la main sont à refaire)',
     ]);
   let traduction: Traduction;
   let avant: PlanSource;
@@ -460,10 +495,7 @@ export async function enregistrerOperations(
       return refus(error.fautes);
     throw error;
   }
-  const avis =
-    traduction.remplaces.length > 0 && lireEntiers(traduction.lieu, paquet).etat === 'périmée'
-      ? { avis: traduction.remplaces }
-      : {};
+  const avis = traduction.remplaces.length > 0 ? { avis: traduction.remplaces } : {};
   const controle =
     options.controle === undefined || options.controle === null
       ? []
