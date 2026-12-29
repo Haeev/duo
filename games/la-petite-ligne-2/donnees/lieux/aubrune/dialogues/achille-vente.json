@@ -40,8 +40,25 @@
               "count": 3
             }
           ],
-          "effects": [],
-          "next": "marche"
+          "effects": [
+            {
+              "type": "take_item",
+              "item": "oeuf",
+              "count": 3
+            },
+            {
+              "type": "give_money",
+              "amount": 300
+            },
+            {
+              "type": "remember",
+              "key": "aubrune.acte1.vendu-achille",
+              "value": true,
+              "by": "duo"
+            }
+          ],
+          "next": "quoi",
+          "otherwise": "deja"
         },
         {
           "id": "non",
@@ -57,42 +74,6 @@
       "speaker": "achille",
       "text": "Odette dit que je paie n'importe quoi ? Elle a raison. Je paie ce que ça vaut.",
       "next": null
-    },
-    "marche": {
-      "kind": "branch",
-      "cases": [
-        {
-          "when": [
-            {
-              "type": "remembered",
-              "key": "aubrune.acte1.vendu-achille"
-            }
-          ],
-          "next": "deja"
-        }
-      ],
-      "otherwise": "vente"
-    },
-    "vente": {
-      "kind": "effects",
-      "effects": [
-        {
-          "type": "take_item",
-          "item": "oeuf",
-          "count": 3
-        },
-        {
-          "type": "give_money",
-          "amount": 300
-        },
-        {
-          "type": "remember",
-          "key": "aubrune.acte1.vendu-achille",
-          "value": true,
-          "by": "duo"
-        }
-      ],
-      "next": "quoi"
     },
     "deja": {
       "kind": "line",

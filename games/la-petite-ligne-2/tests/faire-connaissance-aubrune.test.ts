@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import type { PlayerIndex } from '../src/donnees/schemas/communs';
 import { eventsOn } from '../src/simulation/monde/agenda';
 import { hasSomethingFor } from '../src/simulation/habitants/lecture';
+import { toldLines, toldStories } from '../src/simulation/quetes/recits';
 import { glanceTarget, journal } from '../src/simulation/quetes/lecture';
 import { startTalk } from '../src/simulation/dialogues/conversation';
 import { idleInput } from '../src/simulation/noyau/entrees';
@@ -531,6 +532,89 @@ describe('faire connaissance', () => {
     for (const p of [0, 1] as const) act(sim, p, { type: 'talk_close' });
     wait(sim, 0.4);
     expect(passed(sim, QUEST)).toContain('bruit-jeanne-versions');
+  });
+
+  it('sa part dite, ni repère ni bulle: c’est au tour de l’autre (BP04)', () => {
+    const quiet = (sim: Sim) => {
+      const { aubrune } = sim.content.places;
+      if (aubrune === undefined) throw new Error('aubrune');
+      return {
+        world: sim.world,
+        content: { ...sim.content, places: { aubrune: { ...aubrune, dialogues: [] } } },
+      };
+    };
+    const seen = (sim: Sim, step: string, chapter: string, villager: string) => {
+      Object.assign(sim.world.progress.quests[QUEST] ?? {}, { chapter, step });
+      return ([0, 1] as const).map((p) => [
+        journal(sim.world, sim.content, p)
+          .find((q) => q.quest === QUEST)
+          ?.steps.find((s) => s.id === step)?.objective,
+        hasSomethingFor(quiet(sim), villager, p),
+      ]);
+    };
+    const tale = atHonorine();
+    remember(contextOf(tale), 'aubrune.voisins.honorine-debut', true, 'duo');
+    remember(contextOf(tale), half(0), true, 0);
+    const chapter = content.places.aubrune?.quests[QUEST]?.chapters[0]?.id ?? '';
+    expect(seen(tale, 'honorine', chapter, 'honorine')).toEqual([
+      [expect.stringMatching(/^Tu as le début/), false],
+      [expect.stringMatching(/^Honorine a une histoire/), true],
+    ]);
+
+    const sim = atDenials();
+    sim.world.progress.quests[QUEST]?.passed?.push(
+      'bruit-ambroise-dementi',
+      'bruit-honorine-dementi',
+    );
+    remember(contextOf(sim), 'aubrune.bruit.ambroise-entendu.j0', true, 0);
+    remember(contextOf(sim), 'aubrune.bruit.honorine-entendu.j1', true, 1);
+    remember(contextOf(sim), 'aubrune.bruit.version-ambroise-dite', true, 'duo');
+    expect(seen(sim, 'bruit-jeanne-versions', 'le-bruit', 'jeanne')).toEqual([
+      [expect.stringMatching(/c'est à ta moitié de la raconter/), false],
+      [expect.stringMatching(/à qui l'a entendue/), true],
+    ]);
+  });
+
+  it('Honorine écoutée ensemble: chacun relit sa moitié au carnet (BP05)', () => {
+    const sim = atHonorine();
+    for (const p of [0, 1] as const) {
+      visit(sim, p, 'honorine');
+      startTalk(contextOf(sim), p, 'honorine');
+    }
+    const next = (player: PlayerIndex) => ({ player, intent: { type: 'talk_next' } as const });
+    for (let i = 0; i < 4; i++)
+      advance(sim, [idleInput(sim.world.tick), idleInput(sim.world.tick)], [next(0), next(1)]);
+    wait(sim, 0.4);
+    const story = toldStories(sim.world, sim.content, QUEST).find((s) => s.id === 'honorine-debut');
+    if (story === undefined) throw new Error('récit');
+    const read = (p: PlayerIndex) => JSON.stringify(toldLines(sim.world, sim.content, p, story));
+    expect(read(0)).toContain('La fin, je la garde');
+    expect(read(1)).toContain('deux tasses');
+    expect(read(1)).not.toContain('La fin, je la garde');
+  });
+
+  it.each([
+    ['honorine-suite', 'n1', 'aubrune.voisins.honorine-suite', 'honorine'],
+    ['bruit-jeanne-version-ambroise', 'n2', 'aubrune.bruit.version-ambroise-dite', 'jeanne'],
+    ['bruit-jeanne-version-ambroise', 'n3', 'aubrune.bruit.version-ambroise-dite', 'jeanne'],
+    ['bruit-jeanne-version-honorine', 'n2', 'aubrune.bruit.version-honorine-dite', 'jeanne'],
+    ['bruit-jeanne-version-honorine', 'n3', 'aubrune.bruit.version-honorine-dite', 'jeanne'],
+  ] as const)('%s, fermé sur %s: le fait est déjà écrit (BM06)', (id, node, key, villager) => {
+    const sim = atDenials();
+    const ctx = contextOf(sim);
+    Reflect.deleteProperty(sim.world.progress.memory, key);
+    const dialogue = content.places.aubrune?.dialogues.find((d) => d.id === id);
+    if (dialogue === undefined) throw new Error(id);
+    // La réplique d'entrée est celle d'avant: on arrive au nœud par le chemin des données.
+    const before = Object.entries(dialogue.nodes).find(
+      ([, n]) => n.kind === 'effects' && n.next === node,
+    )?.[0];
+    if (before === undefined) throw new Error(`${id}: rien n'écrit avant ${node}`);
+    visit(sim, 0, villager);
+    expect(startTalk(ctx, 0, villager, { ...dialogue, start: before })).toBe(true);
+    expect(sim.world.players[0].talk?.node).toBe(node);
+    act(sim, 0, { type: 'talk_close' });
+    expect(sim.world.progress.memory[key]?.v).toBe(true);
   });
 
   it('la version d’Honorine d’abord, celle d’Ambroise en second: même réplique (BH03)', () => {
