@@ -10,6 +10,7 @@ import type { WorldState } from '../../etat/monde';
 import {
   bodyCollides,
   isBlockedCell,
+  isWallCell,
   nearestFreeCell,
   reachableCells,
   type Blockers,
@@ -171,15 +172,15 @@ function roomBelow(
 }
 
 /**
- * À la reprise: ce qui était posé au sol là où une galerie a remplacé le dehors (`above`) la suit,
- * par la même règle que les joueurs; dans la roche, personne ne pourrait plus le ramasser.
+ * À la reprise: ce qui était posé au sol suit la même règle que les joueurs. Là où une galerie a
+ * remplacé le dehors (`above`), il la suit; sous un mur ou un meuble neuf, il va à la case libre la
+ * plus proche. Il reste où il est si l'on peut encore le ramasser d'à côté.
  */
 export function freeGround(content: Content, world: WorldState): void {
   const place = content.places[world.common.place];
   const arrival = place?.map.points[place.def.station.arrival];
   const ground = world.places[world.common.place]?.ground ?? [];
   if (place === undefined || arrival === undefined || ground.length === 0) return;
-  if (!place.interiors.some((room) => room.above !== undefined)) return;
   const b = currentBlockers(content, world);
   if (b === null) return;
   const doors = waysOf(content, place);
@@ -188,11 +189,17 @@ export function freeGround(content: Content, world: WorldState): void {
   // Un seul parcours de la carte pour tous les objets, et seulement s'il en reste à juger.
   let reach: Set<number> | null = null;
   for (const item of ground) {
-    if (!place.interiors.some(({ above }) => above !== undefined && covers(above, item))) continue;
+    const [cx, cy] = [Math.floor(item.x), Math.floor(item.y)];
+    const under = place.interiors.some(({ above }) => above !== undefined && covers(above, item));
+    if (!under && !isBlockedCell(b, cx, cy)) continue;
     reach ??= connected(b, arrival.x, arrival.y, doors, shut);
-    const cell = Math.floor(item.y) * b.width + Math.floor(item.x);
-    if (!bodyCollides(b, item.x, item.y, radius) && reach.has(cell)) continue;
-    if (!roomBelow(place, item, reach, b.width)) continue;
+    if (!bodyCollides(b, item.x, item.y, radius) && reach.has(cy * b.width + cx)) continue;
+    if (!(under && roomBelow(place, item, reach, b.width))) {
+      if (!isBlockedCell(b, cx, cy) || !nearestOf(reach, b.width, item.x, item.y, spot)) continue;
+      // Sur un meuble, à portée de main: il y est très bien. Dans un mur, on ne l'atteint pas.
+      const near = Math.hypot(spot.x - item.x, spot.y - item.y) <= content.settings.reach.action;
+      if (near && !isWallCell(b, cx, cy)) continue;
+    }
     item.x = spot.x;
     item.y = spot.y;
   }

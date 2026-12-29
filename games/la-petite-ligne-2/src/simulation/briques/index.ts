@@ -285,7 +285,9 @@ export const brickSystem: GameSystem = {
       const press = pressForGround(sim, player, intent.tick ?? sim.world.tick, aim?.id ?? null);
       if (press !== null && aim?.kind !== 'ground') {
         // En retard: l'écran montre déjà la cible suivante, sa bulle clignote et le prochain appui agit.
-        sim.emit({ type: 'refused', player, reason: press, target: aim?.id ?? null });
+        // En retard et sans rien de découvert: aucune bulle à montrer, donc ni refus ni son.
+        if (press === 'gone' || aim !== null)
+          sim.emit({ type: 'refused', player, reason: press, target: aim?.id ?? null });
         return;
       }
       // Sans cible: un plat en main se mange (cahier 5, CA-09). Le reste (filet, appareil) revient
