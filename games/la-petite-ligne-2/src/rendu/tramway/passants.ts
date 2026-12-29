@@ -2,6 +2,10 @@
  * Un passant de la foule ne traverse pas devant une rame qui roule: il s'arrête au bord de la
  * voie, laisse passer, puis rattrape son horaire en pressant le pas. Logique pure et locale à
  * l'affichage: sa place vraie reste celle de l'heure (`simulation/foule/`), le retard se résorbe.
+ *
+ * Pendant une scène d'histoire, l'heure est figée et les passants avec elle, mais les rames finissent
+ * leur mouvement: celui que l'heure a figé dans la voie finit de traverser (une avance, soit un retard
+ * négatif), et attend de l'autre côté que sa place vraie le rejoigne.
  */
 import type { PlaceContent } from '../../donnees/charger';
 import { pointOn, project, trackOf } from '../../simulation/monde/trains';
@@ -31,6 +35,12 @@ export const YIELD = {
    * quai passe en moins.
    */
   maxLag: 20,
+  /**
+   * L'heure est figée quand sa place vraie fait moins de cette part de son pas. Il dégage alors la voie
+   * à cette allure (m/s), sans aller au-delà de tant de mètres.
+   */
+  frozen: 0.15,
+  clear: { pace: 1.6, most: 7 },
 } as const;
 
 const at = { x: 0, y: 0 };
@@ -74,6 +84,7 @@ export function inRamePath(
 
 /** Un passant retenu: son retard, et les pas qu'il a vraiment faits depuis. */
 interface Held {
+  /** Mètres de retard sur sa place vraie; négatif: d'avance. */
   lag: number;
   /** Ses places vraies, de la plus ancienne à la dernière: x, y à la suite. */
   readonly trail: number[];
@@ -89,6 +100,9 @@ interface Held {
 export class CrowdYield implements CrowdHold {
   private readonly held = new Map<number, Held>();
   private rames: readonly RamePose[] = [];
+  /** Où chacun était vraiment à l'image d'avant: ce qu'il a marché dit si l'heure court. */
+  private before = new Map<number, { x: number; y: number }>();
+  private now = new Map<number, { x: number; y: number }>();
   private readonly spot = { x: 0, y: 0, fx: 0, fy: 1 };
 
   constructor(private readonly place: PlaceContent) {}
@@ -96,6 +110,8 @@ export class CrowdYield implements CrowdHold {
   /** À chaque image, avant les passants. */
   begin(rames: readonly RamePose[]): void {
     this.rames = rames;
+    [this.before, this.now] = [this.now, this.before];
+    this.now.clear();
     for (const held of this.held.values()) held.seen = false;
   }
 
@@ -106,20 +122,24 @@ export class CrowdYield implements CrowdHold {
    */
   show(w: CrowdWalker, dt: number, stride: number, out: CrowdWalker): number {
     const known = this.held.get(w.id);
+    const wanted = (w.moving ?? 1) * w.speed * dt;
+    const was = this.before.get(w.id);
+    const step = was === undefined ? wanted : Math.hypot(w.x - was.x, w.y - was.y);
+    const frozen = wanted > 0 && step < wanted * YIELD.frozen;
+    this.now.set(w.id, { x: w.x, y: w.y });
     if (known === undefined && !this.stopped(w.id, w.x, w.y, w.fx, w.fy)) return 0;
-    const step = (w.moving ?? 1) * w.speed * dt;
     const held = known ?? {
       lag: 0,
-      trail: [w.x - w.fx * step, w.y - w.fy * step],
+      trail: [w.x - w.fx * wanted, w.y - w.fy * wanted],
       last: { ...w },
       moving: w.moving ?? 1,
       seen: true,
     };
     held.seen = true;
     Object.assign(held.last, w);
-    held.trail.push(w.x, w.y);
-    const lag = this.lagAfter(held, step, dt);
-    if (lag <= 0) {
+    if (!frozen || known === undefined) held.trail.push(w.x, w.y);
+    const lag = this.lagAfter(held, step, dt, frozen);
+    if (lag === 0) {
       this.held.delete(w.id);
       return 0;
     }
@@ -146,8 +166,9 @@ export class CrowdYield implements CrowdHold {
   }
 
   /** Le retard de cette image (écrit dans `held`), quand sa place vraie a avancé de `step` mètres. */
-  private lagAfter(held: Held, step: number, dt: number): number {
+  private lagAfter(held: Held, step: number, dt: number, frozen = false): number {
     const before = held.lag;
+    if (before < 0 || (frozen && before === 0)) return this.leadAfter(held, step, dt, frozen);
     const { id, speed } = held.last;
     const blocked = (lag: number): boolean => {
       this.behind(held.trail, lag, held.last);
@@ -176,6 +197,25 @@ export class CrowdYield implements CrowdHold {
     const change = YIELD.stride * dt;
     held.moving += Math.max(-change, Math.min(change, goal - held.moving));
     return held.lag;
+  }
+
+  /**
+   * L'avance de cette image (retard négatif): l'heure figée, il marche tant qu'il est sur le passage
+   * d'une rame; l'heure repartie, il attend que sa place vraie le rejoigne.
+   */
+  private leadAfter(held: Held, step: number, dt: number, frozen: boolean): number {
+    const before = held.lag;
+    let lag = frozen ? before : Math.min(0, before + step);
+    if (frozen) {
+      this.behind(held.trail, before, held.last);
+      if (inRamePath(this.place, this.rames, this.spot.x, this.spot.y))
+        lag = Math.max(-YIELD.clear.most, before - YIELD.clear.pace * dt);
+    }
+    held.lag = lag;
+    const goal = step + before - lag > 1e-3 ? 1 : 0;
+    const change = YIELD.stride * dt;
+    held.moving += Math.max(-change, Math.min(change, goal - held.moving));
+    return lag;
   }
 
   private pose(held: Held, stride: number, out: CrowdWalker): void {

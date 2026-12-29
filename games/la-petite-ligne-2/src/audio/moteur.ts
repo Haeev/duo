@@ -14,7 +14,7 @@ import type { RandomSource } from '@duo/sdk/sim';
 import type { GameView } from '../session';
 import type { BabbleInfo } from '../interface/dialogue';
 import type { GameEvent } from '../simulation/noyau/evenements';
-import { layerGains } from './ambiance';
+import { layerGains, rolling } from './ambiance';
 import { Babbler } from './babil';
 import { dbToGain, place, type Placement } from './espace';
 import { StepTracker, stepSound } from './pas';
@@ -435,7 +435,9 @@ export function createAudioEngine(options: AudioEngineOptions): AudioEngine {
   function updateAmbience(): void {
     const world = view.world();
     if (world === null) return;
-    const gains = layerGains(tables.ambience, world.minutes, world.common.phase === 'travel');
+    const { phase, place, story } = world.common;
+    const riding = phase === 'travel' || rolling(tables.ambience, place, story?.scene?.id ?? null);
+    const gains = layerGains(tables.ambience, world.minutes, riding);
     const t = ctx.currentTime;
     for (const [id, layer] of layers) {
       const file = tables.ambience.layers[id]?.file;

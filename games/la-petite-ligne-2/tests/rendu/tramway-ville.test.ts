@@ -24,8 +24,8 @@ import type { Shape } from '../../src/rendu/tramway/voyage-formes';
 import { RIDE_SETTINGS } from '../../src/rendu/tramway/voyage-reglages';
 import {
   avenueX,
-  distantTowerSpan,
-  layerShare,
+  distantTowerFrom,
+  driftOf,
   planRide,
   rideMotion,
   viewWidth,
@@ -121,7 +121,7 @@ describe('la tour de l’Horloge vue du Port', () => {
 
   it('domine ses voisines: 1,7 fois la plus haute, souches comprises, à moins de 10 m', () => {
     const base = -2.35;
-    const near = points(decor.midground(1)).filter(
+    const near = points(decor.midground()).filter(
       ([x, , depth]) =>
         x > avenue.from - 10 &&
         x < avenue.to + 10 &&
@@ -162,23 +162,88 @@ describe('la tour de l’Horloge vue du Port', () => {
     expect((wide * 1536) / S.widths.quai).toBeGreaterThan(60);
   });
 
-  it('sur aucun tronçon elle ne s’allume ni ne s’éteint dans l’image', () => {
+  it('ne paraît jamais dans l’image, et l’on n’arrive jamais à une tour déjà dépassée', () => {
     for (const { name, moment } of LEGS) {
       const plan = planRide(moment);
-      const share = layerShare(plan.distance, S.mid.period, S.mid.share);
-      const { until, again } = distantTowerSpan(plan, share);
-      const shown = (d: number): boolean => d <= until || d >= again;
+      const drift = driftOf(plan, S.mid);
+      const from = distantTowerFrom(plan, drift);
       let seen = 0;
-      for (let d = 0.5; d <= plan.distance; d += 0.5) {
-        const x = Math.abs(avenueX(d, share));
-        if (shown(d) && x < 14) seen += 1;
-        if (shown(d) !== shown(d - 0.5))
+      for (let d = 0; d <= plan.distance; d += 0.5) {
+        const x = Math.abs(avenueX(d, drift));
+        if (d >= from && x < 14) seen += 1;
+        if (d >= from && d - 0.5 < from && d > 0)
           expect(x, `${name}, à ${String(d)} m`).toBeGreaterThan(viewWidth(plan, d) / 2 + 1.5);
-        // Jamais les deux à la fois.
-        if (plan.tower !== null && shown(d)) expect(Math.abs(plan.tower - d)).toBeGreaterThan(20);
+        // Jamais les deux à la fois; et vers la Gare, la seule tour est celle où l'on arrive.
+        if (plan.tower !== null && d >= from) expect(d - plan.tower).toBeGreaterThan(20);
       }
-      if (name === 'ceinture, gare vers port') expect(seen).toBeGreaterThan(20);
+      if (name.endsWith('vers gare')) expect(seen, name).toBe(0);
+      // Douze mètres et non vingt: elle est plus près du centre de l'arrêt (TC02, elle ne passe plus
+      // derrière puis devant la rame), donc son avenue entre dans l'image plus tard.
+      if (name === 'ceinture, gare vers port') expect(seen).toBeGreaterThan(12);
     }
+  });
+});
+
+describe('la métropole au fond', () => {
+  const homes = decor.midground();
+
+  it('l’autre rive est haute: plus de la moitié dépasse quatre niveaux, hors de l’avenue', () => {
+    const { period } = S.mid;
+    const base = -2.35;
+    const tops = Array.from({ length: period }, (_, x) =>
+      top(
+        points(homes).filter(
+          ([at, , z]) => at > x - 2.5 && at < x + 3.5 && z < S.street.farBank - 0.8,
+        ),
+      ),
+    );
+    const tall = tops.filter((y) => y - base > 0.25 + 4 * 1.02).length / period;
+    expect(tall).toBeGreaterThan(0.65);
+  });
+
+  it('chaque arrêt a son fond, et le même des deux côtés de l’arrêt', () => {
+    for (const layer of [S.mid, S.far]) {
+      const places = [layer.at.tour, layer.at.quai, layer.at.arcades, layer.at.jardins];
+      for (const a of places)
+        for (const b of places)
+          if (a !== b) expect(Math.abs(a - b)).toBeGreaterThanOrEqual(layer.period / 8);
+      expect(new Set(places).size).toBe(4);
+      for (const { name, moment } of LEGS) {
+        const plan = planRide(moment);
+        const { from, share } = driftOf(plan, layer);
+        const end = (from + plan.distance * share) % layer.period;
+        const at = layer.at as Readonly<Partial<Record<Scenery, number>>>;
+        expect(end, name).toBeCloseTo(at[plan.after.scenery] ?? layer.at.rue, 6);
+        // Un plan lointain reste lointain: jamais plus de la moitié de la vitesse de la rue.
+        expect(share, name).toBeLessThanOrEqual(0.51);
+        expect(share, name).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it('la nuit, l’horizon a des fenêtres qui s’allument', () => {
+    const { ink, position } = decor.skyline();
+    let lit = 0;
+    for (let i = 0; i < ink.length; i += 16) if (ink[i + 2] === KIND.window) lit += 1;
+    expect(lit).toBeGreaterThan(60);
+    expect(position.length).toBeGreaterThan(0);
+  });
+
+  it('l’avenue mène quelque part: ses arbres ont un tronc, une maison la ferme', () => {
+    const { from, to } = S.avenue;
+    const inside = (tint: string): Point[] =>
+      points(homes, tint).filter(
+        ([x, , z]) => x > from && x < to && z < S.street.farBank - 1.5 && z > -34,
+      );
+    const trunks = inside(S.colors.trunk);
+    expect(trunks.length).toBeGreaterThan(0);
+    // Le tronc entre dans la boule: aucun jour entre les deux.
+    const leaves = S.colors.leaf.flatMap(inside);
+    expect(top(trunks)).toBeGreaterThan(Math.min(...leaves.map(([, y]) => y)));
+    const closing = points(homes).filter(
+      ([x, y, z]) => x > from && x < to && z < S.street.farBank - 5.5 && y > -1,
+    );
+    expect(closing.length).toBeGreaterThan(10);
   });
 });
 
@@ -219,10 +284,25 @@ describe('le pont tournant', () => {
   });
 });
 
+describe('la rive du pont tournant', () => {
+  it('au premier plan, jamais plus de cinq mètres sans rien à voir, et rien devant les joueurs', () => {
+    const bank = decor.chunk('tournant', 2);
+    const things = points(bank).filter(
+      ([x, y, z]) => z > 3 && z < 15.5 && x < 1.9 && y > S.street.ground + 0.1,
+    );
+    for (let x = -7.5; x <= 1.5; x += 0.5)
+      for (let z = 6; z <= 14.5; z += 0.5) {
+        const near = Math.min(...things.map(([a, , b]) => Math.hypot(a - x, b - z)));
+        expect(near, `(${String(x)}, ${String(z)})`).toBeLessThan(5);
+      }
+    for (const [, y, z] of things) expect(onScreen(y, z)).toBeLessThan(onScreen(0.75, 0.5));
+  });
+});
+
 describe('les Hauteurs', () => {
   it('la ville est en contrebas: tous ses toits sous la terrasse, trois mètres d’image et plus', () => {
     const terrace = WALK + S.valley.terrace;
-    const town = decor.valleyTown(1);
+    const town = decor.valleyTown();
     expect(top(points(town))).toBeLessThan(terrace);
     const rail = onScreen(terrace + 0.84, S.valley.edge);
     const roofs = Math.max(...points(town).map(([, y, z]) => onScreen(y, z)));
@@ -238,7 +318,7 @@ describe('les Hauteurs', () => {
 
   it('on ne la voit que de là', () => {
     const scene = new RideScene(new MeshStandardMaterial(), true, null, CONSIST);
-    const count = decor.valleyTown(2).position.length / 3;
+    const count = decor.valleyTown().position.length / 3;
     const shown = (moment: RideMoment, progress: number): boolean => {
       scene.apply({ ...moment, progress }, 0, 600);
       let found = false;
@@ -303,7 +383,49 @@ describe('les arrêts', () => {
     const wall = points(decor.stop(-1, 'tour', 'Gare'), S.colors.stone[0]);
     const east = Math.max(...wall.map(([x]) => x)) - chunk.length;
     expect(east).toBeCloseTo(tower.x - tower.half, 6);
-    expect(points(decor.stop(0, 'tour', 'Gare'), S.colors.waterLight).length).toBeLessThan(60);
+    // La borne: sa tête de laiton à hauteur d'épaule, sa cuvette pleine, à l'est de la tour.
+    const stop = decor.stop(0, 'tour', 'Gare');
+    const brass = points(stop, S.colors.brass).filter(([x, y]) => x > 4 && x < 5.2 && y < WALK + 2);
+    expect(top(brass)).toBeGreaterThan(WALK + 1.5);
+    // La cuvette, et toujours pas de grand bassin.
+    const bowl = points(stop, S.colors.waterLight);
+    expect(bowl.length).toBeGreaterThan(5);
+    expect(bowl.length).toBeLessThan(60);
+  });
+
+  it('la place de la Gare est fermée à l’échelle des gens: la ville miniature ne s’y voit pas', () => {
+    const top0 = onScreen(0, 0) + (0.5 + S.camera.rail) * (S.widths.tour / S.camera.aspect);
+    for (const side of [0, 1] as const) {
+      const shape = decor.stop(side, 'tour', 'Gare');
+      const walls = points(shape).filter(([, , z]) => Math.abs(z - S.square.z) < 0.01);
+      const east = side === 0 ? S.tower.x + S.tower.half : -8;
+      for (let x = east + 0.5; x < 8; x += 0.5) {
+        // Une façade d'un seul tenant, du pavé au-delà du haut de l'image.
+        const over = walls.filter(([at]) => Math.abs(at - x) < 4);
+        expect(Math.min(...over.map(([, y]) => y))).toBeLessThan(WALK + 0.01);
+        expect(onScreen(top(over), S.square.z), `morceau ${String(side)}`).toBeGreaterThan(top0);
+      }
+      const doors = points(shape, S.colors.trim).filter(
+        ([, , z]) => Math.abs(z - S.square.z - 0.16) < 1e-3,
+      );
+      // Une porte de boutique y est plus haute qu'un passant (1,79 m).
+      expect(top(doors) - WALK).toBeGreaterThan(2);
+    }
+  });
+
+  it('on voit la lanterne des réverbères: à côté du mât, pas derrière', () => {
+    const lamps = points(decor.chunk('rue', 0), S.colors.lamp).filter(([, y]) => y > 2 && y < 4);
+    expect(lamps.length).toBeGreaterThan(0);
+    // À gauche du mât: la potence du fil part à droite à l'image.
+    for (const [x] of lamps) expect(x).toBeLessThan(-0.2);
+  });
+
+  it('la bicyclette est contre une borne', () => {
+    const red = points(decor.stop(1, 'arcades', 'Ici'), S.colors.awning[0]).filter(
+      ([, y, z]) => z > 5 && y < WALK + 1.2,
+    );
+    const hub = Math.min(...red.map(([x]) => x));
+    expect(Math.abs(hub - 0.36 - -6)).toBeLessThan(0.15);
   });
 });
 
@@ -389,6 +511,7 @@ describe('la scène avec les vrais modèles', () => {
   it('tient le même plafond d’appels, voile compris, en route comme à l’arrêt', () => {
     const scene = real();
     let worst = { calls: 0, at: '' };
+    let heavy = 0;
     for (const { name, moment } of LEGS)
       for (let i = 0; i <= 60; i += 1) {
         const stopped = i === 60 || i === 0;
@@ -401,8 +524,11 @@ describe('la scène avec les vrais modèles', () => {
         const calls = drawn(scene.root).length;
         if (calls > worst.calls) worst = { calls, at: `${name} à ${String(i)}/60` };
         expect(scene.triangles).toBeLessThan(60_000);
+        heavy = Math.max(heavy, scene.triangles);
       }
-    process.stdout.write(`voyage, vrais modèles: ${String(worst.calls)} appels (${worst.at})\n`);
+    process.stdout.write(
+      `voyage, vrais modèles: ${String(worst.calls)} appels (${worst.at}), ${String(heavy)} triangles\n`,
+    );
     expect(worst.calls, worst.at).toBeLessThanOrEqual(29);
     scene.dispose();
   });
@@ -424,6 +550,27 @@ describe('la scène avec les vrais modèles', () => {
       expect(rest).toEqual([]);
       // Les deux caisses livrées, pas la rame provisoire (bien plus simple).
       expect((whole?.geometry.index?.count ?? 0) / 3).toBeGreaterThan(2300);
+      if (whole === undefined) continue;
+      // Des voyageurs derrière les vitres, du côté que l'on voit.
+      whole.updateWorldMatrix(true, false);
+      const { position, color } = whole.geometry.attributes;
+      const skins = S.colors.skin.map((hex) => new Color(hex));
+      const heads = new Set<number>();
+      const at = new Vector3();
+      for (let k = 0; k < (color?.count ?? 0); k += 1) {
+        const [r, g, b] = [0, 1, 2].map((n) => color?.getComponent(k, n) ?? 0);
+        if (
+          !skins.some(
+            (one) => Math.hypot(one.r - (r ?? 0), one.g - (g ?? 0), one.b - (b ?? 0)) < 1e-3,
+          )
+        )
+          continue;
+        at.set(position?.getX(k) ?? 0, position?.getY(k) ?? 0, position?.getZ(k) ?? 0);
+        whole.localToWorld(at);
+        expect(at.z - S.street.secondTrack).toBeCloseTo(S.tram.pane, 1);
+        heads.add(Math.round(at.x - whole.getWorldPosition(new Vector3()).x));
+      }
+      expect(heads.size).toBeGreaterThanOrEqual(6);
     }
     expect(met).toBeGreaterThan(10);
     scene.dispose();

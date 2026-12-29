@@ -7,7 +7,7 @@
 import type { PlaceContent } from '../../donnees/charger';
 import type { PlayerIndex } from '../../donnees/schemas/communs';
 import type { DialogueDef, DialogueNode, DialogueScreenId } from '../../donnees/schemas/dialogue';
-import type { Effect } from '../../donnees/schemas/regles';
+import type { Condition, Effect } from '../../donnees/schemas/regles';
 import type { ReadonlyWorld } from '../../etat/monde';
 import type { Content } from '../../donnees/charger';
 import type { SimContext } from '../noyau/systemes';
@@ -32,7 +32,7 @@ import {
 import { DIALOGUES } from './reglages';
 import { answerLeaving, farewellTurn, isLeaving } from '../habitants/depart';
 import { orderOffered } from '../commandes/lecture';
-import { todaysRequest } from '../demandes/lecture';
+import { requestToHandOver, todaysRequest } from '../demandes/lecture';
 import { REQUESTS } from '../demandes/reglages';
 import { requestDialogueId } from '../../donnees/demandes';
 
@@ -92,7 +92,25 @@ function isPlayable(
   return evaluateAll(ctx, dialogue.when);
 }
 
-/** Le dialogue à jouer: le plus prioritaire dont les conditions sont vraies et qui n'est pas épuisé. */
+const ofTheHour = (c: Condition): boolean =>
+  c.type === 'event_is' ||
+  c.type === 'time_is' ||
+  ((c.type === 'any' || c.type === 'all') && c.conditions.every(ofTheHour));
+
+/** Bavardage de fête ou de veillée: il ne tient qu'à un événement et à l'heure, à rien d'autre. */
+function isFeastChat(dialogue: DialogueDef): boolean {
+  return (
+    dialogue.once === null &&
+    dialogue.when.every(ofTheHour) &&
+    dialogue.when.some((c) => c.type !== 'time_is')
+  );
+}
+
+/**
+ * Le dialogue à jouer: le plus prioritaire dont les conditions sont vraies et qui n'est pas épuisé.
+ * Une petite demande que ce joueur a de quoi remettre passe avant le bavardage de fête, jamais avant
+ * l'histoire: sinon sa bulle réclamerait un objet que l'habitant ne prend pas.
+ */
 export function pickDialogue(
   sim: { readonly world: ReadonlyWorld; readonly content: Content },
   player: PlayerIndex,
@@ -106,6 +124,11 @@ export function pickDialogue(
     if (dialogue.villager !== villager) continue;
     if (best !== null && dialogue.priority <= best.priority) continue;
     if (isPlayable(sim.world, place, ctx, dialogue, player)) best = dialogue;
+  }
+  if (best !== null && isFeastChat(best)) {
+    const request = requestToHandOver(sim, player, villager);
+    const id = request === null ? null : requestDialogueId(request);
+    return place.dialogues.find((d) => d.id === id) ?? best;
   }
   return best;
 }
