@@ -53,6 +53,13 @@ export type ShopMoment = 'bought' | 'sold' | 'not-wanted' | 'not-enough-money';
  * les raisons des refus (`refused`) de même nom.
  */
 export function shopSays(shop: ShopDef, moment: ShopMoment): string | null {
+  // Un tronc n'a pas de voix: son écriteau remercie, ou dit qu'il manque de l'argent.
+  if (shop.unattended !== undefined)
+    return moment === 'bought'
+      ? shop.unattended.thanks
+      : moment === 'not-enough-money'
+        ? shop.unattended.noMoney
+        : null;
   switch (moment) {
     case 'bought':
       return shop.lines?.bought ?? null;

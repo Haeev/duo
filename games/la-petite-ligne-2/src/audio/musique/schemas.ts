@@ -50,6 +50,8 @@ export const WhenSchema = v.strictObject({
   phases: v.exactOptional(v.array(v.picklist(PHASES))),
   /** Scène en cours (`common.story.scene.id`). */
   scenes: v.exactOptional(v.array(IdSchema)),
+  /** Scène arrivée à ce temps au moins (à partir de 0): la musique entre après les coups de cloche. */
+  fromBeat: v.exactOptional(v.pipe(IntSchema, v.minValue(0), v.maxValue(200))),
   /** Événements du calendrier en cours dans le lieu. */
   events: v.exactOptional(v.array(IdSchema)),
 });
@@ -62,8 +64,8 @@ export const RuleSchema = v.strictObject({
   play: v.nullable(IdSchema),
   pacing: IdSchema,
   /**
-   * Vrai: en prenant la main, la règle coupe le silence en cours et repart d'une plage de jeu
-   * entière. Pour ce qui dure peu et doit s'entendre dès son début (veillée, fête, 5 h 12).
+   * Vrai: la règle a son propre calendrier, qui s'ouvre avec elle sur une plage de jeu entière; en
+   * prenant la main, elle coupe donc le silence en cours, et l'air entre en `entranceFadeSeconds`. Pour ce qui dure peu et doit s'entendre dès son début (veillée, fête, 5 h 12).
    */
   entrance: v.exactOptional(v.boolean()),
   /** Couches (`modifiers`) que cette règle refuse, même quand leurs conditions conviennent. */
@@ -119,6 +121,8 @@ export const MusicTableSchema = v.strictObject({
     listenFadeSeconds: v.exactOptional(v.pipe(FiniteSchema, v.minValue(0.1), v.maxValue(4))),
     /** Après un thème d'arrivée, la musique attend ce délai (s). */
     arrivalHoldSeconds: v.pipe(FiniteSchema, v.minValue(0), v.maxValue(30)),
+    /** Musique (s) qu'on entend au moins en arrivant dans un lieu, avant le premier silence voulu. */
+    arrivalPlaySeconds: v.pipe(FiniteSchema, v.minValue(0), v.maxValue(600)),
     /**
      * Temps (s) passé hors d'une zone avant que la musique en change. 18 s: plus long que les
      * passages de la rivière d'Aubrune, la berge vers le moulin (25,4 m, 17 s à 1,5 m/s) et la
@@ -140,6 +144,10 @@ export const MusicTableSchema = v.strictObject({
      */
     resyncSeconds: v.pipe(FiniteSchema, v.minValue(0.05), v.maxValue(10)),
     resyncHoldSeconds: v.pipe(FiniteSchema, v.minValue(0), v.maxValue(30)),
+    /** Fondu (s) du recalage: court, pour ne pas entendre l'air sur lui-même. */
+    resyncFadeSeconds: v.pipe(FiniteSchema, v.minValue(0.05), v.maxValue(2)),
+    /** Fondu (s) d'entrée d'une veillée, d'une fête ou de 5 h 12 (`entrance`). */
+    entranceFadeSeconds: v.pipe(FiniteSchema, v.minValue(0.5), v.maxValue(20)),
     /** Délai minimal (s) entre deux lectures du même jingle. */
     jingleCooldownSeconds: v.pipe(FiniteSchema, v.minValue(0), v.maxValue(20)),
     /** Les gestes de l'autre joueur: jingle un peu plus bas (dB). */

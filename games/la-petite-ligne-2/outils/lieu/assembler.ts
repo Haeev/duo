@@ -9,9 +9,10 @@ import * as v from 'valibot';
 import { lockPieces } from '../plan-vers-lieu.ts';
 import { galeriesDuPlan, PAS_DE_PORTE } from './bouches.ts';
 import { dans, debut } from './geometrie.ts';
-import { fautesLargeurs } from './largeurs.ts';
+import { fautesLargeurs, type Solide } from './largeurs.ts';
 import { ErreurPlan, ID_MAX, idJeu, nomsDuPassage, type PlanSource } from './schema.ts';
 import type { Contexte } from './source.ts';
+import { restesDe, VERROU_TYPE } from './verrous.ts';
 
 const Num = v.number();
 const Xy = v.looseObject({ x: Num, y: Num });
@@ -192,8 +193,6 @@ const SENS_DEHORS: Readonly<Record<string, number>> = { sud: 0, est: 1, nord: 2,
 const CODES_DE_BASE = 14;
 /** Longueur maximale d'une note `pourquoi` dans les fichiers du jeu. */
 const NOTE_MAX = 400;
-/** Fiche de meuble des obstacles de verrou (`donnees/commun/meubles/obstacle-de-verrou.json`). */
-const VERROU_TYPE = 'obstacle-de-verrou';
 
 /** Ce qu'un meuble du plan donne à l'objet du jeu, quel que soit son fichier. */
 interface Pose {
@@ -390,7 +389,7 @@ export function assembler(
     // Sans modèle (`modele: null`), l'obstacle est le sol lui-même: sa nature se pose toujours.
     if (verrou.modele !== null) {
       const ouvert =
-        verrou.modele_ouvert === undefined ? `${verrou.modele}-open` : verrou.modele_ouvert;
+        verrou.modele_ouvert === undefined ? restesDe(verrou.modele) : verrou.modele_ouvert;
       if (!livre(verrou.modele) || !livre(ouvert)) continue;
     }
     const sous = code(idJeu(verrou.sous));
@@ -753,12 +752,28 @@ export function assembler(
       ...lisieresNues,
       ...galeriesGardees(src, plan),
       ...eprouverVerrous(src, plan, carte),
-      ...fautesLargeurs('carte.json', v.parse(CarteDesPortes, carte)),
+      ...fautesLargeurs('carte.json', {
+        ...v.parse(CarteDesPortes, carte),
+        solids: solides(objets, ctx),
+      }),
       ...tries.flatMap((room) =>
-        fautesLargeurs(`interieurs/${room.id}.json`, v.parse(CarteDesPortes, room)),
+        fautesLargeurs(`interieurs/${room.id}.json`, {
+          ...v.parse(CarteDesPortes, room),
+          solids: solides(room.objects, ctx),
+        }),
       ),
     ],
   };
+}
+
+/** Emprises au sol des meubles que l'on ne traverse pas. */
+function solides(objets: readonly Objet[], ctx: Contexte): Solide[] {
+  return objets.flatMap((o) => {
+    const fiche = ctx.meubles.get(o.type);
+    if (fiche?.solid !== true) return [];
+    const [w, h] = o.rotation % 2 === 1 ? [fiche.h, fiche.w] : [fiche.w, fiche.h];
+    return [{ id: o.id, x: o.x - w / 2, y: o.y - h / 2, w, h }];
+  });
 }
 
 /** Conditions qui reviennent chaque jour ou chaque semaine: fermée à une heure, ouverte à une autre. */

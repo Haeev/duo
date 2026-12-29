@@ -33,7 +33,7 @@ from compacter import compacter  # noqa: E402  (places sur 16 bits, normales sur
 SOURCE = "chantier-ville"
 FICHIER = "ville-chantier.glb"
 MARGE = 0.05
-POIDS_MAX = 125_000  # le plafond qui compte est celui des décors de la ville: 2,5 Mio, 6 fichiers
+POIDS_MAX = 115_000  # le plafond qui compte est celui des décors de la ville: 2,5 Mio, 6 fichiers
 
 
 def lire(*chemin):

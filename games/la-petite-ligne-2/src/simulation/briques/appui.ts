@@ -17,7 +17,7 @@ interface Taken {
 }
 interface Memory {
   readonly taken: [Taken | null, Taken | null];
-  /** Le dernier objet que chacun a ramassé jusqu'au bout. */
+  /** Le dernier objet que chacun a ramassé jusqu'au bout, ou arraché pour de bon. */
   readonly picked: [string | null, string | null];
 }
 const memories = new WeakMap<object, Memory>();
@@ -36,8 +36,8 @@ export function noteGroundTaken(look: Look, player: PlayerIndex, next: string | 
   memoryOf(look.world).taken[player] = { tick: look.world.tick, next };
 }
 
-/** Ce joueur vient de prendre cet objet au sol, jusqu'au dernier. */
-export function noteGroundPicked(look: Look, player: PlayerIndex, id: string): void {
+/** Ce joueur vient de prendre cet objet au sol jusqu'au dernier, ou d'arracher ce meuble. */
+export function notePicked(look: Look, player: PlayerIndex, id: string): void {
   memoryOf(look.world).picked[player] = id;
 }
 
@@ -93,11 +93,13 @@ export function judgePress(
     refusal: { reason, target: on },
   });
   const gone = refuse('gone', aim?.id ?? null);
-  // L'écran ne montrait rien: ce que l'hôte voit depuis n'est pas ce que le joueur demande.
+  // L'écran ne montrait rien: l'appui ne sert que l'objet tenu en main (un plat se mange, le filet ou
+  // l'appareil part); ce que l'hôte voit depuis n'est pas ce que le joueur demande.
   if (target === null) return { act: true, aim: null };
   if (target !== undefined) {
     // Celui qui l'a pris sait où il est: jamais « Plus là » pour lui.
-    if (isGroundGone(look, target)) return picked[player] === target ? late(aim) : gone;
+    const vanished = picked[player] === target ? late(aim) : gone;
+    if (isGroundGone(look, target)) return vanished;
     // La visée a bougé depuis l'appui: la cible demandée, ou rien; jamais une autre.
     const near: Near = { distance: null };
     const asked = target === aim?.id ? aim : aimOf(look, player, undefined, target, near);
@@ -107,7 +109,7 @@ export function judgePress(
         ? { act: true, aim: asked }
         : late(asked);
     if (near.distance === null || justCrossed(look, player, target)) return SILENT;
-    if (near.distance === Number.POSITIVE_INFINITY) return gone;
+    if (near.distance === Number.POSITIVE_INFINITY) return vanished;
     return near.distance > look.content.settings.reach.action
       ? refuse('too-far', target)
       : late(aim);

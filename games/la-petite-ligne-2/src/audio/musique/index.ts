@@ -10,8 +10,9 @@ import { soundUrl } from '../fichiers';
 import { createMusicDirector, type MusicDirector } from './regie';
 import { createStageAudio, type StageAudio } from './scene';
 import raw from './donnees/musique.json';
-import { playableMusicTable } from './lancement';
-import { loadTimbres } from './timbres';
+import timbresRaw from './donnees/timbres.json';
+import { contentFaults } from './contenu';
+import { playableMusicTable, playableTimbres } from './lancement';
 
 export interface GameMusicOptions {
   readonly audio: Audio;
@@ -30,7 +31,12 @@ export interface GameMusicOptions {
 /** Crée la musique du jeu avec la table et les fichiers du paquet. Une faute de la table se dit au journal, sans rien arrêter. */
 export function createGameMusic(options: GameMusicOptions): MusicDirector {
   const { table, problems } = playableMusicTable(raw, options.view.content, lotPlaces);
-  for (const problem of problems) options.warn?.(`musique: ${problem}`);
+  const said = new Set<string>();
+  const say = (lines: readonly string[]): void => {
+    for (const line of lines) if (!said.has(line)) options.warn?.(`musique: ${line}`);
+    for (const line of lines) said.add(line);
+  };
+  say(problems);
   return createMusicDirector({
     host: options.audio,
     view: options.view,
@@ -38,6 +44,12 @@ export function createGameMusic(options: GameMusicOptions): MusicDirector {
     assetUrl: soundUrl,
     random: options.random,
     sessionNow: options.sessionNow,
+    // Un lieu à lots n'était pas là au lancement: ses fautes se disent quand il arrive.
+    onPlace: (place) => {
+      if (!lotPlaces.has(place)) return;
+      const faults = contentFaults(table, options.view.content, lotPlaces);
+      say(faults.filter((fault) => fault.unsure !== true).map((fault) => fault.text));
+    },
     storage: options.storage,
     ...(options.warn === undefined ? {} : { warn: options.warn }),
   });
@@ -54,12 +66,14 @@ export interface GameStageOptions {
 
 /** Le son de la musique jouée à l'instrument, avec la table, les timbres et les fichiers du paquet. */
 export function createGameStage(options: GameStageOptions): StageAudio {
+  const { table: timbres, problems } = playableTimbres(timbresRaw);
+  for (const problem of problems) options.warn?.(`musique jouée: ${problem}`);
   return createStageAudio({
     context: options.audio.context,
     output: options.music.input(),
     // La régie a déjà dit au journal ce que cette table a de fautif.
     table: playableMusicTable(raw, null, lotPlaces).table,
-    timbres: loadTimbres(),
+    timbres,
     assetUrl: soundUrl,
     sessionNow: options.sessionNow,
     hush: (on) => {

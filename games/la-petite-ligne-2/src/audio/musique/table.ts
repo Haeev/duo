@@ -5,13 +5,19 @@
  * Refus strict, pour les essais et les outils; en jeu: `lancement.ts`.
  */
 import * as v from 'valibot';
+import { issuePath, issueText, type FaultPath } from '../reparation';
 import raw from './donnees/musique.json';
 import { MusicTableSchema, type MusicTable, type When } from './schemas';
 
 /** Une faute: le chemin de ce qui est en cause dans la table, et ce qu'on en dit. */
 export interface MusicFault {
-  readonly at: readonly (string | number)[];
+  readonly at: FaultPath;
   readonly text: string;
+  /**
+   * Référence morte sans conséquence (une couche, un rythme, une tranche ou un jingle absents): ce
+   * qui la porte joue quand même, sans elle.
+   */
+  readonly harmless?: boolean;
 }
 
 function crossFaults(table: MusicTable): readonly MusicFault[] {
@@ -20,11 +26,15 @@ function crossFaults(table: MusicTable): readonly MusicFault[] {
   const entries = <T extends { readonly id: string; readonly when: When }>(
     list: 'rules' | 'modifiers',
     items: readonly T[],
-    more: (item: T, say: (text: string) => void) => void,
+    more: (item: T, say: (text: string, harmless?: boolean) => void) => void,
   ): void => {
     items.forEach((item, i) => {
-      const say = (text: string): void => {
-        faults.push({ at: [list, i], text: `${list}.${String(i)} (${item.id}): ${text}` });
+      const say = (text: string, harmless = true): void => {
+        faults.push({
+          at: [list, i],
+          text: `${list}.${String(i)} (${item.id}): ${text}`,
+          harmless,
+        });
       };
       more(item, say);
       for (const band of item.when.bands ?? [])
@@ -32,7 +42,8 @@ function crossFaults(table: MusicTable): readonly MusicFault[] {
     });
   };
   entries('rules', table.rules, (rule, say) => {
-    if (rule.play !== null && !(rule.play in table.tracks)) say(`morceau inconnu « ${rule.play} »`);
+    if (rule.play !== null && !(rule.play in table.tracks))
+      say(`morceau inconnu « ${rule.play} »`, false);
     if (!(rule.pacing in table.pacings)) say(`rythme inconnu « ${rule.pacing} »`);
     for (const id of rule.without ?? [])
       if (!table.modifiers.some((modifier) => modifier.id === id)) say(`couche inconnue « ${id} »`);
@@ -46,50 +57,53 @@ function crossFaults(table: MusicTable): readonly MusicFault[] {
       faults.push({
         at: ['jingleRules', i],
         text: `jingleRules.${String(i)}: jingle inconnu « ${rule.jingle} »`,
+        harmless: true,
       });
   });
   for (const band of table.placeMusic.nightBands)
     if (!(band in table.bands))
-      faults.push({ at: ['placeMusic'], text: `placeMusic: tranche inconnue « ${band} »` });
+      faults.push({
+        at: ['placeMusic'],
+        text: `placeMusic: tranche inconnue « ${band} »`,
+        harmless: true,
+      });
   if (!(table.placeMusic.pacing in table.pacings))
     faults.push({
       at: ['placeMusic'],
       text: `placeMusic: rythme inconnu « ${table.placeMusic.pacing} »`,
+      harmless: true,
     });
   for (const [place, jingle] of Object.entries(table.arrivals))
     if (!(jingle in table.jingles))
       faults.push({
         at: ['arrivals', place],
         text: `arrivals.${place}: jingle inconnu « ${jingle} »`,
+        harmless: true,
       });
   return faults;
 }
 
-/** Lit une table: elle-même, ou toutes ses fautes. */
-export function readMusicTable(
-  data: unknown,
-): { readonly table: MusicTable } | { readonly faults: readonly MusicFault[] } {
+/** Lit une table: `table` nulle si sa forme est fautive, et toutes ses fautes. */
+export function readMusicTable(data: unknown): {
+  readonly table: MusicTable | null;
+  readonly faults: readonly MusicFault[];
+} {
   const result = v.safeParse(MusicTableSchema, data);
-  if (!result.success)
-    return {
-      faults: result.issues.map((issue) => {
-        const at = (issue.path ?? []).map(({ key }) =>
-          typeof key === 'number' ? key : String(key),
-        );
-        const where = at.length === 0 ? '(racine)' : at.join('.');
-        return { at, text: `musique.json: ${where}: ${issue.message}` };
-      }),
-    };
-  const faults = crossFaults(result.output);
-  return faults.length > 0 ? { faults } : { table: result.output };
+  if (result.success) return { table: result.output, faults: crossFaults(result.output) };
+  return {
+    table: null,
+    faults: result.issues.map((issue) => ({
+      at: issuePath(issue),
+      text: issueText('musique.json', issue),
+    })),
+  };
 }
 
 /** Valide une table et ses références croisées; lève une erreur qui liste toutes les fautes. */
 export function parseMusicTable(data: unknown): MusicTable {
-  const read = readMusicTable(data);
-  if ('table' in read) return read.table;
-  const lines = read.faults.map((fault) => fault.text);
-  throw new Error(`Table de musique invalide:\n${lines.join('\n')}`);
+  const { table, faults } = readMusicTable(data);
+  if (table !== null && faults.length === 0) return table;
+  throw new Error(`Table de musique invalide:\n${faults.map((fault) => fault.text).join('\n')}`);
 }
 
 /** Table du jeu, lue une fois. */

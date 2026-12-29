@@ -11,6 +11,7 @@ import { trainFor } from '../monde/marchepied';
 import { gameMinutes } from '../monde/trains-appeles';
 import type { SimContext } from '../noyau/systemes';
 import { evaluateAll } from '../regles/conditions';
+import { recall } from '../regles/memoire';
 import { VILLAGERS } from './reglages';
 
 /** Lieu et heure de jeu au dernier pas, et pas du dernier saut. Hors de l'état: chez l'hôte seul. */
@@ -50,6 +51,18 @@ export function isLeaving(
   return villager?.life?.presence === 'leaving';
 }
 
+/** Fait du duo: les départs déjà faits par cet habitant, celui en cours compris. */
+export function departuresKey(villager: string): string {
+  return `habitants.${villager}.departs`;
+}
+
+/** Le tour de son congé: 0 (absent de l'événement) au premier départ, puis 1, 2... */
+export function farewellTurn(sim: SimContext, villager: string): { readonly turn?: number } {
+  const count = recall(sim.world, departuresKey(villager))?.v;
+  const turn = typeof count === 'number' ? count - 1 : 0;
+  return turn > 0 ? { turn } : {};
+}
+
 /** Son congé, lu par un joueur sans conversation ouverte avec lui. */
 export function sayFarewell(
   sim: SimContext,
@@ -58,7 +71,7 @@ export function sayFarewell(
   farewell: 'train' | 'foot',
 ): void {
   if (sim.world.players[player].talk !== null) return;
-  sim.emit({ type: 'talk_ended', player, villager, farewell });
+  sim.emit({ type: 'talk_ended', player, villager, farewell, ...farewellTurn(sim, villager) });
 }
 
 /** On lui parle pendant qu'il s'en va: il redit son congé sans s'arrêter. */

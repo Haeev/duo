@@ -63,7 +63,7 @@ export type ScheduleEntry = v.InferOutput<typeof ScheduleEntrySchema>;
 const FarewellText = v.pipe(v.string(), v.minLength(1), v.maxLength(80));
 /**
  * Le congé d'un habitant: une phrase, ou des variantes. Parmi celles dont `when` est vrai (absent:
- * toujours), une par jour, à tour de rôle, la même pour les deux joueurs. Aucune: phrase commune.
+ * toujours), la suivante à chaque départ, la même pour les deux joueurs. Aucune: phrase commune.
  */
 const FarewellSchema = v.union([
   FarewellText,

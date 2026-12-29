@@ -7,7 +7,8 @@ import type { RandomSource } from '@duo/sdk/sim';
 import type { GameView } from '../session';
 import { soundUrl } from './fichiers';
 import { createAudioEngine, type AudioEngine } from './moteur';
-import { loadTables } from './table';
+import { playableTables } from './lancement';
+import { RAW_TABLES } from './table';
 
 export interface GameAudioOptions {
   readonly audio: Audio;
@@ -23,12 +24,14 @@ export interface GameAudioOptions {
   readonly warn?: (message: string, data?: unknown) => void;
 }
 
-/** Crée le son du jeu avec les tables et les fichiers du paquet. */
+/** Crée le son du jeu avec les tables et les fichiers du paquet. Une faute se dit au journal, sans rien arrêter. */
 export function createGameAudio(options: GameAudioOptions): AudioEngine {
+  const { tables, problems } = playableTables(RAW_TABLES);
+  for (const problem of problems) options.warn?.(`son: ${problem}`);
   return createAudioEngine({
     host: options.audio,
     view: options.view,
-    tables: loadTables(),
+    tables,
     assetUrl: soundUrl,
     random: options.random,
     cameraYaw: options.cameraYaw,

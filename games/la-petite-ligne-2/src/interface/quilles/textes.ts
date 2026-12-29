@@ -31,6 +31,8 @@ export const SKITTLES_TEXTS = {
   sunday: 'planche du dimanche',
   /** `{place}`: où elle est, vue du lanceur (`pinPlace`): aucune quille n'est numérotée. */
   announced: 'Annoncée: quille {place}',
+  /** Clavier parti pendant le dosage (autre fenêtre, carnet de séance, pause). */
+  dropped: 'Lancer annulé: dose de nouveau',
   noAnnounce: 'Aucune annonce',
   waitScreen: 'Ça arrive chez {nom}…',
   waitBall: 'La boule roule…',
