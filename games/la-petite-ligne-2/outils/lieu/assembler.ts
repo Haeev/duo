@@ -748,7 +748,8 @@ function estUnHoraire(condition: unknown): boolean {
 /**
  * Les galeries à deux sorties qu'une condition d'histoire (`opens` d'un escalier ou d'une porte) peut
  * tenir fermées: les contrôles d'accès, qui ne lisent que le `verrou` des passages, les croiraient
- * ouvertes. Des heures (un hall, un commerce) ne ferment pas une galerie pour de bon: acceptées.
+ * ouvertes. Des heures écrites (`time_is`, `weekday_is`) ne la ferment pas pour de bon: acceptées. Un
+ * commerce (`shop`) est refusé: il reste fermé jour et nuit tant que son commerçant n'est pas arrivé.
  */
 function galeriesGardees(
   src: PlanSource,
@@ -762,13 +763,23 @@ function galeriesGardees(
     pieces.flatMap((id) => {
       const it = src.interieurs[id];
       if (it === undefined) return [];
-      return [
-        ...it.escaliers.filter((e) => garde(e.jeu)).map((e) => `l'escalier vers « ${e.vers} »`),
-        ...(garde(it.porte?.jeu) || garde(it.porte?.jeu_dehors) ? ['la porte'] : []),
-      ].map(
-        (quoi) =>
-          `interieurs/${id}.json: ${quoi} attend un fait d'histoire (« opens ») dans une galerie à deux sorties (${pieces.join(', ')}): les contrôles d'accès ne le lisent pas; retire « opens » et mets un « verrou » sur le passage à fermer`,
-      );
+      const fautes: string[] = [];
+      const lire = (quoi: string, jeu: Readonly<Record<string, unknown>> | undefined): void => {
+        const ou = `interieurs/${id}.json: ${quoi}`;
+        const galerie = `dans une galerie à deux sorties (${pieces.join(', ')})`;
+        if (garde(jeu))
+          fautes.push(
+            `${ou} attend un fait d'histoire (« opens ») ${galerie}: les contrôles d'accès ne le lisent pas; retire « opens » et mets un « verrou » sur le passage à fermer`,
+          );
+        if (jeu?.shop !== undefined)
+          fautes.push(
+            `${ou} suit un commerce (« shop ») ${galerie}: il reste fermé tant que son commerçant n'est pas arrivé; écris ses heures en « opens » (« time_is »), ou retire l'autre sortie`,
+          );
+      };
+      for (const e of it.escaliers) lire(`l'escalier vers « ${e.vers} »`, e.jeu);
+      lire('la porte, du dedans,', it.porte?.jeu);
+      lire('la porte, du dehors,', it.porte?.jeu_dehors);
+      return fautes;
     }),
   );
 }
