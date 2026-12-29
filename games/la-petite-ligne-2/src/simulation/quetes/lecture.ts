@@ -312,6 +312,20 @@ function feastSteps(
   return list.length === 0 ? { kind: 'resting', event } : { kind: 'open', steps: list };
 }
 
+/** Ce qu'une suite en cours demande aujourd'hui; une suite de fête au repos ne demande rien. */
+export function stepsToday(
+  world: ReadonlyWorld,
+  content: Content,
+  quest: string,
+): readonly QuestStepDef[] {
+  const state = world.progress.quests[quest];
+  const found = state === undefined || state.done ? null : findQuest(content, quest);
+  if (found === null) return [];
+  const feast = feastSteps(world, content, found.line, found.place);
+  if (feast.kind === 'resting') return [];
+  return feast.kind === 'open' ? feast.steps : activeSteps(found.line, state?.passed ?? []);
+}
+
 function restingText(event: CalendarEventDef): string {
   if (event.when.type !== 'date') return event.name;
   return RESTING_TEXT.replace('{nom}', event.name)

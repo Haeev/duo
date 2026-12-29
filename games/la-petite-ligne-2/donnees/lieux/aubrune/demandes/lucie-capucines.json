@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "id": "lucie-capucines",
+  "villager": "lucie",
+  "title": "Trois capucines pour une photo",
+  "item": "capucine",
+  "count": 3,
+  "when": [
+    {
+      "type": "season_is",
+      "seasons": ["summer"]
+    },
+    {
+      "type": "remembered",
+      "key": "aubrune.verrou.v8",
+      "equals": true
+    }
+  ],
+  "ask": [
+    "Ha ! Il me faut de l'orange vif pour une photo. En noir et blanc, oui. Trois capucines, et je te dirai si ça se voit."
+  ],
+  "emote": "joy",
+  "thanks": "Ha ! Ça ne se voit pas du tout. Très réussie, la photo. Tiens, une ficelle: je l'avais prise pour nouer le bouquet.",
+  "reward": {
+    "money": 0,
+    "items": [
+      {
+        "item": "ficelle",
+        "count": 1
+      }
+    ],
+    "bond": 6
+  },
+  "pourquoi": "Lucie est factrice et photographe. Les capucines viennent de la planche du cantonnier (trois par cueillette l'été), d'où la grille du tunnel ouverte. Personne ne les achète: la récompense est en objets."
+}

@@ -19,6 +19,8 @@ export interface MusicContext {
   readonly beat?: number;
   /** Pour chaque temps atteint par cette scène, depuis combien de secondes il l'est. */
   readonly beatAges?: readonly number[];
+  /** Départ demandé par l'histoire, ou écran de fin de chapitre ouvert. */
+  readonly ending?: boolean;
   /** Scènes du lieu vécues jusqu'au bout aujourd'hui. */
   readonly seen?: readonly string[];
   readonly events: readonly string[];
@@ -118,6 +120,7 @@ export function whenMatches(when: When, ctx: MusicContext, band: string | null):
     listed(when.phases, ctx.phase) &&
     listed(when.scenes, ctx.scene) &&
     beatReached(when, ctx) &&
+    (when.ending === undefined || ctx.ending === true) &&
     (when.seen === undefined || when.seen.some((id) => ctx.seen?.includes(id) === true)) &&
     (when.events === undefined || when.events.some((id) => ctx.events.includes(id)))
   );
