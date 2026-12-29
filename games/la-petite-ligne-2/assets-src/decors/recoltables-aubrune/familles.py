@@ -1143,6 +1143,13 @@ def repere(entree: dict, ctx: Contexte) -> list[dict]:
             _modele(entree["id"], s, states={"bare": nom}, variants=[], jitter=ecarts),
             _modele(nom, vide, etat="bare", de=entree["id"]),
         ]
+    if sorte == "tronc-a-fente":
+        # Le tronc où l'on laisse sa pièce, posé sur une table: la boîte des quilles, un tiers plus grande.
+        from quilles import boite_a_fente
+
+        with s.groupe(at(echelle=1.35)):
+            boite_a_fente(s, ctx)
+        return [_modele(entree["id"], s, states={}, variants=[])]
     if sorte == "peche":
         # Coin de pêche: une touffe de roseaux larges et de massettes, un piquet d'amarre usé.
         roseau = ctx.tons("roseau")
