@@ -724,7 +724,7 @@ export class LocalSaves {
         clock:
           options.clocks === 'apart' ||
           (options.clocks !== 'agree' && content.writtenAt < sureDateOf(current)),
-        ...(options.clocks === 'agree' ? { sureAt: content.writtenAt } : {}),
+        trusted: options.clocks === 'agree',
       });
       // La fiche d'abord: disque plein ou Duo tué entre les deux, une révision sans fiche ne se
       // proposerait plus jamais. Une fiche seule, elle, ne montre rien et part au ménage.

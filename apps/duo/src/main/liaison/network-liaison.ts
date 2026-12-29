@@ -271,10 +271,6 @@ export class NetworkLiaison implements Liaison {
     return typeof quality?.rttMs === 'number' ? quality.clockOffsetMs : 0;
   }
 
-  clocksMeasured(): boolean {
-    return typeof this.link?.quality()?.rttMs === 'number';
-  }
-
   sessionOffsetMs(): number {
     // L'hôte de la partie (ou du salon) donne l'heure; l'invité la lit par l'écart d'horloge.
     if (this.own.match !== null || this.own.salon !== null) return 0;

@@ -200,8 +200,7 @@ describe('un seul ordinateur mis à jour', () => {
         [],
       ]);
       const before = await counts(dirs.Camille);
-      expect(before).toEqual(expect.arrayContaining([3, 4, 5, 6]));
-      if (first === 'Camille') expect(before).toEqual([1, 2, 3, 4, 5, 6]);
+      expect(before).toEqual([1, 2, 3, 4, 5, 6]);
 
       for (const machine of [a, b]) await shutdown(net, machine);
       running = null;

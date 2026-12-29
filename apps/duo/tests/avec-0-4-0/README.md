@@ -4,7 +4,7 @@ Le code de la 0.4.0 est tiré de l'étiquette git `v0.4.0` dans un dossier tempo
 
 Depuis `apps/duo`:
 
-- `node scripts/essais-0-4-0.mjs`: un seul ordinateur mis à jour, une soirée entière avec un 0.4.0 en face, puis la mise à jour du second.
+- `node scripts/essais-0-4-0.mjs`: un seul ordinateur mis à jour, une soirée entière avec un 0.4.0 en face, puis la mise à jour du second. Dans les deux sens de mise à jour, c'est Camille, qui a la partie, qui héberge.
 - `node scripts/essais-0-4-0.mjs fabriquer-dossiers`: refait les dossiers de `tests/unit/donnees/dossiers-0-4-0.json` et compare leur forme à ceux qui sont figés. Pour les garder: `DUO_DOSSIERS=<fichier>` devant la commande.
 
 Étiquette absente: `git fetch origin tag v0.4.0`. À relancer avant de publier un Duo qui change la liaison, le salon ou les sauvegardes. Le réseau est simulé: un vrai 0.4.0 installé en face reste à essayer chez le client.

@@ -192,10 +192,6 @@ export class LocalLiaison implements Liaison {
     return 0;
   }
 
-  clocksMeasured(): boolean {
-    return false;
-  }
-
   sessionOffsetMs(): number {
     return 0;
   }

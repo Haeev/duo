@@ -50,7 +50,13 @@ import {
   type SaveStatus as SlotStatus,
 } from './data/local-saves';
 import { within, writeFailureOf } from './data/safe-write';
-import { mergeHeads, type SaveBackup, type SaveHead } from './data/save-head';
+import {
+  CLOCK_DOUBT_MS,
+  mergeHeads,
+  shownDateOf,
+  type SaveBackup,
+  type SaveHead,
+} from './data/save-head';
 import { SaveSync, type HostTrouble } from './data/save-sync';
 import type { SlotState } from './data/save-wire';
 import { SCORE_RULES, scoreOf, type ScoreRules } from './data/score';
@@ -117,16 +123,14 @@ const SHARES_SAVES_SINCE = '0.4.1';
 type FoundNote = Extract<SaveNoteView, { kind: 'found' }>;
 type Missing = NonNullable<FoundNote['missing']>;
 
-const dateOf = (card: Card): number | null =>
-  card.writtenAt === null ? null : Date.parse(card.writtenAt);
-
 /** Une date de fichier ne prouve rien seule, et une horloge corrigée la contredit. */
 function doubtOf(
-  dated: boolean | undefined,
+  found: { readonly dated?: boolean | undefined; readonly clock?: boolean | undefined },
   foundAt: number | null,
   currentAt: number | null,
 ): Pick<FoundNote, 'doubt'> {
-  if (dated === true) return { doubt: 'date' };
+  if (found.dated === true) return { doubt: 'date' };
+  if (found.clock === true) return { doubt: 'clock' };
   // Zéro: date inconnue, qui ne contredit rien.
   const known = (foundAt ?? 0) > 0 && (currentAt ?? 0) > 0;
   return known && (foundAt ?? 0) < (currentAt ?? 0) ? { doubt: 'clock' } : {};
@@ -146,6 +150,11 @@ function missingOf(note: Extract<SaveNoteView, { kind: 'unreceived' }>): Missing
 
 /** L'hôte choisit avant de partir, sauf quand seule une date de fichier en fait une question. */
 const YEAR_2000 = Date.UTC(2000, 0);
+
+/** Heure du système face au temps écoulé: ne bouge que si l'ordinateur change d'heure, ou dort. */
+function clockSkewMs(): number {
+  return Date.now() - performance.timeOrigin - performance.now();
+}
 
 function agoOf(at: number | null): number | null {
   return at === null ? null : Math.max(0, Date.now() - at);
@@ -178,8 +187,6 @@ const PASSING_NOTES: readonly SaveNoteView['kind'][] = ['fallback', 'conflict', 
 const SAME_PAUSE_MS = 1000;
 /** Relectures de la tête au lancement, tant qu'un autre programme la tient. */
 const RECOVER_TRIES = 5;
-/** Écart d'horloge au-delà duquel la date d'une soirée ne départage plus deux parties. */
-const CLOCK_DOUBT_MS = 6 * 3_600_000;
 /** Disque lent mais vivant, déjà signalé: les écritures suivantes ont ce délai de plus. */
 const SLOW_DISK_FACTOR = 6;
 
@@ -410,6 +417,8 @@ export class Platform {
   private pairing: PairingRequest | null = null;
   /** Ordinateurs que le joueur a remis à plus tard: l'accueil les rappelle, sans rouvrir la fenêtre. */
   private readonly postponed = new Set<string>();
+  /** Avance de l'heure d'en face sur celle d'ici, et ce que valait `clockSkewMs` à cet instant. */
+  private peerClock: { peerId: string | null; aheadMs: number; skewMs: number } | null = null;
   /** Après un refus: la fenêtre ne surgit plus, et l'accueil montre la demande. */
   private quietTimer: ReturnType<typeof setTimeout> | null = null;
   private lastIdle = true;
@@ -1371,7 +1380,7 @@ export class Platform {
       return {
         kind: 'unreceived',
         label: missed.head?.label ?? '',
-        writtenAt: missed.head === null ? null : Date.parse(missed.head.writtenAt),
+        writtenAt: missed.head === null ? null : shownDateOf(missed.head),
         cause: missed.cause,
         other: missed.other,
         accepted,
@@ -1410,12 +1419,12 @@ export class Platform {
       left: this.sync.slotThere(gameId).left === found.sha256,
       id: found.sha256,
       label: found.label ?? '',
-      writtenAt: found.writtenAt === null ? null : Date.parse(found.writtenAt),
+      writtenAt: shownDateOf(found),
       progress: found.progress,
       current: slot.summary.label,
       currentAt: slot.summary.writtenAt,
       currentProgress: slot.fallback ? null : slot.head.progress,
-      ...doubtOf(found.dated, dateOf(found), slot.summary.writtenAt),
+      ...doubtOf(found, shownDateOf(found), slot.summary.writtenAt),
     };
   }
 
@@ -1489,7 +1498,7 @@ export class Platform {
       current: found.current.label,
       currentAt: found.current.writtenAt ?? 0,
       currentProgress: found.current.progress,
-      ...doubtOf(found.dated, found.writtenAt, found.current.writtenAt),
+      ...doubtOf(found, found.writtenAt, found.current.writtenAt),
     };
   }
 
@@ -1524,8 +1533,9 @@ export class Platform {
               revision: found.revision,
               follows: found.follows ?? null,
               ...(found.dated === true ? { dated: true } : {}),
+              ...(found.clock === true ? { clock: true } : {}),
               label: found.label ?? '',
-              writtenAt: found.writtenAt === null ? null : Date.parse(found.writtenAt),
+              writtenAt: shownDateOf(found),
               progress: found.progress,
               current: {
                 label: slot.summary.label,
@@ -1614,7 +1624,7 @@ export class Platform {
     return {
       label: head.label,
       progress: head.progress,
-      writtenAt,
+      writtenAt: shownDateOf(head) ?? 0,
       durationMs: session?.durationMs ?? null,
     };
   }
@@ -1969,8 +1979,9 @@ export class Platform {
     const aside = head.backups.find(
       (copy) => copy.reason !== 'previous' && copy.members?.includes(peer) === true,
     );
-    if (aside === undefined || aside.label === null || aside.writtenAt === null) return null;
-    return { label: aside.label, writtenAt: Date.parse(aside.writtenAt) };
+    const writtenAt = aside === undefined ? null : shownDateOf(aside);
+    if (aside === undefined || aside.label === null || writtenAt === null) return null;
+    return { label: aside.label, writtenAt };
   }
 
   /** Invité: ce que vaut la partie d'ici face à celle que l'hôte va jouer. */
@@ -2225,6 +2236,8 @@ export class Platform {
 
   /** Remet d'accord les sauvegardes, puis les historiques, avec la machine en face. */
   private compareWith(peerId: string): void {
+    if ((this.peerClock?.peerId ?? peerId) !== peerId) this.peerClock = null;
+    this.sayClock();
     const version = this.peer?.appVersion ?? SHARES_SAVES_SINCE;
     this.sync.connect(
       peerId,
@@ -2250,6 +2263,14 @@ export class Platform {
       case 'h-want':
       case 'h-entries':
         this.historySync.receive(message);
+        return;
+      case 'clock':
+        this.peerClock = {
+          // Peut précéder l'annonce de la présence.
+          peerId: this.peer?.machineId ?? null,
+          aheadMs: message.at - Date.now(),
+          skewMs: clockSkewMs(),
+        };
         return;
       case 'compare':
       case 'compared':
@@ -2468,6 +2489,7 @@ export class Platform {
     this.liveTimer = setInterval(() => {
       if (this.running !== null) Object.assign(this.running, beat(this.running, this.now()));
       this.deps.liaison.beat();
+      this.sayClock();
       void this.keepLive();
     }, this.timings.beatMs);
     void this.keepLive();
@@ -2775,9 +2797,18 @@ export class Platform {
     running.overUnsure = Math.abs(ahead) > CLOCK_DOUBT_MS;
   }
 
+  /** L'heure d'en face, comparée à celle d'ici: elle vaut encore quand le lien se coupe. */
   private clocks(): 'agree' | 'apart' | null {
-    if (!this.deps.liaison.clocksMeasured()) return null;
-    return Math.abs(this.deps.liaison.peerClockAheadMs()) > CLOCK_DOUBT_MS ? 'apart' : 'agree';
+    const heard = this.peerClock;
+    // Remise à l'heure ici depuis, ou longue veille: la comparaison ne vaut plus.
+    if (heard === null || Math.abs(clockSkewMs() - heard.skewMs) > CLOCK_DOUBT_MS) return null;
+    return Math.abs(heard.aheadMs) > CLOCK_DOUBT_MS ? 'apart' : 'agree';
+  }
+
+  private sayClock(): void {
+    const version = this.peer?.appVersion ?? null;
+    if (version !== null && compareVersions(version, SHARES_SAVES_SINCE) >= 0)
+      this.deps.liaison.sendSave({ k: 'clock', at: Date.now() });
   }
 
   /** La sauvegarde ne peut pas être reprise: retour au salon, avec la raison; rien n'est écrit. */
@@ -3759,7 +3790,7 @@ export class Platform {
         recovered: false,
         newer: null,
         newerAll: [],
-        summary: { label: head.label, writtenAt: Date.parse(head.writtenAt) },
+        summary: { label: head.label, writtenAt: shownDateOf(head) ?? 0 },
       });
       this.copies.delete(id);
       // Sauvegarde de la pause, pendant la fermeture: ce n'est pas encore celle de sortie.
@@ -3899,9 +3930,9 @@ interface ConflictSides {
 function sidesOf(kept: SaveHead, other: SaveHead | SaveBackup): ConflictSides {
   return {
     kept: kept.label,
-    keptAt: Date.parse(kept.writtenAt),
+    keptAt: shownDateOf(kept),
     other: other.label ?? '',
-    otherAt: other.writtenAt === null ? null : Date.parse(other.writtenAt),
+    otherAt: shownDateOf(other),
   };
 }
 

@@ -81,8 +81,6 @@ export interface Liaison {
   sessionOffsetMs(): number;
   /** Avance de l'horloge de l'autre machine sur celle-ci, mesurée par la liaison; 0 sans mesure. */
   peerClockAheadMs(): number;
-  /** Vrai si cet écart a été mesuré: un zéro sans mesure ne dit pas que les horloges s'accordent. */
-  clocksMeasured(): boolean;
   /** Démarre l'écoute et la recherche de l'autre ordinateur (après l'accord réseau de E03). */
   start(identity: LocalIdentity): Promise<void>;
   /** Prévient l'autre (fermeture propre), puis ferme tout. */

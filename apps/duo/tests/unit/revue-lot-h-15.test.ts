@@ -1,6 +1,6 @@
 // Quinzième tranche du lot H: constats SA et SB de la relecture du 29 décembre 2026, 16 h 25.
 import * as fs from 'node:fs/promises';
-import { rm } from 'node:fs/promises';
+import { readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { SimNetwork } from '@duo/liaison/sim';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -11,6 +11,10 @@ import { startSafely } from '../../src/main/startup';
 import {
   GAME_ID,
   bootMachine,
+  eventually,
+  openSalon,
+  play,
+  settle,
   shutdown,
   tempDir,
   together,
@@ -42,6 +46,8 @@ afterEach(async () => {
   running = null;
 });
 
+const headFile = (machine: Machine): string =>
+  path.join(machine.dir, 'sauvegardes-locales', GAME_ID, '1', 'head.json');
 const FILES = ['format.json', 'machine.json', 'profile.json', 'settings.json'];
 
 describe('SA03: fichiers de Duo tenus au lancement', () => {
@@ -286,5 +292,146 @@ describe('HQ01: reprise manquée chez l’invité', () => {
     for (const count of [50, 51, 52, 53, 54, 55]) await write(count);
     const left = (await saves.backups(GAME_ID)).filter((copy) => copy.sha256 === aside.sha256);
     expect(left).toMatchObject([{ place: 'archived', held: false }]);
+  });
+});
+
+describe('dates douteuses, à deux ordinateurs', () => {
+  const YEAR = 365 * 86_400_000;
+  const save = (count: number): SaveWrite => ({
+    label: `Compteur ${String(count)}`,
+    progress: 0.5,
+    dataSchema: 1,
+    gameVersion: '1.0.0',
+    data: new TextEncoder().encode(JSON.stringify({ count })),
+  });
+
+  async function pair(): Promise<{ net: SimNetwork; a: Machine; b: Machine; members: string[] }> {
+    const net = new SimNetwork({ seed: 10 });
+    const a = await bootMachine(net, 'Camille', await tempDir('A'));
+    const b = await bootMachine(net, 'Sacha', await tempDir('B'));
+    running = { net, machines: [a, b] };
+    return { net, a, b, members: [a.machineId, b.machineId] };
+  }
+
+  /** L'heure que `machine` annonce à l'autre, décalée. */
+  function shift(machine: Machine, byMs: number): void {
+    const send = machine.liaison.sendSave.bind(machine.liaison);
+    machine.liaison.sendSave = (message) =>
+      send(message.k === 'clock' ? { ...message, at: message.at + byMs } : message);
+  }
+
+  it('horloges éloignées: marquées pendant la partie, et encore à la sortie, lien coupé', async () => {
+    const { net, a, b } = await pair();
+    shift(b, -YEAR);
+    await together(net, a, b);
+    await openSalon(net, a, b);
+    await play(net, a, b);
+    a.game.count = 6;
+    await a.game.save('auto');
+    expect(await a.saves.head(GAME_ID)).toMatchObject({ label: 'Compteur 6', clock: true });
+    expect(a.state().salon?.save?.writtenAt ?? 0).toBe(0);
+    net.cut('192.168.1.10', '192.168.1.20');
+    await settle(net, 11_000);
+    a.game.count = 7;
+    await a.platform.handleIntent('match:stop', null);
+    await eventually(
+      net,
+      'sortie',
+      async () => (await a.saves.head(GAME_ID))?.label === 'Compteur 7',
+    );
+    expect(await a.saves.head(GAME_ID)).toMatchObject({ clock: true });
+    expect((await a.saves.summary(GAME_ID))?.writtenAt).toBe(0);
+  });
+
+  it('horloges d’accord: la date est sûre, et dément celle d’une copie venue du futur', async () => {
+    const { net, a, b, members } = await pair();
+    const future = await a.saves.write(GAME_ID, save(1), {
+      members,
+      now: new Date(Date.now() + YEAR),
+    });
+    await a.platform.refreshSaveSummaries();
+    await together(net, a, b);
+    await openSalon(net, a, b);
+    await play(net, a, b);
+    a.game.count = 2;
+    await a.game.save('auto');
+    expect((await a.saves.head(GAME_ID))?.clock).toBeUndefined();
+    const copy = (await a.saves.backups(GAME_ID)).find((item) => item.sha256 === future.sha256);
+    expect(copy).toMatchObject({ clock: true });
+  });
+
+  it('retrouvée avec une date douteuse: aucune des deux machines ne montre cette date', async () => {
+    const { net, a, b, members } = await pair();
+    const now = Date.now();
+    await a.saves.write(GAME_ID, save(1), { members, now: new Date(now) });
+    const head = await readFile(headFile(a));
+    await a.saves.write(GAME_ID, save(2), { members, now: new Date(now - YEAR) });
+    // La tête n'a pas pu s'écrire: la sauvegarde est là, et rien ne la cite.
+    await writeFile(headFile(a), head);
+    await a.platform.refreshSaveSummaries();
+    await together(net, a, b);
+    await openSalon(net, a, b);
+    for (const machine of [a, b])
+      await until(net, 'dite', () => machine.state().salon?.saveNote?.kind === 'found');
+    for (const machine of [a, b])
+      expect(machine.state().salon?.saveNote, machine.name).toMatchObject({
+        label: 'Compteur 2',
+        writtenAt: 0,
+        doubt: 'clock',
+      });
+  });
+
+  it('reçue par-dessus une partie d’un autre duo, elle garde sa marque', async () => {
+    const { net, a, b, members } = await pair();
+    const sure = new Date();
+    await a.saves.write(GAME_ID, save(1), { members, now: sure });
+    await a.saves.write(GAME_ID, save(2), { members, now: new Date(Date.now() - YEAR) });
+    await b.saves.write(GAME_ID, save(9), { members: [b.machineId, 'ancien-ordinateur'] });
+    for (const machine of [a, b]) await machine.platform.refreshSaveSummaries();
+    await together(net, a, b);
+    await openSalon(net, a, b);
+    await eventually(
+      net,
+      'reçue',
+      async () => (await b.saves.head(GAME_ID))?.label === 'Compteur 2',
+    );
+    expect(await b.saves.head(GAME_ID)).toMatchObject({
+      clock: true,
+      sureAt: sure.toISOString(),
+    });
+  });
+
+  it('première sauvegarde douteuse: sa date ne sert pas de date sûre', async () => {
+    const saves = new LocalSaves(await tempDir('A'));
+    const members = ['machine-du-mac', 'machine-du-pc'];
+    const ahead = new Date(Date.now() + YEAR);
+    await saves.write(GAME_ID, save(1), { members, now: ahead, clocks: 'apart' });
+    expect((await saves.write(GAME_ID, save(2), { members })).clock).toBeUndefined();
+  });
+
+  it('« n’est plus visible » disparaît quand l’autre revient', async () => {
+    const { net, a, b } = await pair();
+    await together(net, a, b);
+    await until(net, 'relié', () => a.journal.some((line) => line.event === 'duo-forme'));
+    await shutdown(net, b);
+    const key = path.join(b.dir, 'reseau.json');
+    const [memory, copy] = [await readFile(key), `${key}.bak`];
+    await rm(key);
+    await rm(copy, { force: true });
+    await b.saves.write(GAME_ID, save(1));
+    const lost = await bootMachine(net, 'Sacha', b.dir);
+    running = { net, machines: [a, lost] };
+    await until(net, 'code', () => (a.state().pairing?.code ?? null) !== null, 20_000);
+    await a.platform.handleIntent('pairing:accept', { code: a.state().pairing?.code ?? '' });
+    await shutdown(net, lost);
+    const kinds = (): string[] => a.state().toasts.map((toast) => toast.kind);
+    await until(net, 'parti', () => kinds().includes('pairing-gone'), 20_000);
+    // Il revient avec sa vraie clé: plus rien à comparer.
+    await rm(copy, { force: true });
+    await writeFile(key, memory);
+    const back = await bootMachine(net, 'Sacha', b.dir);
+    running = { net, machines: [a, back] };
+    await together(net, a, back);
+    expect(kinds()).not.toContain('pairing-gone');
   });
 });

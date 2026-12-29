@@ -94,6 +94,8 @@ const coreEntries = {
 
 /** Date d'une tête dont la sienne est fausse: `LocalSaves` la remplace par celle du fichier. */
 export const UNKNOWN_DATE = '1970-01-01T00:00:00.000Z';
+/** Écart au-delà duquel deux horloges ne peuvent pas être justes toutes les deux. */
+export const CLOCK_DOUBT_MS = 6 * 3_600_000;
 /** Date illisible dans une tête: celle du fichier la remplace. */
 export const BROKEN_DATE = '1970-01-01T00:00:00.001Z';
 
@@ -307,9 +309,17 @@ export function backupOf(head: SaveHead, reason: SaveBackup['reason'], at: numbe
 /** Dernière date sûre de la partie: une sauvegarde datée d'avant a une horloge douteuse. */
 export function sureDateOf(head: SaveHead | null): string {
   if (head === null) return UNKNOWN_DATE;
-  if (head.sureAt !== undefined && (head.clock === true || head.sureAt > head.writtenAt))
-    return head.sureAt;
-  return head.writtenAt;
+  if (head.clock === true) return head.sureAt ?? UNKNOWN_DATE;
+  return head.sureAt !== undefined && head.sureAt > head.writtenAt ? head.sureAt : head.writtenAt;
+}
+
+/** Date à montrer: zéro (« date inconnue ») si l'horloge est douteuse, `null` si aucune n'existe. */
+export function shownDateOf(save: {
+  readonly writtenAt: string | null;
+  readonly clock?: boolean | undefined;
+}): number | null {
+  if (save.writtenAt === null) return null;
+  return save.clock === true ? 0 : Date.parse(save.writtenAt);
 }
 
 export type HeadContent = Omit<
@@ -359,10 +369,17 @@ export function nextHead(
     readonly clock?: boolean;
     /** Dernière date sûre; par défaut, celle de la courante. */
     readonly sureAt?: string;
+    /** Les deux horloges s'accordent: la date de `content` est sûre, et dément toute date future. */
+    readonly trusted?: boolean;
   },
 ): SaveHead {
   const reason = options.reason ?? 'previous';
-  const sureAt = options.sureAt ?? sureDateOf(current);
+  const sureAt = options.trusted === true ? UNKNOWN_DATE : (options.sureAt ?? sureDateOf(current));
+  const latest = Date.parse(content.writtenAt) + CLOCK_DOUBT_MS;
+  const checked = (copy: SaveBackup): SaveBackup =>
+    options.trusted === true && copy.writtenAt !== null && Date.parse(copy.writtenAt) > latest
+      ? { ...copy, clock: true }
+      : copy;
   const revision = Math.min(
     HEAD_LIMITS.revision,
     Math.max(current?.revision ?? 0, options.floor ?? 0) + 1,
@@ -393,12 +410,12 @@ export function nextHead(
         : capped(
             [
               // Joueurs jamais enregistrés: ceux qui la remplacent sont ceux qui l'avaient en commun.
-              {
+              checked({
                 ...backupOf(current, reason, revision),
                 members: current.members ?? (reason === 'previous' ? null : content.members),
-              },
+              }),
               ...current.backups.map((copy) =>
-                copy.sha256 === options.loaded ? { ...copy, reason, at: revision } : copy,
+                checked(copy.sha256 === options.loaded ? { ...copy, reason, at: revision } : copy),
               ),
             ],
             content.sha256,

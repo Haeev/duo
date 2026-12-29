@@ -665,6 +665,9 @@ export class SaveSync {
         this.deps.onWithout?.(message.game, message.on);
         this.changed();
         return;
+      case 'clock':
+        // Lue par la plateforme, qui date les sauvegardes.
+        return;
       case 'exit':
         this.exits = [...this.exits, message.match].slice(-8);
         this.deps.onExit?.(message.match, message.ok, message);
