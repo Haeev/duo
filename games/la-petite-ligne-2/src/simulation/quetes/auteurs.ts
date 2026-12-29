@@ -14,6 +14,7 @@ import type { WorldState } from '../../etat/monde';
 import type { ProgressState } from '../../etat/progression';
 import { housingFactKey } from '../logement/faits';
 import type { SimContext } from '../noyau/systemes';
+import { countStored } from '../regles/conditions';
 import { playerFactKey, recall, signFact } from '../regles/memoire';
 import { countItem } from '../sac/inventaire';
 import { activeSteps } from './moteur';
@@ -125,11 +126,10 @@ function noteDish(sim: SimContext, player: PlayerIndex, item: string, shared: bo
 
 /** Reste-t-il un de ces plats quelque part: poches, coffres, sol ? */
 function dishLeft(world: WorldState, item: string): boolean {
-  if (world.players.some((p) => countItem(p, item) > 0)) return true;
-  return Object.values(world.places).some(
-    (place) =>
-      place.ground.some((g) => g.stack.item === item) ||
-      Object.values(place.objects).some((o) => o.store?.some((s) => s?.item === item) === true),
+  return (
+    world.players.some((p) => countItem(p, item) > 0) ||
+    countStored(world, item) > 0 ||
+    Object.values(world.places).some((place) => place.ground.some((g) => g.stack.item === item))
   );
 }
 

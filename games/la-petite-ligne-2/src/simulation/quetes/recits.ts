@@ -5,7 +5,8 @@
  * cette page s'y retrouve entière, chez l'hôte comme chez l'invité.
  *
  * Le chemin pris dans une conversation n'est pas retenu par le moteur. Un objet que l'étape a fait
- * remettre l'a été: on relit la remise, jamais une variante qui dépendrait des poches de qui lit. Une décision à deux et un
+ * remettre l'a été: on relit la remise. Là où tout dépend d'autres poches, on se tait, sauf si les faits
+ * ne laissent qu'une suite possible. Une décision à deux et un
  * choix qui a laissé un fait se relisent tels qu'ils ont été tranchés; les autres questions au
  * choix (deux façons de répondre qui se rejoignent) se montrent toutes, chacune avec sa réponse.
  */
@@ -18,7 +19,7 @@ import type { SceneDef } from '../../donnees/schemas/scene';
 import type { ReadonlyWorld } from '../../etat/monde';
 import { agreeFor } from '../dialogues/accords';
 import { exchanges, heardKey, onceKey } from '../dialogues/conversation';
-import { claimsForOne, duoFacts } from '../dialogues/dons-uniques';
+import { claimsForOne, duoFacts, guardsAgainst } from '../dialogues/dons-uniques';
 import { evaluateAll } from '../regles/conditions';
 import { playerFactKey, recall } from '../regles/memoire';
 import { beforeDecision, decisionTaken, previousDecision } from './decisions';
@@ -343,6 +344,7 @@ export function toldLines(
   );
   return dialogueLines(world, content, player, dialogue, nameOf, {
     delivered,
+    place: story.place,
     // Celui qui a parlé, pas celui qui lit; dite aux deux, chacun relit ce qu'il a entendu.
     actor: missedBy(story, player) ? (player === 0 ? 1 : 0) : player,
   });
@@ -360,6 +362,7 @@ interface ToldAt {
   /** Objets que l'étape a fait remettre: ils étaient dans les poches, ils n'y sont plus. */
   readonly delivered: ReadonlySet<string>;
   readonly actor: PlayerIndex;
+  readonly place: string;
 }
 
 function dialogueLines(
@@ -446,6 +449,21 @@ function dialogueLines(
   }
 
   /**
+   * Cet échange se refait un autre jour (`days_since` au `when`) et n'offre aucun choix: ce joueur
+   * l'a entendu avant que l'autre le refasse, il a donc eu le sien. Le fait n'en garde que le dernier.
+   */
+  function redoneSince(e: Effect): boolean {
+    if (!('key' in e) || Object.values(nodes).some((n) => n.kind === 'choice')) return false;
+    const daily = dialogue.when.some((c) => {
+      const inner = c.type === 'not' ? c.condition : c;
+      return inner.type === 'days_since' && inner.key === e.key && guardsAgainst(c, e);
+    });
+    const heard = recall(world, heardKey(at.place, dialogue, at.actor));
+    const last = recall(world, e.key);
+    return daily && heard !== null && last !== null && heard.day < last.day;
+  }
+
+  /**
    * Ces effets sont ceux de l'autre: ils retiennent pour qui parle un fait que lui seul a, ou l'échange du duo est signé de l'autre. Ce joueur a entendu la réponse au second.
    */
   function notHis(effects: readonly Effect[]): boolean {
@@ -463,8 +481,47 @@ function dialogueLines(
     const kept = exchanges(effects) ? duoFacts(effects) : [];
     return kept.some((e) => {
       const who = 'key' in e ? recall(world, e.key)?.who : undefined;
-      return who !== undefined && who !== at.actor;
+      return who !== undefined && who !== at.actor && !redoneSince(e);
     });
+  }
+
+  /**
+   * Ce chemin mène, sans détour, à un fait que ce joueur aurait retenu pour lui et qu'il n'a pas: il
+   * n'y est jamais passé (le panier de Margot, pour qui avait déjà les légumes).
+   */
+  function neverHis(from: string | null): boolean {
+    const seen = new Set<string>();
+    for (let id = from; id !== null && !seen.has(id);) {
+      seen.add(id);
+      const node = nodes[id];
+      if (node?.kind !== 'line' && node?.kind !== 'effects') return false;
+      if (node.kind === 'effects')
+        for (const e of node.effects)
+          if (
+            (e.type === 'remember' || e.type === 'bump') &&
+            e.of === 'actor' &&
+            recall(world, playerFactKey(e.key, at.actor)) === null
+          )
+            return true;
+      id = node.next;
+    }
+    return false;
+  }
+
+  /** Ce qu'il avait alors sur lui ne se sait plus, sauf ce que l'étape a fait remettre. */
+  const unsureOf = (when: readonly Condition[]): boolean =>
+    when.some(
+      (w) => w.type === 'item_owned' || (w.type === 'item_in_bag' && !at.delivered.has(w.item)),
+    );
+
+  /** Les suites qu'il a pu prendre ici: ni un cas faux, ni un chemin où il n'est jamais passé. */
+  function open(node: Extract<DialogueNode, { kind: 'branch' }>): (string | null)[] {
+    const out: (string | null)[] = [];
+    for (const c of node.cases) {
+      if (unsureOf(c.when)) out.push(c.next);
+      else if (holds(c.when)) return [...out, c.next].filter((n) => !neverHis(n));
+    }
+    return [...out, node.otherwise].filter((n) => !neverHis(n));
   }
   const skips = (id: string | null): boolean => {
     const node = id === null ? undefined : nodes[id];
@@ -496,9 +553,13 @@ function dialogueLines(
           else return out;
           break;
         case 'branch': {
-          // Ce que ce joueur avait alors ne se sait plus: plutôt se taire que lui prêter une
-          // réplique qu'il n'a peut-être pas entendue.
-          const unsure = node.cases.findIndex((c) => c.when.some((w) => w.type === 'item_owned'));
+          const [only, ...others] = open(node);
+          if (only !== undefined && others.length === 0 && nexts(node).some(neverHis)) {
+            id = only;
+            break;
+          }
+          // Plutôt se taire que lui prêter une réplique qu'il n'a peut-être pas entendue.
+          const unsure = node.cases.findIndex((c) => unsureOf(c.when));
           const sure = node.cases.findIndex((c) => holds(c.when));
           if (!onward && unsure !== -1 && (sure === -1 || unsure <= sure)) return out;
           const usual = node.cases.find((c) => holds(c.when))?.next ?? node.otherwise;
