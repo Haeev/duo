@@ -214,7 +214,8 @@ describe('un seul ordinateur mis à jour', () => {
       expect(await counts(dirs.Camille)).toEqual(before);
       expect(again[0].state().salon?.saveNote ?? null).toBeNull();
       expect(again.map((machine) => machine.state().pairing)).toEqual([null, null]);
-      expect(again.map((machine) => machine.state().salon?.total?.sessions)).toEqual([2, 2]);
+      for (const machine of again)
+        expect(machine.state().salon?.total).toMatchObject({ sessions: 1, ignored: 1 });
       expect(asked).toEqual([]);
     });
 
