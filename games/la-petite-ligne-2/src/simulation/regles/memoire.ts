@@ -56,9 +56,13 @@ export function forget(sim: SimContext, key: string): void {
 
 /** Compteur: ajoute `amount` à la valeur numérique retenue (0 si absente ou d'un autre type). */
 export function bump(sim: SimContext, key: string, by: FactAuthor, amount = 1): number {
-  const before = recall(sim.world, key)?.v;
+  const fact = recall(sim.world, key);
+  const before = fact?.v;
   const next = (typeof before === 'number' ? before : 0) + amount;
-  return remember(sim, key, next, by) ? next : typeof before === 'number' ? before : 0;
+  if (!remember(sim, key, next, by)) return typeof before === 'number' ? before : 0;
+  // Le compte garde qui l'a monté jusque-là: `noteSpoken` y ajoute celui qui parle.
+  if (by === 'duo' && fact?.who !== undefined) signFact(sim, key, fact.who);
+  return next;
 }
 
 /** Un fait du duo garde le joueur dont le geste l'a écrit, ou `duo` pour les deux ensemble: l'avis d'étape le dit, même après reprise. */
