@@ -1087,6 +1087,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
           onCue: (cue: string) => options.onCue?.(cue),
           blocked: covered,
           fresh,
+          keyTarget,
         }),
       {
         name: TEXTS.notices.screen.names.skittles,

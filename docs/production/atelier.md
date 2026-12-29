@@ -36,6 +36,10 @@ Demande du client du 2026-12-04: « développe-toi tous les outils [...] pour av
 
 Aucune pose ni réglage visuel n'est rendu sans: la planche de l'endroit (dessus, quatre angles, caméra du jeu), le contrôle de cohérence vert, et le « pourquoi » de chaque élément.
 
+## Besoins d'outil notés
+
+- **Changer le type d'un meuble posé** (2026-12-29): l'Atelier pose, déplace, tourne et retire, mais ne sait pas remplacer une fiche par une autre en gardant la place, le sens et le « pourquoi » (vingt-deux panneaux d'Hautefonte passés à une fiche qui se lit). Commande voulue: `pnpm atelier changer <id> --type <type>`, avec la vue avant et après et le contrôle de cohérence, comme `deplacer`. En attendant: `outils/changer-type.ts` (recette dans `games/la-petite-ligne-2/outils/README.md`).
+
 ## Avancement
 
 - 2026-12-04, 08 h 18: vision écrite. Premiers chantiers lancés: A1 et A2 (la vue et le pilote), B1 (le plan en données), D1 et D2 (le robot de l'histoire et les instantanés).

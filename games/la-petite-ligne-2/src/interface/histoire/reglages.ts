@@ -6,6 +6,8 @@ export interface HistoireSettings {
   readonly echoCap: number;
   /** Un appui reste affiché « appuyé » aussi longtemps (ms) avant de s'en remettre à l'hôte. */
   readonly pressEchoMs: number;
+  /** Un appui si tôt (ms, un pas de jeu) après l'ouverture du geste visait la réplique d'avant. */
+  readonly earlyTapMs: number;
   /** « Ensemble ! » reste affiché après la réussite (ms). */
   readonly togetherHoldMs: number;
   /** Message d'un geste raté (ms). */
@@ -18,6 +20,8 @@ export interface HistoireSettings {
   readonly missedMs: number;
   /** Congé d'un habitant que son train appelle (ms): une phrase. */
   readonly farewellMs: number;
+  /** Une conversation fermée depuis moins que cela (ms) est celle que le congé vient de finir. */
+  readonly ownTalkMs: number;
   /** Écrans illisibles: délai avant un nouvel essai (ms), et nombre d'essais. */
   readonly retryMs: number;
   readonly loadTries: number;
@@ -29,12 +33,14 @@ export const HISTOIRE_SETTINGS: HistoireSettings = {
   endGuardMs: 500,
   echoCap: 0.98,
   pressEchoMs: 400,
+  earlyTapMs: 34,
   togetherHoldMs: 1400,
   gestureMessageMs: 2200,
   sceneTitleMs: 3500,
   fadeFallbackMs: 600,
   missedMs: 10_000,
   farewellMs: 5000,
+  ownTalkMs: 1000,
   retryMs: 3000,
   loadTries: 4,
   loadHoldMs: 1500,

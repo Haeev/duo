@@ -137,6 +137,8 @@ const CardSchema = v.object({
   order: v.optional(v.number()),
   /** Seule la date de son fichier la dit plus récente (Duo 0.4): jamais une certitude. */
   dated: v.optional(v.boolean()),
+  /** Dans la liste seulement: rien ne la dit plus récente, le salon ne la propose pas. */
+  listed: v.optional(v.boolean()),
   /** L'hôte a repris une sauvegarde écrite après elle, à la suite de la même tête. */
   settled: v.optional(v.boolean()),
 });
@@ -240,7 +242,8 @@ export class LocalSaves {
    * Première ouverture après Duo 0.4, qui n'écrivait pas de fiche: une révision plus récente que la
    * tête est la dernière sauvegarde, dont la tête n'a pas pu s'écrire. Seule la date des fichiers le
    * dit: elle ne vaut que si celle de la courante colle à la sienne (dossier jamais recopié), et une
-   * horloge fausse un soir la rend trompeuse. La fiche porte ce doute (`dated`).
+   * horloge fausse un soir la rend trompeuse. La fiche porte ce doute (`dated`). Les autres révisions
+   * que la tête ne cite pas, les plus récentes d'abord, ont une ligne dans la liste (`listed`).
    */
   private async adoptOrphans(
     gameId: string,
@@ -252,26 +255,35 @@ export class LocalSaves {
       const at = Date.parse(head.writtenAt);
       const received = await readdir(path.join(dir, RECEIVED_DIR)).catch(() => [] as string[]);
       const own = (await stat(this.revisionFile(gameId, head.sha256))).mtimeMs;
-      if (Math.abs(own - at) > SAME_WRITE_MS) return;
+      const reliable = Math.abs(own - at) <= SAME_WRITE_MS;
+      const left: { sha256: string; mtime: Date; size: number }[] = [];
       for (const name of await readdir(dir)) {
         const sha256 = REVISION_FILE.exec(name)?.[1];
         if (sha256 === undefined || sha256 === head.sha256 || previous.includes(sha256)) continue;
         // Reçue de l'autre machine: c'est sa partie, pas la suite de celle-ci.
         if (received.includes(name)) continue;
-        const card = path.join(dir, CARDS_DIR, name);
         const { mtime, size } = await stat(path.join(dir, name));
+        left.push({ sha256, mtime, size });
+      }
+      left.sort((a, b) => b.mtime.getTime() - a.mtime.getTime());
+      for (const { sha256, mtime, size } of left.slice(0, UNLISTED_MAX)) {
+        const card = path.join(dir, CARDS_DIR, `${sha256}.json`);
+        if (await exists(card)) continue;
         // Face au fichier de la courante, écrit juste avant sa tête: même quelques secondes comptent.
-        if (mtime.getTime() <= own || (await exists(card))) continue;
+        const later = reliable && mtime.getTime() > own;
         const orphan: Card = {
           ...backupOf(head, 'previous', head.revision + 1),
           sha256,
           size,
-          revision: head.revision + 1,
           label: null,
           progress: null,
-          writtenAt: mtime.toISOString(),
-          follows: head.sha256,
+          writtenAt: reliable ? mtime.toISOString() : null,
           dated: true,
+          // Plus ancienne d'après son fichier: dans la liste seulement. L'horloge a pu reculer ce
+          // soir-là, et sans cette ligne les joueurs ne sauraient pas qu'elle existe.
+          ...(later
+            ? { revision: head.revision + 1, follows: head.sha256 }
+            : { revision: Math.max(0, head.revision - 1), listed: true }),
         };
         await writeFileSafe(card, JSON.stringify(orphan), { backup: false });
       }
@@ -803,6 +815,7 @@ export class LocalSaves {
     const dir = this.slotDir(gameId);
     const cited = new Set([head?.sha256, ...(head?.backups ?? []).map((copy) => copy.sha256)]);
     const found: { card: Card; place: 'archived' | 'found' }[] = [];
+    let waiting = false;
     for (const name of await readdir(path.join(dir, CARDS_DIR)).catch(() => [] as string[])) {
       const sha256 = REVISION_FILE.exec(name)?.[1];
       if (sha256 === undefined || cited.has(sha256)) continue;
@@ -814,8 +827,12 @@ export class LocalSaves {
       );
       const card = parseCard(text);
       if (card?.sha256 !== sha256) continue;
-      if (await exists(path.join(dir, name))) found.push({ card, place: 'found' });
-      else if (await exists(path.join(dir, UNCITED_DIR, name)))
+      if (await exists(path.join(dir, name))) {
+        // Dossier recopié, dates perdues: sa ligne attend d'être rangée, à la première soirée.
+        // D'ici là, la fenêtre dit qu'il en reste d'autres.
+        if (card.listed === true && card.writtenAt === null) waiting = true;
+        else found.push({ card, place: card.listed === true ? 'archived' : 'found' });
+      } else if (await exists(path.join(dir, UNCITED_DIR, name)))
         found.push({ card, place: 'archived' });
     }
     const sorted = found.sort(
@@ -836,8 +853,20 @@ export class LocalSaves {
     return {
       shown: sorted.filter((item) => wanted.has(item)),
       all: sorted,
-      more: games.length > UNLISTED_MAX || saves.length > UNLISTED_SAVES_MAX,
+      more: waiting || sorted.length > wanted.size || (await this.unnamed(gameId, cited)),
     };
+  }
+
+  /** Des révisions de Duo 0.4 n'ont pas de fiche: trop nombreuses pour la liste, mais bien là. */
+  private async unnamed(gameId: string, cited: ReadonlySet<string | undefined>): Promise<boolean> {
+    const dir = this.slotDir(gameId);
+    const list = (name: string): Promise<string[]> =>
+      readdir(path.join(dir, name)).catch(() => [] as string[]);
+    const known = new Set([...(await list(CARDS_DIR)), ...(await list(RECEIVED_DIR))]);
+    return [...(await list('.')), ...(await list(UNCITED_DIR))].some((name) => {
+      const sha256 = REVISION_FILE.exec(name)?.[1];
+      return sha256 !== undefined && !cited.has(sha256) && !known.has(name);
+    });
   }
 
   private async loadAt(
@@ -847,6 +876,8 @@ export class LocalSaves {
   ): Promise<Uint8Array | null> {
     if (place !== 'archived') return this.loadRevision(gameId, sha256);
     const file = path.join(this.slotDir(gameId), UNCITED_DIR, `${sha256}.json`);
+    // Pas encore rangée (`listed`): elle est restée à sa place.
+    if (!(await exists(file))) return this.loadRevision(gameId, sha256);
     const data = await withRetries(() => readFile(file));
     return sha256Of(data) === sha256 ? new Uint8Array(data) : null;
   }
@@ -1065,7 +1096,9 @@ function byOrder(a: Card, b: Card): number {
 }
 
 /** Le numéro compte les écritures de cette machine; l'avancement, quand le jeu en donne un, tranche. */
-function isAhead(card: SaveBackup, head: SaveHead): boolean {
+function isAhead(card: Card, head: SaveHead): boolean {
+  // Son numéro a été fait d'après la seule date de son fichier: il ne prouve rien.
+  if (card.dated === true) return false;
   return card.progress !== null && head.progress !== null && card.progress !== head.progress
     ? card.progress > head.progress
     : card.revision > head.revision;

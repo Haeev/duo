@@ -3,9 +3,11 @@
  * sous les yeux des joueurs. Il ne s'efface sur place que si personne ne le voit, ou si l'heure a
  * sauté par-dessus son départ (nuit dormie): il était dans le train.
  */
+import type { PlayerIndex } from '../../donnees/schemas/communs';
 import type { VillagerDef } from '../../donnees/schemas/habitant';
 import type { WorldState } from '../../etat/monde';
 import type { Look } from '../briques/types';
+import { trainFor } from '../monde/marchepied';
 import { gameMinutes } from '../monde/trains-appeles';
 import type { SimContext } from '../noyau/systemes';
 import { evaluateAll } from '../regles/conditions';
@@ -46,6 +48,24 @@ export function isLeaving(
   villager: { readonly life?: { readonly presence: string } } | undefined,
 ): boolean {
   return villager?.life?.presence === 'leaving';
+}
+
+/** Son congé, lu par un joueur sans conversation ouverte avec lui. */
+export function sayFarewell(
+  sim: SimContext,
+  player: PlayerIndex,
+  villager: string,
+  farewell: 'train' | 'foot',
+): void {
+  if (sim.world.players[player].talk !== null) return;
+  sim.emit({ type: 'talk_ended', player, villager, farewell });
+}
+
+/** On lui parle pendant qu'il s'en va: il redit son congé sans s'arrêter. */
+export function answerLeaving(sim: SimContext, player: PlayerIndex, villager: string): void {
+  const place = sim.content.places[sim.world.common.place];
+  const how = place !== undefined && trainFor(sim, place) === 'here' ? 'train' : 'foot';
+  sayFarewell(sim, player, villager, how);
 }
 
 /** Quelqu'un doit-il encore monter dans la rame du lieu courant ? Elle l'attend. */

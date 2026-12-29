@@ -3,6 +3,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { Content, PlaceContent } from '../src/donnees/charger';
 import { isShopOpen } from '../src/simulation/habitants/lecture';
+import { passages } from '../src/simulation/rue/lecture';
 import { doorRefusal } from '../src/simulation/lieux/index';
 import { isObjectPresent } from '../src/simulation/lieux/presents';
 import type { Sim } from '../src/simulation/noyau/pas';
@@ -73,7 +74,7 @@ describe('la brasserie ferme à 23 h', () => {
 
 describe('la marchande des quatre-saisons', () => {
   it('vend de 7 h à 19 h', () => {
-    const open = [6.4, 7.1, 15, 18.9, 19.1].map((hour) => {
+    const open = [6.9, 7.1, 15, 18.9, 19.1].map((hour) => {
       set(TUESDAY, hour);
       // Une reprise pose chacun à son poste du moment.
       const now = resumed(sim);
@@ -135,20 +136,88 @@ describe('ce que la rue rentre et sort', () => {
     expect(present(TUESDAY, 2, spot)).toEqual([]);
   });
 
-  it('pas de repas gratuit sans marchande: seul l’étal du parvis donne, et le jour', () => {
-    const gives = place.map.objects.filter((o) =>
-      content.props[o.type]?.bricks.some((b) => b.brick === 'gather' && o.type.includes('tourte')),
+  it('sur toute la carte, aucun étal ne donne à manger sans vendeur', () => {
+    const food = (item: string): boolean => content.items[item]?.food !== null;
+    const free = place.map.objects.filter((o) =>
+      content.props[o.type]?.bricks.some((b) => b.brick === 'gather' && food(b.gives.item)),
     );
-    expect(gives.map((o) => o.id)).toEqual(['ville-gateaux-parvis']);
-    const stalls = [
-      'ville-lamp-tourtes-soir',
-      'ville-buvette-quai-9',
-      'ville-boulangerie-terminus',
-    ];
-    expect(present(TUESDAY, 21, stalls)).toEqual(['ville-lamp-tourtes-soir']);
-    expect(present(TUESDAY, 6.5, stalls)).toEqual(['ville-buvette-quai-9']);
-    expect(present(TUESDAY, 12, stalls)).toEqual(stalls.slice(1));
-    expect(present(TUESDAY, 3, [...stalls, 'ville-gateaux-parvis'])).toEqual([]);
+    expect(free.map((o) => o.id)).toEqual([]);
+  });
+
+  it.each([
+    ['lampisterie-quinquet', 'lampiste', [8.9], [9.2, 18.9], [19.2]],
+    ['cafe-de-la-lampisterie', 'cafetiere', [6.9], [7.2, 12, 23.5, 0.5], [1.2, 4]],
+    ['boulangerie-du-terminus', 'boulanger', [6.4], [6.7, 12, 18.9], [19.2]],
+    ['marche-du-terre-plein', 'maraicher', [6.9], [7.2, 12.9, 13.2, 18.9], [19.2]],
+    ['tourtes-de-paulette', 'tourtiere', [10.9], [11.2, 18.9, 20.2, 22.9], [19.5, 23.2]],
+    ['buvette-du-quai-9', 'buvetier', [4.9], [5.2, 9.9, 17.2, 19.9], [12, 20.2]],
+  ])(
+    '%s: ouvert quand on y trouve son commerçant, fermé sinon',
+    (shop, keeper, before, open, after) => {
+      const at = (hour: number): Sim => {
+        set(TUESDAY, hour);
+        const now = resumed(sim);
+        wait(now, 0.5);
+        return now;
+      };
+      expect(place.shops[shop]?.keeper).toBe(keeper);
+      for (const hour of [...before, ...after])
+        expect(isShopOpen(at(hour), shop), `${String(hour)} h`).toBe(false);
+      for (const hour of open) {
+        const now = at(hour);
+        expect(isShopOpen(now, shop), `${String(hour)} h`).toBe(true);
+        // Un étal de ce commerce est là, à portée de qui le tient.
+        const body = now.world.places[HAUTEFONTE]?.villagers[keeper]?.body;
+        const near = place.map.objects.filter(
+          (o) =>
+            content.props[o.type]?.bricks.some(
+              (b) => (b.brick === 'shop' || b.brick === 'browse') && b.shop === shop,
+            ) &&
+            isObjectPresent({ content, world: now.world }, o) &&
+            Math.hypot(o.x - (body?.x ?? 0), o.y - (body?.y ?? 0)) < 2,
+        );
+        expect(near, `${String(hour)} h, étal de ${shop}`).toHaveLength(1);
+      }
+    },
+  );
+
+  it('Paulette tient ses deux étals dans la même journée, à pied, sans reprise', () => {
+    set(TUESDAY, 18.9);
+    const live = resumed(sim);
+    while (live.world.minutes < 1206) wait(live, 0.5);
+    expect(isShopOpen(live, 'tourtes-de-paulette')).toBe(true);
+    const body = live.world.places[HAUTEFONTE]?.villagers.tourtiere?.body;
+    expect(Math.hypot((body?.x ?? 0) - 127.5, (body?.y ?? 0) - 408.6)).toBeLessThan(0.5);
+  });
+
+  it('la nuit, trois feux sur dix ont quelqu’un, et l’on s’y réchauffe', () => {
+    set(TUESDAY, 22.5);
+    const now = resumed(sim);
+    wait(now, 0.5);
+    const villagers = now.world.places[HAUTEFONTE]?.villagers ?? {};
+    for (const [id, fire] of [
+      ['porteur-de-nuit', 'ville-feu-parvis'],
+      ['veilleur-du-marche', 'ville-feu-marche'],
+      ['cheminote-de-nuit', 'ville-feu-cite'],
+    ] as const) {
+      const at = place.map.objects.find((o) => o.id === fire);
+      const body = villagers[id]?.body;
+      expect(
+        Math.hypot((body?.x ?? 0) - (at?.x ?? 0), (body?.y ?? 0) - (at?.y ?? 0)),
+        id,
+      ).toBeLessThan(1.7);
+    }
+    expect(content.props.brasero?.bricks.map((b) => b.brick)).toEqual(['relieve']);
+  });
+
+  it('les bancs du quai 9 n’annoncent que des rames qui viennent', () => {
+    const wait9 = content.props['banc-de-quai']?.bricks.find((b) => b.brick === 'wait');
+    if (wait9?.brick !== 'wait') throw new Error('brique');
+    const stops = Object.values(content.time.events[HAUTEFONTE] ?? {})
+      .filter((e) => e.train?.stop.point === 'quai-9')
+      .map((e) => e.hours.from)
+      .sort((a, b) => a - b);
+    expect(passages(wait9)).toEqual(stops);
   });
 
   it('les cagettes et les ardoises des boutiques se rentrent à 19 h', () => {

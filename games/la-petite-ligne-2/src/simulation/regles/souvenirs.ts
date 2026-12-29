@@ -34,8 +34,10 @@ export function noteMemories(sim: SimContext): void {
     // Levés par le réveil d'une scène de 5 h 12: ils ont dormi.
     recall(world, EARLY_WAKE_KEY)?.day !== world.common.day - 1;
   // Levé seul par son réveil, l'autre ayant veillé: lui a dormi.
-  const roseEarly = (p: PlayerIndex): boolean =>
-    recall(world, playerFactKey(EARLY_WAKE_KEY, p))?.day === world.common.day - 1;
+  const roseEarly = (p: PlayerIndex): boolean => {
+    const rung = recall(world, playerFactKey(EARLY_WAKE_KEY, p));
+    return rung?.v === true && rung.day === world.common.day - 1;
+  };
   if (dawn)
     for (const p of [0, 1] as const)
       if (!roseEarly(p) && (placeState === undefined || postureOf(placeState, p)?.kind !== 'sleep'))

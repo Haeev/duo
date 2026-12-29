@@ -66,6 +66,8 @@ export function predictedGesture(
   if (intent.type !== 'act') return null;
   const aim = aimOf(look, player);
   if (aim?.refusal !== null) return null;
+  // L'écran nomme encore l'objet qui vient de disparaître: l'hôte ne lancera rien.
+  if (intent.target !== undefined && intent.target !== aim.id) return null;
   const spec = gestureOf(look, player, aim.kind, aim.id, aim.action);
   if (spec === null) return null;
   return {

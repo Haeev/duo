@@ -16,7 +16,8 @@ export interface IntentArgs {
   /** Hôte: reprend une copie de secours; la partie en cours est mise de côté. */
   'salon:restore-save': { id: string };
   /** Hôte: garde la partie proposée, malgré une sauvegarde plus récente retrouvée. */
-  'salon:keep-save': null;
+  /** `id`: la retrouvée que l'écran montrait; `null`: celle du moment. */
+  'salon:keep-save': { readonly id: string } | null;
   /** Ouvre ou ferme la fenêtre de tout l'historique du jeu. */
   'salon:history': { open: boolean };
   /** Recommence l'échange des sauvegardes avec l'autre ordinateur. */
@@ -103,6 +104,8 @@ export type IntentResult = { readonly ok: true } | { readonly ok: false; readonl
 
 /** Raison d'un geste que le disque retarde: ni fait, ni abandonné. */
 export const STILL_RUNNING = 'en route';
+/** Refus d'un choix: la sauvegarde montrée n'est plus la même. */
+export const SAVE_CHANGED = 'sauvegarde changée';
 /** Geste refusé d'emblée: le disque n'a pas fini le précédent. Rien n'a été tenté. */
 export const DISK_BUSY = 'disque occupé';
 /** Geste refusé d'emblée: les deux ordinateurs comparent leurs sauvegardes. */

@@ -30,6 +30,7 @@ import { soundsForEvent, type EventSound, type HeardEvent } from './regles';
 import { heldPick, heldValue, JointTracker, type JointHit } from './tenus';
 import { CATEGORIES, type Category, type SoundDef } from './schemas';
 import type { AudioTables } from './table';
+import { generalVolumeOf } from './general';
 
 /** Ce que le moteur demande à la plateforme audio (le module `audio` du SDK le fournit). */
 export interface AudioHost {
@@ -106,7 +107,9 @@ export function createAudioEngine(options: AudioEngineOptions): AudioEngine {
     node.connect(host.bus(busOf[category]));
     categoryNodes[category] = node;
   }
+  const general = generalVolumeOf(host);
   function applySettings(): void {
+    general.set(settings.muted ? 0 : settings.master);
     for (const category of CATEGORIES) {
       categoryNodes[category].gain.setTargetAtTime(
         categoryGain(settings, category),

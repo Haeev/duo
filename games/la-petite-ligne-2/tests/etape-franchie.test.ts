@@ -654,7 +654,7 @@ describe('ligne « Étape franchie »', () => {
         stepLine(sim.world, content, 1, { type: 'quest_step_done', quest, step, by })?.text ?? '',
       );
     const name = sim.world.players[0].name;
-    const fact = factOf('le-train-de-5h12', 'nuit-pension');
+    const fact = plain(factOf('le-train-de-5h12', 'nuit-pension'));
     expect(read('le-train-de-5h12', 'nuit-pension', 0)).toBe(
       `Étape franchie par ${name} : ${fact}`,
     );
@@ -662,7 +662,7 @@ describe('ligne « Étape franchie »', () => {
     // Une conversation manquée: le prénom, le fait, et où relire.
     remember(contextOf(sim), 'entendu.aubrune.honorine-confidence.j0', 1, 0);
     expect(read(QUEST, STEP, 0)).toMatch(new RegExp(`^Étape franchie par ${name}`));
-    expect(read(QUEST, STEP, 0)).toContain(factOf(QUEST, STEP));
+    expect(read(QUEST, STEP, 0)).toContain(plain(factOf(QUEST, STEP)));
     expect(read(QUEST, STEP, 0)).toMatch(/À relire au carnet \(C\)\.$/);
     // Le plus long prénom: jamais le fait n'est perdu, et le plafond tient.
     sim.world.players[0].name = 'W'.repeat(16);
@@ -673,7 +673,7 @@ describe('ligne « Étape franchie »', () => {
         const text = read(quest.id, s.id, 0);
         if (text === '') continue;
         expect(text.length, text).toBeLessThanOrEqual(UI_TUNING.stepLine.maxChars);
-        expect(text).toContain(factOf(quest.id, s.id));
+        expect(text).toContain(plain(factOf(quest.id, s.id)));
       }
   });
 

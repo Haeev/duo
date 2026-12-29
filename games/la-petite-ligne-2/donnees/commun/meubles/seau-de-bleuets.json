@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "seau-de-bleuets",
+  "name": "Fleurs d'hier: des bleuets",
+  "model": "flower-pot",
+  "pourquoi": "Le seau du fleuriste, sur le trottoir: les fleurs d'hier, à qui veut. Il en reste une par jour, il ressort le lendemain.",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "metropole",
+  "bricks": [
+    {
+      "brick": "harvest",
+      "resource": "cueillette-seau-de-bleuets"
+    }
+  ],
+  "placement": {
+    "family": "exterieur"
+  }
+}

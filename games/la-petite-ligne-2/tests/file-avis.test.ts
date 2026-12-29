@@ -57,6 +57,8 @@ function hudOf(from: Content = content) {
     hud,
     page,
     root,
+    /** L'avis à l'écran tel quel, espaces insécables comprises. */
+    raw: (): string => root.querySelector('.notice')?.textContent ?? '',
     sim,
     lines,
     now: () => now,
@@ -576,6 +578,20 @@ describe('file des avis', () => {
     expect(h.run(20_000)).toEqual([]);
   });
 
+  it('l’avis affiché garde les insécables, celles de la ligne comme celles du fait', async () => {
+    const h = hudOf();
+    await h.ready();
+    const quest = 'la-minute-d-ecart';
+    const step = 'article-7';
+    const line = placeOf(content).quests[quest];
+    const fact = line?.chapters.flatMap((c) => c.steps).find((s) => s.id === step)?.doneText ?? '?';
+    expect(fact).toContain('\u00a0:');
+    remember(contextOf(h.sim), `entendu.${AUBRUNE}.firmin-reglement.j0`, 1, 0);
+    h.lines.onEvent({ type: 'quest_step_done', quest, step, by: 0 });
+    h.run(1000);
+    expect(h.raw()).toBe(`Étape franchie par Ada\u00a0: ${fact} À relire au carnet (C).`);
+  });
+
   it('deux étapes d’une même suite: deux lignes, chacune son fait', async () => {
     const h = hudOf();
     await h.ready();
@@ -590,7 +606,7 @@ describe('file des avis', () => {
     expect(h.run(30_000).map((s) => s.text)).toEqual(
       talks.map(({ step }) => {
         const fact = steps.find((s) => s.id === step)?.doneText ?? '?';
-        return `Étape franchie par Ada : ${fact} À relire au carnet (C).`;
+        return `Étape franchie par Ada : ${fact.replaceAll('\u00a0', ' ')} À relire au carnet (C).`;
       }),
     );
   });
@@ -780,7 +796,7 @@ describe('file des avis', () => {
     h.run(UI_TUNING.stepLine.staleMs + 1000, true);
     const [seen] = h.run(1000);
     expect(seen?.text).toBe(
-      `${factOf('la-robe-et-la-cloche', 'version')} Et une autre étape franchie. À relire au carnet (C).`,
+      `${factOf('la-robe-et-la-cloche', 'version')} Et 1 de plus. À relire au carnet (C).`,
     );
     const reader = createStoryReader(
       { invalidate: () => undefined, goto: () => undefined, keyLabel: azertyLabel },

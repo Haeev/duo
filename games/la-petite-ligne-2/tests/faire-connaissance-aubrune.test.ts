@@ -5,10 +5,13 @@ import { describe, expect, it } from 'vitest';
 import type { PlayerIndex } from '../src/donnees/schemas/communs';
 import { eventsOn } from '../src/simulation/monde/agenda';
 import { journal } from '../src/simulation/quetes/lecture';
+import { startTalk } from '../src/simulation/dialogues/conversation';
+import { idleInput } from '../src/simulation/noyau/entrees';
 import { countHeld } from '../src/simulation/regles/conditions';
+import { removeAccepted } from '../src/simulation/regles/belle-qualite';
 import { remember } from '../src/simulation/regles/memoire';
 import { giveItem } from '../src/simulation/sac/actions';
-import type { Sim } from '../src/simulation/noyau/pas';
+import { step as advance, type Sim } from '../src/simulation/noyau/pas';
 import { faceObject } from './aides-geste';
 import { act, contextOf, wait } from './aides-l3';
 import {
@@ -61,6 +64,21 @@ const objectiveOf = (sim: Sim, step: string): string | undefined =>
   journal(sim.world, sim.content, 0)
     .find((q) => q.quest === QUEST)
     ?.steps.find((s) => s.id === step)?.objective;
+
+/** La suite jusqu'aux deux démentis ouverts, un constat dans chaque poche. */
+function atDenials(): Sim {
+  const steps = content.places.aubrune?.quests[QUEST]?.chapters.flatMap((c) => c.steps) ?? [];
+  const at = steps.findIndex((s) => s.id === 'bruit-ambroise-dementi');
+  const sim = arrival();
+  const state = sim.world.progress.quests[QUEST];
+  if (state === undefined) throw new Error(QUEST);
+  state.passed = steps.slice(0, at).map((s) => s.id);
+  sim.world.minutes = 600;
+  remember(contextOf(sim), 'aubrune.bruit.firmin-constat-dit', true, 'duo');
+  for (const p of [0, 1] as const) expect(giveItem(contextOf(sim), p, CONSTAT, 1)).toBe(1);
+  wait(sim, 0.4);
+  return sim;
+}
 
 describe('faire connaissance', () => {
   it('s’ouvre à la toilette du premier matin, toutes les visites d’un coup; jamais après l’acte 1', () => {
@@ -252,7 +270,8 @@ describe('faire connaissance', () => {
     expect(objectiveOf(sim, 'bruit-jeanne-versions')).toMatch(/manque celle d'Ambroise/);
     expect(talk(sim, 0, 'jeanne')[0]).not.toContain('bruit-');
     expect(passed(sim, QUEST)).not.toContain('bruit-jeanne-versions');
-    expect(talk(sim, 1, 'jeanne')[0]).toBe('bruit-jeanne-version-ambroise#n1');
+    // La seconde version: Jeanne a déjà l'autre, elle ne la réclame pas (BH03).
+    expect(talk(sim, 1, 'jeanne')[0]).toBe('bruit-jeanne-version-ambroise#n2');
     // Le démenti a relancé le bruit: Jeanne fête ce qu'il est devenu.
     expect(talk(sim, 0, 'jeanne')[0]).toBe('bruit-jeanne-gagne#n1');
     expect(sim.world.progress.quests[QUEST]?.done).toBe(true);
@@ -334,5 +353,102 @@ describe('faire connaissance', () => {
         expect(talk(sim, p, villager)[0]).toBe(`${villager}-voisinage#n1`);
       expect(talk(sim, 0, villager)[0]).not.toContain('voisinage');
     }
+  });
+
+  for (const villager of ['ambroise', 'honorine'] as const)
+    it(`les deux devant ${villager} au même pas: un seul constat part, la suite se finit (BG01)`, () => {
+      const sim = atDenials();
+      for (const p of [0, 1] as const) {
+        visit(sim, p, villager);
+        expect(startTalk(contextOf(sim), p, villager)).toBe(true);
+        expect(sim.world.players[p].talk?.dialogue).toBe(`bruit-${villager}-dementi`);
+      }
+      // Chacun passe la réplique au même pas.
+      const next = (player: PlayerIndex) => ({ player, intent: { type: 'talk_next' } as const });
+      advance(sim, [idleInput(sim.world.tick), idleInput(sim.world.tick)], [next(0), next(1)]);
+      const held = sim.world.players.map((p) => countHeld(p, CONSTAT));
+      expect(held).toEqual([0, 1]);
+      for (const p of [0, 1] as const) act(sim, p, { type: 'talk_close' });
+      wait(sim, 0.4);
+      const other = villager === 'ambroise' ? 'honorine' : 'ambroise';
+      expect(talk(sim, 1, other)[0]).toBe(`bruit-${other}-dementi#n1`);
+      expect(passed(sim, QUEST)).toContain(`bruit-${other}-dementi`);
+    });
+
+  it('Jeanne ne réclame l’autre version que si elle lui manque (BH03)', () => {
+    const lines = (id: string): Record<string, string> =>
+      Object.fromEntries(
+        Object.entries(
+          content.places.aubrune?.dialogues.find((d) => d.id === id)?.nodes ?? {},
+        ).flatMap(([key, n]) => (n.kind === 'line' ? [[key, n.text]] : [])),
+      );
+    for (const witness of ['ambroise', 'honorine']) {
+      const told = lines(`bruit-jeanne-version-${witness}`);
+      expect(told.n1).toMatch(/l'autre version \?/);
+      expect(told.n2).toMatch(/je recolle les deux/);
+      expect(told.n2).not.toMatch(/l'autre version/);
+    }
+  });
+
+  it('plus un seul constat: l’objectif le dit, Firmin en redonne un, un seul (BG01)', () => {
+    const sim = atDenials();
+    for (const p of sim.world.players)
+      expect(removeAccepted(sim.content, p, CONSTAT, 1)).toBe(true);
+    expect(objectiveOf(sim, 'bruit-ambroise-dementi')).toMatch(/Plus un seul constat/);
+    // Les deux le demandent au même pas.
+    for (const p of [0, 1] as const) {
+      visit(sim, p, 'firmin');
+      const again = content.places.aubrune?.dialogues.find(
+        (d) => d.id === 'bruit-firmin-constat-encore',
+      );
+      expect(startTalk(contextOf(sim), p, 'firmin', again)).toBe(true);
+    }
+    const next = (player: PlayerIndex) => ({ player, intent: { type: 'talk_next' } as const });
+    advance(sim, [idleInput(sim.world.tick), idleInput(sim.world.tick)], [next(0), next(1)]);
+    expect(sim.world.players.map((p) => countHeld(p, CONSTAT))).toEqual([1, 0]);
+    for (const p of [0, 1] as const) act(sim, p, { type: 'talk_close' });
+    expect(objectiveOf(sim, 'bruit-ambroise-dementi')).toMatch(/Un constat chacun/);
+    expect(talk(sim, 1, 'firmin')[0]).not.toContain('constat-encore');
+    expect(talk(sim, 0, 'ambroise')[0]).toBe('bruit-ambroise-dementi#n1');
+    expect(talk(sim, 1, 'firmin')[0]).toBe('bruit-firmin-constat-encore#n1');
+  });
+
+  it('une version que personne n’a entendue se raconte quand même (BG05)', () => {
+    const sim = atDenials();
+    const state = sim.world.progress.quests[QUEST];
+    state?.passed?.push('bruit-ambroise-dementi', 'bruit-honorine-dementi');
+    wait(sim, 0.4);
+    expect(talk(sim, 0, 'jeanne')[0]).toMatch(/^bruit-jeanne-version-/);
+    expect(talk(sim, 0, 'jeanne')[0]).toMatch(/^bruit-jeanne-version-/);
+    wait(sim, 0.4);
+    expect(passed(sim, QUEST)).toContain('bruit-jeanne-versions');
+  });
+
+  it('le matin de la fête des barrières, dès que Firmin quitte le quai, le képi attend (BW07)', () => {
+    const steps = content.places.aubrune?.quests[QUEST]?.chapters.flatMap((c) => c.steps) ?? [];
+    const sim = arrival();
+    const state = sim.world.progress.quests[QUEST];
+    if (state === undefined) throw new Error(QUEST);
+    state.passed = steps
+      .slice(
+        0,
+        steps.findIndex((s) => s.id === 'bruit-temoins'),
+      )
+      .map((s) => s.id);
+    remember(contextOf(sim), 'aubrune.acte3.fini', true, 'duo');
+    const feast = Array.from({ length: 60 }, (_, d) => d + 1).find((d) =>
+      eventsOn(sim, 'aubrune', d).some((e) => e.id === 'fete-des-barrieres-fleuries'),
+    );
+    if (feast === undefined) throw new Error('fête absente');
+    sim.world.common.day = feast;
+    sim.world.minutes = 9 * 60 + 20;
+    for (const p of [0, 1] as const) moveTo(sim, p, 'quai');
+    wait(sim, 0.4);
+    expect(passed(sim, QUEST)).not.toContain('bruit-temoins');
+    expect(objectiveOf(sim, 'bruit-temoins')).toMatch(/C'est la fête/);
+    // Avant 9 h 15, il est encore à son poste.
+    sim.world.minutes = 8 * 60;
+    wait(sim, 0.4);
+    expect(passed(sim, QUEST)).toContain('bruit-temoins');
   });
 });

@@ -63,7 +63,7 @@ export const STORY: StorySettings = {
   soloReadSeconds: 8,
   maxLineSeconds: 20,
   doneTextMaxChars: 60,
-  doneTextPending: ['hautefonte'],
+  doneTextPending: [],
   villagerWalkSpeed: 1.4,
   maxWalkSeconds: 20,
   departureDelaySeconds: 1,

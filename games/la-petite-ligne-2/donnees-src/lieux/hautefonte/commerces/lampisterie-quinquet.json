@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "id": "lampisterie-quinquet",
+  "name": "Lampisterie Quinquet",
+  "keeper": "lampiste",
+  "hours": {
+    "from": 540,
+    "to": 1140
+  },
+  "sells": [
+    {
+      "item": "lampe-a-petrole",
+      "price": 1800,
+      "dailyStock": 1
+    },
+    {
+      "item": "lampe-de-table",
+      "price": 1600,
+      "dailyStock": 1
+    },
+    {
+      "item": "ficelle",
+      "price": 120,
+      "dailyStock": 6
+    }
+  ],
+  "buys": [],
+  "refusal": "Est-ce que ça éclaire ? Non. Alors je n'achète pas.",
+  "lines": {
+    "bought": "Allume-la avant la nuit. Après, on la cherche.",
+    "noMoney": "Il manque de quoi. La lumière, ça se mérite, mais surtout ça se paie."
+  },
+  "talk": {
+    "open": "Montre-moi tes lampes.",
+    "leave": "Bonne journée !"
+  }
+}

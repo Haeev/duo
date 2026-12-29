@@ -740,6 +740,9 @@ describe('relecture interne: chemins encore muets ou bloqués', () => {
     await until(net, 'dit aux deux', () => kind(a) === 'elsewhere');
     await b.platform.handleIntent('salon:retry-saves', null);
     await settle(net, 1500);
+    await until(net, 'comparées', () =>
+      [a, b].every((machine) => machine.state().salon?.saveSyncing === false),
+    );
     expect(await current(a)).toBe('Compteur 480');
     expect(kind(a)).toBe('elsewhere');
     expect(kind(b)).toBe('elsewhere');

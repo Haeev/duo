@@ -10,9 +10,22 @@
       "equals": "ouvert"
     },
     {
-      "type": "remembered",
-      "key": "aubrune.bruit.ambroise-entendu",
-      "of": "actor"
+      "type": "any",
+      "conditions": [
+        {
+          "type": "remembered",
+          "key": "aubrune.bruit.ambroise-entendu",
+          "of": "actor"
+        },
+        {
+          "type": "not",
+          "condition": {
+            "type": "remembered",
+            "key": "aubrune.bruit.ambroise-entendu",
+            "of": "other"
+          }
+        }
+      ]
     },
     {
       "type": "not",
@@ -23,8 +36,23 @@
     }
   ],
   "once": null,
-  "start": "n1",
+  "start": "tri",
   "nodes": {
+    "tri": {
+      "kind": "branch",
+      "cases": [
+        {
+          "when": [
+            {
+              "type": "remembered",
+              "key": "aubrune.bruit.version-honorine-dite"
+            }
+          ],
+          "next": "n2"
+        }
+      ],
+      "otherwise": "n1"
+    },
     "n1": {
       "kind": "line",
       "speaker": "jeanne",
@@ -43,6 +71,13 @@
         }
       ],
       "next": null
+    },
+    "n2": {
+      "kind": "line",
+      "speaker": "jeanne",
+      "text": "Ambroise dit « avalé d'un trait » ? Et Honorine « recraché » ! Attends, je recolle les deux.",
+      "emote": "joy",
+      "next": "dit"
     }
   }
 }

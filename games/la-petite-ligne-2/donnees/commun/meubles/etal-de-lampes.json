@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "id": "etal-de-lampes",
+  "name": "Étal de lampes",
+  "model": "table-farm",
+  "pourquoi": "L'étal du lampiste sur le trottoir: la vitrine tourne le dos à la caméra, les lampes sortent dehors.",
+  "size": {
+    "w": 2,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "metropole",
+  "top": 0.75,
+  "bricks": [
+    {
+      "brick": "shop",
+      "shop": "lampisterie-quinquet",
+      "held": true
+    }
+  ],
+  "placement": {
+    "family": "table",
+    "tabletop": {
+      "width": 1.41,
+      "depth": 0.8
+    }
+  }
+}

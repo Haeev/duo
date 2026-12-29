@@ -5,7 +5,7 @@
  *
  * Graphe: tiges (mono, panoramique, niveau par rôle) -> gain du morceau (fondu enchaîné) -> somme
  * -> passe-bas (couches « feutré ») -> gain des couches -> recul sous les jingles -> niveau du joueur
- * -> bus `music` du SDK. Les jingles rejoignent le niveau du joueur sans passer par le recul.
+ * (le sien, par le volume général du carnet, `../general.ts`) -> bus `music` du SDK. Les jingles rejoignent le niveau du joueur sans passer par le recul.
  * Boucles par `AudioBufferSourceNode` avec `loopStart` et `loopEnd`: les fichiers portent une amorce
  * de chaque côté de la boucle (le codage ne marque pas le raccord), toutes les tiges d'un morceau
  * démarrent au même instant. Les morceaux sont décodés à la demande, à la fréquence de la table.
@@ -14,12 +14,15 @@ import type { AudioBus } from '@duo/sdk';
 import type { RandomSource } from '@duo/sdk/sim';
 import type { GameView } from '../../session';
 import type { GameEvent } from '../../simulation/noyau/evenements';
+import { activeEvents } from '../../simulation/monde/agenda';
 import { calendarOf } from '../../simulation/monde/calendrier';
 import { dbToGain } from '../espace';
+import { generalVolumeOf } from '../general';
 import { choose, jingleForEvent, type MusicChoice, type MusicContext } from './choix';
 import { loadMusicSettings, saveMusicSettings, type MusicSettings } from './reglages';
 import { Pacer } from './rythme';
 import type { MusicTable } from './schemas';
+import { ZoneFollower, zoneIn } from './zones';
 
 export interface MusicHost {
   readonly context: BaseAudioContext;
@@ -33,10 +36,6 @@ export interface MusicOptions {
   /** Adresse servie d'un fichier sous `assets/commun/son/`, `null` s'il manque. */
   readonly assetUrl: (file: string) => string | null;
   readonly random: RandomSource;
-  /** Zone du lieu sous un point (`riviere`, `voie`...); absent: aucune zone. */
-  readonly zoneAt?: (x: number, y: number) => string | null;
-  /** Événements du calendrier en cours; absent: ceux que la régie a vus commencer. */
-  readonly activeEvents?: () => readonly string[];
   readonly storage?: Storage | null;
   readonly warn?: (message: string, data?: unknown) => void;
   /** Charge un fichier (tests: tampon fabriqué). Par défaut `fetch` puis décodage à `decodeRate`. */
@@ -132,11 +131,13 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
   const jingleBus = ctx.createGain();
   jingleBus.connect(level);
 
+  const general = generalVolumeOf(host);
   function applySettings(): void {
-    const target = settings.muted ? 0 : settings.music * dbToGain(table.defaults.levelDb);
-    level.gain.setTargetAtTime(target, ctx.currentTime, 0.05);
+    const own = settings.muted ? 0 : settings.music * dbToGain(table.defaults.levelDb);
+    level.gain.setTargetAtTime(own * general.get(), ctx.currentTime, 0.05);
   }
   applySettings();
+  const unfollow = general.onChange(applySettings);
 
   // --- Fichiers ------------------------------------------------------------------------------
   const load =
@@ -316,10 +317,7 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
     duck.gain.setTargetAtTime(1, t + def.seconds, 0.6);
   }
 
-  const calendar = new Set<string>();
   const unsubscribe = view.onEvent((event: GameEvent) => {
-    if (event.type === 'calendar_started') calendar.add(event.event);
-    else if (event.type === 'calendar_ended') calendar.delete(event.event);
     const hit = jingleForEvent(table, event, view.localIndex());
     if (hit !== null) playJingle(hit.jingle, hit.own);
   });
@@ -341,12 +339,19 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
   let quiet = false;
   let tickClock = 0;
 
-  function contextNow(): MusicContext | null {
+  const follower = new ZoneFollower(timing.zoneHoldSeconds);
+
+  /** Zone du joueur de cette machine, du nom que la table lui donne. */
+  function zoneNow(dt: number, place: string, at: { x: number; y: number } | null): string | null {
+    const id = at === null ? null : zoneIn(view.content.places[place]?.map.zones, at.x, at.y);
+    return follower.update(dt, place, id === null ? null : (table.zones[place]?.[id] ?? null));
+  }
+
+  function contextNow(dt: number): MusicContext | null {
     const world = view.world();
     if (world === null) return null;
     const local = view.localIndex();
-    const body = local === null ? undefined : world.players[local].body;
-    const zone = body === undefined ? null : (options.zoneAt?.(body.x, body.y) ?? null);
+    const zone = zoneNow(dt, world.common.place, local === null ? null : world.players[local].body);
     return {
       place: world.common.place,
       zone,
@@ -355,17 +360,17 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
       season: calendarOf(view.content, world.common.day).season,
       phase: world.common.phase,
       scene: world.common.story?.scene?.id ?? null,
-      events: options.activeEvents?.() ?? [...calendar],
+      // Lus dans l'état, jamais retenus des annonces: une reprise ou un invité qui rejoint n'en a pas.
+      events: activeEvents({ world, content: view.content }).map((e) => e.id),
     };
   }
 
   function tick(dt: number): void {
-    const now = contextNow();
+    const now = contextNow(dt);
     if (now === null) return;
     if (now.place !== lastPlace) {
       // Arrivée dans un lieu: son thème court, puis la musique reprend après un instant.
       lastPlace = now.place;
-      calendar.clear();
       pacer = new Pacer(random);
       const arrival = table.arrivals[now.place];
       if (arrival !== undefined) {
@@ -498,6 +503,7 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
     dispose() {
       disposed = true;
       unsubscribe();
+      unfollow();
       const heard = listened?.voice ?? null;
       listened = null;
       for (const voice of [

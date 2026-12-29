@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "id": "tourtiere",
+  "name": "Paulette Feuillet",
+  "temper": "grumpy",
+  "look": {
+    "shape": "adult-f-round",
+    "skin": 6,
+    "pieces": [
+      {
+        "slot": "body",
+        "id": "body-base",
+        "colors": []
+      },
+      {
+        "slot": "head",
+        "id": "head-round",
+        "colors": [0, 1]
+      },
+      {
+        "slot": "hair",
+        "id": "hair-bob",
+        "colors": [1]
+      },
+      {
+        "slot": "dress",
+        "id": "dress-simple",
+        "colors": [3]
+      },
+      {
+        "slot": "accessory",
+        "id": "accessory-vest",
+        "colors": [6]
+      },
+      {
+        "slot": "shoes",
+        "id": "shoes-boots",
+        "colors": [1, 1]
+      }
+    ]
+  },
+  "stands": "poste-tourtes-parvis",
+  "voice": "medium",
+  "pocketsFull": "Pas de place ? Une tourte, ça ne se plie pas. Vide tes poches.",
+  "life": {
+    "home": "cite-o",
+    "schedule": [
+      {
+        "from": 610,
+        "to": 660,
+        "at": {
+          "object": "ville-gateaux-parvis",
+          "side": "behind"
+        },
+        "activity": "garnir-son-etal",
+        "gesture": null
+      },
+      {
+        "from": 660,
+        "to": 1140,
+        "at": {
+          "object": "ville-gateaux-parvis",
+          "side": "behind"
+        },
+        "activity": "tenir-son-etal",
+        "gesture": null,
+        "shop": "tourtes-de-paulette"
+      },
+      {
+        "from": 1140,
+        "to": 1165,
+        "at": {
+          "seat": "ville-banc-parvis-tilleul"
+        },
+        "activity": "souper",
+        "gesture": null
+      },
+      {
+        "from": 1165,
+        "to": 1200,
+        "at": {
+          "object": "ville-lamp-tourtes-soir",
+          "side": "behind"
+        },
+        "activity": "garnir-son-etal",
+        "gesture": null
+      },
+      {
+        "from": 1200,
+        "to": 1380,
+        "at": {
+          "object": "ville-lamp-tourtes-soir",
+          "side": "behind"
+        },
+        "activity": "tenir-son-etal",
+        "gesture": null,
+        "shop": "tourtes-de-paulette"
+      },
+      {
+        "from": 1380,
+        "to": 610,
+        "at": {
+          "indoors": "cite-o"
+        },
+        "activity": "rentrer",
+        "gesture": null
+      }
+    ],
+    "greeting": "joy",
+    "reactions": [
+      {
+        "act": "runs",
+        "emote": "surprise"
+      },
+      {
+        "act": "dirty",
+        "emote": "smell"
+      }
+    ],
+    "gifts": {
+      "loved": ["farine"],
+      "liked": ["oeuf", "poireau"],
+      "disliked": []
+    },
+    "arrives": null,
+    "leaves": null
+  }
+}
