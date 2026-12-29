@@ -73,8 +73,10 @@ describe('la friche du tunnel', () => {
       'friche',
     ]);
     // KL02: un coteau boisé ferme le bord est, cinq cases que personne ne traverse.
+    const plein = (x: number, y: number): boolean =>
+      map.blocked.some((r) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h);
     for (let y = 62; y < 100; y++)
-      for (let x = 379.5; x < 384; x++)
-        expect(sol(x, y), `${String(x)}; ${String(y)}`).toBe('lisiere');
+      for (let x = 379; x < 384; x++)
+        expect([sol(x, y), plein(x, y)], `${String(x)}; ${String(y)}`).toEqual(['hors-jeu', true]);
   });
 });
