@@ -135,7 +135,10 @@ export const MusicTableSchema = v.strictObject({
   defaults: v.strictObject({
     /** Volume de la musique réglé par le joueur (0 à 1), séparé de tout le reste. */
     music: v.pipe(FiniteSchema, v.minValue(0), v.maxValue(1)),
-    /** Niveau de jeu de la musique sous les effets (dB). */
+    /**
+     * Niveau de jeu de la musique sous les effets (dB), avant le volume général: à son réglage
+     * d'origine (0,8, soit -1,94 dB), la musique sort à -6 dB.
+     */
     levelDb: Db,
   }),
   storageKey: v.string(),

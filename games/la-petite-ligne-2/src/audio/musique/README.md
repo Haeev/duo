@@ -11,7 +11,7 @@ La musique ne joue pas en continu et ne se choisit pas dans le code: une **table
 | `choix.ts` | logique pure: `choose(table, contexte)` rend le morceau et les couches, `jingleForEvent` le jingle d'un événement |
 | `rythme.ts` | `Pacer`: plage de jeu, silence voulu, retour |
 | `regie.ts`, `index.ts` | Web Audio: tiges synchrones, fondu enchaîné, passe-bas, recul sous les jingles; `createGameMusic` |
-| `reglages.ts` | le volume de la musique, séparé de ceux de `../reglages.ts` (clé de stockage propre) |
+| `reglages.ts` | le volume de la musique, séparé de ceux de `../reglages.ts` (clé de stockage propre); le volume général du carnet s'applique par-dessus (`../general.ts`) |
 | `scene.ts`, `timbres.ts`, `donnees/timbres.json` | la musique jouée à l'instrument (`simulation/musique/`): accompagnement (tige `fond`, tige `air` en guide), décompte, notes des joueurs synthétisées par le timbre de leur instrument; `createGameStage` |
 
 Fichiers sonores: `assets/commun/son/musique/` (OGG Opus). Partitions, rendu et contrôles: `assets-src/son/musique/` (`aubrune.py`, `generer.py`, `controler.py`, `verifier_ecriture.py`, `midi/`).

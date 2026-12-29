@@ -5,7 +5,7 @@
  *
  * Graphe: tiges (mono, panoramique, niveau par rôle) -> gain du morceau (fondu enchaîné) -> somme
  * -> passe-bas (couches « feutré ») -> gain des couches -> recul sous les jingles -> niveau du joueur
- * -> bus `music` du SDK. Les jingles rejoignent le niveau du joueur sans passer par le recul.
+ * (le sien, par le volume général du carnet, `../general.ts`) -> bus `music` du SDK. Les jingles rejoignent le niveau du joueur sans passer par le recul.
  * Boucles par `AudioBufferSourceNode` avec `loopStart` et `loopEnd`: les fichiers portent une amorce
  * de chaque côté de la boucle (le codage ne marque pas le raccord), toutes les tiges d'un morceau
  * démarrent au même instant. Les morceaux sont décodés à la demande, à la fréquence de la table.
@@ -16,6 +16,7 @@ import type { GameView } from '../../session';
 import type { GameEvent } from '../../simulation/noyau/evenements';
 import { calendarOf } from '../../simulation/monde/calendrier';
 import { dbToGain } from '../espace';
+import { generalVolumeOf } from '../general';
 import { choose, jingleForEvent, type MusicChoice, type MusicContext } from './choix';
 import { loadMusicSettings, saveMusicSettings, type MusicSettings } from './reglages';
 import { Pacer } from './rythme';
@@ -132,11 +133,13 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
   const jingleBus = ctx.createGain();
   jingleBus.connect(level);
 
+  const general = generalVolumeOf(host);
   function applySettings(): void {
-    const target = settings.muted ? 0 : settings.music * dbToGain(table.defaults.levelDb);
-    level.gain.setTargetAtTime(target, ctx.currentTime, 0.05);
+    const own = settings.muted ? 0 : settings.music * dbToGain(table.defaults.levelDb);
+    level.gain.setTargetAtTime(own * general.get(), ctx.currentTime, 0.05);
   }
   applySettings();
+  const unfollow = general.onChange(applySettings);
 
   // --- Fichiers ------------------------------------------------------------------------------
   const load =
@@ -498,6 +501,7 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
     dispose() {
       disposed = true;
       unsubscribe();
+      unfollow();
       const heard = listened?.voice ?? null;
       listened = null;
       for (const voice of [

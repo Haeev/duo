@@ -13,6 +13,7 @@ Un son du monde naît d'un événement de l'hôte ou de l'état, jamais d'une en
 | `donnees/reglages.json`                                                                             | écoute placée (distances, panoramique, autre joueur), pas (foulée, surfaces), plafond de voix, volumes par défaut                                      |
 | `schemas.ts`, `table.ts`                                                                            | schémas Valibot et contrôle croisé (un son nommé qui n'existe pas, un timbre trop loin de sa note, un fichier absent: l'erreur nomme fichier et champ) |
 | `regles.ts`, `babil.ts`, `pas.ts`, `tenus.ts`, `ambiance.ts`, `espace.ts`, `reglages.ts`, `pool.ts` | logique pure, testée dans Node                                                                                                                         |
+| `general.ts`                                                                                        | volume général du carnet, commun aux effets et à la musique                                                                                            |
 | `moteur.ts`, `index.ts`, `fichiers.ts`                                                              | Web Audio: graphe, lecture, boucles; `createGameAudio`                                                                                                 |
 
 Fichiers sonores: `assets/commun/son/{effets,babil,ambiances}/`. Sources et script de génération: `assets-src/son/` (`generer.py`, deuxième lot dans `sons_aubrune.py` rendu et mesuré par `mesurer_lot.py`, troisième lot (draisine, applaudissements, épuisette) dans `sons_lot3.py` (`mesurer_lot.py --lot 3`, `planche_lot.py --lot 3`), `controler.py`, mesures dans `mesures.csv`).
@@ -27,7 +28,7 @@ La **musique** (airs par heure, météo et lieu, silences, jingles) a son propre
 - **Babil**: `engine.onBabble` à brancher sur `onBabble` de l'interface; la voix vient du champ `voice` de la fiche de l'habitant, qui nomme une entrée de `voix.json`.
 - **Ambiances**: jour et nuit fondus selon `world.minutes`, couche de trajet pendant la phase `travel`.
 - **Interface sans événement** (ouvrir le carnet, choisir, fermer un rangement, poser): `engine.cue('carnet-ouvre')`, sons de `cues`.
-- **Réglages du joueur**: `engine.setSettings({ master, effects, interface, babble, ambience, muted })`, enregistrés dans `localStorage`. Le volume de la plateforme s'applique par-dessus (bus du SDK: effets, interface).
+- **Réglages du joueur**: `engine.setSettings({ master, effects, interface, babble, ambience, muted })`, enregistrés dans `localStorage`. `master` (curseur « Volume » du carnet) et `muted` valent aussi pour la musique, qui les suit seule (`general.ts`, un volume par sortie audio). Le volume de la plateforme s'applique par-dessus (bus du SDK: effets, interface).
 
 ## Recette: ajouter un son
 

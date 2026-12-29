@@ -392,6 +392,6 @@
     "essai-gare": "arrivee-aubrune",
     "essai-halte": "arrivee-aubrune"
   },
-  "defaults": { "music": 0.8, "levelDb": -6 },
+  "defaults": { "music": 0.8, "levelDb": -4.06 },
   "storageKey": "la-petite-ligne-2.musique"
 }
