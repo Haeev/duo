@@ -6,7 +6,9 @@ import { isCalm, type Calm } from '../src/audio/musique/calme';
 import { loadMusicTable } from '../src/audio/musique/table';
 import type { WorldState } from '../src/etat/monde';
 import { WorldSchema } from '../src/etat/monde';
-import { BUDGET_BYTES } from '../src/reseau/canaux';
+import type { Net } from '@duo/sdk';
+import { BUDGET_BYTES, CHANNEL } from '../src/reseau/canaux';
+import { createHost } from '../src/reseau/hote';
 import { keyedParts } from '../src/reseau/par-cles';
 import { byteLength, sliceMessage } from '../src/reseau/tranches';
 import { restoreWorld, snapshotOf } from '../src/sauvegarde/sauvegarde';
@@ -16,7 +18,8 @@ import { idleInput } from '../src/simulation/noyau/entrees';
 import { bindSessionClock } from '../src/simulation/noyau/heure-session';
 import { createSim, step, type Sim } from '../src/simulation/noyau/pas';
 import { gameContent, MEMBERS, newSim } from './aides';
-import { cutBench, type CutBench } from './aides-coupure';
+import { createLiaisonLink, cutBench, type CutBench } from './aides-coupure';
+import { memoryLog } from './aides-reseau';
 
 const content = gameContent();
 const { timing } = loadMusicTable();
@@ -84,6 +87,54 @@ describe('silences annoncés aux deux machines', () => {
       );
     }
   }, 60_000);
+
+  it('à la pause, l’invité reçoit tout ce qui n’était pas parti, sans attendre la reprise', () => {
+    const { bench } = pair();
+    bench.run(20 * SIM_HZ);
+    const { sim } = bench;
+    const { world } = sim;
+    const place = world.places[world.common.place];
+    if (place === undefined) throw new Error('lieu');
+    // Une tranche vient de partir: la suivante attendrait six pas (quinze pour la progression).
+    for (const slice of ['place', 'progress'] as const) sim.revisions[slice] += 1;
+    bench.step();
+    place.calm = [[1_798_009_000, 1_798_009_060]];
+    world.common.chest = 1234;
+    world.progress.bonds['cheffe-de-gare'] = 7;
+    for (const slice of ['place', 'common', 'progress'] as const) sim.revisions[slice] += 1;
+    bench.pause();
+    const seen = bench.guest().world();
+    expect(calmOf(seen)).toEqual(place.calm);
+    expect(seen?.common.chest).toBe(1234);
+    expect(seen?.progress.bonds['cheffe-de-gare']).toBe(7);
+    expect(bench.errors()).toEqual([]);
+  });
+
+  it('à la pause, rien de neuf: aucune tranche ne repart', () => {
+    const sim = morning();
+    const link = createLiaisonLink(() => 0);
+    const sent: number[] = [];
+    const net: Net = {
+      ...link.host,
+      channel: (id, options) => {
+        const channel = link.host.channel(id, options);
+        return {
+          ...channel,
+          send(message) {
+            sent.push(id);
+            channel.send(message);
+          },
+        };
+      },
+    };
+    const host = createHost(sim, net, memoryLog(), 0, { advance: step });
+    host.sendAll();
+    for (let i = 0; i < 20 * SIM_HZ; i++) host.step(idleInput(i));
+    // Tout est parti: on attend le tour de la tranche la plus lente.
+    sent.length = 0;
+    host.pause('request');
+    expect(sent.filter((id) => id !== CHANNEL.events)).toEqual([]);
+  });
 
   it('en pause, les deux gardent la même annonce', () => {
     const { bench, now } = pair();
