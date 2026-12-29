@@ -301,6 +301,22 @@ Source: `dessiner_rampe.py`, qui contrôle ses valeurs et s'arrête si l'une ne 
 
 À reprendre avec le volume: `TRAM['A4']` et `TRAM['B']` (leurs points entre y 316 et 252), qui arrivent quelques mètres plus à l'est qu'aujourd'hui avant de rejoindre la rue Neuve; `RAILS_TRAM`, avec une altitude par point; le bâtiment `rampe-tram`, que citent `tests/tramway.test.ts` et `pose/voies.json`.
 
+### 4.7 Le chantier de l'ouest: proposition du 2026-12-29, rien de posé
+
+![Le chantier de l'ouest, vu du dessus, et sa coupe](chantier-ouest.png)
+
+Source: `dessiner_chantier.py`, qui calcule ce que la caméra montre et mesure le vide.
+
+- **L'ouvrage**: une rue neuve, et d'abord son égout. La ville basse s'étend vers l'ouest; la façade ouest de l'îlot des Aiguilleurs a déjà ses vitrines sur cette rue qui n'existe pas encore. On ouvre donc une fouille de 4 m, étayée, où l'on maçonne une voûte de brique, du nord au sud sous les deux rues barrées. L'immeuble que Belair annonce sur ses affiches (« Derrière cette palissade, on creuse déjà ») viendra de l'autre côté, plus tard.
+- **Pourquoi là, contre la palissade**: au plus près, le cadre de 18 m va jusqu'à x -4 et n'atteint jamais ce qui est entre y 342 et 402. Un immeuble en fondation plus à l'ouest ne se verrait pas.
+- **Les deux rues continuent**: chaussée et trottoirs se prolongent à l'ouest de x 0, et passent la fouille sur deux ponts de madriers. C'est ce qui manque le plus aujourd'hui: le pavé s'arrête net sur la terre.
+- **Les vitrines** gardent un passage de planches de 2 m et un garde-corps.
+- **Les tombereaux** tournent dans un seul sens: rue de la Compagnie, pont nord, piste, pont sud, rue du Terminus. Les ornières suivent ce trajet et nul autre.
+- **Vide**: le plus grand passe de 6,5 à 4,5 m, dans ce qui se voit.
+- **Hypothèses à confirmer**: l'égout descend vers le canal; le nom de la rue reste à trouver.
+- **À faire par le rendu**: la fouille elle-même (un trou étayé, que le sol sache s'ouvrir), les rues prolongées, une chèvre à treuil, une lanterne rouge. Des heures pour `beyond`, qui n'en a pas: sans elles, le feu du gardien brûle à midi et le tombereau attend le dimanche.
+- **À retirer ou déplacer chez nous**: les douze meubles `ville-chantier-*` de ce bord (hors réverbères), que ce plan remplace; le réverbère (1,5; 415,5) recule à x 4,6.
+
 ## 5. Le prototype (`plan-prototype.png`)
 
 ### 5.1 Zone H1: la Gare
