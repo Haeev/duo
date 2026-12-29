@@ -131,12 +131,14 @@ export const SLICE_SCHEMAS = {
   progress: v.strictObject({ tick: TickSchema, progress: ProgressSchema }),
   place: v.strictObject({ tick: TickSchema, id: IdSchema, place: PlaceSlowSchema }),
 } as const;
-const StoryEntries = StoryStateSchema.entries;
+const StoryEntries = v.omit(StoryStateSchema, ['queue']).entries;
+const RankSchema = v.pipe(IntSchema, v.minValue(0));
 /**
  * « commun » tel qu'il voyage (`packCommon`, `tranches.ts`). Les annonces de demain y sont le rang
  * de leur fiche dans le calendrier du lieu, le même des deux côtés, comme les habitants du canal
  * rapide: en toutes lettres, elles prenaient à elles seules le quart du budget. Une annonce sans
- * fiche garde son nom. La scène et la rame ne disent leur lieu que s'il n'est pas le lieu courant.
+ * fiche garde son nom. La scène en cours aussi est un rang, au lieu courant; ailleurs, ou sans fiche,
+ * elle garde son nom. La file, toujours vide pour l'invité, ne voyage pas. La scène et la rame ne disent leur lieu que s'il n'est pas le lieu courant.
  */
 export const CommonWireSchema = v.strictObject({
   tick: TickSchema,
@@ -146,22 +148,23 @@ export const CommonWireSchema = v.strictObject({
     outlook: v.exactOptional(
       v.strictObject({
         ...CommonSchema.entries.outlook.wrapped.entries,
-        events: v.pipe(
-          v.array(v.union([v.pipe(IntSchema, v.minValue(0)), IdSchema])),
-          v.maxLength(8),
-        ),
+        events: v.pipe(v.array(v.union([RankSchema, IdSchema])), v.maxLength(8)),
       }),
     ),
     story: v.exactOptional(
       v.strictObject({
         ...StoryEntries,
         scene: v.nullable(
-          v.strictObject({ ...SceneRunSchema.entries, place: v.exactOptional(IdSchema) }),
+          v.strictObject({
+            ...SceneRunSchema.entries,
+            id: v.union([RankSchema, IdSchema]),
+            place: v.exactOptional(IdSchema),
+          }),
         ),
         /** La scène rangée dont le dernier appel court: rang au lieu courant, temps, rôle `a`, parties faites. */
         paused: v.exactOptional(
           v.tuple([
-            v.pipe(IntSchema, v.minValue(0)),
+            RankSchema,
             SceneRunSchema.entries.beat,
             SceneRunSchema.entries.roleA,
             v.picklist([0, 1, 2, 3]),
