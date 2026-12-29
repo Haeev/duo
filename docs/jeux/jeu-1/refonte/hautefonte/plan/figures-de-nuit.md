@@ -26,6 +26,8 @@ Nanou en parle dans deux réponses sur trois de son accueil: qui répond « Plus
 
 Posés le 28 décembre: la fontaine (127; 381) et son candélabre au bas de la place, le refuge de 2 m au carrefour de la Lampisterie (121; 420) et son candélabre à trois lanternes (2 m et non 3: il reste 3 m de chaussée de chaque côté, de quoi passer en voiture).
 
+Puis un candélabre à l'angle de huit autres carrefours dont le milieu restait noir (`CARREFOURS_ECLAIRES` de `dessiner_plan.py`, chacun avec sa raison). Une lanterne suspendue entre deux façades ferait plus métropole: il lui faut un modèle, donc de la place dans le budget des décors.
+
 À venir: un kiosque de cocher et une vespasienne, dont la demande est écrite dans `demande-3d-nuit.md`.
 
 Places gardées pour deux horloges de rue, quand leurs aiguilles suivront l'heure du monde: (188,5; 424,5) au coin du boulevard, à la place du candélabre; (125,5; 428,5) au bord de la Lampisterie, devant l'horlogerie (et non au milieu du trottoir, où elle gênait).

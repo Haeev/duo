@@ -3264,6 +3264,19 @@ POSES_DENSITE += [
     ('palissade-est-360', 'palissade-de-chantier', 224.5, 361, 1, "seconde travée de la palissade du passage, jusqu'au mur de l'atelier"),
     ('portail-grille', 'grille-anti-pietons', 206, 448.5, 0, "grille à claire-voie sous les rails, entre les piliers du portail: la rame roule dessus, un piéton n'y met pas le pied; elle montre où l'on s'arrête"),
 ]
+# Un candélabre à l'angle de chaque carrefour dont le milieu restait noir: au bord de la bordure, le plus près du centre,
+# sa lumière (7 m) couvre la chaussée où les voitures se croisent et où l'on traverse.
+CARREFOURS_ECLAIRES = [
+    ('aiguilleurs-n', 44.5, 331.5, "au coin des rues de la Compagnie et des Aiguilleurs: les cochers voient qui débouche, les employés du siège qui traverse"),
+    ('compagnie-coude', 86.5, 331.5, "au coude de la rue de la Compagnie, dans l'angle intérieur: on voit venir les voitures qui tournent vers la gare"),
+    ('horloge-buffet', 178.5, 353.5, "au coin de la rue de l'Horloge et de la contre-allée du Buffet: les fiacres y tournent pour prendre la file"),
+    ('horloge-bd', 198.5, 351.5, "sur le terre-plein, au débouché de la rue de l'Horloge: le boulevard, la rampe du tram et les cochers se croisent là"),
+    ('lampisterie-voyageurs', 125.3, 396.5, "à trois pas du coin de la Lampisterie et de la rue des Voyageurs, au ras de la bordure: le flot qui va au tram tourne à cet angle, le mât le lui laisse libre"),
+    ('voyageurs-buffet', 185.5, 386.5, "au coin de la rue des Voyageurs et de la contre-allée: le dernier carrefour avant l'arrêt, on y court la nuit"),
+    ('terminus-aiguilleurs', 51.5, 415.5, "au coin des rues du Terminus et des Aiguilleurs, en face du poteau des directions: il se lit d'un trottoir à l'autre"),
+    ('terminus-buffet', 185.5, 415.5, "au coin de la rue du Terminus et de la contre-allée, sous les tilleuls: la sortie de la station de fiacres"),
+]
+POSES_DENSITE += [('carrefour-' + i, 'candelabre', x, y, 0, 'candélabre ' + pq) for i, x, y, pq in CARREFOURS_ECLAIRES]
 # Présences selon l'heure (dehors/conditions.json): un étal ne reste pas garni quand sa marchande est partie (S39).
 _MARCHE = {'type': 'any', 'conditions': [{'type': 'all', 'conditions': [{'type': 'weekday_is', 'weekdays': ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']}, {'type': 'time_is', 'from': 420, 'to': 1140}]},
                                           {'type': 'all', 'conditions': [{'type': 'weekday_is', 'weekdays': ['sunday']}, {'type': 'time_is', 'from': 420, 'to': 780}]}]}

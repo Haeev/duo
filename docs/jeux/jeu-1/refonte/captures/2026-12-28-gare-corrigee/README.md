@@ -21,6 +21,7 @@ Vrai rendu du jeu par l'Atelier. `avant-apres-*`: 22 m de large, à 12 h 15, 8 h
 | `feux-de-nuit` | tout à 22 h 30, après la fusion du rendu, de gauche à droite et de haut en bas: parvis, marché, cochers, chantier du boulevard, veilleur du siège, rue des Aiguilleurs (le rempailleur vient d'éteindre), cour de la loge, terrasse de la brasserie encore ouverte, Cité, quai 9, refuge de la Lampisterie, fontaine du bas de la place |
 | `nuit-metropole` | parvis de jour et à 22 h 15 (étal de tourtes ou feu des porteurs, avis du dortoir à côté du réverbère); à 22 h 30, candélabre et colonne d'affiches au coin du boulevard, angle de la Cité; étal de tourtes du soir à 21 h; feu des balayeurs à 23 h 30, hors du passage; feu du veilleur du siège; quai 9 de jour (bancs, liste des objets trouvés) |
 | `carrefours-et-trottoirs` | carrefour de la Lampisterie (refuge et candélabre) et bas de la place (fontaine), à midi et à 22 h 30; portail du tram avec sa grille de voie; passage de la maison des Tramways fermé par une palissade; chaises et bois du rempailleur rangés contre la façade; feu des balayeurs hors du passage |
+| `carrefours-la-nuit-avant-apres` | à 22 h 30, 24 m de large, par paires avant et après: Compagnie et Aiguilleurs, coude de la Compagnie, Horloge et Buffet, Horloge et boulevard, Lampisterie et Voyageurs, Voyageurs et Buffet, Terminus et Aiguilleurs, Terminus et Buffet; un candélabre de plus à chacun |
 
 À voir encore:
 
