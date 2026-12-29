@@ -1,7 +1,8 @@
 /**
  * Les annonces brèves de l'histoire (congé, dernier appel d'une scène rangée, scène abandonnée):
  * une seule case à l'écran, donc une file. Chacune a son temps de lecture entier: ce qui la cache
- * (un écran ouvert, une réplique) l'arrête, et elle reprend ensuite.
+ * (un écran ouvert, une réplique) l'arrête, et elle reprend ensuite. Une annonce retenue laisse passer
+ * les suivantes.
  */
 
 export interface Notice {
@@ -19,40 +20,49 @@ export interface Notices {
   frame(now: number): string | null;
 }
 
+interface Waiting {
+  readonly notice: Notice;
+  readonly at: number;
+  /** Temps déjà lu (ms). */
+  seen: number;
+}
+
 export function createNotices(): Notices {
-  const queue: { readonly notice: Notice; readonly at: number }[] = [];
-  /** Temps déjà lu (ms) de la première, `null`: pas encore montrée. */
-  let seen: number | null = null;
-  let visible = false;
-  let last = 0;
+  const queue: Waiting[] = [];
+  /** Celle qui est à l'écran, et son texte. */
+  let shown: Waiting | null = null;
   let text = '';
+  let last = 0;
+
+  function drop(item: Waiting): void {
+    queue.splice(queue.indexOf(item), 1);
+    if (shown === item) shown = null;
+  }
 
   return {
     push(notice, now) {
-      queue.push({ notice, at: now });
+      queue.push({ notice, at: now, seen: 0 });
     },
     empty: () => queue.length === 0,
     frame(now) {
-      if (visible && seen !== null) seen += now - last;
+      if (shown !== null) {
+        shown.seen += now - last;
+        if (shown.seen >= shown.notice.ms) drop(shown);
+        else if (shown.notice.held()) shown = null;
+      }
       last = now;
-      for (let first = queue[0]; first !== undefined; first = queue[0]) {
-        const { notice, at } = first;
-        if (seen === null || seen < notice.ms) {
-          if (notice.held()) {
-            visible = false;
-            return null;
-          }
-          // Le texte se fige à l'écran, et se relit après une attente: le train a pu partir.
-          if (!visible || seen === null) text = notice.text(seen !== null || now > at) ?? '';
-          if (text !== '') {
-            seen ??= 0;
-            visible = true;
-            return text;
-          }
+      if (shown !== null) return text;
+      // La première qui peut se lire: une annonce retenue ne bloque pas les suivantes.
+      for (const item of [...queue]) {
+        if (item.notice.held()) continue;
+        // Le texte se fige à l'écran, et se relit après une attente: le train a pu partir.
+        text = item.notice.text(item.seen > 0 || now > item.at) ?? '';
+        if (text === '') {
+          drop(item);
+          continue;
         }
-        queue.shift();
-        seen = null;
-        visible = false;
+        shown = item;
+        return text;
       }
       return null;
     },

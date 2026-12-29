@@ -2,7 +2,7 @@
  * Qui est dans la rame: la silhouette au poste de conduite et les voyageurs de chaque caisse. Tout
  * se tire de la course et de l'heure, donc les deux joueurs voient les mêmes gens, dans la rue comme
  * pendant le voyage. Peu de monde la nuit, des voyageurs debout aux pointes; à chaque arrêt, une
- * place sur deux change d'occupant. Logique pure, sans Three.js.
+ * place sur deux change d'occupant, dès la rame arrêtée. Logique pure, sans Three.js.
  */
 import type { Content } from '../../donnees/charger';
 import type { TramLineDef, TramServiceDef } from '../../donnees/schemas/tramway';
@@ -98,6 +98,10 @@ export function driverOf(
   };
 }
 
+/** Les derniers équipages tirés, par jeu de données: la même rame se redemande à chaque image. */
+const drawn = new WeakMap<Content, Map<string, RideCast>>();
+const DRAWN_MOST = 16;
+
 /** Tout ce monde, sur le tronçon qui mène à l'arrêt de rang `rank`; `empty`: elle rentre au dépôt. */
 export function castOf(
   content: Content,
@@ -108,10 +112,18 @@ export function castOf(
   empty = false,
 ): RideCast {
   const course = `${line.id}-${call.service.id}-${String(call.departure)}`;
+  const key = `${course}-${String(rank)}${empty ? '-vide' : ''}`;
+  let known = drawn.get(content);
+  if (known === undefined) drawn.set(content, (known = new Map<string, RideCast>()));
+  const same = known.get(`${placeId}/${key}`);
+  if (same !== undefined) return same;
   const load = loadAt(callTime(call.service, call.departure, Math.max(0, rank - 1)) % 1440);
-  return {
-    key: `${course}-${String(rank)}${empty ? '-vide' : ''}`,
+  const cast: RideCast = {
+    key,
     driver: driverOf(content, placeId, line, call),
     cars: seatsOf(course, rank, line.consist.length, load).map((seats) => (empty ? [] : seats)),
   };
+  if (known.size >= DRAWN_MOST) known.clear();
+  known.set(`${placeId}/${key}`, cast);
+  return cast;
 }

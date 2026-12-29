@@ -1,12 +1,13 @@
-// Une scène et un voyage: ce que l'un déclenche pendant que l'autre est à bord ne se perd pas. La scène
-// attend la descente, même si son déclencheur ne vaut plus à ce moment-là.
+// Une scène et un voyage: ce que l'un déclenche pendant que l'autre est à bord attend la descente. Sans
+// lieu, elle se joue alors, même si son déclencheur ne vaut plus. Avec un lieu, on doit y être, et son
+// étape aussi doit encore l'attendre. L'étape « escalier » ne passe pas sans « Onze portes »: jamais perdue.
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { Content } from '../src/donnees/charger';
 import type { Sim } from '../src/simulation/noyau/pas';
 import { recall, remember } from '../src/simulation/regles/memoire';
 import { rideOf } from '../src/simulation/tramway/places';
 import { act, contextOf, wait } from './aides-l3';
-import { HAUTEFONTE, storyFiles } from './aides-hautefonte';
+import { HAUTEFONTE, QUEST, storyFiles } from './aides-hautefonte';
 import { atDoor, inTown, tramContent } from './aides-tram';
 
 const KEY = 'essai.declencheur';
@@ -90,6 +91,39 @@ describe('un déclencheur vu pendant un voyage', () => {
       door(sim, false);
       wait(sim, 1.5);
       expect(sim.world.common.story?.scene).toMatchObject({ id: ID, roleA: 1 });
+    });
+
+    it('Corbière vu avant la descente: l’étape l’attend, et la scène se joue au retour sur le palier', () => {
+      const sim = inTown(real, BEFORE);
+      const quest = sim.world.progress.quests[QUEST];
+      if (quest === undefined) throw new Error('suite');
+      Object.assign(quest, {
+        chapter: 'quatre-visas',
+        step: 'escalier',
+        passed: ['arrivee', 'kiosque', 'guichet', 'visas'],
+      });
+      const steps = (): readonly string[] => sim.world.progress.quests[QUEST]?.passed ?? [];
+      door(sim, true);
+      remember(contextOf(sim), STAIRS, 'ouvert', 'duo');
+      goTo(sim, 'palier-cinquieme');
+      wait(sim, 1.5);
+      // Il va jusqu'au bout du couloir, Corbière lui parle, puis il redescend.
+      remember(contextOf(sim), 'hautefonte.acte1.corbiere-visite', 'fait', 'duo');
+      goTo(sim, 'arret-gare');
+      wait(sim, 1);
+      expect(steps()).not.toContain('escalier');
+      expect(queued(sim)).toBe(true);
+      door(sim, false);
+      wait(sim, 1.5);
+      expect(steps()).not.toContain('escalier');
+      goTo(sim, 'palier-cinquieme');
+      wait(sim, 0.5);
+      expect(sim.world.common.story?.scene?.id).toBe(ID);
+      for (let i = 0; i < 80 && !steps().includes('escalier'); i += 1) {
+        for (const p of [0, 1] as const) act(sim, p, { type: 'scene_next' });
+        wait(sim, 0.5);
+      }
+      expect(steps()).toContain('escalier');
     });
 
     it('sans voyage non plus, le rôle des portes ne va pas à celui qui est dans la rue', () => {

@@ -2,7 +2,7 @@
 // en montant, en roulant, en posant le pied sur le quai.
 import { describe, expect, it } from 'vitest';
 import ambience from '../src/audio/donnees/ambiances.json';
-import { layerGains, rolling } from '../src/audio/ambiance';
+import { aboardLayer, onlyLayer } from '../src/audio/ambiance';
 import { choose, type MusicContext } from '../src/audio/musique/choix';
 import { createMusicDirector, type MusicDirector } from '../src/audio/musique/regie';
 import { loadMusicTable } from '../src/audio/musique/table';
@@ -115,9 +115,12 @@ describe('thème d’arrivée (IN01)', () => {
     expect(count(heard.played(), THEME)).toBe(0);
     expect(heard.director.state().track).toBe('train');
     world.common.phase = 'arrival';
-    await heard.frames(2);
-    expect(count(heard.played(), THEME)).toBe(1);
+    // Le train s'arrête d'abord (IQ02).
+    await heard.frames(table.timing.trainStopSeconds - 0.6);
+    expect(count(heard.played(), THEME)).toBe(0);
     world.common.phase = 'day';
+    await heard.frames(1.2);
+    expect(count(heard.played(), THEME)).toBe(1);
     await heard.frames(8);
     expect(count(heard.played(), THEME)).toBe(1);
     expect(heard.director.state().track).toBe('bourg-matin');
@@ -367,14 +370,17 @@ describe('le train de nuit du prologue (IN02)', () => {
     expect(choose(table, ctx('l-arret')).track).toBeNull();
   });
 
-  it('on y entend rouler le wagon, pas des grillons; à l’arrêt, la nuit du dehors', () => {
+  it('on y entend rouler le wagon, pas des grillons; à l’arrêt et après, le petit matin du dehors', () => {
     const { ambience: layers } = loadTables();
-    const heard = (scene: string | null): Record<string, number> =>
-      layerGains(layers, 21.6 * 60, rolling(layers, 'train-de-nuit', scene));
+    const heard = (scene: string | null, past: string | null = null): Record<string, number> => {
+      const layer = aboardLayer(layers, 'train-de-nuit', scene, (id) => id === past);
+      if (layer === null) throw new Error('le train de nuit est un wagon');
+      return onlyLayer(layers, layer);
+    };
     expect(heard(null)).toMatchObject({ trajet: 1, nuit: 0 });
-    expect(heard('l-arret').trajet).toBe(0);
-    expect(heard('l-arret').nuit).toBeGreaterThan(0.9);
-    expect(rolling(layers, 'aubrune', null)).toBe(false);
+    for (const still of [heard('l-arret'), heard(null, 'l-arret')])
+      expect(still).toMatchObject({ trajet: 0, nuit: 0, jour: 1 });
+    expect(aboardLayer(layers, 'aubrune', null, () => false)).toBeNull();
     for (const [place, { stopped }] of Object.entries(ambience.aboard))
       for (const scene of stopped) expect(content.places[place]?.scenes[scene]).toBeDefined();
   });

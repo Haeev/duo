@@ -120,6 +120,8 @@ const marks = {
   clock: v.optional(v.boolean()),
   /** Cette dernière date sûre, tant que la courante ne la dépasse pas. */
   sureAt: v.optional(DateSchema),
+  /** Dernière date sur laquelle les deux horloges se sont accordées: elle seule accuse une heure. */
+  checkedAt: v.optional(DateSchema),
 };
 
 /** Tête complète: celle qu'on écrit et celle qui voyage d'une machine à l'autre. */
@@ -167,6 +169,7 @@ const StoredHeadSchema = v.object({
   rescued: v.fallback(marks.rescued, undefined),
   clock: v.fallback(marks.clock, undefined),
   sureAt: v.fallback(marks.sureAt, undefined),
+  checkedAt: v.fallback(marks.checkedAt, undefined),
   /**
    * Des révisions que la tête ne cite pas attendent d'être rangées dans `anciennes/`: aucune ne
    * s'efface tant que ce marqueur est là.
@@ -369,12 +372,16 @@ export function nextHead(
     readonly clock?: boolean;
     /** Dernière date sûre; par défaut, celle de la courante. */
     readonly sureAt?: string;
+    /** Par défaut, celle de la courante. */
+    readonly checkedAt?: string | undefined;
     /** Les deux horloges s'accordent: la date de `content` est sûre, et dément toute date future. */
     readonly trusted?: boolean;
   },
 ): SaveHead {
   const reason = options.reason ?? 'previous';
   const sureAt = options.trusted === true ? UNKNOWN_DATE : (options.sureAt ?? sureDateOf(current));
+  const checkedAt =
+    options.trusted === true ? content.writtenAt : (options.checkedAt ?? current?.checkedAt);
   const latest = Date.parse(content.writtenAt) + CLOCK_DOUBT_MS;
   const checked = (copy: SaveBackup): SaveBackup =>
     options.trusted === true && copy.writtenAt !== null && Date.parse(copy.writtenAt) > latest
@@ -394,6 +401,7 @@ export function nextHead(
     ...(options.restored === true ? { restored: true as const } : {}),
     ...(options.rescued === true ? { rescued: true as const } : {}),
     ...(options.clock === true ? { clock: true } : {}),
+    ...(checkedAt === undefined ? {} : { checkedAt }),
     ...(sureAt !== UNKNOWN_DATE && (options.clock === true || sureAt > content.writtenAt)
       ? { sureAt }
       : {}),

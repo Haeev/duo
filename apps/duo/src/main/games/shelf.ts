@@ -1,5 +1,6 @@
 // Bibliothèque au lancement: un jeu dont un fichier est tenu par un autre programme (antivirus de
 // Windows) n'est pas un jeu absent. Il se relit jusqu'à ce qu'il se libère, sans rien retélécharger.
+import { within } from '../data/safe-write';
 import type { Journal } from '../journal';
 import type { Catalog, GameEntry } from './catalog';
 
@@ -14,7 +15,9 @@ export interface ShelfDeps {
   readonly show: (catalog: Catalog) => Promise<void>;
   /** Faux pendant une partie: la bibliothèque ne change pas sous les joueurs. */
   readonly idle: () => boolean;
-  /** Un jeu ne se lit plus, malgré plusieurs relectures: il pourra se réinstaller. */
+  /** Réinstalle un jeu abîmé depuis son archive locale; faux si ce n'est pas possible. */
+  readonly repair?: (id: string) => Promise<boolean>;
+  /** Un jeu est abîmé, et rien sur cet ordinateur ne permet de le réparer. */
   readonly broken: () => void;
   readonly journal: Journal;
   readonly delayMs?: number;
@@ -22,6 +25,11 @@ export interface ShelfDeps {
 
 export class GameShelf {
   private held = new Set<string>();
+  private spoilt = new Set<string>();
+  /** Le lancement n'a pas attendu la première lecture: rien n'est encore montré. */
+  private late = false;
+  /** Abîmés dont la réparation a déjà été tentée. */
+  private readonly mended = new Set<string>();
   private timer: ReturnType<typeof setTimeout> | null = null;
   private delay: number;
   private stopped = false;
@@ -38,19 +46,31 @@ export class GameShelf {
     return !this.isBroken(id) && this.mayBeHeld(id);
   }
 
-  /** Tenu depuis trop d'essais pour un simple antivirus. */
+  /** Fichiers qui ne valent rien, ou tenus depuis trop d'essais pour un simple antivirus. */
   isBroken(id: string): boolean {
-    return this.tries >= BROKEN_AFTER && this.mayBeHeld(id);
+    return this.spoilt.has(id) || (this.tries >= BROKEN_AFTER && this.mayBeHeld(id));
   }
 
   private mayBeHeld(id: string): boolean {
-    return this.held.has(id) || this.held.has('*');
+    return this.late || this.held.has(id) || this.held.has('*');
   }
 
   /** La plateforme est là: les relectures peuvent lui parler. */
   start(): void {
     this.started = true;
-    if (this.held.size > 0) this.later();
+    if (this.late) this.later(0);
+    else if (this.held.size > 0 || this.toMend().length > 0) this.later();
+  }
+
+  /** Au lancement: sans réponse dans ce délai, la bibliothèque s'ouvre vide et se relit ensuite. */
+  async first(limitMs: number): Promise<Catalog> {
+    const catalog = await within(this.read(), limitMs).catch((): Catalog => {
+      this.late = true;
+      this.deps.journal.write('warn', 'games', 'game-files-held', { games: ['*'] });
+      return { games: [], problems: [], held: ['*'] };
+    });
+    this.note(catalog);
+    return catalog;
   }
 
   /** Relit tout, sans rien publier. Un jeu tenu garde ce que l'on savait de lui: il ne disparaît pas. */
@@ -58,6 +78,7 @@ export class GameShelf {
     const catalog = await this.deps.scan();
     const before = this.held.size;
     this.held = new Set(catalog.held);
+    this.spoilt = new Set(catalog.broken ?? []);
     if (this.held.size > 0) {
       if (before === 0)
         this.deps.journal.write('warn', 'games', 'game-files-held', { games: [...this.held] });
@@ -93,11 +114,40 @@ export class GameShelf {
       this.later();
       return;
     }
+    this.late = false;
     await this.publish(catalog);
-    if (this.tries === BROKEN_AFTER && this.held.size > 0) {
-      this.deps.journal.write('error', 'games', 'game-files-broken', { games: [...this.held] });
-      this.deps.broken();
+    await this.mend();
+  }
+
+  private toMend(): string[] {
+    const ids = [...new Set([...this.spoilt, ...this.held])];
+    return ids.filter((id) => this.isBroken(id) && !this.mended.has(id));
+  }
+
+  /** Une tentative par jeu abîmé et par lancement: sans archive locale, la mise à jour prendra le relais. */
+  private async mend(): Promise<void> {
+    const ids = this.toMend();
+    if (ids.length === 0) return;
+    this.deps.journal.write('error', 'games', 'game-files-broken', { games: ids });
+    let repaired = false;
+    let lost = false;
+    for (const id of ids) {
+      // Un salon a pu s'ouvrir: le reste attend que Duo soit de nouveau au repos.
+      if (!this.deps.idle()) {
+        this.later();
+        return;
+      }
+      this.mended.add(id);
+      const done = id !== '*' && (await this.deps.repair?.(id)) === true;
+      if (done) repaired = true;
+      else lost = true;
     }
+    if (repaired && !this.deps.idle()) {
+      this.later();
+      return;
+    }
+    if (repaired) await this.refresh();
+    if (lost) this.deps.broken();
   }
 
   stop(): void {
@@ -106,7 +156,7 @@ export class GameShelf {
     this.timer = null;
   }
 
-  private later(): void {
+  private later(delayMs = this.delay): void {
     if (this.timer !== null) clearTimeout(this.timer);
     if (this.stopped) return;
     this.timer = setTimeout(() => {
@@ -122,6 +172,6 @@ export class GameShelf {
         });
         this.later();
       });
-    }, this.delay);
+    }, delayMs);
   }
 }

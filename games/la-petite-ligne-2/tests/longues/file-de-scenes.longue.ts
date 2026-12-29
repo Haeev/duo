@@ -3,8 +3,9 @@
  * prologue, les trois actes, les suites et va jusqu'à la fête du 13 de printemps; on relève chaque
  * scène mise en file: derrière quoi, combien de temps, et si elle est partie, oubliée ou écartée.
  *
- *   pnpm test:longues file-de-scenes
+ *   pnpm test:longues file-de-scenes     environ 60 minutes (3 590 s le 29 décembre 2026)
  *
+ * Un relevé à la demande, jamais une garde: ni la suite rapide, ni une livraison ne l'attendent.
  * Le robot va où son étape l'envoie: il ne flâne pas. Relevé: `.atelier/robot/file-de-scenes.json`.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
