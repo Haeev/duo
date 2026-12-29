@@ -14,14 +14,15 @@ export interface ShownTarget {
 }
 
 export function createShownTarget(
-  view: Pick<GameView, 'content' | 'world' | 'localIndex' | 'aim'>,
+  view: Pick<GameView, 'content' | 'world' | 'look' | 'localIndex' | 'aim'>,
 ): ShownTarget {
   /** L'objet au sol montré, gardé pendant qu'on le ramasse (l'écran ne montre alors plus de cible). */
   let ground: string | null = null;
   let vanished: { id: string; tick: number; next: string | null } | null = null;
 
   function read(player: PlayerIndex): string | undefined {
-    const world = view.world();
+    // Le même état que la bulle: sinon la pile tout juste prise y serait encore.
+    const world = view.look?.() ?? view.world();
     if (world === null) return undefined;
     const shown = view.aim(player)?.id ?? null;
     // Pendant qu'on le ramasse, l'étiquette n'a pas encore changé, même si l'objet est déjà parti.
