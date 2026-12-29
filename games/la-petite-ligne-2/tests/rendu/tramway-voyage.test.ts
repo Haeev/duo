@@ -500,8 +500,32 @@ describe('la ville des vraies lignes', () => {
     expect(roofs().filter((y) => y > 5)).toEqual([]);
     const before = scene.shelterRevision;
     scene.apply(moment({ scenery: ['tunnel'], progress: 0.5 }), 0, 600);
-    expect(roofs().filter((y) => y > 5).length).toBeGreaterThan(1);
+    expect(roofs().filter((y) => y > 5)).toHaveLength(1);
     expect(scene.shelterRevision).toBeGreaterThan(before);
+    // La roche couvre le tunnel au mètre près, et la carte ne se redessine que si elle a bougé: rien
+    // en plein tunnel, au plus une fois par mètre aux deux têtes.
+    const leg = moment({ scenery: ['rue', 'tunnel', 'rue'], seconds: 21 });
+    const plan = planRide(leg);
+    let still = 0;
+    let redrawn = 0;
+    const frames = 21 * 60;
+    for (let i = 0; i <= frames; i += 1) {
+      const was = scene.shelterRevision;
+      scene.apply({ ...leg, progress: i / frames }, 1 / 60, 600);
+      if (scene.shelterRevision === was) still += 1;
+      else redrawn += 1;
+      const { distance } = rideMotion(i / frames, 21, { distance: 0, speed: 0 });
+      const rock = scene.shelter.children.find((roof) => roof.position.y > 5);
+      for (let x = -17; x <= 17; x += 0.5) {
+        const under = (at: number): boolean =>
+          chunkAt(plan, Math.round((distance + at) / 16)).scenery === 'tunnel';
+        if (under(x - 0.6) !== under(x + 0.6)) continue;
+        const covered = rock?.visible === true && Math.abs(x - rock.position.x) <= rock.scale.x / 2;
+        expect(covered).toBe(under(x));
+      }
+    }
+    expect(redrawn).toBeLessThan(140);
+    expect(still).toBeGreaterThan(1000);
     scene.dispose();
   });
 });

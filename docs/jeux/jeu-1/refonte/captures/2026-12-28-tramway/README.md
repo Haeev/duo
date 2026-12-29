@@ -66,7 +66,7 @@ Quand l'heure se met à filer (8 fois l'allure), l'heure affichée met un instan
 
 - Le rendez-vous d'Isma demande les Quais: remplacé par « Neuf secondes », qui tient dans le quartier de la Gare.
 - Aide: la tolérance du rendez-vous s'élargit; les attentes ne sont pas réduites. Pas de filature.
-- La raison de ne descendre qu'à la Gare: « sans visa du quartier » (phrases de la conversation maître, 2026-12-29). À trancher: dans 05-suite-principale, le visa se gagne dans le quartier même; Jo, lui, parle du badge non validé. Une phrase `closed` par arrêt; elle s'enlève quand le quartier ouvre.
+- La raison de ne descendre qu'à la Gare est le badge non validé, pas le visa: le visa se gagne dans les quartiers (05-suite-principale). Une phrase `closed` par arrêt; elle s'enlève quand le quartier ouvre.
 - La Rapide roule mais reste fermée: rien ne donne encore les visas complets, donc le badge.
 - Jo ne parle à quai qu'entre 14 h et 15 h, et remercie le lendemain.
 - Foule: elle monte à une rame toutes les 6 minutes (`tests/foule-ville.test.ts`), l'horaire en donne une toutes les 12: une fois sur deux, elle attend.

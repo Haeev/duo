@@ -191,6 +191,8 @@ export const RIDE_SETTINGS = {
 
   /** Tunnel en coupe: clé de voûte, nu du mur nord et plan de la coupe (m). */
   tunnel: { crown: 6, wall: -4.7, cut: 3.6 },
+  /** Abri de la roche: au-delà de `reach` (m) rien ne se voit; il suit les têtes par pas (m). */
+  rock: { reach: 32, step: 1 },
 
   colors: {
     sky: ['#E3E6D8', '#CFDDDD', '#B5CFD8', '#9DC0D0'],

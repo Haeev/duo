@@ -2,7 +2,7 @@
 import type { Content } from '../../donnees/charger';
 import type { PlayerIndex } from '../../donnees/schemas/communs';
 import type { ReadonlyWorld } from '../../etat/monde';
-import { absoluteMinutes, rideNow } from '../../simulation/tramway/lecture';
+import { absoluteMinutes, meetsRame, rideNow } from '../../simulation/tramway/lecture';
 import { stopOpen } from '../../simulation/tramway/liaisons';
 import { sameRide } from '../../simulation/tramway/places';
 import { rameOfTrip, secondsPerMinute, type RamePose } from '../../simulation/tramway/rames';
@@ -60,7 +60,7 @@ export function rideMoment(
     doorsOpen: view.phase === 'stopped',
     stopName: view.stop.name,
     ends: [endOf(view.rank - 1), endOf(view.rank)],
-    crosses: calls[view.rank]?.leg?.crosses === true,
+    crosses: network !== undefined && meetsRame(network, view.service, ride.departure, view.rank),
     seed: world.seed,
     cast: castOf(
       content,

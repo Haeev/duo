@@ -282,6 +282,30 @@ describe('deux joueurs, deux rames', () => {
   });
 });
 
+describe('la rame d’en face', () => {
+  it('passe sur le viaduc tant que la Rapide roule; plus à 22 h 30 ni à 23 h', () => {
+    const crossed = (departure: number): boolean | undefined => {
+      const sim = inTown(content, departure + 33);
+      const state = sim.world.places[HAUTEFONTE];
+      const service = content.time.trams[HAUTEFONTE]?.lines.ceinture?.services[0]?.id;
+      if (state === undefined || service === undefined) throw new Error('lieu');
+      const { day } = sim.world.common;
+      const trip = { line: 'ceinture', service, departure, day, from: 0 };
+      state.tramway = { rides: [{ ...trip, paid: 'cash', hurry: false }, null], meetings: {} };
+      const layer = layerOf();
+      layer.advance(1, sim.world);
+      const seen = rideMoment(content, sim.world, layer, 0);
+      expect(seen?.stopName).toBe('Gare');
+      layer.dispose();
+      return seen?.crosses;
+    };
+    expect(crossed(h(10, 12))).toBe(true);
+    expect(crossed(h(21))).toBe(true);
+    expect(crossed(h(22, 30))).toBe(false);
+    expect(crossed(h(23))).toBe(false);
+  });
+});
+
 describe('le budget des vues, rames comprises', () => {
   it('à l’arrêt, au plus chargé: sous le plafond du décor', async () => {
     const view = await buildPlaceView(content, HAUTEFONTE);

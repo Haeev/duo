@@ -220,7 +220,7 @@ export class RideScene {
   readonly shelter = new Group();
   /** Monte quand un toit a bougé: la carte d'abri se redessine. */
   shelterRevision = 0;
-  private readonly rocks: Mesh[] = [];
+  private readonly rock = shelterRoof(1, 80);
   private readonly settings: RideSettings;
   private readonly owned: BufferGeometry[] = [];
   /** Les morceaux du tronçon en cours, par nom: ceux du précédent sont rendus à son arrivée. */
@@ -301,14 +301,10 @@ export class RideScene {
     this.root.add(this.tower);
 
     this.buildTram(decor, inked, models, consist, manifest);
-    for (let i = 0; i < s.chunk.slots; i += 1) {
-      // Bien au-dessus de la vue: sous la colline, rien ne tombe, ni devant la coupe ni dedans.
-      const rock = shelterRoof(s.chunk.length, 80);
-      rock.position.y = 30;
-      rock.visible = false;
-      this.rocks.push(rock);
-      this.shelter.add(rock);
-    }
+    // Bien au-dessus de la vue: sous la colline, rien ne tombe, ni devant la coupe ni dedans.
+    this.rock.position.y = 30;
+    this.rock.visible = false;
+    this.shelter.add(this.rock);
     this.showLine('A');
     this.buildCrowd(decor);
     clearBench();
@@ -633,7 +629,7 @@ export class RideScene {
     // Le premier morceau tenu est celui dont le bord droit entre dans la vue la plus large.
     const first = Math.round(distance / size - (s.chunk.slots - 1) / 2);
     let joint = 0;
-    let rock = 0;
+    let [west, east] = [Infinity, -Infinity];
     for (let i = 0; i < s.chunk.slots; i += 1) {
       const index = first + i;
       const chunk = chunkAt(plan, index);
@@ -648,12 +644,9 @@ export class RideScene {
         mesh.position.x = x;
         mesh.userData[INK_INNER] = chunk.scenery === 'tunnel' ? ALWAYS_LIT : NO_INNER;
       }
-      const roof = chunk.scenery === 'tunnel' ? this.rocks[rock] : undefined;
-      if (roof !== undefined) {
-        roof.position.x = x;
-        roof.visible = true;
-        rock += 1;
-        this.shelterRevision += 1;
+      if (chunk.scenery === 'tunnel') {
+        west = Math.min(west, x - size / 2);
+        east = Math.max(east, x + size / 2);
       }
       if (lamp !== undefined) {
         lamp.x = x;
@@ -670,17 +663,37 @@ export class RideScene {
       mark.visible = true;
       joint += 1;
     }
-    for (; rock < this.rocks.length; rock += 1) {
-      const roof = this.rocks[rock];
-      if (roof?.visible === true) this.shelterRevision += 1;
-      if (roof !== undefined) roof.visible = false;
-    }
+    this.coverRock(west, east);
     for (; joint < this.joints.length; joint += 1) {
       const mark = this.joints[joint];
       if (mark !== undefined) mark.visible = false;
     }
     this.mid.position.x = -wrap(distance * this.midShare, s.mid.period) - s.mid.period / 2;
     this.far.position.x = -wrap(distance * this.farShare, s.far.period) - s.far.period;
+  }
+
+  /**
+   * La roche au-dessus du tunnel. La carte d'abri ne se redessine que si la roche a bougé à l'image:
+   * jamais en plein tunnel, et à ses têtes par pas d'un mètre, que cache l'épaisseur du portail.
+   */
+  private coverRock(west: number, east: number): void {
+    const { rock } = this;
+    const { reach, step } = this.settings.rock;
+    const snap = (x: number): number =>
+      Math.round(Math.min(reach, Math.max(-reach, x)) / step) * step;
+    const [from, to] = [snap(west), snap(east)];
+    const visible = to > from;
+    if (
+      visible === rock.visible &&
+      (!visible || (rock.scale.x === to - from && rock.position.x === (from + to) / 2))
+    )
+      return;
+    rock.visible = visible;
+    if (visible) {
+      rock.scale.x = to - from;
+      rock.position.x = (from + to) / 2;
+    }
+    this.shelterRevision += 1;
   }
 
   private placeTower(plan: RidePlan, distance: number, minutes: number): void {

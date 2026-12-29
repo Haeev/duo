@@ -317,6 +317,30 @@ export function promenade(
   };
 }
 
+/**
+ * Croise-t-on une rame sur l'ouvrage de ce tronçon ? Il faut qu'un autre service y passe (`crosses`),
+ * et qu'il roule à cette heure: la nuit, la Rapide dort. Vaut pour tout le tronçon.
+ */
+export function meetsRame(
+  network: TramNetwork,
+  service: TramServiceDef,
+  departure: number,
+  rank: number,
+): boolean {
+  if (service.calls[rank]?.leg?.crosses !== true) return false;
+  const [from, to] = [callTime(service, departure, rank - 1), callTime(service, departure, rank)];
+  return Object.values(network.lines).some((line) =>
+    line.services.some((other) => {
+      if (other === service || !other.calls.some((call) => call.leg?.crosses === true))
+        return false;
+      const starts = departures(other);
+      const [first, last] = [starts[0], starts.at(-1)];
+      if (first === undefined || last === undefined) return false;
+      return to > first && from < callTime(other, last, other.calls.length - 1);
+    }),
+  );
+}
+
 /** Un détail vu par la vitre: l'arrêt vers lequel on roulait, et ce qu'on a noté (`null`: pas vu). */
 export interface SightView {
   readonly stop: TramStopDef;
