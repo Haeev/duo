@@ -12,7 +12,7 @@
   "pas-terre": {
     "files": ["effets/pas-terre-1.ogg", "effets/pas-terre-2.ogg", "effets/pas-terre-3.ogg"],
     "category": "effects",
-    "volumeDb": -13,
+    "volumeDb": -7,
     "pitchVariation": 0.06,
     "gainVariationDb": 1.5,
     "priority": 3,
@@ -22,7 +22,7 @@
   "pas-pave": {
     "files": ["effets/pas-pave-1.ogg", "effets/pas-pave-2.ogg", "effets/pas-pave-3.ogg"],
     "category": "effects",
-    "volumeDb": -9,
+    "volumeDb": -7,
     "pitchVariation": 0.05,
     "gainVariationDb": 1.5,
     "priority": 3,
@@ -570,7 +570,7 @@
   "pas-bois": {
     "files": ["effets/pas-bois-1.ogg", "effets/pas-bois-2.ogg", "effets/pas-bois-3.ogg"],
     "category": "effects",
-    "volumeDb": -10,
+    "volumeDb": -6,
     "pitchVariation": 0.05,
     "gainVariationDb": 1.5,
     "priority": 3,
@@ -590,7 +590,7 @@
   "pas-gravier": {
     "files": ["effets/pas-gravier-1.ogg", "effets/pas-gravier-2.ogg", "effets/pas-gravier-3.ogg"],
     "category": "effects",
-    "volumeDb": -12,
+    "volumeDb": -10,
     "pitchVariation": 0.05,
     "gainVariationDb": 1.5,
     "priority": 3,
@@ -600,7 +600,7 @@
   "pas-tapis": {
     "files": ["effets/pas-tapis-1.ogg", "effets/pas-tapis-2.ogg", "effets/pas-tapis-3.ogg"],
     "category": "effects",
-    "volumeDb": -15,
+    "volumeDb": -12,
     "pitchVariation": 0.05,
     "gainVariationDb": 1.5,
     "priority": 3,

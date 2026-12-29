@@ -11,6 +11,7 @@ from __future__ import annotations
 import subprocess
 import sys
 import tempfile
+from functools import lru_cache
 from pathlib import Path
 
 sys.dont_write_bytecode = True
@@ -372,11 +373,25 @@ def timbre_fluidsynth(programme: int, note: int, velocite: int) -> np.ndarray:
 
 # --- Normalisation et écriture ---------------------------------------------------------------------
 
-def normaliser(x: np.ndarray, boucle: bool) -> np.ndarray:
+def normaliser(x: np.ndarray, boucle: bool, cible: float = EFFET_LUFS) -> np.ndarray:
     x = x - np.mean(x)
     if boucle:
         return dsp.limiter_circulaire(dsp.amener_integree(x, BOUCLE_LUFS, circulaire=True), PLAFOND_DBTP)
-    return dsp.amener_momentanee(fondu(x, 0.0015, 0.012), EFFET_LUFS, PLAFOND_DBTP)
+    return dsp.amener_momentanee(fondu(x, 0.0015, 0.012), cible, PLAFOND_DBTP)
+
+
+PAS = {"herbe": pas_herbe, "terre": pas_terre, "pave": pas_pave, "bois": sons_aubrune.pas_bois,
+       "eau": sons_aubrune.pas_eau, "gravier": sons_aubrune.pas_gravier, "tapis": sons_aubrune.pas_tapis}
+VARIANTES_DE_PAS = 3
+
+
+@lru_cache
+def cible_des_pas(surface: str) -> float:
+    """Sonie commune aux variantes d'un sol. Trop courts, les pas butent sur leur crête avant
+    `EFFET_LUFS`, chacun à un niveau différent: toutes descendent à celui de la plus faible, et le
+    niveau du sol se règle dans `sons.json`."""
+    return min(dsp.sonie_momentanee_max(normaliser(PAS[surface](rng(f"pas-{surface}-{i}")), False))
+               for i in range(1, VARIANTES_DE_PAS + 1))
 
 
 # Poids des fichiers (budget de tests/poids-paquet.test.ts): effets et babil en Vorbis qualité 2
@@ -395,7 +410,8 @@ def couper_circulaire(y: np.ndarray, sr_coupure: int) -> np.ndarray:
 
 
 def ecrire(dossier: str, nom: str, x: np.ndarray, boucle: bool = False) -> None:
-    y = normaliser(x, boucle)
+    cible = cible_des_pas(nom.split("-")[1]) if nom.startswith("pas-") else EFFET_LUFS
+    y = normaliser(x, boucle, cible)
     sr = SR
     if dossier == "ambiances":
         y = couper_circulaire(y, SR_COUPURE_AMBIANCE)
@@ -413,7 +429,7 @@ def main() -> None:
         return motif in nom
 
     for surface, fabrique in (("herbe", pas_herbe), ("terre", pas_terre), ("pave", pas_pave)):
-        for i in range(1, 4):
+        for i in range(1, VARIANTES_DE_PAS + 1):
             nom = f"pas-{surface}-{i}"
             if voulu(nom):
                 ecrire("effets", nom, fabrique(rng(nom)))
