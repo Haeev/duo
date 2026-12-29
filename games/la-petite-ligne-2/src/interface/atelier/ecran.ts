@@ -17,6 +17,7 @@ import { el, icon } from '../dom';
 import { itemThumb } from '../pictos';
 import { fill } from '../textes';
 import { createKeyReader, type KeysOf } from '../touches';
+import { createScreenVoice, spokenKeys, spokenLines, type SpokenLine } from '../voix-ecran';
 import {
   workshopModel,
   type WorkshopModel,
@@ -79,7 +80,8 @@ export function createWorkshopScreen(
     .map(([id, body]) => `<symbol id="lpl-i-${id}" viewBox="0 0 24 24">${body}</symbol>`)
     .join('')}</svg>`;
   layer.hidden = true;
-  root.append(layer);
+  const voice = createScreenVoice('atelier-dit');
+  root.append(layer, voice.node);
   layer.addEventListener('pointerdown', (e) => {
     e.stopPropagation();
   });
@@ -100,6 +102,7 @@ export function createWorkshopScreen(
 
   function say(text: string, mood: 'yes' | 'no' | 'joy', ms = 1800): void {
     message = { text, until: performance.now() + ms, mood };
+    voice.again('mot', text);
     drawn = '';
     if (last !== null) render(last.world, last.me, true);
   }
@@ -245,7 +248,6 @@ export function createWorkshopScreen(
         ? null
         : el('div', {
             class: `shop-say shop-say--${message.mood}`,
-            role: 'status',
             text: message.text,
           }),
       message?.mood === 'joy' && !reduced()
@@ -309,7 +311,7 @@ export function createWorkshopScreen(
       ]),
     ]);
 
-    const side = el('aside', { class: 'shop-side', 'aria-live': 'polite' });
+    const side = el('aside', { class: 'shop-side' });
     const d = m.detail;
     if (d !== null) {
       const unknown = d.state === 'unknown';
@@ -402,6 +404,28 @@ export function createWorkshopScreen(
       panel.classList.add('shop--still');
       previous.replaceWith(panel);
     }
+    speak(m, panel, side);
+  }
+
+  /** Ce qu'entend un lecteur d'écran: le poste, l'onglet, l'ouvrage visé, sa fiche, la réponse. */
+  function speak(m: WorkshopModel, panel: HTMLElement, side: HTMLElement): void {
+    const at = `${m.tab}|${String(m.focus)}`;
+    const foot = panel.querySelector<HTMLElement>('.shop-foot');
+    const name = m.detail?.state === 'unknown' ? T.unknown : (m.detail?.name ?? '');
+    const lines: SpokenLine[] = [
+      ['mot', message?.text ?? ''],
+      ['poste', panel.getAttribute('aria-label') ?? ''],
+      ['onglet', T.tabs[m.tab]],
+      m.detail === null
+        ? [m.tab, panel.querySelector('.shop-empty')?.textContent ?? '']
+        : [at, fill(T.placeSaid, { objet: name, i: m.focus + 1, n: m.tiles.length })],
+    ];
+    const color = m.detail?.colors[m.variant];
+    if (color !== undefined && (m.detail?.colors.length ?? 0) > 1) lines.push([at, color.name]);
+    for (const text of spokenLines(side).filter((line) => line !== name)) lines.push([at, text]);
+    for (const text of [...spokenKeys(side), ...(foot === null ? [] : spokenKeys(foot))])
+      lines.push(['touches', text]);
+    voice.say(lines);
   }
 
   function close(): void {
@@ -412,6 +436,7 @@ export function createWorkshopScreen(
     job = null;
     message = null;
     drawn = '';
+    voice.clear();
     layer.hidden = true;
     layer.querySelector('.shop')?.remove();
   }
@@ -487,7 +512,9 @@ export function createWorkshopScreen(
     },
     frame(world, me) {
       last = { world, me };
-      if (ui !== null) render(world, me);
+      if (ui === null) return;
+      voice.tick();
+      render(world, me);
     },
     key(code, now) {
       if (ui === null) return false;
@@ -524,6 +551,7 @@ export function createWorkshopScreen(
     },
     dispose() {
       layer.remove();
+      voice.node.remove();
     },
   };
 }

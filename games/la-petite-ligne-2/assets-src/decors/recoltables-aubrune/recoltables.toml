@@ -571,7 +571,8 @@ corolle = "violette"
 tiges = 5
 hauteur = 0.5
 graine = 277
-pourquoi = "la planche du cantonnier: feuillage de jardin sur sa butte noire, distinct de l'herbe folle"
+etats = ["spring", "summer", "autumn", "winter"]
+pourquoi = "la planche du cantonnier: ce qui repousse tout seul sur sa butte noire, ce qui s'y cueille se voit à chaque saison"
 
 # ---------------------------------------------------------------- bois à ramasser
 [[modeles]]
@@ -1806,6 +1807,13 @@ graine = 1429
 pourquoi = "tonneau debout (1 case): douelles, quatre cercles de fer, bonde sur le ventre côté avant, fond à 85 cm où l'on pose les choses"
 
 [[modeles]]
+id = "water-barrel"
+famille = "mobilier"
+sorte = "tonneau-d-eau"
+graine = 1429
+pourquoi = "tonneau ouvert (1 case): le même fût sans son fond du haut, on voit le bord des douelles et l'eau sombre 8 cm plus bas"
+
+[[modeles]]
 id = "crossing-gate"
 famille = "mobilier"
 sorte = "lisse"
@@ -2230,6 +2238,22 @@ sorte = "table-de-chevet"
 graine = 1543
 repeint = { bois_meuble = "sauge_bois", bois_clair = "sauge_clair", bois_sombre = "sauge_sombre", livree_teck = "sauge_bois" }
 pourquoi = "table de chevet sauge (plateau à 75 cm): quatre pieds courts, tiroir à bouton de laiton, niche ouverte dessous"
+
+# ---------------------------------------------------------------- meubles sans modèle (verifier.py)
+# Fiches de `donnees/commun/meubles/` sans modèle au manifeste, chacune avec sa raison. Toute autre
+# fiche sans modèle est refusée; une entrée se retire dès que sa fiche a son modèle.
+[meubles.sans_modele]
+porte = "brique de passage: le bâtiment ou la pièce dessine la porte"
+baquet-essai = "fiche des essais (série campagne-essai), dessinée en forme provisoire"
+buffet-essai = "fiche des essais (série campagne-essai), dessinée en forme provisoire"
+cadre-essai = "fiche des essais (série campagne-essai), dessinée en forme provisoire"
+chaise-essai = "fiche des essais (série campagne-essai), dessinée en forme provisoire"
+coffre-deco-essai = "fiche des essais (série campagne-essai), dessinée en forme provisoire"
+lampe-essai = "fiche des essais (série campagne-essai), dessinée en forme provisoire"
+lit-double-essai = "fiche des essais (série campagne-essai), dessinée en forme provisoire"
+pot-de-fleurs-essai = "fiche des essais (série campagne-essai), dessinée en forme provisoire"
+table-essai = "fiche des essais (série campagne-essai), dessinée en forme provisoire"
+tapis-essai = "fiche des essais (série campagne-essai), dessinée en forme provisoire"
 
 # ---------------------------------------------------------------- volumes (contrôle de verifier.py)
 # Modèles dont le contrôle des volumes (controle_volumes.py: trous vus de dos, pièces qui flottent,

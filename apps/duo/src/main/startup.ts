@@ -42,6 +42,11 @@ export class StartupSign {
     this.close = this.wait(fr`Duo attend qu'un autre programme libère ses fichiers.`);
   }
 
+  /** Déjà venu, puis fermé par le joueur: il revient. Jamais d'avance. */
+  showAgain(): void {
+    if (this.close !== null) this.show();
+  }
+
   /** La fenêtre de Duo est là, ou le démarrage a échoué. */
   end(): void {
     this.over = true;

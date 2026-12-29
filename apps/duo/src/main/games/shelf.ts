@@ -17,6 +17,8 @@ export interface ShelfDeps {
   readonly idle: () => boolean;
   /** Réinstalle un jeu abîmé depuis son archive locale; faux si ce n'est pas possible. */
   readonly repair?: (id: string) => Promise<boolean>;
+  /** Réparé, et relu sain. */
+  readonly repaired?: (game: GameEntry) => void;
   /** Un jeu est abîmé, et rien sur cet ordinateur ne permet de le réparer. */
   readonly broken: () => void;
   readonly journal: Journal;
@@ -30,6 +32,10 @@ export class GameShelf {
   private late = false;
   /** Abîmés dont la réparation a déjà été tentée. */
   private readonly mended = new Set<string>();
+  /** Réparations dont la relecture n'a pas encore dit le résultat; `null`: en cours. */
+  private readonly unsettled = new Map<string, boolean | null>();
+  /** Abîmés pour de bon, déjà dits aux joueurs. */
+  private readonly lost = new Set<string>();
   private timer: ReturnType<typeof setTimeout> | null = null;
   private delay: number;
   private stopped = false;
@@ -41,9 +47,21 @@ export class GameShelf {
     this.delay = deps.delayMs ?? REREAD_MS;
   }
 
-  /** Ce jeu est là, et n'a pas encore pu se lire. */
+  /** Ce jeu est là, et n'a pas encore pu se lire, ou se répare ici: rien à télécharger. */
   isHeld(id: string): boolean {
-    return !this.isBroken(id) && this.mayBeHeld(id);
+    return this.isBroken(id) ? this.mayMend(id) : this.mayBeHeld(id);
+  }
+
+  private mayMend(id: string): boolean {
+    if (this.deps.repair === undefined) return false;
+    const waiting = [...this.toMend(), ...this.unsettled.keys()];
+    // `*`: on ne sait pas encore de quels jeux il s'agit.
+    return waiting.includes(id) || waiting.includes('*');
+  }
+
+  /** L'installateur a trouvé ce jeu déjà là, dans cette version: la bibliothèque doit la montrer. */
+  async present(id: string, version: string): Promise<void> {
+    if (this.shown.get(id)?.manifest.version !== version) await this.refresh();
   }
 
   /** Fichiers qui ne valent rien, ou tenus depuis trop d'essais pour un simple antivirus. */
@@ -58,8 +76,9 @@ export class GameShelf {
   /** La plateforme est là: les relectures peuvent lui parler. */
   start(): void {
     this.started = true;
-    if (this.late) this.later(0);
-    else if (this.held.size > 0 || this.toMend().length > 0) this.later();
+    // Abîmé, il se répare tout de suite: la recherche en ligne attend de savoir s'il lui faut quelque chose.
+    if (this.late || this.toMend().length > 0) this.later(0);
+    else if (this.held.size > 0) this.later();
   }
 
   /** Au lancement: sans réponse dans ce délai, la bibliothèque s'ouvre vide et se relit ensuite. */
@@ -94,6 +113,9 @@ export class GameShelf {
 
   async refresh(): Promise<void> {
     await this.publish(await this.read());
+    this.settle();
+    // Repris par l'antivirus juste après sa pose: il se répare sans attendre le prochain lancement.
+    if (this.started && this.toMend().length > 0) this.later(0);
   }
 
   /** Ce que la bibliothèque montre désormais. */
@@ -116,6 +138,7 @@ export class GameShelf {
     }
     this.late = false;
     await this.publish(catalog);
+    this.settle();
     await this.mend();
   }
 
@@ -129,8 +152,6 @@ export class GameShelf {
     const ids = this.toMend();
     if (ids.length === 0) return;
     this.deps.journal.write('error', 'games', 'game-files-broken', { games: ids });
-    let repaired = false;
-    let lost = false;
     for (const id of ids) {
       // Un salon a pu s'ouvrir: le reste attend que Duo soit de nouveau au repos.
       if (!this.deps.idle()) {
@@ -138,15 +159,32 @@ export class GameShelf {
         return;
       }
       this.mended.add(id);
-      const done = id !== '*' && (await this.deps.repair?.(id)) === true;
-      if (done) repaired = true;
-      else lost = true;
+      this.unsettled.set(id, null);
+      this.unsettled.set(id, id !== '*' && (await this.deps.repair?.(id)) === true);
     }
-    if (repaired && !this.deps.idle()) {
+    if (!this.deps.idle()) {
       this.later();
       return;
     }
-    if (repaired) await this.refresh();
+    await this.refresh();
+  }
+
+  /** Rien ne se dit réparé, ni perdu, avant d'être relu. */
+  private settle(): void {
+    for (const [id, done] of [...this.unsettled]) {
+      if (done === null) continue;
+      this.unsettled.delete(id);
+      const game = this.shown.get(id);
+      if (done && game !== undefined && !this.isBroken(id)) this.deps.repaired?.(game);
+    }
+    let lost = false;
+    for (const id of this.mended) {
+      if (!this.isBroken(id)) this.lost.delete(id);
+      else if (!this.unsettled.has(id) && !this.lost.has(id)) {
+        this.lost.add(id);
+        lost = true;
+      }
+    }
     if (lost) this.deps.broken();
   }
 

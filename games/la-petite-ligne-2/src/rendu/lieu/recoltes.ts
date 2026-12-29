@@ -10,12 +10,14 @@
 import { decodeTerrain } from '../../donnees/carte';
 import type { Content, PlaceContent } from '../../donnees/charger';
 import type { Brick } from '../../donnees/schemas/briques';
+import { SEASONS } from '../../donnees/schemas/temps';
 import type { BrickStates } from '../../etat/briques';
 import type { PlaceState } from '../../etat/lieu';
 import type { DeepReadonly } from '../../etat/monde';
 import { gatherLeft } from '../../simulation/briques/cueillir';
 import type { Look } from '../../simulation/briques/types';
 import { isRipe, stageOf } from '../../simulation/cultures/potager';
+import { calendarOf } from '../../simulation/monde/calendrier';
 import { footprintOf } from '../../simulation/noyau/obstacles';
 import { resourceReady } from '../../simulation/outils/ressources';
 import {
@@ -46,12 +48,16 @@ interface Instance {
  * L'état montré d'un meuble d'après ses briques: le reste d'une ressource récoltée qui n'a pas
  * encore repoussé (`after` de sa fiche), une ressource entamée, un stock vide. `null`: l'état de
  * base. `look.gone` (« il ne reste rien ») n'a pas de modèle: le meuble n'est pas dessiné.
+ *
+ * `model`: le modèle du meuble. Prête et pas entamée, sa ressource se montre à l'état du nom de la
+ * saison (`spring`...) si ce modèle a les quatre: une planche de jardin montre ce qui s'y cueille.
  */
 export function objectState(
   look: Look,
   bricks: readonly Brick[],
   states: ReadStates | undefined,
   settings: HarvestLookSettings = HARVEST_LOOK,
+  model?: string,
 ): string | null {
   for (const brick of bricks) {
     if (brick.brick === 'harvest') {
@@ -59,11 +65,24 @@ export function objectState(
       if (resource === undefined) continue;
       if (!resourceReady(look, states?.harvest)) return resource.after;
       if ((states?.harvest?.work ?? 0) > 0) return settings.states.worked;
+      const season = model === undefined ? null : seasonState(look, model);
+      if (season !== null) return season;
     } else if (brick.brick === 'gather' && brick.stock !== null && states !== undefined) {
       if (gatherLeft(look, brick, states) === 0) return settings.states.empty;
     }
   }
   return null;
+}
+
+/**
+ * L'état de la saison en cours, pour un modèle qui a les quatre. Un arbre n'en a qu'un (`winter`, ses
+ * branches nues): ce n'est pas ce qui se récolte, il ne change pas ici.
+ */
+function seasonState(look: Look, model: string): string | null {
+  const states = DECOR_MANIFEST.models[model]?.states;
+  // Lu à chaque image pour chaque récoltable: la date ne se calcule que pour les modèles concernés.
+  if (states === undefined || !SEASONS.every((s) => s in states)) return null;
+  return calendarOf(look.content, look.world.common.day).season;
 }
 
 function* instances(place: PlaceContent, state: ReadPlace): Generator<Instance> {
@@ -82,7 +101,7 @@ export function placeStates(
   for (const instance of instances(place, state)) {
     const prop = look.content.props[instance.type];
     if (prop === undefined) continue;
-    const shown = objectState(look, prop.bricks, state.objects[instance.id], settings);
+    const shown = objectState(look, prop.bricks, state.objects[instance.id], settings, prop.model);
     if (shown !== null) out.set(instance.id, shown);
   }
   return out;
@@ -165,7 +184,7 @@ function signInstance(
   const prop = look.content.props[instance.type];
   if (prop === undefined) return start;
   const states = state.objects[instance.id];
-  let h = mixText(start, objectState(look, prop.bricks, states, settings));
+  let h = mixText(start, objectState(look, prop.bricks, states, settings, prop.model));
   const cells = states?.field?.cells;
   if (cells === undefined) return h;
   for (const plot of cells) {

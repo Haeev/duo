@@ -126,7 +126,8 @@ async function consume(stream: Readable, hasher: Transform, target: string | nul
     return;
   }
   await mkdir(path.dirname(target), { recursive: true });
-  await pipeline(stream, hasher, createWriteStream(target, { flags: 'wx' }));
+  // Forcé sur le disque: une coupure de courant juste après l'installation laisserait des fichiers vides.
+  await pipeline(stream, hasher, createWriteStream(target, { flags: 'wx', flush: true }));
 }
 
 async function collectEntries(zip: yauzl.ZipFile): Promise<Map<string, yauzl.Entry>> {

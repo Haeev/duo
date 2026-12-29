@@ -74,16 +74,44 @@ def _volumes(travail):
     return out
 
 
+def options(args):
+    """Options de la ligne de commande, et ce qui y est mal écrit (une option ignorée est un contrôle
+    qui n'a pas eu lieu)."""
+    lues, fautes = {}, []
+    reste = list(args)
+    while reste:
+        nom = reste.pop(0)
+        if nom == "--sans-volumes":
+            lues[nom] = True
+        elif nom in ("--source", "--seuls"):
+            if reste and not reste[0].startswith("--"):
+                lues[nom] = reste.pop(0)
+            else:
+                fautes.append(f"option {nom} sans valeur")
+        else:
+            fautes.append(f"option inconnue « {nom} » (--sans-volumes, --seuls id,id, --source chaîne)")
+    return lues, fautes
+
+
 def main():
     dossier, donnees = sys.argv[1], sys.argv[2]
-    source = sys.argv[sys.argv.index("--source") + 1] if "--source" in sys.argv else SOURCE
-    erreurs = []
+    choix, erreurs = options(sys.argv[3:])
+    source = choix.get("--source", SOURCE)
     manifeste = lire_json(os.path.join(dossier, "decors.json"))
     modeles = manifeste["models"]
     miens = {i: m for i, m in modeles.items() if m.get("source") == source}
     if not miens:
         connues = sorted({str(m.get("source")) for m in modeles.values()})
         erreurs.append(f"aucun modèle de la chaîne « {source} » (chaînes livrées: {', '.join(connues)})")
+    # Une chaîne est un dossier voisin qui a son `construire.sh`: un modèle qui en nomme une autre
+    # n'est contrôlé par personne.
+    chaines = {d for d in os.listdir(os.path.dirname(ICI)) if os.path.exists(os.path.join(os.path.dirname(ICI), d, "construire.sh"))}
+    for ident, m in sorted(modeles.items()):
+        if m.get("source") not in chaines:
+            erreurs.append(f"{ident}: chaîne « {m.get('source')} » inconnue ({', '.join(sorted(chaines))})")
+    seuls = set(choix["--seuls"].split(",")) if "--seuls" in choix else None
+    for ident in sorted((seuls or set()) - set(miens)):
+        erreurs.append(f"--seuls: « {ident} » n'est pas un modèle de la chaîne « {source} »")
     materiaux = manifeste.get("materials", {})
     glbs = {}
     for fichier in sorted({m["file"] for m in miens.values()}):
@@ -183,15 +211,23 @@ def main():
     for ident, fiche in cultures.items():
         entree = manifeste.get("crops", {}).get(fiche.get("model", ""))
         if entree is None:
+            # Sa chaîne ne l'a pas encore construite: à elle seule de le dire.
+            if source != SOURCE:
+                continue
             erreurs.append(f"culture {ident}: pas de modèle (champ « model » de la fiche, entrée de recoltables.toml)")
             continue
         stades = len(fiche["stages"])
-        if len(entree["stages"]) != stades + 1 or len(entree["thirsty"]) != stades:
+        if source == SOURCE and (len(entree["stages"]) != stades + 1 or len(entree["thirsty"]) != stades):
             erreurs.append(f"culture {ident}: {len(entree['stages'])} modèles pour {stades} stades et la maturité (relancer construire.sh)")
-        for modele in entree["stages"] + entree["thirsty"]:
-            # Les cultures sont à la chaîne des récoltables: elle seule les juge, et ne cite que ses modèles.
-            if source == SOURCE and modele not in miens:
+        siens = [f"{fiche['model']}-{i}" for i in range(len(entree["stages"]))]
+        siens += [f"{fiche['model']}-{i}-thirsty" for i in range(len(entree["thirsty"]))]
+        for modele, sien in zip(entree["stages"] + entree["thirsty"], siens):
+            # Les cultures sont à la chaîne des récoltables: elle les juge et ne cite que ses modèles.
+            # Une autre chaîne réécrit le même manifeste: elle ne doit en perdre aucun.
+            if modele not in (miens if source == SOURCE else modeles):
                 erreurs.append(f"culture {ident}: modèle « {modele} » absent")
+            elif source == SOURCE and modele != sien:
+                erreurs.append(f"culture {ident}: cite « {modele} » au lieu de son stade « {sien} »")
     # Meubles récoltables: le modèle, et ce que la ressource laisse une fois récoltée.
     ressources = {}
     for nom in sorted(os.listdir(os.path.join(donnees, "ressources"))):
@@ -199,12 +235,20 @@ def main():
             fiche = lire_json(os.path.join(donnees, "ressources", nom))
             ressources[fiche["id"]] = fiche
     recoltables = 0
+    with open(os.path.join(ICI, "recoltables.toml"), "rb") as f:
+        gabarits = tomllib.load(f)
+    sans_modele = gabarits.get("meubles", {}).get("sans_modele", {})
     for nom in sorted(os.listdir(os.path.join(donnees, "meubles"))):
         if not nom.endswith(".json"):
             continue
         fiche = lire_json(os.path.join(donnees, "meubles", nom))
+        if fiche["model"] in modeles:
+            if fiche["id"] in sans_modele:
+                erreurs.append(f"meuble {fiche['id']}: il a son modèle, à retirer de [meubles.sans_modele]")
+        elif fiche["id"] not in sans_modele:
+            erreurs.append(f"meuble {fiche['id']}: modèle « {fiche['model']} » absent des décors")
         # Meuble de cette chaîne: posé au centre de son emprise, il doit tenir dans ses cases.
-        if fiche["model"] in bornes and miens[fiche["model"]]["family"] in ("meuble", "objet", "fete", "mobilier", "devanture"):
+        if fiche["model"] in bornes and miens[fiche["model"]]["family"] in ("meuble", "objet", "fete", "mobilier", "devanture", "repere"):
 
             mini, maxi = bornes[fiche["model"]]
             demi_w, demi_d = fiche["size"]["w"] / 2 + 0.005, fiche["size"]["h"] / 2 + 0.005
@@ -216,7 +260,8 @@ def main():
         recoltables += 1
         m = modeles.get(fiche["model"])
         if m is None:
-            erreurs.append(f"meuble {fiche['id']}: modèle « {fiche['model']} » absent des décors")
+            if fiche["id"] in sans_modele:
+                erreurs.append(f"meuble {fiche['id']}: il se récolte, il lui faut son modèle")
             continue
         if "harvest" in briques:
             apres = ressources.get(briques["harvest"]["resource"], {}).get("after", "gone")
@@ -229,10 +274,9 @@ def main():
             if m["size"]["w"] > fiche["size"]["w"] + 0.01 or m["size"]["d"] > fiche["size"]["h"] + 0.01:
                 erreurs.append(f"meuble {fiche['id']}: {m['size']['w']} x {m['size']['d']} m déborde de {fiche['size']['w']} x {fiche['size']['h']} cases")
     a_reprendre = []
-    if "--sans-volumes" not in sys.argv:
-        with open(os.path.join(ICI, "recoltables.toml"), "rb") as f:
-            connus = set(tomllib.load(f).get("volumes", {}).get("a_reprendre", []))
-        for d in volumes(dossier, donnees, miens):
+    if "--sans-volumes" not in choix:
+        connus = set(gabarits.get("volumes", {}).get("a_reprendre", []))
+        for d in volumes(dossier, donnees, miens, seuls):
             ident = d.split(":")[0].split()[-1]
             (a_reprendre if ident in connus else erreurs).append(d)
         propres = sorted(i for i in connus if i in miens and not any(d.split(":")[0].split()[-1] == i for d in a_reprendre))
@@ -249,11 +293,8 @@ def main():
     sys.exit(1 if erreurs else 0)
 
 
-def volumes(dossier, donnees, miens):
-    """Contrôle des volumes, deux processus (la machine est partagée)."""
-    seuls = None
-    if "--seuls" in sys.argv:
-        seuls = set(sys.argv[sys.argv.index("--seuls") + 1].split(","))
+def volumes(dossier, donnees, miens, seuls=None):
+    """Contrôle des volumes, deux processus (la machine est partagée). `seuls`: ces modèles-là."""
     with open(os.path.join(ICI, "recoltables.toml"), "rb") as f:
         gabarits = tomllib.load(f)
     muraux = {e["id"] for e in gabarits["modeles"] if e.get("appui") == "mur"}

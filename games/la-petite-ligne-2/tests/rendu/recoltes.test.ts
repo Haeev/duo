@@ -10,7 +10,14 @@ import { type Content, loadContent } from '../../src/donnees/charger';
 import type { PlaceState } from '../../src/etat/lieu';
 import type { WorldState } from '../../src/etat/monde';
 import { DecorModels } from '../../src/rendu/lieu/decors';
-import { DECOR_MANIFEST, type DecorManifest } from '../../src/rendu/lieu/decors-manifeste';
+import {
+  DECOR_MANIFEST,
+  type DecorManifest,
+  shownModel,
+  stateModel,
+} from '../../src/rendu/lieu/decors-manifeste';
+import { SEASONS } from '../../src/donnees/schemas/temps';
+import { calendarOf } from '../../src/simulation/monde/calendrier';
 import { describeDynamic, describePlace } from '../../src/rendu/lieu/description';
 import { type ModelSource, PlaceScene } from '../../src/rendu/lieu/lieu';
 import {
@@ -61,6 +68,56 @@ describe('état montré d’un meuble', () => {
     // Repoussé au jour dit: l'état de base, sans attendre un geste.
     expect(objectState(look, bricksOf('chene'), { harvest: { work: 0, back: day } })).toBeNull();
     expect(objectState(look, bricksOf('chene'), undefined)).toBeNull();
+  });
+
+  it('KL06: à chaque saison, la planche du cantonnier montre ce qui s’y cueille', () => {
+    const model = content.props['planche-du-cantonnier']?.model ?? '';
+    const loot = content.resources['planche-du-cantonnier']?.loot ?? [];
+    const { seasonDays } = content.settings.clock;
+    /** Ce que chaque modèle dessine (`familles.py`, `_jardin_de_saison`). */
+    const drawn: Record<string, string> = {
+      'garden-gone-wild-spring': 'violette',
+      'garden-gone-wild-summer': 'capucine',
+      'garden-gone-wild-autumn': 'pomme-de-terre',
+      'garden-gone-wild-winter': 'poireau',
+    };
+    const prints = SEASONS.map((_, i) => {
+      const then = structuredClone(world);
+      then.common.day = i * seasonDays + 1;
+      const { season } = calendarOf(content, then.common.day);
+      const at = { content, world: then };
+      const bricks = bricksOf('planche-du-cantonnier');
+      const state = objectState(at, bricks, undefined, undefined, model);
+      const picked = loot.filter((l) => l.seasons.includes(season)).map((l) => l.item);
+      expect(picked, season).toEqual([drawn[shownModel(model, 'friche-jardin', state)]]);
+      // Cueillie: plus rien, quelle que soit la saison.
+      const later = { work: 0, back: then.common.day + 2 };
+      expect(objectState(at, bricks, { harvest: later }, undefined, model)).toBe('gone');
+      // Sur la carte aussi, et l'empreinte change avec la saison: les volumes se refont.
+      const aubrune = place('aubrune');
+      const fresh = freshState('aubrune');
+      const planche = aubrune.map.objects.find((o) => o.type === 'planche-du-cantonnier');
+      expect(placeStates(at, aubrune, fresh).get(planche?.id ?? '')).toBe(season);
+      return harvestSignature(at, aubrune, fresh);
+    });
+    expect(new Set(prints).size).toBe(4);
+  });
+
+  it('KL06: aucun autre récoltable ne change avec la saison, l’arbre qui a un hiver compris', () => {
+    const { seasonDays } = content.settings.clock;
+    const others = Object.values(content.props).filter(
+      (p) => p.id !== 'planche-du-cantonnier' && p.bricks.some((b) => b.brick === 'harvest'),
+    );
+    expect(others.some((p) => stateModel(p.model, 'winter') !== null)).toBe(true);
+    for (let i = 0; i < SEASONS.length; i++) {
+      const then = structuredClone(world);
+      then.common.day = i * seasonDays + 1;
+      for (const p of others)
+        expect(
+          objectState({ content, world: then }, p.bricks, undefined, undefined, p.model),
+          p.id,
+        ).toBeNull();
+    }
   });
 
   it('montre un pommier sans pommes tant que son stock n’est pas revenu', () => {
