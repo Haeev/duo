@@ -292,8 +292,10 @@ describe('présence des joueurs pendant une attente', () => {
   });
 
   it('les lisses laissées ne se baissent pas hors fête, et la prochaine s’annonce (AU03)', () => {
+    // Tout se passe à la gare et au passage à niveau.
+    const town = stationOnly(content);
     for (const later of ['le soir même', 'le lendemain']) {
-      const sim = quietAubrune(content, 640, 13, ['acte3.fini', 'soupe.fini']);
+      const sim = quietAubrune(town, 640, 13, ['acte3.fini', 'soupe.fini']);
       both(sim, 'pn-s');
       for (let i = 0; i < 100 && sceneNow(sim)?.id !== 'les-lisses-en-fleurs'; i++) wait(sim, 0.5);
       const beat = (content.places[AUBRUNE]?.scenes['les-lisses-en-fleurs']?.beats ?? []).findIndex(
@@ -384,7 +386,7 @@ describe('présence des joueurs pendant une attente', () => {
   });
 
   it('rouverte bien après l’heure, on a une minute pour refaire le geste (AZ05)', () => {
-    const sim = vigil();
+    const sim = vigil(stationOnly(content));
     moveTo(sim, 0, 'pn-s');
     moveTo(sim, 1, 'quai');
     sim.world.minutes = 345 + SCENE_WAITING.onStageMinutes + 10;

@@ -1,7 +1,7 @@
 // Analyse statique des quêtes (`pnpm analyser quetes`): chaque règle se déclenche sur son cas
 // fautif et se tait sur le cas sain. Données factices ajoutées à la gare d'essai (départ des tests).
 import { beforeAll, describe, expect, it } from 'vitest';
-import { loadContent } from '../src/donnees/charger';
+import { loadContent, type Content } from '../src/donnees/charger';
 import { analyserQuetes, type Constat } from '../outils/analyse';
 import { chargerReglages } from '../outils/analyse/donnees';
 import type { Regle } from '../outils/analyse/regles';
@@ -114,6 +114,17 @@ const QUETES: Json[] = [
   quete('ko-porte-fermee', 'side', [
     etape('choisir', [{ type: 'talked', dialogue: 'd-porte', node: 'fin' }]),
   ]),
+  // La ligne d'objectif, et elle seule, envoie vers un point emmuré ou un habitant qui s'y tient.
+  quete('ko-cible-ligne', 'side', [
+    etape('pomme', [sac('pomme')], {
+      objectives: [{ when: [sac('pomme')], text: 'Va au mur.', target: { point: 'guichet' } }],
+    }),
+  ]),
+  quete('ko-habitant-ligne', 'side', [
+    etape('pomme', [sac('pomme')], {
+      objectives: [{ when: [sac('pomme')], text: 'Va le voir.', target: { villager: 'odilon' } }],
+    }),
+  ]),
   quete('ko-a-deux', 'side', [etape('ensemble', [sac('pomme')], { together: true })]),
   // Son `doneText` est retiré une fois les données chargées: le chargement le réclame.
   quete('ko-avis-muet', 'side', [etape('taire', [sac('pomme')])]),
@@ -150,6 +161,24 @@ function de(regle: Regle, quete: string): readonly Constat[] {
   return constats.filter((c) => c.regle === regle && c.quete === quete);
 }
 
+/** Un point hors de la carte et un habitant qui s'y tient, visés par les seules lignes d'objectif. */
+function murer(content: Content): void {
+  const lieu = content.places[LIEU];
+  const modele = lieu?.villagers.find((v) => v.id === 'odilon');
+  if (lieu === undefined || modele === undefined) throw new Error(LIEU);
+  Object.assign(lieu.map.points, { emmure: { x: -50, y: -50 } });
+  const immobile = { ...modele, id: 'emmuree', stands: 'emmure' };
+  Reflect.deleteProperty(immobile, 'life');
+  (lieu.villagers as unknown[]).push(immobile);
+  const viser = (quete: string, target: Json): void => {
+    const ligne = lieu.quests[quete]?.chapters[0]?.steps[0]?.objectives?.[0];
+    if (ligne === undefined) throw new Error(quete);
+    Object.assign(ligne, { target });
+  };
+  viser('ko-cible-ligne', { point: 'emmure' });
+  viser('ko-habitant-ligne', { villager: 'emmuree' });
+}
+
 beforeAll(() => {
   const files = dataFiles();
   for (const q of QUETES) files[`lieux/${LIEU}/quetes/${String(q.id)}.json`] = q;
@@ -160,6 +189,7 @@ beforeAll(() => {
     ?.when.push({ type: 'remembered', key: 'essai-gare.analyse.inconnu', equals: true });
   const muette = content.places[LIEU]?.quests['ko-avis-muet']?.chapters[0]?.steps[0];
   if (muette !== undefined) Reflect.deleteProperty(muette, 'doneText');
+  murer(content);
   constats = analyserQuetes(content, LIEU, null, chargerReglages()).constats;
 });
 
@@ -170,6 +200,8 @@ describe('analyse des quêtes', () => {
     ['saison-variable', 'ko-saison-variable', 'alerte'],
     ['outil', 'ko-outil', 'alerte'],
     ['cible', 'ko-cible', 'alerte'],
+    ['cible', 'ko-cible-ligne', 'alerte'],
+    ['habitant', 'ko-habitant-ligne', 'alerte'],
     ['habitant', 'ko-habitant', 'alerte'],
     ['place', 'ko-place', 'alerte'],
     ['porte-fermee', 'ko-porte-fermee', 'alerte'],

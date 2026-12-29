@@ -24,7 +24,9 @@ import {
 } from './modeles';
 import { itemThumb } from './pictos';
 import { readingExtraMs, refusalTime, UI_TUNING } from './reglages';
+import { sceneTitleUp } from './haut-de-lecran';
 import { noticeTime } from './temps-avis';
+import { createSpokenZone } from './zone-dite';
 import { fill, TEXTS } from './textes';
 
 const NEED_ICONS = { hunger: 'bol', sleep: 'lune', hygiene: 'goutte' } as const;
@@ -40,8 +42,6 @@ const WEATHER_ICONS = {
 
 /** Projection d'un point du monde (m) vers l'écran (px CSS), `null` hors champ. */
 /** Hauteurs (m) où s'accrochent la bulle d'action et le jeton de l'autre joueur. */
-/** Écart (px) entre le rappel de décision et l'avis, ombre des cadres comprise. */
-const BANNER_GAP_PX = 18;
 const PROMPT_HEIGHT = 1.1;
 const TOKEN_HEIGHT = 2.2;
 /** Hauteur (m) du jeton posé au-dessus d'une silhouette (apparence pas encore révélée). */
@@ -138,12 +138,8 @@ export function createHud(
   const amount = el('span', { class: 'purse__n' });
   const purse = el('div', { class: 'purse' }, [el('span', { class: 'coin' }), amount]);
   const gain = el('span', { class: 'purse__gain', 'aria-hidden': 'true' });
-  const clock = el('div', { class: 'hud-clock', role: 'status' }, [
-    dial,
-    el('div', {}, [day, time]),
-    purse,
-    gain,
-  ]);
+  // Lisible, mais pas une zone d'annonce: l'heure change toutes les deux secondes.
+  const clock = el('div', { class: 'hud-clock' }, [dial, el('div', {}, [day, time]), purse, gain]);
 
   // Besoins.
   const needs = el('div', { class: 'needs' });
@@ -182,13 +178,7 @@ export function createHud(
   const noticeIcon = el('span', { class: 'notice__ic' });
   const notice = el('div', { class: 'notice', 'aria-hidden': 'true' }, [noticeIcon, noticeText]);
   notice.hidden = true;
-  // Ce qu'entend un lecteur d'écran: une zone toujours présente, invisible à l'œil, dont le texte
-  // change. Écrit dans un cadre caché puis montré, l'avis pourrait ne jamais se dire.
-  const noticeSaid = el('div', {
-    class: 'avis-dit sr-only',
-    role: 'status',
-    'aria-live': 'polite',
-  });
+  const noticeSaid = createSpokenZone('avis-dit');
   const otherToken = el('div', { class: 'glance-other' }, [
     el('span', { class: 'token token--other' }),
     el('span', { class: 'glance-other__label' }),
@@ -220,7 +210,7 @@ export function createHud(
     toolbar,
     prompt,
     notice,
-    noticeSaid,
+    noticeSaid.node,
     glanceLayer,
   );
   // Endurance: sous l'horloge, la sienne seulement (`endurance.ts`).
@@ -243,8 +233,6 @@ export function createHud(
   let noticeWas = false;
   /** Bas de l'avis (px): l'annonce d'une fête se pose dessous. */
   let noticeBottom = 0;
-  /** Haut du rappel de décision descendu sous l'avis (px), 0: à sa place. */
-  let bannerTop = 0;
   let noticeGapUntil = -1;
   let seen = true;
   let seenAt = -1;
@@ -312,31 +300,12 @@ export function createHud(
    */
   function reading(world: ReadonlyWorld, local: PlayerIndex): boolean {
     if (world.players[local].talk !== null) return true;
+    // Le titre d'une scène tient le haut de l'écran quelques secondes.
+    if (sceneTitleUp(root)) return true;
     const run = world.common.story?.scene ?? null;
     if (run === null) return false;
     const beat = content.places[run.place]?.scenes[run.id]?.beats[run.beat];
     return run.fade === 'black' || beat?.do !== 'await';
-  }
-
-  /**
-   * Fenêtre étroite: l'avis arriverait sur le rappel de décision du centre. Celui-ci descend sous lui,
-   * et sous l'annonce d'une fête posée au même endroit, le temps que l'avis se lise.
-   */
-  function clearBanner(noticeEnd: number): void {
-    const banner = noticeEnd > 0 ? root.querySelector<HTMLElement>('.decision-rappel') : null;
-    let top = 0;
-    if (banner !== null && !banner.hidden) {
-      const right = (root.clientWidth + banner.offsetWidth) / 2 + BANNER_GAP_PX;
-      if (notice.offsetLeft < right) {
-        const feast = root.querySelector<HTMLElement>('.annonce');
-        const under = feast !== null && !feast.hidden && feast.offsetLeft < right;
-        top = (under ? feast.offsetTop + feast.offsetHeight : noticeEnd) + BANNER_GAP_PX;
-      }
-    }
-    if (top === bannerTop) return;
-    bannerTop = top;
-    if (top === 0) root.style.removeProperty('--rappel-haut');
-    else root.style.setProperty('--rappel-haut', `${String(top)}px`);
   }
 
   /** Le tour de la file à cette image; vrai si l'avis qui a la place est à l'écran. */
@@ -552,7 +521,7 @@ export function createHud(
       noticeTime.ms += elapsed;
       noticeTime.current = turn?.text ?? null;
       show(notice, noticeWas);
-      setText(noticeSaid, noticeWas ? noticeText.textContent : '');
+      noticeSaid.say(noticeWas ? noticeText.textContent : '');
       // Pendant la coupure entre deux avis, l'annonce posée dessous ne remonte pas.
       const bottom = noticeWas
         ? notice.offsetTop + notice.offsetHeight
@@ -561,7 +530,6 @@ export function createHud(
           : 0;
       if (bottom !== noticeBottom) root.style.setProperty('--avis-bas', `${String(bottom)}px`);
       noticeBottom = bottom;
-      if (noticeWas || bottom === 0) clearBanner(bottom);
 
       show(glanceLayer, glancing && !menu);
       if (glancing) {
@@ -661,7 +629,7 @@ export function createHud(
       toolbar.remove();
       prompt.remove();
       notice.remove();
-      noticeSaid.remove();
+      noticeSaid.node.remove();
       glanceLayer.remove();
     },
   };

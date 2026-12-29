@@ -18,8 +18,9 @@ import type { SceneDef } from '../../donnees/schemas/scene';
 import type { ReadonlyWorld } from '../../etat/monde';
 import { agreeFor } from '../dialogues/accords';
 import { heardKey, onceKey } from '../dialogues/conversation';
+import { claimsForOne } from '../dialogues/dons-uniques';
 import { evaluateAll } from '../regles/conditions';
-import { recall } from '../regles/memoire';
+import { playerFactKey, recall } from '../regles/memoire';
 import { beforeDecision, decisionTaken, previousDecision } from './decisions';
 import { deliveredBy, deliveryKey, sceneSeenOn } from './faits';
 import { storyReadKey } from './index';
@@ -336,8 +337,8 @@ export function toldLines(
   );
   return dialogueLines(world, content, player, dialogue, nameOf, {
     delivered,
-    // Celui qui a parlé, pas celui qui lit: le texte est le même pour les deux.
-    actor: story.heard[1] && !story.heard[0] ? 1 : 0,
+    // Celui qui a parlé, pas celui qui lit; dite aux deux, chacun relit ce qu'il a entendu.
+    actor: missedBy(story, player) ? (player === 0 ? 1 : 0) : player,
   });
 }
 
@@ -407,6 +408,7 @@ function dialogueLines(
     if (c.type === 'all') return c.conditions.every(held);
     if (c.type === 'any') return c.conditions.some(held);
     if (c.type === 'item_in_bag') return at.delivered.has(c.item);
+    if (c.type === 'item_owned') return false;
     // Un fait que cette conversation écrit elle-même n'était pas encore là quand elle s'est dite.
     if ('key' in c && written.has(c.key)) return false;
     if (c.type !== 'decision_is') return now(c);
@@ -438,6 +440,21 @@ function dialogueLines(
     });
   }
 
+  /** Ce nœud retient pour qui parle un fait que ce joueur n'a pas: il n'y est pas passé. */
+  function notHis(id: string | null): boolean {
+    const node = id === null ? undefined : nodes[id];
+    return (
+      node?.kind === 'effects' &&
+      claimsForOne(node.effects) &&
+      node.effects.some(
+        (e) =>
+          (e.type === 'remember' || e.type === 'bump') &&
+          e.of === 'actor' &&
+          recall(world, playerFactKey(e.key, at.actor)) === null,
+      )
+    );
+  }
+
   function walk(from: string | null, until: string | null, seen: Set<string>): ToldLine[] {
     const out: ToldLine[] = [];
     let id = from;
@@ -461,7 +478,11 @@ function dialogueLines(
           id = node.next;
           break;
         case 'branch': {
-          const real = node.cases.find((c) => holds(c.when))?.next ?? node.otherwise;
+          const usual = node.cases.find((c) => holds(c.when))?.next ?? node.otherwise;
+          // Une moitié chacun: la part que ce joueur n'a pas retenue, c'est l'autre qui l'a eue.
+          const real = notHis(usual)
+            ? (nexts(node).find((n) => n !== null && !notHis(n)) ?? usual)
+            : usual;
           id = leads(real) ? real : (nexts(node).find(leads) ?? real);
           break;
         }

@@ -422,6 +422,13 @@ export function resolveOperation(
         : `${op.op} ${op.id}: objet inconnu dans ${placeId}`,
     );
   }
+  const raw = listOf(files, source.fichier, source.liste)[source.index];
+  if (!isRecord(raw) || typeof raw.x !== 'number' || typeof raw.y !== 'number')
+    throw new AtelierError(`${op.op} ${op.id}: entrée illisible dans ${source.fichier}`);
+  const current = { x: raw.x, y: raw.y, rotation: asQuarter(Number(raw.rotation ?? 0)) };
+  // Sans identifiant dans son fichier, un meuble de départ se reconnaît à son type et à sa place.
+  const depart =
+    source.liste === 'furnished' && typeof raw.prop === 'string' ? { prop: raw.prop } : {};
   if (op.op === 'retirer')
     return {
       op: 'retirer',
@@ -429,17 +436,22 @@ export function resolveOperation(
       liste: source.liste,
       id: op.id,
       index: source.index,
+      ...(source.liste === 'furnished' ? { ...depart, avant: current } : {}),
     };
-  const raw = listOf(files, source.fichier, source.liste)[source.index];
-  if (!isRecord(raw) || typeof raw.x !== 'number' || typeof raw.y !== 'number')
-    throw new AtelierError(`${op.op} ${op.id}: entrée illisible dans ${source.fichier}`);
-  const current = { x: raw.x, y: raw.y, rotation: asQuarter(Number(raw.rotation ?? 0)) };
   const origin = fileOrigin(files, source.fichier);
   // Du repère ouvert au repère du fichier (un autre lieu que celui ouvert: repère de sa carte).
   const from = placeId === space.place ? space.origin : { x: 0, y: 0 };
   if (op.op === 'tourner') {
     const rotation = op.rotation ?? asQuarter(current.rotation + (op.quarts ?? 1));
-    return { op: 'deplacer', ...source, id: op.id, ...current, rotation, avant: current };
+    return {
+      op: 'deplacer',
+      ...source,
+      id: op.id,
+      ...depart,
+      ...current,
+      rotation,
+      avant: current,
+    };
   }
   const x = op.x === undefined ? current.x + (op.dx ?? 0) : op.x + from.x - origin.x + (op.dx ?? 0);
   const y = op.y === undefined ? current.y + (op.dy ?? 0) : op.y + from.y - origin.y + (op.dy ?? 0);
@@ -457,6 +469,7 @@ export function resolveOperation(
     x: round(x),
     y: round(y),
     rotation: op.rotation ?? current.rotation,
+    ...depart,
     avant: current,
     ...(op.pourquoi === undefined ? {} : { pourquoi: op.pourquoi }),
     ...(op.quand === undefined ? {} : { quand: op.quand }),

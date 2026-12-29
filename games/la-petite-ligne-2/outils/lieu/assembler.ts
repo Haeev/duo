@@ -295,8 +295,11 @@ export function assembler(
   // Une lisière repeinte reste un mur: il lui faut quelque chose à voir (palissade, portail, grille).
   const effacees = new Set<number>();
   const occupees = new Set<number>();
-  for (const { sol, rect } of plan.sols.rects) {
-    const [rx, ry, rw, rh] = rect;
+  const peindre = (
+    sol: string,
+    [rx, ry, rw, rh]: readonly [number, number, number, number],
+    dedans: (x: number, y: number) => boolean = () => true,
+  ): void => {
     for (let y = Math.max(0, Math.trunc(ry)); y < Math.min(H, Math.trunc(ry + rh + 0.999)); y++)
       for (let x = Math.max(0, Math.trunc(rx)); x < Math.min(W, Math.trunc(rx + rw + 0.999)); x++)
         if (
@@ -304,12 +307,21 @@ export function assembler(
           x + 0.5 < rx + rw &&
           ry <= y + 0.5 &&
           y + 0.5 < ry + rh &&
+          dedans(x + 0.5, y + 0.5) &&
           modifiables.has(codes[y * W + x] ?? -1)
         ) {
           if (legende[codes[y * W + x] ?? -1]?.startsWith('lisiere-') === true)
             effacees.add(y * W + x);
           codes[y * W + x] = code(sol);
         }
+  };
+  for (const { sol, rect } of plan.sols.rects) peindre(sol, rect);
+  // Lues dans la source: le plan composé part avec le jeu, leur contour n'y sert à rien.
+  for (const { sol, poly } of src.sols.taches ?? []) {
+    const [xs, ys] = [poly.map(([x]) => x), poly.map(([, y]) => y)];
+    const [x0, y0] = [Math.min(...xs), Math.min(...ys)];
+    const cadre = [x0, y0, Math.max(...xs) - x0, Math.max(...ys) - y0] as const;
+    peindre(sol, cadre, (x, y) => dans(poly, x, y));
   }
   for (const m of src.mobilier.meubles) {
     const fiche = m.type === null ? undefined : ctx.meubles.get(m.type);

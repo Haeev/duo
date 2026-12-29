@@ -443,6 +443,16 @@ export const SolsSchema = v.strictObject({
   par_parcelle: v.record(Texte, Texte),
   /** Rectangles de sol particuliers, posés après les parcelles. */
   rects: v.array(v.strictObject({ sol: Texte, rect: Rect, pourquoi: Pourquoi })),
+  /** Taches de sol au contour libre (herbe qui gagne une friche), posées après les rectangles. */
+  taches: v.exactOptional(
+    v.array(
+      v.strictObject({
+        sol: Texte,
+        poly: v.pipe(v.array(v.tuple([v.number(), v.number()])), v.minLength(3)),
+        pourquoi: Pourquoi,
+      }),
+    ),
+  ),
 });
 
 // ---- dehors/reperes.json
