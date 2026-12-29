@@ -768,6 +768,7 @@ export function createServiceScreen(options: ServiceScreenOptions): ServiceScree
         setHtml(card, endHtml(ended.event, me));
       }
       show(card, closing);
+      shout.classList.toggle('au-bas', closing);
       shoutLeft -= dt;
       noteLeft -= dt;
       briefLeft -= dt;

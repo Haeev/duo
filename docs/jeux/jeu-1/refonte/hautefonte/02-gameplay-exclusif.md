@@ -86,7 +86,7 @@ Auteur: game-designer, 2026-12-04. Demande du client: « introduire des gameplay
 
 *Ne jamais punir une règle qu'on n'a pas dite (décision du 2026-12-29):* la garniture manquante s'affiche avec l'assiette en main; X dit ce qu'il jette et n'est jamais la seule issue; sortir de la salle affiche un compte à rebours chez les deux. Le critique vient une fois par service, et son avis s'imprime même s'il part sans manger.
 
-*Carte de fin (décision du 2026-12-29):* elle dit si le service est réussi, le seuil, qui était encore à table à la fermeture, les services réussis qui manquent pour l'étoile suivante, et à chacun une ligne sur ce qu'il a bien fait. « Votre meilleur service » seulement s'il est réussi, sinon « Record de pourboires ».
+*Carte de fin (décision du 2026-12-29):* elle dit si le service est réussi, le seuil, combien attendaient encore à la fermeture, les services réussis qui manquent pour l'étoile suivante, et à chacun une ligne sur ce qu'il a bien fait. « Votre meilleur service » seulement s'il est réussi, sinon « Record de pourboires ».
 
 *Horaires:* service du soir et soirée spéciale (le 14 de chaque saison, 19 h à 21 h, toast de Léonce) à partir de quatre étoiles.
 

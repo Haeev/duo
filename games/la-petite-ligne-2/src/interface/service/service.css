@@ -301,6 +301,10 @@
 .lpl-service__cri {
   bottom: 8.25rem;
 }
+/* Sous la carte de fin, qui peut être haute. */
+.lpl-service__cri.au-bas {
+  bottom: 1.5rem;
+}
 .lpl-service__cri b {
   margin-right: 0.375rem;
   color: var(--accent);

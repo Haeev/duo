@@ -132,8 +132,8 @@ export const SERVICE_TEXTS = {
     servedNone: 'Personne n’a mangé, sur {max} attendus',
     lost: '{n} partis sans manger',
     lostOne: '1 parti sans manger',
-    left: '{n} encore à table à la fermeture',
-    leftOne: '1 encore à table à la fermeture',
+    left: '{n} attendaient encore à la fermeture',
+    leftOne: '1 attendait encore à la fermeture',
     won: 'Service réussi !',
     /** Le seuil, toujours dit; ce n'est jamais une faute. */
     missed: 'Il fallait servir {n} clients. Rien n’est perdu: on recommence demain.',

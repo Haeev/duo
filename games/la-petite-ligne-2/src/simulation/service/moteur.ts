@@ -56,6 +56,13 @@ import { SERVICE } from './reglages';
 import { serviceAim } from './visee';
 
 const PLAYERS = [0, 1] as const;
+/** Entrés, ni servis ni partis: ceux qu'on n'a pas encore vus n'attendent rien. */
+const STILL_WAITING: ReadonlySet<ServiceClient['state']> = new Set([
+  'door',
+  'reading',
+  'calling',
+  'waiting',
+]);
 
 interface Running {
   readonly place: PlaceState;
@@ -1124,7 +1131,7 @@ function close(
     review: state.review === null ? null : { ...state.review },
     success,
     needed,
-    left: Math.max(0, state.clients.length - state.tally.served - state.tally.lost),
+    left: state.clients.filter((c) => STILL_WAITING.has(c.state)).length,
     next: nextStar(sim, def),
     feats: featsOf(state),
     leaver,

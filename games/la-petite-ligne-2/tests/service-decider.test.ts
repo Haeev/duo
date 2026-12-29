@@ -219,9 +219,15 @@ describe('la carte de fin', () => {
     return end;
   }
 
-  it('dit si c’est réussi, le seuil, qui restait à table, et ce qui manque pour l’étoile', () => {
+  it('dit si c’est réussi, le seuil, qui attendait encore, et ce qui manque pour l’étoile', () => {
     const missed = brasserieAt(content, NOON);
     takeAprons(missed);
+    // Cinq sont entrés: deux mangent, trois attendent; les trois autres n'ont pas poussé la porte.
+    const states = ['eating', 'eating', 'waiting', 'calling', 'door'] as const;
+    for (const [i, client] of stateOf(missed).clients.entries()) {
+      client.state = states[i] ?? 'expected';
+      client.until = missed.world.tick + 600;
+    }
     expect(finish(missed, 4, 1)).toMatchObject({
       success: false,
       needed: 6,
