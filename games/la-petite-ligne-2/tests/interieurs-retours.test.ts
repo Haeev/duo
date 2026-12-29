@@ -3,6 +3,7 @@
 // D 1,5 m libre devant chaque porte, E l'habitant d'une scène marche au lieu de glisser.
 import { describe, expect, it } from 'vitest';
 import type { Content, PlaceContent } from '../src/donnees/charger';
+import { DECOR_MANIFEST } from '../src/rendu/lieu/decors-manifeste';
 import { DOORS, doorSill, doorSills, sillObjectId } from '../src/donnees/seuils';
 import { CameraRig } from '../src/rendu/camera';
 import { describePlace } from '../src/rendu/lieu/description';
@@ -227,7 +228,10 @@ describe('C. portes: visibles, visées, passées au seuil', () => {
       expect(bricks, id).toContain('passage');
       const volume = description.volumes.find((v) => v.id === door.object);
       expect(volume?.aimable, id).toBe(true);
-      expect(['door', 'mat', 'hatch'], id).toContain(volume?.shape);
+      // La seule sans porte de maison: la bouche du tunnel, qui a son modèle (seuil et bornes).
+      if (id === 'tunnel-bouche')
+        expect(DECOR_MANIFEST.models[volume?.model ?? ''], id).toBeDefined();
+      else expect(['door', 'mat', 'hatch'], id).toContain(volume?.shape);
     }
     // La porte de sortie de la maison: encadrement à taille humaine sur le mur est, et son
     // paillasson dans la pièce, lisible au sol même quand le mur est coupé devant la caméra.
