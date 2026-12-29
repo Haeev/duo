@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "id": "comptoir-du-cafe-de-ville",
+  "name": "Comptoir du café",
+  "model": "comptoir-cafe",
+  "pourquoi": "Le zinc de trottoir du café: une case, sa cafetière et ses tasses; on commande dehors et l'on s'assoit à deux pas.",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "metropole",
+  "top": 1.0,
+  "bricks": [
+    {
+      "brick": "shop",
+      "shop": "cafe-de-la-lampisterie",
+      "held": true
+    }
+  ],
+  "placement": {
+    "family": "comptoir",
+    "tabletop": {
+      "width": 0.92,
+      "depth": 0.62,
+      "shift": -0.11
+    }
+  }
+}

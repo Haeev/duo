@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "id": "cueillette-seau-de-bleuets",
+  "name": "Fleurs d'hier: des bleuets",
+  "kind": "dig",
+  "verb": "Se servir",
+  "clip": "reach",
+  "seconds": 1,
+  "tool": null,
+  "minTier": 0,
+  "work": 1,
+  "dirty": false,
+  "effort": 0,
+  "after": "gone",
+  "respawnDays": 1,
+  "toGround": false,
+  "rolls": 1,
+  "loot": [
+    {
+      "item": "bleuet",
+      "min": 1,
+      "max": 1,
+      "weight": 9,
+      "rare": false,
+      "hours": null,
+      "weathers": [],
+      "seasons": []
+    },
+    {
+      "item": "giroflee",
+      "min": 1,
+      "max": 1,
+      "weight": 1,
+      "rare": false,
+      "hours": null,
+      "weathers": [],
+      "seasons": []
+    }
+  ]
+}

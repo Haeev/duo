@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "id": "buvetier",
+  "name": "Raoul Fontanel",
+  "temper": "cheerful",
+  "look": {
+    "shape": "adult-m-medium",
+    "skin": 1,
+    "pieces": [
+      {
+        "slot": "body",
+        "id": "body-base",
+        "colors": []
+      },
+      {
+        "slot": "head",
+        "id": "head-square",
+        "colors": [5, 0]
+      },
+      {
+        "slot": "hat",
+        "id": "hat-cap",
+        "colors": [14]
+      },
+      {
+        "slot": "top",
+        "id": "top-sweater",
+        "colors": [11]
+      },
+      {
+        "slot": "bottom",
+        "id": "bottom-trousers",
+        "colors": [22]
+      },
+      {
+        "slot": "shoes",
+        "id": "shoes-pebble",
+        "colors": [0, 0]
+      }
+    ]
+  },
+  "stands": "poste-buvette",
+  "voice": "bouncy",
+  "pocketsFull": "Plus de poche libre ? Bois-le sur place, c'est ce qu'il y a de mieux.",
+  "life": {
+    "home": "gare-aile-est",
+    "schedule": [
+      {
+        "from": 270,
+        "to": 300,
+        "at": {
+          "object": "ville-buvette-quai-9",
+          "side": "behind"
+        },
+        "activity": "rouler-son-comptoir",
+        "gesture": null
+      },
+      {
+        "from": 300,
+        "to": 600,
+        "at": {
+          "object": "ville-buvette-quai-9",
+          "side": "behind"
+        },
+        "activity": "tenir-la-buvette",
+        "gesture": null,
+        "shop": "buvette-du-quai-9"
+      },
+      {
+        "from": 600,
+        "to": 990,
+        "at": {
+          "indoors": "gare-aile-est"
+        },
+        "activity": "faire-la-sieste",
+        "gesture": null
+      },
+      {
+        "from": 990,
+        "to": 1020,
+        "at": {
+          "object": "ville-buvette-quai-9",
+          "side": "behind"
+        },
+        "activity": "rouler-son-comptoir",
+        "gesture": null
+      },
+      {
+        "from": 1020,
+        "to": 1200,
+        "at": {
+          "object": "ville-buvette-quai-9",
+          "side": "behind"
+        },
+        "activity": "tenir-la-buvette",
+        "gesture": null,
+        "shop": "buvette-du-quai-9"
+      },
+      {
+        "from": 1200,
+        "to": 270,
+        "at": {
+          "indoors": "gare-aile-est"
+        },
+        "activity": "rentrer",
+        "gesture": null
+      }
+    ],
+    "greeting": "joy",
+    "reactions": [
+      {
+        "act": "runs",
+        "emote": "surprise"
+      },
+      {
+        "act": "dirty",
+        "emote": "smell"
+      }
+    ],
+    "gifts": {
+      "loved": ["tarte-aux-pommes"],
+      "liked": ["pain"],
+      "disliked": []
+    },
+    "arrives": null,
+    "leaves": null
+  }
+}

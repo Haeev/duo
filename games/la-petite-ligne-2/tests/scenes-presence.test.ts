@@ -405,6 +405,19 @@ describe('présence des joueurs pendant une attente', () => {
     expect(note()).toMatch(/heure est passée/);
   });
 
+  it('restés dans le secteur, ils sont prévenus avant l’abandon, et on leur dit de revenir (BD03)', () => {
+    const sim = vigil();
+    both(sim, 'hd');
+    const note = (me: 0 | 1): string => sceneCardModel(sim.world, content, me)?.note ?? '';
+    sim.world.minutes = 355 + SCENE_WAITING.nearbyMinutes - SCENE_WAITING.warningMinutes - 5;
+    expect(note(0)).toBe('');
+    sim.world.minutes += 10;
+    for (const me of [0, 1] as const) expect(note(me)).toMatch(/revenez/);
+    expect(untilMissed(sim, 10)).toEqual([]);
+    sim.world.minutes = 355 + SCENE_WAITING.nearbyMinutes + 5;
+    expect(untilMissed(sim, LONG)).toEqual(['l-autorail-creme']);
+  });
+
   it('une veillée de chaque soir ne renvoie pas à la prochaine fête (AW05)', () => {
     const text = missedText(content, AUBRUNE, 'la-veillee-du-quai');
     expect(text).toMatch(/18\sh\s30/);

@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "id": "tourtes-de-paulette",
+  "name": "Tourtes de Paulette",
+  "keeper": "tourtiere",
+  "hours": {
+    "from": 660,
+    "to": 1380
+  },
+  "sells": [
+    {
+      "item": "tourte-du-quai",
+      "price": 1300,
+      "dailyStock": 2,
+      "restockDays": 7
+    },
+    {
+      "item": "pain-perdu",
+      "price": 260,
+      "dailyStock": 6
+    },
+    {
+      "item": "pomme-cuite",
+      "price": 150,
+      "dailyStock": 6
+    }
+  ],
+  "buys": [],
+  "refusal": "Tout ce que je vends, je l'ai fait. Tout ce que tu vends, je m'en méfie.",
+  "lines": {
+    "bought": "Mange-la tant qu'elle fume, et à deux si tu peux.",
+    "noMoney": "Pas assez. La tourte, c'est deux jours de travail, pas deux sous."
+  },
+  "talk": {
+    "open": "Elles sont à quoi, tes tourtes ?",
+    "leave": "Je repasserai !"
+  }
+}

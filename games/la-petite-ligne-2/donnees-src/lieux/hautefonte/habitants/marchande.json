@@ -47,6 +47,16 @@
     "schedule": [
       {
         "from": 388,
+        "to": 420,
+        "at": {
+          "object": "ville-etal-marchande",
+          "side": "behind"
+        },
+        "activity": "garnir-son-etal",
+        "gesture": null
+      },
+      {
+        "from": 420,
         "to": 1140,
         "at": {
           "object": "ville-etal-marchande",
