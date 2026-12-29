@@ -99,7 +99,7 @@ export function heldMeal(
     item: stack.item,
     refusal:
       content.items[stack.item]?.story === true || awaitedByQuest(look, stack.item)
-        ? 'story-item'
+        ? 'quest-meal'
         : eatRefusal(look, player, stack.item),
   };
 }

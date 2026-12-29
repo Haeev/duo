@@ -43,6 +43,7 @@ import { Platform } from './platform';
 import { APP_ORIGIN, handleAppProtocol, handleGameProtocol, registerSchemes } from './protocols';
 import { hardenSession } from './security';
 import { AppVersionChecker, REPOSITORY_URL, VERSION_FILE_URL } from './versions';
+import { startSafely } from './startup';
 import { AppWindow } from './window';
 
 const APP_USER_MODEL_ID = 'io.github.haeev.duo';
@@ -59,7 +60,26 @@ if (!app.requestSingleInstanceLock()) {
 } else {
   registerSchemes();
   crashReporter.start({ uploadToServer: false });
-  void app.whenReady().then(start);
+  void app.whenReady().then(() =>
+    startSafely(start, {
+      journal: async (message) => {
+        const journal = createJournal(
+          path.join(app.getPath('userData'), 'logs'),
+          systemSanitizer(),
+        );
+        journal.write('error', 'app', 'start-failed', { message });
+        await journal.flush();
+      },
+      tell: (title, body) => {
+        // La boîte attend un clic, que personne ne donne pendant un essai.
+        if (DUO_TEST) process.stderr.write(`${title}\n${body}\n`);
+        else dialog.showErrorBox(title, body);
+      },
+      leave: () => {
+        app.exit(1);
+      },
+    }),
+  );
 }
 
 const isMac = process.platform === 'darwin';

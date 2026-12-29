@@ -12,7 +12,7 @@ import type { ReadonlyWorld } from '../etat/monde';
 import type { GameView } from '../session';
 import type { StepInput } from '../simulation/noyau/entrees';
 import { choiceTakesKeys, gestureAsked } from '../simulation/scenes/attente';
-import { serviceOf } from '../simulation/service/lecture';
+import { postOf, serviceOf } from '../simulation/service/lecture';
 import { riddenBy } from '../simulation/vehicules/places';
 import type { ShownTarget } from './cible-montree';
 import type { PressJournal } from './journal-des-touches';
@@ -165,8 +165,9 @@ export function createControls(options: ControlsOptions): Controls {
   // relâchée et que le délai en temps réel soit passé: un Espace tardif ne rouvre pas la conversation.
   let actLocked = false;
   let unlockAt = 0;
-  // Après un geste de service, on enchaîne: un appui neuf pendant ce verrou attend sa fin (l'endroit
-  // de la partie où il est donné). Celui qui a fini le geste, lui, n'agit jamais.
+  // Après un geste de service, on enchaîne: un appui neuf pendant ce verrou attend sa fin. On garde où
+  // en était la partie et ce que montrait la bulle: si l'un change, il s'oublie. Celui qui a fini le
+  // geste, lui, n'agit jamais.
   let gestureSeenAt = -Infinity;
   let afterGesture = false;
   let waiting: string | null = null;
@@ -324,13 +325,18 @@ export function createControls(options: ControlsOptions): Controls {
       beatShown = beatNow;
       pressAsked = press;
       if (asked === 'hold' || (asked === 'press' && act)) actLocked = false;
-      if (captured || asked !== null || !actLocked) waiting = null;
+      const onDuty =
+        world !== null &&
+        local !== null &&
+        postOf({ content: view.content, world }, local) !== null;
+      if (captured || asked !== null || !actLocked || !onDuty) waiting = null;
+      const bubble = `${here}|${target ?? ''}|${verb ?? ''}`;
       if (actLocked) {
         const free = now() >= unlockAt;
-        if (act && afterGesture && !captured && asked === null) waiting = here;
+        if (act && afterGesture && onDuty && !captured && asked === null) waiting = bubble;
         if (free && waiting !== null) {
           // Une image figée ne le joue pas en retard: il ne vaut qu'autour de la fin du verrou.
-          act = waiting === here && now() - unlockAt < tuning.actReleaseGuardMs;
+          act = waiting === bubble && now() - unlockAt < tuning.actReleaseGuardMs;
           waiting = null;
           actLocked = false;
         } else if (free && !input.isDown('act')) actLocked = false;

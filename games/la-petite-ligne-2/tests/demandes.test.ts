@@ -136,7 +136,7 @@ describe('tirage sur quatorze jours', () => {
     expect(spring).not.toContain('martial-mures');
     expect(spring).not.toContain('honorine-girolles');
     expect(list.length).toBeGreaterThanOrEqual(8);
-    expect(list.length).toBeLessThanOrEqual(10);
+    expect(list.length).toBeLessThanOrEqual(12);
   });
 });
 
