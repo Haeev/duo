@@ -60,6 +60,8 @@ export interface SceneWaitingSettings {
    * plein jour. Tant qu'ils essaient, la scène reste.
    */
   readonly onStageMinutes: number;
+  /** La carte prévient les joueurs ce temps avant `onStageMinutes` (min de jeu). */
+  readonly warningMinutes: number;
   /** Un joueur à moins de cela (m) d'un point où la scène se joue y est présent. */
   readonly stageRadius: number;
   /**
@@ -77,6 +79,7 @@ export const SCENE_WAITING: SceneWaitingSettings = {
   nearbyMinutes: 60,
   nearbyRadius: 25,
   onStageMinutes: 120,
+  warningMinutes: 30,
   stageRadius: 10,
   releaseGraceSeconds: 0.4,
   unheardSeconds: 2,
