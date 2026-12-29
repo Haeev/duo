@@ -16,3 +16,4 @@
 - `lisere-toit-du-tram-avant-apres.webp`: portière visée; à gauche (tramway), le toit du lanterneau devenait blanc vif; à droite, le liseré ne le recouvre plus.
 - `talus-du-tunnel-avant-apres.webp`: tête du tunnel, en (365,7; 54,5), (365,7; 56,5) et vue du dessus; avant en haut (la joueuse dans le talus jusqu’à la taille, puis au cou), après en bas: aucun talus là où le plan laisse marcher.
 - `proposition-joueuse-dans-le-tunnel.webp`: PROPOSITION, pas dans le jeu. Tunnel à 10 h: à gauche aujourd’hui; au milieu et à droite, une lueur douce qui suit chaque joueur dans une pièce aveugle (3 m, puis 3,4 m et plus forte).
+- `jh01-lisere-sans-orphelins-avant-apres.webp`: tessons du lavoir, caillou de la grève et banc du quai, visés, agrandis cinq fois; avant en haut (un point orphelin sur l’herbe, celui d’un tesson enfoui), après en bas (les morceaux enfouis n’ont plus de liseré, le reste est inchangé).
