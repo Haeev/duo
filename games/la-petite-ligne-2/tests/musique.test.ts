@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { bandOf, choose, jingleForEvent, type MusicContext } from '../src/audio/musique/choix';
 import { createMusicDirector, type MusicOptions } from '../src/audio/musique/regie';
-import { Pacer } from '../src/audio/musique/rythme';
+import { Silences } from '../src/audio/musique/rythme';
 import { loadMusicTable, parseMusicTable } from '../src/audio/musique/table';
 import type { GameEvent } from '../src/simulation/noyau/evenements';
 import { gameContent } from './aides';
@@ -124,7 +124,9 @@ describe('choix de la musique', () => {
     expect(choose(table, at({ zone: 'riviere', hour: 23 })).rule).toBe('riviere-la-nuit');
     expect(choose(table, at({ phase: 'travel' })).track).toBe('train');
     expect(choose(table, at({ scene: 'sonnerie', hour: 15 })).track).toBe('mystere');
-    expect(choose(table, at({ hour: 5.1 })).track).toBe('mystere');
+    // 5 h 12: l'ambiance seule jusqu'aux deux coups, le mystère après.
+    expect(choose(table, at({ hour: 5.1 })).track).toBeNull();
+    expect(choose(table, at({ hour: 5.4 })).track).toBe('mystere');
     expect(choose(table, at({ events: ['fete-d-essai'], hour: 20 })).track).toBe('fete');
   });
 
@@ -186,30 +188,33 @@ describe('jingles', () => {
 });
 
 describe('rythme des silences', () => {
-  const rng = {
-    float: (a: number, b: number): number => (a + b) / 2,
-  } as unknown as ConstructorParameters<typeof Pacer>[0];
   const pacing: { playSeconds: [number, number]; quietSeconds: [number, number] } = {
     playSeconds: [10, 10],
     quietSeconds: [5, 5],
   };
+  /** Ce que l'air fait à chaque seconde, au milieu de sa boucle: il ne finit aucun silence. */
+  const heard = (silences: Silences, rhythm: typeof pacing | null, seconds: number): boolean[] =>
+    Array.from({ length: seconds }, (_, t) => !silences.quiet('essai', rhythm, t, 1000));
 
-  it('joue, se tait, puis revient', () => {
-    const pacer = new Pacer(rng);
-    const seen: (string | null)[] = [];
-    for (let i = 0; i < 40; i++) seen.push(pacer.update(1, 'a', pacing).track);
-    expect(seen.slice(0, 9).every((t) => t === 'a')).toBe(true);
-    expect(seen.slice(9, 14).every((t) => t === null)).toBe(true);
-    expect(seen.slice(14, 23).every((t) => t === 'a')).toBe(true);
-    expect(seen[24]).toBeNull();
+  it('même heure, même silence sur deux machines', () => {
+    const mac = heard(new Silences(7, 0), pacing, 600);
+    expect(mac).toContain(false);
+    expect(heard(new Silences(7, 0), pacing, 600)).toEqual(mac);
   });
 
-  it('change de morceau sans repartir de zéro, et ne se tait jamais sans rythme', () => {
-    const pacer = new Pacer(rng);
-    for (let i = 0; i < 6; i++) pacer.update(1, 'a', pacing);
-    for (let i = 0; i < 3; i++) expect(pacer.update(1, 'b', pacing).track).toBe('b');
-    expect(pacer.update(1, 'b', pacing).track).toBeNull();
-    for (let i = 0; i < 50; i++) expect(pacer.update(1, 'b', null).track).toBe('b');
+  it('un silence reste entre ses bornes, et la plage de jeu aussi', () => {
+    const line = heard(new Silences(7, 0), pacing, 600)
+      .map((on) => (on ? 'a' : '.'))
+      .join('');
+    const quiet = line.match(/(?<=a)\.+(?=a)/g) ?? [];
+    const play = line.match(/(?<=\.)a+(?=\.)/g) ?? [];
+    expect(quiet.length).toBeGreaterThan(30);
+    expect(new Set(quiet.map((q) => q.length))).toEqual(new Set([5]));
+    expect(new Set(play.map((p) => p.length))).toEqual(new Set([10]));
+  });
+
+  it('ne se tait jamais sans rythme', () => {
+    expect(heard(new Silences(7, 0), null, 600)).not.toContain(false);
   });
 });
 
@@ -290,15 +295,25 @@ describe('régie', () => {
         return () => undefined;
       },
     } as unknown as MusicOptions['view'];
-    const director = createMusicDirector({
+    // L'heure de session avance avec les images.
+    let now = 0;
+    const made = createMusicDirector({
       host,
       view,
       table: tableToUse,
       assetUrl: (f) => `/${f}`,
       random: rand,
+      sessionNow: () => now * 1000,
       load: () =>
         Promise.resolve({ duration: 70, length: 1, numberOfChannels: 1 } as unknown as AudioBuffer),
     });
+    const director = {
+      ...made,
+      frame: (dt: number): void => {
+        now += dt;
+        made.frame(dt);
+      },
+    };
     return {
       director,
       started,
@@ -323,7 +338,10 @@ describe('régie', () => {
     const loops = started.slice(1);
     expect(loops.length).toBe(2);
     for (const loop of loops) {
-      expect(loop.offset).toBe(1);
+      // L'amorce (1 s), puis la position de l'heure de session au départ, entre 5 et 10 s.
+      expect(loop.offset).toBe(loops[0]?.offset);
+      expect(loop.offset).toBeGreaterThanOrEqual(1 + 5);
+      expect(loop.offset).toBeLessThanOrEqual(1 + 10.05);
       expect(loop.loopStart).toBe(1);
       expect(loop.loopEnd).toBe(81);
     }
@@ -333,6 +351,7 @@ describe('régie', () => {
   it('se tait selon le rythme puis revient, et joue un jingle sur un événement', async () => {
     const copy = structuredClone(table);
     copy.pacings.normal = { playSeconds: [20, 20], quietSeconds: [10, 10] };
+    copy.timing.arrivalPlaySeconds = 0;
     const { director, started, send } = setup(parseMusicTable(copy));
     await director.ready();
     for (let i = 0; i < 12; i++) director.frame(1);

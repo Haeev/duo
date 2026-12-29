@@ -42,15 +42,3 @@ export function loadSettings(
     return fallback;
   }
 }
-
-export function saveSettings(
-  tuning: Tuning,
-  storage: Pick<Storage, 'setItem'> | null,
-  settings: AudioSettings,
-): void {
-  try {
-    storage?.setItem(tuning.storageKey, JSON.stringify(settings));
-  } catch {
-    // Stockage plein ou refusé: les réglages valent pour la séance seulement.
-  }
-}

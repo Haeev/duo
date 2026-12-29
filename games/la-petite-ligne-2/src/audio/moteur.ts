@@ -19,18 +19,13 @@ import { Babbler } from './babil';
 import { dbToGain, place, type Placement } from './espace';
 import { StepTracker, stepSound } from './pas';
 import { VoicePool } from './pool';
-import {
-  categoryGain,
-  defaultSettings,
-  loadSettings,
-  saveSettings,
-  type AudioSettings,
-} from './reglages';
+import { categoryGain, defaultSettings, loadSettings, type AudioSettings } from './reglages';
 import { soundsForEvent, type EventSound, type HeardEvent } from './regles';
 import { heldPick, heldValue, JointTracker, type JointHit } from './tenus';
 import { CATEGORIES, type Category, type SoundDef } from './schemas';
 import type { AudioTables } from './table';
 import { generalVolumeOf } from './general';
+import { changedFields, keepFields } from '../plateforme/champs-valides';
 
 /** Ce que le moteur demande à la plateforme audio (le module `audio` du SDK le fournit). */
 export interface AudioHost {
@@ -511,9 +506,10 @@ export function createAudioEngine(options: AudioEngineOptions): AudioEngine {
     frame,
     settings: () => settings,
     setSettings(patch) {
-      settings = { ...settings, ...patch };
+      const changed = changedFields(settings, patch);
+      settings = { ...settings, ...changed };
       applySettings();
-      saveSettings(tables.tuning, storage, settings);
+      keepFields(storage, tables.tuning.storageKey, changed);
     },
     stats: () => ({ loaded: buffers.size, missing, voices: active.size }),
     ready: () => loading,
