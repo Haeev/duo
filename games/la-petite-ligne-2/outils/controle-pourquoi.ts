@@ -75,10 +75,23 @@ function readData(dir: string, prefix = ''): Record<string, unknown> {
   return files;
 }
 
+/**
+ * Les données du paquet; d'un lieu à lots, monté sans ses notes, le plan et la carte entiers que
+ * `pnpm lieu` a laissés dans `.atelier/`.
+ */
+export function studioData(root: string): Record<string, unknown> {
+  const files = readData(join(root, 'donnees'));
+  const whole = join(root, '.atelier', 'lieux');
+  if (existsSync(whole))
+    for (const [path, value] of Object.entries(readData(whole, 'lieux/')))
+      if (path in files) files[path] = value;
+  return files;
+}
+
 function main(args: readonly string[]): void {
-  const data = join(dirname(fileURLToPath(import.meta.url)), '..', 'donnees');
-  if (!existsSync(data)) throw new Error('dossier donnees/ introuvable');
-  const missing = missingReasons(readData(data), args[0] ?? null);
+  const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+  if (!existsSync(join(root, 'donnees'))) throw new Error('dossier donnees/ introuvable');
+  const missing = missingReasons(studioData(root), args[0] ?? null);
   if (missing.length === 0) {
     process.stdout.write('Tous les éléments posés ont leur « pourquoi ».\n');
     return;
