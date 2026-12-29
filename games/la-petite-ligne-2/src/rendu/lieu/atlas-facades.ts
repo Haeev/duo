@@ -16,8 +16,19 @@ export const ATLAS_UNIFORM = new Vector4(
   FACADE_ORDER.length,
   FACADE_ROW_COUNT,
   1.5 / CITY_SETTINGS.atlas.cell,
-  CITY_SETTINGS.litShare,
+  0,
 );
+
+/** Part des fenêtres de ville allumées à cette heure (`CITY_SETTINGS.litHours`). */
+export function litWindows(minutes: number): number {
+  let from: readonly [number, number] = CITY_SETTINGS.litHours[0];
+  for (const to of CITY_SETTINGS.litHours) {
+    if (minutes < to[0])
+      return from[1] + ((to[1] - from[1]) * (minutes - from[0])) / (to[0] - from[0]);
+    from = to;
+  }
+  return from[1];
+}
 
 let painter: Painter | null = null;
 let loading: Promise<void> | null = null;

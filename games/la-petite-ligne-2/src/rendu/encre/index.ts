@@ -56,7 +56,7 @@ import {
   type WindowLight,
 } from './matiere';
 import type { PaintedSign } from '../lieu/terrain-rendu';
-import { ATLAS_UNIFORM, createFacadeAtlas } from '../lieu/atlas-facades';
+import { ATLAS_UNIFORM, createFacadeAtlas, litWindows } from '../lieu/atlas-facades';
 import type { RenderSnapshot } from './mesure';
 import { InkMeter } from './panneau-mesure';
 import { createMotes, type Motes } from './particules';
@@ -734,6 +734,7 @@ export class InkKit {
     }
     this.lastMinutes = frame.minutes;
     this.clock.x = frame.minutes;
+    ATLAS_UNIFORM.w = litWindows(frame.minutes);
     this.lastSheet = frame.sheet;
     this.lastIndoor = closed;
     // Rendu saturé: on laisse la main au reste du jeu (voir `INK_SETTINGS.breath`).
