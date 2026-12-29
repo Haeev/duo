@@ -12,7 +12,7 @@
       "steps": [
         {
           "id": "arrivee",
-          "objective": "Descends sur le quai de la voie 9 bis, avec ta moitié.",
+          "objective": "Porte ta valise à la consigne, au bout du quai, côté hall.",
           "target": {
             "point": "consigne"
           },
