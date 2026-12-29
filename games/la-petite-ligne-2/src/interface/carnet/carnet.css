@@ -149,7 +149,7 @@
   align-items: center;
   gap: 0.625rem;
 }
-/* « 2 à relire »: une conversation entendue sans ce joueur, sur la carte de sa suite. */
+/* « 2 à lire »: une conversation entendue sans ce joueur, sur la carte de sa suite. */
 .lpl-ui .a-relire {
   flex: none;
 }
