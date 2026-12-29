@@ -185,6 +185,9 @@ describe('contrôle des dialogues au chargement', () => {
       /[^\u00a0][:;!?»](?!\d)|«[^\u00a0]/.test(s.doneText ?? ''),
     );
     expect(loose.map(({ s }) => s.doneText)).toEqual([]);
+    // « 5 h 12 », « 42 grammes »: un nombre ne se sépare pas de ce qu'il compte.
+    const split = told.filter(({ s }) => /\d \p{L}|\bh \d/u.test(s.doneText ?? ''));
+    expect(split.map(({ s }) => s.doneText)).toEqual([]);
   });
 
   it('refuse un réveil au choix sans scène d’avant l’aube', () => {
