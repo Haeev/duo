@@ -2,8 +2,11 @@
 // carte, la vraie table et la vraie régie, sans zone donnée à la main.
 import { describe, expect, it } from 'vitest';
 import { choose, type MusicContext } from '../src/audio/musique/choix';
+import { checkMusicTable } from '../src/audio/musique/contenu';
+import type { MusicTable } from '../src/audio/musique/schemas';
 import { loadMusicTable, parseMusicTable } from '../src/audio/musique/table';
 import { ZoneFollower, zoneIn } from '../src/audio/musique/zones';
+import { lotPlaces } from '../src/donnees/lots';
 import type { WorldState } from '../src/etat/monde';
 import { zoneAt } from '../src/simulation/lieux/index';
 import { gameContent, newSim } from './aides';
@@ -173,18 +176,21 @@ describe('musique selon la zone', () => {
     for (const [place, names] of Object.entries(table.zones))
       for (const id of Object.keys(names))
         expect(content.places[place]?.map.zones?.[id], `${place}.${id}`).toBeDefined();
-    const copy = structuredClone(table);
-    copy.rules.push({ id: 'faute', when: { zones: ['nulle-part'] }, play: null, pacing: 'steady' });
-    expect(() => parseMusicTable(copy)).toThrow(/\(faute\): zone inconnue « nulle-part »/);
-    const foreign = structuredClone(table);
-    foreign.rules.push({
-      id: 'ailleurs',
-      when: { places: ['aubrune', 'essai-gare'], zones: ['riviere'] },
-      play: null,
-      pacing: 'steady',
-    });
-    expect(() => parseMusicTable(foreign)).toThrow(
-      /\(ailleurs\): « essai-gare » n'a aucune zone de la règle/,
-    );
+    const problems = (rule: MusicTable['rules'][number]): string => {
+      const copy = structuredClone(table);
+      copy.rules.push(rule);
+      return checkMusicTable(parseMusicTable(copy), content, lotPlaces).join('\n');
+    };
+    expect(
+      problems({ id: 'faute', when: { zones: ['nulle-part'] }, play: null, pacing: 'steady' }),
+    ).toMatch(/\(faute\): zone inconnue « nulle-part »/);
+    expect(
+      problems({
+        id: 'ailleurs',
+        when: { places: ['aubrune', 'essai-gare'], zones: ['riviere'] },
+        play: null,
+        pacing: 'steady',
+      }),
+    ).toMatch(/\(ailleurs\): « essai-gare » n'a aucune zone de la règle/);
   });
 });

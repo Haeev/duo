@@ -20,22 +20,7 @@ export function parseMusicTable(data: unknown): MusicTable {
   const table = result.output;
   const problems: string[] = [];
   const roles = new Set(Object.values(table.tracks).flatMap((t) => Object.keys(t.stems)));
-  const zones = new Set(Object.values(table.zones).flatMap((names) => Object.values(names)));
   const checkWhen = (when: When, where: string): void => {
-    for (const zone of when.zones ?? [])
-      if (!zones.has(zone)) problems.push(`${where}: zone inconnue « ${zone} »`);
-    // Une zone n'existe que dans son lieu: chaque lieu de la règle doit en avoir une, et chaque
-    // zone un lieu, sinon ce couple ne jouerait jamais.
-    if (when.zones !== undefined && when.places !== undefined) {
-      const named = when.places.map((place) => new Set(Object.values(table.zones[place] ?? {})));
-      when.places.forEach((place, i) => {
-        if (!when.zones?.some((zone) => named[i]?.has(zone)))
-          problems.push(`${where}: « ${place} » n'a aucune zone de la règle`);
-      });
-      for (const zone of when.zones)
-        if (zones.has(zone) && !named.some((names) => names.has(zone)))
-          problems.push(`${where}: aucun lieu de la règle n'a la zone « ${zone} »`);
-    }
     for (const band of when.bands ?? [])
       if (!(band in table.bands)) problems.push(`${where}: tranche inconnue « ${band} »`);
   };

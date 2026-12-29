@@ -54,11 +54,13 @@ Pendant un air joué par les joueurs, la régie se tait (`hush`; pour celui qui 
 
 ## Recette: donner un morceau à une zone ou à un intérieur
 
+Une zone de musique tracée exprès par le plan (`musicZones` de la carte: `[{ "name": "riviere", "polygon": [...] }]`) passe avant les zones du jeu, et son `name` est déjà celui des règles: fais seulement les étapes 3 à 5. Sinon:
+
 1. Trouve l'identifiant: une zone de `zones` de la carte du lieu, ou le nom de fichier d'un de ses `interieurs/`.
 2. Nomme-le dans `zones` de `musique.json`: `"aubrune": { "r": "riviere", "eglise": "eglise" }`.
 3. Ajoute une règle avant les règles générales du lieu, toujours avec `places`: `{ "id": "eglise", "when": { "places": ["aubrune"], "zones": ["eglise"] }, "play": "bourg-nuit", "pacing": "rare" }`.
 4. Rien d'autre: une zone compte après `timing.zoneHoldSeconds` (une simple traversée ne change rien), une porte passée après `timing.doorHoldSeconds`, et le morceau quitté depuis moins de `timing.resumeSeconds` reprend où il en était.
-5. `pnpm test`: un lieu, une zone, une scène ou une fête mal écrits sont refusés avec le nom de la règle (`table.ts`, `contenu.ts`), en jeu comme dans les essais.
+5. `pnpm test`: un lieu, une zone, une scène ou une fête mal écrits sont refusés avec le nom de la règle (`contenu.ts`), en jeu comme dans les essais.
 
 Exemple complet, lieu factice compris: `tests/musique-lieux.test.ts`.
 

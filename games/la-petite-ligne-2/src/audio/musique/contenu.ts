@@ -6,6 +6,7 @@
  */
 import type { Content, PlaceContent } from '../../donnees/charger';
 import type { MusicTable, When } from './schemas';
+import type { PlaceForMusic } from './zones';
 
 /** Les fautes, une par ligne; vide: la table suit le contenu. */
 export function checkMusicTable(
@@ -18,6 +19,15 @@ export function checkMusicTable(
   const checkPlaces = (places: Iterable<string>, where: (place: string) => string): void => {
     for (const place of places)
       if (!known(place)) problems.push(`${where(place)}: lieu inconnu « ${place} »`);
+  };
+
+  /** Noms de zones qu'on peut entendre dans ce lieu: ceux de la table et ceux du plan. */
+  const zonesOf = (id: string): ReadonlySet<string> => {
+    const place: PlaceForMusic | undefined = content.places[id];
+    return new Set([
+      ...Object.values(table.zones[id] ?? {}),
+      ...(place?.map.musicZones ?? []).map((zone) => zone.name),
+    ]);
   };
 
   const checkNames = (
@@ -37,6 +47,14 @@ export function checkMusicTable(
   };
   const checkWhen = (when: When, where: string): void => {
     checkPlaces(when.places ?? [], () => where);
+    checkNames(when.zones, when.places, `${where}: zone inconnue`, (place, name) =>
+      zonesOf(place).has(name),
+    );
+    // Une zone n'existe que dans son lieu: un lieu sans aucune zone de la règle ne la jouerait jamais.
+    if (when.zones !== undefined)
+      for (const place of when.places ?? [])
+        if (place in content.places && !when.zones.some((zone) => zonesOf(place).has(zone)))
+          problems.push(`${where}: « ${place} » n'a aucune zone de la règle`);
     checkNames(
       when.scenes,
       when.places,
@@ -68,6 +86,11 @@ export function checkMusicTable(
       if (onMap && room) problems.push(`zones.${id}.${zone}: zone et intérieur du même nom`);
     }
   }
+  const whens = [...table.rules, ...table.modifiers].map((entry) => entry.when);
+  for (const [id, place] of Object.entries<PlaceForMusic>(content.places))
+    for (const { name } of place.map.musicZones ?? [])
+      if (!whens.some((w) => w.zones?.includes(name) && (w.places?.includes(id) ?? true)))
+        problems.push(`lieux/${id}/carte.json: musicZones: aucune règle ne lit « ${name} »`);
   for (const [id, place] of Object.entries(content.places))
     for (const track of Object.values(place.def.music ?? {}))
       if (!(track in table.tracks))

@@ -16,22 +16,43 @@ export function zoneIn(zones: MapDef['zones'], x: number, y: number): string | n
   return null;
 }
 
-/** Identifiant de l'intérieur ou de la zone sous (x, y), `null` ailleurs. */
-export function areaIn(
-  place: Pick<PlaceContent, 'map' | 'interiors'>,
-  x: number,
-  y: number,
-): { readonly id: string | null; readonly indoor: boolean } {
-  for (const { id, at, width, height } of place.interiors)
-    if (x >= at.x && y >= at.y && x <= at.x + width && y <= at.y + height)
-      return { id, indoor: true };
-  return { id: zoneIn(place.map.zones, x, y), indoor: false };
+/** Zone de musique tracée par le plan (`musicZones` de `carte.json`). */
+export interface MusicZone {
+  /** Le nom que lisent les règles, tel quel. */
+  readonly name: string;
+  readonly polygon: readonly (readonly [number, number])[];
+}
+
+export interface PlaceForMusic {
+  readonly map: Pick<MapDef, 'zones'> & { readonly musicZones?: readonly MusicZone[] | undefined };
+  readonly interiors: PlaceContent['interiors'];
 }
 
 export interface HeardZone {
   /** Nom que la table donne à cet endroit, `null`: aucun. */
   readonly zone: string | null;
   readonly indoor: boolean;
+}
+
+/**
+ * Ce qu'on entend sous (x, y): l'intérieur, sinon la première zone de musique du plan, sinon la
+ * zone du jeu. `names`: les noms que la table donne aux intérieurs et aux zones du jeu de ce lieu.
+ */
+export function heardAt(
+  place: PlaceForMusic,
+  names: Readonly<Record<string, string>>,
+  x: number,
+  y: number,
+): HeardZone {
+  for (const { id, at, width, height } of place.interiors)
+    if (x >= at.x && y >= at.y && x <= at.x + width && y <= at.y + height)
+      return { zone: names[id] ?? null, indoor: true };
+  const cx = Math.floor(x) + 0.5;
+  const cy = Math.floor(y) + 0.5;
+  const drawn = place.map.musicZones?.find((zone) => insidePolygon(cx, cy, zone.polygon));
+  if (drawn !== undefined) return { zone: drawn.name, indoor: false };
+  const id = zoneIn(place.map.zones, x, y);
+  return { zone: id === null ? null : (names[id] ?? null), indoor: false };
 }
 
 /**

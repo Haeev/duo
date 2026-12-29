@@ -22,7 +22,7 @@ import { choose, jingleForEvent, type MusicChoice, type MusicContext } from './c
 import { loadMusicSettings, saveMusicSettings, type MusicSettings } from './reglages';
 import { Pacer } from './rythme';
 import type { MusicTable } from './schemas';
-import { areaIn, ZoneFollower } from './zones';
+import { heardAt, ZoneFollower } from './zones';
 
 export interface MusicHost {
   readonly context: BaseAudioContext;
@@ -384,10 +384,11 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
   /** Zone du joueur de cette machine, du nom que la table lui donne. */
   function zoneNow(dt: number, place: string, at: { x: number; y: number } | null): string | null {
     const here = view.content.places[place];
-    const { id, indoor } =
-      at === null || here === undefined ? { id: null, indoor: false } : areaIn(here, at.x, at.y);
-    const zone = id === null ? null : (table.zones[place]?.[id] ?? null);
-    return follower.update(dt, place, { zone, indoor });
+    const heard =
+      at === null || here === undefined
+        ? { zone: null, indoor: false }
+        : heardAt(here, table.zones[place] ?? {}, at.x, at.y);
+    return follower.update(dt, place, heard);
   }
 
   function contextNow(dt: number): MusicContext | null {

@@ -40,7 +40,7 @@ export const JingleSchema = v.strictObject({
 /** Conditions d'une règle: chaque champ présent doit convenir, une liste convient si elle contient la valeur. */
 export const WhenSchema = v.strictObject({
   places: v.exactOptional(v.array(IdSchema)),
-  /** Zone où se tient le joueur de cette machine, du nom donné par `zones` de la table. */
+  /** Zone où se tient le joueur de cette machine: nom donné par le plan (`musicZones`) ou par `zones` de la table. */
   zones: v.exactOptional(v.array(IdSchema)),
   bands: v.exactOptional(v.array(IdSchema)),
   weathers: v.exactOptional(v.array(v.picklist(WEATHERS))),
