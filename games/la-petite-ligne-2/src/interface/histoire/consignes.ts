@@ -337,13 +337,16 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
     },
     onEvent(event, me, now) {
       const world = latest?.world;
-      if (event.type === 'talk_ended' && event.farewell === true && event.player === me) {
-        setText(missed, farewellText(options.content, world?.common.place ?? '', event.villager));
+      if (event.type === 'talk_ended' && event.farewell !== undefined && event.player === me) {
+        setText(
+          missed,
+          farewellText(options.content, world?.common.place ?? '', event.villager, event.farewell),
+        );
         missed.hidden = missed.textContent === '';
         missedUntil = now + HISTOIRE_SETTINGS.farewellMs;
       }
-      if (event.type === 'scene_ended' && event.missed === true && world !== undefined) {
-        setText(missed, missedText(options.content, world.common.place, event.scene));
+      if (event.type === 'scene_ended' && event.missed !== undefined && world !== undefined) {
+        setText(missed, missedText(options.content, world.common.place, event.scene, event.missed));
         missed.hidden = missed.textContent === '';
         missedUntil = now + HISTOIRE_SETTINGS.missedMs;
       }

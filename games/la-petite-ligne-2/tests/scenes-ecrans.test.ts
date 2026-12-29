@@ -196,7 +196,7 @@ describe('consignes des scènes', () => {
     let lot: ScreensLot = never;
     const cards = overlay({ get: () => lot.get(), load: () => undefined, lost: () => false });
     cards.onEvent(
-      { type: 'scene_ended', scene: 'l-autorail-creme', completed: false, missed: true },
+      { type: 'scene_ended', scene: 'l-autorail-creme', completed: false, missed: 'away' },
       0,
       0,
     );
@@ -260,7 +260,11 @@ describe('consignes des scènes', () => {
     const sim = quietAubrune(content, 700);
     for (const me of [0, 1] as const) {
       const cards = overlay(here);
-      cards.onEvent({ type: 'talk_ended', player: 0, villager: 'anatole', farewell: true }, me, 0);
+      cards.onEvent(
+        { type: 'talk_ended', player: 0, villager: 'anatole', farewell: 'train' },
+        me,
+        0,
+      );
       cards.frame(sim.world, me, 0);
       if (me === 0) expect(shownText('.scene-missed')).toMatch(/En voiture/);
       else expect(shownText('.scene-missed')).toBeNull();

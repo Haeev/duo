@@ -49,13 +49,22 @@ export const HISTOIRE_TEXTS = {
     gauge: 'Avancement de {nom}',
     pin: 'Point à atteindre',
   },
-  /** Un habitant met fin à la conversation: son train part. */
-  farewell: { line: '{nom} : « {texte} »', words: 'Mon train part. À bientôt.' },
+  /** Un habitant met fin à la conversation: sa rame l'attend, ou il rentre à pied. */
+  farewell: {
+    line: '{nom} : « {texte} »',
+    train: 'Mon train part. À bientôt.',
+    foot: 'Je rentre. À bientôt.',
+  },
   /** Une scène à heure s'est abandonnée: l'heure est passée et plus personne n'y était. */
   missed: {
     hour: '« {titre} » : l’heure est passée et vous n’étiez plus là. Reviens avec ta moitié à {heure}, tout recommencera.',
     feast:
       '« {titre} » : l’heure est passée et vous n’étiez plus là. Ça recommencera à la prochaine fête ({fete}), à {heure}.',
+    /** Les joueurs y sont encore, mais le geste n'est pas fait et l'heure est loin. */
+    lateHour:
+      '« {titre} » : l’heure est passée, et le geste n’est pas fait. Reviens avec ta moitié à {heure}, tout recommencera.',
+    lateFeast:
+      '« {titre} » : l’heure est passée, et le geste n’est pas fait. Ça recommencera à la prochaine fête ({fete}), à {heure}.',
   },
   /** Répliques des scènes (bandeau bas, même habillage que le dialogue). */
   line: {

@@ -148,7 +148,7 @@ describe('présence des joueurs pendant une attente', () => {
     }
     expect(sceneNow(sim)).toBeNull();
     expect(told).toEqual([
-      { type: 'scene_ended', scene: 'l-autorail-creme', completed: false, missed: true },
+      { type: 'scene_ended', scene: 'l-autorail-creme', completed: false, missed: 'away' },
     ]);
     expect(missedText(content, AUBRUNE, 'l-autorail-creme')).toMatch(/L'autorail crème.*5\sh\s12/);
     const party = missedText(content, AUBRUNE, 'le-lumignon-de-la-barriere');
@@ -352,7 +352,33 @@ describe('présence des joueurs pendant une attente', () => {
     sim.world.minutes = 120 + SCENE_WAITING.onStageMinutes + 5;
     for (let i = 0; i < 20; i++) stepHeld(sim, [0]);
     expect(sceneNow(sim)?.id).toBe('le-geant-pale');
+    // Le dernier geste compte encore une minute (AZ05), pas plus.
+    expect(untilMissed(sim, SCENE_WAITING.idleSeconds - 5)).toEqual([]);
     expect(untilMissed(sim, 10)).toEqual(['le-geant-pale']);
+  });
+
+  it('restés à deux et qui essaient encore: le final ne s’abandonne pas (AZ05)', () => {
+    const sim = vigil();
+    moveTo(sim, 0, 'pn-s');
+    moveTo(sim, 1, 'quai');
+    sim.world.minutes = 345 + SCENE_WAITING.onStageMinutes + 10;
+    // Un essai d'une seconde toutes les vingt secondes, chacun son tour.
+    for (let round = 0; round < 6; round++) {
+      for (let i = 0; i < 30; i++) stepHeld(sim, [round % 2 === 0 ? 0 : 1]);
+      expect(untilMissed(sim, 20), `essai ${String(round)}`).toEqual([]);
+    }
+    expect(sceneNow(sim)?.id).toBe('l-autorail-creme');
+    const told: GameEvent[] = [];
+    for (let i = 0; i < LONG * 30; i++) {
+      stepHeld(sim, []);
+      told.push(...sim.events.filter((e) => e.type === 'scene_ended'));
+    }
+    // Ils sont toujours là: on ne leur dit pas qu'ils étaient partis.
+    expect(told).toMatchObject([{ scene: 'l-autorail-creme', missed: 'late' }]);
+    const text = missedText(content, AUBRUNE, 'l-autorail-creme', 'late');
+    expect(text).toMatch(/5\sh\s12/);
+    expect(text).not.toMatch(/plus là/);
+    expect(missedText(content, AUBRUNE, 'les-lisses-en-fleurs', 'late')).toMatch(/prochaine fête/);
   });
 
   it('une veillée de chaque soir ne renvoie pas à la prochaine fête (AW05)', () => {
