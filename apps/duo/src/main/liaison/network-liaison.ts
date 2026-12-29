@@ -103,6 +103,8 @@ export interface NetworkLiaisonOptions {
   readonly network: Pick<NetworkCommandLine, 'peers' | 'allowLoopback'> & {
     readonly port?: number;
   };
+  /** Des sauvegardes sont déjà là: sans clé connue, ce n'est pas une première rencontre. */
+  readonly partnerExpected?: () => boolean;
   /** Mémoire de la liaison (clés des duos, adresses retenues): `<userData>/reseau.json`. */
   readonly storePath?: string;
   readonly store?: LinkStore;
@@ -197,6 +199,9 @@ export class NetworkLiaison implements Liaison {
       externalSession: true,
       // Prototype: un duo se forme avec le Duo rencontré (question ouverte, ADR 0009 point 2).
       pairingPolicy: 'any',
+      ...(options.partnerExpected === undefined
+        ? {}
+        : { partnerExpected: options.partnerExpected }),
       config: this.configOverrides,
       driver: this.driver,
       log: (event, data) => {

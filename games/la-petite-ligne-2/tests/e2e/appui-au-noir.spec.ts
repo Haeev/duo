@@ -11,6 +11,8 @@ test.use({ viewport: { width: 240, height: 135 } });
 interface Tapped {
   /** Appuis donnés pendant que l'interface était cachée. */
   readonly inTheDark: number;
+  /** Dernier appui donné au noir (ms). */
+  readonly tappedAt: number;
   /** Première image éclairée à plein, et première où la main tient la case 1 (ms); `null`: jamais. */
   readonly litAt: number | null;
   readonly inHandAt: number | null;
@@ -26,7 +28,7 @@ async function tapInTheDark(side: Side, codes: readonly string[], next = false):
         world(): { players: { selected: number | null }[] } | null;
       }
       const probe = (window as unknown as { __lplSonde: Probe }).__lplSonde;
-      const out = { inTheDark: 0, litAt: null as number | null, inHandAt: null as number | null };
+      const out = { inTheDark: 0, tappedAt: 0, litAt: null as number | null, inHandAt: null as number | null };
       let due = 0;
       const frame = (): Promise<number> => new Promise((done) => requestAnimationFrame(done));
       for (;;) {
@@ -36,6 +38,7 @@ async function tapInTheDark(side: Side, codes: readonly string[], next = false):
         if (dark && now >= due) {
           due = now + 100;
           out.inTheDark += 1;
+          out.tappedAt = now;
           for (const code of codes)
             for (const type of ['keydown', 'keyup'])
               window.dispatchEvent(new KeyboardEvent(type, { code, bubbles: true }));

@@ -377,6 +377,7 @@ describe('HN01: un ordinateur que Duo ne reconnaît pas', () => {
     await until(net, 'même partie', () => a.journal.some((line) => line.event === 'duo-forme'));
     await shutdown(net, b);
     await rm(path.join(b.dir, 'reseau.json'));
+    await rm(path.join(b.dir, 'reseau.json.bak'), { force: true });
     const sent: string[] = [];
     const again = await bootMachine(net, 'Sacha', b.dir);
     running = { net, machines: [a, again] };

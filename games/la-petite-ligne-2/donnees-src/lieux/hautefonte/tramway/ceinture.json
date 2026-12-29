@@ -135,7 +135,7 @@
   },
   "gift": {
     "tickets": 2,
-    "said": "Quatre détails, quatre bons yeux: la Compagnie t'offre deux tickets."
+    "said": "Quatre détails, quatre bons yeux: la Compagnie t'offre {cadeau}."
   },
   "open": [
     {

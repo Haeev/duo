@@ -12,7 +12,7 @@ import { Emitter } from './emitter.ts';
 import type { Unsubscribe } from './emitter.ts';
 import type { SelfIdentity } from './handshake.ts';
 import type { ChannelMode, GamePayload, LinkHealth, LinkQuality, PeerInfo } from './link.ts';
-import { LinkManager } from './link-manager.ts';
+import { LinkManager, MAX_DUOS_TOLD } from './link-manager.ts';
 import type { ManualConnectResult, PairingPolicy } from './link-manager.ts';
 import { createNodeDriver } from './node-driver.ts';
 import { GamesUpdateSchema, ProfileUpdateSchema } from './protocol.ts';
@@ -29,7 +29,7 @@ import type {
 } from './session.ts';
 import { EMPTY_MEMORY, createMemoryStore } from './store.ts';
 import type { PairingApi } from './pairing.ts';
-import type { LinkMemory, LinkStore } from './store.ts';
+import type { LinkMemory, LinkStore, PairingRecord } from './store.ts';
 import type { DatagramSocket, NetworkDriver, StreamServer } from './transport.ts';
 
 /** Identité de cette machine, fournie par le principal (`machine.json`, ADR 0009). */
@@ -62,6 +62,8 @@ export interface LiaisonOptions {
   readonly profile: LiaisonProfile;
   readonly games?: readonly InstalledGame[];
   readonly setup?: 'done' | 'in-progress';
+  /** Ce Duo a déjà des données d'un duo (sauvegardes): sans clé connue, la suite demande un code. */
+  readonly partnerExpected?: () => boolean;
   /** Clés des duos et adresses retenues (`createFileStore(<userData>/reseau.json)` en production). */
   readonly store?: LinkStore;
   /** Port UDP et TCP de base (`--duo-port`). */
@@ -201,6 +203,9 @@ function compareSemver(a: string, b: string): number {
   return 0;
 }
 
+/** Disque muet: Duo se ferme quand même. */
+const STOP_WRITE_MS = 1000;
+
 /** Crée le réseau de Duo pour le processus principal. Rien n'écoute avant `start()` (CA-PF-079). */
 export function createLiaison(options: LiaisonOptions): Liaison {
   const config = createConfig({
@@ -233,12 +238,22 @@ export function createLiaison(options: LiaisonOptions): Liaison {
   let socket: DatagramSocket | null = null;
   let started = false;
   const timers: CancelTimer[] = [];
+  /** Dernière écriture de la mémoire: l'arrêt l'attend, sinon une clé oubliée ou neuve se perd. */
+  let written: Promise<void> = Promise.resolve();
   const events = new Emitter<LiaisonEvents>((error) => {
     log('erreur-ecouteur', { error: String(error) });
   });
 
-  const duos = (): string[] => memory.pairings.map((pairing) => duoFingerprint(pairing.duo));
-  const self = (): SelfIdentity => {
+  /** Celui de `machine`, puis les partenaires, puis les clés provisoires; les plus récents d'abord. */
+  const duos = (machine: string | null = null): string[] => {
+    const rank = ({ partner, pending }: PairingRecord): number =>
+      partner === machine ? 0 : pending === true ? 2 : 1;
+    return [...memory.pairings]
+      .sort((a, b) => rank(a) - rank(b))
+      .slice(0, MAX_DUOS_TOLD)
+      .map((pairing) => duoFingerprint(pairing.duo));
+  };
+  const self = (machine: string | null = null): SelfIdentity => {
     const identity = options.identity;
     return {
       machine: identity.machine,
@@ -248,7 +263,7 @@ export function createLiaison(options: LiaisonOptions): Liaison {
       color: profile.color.slice(0, 16),
       computer: identity.computer.slice(0, 32),
       games,
-      duos: duos(),
+      duos: duos(machine),
       ...(identity.bridge === undefined ? {} : { bridge: identity.bridge }),
       ...(identity.electron === undefined ? {} : { electron: identity.electron }),
       ...(identity.dataFormat === undefined ? {} : { dataFormat: identity.dataFormat }),
@@ -266,11 +281,12 @@ export function createLiaison(options: LiaisonOptions): Liaison {
     memory: () => memory,
     remember: (update) => {
       memory = update(memory);
-      store.save(memory).catch((error: unknown) => {
+      written = store.save(memory).catch((error: unknown) => {
         log('memoire-non-ecrite', { error: String(error) });
       });
     },
     pairingPolicy: options.pairingPolicy ?? 'any',
+    partnerExpected: () => store.damaged?.() === true || options.partnerExpected?.() === true,
     log,
   });
 
@@ -463,6 +479,12 @@ export function createLiaison(options: LiaisonOptions): Liaison {
       }
       started = true;
       memory = await store.load();
+      // Venue de Duo 0.4, ou réparée: elle n'a peut-être pas de copie de secours, et rien ne la
+      // réécrirait du côté qui est toujours appelé.
+      if (memory.pairings.length > 0)
+        await store.save(memory).catch((error: unknown) => {
+          log('memoire-non-ecrite', { error: String(error) });
+        });
       const problems: string[] = [];
       // Écoute TCP d'abord: c'est elle qui déclenche l'alerte du pare-feu de Windows (ADR 0008).
       await listenWithFallback(problems);
@@ -493,6 +515,7 @@ export function createLiaison(options: LiaisonOptions): Liaison {
       await server?.close();
       server = null;
       session.dispose();
+      await Promise.race([written, new Promise((resolve) => setTimeout(resolve, STOP_WRITE_MS))]);
       log('arrete', {});
     },
     on: (event, listener) => events.on(event, listener),
