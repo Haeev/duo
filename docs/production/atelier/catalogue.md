@@ -209,7 +209,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `avis-du-dortoir` | Avis du dortoir | panneau | 0,76 x 0,69 x 1,47 | 1 x 1 | read | 0 | 0 |
 | `avis-du-tram` | Avis de la voie du tram | panneau | 0,76 x 0,69 x 1,47 | 1 x 1 | read | 0 | 0 |
 | `buste-du-fondateur` | Buste du fondateur | panneau | 0,68 x 0,68 x 1,82 | 1 x 1 | read | 0 | 0 |
-| `liste-des-objets-trouves` | Liste des objets trouvés | panneau | 0,76 x 0,69 x 1,47 | 1 x 1 | read | 0 | 0 |
+| `liste-du-guichet` | Liste des objets trouvés | panneau | 0,76 x 0,69 x 1,47 | 1 x 1 | read | 0 | 0 |
 | `manchette-du-kiosque` | Manchette du kiosque | panneau | 0,76 x 0,74 x 1,17 | 1 x 1 | read | 0 | 0 |
 | `panneau-d-affichage` | Panneau d'affichage | panneau | 0,76 x 0,69 x 1,47 | 1 x 1 | - | 2 | 0 |
 | `plan-du-cinquieme` | Plan de l'étage | panneau | 1,04 x 0,06 x 1,85 | 1 x 1 | read | 0 | 0 |

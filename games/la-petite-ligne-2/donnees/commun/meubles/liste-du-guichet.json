@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "id": "liste-des-objets-trouves",
+  "id": "liste-du-guichet",
   "name": "Liste des objets trouvés",
   "model": "chalk-board",
   "size": {

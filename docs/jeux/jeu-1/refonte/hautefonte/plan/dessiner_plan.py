@@ -3228,7 +3228,7 @@ POSES_DENSITE += [
 POSES_DENSITE += [
     ('objets-trouves-banc', 'banc-de-ville', 164.5, 312.5, 0, "banc à trois pas du guichet des objets trouvés, au bord du passage: on y attend que l'on retrouve son parapluie"),
     ('quai-9-banc-aile', 'banc-de-ville', 152.5, 312.5, 0, "banc du quai 9 devant l'aile est, à mi-chemin du porche et des objets trouvés: on y pose sa valise"),
-    ('objets-trouves-liste', 'liste-des-objets-trouves', 157.5, 311.5, 0, "la liste des objets trouvés de la semaine, à trois pas du guichet, hors de l'ombre du bâtiment: on la lit avant de déranger"),
+    ('objets-trouves-liste', 'liste-du-guichet', 157.5, 311.5, 0, "la liste des objets trouvés de la semaine, à trois pas du guichet, hors de l'ombre du bâtiment: on la lit avant de déranger"),
 ]
 # La ville la nuit: un feu là où quelqu'un veille, à côté d'un banc ou d'une voiture; le jour, la place est à un autre.
 # Chacun brûle aux heures où quelqu'un le garde (figures-de-nuit.md), pas plus.
