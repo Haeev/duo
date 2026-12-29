@@ -57,7 +57,7 @@ function naturesAbsentes({
 /**
  * Ce que ce JSON cite de réservé. Un meuble: posé, vendu, offert, fabriqué, en réserve (clé d'un
  * `stock`). Un champ `type` n'en nomme un que sur un objet posé, qui a une place ou un identifiant
- * (ailleurs: une condition, un événement); un champ `id` jamais; les essences et les modèles d'une
+ * (ailleurs: une condition, un événement); un champ `id` ou `item` jamais; les essences et les modèles d'une
  * `vegetation` non plus. Une ressource: seulement là où un champ la nomme (`CLES_RESSOURCE`).
  */
 export function citationsDe(json: unknown, reserves: Reserves): Citation[] {
@@ -86,6 +86,11 @@ export function citationsDe(json: unknown, reserves: Reserves): Citation[] {
       if (cle === 'id' || cle === 'vegetation' || (cle === 'type' && !pose)) continue;
       pile.push(`.${cle}`);
       noter('meuble', cle, nom);
+      // `item` nomme toujours un objet de sac: s'il se pose, c'est sa fiche qui cite le meuble (`prop`).
+      if (cle === 'item' && typeof valeur === 'string') {
+        pile.pop();
+        continue;
+      }
       if (CLES_RESSOURCE.has(cle)) {
         if (typeof valeur === 'string') noter('ressource', valeur, nom);
       } else if (cle === 'type_ressource' && typeof valeur === 'object' && valeur !== null) {
