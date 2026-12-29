@@ -28,12 +28,12 @@ export const SoundDefSchema = v.strictObject({
   maxVoices: v.pipe(IntSchema, v.minValue(1), v.maxValue(8)),
   /** Délai minimal entre deux lectures (ms): deux joueurs qui font le même geste ne doublent pas. */
   minIntervalMs: v.pipe(IntSchema, v.minValue(0), v.maxValue(2000)),
+  /** Système sans lequel il ne sert pas (`arrivees.ts`): ses fichiers se chargent avec lui. */
+  system: v.exactOptional(IdSchema),
   /**
    * Son tenu (une sonnerie): après une lecture jusqu'à `to`, il reprend de `from` à `to` (s, sur
    * des attaques du fichier) jusqu'à ce qu'une règle `stop` le fasse taire.
    */
-  /** Système de lieu (ADR 0031) sans lequel il ne sert pas: ses fichiers se chargent avec lui. */
-  system: v.exactOptional(IdSchema),
   loop: v.exactOptional(
     v.strictObject({
       from: v.pipe(FiniteSchema, v.minValue(0)),

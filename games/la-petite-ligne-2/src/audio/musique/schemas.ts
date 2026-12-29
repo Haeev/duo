@@ -180,6 +180,8 @@ export const MusicTableSchema = v.strictObject({
      * relisent pas à chaque pas: la fin d'une suite arrive jusqu'à 0,2 s après sa dernière étape.
      */
     jingleGroupSeconds: v.pipe(FiniteSchema, v.minValue(0), v.maxValue(2)),
+    /** Un jingle à peine parti, repris par un plus important, s'éteint en tant de secondes, sans claquer. */
+    jingleCutSeconds: v.pipe(FiniteSchema, v.minValue(0.01), v.maxValue(0.3)),
     /** Délai minimal (s) entre deux lectures du même jingle. */
     jingleCooldownSeconds: v.pipe(FiniteSchema, v.minValue(0), v.maxValue(20)),
     /** Les gestes de l'autre joueur: jingle un peu plus bas (dB). */
