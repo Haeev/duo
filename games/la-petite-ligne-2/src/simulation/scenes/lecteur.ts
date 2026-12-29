@@ -687,23 +687,31 @@ function fittingRoleA(sim: SimContext, scene: SceneDef): PlayerIndex {
 
 /**
  * Une scène en file a-t-elle encore sa raison ? Celle d'un lieu l'introduit. Elle attend qu'on y soit
- * (`wait`) et s'oublie (`past`) si l'histoire est passée à la suite, ou si son heure passe pendant qu'on
- * est ailleurs: son déclencheur la rejouera s'il vaut de nouveau. Une scène sans lieu se joue où l'on
- * est, même si son déclencheur ne vaut plus.
+ * (`wait`) et s'oublie si l'histoire est passée à la suite (`past`), ou si son heure passe pendant qu'on
+ * est ailleurs (`missed`): son déclencheur la rejouera, et les joueurs le lisent. Une scène sans lieu se
+ * joue où l'on est, même si son déclencheur ne vaut plus.
  */
-function queuedState(sim: SimContext, scene: SceneDef): 'ready' | 'wait' | 'past' {
+function queuedState(sim: SimContext, scene: SceneDef): 'ready' | 'wait' | 'past' | 'missed' {
   const there = atTrigger(sim, scene, null);
   if (scene.trigger !== null && there !== null) {
     const { at, when } = scene.trigger;
+    const either: RuleContext = { world: sim.world, content: sim.content, actor: null };
+    const ofStory = (c: (typeof when)[number]): boolean =>
+      c.type === 'remembered' || c.type === 'quest_step';
+    if (!evaluateStepAll(either, when.filter(ofStory))) return 'past';
     // Sur place, une réplique de trop avant elle ne lui coûte pas son heure.
-    const kept = when.filter((c) =>
-      there ? c.type === 'remembered' || c.type === 'quest_step' : c.type !== 'reach',
-    );
-    if (!evaluateStepAll({ world: sim.world, content: sim.content, actor: null }, kept))
-      return 'past';
-    if (!there) return at === null || inWindow(sim.world.minutes, at) ? 'wait' : 'past';
+    if (!there) {
+      const rest = when.filter((c) => !ofStory(c) && c.type !== 'reach');
+      const inTime = at === null || inWindow(sim.world.minutes, at);
+      return inTime && evaluateStepAll(either, rest) ? 'wait' : 'missed';
+    }
   }
   return !scene.together || playersTogether(sim.world) ? 'ready' : 'wait';
+}
+
+/** Une scène de la file s'oublie, son heure passée: la même annonce que pour une scène abandonnée. */
+function tellMissed(sim: SimContext, scene: string): void {
+  sim.emit({ type: 'scene_ended', scene, completed: false, missed: 'away' });
 }
 
 /**
@@ -721,6 +729,8 @@ function makeRoom(sim: SimContext): boolean {
     );
   });
   if (spare === undefined) return false;
+  const def = scenes?.[spare];
+  if (def !== undefined && queuedState(sim, def) === 'missed') tellMissed(sim, spare);
   story.queue = story.queue.filter((id) => id !== spare);
   return true;
 }
@@ -755,7 +765,8 @@ function takeFromQueue(sim: SimContext, hooks: StoryHooks): void {
     if (state === 'wait') continue;
     story.queue = story.queue.filter((queued) => queued !== id);
     sim.touch('common');
-    if (def === undefined || state === 'past') continue;
+    if (state === 'missed') tellMissed(sim, id);
+    if (def === undefined || state === 'past' || state === 'missed') continue;
     // Déclenchée par le monde pendant un voyage: ses rôles vont à qui est déjà à sa place.
     if (takeStage(sim, def, def.trigger === null ? 0 : fittingRoleA(sim, def), hooks)) return;
   }
