@@ -218,8 +218,11 @@ export const TEXTS = {
       skittles: {
         refunded: 'La partie de quilles s’arrête : ta mise est rendue',
         stopped: 'La partie de quilles s’arrête',
-        leftStaked: 'La partie de quilles continue sans toi : ta mise reste en jeu',
-        left: 'La partie de quilles continue sans toi',
+        refundedHere: 'Le jeu de quilles ne s’ouvre pas chez toi : ta mise est rendue',
+        stoppedHere: 'Le jeu de quilles ne s’ouvre pas chez toi : la partie s’arrête',
+        leftStaked:
+          'Le jeu de quilles ne s’ouvre pas chez toi : la partie continue, ta mise reste en jeu',
+        left: 'Le jeu de quilles ne s’ouvre pas chez toi : la partie continue sans toi',
         over: 'La partie de quilles est finie, sans lot cette fois',
         won: 'La partie de quilles est finie : ta part du lot, {montant}',
       },

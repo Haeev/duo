@@ -27,6 +27,7 @@ import { createSim } from '../src/simulation/noyau/pas';
 import { gameContent, gameDataFiles, MEMBERS, newSim, SEED } from './aides';
 import { installDom } from './aides-dom';
 import {
+  SHOP,
   heldLot,
   Keys,
   kitchen,
@@ -431,7 +432,7 @@ describe('écrans à la demande: lot perdu', () => {
       expect(duo.till()).toBe(till);
       expect(matchOf(duo.sim.world)).toBeNull();
       // Sans écran: un avis. Avec: la carte de fin le dit.
-      expect(duo.screens[without].notice()).toBe(SAYS.refunded);
+      expect(duo.screens[without].notice()).toBe(SAYS.refundedHere);
       const card = duo.screens[without === 0 ? 1 : 0].root.querySelector('.lpl-quilles-carte');
       expect(card?.textContent).toContain('Mise rendue');
       vi.unstubAllGlobals();
@@ -451,7 +452,8 @@ describe('écrans à la demande: lot perdu', () => {
     expect(second.lot.lost()).toBe(false);
     expect(duo.purses()).toEqual([500, 301]);
     for (const p of [0, 1] as const) {
-      expect(duo.screens[p].notice(), String(p)).toBe(SAYS.refunded);
+      // Le premier apprend pourquoi; le second, que la partie s'est arrêtée.
+      expect(duo.screens[p].notice(), String(p)).toBe(p === 0 ? SAYS.refundedHere : SAYS.refunded);
       expect(duo.tables[p].holdsCamera(p), 'caméra rendue').toBe(false);
     }
     // L'écran venu après coup ne redit pas la fin.
@@ -503,15 +505,135 @@ describe('écrans à la demande: lot perdu', () => {
     expect(duo.screens[1].notice()).toBe(SAYS.leftStaked);
     expect(duo.tables[1].holdsCamera(1)).toBe(false);
     // Fini par l'autre: il l'apprend, avec sa part s'il y en a une.
-    duo.tell([
-      {
-        ...{ type: 'skittles_ended', game: 'quilles-essai', players: [0, 1], total: 40, balls: 6 },
-        ...{ prize: 300, shares: [150, 150], record: null, recordScore: 0, till: 700 },
-        ...{ refund: false, honor: false, offerHelp: false, reward: null },
-      } as unknown as GameEvent,
-    ]);
+    duo.tell([FINISHED]);
     duo.turns(2);
     expect(duo.screens[1].notice()).toContain('1,50');
+  });
+
+  const FINISHED = {
+    ...{ type: 'skittles_ended', game: 'quilles-essai', players: [0, 1], total: 40, balls: 6 },
+    ...{ prize: 300, shares: [150, 150], record: null, recordScore: 0, till: 700 },
+    ...{ refund: false, honor: false, offerHelp: false, reward: null },
+  } as unknown as GameEvent;
+
+  /** L'invité est sorti faute d'écran, après une première boule; l'hôte joue encore. */
+  async function leftOut(): Promise<{
+    duo: ReturnType<typeof skittlesDuo>;
+    held: ReturnType<typeof heldLot>;
+  }> {
+    const held = heldLot();
+    const duo = skittlesDuo([screenLot, held.lot]);
+    duo.turns(2);
+    duo.start();
+    duo.play(0, THROW);
+    duo.turn();
+    await held.lose(duo.turn);
+    duo.turns(5);
+    expect(matchOf(duo.sim.world)?.present).toEqual([true, false]);
+    return { duo, held };
+  }
+
+  it('ER01: sorti, il demande la boutique (le lot repart), l’autre finit: sa part se dit, sa caméra reste', async () => {
+    const { duo, held } = await leftOut();
+    const guest = duo.screens[1];
+    duo.tell([{ type: 'shop_opened', player: 1, shop: SHOP }]);
+    duo.turn();
+    expect(held.lot.lost(), 'série relancée').toBe(false);
+    duo.tell([FINISHED]);
+    expect(duo.tables[1].holdsCamera(1)).toBe(false);
+    duo.turn();
+    expect(guest.notice()).toContain('1,50');
+  });
+
+  it('ER02: sorti, son écran arrive ensuite: rien ne le saisit à la fin', async () => {
+    const { duo, held } = await leftOut();
+    const guest = duo.screens[1];
+    const before = held.reads.count;
+    held.clock.now += SLOW_RETRY_MS;
+    duo.turns(2);
+    expect(held.reads.count, 'plus rien à charger pour lui').toBe(before);
+    duo.tell([{ type: 'shop_opened', player: 1, shop: SHOP }]);
+    duo.turn();
+    await held.arrive();
+    duo.turns(14);
+    guest.key('Backspace');
+    duo.turns(2);
+    duo.tell([FINISHED]);
+    duo.turns(2);
+    expect(guest.ui.capturing()).toBe(false);
+    expect(duo.tables[1].holdsCamera(1)).toBe(false);
+    expect(guest.notice()).toContain('1,50');
+    // La partie suivante, elle, se joue et se termine comme d'habitude.
+    duo.tell([started([0, 1]), FINISHED]);
+    duo.turns(2);
+    expect(guest.ui.capturing()).toBe(true);
+  });
+
+  it('ER05: la partie que l’autre joue seul ne charge rien et ne dit rien', async () => {
+    const { m, held } = await lostAtSkittles();
+    m.frames(200);
+    const before = held.reads.count;
+    m.emit(started([1, null]));
+    for (let i = 0; i < 8; i++) {
+      held.clock.now += SLOW_RETRY_MS;
+      m.frames();
+    }
+    expect(held.reads.count).toBe(before);
+    expect(m.notice()).toBe('');
+  });
+
+  it('ER07: la purge d’un écran que personne n’a demandé reste muette', async () => {
+    installDom();
+    const held = heldLot();
+    const m = machine(newSim(kitchenContent), 0, held.lot);
+    m.frames(2);
+    await lost(m, held);
+    m.emit({ type: 'music_started', voices: [null, 'solo'] } as unknown as GameEvent);
+    await lost(m, held);
+    for (let i = 0; i < 320; i++)
+      m.emit({ type: 'music_note', player: 1, index: i, verdict: 'just' });
+    m.frames(2);
+    expect(m.notice()).toBe('');
+  });
+
+  it('EQ04: le musicien range son instrument, ou l’on change de lieu: plus rien ne se charge', async () => {
+    for (const settle of ['music_closed', 'voyage'] as const) {
+      installDom();
+      const held = heldLot();
+      const sim = newSim(kitchenContent);
+      const m = machine(sim, 0, held.lot);
+      m.frames(2);
+      await lost(m, held);
+      m.emit({ type: 'music_started', voices: [null, 'solo'] } as unknown as GameEvent);
+      await lost(m, held);
+      if (settle === 'music_closed') m.emit({ type: 'music_closed', player: 1, target: 'x' });
+      else sim.world.common.place = 'essai-halte';
+      m.frames(2);
+      const before = held.reads.count;
+      for (let i = 0; i < 8; i++) {
+        held.clock.now += SLOW_RETRY_MS;
+        m.frames();
+      }
+      expect(held.reads.count, settle).toBe(before);
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('quilles: qui attend son écran le voit, et peut laisser tomber', () => {
+    const held = heldLot();
+    const duo = skittlesDuo([screenLot, held.lot]);
+    const guest = duo.screens[1];
+    duo.turns(2);
+    duo.start();
+    duo.turns(3);
+    expect(sign(guest), 'pas de clignotement').toBe('');
+    duo.turns(9);
+    expect(sign(guest)).toContain(TEXTS.notices.screen.waiting);
+    expect(sign(duo.screens[0]), 'pas chez l’autre').toBe('');
+    guest.key('Backspace');
+    duo.turns(3);
+    expect(duo.purses()).toEqual([500, 301]);
+    expect(sign(guest)).toBe('');
   });
 
   it('la première boule attend l’écran de l’autre: cela se lit, puis la partie commence', async () => {
@@ -655,7 +777,7 @@ describe('écrans à la demande: lot perdu', () => {
 
   it('EP01: au-delà de 300 appels gardés, tout est oublié, et cela se dit', async () => {
     const { m, held } = await lostAtSkittles();
-    m.emit(started([1, null]));
+    m.emit(started([0, 1]));
     await lost(m, held);
     m.frames(200);
     expect(m.notice()).toBe('');

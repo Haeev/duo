@@ -51,7 +51,7 @@ import { findProp } from '../simulation/noyau/obstacles';
 import { fitScale, formatClock, promptModel } from './modeles';
 import { createArchiveScreenOnDemand } from './rapprochements/a-la-demande';
 import { createServiceScreenOnDemand } from './service/a-la-demande';
-import type { SkittlesInput, SkittlesOverlay } from './quilles/index';
+import type { SkittlesInput } from './quilles/index';
 import type { SkittlesTable } from '../simulation/quilles/table';
 import type { StageSoundPort } from './musique/index';
 import { spriteMarkup } from './pictos';
@@ -987,7 +987,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
   const createSkittles = ({
     table,
     input,
-  }: NonNullable<InterfaceOptions['skittles']>): SkittlesOverlay =>
+  }: NonNullable<InterfaceOptions['skittles']>): ReturnType<typeof late.skittles> =>
     late.skittles(
       table,
       (lot, fresh) =>
@@ -1095,6 +1095,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
     else if (street.isOpen()) used = street.key(raw.code, now);
     else if (notebook.isOpen()) used = notebook.key(raw.code, raw.shiftKey, now);
     else if (sceneLine.key(raw.code, now)) used = true;
+    else if (pad.is('back', raw.code) && skittles?.giveUp() === true) used = true;
     // Au lit, la seconde réponse du réveil (« Dormir sans réveil »).
     else if (pad.is('confirm', raw.code) && lyingChoice()) {
       send({ type: 'alarm_decline' });

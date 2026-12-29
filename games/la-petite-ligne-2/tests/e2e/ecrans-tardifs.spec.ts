@@ -139,6 +139,10 @@ test('quilles: la première boule attend l’écran de l’invité, et cela se l
     await guest.press('Space');
     await expect(score(host)).toContainText('Boule 1 / 6', { timeout: 30_000 });
     await expect(says).toHaveText('Ça arrive chez Noa…', { timeout: 10_000 });
+    // L'invité, lui, voit que son jeu arrive.
+    const arriving = guest.game().locator('.lpl-ui .lpl-attente');
+    await expect(arriving).toContainText(TEXTS.notices.screen.waiting);
+    await shot(guest, '1-attend-son-ecran');
     // Lisible aussi en petite fenêtre: rien ne passe devant.
     const [sign, keys] = [
       await says.boundingBox(),
@@ -159,6 +163,7 @@ test('quilles: la première boule attend l’écran de l’invité, et cela se l
     for (const route of slow.splice(0)) await route.continue();
     await expect(score(guest)).toContainText('Boule 1 / 6', { timeout: 20_000 });
     await expect(says).not.toContainText('Ça arrive', { timeout: 10_000 });
+    await expect(arriving).toBeHidden();
     await expect(async () => {
       await host.press('Space', 1100);
       await expect(score(host)).toContainText('Boule 2 / 6', { timeout: 6000 });
