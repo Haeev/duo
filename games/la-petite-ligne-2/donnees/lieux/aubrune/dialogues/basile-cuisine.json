@@ -33,14 +33,12 @@
       "kind": "line",
       "speaker": "basile",
       "text": "Cuisine. Six bûches.",
-      "emote": null,
       "next": "n2"
     },
     "n2": {
       "kind": "line",
       "speaker": "basile",
       "text": "Lisière. Ça repousse.",
-      "emote": null,
       "next": null
     },
     "a1": {

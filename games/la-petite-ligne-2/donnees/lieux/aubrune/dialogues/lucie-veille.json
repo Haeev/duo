@@ -23,7 +23,6 @@
       "kind": "line",
       "speaker": "lucie",
       "text": "J'ai onze minutes entre deux tournées. Tu m'en as déjà pris deux. Mais ça, je veux le voir.",
-      "emote": null,
       "next": "n3"
     },
     "n3": {
@@ -41,14 +40,12 @@
       "kind": "line",
       "speaker": "lucie",
       "text": "Prends mon vieux boîtier. Moi, je monte le gros sur pied, à la barrière. Pose longue: douze secondes sans respirer.",
-      "emote": null,
       "next": "fin"
     },
     "fin": {
       "kind": "line",
       "speaker": "lucie",
       "text": "Cette nuit, 5 h 12, à la barrière. Venez à deux: une personne qui déclenche, une qui compte. Moi, je ris quand j'ai peur: je ne peux pas compter.",
-      "emote": null,
       "next": null
     }
   }

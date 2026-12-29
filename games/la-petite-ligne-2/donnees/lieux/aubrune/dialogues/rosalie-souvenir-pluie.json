@@ -35,14 +35,12 @@
       "kind": "line",
       "speaker": "rosalie",
       "text": "Il pleut ! Les rails glissent, Georgette patine, et moi je sable. C'est un métier où l'on sème du sable pour récolter des horaires.",
-      "emote": null,
       "next": null
     },
     "moitie": {
       "kind": "line",
       "speaker": "rosalie",
       "text": "Ta moitié est venue sous la pluie me dire bonjour. Toi aussi. Vous valez mieux que le chef de dépôt: lui, il téléphone.",
-      "emote": null,
       "next": null
     }
   }

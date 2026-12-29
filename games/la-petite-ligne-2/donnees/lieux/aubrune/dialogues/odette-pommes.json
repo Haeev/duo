@@ -47,14 +47,12 @@
       "kind": "line",
       "speaker": "odette",
       "text": "Deux pommes de ma réserve d'hiver. Ridées, sucrées: cuites, elles valent de l'or. Le réchaud de la maison fera l'affaire.",
-      "emote": null,
       "next": "a2"
     },
     "a2": {
       "kind": "line",
       "speaker": "odette",
       "text": "Ne dis pas à Colette d'où elles viennent. Elle le sait. Tout le monde le sait. C'est moi qui l'ai dit à tout le monde.",
-      "emote": null,
       "next": null
     },
     "prise": {
@@ -80,7 +78,6 @@
       "kind": "line",
       "speaker": "odette",
       "text": "Tes poches débordent. Fais de la place: mes pommes d'hiver ne voyagent pas dans les mains.",
-      "emote": null,
       "next": null
     }
   }

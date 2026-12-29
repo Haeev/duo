@@ -91,21 +91,18 @@
       "kind": "line",
       "speaker": "colette",
       "text": "Elle sent bon, ta marmite. Mais Honorine a dit une vraie cuisine: la vôtre, à la maison du garde. Ces deux-là sentiraient la différence.",
-      "emote": null,
       "next": "marmite-dite"
     },
     "s2": {
       "kind": "line",
       "speaker": "colette",
       "text": "Pas encore de cuisine ? Basile en veut cent cinquante euros, quatre planches, quatre pierres. Garde la marmite, je garde le plan de table.",
-      "emote": null,
       "next": null
     },
     "n1": {
       "kind": "line",
       "speaker": "colette",
       "text": "Firmin et Ambroise à ma table ? J'ai servi des noces qui finissaient plus mal.",
-      "emote": null,
       "next": "recette"
     },
     "recette": {
@@ -143,21 +140,18 @@
       "kind": "line",
       "speaker": "colette",
       "text": "Mais un pot-au-feu pareil se mitonne chez soi, et la maison du garde n'a pas encore de cuisine. Cent cinquante euros chez Basile.",
-      "emote": null,
       "next": "c2"
     },
     "c2": {
       "kind": "line",
       "speaker": "colette",
       "text": "Ensuite, la marmite: mes légumes, et le jarret d'Honorine. Je m'occupe du plan de table.",
-      "emote": null,
       "next": null
     },
     "n2": {
       "kind": "line",
       "speaker": "colette",
       "text": "Apporte la marmite: mes légumes, le jarret d'Honorine, et vos quatre mains. Je m'occupe du plan de table.",
-      "emote": null,
       "next": null
     },
     "a1": {

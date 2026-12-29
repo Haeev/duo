@@ -17,7 +17,6 @@
       "kind": "line",
       "speaker": "honorine",
       "text": "Tiens, tiens. Odette t'envoie, je parie. Et Odette t'a dit mon prix: un œuf au plat, le jaune entier.",
-      "emote": null,
       "next": "n2"
     },
     "n2": {
@@ -63,7 +62,6 @@
       "kind": "line",
       "speaker": "honorine",
       "text": "Reviens me raconter sa tête. Après, je te dirai la minute. Parole de menteuse.",
-      "emote": null,
       "next": null
     }
   }

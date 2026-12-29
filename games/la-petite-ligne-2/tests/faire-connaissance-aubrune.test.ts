@@ -3,6 +3,7 @@
 // ni ne cache rien.
 import { describe, expect, it } from 'vitest';
 import type { PlayerIndex } from '../src/donnees/schemas/communs';
+import { eventsOn } from '../src/simulation/monde/agenda';
 import { journal } from '../src/simulation/quetes/lecture';
 import { countHeld } from '../src/simulation/regles/conditions';
 import { remember } from '../src/simulation/regles/memoire';
@@ -55,6 +56,7 @@ function sitBoth(sim: Sim, bench: string): void {
   }
 }
 
+const CONSTAT = 'constat-du-kepi';
 const objectiveOf = (sim: Sim, step: string): string | undefined =>
   journal(sim.world, sim.content, 0)
     .find((q) => q.quest === QUEST)
@@ -208,9 +210,6 @@ describe('faire connaissance', () => {
       'achille',
       'firmin',
       'firmin',
-      'honorine',
-      'ambroise',
-      'jeanne',
     ]);
     round.forEach((villager, i) => {
       // Le constat du képi: Firmin veut les deux témoins sur le quai, un seul ne suffit pas.
@@ -237,6 +236,25 @@ describe('faire connaissance', () => {
         first = talk(sim, player, villager, 'merci')[0] ?? '';
       expect(first).toMatch(new RegExp(`^bruit-${villager}`));
     });
+    // Le constat: un exemplaire par témoin, chacun remet le sien; un seul ne fait pas les deux.
+    expect(sim.world.players.map((p) => countHeld(p, CONSTAT))).toEqual([1, 1]);
+    expect(talk(sim, 0, 'honorine')).toEqual([
+      'bruit-honorine-dementi#n1',
+      'bruit-honorine-dementi#n2',
+    ]);
+    expect(countHeld(sim.world.players[0], CONSTAT)).toBe(0);
+    expect(talk(sim, 0, 'ambroise')[0]).not.toContain('dementi');
+    expect(passed(sim, QUEST)).not.toContain('bruit-ambroise-dementi');
+    expect(talk(sim, 1, 'ambroise')[0]).toBe('bruit-ambroise-dementi#n1');
+    expect(countHeld(sim.world.players[1], CONSTAT)).toBe(0);
+    // Chacun n'a entendu qu'une version, et ne peut raconter que celle-là: il faut les deux.
+    expect(talk(sim, 0, 'jeanne')[0]).toBe('bruit-jeanne-version-honorine#n1');
+    expect(objectiveOf(sim, 'bruit-jeanne-versions')).toMatch(/manque celle d'Ambroise/);
+    expect(talk(sim, 0, 'jeanne')[0]).not.toContain('bruit-');
+    expect(passed(sim, QUEST)).not.toContain('bruit-jeanne-versions');
+    expect(talk(sim, 1, 'jeanne')[0]).toBe('bruit-jeanne-version-ambroise#n1');
+    // Le démenti a relancé le bruit: Jeanne fête ce qu'il est devenu.
+    expect(talk(sim, 0, 'jeanne')[0]).toBe('bruit-jeanne-gagne#n1');
     expect(sim.world.progress.quests[QUEST]?.done).toBe(true);
     for (const p of sim.world.players) expect(countHeld(p, 'savon-parfume')).toBe(1);
   });
@@ -271,6 +289,42 @@ describe('faire connaissance', () => {
     remember(contextOf(sim), 'aubrune.acte2.fosse', 'fait', 'duo');
     sim.world.minutes = 600;
     expect(objectiveOf(sim, 'achille')).toMatch(/au fournil/);
+  });
+
+  it('la tournée du bruit suit Achille à la fosse (BT07), et le képi attend le lendemain des fêtes (BT08)', () => {
+    const all = content.places.aubrune?.quests[QUEST]?.chapters.flatMap((c) => c.steps) ?? [];
+    const upTo = (id: string): string[] =>
+      all
+        .slice(
+          0,
+          all.findIndex((s) => s.id === id),
+        )
+        .map((s) => s.id);
+    const sim = arrival();
+    const state = sim.world.progress.quests[QUEST];
+    if (state === undefined) throw new Error(QUEST);
+    state.passed = upTo('bruit-achille');
+    sim.world.minutes = 600;
+    expect(objectiveOf(sim, 'bruit-achille')).toMatch(/au fournil/);
+    remember(contextOf(sim), 'aubrune.acte2.lecon', 'fait', 'duo');
+    expect(objectiveOf(sim, 'bruit-achille')).toMatch(/à la fosse, sur l'Île/);
+
+    state.passed = upTo('bruit-temoins');
+    // Les fêtes viennent après l'acte 3: le jour de celle des barrières, puis le lendemain.
+    remember(contextOf(sim), 'aubrune.acte3.fini', true, 'duo');
+    const feast = Array.from({ length: 60 }, (_, d) => d + 1).find((d) =>
+      eventsOn(sim, 'aubrune', d).some((e) => e.id === 'fete-des-barrieres-fleuries'),
+    );
+    if (feast === undefined) throw new Error('fête absente');
+    sim.world.common.day = feast;
+    sim.world.minutes = 700;
+    for (const p of [0, 1] as const) moveTo(sim, p, 'quai');
+    wait(sim, 0.4);
+    expect(objectiveOf(sim, 'bruit-temoins')).toMatch(/C'est la fête/);
+    expect(passed(sim, QUEST)).not.toContain('bruit-temoins');
+    sim.world.common.day = feast + 1;
+    wait(sim, 0.4);
+    expect(passed(sim, QUEST)).toContain('bruit-temoins');
   });
 
   it('négligée, chaque demande se dit une fois à chacun et ne cache plus rien', () => {

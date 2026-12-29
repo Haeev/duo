@@ -24,7 +24,6 @@
       "kind": "line",
       "speaker": "firmin",
       "text": "Odette me présente ses condoléances. Pour un képi ! Il me faut deux témoins, sur ce quai. Deux ! Article 9.",
-      "emote": null,
       "next": "dit"
     },
     "dit": {

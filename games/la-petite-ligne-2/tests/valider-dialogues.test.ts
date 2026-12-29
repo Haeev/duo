@@ -3,7 +3,9 @@
 import { describe, expect, it } from 'vitest';
 import type { DialogueDef } from '../src/donnees/schemas/dialogue';
 import { checkDialogues, DIALOGUE_EXCEPTIONS } from '../src/simulation/quetes/valider-dialogues';
+import { givesNotice } from '../src/simulation/quetes/valider';
 import { contentWith } from './aides-l3';
+import { gameContent, gameDataFiles } from './aides';
 
 type Json = Record<string, unknown>;
 const FOLDER = 'lieux/aubrune/dialogues';
@@ -101,6 +103,25 @@ describe('contrôle des dialogues au chargement', () => {
         d('firmin-radis-merci').when.push({ type: 'remembered', key: 'aubrnue.acte2.essai' });
       }),
     ).toContain('famille de fait inconnue « aubrnue »');
+    // Et la suite du fait, dans les familles que le moteur écrit.
+    for (const [key, said] of [
+      ['dialogues.aubrune.firmin-commende', 'dialogue inconnu « firmin-commende »'],
+      ['scenes.aubrnue.la-trappe', 'lieu inconnu « aubrnue »'],
+      ['scenes.aubrune.la-trape', 'scène inconnue « la-trape »'],
+      ['amitie.firmain.jour', 'habitant inconnu « firmain »'],
+      ['habitants.aubrune.firmain', 'habitant inconnu « firmain »'],
+    ] as const)
+      expect(
+        problems((d) => {
+          d('firmin-radis-merci').when.push({ type: 'remembered', key });
+        }),
+        key,
+      ).toContain(said);
+  });
+
+  it('aucune donnée livrée ne lit un fait d’essai, réservé aux tests (BU04)', () => {
+    const read = JSON.stringify(gameDataFiles()).match(/"key":"essai\.[^"]*"/g);
+    expect(read).toBeNull();
   });
 
   it('refuse une ligne `objectives` mal écrite, sur sa propre étape ou cachée (BU06)', () => {
@@ -131,6 +152,34 @@ describe('contrôle des dialogues au chargement', () => {
       });
     expect(without('la-minute-d-ecart', 'commande-jardin')).toThrow(/`doneText` manque/);
     expect(without('la-salle-d-eau', 'epargne')).toThrow(/`doneText` manque/);
+  });
+
+  it('réclame un `doneText` court à toute étape qui donne un avis, pas aux étapes vécues à deux', () => {
+    const load = (id: string, text: string | null) => (): unknown =>
+      contentWith((files: Record<string, Json>) => {
+        const line = files['lieux/aubrune/quetes/faire-connaissance.json'] as unknown as {
+          chapters: { steps: { id: string; doneText?: string; together: boolean }[] }[];
+        };
+        for (const step of line.chapters.flatMap((c) => c.steps)) {
+          if (step.id !== id) continue;
+          delete step.doneText;
+          if (text === null) step.together = true;
+          else if (text !== '') step.doneText = text;
+        }
+      });
+    expect(load('bruit-mado', '')).toThrow(/étape bruit-mado: `doneText` manque: l'avis/);
+    expect(load('bruit-mado', 'a'.repeat(61))).toThrow(/`doneText` fait 61 signes, 60 au plus/);
+    expect(load('bruit-mado', 'a'.repeat(60))).not.toThrow();
+    expect(load('soufflet', null)).not.toThrow();
+  });
+
+  it('toute étape d’Aubrune qui peut donner un avis a son texte d’étape finie (CQ01)', () => {
+    const steps = Object.values(gameContent().places.aubrune?.quests ?? {}).flatMap((q) =>
+      q.chapters.flatMap((c) => c.steps.map((s) => ({ id: `${q.id}/${s.id}`, s }))),
+    );
+    const told = steps.filter(({ s }) => givesNotice(s));
+    expect(told.length).toBeGreaterThanOrEqual(165);
+    expect(told.filter(({ s }) => (s.doneText ?? '') === '').map(({ id }) => id)).toEqual([]);
   });
 
   it('refuse un réveil au choix sans scène d’avant l’aube', () => {

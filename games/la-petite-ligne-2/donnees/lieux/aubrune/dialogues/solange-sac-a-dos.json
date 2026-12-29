@@ -33,14 +33,12 @@
       "kind": "line",
       "speaker": "solange",
       "text": "Tiens: un sac à dos. Dix poches. J'y ai cousu ton nom à l'intérieur, et une épingle de sûreté, pour le trac.",
-      "emote": null,
       "next": "n4"
     },
     "n4": {
       "kind": "line",
       "speaker": "solange",
       "text": "Ta moitié aura le sien. Et à Hautefonte, tiens-toi [[droite|droit]]: on représente la mercerie.",
-      "emote": null,
       "next": null
     }
   }

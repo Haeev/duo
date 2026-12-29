@@ -137,7 +137,7 @@ describe('ce que la rue rentre et sort', () => {
 
   it('pas de repas gratuit sans marchande: seul l’étal du parvis donne, et le jour', () => {
     const gives = place.map.objects.filter((o) =>
-      content.props[o.type]?.bricks.some((b) => b.brick === 'gather' && /tourte/.test(o.type)),
+      content.props[o.type]?.bricks.some((b) => b.brick === 'gather' && o.type.includes('tourte')),
     );
     expect(gives.map((o) => o.id)).toEqual(['ville-gateaux-parvis']);
     const stalls = [

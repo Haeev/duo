@@ -67,7 +67,6 @@
       "kind": "line",
       "speaker": "firmin",
       "text": "Bonjour. Il est l'heure qu'il est, et c'est déjà ça.",
-      "emote": null,
       "next": "t0"
     },
     "t0": {
@@ -86,7 +85,6 @@
       "kind": "line",
       "speaker": "firmin",
       "text": "Ah, te voilà. Deux minutes de retard sur personne. Je note quand même.",
-      "emote": null,
       "next": "t1"
     },
     "t1": {
@@ -105,7 +103,6 @@
       "kind": "line",
       "speaker": "firmin",
       "text": "Bonjour. Le train de 8 h 40 ne passera pas. Comme hier. C'est fiable, au moins.",
-      "emote": null,
       "next": "t2"
     },
     "t2": {
@@ -124,7 +121,6 @@
       "kind": "line",
       "speaker": "firmin",
       "text": "Tiens. Tu tombes entre deux trains qui ne viennent pas. C'est le meilleur moment.",
-      "emote": null,
       "next": "t3"
     },
     "t3": {
@@ -143,7 +139,6 @@
       "kind": "line",
       "speaker": "firmin",
       "text": "Bonjour. J'ai remonté la pendule du bureau. Elle avance de quatre secondes. Je la surveille.",
-      "emote": null,
       "next": "t4"
     },
     "t4": {
@@ -162,7 +157,6 @@
       "kind": "line",
       "speaker": "firmin",
       "text": "Salut, garde. Rien à signaler. À part toi.",
-      "emote": null,
       "next": "t5"
     },
     "t5": {
@@ -275,42 +269,36 @@
       "kind": "line",
       "speaker": "firmin",
       "text": "Le matin, je balaie le quai. Pour personne. Mais un quai, ça doit être prêt.",
-      "emote": null,
       "next": null
     },
     "midi": {
       "kind": "line",
       "speaker": "firmin",
       "text": "Je mange à 12 h 15. Le quart d'heure d'avant, c'est pour regarder la voie.",
-      "emote": null,
       "next": null
     },
     "soir": {
       "kind": "line",
       "speaker": "firmin",
       "text": "Le dernier train partait à 19 h 47. Je reste jusqu'à 19 h 48. Par politesse.",
-      "emote": null,
       "next": null
     },
     "nuit": {
       "kind": "line",
       "speaker": "firmin",
       "text": "Tu ne dors pas ? Moi non plus. Ça fait une équipe de nuit, ça.",
-      "emote": null,
       "next": null
     },
     "pluie": {
       "kind": "line",
       "speaker": "firmin",
       "text": "La pluie ne retarde pas les trains. Surtout ceux qui ne viennent pas.",
-      "emote": null,
       "next": null
     },
     "brume": {
       "kind": "line",
       "speaker": "firmin",
       "text": "Brume. On ne voit pas la voie. Je la surveille quand même.",
-      "emote": null,
       "next": null
     }
   }

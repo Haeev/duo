@@ -17,14 +17,12 @@
       "kind": "line",
       "speaker": "berthe",
       "text": "Signer ? Je signe quand ma meule tourne. Une meunière sans meule, c'est une âme à moitié.",
-      "emote": null,
       "next": "n2"
     },
     "n2": {
       "kind": "line",
       "speaker": "berthe",
       "text": "La vanne du bief est fermée depuis trente ans. Elle est au bout de l'Île, à l'ouest. Ouvre-la, et écoute: la roue te dira merci avant moi.",
-      "emote": null,
       "next": null
     }
   }

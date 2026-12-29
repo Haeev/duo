@@ -24,14 +24,12 @@
       "kind": "line",
       "speaker": "mado",
       "text": "Je n'ai rien dit. J'ai juré de ne rien dire. Je hoche la tête: c'est différent.",
-      "emote": null,
       "next": "n3"
     },
     "n2-beurre-1": {
       "kind": "line",
       "speaker": "mado",
       "text": "C'est le charbon. Un charbon spécial. Au beurre. ... Oh, ça va.",
-      "emote": null,
       "next": "n3"
     },
     "n2": {
@@ -57,14 +55,12 @@
       "kind": "line",
       "speaker": "mado",
       "text": "Il a honte, mon grand. « Un bûcheron, ça ne fait pas de la brioche. » Voilà ce qu'il dit. Alors il pétrit la nuit, au moulin, en cachette.",
-      "emote": null,
       "next": "fin"
     },
     "fin": {
       "kind": "line",
       "speaker": "mado",
       "text": "Ne le dénonce pas à Berthe. Attrape-le en douceur, cette nuit, la main dans la pâte. Qu'il le dise lui-même. Il ne mord pas: il fredonne.",
-      "emote": null,
       "next": null
     }
   }

@@ -35,14 +35,12 @@
       "kind": "line",
       "speaker": "basile",
       "text": "Pluie. Tu viens quand même. Entre. Sciure sèche. Assieds-toi.",
-      "emote": null,
       "next": "etal"
     },
     "moitie": {
       "kind": "line",
       "speaker": "basile",
       "text": "Ta moitié. Sous la pluie. Toi aussi. Du solide. Comme du chêne.",
-      "emote": null,
       "next": "etal"
     },
     "etal": {

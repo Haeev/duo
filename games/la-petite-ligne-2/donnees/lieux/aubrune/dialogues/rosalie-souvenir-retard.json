@@ -40,14 +40,12 @@
       "kind": "line",
       "speaker": "rosalie",
       "text": "Tu arrives à la dernière minute ! Georgette souffle déjà. Parle vite, ou parle en marchant: elle ne sait pas attendre.",
-      "emote": null,
       "next": null
     },
     "moitie": {
       "kind": "line",
       "speaker": "rosalie",
       "text": "Ta moitié aussi arrive quand je desserre les freins. Chez vous, on aime les quais qui bougent.",
-      "emote": null,
       "next": null
     }
   }

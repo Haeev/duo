@@ -60,14 +60,12 @@
       "kind": "line",
       "speaker": "marthe",
       "text": "Honorine est passée la première. Elle a fait son vœu les yeux fermés. Elle les a rouverts pour vérifier qu'on la regardait.",
-      "emote": null,
       "next": null
     },
     "a-change": {
       "kind": "line",
       "speaker": "marthe",
       "text": "La doyenne, cette année. Honorine a dit que c'était la justice. Elle dit ça de tout ce qui l'arrange.",
-      "emote": null,
       "next": null
     },
     "b": {
@@ -91,14 +89,12 @@
       "kind": "line",
       "speaker": "marthe",
       "text": "Les enfants d'abord. C'est juste: ils ont plus de temps pour que leurs vœux se réalisent. Honorine, elle, doit se dépêcher.",
-      "emote": null,
       "next": null
     },
     "b-change": {
       "kind": "line",
       "speaker": "marthe",
       "text": "Les enfants, cette fois. Honorine a perdu sa place, mais gagné une histoire à raconter. Elle n'y perd rien.",
-      "emote": null,
       "next": null
     }
   }

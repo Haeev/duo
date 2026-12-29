@@ -35,21 +35,18 @@
       "kind": "line",
       "speaker": "basile",
       "text": "Cuisine finie. Reste l'eau.",
-      "emote": null,
       "next": "n2"
     },
     "n2": {
       "kind": "line",
       "speaker": "basile",
       "text": "Une douche. Au fond de la troisième pièce, contre la cuisine. Le tuyau de la pompe passe là.",
-      "emote": null,
       "next": "n3"
     },
     "n3": {
       "kind": "line",
       "speaker": "basile",
       "text": "Cent vingt euros. Deux planches, six pierres. Coffre commun. Le baquet, tu le gardes pour le linge.",
-      "emote": null,
       "next": "etal"
     },
     "etal": {

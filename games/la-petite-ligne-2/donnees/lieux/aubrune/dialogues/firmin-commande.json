@@ -32,14 +32,12 @@
       "kind": "line",
       "speaker": "firmin",
       "text": "La première commande du dépôt: quatre radis, quatre œufs, trois goujons, cinq bûches. Sur le quai, étiquetés, alignés.",
-      "emote": null,
       "next": "n2"
     },
     "n2": {
       "kind": "line",
       "speaker": "firmin",
       "text": "Ce que tu m'apportes, je le coche. Ce qui manque partira au train suivant: une commande, ce n'est pas une punition.",
-      "emote": null,
       "next": null
     }
   }

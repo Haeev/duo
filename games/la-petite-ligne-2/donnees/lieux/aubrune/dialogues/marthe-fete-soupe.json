@@ -60,7 +60,6 @@
       "kind": "line",
       "speaker": "marthe",
       "text": "Je sonne midi, on sert. Je ne sonne pas, on ne sert pas. C'est le seul jour de l'année où l'on m'attend avec impatience.",
-      "emote": null,
       "next": null
     },
     "e2": {
@@ -79,7 +78,6 @@
       "kind": "line",
       "speaker": "marthe",
       "text": "Ta moitié mange proprement. Toi aussi. Je le dis parce que Léon est assis en face, et qu'il faut bien des exemples.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -98,7 +96,6 @@
       "kind": "line",
       "speaker": "marthe",
       "text": "Honorine jure qu'elle n'a pas touché au sel. Je surveille ses poches depuis ce matin. Elles sont pleines de croûtons.",
-      "emote": null,
       "next": null
     }
   }

@@ -67,7 +67,6 @@
       "kind": "line",
       "speaker": "basile",
       "text": "Bonjour. Beau bois.",
-      "emote": null,
       "next": "t0"
     },
     "t0": {
@@ -86,7 +85,6 @@
       "kind": "line",
       "speaker": "basile",
       "text": "Salut. Ça pousse.",
-      "emote": null,
       "next": "t1"
     },
     "t1": {
@@ -105,7 +103,6 @@
       "kind": "line",
       "speaker": "basile",
       "text": "Toi. Encore. Bien.",
-      "emote": null,
       "next": "t2"
     },
     "t2": {
@@ -124,7 +121,6 @@
       "kind": "line",
       "speaker": "basile",
       "text": "Bonjour. Scie affûtée.",
-      "emote": null,
       "next": "t3"
     },
     "t3": {
@@ -143,7 +139,6 @@
       "kind": "line",
       "speaker": "basile",
       "text": "Hm. Bonne mine.",
-      "emote": null,
       "next": "t4"
     },
     "t4": {
@@ -162,7 +157,6 @@
       "kind": "line",
       "speaker": "basile",
       "text": "Salut. Copeaux partout.",
-      "emote": null,
       "next": "t5"
     },
     "t5": {
@@ -275,42 +269,36 @@
       "kind": "line",
       "speaker": "basile",
       "text": "Matin. Bois sec. Rabot.",
-      "emote": null,
       "next": null
     },
     "midi": {
       "kind": "line",
       "speaker": "basile",
       "text": "Midi. Pain. Silence.",
-      "emote": null,
       "next": null
     },
     "soir": {
       "kind": "line",
       "speaker": "basile",
       "text": "Soir. Pipe. Étoiles.",
-      "emote": null,
       "next": null
     },
     "nuit": {
       "kind": "line",
       "speaker": "basile",
       "text": "Va dormir. Sérieusement.",
-      "emote": null,
       "next": null
     },
     "pluie": {
       "kind": "line",
       "speaker": "basile",
       "text": "Pluie. Bois mouillé. Patience.",
-      "emote": null,
       "next": null
     },
     "brume": {
       "kind": "line",
       "speaker": "basile",
       "text": "Brume. Rien vu. Rien dit.",
-      "emote": null,
       "next": null
     }
   }

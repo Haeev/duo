@@ -79,7 +79,6 @@
       "kind": "line",
       "speaker": "rosalie",
       "text": "Ta moitié et toi, vous fermez la route pour des fleurs. Au dépôt, personne ne me croira. Je leur rapporte un pétale.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -98,7 +97,6 @@
       "kind": "line",
       "speaker": "rosalie",
       "text": "Les jours de fête, le chauffeur ramène Georgette et moi, je dors à la pension. Partir avant le dessert ? Jamais.",
-      "emote": null,
       "next": null
     }
   }

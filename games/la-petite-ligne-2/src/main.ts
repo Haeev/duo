@@ -13,6 +13,7 @@ import { lotPlaces, placeFiles } from './donnees/lots';
 import { createControls } from './entrees/commandes';
 import { showNetAlert } from './plateforme/alerte-reseau';
 import { createInterface } from './interface/index';
+import { createVeil } from './interface/voile';
 import { loadPlacePortraits, loadStartPortraits } from './interface/portrait';
 import { characterColors, membersOf } from './rendu/couleurs-joueurs';
 import { createRenderer, gameDecorModels } from './rendu/index';
@@ -220,6 +221,7 @@ const ui =
         objectViewer,
         stage: { sound: stageSound, sessionNow: () => duo.net.sessionTimeMs() },
         editorAtStart: !probed,
+        veiled: () => renderer.veiled(),
         skittles: { table: skittles, input: duo.input },
         deco: { render: renderer, keysOf: (action) => duo.input.keysOf(action) },
         keysOf: (action) => duo.input.keysOf(action),
@@ -245,7 +247,14 @@ const controls = createControls({
   view: session.view,
   camera: renderer,
   captured: () => ui?.capturing() ?? false,
+  // Au noir, on ne marche ni n'agit à l'aveugle.
+  veiled: () => renderer?.veiled() ?? false,
+  lit: () => renderer?.lit() ?? true,
 });
+// Un appui donné au noir ne survit ni à une pause, ni à une fenêtre quittée.
+duo.on('pause', controls.forget);
+duo.on('resume', controls.forget);
+window.addEventListener('blur', controls.forget);
 /** La vue telle que la dessine l'écran de repli: son `world()` rend l'état à afficher de l'image. */
 const shown = {
   ...session.view,
@@ -254,6 +263,13 @@ const shown = {
     return session.view.frame(this.alpha);
   },
 };
+const veil = createVeil(document.body);
+/** Ce que l'hôte sait de l'image de cette machine (`simulation/voyage/noir.ts`). */
+let pictureTold = '';
+duo.on('resume', () => {
+  // Une pause l'a fait oublier à l'hôte (liaison perdue, joueur revenu).
+  pictureTold = '';
+});
 /** Lieu d'arrivée déjà déclaré chargé pour le voyage en cours. */
 let loadedFor: string | null = null;
 
@@ -261,9 +277,16 @@ duo.loop.start({
   hz: SIM_HZ,
   step: () => {
     session.step(controls.step());
+    const dark = renderer?.veiled() ?? false;
     // Dans le wagon, chaque machine construit le lieu d'arrivée puis le dit à l'hôte. Le rendu
     // le construit dès que `common.place` change; sans rendu, les données suffisent.
     const common = session.view.world()?.common;
+    // Éclairée, il n'y a rien à dire à l'hôte, sauf que le noir annoncé pour ce lieu est fini.
+    const picture = dark && common !== undefined ? common.place : '';
+    if (common !== undefined && picture !== pictureTold) {
+      pictureTold = picture;
+      session.view.send({ type: 'picture', ready: !dark });
+    }
     if (common?.phase !== 'travel') loadedFor = null;
     else if (common.travel !== null && loadedFor !== common.travel.to) {
       const to = common.travel.to;
@@ -281,6 +304,7 @@ duo.loop.start({
       // Après le rendu: la projection lit la caméra de l'image qui vient d'être dessinée.
       // En pause, les pas sont arrêtés: l'interface arrête ses horloges avec eux (un combat de
       // pêche ou une cuisson joués ici continueraient seuls, et l'hôte refuserait le résultat).
+      veil.frame(renderer.veiled(), frame.dt);
       ui?.frame(session.paused() ? 0 : frame.dt);
       return;
     }

@@ -60,7 +60,6 @@
       "kind": "line",
       "speaker": "achille",
       "text": "De la cire qui fond, qui coule, qui fige. C'est une pâte, en plus pressé. Je comprends la cire. La cire me comprend.",
-      "emote": null,
       "next": null
     },
     "e2": {
@@ -79,7 +78,6 @@
       "kind": "line",
       "speaker": "achille",
       "text": "Ta moitié m'a réveillé pour me donner une coquille. Gentiment. On ne m'avait jamais réveillé gentiment.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -98,7 +96,6 @@
       "kind": "line",
       "speaker": "achille",
       "text": "Cette nuit, je cuis à minuit au lieu de cinq heures. Le pain n'en saura rien. Moi, je serai perdu toute la semaine.",
-      "emote": null,
       "next": null
     },
     "heure": {
@@ -121,7 +118,6 @@
       "kind": "line",
       "speaker": "achille",
       "text": "Le mien est sur la fenêtre du fournil. Pour ceux qui partent tôt, quand il fait encore nuit. Je les entends passer. Je pétris pour eux.",
-      "emote": null,
       "next": null
     }
   }

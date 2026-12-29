@@ -60,7 +60,6 @@
       "kind": "line",
       "speaker": "anatole",
       "text": "Des lumières au ras des rails. Article 9: « Tout feu sur la voie est un signal. » ... J'ai ralenti. Par respect du règlement.",
-      "emote": null,
       "next": null
     },
     "e2": {
@@ -79,7 +78,6 @@
       "kind": "line",
       "speaker": "anatole",
       "text": "Un lumignon brûlait encore à votre barrière. Dis à ta moitié que je l'ai vu. Il est noté. Colonne « voyageurs attendus ».",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -98,7 +96,6 @@
       "kind": "line",
       "speaker": "anatole",
       "text": "On allume pour ceux qui partent, je crois. Je pars toutes les nuits. Je ne savais pas que c'était pour moi aussi.",
-      "emote": null,
       "next": null
     }
   }

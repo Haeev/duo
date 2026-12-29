@@ -16,14 +16,12 @@
       "kind": "line",
       "speaker": "basile",
       "text": "Douche posée. L'eau est froide. Ça réveille.",
-      "emote": null,
       "next": "n2"
     },
     "n2": {
       "kind": "line",
       "speaker": "basile",
       "text": "Solange vend du savon. Ça sent la lavande. Moi, non.",
-      "emote": null,
       "next": "etal"
     },
     "etal": {

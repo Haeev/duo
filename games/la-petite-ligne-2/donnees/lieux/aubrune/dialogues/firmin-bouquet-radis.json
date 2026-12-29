@@ -27,14 +27,12 @@
       "kind": "line",
       "speaker": "firmin",
       "text": "Des radis. ... Le règlement dit « garnies ». Soit. Fanes en l'air, ça fait un bouquet.",
-      "emote": null,
       "next": "a2"
     },
     "a2": {
       "kind": "line",
       "speaker": "firmin",
       "text": "Jeanne va en parler pendant dix ans. Honorine dira que ça s'est toujours fait. Les radis de la barrière: c'est parti pour durer.",
-      "emote": null,
       "next": null
     },
     "prise": {

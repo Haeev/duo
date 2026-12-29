@@ -75,7 +75,6 @@
       "kind": "line",
       "speaker": "ambroise",
       "text": "Veillée: dix-huit heures trente à vingt-deux heures. Trois heures trente où personne ne me demande l'heure. Je ne m'y fais pas.",
-      "emote": null,
       "next": null
     },
     "e2": {
@@ -94,7 +93,6 @@
       "kind": "line",
       "speaker": "ambroise",
       "text": "Ta moitié est arrivée avant toi, ou après ? Je demande pour mes notes. Je note les arrivées. Il le faut bien, depuis que Firmin sourit.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -113,7 +111,6 @@
       "kind": "line",
       "speaker": "ambroise",
       "text": "Firmin et moi, même banc, à chaque veillée. Nous ne sommes pas d'accord sur l'heure. C'est notre façon d'être du même avis.",
-      "emote": null,
       "next": null
     }
   }

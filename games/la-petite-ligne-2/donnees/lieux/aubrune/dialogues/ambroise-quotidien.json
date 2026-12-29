@@ -81,7 +81,6 @@
       "kind": "line",
       "speaker": "ambroise",
       "text": "Bonjour. Tu es à l'heure. Laquelle, c'est un autre sujet.",
-      "emote": null,
       "next": "t0"
     },
     "t0": {
@@ -100,7 +99,6 @@
       "kind": "line",
       "speaker": "ambroise",
       "text": "Hm. Bonjour. Ma montre dit 12 secondes de plus que la tienne. La tienne ment.",
-      "emote": null,
       "next": "t1"
     },
     "t1": {
@@ -119,7 +117,6 @@
       "kind": "line",
       "speaker": "ambroise",
       "text": "Bonjour. Ne touche à rien, tout est réglé. Même la poussière.",
-      "emote": null,
       "next": "t2"
     },
     "t2": {
@@ -138,7 +135,6 @@
       "kind": "line",
       "speaker": "ambroise",
       "text": "Ah. Bonjour. J'ai réglé trois pendules ce matin. Elles me remercient en tic-tac.",
-      "emote": null,
       "next": "t3"
     },
     "t3": {
@@ -157,7 +153,6 @@
       "kind": "line",
       "speaker": "ambroise",
       "text": "Bonjour. Si tu vois Firmin, ne lui dis pas bonjour de ma part. Merci.",
-      "emote": null,
       "next": "t4"
     },
     "t4": {
@@ -176,7 +171,6 @@
       "kind": "line",
       "speaker": "ambroise",
       "text": "Hm. Bonjour. Une minute, c'est long. Plus qu'on ne croit.",
-      "emote": null,
       "next": "t5"
     },
     "t5": {
@@ -303,56 +297,48 @@
       "kind": "line",
       "speaker": "ambroise",
       "text": "Le matin, je remonte les horloges. Toutes. Sauf une, et ça ne te regarde pas.",
-      "emote": null,
       "next": null
     },
     "midi": {
       "kind": "line",
       "speaker": "ambroise",
       "text": "Midi. Les cloches, les pendules et moi: tous d'accord. C'est rare.",
-      "emote": null,
       "next": null
     },
     "soir": {
       "kind": "line",
       "speaker": "ambroise",
       "text": "Le soir, j'écoute les tic-tac. On les croit tous pareils. Ils ne le sont pas.",
-      "emote": null,
       "next": null
     },
     "nuit": {
       "kind": "line",
       "speaker": "ambroise",
       "text": "La nuit, une horloge s'entend mieux. Les regrets aussi. Bonne nuit.",
-      "emote": null,
       "next": null
     },
     "pluie": {
       "kind": "line",
       "speaker": "ambroise",
       "text": "L'humidité fait retarder les pendules. Et moi, ça me met en avance.",
-      "emote": null,
       "next": null
     },
     "brume": {
       "kind": "line",
       "speaker": "ambroise",
       "text": "Brume. Les horloges s'entendent de plus loin.",
-      "emote": null,
       "next": null
     },
     "b4-apres": {
       "kind": "line",
       "speaker": "ambroise",
       "text": "Bonjour. Si tu vois Firmin, dis-lui bonjour de ma part. Oui, bonjour. N'en fais pas toute une histoire.",
-      "emote": null,
       "next": "t4"
     },
     "matin-apres": {
       "kind": "line",
       "speaker": "ambroise",
       "text": "Le matin, je remonte les horloges. Toutes, maintenant. Celle du quai, j'ai trente ans à me faire pardonner.",
-      "emote": null,
       "next": null
     }
   }

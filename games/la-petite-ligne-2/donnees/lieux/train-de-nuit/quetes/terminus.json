@@ -13,6 +13,7 @@
         {
           "id": "papiers",
           "objective": "Montre tes papiers au Contrôleur, dans le couloir.",
+          "doneText": "Le Contrôleur a vu les papiers.",
           "target": {
             "villager": "controleur"
           },
@@ -35,6 +36,7 @@
         {
           "id": "chariot",
           "objective": "Le chariot est annoncé au bout du couloir: va voir le Contrôleur et demande un sandwich.",
+          "doneText": "Le chariot a servi les sandwichs.",
           "target": {
             "villager": "controleur"
           },
@@ -59,6 +61,7 @@
         {
           "id": "manger",
           "objective": "Mange ton sandwich avant qu'il refroidisse: ouvre ton carnet (touche C), choisis-le, puis Entrée.",
+          "doneText": "Le sandwich est mangé.",
           "target": null,
           "done": [
             {

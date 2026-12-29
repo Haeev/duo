@@ -23,21 +23,18 @@
       "kind": "line",
       "speaker": "basile",
       "text": "Reste une pièce. Toit. Sol.",
-      "emote": null,
       "next": "n2"
     },
     "n2": {
       "kind": "line",
       "speaker": "basile",
       "text": "Quatre cent cinquante. Huit planches. Quatre pierres.",
-      "emote": null,
       "next": "n3"
     },
     "n3": {
       "kind": "line",
       "speaker": "basile",
       "text": "Baquet. Coffres. Ce que tu veux.",
-      "emote": null,
       "next": "etal"
     },
     "etal": {

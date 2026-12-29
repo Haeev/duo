@@ -75,7 +75,6 @@
       "kind": "line",
       "speaker": "achille",
       "text": "Je viens dormir ici, les soirs de veillée: le quai est le seul endroit où l'on trouve ça normal. Réveille-moi s'il passe un train. Ou pas.",
-      "emote": null,
       "next": null
     },
     "e2": {
@@ -94,7 +93,6 @@
       "kind": "line",
       "speaker": "achille",
       "text": "Ta moitié m'a mis un bol entre les mains. Il était chaud. Je me suis endormi dessus. C'est la plus belle chose de ma semaine.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -113,7 +111,6 @@
       "kind": "line",
       "speaker": "achille",
       "text": "Les soirs de veillée, la pâte lève sans moi. Elle sait que je suis au quai. Une pâte, ça sent ces choses-là. Ça lève mieux.",
-      "emote": null,
       "next": null
     }
   }

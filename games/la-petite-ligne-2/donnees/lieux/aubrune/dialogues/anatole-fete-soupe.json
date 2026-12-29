@@ -60,7 +60,6 @@
       "kind": "line",
       "speaker": "anatole",
       "text": "Une gamelle sur le banc du quai. Encore tiède. Avec un mot: « Pour le service de nuit. » ... Je ne connais pas cette écriture. Si.",
-      "emote": null,
       "next": null
     },
     "e2": {
@@ -79,7 +78,6 @@
       "kind": "line",
       "speaker": "anatole",
       "text": "Dis à ta moitié que la soupe est arrivée à destination. À l'heure, elle. Je le note: c'est rare, sur cette ligne.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -98,7 +96,6 @@
       "kind": "line",
       "speaker": "anatole",
       "text": "Trente ans de sandwichs du chariot. Et une nuit, de la soupe. Article 1 du voyageur: ne jamais refuser ce qui est chaud.",
-      "emote": null,
       "next": null
     }
   }

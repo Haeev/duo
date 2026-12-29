@@ -31,8 +31,10 @@
           "objective": "Cueille trois pommes pour la cheffe de gare.",
           // Facultatif, étape faite en plusieurs fois: la première ligne vraie remplace l'objectif.
           // "objectives": [{ "when": [{ "type": "remembered", "key": "..." }], "text": "Il reste..." }],
-          // L'étape une fois faite, au passé. Obligatoire avec `objectives`, {caisse} ou {devis:...}.
-          // "doneText": "La cheffe de gare a ses pommes.",
+          // L'étape une fois faite, dite aux deux par l'avis « Étape franchie » et au carnet: un fait
+          // du monde, 60 signes au plus, jamais un ordre ni « tu » (l'autre l'a peut-être faite).
+          // Obligatoire, sauf étape `together`, scène vue ou décision (chacun l'a vécue).
+          "doneText": "La cheffe de gare a ses pommes.",
           // Repère du coup d'œil (touche G, 3 s): { "point": "<point de la carte>" },
           // { "villager": "<habitant>" } ou null.
           "target": { "villager": "cheffe-de-gare" },

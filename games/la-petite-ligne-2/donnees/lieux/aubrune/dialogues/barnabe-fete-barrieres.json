@@ -60,7 +60,6 @@
       "kind": "line",
       "speaker": "barnabe",
       "text": "J'ai coupé le chèvrefeuille de la coupe, là-haut. Tout doucement, en chantant: il ne faut pas le brusquer.",
-      "emote": null,
       "next": null
     },
     "e2": {
@@ -79,7 +78,6 @@
       "kind": "line",
       "speaker": "barnabe",
       "text": "Ta moitié chante ? J'ai un couplet sur les barrières. Il lui manque une voix. Deux, si tu viens.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -98,7 +96,6 @@
       "kind": "line",
       "speaker": "barnabe",
       "text": "Mado dit que le fer gagne toujours. Moi je dis: regarde le lierre sur le mur de la forge. Elle ne l'a jamais arraché.",
-      "emote": null,
       "next": null
     }
   }

@@ -30,7 +30,6 @@
       "kind": "line",
       "speaker": "solange",
       "text": "Tiens: une besace. Quatre poches, du cuir qui a vécu.",
-      "emote": null,
       "next": "choix"
     },
     "choix": {
@@ -61,7 +60,6 @@
       "kind": "line",
       "speaker": "solange",
       "text": "En bleu, en rouge, en jaune: en cuir. Choisis le cuir.",
-      "emote": null,
       "next": "choix2"
     },
     "choix2": {
@@ -92,7 +90,6 @@
       "kind": "line",
       "speaker": "solange",
       "text": "Ta moitié aura la sienne: qu'elle passe. Et reviens me raconter. Avec des détails.",
-      "emote": null,
       "next": null
     }
   }

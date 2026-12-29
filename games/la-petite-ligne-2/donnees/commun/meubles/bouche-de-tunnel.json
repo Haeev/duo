@@ -11,6 +11,10 @@
   "placeable": false,
   "series": null,
   "pourquoi": "La sortie d'une galerie, à la place de la porte de maison: les pieds de l'arc et le seuil. Elle se vise par son seuil, au mur: qui vient d'entrer lui tourne le dos.",
+  "daylight": {
+    "reach": 3.5,
+    "height": 2.1
+  },
   "bricks": [
     {
       "brick": "passage"
