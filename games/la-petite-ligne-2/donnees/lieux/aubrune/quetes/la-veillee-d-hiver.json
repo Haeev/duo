@@ -131,7 +131,8 @@
           "done": [
             {
               "type": "scene_seen",
-              "scene": "la-lanterne-et-la-cloche"
+              "scene": "la-lanterne-et-la-cloche",
+              "since": "l-appel-du-registre"
             }
           ],
           "together": false,

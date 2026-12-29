@@ -17,7 +17,10 @@ import { recall } from '../regles/memoire';
 /** Ce qui dit où et quand se tenir: faux au lit, c'est au duo de le rendre vrai une fois debout. */
 const PRESENCE: ReadonlySet<StepCondition['type']> = new Set(['reach', 'together', 'time_is']);
 
-/** Fait du duo: le réveil est mis pour la prochaine nuit (`brick: "alarm"`). Une nuit passée l'éteint. */
+/**
+ * Fait du duo: la réponse donnée au lit ce soir (`brick: "alarm"`), vrai: le réveil est mis. Daté: elle
+ * ne vaut que pour la nuit où elle est donnée, dormie ou non (le jour change à l'aube).
+ */
 export const ALARM_KEY = 'sommeil.reveil-choisi';
 
 export interface WakeLook {
@@ -38,8 +41,11 @@ function isAsked({ world }: WakeLook, place: PlaceContent, scene: string): boole
   });
 }
 
-/** Heure (minutes) du premier réveil d'office, ou du premier au choix; `null`: aucun. */
-function nextWake(look: WakeLook, asked: boolean): number | null {
+/**
+ * Heure (minutes) du premier réveil d'office, ou du premier au choix; `null`: aucun. `rung`: aussi
+ * celui dont l'heure vient de passer (pour le faire sonner).
+ */
+function nextWake(look: WakeLook, asked: boolean, rung = false): number | null {
   const { world, content } = look;
   const place = content.places[world.common.place];
   if (place === undefined || world.common.phase !== 'day') return null;
@@ -55,7 +61,7 @@ function nextWake(look: WakeLook, asked: boolean): number | null {
     if (trigger.repeat === 'once' ? seen !== null : seen === world.common.day) continue;
     const at = start - STORY.wakeBeforeMinutes;
     // Couché après l'heure du réveil: la nuit passe comme d'habitude, la scène attend la suivante.
-    if (at < 0 || (world.minutes >= at && world.minutes < dayStart)) continue;
+    if (at < 0 || (!rung && world.minutes >= at && world.minutes < dayStart)) continue;
     const rest = trigger.when.filter((c) => !PRESENCE.has(c.type));
     if (!evaluateStepAll({ world, content, actor: null }, rest)) continue;
     if (isAsked(look, place, scene.id) !== asked) continue;
@@ -69,9 +75,28 @@ export function offeredAlarm(look: WakeLook): number | null {
   return nextWake(look, true);
 }
 
-/** Le duo a-t-il mis le réveil ? */
+/** La réponse de ce soir: le réveil est mis (vrai), on dort jusqu'au matin (faux), `null`: aucune. */
+export function alarmAnswer(look: WakeLook): boolean | null {
+  const fact = recall(look.world, ALARM_KEY);
+  return fact?.day === look.world.common.day ? fact.v === true : null;
+}
+
+/** Le duo a-t-il mis le réveil pour cette nuit ? */
 export function alarmIsSet(look: WakeLook): boolean {
-  return recall(look.world, ALARM_KEY)?.v === true;
+  return alarmAnswer(look) === true;
+}
+
+/** Un réveil est à proposer et personne n'a répondu: la nuit attend la réponse. */
+export function alarmPending(look: WakeLook): boolean {
+  return alarmAnswer(look) === null && offeredAlarm(look) !== null;
+}
+
+/** L'heure du réveil mis, une fois atteinte sans que la nuit ait sauté; `null`: rien ne sonne. */
+export function alarmDue(look: WakeLook): number | null {
+  const { minutes } = look.world;
+  if (!alarmIsSet(look) || minutes >= look.content.settings.clock.dayStart) return null;
+  const at = nextWake(look, true, true);
+  return at !== null && minutes >= at ? at : null;
 }
 
 /** Heure du réveil (minutes) si le duo se couche maintenant, `null`: rien ne le lève avant l'aube. */

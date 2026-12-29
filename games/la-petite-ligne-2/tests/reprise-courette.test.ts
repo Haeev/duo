@@ -9,6 +9,8 @@ import { currentBlockers } from '../src/simulation/noyau/obstacles';
 import { createSim } from '../src/simulation/noyau/pas';
 import { closedDoorSet } from '../src/simulation/lieux/chemins';
 import { interiorAt } from '../src/simulation/lieux/portes';
+import { DECOR_MANIFEST } from '../src/rendu/lieu/decors-manifeste';
+import { conditionalObjects, isObjectPresent } from '../src/simulation/lieux/presents';
 import { newSim } from './aides';
 import { contentWith } from './aides-l3';
 import { send } from './aides-noyau';
@@ -110,11 +112,36 @@ describe('reprise d’une partie enregistrée dans l’ancien tunnel', () => {
       ] as const) {
         const avant = partie(ouverts);
         poser(avant, x, y);
-        const { body } = createSim(CONTENT, avant.world).world.players[0];
-        expect(interiorAt(PLACE, body.x, body.y), point).toBe('tunnel');
-        const but = map.points[point] ?? QUAI;
-        expect(Math.hypot(body.x - but.x, body.y - but.y), point).toBeLessThan(5);
+        // L'autre joueur longe la paroi est, à la même hauteur (KX01).
+        avant.world.players[1].body = { x: 367.6, y, facing: 0, speed: 0 };
+        for (const { body } of createSim(CONTENT, avant.world).world.players) {
+          expect(interiorAt(PLACE, body.x, body.y), point).toBe('tunnel');
+          const but = map.points[point] ?? QUAI;
+          expect(Math.hypot(body.x - but.x, body.y - but.y), point).toBeLessThan(5);
+        }
       }
+  });
+
+  it('KW01: V10 fermé, qui était dans la branche ouest rejoint l’autre dans la galerie', () => {
+    const avant = partie(AVANT_LA_SCENE);
+    poser(avant, 358.5, 30.5);
+    avant.world.players[1].body = { x: 364, y: 30.5, facing: 0, speed: 0 };
+    const [a, b] = createSim(CONTENT, avant.world).world.players;
+    expect([a, b].map(({ body }) => interiorAt(PLACE, body.x, body.y))).toEqual([
+      'tunnel',
+      'tunnel',
+    ]);
+  });
+
+  it('KX06: ce qui était posé au sol suit dans la galerie, le reste ne bouge pas', () => {
+    const avant = partie(AVANT_LA_SCENE);
+    const place = avant.world.places.aubrune;
+    if (place === undefined) throw new Error('état d’Aubrune absent');
+    const stack = { item: 'bois', count: 3 };
+    place.ground.push({ id: 901, stack, x: 364, y: 18 }, { id: 902, stack, ...QUAI });
+    const [pris, libre] = createSim(CONTENT, avant.world).world.places.aubrune?.ground ?? [];
+    expect(pris === undefined ? null : interiorAt(PLACE, pris.x, pris.y)).toBe('tunnel');
+    expect(libre).toMatchObject({ x: QUAI.x, y: QUAI.y });
   });
 
   it('grille de la Compagnie fermée, on ne reparaît pas dans la galerie close', () => {
@@ -144,6 +171,23 @@ it('KU02: V10 levé, un corps passe par la baie de l’édicule, jamais à trave
   const pris = (y: number): boolean =>
     [356.1, 356.5, 356.9].some((x) => bodyCollides(b, x, y, radius));
   expect([29.4, 30.5, 31.6].map(pris)).toEqual([true, false, true]);
+  // Contre l'édicule, devant comme derrière: on se tient là, et la pierre ne sort pas de sa case.
+  for (const x of [355.7, 357.3])
+    for (const y of [29.4, 30.5, 31.6]) expect(bodyCollides(b, x, y, radius)).toBe(false);
+  expect(DECOR_MANIFEST.models['stair-door-chained']?.size.d).toBeLessThanOrEqual(1.1);
+});
+
+it('KW02: la niche montre la barre en travers avant V10, la barre tirée après, jamais les deux', () => {
+  const niches = (ouverts: readonly string[]): string[] => {
+    const { world } = partie(ouverts);
+    return [...conditionalObjects(PLACE)]
+      .filter(
+        (o) => o.id.startsWith('tunnel-niche') && isObjectPresent({ world, content: CONTENT }, o),
+      )
+      .map((o) => o.id);
+  };
+  expect(niches(AVANT_LA_SCENE)).toEqual(['tunnel-niche-2']);
+  expect(niches(VERROUS)).toEqual(['tunnel-niche-2-ouverte']);
 });
 
 describe('balayage: aucune zone close que le déblocage croirait libre', () => {

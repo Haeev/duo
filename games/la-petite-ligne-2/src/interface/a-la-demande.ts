@@ -106,6 +106,8 @@ export interface LateSpec<T, S> {
   /** Une ouverture se met à attendre; puis l'écran est là, tout est rejoué. */
   readonly onWait?: () => void;
   readonly onArrive?: () => void;
+  /** Au-delà de cet âge (ms), un événement gardé ne vaut plus d'être rejoué. Absent: sans limite. */
+  readonly staleMs?: number;
   /** Sans cet écran le joueur est pris au dépourvu, même s'il n'a rien demandé: l'échec se dit. */
   readonly loud?: boolean;
 }
@@ -169,6 +171,8 @@ interface Member {
   told(): boolean;
   create(): void;
   giveUp(): void;
+  /** Oublie ce qui a trop attendu. */
+  expire(): void;
 }
 
 export function createLateGroup<T>(options: LateGroupOptions<T>): LateGroup<T> {
@@ -237,7 +241,10 @@ export function createLateGroup<T>(options: LateGroupOptions<T>): LateGroup<T> {
         if (disposed || (kind === 'event' && lot.lost() && !has('need'))) return;
         const first = kind === 'open' && !isWaiting();
         kept.push({ kind, call, at: now() });
-        if (lot.lost() && kept.length > KEPT_WHEN_LOST) kept = [];
+        if (lot.lost() && kept.length > KEPT_WHEN_LOST) {
+          kept = [];
+          options.onTrouble('lost', spec.name);
+        }
         if (first) spec.onWait?.();
       };
 
@@ -258,6 +265,11 @@ export function createLateGroup<T>(options: LateGroupOptions<T>): LateGroup<T> {
         giveUp() {
           cancel();
           if (!has('need')) kept = [];
+        },
+        expire() {
+          const { staleMs } = spec;
+          if (staleMs !== undefined && !isWaiting())
+            kept = kept.filter((k) => now() - k.at < staleMs);
         },
       });
       return {
@@ -304,6 +316,7 @@ export function createLateGroup<T>(options: LateGroupOptions<T>): LateGroup<T> {
         for (const m of asked.length > 0 ? asked : missing.slice(0, 1)) m.create();
         return;
       }
+      for (const m of missing) m.expire();
       lot.want(missing.some((m) => m.wanted()));
       const stage = lot.lost() ? 'lost' : lot.failures() > 0 ? 'retry' : null;
       const name = missing.find((m) => m.told())?.name;

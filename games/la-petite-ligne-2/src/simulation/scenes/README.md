@@ -23,8 +23,10 @@ Une scène (`donnees/lieux/<lieu>/scenes/<id>.json`, schéma `src/donnees/schema
 ## Attendre, abandonner, revenir
 
 - Sur place: à son rendez-vous, à moins de `stageRadius` d'un point de la scène, ou en plein geste. Personne sur place depuis `idleSeconds`: la scène cède la place à une autre et rend ses acteurs à leur planning.
-- Une scène à heure ou de fête s'abandonne quand son heure (ou sa fête) est passée et que personne n'est sur place depuis `idleSeconds`, partie acquise ou non, attente à rendez-vous ou simple geste. Un joueur encore dans le secteur du déclencheur (son propre rayon) la garde `nearbyMinutes` de plus, pas davantage. Elle le dit aux deux (`scene_ended` avec `missed`; texte: `interface/histoire/manquee.ts`), et son déclencheur la rejoue. Jamais après des effets.
+- Une scène à heure ou de fête s'abandonne quand son heure (ou sa fête) est passée et que personne n'est sur place depuis `idleSeconds`, comptées au plus tôt de la fermeture, partie acquise ou non, attente à rendez-vous ou simple geste. Un joueur encore dans le secteur du déclencheur (son rayon, `nearbyRadius` au moins) la garde `nearbyMinutes` de plus; un joueur sur place, `onStageMinutes`; un geste tenu, tant qu'il l'est. Elle le dit aux deux (`scene_ended` avec `missed`; texte: `interface/histoire/manquee.ts`), et son déclencheur la rejoue. Jamais après des effets.
 - Ces présences ne se sauvegardent pas: une partie rouverte les compte depuis son premier pas.
+- Un geste « appuie » veut un appui commencé au rendez-vous, jugé chez l'hôte pas à pas (`readActKeys`): une touche tenue depuis plus loin, ou depuis la réplique d'avant, ne vaut rien. Une commande devinée (`guessed`) garde l'état de la touche.
+- Une clôture de fête exige son ouverture du jour (`scene_seen` avec `today`), et l'étape finale une clôture au moins aussi récente que l'ouverture (`since`).
 - Un geste sans lieu (`done` vide) se fait au dernier rendez-vous de son rôle; ailleurs il ne compte pas et la consigne montre où revenir.
 - `scene_next` et `scene_choose` disent quel temps montrait l'écran (`at`): l'hôte écarte celles d'un temps passé.
 - Partie rouverte: les acteurs que la scène avait menés à leur place y restent.

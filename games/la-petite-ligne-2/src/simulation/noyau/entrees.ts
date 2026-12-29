@@ -43,7 +43,10 @@ export const StepInputSchema = v.strictObject({
   /** Touche d'action tenue (gestes à maintien). */
   act: v.boolean(),
 });
-export type StepInput = v.InferOutput<typeof StepInputSchema>;
+export type StepInput = v.InferOutput<typeof StepInputSchema> & {
+  /** Chez l'hôte seul: commande devinée, celle de l'invité manque; sa touche n'est pas connue. */
+  readonly guessed?: true;
+};
 
 export function idleInput(seq: number): StepInput {
   return { seq, moveX: 0, moveY: 0, run: false, act: false };

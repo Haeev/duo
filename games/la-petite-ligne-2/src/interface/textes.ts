@@ -214,7 +214,15 @@ export const TEXTS = {
       giveUp: '{touche} : laisser tomber',
       retry: 'Ça tarde à s’ouvrir : nouvel essai',
       lost: 'Impossible d’ouvrir {quoi}. La partie continue : réessaie dans un moment',
-      refunded: 'La partie de quilles s’arrête : ta mise est rendue',
+      /** Une partie de quilles vécue sans son écran. */
+      skittles: {
+        refunded: 'La partie de quilles s’arrête : ta mise est rendue',
+        stopped: 'La partie de quilles s’arrête',
+        leftStaked: 'La partie de quilles continue sans toi : ta mise reste en jeu',
+        left: 'La partie de quilles continue sans toi',
+        over: 'La partie de quilles est finie, sans lot cette fois',
+        won: 'La partie de quilles est finie : ta part du lot, {montant}',
+      },
       names: {
         shop: 'la boutique',
         workshop: 'l’atelier',
@@ -267,6 +275,8 @@ export const TEXTS = {
     /** Étape franchie par l'autre joueur (`etape-franchie.ts`); `doneMissed`: dans une conversation que celui-ci n'a pas entendue. */
     step: {
       done: 'Étape franchie : {etape}',
+      /** Les deux l'ont faite ensemble: chacun la lit. */
+      together: 'Étape franchie à deux : {etape}',
       doneMissed: 'Étape franchie : {etape} À relire au carnet ({touche}), dans « {suite} ».',
       /** Trop de lignes en attente: une seule pour toutes. */
       several: '{n} étapes franchies : {suites}.',

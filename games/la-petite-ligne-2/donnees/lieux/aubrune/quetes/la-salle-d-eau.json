@@ -18,6 +18,7 @@
         {
           "id": "epargne",
           "objective": "Basile monte une douche dans la troisième pièce pour {devis:maison-du-garde.salle-d-eau}, 2 planches et 6 pierres, à l'ardoise. Vous avez {caisse}.",
+          "doneText": "La douche est payée à Basile.",
           "target": {
             "villager": "basile"
           },

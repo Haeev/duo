@@ -31,6 +31,16 @@ export function createCommandQueue(settings: NetSettings['input']): CommandQueue
   let lastQueued = -1;
   let ack = -1;
   let stale = 0;
+  /** Touche d'action de la dernière commande reçue et sortie de la file, jouée ou écartée. */
+  let act = false;
+  /** Un appui était dans une commande écartée: la prochaine jouée le porte (un tap ne se perd pas). */
+  let owed = false;
+
+  function drop(frame: StepInput | undefined): void {
+    if (frame === undefined) return;
+    if (frame.act && !act) owed = true;
+    act = frame.act;
+  }
 
   /** La commande ne change rien après `before`: ni pas, ni appui ou relâchement de l'action. */
   function idleAfter(frame: StepInput, before: StepInput | null): boolean {
@@ -53,7 +63,7 @@ export function createCommandQueue(settings: NetSettings['input']): CommandQueue
       }
     }
     if (frames.length > settings.maxBuffered)
-      frames.splice(0, frames.length - settings.maxBuffered);
+      for (const frame of frames.splice(0, frames.length - settings.maxBuffered)) drop(frame);
   }
 
   return {
@@ -66,23 +76,34 @@ export function createCommandQueue(settings: NetSettings['input']): CommandQueue
     },
     next() {
       // Une commande déjà jouée d'avance (devinée) est écartée à son arrivée.
-      while ((frames[0]?.seq ?? Number.POSITIVE_INFINITY) <= ack) frames.shift();
+      while ((frames[0]?.seq ?? Number.POSITIVE_INFINITY) <= ack) drop(frames.shift());
       catchUp();
       const frame = frames.shift();
       if (frame !== undefined) {
         last = frame;
         ack = frame.seq;
         stale = 0;
-        return frame;
+        act = frame.act;
+        const played = owed && !frame.act ? { ...frame, act: true } : frame;
+        owed = false;
+        return played;
       }
       stale += 1;
-      if (last === null || stale > settings.guessTicks) return idleInput(Math.max(ack, 0));
+      if (last === null || stale > settings.guessTicks)
+        return { ...idleInput(Math.max(ack, 0)), guessed: true };
       // Commande en retard: on rejoue le déplacement de la dernière. Si elle marchait, la devinée
       // compte pour le numéro suivant (sinon un pas de trop à chaque retard, rattrapé par un
       // à-coup); immobile, on attend la vraie sans avancer le numéro (un départ ne se perd pas).
       // L'action ne se devine jamais: un geste lancé un pas plus tard ne se voit pas.
       if (moving(last, settings.moveDeadzone)) ack += 1;
-      return { seq: ack, moveX: last.moveX, moveY: last.moveY, run: last.run, act: false };
+      return {
+        seq: ack,
+        moveX: last.moveX,
+        moveY: last.moveY,
+        run: last.run,
+        act: false,
+        guessed: true,
+      };
     },
     ack() {
       return ack;
@@ -93,6 +114,7 @@ export function createCommandQueue(settings: NetSettings['input']): CommandQueue
     reset() {
       frames.length = 0;
       stale = settings.guessTicks + 1;
+      owed = false;
     },
   };
 }

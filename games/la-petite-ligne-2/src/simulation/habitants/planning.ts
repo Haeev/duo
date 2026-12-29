@@ -180,6 +180,9 @@ export function placesOf(def: PropDef, pose: 'sit' | 'lie'): number {
   return 0;
 }
 
+/** Cap (radians) de chaque point cardinal: x vers l'est, y vers le sud. */
+const HEADINGS = { north: -Math.PI / 2, east: 0, south: Math.PI / 2, west: Math.PI } as const;
+
 /**
  * L'endroit d'une ligne. `seatsTaken(object, index)` dit si une place est déjà prise (joueur ou
  * autre habitant): on prend la première libre, sinon on reste debout devant le siège.
@@ -192,7 +195,8 @@ export function goalOf(
 ): Goal | null {
   if ('point' in spot) {
     const p = place.map.points[spot.point];
-    return p === undefined ? null : { x: p.x, y: p.y, facing: null, seat: null };
+    const facing = spot.facing === undefined ? null : HEADINGS[spot.facing];
+    return p === undefined ? null : { x: p.x, y: p.y, facing, seat: null };
   }
   if ('indoors' in spot) {
     const step = doorstepOf(place, spot.indoors);

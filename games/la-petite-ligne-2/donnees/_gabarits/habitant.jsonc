@@ -31,6 +31,8 @@
     // passent avant, elles.
     // Où (jamais dans le vide):
     //   { "point": "<point>" }                        un point de la carte
+    //   { "point": "<point>", "facing": "north" }     le même, tourné vers north, east, south ou
+    //                                                 west (qui attend un train regarde la voie)
     //   { "seat": "<meuble>" }                        une vraie place assise (meuble à brique sit)
     //   { "bed": "<meuble>" }                         couché dans un lit (meuble à brique sleep)
     //   { "object": "<meuble>", "side": "front" }     devant un meuble (la pompe, l'établi)
@@ -97,6 +99,8 @@
     //   ex.: [{ "type": "remembered", "key": "aubrune.acte-2.fini" }]
     "arrives": null,
     // Il reprend le train quand ces conditions deviennent vraies; null: il reste.
+    // S'il est en conversation à ce moment, il y met fin d'une courte phrase, facultative:
+    //   "farewell": "Mon train part. À bientôt."
     "leaves": null,
   },
 }

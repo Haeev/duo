@@ -12,6 +12,18 @@ const FOOTBOARD = 0.55;
 /** On ne remonte pas au ras des tampons (m). */
 const END_MARGIN = 2;
 
+/**
+ * La rame de qui s'en va est-elle déjà repartie (partie rechargée, nuit sautée) ? Un lieu desservi
+ * où aucune n'est à quai ni en approche: marcher vers un quai vide ne mènerait à rien.
+ */
+export function missedTrain(look: Look, place: PlaceContent): boolean {
+  const served = look.content.time.events[place.def.id]?.some((e) => e.train !== undefined);
+  if (served !== true) return false;
+  const pool: TrainPose[] = [];
+  const count = trainPoses(look, place.def.id, look.world.minutes, pool);
+  return !pool.slice(0, count).some((pose) => pose.phase !== 'leaving');
+}
+
 export function footboardNear(
   look: Look,
   place: PlaceContent,

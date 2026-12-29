@@ -100,7 +100,14 @@ export const BRICK_SCHEMAS = [
     brick: v.literal('alarm'),
     verb: Verb,
     stopVerb: Verb,
-    says: v.strictObject({ set: AlarmText, off: AlarmText }),
+    /** L'autre réponse: dormir jusqu'au matin. */
+    sleepVerb: Verb,
+    says: v.strictObject({
+      set: AlarmText,
+      off: AlarmText,
+      sleep: AlarmText,
+      rings: AlarmText,
+    }),
   }),
   /** Ranger: des cases comme celles du sac, partagées par les deux joueurs. */
   v.strictObject({

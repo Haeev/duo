@@ -71,24 +71,6 @@ function counterContent(): Content {
       'player',
       'Tiens, c’est pour toi.',
     );
-    // Le chargement veut une donnée qui écrive ces deux faits; le test les écrit, celle-ci jamais.
-    files['lieux/aubrune/dialogues/odette-essai-source.json'] = {
-      ...oneLine(
-        'odette-essai-source',
-        0,
-        [{ type: 'money_at_least', amount: 10_000_000 }],
-        null,
-        'x',
-      ),
-      start: 'e1',
-      nodes: {
-        e1: {
-          kind: 'effects',
-          effects: [GIFT, MEMORY].map((key) => ({ type: 'remember', key, value: true, by: 'duo' })),
-          next: null,
-        },
-      },
-    };
     files['lieux/aubrune/dialogues/odette-essai-souvenir.json'] = oneLine(
       'odette-essai-souvenir',
       30,
@@ -97,7 +79,7 @@ function counterContent(): Content {
       'Tu te souviens du premier jour ?',
     );
     // Le chargement refuse une condition qu'aucune donnée n'écrit: ce dialogue jamais joué (le
-    // moins prioritaire d'un autre habitant) écrit les deux faits que le test pose à la main.
+    // moins prioritaire d'un autre habitant) écrit les faits que le test pose à la main.
     files['lieux/aubrune/dialogues/achille-essai-comptoir.json'] = {
       schema: 1,
       id: 'achille-essai-comptoir',
@@ -112,6 +94,8 @@ function counterContent(): Content {
           effects: [
             { type: 'remember', key: NEWS, value: true, by: 'duo' },
             { type: 'remember', key: STEP_DONE, value: true, by: 'duo' },
+            { type: 'remember', key: GIFT, value: true, by: 'duo' },
+            { type: 'remember', key: MEMORY, value: true, by: 'duo' },
           ],
           next: 'n1',
         },

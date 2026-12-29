@@ -121,7 +121,15 @@ export function atGesture(
  */
 function whereItBegan(look: Place, def: SceneDef, player: PlayerIndex): boolean {
   const places = (def.trigger?.when ?? []).flatMap((c) =>
-    c.type === 'reach' ? [{ ...c, who: 'one' as const }] : [],
+    c.type === 'reach'
+      ? [
+          {
+            ...c,
+            who: 'one' as const,
+            radius: Math.max(c.radius ?? STORY.reachRadius, SCENE_WAITING.nearbyRadius),
+          },
+        ]
+      : [],
   );
   if (places.length === 0) return false;
   return evaluateStepAll({ world: look.world, content: look.content, actor: player }, places);
@@ -225,9 +233,8 @@ function minutesLate(look: Look, def: SceneDef): number {
 /**
  * L'heure de la scène (ou sa fête) est-elle passée pendant qu'elle attendait les joueurs quelque
  * part, à un rendez-vous ou pour un geste ? Alors on l'abandonne: son déclencheur la rejouera (pas
- * d'autorail en plein midi). Jamais après des effets (ils ne se rejouent pas), ni tant que
- * quelqu'un est sur place, ni, `nearbyMinutes` durant, tant que quelqu'un est encore dans le
- * secteur. Une partie acquise n'y change rien: sinon le guet de 23 h reprendrait à midi.
+ * d'autorail en plein midi). Jamais après des effets (ils ne se rejouent pas), ni en plein geste.
+ * Quelqu'un sur place la garde `onStageMinutes`, quelqu'un dans le secteur `nearbyMinutes`. Une partie acquise n'y change rien: sinon le guet de 23 h reprendrait à midi.
  */
 export function missedItsHour(look: Look, def: SceneDef, run: SceneRun): boolean {
   const beat = awaitOf(def, run);
@@ -239,9 +246,14 @@ export function missedItsHour(look: Look, def: SceneDef, run: SceneRun): boolean
   );
   if (!somewhere || def.beats.slice(0, run.beat).some((b) => b.do === 'effects')) return false;
   const late = minutesLate(look, def);
-  if (late === 0 || idleFor(look, run) < SCENE_WAITING.idleSeconds) return false;
+  if (late === 0 || run.gestures?.some((g) => g.down) === true) return false;
+  if (late > SCENE_WAITING.onStageMinutes) return true;
+  // L'absence se compte depuis la fermeture: qui rentrait déjà garde le temps d'arriver.
+  const closed = (late * look.content.settings.clock.secondsPerHour) / 60;
+  const away = (seconds: number): boolean => Math.min(seconds, closed) >= SCENE_WAITING.idleSeconds;
+  if (!away(idleFor(look, run))) return false;
   if (late > SCENE_WAITING.nearbyMinutes) return true;
-  return since(look, run, presenceOf(look, run).nearby) >= SCENE_WAITING.idleSeconds;
+  return away(since(look, run, presenceOf(look, run).nearby));
 }
 
 /**

@@ -201,7 +201,8 @@ function currentDialogue(sim: SimContext, player: PlayerIndex): DialogueDef | nu
   );
 }
 
-export function endTalk(sim: SimContext, player: PlayerIndex): void {
+/** Ferme la conversation; `farewell`: c'est l'habitant qui y met fin. */
+export function endTalk(sim: SimContext, player: PlayerIndex, farewell = false): void {
   const state = sim.world.players[player];
   const talk = state.talk;
   if (talk === null) return;
@@ -213,7 +214,12 @@ export function endTalk(sim: SimContext, player: PlayerIndex): void {
     sim.touch('place');
   }
   sim.touch('players');
-  sim.emit({ type: 'talk_ended', player, villager: talk.villager });
+  sim.emit({
+    type: 'talk_ended',
+    player,
+    villager: talk.villager,
+    ...(farewell ? { farewell: true as const } : {}),
+  });
 }
 
 /** Montre la page réservée qui propose la boutique du commerçant (`commerce.ts`), si elle s'offre. */

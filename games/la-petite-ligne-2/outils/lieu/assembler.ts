@@ -569,7 +569,14 @@ export function assembler(
         to: ici,
         ...commun,
       };
-      doors[ici] = { x: p.x, y: p.y, facing: p.regard, to: dehors, ...commun };
+      doors[ici] = {
+        x: p.x,
+        y: p.y,
+        facing: p.regard,
+        to: dehors,
+        ...(p.objet === undefined ? {} : { object: p.objet }),
+        ...commun,
+      };
       noeuds[dehors] = { x: p.dehors.x, y: p.dehors.y };
       noeuds[ici] = { x: at.x + p.x, y: at.y + p.y };
       const lock = p.verrou === undefined ? null : idJeu(p.verrou);
@@ -678,28 +685,47 @@ export function assembler(
     peche,
     deplaces,
     manquants,
-    erreurs: eprouverVerrous(src, plan, carte),
+    erreurs: [...galeriesGardees(src, plan), ...eprouverVerrous(src, plan, carte)],
   };
 }
 
+/** Conditions qui reviennent chaque jour ou chaque semaine: fermée à une heure, ouverte à une autre. */
+const HORAIRES = new Set(['time_is', 'weekday_is']);
+
+function estUnHoraire(condition: unknown): boolean {
+  if (typeof condition !== 'object' || condition === null || !('type' in condition)) return false;
+  if ('conditions' in condition && Array.isArray(condition.conditions))
+    return condition.conditions.every(estUnHoraire);
+  if ('condition' in condition) return estUnHoraire(condition.condition);
+  return typeof condition.type === 'string' && HORAIRES.has(condition.type);
+}
+
 /**
- * Une galerie coupée par une condition que les contrôles ne savent pas lire (`opens` d'un escalier ou
- * d'une porte, heures d'un commerce): ils la croiraient ouverte. Le verrou se met sur un passage.
+ * Les galeries à deux sorties qu'une condition d'histoire (`opens` d'un escalier ou d'une porte) peut
+ * tenir fermées: les contrôles d'accès, qui ne lisent que le `verrou` des passages, les croiraient
+ * ouvertes. Des heures (un hall, un commerce) ne ferment pas une galerie pour de bon: acceptées.
  */
-function galerieGardee(src: PlanSource, pieces: readonly string[]): string[] {
-  const garde = (jeu: Readonly<Record<string, unknown>> | undefined): boolean =>
-    jeu !== undefined && (jeu.opens !== undefined || jeu.shop !== undefined);
-  return pieces.flatMap((id) => {
-    const it = src.interieurs[id];
-    if (it === undefined) return [];
-    return [
-      ...it.escaliers.filter((e) => garde(e.jeu)).map((e) => `l'escalier vers « ${e.vers} »`),
-      ...(garde(it.porte?.jeu) || garde(it.porte?.jeu_dehors) ? ['la porte'] : []),
-    ].map(
-      (quoi) =>
-        `interieurs/${id}.json: ${quoi} porte une condition (« opens » ou « shop ») dans une galerie à deux sorties (${pieces.join(', ')}): les contrôles d'accès ne savent pas la lire, mets un « verrou » sur un passage`,
-    );
-  });
+function galeriesGardees(
+  src: PlanSource,
+  plan: Pick<v.InferOutput<typeof PlanLu>, 'batiments'>,
+): string[] {
+  const garde = (jeu: Readonly<Record<string, unknown>> | undefined): boolean => {
+    const opens = jeu?.opens;
+    return opens !== undefined && !(Array.isArray(opens) && opens.every(estUnHoraire));
+  };
+  return galeriesDuPlan(Object.values(src.interieurs), plan.batiments).flatMap(({ pieces }) =>
+    pieces.flatMap((id) => {
+      const it = src.interieurs[id];
+      if (it === undefined) return [];
+      return [
+        ...it.escaliers.filter((e) => garde(e.jeu)).map((e) => `l'escalier vers « ${e.vers} »`),
+        ...(garde(it.porte?.jeu) || garde(it.porte?.jeu_dehors) ? ['la porte'] : []),
+      ].map(
+        (quoi) =>
+          `interieurs/${id}.json: ${quoi} attend un fait d'histoire (« opens ») dans une galerie à deux sorties (${pieces.join(', ')}): les contrôles d'accès ne le lisent pas; retire « opens » et mets un « verrou » sur le passage à fermer`,
+      );
+    }),
+  );
 }
 
 /**
@@ -722,7 +748,6 @@ function eprouverVerrous(
       for (let x = r.x; x < r.x + r.w; x++) plein[y * W + x] = 1;
   const erreurs: string[] = [];
   const passees = galeriesDuPlan(Object.values(src.interieurs), plan.batiments);
-  erreurs.push(...passees.flatMap((g) => galerieGardee(src, g.pieces)));
   for (const [id, verrou] of Object.entries(plan.verrous)) {
     const fermes = new Set(
       Object.entries(plan.verrous)

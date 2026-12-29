@@ -49,6 +49,8 @@ export const HISTOIRE_TEXTS = {
     gauge: 'Avancement de {nom}',
     pin: 'Point à atteindre',
   },
+  /** Un habitant met fin à la conversation: son train part. */
+  farewell: { line: '{nom} : « {texte} »', words: 'Mon train part. À bientôt.' },
   /** Une scène à heure s'est abandonnée: l'heure est passée et plus personne n'y était. */
   missed: {
     hour: '« {titre} » : l’heure est passée et vous n’étiez plus là. Reviens avec ta moitié à {heure}, tout recommencera.',

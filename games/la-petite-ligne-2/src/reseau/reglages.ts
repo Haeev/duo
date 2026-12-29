@@ -30,6 +30,8 @@ export interface NetSettings {
     readonly kept: number;
     /** Vitesse à laquelle le coussin suit sa cible (pas de retard par seconde). */
     readonly followTicksPerSecond: number;
+    /** Écart d'heure de jeu entre deux instantanés (min) au-delà duquel l'horloge saute net. */
+    readonly maxClockGapMinutes: number;
   };
   readonly prediction: {
     /** Retour de la correction vers zéro, par seconde (à l'arrêt). */
@@ -69,6 +71,7 @@ export const NET_SETTINGS: NetSettings = {
     window: 90,
     kept: 64,
     followTicksPerSecond: 3,
+    maxClockGapMinutes: 10,
   },
   prediction: {
     correctionDecay: 10,

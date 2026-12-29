@@ -16,6 +16,7 @@ import type {
 } from '../../donnees/schemas/scene';
 import { stepOut } from '../habitants/rentrer';
 import { isOffstage } from '../../etat/habitants';
+import type { WorldState } from '../../etat/monde';
 import { doorChain } from '../lieux/traversee';
 import { bodyCollides } from '../noyau/grille';
 import { placeBlockers } from '../noyau/obstacles';
@@ -380,6 +381,29 @@ function walk(sim: SimContext, run: SceneRun, who: string, to: string, elapsed: 
   return false;
 }
 
+/** Touche d'action de chaque joueur au pas précédent, et l'appui neuf de ce pas (relâchée, puis tenue). */
+interface ActKeys {
+  held: [boolean, boolean];
+  fresh: [boolean, boolean];
+}
+const actKeys = new WeakMap<WorldState, ActKeys>();
+
+/**
+ * Lit les touches du pas, scène ou non: un geste « appuie » veut un appui commencé au rendez-vous,
+ * et non une touche tenue depuis plus loin. Une commande devinée ne dit rien de la touche: elle
+ * garde son état. Partie rouverte: tenue jusqu'à preuve du contraire.
+ */
+export function readActKeys(sim: SimContext): void {
+  const keys = actKeys.get(sim.world) ?? { held: [true, true], fresh: [false, false] };
+  for (const p of [0, 1] as const) {
+    const input = sim.inputs[p];
+    const act = input.guessed === true ? keys.held[p] : input.act;
+    keys.fresh[p] = act && !keys.held[p];
+    keys.held[p] = act;
+  }
+  actKeys.set(sim.world, keys);
+}
+
 /** Relâchée depuis si peu (un message de l'invité en retard) que le geste tenu continue. */
 function stillHeld(sim: SimContext, g: GestureRun): boolean {
   if (!g.down) return false;
@@ -423,7 +447,10 @@ function followGesture(
     down =
       at !== undefined &&
       Math.hypot(body.x - at.x, body.y - at.y) <= (gesture.radius ?? STORY.reachRadius);
-  } else down = sim.inputs[player].act || (gesture.type === 'hold' && stillHeld(sim, g));
+  } else if (gesture.type === 'press') {
+    const keys = actKeys.get(sim.world);
+    down = keys?.fresh[player] === true || (g.down && keys?.held[player] === true);
+  } else down = sim.inputs[player].act || stillHeld(sim, g);
   if (down && sim.inputs[player].act) delete g.offSince;
   if (down !== g.down) {
     g.down = down;
