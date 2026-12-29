@@ -790,7 +790,7 @@
       "leve": "Berthe arrive avec la clé (acte 3)",
       "objet": "portail cadenassé",
       "modele": "gate-padlocked",
-      "efface": "les vantaux de planches cachent le joueur qui passe derrière. Exception mesurée: le portail s'efface d'un bloc, piliers et vantail nord compris, sur 5 à 7 m de traversée (environ 4 s au pas); on garde ce défaut plutôt qu'un joueur caché, tant que le rendu juge le modèle entier. Le portillon de la berge, plus bas que les épaules, reste plein",
+      "efface": "les vantaux de planches cachent le joueur qui passe derrière. Le portail reste plein tant qu'on passe entre eux; il s'efface d'un bloc, piliers compris, seulement quand un vantail ou un pilier cache vraiment le joueur. Le portillon de la berge, plus bas que les épaules, reste plein",
       "emprise": { "largeur": 4, "profondeur": 1 },
       "pieds": [
         {
