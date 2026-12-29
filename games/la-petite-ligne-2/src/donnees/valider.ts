@@ -17,7 +17,7 @@ import type { DialogueDef } from './schemas/dialogue';
 import { GROUP_MAX_SPAN, PLACE_BRICK_OBJECTS_MAX, type MapObject } from './schemas/lieu';
 import type { PropDef } from './schemas/meuble';
 import type { Look } from './schemas/personnage';
-import { validateHarvestContent } from './schemas/recolte';
+import { missingResource, validateHarvestContent } from './schemas/recolte';
 import { validateFarmContent } from '../simulation/elevage/valider';
 import type { Condition, Effect } from './schemas/regles';
 import type { RailVehicleDef } from './schemas/vehicule';
@@ -392,7 +392,7 @@ function checkOwnResource(
 ): void {
   const own = content.resources[id];
   if (own === undefined) {
-    problems.push(`${where}: ressource inconnue « ${id} »`);
+    problems.push(`${where}: ${missingResource(content, id)}`);
     return;
   }
   const brick = prop.bricks.find((b) => b.brick === 'harvest');
