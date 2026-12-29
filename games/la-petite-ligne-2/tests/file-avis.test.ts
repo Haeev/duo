@@ -56,6 +56,8 @@ function hudOf(from: Content = content) {
     hud,
     page,
     root,
+    /** L'avis à l'écran tel quel, espaces insécables comprises. */
+    raw: (): string => root.querySelector('.notice')?.textContent ?? '',
     sim,
     lines,
     now: () => now,
@@ -570,6 +572,22 @@ describe('file des avis', () => {
     expect(reader.takeAnnounced(h.sim.world, 1)).toBe(quest);
     h.run(1000, true);
     expect(h.run(20_000)).toEqual([]);
+  });
+
+  it('l’avis affiché garde les insécables, celles de la ligne comme celles du fait', async () => {
+    const h = hudOf();
+    await h.ready();
+    const quest = 'la-minute-d-ecart';
+    const step = 'article-7';
+    const line = placeOf(content).quests[quest];
+    const fact = line?.chapters.flatMap((c) => c.steps).find((s) => s.id === step)?.doneText ?? '?';
+    expect(fact).toContain('\u00a0:');
+    remember(contextOf(h.sim), `entendu.${AUBRUNE}.firmin-reglement.j0`, 1, 0);
+    h.lines.onEvent({ type: 'quest_step_done', quest, step, by: 0 });
+    h.run(1000);
+    expect(h.raw()).toBe(
+      `À relire au carnet (C), dans «\u00a0${line?.title ?? '?'}\u00a0»\u00a0: ${fact}`,
+    );
   });
 
   it('deux étapes d’une même suite: deux lignes, chacune son fait', async () => {

@@ -97,7 +97,8 @@ describe('l’autorail, matin après matin (BA02)', () => {
       // La nuit passe au lit, à son pas, jusqu'à la sonnerie.
       sim.world.minutes = 296;
       const rung = wait(sim, 9).filter((e) => e.type === 'alarm_set');
-      expect(rung, which).toMatchObject(PLAYERS.map((player) => ({ player, answer: 'rings' })));
+      // Les deux au lit: un seul avis pour eux deux (BF04).
+      expect(rung, which).toMatchObject([{ answer: 'both' }]);
       for (const p of PLAYERS) expect(isLying(sim, p), `${which}: levés`).toBe(false);
       expect(sim.world.common.day, which).toBe(day);
       expect(sim.world.minutes).toBeGreaterThanOrEqual(300);

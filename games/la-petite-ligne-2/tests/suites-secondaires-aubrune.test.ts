@@ -565,7 +565,9 @@ describe('écriture des suites secondaires d’Aubrune', () => {
     expect(held(sim, 0, 'farine') && held(sim, 1, 'farine')).toBe(true);
     // Barnabé pétrit désormais au fournil avant l'aube.
     sim.world.minutes = 305;
-    wait(sim, 140);
+    // Le temps du trajet, 140 s au plus; puis il y reste.
+    for (let i = 0; i < 140 && distance(sim, 'barnabe', 'gr4') >= 3; i++) wait(sim, 1);
+    wait(sim, 5);
     expect(distance(sim, 'barnabe', 'gr4')).toBeLessThan(3);
   });
 
