@@ -2239,6 +2239,22 @@ graine = 1543
 repeint = { bois_meuble = "sauge_bois", bois_clair = "sauge_clair", bois_sombre = "sauge_sombre", livree_teck = "sauge_bois" }
 pourquoi = "table de chevet sauge (plateau à 75 cm): quatre pieds courts, tiroir à bouton de laiton, niche ouverte dessous"
 
+# ---------------------------------------------------------------- meubles sans modèle (verifier.py)
+# Fiches de `donnees/commun/meubles/` sans modèle au manifeste, chacune avec sa raison. Toute autre
+# fiche sans modèle est refusée; une entrée se retire dès que sa fiche a son modèle.
+[meubles.sans_modele]
+porte = "brique de passage: le bâtiment ou la pièce dessine la porte"
+baquet-essai = "fiche des essais (série campagne-essai), dessinée en forme provisoire"
+buffet-essai = "fiche des essais (série campagne-essai), dessinée en forme provisoire"
+cadre-essai = "fiche des essais (série campagne-essai), dessinée en forme provisoire"
+chaise-essai = "fiche des essais (série campagne-essai), dessinée en forme provisoire"
+coffre-deco-essai = "fiche des essais (série campagne-essai), dessinée en forme provisoire"
+lampe-essai = "fiche des essais (série campagne-essai), dessinée en forme provisoire"
+lit-double-essai = "fiche des essais (série campagne-essai), dessinée en forme provisoire"
+pot-de-fleurs-essai = "fiche des essais (série campagne-essai), dessinée en forme provisoire"
+table-essai = "fiche des essais (série campagne-essai), dessinée en forme provisoire"
+tapis-essai = "fiche des essais (série campagne-essai), dessinée en forme provisoire"
+
 # ---------------------------------------------------------------- volumes (contrôle de verifier.py)
 # Modèles dont le contrôle des volumes (controle_volumes.py: trous vus de dos, pièces qui flottent,
 # pièces qui en traversent une autre) trouve encore des défauts: ils s'affichent en « A REPRENDRE »

@@ -2,6 +2,7 @@
 // Créer: pnpm nouveau commerce-sans-vendeur <id> <lieu>   -> donnees/lieux/<lieu>/commerces/<id>.json
 // Schéma: src/donnees/schemas/commerce.ts (`unattended`). Rien à toucher au moteur.
 // Il s'ouvre par un meuble à la brique { "brick": "shop", "shop": "<id>" }, sans "held", posé sur la carte.
+// Le tronc se pose à part, sur la table: meuble "tronc-a-fente" (`--sur <table>` à l'Atelier), commun à tous les lieux.
 // Ni portrait, ni « Parler », ni rachat, ni amitié: ces champs-là sont refusés au chargement.
 {
   "schema": 1,
