@@ -195,6 +195,56 @@ describe('l’horloge figée par une scène', () => {
     expect(rames(sim).find((r) => r.key === fresh)?.phase).toBe('stopped');
   });
 
+  // TA01: l'horloge repart avant que la rame ait fini. Elle garde son avance et son allure.
+  for (const way of ['leaving', 'arriving'] as const)
+    it(`figée 3 s puis 6 s pendant ${way === 'leaving' ? 'une sortie' : 'une approche'}: elle roule sans arrêt ni saut`, () => {
+      const start = ((): { sim: Sim; key: string } => {
+        for (let at = h(9); at < h(12); at += 0.1) {
+          const seen = ramesNow(inFrame(at), town(inFrame(at))).find(
+            (r) => r.phase === way && (way === 'leaving' ? r.run > 4 && r.run < 9 : r.run > 15),
+          );
+          if (seen === undefined) continue;
+          // La pose est réécrite au pas suivant: sa clé d'abord.
+          const key = `${seen.line} ${String(seen.visit.arrive)}`;
+          return { sim: inTown(content, at), key };
+        }
+        throw new Error('aucune rame en mouvement');
+      })();
+      const { sim, key } = start;
+      const now = () =>
+        ramesNow(sim, town(sim)).find((r) => `${r.line} ${String(r.visit.arrive)}` === key);
+      const first = now();
+      if (first === undefined) throw new Error('rame');
+      let { run, speed } = first;
+      const until = sim.world.minutes + 40;
+      let halted = 0;
+      let steps = 0;
+      while (sim.world.minutes < until) {
+        // 3 s d'arrêt, 1,5 s de marche, 6 s d'arrêt, puis l'heure court.
+        const t = steps / 10;
+        if (t < 3 || (t >= 4.5 && t < 10.5)) freeze(sim, 0.1);
+        else wait(sim, 0.1);
+        steps += 1;
+        const rame = now();
+        if (rame === undefined) break;
+        if (rame.phase !== way) {
+          expect(way).toBe('arriving');
+          expect(rame.phase).toBe('stopped');
+          expect(run).toBeLessThan(1);
+          break;
+        }
+        const moved = Math.abs(rame.run - run);
+        // À son allure: ce que dit sa vitesse, au dixième de seconde près.
+        expect(moved, `à ${t.toFixed(1)} s`).toBeLessThan(
+          (Math.max(speed, rame.speed) + 0.2) * 0.2,
+        );
+        if (rame.speed > 0.6 && moved < speed * 0.02) halted += 1;
+        ({ run, speed } = rame);
+      }
+      expect(steps).toBeGreaterThan(30);
+      expect(halted).toBe(0);
+    });
+
   it('dix scènes à la suite: la liste reste courte, puis se vide', () => {
     const sim = inTown(content, busy());
     let longest = 0;

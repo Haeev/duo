@@ -91,6 +91,13 @@ export const TRAM_LOOK = {
   wire: { radius: 0.022, arm: 0.045, color: '#2a2c30', iron: '#2f4a3e' },
   /** Pantographe: échelles extrêmes de son nœud. */
   reach: [0.3, 1.6],
+  /**
+   * L'avance prise pendant une scène: le retard sur l'état se rattrape en tant de secondes, d'un coup
+   * au-delà de tant de minutes de jeu; deux heures si proches (minutes) sont la même.
+   */
+  leadSeconds: 0.5,
+  leadSnap: 2,
+  sameMinute: 0.002,
 } as const;
 
 interface TramLamp extends Lamp {
@@ -213,7 +220,7 @@ export class TramLayer {
   private count = 0;
   private readonly clock: ShownClock;
   /** L'avance prise par les rames pendant la scène en cours, lissée comme l'heure. */
-  private lead: { readonly at: number; readonly clock: ShownClock } | null = null;
+  private lead: number | null = null;
   /** Heure affichée (minutes du jour): celle des rames, et de la scène du voyage. */
   minutes = 0;
   private readonly occlusion = new Occlusion();
@@ -407,7 +414,11 @@ export class TramLayer {
     };
   }
 
-  /** Les scènes que l'heure n'a pas rattrapées; la dernière avance sans à-coups entre deux états. */
+  /**
+   * Les scènes que l'heure n'a pas rattrapées, telles qu'on les montre. L'heure du jeu plus toute
+   * l'avance prise coule à allure égale, que l'horloge soit figée ou non: c'est elle que l'on lisse, et
+   * une rame en route ne sent ni le début ni la fin d'une scène.
+   */
   private pausesShown(dt: number, world: ReadonlyWorld): readonly TramPause[] {
     const pauses = world.places[this.place.def.id]?.tramway?.pauses ?? [];
     const last = pauses.at(-1);
@@ -415,13 +426,28 @@ export class TramLayer {
       this.lead = null;
       return pauses;
     }
+    const { leadSeconds, leadSnap, sameMinute } = TRAM_LOOK;
     const rate = 60 / this.content.settings.clock.secondsPerHour;
-    if (this.lead?.at !== last.at) {
-      this.lead = { at: last.at, clock: new ShownClock(rate) };
-      this.lead.clock.advance(0, last.at);
-    }
-    const ran = this.lead.clock.advance(dt, last.at + last.ran) - last.at;
-    return [...pauses.slice(0, -1), { at: last.at, ran: Math.max(0, ran) }];
+    const others = pauses.reduce((sum, { ran }) => sum + ran, 0) - last.ran;
+    const goal = world.minutes + others + last.ran;
+    // À la première image, l'heure affichée vient déjà d'avancer de `dt`.
+    const step = this.lead === null ? 0 : dt;
+    const shown = this.lead ?? this.minutes;
+    const late = goal - shown;
+    this.lead =
+      Math.abs(late) > leadSnap
+        ? goal
+        : // Jamais plus d'une écriture d'avance sur l'état: le jeu en pause, la rame s'arrête aussi.
+          Math.min(
+            shown + Math.max(0, step * rate + late * Math.min(1, step / leadSeconds)),
+            Math.max(shown, goal + TRAMWAY.pause.stepSeconds * rate),
+          );
+    // L'horloge affichée finit de se poser sur l'heure figée: pas de scène « encore à venir ».
+    if (Math.abs(last.at - this.minutes) < sameMinute) this.minutes = last.at;
+    return [
+      ...pauses.slice(0, -1),
+      { at: Math.min(last.at, this.minutes), ran: Math.max(0, this.lead - this.minutes - others) },
+    ];
   }
 
   /** Avant les personnages: où sont les rames à cette image, et qui n'est pas à dessiner. */

@@ -426,3 +426,40 @@ describe('le budget des vues, rames comprises', () => {
     layer.dispose();
   }, 90_000);
 });
+
+describe('une scène fige l’heure pendant qu’une rame roule', () => {
+  it('à l’écran, image par image, elle garde son allure: ni arrêt, ni saut', () => {
+    const sim = inTown(content, h(10, 12));
+    const layer = layerOf();
+    const start = sim.world.minutes;
+    const rolling = () =>
+      layer.current().find((r) => r.line === 'ceinture' && r.phase === 'leaving');
+    let last: { run: number; speed: number } | null = null;
+    let slowest = Number.POSITIVE_INFINITY;
+    let fastest = 0;
+    let frames = 0;
+    // Deux scènes, de 4 à 7 s puis de 8,5 à 14,5 s: 60 images par seconde, deux images par pas.
+    for (let t = 0; t < 20; t += 1 / 30) {
+      // Le pas ajoute son temps: on le retire avant, l'état garde la même heure.
+      if ((t > 4 && t < 7) || (t > 8.5 && t < 14.5))
+        sim.world.minutes -= 60 / sim.content.settings.clock.secondsPerHour / 30;
+      wait(sim, 1 / 30);
+      for (let image = 0; image < 2; image += 1) {
+        layer.advance(1 / 60, sim.world);
+        const rame = rolling();
+        if (rame === undefined || t < 3) continue;
+        if (last !== null && last.speed > 2) {
+          const pace = ((rame.run - last.run) * 60) / rame.speed;
+          slowest = Math.min(slowest, pace);
+          fastest = Math.max(fastest, pace);
+          frames += 1;
+        }
+        last = { run: rame.run, speed: rame.speed };
+      }
+    }
+    expect(sim.world.minutes).toBeGreaterThan(start);
+    expect(frames).toBeGreaterThan(600);
+    expect(slowest).toBeGreaterThan(0.7);
+    expect(fastest).toBeLessThan(1.3);
+  }, 60_000);
+});
