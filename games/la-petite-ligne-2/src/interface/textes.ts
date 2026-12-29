@@ -191,6 +191,7 @@ export const TEXTS = {
     'stack-full': 'Pile pleine',
     'store-full': 'Plus de place',
     'story-item': 'Objet d’histoire, gardé',
+    'quest-meal': 'Gardé pour une quête. Mange-le depuis le sac',
     'too-dirty': 'Lave-toi d’abord',
     'too-far': 'Trop loin',
     'train-due': 'Un train arrive',
@@ -316,13 +317,12 @@ export const TEXTS = {
       countBy: '{n} étapes franchies par {nom}.',
       countTogether: '{n} étapes franchies à deux.',
       countShort: '{n} étapes\u00a0:',
-      /** Un seul fait pour plusieurs étapes; `Short`, `Colon` et `Rank`: pour un fait long. */
+      /** Un seul fait pour plusieurs étapes; `Short` et `Colon`: pour un fait long. */
       one: '{n} étapes franchies, dont celle-ci.',
       oneBy: '{n} étapes franchies par {nom}, dont celle-ci.',
       oneTogether: '{n} étapes franchies à deux, dont celle-ci.',
       oneShort: '{n} étapes, dont celle-ci.',
       oneColon: '{n} étapes, dont\u00a0:',
-      oneRank: '1 étape sur {n}.',
       several: '{n} étapes franchies dans {suites}.',
       /** Jamais « relire »: ce joueur n'a pas entendu la conversation. */
       toRead: 'À\u00a0lire\u00a0au\u00a0carnet\u00a0({touche}).',

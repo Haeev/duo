@@ -1,5 +1,6 @@
 // Passage de Duo 0.4.0 à cette version, sur les deux ordinateurs: les joueurs ne doivent rien avoir à
 // confirmer, et ne rien perdre. Dossiers écrits par le vrai code de la 0.4.0 (étiquette v0.4.0), figés.
+import { createHash } from 'node:crypto';
 import { mkdir, readFile, readdir, rm, utimes, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { SimNetwork } from '@duo/liaison/sim';
@@ -9,6 +10,7 @@ import { NetworkLiaison } from '../../src/main/liaison/network-liaison';
 import {
   GAME_ID,
   bootMachine,
+  eventually,
   openSalon,
   settle,
   shutdown,
@@ -136,6 +138,32 @@ describe('de Duo 0.4.0 à cette version, des deux côtés', () => {
     expect((await b.saves.head(GAME_ID))?.label).toBe('Compteur 5');
     expect((await a.saves.backups(GAME_ID)).length).toBe(4);
     for (const machine of [a, b]) expect(machine.state().salon?.total?.sessions).toBe(1);
+  });
+
+  it('les quatre précédentes: chacune se reprend, et arrive entière chez l’autre', async () => {
+    const texts = Object.values(frozen.Camille.fichiers as Files).map(({ texte }) => texte);
+    for (const count of [1, 2, 3, 4]) {
+      const { net, a, b } = await both();
+      await together(net, a, b);
+      await openSalon(net, a, b);
+      await until(net, 'copiée', () => a.state().salon?.peerCopy === 'up-to-date');
+      const label = `Compteur ${String(count)}`;
+      const head = await a.saves.head(GAME_ID);
+      const file = texts.find((text) => text.startsWith(`{"count":${String(count)},`)) ?? '';
+      const id = createHash('sha256').update(file).digest('hex');
+      await a.platform.handleIntent('salon:restore-save', { id });
+      await eventually(net, label, async () => (await b.saves.head(GAME_ID))?.sha256 === id);
+      for (const machine of [a, b]) {
+        const read = await machine.saves.read(GAME_ID);
+        expect(new TextDecoder().decode(read?.data), machine.name).toBe(file);
+        // Celle que l'on quitte reste proposée des deux côtés.
+        await eventually(net, 'laissée', async () =>
+          (await machine.saves.backups(GAME_ID)).some((copy) => copy.sha256 === head?.sha256),
+        );
+      }
+      for (const machine of [a, b]) await shutdown(net, machine);
+      running = null;
+    }
   });
 
   it('contrôle: sans son reseau.json, la fenêtre s’ouvre bien; l’essai sait la voir', async () => {

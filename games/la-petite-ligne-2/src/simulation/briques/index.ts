@@ -22,9 +22,9 @@ import type { GameSystem, SimContext } from '../noyau/systemes';
 import {
   aimAround,
   judgePress,
-  noteBusy,
   noteGroundTaken,
   notePicked,
+  noteStep,
   pressedWhileBusy,
   type Verdict,
 } from './appui';
@@ -248,11 +248,11 @@ function finishGestures(sim: SimContext): [boolean, boolean] {
 /** Écrit la cible de chaque joueur dans l'état, quand elle change. */
 function updateAims(sim: SimContext, justTook: readonly [boolean, boolean]): void {
   for (const player of PLAYERS) {
-    noteBusy(sim, player);
     const actor = sim.world.players[player];
     const aim = aimOf(sim, player)?.id ?? null;
     if (justTook[player] || (actor.aim !== null && isGroundGone(sim, actor.aim)))
       noteGroundTaken(sim, player, aim);
+    noteStep(sim, player, aim);
     if (aim === actor.aim) continue;
     actor.aim = aim;
     sim.touch('players');
@@ -298,7 +298,8 @@ function press(
     const meal = heldMeal(sim, player);
     if (meal === null) return false;
     // L'écran ne montrait rien, mais la bulle va paraître ou vient de s'effacer: jamais par surprise.
-    const near = target === null ? aimAround(sim, player, seen) : null;
+    // Sans date ni cible, ce n'est pas un écran qui parle (essais, robots): l'hôte juge seul.
+    const near = intent.tick === undefined ? null : aimAround(sim, player, asked, seen);
     if (near?.act === false) return lose(sim, player, near);
     if (meal.refusal !== null)
       sim.emit({ type: 'refused', player, reason: meal.refusal, target: null });
