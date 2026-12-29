@@ -10,7 +10,14 @@ import type { Sim } from '../src/simulation/noyau/pas';
 import { storyOf } from '../src/simulation/quetes/faits';
 import { remember } from '../src/simulation/regles/memoire';
 import { contextOf, wait } from './aides-l3';
-import { AUBRUNE, aubruneContent, both, quietAubrune, stepHeld } from './aides-scenes';
+import {
+  alreadyPlayed,
+  AUBRUNE,
+  aubruneContent,
+  both,
+  quietAubrune,
+  stepHeld,
+} from './aides-scenes';
 
 const content = aubruneContent();
 const SATURDAY = 6;
@@ -31,6 +38,7 @@ function phase(sim: Sim): string | null {
 function beside(day: number, minutes: number): Sim {
   const after = ['acte3.fini', 'soupe.fini', 'veillee.premiere'];
   const sim = quietAubrune(content, 640, day, after);
+  alreadyPlayed(sim, 'l-appel-du-registre');
   both(sim, 'quai');
   wait(sim, 1);
   // Un soir de fête, la rame du matin est repartie sans elle.

@@ -45,9 +45,10 @@ describe('présence des joueurs pendant une attente', () => {
     const sim = vigil();
     moveTo(sim, 0, 'pn-s');
     moveTo(sim, 1, 'quai');
-    // Ils ratent la simultanéité encore et encore.
+    // Ils ratent la simultanéité encore et encore: l'heure les attend.
+    const { minutes } = sim.world;
     for (let i = 0; i < LONG * 30; i++) stepHeld(sim, i % 60 < 20 ? [0] : []);
-    expect(sim.world.minutes).toBeGreaterThan(340);
+    expect(sim.world.minutes).toBe(minutes);
     expect(sceneNow(sim)).toMatchObject({ id: 'l-autorail-creme', beat: 2 });
     expect(playThrough(sim, 'l-autorail-creme')).toBe(true);
   });

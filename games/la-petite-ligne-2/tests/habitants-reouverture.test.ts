@@ -11,6 +11,7 @@ import type { Sim } from '../src/simulation/noyau/pas';
 import { recall, remember } from '../src/simulation/regles/memoire';
 import { act, contentWith, contextOf, newSim, wait } from './aides-l3';
 import {
+  alreadyPlayed,
   AUBRUNE,
   aubruneContent,
   both,
@@ -42,6 +43,7 @@ function rosalie(sim: Sim) {
 /** Un jour de train, Rosalie arrivée, puis l'heure dite; les joueurs à côté d'elle. */
 function dayAt(day: number, minutes: number, own = content): Sim {
   const sim = quietAubrune(own, 640, day, AFTER);
+  alreadyPlayed(sim, 'l-appel-du-registre', 'la-lanterne-et-la-cloche');
   both(sim, 'quai');
   wait(sim, 1);
   if (day !== SATURDAY && (minutes > 880 || minutes < 360)) {

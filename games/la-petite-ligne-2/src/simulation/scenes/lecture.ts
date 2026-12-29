@@ -172,7 +172,8 @@ export function sceneView(
       note: noteOf(run, beat, role, (text) => agreeFor(world, player, text)),
     };
   }
-  const wanted = run.camera !== null && run.camera.until > world.tick ? run.camera : null;
+  const wanted =
+    run.camera !== null && run.camera.until > (run.heldAt ?? world.tick) ? run.camera : null;
   const at = wanted === null ? null : focusAt(world, content, run.place, wanted.focus);
   // La clé est le temps `camera` lui-même: qui l'a refusé (il marche) accepte le suivant, et la
   // durée du plan peut se décaler (un joueur au noir) sans qu'il revienne.

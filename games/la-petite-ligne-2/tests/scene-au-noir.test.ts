@@ -18,7 +18,15 @@ import { restoreWorld, snapshotOf } from '../src/sauvegarde/sauvegarde';
 import { tripSeconds } from '../src/simulation/voyage/index';
 import { gameContent, MEMBERS, newSim } from './aides';
 import { act, contextOf, wait } from './aides-l3';
-import { aubruneContent, both, quietAubrune, sceneNow } from './aides-scenes';
+import {
+  AUBRUNE,
+  aubruneContent,
+  both,
+  moveTo,
+  quietAubrune,
+  sceneNow,
+  stepHeld,
+} from './aides-scenes';
 
 const content = aubruneContent();
 
@@ -125,6 +133,41 @@ describe('un joueur au noir', () => {
     act(sim, 1, { type: 'picture', ready: true });
     wait(sim, 0.1);
     expect(sceneView(sim.world, content, 0)?.camera?.key).toBe(key);
+  });
+
+  it('arrête l’habitant en marche au lieu de le faire piétiner (JN06)', () => {
+    const sim = quietAubrune(content, 600);
+    both(sim, 'quai-e');
+    queueScene(contextOf(sim), 'la-pendule-repart', 0, HOOKS);
+    const body = (): { x: number; y: number; speed: number } | undefined =>
+      sim.world.places[AUBRUNE]?.villagers.ambroise?.body;
+    for (let i = 0; i < 200 && (body()?.speed ?? 0) === 0; i++) wait(sim, 0.05);
+    expect(body()?.speed).toBeGreaterThan(0);
+    act(sim, 1, { type: 'picture', ready: false });
+    wait(sim, 0.1);
+    const { x, y } = body() ?? { x: 0, y: 0 };
+    wait(sim, 2);
+    expect(body()).toMatchObject({ x, y, speed: 0 });
+    act(sim, 1, { type: 'picture', ready: true });
+    wait(sim, 0.3);
+    expect(body()?.speed).toBeGreaterThan(0);
+  });
+
+  it('garde le geste de celui qui voit: il n’a pas à le refaire (JN06)', () => {
+    const sim = quietAubrune(content, 600);
+    both(sim, 'quai');
+    queueScene(contextOf(sim), 'la-repetition', 0, HOOKS);
+    const beats = content.places[AUBRUNE]?.scenes['la-repetition']?.beats ?? [];
+    for (let i = 0; i < 200 && beats[sceneNow(sim)?.beat ?? 0]?.do !== 'await'; i++) wait(sim, 0.5);
+    const at = sceneNow(sim)?.beat ?? 0;
+    const beat = beats[at];
+    const own = beat?.do === 'await' ? beat.parts[0] : undefined;
+    const point = own?.done.find((c) => c.type === 'reach');
+    if (point?.type !== 'reach') throw new Error('rendez-vous absent');
+    act(sim, 1, { type: 'picture', ready: false });
+    moveTo(sim, sceneNow(sim)?.roleA ?? 0, point.point);
+    for (let i = 0; i < 20 * 30; i++) stepHeld(sim, [sceneNow(sim)?.roleA ?? 0]);
+    expect(sceneNow(sim)).toMatchObject({ beat: at, parts: [true, false] });
   });
 
   it('suspend le trajet: chacun en voit les dix secondes, et le second noir a son délai (JW04, JN01)', () => {

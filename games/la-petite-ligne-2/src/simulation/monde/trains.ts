@@ -578,6 +578,13 @@ export function trainsPresent(look: Look, place: PlaceContent): boolean {
   return current(look, place).count > 0;
 }
 
+/** Un train roule-t-il en ce moment dans ce lieu ? Ses heures sont en minutes de jeu. */
+export function trainsRoll(look: Look, place: PlaceContent): boolean {
+  const { count, pool } = current(look, place);
+  for (let i = 0; i < count; i++) if (pool[i]?.moving === true) return true;
+  return false;
+}
+
 // ---- Passages à niveau ----
 
 /** Un passage à niveau: là où une voie à ciel ouvert croise une route de la carte. */

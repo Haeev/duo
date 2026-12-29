@@ -1,0 +1,134 @@
+// L'heure s'arrête pendant une scène d'histoire (cahier 4.3, AR25), et ses deux écarts: un train qui
+// roule finit son mouvement, une scène que personne ne regarde ou n'essaie plus ne retient rien.
+import { describe, expect, it } from 'vitest';
+import { trainPoses, type TrainPose } from '../src/simulation/monde/trains';
+import type { Sim } from '../src/simulation/noyau/pas';
+import { HOOKS } from '../src/simulation/quetes/crochets';
+import { queueScene } from '../src/simulation/scenes/lecteur';
+import { SCENE_WAITING } from '../src/simulation/scenes/reglages';
+import { clockStands, sceneHolds } from '../src/simulation/scenes/tenue';
+import { contextOf, wait } from './aides-l3';
+import {
+  AUBRUNE,
+  aubruneContent,
+  both,
+  moveTo,
+  playThrough,
+  quietAubrune,
+  sceneNow,
+  stepHeld,
+} from './aides-scenes';
+
+const content = aubruneContent();
+const SATURDAY = 6;
+
+function phase(sim: Sim): string | null {
+  const pool: TrainPose[] = [];
+  return pool.slice(0, trainPoses(sim, AUBRUNE, sim.world.minutes, pool))[0]?.phase ?? null;
+}
+
+describe('pendant une scène jouée à deux', () => {
+  it('le train du samedi attend l’accueil, puis arrive: il n’est pas raté', () => {
+    const sim = quietAubrune(content, 595.5, SATURDAY);
+    both(sim, 'quai');
+    queueScene(contextOf(sim), 'firmin-en-pantoufles', 0, HOOKS);
+    wait(sim, 0.1);
+    const { minutes } = sim.world;
+    playThrough(sim, 'firmin-en-pantoufles', {
+      lineSeconds: 6,
+      visit: () => {
+        expect(phase(sim)).toBeNull();
+        expect(sim.world.minutes).toBe(minutes);
+      },
+    });
+    const seen = new Set<string | null>();
+    for (let i = 0; i < 60; i++) {
+      wait(sim, 0.5);
+      seen.add(phase(sim));
+    }
+    expect([...seen]).toEqual([null, 'arriving', 'stopped']);
+  });
+
+  it('le congé de Rosalie arrive après l’appel du registre, une seule fois', () => {
+    const day = 55;
+    const sim = quietAubrune(content, 640, day, ['acte3.fini', 'soupe.fini', 'veillee.premiere']);
+    both(sim, 'quai');
+    wait(sim, 1);
+    // La rame du matin est repartie sans elle; il est presque 22 h, l'heure où elle rentre.
+    sim.world.minutes = 880;
+    wait(sim, 1);
+    sim.world.minutes = 1319.5;
+    const story = sim.world.common.story;
+    if (story !== undefined) Object.assign(story, { scene: null, queue: [] });
+    queueScene(contextOf(sim), 'l-appel-du-registre', 0, HOOKS);
+    const life = (): string | undefined =>
+      sim.world.places[AUBRUNE]?.villagers.rosalie?.life?.presence;
+    playThrough(sim, 'l-appel-du-registre', {
+      lineSeconds: 5,
+      visit: () => {
+        expect(life()).toBe('here');
+      },
+    });
+    let left = 0;
+    for (let i = 0; i < 150 * 30; i++) {
+      // Rien d'autre ne se joue: on regarde seulement l'heure passer.
+      if (sceneNow(sim) !== null) Object.assign(sim.world.common.story ?? {}, { scene: null });
+      stepHeld(sim, []);
+      left += sim.events.filter((e) => e.type === 'villager_left').length;
+    }
+    expect(left).toBe(1);
+    expect(life()).toBe('away');
+  });
+});
+
+describe('les écarts', () => {
+  it('un train en marche finit d’arriver, les besoins restent figés; à quai, l’heure s’arrête', () => {
+    const sim = quietAubrune(content, 600, SATURDAY);
+    both(sim, 'quai');
+    wait(sim, 0.1);
+    expect(phase(sim)).toBe('arriving');
+    queueScene(contextOf(sim), 'firmin-en-pantoufles', 0, HOOKS);
+    wait(sim, 0.1);
+    const { hunger } = sim.world.players[0].needs;
+    expect([sceneHolds(contextOf(sim)), clockStands(contextOf(sim))]).toEqual([true, false]);
+    for (let i = 0; i < 60 && phase(sim) === 'arriving'; i++) wait(sim, 0.5);
+    expect(phase(sim)).toBe('stopped');
+    expect(sceneNow(sim)?.id).toBe('firmin-en-pantoufles');
+    const { minutes } = sim.world;
+    wait(sim, 3);
+    expect(sim.world.minutes).toBeCloseTo(minutes, 1);
+    expect(sim.world.players[0].needs.hunger).toBe(hunger);
+  });
+
+  it('une scène sans personne devant elle ne retient ni l’heure ni les besoins', () => {
+    const sim = quietAubrune(content, 311.8, 3);
+    both(sim, 'pn-s');
+    queueScene(contextOf(sim), 'la-pose-longue', 0, HOOKS);
+    wait(sim, 0.2);
+    expect(clockStands(contextOf(sim))).toBe(true);
+    // L'un reste, l'autre part: la même heure pour les deux, arrêtée.
+    for (const p of [0, 1] as const) {
+      expect(clockStands(contextOf(sim))).toBe(true);
+      Object.assign(sim.world.players[p].body, { x: 40 + p, y: 160 });
+    }
+    expect([sceneHolds(contextOf(sim)), clockStands(contextOf(sim))]).toEqual([false, false]);
+  });
+
+  it('un geste que personne n’essaie plus laisse repartir l’heure et les besoins', () => {
+    const sim = quietAubrune(content, 600, 3);
+    both(sim, 'quai');
+    queueScene(contextOf(sim), 'la-repetition', 0, HOOKS);
+    for (let i = 0; i < 200 && sceneNow(sim)?.beat !== 1; i++) {
+      wait(sim, 0.5);
+    }
+    const beat = content.places[AUBRUNE]?.scenes['la-repetition']?.beats[1];
+    if (beat?.do !== 'await') throw new Error('la répétition n’attend plus de geste');
+    beat.parts.forEach((part, i) => {
+      for (const c of part.done) if (c.type === 'reach') moveTo(sim, i === 0 ? 0 : 1, c.point);
+    });
+    wait(sim, 0.5);
+    expect(clockStands(contextOf(sim))).toBe(true);
+    wait(sim, SCENE_WAITING.idleSeconds + 1);
+    expect([sceneHolds(contextOf(sim)), clockStands(contextOf(sim))]).toEqual([false, false]);
+  });
+});
