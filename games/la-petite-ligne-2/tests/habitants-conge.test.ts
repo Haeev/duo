@@ -227,7 +227,7 @@ describe('les soirs de fête, elle rentre à pied (AZ02)', () => {
     for (const day of [SATURDAY, SATURDAY + 14, SATURDAY + 28]) {
       sim.world.common.day = day;
       sim.world.minutes = 700;
-      wait(sim, 30);
+      wait(sim, 10);
       sim.world.minutes = 874.5;
       for (const p of [0, 1] as const)
         Object.assign(sim.world.players[p].body, { x: rosalie(sim).x + p + 1, y: rosalie(sim).y });
@@ -259,7 +259,7 @@ describe('les soirs de fête, elle rentre à pied (AZ02)', () => {
       for (let week = 0; week <= n; week++) {
         sim.world.common.day = SATURDAY + 7 * week;
         sim.world.minutes = 700;
-        wait(sim, 25);
+        wait(sim, 5);
         sim = reopen(sim);
         sim.world.minutes = 874.5;
         const read: string[] = [];
