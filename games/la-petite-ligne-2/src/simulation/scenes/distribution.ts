@@ -6,7 +6,7 @@
 import type { SceneDef, SceneRun } from '../../donnees/schemas/scene';
 import type { SimContext } from '../noyau/systemes';
 import { castStays, idleFor } from './attente';
-import { SCENE_WAITING } from './reglages';
+import { SCENE_STAGING, SCENE_WAITING } from './reglages';
 
 /**
  * `free`: hors de la scène. `cast`: il y joue, son planning attend; un trajet déjà commencé
@@ -28,6 +28,38 @@ function castOf(scene: SceneDef): ReadonlyMap<string, number> {
   });
   casts.set(scene, cast);
   return cast;
+}
+
+/** Où un acteur se tenait dans sa scène, et le dernier pas où elle l'y tenait. Chez l'hôte seul. */
+interface Mark {
+  readonly x: number;
+  readonly y: number;
+  readonly tick: number;
+}
+const marks = new WeakMap<SceneRun, Map<string, Mark>>();
+
+/**
+ * Rendu à sa journée quand les joueurs sont partis, l'acteur a une place à reprendre dès qu'ils
+ * reviennent: celle où la scène l'avait laissé. `null`: il y est, ou la scène ne l'attend pas.
+ */
+export function markToRejoin(
+  look: Pick<SimContext, 'world' | 'content' | 'dt'>,
+  villager: string,
+  hold: SceneHold,
+): { readonly x: number; readonly y: number } | null {
+  const run = look.world.common.story?.scene ?? null;
+  const v = run === null ? undefined : look.world.places[run.place]?.villagers[villager];
+  if (run === null || v === undefined || hold === 'free') return null;
+  const known = marks.get(run);
+  const mark = known?.get(villager);
+  const { tick } = look.world;
+  const { x, y } = v.body;
+  const released =
+    mark !== undefined && (tick - mark.tick) * look.dt > SCENE_STAGING.releasedSeconds;
+  if (released && Math.hypot(mark.x - x, mark.y - y) > SCENE_STAGING.rejoinDistance) return mark;
+  if (known === undefined) marks.set(run, new Map([[villager, { x, y, tick }]]));
+  else known.set(villager, { x, y, tick });
+  return null;
 }
 
 export function sceneHold(

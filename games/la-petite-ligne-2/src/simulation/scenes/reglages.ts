@@ -20,6 +20,10 @@ export interface SceneStaging {
    * (cinq voyageurs descendus du train ne partent pas avant leur réplique).
    */
   readonly leash: number;
+  /** Sans être tenu par sa scène depuis cela (s), un acteur a été rendu à sa journée. */
+  readonly releasedSeconds: number;
+  /** Rappelé par sa scène à plus de cela (m) de sa place, il y retourne. */
+  readonly rejoinDistance: number;
   /** Au-delà (m), un acteur est hors du cadre: rien ne se voit s'il suit encore son planning. */
   readonly sight: number;
   /** Durée d'un regard sans durée écrite (s): il tient jusqu'au suivant ou la fin de la scène. */
@@ -35,6 +39,8 @@ export const SCENE_STAGING: SceneStaging = {
   steps: 12,
   actorClearance: 0.8,
   leash: 6,
+  releasedSeconds: 2,
+  rejoinDistance: 2,
   sight: 12,
   heldLookSeconds: 36_000,
   walkBudgetSeconds: 4,

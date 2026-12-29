@@ -260,6 +260,85 @@ describe('tailles des messages', () => {
     process.stdout.write(`« commun » au pire avec un dernier appel: ${String(called)} octets\n`);
   });
 
+  /**
+   * Le vrai pire de « commun »: l'histoire au plus chargé, et chaque nombre aussi long qu'une longue
+   * partie peut l'écrire (92 heures de jeu, le jour 999, une graine de 32 bits), un joueur au noir.
+   */
+  function longestCommon(): { sim: ReturnType<typeof newSim>; full: typeof content } {
+    const sim = worstCase();
+    const real = withCalendar(sim.world);
+    const aubrune = real.places.aubrune;
+    const story = sim.world.common.story;
+    if (aubrune === undefined || !story?.scene) throw new Error('histoire');
+    sim.world.common.place = 'combe-veilleuse';
+    // Les scènes d'Aubrune sous le plus long nom de lieu.
+    const full = {
+      ...withCalendar(sim.world),
+      places: { ...real.places, 'combe-veilleuse': aubrune },
+    };
+    sim.world.tick = 9_999_999;
+    sim.world.seed = 4_294_967_295;
+    sim.world.common.day = 999;
+    sim.world.common.weather = 'overcast';
+    story.scene.heldAt = 9_999_999;
+    return { sim, full };
+  }
+  const LIMIT = BUDGET_BYTES.common * (1 - COMMON_FREE);
+
+  it('« commun » au vrai pire: en jeu, avec un dernier appel, à l’embarquement (QA04)', () => {
+    const { sim, full } = longestCommon();
+    const size = (): number => byteLength(packCommon(sliceMessage(sim.world, 'common'), full));
+    const sizes: Record<string, number> = { jeu: size() };
+    const run = sim.world.common.story?.paused?.[0];
+    const def = full.places['combe-veilleuse']?.scenes['le-lumignon-de-la-barriere'];
+    if (run === undefined || def === undefined) throw new Error('scène');
+    Object.assign(run, { beat: 4, parts: [true, true] });
+    sim.world.minutes = 200;
+    missedItsHour({ ...contextOf(sim), content: full }, def, run);
+    expect(isCalling(run)).toBe(true);
+    run.beat = 14;
+    sizes.appel = size();
+    sim.world.common.phase = 'boarding';
+    sim.world.common.travel = {
+      to: 'combe-veilleuse',
+      boarded: [false, false],
+      loaded: [false, false],
+      since: null,
+    };
+    sizes.embarquement = size();
+    process.stdout.write(`« commun » au vrai pire (octets): ${JSON.stringify(sizes)}\n`);
+    for (const [when, bytes] of Object.entries(sizes))
+      expect(bytes, when).toBeLessThanOrEqual(LIMIT);
+  });
+
+  it('la scène en cours voyage par son rang et revient telle quelle, rang inconnu compris', () => {
+    const { sim, full } = longestCommon();
+    const story = sim.world.common.story;
+    if (!story?.scene) throw new Error('scène');
+    const trip = (): { wire: ReturnType<typeof packCommon>; back: unknown; sent: unknown } => {
+      const message = sliceMessage(sim.world, 'common');
+      const wire = v.parse(CommonWireSchema, JSON.parse(JSON.stringify(packCommon(message, full))));
+      return { wire, back: unpackCommon(wire.common, full), sent: message.common };
+    };
+    const known = trip();
+    expect(known.wire.common.story?.scene?.id).toBeTypeOf('number');
+    // La file, toujours vide pour l'invité, ne voyage pas; il la retrouve vide.
+    expect(known.wire.common.story).not.toHaveProperty('queue');
+    expect(known.back).toEqual(known.sent);
+    // Une scène sans fiche, ou d'un autre lieu, garde son nom.
+    story.scene.id = 'une-scene-sans-fiche';
+    expect(trip().wire.common.story?.scene?.id).toBe('une-scene-sans-fiche');
+    expect(trip().back).toEqual(trip().sent);
+    Object.assign(story.scene, { id: 'le-lumignon-de-la-barriere', place: 'aubrune' });
+    expect(trip().wire.common.story?.scene).toMatchObject({
+      id: 'le-lumignon-de-la-barriere',
+      place: 'aubrune',
+    });
+    expect(trip().back).toEqual(trip().sent);
+    story.scene = null;
+    expect(trip().back).toEqual(trip().sent);
+  });
+
   it('qui a mis la main aux étapes ouvertes: peu de place dans la progression, même au pire', () => {
     const sim = worstCase();
     const { quests } = sim.world.progress;
