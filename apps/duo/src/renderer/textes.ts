@@ -990,6 +990,8 @@ export function gameToastText(kind: GameToastKind, game: string, version: string
       return fr`Ferme le salon ou termine la partie avant d'installer un jeu.`;
     case 'install-failed':
       return fr`L'installation n'a pas abouti. Vérifie la place sur le disque, puis réessaie.`;
+    case 'game-unreadable':
+      return fr`Un jeu installé ne se lit plus sur cet ordinateur. Duo le réinstallera dès qu'il pourra. Vos sauvegardes ne sont pas touchées.`;
     case 'game-settings-failed':
       return fr`${game} : tes réglages n'ont pas pu être enregistrés sur cet ordinateur.`;
   }

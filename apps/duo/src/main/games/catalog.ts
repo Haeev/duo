@@ -5,7 +5,7 @@
 import { readdir, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { compareVersions } from '@duo/paquet';
-import { isAbsent, sharedPatience, withRetries } from '../data/safe-write';
+import { isAbsent, patiently, sharedPatience } from '../data/safe-write';
 import { readCurrentPointer } from './installer';
 import { bridgeCovers, checkManifest, type GameManifest } from './manifest';
 
@@ -49,7 +49,7 @@ type Patience = () => number;
 
 async function isFile(file: string, patience: Patience): Promise<boolean> {
   try {
-    return (await withRetries(() => stat(file), patience())).isFile();
+    return (await patiently(() => stat(file), patience())).isFile();
   } catch (error) {
     if (isAbsent(error)) return false;
     throw error;
@@ -58,7 +58,7 @@ async function isFile(file: string, patience: Patience): Promise<boolean> {
 
 async function listFolders(dir: string, patience: Patience): Promise<string[]> {
   try {
-    const entries = await withRetries(() => readdir(dir, { withFileTypes: true }), patience());
+    const entries = await patiently(() => readdir(dir, { withFileTypes: true }), patience());
     return entries
       .filter(
         (entry) =>
@@ -121,7 +121,7 @@ async function readEntry(
   const located = await locate(root, folder, patience);
   if (located === null) return null;
   const label = path.join(root.dir, folder);
-  const text = await withRetries(() => readFile(located.manifestFile, 'utf8'), patience());
+  const text = await patiently(() => readFile(located.manifestFile, 'utf8'), patience());
   let raw: unknown;
   try {
     raw = JSON.parse(text);

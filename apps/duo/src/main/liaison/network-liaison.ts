@@ -420,16 +420,19 @@ export class NetworkLiaison implements Liaison {
     const session = this.peerSession;
     if (!this.linkDown || session === null || !this.joinedPeer()) return false;
     const { match } = session;
-    if (match !== null) {
-      this.stoppedHere = { matchId: match.matchId, reason };
-      // D'abord la fin, que l'écran et l'historique lisent dans le salon; la sortie ensuite.
-      this.peerSession = this.reduced(session, { type: 'stop', seat: 'guest', reason });
-      this.emitSessions();
-    }
+    // Calculés avant d'émettre: la partie finie, l'adieu retenu de l'hôte peut vider ce salon.
+    const ended =
+      match === null ? session : this.reduced(session, { type: 'stop', seat: 'guest', reason });
+    this.stoppedHere = match === null ? null : { matchId: match.matchId, reason };
     this.leftHere = true;
     this.goneTold = false;
     this.stopAsked = null;
-    this.peerSession = this.reduced(this.peerSession ?? session, { type: 'leave' });
+    if (match !== null) {
+      // D'abord la fin, que l'écran et l'historique lisent dans le salon; la sortie ensuite.
+      this.peerSession = ended;
+      this.publishSessions();
+    }
+    this.peerSession = this.reduced(ended, { type: 'leave' });
     this.emitSessions();
     return true;
   }
@@ -723,6 +726,10 @@ export class NetworkLiaison implements Liaison {
   /** La plateforme et l'interface comptent en `Date.now()`: les heures leur sont rapportées. */
   private emitSessions(): void {
     this.updateActive();
+    this.publishSessions();
+  }
+
+  private publishSessions(): void {
     const toDisplay = this.displayNow() - this.now();
     const display = (session: HostSession): HostSession =>
       toDisplay === 0

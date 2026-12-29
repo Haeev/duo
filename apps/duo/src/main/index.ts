@@ -288,16 +288,28 @@ async function start(shown: () => void): Promise<void> {
         (game: GameEntry) => `${game.manifest.id}@${game.manifest.version} (${game.source})`,
       ),
     });
-    gameRootById = new Map(scanned.games.map((game) => [game.manifest.id, game.root]));
     return scanned;
+  };
+  /** Les dossiers servis suivent ce que la bibliothèque montre, jamais une lecture encore en cours. */
+  const serve = (read: Catalog): void => {
+    gameRootById = new Map(read.games.map((game) => [game.manifest.id, game.root]));
   };
   const shelf: GameShelf = new GameShelf({
     scan: loadCatalog,
-    show: (read) => platform.setGames(read.games),
-    idle: () => platform.canUpdate(),
+    show: (read) => {
+      serve(read);
+      return platform.setGames(read.games);
+    },
+    // Salon ouvert, un jeu retiré le fermerait sous les joueurs.
+    idle: () => platform.canUpdate() && platform.snapshot().salon === null,
+    broken: () => {
+      platform.announceUnreadable();
+    },
     journal,
   });
   const catalog = await shelf.read();
+  shelf.note(catalog);
+  serve(catalog);
 
   const defaultSession = session.defaultSession;
   const gameSession = session.fromPartition(GAME_PARTITION);
@@ -320,7 +332,7 @@ async function start(shown: () => void): Promise<void> {
     });
   });
   // Relu une fois, au lancement: les sauvegardes faites ensuite le sont avec un partenaire connu.
-  const played = await saves.any();
+  const played = await within(saves.any(), START_LIMIT_MS);
   // Réseau local de dev-reseau (ADR 0007 et 0008). Rien n'écoute avant l'accord de E03:
   // `start()` est appelé par `startLiaisonIfAllowed`.
   const liaison = new NetworkLiaison({
@@ -339,6 +351,7 @@ async function start(shown: () => void): Promise<void> {
     gamesDir,
     trustedKeys: trustedKeys(),
     effectiveVersion: (id) => platform.gameVersion(id),
+    isBroken: (id) => shelf.isBroken(id),
   });
   /** Déjà installé, et pourtant absent de la bibliothèque: ses fichiers n'ont pas pu se lire. */
   const showPresent = async (id: string): Promise<void> => {
@@ -497,7 +510,11 @@ async function start(shown: () => void): Promise<void> {
       : {}),
   });
   await platform.recoverInterrupted();
-  await platform.refreshSaveSummaries();
+  // Chaque salon relit la sienne: un disque lent ne retient pas la fenêtre pour autant.
+  await within(platform.refreshSaveSummaries(), START_LIMIT_MS).catch((error: unknown) => {
+    journal.write('warn', 'saves', 'summaries-late', { message: String(error) });
+  });
+  shelf.start();
 
   let appWindow: AppWindow | null = null;
   const devServer = process.env.ELECTRON_RENDERER_URL;

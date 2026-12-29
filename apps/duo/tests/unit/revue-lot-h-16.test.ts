@@ -167,6 +167,26 @@ describe('invité, pendant une coupure', () => {
   });
 });
 
+describe('adieu de l’hôte pendant la coupure, puis arrêt par l’invité', () => {
+  it('la séance garde sa raison, et aucune invitation fantôme ne revient', async () => {
+    const { net, a, b } = await cutInMatch();
+    // Seul l'adieu, en UDP, passe encore: aucune connexion ne se rétablit.
+    net.breakConnections(MAC, PC);
+    net.blockIncoming(MAC, PC);
+    net.blockIncoming(PC, MAC);
+    net.restore(MAC, PC);
+    await shutdown(net, a);
+    await settle(net, 500);
+    expect(b.state().match?.phase).toBe('link-lost');
+    await b.platform.handleIntent('match:stop', null);
+    await until(net, 'fin', () => b.state().match === null && b.game.init === null);
+    await settle(net, 1000);
+    expect((await b.history.all(GAME_ID)).map(({ reason }) => reason)).toEqual(['disconnect-stop']);
+    expect([b.state().salon, b.state().invitation]).toEqual([null, null]);
+    running = { net, machines: [b] };
+  });
+});
+
 describe('présence d’un partenaire éteint pendant une coupure', () => {
   for (const [name, stopper] of [
     ['l’invité arrête', 'guest'],
@@ -260,6 +280,7 @@ describe('jeu dont un fichier est tenu au lancement', () => {
         return Promise.resolve();
       },
       idle: () => idle,
+      broken: () => undefined,
       journal,
       delayMs: 20,
     });
@@ -269,6 +290,7 @@ describe('jeu dont un fichier est tenu au lancement', () => {
       games: ['jeu-tenu'],
     });
     held.clear();
+    shelf.start();
     await new Promise((resolve) => setTimeout(resolve, 100));
     expect(shown).toEqual([]);
     idle = true;
@@ -277,6 +299,50 @@ describe('jeu dont un fichier est tenu au lancement', () => {
     });
     expect(shelf.isHeld('jeu-tenu')).toBe(false);
     shelf.stop();
+  });
+
+  it('tenu à la relecture, un jeu déjà montré reste; illisible pour de bon, il peut se remplacer', async () => {
+    const dir = await installed();
+    let tries = 0;
+    let broken = 0;
+    let last: string[] = [];
+    const shelf = new GameShelf({
+      scan: () => {
+        tries += 1;
+        return scanGames([{ source: 'installed', dir }], 0);
+      },
+      show: (catalog) => {
+        last = ids(catalog);
+        return Promise.resolve();
+      },
+      idle: () => true,
+      broken: () => {
+        broken += 1;
+      },
+      journal,
+      delayMs: 5,
+    });
+    shelf.note(await shelf.read());
+    held.set('current.json', Number.POSITIVE_INFINITY);
+    await shelf.refresh();
+    expect(last).toEqual(['jeu-tenu']);
+    expect([shelf.isHeld('jeu-tenu'), shelf.isBroken('jeu-tenu')]).toEqual([true, false]);
+    shelf.start();
+    await vi.waitFor(() => {
+      expect(shelf.isBroken('jeu-tenu')).toBe(true);
+    });
+    expect(shelf.isHeld('jeu-tenu')).toBe(false);
+    await vi.waitFor(() => {
+      expect(tries).toBeGreaterThan(8);
+    });
+    expect([broken, last]).toEqual([1, ['jeu-tenu']]);
+    shelf.stop();
+  });
+
+  it('fichier de jeu qui ne répond jamais: le lancement continue sans lui', async () => {
+    const dir = await installed();
+    mute.add('current.json');
+    expect((await scanGames([{ source: 'installed', dir }], 100)).held).toEqual(['jeu-tenu']);
   });
 
   /** Catalogue en ligne d'un seul jeu, et un installateur qui le dit déjà là. */
@@ -438,6 +504,17 @@ describe('journal: une pile d’erreur ne nomme personne', () => {
       }
       expect(sanitize(trace)).toContain('~/');
     });
+
+  it('nom d’ordinateur sans son suffixe, et chemin cité deux fois', () => {
+    const sanitize = createSanitizer({
+      homeDir: 'C:\\Users\\Lo',
+      hostName: 'MacBook-de-Zoe.local',
+      userName: 'Lo',
+    });
+    const quoted = JSON.stringify({ file: 'C:\\Users\\Lo\\AppData' });
+    const clean = sanitize(JSON.stringify({ message: `MacBook-de-Zoe: ${quoted}` }));
+    expect(clean).not.toMatch(/Zoe|Users|Lo\b/);
+  });
 });
 
 describe('arrêt du système: la clé d’abord', () => {
@@ -607,11 +684,55 @@ describe('deux ordinateurs qui ne sont pas à la même heure', () => {
     expect(a.state().clocks).toBeNull();
   });
 
-  it('corrigée pendant la soirée: l’avis s’en va des deux côtés', async () => {
+  it('corrigée pendant la soirée: l’avis s’en va', async () => {
     const { net, a, b } = await apart(-YEAR);
     offset.ms = 0;
     b.liaison.sendSave({ k: 'clock', at: Date.now() });
     await until(net, 'corrigée', () => (a.state().clocks ?? null) === null);
+  });
+
+  it('corrigée ici: l’autre l’apprend, et son avis suit, même corrigée à moitié', async () => {
+    const { net, a, b } = await apart(0);
+    const real = Date.now.bind(Date);
+    const seen = { ms: 0 };
+    // Les deux Duo partagent l'horloge de l'essai: seule l'annonce de Camille porte sa dérive.
+    const send = a.liaison.sendSave.bind(a.liaison);
+    a.liaison.sendSave = (message) =>
+      send(message.k === 'clock' ? { ...message, at: real() + seen.ms } : message);
+    const answers = vi.spyOn(b.liaison, 'sendSave');
+    for (const [ms, wrong] of [
+      [-YEAR, 'peer'],
+      [-YEAR / 2, 'peer'],
+      [0, null],
+    ] as const) {
+      seen.ms = ms;
+      answers.mockClear();
+      a.liaison.sendSave({ k: 'clock', at: 0 });
+      await until(net, String(ms), () => answers.mock.calls.length > 0);
+      if (wrong === null) expect(b.state().clocks).toBeNull();
+      else expect(b.state().clocks).not.toBeNull();
+    }
+    await settle(net, 2000);
+    // Aucune boucle: une réponse par changement.
+    expect(answers.mock.calls.filter(([message]) => message.k === 'clock').length).toBe(1);
+  });
+
+  it('l’heure d’ici est la fausse: c’est cet ordinateur qui est nommé', async () => {
+    const { a } = await apart(YEAR);
+    // Sauvegarde sûre, faite avant que l'heure d'ici ne recule.
+    await a.saves.write(
+      GAME_ID,
+      {
+        label: 'Compteur 2',
+        progress: 0.5,
+        dataSchema: 1,
+        gameVersion: '1.0.0',
+        data: new TextEncoder().encode('{"count":2}'),
+      },
+      { now: new Date(Date.now() + YEAR / 2) },
+    );
+    await a.platform.refreshSaveSummaries();
+    expect(a.state().clocks).toMatchObject({ wrong: 'self' });
   });
 });
 

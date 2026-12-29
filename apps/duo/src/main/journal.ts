@@ -30,7 +30,9 @@ function escapeRegExp(text: string): string {
 function formsOf(text: string): string[] {
   const forms = [text, text.normalize('NFC'), text.normalize('NFD')].flatMap((form) => {
     const url = encodeURI(form).replace(/#/g, '%23').replace(/\?/g, '%3F');
-    return [form, JSON.stringify(form).slice(1, -1), url, encodeURIComponent(form)];
+    // Deux fois: un texte JSON cité dans un message, lui-même écrit en JSON.
+    const quoted = JSON.stringify(form).slice(1, -1);
+    return [form, quoted, JSON.stringify(quoted).slice(1, -1), url, encodeURIComponent(form)];
   });
   return [...new Set(forms)].sort((a, b) => b.length - a.length);
 }
@@ -45,6 +47,8 @@ export function createSanitizer(context: SanitizerContext): (text: string) => st
   }
   for (const [value, mask] of [
     [context.hostName, '<ordinateur>'],
+    // « MacBook-de-Zoe.local » s'écrit aussi sans son suffixe.
+    [context.hostName.split('.')[0] ?? '', '<ordinateur>'],
     [context.userName, '<compte>'],
   ] as const) {
     if (value.length < 3) continue;

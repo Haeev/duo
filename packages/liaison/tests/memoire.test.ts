@@ -113,6 +113,30 @@ describe('fichier illisible pour de bon', () => {
     expect(await createFileStore(file).load()).toEqual(memory);
   });
 
+  it('tenu à deux lancements rapprochés, puis lâché: il se relit, et rien n’est refait', async () => {
+    const file = await folder();
+    await createFileStore(file).save(memory);
+    let holding = true;
+    const read = (name: string): Promise<string> =>
+      holding && name === file
+        ? Promise.reject(Object.assign(new Error('EBUSY'), { code: 'EBUSY' }))
+        : readFile(name, 'utf8');
+    await createFileStore(file, { heldMs: 60, read }).load();
+    for (const how of ['relu', 'écrit'] as const) {
+      holding = true;
+      const second = createFileStore(file, { heldMs: 60, read });
+      await second.load();
+      expect(second.damaged?.()).toBe(true);
+      holding = false;
+      if (how === 'relu') expect((await second.recover?.())?.pairings).toEqual(memory.pairings);
+      else await second.save(EMPTY);
+      expect(second.remade?.()).toBe(false);
+      expect(await createFileStore(file).load(), how).toEqual(memory);
+      await writeFile(`${file}.illisible`, '');
+    }
+    expect((await readdir(path.dirname(file))).some((name) => name.includes('abime'))).toBe(false);
+  });
+
   it('un fichier déjà gardé à part n’est jamais recouvert', async () => {
     const file = await folder();
     for (const text of ['premier', 'second']) {

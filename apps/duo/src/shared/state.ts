@@ -457,6 +457,8 @@ export type GameToastKind =
   | 'install-unsupported'
   | 'install-busy'
   | 'install-failed'
+  /** Jeu installé qui ne se lit plus depuis plusieurs essais. */
+  | 'game-unreadable'
   /** Réglages du jeu non enregistrés sur cette machine (M-22). */
   | 'game-settings-failed';
 

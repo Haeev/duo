@@ -21,10 +21,11 @@ import {
   type PackageProblem,
   type TrustedKey,
 } from '@duo/paquet';
-import { isAbsent, withRetries, writeFileSafe } from '../data/safe-write';
+import { isAbsent, patiently, writeFileSafe } from '../data/safe-write';
 import { bridgeCovers, checkManifest } from './manifest';
 
 export const CURRENT_FILE = 'current.json';
+const POINTER_PATIENCE_MS = 1000;
 
 /** Pointeur de la version installée d'un jeu. */
 export const CurrentPointerSchema = v.object({
@@ -41,11 +42,11 @@ export type CurrentPointer = v.InferOutput<typeof CurrentPointerSchema>;
  */
 export async function readCurrentPointer(
   gameDir: string,
-  patienceMs?: number,
+  patienceMs = POINTER_PATIENCE_MS,
 ): Promise<CurrentPointer | null> {
   let text: string;
   try {
-    text = await withRetries(() => readFile(path.join(gameDir, CURRENT_FILE), 'utf8'), patienceMs);
+    text = await patiently(() => readFile(path.join(gameDir, CURRENT_FILE), 'utf8'), patienceMs);
   } catch (error) {
     if (isAbsent(error)) return null;
     throw error;
@@ -103,6 +104,8 @@ export interface InstallerDeps {
   readonly trustedKeys: readonly TrustedKey[];
   /** Version que Duo fait tourner pour ce jeu (installée ou embarquée), `null` s'il est absent. */
   readonly effectiveVersion: (id: string) => string | null;
+  /** Jeu dont les fichiers ne se lisent plus, essai après essai: il peut se remplacer. */
+  readonly isBroken?: (id: string) => boolean;
 }
 
 function message(error: unknown): string {
@@ -153,8 +156,11 @@ export class GameInstaller {
     try {
       installed = (await readCurrentPointer(path.join(this.deps.gamesDir, id)))?.version ?? null;
     } catch (error) {
-      // Tenu, il désigne peut-être une version plus récente: rien ne s'écrit par-dessus.
-      return { ok: false, reason: 'io', detail: message(error) };
+      // Tenu, il désigne peut-être une version plus récente: rien ne s'écrit par-dessus. Illisible
+      // depuis plusieurs essais, le jeu ne reviendra qu'en se réinstallant.
+      if (this.deps.isBroken?.(id) !== true)
+        return { ok: false, reason: 'io', detail: message(error) };
+      installed = null;
     }
     const known = this.deps.effectiveVersion(id);
     const previous =

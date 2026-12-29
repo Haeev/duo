@@ -1234,6 +1234,11 @@ export class Platform {
     return { ok: true };
   }
 
+  announceUnreadable(): void {
+    this.gameToast('game-unreadable', '', '');
+    this.publish();
+  }
+
   private gameToast(kind: GameToastKind, game: string, version: string): void {
     this.toastId += 1;
     const id = this.toastId;
@@ -2282,7 +2287,7 @@ export class Platform {
         this.historySync.receive(message);
         return;
       case 'clock': {
-        const before = this.clocks();
+        const before = this.heardAheadMs();
         this.peerClock = {
           // Peut précéder l'annonce de la présence.
           peerId: this.peer?.machineId ?? null,
@@ -2290,7 +2295,7 @@ export class Platform {
           skewMs: clockSkewMs(),
         };
         // Une heure corrigée se dit aussitôt dans les deux sens; sans changement, rien ne répond.
-        if (this.clocks() !== before) {
+        if (before === null || Math.abs(this.peerClock.aheadMs - before) > CLOCK_MOVED_MS) {
           this.sayClock();
           this.publish();
         }
@@ -2531,7 +2536,10 @@ export class Platform {
     try {
       const known = this.settings.unsavedEnd?.matchId;
       await this.recoverUnsavedEnd();
-      const live = await this.deps.history.recoverLive(LIVE_PATIENCE_MS);
+      const live = await within(
+        this.deps.history.recoverLive(LIVE_PATIENCE_MS),
+        2 * LIVE_PATIENCE_MS,
+      );
       const entry = live?.entry ?? null;
       if (entry !== null && entry.matchId !== known) {
         const head = await within(

@@ -227,6 +227,7 @@ export function createFileStore(filePath: string, options: FileStoreOptions = {}
     const main = await readMemory(filePath, read, patienceMs);
     if (main === 'held') return;
     place = main === 'damaged' ? 'spoilt' : 'sound';
+    givenUp = false;
     await rm(unreadMark, { force: true }).catch(() => undefined);
     if (typeof main !== 'object') return;
     onDisk = main;
@@ -277,7 +278,9 @@ export function createFileStore(filePath: string, options: FileStoreOptions = {}
   };
 
   const write = async (latest: LinkMemory): Promise<void> => {
-    if (place === 'held') await readAgain(heldMs);
+    // Libéré depuis, il n'est pas perdu: une dernière lecture avant de le mettre de côté.
+    if (place === 'held') await readAgain(givenUp ? 0 : heldMs);
+    if (place === 'held' && givenUp) place = 'spoilt';
     if (place === 'held') throw new Error('reseau.json tenu par un autre programme');
     if (copy === 'unread' || copy === 'held') await readCopyAgain(BACKUP_HELD_MS);
     const memory = withRecovered(latest, recovered, loaded);
@@ -334,8 +337,7 @@ export function createFileStore(filePath: string, options: FileStoreOptions = {}
         if (main === 'held') {
           // Une fois, il est peut-être seulement tenu. Deux lancements de suite, il ne se lira plus.
           givenUp = await exists(unreadMark);
-          if (givenUp) place = 'spoilt';
-          else await writeFile(unreadMark, '').catch(() => undefined);
+          if (!givenUp) await writeFile(unreadMark, '').catch(() => undefined);
         }
         const saved = await readCopy(heldMs);
         copyNeeded = saved === null && copy === 'held';

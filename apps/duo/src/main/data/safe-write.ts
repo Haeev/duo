@@ -63,6 +63,11 @@ export async function withRetries<T>(
   }
 }
 
+/** Comme `withRetries`, et le disque qui ne répond pas du tout compte aussi dans l'attente. */
+export function patiently<T>(operation: () => Promise<T>, patienceMs: number): Promise<T> {
+  return within(withRetries(operation, patienceMs), patienceMs + RETRY_WINDOW_MS);
+}
+
 /** Attente commune à plusieurs lectures: rend ce qu'il en reste. */
 export function sharedPatience(ms: number): () => number {
   const deadline = performance.now() + ms;
