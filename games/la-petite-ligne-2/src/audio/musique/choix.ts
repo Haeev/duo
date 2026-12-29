@@ -17,6 +17,10 @@ export interface MusicContext {
   readonly scene: string | null;
   /** Temps de la scène en cours (0: le premier). */
   readonly beat?: number;
+  /** Pour chaque temps atteint par cette scène, depuis combien de secondes il l'est. */
+  readonly beatAges?: readonly number[];
+  /** Scènes du lieu vécues jusqu'au bout aujourd'hui. */
+  readonly seen?: readonly string[];
   readonly events: readonly string[];
   /** Heure de début (min depuis minuit) des événements en cours, par identifiant. */
   readonly eventStarts?: Readonly<Record<string, number>>;
@@ -32,6 +36,8 @@ export interface MusicChoice {
   readonly entrance: boolean;
   /** Pour une telle règle, minutes de jeu écoulées depuis qu'elle vaut; `null` sinon. */
   readonly openSince: number | null;
+  /** La règle fait taire ce qui joue en tant de secondes; `null`: fondu ordinaire. */
+  readonly clearSeconds: number | null;
   /** Écart de niveau par rôle de tige (dB), somme des couches retenues. */
   readonly stemsDb: Readonly<Record<string, number>>;
   readonly gainDb: number;
@@ -81,6 +87,13 @@ function listed(list: readonly string[] | undefined, value: string | null): bool
   return list === undefined || (value !== null && list.includes(value));
 }
 
+function beatReached({ fromBeat, afterSeconds }: When, ctx: MusicContext): boolean {
+  if (fromBeat === undefined && afterSeconds === undefined) return true;
+  const beat = fromBeat ?? 0;
+  if (ctx.scene === null || (ctx.beat ?? 0) < beat) return false;
+  return afterSeconds === undefined || (ctx.beatAges?.[beat] ?? 0) >= afterSeconds;
+}
+
 export function whenMatches(when: When, ctx: MusicContext, band: string | null): boolean {
   return (
     listed(when.places, ctx.place) &&
@@ -91,7 +104,8 @@ export function whenMatches(when: When, ctx: MusicContext, band: string | null):
     listed(when.seasons, ctx.season) &&
     listed(when.phases, ctx.phase) &&
     listed(when.scenes, ctx.scene) &&
-    (when.fromBeat === undefined || (ctx.scene !== null && (ctx.beat ?? 0) >= when.fromBeat)) &&
+    beatReached(when, ctx) &&
+    (when.seen === undefined || when.seen.some((id) => ctx.seen?.includes(id) === true)) &&
     (when.events === undefined || when.events.some((id) => ctx.events.includes(id)))
   );
 }
@@ -130,6 +144,7 @@ export function choose(table: MusicTable, ctx: MusicContext): MusicChoice {
     pacing: rule?.pacing ?? (own === null ? 'steady' : table.placeMusic.pacing),
     entrance: rule?.entrance === true,
     openSince: rule?.entrance === true ? openSince(table, rule.when, ctx, band) : null,
+    clearSeconds: rule?.clearSeconds ?? null,
     stemsDb,
     gainDb,
     lowpassHz,

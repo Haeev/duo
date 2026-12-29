@@ -57,11 +57,12 @@ export function contentFaults(
     };
     checkNames(when.zones, 'zone inconnue', hasZone);
     checkNames(when.outside, 'zone inconnue', hasZone);
-    checkNames(
-      when.scenes,
-      'scène inconnue',
-      (place, id) => content.places[place]?.scenes[id] !== undefined,
-    );
+    for (const scenes of [when.scenes, when.seen])
+      checkNames(
+        scenes,
+        'scène inconnue',
+        (place, id) => content.places[place]?.scenes[id] !== undefined,
+      );
     checkNames(
       when.events,
       'fête inconnue',
