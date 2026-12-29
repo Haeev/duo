@@ -26,6 +26,7 @@ import { itemThumb } from './pictos';
 import { readingExtraMs, refusalTime, UI_TUNING } from './reglages';
 import { sceneTitleUp } from './haut-de-lecran';
 import { noticeTime } from './temps-avis';
+import { createSpokenZone } from './zone-dite';
 import { fill, TEXTS } from './textes';
 
 const NEED_ICONS = { hunger: 'bol', sleep: 'lune', hygiene: 'goutte' } as const;
@@ -177,13 +178,7 @@ export function createHud(
   const noticeIcon = el('span', { class: 'notice__ic' });
   const notice = el('div', { class: 'notice', 'aria-hidden': 'true' }, [noticeIcon, noticeText]);
   notice.hidden = true;
-  // Ce qu'entend un lecteur d'écran: une zone toujours présente, invisible à l'œil, dont le texte
-  // change. Écrit dans un cadre caché puis montré, l'avis pourrait ne jamais se dire.
-  const noticeSaid = el('div', {
-    class: 'avis-dit sr-only',
-    role: 'status',
-    'aria-live': 'polite',
-  });
+  const noticeSaid = createSpokenZone('avis-dit');
   const otherToken = el('div', { class: 'glance-other' }, [
     el('span', { class: 'token token--other' }),
     el('span', { class: 'glance-other__label' }),
@@ -215,7 +210,7 @@ export function createHud(
     toolbar,
     prompt,
     notice,
-    noticeSaid,
+    noticeSaid.node,
     glanceLayer,
   );
   // Endurance: sous l'horloge, la sienne seulement (`endurance.ts`).
@@ -526,7 +521,7 @@ export function createHud(
       noticeTime.ms += elapsed;
       noticeTime.current = turn?.text ?? null;
       show(notice, noticeWas);
-      setText(noticeSaid, noticeWas ? noticeText.textContent : '');
+      noticeSaid.say(noticeWas ? noticeText.textContent : '');
       // Pendant la coupure entre deux avis, l'annonce posée dessous ne remonte pas.
       const bottom = noticeWas
         ? notice.offsetTop + notice.offsetHeight
@@ -634,7 +629,7 @@ export function createHud(
       toolbar.remove();
       prompt.remove();
       notice.remove();
-      noticeSaid.remove();
+      noticeSaid.node.remove();
       glanceLayer.remove();
     },
   };

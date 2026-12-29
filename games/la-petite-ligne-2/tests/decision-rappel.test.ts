@@ -148,6 +148,32 @@ describe('décision à deux au comptoir tenu', () => {
     expect(seen(1536)).toBe('au centre');
     head.hidden = false;
     expect(seen(1536)).toBe('caché');
+    // La décision attend toujours: il revient, au centre comme à gauche, autant de fois qu'il faut.
+    for (const width of [1536, 960])
+      for (const cover of [head, title]) {
+        head.hidden = title.hidden = true;
+        cover.hidden = false;
+        expect(seen(width)).toBe('caché');
+        cover.hidden = true;
+        expect(seen(width)).toBe(width === 960 ? 'à gauche' : 'au centre');
+      }
+    // Pour un lecteur d'écran: une zone toujours là, dite une fois, pas redite à chaque retour.
+    const zone = root.querySelector('.rappel-dit');
+    expect(zone?.getAttribute('role')).toBe('status');
+    expect(zone?.getAttribute('aria-live')).toBe('polite');
+    expect(root.querySelector('.decision-rappel')?.getAttribute('role')).toBeNull();
+    expect(root.querySelector('.decision-rappel')?.getAttribute('aria-hidden')).toBe('true');
+    const said = zone?.textContent ?? '';
+    expect(said).toContain('Décision à deux');
+    expect(said).toContain('À toi : dis ton choix à Achille Pradel.');
+    title.hidden = false;
+    expect(seen(1536)).toBe('caché');
+    expect(zone?.textContent).toBe(said);
+    title.hidden = true;
+    // Décidée: le rappel s'en va, et la zone se vide.
+    sayAtCounter(sim, 0, 'friture');
+    expect(seen(1536)).toBe('caché');
+    expect(zone?.textContent).toBe('');
     vi.unstubAllGlobals();
   });
 });

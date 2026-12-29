@@ -24,5 +24,6 @@ export function skittlesUp(root: HTMLElement): boolean {
 /** Fenêtre étroite, taille d'interface comprise: le rappel se range à gauche, sous l'horloge. */
 export function bannerAside(root: HTMLElement): boolean {
   const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-  return root.clientWidth < CENTRE_MIN_REM * rem;
+  // Pas encore posé dans la page: aucune largeur.
+  return root.clientWidth > 0 && root.clientWidth < CENTRE_MIN_REM * rem;
 }
