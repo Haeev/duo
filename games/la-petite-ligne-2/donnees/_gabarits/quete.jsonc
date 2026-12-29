@@ -37,7 +37,8 @@
           // Obligatoire, sauf étape `together`, scène vue ou décision (chacun l'a vécue).
           "doneText": "La cheffe de gare a ses pommes.",
           // Facultatif: "readHint": false si chacun n'a entendu que sa moitié et doit la raconter à
-          // l'autre (l'avis n'envoie pas la lire au carnet).
+          // l'autre (l'avis n'envoie pas la lire au carnet). Son "doneText" ne dit alors jamais ce que
+          // l'habitant a révélé: seulement qu'il l'a dit.
           // Repère du coup d'œil (touche G, 3 s): { "point": "<point de la carte>" },
           // { "villager": "<habitant>" } ou null.
           "target": { "villager": "cheffe-de-gare" },

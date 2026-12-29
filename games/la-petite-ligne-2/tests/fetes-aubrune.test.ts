@@ -412,10 +412,34 @@ describe('fêtes d’Aubrune', () => {
     );
     expect(calendarOf(content, 6).weekday).toBe('saturday');
     // Rien de l'histoire ni des six suites ne cite une fête: elles ne bloquent rien.
-    for (const quest of QUESTS)
-      expect(JSON.stringify(placeOf(content).quests[quest]).includes('"event_is"'), quest).toBe(
-        false,
-      );
+    // Une seule exception, nommée, étape par étape; toute autre citation est refusée.
+    const allowed: Readonly<Record<string, string>> = {
+      'la-robe-et-la-cloche/guet':
+        'la Fêlée ne sonne pas un soir de fête (IK07): l’objectif le dit, le franchissement n’en dépend pas',
+    };
+    const cites = (value: unknown): boolean => JSON.stringify(value ?? null).includes('"event_is"');
+    const used: string[] = [];
+    for (const quest of QUESTS) {
+      const line = placeOf(content).quests[quest];
+      expect(line, quest).toBeDefined();
+      const { chapters = [], ...rest } = line ?? {};
+      expect(cites(rest), quest).toBe(false);
+      for (const { steps, ...chapter } of chapters) {
+        expect(cites(chapter), quest).toBe(false);
+        for (const step of steps) {
+          const id = `${quest}/${step.id}`;
+          if (!Object.hasOwn(allowed, id)) expect(cites(step), id).toBe(false);
+          else {
+            used.push(id);
+            // Le texte seul cite la fête: ni l'ouverture, ni les conditions, ni les effets.
+            const { objectives, ...rules } = step;
+            expect(cites(objectives), id).toBe(true);
+            expect(cites(rules), id).toBe(false);
+          }
+        }
+      }
+    }
+    expect(used).toEqual(Object.keys(allowed));
     // Plus de fait du jour à écrire chaque matin ni à réécrire dans les scènes.
     expect(JSON.stringify(placeOf(content)).includes('aubrune.fete.jour')).toBe(false);
   });
