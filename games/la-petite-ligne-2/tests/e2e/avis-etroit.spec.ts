@@ -147,6 +147,10 @@ test('en fenêtre étroite, l’avis tient en trois lignes et le rappel passe de
   await readToEnd(host);
   const notice = guest.game().locator('.lpl-ui .notice');
   await expect(notice).toContainText('Firmin veut faire revenir le train.', { timeout: 30_000 });
+  // Dite en arrière-plan le temps des mesures: l'avis attend (CM06).
+  await guest.game().evaluate(() => {
+    document.hasFocus = () => false;
+  });
   // L'avis paru, la même zone porte son texte, et lui seul le porte: il ne se dit pas deux fois.
   expect(await spoken(guest)).toEqual([
     'Étape franchie par Alix. Firmin veut faire revenir le train. À lire au carnet (C).',
@@ -196,6 +200,10 @@ test('en fenêtre étroite, l’avis tient en trois lignes et le rappel passe de
   await guest.game().evaluate(() => {
     const annonce = document.querySelector<HTMLElement>('.lpl-ui > .annonce');
     if (annonce !== null) annonce.hidden = true;
+  });
+  await expect(notice).toBeVisible();
+  await guest.game().evaluate(() => {
+    document.hasFocus = () => true;
   });
   // L'avis parti, le rappel remonte à sa place.
   await expect(notice).toBeHidden({ timeout: 20_000 });
