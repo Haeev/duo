@@ -100,50 +100,108 @@ describe('musique selon la zone', () => {
     // demi-vitesse quand un besoin est à zéro) et la berge vers le moulin (25,4 m, à la marche).
     const { walkSpeed } = content.settings.movement;
     for (const seconds of [9 / (walkSpeed / 2), 25.4 / walkSpeed]) {
-      const follower = new ZoneFollower(table.timing.zoneHoldSeconds, 0);
-      follower.update(0.5, 'aubrune', { zone: null, indoor: false });
+      const follower = new ZoneFollower(table.timing);
+      follower.update(0.5, 'aubrune', { zone: null, indoor: false }, walkSpeed);
       for (let t = 0.5; t < seconds; t += 0.5)
-        expect(follower.update(0.5, 'aubrune', { zone: 'riviere', indoor: false })).toBeNull();
+        expect(
+          follower.update(0.5, 'aubrune', { zone: 'riviere', indoor: false }, walkSpeed / 2),
+        ).toBeNull();
     }
   });
 
-  it('reprend le morceau quitté depuis peu là où il en était', async () => {
+  it("deux machines dans la même zone jouent ensemble, à la position de l'heure de session", async () => {
     const world = aubrune(15 * 60);
     stand(world, 0, VILLAGE);
-    const { director, audio, wait } = machine(content, world);
-    await director.ready();
-    await wait(hold);
-    const away = table.timing.zoneHoldSeconds + 2;
+    stand(world, 1, VILLAGE);
+    let now = 1000;
+    const pair = [
+      machine(content, world, 0, table, () => now),
+      machine(content, world, 1, table, () => now),
+    ] as const;
+    /** Les deux machines vivent le même temps, un demi-pas chacune. */
+    const live = async (seconds: number): Promise<void> => {
+      for (let t = 0; t < seconds; t += 0.5) {
+        now += 0.5;
+        for (const { wait } of pair) await wait(0.5);
+      }
+    };
+    /** Où en est l'air de cette machine (s dans la boucle). */
+    const position = ({ audio, director }: (typeof pair)[number]): number => {
+      const last = audio.starts.at(-1);
+      const seconds = table.tracks[director.state().track ?? '']?.seconds;
+      if (last === undefined || seconds === undefined) throw new Error('aucun air');
+      return (last.offset - table.timing.preroll + audio.now() - last.at) % seconds;
+    };
+    for (const { director } of pair) await director.ready();
+    await live(hold);
+    // L'un va à la rivière et revient; l'autre n'a pas bougé.
     stand(world, 0, RIVER);
-    await wait(away);
-    expect(director.state().track).toBe('riviere');
-    const first = audio.starts.at(-3);
-    const river = audio.starts.at(-1);
+    await live(table.timing.zoneHoldSeconds + 20);
+    expect(pair[0].director.state().track).toBe('riviere');
     stand(world, 0, VILLAGE);
-    await wait(away);
+    await live(table.timing.zoneHoldSeconds + 2);
+    expect(pair.map(({ director }) => director.state().track)).toEqual([
+      'bourg-apres-midi',
+      'bourg-apres-midi',
+    ]);
+    expect(Math.abs(position(pair[0]) - position(pair[1]))).toBeLessThan(0.05);
+    const seconds = table.tracks['bourg-apres-midi']?.seconds ?? 0;
+    expect(Math.abs(position(pair[0]) - (now % seconds))).toBeLessThan(0.05);
+    for (const { director } of pair) director.dispose();
+  });
+
+  it("se recale sur l'heure de session après une pause de la machine", async () => {
+    const world = aubrune(15 * 60);
+    stand(world, 0, VILLAGE);
+    let now = 1000;
+    const { director, audio, wait } = machine(content, world, 0, table, () => now);
+    const live = async (seconds: number): Promise<void> => {
+      for (let t = 0; t < seconds; t += 0.5) {
+        now += 0.5;
+        await wait(0.5);
+      }
+    };
+    await director.ready();
+    await live(hold);
+    const started = audio.starts.length;
+    await live(20);
+    expect(audio.starts.length).toBe(started);
+    now += 7; // le son de la machine s'est arrêté, pas la session
+    await live(4);
+    const last = audio.starts.at(-1);
+    expect(audio.starts.length).toBe(started + 2);
     expect(director.state().track).toBe('bourg-apres-midi');
-    const back = audio.starts.at(-1);
-    if (first === undefined || river === undefined || back === undefined) throw new Error('départ');
-    // Il avait joué de `first` jusqu'au départ de la rivière.
-    expect(first.offset).toBe(table.timing.preroll);
-    expect(Math.abs(back.offset - (first.offset + river.at - first.at))).toBeLessThan(0.1);
+    const seconds = table.tracks['bourg-apres-midi']?.seconds ?? 0;
+    const position = (last?.offset ?? 0) - table.timing.preroll + audio.now() - (last?.at ?? 0);
+    expect(Math.abs((position % seconds) - (now % seconds))).toBeLessThan(0.05);
     director.dispose();
   });
 
-  it('repart du début après une longue absence', async () => {
+  it("après un silence voulu, l'air repart de son début, pas au milieu d'une phrase", async () => {
     const world = aubrune(15 * 60);
     stand(world, 0, VILLAGE);
     const copy = structuredClone(table);
-    copy.timing.resumeSeconds = 10;
-    const { director, audio, wait } = machine(content, world, 0, copy);
+    copy.pacings.normal = { playSeconds: [20, 20], quietSeconds: [10, 15] };
+    let now = 1000;
+    const { director, audio, wait } = machine(content, world, 0, copy, () => now);
+    const live = async (seconds: number): Promise<void> => {
+      for (let t = 0; t < seconds; t += 0.5) {
+        now += 0.5;
+        await wait(0.5);
+      }
+    };
     await director.ready();
-    await wait(hold);
-    stand(world, 0, RIVER);
-    await wait(table.timing.zoneHoldSeconds + 12);
-    stand(world, 0, VILLAGE);
-    await wait(table.timing.zoneHoldSeconds + 2);
-    expect(director.state().track).toBe('bourg-apres-midi');
-    expect(audio.starts.at(-1)?.offset).toBe(table.timing.preroll);
+    await live(hold + 21);
+    expect(director.state()).toMatchObject({ quiet: true, track: null });
+    const seconds = table.tracks['bourg-apres-midi']?.seconds ?? 0;
+    let quiet = 0;
+    while (director.state().quiet) {
+      await live(0.5);
+      quiet += 0.5;
+      expect(quiet).toBeLessThanOrEqual(10 + seconds);
+    }
+    expect(quiet).toBeGreaterThanOrEqual(9);
+    expect((audio.starts.at(-1)?.offset ?? 0) - table.timing.preroll).toBeLessThan(1);
     director.dispose();
   });
 
@@ -175,7 +233,11 @@ describe('musique selon la zone', () => {
   it('ne nomme que des zones qui existent sur la carte de leur lieu', () => {
     for (const [place, names] of Object.entries(table.zones))
       for (const id of Object.keys(names))
-        expect(content.places[place]?.map.zones?.[id], `${place}.${id}`).toBeDefined();
+        expect(
+          content.places[place]?.map.zones?.[id] ??
+            content.places[place]?.interiors.find((room) => room.id === id),
+          `${place}.${id}`,
+        ).toBeDefined();
     const problems = (rule: MusicTable['rules'][number]): string => {
       const copy = structuredClone(table);
       copy.rules.push(rule);
