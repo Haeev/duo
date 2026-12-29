@@ -742,6 +742,7 @@ export function quitSkittles(sim: SimContext, player: PlayerIndex): void {
     return;
   }
   match.present[player] = false;
+  match.waiting[player] = false;
   const mate = other(player);
   if (match.present[mate]) {
     sim.emit({ type: 'skittles_left', game: game.id, player });
