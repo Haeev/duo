@@ -23,7 +23,7 @@
       "parts": [
         {
           "role": "a",
-          "hint": "Monte sur l'échelle, contre le mur de la maison.",
+          "hint": "Monte à l'échelle, contre la maison. Quand la planche ne bouge plus, appuie pour clouer.",
           "done": [
             {
               "type": "reach",
@@ -31,11 +31,14 @@
               "who": "one",
               "radius": 4
             }
-          ]
+          ],
+          "gesture": {
+            "type": "press"
+          }
         },
         {
           "role": "b",
-          "hint": "Reste en bas et passe les planches.",
+          "hint": "Reste au pied de la maison et tiens la planche bien droite: appuie et tiens.",
           "done": [
             {
               "type": "reach",
@@ -43,9 +46,14 @@
               "who": "one",
               "radius": 4
             }
-          ]
+          ],
+          "gesture": {
+            "type": "hold",
+            "seconds": 2
+          }
         }
-      ]
+      ],
+      "together": 0.5
     },
     {
       "do": "say",

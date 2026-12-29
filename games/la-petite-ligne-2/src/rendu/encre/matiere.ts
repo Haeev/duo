@@ -36,16 +36,19 @@ import {
 import type { Ambiance, Surfaces } from './ambiances';
 import { AUX_GLSL } from './contour';
 import { GROUND_SHIFT_SPAN } from '../lieu/reglages-lisieres';
-import { SHOP_LIMITS } from '../lieu/devantures';
+import { SHOP_LIMITS } from '../lieu/codes-de-travee';
 import {
   CITY_SETTINGS,
   EDIFICE_SHIFT,
+  HOUSE_SHIFT,
+  NEVER_LIT,
   FACADE_ORDER,
   FACADE_ROWS,
   FACADE_ROW_COUNT,
   LANDMARK_SETTINGS,
   PAINTED_KIND,
   SHOP_SETTINGS,
+  SHOP_SIGN,
   STATION_SHIFT,
 } from '../lieu/reglages-immeubles';
 import { RELIEF_SETTINGS } from '../lieu/reglages-relief';
@@ -1409,6 +1412,7 @@ flat in vec3 vFacadeKey;
 in float vFacadeU;
 // Heure du jeu (minutes depuis minuit, dans x): les aiguilles des cadrans peints.
 uniform vec4 uClock;
+uniform vec4 uHouses;
 // Trait d'une bande de largeur w (unités de d) sur une distance d, adouci sur un point (px).
 float paintLine(float d, float w, float px) {
   return 1.0 - smoothstep(w * 0.5 - px * 0.5, w * 0.5 + px * 0.5, d);
@@ -1596,13 +1600,13 @@ vec3 facadePaint(out float lit, out float ink, out vec3 glow) {
   vec2 signCell = vec2(fract(bandU * strips), (strips - 1.0 - strip + clamp(bandV, 0.04, 0.96)) / strips);
   vec2 signAt = (vec2(max(vFacade.w, 0.0), ${String(FACADE_ROWS.sign)}.0) + clamp(signCell, vec2(uFacadeAtlas.z), vec2(1.0 - uFacadeAtlas.z))) / uFacadeAtlas.xy;
   float kind = vFacade.x;
-  // Heures du commerce (\`GeometryBuilder.facade\`), et tirage du lot.
-  float hours = floor(vFacadeKey.y);
-  float draw = vFacadeKey.y - hours;
-  float open = step(mod(hours, 256.0) * 10.0, uClock.x) * step(uClock.x + 0.01, floor(hours / 256.0) * 10.0);
+  // Rang du commerce tenu (0: aucun), et tirage du lot (\`GeometryBuilder.facade\`).
+  int slot = int(floor(vFacadeKey.y));
+  float draw = fract(vFacadeKey.y);
+  float house = slot > 0 && slot < ${String(NEVER_LIT)} ? uHouses[slot - 1] : 0.0;
   if (kind < ${(PAINTED_KIND.hollow + 0.5).toFixed(1)}) return hollowPaint(pxGrain, ink);
   if (kind < ${(PAINTED_KIND.plaque + 0.5).toFixed(1)}) {
-    lit = open * uWindowGlow.a;
+    lit = house * uWindowGlow.a;
     if (vFacade.w < 0.0) return vColor;
     vec3 name = textureGrad(uFacades, signAt, signDx, signDy).rgb;
     glow = shopGlow(name);
@@ -1614,6 +1618,8 @@ vec3 facadePaint(out float lit, out float ink, out vec3 glow) {
   if (kind < ${(PAINTED_KIND.gravel + 0.5).toFixed(1)}) return gravelPaint(pxGrain);
   if (kind < ${(PAINTED_KIND.zinc + 0.5).toFixed(1)})
     return zincPaint(pxU / ${CITY_SETTINGS.zinc.seam.toFixed(3)}, pxSlope, ink);
+  float held = step(${(HOUSE_SHIFT - 0.5).toFixed(1)}, kind);
+  kind -= held * ${HOUSE_SHIFT.toFixed(1)};
   float station = step(${(STATION_SHIFT - 0.5).toFixed(1)}, kind);
   float edifice = step(${(EDIFICE_SHIFT - 0.5).toFixed(1)}, kind) * (1.0 - station);
   float column = kind - edifice * ${EDIFICE_SHIFT.toFixed(1)} - station * ${STATION_SHIFT.toFixed(1)};
@@ -1642,14 +1648,29 @@ vec3 facadePaint(out float lit, out float ink, out vec3 glow) {
       row = atDoor > 0.5 ? ${String(FACADE_ROWS.porch)}.0 : ${String(FACADE_ROWS.arcade)}.0;
   } else if (station > 0.5) row = ${String(FACADE_ROWS.station)}.0;
   else if (level < 1.5) row = ${String(FACADE_ROWS.balcony)}.0;
-  vec2 cell = clamp(vec2(fract(s), t), vec2(uFacadeAtlas.z), vec2(1.0 - uFacadeAtlas.z));
+  float across = fract(s);
+  if (held > 0.5 && shop > 0.5) {
+    // Commerce tenu: son nom est sur un bandeau posé devant. Dessous, le bois nu de l'enseigne et
+    // de la travée de porte (l'immeuble effacé laisse tout voir à travers).
+    float atDoor = step(0.0, vFacadeKey.x) * step(abs(nb - floor(vFacadeKey.x / bay)), 0.5);
+    float under = step(${SHOP_SIGN[0].toFixed(3)}, t) * step(t, ${SHOP_SIGN[1].toFixed(3)});
+    if (under + atDoor > 0.5) {
+      across = 0.04;
+      t = ${((SHOP_SIGN[0] + SHOP_SIGN[1]) / 2).toFixed(3)};
+    }
+  }
+  vec2 cell = clamp(vec2(across, t), vec2(uFacadeAtlas.z), vec2(1.0 - uFacadeAtlas.z));
   vec2 uv = (vec2(column, row) + cell) / uFacadeAtlas.xy;
   vec4 texel = textureGrad(uFacades, uv, contDx, contDy);
   float pick = cellHash(vec2(nb * 1.31 + draw * 53.0, level * 7.13 + draw * 11.0));
   // Une vitrine: toutes éclairées jusqu'à la fermeture, puis quelques veilleuses; l'étalage reste
   // lisible sous la lumière du dedans, sans autre lecture que celle de la case.
+  // Une boutique anonyme ouvre et ferme à quelques minutes de sa voisine, toujours les mêmes.
+  float shift = (fract(pick * 7.7) - 0.5) * ${SHOP_SETTINGS.night.spread.toFixed(1)};
+  float open = step(${SHOP_SETTINGS.night.opens.toFixed(1)} + shift, uClock.x) * step(uClock.x + 0.01, ${SHOP_SETTINGS.night.closes.toFixed(1)} + shift);
   float share = shop > 0.5 ? mix(${SHOP_SETTINGS.night.late.toFixed(3)}, 1.01, open) : uFacadeAtlas.w;
   lit = step(0.5, texel.a) * step(pick, share * uWindowGlow.a);
+  if (shop > 0.5 && slot > 0) lit = step(0.5, texel.a) * step(pick, uWindowGlow.a) * house;
   if (shop > 0.5) glow = shopGlow(texel.rgb);
   return texel.rgb;
 }
@@ -1732,6 +1753,8 @@ void main() {
     float water = step(5.5, kind) * step(kind, 6.5);
     // Fond des joints d'un dallage: relevé à l'ombre (les hachures courtes s'y lisent encore).
     float joint = step(6.5, kind) * step(kind, 7.5);
+    // Sol hors de la carte: une teinte, aucun dessin.
+    float bare = 0.0;
     if (flatGround > 0.5) {
       // Sol: teinte et matière de la case lues dans la carte du lieu, au point décalé par les
       // limites adoucies (la frontière entre deux natures ne suit pas la grille); un léger
@@ -1771,6 +1794,10 @@ void main() {
       code = mod(code, 32.0);
       float grassy = step(15.5, code);
       layer = mod(code, 16.0);
+      // Au-delà de la carte, la case du bord se prolonge sans fin: un dallage y répéterait le même
+      // carreau de texture à perte de vue. Il ne garde que sa teinte.
+      vec2 past = abs(g * uGroundRect.zw + uGroundRect.xy - 0.5);
+      if (uGroundRect.z > 0.0 && abs(layer - ${LAYER.slab.toFixed(1)}) < 0.5) bare = step(0.5, max(past.x, past.y));
       base = cell.rgb;
       // Berge: à moins de 80 cm environ de l'eau, l'herbe laisse voir la terre (bord tremblé, l'ourlet
       // d'herbe reste en haut de la pente); plus bas la terre est mouillée, et au ras de l'eau un
@@ -1839,6 +1866,7 @@ void main() {
     #else
       vec4 drawn = texture(uLayers, vec3(tuv, layer));
     #endif
+    drawn *= 1.0 - bare;
     if (flatGround < 0.5 && water < 0.5) {
       // Saison des volumes: feuillage (deux teintes, choisies par objet d'après son numéro de
       // pièce, qui change d'une place à l'autre) et tiges comme l'herbe; neige sur le dessus des

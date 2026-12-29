@@ -86,6 +86,8 @@ import {
   lampHosts,
   roomHearth,
   type LitSpot,
+  openHouses,
+  type TradingHouse,
   tradingHouses,
 } from './lieu/eclairage';
 import { type TileStats, TiledPlace } from './lieu/grand-lieu';
@@ -121,6 +123,7 @@ import { closedViewWidth, floorExtent } from './cadrage';
 import { occlusionSubject } from './occultation';
 import { RENDER_SETTINGS } from './reglages';
 import { createTable } from './table';
+import { Cut } from './voyage/coupure';
 import { TRIP_SETTINGS } from './voyage/reglages';
 import { TripScene } from './voyage/scene';
 import { withClients } from './service/clients';
@@ -222,6 +225,8 @@ export interface RenderStats {
    * capture attend ce signal, sinon il lui manque des familles entières du décor.
    */
   readonly warm: boolean;
+  /** Exposition des fondus à cette image: 0 au noir, 1 en plein jour. */
+  readonly fade: number;
   /** Grand lieu rendu par tuiles (ADR 0022): compteurs par tuile et au total, `null` sinon. */
   readonly tiles: TileStats | null;
   /** Trains des événements à l'écran (`lieu/trains.ts`), `null` dans un lieu sans train. */
@@ -456,6 +461,8 @@ class Engine implements GameRenderer {
   private roomLitLamps: readonly Lamp[] | null = null;
   private litFinder: ((x: number, y: number) => LitSpot | null) | null = null;
   private lampHosts: readonly LampHost[] = [];
+  private houses: ReadonlyMap<string, TradingHouse> = new Map();
+  private openHouses: ReadonlySet<string> = new Set();
   private indoor = false;
   private readonly daylight: Daylight;
   private readonly highlight: TargetHighlight;
@@ -553,7 +560,7 @@ class Engine implements GameRenderer {
     visibleAt: (x, y) => this.visibleAt(x, y),
   };
   private readonly gestureStage: GestureStage = {
-    objectOf: (id) => this.place?.objectOf(id) ?? null,
+    objectOf: (id) => this.place?.lend(id) ?? null,
     groundAt: (x, y) => this.groundAt(x, y),
     playerPosition: (index) => this.characters.playerPosition(index),
   };
@@ -658,8 +665,7 @@ class Engine implements GameRenderer {
     windows: [],
   };
   private readonly tripPose: Mutable<CameraPose> = { x: 0, y: 0, yaw: 0, pitch: 0, width: 1 };
-  /** Temps restant du fondu d'entrée ou de sortie de la scène du trajet (s). */
-  private cutFade = 0;
+  private readonly cut = new Cut();
   private readonly offEvent: () => void;
   private disposed = false;
 
@@ -765,11 +771,11 @@ class Engine implements GameRenderer {
     return (progress - ramp - holdPart) / ramp;
   }
 
-  /** Exposition du fondu d'entrée et de sortie du train: remonte du noir en `fadeSeconds`. */
-  private cutExposure(dt: number): number {
-    if (this.cutFade <= 0) return 1;
-    this.cutFade = Math.max(0, this.cutFade - dt);
-    return 1 - this.cutFade / TRIP_SETTINGS.fadeSeconds;
+  /** Passe au noir dès cette image, même si son exposition est déjà calculée. */
+  private startCut(): void {
+    this.cut.start();
+    this.fade = 0;
+    this.renderer.toneMappingExposure = 0;
   }
 
   /**
@@ -792,7 +798,7 @@ class Engine implements GameRenderer {
       this.tripClock = tripSeconds({ world });
       this.characters.reset();
       this.highlight.release();
-      this.cutFade = TRIP_SETTINGS.fadeSeconds;
+      this.startCut();
     }
     const cast = this.tripCast;
     if (cast === null) return false;
@@ -866,7 +872,7 @@ class Engine implements GameRenderer {
     this.tripCast = null;
     if (this.place !== null) this.place.root.visible = true;
     this.characters.reset();
-    this.cutFade = TRIP_SETTINGS.fadeSeconds;
+    this.startCut();
   }
 
   /** Arrivée dans un lieu, scène du train: aucun saut à fondre, aucune image à retenir. */
@@ -951,10 +957,15 @@ class Engine implements GameRenderer {
         undefined,
         this.litFinder,
       );
+      this.openHouses = openHouses(
+        { content: this.options.view.content, world },
+        place,
+        this.houses,
+      );
     }
-    tiled.lightBuildings(this.litBuildings, step);
+    tiled.lightBuildings(this.litBuildings, step, this.openHouses);
     for (const lamp of this.lights?.lamps ?? [])
-      if (lamp.follows !== undefined) lamp.share = tiled.buildingShare(lamp.follows, world.minutes);
+      if (lamp.follows !== undefined) lamp.share = tiled.buildingShare(lamp.follows);
   }
 
   /**
@@ -1124,6 +1135,7 @@ class Engine implements GameRenderer {
     // Le grand lieu d'abord: son relief donne la hauteur du sol à ce qui se pose dessus.
     if (tiled) {
       const buildings = this.options.buildings;
+      this.houses = tradingHouses(this.options.view.content, place);
       this.tiled = new TiledPlace(
         place.map,
         TILE_SETTINGS,
@@ -1149,7 +1161,7 @@ class Engine implements GameRenderer {
           : HARVEST_LOOK,
         {
           crowd: CrowdLayer.wanted(place),
-          houses: tradingHouses(this.options.view.content, place),
+          houses: this.houses,
         },
       );
       this.tiled.eye.camera = this.camera;
@@ -1341,7 +1353,7 @@ class Engine implements GameRenderer {
     const view = this.options.view;
     // L'état à dessiner (chez l'invité: les autres interpolés, soi-même prédit), pas l'état logique.
     const world = view.frame(alpha);
-    this.fade = this.fadeExposure(dt) * this.cutExposure(dt);
+    this.fade = this.fadeExposure(dt) * this.cut.step(dt, this.ink?.warm() ?? true);
     this.renderer.toneMappingExposure = RENDER_SETTINGS.renderer.exposure * this.fade;
     const placeId = world?.common.place ?? null;
     if (placeId !== (this.place?.description.id ?? null)) {
@@ -1367,7 +1379,11 @@ class Engine implements GameRenderer {
         this.slates?.dispose();
         this.slates = null;
         this.barriers = null;
-      } else this.loadPlace(placeId);
+      } else {
+        // Une partie s'ouvre (ou reprend): pas de décor qui paraît morceau par morceau.
+        if (this.place === null && this.imposed === null) this.startCut();
+        this.loadPlace(placeId);
+      }
     }
     // Dans le train: la scène du trajet à la place du lieu (qui se construit derrière).
     const travelling =
@@ -1550,7 +1566,7 @@ class Engine implements GameRenderer {
       this.lightRoom(room, world, placeContent);
       if (!this.prepareOutside(this.exits)) place.regroup();
     } else {
-      this.tiled?.update(
+      const busy = this.tiled?.update(
         dt,
         shown.x,
         shown.y,
@@ -1559,7 +1575,7 @@ class Engine implements GameRenderer {
         subjects,
         this.toCamera,
       );
-      place.regroup();
+      if (busy !== true) place.regroup();
       this.lightBuildings(dt, world, placeContent);
     }
     if (this.trains !== null) {
@@ -1892,6 +1908,7 @@ class Engine implements GameRenderer {
       shadows: this.renderer.shadowMap.enabled,
       frameMs: this.frameMs,
       warm: this.ink?.warm() ?? true,
+      fade: this.fade,
       tiles: this.tiled?.stats() ?? null,
       trains: this.trains?.stats ?? null,
       crowd: this.crowd?.stats ?? null,

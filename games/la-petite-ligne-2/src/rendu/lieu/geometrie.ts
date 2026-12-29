@@ -4,22 +4,17 @@
  * pleines se dessinent par groupes, la partie effacée par une copie transparente qui partage la
  * géométrie. Un appel de dessin tant que rien ne s'efface.
  */
-import {
-  BufferGeometry,
-  Color,
-  Float32BufferAttribute,
-  Mesh,
-  type Material,
-  Uint32BufferAttribute,
-} from 'three';
+import { BufferAttribute, BufferGeometry, Color, Mesh, type Material } from 'three';
 import { inkCode, KIND, LAYER } from '../encre/couches';
-import { packBays } from './devantures';
+import { packBays } from './codes-de-travee';
 import type { BoxItem, FacadeQuad } from './terrain-rendu';
+import { boundsSteps, drain, Numbers } from './etapes';
 import {
   CITY_SETTINGS,
   EDIFICE_SHIFT,
+  HOUSE_SHIFT,
+  NEVER_LIT,
   PAINTED_KIND,
-  SHOP_SETTINGS,
   STATION_SHIFT,
 } from './reglages-immeubles';
 
@@ -30,12 +25,12 @@ function fractOf(x: number): number {
 }
 
 export class GeometryBuilder {
-  private readonly positions: number[] = [];
-  private readonly normals: number[] = [];
-  private readonly colors: number[] = [];
-  private readonly indices: number[] = [];
+  private readonly positions = new Numbers();
+  private readonly normals = new Numbers();
+  private readonly colors = new Numbers();
+  private readonly indices = new Numbers();
   /** Rendu encré (`aInk`): couche, code de pièce, nature, code de morceau, par sommet. */
-  private readonly inks: number[] = [];
+  private readonly inks = new Numbers();
   private layer = 0;
   private kind = 0;
   private pieceCode = 0;
@@ -51,14 +46,14 @@ export class GeometryBuilder {
    * tirage du lot et codes de ses travées marchandes (`aSpan`). Tout sommet en porte: les
    * attributs restent alignés.
    */
-  private readonly facadeData: number[] | null;
-  private readonly spanData: number[] | null;
+  private readonly facadeData: Numbers | null;
+  private readonly spanData: Numbers | null;
   private facadeNow: readonly [number, number, number, number] = [0, 0, 0, 0];
   private spanNow: readonly [number, number, number, number] = [0, -1, 0, 0];
 
   constructor(withFacades = false) {
-    this.facadeData = withFacades ? [] : null;
-    this.spanData = withFacades ? [] : null;
+    this.facadeData = withFacades ? new Numbers() : null;
+    this.spanData = withFacades ? new Numbers() : null;
   }
 
   /** Attributs de façade des sommets qui suivent (constructeur à façades seulement). */
@@ -152,7 +147,7 @@ export class GeometryBuilder {
     const hi = [-Infinity, -Infinity, -Infinity];
     for (let i = from; i < to; i++)
       for (let a = 0; a < 3; a++) {
-        const value = this.positions[i * 3 + a] ?? 0;
+        const value = this.positions.at(i * 3 + a);
         lo[a] = Math.min(lo[a] ?? value, value);
         hi[a] = Math.max(hi[a] ?? value, value);
       }
@@ -162,7 +157,7 @@ export class GeometryBuilder {
       (hi[2] ?? 0) - (lo[2] ?? 0),
     );
     const code = inkCode(this.pieces++, diagonal);
-    for (let i = from; i < to; i++) this.inks[i * 4 + 1] = code;
+    for (let i = from; i < to; i++) this.inks.set(i * 4 + 1, code);
   }
 
   end(): void {
@@ -274,10 +269,9 @@ export class GeometryBuilder {
         [u, u, u + to - from, u + to - from],
       );
     };
-    const [opens, closes] = quad.hours ?? [SHOP_SETTINGS.night.opens, SHOP_SETTINGS.night.closes];
-    // Heures par dizaines de minutes dans la partie entière, tirage du lot sur 8 bits: 24 bits,
-    // un flottant exact.
-    const hours = Math.round(closes / 10) * 256 + Math.round(opens / 10);
+    // Rang du commerce tenu dans la partie entière (0: boutique anonyme, `NEVER_LIT`: jamais), tirage
+    // du lot sur 8 bits dans l'autre: un flottant exact.
+    const slot = quad.slot === undefined ? 0 : quad.slot < 0 ? NEVER_LIT : quad.slot + 1;
     if (quad.dial !== undefined) {
       // Face de tour: cadran (hauteur du centre, rayon), largeur de la face, tirage.
       this.facadeNow = [PAINTED_KIND.tower, quad.dial.y, quad.dial.radius, quad.seed];
@@ -288,11 +282,12 @@ export class GeometryBuilder {
       const { margin, inset } = CITY_SETTINGS.station.fronton.band;
       const high = quad.top - bottom + inset * 2;
       this.facadeNow = [PAINTED_KIND.plaque, bottom - inset, high, quad.plaque.sign];
-      this.spanNow = [0, length + margin * 2, hours, 0];
+      this.spanNow = [0, length + margin * 2, slot, 0];
       strip(0, length, margin);
     } else {
       const shift =
-        quad.station === true ? STATION_SHIFT : quad.edifice === true ? EDIFICE_SHIFT : 0;
+        (quad.station === true ? STATION_SHIFT : quad.edifice === true ? EDIFICE_SHIFT : 0) +
+        (quad.slot === undefined ? 0 : HOUSE_SHIFT);
       const codes = quad.bays ?? [];
       let from = 0;
       let first = 0;
@@ -304,7 +299,7 @@ export class GeometryBuilder {
         this.spanNow = [
           0,
           run.door && quad.door >= 0 ? quad.door - from : -1,
-          hours + draw,
+          slot + draw,
           packBays(codes.slice(first, first + run.bays)),
         ];
         strip(from, to);
@@ -648,19 +643,28 @@ export class GeometryBuilder {
 
   /** Géométrie finale, `null` si vide. L'appelant la suit et la libère. */
   build(): BufferGeometry | null {
+    return drain(this.steps());
+  }
+
+  /** La géométrie finie, par étapes (`etapes.ts`): une tuile de ville en a des dizaines de milliers. */
+  *steps(): Generator<void, BufferGeometry | null> {
     if (this.indices.length === 0) return null;
     const geometry = new BufferGeometry();
-    geometry.setAttribute('position', new Float32BufferAttribute(this.positions, 3));
-    geometry.setAttribute('normal', new Float32BufferAttribute(this.normals, 3));
-    geometry.setAttribute('color', new Float32BufferAttribute(this.colors, 3));
-    geometry.setAttribute('aInk', new Float32BufferAttribute(this.inks, 4));
-    if (this.facadeData !== null && this.spanData !== null) {
-      geometry.setAttribute('aFacade', new Float32BufferAttribute(this.facadeData, 4));
-      geometry.setAttribute('aSpan', new Float32BufferAttribute(this.spanData, 4));
+    for (const [name, list, size] of [
+      ['position', this.positions, 3],
+      ['normal', this.normals, 3],
+      ['color', this.colors, 3],
+      ['aInk', this.inks, 4],
+      ['aFacade', this.facadeData, 4],
+      ['aSpan', this.spanData, 4],
+    ] as const) {
+      if (list === null) continue;
+      const array = yield* list.copyTo(new Float32Array(list.length));
+      geometry.setAttribute(name, new BufferAttribute(array, size));
     }
-    geometry.setIndex(new Uint32BufferAttribute(this.indices, 1));
-    geometry.computeBoundingSphere();
-    geometry.computeBoundingBox();
+    const faces = yield* this.indices.copyTo(new Uint32Array(this.indices.length));
+    geometry.setIndex(new BufferAttribute(faces, 1));
+    yield* boundsSteps(geometry);
     return geometry;
   }
 }

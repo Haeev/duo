@@ -72,7 +72,7 @@
         "gesture": null
       },
       {
-        "from": 600,
+        "from": 555,
         "to": 1320,
         "days": ["sat"],
         "seasons": ["spring"],
@@ -80,7 +80,7 @@
           {
             "type": "event_is",
             "events": ["fete-des-barrieres-fleuries"],
-            "when": "begun"
+            "when": "today"
           }
         ],
         "at": {
@@ -90,7 +90,7 @@
         "gesture": null
       },
       {
-        "from": 600,
+        "from": 555,
         "to": 1230,
         "days": ["sat"],
         "seasons": ["summer"],
@@ -98,7 +98,7 @@
           {
             "type": "event_is",
             "events": ["nuit-des-lumignons"],
-            "when": "begun"
+            "when": "today"
           }
         ],
         "at": {
@@ -126,7 +126,7 @@
         "gesture": null
       },
       {
-        "from": 600,
+        "from": 555,
         "to": 1320,
         "days": ["sat"],
         "seasons": ["autumn"],
@@ -134,7 +134,7 @@
           {
             "type": "event_is",
             "events": ["concours-de-la-soupe"],
-            "when": "begun"
+            "when": "today"
           }
         ],
         "at": {

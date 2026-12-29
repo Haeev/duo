@@ -59,17 +59,17 @@ describe('CR06: un récit relu le reste', () => {
     run(20);
     const mine = story(seen(), 'la-minute-d-ecart', 'honorine-confidence');
     expect(missedBy(mine, 1)).toBe(true);
-    expect(readBy(seen(), content, mine, 1)).toBe(false);
+    expect(readBy(seen(), mine, 1)).toBe(false);
     guest.queueIntent(mark('honorine-confidence'));
     run(40);
     expect(readFacts(sim.world)).toEqual(['relu.aubrune.honorine-confidence.j1']);
-    expect(readBy(seen(), content, mine, 1)).toBe(true);
-    expect(readBy(seen(), content, mine, 0)).toBe(false);
+    expect(readBy(seen(), mine, 1)).toBe(true);
+    expect(readBy(seen(), mine, 0)).toBe(false);
 
     const saved = JSON.parse(JSON.stringify(snapshotOf(sim.world).data)) as unknown;
     const back = restoreWorld(content, { dataSchema: DATA_SCHEMA, data: saved }, MEMBERS);
     if (!back.ok) throw new Error(JSON.stringify(back));
-    expect(readBy(back.world, content, mine, 1)).toBe(true);
+    expect(readBy(back.world, mine, 1)).toBe(true);
   });
 
   it('un lieu ou un récit inconnu, ou un joueur glissé dans l’intention, n’écrit rien', () => {
@@ -87,22 +87,16 @@ describe('CR06: un récit relu le reste', () => {
     expect(v.safeParse(IntentSchema, mark('honorine-confidence')).success).toBe(true);
   });
 
-  it('la conversation d’une fête redevient à relire l’année où l’autre la réentend', () => {
+  it('relue, elle le reste, même si l’autre la réentend plus tard', () => {
     const sim = afterStory(content, []);
-    const read = (quest: string, id: string): boolean =>
-      readBy(sim.world, content, story(sim.world, quest, id), 1);
-    const hear = (id: string): void => {
-      remember(contextOf(sim), `entendu.aubrune.${id}.j0`, 1, 0);
-    };
-    hear('honorine-louche');
-    hear('honorine-confidence');
-    act(sim, 1, mark('honorine-louche'), mark('honorine-confidence'));
-    expect(read('le-concours-de-la-soupe', 'honorine-louche')).toBe(true);
+    const hear = (): boolean =>
+      remember(contextOf(sim), 'entendu.aubrune.honorine-confidence.j0', 1, 0);
+    hear();
+    act(sim, 1, mark('honorine-confidence'));
     sim.world.common.day += 56;
-    hear('honorine-louche');
-    hear('honorine-confidence');
-    expect(read('le-concours-de-la-soupe', 'honorine-louche')).toBe(false);
-    // Une conversation d'histoire ne se rejoue pas: relue, elle le reste.
-    expect(read('la-minute-d-ecart', 'honorine-confidence')).toBe(true);
+    hear();
+    const told = story(sim.world, 'la-minute-d-ecart', 'honorine-confidence');
+    expect(readBy(sim.world, told, 1)).toBe(true);
+    expect(readBy(sim.world, told, 0)).toBe(false);
   });
 });

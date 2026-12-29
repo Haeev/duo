@@ -12,13 +12,10 @@ import { RELIEF_SETTINGS } from '../../src/rendu/lieu/reglages-relief';
 import { CITY_SETTINGS, FACADE_LOOKS } from '../../src/rendu/lieu/reglages-immeubles';
 import { TILE_SETTINGS, type GroundLook } from '../../src/rendu/lieu/reglages-tuiles';
 import { laidTracks } from '../../src/rendu/lieu/aiguillages';
-import {
-  type BoxItem,
-  cityShape,
-  placeSigns,
-  railPieces,
-  sleepersOf,
-} from '../../src/rendu/lieu/terrain-rendu';
+import { cityShape, placeSigns } from '../../src/rendu/lieu/immeubles-ville';
+import { type BoxItem, railPieces, sleepersOf } from '../../src/rendu/lieu/terrain-rendu';
+import { trackLayout } from '../../src/rendu/lieu/aiguillages';
+import { openHautefonte } from '../aides-hautefonte';
 import { fautesImmeuble, formeVille } from '../../outils/lieu/immeubles';
 
 const PAQUET = fileURLToPath(new URL('../../', import.meta.url));
@@ -251,5 +248,28 @@ describe('mobilier de ville', () => {
   it('le candélabre éclaire comme une seule lampe, le banc donne son assise', () => {
     expect(DECOR_MANIFEST.models['triple-candelabra']?.light?.radius).toBeGreaterThan(5);
     expect(DECOR_MANIFEST.models['city-bench']?.seat?.height).toBeCloseTo(0.45, 3);
+  });
+});
+
+describe('plaques de fonte entre les rails du tram', () => {
+  it('aucune n’est sous la file d’une autre voie, sur le vrai plan d’Hautefonte', async () => {
+    const place = (await openHautefonte()).places.hautefonte;
+    if (place === undefined) throw new Error('Hautefonte absente');
+    const { map } = place;
+    const { embedded, halfGauge } = TILE_SETTINGS.rail;
+    const { paths } = trackLayout(map, TILE_SETTINGS);
+    let plates = 0;
+    for (let tile = 0; tile < Math.ceil(map.width / 32) * Math.ceil(map.height / 32); tile++) {
+      const boxes: BoxItem[] = [];
+      sleepersOf(map, tile, TILE_SETTINGS, boxes);
+      for (const box of boxes) {
+        if (box.color !== embedded.plate.color) continue;
+        plates += 1;
+        // Sa voie passe en son milieu; toute autre reste à plus d'une largeur de voie.
+        const near = paths.filter((path) => path.within({ x: box.x, y: box.z }, halfGauge * 2));
+        expect(near.length, `${String(box.x)}, ${String(box.z)}`).toBe(1);
+      }
+    }
+    expect(plates).toBeGreaterThan(10);
   });
 });

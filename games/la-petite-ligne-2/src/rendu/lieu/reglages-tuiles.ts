@@ -222,9 +222,9 @@ export const TILE_SETTINGS = {
     /** Ombres portées seulement par les tuiles à moins de (rayon de vue + `shadowMargin`). */
     shadowMargin: 4,
     /**
-     * Mètres de sol que couvre à l'écran un mètre de bâtiment: un toit de 20 m paraît quand son
-     * pied est encore à 20 m sous le bord du cadre. À la plongée du jeu (50 degrés) il en faut
-     * 0,84; vue de tout près (35 degrés), 1,43, dont `loadMargin` couvre le reste.
+     * Mètres de sol que couvre à l'écran un mètre de bâtiment, tant que la plongée de la caméra
+     * n'est pas connue: un toit de 20 m paraît quand son pied est encore à 20 m sous le bord du
+     * cadre. Ensuite, la plongée affichée le dit: 0,84 à 50 degrés, 1,43 vu de tout près (35).
      */
     lean: 1,
   },
