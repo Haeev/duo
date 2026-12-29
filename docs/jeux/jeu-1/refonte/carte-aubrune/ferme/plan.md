@@ -2,6 +2,16 @@
 
 Proposition du 29 décembre 2026, à montrer au client. **Rien n'est posé dans le jeu.** Réponse du client (question 65): « Garder l'étendue et la remplir: vaches au pré et miel au rucher ». Aucune haie ni aucun talus n'avance; la limite de la ferme ne bouge pas.
 
+## Avis du manager, en attente du client
+
+Rien ne se construit avant la réponse du client.
+
+- **La version:** la pleine.
+- **L'allègement des données d'Aubrune:** dépend du client, à qui la question du plafond est posée.
+- **« Mener les bêtes » à deux:** après, si le lieu plaît.
+- **L'hiver:** les bêtes sortent aussi.
+- **Les vaches:** le mouvement de la tête et de la queue est livré avec le troupeau. Avant lui, une vache d'essai regardée à la caméra du jeu.
+
 Le dessin: `plan.png` (source `plan.svg`). À lire avec `gameplay.md` (ce qu'on y fait) et `couts.md` (les modèles et les octets).
 
 ## En bref

@@ -153,7 +153,7 @@ def principal():
     o += [cadre(x, y, 18, 13.2, '#1F3A8A', 0.26, '1.1 0.6') for x, y, _ in CADRES]
     ordre = sorted(FERME['elements'], key=lambda e: e['type'] not in ('etable-ouverte', 'cloture-de-pre'))
     o += [element(e) for e in ordre]
-    o += [t(x, y - 9.6 if y > 152 and nom != "l'étable" else y + (12.3 if y > 152 else 10.6), nom, 1.25, '#1F3A8A', True) for x, y, nom in CADRES]
+    o += [t(192.4, 180.2, nom, 1.25, '#1F3A8A', True) if nom == "l'étable" else t(x, y - 9.6 if y > 152 else y + 10.6, nom, 1.25, '#1F3A8A', True) for x, y, nom in CADRES]
     o += [t(188, 167.4, 'grange', 1.5, gras=True), t(204.5, 150.6, 'logis', 1.5, gras=True), t(196, 152.8 + 4, 'cour', 1.3), t(222, 140.6 - 3.2, "l'Aubrune", 1.8, '#FFFFFF', True, halo=False),
           t(182.5, 144.8, 'le gué', 1.2), t(310, 145.6, 'passerelle', 1.2), t(216, 155.8, 'potager', 1.1), t(196.4, 187.9, "pompe de la ferme", 1.1)]
     for i, (_, nom, (x, y), _) in enumerate(LIEUX):
@@ -206,8 +206,9 @@ def planche():
         o += leger + [tache(cartes['winter'])]
         o += ['<circle cx="%g" cy="%g" r="0.9" fill="#1F3A8A"/>' % tuple(p) for p in MF.buts(v, 'winter') if VX < p[0] < VX + VW and p[1] > 139]
         o.append('</svg>')
-    haut = bas + 36 + vh + 44
-    o.append(t(20, haut - 14, "En rouge: les places d'où un cadre de 14 m sur 10 m (mesure de l'essai QC01) ne montre rien à faire. Points bleus: ce qui se fait. Les habitants, la pêche et les insectes ne comptent pas.", 15, ancre='start', halo=False))
+        o.append(t(x + 2, bas + 36 + vh + 23, 'Plus grande surface sans rien à voir ni à faire: %s m²' % format(r['rien_a_voir']['winter']['plus_grande_surface'][0], ',').replace(',', ' '), 17.5, gras=True, ancre='start', halo=False))
+    haut = bas + 36 + vh + 76
+    o.append(t(20, haut - 14, "En rouge: les places d'où un cadre de 14 m sur 10 m (mesure de l'essai QC01) ne montre rien à faire. Points bleus: ce qui se fait. La surface se mesure à l'écran du jeu (18 m sur 13 m). Ni habitants, ni pêche, ni insectes.", 15, ancre='start', halo=False))
     return ['<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d">' % (W, haut, W, haut)] + o + ['</svg>']
 
 

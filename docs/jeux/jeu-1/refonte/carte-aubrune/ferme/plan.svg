@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1615" viewBox="0 0 2400 1615">
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1647" viewBox="0 0 2400 1647">
 <rect width="100%" height="100%" fill="#FFFDF5"/>
 <text x="20" y="36" font-family="DejaVu Sans" font-size="27" text-anchor="start" fill="#2E2A26" font-weight="bold">La ferme d'Aubrune remplie: des vaches au pré, du miel au rucher (version pleine)</text>
 <path d="M2270,42 L2270,12 M2270,6 l-7,13 h14 Z" stroke="#2E2A26" stroke-width="2.5" fill="#2E2A26"/>
@@ -1120,7 +1120,7 @@
 <g transform="translate(135.5 166.5) rotate(0)"><circle r="0.28" fill="#8A5A33" stroke="#2E2A26" stroke-width="0.12"/><path d="M0.2,-0.1 l0.8,-0.35 M0.2,0 l0.85,0.15" stroke="#C8412F" stroke-width="0.22"/></g>
 <g transform="translate(225.5 176.5) rotate(0)"><path d="M-0.4,0.2 q0.1,-0.6 0.4,-0.2 q0.2,-0.6 0.4,0.2 q0,0.3 -0.4,0.3 q-0.4,0 -0.4,-0.3 z" fill="#5E8F3E" stroke="#2E2A26" stroke-width="0.1"/></g>
 <text x="150" y="158.4" font-family="DejaVu Sans" font-size="1.25" text-anchor="middle" fill="#1F3A8A" font-weight="bold" paint-order="stroke" stroke="#FFFDF5" stroke-width="0.35" stroke-linejoin="round">le pré</text>
-<text x="189" y="190.8" font-family="DejaVu Sans" font-size="1.25" text-anchor="middle" fill="#1F3A8A" font-weight="bold" paint-order="stroke" stroke="#FFFDF5" stroke-width="0.35" stroke-linejoin="round">l'étable</text>
+<text x="192.4" y="180.2" font-family="DejaVu Sans" font-size="1.25" text-anchor="middle" fill="#1F3A8A" font-weight="bold" paint-order="stroke" stroke="#FFFDF5" stroke-width="0.35" stroke-linejoin="round">l'étable</text>
 <text x="237" y="166.4" font-family="DejaVu Sans" font-size="1.25" text-anchor="middle" fill="#1F3A8A" font-weight="bold" paint-order="stroke" stroke="#FFFDF5" stroke-width="0.35" stroke-linejoin="round">le labour</text>
 <text x="277" y="168.4" font-family="DejaVu Sans" font-size="1.25" text-anchor="middle" fill="#1F3A8A" font-weight="bold" paint-order="stroke" stroke="#FFFDF5" stroke-width="0.35" stroke-linejoin="round">le rucher</text>
 <text x="306" y="162.4" font-family="DejaVu Sans" font-size="1.25" text-anchor="middle" fill="#1F3A8A" font-weight="bold" paint-order="stroke" stroke="#FFFDF5" stroke-width="0.35" stroke-linejoin="round">le pré bas</text>
@@ -2176,6 +2176,7 @@
 <circle cx="161" cy="187" r="0.9" fill="#1F3A8A"/>
 <circle cx="185" cy="185" r="0.9" fill="#1F3A8A"/>
 </svg>
+<text x="22" y="1594.37" font-family="DejaVu Sans" font-size="17.5" text-anchor="start" fill="#2E2A26" font-weight="bold">Plus grande surface sans rien à voir ni à faire: 8 217 m²</text>
 <text x="816.667" y="1295.14" font-family="DejaVu Sans" font-size="17.5" text-anchor="start" fill="#2E2A26" font-weight="bold">Version de 3 000 octets, hiver: 79,4 % des écrans sans rien à faire</text>
 <svg x="814.667" y="1307.14" width="770.667" height="264.229" viewBox="127 135 210 72">
 <rect x="0" y="0" width="384" height="208" fill="#B7CC8E"/>
@@ -3134,6 +3135,7 @@
 <circle cx="293" cy="198" r="0.9" fill="#1F3A8A"/>
 <circle cx="266" cy="162.5" r="0.9" fill="#1F3A8A"/>
 </svg>
+<text x="816.667" y="1594.37" font-family="DejaVu Sans" font-size="17.5" text-anchor="start" fill="#2E2A26" font-weight="bold">Plus grande surface sans rien à voir ni à faire: 3 082 m²</text>
 <text x="1611.33" y="1295.14" font-family="DejaVu Sans" font-size="17.5" text-anchor="start" fill="#2E2A26" font-weight="bold">Version pleine, hiver: 41,3 % des écrans sans rien à faire</text>
 <svg x="1609.33" y="1307.14" width="770.667" height="264.229" viewBox="127 135 210 72">
 <rect x="0" y="0" width="384" height="208" fill="#B7CC8E"/>
@@ -4134,5 +4136,6 @@
 <circle cx="135.5" cy="166.5" r="0.9" fill="#1F3A8A"/>
 <circle cx="225.5" cy="176.5" r="0.9" fill="#1F3A8A"/>
 </svg>
-<text x="20" y="1601.37" font-family="DejaVu Sans" font-size="15" text-anchor="start" fill="#2E2A26">En rouge: les places d'où un cadre de 14 m sur 10 m (mesure de l'essai QC01) ne montre rien à faire. Points bleus: ce qui se fait. Les habitants, la pêche et les insectes ne comptent pas.</text>
+<text x="1611.33" y="1594.37" font-family="DejaVu Sans" font-size="17.5" text-anchor="start" fill="#2E2A26" font-weight="bold">Plus grande surface sans rien à voir ni à faire: 120 m²</text>
+<text x="20" y="1633.37" font-family="DejaVu Sans" font-size="15" text-anchor="start" fill="#2E2A26">En rouge: les places d'où un cadre de 14 m sur 10 m (mesure de l'essai QC01) ne montre rien à faire. Points bleus: ce qui se fait. La surface se mesure à l'écran du jeu (18 m sur 13 m). Ni habitants, ni pêche, ni insectes.</text>
 </svg>
