@@ -690,7 +690,7 @@ Source: `dessiner_circulation.py`. Il s'arrête si une roue quitte la chaussée,
 
 **Dix endroits** où la foule coupe une file (liste au relevé); un onzième, sur la place, reste sans bandes: c'est une place. Ceux de la Lampisterie et du carrefour sont peints (5.8); les autres restent à vérifier un par un, avec les bandes déjà là. Une journée entière jouée avec la vraie foule: 113 attentes, 4,2 s en moyenne, 33 s au plus.
 
-**Un joueur sur la chaussée, la voiture s'arrête** à 2 m devant lui, et celles de derrière aussi. L'hôte décide seul et envoie le retard des voitures en retard; l'invité l'applique. Règles, jonctions, cas de l'heure et limites: amendement de l'ADR 0026.
+**Un joueur sur la chaussée, la voiture s'arrête** à 2 m devant lui, et celles de derrière aussi. L'hôte décide seul et envoie la place de chaque voiture; l'invité l'applique. Règles, jonctions, cas de l'heure et limites: amendement de l'ADR 0026.
 
 **Coût** (à mesurer par F9 sur le PC, rien n'y est vérifié):
 
@@ -776,7 +776,7 @@ Le plus grand cercle de chaussée vide, à midi: 14,4 m avant, **14,4 m après**
 7. Ordre proposé: 2 et 3 avec les premières voitures (textes et brique `feed`, déjà là), puis 1, puis 5 et 6, puis 4.
 8. Le schéma leur garde la place: un arrêt a un nom, un véhicule a un rang fixe, une place de repos est un endroit que l'on vise.
 9. À éviter: aucune quête sur l'heure d'un fiacre, il n'en a pas.
-10. À trancher: les prix (à équilibrer), et monter à bord d'un véhicule qui a du retard (question à l'architecte).
+10. À trancher: les prix (à équilibrer), et monter à bord d'un véhicule sans horaire (question à l'architecte).
 
 **Le tronc à deux** (proposition, sans code): quand il ne reste plus de pain, celui qui a pris ses deux parts peut en reposer une sur la table, pour l'autre. La table la garde jusqu'au soir avec un mot à son nom. Si l'autre la prend, Eustache le sait le lendemain et le dit aux deux.
 
