@@ -38,10 +38,14 @@ const TOLD = {
   'la-minute-d-ecart/wagon': 'Dans le wagon, quarante et un bâtons et « 5 h 12 ».',
   'la-robe-et-la-cloche/honorine': 'Honorine croit que Marthe a caché la robe de noces.',
   'la-robe-et-la-cloche/version': "Marthe croit qu'Honorine a vendu ou donné la robe.",
+  'ceux-qui-partent/repas': 'Colette a son pot-au-feu.',
+  'faire-connaissance/bruit-ambroise-dementi': 'Ambroise a lu le constat. Il a sa version du képi.',
+  'faire-connaissance/bruit-honorine-dementi':
+    'Honorine a lu le constat. Elle a une autre version.',
   'ceux-qui-partent/registre': "Firmin avoue : six semaines du registre, c'est lui.",
   'ceux-qui-partent/marthe-manque': "Émile n'est pas gravé : Marthe dit qu'on l'attend.",
-  'la-baronne/legende': "Personne n'a jamais tenté la Baronne à deux.",
-  'les-lettres-en-retard/marthe': 'Marthe avait rendu à sa sœur quatre francs vingt.',
+  'la-baronne/legende': "Jusqu'ici, personne n'avait tenté la Baronne à deux.",
+  'les-lettres-en-retard/marthe': 'Marthe avait posté à sa sœur quatre francs vingt.',
   'ceux-qui-partent/troisieme-lettre': 'É. L. écrit de Hautefonte : merci pour la lanterne.',
 };
 
@@ -61,6 +65,24 @@ describe('avis d’étape d’Aubrune', () => {
       'faire-connaissance/bruit-ambroise-dementi',
       'faire-connaissance/bruit-honorine-dementi',
     ]);
+  });
+
+  it('l’avis d’une part à raconter ne vend pas ce que l’habitant a révélé (CC, CD)', () => {
+    const place = gameContent().places.aubrune;
+    // Les mots pleins que seul l'habitant dit: ni dans l'avis, ni dans l'objectif de l'étape.
+    const told = {
+      'faire-connaissance/honorine': /valise|tasses|train/i,
+      'faire-connaissance/bruit-ambroise-dementi': /avalé|trait|mâché/i,
+      'faire-connaissance/bruit-honorine-dementi': /recraché|tête/i,
+    };
+    for (const [id, words] of Object.entries(told)) {
+      const [quest = '', step] = id.split('/');
+      const def = place?.quests[quest]?.chapters.flatMap((c) => c.steps).find((s) => s.id === step);
+      if (def === undefined) throw new Error(id);
+      expect(def.readHint, id).toBe(false);
+      expect(def.doneText, id).not.toMatch(words);
+      expect(def.objective, id).not.toMatch(words);
+    }
   });
 
   it('un fait à deux-points tient aussi dans l’avis groupé: 51 signes au plus', () => {

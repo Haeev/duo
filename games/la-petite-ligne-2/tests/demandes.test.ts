@@ -228,6 +228,23 @@ describe('une demande factice', () => {
     expect(sim.world.players[1].talk).toBeNull();
   });
 
+  it.each([
+    ['colette-pommes', /la compote cuit déjà/],
+    ['martial-mures', /cueilli.*le presbytère n'a qu'une marmite/],
+    ['barnabe-pain', /sauvé du geai/],
+  ] as const)('%s: la réponse au second parle de cette demande-là (BY06)', (id, words) => {
+    const place = content.places[AUBRUNE];
+    const said = (request: string): string => {
+      const node = place?.dialogues.find((d) => d.id === `demande-${request}`)?.nodes.deja;
+      return node?.kind === 'line' ? node.text : '';
+    };
+    expect(said(id)).toMatch(words);
+    // Aucune autre demande ne la reprend: elle ne vaudrait pas pour un autre objet.
+    const others = (place?.requests?.list ?? []).filter((r) => r.id !== id);
+    expect(others.length).toBeGreaterThan(5);
+    for (const other of others) expect(said(other.id), other.id).not.toMatch(words);
+  });
+
   it('une réponse propre à l’habitant remplace celle des réglages (BY06)', () => {
     const given = 'Ta moitié a été plus rapide que toi.';
     const place = onlyFake('colette', { given }).places[AUBRUNE];
