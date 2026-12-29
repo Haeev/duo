@@ -3,7 +3,7 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { appliquerOperations } from '../outils/lieu/operations';
 import { fautesReserves } from '../outils/lieu/reserves';
 import { ErreurPlan, type PlanSource } from '../outils/lieu/schema';
@@ -88,6 +88,62 @@ describe('meubles réservés à un autre lieu', () => {
     } finally {
       rmSync(paquet, { recursive: true, force: true });
     }
+  });
+
+  describe('FG: paquet factice', () => {
+    let paquet = '';
+    const put = (file: string, value: unknown): void => {
+      mkdirSync(path.dirname(path.join(paquet, file)), { recursive: true });
+      writeFileSync(
+        path.join(paquet, file),
+        typeof value === 'string' ? value : JSON.stringify(value),
+      );
+    };
+    const [ressource] = plan.nature.ressources;
+    if (ressource === undefined) throw new Error('nature vide');
+    beforeEach(() => {
+      paquet = mkdtempSync(path.join(tmpdir(), 'duo-reserves-'));
+      put('donnees/commun/meubles/lampe.json', { id: 'lampe', series: 'rue' });
+      put('donnees/commun/ressources/caisse.json', { id: 'caisse' });
+      put('donnees-src/lieux/ville/lot.json', { series: ['rue'], ressources: ['caisse'] });
+    });
+    afterEach(() => {
+      rmSync(paquet, { recursive: true, force: true });
+    });
+
+    it('FG01: une ressource réservée citée par le plan est refusée dès le contrôle', () => {
+      const ressources = [{ ...ressource, fiche: 'caisse' }];
+      const nature = { ...plan.nature, ressources };
+      expect(fautesReserves({ ...plan, nature }, paquet)).toEqual([
+        expect.stringMatching(
+          /^dehors\/nature\.json: .*ressource « caisse » est réservée au lot de ville.*« ressources\[0\]\.fiche ».*À faire: /s,
+        ),
+      ]);
+      const chezLui = { ...plan, lieu: { ...plan.lieu, id: 'ville' }, nature };
+      expect(fautesReserves(chezLui, paquet)).toEqual([]);
+    });
+
+    it('FG02: une nature absente du plan ne pose pas son meuble', () => {
+      const type_ressource = { ...plan.nature.type_ressource, 'nature-absente': 'lampe' };
+      expect(
+        fautesReserves({ ...plan, nature: { ...plan.nature, type_ressource } }, paquet),
+      ).toEqual([]);
+    });
+
+    it('FG04, FG05: fiche de lot illisible, mal écrite, série inconnue ou prise deux fois: dit en clair', () => {
+      const lot = 'donnees-src/lieux/bourg/lot.json';
+      for (const [value, attendu] of [
+        ['{ "series": ', /bourg\/lot\.json: JSON illisible/],
+        [{ series: 'rue' }, /bourg\/lot\.json: « series »/],
+        [{ series: ['la Rue'] }, /bourg\/lot\.json: « series\.0 »/],
+        [{ series: ['ruelle'] }, /bourg\/lot\.json: série « ruelle » d'aucun meuble/],
+        [{ series: ['rue'] }, /ville\/lot\.json: série « rue » déjà dans le lot de bourg/],
+        [{ ressources: ['caisse'] }, /ville\/lot\.json: ressource « caisse » déjà dans le lot/],
+      ] as const) {
+        put(lot, value);
+        expect(fautesReserves(plan, paquet).join('\n'), JSON.stringify(value)).toMatch(attendu);
+      }
+    });
   });
 
   it('chez lui, il se pose', () => {
