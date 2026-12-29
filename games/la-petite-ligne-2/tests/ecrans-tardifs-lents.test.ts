@@ -1062,6 +1062,61 @@ describe('écrans à la demande: lot perdu', () => {
     expect(intents(m, 'skittles_throw')).toHaveLength(1);
   });
 
+  it('FC01, FC03: le clic qui ramène dans la fenêtre ne lance rien, et « Lancer annulé » se lit au retour', () => {
+    const { m, table, down } = alone();
+    const bouton = (type: 'pointerdown' | 'pointerup'): void => {
+      if (type === 'pointerdown') down.add('click');
+      else down.delete('click');
+      m.keys.dispatchEvent(Object.assign(new Event(type), { button: 0 }));
+    };
+    const fenetre = (on: boolean): void => {
+      Object.assign(document, { focused: on });
+      m.keys.dispatchEvent(new Event(on ? 'focus' : 'blur'));
+    };
+    m.emit(started([0, 1]));
+    m.frames(3);
+    down.add('act');
+    m.keys.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space' }));
+    m.frames(12);
+    down.clear();
+    fenetre(false);
+    m.frames(30 * 20);
+    fenetre(true);
+    bouton('pointerdown');
+    m.frames(3);
+    expect(table.gauge(), 'le clic du retour ne dose pas').toBeNull();
+    bouton('pointerup');
+    m.frames(2);
+    expect(intents(m, 'skittles_throw')).toEqual([]);
+    expect(m.shows('.lpl-quilles-consigne')).toBe(true);
+    expect(consigne(m)).toBe('Lancer annulé: dose de nouveau');
+    m.frames(15);
+    bouton('pointerdown');
+    m.frames(6);
+    expect(table.gauge(), 'le clic suivant dose').not.toBeNull();
+    bouton('pointerup');
+    m.frames(2);
+    expect(intents(m, 'skittles_throw')).toHaveLength(1);
+  });
+
+  it('FC01: un clic dans la note du carnet de séance ne lance rien non plus', () => {
+    const { m, table, down } = alone();
+    m.emit(started([0, 1]));
+    m.frames(3);
+    const note = document.createElement('textarea');
+    Object.assign(document, { activeElement: note });
+    m.keys.dispatchEvent(carnet());
+    m.frames(30);
+    down.add('click');
+    m.keys.dispatchEvent(Object.assign(new Event('pointerdown'), { button: 0 }));
+    m.frames(6);
+    expect(table.gauge()).toBeNull();
+    down.delete('click');
+    m.keys.dispatchEvent(Object.assign(new Event('pointerup'), { button: 0 }));
+    m.frames(2);
+    expect(intents(m, 'skittles_throw')).toEqual([]);
+  });
+
   /** Seul sur la planche, le pointeur sur une quille annonçable. */
   function surUneQuille(): ReturnType<typeof alone> {
     installDom();

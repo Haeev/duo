@@ -9,6 +9,7 @@ import type { Look } from '../briques/types';
 import { postureOf } from '../briques/postures';
 import { SIM_HZ } from '../noyau/constantes';
 import type { SimContext } from '../noyau/systemes';
+import { awaitedByQuest } from '../quetes/attendus';
 import { RULES } from '../regles/reglages';
 import type { SlotRef } from '../sac/cases';
 import { stackAt, takeOne } from '../sac/inventaire';
@@ -76,7 +77,8 @@ function sceneHasKey(look: Look): boolean {
 /**
  * Le plat que la touche d'action ferait manger à ce joueur quand elle n'a pas de cible (à
  * l'appelant de l'avoir vérifié), avec la raison d'un refus; `null`: rien à manger en main, ou le
- * joueur est occupé (assis, à bord, en geste, en conversation, au service, dans une scène).
+ * joueur est occupé (assis, à bord, en geste, en conversation, au service, dans une scène). Un plat
+ * d'histoire, ou qu'une étape en cours attend, ne se mange que depuis le sac.
  */
 export function heldMeal(
   look: Look,
@@ -95,7 +97,10 @@ export function heldMeal(
   return {
     from: { area: 'toolbar', index: actor.selected },
     item: stack.item,
-    refusal: eatRefusal(look, player, stack.item),
+    refusal:
+      content.items[stack.item]?.story === true || awaitedByQuest(look, stack.item)
+        ? 'story-item'
+        : eatRefusal(look, player, stack.item),
   };
 }
 

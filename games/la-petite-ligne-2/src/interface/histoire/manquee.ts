@@ -6,8 +6,10 @@ import type { ReadonlyWorld } from '../../etat/monde';
 import { isLeaving } from '../../simulation/habitants/depart';
 import { trainFor } from '../../simulation/monde/marchepied';
 import { evaluateAll } from '../../simulation/regles/conditions';
-import { lastCall } from '../../simulation/scenes/attente';
+import { lastCallRuns, wayBack } from '../../simulation/scenes/attente';
+import { agreeFor } from '../../simulation/dialogues/accords';
 import { fill } from '../textes';
+import { againText, returnOf } from './retour';
 import { HISTOIRE_TEXTS } from './textes';
 
 const T = HISTOIRE_TEXTS.missed;
@@ -17,13 +19,6 @@ interface Farewelled {
   readonly villager: string;
   readonly farewell: 'train' | 'foot';
   readonly turn?: number;
-}
-
-/** « 5 h 12 », « 23 h »: l'heure de jeu d'une minute du jour. */
-function hourText(minute: number): string {
-  const rest = minute % 60;
-  const tail = rest === 0 ? '' : `\u00a0${String(rest).padStart(2, '0')}`;
-  return `${String(Math.floor(minute / 60) % 24)}\u00a0h${tail}`;
 }
 
 /** La phrase de ce départ (`turn`); `world` absent: sans regarder leurs conditions. */
@@ -79,30 +74,26 @@ export function lateFarewellText(
 }
 
 /**
- * Le dernier appel d'une scène rangée dans ce lieu, `null`: aucune ne va s'arrêter. Pas par-dessus
- * une réplique: elle se lit d'abord. `read`: les scènes dont l'appel est déjà lu.
+ * Le dernier appel d'une scène rangée de ce lieu, pour ce joueur; `null`: il ne court pas.
  */
-export function pausedCall(
+export function pausedText(
   content: Content,
   world: ReadonlyWorld,
   me: PlayerIndex,
-  read: ReadonlySet<string>,
-): { readonly scene: string; readonly text: string } | null {
-  const story = world.common.story;
-  if (!story?.paused) return null;
-  const { scene: playing, paused } = story;
-  const scenes = content.places[world.common.place]?.scenes;
-  if (playing !== null && scenes?.[playing.id]?.beats[playing.beat]?.do === 'say') return null;
-  for (const run of paused) {
-    if (read.has(run.id)) continue;
-    const def = run.place === world.common.place ? scenes?.[run.id] : undefined;
-    const call = def === undefined ? null : lastCall({ world, content }, def, run, me);
-    if (def === undefined || call === null) continue;
-    const how = call.mine === 'stay' ? 'stay' : call.both ? 'both' : 'alone';
-    const text = HISTOIRE_TEXTS.scene.pausedCall[how];
-    return { scene: run.id, text: fill(text, { titre: def.title }) };
-  }
-  return null;
+  scene: string,
+): string | null {
+  const { place, story } = world.common;
+  const run = story?.paused?.find((r) => r.id === scene && r.place === place);
+  const def = content.places[place]?.scenes[scene];
+  if (run === undefined || def === undefined || !lastCallRuns({ world, content }, def, run))
+    return null;
+  const way = wayBack(def, run, me);
+  const texts = HISTOIRE_TEXTS.scene.pausedCall;
+  return fill(way === null ? texts.over : texts.way, {
+    titre: def.title,
+    consigne: way === null ? '' : agreeFor(world, me, way.hint),
+    suite: againText(content, place, scene),
+  });
 }
 
 export function missedText(
@@ -112,15 +103,10 @@ export function missedText(
   why: 'away' | 'late' = 'away',
 ): string {
   const scene = content.places[placeId]?.scenes[sceneId];
-  const when = scene?.trigger?.when ?? [];
-  const minute = scene?.trigger?.at ?? when.find((c) => c.type === 'time_is')?.from;
-  if (scene === undefined || minute === undefined) return '';
-  const feast = when.find((c) => c.type === 'event_is')?.events[0];
-  // Une veillée de chaque soir n'est pas une fête à attendre un an.
-  const name = (content.time.events[placeId] ?? []).find(
-    (e) => e.id === feast && e.when.type === 'date',
-  )?.name;
-  const values = { titre: scene.title, heure: hourText(minute), fete: name ?? '' };
-  if (why === 'late') return fill(name === undefined ? T.lateHour : T.lateFeast, values);
-  return fill(name === undefined ? T.hour : T.feast, values);
+  const back = returnOf(content, placeId, sceneId);
+  if (scene === undefined || back === null) return '';
+  const { hour, feast } = back;
+  const values = { titre: scene.title, heure: hour, fete: feast ?? '' };
+  if (why === 'late') return fill(feast === null ? T.lateHour : T.lateFeast, values);
+  return fill(feast === null ? T.hour : T.feast, values);
 }

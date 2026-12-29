@@ -139,6 +139,20 @@ function whereItBegan(look: Place, def: SceneDef, player: PlayerIndex): boolean 
   return evaluateStepAll({ world: look.world, content: look.content, actor: player }, places);
 }
 
+/** Cet endroit est-il là où la scène se joue ? */
+function nearStage(
+  look: Place,
+  def: SceneDef,
+  run: Pick<SceneRun, 'place' | 'beat'>,
+  { x, y }: { readonly x: number; readonly y: number },
+): boolean {
+  const map = look.content.places[run.place]?.map;
+  return stageOf(def, run.beat).some((name) => {
+    const at = map?.points[name];
+    return at !== undefined && Math.hypot(at.x - x, at.y - y) <= SCENE_WAITING.stageRadius;
+  });
+}
+
 /** Ce joueur est-il là où la scène se joue ? */
 function onStage(
   look: Place,
@@ -146,12 +160,7 @@ function onStage(
   run: Pick<SceneRun, 'place' | 'beat'>,
   player: PlayerIndex,
 ): boolean {
-  const map = look.content.places[run.place]?.map;
-  const { x, y } = look.world.players[player].body;
-  return stageOf(def, run.beat).some((name) => {
-    const at = map?.points[name];
-    return at !== undefined && Math.hypot(at.x - x, at.y - y) <= SCENE_WAITING.stageRadius;
-  });
+  return nearStage(look, def, run, look.world.players[player].body);
 }
 
 /**
@@ -273,38 +282,119 @@ function canMiss(def: SceneDef, run: Pick<SceneRun, 'beat'>): boolean {
   return somewhere === true && !def.beats.slice(0, run.beat).some((b) => b.do === 'effects');
 }
 
-/** Ce que le dernier appel demande à un joueur, et si l'autre en est au même point. */
+/**
+ * Ce que le dernier appel demande à un joueur: `finish`, son geste est à sa portée; `go`, il est à
+ * la scène mais pas à son poste; `back`, il est parti; `call`, tout dépend de l'autre, qui n'est pas
+ * à son poste; `wait`, l'autre y est, et c'est à lui de finir.
+ */
 export interface LastCall {
-  readonly mine: 'stay' | 'back';
+  readonly ask: 'finish' | 'go' | 'back' | 'call' | 'wait';
+  /** L'autre joueur en est au même point: on leur dit « vous ». */
   readonly both: boolean;
 }
 
+type Called = Pick<SceneRun, 'id' | 'place' | 'beat' | 'roleA'> & {
+  readonly parts: readonly [boolean, boolean];
+};
+
+/** Ce qui reste à faire à ce joueur dans cette attente. */
+function pendingParts(run: Called, beat: AwaitBeat, player: PlayerIndex): readonly Part[] {
+  return beat.parts.filter((part, i) => {
+    const holder = playerOfRole(run, part.role);
+    return run.parts[i] !== true && (holder === null || holder === player);
+  });
+}
+
+/** Ce joueur est-il là où il doit faire chacune de ces parties ? */
+function ready(look: Place, run: Called, parts: readonly Part[], player: PlayerIndex): boolean {
+  return parts.every(
+    (part) => atPost(look, part, player) ?? atGesture(look, run, part.role, player),
+  );
+}
+
+/** Le dernier appel de cette attente court-il ? Le même pour les deux: qui est sur place la retient. */
+export function lastCallRuns(look: Place, def: SceneDef, run: Called): boolean {
+  const beat = awaitOf(def, run);
+  if (beat === null || !canMiss(def, run)) return false;
+  const { onStageMinutes, nearbyMinutes, warningMinutes } = SCENE_WAITING;
+  const here =
+    peopleThere(look, run, beat) > 0 || ([0, 1] as const).some((p) => onStage(look, def, run, p));
+  const nearby = ([0, 1] as const).some((p) => whereItBegan(look, def, p));
+  const limit = here ? onStageMinutes : nearby ? nearbyMinutes : 0;
+  return minutesLate(look, def) > Math.max(0, limit - warningMinutes);
+}
+
 /**
- * La scène va s'arrêter: on prévient `warningMinutes` avant, chacun selon sa place. Sur place
- * (`stay`), il finit; encore dans le secteur ou parti (`back`), il revient. Le délai, lui, est
- * commun: quelqu'un sur place retient la scène pour les deux. Vaut aussi pour une scène rangée.
+ * La scène va s'arrêter: on prévient `warningMinutes` avant, et chacun lit ce que lui peut faire.
+ * Vaut aussi pour une scène rangée.
  */
 export function lastCall(
   look: Place,
   def: SceneDef,
-  run: Pick<SceneRun, 'id' | 'place' | 'beat' | 'roleA'>,
+  run: Called,
   me: PlayerIndex,
 ): LastCall | null {
   const beat = awaitOf(def, run);
-  if (beat === null || !canMiss(def, run)) return null;
-  const { onStageMinutes, nearbyMinutes, warningMinutes } = SCENE_WAITING;
-  const present = (p: PlayerIndex): boolean =>
-    onStage(look, def, run, p) ||
-    beat.parts.some((part) => {
-      const holder = playerOfRole(run, part.role);
-      return (holder === null || holder === p) && atPost(look, part, p) === true;
-    });
-  const [mine, theirs] = [present(me), present(me === 0 ? 1 : 0)];
-  const here = mine || theirs;
-  const nearby = ([0, 1] as const).some((p) => whereItBegan(look, def, p));
-  const limit = here ? onStageMinutes : nearby ? nearbyMinutes : 0;
-  if (minutesLate(look, def) <= Math.max(0, limit - warningMinutes)) return null;
-  return { mine: mine ? 'stay' : 'back', both: mine === theirs };
+  if (beat === null || !lastCallRuns(look, def, run)) return null;
+  const away = (p: PlayerIndex): boolean => !onStage(look, def, run, p);
+  const askOf = (p: PlayerIndex): LastCall['ask'] => {
+    const other = p === 0 ? 1 : 0;
+    const [mine, theirs] = [pendingParts(run, beat, p), pendingParts(run, beat, other)];
+    const otherReady = ready(look, run, theirs, other);
+    if (mine.length > 0) {
+      if (!ready(look, run, mine, p)) return away(p) ? 'back' : 'go';
+      return beat.together !== undefined && !otherReady ? 'call' : 'finish';
+    }
+    if (otherReady) return 'wait';
+    return away(p) ? 'back' : 'call';
+  };
+  const other = me === 0 ? 1 : 0;
+  const ask = askOf(me);
+  return { ask, both: ask === 'back' ? away(other) : askOf(other) === ask };
+}
+
+/**
+ * La consigne qui attend ce joueur dans une scène rangée; `null`: aucun rendez-vous ne la rouvre
+ * (`returningScene`), ou il n'a plus rien à y faire.
+ */
+export function wayBack(
+  def: SceneDef,
+  run: Called,
+  me: PlayerIndex,
+): { readonly hint: string } | null {
+  const beat = awaitOf(def, run);
+  if (beat?.parts.some((part) => placesOf(part).length > 0) !== true) return null;
+  return pendingParts(run, beat, me)[0] ?? null;
+}
+
+/**
+ * Passé son heure, la scène ne tient plus qu'au dernier appel: ceux qui y jouent et sont encore là
+ * attendent la réponse au lieu de rentrer (sinon ils parleraient depuis chez eux).
+ */
+export function castStays(look: Place, def: SceneDef, run: SceneRun, villager: string): boolean {
+  if (!canMiss(def, run) || minutesLate(look, def) === 0) return false;
+  const body = look.world.places[run.place]?.villagers[villager]?.body;
+  return body !== undefined && nearStage(look, def, run, body);
+}
+
+/** Scènes rangées dont le dernier appel court. Chez l'hôte seul: l'invité ne reçoit que celles-là. */
+const calling = new WeakSet<SceneRun>();
+
+export function isCalling(run: SceneRun): boolean {
+  return calling.has(run);
+}
+
+function noteCall(
+  sim: Pick<SimContext, 'world' | 'content' | 'touch'>,
+  def: SceneDef,
+  run: SceneRun,
+): void {
+  const shelved = sim.world.common.story?.paused?.includes(run) === true;
+  const runs = shelved && lastCallRuns(sim, def, run);
+  if (runs === calling.has(run)) return;
+  if (runs) calling.add(run);
+  else calling.delete(run);
+  sim.touch('common');
 }
 
 /** Pourquoi une scène s'abandonne: plus personne n'y est, ou le geste n'est toujours pas fait. */
@@ -318,7 +408,12 @@ export type Missed = 'away' | 'late';
  * secteur, `nearbyMinutes`. Une partie acquise n'y change rien: sinon le guet de 23 h reprendrait à
  * midi. `null`: elle continue.
  */
-export function missedItsHour(look: Look, def: SceneDef, run: SceneRun): Missed | null {
+export function missedItsHour(
+  look: Look & Pick<SimContext, 'touch'>,
+  def: SceneDef,
+  run: SceneRun,
+): Missed | null {
+  noteCall(look, def, run);
   if (!canMiss(def, run)) return null;
   const late = minutesLate(look, def);
   if (late === 0 || run.gestures?.some((g) => g.down) === true) return null;

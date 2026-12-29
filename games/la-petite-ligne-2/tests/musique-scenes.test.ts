@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import soundEvents from '../src/audio/donnees/evenements.json';
-import { choose, type MusicContext } from '../src/audio/musique/choix';
+import { choose, type MusicChoice, type MusicContext } from '../src/audio/musique/choix';
 import { checkMusicTable } from '../src/audio/musique/contenu';
 import { loadMusicTable, parseMusicTable } from '../src/audio/musique/table';
 import { lotPlaces } from '../src/donnees/lots';
@@ -23,7 +23,7 @@ const TO = (table.bands['apres-douze']?.[1] ?? 0) * 60;
 /** Scène de la fenêtre laissée sous la musique du moment, et pourquoi. Aucune aujourd'hui. */
 const EXCEPTIONS: Readonly<Record<string, string>> = {};
 
-/** Scènes que l'heure peut lancer entre 4 h 45 et 5 h 45. */
+/** Scènes que l'heure peut lancer entre 5 h et 5 h 45. */
 const inWindow = Object.entries(content.places).flatMap(([place, { scenes }]) =>
   Object.values(scenes)
     .filter(({ trigger }) => {
@@ -88,7 +88,7 @@ const play = (world: WorldState, id: string, beat: number): void => {
 type Stop = FakeAudio['stops'][number] & { readonly source: object };
 const session = (elapsed: number): number => SESSION + elapsed;
 
-describe('scènes lancées entre 4 h 45 et 5 h 45', () => {
+describe('scènes lancées entre 5 h et 5 h 45', () => {
   it('ce sont les quatre scènes de 5 h 12', () => {
     expect(inWindow.map(({ id }) => id).sort()).toEqual([
       'en-voiture',
@@ -126,6 +126,68 @@ describe('scènes lancées entre 4 h 45 et 5 h 45', () => {
       expect(heard(beat, bell.seconds - 0.1), `temps ${String(beat)}`).toBeNull();
       expect(heard(beat, bell.seconds + 1), `temps ${String(beat)}`).not.toBeNull();
     }
+  });
+});
+
+describe('coups de cloche des scènes', () => {
+  const tolls = soundEvents.rules.flatMap((rule) => {
+    const { scene, beat } = (rule.where ?? {}) as { scene?: string; beat?: number };
+    return rule.on === 'scene_beat' && scene !== undefined && beat !== undefined
+      ? [{ scene, beat, seconds: soundSeconds(rule.sound) }]
+      : [];
+  });
+
+  it.each(tolls)('$scene: rien ne couvre les coups, à toute heure', ({ scene, beat, seconds }) => {
+    const heard = (hour: number, since: number): MusicChoice =>
+      choose(
+        table,
+        context({ hour, scene, beat, beatAges: Array.from({ length: beat + 1 }, () => since) }),
+      );
+    for (const hour of [5.2, 5.5, 22.5, 23.75, 0.5]) {
+      expect(heard(hour, 0).track).toBeNull();
+      expect(heard(hour, 0).clearSeconds).toBeLessThanOrEqual(0.3);
+      expect(heard(hour, seconds - 0.1).track).toBeNull();
+      expect(heard(hour, seconds + 0.1).track).not.toBeNull();
+    }
+  });
+
+  it('« La Fêlée sonne »: l’air de nuit revient après les trois coups fêlés', async () => {
+    const world = aubrune(23 * 60 + 45);
+    const { director, audio, wait } = machine(content, world, 0, table, session);
+    await director.ready();
+    await wait(hold);
+    expect(director.state().track).toBe('bourg-nuit');
+    const stops = audio.stops.length;
+    play(world, 'la-felee-sonne', 0);
+    await wait(1);
+    expect(audio.stops.length).toBeGreaterThan(stops);
+    for (const { until } of audio.stops.slice(stops))
+      expect(until).toBeLessThanOrEqual(audio.now());
+    await wait(3);
+    expect(director.state().track).toBeNull();
+    await wait(2);
+    expect(director.state().track).toBe('bourg-nuit');
+    director.dispose();
+  });
+
+  it('scène lue d’une traite: le mystère attend la fin de la sonnerie (II03)', async () => {
+    const world = aubrune(312);
+    const { director, wait } = machine(content, world, 0, table, session);
+    await director.ready();
+    await wait(hold);
+    play(world, 'la-sonnerie-de-5h12', 1);
+    await wait(2);
+    world.common.story = { tracked: [null, null], queue: [], scene: null };
+    world.progress.memory[sceneKey('aubrune', 'la-sonnerie-de-5h12')] = {
+      v: 3,
+      by: 'duo',
+      day: 3,
+    };
+    await wait(4);
+    expect(director.state().track).toBeNull();
+    await wait(2);
+    expect(director.state().track).toBe('mystere');
+    director.dispose();
   });
 });
 
@@ -192,27 +254,37 @@ describe('matin du mystère, par la vraie régie', () => {
     director.dispose();
   });
 
-  it.each(['la-sonnerie-de-5h12', 'la-pose-longue', 'l-autorail-creme'])(
-    '%s finie à 5 h 12, le mystère continue sans trou jusqu’à 5 h 45',
-    async (id) => {
-      const world = aubrune(311);
-      const { director, audio, wait } = machine(content, world, 0, table, session);
-      await director.ready();
-      await wait(hold);
-      expect(director.state().track).toBeNull();
-      world.minutes = 312;
-      play(world, id, 2);
-      await wait(10);
-      expect(director.state().track).toBe('mystere');
-      const stops = audio.stops.length;
-      world.common.story = { tracked: [null, null], queue: [], scene: null };
-      world.progress.memory[sceneKey('aubrune', id)] = { v: 3, by: 'duo', day: 3 };
-      for (; world.minutes < 344; world.minutes += 1) await wait(1);
-      expect(director.state().track).toBe('mystere');
-      expect(audio.stops.length).toBe(stops);
-      director.dispose();
-    },
-  );
+  it.each([
+    ['la-sonnerie-de-5h12', 'mystere'],
+    ['la-pose-longue', 'mystere'],
+    ['l-autorail-creme', 'mystere'],
+    // Son écran de fin de chapitre s'ouvre ensuite: il se ferme sur l'air de l'adieu.
+    ['en-voiture', 'air-sonnerie-de-5h12'],
+  ])('%s finie à 5 h 12, %s continue sans trou jusqu’à 5 h 45', async (id, air) => {
+    const world = aubrune(311);
+    const { director, audio, wait } = machine(content, world, 0, table, session);
+    await director.ready();
+    await wait(hold);
+    expect(director.state().track).toBeNull();
+    world.minutes = 312;
+    play(world, id, 2);
+    await wait(10);
+    expect(director.state().track).toBe(air);
+    const stops = audio.stops.length;
+    world.common.story = {
+      tracked: [null, null],
+      queue: [],
+      scene: null,
+      ...(id === 'en-voiture'
+        ? { ending: { place: 'aubrune', id: 'a-suivre-hautefonte', closed: [false, false] } }
+        : {}),
+    };
+    world.progress.memory[sceneKey('aubrune', id)] = { v: 3, by: 'duo', day: 3 };
+    for (; world.minutes < 344; world.minutes += 1) await wait(1);
+    expect(director.state().track).toBe(air);
+    expect(audio.stops.length).toBe(stops);
+    director.dispose();
+  });
 
   it('un matin sans scène, l’ambiance reste seule jusqu’à 5 h 15', async () => {
     const world = aubrune(313);

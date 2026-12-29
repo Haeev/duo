@@ -26,3 +26,10 @@ Une brique déclarée sans comportement est inerte: son meuble n'est pas une cib
 ## Règles de la visée
 
 Portée et cône dans `reglages.json` (`reach`). À portée et dans le cône: d'abord ce qui sert l'outil en main (champ `tool` ou `tools` de la brique), puis ce qui peut servir, enfin ce qui est refusé (l'interface montre ce qui manque); à rang égal, le plus proche de l'axe du regard. Jamais de cible derrière un mur, ni sans objet. Assis, couché, en geste, en dialogue ou sur le marchepied: pas de cible, sauf couché son propre lit quand sa brique `alarm` a un réveil à proposer.
+
+## L'appui: ce que l'écran montrait décide
+
+- L'écran envoie sa cible (`target`), ce que la bulle proposait (`verb`) et le pas qu'il montrait (`tick`). `target: null`: aucune bulle. `target` absent: il ne peut rien en dire (son propre geste). Jugement: `appui.ts`.
+- Un appui ne consomme jamais par surprise ce que l'on tient. Sans bulle, le plat en main ne se mange pas si une cible est là chez l'hôte, y sera au pas suivant ou y était au pas d'avant. Un plat d'histoire, ou qu'une étape en cours attend (`quetes/attendus.ts`), ne se mange jamais à la touche: seulement depuis le sac.
+- Un appui donné pendant son propre geste se perd, chez l'hôte comme chez l'invité, même reçu après la fin du geste.
+- Après un geste de service (Midi pile), un appui neuf donné pendant le verrou de 300 ms se joue à sa fin (`entrees/commandes.ts`). Écart voulu (2026-12-29): la cuisine de la maison garde l'ancienne règle, l'appui y est avalé. Son mini-jeu finit sur une carte de résultat: un appui retenu serait celui qui ferme la carte, et rouvrirait les fourneaux.

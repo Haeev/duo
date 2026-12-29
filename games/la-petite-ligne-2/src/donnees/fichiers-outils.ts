@@ -29,3 +29,6 @@ export const INCOMPLETE_PLACES = among(false);
 
 /** Lieux montrés tels que `pnpm lieu` les a fabriqués la dernière fois: ouverts pour être corrigés. */
 export const STALE_PLACES = among(true);
+
+/** Ressources mal réservées dans un `lot.json`: l'Atelier marche, la fabrication du jeu refuserait. */
+export const LOT_FAULTS: readonly string[] = entiers.fautes ?? [];
