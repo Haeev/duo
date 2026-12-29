@@ -1,8 +1,8 @@
 /**
  * Contrôle « cohérence du monde » (CLAUDE.md): liste les éléments posés sans note de placement
  * (`pourquoi`): le lieu lui-même, chaque meuble de la carte, chaque objet au sol, chaque
- * intérieur. Il informe et ne bloque pas (code de sortie 0; 1 si le lieu demandé n'est pas lisible
- * du tout: absent, pas monté, mal nommé); le moteur ignore ces notes.
+ * intérieur. Il informe et ne bloque pas (code de sortie 0; 1 si le lieu demandé n'a pas
+ * été contrôlé: absent, pas monté, mal nommé, copie du studio absente ou périmée); le moteur ignore ces notes.
  *   pnpm pourquoi            -> tous les lieux
  *   pnpm pourquoi essai-gare -> un seul lieu
  * Lancé par Node tel quel (types effacés).
@@ -125,7 +125,8 @@ export function main(args: readonly string[], root: string = ROOT): number {
   for (const place of unknown) process.stdout.write(`${manques[place] ?? ''}\n`);
   const missing = missingReasons(studioData(root, entiers), only, unknown);
   if (missing.length === 0) {
-    if (only !== null && unknown.includes(only)) return 0;
+    // Rien n'a été contrôlé: ne pas laisser croire le contraire.
+    if (only !== null && unknown.includes(only)) return 1;
     process.stdout.write(
       `${unknown.length > 0 ? 'Ailleurs, tous' : 'Tous'} les éléments posés ont leur « pourquoi ».\n`,
     );

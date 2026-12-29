@@ -46,27 +46,41 @@ export const HISTOIRE_TEXTS = {
       wrongMe: 'Pas celle-là. Parlez-en à deux.',
       wrongOther: '{nom} vient d’essayer : regarde ce que ça fait',
     },
-    /** Bien après l'heure, avant que la scène ne s'arrête. */
+    /**
+     * Bien après l'heure, avant que la scène ne s'arrête: ce que chacun peut faire (`LastCall`).
+     * `{suite}`: quand tout recommencera.
+     */
     lastCall: {
-      stay: {
-        both: 'L’heure est passée : finissez maintenant, sinon la scène s’arrête.',
-        alone: 'L’heure est passée : finis maintenant, sinon la scène s’arrête.',
+      finish: {
+        both: 'L’heure est passée : finissez maintenant, sinon {suite}.',
+        alone: 'L’heure est passée : finis maintenant, sinon {suite}.',
+      },
+      go: {
+        marked: 'L’heure est passée : va au point marqué, sinon {suite}.',
+        plain: 'L’heure est passée : fais ce que dit la consigne, sinon {suite}.',
       },
       back: {
-        both: 'L’heure est passée : revenez au point marqué, sinon la scène s’arrête.',
-        alone: 'L’heure est passée : reviens au point marqué, sinon la scène s’arrête.',
+        both: 'L’heure est passée : revenez au point marqué, sinon {suite}.',
+        alone: 'L’heure est passée : reviens au point marqué, sinon {suite}.',
       },
-      /** Aucun point n'est marqué à l'écran, et la consigne ne dit pas toujours où. */
-      backThere: {
-        both: 'L’heure est passée : revenez à vos places, sinon la scène s’arrête.',
-        alone: 'L’heure est passée : reviens à ta place, sinon la scène s’arrête.',
+      /** Aucun point n'est marqué à l'écran: la consigne dit quoi faire, parfois ailleurs. */
+      backPlain: {
+        both: 'L’heure est passée : revenez faire ce que dit la consigne, sinon {suite}.',
+        alone: 'L’heure est passée : reviens faire ce que dit la consigne, sinon {suite}.',
       },
+      call: 'L’heure est passée : appelle {nom}, la scène l’attend, sinon {suite}.',
+      wait: 'L’heure est passée : {nom} doit finir maintenant, sinon {suite}.',
+    },
+    again: {
+      hour: 'il faudra tout recommencer à {heure}',
+      feast: 'il faudra tout recommencer à la prochaine fête',
     },
     /** La même chose pour une scène rangée derrière une autre: sa carte n'est plus à l'écran. */
     pausedCall: {
-      stay: '« {titre} » : l’heure est passée, elle vous attend encore un peu.',
-      both: '« {titre} » : l’heure est passée. Revenez vite, sinon elle s’arrête.',
-      alone: '« {titre} » : l’heure est passée. Reviens vite, sinon elle s’arrête.',
+      /** Aller à son rendez-vous la rouvre. */
+      way: '« {titre} » : l’heure est passée. {consigne} Sinon, {suite}.',
+      /** Rien ne la rouvre à temps. */
+      over: '« {titre} » : l’heure est passée, la scène s’arrête bientôt. Ensuite, {suite}.',
     },
     gauge: 'Avancement de {nom}',
     pin: 'Point à atteindre',

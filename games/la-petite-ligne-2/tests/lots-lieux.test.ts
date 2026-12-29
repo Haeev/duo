@@ -19,7 +19,13 @@ import { build } from 'vite';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import manifest from '../duo-game.json';
 import { dossierGabarit, PAQUET } from '../outils/lieu/source';
-import { missingSheets, placeLots, readLots, staleSheets } from '../outils/lots-lieux';
+import {
+  missingSheets,
+  placeLots,
+  readLots,
+  staleSheets,
+  STUDIO_MODULE,
+} from '../outils/lots-lieux';
 import { plan } from '../outils/nouveau';
 import type { GameAction } from '../src/actions';
 import { ContentError, loadContent, type Content } from '../src/donnees/charger';
@@ -555,6 +561,46 @@ describe('gabarit: un lieu de plus', () => {
       expect(() => readLots(root)).toThrow(
         /réservée au lot de ville, mais citée par donnees\/lieux\/bourg\/carte\.json/,
       );
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it('FD04, FD07: citée par un meuble réservé posé ailleurs, elle est refusée; l’Atelier s’ouvre quand même', () => {
+    const root = mkdtempSync(path.join(tmpdir(), 'duo-ressources-'));
+    const put = (file: string, value: unknown): void => {
+      mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+      writeFileSync(path.join(root, file), JSON.stringify(value));
+    };
+    try {
+      put('donnees/commun/ressources/caisse.json', { id: 'caisse' });
+      put('donnees/commun/meubles/tas.json', {
+        ...{ id: 'tas', series: 'rue' },
+        bricks: [{ brick: 'harvest', resource: 'caisse' }],
+      });
+      put('donnees/lieux/ville/carte.json', { objects: [{ id: 'a', type: 'tas' }] });
+      put('donnees-src/lieux/ville/lot.json', {
+        ...{ schema: 1, series: ['rue'], portraits: [], pourquoi: 'essai' },
+        ressources: ['caisse'],
+      });
+      expect(readLots(root)).toHaveLength(1);
+      put('donnees/lieux/bourg/interieurs/cave.json', { objects: [{ id: 'b', type: 'tas' }] });
+      const faute =
+        /ressource « caisse » réservée au lot de ville, mais citée par donnees\/lieux\/bourg\/interieurs\/cave\.json \(meuble « tas »\)/;
+      expect(() => readLots(root)).toThrow(faute);
+
+      // La fabrication refuse; un serveur (Atelier, `pnpm dev`) laisse la fiche au démarrage et le dit.
+      const plugin = placeLots() as unknown as {
+        configResolved(config: object): void;
+        load(id: string): string;
+      };
+      plugin.configResolved({ root, command: 'build' });
+      expect(() => plugin.load('\0virtual:lots/fiches')).toThrow(faute);
+      plugin.configResolved({ root, command: 'serve' });
+      expect(plugin.load('\0virtual:lots/fiches')).not.toContain(
+        '!/donnees/commun/ressources/caisse',
+      );
+      expect(plugin.load(STUDIO_MODULE)).toMatch(faute);
     } finally {
       rmSync(root, { recursive: true, force: true });
     }

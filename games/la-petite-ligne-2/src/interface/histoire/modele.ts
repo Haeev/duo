@@ -10,9 +10,11 @@ import { chapterEndView } from '../../simulation/quetes/lecture';
 import { doorChain } from '../../simulation/lieux/traversee';
 import { STORY } from '../../simulation/quetes/reglages';
 import { lookRevealed } from '../../simulation/regles/apparence';
-import { gestureSpot, lastCall } from '../../simulation/scenes/attente';
+import { gestureSpot, lastCall, type LastCall } from '../../simulation/scenes/attente';
 import { sceneView } from '../../simulation/scenes/lecture';
 import { moodOfEmote, type PortraitMood } from '../portrait';
+import { fill } from '../textes';
+import { againText } from './retour';
 import { HISTOIRE_TEXTS } from './textes';
 
 function otherOf(player: PlayerIndex): PlayerIndex {
@@ -203,6 +205,16 @@ function rowsFor(
   });
 }
 
+/** La phrase du dernier appel; `marked`: un point est marqué au sol pour ce joueur. */
+function callText({ ask, both }: LastCall, marked: boolean): string {
+  const texts = HISTOIRE_TEXTS.scene.lastCall;
+  const count = both ? 'both' : 'alone';
+  if (ask === 'call' || ask === 'wait') return texts[ask];
+  if (ask === 'finish') return texts.finish[count];
+  if (ask === 'go') return texts.go[marked ? 'marked' : 'plain'];
+  return (marked ? texts.back : texts.backPlain)[count];
+}
+
 /**
  * Ce qu'une attente de scène demande à ce joueur et à l'autre. `null`: pas d'attente en cours.
  * Une consigne commune aux deux rôles (`any`) n'apparaît qu'une fois.
@@ -240,9 +252,10 @@ export function sceneCardModel(
     note:
       late === null
         ? view.beat.note
-        : HISTOIRE_TEXTS.scene.lastCall[late.mine === 'back' && !marked ? 'backThere' : late.mine][
-            late.both ? 'both' : 'alone'
-          ],
+        : fill(callText(late, marked), {
+            nom: world.players[otherOf(me)].name,
+            suite: againText(content, run.place, run.id),
+          }),
     allDone: rows.length > 0 && rows.every((row) => row.done),
   };
 }

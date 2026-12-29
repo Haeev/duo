@@ -293,6 +293,102 @@ describe('écrire un lieu d’un bloc', () => {
     expect(suite.avis).toBeUndefined();
   });
 
+  it('FD01: sans copie du studio (Aubrune), une place plus récente remplacée se dit aussi', async () => {
+    rmSync(path.join(paquet, 'donnees-src/lieux/essai/lot.json'));
+    await poser();
+    ecrire(MOBILIER, lire(MOBILIER).replace('"x": 10.5', '"x": 14.5'));
+    const vu = { x: 10.5, y: 10.5, rotation: 0 } as const;
+    const op: SourceOperation = {
+      ...{ op: 'deplacer', fichier: 'lieux/essai/carte.json', liste: 'objects' },
+      ...{ id: BANC.id, index: 0, ...vu, y: 12.5, avant: vu },
+    };
+    const juge = await enregistrerOperations([op], { paquet, ecrire: false });
+    expect(juge.avis?.join(), 'dès la comparaison').toMatch(/le plan l’avait mis en \(14\.5/);
+    const fait = await enregistrerOperations([op], { paquet });
+    expect(fait.avis?.join()).toMatch(/« banc-essai »: le plan l’avait mis en \(14\.5, 10\.5\)/);
+  });
+
+  it('FD03: tourner un meuble puis redresser ce qu’il porte: les deux s’écrivent', async () => {
+    await poser();
+    const pose = await enregistrer(
+      'essai',
+      [
+        {
+          ...{ op: 'poser', dans: 'dehors' },
+          meuble: { ...BANC, id: 'pot-essai', x: 11, on: BANC.id },
+        },
+      ],
+      { paquet },
+    );
+    expect(pose.source).toHaveLength(1);
+    const commun = { op: 'deplacer', fichier: 'lieux/essai/carte.json', liste: 'objects' } as const;
+    // La page: le banc tourne et emmène le pot (sa place et son sens suivent), puis on le redresse.
+    const suivi = { x: 10.5, y: 10, rotation: 1 } as const;
+    const fait = await enregistrerOperations(
+      [
+        {
+          ...{ ...commun, id: BANC.id, index: 0, x: 10.5, y: 10.5, rotation: 1 },
+          avant: { x: 10.5, y: 10.5, rotation: 0 },
+        },
+        { ...commun, id: 'pot-essai', index: 1, ...suivi, rotation: 0, avant: suivi },
+      ],
+      { paquet },
+    );
+    expect(fait.enregistre).toBe(true);
+    expect(fait.avis, 'rien de plus récent n’est remplacé').toBeUndefined();
+    const { meubles } = JSON.parse(lire(MOBILIER)) as { meubles: Record<string, unknown>[] };
+    expect(meubles.find((m) => m.id === BANC.id)).toMatchObject({ rotation: 1 });
+    expect(meubles.find((m) => m.id === 'pot-essai')).toMatchObject({ ...suivi, rotation: 0 });
+  });
+
+  it('FD06: un meuble de départ se reconnaît, garde ce qu’on n’a pas changé, ou l’enregistrement refuse', async () => {
+    const LOGEMENT = 'donnees/lieux/essai/logements/chez-soi.json';
+    mkdirSync(path.dirname(path.join(paquet, LOGEMENT)), { recursive: true });
+    interface Depart {
+      prop: string;
+      x: number;
+      y: number;
+      rotation: number;
+    }
+    const ranger = (...furnished: Depart[]): void => {
+      ecrire(LOGEMENT, JSON.stringify({ furnished }));
+    };
+    const range = (): Depart[] => (JSON.parse(lire(LOGEMENT)) as { furnished: Depart[] }).furnished;
+    const lit: Depart = { prop: 'lit', x: 1.5, y: 1.5, rotation: 0 };
+    const table: Depart = { prop: 'table', x: 5.5, y: 1.5, rotation: 0 };
+    const vu = { x: 1.5, y: 1.5, rotation: 0 } as const;
+    const commun = {
+      fichier: 'lieux/essai/logements/chez-soi.json',
+      liste: 'furnished',
+      ...{ id: 'pose-0', index: 0, prop: 'lit', avant: vu },
+    } as const;
+    const enregistre = (op: SourceOperation): ReturnType<typeof enregistrerOperations> =>
+      enregistrerOperations([op], { paquet });
+
+    // Déplacé ailleurs depuis: tourné ici, il reste là où le fichier l'a mis.
+    ranger({ ...lit, x: 3.5 }, table);
+    expect((await enregistre({ op: 'deplacer', ...commun, ...vu, rotation: 1 })).enregistre).toBe(
+      true,
+    );
+    expect(range()[0]).toMatchObject({ prop: 'lit', x: 3.5, rotation: 1 });
+
+    // Une table glissée devant lui: son rang a changé, c'est bien lui qu'on déplace.
+    ranger(table, lit);
+    expect((await enregistre({ op: 'deplacer', ...commun, ...vu, x: 2.5 })).enregistre).toBe(true);
+    expect(range()).toEqual([table, { ...lit, x: 2.5 }]);
+
+    // Plus là du tout: rien ne s'écrit, ni ne se retire à sa place.
+    ranger(table);
+    for (const op of [
+      { op: 'retirer', ...commun },
+      { op: 'deplacer', ...commun, ...vu, x: 2.5 },
+    ] as SourceOperation[]) {
+      const refuse = await enregistre(op);
+      expect(refuse.enregistre ? '' : refuse.fautes.join()).toMatch(/« lit ».*n’est plus/);
+      expect(range()).toEqual([table]);
+    }
+  });
+
   it('FB02: une session dont le code de fabrication a changé sur le disque n’écrit plus rien', async () => {
     const CHAINE = 'outils/lieu/composer.ts';
     mkdirSync(path.dirname(path.join(paquet, CHAINE)), { recursive: true });

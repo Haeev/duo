@@ -3382,6 +3382,11 @@
         "sol": "friche",
         "rect": [20, 84, 80, 20],
         "pourquoi": "la clairière du poste et la plaine du garage: herbe folle sur l'ancien ballast"
+      },
+      {
+        "sol": "labour",
+        "rect": [325, 81, 3, 2],
+        "pourquoi": "la planche du cantonnier, derrière sa guérite: la terre bêchée se voit encore entre ses bordures"
       }
     ]
   },
@@ -4120,7 +4125,7 @@
       "id": "friche-coquelicots-halte",
       "type": "coquelicots",
       "modele": "poppies",
-      "x": 355.5,
+      "x": 350.5,
       "y": 88.5,
       "rotation": 0,
       "pourquoi": "le sol foulé par les poseurs, devant leur halte: les coquelicots y viennent les premiers",
@@ -5446,24 +5451,24 @@
       "acte": 1
     },
     {
-      "id": "jardin-beche",
+      "id": "poseurs-tonneau",
       "type": "tonneau",
       "modele": "barrel",
-      "x": 323.5,
-      "y": 84.5,
+      "x": 351.5,
+      "y": 86.5,
       "rotation": 0,
-      "pourquoi": "le tonneau d'eau de pluie du jardin, à l'angle de la guérite",
+      "pourquoi": "le tonneau d'eau des poseurs, au bout de leur banc",
       "regarde": null,
       "acte": 3
     },
     {
-      "id": "poseurs-tonneau",
+      "id": "jardin-tonneau",
       "type": "tonneau",
       "modele": "barrel",
-      "x": 360.5,
-      "y": 85.5,
+      "x": 323.5,
+      "y": 87.5,
       "rotation": 0,
-      "pourquoi": "le tonneau d'eau des poseurs, au bout de leur banc",
+      "pourquoi": "le tonneau d'eau de pluie du cantonnier, contre sa guérite, sous l'égout du toit",
       "regarde": null,
       "acte": 3
     },
@@ -5824,6 +5829,17 @@
       "acte": 3
     },
     {
+      "id": "friche-m36",
+      "type": "rocher-moussu",
+      "modele": "rock-mossy",
+      "x": 313.5,
+      "y": 73.5,
+      "rotation": 0,
+      "pourquoi": "une pierre descendue de la Côte, avec la lisière",
+      "regarde": null,
+      "acte": 3
+    },
+    {
       "id": "buches-oree",
       "type": "tas-de-buches",
       "modele": "log-pile",
@@ -6068,46 +6084,13 @@
       ]
     },
     {
-      "id": "jardin-planche-2",
-      "type": "herbes-hautes",
-      "modele": "wild-herbs",
-      "x": 327.5,
-      "y": 82.5,
-      "rotation": 0,
-      "pourquoi": "la planche envahie: l'herbe a pris la moitié des légumes",
-      "regarde": null,
-      "acte": 3
-    },
-    {
-      "id": "jardin-planche-3",
-      "type": "herbes-hautes",
-      "modele": "wild-herbs",
-      "x": 325.5,
-      "y": 82.5,
-      "rotation": 0,
-      "pourquoi": "la planche envahie, côté ouest",
-      "regarde": null,
-      "acte": 3
-    },
-    {
       "id": "poseurs-herbe",
       "type": "herbes-hautes",
       "modele": "wild-herbs",
-      "x": 361.5,
-      "y": 82.5,
+      "x": 353.5,
+      "y": 85.5,
       "rotation": 0,
       "pourquoi": "l'herbe a repris derrière le banc",
-      "regarde": null,
-      "acte": 3
-    },
-    {
-      "id": "friche-m2",
-      "type": "herbes-hautes",
-      "modele": "wild-herbs",
-      "x": 322.5,
-      "y": 72.5,
-      "rotation": 0,
-      "pourquoi": "l'herbe au pied du roncier de l'ouest",
       "regarde": null,
       "acte": 3
     },
@@ -6126,43 +6109,10 @@
       "id": "friche-m6",
       "type": "herbes-hautes",
       "modele": "wild-herbs",
-      "x": 353.5,
+      "x": 354.5,
       "y": 90.5,
       "rotation": 0,
       "pourquoi": "l'herbe au bord du sol foulé de la halte",
-      "regarde": null,
-      "acte": 3
-    },
-    {
-      "id": "friche-m9",
-      "type": "herbes-hautes",
-      "modele": "wild-herbs",
-      "x": 366.5,
-      "y": 76.5,
-      "rotation": 0,
-      "pourquoi": "l'herbe au pied du bloc, là où l'eau reste",
-      "regarde": null,
-      "acte": 3
-    },
-    {
-      "id": "friche-m12",
-      "type": "herbes-hautes",
-      "modele": "wild-herbs",
-      "x": 363.5,
-      "y": 95.5,
-      "rotation": 0,
-      "pourquoi": "l'herbe au pied du buisson du sud",
-      "regarde": null,
-      "acte": 3
-    },
-    {
-      "id": "friche-m14",
-      "type": "herbes-hautes",
-      "modele": "wild-herbs",
-      "x": 367.5,
-      "y": 65.5,
-      "rotation": 0,
-      "pourquoi": "l'herbe au pied du coteau",
       "regarde": null,
       "acte": 3
     },
@@ -6174,50 +6124,6 @@
       "y": 90.5,
       "rotation": 0,
       "pourquoi": "l'herbe autour de la trouée, au sud",
-      "regarde": null,
-      "acte": 3
-    },
-    {
-      "id": "friche-m17",
-      "type": "herbes-hautes",
-      "modele": "wild-herbs",
-      "x": 375.5,
-      "y": 65.5,
-      "rotation": 0,
-      "pourquoi": "l'herbe au pied du bouleau",
-      "regarde": null,
-      "acte": 3
-    },
-    {
-      "id": "friche-m18",
-      "type": "herbes-hautes",
-      "modele": "wild-herbs",
-      "x": 376.5,
-      "y": 97.5,
-      "rotation": 0,
-      "pourquoi": "l'herbe au pied du buisson du coin sud-est",
-      "regarde": null,
-      "acte": 3
-    },
-    {
-      "id": "friche-m21",
-      "type": "herbes-hautes",
-      "modele": "wild-herbs",
-      "x": 380.5,
-      "y": 73.5,
-      "rotation": 0,
-      "pourquoi": "l'herbe au pied du roncier de l'est",
-      "regarde": null,
-      "acte": 3
-    },
-    {
-      "id": "friche-m22",
-      "type": "herbes-hautes",
-      "modele": "wild-herbs",
-      "x": 378.5,
-      "y": 85.5,
-      "rotation": 0,
-      "pourquoi": "l'herbe sous le dernier arbre",
       "regarde": null,
       "acte": 3
     },
@@ -6261,18 +6167,7 @@
       "x": 368.5,
       "y": 71.5,
       "rotation": 0,
-      "pourquoi": "l'herbe entre le gros bloc et son éclat",
-      "regarde": null,
-      "acte": 3
-    },
-    {
-      "id": "friche-m29",
-      "type": "herbes-hautes",
-      "modele": "wild-herbs",
-      "x": 343.5,
-      "y": 74.5,
-      "rotation": 0,
-      "pourquoi": "l'herbe à l'ombre des arbres",
+      "pourquoi": "l'herbe au pied du gros bloc",
       "regarde": null,
       "acte": 3
     },
@@ -6318,7 +6213,7 @@
       "x": 321.5,
       "y": 74.5,
       "rotation": 0,
-      "pourquoi": "le roncier de l'ouest s'appuie sur ce buisson",
+      "pourquoi": "un buisson dans l'herbe haute, contre les ronces de l'ouest",
       "regarde": null,
       "acte": 3
     },
@@ -6395,7 +6290,7 @@
       "x": 340.5,
       "y": 70.5,
       "rotation": 0,
-      "pourquoi": "un buisson en avant des arbres, là où le bois mort s'arrête",
+      "pourquoi": "un buisson en avant des arbres, là où leur ombre s'arrête",
       "regarde": null,
       "acte": 3
     },
@@ -6429,6 +6324,17 @@
       "y": 84.5,
       "rotation": 0,
       "pourquoi": "un buisson sous le dernier arbre avant le bord",
+      "regarde": null,
+      "acte": 3
+    },
+    {
+      "id": "friche-m35",
+      "type": "buisson",
+      "modele": "berry-bush-bare",
+      "x": 311.5,
+      "y": 78.5,
+      "rotation": 0,
+      "pourquoi": "un buisson au milieu des herbes hautes de l'ouest",
       "regarde": null,
       "acte": 3
     },
@@ -6474,6 +6380,17 @@
       "y": 94.5,
       "rotation": 0,
       "pourquoi": "une pierre roulée au sud de la voie, trop lourde à ramasser: elle garde ce coin du pré",
+      "regarde": null,
+      "acte": 3
+    },
+    {
+      "id": "friche-m38",
+      "type": "rocher",
+      "modele": "rock",
+      "x": 314.5,
+      "y": 83.5,
+      "rotation": 0,
+      "pourquoi": "une pierre sortie du ballast quand on a posé la courbe, jetée côté coteau",
       "regarde": null,
       "acte": 3
     },
@@ -8064,6 +7981,17 @@
       "acte": 1
     },
     {
+      "id": "jardin-epouvantail",
+      "type": "epouvantail",
+      "modele": "scarecrow",
+      "x": 326,
+      "y": 82,
+      "rotation": 0,
+      "pourquoi": "l'épouvantail du jardin: il garde encore une planche que personne ne sème",
+      "regarde": null,
+      "acte": 3
+    },
+    {
       "id": "bordure-mado-s1",
       "type": "bordure-de-carre",
       "modele": "bed-border",
@@ -8317,68 +8245,112 @@
       "acte": 1
     },
     {
-      "id": "jardin-bord-1",
+      "id": "jardin-bord-s1",
       "type": "bordure-de-carre",
       "modele": "bed-border",
       "x": 325.5,
-      "y": 83.5,
+      "y": 83,
       "rotation": 0,
-      "pourquoi": "le bord de la planche du cantonnier, côté guérite: il se voit encore sous l'herbe",
+      "pourquoi": "bordure de la planche du cantonnier, bord sud, sur la limite de la terre",
       "regarde": null,
       "acte": 3
     },
     {
-      "id": "jardin-bord-2",
-      "type": "bordure-de-carre",
-      "modele": "bed-border",
-      "x": 326.5,
-      "y": 83.5,
-      "rotation": 0,
-      "pourquoi": "le bord de la planche du cantonnier, suite",
-      "regarde": null,
-      "acte": 3
-    },
-    {
-      "id": "jardin-bord-3",
-      "type": "bordure-de-carre",
-      "modele": "bed-border",
-      "x": 327.5,
-      "y": 83.5,
-      "rotation": 0,
-      "pourquoi": "le bord de la planche du cantonnier, bout est",
-      "regarde": null,
-      "acte": 3
-    },
-    {
-      "id": "jardin-bord-4",
+      "id": "jardin-bord-n1",
       "type": "bordure-de-carre",
       "modele": "bed-border",
       "x": 325.5,
-      "y": 81.5,
+      "y": 81,
       "rotation": 0,
-      "pourquoi": "le bord nord de la planche du cantonnier",
+      "pourquoi": "bordure de la planche du cantonnier, bord nord",
       "regarde": null,
       "acte": 3
     },
     {
-      "id": "jardin-bord-5",
+      "id": "jardin-bord-s2",
       "type": "bordure-de-carre",
       "modele": "bed-border",
       "x": 326.5,
-      "y": 81.5,
+      "y": 83,
       "rotation": 0,
-      "pourquoi": "le bord nord de la planche, suite",
+      "pourquoi": "bordure de la planche du cantonnier, bord sud, sur la limite de la terre",
       "regarde": null,
       "acte": 3
     },
     {
-      "id": "jardin-bord-6",
+      "id": "jardin-bord-n2",
+      "type": "bordure-de-carre",
+      "modele": "bed-border",
+      "x": 326.5,
+      "y": 81,
+      "rotation": 0,
+      "pourquoi": "bordure de la planche du cantonnier, bord nord",
+      "regarde": null,
+      "acte": 3
+    },
+    {
+      "id": "jardin-bord-s3",
       "type": "bordure-de-carre",
       "modele": "bed-border",
       "x": 327.5,
-      "y": 81.5,
+      "y": 83,
       "rotation": 0,
-      "pourquoi": "le bord nord de la planche, bout est",
+      "pourquoi": "bordure de la planche du cantonnier, bord sud, sur la limite de la terre",
+      "regarde": null,
+      "acte": 3
+    },
+    {
+      "id": "jardin-bord-n3",
+      "type": "bordure-de-carre",
+      "modele": "bed-border",
+      "x": 327.5,
+      "y": 81,
+      "rotation": 0,
+      "pourquoi": "bordure de la planche du cantonnier, bord nord",
+      "regarde": null,
+      "acte": 3
+    },
+    {
+      "id": "jardin-bord-o1",
+      "type": "bordure-de-carre",
+      "modele": "bed-border",
+      "x": 325,
+      "y": 81.5,
+      "rotation": 1,
+      "pourquoi": "bordure de la planche du cantonnier, bord ouest",
+      "regarde": null,
+      "acte": 3
+    },
+    {
+      "id": "jardin-bord-e1",
+      "type": "bordure-de-carre",
+      "modele": "bed-border",
+      "x": 328,
+      "y": 81.5,
+      "rotation": 1,
+      "pourquoi": "bordure de la planche du cantonnier, bord est",
+      "regarde": null,
+      "acte": 3
+    },
+    {
+      "id": "jardin-bord-o2",
+      "type": "bordure-de-carre",
+      "modele": "bed-border",
+      "x": 325,
+      "y": 82.5,
+      "rotation": 1,
+      "pourquoi": "bordure de la planche du cantonnier, bord ouest",
+      "regarde": null,
+      "acte": 3
+    },
+    {
+      "id": "jardin-bord-e2",
+      "type": "bordure-de-carre",
+      "modele": "bed-border",
+      "x": 328,
+      "y": 82.5,
+      "rotation": 1,
+      "pourquoi": "bordure de la planche du cantonnier, bord est",
       "regarde": null,
       "acte": 3
     },
@@ -8502,6 +8474,17 @@
       "pourquoi": "la bêche du jardinier plantée dans la terre où il a fini de retourner, à trois pas du seau et de la pompe, un mètre en retrait de la bordure: on la reprend en sortant par le coin sud-est",
       "regarde": null,
       "acte": 1
+    },
+    {
+      "id": "jardin-beche-plantee",
+      "type": "beche-plantee",
+      "modele": "spade",
+      "x": 327.5,
+      "y": 81.5,
+      "rotation": 0,
+      "pourquoi": "la bêche du cantonnier, restée plantée dans la planche le jour de la fermeture",
+      "regarde": null,
+      "acte": 3
     },
     {
       "id": "arrosoir-potager-garde",
@@ -8773,8 +8756,8 @@
       "id": "poseurs-caisse",
       "type": "caisse",
       "modele": "crate",
-      "x": 359.5,
-      "y": 81.5,
+      "x": 353.5,
+      "y": 82.5,
       "rotation": 0,
       "pourquoi": "la caisse à tire-fonds, entre les traverses et le banc",
       "regarde": null,
@@ -9183,7 +9166,7 @@
       "x": 328.5,
       "y": 83.5,
       "rotation": 1,
-      "pourquoi": "l'arrosoir percé, laissé au bout de la planche",
+      "pourquoi": "l'arrosoir percé, laissé au coin de la planche",
       "regarde": null,
       "acte": 3
     },
@@ -9444,10 +9427,10 @@
       "id": "poseurs-banc",
       "type": "banc-de-ferme",
       "modele": "bench-farm",
-      "x": 360.5,
-      "y": 83.5,
+      "x": 351.5,
+      "y": 84.5,
       "rotation": 3,
-      "pourquoi": "la halte des poseurs, à 6 m de la voie, près des traverses à poser: on s'y assoit face à la voie",
+      "pourquoi": "la halte des poseurs, à 6 m de l'axe de la voie, entre la voie et les traverses à poser: on s'y assoit face à la voie",
       "regarde": null,
       "acte": 3
     },
@@ -9608,11 +9591,11 @@
     {
       "id": "jardin-planche-1",
       "type": "planche-du-cantonnier",
-      "modele": "wild-herbs",
-      "x": 326.5,
+      "modele": "garden-gone-wild",
+      "x": 327.5,
       "y": 82.5,
       "rotation": 0,
-      "pourquoi": "l'ancien jardin du cantonnier, derrière sa guérite: ce qui repousse seul dans la planche, une chose par saison",
+      "pourquoi": "l'ancien jardin du cantonnier, derrière sa guérite: ce qui repousse seul dans la terre bêchée, une chose par saison, au pied de sa bêche",
       "regarde": null,
       "acte": 3
     },
@@ -9631,8 +9614,8 @@
       "id": "poseurs-brasero",
       "type": "brasero-eteint",
       "modele": "brazier-dead",
-      "x": 358.5,
-      "y": 84.5,
+      "x": 349.5,
+      "y": 85.5,
       "rotation": 0,
       "pourquoi": "le brasero des poseurs, entre le banc et la voie, froid depuis la fermeture",
       "regarde": null,
@@ -9646,6 +9629,17 @@
       "y": 63.5,
       "rotation": 0,
       "pourquoi": "un bouleau: le premier arbre à prendre dans un ballast abandonné",
+      "regarde": null,
+      "acte": 3
+    },
+    {
+      "id": "friche-lorry",
+      "type": "lorry-au-ballast",
+      "modele": "ballast-trolley",
+      "x": 373.5,
+      "y": 84,
+      "rotation": 0,
+      "pourquoi": "le dépôt de ballast des poseurs, à l'écart de la voie: la lorry y attend encore d'être chargée, l'herbe monte autour",
       "regarde": null,
       "acte": 3
     },

@@ -327,6 +327,10 @@
 .lpl-peche[data-phase='pair-epuisette'] .lpl-peche__eaux {
   display: block;
 }
+/* La canne s'est lâchée toute seule (clavier parti): on le lit jusqu'à la touche suivante. */
+.lpl-peche--lache:not([data-phase='closed']) .lpl-peche__consigne {
+  display: block;
+}
 .lpl-peche[data-phase^='pair'] .lpl-peche__jeu,
 .lpl-peche[data-phase='avis'] .lpl-peche__jeu,
 .lpl-peche[data-phase^='pair'] .lpl-peche__repere {
