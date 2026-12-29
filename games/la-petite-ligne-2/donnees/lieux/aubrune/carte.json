@@ -916,9 +916,9 @@
       "id": "ouest-caillou",
       "type": "caillou",
       "x": 314.5,
-      "y": 81.5,
+      "y": 76.5,
       "rotation": 0,
-      "pourquoi": "une pierre du ballast, jetée côté coteau en posant la courbe"
+      "pourquoi": "une pierre descendue de la Côte, arrêtée dans l'herbe"
     },
     {
       "id": "ronces-tranchee-1",
@@ -2375,7 +2375,7 @@
       "x": 370.5,
       "y": 90.5,
       "rotation": 0,
-      "pourquoi": "l'herbe autour de la trouée, au sud"
+      "pourquoi": "l'herbe du creux, qui gagne sur le gravier"
     },
     {
       "id": "friche-m24",
@@ -2455,7 +2455,7 @@
       "x": 367.5,
       "y": 89.5,
       "rotation": 0,
-      "pourquoi": "un buisson au bord de la trouée"
+      "pourquoi": "un buisson au bord du gravier nu"
     },
     {
       "id": "friche-m28",
@@ -4797,7 +4797,7 @@
       "x": 365.5,
       "y": 64,
       "rotation": 3,
-      "pourquoi": "face à la voie: on y guettait la sortie du tunnel"
+      "pourquoi": "face à la voie, en contrebas du portail: on y regardait passer les trains sortis du tunnel"
     },
     {
       "id": "pierre-levee",
@@ -4970,10 +4970,10 @@
     {
       "id": "ouest-branches",
       "type": "branches",
-      "x": 317.5,
-      "y": 71.5,
+      "x": 323.5,
+      "y": 66.5,
       "rotation": 0,
-      "pourquoi": "le bois mort tombé des arbres de la Côte"
+      "pourquoi": "le bois mort tombé du premier arbre de la lisière, à son pied"
     },
     {
       "id": "portillon-muret-e",

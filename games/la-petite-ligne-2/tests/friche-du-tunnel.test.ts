@@ -137,7 +137,8 @@ describe('la friche du tunnel', () => {
     ]);
     // KL02: un coteau boisé ferme le bord est, assez épais pour que la vue la plus
     // large, tournée vers l'est depuis le bord de la friche, n'atteigne pas le bout de la carte (KS01). De
-    // biais (lacet de 45 ou 135 degrés), à 28 m, un coin de l'image le dépasse encore, derrière les arbres.
+    // biais (lacet de 45 ou 135 degrés), à 28 m, un coin de l'image le dépasse encore: derrière les arbres au sud, à nu
+    // au nord (y 67: pelouse, arête et ciel), en attendant que le rendu y sème le bois.
     const plein = (x: number, y: number): boolean =>
       map.blocked.some((r) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h);
     for (let y = 62; y < 100; y++)
@@ -214,6 +215,40 @@ describe('la friche du tunnel', () => {
     const repere = map.interests?.['fouille-est'];
     if (repere === undefined) throw new Error('repère absent');
     expect(Math.hypot(repere.x - fouille.x, repere.y - fouille.y)).toBeLessThan(2);
+  });
+
+  it('PN07: la fouille et son repère tiennent au même nœud, le plus proche des deux', () => {
+    const plan = JSON.parse(
+      readFileSync(new URL('../donnees/lieux/aubrune/plan.json', import.meta.url), 'utf8'),
+    ) as unknown;
+    const noeuds: Record<string, unknown> = {};
+    const lit = (v: unknown): void => {
+      if (typeof v !== 'object' || v === null) return;
+      if ('id' in v && 'noeud' in v && typeof v.id === 'string') noeuds[v.id] = v.noeud;
+      for (const enfant of Object.values(v)) lit(enfant);
+    };
+    lit(plan);
+    expect(noeuds['fouille-courbe']).toBe('te4');
+    expect(noeuds.fouille_est).toBe(noeuds['fouille-courbe']);
+  });
+
+  it('PN05: la pierre à ramasser à l’ouest est dans l’herbe, loin des autres pierres', () => {
+    const caillou = objet('ouest-caillou');
+    expect(sol(caillou.x, caillou.y)).toBe('friche');
+    for (const o of map.objects)
+      if (o.id !== caillou.id && ['rocher', 'caillou'].includes(o.type))
+        expect(Math.hypot(o.x - caillou.x, o.y - caillou.y), o.id).toBeGreaterThan(3);
+  });
+
+  it('PN06: le bois mort de l’ouest est contre la lisière', () => {
+    const bois = objet('ouest-branches');
+    const bord = map.blocked.map((r) =>
+      Math.hypot(
+        Math.max(r.x - bois.x, 0, bois.x - r.x - r.w),
+        Math.max(r.y - bois.y, 0, bois.y - r.y - r.h),
+      ),
+    );
+    expect(Math.min(...bord)).toBeLessThan(1.5);
   });
 
   it('KS04: l’essieu a une roue au sol et l’autre en l’air', () => {

@@ -1803,7 +1803,7 @@ Les six ardoises de chantier (`maison-chantier-*`) avaient été ajoutées à la
 
 ## 21. La friche du tunnel: son bord, ses vides et ses bancs (2026-12-29)
 
-**Le bord est.** La friche s'arrête vers x 372 (elle allait à 379) et le coteau boisé a 12 m d'épaisseur jusqu'au bout de la carte. Raison: à la vue la plus large (28 m), caméra tournée vers l'est, on voyait le bord du monde par-dessus cinq mètres d'arbres, et un trou vers y 66 à 69. Le bois est semé par le rendu, comme les autres bois hors jeu: il n'ajoute aucune donnée. Le contrôle: `tests/friche-du-tunnel.test.ts` (KL02), images avant et après dans `captures/2026-12-28-aubrune-lot-k/tranche16-bord-est.webp`. Limite connue: de biais (lacet de 45 ou 135 degrés) et à la vue la plus large, un coin de l'image dépasse encore la carte derrière les arbres (`tranche17-bord-est-lacets.webp`). **Dû au rendu:** au nord-est (x 372 à 378, y 53 à 62), le bois hors jeu n'a pas d'arbres et l'on voit une pelouse nue infranchissable. Étendre ce semis ferme aussi ces coins, sans un octet de données (décision du 2026-12-29: au semis, pas à la carte).
+**Le bord est.** La friche s'arrête vers x 372 (elle allait à 379) et le coteau boisé a 12 m d'épaisseur jusqu'au bout de la carte. Raison: à la vue la plus large (28 m), caméra tournée vers l'est, on voyait le bord du monde par-dessus cinq mètres d'arbres, et un trou vers y 66 à 69. Le bois est semé par le rendu, comme les autres bois hors jeu: il n'ajoute aucune donnée. Le contrôle: `tests/friche-du-tunnel.test.ts` (KL02), images avant et après dans `captures/2026-12-28-aubrune-lot-k/tranche16-bord-est.webp`. Limite connue: de biais (lacet de 45 ou 135 degrés) et à la vue la plus large, un coin de l'image dépasse encore la carte, derrière les arbres au sud, à nu au nord (`tranche17-bord-est-lacets.webp`). **Dû au rendu:** au nord-est (x 372 à 378, y 53 à 62), le bois hors jeu n'a pas d'arbres et l'on voit une pelouse nue infranchissable. Étendre ce semis ferme aussi ces coins, sans un octet de données (décision du 2026-12-29: au semis, pas à la carte).
 
 Mesuré case par case sur la friche marchable, avec un cadre de jeu de 14 m centré sur le joueur.
 
@@ -1811,13 +1811,24 @@ Mesuré case par case sur la friche marchable, avec un cadre de jeu de 14 m cent
 
 | Cadres sans rien à faire | Printemps | Été | Automne | Hiver |
 |---|---|---|---|---|
-| Nord-ouest, avant puis après | 80,1 → 43,1 % | 51,5 → 36,3 % | 45,1 → 30,0 % | 81,0 → 44,0 % |
-| Sud-ouest, avant puis après | 45,2 → 34,2 % | 40,1 → 29,1 % | 36,5 → 25,5 % | 45,2 → 34,2 % |
+| Nord-ouest, avant puis après | 80,1 → 39,3 % | 51,5 → 30,2 % | 45,1 → 23,9 % | 81,0 → 40,2 % |
+| Sud-ouest, avant puis après | 45,2 → 40,3 % | 40,1 → 35,2 % | 36,5 → 31,6 % | 45,2 → 40,3 % |
 | Nord-est | 25,5 % | 17,0 % | 26,0 % | 34,4 % |
 | Sud-est | 22,8 % | 11,4 % | 20,7 % | 34,9 % |
-| Toute la friche | 30,5 % | 22,3 % | 25,3 % | 36,5 % |
+| Toute la friche | 31,1 % | 22,5 % | 25,5 % | 37,1 % |
 
-« Après »: deux raisons d'aller à l'ouest toute l'année, le bois mort au pied de la Côte (317,5; 71,5) et une pierre du ballast à ramasser, jetée côté coteau en posant la courbe (314,5; 81,5). Pas une fouille: elle avançait la troisième pièce de la maison d'un jour (20 au lieu des 21 du cahier 4.6).
+« Après »: deux raisons d'aller à l'ouest toute l'année, le bois mort sous le premier arbre de la lisière (323,5; 66,5) et une pierre descendue de la Côte, dans l'herbe (314,5; 76,5). Le rendu sème les arbres en évitant les meubles: un meuble posé au pied d'un arbre semé le fait disparaître, il faut regarder l'image après la pose. Pas une fouille: elle avançait la troisième pièce de la maison d'un jour (20 au lieu des 21 du cahier 4.6).
+
+**Aux trois lacets, au zoom de départ et après ramassage** (pire saison, lacets 45, 90 et 135 degrés; mesuré le 2026-12-29, à la main). « Ramassé »: il ne reste que ce qui est permanent (s'asseoir, lire).
+
+| Pire des trois lacets | 14 m | 18 m | 14 m, ramassé | 18 m, ramassé |
+|---|---|---|---|---|
+| Nord-ouest | 42,0 % | 22,1 % | 91,2 % | 83,1 % |
+| Sud-ouest | 40,3 % | 24,6 % | 53,8 % | 38,7 % |
+| Nord-est | 34,4 % | 15,6 % | 35,3 % | 16,6 % |
+| Sud-est | 36,6 % | 23,6 % | 70,7 % | 57,7 % |
+
+Reste dû: une raison permanente au nord-ouest (PN02), proposée et en attente d'accord.
 
 Plus grand vide (distance au meuble, à la voie ou à la lisière la plus proche): 6,7 m, en (360,5; 87,5) et en (334,5; 73,5). Cadres sans aucun meuble: 3,2 %.
 
@@ -1830,8 +1841,8 @@ Plus grand vide (distance au meuble, à la voie ou à la lisière la plus proche
 | guérite (323; 88,5) | la voie, au sud, à 6 m |
 | halte des poseurs (351,5; 84,5) | la voie, à l'ouest, le brasero à côté |
 | signal (342,5; 76) | la voie, à l'est, à 6 m: on voit les rails |
-| tunnel (365,5; 64) | la voie, à l'ouest, à 7 m, en contrebas du portail |
+| tunnel (365,5; 64) | la voie, à l'ouest, à 7 m, en contrebas du portail: on y regardait passer les trains sortis du tunnel |
 
 Le banc du signal était en (338,5; 75), d'où l'on ne voyait que le bord du ballast; celui du tunnel remplace celui de la Côte (316,5; 75), à 20 m de la voie. L'écart d'hiver accepté pour avancer le premier (55,8 % pour 55) n'a plus lieu d'être depuis que le bord est a reculé.
 
-**Le tonneau de la guérite** est sous le bec de la gouttière, qui tombe dans son ouverture; le pilier droit de la façade recule de 9 cm pour lui faire place. Sa boîte chevauche celle de la guérite, c'est voulu, les volumes ne se touchent pas.
+**Le tonneau de la guérite**, ouvert comme les quatre autres tonneaux d'eau (`tonneau-d-eau`), est sous le bec de la gouttière, qui tombe dans son ouverture; le pilier droit de la façade recule de 9 cm pour lui faire place. Sa boîte chevauche celle de la guérite, c'est voulu, les volumes ne se touchent pas.
