@@ -18,6 +18,10 @@ export interface Timings {
    * sauvegarde qui n'avance plus abandonne d'elle-même bien avant (`SaveSync`).
    */
   readonly syncWaitMs: number;
+  /** Réception d'une partie qui n'avance plus: dite au salon, qui propose « Réessayer ». */
+  readonly stallMs: number;
+  /** Lecture ou écriture sans réponse: dite aux joueurs, sans attendre qu'elle revienne. */
+  readonly writeGuardMs: number;
   /** Fermeture en pleine partie: fin décidée par l'hôte, puis résumé du jeu. */
   readonly closingEndMs: number;
   readonly closingSummaryMs: number;
@@ -40,6 +44,8 @@ export interface Timings {
 export const TIMINGS: Timings = {
   compareMs: 20_000,
   syncWaitMs: 60_000,
+  stallMs: 30_000,
+  writeGuardMs: 10_000,
   closingEndMs: 2500,
   closingSummaryMs: 2500,
   closingWritesMs: 10_000,

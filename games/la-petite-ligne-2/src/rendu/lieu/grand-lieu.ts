@@ -291,11 +291,14 @@ export class TiledPlace {
   private queue: number[] = [];
   /**
    * Amorces: une boîte de taille nulle par famille de matériau que le dehors ajoute (volumes
-   * instanciés, façades peintes, foule), en scène pendant `prepare`. Leur programme se compile
-   * ainsi pendant le trajet ou au chargement dans une pièce, une famille par image, et non au
-   * premier pas dehors. Elles ne couvrent aucun point.
+   * instanciés, façades peintes, foule, volumes effacés), en scène pendant `prepare` et tant que
+   * le noir tient (`dark`). Leur programme se compile ainsi pendant le trajet, dans une pièce ou à
+   * l'ouverture de la partie, une famille par image, et non au premier pas dehors. Elles ne
+   * couvrent aucun point.
    */
   private readonly primers = new Group();
+  /** L'image est au noir (`Cut`): les amorces restent en scène. */
+  dark = false;
   /** Tuiles construites d'avance (`prepare`), cachées jusqu'à la prochaine image dehors. */
   private readonly prepared = new Set<number>();
   /** Ce qui a fini d'être préparé (`prepare`): rien à recalculer tant que rien n'a changé. */
@@ -632,14 +635,18 @@ export class TiledPlace {
     this.primers.visible = false;
     this.root.add(this.primers);
     this.addPrimer(this.kit.materials.instanced, 'instances', true);
+    // Un volume effacé (arbre, maison, meuble) est transparent: pour Three.js, un autre programme.
+    const fadedCopy = <T extends Material>(source: T): T => {
+      const copy = t.track(source.clone());
+      copy.transparent = true;
+      copy.depthWrite = false;
+      return copy;
+    };
+    this.addPrimer(fadedCopy(ground), 'volumes-effaces', false);
     const { facade } = this.kit.materials;
     if (facade !== undefined) {
       this.addPrimer(facade, 'facades', false);
-      // Un immeuble effacé est transparent: pour Three.js, un autre programme.
-      const faded = t.track(facade.clone());
-      faded.transparent = true;
-      faded.depthWrite = false;
-      this.addPrimer(faded, 'facades-effacees', false);
+      this.addPrimer(fadedCopy(facade), 'facades-effacees', false);
     }
     if (ink !== null && life.crowd)
       this.addPrimer(t.track(ink.material({ variant: 'crowd' })), 'foule', true, false);
@@ -1311,7 +1318,7 @@ export class TiledPlace {
     subjects: readonly Vec3[],
     toCamera: Vec3,
   ): boolean {
-    this.primers.visible = false;
+    this.primers.visible = this.dark;
     this.readyFor = null;
     this.ring.tilt(toCamera);
     const change = this.ring.update(x, y, viewRadius);

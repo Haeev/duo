@@ -123,6 +123,8 @@ export const INK_SETTINGS = {
      */
     cullFloor: -0.7,
     cullMinSine: 0.05,
+    /** Ce dont le vent peut écarter un sommet de sa boîte (m). */
+    cullSway: 0.6,
     /**
      * Rayon (m) de la sphère d'un personnage autour de la racine de son squelette, pour l'écarter
      * des passes quand il est hors du champ (Three.js le dessine sinon toujours, partout dans le

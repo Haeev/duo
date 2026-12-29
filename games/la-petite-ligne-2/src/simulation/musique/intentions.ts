@@ -35,6 +35,11 @@ export const MUSIC_INTENTS = [
     type: v.literal('music_tune'),
     cents: v.pipe(IntSchema, v.minValue(-100), v.maxValue(100)),
   }),
+  /**
+   * L'écran de musique de ce joueur n'est pas encore prêt (`on`), puis il l'est: le meneur ne lance
+   * pas l'air d'ici là, l'autre manquerait des notes sans les avoir vues.
+   */
+  v.strictObject({ type: v.literal('music_wait'), on: v.boolean() }),
   /** Ranger l'instrument: avant l'air ou en plein milieu, sans rien perdre. */
   v.strictObject({ type: v.literal('music_leave') }),
 ] as const;

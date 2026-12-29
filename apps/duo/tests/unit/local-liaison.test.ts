@@ -244,4 +244,42 @@ describe('liaison provisoire entre deux instances', () => {
       vi.useRealTimers();
     }
   });
+
+  it('« rejoindre » parti sur la connexion que l’autre abandonne: redemandé sur la suivante', async () => {
+    listenFailures.length = 0;
+    const basePort = await freePortPair();
+    const camille = probe(basePort);
+    const sacha = probe(basePort);
+    started.push(camille.liaison, sacha.liaison);
+    for (const [who, pseudo, color] of [
+      [camille, 'Camille', 'orb'],
+      [sacha, 'Sacha', 'crescent'],
+    ] as const)
+      await who.liaison.start({
+        machineId: randomUUID(),
+        appVersion: '0.1.0',
+        profile: { pseudo, color },
+      });
+    await waitFor('les deux se voient', () => camille.peer !== null && sacha.peer !== null);
+    camille.liaison.openSalon({
+      id: 'essai-pont',
+      version: '1.0.0',
+      saveChoice: 'new',
+      save: null,
+    });
+    await waitFor('Sacha voit le salon', () => (sacha.sessions?.peer?.salon ?? null) !== null);
+
+    // Ce que font deux appels croisés: la demande part, l'autre côté a déjà fermé cette connexion.
+    const { link } = sacha.liaison as unknown as {
+      link: { send(message: { t: string }): void; close(): void };
+    };
+    const lost: string[] = [];
+    link.send = (message) => {
+      lost.push(message.t);
+    };
+    sacha.liaison.joinSalon();
+    expect(lost).toEqual(['intent']);
+    link.close();
+    await waitFor('Sacha a rejoint', () => camille.sessions?.own.salon?.guestJoined === true);
+  });
 });

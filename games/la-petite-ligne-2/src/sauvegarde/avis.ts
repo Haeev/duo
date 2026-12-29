@@ -10,24 +10,33 @@ import * as v from 'valibot';
 /** Canal libre du jeu (0 à 9, sauf 7, sont pris: `reseau/canaux.ts`, `reseau/compatibilite.ts`). */
 export const SAVE_NOTICE_CHANNEL = 10;
 
-const SaveNoticeSchema = v.strictObject({ kind: v.picklist(['unsaved', 'unprepared']) });
-export type SaveNoticeKind = v.InferOutput<typeof SaveNoticeSchema>['kind'];
+const SaveNoticeSchema = v.variant('kind', [
+  v.strictObject({ kind: v.literal('unsaved') }),
+  v.strictObject({ kind: v.literal('unprepared') }),
+  /** Ce que la reprise a changé (personnage à recréer), déjà écrit par l'hôte. */
+  v.strictObject({ kind: v.literal('resumed'), text: v.pipe(v.string(), v.maxLength(300)) }),
+]);
+export type SaveNoticeMessage = v.InferOutput<typeof SaveNoticeSchema>;
+export type SaveNoticeKind = Exclude<SaveNoticeMessage['kind'], 'resumed'>;
 
 export interface SaveNotice {
   /** Hôte: le dit ici et chez l'invité. */
   announce(kind: SaveNoticeKind): void;
+  /** Hôte: chez l'invité seulement, l'hôte l'a lu en reprenant la partie. */
+  tellGuest(text: string): void;
   dispose(): void;
 }
 
-export function createSaveNotice(net: Net, show: (kind: SaveNoticeKind) => void): SaveNotice {
+export function createSaveNotice(net: Net, show: (message: SaveNoticeMessage) => void): SaveNotice {
   const channel = net.channel(SAVE_NOTICE_CHANNEL, { mode: 'reliable', schema: SaveNoticeSchema });
-  const off = channel.onMessage((message) => {
-    show(message.kind);
-  });
+  const off = channel.onMessage(show);
   return {
     announce(kind) {
-      show(kind);
+      show({ kind });
       channel.send({ kind });
+    },
+    tellGuest(text) {
+      channel.send({ kind: 'resumed', text: text.slice(0, 300) });
     },
     dispose: off,
   };

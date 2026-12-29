@@ -16,6 +16,7 @@ import { inkTag } from '../encre/conversion';
 import { inkCode, KIND, LAYER } from '../encre/couches';
 import type { WindowLight } from '../encre/matiere';
 import { INK_SETTINGS } from '../encre/reglages';
+import { gameClocks } from './aiguilles';
 import type { BuildingSheet } from './pieces';
 
 const URLS = import.meta.glob<string>('../../../assets/lieux/*/batiments/*.glb', {
@@ -328,6 +329,8 @@ export class PlaceBuildings implements BuildingSource {
                   dark: s.eteint === true,
                 });
               });
+              for (const shown of [geometry, ...[...states.values()].map((s) => s.geometry)])
+                gameClocks.add(`${manifest.lieu}/${id}`, shown);
               this.models.set(`${manifest.lieu}/${id}`, {
                 geometry,
                 height: sheet.hauteur,

@@ -55,13 +55,51 @@ test('l’autre joueur relit au carnet la conversation qu’il a manquée', asyn
   );
 
   // Une seule ligne chez l'invité: l'étape franchie, et où la relire. Rien chez l'hôte.
-  await expect(guest.game().locator('.lpl-ui .notice')).toContainText('À relire au carnet');
+  await expect(guest.game().locator('.lpl-ui .notice')).toContainText('À relire au carnet (C)');
   await expect(host.game().locator('.lpl-ui .notice')).not.toContainText('Étape franchie');
 
   // Caché par un écran, l'avis garde son temps (CK01). Les vraies feuilles de style décident: on
   // pose ici le fond des écrans pleins (celui des archives n'est pas chargé dans ce lieu) et la
   // règle du mode déco, plus longtemps qu'il ne dure.
   const notice = guest.game().locator('.lpl-ui .notice');
+  // L'avis entier, avec l'annonce et le rappel de décision les plus larges à côté (CM07).
+  // Le temps des mesures, la fenêtre se dit en arrière-plan: l'avis attend (CM06).
+  await guest.game().evaluate(() => {
+    document.hasFocus = () => false;
+    const ui = document.querySelector('.lpl-ui');
+    for (const cls of ['decision-rappel', 'annonce']) {
+      const node = document.createElement('div');
+      node.className = `${cls} essai-voisin`;
+      node.textContent = 'Un texte voisin assez long pour prendre toute sa largeur. '.repeat(4);
+      ui?.append(node);
+    }
+  });
+  for (const [width, height] of [
+    [1366, 768],
+    [1536, 864],
+  ] as const) {
+    await guest.page.setViewportSize({ width, height });
+    await guest.page.waitForTimeout(1500);
+    const clash = (): Promise<string[]> =>
+      notice.evaluate((node) => {
+        const a = node.getBoundingClientRect();
+        const hits = [...document.querySelectorAll('.essai-voisin')].filter((other) => {
+          const b = other.getBoundingClientRect();
+          return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+        });
+        const out = a.right > window.innerWidth || node.hasAttribute('hidden');
+        return [...hits.map((h) => h.className), ...(out ? ['hors écran'] : [])];
+      });
+    // Le rendu logiciel est lent à cette taille: la place se cale à l'image suivante.
+    await expect.poll(clash, { message: String(width), timeout: 15_000 }).toEqual([]);
+    await guest.shot(`0-avis-${String(width)}`);
+  }
+  await guest.game().evaluate(() => {
+    for (const node of document.querySelectorAll('.essai-voisin')) node.remove();
+    Reflect.deleteProperty(document, 'hasFocus');
+    window.focus();
+  });
+  await small(guest);
   for (const screen of ['lpl-ed', 'lpl-coop', 'fin', 'deco']) {
     await guest.game().evaluate((name) => {
       const cover = document.createElement(name === 'deco' ? 'style' : 'div');
@@ -80,12 +118,9 @@ test('l’autre joueur relit au carnet la conversation qu’il a manquée', asyn
   const book = guest.game().locator('.lpl-ui .carnet');
   await expect(book).toBeVisible();
   await guest.press('KeyE');
-  // Le carnet s'ouvre sur la suite suivie: on remonte à celle dont l'avis a parlé.
+  // Il s'ouvre sur la suite dont l'avis a parlé, pas sur la suite suivie (CM01).
   await expect(book.locator('.signet[aria-selected=true]')).toHaveAttribute('title', 'Quêtes');
-  for (let i = 0; i < 4 && (await book.locator('.relire__manque').count()) === 0; i++) {
-    await guest.press('KeyW');
-    await guest.page.waitForTimeout(500);
-  }
+  await expect(book.locator('.detail--quete h2')).toContainText('La minute d');
   await expect(book.locator('.relire__manque')).toContainText('sans toi');
   await wide(guest, '1-quete-relire');
   await guest.press('KeyD');

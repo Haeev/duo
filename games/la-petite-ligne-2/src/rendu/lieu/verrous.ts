@@ -17,6 +17,7 @@ import {
   locksOf,
   type PlaceLook,
 } from '../../simulation/lieux/verrous';
+import { RENDER_SETTINGS } from '../reglages';
 import { DECOR_MANIFEST, type DecorManifest } from './decors-manifeste';
 import type { SceneVolume } from './description';
 import { LOCK_LOOK } from './reglages-verrous';
@@ -89,9 +90,10 @@ export interface LockVolumes {
 
 /**
  * Volumes des obstacles: modèle livré à chaque pied (visé), restes s'ils sont livrés (ni visés).
- * Les deux existent toujours; l'état (`lockStates`) dit lequel se dessine. Aucun n'entre dans
- * l'occultation: fermé, l'obstacle est ce contre quoi le joueur bute; effacé dès qu'on s'en
+ * Les deux existent toujours; l'état (`lockStates`) dit lequel se dessine. Fermé, l'obstacle
+ * n'entre pas dans l'occultation: c'est ce contre quoi le joueur bute; effacé dès qu'on s'en
  * approche (rayon du joueur vers la caméra, `occultation.ts`), il laissait un mur invisible.
+ * Levé, on passe dedans ou derrière: des restes assez hauts pour cacher un joueur s'effacent.
  */
 export function lockVolumes(
   place: PlaceContent,
@@ -107,6 +109,7 @@ export function lockVolumes(
     for (const site of look.sites) {
       const show = siteShow(lock, site, manifest);
       const add = (id: string, model: string, aimable: boolean): void => {
+        const height = manifest.models[model]?.size.h ?? LOCK_LOOK.height;
         volumes.push({
           id,
           model,
@@ -118,9 +121,9 @@ export function lockVolumes(
           // un portail de 4 m tourné de 28 degrés sortait d'un mètre de ses cases de collision.
           rotation: site.rotation,
           base: 0,
-          height: manifest.models[model]?.size.h ?? LOCK_LOOK.height,
+          height,
           shape: 'box',
-          occludes: false,
+          occludes: !aimable && height > RENDER_SETTINGS.occlusion.minHeight,
           aimable,
         });
       };

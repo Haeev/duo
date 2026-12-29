@@ -1593,8 +1593,11 @@ def eprouver(d):
             err, _ = controler_acces(c, carte, lire_fiches(), interieurs=list(salles.values()))
         else:
             err, _ = controler(c)
-        ok = any(attendu in e for e in err)
-        print("  %s %s: %s" % ('vu ' if ok else 'RATÉ', nom, next((e for e in err if attendu in e), '(aucune erreur de ce type)')))
+        # Plusieurs morceaux: tous dans la même erreur (le reste du message peut changer).
+        morceaux = (attendu,) if isinstance(attendu, str) else attendu
+        vue = next((e for e in err if all(m in e for m in morceaux)), None)
+        ok = vue is not None
+        print("  %s %s: %s" % ('vu ' if ok else 'RATÉ', nom, vue if ok else '(aucune erreur de ce type)'))
         return ok
 
     def ordre_faux(c):
@@ -1752,7 +1755,7 @@ def eprouver(d):
               ("vanne posée sur l'eau (version 1)", vanne_dans_l_eau, "dans l'eau"), ("porte du gabarit sur la mauvaise façade", porte_mal_gabaritee, "façade"),
               ("ordre des verrous annoncé faux", ordre_faux, "dans les fiches"), ("frênes qui ne barrent que la moitié de l'étranglement", frenes_trop_courts, "se contourne"),
               ("belvédère atteint sans antichambre déclarée", belvedere_non_declare, "hors antichambre"),
-              ("table de l'épicerie sur la baie (signalement 1)", table_epicerie_sur_la_baie, "meuble « lit-pension-1 » (lit-simple, sleep), dans « epicerie-etage »"),
+              ("table de l'épicerie sur la baie (signalement 1)", table_epicerie_sur_la_baie, ("accès, ", "meuble « lit-pension-1 »", "dans « epicerie-etage »", "n'est pas atteignable à pied")),
               ("salle de la maison murée (signalement 2)", salle_fermee_maison, "porte « maison-rdc-esc-maison-cave »"),
               ("escalier du moulin qui fait arriver dans le mur", escalier_dans_le_mur, "hors de « moulin-etage »"),
               ("chaise du café à cheval sur quatre cases", chaise_a_cheval, "posé à cheval"),

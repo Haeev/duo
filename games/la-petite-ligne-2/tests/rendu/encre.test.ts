@@ -619,6 +619,19 @@ describe('mise en route étalée', () => {
     expect(shown(near, 0)).toBe(true);
     expect(shown(away, 0)).toBe(false);
     expect(shown(away, SUN_LAYER)).toBe(false);
+    // Une longue façade dont la sphère touche le champ, mais dont ni la boîte ni l'ombre n'y vont.
+    const long = new Mesh(new BoxGeometry(1, 3, 24).translate(0, 1.5, 0), material);
+    long.position.set(-8, 0, 0);
+    const crossing = new Mesh(long.geometry, material);
+    crossing.position.set(7, 0, 0);
+    for (const mesh of [long, crossing]) {
+      mesh.castShadow = true;
+      root.add(mesh);
+    }
+    long.geometry.computeBoundingSphere();
+    stages.sort(root, view);
+    expect(shown(long, SUN_LAYER)).toBe(false);
+    expect(shown(crossing, SUN_LAYER)).toBe(true);
     // Sans carte du soleil (dedans): les ombres de la lampe restent, rien n'est écarté au soleil.
     view.sun = false;
     stages.sort(root, view);
