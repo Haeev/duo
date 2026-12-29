@@ -495,7 +495,7 @@ export function createServiceScreen(options: ServiceScreenOptions): ServiceScree
     const lines = view.board.map(
       (l) => `${escape(l.text)}${l.imposed ? ` <b>(${T.imposed})</b>` : ''}`,
     );
-    return `<p class="ardoise"><b>${T.board}</b> ${lines.join(', ')}</p>`;
+    return `<p class="ardoise"><b>${T.board}</b> ${lines.join(', ')}</p>${view.card === null ? '' : `<p class="ardoise"><b>${escape(view.card)}</b></p>`}`;
   }
 
   function sideHtml(view: ServiceView): string {

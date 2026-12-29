@@ -39,7 +39,8 @@
   // Niveaux (étoiles): le dernier dont "when" est vrai se joue; le premier est sans condition.
   // "minPatience": seuls viennent les clients au moins aussi patients (s): 45, personne de
   // difficile; 30, tout le monde. Il faut au moins autant de types admis que de couverts.
-  // Facultatif, pour un niveau plus chargé: "start" (ce que crie le patron à l'ouverture), "imposed"
+  // Facultatif, pour un niveau plus chargé: "start" (ce que crie le patron à l'ouverture), "card"
+  // (une ligne sous l'ardoise: pourquoi ce niveau est différent, une cuisson plus longue par exemple), "imposed"
   // (un plat de "impose" en plus à l'ardoise), "pace" { "every", "atLeast", "tail", "wave" } (écart
   // entre deux arrivées, le plus court, la fin sans arrivée, combien poussent la porte d'entrée de
   // jeu), "aim" et "cook" (geste et cuisson, s), "plates" { "clean", "dirty" }, "batch" (deux tickets

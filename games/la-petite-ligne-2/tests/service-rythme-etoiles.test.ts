@@ -1,6 +1,6 @@
 // Rythme de Midi pile aux étoiles 2 à 5, joué par un duo attentif (`ATTENTIVE`: 0,7 s de réflexion
 // entre deux gestes, marche et gestes vrais): personne n'attend plus de dix secondes, les commandes
-// vont de plus en plus vite, et huit clients sur dix sont servis même à cinq étoiles. Relevé sur 28
+// vont de plus en plus vite, et trois clients sur quatre sont servis même à cinq étoiles. Relevé sur 28
 // graines: `simulation/service/README.md`. L'invité tient la salle une fois sur deux.
 import { beforeAll, expect, it } from 'vitest';
 import type { Content } from '../src/donnees/charger';
@@ -14,7 +14,7 @@ const EXPECTED: Readonly<Record<Exclude<Stars, 1>, { share: number; tickets: num
   2: { share: 0.9, tickets: 3 },
   3: { share: 0.8, tickets: 3.7 },
   4: { share: 0.8, tickets: 4.6 },
-  5: { share: 0.8, tickets: 5.5 },
+  5: { share: 0.75, tickets: 4.9 },
 };
 
 let content: Content;

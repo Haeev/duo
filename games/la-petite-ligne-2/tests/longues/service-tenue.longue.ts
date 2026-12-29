@@ -18,9 +18,25 @@ it.each([
   { name: 'hésitants', duo: HESITANT, stars: 1, average: 0.8, worst: SERVICE.success },
   { name: 'lent', duo: SLOW, stars: 2, average: 0.85, worst: 0.65 },
   { name: 'lent', duo: SLOW, stars: 3, average: 0.75, worst: 0.6 },
-  { name: 'attentif', duo: ATTENTIVE, stars: 5, average: 0.8, worst: 0.7 },
+  { name: 'attentif', duo: ATTENTIVE, stars: 5, average: 0.75, worst: 0.65 },
 ] as const)('$stars étoiles, duo $name', ({ duo, stars, average, worst }) => {
   const shares = SEEDS.map((seed) => shareServed(content, stars, seed, duo));
   expect(Math.min(...shares)).toBeGreaterThanOrEqual(worst);
   expect(mean(shares)).toBeGreaterThanOrEqual(average);
 });
+
+// Cinq étoiles nettement plus dures que quatre, sans être fermées à un duo lent (décision du
+// 2026-12-29). Relevé: 28 et 22 services réussis pour le duo rodé, 25 et 7 pour le duo lent.
+it.each([
+  { name: 'attentif', duo: ATTENTIVE, stars: 4, least: 26, most: 28 },
+  { name: 'attentif', duo: ATTENTIVE, stars: 5, least: 17, most: 24 },
+  { name: 'lent', duo: SLOW, stars: 4, least: 20, most: 27 },
+  { name: 'lent', duo: SLOW, stars: 5, least: 2, most: 12 },
+] as const)(
+  '$stars étoiles, duo $name: entre $least et $most services réussis sur 28',
+  ({ duo, stars, least, most }) => {
+    const won = SEEDS.filter((seed) => shareServed(content, stars, seed, duo) >= SERVICE.success);
+    expect(won.length).toBeGreaterThanOrEqual(least);
+    expect(won.length).toBeLessThanOrEqual(most);
+  },
+);

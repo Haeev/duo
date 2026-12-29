@@ -9,7 +9,7 @@ import { proposedStars, serviceView } from '../src/simulation/service/lecture';
 import { offerAt } from '../src/simulation/service/offres';
 import { HAUTEFONTE, openHautefonte } from './aides-hautefonte';
 import { act, contextOf } from './aides-l3';
-import { brasserieAt, HOOKS, SERVICE_ID, STARS_AT, takeAprons } from './aides-midi';
+import { brasserieAt, HOOKS, SERVICE_ID, STARS_AT, takeAprons, type Stars } from './aides-midi';
 import { standAt } from './aides-service';
 
 let content: Content;
@@ -286,4 +286,16 @@ describe('la carte de fin', () => {
     takeAprons(idle);
     expect(finish(idle, 0).feats[1]).toEqual({ what: 'steady', n: 0 });
   });
+});
+
+it('la cuisson plus longue de cinq étoiles se lit sous l’ardoise des deux postes', () => {
+  const cards = (stars: Stars): (string | null | undefined)[] => {
+    const sim = brasserieAt(content, NOON, { wins: STARS_AT[stars] });
+    takeAprons(sim);
+    return [serviceView(sim, 0)?.card, serviceView(sim, 1)?.card];
+  };
+  expect(cards(4)).toEqual([null, null]);
+  const [salle, cuisine] = cards(5);
+  expect(salle).toContain('mijotent plus longtemps');
+  expect(cuisine).toBe(salle);
 });

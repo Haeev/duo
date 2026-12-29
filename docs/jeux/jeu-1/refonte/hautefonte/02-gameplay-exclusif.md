@@ -15,14 +15,14 @@ Auteur: game-designer, 2026-12-04. Demande du client: « introduire des gameplay
 
 ## 2. Les six mécaniques, de la plus sûre à la plus ambitieuse
 
-| Rang | Mécanique | Ce qu'elle apporte | Risque de développement | Dépend de |
-|---|---|---|---|---|
-| 1 | **Les Rapprochements**: l'enquête dans les archives | croiser des papiers à deux, le cœur de l'enquête | moyen (interface de documents, aucune physique) | carnet, dialogues |
-| 2 | **Les correspondances**: le tramway et ses rendez-vous | se retrouver à distance, filature | faible à moyen (un horaire, deux lignes, des événements de calendrier) | horloge, zones d'un seul lieu (ADR 0022) |
-| 3 | **Midi pile**: le service du midi à la brasserie | un coup de feu à deux postes, drôle, immédiat | faible (réutilise cuisine et déplacements) | cuisine (`cuisine.md`), commerces |
-| 4 | **La Vitrine**: relancer un commerce en déclin | un petit commerce qui grossit, déco utile | moyen (réutilise mode déco, vente, passants composés) | mode déco, passants composés |
-| 5 | **Le Poste**: la radio en direct à deux | une émission lue à deux, voix et bruitages | moyen à élevé (rail de repères à reprendre avant prototype) | musique à deux (Aubrune), dialogues à choix |
-| 6 | **La Tournée**: le triporteur et les journaux | conduite et lancer à deux sur un seul véhicule | élevé, **à repenser** (vues, cibles) | brique « véhicule » (draisine d'Aubrune) |
+| Rang | Mécanique                                              | Ce qu'elle apporte                               | Risque de développement                                                | Dépend de                                   |
+| ---- | ------------------------------------------------------ | ------------------------------------------------ | ---------------------------------------------------------------------- | ------------------------------------------- |
+| 1    | **Les Rapprochements**: l'enquête dans les archives    | croiser des papiers à deux, le cœur de l'enquête | moyen (interface de documents, aucune physique)                        | carnet, dialogues                           |
+| 2    | **Les correspondances**: le tramway et ses rendez-vous | se retrouver à distance, filature                | faible à moyen (un horaire, deux lignes, des événements de calendrier) | horloge, zones d'un seul lieu (ADR 0022)    |
+| 3    | **Midi pile**: le service du midi à la brasserie       | un coup de feu à deux postes, drôle, immédiat    | faible (réutilise cuisine et déplacements)                             | cuisine (`cuisine.md`), commerces           |
+| 4    | **La Vitrine**: relancer un commerce en déclin         | un petit commerce qui grossit, déco utile        | moyen (réutilise mode déco, vente, passants composés)                  | mode déco, passants composés                |
+| 5    | **Le Poste**: la radio en direct à deux                | une émission lue à deux, voix et bruitages       | moyen à élevé (rail de repères à reprendre avant prototype)            | musique à deux (Aubrune), dialogues à choix |
+| 6    | **La Tournée**: le triporteur et les journaux          | conduite et lancer à deux sur un seul véhicule   | élevé, **à repenser** (vues, cibles)                                   | brique « véhicule » (draisine d'Aubrune)    |
 
 ### Ordre de production recommandé
 
@@ -35,14 +35,14 @@ Auteur: game-designer, 2026-12-04. Demande du client: « introduire des gameplay
 
 ### Pistes écartées, et pourquoi
 
-| Piste | Décision | Raison |
-|---|---|---|
-| Conduire le tramway (simulation) | écartée | ennuyeuse à répétition; on garde la **ligne** comme réseau et la **conductrice** comme personnage |
-| Écluses du canal à manœuvrer à deux | écartée | trop proche des leviers à étiquettes de l'acte 2 d'Aubrune: même sensation |
-| Marchandage aux Puces (proposer un prix) | écartée | contredit la règle « prix fixes par commerçant » (R34) et alourdit l'économie |
-| Gérer un grand magasin (stocks, salaires) | écartée | de la gestion pure; on lui préfère la Vitrine, qui parle à tout le monde |
-| Course de tramways contre la montre | écartée | pas de risque de renversement, pas d'intérêt: le tramway sert à se retrouver, pas à gagner |
-| Enquête policière à base d'interrogatoires à choix multiples | intégrée dans les Rapprochements | un interrogatoire seul est une conversation; croisé à des papiers, il devient un jeu |
+| Piste                                                        | Décision                         | Raison                                                                                            |
+| ------------------------------------------------------------ | -------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Conduire le tramway (simulation)                             | écartée                          | ennuyeuse à répétition; on garde la **ligne** comme réseau et la **conductrice** comme personnage |
+| Écluses du canal à manœuvrer à deux                          | écartée                          | trop proche des leviers à étiquettes de l'acte 2 d'Aubrune: même sensation                        |
+| Marchandage aux Puces (proposer un prix)                     | écartée                          | contredit la règle « prix fixes par commerçant » (R34) et alourdit l'économie                     |
+| Gérer un grand magasin (stocks, salaires)                    | écartée                          | de la gestion pure; on lui préfère la Vitrine, qui parle à tout le monde                          |
+| Course de tramways contre la montre                          | écartée                          | pas de risque de renversement, pas d'intérêt: le tramway sert à se retrouver, pas à gagner        |
+| Enquête policière à base d'interrogatoires à choix multiples | intégrée dans les Rapprochements | un interrogatoire seul est une conversation; croisé à des papiers, il devient un jeu              |
 
 ## 3. Midi pile: le service du midi
 
@@ -69,26 +69,26 @@ Auteur: game-designer, 2026-12-04. Demande du client: « introduire des gameplay
 
 **Progression sur 15 heures.**
 
-| Moment | Étoiles de service | Nouveautés |
-|---|---|---|
-| Acte 1 (visa de Léonce) | 1 | 8 clients, 3 plats, aucun client difficile |
-| Après Aubier (acte 2) | 2 | 14 clients, 4 types de clients, la dame au chapeau |
-| Après la première suite secondaire | 3 | 20 clients, le critique de la Gazette, plat imposé |
-| Pendant la suite | 4 à 5 | 24 clients, service du soir, « soirée spéciale » aux fêtes |
+| Moment                             | Étoiles de service | Nouveautés                                                 |
+| ---------------------------------- | ------------------ | ---------------------------------------------------------- |
+| Acte 1 (visa de Léonce)            | 1                  | 8 clients, 3 plats, aucun client difficile                 |
+| Après Aubier (acte 2)              | 2                  | 14 clients, 4 types de clients, la dame au chapeau         |
+| Après la première suite secondaire | 3                  | 20 clients, le critique de la Gazette, plat imposé         |
+| Pendant la suite                   | 4 à 5              | 24 clients, service du soir, « soirée spéciale » aux fêtes |
 
-*En jeu depuis le 2026-12-28 (mesures: `src/simulation/service/README.md`):* une étoile s'ouvre au nombre de services **réussis** (75 % des clients servis): 2, 4, 7 puis 11, tant que l'acte 2 et la première suite secondaire ne sont pas en données; leurs faits s'ajouteront à la condition. Quatre types à deux étoiles (gourmand, dame au chapeau, enfant, amoureux), six à partir de trois (critique et pressé). À trois étoiles, 16 clients au lieu des 20 du tableau: à 20, un duo débutant n'y réussissait jamais. À quatre, 20 au lieu de 24, et 21 à cinq: les joueurs notent et débarrassent eux-mêmes. Cinq étoiles se distinguent par l'ouverture (cinq clients d'un coup) et par des plats plus longs à cuire (6,5 s au lieu de 4): un duo rodé y réussit trois services sur quatre, un duo lent un sur quatre.
+_En jeu depuis le 2026-12-28 (mesures: `src/simulation/service/README.md`):_ une étoile s'ouvre au nombre de services **réussis** (75 % des clients servis): 2, 4, 7 puis 11, tant que l'acte 2 et la première suite secondaire ne sont pas en données; leurs faits s'ajouteront à la condition. Quatre types à deux étoiles (gourmand, dame au chapeau, enfant, amoureux), six à partir de trois (critique et pressé). À trois étoiles, 16 clients au lieu des 20 du tableau: à 20, un duo débutant n'y réussissait jamais. À quatre, 20 au lieu de 24, et 21 à cinq: les joueurs notent et débarrassent eux-mêmes. Cinq étoiles se distinguent par l'ouverture (cinq clients d'un coup) et par des plats plus longs à cuire (6,5 s au lieu de 4): c'est la carte du grand jour, Léonce l'annonce et l'ardoise le rappelle aux deux postes: un duo rodé y réussit trois services sur quatre, un duo lent un sur quatre.
 
-*Étoile gagnée, étoile jouée (décision du 2026-12-29):* une étoile ouverte est acquise à vie. L'étoile jouée se choisit au crochet parmi celles ouvertes; par défaut, la dernière réussie plus une. Après deux services ratés de suite, Léonce propose de lui-même une étoile de moins. Une étoile se gagne en réussissant celle d'en dessous à son niveau: 2 services réussis à une étoile, puis 2 à deux, 3 à trois et 4 à quatre. Rejouer plus bas entraîne, et ne débloque rien.
+_Étoile gagnée, étoile jouée (décision du 2026-12-29):_ une étoile ouverte est acquise à vie. L'étoile jouée se choisit au crochet parmi celles ouvertes; par défaut, la dernière réussie plus une. Après deux services ratés de suite, Léonce propose de lui-même une étoile de moins. Une étoile se gagne en réussissant celle d'en dessous à son niveau: 2 services réussis à une étoile, puis 2 à deux, 3 à trois et 4 à quatre. Rejouer plus bas entraîne, et ne débloque rien.
 
-*Rien pour rien (décision du 2026-12-29):* une serviette pliée fait dresser la table plus vite, puis fait patienter qui a commandé. La dernière demi-minute, on range: chaque table remise en état et chaque assiette lavée rapporte 0,05 €. À quatre et cinq étoiles, les serveurs de trop sont un filet: ils ne notent que la commande d'un client à bout de patience, une à la fois.
+_Rien pour rien (décision du 2026-12-29):_ une serviette pliée fait dresser la table plus vite, puis fait patienter qui a commandé. La dernière demi-minute, on range: chaque table remise en état et chaque assiette lavée rapporte 0,05 €. À quatre et cinq étoiles, les serveurs de trop sont un filet: ils ne notent que la commande d'un client à bout de patience, une à la fois.
 
-*Pourquoi changer de poste (décision du 2026-12-29):* Léonce le propose dix secondes, puis un simple signe reste au crochet. Nouvelle équipe: ceux qui attendent regagnent 5 s de patience, et 0,50 € de prime « à quatre mains » si chacun a servi et envoyé une assiette. À une étoile, il le propose à 40 % du service, pour laisser des clients au second serveur.
+_Pourquoi changer de poste (décision du 2026-12-29):_ Léonce le propose dix secondes, puis un simple signe reste au crochet. Nouvelle équipe: ceux qui attendent regagnent 5 s de patience, et 0,50 € de prime « à quatre mains » si chacun a servi et envoyé une assiette. À une étoile, il le propose à 40 % du service, pour laisser des clients au second serveur.
 
-*Ne jamais punir une règle qu'on n'a pas dite (décision du 2026-12-29):* la garniture manquante s'affiche avec l'assiette en main; X dit ce qu'il jette et n'est jamais la seule issue; sortir de la salle affiche un compte à rebours chez les deux. Le critique vient une fois par service, et son avis s'imprime même s'il part sans manger.
+_Ne jamais punir une règle qu'on n'a pas dite (décision du 2026-12-29):_ la garniture manquante s'affiche avec l'assiette en main; X dit ce qu'il jette et n'est jamais la seule issue; sortir de la salle affiche un compte à rebours chez les deux. Le critique vient une fois par service, et son avis s'imprime même s'il part sans manger.
 
-*Carte de fin (décision du 2026-12-29):* elle dit si le service est réussi, le seuil, combien attendaient encore à la fermeture, les services réussis qui manquent pour l'étoile suivante, et à chacun une ligne sur ce qu'il a bien fait. « Votre meilleur service » seulement s'il est réussi, sinon « Record de pourboires ».
+_Carte de fin (décision du 2026-12-29):_ elle dit si le service est réussi, le seuil, combien attendaient encore à la fermeture, les services réussis qui manquent pour l'étoile suivante, et à chacun une ligne sur ce qu'il a bien fait. « Votre meilleur service » seulement s'il est réussi, sinon « Record de pourboires ».
 
-*Horaires:* service du soir et soirée spéciale (le 14 de chaque saison, 19 h à 21 h, toast de Léonce) à partir de quatre étoiles.
+_Horaires:_ service du soir et soirée spéciale (le 14 de chaque saison, 19 h à 21 h, toast de Léonce) à partir de quatre étoiles.
 
 **Récompenses.** Pourboires (6 à 14 € par service pour un duo), les 2 recettes de brasserie de Léonce (sandre meunière et croque du Terminus, 08 section 3.5), tablier de brasserie (tenue), amitié de Léonce.
 
@@ -97,6 +97,7 @@ Auteur: game-designer, 2026-12-04. Demande du client: « introduire des gameplay
 **Aide.** Patience des clients +25 % ou +50 % (état partagé: le réglage le plus haut des deux joueurs).
 
 **Briques de données.**
+
 - `service` (lieu, créneau, ardoise de base, nombre de tables, plafond de clients, pourboire par table).
 - `client-type` (nom, patience, tic, plats aimés, plats détestés, réplique d'arrivée, réplique de départ).
 - `plat` (existant: recette de cuisine, version « service »: durée du geste).
@@ -125,14 +126,14 @@ Auteur: game-designer, 2026-12-04. Demande du client: « introduire des gameplay
 
 **Progression sur 15 heures.**
 
-| Moment | Ce qui s'ouvre |
-|---|---|
-| Acte 1 (étape `kiosque`) | la Ceinture, payante (0,50 €) |
-| Acte 1 (visa des Bains) | le premier rendez-vous: ramener Isma du dépôt des trams aux Bains avant midi |
-| Fin de l'acte 1 (`visas-complets`) | la Rapide, le badge de service gratuit |
-| Acte 2 (les alibis) | la première filature, l'Indicateur complet |
-| Acte 3 | les « rendez-vous doubles » (un lieu par joueur, à la même heure: Casimir reçoit à 11 h et Hector tire la Gazette à 11 h) |
-| Suites secondaires | filatures de l'inspectrice, rendez-vous du Bazar et du cabaret |
+| Moment                             | Ce qui s'ouvre                                                                                                            |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Acte 1 (étape `kiosque`)           | la Ceinture, payante (0,50 €)                                                                                             |
+| Acte 1 (visa des Bains)            | le premier rendez-vous: ramener Isma du dépôt des trams aux Bains avant midi                                              |
+| Fin de l'acte 1 (`visas-complets`) | la Rapide, le badge de service gratuit                                                                                    |
+| Acte 2 (les alibis)                | la première filature, l'Indicateur complet                                                                                |
+| Acte 3                             | les « rendez-vous doubles » (un lieu par joueur, à la même heure: Casimir reçoit à 11 h et Hector tire la Gazette à 11 h) |
+| Suites secondaires                 | filatures de l'inspectrice, rendez-vous du Bazar et du cabaret                                                            |
 
 **Récompenses.** Collection de **tickets** (10 tickets d'époque pour la collection « cartes postales et photos »: l'Indicateur de 1951, le ticket du premier tram, etc.), casquette de conductrice (tenue), amitié de Jo et d'Isma, le record d'Isma (chaque trajet sans attente est noté dans un petit carnet).
 
@@ -141,6 +142,7 @@ Auteur: game-designer, 2026-12-04. Demande du client: « introduire des gameplay
 **Aide.** Les attentes aux arrêts sont réduites de 25 % ou 50 % pour les rendez-vous seulement (jamais les horaires lus); état partagé: le réglage le plus haut des deux joueurs.
 
 **Briques de données.**
+
 - `ligne-de-tram` (id, arrêts dans l'ordre, sens, durées entre arrêts, fréquence, plage horaire).
 - `arret` (id, quartier, repère dans le lieu, panneau d'horaire).
 - `rendez-vous` (id, lieux A et B, heure, consigne du joueur 1, consigne du joueur 2, condition de réussite, fait écrit).
@@ -171,13 +173,13 @@ Auteur: game-designer, 2026-12-04. Demande du client: « introduire des gameplay
 
 **Progression sur 15 heures.**
 
-| Étoiles | Rumeur cumulée pour l'atteindre | Passants par jour | Ce qui s'ouvre |
-|---|---|---|---|
-| 1 | 0 | 5 | la vitrine nettoyée, un thème |
-| 2 | 10 | 12 | 2 thèmes, rayon papeterie (fournisseur trouvé) |
-| 3 | 30 | 22 | rayon jouets, Philomène au comptoir |
-| 4 | 70 | 38 | rayon parapluies et curiosités, affichette personnalisée |
-| 5 | 130 | 60 | file dehors, la grande braderie du Bazar (fête) |
+| Étoiles | Rumeur cumulée pour l'atteindre | Passants par jour | Ce qui s'ouvre                                           |
+| ------- | ------------------------------- | ----------------- | -------------------------------------------------------- |
+| 1       | 0                               | 5                 | la vitrine nettoyée, un thème                            |
+| 2       | 10                              | 12                | 2 thèmes, rayon papeterie (fournisseur trouvé)           |
+| 3       | 30                              | 22                | rayon jouets, Philomène au comptoir                      |
+| 4       | 70                              | 38                | rayon parapluies et curiosités, affichette personnalisée |
+| 5       | 130                             | 60                | file dehors, la grande braderie du Bazar (fête)          |
 
 Seuils de rumeur: un client satisfait donne 1 point, soit environ 9 points par jour (12 clients, trois quarts de satisfaits): la 3e étoile vient en 3 à 4 jours de boutique, la 5e en 14. Ordre de grandeur à vérifier par simulation avant prototype.
 
@@ -190,6 +192,7 @@ Les 4e et 5e étoiles se gagnent dans un deuxième commerce en déclin (l'atelie
 **Aide.** Les envies sont indiquées par une icône discrète, ou un des trois articles proposés est déjà surligné (25 %, 50 %).
 
 **Briques de données.**
+
 - `commerce-en-declin` (id, lieu, fiche de départ, seuils d'étoiles, déblocages par étoile).
 - `theme-de-vitrine` (nom, étiquettes favorisées, texte d'affichette, condition d'ouverture).
 - `article` (existant, plus des `etiquettes`: cadeau, utile, curieux, enfant, fête).
@@ -206,7 +209,7 @@ Les 4e et 5e étoiles se gagnent dans un deuxième commerce en déclin (l'atelie
 **Les objets du jeu.**
 
 - Un **document** a un titre, une date, 3 à 8 lignes de texte et 2 à 6 **champs soulignés** (un nom, une date, un numéro, un tampon, une écriture, une adresse, un montant, une heure).
-- Un **rapprochement** relie deux champs de deux documents: *concorde* (même valeur), *contredit* (valeurs incompatibles) ou *manque* (l'un cite ce que l'autre ne contient pas).
+- Un **rapprochement** relie deux champs de deux documents: _concorde_ (même valeur), _contredit_ (valeurs incompatibles) ou _manque_ (l'un cite ce que l'autre ne contient pas).
 - Une **affaire** est une question (« Qui avait la clé 17 ? ») dont la réponse demande de 2 à 6 rapprochements; quand elle est complète, une conclusion s'écrit au carnet (un fait de l'histoire) et le **Tableau** (un mur de papiers reliés par des ficelles, la page « Enquête » du carnet) l'affiche.
 
 **Règles pas à pas.**
@@ -225,11 +228,11 @@ Les 4e et 5e étoiles se gagnent dans un deuxième commerce en déclin (l'atelie
 
 **L'audience (étape `conseil`, acte 5).** Chaque manche du conseil est un rapprochement entre une pièce de chacun (règle 4), joué à voix haute devant le conseil: chacun lit sa pièce, le second nomme la relation. Une manche manquée se rejoue aussitôt (aucun essai ne compte) et l'aide du pupitre s'applique. Le dossier de {joueur}: registre D15 (p. 211), photo D18, lettre de réouverture. Le dossier de {moitié}: procès-verbaux D16, cartes poinçonnées et Indicateur D17, lettre de gratification.
 
-| Manche | Pièce de {joueur} | Pièce de {moitié} |
-|---|---|---|
-| 1 | D15, registre | D16, procès-verbaux |
-| 2 | D18, photo | D17, cartes et Indicateur (l'heure, 5 h 12) |
-| 3 | lettre de réouverture | lettre de gratification |
+| Manche | Pièce de {joueur}     | Pièce de {moitié}                           |
+| ------ | --------------------- | ------------------------------------------- |
+| 1      | D15, registre         | D16, procès-verbaux                         |
+| 2      | D18, photo            | D17, cartes et Indicateur (l'heure, 5 h 12) |
+| 3      | lettre de réouverture | lettre de gratification                     |
 
 Le conseil se tient le lendemain du dépôt, à 10 h (le lundi si le lendemain est un dimanche); la répétition peut se jouer le matin du conseil, avant la séance. Variante scène: les trois manches deviennent trois répliques à choix où chacun cite la pièce de son dossier.
 
@@ -237,14 +240,14 @@ Le conseil se tient le lendemain du dépôt, à 10 h (le lundi si le lendemain e
 
 **Progression sur 15 heures.**
 
-| Moment | Documents et nouveautés |
-|---|---|
-| Acte 1 (fiche de paie) | 2 documents, 1 rapprochement (tutoriel sur la table de la cuisine) |
-| Acte 2 | 12 documents, tube pneumatique, loupe, 3 affaires (la salle, les clés, les alibis) |
-| Acte 3 | l'annonce et l'ordre d'insertion; le défaut du « e »; la mesure des fenêtres (mesure à deux dans l'immeuble, plans comme documents) |
-| Acte 4 | l'affaire « le comptable »: le registre et les procès-verbaux de 1987 |
-| Acte 5 | le conseil: trois manches de rapprochement en **audience** (règle ci-dessus) |
-| Suites secondaires | les trois enquêtes de l'inspectrice |
+| Moment                 | Documents et nouveautés                                                                                                             |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Acte 1 (fiche de paie) | 2 documents, 1 rapprochement (tutoriel sur la table de la cuisine)                                                                  |
+| Acte 2                 | 12 documents, tube pneumatique, loupe, 3 affaires (la salle, les clés, les alibis)                                                  |
+| Acte 3                 | l'annonce et l'ordre d'insertion; le défaut du « e »; la mesure des fenêtres (mesure à deux dans l'immeuble, plans comme documents) |
+| Acte 4                 | l'affaire « le comptable »: le registre et les procès-verbaux de 1987                                                               |
+| Acte 5                 | le conseil: trois manches de rapprochement en **audience** (règle ci-dessus)                                                        |
+| Suites secondaires     | les trois enquêtes de l'inspectrice                                                                                                 |
 
 **Récompenses.** La loupe (objet de l'enquêteur), la carte de consultant de l'inspectrice, des tampons d'Aubier sur les cartes postales (08, 3.6), l'amitié de Corbière et d'Aubier, des marginales à lire, des conclusions qui changent le monde (un bureau se rouvre, un habitant avoue).
 
@@ -253,6 +256,7 @@ Le conseil se tient le lendemain du dépôt, à 10 h (le lundi si le lendemain e
 **Aide.** Les champs liés clignotent doucement après 20 secondes d'hésitation (25 %), ou un indice écrit s'affiche dans le carnet (50 %).
 
 **Briques de données.**
+
 - `document` (id, titre, date, lignes, `champs`: liste de {nom, type, valeur, texte souligné}, `sur-place`, `trompeur`).
 - `rapprochement` (document A, champ A, document B, champ B, relation, fait écrit, texte du trait, marginale).
 - `affaire` (question, rapprochements nécessaires, conclusion, fait, dossier suivant).
@@ -282,12 +286,12 @@ Le conseil se tient le lendemain du dépôt, à 10 h (le lundi si le lendemain e
 
 **Progression sur 15 heures.**
 
-| Moment | Émissions |
-|---|---|
-| Acte 1 (visa de Colombe) | le bulletin météo de 7 h (5 répliques) |
-| Suite « Le feuilleton de minuit » | 3 émissions de répétition, le direct de la fin (30 répliques) |
-| Après | le journal de 19 h, le jeu radiophonique, 4 feuilletons à cartes |
-| Fête d'automne (Salon de la radio) | une émission publique en direct dans la tour |
+| Moment                             | Émissions                                                        |
+| ---------------------------------- | ---------------------------------------------------------------- |
+| Acte 1 (visa de Colombe)           | le bulletin météo de 7 h (5 répliques)                           |
+| Suite « Le feuilleton de minuit »  | 3 émissions de répétition, le direct de la fin (30 répliques)    |
+| Après                              | le journal de 19 h, le jeu radiophonique, 4 feuilletons à cartes |
+| Fête d'automne (Salon de la radio) | une émission publique en direct dans la tour                     |
 
 **Récompenses.** Casque de régie (tenue), poste de radio à lampes (meuble), disques (collection des 8 airs), courrier des auditeurs (lettres reçues), amitié de Colombe, la **voix reconnue** (des habitants disent « c'est vous, la voix du feuilleton »).
 
@@ -298,6 +302,7 @@ Le conseil se tient le lendemain du dépôt, à 10 h (le lundi si le lendemain e
 **Sans le Poste** (mécanique non développée, ou un seul joueur): le journal de 19 h, le jeu radiophonique et les feuilletons se jouent en scènes à choix (le joueur seul lit puis pose les repères à tour de rôle). Les Hauteurs gardent le jardin des simples et le pigeonnier de Cyprien, le belvédère, la lecture d'Édith chaque matin. **Jeu radiophonique sans rythme**: un joueur lit une carte d'intrigue, l'autre pose les repères dans l'ordre d'une liste, quand il veut; seul compte qu'ils tombent dans la bonne réplique, sans cadence à tenir.
 
 **Briques de données.**
+
 - `emission` (id, titre, durée visée, répliques avec repères, choix de ton, plumes finales).
 - `repere-sonore` (id, touche, son, durée).
 - `carte-d-intrigue` (type, nom, fragments de script, condition).
@@ -330,11 +335,11 @@ Le conseil se tient le lendemain du dépôt, à 10 h (le lundi si le lendemain e
 
 **Progression sur 15 heures.**
 
-| Moment | Parcours |
-|---|---|
-| Acte 3 (la boîte jaune, `tournee`) | variante scène seule (6 adresses jouées en scène) |
-| Suite « Le dernier numéro » (s'ouvre à la fin de `tournee`) | en scène tant que la mécanique repensée n'existe pas; ensuite les 3 tournées et la tournée spéciale |
-| Ensuite | les circuits du samedi, les livraisons de la brasserie (5 adresses), si la mécanique repensée est livrée |
+| Moment                                                      | Parcours                                                                                                 |
+| ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Acte 3 (la boîte jaune, `tournee`)                          | variante scène seule (6 adresses jouées en scène)                                                        |
+| Suite « Le dernier numéro » (s'ouvre à la fin de `tournee`) | en scène tant que la mécanique repensée n'existe pas; ensuite les 3 tournées et la tournée spéciale      |
+| Ensuite                                                     | les circuits du samedi, les livraisons de la brasserie (5 adresses), si la mécanique repensée est livrée |
 
 **Récompenses.** 5 à 9 € par tournée, casquette de porteur (tenue), un triporteur décoratif (meuble), amitié de Clovis, record de course.
 
@@ -343,6 +348,7 @@ Le conseil se tient le lendemain du dépôt, à 10 h (le lundi si le lendemain e
 **Aide.** Les adresses surlignées, le lancer avec une visée plus tolérante (25 %, 50 %), le freinage plus doux (chacun pour son poste).
 
 **Briques de données.**
+
 - `tournee` (id, départ, créneau, parcours, adresses dans l'ordre, obstacles, gain par adresse).
 - `adresse` (id, type, quartier, texte, abonné).
 - `parcours` (tronçons de rue, sens, obstacles à positions).

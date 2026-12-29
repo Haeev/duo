@@ -117,7 +117,7 @@ function order(sim: Sim, n: number): GameEvent[] {
 }
 
 describe('les étoiles', () => {
-  it('s’ouvrent au nombre de services réussis: 1, 2, 3, 4 puis 5, avec 8 à 24 clients', () => {
+  it('s’ouvrent au nombre de services réussis: 1, 2, 3, 4 puis 5, avec 8 à 21 clients', () => {
     const at = (wins: number): number[] => {
       const level = levelOf(brasserieAt(content, NOON, { wins }), def());
       return [level.stars, level.clients];
@@ -131,8 +131,8 @@ describe('les étoiles', () => {
       [3, 16],
       [4, 20],
       [4, 20],
-      [5, 24],
-      [5, 24],
+      [5, 21],
+      [5, 21],
     ]);
   });
 
@@ -195,7 +195,7 @@ describe('le service du soir et la soirée spéciale', () => {
     const state = stateOf(sim);
     expect(state.session).toBe('soir');
     expect((state.end - state.start) / SIM_HZ).toBeCloseTo(250, 0);
-    expect(state.clients).toHaveLength(24);
+    expect(state.clients).toHaveLength(20);
     // Les cheminots dînent après le dernier train.
     expect(state.clients.some((c) => c.type === 'cheminot')).toBe(true);
     expect(serviceView(sim, 0)?.name).toBe('Service du soir');

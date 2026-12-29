@@ -220,7 +220,8 @@
         "orders": 3,
         "spare": true
       },
-      "start": "Midi ! Cinq étoiles ! À la locomotive, on n'en avait qu'une: le phare !",
+      "start": "Midi ! Cinq étoiles, la carte du grand jour ! Ça mijote plus longtemps: lancez vos plats tôt !",
+      "card": "Carte du grand jour: les plats mijotent plus longtemps.",
       "batch": true,
       "cook": 6.5,
       "rush": true

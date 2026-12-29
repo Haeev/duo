@@ -144,6 +144,8 @@ export const ServiceLevelSchema = v.strictObject({
   ),
   /** Ce que crie le patron à l'ouverture de ce niveau (à la place de `lines.start`). */
   start: v.exactOptional(Shout),
+  /** Écrit sous l'ardoise des deux postes: pourquoi ce niveau n'est pas comme les autres. */
+  card: v.exactOptional(Shout),
 });
 export type ServiceLevelDef = v.InferOutput<typeof ServiceLevelSchema>;
 

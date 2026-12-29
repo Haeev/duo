@@ -291,6 +291,8 @@ interface CommonView {
   /** Patience des clients allongée par l'aide partagée (%), 0: aucune aide. */
   readonly assist: number;
   readonly board: readonly BoardLine[];
+  /** Ce que l'ardoise annonce à ce niveau (la carte du grand jour), `null`: rien. */
+  readonly card: string | null;
   /** L'assiette oubliée attend au passe-plat, sous sa cloche. */
   readonly bell: boolean;
   /** Avancement du service, de 0 à 1, et secondes réelles qui restent. */
@@ -433,6 +435,7 @@ export function serviceView(look: ServiceLook, player: PlayerIndex): ServiceView
     stars: state.stars,
     assist: Math.round((state.patience - 1) * 100),
     board,
+    card: def.levels.find((l) => l.stars === state.stars)?.card ?? null,
     bell: state.bell?.state === 'pass',
     progress,
     secondsLeft: Math.max(0, (state.end - tick) / SIM_HZ),
