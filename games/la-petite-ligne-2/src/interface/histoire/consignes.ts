@@ -113,7 +113,10 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
   let successUntil = 0;
   let messageUntil = 0;
   const notices = createNotices();
-  /** Les scènes rangées dont le dernier appel est déjà lu. */
+  /**
+   * Les scènes rangées dont le dernier appel est déjà lu, avec le jour. Jamais vidé: l'invité ne
+   * reçoit pas la liste entière, seul le jour vaut pareil sur les deux machines.
+   */
   const called = new Set<string>();
   const doneBy = new Set<PlayerIndex>();
   let visible = false;
@@ -140,16 +143,15 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
 
   /** Le dernier appel de chaque scène rangée, une fois: il entre dans la file quand il commence. */
   function callShelved(world: ReadonlyWorld, me: PlayerIndex, now: number): void {
-    const paused = world.common.story?.paused;
-    // Pendant un embarquement, l'invité ne la reçoit plus: elle n'est pas neuve pour autant.
-    if (paused === undefined && world.common.travel === null) called.clear();
-    for (const { id } of paused ?? []) {
+    const { day, story } = world.common;
+    for (const { id } of story?.paused ?? []) {
+      const key = `${id}:${String(day)}`;
       const text = (): string | null => {
         const at = latest?.world;
         return at === undefined ? null : pausedText(options.content, at, me, id);
       };
-      if (called.has(id) || text() === null) continue;
-      called.add(id);
+      if (called.has(key) || text() === null) continue;
+      called.add(key);
       notices.push({ text, ms: HISTOIRE_SETTINGS.missedMs, held: () => busy() || talking() }, now);
     }
   }
@@ -493,7 +495,13 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
         );
       }
       if (event.type === 'scene_ended' && event.missed !== undefined && world !== undefined) {
-        const text = missedText(options.content, world.common.place, event.scene, event.missed);
+        const text = missedText(
+          options.content,
+          world.common.place,
+          event.scene,
+          event.missed,
+          world.common.day,
+        );
         notices.push(
           { text: () => text, ms: HISTOIRE_SETTINGS.missedMs, held: () => busy() || talking() },
           now,

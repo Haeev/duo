@@ -112,6 +112,8 @@ describe('récoltables des données', () => {
     };
     let count = 0;
     for (const [id, sheet] of Object.entries(raw.models)) {
+      if (sheet.source === 'reperes-communs')
+        expect(sheet.triangles / (sheet.plants ?? 1), id).toBeLessThanOrEqual(sheet.budget);
       if (sheet.source !== 'recoltables-aubrune') continue;
       count += 1;
       expect(sheet.triangles / (sheet.plants ?? 1), id).toBeLessThanOrEqual(sheet.budget);

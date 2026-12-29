@@ -14,6 +14,8 @@ repere = 200
 
 [materiaux]
 pierre = { couche = "face" }
+bois = { couche = "grain" }
+metal = { couche = "plain" }
 terre = { couche = "dirt" }
 
 [teintes]
@@ -21,6 +23,11 @@ terre_billon = ["#B08D62", "#A5835B", "#BA986C"]
 terre_billon_dessus = ["#C29F73"]
 quartz = ["#F7F2E4", "#EFE6CE"]
 creux = ["#5C4531"]
+bois_meuble = ["#A87A46", "#9C7040", "#B4854F"]
+bois_clair = ["#D7A86A", "#CC9C60", "#DDB277", "#E1BC85"]
+fer = ["#4A4D52", "#3F4247"]
+laiton = ["#C8A150"]
+noir = ["#1E1815"]
 
 [[modeles]]
 id = "dig-spot"
@@ -28,3 +35,12 @@ famille = "repere"
 sorte = "fouille"
 graine = 311
 etats = ["bare"]
+
+# Pas un repère de fouille: un objet commun posé sur un meuble. Il sert à tout commerce sans vendeur
+# (`donnees/_gabarits/commerce-sans-vendeur.jsonc`), quel que soit le lieu.
+[[modeles]]
+id = "coin-box"
+famille = "repere"
+sorte = "tronc-a-fente"
+graine = 313
+pourquoi = "tronc à fente (0,2 x 0,27 m), cerclé de fer, cadenas devant: on y laisse sa pièce quand personne ne tient la table"

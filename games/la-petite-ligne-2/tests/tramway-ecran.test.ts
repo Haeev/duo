@@ -131,6 +131,27 @@ describe('chacun sait où est l’autre', () => {
     }
   });
 
+  it('seul au palier pendant que l’autre roule: la scène l’attend, on le lui dit une fois (RA01)', () => {
+    const sim = inTown(content, h(10, 5));
+    const seats = screens(sim);
+    const at = content.places[HAUTEFONTE]?.map.points['palier-cinquieme'];
+    if (at === undefined) throw new Error('palier');
+    remember(contextOf(sim), 'hautefonte.acte1.escalier', 'ouvert', 'duo');
+    atDoor(sim, 0);
+    wait(sim, 0.1);
+    act(sim, 0, { type: 'act' });
+    until(sim, h(10, 20));
+    const told = (me: PlayerIndex): string | undefined =>
+      seats[me].screen.frame(sim.world, me, false)?.text;
+    expect(told(1)).toBeUndefined();
+    put(sim, 1, at.x, at.y, 0);
+    expect(plain(told(1) ?? '')).toBe(
+      'La suite se joue à deux : Ada est en tram, de retour à 10 h 52. Attends ici, ou reviens à cette heure-là',
+    );
+    expect(told(1)).toBeUndefined();
+    expect(told(0)).toBeUndefined();
+  });
+
   it('après minuit, le coup d’œil dit que le service est fini et quand il reprend', () => {
     const sim = inTown(content, h(23, 58));
     const hud = createAgendaHud(root as unknown as HTMLElement, content);
@@ -390,5 +411,52 @@ describe('les portes', () => {
     until(sim, h(10, 52.1));
     seats[0].screen.frame(sim.world, 0, false);
     expect(strips()[0]).toContain('Les portes s’ouvrent');
+  });
+});
+
+describe('au lecteur d’écran', () => {
+  it('l’arrêt quand il change, puis chaque réplique avec qui parle, une seule fois; jamais tout le bandeau', () => {
+    const sim = inTown(content, h(10, 5));
+    const { screen } = screens(sim)[0];
+    const zone = (name: string): FakeElement => {
+      // Deux écrans sur la même page: celui du joueur 0 est le premier.
+      const found = root.querySelector(`.${name}`);
+      if (found === null) throw new Error(name);
+      return found;
+    };
+    const strip = zone('lpl-tram-strip');
+    atDoor(sim, 0);
+    wait(sim, 0.1);
+    act(sim, 0, { type: 'act' });
+    const stops: string[] = [];
+    const lines: string[] = [];
+    const hear = (heard: string[], name: string): void => {
+      const text = plain(zone(name).textContent);
+      if (text !== '' && text !== heard.at(-1)) heard.push(text);
+    };
+    while (sim.world.minutes < h(10, 53)) {
+      wait(sim, 0.2);
+      screen.frame(sim.world, 0, false);
+      hear(stops, 'tram-arret-dit');
+      hear(lines, 'tram-replique-dite');
+    }
+    expect(stops).toEqual([
+      'Départ à 10 h 12 : Gare',
+      'Prochain arrêt : Port',
+      'Prochain arrêt : Arcades',
+      'Prochain arrêt : Hauteurs',
+      'Prochain arrêt : Gare',
+    ]);
+    expect(lines.length).toBeGreaterThan(6);
+    for (const line of lines) expect(line).toMatch(/^[^:]+ : \S/);
+    expect(strip.getAttribute('role')).toBeNull();
+    expect(strip.getAttribute('aria-live')).toBeNull();
+    expect(strip.querySelector('[aria-live]')).toBeNull();
+    // Descendu: plus rien à redire.
+    act(sim, 0, { type: 'act' });
+    wait(sim, 0.2);
+    screen.frame(sim.world, 0, false);
+    expect(zone('tram-arret-dit').textContent).toBe('');
+    expect(zone('tram-replique-dite').textContent).toBe('');
   });
 });

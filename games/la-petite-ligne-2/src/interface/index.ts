@@ -55,6 +55,7 @@ import { createArchiveScreenOnDemand } from './rapprochements/a-la-demande';
 import { createServiceScreenOnDemand } from './service/a-la-demande';
 import { tram as tramDoor } from '../simulation/tramway/porte';
 import { createTramScreenOnDemand } from './tramway/a-la-demande';
+import type { TramNotice } from './tramway/index';
 import type { SkittlesInput } from './quilles/index';
 import type { SkittlesTable } from '../simulation/quilles/table';
 import type { StageSoundPort } from './musique/index';
@@ -488,6 +489,9 @@ export function createInterface(options: InterfaceOptions): GameInterface {
     return view.localIndex();
   }
 
+  function tramSays(notice: TramNotice | null): void {
+    if (notice !== null) hud.queueNotice('train', notice.text, 0, notice.key);
+  }
   function streetSays(notice: string | null): void {
     if (notice !== null) hud.notice(now, 'info', notice);
   }
@@ -589,8 +593,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
     const vehicleNotice = vehicleGauge.onEvent(event, me, now);
     if (vehicleNotice !== null) hud.notice(now, 'train', vehicleNotice);
     streetSays(street.onEvent(event, me, now));
-    const tramNotice = tram.onEvent(event, me, now);
-    if (tramNotice !== null) hud.queueNotice('train', tramNotice.text, 0, tramNotice.key);
+    tramSays(tram.onEvent(event, me, now));
     switch (event.type) {
       case 'refused':
         if (event.player === me) dialogue.unlock();
@@ -1349,7 +1352,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       orderScreen.frame(world, me, now);
       worksite.frame(world, me, now);
       street.frame(world, me, now);
-      tram.frame(world, me, notebook.isOpen());
+      tramSays(tram.frame(world, me, notebook.isOpen()));
       kitchen.frame(dtMs);
       stage.frame(dtMs);
       deco.frame();

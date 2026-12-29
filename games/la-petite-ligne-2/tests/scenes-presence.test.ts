@@ -157,8 +157,7 @@ describe('présence des joueurs pendant une attente', () => {
     ]);
     expect(missedText(content, AUBRUNE, 'l-autorail-creme')).toMatch(/L'autorail crème.*5\sh\s12/);
     const party = missedText(content, AUBRUNE, 'le-lumignon-de-la-barriere');
-    expect(party).toMatch(/20\sh\s30/);
-    expect(party).toContain('Nuit des lumignons');
+    expect(party).toMatch(/le\s13 de l’été, à\s10\sh/);
   });
 
   it('une scène rangée dont l’heure passe s’annonce aussi (AS01)', () => {
@@ -311,7 +310,9 @@ describe('présence des joueurs pendant une attente', () => {
       if (later === 'le lendemain') sim.world.common.day += 1;
       sim.world.minutes = later === 'le lendemain' ? 700 : 1080;
       expect(untilMissed(sim, LONG), later).toEqual(['les-lisses-en-fleurs']);
-      expect(missedText(content, AUBRUNE, 'les-lisses-en-fleurs')).toMatch(/prochaine fête/);
+      expect(missedText(content, AUBRUNE, 'les-lisses-en-fleurs')).toMatch(
+        /rendez-vous le\s13 du printemps, à\s10\sh/,
+      );
     }
   });
 
@@ -386,7 +387,9 @@ describe('présence des joueurs pendant une attente', () => {
     const text = missedText(content, AUBRUNE, 'l-autorail-creme', 'late');
     expect(text).toMatch(/5\sh\s12/);
     expect(text).not.toMatch(/plus là/);
-    expect(missedText(content, AUBRUNE, 'les-lisses-en-fleurs', 'late')).toMatch(/prochaine fête/);
+    expect(missedText(content, AUBRUNE, 'les-lisses-en-fleurs', 'late')).toMatch(
+      /rendez-vous le\s13 du printemps, à\s10\sh/,
+    );
   });
 
   it('rouverte bien après l’heure, on a une minute pour refaire le geste (AZ05)', () => {
@@ -435,7 +438,7 @@ describe('présence des joueurs pendant une attente', () => {
     both(sim, 'portail');
     sim.world.minutes = 200;
     const note = sceneCardModel(sim.world, content, 1)?.note ?? '';
-    expect(note).toMatch(/revenez/);
+    expect(note).toMatch(/reviens/);
     expect(note).not.toMatch(/point marqué/);
   });
 

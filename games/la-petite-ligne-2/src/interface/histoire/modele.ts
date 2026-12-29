@@ -14,7 +14,7 @@ import { gestureSpot, lastCall, type LastCall } from '../../simulation/scenes/at
 import { sceneView } from '../../simulation/scenes/lecture';
 import { moodOfEmote, type PortraitMood } from '../portrait';
 import { fill } from '../textes';
-import { againText } from './retour';
+import { returnOf, returnText, type SceneReturn } from '../../simulation/quetes/retour';
 import { HISTOIRE_TEXTS } from './textes';
 
 function otherOf(player: PlayerIndex): PlayerIndex {
@@ -205,6 +205,12 @@ function rowsFor(
   });
 }
 
+/** Laquelle des fins d'un dernier appel vaut pour ce retour. */
+export function againKey(back: SceneReturn | null): 'same' | 'opening' | 'none' {
+  if (back === null) return 'none';
+  return back.opens ? 'opening' : 'same';
+}
+
 /** La phrase du dernier appel; `marked`: un point est marqué au sol pour ce joueur. */
 function callText({ ask, both }: LastCall, marked: boolean): string {
   const texts = HISTOIRE_TEXTS.scene.lastCall;
@@ -238,6 +244,8 @@ export function sceneCardModel(
   // Le repère au sol ne se dessine que pour un geste à faire quelque part.
   const marked = mine.some((row) => row.gesture !== null && row.gesture.target !== null);
   const late = def === undefined ? null : lastCall({ world, content }, def, run, me);
+  const back = late === null ? null : returnOf(content, run.place, run.id, world.common.day);
+  const texts = HISTOIRE_TEXTS.scene;
   return {
     scene: view.scene,
     beat: run.beat,
@@ -252,9 +260,9 @@ export function sceneCardModel(
     note:
       late === null
         ? view.beat.note
-        : fill(callText(late, marked), {
+        : fill(callText(late, marked) + texts.again[againKey(back)], {
             nom: world.players[otherOf(me)].name,
-            suite: againText(content, run.place, run.id),
+            retour: back === null ? '' : returnText(back),
           }),
     allDone: rows.length > 0 && rows.every((row) => row.done),
   };
