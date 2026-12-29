@@ -17,6 +17,7 @@ import {
   playThrough,
   quietAubrune,
   sceneNow,
+  stationOnly,
   stepHeld,
 } from './aides-scenes';
 
@@ -52,7 +53,12 @@ describe('pendant une scène jouée à deux', () => {
 
   it('le congé de Rosalie arrive après l’appel du registre, une seule fois', () => {
     const day = 55;
-    const sim = quietAubrune(content, 640, day, ['acte3.fini', 'soupe.fini', 'veillee.premiere']);
+    // Elle ne quitte pas le quartier de la gare: ses seuls meubles suffisent.
+    const sim = quietAubrune(stationOnly(content), 640, day, [
+      'acte3.fini',
+      'soupe.fini',
+      'veillee.premiere',
+    ]);
     both(sim, 'quai');
     wait(sim, 1);
     // La rame du matin est repartie sans elle; il est presque 22 h, l'heure où elle rentre.
