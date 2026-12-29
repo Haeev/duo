@@ -15,11 +15,11 @@ export const TRAFFIC = {
   guess: 30,
   /** Place gardée devant une personne, et à côté d'elle (m). */
   person: { ahead: 2, side: 0.6 },
-  /** Place gardée derrière le véhicule de devant, et tout autour des autres (m). */
-  car: { ahead: 1.5, side: 0.2 },
+  /** Place gardée derrière le véhicule de devant, autour des autres, et au plus juste (m). */
+  car: { ahead: 1.5, side: 0.2, squeeze: 0.02 },
   /** Passage des piétons: marge autour du passant, recul de la voiture qui attend,
-   * passages voisins réunis, et distance où l'on regarde encore une fois engagé (m). */
-  crossing: { side: 0.5, back: 0.6, join: 3, look: 1 },
+   * place laissée à une personne près de sa route, à un joueur (pendant `patience` secondes), passages voisins réunis, et distance où l'on regarde encore une fois engagé (m). */
+  crossing: { side: 0.5, standing: 1, player: 6, patience: 30, back: 0.6, join: 3, look: 1 },
   /** Écart d'au moins tant (m) entre deux véhicules à l'heure (contrôle à la fabrication). */
   clear: 0.5,
 } as const;

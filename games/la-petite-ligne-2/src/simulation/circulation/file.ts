@@ -20,6 +20,11 @@ export interface TrafficPoint {
   readonly y: number;
 }
 
+/** Un joueur ou un habitant. */
+export interface TrafficPerson extends TrafficPoint {
+  readonly player: boolean;
+}
+
 /** Ce que voit la circulation à une décision. */
 export interface TrafficInput {
   /** L'horloge du jeu, en secondes réelles depuis le premier jour. */
@@ -27,7 +32,7 @@ export interface TrafficInput {
   /** Temps réel passé depuis la décision d'avant (s). */
   readonly dt: number;
   /** Joueurs et habitants: on ne sait pas où ils vont, on s'arrête devant eux. */
-  readonly people: readonly TrafficPoint[];
+  readonly people: readonly TrafficPerson[];
   /** Les passants de la foule dans `ahead` secondes: on le sait, leur marche se calcule. */
   readonly walkers: (ahead: number) => readonly TrafficPoint[];
 }
@@ -130,6 +135,8 @@ export class Traffic {
   readonly poses: readonly TrafficPose[];
   readonly moments: readonly TrafficMoment[];
   readonly holds: TrafficHold[];
+  /** Depuis combien de temps chacun attend une personne (s). */
+  private readonly waits: Float64Array;
   private readonly crossings: readonly (readonly TrafficCrossing[])[];
   private now = Number.NaN;
   private readonly nextMoment = freshMoment();
@@ -144,6 +151,7 @@ export class Traffic {
     this.poses = plan.cars.map(freshPose);
     this.moments = plan.cars.map(freshMoment);
     this.holds = plan.cars.map(() => null);
+    this.waits = new Float64Array(plan.cars.length);
     this.crossings = plan.cars.map((car) => {
       const known = byTour.get(car.tour);
       if (known !== undefined) return known;
@@ -303,6 +311,7 @@ export class Traffic {
   private go(car: TrafficCar, i: number, next: number, input: TrafficInput): void {
     const hold = this.blocked(car, i, next, input);
     this.holds[i] = hold;
+    this.waits[i] = hold === 'person' ? (this.waits[i] ?? 0) + input.dt : 0;
     if (hold === null) this.set(car, i, next);
   }
 
@@ -346,7 +355,10 @@ export class Traffic {
     });
   }
 
-  /** Au bord d'un passage, il ne s'engage que s'il peut le franchir d'un trait. */
+  /**
+   * Au bord d'un passage, il ne s'engage que s'il peut le franchir d'un trait: personne en travers,
+   * ni sur sa route jusqu'à la sortie, ni assez près pour s'y mettre pendant qu'il passe.
+   */
   private crossingTaken(
     car: TrafficCar,
     i: number,
@@ -373,6 +385,12 @@ export class Traffic {
         poseOf(car, probe, pose);
         for (const p of input.walkers(q))
           if (touches(pose, wide, p, settings.crossing.side)) return 'crossing';
+        for (const p of input.people) {
+          // Un joueur peut changer d'avis: on lui laisse de la place, mais pas toute la journée.
+          const near = p.player && (this.waits[i] ?? 0) < settings.crossing.patience;
+          const side = near ? settings.crossing.player : settings.crossing.standing;
+          if (touches(pose, wide, p, side)) return 'person';
+        }
         if (this.hitsCar(car, i, pose, settings.car.side)) return 'car';
       }
     }
@@ -393,7 +411,10 @@ export class Traffic {
       const at = this.poses[k];
       if (k === self || other === undefined || at === undefined) continue;
       if (Math.abs(at.x - pose.x) > reach || Math.abs(at.y - pose.y) > reach) continue;
-      if (clearance(pose, car.tour.car, at, other.tour.car) < margin) return true;
+      // Deux files qui se rejoignent et s'attendent l'une l'autre: on passe au plus juste.
+      const stuck = this.holds[k] === 'car' && other.tour !== car.tour;
+      const least = stuck ? Math.min(margin, this.plan.settings.car.squeeze) : margin;
+      if (clearance(pose, car.tour.car, at, other.tour.car) < least) return true;
     }
     return false;
   }

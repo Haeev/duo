@@ -74,7 +74,7 @@ function run(traffic: Traffic, from: number, to: number, scene: Scene = {}): num
     traffic.step({
       now,
       dt: DT,
-      people: scene.people?.(now) ?? [],
+      people: (scene.people?.(now) ?? []).map((p) => ({ ...p, player: true })),
       walkers: (ahead) => scene.walkers?.(at + ahead) ?? nobody(),
     });
     scene.each?.(now);
