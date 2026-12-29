@@ -64,6 +64,8 @@ export interface LiaisonOptions {
   readonly setup?: 'done' | 'in-progress';
   /** La mémoire, illisible deux lancements de suite, a été gardée à part et refaite. */
   readonly onMemoryRemade?: () => void;
+  /** La mémoire ne se lit toujours pas, quelques secondes après le lancement; puis elle se lit. */
+  readonly onMemoryHeld?: (held: boolean) => void;
   /** Ce Duo a déjà des données d'un duo (sauvegardes): sans clé connue, la suite demande un code. */
   readonly partnerExpected?: () => boolean;
   /** Clés des duos et adresses retenues (`createFileStore(<userData>/reseau.json)` en production). */
@@ -212,6 +214,8 @@ function compareSemver(a: string, b: string): number {
 const STOP_WRITE_MS = 6000;
 /** Écriture à refaire, ou fichier encore tenu. */
 const MEMORY_CHECK_MS = 1000;
+/** Relectures avant de le dire: un antivirus rend souvent la main entre-temps. */
+const HELD_CHECKS = 10;
 /** Au lancement, l'écoute n'attend pas davantage. */
 const START_WRITE_MS = 1000;
 /** Un fichier qui ne s'écrit jamais se retente de moins en moins souvent. */
@@ -280,8 +284,20 @@ export function createLiaison(options: LiaisonOptions): Liaison {
   let externalPlaying = false;
   let loadedKeys: ReadonlySet<string> = new Set();
   /** Clés d'un `reseau.json` tenu au lancement: relues, elles servent aussitôt. */
+  let recalling = false;
+  let heldChecks = 0;
   const recall = async (): Promise<void> => {
+    if (recalling) return;
+    recalling = true;
     const found = (await store.recover?.()) ?? EMPTY_MEMORY;
+    recalling = false;
+    if (store.held?.() === true) {
+      heldChecks += 1;
+      if (heldChecks === HELD_CHECKS) options.onMemoryHeld?.(true);
+    } else {
+      if (heldChecks >= HELD_CHECKS) options.onMemoryHeld?.(false);
+      heldChecks = 0;
+    }
     if (found.pairings.length === 0 && found.addresses.length === 0) return;
     memory = withRecovered(memory, found, loadedKeys);
     log('memoire-retrouvee', { cles: found.pairings.length });

@@ -4,6 +4,8 @@ import { mkdir, mkdtemp, readFile, readdir, stat, writeFile } from 'node:fs/prom
 import os from 'node:os';
 import path from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { createLiaison } from '../src/liaison.ts';
+import { SimNetwork } from '../src/sim/network.ts';
 import { createFileStore } from '../src/store.ts';
 import type { LinkMemory } from '../src/store.ts';
 
@@ -147,5 +149,94 @@ describe('fichier illisible pour de bon', () => {
     }
     expect(await readFile(`${file}.abime`, 'utf8')).toBe('premier');
     expect(await readFile(`${file}.abime-2`, 'utf8')).toBe('second');
+  });
+});
+
+describe('fichier muet: aucune réponse du disque', () => {
+  it('le lancement continue, une seule lecture reste ouverte, et c’est dit', async () => {
+    const file = await folder();
+    let calls = 0;
+    let answer: (text: string) => void = () => undefined;
+    let sound = false;
+    const store = createFileStore(file, {
+      heldMs: 60,
+      read: (name) => {
+        if (sound || name !== file) return readFile(name, 'utf8');
+        calls += 1;
+        return new Promise((resolve) => {
+          answer = resolve;
+        });
+      },
+    });
+    expect(await store.load()).toEqual(EMPTY);
+    expect([store.held?.(), store.damaged?.()]).toEqual([true, true]);
+    for (let turn = 0; turn < 3; turn += 1) await store.recover?.();
+    expect(calls).toBe(1);
+    await writeFile(file, JSON.stringify({ format: 1, ...memory }));
+    sound = true;
+    answer('');
+    expect((await store.recover?.())?.pairings).toEqual(memory.pairings);
+    expect(store.held?.()).toBe(false);
+  });
+
+  it('dix secondes sans pouvoir lire: l’avis part une fois, puis se retire', async () => {
+    const net = new SimNetwork();
+    const told: boolean[] = [];
+    let held = true;
+    const liaison = createLiaison({
+      identity: {
+        machine: 'aaaaaaaa-0000-4000-8000-000000000001',
+        appVersion: '0.1.0',
+        computer: 'MAC',
+      },
+      profile: { pseudo: 'Camille', color: 'rond' },
+      driver: net.addHost('192.168.1.10'),
+      store: {
+        load: () => Promise.resolve(EMPTY),
+        save: () => Promise.resolve(),
+        recover: () => Promise.resolve(EMPTY),
+        held: () => held,
+      },
+      onMemoryHeld: (now) => {
+        told.push(now);
+      },
+    });
+    await liaison.start();
+    const seconds = async (count: number): Promise<void> => {
+      for (let turn = 0; turn < count; turn += 1) {
+        net.clock.advance(1000);
+        await new Promise((resolve) => setTimeout(resolve, 1));
+      }
+    };
+    await seconds(8);
+    expect(told).toEqual([]);
+    await seconds(8);
+    expect(told).toEqual([true]);
+    held = false;
+    await seconds(3);
+    expect(told).toEqual([true, false]);
+    const stopping = liaison.stop();
+    await seconds(3);
+    await stopping;
+  });
+});
+
+describe('SF07: copies gardées à part', () => {
+  it('trois au plus, les plus récentes', async () => {
+    const file = await folder();
+    for (const text of ['un', 'deux', 'trois', 'quatre', 'cinq']) {
+      await writeFile(file, text);
+      const store = createFileStore(file);
+      await store.load();
+      await store.save(EMPTY);
+    }
+    const kept = (await readdir(path.dirname(file)))
+      .filter((name) => name.includes('abime'))
+      .sort();
+    expect(kept).toEqual(['reseau.json.abime', 'reseau.json.abime-2', 'reseau.json.abime-3']);
+    const texts = await Promise.all(
+      kept.map((name) => readFile(path.join(path.dirname(file), name), 'utf8')),
+    );
+    expect(texts).toEqual(['trois', 'quatre', 'cinq']);
   });
 });

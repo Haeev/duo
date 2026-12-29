@@ -146,6 +146,7 @@ const LASTING_TOASTS: readonly ToastKind[] = [
   'pairing-refused',
   'pairing-gone',
   'memory-remade',
+  'memory-held',
 ];
 
 export const isLasting = (toast: Toast): boolean =>

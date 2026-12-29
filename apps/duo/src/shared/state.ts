@@ -444,6 +444,8 @@ export type ToastKind =
   | 'pairing-gone'
   /** Le fichier qui retient l'autre ordinateur ne se lisait plus: gardé à part, et refait. */
   | 'memory-remade'
+  /** Ce fichier est tenu ou muet depuis le lancement. */
+  | 'memory-held'
   | 'back'
   | 'stopped-match'
   | 'quit-duo';
@@ -457,7 +459,9 @@ export type GameToastKind =
   | 'install-unsupported'
   | 'install-busy'
   | 'install-failed'
-  /** Jeu installé qui ne se lit plus depuis plusieurs essais. */
+  /** Jeu abîmé, réinstallé depuis son archive locale. */
+  | 'game-repaired'
+  /** Jeu abîmé, que rien sur cet ordinateur ne permet de réparer. */
   | 'game-unreadable'
   /** Réglages du jeu non enregistrés sur cette machine (M-22). */
   | 'game-settings-failed';

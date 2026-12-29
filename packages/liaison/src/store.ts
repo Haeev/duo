@@ -47,6 +47,8 @@ export interface LinkStore {
   save(memory: LinkMemory): Promise<void>;
   /** La mémoire existait et n'a pas pu se relire: un partenaire est peut-être oublié. */
   damaged?(): boolean;
+  /** Tenu, ou muet, depuis le lancement: ce que l'on sait des autres ordinateurs manque peut-être. */
+  held?(): boolean;
   /** Illisible deux lancements de suite, le fichier a été gardé à part et refait: dit une seule fois. */
   remade?(): boolean;
   /** Contenu d'un fichier tenu au lancement, relu depuis; rendu une seule fois. */
@@ -132,6 +134,23 @@ export function withRecovered(
   };
 }
 
+/** Au-delà de la patience, un disque qui ne répond pas du tout vaut un fichier tenu. */
+const NO_ANSWER_MS = 1000;
+
+function answered<T>(work: Promise<T>, ms: number): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      reject(new Error('le disque ne répond pas'));
+    }, ms);
+    work.then(resolve, reject).finally(() => {
+      clearTimeout(timer);
+    });
+  });
+}
+
+/** Copies gardées à part, clés comprises: les plus récentes. */
+const MAX_ASIDE = 3;
+
 type ReadText = (file: string) => Promise<string>;
 const readText: ReadText = (file) => readFile(file, 'utf8');
 
@@ -150,7 +169,11 @@ async function readMemory(
 ): Promise<Found | 'missing' | 'held' | 'damaged'> {
   let text: string;
   try {
-    text = await unheld(() => read(file), patienceMs);
+    text = await answered(
+      unheld(() => read(file), patienceMs),
+      // Simple relecture: une réponse lente se retrouve à la suivante.
+      patienceMs === 0 ? NO_ANSWER_MS / 10 : patienceMs + NO_ANSWER_MS,
+    );
   } catch (error) {
     return codeOf(error) === 'ENOENT' ? 'missing' : 'held';
   }
@@ -188,7 +211,20 @@ const keysOf = (pairings: readonly PairingRecord[]): readonly string[] =>
  * rencontre.
  */
 export function createFileStore(filePath: string, options: FileStoreOptions = {}): LinkStore {
-  const { heldMs = HELD_MS, read = readText } = options;
+  const { heldMs = HELD_MS } = options;
+  /** Lectures sans réponse: une seule par fichier, sinon elles prendraient tous les fils du disque. */
+  const reading = new Map<string, Promise<string>>();
+  const read: ReadText = (file) => {
+    const known = reading.get(file);
+    if (known !== undefined) return known;
+    const work = (options.read ?? readText)(file);
+    reading.set(file, work);
+    const done = (): void => {
+      reading.delete(file);
+    };
+    work.then(done, done);
+    return work;
+  };
   const backup = `${filePath}.bak`;
   /** Présent: le lancement d'avant n'a jamais pu lire le fichier, de toute la soirée. */
   const unreadMark = `${filePath}.illisible`;
@@ -266,9 +302,22 @@ export function createFileStore(filePath: string, options: FileStoreOptions = {}
 
   /** Gardé à part, sous un nom libre: jamais effacé, même illisible (on le déplace alors). */
   const setAside = async (): Promise<void> => {
-    let aside = `${filePath}.abime`;
-    for (let rank = 2; await exists(aside); rank += 1) aside = `${filePath}.abime-${String(rank)}`;
+    const names = Array.from({ length: MAX_ASIDE }, (_, rank) =>
+      rank === 0 ? `${filePath}.abime` : `${filePath}.abime-${String(rank + 1)}`,
+    );
+    const taken = await Promise.all(names.map(exists));
+    let free = taken.indexOf(false);
+    if (free < 0) {
+      // Pleines: la plus ancienne s'en va, les autres avancent d'un rang.
+      await rm(names[0] ?? '', { recursive: true, force: true });
+      for (let rank = 1; rank < names.length; rank += 1)
+        await rename(names[rank] ?? '', names[rank - 1] ?? '');
+      free = names.length - 1;
+    }
+    const aside = names[free] ?? `${filePath}.abime`;
     try {
+      // Muet, il ne se copierait pas davantage: il se déplace.
+      if (reading.has(filePath)) throw new Error('le disque ne répond pas');
       await copyFile(filePath, aside);
     } catch (error) {
       if (codeOf(error) === 'ENOENT') return;
@@ -347,6 +396,7 @@ export function createFileStore(filePath: string, options: FileStoreOptions = {}
         return saved ?? EMPTY_MEMORY;
       }),
     // Une écriture pas encore commencée prend la dernière mémoire: un disque lent n'empile rien.
+    held: () => place === 'held',
     remade: () => {
       const once = remade;
       remade = false;
