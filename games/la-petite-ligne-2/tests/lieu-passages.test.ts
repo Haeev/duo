@@ -173,7 +173,7 @@ interface PlanEdit {
       id: string;
       batiment: string | null;
       annexe: { x: number; y: number };
-      porte: { x: number; y: number; regard: number } | null;
+      porte: { x: number; y: number; regard: number; jeu?: object; jeu_dehors?: object } | null;
       escaliers: { x: number; y: number; vers: string; regard: number; jeu?: object }[];
       passages: { -readonly [K in keyof Passage]: Passage[K] }[];
       points: { id: string }[];
@@ -364,6 +364,21 @@ describe('la chaîne du plan: le gabarit d’une pièce sans bâtiment', () => {
     expect(await erreurs(commerce)).toMatch(
       /l'escalier vers « grotte-basse » suit un commerce.*« time_is »/,
     );
+    for (const [champ, cote] of [
+      ['jeu', 'du dedans'],
+      ['jeu_dehors', 'du dehors'],
+    ] as const) {
+      const boutique = lieuFactice((p) => {
+        vallonClos(p);
+        p.batiments.batiments.push({ ...MAISON });
+        const piece = p.interieurs.grotte;
+        if (piece === undefined) return;
+        piece.batiment = 'maison';
+        piece.porte = { x: 0.5, y: 2.5, regard: 1, [champ]: { shop: 'buvette' } };
+        piece.passages = piece.passages.slice(1);
+      });
+      expect(await erreurs(boutique)).toContain(`la porte, ${cote}, suit un commerce`);
+    }
   });
 
   it('KT03: une cave qui a une porte sur la rue et un passage est une galerie', async () => {

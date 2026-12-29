@@ -64,6 +64,8 @@ export interface CarnetTabs {
   closed(world: ReadonlyWorld, local: PlayerIndex): void;
   /** Une annonce « À relire » attend: l'onglet Quêtes se place dessus (une fois), et l'on rend vrai. */
   showAnnounced(world: ReadonlyWorld, local: PlayerIndex): boolean;
+  /** Conversations à relire, pour la marque de l'onglet Quêtes. */
+  toRead(world: ReadonlyWorld, local: PlayerIndex): number;
   /** Suite suivie par ce joueur (lue par le coup d'œil). */
   readonly follow: FollowStore;
   readonly settings: SettingsPort;
@@ -141,6 +143,7 @@ export function createCarnetTabs(options: CarnetTabsOptions): CarnetTabs {
       for (const tab of Object.values(tabs)) tab.closed(w, l);
     },
     showAnnounced: (w, l) => quests.showAnnounced(w, l),
+    toRead: (w, l) => quests.toRead(w, l),
     follow,
     settings,
   };
