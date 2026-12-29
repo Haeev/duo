@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "id": "leonce-croque",
+  "villager": "leonce",
+  "priority": 47,
+  "when": [
+    {
+      "type": "remembered",
+      "key": "services.midi-pile.don-croque"
+    }
+  ],
+  "once": "duo",
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "kind": "line",
+      "speaker": "leonce",
+      "text": "Le croque du Terminus, il est à vous. Du pain, un œuf, de la farine. Et ça déborde, sinon c'est une tartine.",
+      "emote": "joy",
+      "next": "n2"
+    },
+    "n2": {
+      "kind": "line",
+      "speaker": "leonce",
+      "text": "Le secret ? On le retourne quand il chante. S'il crie, c'est trop tard.",
+      "emote": null,
+      "next": null
+    }
+  }
+}

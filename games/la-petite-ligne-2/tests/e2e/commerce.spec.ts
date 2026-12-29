@@ -62,6 +62,8 @@ test('C1 commerce: entrer, acheter, parler, vendre, puis fermé la nuit', async 
       { x: STREET_DOOR.x + 2.6, y: STREET_DOOR.y + 0.6 },
     ],
     'devant l’épicerie',
+    // La porte fait un mètre de large: à 0,45 m près, on marchait parfois contre son montant.
+    { tolerance: 0.2 },
   );
   await shot(host, '1-devant-la-porte-hote');
   const inH = await holdUntil(duo, host, ['a'], (w) => player(w, h).body.y > ANNEX_Y, 20_000);

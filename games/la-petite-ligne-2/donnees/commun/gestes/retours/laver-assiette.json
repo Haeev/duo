@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "laver-assiette",
+  "pourquoi": "L'assiette entre dans l'eau de la plonge: quelques gouttes sautent, le bac de pierre ne bouge pas.",
+  "moment": "start",
+  "reaction": null,
+  "particles": {
+    "count": 5,
+    "shape": "drop",
+    "colors": ["#b5dcd9", "#e4f2ef"],
+    "size": [0.045, 0.06],
+    "from": "target",
+    "ahead": 0,
+    "height": 0.55,
+    "spread": 0.3,
+    "speed": [0.5, 1.1],
+    "rise": 1.8,
+    "gravity": 9.8,
+    "flutter": 0,
+    "seconds": 0.6
+  }
+}

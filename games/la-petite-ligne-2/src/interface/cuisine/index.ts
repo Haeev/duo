@@ -403,6 +403,9 @@ export function createKitchen(
       case 'browse_opened':
       case 'wish_noted':
       case 'service_apron':
+      case 'service_bell':
+      case 'service_changed':
+      case 'service_rushed':
       case 'service_client':
       case 'service_ended':
       case 'service_opened':
@@ -456,6 +459,7 @@ export function createKitchen(
       case 'skittles_ended':
       case 'skittles_invited':
       case 'skittles_left':
+      case 'skittles_waiting':
       case 'skittles_line':
       case 'skittles_rolled':
       case 'skittles_started':

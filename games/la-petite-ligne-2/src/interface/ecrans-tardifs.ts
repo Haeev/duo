@@ -34,7 +34,9 @@ export const STALE_NOTICE_MS = 30_000;
 export type SkittlesNews =
   /** Arrêtée avant la première boule: mise rendue, ou rien misé. */
   | { readonly kind: 'refunded' | 'stopped' }
-  /** Il en sort après la première boule, l'autre finit: sa mise y reste, ou rien misé. */
+  /** La même, parce que son écran à lui n'est pas venu. */
+  | { readonly kind: 'refundedHere' | 'stoppedHere' }
+  /** Sans écran, il sort après la première boule, l'autre finit: sa mise y reste, ou rien misé. */
   | { readonly kind: 'leftStaked' | 'left' }
   /** Finie: sa part du lot (centimes). */
   | { readonly kind: 'over'; readonly share: number };
@@ -119,13 +121,18 @@ export interface LateScreens {
   /** `quit`: rend la partie (et la mise avant la première boule) faute d'écran pour la jouer. */
   skittles(
     table: SkittlesTable,
-    create: (lot: ScreenLot) => SkittlesOverlay,
+    create: (lot: ScreenLot, fresh: () => boolean) => SkittlesOverlay,
     without?: {
       readonly name: string;
+      /** L'écran manque (`true`) puis il est là: la première boule l'attend. */
+      readonly wait: (on: boolean) => void;
       readonly quit: () => void;
       readonly say: (news: SkittlesNews) => void;
     },
-  ): SkittlesOverlay;
+  ): SkittlesOverlay & {
+    /** Le joueur attend l'écran d'une partie commencée et renonce; faux: rien à quitter. */
+    giveUp(): boolean;
+  };
   /** Une image du jeu, le monde étant là. */
   frame(): void;
   /** Le code des écrans est là: une ouverture n'attendra pas. */
@@ -138,6 +145,8 @@ export function createLateScreens(options: LateScreensOptions): LateScreens {
   const { lot, world, local, pad, openGuardMs = 0 } = options;
   const group = createLateGroup<ScreenLot>(options);
   let drawn = false;
+  /** Depuis quand ce joueur attend l'écran de sa partie de quilles; `null`: il ne l'attend pas. */
+  let skittlesSince: number | null = null;
 
   const opens = (event: GameEvent, types: readonly Opening[]): boolean =>
     types.includes(event.type) && 'player' in event && event.player === local();
@@ -217,6 +226,8 @@ export function createLateScreens(options: LateScreensOptions): LateScreens {
         ...(spec.onWait === undefined ? {} : { onWait: spec.onWait }),
         ...(spec.onArrive === undefined ? {} : { onArrive: spec.onArrive }),
       });
+      /** Lieu où est né le besoin de l'écran: ailleurs, il n'a plus d'objet. */
+      let neededAt: string | null = null;
       return {
         isOpen: () => late.screen()?.isOpen() ?? late.waiting(),
         onEvent(event) {
@@ -224,8 +235,10 @@ export function createLateScreens(options: LateScreensOptions): LateScreens {
             s.onEvent(event);
           };
           if (opens(event, [spec.opening])) late.open(give);
-          else if (spec.needs?.includes(event.type) === true) late.need(give);
-          else if (
+          else if (spec.needs?.includes(event.type) === true) {
+            neededAt = world()?.common.place ?? null;
+            late.need(give);
+          } else if (
             late.screen() === null &&
             !late.waiting() &&
             spec.settles?.includes(event.type) === true
@@ -235,6 +248,9 @@ export function createLateScreens(options: LateScreensOptions): LateScreens {
         },
         frame(dtMs) {
           late.screen()?.frame(dtMs);
+          if (neededAt === null || neededAt === world()?.common.place) return;
+          neededAt = null;
+          if (late.screen() === null && !late.waiting()) late.forget();
         },
         dispose() {
           late.dispose();
@@ -388,23 +404,39 @@ export function createLateScreens(options: LateScreensOptions): LateScreens {
     },
 
     skittles(table, create, without) {
-      const late = group.add<SkittlesOverlay>({
+      const late: Late<SkittlesOverlay> = group.add<SkittlesOverlay>({
         name: without?.name ?? '',
-        create,
+        // À peine arrivé, l'écran ne lit pas encore les touches: Espace visait autre chose.
+        create: (loaded) => create(loaded, () => late.fresh(openGuardMs)),
         advance: () => undefined,
         loud: without !== undefined,
       });
-      /** Partie déjà quittée, faute d'écran; et ce que ce joueur y a misé (centimes). */
+      /** Partie quittée, ou en passe de l'être, parce que l'écran manque. */
       let returned = false;
+      /** Sorti ainsi pendant que l'autre finit: la fin se dira par un avis, écran venu ou non. */
+      let out = false;
+      /** Ce que ce joueur a misé (centimes). */
       let stake = 0;
+      let waited = false;
+      const tellWait = (on: boolean): void => {
+        if (waited === on) return;
+        waited = on;
+        without?.wait(on);
+      };
+      const leave = (): void => {
+        if (returned) return;
+        returned = true;
+        without?.quit();
+      };
 
       /** Une fin de partie que nul écran ne montrera: dite par un avis, et la caméra rendue. */
       function conclude(event: Extract<GameEvent, { type: 'skittles_ended' }>): void {
         const me = local();
         table.dismissEnd();
         if (me === null || !event.players.includes(me)) return;
-        if (event.refund) without?.say({ kind: stake > 0 ? 'refunded' : 'stopped' });
-        else without?.say({ kind: 'over', share: event.shares[me] });
+        if (!event.refund) without?.say({ kind: 'over', share: event.shares[me] });
+        else if (returned) without?.say({ kind: stake > 0 ? 'refundedHere' : 'stoppedHere' });
+        else without?.say({ kind: stake > 0 ? 'refunded' : 'stopped' });
       }
 
       return {
@@ -412,6 +444,8 @@ export function createLateScreens(options: LateScreensOptions): LateScreens {
           const screen = late.screen();
           // Sans l'écran, la partie avance quand même: la table ne dépend pas de lui.
           if (screen !== null) {
+            skittlesSince = null;
+            tellWait(false);
             screen.frame(dt);
             return;
           }
@@ -420,43 +454,58 @@ export function createLateScreens(options: LateScreensOptions): LateScreens {
           const playing = me !== null && table.present(me);
           const ended = table.ended();
           if (!playing) returned = false;
+          skittlesSince = playing ? (skittlesSince ?? options.now()) : null;
           // Invitation tombée, partie de l'autre finie: plus rien à montrer.
           if (!table.active() && ended === null && table.invited() === null) late.forget();
           if (!lot.lost()) return;
           // Personne ne joue sans jauge ni touches: il quitte, et l'hôte rend la mise s'il peut.
-          if (playing && !returned) {
-            returned = true;
-            without?.quit();
-          }
+          if (playing) leave();
           if (ended !== null) {
             late.forget();
             conclude(ended);
           }
         },
         capturing: () => late.screen()?.capturing() ?? false,
+        giveUp() {
+          if (late.screen() !== null || skittlesSince === null) return false;
+          leave();
+          return true;
+        },
         onEvent(event) {
           const missing = late.screen() === null;
           if (missing && !event.type.startsWith('skittles_')) return;
           const me = local();
-          if (event.type === 'skittles_started') stake = me === null ? 0 : event.stakes[me];
+          if (event.type === 'skittles_started') {
+            stake = me === null ? 0 : event.stakes[me];
+            out = false;
+          }
           if (event.type === 'skittles_ended') {
+            waited = false;
             // Partie finie avant l'écran: seule sa fin compte. Rejouer son début effacerait la fin
             // que la table porte déjà, et la carte de fin ne se fermerait plus.
-            late.forget();
-            // Arrêtée avant la première boule, ou lot perdu: pas de carte, un avis tout de suite.
-            if (missing && (event.refund || lot.lost())) {
+            if (missing) late.forget();
+            // Sorti faute d'écran, arrêtée avant la première boule, ou lot perdu: pas de carte.
+            if (out || (missing && (event.refund || lot.lost()))) {
+              out = false;
               conclude(event);
               return;
             }
           }
-          if (missing && event.type === 'skittles_left' && event.player === me)
+          if (missing && event.type === 'skittles_left' && event.player === me) {
+            out = true;
+            late.forget();
             without?.say({ kind: stake > 0 ? 'leftStaked' : 'left' });
+          }
+          // Sorti: la suite de la partie ne le regarde plus.
+          if (out) return;
           const give = (s: SkittlesOverlay): void => {
             s.onEvent(event);
           };
-          if (event.type === 'skittles_invited' || event.type === 'skittles_started')
-            late.need(give);
+          const mine =
+            event.type === 'skittles_started' && me !== null && event.players.includes(me);
+          if (event.type === 'skittles_invited' || mine) late.need(give);
           else late.tell(give);
+          if (mine && late.screen() === null) tellWait(true);
         },
         dispose() {
           late.dispose();
@@ -465,7 +514,8 @@ export function createLateScreens(options: LateScreensOptions): LateScreens {
     },
 
     ready: () => lot.get() !== null,
-    awaited: () => group.awaited(),
+    awaited: () =>
+      group.awaited() ?? (skittlesSince === null ? null : options.now() - skittlesSince),
 
     frame() {
       // Rien avant la première image: le lot ne doit pas la retarder.

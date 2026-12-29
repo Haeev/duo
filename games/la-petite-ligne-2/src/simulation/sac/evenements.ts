@@ -28,5 +28,7 @@ export const BAG_EVENTS = [
     type: v.literal('money_changed'),
     who: v.union([PlayerIndexSchema, v.literal('chest')]),
     delta: IntSchema,
+    /** Gagné en service: son propre tintement. */
+    by: v.exactOptional(v.literal('service')),
   }),
 ] as const;

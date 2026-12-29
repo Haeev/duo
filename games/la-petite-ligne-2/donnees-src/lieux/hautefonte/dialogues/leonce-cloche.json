@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "leonce-cloche",
+  "villager": "leonce",
+  "priority": 45,
+  "when": [
+    {
+      "type": "remembered",
+      "key": "services.midi-pile.cloche"
+    }
+  ],
+  "once": "duo",
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "kind": "line",
+      "speaker": "leonce",
+      "text": "Il reste une assiette sous ma cloche. Je ne la jette pas: quelqu'un finira bien par ne rien commander.",
+      "emote": "question",
+      "next": null
+    }
+  }
+}

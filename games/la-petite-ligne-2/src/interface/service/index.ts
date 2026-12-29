@@ -9,7 +9,7 @@
  */
 import type { Content } from '../../donnees/charger';
 import type { PlayerIndex } from '../../donnees/schemas/communs';
-import type { Post, ServiceDef } from '../../donnees/schemas/service';
+import type { Post, ServiceDef, ServiceLines } from '../../donnees/schemas/service';
 import type { ReadonlyWorld } from '../../etat/monde';
 import { assistFactor } from '../../simulation/aide/index';
 import { modifiersOf } from '../../simulation/besoins/jauges';
@@ -17,14 +17,16 @@ import { createMinigame, windowScaleOf, type Minigame } from '../../simulation/c
 import type { Intent } from '../../simulation/noyau/entrees';
 import type { GameEvent } from '../../simulation/noyau/evenements';
 import {
+  linesOf,
   serviceOf,
   serviceView,
   type CuisineView,
   type SalleView,
   type ServiceView,
 } from '../../simulation/service/lecture';
-import { dishGesture, MISE, ticketText } from '../../simulation/service/plats';
+import { dishGesture, gestureAim, MISE, ticketText } from '../../simulation/service/plats';
 import { formatEuros } from '../../simulation/sac/argent';
+import { isDrowned, SHOUT } from './cri';
 import { cookPicto, gaugeHtml } from '../cuisine/jauge';
 import { el, setText, show, toggle } from '../dom';
 import type { ProjectToScreen } from '../hud';
@@ -62,14 +64,58 @@ export interface ServiceScreen {
 type Ended = Extract<GameEvent, { type: 'service_ended' }>;
 
 /** Durées d'affichage (s) et hauteurs des étiquettes du monde (m). */
-const SHOUT_S = 3.5;
 const NOTE_S = 3;
 const BRIEF_S = 9;
 const END_GUARD_S = 0.6;
+/** Une scène née du service (le visa) commence juste après lui: la carte lui laisse le pas (s). */
+const END_WAIT_S = 0.4;
+/** Étoiles à partir desquelles la consigne dit les tours de main plutôt que les bases. */
+const TRICKS_FROM = 3;
 const HEIGHT = { client: 1.9, table: 1.05, pass: 1.15, fire: 1.25, veil: 1.3 } as const;
 
-/** Bas de l'en-tête et de sa consigne, plus la hauteur d'une bulle (px de l'interface). */
-const UNDER_HEAD = 200;
+/** Du passe-plat à la cloison qui sépare les deux postes (m). */
+const WALL = 0.75;
+
+/** Étoiles d'un service, pleines puis vides. */
+function stars(count: number): string {
+  return '★'.repeat(count) + '☆'.repeat(5 - count);
+}
+
+/** Bas de l'en-tête et de sa consigne (px de l'interface). */
+const UNDER_HEAD = 116;
+/**
+ * Bulles des clients (px de l'interface): largeur d'une réplique, d'une lettre du mot, hauteurs du
+ * mot, d'une ligne et des bords, lettres par ligne, décalage d'une bulle à côté de son client, et ce
+ * qui dépasse du client sous sa bulle.
+ */
+const BUBBLE = {
+  width: 224,
+  letter: 12,
+  word: 26,
+  line: 22,
+  edge: 14,
+  perLine: 25,
+  aside: 76,
+  gap: 6,
+  body: 45,
+} as const;
+
+/** Ce que dit un client, avant de savoir où sa bulle tient. */
+interface Speech {
+  readonly seat: string;
+  readonly cls: string;
+  readonly word: string;
+  readonly says: string | null;
+  /** Le plus pressant d'abord: c'est sa bulle qui garde sa place. */
+  readonly rank: number;
+}
+
+interface Box {
+  readonly left: number;
+  readonly top: number;
+  readonly right: number;
+  readonly bottom: number;
+}
 
 const SVG = 'http://www.w3.org/2000/svg';
 
@@ -153,15 +199,18 @@ export function createServiceScreen(options: ServiceScreenOptions): ServiceScree
   options.layer.append(card);
 
   let shoutLeft = 0;
+  let shouted: keyof ServiceLines | null = null;
   let noteLeft = 0;
   let briefLeft = 0;
   let briefFor: Post | null = null;
   let game: { readonly key: string; readonly title: string; readonly play: Minigame } | null = null;
-  let ended: { readonly event: Ended; age: number } | null = null;
+  let ended: { readonly event: Ended; age: number; wait: number } | null = null;
   let showing = false;
+  /** Bas et bord droit des papiers du poste, relevés quand ils changent. */
+  let papers = { bottom: 0, right: 0 };
 
   /** Une scène ou un dialogue se joue: le compte des pourboires attend son tour. */
-  const waiting = (): boolean => options.busy?.() ?? false;
+  const waiting = (): boolean => (options.busy?.() ?? false) || (ended !== null && ended.wait > 0);
   const nameOf = (player: PlayerIndex): string => options.world()?.players[player].name ?? '';
 
   function say(node: HTMLElement, html: string): void {
@@ -183,9 +232,10 @@ export function createServiceScreen(options: ServiceScreenOptions): ServiceScree
 
   /** Suit le travail de ce joueur dans l'état: le mini-jeu s'ouvre et se ferme avec lui. */
   function syncGame(world: ReadonlyWorld, me: PlayerIndex): void {
-    const state = serviceOf({ content, world })?.state;
+    const found = serviceOf({ content, world });
+    const state = found?.state;
     const work = state?.work[me];
-    if (state === undefined || work?.kind !== 'gesture') {
+    if (found === null || state === undefined || work?.kind !== 'gesture') {
       game = null;
       return;
     }
@@ -193,14 +243,22 @@ export function createServiceScreen(options: ServiceScreenOptions): ServiceScree
     if (game?.key === key) return;
     const ticket = state.tickets.find((t) => t.id === work.ticket);
     const recipe = ticket === undefined ? undefined : content.recipes[ticket.dish];
+    // Un second ticket du même plat, parti du même geste.
+    const together = state.tickets
+      .filter((t) => t.state === 'gesture' && t.station === work.target)
+      .map((t) => String(t.id));
     game = {
       key,
       title:
         ticket === undefined || recipe === undefined
           ? T.mise
-          : `${String(ticket.id)}. ${ticketText(recipe, ticket.plain)}`,
+          : together.length > 1
+            ? `${together.join(' et ')}. ${recipe.name}`
+            : `${String(ticket.id)}. ${ticketText(recipe, ticket.plain)}`,
       play: createMinigame({
-        steps: [recipe === undefined ? MISE : dishGesture(recipe)],
+        steps: [
+          recipe === undefined ? MISE : dishGesture(recipe, gestureAim(found.def, state.stars)),
+        ],
         seed: work.seed,
         windowScale: windowScale(world, me),
       }),
@@ -237,13 +295,52 @@ export function createServiceScreen(options: ServiceScreenOptions): ServiceScree
     const o = objectAt(object);
     const at = o === null ? null : project(o.x, o.y + dy, height);
     if (at === null) return '';
-    // Client assis au fond: sa bulle passerait sous l'en-tête, elle se met à côté de lui.
-    const aside = cls.startsWith('client') && at.y < UNDER_HEAD;
-    return `<div class="lpl-service__etiquette ${cls}${aside ? ' a-cote' : ''}" style="left:${at.x.toFixed(0)}px;top:${(aside ? UNDER_HEAD : at.y).toFixed(0)}px">${html}</div>`;
+    return `<div class="lpl-service__etiquette ${cls}" style="left:${at.x.toFixed(0)}px;top:${at.y.toFixed(0)}px">${html}</div>`;
+  }
+
+  /**
+   * Les bulles, sans qu'aucune en cache une autre ni passe sous les papiers du poste: la plus
+   * pressante d'abord; à l'étroit, un client garde son mot, puis se tait (les papiers disent son
+   * humeur).
+   */
+  function bubbles(speeches: readonly Speech[]): string {
+    const taken: Box[] = [];
+    let html = '';
+    for (const s of [...speeches].sort((a, b) => b.rank - a.rank)) {
+      const chair = objectAt(s.seat);
+      const at = chair === null ? null : project(chair.x, chair.y, HEIGHT.client);
+      // Caché par les papiers: sa bulle flotterait au-dessus d'un autre.
+      if (at === null || (at.x < papers.right && at.y + BUBBLE.body < papers.bottom)) continue;
+      for (const says of s.says === null ? [null] : [s.says, null]) {
+        if (s.word === '' && says === null) continue;
+        const b = BUBBLE;
+        const width = says === null ? s.word.length * b.letter + b.edge : b.width;
+        const lines = says === null ? 0 : Math.ceil(says.length / b.perLine);
+        const height = (s.word === '' ? 0 : b.word) + lines * b.line + b.edge;
+        // Client assis au fond: sa bulle passerait sous l'en-tête, elle se met à côté de lui.
+        const aside = at.y - height < UNDER_HEAD;
+        const bottom = aside ? UNDER_HEAD + height : at.y;
+        let left = aside ? at.x + b.aside : at.x - width / 2;
+        if (bottom - height < papers.bottom) left = Math.max(left, papers.right + b.gap);
+        const box: Box = { left, top: bottom - height, right: left + width, bottom };
+        const covered = taken.some(
+          (o) =>
+            box.left < o.right && o.left < box.right && box.top < o.bottom && o.top < box.bottom,
+        );
+        if (covered) continue;
+        taken.push(box);
+        const word = s.word === '' ? '' : `<em>${escape(s.word)}</em>`;
+        const text = says === null ? '' : `<span>${escape(says)}</span>`;
+        html += `<div class="lpl-service__etiquette ${s.cls}" style="left:${(left + width / 2).toFixed(0)}px;top:${bottom.toFixed(0)}px">${word}${text}</div>`;
+        break;
+      }
+    }
+    return html;
   }
 
   function salleTags(view: SalleView, def: ServiceDef): string {
     let html = '';
+    const speeches: Speech[] = [];
     for (const t of view.tables) {
       const seat = def.room.tables[t.number - 1]?.seat ?? t.object;
       const c = t.client;
@@ -264,25 +361,25 @@ export function createServiceScreen(options: ServiceScreenOptions): ServiceScree
             : c.state === 'eating'
               ? T.over.eating
               : '';
-      const says = c.says === null ? '' : `<span>${escape(c.says)}</span>`;
-      if (word !== '' || says !== '')
-        html += tag(
-          seat,
-          HEIGHT.client,
-          `client ${c.state} ${c.mood}`,
-          `${word === '' ? '' : `<em>${escape(word)}</em>`}${says}`,
-        );
+      const mood = { calm: 0, uneasy: 2, angry: 4 }[c.mood];
+      speeches.push({
+        seat,
+        cls: `client ${c.state} ${c.mood}`,
+        word,
+        says: c.says,
+        rank: mood + (c.state === 'calling' ? 1.5 : c.says === null ? 0 : 1),
+      });
     }
-    return html + passTags(view, def);
+    return html + bubbles(speeches) + passTags(view, def);
   }
 
   function passTags(view: ServiceView, def: ServiceDef): string {
-    if (view.pass.length === 0) return '';
+    if (view.pass.length === 0 && !view.bell) return '';
     return tag(
       def.room.pass,
       HEIGHT.pass,
       'passe',
-      view.pass.map((n) => `<b>${String(n)}</b>`).join(''),
+      view.pass.map((n) => `<b>${String(n)}</b>`).join('') + (view.bell ? '<b>?</b>' : ''),
     );
   }
 
@@ -311,27 +408,33 @@ export function createServiceScreen(options: ServiceScreenOptions): ServiceScree
     if (pass !== null && interior !== undefined) {
       const { x, y } = interior.at;
       // Vu de la salle, le passe-plat reste découvert: c'est là qu'elle vient chercher.
-      const wall = pass.x + (view.post === 'salle' ? 0.75 : -0.75);
-      const [x0, x1] = view.post === 'salle' ? [wall, x + interior.width] : [x, wall];
-      const y1 = y + interior.height;
+      const { kitchen } = def.room;
+      const across = kitchen === 'east' || kitchen === 'west';
+      const into =
+        (kitchen === 'east' || kitchen === 'south' ? 1 : -1) * (view.post === 'salle' ? 1 : -1);
+      const wall = (across ? pass.x : pass.y) + into * WALL;
+      const far = { x: x + interior.width, y: y + interior.height };
+      const [x0, x1] = !across ? [x, far.x] : into > 0 ? [wall, far.x] : [x, wall];
+      const [y0, y1] = across ? [y, far.y] : into > 0 ? [wall, far.y] : [y, wall];
       const me = world.players[view.partner === 0 ? 1 : 0];
       const at = extend(project, me.body.x, me.body.y);
       const corners =
         at === null
           ? []
           : [
-              at(x0, y, 0),
-              at(x1, y, 0),
+              at(x0, y0, 0),
+              at(x1, y0, 0),
               at(x0, y1, 0),
               at(x1, y1, 0),
-              at(x0, y, HEIGHT.veil),
-              at(x1, y, HEIGHT.veil),
+              at(x0, y0, HEIGHT.veil),
+              at(x1, y0, HEIGHT.veil),
             ];
       if (corners.length >= 3) {
         path = `M${hull(corners)
           .map((p) => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`)
           .join('L')}Z`;
-        middle = project(view.post === 'salle' ? wall + 2.5 : wall - 2.5, pass.y + 2, 0.6);
+        const deep = wall + into * 2.5;
+        middle = across ? project(deep, pass.y + 2, 0.6) : project(pass.x + 2, deep, 0.6);
       }
     }
     if (shape.getAttribute('d') !== path) shape.setAttribute('d', path);
@@ -350,23 +453,40 @@ export function createServiceScreen(options: ServiceScreenOptions): ServiceScree
     const time = `${String(Math.floor(left / 60))}:${String(left % 60).padStart(2, '0')}`;
     const tail =
       view.post === 'salle'
-        ? `<span>${view.served === 1 ? T.servedOne : fill(T.served, { n: view.served })}</span><span class="sous">${formatEuros(view.tips)}</span>`
+        ? `<span>${view.served === 1 ? T.servedOne : fill(T.served, { n: view.served })}</span><span class="sous">${formatEuros(view.tips)}</span><span>${T.napkins} <b>${String(view.napkins)}</b></span>`
         : `<span>${T.plates} <b>${String(view.plates.clean)}</b></span><span>${T.dirty} <b>${String(view.plates.dirty)}</b></span><span>${T.garnishes} <b>${String(view.garnishes)}</b></span>`;
-    return `<b class="poste">${T.posts[view.post]}</b><i class="temps" style="--part:${(view.progress * 100).toFixed(1)}%"></i><span>${time}</span>${tail}`;
+    const assist =
+      view.assist > 0 ? `<span class="aide">${fill(T.assist, { n: view.assist })}</span>` : '';
+    return `<b class="poste">${T.posts[view.post]}</b><span class="etoiles" title="${escape(view.name)}">${stars(view.stars)}</span><i class="temps" style="--part:${(view.progress * 100).toFixed(1)}%"></i><span>${time}</span>${tail}${assist}`;
+  }
+
+  /** L'ardoise du jour, dans les mots du poste: des vignettes en salle, des noms en cuisine. */
+  function boardHtml(view: ServiceView): string {
+    const lines = view.board.map(
+      (l) => `${escape(l.text)}${l.imposed ? ` <b>(${T.imposed})</b>` : ''}`,
+    );
+    return `<p class="ardoise"><b>${T.board}</b> ${lines.join(', ')}</p>`;
   }
 
   function sideHtml(view: ServiceView): string {
     if (view.post === 'salle') {
+      // Qui appelle a sa ligne aussi: sa table peut être hors de l'écran.
       const orders = view.tables.flatMap((t) =>
-        t.client?.state === 'waiting' ? [{ ...t.client, n: t.number }] : [],
+        t.client?.state === 'waiting' || t.client?.state === 'calling'
+          ? [{ ...t.client, n: t.number }]
+          : [],
       );
       const rows = orders.map(
         (o) =>
-          `<li class="${o.mood}"><small>${fill(T.table, { n: o.n })}</small><span>${escape(o.order ?? '')}</span></li>`,
+          `<li class="${o.mood}${o.order === null ? ' appel' : ''}"><small>${fill(T.table, { n: o.n })}</small><span>${escape(o.order ?? T.over.calling)}</span></li>`,
       );
-      return `<h3>${T.orders}</h3><ul>${rows.length === 0 ? `<li class="rien">${T.noOrder}</li>` : rows.join('')}</ul>`;
+      return `<h3>${T.orders}</h3><ul>${rows.length === 0 ? `<li class="rien">${T.noOrder}</li>` : rows.join('')}</ul>${boardHtml(view)}`;
     }
-    const rows = view.tickets.map((t) => {
+    // Les pressés en tête, comme la cuisine les prendra.
+    const tickets = [...view.tickets].sort(
+      (a, b) => Number(b.rushed && b.state === 'todo') - Number(a.rushed && a.state === 'todo'),
+    );
+    const rows = tickets.map((t) => {
       const state =
         t.state === 'todo'
           ? T.state.todo[t.at]
@@ -380,16 +500,17 @@ export function createServiceScreen(options: ServiceScreenOptions): ServiceScree
               ? T.state.plated
               : T.state.gesture;
       const hot = t.state === 'cooking' && t.cooked >= 1;
-      return `<li class="ticket ${t.state}${hot ? ' pret' : ''}"><b>${String(t.number)}</b><span>${escape(t.text)}</span><small>${state}</small></li>`;
+      return `<li class="ticket ${t.state}${hot ? ' pret' : ''}"><b>${String(t.number)}</b><span>${escape(t.text)}</span><small>${state}${t.rushed && t.state === 'todo' ? ` <em>${T.rushed}</em>` : ''}${t.changed ? ` <em>${T.changed}</em>` : ''}</small></li>`;
     });
-    return `<h3>${T.tickets}</h3><ul>${rows.length === 0 ? `<li class="rien">${T.noTicket}</li>` : rows.join('')}</ul>`;
+    return `<h3>${T.tickets}</h3><ul>${rows.length === 0 ? `<li class="rien">${T.noTicket}</li>` : rows.join('')}</ul>${boardHtml(view)}`;
   }
 
   function footHtml(view: ServiceView): string {
     const pass =
-      view.pass.length === 0
+      view.pass.length === 0 && !view.bell
         ? `<em>${T.passEmpty}</em>`
-        : view.pass.map((n) => `<b>${String(n)}</b>`).join('');
+        : view.pass.map((n) => `<b>${String(n)}</b>`).join('') +
+          (view.bell ? ` <em>${T.bell}</em>` : '');
     const door =
       view.post === 'salle' && view.door > 0
         ? `<p>${view.door === 1 ? T.door.one : fill(T.door.many, { n: view.door })}</p>`
@@ -400,7 +521,11 @@ export function createServiceScreen(options: ServiceScreenOptions): ServiceScree
   function handHtml(view: ServiceView): string {
     if (view.carry === null) return '';
     const what =
-      view.carry.what === 'plate' ? fill(T.carryPlate, { n: view.carry.ticket }) : T.carryDirty;
+      view.carry.what === 'plate'
+        ? fill(T.carryPlate, { n: view.carry.ticket })
+        : view.carry.what === 'bell'
+          ? T.carryBell
+          : T.carryDirty;
     let more = '';
     if (view.post === 'cuisine') {
       const t = view.tickets.find((x) => x.number === view.carry?.ticket);
@@ -416,7 +541,8 @@ export function createServiceScreen(options: ServiceScreenOptions): ServiceScree
       const text = view.swap.mine ? T.swap.mine : T.swap.theirs;
       return `<b class="echange">${escape(fill(text, { nom: nameOf(view.partner), s }))}</b>`;
     }
-    if (briefLeft > 0) return escape(T.brief[view.post]);
+    if (briefLeft > 0)
+      return escape(view.stars >= TRICKS_FROM ? T.tricks[view.post] : T.brief[view.post]);
     return view.swapDue ? `<b>${T.swap.due}</b>` : '';
   }
 
@@ -427,8 +553,10 @@ export function createServiceScreen(options: ServiceScreenOptions): ServiceScree
     const other: PlayerIndex = me === 0 ? 1 : 0;
     const mine = state.posts[me];
     const theirs = state.posts[other];
+    // Un jour sur deux, le tablier trop grand change de dos.
+    const tooBig = world.common.day % 2 === me ? ` ${escape(T.tooBig)}` : '';
     if (mine !== null)
-      return `<b>${T.mine[mine]}</b> ${escape(fill(T.waiting[mine === 'salle' ? 'cuisine' : 'salle'], { nom: nameOf(other) }))}`;
+      return `<b>${T.mine[mine]}</b>${tooBig} ${escape(fill(T.waiting[mine === 'salle' ? 'cuisine' : 'salle'], { nom: nameOf(other) }))}`;
     return theirs === null
       ? ''
       : `<b>${escape(fill(T.offered[theirs], { nom: nameOf(other) }))}</b>`;
@@ -436,13 +564,21 @@ export function createServiceScreen(options: ServiceScreenOptions): ServiceScree
 
   function endHtml(event: Ended, me: PlayerIndex): string {
     const e = T.end;
+    const review =
+      event.review === null
+        ? undefined
+        : content.places[options.world()?.common.place ?? '']?.clients[event.review.type]?.review;
+    const quote = event.review?.good === true ? review?.good : review?.bad;
     return `<h2>${event.finished ? e.title : e.stopped}</h2>
-      <p>${fill(e.served, { n: event.served, max: event.expected })}</p>
-      ${event.lost > 0 ? `<p>${fill(e.lost, { n: event.lost })}</p>` : ''}
+      <p class="etoiles">${stars(event.stars)}</p>
+      <p>${fill(event.served === 0 ? e.servedNone : event.served === 1 ? e.servedOne : e.served, { n: event.served, max: event.expected })}</p>
+      ${event.lost > 0 ? `<p>${event.lost === 1 ? e.lostOne : fill(e.lost, { n: event.lost })}</p>` : ''}
       <p class="sous">${e.tips} <b>${formatEuros(event.tips)}</b></p>
       ${event.bonus > 0 ? `<p><small>${fill(e.bonus, { sous: formatEuros(event.bonus) })}</small></p>` : ''}
       <p>${e.share} <b>${formatEuros(event.shares[me])}</b></p>
       ${event.record ? `<p class="record">${e.record}</p>` : ''}
+      ${quote === undefined ? '' : `<p class="gazette">${escape(quote)}</p>`}
+      ${event.rise === null ? '' : `<p class="record">${fill(e.rise, { n: event.rise, etoiles: stars(event.rise) })}</p>`}
       <p class="touche"><kbd>${keyLabel('Space')}</kbd> ${e.close}</p>`;
   }
 
@@ -492,26 +628,34 @@ export function createServiceScreen(options: ServiceScreenOptions): ServiceScree
     const world = options.world();
     if (me === null || world === null) return;
     if (event.type === 'service_ended') {
-      ended = { event, age: 0 };
+      ended = { event, age: 0, wait: END_WAIT_S };
       game = null;
       options.onCue?.('choix');
       return;
     }
     if (event.type === 'service_shout') {
       const def = content.places[world.common.place]?.services[event.service];
-      const lines = def?.lines[event.moment];
+      const lines =
+        def === undefined ? undefined : linesOf(def, event.stars, event.session)[event.moment];
       const text = typeof lines === 'string' ? lines : lines?.[event.line];
       const keeper = content.places[world.common.place]?.villagers.find(
         (v) => v.id === def?.keeper,
       );
-      if (text === undefined) return;
+      if (text === undefined || isDrowned(event.moment, shouted, shoutLeft)) return;
+      shouted = event.moment;
       say(shout, `<b>${escape(keeper?.name.split(' ')[0] ?? '')}</b> ${escape(text)}`);
-      shoutLeft = SHOUT_S;
+      shoutLeft = SHOUT.seconds;
       return;
     }
     if (event.type === 'service_swap') {
       const post = serviceOf({ content, world })?.state.posts[me];
-      if (event.what === 'cancelled') tell(T.swap.cancelled);
+      if (event.what === 'expired') tell(T.swap.expired);
+      else if (event.what === 'cancelled')
+        tell(
+          event.by === me
+            ? T.swap.cancelled.mine
+            : fill(T.swap.cancelled.theirs, { nom: nameOf(event.by) }),
+        );
       else if (event.what === 'done') {
         // Chez l'invité, l'état de l'échange arrive un peu après l'événement: le poste se dit à
         // l'image, quand il a vraiment changé (`frame`).
@@ -524,9 +668,20 @@ export function createServiceScreen(options: ServiceScreenOptions): ServiceScree
     if (event.type === 'service_served') {
       const words = T.verdicts[event.verdict][post];
       tell(fill(words, { n: event.ticket, sous: formatEuros(event.tip) }));
-    } else if (event.type === 'service_wrong' && post === 'salle') tell(T.wrong);
-    else if (event.type === 'service_client' && post === 'salle' && event.what === 'lost')
-      tell(fill(T.lost, { n: event.table }));
+    } else if (event.type === 'service_changed') {
+      const garnish = content.recipes[event.dish]?.service?.garnish ?? '';
+      const words = fill(event.plain ? T.withoutIt : T.withIt, { garniture: garnish });
+      const n = post === 'salle' ? event.table : event.ticket;
+      tell(fill(T.changes[post], { n, quoi: words }));
+    } else if (event.type === 'service_rushed') tell(fill(T.rushes[post], { n: event.ticket }));
+    else if (event.type === 'service_bell' && event.what === 'eaten')
+      tell(fill(T.bellEaten[post], { sous: formatEuros(event.tip) }));
+    else if (event.type === 'service_wrong' && post === 'salle') tell(T.wrong);
+    else if (event.type === 'service_client' && post === 'salle' && event.what === 'lost') {
+      const quote = content.places[world.common.place]?.clients[event.kind]?.lost;
+      const gone = fill(T.lost, { n: event.table });
+      tell(quote === undefined ? gone : `${gone}. « ${quote} »`);
+    }
   }
 
   return {
@@ -542,6 +697,7 @@ export function createServiceScreen(options: ServiceScreenOptions): ServiceScree
       const world = options.world();
       const me = options.local();
       if (world === null || me === null) return;
+      if (ended !== null) ended.wait -= dt;
       const closing = ended !== null && !waiting();
       if (ended !== null && closing) {
         ended.age += dt;
@@ -577,14 +733,27 @@ export function createServiceScreen(options: ServiceScreenOptions): ServiceScree
       }
       syncGame(world, me);
       if (game !== null) {
+        const { kind, lastMarkAge } = game.play.view();
         const grade = game.play.update(dt);
+        const after = game.play.view();
+        // Chaque coup s'entend, comme à la cuisine de la maison.
+        if (after.lastMark !== null && after.lastMarkAge < lastMarkAge)
+          options.onCue?.(kind === 'season' || kind === 'plate' ? 'choix' : `cuisine-${kind}`);
         if (grade !== null) send({ type: 'service_gesture', grade });
       }
       drawVeil(view, def, world);
       setHtml(tags, view.post === 'salle' ? salleTags(view, def) : cuisineTags(view, def));
       show(tags, true);
       say(head, headHtml(view));
-      say(side, sideHtml(view));
+      const list = sideHtml(view);
+      if (side.dataset.html !== list) {
+        say(side, list);
+        papers = {
+          bottom: side.offsetTop + side.offsetHeight,
+          right: side.offsetLeft + side.offsetWidth,
+        };
+      }
+      show(side, true);
       say(foot, footHtml(view));
       say(hand, handHtml(view));
       say(banner, bannerHtml(view));

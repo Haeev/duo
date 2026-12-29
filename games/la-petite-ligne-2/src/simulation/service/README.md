@@ -4,12 +4,13 @@ Contrat: `docs/jeux/jeu-1/refonte/hautefonte/02-gameplay-exclusif.md`, section 3
 
 | Fichier                 | Rôle                                                                                                     |
 | ----------------------- | -------------------------------------------------------------------------------------------------------- |
-| `index.ts`              | le système de l'hôte: tabliers, arrivées, travaux, pourboires, échange de postes, fermeture              |
+| `index.ts`              | l'entrée du système: le moteur se charge avec les lots du lieu (`loadService`, `src/main.ts`)            |
+| `moteur.ts`             | le système de l'hôte: tabliers, arrivées, travaux, pourboires, échange de postes, fermeture              |
 | `lecture.ts`            | pur: heures, humeur, et `serviceView`: ce que CE poste a le droit de voir (rien d'autre ne va à l'écran) |
 | `offres.ts`, `visee.ts` | purs: ce que la touche d'action offre à ce poste devant chaque meuble, et le meuble visé                 |
 | `plats.ts`              | purs: poste, geste raccourci (celui de `cuisine/minijeu.ts`), ticket et vignette d'une recette `service` |
 | `briques.ts`            | brique `apron`: le crochet où l'on prend son poste                                                       |
-| `faits.ts`              | faits écrits: `services.<id>.faits`, `.jour`, `.servis`, `.record`, `.don-<don>` (lus par les quêtes)    |
+| `faits.ts`              | faits écrits: `services.<id>.faits`, `.jour`, `.servis`, `.record`, `.reussis`, `.cloche`, `.don-<don>`  |
 | `reglages.ts`           | toutes les durées et les parts, communes aux services                                                    |
 | `valider.ts`            | contrôles au chargement: meubles, plats, clients, créneau, assez de types pour les couverts              |
 
@@ -17,11 +18,20 @@ Contrat: `docs/jeux/jeu-1/refonte/hautefonte/02-gameplay-exclusif.md`, section 3
 
 Écran: `src/interface/service/`. Clients et assiettes: `src/rendu/service/`. Tests: `tests/service.test.ts`, `tests/service-rythme.test.ts` (deux robots), `tests/visa-brasserie.test.ts`.
 
+## Règles à savoir
+
+- **Heures**: on prend son tablier de 12 h à 13 h (`lastStart`), le soir de 19 h à 20 h. Pris tard, il reste moins de clients, donc le service ne compte pas toujours comme réussi: la part se compte sur les clients du niveau.
+- **Besoins**: un joueur à bout (faim, sommeil) ne peut pas prendre un tablier, mais un service commencé va au bout. La visée du service passe avant le contrôle des besoins, exprès: personne ne reste bloqué en plein coup de feu.
+- **Un client perdu** rend 5 s de patience à tous ceux qui attendent (`client.solace`): un coup de feu mal parti ne vide pas la salle.
+- **Face au meuble** (`approche.ts`): pendant un geste, l'hôte tourne le joueur vers le meuble et l'avance d'un petit pas jusqu'à la place libre la plus proche (`SERVICE.stand`). La visée, elle, accepte toujours un meuble pris de biais.
+- **Gestes et sons**: `servir`, `dresser` et `laver-assiette` sont des clips à lui (`assets-src/personnages/gestes.py`), et la cuisson prend `cook-stir`, cuillère en main (`commun/gestes/au-piano.json`). Le système n'émet pas `gesture_done`: il hériterait des sons et des feuilles de la cueillette.
+
 ## Ajouter un type de client
 
 1. `pnpm nouveau client-type <id> <lieu>` crée `lieux/<lieu>/clients/<id>.json`. Lieu pas encore livré (Hautefonte): copie le gabarit dans `donnees-src/lieux/<lieu>/clients/`, sans ses commentaires.
 2. Remplis ses huit champs (nom avec article, patience, tic, plats aimés et détestés, arrivée, départ, apparence).
 3. C'est tout: il vient à tous les niveaux dont `minPatience` ne dépasse pas sa patience.
+4. Facultatif: `served`, `lost` (répliques), `stars` (de quelle étoile à quelle étoile), `quirks` (ses manies), `companion` (qui s'assoit en face), `review` (ce qu'il écrit). Le gabarit les montre tous.
 
 ## Ajouter un plat à l'ardoise
 
@@ -31,13 +41,50 @@ Contrat: `docs/jeux/jeu-1/refonte/hautefonte/02-gameplay-exclusif.md`, section 3
 ## Ajouter un service
 
 1. `pnpm nouveau service <id> <lieu>` crée `lieux/<lieu>/services/<id>.json` (même remarque pour un lieu pas encore livré).
-2. Pose les meubles par l'Atelier: tables et chaises, un passe-plat, deux crochets à brique `apron`, feux, plan de travail, plonge; écris leurs identifiants dans `room`.
+2. Pose les meubles par l'Atelier: tables et chaises, un passe-plat, deux crochets à brique `apron`, feux, plan de travail, plonge; écris leurs identifiants dans `room`, avec le côté de la cuisine (`kitchen`) et le début de la file (`queue`).
 3. Au moins autant de types de clients que de couverts; un niveau sans condition d'abord. `pnpm test`: le chargeur nomme toute faute.
 
 ## Commandes toutes différentes
 
 Deux commandes ouvertes en même temps diffèrent par le plat ou par la variante (`SERVICE.client.distinctOrders`), tant que l'ardoise et les goûts du client le permettent: se dire quel numéro va à quelle table est tout le jeu. Le choix se fait quand la commande part en cuisine. Deux recettes marquées `service` n'ont jamais la même vignette (contrôle au chargement).
 
-## Rythme mesuré (2026-12-27)
+## Étoiles, créneaux et surprises
 
-Service d'une étoile, deux robots raisonnables (0,7 s de réflexion entre deux gestes, marche et gestes vrais), 28 graines: 1,9 ticket par minute (8 en 4 min 10), 8 clients servis sur 8, pourboires de 4,10 € à 6,15 €. Plus long temps mort: 9,0 s en salle (les deux premiers clients lisent et attendent leur plat), aucun en cuisine. En tout, la salle a 24 à 58 s de creux par service: le temps de se parler. Ce qui tient la cuisine occupée entre deux tickets: les garnitures d'avance et la vaisselle du matin. Toucher à `SERVICE.arrivals`, `client.eat` ou `plates` demande de relancer `tests/service-rythme.test.ts`.
+Un niveau (`levels`) est une ligne de champs: conditions, clients, tables ouvertes, rythme, coups de main. Un créneau (`sessions`: le soir, la fête du 14) rejoue les mêmes niveaux à d'autres heures, avec ses répliques, ses invités et ses propres faits (`faits-soir`, `jour-soir`).
+
+- **Ce qui ouvre une étoile**: le nombre de services réussis (`reussis`: au moins 75 % des clients attendus servis), tous créneaux ensemble. Un service raté ne compte pas et ne coûte rien. **Provisoire** (2, 4, 7 et 11 services réussis): le cahier ouvre les étoiles par l'histoire; quand l'acte 2 et la première suite secondaire seront en données, leurs faits s'ajoutent au `when` du niveau (`any`).
+- **Plat imposé** (`imposed`, `impose`): un quatrième plat, connu du duo ou non. On le commande et on le paie comme un plat aimé.
+- **Coups de main** (`help`): les « deux serveurs de trop » refont une table, lavent une assiette, notent la commande de qui appelle depuis longtemps; Léonce coupe une garniture. Chacun à son allure, donc les joueurs gagnent à les devancer.
+- **Cuisine chargée**: `batch`, deux tickets du même plat partent d'un geste; `rush`, la salle relance un ticket qui passe en tête.
+- **Manies** (`quirks`): `whim` corrige un ticket en cours, `copies` commande comme un voisin à la garniture près, `strict` paie tout ou rien, `loud` passe en tête d'office, `read` et `eat` changent ses durées.
+- **L'assiette oubliée**: ce qui reste au passe-plat à la fermeture ressort deux services plus tard sous une cloche. La salle la sert à qui n'a pas encore commandé. Lâchée, elle retourne au passe-plat.
+- **Tablier**: `rendu/service/tablier.ts` le pose sur la tenue des deux joueurs, d'après leur poste, sans rien écrire dans leur apparence.
+- **Entre deux tables**, la salle plie des serviettes (3 s de patience pour le prochain client); entre deux tickets, la cuisine lave et coupe.
+
+## Rythme mesuré (2026-12-28)
+
+Duo attentif, 28 graines par étoile, réflexion de 0,7 s entre deux gestes, marche et gestes vrais. `ATTENTIVE` (`tests/aides-service.ts`) coupe les coins, court dès deux mètres et coupe des garnitures avant d'en manquer; `REASONABLE`, le duo du tutoriel, suit les cases et oublie des garnitures. Aucun des deux n'a l'aide de patience.
+
+| Étoiles | Clients | Tables | Tickets par minute | Servis (moyenne, pire) | Pourboires (moins, moyenne, plus) | Plus long temps mort (salle, cuisine) |
+| ------- | ------- | ------ | ------------------ | ---------------------- | --------------------------------- | ------------------------------------- |
+| 1       | 8       | 3      | 1,9                | 100 %, 100 %           | 5,15 €, 5,52 €, 5,95 €            | 8 s, 0 s                              |
+| 2       | 14      | 4      | 3,4                | 98 %, 86 %             | 6,05 €, 8,08 €, 8,85 €            | 0 s, 0 s                              |
+| 3       | 20      | 5      | 4,8                | 93 %, 70 %             | 8,50 €, 10,77 €, 13,15 €          | 0 s, 0 s                              |
+| 4       | 24      | 5      | 5,8                | 90 %, 79 %             | 10,85 €, 12,89 €, 15,05 €         | 0 s, 2 s                              |
+| 5       | 24      | 5      | 5,8                | 89 %, 75 %             | 9,75 €, 12,46 €, 14,40 €          | 0 s, 2 s                              |
+
+- À une étoile, le duo du tutoriel (5 graines) sert aussi tout le monde, pour 3,90 € à 4,55 €.
+- Cinq étoiles: 27 services sur 28 servent au moins 80 % des clients (27 aussi à trois et à quatre étoiles), le pire 75 %; les perdus sont les clients difficiles (critique, pressé, dame au chapeau). Le critique repart content une fois sur deux. L'aide de patience, que les robots n'ont pas, est faite pour les duos plus lents.
+- Duos plus lents, 28 graines, part servie (moyenne, pire) et services réussis (75 % des clients). Le premier service se réussit toujours; les étoiles ne montent qu'avec des services réussis, un duo reste donc au niveau qu'il tient. Gardé par `tests/service-tenue.test.ts` et, sur les 28 graines, par `tests/longues/service-tenue.longue.ts`.
+
+| Étoiles | Soigneux et lent (1,2 s) | Débutants (1,2 s, oublient des garnitures) | Hésitants (2 s, idem) |
+| ------- | ------------------------ | ------------------------------------------ | --------------------- |
+| 1       | 100 %, 88 %, 28 sur 28   | 89 %, 88 %, 28 sur 28                      | 84 %, 75 %, 28 sur 28 |
+| 2       | 90 %, 71 %, 26 sur 28    | 89 %, 71 %, 27 sur 28                      | 64 %, 50 %, 1 sur 28  |
+| 3       | 81 %, 65 %, 25 sur 28    | 52 %, 40 %, 0 sur 28                       | non mesuré            |
+| 5       | 69 %, 58 %, 6 sur 28     | non mesuré                                 | non mesuré            |
+
+- **La marche mesurée**: les hésitants butent à deux étoiles (1 service réussi sur 28), les débutants à trois (0 sur 28). Décision du 2026-12-28: rien ne change avant une vraie partie. Si elle bloque là, premier levier: la patience des clients à trois étoiles, avant les arrivées ou le nombre de clients; relancer ensuite le test long.
+- Temps mort: rien d'utile à faire, où que soit le joueur. Il est nul dès deux étoiles parce qu'il reste toujours une serviette à plier ou une assiette à laver.
+- Cinq étoiles pressent plus que quatre à l'ouverture: cinq clients poussent la porte en douze secondes, au lieu de trois.
+- Toucher à `SERVICE.arrivals`, `client.eat`, `tip` ou au rythme d'un niveau demande de relancer `tests/service-rythme.test.ts` et `tests/service-rythme-etoiles.test.ts`.
