@@ -139,8 +139,8 @@
         "point": "quai-e"
       },
       "offset": {
-        "x": -0.3,
-        "y": -3.3
+        "x": 3.3,
+        "y": -1.1
       },
       "shows": "halte",
       "view": {
