@@ -36,6 +36,9 @@ export function inTown(content: Content, minutes: number, open = true): Sim {
     story.scene = null;
     story.queue = [];
   }
+  // Cette scène a pu figer l'horloge un instant: on la dit rattrapée, puisqu'on change d'heure.
+  const { tramway } = sim.world.places[HAUTEFONTE] ?? {};
+  if (tramway !== undefined) Reflect.deleteProperty(tramway, 'pauses');
   sim.world.minutes = minutes;
   for (const p of [0, 1] as const) sim.world.players[p].money = 500;
   return sim;

@@ -2,7 +2,7 @@
 // plan, un regard tenu ou un geste demandé ne suspend rien, et le cadran de la halte se voit
 // quels que soient le lacet et le zoom du joueur.
 import { afterEach, describe, expect, it } from 'vitest';
-import { CameraRig, towardCamera } from '../../src/rendu/camera';
+import { CameraRig, screenToWorld, towardCamera } from '../../src/rendu/camera';
 import { CLOCK_FACES } from '../../src/rendu/lieu/aiguilles';
 import { gameCameraSettings } from '../../src/rendu/moteur';
 import { suggestFocus } from '../../src/rendu/regard';
@@ -65,9 +65,22 @@ describe('le cadran de la halte (JX03)', () => {
   /** Centre du cadran posé, sur la face ouest de la halte (relevé de la relecture JX03). */
   const DIAL = { x: 214.9, y: 4.44, z: 102 };
   const RADIUS = 0.6;
+  /** Hauteur du point que vise la caméra (m). */
+  const { focusHeight } = gameCameraSettings('encre');
+  /** Toutes les places libres d'où le geste d'avant se fait: 4 m autour du bout du quai. */
+  const { blocked } = content.places[AUBRUNE]?.map ?? {};
+  const MEETING: [number, number][] = [];
+  for (let x = point.x - 4; x <= point.x + 4; x += 0.25)
+    for (let z = point.y - 4; z <= point.y + 4; z += 0.25)
+      if (
+        Math.hypot(x - point.x, z - point.y) <= 4 &&
+        blocked?.some((b) => x >= b.x && x < b.x + b.w && z >= b.y && z < b.y + b.h) === false
+      )
+        MEETING.push([x, z]);
 
   it('est de face et dans l’image pour huit lacets et trois zooms, puis la vue est rendue', () => {
     expect(CLOCK_FACES['aubrune/halte']).toBeDefined();
+    expect(MEETING.length).toBeGreaterThan(300);
     for (let yaw = 0; yaw < 360; yaw += 45)
       for (const width of [8, 14, 28]) {
         const rig = new CameraRig(gameCameraSettings('encre'));
@@ -80,8 +93,6 @@ describe('le cadran de la halte (JX03)', () => {
         run(0.5);
         suggestFocus({ ...at, key: yaw * 100 + width, shows: 'halte', view: shot.view ?? null });
         run(2.5);
-        // Qui repart en marchant va droit, dans son repère à lui, pendant que la vue lui revient.
-        expect(Math.cos(rig.walkYaw() - yaw * DEG)).toBeCloseTo(1, 6);
         const pose = rig.pose();
         const to = towardCamera(pose);
         const label = `lacet ${String(yaw)}, largeur ${String(width)}`;
@@ -91,22 +102,32 @@ describe('le cadran de la halte (JX03)', () => {
         const dz = DIAL.z - pose.y;
         const right = dx * Math.cos(pose.yaw) + dz * Math.sin(pose.yaw);
         const back = -dx * Math.sin(pose.yaw) + dz * Math.cos(pose.yaw);
-        const up = DIAL.y * Math.cos(pose.pitch) - back * Math.sin(pose.pitch);
+        const up = (DIAL.y - focusHeight) * Math.cos(pose.pitch) - back * Math.sin(pose.pitch);
         expect(Math.abs(right) + RADIUS, label).toBeLessThan(pose.width / 2);
         const half = (pose.width * 9) / 16 / 2;
         expect(Math.abs(up) + RADIUS, label).toBeLessThan(half);
         // L'auvent reste plein pendant ce plan: les têtes de qui se tient au rendez-vous, sous lui,
-        // sont hors de l'image (JE02).
-        for (const [x, z] of [
-          [213.5, 102],
-          [212, 101],
-          [214.5, 103.5],
-        ] as const) {
+        // sont hors de l'image (JE02), où qu'ils se tiennent dans son rayon (JH05).
+        for (const [x, z] of MEETING) {
           const behind = -(x - pose.x) * Math.sin(pose.yaw) + (z - pose.y) * Math.cos(pose.yaw);
-          const head = 1.8 * Math.cos(pose.pitch) - behind * Math.sin(pose.pitch);
-          expect(head, `${label}, tête en (${String(x)}; ${String(z)})`).toBeLessThan(-half);
+          const head = (1.8 - focusHeight) * Math.cos(pose.pitch) - behind * Math.sin(pose.pitch);
+          const side = (x - pose.x) * Math.cos(pose.yaw) + (z - pose.y) * Math.sin(pose.yaw);
+          const outside =
+            head < -half || head - 0.3 > half || Math.abs(side) > pose.width / 2 + 0.2;
+          expect(outside, `${label}, tête en (${String(x)}; ${String(z)})`).toBe(true);
         }
+        // Au premier pas, « haut » monte à l'écran, puis la marche et la vue reviennent vite au lacet
+        // du joueur (JH06): son pas ne tourne plus au-delà de 0,4 s.
+        const up0 = screenToWorld(rig.walkYaw(), 0, 1);
+        const climb = up0.x * Math.sin(rig.yawAngle()) - up0.y * Math.cos(rig.yawAngle());
+        expect(climb, `${label}, premier pas`).toBeCloseTo(1, 6);
         suggestFocus(null);
+        for (let t = 0; t < 0.4; t += 1 / 30)
+          rig.update(1 / 30, {}, { ...target, speed: 3 }, bounds);
+        for (const back of [rig.walkYaw(), rig.yawAngle()])
+          expect(Math.cos(back - yaw * DEG), `${label}, après 0,4 s`).toBeGreaterThan(
+            Math.cos(3 * DEG),
+          );
         run(5);
         expect(Math.cos(rig.yawAngle() - yaw * DEG), label).toBeCloseTo(1, 4);
         expect(rig.pose().width, label).toBeCloseTo(width, 1);

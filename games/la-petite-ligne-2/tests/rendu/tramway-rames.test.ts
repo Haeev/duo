@@ -8,6 +8,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { Content } from '../../src/donnees/charger';
 import type { PlayerIndex } from '../../src/donnees/schemas/communs';
+import { INK_INNER } from '../../src/rendu/encre/matiere';
 import { isMesh } from '../../src/rendu/fondu';
 import { DecorModels } from '../../src/rendu/lieu/decors';
 import { DECOR_MANIFEST, LATE_DECORS } from '../../src/rendu/lieu/decors-manifeste';
@@ -355,6 +356,37 @@ describe('la rame qui cache un joueur', () => {
   });
 });
 
+describe('les vitres, la nuit', () => {
+  it('la caisse effacée garde ses vitres sur la lampe de la rame: elles s’allument avec elle', () => {
+    const place = content.places[HAUTEFONTE];
+    if (place === undefined) throw new Error('lieu');
+    const ink = new MeshStandardMaterial({ vertexColors: true });
+    const layer = new TramLayer(place, content, models, { standIn: ink, ink }, () => 0);
+    const sim = inTown(content, h(21, 40));
+    show(layer, sim, h(21, 40));
+    const quay = layer.current().find((r) => r.line === 'ceinture' && r.phase === 'stopped');
+    const at = quay?.vehicles[0];
+    if (at === undefined) throw new Error('rame');
+    for (let i = 0; i < 30; i += 1) show(layer, sim, h(21, 40), [{ x: at.x + 1.6, y: at.y - 1 }]);
+    const lamp = layer.lamps.find((one) => Math.hypot(one.x - at.x, one.z - at.y) < 8);
+    expect(lamp?.share).toBeGreaterThan(0);
+    // Le nuanceur lit la lueur des vitres dans `glass`: la même pour la lampe et pour la tôle.
+    const glass = lamp?.glass;
+    expect(glass).toBeDefined();
+    let panes = 0;
+    for (const car of cars(layer))
+      car.traverse((o) => {
+        if (!isMesh(o) || Array.isArray(o.material) || o.name === 'lisere') return;
+        const material = o.material as MeshStandardMaterial;
+        if (!material.transparent || !material.colorWrite) return;
+        expect(o.userData[INK_INNER], o.name).toBe(glass);
+        panes += 1;
+      });
+    expect(panes).toBeGreaterThan(0);
+    layer.dispose();
+  });
+});
+
 describe('la rame d’en face', () => {
   it('passe sur le viaduc tant que la Rapide roule; plus à 22 h 30 ni à 23 h', () => {
     const crossed = (departure: number): boolean | undefined => {
@@ -403,6 +435,12 @@ describe('le budget des vues, rames comprises', () => {
         if (state !== undefined) state.tramway = { rides: [ride, null], meetings: {} };
         for (let i = 0; i < 2; i++) show(layer, sim, minutes, [{ x: 206, y: 366 }]);
         view.scene.updateMatrixWorld();
+        // À 8 h 17 et 18 h 17, la mesure vaut avec la caisse ouverte sur ses voyageurs: elle l'est.
+        const inside = layer.root.children.some(
+          (o) => o.visible && o.name === '' && isMesh(o) && o.geometry.index !== null,
+        );
+        // À 22 h 06 elle rentre vide au dépôt.
+        expect(inside, `${name} à ${String(minutes)}`).toBe(minutes < h(22));
         const { triangles, calls } = view.count();
         layer.root.visible = false;
         const bare = view.count();
@@ -425,4 +463,43 @@ describe('le budget des vues, rames comprises', () => {
     expect(Math.max(...rows.map((r) => r.calls))).toBeLessThanOrEqual(DECOR_CALLS);
     layer.dispose();
   }, 90_000);
+});
+
+describe('une scène fige l’heure pendant qu’une rame roule', () => {
+  it('à l’écran, image par image, elle garde son allure: ni arrêt, ni saut', () => {
+    const sim = inTown(content, h(10, 12));
+    const layer = layerOf();
+    const start = sim.world.minutes;
+    const rolling = () =>
+      layer.current().find((r) => r.line === 'ceinture' && r.phase === 'leaving');
+    let last: { run: number; speed: number } | null = null;
+    let slowest = Number.POSITIVE_INFINITY;
+    let fastest = 0;
+    let frames = 0;
+    // Deux scènes, de 4 à 7 s puis de 8,5 à 14,5 s: 60 images par seconde, deux images par pas.
+    for (let t = 0; t < 20; t += 1 / 30) {
+      // Le pas ajoute son temps: on le retire avant, l'état garde la même heure.
+      if ((t > 4 && t < 7) || (t > 8.5 && t < 14.5))
+        sim.world.minutes -= 60 / sim.content.settings.clock.secondsPerHour / 30;
+      wait(sim, 1 / 30);
+      for (let image = 0; image < 2; image += 1) {
+        layer.advance(1 / 60, sim.world);
+        const rame = rolling();
+        if (rame === undefined || t < 3) continue;
+        // L'heure des rames, pour qui veut les éviter: celle de toute rame en marche.
+        expect(layer.hour).toBeCloseTo(rame.time, 6);
+        if (last !== null && last.speed > 2) {
+          const pace = ((rame.run - last.run) * 60) / rame.speed;
+          slowest = Math.min(slowest, pace);
+          fastest = Math.max(fastest, pace);
+          frames += 1;
+        }
+        last = { run: rame.run, speed: rame.speed };
+      }
+    }
+    expect(sim.world.minutes).toBeGreaterThan(start);
+    expect(frames).toBeGreaterThan(600);
+    expect(slowest).toBeGreaterThan(0.7);
+    expect(fastest).toBeLessThan(1.3);
+  }, 60_000);
 });

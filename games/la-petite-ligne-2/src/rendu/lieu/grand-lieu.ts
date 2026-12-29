@@ -95,7 +95,7 @@ import {
   TileView,
 } from './tuile';
 import type { Spot } from './sorties';
-import type { Eye } from './tri-exemplaires';
+import { type Eye, trianglesOf } from './tri-exemplaires';
 import { TileRing, tileRect } from './tuiles';
 
 /** Compteurs du rendu par tuiles (construits, pas dessinés: la vue n'en montre qu'une partie). */
@@ -1151,9 +1151,7 @@ export class TiledPlace {
       for (const view of this.views.values()) {
         const mesh = view.buildingMeshes.get(id);
         if (mesh === undefined) continue;
-        const count = (g: BufferGeometry): number =>
-          (g.index?.count ?? g.getAttribute('position').count) / 3;
-        view.triangles += count(shown.geometry) - count(mesh.geometry);
+        view.triangles += trianglesOf(shown.geometry) - trianglesOf(mesh.geometry);
         mesh.geometry = shown.geometry;
       }
       changed = true;
