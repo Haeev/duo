@@ -257,7 +257,11 @@ export function createHud(
   let seenAt = -1;
   let noticeDrawn = '';
   /** L'avis à dire: son texte, depuis quand, et la dernière fois qu'on a regardé s'il se voit. */
-  let promptVoice = { text: '', since: 0 };
+  let promptVoice = { invite: '', why: '', refusals: 0, since: -Infinity };
+  /** Ce que la bulle a déjà dit. */
+  let promptTold = { invite: '', why: '' };
+  /** Refus reçus: le même, deux fois, s'entend deux fois. */
+  let refusals = 0;
   let voice = { text: '', since: 0, at: -Infinity };
   let lastNow: number | null = null;
 
@@ -331,22 +335,42 @@ export function createHud(
   }
 
   /**
-   * La bulle d'action, dite quand la cible tient depuis un instant: « Espace : Parler ». En marchant,
-   * les cibles frôlées ne se disent pas.
+   * La bulle d'action, dite quand elle se voit et que la cible tient depuis un instant: « Espace :
+   * Parler, Colette ». En marchant, les cibles frôlées ne se disent pas. Un refus dit d'abord sa
+   * raison, et l'invite déjà dite ne se répète pas; le même refus une seconde fois s'entend.
    */
-  function speakPrompt(now: number): void {
+  function speakPrompt(now: number, target: string | undefined): void {
     const parts = [
       [promptKey, promptVerb],
       [secondKey, secondVerb],
     ] as const;
-    const said = parts
+    const invite = parts
       .filter(([, verb]) => !verb.hidden && verb.textContent !== '')
-      .map(([key, verb]) => `${key.textContent}\u00a0: ${verb.textContent}`);
-    if (!promptWhy.hidden) said.push(promptWhy.textContent);
-    const text = prompt.hidden ? '' : said.join('. ');
-    if (text !== promptVoice.text) promptVoice = { text, since: now };
-    if (text === '') promptSaid.say('');
-    else if (now - promptVoice.since >= UI_TUNING.promptSayMs) promptSaid.say(text);
+      .map(([key, verb]) => `${key.textContent}\u00a0: ${verb.textContent}`)
+      .map((text, i) => (i === 0 && target !== undefined ? `${text}, ${target}` : text))
+      .join('. ');
+    const why = promptWhy.hidden ? '' : promptWhy.textContent;
+    if (prompt.hidden) {
+      promptVoice = { invite: '', why: '', refusals, since: now };
+      promptTold = { invite: '', why: '' };
+      promptSaid.say('');
+      return;
+    }
+    const again = refusals !== promptVoice.refusals;
+    if (again || invite !== promptVoice.invite || why !== promptVoice.why) {
+      promptVoice = { invite, why, refusals, since: now };
+      if (again) {
+        promptTold.why = '';
+        promptSaid.say('');
+      }
+    }
+    if (invite === promptTold.invite && why === promptTold.why) return;
+    if (now - promptVoice.since < UI_TUNING.promptSayMs) return;
+    if (gameMenuUp(root) || !isSeen(prompt, root)) return;
+    const reason = why === '' || /[.!?…]$/u.test(why) ? why : `${why}.`;
+    if (invite !== promptTold.invite) promptSaid.say(`${reason} ${invite}`.trim());
+    else if (why !== '') promptSaid.say(reason);
+    promptTold = { invite, why };
   }
 
   /**
@@ -382,7 +406,7 @@ export function createHud(
         seenAt = now;
         seen = isSeen(notice, root);
       }
-      if (seen && turn.left !== null) turn.left -= elapsed;
+      if (seen && !gameMenuUp(root) && turn.left !== null) turn.left -= elapsed;
       if (turn.left !== null && turn.left <= 0) turn = null;
     }
     if (turn === null) {
@@ -553,7 +577,7 @@ export function createHud(
         }
       }
 
-      speakPrompt(now);
+      speakPrompt(now, f.prompt?.kind === 'act' ? f.prompt.target : undefined);
 
       // Petite demande du jour: une bulle sur l'habitant, tant qu'elle est ouverte et à portée de vue.
       const asked = menu ? null : openRequest(content, world);
@@ -572,7 +596,15 @@ export function createHud(
       if (asked !== null && bubbleAt !== null) {
         const name = content.items[asked.request.item]?.name ?? asked.request.item;
         setText(requestBubble, fill(TEXTS.request.bubble, { n: asked.request.count, objet: name }));
-        requestSaid.say(requestBubble.textContent);
+        requestSaid.say(
+          fill(TEXTS.request.said, {
+            nom:
+              content.places[world.common.place]?.villagers.find((v) => v.id === asked.villager)
+                ?.name ?? '',
+            n: asked.request.count,
+            objet: name,
+          }),
+        );
         // Visé de près, l'habitant porte aussi la bulle d'action (« Parler »): la demande monte
         // au-dessus d'elle au lieu de la chevaucher.
         const top = requestBubbleBottom(
@@ -588,9 +620,11 @@ export function createHud(
 
       const elapsed = Math.max(0, now - (lastNow ?? now));
       lastNow = now;
-      // Le titre d'une scène passe devant: l'avis ordinaire attend aussi, sans vieillir.
+      // Le titre d'une scène passe devant: l'avis ordinaire attend aussi, sans vieillir. Sous le menu
+      // d'Échap, il reste à côté, mais on lit le menu: son temps s'arrête.
       const titled = sceneTitleUp(root);
-      if (titled && now - elapsed < noticeUntil) noticeUntil += elapsed;
+      const paused = gameMenuUp(root);
+      if ((titled || paused) && now - elapsed < noticeUntil) noticeUntil += elapsed;
       const plain = now < noticeUntil;
       if (menu) cutShort();
       noticeWas = !menu && (plain ? !titled : runQueue(now, elapsed, reading(world, local)));
@@ -673,6 +707,7 @@ export function createHud(
     },
     refusal(now, text) {
       refusalText = text;
+      refusals += 1;
       refusalUntil = now + refusalTime(text.length);
     },
     blink(now) {

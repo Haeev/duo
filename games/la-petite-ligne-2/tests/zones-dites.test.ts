@@ -186,8 +186,67 @@ it('une réplique s’écrit lettre à lettre à l’œil, et se dit une fois, e
     seen.add(root.querySelector('.dlg__text')?.textContent ?? '?');
   }
   expect(seen.size).toBeGreaterThan(5);
-  expect([...heard]).toEqual([line]);
+  // Qui parle, puis sa réplique; la suivante, du même, sans redire son nom (DC06).
+  const name = Object.values(content.places)
+    .flatMap((p) => p.villagers)
+    .find((v) => v.id === 'firmin')?.name;
+  expect([...heard]).toEqual([`${name ?? '?'}\u00a0: ${line}`]);
+  talk.sync({ ...view, node: 'n2', text: 'Asseyez-vous.' }, 5000);
+  expect(zone?.textContent).toBe('Asseyez-vous.');
   talk.sync(null, 6000);
   expect(zone?.textContent).toBe('');
+  talk.dispose();
+});
+
+it('les choix d’un dialogue se disent: combien, lequel, sa raison, et la touche (DC06)', () => {
+  const page = installDom();
+  const root = document.createElement('div') as unknown as FakeElement;
+  page.body.append(root);
+  const talk = createDialogue(
+    root as unknown as HTMLElement,
+    aubruneContent(),
+    () => undefined,
+    azertyLabel,
+    () => true,
+    () => undefined,
+    0,
+    () => 'Alix',
+  );
+  const zone = (): string =>
+    (root.querySelector('.choix-dit')?.textContent ?? '?').replaceAll('\u00a0', ' ');
+  const option = (id: string, text: string, blocked: string | null = null) => ({
+    id,
+    text,
+    blocked,
+    fails: null,
+  });
+  const view = {
+    villager: 'firmin',
+    node: 'n1',
+    speaker: 'firmin',
+    text: 'Alors ?',
+    emote: null,
+    options: [option('a', 'Oui.'), option('b', 'Voici du pain', 'missing-item')],
+    opens: null,
+  } as unknown as TalkView;
+  talk.sync(view, 0);
+  talk.frame(2000);
+  expect(zone()).toBe('Ta réponse, 2 choix. 1 sur 2 : Oui. Espace : choisir.');
+  talk.key('ArrowDown', 3000);
+  const reason = 'Impossible : Il te manque un objet.';
+  expect(zone()).toBe(`2 sur 2 : Voici du pain. ${reason}`);
+  // Choisi quand même: sa raison se redit, autant de fois qu'on essaie.
+  for (let i = 0; i < 2; i++) {
+    talk.choose(1);
+    expect(zone()).toBe('');
+    talk.frame(50);
+    expect(zone()).toBe(reason);
+  }
+  // Une décision à deux: la touche Entrée d'abord.
+  talk.sync({ ...view, node: 'n2' }, 4000, true);
+  talk.frame(2000);
+  expect(zone()).toBe('Décision à deux, Entrée pour décider, 2 choix. 1 sur 2 : Oui.');
+  talk.sync(null, 6000);
+  expect(zone()).toBe('');
   talk.dispose();
 });

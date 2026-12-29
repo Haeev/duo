@@ -196,6 +196,8 @@ export type PromptModel =
       readonly kind: 'act';
       readonly key: string;
       readonly verb: string;
+      /** Qui ou quoi, pour un lecteur d'écran: la bulle est posée dessus. */
+      readonly target?: string;
       /** Seconde réponse possible, avec sa touche. */
       readonly second?: { readonly key: string; readonly verb: string };
       readonly refusal: string | null;
@@ -224,6 +226,15 @@ export function aimRefusal(content: Content, world: ReadonlyWorld, id: string, r
   return resource?.takenText ?? fallback;
 }
 
+/** Le nom de ce qu'on vise: un habitant ou un meuble du lieu; `null`: rien qui se nomme. */
+function aimName(content: Content, world: ReadonlyWorld, id: string): string | null {
+  const place = content.places[world.common.place];
+  const state = world.places[world.common.place];
+  if (place === undefined || state === undefined) return null;
+  const villager = place.villagers.find((v) => v.id === id);
+  return villager?.name ?? content.props[findProp(place, state, id)?.type ?? '']?.name ?? null;
+}
+
 /**
  * Ce que dit la bulle: la cible de la touche d'action, sinon, à bord, l'invite pour redescendre
  * (et qui l'on attend). `keys`: libellés des touches selon le clavier réel; on monte et descend
@@ -238,11 +249,13 @@ export function promptModel(
 ): PromptModel | null {
   const me = world.players[local];
   if (me.talk !== null) return null;
-  if (aim !== null)
+  if (aim !== null) {
+    const target = aimName(content, world, aim.id);
     return {
       kind: 'act',
       key: aim.byConfirm === true ? (keys.confirm ?? '') : keys.act,
       verb: aim.verb,
+      ...(target === null ? {} : { target }),
       ...(aim.second === undefined
         ? {}
         : { second: { key: keys.confirm ?? '', verb: aim.second } }),
@@ -250,6 +263,7 @@ export function promptModel(
       x: aim.x,
       y: aim.y,
     };
+  }
   const look = { content, world };
   const other: PlayerIndex = local === 0 ? 1 : 0;
   const travel = world.common.travel;

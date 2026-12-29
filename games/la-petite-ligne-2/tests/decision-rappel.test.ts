@@ -226,7 +226,10 @@ describe('décision à deux au comptoir tenu', () => {
         '\u00a0',
         ' ',
       );
-    expect([line('suite'), line('action')]).toEqual(['La Baronne', 'À toi : Achille Pradel']);
+    const folded = (): string => ['suite', 'dit', 'tour'].map(line).join(' ').replace('  ', ' ');
+    expect(folded()).toBe(
+      `La Baronne : ${sim.world.players[1].name} dit « On l'offre au café ». À toi.`,
+    );
     // Changé pendant une scène: rien ne se dit tant qu'on ne le voit pas; entier quand il reparaît.
     root.classList.add('lpl-ui--scene');
     run(500);
@@ -237,15 +240,40 @@ describe('décision à deux au comptoir tenu', () => {
     expect(run(1000)).toBe('entier');
     expect(heard.at(-1)).toContain('Toi : « On la relâche »');
     expect(run(long)).toBe('replié');
-    expect(line('action')).toBe('À vous deux : Achille Pradel');
+    expect(folded()).toBe('La Baronne : pas d’accord. Parlez-en.');
     vi.unstubAllGlobals();
   });
 
   it('replié, celui qui a choisi lit qui doit encore répondre', () => {
     const sim = atDecision();
     sayAtCounter(sim, 1, 'friture');
-    expect(decisionReminderTexts(sim.world, sim.content, 1)[0]?.action).toBe(
-      `À ${sim.world.players[0].name}\u00a0: Achille Pradel`,
-    );
+    expect(decisionReminderTexts(sim.world, sim.content, 1)[0]?.short).toEqual({
+      title: 'La Baronne\u00a0:',
+      said: "tu dis «\u00a0On l'offre au café\u00a0».",
+      turn: `À ${sim.world.players[0].name}.`,
+    });
+  });
+
+  it('désaccord pendant que le jeu est derrière une autre fenêtre: il se dit au retour (DC02)', () => {
+    const sim = atDecision();
+    const page = installDom();
+    const root = document.createElement('div') as unknown as FakeElement;
+    page.body.append(root);
+    const banner = createDecisionBanner(root as unknown as HTMLElement, sim.content);
+    const said = (): string => root.querySelector('.rappel-dit')?.textContent ?? '?';
+    let now = 0;
+    const run = (ms: number): void => {
+      for (const end = now + ms; now < end; now += 100) banner.frame(sim.world, 0, false, now);
+    };
+    Object.assign(document, { focused: false });
+    sayAtCounter(sim, 0, 'relacher');
+    sayAtCounter(sim, 1, 'friture');
+    run(30_000);
+    expect(said()).toBe('');
+    Object.assign(document, { focused: true });
+    run(500);
+    expect(said()).toContain('un seul de vous deux suffit');
+    expect(root.querySelector('.decision-rappel')?.className).not.toContain('--repli');
+    vi.unstubAllGlobals();
   });
 });

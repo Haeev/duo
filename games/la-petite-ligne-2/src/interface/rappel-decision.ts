@@ -23,9 +23,8 @@ export interface ReminderText {
   /** « Décision à deux : <titre de la suite> ». */
   readonly head: string;
   readonly body: string;
-  /** Replié: le titre de la suite, et ce qu'il reste à faire. */
-  readonly title: string;
-  readonly action: string;
+  /** Replié: le titre de la suite, qui a dit quoi, et à qui de jouer. */
+  readonly short: { readonly title: string; readonly said: string; readonly turn: string };
 }
 
 /** Les deux lignes du rappel, du point de vue de qui lit; `other`: le prénom de l'autre joueur. */
@@ -33,26 +32,26 @@ export function reminderText(reminder: DecisionReminder, other: string): Reminde
   const habitant = reminder.villager?.name ?? T.nobody;
   const head = fill(T.head, { titre: reminder.title });
   const values = { nom: other, habitant };
-  const { title } = reminder;
-  const action = (key: keyof typeof T.short): string => fill(T.short[key], values);
+  const short = (key: 'theirs' | 'mine' | 'split', choix = ''): ReminderText['short'] => ({
+    title: fill(T.short.title, { titre: reminder.title }),
+    said: fill(T.short[key].said, { ...values, choix }),
+    turn: fill(T.short[key].turn, values),
+  });
   if (reminder.state === 'split')
     return {
       head,
-      title,
-      action: action('split'),
+      short: short('split'),
       body: fill(T.split, { ...values, mien: reminder.mine ?? '', sien: reminder.theirs ?? '' }),
     };
   return reminder.theirs !== null
     ? {
         head,
-        title,
-        action: action('theirs'),
+        short: short('theirs', reminder.theirs),
         body: fill(T.theirs, { ...values, choix: reminder.theirs }),
       }
     : {
         head,
-        title,
-        action: action('mine'),
+        short: short('mine', reminder.mine ?? ''),
         body: fill(T.mine, { ...values, choix: reminder.mine ?? '' }),
       };
 }
@@ -105,11 +104,12 @@ export function createDecisionBanner(root: HTMLElement, content: Content): Decis
   const head = el('b', { class: 'decision-rappel__titre' });
   const body = el('span', { class: 'decision-rappel__texte' });
   const title = el('b', { class: 'decision-rappel__suite' });
-  const action = el('span', { class: 'decision-rappel__action' });
+  const choice = el('span', { class: 'decision-rappel__dit' });
+  const turn = el('span', { class: 'decision-rappel__tour' });
   const banner = el('div', { class: 'decision-rappel', 'aria-hidden': 'true' }, [
     icon('info'),
     el('div', { class: 'decision-rappel__entier' }, [head, body]),
-    el('div', { class: 'decision-rappel__court' }, [title, action]),
+    el('div', { class: 'decision-rappel__court' }, [title, choice, turn]),
   ]);
   banner.hidden = true;
   const said = createSpokenZone('rappel-dit');
@@ -132,8 +132,10 @@ export function createDecisionBanner(root: HTMLElement, content: Content): Decis
     if (next === undefined) return;
     setText(head, next.head);
     setText(body, next.body);
-    setText(title, next.title);
-    setText(action, next.action);
+    setText(title, next.short.title);
+    setText(choice, next.short.said);
+    show(choice, next.short.said !== '');
+    setText(turn, next.short.turn);
     toggle(banner, 'decision-rappel--desaccord', next.split);
     queued = true;
     left = UI_TUNING.noticeMs + readingExtraMs(next.head.length + next.body.length);

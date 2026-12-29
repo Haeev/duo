@@ -160,7 +160,7 @@ test('l’avis tient en trois lignes, et rien ne se croise en haut de l’écran
       title.textContent = 'Décision à deux : La fête des barrières fleuries';
     if (banner === null || text === null || text === undefined) return;
     text.textContent =
-      'Toi : « On la relâche dans le bief ». Alix : « On la garde pour la fête ». Parlez-en, puis redites le même choix à Achille Roux. Vous pouvez encore changer d’avis.';
+      'Toi : « On la relâche dans le bief ». Alix : « On la garde pour la fête ». Parlez-en. Si tu changes d’avis, dis-le à Achille Roux : un seul de vous deux suffit.';
     banner.hidden = false;
   });
   // Ce que voit un lecteur d'écran (CZ08): la zone d'annonce est dans l'arbre avant l'avis, vide.

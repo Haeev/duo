@@ -529,23 +529,27 @@
   pointer-events: none;
   animation: fondu var(--d-slow) var(--ease) both;
 }
-/* Lu, le rappel tient sur une ligne: s'il manque de place, le titre se coupe, jamais l'action. */
+/* Lu, le rappel tient sur une ligne: s'il manque de place, le titre se coupe, puis le choix, jamais la fin. */
 .lpl-ui .decision-rappel--repli > .decision-rappel__entier,
 .lpl-ui .decision-rappel:not(.decision-rappel--repli) > .decision-rappel__court {
   display: none;
 }
 .lpl-ui .decision-rappel__court {
   display: flex;
-  gap: 0.5rem;
+  gap: 0.3125rem;
   min-width: 0;
   white-space: nowrap;
 }
-.lpl-ui .decision-rappel__suite {
+.lpl-ui :is(.decision-rappel__suite, .decision-rappel__dit) {
   overflow: hidden;
   text-overflow: ellipsis;
+}
+.lpl-ui .decision-rappel__suite {
+  flex: 0 1000 auto;
+  min-width: 3.5rem;
   color: var(--rappel-accent);
 }
-.lpl-ui .decision-rappel__action {
+.lpl-ui .decision-rappel__tour {
   flex: none;
 }
 /*
@@ -715,10 +719,11 @@
 }
 
 /* Coup d'œil */
+/* Au-dessus du rappel et des avis: ses jetons ne durent que quelques secondes. */
 .lpl-ui .glance {
   position: absolute;
   inset: 0;
-  z-index: 35;
+  z-index: 41;
 }
 .lpl-ui .glance-other {
   position: absolute;
