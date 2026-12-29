@@ -636,6 +636,20 @@ function checkLargePlace(content: Content, place: PlaceContent, problems: string
     for (const other of rooms)
       if (overlaps(box, other.box)) problems.push(`${where}: chevauche l'intérieur ${other.id}`);
     rooms.push({ id: room.id, box });
+    // Ce que la pièce remplace au dehors: au dehors, et à elle seule.
+    const { above } = room;
+    if (above !== undefined) {
+      if (
+        above.x < outdoor.x ||
+        above.y < outdoor.y ||
+        above.x + above.w > outdoor.x + outdoor.w ||
+        above.y + above.h > outdoor.y + outdoor.h
+      )
+        problems.push(`${where}: « above » sort du dehors`);
+      for (const other of place.interiors)
+        if (other.id < room.id && other.above !== undefined && overlaps(above, other.above))
+          problems.push(`${where}: « above » recoupe celui de ${other.id}`);
+    }
     // Une maçonnerie est une cloison de la pièce: sans elle, on la dessinerait sans qu'elle bloque.
     for (const m of room.masonry ?? [])
       if (!room.blocked.some((b) => b.x === m.x && b.y === m.y && b.w === m.w && b.h === m.h))

@@ -598,7 +598,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
           hud.notice(
             now,
             'lit',
-            fill(event.on ? says.set : says.off, {
+            fill(says[event.answer], {
               nom: nameOf(event.player),
               heure: formatClock(event.minutes),
             }),
@@ -1081,7 +1081,11 @@ export function createInterface(options: InterfaceOptions): GameInterface {
     else if (street.isOpen()) used = street.key(raw.code, now);
     else if (notebook.isOpen()) used = notebook.key(raw.code, raw.shiftKey, now);
     else if (sceneLine.key(raw.code, now)) used = true;
-    else if (pad.is('glance', raw.code) && !raw.repeat) {
+    // Au lit, la seconde réponse du réveil (« Dormir sans réveil »).
+    else if (pad.is('confirm', raw.code) && lyingChoice()) {
+      send({ type: 'alarm_decline' });
+      used = true;
+    } else if (pad.is('glance', raw.code) && !raw.repeat) {
       hud.glance(now);
       glanceUntil = now + UI_TUNING.glanceMs;
       used = true;
@@ -1096,6 +1100,12 @@ export function createInterface(options: InterfaceOptions): GameInterface {
     if (used) raw.preventDefault();
   };
   keyTarget.addEventListener('keydown', onKey);
+
+  /** Couché, une seconde réponse s'offre à ce joueur (`Aim.second`). */
+  function lyingChoice(): boolean {
+    const me = local();
+    return me !== null && view.aim(me)?.second !== undefined;
+  }
 
   /** Un écran de l'interface qui se ferme par Retour ou Échap est ouvert (hors menu du jeu). */
   function closableOpen(): boolean {
@@ -1228,6 +1238,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
           : (promptModel(view.content, world, me, view.aim(me), {
               act: keyLabel('Space'),
               board: keyLabel('Space'),
+              confirm: pad.label('confirm'),
             }) ??
             (fishing.capturing() ? null : eatPrompt(view.content, world, me, pad.label('act'))));
       const stepped = stepLines.frame(world, me);

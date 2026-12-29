@@ -93,7 +93,10 @@ describe('C43: ce qui a été raconté se relit au carnet', () => {
         .quests[quest]?.chapters.flatMap((c) => c.steps)
         .flatMap((s) => s.done.flatMap((c) => (c.type === 'talked' ? [c.dialogue] : [])));
       const told = toldStories(sim.world, content, quest).map((s) => s.id);
-      // L'acte 1 attend des faits plutôt que des répliques depuis C46: trois conversations y restent.
+      // L'acte 1 en attendait six par `talked`. Trois donnaient quelque chose (la soupe, les graines,
+      // les poules): fermées après leur choix, elles ne se rejouaient plus et bloquaient l'étape (C46).
+      // Ces étapes attendent maintenant le fait écrit avec le don. Restent les trois qui ne donnent
+      // rien; sans aucun fait « entendu », les trois autres manquent donc à la relecture.
       if (quest === 'le-train-de-5h12')
         expect(talks).toEqual(['firmin-lettre', 'odette-pension', 'firmin-matin']);
       else expect(talks?.length).toBeGreaterThan(5);

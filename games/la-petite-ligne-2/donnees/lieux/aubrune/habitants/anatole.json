@@ -96,6 +96,7 @@
         "key": "aubrune.autorail.en-gare",
         "equals": false
       }
-    ]
+    ],
+    "farewell": "En voiture. L'heure, c'est l'heure."
   }
 }
