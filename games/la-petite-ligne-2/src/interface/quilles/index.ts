@@ -23,6 +23,7 @@ import { createRoll, rollBall, type Roll } from '../../simulation/quilles/modele
 import { SKITTLES } from '../../simulation/quilles/reglages';
 import type { SkittlesTable } from '../../simulation/quilles/table';
 import { formatEuros } from '../../simulation/sac/argent';
+import { watchKeys } from '../clavier-perdu';
 import type { ProjectToScreen } from '../hud';
 import { fillText, SKITTLES_TEXTS as T } from './textes';
 import './quilles.css';
@@ -584,11 +585,17 @@ export function createSkittlesOverlay(options: SkittlesOverlayOptions): Skittles
     const key = doseOf(event);
     if (key !== null) pressing.delete(key);
   };
-  /** Pause ou fenêtre quittée: la levée ira ailleurs. */
+  /** Pause ou clavier parti: la levée ira ailleurs. */
   const loseKeys = (): void => {
     pressing.clear();
-    dropThrow();
+    loseThrow();
   };
+
+  /** Le lancer en cours est perdu sans que le joueur l'ait voulu: on le lui dit. */
+  function loseThrow(): void {
+    if (holding) showNotice(T.dropped);
+    dropThrow();
+  }
 
   /** Le geste en cours est oublié: il faudra relâcher la touche avant de doser de nouveau. */
   function dropThrow(): void {
@@ -653,7 +660,9 @@ export function createSkittlesOverlay(options: SkittlesOverlayOptions): Skittles
     // Après la dernière boule, on attend la fin de partie de l'hôte: pas de boule en trop à l'écran.
     const canThrow =
       moreBalls() && table.ready() && table.thrower() === me && table.waiting() === null;
-    if (holding && !holdDown && pressing.size > 0) dropThrow();
+    // Le bouton qui vient d'annoncer une quille ne dose pas: lâcher Espace pendant ce clic lance.
+    const dosing = [...pressing].some((key) => key !== 'button' || !clickUsed);
+    if (holding && !holdDown && dosing) loseThrow();
     if (holdDown && armed && canThrow) {
       holding = true;
       held += dt;
@@ -690,9 +699,9 @@ export function createSkittlesOverlay(options: SkittlesOverlayOptions): Skittles
     }
   }
 
-  // Fenêtre quittée (Alt+Tab): le SDK relâche les touches, ce n'est pas un lancer.
+  // Clavier parti (Alt+Tab, carnet de séance): le SDK relâche les touches, ce n'est pas un lancer.
+  const watch = options.keyTarget === undefined ? null : watchKeys(options.keyTarget, loseKeys);
   const listeners = [
-    ['blur', loseKeys],
     ['keydown', onPress],
     ['keyup', onLift],
     ['pointerdown', onPress],
@@ -718,7 +727,7 @@ export function createSkittlesOverlay(options: SkittlesOverlayOptions): Skittles
           sentAim = { aimTenths: Math.round(aimValue), spin, gauge: null };
           send({ type: 'skittles_aim', ...sentAim });
         }
-        dropThrow();
+        loseThrow();
         wasBlocked = blocked;
       } else {
         // Hors partie, aucun geste ne reste en cours: il partirait seul à la suivante.
@@ -853,6 +862,7 @@ export function createSkittlesOverlay(options: SkittlesOverlayOptions): Skittles
       }
     },
     dispose() {
+      watch?.dispose();
       for (const [type, listener] of listeners)
         options.keyTarget?.removeEventListener(type, listener);
       root.remove();

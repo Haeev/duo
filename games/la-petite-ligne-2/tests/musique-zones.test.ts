@@ -181,7 +181,8 @@ describe('musique selon la zone', () => {
     const world = aubrune(15 * 60);
     stand(world, 0, VILLAGE);
     const copy = structuredClone(table);
-    copy.pacings.normal = { playSeconds: [20, 20], quietSeconds: [10, 15] };
+    // Une plage plus large que la boucle (64 s): le début de l'air y tombe toujours.
+    copy.pacings.normal = { playSeconds: [80, 160], quietSeconds: [10, 74] };
     let now = 1000;
     const { director, audio, wait } = machine(content, world, 0, copy, () => now);
     const live = async (seconds: number): Promise<void> => {
@@ -191,14 +192,14 @@ describe('musique selon la zone', () => {
       }
     };
     await director.ready();
-    await live(hold + 21);
+    await live(hold + copy.timing.arrivalPlaySeconds);
+    for (let i = 0; i < 700 && !director.state().quiet; i++) await live(0.5);
     expect(director.state()).toMatchObject({ quiet: true, track: null });
-    const seconds = table.tracks['bourg-apres-midi']?.seconds ?? 0;
     let quiet = 0;
     while (director.state().quiet) {
       await live(0.5);
       quiet += 0.5;
-      expect(quiet).toBeLessThanOrEqual(10 + seconds);
+      expect(quiet).toBeLessThanOrEqual(74);
     }
     expect(quiet).toBeGreaterThanOrEqual(9);
     expect((audio.starts.at(-1)?.offset ?? 0) - table.timing.preroll).toBeLessThan(1);

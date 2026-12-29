@@ -333,10 +333,10 @@ Ce qui reste: sur la place, quatre cases de creux, un vide de 8,1 m à 22 h (seu
 
 | Part des centres qui tiennent | 8 h 15: tableau | 8 h 15: sans les feux | 8 h 15: à l'heure vraie | 8 h 15: ce qui répond | 22 h: tableau | 22 h: sans les feux | 22 h: à l'heure vraie | 22 h: ce qui répond |
 |---|---|---|---|---|---|---|---|---|
-| place | 0 % | 0 % | 0 % | 2 % | 8 % | 3 % | 0 % | 10 % |
+| place | 0 % | 0 % | 0 % | 2 % | 6 % | 1 % | 0 % | 10 % |
 | boulevard | 5 % | 4 % | 4 % | 7 % | 12 % | 6 % | 5 % | 3 % |
-| rue commerçante | 12 % | 7 % | 10 % | 2 % | 33 % | 27 % | 15 % | 11 % |
-| rue secondaire | 18 % | 16 % | 16 % | 19 % | 32 % | 30 % | 28 % | 24 % |
+| rue commerçante | 8 % | 7 % | 7 % | 2 % | 30 % | 25 % | 11 % | 10 % |
+| rue secondaire | 17 % | 16 % | 16 % | 19 % | 32 % | 30 % | 28 % | 24 % |
 | cour d'îlot | 0 % | 0 % | 0 % | 0 % | 17 % | 6 % | 17 % | 6 % |
 | hall et quai de gare | 1 % | 0 % | 0 % | 10 % | 1 % | 0 % | 0 % | 34 % |
 
@@ -344,7 +344,7 @@ Ce qui reste: sur la place, quatre cases de creux, un vide de 8,1 m à 22 h (seu
 
 <!-- genere:reponse-muets -->
 
-Cibles que la mesure note « interagir » et dont la fiche n'a aucune brique: **7 sur 220** (panneau-d-affichage, point-histoire, pot-de-fleurs, poteau-indicateur).
+Cibles que la mesure note « interagir » et dont la fiche n'a aucune brique: **7 sur 217** (panneau-d-affichage, point-histoire, pot-de-fleurs, poteau-indicateur).
 
 <!-- fin:reponse-muets -->
 
@@ -356,9 +356,9 @@ Les dépassements, réels ou voulus, un par un: `plan.md`, 5.5.
 
 | Heure | VOIR | FAIRE | INTERAGIR |
 |---|---|---|---|
-| 8 h 15 | 1,6 | 2,7 | 5,1 |
-| 12 h 15 | 1,6 | 2,8 | 5,3 |
-| 22 h | 1,6 | 1,6 | 4,0 |
+| 8 h 15 | 1,4 | 2,2 | 4,4 |
+| 12 h 15 | 1,4 | 2,3 | 4,5 |
+| 22 h | 1,4 | 1,3 | 3,5 |
 
 <!-- fin:reponse-cadres -->
 

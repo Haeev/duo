@@ -145,6 +145,12 @@ export const TEMPLATES: Readonly<Record<string, Template>> = {
     folder: 'lieux/<lieu>/commerces',
     inPlace: true,
   },
+  // Une table, un prix, un tronc (`unattended`): personne derrière.
+  'commerce-sans-vendeur': {
+    files: [{ from: 'commerce-sans-vendeur.jsonc', to: '<id>.json' }],
+    folder: 'lieux/<lieu>/commerces',
+    inPlace: true,
+  },
   // Jeu de café (src/simulation/quilles/): sa fiche et ses répliques, du même identifiant.
   'jeu-de-cafe': {
     files: [

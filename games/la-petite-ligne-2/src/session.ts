@@ -40,6 +40,11 @@ export interface GameView {
   /** L'état à afficher, `null` chez l'invité avant le premier état complet. */
   world(): ReadonlyWorld | null;
   /**
+   * L'état d'où le joueur de cette machine agit: chez l'hôte, `world()`; chez l'invité, lui-même à la
+   * place prédite (`Guest.predicted`). La visée en part. Absent (démonstrations): `world()`.
+   */
+  look?(): ReadonlyWorld | null;
+  /**
    * L'état à dessiner pour cette image: chez l'invité, les autres interpolés derrière le coussin
    * de gigue, soi-même et son geste prédits. `alpha`: avancement entre deux pas (`FrameInfo`).
    * Le rendu lit ceci, jamais `world()` (qui reste l'état logique, pour les règles et la visée).
@@ -49,7 +54,7 @@ export interface GameView {
   localIndex(): PlayerIndex | null;
   /**
    * La cible de la touche d'action d'un joueur et son verbe, à montrer avant l'appui (`null`:
-   * aucune). Calculée sur l'état connu de cette machine, la même chez l'hôte et chez l'invité.
+   * aucune). Même calcul chez l'hôte et chez l'invité, d'où que ce joueur agisse (`look`).
    */
   aim(player: PlayerIndex): Aim | null;
   /** Demande ponctuelle du joueur local (validée et appliquée par l'hôte). */
@@ -232,8 +237,17 @@ export function createSession(options: SessionOptions): Session {
     });
   }
 
-  /** Cibles déjà calculées pour le pas affiché: le rendu et l'interface les lisent à chaque image. */
-  const aims: { tick: number; value: [Aim | null, Aim | null] } = { tick: -1, value: [null, null] };
+  /**
+   * Cibles déjà calculées, que le rendu et l'interface lisent à chaque image: refaites à chaque pas
+   * local (la place prédite avance) et à chaque état reçu.
+   */
+  let localSteps = 0;
+  const aims: {
+    step: number;
+    known: ReadonlyWorld | null;
+    tick: number;
+    value: [Aim | null, Aim | null];
+  } = { step: -1, known: null, tick: -1, value: [null, null] };
 
   const view: GameView = {
     content,
@@ -241,16 +255,19 @@ export function createSession(options: SessionOptions): Session {
     world() {
       return sim !== null ? sim.world : (guest?.world() ?? null);
     },
+    look() {
+      return sim !== null ? sim.world : (guest?.predicted() ?? null);
+    },
     frame(alpha) {
       return sim !== null ? sim.world : (guest?.render(now(), alpha) ?? null);
     },
     aim(player) {
-      const world = view.world();
-      if (world === null) return null;
-      if (aims.tick !== world.tick) {
-        const look = { content, world };
+      const known = view.world();
+      if (known === null) return null;
+      if (aims.step !== localSteps || aims.known !== known || aims.tick !== known.tick) {
+        const look = { content, world: view.look?.() ?? known };
         aims.value = [aimOf(look, 0), aimOf(look, 1)];
-        aims.tick = world.tick;
+        Object.assign(aims, { step: localSteps, known, tick: known.tick });
       }
       return aims.value[player];
     },
@@ -313,6 +330,7 @@ export function createSession(options: SessionOptions): Session {
         saves?.notify(events);
         for (const event of events) for (const listener of listeners) listener(event);
       } else guest?.step(input);
+      localSteps += 1;
     },
     ready() {
       if (blocked()) return false;

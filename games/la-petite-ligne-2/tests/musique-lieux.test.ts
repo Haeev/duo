@@ -86,12 +86,17 @@ describe('scène de 5 h 12', () => {
   it("joue le mystère à Aubrune, même en plein silence de l'ambiance", async () => {
     const world = worldIn(content, 'aubrune', 15 * 60);
     const copy = structuredClone(table);
-    copy.pacings.normal = { playSeconds: [10, 10], quietSeconds: [500, 500] };
-    const { director, wait } = machine(content, world, 0, copy);
+    copy.pacings.normal = { playSeconds: [80, 80], quietSeconds: [500, 500] };
+    const { director, wait } = machine(content, world, 0, copy, (elapsed) => 500 + elapsed);
     await director.ready();
-    await wait(hold + 12);
+    await wait(hold + 80);
     expect(director.state()).toMatchObject({ quiet: true, track: null });
-    Object.assign(world.common, { story: { scene: { id: 'la-sonnerie-de-5h12' } } });
+    const scene = { id: 'la-sonnerie-de-5h12', beat: 1 };
+    Object.assign(world.common, { story: { scene } });
+    // Les deux coups sonnent à nu, le mystère entre au temps suivant.
+    await wait(1);
+    expect(director.state()).toMatchObject({ rule: 'coups-a-nu', track: null });
+    scene.beat = 2;
     await wait(1);
     expect(director.state()).toMatchObject({ rule: 'sonnerie-mystere', track: 'mystere' });
     director.dispose();

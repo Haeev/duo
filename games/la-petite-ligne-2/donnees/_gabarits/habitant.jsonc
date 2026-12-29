@@ -101,7 +101,7 @@
     // Il reprend le train quand ces conditions deviennent vraies; null: il reste.
     // S'il est en conversation à ce moment, il y met fin d'une courte phrase, facultative:
     //   "farewell": "Mon train part. À bientôt."
-    // ou des variantes, une par jour à tour de rôle parmi celles dont "when" (facultatif) est vrai:
+    // ou des variantes, une par départ, à tour de rôle, parmi celles dont "when" (facultatif) est vrai:
     //   "farewell": [{ "says": "En voiture." }, { "says": "Bonne nuit.", "when": [{ "type": "time_is", "from": 1200, "to": 360 }] }]
     // Règle (contrôlée au chargement): un congé pour le train exige une rame à quai ce jour-là, et assez de temps pour y
     // monter (que "leaves" devienne vrai trois à dix minutes de jeu AVANT le départ de la rame).

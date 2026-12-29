@@ -75,6 +75,28 @@
       "next": "note"
     },
     "passage": {
+      "kind": "branch",
+      "cases": [
+        {
+          "when": [
+            {
+              "type": "weekday_is",
+              "weekdays": ["saturday"]
+            }
+          ],
+          "next": "passage-samedi"
+        }
+      ],
+      "otherwise": "passage-semaine"
+    },
+    "passage-samedi": {
+      "kind": "line",
+      "speaker": "corbiere",
+      "text": "Passez, passez. Le 512 n'est pas au plan. Moi, je suis au 511. Revenez avant midi: après, la porte du bas est moins polie que moi.",
+      "emote": null,
+      "next": "note"
+    },
+    "passage-semaine": {
       "kind": "line",
       "speaker": "corbiere",
       "text": "Passez, passez. Le 512 n'est pas au plan. Moi, je suis au 511. Revenez avant dix-huit heures: après, la porte du bas est moins polie que moi.",

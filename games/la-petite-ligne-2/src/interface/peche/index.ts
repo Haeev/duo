@@ -33,6 +33,7 @@ import {
 } from '../../simulation/peche/local';
 import { canStartFishing } from '../../simulation/peche/lecture';
 import { FISHING } from '../../simulation/peche/reglages';
+import { watchKeys } from '../clavier-perdu';
 import type { ProjectToScreen } from '../hud';
 import { FISHING_TEXTS, formatSize } from './textes';
 import { createKeyReader, type KeysOf } from '../touches';
@@ -292,8 +293,8 @@ export function createFishingOverlay(options: FishingOverlayOptions): FishingOve
   };
   options.keyTarget.addEventListener('keydown', onKey);
   options.keyTarget.addEventListener('keyup', onKey);
-  // Fenêtre quittée: un relâchement ne nous parviendrait pas, la canne tirerait seule.
-  options.keyTarget.addEventListener('blur', releaseKeys);
+  // Un relâchement ne nous parviendrait pas, la canne tirerait seule.
+  const watch = watchKeys(options.keyTarget, releaseKeys);
 
   function drawKeys(): void {
     for (const key of leftKeys) key.classList.toggle('lpl-peche--appui', keys.left);
@@ -507,7 +508,7 @@ export function createFishingOverlay(options: FishingOverlayOptions): FishingOve
     dispose() {
       options.keyTarget.removeEventListener('keydown', onKey);
       options.keyTarget.removeEventListener('keyup', onKey);
-      options.keyTarget.removeEventListener('blur', releaseKeys);
+      watch.dispose();
       root.remove();
     },
   };

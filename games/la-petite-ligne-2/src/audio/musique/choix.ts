@@ -15,7 +15,11 @@ export interface MusicContext {
   readonly season: string;
   readonly phase: string;
   readonly scene: string | null;
+  /** Temps de la scène en cours (0: le premier). */
+  readonly beat?: number;
   readonly events: readonly string[];
+  /** Heure de début (min depuis minuit) des événements en cours, par identifiant. */
+  readonly eventStarts?: Readonly<Record<string, number>>;
   /** Morceaux du lieu lui-même (`music` de `lieu.json`), quand aucune règle ne convient. */
   readonly own?: { readonly day: string; readonly night: string } | null;
 }
@@ -26,6 +30,8 @@ export interface MusicChoice {
   readonly pacing: string;
   /** La règle coupe le silence en cours quand elle prend la main. */
   readonly entrance: boolean;
+  /** Pour une telle règle, minutes de jeu écoulées depuis qu'elle vaut; `null` sinon. */
+  readonly openSince: number | null;
   /** Écart de niveau par rôle de tige (dB), somme des couches retenues. */
   readonly stemsDb: Readonly<Record<string, number>>;
   readonly gainDb: number;
@@ -45,6 +51,32 @@ export function bandOf(table: MusicTable, hour: number): string | null {
   return null;
 }
 
+/** Début (h) de la suite de tranches de `bands` qui mène à `band` sans interruption. */
+function bandsStart(table: MusicTable, bands: readonly string[], band: string): number {
+  let from = table.bands[band]?.[0] ?? 0;
+  const left = new Set(bands);
+  for (;;) {
+    const before = [...left].find((id) => table.bands[id]?.[1] === from);
+    if (before === undefined) return from;
+    left.delete(before);
+    from = table.bands[before]?.[0] ?? from;
+  }
+}
+
+/**
+ * Depuis quand (min de jeu) cette règle vaut: le plus récent du début de ses tranches horaires et
+ * de celui de sa fête. Lu sur l'heure du jeu, commune: qui arrive plus tard retrouve le même.
+ */
+function openSince(table: MusicTable, when: When, ctx: MusicContext, band: string | null): number {
+  const elapsed = (from: number): number => (((ctx.hour * 60 - from) % 1440) + 1440) % 1440;
+  const starts = (when.events ?? [])
+    .filter((id) => ctx.events.includes(id))
+    .flatMap((id) => ctx.eventStarts?.[id] ?? []);
+  if (when.bands !== undefined && band !== null)
+    starts.push(bandsStart(table, when.bands, band) * 60);
+  return starts.length === 0 ? 0 : Math.min(...starts.map(elapsed));
+}
+
 function listed(list: readonly string[] | undefined, value: string | null): boolean {
   return list === undefined || (value !== null && list.includes(value));
 }
@@ -59,6 +91,7 @@ export function whenMatches(when: When, ctx: MusicContext, band: string | null):
     listed(when.seasons, ctx.season) &&
     listed(when.phases, ctx.phase) &&
     listed(when.scenes, ctx.scene) &&
+    (when.fromBeat === undefined || (ctx.scene !== null && (ctx.beat ?? 0) >= when.fromBeat)) &&
     (when.events === undefined || when.events.some((id) => ctx.events.includes(id)))
   );
 }
@@ -96,6 +129,7 @@ export function choose(table: MusicTable, ctx: MusicContext): MusicChoice {
     track,
     pacing: rule?.pacing ?? (own === null ? 'steady' : table.placeMusic.pacing),
     entrance: rule?.entrance === true,
+    openSince: rule?.entrance === true ? openSince(table, rule.when, ctx, band) : null,
     stemsDb,
     gainDb,
     lowpassHz,

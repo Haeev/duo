@@ -156,7 +156,6 @@ describe('ce que la rue rentre et sort', () => {
       'etal-lampisterie',
       'cafe-lampisterie-table-1',
       'cafe-lampisterie-table-2',
-      'depot-presse-lampisterie',
       'ville-cafe-lampisterie-comptoir',
     ];
     const stalls = place.map.objects.flatMap((o) => {
@@ -166,6 +165,7 @@ describe('ce que la rue rentre et sort', () => {
     });
     expect(stalls.map(({ id }) => id).sort()).toEqual([
       'depot-pain-lampisterie',
+      'depot-presse-lampisterie',
       'ville-boulangerie-terminus',
       'ville-buvette-quai-9',
       'ville-gateaux-parvis',

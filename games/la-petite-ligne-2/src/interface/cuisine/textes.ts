@@ -6,6 +6,8 @@ export const COOK_TEXTS = {
   partLost: 'Ta part est à refaire',
   learned: 'Recette apprise',
   meal: 'Bon appétit !',
+  /** Clavier parti pendant qu'on tenait le feu. */
+  dropped: 'feu lâché: rappuie',
   hints: {
     chop: 'en rythme',
     stir: 'en alternance',
