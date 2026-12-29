@@ -2482,7 +2482,8 @@ PROTO_NOEUDS = {
     'terminus-24': ((24, 420), 'G', None),
     # Deux passages piétons en travers de la rue du Terminus (cadres vides de la revue): l'un par le refuge, l'autre à la Lampisterie.
     'passage-comp-n': ((94.5, 414.5), 'G', None), 'passage-comp-s': ((94.5, 425.5), 'G', 'le trottoir sud de la rue du Terminus, au bout du passage piéton du refuge'),
-    'passage-lamp-n': ((126.5, 414.5), 'G', None), 'passage-lamp-s': ((126.5, 425.5), 'G', 'le trottoir sud de la rue du Terminus, devant la Cité, au bout du passage piéton'),
+    'passage-lamp-n': ((126, 414.5), 'G', None), 'passage-lamp-s': ((126, 425.5), 'G', None),
+    'trottoir-cite-s': ((126, 436), 'G', None),
     # Quatre passages de plus là où la foule coupe déjà la chaussée (5.8). Chacun ne tient qu'à un nœud de la rue (par un
     # bout, ou en boucle): jamais un raccourci, donc aucun couloir de foule ne change de chemin.
     'passage-voyageurs-n': ((126.5, 386.5), 'G', None), 'passage-voyageurs-s': ((126.5, 393.5), 'G', None),
@@ -2524,6 +2525,7 @@ PROTO_ARETES = [
     ('lamp-404', 'passage-lamp-n', 'rue', 'trottoir nord de la rue du Terminus'), ('passage-lamp-n', 'passage-lamp-s', 'rue', 'passage piéton de la rue du Terminus, à la Lampisterie'),
     ('lamp-voyageurs', 'passage-voyageurs-n', 'rue', 'coin de la rue des Voyageurs'), ('lamp-voyageurs', 'passage-voyageurs-s', 'rue', 'coin de la rue des Voyageurs'),
     ('passage-voyageurs-n', 'passage-voyageurs-s', 'rue', "passage piéton au débouché de la rue des Voyageurs, vers l'arrêt du tram"),
+    ('passage-lamp-s', 'trottoir-cite-s', 'rue', 'trottoir est de la rue de la Lampisterie, devant la Cité'),
     ('lamp-carrefour', 'passage-lampisterie-no', 'rue', 'passage piéton du nord du carrefour'), ('lamp-carrefour', 'passage-lampisterie-ne', 'rue', 'passage piéton du nord du carrefour'),
     ('passage-lampisterie-ne', 'passage-lamp-n', 'rue', 'coin nord-est du carrefour'), ('passage-lampisterie-no', 'passage-terminus-no', 'rue', 'coin nord-ouest du carrefour'),
     ('passage-terminus-so', 'passage-cite-o', 'rue', 'coin sud-ouest du carrefour'),
@@ -2608,7 +2610,7 @@ RAISON_QUAI = {
     'quai-10-11': "quai en îlot des voies 10 et 11 (impasses de banlieue de l'est); sa tête rejoint le bout du quai 9",
 }
 # Portes dont le nœud de rue le plus proche est derrière un mur: on dit par où l'on y vient.
-NOEUD_PORTE = {'porte-cite-o': 'lamp-terminus', 'porte-maison-tramways-o': 'maison-tramways', 'porte-maison-tramways-n': 'tramways-n',
+NOEUD_PORTE = {'porte-cite-o': 'trottoir-cite-s', 'porte-maison-tramways-o': 'maison-tramways', 'porte-maison-tramways-n': 'tramways-n',
                'porte-hotel-voyageurs-n': 'objets-trouves'}
 NOEUD_QUAI = {'quai-9bis': 'quai', 'quai-9': 'quai-9', 'quai-9-tete': 'tete-quais', 'quai-7-8': 'quai-9', 'quai-10-11': 'quai-9-e'}
 
@@ -3228,8 +3230,6 @@ POSES_DENSITE += [
     # La Lampisterie: la chaussée vue (rive est) et le bout de la rue.
     ('voiture-lamp-2', 'fiacre', 124, 401, 0, _VOITURE % ('est de la rue de la Lampisterie', "un client du café, devant ses tables", '6 m')),
     ('voiture-lamp-3', 'fiacre', 124, 438, 0, _VOITURE % ('est de la rue de la Lampisterie', "on emménage à la Cité, dont la porte est à deux pas", '6 m')),
-    ('colonne-lamp-cite', 'colonne-d-affiches', 127.5, 427.5, 0,
-     "colonne d'affiches à l'angle de la Lampisterie et du Terminus, contre la façade ouest de la Cité (vue): le croisement a sa réclame"),
     ('chantier-lamp-sacs', 'sacs-de-farine', 120.5, 445.5, 0, "sacs de plâtre du chantier Belair, au bout de la rue barrée par la palissade"),
     ('chantier-lamp-avis', 'panneau-d-affichage', 121.5, 444.5, 0, "avis de Belair au bout de la rue de la Lampisterie, tourné vers la caméra: ici s'élèvera un immeuble moderne"),
     ('chantier-lamp-caisse', 'caisse', 122.5, 445.5, 0, "caisse d'outils du chantier Belair, à côté des sacs"),

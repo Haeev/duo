@@ -6,6 +6,7 @@ Toutes les rues finissent sur une palissade: une voiture ne peut ni entrer ni so
 d'une station à elle-même, et l'on mesure le vide de la chaussée avec et sans lui. Coordonnées du lieu, en mètres.
 """
 import importlib.util
+import json
 import math
 import os
 import sys
@@ -35,8 +36,8 @@ TOURS = {
               arrets=[(5, 14, 0.7, 0.0, "la station du Buffet: on souffle, on attend le train"), (1, 31, 0.3, 0.0, "boulevard: on dépose à l'arrêt du tram, passé le passage des piétons")],
               pourquoi="du boulevard à la gare: rue du Terminus, la Lampisterie en montant, rue des Voyageurs, puis la rue du Buffet et l'Horloge"),
     'B': dict(nom='tour de la gare', couleur='#8A6A1F', places=4,
-              tour=[(89, 348.6), (89, 422.2), (123.6, 422.2), (123.6, 405.5), (120.6, 399), (120.6, 380), (106.6, 380), (106.6, 348.6)], files={k: 0 for k in range(8)},
-              virage=2.4, arrets=[(2, 11.5, 0.3, 0.0, 'la Lampisterie, devant le primeur: on dépose'),
+              tour=[(89, 348.6), (89, 422.2), (118.7, 422.2), (118.7, 416), (120.6, 410), (120.6, 380), (106.6, 380), (106.6, 348.6)], files={k: 0 for k in range(8)},
+              virage=2.4, arrets=[(1, 14, 0.3, 0.0, 'rue du Terminus, avant le croisement: on dépose qui va dans la Lampisterie'),
                       (6, 4, 0.5, 0.0, 'place de la Gare: on prend la file de la station'),
                       (6, 13, 0.2, 0.0, 'tête de file: on charge qui sort du train')],
               pourquoi="du Terminus à la station de la gare par la Lampisterie, et retour le long de la place: jamais devant le hall, la foule n'y laisse aucune trouée"),
@@ -474,7 +475,7 @@ def dessin():
     y = base + 44
     for t in ("Fiacres au trot (%s m/s), charrettes au pas, même cycle (%d s) pour tous: au plus près, il reste %s m libres entre deux voitures." % (str(ALLURE).replace('.', ','), CYCLE, ('%.1f' % AU_PLUS_PRES).replace('.', ',')),
               "Ronds: voitures à l'arrêt aujourd'hui, jour et nuit; noirs, celles qui cèdent la place aux voitures qui roulent; rectangles de couleur, la place de chacune hors service; verts, à poser rive ouest, à leurs heures.",
-              "Rayures blanches: où les passants traversent; la voiture attend au bord une trouée assez longue. Brun: palissades; toutes les rues y finissent, donc chaque tour est fermé.",
+              "Rayures blanches: où les passants traversent; la voiture sonne en arrivant, et la foule la laisse passer. Brun: palissades; toutes les rues y finissent, donc chaque tour est fermé.",
               "De minuit à 3 h, un seul fiacre, pour qui n'a plus de tram; puis rien jusqu'à 6 h. La Lampisterie monte en sens unique: sa rive est garde ses voitures à quai.",
               "Le bout de la Lampisterie (au sud du carrefour) est un cul-de-sac: pas de cheval, des charrettes poussées à la main, de 6 h à midi puis de 14 h à 18 h. Pas d'omnibus: la rue raconte qu'il s'est arrêté là."):
         T(t, 13)
@@ -482,11 +483,33 @@ def dessin():
     return '\n'.join(o + ['</svg>'])
 
 
+# Là où deux tours se croisent ou se rejoignent: une seule voiture à la fois (ADR 0026, amendement, point 9).
+ZONES = [('croisement', (114, 407, 14, 17.5), 'le carrefour de la Lampisterie, où le tour de la gare prend la file du boulevard'),
+         ('sortie-de-la-place', (86, 344, 8, 12), 'la rue de la Compagnie: la file de la station y rejoint les bureaux')]
+
+
+def exporter():
+    """Les tours pour le simulateur (`outils/circulation-sim/`): la file point par point, les arrêts, les places, les heures."""
+    a = lambda v: round(v, 3)
+    tours = []
+    for nom, t in TOURS.items():
+        pts, marques, long_ = TRACES[nom]
+        parts, repos = sum(p for _, _, p, _, _ in t['arrets']), CYCLE - long_ / allure(nom)
+        tours.append(dict(id=nom, nom=t['nom'], voitures=t['places'], longueur=gabarit(nom)[0], largeur=gabarit(nom)[1], allure=allure(nom), tour=a(long_),
+                          file=[[a(x), a(y), a(d)] for x, y, d, _ in pts],
+                          arrets=sorted((dict(a=a(marques[k] + plus), pause=a(repos * part / parts), retrait=r_, lieu=q) for k, plus, part, r_, q in t['arrets']), key=lambda e: e['a']),
+                          repos=[dict(a=a(d), retrait=a(e)) for d, e in PLACES[nom]], heures=[[h * 60, n] for h, n in ROULE[nom]]))
+    return dict(cycle=CYCLE, tours=tours, zones=[dict(id=i, rect=list(r_), lieu=q) for i, r_, q in ZONES])
+
+
 if __name__ == '__main__':
     if FAUTES:
         raise SystemExit('\n'.join(FAUTES))
     lignes = releve()
     print('\n'.join(lignes))
+    with open(os.path.join(ICI, *['..'] * 6, 'games', 'la-petite-ligne-2', 'outils', 'circulation-sim', 'tours.json'), 'w', encoding='utf-8') as f:
+        json.dump(exporter(), f, ensure_ascii=False)
+        f.write('\n')
     open(os.path.join(ICI, 'circulation.svg'), 'w', encoding='utf-8').write(dessin())
     open(os.path.join(ICI, 'circulation-releve.md'), 'w', encoding='utf-8').write(
         '# Circulation: relevé du plan proposé\n\nFabriqué par `dessiner_circulation.py`; décisions dans `plan.md`, 5.7. Vide: diamètre du plus grand cercle de chaussée sans meuble ni voiture; passants non comptés.\n\n' + '\n'.join(lignes) + '\n')

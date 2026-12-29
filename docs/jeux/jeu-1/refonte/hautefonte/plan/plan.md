@@ -447,16 +447,16 @@ Lecture: les vides et les trajets baissent partout, aucun type ne tient encore s
 | boulevard | 5, 1, 3; 15 m; 9 m | 15 h | 4 % / 0 % | 15,6 m (208; 448) | 107 m² | 15 m |
 | boulevard | 5, 1, 3; 15 m; 9 m | 18 h | 5 % / 0 % | 15,6 m (208; 448) | 107 m² | 14 m |
 | boulevard | 5, 1, 3; 15 m; 9 m | 22 h (nuit) | 12 % / 0 % | 15,6 m (208; 448) | 358 m² | 21 m |
-| rue commerçante | 6, 2, 5; 8 m; 6 m | 8 h 15 | 9 % / 0 % | 5,7 m (120; 434) | 0 m² | 7 m |
-| rue commerçante | 6, 2, 5; 8 m; 6 m | 12 h 15 | 9 % / 0 % | 5,7 m (120; 434) | 0 m² | 7 m |
-| rue commerçante | 6, 2, 5; 8 m; 6 m | 15 h | 9 % / 0 % | 5,7 m (120; 434) | 0 m² | 7 m |
-| rue commerçante | 6, 2, 5; 8 m; 6 m | 18 h | 9 % / 0 % | 5,7 m (120; 434) | 0 m² | 7 m |
-| rue commerçante | 6, 2, 5; 8 m; 6 m | 22 h (nuit) | 31 % / 0 % | 9,2 m (122; 420) | 52 m² | 12 m |
-| rue secondaire | 3, 1, 2; 20 m; 9 m | 8 h 15 | 18 % / 0 % | 16,8 m (210; 448) | 980 m² | 56 m |
-| rue secondaire | 3, 1, 2; 20 m; 9 m | 12 h 15 | 18 % / 0 % | 16,8 m (210; 448) | 980 m² | 56 m |
+| rue commerçante | 6, 2, 5; 8 m; 6 m | 8 h 15 | 17 % / 0 % | 5,7 m (120; 434) | 0 m² | 7 m |
+| rue commerçante | 6, 2, 5; 8 m; 6 m | 12 h 15 | 17 % / 0 % | 5,7 m (120; 434) | 0 m² | 7 m |
+| rue commerçante | 6, 2, 5; 8 m; 6 m | 15 h | 17 % / 0 % | 5,7 m (120; 434) | 0 m² | 7 m |
+| rue commerçante | 6, 2, 5; 8 m; 6 m | 18 h | 17 % / 0 % | 5,7 m (120; 434) | 0 m² | 7 m |
+| rue commerçante | 6, 2, 5; 8 m; 6 m | 22 h (nuit) | 29 % / 0 % | 9,5 m (122; 420) | 54 m² | 12 m |
+| rue secondaire | 3, 1, 2; 20 m; 9 m | 8 h 15 | 17 % / 0 % | 16,8 m (210; 448) | 980 m² | 56 m |
+| rue secondaire | 3, 1, 2; 20 m; 9 m | 12 h 15 | 17 % / 0 % | 16,8 m (210; 448) | 980 m² | 56 m |
 | rue secondaire | 3, 1, 2; 20 m; 9 m | 15 h | 15 % / 0 % | 16,8 m (210; 448) | 1254 m² | 56 m |
-| rue secondaire | 3, 1, 2; 20 m; 9 m | 18 h | 18 % / 0 % | 16,8 m (210; 448) | 980 m² | 56 m |
-| rue secondaire | 3, 1, 2; 20 m; 9 m | 22 h (nuit) | 32 % / 0 % | 16,8 m (210; 448) | 1753 m² | 56 m |
+| rue secondaire | 3, 1, 2; 20 m; 9 m | 18 h | 17 % / 0 % | 16,8 m (210; 448) | 980 m² | 56 m |
+| rue secondaire | 3, 1, 2; 20 m; 9 m | 22 h (nuit) | 31 % / 0 % | 16,8 m (210; 448) | 1753 m² | 56 m |
 | cour d'îlot | 3, 1, 2; 15 m; 8 m | 8 h 15 | 0 % / 0 % | 8,9 m (64; 378) | 17 m² | 7 m |
 | cour d'îlot | 3, 1, 2; 15 m; 8 m | 12 h 15 | 0 % / 0 % | 8,9 m (64; 378) | 17 m² | 7 m |
 | cour d'îlot | 3, 1, 2; 15 m; 8 m | 15 h | 0 % / 0 % | 8,9 m (64; 378) | 17 m² | 7 m |
@@ -522,11 +522,11 @@ La rue commerçante de jour est commentée dans `12-densite.md`, section 8.
 | 8 h 15, 12 h 15, 15 h, 18 h | hall et quai de gare | creux | 118 m² de x 105 à 131, y 303 à 316 |
 | 8 h 15, 12 h 15, 15 h, 18 h | hall et quai de gare | trajet | 45 m de (169,0; 309,0) à (214,0; 309,0), seuil 20 m |
 | 8 h 15, 12 h 15, 15 h, 18 h | hall et quai de gare | cadres | 1 % des centres tiennent (seuil 95 %); il manque surtout voir (384 centres, par ex. (168,5; 314,5)) |
-| 8 h 15, 12 h 15, 15 h, 18 h | rue commerçante | cadres | 9 % des centres tiennent (seuil 95 %); il manque surtout voir (202 centres, par ex. (124,5; 416,5)) |
+| 8 h 15, 12 h 15, 15 h, 18 h | rue commerçante | cadres | 17 % des centres tiennent (seuil 95 %); il manque surtout voir (174 centres, par ex. (124,5; 416,5)) |
 | 8 h 15, 12 h 15, 15 h, 18 h | rue secondaire | vide | 16,8 m en (209,5; 447,5), seuil 9 m |
 | 8 h 15, 12 h 15, 15 h, 18 h | rue secondaire | creux | 980 m² de x 6 à 95, y 326 à 416 |
 | 8 h 15, 12 h 15, 15 h, 18 h | rue secondaire | trajet | 56 m de (84,5; 357,2) à (84,5; 394,2), seuil 20 m |
-| 8 h 15, 12 h 15, 15 h, 18 h | rue secondaire | cadres | 18 % des centres tiennent (seuil 95 %); il manque surtout voir (1409 centres, par ex. (32,5; 330,5)) |
+| 8 h 15, 12 h 15, 15 h, 18 h | rue secondaire | cadres | 17 % des centres tiennent (seuil 95 %); il manque surtout voir (1411 centres, par ex. (32,5; 330,5)) |
 <!-- genere:densite-depassements:fin -->
 
 <!-- genere:densite-vides-voulus:debut -->
@@ -557,6 +557,7 @@ La rue commerçante de jour est commentée dans `12-densite.md`, section 8.
 | ville-feu-terminus | brasero | 98,5; 426,5 | 1, 1, 1 | un commerce de Hautefonte (marchand de marrons, E13) |
 | ville-buvette-quai-9 | buvette-de-quai | 143,0; 304,5 | 0, 1, 1 | un commerce de Hautefonte (gabarit commerce) |
 | caisse-tout-a-un-euro | caisse-a-un-euro | 114,5; 391,5 | 1, 1, 1 | une fiche de ressource « caisse tout à 1 € » (brique harvest existante, E45) |
+| colonne-avancee-fleuriste | colonne-d-affiches | 117,5; 395,5 | 1, 0, 1 | brique read (fiche proposée: plan/fiches-rue/) |
 | colonne-lampisterie-voyageurs | colonne-d-affiches | 131,5; 383,5 | 1, 0, 1 | brique read (fiche proposée: plan/fiches-rue/) |
 | ville-aiguilleurs-colonne-53-150 | colonne-d-affiches | 53,5; 430,5 | 1, 0, 1 | brique read (fiche proposée: plan/fiches-rue/) |
 | ville-aiguilleurs-colonne-53-86 | colonne-d-affiches | 53,5; 366,5 | 1, 0, 1 | brique read (fiche proposée: plan/fiches-rue/) |
@@ -565,7 +566,6 @@ La rue commerçante de jour est commentée dans `12-densite.md`, section 8.
 | ville-colonne-bd-n | colonne-d-affiches | 188,5; 346,0 | 1, 0, 1 | brique read (fiche proposée: plan/fiches-rue/) |
 | ville-colonne-bd-s | colonne-d-affiches | 188,5; 440,5 | 1, 0, 1 | brique read (fiche proposée: plan/fiches-rue/) |
 | ville-colonne-depot | colonne-d-affiches | 210,5; 411,5 | 1, 0, 1 | brique read (fiche proposée: plan/fiches-rue/) |
-| ville-colonne-lamp-cite | colonne-d-affiches | 127,5; 427,5 | 1, 0, 1 | brique read (fiche proposée: plan/fiches-rue/) |
 | ville-colonne-parvis-e | colonne-d-affiches | 150,5; 337,5 | 1, 0, 1 | brique read (fiche proposée: plan/fiches-rue/) |
 | ville-colonne-parvis-o | colonne-d-affiches | 102,5; 337,5 | 1, 0, 1 | brique read (fiche proposée: plan/fiches-rue/) |
 | ville-colonne-porche-o | colonne-d-affiches | 114,5; 340,5 | 1, 0, 1 | brique read (fiche proposée: plan/fiches-rue/) |
@@ -685,10 +685,10 @@ Source: `dessiner_circulation.py`. Il s'arrête si une roue quitte la chaussée,
 - **Sens unique dans les rues de 6 m et dans la Lampisterie**: on roule d'un côté, les voitures à quai tiennent l'autre.
 - **Selon l'heure**: deux pointes, à 8 h et 17 h; de minuit à 3 h, un seul fiacre, pour qui n'a plus de tram.
 - **Les voitures immobiles**: seize des trente-six voitures immobiles laisseront leur place aux treize qui roulent, le jour où elles rouleront (liste au relevé). Les sept qui stationnaient à contresens sont tournées.
-- **Ce que l'on gagne**: une voiture qui avance dans le cadre de la Lampisterie 29 % du temps à midi, 35 % à 18 h, 11 % à 7 h, contre jamais aujourd'hui. Les versions précédentes annonçaient 47 à 81 %: elles comptaient aussi les voitures arrêtées en service. **Ce que l'on ne gagne pas**: le plus grand vide de la chaussée ne descend que de 14,4 à 13,0 m à midi (voir 5.8).
+- **Ce que l'on gagne**: une voiture qui avance dans le cadre de la Lampisterie 29 % du temps à midi, 34 % à 18 h, 10 % à 7 h, contre jamais aujourd'hui. Les versions précédentes annonçaient 47 à 81 %: elles comptaient aussi les voitures arrêtées en service. **Ce que l'on ne gagne pas**: le plus grand vide de la chaussée ne descend que de 14,4 à 13,0 m à midi (voir 5.8).
 - **Pas d'omnibus**: la rue raconte qu'il s'est arrêté là.
 
-**Dix endroits** où la foule coupe une file (liste au relevé); un onzième, sur la place, reste sans bandes: c'est une place. Ceux de la Lampisterie et du carrefour sont peints (5.8); les autres restent à vérifier un par un, avec les bandes déjà là. Une journée entière jouée avec la vraie foule: 113 attentes, 4,2 s en moyenne, 33 s au plus.
+**Dix endroits** où la foule coupe une file (liste au relevé); un onzième, sur la place, reste sans bandes: c'est une place. Ceux de la Lampisterie et du carrefour sont peints (5.8); les autres restent à vérifier un par un, avec les bandes déjà là. Cinq journées simulées avec la vraie foule (`pnpm circulation`): deux voitures en file au plus, 18 s d'arrêt au plus, aucune ne se touche; détail à l'amendement de l'ADR 0026.
 
 **Un joueur sur la chaussée, la voiture s'arrête** à 2 m devant lui, et celles de derrière aussi. L'hôte décide seul et envoie la place de chaque voiture; l'invité l'applique. Règles, jonctions, cas de l'heure et limites: amendement de l'ADR 0026.
 
@@ -755,12 +755,13 @@ Le plus grand cercle de chaussée vide, à midi: 14,4 m avant, **14,4 m après**
 | 18 h | 14,4 | 13,0 | **10,3** | 11,3, 10,0 m |
 | 22 h | 16,1 | 13,0 | **10,3** | 11,3, 10,0 m |
 
-- **Quatre passages peints**: débouché de la rue des Voyageurs, bras nord, ouest et sud du carrefour (le bras est l'était déjà). **La foule des quais les prend**: son couloir (`quais-lampisterie`) passe désormais par le passage ouest, où 82 % de ses passants marchent sur les bandes, les autres à moins d'un mètre; il longe ensuite les vitrines du trottoir sud, au lieu de descendre au milieu de la chaussée. Les vitrines où l'on s'arrête sont recalées; plus personne ne s'arrête sur le passage nord. **Reste à faire**: le couloir de la Cité (`cite-gare`) coupe encore le carrefour en biais, par le refuge. Il lui faudrait le trottoir est, que le candélabre et la colonne d'affiches resserrent à un mètre.
+- **Quatre passages peints**: débouché de la rue des Voyageurs, bras nord, ouest et sud du carrefour (le bras est l'était déjà). **La foule des quais les prend**: son couloir (`quais-lampisterie`) passe désormais par le passage ouest, où 82 % de ses passants marchent sur les bandes, les autres à moins d'un mètre; il longe ensuite les vitrines du trottoir sud, au lieu de descendre au milieu de la chaussée. Les vitrines où l'on s'arrête sont recalées; plus personne ne s'arrête sur le passage nord. Celui de la Cité (`cite-gare`) passe par le passage est, puis par le trottoir, devant l'horlogerie et le feu des livreurs: **plus personne ne marche dans le cul-de-sac ni ne coupe le carrefour en biais**. Image: `../../captures/2026-12-29-la-lampisterie/colonne-et-passage-est.webp`.
 - **Deux avancées de trottoir**, rive ouest: l'une porte un réverbère, l'autre un banc de ville, face à la rue. Elles sont en cases d'un mètre (1 x 4 m et 2 x 4 m). Contrôlé: 0,75 m au moins avec une voiture qui passe, 0,55 m avec une voiture à quai; aucun passant ne les traverse (0,4 m au plus près du banc).
 - **Six bouches d'égout**, à côté des passages. Contre deux d'entre elles, en (112,5; 416,5) et (124,5; 429,5), on cherche ce que l'eau a poussé, une fois par jour.
+- **La colonne d'affiches** quitte l'angle de la Cité, où elle serrait le trottoir à un mètre, pour le bout de l'avancée du fleuriste: un afficheur la veut vue de la place et de toute la rue; elle n'y cache ni vitrine ni porte.
 - **Un poteau des rues** au coin sud-ouest, prévu par le plan de la rue: ce coin était vide.
 - **Les gravats du chantier** sont au pied de la palissade, au milieu de la rue qu'il a ouverte, et non plus sur le trottoir.
-- **Ce qui n'a pas bougé**: les neuf autres couloirs de foule, celui de la Cité compris (mêmes places, au centimètre, sur une journée), les dépassements de densité (19), le poids des décors (aucun modèle neuf).
+- **Ce qui n'a pas bougé**: les huit autres couloirs de foule (mêmes places, au centimètre, sur une journée), les dépassements de densité (19), le poids des décors (aucun modèle neuf).
 - **Vide voulu, sous condition**: le milieu de la chaussée, entre la rue des Voyageurs et le carrefour (14,4 m à midi, mesure d'origine). Raison: c'est la file où rouleront les voitures, et rien ne se pose au milieu d'une chaussée. **La raison ne vaut que le jour où elles roulent**: d'ici là, ce vide reste un défaut ouvert, et la mesure continue de le compter. **Ce qu'un joueur y voit en attendant**: un fiacre à quai devant le café, la charrette du livreur devant le primeur aux heures de livraison, un fiacre au pied de la Cité; sur les bords, le réverbère et le banc des avancées; en bas, les passants sur les bandes. Au milieu, des pavés.
 - **Écarté**: les rails et les aiguilles (le tram ne passe pas ici, et la foule lit les rails comme une voie à ne pas longer); un sol différent pour la station (aucune nature de sol ne convient).
 - **Impossible sans modèle ni dessin neuf**: flaques, crottin, paille des Halles, marquage des stations. À rouvrir avec la question du plafond des décors.

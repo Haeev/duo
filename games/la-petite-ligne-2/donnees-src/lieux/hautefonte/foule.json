@@ -572,27 +572,31 @@
       "zone": "gare",
       "nodes": [
         "porte-cite-o",
-        "lamp-terminus",
+        "trottoir-cite-s",
+        "passage-lamp-s",
+        "passage-lamp-n",
+        "lamp-carrefour",
         "lamp-404",
         "lamp-voyageurs",
         "lamp-n",
         "hall-porte",
         "hall"
       ],
+      "sides": ["both", "right", "both", "left", "both", "both", "both", "both", "both"],
       "width": 10,
       "capacity": 14,
       "windows": [
         {
           "node": "lamp-404",
-          "offset": -7,
+          "offset": -3.5,
           "minutes": [1.2, 4],
-          "pourquoi": "Le primeur et le bazar (7 m au sud du nœud: ce couloir monte vers le nord)."
+          "pourquoi": "Le primeur et le bazar (au sud du nœud: ce couloir monte vers le nord)."
         },
         {
           "node": "lamp-voyageurs",
-          "offset": -5,
+          "offset": -1,
           "minutes": [1.2, 4],
-          "pourquoi": "Mercerie au rez-de-chaussée (5 m au sud du nœud)."
+          "pourquoi": "Mercerie au rez-de-chaussée (au sud du nœud)."
         }
       ],
       "ends": {

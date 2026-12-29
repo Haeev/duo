@@ -17,6 +17,7 @@
     "lieu": "node outils/lieu.ts",
     "coherence": "node outils/coherence.ts",
     "analyser": "node outils/analyser.ts",
+    "circulation": "node outils/circulation-sim.ts",
     "pourquoi": "node outils/controle-pourquoi.ts",
     "partition": "node outils/partition-air.ts",
     "verifier-carnet": "node outils/verifier-carnet.ts",

@@ -1,6 +1,6 @@
 # Circulation (ADR 0026, amendement du 2026-12-29)
 
-**NON BRANCHÉ, EN RÉÉCRITURE.** Ce code suit le premier amendement, où chaque machine décidait pour elle-même. L'amendement se réécrit: l'hôte décide seul, l'invité applique le retard reçu. Ni le chargement, ni `pnpm lieu`, ni le rendu n'appellent ce dossier.
+**NON BRANCHÉ, EN RÉÉCRITURE.** Ce code suit le premier amendement, où chaque machine décidait pour elle-même. L'amendement a changé: l'hôte garde la place de chaque voiture et l'envoie. Ses règles se jouent dans `outils/circulation-sim/`. Ni le chargement, ni `pnpm lieu`, ni le rendu n'appellent ce dossier.
 
 Des véhicules qui font des tours fermés selon l'heure, et qui cèdent.
 
