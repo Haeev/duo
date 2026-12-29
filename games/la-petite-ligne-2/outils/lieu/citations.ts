@@ -45,6 +45,30 @@ export interface Citation {
 /** Les champs qui nomment une ressource: d'une carte ou d'un meuble, et d'un plan. */
 const CLES_RESSOURCE = new Set(['resource', 'fiche']);
 
+/**
+ * Les champs qui nomment toujours un objet de sac, jamais un meuble, même du même nom. Tirés des
+ * schémas (`ItemIdSchema`): `tests/champs-nommes.test.ts` les compare et dit ce qui manque.
+ */
+export const CLES_D_OBJET: ReadonlySet<string> = new Set([
+  'accepts',
+  'bait',
+  'dailyNeeds',
+  'disliked',
+  'food',
+  'from',
+  'item',
+  'items',
+  'liked',
+  'loved',
+  'paper',
+  'seed',
+  'ticket',
+  'to',
+]);
+/** Une liste sans ses noms; ses objets restent, à leur rang. */
+const sansTextes = (valeur: unknown): unknown =>
+  Array.isArray(valeur) ? valeur.map((v: unknown) => (typeof v === 'string' ? null : v)) : valeur;
+
 /** Les natures d'un plan qui n'ont aucune ressource placée (`x`, `y`): aucun meuble n'en vient. */
 function naturesAbsentes({
   ressources,
@@ -62,7 +86,8 @@ function naturesAbsentes({
 /**
  * Ce que ce JSON cite de réservé. Un meuble: posé, vendu, offert, fabriqué, en réserve (clé d'un
  * `stock`). Un champ `type` n'en nomme un que sur un objet posé, qui a une place ou un identifiant
- * (ailleurs: une condition, un événement); un champ `id` ou `item` jamais; les essences et les modèles d'une
+ * (ailleurs: une condition, un événement); un champ `id` jamais, ni un champ d'objet
+ * de sac (`CLES_D_OBJET`); les essences et les modèles d'une
  * `vegetation` non plus. Une ressource: seulement là où un champ la nomme (`CLES_RESSOURCE`).
  */
 export function citationsDe(json: unknown, reserves: Reserves): Citation[] {
@@ -91,13 +116,11 @@ export function citationsDe(json: unknown, reserves: Reserves): Citation[] {
       if (cle === 'id' || cle === 'vegetation' || (cle === 'type' && !pose)) continue;
       pile.push(`.${cle}`);
       noter('meuble', cle, nom);
-      // `item` nomme toujours un objet de sac: s'il se pose, c'est sa fiche qui cite le meuble (`prop`).
-      if (cle === 'item' && typeof valeur === 'string') {
-        pile.pop();
-        continue;
-      }
       if (CLES_RESSOURCE.has(cle)) {
         if (typeof valeur === 'string') noter('ressource', valeur, nom);
+      } else if (CLES_D_OBJET.has(cle)) {
+        // S'il se pose, c'est la fiche de l'objet qui cite le meuble (`prop`).
+        if (typeof valeur !== 'string') visiter(sansTextes(valeur), nom);
       } else if (cle === 'type_ressource' && typeof valeur === 'object' && valeur !== null) {
         const absente = naturesAbsentes(objet);
         visiter(Object.fromEntries(Object.entries(valeur).filter(([n]) => !absente(n))), nom);

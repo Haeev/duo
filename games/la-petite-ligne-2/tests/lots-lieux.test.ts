@@ -713,6 +713,8 @@ describe('gabarit: un lieu de plus', () => {
     });
 
     it('FG03: `item` nomme un objet de sac: du même nom qu’un meuble réservé, il ne le cite pas', () => {
+      // Le vrai homonyme: un objet de sac « tas », sans meuble, à côté du meuble réservé « tas ».
+      put('donnees/commun/objets/tas.json', { id: 'tas' });
       put('donnees/lieux/bourg/commerces/bazar.json', { sells: [{ item: 'tas', price: 1 }] });
       expect(readLots(root)).toHaveLength(1);
       // La fiche d'un objet qui se pose, elle, cite son meuble; tout autre champ aussi.
@@ -721,6 +723,26 @@ describe('gabarit: un lieu de plus', () => {
       rmSync(path.join(root, 'donnees/commun/objets/tas.json'));
       put('donnees/lieux/bourg/commerces/bazar.json', { sells: [{ prop: 'tas', item: 'pain' }] });
       expect(() => readLots(root)).toThrow(/en « sells\[0\]\.prop »/);
+    });
+
+    it.each([
+      ['items', { when: [{ type: 'item_owned', items: ['pain', 'tas'], count: 1 }] }],
+      ['loved', { gifts: { loved: ['tas'], liked: ['tas'], disliked: ['tas'] } }],
+      ['dailyNeeds', { dailyNeeds: ['tas'] }],
+      ['seed', { seed: 'tas' }],
+      ['bait', { bait: 'tas' }],
+      ['ticket', { fare: { ticket: 'tas' } }],
+      ['accepts', { bricks: [{ brick: 'feed', accepts: ['tas'] }] }],
+    ])('FL02: `%s` nomme aussi un objet de sac; le même nom ailleurs reste refusé', (_, sheet) => {
+      put('donnees/commun/objets/tas.json', { id: 'tas' });
+      put('donnees/lieux/bourg/fiche.json', sheet);
+      expect(readLots(root)).toHaveLength(1);
+      put('donnees/lieux/bourg/fiche.json', { ...sheet, reward: { furniture: ['tas'] } });
+      expect(() => readLots(root)).toThrow(/en « reward\.furniture\[0\] »/);
+      // Un objet posé, glissé sous un champ d'objet de sac, se lit toujours.
+      const [champ = ''] = Object.keys(sheet);
+      put('donnees/lieux/bourg/fiche.json', { [champ]: [{ id: 'a', type: 'tas' }] });
+      expect(() => readLots(root)).toThrow(/\[0\]\.type »/);
     });
 
     it('FG02: la végétation n’est pas un meuble; un type de ressource compte si sa nature est au plan', () => {

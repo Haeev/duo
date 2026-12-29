@@ -4,6 +4,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { readLots } from '../outils/lots-lieux';
 import { appliquerOperations } from '../outils/lieu/operations';
 import { fautesReserves } from '../outils/lieu/reserves';
 import { ErreurPlan, type PlanSource } from '../outils/lieu/schema';
@@ -137,6 +138,21 @@ describe('meubles réservés à un autre lieu', () => {
       expect(fautesReserves(src, paquet)).toEqual([
         expect.stringMatching(/^commerces\/bazar\.json: « lampe » est réservé au lot de ville/),
       ]);
+    });
+
+    it('FL: un objet de sac dont la fiche cite un meuble réservé passe ce contrôle, la fabrication le refuse', () => {
+      // `pnpm lieu` lit le lieu, pas `commun/objets`: la faute est dans la fiche de l'objet, pas dans
+      // le lieu qui le vend. `readLots`, que toute fabrication appelle, la voit.
+      const lot = { schema: 1, series: ['rue'], portraits: [], pourquoi: 'essai' };
+      put('donnees-src/lieux/ville/lot.json', { ...lot, ressources: ['caisse'] });
+      put('donnees/commun/objets/lampe.json', { id: 'lampe' });
+      put('donnees/lieux/aubrune/logements/chez-soi.json', { gifts: [{ item: 'lampe' }] });
+      expect(readLots(paquet)).toHaveLength(1);
+      put('donnees/commun/objets/lampe.json', { id: 'lampe', prop: 'lampe' });
+      expect(fautesReserves(plan, paquet)).toEqual([]);
+      expect(() => readLots(paquet)).toThrow(
+        /cité par donnees\/commun\/objets\/lampe\.json, en « prop »/,
+      );
     });
 
     it('FG04, FG05: fiche de lot illisible, mal écrite, série inconnue ou prise deux fois: dit en clair', () => {

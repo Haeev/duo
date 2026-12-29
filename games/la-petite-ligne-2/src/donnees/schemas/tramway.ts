@@ -15,6 +15,7 @@ import {
   FiniteSchema,
   IdSchema,
   IntSchema,
+  ItemIdSchema,
   LabelSchema,
   TextSchema,
 } from './communs';
@@ -183,7 +184,7 @@ export const TramLineSchema = v.strictObject({
   fare: v.strictObject({
     cents: CentsSchema,
     /** Objet qui vaut un trajet (acheté d'avance), `null`: on ne paie qu'à bord. */
-    ticket: v.nullable(IdSchema),
+    ticket: v.nullable(ItemIdSchema),
     /** Gratuit quand ces conditions sont vraies; `null`: jamais. */
     free: v.nullable(v.array(ConditionSchema)),
   }),
