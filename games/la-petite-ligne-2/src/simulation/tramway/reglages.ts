@@ -12,9 +12,10 @@ export const TRAMWAY = {
   pressGuard: 0.5,
   /**
    * Une scène fige l'horloge: les rames finissent leur mouvement (`pauses`). Pas de la minute écrite
-   * dans l'état (s): l'affichage lisse entre deux; et combien de scènes non rattrapées on garde.
+   * dans l'état (s): l'affichage lisse entre deux; et combien de scènes non rattrapées on garde;
+   * l'affichage suit l'heure avec tant de minutes de retard au plus.
    */
-  pause: { stepSeconds: 0.1, most: 8 },
+  pause: { stepSeconds: 0.1, most: 8, late: 0.1 },
   /** Bruits d'une rame: au-delà de tant de minutes entre deux pas, on a sauté (reprise, nuit). */
   quietJump: 1,
   /** Le corps d'un voyageur reste à tant du bord du dehors (m). */

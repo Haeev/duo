@@ -13,8 +13,15 @@ export class Veil {
   private readonly meshes: THREE.Mesh[] = [];
   private readonly material: THREE.Material;
 
-  /** `like`: la matière opaque du décor, copiée pour n'écrire que la profondeur. */
-  constructor(root: THREE.Object3D, like: THREE.Material) {
+  /**
+   * `like`: la matière opaque du décor, copiée pour n'écrire que la profondeur. `skip`: ce qui est à plat sur la
+   * caisse (la lettre d'une girouette) et n'a rien derrière soi à cacher.
+   */
+  constructor(
+    root: THREE.Object3D,
+    like: THREE.Material,
+    skip: (part: THREE.Mesh) => boolean = () => false,
+  ) {
     this.material = like.clone();
     this.material.colorWrite = false;
     this.material.depthWrite = true;
@@ -26,7 +33,7 @@ export class Veil {
     this.material.polygonOffsetUnits = 1;
     const parts: THREE.Mesh[] = [];
     root.traverse((child) => {
-      if (isMesh(child)) parts.push(child);
+      if (isMesh(child) && !skip(child)) parts.push(child);
     });
     for (const part of parts) {
       const mesh = new Mesh(part.geometry, this.material);

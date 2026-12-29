@@ -65,6 +65,10 @@ export const TRAM_TEXTS = {
     otherHurry: '{nom} aimerait que l’heure file',
     otherHurryAshore: '{nom} veut faire filer l’heure: va attendre sous l’abri du tram',
     sight: 'Vu par la vitre: {vus} sur {n}, noté au carnet (Carte, l’Indicateur)',
+    /** Le cadeau de la Compagnie, dans la phrase de la fiche: ce que le sac a pu prendre. */
+    giftTickets: ['un ticket', 'deux tickets', 'trois tickets', 'quatre tickets', 'cinq tickets'],
+    giftBoth: '{tickets}, et {prix} en pièces: ton sac est plein',
+    giftCents: '{prix} en pièces: ton sac est trop plein pour un ticket',
     meeting: 'Un rendez-vous: ta moitié est dans l’Indicateur (carnet, Carte)',
   },
   /** La bulle devant la portière. */
