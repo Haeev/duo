@@ -39,24 +39,8 @@
               "count": 3
             }
           ],
-          "effects": [
-            {
-              "type": "take_item",
-              "item": "oeuf",
-              "count": 3
-            },
-            {
-              "type": "give_money",
-              "amount": 180
-            },
-            {
-              "type": "remember",
-              "key": "aubrune.acte1.vendu-odette",
-              "value": true,
-              "by": "duo"
-            }
-          ],
-          "next": "achille"
+          "effects": [],
+          "next": "marche"
         },
         {
           "id": "non",
@@ -72,6 +56,48 @@
       "speaker": "odette",
       "text": "Tiens. Remarque, Achille les paie n'importe quoi. Mais je ne t'ai rien dit.",
       "emote": "idea",
+      "next": null
+    },
+    "marche": {
+      "kind": "branch",
+      "cases": [
+        {
+          "when": [
+            {
+              "type": "remembered",
+              "key": "aubrune.acte1.vendu-odette"
+            }
+          ],
+          "next": "deja"
+        }
+      ],
+      "otherwise": "vente"
+    },
+    "vente": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "take_item",
+          "item": "oeuf",
+          "count": 3
+        },
+        {
+          "type": "give_money",
+          "amount": 180
+        },
+        {
+          "type": "remember",
+          "key": "aubrune.acte1.vendu-odette",
+          "value": true,
+          "by": "duo"
+        }
+      ],
+      "next": "achille"
+    },
+    "deja": {
+      "kind": "line",
+      "speaker": "odette",
+      "text": "Ta moitié vient de me vendre les siens, et j'ai mon compte. Garde les tiens: il faut bien manger.",
       "next": null
     }
   }

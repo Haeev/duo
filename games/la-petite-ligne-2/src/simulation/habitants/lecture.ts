@@ -6,6 +6,7 @@ import type { PlayerIndex } from '../../donnees/schemas/communs';
 import { isOffstage, type VillagerLifeState } from '../../etat/habitants';
 import { pickDialogue } from '../dialogues/conversation';
 import { closedByEvent } from '../monde/agenda';
+import { currentTarget } from '../quetes/lecture';
 import { inRange, type Look } from './planning';
 import { VILLAGERS } from './reglages';
 
@@ -79,14 +80,9 @@ export function hasSomethingFor(look: Look, villager: string, player: PlayerInde
     const line = place?.quests[id];
     const chapter = line?.chapters.find((c) => c.id === progress.chapter);
     const step = chapter?.steps.find((s) => s.id === progress.step);
-    const target = step?.target;
-    if (
-      target !== null &&
-      target !== undefined &&
-      'villager' in target &&
-      target.villager === villager
-    )
-      return true;
+    const target =
+      step === undefined ? null : currentTarget(look.world, look.content, player, step);
+    if (target !== null && 'villager' in target && target.villager === villager) return true;
   }
   return false;
 }

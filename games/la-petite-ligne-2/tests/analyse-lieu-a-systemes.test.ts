@@ -59,7 +59,7 @@ ${script}`,
     const { code, dit } = lancer(`
 const contenu = chargerContenu(paquet);
 const releve = analyserQuetes(contenu, '${VILLE}', null, chargerReglages(paquet));
-console.log(JSON.stringify({ suites: Object.keys(contenu.places['${VILLE}'].quests), constats: releve.constats.length }));`);
+process.stdout.write(JSON.stringify({ suites: Object.keys(contenu.places['${VILLE}'].quests), constats: releve.constats.length }));`);
     expect(dit).not.toContain('données invalides');
     expect(code, dit).toBe(0);
     const { suites } = JSON.parse(dit) as { suites: string[] };

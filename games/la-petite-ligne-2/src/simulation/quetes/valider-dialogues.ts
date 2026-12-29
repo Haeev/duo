@@ -10,9 +10,12 @@ import type { QuestStepDef } from '../../donnees/schemas/quete';
 import type { Condition, Effect } from '../../donnees/schemas/regles';
 import {
   claimsForOne,
+  closesOpening,
+  duoFacts,
   giftGuards,
   givesSomething,
   guardsAgainst,
+  guardsOf,
   takesForNothing,
 } from '../dialogues/dons-uniques';
 import { prerequisites } from './moteur';
@@ -88,14 +91,7 @@ function pageBefore(dialogue: DialogueDef, from: string | null, target: string):
 
 /** Cette condition du `when` devient fausse par cet effet du même dialogue. */
 function closedBy(condition: Condition, effect: Effect): boolean {
-  if (guardsAgainst(condition, effect)) return true;
-  if (effect.type === 'remember' && condition.type === 'remembered')
-    return (
-      condition.key === effect.key &&
-      condition.of === effect.of &&
-      condition.equals !== undefined &&
-      condition.equals !== effect.value
-    );
+  if (guardsAgainst(condition, effect) || closesOpening(condition, effect)) return true;
   return (
     effect.type === 'choose' &&
     condition.type === 'not' &&
@@ -157,33 +153,90 @@ function checkGifts(dialogue: DialogueDef, opened: readonly StepRef[], report: R
 }
 
 /**
- * Ce qui est pris sans retour, ou réservé à un seul des deux, est fermé à l'autre par une garde. Une
- * option choisie (« Je te rends ta pomme ») est un geste voulu: elle n'en a besoin que si elle
- * retient un fait du duo.
+ * Ce qui est pris au duo, ou réservé à un seul des deux, est fermé à l'autre par une garde sur le
+ * fait du duo, quoi que le bloc fasse d'autre (amitié, scène, recette). Restent libres: une option
+ * choisie qui ne retient rien pour le duo (« Je te rends ta pomme »), l'échange de chacun, et ce que
+ * chacun paie une fois pour soi (`once: "player"`).
  */
 function checkTakings(dialogue: DialogueDef, report: Report): void {
   if (dialogue.once === 'duo') return;
-  const guards = giftGuards(dialogue);
-  const open = blocksOf(dialogue).filter(
-    (b) => !guards.some((c) => b.effects.some((e) => guardsAgainst(c, e))),
-  );
+  const guarded = (effects: readonly Effect[]): boolean => guardsOf(dialogue, effects).length > 0;
   const chosen = new Set(
     Object.values(dialogue.nodes).flatMap((n): Block[] => (n.kind === 'choice' ? n.options : [])),
   );
-  const binding = (b: Block): boolean =>
-    !chosen.has(b) || b.effects.some((e) => e.type === 'remember' && e.of === undefined);
-  if (open.some((b) => takesForNothing(b.effects) && binding(b)))
+  const openTaking = (b: Block): boolean => {
+    if (!b.effects.some((e) => e.type === 'take_item' || e.type === 'take_money')) return false;
+    const shared = duoFacts(b.effects);
+    if (shared.length > 0) return !guarded(shared);
+    if (chosen.has(b) || guarded(b.effects)) return false;
+    const gives = b.effects.some((e) => e.type === 'give_item' || e.type === 'give_money');
+    return takesForNothing(b.effects) || (!gives && dialogue.once === null);
+  };
+  const blocks = blocksOf(dialogue);
+  if (blocks.some(openTaking))
     report(
       'prise-repetable',
       dialogue,
       'prend un objet à chacun des deux joueurs s’ils lisent ensemble: écris un fait avec la prise et exclus-le du `when`',
     );
-  if (open.some((b) => claimsForOne(b.effects)))
+  if (blocks.some((b) => claimsForOne(b.effects) && !guarded(duoFacts(b.effects))))
     report(
       'part-repetable',
       dialogue,
       'donne la même part aux deux joueurs s’ils lisent ensemble: exclus du `when` le fait du duo écrit avec elle',
     );
+}
+
+/** Les nœuds d'où l'on peut encore lire `target` (lui compris). */
+function leadingTo(dialogue: DialogueDef, target: string): ReadonlySet<string> {
+  const leads = new Set([target]);
+  for (let size = 0; size !== leads.size;) {
+    size = leads.size;
+    for (const id of Object.keys(dialogue.nodes))
+      if (nextOf(dialogue, id).some((next) => next !== null && leads.has(next))) leads.add(id);
+  }
+  return leads;
+}
+
+/** Cette condition d'embranchement devient vraie par cet effet du même dialogue. */
+function openedByEffect(condition: Condition, effect: Effect): boolean {
+  if (condition.type === 'item_in_bag')
+    return effect.type === 'give_item' && effect.item === condition.item;
+  if (effect.type !== 'remember' && effect.type !== 'bump') return false;
+  if (condition.type === 'days_since')
+    return (
+      condition.key === effect.key && condition.of === effect.of && (condition.atLeast ?? 0) === 0
+    );
+  return (
+    condition.type === 'remembered' &&
+    condition.key === effect.key &&
+    condition.of === effect.of &&
+    (condition.equals === undefined ||
+      (effect.type === 'remember' && condition.equals === effect.value))
+  );
+}
+
+/**
+ * Un embranchement détourne du nœud attendu à cause de ce que le dialogue a déjà donné ou retenu:
+ * qui a fermé entre les deux ne l'entendra plus.
+ */
+function bypassed(dialogue: DialogueDef, node: string): boolean {
+  const leads = leadingTo(dialogue, node);
+  const early = blocksOf(dialogue)
+    .filter((b) => pageBefore(dialogue, b.next, node))
+    .flatMap((b) => b.effects);
+  return Object.values(dialogue.nodes).some((n) => {
+    if (n.kind !== 'branch') return false;
+    const reaches = (next: string | null): boolean => next !== null && leads.has(next);
+    if (![...n.cases.map((c) => c.next), n.otherwise].some(reaches)) return false;
+    return n.cases.some((c) =>
+      c.when.some((condition) =>
+        early.some((e) =>
+          reaches(c.next) ? closedBy(condition, e) : openedByEffect(condition, e),
+        ),
+      ),
+    );
+  });
 }
 
 /** Une étape attend un nœud que le dialogue, une fois son choix fait, ne peut plus rejouer. */
@@ -199,6 +252,12 @@ function checkAwaitedNode(dialogue: DialogueDef, ref: StepRef, node: string, rep
       'fin-injouable',
       dialogue,
       `fermé après son choix, il ne se rejoue plus, et l'étape ${ref.step.id} attend son nœud « ${node} »`,
+    );
+  else if (bypassed(dialogue, node))
+    report(
+      'fin-injouable',
+      dialogue,
+      `un embranchement contourne le nœud « ${node} » dès que le dialogue a donné ou retenu, et l'étape ${ref.step.id} l'attend: écris un fait du duo et attends ce fait`,
     );
 }
 

@@ -40,6 +40,8 @@ const WEATHER_ICONS = {
 
 /** Projection d'un point du monde (m) vers l'écran (px CSS), `null` hors champ. */
 /** Hauteurs (m) où s'accrochent la bulle d'action et le jeton de l'autre joueur. */
+/** Écart (px) entre le rappel de décision et l'avis, ombre des cadres comprise. */
+const BANNER_GAP_PX = 18;
 const PROMPT_HEIGHT = 1.1;
 const TOKEN_HEIGHT = 2.2;
 /** Hauteur (m) du jeton posé au-dessus d'une silhouette (apparence pas encore révélée). */
@@ -227,6 +229,8 @@ export function createHud(
   let noticeWas = false;
   /** Bas de l'avis (px): l'annonce d'une fête se pose dessous. */
   let noticeBottom = 0;
+  /** Haut du rappel de décision descendu sous l'avis (px), 0: à sa place. */
+  let bannerTop = 0;
   let noticeGapUntil = -1;
   let seen = true;
   let seenAt = -1;
@@ -298,6 +302,27 @@ export function createHud(
     if (run === null) return false;
     const beat = content.places[run.place]?.scenes[run.id]?.beats[run.beat];
     return run.fade === 'black' || beat?.do !== 'await';
+  }
+
+  /**
+   * Fenêtre étroite: l'avis arriverait sur le rappel de décision du centre. Celui-ci descend sous lui,
+   * et sous l'annonce d'une fête posée au même endroit, le temps que l'avis se lise.
+   */
+  function clearBanner(noticeEnd: number): void {
+    const banner = noticeEnd > 0 ? root.querySelector<HTMLElement>('.decision-rappel') : null;
+    let top = 0;
+    if (banner !== null && !banner.hidden) {
+      const right = (root.clientWidth + banner.offsetWidth) / 2 + BANNER_GAP_PX;
+      if (notice.offsetLeft < right) {
+        const feast = root.querySelector<HTMLElement>('.annonce');
+        const under = feast !== null && !feast.hidden && feast.offsetLeft < right;
+        top = (under ? feast.offsetTop + feast.offsetHeight : noticeEnd) + BANNER_GAP_PX;
+      }
+    }
+    if (top === bannerTop) return;
+    bannerTop = top;
+    if (top === 0) root.style.removeProperty('--rappel-haut');
+    else root.style.setProperty('--rappel-haut', `${String(top)}px`);
   }
 
   /** Le tour de la file à cette image; vrai si l'avis qui a la place est à l'écran. */
@@ -521,6 +546,7 @@ export function createHud(
           : 0;
       if (bottom !== noticeBottom) root.style.setProperty('--avis-bas', `${String(bottom)}px`);
       noticeBottom = bottom;
+      if (noticeWas || bottom === 0) clearBanner(bottom);
 
       show(glanceLayer, glancing && !menu);
       if (glancing) {
