@@ -239,7 +239,8 @@ describe('HJ02, HK03: une partie d’un autre duo reprise en face n’efface pas
     await openSalon(net, a, b);
     const copy = (await a.saves.backups(GAME_ID)).find((item) => item.label === 'Compteur 3');
     await a.platform.handleIntent('salon:restore-save', { id: copy?.sha256 ?? '' });
-    await settle(net, 1000);
+    await until(net, 'copiée', () => a.state().salon?.peerCopy === 'up-to-date');
+    await compared(net, b);
     expect((await b.saves.head(GAME_ID))?.label).toBe('Compteur 3');
     expect(kind(b)).not.toBe('unreceived');
   });
