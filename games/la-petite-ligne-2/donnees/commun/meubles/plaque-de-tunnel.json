@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "plaque-de-tunnel",
+  "name": "Plaque de cheminot",
+  "model": "tunnel-mark",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": false,
+  "placeable": false,
+  "series": null,
+  "pourquoi": "Un repère sur la paroi: la flèche montre la niche la plus proche.",
+  "bricks": [],
+  "placement": {
+    "family": "structure"
+  }
+}

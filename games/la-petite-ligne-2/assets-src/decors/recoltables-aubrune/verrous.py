@@ -383,16 +383,16 @@ def _grille_compagnie(s: Atelier, ctx, g, ouvert):
 # Le test de calage (`tests/verrous-obstacles.test.ts`) veut le modèle centré sur son emprise (3 x 1 m)
 # et sorti de 25 cm au plus dans le sens du passage: l'édicule fait donc 1,5 m de profondeur (de -0,75
 # à +0,75), la façade à +0,25..+0,65 (EDI_DZ la décale de sa position locale), le dedans 0,8 m.
-EDI_Z = -1.2
-EDI_DZ = 0.45
-EDI_HAUT_AVANT, EDI_HAUT_ARRIERE = 2.47, 2.87
+EDI_Z = -0.8
+EDI_DZ = 0.3
+EDI_HAUT_AVANT, EDI_HAUT_ARRIERE = 2.47, 2.79
 EDI_PORTE_Z = 0.12
 
 
 def _edicule(s: Atelier, ctx):
     """Édicule de pierre devant la courette de l'escalier, sur toute la largeur de l'emprise (3 m): la
     façade (deux jambages de 0,95 m, linteau, plaque émaillée de l'escalier), deux murs latéraux et
-    un mur du fond jusqu'à 2 m en arrière (-z), un toit à une pente (haut côté fond, bas côté
+    un mur du fond, le tout dans l'épaisseur de la case qui arrête (1 m), un toit à une pente (haut côté fond, bas côté
     façade: l'eau tombe devant, loin du talus du tunnel). Pas de sol modélisé: celui du lieu. Pourquoi: la
     porte seule sur le gravier se contournait à l'oeil (revue 7, N21); entre deux murs et couverte, elle
     est le seul passage. Le fond s'ouvre sur la courette: entre les barreaux, on voit l'escalier."""
@@ -426,20 +426,6 @@ def _edicule(s: Atelier, ctx):
         boite(s, -0.16 + k * 0.1, -0.06 + k * 0.1, 2.08, 2.12 + k * 0.04, 0.214, 0.222, "metal", ctx.un("noir"), tremble=0.0, sans="y- z-")
 
 
-def _marches(s: Atelier, ctx):
-    """Haut de l'escalier, vu par la baie (revue 8, N21): une dalle sombre et trois marches de 1,1 m
-    (la largeur de la porte) de plus en plus sombres vers la courette, où `_dallage_de_courette`
-    (ligne_morte.py) les continue jusqu'à la bouche. Rien ne passe sous le sol du lieu (le relief le
-    cacherait): la descente se lit à la valeur des marches et au trait de leur nez."""
-    pierre = ctx.tons("pierre_claire")
-    boite(s, -0.64, 0.64, 0.0, 0.03, EDI_Z, -0.21, "moellon", ton(pierre[1], 0.15), tremble=0.0, sans="y- x- x+")
-    for k in range(3):
-        z1 = -0.21 - 0.26 * k
-        boite(s, -0.54, 0.54, 0.031, 0.05, z1 - 0.23, z1, "moellon", ton(pierre[0], 0.9 - 0.14 * k), tremble=0.0, sans="y- x- x+ z-")
-        # Le nez, un liseré plus clair (revue 8, N29): chaque marche se détache de la suivante.
-        boite(s, -0.54, 0.54, 0.05, 0.056, z1 - 0.23, z1 - 0.18, "moellon", ton(pierre[0], 1.3, vers=(1.0, 0.97, 0.9), part=0.35), tremble=0.0, sans="y- x- x+ z+")
-
-
 def _porte_escalier(s: Atelier, ctx, g, ouvert):
     """Tête de l'escalier de service du tunnel: l'édicule (voir `_edicule`, décalé de EDI_DZ vers +z pour tenir centré) et sa porte à barreaux
     de 1,1 x 2 m, poussée à 12 cm de la façade. La chaîne et le cadenas sont derrière les barreaux,
@@ -448,7 +434,6 @@ def _porte_escalier(s: Atelier, ctx, g, ouvert):
         fer = ctx.un("fer")
         laiton = ctx.un("laiton")
         _edicule(s, ctx)
-        _marches(s, ctx)
         z0 = EDI_PORTE_Z
         zc = z0 - 0.05
         with s.groupe(at(0.0, 0.0, z0)):

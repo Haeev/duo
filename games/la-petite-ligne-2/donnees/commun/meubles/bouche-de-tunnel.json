@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "bouche-de-tunnel",
+  "name": "Sortie du tunnel",
+  "model": "tunnel-mouth",
+  "size": {
+    "w": 5,
+    "h": 1
+  },
+  "solid": false,
+  "placeable": false,
+  "series": null,
+  "pourquoi": "La sortie d'une galerie, à la place de la porte de maison: un seuil et deux bornes blanches qui se voient dans le noir.",
+  "bricks": [
+    {
+      "brick": "passage"
+    }
+  ],
+  "placement": {
+    "family": "structure"
+  }
+}

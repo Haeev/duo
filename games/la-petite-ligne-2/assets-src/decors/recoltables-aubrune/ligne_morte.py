@@ -163,21 +163,44 @@ def _tete_d_escalier(s, ctx):
 
 
 def _dallage_de_courette(s, ctx):
-    """Entre la porte de l'édicule (+z) et la bouche de l'escalier (-z): les marches continuent, six
-    dalles de 1,3 m, plus sombres vers la bouche, un nez clair au bord bas de chacune."""
+    """De la porte de l'édicule (+z) à la bouche de l'escalier (-z): neuf marches de 1,1 m, la largeur
+    de la baie, plus sombres vers la bouche, un nez clair au bord bas de chacune. Une seule suite,
+    hors du modèle du verrou: quand l'édicule s'efface devant un joueur, elle reste entière."""
     p = ctx.tons("pierre_claire")
-    for k in range(6):
-        a = 0.74 - k * 0.29
-        boite(s, -0.65, 0.65, 0.0, 0.05, a - 0.27, a, "moellon", ton(p[0], 0.56 - 0.04 * k), tremble=0.0, sans="y-")
-        boite(s, -0.65, 0.65, 0.05, 0.056, a - 0.27, a - 0.21, "moellon", ton(p[2], 1.0 - 0.06 * k), tremble=0.0, sans="y- x- x+")
+    for k in range(9):
+        a = 1.2 - k * 0.3
+        boite(s, -0.55, 0.55, 0.0, 0.05, a - 0.28, a, "moellon", ton(p[0], 0.78 - 0.052 * k), tremble=0.0, sans="y-")
+        boite(s, -0.55, 0.55, 0.05, 0.056, a - 0.28, a - 0.22, "moellon", ton(p[2], 1.08 - 0.06 * k), tremble=0.0, sans="y- x- x+")
     return {}
 
 
 def _coeur_de_jambage(s, ctx):
-    """Le coeur de maçonnerie d'un côté de l'édicule de V10: il tient dans le jambage et n'en
-    dépasse nulle part. Il n'est là que pour arrêter: la porte ouverte, la pierre reste pleine. Bas (1,2 m):
-    quand l'édicule s'efface devant un joueur, il reste ces deux murets, et la baie entre eux."""
-    boite(s, -0.4, 0.4, 0, 1.2, 0.29, 0.49, "moellon", ctx.tons("pierre_claire")[0], tremble=0.0)
+    """Le coeur de maçonnerie d'un côté de l'édicule de V10: toute la case qui arrête, le jambage, le
+    mur de côté et le fond d'un seul tenant, sans dépasser de l'édicule. Bas (1,2 m): quand l'édicule
+    s'efface devant un joueur, il reste ces deux murs et le passage entre eux."""
+    boite(s, -0.43, 0.43, 0, 1.2, -0.48, 0.48, "moellon", ctx.tons("pierre_claire")[0], tremble=0.0)
+    return {}
+
+
+def _bouche_de_tunnel(s, ctx):
+    """La sortie vue de la galerie: un seuil de pierre claire en travers des 3 m du passage, et une
+    borne blanchie à la chaux de chaque côté, comme aux têtes des tunnels: on les voit dans le noir."""
+    p = ctx.tons("pierre_claire")
+    boite(s, -1.5, 1.5, 0, 0.025, 0.02, 0.36, "pierre", p[2], tremble=0.0)
+    for c in (-1, 1):
+        colonne(s, c * 1.68, 0.2, 0.0, 0.62, 0.13, 8, "pierre", ctx.un("email"), r1=0.11)
+        colonne(s, c * 1.68, 0.2, 0.62, 0.7, 0.11, 8, "pierre", ctx.un("noir"), r1=0.06)
+    return {}
+
+
+def _plaque_de_tunnel(s, ctx):
+    """Repère à mi-chemin du premier tronçon: une bande de chaux du sol à 1,3 m et la plaque d'émail
+    des cheminots, dont la flèche montre la première niche (vers -x, au nord)."""
+    boite(s, -0.1, 0.1, 0, 1.4, -0.5, -0.47, "pierre", ctx.un("email"), tremble=0.0)
+    boite(s, -0.34, 0.34, 1.0, 1.36, -0.485, -0.45, "metal", ctx.un("email"), tremble=0.0, sans="")
+    noir = ctx.un("noir")
+    boite(s, -0.08, 0.24, 1.15, 1.21, -0.455, -0.44, "metal", noir, tremble=0.0, sans="z-")
+    prisme(s, "z", -0.455, -0.44, [(-0.26, 1.18), (-0.08, 1.07), (-0.08, 1.29)], "metal", noir)
     return {}
 
 
@@ -301,14 +324,16 @@ def _niche_de_l_escalier(s, ctx, tiree=False):
     colonne(s, x, z, yl + 0.07, yl + 0.2, 0.05, 8, "braise", ctx.un("verre_lampe"))
     colonne(s, x, z, yl + 0.2, yl + 0.26, 0.065, 8, "metal", laiton, r1=0.03)
     fer, rouille = ctx.un("fer"), ctx.un("rouille_wagon")
-    zb, yb = z1 + 0.06, 0.8
+    # Au fond de l'arc, contre le vantail, dans des crochets scellés aux tableaux: on bute dessus.
+    zb, yb = -0.41, 0.8
     for c in (-1, 1):
-        boite(s, c * 0.82 - 0.035, c * 0.82 + 0.035, yb - 0.085, yb - 0.04, z1 - 0.01, zb + 0.07, "metal", fer, tremble=0.0, sans="")
-        boite(s, c * 0.82 - 0.035, c * 0.82 + 0.035, yb - 0.05, yb + 0.05, zb + 0.045, zb + 0.07, "metal", fer, tremble=0.0, sans="")
+        a, b = sorted((c * 0.6, c * 0.73))
+        boite(s, a, b, yb - 0.085, yb - 0.04, zb - 0.045, zb + 0.07, "metal", fer, tremble=0.0, sans="")
+        boite(s, a, b, yb - 0.05, yb + 0.05, zb + 0.045, zb + 0.07, "metal", fer, tremble=0.0, sans="")
     if tiree:
-        barre(s, (1.12, 0.0, -0.18), (1.0, 1.9, -0.46), 0.04, 6, "metal", rouille)
+        barre(s, (1.1, 0.0, -0.36), (1.02, 1.42, -0.455), 0.04, 6, "metal", rouille)
     else:
-        barre(s, (-0.95, yb, zb), (0.95, yb, zb), 0.042, 6, "metal", rouille)
+        barre(s, (-0.71, yb, zb), (0.71, yb, zb), 0.042, 6, "metal", rouille)
     return {}
 
 
@@ -350,6 +375,8 @@ LIGNE_MORTE = {
     "niche-de-l-escalier": _niche_de_l_escalier,
     "dallage-de-courette": _dallage_de_courette,
     "coeur-de-jambage": _coeur_de_jambage,
+    "bouche-de-tunnel": _bouche_de_tunnel,
+    "plaque-de-tunnel": _plaque_de_tunnel,
     "niche-de-l-escalier-ouverte": lambda s, ctx: _niche_de_l_escalier(s, ctx, True),
     "eboulis": lambda s, ctx: _eboulis(s, ctx, 7.0),
 }
