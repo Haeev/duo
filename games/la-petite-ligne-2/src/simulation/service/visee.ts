@@ -4,7 +4,7 @@
  * ordinaire continue.
  */
 import type { PlayerIndex } from '../../donnees/schemas/communs';
-import type { Aim, Look } from '../briques/types';
+import type { Aim, Look, Near } from '../briques/types';
 import { findProp, footprintOf } from '../noyau/obstacles';
 import { postOf, serviceOf } from './lecture';
 import { offerAt, postObjects } from './offres';
@@ -17,7 +17,12 @@ function wrap(angle: number): number {
 }
 
 /** `only`: ne juge que ce meuble, comme `aimOf`. */
-export function serviceAim(look: Look, player: PlayerIndex, only?: string): Aim | null | undefined {
+export function serviceAim(
+  look: Look,
+  player: PlayerIndex,
+  only?: string,
+  near?: Near,
+): Aim | null | undefined {
   const post = postOf(look, player);
   const def = serviceOf(look)?.def;
   if (post === null || def === undefined) return undefined;
@@ -39,6 +44,7 @@ export function serviceAim(look: Look, player: PlayerIndex, only?: string): Aim 
     const x = Math.max(prop.x - size.w / 2, Math.min(px, prop.x + size.w / 2));
     const y = Math.max(prop.y - size.h / 2, Math.min(py, prop.y + size.h / 2));
     const distance = Math.hypot(x - px, y - py);
+    if (near !== undefined) near.distance = distance;
     if (distance > reach) continue;
     const angle = distance < 1e-6 ? 0 : Math.abs(wrap(Math.atan2(y - py, x - px) - facing));
     if (angle > halfAngle) continue;
@@ -47,7 +53,17 @@ export function serviceAim(look: Look, player: PlayerIndex, only?: string): Aim 
     const rank = (offer.refusal === null ? 0 : 10) + angle / halfAngle + distance / reach;
     if (rank >= bestRank) continue;
     bestRank = rank;
-    best = { kind: 'prop', id, action: 'service', verb: offer.verb, refusal: offer.refusal, x, y };
+    best = {
+      kind: 'prop',
+      id,
+      action: 'service',
+      verb: offer.verb,
+      // Le verbe nomme un ticket: le geste, lui, ne change pas de nom.
+      key: `service-${offer.act}`,
+      refusal: offer.refusal,
+      x,
+      y,
+    };
   }
   return best;
 }

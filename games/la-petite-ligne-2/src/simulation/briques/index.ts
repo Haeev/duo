@@ -248,23 +248,21 @@ function press(
   const aboard = sim.world.common.travel?.boarded[player] === true;
   const seen = aimOf(sim, player);
   // Couché, une seule action: le réveil de son lit, sans se relever ni se tourner.
-  if (seen?.action === 'alarm' && (intent.target ?? seen.id) === seen.id) {
-    perform(sim, player, seen.kind, seen.id, seen.action, null);
-    return false;
-  }
-  if (!aboard && !canAct(sim, player)) return false;
-  const verdict = judgePress(
-    sim,
-    player,
-    { shown: intent.tick ?? sim.world.tick, target: intent.target },
-    seen,
-  );
+  const alarm =
+    seen?.action === 'alarm' && (intent.target === undefined || intent.target === seen.id);
+  if (!alarm && !aboard && !canAct(sim, player)) return false;
+  const { target, verb, tick = sim.world.tick } = intent;
+  const verdict = judgePress(sim, player, { shown: tick, target, verb }, seen);
   if (!verdict.act) {
     if (verdict.refusal !== null) sim.emit({ type: 'refused', player, ...verdict.refusal });
     // Pris: ni le filet ni l'appareil photo en main ne partent à sa place.
     return true;
   }
   const { aim } = verdict;
+  if (alarm && aim !== null) {
+    perform(sim, player, aim.kind, aim.id, aim.action, null);
+    return false;
+  }
   // Sans cible: un plat en main se mange (cahier 5, CA-09). Le reste (filet, appareil) revient
   // aux autres systèmes.
   if (aim === null) {

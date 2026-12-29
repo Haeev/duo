@@ -51,6 +51,7 @@ import type {
   BrickRegistry,
   BrickView,
   Look,
+  Near,
 } from './types';
 
 /** Le comportement d'une brique; les méthodes acceptent la brique large (elles relisent `params`). */
@@ -175,6 +176,15 @@ function alongSill(sill: Sill, x: number, y: number): { readonly x: number; read
 /** Actions devant lesquelles passe après coup ce que le joueur a posé lui-même. */
 const LEAVES: ReadonlySet<ActionId> = new Set(['passage', 'travel', 'vehicle', 'tram', 'sleep']);
 
+/** Ce que propose une cible, une fois examinée. */
+interface Picked {
+  readonly action: ActionId;
+  readonly verb: string;
+  readonly key?: string;
+  readonly refusal: string | null;
+  readonly tool: boolean;
+}
+
 /** La meilleure cible d'une famille, et son rang. */
 interface Best {
   aim: Aim | null;
@@ -183,13 +193,15 @@ interface Best {
 
 /**
  * La cible de la touche d'action de ce joueur, `null` s'il n'y en a pas. `only`: ne juge que cet
- * objet, comme s'il était seul (l'appui de l'invité nomme ce que montrait son écran).
+ * objet, comme s'il était seul (l'appui de l'invité nomme ce que montrait son écran); `near`:
+ * dit alors à quelle distance il est.
  */
 export function aimOf(
   look: Look,
   player: PlayerIndex,
   registry: BrickRegistry = BRICK_BEHAVIOURS,
   only?: string,
+  near?: Near,
 ): Aim | null {
   const { content, world } = look;
   const { phase, travel } = world.common;
@@ -207,11 +219,12 @@ export function aimOf(
   if (posture !== null || isAboard(place, player)) return null;
 
   // En service, seuls les meubles de son poste se visent.
-  const serving = serviceAim(look, player, only);
+  const serving = serviceAim(look, player, only, near);
   if (serving !== undefined) return serving;
   // Installé à un pupitre d'archives: c'est son écran qui lit les touches.
   if (seatOf(look, player) !== null) return null;
 
+  if (near !== undefined) near.distance = Number.POSITIVE_INFINITY;
   const { x: px, y: py, facing } = actor.body;
   const reach = content.settings.reach.action;
   const halfAngle = (content.settings.reach.aimHalfAngleDeg * Math.PI) / 180;
@@ -238,11 +251,12 @@ export function aimOf(
     id: string,
     x: number,
     y: number,
-    pick: () => { action: ActionId; verb: string; refusal: string | null; tool: boolean } | null,
+    pick: () => Picked | null,
     mine = false,
   ): void => {
     if (only !== undefined && id !== only) return;
     const distance = Math.hypot(x - px, y - py);
+    if (near !== undefined) near.distance = Math.min(near.distance ?? distance, distance);
     if (distance > reach) return;
     const angle = distance < 1e-6 ? 0 : Math.abs(wrap(Math.atan2(y - py, x - px) - facing));
     if (angle > halfAngle || behindWall(blockers, px, py, x, y)) return;
@@ -264,6 +278,7 @@ export function aimOf(
       id,
       action: picked.action,
       verb: picked.verb,
+      ...(picked.key === undefined ? {} : { key: picked.key }),
       refusal: picked.refusal,
       x,
       y,
@@ -291,10 +306,11 @@ export function aimOf(
       if (found === null) return null;
       const { brick, behaviour, refusal, tool } = found;
       if (boarded && brick.brick !== 'travel') return null;
+      const view = brickView(place, prop, brick);
       const verb =
-        behaviour.verbOf?.(look, player, brickView(place, prop, brick)) ??
-        ('verb' in brick ? brick.verb : behaviour.verb);
-      return { action: brick.brick, verb, refusal, tool };
+        behaviour.verbOf?.(look, player, view) ?? ('verb' in brick ? brick.verb : behaviour.verb);
+      const key = behaviour.keyOf?.(look, player, view);
+      return { action: brick.brick, verb, ...(key === undefined ? {} : { key }), refusal, tool };
     });
   };
   // Avant les briques du même meuble: une table nommée par un dossier ouvert est un pupitre.
