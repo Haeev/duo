@@ -9,7 +9,9 @@
  * proche, puis le plus proche de l'axe du regard. Exception: un objet au sol qu'on regarde et qu'on
  * peut ramasser passe devant une porte ouverte (on la franchit aussi en marchant); poches pleines, il
  * est refusé et la porte redevient la cible. Ce que le joueur a posé là lui-même (`by`) passe au
- * contraire après la porte qu'il regarde: il s'en est défait, il veut sortir.
+ * contraire après ce qu'il regarde et qui l'emmène ou le couche (`LEAVES`: porte, poteau du quai,
+ * véhicule, rame, lit): il s'en est défait, il veut partir. La contrepartie est voulue (KC03): sa pile
+ * posée sur un seuil ne se reprend pas de face, la touche dit « Sortir »; on la prend de côté.
  */
 import type { PlaceContent } from '../../donnees/charger';
 import type { Brick, BrickId } from '../../donnees/schemas/briques';
@@ -170,6 +172,9 @@ function alongSill(sill: Sill, x: number, y: number): { readonly x: number; read
   return { x: sill.x - sill.ny * t, y: sill.y + sill.nx * t };
 }
 
+/** Actions devant lesquelles passe après coup ce que le joueur a posé lui-même. */
+const LEAVES: ReadonlySet<ActionId> = new Set(['passage', 'travel', 'vehicle', 'tram', 'sleep']);
+
 /** La meilleure cible d'une famille, et son rang. */
 interface Best {
   aim: Aim | null;
@@ -216,13 +221,13 @@ export function aimOf(
   /** Le meilleur passage ouvert et le meilleur du reste, à part: l'ordre d'examen ne décide pas. */
   const passage: Best = { aim: null, rank: Number.POSITIVE_INFINITY };
   const other: Best = { aim: null, rank: Number.POSITIVE_INFINITY };
-  /** Ce que ce joueur a posé lui-même: à part, une porte dans le regard passe devant. */
+  /** Ce que ce joueur a posé lui-même: à part, ce qui l'emmène, dans le regard, passe devant. */
   const own: Best = { aim: null, rank: Number.POSITIVE_INFINITY };
-  let passageAhead = false;
+  let leaveAhead = false;
   /** Un objet au sol dans le regard se ramasse: aucune porte ouverte ne passe devant. */
   let groundAhead = false;
   const chosen = (): Aim | null => {
-    const rest = !passageAhead && own.rank < other.rank ? own : other;
+    const rest = !leaveAhead && own.rank < other.rank ? own : other;
     return passage.aim === null || (groundAhead && rest.aim !== null) || rest.rank < passage.rank
       ? rest.aim
       : passage.aim;
@@ -250,7 +255,7 @@ export function aimOf(
       tier * 10 + unseen + angle / halfAngle + (CORE_TUNING.aimDistanceWeight * distance) / reach;
     const open = picked.action === 'passage' && tier === 1;
     if (kind === 'ground' && !mine && tier === 1 && unseen === 0) groundAhead = true;
-    if (open && unseen === 0) passageAhead = true;
+    if (LEAVES.has(picked.action) && tier === 1 && unseen === 0) leaveAhead = true;
     const best = open ? passage : mine ? own : other;
     if (rank >= best.rank) return;
     best.rank = rank;
