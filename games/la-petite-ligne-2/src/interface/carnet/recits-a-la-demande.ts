@@ -131,6 +131,12 @@ export function createStepLines(content: Content, options: StepLinesOptions): St
     let taken: readonly StepDone[] | null = null;
     /** Récits que la ligne a annoncés en paraissant, `null`: pas encore parue. */
     let told: StepLine['stories'] | null = null;
+    /** Étapes de cette ligne qui ont annoncé un récit. */
+    const missed = new Set<StepDone>();
+    const storiesOf = (event: StepDone): StepLine['stories'] =>
+      last === null
+        ? []
+        : (lines.stepLine(last.world, content, last.me, event, notebookKey())?.stories ?? []);
     const write = (): StepLine | null => {
       if (last === null) return null;
       const { world, me } = last;
@@ -154,20 +160,22 @@ export function createStepLines(content: Content, options: StepLinesOptions): St
     };
     const made: ReadyLine = {
       text() {
-        const line = write();
-        // Elle revient à l'écran: si le carnet s'est ouvert grâce à elle, ou si tout est relu, elle a
-        // servi. Sinon elle n'a pas été lue: elle revient, et tant que « (C) » est écrit, la touche y
-        // mène.
-        const stories = (line?.stories ?? []).filter(
-          (s) => told === null || lines.stillAnnounced(s),
-        );
-        if (told !== null && told.length > 0 && stories.length === 0) return '';
-        if (told === null) {
-          told = stories;
-          if (told.length > 0) shown.push({ text: made.text, stories: told });
+        // Elle revient à l'écran. Une étape dont le récit est relu, ou dont l'annonce a ouvert le
+        // carnet, a servi: elle s'en va. Les autres, sans récit ou pas encore ouvertes, se relisent.
+        if (told !== null) {
+          const opened = told.filter((s) => !lines.stillAnnounced(s)).map((s) => s.quest);
+          taken =
+            taken?.filter(
+              (e) => !missed.has(e) || (!opened.includes(e.quest) && storiesOf(e).length > 0),
+            ) ?? null;
         }
+        const line = write();
+        const stories = [...(line?.stories ?? [])];
+        for (const event of taken ?? []) if (storiesOf(event).length > 0) missed.add(event);
+        if (told === null && stories.length > 0) shown.push({ text: made.text, stories });
+        told = stories;
         // La première suite de la ligne en dernier: c'est elle que le carnet ouvre.
-        for (const story of stories.reverse()) lines.announceStory(story);
+        for (const story of [...stories].reverse()) lines.announceStory(story);
         return line?.text ?? '';
       },
       extraMs: () => write()?.extraMs ?? 0,
