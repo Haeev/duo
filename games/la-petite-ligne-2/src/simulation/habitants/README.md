@@ -35,6 +35,14 @@ Un habitant vit si sa fiche a un bloc `life` (schéma `src/donnees/schemas/vie-h
 5. Une scène qui le fait venir (`walk`) le sort d'abord par la porte; le coup d'œil des quêtes (`glanceTarget`) montre la porte à prendre quand le but est dans une autre pièce.
 6. Test court: `tests/planning-interieur.test.ts` (chambre factice, facteur du gabarit).
 
+## Attendre en regardant quelque part (recette)
+
+1. Dans la ligne du planning: `"at": { "point": "quai", "facing": "north" }` (`north`, `east`, `south`, `west`). Sans `facing`, il garde le sens où il est venu.
+2. Rien d'autre: il se tourne en arrivant, suit du regard un joueur qui passe, puis reprend son cap.
+3. Test court: `tests/habitants-depart-et-regard.test.ts`.
+
+Qui s'en va (`leaves`) alors que sa rame est déjà repartie (partie rechargée, nuit sautée) s'efface sur place, sans marcher vers un quai vide (`missedTrain`, `monde/marchepied.ts`).
+
 ## Pour le rendu (lecture seule, chez l'hôte et l'invité)
 
 `villagerView(look, id)`: `visible`, `pose` (`stand`, `walk`, `sit`, `lie`: couché sur le meuble `seat`, comme un joueur sur la brique `sleep`), `activity`, `gesture` (clip en boucle à son poste), `emote` (onomatopée en cours), `gaze` (joueur 0 ou 1, ou identifiant d'un habitant: la tête suit). Position, cap et vitesse: `body`, canal rapide. Événements: `villager_greeted`, `villager_reacted`, `villager_gift`, `villager_door`, `villager_arrived`, `villager_left`.

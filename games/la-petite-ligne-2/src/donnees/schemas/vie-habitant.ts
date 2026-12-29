@@ -23,7 +23,11 @@ const Minute = v.pipe(IntSchema, v.minValue(0), v.maxValue(1440));
  * rentre, on ne le voit plus (présence `inside`) jusqu'à la ligne suivante.
  */
 export const SpotSchema = v.union([
-  v.strictObject({ point: IdSchema }),
+  v.strictObject({
+    point: IdSchema,
+    /** Où il regarde, arrivé (la voie, sa porte); absent: dans le sens où il est venu. */
+    facing: v.exactOptional(v.picklist(['north', 'east', 'south', 'west'])),
+  }),
   v.strictObject({ seat: IdSchema }),
   v.strictObject({ bed: IdSchema }),
   v.strictObject({ indoors: IdSchema }),
