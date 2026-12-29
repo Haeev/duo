@@ -21,9 +21,10 @@ import {
   sceneNow,
   seen,
   stepHeld,
+  obstaclesOnly,
 } from './aides-scenes';
 
-const content = aubruneContent();
+const content = obstaclesOnly(aubruneContent());
 const WEDNESDAY = 3;
 const SATURDAY = 6;
 

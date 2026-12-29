@@ -1,11 +1,11 @@
-// Petite demande du jour (plan de fin d'Aubrune 3.5, `simulation/demandes/`): à 10 h du cinquième
-// jour, Armand attend un galet veiné; sa bulle se voit chez les deux. L'hôte, qui a le galet, lui
+// Petite demande du jour (plan de fin d'Aubrune 3.5, `simulation/demandes/`): à 10 h, un jour où
+// le moteur tire sa demande, Armand attend un galet veiné; sa bulle se voit chez les deux. L'hôte, qui a le galet, lui
 // parle, choisit de le lui donner, écoute le remerciement: la demande est soldée (fait `etat` =
 // `done`), le galet et la bulle ont disparu chez l'hôte ET chez l'invité, la récompense (1,50 €)
 // est versée. Rien ne se rejoue: la bulle ne revient pas.
 // Mise en place permise (dite ici): la sauvegarde « aubrune-demande » (voir
-// `fabrique-sauvegardes-duo.prep.ts`: premier jour où le moteur tire une demande, l'objet dans le
-// sac de l'hôte) et les joueurs posés près d'Armand; parler et donner se jouent aux touches.
+// `fabrique-sauvegardes-duo.prep.ts`: premier jour où le moteur tire celle d'Armand, dont la
+// date change avec le nombre de fiches; l'objet dans le sac de l'hôte) et les joueurs posés près d'Armand; parler et donner se jouent aux touches.
 import { expect, test } from '@playwright/test';
 import { actUntil, pickChoice, readTalk, readToEnd, talkScreen } from '../aides-e2e/conversation';
 import { startDuo, type ProbeWorld } from '../aides-e2e/duo';

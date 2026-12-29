@@ -1,0 +1,135 @@
+// Les scènes au lecteur d'écran (DC06): le titre, qui parle, « Rien que pour toi », la consigne et sa
+// touche, l'erreur, la scène manquée; et la réplique coupée par le carnet se redit au retour.
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import type { ScreensLot } from '../src/interface/histoire/charge';
+import * as screens from '../src/interface/histoire/ecrans';
+import { sceneScreenModel } from '../src/interface/histoire/modele';
+import { HISTOIRE_SETTINGS } from '../src/interface/histoire/reglages';
+import { createSceneLine } from '../src/interface/histoire/replique';
+import { createSceneOverlay } from '../src/interface/histoire/scene';
+import { HOOKS } from '../src/simulation/quetes/crochets';
+import { queueScene } from '../src/simulation/scenes/lecteur';
+import { installDom } from './aides-dom';
+import { contextOf, wait } from './aides-l3';
+import { aubruneContent, both, playThrough, quietAubrune } from './aides-scenes';
+
+const content = aubruneContent();
+const lot: ScreensLot = { get: () => screens, load: () => undefined, lost: () => false };
+let page: ReturnType<typeof installDom>;
+beforeEach(() => {
+  page = installDom();
+});
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+const zone = (name: string): string =>
+  (page.body.querySelector(`.${name}`)?.textContent ?? '?').replaceAll('\u00a0', ' ');
+const keyLabel = (code: string): string =>
+  code === 'Space' ? 'Espace' : code.replace('Digit', '');
+
+it('le titre et la réplique: « Scène : ... », puis qui parle; coupée, elle se redit', () => {
+  const sim = quietAubrune(content, 700);
+  both(sim, 'pg0');
+  queueScene(contextOf(sim), 'le-semaphore-manchot', 0, HOOKS);
+  wait(sim, 0.1);
+  let busy = false;
+  const band = createSceneLine(
+    {
+      root: page.body as unknown as HTMLElement,
+      content,
+      send: () => undefined,
+      keyLabel,
+      reduced: () => true,
+      onBabble: () => undefined,
+      openGuardMs: 0,
+      busy: () => busy,
+    },
+    lot,
+  );
+  let now = 0;
+  const frame = (): void => {
+    now += 50;
+    band.frame(sim.world, 0, now, 50);
+  };
+  frame();
+  const title = content.places.aubrune?.scenes['le-semaphore-manchot']?.title ?? '?';
+  expect(zone('titre-dit')).toBe(`Scène : ${title.replaceAll('\u00a0', ' ')}`);
+  for (let i = 0; i < 200 && zone('replique-dite') === ''; i++) {
+    wait(sim, 0.1);
+    frame();
+  }
+  const line = sceneScreenModel(sim.world, content, 0)?.line;
+  if (line === null || line === undefined) throw new Error('réplique');
+  const who = line.speaker.kind === 'narrator' ? 'Récit' : line.speaker.name;
+  const said = zone('replique-dite');
+  expect(said.startsWith(`${line.audience === 'me' ? 'Rien que pour toi. ' : ''}${who} : `)).toBe(
+    true,
+  );
+  busy = true;
+  frame();
+  expect(zone('replique-dite')).toBe('');
+  busy = false;
+  frame();
+  expect(zone('replique-dite')).toBe(said);
+  band.dispose();
+});
+
+it('la consigne: quoi faire et avec quelle touche; l’erreur, deux fois; la scène manquée', () => {
+  const sim = quietAubrune(content, 700, 3);
+  both(sim, 'po');
+  queueScene(contextOf(sim), 'les-leviers', 0, HOOKS);
+  playThrough(sim, 'les-leviers', { until: 4 });
+  const cards = createSceneOverlay(
+    {
+      root: page.body as unknown as HTMLElement,
+      content,
+      keyLabel,
+      keyTarget: window,
+      busy: () => false,
+    },
+    lot,
+  );
+  cards.frame(sim.world, 0, 0);
+  const told = zone('consigne-dite');
+  expect(told).toContain('Choisis avec les touches.');
+  expect(told).toMatch(/ 1 : .+ 2 : /u);
+  expect(page.body.querySelector('.scene-card__msg')?.getAttribute('role')).toBeNull();
+  const wrong = { type: 'scene_gesture', scene: 'les-leviers', part: 0, player: 0 } as const;
+  for (const at of [100, 200]) {
+    cards.onEvent({ ...wrong, state: 'wrong' }, 0, at);
+    expect(zone('consigne-dite')).toBe('');
+    cards.frame(sim.world, 0, at + 10);
+    expect(zone('consigne-dite')).toBe('Pas celle-là. Parlez-en à deux.');
+  }
+  // Le message passé, la consigne se redit.
+  cards.frame(sim.world, 0, 300 + HISTOIRE_SETTINGS.gestureMessageMs);
+  expect(zone('consigne-dite')).toContain('Choisis avec les touches.');
+  cards.onEvent(
+    { type: 'scene_ended', scene: 'l-autorail-creme', completed: false, missed: 'away' },
+    0,
+    9000,
+  );
+  cards.frame(sim.world, 0, 9100);
+  expect(zone('scene-manquee-dite')).toMatch(/5\sh\s12/u);
+  cards.dispose();
+});
+
+it('un geste à tenir dit sa touche', () => {
+  const sim = quietAubrune(content, 700);
+  both(sim, 'n2');
+  queueScene(contextOf(sim), 'la-draisine', 0, HOOKS);
+  playThrough(sim, 'la-draisine', { until: 4 });
+  const cards = createSceneOverlay(
+    {
+      root: page.body as unknown as HTMLElement,
+      content,
+      keyLabel,
+      keyTarget: window,
+      busy: () => false,
+    },
+    lot,
+  );
+  cards.frame(sim.world, 0, 0);
+  expect(zone('consigne-dite')).toContain('Espace : Tiens enfoncée.');
+  cards.dispose();
+});

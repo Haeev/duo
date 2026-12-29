@@ -18,6 +18,7 @@ import { shadowsNow, spotById } from '../src/simulation/peche/lecture';
 import { eventsOn } from '../src/simulation/monde/agenda';
 import { journal, objectiveText } from '../src/simulation/quetes/lecture';
 import { newSim } from './aides';
+import { obstaclesOnly } from './aides-scenes';
 
 type Json = Record<string, unknown>;
 
@@ -36,11 +37,16 @@ const SUITES: Record<string, string | null> = {
   'la-robe-et-la-cloche': 'marthe-sonne',
 };
 
+let loaded: Content | undefined;
+/** Le contenu se charge une fois par fichier; les meubles traversables sans rôle sont retirés. */
 function aubruneContent(): Content {
-  return contentWith((files) => {
-    const settings = files['commun/reglages.json'] as { start: Json };
-    settings.start = { ...settings.start, place: AUBRUNE, minute: 600 };
-  });
+  loaded ??= obstaclesOnly(
+    contentWith((files) => {
+      const settings = files['commun/reglages.json'] as { start: Json };
+      settings.start = { ...settings.start, place: AUBRUNE, minute: 600 };
+    }),
+  );
+  return loaded;
 }
 
 function stepsOf(sim: Sim, quest: string): string[] {

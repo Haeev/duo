@@ -11,7 +11,8 @@
   ],
   "emote": "surprise",
   "thanks": "Encore tiède ! Prends ces bûches, elles chantent mieux que moi quand elles brûlent. Je te dois un couplet.",
-  "given": "Ta moitié m'a déjà sauvé du geai. Ce que tu as en poche, garde-le, et chante moins fort que moi.",
+  "given": "Ta moitié m'a déjà sauvé du geai.",
+  "keep": "Ce que tu as en poche, garde-le, et chante moins fort que moi.",
   "reward": {
     "money": 0,
     "items": [
