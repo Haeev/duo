@@ -22,7 +22,7 @@ import { changedFields, keepFields } from '../../plateforme/champs-valides';
 import { generalVolumeOf } from '../general';
 import { sceneSeenOn } from '../../simulation/quetes/faits';
 import { loopPosition, SharedQuiet } from './calme';
-import { choose, jingleForEvent, type MusicChoice, type MusicContext } from './choix';
+import { choose, jingleForEvent, stillTolling, type MusicChoice, type MusicContext } from './choix';
 import { loadMusicSettings, type MusicSettings } from './reglages';
 import type { MusicTable } from './schemas';
 import { heardAt, ZoneFollower } from './zones';
@@ -360,6 +360,8 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
   }
 
   const unsubscribe = view.onEvent((event: GameEvent) => {
+    // Ses coups de cloche partent avec l'événement: l'air se tait sans attendre le prochain tic.
+    if (event.type === 'scene_beat') tickSlot = Number.NaN;
     const hit = jingleForEvent(table, event, view.localIndex());
     if (hit !== null) playJingle(hit.jingle, hit.own);
   });
@@ -430,15 +432,18 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
   /** La scène en cours, son temps, et depuis quand elle a atteint chacun. */
   function sceneNow(world: ReadonlyWorld): Pick<MusicContext, 'scene' | 'beat' | 'beatAges'> {
     const run = world.common.story?.scene ?? null;
+    const heard = {
+      scene: sceneId,
+      beat: beatStarts.length - 1,
+      beatAges: beatStarts.map((start) => clock - start),
+    };
+    // Lue d'une traite, la scène finit avant ses coups de cloche: on les laisse sonner.
+    if (run === null && stillTolling(table, heard)) return heard;
     if (run?.id !== sceneId) beatStarts.length = 0;
     sceneId = run?.id ?? null;
     if (run === null) return { scene: null };
     while (beatStarts.length <= run.beat) beatStarts.push(clock);
-    return {
-      scene: run.id,
-      beat: run.beat,
-      beatAges: beatStarts.map((start) => clock - start),
-    };
+    return { scene: run.id, beat: run.beat, beatAges: beatStarts.map((start) => clock - start) };
   }
 
   /** Scènes nommées par la table que ce lieu a vécues aujourd'hui, lues dans l'état. */

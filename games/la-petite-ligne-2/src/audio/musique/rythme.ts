@@ -48,6 +48,12 @@ function shapeOf({ playSeconds: [playLow, playHigh], quietSeconds }: Rhythm): Sh
   };
 }
 
+/** Le début des silences ne varie pas: ils battraient comme une horloge. */
+export function isMechanical(rhythm: Rhythm): boolean {
+  const [low, high] = rhythm.playSeconds;
+  return low < high && shapeOf(rhythm).slack <= 0;
+}
+
 /** Bornes de silence vraiment tenues (s); `table.ts` refuse un rythme qui en écrit d'autres. */
 export function trimmedQuiet(rhythm: Rhythm): readonly [number, number] {
   const { shortest, longest } = shapeOf(rhythm);
@@ -112,6 +118,11 @@ export class Silences {
    */
   arrive(): void {
     this.arriving = true;
+  }
+
+  /** Ce qui précède est clos (une nuit dormie): la musique reprend sur une plage de jeu entière. */
+  renew(): void {
+    this.rested = true;
   }
 
   /**

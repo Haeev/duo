@@ -147,6 +147,12 @@ describe('bornes des silences (IH07)', () => {
     expect(table.pacings.rare).toBeDefined();
   });
 
+  it('un silence qui varie autant que le jeu est refusé: il battrait comme une horloge (II05)', () => {
+    expect(() => parseMusicTable(withRhythm([90, 150], [100, 160]))).toThrow(
+      /pacings\.rare: .*même intervalle/,
+    );
+  });
+
   it('des bornes à l’envers sont refusées, et le rythme écarté chez le joueur', () => {
     const upside = withRhythm([150, 90], [60, 70]);
     expect(() => parseMusicTable(upside)).toThrow(/pacings\.rare: bornes à l'envers/);

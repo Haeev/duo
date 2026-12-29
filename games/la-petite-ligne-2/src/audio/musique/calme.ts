@@ -16,7 +16,14 @@ export function loopPosition(table: MusicTable, track: string, time: number): nu
   return position < 0 ? position + seconds : position;
 }
 
+/**
+ * L'heure du jeu a sauté de plus que ceci (s réelles) sans que le temps passe: le duo a dormi ou
+ * voyagé. La musique reprend sur une plage entière, pas dans le silence d'avant.
+ */
+const LEAP_SECONDS = 30;
+
 export class SharedQuiet {
+  private seen: { readonly hour: number; readonly time: number } | null = null;
   private readonly silences: Silences;
 
   constructor(
@@ -35,6 +42,7 @@ export class SharedQuiet {
 
   /** `choice`: ce que cette machine joue dans `now`; `time`: heure de session (s). */
   quiet(now: MusicContext, choice: MusicChoice, time: number): boolean {
+    if (this.leapt(now.hour, time)) this.silences.renew();
     const common = now.zone === null ? choice : choose(this.table, { ...now, zone: null });
     // Rien ne joue hors de la zone: elle a son propre rythme.
     const lead = common.track === null ? choice : common;
@@ -47,6 +55,15 @@ export class SharedQuiet {
       lead.openSince === null ? null : (lead.openSince * this.secondsPerHour()) / 60,
     );
     return quiet && choice.track !== null && this.rhythm(choice) !== null;
+  }
+
+  private leapt(hour: number, time: number): boolean {
+    const before = this.seen;
+    this.seen = { hour, time };
+    if (before === null) return false;
+    const played = ((hour - before.hour + 24) % 24) * this.secondsPerHour();
+    // Un pas en arrière d'une fraction de minute (l'heure reçue de l'hôte) n'est pas un tour de cadran.
+    return played < 23 * this.secondsPerHour() && played - (time - before.time) > LEAP_SECONDS;
   }
 
   private rhythm({ pacing }: MusicChoice): Pacing {

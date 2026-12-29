@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { SharedQuiet } from '../src/audio/musique/calme';
 import { bandOf, choose, type MusicContext } from '../src/audio/musique/choix';
+import { Silences, silenceAt } from '../src/audio/musique/rythme';
 import type { MusicTable } from '../src/audio/musique/schemas';
 import { loadMusicTable, parseMusicTable } from '../src/audio/musique/table';
 import type { WorldState } from '../src/etat/monde';
@@ -261,6 +262,70 @@ describe('arrivée en train', () => {
       for (let t = 45; t < 45 + table.timing.arrivalPlaySeconds; t += DT)
         expect(see(t, {}), `graine ${String(seed)}, ${String(t - 45)} s`).toBe(false);
     }
+  });
+});
+
+describe('garde d’arrivée et ouverture après le voyage, chacune seule (IG07)', () => {
+  const short = {
+    playSeconds: [20, 20],
+    quietSeconds: [30, 30],
+  } satisfies MusicTable['pacings'][string];
+
+  it('la garde de 60 s ne se dépense pas dans le wagon', () => {
+    for (const seed of SEEDS) {
+      const silences = new Silences(seed, 60);
+      silences.arrive();
+      for (let t = 0; t < 45; t += DT) silences.quiet('steady', null, SESSION + t, 0);
+      // L'ouverture seule ne donnerait que 20 s de musique.
+      for (let t = 45; t < 45 + 60; t += DT)
+        expect(silences.quiet('court', short, SESSION + t, 1000), String(t)).toBe(false);
+    }
+  });
+
+  it('après le voyage, une plage de jeu entière s’ouvre, même sans garde', () => {
+    const [low] = rhythm('normal').playSeconds;
+    for (const seed of SEEDS) {
+      const silences = new Silences(seed, 0);
+      for (let t = 0; t < 45; t += DT) silences.quiet('steady', null, SESSION + seed + t, 0);
+      for (let t = 45; t < 45 + low - 1; t += DT)
+        expect(silences.quiet('normal', rhythm('normal'), SESSION + seed + t, 1000)).toBe(false);
+    }
+  });
+});
+
+describe('après une nuit dormie (II02)', () => {
+  it.each([22, 23.5, 2])('couchés à %d h, le matin commence en musique', (bed) => {
+    const [low] = rhythm('normal').playSeconds;
+    let slept = 0;
+    for (const seed of SEEDS)
+      for (const wait of [20, 80, 140, 200]) {
+        const calm = new SharedQuiet(table, seed, () => secondsPerHour);
+        const see = (hour: number, t: number): boolean => {
+          const ctx = at({ hour });
+          return calm.quiet(ctx, choose(table, ctx), SESSION + seed + t);
+        };
+        let quiet = false;
+        for (let t = 0; t < wait; t += DT) quiet = see((bed + t / secondsPerHour) % 24, t);
+        if (quiet) slept += 1;
+        for (let t = 0; t < low - 1; t += DT)
+          expect(see(6 + t / secondsPerHour, wait + t), `graine ${String(seed)}`).toBe(false);
+      }
+    expect(slept).toBeGreaterThan(20);
+  });
+});
+
+describe('hasard des silences (II05)', () => {
+  it.each(['normal', 'rare', 'long'])('le rythme %s ne bat pas comme une horloge', (id) => {
+    const starts: number[] = [];
+    let before = false;
+    for (let t = 0; t < 4 * 3600; t += DT) {
+      const quiet = silenceAt(rhythm(id), 11, SESSION + t) !== null;
+      if (quiet && !before) starts.push(t);
+      before = quiet;
+    }
+    const gaps = starts.slice(1).map((t, i) => t - (starts[i] ?? 0));
+    expect(gaps.length).toBeGreaterThan(20);
+    expect(Math.max(...gaps) - Math.min(...gaps)).toBeGreaterThan(15);
   });
 });
 
