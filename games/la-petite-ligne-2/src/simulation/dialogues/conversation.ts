@@ -21,7 +21,7 @@ import { agreeFor } from './accords';
 import { greet } from './amitie';
 import { faceToFace, shopClosedLine, shopOffered, talkingShop } from './commerce';
 import { exchangeRefusal, type ExchangeRefusal } from './echanges';
-import { claimsForOne, giftGuards, guardsAgainst } from './dons-uniques';
+import { claimsForOne, duoFacts, guardsOf } from './dons-uniques';
 import { DIALOGUES } from './reglages';
 import { answerLeaving, farewellTurn, isLeaving } from '../habitants/depart';
 import { orderOffered } from '../commandes/lecture';
@@ -324,9 +324,12 @@ function alreadyDone(
   dialogue: DialogueDef,
   effects: readonly Effect[],
 ): boolean {
-  if (!exchanges(effects) && !claimsForOne(effects)) return false;
-  const guards = giftGuards(dialogue).filter((c) => effects.some((e) => guardsAgainst(c, e)));
-  return !evaluateAll(ruleContext(sim, player), guards);
+  const part = claimsForOne(effects) ? duoFacts(effects) : [];
+  if (!exchanges(effects) && part.length === 0) return false;
+  // La part d'un seul est prise dès que le duo la retient, même si aucune garde du dialogue ne le dit.
+  if (part.length > 0 && guardsOf(dialogue, part).length === 0)
+    return part.every((e) => e.type === 'remember' && recall(sim.world, e.key)?.v === e.value);
+  return !evaluateAll(ruleContext(sim, player), guardsOf(dialogue, effects));
 }
 
 /** L'échange est déjà fait: l'habitant n'a plus rien à ajouter, la conversation se ferme. */

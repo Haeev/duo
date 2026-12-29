@@ -10,7 +10,8 @@ import { pickDialogue, startTalk, talkView } from '../src/simulation/dialogues/c
 import { requestKey } from '../src/simulation/demandes/reglages';
 import { openRequest, sceneCast, todaysRequest } from '../src/simulation/demandes/lecture';
 import { allowedSeasons } from '../src/simulation/demandes/valider';
-import type { Sim } from '../src/simulation/noyau/pas';
+import { idleInput } from '../src/simulation/noyau/entrees';
+import { step as advance, type Sim } from '../src/simulation/noyau/pas';
 import { recall, remember } from '../src/simulation/regles/memoire';
 import { addItem, countItem } from '../src/simulation/sac/inventaire';
 import { plan } from '../outils/nouveau';
@@ -174,6 +175,24 @@ describe('une demande factice', () => {
     expect(pickDialogue(sim, 0, 'colette')?.id).not.toBe('demande-factice');
     wait(sim, 3);
     expect(recall(sim.world, requestKey(AUBRUNE, 'etat'))?.v).toBe('done');
+  });
+
+  it('les deux la remettent au même pas: une seule remise, une seule récompense (BM02)', () => {
+    const sim = simAt(onlyFake('colette'), 7, 4);
+    const pair = [0, 1] as const;
+    for (const p of pair) {
+      expect(addItem(sim.content, sim.world.players[p], 'pomme', 1)).toBe(0);
+      expect(startTalk(contextOf(sim), p, 'colette')).toBe(true);
+      for (let i = 0; i < 6 && talkView(sim.content, sim.world, p)?.options.length === 0; i++)
+        act(sim, p, { type: 'talk_next' });
+    }
+    const money = sim.world.players.map((p) => p.money);
+    const give = (player: 0 | 1) =>
+      ({ player, intent: { type: 'talk_choose', option: 'donner' } }) as const;
+    advance(sim, [idleInput(sim.world.tick), idleInput(sim.world.tick)], [give(0), give(1)]);
+    expect(sim.world.players.map((p) => countItem(p, 'pomme'))).toEqual([0, 1]);
+    expect(sim.world.players.map((p, i) => p.money - (money[i] ?? 0))).toEqual([100, 0]);
+    expect(recall(sim.world, requestKey(AUBRUNE, 'faites'))?.v).toBe(1);
   });
 
   it("sans l'objet en main, on ne peut que remettre à plus tard, et la demande reste ouverte", () => {

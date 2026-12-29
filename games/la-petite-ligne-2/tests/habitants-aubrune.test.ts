@@ -408,10 +408,21 @@ describe("vie quotidienne des habitants d'Aubrune", () => {
     // Attendus par une étape (`talked`), ou qui offrent la décision à deux d'une étape: les votes
     // des fêtes se franchissent par la seule décision (audit du 28 décembre 2026, C01).
     const decided = new Set(typed(p.quests, 'decision_is').map((c) => String(c.decision)));
+    const awaited = new Set(
+      // Les visites de « Faire connaissance » gardent exprès la priorité du quotidien.
+      Object.values(p.quests)
+        .filter((q) => q.id !== 'faire-connaissance')
+        .flatMap((q) => q.chapters.flatMap((c) => c.steps))
+        .flatMap((step) => typed(step.done, 'remembered').map((c) => String(c.key))),
+    );
     const steps = new Set([
       ...typed(p.quests, 'talked').map((c) => String(c.dialogue)),
       ...p.dialogues
         .filter((d) => typed(d.nodes, 'choose').some((e) => decided.has(String(e.decision))))
+        .map((d) => d.id),
+      // Ou qui écrivent eux-mêmes le fait du duo qu'une étape attend (les légumes de Margot, BM01).
+      ...p.dialogues
+        .filter((d) => typed(d.nodes, 'remember').some((e) => awaited.has(String(e.key))))
         .map((d) => d.id),
     ]);
     expect(steps.size).toBeGreaterThanOrEqual(80);

@@ -2,10 +2,13 @@
 // (BJ01), et l'avis de la veille du train reste vrai pour chacun (BJ02).
 import { describe, expect, it } from 'vitest';
 import type { PlayerIndex } from '../src/donnees/schemas/communs';
+import { stepLine } from '../src/interface/etape-franchie';
+import type { GameEvent } from '../src/simulation/noyau/evenements';
 import type { Sim } from '../src/simulation/noyau/pas';
 import { remember } from '../src/simulation/regles/memoire';
 import { giveItem } from '../src/simulation/sac/actions';
 import { startTalk } from '../src/simulation/dialogues/conversation';
+import { cutBench } from './aides-coupure';
 import { visit } from './aides-visite';
 import { act, contextOf, wait } from './aides-l3';
 import { reopen } from './aides-scenes';
@@ -68,8 +71,8 @@ describe('l’histoire d’Aubrune à deux', () => {
     const text = content.places.aubrune?.quests[ACT_2]?.chapters
       .flatMap((c) => c.steps)
       .find((s) => s.id === 'veille-du-train')?.doneText;
-    // « À vous deux »: il y en a un de propre et un de reposé, le même ou non; à chacun de voir.
-    expect(text).toBe('À vous deux, la toilette et le sommeil y sont. Et chacun\u00a0?');
+    // Un propre et un reposé suffisent, le même ou non: l'avis dit à chacun ce qu'il lui reste à voir.
+    expect(text).toBe('Avant le train, que chacun ait dormi et fait sa toilette.');
     const { players } = sim.world;
     const both =
       players.some((p) => p.needs.sleep >= 80) && players.some((p) => p.needs.hygiene >= 55);
@@ -116,6 +119,45 @@ describe('l’histoire d’Aubrune à deux', () => {
           shared: true,
         });
       });
+
+  for (const last of [1, 0] as const)
+    it(`en réseau, une moitié chacun, J${String(last + 1)} finit: l’hôte et l’invité lisent « à deux »`, () => {
+      const sim = honorineOpen();
+      const bench = cutBench(sim);
+      const listen = (player: PlayerIndex, id: string): void => {
+        visit(sim, player, 'honorine');
+        const dialogue = content.places.aubrune?.dialogues.find((d) => d.id === id);
+        expect(startTalk(contextOf(sim), player, 'honorine', dialogue)).toBe(true);
+        for (let i = 0; i < 8 && sim.world.players[player].talk !== null; i++) {
+          bench.step({ [player === 0 ? 'host' : 'guest']: [{ type: 'talk_next' }] });
+          bench.run(10);
+        }
+        expect(sim.world.players[player].talk).toBeNull();
+      };
+      const done = (events: readonly GameEvent[]) =>
+        events.flatMap((e) => (e.type === 'quest_step_done' && e.step === 'honorine' ? [e] : []));
+      listen(last === 0 ? 1 : 0, 'honorine-debut');
+      expect(done(bench.hostEvents)).toEqual([]);
+      listen(last, 'honorine-suite');
+      const sent = { type: 'quest_step_done', quest: VISITS, step: 'honorine', by: last };
+      expect(done(bench.hostEvents)).toEqual([{ ...sent, shared: true }]);
+      expect(done(bench.guestEvents)).toEqual([{ ...sent, shared: true }]);
+      // Chacun lit l'avis sur sa machine, depuis l'événement et l'état qu'elle a reçus.
+      const guestWorld = bench.guest().world();
+      if (guestWorld === null) throw new Error('l’invité n’a pas d’état complet');
+      const read = [
+        [sim.world, 0, bench.hostEvents],
+        [guestWorld, 1, bench.guestEvents],
+      ] as const;
+      for (const [world, me, events] of read)
+        for (const event of done(events)) {
+          const text = stepLine(world, content, me, event)?.text;
+          expect(text?.replaceAll('\u00a0', ' ')).toMatch(
+            /^Étape franchie à deux\. Honorine a donné/,
+          );
+        }
+      expect(bench.errors()).toEqual([]);
+    });
 
   for (const [eggs, shared] of [
     [1, true],
