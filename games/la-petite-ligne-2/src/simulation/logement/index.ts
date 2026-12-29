@@ -18,7 +18,7 @@ import { endGestureOf, startGesture } from '../noyau/gestes';
 import { bodyCollides } from '../noyau/grille';
 import { currentBlockers, findProp } from '../noyau/obstacles';
 import type { GameSystem, Interruption, SimContext } from '../noyau/systemes';
-import { remember } from '../regles/memoire';
+import { recall, remember } from '../regles/memoire';
 import type { SlotRef } from '../sac/cases';
 import { areaSlots, countItem, removeItem, setStack, stackAt } from '../sac/inventaire';
 import {
@@ -327,7 +327,20 @@ function settleWorker(
   body.y += (dy / distance) * step;
 }
 
+/** Pièce déjà payée dans une partie d'avant le fait « payée »: il s'écrit au premier pas. */
+function healPaid(sim: SimContext, ctx: Ctx): void {
+  for (const room of ctx.def.rooms) {
+    const progress = ctx.state.rooms[room.id];
+    const cost = room.stages.at(-1)?.cost ?? 0;
+    if (progress === undefined || cost === 0 || progress.paid < cost) continue;
+    if (progress.stage !== room.stages.length - 1) continue;
+    const key = factKey(sim, ctx.def, paidFactDetail(room.id));
+    if (recall(sim.world, key) === null) remember(sim, key, true, 'duo');
+  }
+}
+
 function stepWork(sim: SimContext, ctx: Ctx): void {
+  healPaid(sim, ctx);
   const working = ctx.state.working;
   for (const p of [0, 1] as const) {
     const roomId = working[p];
