@@ -2,7 +2,7 @@
  * Dons d'histoire des scènes et des lettres (`give_item`): comme ceux des dialogues et des étapes,
  * ils ne tombent jamais au sol. Une scène ne s'arrête pas pour autant: si les poches de quelqu'un
  * n'ont pas la place pour tout, rien ne lui est donné et le don attend, retenu par le fait
- * `dons.<lieu>.<source>.j<n>` (valeur `scene-<temps>` ou `lettre`). Il part dès qu'il y a de la
+ * `dons.<lieu>.<source>.j<n>` (valeur `scene-<temps>`, `lettre` ou `rendez-vous`). Il part dès qu'il y a de la
  * place, avec le refus « poches pleines » redit toutes les 5 s en attendant. La mémoire part chez
  * l'invité et se sauvegarde: rien de plus à transmettre, et une partie reprise garde ses dons.
  */
@@ -19,6 +19,7 @@ type Gift = Extract<Effect, { type: 'give_item' }>;
 
 const PREFIX = 'dons';
 const LETTER = 'lettre';
+const MEETING = 'rendez-vous';
 const SCENE = 'scene-';
 
 /** Les dons de ces effets qui reviennent à `player`, à lui donner en propre. */
@@ -49,19 +50,24 @@ function giveOrKeep(
 }
 
 /**
- * Applique les effets d'une scène ou d'une lettre: les dons à chacun, tout ou rien, le reste
- * comme d'habitude (`apply`). `source`: identifiant de la scène ou de la lettre dans `place`.
+ * Applique les effets d'une scène, d'une lettre ou d'un rendez-vous tenu: les dons à chacun, tout ou rien, le reste
+ * comme d'habitude (`apply`). `source`: identifiant de la scène, de la lettre ou du rendez-vous dans `place`.
  */
 export function applyWithGifts<E extends StepEffect>(
   sim: SimContext,
   actor: PlayerIndex,
   effects: readonly E[],
-  from: { readonly place: string; readonly source: string; readonly beat: number | null },
+  from: {
+    readonly place: string;
+    readonly source: string;
+    readonly beat: number | null | typeof MEETING;
+  },
   apply: (rest: readonly E[]) => void,
 ): void {
   apply(effects.filter((e) => e.type !== 'give_item'));
   const key = `${PREFIX}.${from.place}.${from.source}`;
-  const value = from.beat === null ? LETTER : `${SCENE}${String(from.beat)}`;
+  const value =
+    from.beat === null ? LETTER : from.beat === MEETING ? MEETING : `${SCENE}${String(from.beat)}`;
   for (const p of [0, 1] as const) giveOrKeep(sim, p, giftsFor(effects, actor, p), key, value);
 }
 
@@ -73,6 +79,10 @@ function waitingGifts(sim: SimContext, key: string, value: unknown): Gift[] | nu
   if (value === LETTER) {
     const letter = content.orders?.letters[source];
     return letter === undefined ? null : giftsFor(letter.attach, 0, 0);
+  }
+  if (value === MEETING) {
+    const meeting = sim.content.time.trams[place ?? '']?.meetings[source];
+    return meeting === undefined ? null : giftsFor(meeting.effects, 0, 0);
   }
   if (typeof value !== 'string' || !value.startsWith(SCENE)) return null;
   const beat = content.scenes[source]?.beats[Number(value.slice(SCENE.length))];

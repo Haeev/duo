@@ -299,6 +299,23 @@ export function landingOf(
   return null;
 }
 
+/**
+ * Où se pose ce qui déborde des poches d'un voyageur: au point de l'arrêt où il descendra (celui où
+ * il est, s'il est ouvert). Jamais là où son corps attend: hors de la rue. `null`: il est à pied.
+ */
+export function groundOf(
+  look: Look,
+  player: PlayerIndex,
+): { readonly x: number; readonly y: number } | null {
+  const now = rideNow(look, player);
+  if (now === null) return null;
+  const { view } = now;
+  const stop =
+    view.phase !== 'rolling' && stopOpen(view.stop) ? view.stop : landingOf(look, player)?.stop;
+  const { map } = look.content.places[look.world.common.place] ?? {};
+  return map?.points[stop?.platform?.point ?? ''] ?? null;
+}
+
 /** Ce voyageur est entre deux quartiers: sa rame n'est plus dans la rue, son corps n'est nulle part. */
 export function awayOf(
   look: Look,

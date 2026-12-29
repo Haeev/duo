@@ -6,6 +6,7 @@ import type { PlayerIndex } from '../../donnees/schemas/communs';
 import type { PlayerState, Stack } from '../../etat/joueur';
 import type { PlaceState } from '../../etat/lieu';
 import type { SimContext } from '../noyau/systemes';
+import { tram } from '../tramway/porte';
 import type { SlotRef } from './cases';
 import { addStack, newStack, setStack, slotExists, stackAt } from './inventaire';
 
@@ -16,11 +17,11 @@ export function currentPlace(sim: SimContext): PlaceState | null {
   return sim.world.places[sim.world.common.place] ?? null;
 }
 
-/** Pose une pile au sol, aux pieds du joueur. */
+/** Pose une pile au sol, aux pieds du joueur; à bord d'un tram, à l'arrêt où il descendra. */
 export function dropStack(sim: SimContext, player: PlayerIndex, stack: Stack): void {
   const place = currentPlace(sim);
   if (place === null) return;
-  const { x, y } = sim.world.players[player].body;
+  const { x, y } = tram.now()?.groundOf(sim, player) ?? sim.world.players[player].body;
   while (place.ground.length >= GROUND_MAX) place.ground.shift();
   place.ground.push({ id: place.nextGroundId, stack: { ...stack }, x, y });
   place.nextGroundId += 1;

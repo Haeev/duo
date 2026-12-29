@@ -191,6 +191,8 @@ export const TEXTS = {
     'too-dirty': 'Lave-toi d’abord',
     'too-far': 'Trop loin',
     'train-due': 'Un train arrive',
+    'tram-drop': 'Rien ne se pose dans la rame',
+    'tram-gone': 'Trop tard, la rame est partie',
     'tram-doors': 'Les portes sont fermées',
     'tram-line-closed': 'Ligne fermée',
     'tram-nowhere': 'Cette ligne ne mène encore nulle part',

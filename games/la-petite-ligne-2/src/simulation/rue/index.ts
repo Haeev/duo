@@ -52,10 +52,15 @@ function memoOf(world: WorldState): Map<string, number> {
   return memo;
 }
 
+/** L'heure en fait partie: un passage retardé (`simulation/tramway/`) n'est pas un passage arrivé. */
+function memoKey({ target, player, at }: Waiting): string {
+  return `${target}:${String(player)}:${String(at)}`;
+}
+
 function endWait(sim: SimContext, wait: Waiting, arrived: boolean): void {
   const states = sim.world.places[sim.world.common.place]?.objects[wait.target];
   if (states?.wait !== undefined) states.wait[wait.player] = null;
-  memoOf(sim.world).delete(`${wait.target}:${String(wait.player)}`);
+  memoOf(sim.world).delete(memoKey(wait));
   sim.touch('place');
   sim.emit({ type: 'wait_ended', player: wait.player, target: wait.target, arrived });
 }
@@ -113,7 +118,7 @@ function stepWaits(sim: SimContext): void {
   }
   const memo = memoOf(sim.world);
   for (const wait of waits) {
-    const key = `${wait.target}:${String(wait.player)}`;
+    const key = memoKey(wait);
     const left = minutesUntil(sim.world.minutes, wait.at);
     const before = memo.get(key);
     memo.set(key, left);

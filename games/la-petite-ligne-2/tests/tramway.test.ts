@@ -857,9 +857,10 @@ describe('les rendez-vous', () => {
       const tower = place.map.points['horloge-tour'];
       if (tower === undefined) throw new Error('point « horloge-tour » absent');
       put(sim, other, tower.x, tower.y, -Math.PI / 2);
-      const early = until(sim, h(16, 46.8));
+      // Tant que la rame est à quai, on peut redescendre: rien n'est joué.
+      const early = until(sim, h(16, 47.9));
       expect(early.some((e) => e.type === 'rendezvous_met')).toBe(false);
-      const events = until(sim, h(16, 47.5));
+      const events = until(sim, h(16, 48.5));
       expect(events).toContainEqual({ type: 'rendezvous_met', id: 'neuf-secondes' });
       expect(done(sim)).toBe('fait');
       expect(meetingsOf(sim, 0)).toEqual([]);

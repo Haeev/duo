@@ -4,7 +4,7 @@ import type { PlayerIndex } from '../../donnees/schemas/communs';
 import type { ReadonlyWorld } from '../../etat/monde';
 import { absoluteMinutes, rideNow } from '../../simulation/tramway/lecture';
 import { stopOpen } from '../../simulation/tramway/liaisons';
-import { rideOf } from '../../simulation/tramway/places';
+import { sameRide } from '../../simulation/tramway/places';
 import { rameOfTrip, secondsPerMinute, type RamePose } from '../../simulation/tramway/rames';
 import { TRAMWAY } from '../../simulation/tramway/reglages';
 import type { RideMoment } from './voyage-scene';
@@ -41,12 +41,7 @@ export function rideMoment(
     const gone = rame.phase === 'leaving' ? minutes - rame.visit.depart : -1;
     if (gone < TRAMWAY.followMinutes) return null;
   }
-  const other = rideOf(world.places[world.common.place], local === 0 ? 1 : 0);
-  const together =
-    other?.line === ride.line &&
-    other.service === ride.service &&
-    other.departure === ride.departure &&
-    other.day === ride.day;
+  const together = sameRide(world.places[world.common.place]);
   return {
     line: ride.line,
     leg: `${ride.line}-${ride.service}-${String(view.rank)}`,
