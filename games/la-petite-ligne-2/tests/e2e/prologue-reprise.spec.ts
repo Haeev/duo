@@ -193,8 +193,9 @@ test('P20 quitter et reprendre au milieu du prologue (CA-34)', async ({ browser 
     first.host.shot('p20-1-avant-quitter-hote'),
     first.guest.shot('p20-1-avant-quitter-invite'),
   ]);
-  // Quitter comme un joueur: Échap (pause), puis « Quitter la partie ».
+  // Quitter comme un joueur: Échap (menu du jeu), Pause, puis « Quitter la partie » de Duo.
   await first.host.press('Escape', 200);
+  await first.host.game().getByRole('button', { name: /^Pause/ }).click();
   const quit = first.host.page.getByRole('button', { name: 'Quitter la partie' });
   await expect(quit).toBeVisible({ timeout: 20_000 });
   await first.host.shot('p20-2-pause-hote');

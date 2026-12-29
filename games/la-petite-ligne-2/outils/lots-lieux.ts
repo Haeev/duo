@@ -23,6 +23,7 @@ const PREFIX = 'virtual:lots/';
 export const STUDIO_MODULE = `\0${PREFIX}entiers`;
 const PORTRAITS = '/assets/commun/interface/portraits';
 const PROPS = '/donnees/commun/meubles';
+const RESOURCES = '/donnees/commun/ressources';
 const drawing = (id: string): string => `${PORTRAITS}/${id}.svg`;
 
 const Id = v.pipe(v.string(), v.regex(/^[a-z0-9]+(-[a-z0-9]+)*$/));
@@ -34,12 +35,14 @@ const LotSchema = v.strictObject({
   series: v.array(Id),
   /** Portraits des personnages qu'on ne rencontre que là. */
   portraits: v.array(Id),
+  /** Ressources à récolter (`commun/ressources/<id>.json`) qui ne se trouvent que là. */
+  ressources: v.exactOptional(v.array(Id)),
   pourquoi: v.string(),
 });
 
 export interface PlaceLot {
   readonly place: string;
-  /** Meubles communs propres au lieu, en chemins depuis la racine du paquet. */
+  /** Fiches communes propres au lieu (meubles, ressources), en chemins depuis la racine du paquet. */
   readonly props: readonly string[];
   readonly portraits: readonly string[];
 }
@@ -68,10 +71,11 @@ export function readLots(root: string): PlaceLot[] {
     const read = v.safeParse(LotSchema, readJson(file));
     if (!read.success)
       throw new Error(`${file}: ${read.issues.map((issue) => issue.message).join('; ')}`);
-    const { series, portraits } = read.output;
+    const { series, portraits, ressources = [] } = read.output;
     for (const claim of [
       ...series.map((id) => `série « ${id} »`),
       ...portraits.map((id) => `portrait « ${id} »`),
+      ...ressources.map((id) => `ressource « ${id} »`),
     ]) {
       const other = owners.get(claim);
       if (other !== undefined) throw new Error(`${file}: ${claim} déjà dans le lot de ${other}`);
@@ -83,7 +87,17 @@ export function readLots(root: string): PlaceLot[] {
     for (const id of portraits)
       if (!existsSync(path.join(root, drawing(id))))
         throw new Error(`${file}: portrait « ${id} » sans dessin (${drawing(id).slice(1)})`);
-    lots.push({ place, props: series.flatMap((id) => seriesOf.get(id) ?? []), portraits });
+    const sheets = ressources.map((id) => `${RESOURCES}/${id}.json`);
+    for (const [i, sheet] of sheets.entries())
+      if (!existsSync(path.join(root, sheet)))
+        throw new Error(
+          `${file}: ressource « ${ressources[i] ?? ''} » sans fiche (${sheet.slice(1)})`,
+        );
+    lots.push({
+      place,
+      props: [...series.flatMap((id) => seriesOf.get(id) ?? []), ...sheets],
+      portraits,
+    });
   }
   return lots;
 }

@@ -11,7 +11,7 @@ import { queueScene } from '../src/simulation/scenes/lecteur';
 import { gestureAsked } from '../src/simulation/scenes/attente';
 import { gameContent, newSim } from './aides';
 import { installDom } from './aides-dom';
-import { contextOf, wait } from './aides-l3';
+import { contentWith, contextOf, wait } from './aides-l3';
 import { aubruneContent, both, playThrough, quietAubrune } from './aides-scenes';
 
 const content = gameContent();
@@ -19,6 +19,8 @@ const content = gameContent();
 interface Bench {
   readonly controls: Controls;
   readonly sent: string[];
+  /** Les places de la barre demandées, `null`: ranger. */
+  readonly hand: (number | null)[];
   readonly state: {
     veiled: boolean;
     lit: boolean;
@@ -26,12 +28,15 @@ interface Bench {
     time: number;
     second: boolean;
   };
-  press(): void;
+  press(...actions: GameAction[]): void;
   light(): void;
+  /** Le noir dure, image après image. */
+  dark(ms: number): void;
 }
 
 function bench(sim = newSim(content)): Bench {
   const sent: string[] = [];
+  const hand: (number | null)[] = [];
   const pressed = new Set<string>();
   const state = { veiled: true, lit: false, captured: false, time: 0, second: false };
   const view = {
@@ -39,7 +44,14 @@ function bench(sim = newSim(content)): Bench {
     world: () => sim.world,
     localIndex: () => 0,
     aim: () => (state.second ? { second: {} } : null),
-    send: (intent: { type: string }) => sent.push(intent.type),
+    send: (intent: { type: string; slot?: number | null }) => {
+      sent.push(intent.type);
+      if (intent.type !== 'select_slot') return;
+      hand.push(intent.slot ?? null);
+      // L'hôte répond: la main change, comme à l'écran.
+      const me = sim.world.players[0];
+      me.selected = intent.slot ?? null;
+    },
   } as unknown as GameView;
   const controls = createControls({
     input: {
@@ -56,10 +68,17 @@ function bench(sim = newSim(content)): Bench {
   return {
     controls,
     sent,
+    hand,
     state,
-    press() {
-      pressed.add('act');
+    press(...actions) {
+      for (const action of actions.length === 0 ? (['act'] as const) : actions) pressed.add(action);
       controls.step();
+    },
+    dark(ms) {
+      for (let past = 0; past < ms; past += 50) {
+        state.time += 50;
+        controls.step();
+      }
     },
     light() {
       state.veiled = false;
@@ -84,15 +103,53 @@ describe('appui retenu au noir', () => {
     expect(t.sent).toEqual(['act']);
   });
 
+  it('laisse la place à un appui neuf donné pendant le fondu: un seul des deux agit (JN05)', () => {
+    const t = bench();
+    t.press();
+    t.state.veiled = false;
+    t.press();
+    t.state.lit = true;
+    t.controls.step();
+    t.controls.step();
+    expect(t.sent).toEqual(['act']);
+    // Dans le train, à peine éclairé, cet appui-là voterait à l'aveugle.
+    const riding = newSim(content);
+    riding.world.common.phase = 'travel';
+    const ride = bench(riding);
+    ride.state.veiled = false;
+    ride.press();
+    expect(ride.sent).toEqual([]);
+    ride.state.lit = true;
+    ride.press();
+    expect(ride.sent).toEqual(['act']);
+  });
+
   it('est oublié au-delà d’une seconde, même après une longue attente', () => {
     expect(INPUT_TUNING.veiledActMs).toBe(1000);
-    for (const wait of [1000, 4000, 180_000]) {
+    for (const wait of [1100, 4000, 180_000]) {
       const t = bench();
       t.press();
-      t.state.time = wait;
+      t.dark(wait);
       t.light();
       expect([wait, t.sent]).toEqual([wait, []]);
     }
+  });
+
+  it('survit à une image figée par le chargement, et au fondu qui suit', () => {
+    const t = bench();
+    t.press();
+    // Une seule image de deux secondes, puis un fondu saccadé.
+    t.state.time += 2000;
+    t.controls.step();
+    t.state.veiled = false;
+    for (let i = 0; i < 4; i++) {
+      t.state.time += 600;
+      t.controls.step();
+    }
+    expect(t.sent).toEqual([]);
+    t.state.lit = true;
+    t.controls.step();
+    expect(t.sent).toEqual(['act']);
   });
 
   it('est oublié sur une pause, une reprise ou une fenêtre quittée', () => {
@@ -169,18 +226,142 @@ describe('appui retenu au noir', () => {
   });
 });
 
+describe('touches de la barre au noir', () => {
+  it('retient 1 à 5, X et la suivante, et les joue à la pleine lumière', () => {
+    for (const [key, slot] of [
+      ['slot-1', 0],
+      ['slot-5', 4],
+      ['stow', null],
+      ['slot-next', 0],
+    ] as const) {
+      const t = bench();
+      t.press(key);
+      expect(t.hand).toEqual([]);
+      t.light();
+      expect([key, t.hand]).toEqual([key, [slot]]);
+    }
+  });
+
+  it('joue la dernière donnée, et laisse la place à une touche neuve du fondu', () => {
+    const t = bench();
+    t.press('slot-1');
+    t.press('stow');
+    t.press('slot-3');
+    t.light();
+    expect(t.hand).toEqual([2]);
+    const late = bench();
+    late.press('slot-1');
+    late.state.veiled = false;
+    late.press('slot-2');
+    late.state.lit = true;
+    late.controls.step();
+    expect(late.hand).toEqual([1]);
+  });
+
+  it('prend l’objet avant d’agir, quand les deux touches sont données au noir', () => {
+    const t = bench();
+    t.press('slot-2');
+    t.press();
+    t.light();
+    expect(t.sent).toEqual(['select_slot', 'act']);
+  });
+
+  it('suit les règles de l’action: une seconde, le même moment, pas d’écran, pas de pause', () => {
+    const old = bench();
+    old.press('slot-1');
+    old.dark(1100);
+    old.light();
+    expect(old.hand).toEqual([]);
+
+    const sim = newSim(content);
+    const moved = bench(sim);
+    moved.press('slot-1');
+    sim.world.common.place = 'essai-halte';
+    moved.light();
+    expect(moved.hand).toEqual([]);
+
+    const paused = bench();
+    paused.press('slot-1');
+    paused.controls.forget();
+    paused.light();
+    expect(paused.hand).toEqual([]);
+
+    const screen = bench();
+    screen.state.captured = true;
+    screen.press('slot-1');
+    screen.state.captured = false;
+    screen.light();
+    expect(screen.hand).toEqual([]);
+  });
+
+  it('ne choisit jamais à l’aveugle la réponse d’une scène', () => {
+    const story = contentWith((files) => {
+      files['lieux/essai-gare/scenes/fils.json'] = {
+        schema: 1,
+        id: 'fils',
+        title: 'Les fils',
+        together: false,
+        roles: { a: 'Aux fils', b: 'À la fenêtre' },
+        trigger: null,
+        beats: [
+          {
+            do: 'await',
+            parts: [
+              {
+                role: 'a',
+                hint: 'Choisis un fil.',
+                done: [],
+                gesture: {
+                  type: 'choose',
+                  options: [
+                    { label: 'Rouge', says: { a: 'Rien.', b: 'Rien.' } },
+                    { label: 'Bleu' },
+                  ],
+                  answer: 1,
+                },
+              },
+            ],
+          },
+          { do: 'wait', seconds: 0.1 },
+        ],
+      };
+    });
+    const sim = newSim(story);
+    wait(sim, 0.2);
+    const progress = sim.world.common.story;
+    if (progress !== undefined) Object.assign(progress, { scene: null, queue: [] });
+    queueScene(contextOf(sim), 'fils', 0, HOOKS);
+    const t = bench(sim);
+    t.press('slot-1');
+    t.state.veiled = false;
+    t.press('slot-2');
+    t.state.lit = true;
+    t.controls.step();
+    t.controls.step();
+    expect(t.sent).toEqual([]);
+    // En pleine lumière, la même touche choisit.
+    t.press('slot-1');
+    expect(t.sent).toEqual(['scene_choose']);
+  });
+});
+
 describe('interface au noir', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
   });
 
-  it('n’écoute que le menu d’Échap, qui répond, et se tait ailleurs', () => {
+  function machine(): {
+    page: ReturnType<typeof installDom>;
+    ui: ReturnType<typeof createInterface>;
+    sent: string[];
+    state: { veiled: boolean; lying: boolean };
+  } {
     const page = installDom();
     const sim = newSim(content);
     const sent: string[] = [];
-    const paused = vi.fn();
     const state = { veiled: true, lying: true };
     const ui = createInterface({
+      storage: null,
       root: page.body as unknown as HTMLElement,
       view: {
         content: sim.content,
@@ -194,11 +375,16 @@ describe('interface au noir', () => {
       editorAtStart: false,
       veiled: () => state.veiled,
       gameMenu: {
-        requestPause: paused,
+        requestPause: () => undefined,
         openSettings: () => undefined,
         leave: () => undefined,
       },
     });
+    return { page, ui, sent, state };
+  }
+
+  it('n’écoute que le menu d’Échap, qui répond, et se tait ailleurs', () => {
+    const { page, ui, sent, state } = machine();
     ui.frame(0.1);
     // Au lit, Entrée vaut « Dormir sans réveil »: au noir, rien ne part; Tab n'ouvre pas le carnet.
     for (const code of ['Enter', 'Space', 'Tab', 'KeyR']) page.key('keydown', code);
@@ -216,6 +402,20 @@ describe('interface au noir', () => {
     state.lying = true;
     page.key('keydown', 'Enter');
     expect(sent).toEqual(['alarm_decline']);
+    ui.dispose();
+  });
+
+  it('un écran resté ouvert derrière le noir ne retient pas Échap (JN04)', () => {
+    const { page, ui, state } = machine();
+    const menu = (): boolean => page.body.querySelector('.lpl-gmenu-layer')?.hidden === false;
+    state.veiled = false;
+    state.lying = false;
+    ui.frame(0.1);
+    page.key('keydown', 'KeyC');
+    expect(ui.capturing()).toBe(true);
+    state.veiled = true;
+    ui.escape();
+    expect(menu()).toBe(true);
     ui.dispose();
   });
 });

@@ -23,6 +23,8 @@ export const TravelSchema = v.strictObject({
   loaded: Pair,
   /** Pas du départ (les deux à bord). */
   since: v.nullable(TickSchema),
+  /** Pas où un joueur est passé au noir: les minuteries d'ici sont suspendues depuis (`voyage/noir.ts`). */
+  heldAt: v.exactOptional(TickSchema),
   /** Pendant le trajet, chaque joueur a demandé à passer la scène (touche d'action). */
   skip: v.exactOptional(Pair),
   /** Heure d'arrivée déclarée par le trajet (effet `travel_to`); absente: `travel.clockHours`. */

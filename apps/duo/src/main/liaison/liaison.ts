@@ -2,7 +2,7 @@
 // module `session` de dev-reseau, paquet `packages/liaison`). La plateforme ne
 // dépend que de cette interface; `LocalLiaison` en est une implémentation
 // provisoire pour deux instances (sur la même machine, ou à une adresse donnée).
-import type { Profile } from '../../shared/state';
+import type { Profile, PairingRequestView } from '../../shared/state';
 import type { HistoryMessage } from '../data/history-wire';
 import type { SaveMessage } from '../data/save-wire';
 import type { EndSummary, HostSession, SalonGame, StopReason } from './session-machine';
@@ -118,4 +118,19 @@ export interface Liaison {
   sendSave(message: DuoDataMessage): boolean;
 
   subscribe(listener: (event: LiaisonEvent) => void): () => void;
+
+  /** Rattachement d'un ordinateur non reconnu (reseau.md, 6.3); absent de la liaison locale. */
+  readonly pairing?: PairingControl;
+}
+
+export interface PairingRequest extends Omit<PairingRequestView, 'open'> {
+  readonly machineId: string;
+}
+
+export interface PairingControl {
+  subscribe(
+    listener: (request: PairingRequest | null, end: 'done' | 'refused' | 'gone' | null) => void,
+  ): void;
+  accept(code: string): void;
+  refuse(): void;
 }

@@ -513,6 +513,8 @@ export interface StateReport {
   readonly calques: readonly string[];
   readonly taille: { readonly largeur: number; readonly hauteur: number };
   readonly operations: number;
+  /** Le lieu ouvert vient d'une copie périmée (`STALE_PLACES`): ce qu'il faut savoir et lancer. */
+  readonly avis: string | null;
   readonly lieux: readonly { readonly id: string; readonly interieurs: readonly string[] }[];
   readonly calquesConnus: readonly { readonly id: string; readonly titre: string }[];
 }

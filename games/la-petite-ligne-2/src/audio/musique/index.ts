@@ -7,33 +7,38 @@ import type { RandomSource } from '@duo/sdk/sim';
 import type { GameView } from '../../session';
 import { lotPlaces } from '../../donnees/lots';
 import { soundUrl } from '../fichiers';
-import { checkMusicTable } from './contenu';
 import { createMusicDirector, type MusicDirector } from './regie';
 import { createStageAudio, type StageAudio } from './scene';
-import { loadMusicTable } from './table';
+import raw from './donnees/musique.json';
+import { playableMusicTable } from './lancement';
 import { loadTimbres } from './timbres';
 
 export interface GameMusicOptions {
   readonly audio: Audio;
   readonly view: GameView;
   readonly random: RandomSource;
-  /** Réglages de cette machine (`plateforme/reglages-machine.ts`); absent: le stockage de la page. */
-  readonly storage?: Pick<Storage, 'getItem' | 'setItem'>;
+  /** Heure de session commune aux deux machines (`duo.net.sessionTimeMs`): les airs s'y calent. */
+  readonly sessionNow: () => number;
+  /**
+   * Réglages de cette machine (`plateforme/reglages-machine.ts`). `null`: rien n'est gardé (essais,
+   * pages de démonstration); le jeu donne toujours le sien, sans repli muet sur la page.
+   */
+  readonly storage: Pick<Storage, 'getItem' | 'setItem'> | null;
   readonly warn?: (message: string, data?: unknown) => void;
 }
 
-/** Crée la musique du jeu avec la table et les fichiers du paquet; refuse un nom hors du contenu. */
+/** Crée la musique du jeu avec la table et les fichiers du paquet. Une faute de la table se dit au journal, sans rien arrêter. */
 export function createGameMusic(options: GameMusicOptions): MusicDirector {
-  const table = loadMusicTable();
-  const problems = checkMusicTable(table, options.view.content, lotPlaces);
-  if (problems.length > 0) throw new Error(`Table de musique invalide:\n${problems.join('\n')}`);
+  const { table, problems } = playableMusicTable(raw, options.view.content, lotPlaces);
+  for (const problem of problems) options.warn?.(`musique: ${problem}`);
   return createMusicDirector({
     host: options.audio,
     view: options.view,
     table,
     assetUrl: soundUrl,
     random: options.random,
-    storage: options.storage ?? (typeof localStorage === 'undefined' ? null : localStorage),
+    sessionNow: options.sessionNow,
+    storage: options.storage,
     ...(options.warn === undefined ? {} : { warn: options.warn }),
   });
 }
@@ -52,7 +57,8 @@ export function createGameStage(options: GameStageOptions): StageAudio {
   return createStageAudio({
     context: options.audio.context,
     output: options.music.input(),
-    table: loadMusicTable(),
+    // La régie a déjà dit au journal ce que cette table a de fautif.
+    table: playableMusicTable(raw, null, lotPlaces).table,
     timbres: loadTimbres(),
     assetUrl: soundUrl,
     sessionNow: options.sessionNow,

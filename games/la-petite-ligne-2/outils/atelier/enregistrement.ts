@@ -15,9 +15,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import * as prettier from 'prettier';
 import type { SourceOperation } from '../../src/atelier/types';
-import { fabriquer, livrer } from '../lieu/chaine.ts';
+import { fabriquer, livrer, signerLesSources } from '../lieu/chaine.ts';
 import { ecrireTout } from '../lieu/ecriture.ts';
-import { empreinteDesSources } from '../lieu/entiers.ts';
 import { dans as dansPolygone } from '../lieu/geometrie.ts';
 import {
   appliquerOperations,
@@ -431,12 +430,18 @@ export async function enregistrerOperations(
   const textes = new Map<string, string>();
   for (const [fichier, doc] of traduction.logements)
     textes.set(fichier, await texteJson(paquet, fichier, doc));
+  const logements = [...textes].flatMap(([fichier, texte]) =>
+    readFileSync(path.join(paquet, fichier), 'utf8') === texte ? [] : [fichier],
+  );
+  const autres = new Map(
+    logements.map((fichier) => [path.join(paquet, fichier), textes.get(fichier) ?? '']),
+  );
   const source: string[] = [];
   let fabriques: string[] = [];
   const dossier = dossierPlan(traduction.lieu, paquet);
   const aEcrire = textesAEcrire(dossier, apres);
   if (aEcrire.size > 0) {
-    const sources = empreinteDesSources(traduction.lieu, paquet, aEcrire);
+    const sources = signerLesSources(traduction.lieu, paquet, aEcrire);
     let fabrication: Awaited<ReturnType<typeof fabriquer>>;
     try {
       fabrication = await fabriquer(apres, chargerContexte(traduction.lieu, paquet), paquet);
@@ -453,6 +458,7 @@ export async function enregistrerOperations(
     const { changements, entiers } = livrer(traduction.lieu, paquet, fabrication.fichiers, true, {
       sources,
       plan: aEcrire,
+      autres,
     });
     for (const chemin of aEcrire.keys())
       source.push(path.join(planDir, chemin).split(path.sep).join('/'));
@@ -461,13 +467,7 @@ export async function enregistrerOperations(
         c.etat === 'inchangé' ? [] : [`${racine}/lieux/${traduction.lieu}/${c.chemin}`],
       );
     fabriques = [...chemins(changements, 'donnees'), ...chemins(entiers, '.atelier')];
-  }
-  const logements = [...textes].flatMap(([fichier, texte]) =>
-    readFileSync(path.join(paquet, fichier), 'utf8') === texte ? [] : [fichier],
-  );
-  ecrireTout(
-    new Map(logements.map((fichier) => [path.join(paquet, fichier), textes.get(fichier) ?? ''])),
-  );
+  } else ecrireTout(autres); // Le plan ne change pas: les logements s'écrivent seuls, d'un bloc aussi.
   return {
     enregistre: true,
     lieu: traduction.lieu,

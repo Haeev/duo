@@ -6,6 +6,7 @@ import {
   createFakePlatform,
   resolveGuestColor,
   type FakePlatform,
+  type GameStorageFile,
   type PlatformStatus,
 } from '../src/coeur/plateforme';
 import { createMemoryStore } from '../src/coeur/stockage';
@@ -48,7 +49,7 @@ afterEach(() => {
   for (const cleanup of cleanups.splice(0)) cleanup();
 });
 
-async function startDuo(latencyMs = 5): Promise<Duo> {
+async function startDuo(latencyMs = 5, gameStorage?: GameStorageFile): Promise<Duo> {
   const pair = createLocalLinkPair({ latencyMs, jitterMs: 2 });
   const store = createMemoryStore();
   const statuses = { host: [] as PlatformStatus[], guest: [] as PlatformStatus[] };
@@ -59,6 +60,7 @@ async function startDuo(latencyMs = 5): Promise<Duo> {
     profile: { id: 'membre-a', name: 'Alex', color: 'orb' },
     link: pair.host,
     store,
+    ...(gameStorage === undefined ? {} : { gameStorage }),
     seed: 42,
     onStatus: (s) => statuses.host.push(s),
     onLog: (entry) => logs.push(`hôte: ${entry.message}`),
@@ -263,5 +265,30 @@ describe('faux hôte, deux plateformes et deux SDK', () => {
   it('choisit pour l’invité la couleur suivante libre', () => {
     expect(resolveGuestColor('orb', 'sun')).toBe('sun');
     expect(resolveGuestColor('comet', 'comet')).toBe('orb');
+  });
+});
+
+describe('réglages gardés par la fausse plateforme (pont 1.3)', () => {
+  it('éteints: le SDK garde ceux de la page, rien de durable', async () => {
+    const { hostGame } = await startDuo();
+    expect(hostGame.storage.durable).toBe(false);
+  });
+
+  it("allumés: ce qu'un lancement écrit, le suivant le relit", async () => {
+    let kept: Readonly<Record<string, string>> = {};
+    const file: GameStorageFile = {
+      read: () => kept,
+      write: (entries) => {
+        kept = entries;
+      },
+    };
+    const first = await startDuo(5, file);
+    expect(first.hostGame.storage.durable).toBe(true);
+    first.hostGame.storage.setItem('volume', '0.3');
+    await expect.poll(() => kept).toEqual({ volume: '0.3' });
+    const second = await startDuo(5, file);
+    expect(second.hostGame.storage.getItem('volume')).toBe('0.3');
+    // L'autre machine n'en sait rien.
+    expect(second.guestGame.storage.getItem('volume')).toBeNull();
   });
 });

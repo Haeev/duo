@@ -16,6 +16,8 @@ export interface FakeAudio {
   readonly host: MusicOptions['host'];
   /** Départs de source: instant et position dans le fichier (s). */
   readonly starts: readonly { readonly at: number; readonly offset: number }[];
+  /** Horloge du contexte (s). */
+  now(): number;
   /** Avance l'horloge du contexte. */
   advance(seconds: number): void;
   /** Gains branchés sur ce bus de la plateforme. */
@@ -71,6 +73,7 @@ export function fakeAudio(): FakeAudio {
   const context = clock as unknown as BaseAudioContext;
   return {
     starts,
+    now: () => clock.currentTime,
     advance: (seconds) => {
       clock.currentTime += seconds;
     },
@@ -93,6 +96,8 @@ export function machine(
   world: WorldState,
   local: 0 | 1 = 0,
   table: MusicTable = loadMusicTable(),
+  /** Heure de session (s) lue par cette machine; absente: aucune. */
+  session?: () => number,
 ): {
   readonly director: ReturnType<typeof createMusicDirector>;
   readonly audio: FakeAudio;
@@ -118,6 +123,7 @@ export function machine(
     assetUrl: (file) => `/${file}`,
     random: fakeRandom,
     load: fakeLoad,
+    ...(session === undefined ? {} : { sessionNow: () => session() * 1000 }),
   });
   return {
     director,

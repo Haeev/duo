@@ -983,7 +983,91 @@ describe('écrans à la demande: lot perdu', () => {
     expect(table.ready(), 'elle roule encore').toBe(false);
     m.emit(announcedPin(1, '3'));
     m.frames();
-    expect(consigne(m)).toBe('Annoncée: quille 3');
+    expect(consigne(m)).toBe('Annoncée: quille devant à droite');
+  });
+
+  it('EZ03: deux appuis, ou une touche reprise par répétition: Ctrl+N ne lance pas non plus', () => {
+    for (const cas of ['deux appuis', 'répétition'] as const) {
+      const { m, table, down } = alone();
+      const touche = (type: 'keydown' | 'keyup', repeat = false): void => {
+        m.keys.dispatchEvent(new KeyboardEvent(type, { code: 'Space', repeat }));
+      };
+      const souris = (type: string): void => {
+        m.keys.dispatchEvent(Object.assign(new Event(type), { button: 0 }));
+      };
+      m.emit(started([0, 1]));
+      m.frames(3);
+      if (cas === 'répétition') {
+        // Tenue, vidée par Duo, puis reprise par le clavier qui répète.
+        down.add('act');
+        touche('keydown');
+        m.frames(3);
+        down.clear();
+        m.frames(2);
+        down.add('act');
+        touche('keydown', true);
+      } else {
+        down.add('act');
+        touche('keydown');
+        m.frames(6);
+        // Un clic fait et levé pendant qu'Espace dose.
+        souris('pointerdown');
+        souris('pointerup');
+      }
+      m.frames(6);
+      down.clear();
+      m.frames(5);
+      expect(intents(m, 'skittles_throw'), cas).toEqual([]);
+      expect(table.gauge(), cas).toBeNull();
+      touche('keyup');
+      m.frames(2);
+      down.add('act');
+      touche('keydown');
+      m.frames(6);
+      down.clear();
+      touche('keyup');
+      m.frames(2);
+      expect(intents(m, 'skittles_throw'), `${cas}: une vraie boule part`).toHaveLength(1);
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('EZ01: après la dernière boule, plus rien à annoncer', () => {
+    const { m, table, down } = alone();
+    // Un nombre pair de boules: à la suivante, qui n'existe pas, il serait guetteur.
+    m.emit(started([1, 0]));
+    const balls = table.game?.balls ?? 0;
+    for (let ball = 0; ball < balls; ball++) m.emit(rolledBall(ball));
+    m.frames(3);
+    down.add('up');
+    m.frames(2);
+    expect(intents(m, 'skittles_announce')).toEqual([]);
+    expect(table.announced()).toBe(-1);
+    expect(consigne(m)).not.toContain('Annoncée');
+    expect(m.root.querySelector('.lpl-quilles-touches')?.textContent).not.toContain('annoncer');
+  });
+
+  it('EZ04: l’écho en retard de sa propre annonce ne ramène pas le choix en arrière', () => {
+    const { m, table, down } = alone();
+    m.emit(started([1, 0]));
+    m.frames(3);
+    const tap = (): number => {
+      down.add('up');
+      m.frames(1);
+      down.clear();
+      m.frames(1);
+      return table.announced();
+    };
+    const pins = [tap(), tap(), tap()];
+    expect(new Set(pins).size).toBe(3);
+    const ids = pins.map((pin) => table.game?.pins.layout[pin]?.id ?? '');
+    for (const id of ids) {
+      m.emit(announcedPin(0, id));
+      expect(table.announced(), `écho de ${id}`).toBe(pins[2]);
+    }
+    // Sans choix en attente, ce que dit l'hôte s'applique.
+    m.emit(announcedPin(0, null));
+    expect(table.announced()).toBe(-1);
   });
 
   it('EX03: le lanceur sort, l’annonce de celui qui reste tient, chez l’hôte comme à l’écran', () => {

@@ -28,7 +28,7 @@ La **musique** (airs par heure, météo et lieu, silences, jingles) a son propre
 - **Babil**: `engine.onBabble` à brancher sur `onBabble` de l'interface; la voix vient du champ `voice` de la fiche de l'habitant, qui nomme une entrée de `voix.json`.
 - **Ambiances**: jour et nuit fondus selon `world.minutes`, couche de trajet pendant la phase `travel`.
 - **Interface sans événement** (ouvrir le carnet, choisir, fermer un rangement, poser): `engine.cue('carnet-ouvre')`, sons de `cues`.
-- **Réglages du joueur**: `engine.setSettings({ master, effects, interface, babble, ambience, muted })`, enregistrés dans le stockage donné (`storage`: `machineStorage(duo.storage, ...)`, gardé par Duo d'une partie à l'autre; sans lui, la page, effacée à chaque fin de partie). `master` (curseur « Volume » du carnet) et `muted` valent aussi pour la musique, qui les suit seule (`general.ts`, un volume par sortie audio). Le volume de la plateforme s'applique par-dessus (bus du SDK: effets, interface).
+- **Réglages du joueur**: `engine.setSettings({ master, effects, interface, babble, ambience, muted })`, enregistrés dans le stockage donné (`storage`: `machineStorage(duo.storage, ...)`, gardé par Duo d'une partie à l'autre; `null` dans les pages d'essai: rien n'est gardé). `master` (curseur « Volume » du carnet) et `muted` valent aussi pour la musique, qui les suit seule (`general.ts`, un volume par sortie audio). Le volume de la plateforme s'applique par-dessus (bus du SDK: effets, interface).
 
 ## Recette: ajouter un son
 

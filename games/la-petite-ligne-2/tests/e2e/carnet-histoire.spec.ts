@@ -7,6 +7,7 @@ test('carnet: l’histoire d’Aubrune regroupée par actes', async ({ browser }
   const duo = await startDuo(browser, 'p17-carnet-histoire', { save: 'aubrune-acte2' });
   const { host, guest } = duo;
   await host.page.waitForTimeout(1500);
+  await host.untilLit();
   await host.press('KeyC');
   const book = host.game().locator('.lpl-ui .carnet');
   await expect(book).toBeVisible();

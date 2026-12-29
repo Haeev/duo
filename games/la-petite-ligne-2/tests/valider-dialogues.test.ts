@@ -300,6 +300,23 @@ describe('contrôle des dialogues au chargement', () => {
     expect(withKey('commande.aubrnue.x')).toMatch(/lieu inconnu « aubrnue »/);
     expect(withKey('relu.aubrune.leon-mure')).toMatch(/dialogue inconnu/);
   });
+
+  it('refuse une prise que rien ne retient, et une part donnée deux fois (BJ01)', () => {
+    const bare = problems((dialogue) => {
+      for (const node of Object.values(dialogue('leon-mures-merci').nodes))
+        if (node.kind === 'effects')
+          node.effects = node.effects.filter((e) => e.type === 'take_item');
+    });
+    expect(bare).toMatch(/leon-mures-merci \(prise-repetable\)/);
+    const part = problems((dialogue) => {
+      const debut = dialogue('honorine-debut');
+      debut.when = debut.when.filter((c) => c.type !== 'not');
+      const { n1 } = debut.nodes;
+      if (n1?.kind === 'line') n1.next = 'dit';
+      delete debut.nodes.tri;
+    });
+    expect(part).toMatch(/honorine-debut \(part-repetable\)/);
+  });
 });
 
 /** Une réplique qui vient après une autre réplique: on peut fermer avant de l'atteindre. */

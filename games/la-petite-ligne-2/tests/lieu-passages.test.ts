@@ -458,6 +458,11 @@ describe('la chaîne du plan: le gabarit d’une pièce sans bâtiment', () => {
       });
     expect(await erreurs(pied({}))).toMatch(/pied « barre - nord ».*écris pourquoi dans « plein »/);
     expect(await erreurs(pied({ plein: 'plus bas que les épaules' }))).toBe('');
+    // JE07: l'un ou l'autre, jamais les deux; un pied qui s'efface lui-même n'a rien à justifier.
+    expect(await erreurs(pied({ efface: 'un édicule à lui' }))).toBe('');
+    expect(await erreurs(pied({ plein: 'bas', efface: 'un édicule à lui' }))).toMatch(
+      /pied « barre - nord ».*« plein » et « efface »/,
+    );
   });
 
   it('un passage plus large que le mur qui le porte est refusé', async () => {

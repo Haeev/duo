@@ -175,6 +175,8 @@ export async function bootMachine(
   const liaison = new NetworkLiaison({
     journal,
     network: { peers: [], allowLoopback: false },
+    // Comme `index.ts`: une machine rallumée garde la clé du duo.
+    storePath: path.join(dir, 'reseau.json'),
     computerName: name,
     driver,
     displayNow: () => driver.clock.now(),

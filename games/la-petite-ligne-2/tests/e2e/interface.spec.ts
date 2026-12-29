@@ -14,6 +14,7 @@ test('coup d’œil, carnet immobile, coffre commun, poussée', async ({ browser
   const gi = await guest.local();
 
   // P07: G affiche le coup d'œil, qui disparaît seul en 3 s de temps de l'interface.
+  await guest.untilLit();
   await guest.press('KeyG');
   const glance = guest.game().locator('.lpl-ui .glance');
   await expect(glance).toBeVisible({ timeout: 3_000 });

@@ -11,6 +11,7 @@ import { restoreWorld, snapshotOf } from '../src/sauvegarde/sauvegarde';
 import { SIM_DT } from '../src/simulation/noyau/constantes';
 import { idleInput } from '../src/simulation/noyau/entrees';
 import { createSim, step, type Sim } from '../src/simulation/noyau/pas';
+import { sceneKey } from '../src/simulation/quetes/faits';
 import { remember } from '../src/simulation/regles/memoire';
 import { MEMBERS, newSim } from './aides';
 import { act, contentWith, contextOf, wait } from './aides-l3';
@@ -43,6 +44,19 @@ export function quietAubrune(
   wait(sim, 0.1);
   quiet(sim, minutes, day, extra, without);
   return sim;
+}
+
+/**
+ * Tient ces scènes pour déjà jouées aujourd'hui, même si l'une vient de partir: un essai qui a besoin
+ * que l'heure passe n'est pas arrêté par elles (l'horloge attend la fin d'une scène, cahier 4.3).
+ */
+export function alreadyPlayed(sim: Sim, ...scenes: readonly string[]): void {
+  for (const scene of scenes)
+    remember(contextOf(sim), sceneKey(AUBRUNE, scene), sim.world.common.day, 'duo');
+  const story = sim.world.common.story;
+  if (story === undefined) return;
+  if (story.scene !== null && scenes.includes(story.scene.id)) story.scene = null;
+  story.queue = story.queue.filter((id) => !scenes.includes(id));
 }
 
 /** Écarte l'histoire d'une partie posée à Aubrune (voir `quietAubrune`). */

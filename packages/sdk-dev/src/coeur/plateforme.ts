@@ -13,6 +13,7 @@ import {
   type PlayerInfo,
   type Role,
   type StopReason,
+  type StorageEntries,
 } from '@duo/protocol';
 import type { LinkEvent, PeerLink } from './lien';
 import type { PeerMessage, Profile } from './pair';
@@ -35,6 +36,12 @@ export interface PlatformLogEntry {
   readonly data?: unknown;
 }
 
+/** Où garder les réglages du jeu de cette machine (pont 1.3), comme Duo sur son disque. */
+export interface GameStorageFile {
+  read(): StorageEntries;
+  write(entries: StorageEntries): void;
+}
+
 export interface FakePlatformOptions {
   readonly role: Role;
   readonly manifest: GameManifest;
@@ -47,6 +54,11 @@ export interface FakePlatformOptions {
   /** Hôte seulement: `false` pour une nouvelle partie dans l'emplacement (sinon reprise s'il est plein). */
   readonly resume?: boolean;
   readonly settings?: GameSettings;
+  /**
+   * Réglages que le jeu garde d'un lancement à l'autre. Absent (par défaut): comme Duo 0.4, rien
+   * n'est envoyé et le SDK se rabat sur le stockage de la page.
+   */
+  readonly gameStorage?: GameStorageFile;
   /** Graine imposée (tests); tirée au hasard sinon. */
   readonly seed?: number;
   readonly onStatus?: (status: PlatformStatus) => void;
@@ -209,6 +221,7 @@ export function createFakePlatform(options: FakePlatformOptions): FakePlatform {
       saveSlot: slot,
       save,
       clockOffsetMs,
+      ...(options.gameStorage === undefined ? {} : { storage: options.gameStorage.read() }),
     };
     toGame(message, save === null ? undefined : [save.data]);
     setStatus({ kind: 'loading', progress: 0 });
@@ -433,8 +446,10 @@ export function createFakePlatform(options: FakePlatformOptions): FakePlatform {
       case 'notebookTyping':
       case 'notebookWrite':
         return;
-      // Pont 1.3: sans `init.storage`, le SDK garde les réglages dans le stockage de la page.
+      // Pont 1.3: sans `init.storage`, le SDK garde les réglages dans la page et n'envoie rien.
       case 'storageWrite':
+        options.gameStorage?.write(message.entries);
+        return;
       case 'sessionProgress':
         return;
       case 'saveFailed':

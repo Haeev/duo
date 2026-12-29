@@ -3,10 +3,20 @@ import { describe, expect, it } from 'vitest';
 import { HOOKS } from '../src/simulation/quetes/crochets';
 import { queueScene } from '../src/simulation/scenes/lecteur';
 import { sceneView } from '../src/simulation/scenes/lecture';
+import { SWEEP_SECONDS } from '../src/rendu/lieu/aiguilles';
+import { SCENE_LOOK } from '../src/rendu/regard';
 import { contextOf, wait } from './aides-l3';
 import { AUBRUNE, aubruneContent, quietAubrune } from './aides-scenes';
 
 const content = aubruneContent();
+
+it('aucune réplique ne dit une heure que le cadran peut contredire (JX02)', () => {
+  for (const id of ['la-pendule-repart', 'le-train-des-cinq'])
+    for (const beat of content.places[AUBRUNE]?.scenes[id]?.beats ?? [])
+      if (beat.do === 'say')
+        // 5 h 12: l'heure où elle s'était arrêtée, vraie quelle que soit l'heure.
+        expect(beat.text.replace('5 h 12', '')).not.toMatch(/\d+ h/);
+});
 
 describe('la pendule repart', () => {
   it('la vue est sur le cadran, puis elle repart, puis on lit « Tic. Tac. »', () => {
@@ -21,6 +31,13 @@ describe('la pendule repart', () => {
     expect(looks).toBeGreaterThan(0);
     expect(mends).toBeGreaterThan(looks);
     expect(ticks).toBeGreaterThan(mends);
+    // La vue a le temps d'arriver sur 5 h 12 avant que l'aiguille parte, et de la voir finir (JD05).
+    const waited = beats
+      .slice(looks, mends)
+      .reduce((sum, b) => sum + (b.do === 'wait' ? b.seconds : 0), 0);
+    expect(0.5 ** (waited / SCENE_LOOK.halfLife)).toBeLessThan(0.07);
+    const shot = beats[looks];
+    expect(shot?.do === 'camera' ? shot.seconds : 0).toBeGreaterThan(waited + SWEEP_SECONDS);
   });
 });
 

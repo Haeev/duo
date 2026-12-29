@@ -85,6 +85,7 @@ const queue: AuthoredIntent[] = [];
 const root = document.getElementById('ui');
 if (!(root instanceof HTMLElement)) throw new Error('#ui absent');
 const ui = createInterface({
+  storage: null,
   root,
   view: {
     content,
