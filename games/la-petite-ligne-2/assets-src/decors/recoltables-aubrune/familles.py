@@ -962,6 +962,63 @@ def _corolle(s: Atelier, x, y, z, rayon, pans, teinte, envers, graine, creux=0.0
     s.morceau(pts, [(0, k + 1, (k + 1) % pans + 1) for k in range(pans)], "fleur", teinte, m, coeur=(0, -1, 0), double=True, envers=envers)
 
 
+JARDIN_DE_SAISON = ("spring", "summer", "autumn", "winter")
+
+
+def _jardin_de_saison(s: Atelier, ctx: Contexte, graine: float, saison: str):
+    """La planche du cantonnier à chaque saison, sur sa butte de terre noire: on voit ce qui s'y
+    cueille (violettes, capucines, pommes de terre sous leurs fanes jaunies, poireaux)."""
+    terre = ctx.tons("terre_mouillee")
+    s.octa(0.36, 0.07, 0.3, at(0, 0, 0, graine), "terre", terre[0], dessus=ctx.un("terre_mouillee_dessus"))
+
+    def pose(i, n, d):
+        # Le pied est pris dans la terre: la butte descend vers ses bords, et sous elle le sol.
+        a = graine + i / n * math.tau
+        return math.cos(a) * d, max(0.0, 0.066 - 0.31 * d), math.sin(a) * d, a
+
+    def tige_et_corolle(x, y, z, h, rayon, teintes, tige, i):
+        px, pz = x + penche(graine + i, 0.05), z + penche(graine + i + 2, 0.05)
+        s.tube([(x, y, z, 0.008), (px, h, pz, 0.007)], 3, "tige", tige, rond=True)
+        _corolle(s, px, h + 0.012, pz, rayon, 5, teintes[i % len(teintes)], ton(teintes[0], 0.8), graine + i)
+
+    if saison == "spring":
+        # Coussin bas de feuilles en coeur, les violettes juste au-dessus.
+        feuilles, violet = ctx.tons("feuille_potager"), [ton(t, 1.3) for t in ctx.tons("violette")]
+        for i in range(8):
+            x, y, z, a = pose(i, 8, 0.1 if i % 2 else 0.2)
+            s.feuille((x, y, z), (math.cos(a), 0.45, math.sin(a)), 0.15, 0.14, "tige", feuilles[i % len(feuilles)], envers=ton(feuilles[0], 0.75), cambre=0.35)
+        for i in range(6):
+            x, y, z, _ = pose(i + 0.5, 6, 0.0 if i == 0 else 0.23 if i % 2 else 0.15)
+            tige_et_corolle(x, y, z, 0.17 + 0.03 * (i % 3), 0.092, violet, feuilles[0], i)
+    elif saison == "summer":
+        # Feuilles rondes étalées, qui courent hors de la butte; corolles orange par-dessus.
+        feuilles, orange = ctx.tons("feuille_capucine"), ctx.tons("capucine")
+        for i in range(9):
+            x, y, z, a = pose(i, 9, 0.08 if i % 3 == 0 else 0.2)
+            s.feuille((x, y, z), (math.cos(a), 0.7 if i % 3 == 0 else 0.4, math.sin(a)), 0.24, 0.23, "tige", feuilles[i % len(feuilles)], envers=ton(feuilles[0], 0.75), cambre=0.45)
+        for i in range(6):
+            x, y, z, _ = pose(i + 0.5, 6, 0.0 if i == 0 else 0.21 if i % 2 else 0.13)
+            tige_et_corolle(x, y, z, 0.24 + 0.04 * (i % 3), 0.085, orange, feuilles[0], i)
+    elif saison == "autumn":
+        # Fanes jaunies couchées sur la terre: les tubercules affleurent entre elles.
+        fanes, patate = ctx.tons("feuille_soif") + ctx.tons("paille"), ctx.tons("patate")
+        for i in range(12):
+            x, y, z, a = pose(i, 12, 0.05 if i % 3 == 0 else 0.13)
+            s.feuille((x, y, z), (math.cos(a), 0.9 if i % 3 == 0 else 0.3, math.sin(a)), 0.3 if i % 3 == 0 else 0.27, 0.11, "tige", fanes[i % len(fanes)], envers=ton(fanes[0], 0.75), cambre=0.6)
+        for i in range(4):
+            x, y, z, a = pose(i + 0.45, 4, 0.33)
+            s.octa(0.085, 0.07, 0.065, at(x, y + 0.02, z, a), "fruit", ton(patate[0], 1.0 - 0.06 * (i % 2)))
+    else:
+        # Trois gros poireaux: fût blanc sorti de terre, feuilles bleutées en éventail.
+        fut, feuilles = ctx.tons("poireau_fut"), ctx.tons("poireau_feuille")
+        for i in range(3):
+            x, y, z, a = pose(i, 3, 0.17)
+            s.tube([(x, y, z, 0.05), (x, y + 0.17, z, 0.045)], 5, "tige", fut[i % len(fut)], rond=True, bouts=(False, True), coupe=feuilles[1])
+            for k in range(5):
+                b = a + 0.6 + k / 5 * math.tau
+                s.feuille((x + math.cos(b) * 0.012, y + 0.15, z + math.sin(b) * 0.012), (math.cos(b) * 0.7, 0.9, math.sin(b) * 0.7), 0.36 - 0.03 * (k % 3), 0.13, "tige", feuilles[(i + k) % len(feuilles)], envers=ton(feuilles[0], 0.78), cambre=0.4)
+
+
 def _une_fleur(entree: dict, ctx: Contexte, graine: float) -> Atelier:
     s = Atelier(graine)
     sorte = entree["sorte"]
@@ -988,7 +1045,7 @@ def _une_fleur(entree: dict, ctx: Contexte, graine: float) -> Atelier:
         return s
     if sorte == "jardin-fou":
         # Ce qui repousse dans la planche du cantonnier: du feuillage de jardin sur une butte de terre
-        # noire, ni fleur ni légume (ce qui se cueille change avec la saison, le modèle non).
+        # noire. État de base; à chaque saison, l'état du même nom montre ce qui se cueille.
         terre = ctx.tons("terre_mouillee")
         s.octa(0.36, 0.07, 0.3, at(0, 0, 0, graine), "terre", terre[0], dessus=ctx.un("terre_mouillee_dessus"))
         lames, rondes = ctx.tons("poireau_feuille"), ctx.tons("feuille_capucine")
@@ -1000,6 +1057,9 @@ def _une_fleur(entree: dict, ctx: Contexte, graine: float) -> Atelier:
                 b = a + k * 2.1 + i
                 tons = lames if i % 2 == 0 else rondes
                 s.feuille((x, 0.045 if i == 0 else 0.022, z), (math.cos(b) * 0.7, 0.9, math.sin(b) * 0.7), H * (0.95 if i % 2 == 0 else 0.62), H * (0.24 if i % 2 == 0 else 0.42), "tige", tons[(i + k) % len(tons)], envers=ton(tons[0], 0.78), cambre=0.45)
+        return s
+    if sorte in JARDIN_DE_SAISON:
+        _jardin_de_saison(s, ctx, graine, sorte)
         return s
     _touffe_d_herbe(s, ctx, 0, 0, graine, 0.2, 6)
     for i in range(n):
@@ -1023,10 +1083,14 @@ def _une_fleur(entree: dict, ctx: Contexte, graine: float) -> Atelier:
 
 def fleur(entree: dict, ctx: Contexte) -> list[dict]:
     formes = [{"suffixe": "", "graine": entree["graine"]}] + [{"suffixe": "-" + v["suffixe"], "graine": v["graine"]} for v in entree.get("variantes", [])]
-    return [
-        _modele(entree["id"] + f["suffixe"], _une_fleur(entree, ctx, f["graine"]), states={}, variants=[entree["id"] + g["suffixe"] for g in formes if g is not f], jitter={"yaw": True, "scale": [0.9, 1.1]})
-        for f in formes
-    ]
+    out = []
+    for f in formes:
+        ident = entree["id"] + f["suffixe"]
+        etats_ids = {etat: f"{ident}-{etat}" for etat in entree.get("etats", [])}
+        for etat, nom in etats_ids.items():
+            out.append(_modele(nom, _une_fleur({**entree, "sorte": etat}, ctx, f["graine"]), etat=etat, de=ident))
+        out.append(_modele(ident, _une_fleur(entree, ctx, f["graine"]), states=etats_ids, variants=[entree["id"] + g["suffixe"] for g in formes if g is not f], jitter={"yaw": True, "scale": [0.9, 1.1]}))
+    return out
 
 
 # ====================================================================== bois à ramasser

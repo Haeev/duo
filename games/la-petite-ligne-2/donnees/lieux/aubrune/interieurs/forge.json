@@ -95,11 +95,11 @@
     },
     {
       "id": "forge-tonneau",
-      "type": "tonneau",
+      "type": "tonneau-d-eau",
       "x": 0.5,
       "y": 4.5,
       "rotation": 0,
-      "pourquoi": "l'eau de pluie où l'on remplit le seau de trempe, dans le coin sud-ouest près de la porte: le seau se remplit en deux pas"
+      "pourquoi": "l'eau de pluie, portée au seau, où l'on remplit celui de trempe, dans le coin sud-ouest près de la porte: le seau se remplit en deux pas"
     },
     {
       "id": "forge-lampe",

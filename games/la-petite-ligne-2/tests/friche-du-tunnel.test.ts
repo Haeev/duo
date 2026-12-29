@@ -73,7 +73,10 @@ describe('la friche du tunnel', () => {
     const [tonneau, guerite] = [objet('jardin-tonneau'), objet('guerite-du-cantonnier')];
     const loin = (s: Sommet): number =>
       Math.hypot(guerite.x + s[0] - tonneau.x, guerite.y + s[2] - tonneau.y);
-    const corps = sommets('barrel', 'bois');
+    const corps = sommets('water-barrel', 'bois');
+    // Même fût que le tonneau fermé, qui reste posé à la ferme et au moulin.
+    const ferme = sommets('barrel', 'bois').filter(([, y]) => y > 0.83);
+    expect(Math.max(...ferme.map(([x, , z]) => Math.hypot(x, z)))).toBeCloseTo(0.25, 1);
     const haut = Math.max(...corps.map(([, y]) => y));
     const ouverture = Math.max(
       ...corps.filter(([, y]) => y > haut - 0.02).map(([x, , z]) => Math.hypot(x, z)),
@@ -84,6 +87,11 @@ describe('la friche du tunnel', () => {
     const bec = metal.filter(([, y]) => y >= bas && y < bas + 0.05);
     expect(bec.length).toBeGreaterThan(0);
     for (const s of bec) expect(loin(s)).toBeLessThan(ouverture);
+    // PN01: dans l'eau, en deçà du bord des douelles.
+    const dedans = Math.min(
+      ...corps.filter(([, y]) => y > haut - 0.02).map(([x, , z]) => Math.hypot(x, z)),
+    );
+    for (const s of bec) expect(loin(s)).toBeLessThan(dedans);
     const rayon = Math.max(...corps.map(([x, , z]) => Math.hypot(x, z)));
     const facade = sommets('lineman-hut', 'moellon').filter(([x]) => x > 0.9);
     for (const [x, , z] of facade) {
@@ -94,6 +102,41 @@ describe('la friche du tunnel', () => {
     expect(tonneau.x + rayon).toBeLessThanOrEqual(guerite.x + toit);
   });
 
+  it('PN01: les cinq tonneaux d’eau sont ouverts, les autres fermés', () => {
+    /** Le fond vu de dessus au centre du tonneau, sous son bord (m). */
+    const creux = (type: string): number => {
+      const modele = content.props[type]?.model ?? '';
+      const faces = [...trianglesDe('aubrune-mobilier.glb', modele).values()].flat();
+      const bord = Math.max(...faces.flat().map(([, y]) => y));
+      const dessus = faces.flatMap((t) => {
+        const [[ax, ay, az], [bx, by, bz], [cx, cy, cz]] = t;
+        const aire = (bx - ax) * (cz - az) - (cx - ax) * (bz - az);
+        if (Math.abs(aire) < 1e-9) return [];
+        const u = ((bx - 0.003) * (cz - 0.002) - (cx - 0.003) * (bz - 0.002)) / aire;
+        const v = ((cx - 0.003) * (az - 0.002) - (ax - 0.003) * (cz - 0.002)) / aire;
+        return u >= 0 && v >= 0 && u + v <= 1 ? [u * ay + v * by + (1 - u - v) * cy] : [];
+      });
+      return bord - Math.max(...dessus);
+    };
+    expect(creux('tonneau-d-eau')).toBeGreaterThan(0.05);
+    expect(creux('tonneau-d-eau')).toBeLessThan(0.15);
+    expect(creux('tonneau')).toBeLessThan(0.005);
+    // Le dehors et les intérieurs.
+    const de = (type: string): string[] =>
+      map.objects
+        .filter((o) => o.type === type)
+        .map((o) => o.id)
+        .sort();
+    expect(de('tonneau-d-eau')).toEqual([
+      'forge-tonneau',
+      'jardin-tonneau',
+      'poseurs-tonneau',
+      'tonneau-cheminots',
+      'tonneau-lucie',
+    ]);
+    expect(de('tonneau')).toHaveLength(4);
+  });
+
   it('l’herbe garde son contour libre et s’arrête avant le bord de la carte', () => {
     expect([sol(370, 82), sol(363.5, 78.5), sol(320, 72)]).toEqual([
       'friche',
@@ -102,7 +145,8 @@ describe('la friche du tunnel', () => {
     ]);
     // KL02: un coteau boisé ferme le bord est, assez épais pour que la vue la plus
     // large, tournée vers l'est depuis le bord de la friche, n'atteigne pas le bout de la carte (KS01). De
-    // biais (lacet de 45 ou 135 degrés), à 28 m, un coin de l'image le dépasse encore, derrière les arbres.
+    // biais (lacet de 45 ou 135 degrés), à 28 m, un coin de l'image le dépasse encore: derrière les arbres au sud, à nu
+    // au nord (y 67: pelouse, arête et ciel), en attendant que le rendu y sème le bois.
     const plein = (x: number, y: number): boolean =>
       map.blocked.some((r) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h);
     for (let y = 62; y < 100; y++)
@@ -181,6 +225,40 @@ describe('la friche du tunnel', () => {
     expect(Math.hypot(repere.x - fouille.x, repere.y - fouille.y)).toBeLessThan(2);
   });
 
+  it('PN07: la fouille et son repère tiennent au même nœud, le plus proche des deux', () => {
+    const plan = JSON.parse(
+      readFileSync(new URL('../donnees/lieux/aubrune/plan.json', import.meta.url), 'utf8'),
+    ) as unknown;
+    const noeuds: Record<string, unknown> = {};
+    const lit = (v: unknown): void => {
+      if (typeof v !== 'object' || v === null) return;
+      if ('id' in v && 'noeud' in v && typeof v.id === 'string') noeuds[v.id] = v.noeud;
+      for (const enfant of Object.values(v)) lit(enfant);
+    };
+    lit(plan);
+    expect(noeuds['fouille-courbe']).toBe('te4');
+    expect(noeuds.fouille_est).toBe(noeuds['fouille-courbe']);
+  });
+
+  it('PN05: la pierre à ramasser à l’ouest est dans l’herbe, loin des autres pierres', () => {
+    const caillou = objet('ouest-caillou');
+    expect(sol(caillou.x, caillou.y)).toBe('friche');
+    for (const o of map.objects)
+      if (o.id !== caillou.id && ['rocher', 'caillou'].includes(o.type))
+        expect(Math.hypot(o.x - caillou.x, o.y - caillou.y), o.id).toBeGreaterThan(3);
+  });
+
+  it('PN06: le bois mort de l’ouest est contre la lisière', () => {
+    const bois = objet('ouest-branches');
+    const bord = map.blocked.map((r) =>
+      Math.hypot(
+        Math.max(r.x - bois.x, 0, bois.x - r.x - r.w),
+        Math.max(r.y - bois.y, 0, bois.y - r.y - r.h),
+      ),
+    );
+    expect(Math.min(...bord)).toBeLessThan(1.5);
+  });
+
   it('KS04: l’essieu a une roue au sol et l’autre en l’air', () => {
     const roue = (signe: 1 | -1): number =>
       Math.min(
@@ -245,6 +323,54 @@ describe('la friche du tunnel', () => {
           0.45,
         );
     }
+  });
+
+  /** Part des cadres sans rien, par quart: `largeur` m de vue, tournée de `lacet` degrés. */
+  function vides(
+    buts: readonly { x: number; y: number }[],
+    largeur: number,
+    lacet: number,
+  ): Record<string, number> {
+    const [cos, sin] = [Math.cos((lacet * Math.PI) / 180), Math.sin((lacet * Math.PI) / 180)];
+    const compte: Record<string, [number, number]> = {};
+    for (let x = 310; x < 373; x++)
+      for (let y = 57; y < 101; y++) {
+        if (!['friche', 'friche-rocheuse', 'potager'].includes(sol(x, y) ?? '')) continue;
+        if (map.blocked.some((r) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h))
+          continue;
+        const quart = `${y < 80 ? 'nord' : 'sud'}-${x < 341 ? 'ouest' : 'est'}`;
+        const vu = buts.some((o) => {
+          const [dx, dy] = [o.x - x - 0.5, o.y - y - 0.5];
+          return (
+            Math.abs(dx * cos + dy * sin) <= largeur / 2 &&
+            Math.abs(dx * sin - dy * cos) <= (largeur / 2) * (5.14 / 7)
+          );
+        });
+        const [vide, tout] = compte[quart] ?? [0, 0];
+        compte[quart] = [vide + (vu ? 0 : 1), tout + 1];
+      }
+    return Object.fromEntries(Object.entries(compte).map(([q, [vide, tout]]) => [q, vide / tout]));
+  }
+
+  it.each([45, 90, 135])(
+    'PN02: tout ramassé, au zoom de départ, le nord-ouest garde une raison d’y aller (lacet %i)',
+    (lacet) => {
+      // Ce qui reste une fois tout pris: s'asseoir, lire.
+      const permanents = map.objects.filter((o) =>
+        content.props[o.type]?.bricks.some((b) => b.brick !== 'harvest'),
+      );
+      const parts = vides(permanents, 18, lacet);
+      // Cible à part de QC01. Le sud-est (58 % au pire) est une limite écrite au plan, section 21.
+      expect(parts['nord-ouest']).toBeLessThanOrEqual(0.45);
+    },
+  );
+
+  it('PN02: le banc de l’ouest fait face au jardin du cantonnier', () => {
+    const banc = objet('ouest-banc');
+    const jardin = objet('jardin-epouvantail');
+    expect(banc.rotation).toBe(0);
+    expect(jardin.y - banc.y).toBeGreaterThan(5);
+    expect(Math.abs(jardin.x - banc.x)).toBeLessThan(1);
   });
 
   it('KS08: au sud-est, il y a de quoi faire à chaque saison', () => {
