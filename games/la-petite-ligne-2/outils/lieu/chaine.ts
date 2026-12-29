@@ -10,13 +10,16 @@ import path from 'node:path';
 import * as prettier from 'prettier';
 import * as v from 'valibot';
 import { installerCrochets } from '../analyse/crochets.ts';
+import { stripNotes } from '../notes-de-production.ts';
 import { planToMap, type Report } from '../plan-vers-lieu.ts';
 import { assembler } from './assembler.ts';
 import { composer, textePlanCompose, type PlanCompose } from './composer.ts';
 import { appliquerOperations } from './operations.ts';
 import { idJeu, type PlanSource } from './schema.ts';
 import {
+  aSesLots,
   chargerContexte,
+  dossierEntier,
   dossierLieu,
   dossierPlan,
   ecrirePlan,
@@ -299,6 +302,35 @@ export function appliquer(
   return changements;
 }
 
+/** Ce que le jeu ne lit qu'en partie: le plan (la carte du carnet) et la carte (sans ses « pourquoi »). */
+const ALLEGES = ['plan.json', 'carte.json'] as const;
+
+/**
+ * Livre les fichiers fabriqués dans le dossier du lieu. Un lieu à lots n'y reçoit de son plan et de
+ * sa carte que ce que le jeu lit (la règle de la fabrication, `notes-de-production.ts`), sur une
+ * ligne; les textes entiers vont à côté, pour l'Atelier (`dossierEntier`).
+ */
+export function livrer(
+  lieu: string,
+  paquet: string,
+  fichiers: ReadonlyMap<string, string>,
+  ecrire: boolean,
+): Changement[] {
+  const dossier = dossierLieu(lieu, paquet);
+  if (!aSesLots(lieu, paquet)) return appliquer(dossier, fichiers, ecrire);
+  const livres = new Map(fichiers);
+  const entiers = new Map<string, string>();
+  for (const chemin of ALLEGES) {
+    const texte = fichiers.get(chemin);
+    if (texte === undefined) continue;
+    entiers.set(chemin, texte);
+    const lu = stripNotes(`/donnees/lieux/${lieu}/${chemin}`, texte);
+    livres.set(chemin, `${JSON.stringify(lu)}\n`);
+  }
+  if (ecrire) appliquer(dossierEntier(lieu, paquet), entiers, true);
+  return appliquer(dossier, livres, ecrire);
+}
+
 export interface OptionsLieu {
   /** Vrai: rien n'est écrit, les changements sont seulement relevés (`--verifier`). */
   readonly verifier?: boolean;
@@ -327,7 +359,7 @@ export async function fabriquerLieu(
   const src = lirePlan(dossierPlan(lieu, paquet));
   const fabrication = await fabriquer(src, chargerContexte(lieu, paquet), paquet);
   const ecrire = options.verifier !== true && fabrication.rapport.erreurs.length === 0;
-  const changements = appliquer(dossierLieu(lieu, paquet), fabrication.fichiers, ecrire);
+  const changements = livrer(lieu, paquet, fabrication.fichiers, ecrire);
   return { fabrication, changements, ms: Math.round(performance.now() - started) };
 }
 
@@ -354,6 +386,6 @@ export async function enregistrer(
   const fabrication = await fabriquer(plan, ctx, paquet);
   const ecrire = options.verifier !== true && fabrication.rapport.erreurs.length === 0;
   const source = ecrire ? ecrirePlan(dossier, plan) : [];
-  const changements = appliquer(dossierLieu(lieu, paquet), fabrication.fichiers, ecrire);
+  const changements = livrer(lieu, paquet, fabrication.fichiers, ecrire);
   return { fabrication, changements, source, ms: Math.round(performance.now() - started) };
 }

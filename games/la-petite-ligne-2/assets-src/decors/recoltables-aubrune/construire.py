@@ -25,7 +25,9 @@ import numpy as np
 ICI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ICI)
 sys.path.insert(0, os.path.dirname(ICI))
+sys.path.insert(0, os.path.join(ICI, "..", ".."))
 
+import manifestes  # noqa: E402  (`assets-src/`)
 from elagage import elaguer  # noqa: E402
 from familles import FAMILLES, Contexte  # noqa: E402
 from formes import MATERIAUX, Atelier  # noqa: E402
@@ -247,9 +249,7 @@ def main():
         manifeste["models"][ident] = fiche
     manifeste["materials"] = {nom: {"layer": regle["couche"], **({"kind": regle["nature"]} if "nature" in regle else {})} for nom, regle in gabarits["materiaux"].items()}
     manifeste["crops"] = recoltes
-    with open(chemin, "w", encoding="utf8") as f:
-        json.dump(manifeste, f, ensure_ascii=False, indent=1, sort_keys=True)
-        f.write("\n")
+    manifestes.ecrire(chemin, manifeste, trier=True)
     total = sum(f["triangles"] for f in fiches.values())
     print(f"CONSTRUCTION recoltables: {len(fiches)} modèles, {len(recoltes)} cultures, {total} triangles, {erreurs} erreur(s)")
     if erreurs:
