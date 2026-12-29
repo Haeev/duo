@@ -71,7 +71,7 @@ export interface UiTuning {
   readonly storyReadMs: number;
   /**
    * Après un avis « À relire », temps (ms) où la touche du carnet mène encore à la suite annoncée. Il
-   * commence quand l'avis est lu, et ne s'arrête qu'en pause.
+   * commence quand l'avis est lu, et ne s'arrête qu'en pause et image au noir.
    */
   readonly storyOpenMs: number;
   /** Jours de jeu, aujourd'hui compris, dont les récits manqués comptent sur l'onglet Quêtes. */

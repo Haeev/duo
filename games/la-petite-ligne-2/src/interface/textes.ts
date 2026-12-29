@@ -301,10 +301,14 @@ export const TEXTS = {
     step: {
       done: 'Étape franchie dans «\u00a0{suite}\u00a0».',
       doneFact: 'Étape franchie\u00a0: {fait}',
+      doneFactBy: 'Étape franchie par {nom}\u00a0: {fait}',
       /** L'étape sans texte à elle, franchie en parlant: la suite, puis qui a parlé à qui. */
       doneSpoke: 'Étape franchie dans «\u00a0{suite}\u00a0»\u00a0: {fait}',
       missed: 'Étape franchie dans «\u00a0{suite}\u00a0». À relire au carnet ({touche}).',
       missedFact: 'À relire au carnet ({touche}), dans «\u00a0{suite}\u00a0»\u00a0: {fait}',
+      missedFactByIn:
+        'Étape franchie par {nom} dans «\u00a0{suite}\u00a0»\u00a0: {fait} À relire au carnet ({touche}).',
+      missedFactBy: 'Étape franchie par {nom}\u00a0: {fait} À relire au carnet ({touche}).',
       /** Le même, quand le nom de la suite ne tient pas: la touche l'ouvre de toute façon. */
       missedFactShort: '{fait} À relire au carnet ({touche}).',
       /** Les deux l'ont faite ensemble: chacun la lit. */
@@ -318,6 +322,8 @@ export const TEXTS = {
       /** Le texte de la dernière qui en a un, et le nombre des autres. */
       lastFact: '{fait} Et {n} autres étapes franchies.',
       lastFactOne: '{fait} Et une autre étape franchie.',
+      /** Le même, quand le fait est long et qu'il faut aussi dire où relire. */
+      lastFactShort: '{fait} Et {n} de plus.',
       reread: ' À relire au carnet ({touche}).',
       rereadIn: ' À relire au carnet ({touche})\u00a0: {suites}.',
       severalMissed: '{n} étapes franchies. À relire au carnet ({touche})\u00a0: {suites}.',

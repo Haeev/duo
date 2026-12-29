@@ -4,7 +4,8 @@
  * Née du seul événement `quest_step_done`: rien au chargement d'une partie, rien dans l'état.
  *
  * Elle se lit en jouant: jamais la consigne de l'étape, qui est longue et parle de ce qui reste à
- * faire. Elle dit la suite, et le `doneText` de l'étape s'il tient sous `stepLine.maxChars`.
+ * faire. Elle dit qui, et le `doneText` de l'étape; faute de place (`stepLine.maxChars`), le nom de
+ * la suite puis le prénom se perdent avant le fait.
  */
 import type { Content } from '../donnees/charger';
 import type { PlayerIndex } from '../donnees/schemas/communs';
@@ -77,14 +78,25 @@ export function stepLine(
   const written = doneText(world, content, me, event.quest, event.step);
   const spoke = shared ? null : spokeText(world, content, event, step, story);
   const fact = written ?? spoke;
-  const words = { suite: quest.title, touche: notebookKey, fait: fact ?? '' };
+  // Son prénom, quand le fait écrit ne le dit pas; à deux ou sans personne, il n'y en a pas.
+  const by = shared || written === null || event.by === null ? null : world.players[event.by].name;
+  const words = { suite: quest.title, touche: notebookKey, fait: fact ?? '', nom: by ?? '' };
   const T = TEXTS.notices.step;
-  // Du plus complet au plus court: le texte de l'étape passe avant le nom de sa suite.
+  // Du plus complet au plus court: le fait passe avant le prénom, le prénom avant le nom de la suite.
   const [plain, ...full] = shared
     ? [T.together, T.togetherFact]
     : story === null
-      ? [T.done, written === null ? T.doneSpoke : T.doneFact]
-      : [T.missed, T.missedFact, T.missedFactShort];
+      ? [
+          T.done,
+          ...(by === null ? [] : [T.doneFactBy]),
+          written === null ? T.doneSpoke : T.doneFact,
+        ]
+      : [
+          T.missed,
+          ...(by === null ? [] : [T.missedFactByIn, T.missedFactBy]),
+          T.missedFact,
+          T.missedFactShort,
+        ];
   const text = fact === null ? undefined : full.map((f) => fill(f, words)).find(fits);
   const { text: said, extraMs } = line(text ?? fill(plain, words));
   const stories = story === null ? [] : [story];
@@ -122,61 +134,69 @@ function spokeText(
 const fits = (text: string): boolean => text.length <= UI_TUNING.stepLine.maxChars;
 
 /**
- * Une ligne pour plusieurs étapes: leurs textes si chacune a le sien et que tous tiennent; sinon le
- * texte de la dernière qui en a un écrit pour elle, et le nombre des autres; sinon leurs suites,
- * autant que le plafond en laisse. S'il y a des conversations manquées, elle dit toujours lesquelles
- * relire. Elle ne promet rien d'autre: le carnet ne liste pas les étapes passées.
+ * Une ligne pour plusieurs étapes, au premier de ces textes qui tient sous le plafond: les faits de
+ * toutes; le dernier fait écrit pour son étape et le nombre des autres; leurs suites.
+ *
+ * S'il y a des conversations manquées, un fait ne se cite que si la touche du carnet mène à sa suite,
+ * et la suite du fait cité s'ouvre la première. Faute de place, c'est le nom de la suite à relire qui
+ * se perd, jamais le fait.
  */
 export function stepsLine(lines: readonly StepLine[], notebookKey: string): StepLine | null {
   const [first] = lines;
   if (first === undefined || lines.length === 1) return first ?? null;
   const T = TEXTS.notices.step;
-  // Une par suite, la première: celle que D ouvrira.
-  const stories = new Map<string, ToldStory>();
-  for (const s of lines.flatMap((l) => l.stories))
-    if (!stories.has(s.quest)) stories.set(s.quest, s);
-  const told = stories.size > 0;
-  const quests = [
-    ...new Set(lines.filter((l) => !told || l.stories.length > 0).map((l) => l.quest)),
-  ];
-  const done = (text: string): StepLine => ({
-    ...line(text),
-    quest: quests.join(', '),
-    fact: null,
-    written: false,
-    stories: [...stories.values()],
-  });
-  /** Les suites, leurs titres entre guillemets: `named` au plus. */
-  const titles = (named: number): string =>
+  const missed = lines.filter((l) => l.stories.length > 0);
+  const told = missed.length > 0;
+  const titlesOf = (from: readonly StepLine[]): string[] => [...new Set(from.map((l) => l.quest))];
+  const opened = titlesOf(told ? missed : lines);
+  const citable = lines.filter((l) => opened.includes(l.quest));
+  /** La ligne, et ses suites dans l'ordre où la touche les ouvre: celle de `cited` d'abord. */
+  const done = (text: string, cited?: StepLine): StepLine => {
+    // Une conversation par suite, la première: celle que D ouvrira.
+    const stories = new Map<string, ToldStory>();
+    const isCited = (l: StepLine): boolean => l.quest === cited?.quest;
+    for (const s of [...missed.filter(isCited), ...missed].flatMap((l) => l.stories))
+      if (!stories.has(s.quest)) stories.set(s.quest, s);
+    return {
+      ...line(text),
+      quest: opened.join(', '),
+      fact: null,
+      written: false,
+      stories: [...stories.values()],
+    };
+  };
+  /** Des suites, leurs titres entre guillemets: `named` au plus. */
+  const titles = (quests: readonly string[], named: number): string =>
     quests
       .slice(0, named)
       .map((suite) => fill(T.title, { suite }))
       .join(', ') + (quests.length > named ? T.others : '');
   const words = { n: lines.length, touche: notebookKey };
+  const reread = told ? fill(T.reread, words) : '';
   const facts = lines.flatMap((l) => l.fact ?? []);
-  // Le renvoi au carnet dit toujours quoi relire: rien de plus si toutes les étapes de la ligne ont
-  // leur récit, sinon les suites qui en ont un.
-  const everyTold = lines.every((l) => l.stories.length > 0);
-  const reread = (named: number): string =>
-    !told
-      ? ''
-      : everyTold
-        ? fill(T.reread, words)
-        : fill(T.rereadIn, { ...words, suites: titles(named) });
-  const all = facts.join(' ');
-  const joined = told ? all + reread(1) : fill(T.severalFacts, { faits: all });
-  if (new Set(facts).size === lines.length && fits(joined)) return done(joined);
-  // Sinon la dernière étape qui a son texte, et combien d'autres.
-  const last = lines.findLast((l) => l.written)?.fact;
-  if (last !== undefined && last !== null) {
+  if (citable.length === lines.length && new Set(facts).size === lines.length) {
+    const all = facts.join(' ');
+    const joined = told ? all + reread : fill(T.severalFacts, { faits: all });
+    if (fits(joined)) return done(joined);
+  }
+  const last = citable.findLast((l) => l.written && l.fact !== null);
+  if (last !== undefined) {
     const others = lines.length - 1;
-    const text =
-      fill(others === 1 ? T.lastFactOne : T.lastFact, { fait: last, n: others }) + reread(1);
-    if (fits(text)) return done(text);
+    const fact = fill(others === 1 ? T.lastFactOne : T.lastFact, {
+      fait: last.fact ?? '',
+      n: others,
+    });
+    // Une seule suite: le fait dit déjà laquelle. Sinon on la nomme, si elle tient.
+    const suites = titles([last.quest, ...opened.filter((q) => q !== last.quest)], 1);
+    const named =
+      told && titlesOf(lines).length > 1 ? fill(T.rereadIn, { ...words, suites }) : reread;
+    const short = fill(T.lastFactShort, { fait: last.fact ?? '', n: others }) + reread;
+    const text = [fact + named, fact + reread, ...(told ? [short] : [])].find(fits);
+    if (text !== undefined) return done(text, last);
   }
   const write = (named: number): string =>
-    fill(told ? T.severalMissed : T.several, { ...words, suites: titles(named) });
-  let named = Math.min(UI_TUNING.stepLine.maxNamed, quests.length);
+    fill(told ? T.severalMissed : T.several, { ...words, suites: titles(opened, named) });
+  let named = Math.min(UI_TUNING.stepLine.maxNamed, opened.length);
   while (named > 1 && !fits(write(named))) named -= 1;
   return done(write(named));
 }
