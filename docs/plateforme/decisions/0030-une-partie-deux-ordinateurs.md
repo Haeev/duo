@@ -2,7 +2,7 @@
 
 | Champ               | Valeur                                                                                                                                                                                      |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Statut              | proposée. Décisions du manager du 2026-12-28 aux points 1 à 9, après relectures (HR01 à HR22, HV01 à HY10, HZ01 à HE07); la définition du score (point 6) reste à valider par le client     |
+| Statut              | proposée. Décisions du manager du 2026-12-28 aux points 1 à 9, après relectures (HR01 à HR22, HV01 à HY10, HZ01 à HE07); définition du score (point 6): question 66 du suivi, décision du client du 29 décembre 2026     |
 | Date                | 2026-12-28                                                                                                                                                                                  |
 | Rédacteur           | lot H des corrections d'Aubrune (sauvegardes, historique et Duo)                                                                                                                            |
 | À relire par        | manager, dev-plateforme, dev-reseau, lot I (réglages du jeu, C26)                                                                                                                           |
@@ -99,7 +99,7 @@ La cause (disque plein, dossier bloqué, partie trop grosse, autre) s'affiche en
 
 ### 6. Score cumulé
 
-**La règle active est celle du cahier validé** (`finished`: une séance interrompue ne compte pas) tant que le client n'a pas répondu. Les puces ci-dessous décrivent la **proposition** du manager (`played`), prête et testée. Fonction pure de l'historique commun, dans le salon, par jeu: nombre de séances, temps de jeu ensemble, et somme, libellé par libellé, des statistiques de séance dont la valeur est un nombre entier. Pour La Petite Ligne: jours vécus, étapes de quête franchies, entrées de collection ajoutées. Le jeu ne fournit rien de plus que `results.provideSummary` (SDK 1.2), donc les séances déjà jouées comptent.
+**Décision du client** (question 66 du suivi, 29 décembre 2026): « Tout compte dès 5 minutes de jeu, et le même historique sur les deux ordinateurs ». Fonction pure de l'historique commun, dans le salon, par jeu: nombre de séances, temps de jeu ensemble, et somme, libellé par libellé, des statistiques de séance dont la valeur est un nombre entier. Pour La Petite Ligne: jours vécus, étapes de quête franchies, entrées de collection ajoutées. Le jeu ne fournit rien de plus que `results.provideSummary` (SDK 1.2), donc les séances déjà jouées comptent.
 
 - **Une séance compte dès qu'elle a duré 5 minutes**, quelle que soit sa fin: la partie enregistrée a avancé même si la soirée finit par une coupure. « Interrompue » reste une mention sur sa ligne. Le nombre de séances trop courtes est affiché.
 - Un jeu `match` garde la règle de l'ADR 0009: une partie interrompue n'a pas de vainqueur et ne compte pas.
@@ -107,18 +107,7 @@ La cause (disque plein, dossier bloqué, partie trop grosse, autre) s'affiche en
 
 - Si le jeu plante, les nombres de la séance sont ceux de sa dernière sauvegarde (`sessionProgress`): exactement ce que la partie reprise contient, donc rien n'est perdu ni compté deux fois. Même chose si le jeu ne répond pas à l'arrêt, ou si sa sauvegarde de sortie échoue. Un jeu d'avant le pont 1.3 ne donne ses nombres qu'à la fin: s'il plante, ils manquent; si sa seule sauvegarde de sortie échoue, ils sont gardés, à une sauvegarde automatique près.
 
-**Cette proposition contredit le cahier validé** (F08, Q5, H-11, CA-PF-062). Elle tient en un réglage, `SCORE_RULES.sessions` (`data/score.ts`), testé dans les deux sens: `played` (la proposition ci-dessus) ou `finished` (le cahier: une séance interrompue ne compte pas). Les textes du salon suivent le réglage.
-
-Si le client dit **non**: rien à changer dans le code; retirer d'ici la première puce et cette liste.
-
-Si le client dit **oui**: passer `SCORE_RULES.sessions` à `played`, et ajouter au journal des versions que les séances comptent dès 5 minutes. Amendements à appliquer tels quels par le manager:
-
-- `docs/plateforme/cahier-des-charges.md`, F08, dernière phrase: « Une partie interrompue (plantage, abandon) est inscrite « interrompue », sans effet sur le score cumulé. » devient « Une partie interrompue (plantage, abandon) est inscrite « interrompue », sans effet sur les victoires. Pour un jeu sans fin de partie, une séance compte dans le score cumulé dès qu'elle a duré 5 minutes, quelle que soit sa fin. »
-- Même fichier, Q5, colonne de la décision: « inscrites « interrompues » (F08) » devient « inscrites « interrompues » (F08); amendé: une séance d'au moins 5 minutes compte dans le score cumulé, quelle que soit sa fin », avec une ligne à l'historique du cahier (date de l'accord, « F08 et Q5: séances interrompues comptées dès 5 minutes », client).
-- `docs/plateforme/criteres-acceptation.md`, H-11: « sans compter dans les scores » devient « sans compter dans les scores d'un jeu avec fin de partie; une séance d'un jeu sans fin de partie compte dès 5 minutes, quelle que soit sa fin ».
-- Même fichier, CA-PF-062, « alors »: « les deux figurent avec le résultat « interrompue » et leur durée jouée, et ne changent pas le score cumulé. » devient « les deux figurent avec le résultat « interrompue » et leur durée jouée. Pour un jeu avec fin de partie, elles ne changent pas le score cumulé; pour un jeu sans fin de partie, chacune y compte si elle a duré au moins 5 minutes. »
-- `docs/plateforme/architecture.md`, section des scores: « Les parties interrompues ne comptent pour rien dans le score; l'historique les affiche. » devient « Les parties interrompues d'un jeu avec fin de partie ne comptent pour rien dans le score; une séance compte dès 5 minutes, quelle que soit sa fin; l'historique les affiche. » Tableau de la même page, ligne F09: « parties interrompues exclues » devient « parties interrompues exclues, séances comptées dès 5 minutes ».
-- ADR 0009, point 10: l'amendement y est déjà inscrit comme proposé; remplacer « proposé » par la date de l'accord.
+Cette décision amende le cahier validé (F08, Q5), les critères H-11 et CA-PF-062, `architecture.md` et le point 10 de l'ADR 0009. Elle tient en un réglage, `SCORE_RULES.sessions` (`data/score.ts`), testé dans les deux sens: `played` (actif) ou `finished` (l'ancienne règle: une séance interrompue ne compte pas). Les textes du salon suivent le réglage.
 
 Un jeu qui veut montrer un nombre sans qu'il s'additionne l'écrit avec son unité.
 
