@@ -17,7 +17,7 @@ import { pairPhase } from '../../src/simulation/peche/a-deux';
 import { createAngler } from '../../src/simulation/peche/combat';
 import { heldRod, placeSpots, shadowsNow, spotInFront } from '../../src/simulation/peche/lecture';
 import { canStartFishing, createLocalFishing } from '../../src/simulation/peche/local';
-import { fishOf, gameSeconds, shadowPosition } from '../../src/simulation/peche/ombres';
+import { fishOf, shadowPosition, swimSeconds } from '../../src/simulation/peche/ombres';
 import { evaluate } from '../../src/simulation/regles/conditions';
 
 import { vehicleAimId } from '../../src/simulation/vehicules/cible';
@@ -293,7 +293,7 @@ export function fish(story: Story, player: P, item: string, count: number): Outc
         r.wait((30 / 60) * r.content.settings.clock.secondsPerHour);
         continue;
       }
-      let at = shadowPosition(shadow, gameSeconds(r.content, r.world.common.day, r.world.minutes));
+      let at = shadowPosition(shadow, swimSeconds(r.world));
       if (r.distance(player, at) > CAST_REACH) {
         // L'ombre tourne trop loin de cette berge: on longe l'eau jusqu'à elle.
         const closer = bankOf(story, player, spot.area, at);
@@ -301,7 +301,7 @@ export function fish(story: Story, player: P, item: string, count: number): Outc
           standOnBank(story, player, closer, spot.area);
           r.hold(player, rod.stack.item);
         }
-        at = shadowPosition(shadow, gameSeconds(r.content, r.world.common.day, r.world.minutes));
+        at = shadowPosition(shadow, swimSeconds(r.world));
       }
       const local = createLocalFishing(r.content, player);
       const cast = r.send(player, { type: 'fish_cast', x: at.x, y: at.y });
@@ -594,7 +594,7 @@ export function pairCatchFor(story: Story, key: string): Outcome | null {
       r.wait((10 / 60) * r.content.settings.clock.secondsPerHour);
       continue;
     }
-    const at = shadowPosition(shadow, gameSeconds(r.content, r.world.common.day, r.world.minutes));
+    const at = shadowPosition(shadow, swimSeconds(r.world));
     const cast = r.send(angler, { type: 'fish_cast', x: at.x, y: at.y, ...(unique.bait === null ? {} : { bait: unique.bait }) });
     const refused = refusalIn(cast, angler);
     if (refused !== null) {

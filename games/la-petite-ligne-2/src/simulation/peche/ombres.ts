@@ -146,8 +146,3 @@ export function shadowPosition(
   out.y = shadow.cy + Math.sin(a * 1.7) * shadow.ry;
   return out;
 }
-
-/** Secondes de jeu écoulées depuis le début de la partie, à l'heure affichée. */
-export function gameSeconds(content: Content, day: number, minutes: number): number {
-  return (absoluteMinutes(day, minutes) / 60) * content.settings.clock.secondsPerHour;
-}
