@@ -26,6 +26,11 @@ const Trouble = {
   /** Temps écoulé depuis la dernière sauvegarde réussie, sans passer par une horloge. */
   agoMs: v.nullable(Count),
 };
+const Described = {
+  label: v.pipe(v.string(), v.maxLength(40)),
+  writtenAt: v.nullable(v.pipe(v.number(), v.safeInteger())),
+  progress: v.nullable(v.pipe(v.number(), v.minValue(0), v.maxValue(1))),
+};
 const Offset = v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(64 * 1024 * 1024));
 
 export const SaveMessageSchema = v.variant('k', [
@@ -50,6 +55,25 @@ export const SaveMessageSchema = v.variant('k', [
     aside: v.boolean(),
     kept: v.optional(v.boolean()),
   }),
+  /**
+   * Ce que l'autre salon doit dire de cet emplacement: une sauvegarde plus récente retrouvée ici
+   * (`found`, face à la courante `current`), ou un disque qui ne répond pas. Rien n'en sort.
+   */
+  v.object({
+    k: v.literal('slot'),
+    game: Game,
+    stuck: v.boolean(),
+    found: v.nullable(
+      v.object({
+        sha: Sha,
+        revision: SaveHeadSchema.entries.revision,
+        ...Described,
+        current: v.object(Described),
+      }),
+    ),
+    /** Hôte: la retrouvée d'en face qu'il a choisi de laisser. */
+    left: v.nullable(Sha),
+  }),
   /** L'hôte a choisi de jouer sans la partie d'en face, ou y renonce. */
   v.object({ k: v.literal('without'), game: Game, on: v.boolean() }),
   /** Partie finie: la sauvegarde de sortie de l'hôte est écrite (sa tête est déjà partie), ou non. */
@@ -57,6 +81,8 @@ export const SaveMessageSchema = v.variant('k', [
     k: v.literal('exit'),
     match: v.pipe(v.string(), v.minLength(1), v.maxLength(64)),
     ok: v.boolean(),
+    /** Duo ou l'ordinateur de l'hôte s'était arrêté d'un coup. */
+    sudden: v.optional(v.boolean()),
     ...Trouble,
   }),
   /** L'hôte n'arrive pas à enregistrer la partie en cours (`cause`), ou de nouveau (`null`). */
@@ -97,3 +123,4 @@ export const SaveMessageSchema = v.variant('k', [
   }),
 ]);
 export type SaveMessage = v.InferOutput<typeof SaveMessageSchema>;
+export type SlotState = Pick<Extract<SaveMessage, { k: 'slot' }>, 'stuck' | 'found' | 'left'>;

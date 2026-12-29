@@ -64,9 +64,9 @@ export function playedDuration(ms: number): string {
   const hours = Math.floor(totalSeconds / 3600);
   const mins = Math.floor((totalSeconds % 3600) / 60);
   const secs = totalSeconds % 60;
-  if (hours > 0) return `${hours} h ${String(mins).padStart(2, '0')}`;
-  if (mins > 0) return `${mins} min ${secs} s`;
-  return `${secs} s`;
+  if (hours > 0) return `${hours}${NBSP}h${NBSP}${String(mins).padStart(2, '0')}`;
+  if (mins > 0) return `${mins}${NBSP}min${NBSP}${secs}${NBSP}s`;
+  return `${secs}${NBSP}s`;
 }
 
 /** « 42 min », « 1 h 05 », « moins d'une minute »: durée d'une séance passée. */
@@ -99,7 +99,8 @@ const MONTHS = [
 /** « hier à 21 h 40 », « 12 octobre à 20 h 05 ». */
 export function when(timestamp: number, now: number = Date.now()): string {
   const date = new Date(timestamp);
-  const time = `${date.getHours()} h ${String(date.getMinutes()).padStart(2, '0')}`;
+  // Insécables: « 21 h » en fin de ligne, « 05 » à la suivante, ne se lit pas.
+  const time = `${date.getHours()}${NBSP}h${NBSP}${String(date.getMinutes()).padStart(2, '0')}`;
   const startOfDay = (value: Date): number =>
     new Date(value.getFullYear(), value.getMonth(), value.getDate()).getTime();
   const days = Math.round((startOfDay(new Date(now)) - startOfDay(date)) / 86_400_000);
@@ -377,11 +378,30 @@ export const t = {
     },
     abimee: (label: string): string =>
       fr`La dernière sauvegarde est abîmée. Duo reprendra la sauvegarde précédente : ${label}.`,
-    /** Sa tête n'avait pas pu s'écrire: elle est sur le disque, mais « Continuer » ne la prendrait pas. */
-    retrouvee: (found: string, current: string): string =>
-      fr`Une sauvegarde plus récente a été retrouvée sur cet ordinateur : « ${found} ». « Continuer » reprendrait la plus ancienne : « ${current} ».`,
-    reprendreRetrouvee: 'Reprendre la plus récente',
+    /**
+     * Sauvegarde plus récente que la courante, dont la tête n'avait pas pu s'écrire. Les deux salons
+     * la disent; seul l'hôte choisit, et seulement si elle est chez lui.
+     */
+    retrouvee: {
+      hote: (found: string, current: string): string =>
+        fr`Une sauvegarde plus récente a été retrouvée sur cet ordinateur : ${found}. La partie proposée est plus ancienne : ${current}. Choisis celle que vous continuez : l'autre sera mise de côté, pas effacée.`,
+      invite: (name: string, found: string, current: string): string =>
+        fr`Une sauvegarde plus récente a été retrouvée sur l'ordinateur ${de(name)} : ${found}. La partie proposée est plus ancienne : ${current}. C'est à ${name} de choisir : l'autre sera mise de côté, pas effacée.`,
+      /** Chez celui qui a rejoint. */
+      iciInvite: (name: string, found: string): string =>
+        fr`Une sauvegarde plus récente est sur cet ordinateur : ${found}. Pour la reprendre, c'est à toi d'héberger : ${gestesHeberger(name)}`,
+      iciLaissee: (name: string, found: string): string =>
+        fr`${name} a choisi de continuer la partie proposée. La sauvegarde plus récente de cet ordinateur, ${found}, reste ici, pas effacée.`,
+      enFace: (name: string, found: string, current: string): string =>
+        fr`Une sauvegarde plus récente est sur l'ordinateur ${de(name)} : ${found}. Pour la reprendre, c'est à ${name} d'héberger. Si vous jouez depuis ici, vous continuerez ${current}, et l'autre restera chez ${name}, mise de côté, pas effacée.`,
+      plusRecente: 'la plus récente',
+      proposee: 'la partie proposée',
+    },
     disqueMuet: fr`Le disque tarde à répondre. Duo continue d'essayer : attendez avant de jouer.`,
+    disqueMuetSuite: fr`Si cela dure, relance Duo : vous reprendrez la dernière sauvegarde.`,
+    disqueMuetEnFace: (name: string): string =>
+      fr`Le disque de l'ordinateur ${de(name)} tarde à répondre. La partie ne peut pas encore commencer.`,
+    disqueOccupe: fr`Le disque n'a pas fini la demande précédente. Rien n'a changé : réessaie dès qu'il répond.`,
     illisible: fr`La sauvegarde de cet ordinateur est abîmée et ne peut pas être lue. Rien n'a été effacé.`,
     plusRecente: (version: string): string =>
       fr`Cette partie vient d'une version plus récente du jeu (${version}). Mets le jeu à jour pour la reprendre.`,
@@ -452,6 +472,7 @@ export const t = {
       conflict: 'partie différente, mise de côté',
       refused: fr`partie que le jeu n'a pas su reprendre`,
       archived: 'partie plus ancienne',
+      ahead: 'gardée à part, plus avancée que la partie en cours',
       found: 'sauvegarde retrouvée',
     },
     fenetreNouvelle: {
@@ -464,8 +485,8 @@ export const t = {
     fenetreCopies: {
       titre: 'Reprendre une autre sauvegarde',
       texte: fr`La partie en cours sera mise de côté à son tour : rien n'est effacé.`,
-      anciennes: 'Parties plus anciennes',
-      davantage: fr`D'autres parties, plus anciennes encore, sont gardées sur cet ordinateur sans être montrées ici.`,
+      anciennes: 'Autres parties gardées',
+      davantage: fr`D'autres sauvegardes, plus anciennes, sont gardées sur cet ordinateur sans être montrées ici.`,
       ailleurs: 'avec un autre ordinateur',
       confirmer: (label: string): string => fr`Reprendre « ${label} » ?`,
       consequence: (current: string): string =>
@@ -533,6 +554,15 @@ export const t = {
           : fr`${game} : la dernière sauvegarde n'a pas abouti sur ${where}, ${cause}.`;
       },
       suite: (at: string): string => fr`Vous repartirez de la dernière sauvegarde : ${at}.`,
+      /** Le salon propose mieux que cette dernière sauvegarde. */
+      retrouvee: fr`Bonne nouvelle : une sauvegarde plus récente a été retrouvée. Le salon te la proposera.`,
+      titreArret: fr`Duo s'est arrêté d'un coup`,
+      titreArretHote: (name: string): string => fr`Le Duo ${de(name)} s'est arrêté d'un coup`,
+      arret: (game: string): string =>
+        fr`${game} : ce que vous avez fait après la dernière sauvegarde n'est pas enregistré.`,
+      titreInconnue: fr`La partie s'est arrêtée`,
+      inconnue: (game: string, name: string): string =>
+        fr`${game} : le Duo ${de(name)} ne répond plus, et n'a pas dit si la fin de la partie est enregistrée. S'il s'est arrêté d'un coup, les dernières minutes peuvent manquer.`,
     },
     refusee: {
       titre: 'Cette partie ne peut pas être reprise',
@@ -541,17 +571,19 @@ export const t = {
       pasRecue: (cause: DepartCause): string =>
         cause === 'choice'
           ? fr`Vos deux ordinateurs ont deux parties différentes.`
-          : cause === 'replaced'
-            ? fr`Une autre partie est arrivée de l'autre ordinateur et a pris la place de celle que vous alliez continuer.`
-            : cause === 'stuck'
-              ? fr`Le disque de cet ordinateur ne répond plus : la partie n'a pas pu être lue.`
-              : cause === 'silent'
-                ? fr`Les sauvegardes des deux ordinateurs n'ont pas pu être comparées.`
-                : cause === 'unread'
-                  ? fr`L'autre ordinateur n'arrive pas à lire sa sauvegarde.`
-                  : fr`La partie de l'autre ordinateur n'a pas pu arriver ici à temps.`,
+          : cause === 'found'
+            ? fr`Une sauvegarde plus récente que cette partie a été retrouvée.`
+            : cause === 'replaced'
+              ? fr`Une autre partie est arrivée de l'autre ordinateur et a pris la place de celle que vous alliez continuer.`
+              : cause === 'stuck'
+                ? fr`Le disque de cet ordinateur ne répond plus : la partie n'a pas pu être lue.`
+                : cause === 'silent'
+                  ? fr`Les sauvegardes des deux ordinateurs n'ont pas pu être comparées.`
+                  : cause === 'unread'
+                    ? fr`L'autre ordinateur n'arrive pas à lire sa sauvegarde.`
+                    : fr`La partie de l'autre ordinateur n'a pas pu arriver ici à temps.`,
       pasRecueSuite: (cause: DepartCause): string =>
-        cause === 'choice'
+        cause === 'choice' || cause === 'found'
           ? fr`Rien n'a commencé et rien n'a été effacé. Choisis dans le salon celle que vous continuez.`
           : cause === 'replaced'
             ? fr`Rien n'a commencé et rien n'a été effacé. Le salon dit laquelle continue, et laquelle est mise de côté.`
@@ -560,6 +592,8 @@ export const t = {
               : sansEssai(cause)
                 ? fr`Rien n'a commencé et rien n'a été effacé. Fais héberger l'autre joueur, ou choisis dans le salon de jouer sans elle.`
                 : fr`Rien n'a commencé et rien n'a été effacé. Le salon propose de réessayer.`,
+      chezHoteMuet: (name: string): string =>
+        fr`Le disque de l'ordinateur ${de(name)} ne répond plus : la partie n'a pas pu être lue. Rien n'a commencé et rien n'a été effacé. Vous pourrez repartir dès qu'il répondra.`,
       chezHote: (name: string): string =>
         fr`La partie n'a pas pu être reprise sur l'ordinateur ${de(name)}. Rien n'a commencé et rien n'a été effacé : ${name} choisit la suite dans le salon.`,
     },
