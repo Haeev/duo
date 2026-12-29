@@ -165,6 +165,7 @@ const MATCH: MatchView = {
   localPanel: null,
   saveTrouble: null,
   saveBand: null,
+  settingsUnread: false,
 };
 
 const TROUBLE: SaveTroubleView = {
@@ -550,6 +551,25 @@ function scenarioState(name: string | null): AppState {
           },
         },
       };
+    case 'reglages-non-lus':
+      return {
+        ...BASE,
+        match: { ...MATCH, settingsUnread: true, saveBand: 'settings-unread' },
+      };
+    case 'pause-reglages-non-lus':
+      return {
+        ...BASE,
+        match: {
+          ...MATCH,
+          phase: 'paused',
+          pausedBy: { self: true, peer: false },
+          settingsUnread: true,
+        },
+      };
+    case 'salon-retrouvee-comparaison': {
+      const base = scenarioState('salon-sauvegarde-retrouvee');
+      return base.salon === null ? base : { ...base, salon: { ...base.salon, saveSyncing: true } };
+    }
     case 'salon-disque-muet':
       return { ...BASE, salon: { ...SALON, saveNote: { kind: 'stuck', where: 'here' } } };
     case 'fin-perdue':

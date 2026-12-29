@@ -534,3 +534,37 @@ test('HF04, HD05: disque muet vu de l’invité, arrêt brutal et hôte disparu'
     await page.close();
   }
 });
+
+test('bouton inerte: la raison se lit à côté, et s’en va avec l’empêchement', async () => {
+  const page = await open('salon-retrouvee-comparaison', { width: 1280, height: 900 });
+  await expect(page.getByTestId('sauvegarde-garder')).toBeDisabled();
+  await expect(page.getByTestId('sauvegarde-geste')).toContainText('compare les sauvegardes');
+  await page.getByTestId('sauvegarde-garder').click({ force: true });
+  expect(await intentions(page)).not.toContain('salon:keep-save');
+  await page.getByTestId('sauvegarde-copies').click();
+  await page.getByTestId('copie-reprendre').first().click();
+  await expect(page.getByTestId('copie-confirmer')).toBeDisabled();
+  await expect(page.getByRole('alertdialog').getByTestId('sauvegarde-geste')).toContainText(
+    'compare les sauvegardes',
+  );
+  await page.close();
+  const free = await open('salon-sauvegarde-retrouvee', { width: 1280, height: 900 });
+  await expect(free.getByTestId('sauvegarde-garder')).toBeEnabled();
+  await expect(free.getByTestId('sauvegarde-geste')).toHaveCount(0);
+  await free.close();
+});
+
+test('réglages du jeu non lus: dits au joueur, en jeu et en pause', async () => {
+  const band = await open('reglages-non-lus', { width: 720, height: 120 });
+  await expect(band.getByTestId('bandeau-sauvegarde')).toContainText('Ils sont gardés');
+  const box = await band.locator('.bandeau-sauvegarde').boundingBox();
+  expect(box?.y ?? -1).toBeGreaterThanOrEqual(0);
+  expect((box?.y ?? 0) + (box?.height ?? 999)).toBeLessThanOrEqual(120);
+  await shot(band, '47-reglages-non-lus');
+  await band.close();
+  const pause = await open('pause-reglages-non-lus');
+  await expect(pause.getByTestId('pause-reglages')).toContainText('prochaine partie');
+  await fits(pause);
+  await shot(pause, '48-pause-reglages-non-lus');
+  await pause.close();
+});
