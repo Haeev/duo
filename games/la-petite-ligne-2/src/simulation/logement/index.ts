@@ -32,7 +32,7 @@ import {
   type WorkStand,
 } from './chantier';
 import { comfortLevel, comfortOf, ensureHousings, housingAt } from './etat';
-import { comfortFactDetail, housingFactKey, RESTORED } from './faits';
+import { comfortFactDetail, housingFactKey, RESTORED, paidFactDetail } from './faits';
 import { autoFacing, placementRefusal, propsOnTop, snapCandidate } from './pose';
 import { HOUSING_TUNING } from './reglages';
 
@@ -193,6 +193,8 @@ function payStage(sim: SimContext, player: PlayerIndex, ctx: Ctx, room: RoomDef)
     sim.emit({ type: 'money_changed', who: player, delta: -fromPurse });
   }
   progress.paid += due;
+  if (progress.stage === room.stages.length - 1)
+    remember(sim, factKey(sim, ctx.def, paidFactDetail(room.id)), true, 'duo');
   begin(ctx, room);
   sim.touch('place');
   tryAdvance(sim, ctx, room);

@@ -52,6 +52,12 @@ export interface Aimable {
   setGlow(glow: number): void;
 }
 
+/**
+ * Recul du liseré, en épaisseurs de trait. La coque agrandie soulève le dessous d'un toit ou d'un
+ * plateau plus mince que le trait: il passait au-dessus du dessus, et l'objet devenait tout blanc.
+ */
+const RIM_BEHIND = 2.5;
+
 const size = new Vector3();
 const center = new Vector3();
 const bounds = new Box3();
@@ -69,7 +75,7 @@ export class TargetHighlight {
     ink: InkKit | null = null,
   ) {
     this.rim =
-      ink?.flatMaterial(settings.rimColor, 0, BackSide) ??
+      ink?.flatMaterial(settings.rimColor, 0, BackSide, settings.rimWidth * RIM_BEHIND) ??
       new MeshBasicMaterial({ color: settings.rimColor, side: BackSide });
   }
 

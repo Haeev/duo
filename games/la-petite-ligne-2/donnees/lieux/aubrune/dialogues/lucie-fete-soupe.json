@@ -79,7 +79,6 @@
       "kind": "line",
       "speaker": "lucie",
       "text": "Ta moitié est sur la photo du jury, la cuillère en l'air, l'air grave. On dirait un portrait de ministre. Je l'encadre.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -98,7 +97,6 @@
       "kind": "line",
       "speaker": "lucie",
       "text": "J'ai distribué le courrier en avance pour être là à midi. Trois lettres, deux marmites: la journée est bonne.",
-      "emote": null,
       "next": null
     }
   }

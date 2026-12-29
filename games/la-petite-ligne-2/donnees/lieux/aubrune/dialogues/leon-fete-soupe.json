@@ -79,7 +79,6 @@
       "kind": "line",
       "speaker": "leon",
       "text": "Ta moitié a fini son assiette avant toi ? Moi, je finis toujours avant Jeanne. Enfin... elle ne mange pas de soupe. Mais quand même.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -98,7 +97,6 @@
       "kind": "line",
       "speaker": "leon",
       "text": "Papa dit non à tout, mais il a dit oui à la soupe. Maman l'a écrit quelque part. Enfin... je crois qu'elle écrit tout.",
-      "emote": null,
       "next": null
     }
   }

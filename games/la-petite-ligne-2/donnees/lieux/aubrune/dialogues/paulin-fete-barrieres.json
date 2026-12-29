@@ -60,7 +60,6 @@
       "kind": "line",
       "speaker": "paulin",
       "text": "Non. Pas de fleurs de mes champs. ... Celles du bord, oui. Celles du bord ne sont pas vraiment à moi.",
-      "emote": null,
       "next": null
     },
     "e2": {
@@ -79,7 +78,6 @@
       "kind": "line",
       "speaker": "paulin",
       "text": "Non, je ne danse pas. Ta moitié me l'a demandé aussi. C'est non pour vous deux. Pour l'instant.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -98,7 +96,6 @@
       "kind": "line",
       "speaker": "paulin",
       "text": "Une route fermée un samedi, pour des fleurs. Non. ... Remarque, les bêtes s'en moquent. Moi aussi, finalement. C'est joli.",
-      "emote": null,
       "next": null
     }
   }

@@ -31,7 +31,6 @@
       "kind": "line",
       "speaker": "barnabe",
       "text": "Elle l'a dit ? Elle a tapé sur quelque chose en le disant ? Alors c'est vrai.",
-      "emote": null,
       "next": "fin"
     },
     "n2": {
@@ -57,7 +56,6 @@
       "kind": "line",
       "speaker": "barnabe",
       "text": "Bon. J'y vais. Par la Grand-Route. La tête haute. Marche à côté de moi, tu veux ? Pas devant. À côté.",
-      "emote": null,
       "next": null
     }
   }

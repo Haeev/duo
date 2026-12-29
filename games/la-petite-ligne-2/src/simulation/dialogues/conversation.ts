@@ -459,6 +459,31 @@ export function startTalk(
   return true;
 }
 
+/**
+ * L'étape vient de prendre ces objets à qui parle à l'habitant: qui en était resté à la demande (il
+ * n'en avait qu'une partie, l'autre apportait le reste) passe à la réponse que la remise déclenche.
+ */
+export function answerDelivery(
+  sim: SimContext,
+  player: PlayerIndex,
+  villager: string,
+  items: ReadonlySet<string>,
+): void {
+  const talk = sim.world.players[player].talk;
+  const dialogue = currentDialogue(sim, player);
+  if (talk?.villager !== villager || dialogue === null) return;
+  for (const node of Object.values(dialogue.nodes)) {
+    if (node.kind !== 'branch' || node.otherwise !== talk.node) continue;
+    const answer = node.cases.find(
+      (c) =>
+        c.when.length > 0 && c.when.every((w) => w.type === 'item_in_bag' && items.has(w.item)),
+    );
+    if (answer === undefined) continue;
+    enter(sim, player, dialogue, answer.next);
+    return;
+  }
+}
+
 /** Réplique lue: au nœud suivant. Sans effet sur un choix (il attend `choose`). */
 export function talkNext(sim: SimContext, player: PlayerIndex): void {
   const talk = sim.world.players[player].talk;

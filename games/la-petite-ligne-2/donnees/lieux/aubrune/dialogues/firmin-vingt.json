@@ -17,14 +17,12 @@
       "kind": "line",
       "speaker": "firmin",
       "text": "Paulin Delmas. Margot Delmas. « Léon Delmas, il est midi moins dix. » Berthe Lavergne, avec un M comme une cathédrale.",
-      "emote": null,
       "next": "n2"
     },
     "n2": {
       "kind": "line",
       "speaker": "firmin",
       "text": "Barnabé Tixier a signé, et dessiné une brioche à côté. Je ne veux pas savoir pourquoi.",
-      "emote": null,
       "next": "fin"
     },
     "fin": {

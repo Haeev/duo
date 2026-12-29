@@ -79,7 +79,6 @@
       "kind": "line",
       "speaker": "honorine",
       "text": "Ta moitié et toi, vous restez jusqu'à 5 h 12 ? Bien. Moi, je rentre: à mon âge, on a déjà vu ce qu'il y avait à voir. Racontez-moi.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -98,7 +97,6 @@
       "kind": "line",
       "speaker": "honorine",
       "text": "Je garde toujours la dernière part de tourte pour celui qui arrive en retard. Personne n'arrive. Alors je la mange. C'est un système.",
-      "emote": null,
       "next": null
     }
   }

@@ -60,7 +60,6 @@
       "kind": "line",
       "speaker": "paulin",
       "text": "Non, je ne goûte pas. ... C'est mes poireaux, dans les deux marmites ? Alors je goûte. Pour vérifier les poireaux.",
-      "emote": null,
       "next": null
     },
     "e2": {
@@ -79,7 +78,6 @@
       "kind": "line",
       "speaker": "paulin",
       "text": "Ta moitié a dit que mes carottes étaient sucrées. Non. ... Si. C'est la terre du bas. Dis-lui que c'est la terre du bas.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -98,7 +96,6 @@
       "kind": "line",
       "speaker": "paulin",
       "text": "Un concours sans perdant. Non. ... Remarque, à la foire, mon bélier a perdu une fois. Je préfère comme ici.",
-      "emote": null,
       "next": null
     }
   }

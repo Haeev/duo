@@ -38,7 +38,6 @@
       "kind": "line",
       "speaker": "mado",
       "text": "Trois pierres, deux bûches. Je garde le feu chaud, mais pas éternellement.",
-      "emote": null,
       "next": null
     },
     "a1": {
@@ -52,7 +51,6 @@
       "kind": "line",
       "speaker": "mado",
       "text": "Une pour deux, pour l'instant. Que ta moitié m'apporte les mêmes pierres, les mêmes bûches et sa hache: je lui fais la sienne.",
-      "emote": null,
       "next": null
     }
   }

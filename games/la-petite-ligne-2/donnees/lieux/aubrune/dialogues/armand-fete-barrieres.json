@@ -60,7 +60,6 @@
       "kind": "line",
       "speaker": "armand",
       "text": "J'ai fait herboriser la classe. Enfin... Jeanne a herborisé. Léon a mangé un trèfle. C'est une forme d'étude.",
-      "emote": null,
       "next": null
     },
     "e2": {
@@ -79,7 +78,6 @@
       "kind": "line",
       "speaker": "armand",
       "text": "Ta moitié connaît le nom des fleurs ? Enfin... je peux prêter ma flore. Elle est annotée. Beaucoup annotée.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -98,7 +96,6 @@
       "kind": "line",
       "speaker": "armand",
       "text": "Coquelicot: Papaver rhoeas. Je l'ai dit tout haut devant tout le monde. Enfin... devant la barrière. Elle a bien réagi.",
-      "emote": null,
       "next": null
     }
   }

@@ -24,7 +24,6 @@
       "kind": "line",
       "speaker": "odette",
       "text": "Ce soir, vous dormez chez moi. Deux lits, des draps à la lavande, et une souris polie.",
-      "emote": null,
       "next": "wagon"
     },
     "wagon": {
@@ -38,7 +37,6 @@
       "kind": "line",
       "speaker": "odette",
       "text": "Allez, allez ! La soupe n'attend pas. Enfin si, elle attend. Mais elle boude.",
-      "emote": null,
       "next": null
     }
   }

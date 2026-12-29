@@ -9,7 +9,8 @@ import {
   Vector3,
 } from 'three';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { CLOCK_FACES, findHands, gameClocks } from '../../src/rendu/lieu/aiguilles';
+import { CLOCK_FACES, ClockHands, findHands, gameClocks } from '../../src/rendu/lieu/aiguilles';
+import { gameLightSheets } from '../../src/rendu/lieu/eclairage';
 import { fusableShape } from '../../src/rendu/lieu/meubles-fusionnes';
 import { gameContent } from '../aides';
 import { buildPlace, deliveredBuildings } from './tuiles-aubrune';
@@ -49,8 +50,69 @@ function read(name: string): number[][] {
   );
 }
 
+/** Fiches du jeu: la marche de chaque pendule de bâtiment, comme le moteur la donne. */
+function announce(): void {
+  for (const [id, { clock }] of gameLightSheets('aubrune'))
+    if (clock !== null) gameClocks.setPace(`aubrune/${id}`, clock);
+}
+
+/** Heure lue sur un cadran, en minutes sur douze heures. */
+const timeOn = ([hours = 0, minutes = 0]: number[] = []): number => {
+  const minute = Math.round(minutes / 6) % 60;
+  return ((Math.round((hours * 2 - minute) / 60) + 12) % 12) * 60 + minute;
+};
+
 describe('aiguilles des horloges', () => {
+  it('la pendule de la halte tient 5 h 12 tant que l’histoire ne l’a pas réparée', () => {
+    announce();
+    for (const minutes of [0, 312, 600, 920, 1439]) {
+      gameClocks.set(minutes);
+      expect(timeOn(read('aubrune/halte')[0]), String(minutes)).toBe(312);
+      expect(timeOn(read('aubrune/ecole')[0]), String(minutes)).toBe(minutes % 720);
+    }
+    // La scène la répare: elle file rattraper l'heure, sans jamais reculer, et la suit ensuite.
+    const mended = (key: string): boolean => key === 'aubrune.halte.pendule';
+    const seen: number[] = [];
+    for (let t = 0; t < 4; t += 0.1) {
+      gameClocks.set(604, mended, 0.1);
+      seen.push(timeOn(read('aubrune/halte')[0]));
+    }
+    expect(seen.filter((time) => time > 320 && time < 595).length).toBeGreaterThan(10);
+    for (let i = 1; i < seen.length; i++)
+      expect(seen[i]).toBeGreaterThanOrEqual((seen[i - 1] ?? 0) - 1);
+    expect(seen.at(-1)).toBe(604);
+    gameClocks.set(920, mended);
+    expect(timeOn(read('aubrune/halte')[0])).toBe(200);
+  });
+
+  it('réparée dans la sauvegarde, elle est à l’heure dès la première image', () => {
+    const model = 'aubrune/halte';
+    const [halt] = shapes.get(model) ?? [];
+    const clocks = new ClockHands();
+    if (halt === undefined) throw new Error('halte absente');
+    clocks.setPace(model, { pace: 'stopped', at: '5:12', until: 'reparee' });
+    clocks.add(model, halt);
+    clocks.set(604, () => true, 0.016);
+    expect(timeOn(read(model)[0])).toBe(604);
+  });
+
+  it('une horloge qui hésite avance, revient, et laisse ses sœurs à l’heure', () => {
+    const [wall] = shapes.get('wall-clock') ?? [];
+    const [face] = CLOCK_FACES['wall-clock'] ?? [];
+    if (wall === undefined || face === undefined) throw new Error('horloge murale absente');
+    const own = wall.clone();
+    gameClocks.add('wall-clock', own, { pace: 'hesitant' });
+    const shown = [600, 601, 602, 603, 604, 605].map((minutes) => {
+      gameClocks.set(minutes);
+      expect(timeOn(read('wall-clock')[0])).toBe(minutes);
+      return timeOn(findHands(own, face).map(({ painted }) => degrees(painted)));
+    });
+    expect(shown).toEqual([600, 601, 600, 603, 604, 603]);
+    gameClocks.remove(own);
+  });
+
   it.each(Object.keys(CLOCK_FACES))('%s: tous ses cadrans suivent l’heure', (name) => {
+    // La pendule de la halte ne la suit qu'une fois réparée (test plus haut).
     expect(shapes.get(name)?.length).toBeGreaterThan(0);
     for (const [minutes, hour, minute] of [
       [15 * 60 + 20, 100, 120],
@@ -58,7 +120,7 @@ describe('aiguilles des horloges', () => {
       [23 * 60 + 45, 352.5, 270],
       [10, 5, 60],
     ] as const) {
-      gameClocks.set(minutes + 0.4);
+      gameClocks.set(minutes + 0.4, name === 'aubrune/halte' ? () => true : undefined, 60);
       for (const hands of read(name)) {
         expect(hands).toHaveLength(2);
         const off = (a = 0, b = 0): number => Math.abs(((a - b + 540) % 360) - 180);
@@ -77,10 +139,11 @@ describe('aiguilles des horloges', () => {
       findHands(halt, face).map(({ positions }) =>
         Math.max(...positions.map((at) => at.distanceTo(new Vector3(...face.at)))),
       );
-    gameClocks.set(600);
+    const mended = (): boolean => true;
+    gameClocks.set(600, mended, 60);
     const before = lengths();
-    for (let minutes = 0; minutes < 2880; minutes += 7) gameClocks.set(minutes % 1440);
-    gameClocks.set(600);
+    for (let minutes = 0; minutes < 2880; minutes += 7) gameClocks.set(minutes % 1440, mended);
+    gameClocks.set(600, mended);
     lengths().forEach((length, i) => {
       expect(length).toBeCloseTo(before[i] ?? 0, 4);
     });

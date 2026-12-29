@@ -24,7 +24,6 @@
       "kind": "line",
       "speaker": "jeanne",
       "text": "Firmin dit que c'est le vent. Je parie un caramel que non.",
-      "emote": null,
       "next": "choix"
     },
     "choix": {
@@ -64,7 +63,6 @@
       "kind": "line",
       "speaker": "jeanne",
       "text": "Le vent ne sait pas l'heure. Moi si.",
-      "emote": null,
       "next": null
     }
   }

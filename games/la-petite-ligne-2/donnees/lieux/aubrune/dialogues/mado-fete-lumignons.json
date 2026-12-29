@@ -79,7 +79,6 @@
       "kind": "line",
       "speaker": "mado",
       "text": "Ta moitié s'est brûlé les doigts à la cire ? Non ? Dommage: j'ai une pommade de forge qui sent le goudron. J'adore la prêter.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -98,7 +97,6 @@
       "kind": "line",
       "speaker": "mado",
       "text": "Une forge, c'est un gros lumignon qui fait du bruit. Ce soir, je la laisse rougir, porte ouverte. Ça fera deux lumières.",
-      "emote": null,
       "next": null
     },
     "heure": {
@@ -121,7 +119,6 @@
       "kind": "line",
       "speaker": "mado",
       "text": "Sur l'enclume. Pour mon père, qui m'a appris à taper droit. Et pour le fer: on ne le remercie jamais, le fer.",
-      "emote": null,
       "next": null
     }
   }

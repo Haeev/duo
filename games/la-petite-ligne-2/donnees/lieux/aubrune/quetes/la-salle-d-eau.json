@@ -18,7 +18,18 @@
         {
           "id": "epargne",
           "objective": "Basile monte une douche dans la troisième pièce pour {devis:maison-du-garde.salle-d-eau}, 2 planches et 6 pierres, à l'ardoise. Vous avez {caisse}.",
-          "doneText": "La douche est payée à Basile.",
+          "objectives": [
+            {
+              "when": [
+                {
+                  "type": "remembered",
+                  "key": "aubrune.maison-du-garde.salle-d-eau-payee"
+                }
+              ],
+              "text": "La douche est payée. Finissez les travaux à l'ardoise: 2 planches, 6 pierres, puis le marteau, à deux si vous voulez."
+            }
+          ],
+          "doneText": "La douche est montée dans la troisième pièce.",
           "target": {
             "villager": "basile"
           },

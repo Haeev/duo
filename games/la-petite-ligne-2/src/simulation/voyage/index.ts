@@ -26,6 +26,7 @@ import { CORE_TUNING } from '../noyau/reglages-noyau';
 import type { GameSystem, SimContext } from '../noyau/systemes';
 import { placeSystems } from '../noyau/systemes-de-lieu';
 import { STORY } from '../quetes/reglages';
+import { setPicture } from './noir';
 
 const PLAYERS: readonly PlayerIndex[] = [0, 1];
 
@@ -122,6 +123,8 @@ function depart(sim: SimContext, to: string, arrival?: TripArrival): void {
   placeSystems.leave?.(sim, left);
   left.leftOn = world.common.day;
   world.common.place = to;
+  // Chaque machine redit son noir pour le lieu où l'on entre.
+  delete world.common.dark;
   const known = world.places[to];
   if (known === undefined) world.places[to] = createPlaceState(content, destination);
   else known.leftOn = null;
@@ -274,6 +277,10 @@ export const travelSystem: GameSystem = {
       sim.touch('common');
       return;
     }
+    if (intent.type === 'picture') {
+      setPicture(sim, player, intent.ready);
+      return;
+    }
     if (intent.type !== 'board') return;
     if (intent.to === null) {
       unboard(sim, player);
@@ -298,6 +305,10 @@ export const travelSystem: GameSystem = {
     sim.touch('common');
     sim.emit({ type: 'train_boarded', player, to: intent.to });
     if (travel.boarded[0] && travel.boarded[1]) depart(sim, intent.to);
+  },
+  // Pause, liaison perdue, partie reprise: un joueur parti au noir ne retient plus l'autre.
+  interrupt(sim, player) {
+    setPicture(sim, player, true);
   },
   step(sim) {
     takeDeparture(sim);

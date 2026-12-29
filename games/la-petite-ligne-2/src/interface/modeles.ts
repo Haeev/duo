@@ -224,7 +224,7 @@ export function promptModel(
   if (aim !== null)
     return {
       kind: 'act',
-      key: keys.act,
+      key: aim.byConfirm === true ? (keys.confirm ?? '') : keys.act,
       verb: aim.verb,
       ...(aim.second === undefined
         ? {}

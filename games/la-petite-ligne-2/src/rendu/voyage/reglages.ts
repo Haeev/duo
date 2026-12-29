@@ -18,8 +18,12 @@ export const TRIP_SETTINGS = {
   alightWalk: 0.6,
   /** Fondu au noir à l'entrée et à la sortie de la scène (s). */
   fadeSeconds: 0.35,
-  /** Au plus, ce que le noir attend de plus que les programmes en scène soient compilés (s). */
-  holdSeconds: 3,
+  /**
+   * Au plus, ce que le noir attend que les programmes en scène soient compilés (s, temps réel,
+   * hors l'image qui charge le lieu). Au-delà la lumière revient, même si un reste du décor paraît
+   * ensuite: mieux vaut voir où l'on est.
+   */
+  holdSeconds: 8,
 
   /** Caméra: milieu visé (m), lacet et inclinaison (degrés), largeur de vue à quai et au plus large (m). */
   camera: { x: -1.6, y: 1.6, yawDeg: 12, pitchDeg: 30, width: 17, rideWidth: 22 },

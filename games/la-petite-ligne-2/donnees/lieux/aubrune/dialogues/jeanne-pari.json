@@ -24,14 +24,12 @@
       "kind": "line",
       "speaker": "jeanne",
       "text": "Parier quoi ?",
-      "emote": null,
       "next": "n3"
     },
     "n2-defi-1": {
       "kind": "line",
       "speaker": "jeanne",
       "text": "En un jour ? En une heure ! Enfin, il faut d'abord qu'il sache lire une heure.",
-      "emote": null,
       "next": "n3"
     },
     "n2": {
@@ -57,14 +55,12 @@
       "kind": "line",
       "speaker": "jeanne",
       "text": "D'accord. Je parie qu'à midi, il lit la pendule du quai. S'il y arrive, il me doit son lance-pierre. S'il rate, je lui dois mes caramels.",
-      "emote": null,
       "next": "fin"
     },
     "fin": {
       "kind": "line",
       "speaker": "jeanne",
       "text": "Ne le dis pas aux grands. On dira qu'il savait déjà. Entre nous, on a notre règlement aussi.",
-      "emote": null,
       "next": null
     }
   }

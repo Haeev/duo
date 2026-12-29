@@ -17,7 +17,6 @@
       "kind": "line",
       "speaker": "marthe",
       "text": "La grande cloche sonne juste: certifié par Pélissier. Mais la petite, la Fêlée, sonne toute seule. Trois coups sourds, certaines nuits.",
-      "emote": null,
       "next": "n2"
     },
     "n2": {
@@ -31,14 +30,12 @@
       "kind": "line",
       "speaker": "marthe",
       "text": "Pour que je sorte en chemise de nuit devant tout le monde. Elle a toujours eu des joies simples.",
-      "emote": null,
       "next": "fin"
     },
     "n3-vent-1": {
       "kind": "line",
       "speaker": "marthe",
       "text": "Le vent ne compte pas jusqu'à trois. J'ai vérifié.",
-      "emote": null,
       "next": "fin"
     },
     "n3": {
@@ -64,7 +61,6 @@
       "kind": "line",
       "speaker": "marthe",
       "text": "Va le lui demander. Moi, je ne lui parle pas. Depuis quarante ans. Pour une robe. Elle sait laquelle.",
-      "emote": null,
       "next": null
     }
   }

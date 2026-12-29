@@ -67,7 +67,6 @@
       "kind": "line",
       "speaker": "marthe",
       "text": "Bonjour. C'est dit.",
-      "emote": null,
       "next": "t0"
     },
     "t0": {
@@ -86,7 +85,6 @@
       "kind": "line",
       "speaker": "marthe",
       "text": "Bonjour. Si Honorine t'a dit quelque chose, c'est faux. Même la date.",
-      "emote": null,
       "next": "t1"
     },
     "t1": {
@@ -105,7 +103,6 @@
       "kind": "line",
       "speaker": "marthe",
       "text": "Bonjour. Ici, la cloche sonne midi à midi. Au moins, c'est simple.",
-      "emote": null,
       "next": "t2"
     },
     "t2": {
@@ -124,7 +121,6 @@
       "kind": "line",
       "speaker": "marthe",
       "text": "Bonjour. Tu marches trop vite. Ou pas assez. Je n'ai pas décidé.",
-      "emote": null,
       "next": "t3"
     },
     "t3": {
@@ -143,7 +139,6 @@
       "kind": "line",
       "speaker": "marthe",
       "text": "Bonjour. J'ai mis mon chapeau. Ce n'est pas pour toi, c'est pour le vent.",
-      "emote": null,
       "next": "t4"
     },
     "t4": {
@@ -162,7 +157,6 @@
       "kind": "line",
       "speaker": "marthe",
       "text": "Bonjour. Encore toi. Bon. Ce n'est pas un reproche. Pas encore.",
-      "emote": null,
       "next": "t5"
     },
     "t5": {
@@ -275,42 +269,36 @@
       "kind": "line",
       "speaker": "marthe",
       "text": "Le matin, je sonne l'angélus. Le bourg se lève. Sauf Achille.",
-      "emote": null,
       "next": null
     },
     "midi": {
       "kind": "line",
       "speaker": "marthe",
       "text": "Midi. Douze coups. Pas onze, pas treize. Je compte.",
-      "emote": null,
       "next": null
     },
     "soir": {
       "kind": "line",
       "speaker": "marthe",
       "text": "Le soir, je ferme l'église. Les pigeons restent. Ils ont leurs habitudes.",
-      "emote": null,
       "next": null
     },
     "nuit": {
       "kind": "line",
       "speaker": "marthe",
       "text": "La nuit, on ne sonne pas. Sauf les imbéciles. Et le vent.",
-      "emote": null,
       "next": null
     },
     "pluie": {
       "kind": "line",
       "speaker": "marthe",
       "text": "Pluie. La cloche sonne plus grave. Ce n'est pas ma faute.",
-      "emote": null,
       "next": null
     },
     "brume": {
       "kind": "line",
       "speaker": "marthe",
       "text": "Brume. Je sonne quand même. Les gens savent l'heure, pas le chemin.",
-      "emote": null,
       "next": null
     }
   }

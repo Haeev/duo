@@ -1,5 +1,6 @@
 // Dialogues (lot L3, cahier 1.5 et 4.9): graphe, choix, effets, hygiène, amitié, mémoire, accords.
 import { describe, expect, it } from 'vitest';
+import type { Content } from '../src/donnees/charger';
 import { checkAgreementTags, resolveAgreement } from '../src/simulation/dialogues/accords';
 import { heartKey } from '../src/simulation/dialogues/amitie';
 import { talkView } from '../src/simulation/dialogues/conversation';
@@ -53,6 +54,30 @@ describe('dialogues', () => {
     // La mémoire change la suite: l'aiguillage mène à la réplique de retour.
     openTalk(sim, 1);
     expect(sim.world.players[1].talk?.node).toBe('revoir');
+  });
+
+  it('une réplique sans `emote` se lit comme avec `null`', () => {
+    const load = (emote: Record<string, null>): Content =>
+      contentWith((files) => {
+        files['lieux/essai-gare/dialogues/sans-mimique.json'] = {
+          schema: 1,
+          id: 'sans-mimique',
+          villager: VILLAGER,
+          priority: 99,
+          when: [],
+          once: null,
+          start: 'n',
+          nodes: { n: { kind: 'line', speaker: VILLAGER, text: 'Bien.', ...emote, next: null } },
+        };
+      });
+    const [without, withNull] = [load({}), load({ emote: null })].map((from) => {
+      const sim = newSim(from);
+      openTalk(sim, 0);
+      const def = from.places['essai-gare']?.dialogues.find((d) => d.id === 'sans-mimique');
+      return { def, view: talkView(from, sim.world, 0) };
+    });
+    expect(without).toEqual(withNull);
+    expect(without?.view).toMatchObject({ text: 'Bien.', emote: null });
   });
 
   it('hygiène basse: l’échange est marqué d’avance, échoue, puis réussit une fois lavé', () => {

@@ -39,14 +39,12 @@
       "kind": "line",
       "speaker": "solange",
       "text": "J'achète les coquelicots pour mes teintures, et les vieilles pièces: ça fait des boutons superbes.",
-      "emote": null,
       "next": "n3"
     },
     "n3": {
       "kind": "line",
       "speaker": "solange",
       "text": "Je vends le sac de toile, six poches, et le filet à papillons. Le goût, je l'offre, mais il se mérite.",
-      "emote": null,
       "next": "choix"
     },
     "choix": {
@@ -108,7 +106,6 @@
       "kind": "line",
       "speaker": "solange",
       "text": "Un euro, et tes poches sonnent creux. Au théâtre, on appelle ça un four. Reviens après la recette.",
-      "emote": null,
       "next": null
     }
   }

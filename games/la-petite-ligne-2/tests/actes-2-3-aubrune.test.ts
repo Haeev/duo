@@ -274,10 +274,10 @@ describe('écriture des actes 2 et 3 d’Aubrune', () => {
     playScene(sim, 'la-pendule-repart');
     for (const v of ['rosalie', 'lucie', 'colette', 'armand'])
       expect(visible(sim, v), v).toBe(true);
-    const money = sim.world.players[0].money;
+    const money = sim.world.players.map((p) => p.money);
     expect(talk(sim, 0, 'rosalie', 'nuit')).toContain('rosalie-lettre#fin');
     playScene(sim, 'la-deuxieme-lettre');
-    expect(sim.world.players[0].money - money).toBe(2400);
+    expect(sim.world.players.map((p, i) => p.money - (money[i] ?? 0))).toEqual([1200, 1200]);
     expect(sim.world.players[0].bag?.id).toBe('sac-de-toile');
     talk(sim, 1, 'rosalie', 'emile');
     expect(sim.world.players[1].bag?.id).toBe('sac-de-toile');

@@ -110,7 +110,6 @@
       "kind": "line",
       "speaker": "rosalie",
       "text": "Dis à ta moitié de me garder un bol pour la prochaine fois. Je le mangerai froid, en cabine, et je dirai que c'était parfait.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -129,7 +128,6 @@
       "kind": "line",
       "speaker": "rosalie",
       "text": "Un quai qui veille le soir où je m'en vais. Je ne suis pas vexée. ... Si, un peu. Faites du bruit, que je vous entende du tournant.",
-      "emote": null,
       "next": null
     }
   }

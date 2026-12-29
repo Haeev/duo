@@ -25,7 +25,6 @@
       "kind": "line",
       "speaker": "achille",
       "text": "Bonjour... Le four s'est rendormi. Moi aussi. Un bout de bois flotté, ça le réveille: ça brûle bleu.",
-      "emote": null,
       "next": "dit"
     },
     "dit": {

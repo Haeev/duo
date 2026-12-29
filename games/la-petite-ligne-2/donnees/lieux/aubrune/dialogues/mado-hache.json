@@ -24,14 +24,12 @@
       "kind": "line",
       "speaker": "mado",
       "text": "Je te la reforge. Il me faut trois pierres des grèves et deux bûches pour le feu. Et ta hache, tiens.",
-      "emote": null,
       "next": "n3"
     },
     "n3-pierres-1": {
       "kind": "line",
       "speaker": "mado",
       "text": "Sur les grèves, au bord de l'eau. Les plates, les grises. Pas les jolies: les jolies ne valent rien.",
-      "emote": null,
       "next": "fin"
     },
     "n3": {
@@ -57,7 +55,6 @@
       "kind": "line",
       "speaker": "mado",
       "text": "Et après, viens la passer à ma meule de temps en temps. Un outil, c'est comme un mari: ça s'entretient.",
-      "emote": null,
       "next": null
     }
   }

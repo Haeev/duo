@@ -79,7 +79,6 @@
       "kind": "line",
       "speaker": "honorine",
       "text": "Ta moitié et toi, posez le vôtre près de ceux des autres. Un lumignon tout seul dans son coin, ça fait veuf.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -98,7 +97,6 @@
       "kind": "line",
       "speaker": "honorine",
       "text": "Marthe compte les coquilles. Elle en trouvera une de moins: j'en ai pris deux. À mon âge, on a plus de monde à éclairer.",
-      "emote": null,
       "next": null
     },
     "heure": {
@@ -121,7 +119,6 @@
       "kind": "line",
       "speaker": "honorine",
       "text": "J'en ai posé deux sur mon seuil. Un pour ma marraine, partie depuis l'hiver de mes sept ans. L'autre, c'est pour le plaisir.",
-      "emote": null,
       "next": null
     }
   }

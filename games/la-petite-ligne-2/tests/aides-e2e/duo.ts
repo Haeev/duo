@@ -102,6 +102,8 @@ export interface Side {
   aim(player: number): Promise<{ id?: string; verb?: string; refusal?: string | null } | null>;
   /** Appuie une touche (code physique) dans le jeu de cette machine. */
   press(code: string, holdMs?: number): Promise<void>;
+  /** Attend que l'image de cette machine soit éclairée: au noir, rien de ce qu'on tape ne compte. */
+  untilLit(): Promise<void>;
   shot(name: string): Promise<string>;
 }
 
@@ -178,6 +180,19 @@ function side(page: Page, who: 'hôte' | 'invité', slug: string): Side {
       await page.keyboard.down(key);
       await page.waitForTimeout(holdMs);
       await page.keyboard.up(key);
+    },
+    async untilLit() {
+      await expect
+        .poll(
+          () =>
+            gameFrame(page).evaluate(
+              () =>
+                (window as unknown as { __lplSonde?: { lit(): boolean } }).__lplSonde?.lit() ??
+                false,
+            ),
+          { message: 'image éclairée', timeout: 30_000 },
+        )
+        .toBe(true);
     },
     async shot(name) {
       const path = join(CAPTURES, `${slug}-${name}.png`);

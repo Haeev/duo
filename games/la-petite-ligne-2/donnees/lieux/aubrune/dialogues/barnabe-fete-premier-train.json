@@ -60,7 +60,6 @@
       "kind": "line",
       "speaker": "barnabe",
       "text": "J'ai descendu trois stères de la coupe pour la braise. Du chêne: ça tient jusqu'au matin. Jusqu'à 5 h 12, s'il le faut.",
-      "emote": null,
       "next": null
     },
     "e2": {
@@ -79,7 +78,6 @@
       "kind": "line",
       "speaker": "barnabe",
       "text": "Ta moitié connaît le refrain ? « Qui veille au quai n'a pas sommeil. » Non ? Personne ne le connaît: je l'ai fait ce matin.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -98,7 +96,6 @@
       "kind": "line",
       "speaker": "barnabe",
       "text": "Mado dit que je chante faux quand il gèle. C'est le froid qui chante faux. Moi, je l'accompagne.",
-      "emote": null,
       "next": null
     }
   }

@@ -79,7 +79,6 @@
       "kind": "line",
       "speaker": "jeanne",
       "text": "Ta moitié et toi, vous avez la louche. C'est vous qui commandez, aujourd'hui. Vous pouvez interdire les poireaux ? Essayez.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -98,7 +97,6 @@
       "kind": "line",
       "speaker": "jeanne",
       "text": "Je n'aime pas la soupe. Mais j'aime le concours. Alors je goûte en fermant le nez. Ça compte, Honorine l'a dit.",
-      "emote": null,
       "next": null
     }
   }

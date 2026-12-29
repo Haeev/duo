@@ -60,7 +60,6 @@
       "kind": "line",
       "speaker": "firmin",
       "text": "Extinction prévue: aucune. C'est la seule nuit de l'année sans horaire. Je ne sais pas quoi faire de mes mains.",
-      "emote": null,
       "next": null
     },
     "e2": {
@@ -79,7 +78,6 @@
       "kind": "line",
       "speaker": "firmin",
       "text": "Ta moitié et toi, vous prendrez la flamme à la lanterne du garde. Elle est allumée depuis vous. Je vérifie tous les soirs.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -98,7 +96,6 @@
       "kind": "line",
       "speaker": "firmin",
       "text": "Trente ans sans lumignons. Marthe gardait les bouts de cierge quand même, dans une boîte à biscuits. Elle dit que c'était pour la cire.",
-      "emote": null,
       "next": null
     },
     "heure": {
@@ -121,7 +118,6 @@
       "kind": "line",
       "speaker": "firmin",
       "text": "Le mien est sur la lisse, à côté du vôtre. Pour mon oncle. Qu'il parte ou qu'il revienne, il verra de la lumière. Il a horreur du noir.",
-      "emote": null,
       "next": null
     }
   }

@@ -36,14 +36,12 @@
       "kind": "line",
       "speaker": "barnabe",
       "text": "Chut. Mado dort. Elle dort comme elle forge: fort. Moi, la nuit, j'écoute le bois de la charpente. Il raconte sa journée.",
-      "emote": null,
       "next": null
     },
     "moitie": {
       "kind": "line",
       "speaker": "barnabe",
       "text": "Ta moitié est passée l'autre nuit, sur la pointe des pieds. Chez vous, on est poli jusque dans le noir.",
-      "emote": null,
       "next": null
     }
   }
