@@ -259,6 +259,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `charrette-de-livraison` | Charrette de livraison | exterieur | 2,63 x 1,08 x 1,2 | 3 x 1 | - | 0 | 0 |
 | `cloture` | Clôture | exterieur | 2 x 0,14 x 1,1 | 2 x 1 | - | 38 | 0 |
 | `coeur-de-jambage` | Jambage | exterieur | 0,86 x 0,96 x 1,2 | 1 x 1 | - | 2 | 0 |
+| `coeur-de-muret` | Muret | exterieur | 0,7 x 0,2 x 0,8 | 1 x 1 | - | 2 | 0 |
 | `colonne-d-affiches` | Colonne d'affiches | exterieur | 1,04 x 1,04 x 3,62 | 1 x 1 | read | 0 | 1 |
 | `corde-a-linge` | Corde à linge | exterieur | 3,08 x 0,09 x 1,85 | 4 x 1 | - | 1 | 0 |
 | `croix-de-saint-andre` | Croix de Saint-André | exterieur | 0,99 x 0,31 x 2,75 | 1 x 1 | - | 1 | 0 |

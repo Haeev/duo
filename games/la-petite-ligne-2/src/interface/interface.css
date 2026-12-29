@@ -394,6 +394,11 @@
   font-weight: 800;
   animation: monte var(--d-base) var(--ease-bounce) both;
 }
+/* Appui perdu: la bulle s'éteint, puis se rallume (son arrivée se rejoue, sauf mouvement réduit). */
+.lpl-ui .prompt--blink {
+  animation: none;
+  opacity: 0.25;
+}
 .lpl-ui .prompt--anchored {
   bottom: auto;
   transform: translate(-50%, -100%);

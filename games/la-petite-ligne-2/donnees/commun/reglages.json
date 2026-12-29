@@ -42,6 +42,7 @@
   "gestures": {
     "maxSeconds": 1.5,
     "pickSeconds": 0.5,
+    "pickGraceSeconds": 0.3,
     "eatSeconds": 1.2,
     "pickupClip": "pickup"
   },

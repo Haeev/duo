@@ -277,6 +277,8 @@ export const CheminsSchema = v.strictObject({
             arete: v.tuple([Id, Id]),
             modele: v.exactOptional(Id),
             modele_ouvert: v.exactOptional(v.nullable(Id)),
+            /** Sa raison de rester plein quand le verrou s'efface: un pied à son propre modèle ne s'efface pas. */
+            plein: v.exactOptional(Pourquoi),
             emprise: v.exactOptional(
               v.strictObject({
                 largeur: v.pipe(Num, v.minValue(1), v.maxValue(16)),

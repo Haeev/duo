@@ -201,6 +201,13 @@ function fautesInterieur(
   }
   for (const p of it.passages ?? []) {
     if (!dedans(p.x, p.y)) dire(`${fichier}: le passage « ${p.id} » est hors des murs`);
+    // Le passage tient dans le mur qui le porte, de part et d'autre de sa case.
+    const demi = (p.largeur ?? 0) / 2;
+    const [long, mur] = p.regard % 2 === 0 ? [p.x, it.largeur] : [p.y, it.hauteur];
+    if (long - demi < -EPSILON || long + demi > mur + EPSILON)
+      dire(
+        `${fichier}: le passage « ${p.id} », large de ${fr(p.largeur ?? 0)} m, dépasse du mur qui le porte (${fr(mur)} m, passage de ${fr(long - demi)} à ${fr(long + demi)})`,
+      );
     const { x, y } = p.dehors;
     if (x < 0 || x >= src.lieu.taille.largeur || y < 0 || y >= src.lieu.taille.hauteur)
       dire(`${fichier}: le passage « ${p.id} » sort hors de la carte (${fr(x)}; ${fr(y)})`);
@@ -370,6 +377,10 @@ export function validerPlan(src: PlanSource, ctx: Contexte): void {
           `${chemins}: verrou « ${id} »: pied « ${cle} »: aucune arête de ce verrou entre ces nœuds`,
         );
       if (vus.has(cle)) dire(`${chemins}: verrou « ${id} »: pied « ${cle} » décrit deux fois`);
+      if (verrou.efface !== undefined && p.modele !== undefined && p.plein === undefined)
+        dire(
+          `${chemins}: verrou « ${id} »: pied « ${cle} »: le verrou s'« efface », mais un pied qui a son propre modèle reste plein: écris pourquoi dans « plein », ou retire son « modele »`,
+        );
       vus.add(cle);
     }
   }

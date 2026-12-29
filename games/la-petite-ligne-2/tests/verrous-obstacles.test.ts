@@ -693,6 +693,11 @@ describe('V10: fermé, l’édicule ne se contourne ni par la pelouse ni par le 
       volumes.some((v) => v.id === volume && v.occludes),
     );
     expect([...new Set(effaces.map(({ id: lock }) => lock))].sort()).toEqual(['v10', 'v4']);
+    // KB01: pied par pied, le portillon de la berge (son propre modèle) reste plein.
+    expect(effaces.map(({ volume }) => volume).sort()).toEqual([
+      openVolumeId('verrou-v10'),
+      openVolumeId('verrou-v4'),
+    ]);
   });
 
   it('un pied qui a son propre modèle s’efface si le plan l’écrit pour lui, sinon jamais', () => {

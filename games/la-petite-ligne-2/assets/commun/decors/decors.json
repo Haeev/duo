@@ -11155,6 +11155,23 @@
     "moellon": 40
    }
   },
+  "wicket-mill-core": {
+   "bottom": 0.0,
+   "budget": 20,
+   "family": "mobilier",
+   "file": "aubrune-mobilier.glb",
+   "pourquoi": "coeur d'un muret du portillon de la berge, tout entier dans la pierre: il arrête",
+   "size": {
+    "d": 0.2,
+    "h": 0.8,
+    "w": 0.7
+   },
+   "source": "recoltables-aubrune",
+   "triangles": 10,
+   "trianglesParMateriau": {
+    "moellon": 10
+   }
+  },
   "wicket-mill-open": {
    "bottom": 0.0,
    "budget": 500,
