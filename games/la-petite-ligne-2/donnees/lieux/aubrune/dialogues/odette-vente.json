@@ -39,8 +39,25 @@
               "count": 3
             }
           ],
-          "effects": [],
-          "next": "marche"
+          "effects": [
+            {
+              "type": "take_item",
+              "item": "oeuf",
+              "count": 3
+            },
+            {
+              "type": "give_money",
+              "amount": 180
+            },
+            {
+              "type": "remember",
+              "key": "aubrune.acte1.vendu-odette",
+              "value": true,
+              "by": "duo"
+            }
+          ],
+          "next": "achille",
+          "otherwise": "deja"
         },
         {
           "id": "non",
@@ -58,46 +75,10 @@
       "emote": "idea",
       "next": null
     },
-    "marche": {
-      "kind": "branch",
-      "cases": [
-        {
-          "when": [
-            {
-              "type": "remembered",
-              "key": "aubrune.acte1.vendu-odette"
-            }
-          ],
-          "next": "deja"
-        }
-      ],
-      "otherwise": "vente"
-    },
-    "vente": {
-      "kind": "effects",
-      "effects": [
-        {
-          "type": "take_item",
-          "item": "oeuf",
-          "count": 3
-        },
-        {
-          "type": "give_money",
-          "amount": 180
-        },
-        {
-          "type": "remember",
-          "key": "aubrune.acte1.vendu-odette",
-          "value": true,
-          "by": "duo"
-        }
-      ],
-      "next": "achille"
-    },
     "deja": {
       "kind": "line",
       "speaker": "odette",
-      "text": "Ta moitié vient de me vendre les siens, et j'ai mon compte. Garde les tiens: il faut bien manger.",
+      "text": "Ta moitié vient de me vendre les siens, et j'ai mon compte. Garde les tiens: ils trouveront preneur.",
       "next": null
     }
   }

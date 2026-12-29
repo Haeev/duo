@@ -166,8 +166,10 @@ export interface TuningGesture {
   press(): void;
   /** On lâche: `tuned` si le battement s'était tu, sinon `again` (rien de perdu, on reprend). */
   release(): 'tuned' | 'again' | null;
-  /** La touche tenue est perdue (fenêtre quittée, pause): la note cesse, sans verdict. */
+  /** La touche tenue est perdue (clavier parti, pause): la note cesse, sans verdict. */
   drop(): void;
+  /** La note s'est lâchée ainsi: la touche encore tenue ne compte plus, il faut rappuyer. */
+  dropped(): boolean;
   advance(dtMs: number): void;
 }
 
@@ -182,6 +184,7 @@ export function createTuningGesture(startCents: number, tolerance: number): Tuni
   let direction = 1;
   let holding = false;
   let done = false;
+  let dropped = false;
   return {
     cents: () => cents,
     holding: () => holding,
@@ -189,6 +192,7 @@ export function createTuningGesture(startCents: number, tolerance: number): Tuni
     press() {
       if (done || holding) return;
       holding = true;
+      dropped = false;
       direction = cents < 0 ? 1 : -1;
     },
     release() {
@@ -202,8 +206,10 @@ export function createTuningGesture(startCents: number, tolerance: number): Tuni
       return 'again';
     },
     drop() {
+      dropped ||= holding;
       holding = false;
     },
+    dropped: () => dropped,
     advance(dtMs) {
       if (!holding) return;
       const speed = baseCentsPerSecond + centsPerSecondPerCent * Math.abs(cents);

@@ -330,7 +330,7 @@
         {
           "id": "legumes",
           "objective": "Les légumes du cahier poussent à la ferme: demande-les à Margot, de la part d'Honorine.",
-          "doneText": "Margot a donné les légumes du cahier.",
+          "doneText": "Margot est prévenue : ses légumes iront à la soupe.",
           "target": {
             "villager": "margot"
           },

@@ -10,7 +10,7 @@ Outils A1, A2 et A3 de `docs/production/atelier.md`. Une commande, une image du 
 | Édition (A3) | `src/atelier/relations.ts`, `places.ts`; `outils/atelier/enregistrement.ts`, `controle.ts` | placement par relations, places possibles, écriture dans la source, contrôle de cohérence |
 | Essai        | `outils/atelier/essai.ts`                                                                  | `pnpm atelier:essai`: bout en bout, une minute environ                                    |
 
-**Lieu à lots** (un `lot.json` dans `donnees-src/lieux/<lieu>/`, comme Hautefonte): `donnees/` n'a de son plan, de sa carte et de ses pièces que ce que le jeu lit. L'Atelier lit les textes entiers (pièces nommées, « pourquoi ») dans `.atelier/lieux/<lieu>/`, écrits par `pnpm lieu <lieu>`. Si cette copie manque ou ne va plus avec le plan, l'Atelier refuse d'ouvrir ce lieu et dit quoi lancer; les autres lieux s'ouvrent. Relancer aussi `pnpm lieu <lieu>` après l'ajout d'un `lot.json`.
+**Lieu à lots** (un `lot.json` dans `donnees-src/lieux/<lieu>/`, comme Hautefonte): `donnees/` n'a de son plan, de sa carte et de ses pièces que ce que le jeu lit. L'Atelier lit les textes entiers (pièces nommées, « pourquoi ») dans `.atelier/lieux/<lieu>/`, écrits par `pnpm lieu <lieu>`. Si cette copie manque, l'Atelier refuse d'ouvrir ce lieu et dit quoi lancer. Si elle ne va plus avec le plan, il ouvre la dernière fabrication pour qu'on puisse corriger, sans sa foule si elle seule est devenue fausse, et le dit à chaque commande (sortie d'erreur et `alertes`), dans `comparer` et dans la page. Si même sa carte ne se lit plus, lui seul reste fermé, avec la faute. Les autres lieux s'ouvrent toujours. Une ressource mal réservée dans un `lot.json` se lit au même endroit: l'Atelier marche, `pnpm build` la refuse. Relancer aussi `pnpm lieu <lieu>` après l'ajout d'un `lot.json`.
 
 ## Commandes
 
@@ -32,11 +32,11 @@ pnpm atelier comparer | annuler | abandonner | enregistrer [--malgre "raison"]
 pnpm atelier etat | page [espace] | arreter | aide
 ```
 
-- **Session**: la première commande la lance (environ 7 s), les suivantes la réutilisent. Elle s'éteint seule après 30 minutes sans appel (`ATELIER_VEILLE_MIN`), ou par `pnpm atelier arreter`. Son état (port, pid, journal, images) vit dans `.atelier/` du paquet, ignoré par git: chaque arbre de travail a donc sa session, sans collision. `ATELIER_DOSSIER` déplace ce dossier.
+- **Session**: la première commande la lance (environ 7 s), les suivantes la réutilisent. Elle s'éteint seule après 30 minutes sans appel (`ATELIER_VEILLE_MIN`), ou par `pnpm atelier arreter`. Les opérations en attente survivent à la session (`en-attente.json`): la suivante les reprend et le dit, `pnpm atelier abandonner` les oublie. Son état (port, pid, journal, images) vit dans `.atelier/` du paquet, ignoré par git: chaque arbre de travail a donc sa session, sans collision. `ATELIER_DOSSIER` déplace ce dossier.
 - **Sorties**: du JSON compact sur une ligne (`image` est un chemin absolu), sauf `objets` (texte à tabulations, `--json` pour du JSON) et `aide`. Codes de sortie: 0 réussi, 1 refusé par l'Atelier (lieu inconnu, opération impossible), 2 commande mal écrite, 3 session en panne.
 - **Sans mémoire cachée**: `voir` et `planche` repartent toujours du moment par défaut (jour 1, printemps, midi, temps clair, acte 1) et des options de la ligne. Seuls restent d'une commande à l'autre les témoins posés et les opérations en mémoire.
 - **Repère**: un intérieur ouvert se lit dans ses propres coordonnées (celles de son fichier), un lieu dans celles de sa carte. x vers l'est, y vers le sud, en mètres. Rotation: 0 façade au sud, 1 à l'est, 2 au nord, 3 à l'ouest.
-- **Sources modifiées**: quand un fichier de `src/` ou de `donnees/` change, la vue suivante recharge la page et rejoue les opérations, l'espace ouvert et les témoins.
+- **Sources modifiées**: quand un fichier de `src/` ou de `donnees/` change, la vue suivante recharge la page et rejoue les opérations, l'espace ouvert et les témoins. Des opérations qui ne tiennent plus sur les données relues sont oubliées, et la réponse les nomme.
 
 ### Caméras (`--vue`)
 
@@ -195,6 +195,8 @@ Les images `places-armoire-maison-rdc.webp` et `comparer-cafe.webp` de `docs/pro
 
 - La source seule est modifiée (`plan/interieurs/<id>.json`, `plan/dehors/*.json`, `logements/<id>.json`), puis `pnpm lieu` refabrique: jamais d'écriture directe dans les fichiers fabriqués.
 - Un meuble posé s'insère après le dernier meuble de même type, pour que le changement tienne en une ligne de la source.
+- Ce qu'une opération n'a pas changé (la place d'un meuble qu'on tourne) garde ce que dit la source. Si elle remplace une place ou un sens plus récent que ce que montrait la page, c'est fait, et `avis` le dit (`comparer`, `enregistrer`, la page).
+- Un fichier du plan ou d'un logement retouché par un autre programme pendant l'enregistrement: rien n'est écrit, le fichier est nommé.
 - Tout ou rien: le lot entier est validé (schéma du plan, chargeur du jeu, contrôle) avant toute écriture.
 - Les écritures de la session ne marquent pas la page comme périmée: elle recharge seulement ce qui a changé.
 

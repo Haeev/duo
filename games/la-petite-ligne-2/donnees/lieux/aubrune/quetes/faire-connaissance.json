@@ -424,6 +424,27 @@
         {
           "id": "honorine",
           "objective": "Honorine a une histoire pour vous, Grand-Route. Une moitié pour toi, l'autre pour ta moitié: allez-y chacun.",
+          "objectives": [
+            {
+              "when": [
+                {
+                  "type": "remembered",
+                  "key": "aubrune.voisins.honorine-moitie",
+                  "of": "actor"
+                },
+                {
+                  "type": "not",
+                  "condition": {
+                    "type": "remembered",
+                    "key": "aubrune.voisins.honorine-moitie",
+                    "of": "other"
+                  }
+                }
+              ],
+              "text": "Tu as le début de l'histoire. Honorine garde la fin pour ta moitié: à elle d'aller l'entendre.",
+              "target": null
+            }
+          ],
           "doneText": "Honorine a donné une moitié d'histoire à chacun.",
           "readHint": false,
           "target": {
@@ -576,7 +597,7 @@
         },
         {
           "id": "bruit-jeanne-lance",
-          "objective": "Jeanne a un second pari, sur la place: ce qu'on dit au bourg ne revient jamais entier.",
+          "objective": "Jeanne a un second pari: ce qu'on dit au bourg ne revient jamais entier. Va le lui demander.",
           "doneText": "Jeanne a lancé le bruit du croissant.",
           "target": {
             "villager": "jeanne"
@@ -1266,6 +1287,52 @@
           "id": "bruit-jeanne-versions",
           "objective": "Ambroise et Honorine n'ont pas lu la même chose. Chacun de vous en a entendu un: rapporte ta version à Jeanne.",
           "objectives": [
+            {
+              "when": [
+                {
+                  "type": "remembered",
+                  "key": "aubrune.bruit.version-ambroise-dite"
+                },
+                {
+                  "type": "remembered",
+                  "key": "aubrune.bruit.honorine-entendu",
+                  "of": "other"
+                },
+                {
+                  "type": "not",
+                  "condition": {
+                    "type": "remembered",
+                    "key": "aubrune.bruit.honorine-entendu",
+                    "of": "actor"
+                  }
+                }
+              ],
+              "text": "Jeanne a la version d'Ambroise. Il lui manque celle d'Honorine: c'est à ta moitié de la raconter.",
+              "target": null
+            },
+            {
+              "when": [
+                {
+                  "type": "remembered",
+                  "key": "aubrune.bruit.version-honorine-dite"
+                },
+                {
+                  "type": "remembered",
+                  "key": "aubrune.bruit.ambroise-entendu",
+                  "of": "other"
+                },
+                {
+                  "type": "not",
+                  "condition": {
+                    "type": "remembered",
+                    "key": "aubrune.bruit.ambroise-entendu",
+                    "of": "actor"
+                  }
+                }
+              ],
+              "text": "Jeanne a la version d'Honorine. Il lui manque celle d'Ambroise: c'est à ta moitié de la raconter.",
+              "target": null
+            },
             {
               "when": [
                 {

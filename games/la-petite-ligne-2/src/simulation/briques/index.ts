@@ -19,7 +19,15 @@ import { refuseVehicle, useVehicle } from '../vehicules/cible';
 import { tram } from '../tramway/porte';
 import { isAboard } from '../tramway/places';
 import type { GameSystem, SimContext } from '../noyau/systemes';
-import { judgePress, notePicked, noteGroundTaken } from './appui';
+import {
+  aimAround,
+  judgePress,
+  noteBusy,
+  noteGroundTaken,
+  notePicked,
+  pressedWhileBusy,
+  type Verdict,
+} from './appui';
 import { sleepThroughNight } from './dormir';
 import { gestureOf, gestureTicks } from './geste';
 import { postureOf } from './postures';
@@ -240,6 +248,7 @@ function finishGestures(sim: SimContext): [boolean, boolean] {
 /** Écrit la cible de chaque joueur dans l'état, quand elle change. */
 function updateAims(sim: SimContext, justTook: readonly [boolean, boolean]): void {
   for (const player of PLAYERS) {
+    noteBusy(sim, player);
     const actor = sim.world.players[player];
     const aim = aimOf(sim, player)?.id ?? null;
     if (justTook[player] || (actor.aim !== null && isGroundGone(sim, actor.aim)))
@@ -248,6 +257,16 @@ function updateAims(sim: SimContext, justTook: readonly [boolean, boolean]): voi
     actor.aim = aim;
     sim.touch('players');
   }
+}
+
+/** Un appui perdu ou refusé. Vrai: pris, ni le filet ni l'appareil photo en main ne partent à sa place. */
+function lose(
+  sim: SimContext,
+  player: PlayerIndex,
+  { refusal }: Extract<Verdict, { act: false }>,
+): true {
+  if (refusal !== null) sim.emit({ type: 'refused', player, ...refusal });
+  return true;
 }
 
 /** L'appui sur la touche d'action. Vrai: il s'est perdu ou a été refusé, rien d'autre ne l'emploie. */
@@ -264,12 +283,10 @@ function press(
     seen?.action === 'alarm' && (intent.target === undefined || intent.target === seen.id);
   if (!alarm && !aboard && !canAct(sim, player)) return false;
   const { target, verb, tick = sim.world.tick } = intent;
-  const verdict = judgePress(sim, player, { shown: tick, target, verb }, seen);
-  if (!verdict.act) {
-    if (verdict.refusal !== null) sim.emit({ type: 'refused', player, ...verdict.refusal });
-    // Pris: ni le filet ni l'appareil photo en main ne partent à sa place.
-    return true;
-  }
+  const asked = { shown: tick, target, verb };
+  const verdict = judgePress(sim, player, asked, seen);
+  if (!verdict.act) return lose(sim, player, verdict);
+  if (pressedWhileBusy(sim, player, asked)) return true;
   const { aim } = verdict;
   if (alarm && aim !== null) {
     perform(sim, player, aim.kind, aim.id, aim.action, null);
@@ -279,7 +296,13 @@ function press(
   // aux autres systèmes.
   if (aim === null) {
     const meal = heldMeal(sim, player);
-    if (meal !== null) eatFrom(sim, player, meal.from);
+    if (meal === null) return false;
+    // L'écran ne montrait rien, mais la bulle va paraître ou vient de s'effacer: jamais par surprise.
+    const near = target === null ? aimAround(sim, player, seen) : null;
+    if (near?.act === false) return lose(sim, player, near);
+    if (meal.refusal !== null)
+      sim.emit({ type: 'refused', player, reason: meal.refusal, target: null });
+    else eatFrom(sim, player, meal.from);
     return false;
   }
   if (aim.refusal !== null)
