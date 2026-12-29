@@ -49,8 +49,6 @@ function pendingOf(world: object): [Pending | null, Pending | null] {
 
 const PLAYERS: readonly PlayerIndex[] = [0, 1];
 
-/** Après la prise d'un objet au sol, la touche ne passe pas de porte (s): cet appui était pour lui. */
-const PICKUP_GRACE = 0.3;
 /** Pas où l'objet au sol visé par chaque joueur a disparu, pris par lui ou par l'autre. */
 const taken = new WeakMap<object, [number, number]>();
 
@@ -61,12 +59,19 @@ function markTaken(world: { readonly tick: number }, player: PlayerIndex): void 
 }
 
 /**
- * Appui parti pour un objet au sol qui vient de disparaître, alors que la cible est devenue la porte
- * derrière lui. `shown`: le pas que l'écran du joueur montrait à l'appui.
+ * Appui parti pour un objet au sol qui vient de disparaître: il ne sert à rien d'autre. `gone`: l'écran
+ * montrait encore l'objet; `late`: il ne le montre plus depuis moins de `pickGraceSeconds`, le doigt
+ * était déjà parti. `shown`: le pas que l'écran du joueur montrait à l'appui.
  */
-function meantForGround(world: object, player: PlayerIndex, shown: number): boolean {
-  const at = taken.get(world)?.[player];
-  return at !== undefined && shown < at + PICKUP_GRACE * SIM_HZ;
+function pressForGround(
+  sim: SimContext,
+  player: PlayerIndex,
+  shown: number,
+): 'gone' | 'late' | null {
+  const at = taken.get(sim.world)?.[player];
+  if (at === undefined || shown >= at + sim.content.settings.gestures.pickGraceSeconds * SIM_HZ)
+    return null;
+  return shown < at ? 'gone' : 'late';
 }
 
 /** Le meuble de cet identifiant et sa brique, avec l'état modifiable de ses briques. */
@@ -228,7 +233,8 @@ function finishGestures(sim: SimContext): void {
     sim.touch('players');
     if (mine === null) continue;
     perform(sim, player, mine.kind, mine.id, mine.action, mine.clip);
-    if (mine.kind === 'ground') markTaken(sim.world, player);
+    // Ramassage partiel ou refusé: l'objet est toujours là, rien n'a disparu.
+    if (mine.kind === 'ground' && isGroundGone(sim, mine.id)) markTaken(sim.world, player);
   }
 }
 
@@ -257,6 +263,13 @@ export const brickSystem: GameSystem = {
         return;
       }
       if (!aboard && !canAct(sim, player)) return;
+      const press = pressForGround(sim, player, intent.tick ?? sim.world.tick);
+      if (press !== null && aim?.kind !== 'ground') {
+        // Un appui en retard se perd sans un mot: l'écran montre déjà la cible suivante.
+        if (press === 'gone')
+          sim.emit({ type: 'refused', player, reason: 'gone', target: aim?.id ?? null });
+        return;
+      }
       // Sans cible: un plat en main se mange (cahier 5, CA-09). Le reste (filet, appareil) revient
       // aux autres systèmes.
       if (aim === null) {
@@ -264,10 +277,7 @@ export const brickSystem: GameSystem = {
         if (meal !== null) eatFrom(sim, player, meal.from);
         return;
       }
-      const shown = intent.tick ?? sim.world.tick;
-      if (aim.action === 'passage' && meantForGround(sim.world, player, shown))
-        sim.emit({ type: 'refused', player, reason: 'gone', target: aim.id });
-      else if (aim.refusal !== null)
+      if (aim.refusal !== null)
         sim.emit({ type: 'refused', player, reason: aim.refusal, target: aim.id });
       else begin(sim, player, aim.kind, aim.id, aim.action, aim.x, aim.y);
     } else if (intent.type === 'alarm_decline') {

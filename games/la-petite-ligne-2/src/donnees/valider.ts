@@ -4,6 +4,7 @@
  * durée permise. Renvoie la liste des problèmes, vide si tout va bien.
  */
 import { terrainProblem } from './carte';
+import { DOORS, doorSills, wallTest } from './seuils';
 import type { Content, PlaceContent } from './charger';
 import { drain, type Steps } from './etapes';
 import { placeCard, placeIsKnown } from './lieux';
@@ -658,12 +659,35 @@ function checkLargePlace(content: Content, place: PlaceContent, problems: string
         );
   }
   const doors = map.doors ?? {};
+  const sills = doorSills(map, DOORS.width);
+  const isWall = wallTest(map);
   for (const [id, door] of Object.entries(doors)) {
     const where = `${at}, porte ${id}`;
     const target = doors[door.to];
     if (target === undefined) problems.push(`${where}: porte d'arrivée inconnue « ${door.to} »`);
     else if (target.to !== id) problems.push(`${where}: « ${door.to} » ne ramène pas ici`);
     if (!within({ x: door.x, y: door.y, w: 0, h: 0 })) problems.push(`${where}: hors de la carte`);
+    // Un passage large tient dans le mur qui le porte: derrière tout son seuil, rien que du plein.
+    const sill = sills[id];
+    if (door.width !== undefined && sill?.kind === 'wall') {
+      const half = sill.halfWidth - 1e-6;
+      const room = place.interiors.find(
+        ({ at: o, width, height }) =>
+          door.x >= o.x && door.y >= o.y && door.x < o.x + width && door.y < o.y + height,
+      );
+      for (let t = -half; ; t = Math.min(half, t + 0.5)) {
+        const x = Math.floor(sill.x - sill.nx * 0.5 - sill.ny * t);
+        const y = Math.floor(sill.y - sill.ny * 0.5 + sill.nx * t);
+        // Dedans, le mur s'arrête aux coins de la pièce (celui d'après est à la voisine).
+        const along = sill.nx === 0 ? x - (room?.at.x ?? 0) : y - (room?.at.y ?? 0);
+        const length = room === undefined ? Infinity : sill.nx === 0 ? room.width : room.height;
+        if (!isWall(x, y) || (room !== undefined && (along < 0 || along >= length))) {
+          problems.push(`${where}: large de ${String(door.width)} m, plus que le mur qui la porte`);
+          break;
+        }
+        if (t === half) break;
+      }
+    }
     for (const c of door.opens ?? []) checkCondition(content, c, where, problems);
   }
   const objectIds = new Set(map.objects.map((o) => o.id));

@@ -3,6 +3,10 @@ import { describe, expect, it } from 'vitest';
 import { loadContent } from '../src/donnees/charger';
 import { sillObjectId } from '../src/donnees/seuils';
 import { aimOf } from '../src/simulation/briques/visee';
+import { DECOR_MANIFEST } from '../src/rendu/lieu/decors-manifeste';
+import { SIM_HZ } from '../src/simulation/noyau/constantes';
+import { bodyCollides, type Blockers } from '../src/simulation/noyau/grille';
+import { currentBlockers } from '../src/simulation/noyau/obstacles';
 import type { Sim } from '../src/simulation/noyau/pas';
 import { interiorAt } from '../src/simulation/lieux/portes';
 import { dataFiles, newSim } from './aides';
@@ -76,6 +80,55 @@ describe('la bouche du tunnel', () => {
   });
 });
 
+describe('la maçonnerie ne se traverse pas', () => {
+  const ouvert = (): Blockers => {
+    const sim = partie();
+    sim.world.progress.memory['aubrune.verrou.v4'] = { v: true, by: 'duo', day: 1 };
+    const b = currentBlockers(CONTENT, sim.world);
+    if (b === null) throw new Error('obstacles absents');
+    return b;
+  };
+  const { radius } = CONTENT.settings.movement;
+
+  it('KB03: dans la galerie, les pieds de l’arc sont dans la paroi, qui arrête', () => {
+    const largeur = DECOR_MANIFEST.models['tunnel-mouth']?.size.w ?? 0;
+    expect(largeur).toBeLessThanOrEqual(5);
+    const b = ouvert();
+    expect(
+      [-0.1, 0.2, 4.8, 5.1].every((x) => bodyCollides(b, TUNNEL.x + x, TUNNEL.y + 35.5, radius)),
+    ).toBe(true);
+  });
+
+  it('KB02: dehors, on n’entre que sous l’arc', () => {
+    const entre = (x: number): boolean => {
+      const sim = partie();
+      sim.world.players[0].body = { x, y: 53.4, facing: -SUD, speed: 0 };
+      run(sim, 4, { moveY: -1 });
+      const { body } = sim.world.players[0];
+      return interiorAt(PLACE, body.x, body.y) === 'tunnel';
+    };
+    expect([361, 362, 362.5, 363.5].map(entre)).toEqual([true, true, true, true]);
+    expect([359.5, 364.6, 365.5, 366.5].map(entre)).toEqual([false, false, false, false]);
+  });
+
+  it('KB01: portillon de la berge ouvert, on passe par la baie, pas à travers les murets', () => {
+    const b = ouvert();
+    expect([142.4, 143.5, 144.6].map((x) => bodyCollides(b, x, 124.5, radius))).toEqual([
+      true,
+      false,
+      true,
+    ]);
+    // Le chemin des habitants (me - mp) suit l'axe de la baie.
+    const { me, mp } = PLACE.map.graph?.nodes ?? {};
+    if (me === undefined || mp === undefined) throw new Error('nœuds du moulin absents');
+    for (let t = 0; t <= 1; t += 0.02)
+      expect(
+        bodyCollides(b, me.x + (mp.x - me.x) * t, me.y + (mp.y - me.y) * t, radius),
+        `à ${t.toFixed(2)} du chemin`,
+      ).toBe(false);
+  });
+});
+
 describe('KY02: un objet au sol et la porte d’une maison', () => {
   const PORTE = 'maison-rdc-porte';
   const seuil = PLACE.map.doors?.[PORTE] ?? { x: 0, y: 0, facing: 0 };
@@ -144,6 +197,85 @@ describe('KY02: un objet au sol et la porte d’une maison', () => {
     expect(dedans()).toBe(false);
   });
 
+  /** Pose une pile sur le seuil, la fait prendre par `qui`, puis appuie `delai` s après. */
+  const appuiApres = (
+    qui: 'soi' | 'autre',
+    delai: number,
+  ): { events: string[]; dedans: boolean } => {
+    const sim = devant({ x: seuil.x + vx * 0.2, y: seuil.y + vy * 0.2 });
+    run(sim, 0.1);
+    if (qui === 'soi') send(sim, 0, { type: 'act' });
+    else sim.world.places.aubrune?.ground.pop();
+    for (let i = 0; i < 60 && (sim.world.places.aubrune?.ground.length ?? 0) > 0; i++)
+      run(sim, 1 / SIM_HZ);
+    if (qui === 'autre') run(sim, 1 / SIM_HZ);
+    const pris = sim.world.tick;
+    run(sim, delai);
+    const events = send(sim, 0, { type: 'act', tick: pris + Math.round(delai * SIM_HZ) });
+    const { body } = sim.world.players[0];
+    return {
+      events: events.flatMap((e) => (e.type === 'refused' ? [e.reason] : [])),
+      dedans: interiorAt(PLACE, body.x, body.y) !== null,
+    };
+  };
+  for (const qui of ['soi', 'autre'] as const)
+    it(`KZ01, KB04: prise par ${qui}: à 0,2 s l’appui se perd sans « Plus là », à 0,4 s on sort`, () => {
+      expect(appuiApres(qui, 0.2)).toEqual({ events: [], dedans: true });
+      expect(appuiApres(qui, 0.4)).toEqual({ events: [], dedans: false });
+    });
+
+  it('KB05: ramassage partiel, la pile est toujours là: la porte passe tout de suite', () => {
+    const sim = devant({ x: seuil.x + vx * 0.2, y: seuil.y + vy * 0.2 });
+    const actor = sim.world.players[0];
+    actor.toolbar.forEach((_, i) => (actor.toolbar[i] = { item: 'journal', count: 1 }));
+    actor.bag?.slots.forEach((_, i) => {
+      if (actor.bag !== null) actor.bag.slots[i] = { item: 'journal', count: 1 };
+    });
+    actor.toolbar[0] = { item: 'bois', count: (CONTENT.items.bois?.stack ?? 1) - 1 };
+    const [pile] = sim.world.places.aubrune?.ground ?? [];
+    if (pile === undefined) throw new Error('pile absente');
+    pile.stack.count = 5;
+    send(sim, 0, { type: 'act' });
+    for (let i = 0; i < 60 && pile.stack.count === 5; i++) run(sim, 1 / SIM_HZ);
+    expect(sim.world.places.aubrune?.ground[0]?.stack.count).toBe(4);
+    send(sim, 0, { type: 'act', tick: sim.world.tick });
+    expect(interiorAt(PLACE, actor.body.x, actor.body.y)).toBeNull();
+  });
+
+  it('GARDE-03: l’appui parti pour la pile ne part pas non plus sur un habitant', () => {
+    const sim = devant({ x: seuil.x - vx * 0.1, y: seuil.y - vy * 0.1 });
+    run(sim, 0.1);
+    const vu = sim.world.tick;
+    const place = sim.world.places.aubrune;
+    const achille = place?.villagers.achille;
+    if (place === undefined || achille === undefined) throw new Error('Achille absent');
+    place.ground.pop();
+    run(sim, 0.1);
+    const { body } = sim.world.players[0];
+    achille.body = { ...achille.body, x: body.x + vx * 0.3, y: body.y + vy * 0.3 };
+    send(sim, 0, { type: 'act', tick: vu });
+    expect([sim.world.players[0].talk, sim.world.players[0].gesture]).toEqual([null, null]);
+  });
+
+  it('KZ02: ce que l’on a posé soi-même devant sa porte ne retient pas; l’autre peut le ramasser', () => {
+    const sim = devant({ x: 0, y: 0 });
+    const place = sim.world.places.aubrune;
+    if (place === undefined) throw new Error('état d’Aubrune absent');
+    place.ground.length = 0;
+    const [a, b] = sim.world.players;
+    a.toolbar[0] = { item: 'bois', count: 3 };
+    send(sim, 0, { type: 'drop', from: { area: 'toolbar', index: 0 } });
+    expect(place.ground).toMatchObject([{ by: 0 }]);
+    a.body = { ...a.body, x: a.body.x - vx * 0.3, y: a.body.y - vy * 0.3 };
+    b.body = { ...a.body };
+    expect(aimOf(sim, 0)).toMatchObject(porte);
+    expect(aimOf(sim, 1)?.kind).toBe('ground');
+    run(sim, 0.1);
+    send(sim, 0, { type: 'act', tick: sim.world.tick });
+    expect(interiorAt(PLACE, a.body.x, a.body.y)).toBeNull();
+    expect(place.ground).toHaveLength(1);
+  });
+
   it('KZ03: un habitant dans l’embrasure se vise de même, que la pile soit là ou non lue avant', () => {
     const fournil = PLACE.map.doors?.['porte-fournil'] ?? { x: 0, y: 0 };
     const vise = (pile: number | null): string | undefined => {
@@ -199,5 +331,17 @@ describe('KY08: « above » est contrôlé au chargement', () => {
         poser(f, 'halte', { x: 360, y: 40, w: 4, h: 4 });
       }),
     ).toMatch(/« above » recoupe celui de/);
+  });
+
+  it('une porte plus large que le mur qui la porte est refusée', () => {
+    const large = (width: number): string =>
+      fautes((f) => {
+        const room = f[piece('maison-rdc')] as { doors?: Record<string, { width?: number }> };
+        const door = room.doors?.['maison-rdc-porte'];
+        if (door === undefined) throw new Error('porte de la maison absente');
+        door.width = width;
+      });
+    expect(large(1)).toBe('');
+    expect(large(5)).toContain('porte maison-rdc-porte: large de 5 m, plus que le mur');
   });
 });
