@@ -259,8 +259,8 @@ def _lorry_au_ballast(s, ctx):
             g = 0.085 + 0.03 * ((i * 7) % 3) / 2
             s.octa(g, g * 0.8, g, at(x + math.cos(a) * d, y + haut + g * 0.3, z + math.sin(a) * d, a), "pierre", pierres[i % len(pierres)], dessus=pierres[2])
 
-    tas(-0.82, 0.43, 0.0, 0.4, 0.17, 6, 1.3)
-    tas(0.55, 0.0, -0.02, 0.95, 0.62, 21, 0.4)
+    tas(-0.82, 0.43, 0.0, 0.4, 0.17, 5, 1.3)
+    tas(0.55, 0.0, -0.02, 0.95, 0.62, 20, 0.4)
     return {}
 
 
