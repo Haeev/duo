@@ -9,6 +9,7 @@ La musique ne joue pas en continu et ne se choisit pas dans le code: une **table
 | `donnees/musique.json` | `zones` (zones de la carte qui comptent, par lieu), `bands` (tranches horaires), `tracks` (morceaux et leurs tiges), `jingles`, `pacings` (rythme des silences), `rules` (contexte vers morceau), `modifiers` (couches), `jingleRules` (événement vers jingle), `arrivals` (thème d'arrivée par lieu), `timing`, `defaults` |
 | `schemas.ts`, `table.ts`, `contenu.ts` | schémas Valibot, références croisées (un morceau, un rythme, une tranche ou un jingle inconnu: l'erreur nomme le champ), puis noms du contenu (lieu, zone, intérieur, scène, fête) |
 | `choix.ts` | logique pure: `choose(table, contexte)` rend le morceau et les couches, `jingleForEvent` le jingle d'un événement |
+| `lancement.ts` | la table chez le joueur: l'entrée fautive est écartée et dite au journal, le jeu démarre toujours |
 | `rythme.ts` | `Pacer`: plage de jeu, silence voulu, retour |
 | `zones.ts` | intérieur ou zone de la carte sous le joueur, et sa tenue (`timing.zoneHoldSeconds`, `doorHoldSeconds`) |
 | `regie.ts`, `index.ts` | Web Audio: tiges synchrones, fondu enchaîné, passe-bas, recul sous les jingles; `createGameMusic` |
@@ -46,6 +47,7 @@ Pendant un air joué par les joueurs, la régie se tait (`hush`; pour celui qui 
 ## Recette: ajouter une règle, une couche, un jingle, un lieu
 
 - **Règle** (une ligne de `rules`): `{ "id": "bourg-hiver", "when": { "seasons": ["winter"], "bands": ["matin"] }, "play": "bourg-aube", "pacing": "normal" }`, placée avant les règles plus générales.
+- **Soirée, fête** (champs facultatifs d'une règle): `"entrance": true` coupe le silence en cours quand la règle prend la main; `"without": ["nuit-depouillee"]` refuse une couche; `outside` dans `when` nomme les zones où elle ne vaut pas.
 - **Couche** (une ligne de `modifiers`): `{ "id": "brume", "when": { "weathers": ["mist"] }, "stemsDb": { "air": -4 }, "lowpassHz": 4000 }`.
 - **Jingle**: fichier rendu (fonction de `JINGLES` dans `aubrune.py`), entrée de `jingles` (`volumeDb`, `duckDb`, `seconds` mesurés), ligne de `jingleRules` (`on`, `where`, `audience`).
 - **Lieu**: `music` de son `lieu.json` (un morceau de jour, un de nuit) suffit; des règles dans `rules` (`places`) pour l'affiner, un thème d'arrivée dans `arrivals`. Sans l'un ni l'autre, son ambiance seule.
@@ -59,8 +61,8 @@ Une zone de musique tracée exprès par le plan (`musicZones` de la carte: `[{ "
 1. Trouve l'identifiant: une zone de `zones` de la carte du lieu, ou le nom de fichier d'un de ses `interieurs/`.
 2. Nomme-le dans `zones` de `musique.json`: `"aubrune": { "r": "riviere", "eglise": "eglise" }`.
 3. Ajoute une règle avant les règles générales du lieu, toujours avec `places`: `{ "id": "eglise", "when": { "places": ["aubrune"], "zones": ["eglise"] }, "play": "bourg-nuit", "pacing": "rare" }`.
-4. Rien d'autre: une zone compte après `timing.zoneHoldSeconds` (une simple traversée ne change rien), une porte passée après `timing.doorHoldSeconds`, et le morceau quitté depuis moins de `timing.resumeSeconds` reprend où il en était.
-5. `pnpm test`: un lieu, une zone, une scène ou une fête mal écrits sont refusés avec le nom de la règle (`contenu.ts`), en jeu comme dans les essais.
+4. Rien d'autre: une zone compte après `timing.zoneHoldSeconds` (une simple traversée ne change rien), une porte passée après `timing.doorHoldSeconds`, à l'arrêt après `timing.stillHoldSeconds`. La position de l'air suit l'heure de session, la même sur les deux machines.
+5. `pnpm test`: un lieu, une zone, une scène ou une fête mal écrits sont refusés avec le nom de la règle (`contenu.ts`) dans les essais; en jeu, la règle fautive est seulement écartée. Une scène ou une fête d'un lieu à lots: nomme ce lieu dans `places`.
 
 Exemple complet, lieu factice compris: `tests/musique-lieux.test.ts`.
 
@@ -74,6 +76,8 @@ Exemple complet, lieu factice compris: `tests/musique-lieux.test.ts`.
 import { createGameMusic } from './audio/musique';
 
 const music = createGameMusic({
+  storage, // machineStorage(duo.storage, ...)
+  sessionNow: () => duo.net.sessionTimeMs(),
   audio: duo.audio,
   view: session.view,
   random: duo.random('musique'),

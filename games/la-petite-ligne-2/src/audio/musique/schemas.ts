@@ -42,6 +42,8 @@ export const WhenSchema = v.strictObject({
   places: v.exactOptional(v.array(IdSchema)),
   /** Zone où se tient le joueur de cette machine: nom donné par le plan (`musicZones`) ou par `zones` de la table. */
   zones: v.exactOptional(v.array(IdSchema)),
+  /** Zones où la règle ne vaut pas (la valse du quai loin du quai); sans zone, elle vaut. */
+  outside: v.exactOptional(v.array(IdSchema)),
   bands: v.exactOptional(v.array(IdSchema)),
   weathers: v.exactOptional(v.array(v.picklist(WEATHERS))),
   seasons: v.exactOptional(v.array(v.picklist(SEASONS))),
@@ -59,6 +61,13 @@ export const RuleSchema = v.strictObject({
   /** Morceau à jouer, ou `null`: silence voulu (l'ambiance seule). */
   play: v.nullable(IdSchema),
   pacing: IdSchema,
+  /**
+   * Vrai: en prenant la main, la règle coupe le silence en cours et repart d'une plage de jeu
+   * entière. Pour ce qui dure peu et doit s'entendre dès son début (veillée, fête, 5 h 12).
+   */
+  entrance: v.exactOptional(v.boolean()),
+  /** Couches (`modifiers`) que cette règle refuse, même quand leurs conditions conviennent. */
+  without: v.exactOptional(v.array(IdSchema)),
 });
 export type Rule = v.InferOutput<typeof RuleSchema>;
 
@@ -116,13 +125,21 @@ export const MusicTableSchema = v.strictObject({
      * passerelle des Jardins (9 m, 12 s quand un besoin à zéro divise l'allure par deux).
      */
     zoneHoldSeconds: v.pipe(FiniteSchema, v.minValue(0), v.maxValue(30)),
+    /**
+     * Le même temps (s) à l'arrêt, sans interruption: qui se pose (pêcher, s'asseoir) est là pour de
+     * bon. À l'arrêt: sous `stillSpeed` (m/s).
+     */
+    stillHoldSeconds: v.pipe(FiniteSchema, v.minValue(0), v.maxValue(30)),
+    stillSpeed: v.pipe(FiniteSchema, v.minValue(0), v.maxValue(2)),
     /** Le même temps (s) quand on passe une porte: entrer quelque part est un choix, pas un passage. */
     doorHoldSeconds: v.pipe(FiniteSchema, v.minValue(0), v.maxValue(30)),
     /**
-     * Un morceau quitté depuis moins longtemps (s) reprend où il en était, au lieu de repartir du
-     * début. Après un silence voulu, il repart toujours du début.
+     * Un air se joue à la position que donne l'heure de session, pour que deux machines côte à côte
+     * l'entendent ensemble. Écart (s) à partir duquel il se recale (après une pause), et temps (s)
+     * pendant lequel cet écart doit durer.
      */
-    resumeSeconds: v.pipe(FiniteSchema, v.minValue(0), v.maxValue(1800)),
+    resyncSeconds: v.pipe(FiniteSchema, v.minValue(0.05), v.maxValue(10)),
+    resyncHoldSeconds: v.pipe(FiniteSchema, v.minValue(0), v.maxValue(30)),
     /** Délai minimal (s) entre deux lectures du même jingle. */
     jingleCooldownSeconds: v.pipe(FiniteSchema, v.minValue(0), v.maxValue(20)),
     /** Les gestes de l'autre joueur: jingle un peu plus bas (dB). */

@@ -109,8 +109,11 @@ export interface InterfaceOptions {
   readonly keysOf?: KeysOf;
   /** Animations réduites (`duo.ui.reducedMotion`); le réglage de l'ordinateur compte aussi. */
   readonly reducedMotion?: boolean;
-  /** Avis déjà vus (course, mode déco) gardés sur cette machine; absent: le stockage de la page. */
-  readonly storage?: Pick<Storage, 'getItem' | 'setItem'>;
+  /**
+   * Avis déjà vus (course, mode déco) gardés sur cette machine. `null`: rien n'est gardé (essais,
+   * pages de démonstration); le jeu donne toujours le sien.
+   */
+  readonly storage: Pick<Storage, 'getItem' | 'setItem'> | null;
   /** Branchements des onglets du carnet (sources de lecture, réglages, éditeur de personnage). */
   readonly notebook?: NotebookExtras;
   /** Babil: une syllabe à jouer (lot L9). */
@@ -259,10 +262,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
   // Fêtes et veillées annoncées: avis la veille au soir et à l'ouverture, ligne du coup d'œil.
   const agenda = createAgendaHud(layer, view.content);
   let glanceUntil = -1;
-  const runHint = createRunHint(
-    view.content,
-    options.storage ?? (typeof localStorage === 'undefined' ? null : localStorage),
-  );
+  const runHint = createRunHint(view.content, options.storage);
   // Répliques qui ouvrent un écran (`opens` des données): la table des écrans ouvrables.
   const dialogueScreens = createDialogueScreens(
     {
@@ -475,7 +475,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       render: options.deco?.render ?? null,
       modelHeight: (model) => DECOR_MANIFEST.models[model]?.size.h ?? null,
       ...(options.deco?.keysOf === undefined ? {} : { keysOf: options.deco.keysOf }),
-      storage: options.storage ?? (typeof localStorage === 'undefined' ? null : localStorage),
+      storage: options.storage,
     }),
   );
 

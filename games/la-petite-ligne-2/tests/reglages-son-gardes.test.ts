@@ -18,8 +18,20 @@ describe('volume gardé par Duo', () => {
   it('le curseur règle les effets et la musique créés pour le jeu sur la même sortie', () => {
     const fake = fakeAudio();
     const audio = fake.host as unknown as Audio;
-    const sound = createGameAudio({ audio, view, random: fakeRandom, cameraYaw: () => 0 });
-    const music = createGameMusic({ audio, view, random: fakeRandom });
+    const sound = createGameAudio({
+      audio,
+      view,
+      random: fakeRandom,
+      cameraYaw: () => 0,
+      storage: null,
+    });
+    const music = createGameMusic({
+      audio,
+      view,
+      random: fakeRandom,
+      sessionNow: () => 0,
+      storage: null,
+    });
     const heard = (): number[] =>
       ['music', 'effects'].flatMap((bus) => fake.into(bus).map((n) => n.gain.value));
     expect(heard().length).toBeGreaterThan(1);
@@ -43,7 +55,7 @@ describe('volume gardé par Duo', () => {
       const audio = fakeAudio().host as unknown as Audio;
       return {
         sound: createGameAudio({ audio, view, random: fakeRandom, cameraYaw: () => 0, storage }),
-        music: createGameMusic({ audio, view, random: fakeRandom, storage }),
+        music: createGameMusic({ audio, view, random: fakeRandom, sessionNow: () => 0, storage }),
       };
     };
     const first = evening();

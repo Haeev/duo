@@ -7,6 +7,7 @@
 import type { PlaceContent } from '../../donnees/charger';
 import type { MapDef } from '../../donnees/schemas/lieu';
 import { insidePolygon } from '../../simulation/lieux/zones';
+import type { MusicTable } from './schemas';
 
 export function zoneIn(zones: MapDef['zones'], x: number, y: number): string | null {
   const cx = Math.floor(x) + 0.5;
@@ -44,29 +45,37 @@ export function heardAt(
 }
 
 /**
- * Zone retenue: une nouvelle zone ne compte qu'après `zoneSeconds` passées hors de l'ancienne (ni
- * une simple traversée, ni longer une limite ne changent la musique), `doorSeconds` seulement quand
- * une porte les sépare; un autre lieu la prend tout de suite.
+ * Zone retenue: une nouvelle zone ne compte qu'après `zoneHoldSeconds` passées hors de l'ancienne
+ * (ni une simple traversée, ni longer une limite ne changent la musique), `stillHoldSeconds` pour
+ * qui s'y arrête, `doorHoldSeconds` quand une porte les sépare; un autre lieu la prend tout de suite.
  */
 export class ZoneFollower {
   private place: string | null = null;
   private heard: HeardZone = { zone: null, indoor: false };
   private away = 0;
+  private still = 0;
 
   constructor(
-    private readonly zoneSeconds: number,
-    private readonly doorSeconds: number,
+    private readonly timing: Pick<
+      MusicTable['timing'],
+      'zoneHoldSeconds' | 'doorHoldSeconds' | 'stillHoldSeconds' | 'stillSpeed'
+    >,
   ) {}
 
-  update(dt: number, place: string, now: HeardZone): string | null {
+  update(dt: number, place: string, now: HeardZone, speed: number): string | null {
+    const { timing } = this;
     const door = now.indoor !== this.heard.indoor;
-    if (now.zone === this.heard.zone && !door) this.away = 0;
-    else this.away += dt;
-    const hold = door || now.indoor ? this.doorSeconds : this.zoneSeconds;
-    if (place !== this.place || this.away >= hold) {
+    const gone = door || now.zone !== this.heard.zone;
+    this.away = gone ? this.away + dt : 0;
+    this.still = gone && speed < timing.stillSpeed ? this.still + dt : 0;
+    const settled =
+      this.away >= (door || now.indoor ? timing.doorHoldSeconds : timing.zoneHoldSeconds) ||
+      this.still >= timing.stillHoldSeconds;
+    if (place !== this.place || (gone && settled)) {
       this.place = place;
       this.heard = now;
       this.away = 0;
+      this.still = 0;
     }
     return this.heard.zone;
   }
