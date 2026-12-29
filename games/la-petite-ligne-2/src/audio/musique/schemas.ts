@@ -33,6 +33,8 @@ export const JingleSchema = v.strictObject({
   volumeDb: Db,
   /** Écart (dB) dont la musique recule pendant le jingle. */
   duckDb: v.pipe(FiniteSchema, v.minValue(-24), v.maxValue(0)),
+  /** Vrai: il attend `jingleGroupSeconds` avant de sonner, un plus important peut le suivre. */
+  yields: v.exactOptional(v.boolean()),
   /** Durée du fichier (s), pour rendre la musique à la fin du jingle. */
   seconds: v.pipe(FiniteSchema, v.minValue(0.5), v.maxValue(10)),
 });
@@ -171,6 +173,13 @@ export const MusicTableSchema = v.strictObject({
     resyncFadeSeconds: v.pipe(FiniteSchema, v.minValue(0.05), v.maxValue(2)),
     /** Fondu (s) d'entrée d'une veillée ou d'une fête (`entrance`). */
     entranceFadeSeconds: v.pipe(FiniteSchema, v.minValue(0.5), v.maxValue(20)),
+    /** Descente du train: le thème d'arrivée attend la fin du bruit du train qui s'arrête (s). */
+    trainStopSeconds: v.pipe(FiniteSchema, v.minValue(0), v.maxValue(20)),
+    /**
+     * Des jingles nés à moins de cet écart (s), seul le plus important sonne. Les quêtes ne se
+     * relisent pas à chaque pas: la fin d'une suite arrive jusqu'à 0,2 s après sa dernière étape.
+     */
+    jingleGroupSeconds: v.pipe(FiniteSchema, v.minValue(0), v.maxValue(2)),
     /** Délai minimal (s) entre deux lectures du même jingle. */
     jingleCooldownSeconds: v.pipe(FiniteSchema, v.minValue(0), v.maxValue(20)),
     /** Les gestes de l'autre joueur: jingle un peu plus bas (dB). */
@@ -189,7 +198,7 @@ export const MusicTableSchema = v.strictObject({
   /** Tranches horaires (heure de jeu de, à; peut passer minuit), la première qui convient. */
   bands: v.record(IdSchema, v.tuple([Hour, Hour])),
   tracks: v.record(IdSchema, TrackSchema),
-  /** Du plus important au moins important: de ceux d'une même image, seul le premier sonne. */
+  /** Du plus important au moins important: de ceux nés ensemble (`jingleGroupSeconds`), un seul sonne. */
   jingles: v.record(IdSchema, JingleSchema),
   pacings: v.record(IdSchema, PacingSchema),
   /** Le premier gabarit qui convient gagne: les cas précis d'abord, le général ensuite. */

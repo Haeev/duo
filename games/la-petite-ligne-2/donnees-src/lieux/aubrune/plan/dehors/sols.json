@@ -43,7 +43,6 @@
   {"sol": "friche", "poly": [[314, 96], [321, 97], [328, 95.5], [332, 97], [331, 101], [314, 101]], "pourquoi": "le sud de la voie, côté bourg: personne n'y passe, l'herbe y est haute"},
   {"sol": "friche", "poly": [[341, 97], [346, 93], [352, 94], [356, 90.5], [361, 91], [365, 94], [369, 93], [371, 97], [370, 101], [341, 101]], "pourquoi": "la lisière du sud avance dans la friche, jusqu'à la halte"},
   {"sol": "friche", "poly": [[362, 83], [364, 78], [368, 76], [373, 77.5], [377, 81], [383, 82], [383, 89.5], [377, 90], [373, 86], [366, 87.5]], "pourquoi": "le creux de l'est, où l'eau reste: l'herbe y a tout pris"},
-  {"sol": "friche", "poly": [[363, 66], [366, 62], [373, 63], [383, 62], [383, 71], [379, 74], [374, 71], [371, 67], [367, 68]], "pourquoi": "l'herbe au pied du coteau, autour du banc"},
-  {"sol": "friche", "poly": [[372, 95.5], [376, 92.5], [383, 93], [383, 101], [371, 101]], "pourquoi": "le coin sud-est, refermé"}
+  {"sol": "friche", "poly": [[363, 66], [366, 62], [373, 63], [383, 62], [383, 71], [379, 74], [374, 71], [371, 67], [367, 68]], "pourquoi": "l'herbe au pied du coteau, autour du banc"}
  ]
 }

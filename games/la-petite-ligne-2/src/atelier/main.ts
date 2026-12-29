@@ -86,7 +86,7 @@ import {
   showroom,
   standingSpot,
 } from './catalogue';
-import { keepSaved, readSaved } from './enregistre';
+import { keepSaved, readSaved, reasonQuestion } from './enregistre';
 import { findPlaces } from './places';
 import { drawLegend, drawTitle, PLANCHE, plancheViews, type Slot } from './planche';
 import {
@@ -1843,13 +1843,16 @@ window.atelier = api;
  * Rejoue des opérations déjà résolues (le pilote, après un rechargement de la page): hors du
  * contrat `AtelierApi`, elle ne sert qu'à lui.
  */
-function replay(list: readonly SourceOperation[]): { oubliees: string[] } {
+function replay(
+  list: readonly SourceOperation[],
+): ReturnType<NonNullable<typeof window.atelierPilote>['rejouer']> {
   const result = replayOperations(base, list, opened.content);
   files = result.files;
   content = result.content;
   operations = [...result.kept];
   contentChanged();
   return {
+    tombees: result.dropped,
     oubliees: result.dropped.map(
       ({ op, why }) => `${op.op} ${op.op === 'poser' ? op.objet.id : op.id} (${why})`,
     ),
@@ -2062,10 +2065,7 @@ async function saveFromPage(malgre?: string): Promise<void> {
     window.location.search = `?${params.toString()}`;
     return;
   } else if (result.raison === 'controle') {
-    const errors = (result.controle ?? []).filter((c) => c.niveau === 'erreur');
-    const reason = window.prompt(
-      `Le contrôle de cohérence trouve ${String(errors.length)} erreur(s):\n${errors.map((c) => `- ${c.message}`).join('\n')}\n\nEnregistrer malgré tout ? Écris la raison:`,
-    );
+    const reason = window.prompt(reasonQuestion(result));
     if (reason !== null && reason.trim() !== '') {
       await saveFromPage(reason);
       return;

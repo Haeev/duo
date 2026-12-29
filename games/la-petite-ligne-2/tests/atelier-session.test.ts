@@ -1,12 +1,13 @@
 // La session de l'Atelier (`outils/atelier/serveur.ts`) devant une copie entière qui change: la vraie
 // classe, avec un Vite et un navigateur factices (le vrai: `pnpm atelier:essai`).
 import type * as Playwright from '@playwright/test';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import type * as Vite from 'vite';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type * as Entiers from '../outils/lieu/entiers';
+import { direUneFois } from '../outils/atelier/dire';
 import { Session } from '../outils/atelier/serveur';
 
 const disque = vi.hoisted(() => ({
@@ -23,6 +24,21 @@ const pages = vi.hoisted(() => [] as unknown[][]);
 vi.mock('../outils/lieu/entiers.ts', async (original) => ({
   ...(await original<typeof Entiers>()),
   etatDuPaquet: () => disque.etat,
+}));
+/** Les opérations que l'enregistrement a reçues; il refuse toujours: rien ne s'écrit ici. */
+const ecrites = vi.hoisted(() => [] as unknown[]);
+const AVIS = '« banc »: ta place la remplace';
+vi.mock('../outils/atelier/enregistrement.ts', () => ({
+  enregistrerOperations: (ops: unknown[]) => {
+    ecrites.push(ops);
+    return Promise.resolve({
+      enregistre: false,
+      raison: 'essai',
+      fautes: [],
+      controle: [],
+      avis: [AVIS],
+    });
+  },
 }));
 vi.mock('vite', async (original) => ({
   ...(await original<typeof Vite>()),
@@ -48,7 +64,12 @@ function page(): object {
     rejouer: (list: unknown[]) => {
       if (disque.rejeu !== null) throw new Error(disque.rejeu);
       ops = list.filter((op) => !disque.partis.includes((op as { id: string }).id));
-      return { oubliees: disque.partis.map((id) => `retirer ${id} (introuvable)`) };
+      return {
+        oubliees: disque.partis.map((id) => `retirer ${id} (introuvable)`),
+        tombees: list
+          .filter((op) => disque.partis.includes((op as { id: string }).id))
+          .map((op) => ({ op, why: 'introuvable' })),
+      };
     },
   };
   const atelier = {
@@ -71,6 +92,7 @@ function page(): object {
     reinitialiser: () => {
       ops = [];
     },
+    comparer: (notes: unknown) => notes,
     etat: () => ({ lieu, interieur: null, avis: lieu === 'hautefonte' ? 'copie périmée' : null }),
   };
   return {
@@ -94,7 +116,15 @@ vi.mock('@playwright/test', async (original) => ({
 }));
 
 const appel = (
-  methode: 'ouvrir' | 'temoin' | 'objets' | 'operations' | 'appliquer' | 'reinitialiser',
+  methode:
+    | 'ouvrir'
+    | 'temoin'
+    | 'objets'
+    | 'operations'
+    | 'appliquer'
+    | 'reinitialiser'
+    | 'enregistrer'
+    | 'comparer',
   ...args: unknown[]
 ) => ({
   appels: [{ methode, args }],
@@ -236,6 +266,121 @@ describe('session de l’Atelier', () => {
       await autre.stop();
     });
 
+    it('FE05, FH02: la branche d’origine reste avec les opérations: alerte à chaque session, et avant d’enregistrer', async () => {
+      const memoire = path.join(dossier, 'en-attente.json');
+      const alerte = /ATTENTION.*faites sur la branche lot-a.*tu es sur lot-b/s;
+      const premiere = await ouvrir(memoire, 'lot-a');
+      await premiere.run(appel('appliquer', [OP]));
+      await premiere.stop();
+      for (const fois of ['deuxième', 'troisième']) {
+        const une = await ouvrir(memoire, 'lot-b');
+        expect((await une.run(appel('operations'))).avis, fois).toMatch(alerte);
+        await une.run(appel('appliquer', [{ ...OP, id: fois }]));
+        await une.stop();
+      }
+      // La première commande de la session est `enregistrer`: l'alerte vient avant, rien ne s'écrit.
+      ecrites.length = 0;
+      const presse = await ouvrir(memoire, 'lot-b');
+      await expect(presse.run(appel('enregistrer'))).rejects.toThrow(alerte);
+      expect(ecrites).toEqual([]);
+      await presse.run(appel('enregistrer'));
+      expect(ecrites, 'redemandé: écrit').toHaveLength(1);
+      expect((await presse.run(appel('reinitialiser'))).avis).toBeNull();
+      await presse.stop();
+    });
+
+    it('FH02: l’arbre change de branche pendant la session: dit dès la commande suivante', async () => {
+      let branche = 'lot-a';
+      const une = new Session(path.join(dossier, 'en-attente.json'), () => branche);
+      await une.start();
+      expect((await une.run(appel('appliquer', [OP]))).avis).toBeNull();
+      branche = 'lot-b';
+      expect((await une.run(appel('operations'))).avis).toMatch(/ATTENTION.*lot-a.*lot-b/s);
+      await une.stop();
+    });
+
+    it('FH03: une opération qui tombe se garde à part, entière, sans effacer celles d’avant', async () => {
+      const memoire = path.join(dossier, 'en-attente.json');
+      const une = await ouvrir(memoire);
+      const pose = { ...OP, op: 'poser', id: 'a', objet: { id: 'a', x: 3.5, pourquoi: 'là' } };
+      for (const op of [pose, { ...OP, id: 'b' }]) {
+        await une.run(appel('appliquer', [op]));
+        Object.assign(disque, { etat: `sans ${op.id}`, partis: [op.id] });
+        expect((await une.run(appel('operations'))).avis).toContain('en-attente.tombees.json');
+      }
+      const lu = readFileSync(path.join(dossier, 'en-attente.tombees.json'), 'utf8');
+      expect(JSON.parse(lu)).toMatchObject([
+        { branche: 'une-branche', raison: 'introuvable', operation: pose },
+        { operation: { id: 'b' } },
+      ]);
+      await une.stop();
+    });
+
+    it('FE03: le rejeu échoue d’un bloc: tout se garde à part', async () => {
+      const une = await ouvrir(path.join(dossier, 'en-attente.json'));
+      await une.run(appel('appliquer', [OP, { ...OP, id: 'chaise-2' }]));
+      Object.assign(disque, { etat: 'autre', rejeu: 'x is not a function' });
+      const { avis } = await une.run(appel('operations'));
+      expect(avis).toMatch(/2 opération.*chaise-1.*not a function.*chaise-2.*tombees/s);
+      const lu = readFileSync(path.join(dossier, 'en-attente.tombees.json'), 'utf8');
+      expect(JSON.parse(lu)).toHaveLength(2);
+      await une.stop();
+    });
+
+    it('FH06: les fichiers mis de côté se numérotent; la liste seule d’avant se lit', async () => {
+      const memoire = path.join(dossier, 'en-attente.json');
+      for (const texte of ['un', 'deux', 'trois']) {
+        writeFileSync(memoire, texte);
+        await (await ouvrir(memoire)).stop();
+      }
+      const cote = readdirSync(dossier).filter((nom) => nom.includes('illisible'));
+      expect(cote.map((nom) => readFileSync(path.join(dossier, nom), 'utf8')).sort()).toEqual([
+        'deux',
+        'trois',
+        'un',
+      ]);
+      writeFileSync(memoire, JSON.stringify([OP]));
+      const une = await ouvrir(memoire);
+      const reprise = await une.run(appel('operations'));
+      expect(reprise.resultat).toEqual([OP]);
+      expect(reprise.avis).toMatch(/reprise.*ATTENTION.*pas été notée.*une-branche/s);
+      await une.stop();
+    });
+
+    it('FD02: une lecture refusée n’est pas un contenu illisible: rien par-dessus, et reprise ensuite', async () => {
+      const memoire = path.join(dossier, 'en-attente.json');
+      // Un dossier à sa place: le fichier est là, sa lecture est refusée.
+      mkdirSync(memoire);
+      const une = await ouvrir(memoire);
+      const refus = await une.run(appel('appliquer', [{ ...OP, id: 'chaise-2' }]));
+      expect(refus.avis).toMatch(/ne se lisent pas.*rien n'est écrit par-dessus/s);
+      expect(refus.avis).not.toMatch(/illisible/);
+      expect(readdirSync(dossier)).toEqual(['en-attente.json']);
+      rmSync(memoire, { recursive: true });
+      writeFileSync(
+        memoire,
+        JSON.stringify({ schema: 1, branche: 'une-branche', operations: [OP] }),
+      );
+      const suite = await une.run(appel('operations'));
+      expect(suite.resultat).toEqual([OP, { ...OP, id: 'chaise-2' }]);
+      expect(suite.avis).toMatch(/1 opération.*reprise.*chaise-1/s);
+      expect(JSON.parse(readFileSync(memoire, 'utf8'))).toMatchObject({
+        operations: [{ id: 'chaise-1' }, { id: 'chaise-2' }],
+      });
+      await une.stop();
+    });
+
+    it('FE08: opérations abandonnées, mais fichier impossible à effacer: dit qu’elles reviendraient', async () => {
+      const memoire = path.join(dossier, 'en-attente.json');
+      const une = await ouvrir(memoire);
+      await une.run(appel('appliquer', [OP]));
+      rmSync(memoire);
+      mkdirSync(memoire);
+      const { avis } = await une.run(appel('reinitialiser'));
+      expect(avis).toMatch(/pas pu être effacées.*prochaine session les reprendrait/s);
+      await une.stop();
+    });
+
     it('FE: mémoire impossible à écrire: la commande appliquée réussit, et cela se dit', async () => {
       writeFileSync(path.join(dossier, 'fichier'), '');
       const une = await ouvrir(path.join(dossier, 'fichier', 'en-attente.json'));
@@ -244,6 +389,25 @@ describe('session de l’Atelier', () => {
       expect((await une.run(appel('operations'))).resultat).toEqual([OP]);
       await une.stop();
     });
+  });
+
+  it('FE02: `comparer` montre l’avis d’une place que l’enregistrement remplacerait', async () => {
+    await session.run(appel('appliquer', [OP]));
+    const { resultat } = await session.run(appel('comparer'));
+    expect(resultat).toEqual([{ niveau: 'alerte', message: AVIS }]);
+  });
+
+  it('FE04: le pilote dit chaque avis une fois par commande, et jamais rien de vide', () => {
+    const lignes: string[] = [];
+    const dire = direUneFois((ligne) => lignes.push(ligne));
+    for (const avis of ['reprise', null, 'reprise', undefined, 'périmé']) dire(avis);
+    expect(lignes).toEqual(['atelier: reprise\n', 'atelier: périmé\n']);
+    // Le branchement: `pilote.ts` se lance à la lecture, on lit donc ses lignes.
+    const pilote = readFileSync(new URL('../outils/atelier/pilote.ts', import.meta.url), 'utf8');
+    expect(pilote.match(/sayOnce\(reply\.avis\);/g), 'images et réponses').toHaveLength(2);
+    expect(pilote).toMatch(
+      /const sayOnce = direUneFois\(\(line\) => process\.stderr\.write\(line\)\);/,
+    );
   });
 
   it('EY02: l’avis d’un lieu périmé accompagne chaque réponse, et cesse ailleurs', async () => {
