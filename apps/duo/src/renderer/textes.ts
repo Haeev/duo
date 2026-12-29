@@ -61,7 +61,7 @@ export function durationRange([min, max]: readonly [number, number]): string {
 
 /** « 3 min 12 s », « 1 h 12 ». */
 export function playedDuration(ms: number): string {
-  const totalSeconds = Math.max(0, Math.round(ms / 1000));
+  const totalSeconds = Math.max(0, Math.floor(ms / 1000));
   const hours = Math.floor(totalSeconds / 3600);
   const mins = Math.floor((totalSeconds % 3600) / 60);
   const secs = totalSeconds % 60;
@@ -70,9 +70,12 @@ export function playedDuration(ms: number): string {
   return `${secs}${NBSP}s`;
 }
 
-/** « 42 min », « 1 h 05 », « moins d'une minute »: durée d'une séance passée. */
+/**
+ * « 42 min », « 1 h 05 », « moins d'une minute »: durée d'une séance passée. Vers le bas: 4 min 58
+ * écrit « 5 min » contredirait « moins de 5 min, non comptée ».
+ */
 export function playedMinutes(ms: number): string {
-  const total = Math.round(Math.max(0, ms) / 60_000);
+  const total = Math.floor(Math.max(0, ms) / 60_000);
   return total === 0 ? typo("moins d'une minute") : minutes(total);
 }
 
