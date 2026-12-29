@@ -213,7 +213,7 @@ describe('Hautefonte au repère du plan de la ville', () => {
     expect([lieu.taille, lieu.annexe]).toEqual([VILLE, 48]);
     const points = zones.zones.G?.poly ?? [];
     const [xs, ys] = [points.map(([x]) => x), points.map(([, y]) => y)];
-    expect([Math.min(...xs), Math.max(...xs)]).toEqual([0, 224]);
+    expect([Math.min(...xs), Math.max(...xs)]).toEqual([6, 224]);
     expect([Math.min(...ys), Math.max(...ys)]).toEqual([314, 448]);
   });
 });

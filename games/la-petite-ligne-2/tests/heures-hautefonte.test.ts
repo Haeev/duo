@@ -1,0 +1,145 @@
+// Les heures de la Gare d'Hautefonte, telles que les données livrées les donnent: la porte de la
+// brasserie, la marchande des quatre-saisons et son étal, les feux de nuit, les avis à lire.
+import { beforeAll, describe, expect, it } from 'vitest';
+import type { Content, PlaceContent } from '../src/donnees/charger';
+import { isShopOpen } from '../src/simulation/habitants/lecture';
+import { doorRefusal } from '../src/simulation/lieux/index';
+import { isObjectPresent } from '../src/simulation/lieux/presents';
+import type { Sim } from '../src/simulation/noyau/pas';
+import { HAUTEFONTE, openHautefonte, resumed, throughArrival } from './aides-hautefonte';
+import { wait } from './aides-l3';
+import { chargerContexte } from '../outils/lieu/source';
+
+/** Jour 1: un lundi. */
+const [TUESDAY, SATURDAY, SUNDAY] = [9, 13, 14];
+
+let content: Content;
+let place: PlaceContent;
+let sim: Sim;
+
+beforeAll(async () => {
+  content = await openHautefonte();
+  const found = content.places[HAUTEFONTE];
+  if (found === undefined) throw new Error('lieu absent');
+  place = found;
+  sim = resumed(throughArrival(content));
+}, 60_000);
+
+function set(day: number, hour: number): void {
+  sim.world.common.day = day;
+  sim.world.minutes = hour * 60;
+}
+/** Les meubles de la carte présents à cette heure, parmi `ids`. */
+function present(day: number, hour: number, ids: readonly string[]): string[] {
+  set(day, hour);
+  return ids.filter((id) => {
+    const object = place.map.objects.find((o) => o.id === id);
+    if (object === undefined) throw new Error(`meuble absent de la carte: ${id}`);
+    return isObjectPresent({ content, world: sim.world }, object);
+  });
+}
+
+describe('la brasserie ferme à 23 h', () => {
+  it('sa porte s’ouvre de 7 h à 23 h, pour les deux joueurs, et dit ses heures', () => {
+    const door = place.map.doors?.['porte-brasserie'];
+    if (door === undefined) throw new Error('porte de la brasserie absente');
+    for (const [hour, refusal] of [
+      [6.9, 'door-locked'],
+      [7.1, null],
+      [22.9, null],
+      [23.1, 'door-locked'],
+      [3, 'door-locked'],
+    ] as const) {
+      set(TUESDAY, hour);
+      for (const player of [0, 1] as const)
+        expect(doorRefusal(sim, player, door), `${String(hour)} h`).toBe(refusal);
+    }
+    expect(door.says).toContain('7 h à 23 h');
+  });
+
+  it('personne n’y va quand elle est fermée: la foule tombe à zéro de 23 h à 7 h', () => {
+    const crowd = chargerContexte(HAUTEFONTE).foule as {
+      zones: { brasserie: { keys: { minute: number; density: number }[] } };
+      terraces: { opens: number; closes: number };
+    };
+    const { keys } = crowd.zones.brasserie;
+    for (const { minute, density } of keys)
+      if (minute <= 420 || minute >= 1380) expect(density, String(minute)).toBe(0);
+    expect(keys[0]?.minute).toBe(0);
+    expect(keys.at(-1)?.minute).toBe(1380);
+    expect([crowd.terraces.opens, crowd.terraces.closes]).toEqual([420, 1380]);
+  });
+});
+
+describe('la marchande des quatre-saisons', () => {
+  it('vend de 7 h à 19 h', () => {
+    const open = [6.9, 7.1, 15, 18.9, 19.1].map((hour) => {
+      set(TUESDAY, hour);
+      // Une reprise pose chacun à son poste du moment.
+      const now = resumed(sim);
+      wait(now, 0.5);
+      return isShopOpen(now, 'quatre-saisons');
+    });
+    expect(open).toEqual([false, true, true, true, false]);
+    // La vente suit l'horaire de la marchande; la fiche du commerce, lue par la vitrine, dit le même.
+    expect(place.shops['quatre-saisons']?.hours).toEqual({ from: 420, to: 1140 });
+  });
+
+  it('son étal est garni ou bâché, jamais les deux, jamais aucun', () => {
+    const [full, folded] = ['ville-etal-marchande', 'ville-nuit-etal-marchande'];
+    for (let hour = 0; hour < 24; hour += 0.25) {
+      const garni = hour >= 6.75 && hour < 19;
+      expect(present(TUESDAY, hour, [full, folded]), `${String(hour)} h`).toEqual([
+        garni ? full : folded,
+      ]);
+    }
+  });
+});
+
+describe('ce que la rue rentre et sort', () => {
+  it('l’étal des invendus attend la sortie des bureaux: pas le samedi, pas le dimanche', () => {
+    const stall = ['ville-compagnie-etal-soir', 'ville-compagnie-ardoise-soir'];
+    expect(present(TUESDAY, 16, stall)).toEqual(stall);
+    expect(present(TUESDAY, 19.5, stall)).toEqual([]);
+    expect(present(SATURDAY, 16, stall)).toEqual([]);
+    expect(present(SUNDAY, 16, stall)).toEqual([]);
+  });
+
+  it('le marché du terre-plein ferme à 13 h le dimanche; le cireur se repose', () => {
+    const [stall, folded] = ['ville-marche-etal-1', 'ville-nuit-marche-etal-1'];
+    for (const day of [TUESDAY, SATURDAY, SUNDAY])
+      for (let hour = 0; hour < 24; hour += 0.5) {
+        const open = hour >= 7 && hour < (day === SUNDAY ? 13 : 19);
+        expect(present(day, hour, [stall, folded]), `${String(day)}, ${String(hour)} h`).toEqual([
+          open ? stall : folded,
+        ]);
+      }
+    expect(present(SATURDAY, 10, ['ville-buffet-cireur'])).toHaveLength(1);
+    expect(present(SUNDAY, 10, ['ville-buffet-cireur'])).toEqual([]);
+  });
+
+  it('au parvis, les tourtes le jour, le feu des porteurs le soir, à la même place', () => {
+    const spot = ['ville-gateaux-parvis', 'ville-feu-parvis'];
+    expect(present(TUESDAY, 12, spot)).toEqual(['ville-gateaux-parvis']);
+    expect(present(TUESDAY, 21, spot)).toEqual(['ville-feu-parvis']);
+    expect(present(TUESDAY, 2, spot)).toEqual([]);
+  });
+
+  it('l’étal de tourtes du soir ne donne rien: pas de repas gratuit sans marchande', () => {
+    const evening = place.map.objects.find((o) => o.id === 'ville-lamp-tourtes-soir');
+    expect(content.props[evening?.type ?? '']?.bricks).toEqual([]);
+    expect(present(TUESDAY, 21, ['ville-lamp-tourtes-soir'])).toHaveLength(1);
+    expect(present(TUESDAY, 18, ['ville-lamp-tourtes-soir'])).toEqual([]);
+  });
+
+  it('les avis du dortoir et la liste des objets trouvés se lisent', () => {
+    const text = (id: string): string => {
+      const type = place.map.objects.find((o) => o.id === id)?.type ?? '';
+      const read = content.props[type]?.bricks.find((b) => b.brick === 'read');
+      return read === undefined ? '' : read.texts.join(' ');
+    };
+    for (const id of ['ville-dortoir-parvis', 'ville-dortoir-avis'])
+      expect(text(id), id).toMatch(/14, rue de la Lampisterie.*gratuit/);
+    expect(text('ville-objets-trouves-liste')).toContain('parapluie vert');
+  });
+});

@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "charrette-de-livraison",
+  "name": "Charrette de livraison",
+  "model": "delivery-cart",
+  "size": {
+    "w": 3,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "pourquoi": "Charrette à bras chargée, laissée au bord du trottoir le temps de monter une commande: tonneau, caisses et sacs; brancards à l'est.",
+  "series": "ville",
+  "bricks": [],
+  "placement": {
+    "family": "exterieur"
+  }
+}
