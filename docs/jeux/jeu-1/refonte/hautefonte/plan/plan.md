@@ -451,7 +451,7 @@ Lecture: les vides et les trajets baissent partout, aucun type ne tient encore s
 | rue commerçante | 6, 2, 5; 8 m; 6 m | 12 h 15 | 8 % / 0 % | 4,6 m (116; 416) | 0 m² | 7 m |
 | rue commerçante | 6, 2, 5; 8 m; 6 m | 15 h | 8 % / 0 % | 4,6 m (116; 416) | 0 m² | 7 m |
 | rue commerçante | 6, 2, 5; 8 m; 6 m | 18 h | 8 % / 0 % | 4,6 m (116; 416) | 0 m² | 7 m |
-| rue commerçante | 6, 2, 5; 8 m; 6 m | 22 h (nuit) | 30 % / 0 % | 10,0 m (120; 420) | 70 m² | 12 m |
+| rue commerçante | 6, 2, 5; 8 m; 6 m | 22 h (nuit) | 30 % / 0 % | 10,0 m (120; 420) | 71 m² | 12 m |
 | rue secondaire | 3, 1, 2; 20 m; 9 m | 8 h 15 | 17 % / 0 % | 16,8 m (210; 448) | 980 m² | 56 m |
 | rue secondaire | 3, 1, 2; 20 m; 9 m | 12 h 15 | 17 % / 0 % | 16,8 m (210; 448) | 980 m² | 56 m |
 | rue secondaire | 3, 1, 2; 20 m; 9 m | 15 h | 15 % / 0 % | 16,8 m (210; 448) | 1254 m² | 56 m |
@@ -581,7 +581,7 @@ La rue commerçante de jour est commentée dans `12-densite.md`, section 8.
 | ville-terminus-refuge-colonne | colonne-d-affiches | 97,5; 420,0 | 1, 0, 1 | brique read (fiche proposée: plan/fiches-rue/) |
 | ville-voyageurs-colonne-166-104 | colonne-d-affiches | 166,5; 384,5 | 1, 0, 1 | brique read (fiche proposée: plan/fiches-rue/) |
 | ville-cafe-lampisterie-comptoir | comptoir-du-cafe-de-ville | 127,5; 396,5 | 0, 1, 1 | un commerce de Hautefonte (gabarit commerce) |
-| depot-pain-lampisterie | depot-de-pain | 110,5; 426,5 | 0, 1, 1 | un commerce de Hautefonte (gabarit commerce) |
+| depot-pain-lampisterie | depot-de-pain | 127,5; 445,5 | 0, 1, 1 | un commerce de Hautefonte (gabarit commerce) |
 | depot-presse-lampisterie | depot-de-presse | 114,5; 410,5 | 0, 1, 1 | un commerce de Hautefonte (gabarit commerce) |
 | ville-boulangerie-terminus | etal-de-la-boulangerie | 70,5; 413,5 | 0, 1, 1 | un commerce de Hautefonte (gabarit commerce) |
 | etal-lampisterie | etal-de-lampes | 114,5; 401,0 | 1, 1, 1 | un commerce de Hautefonte (gabarit commerce), brique browse |
@@ -664,8 +664,7 @@ Le tableau suppose les objets lisibles (texte par objet posé) et compte les ard
 - **La chaussée reste un vide de 8 m à midi**: y faire passer charrettes, fiacres et livreurs est au lot Foule.
 - **Le refuge revient à 2 m** (x 120 à 122, y 419 à 421), son candélabre seul: à 4 m, il ne laissait que 2 m de chaussée de chaque côté, et une voiture ne tournait pas. La borne-fontaine passe contre la façade nord-est, au-dessus du caniveau; la colonne est retirée, il y en a déjà deux au carrefour.
 - **On va quelque part**: les trois couloirs de foule qui finissaient devant une palissade mènent à une porte d'immeuble. Un nœud `lamp-cite` (121; 443,5) les y amène sans couper la chaussée en biais. La vitrine de l'horlogerie, qui arrêtait les gens au milieu du carrefour, est devant l'horlogerie.
-- **Les deux dépôts vendent sans vendeur**: un tronc, un prix affiché, personne au comptoir. Le journal de Nanou (0,50 €, de 5 h 30 à 21 h) et le pain d'Eustache (1,40 €, quatre par jour, de 6 h 30 à 19 h); aucun des deux ne parle à 45 m de là. Gabarit `commerce-sans-vendeur.jsonc`.
-- **Dette**: le dépôt de pain porte le même étal que la boulangerie, qui montre une tourte.
+- **Les deux dépôts vendent sans vendeur**: un tronc, un prix affiché, personne au comptoir. Le journal de Nanou (0,50 €, de 5 h 30 à 21 h): on lit la une, sept pages à tour de rôle. Le pain d'Eustache (1,40 €, quatre par jour, deux par personne, de 6 h 30 à 19 h) a quitté la rue de sa boulangerie pour la crémerie, au bout de la Lampisterie (127,5; 445,5): deux corbeilles et un tronc sur une table, que la caméra montre de face. Gabarit `commerce-sans-vendeur.jsonc`.
 - **Ce que « Terminus » veut dire** (proposition, à relire par le game-designer): l'omnibus à chevaux finissait là, avant que la Ceinture ne fasse le tour de la ville. Le refuge du carrefour est ce qui en reste: le dernier horaire, la borne-fontaine où buvaient les chevaux, le poteau. Le banc du terminus est celui de l'angle nord-ouest, déjà posé, et une plaque dit l'histoire à l'angle sud-ouest. La Brasserie, la boulangerie et la rue ont gardé le nom. **Pas d'abri**: il fait 2 m de profondeur et le trottoir 2,5 m. Pas d'horloge de carrefour, faute de fiche que l'on puisse accrocher à une façade du dehors; pas d'avertisseur d'incendie, faute de modèle.
 - **Pas de figure nouvelle.** Un commerçant demande un portrait (26 ko), il reste 18 ko sous le plafond. Aux angles, deux dépôts vendent pour des commerces qui existent: le journal de Nanou, le pain d'Eustache.
 - **Une fois par jour, mais pour deux**: la fouille du moteur est commune aux joueurs, ce que l'un prend, l'autre ne l'a pas. Les seaux du fleuriste vont par deux pour cela. « Par jour et par joueur » demande une brique du moteur.
