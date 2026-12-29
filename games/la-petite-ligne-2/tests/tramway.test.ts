@@ -1,5 +1,7 @@
 // Le tramway d'Hautefonte (02-gameplay-exclusif.md, section 4): horaire, rames, trajets.
 import { readFileSync } from 'node:fs';
+import { Mesh, Vector3 } from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { Content, PlaceContent } from '../src/donnees/charger';
 import { aimOf } from '../src/simulation/briques/visee';
@@ -21,6 +23,7 @@ import { eachDoor, ramePoses, type RamePose } from '../src/simulation/tramway/ra
 import type { TramLineDef } from '../src/donnees/schemas/tramway';
 import { placeSystems } from '../src/simulation/noyau/systemes-de-lieu';
 import { eatPrompt } from '../src/interface/manger';
+import { playableDialogues } from '../src/simulation/dialogues/conversation';
 import { remember } from '../src/simulation/regles/memoire';
 import { stripComments } from '../outils/nouveau';
 import {
@@ -46,8 +49,27 @@ import { put } from './aides-noyau';
 import { HAUTEFONTE, hautefonteFiles, owned, recall, resumed } from './aides-hautefonte';
 import { atDoor, byStop, inTown, putByStop, tramContent, until } from './aides-tram';
 
-/** Passage libre entre les vantaux ouverts du portail (m; fiche `portail-du-tram`). */
-const GATE_OPENING = 3.3;
+/** Passage libre du portail (m): mesuré dans son modèle livré, entre ses deux poteaux. */
+let gateOpening = 0;
+async function measureGate(): Promise<number> {
+  const file = readFileSync(new URL('../assets/commun/decors/ville-places.glb', import.meta.url));
+  const { scene } = await new GLTFLoader().parseAsync(
+    file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength),
+    '',
+  );
+  scene.updateMatrixWorld(true);
+  const at = new Vector3();
+  let half = Infinity;
+  scene.getObjectByName('tram-gate')?.traverse((node) => {
+    if (!(node instanceof Mesh)) return;
+    const points = (node as Mesh).geometry.getAttribute('position');
+    for (let i = 0; i < points.count; i++) {
+      at.fromBufferAttribute(points, i).applyMatrix4(node.matrixWorld);
+      half = Math.min(half, Math.abs(at.x));
+    }
+  });
+  return half * 2;
+}
 
 let content: Content;
 let place: PlaceContent;
@@ -63,14 +85,17 @@ beforeAll(async () => {
   const found = content.places[HAUTEFONTE];
   if (found === undefined) throw new Error('lieu');
   place = found;
+  gateOpening = await measureGate();
+  expect(gateOpening).toBeGreaterThan(3);
+  expect(gateOpening).toBeLessThan(4);
 }, 60_000);
 
 describe('l’horaire', () => {
-  it('la Ceinture part de la Gare à la grille du cahier, sans la rame de 21 h 12, et finit à 23 h', () => {
+  it('la Ceinture part de la Gare à la grille du cahier, sans la rame de 21 h 12, puis à 22 h 30 et 23 h', () => {
     const times = passagesAt(line('ceinture'), 'gare').map((p) => p.at);
     const grid: number[] = [];
     for (let at = h(6); at <= h(22); at += 12) if (at !== h(21, 12)) grid.push(at);
-    expect(times).toEqual([...grid, h(23)]);
+    expect(times).toEqual([...grid, h(22, 30), h(23)]);
     const at = (stop: string): number[] => passagesAt(line('ceinture'), stop).map((p) => p.at);
     expect(at('port')).not.toContain(h(21, 22));
     expect(at('arcades')).not.toContain(h(21, 32));
@@ -206,8 +231,8 @@ describe('les rames visibles', () => {
     solids.splice(
       gate,
       1,
-      { ...frame, id: 'vantail ouest', x1: middle - GATE_OPENING / 2 },
-      { ...frame, id: 'vantail est', x0: middle + GATE_OPENING / 2 },
+      { ...frame, id: 'vantail ouest', x1: middle - gateOpening / 2 },
+      { ...frame, id: 'vantail est', x0: middle + gateOpening / 2 },
     );
     // La grille sous les rails est la voie; les vantaux, eux, restent des obstacles.
     expect(solids.map((s) => s.id)).toEqual(
@@ -875,6 +900,16 @@ describe('les rendez-vous', () => {
       for (const p of [0, 1] as const) expect(owned(sim, p, 'ticket-de-tramway')).toBe(1);
     },
   );
+
+  it('Jo ne donne rien à personne avant l’ouverture de la Ceinture', () => {
+    const talk = (open: boolean): boolean => {
+      const sim = inTown(content, h(14, 30), open);
+      remember(contextOf(sim), 'hautefonte.jo.accueil', 'fait', 'duo');
+      return playableDialogues(sim, 0, 'jo').some((d) => d.id === 'jo-rendez-vous');
+    };
+    expect(talk(false)).toBe(false);
+    expect(talk(true)).toBe(true);
+  });
 
   it('un seul à sa place: manqué, « demain, même heure », rien n’est perdu', () => {
     const sim = given(h(16, 41));

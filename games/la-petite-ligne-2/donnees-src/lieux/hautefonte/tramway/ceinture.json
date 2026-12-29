@@ -18,7 +18,7 @@
           "stop": "port",
           "leg": {
             "minutes": 10,
-            "scenery": ["boulevard", "pont", "quai"],
+            "scenery": ["boulevard", "pont"],
             "riders": [
               "On dit que des chaussures gauches disparaissent sur les Quais. Les droites sont vexées.",
               {
@@ -26,50 +26,55 @@
                 "to": 660
               },
               "La tour est si haute qu'on peut être en retard de très loin."
-            ]
+            ],
+            "sight": "Le pontier fait sécher ses chaussettes sur le pont tournant. Il l'ouvre donc avec beaucoup de précaution."
           }
         },
         {
           "stop": "arcades",
           "leg": {
             "minutes": 10,
-            "scenery": ["quai", "pont", "rue"],
+            "scenery": ["quai", "pont"],
             "riders": [
               "L'inspectrice cherche une statue qui change de pose. Moi, je change de siège.",
               "Aux Arcades, même la pluie a l'air d'être en vitrine.",
               "Il paraît qu'un perroquet a demandé une fromagère en mariage. Elle réfléchit."
-            ]
+            ],
+            "sight": "Une péniche a un potager sur le toit. Le chat du bord surveille les radis, pas les souris."
           }
         },
         {
           "stop": "hauteurs",
           "leg": {
             "minutes": 10,
-            "scenery": ["rue", "tunnel", "jardins"],
+            "scenery": ["rue", "tunnel"],
             "riders": [
               "Il fait frais là-haut. Les gens des Hauteurs disent que c'est de l'air de qualité.",
               "Ce fameux perroquet ? Il paraît qu'il a une opinion sur tout le monde.",
               "La tour hertzienne clignote. Elle aussi attend une réponse."
-            ]
+            ],
+            "sight": "Dans le tunnel, on voit une cave en coupe: trois tonneaux, et une chaise tournée vers les trams."
           }
         },
         {
           "stop": "gare",
           "leg": {
             "minutes": 10,
-            "scenery": ["tunnel", "viaduc", "tour"],
+            "scenery": ["tunnel", "viaduc"],
             "riders": [
               "À toute heure, la Gare sent le café et le départ.",
               "Chaussures gauches, statue, perroquet: l'inspectrice a une semaine chargée.",
-              "Le temps se couvre. La ville, elle, garde son chapeau."
-            ]
+              "Le ciel change d'avis. La ville, elle, garde son chapeau."
+            ],
+            "sight": "Du viaduc, on voit des aiguilleurs jouer aux boules entre deux trains. Ils s'arrêtent pile à l'heure.",
+            "crosses": true
           }
         }
       ],
       "from": 360,
       "to": 1320,
       "every": 12,
-      "extra": [1380],
+      "extra": [1350, 1380],
       "cancelled": [
         {
           "at": 1272,
@@ -148,9 +153,12 @@
           "Virage à droite. Il était là hier. Il est encore là.",
           {
             "text": "Arcades. Commerces. Gardez vos sous: ils sont mieux chez vous.",
-            "scenery": "rue"
+            "scenery": "arcades"
           },
-          "Il pleut ou il a plu. La voie glisse dans les deux cas."
+          {
+            "text": "Il pleut ou il a plu. La voie glisse dans les deux cas.",
+            "rain": true
+          }
         ],
         "hauteurs": [
           "Côte. Puissance maximale. Ne vous attendez pas à un miracle.",
@@ -175,7 +183,8 @@
           }
         ]
       },
-      "terminus": "Gare. Terminus. Descendez dans l'ordre où vous êtes montés."
+      "terminus": "Gare. Terminus. Descendez dans l'ordre où vous êtes montés.",
+      "names": ["Yvonne, du matin", "Raymond, du matin", "Paulette, du matin", "Edmond, du matin"]
     },
     {
       "from": 900,
@@ -201,11 +210,11 @@
           "Ding ! On longe l'eau. Penchez-vous pour voir, pas pour tomber.",
           {
             "text": "Les Arcades arrivent: tout y brille, surtout ce qu'on ne peut pas payer.",
-            "scenery": "rue"
+            "scenery": "arcades"
           },
           {
             "text": "Gisèle ralentit toute seule devant les vitrines. Je l'ai prise sur le fait.",
-            "scenery": "rue"
+            "scenery": "arcades"
           }
         ],
         "hauteurs": [
@@ -258,7 +267,8 @@
           "La Gare, bientôt. Quelqu'un vous attend, ou un banc."
         ]
       },
-      "terminus": "Gare. Terminus. Bonne soirée, et prenez l'autre trottoir: il est plus sec."
+      "terminus": "Gare. Terminus. Bonne soirée, et prenez l'autre trottoir: il est plus sec.",
+      "names": ["Marceau, du soir", "Ginette, du soir", "Roger, du soir", "Simone, du soir"]
     }
   ]
 }

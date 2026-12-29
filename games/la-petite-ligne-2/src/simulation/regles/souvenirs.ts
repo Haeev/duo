@@ -9,6 +9,7 @@ import { postureOf } from '../briques/postures';
 import { interiorAt } from '../lieux/portes';
 import { EARLY_WAKE_KEY } from '../noyau/horloge';
 import type { SimContext } from '../noyau/systemes';
+import { rideOf } from '../tramway/places';
 import { playerFactKey, recall, remember } from './memoire';
 import { RULES } from './reglages';
 
@@ -43,6 +44,8 @@ export function noteMemories(sim: SimContext): void {
   if (!M.rainWeathers.includes(world.common.weather)) return;
   const place = content.places[world.common.place];
   if (place === undefined) return;
+  // Le corps d'un voyageur reste derrière lui: seuls deux joueurs dans la rue sont ensemble.
+  if (rideOf(placeState, 0) !== null || rideOf(placeState, 1) !== null) return;
   const [a, b] = [world.players[0].body, world.players[1].body];
   if (Math.hypot(a.x - b.x, a.y - b.y) > M.togetherRadius) return;
   if (interiorAt(place, a.x, a.y) !== null || interiorAt(place, b.x, b.y) !== null) return;

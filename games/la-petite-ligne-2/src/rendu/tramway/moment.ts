@@ -8,7 +8,7 @@ import { sameRide } from '../../simulation/tramway/places';
 import { rameOfTrip, secondsPerMinute, type RamePose } from '../../simulation/tramway/rames';
 import { TRAMWAY } from '../../simulation/tramway/reglages';
 import { castOf } from './equipage';
-import type { RideMoment } from './voyage-scene';
+import type { RideMoment, StopLook } from './voyage-scene';
 
 /** Les rames affichées, et l'heure où elles le sont (`TramLayer`). */
 export interface ShownRames {
@@ -43,16 +43,24 @@ export function rideMoment(
     if (gone < TRAMWAY.followMinutes) return null;
   }
   const together = sameRide(world.places[world.common.place]);
+  const { calls } = view.service;
+  const network = content.time.trams[world.common.place];
+  const endOf = (rank: number): StopLook => {
+    const stop = network?.stops[calls[rank]?.stop ?? ''];
+    return { scenery: stop?.scenery ?? 'rue', name: stop?.name ?? view.stop.name };
+  };
   return {
     line: ride.line,
     leg: `${ride.line}-${ride.service}-${String(view.rank)}`,
-    scenery: view.service.calls[view.rank]?.leg?.scenery ?? ['rue'],
+    scenery: calls[view.rank]?.leg?.scenery ?? ['rue'],
     progress: view.progress,
     seconds: Math.max(1, view.minutes) * secondsPerMinute(content),
     stopped: view.phase === 'stopped',
     // La ville descend à tous les arrêts; seuls les joueurs y sont retenus (`closed`).
     doorsOpen: view.phase === 'stopped',
     stopName: view.stop.name,
+    ends: [endOf(view.rank - 1), endOf(view.rank)],
+    crosses: calls[view.rank]?.leg?.crosses === true,
     seed: world.seed,
     cast: castOf(
       content,

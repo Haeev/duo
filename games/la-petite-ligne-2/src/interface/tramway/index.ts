@@ -14,7 +14,9 @@ import {
   boardOf,
   landingOf,
   rideLine,
+  promenade,
   rideNow,
+  sameRame,
   stopOpen,
   type RideView,
 } from '../../simulation/tramway/lecture';
@@ -112,7 +114,8 @@ export function createTramScreen(options: TramScreenOptions): TramScreen {
   ): string | null {
     const place = world.places[world.common.place];
     const nom = nameOf(other);
-    if (sameRide(place)) return phase === 'waiting' ? fill(T.ride.together, { nom }) : null;
+    if (sameRame({ content, world }))
+      return phase === 'waiting' ? fill(T.ride.together, { nom }) : null;
     if (phase === 'waiting') return fill(T.ride.alone, { nom });
     if (rideOf(place, other) !== null) return fill(T.ride.elsewhere, { nom });
     const back = landingOf({ content, world }, me);
@@ -270,6 +273,11 @@ export function createTramScreen(options: TramScreenOptions): TramScreen {
         if (aboard) return about(T.notices.otherHurry);
         return waits(world, me) ? null : about(T.notices.otherHurryAshore);
       }
+      if (event.type === 'tram_sight') {
+        const stop = content.time.trams[world?.common.place ?? '']?.stops[event.stop];
+        if (!aboard || stop === undefined) return null;
+        return { text: bound(fill(T.notices.sight, { arret: stop.name })), key: 'tram-sight' };
+      }
       if (event.type === 'rendezvous_opened')
         return { text: bound(T.notices.meeting), key: 'rendez-vous' };
       if (event.type === 'rendezvous_met' || event.type === 'rendezvous_missed') {
@@ -302,6 +310,12 @@ export function createTramScreen(options: TramScreenOptions): TramScreen {
           : paid === 'badge' || line.fare.cents === 0
             ? T.aim.free
             : price(line.fare.cents);
+      const tour = promenade(
+        content.time.trams[world.common.place] ?? null,
+        call.service,
+        call.rank,
+      );
+      if (tour !== null) return bound(fill(T.aim.tour, { ligne, minutes: tour.minutes, prix }));
       return bound(fill(T.aim.to, { ligne, arrets: names.join(', '), prix }));
     },
     frame(world, me, hidden) {

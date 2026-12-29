@@ -12,7 +12,9 @@
   "letter": "C",
   "color": "#5A4E8C",
   // Un service par sens: ses arrêts dans l'ordre. "leg": le tronçon qui mène à l'arrêt (null au premier).
-  // Un cercle finit où il commence. scenery: rue, boulevard, pont, quai, viaduc, tunnel, jardins, tour.
+  // Un cercle finit où il commence. scenery: rue, boulevard, pont, quai, viaduc, tunnel, jardins, tour, arcades.
+  // Le quartier de l'arrêt ("scenery" de sa fiche) se voit en plus à chaque bout: deux décors suffisent.
+  // Facultatif: "sight", un détail à noter par la vitre; "crosses": true, si l'on y croise une rame.
   "services": [
     {
       "id": "aller",
@@ -62,6 +64,7 @@
       "from": 0,
       "to": 1440,
       "name": "Le conducteur",
+      // Ligne à plusieurs rames ("numbered"): un nom par rame, "names": ["Ada", "Basile"].
       "villager": null,
       "punch": ["Clac. Bon voyage."],
       "towards": { "arret-factice": ["Prochain arrêt, l'arrêt d'exemple."] },
