@@ -40,8 +40,8 @@ export interface ControlsOptions {
    */
   readonly captured?: () => boolean;
   /**
-   * L'image de cette machine est au noir: rien ne part. Le dernier appui d'action donné au noir est
-   * retenu; il ne part qu'à pleine lumière (`lit`), s'il a moins de `veiledActMs`, si la partie en
+   * L'image de cette machine est au noir: rien ne part. Le dernier appui d'action et la dernière
+   * touche de la barre (1 à 5, suivante, ranger) donnés au noir sont retenus; chacun ne part qu'à pleine lumière (`lit`), s'il a moins de `veiledActMs`, si la partie en
    * est au même endroit, et jamais pour ce que le joueur n'a pas pu lire (`blindAct`). La première
    * touche d'après compte tout de suite (aucun écran ne vient de se fermer).
    */
@@ -64,6 +64,10 @@ export interface Controls {
   /** Pause, reprise, fenêtre quittée: l'appui retenu au noir est oublié. */
   readonly forget: () => void;
 }
+
+/** Une touche de la barre: une place (0 à 4), la suivante, ou ranger. */
+type HandKey = number | 'next' | 'stow';
+type Player = ReadonlyWorld['players'][number];
 
 const SLOTS: readonly GameAction[] = ['slot-1', 'slot-2', 'slot-3', 'slot-4', 'slot-5'];
 
@@ -114,6 +118,24 @@ function blindAct(view: GameView, world: ReadonlyWorld | null, local: PlayerInde
   );
 }
 
+/** La touche de la barre enfoncée à ce pas; `null`: aucune. Toutes sont lues, une seule compte. */
+function pressedHand(input: ControlsOptions['input']): HandKey | null {
+  const slots = SLOTS.map((action) => input.wasPressed(action));
+  const next = input.wasPressed('slot-next');
+  if (input.wasPressed('stow')) return 'stow';
+  if (next) return 'next';
+  const slot = slots.lastIndexOf(true);
+  return slot < 0 ? null : slot;
+}
+
+/** La place que demande cette touche (`null`: rien en main); `undefined`: aucune barre à parcourir. */
+function slotOf(key: HandKey, me: Player | null | undefined): number | null | undefined {
+  if (key === 'stow') return null;
+  if (key !== 'next') return key;
+  const count = me?.toolbar.length ?? 0;
+  return count === 0 ? undefined : ((me?.selected ?? -1) + 1) % count;
+}
+
 export function createControls(options: ControlsOptions): Controls {
   const { input, view } = options;
   const camera = options.camera ?? null;
@@ -130,6 +152,11 @@ export function createControls(options: ControlsOptions): Controls {
   let unlockAt = 0;
   /** Dernier appui d'action donné au noir: son heure (ms) et où en était la partie. */
   let held: { readonly at: number; readonly where: string } | null = null;
+  /** De même pour la barre: la dernière touche donnée au noir (1 à 5, suivante, ranger). */
+  let heldHand: { readonly at: number; readonly where: string; readonly key: HandKey } | null =
+    null;
+  /** La place demandée à la sortie du noir: l'action retenue attend que la main l'ait prise. */
+  let handWanted: number | null | undefined;
   /** L'appui que la scène demandait au pas précédent (scène et temps), `null`: aucun. */
   let pressAsked: string | null = null;
   let wasDown = false;
@@ -139,6 +166,8 @@ export function createControls(options: ControlsOptions): Controls {
   return {
     forget: () => {
       held = null;
+      heldHand = null;
+      handWanted = undefined;
     },
     step() {
       seq += 1;
@@ -182,18 +211,43 @@ export function createControls(options: ControlsOptions): Controls {
 
       // Les appuis sont toujours lus (ils ne restent pas en attente), mais ignorés sous capture.
       let act = input.wasPressed('act');
+      const confirm = input.wasPressed('confirm');
+      const lit = options.lit?.() ?? true;
+      const here = moment(world, local);
+      const kept = (press: { readonly at: number; readonly where: string }): boolean =>
+        now() - press.at < (tuning.veiledActMs ?? 0) && press.where === here;
+      // Les touches 1 à 4 répondent aussi à un choix de scène: jamais à l'aveugle.
+      const choosing =
+        world !== null &&
+        local !== null &&
+        choiceTakesKeys({ world, content: view.content }, local);
+      let hand = pressedHand(input);
+      if (nowCaptured || screenHeld) {
+        heldHand = null;
+        handWanted = undefined;
+      } else if (veiled) {
+        if (hand !== null) heldHand = { at: now(), where: here, key: hand };
+      } else if (hand !== null) {
+        heldHand = null;
+        if (choosing && !lit) hand = null;
+      } else if (heldHand !== null && lit) {
+        if (kept(heldHand) && !choosing) hand = heldHand.key;
+        heldHand = null;
+        if (hand !== null) handWanted = slotOf(hand, me);
+      }
+      if (handWanted !== undefined && (held === null || (me?.selected ?? null) === handWanted))
+        handWanted = undefined;
       // Un écran qui a la touche, ou qui vient de la rendre, l'a déjà prise pour lui.
       if (nowCaptured || screenHeld) held = null;
       else if (veiled) {
-        if (act) held = { at: now(), where: moment(world, local) };
+        if (act) held = { at: now(), where: here };
       } else if (act) {
         // Un appui neuf remplace celui du noir: un seul des deux agit. En plein fondu, il ne répond
         // pas non plus à ce qui commence à peine à se voir.
         held = null;
-        if (!(options.lit?.() ?? true) && blindAct(view, world, local)) act = false;
-      } else if (held !== null && (options.lit?.() ?? true)) {
-        const fresh = now() - held.at < (tuning.veiledActMs ?? 0);
-        act ||= fresh && held.where === moment(world, local) && !blindAct(view, world, local);
+        if (!lit && blindAct(view, world, local)) act = false;
+      } else if (held !== null && lit && (handWanted === undefined || !kept(held))) {
+        act = kept(held) && !blindAct(view, world, local);
         held = null;
       }
       // Un geste demandé par une scène prend la touche: elle ne vise plus rien d'autre, le verrou
@@ -222,10 +276,6 @@ export function createControls(options: ControlsOptions): Controls {
         if (!input.isDown('act') && now() >= unlockAt) actLocked = false;
         else act = false;
       }
-      const next = input.wasPressed('slot-next');
-      const stow = input.wasPressed('stow');
-      const confirm = input.wasPressed('confirm');
-      const picked = SLOTS.map((action) => input.wasPressed(action));
       if (!captured) {
         // Daté du pas que l'écran montre: l'hôte juge un geste minuté (balancier) sur ce pas.
         // Prise par un geste de scène, la touche part avec les commandes du pas, sans intention.
@@ -236,26 +286,19 @@ export function createControls(options: ControlsOptions): Controls {
               : { type: 'act', tick: world.tick, ...(target === undefined ? {} : { target }) },
           );
         // Un choix de scène prend les touches 1 à 4, le temps de choisir.
-        const choosing =
-          world !== null &&
-          local !== null &&
-          picked.some(Boolean) &&
-          choiceTakesKeys({ world, content: view.content }, local);
-        picked.forEach((pressed, slot) => {
-          if (!pressed) return;
-          if (!choosing) view.send({ type: 'select_slot', slot });
-          else if (slot < 4) {
+        if (choosing && typeof hand === 'number') {
+          if (hand < 4) {
             const run = world.common.story?.scene ?? null;
             const at = run === null ? {} : { at: { scene: run.id, beat: run.beat } };
-            view.send({ type: 'scene_choose', option: slot, ...at });
+            view.send({ type: 'scene_choose', option: hand, ...at });
           }
-        });
-        if (next && me !== null && me.toolbar.length > 0)
-          view.send({ type: 'select_slot', slot: ((me.selected ?? -1) + 1) % me.toolbar.length });
-        if (stow) view.send({ type: 'select_slot', slot: null });
+        } else if (hand !== null) {
+          const slot = slotOf(hand, me);
+          if (slot !== undefined) view.send({ type: 'select_slot', slot });
+        }
         // À bord d'un véhicule de voie, Entrée prépare ou annule une course (l'hôte décide).
-        const here = world?.places[world.common.place];
-        if (confirm && local !== null && here !== undefined && riddenBy(here, local) !== null)
+        const place = world?.places[world.common.place];
+        if (confirm && local !== null && place !== undefined && riddenBy(place, local) !== null)
           view.send({ type: 'race_toggle' });
       }
 

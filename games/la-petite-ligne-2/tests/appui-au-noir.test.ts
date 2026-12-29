@@ -11,7 +11,7 @@ import { queueScene } from '../src/simulation/scenes/lecteur';
 import { gestureAsked } from '../src/simulation/scenes/attente';
 import { gameContent, newSim } from './aides';
 import { installDom } from './aides-dom';
-import { contextOf, wait } from './aides-l3';
+import { contentWith, contextOf, wait } from './aides-l3';
 import { aubruneContent, both, playThrough, quietAubrune } from './aides-scenes';
 
 const content = gameContent();
@@ -19,6 +19,8 @@ const content = gameContent();
 interface Bench {
   readonly controls: Controls;
   readonly sent: string[];
+  /** Les places de la barre demandées, `null`: ranger. */
+  readonly hand: (number | null)[];
   readonly state: {
     veiled: boolean;
     lit: boolean;
@@ -26,12 +28,13 @@ interface Bench {
     time: number;
     second: boolean;
   };
-  press(): void;
+  press(...actions: GameAction[]): void;
   light(): void;
 }
 
 function bench(sim = newSim(content)): Bench {
   const sent: string[] = [];
+  const hand: (number | null)[] = [];
   const pressed = new Set<string>();
   const state = { veiled: true, lit: false, captured: false, time: 0, second: false };
   const view = {
@@ -39,7 +42,14 @@ function bench(sim = newSim(content)): Bench {
     world: () => sim.world,
     localIndex: () => 0,
     aim: () => (state.second ? { second: {} } : null),
-    send: (intent: { type: string }) => sent.push(intent.type),
+    send: (intent: { type: string; slot?: number | null }) => {
+      sent.push(intent.type);
+      if (intent.type !== 'select_slot') return;
+      hand.push(intent.slot ?? null);
+      // L'hôte répond: la main change, comme à l'écran.
+      const me = sim.world.players[0];
+      me.selected = intent.slot ?? null;
+    },
   } as unknown as GameView;
   const controls = createControls({
     input: {
@@ -56,9 +66,10 @@ function bench(sim = newSim(content)): Bench {
   return {
     controls,
     sent,
+    hand,
     state,
-    press() {
-      pressed.add('act');
+    press(...actions) {
+      for (const action of actions.length === 0 ? (['act'] as const) : actions) pressed.add(action);
       controls.step();
     },
     light() {
@@ -187,6 +198,125 @@ describe('appui retenu au noir', () => {
     t.press();
     t.light();
     expect(t.sent).toEqual([]);
+  });
+});
+
+describe('touches de la barre au noir', () => {
+  it('retient 1 à 5, X et la suivante, et les joue à la pleine lumière', () => {
+    for (const [key, slot] of [
+      ['slot-1', 0],
+      ['slot-5', 4],
+      ['stow', null],
+      ['slot-next', 0],
+    ] as const) {
+      const t = bench();
+      t.press(key);
+      expect(t.hand).toEqual([]);
+      t.light();
+      expect([key, t.hand]).toEqual([key, [slot]]);
+    }
+  });
+
+  it('joue la dernière donnée, et laisse la place à une touche neuve du fondu', () => {
+    const t = bench();
+    t.press('slot-1');
+    t.press('stow');
+    t.press('slot-3');
+    t.light();
+    expect(t.hand).toEqual([2]);
+    const late = bench();
+    late.press('slot-1');
+    late.state.veiled = false;
+    late.press('slot-2');
+    late.state.lit = true;
+    late.controls.step();
+    expect(late.hand).toEqual([1]);
+  });
+
+  it('prend l’objet avant d’agir, quand les deux touches sont données au noir', () => {
+    const t = bench();
+    t.press('slot-2');
+    t.press();
+    t.light();
+    expect(t.sent).toEqual(['select_slot', 'act']);
+  });
+
+  it('suit les règles de l’action: une seconde, le même moment, pas d’écran, pas de pause', () => {
+    const old = bench();
+    old.press('slot-1');
+    old.state.time = 1000;
+    old.light();
+    expect(old.hand).toEqual([]);
+
+    const sim = newSim(content);
+    const moved = bench(sim);
+    moved.press('slot-1');
+    sim.world.common.place = 'essai-halte';
+    moved.light();
+    expect(moved.hand).toEqual([]);
+
+    const paused = bench();
+    paused.press('slot-1');
+    paused.controls.forget();
+    paused.light();
+    expect(paused.hand).toEqual([]);
+
+    const screen = bench();
+    screen.state.captured = true;
+    screen.press('slot-1');
+    screen.state.captured = false;
+    screen.light();
+    expect(screen.hand).toEqual([]);
+  });
+
+  it('ne choisit jamais à l’aveugle la réponse d’une scène', () => {
+    const story = contentWith((files) => {
+      files['lieux/essai-gare/scenes/fils.json'] = {
+        schema: 1,
+        id: 'fils',
+        title: 'Les fils',
+        together: false,
+        roles: { a: 'Aux fils', b: 'À la fenêtre' },
+        trigger: null,
+        beats: [
+          {
+            do: 'await',
+            parts: [
+              {
+                role: 'a',
+                hint: 'Choisis un fil.',
+                done: [],
+                gesture: {
+                  type: 'choose',
+                  options: [
+                    { label: 'Rouge', says: { a: 'Rien.', b: 'Rien.' } },
+                    { label: 'Bleu' },
+                  ],
+                  answer: 1,
+                },
+              },
+            ],
+          },
+          { do: 'wait', seconds: 0.1 },
+        ],
+      };
+    });
+    const sim = newSim(story);
+    wait(sim, 0.2);
+    const progress = sim.world.common.story;
+    if (progress !== undefined) Object.assign(progress, { scene: null, queue: [] });
+    queueScene(contextOf(sim), 'fils', 0, HOOKS);
+    const t = bench(sim);
+    t.press('slot-1');
+    t.state.veiled = false;
+    t.press('slot-2');
+    t.state.lit = true;
+    t.controls.step();
+    t.controls.step();
+    expect(t.sent).toEqual([]);
+    // En pleine lumière, la même touche choisit.
+    t.press('slot-1');
+    expect(t.sent).toEqual(['scene_choose']);
   });
 });
 
