@@ -40,6 +40,8 @@ interface Banc {
   noir(oui: boolean): void;
   /** Le service ferme: plus de poste, plus de geste. */
   ferme(): void;
+  /** La bulle garde sa cible et propose autre chose. */
+  change(mot: string): void;
   /** L'image se fige: le temps passe, aucun pas ne se joue. */
   fige(ms: number): void;
   /** Le geste est-il en cours chez l'hôte ? */
@@ -70,13 +72,15 @@ function banc(moi: 0 | 1, fin: 'geste' | 'fermeture' = 'geste'): Banc {
     localIndex: () => moi,
     aim: (who: 0 | 1) => {
       const world = monde();
-      return world === null ? null : aimOf({ content, world }, who);
+      const vu = world === null ? null : aimOf({ content, world }, who);
+      return vu === null || mot === null ? vu : { ...vu, verb: mot, key: mot };
     },
     send: (intent: Intent) => {
       if (intent.type === 'act') appuis.push(intent);
       envoie(intent);
     },
   } as unknown as GameView;
+  let mot: string | null = null;
   let neuf = false;
   let tenue = false;
   let ecran = false;
@@ -127,6 +131,9 @@ function banc(moi: 0 | 1, fin: 'geste' | 'fermeture' = 'geste'): Banc {
       const place = sim.world.places[HAUTEFONTE];
       if (place !== undefined) Reflect.deleteProperty(place, 'service');
       sim.revisions.place += 1;
+    },
+    change(nouveau) {
+      mot = nouveau;
     },
     fige(ms) {
       now += ms;
@@ -195,6 +202,20 @@ describe.each([
     attend(autre, 3 * VERROU);
     expect(aimOf(autre.sim, moi)?.id).not.toBe(vue);
     expect(autre.appuis).toEqual([]);
+  });
+
+  it('KI04: même cible, mais le mot de la bulle a changé: il s’oublie', () => {
+    const b = banc(moi);
+    b.pas({ neuf: true });
+    const vue = aimOf(b.sim, moi);
+    b.change('Essuyer');
+    attend(b, 3 * VERROU);
+    expect(aimOf(b.sim, moi)?.id).toBe(vue?.id);
+    expect(b.appuis).toEqual([]);
+    // Un appui neuf part, avec le mot que l'écran montre maintenant.
+    b.pas({ neuf: true });
+    expect(b.appuis).toMatchObject([{ target: vue?.id }]);
+    expect(b.appuis[0]?.verb).toMatch(/Essuyer/);
   });
 
   it('KI03: le service ferme en plein geste, ou pendant le verrou: rien ne part', () => {
