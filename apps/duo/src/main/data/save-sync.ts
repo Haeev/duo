@@ -451,6 +451,11 @@ export class SaveSync {
     return this.peerHeads.get(gameId)?.revision ?? 0;
   }
 
+  /** Révision en vigueur en face, `null` si elle n'en a pas dit. */
+  peerSha(gameId: string): string | null {
+    return this.peerHeads.get(gameId)?.sha ?? null;
+  }
+
   /** `sha256`: révision en vigueur ici, `null` si cet ordinateur n'a pas de sauvegarde. */
   peerCopy(gameId: string, sha256: string | null): PeerCopy {
     if (this.phaseValue === 'off') return 'unknown';
@@ -605,6 +610,8 @@ export class SaveSync {
         this.changed();
         return;
       case 'head':
+        // Une tête ne part que si la partie est aux deux joueurs présents: l'autre n'y est plus.
+        if (this.foreignThere.get(message.game) !== 'aside') this.foreignThere.delete(message.game);
         this.onHead(message.game, message.head);
         return;
       case 'unread':
@@ -717,7 +724,11 @@ export class SaveSync {
             { ...current, members: [...members] }
           : null,
       );
-      if (claimed?.sha256 === head.sha256) await this.claim(gameId, members);
+      if (claimed?.sha256 === head.sha256) {
+        await this.claim(gameId, members);
+        // Une sauvegarde retrouvée se dit en face maintenant que l'on sait à qui est la partie.
+        this.deps.onCopies(gameId);
+      }
     } catch (error) {
       this.log('sync-retain-failed', gameId, error);
     } finally {
