@@ -1,0 +1,19 @@
+{
+ "schema": 1,
+ "talus": {"pente": 0.66, "pourquoi": "33 degrés: l'herbe tient, et la caméra au plus près (35 degrés) voit toujours le pied"},
+ "etages": [
+  {"id": "terminus", "nom": "Le Terminus", "poly": [[0, 182], [30, 182], [30, 183], [160, 183], [160, 224], [0, 224]], "altitude": 0, "pourquoi": "le fond de la combe, où la ligne s'arrête; bord nord à y 183 (180 au plan papier): le pied du talus rejoint le ruisseau et tient sous 35 degrés"},
+  {"id": "grand-rue", "nom": "La Grand-Rue", "poly": [[28, 138], [160, 138], [160, 163], [129, 163], [129, 165], [54, 165], [54, 166], [28, 166]], "altitude": {"axe": "x", "de": [52, 8], "a": [146, 14.4]}, "pourquoi": "la route qui traverse le village à 6,8 %, placette plate au bas; bord sud à y 165, au nu des maisons d'aval que le mur porte, puis à y 163 passé la dernière: là où le mur est le plus haut, il recule pour ne pas cacher qui monte la rampe"}
+ ],
+ "liaisons": [
+  {"id": "rampe-de-la-gare", "sorte": "rampe", "largeur": 5, "pts": [[136, 185, 0], [136, 182, 0], [96, 176, 3.8], [72, 171, 6.1], [52, 166, 8]], "pourquoi": "la route en lacets monte au pas d'une charrette, de la cour à la placette"},
+  {"id": "escalier-a", "sorte": "escalier", "largeur": 2, "de": [42, 183, 0], "a": [42, 166, 8], "marches": 47, "paliers": [16, 32], "palier": 1.2, "garde_corps": true, "pourquoi": "le raccourci des ardoisiers: droit dans la pente, de la traversée planchéiée à la placette"}
+ ],
+ "versants": [
+  {"id": "montagne", "poly": [[0, 0], [160, 0], [160, 138], [28, 138], [28, 182], [0, 182]], "sommet": 28, "pourquoi": "la combe est encaissée: le flanc ouest et l'amont continuent de monter derrière la placette et les maisons, là où les Écailles restent à construire"}
+ ],
+ "murs": [
+  {"id": "mur-de-la-grand-rue", "pts": [[54, 165.5], [128.5, 165.5], [129.5, 163.5], [160, 163.5]], "portee": 1.6, "parapet": 0, "pourquoi": "il tient la rue au-dessus de la rampe et porte les maisons d'aval; la trouée en fait un belvédère; à fleur de rue, sans parapet plein: vu de l'amont au plus près, il cacherait qui monte la rampe"},
+  {"id": "mur-aval-de-la-rampe", "pts": [[72, 173.9], [96, 178.9], [138, 185]], "portee": 1.6, "parapet": 0.3, "pourquoi": "la rampe serre le ruisseau: un muret la tient côté aval"}
+ ]
+}
