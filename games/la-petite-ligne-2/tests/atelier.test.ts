@@ -8,8 +8,10 @@ import {
   type Files,
   objectSources,
   replayOperations,
+  writeOperation,
   resolveSpace,
 } from '../src/atelier/donnees';
+import { startRank } from '../src/atelier/fusion';
 import type { SourceOperation } from '../src/atelier/types';
 import { buildWorld, DEFAULT_MOMENT, mergeMoment, type Witness } from '../src/atelier/monde';
 import { projection, viewPose } from '../src/atelier/vue';
@@ -107,6 +109,78 @@ describe('atelier: espaces et opérations en mémoire', () => {
     expect(
       replayed.content.places[found.place]?.map.objects.find((o) => o.id === found.seat),
     ).toEqual(after);
+  });
+
+  it('FE: rejouée sur des données plus récentes, une opération montre ce qui sera enregistré', () => {
+    const { applied } = applyOperations(base, base, content, space, [
+      { op: 'tourner', id: found.seat, quarts: 1 },
+    ]);
+    const { applied: bouge } = applyOperations(base, base, content, space, [
+      { op: 'deplacer', id: found.seat, dx: -0.5 },
+    ]);
+    // Quelqu'un d'autre a avancé et retourné le siège entre-temps.
+    const plusTard = structuredClone<Files>(base);
+    const siege = (files: Readonly<Files>): { x: number; y: number; rotation: number } => {
+      const { objects } = files[file] as {
+        objects: { id: string; x: number; y: number; rotation: number }[];
+      };
+      const seat = objects.find((o) => o.id === found.seat);
+      if (seat === undefined) throw new Error('siège absent');
+      return seat;
+    };
+    const vu = { ...siege(base) };
+    const la = siege(plusTard);
+    Object.assign(la, { x: vu.x - 1, rotation: (vu.rotation + 2) % 4 });
+    const tourne = siege(replayOperations(plusTard, applied).files);
+    expect(tourne, 'tourné, là où il est maintenant').toMatchObject({
+      ...{ x: vu.x - 1, y: vu.y, rotation: (vu.rotation + 1) % 4 },
+    });
+    const deplace = siege(replayOperations(plusTard, bouge).files);
+    expect(deplace, 'à la place choisie, dans son sens d’aujourd’hui').toMatchObject({
+      ...{ x: vu.x - 0.5, y: vu.y, rotation: (vu.rotation + 2) % 4 },
+    });
+  });
+
+  it('FE: une opération qui ne tient plus se nomme, les autres restent', () => {
+    const { applied } = applyOperations(base, base, content, space, [
+      { op: 'tourner', id: found.seat, quarts: 1 },
+    ]);
+    const perdue: SourceOperation = {
+      ...{ op: 'retirer', fichier: file, liste: 'objects', id: 'parti-depuis', index: 0 },
+    };
+    const fausse: SourceOperation = {
+      ...{ op: 'poser', fichier: file, liste: 'objects' },
+      objet: { id: 'essai-faux', type: 'type-inconnu', x: 1, y: 1, rotation: 0 },
+    };
+    const double: SourceOperation = {
+      ...{ op: 'poser', fichier: file, liste: 'objects' },
+      objet: { id: found.seat, type: 'chaise', x: 1.5, y: 1.5, rotation: 0 },
+    };
+    const suite = replayOperations(base, [perdue, ...applied, fausse, double]);
+    expect(suite.kept).toEqual(applied);
+    expect(suite.dropped.map((d) => d.op)).toEqual([perdue, fausse, double]);
+    expect(suite.dropped[0]?.why).toMatch(/introuvable/);
+    expect(suite.dropped[1]?.why).toMatch(/type-inconnu/);
+    expect(suite.dropped[2]?.why).toMatch(/déjà/);
+  });
+
+  it('FE: un meuble de départ se reconnaît pareil à la page et à l’enregistrement, jumeaux compris', () => {
+    const lit = { prop: 'lit', x: 1.5, y: 1.5, rotation: 0 };
+    const op: SourceOperation = {
+      ...{ op: 'deplacer', fichier: 'f', liste: 'furnished', id: 'pose-0', index: 0, prop: 'lit' },
+      ...{ x: 2.5, y: 1.5, rotation: 0, avant: { x: 1.5, y: 1.5, rotation: 0 } },
+    };
+    const table = { prop: 'table', x: 5.5, y: 1.5, rotation: 0 };
+    const joue = (...furnished: object[]): unknown => {
+      const data = { f: { furnished } };
+      const files: Files = { ...data };
+      writeOperation(files, data, op);
+      return (files.f as { furnished: unknown[] }).furnished;
+    };
+    expect(joue(table, lit), 'son rang a changé').toEqual([table, { ...lit, x: 2.5 }]);
+    expect(startRank([lit, lit], op), 'jumeaux: celui du rang vu').toBe(0);
+    expect(startRank([table, lit, lit], op), 'jumeaux décalés: on ne devine pas').toBe(-1);
+    expect(() => joue(table, lit, lit)).toThrow(/pose-0.*n’est plus/);
   });
 
   it('pose et retire, et refuse ce que les données ne tiennent pas', () => {

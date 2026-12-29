@@ -699,7 +699,8 @@ export interface EngineReport {
  * rejouer des opérations déjà résolues après un rechargement de la page, et lire le moteur.
  */
 export interface AtelierPilotHooks {
-  rejouer(operations: readonly SourceOperation[]): number;
+  /** `oubliees`: celles qui ne tiennent plus, avec la raison; les autres restent en attente. */
+  rejouer(operations: readonly SourceOperation[]): { readonly oubliees: readonly string[] };
   mesures(): EngineReport | null;
 }
 
