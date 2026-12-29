@@ -198,7 +198,13 @@ describe('tailles des messages', () => {
     // La scène et la rame sont au lieu courant, le plus long nom des lieux livrés.
     sim.world.common.place = 'combe-veilleuse';
     // « commun » voyage avec ses annonces par leur rang: c'est cette taille que l'hôte mesure.
-    const calendar = withCalendar(sim.world);
+    // Les scènes rangées voyagent par leur rang: il leur faut des fiches, celles d'Aubrune.
+    const { aubrune } = content.places;
+    if (aubrune === undefined) throw new Error('aubrune');
+    const calendar = {
+      ...withCalendar(sim.world),
+      places: { ...content.places, 'combe-veilleuse': aubrune },
+    };
     const wire = packCommon(sliceMessage(sim.world, 'common'), calendar);
     sizes.common = byteLength(wire);
     expect(sizes.common).toBeLessThanOrEqual(BUDGET_BYTES.common * (1 - COMMON_FREE));
