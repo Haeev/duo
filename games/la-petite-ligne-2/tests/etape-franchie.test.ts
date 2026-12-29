@@ -5,8 +5,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Content } from '../src/donnees/charger';
 import type { PlayerIndex } from '../src/donnees/schemas/communs';
 import { stepLine, stepsLine, type StepDone } from '../src/interface/etape-franchie';
+import { createStoryReader } from '../src/interface/carnet/recits';
 import { createStepLines, createStoryLot } from '../src/interface/carnet/recits-a-la-demande';
-import { createInterface } from '../src/interface/index';
+import { azertyLabel, createInterface } from '../src/interface/index';
 import type { GameEvent } from '../src/simulation/noyau/evenements';
 import type { Sim } from '../src/simulation/noyau/pas';
 import { heardKey, startTalk } from '../src/simulation/dialogues/conversation';
@@ -774,6 +775,66 @@ describe('ligne « Étape franchie »', () => {
     expect(half?.stories.map((s) => s.id)).toEqual(['honorine-confidence']);
     const mine = stepLine(sim.world, content, 0, { ...doneBy(0, QUEST, STEP), shared: true });
     expect(mine?.stories).toEqual([]);
+  });
+
+  it('une moitié chacun chez Honorine, en vrai: les deux lisent « à deux », et la moitié de l’autre s’ouvre (CY01, BO04)', async () => {
+    for (const last of [0, 1] as const) {
+      const first = last === 0 ? 1 : 0;
+      const visits = 'faire-connaissance';
+      const ids = placeOf(content).quests[visits]?.chapters.flatMap((c) =>
+        c.steps.map((s) => s.id),
+      );
+      const sim = aubruneAt(content, {
+        'le-train-de-5h12': true,
+        [visits]: ids?.slice(0, ids.indexOf('honorine')) ?? [],
+      });
+      sim.world.minutes = 600;
+      for (const key of ['honorine-suite', 'honorine-debut'])
+        Reflect.deleteProperty(sim.world.progress.memory, `aubrune.voisins.${key}`);
+      remember(contextOf(sim), 'aubrune.voisins.honorine', 'ouvert', 'duo');
+      const page = installDom();
+      const screens = [screen(page, sim, 0), screen(page, sim, 1)] as const;
+      for (const s of screens) s.notice();
+      await vi.dynamicImportSettled();
+
+      const events: GameEvent[] = [];
+      for (const [player, id] of [
+        [first, 'honorine-debut'],
+        [last, 'honorine-suite'],
+      ] as const) {
+        const dialogue = placeOf(content).dialogues.find((d) => d.id === id);
+        if (dialogue === undefined) throw new Error(id);
+        visit(sim, player, 'honorine');
+        expect(startTalk(contextOf(sim), player, 'honorine', dialogue)).toBe(true);
+        for (let i = 0; i < 8 && sim.world.players[player].talk !== null; i++) {
+          act(sim, player, { type: 'talk_next' });
+          events.push(...sim.events, ...wait(sim, 0.3));
+        }
+      }
+      // L'événement du moteur, tel quel.
+      const done = events.filter((e) => e.type === 'quest_step_done' && e.step === 'honorine');
+      expect(done).toEqual([
+        { type: 'quest_step_done', quest: visits, step: 'honorine', by: last, shared: true },
+      ]);
+      for (const s of screens) s.emit(done);
+      const line = `Étape franchie à deux. ${plain(factOf(visits, 'honorine'))} À lire au carnet (C).`;
+      const reader = createStoryReader(
+        { invalidate: () => undefined, goto: () => undefined, keyLabel: azertyLabel },
+        content,
+        () => undefined,
+      );
+      // La consigne est juste pour chacun: le carnet montre en entier la moitié que l'autre a entendue.
+      for (const [me, id, said] of [
+        [last, 'honorine-debut', 'Un soir, un homme descend du train avec une valise vide'],
+        [first, 'honorine-suite', "on y a mis deux tasses, et elle n'est jamais repartie"],
+      ] as const) {
+        expect(screens[me].notice()).toBe(line);
+        reader.open(sim.world, me, visits);
+        const right = reader.render(sim.world, me, '').right?.[0];
+        expect(right?.dataset.page).toBe(`talk:${id}`);
+        expect(right?.textContent).toContain(said);
+      }
+    }
   });
 
   it('image au noir: ni l’avis ni le délai de C ne s’écoulent (CV05)', async () => {

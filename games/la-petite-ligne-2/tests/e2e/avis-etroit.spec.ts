@@ -90,14 +90,52 @@ test('en fenêtre étroite, l’avis tient en trois lignes et le rappel passe de
   await readToEnd(host);
   const notice = guest.game().locator('.lpl-ui .notice');
   await expect(notice).toContainText('Firmin veut faire revenir le train.', { timeout: 30_000 });
-  const cross = await guest.game().evaluate(() => {
-    const box = (s: string): DOMRect | undefined =>
-      document.querySelector(`.lpl-ui > ${s}`)?.getBoundingClientRect();
-    const [a, b] = [box('.notice'), box('.decision-rappel')];
-    if (a === undefined || b === undefined || a.width === 0 || b.width === 0) return null;
-    return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+  // Seul avec l'avis, puis avec l'annonce d'une fête, posée sous l'avis; interface agrandie ou non.
+  for (const feast of [false, true])
+    for (const zoom of [1, 1.15]) {
+      const seen = await guest.game().evaluate(
+        async ([shown, scale]) => {
+          const layer = document.querySelector<HTMLElement>('.lpl-ui');
+          const annonce = layer?.querySelector<HTMLElement>('.annonce');
+          if (layer === null || annonce === null || annonce === undefined) return null;
+          annonce.hidden = !shown;
+          if (shown && annonce.textContent === '')
+            annonce.textContent = 'La fête est demain. '.repeat(6);
+          // Le jeu remet sa taille à chaque image: on la tient le temps de deux images du HUD.
+          let boxes: DOMRect[] = [];
+          for (let i = 0; i < 4; i++) {
+            await new Promise((done) => requestAnimationFrame(done));
+            layer.style.zoom = String(scale);
+            boxes = ['.notice', '.decision-rappel', '.annonce', '.clock', '.needs'].flatMap((s) => {
+              const node = layer.querySelector<HTMLElement>(`:scope > ${s}`);
+              return node === null || node.hidden ? [] : [node.getBoundingClientRect()];
+            });
+          }
+          const [, banner] = boxes;
+          if (banner === undefined) return null;
+          return {
+            count: boxes.length,
+            inside: banner.left >= 0 && banner.right <= innerWidth && banner.bottom <= innerHeight,
+            crossed: boxes.filter(
+              (b) =>
+                b !== banner &&
+                b.left < banner.right &&
+                banner.left < b.right &&
+                b.top < banner.bottom &&
+                banner.top < b.bottom,
+            ).length,
+          };
+        },
+        [feast, zoom] as const,
+      );
+      const name = `fête ${String(feast)}, taille ${String(zoom)}`;
+      expect(seen?.count, name).toBeGreaterThanOrEqual(feast ? 3 : 2);
+      expect(seen, name).toMatchObject({ inside: true, crossed: 0 });
+    }
+  await guest.game().evaluate(() => {
+    const annonce = document.querySelector<HTMLElement>('.lpl-ui > .annonce');
+    if (annonce !== null) annonce.hidden = true;
   });
-  expect(cross).toBe(false);
   // L'avis parti, le rappel remonte à sa place.
   await expect(notice).toBeHidden({ timeout: 20_000 });
   await expect
