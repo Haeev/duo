@@ -197,14 +197,21 @@ describe('coups de cloche des scènes', () => {
     const stops = audio.stops.length;
     play(world, 'la-sonnerie-de-5h12', 0);
     await wait(1);
+    // La scène arrête l'écoute; le bouton n'attend que les coups eux-mêmes (IQ05).
     expect(director.listening()).toBeNull();
-    expect(director.waits()).toBe(true);
+    expect(director.waits()).toBe(false);
     expect(audio.stops.length).toBeGreaterThan(stops);
     for (const { until } of audio.stops.slice(stops))
       expect(until).toBeLessThanOrEqual(audio.now());
     play(world, 'la-sonnerie-de-5h12', 1);
+    await wait(0.5);
+    expect(director.waits()).toBe(true);
     expect(director.listen('air-marche-de-la-halte')).toBe(false);
-    await wait(8);
+    await wait(6.5);
+    expect(director.waits()).toBe(true);
+    await wait(0.5);
+    expect(director.waits()).toBe(false);
+    await wait(0.5);
     expect(director.state().track).toBe('mystere');
     expect(director.listen('air-marche-de-la-halte')).toBe(true);
     director.dispose();

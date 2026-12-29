@@ -1,37 +1,41 @@
 /**
- * Le contrôle d'un lieu: ni son plan ni ses logements ne citent un meuble réservé au lot d'un autre
- * (la règle: `citations.ts`, la même que celle de la fabrication du jeu).
+ * Le contrôle d'un lieu: ni son plan ni ses logements ne citent un meuble ou une ressource réservés
+ * au lot d'un autre (la règle: `citations.ts`, la même que celle de la fabrication du jeu).
  */
 import { existsSync, readdirSync } from 'node:fs';
 import path from 'node:path';
-import { citationsDe, lire, meublesReserves } from './citations.ts';
-import { cheminInterieur, FICHIERS, type PlanSource } from './schema.ts';
+import { citationsDe, direQuoiFaire, horsDe, lireJson, reservesDuPaquet } from './citations.ts';
+import { cheminInterieur, FICHIERS, type CleFichier, type PlanSource } from './schema.ts';
 import { PAQUET } from './source.ts';
 
-/** Un plan et ses logements citent-ils un meuble réservé à un autre lieu ? Une faute par citation. */
+/** Un plan et ses logements citent-ils ce qui est réservé ailleurs ? Une faute par citation. */
 export function fautesReserves(src: PlanSource, paquet: string = PAQUET): string[] {
-  const reserves = meublesReserves(paquet);
-  for (const [meuble, lieu] of reserves) if (lieu === src.lieu.id) reserves.delete(meuble);
-  if (reserves.size === 0) return [];
+  const fautes: string[] = [];
+  const toutes = reservesDuPaquet(paquet, (faute) => fautes.push(faute));
+  const reserves = horsDe(toutes, src.lieu.id);
+  if (reserves.meuble.size === 0 && reserves.ressource.size === 0) return fautes;
   const logements = path.join(paquet, 'donnees', 'lieux', src.lieu.id, 'logements');
-  const { arbres, ressources, type_ressource } = src.nature;
-  const natures = new Set(ressources.map((r) => r.nature));
-  const lus: readonly (readonly [string, unknown])[] = [
-    [FICHIERS.mobilier.chemin, src.mobilier],
-    // Les essences et les modèles de la végétation ne sont pas des meubles.
-    [
-      FICHIERS.nature.chemin,
-      [arbres, Object.entries(type_ressource).map(([n, type]) => (natures.has(n) ? type : null))],
-    ],
-    ...Object.values(src.interieurs).map((it) => [cheminInterieur(it.id), it] as const),
+  const lus: readonly (readonly [string, () => unknown])[] = [
+    ...(Object.keys(FICHIERS) as CleFichier[]).map(
+      (cle) => [FICHIERS[cle].chemin, () => src[cle]] as const,
+    ),
+    ...Object.values(src.interieurs).map((it) => [cheminInterieur(it.id), () => it] as const),
     ...(existsSync(logements) ? readdirSync(logements).sort() : [])
       .filter((nom) => nom.endsWith('.json'))
-      .map((nom) => [`logements/${nom}`, lire(path.join(logements, nom))] as const),
+      .map((nom) => [`logements/${nom}`, () => lireJson(path.join(logements, nom))] as const),
   ];
-  return lus.flatMap(([fichier, contenu]) =>
-    citationsDe(contenu, reserves).map(({ meuble, par }) => {
-      const lieu = reserves.get(meuble) ?? '';
-      return `${fichier}: ${par === null ? '' : `« ${par} »: `}« ${meuble} » est réservé au lot de ${lieu} (donnees-src/lieux/${lieu}/lot.json): le jeu livré ne chargerait pas ce lieu`;
-    }),
-  );
+  for (const [fichier, lire] of lus)
+    try {
+      for (const citation of citationsDe(lire(), reserves)) {
+        const { genre, id, lieu, par, chemin } = citation;
+        const nom =
+          genre === 'meuble' ? `« ${id} » est réservé` : `ressource « ${id} » est réservée`;
+        fautes.push(
+          `${fichier}: ${par === null ? '' : `« ${par} »: `}${nom} au lot de ${lieu} (en « ${chemin} »): le jeu livré ne chargerait pas ce lieu. ${direQuoiFaire(citation)}`,
+        );
+      }
+    } catch (error) {
+      fautes.push(error instanceof Error ? error.message : String(error));
+    }
+  return fautes;
 }

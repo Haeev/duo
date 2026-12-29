@@ -12,6 +12,7 @@ import { startDuo, type Side } from '../aides-e2e/duo';
 import { aimAt, placeAt, settle, shot, uiText } from '../aides-e2e/contenu';
 import { crossings, pin, scaleTo } from '../aides-e2e/haut-de-lecran';
 import { Journal, seats } from '../aides-e2e/prologue';
+import { fillText, SKITTLES_TEXTS } from '../../src/interface/quilles/textes';
 
 test.use({ viewport: { width: 320, height: 180 } });
 
@@ -129,6 +130,13 @@ test('quilles à deux: invitation, six boules en alternance, carte de fin chez l
   }
 });
 
+const LONGEST_SCORE = [
+  fillText(SKITTLES_TEXTS.head.ball, { n: 6, total: 6 }),
+  fillText(SKITTLES_TEXTS.head.points, { n: 108 }),
+  fillText(SKITTLES_TEXTS.head.record, { n: 214 }),
+  fillText(SKITTLES_TEXTS.head.solo, { n: 108 }),
+].join(' · ');
+
 test('quilles: score et tronc laissent la place de l’horloge, des besoins et de l’avis', async ({
   browser,
 }) => {
@@ -163,9 +171,16 @@ test('quilles: score et tronc laissent la place de l’horloge, des besoins et d
         node.textContent =
           '2 étapes franchies à deux. La Compagnie a volé la minute, dit Honorine. Odette a donné des graines.';
     });
+    // Le score le plus long: une partie seul, où les deux records s'écrivent.
+    await host.game().evaluate((text) => {
+      const node = document.querySelector('.lpl-quilles-score');
+      if (node === null) throw new Error('score');
+      node.textContent = text;
+      Object.defineProperty(node, 'textContent', { get: () => text, set: () => undefined });
+    }, LONGEST_SCORE);
     const all: string[] = [];
-    for (const width of [960, 1280, 1536])
-      for (const zoom of [1, 1.15]) {
+    for (const width of [960, 1120, 1152, 1280, 1536])
+      for (const zoom of [1, 1.08, 1.15]) {
         await host.page.setViewportSize({ width, height: Math.round((width * 9) / 16) });
         await scaleTo(host, zoom);
         await pin(host, { avis: true, besoins: true, réplique: true });
@@ -180,7 +195,7 @@ test('quilles: score et tronc laissent la place de l’horloge, des besoins et d
         ] as const;
         for (const pair of await crossings(host, h.index, parts))
           all.push(`${String(width)} x${String(zoom)}: ${pair}`);
-        if (zoom === 1 && width !== 1280) await host.shot(`haut-${String(width)}`);
+        if (zoom < 1.15) await host.shot(`haut-${String(width)}${zoom === 1 ? '' : '-grande'}`);
       }
     expect(all).toEqual([]);
     expect(duo.errors).toEqual([]);

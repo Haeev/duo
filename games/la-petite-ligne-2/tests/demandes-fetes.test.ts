@@ -80,6 +80,54 @@ it.each(FETES)(
   },
 );
 
+it('QD01: tant que la première veillée du quai n’a pas eu lieu, les demandes se tirent comme avant', () => {
+  const tirees = VEILLEES.flatMap((jour) => [jour, jour + 1, jour + 2]).map((jour) => {
+    const sim = au(jour, 370);
+    Reflect.deleteProperty(sim.world.progress.memory, 'aubrune.veillee.premiere');
+    // Elle est au programme chaque soir, jusqu'à ce que le duo y vienne.
+    expect(eventsOn(sim, AUBRUNE, jour).map((e) => e.id)).toContain('premiere-veillee-du-quai');
+    drawRequest(contextOf(sim), AUBRUNE);
+    return todaysRequest(content, sim.world)?.request.id ?? null;
+  });
+  expect(tirees).not.toContain(null);
+});
+
+it.each(VEILLEES)('jour %i, veillée de saison, le soir seulement: une demande se tire', (jour) => {
+  const sim = au(jour, 370);
+  drawRequest(contextOf(sim), AUBRUNE);
+  expect(todaysRequest(content, sim.world)?.request.id).toBeDefined();
+});
+
+it('QD02: l’objet en poche, la demande passe devant une fois, puis la réplique de fête, et ainsi de suite', () => {
+  const [jour] = FETES;
+  const [demande] = DEMANDES;
+  if (jour === undefined || demande === undefined) throw new Error('rien à essayer');
+  const sim = au(jour, 720, true);
+  for (const [champ, valeur] of [
+    ['jour', jour],
+    ['du-jour', demande.id],
+    ['etat', 'open'],
+  ] as const)
+    remember(contextOf(sim), requestKey(AUBRUNE, champ), valeur, 'duo');
+  const moi = sim.world.players[0];
+  expect(addItem(content, moi, demande.item, demande.count)).toBe(0);
+  const parle = (): string => {
+    expect(startTalk(contextOf(sim), 0, demande.villager)).toBe(true);
+    const id = moi.talk?.dialogue ?? '';
+    for (let i = 0; i < 12 && moi.talk !== null; i++)
+      act(
+        sim,
+        0,
+        talkView(content, sim.world, 0)?.options.length === 0
+          ? { type: 'talk_next' }
+          : { type: 'talk_choose', option: 'plus-tard' },
+      );
+    expect(moi.talk).toBeNull();
+    return id.startsWith('demande-') ? 'demande' : id.includes('-fete-') ? 'fête' : id;
+  };
+  expect([parle(), parle(), parle(), parle()]).toEqual(['demande', 'fête', 'demande', 'fête']);
+});
+
 describe.each(DEMANDES.map((d) => [d.id, d] as const))('%s', (_id, demande) => {
   it.each([
     ['de fête', FETES, 720],

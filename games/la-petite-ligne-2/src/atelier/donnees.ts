@@ -830,14 +830,23 @@ export function replayOperations(
     const files: Files = { ...base };
     for (const op of operations) writeOperation(files, base, op);
     return { files, content: read(files), kept: operations, dropped: [] };
-  } catch (error) {
-    if (!(error instanceof AtelierError || error instanceof ContentError)) throw error;
+  } catch {
+    // Reprises une par une: celle qui a fait l'erreur, quelle qu'elle soit, n'emporte pas les autres.
   }
   let files: Files = { ...base };
   let content = read(files);
   const kept: SourceOperation[] = [];
   const dropped: { op: SourceOperation; why: string }[] = [];
+  /** Poses tombées: leur nom est peut-être celui d'un autre meuble, que la suite ne doit pas toucher. */
+  const fallen = new Set<string>();
+  const key = (file: string, id: string | number): string => `${file}#${String(id)}`;
   for (const op of operations) {
+    const named = op.op === 'poser' ? op.objet.on : op.id;
+    if (named !== undefined && fallen.has(key(op.fichier, named))) {
+      dropped.push({ op, why: `la pose en attente de « ${String(named)} » est tombée` });
+      if (op.op === 'poser') fallen.add(key(op.fichier, op.objet.id));
+      continue;
+    }
     // Une copie par essai: une opération refusée ne laisse rien derrière elle.
     const draft: Files = { ...files, [op.fichier]: structuredClone(files[op.fichier]) };
     try {
@@ -845,11 +854,16 @@ export function replayOperations(
       content = read(draft);
       files = draft;
       kept.push(op);
+      if (op.op === 'poser') fallen.delete(key(op.fichier, op.objet.id));
     } catch (error) {
-      if (error instanceof ContentError)
-        dropped.push({ op, why: error.problems.slice(0, 3).join('; ') });
-      else if (error instanceof AtelierError) dropped.push({ op, why: error.message });
-      else throw error;
+      const why =
+        error instanceof ContentError
+          ? error.problems.slice(0, 3).join('; ')
+          : error instanceof Error
+            ? error.message
+            : String(error);
+      dropped.push({ op, why });
+      if (op.op === 'poser') fallen.add(key(op.fichier, op.objet.id));
     }
   }
   return { files, content, kept, dropped };

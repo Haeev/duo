@@ -16,8 +16,9 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { startLocalDuo, type LocalDuo } from '@duo/sdk-dev';
 import { build } from 'vite';
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import manifest from '../duo-game.json';
+import { citationsDe, horsDe, reservesDuPaquet } from '../outils/lieu/citations';
 import { dossierGabarit, PAQUET } from '../outils/lieu/source';
 import {
   missingSheets,
@@ -305,21 +306,16 @@ describe('chaque lieu à lots du paquet', () => {
   });
 
   it('aucun autre lieu ni le socle ne cite un meuble réservé', () => {
-    const owner = new Map(
-      lots.flatMap(({ place, props }) => props.map((p) => [path.basename(p, '.json'), place])),
-    );
+    const reserves = reservesDuPaquet(PAQUET);
     const { start, lotOf } = shareAll(files, lots);
-    const cited: string[] = [];
-    const walk = (file: string, here: string | null, node: unknown): void => {
-      if (typeof node === 'string') {
-        const place = owner.get(node);
-        if (place !== undefined && place !== here) cited.push(`${file}: « ${node} » (${place})`);
-      } else if (typeof node === 'object' && node !== null)
-        for (const value of Object.values(node)) walk(file, here, value);
-    };
-    for (const [file, data] of Object.entries(start)) walk(file, null, data);
-    for (const { place } of lots)
-      for (const [file, data] of Object.entries(lotOf(place))) walk(file, place, data);
+    const shared = [null, ...lots.map((l) => l.place)].map(
+      (here) => [here, here === null ? start : lotOf(here)] as const,
+    );
+    const cited = shared.flatMap(([here, sheets]) =>
+      Object.entries(sheets).flatMap(([file, data]) =>
+        citationsDe(data, horsDe(reserves, here)).map((c) => `${file}: ${c.chemin}: « ${c.id} »`),
+      ),
+    );
     expect(cited).toEqual([]);
   });
 });
@@ -662,6 +658,69 @@ describe('gabarit: un lieu de plus', () => {
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
+  });
+
+  describe('FG: réserves d’un paquet factice', () => {
+    let root = '';
+    const put = (file: string, value: unknown): void => {
+      mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+      writeFileSync(
+        path.join(root, file),
+        typeof value === 'string' ? value : JSON.stringify(value),
+      );
+    };
+    const LOT = { schema: 1, series: ['rue'], portraits: [], pourquoi: 'essai' };
+    beforeEach(() => {
+      root = mkdtempSync(path.join(tmpdir(), 'duo-reserves-'));
+      put('donnees/commun/ressources/caisse.json', { id: 'caisse' });
+      put('donnees/commun/meubles/tas.json', { id: 'tas', series: 'rue', bricks: [] });
+      put('donnees-src/lieux/ville/lot.json', { ...LOT, ressources: ['caisse'] });
+    });
+    afterEach(() => {
+      rmSync(root, { recursive: true, force: true });
+    });
+
+    it('FG03, FG06: le refus dit le fichier, le chemin de la clé, le lieu et quoi faire', () => {
+      put('donnees/lieux/bourg/carte.json', { objects: [{ id: 'a', type: 'tas', x: 1, y: 2 }] });
+      expect(() => readLots(root)).toThrow(
+        /« tas » réservé au lot de ville.*bourg\/carte\.json, en « objects\[0\]\.type » \(« a »\).*À faire: .*autre meuble.*renommer.*« series »/s,
+      );
+      put('donnees/lieux/bourg/carte.json', { objects: [{ id: 'a', resource: 'caisse' }] });
+      expect(() => readLots(root)).toThrow(
+        /« caisse » réservée.*en « objects\[0\]\.resource » \(« a »\).*À faire: .*« ressources »/s,
+      );
+    });
+
+    it('FG03: un objet de sac du même nom qu’un meuble réservé est refusé à tort, mais sa clé le montre', () => {
+      put('donnees/lieux/bourg/commerces/bazar.json', { sells: [{ item: 'tas', price: 1 }] });
+      expect(() => readLots(root)).toThrow(/en « sells\[0\]\.item »/);
+    });
+
+    it('FG02: la végétation n’est pas un meuble; un type de ressource compte si sa nature est au plan', () => {
+      const plan = {
+        vegetation: [{ essences: ['tas'], modeles: ['tas'] }],
+        type_ressource: { fouille: 'tas' },
+      };
+      put('donnees/lieux/bourg/plan.json', { ...plan, ressources: [{ id: 'r', nature: 'bois' }] });
+      expect(readLots(root)).toHaveLength(1);
+      put('donnees/lieux/bourg/plan.json', {
+        ...plan,
+        ressources: [{ id: 'r', nature: 'fouille' }],
+      });
+      expect(() => readLots(root)).toThrow(/en « type_ressource\.fouille »/);
+    });
+
+    it('FG04: un JSON illisible est nommé, d’où qu’il vienne', () => {
+      for (const file of [
+        'donnees/commun/meubles/lampe.json',
+        'donnees/lieux/bourg/carte.json',
+        'donnees-src/lieux/bourg/lot.json',
+      ]) {
+        put(file, '{ "id": ');
+        expect(() => readLots(root), file).toThrow(new RegExp(`${file}: JSON illisible`));
+        rmSync(path.join(root, file));
+      }
+    });
   });
 
   it('FB06: en jeu, une ressource réservée à un autre lot est nommée avec ce lot', () => {

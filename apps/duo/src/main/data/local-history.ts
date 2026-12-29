@@ -375,7 +375,8 @@ export class LocalHistory {
    */
   async keepLive(entry: HistoryEntry | null, settled = false): Promise<void> {
     // Celle d'avant la coupure n'a pas encore pu se lire: elle s'inscrit d'abord, jamais recouverte.
-    if (entry !== null && !this.liveRead) await this.recoverLive();
+    // Même pour l'effacer: ce serait la perdre sans l'avoir inscrite.
+    if (!this.liveRead) await this.recoverLive();
     await this.writeLive(entry, settled);
   }
 
