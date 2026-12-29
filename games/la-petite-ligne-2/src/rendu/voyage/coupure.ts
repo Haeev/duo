@@ -1,7 +1,10 @@
 import { TRIP_SETTINGS } from './reglages';
 
-/** Ce qu'une image retire au plus du délai du noir (s): un gel ne le vide pas d'un coup. */
-const LONGEST_STEP = 0.25;
+/**
+ * Ce qu'une image retire au plus du délai du noir (s): plus que la plus longue compilation, donc le
+ * délai se compte en temps réel, mais une fenêtre réduite une minute ne le vide pas d'un coup.
+ */
+const LONGEST_STEP = 3;
 
 /**
  * Coupure au noir: départ et arrivée du train, partie qui s'ouvre. Le noir tient tant que les

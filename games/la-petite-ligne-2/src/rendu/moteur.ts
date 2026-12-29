@@ -286,6 +286,11 @@ export interface GameRenderer {
    * (`FrameInfo` de la boucle du SDK). Le moteur dessine `view.frame(alpha)`.
    */
   frame(dt: number, alpha?: number): void;
+  /**
+   * L'image est au noir (ouverture, départ, arrivée): rien ne se voit, donc ce joueur ne doit ni
+   * marcher, ni agir, ni lire (`main.ts`). Propre à chaque machine.
+   */
+  veiled(): boolean;
   /** Lieu construit et affiché (`null`: aucun), pour annoncer `place_loaded` à l'hôte. */
   placeId(): string | null;
   /**
@@ -1107,6 +1112,8 @@ class Engine implements GameRenderer {
     this.litFinder = null;
     this.litBuildings = new Map();
     this.lampHosts = lampHosts(this.options.view.content, id);
+    for (const [building, { clock }] of gameLightSheets(id))
+      if (clock !== null) gameClocks.setPace(`${id}/${building}`, clock);
     this.spaces = null;
     this.room = undefined;
     this.exits = [];
@@ -1348,6 +1355,10 @@ class Engine implements GameRenderer {
     else camera.up.set(0, 1, 0);
     camera.lookAt(pose.x, focusHeight, pose.y);
     camera.updateProjectionMatrix();
+  }
+
+  veiled(): boolean {
+    return this.cut.dark;
   }
 
   frame(dt: number, alpha = 0): void {
@@ -1655,7 +1666,10 @@ class Engine implements GameRenderer {
     radius: number,
     lights: InkLights | null,
   ): void {
-    gameClocks.set(world.minutes);
+    const { memory } = world.progress;
+    // Une vue d'outil montre l'heure finale, sans attendre l'aiguille qui file.
+    const passed = this.imposed === null ? dt : Infinity;
+    gameClocks.set(world.minutes, (key) => memory[key]?.v === true, passed);
     const ink = this.ink;
     if (ink === null) {
       this.renderer.render(this.scene, this.camera);

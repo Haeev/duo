@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { Cut } from '../../src/rendu/voyage/coupure';
 
-const SETTINGS = { fadeSeconds: 0.35, holdSeconds: 3 };
+const SETTINGS = { fadeSeconds: 0.35, holdSeconds: 8 };
 
 describe('coupure au noir', () => {
   it('n’assombrit rien tant qu’elle n’a pas commencé', () => {
@@ -27,14 +27,27 @@ describe('coupure au noir', () => {
     const cut = new Cut(SETTINGS);
     cut.start();
     expect(cut.dark).toBe(true);
-    // Le lieu a mis 3,5 s à se charger: rien n'est encore compilé.
-    expect(cut.step(3.5, false)).toBe(0);
-    // Fenêtre réduite, ou programme très long: une image ne vide pas le délai.
-    expect(cut.step(8, false)).toBe(0);
+    // Le lieu a mis 9 s à se charger: rien n'est encore compilé.
+    expect(cut.step(9, false)).toBe(0);
+    // Fenêtre réduite une minute: une image ne vide pas le délai.
+    expect(cut.step(60, false)).toBe(0);
     for (let i = 0; i < 10; i++) expect(cut.step(0.17, false)).toBe(0);
     expect(cut.dark).toBe(true);
     expect(cut.step(0.016, true)).toBeGreaterThan(0);
     expect(cut.dark).toBe(false);
+  });
+
+  it('borne le noir en temps réel, si longues que soient les images', () => {
+    for (const image of [0.1, 0.25, 1, 2]) {
+      const cut = new Cut(SETTINGS);
+      cut.start();
+      cut.step(4, false);
+      let black = 0;
+      while (cut.step(image, false) === 0) black += image;
+      expect(black, `images de ${String(image)} s`).toBeLessThanOrEqual(
+        SETTINGS.holdSeconds + image,
+      );
+    }
   });
 
   it('ne retient pas l’image plus longtemps que prévu', () => {

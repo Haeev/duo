@@ -12,6 +12,7 @@ import { lotPlaces, placeFiles } from './donnees/lots';
 import { createControls } from './entrees/commandes';
 import { showNetAlert } from './plateforme/alerte-reseau';
 import { createInterface } from './interface/index';
+import { createVeil } from './interface/voile';
 import { loadPlacePortraits, loadStartPortraits } from './interface/portrait';
 import { characterColors } from './rendu/couleurs-joueurs';
 import { createRenderer, gameDecorModels } from './rendu/index';
@@ -240,7 +241,8 @@ const controls = createControls({
   input: duo.input,
   view: session.view,
   camera: renderer,
-  captured: () => ui?.capturing() ?? false,
+  // Au noir, on ne marche ni n'agit à l'aveugle.
+  captured: () => renderer?.veiled() === true || (ui?.capturing() ?? false),
 });
 /** La vue telle que la dessine l'écran de repli: son `world()` rend l'état à afficher de l'image. */
 const shown = {
@@ -250,6 +252,7 @@ const shown = {
     return session.view.frame(this.alpha);
   },
 };
+const veil = createVeil(document.body);
 /** Lieu d'arrivée déjà déclaré chargé pour le voyage en cours. */
 let loadedFor: string | null = null;
 
@@ -277,7 +280,7 @@ duo.loop.start({
       // Après le rendu: la projection lit la caméra de l'image qui vient d'être dessinée.
       // En pause, les pas sont arrêtés: l'interface arrête ses horloges avec eux (un combat de
       // pêche ou une cuisson joués ici continueraient seuls, et l'hôte refuserait le résultat).
-      ui?.frame(session.paused() ? 0 : frame.dt);
+      if (!veil.frame(renderer.veiled(), frame.dt)) ui?.frame(session.paused() ? 0 : frame.dt);
       return;
     }
     // L'image lit l'état à afficher (interpolé et prédit chez l'invité), pas l'état logique.
