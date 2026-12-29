@@ -218,13 +218,24 @@
         [360.02, 50],
         [364, 50],
         [364, 52],
-        [368, 52],
+        [365, 52],
+        [365, 53],
+        [366, 53],
+        [366, 56],
+        [372, 56],
         [376, 60],
         [384, 62],
         [384, 100],
         [296, 100]
       ],
-      "surface_m2": 4322
+      "contours": [
+        {
+          "de": [364, 50],
+          "a": [366, 56],
+          "pourquoi": "la pierre du piédroit est et de son aile, puis le coteau derrière: on n'entre dans le tunnel que sous l'arc"
+        }
+      ],
+      "surface_m2": 4305
     }
   },
   "eaux": [
@@ -3236,8 +3247,12 @@
       { "de": [360.02, 32], "a": [360.02, 50], "voisin": "hors", "habillage": "talus" },
       { "de": [360.02, 50], "a": [364, 50], "voisin": "hors", "habillage": "talus" },
       { "de": [364, 50], "a": [364, 52], "voisin": "hors", "habillage": "talus" },
-      { "de": [364, 52], "a": [368, 52], "voisin": "hors", "habillage": "talus" },
-      { "de": [368, 52], "a": [376, 60], "voisin": "hors", "habillage": "talus" },
+      { "de": [364, 52], "a": [365, 52], "voisin": "hors", "habillage": "talus" },
+      { "de": [365, 52], "a": [365, 53], "voisin": "hors", "habillage": "talus" },
+      { "de": [365, 53], "a": [366, 53], "voisin": "hors", "habillage": "talus" },
+      { "de": [366, 53], "a": [366, 56], "voisin": "hors", "habillage": "talus" },
+      { "de": [366, 56], "a": [372, 56], "voisin": "hors", "habillage": "talus" },
+      { "de": [372, 56], "a": [376, 60], "voisin": "hors", "habillage": "talus" },
       { "de": [376, 60], "a": [384, 62], "voisin": "hors", "habillage": "talus" },
       { "de": [384, 62], "a": [384, 100], "voisin": "bord", "habillage": "bois" },
       { "de": [384, 100], "a": [316, 100], "voisin": "hors", "habillage": "talus" },
