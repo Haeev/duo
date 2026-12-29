@@ -41,8 +41,14 @@ export interface FusedPasses {
 }
 
 export const TRIM_SETTINGS = {
-  /** Marge autour de la vue (m): le tri reste bon tant qu'elle n'en sort pas. */
-  margin: 3,
+  /**
+   * Marge autour de la vue (m): le tri reste bon tant qu'elle n'en sort pas. Tout ce qu'elle
+   * couvre part pour rien: à 3 m, la vue de 28 m envoyait deux tiers de surface en trop. Un tri
+   * prend moins d'une demi-milliseconde, un ou deux par seconde en marchant.
+   */
+  margin: 1.5,
+  /** Vue gardée plus large que la vue actuelle, de tant de fois: un zoom avant refait le tri. */
+  zoom: 1.3,
   /** Ce dont le vent peut écarter un sommet de sa boîte (m). */
   sway: 0.6,
   /** Plus bas point qui se voit (m): le fond de l'eau. */
@@ -202,10 +208,11 @@ export class FusedTrim {
   }
 
   private draw(pick: Pick, toSun: Vector3 | null): void {
-    const { margin, floor } = TRIM_SETTINGS;
+    const { margin, floor, zoom } = TRIM_SETTINGS;
     // Un soleil qui tourne déplace le bout des ombres: autant de marge en moins.
     const drift = toSun === null ? 0 : this.reach(this.top, toSun) * pick.toSun.distanceTo(toSun);
-    if (!pick.valid || !pick.screen.holds(now, floor, this.top, margin - drift)) {
+    const loose = pick.screen.halfWidth > now.halfWidth * zoom + margin;
+    if (!pick.valid || loose || !pick.screen.holds(now, floor, this.top, margin - drift)) {
       pick.screen.copy(now);
       if (toSun !== null) pick.toSun.copy(toSun);
       pick.valid = true;

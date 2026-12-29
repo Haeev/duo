@@ -1,5 +1,8 @@
 import { TRIP_SETTINGS } from './reglages';
 
+/** Ce qu'une image retire au plus du délai du noir (s): un gel ne le vide pas d'un coup. */
+const LONGEST_STEP = 0.25;
+
 /**
  * Coupure au noir: départ et arrivée du train, partie qui s'ouvre. Le noir tient tant que les
  * programmes en scène se compilent (chacun fige une image), puis la lumière remonte.
@@ -7,6 +10,7 @@ import { TRIP_SETTINGS } from './reglages';
 export class Cut {
   private left = 0;
   private hold = 0;
+  private fresh = false;
 
   constructor(
     private readonly settings: {
@@ -18,13 +22,21 @@ export class Cut {
   start(): void {
     this.left = this.settings.fadeSeconds;
     this.hold = this.settings.holdSeconds;
+    this.fresh = true;
+  }
+
+  /** Le noir tient encore: ce qui se compile maintenant ne se voit pas. */
+  get dark(): boolean {
+    return this.left > 0 && this.hold > 0;
   }
 
   /** Exposition de cette image (0: noir); `warm`: plus rien n'attend d'être compilé. */
   step(dt: number, warm: boolean): number {
     if (this.left <= 0) return 1;
     if (this.hold > 0 && !warm) {
-      this.hold -= dt;
+      // La première image a chargé le lieu: rien n'a encore été compilé, elle ne compte pas.
+      if (!this.fresh) this.hold -= Math.min(dt, LONGEST_STEP);
+      this.fresh = false;
       return 0;
     }
     this.hold = 0;

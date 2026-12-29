@@ -58,14 +58,21 @@ export async function buildAubrune(): Promise<AubruneTiles> {
   return { ...built, stats };
 }
 
+/** Les bâtiments livrés, lus sur le disque. */
+export async function deliveredBuildings(): Promise<PlaceBuildings> {
+  const buildings = new PlaceBuildings(undefined, (url) => parseFile(diskPath(url)));
+  await buildings.ready;
+  return buildings;
+}
+
 /** Monte un grand lieu de `content`, sans construire encore aucune tuile. */
 export async function buildPlace(
   content: Content,
   id: string,
 ): Promise<Pick<AubruneTiles, 'place' | 'models'>> {
-  const buildings = new PlaceBuildings(undefined, (url) => parseFile(diskPath(url)));
+  const buildings = await deliveredBuildings();
   const models = new DecorModels(DECOR_MANIFEST, (file) => parseFile(DECORS + file));
-  await Promise.all([buildings.ready, models.ready]);
+  await models.ready;
   const place = content.places[id];
   if (place === undefined) throw new Error(`${id} absent du contenu`);
   const map = place.map;
