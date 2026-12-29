@@ -8,10 +8,11 @@ import type { PropDef } from '../../donnees/schemas/meuble';
 import { NEED_IDS, type PlayerIndex } from '../../donnees/schemas/communs';
 import type { Intent } from '../noyau/entrees';
 import type { GameSystem, SimContext } from '../noyau/systemes';
+import { sceneIsPlaying } from '../scenes/tenue';
 import { stackAt, takeOne } from '../sac/inventaire';
 import { applyFoodStamina, stepStamina, type StaminaPosture } from './endurance';
 import { clampGauge, decayFor, modifiersOf, neutralModifiers, tierFor } from './jauges';
-import { eatFrom, sceneHasKey } from './manger';
+import { eatFrom } from './manger';
 import { expireMealPerks, shareSpecialMeal } from './repas';
 import { expireScents } from './parfum';
 import type { SlotRef } from '../sac/cases';
@@ -139,10 +140,8 @@ export const needsSystem: GameSystem = {
   id: 'besoins',
   intent: onIntent,
   step(sim) {
-    // Une scène d'histoire se joue: les besoins ne baissent pas (cahier 4.3). Tant qu'elle n'attend
-    // qu'une venue (« allez à la remise »), la journée continue et eux aussi. L'horloge, elle,
-    // avance toujours: la rame appelée par une scène arrive en minutes de jeu.
-    const held = sceneHasKey(sim);
+    // Une scène d'histoire se joue: les besoins ne baissent pas (cahier 4.3).
+    const held = sceneIsPlaying(sim);
     stepPlayer(sim, 0, held);
     stepPlayer(sim, 1, held);
     expireMealPerks(sim);
