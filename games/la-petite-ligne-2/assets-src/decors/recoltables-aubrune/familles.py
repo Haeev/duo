@@ -1112,7 +1112,7 @@ def repere(entree: dict, ctx: Contexte) -> list[dict]:
                 quartz[i % len(quartz)],
                 at(math.cos(a) * d, 0.0, math.sin(a) * d, a, penche(graine + i, 0.3), penche(graine + i + 1, 0.3)),
             )
-        return [_modele(entree["id"], s, states={}, variants=[], jitter={"yaw": True, "scale": [0.95, 1.05]})]
+        return [_modele(entree["id"], s, states={"bare": entree["id"]} if sorte == "fouille" else {}, variants=[], jitter={"yaw": True, "scale": [0.95, 1.05]})]
     if sorte == "peche":
         # Coin de pêche: une touffe de roseaux larges et de massettes, un piquet d'amarre usé.
         roseau = ctx.tons("roseau")

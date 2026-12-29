@@ -534,7 +534,7 @@
     "terminus": {
       "zone": "lampisterie",
       "nodes": [
-        "porte-g-aiguilleurs-o-s",
+        "porte-g-terminus-1-n",
         "terminus-24",
         "aig-terminus",
         "comp-terminus",
@@ -562,7 +562,7 @@
         }
       ],
       "ends": {
-        "from": "Porte de l'immeuble du coin de la rue des Aiguilleurs, trottoir nord: ceux qui y logent, avant la palissade.",
+        "from": "Porte de l'îlot d'en face, trottoir sud, avant la palissade: ceux qui y logent traversent d'abord.",
         "to": "Le fond du quai de l'arrêt « Gare »."
       },
       "pourquoi": "La rue du Terminus, depuis les logements du bout, puis le boulevard jusqu'à l'arrêt: trottoir nord de la rue, ouest du boulevard, et le passage piéton au sud du quai (on ne traverse la Ceinture que là, jamais devant une rame à quai)."
