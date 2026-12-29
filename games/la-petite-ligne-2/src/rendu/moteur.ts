@@ -96,6 +96,7 @@ import {
 import { type TileStats, TiledPlace } from './lieu/grand-lieu';
 import { type ModelSource, PlaceScene } from './lieu/lieu';
 import { ChimneySmoke, smokeSources } from './lieu/fumees';
+import { FishShadows } from './lieu/ombres-de-poissons';
 import { ShopSlateLayer } from './lieu/ardoises-dessin';
 import { buildingStates, mapSignature, mapStates } from './lieu/presents';
 import { outdoorExits, type Spot } from './lieu/sorties';
@@ -520,6 +521,8 @@ class Engine implements GameRenderer {
   ];
   /** Fumée des cheminées du lieu (rendu encré), `null` sans cheminée qui fume. */
   private smoke: ChimneySmoke | null = null;
+  /** Ombres des poissons dans les coins de pêche du lieu (rendu encré), `null` s'il n'en a pas. */
+  private fish: FishShadows | null = null;
   /** Ardoises de boutique du lieu (rendu encré), `null` s'il n'en a pas. */
   private slates: ShopSlateLayer | null = null;
   /** Option des effets: la fumée est-elle dessinée ? */
@@ -1059,6 +1062,7 @@ class Engine implements GameRenderer {
     if (this.tiled !== null) this.tiled.root.visible = shown;
     if (this.trains !== null) this.trains.root.visible = shown;
     if (this.smoke !== null) this.smoke.mesh.visible = shown && this.smokeOn;
+    if (this.fish !== null) this.fish.mesh.visible = shown;
     if (this.trams !== null) this.trams.root.visible = shown;
     if (this.crowd !== null) this.crowd.mesh.visible = shown;
     if (this.vehicles !== null) this.vehicles.root.visible = shown;
@@ -1310,6 +1314,8 @@ class Engine implements GameRenderer {
     this.service = null;
     this.smoke?.dispose();
     this.smoke = null;
+    this.fish?.dispose();
+    this.fish = null;
     this.slates?.dispose();
     this.slates = null;
     this.barriers = null;
@@ -1453,6 +1459,10 @@ class Engine implements GameRenderer {
         this.smoke.setEnabled(this.smokeOn);
         this.scene.add(this.smoke.mesh);
       }
+    }
+    if (this.ink !== null && this.tiled !== null && FishShadows.wanted(place)) {
+      this.fish = new FishShadows(content, place, this.ink.uniforms, this.waterAt);
+      this.scene.add(this.fish.mesh);
     }
     if (Object.keys(place.services).length > 0) {
       this.service = new ServiceLayer(content, this.standInMaterial, this.ink !== null);
@@ -1616,6 +1626,8 @@ class Engine implements GameRenderer {
         this.service = null;
         this.smoke?.dispose();
         this.smoke = null;
+        this.fish?.dispose();
+        this.fish = null;
         this.slates?.dispose();
         this.slates = null;
         this.barriers = null;
@@ -1849,6 +1861,7 @@ class Engine implements GameRenderer {
     if (this.vehicles !== null && room === null)
       this.vehicles.occlude(dt, subjects, this.toCamera, this.vehicles.carrying(local));
     this.pixelsPerMetre = this.bufferWidth / Math.max(1, pose.width);
+    this.fish?.update(dt, world, room === null ? this.held : null);
     // Fumée: les cheminées en vue qui fument, dans le budget de points du zoom (points du tampon).
     this.smoke?.update(
       look,
@@ -2206,6 +2219,8 @@ class Engine implements GameRenderer {
     this.service = null;
     this.smoke?.dispose();
     this.smoke = null;
+    this.fish?.dispose();
+    this.fish = null;
     this.slates?.dispose();
     this.slates = null;
     this.characters.dispose();

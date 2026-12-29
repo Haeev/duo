@@ -12,7 +12,7 @@ import type { FishingLine } from '../../etat/peche';
 import { modifiersOf } from '../besoins/jauges';
 import { SIM_DT } from '../noyau/constantes';
 import { toolCondition } from '../sac/outils';
-import { fishOf, gameSeconds, shadowPosition, spotShadows, type Shadow } from './ombres';
+import { fishOf, shadowPosition, spotShadows, type Shadow } from './ombres';
 import { FISHING } from './reglages';
 import { uniqueShadows } from './uniques';
 
@@ -97,6 +97,8 @@ export function shadowsNow(content: Content, world: ReadonlyWorld, spot: Fishing
 
 export interface ShadowView {
   readonly id: string;
+  /** Son coin de pêche. */
+  readonly spot: string;
   readonly x: number;
   readonly y: number;
   /** Cap de nage (rad, convention du corps: 0 vers l'est). */
@@ -122,21 +124,33 @@ export interface FishingView {
   readonly lines: readonly LineView[];
 }
 
+/** Place d'une ombre: sa ronde, ou l'approche du bouchon qui l'attire, dont elle fait le tour. */
+function shadowAround(
+  shadow: Shadow,
+  line: DeepReadonly<FishingLine> | undefined,
+  seconds: number,
+  out: { x: number; y: number },
+): void {
+  shadowPosition(shadow, seconds, out);
+  if (line === undefined) return;
+  const since = Math.max(0, seconds - line.tick * SIM_DT);
+  const k = line.approach <= 0 ? 1 : Math.min(1, since / line.approach);
+  const orbit = line.hooked ? 0.1 : 0.35;
+  const a = since * 2.2;
+  out.x += (line.x + Math.cos(a) * orbit - out.x) * k;
+  out.y += (line.y + Math.sin(a) * orbit - out.y) * k;
+}
+
 /**
- * Ce que le rendu dessine: ombres (position, cap, taille) et lignes. `seconds`: horloge de jeu
- * (`gameSeconds`); `sinceCast(line)`: secondes depuis le lancer, pour l'approche de l'ombre.
+ * Ce que le rendu dessine: ombres (position, cap, taille) et lignes. `seconds`: horloge des
+ * rondes (`swimSeconds`), que le rendu peut lisser entre deux pas.
  */
-export function fishingView(
-  content: Content,
-  world: ReadonlyWorld,
-  tickSeconds: number,
-): FishingView {
+export function fishingView(content: Content, world: ReadonlyWorld, seconds: number): FishingView {
   const shadows: ShadowView[] = [];
   const lines: LineView[] = [];
   const place = world.places[world.common.place];
   const fishing = place?.fishing;
   if (fishing === undefined) return { shadows, lines };
-  const seconds = gameSeconds(content, world.common.day, world.minutes);
   const here = { x: 0, y: 0 };
   const ahead = { x: 0, y: 0 };
   const byShadow = new Map<string, DeepReadonly<FishingLine>>();
@@ -154,24 +168,14 @@ export function fishingView(
   });
   for (const spot of placeSpots(content, world)) {
     for (const shadow of shadowsNow(content, world, spot)) {
-      shadowPosition(shadow, seconds, here);
-      shadowPosition(shadow, seconds + 0.2, ahead);
       const line = byShadow.get(`${spot.id}:${shadow.id}`);
-      let x = here.x;
-      let y = here.y;
-      if (line !== undefined) {
-        // L'ombre glisse vers le bouchon pendant son approche, puis tourne autour.
-        const since = Math.max(0, tickSeconds - line.tick * SIM_DT);
-        const k = line.approach <= 0 ? 1 : Math.min(1, since / line.approach);
-        const orbit = line.hooked ? 0.1 : 0.35;
-        const a = since * 2.2;
-        x = here.x + (line.x + Math.cos(a) * orbit - here.x) * k;
-        y = here.y + (line.y + Math.sin(a) * orbit - here.y) * k;
-      }
+      shadowAround(shadow, line, seconds, here);
+      shadowAround(shadow, line, seconds + 0.2, ahead);
       shadows.push({
         id: `${spot.id}:${shadow.id}`,
-        x,
-        y,
+        spot: spot.id,
+        x: here.x,
+        y: here.y,
         heading: Math.atan2(ahead.y - here.y, ahead.x - here.x),
         size: shadow.size,
         biting: line !== undefined,
