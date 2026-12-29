@@ -111,8 +111,15 @@ const SALON: SalonView = {
     versus: null,
   },
   fullHistory: null,
+  localSave: null,
   setAside: [
-    { id: 'a'.repeat(64), label: 'Jour 2', writtenAt: Date.now() - 90_000_000, reason: 'previous' },
+    {
+      id: 'a'.repeat(64),
+      label: 'Jour 2',
+      writtenAt: Date.now() - 90_000_000,
+      reason: 'previous',
+      held: false,
+    },
   ],
   saveNote: null,
   saveProgress: 0.35,
@@ -260,6 +267,8 @@ function scenarioState(name: string | null): AppState {
           saveNote: {
             kind: 'conflict',
             kept: 'Aubrune, jour 40, 21 h 05',
+            keptAt: Date.now() - 3_600_000,
+            otherAt: Date.now() - 200_000_000,
             other: 'Aubrune, jour 2',
           },
           setAside: [
@@ -268,15 +277,17 @@ function scenarioState(name: string | null): AppState {
               label: 'Aubrune, jour 2, 9 h 30',
               writtenAt: Date.now() - 200_000_000,
               reason: 'conflict',
+              held: false,
             },
             {
               id: 'c'.repeat(64),
               label: 'Aubrune, jour 17, 22 h 10 (Camille et Sacha)',
               writtenAt: Date.now() - 900_000_000,
               reason: 'replaced',
+              held: false,
             },
             ...SALON.setAside,
-            { id: 'd'.repeat(64), label: '', writtenAt: null, reason: 'previous' },
+            { id: 'd'.repeat(64), label: '', writtenAt: null, reason: 'previous', held: false },
           ],
         },
       };
@@ -333,6 +344,7 @@ function scenarioState(name: string | null): AppState {
           saveNote: {
             kind: 'undelivered',
             label: UNRECEIVED.label,
+            writtenAt: UNRECEIVED.writtenAt,
             cause: 'locked',
             without: false,
           },
@@ -346,6 +358,52 @@ function scenarioState(name: string | null): AppState {
           selfReady: true,
           fullHistory: SALON.history,
           countdownEndsAt: Date.now() + 60_000,
+        },
+      };
+    case 'salon-duo-ancien-invite-avec-partie':
+      return {
+        ...BASE,
+        salon: {
+          ...SALON,
+          role: 'guest',
+          setAside: [],
+          saveProgress: null,
+          peerCopy: 'unsupported',
+          localSave: { label: 'Aubrune, jour 40, 21 h 05', writtenAt: Date.now() - 86_400_000 },
+        },
+      };
+    case 'pause-hote-n-enregistre-plus':
+      return {
+        ...BASE,
+        match: {
+          ...MATCH,
+          role: 'guest',
+          phase: 'paused',
+          pausedBy: { self: true, peer: false },
+          saveTrouble: { ...TROUBLE, what: 'host' },
+        },
+      };
+    case 'salon-parties-anciennes':
+      return {
+        ...BASE,
+        salon: {
+          ...SALON,
+          setAside: [
+            {
+              id: 'b'.repeat(64),
+              label: 'Aubrune, jour 2, 9 h 30',
+              writtenAt: Date.now() - 200_000_000,
+              reason: 'conflict',
+              held: true,
+            },
+            {
+              id: 'c'.repeat(64),
+              label: 'Aubrune, jour 17, 22 h 10',
+              writtenAt: Date.now() - 9_000_000_000,
+              reason: 'archived',
+              held: false,
+            },
+          ],
         },
       };
     case 'salon-choix':
@@ -400,6 +458,8 @@ function scenarioState(name: string | null): AppState {
           saveNote: {
             kind: 'conflict',
             kept: 'Aubrune, jour 40, 21 h 05',
+            keptAt: Date.now() - 3_600_000,
+            otherAt: Date.now() - 200_000_000,
             other: 'Aubrune, jour 2, 9 h 30',
             absent: true,
           },
@@ -417,6 +477,7 @@ function scenarioState(name: string | null): AppState {
           saveNote: {
             kind: 'undelivered',
             label: UNRECEIVED.label,
+            writtenAt: UNRECEIVED.writtenAt,
             cause: 'locked',
             without: true,
           },

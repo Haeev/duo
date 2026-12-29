@@ -1,6 +1,6 @@
 // Les écrans de l'histoire, chargés à la première scène (revue du lot A: AR12, AS01, AS07, AT01,
 // AT02, AT06): un lot en retard ou perdu ne coûte ni la partie, ni un geste fait dans le monde.
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createScreensLot, type ScreensLot } from '../src/interface/histoire/charge';
 import * as screens from '../src/interface/histoire/ecrans';
 import { HISTOIRE_SETTINGS } from '../src/interface/histoire/reglages';
@@ -25,8 +25,15 @@ import {
 
 const content = aubruneContent();
 let page: ReturnType<typeof installDom>;
+/** L'heure de la page, posée par l'essai: une machine chargée n'y change rien. */
+let clock = 0;
 beforeEach(() => {
   page = installDom();
+  clock = 1000;
+  vi.spyOn(performance, 'now').mockImplementation(() => clock);
+});
+afterEach(() => {
+  vi.restoreAllMocks();
 });
 
 const here: ScreensLot = { get: () => screens, load: () => undefined, lost: () => false };
@@ -168,7 +175,7 @@ describe('consignes des scènes', () => {
     }
   });
 
-  it('Espace tenu depuis la réplique: la jauge part de zéro au début du geste (AT02)', async () => {
+  it('Espace tenu depuis la réplique: la jauge part de zéro au début du geste (AT02)', () => {
     const sim = quietAubrune(content, 700);
     both(sim, 'n2');
     queueScene(contextOf(sim), 'la-draisine', 0, HOOKS);
@@ -176,11 +183,11 @@ describe('consignes des scènes', () => {
     const cards = overlay(here);
     cards.frame(sim.world, 0, 0);
     page.key('keydown', 'Space');
-    await new Promise((done) => setTimeout(done, 600));
+    clock += 600;
     playThrough(sim, 'la-draisine', { until: 4 });
     cards.frame(sim.world, 0, 700);
     const gauge = page.body.querySelector('.scene-row--me .gauge');
-    expect(Number(gauge?.getAttribute('aria-valuenow'))).toBeLessThan(10);
+    expect(Number(gauge?.getAttribute('aria-valuenow'))).toBe(0);
     cards.dispose();
   });
 
@@ -226,7 +233,7 @@ describe('consignes des scènes', () => {
     }
   });
 
-  it('arriver au rendez-vous Espace déjà tenu: la jauge part de zéro (AU04)', async () => {
+  it('arriver au rendez-vous Espace déjà tenu: la jauge part de zéro (AU04)', () => {
     const sim = quietAubrune(content, 700);
     both(sim, 'n2');
     queueScene(contextOf(sim), 'la-draisine', 0, HOOKS);
@@ -241,11 +248,23 @@ describe('consignes des scènes', () => {
     shown();
     page.key('keydown', 'Space');
     expect(shown()).toBe(0);
-    await new Promise((done) => setTimeout(done, 600));
+    clock += 600;
     both(sim, 'n2');
-    expect(shown()).toBeLessThan(10);
-    await new Promise((done) => setTimeout(done, 400));
-    expect(shown(), 'puis elle avance').toBeGreaterThan(10);
+    expect(shown()).toBe(0);
+    clock += 400;
+    expect(shown(), 'puis elle avance: 0,4 s sur 2').toBe(20);
     cards.dispose();
+  });
+
+  it('le congé d’un habitant se lit chez celui qui lui parlait, pas chez l’autre (EQ03)', () => {
+    const sim = quietAubrune(content, 700);
+    for (const me of [0, 1] as const) {
+      const cards = overlay(here);
+      cards.onEvent({ type: 'talk_ended', player: 0, villager: 'anatole', farewell: true }, me, 0);
+      cards.frame(sim.world, me, 0);
+      if (me === 0) expect(shownText('.scene-missed')).toMatch(/En voiture/);
+      else expect(shownText('.scene-missed')).toBeNull();
+      cards.dispose();
+    }
   });
 });

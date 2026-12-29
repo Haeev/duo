@@ -29,6 +29,8 @@ export interface StoryReader {
   isOpen(): boolean;
   /** Combien de récits cette suite a déjà, et combien ce joueur n'a ni entendus ni relus. */
   counts(world: ReadonlyWorld, local: PlayerIndex, quest: string): { all: number; missed: number };
+  /** La suite du dernier récit annoncé par un avis et pas encore relu, `null`: aucune. */
+  announced(world: ReadonlyWorld, local: PlayerIndex): string | null;
   open(world: ReadonlyWorld, local: PlayerIndex, quest: string): void;
   close(): void;
   render(world: ReadonlyWorld, local: PlayerIndex, title: string): TabPages;
@@ -43,6 +45,8 @@ const announced = new Map<string, string>();
 const keyOf = (s: ToldStory): string => `${s.place}/${s.kind}/${s.id}`;
 
 export function announceStory(story: ToldStory): void {
+  // La dernière annonce passe en fin de liste: c'est sa suite que l'onglet Quêtes ouvre.
+  announced.delete(story.quest);
   announced.set(story.quest, keyOf(story));
 }
 
@@ -115,6 +119,13 @@ export function createStoryReader(
     counts(world, local, id) {
       const all = toldStories(world, content, id);
       return { all: all.length, missed: all.filter((s) => unread(world, s, local)).length };
+    },
+    announced(world, local) {
+      // Relu dans l'état du moment: une annonce d'une partie quittée n'ouvre rien dans la suivante.
+      const pending = [...announced].findLast(([id, key]) =>
+        toldStories(world, content, id).some((s) => keyOf(s) === key && unread(world, s, local)),
+      );
+      return pending?.[0] ?? null;
     },
     open(world, local, id) {
       const all = toldStories(world, content, id);

@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "niche-de-l-escalier-ouverte",
+  "name": "Niche",
+  "model": "tunnel-niche-stairs-open",
+  "size": {
+    "w": 3,
+    "h": 1
+  },
+  "solid": false,
+  "placeable": false,
+  "series": null,
+  "pourquoi": "La même niche, le verrou tiré: la barre contre la paroi, la porte s'ouvre.",
+  "bricks": [],
+  "placement": {
+    "family": "structure"
+  }
+}

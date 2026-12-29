@@ -148,15 +148,28 @@ test('HX03: deux parties sans lien: montrées aux deux, l’hôte choisit au cla
   await expect(first).toContainText('dernière séance de 1');
   await fits(page);
   await shot(page, '22-choisir-entre-deux-parties');
-  await page.getByTestId('choix-continuer').nth(1).focus();
+  // Au clavier seul, depuis l'ouverture du salon: Entrée ne choisit rien par accident.
+  await expect(page.getByTestId('salon-pret')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('choix-partie')).toHaveCount(2);
+  for (let step = 0; step < 12; step += 1) {
+    await page.keyboard.press('Tab');
+    const label = await page.evaluate(() => document.activeElement?.getAttribute('aria-label'));
+    if (label?.includes('jour 40') === true) break;
+  }
   await page.keyboard.press('Enter');
   await expect(page.getByTestId('choix-parties')).toHaveCount(0);
+  await expect(page.getByTestId('salon-pret')).toBeFocused();
   await expect(page.getByTestId('salon-pret')).toBeEnabled();
   expect(await intentions(page)).toContain('salon:choose-save');
   await page.close();
   const guest = await open('salon-choix-invite', { width: 1280, height: 900 });
   await expect(guest.getByTestId('sauvegarde-note')).toContainText('C’est à Sacha de choisir');
   await expect(guest.getByTestId('choix-partie')).toHaveCount(2);
+  // Celle de l'hôte d'abord, sur les deux écrans.
+  await expect(guest.getByTestId('choix-partie').first()).toContainText(
+    'sur l’ordinateur de Sacha',
+  );
   await expect(guest.getByTestId('choix-continuer')).toHaveCount(0);
   await fits(guest);
   await shot(guest, '23-choix-vu-de-l-invite');
@@ -210,6 +223,32 @@ test('HY03, HY05, HY07: jamais « Réessaie » sans bouton, et l’accord se ret
   await page.getByTestId('sauvegarde-attendre').click();
   await expect(page.getByTestId('salon-pret')).toBeDisabled();
   await page.close();
+});
+
+test('HE01, HE02, HE05, HZ05: ce que chacun lit d’une partie en danger ou ailleurs', async () => {
+  const guest = await open('salon-duo-ancien-invite-avec-partie', { width: 1280, height: 900 });
+  await expect(guest.getByTestId('sauvegarde-copie')).toContainText('Aubrune, jour 40');
+  await expect(guest.getByTestId('sauvegarde-copie')).toContainText('c’est à toi d’héberger');
+  await fits(guest);
+  await shot(guest, '28-hote-ancien-partie-chez-l-invite');
+  await guest.close();
+  const pause = await open('pause-hote-n-enregistre-plus');
+  await expect(pause.getByTestId('pause-sauvegarde')).toContainText('sur l’ordinateur de Sacha');
+  await shot(pause, '29-l-hote-n-enregistre-plus-vu-de-l-invite');
+  await pause.close();
+  const copies = await open('salon-parties-anciennes');
+  await copies.getByTestId('sauvegarde-copies').click();
+  await expect(copies.getByTestId('copie-ligne').first()).toContainText('réessaie plus tard');
+  await expect(copies.getByTestId('copie-ligne').last()).toContainText('partie plus ancienne');
+  await fits(copies);
+  await shot(copies, '30-parties-plus-anciennes');
+  await copies.close();
+  const older = await open('salon-partie-pas-recue', { width: 1280, height: 900 });
+  await expect(older.getByTestId('sauvegarde-note')).toContainText('dernière sauvegarde');
+  await older.getByTestId('sauvegarde-sans-elle').click();
+  await expect(older.getByTestId('sans-elle-laissee')).toContainText('dernière sauvegarde');
+  await expect(older.getByTestId('sans-elle-jouee')).toContainText('dernière sauvegarde');
+  await older.close();
 });
 
 test('HY01: Échap répond toujours, même si une fenêtre disparaît d’elle-même', async () => {

@@ -23,16 +23,17 @@ import { bodyCollides } from '../noyau/grille';
 import { placeBlockers } from '../noyau/obstacles';
 import { type AvoidSegment, findRoute, type Route } from './chemins';
 import { closedDoorSet, closedLockSet } from '../lieux/chemins';
+import { endTalk } from '../dialogues/conversation';
 import { listeningTo } from './ecoute';
 import { currentEntry, goalOf, type Goal } from './planning';
-import { attend, giveGift, showEmote } from './presence';
+import { attend, giveGift, showEmote, turnToward } from './presence';
 import { goInside, indoorsOf, stepOut } from './rentrer';
 import { VILLAGERS } from './reglages';
 import { sceneHold } from '../scenes/distribution';
 import { SCENE_STAGING } from '../scenes/reglages';
 import { arrivalFrame } from '../voyage/arrivee';
 import { inTrainWay, segmentAcrossStoppedTrain, trainsPresent } from '../monde/trains';
-import { footboardNear } from '../monde/marchepied';
+import { footboardNear, missedTrain } from '../monde/marchepied';
 import { crossesClosedBarrier } from '../monde/barrieres';
 
 /** Ce qui ne se sauvegarde pas: le trajet en cours et les minuteries. */
@@ -328,7 +329,13 @@ function updatePresence(
     stepOut(content, life, villager, state);
     sim.touch('place');
   }
-  if (state.presence === 'away' || (snap && (!came || gone))) {
+  // Son train l'appelle: il prend congé, sinon la conversation le tiendrait à quai.
+  if (gone && !snap && state.presence !== 'away')
+    for (const p of [0, 1] as const)
+      if (sim.world.players[p].talk?.villager === def.id) endTalk(sim, p, true);
+  // Son train est parti sans lui (l'heure a sauté): il est dedans, on ne le voit pas courir après.
+  const aboard = gone && state.presence !== 'away' && missedTrain(sim, content);
+  if (state.presence === 'away' || aboard || (snap && (!came || gone))) {
     if (!came || gone) {
       if (state.presence !== 'away' || body.x !== VILLAGERS.offstage.x) {
         state.presence = 'away';
@@ -337,6 +344,10 @@ function updatePresence(
         body.x = VILLAGERS.offstage.x;
         body.y = VILLAGERS.offstage.y;
         body.speed = 0;
+        if (aboard) {
+          remember(sim, `habitants.${def.id}.parti`, true, 'duo');
+          sim.emit({ type: 'villager_left', villager: def.id });
+        }
         sim.touch('place');
       }
       return false;
@@ -704,7 +715,7 @@ function liveOne(
   // En conversation, il s'arrête et écoute; le trajet en cours (planning changé pendant qu'on
   // lui parle) attend la fin de la conversation au lieu d'être tenu pour fini.
   // De même quand il écoute un joueur qui joue de la musique (`ecoute.ts`).
-  const listening = listeningTo(sim.world, def.id);
+  const listening = state.presence === 'leaving' ? null : listeningTo(sim.world, def.id);
   const busy = villager.talkingWith !== null || listening !== null;
   const still = busy || (hold === 'cast' && leaving(sim, body, rt));
   if (rt.route !== null && state.pose !== (still ? 'stand' : 'walk')) {
@@ -732,6 +743,10 @@ function liveOne(
     settle(sim, place, def.id, life, villager, state, rt);
   }
   if (still) body.speed = 0;
+  // Plus personne à regarder: il reprend le cap de son poste (la voie, son comptoir).
+  const post = rt.goal?.facing ?? null;
+  if (hold === 'free' && !busy && rt.route === null && state.pose === 'stand' && post !== null)
+    if (state.gaze === null) body.facing = turnToward(body.facing, post, dt);
   if (near || state.gaze !== null || listening !== null) {
     const partner = partnerOf(content, place, def.id, life, state);
     attend(

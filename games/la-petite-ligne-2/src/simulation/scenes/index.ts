@@ -8,7 +8,7 @@ import type { Intent } from '../noyau/entrees';
 import type { GameSystem, SimContext } from '../noyau/systemes';
 import { HOOKS } from '../quetes/crochets';
 import { STORY } from '../quetes/reglages';
-import { sceneChoose, sceneNext, stepScenes } from './lecteur';
+import { readActKeys, sceneChoose, sceneNext, stepScenes } from './lecteur';
 
 function onIntent(sim: SimContext, player: PlayerIndex, intent: Intent): void {
   if (intent.type === 'scene_next') sceneNext(sim, player, HOOKS, intent.at);
@@ -18,6 +18,7 @@ function onIntent(sim: SimContext, player: PlayerIndex, intent: Intent): void {
 export const sceneSystem: GameSystem = {
   id: 'scenes',
   step(sim) {
+    readActKeys(sim);
     if (sim.world.common.phase !== 'day') return;
     stepScenes(sim, HOOKS, sim.world.tick % STORY.checkEveryTicks === 0);
   },

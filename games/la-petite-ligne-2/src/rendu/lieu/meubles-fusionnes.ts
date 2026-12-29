@@ -21,6 +21,7 @@ import { INK_INNER, INK_SEASONLESS } from '../encre/matiere';
 import { isMesh } from '../fondu';
 import type { ResourceTracker } from '../ressources';
 import { FusedBuilder, type FusedPose, type FusedRange } from './fusion';
+import { LIVE_GEOMETRY } from './aiguilles';
 import { type Eye, trimFused } from './tri-exemplaires';
 
 /** Attributs que recopie la fusion, et leur taille. */
@@ -49,6 +50,7 @@ export function fusableShape(object: Object3D, material: Material): Shape | null
   if (mesh.userData[INK_INNER] !== undefined || mesh.userData[INK_SEASONLESS] === true) return null;
   const { geometry } = mesh;
   if (geometry.index === null || geometry.drawRange.count !== Infinity) return null;
+  if (geometry.userData[LIVE_GEOMETRY] === true) return null;
   for (const [name, items] of Object.entries(LAYOUT)) {
     const attribute = geometry.attributes[name];
     if (!(attribute instanceof BufferAttribute) || attribute.itemSize !== items) return null;

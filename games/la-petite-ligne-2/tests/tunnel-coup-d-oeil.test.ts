@@ -141,6 +141,16 @@ describe('la carte du carnet', () => {
     expect(pres(but, DEVANT_LA_BOUCHE)).toBe(true);
   });
 
+  it('KV02: étape « belvédère », le but est au belvédère, d’où qu’on regarde', () => {
+    const sim = partie(QUETE, 'belvedere', ['v8', 'v10']);
+    const sources = worldSources(sim.content, { plans: { aubrune: plan } });
+    for (const from of [at('portail'), at('quai'), FOND]) {
+      put(sim, 0, from.x, from.y, 0);
+      const but = sources.quests(sim.world, 0).find((q) => q.id === QUETE)?.target;
+      expect(but).toEqual({ x: at('bv').x, y: at('bv').y });
+    }
+  });
+
   it('les portes et verrous fermés viennent du monde', () => {
     const sim = partie(QUETE, 'cachette', ['v8']);
     if (sim.content.places.aubrune === undefined) throw new Error('Aubrune absente');

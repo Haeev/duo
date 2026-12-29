@@ -131,7 +131,8 @@
           "done": [
             {
               "type": "scene_seen",
-              "scene": "tous-premiers"
+              "scene": "tous-premiers",
+              "since": "les-marmites-de-la-place"
             }
           ],
           "together": false,

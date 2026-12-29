@@ -86,7 +86,8 @@ export interface Liaison {
   openSalon(game: SalonGame): void;
   closeSalon(): void;
   /** Choix de la sauvegarde au salon, avec le résumé de celle que l'hôte reprendrait. */
-  selectSave(choice: SalonGame['saveChoice'], save: SalonGame['save']): void;
+  /** `picked`: geste de l'hôte, dit à l'autre joueur. */
+  selectSave(choice: SalonGame['saveChoice'], save: SalonGame['save'], picked?: boolean): void;
   /** Rejoint le salon de l'autre (vaut « C'est parti »). */
   joinSalon(): void;
   leaveSalon(): void;

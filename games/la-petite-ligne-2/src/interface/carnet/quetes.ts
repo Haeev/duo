@@ -504,13 +504,21 @@ export function createQuestsTab(
   /** La suite choisie a de quoi relire (dernier dessin): le pied de page le dit. */
   let readable = false;
   let selected: string | null = null;
+  /** Rien de choisi: la suite d'un récit annoncé et pas encore relu, avant la suite suivie. */
+  const chosen = (world: ReadonlyWorld, local: PlayerIndex): string | null =>
+    selected ?? stories?.announced(world, local) ?? null;
   const current = (world: ReadonlyWorld, local: PlayerIndex): QuestsModel =>
-    questsModel(lines(world, local), follow.get(), selected);
+    questsModel(lines(world, local), follow.get(), chosen(world, local));
+  /** Ouvre la relecture; la suite reste choisie au retour, son récit relu ou non. */
+  const reread = (world: ReadonlyWorld, local: PlayerIndex, id: string): void => {
+    selected = id;
+    stories?.open(world, local, id);
+  };
 
   return {
     render(world, local) {
       const all = lines(world, local);
-      const model = questsModel(all, follow.get(), selected);
+      const model = questsModel(all, follow.get(), chosen(world, local));
       if (stories?.isOpen() === true)
         return stories.render(world, local, model.detail?.title ?? '');
       readable = false;
@@ -596,7 +604,11 @@ export function createQuestsTab(
                 ])
               : null,
             follow_,
-            told.all === 0 ? null : relireNode(told, () => stories?.open(world, local, d.id)),
+            told.all === 0
+              ? null
+              : relireNode(told, () => {
+                  reread(world, local, d.id);
+                }),
           ]),
         );
       }
@@ -609,7 +621,7 @@ export function createQuestsTab(
         reminders(world, local),
         agenda(world).map((l) => l.sentence),
         follow.get(),
-        selected,
+        chosen(world, local),
       ]);
     },
     key(code, _shift, world, local) {
@@ -627,7 +639,7 @@ export function createQuestsTab(
         return true;
       }
       if (dir === 'right' && model.selected !== null && stories !== null) {
-        stories.open(world, local, model.selected);
+        reread(world, local, model.selected);
         return true;
       }
       if (code === 'Enter' && model.selected !== null) {

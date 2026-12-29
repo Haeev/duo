@@ -383,16 +383,16 @@ def _grille_compagnie(s: Atelier, ctx, g, ouvert):
 # Le test de calage (`tests/verrous-obstacles.test.ts`) veut le modèle centré sur son emprise (3 x 1 m)
 # et sorti de 25 cm au plus dans le sens du passage: l'édicule fait donc 1,5 m de profondeur (de -0,75
 # à +0,75), la façade à +0,25..+0,65 (EDI_DZ la décale de sa position locale), le dedans 0,8 m.
-EDI_Z = -1.2
-EDI_DZ = 0.45
-EDI_HAUT_AVANT, EDI_HAUT_ARRIERE = 2.47, 2.87
+EDI_Z = -0.8
+EDI_DZ = 0.3
+EDI_HAUT_AVANT, EDI_HAUT_ARRIERE = 2.47, 2.79
 EDI_PORTE_Z = 0.12
 
 
 def _edicule(s: Atelier, ctx):
     """Édicule de pierre devant la courette de l'escalier, sur toute la largeur de l'emprise (3 m): la
     façade (deux jambages de 0,95 m, linteau, plaque émaillée de l'escalier), deux murs latéraux et
-    un mur du fond jusqu'à 2 m en arrière (-z), un toit à une pente (haut côté fond, bas côté
+    un mur du fond, le tout dans l'épaisseur de la case qui arrête (1 m), un toit à une pente (haut côté fond, bas côté
     façade: l'eau tombe devant, loin du talus du tunnel). Pas de sol modélisé: celui du lieu. Pourquoi: la
     porte seule sur le gravier se contournait à l'oeil (revue 7, N21); entre deux murs et couverte, elle
     est le seul passage. Le fond s'ouvre sur la courette: entre les barreaux, on voit l'escalier."""
@@ -447,8 +447,8 @@ def _porte_escalier(s: Atelier, ctx, g, ouvert):
         else:
             # La chaîne pend au piton, le cadenas ouvert au bout.
             bas = 0.78
-            _chaine(s, [(0.549, 1.3, zc), (0.5, 1.05, zc), (0.47, bas + 0.08, zc)], fer)
-            _cadenas(s, 0.47, bas + 0.002, zc, laiton, fer, ouvert=True)
+            _chaine(s, [(0.549, 1.3, zc), (0.47, 1.05, zc), (0.42, bas + 0.08, zc)], fer)
+            _cadenas(s, 0.42, bas + 0.002, zc, laiton, fer, ouvert=True)
 
 
 # ---------------------------------------------------------------------- V11: le portillon du poste

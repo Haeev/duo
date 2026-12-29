@@ -124,7 +124,8 @@
           "done": [
             {
               "type": "scene_seen",
-              "scene": "la-barriere-se-leve"
+              "scene": "la-barriere-se-leve",
+              "since": "les-lisses-en-fleurs"
             }
           ],
           "together": false,

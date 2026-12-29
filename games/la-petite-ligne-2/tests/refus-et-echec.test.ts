@@ -208,3 +208,35 @@ describe('écriture en échec (C18)', () => {
     expect(failed).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('ordinateur de l’invité remplacé (HE03)', () => {
+  it('même prénom: les deux lisent que le personnage est à recréer', async () => {
+    const store = createMemoryStore();
+    const first = await startLocalDuo<GameAction>({ manifest, seed: 5, store });
+    const session = createSession({ duo: first.hostGame, content });
+    const world = session.view.world();
+    if (world === null) throw new Error('monde absent');
+    // Même personne, identifiant de machine changé.
+    (world.players[1] as { member: string }).member = 'ancien-ordinateur';
+    expect(await session.saveNow()).toBe('ok');
+    session.dispose();
+    first.dispose();
+
+    const duo = await startLocalDuo<GameAction>({ manifest, seed: 5, store });
+    try {
+      const host = createSession({ duo: duo.hostGame, content });
+      const guest = createSession({ duo: duo.guestGame, content });
+      const seen: string[] = [];
+      guest.onAlert((alert) => seen.push(alert.text));
+      expect(host.notice?.message).toMatch(/nouvel ordinateur.*à recréer/);
+      await duo.start();
+      await vi.waitFor(() => {
+        expect(seen).toEqual([host.notice?.message]);
+      });
+      host.dispose();
+      guest.dispose();
+    } finally {
+      duo.dispose();
+    }
+  });
+});

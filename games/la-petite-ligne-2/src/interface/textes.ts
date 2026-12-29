@@ -99,6 +99,7 @@ export const TEXTS = {
     'missing-materials': 'Il manque des matériaux',
     'instrument-too-simple': 'Instrument trop simple',
     'music-playing': 'Air en cours',
+    'partner-loading': 'L’autre ouvre encore sa partition',
     'need-instrument': 'Il faut un instrument',
     'need-tuner': 'Il faut un diapason',
     'need-rod': 'Il faut une canne',
@@ -209,8 +210,33 @@ export const TEXTS = {
   notices: {
     /** Un écran demandé dont le code n'est pas encore chargé (`a-la-demande.ts`). */
     screen: {
+      waiting: 'Ça arrive…',
+      giveUp: '{touche} : laisser tomber',
       retry: 'Ça tarde à s’ouvrir : nouvel essai',
-      lost: 'Impossible d’ouvrir ça pour l’instant. Réessaie dans un moment',
+      lost: 'Impossible d’ouvrir {quoi}. La partie continue : réessaie dans un moment',
+      /** Une partie de quilles vécue sans son écran. */
+      skittles: {
+        refunded: 'La partie de quilles s’arrête : ta mise est rendue',
+        stopped: 'La partie de quilles s’arrête',
+        leftStaked: 'La partie de quilles continue sans toi : ta mise reste en jeu',
+        left: 'La partie de quilles continue sans toi',
+        over: 'La partie de quilles est finie, sans lot cette fois',
+        won: 'La partie de quilles est finie : ta part du lot, {montant}',
+      },
+      names: {
+        shop: 'la boutique',
+        workshop: 'l’atelier',
+        order: 'la commande',
+        worksite: 'le chantier',
+        street: 'la lecture',
+        editor: 'l’éditeur de personnage',
+        deco: 'le mode déco',
+        kitchen: 'la cuisine',
+        stage: 'la partition',
+        coop: 'la basse-cour',
+        fishing: 'l’écran de pêche',
+        skittles: 'le jeu de quilles',
+      },
     },
     pocketsFull: 'Poches pleines',
     chestIn: 'Coffre : {montant}',
@@ -249,10 +275,14 @@ export const TEXTS = {
     /** Étape franchie par l'autre joueur (`etape-franchie.ts`); `doneMissed`: dans une conversation que celui-ci n'a pas entendue. */
     step: {
       done: 'Étape franchie : {etape}',
-      doneMissed: 'Étape franchie : {etape} À relire au carnet.',
+      /** Les deux l'ont faite ensemble: chacun la lit. */
+      together: 'Étape franchie à deux : {etape}',
+      doneMissed: 'Étape franchie : {etape} À relire au carnet ({touche}), dans « {suite} ».',
       /** Trop de lignes en attente: une seule pour toutes. */
-      several: '{n} étapes franchies, tout est au carnet.',
-      severalMissed: '{n} étapes franchies, à relire au carnet.',
+      several: '{n} étapes franchies : {suites}.',
+      severalMissed: '{n} étapes franchies : {suites}. À relire au carnet ({touche}).',
+      /** Après les premières suites nommées, s'il y en a d'autres. */
+      others: ' et d’autres',
     },
     /** Rappel de la course, une fois (`astuce-course.ts`); `{touche}` selon le clavier réel. */
     runHint: 'Maintiens {touche} pour courir (ça creuse un peu l’appétit)',

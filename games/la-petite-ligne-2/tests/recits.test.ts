@@ -10,6 +10,7 @@ import type { DialogueDef } from '../src/donnees/schemas/dialogue';
 import { heardKey, onceKey, startTalk } from '../src/simulation/dialogues/conversation';
 import type { Intent } from '../src/simulation/noyau/entrees';
 import type { Sim } from '../src/simulation/noyau/pas';
+import { deliveryKey } from '../src/simulation/quetes/faits';
 import { missedBy, toldLines, toldStories, type ToldLine } from '../src/simulation/quetes/recits';
 import { remember } from '../src/simulation/regles/memoire';
 import { giveItem } from '../src/simulation/sac/actions';
@@ -91,7 +92,10 @@ describe('C43: ce qui a été raconté se relit au carnet', () => {
         .quests[quest]?.chapters.flatMap((c) => c.steps)
         .flatMap((s) => s.done.flatMap((c) => (c.type === 'talked' ? [c.dialogue] : [])));
       const told = toldStories(sim.world, content, quest).map((s) => s.id);
-      // L'acte 1 attend des faits plutôt que des répliques depuis C46: trois conversations y restent.
+      // L'acte 1 en attendait six par `talked`. Trois donnaient quelque chose (la soupe, les graines,
+      // les poules): fermées après leur choix, elles ne se rejouaient plus et bloquaient l'étape (C46).
+      // Ces étapes attendent maintenant le fait écrit avec le don. Restent les trois qui ne donnent
+      // rien; sans aucun fait « entendu », les trois autres manquent donc à la relecture.
       if (quest === 'le-train-de-5h12')
         expect(talks).toEqual(['firmin-lettre', 'odette-pension', 'firmin-matin']);
       else expect(talks?.length).toBeGreaterThan(5);
@@ -254,6 +258,38 @@ describe('C43: ce qui a été raconté se relit au carnet', () => {
     }
   });
 
+  it('une demande dite pareil aux deux est entendue par les deux, même si un seul livre (CN01)', () => {
+    const cases = [
+      ['le-train-de-5h12', 'abattre', 'basile-bois', [true, true]],
+      ['la-guerre-de-la-soupe', 'truite', 'colette-truite', [true, true]],
+      ['la-guerre-de-la-soupe', 'truite', 'colette-truite-merci', [false, true]],
+    ] as const;
+    const sim = afterStory(content, []);
+    for (const [quest, step, dialogue, heard] of cases) {
+      for (const p of [0, 1] as const)
+        if (heard[p]) remember(contextOf(sim), `entendu.aubrune.${dialogue}.j${String(p)}`, 1, p);
+      remember(contextOf(sim), deliveryKey(quest, step), true, 1);
+      const story = toldStories(sim.world, content, quest).find((s) => s.id === dialogue);
+      expect(story?.heard, dialogue).toEqual(heard);
+    }
+    const line = (quest: string, step: string): string =>
+      stepLine(sim.world, content, 0, { type: 'quest_step_done', quest, step, by: 1 })?.text ?? '';
+    expect(line('le-train-de-5h12', 'abattre')).toMatch(/^Étape franchie/);
+    expect(line('le-train-de-5h12', 'abattre')).not.toContain('À relire');
+    expect(line('la-guerre-de-la-soupe', 'truite')).toContain('À relire');
+  });
+
+  it('l’œuf remis ensemble: chacun l’a entendu (CN04)', () => {
+    const sim = afterStory(content, []);
+    for (const p of [0, 1] as const)
+      remember(contextOf(sim), `entendu.aubrune.marthe-oeuf.j${String(p)}`, 1, p);
+    remember(contextOf(sim), deliveryKey('la-minute-d-ecart', 'marthe-oeuf'), true, 'duo');
+    const story = toldStories(sim.world, content, 'la-minute-d-ecart').find(
+      (s) => s.id === 'marthe-oeuf',
+    );
+    expect(story?.heard).toEqual([true, true]);
+  });
+
   it('au retour d’une fête, le vote relu est celui de la première année', () => {
     const sim = afterStory(content, []);
     for (const [quest, dialogue] of [
@@ -359,7 +395,7 @@ describe('C43: ce qui a été raconté se relit au carnet', () => {
       by: 0,
     });
     expect(told?.text).toContain('À relire');
-    const missedStory = told?.story ?? null;
+    const missedStory = told?.stories[0] ?? null;
     if (missedStory === null) throw new Error('récit à relire');
     announceStory(missedStory);
     // À peine ouvert, il n'est pas compté comme relu.
@@ -429,5 +465,50 @@ describe('C43: ce qui a été raconté se relit au carnet', () => {
     mine.open(0, 'quests');
     expect(shown()).toContain('Relire');
     expect(shown()).not.toContain('sans toi');
+  });
+
+  it('l’onglet Quêtes s’ouvre sur la suite annoncée, jusqu’à ce qu’elle soit relue (CM01)', async () => {
+    const sim = afterStory(content, []);
+    const page = installDom();
+    const root = page.body as unknown as HTMLElement;
+    const followed = 'la-guerre-de-la-soupe';
+    for (const id of [followed, 'la-minute-d-ecart']) {
+      const quest = sim.world.progress.quests[id];
+      if (quest?.passed === undefined) throw new Error(id);
+      quest.done = false;
+      quest.passed = quest.passed.slice(0, -1);
+    }
+    const book = createNotebook(root, content, () => undefined, azertyLabel, 0, {
+      follow: { get: () => followed, set: () => undefined },
+    });
+    const title = (): string => page.body.querySelector('.detail--quete')?.textContent ?? '';
+    const titleOf = (id: string): string => placeOf(content).quests[id]?.title ?? '?';
+    book.frame(sim.world, 1);
+    book.open(0, 'quests');
+    await vi.dynamicImportSettled();
+    book.frame(sim.world, 1);
+    expect(title()).toContain(titleOf(followed));
+    book.close();
+
+    remember(contextOf(sim), 'entendu.aubrune.honorine-confidence.j0', 1, 0);
+    const told = toldStories(sim.world, content, 'la-minute-d-ecart').find(
+      (s) => s.id === 'honorine-confidence',
+    );
+    if (told === undefined) throw new Error('récit');
+    announceStory(told);
+    book.open(0, 'quests');
+    book.frame(sim.world, 1);
+    expect(title()).toContain(titleOf('la-minute-d-ecart'));
+    // D ouvre le récit annoncé; relu, on revient à sa suite, et la prochaine fois à la suivie.
+    book.key('KeyD', false, 1000);
+    expect(page.body.querySelector('.recit-page')?.dataset.page).toBe('talk:honorine-confidence');
+    vi.spyOn(performance, 'now').mockReturnValue(performance.now() + 5000);
+    book.frame(sim.world, 1);
+    book.key('KeyA', false, 7000);
+    expect(title()).toContain(titleOf('la-minute-d-ecart'));
+    book.close();
+    book.open(0, 'quests');
+    book.frame(sim.world, 1);
+    expect(title()).toContain(titleOf(followed));
   });
 });

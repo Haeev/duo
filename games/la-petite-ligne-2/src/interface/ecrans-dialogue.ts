@@ -14,6 +14,8 @@ export interface DialogueScreen {
   /** Ouvre l'écran; `false` s'il ne peut pas s'ouvrir (le dialogue continue alors sans lui). */
   open(): boolean;
   isOpen(): boolean;
+  /** La dernière ouverture n'a rien montré (code de l'écran jamais arrivé). Absent: jamais. */
+  missed?(): boolean;
 }
 
 export type DialogueScreenTable = Readonly<Record<DialogueScreenId, DialogueScreen>>;
@@ -54,6 +56,11 @@ export function createDialogueScreens(
     },
     frame() {
       if (shown === null || shown.screen.isOpen()) return;
+      // Rien n'a paru: la réplique reste, la touche suivante redemande l'écran.
+      if (shown.screen.missed?.() === true) {
+        shown = null;
+        return;
+      }
       const view = current();
       // Le dialogue a pu se fermer entre-temps (reprise, coupure): rien à faire avancer.
       if (view !== null && pageKey(view) === shown.key) send({ type: 'talk_next' });

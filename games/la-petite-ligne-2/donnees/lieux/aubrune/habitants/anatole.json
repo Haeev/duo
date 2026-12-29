@@ -44,16 +44,16 @@
       }
     ]
   },
-  "stands": "quai",
+  "stands": "anatole-quai",
   "voice": "shy",
   "life": {
-    "home": "quai",
+    "home": "anatole-quai",
     "schedule": [
       {
         "from": 420,
         "to": 1260,
         "at": {
-          "point": "quai"
+          "point": "anatole-quai"
         },
         "activity": "controler",
         "gesture": null
@@ -62,7 +62,7 @@
         "from": 1260,
         "to": 420,
         "at": {
-          "point": "quai"
+          "point": "anatole-quai"
         },
         "activity": "controler",
         "gesture": null
@@ -96,6 +96,7 @@
         "key": "aubrune.autorail.en-gare",
         "equals": false
       }
-    ]
+    ],
+    "farewell": "En voiture. L'heure, c'est l'heure."
   }
 }

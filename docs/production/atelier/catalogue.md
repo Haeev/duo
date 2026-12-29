@@ -2,7 +2,7 @@
 
 Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-2`): ne pas retoucher à la main, un test vérifie qu'il est à jour. Outil C2 de l'Atelier (`docs/production/atelier.md`). Planches à l'échelle: `pnpm atelier catalogue --famille <famille>`, une fiche: `pnpm atelier catalogue --fiche <identifiant>`.
 
-- 334 fiches de `donnees/commun/meubles/`, rangées par famille de pose (`donnees-src/pose/familles.json`).
+- 339 fiches de `donnees/commun/meubles/`, rangées par famille de pose (`donnees-src/pose/familles.json`).
 - Modèle: largeur le long de la façade x profondeur x hauteur, en mètres, mesurées sur le modèle livré (`assets/commun/decors/decors.json`).
 - Emprise: cases de 1 m déclarées par la fiche (largeur x profondeur), façade au sud.
 - Poses: exemplaires posés dans Aubrune (carte, intérieurs, mobilier de départ des logements).
@@ -214,6 +214,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `arche-du-porche` | Arche du porche | structure | 8 x 0,9 x 6,66 | 8 x 1 | - | 0 | 0 |
 | `ascenseur-a-grille` | Ascenseur à grille | structure | 1,94 x 0,8 x 2,81 | 2 x 1 | - | 0 | 0 |
 | `bordure-de-carre` | Bordure de carré | structure | 1 x 0,07 x 0,18 | 1 x 1 | - | 23 | 0 |
+| `bouche-de-tunnel` | Sortie du tunnel | structure | 3,62 x 0,34 x 0,7 | 5 x 1 | passage | 1 | 0 |
 | `cloche` | Cloche | structure | 1 x 1 x 1,74 | 1 x 1 | - | 1 | 0 |
 | `colonne-de-marbre` | Colonne de marbre | structure | 0,8 x 0,8 x 3,6 | 1 x 1 | - | 0 | 0 |
 | `eboulis-du-tunnel` | Éboulis | structure | 4,8 x 3,95 x 2,17 | 5 x 4 | - | 1 | 0 |
@@ -221,11 +222,13 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `horloge-sur-pied` | Horloge sur pied | structure | 0,76 x 0,76 x 2,95 | 1 x 1 | - | 0 | 0 |
 | `lampadaire-a-globes` | Lampadaire à globes | structure | 0,63 x 0,63 x 2,09 | 1 x 1 | - | 0 | 0 |
 | `niche-de-l-escalier` | Niche | structure | 1,84 x 0,48 x 2,04 | 3 x 1 | - | 1 | 0 |
+| `niche-de-l-escalier-ouverte` | Niche | structure | 2,06 x 0,5 x 2,04 | 3 x 1 | - | 1 | 0 |
 | `niche-de-la-boite` | Niche | structure | 1,64 x 0,32 x 1,92 | 2 x 1 | - | 1 | 0 |
 | `niche-de-tunnel` | Niche | structure | 1,64 x 0,32 x 1,92 | 2 x 1 | - | 1 | 0 |
 | `paroi-a-fenetre` | Paroi à fenêtre | structure | 1 x 0,14 x 2,15 | 1 x 1 | - | 0 | 0 |
 | `paroi-au-plan-de-ligne` | Paroi au plan de la ligne | structure | 1 x 0,14 x 2,15 | 1 x 1 | - | 0 | 0 |
 | `paroi-de-voiture` | Paroi de voiture | structure | 1 x 0,14 x 2,15 | 1 x 1 | - | 0 | 0 |
+| `plaque-de-tunnel` | Plaque de cheminot | structure | 0,68 x 0,06 x 1,4 | 1 x 1 | - | 1 | 0 |
 | `portail-du-tram` | Portail du tram | structure | 4 x 2,17 x 2,16 | 4 x 3 | - | 0 | 0 |
 | `porte` | Porte | structure | sans modèle | 1 x 1 | passage | 0 | 1 |
 | `porte-de-voiture` | Porte de voiture | structure | 1 x 0,14 x 2,15 | 1 x 1 | - | 0 | 0 |
@@ -246,9 +249,11 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `candelabre` | Candélabre | exterieur | 0,97 x 0,55 x 4,04 | 1 x 1 | - | 0 | 1 |
 | `chariot-a-bagages` | Chariot à bagages | exterieur | 1,77 x 1 x 1,13 | 2 x 1 | - | 0 | 0 |
 | `cloture` | Clôture | exterieur | 2 x 0,14 x 1,1 | 2 x 1 | - | 38 | 0 |
+| `coeur-de-jambage` | Jambage | exterieur | 0,86 x 0,96 x 1,2 | 1 x 1 | - | 2 | 0 |
 | `colonne-d-affiches` | Colonne d'affiches | exterieur | 1,04 x 1,04 x 3,62 | 1 x 1 | read | 0 | 1 |
 | `corde-a-linge` | Corde à linge | exterieur | 3,08 x 0,09 x 1,85 | 4 x 1 | - | 1 | 0 |
 | `croix-de-saint-andre` | Croix de Saint-André | exterieur | 0,99 x 0,31 x 2,75 | 1 x 1 | - | 1 | 0 |
+| `dallage-de-courette` | Marches de pierre | exterieur | 1,1 x 2,68 x 0,06 | 3 x 3 | - | 1 | 2 |
 | `dalle-des-lacombe` | Dalle des Lacombe | exterieur | 1,97 x 2,55 x 0,76 | 2 x 3 | - | 1 | 0 |
 | `enseigne-de-consigne` | Enseigne de la consigne | exterieur | 1,9 x 0,25 x 2,26 | 2 x 1 | - | 0 | 0 |
 | `epouvantail` | Épouvantail | exterieur | 0,99 x 0,42 x 1,7 | 1 x 1 | - | 1 | 0 |

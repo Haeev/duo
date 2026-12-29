@@ -89,9 +89,11 @@ export interface LockVolumes {
 
 /**
  * Volumes des obstacles: modèle livré à chaque pied (visé), restes s'ils sont livrés (ni visés).
- * Les deux existent toujours; l'état (`lockStates`) dit lequel se dessine. Aucun n'entre dans
- * l'occultation: fermé, l'obstacle est ce contre quoi le joueur bute; effacé dès qu'on s'en
+ * Les deux existent toujours; l'état (`lockStates`) dit lequel se dessine. Fermé, l'obstacle
+ * n'entre pas dans l'occultation: c'est ce contre quoi le joueur bute; effacé dès qu'on s'en
  * approche (rayon du joueur vers la caméra, `occultation.ts`), il laissait un mur invisible.
+ * Levé, seuls s'effacent les restes sous lesquels on passe (`look.fades`, l'édicule de V10); un
+ * portail ouvert reste plein. Comme partout, l'effacement suit le joueur de cet écran, pas l'autre.
  */
 export function lockVolumes(
   place: PlaceContent,
@@ -120,7 +122,7 @@ export function lockVolumes(
           base: 0,
           height: manifest.models[model]?.size.h ?? LOCK_LOOK.height,
           shape: 'box',
-          occludes: false,
+          occludes: !aimable && look.fades === true,
           aimable,
         });
       };

@@ -37,7 +37,11 @@ export function createSceneOverlay(
     },
     onEvent(event, me, now) {
       if (overlay !== null) overlay.onEvent(event, me, now);
-      else if (event.type === 'scene_gesture' || (event.type === 'scene_ended' && event.missed))
+      else if (
+        event.type === 'scene_gesture' ||
+        (event.type === 'scene_ended' && event.missed) ||
+        (event.type === 'talk_ended' && event.farewell)
+      )
         early.push([event, me]);
     },
     active: () => overlay?.active() ?? false,

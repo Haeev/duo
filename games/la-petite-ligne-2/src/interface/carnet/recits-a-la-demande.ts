@@ -71,6 +71,7 @@ export function createStoryReaderOnDemand(
   return {
     isOpen: () => reader?.isOpen() ?? false,
     counts: (world, local, quest) => ready()?.counts(world, local, quest) ?? { all: 0, missed: 0 },
+    announced: (world, local) => ready()?.announced(world, local) ?? null,
     open(world, local, quest) {
       ready()?.open(world, local, quest);
     },
@@ -98,6 +99,14 @@ export interface StepLines {
   frame(world: ReadonlyWorld, me: PlayerIndex): ReadyLine | null;
 }
 
+export interface StepLinesOptions {
+  /** L'horloge du HUD (ms): elle s'arrête pendant la pause, une ligne n'y vieillit pas. */
+  readonly now: () => number;
+  /** Libellé de la touche du carnet, selon le clavier réel. */
+  readonly notebookKey: () => string;
+  readonly lot?: StoryLot;
+}
+
 /**
  * Lignes « Étape franchie » en attente. Chez l'invité, l'événement arrive avant la progression qui
  * porte l'étape et qui a entendu quoi: la ligne attend cet état, et le lot qui sait l'écrire.
@@ -106,11 +115,8 @@ export interface StepLines {
  * moment (rien « à relire » qui l'ait déjà été), qu'elle dit au carnet quel récit D ouvrira, et
  * qu'elle résume les autres s'il y en a trop, ou si elles attendent depuis longtemps.
  */
-export function createStepLines(
-  content: Content,
-  lot: StoryLot = storyLot,
-  now: () => number = () => performance.now(),
-): StepLines {
+export function createStepLines(content: Content, options: StepLinesOptions): StepLines {
+  const { now, notebookKey, lot = storyLot } = options;
   const waiting: StepDone[] = [];
   let ready: { readonly event: StepDone; readonly at: number }[] = [];
   let given = false;
@@ -130,13 +136,15 @@ export function createStepLines(
         given = false;
       }
       return lines.stepsLine(
-        taken.flatMap((event) => lines.stepLine(world, content, me, event) ?? []),
+        taken.flatMap((event) => lines.stepLine(world, content, me, event, notebookKey()) ?? []),
+        notebookKey(),
       );
     };
     return {
       text() {
         const line = write();
-        if (line !== null && line.story !== null) lines.announceStory(line.story);
+        // La première suite de la ligne en dernier: c'est elle que le carnet ouvre.
+        for (const story of [...(line?.stories ?? [])].reverse()) lines.announceStory(story);
         return line?.text ?? '';
       },
       extraMs: () => write()?.extraMs ?? 0,
@@ -157,7 +165,7 @@ export function createStepLines(
       for (const event of waiting.splice(0)) {
         if (world.progress.quests[event.quest]?.passed?.includes(event.step) !== true)
           waiting.push(event);
-        else if (lines.stepLine(world, content, me, event) !== null)
+        else if (lines.stepLine(world, content, me, event, notebookKey()) !== null)
           ready.push({ event, at: now() });
       }
       if (given || ready.length === 0) return null;

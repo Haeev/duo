@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "id": "firmin-oeufs-merci",
+  "villager": "firmin",
+  "priority": 61,
+  "when": [
+    {
+      "type": "remembered",
+      "key": "aubrune.acte2.commande-jardin",
+      "equals": "ouvert"
+    },
+    {
+      "type": "not",
+      "condition": {
+        "type": "remembered",
+        "key": "aubrune.acte2.oeufs-donnes"
+      }
+    },
+    {
+      "type": "item_in_bag",
+      "item": "oeuf",
+      "count": 4
+    }
+  ],
+  "once": null,
+  "start": "prise",
+  "nodes": {
+    "prise": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "take_item",
+          "item": "oeuf",
+          "count": 4
+        },
+        {
+          "type": "remember",
+          "key": "aubrune.acte2.oeufs-donnes",
+          "value": true,
+          "by": "duo"
+        }
+      ],
+      "next": "a1"
+    },
+    "a1": {
+      "kind": "line",
+      "speaker": "firmin",
+      "text": "Œufs, quatre. Aucun de fêlé. Je coche, et je les pose loin du bord.",
+      "emote": null,
+      "next": null
+    }
+  }
+}

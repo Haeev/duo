@@ -145,6 +145,14 @@ function currentObjective(world: ReadonlyWorld, content: Content, step: QuestSte
   return step.objectives?.find((o) => evaluateStepAll(context, o.when))?.text ?? step.objective;
 }
 
+/**
+ * Ce que dit une étape finie: son `doneText`, sinon l'objectif de départ. Jamais une ligne
+ * d'`objectives`: elle parle de ce qui reste à faire, et sa condition reste vraie après coup.
+ */
+function doneTextOf(step: QuestStepDef & { readonly doneText?: string }): string {
+  return step.doneText ?? step.objective;
+}
+
 /** Texte d'un objectif pour ce joueur: accordé, ses mots remplacés (`OBJECTIVE_TOKENS`). */
 export function objectiveText(
   world: ReadonlyWorld,
@@ -343,7 +351,7 @@ export function stepText(
   const def = found?.line.chapters.flatMap((c) => c.steps).find((s) => s.id === step);
   return found === null || def === undefined
     ? null
-    : objectiveText(world, content, player, currentObjective(world, content, def), found.place);
+    : objectiveText(world, content, player, doneTextOf(def), found.place);
 }
 
 /** Scènes vues, à relire au carnet. */
@@ -367,6 +375,8 @@ export interface GlanceTarget {
   readonly target:
     | { readonly kind: 'point'; readonly id: string; readonly x: number; readonly y: number }
     | { readonly kind: 'villager'; readonly id: string; readonly x: number; readonly y: number };
+  /** Où est vraiment le but, sans passer par une porte: ce que montre une carte. */
+  readonly goal: { readonly x: number; readonly y: number };
 }
 
 /**
@@ -416,7 +426,11 @@ export function glanceTarget(
     if ('point' in t) {
       const point = place.map.points[t.point];
       if (point !== undefined)
-        return { ...head, target: { kind: 'point', id: t.point, ...via(point.x, point.y) } };
+        return {
+          ...head,
+          target: { kind: 'point', id: t.point, ...via(point.x, point.y) },
+          goal: { x: point.x, y: point.y },
+        };
     } else {
       const state = world.places[found.place]?.villagers[t.villager];
       // Rentré chez lui (la nuit): le repère montre sa porte, pas le corps rangé hors de la carte.
@@ -428,7 +442,11 @@ export function glanceTarget(
       const step = home === null ? null : doorstepOf(place, home);
       const body = step ?? state?.body;
       if (body !== undefined)
-        return { ...head, target: { kind: 'villager', id: t.villager, ...via(body.x, body.y) } };
+        return {
+          ...head,
+          target: { kind: 'villager', id: t.villager, ...via(body.x, body.y) },
+          goal: { x: body.x, y: body.y },
+        };
     }
   }
   return null;

@@ -56,10 +56,14 @@ test('cuisine: fichier des écrans refusé, puis lent; la demande attend et s’
     await placeAt(duo, journal, g.index, { x: 23.5, y: 215.4 }, 'invité à la cuisinière', SOUTH);
     await placeAt(duo, journal, h.index, { x: 24.4, y: 215.4 }, 'hôte à côté', SOUTH);
     expect(await aimAt(duo, g, STOVE, STOVE.id, journal), 'cuisinière visée').toBe(true);
+    const sign = guest.game().locator('.lpl-ui .lpl-attente');
     const notice = guest.game().locator('.lpl-ui .notice');
     await guest.press('Space', 200);
-    await expect(notice).toContainText(TEXTS.notices.screen.lost, { timeout: 40_000 });
+    await expect(notice).toContainText(TEXTS.notices.screen.names.kitchen, { timeout: 40_000 });
+    // Trois essais au chargement, trois pour la demande, et rien d'autre quel que soit le temps
+    // passé entre les deux: sans demande, un lot perdu ne se retente pas.
     expect(asked.guest, 'une nouvelle série, bornée').toBe(6);
+    await shot(guest, '0-echec');
     await expect(book(guest)).not.toBeAttached();
 
     // Le joueur est libre: il redemande, le fichier arrive cette fois, mais lentement.
@@ -69,8 +73,9 @@ test('cuisine: fichier des écrans refusé, puis lent; la demande attend et s’
       guest,
       'la nouvelle demande relance le chargement',
       () => aimAt(duo, g, STOVE, STOVE.id, journal),
-      () => Promise.resolve(slow.length > 0),
+      () => sign.isVisible(),
     );
+    await expect(sign).toContainText(TEXTS.notices.screen.waiting);
     expect(slow).toHaveLength(1);
     const at = player(await duo.until(host, 'monde lu', () => true), g).body;
     await guest.press('KeyW', 600);
@@ -81,8 +86,10 @@ test('cuisine: fichier des écrans refusé, puis lent; la demande attend et s’
     for (const route of slow.splice(0)) await route.continue();
     await expect(book(guest), 'le livre s’ouvre').toBeVisible({ timeout: 20_000 });
     await expect(guest.game().locator('.lpl-cook-card').first()).toBeVisible();
+    await expect(sign).toBeHidden();
     await shot(guest, '2-livre-ouvert');
     await expect(book(host), 'pas chez l’hôte').toBeHidden();
+    expect(asked, 'aucune requête de trop').toEqual({ host: 3, guest: 7 });
 
     // Chez l'hôte, où tout est là, le livre s'ouvre du premier appui; puis chacun referme.
     await guest.press('Backspace', 200);

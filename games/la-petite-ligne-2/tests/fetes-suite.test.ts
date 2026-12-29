@@ -277,3 +277,47 @@ describe('C45: une fête passée ne demande plus rien au carnet', () => {
     expect(decisionReminders(sim.world, content, 1)).toEqual([]);
   });
 });
+
+describe('AW02: la clôture suit l’ouverture de l’année', () => {
+  const CLOSINGS = [
+    ['la-barriere-se-leve', 'pn-s', 1025, 'bouquet'],
+    ['le-lumignon-de-la-barriere', 'pn-s', 1240, 'coquilles'],
+    ['tous-premiers', 'pl', 1025, 'marmite'],
+    ['la-lanterne-et-la-cloche', 'quai', 1145, 'pommes'],
+  ] as const;
+  for (const [i, [quest, day, scene, , , step]] of FEASTS.entries()) {
+    const [closing, at, minute, activity] = CLOSINGS[i] ?? CLOSINGS[0];
+
+    it(`${quest}: sans ouverture, pas de clôture le soir`, () => {
+      const sim = afterStory(content, QUESTS);
+      dayAt(sim, day, minute);
+      both(sim, at);
+      wait(sim, 3);
+      expect(sim.world.common.story?.scene?.id).not.toBe(closing);
+      remember(contextOf(sim), `scenes.aubrune.${scene}`, day, 'duo');
+      wait(sim, 3);
+      expect(sim.world.common.story?.scene?.id).toBe(closing);
+    });
+
+    it(`${quest}: la clôture d’une autre année ne donne pas les récompenses de celle-ci`, () => {
+      const sim = afterStory(content, QUESTS);
+      // Loin de l'ouverture: c'est la mémoire qui la dit vue.
+      both(sim, 'portail');
+      dayAt(sim, day, 640);
+      // La 0.24.0 a pu jouer la clôture seule, la première année.
+      remember(contextOf(sim), `scenes.aubrune.${closing}`, day, 'duo');
+      const next = day + YEAR;
+      dayAt(sim, next, 640);
+      remember(contextOf(sim), `scenes.aubrune.${scene}`, next, 'duo');
+      wait(sim, 0.4);
+      sim.world.progress.quests[quest]?.passed?.push(activity, step);
+      wait(sim, 1);
+      expect(sim.world.progress.quests[quest]?.done).toBe(false);
+      sim.world.minutes = minute;
+      both(sim, at);
+      wait(sim, 2);
+      playScene(sim, closing);
+      expect(sim.world.progress.quests[quest]?.done).toBe(true);
+    });
+  }
+});
