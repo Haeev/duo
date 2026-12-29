@@ -9,6 +9,7 @@ import type { ReadonlyWorld } from '../../etat/monde';
 import type { Intent } from '../../simulation/noyau/entrees';
 import { stepText } from '../../simulation/quetes/lecture';
 import {
+  invitesToRead,
   missedBy,
   readBy,
   toldDay,
@@ -156,7 +157,7 @@ export function createStoryReader(
     isOpen: () => quest !== null,
     counts(world, local, id) {
       const all = toldStories(world, content, id);
-      const missed = all.filter((s) => unread(world, s, local));
+      const missed = all.filter((s) => unread(world, s, local) && invitesToRead(content, s));
       const since = world.common.day - UI_TUNING.storyFreshDays;
       const recent = missed.filter((s) => toldDay(world, content, s) > since);
       return { all: all.length, missed: missed.length, recent: recent.length };

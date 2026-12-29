@@ -8,6 +8,7 @@ import { createStoryReader } from '../src/interface/carnet/recits';
 import { stepLine, stepsLine, type StepLine } from '../src/interface/etape-franchie';
 import type { ToldStory } from '../src/simulation/quetes/recits';
 import { createHud } from '../src/interface/hud';
+import type { PromptModel } from '../src/interface/modeles';
 import { azertyLabel } from '../src/interface/index';
 import { UI_TUNING } from '../src/interface/reglages';
 import { installDom, type FakeElement } from './aides-dom';
@@ -1350,6 +1351,34 @@ describe('file des avis', () => {
     h.hud.notice(h.now(), 'info', 'C’est décidé', 'decision:baronne');
     h.run(1000);
     expect(said()).toBe('C’est décidé');
+  });
+
+  it('la bulle d’action se dit une fois posée, touche, verbe et raison; pas à chaque cible frôlée (DC06)', () => {
+    const h = hudOf();
+    const zone = (): string =>
+      (h.root.querySelector('.bulle-dite')?.textContent ?? '?').replaceAll('\u00a0', ' ');
+    const aim = (verb: string, refusal: string | null = null) =>
+      ({ kind: 'act', key: 'Espace', verb, refusal, x: 0, y: 0 }) as unknown as PromptModel;
+    let now = h.now();
+    const show = (prompt: PromptModel | null, ms: number): Set<string> => {
+      const heard = new Set<string>();
+      for (let t = 0; t < ms; t += FRAME) {
+        now += FRAME;
+        h.hud.frame({ now, world: h.sim.world, local: 1, prompt, menu: false, yaw: 0 });
+        heard.add(zone());
+      }
+      return heard;
+    };
+    expect(h.root.querySelector('.bulle-dite')?.getAttribute('role')).toBe('status');
+    expect(h.root.querySelector('.prompt')?.getAttribute('role')).toBeNull();
+    // Frôlées en marchant: rien.
+    expect([...show(aim('Parler'), 200), ...show(aim('Ouvrir'), 200)]).toEqual(['', '']);
+    show(aim('Ouvrir'), 600);
+    expect(zone()).toBe('Espace : Ouvrir');
+    show(aim('Ouvrir', 'Il te faut une clé'), 600);
+    expect(zone()).toBe('Espace : Ouvrir. Il te faut une clé');
+    show(null, 200);
+    expect(zone()).toBe('');
   });
 
   it('un désaccord dépassé ne se lit pas: la décision prend sa place (CP01)', () => {

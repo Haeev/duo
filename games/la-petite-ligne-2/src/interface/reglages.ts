@@ -46,6 +46,8 @@ export interface UiTuning {
   readonly refusalGlance: number;
   /** Bulle d'action éteinte puis rallumée, quand un appui s'est perdu (ms). */
   readonly blinkMs: number;
+  /** La même bulle depuis tant de temps (ms) se dit au lecteur d'écran. */
+  readonly promptSayMs: number;
   readonly noticeMs: number;
   /** Temps de lecture de la ligne « Étape franchie » (une phrase entière): `baseMs` plus la longueur. */
   readonly stepLine: {
@@ -141,6 +143,7 @@ export const UI_TUNING: UiTuning = {
   refusalMs: 1600,
   refusalGlance: 40,
   blinkMs: 240,
+  promptSayMs: 400,
   noticeMs: 4000,
   stepLine: {
     baseMs: 2000,

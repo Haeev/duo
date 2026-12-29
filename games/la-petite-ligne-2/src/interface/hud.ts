@@ -168,7 +168,8 @@ export function createHud(
   const promptWhy = el('span', { class: 'prompt__why' });
   const secondKey = el('span', { class: 'key' });
   const secondVerb = el('span', { class: 'prompt__verb' });
-  const prompt = el('div', { class: 'prompt', role: 'status' }, [
+  const promptSaid = createSpokenZone('bulle-dite');
+  const prompt = el('div', { class: 'prompt', 'aria-hidden': 'true' }, [
     promptKey,
     promptVerb,
     secondKey,
@@ -203,16 +204,19 @@ export function createHud(
   ] as const;
   for (const token of shadowTokens) token.hidden = true;
   // Bulle d'une petite demande: l'objet attendu, au-dessus de l'habitant qui la fait.
-  const requestBubble = el('div', { class: 'demande-bulle', role: 'status' });
+  const requestBubble = el('div', { class: 'demande-bulle', 'aria-hidden': 'true' });
+  const requestSaid = createSpokenZone('demande-dite');
   requestBubble.hidden = true;
 
   root.append(
     ...shadowTokens,
     requestBubble,
+    requestSaid.node,
     clock,
     needs,
     toolbar,
     prompt,
+    promptSaid.node,
     notice,
     noticeSaid.node,
     glanceLayer,
@@ -242,6 +246,7 @@ export function createHud(
   let seenAt = -1;
   let noticeDrawn = '';
   /** L'avis à dire: son texte, depuis quand, et la dernière fois qu'on a regardé s'il se voit. */
+  let promptVoice = { text: '', since: 0 };
   let voice = { text: '', since: 0, at: -Infinity };
   let lastNow: number | null = null;
 
@@ -312,6 +317,25 @@ export function createHud(
     if (run === null) return false;
     const beat = content.places[run.place]?.scenes[run.id]?.beats[run.beat];
     return run.fade === 'black' || beat?.do !== 'await';
+  }
+
+  /**
+   * La bulle d'action, dite quand la cible tient depuis un instant: « Espace : Parler ». En marchant,
+   * les cibles frôlées ne se disent pas.
+   */
+  function speakPrompt(now: number): void {
+    const parts = [
+      [promptKey, promptVerb],
+      [secondKey, secondVerb],
+    ] as const;
+    const said = parts
+      .filter(([, verb]) => !verb.hidden && verb.textContent !== '')
+      .map(([key, verb]) => `${key.textContent}\u00a0: ${verb.textContent}`);
+    if (!promptWhy.hidden) said.push(promptWhy.textContent);
+    const text = prompt.hidden ? '' : said.join('. ');
+    if (text !== promptVoice.text) promptVoice = { text, since: now };
+    if (text === '') promptSaid.say('');
+    else if (now - promptVoice.since >= UI_TUNING.promptSayMs) promptSaid.say(text);
   }
 
   /**
@@ -512,6 +536,8 @@ export function createHud(
         }
       }
 
+      speakPrompt(now);
+
       // Petite demande du jour: une bulle sur l'habitant, tant qu'elle est ouverte et à portée de vue.
       const asked = menu ? null : openRequest(content, world);
       const asker =
@@ -524,9 +550,12 @@ export function createHud(
             ? null
             : project(asker.body.x, asker.body.y, UI_TUNING.requestBubble.height);
       show(requestBubble, bubbleAt !== null);
+      // Dite à la première approche; elle ne se redit pas chaque fois qu'on repasse.
+      if (asked === null && !menu) requestSaid.say('');
       if (asked !== null && bubbleAt !== null) {
         const name = content.items[asked.request.item]?.name ?? asked.request.item;
         setText(requestBubble, fill(TEXTS.request.bubble, { n: asked.request.count, objet: name }));
+        requestSaid.say(requestBubble.textContent);
         // Visé de près, l'habitant porte aussi la bulle d'action (« Parler »): la demande monte
         // au-dessus d'elle au lieu de la chevaucher.
         const top = requestBubbleBottom(
@@ -655,11 +684,13 @@ export function createHud(
     dispose() {
       for (const token of shadowTokens) token.remove();
       requestBubble.remove();
+      requestSaid.node.remove();
       clock.remove();
       needs.remove();
       stamina.dispose();
       toolbar.remove();
       prompt.remove();
+      promptSaid.node.remove();
       notice.remove();
       noticeSaid.node.remove();
       glanceLayer.remove();

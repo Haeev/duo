@@ -84,7 +84,7 @@ export function createSceneBand(options: SceneLineOptions, tools: SceneBandTools
   root.append(fade);
 
   const titleText = el('b');
-  const title = el('div', { class: 'scene-title', role: 'status' }, [
+  const title = el('div', { class: 'scene-title', 'aria-hidden': 'true' }, [
     el('span', { class: 'scene-title__eyebrow', text: T.sceneEyebrow }),
     titleText,
   ]);
@@ -103,6 +103,7 @@ export function createSceneBand(options: SceneLineOptions, tools: SceneBandTools
   // Écrite lettre à lettre: pour un lecteur d'écran, la zone la dit d'un coup.
   const text = el('p', { class: 'dlg__text' });
   const said = createSpokenZone('replique-dite');
+  const titleSaid = createSpokenZone('titre-dit');
   const reads = el('ul', { class: 'scene-line__reads' });
   const nextKey = el('span', { class: 'key' });
   const next = el('div', { class: 'dlg__next' }, [nextKey, el('i')]);
@@ -128,7 +129,7 @@ export function createSceneBand(options: SceneLineOptions, tools: SceneBandTools
   ]);
 
   const layer = el('div', { class: 'scene-say' }, [title, otherCard, band]);
-  root.append(layer, said.node);
+  root.append(layer, said.node, titleSaid.node);
   band.hidden = true;
   otherCard.hidden = true;
   title.hidden = true;
@@ -268,6 +269,7 @@ export function createSceneBand(options: SceneLineOptions, tools: SceneBandTools
       if (model === null) {
         hideLine();
         title.hidden = true;
+        titleSaid.say('');
         black = false;
         toggle(fade, 'scene-fade--black', false);
         beatKey = '';
@@ -280,6 +282,7 @@ export function createSceneBand(options: SceneLineOptions, tools: SceneBandTools
         setText(titleText, model.title);
       }
       show(title, now < titleUntil && !blocked);
+      titleSaid.say(title.hidden ? '' : title.textContent);
 
       // Fondu: la durée est celle du temps de la scène quand c'en est un.
       black = model.fade === 'black';
@@ -341,6 +344,7 @@ export function createSceneBand(options: SceneLineOptions, tools: SceneBandTools
       fade.remove();
       layer.remove();
       said.node.remove();
+      titleSaid.node.remove();
     },
   };
 }

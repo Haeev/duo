@@ -694,6 +694,31 @@ describe('C43: ce qui a été raconté se relit au carnet', () => {
     expect(reader.takeAnnounced(sim.world, 1)).toBeNull();
   });
 
+  it('`readHint: false`: ni marque ni compte; le récit se lit quand même (Honorine, avant le banc)', () => {
+    installDom();
+    const sim = afterStory(content, []);
+    remember(contextOf(sim), 'entendu.aubrune.honorine-debut.j0', 1, 0);
+    const reader = createStoryReader(
+      { invalidate: () => undefined, goto: () => undefined, keyLabel: azertyLabel },
+      content,
+      () => undefined,
+    );
+    const visits = 'faire-connaissance';
+    const [before] = [reader.counts(sim.world, 1, visits)];
+    expect(before.all).toBeGreaterThan(0);
+    expect([before.missed, before.recent]).toEqual([0, 0]);
+    reader.open(sim.world, 1, visits);
+    expect(reader.render(sim.world, 1, '').right?.[0]?.dataset.page).toBe('talk:honorine-debut');
+    // Une autre conversation de la même suite se compte toujours.
+    const other = toldStories(sim.world, content, visits).find(
+      (s) => s.kind === 'talk' && s.step !== 'honorine',
+    );
+    const dialogue = placeOf(content).dialogues.find((d) => d.id === other?.id);
+    if (dialogue === undefined) throw new Error('récit');
+    remember(contextOf(sim), onceOrHeard(dialogue), 1, 0);
+    expect(reader.counts(sim.world, 1, visits).missed).toBe(1);
+  });
+
   it('l’onglet ne compte que les récits des deux derniers jours; les pages gardent tout (CQ05)', () => {
     const page = installDom();
     const sim = afterStory(content, []);
