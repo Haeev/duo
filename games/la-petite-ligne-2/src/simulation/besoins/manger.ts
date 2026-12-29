@@ -94,13 +94,14 @@ export function heldMeal(
   if (place === undefined || world.common.travel?.boarded[player] === true) return null;
   if (postureOf(place, player) !== null || isAboard(place, player)) return null;
   if (postOf(look, player) !== null || sceneHasKey(look)) return null;
+  // Le ventre plein d'abord: le sac refuserait aussi, inutile d'y renvoyer.
+  const full = eatRefusal(look, player, stack.item);
+  const kept =
+    content.items[stack.item]?.story === true || awaitedByQuest(look, player, stack.item);
   return {
     from: { area: 'toolbar', index: actor.selected },
     item: stack.item,
-    refusal:
-      content.items[stack.item]?.story === true || awaitedByQuest(look, player, stack.item)
-        ? 'quest-meal'
-        : eatRefusal(look, player, stack.item),
+    refusal: full ?? (kept ? 'quest-meal' : null),
   };
 }
 

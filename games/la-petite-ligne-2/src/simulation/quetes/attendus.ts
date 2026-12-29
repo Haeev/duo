@@ -1,7 +1,8 @@
 /**
  * Ce qu'une étape en cours attend dans les poches: à remettre à un habitant, à avoir sur soi, ou pris
  * par un dialogue (`plats-attendus.ts`). La touche d'action ne le consomme jamais (le sac, lui, le
- * permet: on le choisit). Une suite de fête au repos n'attend rien jusqu'à la prochaine.
+ * permet: on le choisit). Une suite de fête au repos n'attend rien jusqu'à la prochaine. Seules les
+ * étapes d'histoire comptent: une petite demande d'habitant ne garde pas le plat (`briques/README.md`).
  */
 import type { PlayerIndex } from '../../donnees/schemas/communs';
 import type { StepCondition } from '../../donnees/schemas/quete';
