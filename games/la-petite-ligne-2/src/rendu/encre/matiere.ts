@@ -199,6 +199,11 @@ export interface WindowLight {
   power?: number;
   /** Baie d'un foyer: sa part suit le foyer du bâtiment (`InkHearth`), pas son rez-de-chaussée. */
   readonly hearth?: boolean;
+  /**
+   * Passage ouvert vu du dedans (`lieu/jour-des-passages.ts`): la lumière du dehors entre le long
+   * de la normale (ici vers le dedans) et s'éteint à cette distance (m); `sill`: haut du vide.
+   */
+  readonly reach?: number;
 }
 
 /** Uniformes communs: une seule instance, partagée par tous les matériaux encrés. */
@@ -413,6 +418,8 @@ export function applyAmbiance(
   ambiance: Readonly<Ambiance>,
   lamps: readonly Lamp[],
   windows: readonly WindowLight[],
+  /** Lumière du dehors qui entre par les passages ouverts d'une pièce; `null`: aucune. */
+  daylight: Rgb | null = null,
 ): void {
   uniforms.uLit.value.set(...ambiance.lit);
   uniforms.uHalf.value.set(...ambiance.half);
@@ -462,20 +469,23 @@ export function applyAmbiance(
       (always ? dayShare(ambiance.lamps) : ambiance.lamps) * power * (lamp.gain ?? 1) * (1 + wave);
     tint?.set(color[0] * force, color[1] * force, color[2] * force, power);
   });
-  const spill = ambiance.windowAmount > 0 && ambiance.spill > 0;
+  const spill = daylight !== null || (ambiance.windowAmount > 0 && ambiance.spill > 0);
   uniforms.uWinA.value.forEach((slot, i) => {
     const w = spill ? windows[i] : undefined;
     const other = uniforms.uWinB.value[i];
     const power = w === undefined ? 0 : (w.power ?? 1);
     if (w !== undefined && power > 0) {
       slot.set(w.x, w.sill, w.z, w.width / 2);
-      other?.set(w.nx, w.nz, w.height, power);
+      // Hauteur négative: un passage ouvert, et sa portée.
+      other?.set(w.nx, w.nz, w.reach === undefined ? w.height : -w.reach, power);
     } else {
       slot.set(0, 0, 0, 0);
       other?.set(0, 0, 0, 0);
     }
   });
-  uniforms.uWinColor.value.set(...ambiance.lampColor, spill ? ambiance.spill : 0);
+  if (daylight === null)
+    uniforms.uWinColor.value.set(...ambiance.lampColor, spill ? ambiance.spill : 0);
+  else uniforms.uWinColor.value.set(...daylight, 1);
   uniforms.uWindowGlow.value.set(...ambiance.windowGlow, ambiance.windowAmount);
   uniforms.uGlint.value.set(...ambiance.glint, ambiance.glintAmount);
   uniforms.uFlameGlow.value.set(1.0, 0.86, 0.5, lit ? 1 : 0);
@@ -682,6 +692,15 @@ float windowSpill(vec3 wp, vec3 N, vec2 tremble) {
     vec3 c = uWinA[i].xyz;
     vec2 rel = wp.xz + tremble - c.xz;
     float outward = dot(rel, n);
+    if (uWinB[i].z < 0.0) {
+      // Passage ouvert, vu du dedans: nappe large comme lui, un peu évasée, fondue au bout.
+      float share = outward / -uWinB[i].z;
+      if (outward < -0.6 || share > 1.0 || wp.y > c.y) continue;
+      float aside = abs(dot(rel, vec2(-n.y, n.x))) - uWinA[i].w - outward * 0.12;
+      float turned = max(smoothstep(0.3, 0.8, N.y), 0.5 - 0.5 * dot(N.xz, n));
+      lit = max(lit, (1.0 - smoothstep(0.25, 1.0, share)) * (1.0 - smoothstep(-0.1, 0.25, aside)) * turned * uWinB[i].w);
+      continue;
+    }
     if (outward < 0.03 || outward > ${INK_SETTINGS.lights.windowReach.toFixed(2)} || wp.y > c.y + 0.2) continue;
     float along = dot(rel, vec2(-n.y, n.x));
     float lampY = c.y + uWinB[i].z + 0.55;

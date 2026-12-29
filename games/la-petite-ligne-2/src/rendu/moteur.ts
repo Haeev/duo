@@ -64,6 +64,7 @@ import {
   type RenderStyle,
 } from './encre/index';
 import { type LampHost, placeLights } from './encre/lumieres';
+import { passageDaylight } from './lieu/jour-des-passages';
 import {
   describeDynamic,
   describePlace,
@@ -1175,6 +1176,7 @@ class Engine implements GameRenderer {
         },
       );
       this.tiled.eye.camera = this.camera;
+      this.tiled.daylight = (room) => passageDaylight(place, content.props, room);
       this.scene.add(this.tiled.root);
     }
     this.place = new PlaceScene(

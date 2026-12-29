@@ -275,6 +275,8 @@ export class TiledPlace {
   readonly root = new Group();
   /** Le dehors (tuiles, sol lointain, repères) et les pièces: un seul des deux est dessiné. */
   private readonly outside = new Group();
+  /** Lumière du dehors par les passages ouverts d'une pièce (`jour-des-passages.ts`), posée par le moteur. */
+  daylight: (room: string) => readonly WindowLight[] = () => [];
   private readonly roomViews = new Map<string, RoomView>();
   private shownRoom: string | null = null;
   /** Façades de chaque pièce (fenêtres), cherchées à la première pièce visitée. */
@@ -817,7 +819,10 @@ export class TiledPlace {
     const view: RoomView = {
       group,
       walls,
-      lights: { lamps: plan.lamps, windows: [] },
+      lights: {
+        lamps: plan.lamps,
+        windows: this.daylight(room.id),
+      },
       blind: plan.walls.every((wall) => wall.openings.every((o) => o.kind !== 'window')),
       inner,
     };

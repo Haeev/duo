@@ -25,6 +25,7 @@ import { RENDER_SETTINGS } from '../reglages';
 import {
   type Ambiance,
   ambianceAt,
+  daylightThrough,
   type AmbianceBook,
   moonlitRoom,
   gameAmbiances,
@@ -633,7 +634,7 @@ export class InkKit {
     const fade = this.weatherFade;
     const sheetChanged = this.look !== null && frame.sheet !== this.lookSheet;
     fade.step(frame.weather, frame.dt, frame.minutes, frame.steady === true || sheetChanged);
-    const ambiance = ambianceAt(this.book, {
+    const query = {
       sheet: frame.sheet,
       // Minuit: la première heure repère, toujours la nuit.
       minutes: frame.blind === true ? 0 : frame.minutes,
@@ -642,7 +643,8 @@ export class InkKit {
       weatherFrom: fade.from,
       weatherShare: fade.share,
       room: frame.room === true,
-    });
+    };
+    const ambiance = ambianceAt(this.book, query);
     if (frame.place !== null) {
       // Le lieu donne la teinte de ses lampes et celle du dehors (vitres, vide autour).
       const lamps = this.placeLamps(frame.place.lamps);
@@ -692,7 +694,16 @@ export class InkKit {
       this.windows,
       windowLit,
     );
-    applyAmbiance(u, ambiance, this.lamps, this.windows);
+    // Une pièce n'a de fenêtres à éclairer que ses passages ouverts: la lumière du dehors, à l'heure
+    // vraie (une pièce aveugle est à minuit).
+    const daylight =
+      frame.room === true && this.windows.length > 0
+        ? daylightThrough(
+            ambianceAt(this.book, { ...query, minutes: frame.minutes, indoor: 0, room: false }),
+            ambiance,
+          )
+        : null;
+    applyAmbiance(u, ambiance, this.lamps, this.windows, daylight);
     if (
       this.look === null ||
       frame.sheet !== this.lookSheet ||
