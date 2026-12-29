@@ -130,15 +130,43 @@ describe('le carnet garde la clôture d’une fête tant qu’elle attend (AQ01)
 });
 
 describe('une seule formule pour dire quand elle revient (AQ02 à AQ05, QA06)', () => {
-  /** « rendez-vous le 13 de l'hiver, à 10 h », sans la majuscule ni les espaces insécables. */
+  /** « rendez-vous l'an prochain, le 13 de l'hiver (jour 111), à 10 h », sans la majuscule ni les espaces insécables. */
   const formula = (text: string): string | undefined =>
     /rendez-vous[^.]*?à \d+ h( \d+)?/i.exec(text.replaceAll('\u00a0', ' '))?.[0].toLowerCase();
 
   it.each([
-    ['la-veillee-d-hiver', 55, 'l-appel-du-registre', 5, 1140, 'le 13 de l’hiver, à 10 h'],
-    ['la-veillee-d-hiver', 55, 'la-lanterne-et-la-cloche', 3, 1320, 'le 13 de l’hiver, à 10 h'],
-    ['la-nuit-des-lumignons', 27, 'la-cire-et-la-meche', 4, 1230, 'le 13 de l’été, à 10 h'],
-    ['la-nuit-des-lumignons', 27, 'le-lumignon-de-la-barriere', 4, 120, 'le 13 de l’été, à 10 h'],
+    [
+      'la-veillee-d-hiver',
+      55,
+      'l-appel-du-registre',
+      5,
+      1140,
+      'l’an prochain, le 13 de l’hiver (jour 111), à 10 h',
+    ],
+    [
+      'la-veillee-d-hiver',
+      55,
+      'la-lanterne-et-la-cloche',
+      3,
+      1320,
+      'l’an prochain, le 13 de l’hiver (jour 111), à 10 h',
+    ],
+    [
+      'la-nuit-des-lumignons',
+      27,
+      'la-cire-et-la-meche',
+      4,
+      1230,
+      'l’an prochain, le 13 de l’été (jour 83), à 10 h',
+    ],
+    [
+      'la-nuit-des-lumignons',
+      27,
+      'le-lumignon-de-la-barriere',
+      4,
+      120,
+      'l’an prochain, le 13 de l’été (jour 83), à 10 h',
+    ],
   ] as const)(
     '%s, jour %i, %s: carte, avis rangé, arrêt et carnet disent la même date',
     (...row) => {
@@ -176,8 +204,8 @@ describe('une seule formule pour dire quand elle revient (AQ02 à AQ05, QA06)', 
       expect(all).toEqual(Array.from({ length: 4 }, () => `rendez-vous ${expected}`));
       // L'ouverture manquée emporte le reste, et on le dit; la clôture, non.
       const opens = scene === 'l-appel-du-registre' || scene === 'la-cire-et-la-meche';
-      for (const text of [card, shelved, ended])
-        expect(/ni vote, ni clôture, ni récompense/i.test(text), text).toBe(opens);
+      expect(/ni vote, ni clôture, ni récompense/i.test(ended), ended).toBe(opens);
+      for (const text of [card, shelved]) expect(/fête manquée/.test(text), text).toBe(opens);
     },
   );
 
@@ -189,9 +217,15 @@ describe('une seule formule pour dire quand elle revient (AQ02 à AQ05, QA06)', 
     });
     const at = (c: typeof content, scene: string, day: number) =>
       formula(missedText(c, AUBRUNE, scene, 'late', day));
-    expect(at(moved, 'la-lanterne-et-la-cloche', 51)).toBe('rendez-vous le 9 de l’hiver, à 10 h');
-    expect(at(content, 'le-banc-du-samedi', 6)).toBe('rendez-vous le 6 de l’été, à 18 h 30');
-    expect(at(content, 'le-banc-du-samedi', 48)).toBe('rendez-vous le 6 du printemps, à 18 h 30');
+    expect(at(moved, 'la-lanterne-et-la-cloche', 51)).toBe(
+      'rendez-vous l’an prochain, le 9 de l’hiver (jour 107), à 10 h',
+    );
+    expect(at(content, 'le-banc-du-samedi', 6)).toBe(
+      'rendez-vous le 6 de l’été (jour 20), à 18 h 30',
+    );
+    expect(at(content, 'le-banc-du-samedi', 48)).toBe(
+      'rendez-vous l’an prochain, le 6 du printemps (jour 62), à 18 h 30',
+    );
     expect(at(content, 'l-autorail-creme', 3)).toBe('rendez-vous à 5 h 12');
   });
 });

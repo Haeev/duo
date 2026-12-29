@@ -11,6 +11,9 @@ import type { PlayerIndex } from '../../donnees/schemas/communs';
 import type { SceneRun } from '../../donnees/schemas/scene';
 import type { DeepReadonly, ReadonlyWorld } from '../../etat/monde';
 import type { GameEvent } from '../../simulation/noyau/evenements';
+import { feastMissed, sceneIsOpen } from '../../simulation/quetes/lecture';
+import { openingOf } from '../../simulation/quetes/retour';
+import { dayItClosed } from '../../simulation/scenes/attente';
 import { watchKeys } from '../clavier-perdu';
 import { el, setAttr, setText, toggle } from '../dom';
 import type { ProjectToScreen } from '../hud';
@@ -19,7 +22,7 @@ import { createSpokenZone } from '../zone-dite';
 import type { SceneCardModel, RowState, SceneRowModel } from './modele';
 import { createNotices } from './annonces';
 import { answers, shownProgress, shownState } from './echo';
-import { farewellText, lateFarewellText, missedText, pausedText } from './manquee';
+import { farewellText, lateFarewellText, missedText, neverText, pausedText } from './manquee';
 import { HISTOIRE_SETTINGS } from './reglages';
 import { HISTOIRE_TEXTS } from './textes';
 
@@ -113,10 +116,19 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
   let messageUntil = 0;
   const notices = createNotices();
   /**
-   * Les scènes rangées dont le dernier appel est déjà lu, avec le jour. Jamais vidé: l'invité ne
-   * reçoit pas la liste entière, seul le jour vaut pareil sur les deux machines.
+   * Les scènes rangées dont le dernier appel a paru à l'écran, avec le jour où leur heure a fini.
+   * Jamais vidé: l'invité ne reçoit pas la liste entière, seul ce jour vaut pareil sur les deux
+   * machines.
    */
   const called = new Set<string>();
+  /** Les ouvertures de fête déjà dites manquées, avec le jour: l'hôte annonce celles de sa file. */
+  const told = new Set<string>();
+  /** Au dernier contrôle, le jour et les fêtes dont l'ouverture pouvait encore se lancer. */
+  let hoped: { readonly minute: number; readonly day: number; readonly events: Set<string> } = {
+    minute: -1,
+    day: -1,
+    events: new Set(),
+  };
   const doneBy = new Set<PlayerIndex>();
   let visible = false;
 
@@ -140,17 +152,61 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
 
   /** Le dernier appel de chaque scène rangée, une fois: il entre dans la file quand il commence. */
   function callShelved(world: ReadonlyWorld, me: PlayerIndex, now: number): void {
-    const { day, story } = world.common;
-    for (const { id } of story?.paused ?? []) {
-      const key = `${id}:${String(day)}`;
+    const look = { world, content: options.content };
+    for (const { id, place } of world.common.story?.paused ?? []) {
+      const def = options.content.places[place]?.scenes[id];
+      if (def === undefined) continue;
+      const key = `${id}:${String(dayItClosed(look, def))}`;
       const text = (): string | null => {
         const at = latest?.world;
         return at === undefined ? null : pausedText(options.content, at, me, id);
       };
-      if (called.has(key) || text() === null) continue;
-      called.add(key);
-      notices.push({ text, ms: HISTOIRE_SETTINGS.missedMs, held: () => busy() || talking() }, now);
+      if (called.has(key) || notices.waits(key) || text() === null) continue;
+      notices.push(
+        {
+          text,
+          ms: HISTOIRE_SETTINGS.missedMs,
+          held: () => busy() || talking(),
+          key,
+          onShown: () => called.add(key),
+        },
+        now,
+      );
     }
+  }
+
+  /**
+   * L'heure d'une ouverture de fête passe sans que la scène se soit lancée: personne d'autre ne le
+   * dirait. Commencée puis abandonnée, c'est l'hôte qui l'annonce (`scene_ended`).
+   */
+  function tellFeasts(world: ReadonlyWorld, now: number): void {
+    const { content } = options;
+    const { place, day } = world.common;
+    const minute = Math.floor(world.minutes);
+    if (minute === hoped.minute && day === hoped.day) return;
+    const before = hoped;
+    hoped = { minute, day, events: new Set() };
+    for (const event of content.time.events[place] ?? []) {
+      const opening = openingOf(content, place, event);
+      if (opening === null) continue;
+      if (!feastMissed(world, content, event, place)) {
+        if (!sceneIsOpen(world, opening)) hoped.events.add(event.id);
+      } else if (before.day === day && before.events.has(event.id))
+        tellOver(opening.id, place, day, neverText(content, place, opening.id, event, day), now);
+    }
+  }
+
+  /** Une scène manquée; une ouverture de fête, une fois par jour, qu'on l'apprenne d'ici ou de l'hôte. */
+  function tellOver(scene: string, place: string, day: number, text: string, now: number): void {
+    const { content } = options;
+    const key = `${scene}:${String(day)}`;
+    if (told.has(key)) return;
+    const events = content.time.events[place] ?? [];
+    if (events.some((e) => openingOf(content, place, e)?.id === scene)) told.add(key);
+    notices.push(
+      { text: () => text, ms: HISTOIRE_SETTINGS.missedMs, held: () => busy() || talking() },
+      now,
+    );
   }
 
   function heldMs(): number | null {
@@ -369,6 +425,7 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
     frame(world, me, now) {
       latest = { world, me, now };
       callShelved(world, me, now);
+      tellFeasts(world, now);
       showNotice(now);
       model = read(world, me);
       const holding = model === null && frozen !== null && now < successUntil;
@@ -455,11 +512,9 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
           event.scene,
           event.missed,
           world.common.day,
+          world,
         );
-        notices.push(
-          { text: () => text, ms: HISTOIRE_SETTINGS.missedMs, held: () => busy() || talking() },
-          now,
-        );
+        tellOver(event.scene, world.common.place, world.common.day, text, now);
       }
       if (latest !== null) showNotice(now);
       if (event.type !== 'scene_gesture') return;

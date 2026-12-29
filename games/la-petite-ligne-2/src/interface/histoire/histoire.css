@@ -387,7 +387,8 @@
   left: 50%;
   top: 6rem;
   z-index: 38;
-  width: min(34rem, 80%);
+  /* Trois lignes au plus pour l'avis le plus long; quatre à côté du bandeau d'une fête. */
+  width: min(38rem, 80%);
   margin: 0;
   padding: 0.75rem 1rem;
   transform: translateX(-50%);
