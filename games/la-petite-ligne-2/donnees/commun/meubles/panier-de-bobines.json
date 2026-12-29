@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "panier-de-bobines",
   "name": "Bouts de bobine, pour recoudre",
-  "model": "laundry-basket",
+  "model": "notions-crate",
   "pourquoi": "Le panier de la mercière en face du dortoir: les cheminots y recousent leurs boutons.",
   "size": {
     "w": 1,

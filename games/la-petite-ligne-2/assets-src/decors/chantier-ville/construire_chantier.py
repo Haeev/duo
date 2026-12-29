@@ -26,10 +26,14 @@ from chantier import SORTES, Teintes  # noqa: E402  (ouvre aussi le chemin des c
 
 from construire import exporter, objet, vider  # noqa: E402  (chaîne des récoltables)
 
+sys.path.insert(0, os.path.join(ICI, "..", "tramway-ville"))
+
+from compacter import compacter  # noqa: E402  (places sur 16 bits, normales sur 8: 40 % de poids en moins, même image)
+
 SOURCE = "chantier-ville"
 FICHIER = "ville-chantier.glb"
 MARGE = 0.05
-POIDS_MAX = 100_000  # le plafond qui compte est celui des décors de la ville: 2,5 Mio, 6 fichiers
+POIDS_MAX = 125_000  # le plafond qui compte est celui des décors de la ville: 2,5 Mio, 6 fichiers
 
 
 def lire(*chemin):
@@ -81,6 +85,7 @@ def main():
             "budget": e["budget"], "size": taille, "pourquoi": e["pourquoi"], **notice,
         }
     exporter(objets, os.path.join(opt.sortie, FICHIER))
+    compacter(os.path.join(opt.sortie, FICHIER))
     poids = os.path.getsize(os.path.join(opt.sortie, FICHIER))
     erreurs += poids > POIDS_MAX
     manifeste["models"] = {**autres, **fiches}

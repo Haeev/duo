@@ -17,7 +17,7 @@ const FREE = [
   ['invendus-lampisterie', ['journal', 'vieille-piece'], /servez-vous/],
   ['bazar-lampisterie', ['ficelle', 'bille-d-agate'], /Fins de série/],
   ['primeur-lampisterie-taches', ['pomme', 'tomate'], /pour qui veut/],
-  ['librairie-malle', ['pile-de-livres', 'journal'], /prends-en/],
+  ['librairie-malle', ['pile-de-livres', 'journal'], /servez-vous/],
   ['mercerie-sud-bobines', ['bobine-de-fil', 'bouton-de-livree'], /pour recoudre/],
 ] as const;
 /** Ce que la rue elle-même laisse à ramasser: rien à expliquer, et rien à rentrer le soir. */
@@ -95,11 +95,37 @@ describe('la rue de la Lampisterie', () => {
     expect(held(sim, items)).toBe(before + 1);
   });
 
-  it('la boîte à livres vidée reste sur le trottoir, planches nues', () => {
-    expect(content.resources['livres-a-prendre']?.after).toBe('bare');
-    const model = content.props['boite-a-livres']?.model ?? '';
-    const bare = decors.models[model]?.states?.bare ?? '';
-    expect(decors.models[bare]).toBeDefined();
+  it('ce qui se prend laisse son contenant, vide: jamais d’obstacle qu’on ne voit pas', () => {
+    let kept = 0;
+    for (const { type } of place.map.objects) {
+      const prop = content.props[type];
+      const brick = prop?.bricks.find((b) => b.brick === 'harvest');
+      const resource = brick === undefined ? undefined : content.resources[brick.resource];
+      if (prop?.solid !== true || resource === undefined || resource.respawnDays === null) continue;
+      if (resource.after === 'stump') continue;
+      kept++;
+      expect(resource.after, type).toBe('bare');
+      expect(decors.models[decors.models[prop.model]?.states?.bare ?? ''], type).toBeDefined();
+    }
+    expect(kept).toBeGreaterThanOrEqual(FREE.length);
+  });
+
+  it('le lendemain, l’étal est regarni', () => {
+    const sim = at(12);
+    visitObject(sim, 0, 'librairie-malle');
+    act(sim, 0, { type: 'act' });
+    wait(sim, 2);
+    const before = held(sim, ['pile-de-livres', 'journal']);
+    sim.world.common.day = TUESDAY + 1;
+    visitObject(sim, 1, 'librairie-malle');
+    expect(act(sim, 1, { type: 'act' })).not.toContainEqual(
+      expect.objectContaining({ type: 'refused' }),
+    );
+    wait(sim, 2);
+    expect(held(sim, ['pile-de-livres', 'journal'])).toBe(before);
+    expect(
+      sim.world.players[1].toolbar.some((x) => x !== null && /livres|journal/.test(x.item)),
+    ).toBe(true);
   });
 
   it.each([

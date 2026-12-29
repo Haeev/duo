@@ -2669,16 +2669,27 @@ INTERIEURS_IMMEUBLES = {    # corps d'îlot dont le rez-de-chaussée se visite (
     'cite-o': "le dortoir des cheminots, 14 rue de la Lampisterie: salle commune et chambrée de quatre lits, 12 x 8 m au rez-de-chaussée",
 }
 COMMERCES_IMMEUBLES = {
-    # Rue de la Lampisterie, côté ouest, du sud au nord: la librairie, la lampisterie derrière son étal (y 401), la chapellerie
-    # après la porte cochère, la mercerie et sa caisse « tout à 1 € » (y 391,5).
-    'g-lampisterie-o-e': ['librairie', 'bazar', 'pharmacie', 'lampisterie', 'chapelier', 'mercerie', 'fleuriste'],
-    # Côté est, au coin de la rue du Terminus: le tabac et son ardoise (y 407,5), puis ses voisines.
-    'g-voyageurs-s': ['tabac', 'journaux', 'cremerie', 'bazar', 'primeurs'],
+    # La liste repart du début à chaque face, de gauche à droite vue du dehors, en sautant les portes d'immeuble que le
+    # rendu tire au sort (face est: du sud au nord; ouest: du nord au sud). On ne la devine pas: `tests/vitrines-hautefonte.test.ts`.
+    # Rue de la Lampisterie, côté ouest: le bazar et son tonneau (y 407), la lampisterie derrière son étal (401), la chapellerie
+    # après la porte cochère (395,5), la mercerie et sa caisse (391,5), le fleuriste sur deux travées, au coin de la place.
+    'g-lampisterie-o-e': ['bazar', 'lampisterie', 'chapelier', 'mercerie', 'fleuriste', 'fleuriste'],
+    # Côté est: le café de la Lampisterie sur ses deux travées, qui tourne l'angle de la rue des Voyageurs. Dix genres: la face
+    # nord en a douze, ses deux dernières travées retombent sur le café.
+    'g-voyageurs-n': ['cafe', 'cafe', 'chapelier', 'bazar', 'journaux', 'librairie', 'cremerie', 'boulangerie', 'horlogerie', 'pharmacie'],
+    # Le tabac et son ardoise (y 407,5), puis le primeur et ses fruits tachés, à l'angle de la rue du Terminus.
+    'g-voyageurs-s': ['tabac', 'primeurs', 'journaux', 'cremerie', 'bazar'],
     'brasserie': ['cafe'],                    # la Brasserie du Terminus, un seul établissement
     'g-voyageurs-e': ['cafe'],                # le Buffet, dont les tables sont sur la contre-allée
-    'g-aiguilleurs-e-s': ['cremerie', 'mercerie', 'boulangerie', 'bazar', 'fleuriste'],   # la boulangerie du Terminus derrière son étal
+    # Le café des Employés, à cheval sur deux corps: ses tables sont en y 340,5 et 344,5.
+    'g-aiguilleurs-e-n': ['cafe', 'cafe', 'tabac', 'bazar', 'chapelier', 'fleuriste', 'mercerie', 'librairie'],
+    'g-aiguilleurs-e-o': ['cafe', 'bazar', 'fleuriste', 'pharmacie', 'chapelier', 'boulangerie', 'cremerie', 'tabac', 'mercerie',
+                          'horlogerie', 'journaux', 'primeurs'],
+    'g-aiguilleurs-e-s': ['cremerie', 'mercerie', 'bazar', 'boulangerie', 'fleuriste'],   # la boulangerie du Terminus derrière son étal
     'cite-o': ['horlogerie', 'mercerie', 'chapelier', 'pharmacie', 'cremerie'],           # l'horlogerie du Terminus, à l'angle nord
-    'g-terminus-2-n': ['librairie', 'pharmacie', 'bazar', 'mercerie', 'cremerie'],        # la librairie au présentoir, à l'angle est
+    # Du sud au nord: la librairie au présentoir (y 435,5), la pharmacie, la mercerie à l'angle du carrefour.
+    'g-terminus-2-n': ['librairie', 'pharmacie', 'mercerie', 'bazar', 'cremerie'],
+    'g-terminus-2-e': ['tabac', 'cremerie', 'bazar', 'horlogerie', 'fleuriste'],          # la crémerie et ses bidons (y 440)
 }
 _HALLE = {'base': 'immeuble', 'niveaux': 1, 'corniche': 6, 'toit': 'deux-pans', 'rdc': 'edifice', 'facades': ['brique'],
           'note': "halle de remisage de brique, un niveau de 6 m, pignon et porte cochère sur le boulevard, une voie par porte"}
@@ -2800,8 +2811,7 @@ def voies_hautes():
     return {'tablier': 0.5, 'demi_largeur': 4,
             'voies': voies,
             'piles': [{'id': i, 'x': x, 'y': round(y - LIEU_DY, 2), 'cote': 0.9, 'quai': [q[0], round(q[1] - LIEU_DY, 2), q[2], q[3]], 'raison': t} for i, x, y, q, t in PILES_VIADUC],
-            'arches': [{'id': 'arche-de-la-rampe', 'rect': [200, 317.9 - LIEU_DY, 8, 2.5], 'cle': 2.6,
-                        'raison': "passage à pied du fond du boulevard au bout de la ruelle des Tramways: ni l'un ni l'autre n'est plus une impasse"}]}
+            'arches': []}      # aucun passage sous la rampe (plan.md, 4.6); une arche ajoutée ici est contrôlée
 
 
 REFUGES = [('refuge de la rue du Terminus', [(93, 419, 6, 2)]),

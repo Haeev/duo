@@ -18,7 +18,6 @@ ILOT = (334, 413)
 PLANCHES = (4.0, 6.0)                  # passage de planches devant les vitrines
 PISTE = (1.0, 3.6)                     # tombereaux: 2,6 m
 FOUILLE = (-4.0, 0.0, 322.0, 425.0)    # l'égout: x0, x1, y0, y1
-DEBLAIS = (-6.4, -4.6)
 PONTS = [(325, 329), (418, 422)]       # tablier de madriers sur la fouille, dans l'axe de chaque chaussée
 JOUEUR_X = 6.5                         # au plus près de la palissade
 TRAVERS, PROF = 9.0, 6.6               # demi-cadre de la caméra du jeu (18 m)
@@ -27,17 +26,18 @@ TRAVERS, PROF = 9.0, 6.6               # demi-cadre de la caméra du jeu (18 m)
 OBJETS = [
     ('street-lantern', 1.5, 322.5, "déjà là: la rangée de la rue continue au-delà du chantier"),
     ('sleeper-stack', 3.0, 321.4, "les étais de la fouille, déchargés à l'entrée de la piste, sur le trottoir nord"),
-    ('barrel', 0.6, 331.6, "l'eau du mortier, au bord de la fouille, au sud du pont"),
-    ('flour-sacks', 0.6, 333.0, "la chaux, contre le tonneau: les maçons gâchent ici"),
-    ('à faire: chèvre et treuil', -2.0, 335.0, "trois perches et un treuil au-dessus de la fouille: on remonte la terre au seau"),
-    ('covered-barrow', 0.7, 336.4, "la brouette sous le treuil: le seau s'y vide"),
-    ('miller-ladder', -0.3, 339.0, "l'échelle par où l'on descend, contre l'étai"),
+    ('barrel', 0.6, 330.3, "l'eau du mortier, au bord de la fouille, au sud du pont"),
+    ('flour-sacks', 0.6, 331.7, "la chaux, contre le tonneau: les maçons gâchent ici"),
+    ('à faire: chèvre et treuil', -2.0, 332.6, "trois perches et un treuil au-dessus de la fouille: on remonte la terre au seau"),
+    ('covered-barrow', 0.7, 334.6, "la brouette sous le treuil: le seau s'y vide"),
+    ('à faire: tas de terre', 0.55, 333.2, "la terre remontée, en petit tas du côté de la piste: le tombereau l'emporte, rien ne reste à l'ouest"),
+    ('miller-ladder', -0.3, 335.9, "l'échelle par où l'on descend, contre l'étai"),
     ('site-hoarding', 3.8, 336.5, "garde-corps entre la piste et le passage de planches"),
     ('site-hoarding', 3.8, 339.5, "garde-corps, suite"),
-    ('delivery-cart', 2.3, 341.5, "un tombereau en charge, sur la piste, tourné vers le sud: il sort par la rue du Terminus"),
+    ('delivery-cart', 2.3, 337.6, "un tombereau en charge, sur la piste, tourné vers le sud: il sort par la rue du Terminus"),
     ('à faire: jalons et lanterne rouge', 0.2, 324.4, "la lanterne rouge au coin du pont: la nuit, on voit le trou"),
-    ('lineman-hut', -5.4, 331.8, "la cabane du gardien, au coin de la rue de la Compagnie, d'où il voit le pont et la fouille"),
-    ('brazier', -4.6, 329.9, "son feu, la nuit, devant sa porte"),
+    ('lineman-hut', 3.6, 429.6, "la cabane du gardien, au sud de la rue du Terminus: il voit le pont, la fouille et qui passe la palissade"),
+    ('brazier', 1.6, 428.4, "son feu, la nuit, devant sa porte"),
     ('street-lantern', 4.6, 415.4, "déjà là, à reculer de 3 m vers l'est: les tombereaux tournent à sa place d'aujourd'hui (x 1,5)"),
     ('site-hoarding', 3.8, 406.5, "garde-corps du passage de planches"),
     ('site-hoarding', 3.8, 409.5, "garde-corps, suite"),
@@ -47,7 +47,7 @@ OBJETS = [
     ('barrel', 0.6, 425.4, "l'eau du second mortier, au sud du pont"),
     ('delivery-cart', 2.3, 412.0, "le tombereau vide, qui attend que le pont soit libre"),
     ('sleeper-stack', 3.0, 426.0, "les étais repris au tronçon fini, à remonter au nord"),
-    ('crate', -5.0, 415.0, "les outils, côté ville basse"),
+    ('crate', 0.7, 414.0, "les outils, au bord de la fouille, à portée du second treuil"),
     ('sleeper-stack', 2.0, 312.5, "au nord de la grille: les traverses de réserve de la voie 9, chez la Compagnie, pas au chantier"),
 ]
 
@@ -66,8 +66,6 @@ def cases_vues():
 def dans_ouvrage(p):
     x, y = p
     if FOUILLE[0] <= x <= FOUILLE[1] and FOUILLE[2] <= y <= FOUILLE[3]:
-        return True
-    if DEBLAIS[0] <= x <= DEBLAIS[1] and ILOT[0] <= y <= ILOT[1]:
         return True
     return PLANCHES[0] <= x <= PLANCHES[1] and ILOT[0] <= y <= ILOT[1]
 
@@ -128,7 +126,6 @@ def dessin(avant, apres):
         rect(8, 296, 16, 320, '#B98C6A', 'stroke="#231A17"')
         rect(FACADE, ILOT[0], 16, ILOT[1], '#B98C6A', 'stroke="#231A17"')
         rect(PLANCHES[0], ILOT[0], PLANCHES[1], ILOT[1], '#D9B06A', 'stroke="#8A6A3A" stroke-dasharray="2 5"')
-        rect(DEBLAIS[0], ILOT[0], DEBLAIS[1], ILOT[1], '#A88A5C')
         rect(FOUILLE[0], FOUILLE[2], FOUILLE[1], FOUILLE[3], '#5B4636', 'stroke="#231A17" stroke-width="2"')
         y = FOUILLE[2] + 1.5
         while y < FOUILLE[3]:
@@ -166,12 +163,12 @@ def dessin(avant, apres):
     y += 40
     T("Coupe en travers, à y 338 (ouest à gauche)", 16, 'font-weight="bold"')
     U, V, F = 830, y + 130, 24
-    for x0, x1, h0, h1, c in ((-7, -4, -4.2, 0, '#C9A97A'), (-4, 0, -4.2, -3.6, '#C9A97A'), (0, 6, -4.2, 0, '#C9A97A'), (-6.4, -4.6, 0, 1.1, '#A88A5C'), (-3.4, -0.6, -3.6, -1.7, '#A65F46'), (-4, 0, -1.0, -0.8, '#8A6A3A'), (4, 6, 0, 0.12, '#8A6A3A'), (3.7, 3.85, 0, 1.6, '#7A4B22'), (6, 8, 0, 4.4, '#B98C6A'), (1.2, 3.4, 0.3, 1.5, '#5B4636')):
+    for x0, x1, h0, h1, c in ((-7, -4, -4.2, 0, '#C9A97A'), (-4, 0, -4.2, -3.6, '#C9A97A'), (0, 6, -4.2, 0, '#C9A97A'), (0.1, 0.9, 0, 0.6, '#A88A5C'), (-3.4, -0.6, -3.6, -1.7, '#A65F46'), (-4, 0, -1.0, -0.8, '#8A6A3A'), (4, 6, 0, 0.12, '#8A6A3A'), (3.7, 3.85, 0, 1.6, '#7A4B22'), (6, 8, 0, 4.4, '#B98C6A'), (1.2, 3.4, 0.3, 1.5, '#5B4636')):
         o.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="%s" stroke="#231A17" stroke-width="0.7"/>' % (U + x0 * F, V - h1 * F, (x1 - x0) * F, (h1 - h0) * F, c))
     y = V + 125
-    T('déblais 1,8 m | fouille 4 m, profonde de 3,6 m, étais tous les 2,5 m, voûte de brique au fond')
+    T('fouille 4 m, profonde de 3,6 m, étais tous les 2,5 m, voûte de brique au fond')
     y += 19
-    T('| bord 1 m | piste 2,6 m | garde-corps | planches 2 m | vitrines')
+    T('| bord 1 m (terre à charger) | piste 2,6 m | garde-corps | planches 2 m | vitrines')
     y += 36
     T('Ce que montre la caméra (points bleus)', 16, 'font-weight="bold"')
     lx = min(c[0] for c in vues) - 0.5
@@ -190,7 +187,7 @@ def dessin(avant, apres):
         y += 21
         T(t)
     y += 34
-    for c, t in (('#E0A53A', 'modèle existant'), ('#E58E73', 'modèle à faire')):
+    for c, t in (('#E0A53A', 'modèle existant'), ('#E58E73', 'modèle nouveau: treuils et lanterne faits, tas de terre à faire')):
         o.append('<circle cx="538" cy="%d" r="8" fill="%s" stroke="#231A17"/><text x="554" y="%d" font-size="13">%s</text>' % (y, c, y + 4, t))
         y += 22
     return '\n'.join(o + ['</svg>'])
@@ -204,5 +201,7 @@ if __name__ == '__main__':
     for i, a in enumerate(OBJETS):
         for b in OBJETS[i + 1:]:
             if math.dist(a[1:3], b[1:3]) < 1.2:
-                print('trop près:', a[0], b[0])
+                raise SystemExit('trop près: %s, %s' % (a[0], b[0]))
+        if (math.floor(a[1]) + 0.5, math.floor(a[2]) + 0.5) not in v:
+            raise SystemExit('hors de ce que la caméra montre: %s (%s; %s)' % a[:3])
     open(os.path.join(ICI, 'chantier-ouest.svg'), 'w', encoding='utf-8').write(dessin(avant, apres))

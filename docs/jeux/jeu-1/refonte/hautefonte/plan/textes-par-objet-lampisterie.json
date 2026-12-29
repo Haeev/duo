@@ -61,7 +61,7 @@
       "pose": false,
       "type": "ardoise-de-boutique",
       "x": 114.5,
-      "y": 389.5,
+      "y": 393,
       "title": "Mercerie",
       "rotation": "day",
       "texts": [
@@ -75,7 +75,7 @@
       "pose": false,
       "type": "panneau-d-affichage",
       "x": 114.5,
-      "y": 393.5,
+      "y": 394.6,
       "title": "Chapelier",
       "rotation": "week",
       "texts": [
@@ -125,17 +125,17 @@
       ]
     },
     {
-      "objet": "lampisterie-lire-pharmacie",
+      "objet": "lampisterie-lire-quinquet",
       "pose": false,
       "type": "ardoise-de-boutique",
       "x": 114.5,
-      "y": 404.6,
-      "title": "Pharmacie",
+      "y": 403.9,
+      "title": "Lampisterie Quinquet",
       "rotation": "day",
       "texts": [
-        "Contre le froid: une pastille. Contre le chagrin: deux, et la conversation.",
-        "Pour dormir, il y a les gouttes. Il y a aussi le dortoir, au 14, qui est gratuit.",
-        "La balance est exacte. C'est la première chose qu'on lui reproche."
+        "Lampes neuves, lampes d'occasion, lampes qui ont vu pire.",
+        "Une lampe qui fume n'est pas malade: elle s'ennuie. Apportez-la.",
+        "On répare les mèches. Pour les idées, voir la librairie."
       ]
     },
     {
@@ -207,7 +207,7 @@
       "objet": "lampisterie-lire-primeur",
       "pose": false,
       "type": "ardoise-de-boutique",
-      "x": 130.1,
+      "x": 135.5,
       "y": 413.6,
       "title": "Primeurs",
       "rotation": "day",
@@ -230,19 +230,6 @@
       ]
     },
     {
-      "objet": "lampisterie-lire-livres",
-      "pose": false,
-      "type": "journal",
-      "x": 114.5,
-      "y": 430.2,
-      "title": "Librairie du Terminus",
-      "rotation": "day",
-      "texts": [
-        "Boîte à livres: prends-en un, rends-en un. Personne ne vérifie, tout le monde rend.",
-        "Les romans sont à gauche. Les vies vécues, c'est la rue."
-      ]
-    },
-    {
       "objet": "lampisterie-lire-pharmacie-sud",
       "pose": false,
       "type": "ardoise-de-boutique",
@@ -260,7 +247,7 @@
       "pose": false,
       "type": "ardoise-de-boutique",
       "x": 114.5,
-      "y": 441,
+      "y": 442,
       "title": "Crémerie",
       "rotation": "day",
       "texts": [

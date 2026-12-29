@@ -1,5 +1,5 @@
 // Voies en hauteur d'Hautefonte (rampe et viaduc du tram, plan.md 4.6): pente, gabarit des trains,
-// passage à pied sous l'arche et sous le viaduc, passage autour des piles.
+// passage à pied sous le viaduc et sous une arche, passage autour des piles.
 import { describe, expect, it } from 'vitest';
 import type { PlanSource } from '../outils/lieu/schema';
 import { chargerVoies, dossierPlan, lirePlan } from '../outils/lieu/source';
@@ -21,20 +21,28 @@ function avec(change: (hautes: Hautes) => Hautes): string[] {
 }
 
 describe('voies en hauteur', () => {
-  it('le plan livré tient toutes ses hauteurs, l’arche et les trois piles comprises', () => {
+  it('le plan livré tient toutes ses hauteurs, les trois piles comprises', () => {
     const mesures = mesurerVoiesHautes(plan, regles);
     expect(mesures.filter((m) => !m.tenu)).toEqual([]);
     const dits = mesures.map((m) => m.dit).join('\n');
-    for (const quoi of ['arche-de-la-rampe', 'pile-quai-9', 'pile-quai-7-8', 'pile-quai-5-6'])
+    for (const quoi of ['pile-quai-9', 'pile-quai-7-8', 'pile-quai-5-6'])
       expect(dits).toContain(quoi);
     expect(dits).toContain('voie 9');
     expect(fautesVoiesHautes(plan, regles)).toEqual([]);
   });
 
   it('une arche trop basse, une pile trop près du bord et une rampe trop raide se disent', () => {
-    expect(avec((h) => ({ ...h, arches: h.arches.map((a) => ({ ...a, cle: 2 })) }))).toEqual([
+    // Le plan n'a pas d'arche; en ajouter une la fait contrôler.
+    const arche = (cle: number, y = 317.9): string[] =>
+      avec((h) => ({
+        ...h,
+        arches: [{ id: 'essai', rect: [200, y, 8, 2.5], cle, raison: 'essai' }],
+      }));
+    expect(arche(2.6)).toEqual([]);
+    expect(arche(2)).toEqual([
       expect.stringMatching(/hauteur libre à pied: 2,00 \(au moins 2,20\)/),
     ]);
+    expect(arche(2.6, 340)).toEqual([expect.stringMatching(/maçonnerie/)]);
     expect(
       avec((h) => ({
         ...h,

@@ -12,6 +12,12 @@ bois_peint = ["#3F6453", "#35564A"]
 tranche = ["#F0E6CC"]
 dos = ["#7B3B3B", "#4F78A8", "#6B4A3A", "#D4A33E", "#3F6453", "#8C3B4A"]
 
+fond_vide = ["#3A2E26"]
+zinc_seau = ["#8E9AA0"]
+tige = ["#4F7A4A"]
+fleur_coupee = ["#4F6FB8", "#7A5AA8", "#F0E6CC", "#5B86C9"]
+fruit_tache = ["#B8482F", "#C98A35", "#8FA04A", "#A63B2C"]
+
 [[modeles]]
 id = "site-winch"
 sorte = "treuil"
@@ -55,3 +61,103 @@ graine = 4204
 cases = [1, 1]
 budget = 620
 pourquoi = "le même casier, vidé: il se regarnit le lendemain"
+
+[[modeles]]
+id = "flower-bucket"
+sorte = "don"
+contenu = "fleurs"
+garnie = true
+graine = 4301
+cases = [1, 1]
+budget = 260
+pourquoi = "seau de zinc du fleuriste: les fleurs d'hier, coupées, pas en pot"
+
+[[modeles]]
+id = "flower-bucket-bare"
+sorte = "don"
+contenu = "fleurs"
+garnie = false
+graine = 4301
+cases = [1, 1]
+budget = 260
+pourquoi = "le seau vide, jusqu'au lendemain"
+
+[[modeles]]
+id = "bargain-tub"
+sorte = "don"
+contenu = "bazar"
+garnie = true
+graine = 4302
+cases = [1, 1]
+budget = 260
+pourquoi = "demi-tonneau du bazar, ses fins de série qui dépassent"
+
+[[modeles]]
+id = "bargain-tub-bare"
+sorte = "don"
+contenu = "bazar"
+garnie = false
+graine = 4302
+cases = [1, 1]
+budget = 260
+pourquoi = "le demi-tonneau vide"
+
+[[modeles]]
+id = "spotted-fruit-crate"
+sorte = "don"
+contenu = "fruits"
+garnie = true
+graine = 4303
+cases = [1, 1]
+budget = 260
+pourquoi = "cagette de pommes et de tomates tachées"
+
+[[modeles]]
+id = "spotted-fruit-crate-bare"
+sorte = "don"
+contenu = "fruits"
+garnie = false
+graine = 4303
+cases = [1, 1]
+budget = 260
+pourquoi = "la cagette vide, son fond de planches"
+
+[[modeles]]
+id = "notions-crate"
+sorte = "don"
+contenu = "mercerie"
+garnie = true
+graine = 4304
+cases = [1, 1]
+budget = 260
+pourquoi = "caisse de la mercerie: des bouts de bobine, debout"
+
+[[modeles]]
+id = "notions-crate-bare"
+sorte = "don"
+contenu = "mercerie"
+garnie = false
+graine = 4304
+cases = [1, 1]
+budget = 260
+pourquoi = "la caisse vide"
+
+[[modeles]]
+id = "giveaway-papers"
+sorte = "don"
+contenu = "journaux"
+garnie = true
+graine = 4305
+cases = [2, 1]
+budget = 260
+pourquoi = "la table du crieur: trois piles d'invendus"
+
+[[modeles]]
+id = "giveaway-papers-bare"
+sorte = "don"
+contenu = "journaux"
+garnie = false
+graine = 4305
+cases = [2, 1]
+budget = 260
+pourquoi = "il reste un paquet ficelé, déjà promis: la table n'est pas vide, mais rien n'y est à prendre"

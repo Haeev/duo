@@ -1,4 +1,4 @@
-"""Formes du chantier de l'ouest et de la boîte à livres d'Hautefonte (numpy seul).
+"""Formes du chantier de l'ouest et des dons de la rue de la Lampisterie, à Hautefonte (numpy seul).
 
 Mêmes règles que `../mobilier-ville-2/places.py`: x vers l'est, y vers le haut, z vers le sud (la
 façade), en mètres, origine au pied et au milieu de l'emprise; un ton en aplat par morceau.
@@ -31,8 +31,8 @@ def treuil(e, t: Teintes):
     for k, (x, y, z) in enumerate(pieds):
         # Chaque perche dépasse un peu la ligature, de son côté.
         haut = (-x * 0.06, tete + 0.18, -z * 0.06)
-        barre(s, (x, y, z), haut, 0.055, 6, "bois", perches[k % 2])
-    colonne(s, 0.0, 0.0, tete - 0.12, tete + 0.06, 0.13, 8, "etoffe", corde)
+        barre(s, (x, y, z), haut, 0.055, 5, "bois", perches[k % 2])
+    colonne(s, 0.0, 0.0, tete - 0.12, tete + 0.06, 0.13, 6, "etoffe", corde)
 
     def sur(k, h):
         x, _, z = pieds[k]
@@ -42,11 +42,11 @@ def treuil(e, t: Teintes):
     # Tambour: d'une perche du sud à l'autre, à hauteur de main, avec sa corde enroulée.
     a, b = sur(0, 0.95), sur(1, 0.95)
     barre(s, (a[0] - 0.22, a[1], a[2]), (b[0] + 0.22, b[1], b[2]), 0.035, 6, "metal", fer)
-    barre(s, (a[0] + 0.14, a[1], a[2]), (b[0] - 0.14, b[1], b[2]), 0.1, 8, "bois", sombre)
-    barre(s, (-0.2, a[1], a[2]), (0.16, a[1], a[2]), 0.135, 8, "etoffe", corde, bouts=(True, True))
+    barre(s, (a[0] + 0.14, a[1], a[2]), (b[0] - 0.14, b[1], b[2]), 0.1, 6, "bois", sombre)
+    barre(s, (-0.2, a[1], a[2]), (0.16, a[1], a[2]), 0.135, 6, "etoffe", corde, bouts=(True, True))
     for x, sens in ((a[0] - 0.2, -1), (b[0] + 0.2, 1)):
         barre(s, (x, a[1], a[2]), (x, a[1] + 0.27 * sens, a[2]), 0.02, 4, "metal", fer)
-        barre(s, (x, a[1] + 0.27 * sens, a[2]), (x + 0.16 * sens, a[1] + 0.27 * sens, a[2]), 0.022, 5, "bois", perches[0])
+        barre(s, (x, a[1] + 0.27 * sens, a[2]), (x + 0.16 * sens, a[1] + 0.27 * sens, a[2]), 0.022, 4, "bois", perches[0])
     # Corde: du tambour à la poulie, puis droit vers la charge.
     barre(s, (0.0, a[1] + 0.13, a[2]), (0.0, tete - 0.32, 0.1), 0.014, 4, "etoffe", corde, bouts=(False, False))
     barre(s, (-0.045, tete - 0.32, 0.0), (0.045, tete - 0.32, 0.0), 0.1, 8, "metal", fer)
@@ -54,9 +54,9 @@ def treuil(e, t: Teintes):
     barre(s, (0.0, bas, -0.1), (0.0, tete - 0.32, -0.1), 0.014, 4, "etoffe", corde, bouts=(False, False))
     if e["charge"] == "seau":
         y0 = 0.72
-        colonne(s, 0.0, -0.1, y0, y0 + 0.4, 0.17, 10, "bois", perches[1], r1=0.21, haut=False)
+        colonne(s, 0.0, -0.1, y0, y0 + 0.4, 0.17, 8, "bois", perches[1], r1=0.21, haut=False)
         for y, r in ((y0 + 0.07, 0.185), (y0 + 0.31, 0.21)):
-            colonne(s, 0.0, -0.1, y, y + 0.035, r, 10, "metal", fer, haut=False)
+            colonne(s, 0.0, -0.1, y, y + 0.035, r, 8, "metal", fer, haut=False)
         colonne(s, 0.0, -0.1, y0 + 0.36, y0 + 0.5, 0.2, 7, "terre", t.un("terre_fouille"), r1=0.07)
         for sens in (-1, 1):
             barre(s, (0.21 * sens, y0 + 0.38, -0.1), (0.0, bas, -0.1), 0.013, 4, "metal", fer, bouts=(False, False))
@@ -123,4 +123,82 @@ def boite_a_livres(e, t: Teintes):
     return s, ({"states": {"bare": "book-box-bare"}} if e["garnie"] else {"stateOf": {"model": "book-box", "state": "bare"}})
 
 
-SORTES = {"treuil": treuil, "lanterne-rouge": lanterne_rouge, "boite-a-livres": boite_a_livres}
+def _bac(s, t: Teintes, w, d, h, bois):
+    """Caisse ouverte: un corps au fond sombre, vu d'en haut, et quatre planches qui font le bord."""
+    fond = h - 0.05
+    boite(s, -w / 2 + 0.015, w / 2 - 0.015, 0.0, fond, -d / 2 + 0.015, d / 2 - 0.015, "bois", bois[1], tremble=0.0, sans="y-", dessus=t.un("fond_vide"))
+    for z in (-d / 2 + 0.0125, d / 2 - 0.0125):
+        boite(s, -w / 2, w / 2, h - 0.14, h, z - 0.0125, z + 0.0125, "bois", bois[0], tremble=0.0, sans="y-")
+    for x in (-w / 2 + 0.0125, w / 2 - 0.0125):
+        boite(s, x - 0.0125, x + 0.0125, h - 0.14, h, -d / 2 + 0.025, d / 2 - 0.025, "bois", bois[0], tremble=0.0, sans="y- z- z+")
+    return fond
+
+
+def _cuve(s, t: Teintes, h, bas, haut, pans, mat, teinte, cercles):
+    """Seau ou demi-tonneau ouvert: le fût, ses cercles, et le fond sombre juste sous le bord."""
+    colonne(s, 0.0, 0.0, 0.0, h, bas, pans, mat, teinte, r1=haut)
+    colonne(s, 0.0, 0.0, h, h + 0.004, haut - 0.025, pans, mat, t.un("fond_vide"))
+    for y in cercles:
+        r = bas + (haut - bas) * y / h + 0.008
+        colonne(s, 0.0, 0.0, y, y + 0.035, r, pans, "metal", t.un("fer"), haut=False)
+
+
+def don(e, t: Teintes):
+    """Ce qu'une boutique laisse à prendre une fois par jour. Le contenant reste toujours là: garni, il
+    dit ce qu'on y trouve; vidé, on voit son fond (les journaux: il reste le paquet ficelé, déjà promis)."""
+    s = Atelier(e["graine"])
+    hasard, garnie, bois = np.random.default_rng(e["graine"]), e["garnie"], t.tons("perche")
+    if e["contenu"] == "fleurs":
+        _cuve(s, t, 0.34, 0.12, 0.17, 8, "metal", t.un("zinc_seau"), (0.27,))
+        if garnie:
+            colonne(s, 0.0, 0.0, 0.34, 0.52, 0.09, 6, "feuillage", t.un("tige"), r1=0.19)
+            tons = t.tons("fleur_coupee")
+            for k in range(8):
+                a = k * math.tau / 7
+                r, y = (0.0, 0.6) if k == 7 else (0.155, 0.5 + 0.05 * (k % 2))
+                x, z = r * math.cos(a), r * math.sin(a)
+                colonne(s, x, z, y, y + 0.09, 0.03, 5, "feuillage", tons[k % len(tons)], r1=0.068)
+    elif e["contenu"] == "bazar":
+        _cuve(s, t, 0.5, 0.21, 0.25, 9, "bois", bois[1], (0.08, 0.38))
+        if garnie:
+            boite(s, -0.17, 0.0, 0.5, 0.62, -0.12, 0.02, "etoffe", t.un("verre_rouge"), tremble=0.0, dessus=t.un("tranche"), ry=0.3)
+            colonne(s, 0.1, -0.08, 0.5, 0.66, 0.06, 7, "etoffe", t.un("corde"))
+            colonne(s, 0.05, 0.11, 0.5, 0.6, 0.075, 7, "etoffe", t.tons("dos")[1], r1=0.05)
+            barre(s, (-0.12, 0.5, 0.12), (-0.2, 0.86, 0.02), 0.014, 4, "bois", bois[0])
+    elif e["contenu"] == "fruits":
+        y = _bac(s, t, 0.62, 0.42, 0.26, bois)
+        if garnie:
+            tons = t.tons("fruit_tache")
+            for k in range(8):
+                x, z = -0.21 + 0.14 * (k % 4) + 0.03 * (k // 4), -0.09 + 0.18 * (k // 4)
+                r = float(hasard.uniform(0.062, 0.074))
+                colonne(s, x, z, y - 0.005, y + r * 0.95, r * 0.8, 5, "fruit", tons[k % len(tons)], r1=r, haut=False)
+                colonne(s, x, z, y + r * 0.95, y + r * 1.6, r, 5, "fruit", tons[k % len(tons)], r1=r * 0.45)
+    elif e["contenu"] == "mercerie":
+        y = _bac(s, t, 0.56, 0.42, 0.4, bois)
+        if garnie:
+            tons = t.tons("dos")
+            for k in range(6):
+                x, z = -0.17 + 0.17 * (k % 3), -0.085 + 0.17 * (k // 3)
+                colonne(s, x, z, y, y + 0.12, 0.052, 7, "etoffe", tons[k], haut=False)
+                colonne(s, x, z, y + 0.12, y + 0.14, 0.062, 7, "bois", bois[0])
+    else:
+        for x in (-0.56, 0.56):
+            for z in (-0.2, 0.2):
+                boite(s, x - 0.025, x + 0.025, 0.0, 0.55, z - 0.025, z + 0.025, "bois", t.un("poteau"), tremble=0.0, sans="y- y+")
+        boite(s, -0.62, 0.62, 0.55, 0.59, -0.26, 0.26, "bois", bois[1], tremble=0.0, sans="")
+        papier, encre = t.un("tranche"), t.un("fer")
+        piles = ((-0.4, 0.16), (0.0, 0.12), (0.4, 0.09)) if garnie else ((0.4, 0.09),)
+        for x, h in piles:
+            boite(s, x - 0.15, x + 0.15, 0.59, 0.59 + h, -0.19, 0.19, "etoffe", papier, tremble=0.0)
+            if garnie:
+                boite(s, x - 0.12, x + 0.12, 0.59 + h, 0.594 + h, -0.15, -0.09, "etoffe", encre, tremble=0.0, sans="y- x- x+ z- z+")
+                boite(s, x - 0.12, x + 0.0, 0.59 + h, 0.594 + h, -0.05, 0.12, "etoffe", t.un("corde"), tremble=0.0, sans="y- x- x+ z- z+")
+        if not garnie:
+            # Le paquet ficelé, promis au marchand de marrons: il ne se prend pas.
+            boite(s, 0.385, 0.415, 0.59, 0.688, -0.198, 0.198, "etoffe", encre, tremble=0.0, sans="y- x- x+")
+            boite(s, 0.242, 0.558, 0.59, 0.688, -0.015, 0.015, "etoffe", encre, tremble=0.0, sans="y- z- z+")
+    return s, ({"states": {"bare": e["id"] + "-bare"}} if garnie else {"stateOf": {"model": e["id"].removesuffix("-bare"), "state": "bare"}})
+
+
+SORTES = {"don": don, "treuil": treuil, "lanterne-rouge": lanterne_rouge, "boite-a-livres": boite_a_livres}

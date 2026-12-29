@@ -11,7 +11,7 @@
 `changer-type.ts`: remplace la fiche d'un meuble déjà posé dans la source d'un plan, sans toucher à sa place, son sens ni son « pourquoi » (l'Atelier ne sait pas encore le faire). Recette:
 
 1. Choisir une fiche de même emprise (`pnpm atelier catalogue --fiche <type>`).
-2. Essai à blanc: `node outils/changer-type.ts <lieu> <id>=<type> [<id>=<type>...]` dit ce qui changerait; une fiche inconnue, un meuble introuvable ou une emprise différente arrête tout.
+2. Essai à blanc: `node outils/changer-type.ts <lieu> <id>=<type> [<id>=<type>...]` dit ce qui changerait; une fiche inconnue, un meuble introuvable ou une emprise différente arrête tout; il prévient si la ligne sort de `dessiner_plan.py` ou si le type annonce une vitrine.
 3. `--ecrire` écrit, puis `pnpm lieu <lieu>` refabrique et contrôle, et on regarde la planche de l'endroit.
 
 `plan-vers-lieu.ts`: du plan composé (`plan.json`) à la carte brute d'un grand lieu (ADR 0022); c'est une étape de `pnpm lieu`, qui l'appelle en mémoire. Seul: `node outils/plan-vers-lieu.ts <plan.json> <carte.json> [--lieu <id>] [--annexe <m>]`. Il écrit les collisions, le terrain, les zones, les verrous, le graphe des chemins, les repères, les points d'intérêt et les bâtiments, puis affiche son relevé: fuites vers une zone fermée, nœuds coupés, nœuds sur une case pleine. La carte produite ne se retouche pas à la main: on corrige le plan et on relance `pnpm lieu`. Testé par `tests/grands-lieux.test.ts` sur le plan d'Aubrune.

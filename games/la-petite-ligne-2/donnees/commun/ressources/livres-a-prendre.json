@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "livres-a-prendre",
-  "name": "Boîte à livres: prends-en un",
+  "name": "Boîte à livres, servez-vous",
   "kind": "dig",
   "verb": "Se servir",
   "clip": "reach",
