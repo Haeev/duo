@@ -46,6 +46,7 @@ const BASE: AppState = {
   toasts: [],
   quitConfirm: false,
   closing: false,
+  closingTrouble: null,
   updateCheck: { kind: 'ok' },
   appUpdate: null,
 };
@@ -119,8 +120,11 @@ const SALON: SalonView = {
       writtenAt: Date.now() - 90_000_000,
       reason: 'previous',
       held: false,
+      progress: 0.3,
+      elsewhere: false,
     },
   ],
+  moreCopies: false,
   saveNote: null,
   saveProgress: 0.35,
   saveSyncing: false,
@@ -185,7 +189,12 @@ function scenarioState(name: string | null): AppState {
     case 'invitation':
       return {
         ...BASE,
-        invitation: { from: { pseudo: 'Sacha', color: 'crescent' }, game: GAME, save: null },
+        invitation: {
+          from: { pseudo: 'Sacha', color: 'crescent' },
+          game: GAME,
+          saveChoice: 'new',
+          save: null,
+        },
       };
     case 'salon-hote':
       return { ...BASE, salon: SALON };
@@ -228,6 +237,7 @@ function scenarioState(name: string | null): AppState {
           kind: 'session',
           durationMs: 4_320_000,
           saved: true,
+          fate: 'saved',
           saveTrouble: null,
           lastSavedAt: null,
           outcome: null,
@@ -244,7 +254,13 @@ function scenarioState(name: string | null): AppState {
       if (base.end === null) return base;
       return {
         ...base,
-        end: { ...base.end, saved: false, saveTrouble: TROUBLE, lastSavedAt: TROUBLE.lastSavedAt },
+        end: {
+          ...base.end,
+          saved: false,
+          fate: 'lost',
+          saveTrouble: TROUBLE,
+          lastSavedAt: TROUBLE.lastSavedAt,
+        },
       };
     }
     case 'sauvegarde-echec':
@@ -278,6 +294,8 @@ function scenarioState(name: string | null): AppState {
               writtenAt: Date.now() - 200_000_000,
               reason: 'conflict',
               held: false,
+              progress: 0.3,
+              elsewhere: false,
             },
             {
               id: 'c'.repeat(64),
@@ -285,9 +303,19 @@ function scenarioState(name: string | null): AppState {
               writtenAt: Date.now() - 900_000_000,
               reason: 'replaced',
               held: false,
+              progress: 0.3,
+              elsewhere: false,
             },
             ...SALON.setAside,
-            { id: 'd'.repeat(64), label: '', writtenAt: null, reason: 'previous', held: false },
+            {
+              id: 'd'.repeat(64),
+              label: '',
+              writtenAt: null,
+              reason: 'previous',
+              held: false,
+              progress: null,
+              elsewhere: false,
+            },
           ],
         },
       };
@@ -395,6 +423,8 @@ function scenarioState(name: string | null): AppState {
               writtenAt: Date.now() - 200_000_000,
               reason: 'conflict',
               held: true,
+              progress: 0.3,
+              elsewhere: false,
             },
             {
               id: 'c'.repeat(64),
@@ -402,6 +432,8 @@ function scenarioState(name: string | null): AppState {
               writtenAt: Date.now() - 9_000_000_000,
               reason: 'archived',
               held: false,
+              progress: 0.3,
+              elsewhere: false,
             },
           ],
         },
@@ -488,6 +520,81 @@ function scenarioState(name: string | null): AppState {
         ...BASE,
         salon: { ...SALON, peerCopy: null, saveNote: { ...UNRECEIVED, cause: 'too-large' } },
       };
+    case 'salon-sauvegarde-retrouvee':
+      return {
+        ...BASE,
+        salon: {
+          ...SALON,
+          peerCopy: null,
+          moreCopies: true,
+          saveNote: {
+            kind: 'found',
+            id: 'b'.repeat(64),
+            label: 'Aubrune, jour 41, 23 h 50',
+            writtenAt: Date.now() - 80_000_000,
+            current: 'Aubrune, jour 39, 7 h 30',
+            currentAt: Date.now() - 170_000_000,
+          },
+        },
+      };
+    case 'salon-disque-muet':
+      return { ...BASE, salon: { ...SALON, saveNote: { kind: 'stuck' } } };
+    case 'fin-perdue':
+      return {
+        ...BASE,
+        notice: {
+          kind: 'unsaved-end',
+          gameName: GAME.name,
+          where: 'here',
+          cause: 'stuck',
+          lastSavedAt: TROUBLE.lastSavedAt,
+        },
+      };
+    case 'fin-perdue-en-face':
+      return {
+        ...BASE,
+        notice: {
+          kind: 'unsaved-end',
+          gameName: GAME.name,
+          where: 'there',
+          cause: 'disk-full',
+          lastSavedAt: null,
+        },
+      };
+    case 'fin-en-cours':
+    case 'fin-sans-sauvegarde': {
+      const base = scenarioState('fin');
+      if (base.end === null) return base;
+      const fate = name === 'fin-en-cours' ? 'pending' : 'lost';
+      return { ...base, end: { ...base.end, saved: false, fate } };
+    }
+    case 'arret-non-enregistre':
+      return {
+        ...BASE,
+        salon: SALON,
+        notice: {
+          kind: 'game-crashed',
+          gameName: GAME.name,
+          where: 'self',
+          fate: 'lost',
+          saveTrouble: { ...TROUBLE, what: 'host' },
+          lastSavedAt: TROUBLE.lastSavedAt,
+        },
+      };
+    case 'quitter-disque-muet':
+    case 'pause-disque-muet':
+      return {
+        ...BASE,
+        match: {
+          ...MATCH,
+          phase: 'paused',
+          pausedBy: { self: true, peer: false },
+          saveTrouble: { ...TROUBLE, cause: 'stuck' },
+        },
+        quitConfirm: name === 'quitter-disque-muet',
+      };
+    case 'fermeture-disque-muet':
+      return { ...BASE, closing: true, closingTrouble: { ...TROUBLE, cause: 'stuck' } };
     case 'salon-copie-echouee':
       return { ...BASE, salon: { ...SALON, peerCopy: 'failed' } };
     case 'partie-refusee-chez-hote':
@@ -522,7 +629,14 @@ function scenarioState(name: string | null): AppState {
       return {
         ...BASE,
         salon: SALON,
-        notice: { kind: 'game-crashed', gameName: GAME.name, where: 'peer', hadSave: true },
+        notice: {
+          kind: 'game-crashed',
+          gameName: GAME.name,
+          where: 'peer',
+          fate: 'lost',
+          saveTrouble: null,
+          lastSavedAt: TROUBLE.lastSavedAt,
+        },
       };
     case 'quitter':
       return {
@@ -564,6 +678,8 @@ export function createFakeBridge(scenario: string | null): DuoApi {
       // Trace lue par les tests d'interface (Chromium seul) pour vérifier les intentions envoyées.
       (globalThis as { __fauxPontIntentions?: string[] }).__fauxPontIntentions ??= [];
       (globalThis as { __fauxPontIntentions?: string[] }).__fauxPontIntentions?.push(channel);
+      (globalThis as { __fauxPontArguments?: unknown[] }).__fauxPontArguments ??= [];
+      (globalThis as { __fauxPontArguments?: unknown[] }).__fauxPontArguments?.push(arg);
       switch (channel) {
         case 'profile:save':
           update({ ...state, profile: arg as AppState['profile'] });

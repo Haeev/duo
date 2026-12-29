@@ -136,6 +136,12 @@ export function createSession(options: SessionOptions): Session {
     raise({ kind: 'rejected', text: COMPAT_TEXTS.rejected.replaceAll('{nom}', peerName) });
   });
   const saveNotice = createSaveNotice(net, (message) => {
+    if (message.kind === 'failed') {
+      // Les deux Duo se parlent des sauvegardes: leur bandeau l'a déjà dit.
+      if (message.guarded && duo.role === 'guest' && duo.savesGuarded) return;
+      raise({ kind: 'save', text: SAVE_TEXTS.failedAtHost.replaceAll('{nom}', peerName) });
+      return;
+    }
     raise({
       kind: 'save',
       text: message.kind === 'resumed' ? message.text : SAVE_TEXTS[message.kind],
@@ -194,10 +200,12 @@ export function createSession(options: SessionOptions): Session {
     provideSessionSummary(duo.results, content, () => hostSim.world);
     if (refusal === null) {
       const saveFailed = (): void => {
-        raise({ kind: 'save', text: SAVE_TEXTS.failed });
+        if (!duo.saves.guarded) raise({ kind: 'save', text: SAVE_TEXTS.failed });
+        // Même quand Duo le dit ici: celui de l'invité est peut-être trop ancien pour l'entendre.
+        saveNotice.tellFailure(duo.saves.guarded);
       };
       duo.saves.provide(() => snapshotOf(hostSim.world, content));
-      if (!duo.saves.guarded) duo.saves.onFailure(saveFailed);
+      duo.saves.onFailure(saveFailed);
       saves = createSaveTrigger({
         target: duo.saves,
         snapshot: () => snapshotOf(hostSim.world, content),

@@ -125,6 +125,10 @@ export interface SaveCopyView {
   readonly reason: 'previous' | 'replaced' | 'conflict' | 'refused' | 'archived' | 'found';
   /** Un autre programme tient son fichier: elle se reprendra plus tard. */
   readonly held: boolean;
+  /** Avancement (0 à 1); `null` si le jeu n'en donne pas. */
+  readonly progress: number | null;
+  /** Jouée avec un autre ordinateur que celui d'en face. */
+  readonly elsewhere: boolean;
 }
 
 /** Ce que Duo a à dire de la sauvegarde à l'ouverture du salon. */
@@ -152,6 +156,20 @@ export type SaveNoteView =
       readonly here: SaveChoiceView;
       readonly there: SaveChoiceView;
     }
+  /**
+   * Hôte: une sauvegarde retrouvée est plus récente que celle qui serait continuée (sa tête n'avait
+   * pas pu s'écrire). Dite avant « Continuer », et reprise d'un geste.
+   */
+  | {
+      readonly kind: 'found';
+      readonly id: string;
+      readonly label: string;
+      readonly writtenAt: number | null;
+      readonly current: string;
+      readonly currentAt: number;
+    }
+  /** Hôte: le disque n'a pas encore répondu à une lecture ou à une reprise. */
+  | { readonly kind: 'stuck' }
   /** La dernière sauvegarde est abîmée: la version précédente sera reprise (M-20). */
   | { readonly kind: 'fallback'; readonly label: string }
   /** Aucune version lisible ici (M-20). */
@@ -219,6 +237,8 @@ export interface SalonView {
   readonly localSave: SaveSummary | null;
   /** Hôte: copies de secours présentes sur cet ordinateur, la plus récente d'abord. */
   readonly setAside: readonly SaveCopyView[];
+  /** D'autres copies, plus anciennes, restent sur le disque sans être montrées. */
+  readonly moreCopies: boolean;
   readonly saveNote: SaveNoteView | null;
   /** Avancement de la partie proposée (0 à 1); `null` si le jeu n'en donne pas. */
   readonly saveProgress: number | null;
@@ -249,6 +269,9 @@ export interface SalonView {
 export interface InvitationView {
   readonly from: Profile;
   readonly game: GameSummary;
+  /** Ce que l'hôte propose de jouer. */
+  readonly saveChoice: SaveChoice;
+  /** Partie qui sera continuée; `null` pour une partie neuve. */
   readonly save: SaveSummary | null;
 }
 
@@ -279,16 +302,26 @@ export interface MatchView {
   readonly saveBand: 'failed' | 'recovered' | null;
 }
 
-export interface EndView {
+/**
+ * Ce qu'est devenue la dernière sauvegarde d'une soirée. `none`: rien à en dire (jeu sans
+ * sauvegarde, Duo d'en face trop ancien); `unconfirmed`: l'hôte ne l'a pas dit à temps.
+ */
+export type SaveFate = 'none' | 'pending' | 'saved' | 'lost' | 'unconfirmed';
+
+/** Une même règle partout: les deux joueurs l'apprennent, avec l'heure de la dernière réussie. */
+export interface SaveFateView {
+  readonly fate: SaveFate;
+  readonly saveTrouble: SaveTroubleView | null;
+  /** Dernière sauvegarde réussie, quand celle de sortie est perdue; `null`: aucune. */
+  readonly lastSavedAt: number | null;
+}
+
+export interface EndView extends SaveFateView {
   readonly game: GameSummary;
   readonly kind: 'session' | 'match';
   readonly durationMs: number;
   /** Vrai seulement si la sauvegarde de sortie est bien écrite. */
   readonly saved: boolean;
-  /** Sauvegarde de sortie en échec, avec sa cause. */
-  readonly saveTrouble: SaveTroubleView | null;
-  /** Hôte: heure de la dernière sauvegarde réussie, quand celle de sortie n'est pas arrivée. */
-  readonly lastSavedAt: number | null;
   /** Issue vue de cette machine (`null` pour une séance ou un arrêt). */
   readonly outcome: 'won' | 'lost' | 'draw' | 'success' | 'failure' | null;
   /** Pseudo du vainqueur quand l'autre a gagné. */
@@ -298,11 +331,22 @@ export interface EndView {
 }
 
 export type NoticeView =
-  | {
+  | ({
       readonly kind: 'game-crashed';
       readonly gameName: string;
       readonly where: 'self' | 'peer';
-      readonly hadSave: boolean;
+    } & SaveFateView)
+  /**
+   * La fin d'une soirée n'a pas pu s'enregistrer, et aucun autre écran ne l'a dit: écran de fin
+   * fermé trop tôt, ou Duo quitté (dit alors au lancement suivant).
+   */
+  | {
+      readonly kind: 'unsaved-end';
+      readonly gameName: string;
+      /** Sur quel ordinateur: celui-ci (hôte), ou l'autre. */
+      readonly where: 'here' | 'there';
+      readonly cause: SaveTroubleView['cause'] | null;
+      readonly lastSavedAt: number | null;
     }
   /** Sauvegarde que le jeu n'a pas pu reprendre: rien n'a commencé, rien n'est effacé. */
   | {
@@ -333,6 +377,12 @@ export type ToastKind =
   | 'closed-salon'
   | 'asked-wait'
   | 'other-save'
+  /** Duo a changé de lui-même la partie proposée: un « C'est parti » est annulé. */
+  | 'save-changed'
+  /** Une reprise ou un choix que le disque retardait a finalement échoué. */
+  | 'save-unchanged'
+  /** Une sauvegarde de sortie donnée pour perdue a finalement abouti. */
+  | 'saved-late'
   | 'back'
   | 'stopped-match'
   | 'quit-duo';
@@ -355,7 +405,7 @@ export type Toast =
       readonly kind: ToastKind;
       /** Pseudo de l'autre joueur. */
       readonly name: string;
-      /** `other-save`: partie que l'hôte a choisie, `null` pour une partie neuve. */
+      /** `other-save`, `save-changed`: partie proposée maintenant, `null` pour une partie neuve. */
       readonly save?: string | null;
     }
   | {
@@ -392,6 +442,8 @@ export interface AppState {
   readonly quitConfirm: boolean;
   /** Duo enregistre la fin de la partie avant de se fermer. */
   readonly closing: boolean;
+  /** Pendant cette fermeture: l'écriture échoue, ne rien promettre. */
+  readonly closingTrouble: SaveTroubleView | null;
   /** Dernière recherche des mises à jour (patch 0.3.1). */
   readonly updateCheck: UpdateCheckView;
   /** Nouvelle version de Duo publiée (M-35); toujours `null` pendant une partie. */

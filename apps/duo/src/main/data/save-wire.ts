@@ -77,7 +77,13 @@ export const SaveMessageSchema = v.variant('k', [
     data: v.pipe(v.string(), v.maxLength(Math.ceil(PART_BYTES / 3) * 4), v.base64()),
   }),
   /** La révision demandée n'est plus lisible ici. */
-  v.object({ k: v.literal('missing'), game: Game, sha: Sha }),
+  v.object({
+    k: v.literal('missing'),
+    game: Game,
+    sha: Sha,
+    /** Abîmée ou absente pour de bon: recommencer n'y changera rien. */
+    damaged: v.optional(v.boolean()),
+  }),
   /** Tête en vigueur après traitement: `ok` faux si cette machine n'a pas pu l'écrire. */
   v.object({
     k: v.literal('have'),

@@ -22,6 +22,7 @@ import {
   fromWire,
   nextDeadline,
   reduceSession,
+  seenGame,
   toWire,
   type EndSummary,
   type HostSession,
@@ -230,7 +231,11 @@ export class LocalLiaison implements Liaison {
   }
 
   setReady(ready: boolean): void {
-    this.route({ type: 'ready', seat: 'host', ready }, { type: 'ready', ready });
+    const shown = this.peerSession?.salon?.game;
+    this.route(
+      { type: 'ready', seat: 'host', ready },
+      { type: 'ready', ready, ...(shown === undefined ? {} : { seen: seenGame(shown) }) },
+    );
   }
 
   reportLoaded(): void {
@@ -501,7 +506,7 @@ export class LocalLiaison implements Liaison {
       case 'leave':
         return { type: 'leave' };
       case 'ready':
-        return { type: 'ready', seat: 'guest', ready: intent.ready };
+        return { type: 'ready', seat: 'guest', ready: intent.ready, seen: intent.seen };
       case 'loaded':
         return { type: 'loaded', seat: 'guest' };
       case 'pause':

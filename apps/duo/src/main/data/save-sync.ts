@@ -112,7 +112,7 @@ export interface HostTrouble {
 }
 
 /** Résultat de la recherche d'une révision, ici puis en face. */
-type Ensured = 'here' | 'transfer' | 'too-large';
+type Ensured = 'here' | 'transfer' | 'too-large' | 'damaged';
 
 interface Fetch {
   readonly gameId: string;
@@ -164,6 +164,8 @@ export class SaveSync {
   private readonly accepted = new Map<string, string>();
   /** Parties d'en face que rien ne départage de celle d'ici: les joueurs choisissent. */
   private readonly choices = new Map<string, SaveHead>();
+  /** Révisions que l'autre machine cite et ne peut plus lire. */
+  private readonly damagedThere = new Set<string>();
   private readonly foreignHere = new Set<string>();
   private readonly foreignThere = new Map<string, 'current' | 'kept' | 'aside'>();
   /** Invité: jeux que l'hôte joue sans la partie d'ici. */
@@ -284,6 +286,7 @@ export class SaveSync {
     this.missed.clear();
     this.unreadHere.clear();
     this.choices.clear();
+    this.damagedThere.clear();
     this.foreignHere.clear();
     this.foreignThere.clear();
     // Un travail bloqué par le disque ne doit pas retenir la comparaison suivante.
@@ -576,6 +579,7 @@ export class SaveSync {
         this.onPart(message);
         return;
       case 'missing':
+        if (message.damaged === true) this.damagedThere.add(message.sha);
         this.fetches.get(message.sha)?.finish(null);
         return;
       case 'have': {
@@ -841,9 +845,18 @@ export class SaveSync {
       // La copie d'ici est abîmée et l'autre n'a pas la même: la sienne vaut mieux que rien.
       // Sauf si une copie d'ici, lisible, est plus récente: le salon la propose déjà, et le dit.
       if (goal.sha256 === mine?.sha256) {
-        const ours = (await saves.backups(gameId)).find((copy) => copy.reason === 'previous');
-        if (ours === undefined || ours.revision <= theirs.revision)
-          await this.adoptOver(gameId, theirs, 'previous', epoch, stored?.sha256);
+        const ours = (await saves.backups(gameId)).find(
+          (copy) => copy.place === 'cited' && copy.reason === 'previous',
+        );
+        if (ours !== undefined && ours.revision > theirs.revision) {
+          // Plus récente que celle de l'autre: elle devient la courante, et l'autre la reçoit.
+          if (this.isFrozen(gameId)) return;
+          const healed = await saves.fallBack(gameId);
+          if (healed === null || this.epoch !== epoch) return;
+          this.arrived(gameId);
+          this.sendHead(gameId, healed);
+          await this.deps.onChange(gameId);
+        } else await this.adoptOver(gameId, theirs, 'previous', epoch, stored?.sha256);
       } else this.notReceived(gameId, theirs, found, mine);
       return;
     }
@@ -1026,7 +1039,7 @@ export class SaveSync {
     const data = await this.fetch(gameId, sha, size);
     if (data === null) {
       this.deps.journal.write('warn', 'saves', 'sync-fetch-failed', { game: gameId });
-      return 'transfer';
+      return this.damagedThere.has(sha) ? 'damaged' : 'transfer';
     }
     await this.deps.saves.storeRevision(gameId, sha, data);
     return 'here';
@@ -1123,7 +1136,11 @@ export class SaveSync {
         const data = await this.working(this.give(gameId, sha, peerId));
         if (this.epoch !== epoch) return;
         if (data === null) {
-          this.deps.send({ k: 'missing', game: gameId, sha });
+          const damaged =
+            (await this.mayGive(gameId, sha, peerId)) &&
+            (await this.deps.saves.isDamaged(gameId, sha));
+          if (this.epoch === epoch)
+            this.deps.send({ k: 'missing', game: gameId, sha, ...(damaged ? { damaged } : {}) });
           return;
         }
         outgoing = { sha, data: await zip(data, { level: 1 }) };
