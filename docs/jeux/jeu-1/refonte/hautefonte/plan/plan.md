@@ -447,15 +447,15 @@ Lecture: les vides et les trajets baissent partout, aucun type ne tient encore s
 | boulevard | 5, 1, 3; 15 m; 9 m | 15 h | 4 % / 0 % | 15,6 m (208; 448) | 107 m² | 15 m |
 | boulevard | 5, 1, 3; 15 m; 9 m | 18 h | 5 % / 0 % | 15,6 m (208; 448) | 107 m² | 14 m |
 | boulevard | 5, 1, 3; 15 m; 9 m | 22 h (nuit) | 12 % / 0 % | 15,6 m (208; 448) | 358 m² | 21 m |
-| rue commerçante | 6, 2, 5; 8 m; 6 m | 8 h 15 | 8 % / 0 % | 4,6 m (116; 416) | 0 m² | 7 m |
-| rue commerçante | 6, 2, 5; 8 m; 6 m | 12 h 15 | 8 % / 0 % | 4,6 m (116; 416) | 0 m² | 7 m |
-| rue commerçante | 6, 2, 5; 8 m; 6 m | 15 h | 8 % / 0 % | 4,6 m (116; 416) | 0 m² | 7 m |
-| rue commerçante | 6, 2, 5; 8 m; 6 m | 18 h | 8 % / 0 % | 4,6 m (116; 416) | 0 m² | 7 m |
-| rue commerçante | 6, 2, 5; 8 m; 6 m | 22 h (nuit) | 30 % / 0 % | 10,0 m (120; 420) | 71 m² | 12 m |
-| rue secondaire | 3, 1, 2; 20 m; 9 m | 8 h 15 | 17 % / 0 % | 16,8 m (210; 448) | 980 m² | 56 m |
-| rue secondaire | 3, 1, 2; 20 m; 9 m | 12 h 15 | 17 % / 0 % | 16,8 m (210; 448) | 980 m² | 56 m |
+| rue commerçante | 6, 2, 5; 8 m; 6 m | 8 h 15 | 9 % / 0 % | 4,6 m (116; 396) | 0 m² | 7 m |
+| rue commerçante | 6, 2, 5; 8 m; 6 m | 12 h 15 | 9 % / 0 % | 4,6 m (116; 396) | 0 m² | 7 m |
+| rue commerçante | 6, 2, 5; 8 m; 6 m | 15 h | 9 % / 0 % | 4,6 m (116; 396) | 0 m² | 7 m |
+| rue commerçante | 6, 2, 5; 8 m; 6 m | 18 h | 9 % / 0 % | 4,6 m (116; 396) | 0 m² | 7 m |
+| rue commerçante | 6, 2, 5; 8 m; 6 m | 22 h (nuit) | 30 % / 0 % | 9,2 m (122; 420) | 51 m² | 12 m |
+| rue secondaire | 3, 1, 2; 20 m; 9 m | 8 h 15 | 18 % / 0 % | 16,8 m (210; 448) | 980 m² | 56 m |
+| rue secondaire | 3, 1, 2; 20 m; 9 m | 12 h 15 | 18 % / 0 % | 16,8 m (210; 448) | 980 m² | 56 m |
 | rue secondaire | 3, 1, 2; 20 m; 9 m | 15 h | 15 % / 0 % | 16,8 m (210; 448) | 1254 m² | 56 m |
-| rue secondaire | 3, 1, 2; 20 m; 9 m | 18 h | 17 % / 0 % | 16,8 m (210; 448) | 980 m² | 56 m |
+| rue secondaire | 3, 1, 2; 20 m; 9 m | 18 h | 18 % / 0 % | 16,8 m (210; 448) | 980 m² | 56 m |
 | rue secondaire | 3, 1, 2; 20 m; 9 m | 22 h (nuit) | 32 % / 0 % | 16,8 m (210; 448) | 1753 m² | 56 m |
 | cour d'îlot | 3, 1, 2; 15 m; 8 m | 8 h 15 | 0 % / 0 % | 8,9 m (64; 378) | 17 m² | 7 m |
 | cour d'îlot | 3, 1, 2; 15 m; 8 m | 12 h 15 | 0 % / 0 % | 8,9 m (64; 378) | 17 m² | 7 m |
@@ -522,11 +522,11 @@ La rue commerçante de jour est commentée dans `12-densite.md`, section 8.
 | 8 h 15, 12 h 15, 15 h, 18 h | hall et quai de gare | creux | 118 m² de x 105 à 131, y 303 à 316 |
 | 8 h 15, 12 h 15, 15 h, 18 h | hall et quai de gare | trajet | 45 m de (169,0; 309,0) à (214,0; 309,0), seuil 20 m |
 | 8 h 15, 12 h 15, 15 h, 18 h | hall et quai de gare | cadres | 1 % des centres tiennent (seuil 95 %); il manque surtout voir (384 centres, par ex. (168,5; 314,5)) |
-| 8 h 15, 12 h 15, 15 h, 18 h | rue commerçante | cadres | 8 % des centres tiennent (seuil 95 %); il manque surtout voir (202 centres, par ex. (124,5; 416,5)) |
+| 8 h 15, 12 h 15, 15 h, 18 h | rue commerçante | cadres | 9 % des centres tiennent (seuil 95 %); il manque surtout voir (202 centres, par ex. (124,5; 416,5)) |
 | 8 h 15, 12 h 15, 15 h, 18 h | rue secondaire | vide | 16,8 m en (209,5; 447,5), seuil 9 m |
 | 8 h 15, 12 h 15, 15 h, 18 h | rue secondaire | creux | 980 m² de x 6 à 95, y 326 à 416 |
 | 8 h 15, 12 h 15, 15 h, 18 h | rue secondaire | trajet | 56 m de (84,5; 357,2) à (84,5; 394,2), seuil 20 m |
-| 8 h 15, 12 h 15, 15 h, 18 h | rue secondaire | cadres | 17 % des centres tiennent (seuil 95 %); il manque surtout voir (1409 centres, par ex. (32,5; 330,5)) |
+| 8 h 15, 12 h 15, 15 h, 18 h | rue secondaire | cadres | 18 % des centres tiennent (seuil 95 %); il manque surtout voir (1409 centres, par ex. (32,5; 330,5)) |
 <!-- genere:densite-depassements:fin -->
 
 <!-- genere:densite-vides-voulus:debut -->
@@ -684,11 +684,11 @@ Source: `dessiner_circulation.py`. Il s'arrête si une roue quitte la chaussée,
 - **Le tour B passe à la gare et prend la file de la station**, par le côté ouest de la place. Devant le hall, c'est impossible: de 7 h à 20 h, la foule n'y laisse presque jamais 4,5 s de trouée. À l'ouest, le passage est toujours libre. Il faut un bateau de trottoir en (93 à 96; 346 à 351).
 - **Sens unique dans les rues de 6 m et dans la Lampisterie**: on roule d'un côté, les voitures à quai tiennent l'autre.
 - **Selon l'heure**: deux pointes, à 8 h et 17 h; de minuit à 3 h, un seul fiacre, pour qui n'a plus de tram.
-- **Les voitures immobiles**: seize des trente-six voitures immobiles laissent leur place aux treize qui roulent; sept de celles qui restent sont à tourner dans le sens de leur rue (liste au relevé).
+- **Les voitures immobiles**: seize des trente-six voitures immobiles laisseront leur place aux treize qui roulent, le jour où elles rouleront (liste au relevé). Les sept qui stationnaient à contresens sont tournées.
 - **Ce que l'on gagne**: une voiture qui avance dans le cadre de la Lampisterie 29 % du temps à midi, 35 % à 18 h, 11 % à 7 h, contre jamais aujourd'hui. Les versions précédentes annonçaient 47 à 81 %: elles comptaient aussi les voitures arrêtées en service. **Ce que l'on ne gagne pas**: le plus grand vide de la chaussée ne descend que de 14,4 à 13,0 m à midi (voir 5.8).
 - **Pas d'omnibus**: la rue raconte qu'il s'est arrêté là.
 
-**Dix passages** où la foule coupe une file, à peindre au sol (liste au relevé); un onzième, sur la place, reste sans bandes: c'est une place. Une journée entière jouée avec la vraie foule: 113 attentes, 4,2 s en moyenne, 33 s au plus.
+**Dix endroits** où la foule coupe une file (liste au relevé); un onzième, sur la place, reste sans bandes: c'est une place. Ceux de la Lampisterie et du carrefour sont peints (5.8); les autres restent à vérifier un par un, avec les bandes déjà là. Une journée entière jouée avec la vraie foule: 113 attentes, 4,2 s en moyenne, 33 s au plus.
 
 **Un joueur sur la chaussée, la voiture s'arrête** à 2 m devant lui, et celles de derrière aussi. L'hôte décide seul et envoie le retard des voitures en retard; l'invité l'applique. Règles, jonctions, cas de l'heure et limites: amendement de l'ADR 0026.
 
@@ -696,14 +696,14 @@ Source: `dessiner_circulation.py`. Il s'arrête si une roue quitte la chaussée,
 
 | | Mesuré ou calculé |
 |---|---|
-| Triangles | fiacre et cheval 1 098, charrette 523, livreur 244 (la silhouette de la foule) |
-| Au plus dans l'image | 4 véhicules en vue de 14 m, 5 fiacres en vue de 28 m: 5 490 triangles, le double avec l'ombre du soleil |
+| Triangles | fiacre et cheval 1 098, cocher 252, charrette 523, livreur 244 (la silhouette de la foule) |
+| Au plus dans l'image | 4 véhicules en vue de 14 m, 5 fiacres en vue de 28 m: 6 750 triangles, le double avec l'ombre du soleil |
 | En moyenne dans l'image | 0,6 en vue de 14 m, 1,1 en vue de 28 m |
 | Appels de dessin | 6 au plus (fiacres, charrettes, livreurs; scène et ombre), sur les 8 que l'ADR 0026 donne au trafic |
 | Pixels | un fiacre couvre 5,3 % de l'image en vue de 14 m (109 000 pixels sur 1920x1080), 1,3 % en vue de 28 m; au pire 16 %, en moyenne 3 %. Opaque, sans transparence: il remplace des pavés, il ne s'y ajoute pas |
 | Poids | aucun modèle neuf; `circulation.json` environ 3 ko |
 
-Le cheval et les roues sont immobiles dans le modèle: les jambes et les roues tourneraient dans le nuanceur, comme les jambes des passants, sans toucher au fichier. C'est le point le plus incertain; à montrer sur un seul fiacre avant le reste. Un cheval figé qui glisse ne serait pas livré.
+**Le fiacre qui roule**, à l'essai (`src/rendu/circulation/`, page `demo-circulation`, rien de branché): les roues tournent et le cheval trotte, posés par le processeur sans toucher au modèle. Le cocher est une silhouette de la foule, assise, rênes en main; à la place de repos, le siège est vide. Il est fondu dans la géométrie du fiacre: 252 triangles, aucun appel de dessin de plus. Pour treize fiacres, la pose prend 0,2 à 0,4 ms par image dans le Chromium d'ici, et elle ne crée aucun objet. Au jeu, seuls les cinq visibles au plus seraient posés. **Pas mesuré**: l'envoi des sommets à la carte (environ 100 Ko par fiacre visible et par image, calculé) et le temps sur le PC. Image: `../../captures/2026-12-29-la-lampisterie/fiacre-et-cocher.webp`. Les roues restent des disques pleins.
 
 **Schéma proposé, `circulation.json`** (un lieu sans ce fichier n'a pas de voitures et ne paie rien):
 
@@ -734,32 +734,35 @@ Le cheval et les roues sont immobiles dans le modèle: les jambes et les roues t
 }
 ```
 
-Les nombres sont des exemples; le vrai fichier sort de `dessiner_circulation.py`, personne n'y tape de coordonnées. Les jambes et les roues à animer viendront avec l'essai sur un fiacre. Les passages ne s'écrivent pas: `pnpm lieu` les tire de `foule.json`. Les jonctions et leur ordre s'y ajoutent (`junctions`). Il refuserait une roue hors de la chaussée, deux voitures à moins de 0,5 m, un arrêt ou une place de repos sur le chemin des passants, un cycle plus court que le tour. Gabarit commenté, recette et essai d'un tour factice viennent avec le code.
+Les nombres sont des exemples; le vrai fichier sort de `dessiner_circulation.py`, personne n'y tape de coordonnées. Les passages ne s'écrivent pas: `pnpm lieu` les tire de `foule.json`. Les jonctions et leur ordre s'y ajoutent (`junctions`). Il refuserait une roue hors de la chaussée, deux voitures à moins de 0,5 m, un arrêt ou une place de repos sur le chemin des passants, un cycle plus court que le tour. Gabarit commenté, recette et essai d'un tour factice viennent avec le code.
 
 **Le creux de 15 h.** Dans le cadre de la Lampisterie (18 x 13 m, trois places, quatre jours), 3,15 passants à 15 h contre 4,66 à midi. En montant la densité de la rue à 0,75 à 15 h (0,45 aujourd'hui), et celle de la gare à 0,45 à 14 h et 0,6 à 16 h (0,3 et 0,4): 4,27 à 15 h et 4,96 à 16 h; les autres heures ne bougent pas. Cela reste un creux, plus un vide. À poser au temps 2.
 
 **L'entrée de la rue à 6 h 30**: la charrette du fleuriste au débouché de la place, deux fiacres du tour B, un du tour A, deux charrettes au sud. Le cadre reste sans aucun passant 22 % du temps à cette heure, et 25 % à 22 h.
 
-### 5.8 La chaussée nue: plan du 2026-12-29 (proposition, rien de posé)
+### 5.8 La chaussée nue: posée le 2026-12-29
 
 ![La chaussée de la Lampisterie, vue du dessus](chaussee.png)
 
-Source: `dessiner_chaussee.py`. Médiane du plus grand cercle de chaussée vide (m), selon ce que l'on ajoute; la mesure est celle de 5.7, inchangée, et la dernière colonne compte aussi ce qui est au sol.
+Avant et après, à la caméra du jeu: `../../captures/2026-12-29-la-lampisterie/chaussee-avant-apres.webp`. Source: `dessiner_chaussee.py`, `dessiner_plan.py` (passages, avancées), Atelier (meubles).
 
-| Heure | Aujourd'hui | Voitures qui roulent | Et avancées meublées | Et ce qui est au sol | Bout de la rue: aujourd'hui, tout compris |
-|---|---|---|---|---|---|
-| 7 h | 15,6 | 13,0 | 13,0 | **10,3** | 16,1, 10,0 m |
-| 12 h | 14,4 | 13,0 | 13,0 | **10,3** | 12,8, 10,0 m |
-| 18 h | 14,4 | 13,0 | 13,0 | **10,3** | 12,8, 10,0 m |
-| 22 h | 15,6 | 13,3 | 13,0 | **10,3** | 16,1, 10,0 m |
+Le plus grand cercle de chaussée vide, à midi: 14,4 m avant, **14,4 m après** avec la mesure d'origine, qui ne compte que les meubles et les voitures; 10,3 m si l'on compte aussi ce qui est au sol. À 7 h et 22 h, la mesure d'origine passe de 15,6 à 16,1 m: le réverbère s'est écarté de l'entrée de la rue. Au bout de la rue, elle descend: 12,8 à 10,3 m à midi, 16,1 à 11,3 m à 7 h. Médianes une fois les voitures en route:
 
-- **Quatre passages peints**, là où la foule traverse déjà: débouché de la rue des Voyageurs, bras nord, ouest et sud du carrefour (le bras est l'est déjà). Le moteur sait les peindre. C'est ce qui réduit le vide: 13,0 à 10,3 m.
-- **Deux avancées de trottoir**, rive ouest, entre les places de quai: la rue à sens unique n'a plus besoin de ses 8 m. Un réverbère avancé sur l'une, un banc sur l'autre. Elles ne changent presque pas la mesure, mais elles cassent le long ruban et protègent qui traverse.
-- **Six bouches d'égout**, juste avant chaque passage: le modèle existe (26 triangles), la rue n'en a aucune. À deux d'entre elles, on cherche ce que l'eau a poussé, une fois par jour.
-- **Reste vide**: le milieu de la file, entre la rue des Voyageurs et le carrefour. C'est là que passent les voitures.
+| Heure | Posé aujourd'hui | Voitures qui roulent | Et ce qui est au sol | Bout de la rue: posé, tout compris |
+|---|---|---|---|---|
+| 7 h | 16,1 | 13,0 | **10,3** | 11,3, 10,0 m |
+| 12 h | 14,4 | 13,0 | **10,3** | 10,3, 10,0 m |
+| 18 h | 14,4 | 13,0 | **10,3** | 10,3, 10,0 m |
+| 22 h | 16,1 | 13,0 | **10,3** | 11,3, 10,0 m |
+
+- **Quatre passages peints**: débouché de la rue des Voyageurs, bras nord, ouest et sud du carrefour (le bras est l'était déjà). Placés sur la foule d'une journée: elle prend celui des Voyageurs et celui du nord à chaque fois, celui du sud presque toujours. **À l'ouest, un quart seulement**: les autres coupent le carrefour en biais, vers le refuge, parce que leur couloir passe par le milieu de la rue. À corriger avec les couloirs de foule, avant que les voitures roulent.
+- **Deux avancées de trottoir**, rive ouest: l'une porte un réverbère, l'autre un banc de ville, face à la rue. Elles sont en cases d'un mètre (1 x 4 m et 2 x 4 m). Contrôlé: 0,75 m au moins avec une voiture qui passe, 0,55 m avec une voiture à quai; aucun passant ne les traverse (0,4 m au plus près du banc).
+- **Six bouches d'égout**, à côté des passages. Contre deux d'entre elles (112,5; 416,5) et (117,5; 429,5), on cherche ce que l'eau a poussé, une fois par jour.
+- **Un poteau des rues** au coin sud-ouest, prévu par le plan de la rue: ce coin était vide.
+- **Ce qui n'a pas bougé**: la foule (mêmes places, au centimètre, sur une journée), les dépassements de densité (19), le poids des décors (aucun modèle neuf).
+- **Reste vide**: le milieu de la file, entre la rue des Voyageurs et le carrefour. C'est là que passeront les voitures.
 - **Écarté**: les rails et les aiguilles (le tram ne passe pas ici, et la foule lit les rails comme une voie à ne pas longer); un sol différent pour la station (aucune nature de sol ne convient).
 - **Impossible sans modèle ni dessin neuf**: flaques, crottin, paille des Halles, marquage des stations. À rouvrir avec la question du plafond des décors.
-- **À vérifier avant de poser**: qu'un passage ajouté au graphe ne change pas le chemin des couloirs de foule ni les essais du tramway; que l'avancée reçoit bien sa bordure; que rien ne cache les vitrines.
 
 ### 5.9 La circulation comme jeu (proposition du 2026-12-29, sans code)
 

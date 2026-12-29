@@ -2483,6 +2483,12 @@ PROTO_NOEUDS = {
     # Deux passages piétons en travers de la rue du Terminus (cadres vides de la revue): l'un par le refuge, l'autre à la Lampisterie.
     'passage-comp-n': ((94.5, 414.5), 'G', None), 'passage-comp-s': ((94.5, 425.5), 'G', 'le trottoir sud de la rue du Terminus, au bout du passage piéton du refuge'),
     'passage-lamp-n': ((126.5, 414.5), 'G', None), 'passage-lamp-s': ((126.5, 425.5), 'G', 'le trottoir sud de la rue du Terminus, devant la Cité, au bout du passage piéton'),
+    # Quatre passages de plus là où la foule coupe déjà la chaussée (5.8). Chacun ne tient qu'à un nœud de la rue (par un
+    # bout, ou en boucle): jamais un raccourci, donc aucun couloir de foule ne change de chemin.
+    'passage-voyageurs-n': ((126.5, 386.5), 'G', None), 'passage-voyageurs-s': ((126.5, 393.5), 'G', None),
+    'passage-lampisterie-no': ((116.5, 414.5), 'G', None), 'passage-lampisterie-ne': ((125.5, 414.5), 'G', None),
+    'passage-terminus-no': ((115.5, 415.5), 'G', None), 'passage-terminus-so': ((115.5, 424.5), 'G', 'le trottoir sud de la rue du Terminus, au pied du poteau, au bout du passage piéton'),
+    'passage-cite-o': ((116.5, 426.5), 'G', None), 'passage-cite-e': ((125.5, 426.5), 'G', None),
     'terminus-e': ((223, 420), 'G', 'la rue du Terminus continue vers la passerelle du halage, hors du prototype: palissade de chantier Belair'),
 }
 # Où se tient chaque commerçant et chaque veilleur (2026-12-29): un nœud pile à son poste. Sans lui, un habitant qui change
@@ -2514,6 +2520,14 @@ POSTES_ARETES = [
 PROTO_ARETES = [
     ('comp-terminus', 'passage-comp-n', 'rue', 'trottoir nord de la rue du Terminus'), ('passage-comp-n', 'passage-comp-s', 'rue', 'passage piéton du refuge de la rue du Terminus'),
     ('lamp-404', 'passage-lamp-n', 'rue', 'trottoir nord de la rue du Terminus'), ('passage-lamp-n', 'passage-lamp-s', 'rue', 'passage piéton de la rue du Terminus, à la Lampisterie'),
+    ('lamp-voyageurs', 'passage-voyageurs-n', 'rue', 'coin de la rue des Voyageurs'), ('lamp-voyageurs', 'passage-voyageurs-s', 'rue', 'coin de la rue des Voyageurs'),
+    ('passage-voyageurs-n', 'passage-voyageurs-s', 'rue', "passage piéton au débouché de la rue des Voyageurs, vers l'arrêt du tram"),
+    ('lamp-404', 'passage-lampisterie-no', 'rue', 'trottoir ouest de la rue de la Lampisterie'), ('lamp-404', 'passage-lampisterie-ne', 'rue', 'trottoir est de la rue de la Lampisterie'),
+    ('passage-lampisterie-no', 'passage-lampisterie-ne', 'rue', "passage piéton de la rue de la Lampisterie, au nord du carrefour: d'une vitrine à l'autre"),
+    ('lamp-terminus', 'passage-terminus-no', 'rue', 'coin ouest du carrefour'),
+    ('passage-terminus-no', 'passage-terminus-so', 'rue', "passage piéton de la rue du Terminus, à l'ouest du carrefour: vers la boulangerie et la Brasserie"),
+    ('lamp-terminus', 'passage-cite-o', 'rue', 'coin sud du carrefour'), ('lamp-terminus', 'passage-cite-e', 'rue', 'coin sud du carrefour'),
+    ('passage-cite-o', 'passage-cite-e', 'rue', 'passage piéton de la rue de la Lampisterie, au sud du carrefour: vers la Cité'),
     ('descente', 'quai', 'chemin', 'quai 9 bis'), ('quai', 'quai-9bis-e', 'chemin', 'quai 9 bis'),
     ('descente', 'cour-n', 'sentier', "tête du quai 9 bis, pied de l'escalier de secours"),
     ('cour-n', 'cour', 'sentier', 'cour du siège'), ('quai-9bis-e', 'tete-quais', 'chemin', 'tête du quai 9'),
@@ -2817,6 +2831,8 @@ def voies_hautes():
 
 REFUGES = [('refuge de la rue du Terminus', [(93, 419, 6, 2)]),
            ('refuge du carrefour de la Lampisterie', [(120, 419, 2, 2)]),     # 3 m de chaussée de chaque côté: une voiture tourne autour
+           ("avancée du trottoir ouest, entre le fleuriste et le chapelier", [(117, 392, 1, 4)]),     # 5.8: elle tient le réverbère, entre deux places de quai
+           ('avancée du trottoir ouest, devant la lampisterie', [(117, 402, 2, 4)]),     # 5.8: on y attend sur un banc et on traverse à découvert
            ('terre-plein du boulevard de la Mirande', [(197, 316, 3, 48), (197, 364, 4, 52), (197, 424, 4, 24)])]
 LARGEUR_ARETES = {('porche-n', 'hall'): 8, ('hall', 'porche-s'): 8, ('loge-passage', 'loge-cour'): 4,
                   ('rampe-pied', 'bd-arret'): 5}      # 5 m: sinon une seule case de terre-plein reste isolée au pied du butoir de la Rapide
@@ -3183,7 +3199,7 @@ POSES_DENSITE += [
     ('sud-tonneau', 'tonneau', 200.5, 441, 0, "tonneau d'eau du chantier: on y gâche le plâtre"),
     ('sud-avis', 'panneau-d-affichage', 200, 444, 0, "avis de Belair devant la palissade du bout du boulevard, tourné vers la caméra: le boulevard sera prolongé"),
     # La contre-allée du Buffet: seule sa rive est se voit (4 m sur 12), c'est là qu'on s'arrête.
-    ('voiture-buffet-1', 'fiacre', 184, 362, 0, _VOITURE % ('est de la contre-allée', "un client du Buffet, sur la rive que la caméra voit", '4 m')),
+    ('voiture-buffet-1', 'fiacre', 184, 362, 2, _VOITURE % ('est de la contre-allée', "un client du Buffet, sur la rive que la caméra voit", '4 m')),
     ('voiture-buffet-2', 'fiacre', 184, 378, 0, _VOITURE % ('est de la contre-allée', "la voiture d'un voyageur qui dîne au Buffet", '4 m')),
     ('voiture-buffet-3', 'fiacre', 184, 402, 0, _VOITURE % ('est de la contre-allée', "la livraison du café du Buffet, devant ses tables", '4 m')),
     # Devant le dépôt: ce qui sert aux voitures, entre deux portes, jamais devant une voie.
@@ -3214,23 +3230,23 @@ POSES_DENSITE += [
     ('chantier-lamp-avis', 'panneau-d-affichage', 121.5, 444.5, 0, "avis de Belair au bout de la rue de la Lampisterie, tourné vers la caméra: ici s'élèvera un immeuble moderne"),
     ('chantier-lamp-caisse', 'caisse', 122.5, 445.5, 0, "caisse d'outils du chantier Belair, à côté des sacs"),
     # Rues secondaires: les voitures à l'arrêt sur la rive vue, à mi-chemin des meubles du trottoir.
-    ('voiture-compagnie-1', 'fiacre', 11, 324.5, 1, _VOITURE % ('nord de la rue de la Compagnie', "la voiture d'un ingénieur du siège", '6 m')),
-    ('voiture-compagnie-2', 'fiacre', 29, 324.5, 1, _VOITURE % ('nord de la rue de la Compagnie', "elle attend un visiteur du guichet des badges", '6 m')),
+    ('voiture-compagnie-1', 'fiacre', 11, 324.5, 3, _VOITURE % ('nord de la rue de la Compagnie', "la voiture d'un ingénieur du siège", '6 m')),
+    ('voiture-compagnie-2', 'fiacre', 29, 324.5, 3, _VOITURE % ('nord de la rue de la Compagnie', "elle attend un visiteur du guichet des badges", '6 m')),
     ('voiture-compagnie-3', 'fiacre', 60, 324.5, 3, _VOITURE % ('nord de la rue de la Compagnie', "elle repart vers la gare", '6 m')),
     ('voiture-compagnie-4', 'fiacre', 77, 324.5, 3, _VOITURE % ('nord de la rue de la Compagnie', "elle livre les bagages de l'aile ouest", '6 m')),
     ('avis-palissade-compagnie', 'panneau-d-affichage', 7, 333.5, 1, "permis de bâtir de Belair au bout ouest de la rue de la Compagnie, devant la palissade, tourné vers la rue (est)"),
     ('voiture-compagnie-s-1', 'fiacre', 92, 338, 0, _VOITURE % ('est de la rue de la Compagnie', "un voyageur de l'aile des bagages y charge sa malle", '4 m')),
     ('voiture-compagnie-s-2', 'fiacre', 92, 402, 0, _VOITURE % ('est de la rue de la Compagnie', "elle livre l'arrière-boutique de la Lampisterie", '4 m')),
-    ('voiture-aiguilleurs-1', 'fiacre', 50, 348, 0, _VOITURE % ('est de la rue des Aiguilleurs', "le café des Employés reçoit sa livraison", '4 m')),
+    ('voiture-aiguilleurs-1', 'fiacre', 50, 348, 2, _VOITURE % ('est de la rue des Aiguilleurs', "le café des Employés reçoit sa livraison", '4 m')),
     ('voiture-aiguilleurs-2', 'fiacre', 50, 364, 0, _VOITURE % ('est de la rue des Aiguilleurs', "le médecin est chez un locataire", '4 m')),
-    ('voiture-aiguilleurs-3', 'fiacre', 50, 392, 0, _VOITURE % ('est de la rue des Aiguilleurs', "elle prend les chaises du rempailleur", '4 m')),
+    ('voiture-aiguilleurs-3', 'fiacre', 50, 392, 2, _VOITURE % ('est de la rue des Aiguilleurs', "elle prend les chaises du rempailleur", '4 m')),
     ('voiture-aiguilleurs-4', 'fiacre', 50, 435, 0, _VOITURE % ('est de la rue des Aiguilleurs', "le charbonnier fait sa tournée", '4 m')),
     ('voiture-voyageurs-1', 'fiacre', 142, 388, 1, _VOITURE % ('nord de la rue des Voyageurs', "elle dépose des clients à la brasserie", '4 m')),
     ('voiture-voyageurs-2', 'fiacre', 159, 388, 1, _VOITURE % ('nord de la rue des Voyageurs', "elle livre la cuisine de la brasserie", '4 m')),
     ('voiture-terminus-1', 'fiacre', 65, 417.2, 1, _VOITURE % ('nord de la rue du Terminus', "elle livre la farine de la boulangerie", '6 m')),
     ('voiture-terminus-4', 'fiacre', 172, 417.2, 1, _VOITURE % ('nord de la rue du Terminus', "elle va prendre la file de la station, au coin", '6 m')),
     ('terminus-journaux', 'presentoir-a-journaux', 173, 413.5, 0, "la table aux vieux journaux du bouquiniste, contre la façade vue: entre la Cité et le tram, de quoi s'arrêter et lire", 'boutiques-ouvertes'),
-    ('voiture-terminus-2', 'fiacre', 214, 417.2, 1, _VOITURE % ('nord de la rue du Terminus', "elle descend au halage", '6 m')),
+    ('voiture-terminus-2', 'fiacre', 214, 417.2, 3, _VOITURE % ('nord de la rue du Terminus', "elle remonte du halage", '6 m')),
     # Le quai 9, côté voie (la caméra ne voit que ses 6 premiers mètres).
     ('banc-quai-9-voie-3', 'banc-de-quai', 137.5, 304.5, 2, "banc de quai côté voie, tourné vers elle, à l'est du porche: on y attend la rame de banlieue (E38)"),
     ('buvette-quai-9', 'buvette-de-quai', 143, 304.5, 0, "comptoir roulant de Raoul, entre deux bancs, là où l'on attend la rame: thé et sandwich aux pointes (E16); il se tient côté voie, le client côté gare"),

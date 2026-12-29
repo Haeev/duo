@@ -388,8 +388,8 @@ def releve():
     lignes += ['', 'Au plus près, il reste %s m libres entre deux voitures (fiacre attelé de 4,9 x 1,7 m, charrette et son livreur de 3,4 x 1,1 m, orientés; en route, garées, à quai ou au repos, seconde par seconde après chaque changement d\'heure; %s au moins).' % (f(AU_PLUS_PRES), f(ENTRE_DEUX)),
                '', 'À poser rive ouest de la Lampisterie (modèles existants): ' + '; '.join('%s en (%d; %d), de %d h %02d à %d h, %s' % (t, x, y, de // 60, de % 60, a // 60, pq) for t, x, y, de, a, pq in A_QUAI) + '.',
                '', 'À lever quand ça roulera, parce que sur une file, sur un arrêt ou à la place de celles qui rouleront (%d sur %d à l\'arrêt aujourd\'hui): %s.' % (len(GENANTES), sum(1 for o in PROTO['poses'] + PROTO['generes'] if o['type'] in ('fiacre', 'charrette-de-livraison')), ', '.join(GENANTES))]
-    lignes += ['', "À tourner dans le sens de leur rue (%d): %s." % (len(CONTRESENS), ', '.join('%s (%s)' % (i, ('sud', 'est', 'nord', 'ouest')[q]) for i, q in CONTRESENS)),
-               '', "À peindre au sol, une bande de passage par endroit où la foule traverse: " + '; '.join('(%s; %s), %s x %s m, %s' % (x, y, w, h, q) for x, y, w, h, q in PASSAGES if not q.startswith('sur la place')) + '.']
+    lignes += ['', "À tourner dans le sens de leur rue: %s." % (', '.join('%s (%s)' % (i, ('sud', 'est', 'nord', 'ouest')[q]) for i, q in CONTRESENS) or 'aucune'),
+               '', "Où la foule coupe une file (la Lampisterie et le carrefour sont peints, plan.md 5.8): " + '; '.join('(%s; %s), %s x %s m, %s' % (x, y, w, h, q) for x, y, w, h, q in PASSAGES if not q.startswith('sur la place')) + '.']
     return lignes
 
 

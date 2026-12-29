@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""La chaussée nue de la Lampisterie: ce qui l'habille sans modèle neuf (proposition, rien de posé).
+"""La chaussée nue de la Lampisterie: ce qui l'habille sans modèle neuf (posé le 2026-12-29).
 
 Lancer: python3 -I dessiner_chaussee.py   (écrit chaussee.svg et affiche le relevé; rsvg-convert pour le PNG).
 Le vide est mesuré comme dans dessiner_circulation.py, inchangé: le plus grand cercle de chaussée sans meuble ni voiture.
@@ -19,18 +19,18 @@ spec.loader.exec_module(c)
 # Passages peints (x, y, largeur, hauteur, sens des bandes, pourquoi): là où la foule traverse déjà (relevé des passages).
 PEINT_DEJA = [(124.5, 416, 4, 8, 'h', "bras est du carrefour, déjà peint")]
 PASSAGES = [(125, 387, 3, 6, 'h', "débouché de la rue des Voyageurs: tout ce qui va de la gare au tram traverse là"),
-            (117, 412, 8, 3, 'v', "bras nord du carrefour: d'une vitrine à l'autre"),
-            (113, 416, 3, 8, 'h', "bras ouest: vers la boulangerie et la Brasserie"),
+            (117, 413, 8, 3, 'v', "bras nord du carrefour: d'une vitrine à l'autre"),
+            (114, 416, 3, 8, 'h', "bras ouest: vers la boulangerie et la Brasserie"),
             (117, 425, 8, 3, 'v', "bras sud: vers la Cité")]
 # Avancées de trottoir, rive ouest, entre les places de quai: la rue à sens unique n'a plus besoin de 8 m.
-AVANCEES = [(117, 392.3, 1.6, 3.6, "entre la charrette du fleuriste et le fiacre du soir: on y descend de voiture au sec"),
-            (117, 402.2, 1.6, 3.8, "devant la lampisterie, avant la charrette du bazar: on traverse sans sortir d'entre deux voitures")]
+AVANCEES = [(117, 392, 1, 4, "entre deux places de quai: on y descend de voiture au sec"),
+            (117, 402, 2, 4, "devant la lampisterie, avant la charrette du bazar: on traverse sans sortir d'entre deux voitures")]
 # Meubles sur les avancées et au caniveau: (type existant, x, y, pourquoi).
-MEUBLES = [('reverbere', 118, 394, "celui de (116,5; 392,5), avancé: il éclaire la chaussée et non la façade"),
-           ('banc-de-ville', 117.8, 404.1, "dos aux vitrines, face à la rue: on y regarde passer les fiacres")]
-# Celles où l'on cherche ce que l'eau a poussé (fiche `caniveau`, une fois par jour), du côté que la caméra montre.
-FOUILLES = [(124.5, 411.4), (117.5, 428.6)]
-EGOUTS = [(117.5, 411.4), (124.5, 411.4), (117.5, 428.6), (124.5, 428.6), (129, 416.5), (112.5, 416.5)]
+MEUBLES = [('reverbere', 117.5, 394, "celui de (116,5; 392,5), avancé: il éclaire la chaussée et non la façade"),
+           ('banc-de-ville', 117.5, 404, "dos aux vitrines, face à la rue: on y regarde passer les fiacres")]
+# Celles où l'on cherche ce que l'eau a poussé (fiche `caniveau`, une fois par jour), contre leur grille.
+FOUILLES = [(112.5, 416.5), (117.5, 429.5)]
+EGOUTS = [(117.5, 412.5), (124.5, 412.5), (117.5, 428.5), (124.5, 428.5), (129.5, 416.5), (113.5, 416.5)]
 
 
 def points(rects, pas=0.5):
@@ -85,7 +85,7 @@ def dessin():
     X, Y = lambda x: (x - X0) * K + 20, lambda y: (y - Y0) * K + 56
     L, H = int(30 * K) + 520, int(68 * K) + 90
     o = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" font-family="sans-serif" fill="#231A17"><rect width="%d" height="%d" fill="#F6F0E2"/>' % (L, H, L, H),
-         '<text x="20" y="32" font-size="20" font-weight="bold">La chaussée de la Lampisterie, sans modèle neuf (proposition; nord en haut)</text>',
+         '<text x="20" y="32" font-size="20" font-weight="bold">La chaussée de la Lampisterie, sans modèle neuf (nord en haut)</text>',
          '<clipPath id="c"><rect x="20" y="56" width="%d" height="%d"/></clipPath><g clip-path="url(#c)">' % (30 * K, 68 * K)]
 
     def rect(x, y, w, h, coul, extra=''):
@@ -102,7 +102,7 @@ def dessin():
             rect(*b, '#FFFDF6', 'opacity="%s"' % ('0.55' if p in PEINT_DEJA else '1'))
     for x, y, w, h, _ in AVANCEES:
         rect(x, y, w, h, '#E4DAC2', 'stroke="#231A17" stroke-width="2"')
-    for x, y in EGOUTS:
+    for x, y in EGOUTS + FOUILLES:
         rect(x - 0.45, y - 0.3, 0.9, 0.6, '#B5452F' if (x, y) in FOUILLES else '#231A17')
     for nom, t in c.TOURS.items():
         o.append('<polyline points="%s" fill="none" stroke="%s" stroke-width="%.1f" opacity="0.22"/>' % (' '.join('%.1f,%.1f' % (X(x), Y(y)) for x, y, _, _ in c.TRACES[nom][0]), t['couleur'], c.gabarit(nom)[1] * K))
@@ -137,7 +137,7 @@ def dessin():
     for n, (t, x, yy, pq) in enumerate(MEUBLES):
         T('%d. %s: %s' % (n + 1, t, pq))
     T("Bouches d'égout (noir; rouge: à fouiller, une fois par jour)", 15, 'font-weight="bold"')
-    T("juste avant chaque passage, au caniveau: l'eau descend vers le carrefour et n'y traverse pas les gens")
+    T("à côté de chaque passage, au caniveau: l'eau ne traverse pas les gens")
     T('Vert: voitures à quai et charrettes au repos. Bandes de couleur: la largeur que prennent les voitures qui roulent.')
     return '\n'.join(o + ['</svg>'])
 
