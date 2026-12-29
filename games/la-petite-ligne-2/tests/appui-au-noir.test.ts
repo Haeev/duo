@@ -231,6 +231,24 @@ describe('appui retenu au noir', () => {
     expect(t.sent).toEqual([]);
   });
 
+  it('la borne en temps réel est exacte: une milliseconde avant, l’appui joue; à la borne, il est oublié', () => {
+    const limit = INPUT_TUNING.veiledRealMs ?? 0;
+    expect(limit).toBeGreaterThan(0);
+    for (const [age, sent] of [
+      [limit - 1, ['act']],
+      [limit, []],
+    ] as const) {
+      const t = bench();
+      t.press();
+      // Une seule image figée, puis la pleine lumière.
+      t.state.time += age;
+      t.state.veiled = false;
+      t.state.lit = true;
+      for (let i = 0; i < 3; i++) t.controls.step();
+      expect(t.sent, `${String(age)} ms`).toEqual(sent);
+    }
+  });
+
   it('est oublié sur une pause, une reprise ou une fenêtre quittée', () => {
     const t = bench();
     t.press();

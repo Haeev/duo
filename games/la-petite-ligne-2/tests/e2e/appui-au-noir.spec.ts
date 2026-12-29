@@ -8,6 +8,8 @@ import { BOARDING, startDuo, type Side } from '../aides-e2e/duo';
 
 /** Temps réel au plus entre l'appui et la lumière (ms). */
 const REAL_MS = INPUT_TUNING.veiledRealMs ?? Infinity;
+/** L'écart d'horloge entre ce guetteur et le jeu: une image, au plus lent. */
+const MARGIN_MS = 1000;
 
 // Petite fenêtre: le rendu logiciel y tient une cadence plus proche de celle d'un vrai PC.
 test.use({ viewport: { width: 240, height: 135 } });
@@ -72,40 +74,32 @@ test('au noir de l’ouverture, 1 puis Espace: le pain est pris puis mangé, une
   const taps = await Promise.all(
     sides.map(async (side) => await tapInTheDark(side, ['Digit1', 'Space'])),
   );
-  /** Un appui trop vieux à la pleine lumière est oublié: c'est la règle, sur une machine chargée aussi. */
-  const played: boolean[] = [];
+  // Une machine trop lente ne peut rien juger ici: l'appui y est oublié, c'est la règle, et sa borne
+  // exacte est tenue sans horloge par `tests/appui-au-noir.test.ts`. L'essai le dit et se saute.
+  const ages = taps.map((tap) => (tap.litAt ?? Infinity) - tap.tappedAt);
+  const oldest = Math.max(...ages);
+  if (oldest > REAL_MS - MARGIN_MS) await duo.close();
+  test.skip(
+    oldest > REAL_MS - MARGIN_MS,
+    `machine trop lente: image éclairée ${(oldest / 1000).toFixed(1)} s après l'appui, pour une borne de ${String(REAL_MS / 1000)} s`,
+  );
   for (const [i, tap] of taps.entries()) {
     const who = sides[i]?.who ?? '';
     expect(tap.inTheDark, `${who}: au moins un appui donné au noir`).toBeGreaterThan(0);
-    const age = (tap.litAt ?? Infinity) - tap.tappedAt;
-    // Autour de la borne, une image d'écart entre ce guetteur et le jeu décide: ni l'un ni l'autre.
-    const near = Math.abs(age - REAL_MS) < 1000;
-    if (!near && age > REAL_MS) expect(tap.inHandAt, `${who}: appui trop vieux, oublié`).toBeNull();
-    if (!near && age < REAL_MS)
-      expect(tap.inHandAt, `${who}: le pain vient en main`).not.toBeNull();
-    if (tap.inHandAt !== null)
-      expect(tap.inHandAt, `${who}: pas avant l’image éclairée`).toBeGreaterThanOrEqual(
-        tap.litAt ?? Infinity,
-      );
-    else
-      test.info().annotations.push({
-        type: 'machine chargée',
-        description: `${who}: image éclairée ${(age / 1000).toFixed(1)} s après l'appui, oublié`,
-      });
-    played.push(tap.inHandAt !== null);
+    expect(tap.inHandAt, `${who}: le pain vient en main`).not.toBeNull();
+    expect(tap.inHandAt ?? 0, `${who}: pas avant l’image éclairée`).toBeGreaterThanOrEqual(
+      tap.litAt ?? Infinity,
+    );
   }
-  for (const [i, player] of [hi, gi].entries()) {
-    const eaten = played[i] === true;
+  for (const player of [hi, gi]) {
     const after = await duo.until(
       duo.host,
-      eaten ? 'pain mangé' : 'pain gardé',
-      (w) => (w.players[player]?.needs.hunger ?? 0) > 30 === eaten,
+      'pain mangé',
+      (w) => (w.players[player]?.needs.hunger ?? 0) > 30,
       15_000,
     );
     const had = before.players[player]?.toolbar[0]?.count ?? 0;
-    expect(after.players[player]?.toolbar[0]?.count ?? 0, 'un seul pain').toBe(
-      had - (eaten ? 1 : 0),
-    );
+    expect(after.players[player]?.toolbar[0]?.count ?? 0, 'un seul pain').toBe(had - 1);
   }
   expect(duo.errors).toEqual([]);
   await duo.close();
