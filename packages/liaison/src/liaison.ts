@@ -538,8 +538,8 @@ export function createLiaison(options: LiaisonOptions): Liaison {
         links.events.on('pairing', ({ view, end }) => {
           listener(view, end);
         }),
-      accept: () => {
-        links.acceptPairing();
+      accept: (code) => {
+        links.acceptPairing(code);
       },
       refuse: () => {
         links.refusePairing();

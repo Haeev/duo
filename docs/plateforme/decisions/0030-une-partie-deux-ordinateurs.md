@@ -45,7 +45,7 @@ Chaque révision qui a été tête ou copie a sa fiche (`fiches/<empreinte>.json
 
 **Ce que les joueurs reprennent est rangé d'abord.** Toute copie reprise (précédente, mise de côté, retrouvée, venue de Duo 0.4) a son exemplaire dans `anciennes/` avant que la tête ne change: redevenue une sauvegarde ordinaire, elle sortirait des places en quelques écritures. De même, une tête reçue de l'autre machine qui ne cite pas la tête d'ici ne la fait jamais disparaître: elle est rangée avant.
 
-**Une date inconnue le reste.** Une copie sans date, une fois reprise, n'emprunte pas celle de la partie quittée: les deux salons disent « date inconnue ». Une date que Duo sait fausse (`clock` dans la fiche: écrite après la tête qu'elle suit, et datée d'avant) n'est montrée nulle part: la liste, la confirmation et le lecteur d'écran disent « date faussée par un changement d'heure ».
+**Une date inconnue le reste.** Une copie sans date, une fois reprise, n'emprunte pas celle de la partie quittée: les deux salons disent « date inconnue ». Une date que Duo sait fausse (`clock` dans la fiche: écrite après la tête qu'elle suit, et datée d'avant) n'est montrée nulle part: la liste, la confirmation et le lecteur d'écran disent « date incertaine, peut-être faussée par un changement d'heure » (rien ne dit laquelle des deux dates est la fausse).
 
 Le passage à `duos/<duoId>/` (ADR 0009, point 1) reste à faire. Le rattachement d'un ordinateur est au point 12.
 
@@ -61,6 +61,7 @@ Type de message `save` de la liaison: `compare`, `head`, `compared`, `want`, `pa
 - Une partie plus avancée qui n'a pas pu arriver chez l'hôte (transfert arrêté, disque plein, dossier bloqué, partie trop grosse) se dit aux deux joueurs, avec « Réessayer », y compris quand l'hôte a une partie jouée avec un autre duo. Même règle quand l'autre machine n'arrive pas à lire sa propre sauvegarde (`unread`). Le départ est bloqué tant que l'hôte n'a pas choisi, dans une fenêtre de confirmation, de jouer sans elle. L'accord vaut pour ce manque seulement: il survit à un hoquet du lien, pas à « Réessayer », au départ de l'autre, ni à une autre cause; l'invité l'apprend (`without`), repasse à « Pas encore », et l'hôte peut y renoncer. Il tombe aussi à la fermeture du salon et au départ de l'invité. La partie laissée reste alors en copie sur les deux machines dès que l'échange aboutit. À la fermeture, Duo laisse 3 s au plus à l'autre machine pour recevoir la dernière sauvegarde.
 - Une fois la sauvegarde chargée, la tête de l'hôte ne change plus que par la partie: ce qui arrive est comparé à la fin.
 
+- **L'invité attend le choix de l'hôte, et seulement lui.** Tant que l'hôte a une partie à choisir, son « C'est parti » serait annulé: le bouton de l'invité est éteint et dit pourquoi. C'est l'hôte qui le dit (`slot.choosing`, facultatif), jamais une déduction faite chez l'invité, dont la note peut montrer une partie que l'hôte ne voit pas.
 - **« C'est parti » vaut pour une partie connue.** L'invitation dit ce que l'hôte propose (partie nommée, ou neuve). Rejoindre vaut accord, sauf si l'hôte avait fait un choix avant l'arrivée de l'invité. Le « C'est parti » de l'invité dit quelle partie il avait sous les yeux (`seen`, facultatif: Duo 0.4 l'ignore); s'il croise un changement, il ne compte pas. Quand Duo change lui-même la partie proposée et annule un « C'est parti », les deux joueurs lisent laquelle continue.
 - Une révision que l'autre ne peut plus lire se dit abîmée (`missing.damaged`): le salon n'y promet pas un exemplaire qui n'existe pas.
 
@@ -175,7 +176,7 @@ Jusqu'ici, un ordinateur sans la clé du duo (Duo réinstallé, ou un autre ordi
 
 - La toute première rencontre reste sans question. Dès qu'un partenaire est connu, une machine qui ne prouve pas la clé, connue ou non, passe par une fenêtre sur les deux ordinateurs: les joueurs comparent un code de six chiffres et disent tous les deux « C'est le même code ».
 - Avant ces deux accords, la liaison vaut « personne » pour tout Duo: ni présence, ni salon, ni sauvegarde, ni historique, dans aucun sens.
-- « Plus tard » est le choix par défaut (Entrée et Échap): rien ne change, et l'accueil le rappelle. Un joueur seul lit que rien ne presse. « Ce n'est pas le même code » écarte cet ordinateur jusqu'à la relance de Duo.
+- « Plus tard » est le choix par défaut (Entrée et Échap): rien ne change, et l'accueil le rappelle. Un joueur seul lit que rien ne presse. « Ce n'est pas le même code » écarte cet ordinateur une minute; ensuite l'accueil repropose la comparaison, sans que la fenêtre surgisse de nouveau.
 - Le vrai partenaire n'attend pas: s'il prouve sa clé, il passe devant une demande en cours; et une demande ne coupe jamais une liaison prouvée.
 - Face à un Duo 0.4, qui ne connaît pas l'échange, la fenêtre dit de mettre Duo à jour sur l'autre ordinateur.
 - Limite: le rattachement relie les ordinateurs, pas encore leurs anciennes données. Si l'identifiant de machine a changé, la partie et les séances d'avant restent, chez celui qui les a, celles d'« un autre ordinateur » (point 7): pour continuer la partie, c'est à lui d'héberger.

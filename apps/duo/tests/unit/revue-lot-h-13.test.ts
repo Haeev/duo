@@ -13,6 +13,7 @@ import {
   GAME_ID,
   bootMachine,
   openSalon,
+  settle,
   shutdown,
   tempDir,
   together,
@@ -398,12 +399,12 @@ describe('HN01: un ordinateur que Duo ne reconnaît pas', () => {
     expect(b.state().pairing).toMatchObject({ kind: 'asked', name: 'Camille', open: true });
     expect(a.state().peer.status).not.toBe('present');
     await a.platform.handleIntent('salon:open', { gameId: GAME_ID });
-    await a.platform.handleIntent('pairing:accept', null);
+    await a.platform.handleIntent('pairing:accept', { code: asked(a) ?? '' });
     await until(net, 'dit en face', () => b.state().pairing?.peerAccepted === true);
     expect(b.state().invitation).toBeNull();
     // Le vrai Duo d'en face a pu se croire à une première rencontre: rien n'en est arrivé ici.
     expect(sent.filter((kind) => kind === 'head' || kind === 'part')).toEqual([]);
-    await b.platform.handleIntent('pairing:accept', null);
+    await b.platform.handleIntent('pairing:accept', { code: asked(b) ?? '' });
     await together(net, a, b);
     expect([a.state().pairing, b.state().pairing]).toEqual([null, null]);
     await until(net, 'invité', () => b.state().invitation !== null);
@@ -426,5 +427,61 @@ describe('HN01: un ordinateur que Duo ne reconnaît pas', () => {
     expect(a.state().toasts.map((toast) => toast.kind)).toContain('pairing-refused');
     expect(a.state().peer.status).not.toBe('present');
     expect(await a.saves.head(GAME_ID)).toEqual(before);
+    // Un refus par erreur se rattrape: l'accueil le repropose, sans fenêtre qui surgit.
+    await until(net, 'reproposé', () => asked(a) !== null && asked(b) !== null, 120_000);
+    expect([a.state().pairing?.open, b.state().pairing?.open]).toEqual([false, false]);
+  });
+
+  it('un oui donné à un autre code que celui de l’écran ne vaut rien', async () => {
+    const { net, a } = await lostKey();
+    await a.platform.handleIntent('pairing:accept', { code: '000000' });
+    await settle(net, 500);
+    expect(a.state().pairing?.accepted).toBe(false);
+  });
+});
+
+describe('l’invité n’attend que si l’hôte a vraiment à choisir', () => {
+  const chooses = (machine: Machine): boolean => machine.state().salon?.hostChooses === true;
+
+  it('deux parties: il attend; l’hôte joue sans la sienne: il n’attend plus', async () => {
+    const { net, a, b, members } = await pair();
+    await a.saves.write(GAME_ID, save(10), { ...members, alone: true });
+    await b.saves.write(GAME_ID, save(20), { ...members, alone: true });
+    for (const machine of [a, b]) await machine.platform.refreshSaveSummaries();
+    lose(b);
+    await together(net, a, b);
+    await openSalon(net, a, b);
+    await missing(net, a);
+    await until(net, 'choix lu en face', () => kind(b) === 'choice');
+    await a.platform.handleIntent('salon:accept-older', null);
+    await settle(net, 500);
+    expect(chooses(b)).toBe(false);
+  });
+
+  it('retrouvée d’un autre duo chez lui: l’hôte n’en sait rien, il n’attend pas', async () => {
+    const { net, a, b } = await pair();
+    const other = { members: [b.machineId, 'ancien-pc'] };
+    await b.saves.write(GAME_ID, save(1), other);
+    await headless(b.saves, 41, other);
+    for (const machine of [a, b]) await machine.platform.refreshSaveSummaries();
+    await together(net, a, b);
+    await openSalon(net, a, b);
+    await compared(net, a);
+    await settle(net, 500);
+    expect(kind(b)).toBe('found');
+    expect(chooses(b)).toBe(false);
+  });
+
+  it('retrouvée chez l’hôte: il attend, jusqu’au choix', async () => {
+    const { net, a, b, members } = await pair();
+    await shared(a, b, members);
+    await headless(a.saves, 41, members);
+    for (const machine of [a, b]) await machine.platform.refreshSaveSummaries();
+    await together(net, a, b);
+    await openSalon(net, a, b);
+    await until(net, 'choix dit', () => chooses(b));
+    expect(chooses(a)).toBe(false);
+    await a.platform.handleIntent('salon:keep-save', { id: found(a)?.id ?? '' });
+    await until(net, 'choisi', () => !chooses(b));
   });
 });

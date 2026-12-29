@@ -651,6 +651,7 @@ export class SaveSync {
           stuck: message.stuck,
           found: message.found,
           left: message.left,
+          ...(message.choosing === true ? { choosing: true } : {}),
         });
         this.deps.onSlotState?.(message.game);
         this.changed();
@@ -973,6 +974,7 @@ export class SaveSync {
     };
 
     // Tout ce que la nouvelle tête désigne doit être là avant qu'elle ne change.
+    if (this.epoch !== epoch) return;
     if (goal.sha256 === theirs.sha256 && goal.sha256 !== stored?.sha256)
       this.expect(gameId, theirs, merge?.relation === 'diverged');
     const found = await this.ensure(gameId, goal.sha256, goal.size, epoch);
@@ -997,6 +999,7 @@ export class SaveSync {
       return;
     }
     if (merge?.relation === 'diverged' && mine !== null) {
+      this.expect(gameId, theirs, true);
       const other = await this.ensure(gameId, theirs.sha256, theirs.size, epoch);
       if (this.epoch !== epoch) return;
       if (other !== 'here') {

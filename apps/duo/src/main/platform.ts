@@ -1014,7 +1014,7 @@ export class Platform {
         this.readFate(this.endMatchId);
         return { ok: true };
       case 'pairing:accept':
-        liaison.pairing?.accept();
+        liaison.pairing?.accept((arg as IntentArgs['pairing:accept']).code);
         return { ok: true };
       case 'pairing:refuse':
         liaison.pairing?.refuse();
@@ -1221,6 +1221,8 @@ export class Platform {
           this.deps.onIdleChange(idle);
         }
         this.window?.publish(this.snapshot());
+        const { salon } = this.sessions.own;
+        if (salon !== null) this.sync.saySlot(salon.game.id);
         this.applyLayer();
       } catch (error) {
         this.deps.journal.write('error', 'platform', 'publish-failed', {
@@ -1476,8 +1478,12 @@ export class Platform {
         : found.members.includes(peer)) &&
       this.ofPeer(slot.head);
     const theirs = this.sync.slotThere(gameId).found?.sha;
+    const game = this.games.get(gameId);
+    const choosing =
+      game !== undefined && this.inSalon(gameId) && mustChoose(this.noteFor(game, 'host'));
     return {
       stuck: this.isStalled(gameId),
+      ...(choosing ? { choosing } : {}),
       left: theirs !== undefined && this.keptOver(gameId, theirs) ? theirs : null,
       found:
         found === null || !ours
@@ -1823,6 +1829,7 @@ export class Platform {
       saveNote: note,
       saveProgress: this.progressOf(gameId, salon.game.save),
       saveSyncing: hasSaves && this.sync.isBusy(gameId),
+      hostChooses: self === 'guest' && this.sync.slotThere(gameId).choosing === true,
       peerCopy: copy === 'unknown' ? null : copy,
       selfReady: salon.ready[self],
       peerReady: salon.ready[other],
@@ -2065,7 +2072,11 @@ export class Platform {
     const before = this.pairing;
     this.pairing = request;
     if (end === 'done') this.toast('paired');
-    else if (end === 'refused' && before !== null) this.toast('pairing-refused');
+    else if (end === 'refused' && before !== null) {
+      // Redemandé plus tard: à l'accueil, sans que la fenêtre surgisse de nouveau.
+      this.postponed.add(before.machineId);
+      this.toast('pairing-refused');
+    }
     this.publish();
   }
 

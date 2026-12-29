@@ -39,7 +39,7 @@ export interface IntentArgs {
   'end:dismiss': null;
   'notice:dismiss': null;
   /** Rattachement: même code, codes différents, plus tard, ou rouvrir la fenêtre. */
-  'pairing:accept': null;
+  'pairing:accept': { readonly code: string };
   'pairing:refuse': null;
   'pairing:later': null;
   'pairing:open': null;

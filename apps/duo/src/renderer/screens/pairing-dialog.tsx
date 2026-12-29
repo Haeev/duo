@@ -18,7 +18,7 @@ export function PairingDialog({ request }: { request: PairingRequestView }): JSX
         testId: 'rattachement-meme',
         disabled: code === null || accepted,
         onClick: () => {
-          void send('pairing:accept', null);
+          if (code !== null) void send('pairing:accept', { code });
         },
       }}
       back={{

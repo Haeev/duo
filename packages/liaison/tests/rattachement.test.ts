@@ -19,11 +19,26 @@ import { runCalleeHandshake, runCallerHandshake } from '../src/handshake.ts';
 import type { CallerSuccess, SelfIdentity } from '../src/handshake.ts';
 import { Link } from '../src/link.ts';
 import { PROFILE_R1, SimNetwork } from '../src/sim/network.ts';
+import type { LinkProfile } from '../src/sim/network.ts';
 
 const THIRD_ID = 'cccccccc-0000-4000-8000-000000000003';
 const code = (machine: Machine): string | null => machine.liaison.pairing.view()?.code ?? null;
+const yes = (machine: Machine): void => {
+  machine.liaison.pairing.accept(code(machine) ?? '');
+};
 const asked = (pair: Pair): boolean => code(pair.mac) !== null && code(pair.pc) !== null;
 
+/** Au nom du partenaire, sans sa clé. */
+const impostor: SelfIdentity = {
+  machine: PC_ID,
+  appVersion: '0.1.0',
+  instance: 'instance-du-faux',
+  pseudo: 'Sacha',
+  color: 'carre',
+  computer: 'FAUX',
+  games: [],
+  duos: [],
+};
 const resumedBy = (value: CallerSuccess): boolean => value.welcome.resumed;
 /** Celle du partenaire, que ses balises donnent en clair. */
 function instanceOf(machine: Machine): string {
@@ -32,8 +47,8 @@ function instanceOf(machine: Machine): string {
 }
 
 /** Le PC revient sans sa mémoire de liaison: même machine, clé perdue. */
-async function reinstalled(seed = 5): Promise<Pair & { before: string }> {
-  const pair = createPair(undefined, seed);
+async function reinstalled(seed = 5, profile?: LinkProfile): Promise<Pair & { before: string }> {
+  const pair = createPair(profile, seed);
   await startPair(pair, 1000);
   expect(isPresent(pair.mac)).toBe(true);
   const before = pair.mac.store.current().pairings[0]?.key ?? '';
@@ -64,11 +79,11 @@ describe('partenaire réinstallé', () => {
   it('un seul oui ne suffit pas; les deux relient, et la nouvelle clé remplace l’ancienne', async () => {
     const pair = await reinstalled();
     advanceUntil(pair.net, () => asked(pair), 8000);
-    pair.mac.liaison.pairing.accept();
+    yes(pair.mac);
     pair.net.clock.advance(1000);
     expect(isPresent(pair.mac) || isPresent(pair.pc)).toBe(false);
     expect(pair.pc.liaison.pairing.view()).toMatchObject({ accepted: false, peerAccepted: true });
-    pair.pc.liaison.pairing.accept();
+    yes(pair.pc);
     advanceUntil(pair.net, () => isPresent(pair.mac) && isPresent(pair.pc), 1000);
     expect(pair.mac.liaison.pairing.view()).toBeNull();
     const [mac, pc] = [pair.mac.store.current().pairings, pair.pc.store.current().pairings];
@@ -139,16 +154,6 @@ describe('un programme qui triche', () => {
       expect(instance).not.toBe('');
       net.removeHost(PC);
       const driver = net.addHost(PC);
-      const self: SelfIdentity = {
-        machine: PC_ID,
-        appVersion: '0.1.0',
-        instance: 'instance-du-vrai',
-        pseudo: 'Sacha',
-        color: 'carre',
-        computer: 'FAUX',
-        games: [],
-        duos: [],
-      };
       const common = { clock: net.clock, config: DEFAULT_CONFIG, random: driver.random };
       let tried = 0;
       let reached = 0;
@@ -158,7 +163,7 @@ describe('un programme qui triche', () => {
           runCalleeHandshake({
             ...common,
             connection,
-            self,
+            self: impostor,
             decide: (hello) => {
               const resume = hello.resume;
               if (resume === undefined) return { kind: 'reject', reason: 'busy' };
@@ -173,7 +178,7 @@ describe('un programme qui triche', () => {
                   runCallerHandshake({
                     ...common,
                     connection: call,
-                    self: { ...self, instance },
+                    self: { ...impostor, instance },
                     resume: { link: resume.link, received: 0 },
                     decideKey: () => ({ kind: 'new-duo-allowed' }),
                     onDone: (result) => {
@@ -197,6 +202,149 @@ describe('un programme qui triche', () => {
       expect(linkStates(mac).slice(before)).not.toContain('connected');
       expect(mac.store.current().pairings).toHaveLength(1);
     }
+  });
+});
+
+describe('ce qui interrompt', () => {
+  it('Duo relancé juste après la première rencontre: la clé ne reste pas provisoire', async () => {
+    for (const who of [PC, MAC])
+      for (let cut = 100; cut <= 900; cut += 10) {
+        const net = new SimNetwork({ profile: PROFILE_R1, seed: 7 });
+        let mac = createMachine(net, MAC, MAC_ID, 'Camille');
+        let pc = createMachine(net, PC, PC_ID, 'Sacha');
+        await Promise.all([mac.liaison.start(), pc.liaison.start()]);
+        net.clock.advance(cut);
+        net.crashHost(who);
+        // Le banc laisse tourner l'horloge du Duo tué: sans cet arrêt, il rappellerait.
+        await stopMachine(net, who === PC ? pc : mac);
+        if (who === PC) pc = createMachine(net, PC, PC_ID, 'Sacha', {}, pc.store.current());
+        else mac = createMachine(net, MAC, MAC_ID, 'Camille', {}, mac.store.current());
+        net.clock.advance(1500);
+        await (who === PC ? pc : mac).liaison.start();
+        advanceUntil(net, () => isPresent(mac) && isPresent(pc), 30_000);
+        net.clock.advance(5000);
+        for (const machine of [mac, pc])
+          expect(machine.store.current().pairings.map((entry) => entry.pending)).toEqual([
+            undefined,
+          ]);
+      }
+  });
+
+  it('coupure pile entre les deux accords, salon ouvert ou non: les deux se retrouvent', async () => {
+    for (const active of [true, false])
+      for (let cut = 0; cut < 200; cut += 10) {
+        const pair = await reinstalled(3, PROFILE_R1);
+        const { net, mac, pc } = pair;
+        mac.liaison.on('partner', () => {
+          mac.liaison.setActive(active);
+        });
+        advanceUntil(net, () => asked(pair), 8000);
+        yes(pc);
+        net.clock.advance(40);
+        yes(mac);
+        net.clock.advance(cut);
+        net.cut(MAC, PC);
+        net.breakConnections(MAC, PC);
+        net.clock.advance(2000);
+        net.restore(MAC, PC);
+        advanceUntil(net, () => isPresent(mac) && isPresent(pc), 30_000);
+        net.clock.advance(5000);
+        expect([mac.liaison.pairing.view(), pc.liaison.pairing.view()]).toEqual([null, null]);
+        const [one, two] = [mac, pc].map((machine) => machine.store.current().pairings);
+        expect(one).toHaveLength(1);
+        expect(two?.[0]?.key).toBe(one?.[0]?.key);
+        expect(one?.[0]?.key).not.toBe(pair.before);
+      }
+  });
+
+  it('un oui ne vaut que pour le code lu, et un second prétendant ne le change pas', async () => {
+    const pair = await reinstalled();
+    advanceUntil(pair.net, () => asked(pair), 8000);
+    const read = code(pair.mac);
+    const fake = createMachine(pair.net, '192.168.1.66', PC_ID, 'Sacha');
+    await fake.liaison.start();
+    for (let turn = 0; turn < 200; turn += 1) {
+      pair.net.clock.advance(100);
+      expect(code(pair.mac)).toBe(read);
+    }
+    pair.mac.liaison.pairing.accept('000000');
+    expect(pair.mac.liaison.pairing.view()?.accepted).toBe(false);
+  });
+
+  it('refusé par un imposteur, le vrai ordinateur réinstallé se présente encore', async () => {
+    const pair = createPair();
+    await startPair(pair, 1000);
+    await stopMachine(pair.net, pair.pc);
+    const fake = createMachine(pair.net, '192.168.1.66', PC_ID, 'Sacha');
+    await fake.liaison.start();
+    advanceUntil(pair.net, () => code(pair.mac) !== null && code(fake) !== null, 8000);
+    fake.liaison.pairing.refuse();
+    pair.net.clock.advance(1000);
+    await stopMachine(pair.net, fake);
+    const pc = createMachine(pair.net, PC, PC_ID, 'Sacha');
+    await pc.liaison.start();
+    advanceUntil(pair.net, () => asked({ ...pair, pc }), 10_000);
+    // Refusé ici par erreur: il revient aussi, une minute plus tard.
+    pair.mac.liaison.pairing.refuse();
+    pair.net.clock.advance(50_000);
+    expect(pair.mac.liaison.pairing.view()).toBeNull();
+    advanceUntil(pair.net, () => asked({ ...pair, pc }), 30_000);
+  });
+
+  it('adresse saisie pendant la demande: jamais « déjà relié »', async () => {
+    const pair = await reinstalled();
+    advanceUntil(pair.net, () => asked(pair), 8000);
+    expect(await pair.mac.liaison.connectTo(PC)).toMatchObject({ ok: false });
+  });
+
+  it('un inconnu lent à répondre ne prend pas la place du partenaire revenu entre-temps', async () => {
+    const pair = createPair();
+    await startPair(pair, 1000);
+    const { net, mac } = pair;
+    const memory = pair.pc.store.current();
+    await stopMachine(net, pair.pc);
+    net.clock.advance(3000);
+    const driver = net.addHost('192.168.1.66');
+    let release = (): void => undefined;
+    driver.dialer.dial({ host: MAC, port: DEFAULT_CONFIG.basePort }, 1000, {
+      onFail: () => undefined,
+      onOpen: (connection) => {
+        let frames = 0;
+        const slow = Object.create(connection) as typeof connection;
+        slow.setHandlers = (handlers) => {
+          connection.setHandlers(handlers);
+        };
+        slow.close = (status, reason) => {
+          connection.close(status, reason);
+        };
+        slow.send = (frame) => {
+          frames += 1;
+          if (frames === 1) connection.send(frame);
+          else
+            release = () => {
+              connection.send(frame);
+            };
+        };
+        runCallerHandshake({
+          clock: net.clock,
+          config: DEFAULT_CONFIG,
+          random: driver.random,
+          connection: slow,
+          self: impostor,
+          decideKey: () => ({ kind: 'new-duo-allowed' }),
+          onDone: () => undefined,
+        });
+      },
+    });
+    net.clock.advance(50);
+    const real = createMachine(net, PC, PC_ID, 'Sacha', {}, memory);
+    await real.liaison.start();
+    advanceUntil(net, () => isPresent(mac) && isPresent(real), 4000);
+    const seen = linkStates(mac).length;
+    release();
+    net.clock.advance(2000);
+    expect(linkStates(mac).slice(seen)).not.toContain('absent');
+    expect(mac.liaison.pairing.view()).toBeNull();
   });
 });
 
@@ -238,8 +386,8 @@ describe('usurpation', () => {
     const both = { ...pair, pc: third };
     advanceUntil(pair.net, () => asked(both), 8000);
     expect(pair.mac.liaison.pairing.view()).toMatchObject({ kind: 'unknown', machine: THIRD_ID });
-    pair.mac.liaison.pairing.accept();
-    third.liaison.pairing.accept();
+    yes(pair.mac);
+    yes(third);
     advanceUntil(pair.net, () => isPresent(pair.mac) && isPresent(third), 1000);
     // Le partenaire d'avant garde sa clé.
     expect(

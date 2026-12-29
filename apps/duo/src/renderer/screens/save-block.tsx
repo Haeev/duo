@@ -17,13 +17,9 @@ import { Dialog, Icon } from '../ui/components';
 
 /** L'hôte ne peut pas lancer: comparaison en cours, ou partie d'une version plus récente du jeu. */
 export function saveReason(salon: SalonView, peerName: string): string | null {
-  if (salon.role !== 'host') {
-    // Son « C'est parti » serait annulé par le choix de l'hôte: autant qu'il le sache avant.
-    const { saveNote: note } = salon;
-    const pending =
-      note?.kind === 'choice' || (note?.kind === 'found' && !note.left && note.doubt !== 'date');
-    return pending ? t.sauvegardes.choix.attendHote(peerName) : null;
-  }
+  // Son « C'est parti » serait annulé par le choix de l'hôte: autant qu'il le sache avant.
+  if (salon.role !== 'host')
+    return salon.hostChooses ? t.sauvegardes.choix.attendHote(peerName) : null;
   if (salon.saveSyncing) return t.sauvegardes.comparaison;
   if (salon.saveNote?.kind === 'stuck') return t.sauvegardes.disqueMuet;
   if (

@@ -147,7 +147,7 @@ export class NetworkLiaison implements Liaison {
     subscribe: (listener) => {
       this.pairingListener = listener;
     },
-    accept: () => this.link?.pairing.accept(),
+    accept: (code) => this.link?.pairing.accept(code),
     refuse: () => this.link?.pairing.refuse(),
   };
 

@@ -278,6 +278,8 @@ export interface SalonView {
   readonly saveProgress: number | null;
   /** Les deux ordinateurs comparent encore leurs sauvegardes de ce jeu. */
   readonly saveSyncing: boolean;
+  /** Invité: l'hôte doit d'abord choisir une partie; un « C'est parti » d'ici serait annulé. */
+  readonly hostChooses: boolean;
   /**
    * Hôte: la même partie est-elle aussi chez l'autre ? `null`: rien à dire (pas de sauvegarde,
    * personne en face). `unsupported`, dit aussi à l'invité: son Duo est trop ancien pour en

@@ -30,7 +30,8 @@ export type PairingEnd = 'done' | 'refused' | 'gone';
 export interface PairingApi {
   view(): PairingView | null;
   subscribe(listener: (view: PairingView | null, end: PairingEnd | null) => void): () => void;
-  accept(): void;
+  /** `code`: celui que le joueur a sous les yeux; sans effet si la demande a changé depuis. */
+  accept(code: string): void;
   refuse(): void;
 }
 

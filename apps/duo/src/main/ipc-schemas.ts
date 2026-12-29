@@ -31,7 +31,7 @@ export const INTENT_SCHEMAS: {
   'match:panel-close': NoArgument,
   'end:dismiss': NoArgument,
   'notice:dismiss': NoArgument,
-  'pairing:accept': NoArgument,
+  'pairing:accept': v.object({ code: v.pipe(v.string(), v.regex(/^\d{6}$/)) }),
   'pairing:refuse': NoArgument,
   'pairing:later': NoArgument,
   'pairing:open': NoArgument,

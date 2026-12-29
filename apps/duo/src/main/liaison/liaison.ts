@@ -131,6 +131,6 @@ export interface PairingControl {
   subscribe(
     listener: (request: PairingRequest | null, end: 'done' | 'refused' | 'gone' | null) => void,
   ): void;
-  accept(): void;
+  accept(code: string): void;
   refuse(): void;
 }

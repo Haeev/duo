@@ -138,6 +138,7 @@ const SALON: SalonView = {
   saveNote: null,
   saveProgress: 0.35,
   saveSyncing: false,
+  hostChooses: false,
   peerCopy: 'up-to-date',
   saveChoice: 'continue',
   save: GAME.lastSave,
@@ -525,6 +526,7 @@ function scenarioState(name: string | null): AppState {
         salon: {
           ...SALON,
           role: name === 'salon-choix' ? 'host' : 'guest',
+          hostChooses: name === 'salon-choix-invite',
           setAside: [],
           peerCopy: null,
           saveNote: {
@@ -608,6 +610,7 @@ function scenarioState(name: string | null): AppState {
         salon: {
           ...SALON,
           role: name === 'salon-sauvegarde-retrouvee-invite' ? 'guest' : 'host',
+          hostChooses: name === 'salon-sauvegarde-retrouvee-invite',
           peerCopy: null,
           save: { label: 'Aubrune, jour 39, 7 h 30', writtenAt: Date.now() - 170_000_000 },
           moreCopies: true,
@@ -642,6 +645,7 @@ function scenarioState(name: string | null): AppState {
         salon: {
           ...base.salon,
           role: name.endsWith('-invite') ? 'guest' : 'host',
+          hostChooses: name.endsWith('-invite') && !name.includes('-doute'),
           saveChoice: name.includes('-neuve') ? 'new' : 'continue',
           saveNote: name.startsWith('salon-retrouvee-sans-elle')
             ? {

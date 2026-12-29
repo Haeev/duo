@@ -62,6 +62,9 @@ const ready = async (machine: Machine): Promise<boolean> =>
 const compared = (net: SimNetwork, machine: Machine): Promise<void> =>
   until(net, 'comparées', () => machine.state().salon?.saveSyncing === false);
 
+const sayYes = (machine: Machine): Promise<unknown> =>
+  machine.platform.handleIntent('pairing:accept', { code: machine.state().pairing?.code ?? '' });
+
 /** Un ordinateur inconnu en face d'un partenaire connu: le même code s'affiche des deux côtés. */
 async function sameCode(net: SimNetwork, one: Machine, two: Machine): Promise<void> {
   const code = (machine: Machine): string | null => machine.state().pairing?.code ?? null;
@@ -252,7 +255,7 @@ describe('LIMITE-1: le manque survit à la fermeture de Duo', () => {
     await other.platform.refreshSaveSummaries();
     running = { net, machines: [other, b] };
     await sameCode(net, other, b);
-    for (const machine of [other, b]) await machine.platform.handleIntent('pairing:accept', null);
+    for (const machine of [other, b]) await sayYes(machine);
     await together(net, other, b);
     await openSalon(net, b, other);
     await compared(net, b);
@@ -310,7 +313,7 @@ describe('LIMITE-1: le manque survit à la fermeture de Duo', () => {
     await b.platform.handleIntent('salon:open', { gameId: GAME_ID });
     await nothing();
     // Un seul des deux dit oui: toujours rien.
-    await other.platform.handleIntent('pairing:accept', null);
+    await sayYes(other);
     await nothing();
     // Les codes différaient: tout se ferme, et ne se redemande pas.
     await b.platform.handleIntent('pairing:refuse', null);

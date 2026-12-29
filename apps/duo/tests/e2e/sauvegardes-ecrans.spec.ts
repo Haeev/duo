@@ -728,7 +728,7 @@ test('HO02, HO06: trente sauvegardes sans nom: distinguées, repliées, et la li
   await page.getByTestId('sauvegarde-copies').click();
   const rows = page.getByTestId('copie-ligne');
   await expect(rows).toHaveCount(7);
-  await expect(page.getByTestId('copies-liste')).toContainText('date faussée');
+  await expect(page.getByTestId('copies-liste')).toContainText('peut-être faussée');
   await fits(page);
   await shot(page, '53-sauvegardes-sans-nom');
   await page.getByTestId('copies-sans-nom').click();
@@ -737,7 +737,7 @@ test('HO02, HO06: trente sauvegardes sans nom: distinguées, repliées, et la li
   expect(new Set(names).size).toBe(32);
   // La date fausse n'est pas lue pour vraie, et une date inconnue ne se devine pas.
   const wrong = rows.filter({ hasText: 'jour 12' }).getByTestId('copie-reprendre');
-  await expect(wrong).toHaveAccessibleName(/date faussée/);
+  await expect(wrong).toHaveAccessibleName(/peut-être faussée/);
   const last = rows.last().getByTestId('copie-reprendre');
   await expect(last).toHaveAccessibleName(/date inconnue/);
   await last.click();

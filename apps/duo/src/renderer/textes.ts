@@ -231,7 +231,7 @@ export const t = {
       fr`Un ordinateur au nom ${de(name)} attend d'être relié à celui-ci.`,
     rouvrir: 'Comparer les codes',
     relies: fr`Vos deux ordinateurs sont reliés.`,
-    refuse: fr`Les codes sont différents : les ordinateurs ne sont pas reliés. Rien n'a été envoyé ni effacé.`,
+    refuse: fr`Les codes sont différents : rien n'a été envoyé ni effacé. L'accueil te reproposera la comparaison dans une minute.`,
   },
   presence: {
     la: (name: string): string => `${name} est là`,
@@ -490,7 +490,7 @@ export const t = {
     plusRecenteCourt: fr`Mets le jeu à jour pour reprendre cette partie.`,
     ouvrirCopies: (count: number): string =>
       count === 0 ? 'Autres sauvegardes gardées' : `Reprendre une autre sauvegarde (${count})`,
-    dateFaussee: fr`date faussée par un changement d'heure`,
+    dateFaussee: fr`date incertaine, peut-être faussée par un changement d'heure`,
     change: fr`La sauvegarde affichée vient de changer : relis avant de choisir.`,
     /** Invité, quand l'hôte a choisi une partie neuve: la sienne n'est nommée nulle part ailleurs. */
     dejaLa: (current: string): string => fr`Partie déjà enregistrée : ${current}.`,
