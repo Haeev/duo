@@ -331,6 +331,8 @@ export const TEXTS = {
       title: '«\u00a0{suite}\u00a0»',
       others: ' et d’autres',
     },
+    /** Premier refus d'un plat gardé pour l'histoire, une fois (`astuce-plat-garde.ts`). */
+    mealHint: 'Tu peux le manger depuis le sac.',
     /** Rappel de la course, une fois (`astuce-course.ts`); `{touche}` selon le clavier réel. */
     runHint: 'Maintiens {touche} pour courir (ça creuse un peu l’appétit)',
   },

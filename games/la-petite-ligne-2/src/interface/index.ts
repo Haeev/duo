@@ -45,6 +45,7 @@ import type { Lot } from './a-la-demande';
 import { createGameMenu, type GameMenuPlatform } from './menu-jeu/ecran';
 import { handleEscape } from './menu-jeu/echap';
 import { createRunHint } from './astuce-course';
+import { createMealHint } from './astuce-plat-garde';
 import { createDecisionBanner, decisionTitle } from './rappel-decision';
 import { createAgendaHud, formatHour } from './annonce';
 import { findProp } from '../simulation/noyau/obstacles';
@@ -263,6 +264,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
   const agenda = createAgendaHud(layer, view.content);
   let glanceUntil = -1;
   const runHint = createRunHint(view.content, options.storage);
+  const mealHint = createMealHint(options.storage);
   // Répliques qui ouvrent un écran (`opens` des données): la table des écrans ouvrables.
   const dialogueScreens = createDialogueScreens(
     {
@@ -601,6 +603,8 @@ export function createInterface(options: InterfaceOptions): GameInterface {
           !shownInDeco
         )
           hud.refusal(now, refusalLine(event.reason, event.target));
+        if (event.player === me && event.reason === 'quest-meal' && mealHint.first())
+          hud.queueNotice('sac', TEXTS.notices.mealHint);
         // Un train est attendu: la fiche du véhicule dit pourquoi il ne part pas.
         if (event.player === me && event.reason === 'train-due' && event.target !== null) {
           const world = view.world();
