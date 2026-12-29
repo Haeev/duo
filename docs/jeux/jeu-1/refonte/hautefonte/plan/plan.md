@@ -607,6 +607,25 @@ La rue commerçante de jour est commentée dans `12-densite.md`, section 8.
 | quilles-cour-loge | tonneau-des-quilles | 69,5; 398,5 | 0, 1, 1 | une fiche de jeu de la cour (gabarit jeu-de-cafe) |
 <!-- genere:densite-attente:fin -->
 
+### 5.6 La rue commerçante tient ses seuils de jour: proposition du 2026-12-29, rien de posé
+
+![La rue de la Lampisterie, vue du dessus](rue-de-la-lampisterie.png)
+
+Source: `dessiner_lampisterie.py`, avec la mesure de `dessiner_plan.py` telle qu'elle est. Relevé des huit cadres aux trois heures et raison de chaque objet: `rue-de-la-lampisterie-releve.md`.
+
+| Heure | Centres qui tiennent, avant | Après | Après, hors carrefour |
+|---|---|---|---|
+| 8 h 15 | 6 sur 224 (3 %) | 155 sur 224 (69 %) | 131 sur 168 (78 %) |
+| 12 h 15 | 6 sur 224 (3 %) | 155 sur 224 (69 %) | 131 sur 168 (78 %) |
+| 18 h | 6 sur 224 (3 %) | 155 sur 224 (69 %) | 131 sur 168 (78 %) |
+
+- **Pas de figure nouvelle.** Un commerçant demande un portrait (26 ko), il reste 18 ko sous le plafond des portraits. On y fait donc ce qui se passe de vendeur: commander aux deux guéridons de Suzon, fouiller ou prendre dans cinq caisses et deux seaux, se réchauffer, boire à la pompe.
+- **Le carrefour ne tient pas** (24 centres sur 56). On ne pose rien sur la chaussée; le refuge ne porte que deux choses à lire. Les 95 % du cahier sont donc hors d'atteinte avec la mesure actuelle, qui compte le carrefour comme une rue commerçante.
+- **La mesure ne lit pas les heures**: ses trois lignes sont les mêmes parce que tout ce qui est proposé est sorti à ces trois heures. Le relevé par cadre, lui, tient compte des heures.
+- **Quatre objets déjà posés** (ardoise du tabac, présentoir, avis du dortoir, avis de Belair) se lisent mais ont un type que la mesure ne voit pas. Le plan les compte sous leur ancien type: il faut pour cela que le texte se pose objet par objet (travail du senior). Les ardoises et affiches proposées en dépendent aussi pour répondre.
+- **À faire avant la pose**: une fiche de fouille par caisse et par seau, avec des trouvailles de peu de valeur et une fois par jour; la brique « commander » sur les guéridons; les quatre journaux posés sur une caisse, pas au sol. Déplacer le banc de la Cité d'un mètre au sud (y 431) et l'horloge de 0,4 m (y 432,9), pour laisser 1,7 m au feu.
+- **Pas compté, à demander au lot Foule**: livreurs, chalands qui entrent et sortent, crieur de journaux en personne, banc occupé.
+
 ## 6. Distances et temps de marche, confrontés à l'horloge
 
 Une minute de jeu dure 2,1 s réelles: on y fait 3,1 m. Les distances « du dossier 03 » sont celles d'avant la section 11.
