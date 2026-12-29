@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "id": "ardoise-de-marche",
+  "name": "Ardoise de marché",
+  "model": "shop-slate",
+  "pourquoi": "À côté d'un étal: elle renvoie à ses prix, sans en écrire de faux.",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "metropole",
+  "bricks": [
+    {
+      "brick": "read",
+      "verb": "Lire l'ardoise",
+      "title": "Les prix du jour",
+      "rotation": "day",
+      "texts": [
+        "Prix affichés sur l'étal. Le sourire est compris.",
+        "Cueilli hier, porté cette nuit, vendu ce matin. À vous de jouer.",
+        "On choisit avec les yeux. Les mains, après avoir payé.",
+        "Ce qui est vendu est bon. Ce qui reste aussi, mais ça se vexe."
+      ]
+    }
+  ],
+  "placement": {
+    "family": "panneau"
+  }
+}

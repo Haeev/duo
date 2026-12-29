@@ -2,10 +2,11 @@
  * Lire et écrire le dossier de plan d'un lieu (`donnees-src/lieux/<lieu>/plan/`, ADR 0024), et
  * ce que la chaîne lit des données du jeu (fiches de meubles, fiches de bâtiments).
  */
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as v from 'valibot';
+import { ecrireTout } from './ecriture.ts';
 import { EnsembleSchema, type Ensemble } from './ensembles.ts';
 import { mettreEnForme } from './format.ts';
 import { retoucher } from './retouche.ts';
@@ -144,11 +145,7 @@ export function ecrirePlan(
   plan: PlanSource,
   textes: ReadonlyMap<string, string> = textesAEcrire(dossier, plan),
 ): string[] {
-  for (const [chemin, texte] of textes) {
-    const file = path.join(dossier, chemin);
-    mkdirSync(path.dirname(file), { recursive: true });
-    writeFileSync(file, texte);
-  }
+  ecrireTout(new Map([...textes].map(([chemin, texte]) => [path.join(dossier, chemin), texte])));
   return [...textes.keys()];
 }
 

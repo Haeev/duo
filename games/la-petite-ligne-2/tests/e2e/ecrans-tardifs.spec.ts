@@ -115,13 +115,17 @@ test('quilles: la première boule attend l’écran de l’invité, et cela se l
   const journal = new Journal('ecrans-tardifs-quilles-releves.txt');
   // Refusé d'abord (son lot est perdu quand la partie commence), puis retenu.
   let held = false;
+  let refused = 0;
   const slow: Route[] = [];
   const duo = await startDuo(browser, 'ecrans-tardifs-quilles', {
     save: 'aubrune-recette',
     onGuestPage: async (page: Page) => {
       await page.context().route(LOT, async (route) => {
         if (held) slow.push(route);
-        else await route.abort();
+        else {
+          refused += 1;
+          await route.abort();
+        }
       });
     },
   });
@@ -138,6 +142,8 @@ test('quilles: la première boule attend l’écran de l’invité, et cela se l
     expect(await aimAt(duo, h, barrel, barrel.id, journal), 'tonneau visé').toBe(true);
     expect(await aimAt(duo, g, barrel, barrel.id, journal), 'tonneau visé').toBe(true);
     // L'invité n'a pas encore la bulle de l'invitation: un avis lui dit de rejoindre au tonneau.
+    // Les trois essais du chargement refusés: le dernier, retenu, n'aurait que ses dix secondes.
+    await expect.poll(() => refused, { timeout: 40_000 }).toBe(3);
     held = true;
     await host.press('Space');
     await expect(guest.game().locator('.lpl-ui .notice')).toContainText(

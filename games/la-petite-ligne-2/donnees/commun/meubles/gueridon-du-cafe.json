@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "id": "gueridon-du-cafe",
+  "name": "Table du café",
+  "model": "marble-pedestal",
+  "pourquoi": "Le guéridon de trottoir du café de la Lampisterie: on commande à table, Suzon sert depuis son zinc.",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "metropole",
+  "top": 0.75,
+  "bricks": [
+    {
+      "brick": "shop",
+      "shop": "cafe-de-la-lampisterie"
+    }
+  ],
+  "placement": {
+    "family": "table",
+    "tabletop": {
+      "width": 0.5,
+      "depth": 0.5
+    }
+  }
+}

@@ -133,7 +133,7 @@
         {
           "id": "pompe",
           "objective": "Débarbouille-toi à la pompe de la place.",
-          "doneText": "La toilette est faite, à la pompe.",
+          "doneText": "L'un de vous est propre. La pompe sert aux deux.",
           "target": {
             "point": "pl"
           },
@@ -158,7 +158,7 @@
         {
           "id": "outils",
           "objective": "Basile prête des outils: passe à son atelier, de l'autre côté de la voie.",
-          "doneText": "Basile a prêté ses outils.",
+          "doneText": "Basile prête hache et bêche à qui passe le voir.",
           "target": {
             "villager": "basile"
           },
@@ -216,7 +216,7 @@
         {
           "id": "besaces",
           "objective": "Solange a quelque chose pour vous, à la mercerie.",
-          "doneText": "Solange a donné les besaces.",
+          "doneText": "Une besace est donnée. L'autre attend chez Solange.",
           "target": {
             "villager": "solange"
           },
@@ -583,7 +583,7 @@
         {
           "id": "reponse",
           "objective": "Raconte la nuit à Firmin.",
-          "doneText": "Firmin l'a dit: c'était le vent. Sûrement.",
+          "doneText": "Firmin l'a dit : c'était le vent. Sûrement.",
           "target": {
             "villager": "firmin"
           },

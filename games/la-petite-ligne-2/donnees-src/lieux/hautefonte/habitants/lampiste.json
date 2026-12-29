@@ -1,0 +1,101 @@
+{
+  "schema": 1,
+  "id": "lampiste",
+  "name": "Isidore Quinquet",
+  "temper": "dreamy",
+  "look": {
+    "shape": "elder-medium",
+    "skin": 2,
+    "pieces": [
+      {
+        "slot": "body",
+        "id": "body-base",
+        "colors": []
+      },
+      {
+        "slot": "head",
+        "id": "head-round",
+        "colors": [7, 0]
+      },
+      {
+        "slot": "hair",
+        "id": "hair-side-part",
+        "colors": [8]
+      },
+      {
+        "slot": "top",
+        "id": "top-sweater",
+        "colors": [17]
+      },
+      {
+        "slot": "accessory",
+        "id": "accessory-vest",
+        "colors": [5]
+      },
+      {
+        "slot": "bottom",
+        "id": "bottom-trousers",
+        "colors": [22]
+      },
+      {
+        "slot": "shoes",
+        "id": "shoes-pebble",
+        "colors": [2, 1]
+      }
+    ]
+  },
+  "stands": "poste-lampiste",
+  "voice": "shy",
+  "pocketsFull": "Tu n'as plus de place. Reviens les mains vides, elles éclairent mieux.",
+  "life": {
+    "home": "g-lampisterie-o-e",
+    "schedule": [
+      {
+        "from": 530,
+        "to": 540,
+        "at": {
+          "seat": "ville-tabouret-lampiste"
+        },
+        "activity": "sortir-ses-lampes",
+        "gesture": null
+      },
+      {
+        "from": 540,
+        "to": 1140,
+        "at": {
+          "seat": "ville-tabouret-lampiste"
+        },
+        "activity": "tenir-la-lampisterie",
+        "gesture": null,
+        "shop": "lampisterie-quinquet"
+      },
+      {
+        "from": 1140,
+        "to": 530,
+        "at": {
+          "indoors": "g-lampisterie-o-e"
+        },
+        "activity": "rentrer",
+        "gesture": null
+      }
+    ],
+    "greeting": "joy",
+    "reactions": [
+      {
+        "act": "runs",
+        "emote": "surprise"
+      },
+      {
+        "act": "dirty",
+        "emote": "smell"
+      }
+    ],
+    "gifts": {
+      "loved": ["bille-d-agate"],
+      "liked": ["pomme"],
+      "disliked": []
+    },
+    "arrives": null,
+    "leaves": null
+  }
+}

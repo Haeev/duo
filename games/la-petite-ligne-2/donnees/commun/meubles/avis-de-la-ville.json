@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "id": "avis-de-la-ville",
+  "name": "Avis de la ville",
+  "model": "chalk-board",
+  "pourquoi": "À la sortie du porche et autour de la place: ce que la ville offre vraiment, à ses vraies heures.",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "metropole",
+  "bricks": [
+    {
+      "brick": "read",
+      "verb": "Lire l'affiche",
+      "title": "Ville de Hautefonte",
+      "rotation": "week",
+      "texts": [
+        "Marché du terre-plein, boulevard de la Mirande: tous les jours de 7 h à 19 h, le dimanche jusqu'à 13 h.",
+        "Café de la Lampisterie, ouvert jusqu'à une heure du matin. Les bavards ferment avec la patronne.",
+        "Pain frais dès 6 h 30, boulangerie du Terminus. Les pigeons de la ville le recommandent.",
+        "Un lit pour la nuit: dortoir des cheminots, 14, rue de la Lampisterie. C'est gratuit.",
+        "Tourtes: au parvis de 11 h à 19 h, rue de la Lampisterie de 20 h à 23 h. C'est la même marchande."
+      ]
+    }
+  ],
+  "placement": {
+    "family": "panneau"
+  }
+}

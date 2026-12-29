@@ -3,7 +3,7 @@
   Joséphine « Jo » Adjovi, 45 ans, conductrice du tramway d'Hautefonte: chaleureuse et ponctuelle, sourire au repos, casquette plate et gilet vert bouteille à boutons de laiton sur col roulé craie de sa fiche, à la main ses deux cloches de laiton, une grave et une aiguë (sa voix: une cloche à deux notes). Chignon noir roulé sur la nuque: haut comme sur sa fiche, il ne tiendrait pas sous la casquette. Peau acajou (lèvres claires).
   Calques d'expression: neutre, content, soucieux, surpris, fache.
 -->
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 190 230" data-trait="6" data-pas="1.3" data-tremble="0.45" data-halo="4" data-compact="1">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 190 230" data-trait="6" data-pas="4.4" data-tremble="0.45" data-halo="4" data-compact="1">
   <ellipse id="chignon" cx="152" cy="116" rx="17" ry="19" fill="#2B2523"/>
   <path data-clip="chignon" data-w="0" d="M154 96 Q172 116 154 138 L178 138 L178 96 Z" fill="#231A17"/>
   <path id="haut" d="M8 232 Q12 182 54 166 L136 166 Q178 182 182 232 Z" fill="#F3EDE0"/>

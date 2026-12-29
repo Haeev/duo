@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "id": "tarifs-de-la-consigne",
+  "name": "Tarifs de la consigne",
+  "model": "chalk-board",
+  "pourquoi": "En face du comptoir de Gaspard: on les lit en attendant son tour.",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "metropole",
+  "bricks": [
+    {
+      "brick": "read",
+      "verb": "Lire les tarifs",
+      "title": "Consigne",
+      "rotation": "day",
+      "texts": [
+        "On garde tout, sauf les secrets et le poisson.",
+        "Valise: au poids. Malle: au poids. Parapluie: à la tête du parapluie.",
+        "L'agent est là de 5 h à minuit. À midi, il déjeune sur le banc d'en face et vous voit quand même."
+      ]
+    }
+  ],
+  "placement": {
+    "family": "panneau"
+  }
+}

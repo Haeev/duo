@@ -869,7 +869,7 @@ describe('écrans à la demande: lot perdu', () => {
       table,
       input: {
         isDown: (action) => down.has(action),
-        keysOf: () => [],
+        keysOf: (action) => (action === 'act' ? ['Space'] : []),
         pointer: { x: 0, y: 0, left: false },
       },
     });
@@ -900,6 +900,142 @@ describe('écrans à la demande: lot perdu', () => {
     down.clear();
     m.frames(2);
     expect(intents(m, 'skittles_throw'), 'une vraie boule part').toHaveLength(1);
+  });
+
+  it('la fenêtre perd le focus pendant le dosage: rien ne part, la jauge retombe chez les deux', () => {
+    const { m, table, down } = alone();
+    m.emit(started([0, 1]));
+    m.frames(3);
+    down.add('act');
+    m.frames(12);
+    expect(table.gauge(), 'il dose').not.toBeNull();
+    const aims = (): Intent[] => intents(m, 'skittles_aim');
+    expect(aims().at(-1)).not.toMatchObject({ gauge: null });
+    // Alt+Tab: le SDK relâche tout, puis la page l'apprend (ou l'inverse).
+    down.clear();
+    m.keys.dispatchEvent(new Event('blur'));
+    m.frames(5);
+    expect(intents(m, 'skittles_throw')).toEqual([]);
+    expect(table.gauge()).toBeNull();
+    expect(aims().at(-1), 'jauge retombée chez le guetteur').toMatchObject({ gauge: null });
+    down.add('act');
+    m.frames(6);
+    down.clear();
+    m.frames(2);
+    expect(intents(m, 'skittles_throw'), 'une vraie boule part').toHaveLength(1);
+  });
+
+  it('EX01: touches relâchées par Duo (carnet de séance, pause en retard): la boule ne part pas', () => {
+    const { m, table, down } = alone();
+    const real = (type: 'keydown' | 'keyup'): void => {
+      if (type === 'keydown') down.add('act');
+      else down.delete('act');
+      m.keys.dispatchEvent(new KeyboardEvent(type, { code: 'Space' }));
+    };
+    m.emit(started([0, 1]));
+    m.frames(3);
+    real('keydown');
+    m.frames(12);
+    expect(table.gauge(), 'il dose').not.toBeNull();
+    // Ctrl+N: le SDK relâche tout, sans touche levée, ni pause, ni perte de focus.
+    down.clear();
+    m.frames(5);
+    expect(intents(m, 'skittles_throw')).toEqual([]);
+    expect(table.gauge()).toBeNull();
+    // La touche levée plus tard, sous le carnet, ne lance rien non plus.
+    m.keys.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space' }));
+    m.frames(3);
+    expect(intents(m, 'skittles_throw')).toEqual([]);
+    real('keydown');
+    m.frames(6);
+    real('keyup');
+    m.frames(2);
+    expect(intents(m, 'skittles_throw'), 'une vraie boule part').toHaveLength(1);
+  });
+
+  const rolledBall = (ball: number): GameEvent =>
+    ({
+      ...{ type: 'skittles_rolled', game: 'quilles-de-la-halte', ball, player: ball % 2 },
+      ...{ announced: null, aimTenths: 0, spin: 0, forceMilli: 700, fallenMask: 1, points: 1 },
+      ...{ total: ball + 1, special: [] },
+    }) as unknown as GameEvent;
+  const announcedPin = (player: 0 | 1, pin: string | null): GameEvent =>
+    ({ type: 'skittles_announced', player, pin }) as unknown as GameEvent;
+
+  it('EX02: annoncer, changer ou retirer son annonce se lit, chez les deux, boule en route ou non', () => {
+    const { m, table, down } = alone();
+    m.emit(started([1, 0]));
+    m.frames(3);
+    const tap = (action: string): void => {
+      down.add(action);
+      m.frames(1);
+      down.delete(action);
+      m.frames(1);
+    };
+    // Guetteur: il choisit pendant que rien ne roule, puis fait le tour jusqu'à « aucune ».
+    tap('up');
+    expect(consigne(m)).toMatch(/^Annoncée: quille /);
+    tap('down');
+    expect(consigne(m)).toBe('Aucune annonce');
+    // L'annonce de l'autre se lit aussi, même pendant que la boule roule.
+    m.emit(rolledBall(0));
+    m.frames(2);
+    expect(table.ready(), 'elle roule encore').toBe(false);
+    m.emit(announcedPin(1, '3'));
+    m.frames();
+    expect(consigne(m)).toBe('Annoncée: quille 3');
+  });
+
+  it('EX03: le lanceur sort, l’annonce de celui qui reste tient, chez l’hôte comme à l’écran', () => {
+    const duo = skittlesDuo([screenLot, screenLot]);
+    duo.turns(2);
+    duo.start();
+    duo.turns(2);
+    duo.play(0, THROW);
+    wait(duo.sim, 12);
+    duo.turns(300);
+    // Boule 2: l'invité lance, l'hôte annonce, puis l'invité sort.
+    duo.play(0, { type: 'skittles_announce', pin: '3' });
+    const index = duo.tables[0].announced();
+    expect(index).toBeGreaterThanOrEqual(0);
+    duo.play(1, { type: 'skittles_quit' });
+    duo.turns(2);
+    expect(matchOf(duo.sim.world)?.present).toEqual([true, false]);
+    expect(matchOf(duo.sim.world)?.announced).toBe(index);
+    expect(duo.tables[0].announced()).toBe(index);
+  });
+
+  it('EX04: boule lâchée au moment où l’autre quitte: elle revient sur la ligne', () => {
+    const { m, table } = alone();
+    m.emit(started([0, 1]));
+    m.frames();
+    table.localThrow({ aimTenths: 0, spin: 0, forceMilli: 700 });
+    expect(table.show()).not.toBeNull();
+    m.emit(ended);
+    m.frames(2);
+    expect(table.show()).toBeNull();
+    expect(table.ready()).toBe(true);
+  });
+
+  it('EX06: la consigne en attente ne survit pas à la partie', () => {
+    const { m } = alone();
+    m.emit({ ...started([0, 1]), honor: true } as unknown as GameEvent);
+    m.frames(3);
+    expect(consigne(m)).toContain('sonne creux');
+    m.emit(ended);
+    m.frames(20);
+    m.key('Backspace');
+    m.emit(started([0, 1]));
+    m.frames(3);
+    expect(consigne(m), 'tronc regarni').not.toContain('sonne creux');
+    m.emit(ended, {
+      type: 'skittles_invited',
+      game: 'quilles-de-la-halte',
+      by: 1,
+      seconds: 60,
+    } as unknown as GameEvent);
+    m.frames(2);
+    expect(m.shows('.lpl-quilles-consigne')).toBe(false);
   });
 
   it('EU03: le guetteur sorti emporte son annonce', () => {

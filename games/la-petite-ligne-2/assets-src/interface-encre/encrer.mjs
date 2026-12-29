@@ -149,6 +149,23 @@ function inkInPage(opts) {
       steps.push(ints[i][0] - ints[i - 1][0], ints[i][1] - ints[i - 1][1]);
     return `M${glue(ints[0])}l${glue(steps)}z`;
   };
+  /** Retire les points à moins de 0,12 de la corde (un huitième de pixel au plus à l'écran). */
+  const thin = (pts) => {
+    if (pts.length < 3) return pts;
+    const a = pts[0];
+    const b = pts.at(-1);
+    const l = dist(a, b);
+    let far = 0;
+    let at = 0;
+    for (let i = 1; i < pts.length - 1; i += 1) {
+      const p = pts[i];
+      const cross = (b[0] - a[0]) * (a[1] - p[1]) - (a[0] - p[0]) * (b[1] - a[1]);
+      const d = l > 0 ? Math.abs(cross) / l : dist(a, p);
+      if (d > far) [far, at] = [d, i];
+    }
+    if (far <= 0.12) return [a, b];
+    return [...thin(pts.slice(0, at + 1)).slice(0, -1), ...thin(pts.slice(at))];
+  };
   const polyD = (poly) => {
     const p = area(poly) < 0 ? poly.slice().reverse() : poly;
     const kept = [p[0]];
@@ -156,7 +173,7 @@ function inkInPage(opts) {
       if (dist(p[i], kept.at(-1)) < opts.minSeg && i < p.length - 1) continue;
       kept.push(p[i]);
     }
-    if (compact) return compactD(kept);
+    if (compact) return compactD(thin(kept));
     return `M${kept.map((pt) => `${f(pt[0])} ${f(pt[1])}`).join('L')}Z`;
   };
   const disc = (c, r) => {
@@ -173,7 +190,9 @@ function inkInPage(opts) {
     const m = matrixOf(el);
     const L = el.getTotalLength();
     if (!(L > 0)) return '';
-    const n = Math.max(4, Math.ceil(L / step));
+    // En écriture serrée, une petite forme (oeil, bouton, ride) garde assez de points pour rester ronde.
+    const least = compact ? Math.min(20, Math.ceil(L / 1.1)) : 4;
+    const n = Math.max(least, Math.ceil(L / step));
     const raw = [];
     for (let i = 0; i <= n; i += 1) {
       const q = el.getPointAtLength((i / n) * L);
@@ -183,7 +202,7 @@ function inkInPage(opts) {
     // Sous-chemins: un saut dans l'échantillonnage sépare deux morceaux.
     const subs = [[raw[0]]];
     for (let i = 1; i < raw.length; i += 1) {
-      if (dist(raw[i], raw[i - 1]) > realStep * 2.5) subs.push([]);
+      if (dist(raw[i], raw[i - 1]) > realStep * (compact ? 1.2 : 2.5)) subs.push([]);
       subs.at(-1).push(raw[i]);
     }
     const polys = [];
@@ -325,7 +344,16 @@ function inkInPage(opts) {
     halo > 0
       ? `<use href="#${P}d" fill="none" stroke="${svg.getAttribute('data-halo-couleur') ?? '#D9CAAE'}" stroke-width="${halo}" stroke-linejoin="round"/>`
       : '';
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}">${defs.length > 0 ? `<defs>${defs.join('')}</defs>` : ''}${haloMarkup}<g id="${P}d">${join(base)}</g>${exprMarkup}</svg>`;
+  const out = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}">${defs.length > 0 ? `<defs>${defs.join('')}</defs>` : ''}${haloMarkup}<g id="${P}d">${join(base)}</g>${exprMarkup}</svg>`;
+  // Écriture serrée: balises vides fermées court, l'encre écrite une fois sur la racine,
+  // et pas de couleur dans une découpe (elle ne se voit pas).
+  return compact
+    ? out
+        .replace(/><\/(path|ellipse|circle|rect)>/g, '/>')
+        .replaceAll(` fill="${ink}"`, '')
+        .replace('<svg ', `<svg fill="${ink}" `)
+        .replace(/(<clipPath[^>]*><[^>]*?) fill="[^"]*"/g, '$1')
+    : out;
 }
 
 /**

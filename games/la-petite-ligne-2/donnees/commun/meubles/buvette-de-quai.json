@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "id": "buvette-de-quai",
+  "name": "Buvette de quai",
+  "model": "comptoir",
+  "pourquoi": "Comptoir roulant du quai 9: thé et sandwich pour les premiers cheminots et la rame du matin.",
+  "size": {
+    "w": 2,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "metropole",
+  "top": 0.98,
+  "bricks": [
+    {
+      "brick": "shop",
+      "shop": "buvette-du-quai-9",
+      "held": true
+    }
+  ],
+  "placement": {
+    "family": "comptoir",
+    "tabletop": {
+      "width": 1.9,
+      "depth": 0.68,
+      "shift": -0.09
+    }
+  }
+}
