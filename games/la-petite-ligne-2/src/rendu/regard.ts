@@ -19,10 +19,16 @@ export interface SceneFocus extends FocusPoint {
   readonly key: number;
   /**
    * L'habitant filmé: ce qui le cache s'efface. Absent: la scène montre un lieu ou un objet, et le
-   * point n'est que le centre de l'image, souvent derrière lui: rien ne s'efface pour ce point,
-   * sinon l'objet montré disparaîtrait (maison en ruine, sémaphore).
+   * point n'est que le centre de l'image, souvent derrière lui: rien ne s'efface pour ce point.
    */
   readonly person?: FocusPoint | null;
+  /**
+   * L'objet montré (maison en ruine, sémaphore): il reste plein, même devant le joueur, qui garde
+   * tout le reste de son effacement.
+   */
+  readonly shows?: string | null;
+  /** Cadrage du plan: lacet (degrés) et largeur (m); absent: ceux du joueur. */
+  readonly view?: { readonly yaw: number; readonly width: number } | null;
 }
 
 /** Réglages du regard d'une scène. */
@@ -48,6 +54,11 @@ export function suggestFocus(point: SceneFocus | null): void {
 /** L'habitant que la scène filme en ce moment, `null`: aucun. */
 export function filmedPerson(): FocusPoint | null {
   return suggested?.person ?? null;
+}
+
+/** Le plan en cours, tant que ce joueur ne l'a pas refusé en marchant; `null`: aucun. */
+export function currentShot(): SceneFocus | null {
+  return suggested === null || refused === suggested.key ? null : suggested;
 }
 
 /** Toutes les tuiles que montre une vue centrée en (x, y) sont-elles tenues autour du joueur ? */

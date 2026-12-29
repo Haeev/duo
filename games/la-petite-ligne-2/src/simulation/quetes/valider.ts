@@ -646,6 +646,16 @@ function checkScene(env: Env, scene: SceneDef): void {
           problems.push(`${where}: point inconnu « ${beat.focus.point} »`);
         if ('villager' in beat.focus && !hasVillager(place, beat.focus.villager))
           problems.push(`${where}: habitant inconnu « ${beat.focus.villager} »`);
+        if (beat.shows !== undefined) {
+          const { buildings, landmarks, objects } = place.map;
+          const known =
+            beat.shows in (buildings ?? {}) ||
+            beat.shows in (landmarks ?? {}) ||
+            objects.some((o) => o.id === beat.shows);
+          if (!known) problems.push(`${where}: \`shows\` inconnu « ${beat.shows} »`);
+          if (beat.seconds === null)
+            problems.push(`${where}: \`shows\` demande une durée (\`seconds\`)`);
+        }
         return;
       case 'await':
         for (const part of beat.parts) {

@@ -1559,7 +1559,7 @@ class Engine implements GameRenderer {
     );
     // Une scène fait regarder ailleurs: ce qui cache ce point s'efface aussi.
     const subjects = occlusionSubjects(
-      imposed === null && this.rig.showsPlace() ? null : feet,
+      feet,
       imposed === null && room === null ? this.rig.gaze() : null,
       // Les pieds sont sur le sol affiché: un meuble bas le reste aussi sur un sol en relief.
       room === null ? this.groundAt : FLAT,
@@ -1571,6 +1571,9 @@ class Engine implements GameRenderer {
       this.table.position.x = pose.x;
       this.table.position.z = pose.y;
     }
+    const onShow = imposed === null ? this.rig.shows() : null;
+    place.occlusion.shown = onShow;
+    if (this.tiled !== null) this.tiled.occlusion.shown = onShow;
     place.applyOcclusion(place.occlusion.update(dt, subjects, this.toCamera));
     const radius = imposed?.reach ?? viewRadius(pose, this.aspect);
     this.held.x = pose.x;

@@ -142,6 +142,11 @@
         "x": -0.3,
         "y": -3.3
       },
+      "shows": "halte",
+      "view": {
+        "yaw": 60,
+        "width": 14
+      },
       "seconds": 4
     },
     {

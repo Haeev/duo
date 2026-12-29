@@ -34,21 +34,51 @@ describe('sujets de l’effacement pendant une scène', () => {
     };
     expect(run(2)).toBe(1);
     expect(occlusion.isHidden('rame')).toBe(false);
-    // La scène montre un lieu: le point est derrière l'objet montré, qui ne s'efface pas.
+    // La scène montre un lieu: le point regardé n'est pas un sujet, le joueur le reste.
     suggestFocus({ ...WAGON, key: 1, person: null });
-    expect(rig.showsPlace()).toBe(false);
     expect(run(2)).toBe(1);
-    // Et rien ne s'efface devant le joueur non plus, tant que la vue y est (`moteur.ts`).
-    expect(rig.showsPlace()).toBe(true);
     expect(occlusion.isHidden('rame')).toBe(false);
     // Elle filme un habitant: ce qui le cache s'efface.
     suggestFocus({ ...WAGON, key: 2, person: WAGON });
     expect(run(2)).toBe(2);
-    expect(rig.showsPlace()).toBe(false);
     expect(occlusion.isHidden('rame')).toBe(true);
     suggestFocus(null);
     expect(run(3)).toBe(1);
     expect(occlusion.isHidden('rame')).toBe(false);
+  });
+
+  it('le joueur reste sujet: seul l’objet montré reste plein devant lui (JX01, AR11)', () => {
+    const occlusion = new Occlusion();
+    const volume = (id: string): void => {
+      occlusion.add({ id, min: { x: 99, y: 0, z: 101 }, max: { x: 101, y: 3, z: 102 } });
+    };
+    for (const id of ['maison-murs', 'maison-toit', 'repere-maison', 'maison', 'halte-toit'])
+      volume(id);
+    const feet = occlusionSubjects(PLAYER, null, () => 0, []);
+    occlusion.shown = 'maison';
+    occlusion.update(1, feet, toCamera);
+    for (const id of ['maison-murs', 'maison-toit', 'repere-maison', 'maison'])
+      expect(occlusion.isHidden(id), id).toBe(false);
+    expect(occlusion.isHidden('halte-toit')).toBe(true);
+    occlusion.shown = null;
+    occlusion.update(1, feet, toCamera);
+    expect(occlusion.isHidden('maison-murs')).toBe(true);
+  });
+
+  it('un plan qui finit, ou refusé en marchant, ne montre plus rien aussitôt (JX04)', () => {
+    const rig = new CameraRig(gameCameraSettings('encre'));
+    const step = (target = PLAYER): void => {
+      rig.update(0.05, {}, target, BOUNDS);
+    };
+    suggestFocus({ ...WAGON, key: 1, shows: 'maison' });
+    step();
+    expect(rig.shows()).toBe('maison');
+    suggestFocus(null);
+    step();
+    expect(rig.shows()).toBeNull();
+    suggestFocus({ ...WAGON, key: 2, shows: 'maison' });
+    step({ ...PLAYER, speed: 2 });
+    expect(rig.shows()).toBeNull();
   });
 
   it('une vue de plan n’efface rien', () => {

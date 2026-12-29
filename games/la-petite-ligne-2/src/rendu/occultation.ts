@@ -289,6 +289,11 @@ export function occlusionSubject(
 
 export class Occlusion {
   private readonly entries = new Map<string, Entry>();
+  /**
+   * Objet qu'une scène montre (identifiant de la carte): lui seul reste plein, quoi qu'il cache.
+   * Un bâtiment y entre par ses murs et son toit, un repère par son modèle posé.
+   */
+  shown: string | null = null;
 
   constructor(private readonly settings: OcclusionSettings = RENDER_SETTINGS.occlusion) {}
 
@@ -325,13 +330,9 @@ export class Occlusion {
     for (const [id, entry] of this.entries) {
       // Hystérésis: il faut s'écarter davantage pour réapparaître que pour s'effacer.
       const margin = entry.hidden ? s.margin + s.hysteresis : s.margin;
-      entry.hidden = this.blocks(
-        entry.box,
-        subjects,
-        toCamera,
-        margin,
-        entry.hidden ? s.hysteresis : 0,
-      );
+      entry.hidden =
+        !this.isShown(id) &&
+        this.blocks(entry.box, subjects, toCamera, margin, entry.hidden ? s.hysteresis : 0);
       const goal = entry.hidden ? s.fadedOpacity : 1;
       if (entry.opacity === goal) continue;
       const seconds = entry.hidden ? s.fadeOutSeconds : s.fadeInSeconds;
@@ -343,6 +344,14 @@ export class Occlusion {
       changed.push(id);
     }
     return changed;
+  }
+
+  private isShown(id: string): boolean {
+    const { shown } = this;
+    return (
+      shown !== null &&
+      (id === shown || id === `${shown}-murs` || id === `${shown}-toit` || id === `repere-${shown}`)
+    );
   }
 
   private blocks(

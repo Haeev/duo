@@ -119,6 +119,21 @@ export const BeatSchema = v.variant('do', [
     focus: FocusSchema,
     /** Décalage du centre de l'image (m, est et sud): un sujet haut se cadre au-dessus du point. */
     offset: v.exactOptional(v.strictObject({ x: FiniteSchema, y: FiniteSchema })),
+    /**
+     * L'objet montré (bâtiment, repère ou meuble de la carte): il reste plein pendant ce plan,
+     * même devant un joueur. Un plan sans durée (`seconds: null`) n'en a pas: il ne suspend rien.
+     */
+    shows: v.exactOptional(IdSchema),
+    /**
+     * Cadrage imposé le temps du plan, quand l'objet ne se voit que d'un côté (un cadran): lacet
+     * (degrés, 45 par défaut en jeu) et largeur de la vue (m). La vue du joueur lui revient après.
+     */
+    view: v.exactOptional(
+      v.strictObject({
+        yaw: v.pipe(FiniteSchema, v.minValue(0), v.maxValue(360)),
+        width: v.pipe(FiniteSchema, v.minValue(8), v.maxValue(28)),
+      }),
+    ),
     seconds: v.nullable(Seconds),
   }),
   /** Fondu au noir (`black`) ou retour à l'image (`clear`), en `seconds`. */
