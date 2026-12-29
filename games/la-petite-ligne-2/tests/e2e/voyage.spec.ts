@@ -25,6 +25,8 @@ async function travel(
   await duo.teleport(hi, stand[0]?.x ?? 0, stand[0]?.y ?? 0, facing);
   await duo.teleport(gi, stand[1]?.x ?? 0, stand[1]?.y ?? 0, facing);
   await host.page.waitForTimeout(800);
+  // Au noir, un appui ne compte pas: chacun agit une fois l'image éclairée.
+  await Promise.all([host.untilLit(), guest.untilLit()]);
   // CA-01: un seul joueur monte, le train ne part pas.
   await host.press('Space');
   await host.page.waitForTimeout(3000);
@@ -40,6 +42,7 @@ async function travel(
   await guest.shot(`${label}-2-wagon`);
   // Le trajet (10 s) se passe à deux: chacun vote à la touche d'action.
   if (skip) {
+    await Promise.all([host.untilLit(), guest.untilLit()]);
     await host.press('Space');
     await guest.press('Space');
   }

@@ -47,6 +47,11 @@ export const TRIM_SETTINGS = {
    * prend moins d'une demi-milliseconde, un ou deux par seconde en marchant.
    */
   margin: 1.5,
+  /**
+   * Écart de marge d'un maillage à l'autre (part de `margin`): tous choisis à l'ouverture d'un
+   * lieu, ils sortaient tous de la même marge, et se refaisaient tous à la même image.
+   */
+  spread: 0.35,
   /** Vue gardée plus large que la vue actuelle, de tant de fois: un zoom avant refait le tri. */
   zoom: 1.3,
   /** Ce dont le vent peut écarter un sommet de sa boîte (m). */
@@ -123,7 +128,16 @@ const half = new Vector3();
 const sun = new Vector3();
 const now = new Screen();
 
+/** Marge d'un maillage (m), tirée de sa place: toujours la même, et rarement celle du voisin. */
+function marginOf(pieces: readonly FusedPiece[]): number {
+  const { margin, spread } = TRIM_SETTINGS;
+  const at = pieces[0]?.box.min;
+  const draw = at === undefined ? 0.5 : Math.sin(at.x * 12.9898 + at.z * 78.233) * 43758.5453;
+  return margin * (1 + spread * ((draw - Math.floor(draw)) * 2 - 1));
+}
+
 export class FusedTrim {
+  private readonly margin: number;
   /** Triangles gardés à part: la plage de la vue ou de l'ombre est réécrite depuis eux. */
   private readonly source: Uint16Array | Uint32Array;
   private readonly index: BufferAttribute;
@@ -138,6 +152,7 @@ export class FusedTrim {
     private readonly eye: Eye,
     passes: FusedPasses,
   ) {
+    this.margin = marginOf(pieces);
     const index = geometry.index;
     if (index === null) throw new Error('tri des exemplaires: géométrie sans index');
     this.source = index.array as Uint16Array | Uint32Array;
@@ -208,7 +223,8 @@ export class FusedTrim {
   }
 
   private draw(pick: Pick, toSun: Vector3 | null): void {
-    const { margin, floor, zoom } = TRIM_SETTINGS;
+    const { floor, zoom } = TRIM_SETTINGS;
+    const { margin } = this;
     // Un soleil qui tourne déplace le bout des ombres: autant de marge en moins.
     const drift = toSun === null ? 0 : this.reach(this.top, toSun) * pick.toSun.distanceTo(toSun);
     const loose = pick.screen.halfWidth > now.halfWidth * zoom + margin;
@@ -259,7 +275,8 @@ export class FusedTrim {
 
   /** L'exemplaire (`toSun` nul), ou son ombre, peut-il paraître dans le rectangle et sa marge ? */
   private shows(screen: Screen, box: Box3, toSun: Vector3 | null): boolean {
-    const { margin, sway } = TRIM_SETTINGS;
+    const { sway } = TRIM_SETTINGS;
+    const { margin } = this;
     box.getCenter(centre);
     box.getSize(half).multiplyScalar(0.5).addScalar(sway);
     const { right, up } = screen;

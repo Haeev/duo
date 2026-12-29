@@ -60,7 +60,8 @@
       "facade": "ouest",
       "position": 0.5,
       "diametre": 0.9,
-      "heure": "5:12"
+      "heure": "5:12",
+      "repart": "aubrune.halte.pendule"
     },
     {
       "piece": "enseigne",

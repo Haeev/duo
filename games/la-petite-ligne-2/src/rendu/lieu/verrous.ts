@@ -93,8 +93,9 @@ export interface LockVolumes {
  * n'entre pas dans l'occultation: c'est ce contre quoi le joueur bute; effacé dès qu'on s'en
  * approche (rayon du joueur vers la caméra, `occultation.ts`), il laissait un mur invisible.
  * Levé, seuls s'effacent les restes qui cachent un joueur (`look.fades`: l'édicule de V10, les
- * planches de V4); une grille ouverte reste pleine, et un pied qui a son propre modèle aussi (le
- * portillon de la berge, plus bas que les épaules). Comme partout, l'effacement suit le joueur de cet écran, pas l'autre.
+ * planches de V4), et seulement là où le rayon passe derrière eux (`hollow`), pas dans le vide du
+ * passage; une grille ouverte reste pleine, et un pied qui a son propre modèle aussi (le portillon
+ * de la berge, plus bas que les épaules), sauf si le plan l'écrit pour lui (`site.fades`). Comme partout, l'effacement suit le joueur de cet écran, pas l'autre.
  */
 export function lockVolumes(
   place: PlaceContent,
@@ -123,7 +124,9 @@ export function lockVolumes(
           base: 0,
           height: manifest.models[model]?.size.h ?? LOCK_LOOK.height,
           shape: 'box',
-          occludes: !aimable && look.fades === true && site.model === undefined,
+          occludes:
+            !aimable && (site.fades === true || (look.fades === true && site.model === undefined)),
+          hollow: !aimable,
           aimable,
         });
       };

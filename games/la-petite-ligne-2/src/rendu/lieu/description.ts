@@ -24,6 +24,7 @@ import { lockVolumes } from './verrous';
 import { propsOnTop } from '../../simulation/logement/pose';
 import { poseRuleOf } from '../../simulation/logement/familles';
 import type { PropDef } from '../../donnees/schemas/meuble';
+import type { ClockPace } from '../../donnees/schemas/horloge';
 import { DECO_VIEW } from '../deco/reglages';
 
 /**
@@ -62,8 +63,15 @@ export interface SceneVolume {
    * coupe du style de la pièce). Absente: la porte reste entière.
    */
   readonly cutHeight?: number;
+  /** Horloge qui a sa marche à elle (`clock` du meuble); absente: l'heure du monde. */
+  readonly clock?: ClockPace;
   /** Peut cacher un personnage: il s'efface quand il est entre la caméra et le joueur. */
   readonly occludes: boolean;
+  /**
+   * Volume qui ne remplit pas sa boîte (un portail ouvert): il ne s'efface que si le rayon du
+   * personnage vers la caméra passe sous une de ses parties (`standingProfile`).
+   */
+  readonly hollow?: boolean;
   /** Peut être la cible de la touche d'action (son identifiant est celui de `PlayerState.aim`). */
   readonly aimable: boolean;
   /**
@@ -267,6 +275,7 @@ export function describePlace(
       // le joueur qu'elle cache, pas seulement sur 0,9 m.
       height: DECOR_MANIFEST.models[prop.model]?.size.h ?? settings.propHeight,
       shape: 'box',
+      ...(prop.clock === undefined ? {} : { clock: prop.clock }),
       // Une lampe sur son fût ne cache personne: effacée, elle éteindrait sa lanterne à l'écran.
       // Un objet posé sur un meuble (champ `on`) est du décor: il ne cache personne et ne se vise
       // pas, la cible de la touche d'action reste celle de son porteur.

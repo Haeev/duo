@@ -316,4 +316,19 @@ describe('fenêtres allumées la nuit', () => {
     expect(litWindows(1350)).toBeGreaterThan(0.6);
     expect(litWindows(1439.99)).toBeCloseTo(litWindows(0), 2);
   });
+
+  it('sont les mêmes chez les deux joueurs: chacun construit la ville de son côté', () => {
+    // Le tirage d'une fenêtre tient à son lot, écrit dans la géométrie; l'heure est celle du monde.
+    const draws = (): number[] =>
+      [...buildingsByTile(place.map, undefined, houses).values()].flat().flatMap((shape) =>
+        (shape.facades ?? []).flatMap((quad) => {
+          const builder = new GeometryBuilder(true);
+          builder.facade(quad, new Color('#fff'));
+          return [...(builder.build()?.getAttribute('aSpan').array ?? [])];
+        }),
+      );
+    const host = draws();
+    expect(new Set(host).size).toBeGreaterThan(50);
+    expect(draws()).toEqual(host);
+  });
 });
