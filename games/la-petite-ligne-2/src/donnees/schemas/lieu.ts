@@ -89,6 +89,26 @@ export const PlaceSchema = v.strictObject({
       hint: TextSchema,
     }),
   ),
+  /**
+   * Décor au-delà de la carte (un chantier derrière sa palissade): on le voit, on n'y va pas. Le
+   * modèle du catalogue des décors, sa place dans le repère de la carte (hors de ses bornes), son
+   * cap en degrés et son échelle. Aucune collision, rien ne s'y vise.
+   */
+  beyond: v.exactOptional(
+    v.pipe(
+      v.array(
+        v.strictObject({
+          model: IdSchema,
+          x: FiniteSchema,
+          y: FiniteSchema,
+          yaw: v.exactOptional(FiniteSchema),
+          scale: v.exactOptional(v.pipe(FiniteSchema, v.minValue(0.3), v.maxValue(3))),
+          pourquoi: v.exactOptional(TextSchema),
+        }),
+      ),
+      v.maxLength(64),
+    ),
+  ),
   /** Note de placement: pourquoi ce lieu est là et fait ce qu'il fait. Ignorée du moteur (`donnees/pourquoi.ts`). */
   pourquoi: v.exactOptional(TextSchema),
   /**

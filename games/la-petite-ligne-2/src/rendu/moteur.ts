@@ -64,6 +64,7 @@ import {
   type RenderStyle,
 } from './encre/index';
 import { type LampHost, placeLights } from './encre/lumieres';
+import { beyondVolumes } from './lieu/hors-carte';
 import { passageDaylight } from './lieu/jour-des-passages';
 import {
   describeDynamic,
@@ -1141,7 +1142,12 @@ class Engine implements GameRenderer {
       content,
       place,
       // Repères des coins de pêche et des zones à insectes: fixes, tirés des données du lieu.
-      [...markerVolumes(content, id), ...fences, ...(this.options.extras?.(id) ?? [])],
+      [
+        ...markerVolumes(content, id),
+        ...beyondVolumes(place),
+        ...fences,
+        ...(this.options.extras?.(id) ?? []),
+      ],
       undefined,
       !tiled,
     );

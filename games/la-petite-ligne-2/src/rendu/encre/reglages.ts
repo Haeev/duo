@@ -249,7 +249,12 @@ export const INK_SETTINGS = {
   /** Sol: couche de traits par surface entendue, et sols « durs » dont le bord reste droit. */
   ground: {
     /** Terre battue au-delà d'une carte bordée d'un dallage (le chantier derrière la palissade). */
-    beyond: '#a5916b',
+    beyond: '#c9b48c',
+    /**
+     * Ornières de cette terre: paires de traces le long du bord, à ces distances (m), écartées de
+     * `gauge`, larges de `width`, qui serpentent de `sway`. Du calcul, aucune lecture de texture.
+     */
+    ruts: { at: [3.4, 8.6], gauge: 1.5, width: 0.17, sway: 0.7, shade: 0.74 },
     layers: {
       herbe: 'grass',
       terre: 'dirt',

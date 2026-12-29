@@ -11,3 +11,4 @@
 - `lisere-de-visee-avant-apres.webp`: objet visé, avant en haut (les lattes minces du banc se remplissaient de blanc), après en bas (le liseré entoure). Le plateau clair de la table est la brillance de visée, voulue.
 - `kw03-lumiere-de-la-bouche.webp`: le tunnel vu du dedans à 10 h, 19 h et 23 h, avant en haut, après en bas (lumière du dehors par un passage ouvert, champ `daylight` du meuble).
 - `portail-du-moulin-avant-apres.webp`: le portail du moulin levé, traversé mètre par mètre (x de 142 à 149); avant en haut, il s’effaçait d’un bloc; après en bas, il reste plein tant qu’aucune de ses parties ne cache.
+- `jx06-chantier-habille.webp`: la terre du chantier hors carte (ouest de Hautefonte), habillée de tas, planches, tombereaux et ornières; déclarés dans `beyond` de la fiche du lieu, 13 h, 17 h 30 et 10 h.

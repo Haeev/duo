@@ -257,7 +257,8 @@ describe('tri des exemplaires d’un maillage fusionné', () => {
       total += redone;
     }
     expect(total).toBeGreaterThan(200);
-    expect(worst).toBeLessThan(meshes.length / 3);
+    // Relevé du 2026-12-29: 7 au pire sur 40.
+    expect(worst).toBeLessThanOrEqual(8);
   });
 
   it('refait le choix après un zoom avant, sur place', () => {

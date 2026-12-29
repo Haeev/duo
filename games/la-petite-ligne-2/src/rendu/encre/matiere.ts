@@ -595,6 +595,7 @@ float fireBeat(float phase) {
  * 7. Brume au sol: deux voiles à bord net qui dérivent.
  */
 /** Flaques des appliques de pièce (`Lamp.soft`). */
+const RUTS = INK_SETTINGS.ground.ruts;
 const POOL = INK_SETTINGS.roomPool;
 
 function smoothstep(a: number, b: number, x: number): number {
@@ -1820,6 +1821,15 @@ void main() {
         base = vec3(${hex(INK_SETTINGS.ground.beyond)
           .map((c) => c.toFixed(4))
           .join(', ')});
+        // Les ornières des tombereaux, qui longent la palissade; leur bourrelet plus clair.
+        vec2 out2 = (past - 0.5) / uGroundRect.zw;
+        float away2 = max(out2.x, out2.y);
+        float run2 = out2.x > out2.y ? g.y : g.x;
+        float wander = ${RUTS.sway.toFixed(2)} * (sin(run2 * 0.13) + 0.45 * sin(run2 * 0.37 + 1.7));
+        float rut = 9.0;
+        ${RUTS.at.map((at, i) => `rut = min(rut, abs(abs(away2 - ${at.toFixed(2)} - wander * ${i === 0 ? '1.0' : '-1.3'}) - ${(RUTS.gauge / 2).toFixed(2)}));`).join('')}
+        rut += (nA.g - 0.5) * 0.12;
+        base *= mix(${RUTS.shade.toFixed(2)}, mix(1.09, 1.0, step(${(RUTS.width * 1.7).toFixed(3)}, rut)), step(${RUTS.width.toFixed(3)}, rut));
         layer = ${String(LAYER.dirt)}.0;
         fine = 0.0;
         border = 0.0;
