@@ -1708,7 +1708,7 @@ class Engine implements GameRenderer {
     }
     if (this.skittles !== null) {
       this.skittles.root.visible = room === null;
-      if (this.options.skittles !== undefined) this.skittles.update(this.options.skittles, dt);
+      if (this.options.skittles !== undefined) this.skittles.update(this.options.skittles);
     }
     this.characters.update({
       dt,
