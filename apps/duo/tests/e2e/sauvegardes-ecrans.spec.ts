@@ -584,12 +584,15 @@ test('« C’est parti » pendant la comparaison: la raison est dite, puis le bo
 });
 
 test('HH03: sauvegarde d’avant, aux dates douteuses: les deux se montrent, le départ reste libre', async () => {
-  const page = await open('salon-sauvegarde-doute', { width: 1280, height: 900 });
+  const page = await open('salon-sauvegarde-doute', { width: 1536, height: 864 });
   const note = page.getByTestId('sauvegarde-note');
   await expect(note).toContainText('Les dates ne suffisent pas');
   await expect(note).toContainText('Sans choix, vous continuez la partie proposée');
   await expect(page.getByTestId('choix-partie')).toHaveCount(2);
   await expect(page.getByTestId('choix-parties')).toContainText('Sauvegarde sans nom');
+  await expect(page.getByTestId('choix-parties')).toContainText('enregistrée hier');
+  await expect(page.getByTestId('choix-parties')).toContainText('enregistrée le ');
+  await expect(page.getByTestId('choix-parties')).not.toContainText('dernière');
   await expect(page.getByTestId('choix-parties')).not.toContainText('la plus récente');
   await expect(page.getByTestId('salon-pret')).toBeEnabled();
   await fits(page);
@@ -597,6 +600,9 @@ test('HH03: sauvegarde d’avant, aux dates douteuses: les deux se montrent, le 
   await page.close();
   const guest = await open('salon-sauvegarde-doute-invite', { width: 1280, height: 900 });
   await expect(guest.getByTestId('sauvegarde-note')).toContainText('C’est à Sacha de choisir');
+  await expect(guest.getByTestId('sauvegarde-note')).toContainText(
+    'Sans choix, vous continuez la partie proposée',
+  );
   await fits(guest);
   await guest.close();
   const fresh = await open('salon-sauvegarde-doute-neuve', { width: 1280, height: 900 });
@@ -605,13 +611,60 @@ test('HH03: sauvegarde d’avant, aux dates douteuses: les deux se montrent, le 
 });
 
 test('« Jouer sans elle » puis une retrouvée: « Réessayer » et « l’attendre » restent là', async () => {
-  const page = await open('salon-retrouvee-sans-elle', { width: 1280, height: 900 });
+  const page = await open('salon-retrouvee-sans-elle', { width: 1536, height: 864 });
   await expect(page.getByTestId('sauvegarde-retrouvee')).toBeVisible();
   await expect(page.getByTestId('sauvegarde-reessayer')).toBeVisible();
   await expect(page.getByTestId('sauvegarde-aussi-sans')).toContainText('l’ordinateur de Sacha');
+  await expect(page.getByTestId('sauvegarde-aussi-sans')).toContainText('Aubrune, jour 45');
+  await expect(page.getByTestId('choix-parties')).not.toContainText('la plus récente');
   await fits(page);
   await shot(page, '50-retrouvee-sans-la-partie-d-en-face');
   await page.getByTestId('sauvegarde-attendre').click();
   expect(await intentions(page)).toContain('salon:await-older');
   await page.close();
+});
+
+test('dates douteuses, au clavier: Entrée par habitude ne lance rien, puis chacun des choix', async () => {
+  const page = await open('salon-sauvegarde-doute', { width: 1536, height: 864 });
+  await expect(page.getByTestId('sauvegarde-choix')).toBeFocused();
+  await enter(page);
+  expect(await intentions(page)).not.toContain('salon:ready');
+  await page.keyboard.press('Tab');
+  await expect(page.getByTestId('sauvegarde-retrouvee')).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.getByTestId('sauvegarde-garder')).toBeFocused();
+  await enter(page);
+  expect(await intentions(page)).toContain('salon:keep-save');
+  await expect(page.getByTestId('salon-pret')).toBeFocused();
+  await enter(page);
+  expect(await intentions(page)).toContain('salon:ready');
+  await page.close();
+  const free = await open('salon-sauvegarde-doute', { width: 1536, height: 864 });
+  await expect(free.getByTestId('sauvegarde-choix')).toBeFocused();
+  await free.keyboard.press('Shift+Tab');
+  await expect(free.getByTestId('salon-pret')).toBeFocused();
+  await enter(free);
+  expect(await intentions(free)).toContain('salon:ready');
+  await free.close();
+});
+
+test('« Jouer sans elle » et une retrouvée, au clavier et chez l’invité', async () => {
+  const page = await open('salon-retrouvee-sans-elle', { width: 1536, height: 864 });
+  await expect(page.getByTestId('salon-pret')).toBeFocused();
+  await enter(page);
+  expect(await intentions(page)).not.toContain('salon:ready');
+  for (const id of ['retrouvee', 'garder', 'reessayer', 'attendre']) {
+    await page.keyboard.press('Tab');
+    await expect(page.getByTestId(`sauvegarde-${id}`)).toBeFocused();
+  }
+  await enter(page);
+  expect(await intentions(page)).toContain('salon:await-older');
+  await page.close();
+  const guest = await open('salon-retrouvee-sans-elle-invite', { width: 1536, height: 864 });
+  await expect(guest.getByTestId('sauvegarde-note')).toContainText('C’est à Sacha de choisir');
+  await expect(guest.getByTestId('sauvegarde-aussi-sans')).toContainText('Aubrune, jour 45');
+  await expect(guest.getByTestId('sauvegarde-attendre')).toHaveCount(0);
+  await fits(guest);
+  await shot(guest, '51-retrouvee-sans-elle-vue-de-l-invite');
+  await guest.close();
 });

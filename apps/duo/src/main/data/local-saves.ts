@@ -329,9 +329,17 @@ export class LocalSaves {
     gameId: string,
     head: SaveHead,
     open: OpenHead,
-    /** Fiche de cette tête, avec son rang; elle n'a peut-être pas pu s'écrire. */
-    card: Card = backupOf(head, 'previous', head.revision),
+    /** Fiche de cette tête, si elle a déjà son rang; elle n'a peut-être pas pu s'écrire. */
+    ranked?: Card,
   ): Promise<void> {
+    // Reçue de l'autre machine, ou reprise: elle prend rang ici, comme une sauvegarde faite ici.
+    const card: Card = ranked ?? {
+      ...backupOf(head, 'previous', head.revision),
+      ...(open.head === null || open.head.sha256 === head.sha256
+        ? {}
+        : { follows: open.head.sha256 }),
+      order: await this.nextOrder(gameId),
+    };
     const cited = new Set([head.sha256, ...head.backups.map((copy) => copy.sha256)]);
     const leaving = (open.head?.backups ?? []).filter(
       (copy) => copy.reason !== 'previous' && !cited.has(copy.sha256),
@@ -697,13 +705,14 @@ export class LocalSaves {
   }
 
   /**
-   * L'hôte vient de reprendre `chosen`: les sauvegardes écrites avant elle, à la suite de la même
-   * tête, sont dépassées. S'il revient à cette tête, elles ne passent pas pour la dernière. Sans rang
+   * L'hôte vient de reprendre `chosen`: les sauvegardes sans tête écrites avant elle, à la suite de
+   * la même tête, sont dépassées. S'il revient à cette tête, elles ne passent pas pour la dernière. Sans rang
    * (Duo 0.4), rien ne dit laquelle a précédé l'autre: rien ne se règle.
    */
   private async settle(gameId: string, chosen: Card, others: readonly Card[]): Promise<void> {
     try {
       for (const card of others) {
+        if (chosen.follows === undefined || card.follows !== chosen.follows) continue;
         if (card.order === undefined || card.order >= (chosen.order ?? 0)) continue;
         if (JSON.stringify(card.members) !== JSON.stringify(chosen.members)) continue;
         const file = path.join(this.slotDir(gameId), CARDS_DIR, `${card.sha256}.json`);
@@ -769,8 +778,13 @@ export class LocalSaves {
         const name = `${card.sha256}.json`;
         // Partie mise de côté: sa fiche, écrite quand elle était la courante, dit maintenant pourquoi.
         if (have.has(name) && !leaving.includes(card)) continue;
+        // Réécrite, elle garde son rang.
+        const before = have.has(name)
+          ? parseCard(await withRetries(() => readFile(path.join(dir, name), 'utf8')))
+          : null;
         have.add(name);
-        await writeFileSafe(path.join(dir, name), JSON.stringify(card), { backup: false });
+        const kept = before?.order === undefined ? card : { ...card, order: before.order };
+        await writeFileSafe(path.join(dir, name), JSON.stringify(kept), { backup: false });
       }
     } catch (error) {
       this.onProblem('card-not-written', gameId, error);
@@ -781,7 +795,11 @@ export class LocalSaves {
   private async unlisted(
     gameId: string,
     head: SaveHead | null,
-  ): Promise<{ shown: { card: Card; place: 'archived' | 'found' }[]; more: boolean }> {
+  ): Promise<{
+    shown: { card: Card; place: 'archived' | 'found' }[];
+    all: { card: Card; place: 'archived' | 'found' }[];
+    more: boolean;
+  }> {
     const dir = this.slotDir(gameId);
     const cited = new Set([head?.sha256, ...(head?.backups ?? []).map((copy) => copy.sha256)]);
     const found: { card: Card; place: 'archived' | 'found' }[] = [];
@@ -817,6 +835,7 @@ export class LocalSaves {
     ]);
     return {
       shown: sorted.filter((item) => wanted.has(item)),
+      all: sorted,
       more: games.length > UNLISTED_MAX || saves.length > UNLISTED_SAVES_MAX,
     };
   }
@@ -877,7 +896,10 @@ export class LocalSaves {
       const { card: copy, place } = chosen;
       const data = await this.loadAt(gameId, sha256, place);
       if (data === null) return null;
-      const newer = head === null ? [] : await this.newerThan(gameId, head);
+      // Même celles que la partie a dépassées: revenir à leur tête les ferait passer pour la dernière.
+      const lost = (await this.unlisted(gameId, head)).all.filter(
+        (item) => item.place === 'found' || item.card.lost === true,
+      );
       if (place === 'archived')
         await writeFileSafe(this.revisionFile(gameId, sha256), data, { backup: false });
       const restored = nextHead(
@@ -906,8 +928,11 @@ export class LocalSaves {
         },
       );
       await this.writeHead(gameId, restored, open);
-      const found = newer.find((card) => card.sha256 === sha256);
-      if (found !== undefined) await this.settle(gameId, found, newer);
+      await this.settle(
+        gameId,
+        copy,
+        lost.map(({ card }) => card),
+      );
       return restored;
     });
   }

@@ -183,7 +183,9 @@ export type SaveNoteView =
        */
       readonly doubt?: 'date' | 'clock';
       /** L'hôte joue sans la partie de l'autre ordinateur, qui n'est pas arrivée pour cette raison. */
-      readonly missing?: Extract<SaveNoteView, { kind: 'unreceived' }>['cause'];
+      readonly missing?: Omit<Extract<SaveNoteView, { kind: 'unreceived' }>, 'kind' | 'accepted'>;
+      /** Aucune sauvegarde connue des deux ordinateurs n'est plus récente. */
+      readonly latest?: true;
     }
   /** Le disque de l'hôte n'a pas encore répondu à une lecture ou à une reprise. */
   | { readonly kind: 'stuck'; readonly where: 'here' | 'there' }
@@ -199,7 +201,9 @@ export type SaveNoteView =
       /** Vides (`unread`, `silent`): on ne sait pas ce que l'autre ordinateur a. */
       readonly label: string;
       readonly writtenAt: number | null;
-      readonly cause: SaveTroubleView['cause'] | 'transfer' | 'unread' | 'damaged' | 'silent';
+      /** `set-aside`: derrière une partie d'un autre duo, reprise en face; réessayer n'y changera rien. */
+      readonly cause:
+        SaveTroubleView['cause'] | 'transfer' | 'unread' | 'damaged' | 'silent' | 'set-aside';
       /** Une autre partie, et non la suite de celle d'ici. */
       readonly other: boolean;
       /** Hôte: il a choisi de lancer malgré tout. */
