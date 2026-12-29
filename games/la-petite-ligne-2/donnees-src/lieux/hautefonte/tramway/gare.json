@@ -1,0 +1,140 @@
+{
+  "schema": 1,
+  "kind": "arret",
+  "id": "gare",
+  "pourquoi": "L'arrêt de la gare, au pied de la rampe, en face du dépôt (plan, sections 4.1 et 4.5): la Ceinture longe le quai, la Rapide rebrousse au butoir.",
+  "name": "Gare",
+  "district": "la Gare",
+  "platform": {
+    "point": "arret-gare",
+    "boards": ["arret-horaires", "arret-poteau", "ville-tramways-plan", "ville-avis-rampe"],
+    "shelter": {
+      "object": "ville-abri-arret",
+      "line": "ceinture"
+    },
+    "quays": [
+      {
+        "line": "ceinture",
+        "pourquoi": "Elle descend la rampe, s'arrête au milieu du quai (y 86) et file au sud vers le pont des Tramways, jusqu'à être hors de vue du portail. Son flanc gauche est à l'est, contre le quai.",
+        "track": "tram-ceinture",
+        "comesFrom": "start",
+        "leavesTo": "end",
+        "align": {
+          "point": "arret-gare",
+          "vehicle": 0,
+          "shift": 3.3
+        },
+        "approach": 20,
+        "exit": 120,
+        "doors": "left",
+        "depot": {
+          "track": "tram-depot",
+          "run": 32
+        }
+      },
+      {
+        "line": "rapide",
+        "pourquoi": "Elle descend la rampe sur la voie ouest et s'arrête à 50 cm du butoir (y 82,6); on y monte par la porte avant, du terre-plein (à l'ouest: son flanc droit), sans traverser la Ceinture.",
+        "track": "tram-rapide",
+        "comesFrom": "start",
+        "leavesTo": "start",
+        "align": {
+          "point": "arret-gare",
+          "vehicle": 0,
+          "shift": -3.8
+        },
+        "approach": 20,
+        "exit": 20,
+        "doors": "right",
+        "depot": null
+      }
+    ]
+  },
+  "closed": null,
+  "works": {
+    "origin": "arret-gare",
+    "pourquoi": "Le fil descend sous l'arche de la rampe et remonte à 4,60 m dans la rue. Il tient par des consoles scellées dans les façades de l'est (l'atelier, le dépôt, l'immeuble du 4): aucun poteau sur le trottoir. Une barre rigide porte celui de la Rapide jusqu'au butoir. Au sud, il passe le portail et continue avec la voie.",
+    "wires": [
+      [
+        [-2.5, -9, 3.7],
+        [-2.5, -3, 4.6],
+        [-2.5, 146, 4.6]
+      ],
+      [
+        [-2.5, 14.75, 4.6],
+        [-2.21, 16.6, 4.6],
+        [-1.35, 18.28, 4.6],
+        [-0.03, 19.6, 4.6],
+        [1.65, 20.46, 4.3],
+        [2.5, 20.75, 4.3],
+        [3.5, 20.75, 4.3]
+      ],
+      [
+        [-6.5, -9, 3.7],
+        [-6.5, -3.4, 3.7]
+      ]
+    ],
+    "brackets": [
+      [
+        [3.5, -3, 5.3],
+        [-2.5, -3, 4.6]
+      ],
+      [
+        [3.5, 10, 5.3],
+        [-2.5, 10, 4.6]
+      ],
+      [
+        [3.5, 23.5, 5.3],
+        [-2.5, 23.5, 4.6]
+      ],
+      [
+        [3.5, 35.5, 5.3],
+        [-2.5, 35.5, 4.6]
+      ],
+      [
+        [3.5, 46, 5.3],
+        [-2.5, 46, 4.6]
+      ],
+      [
+        [-0.5, 62, 5.0],
+        [-2.5, 62, 4.6]
+      ],
+      [
+        [-0.5, 74, 5.0],
+        [-2.5, 74, 4.6]
+      ],
+      [
+        [-0.5, 86, 5.0],
+        [-2.5, 86, 4.6]
+      ],
+      [
+        [-0.5, 98, 5.0],
+        [-2.5, 98, 4.6]
+      ],
+      [
+        [-0.5, 104, 5.0],
+        [-2.5, 104, 4.6]
+      ]
+    ],
+    "portals": [
+      {
+        "model": "tram-portal",
+        "x": -2.5,
+        "y": -9,
+        "rotation": 0
+      },
+      {
+        "model": "tram-portal",
+        "x": -6.5,
+        "y": -9,
+        "rotation": 0
+      },
+      {
+        "model": "tram-depot-door",
+        "x": 3.5,
+        "y": 20.75,
+        "rotation": 3
+      }
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "id": "jo-hygiene",
+  "villager": "jo",
+  "priority": 51,
+  "when": [
+    {
+      "type": "not",
+      "condition": {
+        "type": "need_at_least",
+        "need": "hygiene",
+        "value": 21
+      }
+    }
+  ],
+  "once": null,
+  "start": "a",
+  "nodes": {
+    "a": {
+      "kind": "line",
+      "speaker": "jo",
+      "text": "Ding. Gisèle a le nez fin, et moi aussi. La borne-fontaine est sur la place: vas-y avant de monter.",
+      "emote": "surprise",
+      "next": null
+    }
+  }
+}

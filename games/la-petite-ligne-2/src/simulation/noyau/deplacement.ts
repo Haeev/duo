@@ -14,7 +14,7 @@ import type { ReadonlyWorld } from '../../etat/monde';
 import { canRun } from '../besoins/endurance';
 import { modifiersOf, neutralModifiers } from '../besoins/jauges';
 import { postureOf, standUp } from '../briques/postures';
-import { riddenBy } from '../vehicules/places';
+import { isAboard, rideOf } from '../tramway/places';
 import { freePlayer } from './deblocage';
 import { bodyCollides, keepOffBars, moveBody, type Blockers } from './grille';
 import { currentBlockers } from './obstacles';
@@ -53,7 +53,7 @@ export function stopPlayer(sim: SimContext, player: PlayerIndex): void {
 
 /**
  * Le joueur marche librement: ni wagon, ni geste, ni dialogue, ni marchepied, ni place assise ou
- * couchée, ni place à bord d'un véhicule de voie. (Chez l'hôte, une direction relève d'abord le joueur assis et coupe un geste long.)
+ * couchée, ni place à bord d'un véhicule de voie ou d'une rame. (Chez l'hôte, une direction relève d'abord le joueur assis et coupe un geste long.)
  */
 export function canWalk(world: ReadonlyWorld, player: PlayerIndex): boolean {
   const { phase, travel } = world.common;
@@ -61,7 +61,7 @@ export function canWalk(world: ReadonlyWorld, player: PlayerIndex): boolean {
   if (phase === 'travel' || actor.gesture !== null || actor.talk !== null) return false;
   if (travel?.boarded[player] === true) return false;
   const place = world.places[world.common.place];
-  if (place === undefined || riddenBy(place, player) !== null) return false;
+  if (place === undefined || isAboard(place, player)) return false;
   return postureOf(place, player) === null;
 }
 
@@ -219,13 +219,16 @@ function separateBodies(sim: SimContext, b: Blockers): void {
   const [first, second] = world.players;
   const free0 = canWalk(world, 0);
   const free1 = canWalk(world, 1);
+  // Entre deux quartiers, le corps d'un voyageur n'est qu'une place gardée: on n'y bute pas.
+  const here0 = rideOf(place, 0) === null;
+  const here1 = rideOf(place, 1) === null;
   if (free0 && free1) {
     const x0 = first.body.x;
     const y0 = first.body.y;
     nudge(b, first.body, second.body.x, second.body.y, gap, share / 2, radius);
     nudge(b, second.body, x0, y0, gap, share / 2, radius, -1);
-  } else if (free0) nudge(b, first.body, second.body.x, second.body.y, gap, share, radius);
-  else if (free1) nudge(b, second.body, first.body.x, first.body.y, gap, share, radius);
+  } else if (free0 && here1) nudge(b, first.body, second.body.x, second.body.y, gap, share, radius);
+  else if (free1 && here0) nudge(b, second.body, first.body.x, first.body.y, gap, share, radius);
   for (const id in place.villagers) {
     const villager = place.villagers[id];
     if (villager === undefined) continue;

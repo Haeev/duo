@@ -11,12 +11,13 @@ import { remember } from '../regles/memoire';
 import { noteMemories } from '../regles/souvenirs';
 import { activeEvents, announcedFor } from './agenda';
 import { eventDayKey } from './calendrier';
-import { freePlayer } from '../noyau/deblocage';
+import { freePlayer, movePlayerTo } from '../noyau/deblocage';
 import { stopPlayer } from '../noyau/deplacement';
 import { settleFacts, writeFacts } from './faits-agenda';
+import { rideOf } from '../tramway/places';
 import { stepBell } from './cloche';
 import { morningWeather, weatherAt } from './meteo';
-import { crossingBellRinging, touchesTrain, trainsPresent } from './trains';
+import { asideOfRame, crossingBellRinging, touchesTrain, trainsPresent } from './trains';
 
 const PLAYERS = [0, 1] as const;
 /** Écart d'heure entre deux pas (min de jeu) au-delà duquel le temps a sauté. */
@@ -24,7 +25,7 @@ const SKIP_MINUTES = 2;
 
 /**
  * Un joueur surpris sur la voie quand un train d'événement arrive (ou chargé là en plein
- * événement): il est posé sur la case libre la plus proche, sans dommage ni arrêt de la partie.
+ * événement): il est posé de côté (rame de rue) ou sur la case libre la plus proche, sans dommage ni arrêt de la partie.
  */
 function clearTrainPath(sim: SimContext): void {
   const { world, content } = sim;
@@ -33,8 +34,13 @@ function clearTrainPath(sim: SimContext): void {
   const radius = content.settings.movement.radius;
   for (const player of PLAYERS) {
     const body = world.players[player].body;
+    // À bord d'une rame, il est dessus, pas devant.
+    if (rideOf(world.places[world.common.place], player) !== null) continue;
     if (!touchesTrain(sim, place, body.x, body.y, radius)) continue;
-    if (!freePlayer(content, world, player)) continue;
+    // Devant une rame qui roule, la case la plus proche est souvent devant elle: on le range de côté.
+    const aside = asideOfRame(sim, place, body.x, body.y, radius);
+    if (!movePlayerTo(content, world, player, aside) && !freePlayer(content, world, player))
+      continue;
     stopPlayer(sim, player);
     sim.touch('players');
     sim.emit({ type: 'unstuck', player });

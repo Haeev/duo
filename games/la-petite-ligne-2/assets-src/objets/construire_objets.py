@@ -16,6 +16,8 @@ import bmesh  # noqa: E402
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ICI)
+sys.path.insert(0, os.path.dirname(ICI))
+import manifestes  # noqa: E402  (`assets-src/`)
 from familles import BUILDERS  # noqa: E402
 
 OUT = os.path.abspath(sys.argv[1])
@@ -245,11 +247,9 @@ def main():
                                   export_vertex_color="NONE", export_materials="EXPORT", export_image_format="AUTO",
                                   export_texcoords=True, export_normals=True, export_animations=False)
         files[fam] = os.path.getsize(path)
-    with open(os.path.join(OUT, "index.json"), "w", encoding="utf-8") as fh:
-        for entry in index.values():
-            entry["atlas"] = atlases[entry["family"]]
-        json.dump({"schema": 1, "objects": index}, fh, ensure_ascii=False, indent=1)
-        fh.write("\n")
+    for entry in index.values():
+        entry["atlas"] = atlases[entry["family"]]
+    manifestes.ecrire(os.path.join(OUT, "index.json"), {"schema": 1, "objects": index})
     if BLEND:
         bpy.context.preferences.filepaths.save_version = 0
         bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(BLEND))

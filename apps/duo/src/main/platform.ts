@@ -40,7 +40,12 @@ import type { GameStorageFiles } from './data/game-storage';
 import { TIMINGS, type Timings } from './config/delais';
 import { HistorySync } from './data/history-sync';
 import { resultOf, type HistoryEntry, type LocalHistory } from './data/local-history';
-import type { LocalSaves, SaveStatus as SlotStatus } from './data/local-saves';
+import {
+  isNewer,
+  type Card,
+  type LocalSaves,
+  type SaveStatus as SlotStatus,
+} from './data/local-saves';
 import { within, writeFailureOf } from './data/safe-write';
 import type { SaveBackup, SaveHead } from './data/save-head';
 import { SaveSync, type HostTrouble } from './data/save-sync';
@@ -115,8 +120,6 @@ const SAME_PAUSE_MS = 1000;
 const RECOVER_TRIES = 5;
 /** Écart d'horloge au-delà duquel la date d'une soirée ne départage plus deux parties. */
 const CLOCK_DOUBT_MS = 6 * 3_600_000;
-/** Bandeau d'un échec de sauvegarde par-dessus le jeu. */
-const SAVE_BAND_MS = 10_000;
 /** Disque lent mais vivant, déjà signalé: les écritures suivantes ont ce délai de plus. */
 const SLOW_DISK_FACTOR = 6;
 
@@ -224,11 +227,15 @@ interface RunningMatch {
   saveTrouble: SaveTroubleView | null;
   mainTrouble: SaveTroubleView | null;
   copyTrouble: SaveTroubleView | null;
+  /** Les réglages que ce jeu garde ici n'ont pas pu se lire: il part de ceux d'origine. */
+  settingsUnread: boolean;
+  /** L'avis n'a pas encore eu son temps d'écran. */
+  settingsUntold: boolean;
   /** Durée jouée à la dernière sauvegarde réussie. */
   savedPlayedMs: number | null;
   /** Une écriture sans réponse a fini par aboutir: le disque est lent, pas mort. */
   slowDisk: boolean;
-  saveBand: { readonly kind: 'failed' | 'recovered'; readonly until: number } | null;
+  saveBand: { readonly kind: NonNullable<MatchView['saveBand']>; readonly until: number } | null;
   /** Le jeu a pris Échap (pont 1.2): elle ouvre son menu au lieu de la pause. */
   escapeOwned: boolean;
   /** Panneau local ouvert par le menu du jeu (ADR 0025, A, point 4); la partie continue. */
@@ -407,6 +414,8 @@ export class Platform {
       slotState: (gameId) => this.slotState(gameId),
       onSlotState: (gameId) => {
         this.holdDeparture(gameId);
+        const { left } = this.sync.slotThere(gameId);
+        if (left !== null) this.leaveFound(gameId, left);
         // Un choix fait ici pour cette retrouvée se dit à celui qui l'a.
         this.sync.saySlot(gameId);
         const { notice } = this;
@@ -1262,20 +1271,8 @@ export class Platform {
       return elsewhere === null ? null : { kind: 'elsewhere', where: elsewhere };
     if (slot.kind === 'unreadable') return { kind: 'unreadable' };
     if (newer !== null) return { kind: 'newer', version: newer };
-    const found = this.foundHere(id);
-    if (found !== null)
-      return {
-        kind: 'found',
-        where: 'here',
-        left: this.sync.slotThere(id).left === found.sha256,
-        id: found.sha256,
-        label: found.label ?? '',
-        writtenAt: found.writtenAt === null ? null : Date.parse(found.writtenAt),
-        progress: found.progress,
-        current: slot.summary.label,
-        currentAt: slot.summary.writtenAt,
-        currentProgress: slot.fallback ? null : slot.head.progress,
-      };
+    const found = this.foundNoteHere(id);
+    if (found !== null) return found;
     if (slot.fallback || slot.recovered) return { kind: 'fallback', label: slot.summary.label };
     const conflict = this.conflicts.get(id);
     if (conflict !== undefined) return { kind: 'conflict', ...conflict, absent: true };
@@ -1292,13 +1289,41 @@ export class Platform {
     return { kind: 'elsewhere', where: elsewhere };
   }
 
-  /** Sauvegarde retrouvée ici, plus récente que la courante, que l'hôte n'a pas choisi de laisser. */
-  private foundHere(gameId: string): SaveBackup | null {
+  private foundNoteHere(gameId: string): SaveNoteView | null {
     const slot = this.slots.get(gameId);
-    const newer = slot?.kind === 'ok' ? slot.newer : null;
+    const found = this.foundHere(gameId);
+    if (found === null || slot?.kind !== 'ok') return null;
+    return {
+      kind: 'found',
+      where: 'here',
+      left: this.sync.slotThere(gameId).left === found.sha256,
+      id: found.sha256,
+      label: found.label ?? '',
+      writtenAt: found.writtenAt === null ? null : Date.parse(found.writtenAt),
+      progress: found.progress,
+      current: slot.summary.label,
+      currentAt: slot.summary.writtenAt,
+      currentProgress: slot.fallback ? null : slot.head.progress,
+    };
+  }
+
+  /** Sauvegarde retrouvée ici, plus récente que la courante, que l'hôte n'a pas choisi de laisser. */
+  private foundHere(gameId: string): Card | null {
+    const slot = this.slots.get(gameId);
+    if (slot?.kind !== 'ok') return null;
+    const { newerAll, head } = slot;
+    // Jouée avec un autre ordinateur: ce n'est pas la suite de la partie des joueurs présents. Elle
+    // reste dans la liste, avec cette mention, et n'en cache pas une autre.
+    const peer = this.peer?.machineId;
+    const common = peer !== undefined && this.ofPeer(head);
+    const newer =
+      newerAll.find((card) => !common || card.members?.includes(peer) !== false) ?? null;
     if (newer === null || this.keptOver(gameId, newer.sha256)) return null;
     // La partie d'en face est déjà là, ou plus loin: seule la tête d'ici n'a pas pu la suivre.
-    return newer.revision <= this.sync.peerRevision(gameId) ? null : newer;
+    const theirs = this.sync.peerSha(gameId);
+    const behind =
+      theirs !== null && theirs !== head.sha256 && newer.revision <= this.sync.peerRevision(gameId);
+    return behind ? null : newer;
   }
 
   private keptOver(gameId: string, sha256: string): boolean {
@@ -1315,7 +1340,7 @@ export class Platform {
     if (self === 'host') {
       const slot = this.slots.get(gameId);
       if (slot?.kind !== 'ok' || this.keptOver(gameId, found.sha)) return null;
-      if (found.revision <= slot.head.revision) return null;
+      if (!isNewer(found, slot.head)) return null;
       return {
         ...this.foundNote(found),
         current: slot.summary.label,
@@ -1350,9 +1375,13 @@ export class Platform {
     const peer = this.peer?.machineId;
     const ours =
       peer !== undefined &&
-      (found?.members ?? null) !== null &&
-      found?.members?.includes(peer) === true &&
+      found !== null &&
       slot?.kind === 'ok' &&
+      // Sauvegarde de Duo 0.4, qui ne disait pas ses joueurs: ceux de la partie dont elle est la
+      // suite directe. Inconnus aussi, cette partie est tenue pour commune (`mayLeave`).
+      (found.members === null
+        ? found.follows === slot.head.sha256
+        : found.members.includes(peer)) &&
       this.ofPeer(slot.head);
     const theirs = this.sync.slotThere(gameId).found?.sha;
     return {
@@ -1364,6 +1393,7 @@ export class Platform {
           : {
               sha: found.sha256,
               revision: found.revision,
+              follows: found.follows ?? null,
               label: found.label ?? '',
               writtenAt: found.writtenAt === null ? null : Date.parse(found.writtenAt),
               progress: found.progress,
@@ -1374,6 +1404,21 @@ export class Platform {
               },
             },
     };
+  }
+
+  private leaveFound(gameId: string, sha256: string): void {
+    this.deps.saves.leave(gameId, sha256).then(
+      () => {
+        this.copies.delete(gameId);
+        this.publish();
+      },
+      (error: unknown) => {
+        this.deps.journal.write('warn', 'saves', 'found-not-set-aside', {
+          game: gameId,
+          message: String(error),
+        });
+      },
+    );
   }
 
   /** L'hôte s'était dit prêt avant de savoir qu'il y avait un choix à faire. */
@@ -1398,6 +1443,7 @@ export class Platform {
         this.logSettingsError(error);
       },
     );
+    if (note.where === 'here') this.leaveFound(gameId, note.id);
     this.sync.saySlot(gameId);
     this.deps.liaison.selectSave(salon.game.saveChoice, salon.game.save, true);
     return { ok: true };
@@ -1706,8 +1752,10 @@ export class Platform {
           };
     // La copie que l'autre n'a pas pu écrire se dit déjà sous la partie (`peerCopy`).
     if (self === 'host') {
-      if (note === null || PASSING_NOTES.includes(note.kind)) {
-        const found = this.foundThere(id, self);
+      // Sans la partie d'en face, d'accord: reste à choisir celle que l'on joue ici.
+      const agreed = note?.kind === 'unreceived' && note.accepted;
+      if (note === null || agreed || PASSING_NOTES.includes(note.kind)) {
+        const found = (agreed ? this.foundNoteHere(id) : null) ?? this.foundThere(id, self);
         if (found !== null && this.slotHead(id) !== null) return found;
       }
       return note ?? (cause === 'unread' ? undelivered() : null);
@@ -1826,6 +1874,7 @@ export class Platform {
       localPanel: running.localPanel,
       saveTrouble: running.saveTrouble,
       saveBand: running.saveBand?.kind ?? null,
+      settingsUnread: running.settingsUnread,
     };
   }
 
@@ -2039,6 +2088,9 @@ export class Platform {
       this.armAutosave(current);
       this.playFrom(current);
       this.armLiveMark();
+      // Un échec de sauvegarde passe devant: celui-ci suivra.
+      if (current.settingsUntold && current.saveBand === null)
+        this.showSaveBand(current, 'settings-unread');
     }
     if (current.started) {
       const shouldPause = match.phase !== 'playing' || !this.linkUp;
@@ -2244,6 +2296,8 @@ export class Platform {
       saveTrouble: null,
       mainTrouble: null,
       copyTrouble: null,
+      settingsUnread: false,
+      settingsUntold: false,
       savedPlayedMs: null,
       slowDisk: false,
       saveBand: null,
@@ -2339,6 +2393,8 @@ export class Platform {
           game: gameId,
           message: String(error),
         });
+        running.settingsUnread = true;
+        running.settingsUntold = true;
         return {};
       });
     if (running.role !== 'host' || running.game.manifest.saves === null)
@@ -2353,9 +2409,9 @@ export class Platform {
         (missed !== null && !this.sync.isAccepted(gameId))
       )
         return 'not-received';
-      // « C'est parti » dit juste avant que la note n'arrive.
-      if (this.foundHere(gameId) !== null || this.foundThere(gameId, 'host') !== null)
-        return 'found';
+      // « C'est parti » dit juste avant que la note n'arrive. Même règle que le salon: on ne refuse
+      // que ce qu'il montre et propose.
+      if (this.noteFor(running.game, 'host')?.kind === 'found') return 'found';
       // Ce soir l'emporte sur la partie laissée en face (ADR 0030, point 3).
       if (missed !== null) this.dateEvening(running, missed.head);
       running.compared = this.sync.phase === 'ready';
@@ -3292,14 +3348,18 @@ export class Platform {
     this.publish();
   }
 
-  private showSaveBand(running: RunningMatch, kind: 'failed' | 'recovered'): void {
-    running.saveBand = { kind, until: Date.now() + SAVE_BAND_MS };
+  private showSaveBand(running: RunningMatch, kind: NonNullable<MatchView['saveBand']>): void {
+    const { saveBandMs } = this.timings;
+    running.saveBand = { kind, until: Date.now() + saveBandMs };
     if (this.bandTimer !== null) clearTimeout(this.bandTimer);
     this.bandTimer = setTimeout(() => {
       this.bandTimer = null;
       running.saveBand = null;
+      if (kind === 'settings-unread') running.settingsUntold = false;
+      else if (running.settingsUntold && running.started)
+        this.showSaveBand(running, 'settings-unread');
       this.publish();
-    }, SAVE_BAND_MS);
+    }, saveBandMs);
   }
 
   /**
@@ -3409,6 +3469,7 @@ export class Platform {
         fallback: false,
         recovered: false,
         newer: null,
+        newerAll: [],
         summary: { label: head.label, writtenAt: Date.parse(head.writtenAt) },
       });
       this.copies.delete(id);

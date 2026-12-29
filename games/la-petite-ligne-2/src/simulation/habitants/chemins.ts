@@ -6,20 +6,24 @@
  *
  * D'une pièce à l'autre (le dehors, un intérieur, un étage), le trajet se fait pièce par pièce: à
  * pied jusque devant la porte, puis de l'autre côté de la paire (`lieux/traversee.ts`, même règle
- * du seuil que pour les joueurs), marqué `jump` sur le point d'arrivée.
+ * du seuil que pour les joueurs), marqué `jump` sur le point d'arrivée. D'un quartier à l'autre que
+ * rien ne relie à pied, il prend le tramway de la même façon: jusqu'au quai, puis d'un `jump`.
  */
 import type { Content, PlaceContent } from '../../donnees/charger';
 import type { ReadPlace } from '../noyau/obstacles';
 import { footprintOf } from '../noyau/obstacles';
 import { edgePassable } from '../lieux/chemins';
 import { areaAt, doorChain } from '../lieux/traversee';
+import type { TramLink } from '../tramway/liaisons';
+import { tram } from '../tramway/porte';
+import { VILLAGERS } from './reglages';
 
 const NONE: ReadonlySet<string> = new Set();
 
 /** Arête du graphe à éviter pour l'instant (le chemin d'un train): vrai si le segment l'est. */
 export type AvoidSegment = (ax: number, ay: number, bx: number, by: number) => boolean;
 
-/** Un point de trajet (m). `jump`: on y arrive en franchissant une porte, pas en marchant. */
+/** Un point de trajet (m). `jump`: on y arrive par une porte ou par le tramway, pas en marchant. */
 export interface RoutePoint {
   readonly x: number;
   readonly y: number;
@@ -240,7 +244,10 @@ function gridRoute(g: Grid, fx: number, fy: number, tx: number, ty: number): Rou
   return { points, doors };
 }
 
-/** Dijkstra sur le graphe des chemins, du nœud le plus proche du départ à celui de l'arrivée. */
+/**
+ * Dijkstra sur le graphe des chemins, du nœud le plus proche du départ à celui de l'arrivée.
+ * `trams`: quais reliés par une ligne, chacun rejoint par le nœud le plus proche de lui.
+ */
 function graphRoute(
   place: PlaceContent,
   fx: number,
@@ -249,6 +256,7 @@ function graphRoute(
   ty: number,
   closed: ReadonlySet<string>,
   avoid: AvoidSegment | null = null,
+  trams: readonly TramLink[] = [],
 ): Route | null {
   const paths = place.map.graph;
   if (paths === undefined) return null;
@@ -294,7 +302,13 @@ function graphRoute(
   };
   const from = nearest(fx, fy, true);
   const to = nearest(tx, ty, false);
+  const rides = trams.map((link) => ({
+    a: nearest(link.a.x, link.a.y, false),
+    b: nearest(link.b.x, link.b.y, false),
+  }));
   const dist = new Map<string, number>([[from, 0]]);
+  /** Nœuds où l'on arrive en tramway. */
+  const landed = new Set<string>();
   const prev = new Map<string, string>();
   const done = new Set<string>();
   for (;;) {
@@ -320,24 +334,49 @@ function graphRoute(
       if (d < (dist.get(other) ?? Number.POSITIVE_INFINITY)) {
         dist.set(other, d);
         prev.set(other, cur);
+        landed.delete(other);
       }
+    }
+    for (const { a, b } of rides) {
+      const other = a === cur ? b : b === cur ? a : null;
+      if (other === null || done.has(other)) continue;
+      const d = curD + VILLAGERS.tramCost;
+      if (d >= (dist.get(other) ?? Number.POSITIVE_INFINITY)) continue;
+      dist.set(other, d);
+      prev.set(other, cur);
+      landed.add(other);
     }
   }
   if (!dist.has(to)) return null;
   const chain: string[] = [];
   for (let id: string | undefined = to; id !== undefined; id = prev.get(id)) chain.push(id);
   chain.reverse();
-  const points = chain.flatMap((id) => {
+  const points: RoutePoint[] = chain.flatMap((id): RoutePoint[] => {
     const p = paths.nodes[id];
-    return p === undefined ? [] : [{ x: p.x, y: p.y }];
+    if (p === undefined) return [];
+    return [landed.has(id) ? { x: p.x, y: p.y, jump: true } : { x: p.x, y: p.y }];
   });
   points.push({ x: tx, y: ty });
   return { points, doors: [] };
 }
 
+function tramRoute(
+  content: Content,
+  place: PlaceContent,
+  fx: number,
+  fy: number,
+  tx: number,
+  ty: number,
+  closed: ReadonlySet<string>,
+): Route | null {
+  const trams = tram.now()?.tramLinks(content, place.def.id) ?? [];
+  return trams.length === 0 ? null : graphRoute(place, fx, fy, tx, ty, closed, null, trams);
+}
+
 /**
  * Trajet dans une seule pièce: dehors, le graphe d'abord (en évitant `avoid` s'il le peut, sinon
- * par le même chemin: il attendra au bord); dans un intérieur, la grille.
+ * par le même chemin: il attendra au bord), puis avec le tramway si rien n'y mène à pied; dans un
+ * intérieur, la grille.
  */
 function legRoute(
   content: Content,
@@ -354,6 +393,7 @@ function legRoute(
   return (
     (outside && avoid !== null ? graphRoute(place, fx, fy, tx, ty, closed, avoid) : null) ??
     (outside ? graphRoute(place, fx, fy, tx, ty, closed) : null) ??
+    (outside ? tramRoute(content, place, fx, fy, tx, ty, closed) : null) ??
     gridRoute(gridOf(content, place, state, closed), fx, fy, tx, ty) ?? {
       points: [{ x: tx, y: ty }],
       doors: [],

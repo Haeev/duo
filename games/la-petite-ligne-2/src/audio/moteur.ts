@@ -8,6 +8,7 @@
  * `effects` (effets, babil, ambiance) ou `interface`.
  * Boucles par `AudioBufferSourceNode` (jamais `<audio loop>`, qui marque le raccord).
  */
+import { PLACE_SYSTEMS } from '../simulation/noyau/systemes-de-lieu';
 import type { AudioBus } from '@duo/sdk';
 import type { RandomSource } from '@duo/sdk/sim';
 import type { GameView } from '../session';
@@ -25,7 +26,7 @@ import {
   saveSettings,
   type AudioSettings,
 } from './reglages';
-import { soundsForEvent, type HeardEvent } from './regles';
+import { soundsForEvent, type EventSound, type HeardEvent } from './regles';
 import { heldPick, heldValue, JointTracker, type JointHit } from './tenus';
 import { CATEGORIES, type Category, type SoundDef } from './schemas';
 import type { AudioTables } from './table';
@@ -127,26 +128,41 @@ export function createAudioEngine(options: AudioEngineOptions): AudioEngine {
       return ctx.decodeAudioData(await response.arrayBuffer());
     });
   const wanted = new Set<string>();
-  for (const sound of Object.values(tables.sounds))
-    for (const file of sound.files) wanted.add(file);
+  /** Fichiers d'un système de lieu, par son nom: chargés à son arrivée. */
+  const late = new Map<string, Set<string>>();
+  for (const { files, system } of Object.values(tables.sounds)) {
+    if (system === undefined) for (const file of files) wanted.add(file);
+    else late.set(system, new Set([...(late.get(system) ?? []), ...files]));
+  }
   for (const timbre of Object.values(tables.voices.timbres)) wanted.add(timbre.file);
   for (const layer of Object.values(tables.ambience.layers)) wanted.add(layer.file);
-  const loading = Promise.all(
-    [...wanted].map(async (file) => {
-      const url = options.assetUrl(file);
-      if (url === null) {
-        missing.push(file);
-        warn('audio: fichier absent', { file });
-        return;
-      }
-      try {
-        buffers.set(file, await load(url));
-      } catch (error) {
-        missing.push(file);
-        warn('audio: fichier illisible', { file, error: String(error) });
-      }
-    }),
-  ).then(() => undefined);
+  const fetchAll = (files: Iterable<string>): Promise<void> =>
+    Promise.all(
+      [...files].map(async (file) => {
+        const url = options.assetUrl(file);
+        if (url === null) {
+          missing.push(file);
+          warn('audio: fichier absent', { file });
+          return;
+        }
+        try {
+          buffers.set(file, await load(url));
+        } catch (error) {
+          missing.push(file);
+          warn('audio: fichier illisible', { file, error: String(error) });
+        }
+      }),
+    ).then(() => undefined);
+  const loading = fetchAll(wanted);
+
+  /** Les sons des systèmes de lieu qui viennent d'arriver. */
+  function fetchLate(): void {
+    for (const [system, files] of late) {
+      if (PLACE_SYSTEMS.get(system)?.now() === null) continue;
+      late.delete(system);
+      void fetchAll(files);
+    }
+  }
 
   // --- Lecture ----------------------------------------------------------------------------
   const pool = new VoicePool(tables.tuning.maxVoices);
@@ -267,15 +283,32 @@ export function createAudioEngine(options: AudioEngineOptions): AudioEngine {
   }
 
   // --- Événements de la simulation -----------------------------------------------------------
+  /** Son d'un objet de la carte (une rame à son quai): selon la distance, muet au loin ou d'une pièce. */
+  function playFrom(id: string, target: string): void {
+    const world = view.world();
+    const listener = listenerPose();
+    const map = view.content.places[world?.common.place ?? '']?.map;
+    const source = map?.objects.find((o) => o.id === target);
+    if (listener === null || source === undefined) return;
+    const area = map?.outdoor;
+    const outside =
+      area === undefined || (listener.x < area.x + area.w && listener.y < area.y + area.h);
+    if (outside) play(id, place(tables.tuning.space, listener, source, options.cameraYaw()), 0);
+  }
+
   /** Un événement (de la simulation, ou que le moteur se donne): chaque règle qui convient joue. */
+  function sound(hit: EventSound): void {
+    if (hit.placed && hit.target !== null) playFrom(hit.sound, hit.target);
+    else playAt(hit.sound, hit.actor, hit.placed, hit.own);
+  }
   function hear(event: HeardEvent): void {
     for (const hit of soundsForEvent(tables.events, event, view.localIndex())) {
       if (hit.stop) silence(hit.sound);
       else if (hit.delay > 0)
         setTimeout(() => {
-          if (!disposed) playAt(hit.sound, hit.actor, hit.placed, hit.own);
+          if (!disposed) sound(hit);
         }, hit.delay * 1000);
-      else playAt(hit.sound, hit.actor, hit.placed, hit.own);
+      else sound(hit);
     }
   }
   const unsubscribe = view.onEvent((event: GameEvent) => {
@@ -328,7 +361,9 @@ export function createAudioEngine(options: AudioEngineOptions): AudioEngine {
     const t = ctx.currentTime;
     tables.tuning.held.forEach((def, index) => {
       const pick =
-        world?.common.phase === 'day' ? heldPick(def, heldValue(world, def.source)) : null;
+        world?.common.phase === 'day'
+          ? heldPick(def, heldValue(world, def.source, view.content, view.localIndex()))
+          : null;
       const voice = heldVoices[index] ?? null;
       if (voice !== null && voice.sound === pick?.sound) {
         voice.source.playbackRate.setTargetAtTime(pick.rate, t, 0.1);
@@ -431,6 +466,7 @@ export function createAudioEngine(options: AudioEngineOptions): AudioEngine {
     if (disposed) return;
     const world = view.world();
     const local = view.localIndex();
+    if (late.size > 0) fetchLate();
     updateHeld(world);
     if (world === null || local === null) return;
     if (world.common.phase === 'day') {

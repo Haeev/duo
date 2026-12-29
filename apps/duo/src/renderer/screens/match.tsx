@@ -55,12 +55,19 @@ function Loading({ state, match }: { state: AppState; match: MatchView }): JSX.E
 /** M-22, par-dessus le jeu: l'écriture a échoué (ou remarche); la partie continue. */
 function SaveBand({ match, peerName }: { match: MatchView; peerName: string }): JSX.Element {
   const trouble = match.saveBand === 'failed' ? match.saveTrouble : null;
+  const unread = match.saveBand === 'settings-unread';
   return (
     <div class="indice-partie" data-testid="bandeau-sauvegarde" data-message="M-22" role="alert">
-      <span class={`bandeau-sauvegarde ${trouble === null ? 'bandeau-succes' : 'bandeau-echec'}`}>
-        <Icon name={trouble === null ? 'success' : 'warning'} />
+      <span
+        class={`bandeau-sauvegarde ${trouble === null && !unread ? 'bandeau-succes' : 'bandeau-echec'}`}
+      >
+        <Icon name={trouble === null && !unread ? 'success' : 'warning'} />
         <span>
-          {trouble === null ? t.sauvegardes.retablie : saveTroubleText(trouble, peerName)}
+          {unread
+            ? t.sauvegardes.reglagesNonLus
+            : trouble === null
+              ? t.sauvegardes.retablie
+              : saveTroubleText(trouble, peerName)}
         </span>
       </span>
     </div>
@@ -243,6 +250,11 @@ function PauseOverlay({
               <p class="petit ligne-icone note-sauvegarde" data-testid="pause-sauvegarde">
                 <Icon name="warning" size="small" />{' '}
                 {saveTroubleText(match.saveTrouble, peerProfile(state)?.pseudo ?? '')}
+              </p>
+            )}
+            {match.settingsUnread && (
+              <p class="petit ligne-icone" data-testid="pause-reglages">
+                <Icon name="info" size="small" /> {t.sauvegardes.reglagesNonLus}
               </p>
             )}
             {seconds !== null ? (

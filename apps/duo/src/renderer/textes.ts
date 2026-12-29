@@ -465,6 +465,8 @@ export const t = {
     tenue: 'occupée par un autre programme pour le moment, réessaie plus tard',
     reprendreNom: (label: string, at: string): string => `Reprendre ${label}, ${at}`,
     sansNom: 'Sauvegarde précédente',
+    /** Dernière sauvegarde de Duo 0.4, jamais citée par sa tête: elle n'a pas gardé son nom. */
+    sansNomRetrouvee: 'Dernière sauvegarde, sans nom',
     sansDate: 'date inconnue',
     raison: {
       previous: 'sauvegarde précédente',
@@ -533,6 +535,7 @@ export const t = {
         ? fr`Attention, la partie ne s'enregistre pas. Duo essaiera encore en quittant ; s'il n'y arrive pas, tout ce que vous avez fait sera perdu.`
         : fr`Attention, la partie ne s'enregistre plus. Duo essaiera encore en quittant ; s'il n'y arrive pas, ce que vous avez fait depuis la sauvegarde ${de0(at)} sera perdu.`,
     retablie: 'La sauvegarde fonctionne de nouveau.',
+    reglagesNonLus: fr`Tes réglages du jeu n'ont pas pu être lus. Ils sont gardés et reviendront à la prochaine partie. Ce que tu règles ce soir peut ne pas être gardé.`,
     finEchec: (trouble: SaveTroubleView, name: string): string =>
       trouble.what === 'host' ? hostFailureText(trouble, name) : saveFailureText(trouble.cause),
     finDerniere: (at: string): string => fr`Dernière sauvegarde : ${at}.`,

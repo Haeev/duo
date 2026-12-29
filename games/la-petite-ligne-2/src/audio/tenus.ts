@@ -3,7 +3,9 @@
  * valeur (`HeldDef`: le roulement selon la vitesse), et les joints de rail que passe chaque essieu
  * d'un véhicule de voie (`JointTracker`). Le moteur (`moteur.ts`) ne fait que jouer ce qu'ils disent.
  */
+import type { Content } from '../donnees/charger';
 import type { ReadonlyWorld } from '../etat/monde';
+import { tram } from '../simulation/tramway/porte';
 import type { HeldDef, JointsDef } from './schemas';
 
 /** L'allure à jouer pour cette valeur: le son et sa vitesse de lecture; `null` sous le premier seuil. */
@@ -29,13 +31,27 @@ function fastestVehicle(world: ReadonlyWorld): number {
   return top;
 }
 
-const SOURCES: Readonly<Record<HeldDef['source'], (world: ReadonlyWorld) => number>> = {
+/** 1 tant que ce joueur est à bord d'une rame qui roule entre deux arrêts. */
+function tramRiding(world: ReadonlyWorld, content: Content, local: 0 | 1 | null): number {
+  const now = local === null ? null : (tram.now()?.rideNow({ content, world }, local) ?? null);
+  return now?.view.phase === 'rolling' ? 1 : 0;
+}
+
+const SOURCES: Readonly<
+  Record<HeldDef['source'], (world: ReadonlyWorld, content: Content, local: 0 | 1 | null) => number>
+> = {
   'vehicle.speed': fastestVehicle,
+  'tram.riding': tramRiding,
 };
 
 /** Valeur du monde que lit un son tenu (`HeldDef.source`), dans le lieu courant. */
-export function heldValue(world: ReadonlyWorld, source: HeldDef['source']): number {
-  return SOURCES[source](world);
+export function heldValue(
+  world: ReadonlyWorld,
+  source: HeldDef['source'],
+  content: Content,
+  local: 0 | 1 | null,
+): number {
+  return SOURCES[source](world, content, local);
 }
 
 /** Un essieu vient de passer un joint. */

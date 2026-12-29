@@ -1,0 +1,61 @@
+# Tramway d'Hautefonte: la rame qui roule (motrice et remorque) et ses deux ouvrages (tête de la
+# rampe couverte, porte du dépôt).
+#
+# Construire: bash games/la-petite-ligne-2/assets-src/decors/tramway-ville/construire.sh
+# Recette d'ajout et repère: README.md du dossier.
+#
+# Une entrée par modèle:
+#   id        nœud du GLB (anglais, traits d'union)
+#   sorte     forme (une branche de `SORTES`, `tramway.py`)
+#   famille   champ `family` du manifeste
+#   budget    triangles au plus
+#   mesures   boîte attendue du modèle au repos [x0, x1, y0, y1, z0, z1] (m): la construction
+#             échoue à plus de 1 cm d'écart
+#   lumiere   lampe intérieure d'une caisse: foyer `en` (m), `rayon`, `force`
+#   pourquoi  sa raison d'être, telle qu'on la lit au manifeste
+# Le nuancier est celui du mobilier de ville (`../mobilier-ville/mobilier-ville.toml`), complété ici.
+
+[teintes]
+laiton = ["#C99B3F"]
+fond_baie = ["#3B332D", "#4A3F35"]
+plancher_tram = ["#8A6A4C"]
+feu_rouge = ["#D8402F"]
+tunnel = ["#141A26"]
+pierre_rampe = ["#B4B2AA", "#A5A39C", "#BDBBB3"]
+joint_rampe = ["#7B7A76"]
+bois_porte = ["#3A6B58", "#2F5B4A"]
+fond_depot = ["#1B1E22", "#2A2E33"]
+
+[[modeles]]
+id = "tram-city-motor"
+sorte = "motrice"
+famille = "vehicule"
+budget = 1500
+mesures = [-1.22, 1.22, 0.0, 4.05, -3.3, 3.3]
+lumiere = { en = [0.0, 2.1, 0.0], rayon = 4.5, force = 0.55 }
+pourquoi = "motrice de tête du tramway d'Hautefonte, celle qui roule dans la rue (6,60 m de tampon à tampon, caisse de 2,30 m, plancher à 0,55 m): cabine vitrée en trois pans à l'avant, girouette de ligne (A ou B), numéro 7 que le jeu peut cacher, deux portières par flanc, archet au toit"
+
+[[modeles]]
+id = "tram-city-trailer"
+sorte = "remorque"
+famille = "vehicule"
+budget = 1300
+mesures = [-1.22, 1.22, 0.0, 3.05, -3.3, 3.3]
+lumiere = { en = [0.0, 2.1, 0.0], rayon = 4.5, force = 0.55 }
+pourquoi = "caisse de queue de la rame: mêmes mesures et mêmes portières que la motrice; poste de conduite et feux à l'arrière, car la rame rebrousse au bout de la ligne"
+
+[[modeles]]
+id = "tram-portal"
+sorte = "tete-de-rampe"
+famille = "mobilier"
+budget = 260
+mesures = [-2.0, 2.0, 0.0, 4.6, 0.0, 0.6]
+pourquoi = "tête de la rampe couverte d'où sort le tram: arche de pierre grise de 3,10 x 3,85 m sur un fond de tunnel, adossée au mur; un module par voie, côte à côte à 4 m d'entraxe"
+
+[[modeles]]
+id = "tram-depot-door"
+sorte = "porte-de-depot"
+famille = "mobilier"
+budget = 200
+mesures = [-3.6, 3.6, 0.0, 4.5, 0.0, 0.2]
+pourquoi = "porte cochère du dépôt, ouverte: les rames y rentrent; deux vantaux de bois vert roulés de chaque côté, à plat contre la façade de brique, sous leur rail"
