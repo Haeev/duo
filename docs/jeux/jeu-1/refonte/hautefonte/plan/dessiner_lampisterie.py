@@ -81,7 +81,7 @@ GRATUIT = [
     ('invendus du matin', "« Ficelle des invendus, servez-vous »", "ficelle, rarement une vieille pièce", "ficelle: rien; vieille pièce: 2,00 € à la mercerie d'Aubrune"),
     ('caisse du bazar', "« Fins de série, une par jour »", "ficelle, rarement une bille d'agate", 'personne ne les rachète'),
     ('fruits tachés', "« Fruits tachés, pour qui veut »", 'pomme, parfois une tomate', '0,50 € la pomme à la charrette des quatre-saisons; la tomate 0,60 à 0,80 € à Aubrune'),
-    ('livres à prendre', "« Boîte à livres, servez-vous »", 'pile de livres, parfois un journal', 'personne ne les rachète'),
+    ('livres à prendre', "« Boîte à livres, servez-vous »", 'pile de livres', 'personne ne les rachète'),
     ('boutons et rubans', "« Bouts de bobine, pour recoudre »", 'bobine de fil, rarement un bouton de livrée', 'personne ne les rachète'),
     ('pièce au caniveau', 'perdu par les passants', 'jeton de cantine, rarement une vieille pièce', 'vieille pièce: 2,00 € à la mercerie d\'Aubrune'),
     ('gravats du chantier', 'jeté par le chantier', 'pierre, tesson de faïence', 'pierre 0,60 €, tesson 1,00 €, à Aubrune seulement'),

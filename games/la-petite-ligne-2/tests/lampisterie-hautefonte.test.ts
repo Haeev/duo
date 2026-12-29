@@ -16,10 +16,10 @@ const TUESDAY = 9;
 const FREE = [
   ['fleuriste-lamp-1', ['bleuet', 'giroflee'], /hier/],
   ['fleuriste-lamp-2', ['violette', 'pensee'], /hier/],
-  ['invendus-lampisterie', ['journal', 'vieille-piece'], /servez-vous/],
+  ['invendus-lampisterie', ['ficelle', 'vieille-piece'], /servez-vous/],
   ['bazar-lampisterie', ['ficelle', 'bille-d-agate'], /Fins de série/],
   ['primeur-lampisterie-taches', ['pomme', 'tomate'], /pour qui veut/],
-  ['librairie-malle', ['pile-de-livres', 'journal'], /servez-vous/],
+  ['librairie-malle', ['pile-de-livres'], /servez-vous/],
   ['mercerie-sud-bobines', ['bobine-de-fil', 'bouton-de-livree'], /pour recoudre/],
 ] as const;
 /** Ce que la rue elle-même laisse à ramasser: rien à expliquer, et rien à rentrer le soir. */
@@ -125,17 +125,17 @@ describe('la rue de la Lampisterie', () => {
     visitObject(sim, 0, 'librairie-malle');
     act(sim, 0, { type: 'act' });
     wait(sim, 2);
-    const before = held(sim, ['pile-de-livres', 'journal']);
+    const before = held(sim, ['pile-de-livres']);
     sim.world.common.day = TUESDAY + 1;
     visitObject(sim, 1, 'librairie-malle');
     expect(act(sim, 1, { type: 'act' })).not.toContainEqual(
       expect.objectContaining({ type: 'refused' }),
     );
     wait(sim, 2);
-    expect(held(sim, ['pile-de-livres', 'journal'])).toBe(before);
-    expect(
-      sim.world.players[1].toolbar.some((x) => x !== null && /livres|journal/.test(x.item)),
-    ).toBe(true);
+    expect(held(sim, ['pile-de-livres'])).toBe(before);
+    expect(sim.world.players[1].toolbar.some((x) => x !== null && /livres/.test(x.item))).toBe(
+      true,
+    );
   });
 
   it('chaque prise de la ville a sa phrase, et pas deux fois la même', () => {
