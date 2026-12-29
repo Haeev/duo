@@ -13,7 +13,7 @@ import { paginate, Typewriter } from './modeles';
 import { moodOfEmote, portraitMarkup } from './portrait';
 import { UI_TUNING } from './reglages';
 import { blockedText, fill, TEXTS } from './textes';
-import { createSpokenZone } from './zone-dite';
+import { closed, createSpokenZone } from './zone-dite';
 import { createKeyReader, type KeysOf } from './touches';
 
 export interface BabbleInfo {
@@ -36,9 +36,6 @@ export interface DialogueWindow {
   unlock(): void;
   dispose(): void;
 }
-
-/** Une phrase dite se ferme par un point. */
-const closed = (text: string): string => (/[.!?…»]$/u.test(text) ? text : `${text}.`);
 
 /** Ce qui, dans les options, change l'affichage sans changer de nœud. */
 function optionsKey(view: TalkView): string {

@@ -40,6 +40,7 @@ import { createSceneLine } from './histoire/replique';
 import { el, setText, show } from './dom';
 import { createHud, type ProjectToScreen } from './hud';
 import { createVehicleGauge } from './vehicule';
+import { closed, createSpokenZone } from './zone-dite';
 import { createKeyReader, type KeysOf } from './touches';
 import type { Lot } from './a-la-demande';
 import { createGameMenu, type GameMenuPlatform } from './menu-jeu/ecran';
@@ -347,12 +348,13 @@ export function createInterface(options: InterfaceOptions): GameInterface {
     },
   });
   const giveUpText = el('span');
-  const awaitedSign = el('div', { class: 'lpl-attente', role: 'status' }, [
+  const awaitedSign = el('div', { class: 'lpl-attente', 'aria-hidden': 'true' }, [
     el('b', { text: TEXTS.notices.screen.waiting }),
     giveUpText,
   ]);
   awaitedSign.hidden = true;
-  layer.append(awaitedSign);
+  const awaitedSaid = createSpokenZone('attente-dite');
+  layer.append(awaitedSign, awaitedSaid.node);
   const shop = late.counter({
     name: TEXTS.notices.screen.names.shop,
     create: (lot) =>
@@ -1350,6 +1352,11 @@ export function createInterface(options: InterfaceOptions): GameInterface {
         fill(skittles?.giveUpCosts() === true ? giveUpStaked : giveUp, {
           touche: pad.label('back'),
         }),
+      );
+      awaitedSaid.say(
+        awaitedSign.hidden
+          ? ''
+          : `${closed(TEXTS.notices.screen.waiting)} ${closed(giveUpText.textContent)}`,
       );
       const shopOpen =
         !awaited &&

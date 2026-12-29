@@ -458,6 +458,8 @@ export const TEXTS = {
     deposit: 'Verser',
     withdraw: 'Retirer',
     nothing: 'Choisis une case',
+    /** Pour un lecteur d'écran: la pile prise attend sa place. */
+    heldSaid: '{objet}, en main\u00a0: choisis où le poser',
   },
   /** « Déjà raconté »: relecture des conversations et des scènes, onglet Quêtes (`carnet/recits.ts`). */
   told: {

@@ -22,6 +22,7 @@ beforeEach(() => {
 afterEach(() => {
   vi.unstubAllGlobals();
 });
+const isRole = (to: string): boolean => to !== 'both';
 const zone = (name: string): string =>
   (page.body.querySelector(`.${name}`)?.textContent ?? '?').replaceAll('\u00a0', ' ');
 const keyLabel = (code: string): string =>
@@ -112,6 +113,46 @@ it('la consigne: quoi faire et avec quelle touche; l’erreur, deux fois; la sc�
   cards.frame(sim.world, 0, 9100);
   expect(zone('scene-manquee-dite')).toMatch(/5\sh\s12/u);
   cards.dispose();
+});
+
+it('la réplique de l’autre: qui lit, et que la scène l’attend', () => {
+  // Une scène d'Aubrune où une réplique ne s'adresse qu'à un joueur.
+  const sim = quietAubrune(content, 700);
+  const band = createSceneLine(
+    {
+      root: page.body as unknown as HTMLElement,
+      content,
+      send: () => undefined,
+      keyLabel,
+      reduced: () => true,
+      onBabble: () => undefined,
+      openGuardMs: 0,
+      busy: () => false,
+    },
+    lot,
+  );
+  const scenes = Object.values(content.places.aubrune?.scenes ?? {});
+  const alone = (s: (typeof scenes)[number]): number =>
+    s.beats.findIndex((b) => b.do === 'say' && isRole(b.to));
+  const scene = scenes.find((s) => alone(s) >= 0);
+  if (scene === undefined) throw new Error('aucune réplique à un seul joueur');
+  queueScene(contextOf(sim), scene.id, 0, HOOKS);
+  wait(sim, 0.1);
+  const run = sim.world.common.story?.scene;
+  if (run === null || run === undefined) throw new Error('scène');
+  run.beat = alone(scene);
+  const heard = ([0, 1] as const).map((me) => {
+    band.frame(sim.world, me, 100, 50);
+    return [zone('autre-dit'), zone('replique-dite')];
+  });
+  const other = heard.find(([wait]) => wait !== '');
+  const name = sim.world.players.map((p) => p.name).find((n) => other?.[0]?.includes(n));
+  expect(other).toEqual([
+    `${name ?? '?'} lit sa réplique. La scène reprend dès que ${name ?? '?'} a lu.`,
+    '',
+  ]);
+  expect(page.body.querySelector('.scene-other')?.getAttribute('role')).toBeNull();
+  band.dispose();
 });
 
 it('un geste à tenir dit sa touche', () => {
