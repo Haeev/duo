@@ -444,10 +444,14 @@ export class Link {
   }
 
   private handleFrame(frame: Frame): void {
-    if (!this.heard) {
-      this.heard = true;
-      this.callbacks.onHeard?.();
-    }
+    this.readFrame(frame);
+    // Après lecture: si elle demande un code, la clé neuve n'est pas encore sûre.
+    if (this.heard) return;
+    this.heard = true;
+    this.callbacks.onHeard?.();
+  }
+
+  private readFrame(frame: Frame): void {
     const now = this.clock.now();
     this.lastReceivedAt = now;
     if (this.healthValue !== 'connected' && this.connection !== null) {

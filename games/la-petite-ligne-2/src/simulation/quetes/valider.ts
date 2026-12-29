@@ -29,6 +29,7 @@ import { isStoryCondition } from './conditions';
 import { decisionKey, previousDecisionKey } from './decisions';
 import { OBJECTIVE_TOKENS, objectiveTokens } from './lecture';
 import { prerequisites } from './moteur';
+import { concludingTalks } from './recits';
 import { RULES } from '../regles/reglages';
 import { STORY } from './reglages';
 import { checkDialogues } from './valider-dialogues';
@@ -642,6 +643,8 @@ function checkQuest(env: Env, line: QuestLineDef): void {
       checkEffects(env, [...step.onStart, ...step.onDone], where);
       if (step.decision !== undefined) checkDecisionStep(env, step, where);
       if (step.alarm !== undefined) checkAlarmStep(env, step, where);
+      if (step.readHint !== undefined && concludingTalks(place, step).length === 0)
+        problems.push(`${where}: \`readHint\` sans conversation qui franchisse l'étape`);
       checkObjectives(env, step, where, scope);
       if (
         step.doneText === undefined &&

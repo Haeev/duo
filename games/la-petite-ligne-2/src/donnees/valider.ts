@@ -276,7 +276,7 @@ function checkDialogue(
       case 'effects':
         return [node.next, node.otherwise ?? null];
       case 'choice':
-        return node.options.map((o) => o.next);
+        return node.options.flatMap((o) => [o.next, o.otherwise ?? null]);
       case 'branch':
         return [...node.cases.map((c) => c.next), node.otherwise];
     }

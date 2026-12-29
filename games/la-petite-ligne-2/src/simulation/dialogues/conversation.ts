@@ -543,7 +543,8 @@ export function talkChoose(sim: SimContext, player: PlayerIndex, optionId: strin
   const option = node.options.find((o) => o.id === optionId);
   if (option === undefined || !evaluateAll(ruleContext(sim, player), option.when)) return;
   if (alreadyDone(sim, player, dialogue, option.effects)) {
-    closeGiven(sim, player, dialogue);
+    if (option.otherwise === undefined) closeGiven(sim, player, dialogue);
+    else enter(sim, player, dialogue, option.otherwise);
     return;
   }
   if (failsForHygiene(sim.world, player, option.effects)) {

@@ -180,11 +180,15 @@ export function createHud(
   // Avis (haut droite, un seul à la fois) et coup d'œil.
   const noticeText = el('span');
   const noticeIcon = el('span', { class: 'notice__ic' });
-  const notice = el('div', { class: 'notice', role: 'status', 'aria-live': 'polite' }, [
-    noticeIcon,
-    noticeText,
-  ]);
+  const notice = el('div', { class: 'notice', 'aria-hidden': 'true' }, [noticeIcon, noticeText]);
   notice.hidden = true;
+  // Ce qu'entend un lecteur d'écran: une zone toujours présente, invisible à l'œil, dont le texte
+  // change. Écrit dans un cadre caché puis montré, l'avis pourrait ne jamais se dire.
+  const noticeSaid = el('div', {
+    class: 'avis-dit sr-only',
+    role: 'status',
+    'aria-live': 'polite',
+  });
   const otherToken = el('div', { class: 'glance-other' }, [
     el('span', { class: 'token token--other' }),
     el('span', { class: 'glance-other__label' }),
@@ -208,7 +212,17 @@ export function createHud(
   const requestBubble = el('div', { class: 'demande-bulle', role: 'status' });
   requestBubble.hidden = true;
 
-  root.append(...shadowTokens, requestBubble, clock, needs, toolbar, prompt, notice, glanceLayer);
+  root.append(
+    ...shadowTokens,
+    requestBubble,
+    clock,
+    needs,
+    toolbar,
+    prompt,
+    notice,
+    noticeSaid,
+    glanceLayer,
+  );
   // Endurance: sous l'horloge, la sienne seulement (`endurance.ts`).
   const stamina = createStaminaGauge(root, content);
 
@@ -538,6 +552,7 @@ export function createHud(
       noticeTime.ms += elapsed;
       noticeTime.current = turn?.text ?? null;
       show(notice, noticeWas);
+      setText(noticeSaid, noticeWas ? noticeText.textContent : '');
       // Pendant la coupure entre deux avis, l'annonce posée dessous ne remonte pas.
       const bottom = noticeWas
         ? notice.offsetTop + notice.offsetHeight
@@ -646,6 +661,7 @@ export function createHud(
       toolbar.remove();
       prompt.remove();
       notice.remove();
+      noticeSaid.remove();
       glanceLayer.remove();
     },
   };

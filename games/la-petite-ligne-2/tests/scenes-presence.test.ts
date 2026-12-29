@@ -25,14 +25,15 @@ import {
   roleOf,
   sceneNow,
   speakersOf,
+  stationOnly,
   stepHeld,
 } from './aides-scenes';
 
 const content = aubruneContent();
 const LONG = SCENE_WAITING.idleSeconds + 30;
 
-function vigil(): Sim {
-  const sim = quietAubrune(content, 311.8, 3);
+function vigil(town = content): Sim {
+  const sim = quietAubrune(town, 311.8, 3);
   open(sim, 'aubrune.acte3.veillee');
   both(sim, 'pn-s');
   wait(sim, 1);
@@ -359,7 +360,7 @@ describe('présence des joueurs pendant une attente', () => {
   });
 
   it('restés à deux et qui essaient encore: le final ne s’abandonne pas (AZ05)', () => {
-    const sim = vigil();
+    const sim = vigil(stationOnly(content));
     moveTo(sim, 0, 'pn-s');
     moveTo(sim, 1, 'quai');
     sim.world.minutes = 345 + SCENE_WAITING.onStageMinutes + 10;

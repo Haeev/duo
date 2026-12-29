@@ -140,14 +140,14 @@ export function createAudioEngine(options: AudioEngineOptions): AudioEngine {
         const url = options.assetUrl(file);
         if (url === null) {
           missing.push(file);
-          warn('audio: fichier absent', { file });
+          warn(`audio: fichier absent: ${file}`);
           return;
         }
         try {
           buffers.set(file, await load(url));
         } catch (error) {
           missing.push(file);
-          warn('audio: fichier illisible', { file, error: String(error) });
+          warn(`audio: fichier illisible: ${file} (${String(error)})`);
         }
       }),
     ).then(() => undefined);

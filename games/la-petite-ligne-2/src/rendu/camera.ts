@@ -147,6 +147,8 @@ export class CameraRig {
   /** Cadrage d'un plan (lacet en radians, largeur en m) et part du chemin faite vers lui. */
   private framing = { yaw: 0, width: 0 };
   private framed = 0;
+  /** Le joueur quitte un plan en marchant: le cadrage lui revient vite. */
+  private leaving = false;
   /** Vibration: dernière demande vue, temps restant, durée totale, horloge des secousses. */
   private shakeSeen = shakeRequests.serial;
   private shakeLeft = 0;
@@ -222,7 +224,11 @@ export class CameraRig {
     const focus = focusFor(target, viewRadius(this.pose(), SCENE_ASPECT));
     this.watching = focus !== null;
     if (focus !== null) this.lookAt = { x: focus.x, y: focus.y };
-    this.frame(dt, focus === null ? null : (currentShot()?.view ?? null));
+    this.frame(
+      dt,
+      focus === null ? null : (currentShot()?.view ?? null),
+      target.speed > SCENE_LOOK.walkingSpeed,
+    );
     this.look += ((focus === null ? 0 : 1) - this.look) * approach(dt, SCENE_LOOK.halfLife);
 
     // Suivi: léger retard, anticipation dans le sens de la marche.
@@ -249,8 +255,13 @@ export class CameraRig {
   }
 
   /** Glisse vers le cadrage demandé par le plan, ou revient à celui du joueur (`null`). */
-  private frame(dt: number, wanted: { readonly yaw: number; readonly width: number } | null): void {
-    const k = approach(dt, SCENE_LOOK.halfLife);
+  private frame(
+    dt: number,
+    wanted: { readonly yaw: number; readonly width: number } | null,
+    walking: boolean,
+  ): void {
+    this.leaving = wanted === null && this.framed > 0 && (walking || this.leaving);
+    const k = approach(dt, this.leaving ? SCENE_LOOK.leaveHalfLife : SCENE_LOOK.halfLife);
     if (wanted !== null) {
       const yaw = wanted.yaw * DEG;
       const { framing } = this;
@@ -292,11 +303,11 @@ export class CameraRig {
   }
 
   /**
-   * Lacet qui oriente la marche (radians): celui du joueur, vers lequel la vue revient déjà quand il
-   * quitte un plan en marchant. Celui de l'image, qui tourne encore, courberait son pas (JE03).
+   * Lacet qui oriente la marche (radians): celui de l'image, même pendant un plan: « haut » monte
+   * toujours à l'écran (JH06). Le plan quitté, l'image revient en un instant (`leaveHalfLife`).
    */
   walkYaw(): number {
-    return this.yaw;
+    return this.yawAngle();
   }
 
   /** Largeur affichée (m): celle du joueur, ou celle du plan d'une scène. */

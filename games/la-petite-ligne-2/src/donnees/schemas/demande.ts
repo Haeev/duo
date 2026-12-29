@@ -44,6 +44,8 @@ export const RequestSettingsSchema = v.strictObject({
   /** Texte du bouton qui remet l'objet, et de celui qui remet à plus tard (communs, 40 caractères). */
   giveText: LabelSchema,
   laterText: LabelSchema,
+  /** Réponse de l'habitant au second, quand les deux remettent l'objet en même temps: il garde le sien. */
+  givenText: TextSchema,
   pourquoi: v.exactOptional(Why),
 });
 export type RequestSettingsDef = v.InferOutput<typeof RequestSettingsSchema>;

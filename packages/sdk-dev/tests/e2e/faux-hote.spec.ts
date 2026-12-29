@@ -26,6 +26,37 @@ test("deux vues locales: un message passe de l'invité à l'hôte et revient", a
   await expect(views.nth(1)).toHaveAttribute('data-statut', 'running');
 });
 
+/** Ce que chaque vue annonce au jeu à son lancement: les réglages gardés, ou leur absence. */
+async function announced(page: Page, address: string): Promise<readonly boolean[]> {
+  await page.addInitScript(() => {
+    const store: boolean[] = [];
+    Object.assign(window, { __reglages: store });
+    const { postMessage } = MessagePort.prototype;
+    MessagePort.prototype.postMessage = function (
+      this: MessagePort,
+      ...sent: Parameters<MessagePort['postMessage']>
+    ): void {
+      const message = sent[0] as { type?: string } | null;
+      if (message?.type === 'init') store.push('storage' in message);
+      postMessage.apply(this, sent);
+    };
+  });
+  await page.goto(address);
+  for (const view of [0, 1])
+    await expect(page.locator('.vue').nth(view)).toHaveAttribute('data-statut', 'running', {
+      timeout: 15_000,
+    });
+  return page.evaluate(() => (window as unknown as { __reglages: boolean[] }).__reglages);
+}
+
+test('deux vues: « reglages=gardes » donne à chacune ses réglages gardés', async ({ page }) => {
+  expect(await announced(page, '/deux-vues.html?reglages=gardes')).toEqual([true, true]);
+});
+
+test('deux vues: sans l’option, aucune n’annonce de réglages gardés', async ({ page }) => {
+  expect(await announced(page, '/deux-vues.html')).toEqual([false, false]);
+});
+
 async function chooseProfile(page: Page, name: string, color: string): Promise<void> {
   await page.goto('/');
   await page.getByLabel('Ton pseudo').fill(name);
