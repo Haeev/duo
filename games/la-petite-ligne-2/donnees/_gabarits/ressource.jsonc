@@ -27,6 +27,9 @@
   // Jours avant de revenir (1 = chaque jour); null = ne revient jamais (les ronces arrachées
   // devant la maison: une fois débroussaillé, c'est fini).
   "respawnDays": 1,
+  // Facultatif, 40 signes au plus: ce que dit la bulle tant qu'elle n'est pas revenue (un livre,
+  // un journal: "La suite demain"). Absent: « Pas encore repoussé ».
+  // "takenText": "La suite demain",
   // true: le butin tombe au sol autour (fruits secoués); false: dans les poches.
   "toGround": false,
   // Tirages par récolte, puis la table (vide permis: un débroussaillage ne rapporte rien).
