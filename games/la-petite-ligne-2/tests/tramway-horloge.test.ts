@@ -8,7 +8,7 @@ import type { Sim } from '../src/simulation/noyau/pas';
 import { ramesNow, type TrainPose } from '../src/simulation/monde/trains';
 import { TRAMWAY } from '../src/simulation/tramway/reglages';
 import { boardOf } from '../src/simulation/tramway/lecture';
-import { type RamePose, tramHour } from '../src/simulation/tramway/rames';
+import { type RamePose, surprisedLead } from '../src/simulation/tramway/rames';
 import { HOOKS } from '../src/simulation/quetes/crochets';
 import { queueScene } from '../src/simulation/scenes/lecteur';
 import { clockStands, sceneHolds } from '../src/simulation/scenes/tenue';
@@ -185,6 +185,12 @@ describe('l’horloge figée par une scène', () => {
       throw new Error('aucune rame entre deux scènes');
     })();
     const { sim, fresh } = found;
+    // Elle est à l'heure du jeu, quelle que soit l'avance des autres.
+    expect(surprisedLead(sim.world.minutes, pauses(sim))).toBeGreaterThan(0);
+    const own = ramesNow(sim, town(sim)).find(
+      (r) => `${r.line} ${String(r.visit.arrive)}` === fresh,
+    );
+    expect(own?.time).toBeCloseTo(sim.world.minutes, 6);
     let head = rames(sim).find((r) => r.key === fresh)?.head ?? Number.NaN;
     for (let i = 0; i < 300; i += 1) {
       freeze(sim, 0.1);
@@ -233,8 +239,9 @@ describe('l’horloge figée par une scène', () => {
           expect(run).toBeLessThan(1);
           break;
         }
-        // L'heure des rames est la sienne tant qu'elle roule.
-        expect(tramHour(sim.world.minutes, pauses(sim))).toBeCloseTo(rame.time, 6);
+        // Surprise par la scène, elle a toute l'avance; l'heure de la rame est la sienne.
+        const lead = surprisedLead(sim.world.minutes, pauses(sim));
+        expect(sim.world.minutes + lead).toBeCloseTo(rame.time, 6);
         const moved = Math.abs(rame.run - run);
         // À son allure: ce que dit sa vitesse, au dixième de seconde près.
         expect(moved, `à ${t.toFixed(1)} s`).toBeLessThan(

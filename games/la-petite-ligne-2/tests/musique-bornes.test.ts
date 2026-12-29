@@ -332,6 +332,38 @@ describe('de la nuit au mystère (II04)', () => {
     expect(worst).toBeLessThanOrEqual(190);
   });
 
+  it('avec « La pose longue », la scène comprise: 3 min 20 si l’on lit vingt secondes (IN08)', () => {
+    // Le duo veille: silence de nuit, ambiance de 5 h, puis la scène de 5 h 12 jusqu'à la fin des coups.
+    const READING = 20;
+    let worst = 0;
+    for (let seed = 1; seed <= 300; seed++) {
+      const calm = new SharedQuiet(table, seed, () => secondsPerHour);
+      let mute = 0;
+      const bells = 1 + READING;
+      for (let t = 0; t < 1.7 * secondsPerHour + bells + 10; t += DT) {
+        const scene = t - 1.7 * secondsPerHour;
+        const beat = scene < 1 ? 0 : scene < bells ? 1 : 2;
+        const ctx = at({
+          hour: 3.5 + Math.min(t, 1.7 * secondsPerHour) / secondsPerHour,
+          ...(scene < 0
+            ? {}
+            : {
+                scene: 'la-pose-longue',
+                beat,
+                beatAges: [scene, scene - 1, scene - bells].slice(0, beat + 1),
+              }),
+        });
+        const choice = choose(table, ctx);
+        const quiet = calm.quiet(ctx, choice, SESSION + seed * 31 + t);
+        mute = quiet || choice.track === null ? mute + DT : 0;
+        worst = Math.max(worst, mute);
+      }
+      expect(mute).toBe(0);
+    }
+    expect(worst).toBeGreaterThan(170);
+    expect(worst).toBeLessThanOrEqual(200);
+  });
+
   it('nuit dormie, vue par la régie: le matin entre en musique (II02)', async () => {
     const world = aubrune(23 * 60, 3);
     const { director, wait } = machine(content, world, 0, table, session);

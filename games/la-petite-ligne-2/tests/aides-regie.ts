@@ -4,7 +4,9 @@ import type { MusicTable } from '../src/audio/musique/schemas';
 import { loadMusicTable } from '../src/audio/musique/table';
 import type { Content } from '../src/donnees/charger';
 import type { WorldState } from '../src/etat/monde';
+import { HostCalm } from '../src/simulation/ambiance/index';
 import type { GameEvent } from '../src/simulation/noyau/evenements';
+import { createPlaceState } from '../src/simulation/noyau/monde';
 
 /** Nœud factice: ses branchements, et la dernière valeur demandée de son gain. */
 export interface FakeNode {
@@ -101,6 +103,26 @@ export const fakeRandom = {
 export const fakeLoad = (): Promise<AudioBuffer> =>
   Promise.resolve({ duration: 70, length: 1, numberOfChannels: 1 } as unknown as AudioBuffer);
 
+/** L'hôte de chaque monde d'essai: il annonce les silences, que les régies ne font que lire. */
+const hosts = new WeakMap<WorldState, HostCalm>();
+
+/** L'hôte regarde `world` à cette heure de session (s) et écrit son annonce dans le lieu courant. */
+export function announce(
+  content: Content,
+  world: WorldState,
+  time: number,
+  table: MusicTable,
+): void {
+  const host = hosts.get(world) ?? new HostCalm(table, content, 0);
+  hosts.set(world, host);
+  const calm = host.look(world, time);
+  const { place } = world.common;
+  const def = content.places[place];
+  if (def === undefined) return;
+  const state = (world.places[place] ??= createPlaceState(content, def));
+  state.calm = calm.map(([from, to]) => [from, to]);
+}
+
 /** Une machine: la régie du joueur `local`, avec la table livrée, sur l'état qu'elle voit. */
 export function machine(
   content: Content,
@@ -145,6 +167,7 @@ export function machine(
     wait: async (seconds) => {
       for (let t = 0; t < seconds; t += 0.5) {
         audio.advance(0.5);
+        announce(content, world, session(audio.now()), table);
         director.frame(0.5);
         await new Promise((resolve) => setTimeout(resolve, 0));
       }

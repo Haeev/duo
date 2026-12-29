@@ -23,6 +23,11 @@ export const REQUESTS = {
     /** `demandes.<lieu>.vue-<id>`: jour où cette demande est sortie la dernière fois. */
     seenPrefix: 'vue-',
   },
+  /**
+   * Un jour de fête, rien ne se tire: les commerces ferment, chacun est à la fête. Le concours de la
+   * soupe est la fête de l'automne.
+   */
+  feastKinds: ['festival', 'contest'] as readonly string[],
   states: { open: 'open', paused: 'paused', done: 'done', none: 'none' },
   /** Graines du tirage (mêlées à la graine de la partie, au lieu et au jour). */
   salts: { chance: 61, pick: 67 },

@@ -12,7 +12,7 @@ import math
 
 import numpy as np
 
-from amenagements import boite, colonne
+from amenagements import _cabane_outils, boite, colonne
 from lettres import GLYPHES
 from formes import at, tirage, ton
 
@@ -220,26 +220,31 @@ def _tombe(s, ctx, forme):
 
 
 def _essieu_perdu(s, ctx):
-    """Un essieu de wagon dételé, posé dans l'herbe: l'arbre et ses deux roues à boudin, à
-    l'écartement de la voie (1,44 m), rouillés; un éclat de bois cale celle de droite."""
+    """Un essieu de wagon dételé: l'arbre et ses deux roues à boudin, à l'écartement de la voie
+    (1,44 m), rouillés. Deux bouts de traverse croisés sous l'arbre le tiennent de biais: la roue de
+    gauche est au sol, celle de droite en l'air, à 23 cm (elle tourne si on insiste)."""
     rouille = ctx.un("rouille_wagon")
     clair = ton(rouille, 1.2)
-    r, y = 0.36, 0.4
-    s.tube([(-0.62, y, 0, 0.055), (0.62, y, 0, 0.055)], 6, "metal", ton(rouille, 0.85), bouts=(False, False))
-    for c in (-1, 1):
-        # Table de roulement dehors, boudin dedans: un seul fût à deux rayons.
-        s.tube([(c * 0.62, y, 0, 0.4), (c * 0.66, y, 0, 0.4), (c * 0.67, y, 0, r), (c * 0.78, y, 0, r)], 12, "metal", rouille, bouts=(True, True), coupe=clair)
-        s.tube([(c * 0.78, y, 0, 0.12), (c * 0.8, y, 0, 0.1)], 8, "metal", ton(rouille, 0.8), bouts=(False, True))
-    boite(s, 0.62, 0.8, 0, 0.1, 0.24, 0.42, "bois", ctx.un("bois_grise"), tremble=0.004)
+    r, y, biais = 0.36, 0.4, math.radians(10)
+    with s.groupe(at(-0.65, 0.0, 0, rz=biais) @ at(0.65, 0.0, 0)):
+        s.tube([(-0.6195, y, 0, 0.055), (0.6195, y, 0, 0.055)], 6, "metal", ton(rouille, 0.85), bouts=(False, False))
+        for c in (-1, 1):
+            # Table de roulement dehors, boudin dedans: un seul fût à deux rayons.
+            s.tube([(c * 0.62, y, 0, 0.4), (c * 0.66, y, 0, 0.4), (c * 0.67, y, 0, r), (c * 0.78, y, 0, r)], 12, "metal", rouille, bouts=(True, True), coupe=clair)
+            s.tube([(c * 0.7805, y, 0, 0.12), (c * 0.8, y, 0, 0.1)], 8, "metal", ton(rouille, 0.8), bouts=(False, True))
+    # Sous l'arbre, en x = 0,3: son dessous y passe à 51 cm.
+    bois = [ton(ctx.un("bois_sombre"), t) for t in (0.7, 0.85)]
+    boite(s, -0.02, 0.5, 0, 0.26, -0.15, 0.15, "bois", bois[0], tremble=0.004)
+    boite(s, 0.17, 0.43, 0.255, 0.515, -0.3, 0.3, "bois", bois[1], tremble=0.004)
     return {}
 
 
 def _lorry_au_ballast(s, ctx):
-    """Une lorry de poseurs abandonnée contre son tas de ballast: plateau de planches et quatre petites
-    roues, un bout de chargement resté dessus; le tas de pierres cassées lui monte au flanc."""
+    """Un lorry de poseurs abandonné contre son tas de ballast: plateau de planches et quatre petites
+    roues, un bout de chargement resté dessus, la plaque de service vissée au coin; le tas de pierres cassées lui monte au flanc."""
     rouille = ctx.un("rouille_wagon")
     pierres, planches = ctx.tons("ballast"), ctx.tons("bois_grise")
-    # La lorry (1,3 m de long, roues à l'écartement de la voie: 1,44 m), à gauche; le plateau à 42 cm.
+    # Le lorry (1,3 m de long, roues à l'écartement de la voie: 1,44 m), à gauche; le plateau à 42 cm.
     for x in (-1.18, -0.42):
         s.tube([(x, 0.16, -0.72, 0.035), (x, 0.16, 0.72, 0.035)], 5, "metal", ton(rouille, 0.8))
         for z in (-0.72, 0.72):
@@ -249,6 +254,10 @@ def _lorry_au_ballast(s, ctx):
     for k in range(4):
         z = -0.8 + k * 0.4
         boite(s, -1.48, -0.12, 0.38, 0.43, z, z + 0.38, "bois", planches[k % len(planches)], tremble=0.004)
+    # La plaque de service, à plat sur les planches, au coin libre: on la lit debout devant.
+    boite(s, -1.42, -0.98, 0.428, 0.448, 0.46, 0.74, "metal", ctx.un("email"), tremble=0.0, sans="")
+    for k, l in enumerate((0.34, 0.24, 0.3)):
+        _plaque(s, 0.451, -1.37, -1.37 + l, 0.5 + k * 0.08, 0.535 + k * 0.08, ctx.un("nuit"))
     # Ballast: un cône bas de pierres cassées, sa croûte de cailloux, et quelques-uns restés à bord.
     def tas(x, y, z, r, h, cailloux, graine):
         s.tube([(x, y, z, r), (x, y + h * 0.55, z, r * 0.55), (x, y + h, z, r * 0.12)], 9, "pierre", ton(pierres[1], 0.92), bouts=(False, True), tremble=0.03, coupe=pierres[2])
@@ -265,7 +274,21 @@ def _lorry_au_ballast(s, ctx):
     return {}
 
 
+def _cabane_des_poseurs(s, ctx):
+    """La cabane à outils du jardin, et deux mains à la craie sur sa porte: quatre lignes de mots, en
+    haut et en bas, entre les barres."""
+    _cabane_outils(s, ctx)
+    craie = ctx.un("craie")
+    for x, y, mots in ((-0.36, 1.22, (0.12, 0.09, 0.12)), (-0.36, 1.13, (0.1, 0.15)), (0.0, 0.66, (0.11, 0.08)), (0.0, 0.57, (0.18,))):
+        for k, l in enumerate(mots):
+            b = y + 0.012 * (k % 2)
+            s.morceau([(x, b, 0.6235), (x + l, b, 0.6235), (x + l, b + 0.04, 0.6235), (x, b + 0.04, 0.6235)], [(0, 1, 2, 3)], "etoffe", craie, coeur=(x, b, -1.0))
+            x += l + 0.035
+    return {}
+
+
 LIGNE_OUBLIEE = {
+    "cabane-des-poseurs": _cabane_des_poseurs,
     "lorry-au-ballast": _lorry_au_ballast,
     "essieu-perdu": _essieu_perdu,
     "wagon-oublie": _wagon_oublie,
