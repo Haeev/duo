@@ -2,6 +2,11 @@
  * Pilote d'un service de restaurant dans deux vrais navigateurs: les robots de la simulation
  * (`tests/robots-service.ts`) décident d'après le monde de l'hôte, ici tout passe par des touches
  * (marcher, Espace, X). Aucune téléportation, aucune intention envoyée à la main.
+ *
+ * Deux navigateurs en rendu logiciel tournent à dix images par seconde: une touche de l'invité met
+ * de 0,6 à 1,1 s à se voir chez l'hôte (51 ms à soixante images par seconde, mesuré le 2026-12-29).
+ * Un joueur voit son personnage répondre tout de suite; le pilote, lui, ne lit que l'hôte. Il mesure
+ * donc ce retard, se voit là où ses touches l'auront mené, et n'appuie qu'une fois arrêté.
  */
 import { loadContent, type Content } from '../../src/donnees/charger';
 import type { PlayerIndex } from '../../src/donnees/schemas/communs';
@@ -29,6 +34,11 @@ const PILOT = {
    */
   press: 180,
   answer: 2_000,
+  /** Retard supposé entre une touche et son effet chez l'hôte, puis bornes de ce qu'on mesure (ms). */
+  lag: [300, 900],
+  lagRange: [100, 1_500],
+  /** Part d'une nouvelle mesure du retard dans l'estimation. */
+  lagShare: 0.4,
 } as const;
 
 /** Le contenu du jeu, lieu monté compris: ce que lisent les robots. */
@@ -42,6 +52,19 @@ function keysFor(dx: number, dy: number): string[] {
   const x = Math.round(Math.cos(angle) * 10);
   const y = Math.round(Math.sin(angle) * 10);
   return [...(x > 1 ? ['d'] : x < -1 ? ['a'] : []), ...(y > 1 ? ['s'] : y < -1 ? ['w'] : [])];
+}
+
+interface Point {
+  readonly x: number;
+  readonly y: number;
+}
+
+/** Direction de ces touches (caméra plein nord), de longueur 1 ou 0. */
+function heading(keys: readonly string[]): Point {
+  const x = (keys.includes('d') ? 1 : 0) - (keys.includes('a') ? 1 : 0);
+  const y = (keys.includes('s') ? 1 : 0) - (keys.includes('w') ? 1 : 0);
+  const length = Math.hypot(x, y);
+  return length === 0 ? { x: 0, y: 0 } : { x: x / length, y: y / length };
 }
 
 /** Ce que l'appui de ce joueur peut changer: son travail, ses mains, l'échange, un ticket relancé. */
@@ -66,6 +89,8 @@ export async function playServiceByKeys(
   const done: [string[], string[]] = [[], []];
   const missed: [number, number] = [0, 0];
   const robots = createRobots(ATTENTIVE);
+  const { walkSpeed: walk, runSpeed: run } = content.settings.movement;
+  const speeds = { walk, run };
   const look = async (): Promise<{ content: Content; world: WorldState } | null> => {
     const world = (await duo.host.world()) as unknown as WorldState | null;
     return world === null ? null : { content, world };
@@ -75,11 +100,50 @@ export async function playServiceByKeys(
     const side: Side = seat.side;
     const player = (seat.index === 0 ? 0 : 1) satisfies PlayerIndex;
     let held: string[] = [];
-    const hold = async (keys: string[]): Promise<void> => {
+    let lag: number = PILOT.lag[player];
+    /** Touches tenues, et depuis quand: ce que l'hôte n'a pas encore joué. */
+    let orders: { readonly at: number; readonly keys: readonly string[] }[] = [{ at: 0, keys: [] }];
+    /** Départ dont on attend l'effet chez l'hôte. */
+    let start: { readonly at: number; readonly x: number; readonly y: number } | null = null;
+    const hold = async (keys: string[], from?: Point): Promise<void> => {
       const up = held.filter((k) => !keys.includes(k));
       const down = keys.filter((k) => !held.includes(k));
+      if (up.length + down.length === 0) return;
+      const at = Date.now();
+      start = held.length === 0 && from !== undefined && settled() ? { at, ...from } : null;
       held = keys;
-      if (up.length + down.length > 0) await changeKeys(side, up, down);
+      orders.push({ at, keys });
+      await changeKeys(side, up, down);
+    };
+    /** Lâché depuis assez longtemps pour que l'hôte l'ait arrêté. */
+    const settled = (): boolean =>
+      held.length === 0 && Date.now() - (orders.at(-1)?.at ?? 0) > lag * 1.2;
+    /** Mesure le retard au premier mouvement qui suit un départ. */
+    const learn = (body: Point): void => {
+      if (start === null || Math.hypot(body.x - start.x, body.y - start.y) < 0.02) return;
+      const [least, most] = PILOT.lagRange;
+      const seen = Math.max(least, Math.min(most, Date.now() - start.at));
+      lag += (seen - lag) * PILOT.lagShare;
+      start = null;
+    };
+    /** Où ses touches l'auront mené, une fois jouées par l'hôte. */
+    const ahead = (body: Point, speeds: { readonly walk: number; readonly run: number }): Point => {
+      const now = Date.now();
+      const since = now - lag;
+      const last = orders.findLastIndex((o) => o.at <= since);
+      orders = orders.slice(Math.max(0, last));
+      const out = { x: body.x, y: body.y };
+      orders.forEach((order, i) => {
+        const from = Math.max(since, order.at);
+        const seconds = ((orders[i + 1]?.at ?? now) - from) / 1000;
+        const { x, y } = heading(order.keys);
+        const speed = order.keys.includes('Shift') ? speeds.run : speeds.walk;
+        if (seconds > 0) {
+          out.x += x * speed * seconds;
+          out.y += y * speed * seconds;
+        }
+      });
+      return out;
     };
     // Un appui entre deux images longues se perd: tenu, puis on attend que l'hôte réponde.
     const act = async (code: string, name: string, state: ReadonlyService): Promise<void> => {
@@ -133,15 +197,20 @@ export async function playServiceByKeys(
         goal = key;
         path = pathTo(sim, player, wanted.object);
       }
-      const { body } = sim.world.players[player];
+      const seen = sim.world.players[player].body;
+      learn(seen);
+      const body = ahead(seen, speeds);
       while (path.length > 1 && isStraight(sim, body, path[1])) path.shift();
       const next = path[0];
       const last = path.length <= 1;
       const distance = next === undefined ? 0 : Math.hypot(next.x - body.x, next.y - body.y);
       const target = objectAt(sim, wanted.object);
       const aimed = aimOf(sim, player)?.id === wanted.object;
-      if (aimed && (last || gapTo(target, body.x, body.y) < 1)) {
-        await hold([]);
+      if (aimed && held.length === 0 && !settled()) {
+        await side.page.waitForTimeout(40);
+        continue;
+      }
+      if (aimed && held.length === 0 && (last || gapTo(target, body.x, body.y) < 1)) {
         if (wanted.offer === 'swap' && state.swap?.by === player) {
           await side.page.waitForTimeout(150);
           continue;
@@ -152,10 +221,13 @@ export async function playServiceByKeys(
         continue;
       }
       if (next !== undefined && distance > (last ? PILOT.close : PILOT.near)) {
-        await hold([
-          ...keysFor(next.x - body.x, next.y - body.y),
-          ...(distance > PILOT.run ? ['Shift'] : []),
-        ]);
+        await hold(
+          [
+            ...keysFor(next.x - body.x, next.y - body.y),
+            ...(distance > PILOT.run ? ['Shift'] : []),
+          ],
+          seen,
+        );
         await side.page.waitForTimeout(25);
         continue;
       }
@@ -163,11 +235,15 @@ export async function playServiceByKeys(
         path.shift();
         continue;
       }
-      // Devant le meuble: une petite poussée vers lui, puis on regarde ce que la touche vise.
+      // Devant le meuble: arrêté, une petite poussée vers lui, puis on regarde ce que la touche vise.
+      if (!settled()) {
+        await hold([]);
+        await side.page.waitForTimeout(40);
+        continue;
+      }
       await hold(keysFor(target.x - body.x, target.y - body.y));
       await side.page.waitForTimeout(PILOT.nudge);
       await hold([]);
-      await side.page.waitForTimeout(120);
       goal = '';
     }
     await hold([]);
