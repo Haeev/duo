@@ -214,6 +214,23 @@ describe('appui retenu au noir', () => {
     expect(t.sent).toEqual(['act']);
   });
 
+  it('gel et fondu de plus de quatre secondes en tout: l’appui est oublié, main et action (JL08)', () => {
+    // L'ancien cas des images de 600 ms: 2 s de gel, puis 4 x 600 ms de fondu, soit 4,4 s depuis
+    // l'appui. La borne en temps réel (`veiledRealMs`) l'emporte: rien ne joue si tard.
+    const t = bench();
+    t.press();
+    t.state.time += 2000;
+    t.controls.step();
+    t.state.veiled = false;
+    for (let i = 0; i < 4; i++) {
+      t.state.time += 600;
+      t.controls.step();
+    }
+    t.state.lit = true;
+    for (let i = 0; i < 30; i++) t.controls.step();
+    expect(t.sent).toEqual([]);
+  });
+
   it('est oublié sur une pause, une reprise ou une fenêtre quittée', () => {
     const t = bench();
     t.press();
