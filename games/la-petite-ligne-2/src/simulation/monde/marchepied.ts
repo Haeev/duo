@@ -13,15 +13,15 @@ const FOOTBOARD = 0.55;
 const END_MARGIN = 2;
 
 /**
- * La rame de qui s'en va est-elle déjà repartie (partie rechargée, nuit sautée) ? Un lieu desservi
- * où aucune n'est à quai ni en approche: marcher vers un quai vide ne mènerait à rien.
+ * Une rame pour qui s'en va: `here`, à quai ou en approche; `gone`, le lieu est desservi mais il
+ * n'y en a pas (repartie, ou pas ce jour-là); `none`, aucun train ne dessert ce lieu.
  */
-export function missedTrain(look: Look, place: PlaceContent): boolean {
+export function trainFor(look: Look, place: PlaceContent): 'here' | 'gone' | 'none' {
   const served = look.content.time.events[place.def.id]?.some((e) => e.train !== undefined);
-  if (served !== true) return false;
+  if (served !== true) return 'none';
   const pool: TrainPose[] = [];
   const count = trainPoses(look, place.def.id, look.world.minutes, pool);
-  return !pool.slice(0, count).some((pose) => pose.phase !== 'leaving');
+  return pool.slice(0, count).some((pose) => pose.phase !== 'leaving') ? 'here' : 'gone';
 }
 
 export function footboardNear(

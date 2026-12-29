@@ -55,15 +55,19 @@ export interface SceneWaitingSettings {
   readonly nearbyMinutes: number;
   /** Le secteur d'une scène va au moins jusque-là (m): le devant de la maison pour la barrière. */
   readonly nearbyRadius: number;
-  /** De même pour un joueur sur place, clavier lâché: au-delà, il ferait nuit en plein jour. */
+  /**
+   * De même pour un joueur sur place, sans geste depuis `idleSeconds`: au-delà, il ferait nuit en
+   * plein jour. Tant qu'ils essaient, la scène reste.
+   */
   readonly onStageMinutes: number;
   /** Un joueur à moins de cela (m) d'un point où la scène se joue y est présent. */
   readonly stageRadius: number;
   /**
-   * Touche lue relâchée moins longtemps que cela (s): le geste tenu continue. L'hôte ne devine
-   * jamais la touche de l'invité: sans cette marge, chaque message en retard le remettait à zéro.
+   * Touche lue relâchée moins longtemps que cela (s): le geste tenu continue (un doigt qui glisse).
    */
   readonly releaseGraceSeconds: number;
+  /** Sans message de l'invité depuis moins que cela (s), la touche qu'il tenait compte tenue. */
+  readonly unheardSeconds: number;
   /** Scènes rangées en attente au plus (borne aussi le schéma de l'état). */
   readonly max: number;
 }
@@ -75,5 +79,6 @@ export const SCENE_WAITING: SceneWaitingSettings = {
   onStageMinutes: 120,
   stageRadius: 10,
   releaseGraceSeconds: 0.4,
+  unheardSeconds: 2,
   max: 8,
 };

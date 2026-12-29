@@ -122,6 +122,7 @@ const SALON: SalonView = {
       held: false,
       progress: 0.3,
       elsewhere: false,
+      ahead: false,
     },
   ],
   moreCopies: false,
@@ -296,6 +297,7 @@ function scenarioState(name: string | null): AppState {
               held: false,
               progress: 0.3,
               elsewhere: false,
+              ahead: false,
             },
             {
               id: 'c'.repeat(64),
@@ -305,6 +307,7 @@ function scenarioState(name: string | null): AppState {
               held: false,
               progress: 0.3,
               elsewhere: false,
+              ahead: false,
             },
             ...SALON.setAside,
             {
@@ -315,6 +318,7 @@ function scenarioState(name: string | null): AppState {
               held: false,
               progress: null,
               elsewhere: false,
+              ahead: false,
             },
           ],
         },
@@ -425,6 +429,7 @@ function scenarioState(name: string | null): AppState {
               held: true,
               progress: 0.3,
               elsewhere: false,
+              ahead: false,
             },
             {
               id: 'c'.repeat(64),
@@ -434,6 +439,7 @@ function scenarioState(name: string | null): AppState {
               held: false,
               progress: 0.3,
               elsewhere: false,
+              ahead: false,
             },
           ],
         },
@@ -521,14 +527,21 @@ function scenarioState(name: string | null): AppState {
         salon: { ...SALON, peerCopy: null, saveNote: { ...UNRECEIVED, cause: 'too-large' } },
       };
     case 'salon-sauvegarde-retrouvee':
+    case 'salon-sauvegarde-retrouvee-en-face':
+    case 'salon-sauvegarde-retrouvee-invite':
       return {
         ...BASE,
         salon: {
           ...SALON,
+          role: name === 'salon-sauvegarde-retrouvee-invite' ? 'guest' : 'host',
           peerCopy: null,
           moreCopies: true,
           saveNote: {
             kind: 'found',
+            where: name === 'salon-sauvegarde-retrouvee-en-face' ? 'there' : 'here',
+            left: false,
+            progress: 0.41,
+            currentProgress: 0.38,
             id: 'b'.repeat(64),
             label: 'Aubrune, jour 41, 23 h 50',
             writtenAt: Date.now() - 80_000_000,
@@ -538,13 +551,15 @@ function scenarioState(name: string | null): AppState {
         },
       };
     case 'salon-disque-muet':
-      return { ...BASE, salon: { ...SALON, saveNote: { kind: 'stuck' } } };
+      return { ...BASE, salon: { ...SALON, saveNote: { kind: 'stuck', where: 'here' } } };
     case 'fin-perdue':
       return {
         ...BASE,
         notice: {
           kind: 'unsaved-end',
           gameName: GAME.name,
+          how: 'failed',
+          found: false,
           where: 'here',
           cause: 'stuck',
           lastSavedAt: TROUBLE.lastSavedAt,
@@ -556,10 +571,43 @@ function scenarioState(name: string | null): AppState {
         notice: {
           kind: 'unsaved-end',
           gameName: GAME.name,
+          how: 'failed',
+          found: false,
           where: 'there',
           cause: 'disk-full',
           lastSavedAt: null,
         },
+      };
+    case 'arret-brutal':
+      return {
+        ...BASE,
+        notice: {
+          kind: 'unsaved-end',
+          gameName: GAME.name,
+          how: 'sudden',
+          found: false,
+          where: 'here',
+          cause: null,
+          lastSavedAt: TROUBLE.lastSavedAt,
+        },
+      };
+    case 'hote-disparu':
+      return {
+        ...BASE,
+        notice: {
+          kind: 'unsaved-end',
+          gameName: GAME.name,
+          how: 'unconfirmed',
+          found: false,
+          where: 'there',
+          cause: null,
+          lastSavedAt: null,
+        },
+      };
+    case 'salon-disque-muet-invite':
+      return {
+        ...BASE,
+        salon: { ...SALON, role: 'guest', saveNote: { kind: 'stuck', where: 'there' } },
       };
     case 'fin-en-cours':
     case 'fin-sans-sauvegarde': {
@@ -598,7 +646,7 @@ function scenarioState(name: string | null): AppState {
     case 'salon-copie-echouee':
       return { ...BASE, salon: { ...SALON, peerCopy: 'failed' } };
     case 'partie-refusee-chez-hote':
-      return { ...BASE, notice: { kind: 'peer-save-refused', gameName: GAME.name } };
+      return { ...BASE, notice: { kind: 'peer-save-refused', gameName: GAME.name, stuck: false } };
     case 'fermeture':
       return { ...BASE, match: MATCH, closing: true };
     case 'salon-historique':
@@ -718,7 +766,12 @@ export function createFakeBridge(scenario: string | null): DuoApi {
             const kept = state.salon.saveNote[(arg as { keep: 'here' | 'there' }).keep];
             update({
               ...state,
-              salon: { ...state.salon, save: kept, saveNote: null, peerCopy: 'up-to-date' },
+              salon: {
+                ...state.salon,
+                save: { label: kept.label, writtenAt: kept.writtenAt ?? 0 },
+                saveNote: null,
+                peerCopy: 'up-to-date',
+              },
             });
           }
           break;
@@ -747,6 +800,9 @@ export function createFakeBridge(scenario: string | null): DuoApi {
             });
           break;
         case 'salon:restore-save':
+          break;
+        case 'salon:keep-save':
+          if (state.salon !== null) update({ ...state, salon: { ...state.salon, saveNote: null } });
           break;
         case 'salon:ready':
           if (state.salon !== null)

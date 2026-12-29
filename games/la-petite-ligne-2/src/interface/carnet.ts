@@ -109,6 +109,8 @@ export function createNotebook(
 
   let mode: Mode = { kind: 'closed' };
   let tab = 0;
+  /** L'onglet d'avant le détour par une annonce « À relire »: le carnet y revient ensuite. */
+  let tabBefore: number | null = null;
   /** Case au focus: dans ses affaires (indice linéaire, barre puis sac) ou dans le meuble. */
   let side: 'mine' | 'store' = 'mine';
   let focus = 0;
@@ -441,19 +443,28 @@ export function createNotebook(
       role: 'tablist',
       'aria-label': TEXTS.notebook.label,
     });
+    const toRead = tabs.toRead(world, local);
+    const mark = fill(TEXTS.told.toRead, { n: toRead });
     TABS.forEach(([id, ic], i) => {
       if (hiddenTab(i, world)) return;
+      const marked = id === 'quests' && toRead > 0;
       const node = el(
         'button',
         {
           class: 'signet',
           role: 'tab',
           'aria-selected': i === tab ? 'true' : 'false',
-          'aria-label': TEXTS.notebook.tabs[id],
+          'aria-label': TEXTS.notebook.tabs[id] + (marked ? `, ${mark}` : ''),
           title: TEXTS.notebook.tabs[id],
           tabindex: '-1',
         },
-        [icon(ic), el('span', { text: TEXTS.notebook.tabs[id] })],
+        [
+          icon(ic),
+          el('span', { text: TEXTS.notebook.tabs[id] }),
+          marked
+            ? el('i', { class: 'signet__marque', 'aria-hidden': 'true', text: String(toRead) })
+            : null,
+        ],
       );
       node.addEventListener('click', () => {
         tab = i;
@@ -636,7 +647,10 @@ export function createNotebook(
       const quests = TABS.findIndex(([id]) => id === 'quests');
       if (wanted >= 0) tab = wanted;
       if ((wanted < 0 || wanted === quests) && last !== null)
-        if (tabs.showAnnounced(last.world, last.local)) tab = quests;
+        if (tabs.showAnnounced(last.world, last.local)) {
+          tabBefore = tab;
+          tab = quests;
+        }
       // L'onglet laissé ouvert n'existe peut-être plus (autre partie, aucun dossier): retour au Sac.
       if (last !== null && hiddenTab(tab, last.world)) tab = 0;
       entering = true;
@@ -674,6 +688,9 @@ export function createNotebook(
     },
     close() {
       if (last !== null && mode.kind === 'notebook') tabs.closed(last.world, last.local);
+      // Sauf si le joueur a choisi un autre onglet entre-temps.
+      if (tabBefore !== null && TABS[tab]?.[0] === 'quests') tab = tabBefore;
+      tabBefore = null;
       mode = { kind: 'closed' };
       held = null;
       equipNote = null;
@@ -715,6 +732,9 @@ export function createNotebook(
         world.common.chest,
         store,
         tabSignature,
+        // Ce qui reste à relire suit les faits et les étapes: la marque de l'onglet Quêtes.
+        Object.keys(world.progress.memory).length,
+        Object.values(world.progress.quests).reduce((n, q) => n + (q.passed?.length ?? 0), 0),
       ]);
       if (signature === drawn) return;
       drawn = signature;

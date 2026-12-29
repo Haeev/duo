@@ -46,6 +46,11 @@ export const StepInputSchema = v.strictObject({
 export type StepInput = v.InferOutput<typeof StepInputSchema> & {
   /** Chez l'hôte seul: commande devinée, celle de l'invité manque; sa touche n'est pas connue. */
   readonly guessed?: true;
+  /**
+   * Chez l'hôte seul: un appui neuf que la suite des commandes jouées ne montre pas (il était dans
+   * une commande écartée, ou le relâchement d'avant l'était).
+   */
+  readonly pressed?: true;
 };
 
 export function idleInput(seq: number): StepInput {

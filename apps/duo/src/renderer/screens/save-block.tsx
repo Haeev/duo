@@ -10,9 +10,9 @@ import type {
   SaveSummary,
   SalonView,
 } from '../../shared/state';
-import { STILL_RUNNING } from '../../shared/ipc';
+import { COMPARING, DISK_BUSY, STILL_RUNNING } from '../../shared/ipc';
 import { send } from '../bridge';
-import { percent, playedMinutes, sansEssai, t, when } from '../textes';
+import { fr, percent, playedMinutes, sansEssai, t, when } from '../textes';
 import { Dialog, Icon } from '../ui/components';
 
 /** L'hôte ne peut pas lancer: comparaison en cours, ou partie d'une version plus récente du jeu. */
@@ -20,7 +20,8 @@ export function saveReason(salon: SalonView): string | null {
   if (salon.role !== 'host') return null;
   if (salon.saveSyncing) return t.sauvegardes.comparaison;
   if (salon.saveNote?.kind === 'stuck') return t.sauvegardes.disqueMuet;
-  if (salon.saveNote?.kind === 'choice') return t.sauvegardes.choix.court;
+  if (salon.saveNote?.kind === 'choice' || salon.saveNote?.kind === 'found')
+    return t.sauvegardes.choix.court;
   if (salon.saveChoice === 'continue' && salon.saveNote?.kind === 'newer')
     return t.sauvegardes.plusRecenteCourt;
   if (salon.saveNote?.kind === 'unreceived' && !salon.saveNote.accepted)
@@ -33,6 +34,30 @@ function dated(label: string, at: number | null): string {
   return label === '' || at === null
     ? label
     : `${label}, ${t.sauvegardes.choix.derniere(when(at))}`;
+}
+
+/** « Aubrune, jour 41 » (hier à 21 h 05): les guillemets n'entourent que le nom. */
+function named(label: string, at: number | null): string {
+  const name = label === '' ? t.sauvegardes.sansNom : label;
+  return fr`« ${name} » (${at === null ? t.sauvegardes.sansDate : when(at)})`;
+}
+
+function foundText(
+  note: Extract<SaveNoteView, { kind: 'found' }>,
+  role: SalonView['role'],
+  peerName: string,
+): string {
+  const texts = t.sauvegardes.retrouvee;
+  const [found, current] = [named(note.label, note.writtenAt), named(note.current, note.currentAt)];
+  if (role === 'host')
+    return note.where === 'here'
+      ? texts.hote(found, current)
+      : texts.enFace(peerName, found, current);
+  return note.where === 'here'
+    ? note.left
+      ? texts.iciLaissee(peerName, found)
+      : texts.iciInvite(peerName, found)
+    : texts.invite(peerName, found, current);
 }
 
 function noteText(note: SaveNoteView, role: SalonView['role'], peerName: string): string {
@@ -60,12 +85,11 @@ function noteText(note: SaveNoteView, role: SalonView['role'], peerName: string)
     case 'choice':
       return role === 'host' ? t.sauvegardes.choix.hote : t.sauvegardes.choix.invite(peerName);
     case 'found':
-      return t.sauvegardes.retrouvee(
-        dated(note.label === '' ? t.sauvegardes.sansNom : note.label, note.writtenAt),
-        dated(note.current, note.currentAt),
-      );
+      return foundText(note, role, peerName);
     case 'stuck':
-      return t.sauvegardes.disqueMuet;
+      return note.where === 'there'
+        ? t.sauvegardes.disqueMuetEnFace(peerName)
+        : `${t.sauvegardes.disqueMuet} ${t.sauvegardes.disqueMuetSuite}`;
     case 'fallback':
       return t.sauvegardes.abimee(note.label);
     case 'unreadable':
@@ -84,19 +108,34 @@ function noteText(note: SaveNoteView, role: SalonView['role'], peerName: string)
 }
 
 /** Un geste que le disque retarde n'est ni fait ni refusé: chaque cas a son texte. */
-type Progress = 'idle' | 'busy' | 'late' | 'failed';
+type Progress = 'idle' | 'busy' | 'late' | 'refused' | 'comparing' | 'failed';
 
-function useSlowGesture(): {
+const REFUSALS: Readonly<Record<string, Progress>> = {
+  [STILL_RUNNING]: 'late',
+  [DISK_BUSY]: 'refused',
+  [COMPARING]: 'comparing',
+};
+
+function useSlowGesture(salon: SalonView): {
   readonly progress: Progress;
+  /** Rien ne peut partir maintenant: geste en route, disque muet, ou comparaison en cours. */
+  readonly waiting: boolean;
   readonly run: (gesture: ReturnType<typeof send>, onDone?: () => void) => void;
 } {
   const [progress, setProgress] = useState<Progress>('idle');
+  const held = salon.saveNote?.kind === 'stuck' || salon.saveSyncing;
+  // Ce qui empêchait est passé: un vieux refus ne doit pas décourager un nouvel essai.
+  useEffect(() => {
+    if (!held) setProgress((now) => (now === 'busy' || now === 'late' ? now : 'idle'));
+  }, [held]);
   return {
-    progress,
+    // Bouton inerte: la raison se lit à côté, même si l'empêchement vient d'arriver.
+    progress: progress !== 'idle' || !held ? progress : salon.saveSyncing ? 'comparing' : 'refused',
+    waiting: held || progress === 'busy' || progress === 'late',
     run: (gesture, onDone) => {
       setProgress('busy');
       void gesture.then((result) => {
-        setProgress(result.ok ? 'idle' : result.error === STILL_RUNNING ? 'late' : 'failed');
+        setProgress(result.ok ? 'idle' : (REFUSALS[result.error] ?? 'failed'));
         if (result.ok) onDone?.();
       });
     },
@@ -113,6 +152,13 @@ function GestureLine({
   failed: string;
 }): JSX.Element | null {
   if (progress === 'idle') return null;
+  const texts: Readonly<Record<Exclude<Progress, 'idle'>, string>> = {
+    busy,
+    late: t.sauvegardes.disqueMuet,
+    refused: t.sauvegardes.disqueOccupe,
+    comparing: t.sauvegardes.comparaison,
+    failed,
+  };
   return (
     <p
       class={`petit ${progress === 'failed' ? 'texte-erreur' : 'texte-second'}`}
@@ -120,37 +166,8 @@ function GestureLine({
       data-testid="sauvegarde-geste"
       data-etat={progress}
     >
-      <Icon name={progress === 'busy' ? 'info' : 'warning'} size="small" />{' '}
-      {progress === 'busy' ? busy : progress === 'late' ? t.sauvegardes.disqueMuet : failed}
+      <Icon name={progress === 'busy' ? 'info' : 'warning'} size="small" /> {texts[progress]}
     </p>
-  );
-}
-
-/** Sauvegarde retrouvée, plus récente que la courante: nommée au-dessus, reprise d'un geste. */
-function FoundActions({ id }: { id: string }): JSX.Element {
-  const { progress, run } = useSlowGesture();
-  const waiting = progress === 'busy' || progress === 'late';
-  return (
-    <>
-      <div class="ligne-actions">
-        <button
-          type="button"
-          class="bouton bouton-secondaire"
-          data-testid="sauvegarde-retrouvee"
-          aria-disabled={waiting}
-          onClick={() => {
-            if (!waiting) run(send('salon:restore-save', { id }));
-          }}
-        >
-          {t.sauvegardes.reprendreRetrouvee}
-        </button>
-      </div>
-      <GestureLine
-        progress={progress}
-        busy={t.sauvegardes.fenetreCopies.enCours}
-        failed={t.sauvegardes.fenetreCopies.echec}
-      />
-    </>
   );
 }
 
@@ -338,16 +355,18 @@ function ChoiceRow({
   where,
   onChoose,
   waiting,
+  testId = 'choix-continuer',
 }: {
   save: SaveChoiceView;
   where: string;
   onChoose: (() => void) | null;
   waiting: boolean;
+  testId?: string;
 }): JSX.Element {
   const texts = t.sauvegardes.choix;
   const details = [
     where,
-    texts.derniere(when(save.writtenAt)),
+    save.writtenAt === null ? t.sauvegardes.sansDate : texts.derniere(when(save.writtenAt)),
     ...(save.durationMs === null ? [] : [texts.seance(playedMinutes(save.durationMs))]),
     ...(save.progress === null ? [] : [t.salon.historique.avancement(percent(save.progress))]),
   ];
@@ -366,7 +385,7 @@ function ChoiceRow({
           type="button"
           class="bouton bouton-secondaire"
           aria-label={texts.continuerNom(save.label, where)}
-          data-testid="choix-continuer"
+          data-testid={testId}
           aria-disabled={waiting}
           onClick={() => {
             if (!waiting) onChoose();
@@ -381,18 +400,19 @@ function ChoiceRow({
 
 /** Deux parties que rien ne départage: montrées aux deux joueurs, l'hôte choisit. */
 function ChoiceList({
+  salon,
   note,
   host,
   selfName,
   peerName,
 }: {
+  salon: SalonView;
   note: Extract<SaveNoteView, { kind: 'choice' }>;
   host: boolean;
   selfName: string;
   peerName: string;
 }): JSX.Element {
-  const { progress, run } = useSlowGesture();
-  const waiting = progress === 'busy' || progress === 'late';
+  const { progress, waiting, run } = useSlowGesture(salon);
   const texts = t.sauvegardes.choix;
   const choose = (keep: 'here' | 'there') => (): void => {
     run(send('salon:choose-save', { keep }));
@@ -421,6 +441,66 @@ function ChoiceList({
       <GestureLine progress={progress} busy={texts.enCours} failed={texts.echec} />
       <ul class="copies-liste" data-testid="choix-parties">
         {host ? [here, there] : [there, here]}
+      </ul>
+    </>
+  );
+}
+
+/** Sauvegarde retrouvée face à la partie proposée: l'hôte choisit avant « C'est parti ». */
+function FoundList({
+  salon,
+  note,
+  selfName,
+  peerName,
+}: {
+  salon: SalonView;
+  note: Extract<SaveNoteView, { kind: 'found' }>;
+  selfName: string;
+  peerName: string;
+}): JSX.Element {
+  const { progress, waiting, run } = useSlowGesture(salon);
+  const texts = t.sauvegardes;
+  const where = note.where === 'here' ? texts.choix.ici(selfName) : texts.choix.enFace(peerName);
+  return (
+    <>
+      <GestureLine
+        progress={progress}
+        busy={texts.fenetreCopies.enCours}
+        failed={texts.fenetreCopies.echec}
+      />
+      <ul class="copies-liste" data-testid="choix-parties">
+        <ChoiceRow
+          save={{
+            label: note.label === '' ? texts.sansNom : note.label,
+            writtenAt: note.writtenAt,
+            progress: note.progress,
+            durationMs: null,
+          }}
+          where={`${texts.retrouvee.plusRecente}, ${where}`}
+          testId="sauvegarde-retrouvee"
+          waiting={waiting}
+          onChoose={
+            note.where === 'here'
+              ? () => {
+                  run(send('salon:restore-save', { id: note.id }));
+                }
+              : null
+          }
+        />
+        <ChoiceRow
+          save={{
+            label: note.current,
+            writtenAt: note.currentAt,
+            progress: note.currentProgress,
+            durationMs: null,
+          }}
+          where={texts.retrouvee.proposee}
+          testId="sauvegarde-garder"
+          waiting={waiting}
+          onChoose={() => {
+            run(send('salon:keep-save', null));
+          }}
+        />
       </ul>
     </>
   );
@@ -468,7 +548,6 @@ export function SaveBlock({
             ` ${t.sauvegardes.pasRecue.acceptee(peerName)}`}
         </p>
         <MissingActions salon={salon} onAskOlder={onAskOlder} />
-        {salon.saveNote.kind === 'found' && <FoundActions id={salon.saveNote.id} />}
       </>
     );
   if (salon.saveNote?.kind === 'choice')
@@ -476,11 +555,34 @@ export function SaveBlock({
       <div class="choix-sauvegarde">
         {note}
         <ChoiceList
+          salon={salon}
           note={salon.saveNote}
           host={salon.role === 'host'}
           selfName={selfName}
           peerName={peerName}
         />
+      </div>
+    );
+  const copies =
+    salon.setAside.length > 0 ? (
+      <button
+        type="button"
+        class="lien petit"
+        data-testid="sauvegarde-copies"
+        aria-disabled={salon.saveNote?.kind === 'stuck'}
+        onClick={() => {
+          if (salon.saveNote?.kind !== 'stuck') onOpenCopies();
+        }}
+      >
+        {t.sauvegardes.ouvrirCopies(salon.setAside.length)}
+      </button>
+    ) : null;
+  if (salon.saveNote?.kind === 'found' && salon.role === 'host')
+    return (
+      <div class="choix-sauvegarde">
+        {note}
+        <FoundList salon={salon} note={salon.saveNote} selfName={selfName} peerName={peerName} />
+        {copies}
       </div>
     );
   const save = salon.save;
@@ -545,16 +647,7 @@ export function SaveBlock({
         </p>
       )}
       <PeerCopyLine salon={salon} peerName={peerName} />
-      {salon.setAside.length > 0 && (
-        <button
-          type="button"
-          class="lien petit"
-          data-testid="sauvegarde-copies"
-          onClick={onOpenCopies}
-        >
-          {t.sauvegardes.ouvrirCopies(salon.setAside.length)}
-        </button>
-      )}
+      {copies}
       {game.saves.help !== null && <p class="petit texte-second">{game.saves.help}</p>}
     </div>
   );
@@ -595,7 +688,7 @@ function copyDetails(copy: SaveCopyView): string {
   return [
     at,
     ...(copy.progress === null ? [] : [t.salon.historique.avancement(percent(copy.progress))]),
-    ...(copy.label === '' ? [] : [t.sauvegardes.raison[copy.reason]]),
+    ...(copy.label === '' ? [] : [t.sauvegardes.raison[copy.ahead ? 'ahead' : copy.reason]]),
     ...(copy.elsewhere ? [t.sauvegardes.fenetreCopies.ailleurs] : []),
     ...(copy.held ? [t.sauvegardes.tenue] : []),
   ].join(' · ');
@@ -640,9 +733,9 @@ export function CopiesDialog({
   onClose: () => void;
 }): JSX.Element {
   const [chosen, setChosen] = useState<SaveCopyView | null>(null);
-  const { progress, run } = useSlowGesture();
+  const { progress, waiting, run } = useSlowGesture(salon);
   const texts = t.sauvegardes.fenetreCopies;
-  const waiting = progress === 'busy' || progress === 'late';
+  const going = progress === 'busy' || progress === 'late';
   // Le disque a fini par répondre: une notification dit la suite, la fenêtre n'a plus rien à dire.
   const stuck = salon.saveNote?.kind === 'stuck';
   const wasStuck = useRef(false);
@@ -666,9 +759,9 @@ export function CopiesDialog({
         }}
         back={{
           // La reprise ira à son terme: revenir à la liste laisserait croire qu'elle s'annule.
-          label: waiting ? texts.fermer : texts.retourListe,
+          label: going ? texts.fermer : texts.retourListe,
           testId: 'copie-retour',
-          onClick: waiting
+          onClick: going
             ? onClose
             : () => {
                 setChosen(null);
@@ -686,7 +779,9 @@ export function CopiesDialog({
       </Dialog>
     );
   }
-  const old = (copy: SaveCopyView): boolean => copy.reason === 'archived';
+  // La plus avancée ne se cache pas en bas, sous les parties rangées depuis longtemps.
+  const first = (copy: SaveCopyView): boolean => copy.ahead || copy.reason === 'found';
+  const old = (copy: SaveCopyView): boolean => copy.reason === 'archived' && !copy.ahead;
   const row = (copy: SaveCopyView): JSX.Element => (
     <CopyRow key={copy.id} copy={copy} onRestore={setChosen} />
   );
@@ -699,7 +794,8 @@ export function CopiesDialog({
     >
       <p>{texts.texte}</p>
       <ul class="copies-liste" data-testid="copies-liste">
-        {salon.setAside.filter((copy) => !old(copy)).map(row)}
+        {salon.setAside.filter(first).map(row)}
+        {salon.setAside.filter((copy) => !old(copy) && !first(copy)).map(row)}
         {archived.length > 0 && (
           <li class="surtitre" data-testid="copies-anciennes">
             {texts.anciennes}

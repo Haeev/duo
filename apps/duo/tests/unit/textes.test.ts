@@ -123,16 +123,20 @@ describe('durées et dates (UX 0.3)', () => {
   });
 
   it('écrit les durées jouées et le compteur de coupure', () => {
-    expect(playedDuration(192_000)).toBe('3 min 12 s');
-    expect(playedDuration(4_320_000)).toBe('1 h 12');
+    expect(playedDuration(192_000)).toBe(`3${NBSP}min${NBSP}12${NBSP}s`);
+    expect(playedDuration(4_320_000)).toBe(`1${NBSP}h${NBSP}12`);
     expect(clock(42_500)).toBe('0:42');
   });
 
   it('écrit « hier à 21 h 40 » et « 12 octobre à 20 h 05 »', () => {
     const now = new Date(2026, 9, 31, 10, 0).getTime();
-    expect(when(new Date(2026, 9, 30, 21, 40).getTime(), now)).toBe('hier à 21 h 40');
-    expect(when(new Date(2026, 9, 12, 20, 5).getTime(), now)).toBe('12 octobre à 20 h 05');
-    expect(when(new Date(2026, 9, 31, 8, 3).getTime(), now)).toBe('aujourd’hui à 8 h 03');
+    expect(when(new Date(2026, 9, 30, 21, 40).getTime(), now)).toBe(`hier à 21${NBSP}h${NBSP}40`);
+    expect(when(new Date(2026, 9, 12, 20, 5).getTime(), now)).toBe(
+      `12 octobre à 20${NBSP}h${NBSP}05`,
+    );
+    expect(when(new Date(2026, 9, 31, 8, 3).getTime(), now)).toBe(
+      `aujourd’hui à 8${NBSP}h${NBSP}03`,
+    );
   });
 });
 

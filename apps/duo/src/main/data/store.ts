@@ -49,6 +49,8 @@ const UnsavedEndSchema = v.object({
   fate: v.picklist(['pending', 'lost']),
   cause: WriteCauseSchema,
   lastSavedAt: v.nullable(v.number()),
+  /** Arrêt brutal, constaté au lancement suivant. */
+  sudden: v.optional(v.boolean(), false),
   /** `pending`, hôte: révision en vigueur à la fermeture; une autre, ensuite, prouve l'écriture. */
   head: v.optional(v.nullable(v.string()), null),
 });
@@ -76,11 +78,18 @@ const SettingsFileSchema = v.object({
     v.nullable(
       v.object({
         matchId: v.pipe(v.string(), v.maxLength(64)),
+        gameId: v.optional(v.pipe(v.string(), v.maxLength(64)), ''),
+        sudden: v.optional(v.boolean(), false),
         cause: WriteCauseSchema,
         lastSavedAt: v.nullable(v.number()),
       }),
     ),
     null,
+  ),
+  /** Sauvegardes retrouvées que l'hôte a choisi de laisser, par jeu (empreintes). */
+  keptOver: v.optional(
+    v.record(v.pipe(v.string(), v.maxLength(64)), v.array(v.pipe(v.string(), v.maxLength(64)))),
+    {},
   ),
   /** Dernière partie mise de côté par Duo que le salon de chaque jeu a dite (son rang, `at`). */
   seenConflicts: v.optional(
@@ -102,6 +111,7 @@ export const DEFAULT_SETTINGS: SettingsFile = {
   seenConflicts: {},
   unsavedEnd: null,
   lastLostExit: null,
+  keptOver: {},
 };
 
 export interface MachineData {

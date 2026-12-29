@@ -159,7 +159,7 @@ describe('geste tenu par l’invité à travers le réseau', () => {
 });
 
 describe('touche d’action pendant un geste de scène', () => {
-  function press(sim: Sim, player: PlayerIndex): string[] {
+  function press(sim: Sim, player: PlayerIndex, forScene = true): string[] {
     const sent: string[] = [];
     const view = {
       content,
@@ -180,7 +180,7 @@ describe('touche d’action pendant un geste de scène', () => {
       } as never,
       view,
     });
-    expect(controls.step().act, 'la touche tenue part toujours').toBe(true);
+    expect(controls.step().act, 'elle ne part que pour un geste demandé').toBe(forScene);
     return sent;
   }
 
@@ -258,7 +258,7 @@ describe('touche d’action pendant un geste de scène', () => {
     });
     // Touche tenue de loin jusque dans le rayon.
     both(sim, 'pl');
-    expect(controls.step().act).toBe(true);
+    expect(controls.step().act).toBe(false);
     both(sim, 'gr5');
     for (let i = 0; i < 5; i++) expect(controls.step().act, 'tenue depuis plus loin').toBe(false);
     state.down = false;
@@ -268,13 +268,26 @@ describe('touche d’action pendant un geste de scène', () => {
     state.pressed = true;
     expect(controls.step().act, 'appui bref').toBe(true);
     expect(controls.step().act).toBe(false);
+    // Tenue, fenêtre quittée (tout se relâche), puis la répétition du clavier la rabaisse sans
+    // appui: rien de neuf (AY03).
+    Object.assign(state, { down: true, pressed: true });
+    expect(controls.step().act).toBe(true);
+    state.down = false;
+    expect(controls.step().act).toBe(false);
+    state.down = true;
+    for (let i = 0; i < 5; i++) expect(controls.step().act, 'focus revenu').toBe(false);
+    state.down = false;
+    state.time = 2000;
+    controls.step();
+    Object.assign(state, { down: true, pressed: true });
+    expect(controls.step().act, 'vrai appui').toBe(true);
   });
 
   it('reste la touche de tous les jours loin du rendez-vous, et hors d’un geste', () => {
     const sim = begin('la-trappe', 'hd');
-    expect(press(sim, 0)).toEqual(['act']);
+    expect(press(sim, 0, false)).toEqual(['act']);
     playThrough(sim, 'la-trappe', { until: gestureBeat('la-trappe') });
     both(sim, 'pl');
-    expect(press(sim, 0)).toEqual(['act']);
+    expect(press(sim, 0, false)).toEqual(['act']);
   });
 });

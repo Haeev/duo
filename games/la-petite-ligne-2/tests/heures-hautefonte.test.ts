@@ -73,7 +73,7 @@ describe('la brasserie ferme à 23 h', () => {
 
 describe('la marchande des quatre-saisons', () => {
   it('vend de 7 h à 19 h', () => {
-    const open = [6.9, 7.1, 15, 18.9, 19.1].map((hour) => {
+    const open = [6.4, 7.1, 15, 18.9, 19.1].map((hour) => {
       set(TUESDAY, hour);
       // Une reprise pose chacun à son poste du moment.
       const now = resumed(sim);
@@ -81,14 +81,24 @@ describe('la marchande des quatre-saisons', () => {
       return isShopOpen(now, 'quatre-saisons');
     });
     expect(open).toEqual([false, true, true, true, false]);
-    // La vente suit l'horaire de la marchande; la fiche du commerce, lue par la vitrine, dit le même.
+    // La vente suit la marchande (une demi-heure de marche avant 7 h); la vitrine dit les heures de la fiche.
     expect(place.shops['quatre-saisons']?.hours).toEqual({ from: 420, to: 1140 });
+  });
+
+  it('partie à 6 h 28 de chez elle, elle ouvre à 7 h, sans reprise de sauvegarde', () => {
+    set(TUESDAY, 6.3);
+    const live = resumed(sim);
+    while (live.world.minutes < 410) wait(live, 0.5);
+    expect(isShopOpen(live, 'quatre-saisons')).toBe(false);
+    while (live.world.minutes < 423) wait(live, 0.5);
+    expect(live.world.minutes).toBeLessThan(425);
+    expect(isShopOpen(live, 'quatre-saisons')).toBe(true);
   });
 
   it('son étal est garni ou bâché, jamais les deux, jamais aucun', () => {
     const [full, folded] = ['ville-etal-marchande', 'ville-nuit-etal-marchande'];
     for (let hour = 0; hour < 24; hour += 0.25) {
-      const garni = hour >= 6.75 && hour < 19;
+      const garni = hour >= 6.25 && hour < 19;
       expect(present(TUESDAY, hour, [full, folded]), `${String(hour)} h`).toEqual([
         garni ? full : folded,
       ]);
@@ -125,11 +135,32 @@ describe('ce que la rue rentre et sort', () => {
     expect(present(TUESDAY, 2, spot)).toEqual([]);
   });
 
-  it('l’étal de tourtes du soir ne donne rien: pas de repas gratuit sans marchande', () => {
-    const evening = place.map.objects.find((o) => o.id === 'ville-lamp-tourtes-soir');
-    expect(content.props[evening?.type ?? '']?.bricks).toEqual([]);
-    expect(present(TUESDAY, 21, ['ville-lamp-tourtes-soir'])).toHaveLength(1);
-    expect(present(TUESDAY, 18, ['ville-lamp-tourtes-soir'])).toEqual([]);
+  it('pas de repas gratuit sans marchande: seul l’étal du parvis donne, et le jour', () => {
+    const gives = place.map.objects.filter((o) =>
+      content.props[o.type]?.bricks.some((b) => b.brick === 'gather' && /tourte/.test(o.type)),
+    );
+    expect(gives.map((o) => o.id)).toEqual(['ville-gateaux-parvis']);
+    const stalls = [
+      'ville-lamp-tourtes-soir',
+      'ville-buvette-quai-9',
+      'ville-boulangerie-terminus',
+    ];
+    expect(present(TUESDAY, 21, stalls)).toEqual(['ville-lamp-tourtes-soir']);
+    expect(present(TUESDAY, 6.5, stalls)).toEqual(['ville-buvette-quai-9']);
+    expect(present(TUESDAY, 12, stalls)).toEqual(stalls.slice(1));
+    expect(present(TUESDAY, 3, [...stalls, 'ville-gateaux-parvis'])).toEqual([]);
+  });
+
+  it('les cagettes et les ardoises des boutiques se rentrent à 19 h', () => {
+    const goods = place.map.objects.filter((o) =>
+      /^ville-(compagnie|terminus|voyageurs|horloge|aiguilleurs|lampisterie)(-s)?-(caisse|ardoise)-\d/.test(
+        o.id,
+      ),
+    );
+    expect(goods.length).toBeGreaterThan(8);
+    const ids = goods.map((o) => o.id);
+    expect(present(TUESDAY, 12, ids)).toEqual(ids);
+    expect(present(TUESDAY, 3, ids)).toEqual([]);
   });
 
   it('les avis du dortoir et la liste des objets trouvés se lisent', () => {

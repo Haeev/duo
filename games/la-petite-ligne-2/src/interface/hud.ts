@@ -78,23 +78,29 @@ interface QueuedNotice {
   readonly extraMs: Later<number>;
   /** Sujet: un avis plus récent sur le même prend sa place. */
   readonly key?: string;
-  /** Temps qu'il lui reste (ms), `null`: pas encore paru. */
+  /** Dons réunis dans cet avis, par objet, le dernier reçu en fin de liste. */
+  readonly gifts?: Map<string, number>;
+  /** Sa durée (ms) et le temps qu'il lui reste, `null`: pas encore paru. */
+  totalMs: number;
   left: number | null;
+  /** Coupé une fois avant d'avoir pu se lire: il est revenu, il ne reviendra plus. */
+  returned: boolean;
 }
-
-/** Sujet commun des dons (`Hud.gift`). */
-const GIFTS = 'dons';
 
 export interface Hud {
   frame(f: HudFrame): void;
   glance(now: number): void;
   refusal(now: number, text: string): void;
-  notice(now: number, iconId: string, text: string): void;
+  /** `key`: le sujet de l'avis, comme pour `queueNotice`. */
+  notice(now: number, iconId: string, text: string, key?: string): void;
   /**
    * Un avis qui attend son tour (annonce qui ne se redira pas): il paraît après l'avis en cours et
    * les précédents de la file, dure `extraMs` de plus qu'un avis ordinaire, et son temps ne court
-   * que s'il se voit, quel que soit l'écran ouvert (`avis-visible.ts`), et hors des conversations. Un texte donné par une
-   * fonction s'écrit quand l'avis paraît, et se relit à chaque retour à l'écran.
+   * que s'il se voit, quel que soit l'écran ouvert (`avis-visible.ts`), et hors des conversations et
+   * des scènes. Coupé avant la moitié de sa durée, il revient, une fois; au-delà, il est lu.
+   *
+   * Un texte donné par une fonction s'écrit quand l'avis paraît, et se relit s'il revient; vide,
+   * l'avis n'a plus lieu d'être et la file passe au suivant.
    *
    * `key`: le sujet de l'avis (une décision). Il remplace celui du même sujet, en attente ou à
    * l'écran: un état dépassé ne se lit pas.
@@ -203,6 +209,8 @@ export function createHud(
   let refusalUntil = -1;
   let refusalText = '';
   let noticeUntil = -1;
+  /** Sujet de l'avis ordinaire à l'écran, `null`: aucun. */
+  let plainKey: string | null = null;
   let gainUntil = -1;
   /** File des avis qui attendent; `turn`: celui qui a la place; `turnDrawn`: il est écrit. */
   const queued: QueuedNotice[] = [];
@@ -223,35 +231,46 @@ export function createHud(
     setText(noticeText, text);
   }
 
-  /** Dons de la ligne en attente ou à l'écran (`GIFTS`), par objet. */
-  const gifts = new Map<string, number>();
-
-  function giftText(from: string): string {
+  /** Les derniers objets reçus sont toujours nommés; ce qui n'y tient pas se compte. */
+  function giftText(from: string, gifts: ReadonlyMap<string, number>): string {
     const all = [...gifts].map(([item, n]) =>
       n === 1 ? item : fill(TEXTS.notices.givenItem, { objet: item, n }),
     );
-    const named = all.slice(0, UI_TUNING.giftsNamed);
+    const named = all.slice(-UI_TUNING.giftsNamed);
     const more = all.length - named.length;
     const { givenMore, givenOneMore } = TEXTS.notices;
     const rest = more === 0 ? '' : more === 1 ? givenOneMore : fill(givenMore, { n: more });
     return fill(TEXTS.notices.given, { nom: from, objet: named.join(', ') + rest });
   }
 
+  type NewNotice = Pick<QueuedNotice, 'iconId' | 'text' | 'extraMs'> & Partial<QueuedNotice>;
+
   /** Met cet avis dans la file, à la place de celui du même sujet s'il y en a un. */
-  function enqueue(entry: QueuedNotice): void {
-    const same = (q: QueuedNotice | null): boolean =>
-      q !== null && (entry.key !== undefined ? q.key === entry.key : q.text === entry.text);
-    if (entry.key === undefined) {
+  function enqueue(fresh: NewNotice): void {
+    const entry: QueuedNotice = { totalMs: 0, left: null, returned: false, ...fresh };
+    const { key } = entry;
+    if (key === undefined) {
+      const same = (q: QueuedNotice | null): boolean => q !== null && q.text === entry.text;
       // Le même texte en attente ou à l'écran: une seule annonce suffit.
       if (!same(turn) && !queued.some(same)) queued.push(entry);
       return;
     }
-    const at = queued.findIndex(same);
-    if (same(turn)) {
+    if (plainKey === key) noticeUntil = -1;
+    const at = queued.findIndex((q) => q.key === key);
+    if (turn?.key === key) {
       turn = entry;
       turnDrawn = false;
     } else if (at >= 0) queued[at] = entry;
     else queued.push(entry);
+  }
+
+  /** L'avis de la file quitte l'écran avant l'heure: lu à moitié, il est lu; sinon il revient. */
+  function cutShort(): void {
+    if (turn === null || !turnDrawn) return;
+    const read = turn.totalMs - (turn.left ?? turn.totalMs) >= turn.totalMs / 2;
+    if (read || turn.returned) turn = null;
+    else turn.returned = true;
+    turnDrawn = false;
   }
 
   /**
@@ -269,17 +288,15 @@ export function createHud(
   /** Le tour de la file à cette image; vrai si l'avis qui a la place est à l'écran. */
   function runQueue(now: number, elapsed: number, held: boolean): boolean {
     if (held) {
-      if (turnDrawn && turn !== null && turn.left !== null)
-        turn.left = Math.max(turn.left, UI_TUNING.noticeMs / 2);
-      turnDrawn = false;
+      cutShort();
       return false;
     }
     if (turn !== null && turnDrawn) {
       if (now >= seenAt + UI_TUNING.noticeSeenMs) {
         seenAt = now;
-        seen = noticeWas ? isSeen(notice, root) : true;
+        seen = isSeen(notice, root);
       }
-      if (seen && noticeWas && turn.left !== null) turn.left -= elapsed;
+      if (seen && turn.left !== null) turn.left -= elapsed;
       if (turn.left !== null && turn.left <= 0) turn = null;
     }
     if (turn === null) {
@@ -292,9 +309,17 @@ export function createHud(
       if (noticeWas) noticeGapUntil = now + UI_TUNING.noticeGapMs;
       if (now < noticeGapUntil) return false;
     }
-    if (!turnDrawn || !noticeWas) {
-      drawNotice(turn.iconId, valueOf(turn.text));
-      turn.left ??= UI_TUNING.noticeMs + valueOf(turn.extraMs);
+    if (!turnDrawn) {
+      const text = valueOf(turn.text);
+      if (text === '') {
+        turn = null;
+        return false;
+      }
+      drawNotice(turn.iconId, text);
+      if (turn.left === null) {
+        turn.totalMs = UI_TUNING.noticeMs + valueOf(turn.extraMs);
+        turn.left = turn.totalMs;
+      }
       turnDrawn = true;
       seen = true;
       seenAt = now;
@@ -464,6 +489,7 @@ export function createHud(
       const elapsed = Math.max(0, now - (lastNow ?? now));
       lastNow = now;
       const plain = now < noticeUntil;
+      if (menu) cutShort();
       noticeWas = !menu && (plain || runQueue(now, elapsed, reading(world, local)));
       show(notice, noticeWas);
       // Pendant la coupure entre deux avis, l'annonce posée dessous ne remonte pas.
@@ -525,24 +551,30 @@ export function createHud(
       refusalText = text;
       refusalUntil = now + UI_TUNING.refusalMs;
     },
-    notice(now, iconId, text) {
+    notice(now, iconId, text, key) {
+      cutShort();
+      if (key !== undefined) {
+        if (turn?.key === key) turn = null;
+        const at = queued.findIndex((q) => q.key === key);
+        if (at >= 0) queued.splice(at, 1);
+      }
+      plainKey = key ?? null;
       drawNotice(iconId, text);
       noticeUntil = now + UI_TUNING.noticeMs;
-      // L'avis de la file coupé en route reprend ensuite, le temps de se lire.
-      if (turn !== null && turn.left !== null)
-        turn.left = Math.max(turn.left, UI_TUNING.noticeMs / 2);
-      turnDrawn = false;
     },
     queueNotice(iconId, text, extraMs = 0, key) {
-      enqueue({ iconId, text, extraMs, left: null, ...(key === undefined ? {} : { key }) });
+      enqueue({ iconId, text, extraMs, ...(key === undefined ? {} : { key }) });
     },
     gift(from, item, count) {
-      // La ligne précédente est lue: une nouvelle commence.
-      if (turn?.key !== GIFTS && !queued.some((q) => q.key === GIFTS)) gifts.clear();
-      gifts.set(item, (gifts.get(item) ?? 0) + count);
-      const text = (): string => giftText(from);
-      const extraMs = (): number => readingExtraMs(text().length);
-      enqueue({ iconId: 'sac', text, extraMs, key: GIFTS, left: null });
+      // La ligne déjà parue ne se recompte pas: ce qui arrive ensuite a la sienne.
+      const waiting = [turn, ...queued].find((q) => q?.gifts !== undefined && q.left === null);
+      const gifts = waiting?.gifts ?? new Map<string, number>();
+      const before = gifts.get(item) ?? 0;
+      gifts.delete(item);
+      gifts.set(item, before + count);
+      if (waiting?.gifts !== undefined) return;
+      const text = (): string => giftText(from, gifts);
+      enqueue({ iconId: 'sac', text, extraMs: () => readingExtraMs(text().length), gifts });
     },
     money(now, text) {
       setText(gain, text);
