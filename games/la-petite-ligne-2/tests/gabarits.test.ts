@@ -50,6 +50,7 @@ describe('gabarits', () => {
         'client-type',
         'commande',
         'commerce',
+        'commerce-sans-vendeur',
         'course',
         'culture',
         'demande',

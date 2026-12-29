@@ -218,7 +218,8 @@ export function createShopScreen(
 
   /** « Parler »: la conversation avec le commerçant, par-dessus le comptoir (intention `shop_talk`). */
   function talk(): void {
-    if (ui !== null) send({ type: 'shop_talk', shop: ui.shop });
+    if (ui !== null && model?.shop.unattended === undefined)
+      send({ type: 'shop_talk', shop: ui.shop });
   }
 
   function keyChip(code: string): HTMLElement {
@@ -330,22 +331,29 @@ export function createShopScreen(
     const shop = m.shop;
     const keeperName = m.keeperName;
 
-    const bust = el('div', {
-      class: `shop-bust${message === null ? '' : ` shop-bust--${message.mood}`}`,
-    });
-    bust.innerHTML = portraitMarkup(shop.keeper);
+    // Sans vendeur, l'enseigne du dépôt prend la place du buste.
+    const alone = shop.unattended !== undefined;
+    const bust = el(
+      'div',
+      { class: `shop-bust${message === null ? '' : ` shop-bust--${message.mood}`}` },
+      alone ? [icon(shop.icon ?? 'echoppe')] : [],
+    );
+    if (!alone) bust.innerHTML = portraitMarkup(shop.keeper);
     const keeper = el('aside', { class: 'shop-keeper' }, [
       bust,
-      el('span', { class: 'provisoire shop-keeper__tag', text: SHOP_TEXTS.provisional }),
-      message?.mood === 'joy'
+      alone
+        ? null
+        : el('span', { class: 'provisoire shop-keeper__tag', text: SHOP_TEXTS.provisional }),
+      message?.mood === 'joy' && !alone
         ? el('div', { class: 'shop-emote', 'aria-hidden': 'true', text: '♪' })
         : null,
-      message === null
+      // L'écriteau du tronc est toujours là: ce que c'est, puis ce qu'il répond.
+      message === null && !alone
         ? null
         : el('div', {
-            class: `shop-say shop-say--${message.mood}`,
+            class: `shop-say shop-say--${message?.mood ?? 'yes'}`,
             role: 'status',
-            text: message.text,
+            text: message?.text ?? shop.name,
           }),
       el('div', { class: 'shop-keeper__counter' }, [
         el('div', { class: 'shop-keeper__plate' }, [icon(shop.icon ?? 'echoppe'), keeperName]),
@@ -388,9 +396,9 @@ export function createShopScreen(
       el('div', { class: 'shop-bigtabs' }, [
         el('div', { class: 'shop-bigtabs__tabs', role: 'tablist' }, [
           tab('buy', SHOP_TEXTS.buy, ['etagere']),
-          tab('sell', SHOP_TEXTS.sell, ['sac', 'fleche']),
+          alone ? null : tab('sell', SHOP_TEXTS.sell, ['sac', 'fleche']),
         ]),
-        talkButton(keeperName),
+        alone ? null : talkButton(keeperName),
       ]),
       wanted.length === 0 && refused.length === 0
         ? el(
@@ -445,7 +453,13 @@ export function createShopScreen(
           )
         : null,
       el('div', { class: 'shop-foot' }, [
-        el('span', {}, [keyAction('camera-left'), keyAction('camera-right'), SHOP_TEXTS.keysTabs]),
+        alone
+          ? null
+          : el('span', {}, [
+              keyAction('camera-left'),
+              keyAction('camera-right'),
+              SHOP_TEXTS.keysTabs,
+            ]),
         // Une pièce de tenue se prend une fois: pas de quantité à régler.
         m.detail?.tile.kind === 'piece'
           ? null
@@ -659,7 +673,9 @@ export function createShopScreen(
       {
         class: 'shop',
         role: 'dialog',
-        'aria-label': fill(SHOP_TEXTS.label, { boutique: shop.name, nom: keeperName }),
+        'aria-label': alone
+          ? shop.name
+          : fill(SHOP_TEXTS.label, { boutique: shop.name, nom: keeperName }),
       },
       [keeper, shelves, side],
     );
