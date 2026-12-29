@@ -685,5 +685,14 @@ describe('V10: fermé, l’édicule ne se contourne ni par la pelouse ni par le 
     for (let i = 0; i < 5; i++) occlusion.update(1, [{ x: 358.4, y: 0, z: 30.5 }], toCamera);
     expect(occlusion.isHidden(openVolumeId(object))).toBe(true);
     expect(volumes.find((v) => v.id === object)?.occludes).toBe(false);
+    // KX04: un portail ou une barrière levés restent pleins, on passe à côté.
+    const restes = new Set(
+      [...locksOf(place)].flatMap(([, l]) =>
+        (l.look?.sites ?? []).map((s) => openVolumeId(s.object)),
+      ),
+    );
+    expect(volumes.filter((v) => restes.has(v.id) && v.occludes).map((v) => v.id)).toEqual([
+      openVolumeId(object),
+    ]);
   });
 });

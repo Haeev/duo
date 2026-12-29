@@ -97,6 +97,7 @@ const PlanSchema = v.looseObject({
       leve: v.string(),
       modele: v.nullable(v.string()),
       modele_ouvert: v.optional(v.nullable(v.string())),
+      efface: v.optional(v.boolean()),
       emprise: v.looseObject({ largeur: Num, profondeur: Num }),
       pied: v.optional(v.picklist(['limite', 'plan'])),
       pieds: v.optional(
@@ -833,6 +834,7 @@ export function planToMap(
       look: {
         model: lock.modele,
         open: openModel(lock.modele, lock.modele_ouvert),
+        ...(lock.efface === true ? { fades: true } : {}),
         sites: sites.map((s, i) => {
           const pied = s.pied === undefined ? undefined : lock.pieds?.[s.pied];
           const model = pied?.modele;

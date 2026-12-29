@@ -342,8 +342,18 @@ describe('la chaîne du plan: le gabarit d’une pièce sans bâtiment', () => {
         escalier.jeu = { opens: [{ type: 'remembered', key: 'gabarit.cle' }], says: 'Fermé.' };
     });
     expect(await erreurs(garde)).toMatch(
-      /interieurs\/grotte\.json: l'escalier vers « grotte-basse ».*« verrou » sur un passage/,
+      /interieurs\/grotte\.json: l'escalier vers « grotte-basse ».*« verrou » sur le passage/,
     );
+    // KX05: des heures d'ouverture ne ferment pas une galerie pour de bon.
+    const horaire = lieuFactice((p) => {
+      vallonClos(p);
+      deuxNiveaux(p);
+      const [escalier] = p.interieurs.grotte?.escaliers ?? [];
+      const heures = { type: 'time_is', from: 480, to: 1080 };
+      if (escalier !== undefined)
+        escalier.jeu = { opens: [{ type: 'any', conditions: [heures] }], says: 'Fermé la nuit.' };
+    });
+    expect(await erreurs(horaire)).toBe('');
   });
 
   it('KT03: une cave qui a une porte sur la rue et un passage est une galerie', async () => {

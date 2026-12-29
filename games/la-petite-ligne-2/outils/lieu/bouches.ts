@@ -2,8 +2,8 @@
  * Les bouches d'un plan composé: par où l'on passe du dehors au dehors en traversant des pièces. Les
  * pièces reliées par des escaliers forment un groupe; ses bouches sont les passages de ses pièces et la
  * case devant la porte de leur bâtiment. En atteindre une mène aux autres. Un escalier ou une porte que
- * garde une condition (`opens`) compte comme ouvert; `validerPlan` le refuse dans une galerie: ce qui la
- * ferme, c'est le `verrou` du passage, que les contrôles savent lire.
+ * garde une condition (`opens`) compte comme ouvert; la fabrication (`galeriesGardees`,
+ * assembler.ts) le refuse dans une galerie, sauf des heures: ce qui la ferme, c'est le `verrou` d'un passage.
  */
 export interface Bouche {
   readonly x: number;

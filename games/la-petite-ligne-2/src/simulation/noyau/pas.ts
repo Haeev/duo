@@ -11,7 +11,7 @@ import { SLICES, type Slice, type WorldState } from '../../etat/monde';
 import { exhaustedIntentRefusal } from '../besoins/blocage';
 import { postureOf } from '../briques/postures';
 import { SIM_DT } from './constantes';
-import { freePlayer } from './deblocage';
+import { freeGround, freePlayer } from './deblocage';
 import { movePlayers, stopPlayer } from './deplacement';
 import { revealLook } from '../regles/apparence';
 import { lockedPieceOf } from '../regles/recompenses';
@@ -43,6 +43,7 @@ export function createSim(content: Content, world: WorldState): Sim {
   if (place !== undefined) {
     for (const player of [0, 1] as const)
       if (postureOf(place, player) === null) freePlayer(content, world, player);
+    freeGround(content, world);
   }
   return { content, world, random: createRandom(world.rng), events: [], revisions };
 }
