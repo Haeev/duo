@@ -2,13 +2,15 @@
 // côté client, la réplique d'Achille ne rouvre pas la boutique derrière elle, et le rappel durable
 // (bandeau du HUD, onglet Quêtes) nomme la décision, le choix de l'autre et comment répondre;
 // en désaccord, les deux choix, et chacun peut changer d'avis. Test court.
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { PlayerIndex } from '../src/donnees/schemas/communs';
-import { decisionReminderTexts } from '../src/interface/rappel-decision';
+import { createDecisionBanner, decisionReminderTexts } from '../src/interface/rappel-decision';
+import { UI_TUNING } from '../src/interface/reglages';
 import { aimOf } from '../src/simulation/briques/visee';
 import { talkView } from '../src/simulation/dialogues/conversation';
 import type { Sim } from '../src/simulation/noyau/pas';
 import { remember } from '../src/simulation/regles/memoire';
+import { installDom, type FakeElement } from './aides-dom';
 import { act, contentWith, contextOf, wait } from './aides-l3';
 import { put } from './aides-noyau';
 import { newSim } from './aides';
@@ -103,5 +105,49 @@ describe('décision à deux au comptoir tenu', () => {
     expect(sayAtCounter(sim, 1, 'relacher').at(-1)).toBe('fin');
     expect(decisionReminderTexts(sim.world, sim.content, 0)).toEqual([]);
     expect(decisionReminderTexts(sim.world, sim.content, 1)).toEqual([]);
+  });
+
+  it('le rappel se range à gauche en fenêtre étroite, et s’efface devant un titre de scène ou les quilles (DA05, DA08)', () => {
+    const sim = atDecision();
+    sayAtCounter(sim, 1, 'friture');
+    const page = installDom();
+    const root = document.createElement('div') as unknown as FakeElement;
+    page.body.append(root);
+    const banner = createDecisionBanner(root as unknown as HTMLElement, sim.content);
+    const add = (className: string, under: FakeElement = root): FakeElement => {
+      const node = document.createElement('div') as unknown as FakeElement;
+      node.className = className;
+      node.hidden = true;
+      under.append(node);
+      return node;
+    };
+    const [title, skittles] = [add('scene-title'), add('lpl-quilles')];
+    const head = add('lpl-quilles-haut', skittles);
+    let now = 0;
+    const seen = (width: number): string => {
+      root.clientWidth = width;
+      now += UI_TUNING.reminderReadMs;
+      banner.frame(sim.world, 0, false, now);
+      const node = root.querySelector('.decision-rappel');
+      if (node === null || node.hidden) return 'caché';
+      return node.className.includes('decision-rappel--bord') ? 'à gauche' : 'au centre';
+    };
+    // 80rem: la largeur où il tient entre les besoins et l'avis.
+    expect([1536, 1280, 1279, 960].map(seen)).toEqual([
+      'au centre',
+      'au centre',
+      'à gauche',
+      'à gauche',
+    ]);
+    title.hidden = false;
+    expect(seen(1536)).toBe('caché');
+    title.hidden = true;
+    expect(seen(1536)).toBe('au centre');
+    // Lancée mais pas commencée (invitation seule): il reste.
+    skittles.hidden = false;
+    expect(seen(1536)).toBe('au centre');
+    head.hidden = false;
+    expect(seen(1536)).toBe('caché');
+    vi.unstubAllGlobals();
   });
 });

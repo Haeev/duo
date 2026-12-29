@@ -1,0 +1,28 @@
+/**
+ * Qui tient le haut de l'écran (`interface.css`): l'horloge et les besoins à gauche, l'avis et
+ * l'annonce d'une fête à droite, le rappel de décision ou le titre d'une scène au centre.
+ */
+
+/** Largeur d'interface (rem) sous laquelle le rappel ne tient plus entre les besoins et l'avis. */
+const CENTRE_MIN_REM = 80;
+
+const up = (root: HTMLElement, selector: string): boolean => {
+  const node = root.querySelector<HTMLElement>(selector);
+  return node !== null && !node.hidden;
+};
+
+/** Le titre d'une scène est affiché. */
+export function sceneTitleUp(root: HTMLElement): boolean {
+  return up(root, '.scene-title');
+}
+
+/** Une partie de quilles tient tout le haut de l'écran: score au centre, tronc et répliques à gauche. */
+export function skittlesUp(root: HTMLElement): boolean {
+  return up(root, '.lpl-quilles') && up(root, '.lpl-quilles-haut');
+}
+
+/** Fenêtre étroite, taille d'interface comprise: le rappel se range à gauche, sous l'horloge. */
+export function bannerAside(root: HTMLElement): boolean {
+  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+  return root.clientWidth < CENTRE_MIN_REM * rem;
+}

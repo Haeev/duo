@@ -446,10 +446,7 @@
   display: inline-flex;
   align-items: flex-start;
   gap: 0.5rem;
-  /*
-   * Trois lignes au plus à toute largeur de fenêtre: jamais moins de 24rem. En fenêtre étroite, il
-   * croiserait le rappel de décision du centre, qui descend sous lui (`--rappel-haut`, le HUD).
-   */
+  /* Trois lignes au plus à toute largeur de fenêtre: jamais moins de 24rem. */
   max-width: 24rem;
   line-height: 1.3;
   padding: 0.5rem 0.875rem;
@@ -522,13 +519,30 @@
 .lpl-ui > .decision-rappel {
   position: absolute;
   left: 50%;
-  /* Descendu par le HUD quand l'avis arriverait dessus. */
-  top: var(--rappel-haut, 0.75rem);
+  top: 0.75rem;
   z-index: 39;
-  max-width: min(34rem, calc(100% - 34rem));
+  /* Entre les besoins (jusqu'à 26rem, habillage encré) et l'avis (24,75rem depuis la droite). */
+  max-width: min(34rem, calc(100% - 53rem));
   transform: translateX(-50%);
   pointer-events: none;
   animation: fondu var(--d-slow) var(--ease) both;
+}
+/*
+ * Fenêtre étroite (`haut-de-lecran.ts`): à gauche, sous l'horloge et la jauge d'endurance, à une place
+ * fixe, loin de l'avis, des fêtes, du titre des scènes et du personnage au centre.
+ */
+.lpl-ui > .decision-rappel--bord {
+  left: 0.75rem;
+  top: 10.25rem;
+  max-width: 20.5rem;
+  transform: none;
+}
+/* Quilles: le niveau à bulle du lanceur tient le coin; l'avis se pose dessous. */
+.lpl-ui:has(
+    .lpl-quilles:not([hidden]) > .lpl-quilles-haut:not([hidden]) > .lpl-quilles-niveau:not([hidden])
+  )
+  > .notice {
+  top: 4.25rem;
 }
 /* Dans l'onglet Quêtes du carnet: une ligne en tête, au-dessus des suites. */
 .lpl-ui .decision-rappel--carnet {

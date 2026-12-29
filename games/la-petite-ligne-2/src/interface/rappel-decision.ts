@@ -9,7 +9,8 @@ import type { Content } from '../donnees/charger';
 import type { PlayerIndex } from '../donnees/schemas/communs';
 import type { ReadonlyWorld } from '../etat/monde';
 import { decisionReminders, type DecisionReminder } from '../simulation/quetes/lecture';
-import { el, icon, setText } from './dom';
+import { el, icon, setText, toggle } from './dom';
+import { bannerAside, sceneTitleUp, skittlesUp } from './haut-de-lecran';
 import { UI_TUNING } from './reglages';
 import { fill, TEXTS } from './textes';
 
@@ -78,14 +79,18 @@ export function createDecisionBanner(root: HTMLElement, content: Content): Decis
   let drawn = '';
   let readAt = -Infinity;
   let first: ReturnType<typeof decisionReminderTexts>[number] | undefined;
+  let taken = false;
   return {
     frame(world, me, hidden, now) {
       // Relu quelques fois par seconde: les suites et leurs dialogues ne se parcourent pas à chaque image.
       if (now - readAt >= UI_TUNING.reminderReadMs || now < readAt) {
         readAt = now;
         first = decisionReminderTexts(world, content, me)[0];
+        // Titre de scène ou partie de quilles: la place est prise, il revient ensuite.
+        taken = sceneTitleUp(root) || skittlesUp(root);
+        toggle(banner, 'decision-rappel--bord', bannerAside(root));
       }
-      const shown = hidden ? undefined : first;
+      const shown = hidden || taken ? undefined : first;
       const signature = shown === undefined ? '' : `${shown.head}|${shown.body}`;
       if (signature === drawn) return;
       drawn = signature;
