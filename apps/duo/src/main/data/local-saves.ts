@@ -324,7 +324,11 @@ export class LocalSaves {
         await removeFile(path.join(dir, name));
       const kept = new Set([
         ...(await readdir(dir)),
-        ...(await readdir(path.join(dir, UNCITED_DIR)).catch(() => [])),
+        ...(await readdir(path.join(dir, UNCITED_DIR)).catch((error: unknown) => {
+          // Illisible un instant n'est pas vide: sans leur fiche, ces parties ne se proposent plus.
+          if (errorCode(error) === 'ENOENT') return [];
+          throw error;
+        })),
       ]);
       for (const name of await readdir(path.join(dir, CARDS_DIR)).catch(() => [] as string[]))
         if (!kept.has(name)) await removeFile(path.join(dir, CARDS_DIR, name));
@@ -622,7 +626,11 @@ export class LocalSaves {
           members: copy.members ?? head.members,
         },
         // Abîmée ici, elle est peut-être saine en face: elle reste une autre branche, jamais absorbée.
-        { rescued: true, unread: true, ...(head.over === undefined ? {} : { over: head.over }) },
+        {
+          rescued: true,
+          unread: true,
+          ...(head.over === undefined ? {} : { over: head.over, unsure: head.unsure === true }),
+        },
       );
       await this.writeHead(gameId, next, open);
       return next;

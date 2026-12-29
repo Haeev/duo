@@ -175,7 +175,9 @@ function apply(
       if (
         salon === null ||
         match !== null ||
-        (salon.game.saveChoice === input.saveChoice &&
+        // Un geste de l'hôte compte toujours, même pour garder la partie déjà montrée.
+        (input.picked !== true &&
+          salon.game.saveChoice === input.saveChoice &&
           salon.game.save?.label === input.save?.label &&
           salon.game.save?.writtenAt === input.save?.writtenAt)
       ) {

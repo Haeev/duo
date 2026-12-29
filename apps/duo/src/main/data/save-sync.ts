@@ -339,6 +339,7 @@ export class SaveSync {
   /** Retenu pour le salon; si l'hôte l'avait déjà accepté, l'autre le réapprend. */
   private miss(gameId: string, missed: Unreceived): void {
     this.missed.set(gameId, missed);
+    if (this.accepted.has(gameId) && !this.isAccepted(gameId)) this.withdraw(gameId);
     if (this.isAccepted(gameId)) this.deps.send({ k: 'without', game: gameId, on: true });
   }
 
@@ -718,6 +719,18 @@ export class SaveSync {
     });
   }
 
+  /** Un rangement d'ici avance sans qu'aucun message ne le dise: il compte, une minute au plus. */
+  private async ticking(work: Promise<void>): Promise<void> {
+    const since = Date.now();
+    const timer = setInterval(() => {
+      if (Date.now() - since > BUSY_MAX_MS) clearInterval(timer);
+      else this.progressAt = Date.now();
+    }, BUSY_MS);
+    await work.finally(() => {
+      clearInterval(timer);
+    });
+  }
+
   private onHead(gameId: string, head: SaveHead): void {
     const { peerId, epoch } = this;
     if (peerId === null || !this.deps.games().includes(gameId)) return;
@@ -781,7 +794,7 @@ export class SaveSync {
     }
     this.peerHeads.set(gameId, { sha: theirs.sha256, revision: theirs.revision, ok: true });
     const own = await this.ownHead(gameId, peerId);
-    await own.settled;
+    await this.ticking(own.settled);
     let mine = own.head;
     if (own.foreign) {
       if (stored?.ancestors.includes(theirs.sha256) === true) {
@@ -790,7 +803,7 @@ export class SaveSync {
         return;
       }
       // Ici, une partie jouée avec quelqu'un d'autre: la leur la remplace, la nôtre reste de côté.
-      await this.adoptOver(gameId, theirs, 'replaced', epoch);
+      await this.adoptOver(gameId, theirs, 'replaced', epoch, stored?.sha256);
       return;
     }
     if (mine !== null && mergeHeads(mine, theirs).relation === 'diverged') {
@@ -802,7 +815,7 @@ export class SaveSync {
         if (this.isFrozen(gameId)) return;
         mine = await saves.fallBack(gameId);
         if (mine === null) {
-          await this.adoptOver(gameId, theirs, 'previous', epoch);
+          await this.adoptOver(gameId, theirs, 'previous', epoch, stored?.sha256);
           return;
         }
         this.sendHead(gameId, mine);
@@ -830,7 +843,7 @@ export class SaveSync {
       if (goal.sha256 === mine?.sha256) {
         const ours = (await saves.backups(gameId)).find((copy) => copy.reason === 'previous');
         if (ours === undefined || ours.revision <= theirs.revision)
-          await this.adoptOver(gameId, theirs, 'previous', epoch);
+          await this.adoptOver(gameId, theirs, 'previous', epoch, stored?.sha256);
       } else this.notReceived(gameId, theirs, found, mine);
       return;
     }
@@ -947,6 +960,8 @@ export class SaveSync {
     theirs: SaveHead,
     reason: 'previous' | 'replaced',
     epoch: number,
+    /** Courante lue au début de la réception. */
+    expected: string | undefined,
   ): Promise<void> {
     const found = await this.ensure(gameId, theirs.sha256, theirs.size, epoch);
     if (found !== 'here') {
@@ -954,10 +969,12 @@ export class SaveSync {
       return;
     }
     const content = contentOf(theirs);
-    const before = reason === 'replaced' ? await this.deps.saves.head(gameId) : null;
+    const read = await this.deps.saves.head(gameId);
+    const before = reason === 'replaced' ? read : null;
     const written = await this.deps.saves.updateHead(gameId, (current) =>
       // Relu ici, dans la file de l'emplacement: la partie a pu se charger pendant le transfert.
-      this.isFrozen(gameId)
+      // Un travail longtemps bloqué ne touche pas à ce qui s'est joué depuis.
+      this.isFrozen(gameId) || this.epoch !== epoch || current?.sha256 !== expected
         ? null
         : nextHead(current, content, {
             reason,

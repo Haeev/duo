@@ -1,5 +1,5 @@
 // Sixième tranche du lot H: constats HZ, HL et HE de la relecture du 29 décembre 2026, 0 h 45.
-import { mkdir, readdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { SimNetwork } from '@duo/liaison/sim';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -399,4 +399,148 @@ it('anciennes/ ne montre que des parties lisibles', async () => {
   await writeFile(path.join(slot(dir), 'anciennes', `${'a'.repeat(64)}.fiche.json`), '{"x":1}');
   expect(await saves.backups(GAME_ID)).toEqual([]);
   expect(await readdir(path.join(slot(dir), 'anciennes'))).toHaveLength(1);
+});
+
+describe('relecture interne de la sixième tranche', () => {
+  /** Une porte devant une méthode: elle ne passe qu'une fois ouverte. */
+  function gate(): { wait: Promise<void>; open: () => void } {
+    let open: () => void = () => undefined;
+    const wait = new Promise<void>((resolve) => {
+      open = resolve;
+    });
+    return { wait, open };
+  }
+
+  it('reprise qui aboutit après l’avis d’échec: le salon suit, et la partie se lance', async () => {
+    const { net, a, b } = await pair({ timings: { writeGuardMs: 200 } });
+    const members = { members: [a.machineId, b.machineId] };
+    await a.saves.write(GAME_ID, save(5), members);
+    await a.saves.write(GAME_ID, save(1), { ...members, replaces: 'replaced' });
+    await refresh(a);
+    await together(net, a, b);
+    await openSalon(net, a, b);
+    const { wait, open } = gate();
+    const restore = a.saves.restore.bind(a.saves);
+    a.saves.restore = async (...args) => {
+      await wait;
+      return restore(...args);
+    };
+    const [copy] = await a.saves.backups(GAME_ID);
+    const answer = await a.platform.handleIntent('salon:restore-save', { id: copy?.sha256 ?? '' });
+    expect(answer.ok).toBe(false);
+    open();
+    await until(net, 'salon à jour', () => a.state().salon?.save?.label === 'Compteur 5');
+    await eventually(net, 'suivie', async () => (await current(b)) === 'Compteur 5');
+    await play(net, a, b);
+    expect(a.game.count).toBe(5);
+  });
+
+  it('sauvegarde de sortie lente mais réussie: l’invité finit par le lire', async () => {
+    const { net, a, b } = await pair({ timings: { writeGuardMs: 100, closingWritesMs: 150 } });
+    await together(net, a, b);
+    await openSalon(net, a, b);
+    await play(net, a, b);
+    const { wait, open } = gate();
+    const write = a.saves.write.bind(a.saves);
+    a.saves.write = async (...args) => {
+      await wait;
+      return write(...args);
+    };
+    a.game.count = 4;
+    await a.platform.handleIntent('match:stop', null);
+    await eventually(net, 'échec dit', () =>
+      Promise.resolve((b.state().end?.saveTrouble ?? null) !== null),
+    );
+    open();
+    await until(net, 'réussite dite', () => b.state().end?.saved === true);
+    expect(b.state().end?.saveTrouble).toBeNull();
+  });
+
+  it('un autre manque que celui accepté: l’accord tombe, et l’invité le sait', async () => {
+    const { net, a, b } = await pair();
+    await shared(a, b, 1);
+    await b.saves.write(GAME_ID, save(100));
+    const head = b.saves.head.bind(b.saves);
+    b.saves.head = () => Promise.reject(failure('EBUSY'));
+    a.saves.storeRevision = () => Promise.reject(failure('EBUSY'));
+    await together(net, a, b);
+    await openSalon(net, a, b);
+    await until(net, 'illisible', () => kind(a) === 'unreceived');
+    await a.platform.handleIntent('salon:accept-older', null);
+    await until(net, 'prévenu', () => JSON.stringify(b.state()).includes('"without":true'));
+    b.saves.head = head;
+    (a.platform as unknown as { onLiaison(event: LiaisonEvent): void }).onLiaison({
+      type: 'connected',
+    });
+    await until(net, 'autre manque', () =>
+      JSON.stringify(a.state().salon?.saveNote).includes('Compteur 100'),
+    );
+    expect(a.state().salon?.saveNote).toMatchObject({ accepted: false });
+    await until(net, 'invité au courant', () =>
+      JSON.stringify(b.state()).includes('"without":false'),
+    );
+  });
+
+  it('l’hôte garde sa partie: l’invité est prévenu, et redit oui', async () => {
+    const { net, a, b } = await pair();
+    await a.saves.write(GAME_ID, save(12), { alone: true });
+    await b.saves.write(GAME_ID, save(40), { alone: true });
+    await refresh(a, b);
+    await together(net, a, b);
+    await openSalon(net, a, b);
+    await until(net, 'choix', () => kind(a) === 'choice');
+    expect(b.state().salon?.selfReady).toBe(true);
+    await a.platform.handleIntent('salon:choose-save', { keep: 'here' });
+    await until(net, 'pas encore', () => b.state().salon?.selfReady === false);
+    expect(JSON.stringify(b.state().toasts)).toContain('"save":"Compteur 12"');
+  });
+
+  it('disque bloqué: seule la dernière demande attend, et c’est elle qui s’écrit', async () => {
+    const { net, a, b } = await pair({ timings: { writeGuardMs: 100 } });
+    await together(net, a, b);
+    await openSalon(net, a, b);
+    await play(net, a, b);
+    const { wait, open } = gate();
+    const write = a.saves.write.bind(a.saves);
+    const asked = vi.fn();
+    a.saves.write = async (...args) => {
+      asked();
+      await wait;
+      return write(...args);
+    };
+    for (const count of [1, 2, 3, 4]) {
+      a.game.count = count;
+      expect(await a.game.save('auto')).toBe('write-error');
+    }
+    expect(asked).toHaveBeenCalledTimes(1);
+    open();
+    await eventually(net, 'écrite', async () => (await current(a)) === 'Compteur 4');
+    expect(asked).toHaveBeenCalledTimes(2);
+    await until(net, 'réparé', () => a.state().match?.saveTrouble === null);
+  });
+
+  it('dossier des anciennes parties illisible un instant: leurs fiches restent', async () => {
+    const dir = await tempDir('A');
+    const saves = new LocalSaves(dir);
+    await saves.write(GAME_ID, save(60), BOTH);
+    for (let game = 0; game <= HEAD_LIMITS.setAside; game += 1)
+      await saves.write(GAME_ID, save(game), { ...BOTH, replaces: 'replaced' });
+    const folder = path.join(slot(dir), 'anciennes');
+    await rename(folder, `${folder}-tenu`);
+    // Ni absent, ni lisible: un fichier à sa place refuse la lecture (ENOTDIR).
+    await writeFile(folder, '');
+    await saves.write(GAME_ID, save(99), BOTH);
+    await rm(folder);
+    await rename(`${folder}-tenu`, folder);
+    expect(await labels(saves)).toContain('Compteur 60');
+  });
+
+  it('courante abîmée d’une soirée aux horloges douteuses: le doute reste', async () => {
+    const dir = await tempDir('A');
+    const saves = new LocalSaves(dir);
+    await saves.write(GAME_ID, save(1), BOTH);
+    const last = await saves.write(GAME_ID, save(2), { ...BOTH, over: new Date(), unsure: true });
+    await writeFile(path.join(slot(dir), `${last.sha256}.json`), 'abîmée');
+    expect(await saves.fallBack(GAME_ID)).toMatchObject({ over: last.over, unsure: true });
+  });
 });
