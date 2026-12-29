@@ -434,6 +434,31 @@ describe('les deux salons, la même histoire', () => {
     expect((await b.saves.backups(GAME_ID)).map((copy) => copy.label)).toContain('Compteur 4');
   });
 
+  it('notes de passage: justes tant qu’elles durent, jamais affichées une fois la copie arrivée', async () => {
+    const { net, a, b } = await torn();
+    await a.platform.handleIntent('salon:accept-older', null);
+    await a.platform.handleIntent('salon:restore-save', { id: found(a)?.id ?? '' });
+    const passing = ['unreceived', 'undelivered', 'found'];
+    const seen: SaveNoteView[] = [];
+    const settled = (): boolean => {
+      for (const machine of [a, b]) {
+        const note = noteOf(machine);
+        if (note !== null && note.kind !== 'found' && passing.includes(note.kind)) seen.push(note);
+      }
+      return (
+        a.state().salon?.peerCopy === 'up-to-date' &&
+        [a, b].every((machine) => !passing.includes(kind(machine) ?? ''))
+      );
+    };
+    await until(net, 'copiée, et les notes parties', settled);
+    // Elles ne nommaient que la partie laissée, jamais celle que l'on va jouer.
+    for (const note of seen) expect(note).toMatchObject({ label: 'Compteur 4' });
+    for (let round = 0; round < 6; round += 1) {
+      await settle(net, 1000);
+      for (const machine of [a, b]) expect(passing).not.toContain(kind(machine));
+    }
+  });
+
   it('HM07: « Jouer sans elle »: les deux lisent que la partie laissée est plus avancée', async () => {
     const { net, a, b } = await torn();
     await a.platform.handleIntent('salon:accept-older', null);
