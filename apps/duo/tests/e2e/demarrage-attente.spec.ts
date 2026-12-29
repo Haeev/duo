@@ -1,11 +1,11 @@
 // Lancement ralenti par un autre programme: Duo le dit à l'écran, puis s'ouvre, ou explique son échec.
 // Un tube nommé tient lieu de fichier qui ne répond pas (Linux et macOS).
 import { execFileSync, spawn } from 'node:child_process';
-import { readFile, rename, rm, writeFile } from 'node:fs/promises';
+import { readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { _electron as electron, expect, test, type ElectronApplication } from '@playwright/test';
 import electronPath from 'electron';
-import { APP_DIR, seedProfile, tempDataDir } from './duo';
+import { APP_DIR, closeDuo, launchDuo, seedProfile, tempDataDir } from './duo';
 
 const root = process.getuid?.() === 0 ? ['--no-sandbox'] : [];
 const args = (dataDir: string, port: number): string[] => [
@@ -59,7 +59,7 @@ test('fichier lent: l’attente se dit, puis la fenêtre de Duo la remplace', as
 
 test('fichier qui ne répond jamais: Duo l’explique et se ferme', async () => {
   test.setTimeout(60_000);
-  const { dataDir } = await seeded();
+  const { dataDir, file, kept } = await seeded();
   const child = spawn(electronPath as unknown as string, args(dataDir, 41841), {
     cwd: APP_DIR,
     stdio: ['ignore', 'ignore', 'pipe'],
@@ -78,4 +78,15 @@ test('fichier qui ne répond jamais: Duo l’explique et se ferme', async () => 
   });
   expect(Date.now() - from).toBeLessThan(25_000);
   expect(text).toContain('Un autre programme tient les fichiers de Duo');
+  // Écrit avant la sortie forcée, et le verrou d'instance est rendu: Duo se relance.
+  const logs = path.join(dataDir, 'logs');
+  const written = await Promise.all(
+    (await readdir(logs)).map((name) => readFile(path.join(logs, name), 'utf8')),
+  );
+  expect(written.join('')).toContain('start-failed');
+  await rm(file);
+  await writeFile(file, kept);
+  const again = await launchDuo({ dataDir, port: 41841 });
+  await expect(again.platform.getByTestId('onglet-bibliotheque')).toBeVisible();
+  await closeDuo(again);
 });

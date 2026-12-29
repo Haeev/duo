@@ -2,14 +2,20 @@
 // profil, réglages. Chaque fichier porte un champ `schema` et passe par son
 // schéma Valibot à la lecture.
 import { randomUUID } from 'node:crypto';
-import { constants } from 'node:fs';
-import { copyFile } from 'node:fs/promises';
 import path from 'node:path';
 import * as v from 'valibot';
 import { PLAYER_COLORS } from '../../shared/players';
 import { checkPseudo } from '../../shared/pseudo';
 import type { Profile, Settings } from '../../shared/state';
-import { readJsonSafe, writeJsonSafe, type JsonRead, sharedPatience, within } from './safe-write';
+import {
+  ensureCopy,
+  readJsonSafe,
+  sharedPatience,
+  type JsonRead,
+  within,
+  writeJsonSafe,
+  writeJsonTwice,
+} from './safe-write';
 import { SaveHeadSchema } from './save-head';
 
 export const DATA_FORMAT = 1;
@@ -197,24 +203,20 @@ export class MachineStore {
       machineId = machine.value.machineId;
       // Écrit une seule fois, il n'aurait jamais de copie: perdu, les parties d'ici deviendraient
       // celles d'« un autre ordinateur ».
-      await copyFile(
-        this.file('machine.json'),
-        this.file('machine.json.bak'),
-        constants.COPYFILE_EXCL,
-      ).catch(() => undefined);
+      await ensureCopy(this.file('machine.json')).catch(() => undefined);
     } else {
       if (machine.status === 'invalid' && machine.quarantined !== null) {
         recovered.push(machine.quarantined);
       }
       machineId = randomUUID();
-      for (let copy = 0; copy < 2; copy += 1)
-        await writeJsonSafe(this.file('machine.json'), { schema: 1, machineId });
+      await writeJsonTwice(this.file('machine.json'), { schema: 1, machineId });
     }
 
     const profileRead = await readAtStart(this.file('profile.json'), ProfileFileSchema);
     let profile: Profile | null = null;
     if (profileRead.status === 'ok') {
       profile = { pseudo: profileRead.value.pseudo, color: profileRead.value.color };
+      await ensureCopy(this.file('profile.json')).catch(() => undefined);
     } else if (profileRead.status === 'invalid' && profileRead.quarantined !== null) {
       recovered.push(profileRead.quarantined);
     }
@@ -231,7 +233,7 @@ export class MachineStore {
   }
 
   async saveProfile(profile: Profile): Promise<void> {
-    await writeJsonSafe(this.file('profile.json'), { schema: 1, ...profile });
+    await writeJsonTwice(this.file('profile.json'), { schema: 1, ...profile });
   }
 
   async saveSettings(settings: SettingsFile): Promise<void> {

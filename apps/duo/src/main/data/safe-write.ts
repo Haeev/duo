@@ -155,6 +155,26 @@ export function writeJsonSafe(file: string, value: unknown): Promise<void> {
   return writeFileSafe(file, `${JSON.stringify(value, null, 2)}\n`, { backup: true });
 }
 
+/**
+ * Petit fichier que Duo n'écrit presque jamais (identifiant, pseudo): sa copie de secours naît avec lui,
+ * forcée sur le disque et relue, au lieu d'attendre une seconde écriture.
+ */
+export async function writeJsonTwice(file: string, value: unknown): Promise<void> {
+  await writeJsonSafe(file, value);
+  await ensureCopy(file);
+}
+
+/** Refait `.bak` s'il manque ou diffère de `file`. */
+export async function ensureCopy(file: string): Promise<void> {
+  const copy = `${file}.bak`;
+  const text = await withRetries(() => readFile(file, 'utf8'));
+  const same = async (): Promise<boolean> =>
+    (await withRetries(() => readFile(copy, 'utf8')).catch(() => null)) === text;
+  if (await same()) return;
+  await writeFileSafe(copy, text, { backup: false });
+  if (!(await same())) throw new Error('copie de secours différente de son original');
+}
+
 export type JsonRead<T> =
   | { readonly status: 'ok'; readonly value: T; readonly from: 'file' | 'backup' }
   | { readonly status: 'missing' }

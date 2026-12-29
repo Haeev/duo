@@ -6,12 +6,15 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { SimNetwork } from '@duo/liaison/sim';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { writeFailureOf } from '../../src/main/data/safe-write';
+import { GameStorageFiles } from '../../src/main/data/game-storage';
+import { LocalHistory, type HistoryEntry } from '../../src/main/data/local-history';
+import { withRetries, writeFailureOf } from '../../src/main/data/safe-write';
 import { DEFAULT_SETTINGS, MachineStore } from '../../src/main/data/store';
 import { scanGames, type Catalog } from '../../src/main/games/catalog';
 import { GameShelf } from '../../src/main/games/shelf';
 import { GameUpdater } from '../../src/main/games/updater';
 import { createSanitizer, type Journal } from '../../src/main/journal';
+import { NetworkLiaison } from '../../src/main/liaison/network-liaison';
 import { StartupSign } from '../../src/main/startup';
 import {
   GAME_ID,
@@ -33,6 +36,12 @@ const [MAC, PC] = ['192.168.1.10', '192.168.1.20'];
 /** Fichiers tenus par un autre programme jusqu'à cette heure, ou qui ne répondent jamais. */
 const held = new Map<string, number>();
 const mute = new Set<string>();
+/** Écritures refusées jusqu'à cette heure. */
+const unwritable = new Map<string, number>();
+const busy = (names: Map<string, number>, file: unknown): boolean =>
+  typeof file === 'string' && (names.get(path.basename(file)) ?? 0) > Date.now();
+const EBUSY = (): Promise<never> =>
+  Promise.reject(Object.assign(new Error('EBUSY'), { code: 'EBUSY' }));
 vi.mock('node:fs/promises', async (original) => {
   const real = await original<typeof fs>();
   return {
@@ -40,10 +49,10 @@ vi.mock('node:fs/promises', async (original) => {
     readFile: (...args: Parameters<typeof real.readFile>) => {
       const name = typeof args[0] === 'string' ? path.basename(args[0]) : '';
       if (mute.has(name)) return new Promise(() => undefined);
-      if ((held.get(name) ?? 0) > Date.now())
-        return Promise.reject(Object.assign(new Error('EBUSY'), { code: 'EBUSY' }));
-      return real.readFile(...args);
+      return busy(held, args[0]) ? EBUSY() : real.readFile(...args);
     },
+    open: (...args: Parameters<typeof real.open>) =>
+      busy(unwritable, args[0]) ? EBUSY() : real.open(...args),
   };
 });
 
@@ -51,6 +60,7 @@ let running: { net: SimNetwork; machines: Machine[] } | null = null;
 afterEach(async () => {
   held.clear();
   mute.clear();
+  unwritable.clear();
   vi.restoreAllMocks();
   for (const machine of running?.machines ?? []) if (running) await shutdown(running.net, machine);
   running = null;
@@ -428,4 +438,196 @@ describe('journal: une pile d’erreur ne nomme personne', () => {
       }
       expect(sanitize(trace)).toContain('~/');
     });
+});
+
+describe('arrêt du système: la clé d’abord', () => {
+  it('SA04: écriture tenue trois secondes: la clé neuve est sur le disque avant la fin', async () => {
+    const net = new SimNetwork({ seed: 10 });
+    const a = await bootMachine(net, 'Camille', await tempDir('A'));
+    const b = await bootMachine(net, 'Sacha', await tempDir('B'));
+    running = { net, machines: [a, b] };
+    unwritable.set('reseau.json.tmp', Number.POSITIVE_INFINITY);
+    await together(net, a, b);
+    await until(net, 'relié', () => a.journal.some((line) => line.event === 'duo-forme'));
+    // L'essai en cours échoue: la clé attend maintenant son prochain essai.
+    await new Promise((resolve) => setTimeout(resolve, 5600));
+    // Un autre rangement ne répond plus: la clé ne doit pas attendre son tour derrière lui.
+    vi.spyOn(GameStorageFiles.prototype, 'flush').mockReturnValue(new Promise(() => undefined));
+    const from = Date.now();
+    unwritable.set('reseau.json.tmp', from + 3000);
+    // Le réseau simulé n'avance pas: aucun nouvel essai périodique ne vient aider.
+    await a.platform.systemShutdown();
+    expect(Date.now() - from).toBeLessThan(4700);
+    const kept = JSON.parse(await fs.readFile(path.join(a.dir, 'reseau.json'), 'utf8')) as {
+      pairings: unknown[];
+    };
+    expect(kept.pairings).toHaveLength(1);
+  });
+});
+
+describe('SB01: la liaison sait qu’une partie est en cours', () => {
+  it('partenaire perdu en pleine partie: aucun inconnu ne prend sa place avant l’arrêt', async () => {
+    const { net, a } = await cutInMatch();
+    net.removeHost(PC);
+    const dir = await tempDir('C');
+    const driver = net.addHost('192.168.1.66');
+    const quiet: Journal = { write: () => undefined, flush: () => Promise.resolve() };
+    const other = await bootMachine(net, 'Sacha', dir, {
+      deps: {
+        liaison: new NetworkLiaison({
+          journal: quiet,
+          network: { peers: [], allowLoopback: false },
+          storePath: path.join(dir, 'reseau.json'),
+          computerName: 'Sacha',
+          driver,
+          displayNow: () => driver.clock.now(),
+        }),
+      },
+    });
+    running = { net, machines: [a, other] };
+    await settle(net, 60_000);
+    expect(a.state().match?.phase).toBe('link-lost');
+    expect(a.state().pairing).toBeNull();
+    await a.platform.handleIntent('match:stop', null);
+    await until(net, 'arrêtée', () => a.state().match === null);
+    await a.platform.handleIntent('salon:close', null);
+    await until(net, 'code', () => (a.state().pairing?.code ?? null) !== null, 15_000);
+  });
+});
+
+describe('fichiers du lancement', () => {
+  it('marqueur de la partie coupée, tenu au lancement: inscrite avant d’être recouverte', async () => {
+    const dir = await tempDir('A');
+    const entry = (matchId: string): HistoryEntry => ({
+      schema: 1,
+      matchId,
+      gameId: GAME_ID,
+      gameVersion: '1.0.0',
+      play: 'session',
+      role: 'host',
+      endedAt: new Date().toISOString(),
+      durationMs: 3_600_000,
+      reason: 'crash',
+      outcome: null,
+      progress: null,
+      stats: [],
+    });
+    await new LocalHistory(dir).keepLive(entry('coupee'));
+    held.set('en-cours.json', Number.POSITIVE_INFINITY);
+    const history = new LocalHistory(dir);
+    await expect(history.recoverLive(50)).rejects.toThrow();
+    await expect(history.keepLive(entry('neuve'))).rejects.toThrow();
+    held.clear();
+    await history.keepLive(entry('neuve'));
+    expect((await history.all(GAME_ID)).map(({ matchId }) => matchId)).toEqual(['coupee']);
+    expect((await new LocalHistory(dir).recoverLive())?.entry.matchId).toBe('neuve');
+  });
+
+  it('pseudo et identifiant: leur copie naît avec eux, et se répare', async () => {
+    const dir = await tempDir('A');
+    const first = new MachineStore(dir);
+    const loaded = await first.load();
+    await first.saveProfile({ pseudo: 'Camille', color: 'orb' });
+    for (const name of ['profile.json', 'machine.json'])
+      expect(await fs.readFile(path.join(dir, `${name}.bak`), 'utf8'), name).toBe(
+        await fs.readFile(path.join(dir, name), 'utf8'),
+      );
+    // Copie à moitié écrite par une coupure: refaite au lancement, et bonne le jour venu.
+    for (const name of ['profile.json', 'machine.json'])
+      await writeFile(path.join(dir, `${name}.bak`), '{');
+    await new MachineStore(dir).load();
+    for (const name of ['profile.json', 'machine.json']) await writeFile(path.join(dir, name), '{');
+    expect(await new MachineStore(dir).load()).toMatchObject({
+      machineId: 'machineId' in loaded ? loaded.machineId : '',
+      profile: { pseudo: 'Camille' },
+    });
+  });
+
+  it('attente comptée sans l’horloge du système: remise à l’heure, elle ne dure pas', async () => {
+    const dir = await tempDir('A');
+    await new MachineStore(dir).load();
+    held.set('machine.json', Number.POSITIVE_INFINITY);
+    const real = Date.now.bind(Date);
+    vi.spyOn(Date, 'now').mockImplementation(() => real() - 3_600_000);
+    const from = performance.now();
+    await expect(new MachineStore(dir).load(400)).rejects.toThrow();
+    expect(performance.now() - from).toBeLessThan(1000);
+  });
+
+  it('erreur de disque passagère, quelle qu’elle soit: Duo patiente', async () => {
+    let failures = 3;
+    const value = await withRetries(() => {
+      failures -= 1;
+      return failures >= 0
+        ? Promise.reject(Object.assign(new Error('EIO'), { code: 'EIO' }))
+        : Promise.resolve('lu');
+    });
+    expect(value).toBe('lu');
+  });
+});
+
+describe('deux ordinateurs qui ne sont pas à la même heure', () => {
+  const YEAR = 365 * 86_400_000;
+
+  async function apart(byMs: number): Promise<{ net: SimNetwork; a: Machine; b: Machine }> {
+    const net = new SimNetwork({ seed: 10 });
+    const a = await bootMachine(net, 'Camille', await tempDir('A'));
+    const b = await bootMachine(net, 'Sacha', await tempDir('B'));
+    running = { net, machines: [a, b] };
+    await a.saves.write(GAME_ID, {
+      label: 'Compteur 1',
+      progress: 0.5,
+      dataSchema: 1,
+      gameVersion: '1.0.0',
+      data: new TextEncoder().encode('{"count":1}'),
+    });
+    await a.platform.refreshSaveSummaries();
+    offset.ms = byMs;
+    const send = b.liaison.sendSave.bind(b.liaison);
+    b.liaison.sendSave = (message) =>
+      send(message.k === 'clock' ? { ...message, at: message.at + offset.ms } : message);
+    await together(net, a, b);
+    return { net, a, b };
+  }
+  const offset = { ms: 0 };
+
+  it('l’heure d’avant les sauvegardes est la fausse; sinon, rien ne le dit', async () => {
+    const { a } = await apart(-YEAR);
+    expect(a.state().clocks).toMatchObject({ wrong: 'peer' });
+    const other = await apart(YEAR);
+    expect(other.a.state().clocks).toMatchObject({ wrong: 'unknown' });
+  });
+
+  it('d’accord, ou l’autre absent: rien ne s’affiche', async () => {
+    const { net, a, b } = await apart(0);
+    expect(a.state().clocks).toBeNull();
+    await shutdown(net, b);
+    running = { net, machines: [a] };
+    await until(net, 'absent', () => a.state().peer.status !== 'present');
+    expect(a.state().clocks).toBeNull();
+  });
+
+  it('corrigée pendant la soirée: l’avis s’en va des deux côtés', async () => {
+    const { net, a, b } = await apart(-YEAR);
+    offset.ms = 0;
+    b.liaison.sendSave({ k: 'clock', at: Date.now() });
+    await until(net, 'corrigée', () => (a.state().clocks ?? null) === null);
+  });
+});
+
+describe('Duo 0.4 en face', () => {
+  it('un message de sauvegarde venu de cette liaison en clair ne rouvre pas le partage', async () => {
+    const net = new SimNetwork({ seed: 10 });
+    const a = await bootMachine(net, 'Camille', await tempDir('A'));
+    const b = await bootMachine(net, 'Sacha', await tempDir('B'), {
+      deps: { appVersion: '0.4.0' },
+    });
+    running = { net, machines: [a, b] };
+    await together(net, a, b);
+    await openSalon(net, a, b);
+    expect(a.state().salon?.peerCopy).toBe('unsupported');
+    b.liaison.sendSave({ k: 'busy' });
+    await settle(net, 1000);
+    expect(a.state().salon?.peerCopy).toBe('unsupported');
+  });
 });

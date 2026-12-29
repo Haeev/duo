@@ -139,6 +139,7 @@ export class NetworkLiaison implements Liaison {
   /** Salon quitté pendant une coupure, que l'hôte croit encore partagé. */
   private leftHere = false;
   private goneTold = false;
+  private remadeListener: () => void = () => undefined;
   /** Arrêt demandé à l'hôte, sans réponse encore. */
   private stopAsked: string | null = null;
   private own: HostSession = EMPTY_SESSION;
@@ -210,6 +211,9 @@ export class NetworkLiaison implements Liaison {
       ...(options.partnerExpected === undefined
         ? {}
         : { partnerExpected: options.partnerExpected }),
+      onMemoryRemade: () => {
+        this.remadeListener();
+      },
       config: this.configOverrides,
       driver: this.driver,
       log: (event, data) => {
@@ -266,6 +270,14 @@ export class NetworkLiaison implements Liaison {
     const link = this.link;
     this.link = null;
     if (link !== null) await link.stop();
+  }
+
+  onMemoryRemade(listener: () => void): void {
+    this.remadeListener = listener;
+  }
+
+  async saveMemory(): Promise<void> {
+    await this.link?.saveMemory();
   }
 
   setProfile(profile: Profile): void {
