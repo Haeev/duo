@@ -170,6 +170,55 @@ describe('coups de cloche des scènes', () => {
     director.dispose();
   });
 
+  it('l’air se tait dès l’annonce des coups, sans attendre le tic suivant (II03)', async () => {
+    const world = aubrune(320);
+    const { director, audio, send, wait } = machine(content, world, 0, table, session);
+    await director.ready();
+    await wait(hold);
+    expect(director.state().track).toBe('mystere');
+    const stops = audio.stops.length;
+    play(world, 'en-voiture', 1);
+    // Une image de 10 ms, loin du prochain tic.
+    director.frame(0.01);
+    expect(audio.stops.length).toBe(stops);
+    send({ type: 'scene_beat', scene: 'en-voiture', beat: 1 });
+    director.frame(0.01);
+    expect(audio.stops.length).toBeGreaterThan(stops);
+    director.dispose();
+  });
+
+  it('« Écouter » au carnet ne couvre pas les coups (IK04)', async () => {
+    const world = aubrune(312);
+    const { director, audio, wait } = machine(content, world, 0, table, session);
+    await director.ready();
+    await wait(hold);
+    expect(director.listen('air-marche-de-la-halte')).toBe(true);
+    await wait(1);
+    const stops = audio.stops.length;
+    play(world, 'la-sonnerie-de-5h12', 0);
+    await wait(1);
+    expect(director.listening()).toBeNull();
+    expect(audio.stops.length).toBeGreaterThan(stops);
+    for (const { until } of audio.stops.slice(stops))
+      expect(until).toBeLessThanOrEqual(audio.now());
+    play(world, 'la-sonnerie-de-5h12', 1);
+    expect(director.listen('air-marche-de-la-halte')).toBe(false);
+    await wait(8);
+    expect(director.state().track).toBe('mystere');
+    expect(director.listen('air-marche-de-la-halte')).toBe(true);
+    director.dispose();
+  });
+
+  it('partie rouverte en pleine scène: pas de vide pour des coups qui ne sonnent pas (IK03)', async () => {
+    const world = aubrune(312);
+    play(world, 'la-sonnerie-de-5h12', 3);
+    const { director, wait } = machine(content, world, 0, table, session);
+    await director.ready();
+    await wait(hold);
+    expect(director.state().track).toBe('mystere');
+    director.dispose();
+  });
+
   it('scène lue d’une traite: le mystère attend la fin de la sonnerie (II03)', async () => {
     const world = aubrune(312);
     const { director, wait } = machine(content, world, 0, table, session);
@@ -283,6 +332,31 @@ describe('matin du mystère, par la vraie régie', () => {
     for (; world.minutes < 344; world.minutes += 1) await wait(1);
     expect(director.state().track).toBe(air);
     expect(audio.stops.length).toBe(stops);
+    director.dispose();
+  });
+
+  it('départ pris après 5 h 45: l’air de l’adieu tient sous l’écran de fin (IK01)', async () => {
+    const world = aubrune(352);
+    const { director, audio, wait } = machine(content, world, 0, table, session);
+    await director.ready();
+    await wait(hold);
+    play(world, 'en-voiture', 1);
+    await wait(10);
+    expect(director.state().track).toBe('air-sonnerie-de-5h12');
+    const stops = audio.stops.length;
+    const story = { tracked: [null, null] as [null, null], queue: [], scene: null };
+    // Le départ se prend une seconde après la scène, puis l'écran s'ouvre.
+    world.common.story = { ...story, departure: { to: 'hautefonte', since: 1, ending: null } };
+    await wait(1);
+    const ending = { place: 'aubrune', id: 'a-suivre-hautefonte' };
+    world.common.story = { ...story, ending: { ...ending, closed: [true, false] } };
+    for (; world.minutes < 368; world.minutes += 1) await wait(1);
+    expect(director.state().track).toBe('air-sonnerie-de-5h12');
+    expect(audio.stops.length).toBe(stops);
+    // L'écran fermé par les deux, le matin reprend.
+    world.common.story = story;
+    await wait(1);
+    expect(director.state().track).toBe('bourg-aube');
     director.dispose();
   });
 

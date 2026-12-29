@@ -15,6 +15,7 @@ import { watchKeys } from '../clavier-perdu';
 import { el, setAttr, setText, toggle } from '../dom';
 import type { ProjectToScreen } from '../hud';
 import { fill } from '../textes';
+import { createSpokenZone } from '../zone-dite';
 import type { SceneCardModel, RowState, SceneRowModel } from './modele';
 import { createNotices } from './annonces';
 import { answers, shownProgress, shownState } from './echo';
@@ -90,9 +91,10 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
   ]);
   const layer = el('div', { class: 'scene-layer' }, [pin, card]);
   layer.hidden = true;
-  const missed = el('p', { class: 'scene-missed', role: 'status', 'aria-live': 'polite' });
+  const missed = el('p', { class: 'scene-missed', 'aria-hidden': 'true' });
+  const missedSaid = createSpokenZone('scene-manquee-dite');
   missed.hidden = true;
-  root.append(layer, missed);
+  root.append(layer, missed, missedSaid.node);
 
   let nodes: RowNodes[] = [];
   let signature = '';
@@ -118,6 +120,7 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
     const text = notices.frame(now);
     missed.hidden = text === null;
     if (text !== null) setText(missed, text);
+    missedSaid.say(text ?? '');
   }
 
   function playing(): DeepReadonly<SceneRun> | null {
@@ -460,6 +463,7 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
       watch.dispose();
       layer.remove();
       missed.remove();
+      missedSaid.node.remove();
     },
   };
 }

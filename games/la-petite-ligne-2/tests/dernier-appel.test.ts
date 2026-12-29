@@ -24,10 +24,12 @@ import {
   playThrough,
   quietAubrune,
   sceneNow,
+  stationOnly,
   stepHeld,
 } from './aides-scenes';
 
-const content = aubruneContent();
+// Rien ici ne quitte la voie: les meubles de la gare suffisent, un pas coûte quatre fois moins.
+const content = stationOnly(aubruneContent());
 
 /** Le final, au geste: `a` à la barrière, `b` au quai. */
 function vigil(): Sim {

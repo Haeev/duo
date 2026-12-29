@@ -46,8 +46,17 @@ function revealBothLooks(data: unknown): unknown {
   };
 }
 
+/**
+ * Version 2 vers 3: champs facultatifs seulement (qui a mis la main à une étape ou à un chantier).
+ * Rien à changer; la version monte pour qu'un jeu plus ancien dise « plus récente » et non « abîmée ».
+ */
+function onlyNewFields(data: unknown): unknown {
+  if (!isRecord(data)) throw new Error('état illisible');
+  return { ...data, schema: 3 };
+}
+
 /** `MIGRATIONS[n]`: de la version `n` à `n + 1`. */
-export const MIGRATIONS: MigrationTable = { 1: revealBothLooks };
+export const MIGRATIONS: MigrationTable = { 1: revealBothLooks, 2: onlyNewFields };
 
 /**
  * Ce meuble en porte-t-il d'autres (une lampe sur une table) ? Il faut le contenu du jeu pour le

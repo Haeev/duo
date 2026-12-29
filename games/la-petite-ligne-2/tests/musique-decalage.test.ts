@@ -2,8 +2,10 @@
 // chacune a son propre état, reçu avec un retard, et sa propre heure de lancement. Vraie régie,
 // vraies graines, heure de session commune.
 //
-// `it.fails`: ces essais sont rouges aujourd'hui (l'origine des silences est l'instant où chaque
-// machine voit un changement). Quand l'hôte la donnera, vitest exigera de les écrire en `it`.
+// Cinq cas sont des DÉFAUTS CONNUS: l'origine des silences est l'instant où chaque machine voit un
+// changement. L'essai exige aujourd'hui que l'écart existe, et rien d'autre: une erreur, un délai ou
+// une partie sans silence le font rougir. Quand l'hôte annoncera les silences, ils passeront à
+// `agree`, comme le dernier.
 import { createRandom } from '@duo/sdk';
 import { describe, expect, it } from 'vitest';
 import { createMusicDirector } from '../src/audio/musique/regie';
@@ -116,24 +118,22 @@ describe('deux machines décalées se taisent ensemble, à un tic près', () => 
       for (const seed of SEEDS) expect(longestGap(story, together(0), seed)).toBe(0);
   });
 
-  const agree = (story: Story, lag: Lag): void => {
-    for (const seed of SEEDS)
-      expect(longestGap(story, lag, seed), `graine ${String(seed)}`).toBeLessThanOrEqual(
-        lag.state + table.timing.tickSeconds,
-      );
-  };
+  const worst = (story: Story, lag: Lag): number =>
+    Math.max(...SEEDS.map((seed) => longestGap(story, lag, seed)));
+  const allowed = (lag: Lag): number => lag.state + table.timing.tickSeconds;
 
-  it.fails.each<[string, Story, Lag]>([
+  it.each<[string, Story, Lag]>([
     ['fin de scène vue un tic plus tard', SCENE, together(0.5)],
     ['fin de scène vue 2 s plus tard', SCENE, together(2)],
     ['changement de rythme de 21 h vu un tic plus tard', EVENING, together(0.5)],
     ['l’invité charge 2 s de plus', EVENING, { start: [0, 2], state: 0.1 }],
     ['fête rouverte, l’hôte charge 15 s de plus', FEAST, { start: [15, 0], state: 0.1 }],
-  ])('%s', (_name, story, lag) => {
-    agree(story, lag);
+  ])('DÉFAUT CONNU, %s: elles se séparent', (_name, story, lag) => {
+    expect(worst(story, lag)).toBeGreaterThan(20 + allowed(lag));
   });
 
   it('fête rouverte, l’invité charge 15 s de plus', () => {
-    agree(FEAST, { start: [0, 15], state: 0.1 });
+    const lag: Lag = { start: [0, 15], state: 0.1 };
+    expect(worst(FEAST, lag)).toBeLessThanOrEqual(allowed(lag));
   });
 });
