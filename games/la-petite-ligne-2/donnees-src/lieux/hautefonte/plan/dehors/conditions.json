@@ -2,9 +2,10 @@
  "schema": 1,
  "conditions": {
   "boutiques-ouvertes": {"pourquoi": "ce qu'un commerçant sort sur le trottoir, il le rentre: de 8 h à 19 h", "when": [{"type": "time_is", "from": 480, "to": 1140}]},
+  "buvette-ouverte": {"pourquoi": "la buvette du quai 9 est là de 6 h à 20 h: avant la rame de 6 h 31, jusqu'à la fin de la pointe du soir", "when": [{"type": "time_is", "from": 360, "to": 1200}]},
   "cireur-installe": {"pourquoi": "le cireur travaille de 8 h à 19 h, pas le dimanche: ses clients vont au bureau", "when": [{"type": "time_is", "from": 480, "to": 1140}, {"type": "weekday_is", "weekdays": ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday"]}]},
   "etal-du-soir": {"pourquoi": "l'étal des invendus s'installe à 14 h et remballe à 19 h, du lundi au vendredi: il couvre la sortie des bureaux, sur le chemin de ceux qui ne passent pas par la place", "when": [{"type": "time_is", "from": 840, "to": 1140}, {"type": "weekday_is", "weekdays": ["monday", "tuesday", "wednesday", "thursday", "friday"]}]},
-  "etals-ouverts": {"pourquoi": "l'étal de tourtes du parvis est garni de 7 h à 19 h, dimanche compris: une gare a toujours des voyageurs", "when": [{"type": "time_is", "from": 420, "to": 1140}]},
+  "etals-ouverts": {"pourquoi": "l'étal de tourtes du parvis et celui de la boulangerie du Terminus sont garnis de 7 h à 19 h, dimanche compris: une gare a toujours des voyageurs", "when": [{"type": "time_is", "from": 420, "to": 1140}]},
   "feu-de-garde": {"pourquoi": "les feux de garde (marché, chantier, siège) brûlent toute la nuit, de 20 h à 5 h: quelqu'un y veille", "when": [{"type": "time_is", "from": 1200, "to": 300}]},
   "feu-de-la-cour": {"pourquoi": "la cour veille de 20 h à 23 h", "when": [{"type": "time_is", "from": 1200, "to": 1380}]},
   "feu-des-balayeurs": {"pourquoi": "les balayeurs passent de 23 h à 5 h, quand la rue est vide", "when": [{"type": "time_is", "from": 1380, "to": 300}]},
@@ -16,8 +17,8 @@
   "livraisons": {"pourquoi": "on livre de 6 h à 19 h, sauf le dimanche; la nuit, les charrettes sont remisées et la rue se vide", "when": [{"type": "time_is", "from": 360, "to": 1140}, {"type": "weekday_is", "weekdays": ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday"]}]},
   "marche-ferme": {"pourquoi": "hors des heures du marché, les étals du terre-plein sont bâchés sur place", "when": [{"type": "not", "condition": {"type": "any", "conditions": [{"type": "all", "conditions": [{"type": "weekday_is", "weekdays": ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday"]}, {"type": "time_is", "from": 420, "to": 1140}]}, {"type": "all", "conditions": [{"type": "weekday_is", "weekdays": ["sunday"]}, {"type": "time_is", "from": 420, "to": 780}]}]}}]},
   "marche-ouvert": {"pourquoi": "le marché du terre-plein vend de 7 h à 19 h; le dimanche il ferme à 13 h, comme les Halles: on fait son marché avant le déjeuner, puis la ville se repose", "when": [{"type": "any", "conditions": [{"type": "all", "conditions": [{"type": "weekday_is", "weekdays": ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday"]}, {"type": "time_is", "from": 420, "to": 1140}]}, {"type": "all", "conditions": [{"type": "weekday_is", "weekdays": ["sunday"]}, {"type": "time_is", "from": 420, "to": 780}]}]}]},
-  "quatre-saisons-garnie": {"pourquoi": "les porteurs des Halles laissent la charrette garnie à 6 h 45; la marchande des quatre-saisons y vend de 7 h à 19 h", "when": [{"type": "time_is", "from": 405, "to": 1140}]},
-  "quatre-saisons-pliee": {"pourquoi": "à 19 h la marchande a tout rentré: sa charrette reste bâchée jusqu'à la livraison des Halles, à 6 h 45", "when": [{"type": "time_is", "from": 1140, "to": 405}]},
+  "quatre-saisons-garnie": {"pourquoi": "les porteurs des Halles laissent la charrette garnie à 6 h 15; la marchande des quatre-saisons y vend de 7 h à 19 h", "when": [{"type": "time_is", "from": 375, "to": 1140}]},
+  "quatre-saisons-pliee": {"pourquoi": "à 19 h la marchande a tout rentré: sa charrette reste bâchée jusqu'à la livraison des Halles, à 6 h 15", "when": [{"type": "time_is", "from": 1140, "to": 375}]},
   "soir-des-tourtes": {"pourquoi": "la marchande de tourtes quitte le parvis à 19 h et vend rue de la Lampisterie de 20 h à 23 h", "when": [{"type": "time_is", "from": 1200, "to": 1380}]}
  }
 }
