@@ -106,8 +106,8 @@ export function direOu({ chemin, par }: Citation): string {
 export function direQuoiFaire({ genre, id, lieu }: Citation): string {
   const lot = `donnees-src/lieux/${lieu}/lot.json`;
   return genre === 'meuble'
-    ? `À faire: citer un autre meuble, ou, si plusieurs lieux se servent de « ${id} », retirer sa série des « series » de ${lot}`
-    : `À faire: citer une autre ressource, ou, si plusieurs lieux se servent de « ${id} », la retirer des « ressources » de ${lot}`;
+    ? `À faire: citer un autre meuble, renommer ce qui porterait ce nom par hasard, ou, si plusieurs lieux se servent de « ${id} », retirer sa série des « series » de ${lot}`
+    : `À faire: citer une autre ressource, renommer ce qui porterait ce nom par hasard, ou, si plusieurs lieux se servent de « ${id} », la retirer des « ressources » de ${lot}`;
 }
 
 /** Sans ce qui est à ce lieu: chez lui, tout se cite. */

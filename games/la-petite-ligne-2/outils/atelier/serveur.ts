@@ -333,7 +333,9 @@ export class Session {
     const failure = garderAttente(this.memory, { branche: this.origin ?? null, operations });
     if (failure !== null)
       this.news.push(
-        `c'est fait, mais les opérations en attente n'ont pas pu être gardées pour la prochaine session (${failure})`,
+        operations.length === 0
+          ? `c'est fait, mais les opérations d'avant n'ont pas pu être effacées de ${this.memory} (${failure}): la prochaine session les reprendrait, efface ce fichier`
+          : `c'est fait, mais les opérations en attente n'ont pas pu être gardées pour la prochaine session (${failure})`,
       );
   }
 

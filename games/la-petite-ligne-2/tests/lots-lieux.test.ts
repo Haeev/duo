@@ -683,7 +683,7 @@ describe('gabarit: un lieu de plus', () => {
     it('FG03, FG06: le refus dit le fichier, le chemin de la clé, le lieu et quoi faire', () => {
       put('donnees/lieux/bourg/carte.json', { objects: [{ id: 'a', type: 'tas', x: 1, y: 2 }] });
       expect(() => readLots(root)).toThrow(
-        /« tas » réservé au lot de ville.*bourg\/carte\.json, en « objects\[0\]\.type » \(« a »\).*À faire: .*autre meuble.*« series »/s,
+        /« tas » réservé au lot de ville.*bourg\/carte\.json, en « objects\[0\]\.type » \(« a »\).*À faire: .*autre meuble.*renommer.*« series »/s,
       );
       put('donnees/lieux/bourg/carte.json', { objects: [{ id: 'a', resource: 'caisse' }] });
       expect(() => readLots(root)).toThrow(

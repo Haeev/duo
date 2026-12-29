@@ -27,10 +27,17 @@ vi.mock('../outils/lieu/entiers.ts', async (original) => ({
 }));
 /** Les opérations que l'enregistrement a reçues; il refuse toujours: rien ne s'écrit ici. */
 const ecrites = vi.hoisted(() => [] as unknown[]);
+const AVIS = '« banc »: ta place la remplace';
 vi.mock('../outils/atelier/enregistrement.ts', () => ({
   enregistrerOperations: (ops: unknown[]) => {
     ecrites.push(ops);
-    return Promise.resolve({ enregistre: false, raison: 'essai', fautes: [], controle: [] });
+    return Promise.resolve({
+      enregistre: false,
+      raison: 'essai',
+      fautes: [],
+      controle: [],
+      avis: [AVIS],
+    });
   },
 }));
 vi.mock('vite', async (original) => ({
@@ -85,6 +92,7 @@ function page(): object {
     reinitialiser: () => {
       ops = [];
     },
+    comparer: (notes: unknown) => notes,
     etat: () => ({ lieu, interieur: null, avis: lieu === 'hautefonte' ? 'copie périmée' : null }),
   };
   return {
@@ -109,7 +117,14 @@ vi.mock('@playwright/test', async (original) => ({
 
 const appel = (
   methode:
-    'ouvrir' | 'temoin' | 'objets' | 'operations' | 'appliquer' | 'reinitialiser' | 'enregistrer',
+    | 'ouvrir'
+    | 'temoin'
+    | 'objets'
+    | 'operations'
+    | 'appliquer'
+    | 'reinitialiser'
+    | 'enregistrer'
+    | 'comparer',
   ...args: unknown[]
 ) => ({
   appels: [{ methode, args }],
@@ -355,6 +370,17 @@ describe('session de l’Atelier', () => {
       await une.stop();
     });
 
+    it('FE08: opérations abandonnées, mais fichier impossible à effacer: dit qu’elles reviendraient', async () => {
+      const memoire = path.join(dossier, 'en-attente.json');
+      const une = await ouvrir(memoire);
+      await une.run(appel('appliquer', [OP]));
+      rmSync(memoire);
+      mkdirSync(memoire);
+      const { avis } = await une.run(appel('reinitialiser'));
+      expect(avis).toMatch(/pas pu être effacées.*prochaine session les reprendrait/s);
+      await une.stop();
+    });
+
     it('FE: mémoire impossible à écrire: la commande appliquée réussit, et cela se dit', async () => {
       writeFileSync(path.join(dossier, 'fichier'), '');
       const une = await ouvrir(path.join(dossier, 'fichier', 'en-attente.json'));
@@ -363,6 +389,12 @@ describe('session de l’Atelier', () => {
       expect((await une.run(appel('operations'))).resultat).toEqual([OP]);
       await une.stop();
     });
+  });
+
+  it('FE02: `comparer` montre l’avis d’une place que l’enregistrement remplacerait', async () => {
+    await session.run(appel('appliquer', [OP]));
+    const { resultat } = await session.run(appel('comparer'));
+    expect(resultat).toEqual([{ niveau: 'alerte', message: AVIS }]);
   });
 
   it('FE04: le pilote dit chaque avis une fois par commande, et jamais rien de vide', () => {
