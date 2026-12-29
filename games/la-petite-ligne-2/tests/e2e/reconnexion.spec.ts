@@ -57,6 +57,7 @@ test('reconnexion de l’invité: coupure, retour, même état chez les deux', a
 
     // Une partie en cours: l'heure avancée, le pain de l'invité jeté par terre.
     await first.setMinutes(11 * 60 + 30);
+    await first.guest.untilLit();
     await first.guest.press('KeyC');
     await first.guest.page.waitForTimeout(2000);
     await first.guest.press('KeyP');
