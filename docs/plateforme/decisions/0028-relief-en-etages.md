@@ -2,7 +2,7 @@
 
 | Champ | Valeur |
 |---|---|
-| Statut | proposée (en attente de relecture par le manager; deux questions pour le client) |
+| Statut | acceptée le 2026-12-29 (option A): le client a répondu « Oui, le vrai relief » à la question 63 du suivi; la rotation libre avec fondu (question 2) et les recommandations des questions 3 à 5 sont retenues par le manager |
 | Date | 2026-12-05 |
 | Rédacteur | architecte-technique |
 | À relire par | dev-gameplay-3d (relief, caméra, simulation), tech-artist (talus, murs, ombres, coût par point), level-designer (données d'étages, règles de pente), dev de l'Atelier (vues, cohérence), game-designer (vitesse sur les marches), qa-testeur (critères du prototype) |
@@ -162,12 +162,12 @@ Total: 17 jours; prototype (E1, E2 partiel, E3, E4, E5 partiel, E7 partiel, E8):
 
 ## Questions ouvertes
 
-**Pour le client (via le manager)**
+**Pour le client (via le manager)**: tranchées le 2026-12-29, voir le statut.
 
 1. Monter une pente se voit vraiment (option A) au prix d'environ 17 jours de moteur, dont 9 avant de voir le prototype. Recommandation: oui, c'est le cœur de Combe-Veilleuse, et Hautefonte en profite (pont, passage sous les voies).
 2. La caméra reste libre sur 360 degrés en Combe; tournée vers le bas de la pente, un mur de soutènement s'efface en fondu, comme une maison. Recommandation: garder la rotation libre et le fondu, sans limiter l'angle.
 
-**Pour l'équipe**
+**Pour l'équipe**: 3 à 5 tranchées le 2026-12-29 avec leur recommandation (pour la 4: au-delà de 35 degrés, c'est un mur et il se déclare); 6 et 7 restent ouvertes.
 
 3. Vitesse sur les marches et course permise ou non (game-designer). Recommandation: 0,8 fois la marche, pas de course, pour que l'escalier « raide » se sente sans être lent.
 4. Pentes des talus de Combe au-delà de 35 degrés: mur ou talus élargi ? (level-designer, script du plan).
