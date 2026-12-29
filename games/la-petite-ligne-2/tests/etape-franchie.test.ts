@@ -236,16 +236,27 @@ describe('ligne « Étape franchie »', () => {
     }
   });
 
-  it('remis ensemble (`remises` au nom du duo): aucune ligne, chez personne (CN04)', () => {
+  it('remis ensemble, ou un geste à deux: le même avis chez les deux, rien à relire (BW02, BU05)', () => {
     const sim = afterStory(content, []);
-    const event = {
-      type: 'quest_step_done',
-      quest: QUEST,
-      step: 'hache-forgee',
-      by: null,
-    } as const;
-    remember(contextOf(sim), deliveryKey(QUEST, event.step), true, 'duo');
-    for (const me of [0, 1] as const) expect(stepLine(sim.world, content, me, event)).toBeNull();
+    const lines = (quest: string, step: string): (string | undefined)[] =>
+      ([0, 1] as const).map((me) => {
+        const event = { type: 'quest_step_done', quest, step, by: null } as const;
+        const line = stepLine(sim.world, content, me, event);
+        expect(line?.stories).toEqual([]);
+        return line?.text;
+      });
+    for (const p of [0, 1] as const)
+      remember(contextOf(sim), `entendu.aubrune.mado-forge.j${String(p)}`, 1, p);
+    remember(contextOf(sim), deliveryKey(QUEST, 'hache-forgee'), true, 'duo');
+    const [one, two] = lines(QUEST, 'hache-forgee');
+    expect(one).toMatch(/^Étape franchie à deux : /);
+    expect(two).toBe(one);
+    for (const step of ['pose', 'soufflet', 'banc'])
+      for (const text of lines('faire-connaissance', step))
+        expect(text, step).toMatch(/^Étape franchie à deux : /);
+    // Personne en particulier (une nuit passée): l'avis ordinaire.
+    for (const text of lines('le-train-de-5h12', 'nuit-pension'))
+      expect(text).toMatch(/^Étape franchie : /);
   });
 
   it('don, pièce finie et décision: lus après le carnet; une simple avancée, non (CM03)', () => {

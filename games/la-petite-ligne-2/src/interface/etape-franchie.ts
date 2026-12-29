@@ -43,8 +43,9 @@ function line(text: string, quest: string, stories: readonly ToldStory[]): StepL
 }
 
 /**
- * La ligne pour ce joueur, `null`: il a franchi l'étape lui-même, ou avec l'autre (étape à deux,
- * scène, décision, objets remis ensemble: chacun y était et l'a vue passer).
+ * La ligne pour ce joueur, `null`: il a franchi l'étape lui-même, ou chacun l'a vue passer (étape à
+ * deux, scène, décision). Des objets remis ensemble, ou un geste fait à deux que rien d'autre
+ * n'annonce: les deux lisent le même avis, et rien n'est à relire.
  */
 export function stepLine(
   world: ReadonlyWorld,
@@ -53,13 +54,17 @@ export function stepLine(
   event: StepDone,
   notebookKey: string = DECLARED_KEY,
 ): StepLine | null {
-  if (event.by === me || deliveredTogether(world, event.quest, event.step)) return null;
+  if (event.by === me) return null;
   const quest = findQuest(content, event.quest)?.line;
   const step = quest?.chapters.flatMap((c) => c.steps).find((s) => s.id === event.step);
   const objective = stepText(world, content, me, event.quest, event.step);
   if (quest === undefined || step === undefined || objective === null) return null;
   if (step.together || step.decision !== undefined) return null;
   if (step.done.some((c) => c.type === 'scene_seen')) return null;
+  const shared =
+    deliveredTogether(world, event.quest, event.step) ||
+    (event.by === null && step.done.some((c) => 'who' in c && c.who === 'both'));
+  if (shared) return line(fill(TEXTS.notices.step.together, { etape: objective }), quest.title, []);
   const story =
     toldStories(world, content, event.quest).find(
       (s) => s.step === event.step && s.kind === 'talk' && missedBy(s, me) && !readBy(world, s, me),
