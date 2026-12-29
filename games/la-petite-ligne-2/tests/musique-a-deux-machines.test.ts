@@ -36,6 +36,9 @@ afterEach(() => {
 });
 
 describe('deux machines côte à côte', () => {
+  // Un seul monde et une seule annonce pour les deux: prouve que la zone d'un joueur ne change pas les
+  // silences, pas que deux machines qui reçoivent l'état en retard restent ensemble. Cela, c'est
+  // `musique-decalage.test.ts`, et sur le vrai réseau d'essai `ambiance-partagee` et `musique-descente`.
   it('se taisent et reprennent ensemble, même après la promenade de l’une', async () => {
     const world = aubrune(15 * 60);
     const START = 1_798_000_000;
@@ -60,6 +63,7 @@ describe('deux machines côte à côte', () => {
     for (const { director } of pair) director.dispose();
   }, 20_000);
 
+  // Même limite que ci-dessus: un seul monde, une seule annonce.
   it('revenir à la veillée ne relance pas une plage entière: on retrouve celle de l’autre', async () => {
     const world = aubrune(18 * 60 + 31, 9);
     const pair = [0, 1].map((local) => machine(content, world, local as 0 | 1));
