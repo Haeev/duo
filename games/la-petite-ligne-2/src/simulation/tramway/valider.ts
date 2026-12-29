@@ -10,7 +10,8 @@ import type { Said, TramLineDef, TramQuay } from '../../donnees/schemas/tramway'
 import type { Condition, Effect } from '../../donnees/schemas/regles';
 import { trackOf } from '../monde/trains';
 import { callTime, departures, visitsAt } from './horaires';
-import { crewOf, sayable, stretchOf } from './paroles';
+import { sightWindow } from './parcours';
+import { crewOf, openings, sayable, stretchOf } from './paroles';
 import { secondsPerMinute, visibleAround } from './rames';
 
 export interface TramCheckers {
@@ -43,6 +44,47 @@ function neverSaid(content: Content, network: TramNetwork, line: TramLineDef): s
     for (const list of Object.values(crew.towards)) for (const said of list) all.add(said);
   return [...all].flatMap((said) =>
     heard.has(said) || typeof said === 'string' ? [] : [said.text],
+  );
+}
+
+/** À toute heure de son service, l'annonce d'arrivée peut être une autre phrase que celle du départ. */
+function repeated(content: Content, network: TramNetwork, line: TramLineDef): string[] {
+  const out = new Set<string>();
+  const spm = secondsPerMinute(content);
+  for (const service of line.services)
+    service.calls.forEach((call, rank) => {
+      if (call.leg === null) return;
+      const last = rank === service.calls.length - 1;
+      const minutes = call.leg.minutes - (last ? 0 : line.dwell);
+      const leg = stretchOf(network, service, rank, minutes * spm);
+      const { riders } = call.leg;
+      for (const departure of departures(service))
+        for (const rain of [false, true]) {
+          const crew = crewOf(line, { service, departure });
+          const own = crew?.towards[call.stop] ?? [];
+          const left = callTime(service, departure, rank) - call.leg.minutes;
+          const say = (beat: number): ReturnType<typeof sayable> =>
+            sayable(beat, own, riders, { leg, minutes: left, rain });
+          if (openings(say(0), say(2)).length > 0) continue;
+          out.add(`« ${crew?.name ?? ''} » se répète vers « ${call.stop} » à ${String(left)}`);
+        }
+    });
+  return [...out].slice(0, 4);
+}
+
+/** Un détail à voir passe vraiment sur son tronçon. */
+function lostSights(content: Content, network: TramNetwork, line: TramLineDef): string[] {
+  const spm = secondsPerMinute(content);
+  return line.services.flatMap((service) =>
+    service.calls.flatMap(({ leg, stop }, rank) => {
+      if (leg?.sight === undefined) return [];
+      const last = rank === service.calls.length - 1;
+      const seconds = (leg.minutes - (last ? 0 : line.dwell)) * spm;
+      const stretch = stretchOf(network, service, rank, seconds);
+      return sightWindow(stretch, leg.sight.scenery) === null
+        ? [`vers « ${stop} », le détail à voir n'est pas dans un décor du tronçon`]
+        : [];
+    }),
   );
 }
 
@@ -184,7 +226,12 @@ export function validateTrams(content: Content, check: TramCheckers): string[] {
       }
       for (const text of neverSaid(content, network, line))
         problems.push(`${at}: phrase jamais dite « ${text} »`);
-      for (const fault of [...sharedNames(line), ...missingQuays(network, line)])
+      for (const fault of [
+        ...sharedNames(line),
+        ...missingQuays(network, line),
+        ...repeated(content, network, line),
+        ...lostSights(content, network, line),
+      ])
         problems.push(`${at}: ${fault}`);
     }
     problems.push(...twoAtOnce(Object.values(network.lines), file));

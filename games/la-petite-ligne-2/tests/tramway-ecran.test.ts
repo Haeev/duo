@@ -124,7 +124,11 @@ describe('chacun sait où est l’autre', () => {
     play(seats, sim, act(sim, 1, { type: 'act' }));
     const rides = sim.world.places[HAUTEFONTE]?.tramway?.rides;
     expect(rides?.map((ride) => ride?.departure)).toEqual([h(9, 24), h(10, 12)]);
-    for (const strip of strips()) expect(strip).not.toContain('une autre rame');
+    expect(strips()).toHaveLength(2);
+    for (const strip of strips()) {
+      expect(strip).not.toBe('');
+      expect(strip).not.toContain('une autre rame');
+    }
   });
 
   it('après minuit, le coup d’œil dit que le service est fini et quand il reprend', () => {
@@ -221,12 +225,46 @@ describe('avant de monter', () => {
     atDoor(sim, 0);
     wait(sim, 0.1);
     expect(bubble(sim, 0)).toBe(
-      'Monter, la Ceinture : tour de la ville, 40 min, retour ici (0,50 €)',
+      'Monter, la Ceinture : tour de la ville, 40 min de jeu, retour ici à 10 h 52 (0,50 €)',
     );
     sim.world.players[0].toolbar[0] = { item: 'ticket-de-tramway', count: 1 };
     expect(bubble(sim, 0)).toContain('(1 ticket)');
     remember(contextOf(sim), 'hautefonte.acte1.visas-complets', 'fait', 'duo');
     expect(bubble(sim, 0)).toContain('(gratuit)');
+  });
+
+  it('un quartier ouvert: la bulle redit où elle va, le panneau n’annonce plus de promenade', async () => {
+    const two = await tramContent((files) => {
+      const gare = files[`lieux/${HAUTEFONTE}/tramway/gare.json`] as {
+        platform: { quays: { line: string }[] };
+      };
+      const quays = gare.platform.quays.filter((q) => q.line === 'ceinture');
+      Object.assign(files[`lieux/${HAUTEFONTE}/tramway/port.json`] ?? {}, {
+        closed: null,
+        platform: { point: 'horloge-tour', boards: [], shelter: null, quays },
+      });
+    });
+    const sim = inTown(two, h(10, 5));
+    atDoor(sim, 0);
+    wait(sim, 0.1);
+    const screen = createTramScreen({
+      root: root as unknown as HTMLElement,
+      content: two,
+      keyLabel: (code) => code,
+      openGuardMs: 0,
+      nameOf: (player) => NAMES[player],
+      world: () => sim.world,
+    });
+    const aim = aimOf(sim, 0);
+    expect(plain(screen.verb(aim?.id ?? '', aim?.refusal ?? null, sim.world, 0) ?? '')).toBe(
+      'Monter, la Ceinture vers Port, Arcades, Hauteurs (0,50 €)',
+    );
+    screen.onEvent({ type: 'tram_board_read', player: 0, stop: 'gare' }, 0, 0);
+    screen.frame(sim.world, 0, false);
+    const text = plain(root.querySelector('.lpl-tram-card')?.textContent ?? '');
+    expect(text).not.toContain('Promenade');
+    expect(text).toContain('On ne descend encore qu’à l’arrêt « Port », « Gare »');
+    screen.dispose();
   });
 
   it('le panneau: le prix, où l’on descend; ligne fermée: la phrase de sa fiche, jamais « réservée »', () => {
@@ -242,7 +280,9 @@ describe('avant de monter', () => {
     expect(read(true)).toContain('Ticket : 0,50 €, au kiosque ou à bord');
     expect(read(true)).toContain('on ne descend encore qu’à l’arrêt « Gare »');
     // Avant de payer, on sait que c'est une promenade, et combien elle dure.
-    expect(read(true)).toContain('Promenade de 40 minutes, retour ici');
+    expect(read(true)).toContain(
+      'Promenade de 40 minutes de jeu (départ 10 h 12, retour ici 10 h 52)',
+    );
     const shut = read(false);
     expect(shut).toContain('Demande d’abord ton chemin au kiosque de la place.');
     expect(shut).not.toContain('(réservée)');

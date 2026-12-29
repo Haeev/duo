@@ -428,6 +428,7 @@ function fillEverything(sim: Sim): void {
       },
     ],
     meetings: { 'rendez-vous-essai': { day: 4, late: true } },
+    pauses: [{ at: 610.5, ran: 3.25 }],
   };
   // Véhicule de voie sorti, les deux à bord.
   // Service de restaurant en plein coup de feu: une assiette au passe, une autre en main, un plat
