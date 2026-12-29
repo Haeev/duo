@@ -191,6 +191,12 @@ export const TEXTS = {
     'too-dirty': 'Lave-toi d’abord',
     'too-far': 'Trop loin',
     'train-due': 'Un train arrive',
+    'tram-doors': 'Les portes sont fermées',
+    'tram-line-closed': 'Ligne fermée',
+    'tram-nowhere': 'Cette ligne ne mène encore nulle part',
+    'tram-no-fare': 'Il te faut un ticket: 0,50 €',
+    'tram-stop-closed': 'On ne descend pas ici',
+    'tram-to-depot': 'Cette rame rentre au dépôt',
     'vehicle-moving': 'Ça roule encore',
     'too-fast': 'Trop vite',
     'tool-too-weak': 'Outil trop faible',
@@ -336,6 +342,8 @@ export const TEXTS = {
   },
   glance: {
     other: '{nom}, à {n} m',
+    /** L'autre est entre deux quartiers: où et quand il descendra. */
+    otherAway: '{nom}, en tram, de retour à {heure}',
     questSoon: 'Quête : bientôt',
   },
   dialogue: {

@@ -47,6 +47,13 @@
       "rate": [0.9, 1.1],
       "top": 8,
       "crossfadeSeconds": 0.3
+    },
+    {
+      "source": "tram.riding",
+      "steps": [{ "from": 0.5, "sound": "rue-tram-trajet" }],
+      "rate": [1, 1],
+      "top": 1,
+      "crossfadeSeconds": 0.8
     }
   ],
   "joints": {

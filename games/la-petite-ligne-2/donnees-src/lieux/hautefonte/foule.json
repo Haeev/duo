@@ -371,11 +371,24 @@
         "bd-arret",
         "arret-tp-o",
         "arret-tp-e",
-        "arret-gare"
+        "arret-s",
+        "arret-fond"
       ],
       "width": 8,
       "capacity": 24,
-      "sides": ["both", "both", "left", "right", "right", "right", "left", "left", "both", "left"],
+      "sides": [
+        "both",
+        "both",
+        "left",
+        "right",
+        "right",
+        "right",
+        "left",
+        "left",
+        "both",
+        "left",
+        "left"
+      ],
       "kinds": ["presse", "voyageur", "livreur"],
       "stops": [
         {
@@ -390,14 +403,15 @@
           "every": 6,
           "phase": 1,
           "spread": 1,
+          "tram": { "stop": "gare", "line": "ceinture" },
           "pourquoi": "Arrêt « Gare » de la Ceinture et de la Rapide: on y attend chaque passage, chacun à sa place sur le quai; ceux qui descendent du tram vont prendre leur train."
         }
       ],
       "ends": {
         "from": "Le hall (le porche de la gare): on sort du train, ou on va le prendre.",
-        "to": "Quai de l'arrêt « Gare », au pied de la rampe: on y prend le tram, on en descend."
+        "to": "Le fond du quai de l'arrêt « Gare »: on y prend le tram par la porte avant, on en descend."
       },
-      "pourquoi": "Les correspondances du train au tram (plan.md 5.1): l'allée du porche, la rue des Voyageurs, le boulevard (côté ouest: l'est porte la voie du dépôt), puis le passage piéton de l'arrêt, sur les rails noyés du tram. En allant vers l'arrêt: le trottoir est de la Lampisterie, le sud de la rue des Voyageurs, on traverse au carrefour du boulevard pour son trottoir ouest."
+      "pourquoi": "Les correspondances du train au tram (plan.md 5.1): l'allée du porche, la rue des Voyageurs, le trottoir ouest du boulevard, puis le passage piéton au sud du quai, sur les rails noyés du tram: la rame à quai ne le barre pas, et on laisse passer celle qui roule."
     },
     "horloge-boulevard": {
       "zone": "bureaux",
@@ -530,7 +544,8 @@
         "bd-arret",
         "arret-tp-o",
         "arret-tp-e",
-        "arret-gare"
+        "arret-s",
+        "arret-fond"
       ],
       "width": 8,
       "capacity": 12,
@@ -541,14 +556,15 @@
           "every": 6,
           "phase": 1,
           "spread": 1,
+          "tram": { "stop": "gare", "line": "ceinture" },
           "pourquoi": "Arrêt « Gare »: les gens de la ville basse prennent le tram, ou en descendent pour rentrer."
         }
       ],
       "ends": {
         "from": "Palissade à l'ouest de la rue du Terminus: la ville basse.",
-        "to": "Quai de l'arrêt « Gare »."
+        "to": "Le fond du quai de l'arrêt « Gare »."
       },
-      "pourquoi": "La rue du Terminus, la traverse de la ville basse, puis le boulevard jusqu'à l'arrêt: trottoir nord de la rue, ouest du boulevard, et le passage piéton de l'arrêt (on ne traverse la Ceinture que là)."
+      "pourquoi": "La rue du Terminus, la traverse de la ville basse, puis le boulevard jusqu'à l'arrêt: trottoir nord de la rue, ouest du boulevard, et le passage piéton au sud du quai (on ne traverse la Ceinture que là, jamais devant une rame à quai)."
     },
     "cite-gare": {
       "zone": "gare",

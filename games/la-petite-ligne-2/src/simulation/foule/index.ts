@@ -17,7 +17,9 @@ import type { CrowdDef, CrowdKey } from '../../donnees/schemas/foule';
 import { MINUTES_PER_DAY } from '../noyau/constantes';
 import { corridorPath, crowdGround, type CrowdGround } from './carte';
 import { CROWD, type CrowdSettings } from './reglages';
+import { boardingAfter, type Boarding, type PassagesOf } from './passages';
 import {
+  addDoor,
   buildLane,
   laneBounds,
   nextService,
@@ -27,6 +29,7 @@ import {
   wantsLanes,
   type LaneCorridor,
   type LaneEnd,
+  type LaneStop,
 } from './trottoirs';
 
 /** Un couloir prêt à parcourir: points, longueurs cumulées, emprise et graine propre. */
@@ -191,6 +194,8 @@ export function prepareCrowd(
   seed: number,
   secondsPerHour: number,
   settings: CrowdSettings = CROWD,
+  /** Les vrais passages du tramway du lieu, s'il en a un (`stops[].tram`). */
+  passages?: PassagesOf,
 ): CrowdPlan | null {
   const crowd = place.crowd;
   if (crowd === null) return null;
@@ -234,7 +239,19 @@ export function prepareCrowd(
     const halfWidth = def.width / 2;
     const flows = def.flows === 'forward' ? 1 : def.flows === 'backward' ? 2 : 3;
     const lanes = wantsLanes(def, ground)
-      ? prepareLanes(def, crowd, place.map, ground, path.legOf, path.kinds, xs, ys, cum, settings)
+      ? prepareLanes(
+          def,
+          crowd,
+          place.map,
+          ground,
+          path.legOf,
+          path.kinds,
+          xs,
+          ys,
+          cum,
+          settings,
+          passages,
+        )
       : null;
     const speed = lanes?.meanSpeed ?? meanSpeed;
     // La file la plus éloignée de l'axe borne l'emprise (un passant peut s'écarter de 0,8 m).
@@ -544,11 +561,31 @@ function timeline(
   const since = (budget - total) / v;
   // Arrivé à l'arrêt `since` minutes plus tôt: il attend le passage suivant, puis il monte.
   const arrived = start + elapsed - since;
-  if (start + elapsed >= nextService(endStop, arrived)) return false;
+  // À une vraie rame, c'est `boardsAt` qui dit quand il part vers la portière.
+  if (endStop.passages === null && start + elapsed >= nextService(endStop, arrived)) return false;
   out.walked = total;
   out.waiting = since;
   return true;
 }
+
+/** L'attente la plus longue à cet arrêt (minutes de jeu), montée ou descente comprise. */
+function waitOf(stop: LaneStop, patience: number): number {
+  return stop.passages === null ? stop.every : patience * 2;
+}
+
+/** Minutes que ce passant passera en tout devant les vitrines de son trajet (comme `timeline`). */
+function pausesOf(lanes: LaneCorridor, own: number, browse: number): number {
+  let sum = 0;
+  for (let index = 0; index < lanes.windowAt.length; index++) {
+    if (unit(mixHash(own + 16 + index)) >= browse) continue;
+    const lo = lanes.windowMin[index] ?? 0;
+    sum += lo + unit(mixHash(own + 40 + index)) * ((lanes.windowMax[index] ?? lo) - lo);
+  }
+  return sum;
+}
+
+/** Un trajet vers une portière, réécrit à chaque passant. */
+const BOARDING: Boarding = { at: 0, door: { x: 0, y: 0 }, walk: 0 };
 
 /**
  * Les passants d'un couloir à trottoirs (`trottoirs.ts`) présents à `time` dans `rect`, écrits
@@ -582,8 +619,8 @@ function laneWalkers(
     const longest =
       bound / (lanes.minSpeed * spm) +
       lanes.maxPause +
-      (endStop?.every ?? 0) +
-      (startStop === null ? 0 : startStop.every + startStop.spread);
+      (endStop === null ? 0 : waitOf(endStop, walk.tram.patience)) +
+      (startStop === null ? 0 : waitOf(startStop, walk.tram.patience) + startStop.spread);
     const stream = combine(corridor.salt, dir + 1);
     const phase = unit(combine(stream, 0x51ed));
     const from = Math.floor((time - longest) / h - phase - jitter);
@@ -596,8 +633,9 @@ function laneWalkers(
       if (unit(mixHash(own + 2)) >= densityAt(corridor.keys, natural)) continue;
       // Descendu d'un tram: il part au passage, un peu après les autres. Les écarts suivent son
       // numéro de départ (suite de Weyl): deux voisins de départ ne sortent jamais ensemble.
-      const start =
-        startStop === null
+      const leaves = startStop?.passages ?? null;
+      let start =
+        startStop === null || leaves !== null
           ? natural
           : nextService(startStop, natural) + startStop.spread * weyl(j, phase);
       if (start > time) continue;
@@ -613,7 +651,7 @@ function laneWalkers(
       const mine = (mixHash(own + 3) & 1) === 0 ? 1 : -1;
       const u = 0.1 + 0.8 * weyl(j, phase + 0.5);
       // Sa place à chaque bout (arrêt, hall, bord), selon son numéro de départ.
-      const vertices = buildLane(
+      let vertices = buildLane(
         lanes,
         xs,
         ys,
@@ -625,20 +663,85 @@ function laneWalkers(
         spotOf(lanes.ends[0], j),
         spotOf(lanes.ends[1], j),
       );
-      const total = lanes.vc[vertices - 1] ?? 0;
+      const base = lanes.vc[vertices - 1] ?? 0;
       const browse = lanes.kindBrowse[kind] ?? 0;
-      const scale = total / corridor.length;
+      const scale = base / corridor.length;
+      // Vraie rame à l'arrivée du couloir ou à son départ: le tracé va jusqu'à une portière.
+      let total = base;
+      let boardsAt = Infinity;
+      if (leaves !== null && startStop !== null) {
+        const from = dir === 0 ? 0 : vertices - 1;
+        const [px, py] = [lanes.vx[from] ?? 0, lanes.vy[from] ?? 0];
+        const share = weyl(j, phase);
+        const patience = walk.tram.patience;
+        if (
+          !boardingAfter(
+            leaves,
+            'alights',
+            natural,
+            px,
+            py,
+            v,
+            startStop.spread,
+            share,
+            patience,
+            BOARDING,
+          )
+        )
+          continue;
+        start = BOARDING.at;
+        if (start > time) continue;
+        const { door } = BOARDING;
+        vertices = addDoor(lanes, vertices, dir === 0 ? 'from' : 'to', door.x, door.y);
+        total = lanes.vc[vertices - 1] ?? 0;
+      }
+      const arrives = endStop?.passages ?? null;
+      if (arrives !== null) {
+        const to = dir === 0 ? vertices - 1 : 0;
+        const [px, py] = [lanes.vx[to] ?? 0, lanes.vy[to] ?? 0];
+        const arrived = start + total / v + pausesOf(lanes, own, browse);
+        const { patience, boardSpread } = walk.tram;
+        if (
+          !boardingAfter(
+            arrives,
+            'boards',
+            arrived,
+            px,
+            py,
+            v,
+            boardSpread,
+            weyl(j, phase),
+            patience,
+            BOARDING,
+          )
+        )
+          continue;
+        boardsAt = BOARDING.at;
+        if (time >= boardsAt + BOARDING.walk / v) continue;
+        const { door } = BOARDING;
+        vertices = addDoor(lanes, vertices, dir === 0 ? 'to' : 'from', door.x, door.y);
+      }
+      const drawn = lanes.vc[vertices - 1] ?? 0;
       // Sa place devant une vitrine suit son numéro de départ (`windowSlots` places de façade).
       const slots = walk.windowSlots;
       const slot = (((j + corridor.index) % slots) + slots) % slots;
       const shift = (slot - (slots - 1) / 2) * walk.windowGap;
-      if (!timeline(lanes, dir, own, browse, v, start, time - start, total, scale, shift, progress))
+      const boarding = time >= boardsAt;
+      if (boarding) {
+        progress.walked = total + v * (time - boardsAt);
+        progress.paused = -1;
+        progress.waiting = -1;
+        progress.lastStop = total;
+        progress.nextStop = Infinity;
+      } else if (
+        !timeline(lanes, dir, own, browse, v, start, time - start, total, scale, shift, progress)
+      )
         continue;
       if (count >= limit) return count;
       const walker = (out[count] ??= freshWalker());
       const walked = progress.walked;
       // Place sur son tracé (dans le sens du premier nœud au dernier), et le morceau où il est.
-      const at = dir === 0 ? walked : total - walked;
+      const at = dir === 0 ? walked : drawn - walked;
       let k = 0;
       while (k < vertices - 2 && (lanes.vc[k + 1] ?? 0) <= at) k++;
       const ax = lanes.vx[k] ?? 0;
@@ -713,11 +816,16 @@ function laneWalkers(
       // de chaussée et l'écart au mur couvrent ce pas.
       walker.low = Math.min(-walk.room, low - lateral);
       walker.high = Math.max(walk.room, high - lateral);
+      // Près de la portière, plus de pas de côté: la caisse est là.
+      const toDoor = boarding ? drawn - walked : leaves === null ? Infinity : walked;
+      const loose = Math.max(0, (toDoor - walk.tram.doorRoom) / 2);
+      walker.low = Math.max(-loose, walker.low);
+      walker.high = Math.min(loose, walker.high);
       walker.id = (j * 2 + dir) * 256 + corridor.index;
       walker.corridor = corridor.index;
       walker.dir = dir;
       walker.along = walked;
-      walker.length = total;
+      walker.length = drawn;
       walker.speed = speed;
       const stride = walked / s.stride + unit(mixHash(own + 4));
       walker.cycle = stride - Math.floor(stride);
@@ -725,7 +833,7 @@ function laneWalkers(
       else {
         // Il freine avant une vitrine ou l'arrêt, et reprend son pas après.
         let gap = Math.min(walked - progress.lastStop, progress.nextStop - walked);
-        if (endStop !== null) gap = Math.min(gap, total - walked);
+        if (endStop !== null && !boarding) gap = Math.min(gap, total - walked);
         walker.moving = 0.25 + 0.75 * smooth(gap / walk.easeSteps);
       }
       walker.sitting = 0;

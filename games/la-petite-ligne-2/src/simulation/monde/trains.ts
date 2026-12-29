@@ -18,6 +18,8 @@ import type { CalendarEventDef, TrainDef } from '../../donnees/schemas/temps';
 import type { Look } from '../briques/types';
 import { decodeTerrain } from '../../donnees/carte';
 import { MINUTES_PER_DAY } from '../noyau/constantes';
+import { tram } from '../tramway/porte';
+import type { RamePose } from '../tramway/rames';
 import { eventsOn } from './agenda';
 import { TRAINS, type TrainSettings } from './reglages-trains';
 import { calledMoment, calledTrain, gameMinutesAt, mergeMoments } from './trains-appeles';
@@ -68,22 +70,56 @@ export interface Track {
 
 const tracks = new WeakMap<RailTrack, Track>();
 
-/** La voie `id` de la carte du lieu, prête à parcourir (gardée d'un appel à l'autre); `null`: inconnue. */
+/** Voies aboutées (`a+b`), par lieu: la première jusqu'à l'aiguille, puis la seconde. */
+const joined = new WeakMap<PlaceContent, Map<string, Track | null>>();
+
+function joinTracks(place: PlaceContent, id: string): Track | null {
+  let known = joined.get(place);
+  if (known === undefined) joined.set(place, (known = new Map<string, Track | null>()));
+  let track = known.get(id);
+  if (track === undefined) {
+    const [first = '', second = ''] = id.split('+');
+    const main = trackOf(place, first);
+    const branch = trackOf(place, second);
+    track = null;
+    if (main !== null && branch !== null) {
+      const at = project(main, branch.xs[0] ?? 0, branch.ys[0] ?? 0);
+      const points: [number, number][] = [];
+      main.at.forEach((s, i) => {
+        if (s < at - 1e-6) points.push([main.xs[i] ?? 0, main.ys[i] ?? 0]);
+      });
+      branch.xs.forEach((x, i) => points.push([x, branch.ys[i] ?? 0]));
+      track = trackFrom(points);
+    }
+    known.set(id, track);
+  }
+  return track;
+}
+
+function trackFrom(points: readonly (readonly [number, number])[]): Track {
+  const n = points.length;
+  const xs = new Float64Array(n);
+  const ys = new Float64Array(n);
+  const at = new Float64Array(n);
+  points.forEach(([x, y], i) => {
+    xs[i] = x;
+    ys[i] = y;
+    if (i > 0) at[i] = (at[i - 1] ?? 0) + Math.hypot(x - (xs[i - 1] ?? 0), y - (ys[i - 1] ?? 0));
+  });
+  return { xs, ys, at, length: at[n - 1] ?? 0 };
+}
+
+/**
+ * La voie `id` de la carte du lieu, prête à parcourir (gardée d'un appel à l'autre); `null`:
+ * inconnue. `a+b`: la voie `a` jusqu'à l'aiguille d'où part `b`, puis `b` (la rentrée au dépôt).
+ */
 export function trackOf(place: PlaceContent, id: string): Track | null {
+  if (id.includes('+')) return joinTracks(place, id);
   const rail = place.map.rails?.find((r) => r.id === id);
   if (rail === undefined) return null;
   let track = tracks.get(rail);
   if (track === undefined) {
-    const n = rail.points.length;
-    const xs = new Float64Array(n);
-    const ys = new Float64Array(n);
-    const at = new Float64Array(n);
-    rail.points.forEach(([x, y], i) => {
-      xs[i] = x;
-      ys[i] = y;
-      if (i > 0) at[i] = (at[i - 1] ?? 0) + Math.hypot(x - (xs[i - 1] ?? 0), y - (ys[i - 1] ?? 0));
-    });
-    track = { xs, ys, at, length: at[n - 1] ?? 0 };
+    track = trackFrom(rail.points);
     tracks.set(rail, track);
   }
   return track;
@@ -317,14 +353,29 @@ interface Seen {
   /** Rame appelée par une scène, telle qu'au calcul: elle change au milieu d'un pas. */
   called: string;
   count: number;
+  /** Trains des événements, puis rames du tramway (chacun son tableau réutilisé). */
   readonly pool: TrainPose[];
+  readonly trains: TrainPose[];
+  readonly rames: RamePose[];
+  /** Les rames en vue, et elles seules (les premières de `rames`). */
+  readonly shown: RamePose[];
 }
 const seen = new WeakMap<PlaceContent, Seen>();
 
 function current(look: Look, place: PlaceContent): Seen {
   let memo = seen.get(place);
   if (memo === undefined) {
-    memo = { world: null, minutes: Number.NaN, day: 0, called: '', count: 0, pool: [] };
+    memo = {
+      world: null,
+      minutes: Number.NaN,
+      day: 0,
+      called: '',
+      count: 0,
+      pool: [],
+      trains: [],
+      rames: [],
+      shown: [],
+    };
     seen.set(place, memo);
   }
   const { world } = look;
@@ -340,7 +391,21 @@ function current(look: Look, place: PlaceContent): Seen {
     memo.world = world;
     memo.minutes = world.minutes;
     memo.day = world.common.day;
-    memo.count = trainPoses(look, place.def.id, world.minutes, memo.pool);
+    const trains = trainPoses(look, place.def.id, world.minutes, memo.trains);
+    const rames = tram.now()?.ramePoses(look.content, place.def.id, world.minutes, memo.rames) ?? 0;
+    let count = 0;
+    for (let i = 0; i < trains; i++) {
+      const pose = memo.trains[i];
+      if (pose !== undefined) memo.pool[count++] = pose;
+    }
+    memo.shown.length = 0;
+    for (let i = 0; i < rames; i++) {
+      const pose = memo.rames[i];
+      if (pose === undefined) continue;
+      memo.pool[count++] = pose;
+      memo.shown.push(pose);
+    }
+    memo.count = count;
   }
   return memo;
 }
@@ -463,6 +528,51 @@ export function minutesToTrain(look: Look, placeId: string, track: string): numb
   return soonest;
 }
 
+/** Les rames du tramway en vue du lieu à l'heure de l'état (à lire tout de suite: réécrites au pas suivant). */
+export function ramesNow(look: Look, place: PlaceContent): readonly RamePose[] {
+  return current(look, place).shown;
+}
+
+/**
+ * Où ranger un corps surpris devant une rame de rue: de côté, d'équerre à la voie, du plus près au
+ * plus loin, hors du passage de toute rame. Vide s'il n'en touche aucune (un train d'événement garde
+ * sa règle: la case libre la plus proche).
+ */
+export function asideOfRame(
+  look: Look,
+  place: PlaceContent,
+  x: number,
+  y: number,
+  radius: number,
+  settings: TrainSettings = TRAINS,
+): { x: number; y: number }[] {
+  const out: { x: number; y: number; d: number }[] = [];
+  for (const rame of current(look, place).shown) {
+    const track = trackOf(place, rame.track);
+    if (track === null) continue;
+    const s = project(track, x, y);
+    pointOn(track, s, front);
+    const at = { x: front.x, y: front.y };
+    if (Math.hypot(at.x - x, at.y - y) >= settings.halfWidth + radius) continue;
+    if (s < rame.reachFrom - radius || s > rame.reachTo + radius) continue;
+    // Le long de la voie, pris de part et d'autre du point.
+    pointOn(track, Math.max(0, s - 0.5), front);
+    const back = { x: front.x, y: front.y };
+    pointOn(track, Math.min(track.length, s + 0.5), front);
+    const span = Math.hypot(front.x - back.x, front.y - back.y) || 1;
+    const nx = (front.y - back.y) / span;
+    const ny = -(front.x - back.x) / span;
+    const { reach, step } = settings.aside;
+    for (let k = settings.halfWidth + radius + 0.05; k <= reach; k += step)
+      for (const side of [1, -1]) {
+        const spot = { x: at.x + nx * k * side, y: at.y + ny * k * side };
+        if (inTrainWay(look, place, spot.x, spot.y, radius, settings)) continue;
+        out.push({ ...spot, d: Math.hypot(spot.x - x, spot.y - y) });
+      }
+  }
+  return out.sort((a, b) => a.d - b.d);
+}
+
 /** Un train est-il là (arrivée, quai ou départ) dans ce lieu, à l'heure de l'état ? */
 export function trainsPresent(look: Look, place: PlaceContent): boolean {
   return current(look, place).count > 0;
@@ -502,7 +612,8 @@ export function levelCrossings(
     );
     const at = { x: 0, y: 0 };
     for (const rail of map.rails ?? []) {
-      if (rail.tunnel === true) continue;
+      // Une voie noyée est la chaussée elle-même: on y roule au pas de la rue, sans sonnerie.
+      if (rail.tunnel === true || rail.embedded === true) continue;
       const track = trackOf(place, rail.id);
       if (track === null || cells === null) continue;
       let start = -1;

@@ -31,6 +31,7 @@ import { ARCHIVE_EVENTS } from '../rapprochements/evenements';
 import { SERVICE_EVENTS } from '../service/evenements';
 import { RACE_EVENTS } from '../courses/evenements';
 import { STREET_EVENTS } from '../rue/evenements';
+import { TRAM_EVENTS } from '../tramway/evenements';
 
 export const CORE_EVENTS = [
   /**
@@ -103,6 +104,7 @@ export const GameEventSchema = v.variant('type', [
   ...RACE_EVENTS,
   ...STREET_EVENTS,
   ...SERVICE_EVENTS,
+  ...TRAM_EVENTS,
   ...ARCHIVE_EVENTS,
 ]);
 export type GameEvent = v.InferOutput<typeof GameEventSchema>;

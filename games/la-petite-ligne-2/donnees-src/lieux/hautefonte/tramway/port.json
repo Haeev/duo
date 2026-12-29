@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "kind": "arret",
+  "id": "port",
+  "pourquoi": "Rue du Port, au débouché du quai des Tanneurs. Son quartier n'est pas encore dans la carte: `platform` et `closed` suffiront à l'ouvrir.",
+  "name": "Port",
+  "district": "les Quais",
+  "platform": null,
+  "closed": "Port. La Ceinture est en révision: en tour d'essai, elle n'ouvre ses portes qu'à la Gare."
+}

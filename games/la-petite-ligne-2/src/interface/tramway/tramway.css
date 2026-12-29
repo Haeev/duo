@@ -1,0 +1,234 @@
+/*
+ * Tramway: panneau d'arrêt, page Indicateur, bandeau du voyageur. Jetons du thème (`--paper`,
+ * `--ink`...); panneaux opaques, sans flou (coût par pixel du PC de référence).
+ */
+.lpl-ui .lpl-tram-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 44;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+}
+.lpl-ui .lpl-tram-card {
+  pointer-events: auto;
+  width: min(38rem, calc(100vw - 2rem));
+  max-height: calc(100vh - 4rem);
+  overflow: auto;
+  padding: 1.25rem 1.5rem 1rem;
+  background: var(--paper);
+  color: var(--ink);
+  border: 0.1875rem solid var(--ink);
+  border-radius: 1rem;
+  box-shadow: var(--shadow-3);
+}
+.lpl-ui .lpl-tram-card header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+}
+.lpl-ui .lpl-tram-card h2 {
+  margin: 0;
+  font-size: 1.375rem;
+}
+.lpl-ui .lpl-tram-card time {
+  font-size: 1.25rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.lpl-ui .lpl-tram-badge {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 1.625rem;
+  height: 1.625rem;
+  border: 0.125rem solid var(--ink);
+  border-radius: 50%;
+  color: #fff;
+  font-size: 0.9375rem;
+  font-weight: 800;
+  line-height: 1;
+}
+.lpl-ui .lpl-tram-line {
+  padding: 0.5rem 0;
+  border-top: 0.125rem solid var(--ink);
+}
+.lpl-ui .lpl-tram-line h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.25rem;
+  font-size: 1.0625rem;
+}
+.lpl-ui .lpl-tram-line h3 small {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.lpl-ui .lpl-tram-next {
+  margin: 0 0 0.25rem;
+  font-size: 0.9375rem;
+}
+.lpl-ui .lpl-tram-bands {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.0625rem 0.875rem;
+  margin: 0;
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+}
+.lpl-ui .lpl-tram-bands dd {
+  margin: 0;
+  font-weight: 700;
+  white-space: pre-wrap;
+  word-spacing: 0.25rem;
+}
+.lpl-ui .lpl-tram-note {
+  margin: 0.375rem 0 0;
+  font-size: 0.8125rem;
+  font-style: italic;
+}
+.lpl-ui .lpl-tram-keys {
+  margin: 0.625rem 0 0;
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: flex-end;
+  font-size: 0.875rem;
+}
+.lpl-ui .lpl-tram-lead {
+  margin: 0 0 0.5rem;
+}
+.lpl-ui .lpl-tram-stops {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin-bottom: 0.5rem;
+}
+.lpl-ui .lpl-tram-stop {
+  padding: 0.25rem 0.75rem;
+  border: 0.125rem solid var(--ink);
+  border-radius: 1rem;
+  background: var(--paper-raised);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.lpl-ui .lpl-tram-stop--on {
+  background: var(--ink);
+  color: var(--paper);
+}
+.lpl-ui .lpl-tram-closed {
+  margin: 0 0 0.5rem;
+  font-size: 0.875rem;
+}
+.lpl-ui .lpl-tram-half {
+  margin-bottom: 0.75rem;
+  padding: 0.75rem 1rem;
+  background: var(--paper-raised);
+  border: 0.125rem dashed var(--ink);
+  border-radius: 0.5rem;
+}
+.lpl-ui .lpl-tram-half h3 {
+  margin: 0 0 0.25rem;
+  font-size: 1.0625rem;
+}
+.lpl-ui .lpl-tram-half p {
+  margin: 0 0 0.375rem;
+}
+.lpl-ui .lpl-tram-when {
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.lpl-ui .lpl-tram-half .lpl-tram-tell {
+  margin: 0.5rem 0 0;
+  font-weight: 700;
+}
+.lpl-ui .lpl-tram-strip {
+  position: absolute;
+  left: 50%;
+  bottom: 1rem;
+  translate: -50% 0;
+  z-index: 32;
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  align-items: center;
+  gap: 0.375rem 1.25rem;
+  width: min(48rem, calc(100vw - 2rem));
+  padding: 0.75rem 1.25rem;
+  background: var(--paper);
+  color: var(--ink);
+  border: 0.1875rem solid var(--ink);
+  border-radius: 1rem;
+  box-shadow: var(--shadow-3);
+}
+.lpl-ui .lpl-tram-strip[hidden] {
+  display: none;
+}
+.lpl-ui .lpl-tram-strip__where {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+.lpl-ui .lpl-tram-strip__where > span:last-child {
+  display: grid;
+  line-height: 1.2;
+}
+.lpl-ui .lpl-tram-strip__where b {
+  font-size: 1.1875rem;
+}
+.lpl-ui .lpl-tram-strip__way {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lpl-ui .lpl-tram-strip__way::before,
+.lpl-ui .lpl-tram-strip__way::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  height: 0.25rem;
+  translate: 0 -50%;
+  width: 100%;
+  background: var(--paper-sunken);
+}
+.lpl-ui .lpl-tram-strip__way::after {
+  width: var(--share);
+  background: var(--ink);
+}
+.lpl-ui .lpl-tram-strip__way li {
+  position: relative;
+  z-index: 1;
+  width: 0.875rem;
+  height: 0.875rem;
+  border: 0.1875rem solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper);
+}
+.lpl-ui .lpl-tram-strip__way li.is-done {
+  background: var(--ink);
+}
+.lpl-ui .lpl-tram-strip__says {
+  grid-column: 1 / -1;
+  min-height: 2.75rem;
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.375;
+}
+.lpl-ui .lpl-tram-strip__keys {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  min-height: 1.75rem;
+  margin: 0;
+  font-size: 0.875rem;
+}

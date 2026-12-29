@@ -44,6 +44,7 @@ describe('gabarits', () => {
       [
         'abri',
         'air-jouable',
+        'arret',
         'batiment',
         'client-type',
         'commande',
@@ -65,6 +66,7 @@ describe('gabarits', () => {
         'insecte',
         'lettre',
         'lieu',
+        'ligne-de-tram',
         'logement',
         'meuble',
         'meuble-obtenable',
@@ -76,6 +78,7 @@ describe('gabarits', () => {
         'quete',
         'recette',
         'regles-de-demandes',
+        'rendez-vous',
         'ressource',
         'retour-de-geste',
         'scene',
