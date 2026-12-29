@@ -46,6 +46,8 @@ export const RequestSettingsSchema = v.strictObject({
   laterText: LabelSchema,
   /** Réponse de l'habitant au second, quand les deux remettent l'objet en même temps. */
   givenText: TextSchema,
+  /** Suite de `givenText`, dite seulement à qui a l'objet sur lui (« garde-le »). */
+  keepText: TextSchema,
   pourquoi: v.exactOptional(Why),
 });
 export type RequestSettingsDef = v.InferOutput<typeof RequestSettingsSchema>;
@@ -88,6 +90,8 @@ export const RequestSchema = v.strictObject({
   thanks: TextSchema,
   /** Réponse au second quand l'autre vient de la remettre; absent: `givenText` des réglages. */
   given: v.exactOptional(TextSchema),
+  /** Suite de `given` pour qui a l'objet sur lui; avec `given` seul, il n'entend rien de plus. */
+  keep: v.exactOptional(TextSchema),
   reward: RequestRewardSchema,
   /** Pourquoi cet habitant, pourquoi cet objet (obligatoire: une demande sans raison est retirée). */
   pourquoi: Why,
