@@ -1,0 +1,6 @@
+{
+  "schema": 1,
+  "dit": "Passages plus larges qu'une case (outils/lieu/largeurs.ts), mesurés dehors et dedans. L'ouverture tient dans le mur qui la porte. Devant elle, sur `devant` mètres, aucune case entière de son ouverture n'est pleine, ni mur ni meuble solide; une case entamée par son bord peut porter son montant. Aucune autre porte du même mur (à moins de `meme_mur` mètre) ne mord sur elle. Mètres.",
+  "devant": 2,
+  "meme_mur": 1
+}
