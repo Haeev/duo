@@ -24,6 +24,7 @@ import { placeBlockers } from '../noyau/obstacles';
 import { type AvoidSegment, findRoute, type Route } from './chemins';
 import { closedDoorSet, closedLockSet } from '../lieux/chemins';
 import { endTalk } from '../dialogues/conversation';
+import { clockJumped, mustLeave, watchClock } from './depart';
 import { listeningTo } from './ecoute';
 import { currentEntry, goalOf, type Goal } from './planning';
 import { attend, giveGift, showEmote, turnToward } from './presence';
@@ -33,7 +34,7 @@ import { sceneHold } from '../scenes/distribution';
 import { SCENE_STAGING } from '../scenes/reglages';
 import { arrivalFrame } from '../voyage/arrivee';
 import { inTrainWay, segmentAcrossStoppedTrain, trainsPresent } from '../monde/trains';
-import { footboardNear, missedTrain } from '../monde/marchepied';
+import { footboardNear, trainFor } from '../monde/marchepied';
 import { crossesClosedBarrier } from '../monde/barrieres';
 
 /** Ce qui ne se sauvegarde pas: le trajet en cours et les minuteries. */
@@ -321,7 +322,7 @@ function updatePresence(
   snap: boolean,
 ): boolean {
   const ctx = { world: sim.world, content: sim.content, actor: null };
-  const gone = life.leaves !== null && evaluateAll(ctx, life.leaves);
+  const gone = mustLeave(sim, def);
   const came = life.arrives === null || evaluateAll(ctx, life.arrives);
   const body = villager.body;
   // Rentré chez lui et rappelé par le train: il ressort d'abord sur le pas de sa porte.
@@ -330,11 +331,14 @@ function updatePresence(
     sim.touch('place');
   }
   // Son train l'appelle: il prend congé, sinon la conversation le tiendrait à quai.
-  if (gone && !snap && state.presence !== 'away')
+  const train = gone && state.presence !== 'away' ? trainFor(sim, content) : null;
+  // Sa rame est partie sans qu'on l'ait vu monter (l'heure a sauté, ou personne n'est là): il est
+  // dedans. Sous les yeux des joueurs, il s'en va à pied.
+  const aboard = train === 'gone' && (clockJumped(sim) || !nearPlayers(sim, body.x, body.y));
+  if (train !== null && !snap)
     for (const p of [0, 1] as const)
-      if (sim.world.players[p].talk?.villager === def.id) endTalk(sim, p, true);
-  // Son train est parti sans lui (l'heure a sauté): il est dedans, on ne le voit pas courir après.
-  const aboard = gone && state.presence !== 'away' && missedTrain(sim, content);
+      if (sim.world.players[p].talk?.villager === def.id)
+        endTalk(sim, p, train === 'here' || aboard ? 'train' : 'foot');
   if (state.presence === 'away' || aboard || (snap && (!came || gone))) {
     if (!came || gone) {
       if (state.presence !== 'away' || body.x !== VILLAGERS.offstage.x) {
@@ -369,7 +373,11 @@ function updatePresence(
   if (gone && state.presence !== 'leaving') {
     // Son train est à quai: il y remonte; sinon il s'en va par le quai.
     const footboard = footboardNear(sim, content, body.x, body.y);
-    const platform = footboard ?? content.map.points[content.def.station.platform];
+    const home =
+      train === 'here' || life.leavesOnFoot === undefined
+        ? null
+        : goalOf(sim.content, content, life.leavesOnFoot.at, () => false);
+    const platform = footboard ?? home ?? content.map.points[content.def.station.platform];
     // Déjà sur le quai: droit au marchepied, sans repasser par le chemin du graphe.
     const straight =
       footboard !== null &&
@@ -380,7 +388,8 @@ function updatePresence(
     state.activity = null;
     state.gesture = null;
     state.pose = 'walk';
-    rt.goal = platform === undefined ? null : { ...platform, facing: null, seat: null };
+    rt.goal =
+      platform === undefined ? null : { x: platform.x, y: platform.y, facing: null, seat: null };
     rt.route =
       platform === undefined
         ? null
@@ -398,6 +407,8 @@ function updatePresence(
               NO_DOORS,
               trainAvoid(sim, content),
             );
+    // Aucun chemin: il s'en va d'où il est, plutôt que de rester planté.
+    rt.route ??= { points: [{ x: body.x, y: body.y }], doors: [] };
     rt.next = 0;
     rt.trainWait = 0;
     sim.touch('place');
@@ -765,6 +776,7 @@ function liveOne(
 
 function step(sim: SimContext): void {
   if (sim.world.common.phase === 'travel') return;
+  watchClock(sim);
   const content = sim.content.places[sim.world.common.place];
   const place = sim.world.places[sim.world.common.place];
   if (content === undefined || place === undefined) return;

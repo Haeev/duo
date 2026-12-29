@@ -1,0 +1,151 @@
+// Rosalie s'en va comme quelqu'un (AZ01, AZ02): le samedi elle monte dans son train avant qu'il
+// parte; un soir de fête, sans train, elle rentre à pied à la pension. Personne ne la voit s'effacer.
+import { describe, expect, it } from 'vitest';
+import { farewellText } from '../src/interface/histoire/manquee';
+import { startTalk } from '../src/simulation/dialogues/conversation';
+import { trainPoses, type TrainPose } from '../src/simulation/monde/trains';
+import { gameMinutes } from '../src/simulation/monde/trains-appeles';
+import type { Sim } from '../src/simulation/noyau/pas';
+import { storyOf } from '../src/simulation/quetes/faits';
+import { remember } from '../src/simulation/regles/memoire';
+import { contextOf, wait } from './aides-l3';
+import { AUBRUNE, aubruneContent, both, quietAubrune, stepHeld } from './aides-scenes';
+
+const content = aubruneContent();
+const SATURDAY = 6;
+
+function rosalie(sim: Sim) {
+  const villager = sim.world.places[AUBRUNE]?.villagers.rosalie;
+  if (villager?.life === undefined) throw new Error('rosalie');
+  return { ...villager.body, presence: villager.life.presence };
+}
+
+function phase(sim: Sim): string | null {
+  const pool: TrainPose[] = [];
+  const count = trainPoses(sim, AUBRUNE, sim.world.minutes, pool);
+  return pool.slice(0, count)[0]?.phase ?? null;
+}
+
+/** Les joueurs à côté d'elle, un peu avant l'heure. */
+function beside(day: number, minutes: number): Sim {
+  const after = ['acte3.fini', 'soupe.fini', 'veillee.premiere'];
+  const sim = quietAubrune(content, 640, day, after);
+  both(sim, 'quai');
+  wait(sim, 1);
+  // Un soir de fête, la rame du matin est repartie sans elle.
+  if (day !== SATURDAY) sim.world.minutes = 880;
+  wait(sim, 1);
+  sim.world.minutes = (minutes + 1400) % 1440;
+  wait(sim, 30);
+  // Trois secondes de plus: l'heure réglée par l'essai ne compte plus pour un saut.
+  sim.world.minutes = minutes - 1.4;
+  wait(sim, 2.9);
+  expect(rosalie(sim).presence).toBe('here');
+  for (const p of [0, 1] as const) {
+    sim.world.players[p].body.x = rosalie(sim).x + (p === 0 ? -1 : 1);
+    sim.world.players[p].body.y = rosalie(sim).y;
+  }
+  return sim;
+}
+
+/** Joue jusqu'à son départ; rend sa dernière place, le plus grand bond, et la rame juste avant. */
+function untilGone(sim: Sim, seconds: number) {
+  let last = rosalie(sim);
+  const start = last;
+  let jump = 0;
+  let train = phase(sim);
+  const said: unknown[] = [];
+  for (let i = 0; i < seconds * 30; i++) {
+    stepHeld(sim, []);
+    for (const e of sim.events) if (e.type === 'talk_ended') said.push(e.farewell);
+    const now = rosalie(sim);
+    if (now.presence === 'away') return { start, last, jump, said, train };
+    if (now.presence !== 'inside')
+      jump = Math.max(jump, Math.hypot(now.x - last.x, now.y - last.y));
+    last = now;
+    train = phase(sim);
+  }
+  throw new Error(`toujours là: ${JSON.stringify(last)}, ${String(sim.world.minutes)}`);
+}
+
+describe('le samedi, elle prend son train (AZ01)', () => {
+  it.each([false, true])('de 14 h 34 à 14 h 41, en conversation: %s', (talking) => {
+    const sim = beside(SATURDAY, 874);
+    if (talking) expect(startTalk(contextOf(sim), 1, 'rosalie')).toBe(true);
+    const { start, last, jump, said, train } = untilGone(sim, 20);
+    expect(Math.hypot(last.x - start.x, last.y - start.y), 'elle a marché').toBeGreaterThan(1);
+    expect(jump).toBeLessThan(0.2);
+    expect(train, 'la rame est encore à quai').toBe('stopped');
+    expect(sim.world.minutes).toBeLessThan(880);
+    expect(said).toEqual(talking ? ['train'] : []);
+  });
+
+  it('la rame appelée par l’histoire (la farce) l’attend, puis repart', () => {
+    const sim = quietAubrune(content, 700, 3);
+    both(sim, 'quai');
+    const story = storyOf(sim.world);
+    remember(contextOf(sim), 'aubrune.train.en-gare', true, 'duo');
+    story.train = {
+      event: 'train-du-samedi',
+      place: AUBRUNE,
+      scene: 'la-pendule-repart',
+      from: Math.round(gameMinutes(sim)),
+      to: null,
+      while: 'aubrune.train.en-gare',
+    };
+    wait(sim, 20);
+    expect(rosalie(sim).presence).toBe('here');
+    remember(contextOf(sim), 'aubrune.train.en-gare', false, 'duo');
+    const { jump, train } = untilGone(sim, 60);
+    expect(jump).toBeLessThan(0.2);
+    expect(train).toBe('stopped');
+    wait(sim, 1);
+    expect(sim.world.common.story?.train?.to).not.toBeNull();
+  });
+
+  it('la rame partie sans elle et les joueurs là: elle rentre à pied, elle ne s’efface pas', () => {
+    const sim = beside(SATURDAY, 874);
+    // Retenue: l'heure passe sans saut, sa rame aussi.
+    for (let m = 874; m < 884; m += 1.5) {
+      sim.world.minutes = m;
+      const life = sim.world.places[AUBRUNE]?.villagers.rosalie?.life;
+      if (life?.presence === 'leaving') life.presence = 'here';
+      stepHeld(sim, []);
+    }
+    const before = rosalie(sim);
+    wait(sim, 1);
+    expect(['here', 'leaving']).toContain(rosalie(sim).presence);
+    expect(Math.hypot(rosalie(sim).x - before.x, rosalie(sim).y - before.y)).toBeLessThan(6);
+  });
+
+  it('l’heure saute par-dessus son départ: elle était dans le train', () => {
+    const sim = beside(SATURDAY, 860);
+    sim.world.minutes = 890;
+    wait(sim, 1);
+    expect(rosalie(sim).presence).toBe('away');
+  });
+});
+
+describe('les soirs de fête, elle rentre à pied (AZ02)', () => {
+  it.each([
+    ['fete-des-barrieres-fleuries', 13, 1319],
+    ['nuit-des-lumignons', 27, 119],
+    ['concours-de-la-soupe', 41, 1319],
+    ['veillee-du-premier-train', 55, 1319],
+  ])('%s', (_, day, minutes) => {
+    const sim = beside(day, minutes);
+    expect(startTalk(contextOf(sim), 0, 'rosalie')).toBe(true);
+    const { start, last, jump, said } = untilGone(sim, 120);
+    expect(said).toEqual(['foot']);
+    expect(jump).toBeLessThan(0.2);
+    expect(Math.hypot(last.x - start.x, last.y - start.y)).toBeGreaterThan(5);
+    expect(Math.hypot(last.x - 194, last.y - 116), 'à la porte de la pension').toBeLessThan(3);
+  });
+
+  it('dit au revoir sans parler d’un train', () => {
+    expect(farewellText(content, AUBRUNE, 'rosalie', 'foot')).toMatch(/pension/);
+    expect(farewellText(content, AUBRUNE, 'rosalie', 'foot')).not.toMatch(/train/);
+    expect(farewellText(content, AUBRUNE, 'rosalie', 'train')).toMatch(/train/);
+    expect(farewellText(content, AUBRUNE, 'anatole', 'foot')).not.toMatch(/train/);
+  });
+});

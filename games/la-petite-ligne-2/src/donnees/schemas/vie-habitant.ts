@@ -93,7 +93,17 @@ export const VillagerLifeSchema = v.strictObject({
   arrives: v.nullable(v.pipe(v.array(ConditionSchema), v.minLength(1))),
   /** Il reprend le train quand ces conditions deviennent vraies. `null`: il reste. */
   leaves: v.nullable(v.pipe(v.array(ConditionSchema), v.minLength(1))),
-  /** Ce qu'il dit en quittant une conversation pour son train; absent: une phrase commune. */
+  /**
+   * S'il part un jour sans rame à quai: où il rentre à pied, et ce qu'il dit en quittant une
+   * conversation. Absent: il s'éloigne par le quai, avec une phrase commune.
+   */
+  leavesOnFoot: v.exactOptional(
+    v.strictObject({
+      at: v.union([v.strictObject({ indoors: IdSchema }), v.strictObject({ point: IdSchema })]),
+      says: v.pipe(v.string(), v.minLength(1), v.maxLength(80)),
+    }),
+  ),
+  /** Ce qu'il dit en quittant une conversation pour sa rame à quai; absent: une phrase commune. */
   farewell: v.exactOptional(v.pipe(v.string(), v.minLength(1), v.maxLength(80))),
 });
 export type VillagerLife = v.InferOutput<typeof VillagerLifeSchema>;
