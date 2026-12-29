@@ -84,19 +84,25 @@ export function worldMove(
   out.moveY = (-forward * cos + side * sin) / length;
 }
 
-/** Où en est la partie: un appui retenu ne passe pas d'une phase, d'un lieu ou d'une scène à l'autre. */
-function moment(world: ReadonlyWorld | null): string {
-  if (world === null) return '';
-  const run = world.common.story?.scene ?? null;
-  const beat = run === null ? '' : `${run.id}:${String(run.beat)}`;
-  return `${world.common.phase}|${world.common.place}|${beat}`;
+/** Ce joueur est-il à bord d'un tram ? */
+function onTram(world: ReadonlyWorld, local: PlayerIndex): boolean {
+  return (world.places[world.common.place]?.tramway?.rides[local] ?? null) !== null;
 }
 
-/** Un appui à l'aveugle vaudrait ici une réponse: vote du trajet, réveil au lit, geste de scène. */
+/** Où en est la partie: un appui retenu ne passe pas d'une phase, d'un lieu ou d'une scène à l'autre. */
+function moment(world: ReadonlyWorld | null, local: PlayerIndex | null): string {
+  if (world === null || local === null) return '';
+  const run = world.common.story?.scene ?? null;
+  const beat = run === null ? '' : `${run.id}:${String(run.beat)}`;
+  return `${world.common.phase}|${world.common.place}|${String(onTram(world, local))}|${beat}`;
+}
+
+/** Un appui à l'aveugle vaudrait ici une réponse: vote du trajet, demande à bord du tram, réveil au lit, geste de scène. */
 function blindAct(view: GameView, world: ReadonlyWorld | null, local: PlayerIndex | null): boolean {
   if (world === null || local === null) return false;
   return (
     world.common.phase === 'travel' ||
+    onTram(world, local) ||
     view.aim(local)?.second !== undefined ||
     gestureAsked({ world, content: view.content }, local) !== null
   );
@@ -170,10 +176,10 @@ export function createControls(options: ControlsOptions): Controls {
       // Un écran qui a la touche, ou qui vient de la rendre, l'a déjà prise pour lui.
       if (nowCaptured || screenHeld) held = null;
       else if (veiled) {
-        if (act) held = { at: now(), where: moment(world) };
+        if (act) held = { at: now(), where: moment(world, local) };
       } else if (held !== null && (options.lit?.() ?? true)) {
         const fresh = now() - held.at < (tuning.veiledActMs ?? 0);
-        act ||= fresh && held.where === moment(world) && !blindAct(view, world, local);
+        act ||= fresh && held.where === moment(world, local) && !blindAct(view, world, local);
         held = null;
       }
       // Un geste demandé par une scène prend la touche: elle ne vise plus rien d'autre, le verrou

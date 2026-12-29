@@ -107,6 +107,10 @@ describe('appui retenu au noir', () => {
     const changes: ((sim: ReturnType<typeof newSim>) => void)[] = [
       (sim) => (sim.world.common.phase = 'arrival'),
       (sim) => (sim.world.common.place = 'essai-halte'),
+      (sim) => {
+        const place = sim.world.places[sim.world.common.place];
+        if (place !== undefined) place.tramway = { rides: [{} as never, null] } as never;
+      },
     ];
     for (const change of changes) {
       const sim = newSim(content);
