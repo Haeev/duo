@@ -380,6 +380,35 @@ describe('aube chez l’invité', () => {
   });
 });
 
+describe('nuit dormie chez l’invité', () => {
+  it.each([
+    ['à 6 h', 360, 11],
+    ['au réveil de 4 h 42', 282, 10],
+  ])('couchés à 15 h 30, levés %s: jamais d’heure entre les deux (AX03)', (_, minutes, day) => {
+    const sim = newSim(content);
+    sim.world.common.day = 10;
+    sim.world.minutes = 925;
+    const duo = pair(sim, { latencyMs: 80, jitterMs: 20, lossPercent: 0 });
+    duo.run(30);
+    const seen: number[] = [];
+    const look = (): void => {
+      // Quatre images par pas: l'une d'elles tombe entre les deux instantanés de la nuit.
+      for (let image = 0; image < 4; image++) {
+        const w = duo.guest.render(duo.now() + image * 8, 0);
+        if (w !== null) seen.push(w.minutes);
+      }
+    };
+    duo.run(10, look);
+    Object.assign(sim.world, { minutes });
+    Object.assign(sim.world.common, { day });
+    sim.revisions.common += 1;
+    duo.run(40, look);
+    expect(seen.filter((m) => m > minutes + 5 && m < 925)).toEqual([]);
+    expect(seen.at(-1)).toBeLessThan(minutes + 5);
+    expect(duo.guest.render(duo.now(), 0)?.common.day).toBe(day);
+  });
+});
+
 describe('lieu à venir', () => {
   it('un départ demandé prépare le même lieu chez l’invité que chez l’hôte (AT05)', () => {
     const sim = newSim(content);

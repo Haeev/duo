@@ -1960,7 +1960,7 @@ id = "stair-court-paving"
 famille = "mobilier"
 sorte = "dallage-de-courette"
 graine = 2687
-budget = 140
+budget = 200
 pourquoi = "courette de l'escalier de service: les marches de la porte à la bouche, un nez clair à chacune"
 
 [[modeles]]
@@ -1978,6 +1978,22 @@ sorte = "niche-de-l-escalier-ouverte"
 graine = 2677
 budget = 300
 pourquoi = "la deuxième niche une fois le verrou tiré: la barre debout contre la paroi, les crochets vides"
+
+[[modeles]]
+id = "tunnel-mouth"
+famille = "mobilier"
+sorte = "bouche-de-tunnel"
+graine = 2699
+budget = 140
+pourquoi = "la sortie du tunnel vue du dedans: seuil de pierre claire et deux bornes blanchies à la chaux"
+
+[[modeles]]
+id = "tunnel-mark"
+famille = "mobilier"
+sorte = "plaque-de-tunnel"
+graine = 2707
+budget = 60
+pourquoi = "repère de cheminot à mi-chemin: bande de chaux et plaque d'émail fléchée vers la première niche"
 
 [[modeles]]
 id = "tunnel-rubble"

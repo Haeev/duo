@@ -53,8 +53,17 @@ export const StoryConditionSchema = v.variant('type', [
     posture: v.picklist(['sit', 'sleep']),
     who: v.picklist(['one', 'both']),
   }),
-  /** La scène a été jouée jusqu'au bout. */
-  v.strictObject({ type: v.literal('scene_seen'), scene: IdSchema }),
+  /**
+   * La scène a été jouée jusqu'au bout. Pour une scène qui revient (fête): `today`, ce jour de jeu;
+   * `since`, le jour où cette autre scène l'a été pour la dernière fois, ou depuis (la clôture de
+   * l'an dernier ne vaut pas pour la fête ouverte cette année).
+   */
+  v.strictObject({
+    type: v.literal('scene_seen'),
+    scene: IdSchema,
+    today: v.exactOptional(v.literal(true)),
+    since: v.exactOptional(IdSchema),
+  }),
   /** Une étape d'une suite (ou, sans `step`, toute la suite) est franchie. */
   v.strictObject({
     type: v.literal('quest_step'),

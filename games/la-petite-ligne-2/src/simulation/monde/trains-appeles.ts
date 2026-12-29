@@ -13,10 +13,19 @@ import type { TrainMoment } from './trains';
 export type CalledTrain = NonNullable<StoryState['train']>;
 
 /** Minutes de jeu depuis l'aube du premier jour (le jour de jeu change à l'aube, pas à minuit). */
+export function gameTime(day: number, minutes: number, dawn: number): number {
+  return (day - 1) * MINUTES_PER_DAY + ((minutes - dawn + MINUTES_PER_DAY) % MINUTES_PER_DAY);
+}
+
+/** L'inverse: le jour et l'heure de ce temps. */
+export function dayAndMinutes(time: number, dawn: number): { day: number; minutes: number } {
+  const day = Math.floor(time / MINUTES_PER_DAY) + 1;
+  return { day, minutes: (time - (day - 1) * MINUTES_PER_DAY + dawn) % MINUTES_PER_DAY };
+}
+
 export function gameMinutes(look: Look): number {
-  const dawn = look.content.settings.clock.dayStart;
-  const sinceDawn = (look.world.minutes - dawn + MINUTES_PER_DAY) % MINUTES_PER_DAY;
-  return (look.world.common.day - 1) * MINUTES_PER_DAY + sinceDawn;
+  const { world, content } = look;
+  return gameTime(world.common.day, world.minutes, content.settings.clock.dayStart);
 }
 
 /** Le même temps, à l'heure `minutes` affichée (lissée par le rendu, à quelques minutes de l'état). */
