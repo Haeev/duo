@@ -912,46 +912,6 @@
       "pourquoi": "pierres plates de la grève de l'Île, au pied de la vanne (i4)"
     },
     {
-      "id": "friche-pierre-s",
-      "type": "caillou",
-      "x": 335.5,
-      "y": 94.5,
-      "rotation": 0,
-      "pourquoi": "une pierre de ballast roulée jusqu'au pré, au sud de la voie"
-    },
-    {
-      "id": "friche-pierre-fil",
-      "type": "caillou",
-      "x": 336.5,
-      "y": 81.5,
-      "rotation": 0,
-      "pourquoi": "une pierre de calage du poteau du télégraphe, sortie de terre"
-    },
-    {
-      "id": "friche-pierre-coteau",
-      "type": "caillou",
-      "x": 350.5,
-      "y": 59.5,
-      "rotation": 0,
-      "pourquoi": "une pierre descendue du coteau, au pied du dernier poteau du fil"
-    },
-    {
-      "id": "friche-pierre-ballast",
-      "type": "caillou",
-      "x": 354.5,
-      "y": 79.5,
-      "rotation": 0,
-      "pourquoi": "une pierre de ballast tombée du wagonnet avec les traverses"
-    },
-    {
-      "id": "friche-pierre-bloc",
-      "type": "caillou",
-      "x": 369.5,
-      "y": 71.5,
-      "rotation": 0,
-      "pourquoi": "un éclat du gros bloc roulé là par les poseurs"
-    },
-    {
       "id": "ronces-tranchee-1",
       "type": "ronces",
       "x": 144.5,
@@ -2172,7 +2132,15 @@
       "x": 349.5,
       "y": 58.5,
       "rotation": 0,
-      "pourquoi": "une pierre descendue du coteau avec la petite"
+      "pourquoi": "une pierre descendue du coteau, au pied du dernier poteau du fil"
+    },
+    {
+      "id": "friche-m32",
+      "type": "rocher-moussu",
+      "x": 342.5,
+      "y": 72.5,
+      "rotation": 0,
+      "pourquoi": "une pierre du coteau, moussue sous les arbres d'entre la guérite et le signal"
     },
     {
       "id": "buches-oree",
@@ -2430,7 +2398,7 @@
       "x": 363.5,
       "y": 95.5,
       "rotation": 0,
-      "pourquoi": "l'herbe au pied du roncier du sud"
+      "pourquoi": "l'herbe au pied du buisson du sud"
     },
     {
       "id": "friche-m14",
@@ -2438,7 +2406,7 @@
       "x": 367.5,
       "y": 65.5,
       "rotation": 0,
-      "pourquoi": "l'herbe au pied du roncier du coteau"
+      "pourquoi": "l'herbe au pied du coteau"
     },
     {
       "id": "friche-m15",
@@ -2462,7 +2430,7 @@
       "x": 376.5,
       "y": 97.5,
       "rotation": 0,
-      "pourquoi": "l'herbe au pied du bouleau du sud"
+      "pourquoi": "l'herbe au pied du buisson du coin sud-est"
     },
     {
       "id": "friche-m21",
@@ -2486,7 +2454,7 @@
       "x": 375.5,
       "y": 79.5,
       "rotation": 0,
-      "pourquoi": "l'herbe autour du bois mort"
+      "pourquoi": "l'herbe au pied de l'arbre de la friche"
     },
     {
       "id": "friche-m24",
@@ -2566,7 +2534,7 @@
       "x": 365.5,
       "y": 96.5,
       "rotation": 0,
-      "pourquoi": "le roncier du sud et son buisson"
+      "pourquoi": "le sud de la friche, où personne ne passe: un buisson s'y ferme"
     },
     {
       "id": "friche-m13",
@@ -2574,7 +2542,7 @@
       "x": 369.5,
       "y": 63.5,
       "rotation": 0,
-      "pourquoi": "le roncier du coteau s'appuie sur ce buisson"
+      "pourquoi": "un buisson au pied du coteau, à l'abri du vent"
     },
     {
       "id": "friche-m16",
@@ -2590,7 +2558,7 @@
       "x": 376.5,
       "y": 94.5,
       "rotation": 0,
-      "pourquoi": "un buisson à l'ombre du bouleau du sud"
+      "pourquoi": "un buisson au coin sud-est, que rien n'arrête plus"
     },
     {
       "id": "friche-m20",
@@ -2607,6 +2575,30 @@
       "y": 70.5,
       "rotation": 0,
       "pourquoi": "un buisson en avant des arbres, là où le bois mort s'arrête"
+    },
+    {
+      "id": "friche-m31",
+      "type": "buisson",
+      "x": 330.5,
+      "y": 67.5,
+      "rotation": 0,
+      "pourquoi": "la lisière avance dans la friche: un buisson devant les arbres"
+    },
+    {
+      "id": "friche-m33",
+      "type": "buisson",
+      "x": 351.5,
+      "y": 97.5,
+      "rotation": 0,
+      "pourquoi": "la lisière du sud avance, elle aussi"
+    },
+    {
+      "id": "friche-m34",
+      "type": "buisson",
+      "x": 380.5,
+      "y": 84.5,
+      "rotation": 0,
+      "pourquoi": "un buisson sous le dernier arbre avant le bord"
     },
     {
       "id": "rocher-friche",
@@ -2631,6 +2623,14 @@
       "y": 87.5,
       "rotation": 0,
       "pourquoi": "une pierre que l'herbe a contournée, entre la trouée et l'arbre"
+    },
+    {
+      "id": "friche-m30",
+      "type": "rocher",
+      "x": 335.5,
+      "y": 94.5,
+      "rotation": 0,
+      "pourquoi": "une pierre roulée au sud de la voie, trop lourde à ramasser: elle garde ce coin du pré"
     },
     {
       "id": "fete-lisse-nord",
@@ -4815,22 +4815,6 @@
       "pourquoi": "la lisière de la Côte descend dans la friche: les ronces ouvrent la marche"
     },
     {
-      "id": "friche-ronces-s",
-      "type": "ronces",
-      "x": 364.5,
-      "y": 97.5,
-      "rotation": 0,
-      "pourquoi": "le sud de la friche, où personne ne passe: les ronces s'y ferment"
-    },
-    {
-      "id": "friche-ronces-n",
-      "type": "ronces",
-      "x": 367.5,
-      "y": 63.5,
-      "rotation": 0,
-      "pourquoi": "les ronces au pied du coteau, à l'abri du vent"
-    },
-    {
       "id": "friche-ronces-e",
       "type": "ronces",
       "x": 381.5,
@@ -4999,60 +4983,12 @@
       "pourquoi": "le brasero des poseurs, entre le banc et la voie, froid depuis la fermeture"
     },
     {
-      "id": "friche-bois-o",
-      "type": "branches",
-      "x": 330.5,
-      "y": 67.5,
-      "rotation": 0,
-      "pourquoi": "bois mort au pied de la lisière"
-    },
-    {
-      "id": "friche-bois-c",
-      "type": "branches",
-      "x": 342.5,
-      "y": 72.5,
-      "rotation": 0,
-      "pourquoi": "bois mort sous les arbres d'entre la guérite et le signal"
-    },
-    {
-      "id": "friche-bois-s",
-      "type": "branches",
-      "x": 351.5,
-      "y": 97.5,
-      "rotation": 0,
-      "pourquoi": "bois mort à la lisière du sud"
-    },
-    {
-      "id": "friche-bois-e",
-      "type": "branches",
-      "x": 374.5,
-      "y": 78.5,
-      "rotation": 0,
-      "pourquoi": "bois mort au pied de l'arbre de la friche, que personne n'élague"
-    },
-    {
-      "id": "friche-bois-se",
-      "type": "branches",
-      "x": 380.5,
-      "y": 84.5,
-      "rotation": 0,
-      "pourquoi": "bois mort sous le dernier arbre avant le bord"
-    },
-    {
       "id": "friche-bouleau-n",
       "type": "bouleau",
       "x": 376.5,
       "y": 63.5,
       "rotation": 0,
       "pourquoi": "un bouleau: le premier arbre à prendre dans un ballast abandonné"
-    },
-    {
-      "id": "friche-bouleau-s",
-      "type": "bouleau",
-      "x": 378.5,
-      "y": 96.5,
-      "rotation": 0,
-      "pourquoi": "un second bouleau, semé par le premier vent venu, au coin sud-est"
     },
     {
       "id": "portillon-muret-e",

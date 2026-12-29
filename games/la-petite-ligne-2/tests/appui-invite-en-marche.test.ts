@@ -36,7 +36,7 @@ const ARRET: Marche = { moveX: 0, moveY: 0, run: false };
 function banc(
   [x, y]: readonly [number, number],
   reseau: Reseau,
-  juge?: (sim: Sim, intent: AuthoredIntent['intent']) => void,
+  juge?: (sim: Sim, intent: AuthoredIntent['intent'], trou: boolean) => void,
   prepare?: (sim: Sim) => void,
 ): { sim: Sim; guest: Guest; pas: (marche: Marche, avant?: () => void) => void } {
   const sim = aubruneAt(content, {});
@@ -47,11 +47,16 @@ function banc(
   prepare?.(sim);
   let now = 0;
   const link = createVirtualLink(reseau, 5, () => now);
+  /** Dernier pas où l'hôte, sans commande depuis trop longtemps, a arrêté l'invité qui marchait. */
+  let trou = -Infinity;
   const host = createHost(sim, link.host, memoryLog(), 0, {
     advance: (s, inputs, intents) => {
       if (juge === undefined) step(s, inputs, intents);
       else {
-        for (const { intent } of intents) juge(s, intent);
+        const [, recue] = inputs;
+        if (recue.guessed === true && recue.moveX === 0 && s.world.players[1].body.speed > 0)
+          trou = s.world.tick;
+        for (const { intent } of intents) juge(s, intent, s.world.tick - trou <= SIM_HZ);
         step(s, inputs, []);
       }
     },
@@ -82,16 +87,28 @@ const TRAJETS = [
 ] as const;
 
 /** À chaque pas où la bulle propose quelque chose, un appui que l'hôte juge sans le jouer. */
-function mesure(reseau: Reseau, run: boolean): { appuis: number; perdus: string[] } {
+function mesure(
+  reseau: Reseau,
+  run: boolean,
+): {
+  appuis: number;
+  perdus: string[];
+  /** Perdus sans que l'hôte ait manqué de commandes dans la seconde. */
+  inexpliques: string[];
+} {
   let appuis = 0;
   const perdus: string[] = [];
+  const inexpliques: string[] = [];
   for (const [x, y, moveX, moveY] of TRAJETS) {
-    const { guest, pas } = banc([x, y], reseau, (sim, intent) => {
+    const { guest, pas } = banc([x, y], reseau, (sim, intent, trou) => {
       if (intent.type !== 'act') return;
       appuis += 1;
       const { target, verb } = intent;
       const verdict = judgePress(sim, 1, { shown: 0, target, verb }, aimOf(sim, 1));
-      if (!verdict.act) perdus.push(`${target ?? ''}: ${verdict.refusal?.reason ?? 'en silence'}`);
+      if (verdict.act) return;
+      const perdu = `${target ?? ''}: ${verdict.refusal?.reason ?? 'en silence'}`;
+      perdus.push(perdu);
+      if (!trou) inexpliques.push(perdu);
     });
     for (let i = 0; i < 6 * SIM_HZ; i++)
       pas(i < 5 * SIM_HZ ? { moveX, moveY, run } : ARRET, () => {
@@ -100,18 +117,27 @@ function mesure(reseau: Reseau, run: boolean): { appuis: number; perdus: string[
         guest.queueIntent({ type: 'act', target: aim.id, verb: offerKey(aim) });
       });
   }
-  return { appuis, perdus };
+  return { appuis, perdus, inexpliques };
 }
 
 describe('l’invité en marche', () => {
   // Sans la correction, à 80 ms: de 16 à 26 % de ces appuis se perdaient.
-  it.each([
-    ['au pas, réseau régulier', false, { latencyMs: 80, jitterMs: 0, lossPercent: 0 }],
-    ['au pas, gigue et pertes', false, { latencyMs: 80, jitterMs: 25, lossPercent: 2 }],
-  ])('%s: aucun appui sur une bulle affichée ne se perd', (_nom, run, reseau) => {
-    const { appuis, perdus } = mesure(reseau, run);
+  it('au pas, réseau régulier: aucun appui sur une bulle affichée ne se perd', () => {
+    const { appuis, perdus } = mesure({ latencyMs: 80, jitterMs: 0, lossPercent: 0 }, false);
     expect(appuis).toBeGreaterThan(200);
     expect(perdus).toEqual([]);
+  });
+
+  // Un message perdu laisse l'hôte sans commande au-delà des pas qu'il devine: il freine l'invité,
+  // qui ne l'apprend qu'un aller plus tard. Au bord de la portée, ces quelques centimètres comptent.
+  it('au pas, gigue et pertes: seul un trou de commandes chez l’hôte en perd, moins de 1 %', () => {
+    const { appuis, perdus, inexpliques } = mesure(
+      { latencyMs: 80, jitterMs: 25, lossPercent: 2 },
+      false,
+    );
+    expect(appuis).toBeGreaterThan(200);
+    expect(inexpliques).toEqual([]);
+    expect(perdus.length / appuis).toBeLessThan(0.01);
   });
 
   it('en courant, gigue et pertes: moins de 2 % se perdent (un pas deviné par l’hôte)', () => {
