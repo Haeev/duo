@@ -110,7 +110,8 @@ function isFeastChat(dialogue: DialogueDef): boolean {
 /**
  * Le dialogue à jouer: le plus prioritaire dont les conditions sont vraies et qui n'est pas épuisé.
  * Une petite demande que ce joueur a de quoi remettre passe avant le bavardage de fête, jamais avant
- * l'histoire: sinon sa bulle réclamerait un objet que l'habitant ne prend pas.
+ * l'histoire: sinon sa bulle réclamerait un objet que l'habitant ne prend pas. Remise à plus tard, elle
+ * laisse la réplique de fête à la conversation suivante, puis revient.
  */
 export function pickDialogue(
   sim: { readonly world: ReadonlyWorld; readonly content: Content },
@@ -129,7 +130,11 @@ export function pickDialogue(
   if (best !== null && isFeastChat(best)) {
     const request = requestToHandOver(sim, player, villager);
     const id = request === null ? null : requestDialogueId(request);
-    return place.dialogues.find((d) => d.id === id) ?? best;
+    const asked = place.dialogues.find((d) => d.id === id);
+    if (asked === undefined) return best;
+    const times = (d: DialogueDef): number =>
+      heardToday(sim.world, heardKey(place.def.id, d, player));
+    return times(asked) > times(best) ? best : asked;
   }
   return best;
 }

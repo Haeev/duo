@@ -27,6 +27,7 @@ import {
 } from 'node:fs';
 import { request as httpRequest } from 'node:http';
 import path from 'node:path';
+import { direUneFois } from './dire.ts';
 import type * as Donnees from '../analyse/donnees.ts';
 import type {
   CameraOptions,
@@ -1122,13 +1123,7 @@ const CATALOGUE_OPTIONS = [
   'webp',
 ];
 
-const said = new Set<string>();
-/** L'avis d'une réponse (opérations reprises, lieu périmé), une fois par commande: rien ne le mange. */
-function sayOnce(avis: string | null | undefined): void {
-  if (typeof avis !== 'string' || said.has(avis)) return;
-  said.add(avis);
-  process.stderr.write(`atelier: ${avis}\n`);
-}
+const sayOnce = direUneFois((line) => process.stderr.write(line));
 
 /** Un appel de la page qui rend une image, écrite à `sortie` par la session. */
 async function render(

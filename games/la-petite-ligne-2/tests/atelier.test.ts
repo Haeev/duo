@@ -165,6 +165,42 @@ describe('atelier: espaces et opérations en mémoire', () => {
     expect(suite.dropped[2]?.why).toMatch(/déjà/);
   });
 
+  it('FH01: une pose qui tombe emporte la suite sur le même nom: le meuble d’un autre n’est pas touché', () => {
+    const autre = { type: 'chaise', x: 1.5, y: 1.5, rotation: 0 } as const;
+    const pose = (id: string, extra: object = {}): SourceOperation => ({
+      ...{ op: 'poser', fichier: file, liste: 'objects' },
+      objet: { id, ...autre, ...extra },
+    });
+    const suite: SourceOperation[] = [
+      { op: 'retirer', fichier: file, liste: 'objects', id: found.seat, index: 0 },
+    ];
+    const { kept, dropped, files } = replayOperations(base, [pose(found.seat), ...suite]);
+    expect(kept).toEqual([]);
+    expect(dropped.map((d) => d.why)).toEqual([
+      expect.stringMatching(/déjà pris/),
+      expect.stringMatching(/pose.*tombée/),
+    ]);
+    expect(files[file], 'rien n’a bougé').toEqual(base[file]);
+    // Posé dessus: il tombe aussi, et ce qui le suit.
+    const dessus = replayOperations(base, [
+      pose(found.seat),
+      pose('essai-dessus', { on: found.seat }),
+      { ...suite[0], id: 'essai-dessus' } as SourceOperation,
+    ]);
+    expect(dessus.dropped).toHaveLength(3);
+  });
+
+  it('FE03: une erreur d’un autre type ne fait tomber que son opération', () => {
+    const { applied } = applyOperations(base, base, content, space, [
+      { op: 'tourner', id: found.seat, quarts: 1 },
+    ]);
+    // Écrite par une autre version de l'outil: sa lecture lève, sans être un refus prévu.
+    const cassee = { ...applied[0], op: 'deplacer', x: 9.5, avant: null };
+    const suite = replayOperations(base, [cassee as unknown as SourceOperation, ...applied]);
+    expect(suite.kept).toEqual(applied);
+    expect(suite.dropped).toHaveLength(1);
+  });
+
   it('FE: un meuble de départ se reconnaît pareil à la page et à l’enregistrement, jumeaux compris', () => {
     const lit = { prop: 'lit', x: 1.5, y: 1.5, rotation: 0 };
     const op: SourceOperation = {
@@ -215,6 +251,19 @@ describe('atelier: espaces et opérations en mémoire', () => {
         ...{ liste: 'furnished', index: 0, prop: piece.prop },
         avant: { x: piece.x, y: piece.y, rotation: piece.rotation },
       });
+
+    // Le drapeau vient de la page: posé dès qu'un autre meuble de départ a le même type, pas avant.
+    const geste = { op: 'tourner', id: 'pose-0', quarts: 1 } as const;
+    expect(resolveOperation({ ...base }, content, ici, geste)).not.toHaveProperty('jumeaux');
+    const deux = structuredClone<Files>(base);
+    const logement = Object.values(deux).find(
+      (f): f is { furnished: object[] } =>
+        Array.isArray((f as { furnished?: unknown }).furnished) &&
+        JSON.stringify((f as { furnished: unknown[] }).furnished[0]) === JSON.stringify(piece),
+    );
+    if (logement === undefined) throw new Error('logement introuvable');
+    logement.furnished.push({ ...piece, x: piece.x + 1 });
+    expect(resolveOperation(deux, content, ici, geste)).toMatchObject({ jumeaux: true });
   });
 
   it('pose et retire, et refuse ce que les données ne tiennent pas', () => {

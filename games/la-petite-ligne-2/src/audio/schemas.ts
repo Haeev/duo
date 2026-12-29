@@ -157,9 +157,9 @@ export const AmbienceTableSchema = v.strictObject({
   fadeSeconds: v.pipe(FiniteSchema, v.minValue(0.1), v.maxValue(10)),
   /**
    * Lieux qui sont un wagon en marche (le prologue): la couche de voyage y joue, sauf pendant les
-   * scènes `stopped`, où le train est à l'arrêt.
+   * scènes `stopped` et après elles: le train ne repart plus, on entend la couche `outside`.
    */
-  aboard: v.record(IdSchema, v.strictObject({ stopped: v.array(IdSchema) })),
+  aboard: v.record(IdSchema, v.strictObject({ stopped: v.array(IdSchema), outside: IdSchema })),
 });
 export type AmbienceTable = v.InferOutput<typeof AmbienceTableSchema>;
 
