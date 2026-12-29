@@ -26,7 +26,9 @@ describe('licence de la banque de sons', () => {
       'output' in r ? r.output : [],
     );
     const texts = outputs.flatMap((o) =>
-      o.type === 'asset' && o.fileName.endsWith('.txt') ? [Buffer.from(o.source).toString()] : [],
+      o.type === 'asset' && o.names.includes('LICENCE-FluidR3_GM.txt')
+        ? [Buffer.from(o.source).toString()]
+        : [],
     );
     expect(texts).toHaveLength(1);
     expect(texts[0]).toContain('Copyright (c) 2000-2002, 2008 Frank Wen');
