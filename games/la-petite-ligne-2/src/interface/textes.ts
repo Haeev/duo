@@ -194,7 +194,7 @@ export const TEXTS = {
     'store-full': 'Plus de place',
     'story-item': 'Objet d’histoire, gardé',
     'quest-meal': 'L’histoire en a besoin',
-    'too-dirty': 'Lave-toi d’abord',
+    'too-dirty': 'Lave-toi d’abord, à la pompe ou chez toi',
     'too-far': 'Trop loin',
     'train-due': 'Un train arrive',
     'tram-drop': 'Rien ne se pose dans la rame',
@@ -395,7 +395,8 @@ export const TEXTS = {
     choicesSaid: '{titre}, {n} choix.',
     choiceSaid: '{i} sur {n}\u00a0: {choix}',
     choiceKey: '{touche}\u00a0: {verbe}.',
-    fails: 'Échouera : lave-toi d’abord',
+    /** Trop sale pour ce choix: la bulle de refus passerait sous la fenêtre, il le dit lui-même. */
+    fails: 'Lave-toi d’abord, à la pompe ou chez toi',
     /** Option impossible pour l'instant: sa raison, écrite en clair (`{nom}`: l'autre joueur). */
     blocked: {
       'pockets-full': 'Poches pleines : fais de la place',

@@ -11,6 +11,7 @@ import { createHud } from '../src/interface/hud';
 import type { PromptModel } from '../src/interface/modeles';
 import { azertyLabel } from '../src/interface/index';
 import { UI_TUNING } from '../src/interface/reglages';
+import { refusalText } from '../src/interface/textes';
 import { installDom, type FakeElement } from './aides-dom';
 import { storyReadKey } from '../src/simulation/quetes/index';
 import { decisionKey } from '../src/simulation/quetes/decisions';
@@ -1455,6 +1456,16 @@ describe('file des avis', () => {
       h.hud.refusal(now, 'Pas maintenant');
       expect([...show(talk, 700)]).toEqual(['', 'Pas maintenant.']);
     }
+  });
+
+  it('trop sale pour ce choix: l’avis dit où se laver, et se dit sans cible visée (CG02)', () => {
+    const h = hudOf();
+    h.hud.refusal(h.now(), refusalText('too-dirty'));
+    h.run(600);
+    expect(h.root.querySelector('.prompt')?.hidden).toBe(false);
+    expect(h.root.querySelector('.bulle-dite')?.textContent).toBe(
+      'Lave-toi d’abord, à la pompe ou chez toi.',
+    );
   });
 
   it('la bulle d’action invisible se tait: mode déco, menu Échap (DC01)', () => {

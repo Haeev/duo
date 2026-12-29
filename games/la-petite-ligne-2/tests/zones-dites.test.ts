@@ -7,6 +7,7 @@ import { createDialogue } from '../src/interface/dialogue';
 import { azertyLabel } from '../src/interface/index';
 import { noticeTime } from '../src/interface/temps-avis';
 import { createVeil } from '../src/interface/voile';
+import type { Intent } from '../src/simulation/noyau/entrees';
 import type { TalkView } from '../src/simulation/dialogues/conversation';
 import { installDom, type FakeElement } from './aides-dom';
 import { afterStory, aubruneContent } from './aides-fetes';
@@ -202,10 +203,11 @@ it('les choix d’un dialogue se disent: combien, lequel, sa raison, et la touch
   const page = installDom();
   const root = document.createElement('div') as unknown as FakeElement;
   page.body.append(root);
+  const sent: Intent[] = [];
   const talk = createDialogue(
     root as unknown as HTMLElement,
     aubruneContent(),
-    () => undefined,
+    (intent) => sent.push(intent),
     azertyLabel,
     () => true,
     () => undefined,
@@ -242,6 +244,18 @@ it('les choix d’un dialogue se disent: combien, lequel, sa raison, et la touch
     talk.frame(50);
     expect(zone()).toBe(reason);
   }
+  // Trop sale: la bulle de refus passerait sous la fenêtre, le choix dit lui-même où se laver (CG02).
+  const dirty = { ...option('c', 'Un bouquet pour toi.'), fails: 'hygiene' };
+  talk.sync({ ...view, node: 'n3', options: [dirty] } as unknown as TalkView, 3500);
+  talk.frame(2000);
+  const wash = 'Lave-toi d’abord, à la pompe ou chez toi';
+  expect(root.querySelector('.choice__why')?.textContent).toBe(wash);
+  expect(zone()).toContain(`Un bouquet pour toi. Impossible : ${wash}.`);
+  talk.choose(0);
+  talk.frame(50);
+  expect(zone()).toBe(`Impossible : ${wash}.`);
+  expect(sent).toEqual([{ type: 'talk_choose', option: 'c' }]);
+  talk.unlock();
   // Une décision à deux: la touche Entrée d'abord.
   talk.sync({ ...view, node: 'n2' }, 4000, true);
   talk.frame(2000);

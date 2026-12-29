@@ -122,19 +122,25 @@ export function createDialogue(
   let triedId = '';
   let clock = 0;
 
+  /** Pourquoi cette option échouerait, `null`: elle est possible. */
+  function reasonOf(option: TalkView['options'][number]): string | null {
+    if (option.blocked !== null) return blockedText(option.blocked, otherName());
+    return option.fails === null ? null : TEXTS.dialogue.fails;
+  }
+
   function drawChoices(): void {
     choices.replaceChildren();
     const options = current?.options ?? [];
     options.forEach((option, i) => {
       const blocked = option.blocked;
-      const why = blocked === null ? null : blockedText(blocked, otherName());
+      const why = reasonOf(option);
       const classes = [
         'choice',
         i === focus ? 'focus' : '',
         // Une option impossible prend l'habillage des options qui échoueront (tirets, texte atténué).
         option.fails !== null || blocked !== null ? 'choice--fails' : '',
         blocked !== null ? 'choice--blocked' : '',
-        blocked !== null && option.id === triedId && clock < triedUntil ? 'choice--tried' : '',
+        why !== null && option.id === triedId && clock < triedUntil ? 'choice--tried' : '',
       ];
       const button = el(
         'button',
@@ -145,7 +151,6 @@ export function createDialogue(
           'aria-disabled': blocked === null ? null : 'true',
           'aria-label':
             why === null ? null : `${option.text}. ${TEXTS.dialogue.blockedLabel}\u00a0: ${why}`,
-          title: option.fails !== null ? TEXTS.dialogue.fails : null,
           tabindex: '-1',
         },
         [
@@ -193,13 +198,12 @@ export function createDialogue(
       choiceSaid.say('');
       return;
     }
-    const why = option.blocked === null ? '' : blockedText(option.blocked, otherName());
+    const why = reasonOf(option);
     const n = current?.options.length ?? 0;
     const texts = TEXTS.dialogue;
     const one = [
       fill(texts.choiceSaid, { i: focus + 1, n, choix: option.text }),
-      ...(option.fails === null ? [] : [texts.fails]),
-      ...(why === '' ? [] : [`${texts.blockedLabel}\u00a0: ${why}`]),
+      ...(why === null ? [] : [`${texts.blockedLabel}\u00a0: ${why}`]),
     ]
       .map(closed)
       .join(' ');
@@ -371,18 +375,18 @@ export function createDialogue(
     choose(index) {
       const option = current?.options[index];
       if (option === undefined || pending || !writer.done) return;
-      if (option.blocked !== null) {
-        // L'échange échouerait: on n'envoie rien, la raison déjà écrite ressort un instant.
+      const why = reasonOf(option);
+      if (why !== null) {
+        // L'échange échouerait: la raison déjà écrite ressort un instant.
         triedId = option.id;
         triedUntil = clock + 1400;
         drawChoices();
         // Vidée d'abord: la même raison, deux fois, s'entend deux fois.
         choiceSaid.say('');
-        reasonToSay = closed(
-          `${TEXTS.dialogue.blockedLabel}\u00a0: ${blockedText(option.blocked, otherName())}`,
-        );
-        return;
+        reasonToSay = closed(`${TEXTS.dialogue.blockedLabel}\u00a0: ${why}`);
       }
+      // Impossible: on n'envoie rien. Trop sale: l'hôte tranche, la toilette a pu se finir.
+      if (option.blocked !== null) return;
       pending = true;
       send({ type: 'talk_choose', option: option.id });
     },
