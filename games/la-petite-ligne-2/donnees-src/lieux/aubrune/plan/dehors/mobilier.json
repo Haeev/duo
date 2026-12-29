@@ -514,8 +514,6 @@
   {"id": "jardin-pommier", "type": "pommier-d-automne", "x": 330.5, "y": 80.5, "rotation": 0, "pourquoi": "le pommier du cantonnier, retourné au sauvage: il ne donne plus qu'à l'automne", "acte": 3},
   {"id": "poseurs-brasero", "type": "brasero-eteint", "x": 349.5, "y": 85.5, "rotation": 0, "pourquoi": "le brasero des poseurs, entre le banc et la voie, froid depuis la fermeture", "acte": 3},
   {"id": "friche-bouleau-n", "type": "bouleau", "x": 376.5, "y": 63.5, "rotation": 0, "pourquoi": "un bouleau: le premier arbre à prendre dans un ballast abandonné", "acte": 3},
-  {"id": "poseurs-bidon", "type": "bidon-d-huile", "x": 352.5, "y": 82.5, "rotation": 0, "pourquoi": "le bidon d'huile à tire-fonds, avec la caisse", "acte": 3},
-  {"id": "essieu-cales", "type": "cales-de-roue", "x": 333.5, "y": 95.5, "rotation": 0, "pourquoi": "les cales qui tenaient l'essieu avant qu'on l'oublie là", "acte": 3},
   {"id": "friche-lorry", "type": "lorry-au-ballast", "x": 373.5, "y": 84, "rotation": 0, "pourquoi": "le dépôt de ballast des poseurs, à l'écart de la voie: la lorry y attend encore d'être chargée, l'herbe monte autour", "acte": 3},
   {"id": "portillon-muret-e", "type": "coeur-de-muret", "x": 144.5, "y": 124.5, "rotation": 0, "pourquoi": "la pierre du muret est du portillon de la berge: ouvert, seule la baie du milieu se passe", "acte": 3}
  ]

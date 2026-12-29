@@ -9633,28 +9633,6 @@
       "acte": 3
     },
     {
-      "id": "poseurs-bidon",
-      "type": "bidon-d-huile",
-      "modele": "oil-can",
-      "x": 352.5,
-      "y": 82.5,
-      "rotation": 0,
-      "pourquoi": "le bidon d'huile à tire-fonds, avec la caisse",
-      "regarde": null,
-      "acte": 3
-    },
-    {
-      "id": "essieu-cales",
-      "type": "cales-de-roue",
-      "modele": "wheel-chocks",
-      "x": 333.5,
-      "y": 95.5,
-      "rotation": 0,
-      "pourquoi": "les cales qui tenaient l'essieu avant qu'on l'oublie là",
-      "regarde": null,
-      "acte": 3
-    },
-    {
       "id": "friche-lorry",
       "type": "lorry-au-ballast",
       "modele": "ballast-trolley",

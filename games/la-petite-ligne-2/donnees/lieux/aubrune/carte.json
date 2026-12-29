@@ -4975,22 +4975,6 @@
       "pourquoi": "un bouleau: le premier arbre à prendre dans un ballast abandonné"
     },
     {
-      "id": "poseurs-bidon",
-      "type": "bidon-d-huile",
-      "x": 352.5,
-      "y": 82.5,
-      "rotation": 0,
-      "pourquoi": "le bidon d'huile à tire-fonds, avec la caisse"
-    },
-    {
-      "id": "essieu-cales",
-      "type": "cales-de-roue",
-      "x": 333.5,
-      "y": 95.5,
-      "rotation": 0,
-      "pourquoi": "les cales qui tenaient l'essieu avant qu'on l'oublie là"
-    },
-    {
       "id": "friche-lorry",
       "type": "lorry-au-ballast",
       "x": 373.5,

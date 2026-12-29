@@ -272,7 +272,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `abri-de-tram` | Abri de tram | exterieur | 2,98 x 1,63 x 2,73 | 3 x 2 | wait, sit | 0 | 2 |
 | `arrosoir-de-zinc` | Arrosoir de zinc | exterieur | 0,25 x 0,8 x 0,47 | 1 x 1 | - | 4 | 0 |
 | `beche-plantee` | Bêche plantée | exterieur | 0,33 x 0,23 x 1,1 | 1 x 1 | - | 2 | 0 |
-| `bidon-d-huile` | Bidon d'huile | exterieur | 0,74 x 0,54 x 0,74 | 1 x 1 | - | 1 | 0 |
+| `bidon-d-huile` | Bidon d'huile | exterieur | 0,74 x 0,54 x 0,74 | 1 x 1 | - | 0 | 0 |
 | `boite-a-livres` | Boîte à livres, servez-vous | exterieur | 0,92 x 0,51 x 1,26 | 1 x 1 | harvest | 0 | 0 |
 | `boite-aux-lettres` | Boîte aux lettres | exterieur | 0,38 x 0,34 x 1,39 | 1 x 1 | - | 2 | 0 |
 | `boite-aux-lettres-de-ville` | Boîte aux lettres | exterieur | 0,42 x 0,27 x 1,45 | 1 x 1 | - | 0 | 0 |
@@ -281,7 +281,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `butee-de-quilles` | Fond de piste des quilles | exterieur | 1 x 1,5 x 0,33 | 1 x 2 | - | 1 | 0 |
 | `butoir-de-voie` | Butoir de voie | exterieur | 1,96 x 0,92 x 0,94 | 2 x 1 | - | 0 | 0 |
 | `cabane-a-outils` | Cabane à outils | exterieur | 1,7 x 1,68 x 2 | 2 x 2 | - | 1 | 0 |
-| `cales-de-roue` | Cales de roue | exterieur | 1,07 x 0,46 x 0,2 | 1 x 1 | - | 1 | 0 |
+| `cales-de-roue` | Cales de roue | exterieur | 1,07 x 0,46 x 0,2 | 1 x 1 | - | 0 | 0 |
 | `candelabre` | Candélabre | exterieur | 0,97 x 0,55 x 4,04 | 1 x 1 | - | 0 | 1 |
 | `chariot-a-bagages` | Chariot à bagages | exterieur | 1,77 x 1 x 1,13 | 2 x 1 | - | 0 | 0 |
 | `charrette-de-livraison` | Charrette de livraison | exterieur | 2,63 x 1,08 x 1,2 | 3 x 1 | - | 0 | 0 |
@@ -307,7 +307,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `lanterne-de-quai` | Lanterne de quai | exterieur | 0,53 x 0,96 x 3 | 1 x 1 | - | 3 | 0 |
 | `levier-d-aiguille` | Levier d'aiguille | exterieur | 0,96 x 0,44 x 0,68 | 1 x 1 | - | 2 | 0 |
 | `lisse-de-passage-a-niveau` | Lisse de passage à niveau | exterieur | 4,4 x 0,46 x 1,68 | 5 x 1 | barrier | 2 | 0 |
-| `lorry-au-ballast` | Lorry et ballast | exterieur | 3 x 1,89 x 0,65 | 3 x 2 | - | 1 | 0 |
+| `lorry-au-ballast` | Lorry et ballast | exterieur | 2,99 x 1,87 x 0,65 | 3 x 2 | - | 1 | 0 |
 | `muret` | Muret de pierre | exterieur | 1 x 0,46 x 1 | 1 x 1 | - | 8 | 0 |
 | `muret-d-angle` | Muret de pierre, angle | exterieur | 0,73 x 0,73 x 1 | 1 x 1 | - | 4 | 0 |
 | `muret-de-3-m` | Muret de pierre, 3 m | exterieur | 3 x 0,46 x 1 | 3 x 1 | - | 10 | 0 |
