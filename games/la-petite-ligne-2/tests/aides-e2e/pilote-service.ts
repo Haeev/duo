@@ -261,6 +261,8 @@ export async function playServiceByKeys(
       const distance = next === undefined ? 0 : Math.hypot(next.x - body.x, next.y - body.y);
       const target = objectAt(sim, wanted.object);
       const aimed = aimOf(sim, player)?.id === wanted.object;
+      // Il remarche, ou l'hôte ne vise plus: l'attente devant la bulle repart de zéro.
+      if (!aimed || held.length > 0) blind = null;
       if (aimed && held.length === 0 && !settled()) {
         await side.page.waitForTimeout(40);
         continue;
@@ -276,8 +278,15 @@ export async function playServiceByKeys(
           if (Date.now() - blind > PILOT.shown) {
             blind = null;
             lost[player].push({ offer: wanted.offer, why: 'ignored' });
+            const own = (await side.world()) as unknown as WorldState | null;
+            const spot = (w: WorldState | null): string => {
+              const at = w?.players[player].body;
+              return at === undefined
+                ? '?'
+                : `${at.x.toFixed(3)},${at.y.toFixed(3)} cap ${at.facing.toFixed(2)} pas ${String(w?.tick)} vise ${w === null ? '?' : (aimOf({ content, world: w }, player)?.id ?? 'rien')}`;
+            };
             log(
-              `joueur ${String(player)}, arrêté devant ${wanted.object} (${wanted.offer}): son écran montre toujours ${shown?.id ?? 'rien'}`,
+              `joueur ${String(player)}, arrêté devant ${wanted.object} (${wanted.offer}): son écran montre toujours ${shown?.id ?? 'rien'}; chez l'hôte ${spot(sim.world)}; reçu chez lui ${spot(own)}`,
             );
           }
           await side.page.waitForTimeout(40);
