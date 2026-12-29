@@ -15,7 +15,16 @@ import { choiceTakesKeys, gestureAsked } from '../simulation/scenes/attente';
 import { serviceOf } from '../simulation/service/lecture';
 import { riddenBy } from '../simulation/vehicules/places';
 import type { ShownTarget } from './cible-montree';
+import type { PressJournal } from './journal-des-touches';
 import { INPUT_TUNING, type InputTuning } from './reglages';
+import {
+  DarkPresses,
+  handKeyOf,
+  slotAfter,
+  type HandKey,
+  type HeldKey,
+  type Played,
+} from './retenue-au-noir';
 
 /** Ce que les commandes demandent au rendu 3D: la caméra et le repère de l'écran. */
 export interface ControlsCamera {
@@ -41,8 +50,9 @@ export interface ControlsOptions {
    */
   readonly captured?: () => boolean;
   /**
-   * L'image de cette machine est au noir: rien ne part. Le dernier appui d'action et la dernière
-   * touche de la barre (1 à 5, suivante, ranger) donnés au noir sont retenus; chacun ne part qu'à pleine lumière (`lit`), s'il a moins de `veiledActMs`, si la partie en
+   * L'image de cette machine est au noir: rien ne part. L'action et les touches de la barre (1 à 5,
+   * suivante, ranger) données au noir sont retenues dans l'ordre (`retenue-au-noir.ts`). Chacune ne
+   * part qu'à pleine lumière (`lit`), si elle a moins de `veiledActMs` (et de `veiledRealMs`), si la partie en
    * est au même endroit, et jamais pour ce que le joueur n'a pas pu lire (`blindAct`). La première
    * touche d'après compte tout de suite (aucun écran ne vient de se fermer).
    */
@@ -55,6 +65,8 @@ export interface ControlsOptions {
    * Absent: l'hôte juge l'appui sur ce que le joueur vise chez lui.
    */
   readonly shownTarget?: ShownTarget;
+  /** Les appuis dans l'ordre et à leur heure (`journal-des-touches.ts`); absent: ceux du pas. */
+  readonly journal?: PressJournal;
   /** Horloge en temps réel, en millisecondes (essais). */
   readonly now?: () => number;
   readonly tuning?: InputTuning;
@@ -66,10 +78,6 @@ export interface Controls {
   /** Pause, reprise, fenêtre quittée: l'appui retenu au noir est oublié. */
   readonly forget: () => void;
 }
-
-/** Une touche de la barre: une place (0 à 4), la suivante, ou ranger. */
-type HandKey = number | 'next' | 'stow';
-type Player = ReadonlyWorld['players'][number];
 
 /** Au-delà (ms), l'écart entre deux pas est une image figée, pas de l'attente. */
 const FROZEN_IMAGE_MS = 250;
@@ -133,22 +141,14 @@ function inServiceGesture(
   return serviceOf({ content: view.content, world })?.state.work[local]?.kind === 'gesture';
 }
 
-/** La touche de la barre enfoncée à ce pas; `null`: aucune. Toutes sont lues, une seule compte. */
-function pressedHand(input: ControlsOptions['input']): HandKey | null {
-  const slots = SLOTS.map((action) => input.wasPressed(action));
-  const next = input.wasPressed('slot-next');
-  if (input.wasPressed('stow')) return 'stow';
-  if (next) return 'next';
-  const slot = slots.lastIndexOf(true);
-  return slot < 0 ? null : slot;
-}
-
-/** La place que demande cette touche (`null`: rien en main); `undefined`: aucune barre à parcourir. */
-function slotOf(key: HandKey, me: Player | null | undefined): number | null | undefined {
-  if (key === 'stow') return null;
-  if (key !== 'next') return key;
-  const count = me?.toolbar.length ?? 0;
-  return count === 0 ? undefined : ((me?.selected ?? -1) + 1) % count;
+/** Les touches de la barre enfoncées à ce pas; le SDK n'en dit ni l'ordre ni le nombre. */
+function pressedHands(input: ControlsOptions['input']): HandKey[] {
+  const hands: HandKey[] = SLOTS.flatMap((action, slot) =>
+    input.wasPressed(action) ? [slot] : [],
+  );
+  if (input.wasPressed('slot-next')) hands.push('next');
+  if (input.wasPressed('stow')) hands.push('stow');
+  return hands;
 }
 
 export function createControls(options: ControlsOptions): Controls {
@@ -176,13 +176,14 @@ export function createControls(options: ControlsOptions): Controls {
    */
   let darkMs = 0;
   let darkSeen = now();
-  /** Dernier appui d'action donné au noir: quand (`darkMs`) et où en était la partie. */
-  let held: { readonly at: number; readonly where: string } | null = null;
-  /** De même pour la barre: la dernière touche donnée au noir (1 à 5, suivante, ranger). */
-  let heldHand: { readonly at: number; readonly where: string; readonly key: HandKey } | null =
-    null;
-  /** La place demandée à la sortie du noir: l'action retenue attend que la main l'ait prise. */
-  let handWanted: number | null | undefined;
+  /** Ce qui a été donné au noir, jusqu'à la pleine lumière. */
+  const held = new DarkPresses({
+    darkMs: tuning.veiledActMs ?? 0,
+    realMs: tuning.veiledRealMs ?? Infinity,
+    waitMs: tuning.veiledActMs ?? 0,
+  });
+  /** Les appuis pas encore lus ne comptent plus: pause, fenêtre quittée, écran de chargement. */
+  let deaf = false;
   /** L'appui que la scène demandait au pas précédent (scène et temps), `null`: aucun. */
   let pressAsked: string | null = null;
   let wasDown = false;
@@ -191,10 +192,9 @@ export function createControls(options: ControlsOptions): Controls {
 
   return {
     forget: () => {
-      held = null;
-      heldHand = null;
-      handWanted = undefined;
+      held.clear();
       waiting = null;
+      deaf = true;
     },
     step() {
       seq += 1;
@@ -240,48 +240,63 @@ export function createControls(options: ControlsOptions): Controls {
       }
 
       // Les appuis sont toujours lus (ils ne restent pas en attente), mais ignorés sous capture.
-      let act = input.wasPressed('act');
-      const confirm = input.wasPressed('confirm');
+      const journal = options.journal?.take();
+      const dropped = deaf || (seq === 1 && veiled);
+      deaf = false;
+      let act = input.wasPressed('act') && !dropped;
+      const confirm = input.wasPressed('confirm') && !dropped;
+      const read = pressedHands(input);
+      const hands = dropped ? [] : read;
       const lit = options.lit?.() ?? true;
       const here = moment(world, local);
       const time = now();
       if (veiled) darkMs += Math.min(FROZEN_IMAGE_MS, time - darkSeen);
       darkSeen = time;
-      const kept = (press: { readonly at: number; readonly where: string }): boolean =>
-        darkMs - press.at < (tuning.veiledActMs ?? 0) && press.where === here;
       // Les touches 1 à 4 répondent aussi à un choix de scène: jamais à l'aveugle.
       const choosing =
         world !== null &&
         local !== null &&
         choiceTakesKeys({ world, content: view.content }, local);
-      let hand = pressedHand(input);
-      if (nowCaptured || screenHeld) {
-        heldHand = null;
-        handWanted = undefined;
-      } else if (veiled) {
-        if (hand !== null) heldHand = { at: darkMs, where: here, key: hand };
-      } else if (hand !== null) {
-        heldHand = null;
-        if (choosing && !lit) hand = null;
-      } else if (heldHand !== null && lit) {
-        if (kept(heldHand) && !choosing) hand = heldHand.key;
-        heldHand = null;
-        if (hand !== null) handWanted = slotOf(hand, me);
-      }
-      if (handWanted !== undefined && (held === null || (me?.selected ?? null) === handWanted))
-        handWanted = undefined;
+      /** Ce qui part à ce pas, dans l'ordre. */
+      let played: readonly Played[] = [];
+      /** La réponse donnée au choix d'une scène (0 à 3). */
+      let choice: number | null = null;
+      const hold = (keys: readonly HeldKey[]): void => {
+        for (const key of keys) held.add(key, time, darkMs, here);
+      };
       // Un écran qui a la touche, ou qui vient de la rendre, l'a déjà prise pour lui.
-      if (nowCaptured || screenHeld) held = null;
+      if (nowCaptured || screenHeld) held.clear();
       else if (veiled) {
-        if (act) held = { at: darkMs, where: here };
-      } else if (act) {
-        // Un appui neuf remplace celui du noir: un seul des deux agit. En plein fondu, il ne répond
-        // pas non plus à ce qui commence à peine à se voir.
-        held = null;
-        if (!lit && blindAct(view, world, local)) act = false;
-      } else if (held !== null && lit && (handWanted === undefined || !kept(held))) {
-        act = kept(held) && !blindAct(view, world, local);
-        held = null;
+        if (journal === undefined) hold([...hands, ...(act ? (['act'] as const) : [])]);
+        else if (!dropped)
+          for (const { action, at } of journal) {
+            const key = handKeyOf(action);
+            if (key !== null) held.add(key, at, darkMs, here);
+          }
+        act = false;
+      } else if (!lit && ((act && held.has('hand')) || (hands.length > 0 && held.has('act')))) {
+        // En plein fondu, une touche qui complète celles du noir garde son rang dans la file.
+        hold(choosing ? [] : hands);
+        if (act && !blindAct(view, world, local)) hold(['act']);
+        act = false;
+      } else if (act || hands.length > 0) {
+        // Une touche neuve remplace celles du noir. En plein fondu, elle ne répond pas non plus à ce
+        // qui commence à peine à se voir.
+        held.clear();
+        if (act && !lit && blindAct(view, world, local)) act = false;
+        const last = hands.at(-1);
+        if (choosing && typeof last === 'number') choice = lit ? last : null;
+        else {
+          const slot = slotAfter(hands, me?.selected ?? null, me?.toolbar.length ?? 0);
+          if (slot !== undefined && (lit || !choosing)) played = [slot];
+        }
+      } else if (lit) {
+        const bar = { selected: me?.selected ?? null, count: me?.toolbar.length ?? 0 };
+        played = held.play(time, darkMs, here, bar, {
+          hands: !choosing,
+          act: () => !blindAct(view, world, local),
+        });
+        act = played.includes('act');
       }
       // Un geste demandé par une scène prend la touche: elle ne vise plus rien d'autre, le verrou
       // n'a plus de raison d'être. Tenue depuis la réplique, elle commence le maintien; un appui
@@ -332,16 +347,12 @@ export function createControls(options: ControlsOptions): Controls {
                 },
           );
         // Un choix de scène prend les touches 1 à 4, le temps de choisir.
-        if (choosing && typeof hand === 'number') {
-          if (hand < 4) {
-            const run = world.common.story?.scene ?? null;
-            const at = run === null ? {} : { at: { scene: run.id, beat: run.beat } };
-            view.send({ type: 'scene_choose', option: hand, ...at });
-          }
-        } else if (hand !== null) {
-          const slot = slotOf(hand, me);
-          if (slot !== undefined) view.send({ type: 'select_slot', slot });
+        if (choice !== null) {
+          const run = world?.common.story?.scene ?? null;
+          const at = run === null ? {} : { at: { scene: run.id, beat: run.beat } };
+          if (choice < 4) view.send({ type: 'scene_choose', option: choice, ...at });
         }
+        for (const slot of played) if (slot !== 'act') view.send({ type: 'select_slot', slot });
         // À bord d'un véhicule de voie, Entrée prépare ou annule une course (l'hôte décide).
         const place = world?.places[world.common.place];
         if (confirm && local !== null && place !== undefined && riddenBy(place, local) !== null)

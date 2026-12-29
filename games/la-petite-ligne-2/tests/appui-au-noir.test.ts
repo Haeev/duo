@@ -3,6 +3,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { GameAction } from '../src/actions';
 import { createControls, type Controls } from '../src/entrees/commandes';
+import type { Press } from '../src/entrees/journal-des-touches';
 import { INPUT_TUNING } from '../src/entrees/reglages';
 import { createInterface } from '../src/interface/index';
 import type { GameView } from '../src/session';
@@ -21,7 +22,16 @@ interface Bench {
   readonly sent: string[];
   /** Les places de la barre demandées, `null`: ranger. */
   readonly hand: (number | null)[];
+  /** Tout ce qui part, dans l'ordre: une place de la barre, `null` (ranger), ou l'intention. */
+  readonly played: (string | number | null)[];
+  /** L'objet arrive en main (`slowHand`: l'hôte tarde). */
+  take(slot: number | null): void;
+  /** Une touche donnée, pas encore lue par un pas. */
+  queue(action: GameAction): void;
+  /** Toutes ces touches dans une même image figée. */
+  journal(actions: readonly GameAction[]): void;
   readonly state: {
+    slowHand: boolean;
     veiled: boolean;
     lit: boolean;
     captured: boolean;
@@ -34,11 +44,25 @@ interface Bench {
   dark(ms: number): void;
 }
 
-function bench(sim = newSim(content)): Bench {
+/** `loading`: aucun pas encore joué, comme au sortir de l'écran de chargement. */
+function bench(sim = newSim(content), loading = false): Bench {
   const sent: string[] = [];
   const hand: (number | null)[] = [];
+  const played: (string | number | null)[] = [];
+  let journal: Press[] = [];
+  const take = (slot: number | null): void => {
+    const me = sim.world.players[0];
+    me.selected = slot;
+  };
   const pressed = new Set<string>();
-  const state = { veiled: true, lit: false, captured: false, time: 0, second: false };
+  const state = {
+    veiled: true,
+    lit: false,
+    captured: false,
+    time: 0,
+    second: false,
+    slowHand: false,
+  };
   const view = {
     content: sim.content,
     world: () => sim.world,
@@ -46,11 +70,11 @@ function bench(sim = newSim(content)): Bench {
     aim: () => (state.second ? { second: {} } : null),
     send: (intent: { type: string; slot?: number | null }) => {
       sent.push(intent.type);
+      played.push(intent.type === 'select_slot' ? (intent.slot ?? null) : intent.type);
       if (intent.type !== 'select_slot') return;
       hand.push(intent.slot ?? null);
       // L'hôte répond: la main change, comme à l'écran.
-      const me = sim.world.players[0];
-      me.selected = intent.slot ?? null;
+      if (!state.slowHand) take(intent.slot ?? null);
     },
   } as unknown as GameView;
   const controls = createControls({
@@ -64,14 +88,33 @@ function bench(sim = newSim(content)): Bench {
     veiled: () => state.veiled,
     lit: () => state.lit,
     now: () => state.time,
+    journal: {
+      take: () => {
+        const taken = journal;
+        journal = [];
+        return taken;
+      },
+    },
   });
+  const queue = (action: GameAction): void => {
+    pressed.add(action);
+    journal.push({ action, at: state.time });
+  };
+  if (!loading) controls.step();
   return {
     controls,
     sent,
     hand,
+    played,
     state,
+    take,
+    queue,
+    journal(actions) {
+      for (const action of actions) queue(action);
+      controls.step();
+    },
     press(...actions) {
-      for (const action of actions.length === 0 ? (['act'] as const) : actions) pressed.add(action);
+      for (const action of actions.length === 0 ? (['act'] as const) : actions) queue(action);
       controls.step();
     },
     dark(ms) {
@@ -135,6 +178,21 @@ describe('appui retenu au noir', () => {
     }
   });
 
+  it('n’est jamais joué quatre secondes après, même quand l’image se fige (JG01)', () => {
+    for (const freezes of [[4000], [180_000], [5000, 5000, 5000], [1500, 1500, 1200]]) {
+      for (const key of ['act', 'slot-1'] as const) {
+        const t = bench();
+        t.press(key);
+        for (const ms of freezes) {
+          t.state.time += ms;
+          t.controls.step();
+        }
+        t.light();
+        expect([key, freezes, t.sent]).toEqual([key, freezes, []]);
+      }
+    }
+  });
+
   it('survit à une image figée par le chargement, et au fondu qui suit', () => {
     const t = bench();
     t.press();
@@ -143,7 +201,7 @@ describe('appui retenu au noir', () => {
     t.controls.step();
     t.state.veiled = false;
     for (let i = 0; i < 4; i++) {
-      t.state.time += 600;
+      t.state.time += 400;
       t.controls.step();
     }
     expect(t.sent).toEqual([]);
@@ -264,6 +322,96 @@ describe('touches de la barre au noir', () => {
     t.press();
     t.light();
     expect(t.sent).toEqual(['select_slot', 'act']);
+  });
+
+  it('garde l’ordre et le nombre des touches (JG04)', () => {
+    const cases: [GameAction[], (string | number | null)[]][] = [
+      [['slot-next', 'slot-next'], [1]],
+      [['slot-next', 'slot-next', 'slot-next', 'slot-next', 'slot-next', 'slot-next'], [0]],
+      [['stow', 'slot-2'], [1]],
+      [['slot-2', 'stow'], [null]],
+      [['slot-3', 'slot-next'], [3]],
+      [
+        ['act', 'slot-2'],
+        ['act', 1],
+      ],
+      [
+        ['slot-1', 'act', 'slot-2'],
+        [0, 'act', 1],
+      ],
+      [
+        ['slot-1', 'act', 'act'],
+        [0, 'act'],
+      ],
+    ];
+    for (const [keys, played] of cases) {
+      // D'un pas à l'autre, puis toutes dans une même image figée (le journal des touches).
+      const slow = bench();
+      for (const key of keys) slow.press(key);
+      slow.light();
+      expect([keys, slow.played]).toEqual([keys, played]);
+      const frozen = bench();
+      frozen.journal(keys);
+      frozen.light();
+      expect([keys, frozen.played]).toEqual([keys, played]);
+    }
+  });
+
+  it('une touche au noir puis Espace pendant le fondu: l’objet d’abord (JG03)', () => {
+    const t = bench();
+    t.press('slot-2');
+    t.state.veiled = false;
+    t.press();
+    expect(t.played).toEqual([]);
+    t.state.lit = true;
+    t.controls.step();
+    t.controls.step();
+    expect(t.played).toEqual([1, 'act']);
+  });
+
+  it('l’action qui attend l’objet renonce une seconde après la lumière (JG06)', () => {
+    for (const [late, played] of [
+      [900, [1, 'act']],
+      [1100, [1]],
+    ] as const) {
+      const t = bench();
+      t.state.slowHand = true;
+      t.press('slot-2');
+      t.press();
+      t.light();
+      expect(t.played).toEqual([1]);
+      t.state.time += late;
+      t.take(1);
+      t.controls.step();
+      t.controls.step();
+      expect([late, t.played]).toEqual([late, played]);
+    }
+  });
+
+  it('une pause ou une fenêtre quittée oublie aussi ce que le jeu n’a pas lu (JG05)', () => {
+    for (const veiled of [true, false]) {
+      const t = bench();
+      t.state.veiled = veiled;
+      t.state.lit = !veiled;
+      t.controls.step();
+      t.queue('act');
+      t.queue('slot-1');
+      t.controls.forget();
+      t.controls.step();
+      t.light();
+      expect([veiled, t.played]).toEqual([veiled, []]);
+      t.press();
+      expect(t.played).toEqual(['act']);
+    }
+  });
+
+  it('ce qui est tapé devant l’écran de chargement ne compte pas (JG05)', () => {
+    const t = bench(newSim(content), true);
+    t.queue('act');
+    t.queue('slot-1');
+    t.controls.step();
+    t.light();
+    expect(t.played).toEqual([]);
   });
 
   it('suit les règles de l’action: une seconde, le même moment, pas d’écran, pas de pause', () => {
