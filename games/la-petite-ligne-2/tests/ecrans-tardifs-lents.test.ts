@@ -4,7 +4,12 @@
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SLOW_RETRY_MS, TRY_TIMEOUT_MS } from '../src/interface/a-la-demande';
-import { createLateScreens, screenLot, type Counter } from '../src/interface/ecrans-tardifs';
+import {
+  createLateScreens,
+  screenLot,
+  STALE_NOTICE_MS,
+  type Counter,
+} from '../src/interface/ecrans-tardifs';
 import { createDialogueScreens } from '../src/interface/ecrans-dialogue';
 import { TEXTS } from '../src/interface/textes';
 import { createKeyReader } from '../src/interface/touches';
@@ -338,78 +343,250 @@ describe('écrans à la demande: lot perdu', () => {
     expect(m.ui.capturing()).toBe(false);
   });
 
+  const quilles = contentWith((files) => {
+    for (const file of plan(TEMPLATE_DIR, 'jeu-de-cafe', 'quilles-essai', 'essai-gare'))
+      files[file.path] = file.value;
+    files['commun/meubles/tonneau-essai.json'] = {
+      schema: 1,
+      id: 'tonneau-essai',
+      name: 'Tonneau',
+      model: 'barrel',
+      size: { w: 1, h: 1 },
+      solid: true,
+      placeable: false,
+      series: null,
+      bricks: [{ brick: 'skittles', game: 'quilles-essai' }],
+    };
+    const objects = files['lieux/essai-gare/carte.json']?.objects as Record<string, unknown>[];
+    objects.push({ id: 'tonneau-essai', type: 'tonneau-essai', x: 20, y: 21.5, rotation: 0 });
+  });
+
+  /** Les deux machines au tonneau, sur la vraie simulation: chacune avec le lot qu'on lui donne. */
+  function skittlesDuo(
+    lots: readonly [typeof screenLot, typeof screenLot],
+    money: readonly [number, number] = [500, 301],
+  ) {
+    installDom();
+    const sim = newSim(quilles);
+    const game = sim.content.places['essai-gare']?.games['quilles-essai'];
+    if (game === undefined) throw new Error('jeu factice absent');
+    Object.assign(sim.world.players[0].body, { x: 19.4, y: 20.6, facing: Math.PI / 2 });
+    Object.assign(sim.world.players[1].body, { x: 20.6, y: 20.6, facing: Math.PI / 2 });
+    const purses = (): number[] => sim.world.players.map((player) => player.money);
+    sim.world.players[0].money = money[0];
+    sim.world.players[1].money = money[1];
+    const tables = [
+      createSkittlesTable(sim.content, () => 0),
+      createSkittlesTable(sim.content, () => 1),
+    ] as const;
+    const screens = [
+      machine(sim, 0, lots[0], new Keys(), { table: tables[0], input: null }),
+      machine(sim, 1, lots[1], new Keys(), { table: tables[1], input: null }),
+    ] as const;
+    const ended: GameEvent[] = [];
+    const tell = (events: readonly GameEvent[]): void => {
+      ended.push(...events.filter((e) => e.type === 'skittles_ended'));
+      for (const m of screens) m.emit(...events);
+    };
+    const play = (p: 0 | 1, ...list: Intent[]): void => {
+      tell(act(sim, p, ...list));
+    };
+    /** Une image partout; les intentions vont à l'hôte. */
+    const turn = (): void => {
+      for (const p of [0, 1] as const) {
+        screens[p].frames();
+        play(p, ...screens[p].sent.splice(0));
+      }
+    };
+    const turns = (count: number): void => {
+      for (let n = 0; n < count; n++) turn();
+    };
+    return {
+      ...{ sim, screens, tables, ended, tell, play, turn, turns, purses },
+      till: () => tillOf(sim.world, game),
+      start(): void {
+        play(0, { type: 'skittles_start', game: 'quilles-essai', pair: true });
+        play(1, { type: 'skittles_join' });
+      },
+    };
+  }
+  const SAYS = TEXTS.notices.screen.skittles;
+  const THROW: Intent = { type: 'skittles_throw', aimTenths: 0, spin: 0, forceMilli: 700 };
+
   it('mise des quilles rendue au centime, une fois, et dite aux deux: lot perdu chez l’hôte, puis chez l’invité', async () => {
-    const quilles = contentWith((files) => {
-      for (const file of plan(TEMPLATE_DIR, 'jeu-de-cafe', 'quilles-essai', 'essai-gare'))
-        files[file.path] = file.value;
-      files['commun/meubles/tonneau-essai.json'] = {
-        schema: 1,
-        id: 'tonneau-essai',
-        name: 'Tonneau',
-        model: 'barrel',
-        size: { w: 1, h: 1 },
-        solid: true,
-        placeable: false,
-        series: null,
-        bricks: [{ brick: 'skittles', game: 'quilles-essai' }],
-      };
-      const objects = files['lieux/essai-gare/carte.json']?.objects as Record<string, unknown>[];
-      objects.push({ id: 'tonneau-essai', type: 'tonneau-essai', x: 20, y: 21.5, rotation: 0 });
-    });
     for (const without of [0, 1] as const) {
-      installDom();
-      const sim = newSim(quilles);
-      const game = sim.content.places['essai-gare']?.games['quilles-essai'];
-      if (game === undefined) throw new Error('jeu factice absent');
-      Object.assign(sim.world.players[0].body, { x: 19.4, y: 20.6, facing: Math.PI / 2 });
-      Object.assign(sim.world.players[1].body, { x: 20.6, y: 20.6, facing: Math.PI / 2 });
-      sim.world.players[0].money = 500;
-      sim.world.players[1].money = 301;
-      const till = tillOf(sim.world, game);
       const held = heldLot();
-      const both = ([0, 1] as const).map((p) => {
-        const table = createSkittlesTable(sim.content, () => p);
-        return machine(sim, p, p === without ? held.lot : screenLot, new Keys(), {
-          table,
-          input: null,
-        });
-      });
-      const mine = both[without];
-      if (mine === undefined) throw new Error('machine absente');
-      const ended: GameEvent[] = [];
-      const tell = (events: readonly GameEvent[]): void => {
-        ended.push(...events.filter((e) => e.type === 'skittles_ended'));
-        for (const m of both) m.emit(...events);
-      };
-      /** Une image partout; les intentions vont à l'hôte. */
-      const turn = (): void => {
-        for (const [p, m] of both.entries()) {
-          m.frames();
-          tell(act(sim, p === 0 ? 0 : 1, ...m.sent.splice(0)));
-        }
-      };
-      turn();
-      turn();
-      await held.lose(turn);
-      tell(act(sim, 0, { type: 'skittles_start', game: 'quilles-essai', pair: true }));
-      tell(act(sim, 1, { type: 'skittles_join' }));
-      expect([sim.world.players[0].money, sim.world.players[1].money], 'mises prises').toEqual([
-        400, 201,
-      ]);
-      turn();
-      await held.lose(turn);
-      for (let i = 0; i < 10; i++) turn();
-      expect(ended).toHaveLength(1);
-      expect(ended[0]).toMatchObject({ refund: true });
-      expect([sim.world.players[0].money, sim.world.players[1].money]).toEqual([500, 301]);
-      expect(tillOf(sim.world, game)).toBe(till);
-      expect(matchOf(sim.world)).toBeNull();
+      const duo = skittlesDuo(without === 0 ? [held.lot, screenLot] : [screenLot, held.lot]);
+      const till = duo.till();
+      duo.turns(2);
+      await held.lose(duo.turn);
+      duo.start();
+      expect(duo.purses(), 'mises prises').toEqual([400, 201]);
+      duo.turn();
+      await held.lose(duo.turn);
+      duo.turns(10);
+      expect(duo.ended).toHaveLength(1);
+      expect(duo.ended[0]).toMatchObject({ refund: true });
+      expect(duo.purses()).toEqual([500, 301]);
+      expect(duo.till()).toBe(till);
+      expect(matchOf(duo.sim.world)).toBeNull();
       // Sans écran: un avis. Avec: la carte de fin le dit.
-      expect(mine.notice()).toBe(TEXTS.notices.screen.refunded);
-      const other = both[without === 0 ? 1 : 0];
-      expect(other?.root.querySelector('.lpl-quilles-carte')?.textContent).toContain('Mise rendue');
+      expect(duo.screens[without].notice()).toBe(SAYS.refunded);
+      const card = duo.screens[without === 0 ? 1 : 0].root.querySelector('.lpl-quilles-carte');
+      expect(card?.textContent).toContain('Mise rendue');
       vi.unstubAllGlobals();
     }
+  });
+
+  it('EQ02: l’écran manque aux deux, à des moments différents: chacun apprend que sa mise est rendue', async () => {
+    const [first, second] = [heldLot(), heldLot()];
+    const duo = skittlesDuo([first.lot, second.lot]);
+    duo.turns(2);
+    await first.lose(duo.turn);
+    // Le second n'a encore aucune réponse: son lot n'est pas perdu.
+    duo.start();
+    duo.turn();
+    await first.lose(duo.turn);
+    duo.turns(5);
+    expect(second.lot.lost()).toBe(false);
+    expect(duo.purses()).toEqual([500, 301]);
+    for (const p of [0, 1] as const) {
+      expect(duo.screens[p].notice(), String(p)).toBe(SAYS.refunded);
+      expect(duo.tables[p].holdsCamera(p), 'caméra rendue').toBe(false);
+    }
+    // L'écran venu après coup ne redit pas la fin.
+    await second.arrive();
+    duo.turns(15);
+    expect(duo.screens[1].ui.capturing()).toBe(false);
+  });
+
+  it('l’autre quitte pendant les essais: la mise rendue se dit quand même', () => {
+    const held = heldLot();
+    const duo = skittlesDuo([screenLot, held.lot]);
+    duo.turns(2);
+    duo.start();
+    duo.turn();
+    duo.play(0, { type: 'skittles_quit' });
+    duo.turns(3);
+    expect(duo.purses()).toEqual([500, 301]);
+    expect(duo.screens[1].notice()).toBe(SAYS.refunded);
+    expect(duo.tables[1].holdsCamera(1)).toBe(false);
+  });
+
+  it('qui n’a rien misé ne lit pas que sa mise est rendue', () => {
+    const held = heldLot();
+    // L'invité n'a pas un sou: l'hôte paie l'entrée entière.
+    const duo = skittlesDuo([screenLot, held.lot], [500, 0]);
+    duo.turns(2);
+    duo.start();
+    expect(duo.purses()).toEqual([300, 0]);
+    duo.turn();
+    duo.play(0, { type: 'skittles_quit' });
+    duo.turns(3);
+    expect(duo.purses()).toEqual([500, 0]);
+    expect(duo.screens[1].notice()).toBe(SAYS.stopped);
+  });
+
+  it('EQ01: première boule lancée puis lot perdu: il sort, sa mise reste en jeu, on le lui dit', async () => {
+    const held = heldLot();
+    const duo = skittlesDuo([screenLot, held.lot]);
+    duo.turns(2);
+    duo.start();
+    duo.turn();
+    duo.play(0, THROW);
+    await held.lose(duo.turn);
+    duo.turns(5);
+    expect(duo.ended, 'l’autre continue').toEqual([]);
+    expect(duo.purses(), 'mise ni rendue ni reprise').toEqual([400, 201]);
+    expect(matchOf(duo.sim.world)?.present).toEqual([true, false]);
+    expect(duo.screens[1].notice()).toBe(SAYS.leftStaked);
+    expect(duo.tables[1].holdsCamera(1)).toBe(false);
+    // Fini par l'autre: il l'apprend, avec sa part s'il y en a une.
+    duo.tell([
+      {
+        ...{ type: 'skittles_ended', game: 'quilles-essai', players: [0, 1], total: 40, balls: 6 },
+        ...{ prize: 300, shares: [150, 150], record: null, recordScore: 0, till: 700 },
+        ...{ refund: false, honor: false, offerHelp: false, reward: null },
+      } as unknown as GameEvent,
+    ]);
+    duo.turns(2);
+    expect(duo.screens[1].notice()).toContain('1,50');
+  });
+
+  it('EP01: une invitation tombée ne fait plus rien charger', async () => {
+    const { m, held } = await lostAtSkittles();
+    m.emit({
+      type: 'skittles_invited',
+      game: 'quilles-de-la-halte',
+      by: 1,
+      seconds: 60,
+    } as unknown as GameEvent);
+    m.frames();
+    await held.lose(() => {
+      m.frames();
+    });
+    m.emit({ type: 'refused', player: 0, reason: 'gone', target: null });
+    m.frames(2);
+    const before = held.reads.count;
+    for (let i = 0; i < 8; i++) {
+      held.clock.now += SLOW_RETRY_MS;
+      m.frames();
+    }
+    expect(held.reads.count).toBe(before);
+  });
+
+  it('EQ04: l’air joué par l’autre est fini, plus rien ne se charge', async () => {
+    installDom();
+    const held = heldLot();
+    const m = machine(newSim(kitchenContent), 0, held.lot);
+    m.frames(2);
+    await lost(m, held);
+    m.emit({ type: 'music_started', voices: [null, 'solo'] } as unknown as GameEvent);
+    await lost(m, held);
+    const during = held.reads.count;
+    held.clock.now += SLOW_RETRY_MS;
+    m.frames();
+    expect(held.reads.count, 'pendant l’air, on essaie encore').toBe(during + 1);
+    await held.fail();
+    m.emit({ type: 'music_finished', results: [null, null] } as unknown as GameEvent);
+    m.frames();
+    const before = held.reads.count;
+    for (let i = 0; i < 8; i++) {
+      held.clock.now += SLOW_RETRY_MS;
+      m.frames();
+    }
+    expect(held.reads.count).toBe(before);
+  });
+
+  it('EP01: un avis de rue trop vieux ne se dit plus et ne fait plus rien charger', async () => {
+    installDom();
+    const held = heldLot();
+    const m = machine(newSim(kitchenContent), 0, held.lot);
+    m.frames(2);
+    await lost(m, held);
+    m.emit({ type: 'wish_noted', player: 1, item: 'pomme', on: true } as unknown as GameEvent);
+    await lost(m, held);
+    m.frames(Math.ceil(STALE_NOTICE_MS / 33) + 5);
+    const before = held.reads.count;
+    held.clock.now += SLOW_RETRY_MS;
+    m.frames();
+    expect(held.reads.count).toBe(before);
+  });
+
+  it('EP01: au-delà de 300 appels gardés, tout est oublié, et cela se dit', async () => {
+    const { m, held } = await lostAtSkittles();
+    m.emit(started([1, null]));
+    await lost(m, held);
+    m.frames(200);
+    expect(m.notice()).toBe('');
+    for (let i = 0; i < 300; i++)
+      m.emit({ type: 'skittles_line', game: 'quilles-de-la-halte' } as unknown as GameEvent);
+    m.frames();
+    expect(m.notice()).toContain(TEXTS.notices.screen.names.skittles);
+    const before = held.reads.count;
+    held.clock.now += SLOW_RETRY_MS;
+    m.frames();
+    expect(held.reads.count).toBe(before);
   });
 
   it('EA01: l’invitation reçue lot perdu paraît à son arrivée', async () => {
