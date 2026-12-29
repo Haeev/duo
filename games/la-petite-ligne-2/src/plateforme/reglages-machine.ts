@@ -66,3 +66,12 @@ export function graphicsStorageOn(
     },
   };
 }
+
+/** Mouvement réduit: un seul des trois réglages suffit (Duo, l'ordinateur, le carnet du jeu). */
+export function motionReduced(asked: {
+  readonly duo: boolean;
+  readonly system: boolean;
+  readonly carnet: boolean;
+}): boolean {
+  return asked.duo || asked.system || asked.carnet;
+}
