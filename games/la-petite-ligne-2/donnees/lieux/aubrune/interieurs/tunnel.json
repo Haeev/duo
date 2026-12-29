@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "tunnel",
   "name": "Le tunnel",
-  "style": "cave",
+  "style": "tunnel",
   "width": 5,
   "height": 36,
   "at": {
@@ -119,7 +119,32 @@
       "x": 4.5,
       "y": 14.5,
       "rotation": 3,
-      "pourquoi": "la deuxième niche, entre la première et la cachette: la porte de l'escalier de service, sa plaque et sa lampe"
+      "when": [
+        {
+          "type": "not",
+          "condition": {
+            "type": "remembered",
+            "key": "aubrune.verrou.v10",
+            "equals": true
+          }
+        }
+      ],
+      "pourquoi": "la deuxième niche, entre la première et la cachette: la porte de l'escalier de service, sa plaque et sa lampe; la barre du verrou, de ce côté, dit qu'elle est fermée"
+    },
+    {
+      "id": "tunnel-niche-2-ouverte",
+      "type": "niche-de-l-escalier-ouverte",
+      "x": 4.5,
+      "y": 14.5,
+      "rotation": 3,
+      "when": [
+        {
+          "type": "remembered",
+          "key": "aubrune.verrou.v10",
+          "equals": true
+        }
+      ],
+      "pourquoi": "la même niche après la cachette: la barre est debout contre la paroi, la porte s'ouvre"
     }
   ],
   "doors": {
@@ -145,5 +170,11 @@
       "says": "La porte de l'escalier de service est fermée. Pas encore: la cachette d'Émile d'abord, au fond, à deux."
     }
   },
-  "pourquoi": "une galerie de 5 m sur 36, du portail (au sud) à l'éboulis (au nord), aux distances du plan: 16 m jusqu'à la première niche, 5,5 m jusqu'à l'escalier de service, 12,5 m jusqu'à la cachette; il y fait noir, une lampe par niche. Pièce à part, sans bâtiment: le coteau est au-dessus"
+  "pourquoi": "une galerie de 5 m sur 36, du portail (au sud) à l'éboulis (au nord), aux distances du plan: 16 m jusqu'à la première niche, 5,5 m jusqu'à l'escalier de service, 12,5 m jusqu'à la cachette; il y fait noir, une lampe par niche. Pièce à part, sans bâtiment: le coteau est au-dessus",
+  "above": {
+    "x": 360,
+    "y": 12,
+    "w": 7,
+    "h": 38
+  }
 }

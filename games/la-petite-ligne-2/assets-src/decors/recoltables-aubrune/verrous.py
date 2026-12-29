@@ -426,6 +426,20 @@ def _edicule(s: Atelier, ctx):
         boite(s, -0.16 + k * 0.1, -0.06 + k * 0.1, 2.08, 2.12 + k * 0.04, 0.214, 0.222, "metal", ctx.un("noir"), tremble=0.0, sans="y- z-")
 
 
+def _marches(s: Atelier, ctx):
+    """Haut de l'escalier, vu par la baie (revue 8, N21): une dalle sombre et trois marches de 1,1 m
+    (la largeur de la porte) de plus en plus sombres vers la courette, où `_dallage_de_courette`
+    (ligne_morte.py) les continue jusqu'à la bouche. Rien ne passe sous le sol du lieu (le relief le
+    cacherait): la descente se lit à la valeur des marches et au trait de leur nez."""
+    pierre = ctx.tons("pierre_claire")
+    boite(s, -0.64, 0.64, 0.0, 0.03, EDI_Z, -0.21, "moellon", ton(pierre[1], 0.15), tremble=0.0, sans="y- x- x+")
+    for k in range(3):
+        z1 = -0.21 - 0.26 * k
+        boite(s, -0.54, 0.54, 0.031, 0.05, z1 - 0.23, z1, "moellon", ton(pierre[0], 0.9 - 0.14 * k), tremble=0.0, sans="y- x- x+ z-")
+        # Le nez, un liseré plus clair (revue 8, N29): chaque marche se détache de la suivante.
+        boite(s, -0.54, 0.54, 0.05, 0.056, z1 - 0.23, z1 - 0.18, "moellon", ton(pierre[0], 1.3, vers=(1.0, 0.97, 0.9), part=0.35), tremble=0.0, sans="y- x- x+ z+")
+
+
 def _porte_escalier(s: Atelier, ctx, g, ouvert):
     """Tête de l'escalier de service du tunnel: l'édicule (voir `_edicule`, décalé de EDI_DZ vers +z pour tenir centré) et sa porte à barreaux
     de 1,1 x 2 m, poussée à 12 cm de la façade. La chaîne et le cadenas sont derrière les barreaux,
@@ -434,6 +448,7 @@ def _porte_escalier(s: Atelier, ctx, g, ouvert):
         fer = ctx.un("fer")
         laiton = ctx.un("laiton")
         _edicule(s, ctx)
+        _marches(s, ctx)
         z0 = EDI_PORTE_Z
         zc = z0 - 0.05
         with s.groupe(at(0.0, 0.0, z0)):
@@ -447,8 +462,8 @@ def _porte_escalier(s: Atelier, ctx, g, ouvert):
         else:
             # La chaîne pend au piton, le cadenas ouvert au bout.
             bas = 0.78
-            _chaine(s, [(0.549, 1.3, zc), (0.5, 1.05, zc), (0.47, bas + 0.08, zc)], fer)
-            _cadenas(s, 0.47, bas + 0.002, zc, laiton, fer, ouvert=True)
+            _chaine(s, [(0.549, 1.3, zc), (0.47, 1.05, zc), (0.42, bas + 0.08, zc)], fer)
+            _cadenas(s, 0.42, bas + 0.002, zc, laiton, fer, ouvert=True)
 
 
 # ---------------------------------------------------------------------- V11: le portillon du poste
