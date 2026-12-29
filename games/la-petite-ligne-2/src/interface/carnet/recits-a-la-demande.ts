@@ -124,7 +124,8 @@ export function createStepLines(content: Content, options: StepLinesOptions): St
 
   function next(lines: Lot): ReadyLine {
     let taken: readonly StepDone[] | null = null;
-    let told = false;
+    /** Récits que la ligne a annoncés en paraissant, `null`: pas encore parue. */
+    let told: StepLine['stories'] | null = null;
     const write = (): StepLine | null => {
       if (last === null) return null;
       const { world, me } = last;
@@ -149,11 +150,17 @@ export function createStepLines(content: Content, options: StepLinesOptions): St
     return {
       text() {
         const line = write();
+        // Elle revient à l'écran: si le carnet s'est ouvert grâce à elle, ou si tout est relu, elle a
+        // servi. Une seconde lecture enverrait à une touche qui ne mène plus là.
+        if (told !== null && told.length > 0) {
+          const left = line?.stories ?? [];
+          if (left.length === 0 || !told.some((s) => lines.stillAnnounced(s))) return '';
+        }
         // La première suite de la ligne en dernier: c'est elle que le carnet ouvre.
-        // Une fois: la ligne qui revient à l'écran n'est pas une nouvelle annonce.
-        if (!told)
-          for (const story of [...(line?.stories ?? [])].reverse()) lines.announceStory(story);
-        told = true;
+        if (told === null) {
+          told = line?.stories ?? [];
+          for (const story of [...told].reverse()) lines.announceStory(story);
+        }
         return line?.text ?? '';
       },
       extraMs: () => write()?.extraMs ?? 0,
