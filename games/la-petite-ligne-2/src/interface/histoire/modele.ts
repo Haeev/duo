@@ -223,6 +223,8 @@ export function sceneCardModel(
   const gestures = rows.filter((row) => row.gesture !== null);
   const together = view.beat.together;
   const def = content.places[run.place]?.scenes[run.id];
+  // Le repère au sol ne se dessine que pour un geste à faire quelque part.
+  const marked = mine.some((row) => row.gesture !== null && row.gesture.target !== null);
   const late = def === undefined ? null : lastCall({ world, content }, def, run);
   return {
     scene: view.scene,
@@ -235,7 +237,10 @@ export function sceneCardModel(
       together !== null &&
       gestures.length >= 2 &&
       gestures.every((row) => row.done || row.gesture?.down === true),
-    note: late === null ? view.beat.note : HISTOIRE_TEXTS.scene.lastCall[late],
+    note:
+      late === null
+        ? view.beat.note
+        : HISTOIRE_TEXTS.scene.lastCall[late === 'back' && !marked ? 'backThere' : late],
     allDone: rows.length > 0 && rows.every((row) => row.done),
   };
 }

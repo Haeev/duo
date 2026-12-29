@@ -60,6 +60,23 @@ export const ScheduleEntrySchema = v.strictObject({
 });
 export type ScheduleEntry = v.InferOutput<typeof ScheduleEntrySchema>;
 
+const FarewellText = v.pipe(v.string(), v.minLength(1), v.maxLength(80));
+/**
+ * Le congé d'un habitant: une phrase, ou des variantes. Parmi celles dont `when` est vrai (absent:
+ * toujours), une par jour, à tour de rôle, la même pour les deux joueurs. Aucune: phrase commune.
+ */
+const FarewellSchema = v.union([
+  FarewellText,
+  v.pipe(
+    v.array(
+      v.strictObject({ says: FarewellText, when: v.exactOptional(v.array(ConditionSchema)) }),
+    ),
+    v.minLength(1),
+    v.maxLength(8),
+  ),
+]);
+export type Farewell = v.InferOutput<typeof FarewellSchema>;
+
 /** Actes simples des joueurs auxquels un habitant réagit d'une émotion, de près. */
 export const REACTION_ACTS = ['runs', 'dirty', 'gesture'] as const;
 
@@ -100,10 +117,10 @@ export const VillagerLifeSchema = v.strictObject({
   leavesOnFoot: v.exactOptional(
     v.strictObject({
       at: v.union([v.strictObject({ indoors: IdSchema }), v.strictObject({ point: IdSchema })]),
-      says: v.pipe(v.string(), v.minLength(1), v.maxLength(80)),
+      says: FarewellSchema,
     }),
   ),
   /** Ce qu'il dit en quittant une conversation pour sa rame à quai; absent: une phrase commune. */
-  farewell: v.exactOptional(v.pipe(v.string(), v.minLength(1), v.maxLength(80))),
+  farewell: v.exactOptional(FarewellSchema),
 });
 export type VillagerLife = v.InferOutput<typeof VillagerLifeSchema>;
