@@ -55,6 +55,8 @@ export const MUSIC_TEXTS = {
   tuneCalm: 'Ça ne bat presque plus.',
   tuneBeat: 'Ça bat.',
   tuneTuned: 'C’est juste !',
+  /** Clavier parti pendant qu'on tenait la note. */
+  tuneDropped: 'Note lâchée: rappuie pour la reprendre.',
   tuneAgain: 'Ça bat encore un peu. Reprends, rien n’est perdu.',
   /** Le mot des auditeurs quand l'instrument n'était pas juste: gentil et drôle, jamais un reproche. */
   tuneListeners: {
