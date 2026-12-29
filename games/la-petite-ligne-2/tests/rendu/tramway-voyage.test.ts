@@ -24,6 +24,7 @@ import {
   rideMotion,
   type StopLook,
   viewWidth,
+  walkable,
   walkerShare,
 } from '../../src/rendu/tramway/voyage-sequence';
 
@@ -364,9 +365,7 @@ describe('la ville des vraies lignes', () => {
   it('les passants ont leur couloir: aucun meuble, aucun flâneur dedans', () => {
     const decor = new RideDecor(RIDE_SETTINGS);
     const floor = RIDE_SETTINGS.street.ground + RIDE_SETTINGS.street.kerb;
-    const streets = SCENERY.filter(
-      (name) => name !== 'pont' && name !== 'viaduc' && name !== 'tunnel',
-    );
+    const streets = SCENERY.filter((name) => walkable({ scenery: name, stop: null, variant: 0 }));
     const shapes: [string, Shape][] = [];
     for (const name of streets)
       for (let i = 0; i < VARIANTS[name]; i += 1)
@@ -401,20 +400,106 @@ describe('la ville des vraies lignes', () => {
     const shapes = STOPS.map(stopLook).flatMap(({ scenery, name }) =>
       ([-1, 0, 1] as const).map((side) => decor.stop(side, scenery, name)),
     );
+    // Les deux joueurs à l'image: une grille de points sur leur silhouette.
+    const bodies = [0, 1.5].map((dx) =>
+      Array.from({ length: 5 * 14 }, (_, i) => ({
+        x: 2.3 + dx - 0.24 + (i % 5) * 0.12,
+        y: feet + ((Math.floor(i / 5) + 0.5) / 14) * (head - feet),
+      })),
+    );
     for (const shape of shapes) {
-      // Largeur cachée des joueurs, par tranche de 25 cm le long de la voie.
       const hidden = new Set<number>();
-      for (const corners of triangles(shape)) {
-        if (span(corners, 2)[0] < RIDE_SETTINGS.tram.halfWidth) continue;
-        const tops = corners.map(([, y, z]) => height(y, z));
+      const south = [...triangles(shape)].filter(
+        (corners) => span(corners, 2)[0] >= RIDE_SETTINGS.tram.halfWidth,
+      );
+      const flat = south.map((corners) =>
+        corners.map(([x, y, z]) => [x, height(y, z)] as [number, number]),
+      );
+      for (const corners of flat) {
         // On garde au moins les jambes: seul ce qui monte à la taille compte.
-        if (Math.max(...tops) < feet + 0.75 || Math.min(...tops) > head) continue;
+        if (span(corners, 1)[1] < feet + 0.75 || span(corners, 1)[0] > head) continue;
         const [west, east] = span(corners, 0);
         for (let x = Math.floor(west * 4); x <= Math.floor(east * 4); x += 1) hidden.add(x);
       }
-      // Le poteau de l'arrêt (deux tranches au plus): un trait qui passe, pas un écran.
-      expect(hidden.size).toBeLessThanOrEqual(2);
+      // Largeur cachée d'un seul tenant, par tranche de 25 cm: un poteau qui passe, pas un écran.
+      let run = 0;
+      for (let x = -48; x <= 48; x += 1) {
+        run = hidden.has(x) ? run + 1 : 0;
+        expect(run).toBeLessThanOrEqual(2);
+      }
+      // Et directement: pendant que tout cela passe, aucun des deux n'est caché à plus d'un tiers.
+      for (let shift = -14; shift <= 14; shift += 0.25)
+        for (const body of bodies) {
+          const near = flat.filter((c) => {
+            const [west, east] = span(c, 0);
+            return east + shift > (body[0]?.x ?? 0) && west + shift < (body.at(-1)?.x ?? 0);
+          });
+          const covered = body.filter(({ x, y }) =>
+            near.some((c) => {
+              const [p, q, r2] = c;
+              if (p === undefined || q === undefined || r2 === undefined) return false;
+              const side = (a: [number, number], b: [number, number]): number =>
+                (b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - shift - a[0]);
+              const signs = [side(p, q), side(q, r2), side(r2, p)];
+              return signs.every((n) => n >= 0) || signs.every((n) => n <= 0);
+            }),
+          ).length;
+          expect(
+            covered / body.length,
+            `forme ${String(shapes.indexOf(shape))}, décalée de ${String(shift)} m`,
+          ).toBeLessThanOrEqual(1 / 3);
+        }
     }
+  });
+
+  it('les quatre arrêts se distinguent à nom égal, et deux tronçons voisins n’ont pas le même pont', () => {
+    const decor = new RideDecor(RIDE_SETTINGS);
+    const looks = STOPS.map((id) => {
+      const { scenery } = stopLook(id);
+      return ([-1, 0, 1] as const).map((side) =>
+        Array.from(decor.stop(side, scenery, 'Ici').position, (n) => n.toFixed(2)).join(),
+      );
+    });
+    for (const side of [0, 1, 2]) expect(new Set(looks.map((l) => l[side])).size).toBe(4);
+    const works = legs()
+      .filter(({ name }) => name.startsWith('ceinture'))
+      .map(({ moment: leg }) =>
+        leg.scenery.filter((s) => !walkable({ scenery: s, stop: null, variant: 0 })),
+      );
+    works.forEach((mine, i) => {
+      const next = works[i + 1] ?? [];
+      // La colline a deux galeries: le tunnel seul se retrouve à la montée et à la descente.
+      expect(mine.filter((s) => s !== 'tunnel' && next.includes(s))).toEqual([]);
+    });
+  });
+
+  it('la tour: une porte à taille humaine, 50 m, et la vitesse de l’esplanade', () => {
+    const { tower } = RIDE_SETTINGS;
+    expect(tower.door).toBeGreaterThan(2.2);
+    expect(tower.height).toBe(50);
+    const top = Math.max(
+      ...new RideDecor(RIDE_SETTINGS).chunk('tour', 0).position.filter((_, i) => i % 3 === 1),
+    );
+    // Dans le cadre le plus haut, son sommet est toujours coupé: rien ne dit où elle finit.
+    expect(top).toBeGreaterThan(20);
+    const scene = ride();
+    const arrive = legs().find(({ name }) => name === 'ceinture, hauteurs vers gare')?.moment;
+    const port = legs().find(({ name }) => name === 'ceinture, gare vers port')?.moment;
+    if (arrive === undefined || port === undefined) throw new Error('tronçon');
+    const hands = (): Object3D | undefined => scene.root.getObjectByName('aiguilles');
+    const total = legDistance(arrive.seconds);
+    const spots = [0.95, 1].map((progress) => {
+      scene.apply({ ...arrive, progress }, 0, 600);
+      const { distance } = rideMotion(progress, arrive.seconds, { distance: 0, speed: 0 });
+      expect(hands()?.visible).toBe(true);
+      return (hands()?.position.x ?? 0) - (total - distance);
+    });
+    expect(spots[0]).toBeCloseTo(spots[1] ?? 0, 6);
+    // Du Port, elle est entière au bout de l'avenue, et sa plus petite sœur a disparu de la Gare.
+    scene.apply({ ...port, progress: 1 }, 0, 600);
+    expect(Math.abs(hands()?.position.x ?? 99)).toBeLessThan(14);
+    expect(hands()?.position.z).toBeLessThan(-30);
+    scene.dispose();
   });
 
   it('la rue vit: on croise toujours quelqu’un, jamais sur un ouvrage', () => {
@@ -427,9 +512,7 @@ describe('la ville des vraies lignes', () => {
           const x = (mover.at - along) * (1 - mover.pace / cruise);
           if (Math.abs(x) > viewWidth(plan, along) / 2 + 3) continue;
           const under = chunkAt(plan, Math.round((along + x) / RIDE_SETTINGS.chunk.length));
-          const works = under.scenery === 'pont' || under.scenery === 'viaduc';
-          if (mover.kind !== 'rame')
-            expect(works || under.scenery === 'tunnel', `${name}: ${mover.kind}`).toBe(false);
+          if (mover.kind !== 'rame') expect(walkable(under), `${name}: ${mover.kind}`).toBe(true);
         }
     }
     const met = legs().filter(({ moment: leg }) =>
@@ -500,8 +583,32 @@ describe('la ville des vraies lignes', () => {
     expect(roofs().filter((y) => y > 5)).toEqual([]);
     const before = scene.shelterRevision;
     scene.apply(moment({ scenery: ['tunnel'], progress: 0.5 }), 0, 600);
-    expect(roofs().filter((y) => y > 5).length).toBeGreaterThan(1);
+    expect(roofs().filter((y) => y > 5)).toHaveLength(1);
     expect(scene.shelterRevision).toBeGreaterThan(before);
+    // La roche couvre le tunnel au mètre près, et la carte ne se redessine que si elle a bougé: rien
+    // en plein tunnel, au plus une fois par mètre aux deux têtes.
+    const leg = moment({ scenery: ['rue', 'tunnel', 'rue'], seconds: 21 });
+    const plan = planRide(leg);
+    let still = 0;
+    let redrawn = 0;
+    const frames = 21 * 60;
+    for (let i = 0; i <= frames; i += 1) {
+      const was = scene.shelterRevision;
+      scene.apply({ ...leg, progress: i / frames }, 1 / 60, 600);
+      if (scene.shelterRevision === was) still += 1;
+      else redrawn += 1;
+      const { distance } = rideMotion(i / frames, 21, { distance: 0, speed: 0 });
+      const rock = scene.shelter.children.find((roof) => roof.position.y > 5);
+      for (let x = -17; x <= 17; x += 0.5) {
+        const under = (at: number): boolean =>
+          chunkAt(plan, Math.round((distance + at) / 16)).scenery === 'tunnel';
+        if (under(x - 0.6) !== under(x + 0.6)) continue;
+        const covered = rock?.visible === true && Math.abs(x - rock.position.x) <= rock.scale.x / 2;
+        expect(covered).toBe(under(x));
+      }
+    }
+    expect(redrawn).toBeLessThan(140);
+    expect(still).toBeGreaterThan(1000);
     scene.dispose();
   });
 });

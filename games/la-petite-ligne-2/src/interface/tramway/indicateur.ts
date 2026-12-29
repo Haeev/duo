@@ -25,22 +25,28 @@ export interface Indicator {
 }
 
 /** Les détails vus par la vitre, dans l'ordre du trajet; ceux qui restent à voir disent où regarder. */
-function sightPage(look: Look): HTMLElement[] {
+function sightPage(look: Look, local: PlayerIndex, other: string): HTMLElement[] {
   const sights = sightsOf(look);
   if (sights.length === 0) return [];
-  const seen = sights.filter((sight) => sight.text !== null).length;
+  const mine = sights.filter((sight) => sight.seen[local]).length;
   return [
     el('h2', {}, [
       T.sights,
       ' ',
-      el('small', { text: fill(T.sightsCount, { vus: seen, n: sights.length }) }),
+      el('small', { text: fill(T.sightsCount, { vus: mine, n: sights.length }) }),
     ]),
-    ...sights.map(({ stop, text }) =>
-      el('p', {
-        class: text === null ? 'lpl-tram-sight lpl-tram-sight--todo' : 'lpl-tram-sight',
-        text: bound(text ?? fill(T.toSee, { arret: stop.name })),
-      }),
-    ),
+    ...sights.map(({ stop, text, seen }) => {
+      const [me, them] = [seen[local], seen[local === 0 ? 1 : 0]];
+      if (!me)
+        return el('p', {
+          class: 'lpl-tram-sight lpl-tram-sight--todo',
+          text: bound(fill(them ? T.seenOther : T.toSee, { arret: stop.name, nom: other })),
+        });
+      return el('p', { class: 'lpl-tram-sight' }, [
+        `${bound(text)} `,
+        el('small', { text: `(${them ? T.seenBoth : T.seenMe})` }),
+      ]);
+    }),
   ];
 }
 
@@ -107,7 +113,7 @@ export function createIndicator(content: Content, invalidate: () => void): Indic
                   el('p', { class: 'lpl-tram-tell', text: bound(fill(T.half, { nom: other })) }),
                 ]),
               )),
-          ...sightPage(look),
+          ...sightPage(look, local, other),
         ],
         full: false,
       };
@@ -117,7 +123,7 @@ export function createIndicator(content: Content, invalidate: () => void): Indic
         at,
         Math.floor(world.minutes),
         meetingsOf({ content, world }, local).map((m) => [m.id, m.inDays, m.late]),
-        sightsOf({ content, world }).map((s) => s.text !== null),
+        sightsOf({ content, world }).map((s) => s.seen),
       ]);
     },
     move(world, by) {

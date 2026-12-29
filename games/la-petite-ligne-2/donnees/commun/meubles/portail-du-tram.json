@@ -9,7 +9,7 @@
   },
   "solid": false,
   "placeable": false,
-  "pourquoi": "Portail de fer en travers d'une voie de tram, vantaux calés ouverts le long des rails: la rame passe entre eux sans rien toucher (3,3 m libres pour 2,3 m de caisse, rien au-dessus).",
+  "pourquoi": "Portail de fer en travers d'une voie de tram, vantaux calés ouverts le long des rails: la rame passe entre eux sans rien toucher (3,2 m libres entre les poteaux, mesurés au modèle, pour 2,44 m de caisse, rien au-dessus).",
   "series": "ville",
   "bricks": [],
   "placement": {

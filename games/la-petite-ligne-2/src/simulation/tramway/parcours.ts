@@ -116,3 +116,31 @@ export function sceneryShows(
   }
   return seen >= way.glimpse;
 }
+
+/** Le morceau du milieu de la première traversée d'un décor: celui qui porte son détail à voir. */
+export function middleOf(row: readonly Scenery[], name: Scenery): number | null {
+  // Les zones d'arrêt (deux morceaux à chaque bout) n'en portent pas.
+  const inTown = row.map((one, i) => one === name && i > 1 && i < row.length - 2);
+  const first = inTown.indexOf(true);
+  if (first < 0) return null;
+  const after = inTown.indexOf(false, first);
+  return Math.floor((first + (after < 0 ? inTown.length : after) - 1) / 2);
+}
+
+/** Quand un voyageur montre le détail de ce décor: de `from` à `to` (parts du tronçon). */
+export function sightWindow(
+  leg: Stretch,
+  name: Scenery,
+  way: RideWay & { readonly pointAt: number } = TRAMWAY.ride,
+): { readonly from: number; readonly to: number } | null {
+  const middle = middleOf(sceneryRow(leg, way), name);
+  if (middle === null) return null;
+  const at = middle * way.chunk;
+  let [from, to] = [1, 0];
+  for (let p = 0; p <= 1; p += 0.005) {
+    if (Math.abs(rideMotion(p, leg.seconds, motion, way).distance - at) > way.pointAt) continue;
+    from = Math.min(from, p);
+    to = Math.max(to, p);
+  }
+  return to > from ? { from, to } : null;
+}
