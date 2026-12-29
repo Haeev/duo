@@ -286,7 +286,8 @@ def arche_pile(e, t: Teintes):
 
 def arche_porche(e, t: Teintes):
     """Arche du porche, sans ses piles (`arche_pile`): arc de fonte ajouré de 7 m au-dessus de 5 m,
-    bandeau « GARE CENTRALE » au sud, roue de la Compagnie sur les deux faces, pendue à la clé."""
+    bandeau « GARE CENTRALE » au sud, horloge à deux cadrans pendue à la clé: le rendu tourne ses
+    aiguilles (`src/rendu/lieu/aiguilles.ts` lit leur place)."""
 
     s = Atelier(e["graine"])
     fonte = t.tons("fonte")
@@ -316,20 +317,22 @@ def arche_porche(e, t: Teintes):
         for y in (0.045, 0.615):
             aplat(s, -3.34, 3.34, y - 0.018, y + 0.018, 0.054, "metal", moutarde)
         mot(s, "GARE CENTRALE", 0.0, 0.33, 0.056, 0.38, 0.44, 0.125, "metal", creme)
-    # Médaillon: tige à la clé, disque de la Compagnie, une roue de wagon à six rayons sur chaque face.
+    # Horloge: tige à la clé, tambour, deux cadrans crème.
     boite(s, -0.03, 0.03, 5.3, 5.66, -0.03, 0.03, "metal", fonte[0], tremble=0.0, sans="y- y+")
     y, r = 4.88, 0.46
     s.tube([(0, y, -0.12, r), (0, y, 0.12, r)], 16, "metal", fonte[0])
     for face in (0.0, math.pi):
         with s.groupe(at(0.0, y, 0.0, ry=face)):
             angles = np.arange(16) * math.tau / 16
-            for rayon, z, ton in ((r, 0.12, moutarde), (r - 0.06, 0.124, t.un("compagnie"))):
-                s.morceau([(math.cos(a) * rayon, math.sin(a) * rayon, z) for a in angles], [tuple(range(16))], "metal", ton, garde=True)
-            anneau(s, (0.0, 0.0, 0.13), 0.24, 0.31, 0.012, 12, "metal", creme, axe="z", faces_bord=False)
-            for k in range(3):
-                with s.groupe(at(rz=k * math.pi / 3)):
-                    aplat(s, -0.022, 0.022, -0.25, 0.25, 0.132, "metal", creme)
-            aplat(s, -0.06, 0.06, -0.06, 0.06, 0.137, "metal", moutarde)
+            for rayon, z, mat, ton in ((r, 0.12, "metal", moutarde), (r - 0.07, 0.124, "vitrage", creme)):
+                s.morceau([(math.cos(a) * rayon, math.sin(a) * rayon, z) for a in angles], [tuple(range(16))], mat, ton, garde=True)
+            for k in range(4):
+                a = k * math.pi / 2
+                with s.groupe(at(rz=a)):
+                    aplat(s, -0.02, 0.02, 0.27, 0.36, 0.128, "metal", encre)
+            for rz, longueur, demi in ((0.9, 0.2, 0.026), (-1.05, 0.31, 0.02)):
+                with s.groupe(at(rz=rz)):
+                    aplat(s, -demi, demi, -0.05, longueur, 0.13 + longueur * 0.01, "metal", encre)
     return s, {}
 
 

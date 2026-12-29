@@ -3198,7 +3198,7 @@ POSES_DENSITE += [('nuit-' + pid, 'etal-bache', x, y, rot, "%s, bâché du soir 
                   for pid, x, y, rot, quoi in (('marche-etal-1', 199.5, 375, 3, "l'étal du maraîcher"), ('marche-etal-2', 199.5, 386, 3, "l'étal du fruitier"))]
 POSES_DENSITE += [
     ('portail-tram', 'portail-du-tram', 206, 449.5, 2, "portail de la palissade sur la Ceinture, vantaux calés ouverts côté chantier: Belair a barré le boulevard, la Compagnie a refusé qu'on barre sa ligne (avis 14 bis); la rame y passe jour et nuit"),
-    ('arche-porche', 'arche-du-porche', 121, 329.5, 0, "l'arche entre les deux ailes, au nu de la façade, large comme le porche (8 m): « Gare Centrale » et la roue de la Compagnie se lisent de toute la place"),
+    ('arche-porche', 'arche-du-porche', 121, 329.5, 0, "l'arche entre les deux ailes, au nu de la façade, large comme le porche (8 m): « Gare Centrale » et l'heure se lisent de toute la place"),
     ('arche-pile-o', 'pile-de-l-arche', 117, 329.5, 0, "la pile ouest de l'arche, engagée à moitié dans l'aile ouest: elle porte l'arc, on la contourne"),
     ('arche-pile-e', 'pile-de-l-arche', 125, 329.5, 2, "la pile est de l'arche, engagée à moitié dans l'aile est: elle porte l'arc, on la contourne"),
     ('portail-avis', 'avis-du-tram', 208.5, 446.5, 3, "l'avis du portail, sur le trottoir est, tourné vers la voie et vers la caméra: la rame passe, pas les piétons; il dit pourquoi l'on s'arrête devant un portail ouvert"),

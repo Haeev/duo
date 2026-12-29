@@ -15,13 +15,14 @@ Vrai rendu du jeu par l'Atelier. `avant-apres-*`: 22 m de large, à 12 h 15, 8 h
 | `cinquieme-avant-apres` | S19: style administration, numéros 501 à 511, plan de l'étage (alors contre le mur est; depuis, au mur nord, face au palier) |
 | `dortoir` | S07: 14 rue de la Lampisterie, quatre lits, à midi, 8 h 15 et 22 h 30, et sa porte dans la rue |
 | `releve-six-points-avant-apres` | relecture de 21 h 25, à gauche 7c723454, à droite l'après: portail de jour et à 22 h 30 (2 m de trottoir à l'est), terrasse à 22 h 30, chantier derrière la palissade ouest, traverses du dépôt remontées hors du passage piéton, place sans pigeons la nuit |
-| `releve-monde-avant-apres` | arche (piles pleines, roue de la Compagnie à la place du cadran figé), étal de la marchande à 15 h (alors bâché dès 14 h; depuis, garni jusqu'à 19 h), marché du terre-plein à 22 h 30 (tonneau et caisses rentrés) |
+| `releve-monde-avant-apres` | arche (piles pleines, roue de la Compagnie à la place du cadran alors figé; depuis, le rendu tourne les aiguilles et le cadran est revenu: `arche-a-l-heure`), étal de la marchande à 15 h (alors bâché dès 14 h; depuis, garni jusqu'à 19 h), marché du terre-plein à 22 h 30 (tonneau et caisses rentrés) |
 | `releve-dortoir-plan` | le panneau du dortoir au nord de la porte du 14 (en haut), et le plan du cinquième revenu face au palier |
 | `chantier-ouest` | le chantier Belair derrière la palissade ouest, vu du quai 9 bis (en haut à gauche: caché par le siège), de la rue de la Compagnie (deux vues) et de la rue du Terminus |
 | `feux-de-nuit` | tout à 22 h 30, après la fusion du rendu, de gauche à droite et de haut en bas: parvis, marché, cochers, chantier du boulevard, veilleur du siège, rue des Aiguilleurs (le rempailleur vient d'éteindre), cour de la loge, terrasse de la brasserie encore ouverte, Cité, quai 9, refuge de la Lampisterie, fontaine du bas de la place |
 | `nuit-metropole` | parvis de jour et à 22 h 15 (étal de tourtes ou feu des porteurs, avis du dortoir à côté du réverbère); à 22 h 30, candélabre et colonne d'affiches au coin du boulevard, angle de la Cité; étal de tourtes du soir à 21 h; feu des balayeurs à 23 h 30, hors du passage; feu du veilleur du siège; quai 9 de jour (bancs, liste des objets trouvés) |
 | `carrefours-et-trottoirs` | carrefour de la Lampisterie (refuge et candélabre) et bas de la place (fontaine), à midi et à 22 h 30; portail du tram avec sa grille de voie; passage de la maison des Tramways fermé par une palissade; chaises et bois du rempailleur rangés contre la façade; feu des balayeurs hors du passage |
 | `carrefours-la-nuit-avant-apres` | à 22 h 30, 24 m de large, par paires avant et après: Compagnie et Aiguilleurs, coude de la Compagnie, Horloge et Buffet, Horloge et boulevard, Lampisterie et Voyageurs, Voyageurs et Buffet, Terminus et Aiguilleurs, Terminus et Buffet; un candélabre de plus à chacun |
+| `arche-a-l-heure` | le cadran de l'arche à 8 h 20, 15 h 40 et 21 h 05: ses aiguilles suivent l'heure du monde |
 
 À voir encore:
 

@@ -9266,12 +9266,12 @@
    "file": "ville-places.glb",
    "pourquoi": "dit « gare » au-dessus du porche, on passe dessous",
    "size": {
-    "d": 0.317,
+    "d": 0.313,
     "h": 6.617,
     "w": 7.16
    },
    "source": "mobilier-ville-2",
-   "triangles": 644
+   "triangles": 556
   },
   "station-arch-pier": {
    "budget": 120,

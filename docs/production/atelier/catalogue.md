@@ -216,7 +216,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `tableau-du-personnel` | Tableau du personnel | panneau | 1,04 x 0,06 x 1,96 | 1 x 1 | read | 0 | 0 |
 | `trophee-tenues` | Mannequin de couture | panneau | 0,5 x 0,5 x 1,6 | 1 x 1 | - | 0 | 0 |
 | `angle-de-caisse` | Angle de caisse | structure | 0,14 x 0,14 x 2,15 | 1 x 1 | - | 0 | 0 |
-| `arche-du-porche` | Arche du porche | structure | 7,16 x 0,32 x 6,62 | 8 x 1 | - | 0 | 0 |
+| `arche-du-porche` | Arche du porche | structure | 7,16 x 0,31 x 6,62 | 8 x 1 | - | 0 | 0 |
 | `ascenseur-a-grille` | Ascenseur à grille | structure | 1,94 x 0,8 x 2,81 | 2 x 1 | - | 0 | 0 |
 | `bordure-de-carre` | Bordure de carré | structure | 1 x 0,07 x 0,18 | 1 x 1 | - | 23 | 0 |
 | `bouche-de-tunnel` | Sortie du tunnel | structure | 3,62 x 0,34 x 0,7 | 5 x 1 | passage | 1 | 0 |
