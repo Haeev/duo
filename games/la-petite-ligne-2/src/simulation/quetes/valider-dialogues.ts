@@ -8,7 +8,13 @@ import type { PlaceContent } from '../../donnees/charger';
 import type { DialogueDef } from '../../donnees/schemas/dialogue';
 import type { QuestStepDef } from '../../donnees/schemas/quete';
 import type { Condition, Effect } from '../../donnees/schemas/regles';
-import { giftGuards, givesSomething, guardsAgainst, takesForDuo } from '../dialogues/dons-uniques';
+import {
+  claimsForOne,
+  giftGuards,
+  givesSomething,
+  guardsAgainst,
+  takesForNothing,
+} from '../dialogues/dons-uniques';
 import { prerequisites } from './moteur';
 
 /**
@@ -150,19 +156,24 @@ function checkGifts(dialogue: DialogueDef, opened: readonly StepRef[], report: R
     );
 }
 
-/** Ce qui est pris pour le duo se retient par un fait qu'une garde du dialogue exclut. */
+/** Ce qui est pris sans retour, ou réservé à un seul des deux, est fermé à l'autre par une garde. */
 function checkTakings(dialogue: DialogueDef, report: Report): void {
   if (dialogue.once === 'duo') return;
   const guards = giftGuards(dialogue);
-  const open = blocksOf(dialogue).some(
-    (b) =>
-      takesForDuo(b.effects) && !guards.some((c) => b.effects.some((e) => guardsAgainst(c, e))),
+  const open = blocksOf(dialogue).filter(
+    (b) => !guards.some((c) => b.effects.some((e) => guardsAgainst(c, e))),
   );
-  if (open)
+  if (open.some((b) => takesForNothing(b.effects)))
     report(
       'prise-repetable',
       dialogue,
-      'prend un objet à chacun des deux joueurs s’ils lisent ensemble: exclus du `when` le fait écrit avec la prise',
+      'prend un objet à chacun des deux joueurs s’ils lisent ensemble: écris un fait avec la prise et exclus-le du `when`',
+    );
+  if (open.some((b) => claimsForOne(b.effects)))
+    report(
+      'part-repetable',
+      dialogue,
+      'donne la même part aux deux joueurs s’ils lisent ensemble: exclus du `when` le fait du duo écrit avec elle',
     );
 }
 

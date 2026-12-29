@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import type { PlayerIndex } from '../src/donnees/schemas/communs';
 import { eventsOn } from '../src/simulation/monde/agenda';
-import { journal } from '../src/simulation/quetes/lecture';
+import { glanceTarget, journal } from '../src/simulation/quetes/lecture';
 import { startTalk } from '../src/simulation/dialogues/conversation';
 import { idleInput } from '../src/simulation/noyau/entrees';
 import { countHeld } from '../src/simulation/regles/conditions';
@@ -450,5 +450,69 @@ describe('faire connaissance', () => {
     sim.world.minutes = 8 * 60;
     wait(sim, 0.4);
     expect(passed(sim, QUEST)).toContain('bruit-temoins');
+  });
+
+  /** Les visites ouvertes, Honorine pas encore entendue. */
+  function atHonorine(): Sim {
+    const sim = arrival();
+    sim.world.minutes = 600;
+    wait(sim, 0.4);
+    return sim;
+  }
+  const half = (p: PlayerIndex): string => `aubrune.voisins.honorine-moitie.j${String(p)}`;
+
+  it('les deux devant Honorine au même pas: une moitié chacun, l’étape se franchit (BJ01)', () => {
+    const sim = atHonorine();
+    for (const p of [0, 1] as const) {
+      visit(sim, p, 'honorine');
+      const debut = content.places.aubrune?.dialogues.find((d) => d.id === 'honorine-debut');
+      expect(startTalk(contextOf(sim), p, 'honorine', debut)).toBe(true);
+    }
+    const next = (player: PlayerIndex) => ({ player, intent: { type: 'talk_next' } as const });
+    for (let i = 0; i < 4; i++)
+      advance(sim, [idleInput(sim.world.tick), idleInput(sim.world.tick)], [next(0), next(1)]);
+    const { memory } = sim.world.progress;
+    expect([memory[half(0)]?.v, memory[half(1)]?.v]).toEqual([true, undefined]);
+    for (const p of [0, 1] as const) act(sim, p, { type: 'talk_close' });
+    wait(sim, 0.4);
+    for (const p of [0, 1] as const)
+      if (!passed(sim, QUEST).includes('honorine')) talk(sim, p, 'honorine');
+    expect(passed(sim, QUEST)).toContain('honorine');
+  });
+
+  for (const player of [0, 1] as const)
+    it(`une partie où les deux ont eu le début: J${String(player + 1)} entend quand même la fin (BJ01)`, () => {
+      const sim = atHonorine();
+      remember(contextOf(sim), 'aubrune.voisins.honorine-debut', true, 'duo');
+      for (const p of [0, 1] as const) remember(contextOf(sim), half(p), true, p);
+      expect(talk(sim, player, 'honorine')[0]).toBe('honorine-suite#n1');
+      wait(sim, 0.4);
+      expect(passed(sim, QUEST)).toContain('honorine');
+    });
+
+  it('les deux versions racontées en même temps: la seconde n’est pas réclamée pour rien (BH03)', () => {
+    const sim = atDenials();
+    sim.world.progress.quests[QUEST]?.passed?.push(
+      'bruit-ambroise-dementi',
+      'bruit-honorine-dementi',
+    );
+    remember(contextOf(sim), 'aubrune.bruit.ambroise-entendu.j0', true, 0);
+    remember(contextOf(sim), 'aubrune.bruit.honorine-entendu.j1', true, 1);
+    wait(sim, 0.4);
+    for (const p of [0, 1] as const) {
+      visit(sim, p, 'jeanne');
+      expect(startTalk(contextOf(sim), p, 'jeanne')).toBe(true);
+    }
+    const next = (player: PlayerIndex) => ({ player, intent: { type: 'talk_next' } as const });
+    advance(sim, [idleInput(sim.world.tick), idleInput(sim.world.tick)], [next(0), next(1)]);
+    expect(sim.world.players[1].talk?.node).toBe('n3');
+  });
+
+  it('plus de constat: le repère mène chez Firmin, pas chez le témoin (BI04)', () => {
+    const sim = atDenials();
+    act(sim, 0, { type: 'quest_track', quest: QUEST });
+    expect(glanceTarget(sim.world, sim.content, 0)?.target.id).toBe('ambroise');
+    for (const p of sim.world.players) removeAccepted(sim.content, p, CONSTAT, 1);
+    expect(glanceTarget(sim.world, sim.content, 0)?.target.id).toBe('firmin');
   });
 });

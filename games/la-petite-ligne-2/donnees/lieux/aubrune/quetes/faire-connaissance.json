@@ -543,7 +543,7 @@
         {
           "id": "bruit-demain",
           "objective": "Le bourg te connaît. Jeanne prépare un second pari pour demain, une fois votre nuit à la pension passée.",
-          "doneText": "La nuit est passée : Jeanne a un autre pari.",
+          "doneText": "Jeanne tient un autre pari, sur la place.",
           "target": {
             "point": "pension-lit-a"
           },
@@ -1147,7 +1147,10 @@
                   }
                 }
               ],
-              "text": "Plus un seul constat en poche. Firmin en a gardé le modèle: demande-lui-en un autre, sur le quai."
+              "text": "Plus un seul constat en poche. Firmin en a gardé le modèle: demande-lui-en un autre, sur le quai.",
+              "target": {
+                "villager": "firmin"
+              }
             }
           ],
           "doneText": "Ambroise a lu : le képi, « avalé d'un trait ».",
@@ -1195,7 +1198,10 @@
                   }
                 }
               ],
-              "text": "Plus un seul constat en poche. Firmin en a gardé le modèle: demande-lui-en un autre, sur le quai."
+              "text": "Plus un seul constat en poche. Firmin en a gardé le modèle: demande-lui-en un autre, sur le quai.",
+              "target": {
+                "villager": "firmin"
+              }
             }
           ],
           "doneText": "Honorine l'a lu : Firmin a recraché son képi, le pauvre.",
