@@ -207,15 +207,17 @@ export function createSkittlesTable(
         gauge = null;
       } else if (event.type === 'skittles_waiting') awaited[event.player] = event.on;
       else if (event.type === 'skittles_left') {
+        // Le lanceur sorti, celui qui guettait garde l'annonce qu'il a faite; la sienne part avec lui.
+        if (throwerOf(ballNo) !== event.player) announced = -1;
         present[event.player] = false;
         // Sorti, on n'attend plus son écran: l'autre doit pouvoir lancer.
         awaited[event.player] = false;
-        // Comme chez l'hôte: son annonce part avec lui.
-        announced = -1;
       } else if (event.type === 'skittles_ended') {
         invite = null;
         ended = event;
         started = null;
+        // Boule lâchée au moment où l'autre quittait: l'hôte ne la jouera pas, elle revient sur la ligne.
+        if (show?.hostMask === null) show = null;
         awaited.fill(false);
         present[0] = false;
         present[1] = false;

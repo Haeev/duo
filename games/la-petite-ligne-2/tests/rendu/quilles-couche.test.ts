@@ -25,7 +25,7 @@ function lane() {
   const run = (seconds: number): void => {
     for (let t = 0; t < seconds; t += 0.05) {
       table.frame(0.05);
-      layer.update(table, 0.05);
+      layer.update(table);
     }
   };
   tell({
@@ -60,7 +60,11 @@ function lane() {
     const show = table.show();
     return show === null || table.model === null ? 0 : showSeconds(table.model, show.roll);
   };
-  return { table, layer, node, tell, run, first, second, flagOn, roll, seconds };
+  const standing = game.scoring.announceable.find(
+    (id) => game.pins.layout.findIndex((pin) => pin.id === id) > 1,
+  );
+  if (standing === undefined) throw new Error('aucune quille debout');
+  return { table, layer, node, tell, run, first, second, standing, flagOn, roll, seconds };
 }
 
 describe('quilles à l’écran, d’une boule à l’autre', () => {
@@ -87,6 +91,32 @@ describe('quilles à l’écran, d’une boule à l’autre', () => {
     const up = new Vector3(0, 1, 0);
     for (let i = 0; i < 9; i++)
       expect(up.clone().applyQuaternion(l.node(`quille-${String(i)}`).quaternion).y).toBeCloseTo(1);
+  });
+
+  it('EX02: annoncée pendant que la boule roule, la quille debout porte déjà son fanion', () => {
+    const l = lane();
+    // Les deux premières quilles tombent (`fallenMask` 3): `second` peut en être; on en prend une debout.
+    const standing = l.standing;
+    l.roll(0);
+    l.run(0.3);
+    l.tell({ type: 'skittles_announced', player: 0, pin: standing });
+    l.run(0.1);
+    expect(l.table.ready()).toBe(false);
+    expect(l.flagOn(standing)).toBe(true);
+  });
+
+  it('EX05: à la pause, la boule arrêtée ne tourne pas sur place', () => {
+    const l = lane();
+    l.roll(0);
+    l.run(0.5);
+    const ball = l.node('boule');
+    const [turn, place] = [ball.quaternion.clone(), ball.position.clone()];
+    // Le temps de la partie est arrêté; les images, elles, continuent.
+    for (let i = 0; i < 10; i++) l.layer.update(l.table);
+    expect(ball.position.distanceTo(place)).toBe(0);
+    expect(ball.quaternion.angleTo(turn)).toBeLessThan(1e-6);
+    l.run(0.1);
+    expect(ball.quaternion.angleTo(turn), 'elle repart en roulant').toBeGreaterThan(0.01);
   });
 
   it('partie finie: le fanion se range, la boule reste à sa place', () => {

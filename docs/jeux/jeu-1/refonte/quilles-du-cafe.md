@@ -96,7 +96,7 @@ Repère de la planche: `u` le long de la piste (0 à la ligne de lancer, butée 
 ## 10. Écran et HUD (caméra de la partie: lacet 270°, vers l'ouest, largeur 9 m, cible x 253,4, y 112,0; lanceur en bas, quilles en haut, ardoise au-dessus)
 
 - **En haut**: au centre « Boule 3 / 6 · 17 points · Record 54 » (et « Seul 50 » en solo); à gauche le tronc (« Tronc: 8,00 € », mise payée, « Pour l'honneur » s'il est vide); à droite le niveau à bulle (0 à 3 crans, flèche et chiffre), chez le lanceur seulement en duo.
-- **Dans le monde**: flèche de visée de 1 m au pied du lanceur; chez le guetteur, la trace pointillée jusqu'à l'arrêt de la boule; un fanion sur la quille annoncée (vu des deux); une quille touchée qui tient branle 0,5 s.
+- **Dans le monde**: flèche de visée de 1 m au pied du lanceur; chez le guetteur, la trace pointillée jusqu'à l'arrêt de la boule; un fanion sur la quille annoncée (vu des deux, dès que la quille est debout; l'annonce et son retrait se lisent aussi dans la consigne); une quille touchée qui tient branle 0,5 s.
 - **À droite du lanceur**: la jauge verticale à quatre bandes (gris « Mou », jaune « Doux », vert « Franc », rouge hachuré « Elle saute ! »: couleur et motif), l'effet dessous (flèche courbe, 0 à 2 chevrons). **En bas**: les touches du rôle, libellés selon la disposition réelle.
 - **Retours**: points qui montent au-dessus des quilles (« +7 »), bandeaux du § 9, petite secousse de 0,15 s (réglable) au Grand train et au Départ; carte de fin: total, lot (pièces qui sautent du tronc vers la bourse), record (craie qui s'efface et réécrit). Chaque geste a son son (§ 13).
 
