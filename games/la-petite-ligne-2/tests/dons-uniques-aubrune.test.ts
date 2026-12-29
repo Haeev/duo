@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { journal } from '../src/simulation/quetes/lecture';
 import { countHeld } from '../src/simulation/regles/conditions';
+import { DIALOGUES } from '../src/simulation/dialogues/reglages';
 import { recall, remember } from '../src/simulation/regles/memoire';
 import { giveItem } from '../src/simulation/sac/actions';
 import type { Sim } from '../src/simulation/noyau/pas';
@@ -68,7 +69,9 @@ describe('dons d’Odette', () => {
         }
         for (const p of order) act(sim, p, { type: 'talk_choose', option });
         expect(held(sim, item)).toBe(count);
-        // Le second n'est pas laissé devant une page morte.
+        // Le second a une réponse (BP03), et n'est pas laissé devant une page morte.
+        expect(sim.world.players[order[1]].talk?.node).toBe(DIALOGUES.alreadyDone.node);
+        act(sim, order[1], { type: 'talk_next' });
         expect(sim.world.players[order[1]].talk).toBeNull();
       });
   }
@@ -158,6 +161,8 @@ describe('les clarinettes d’Armand (C46, BS21)', () => {
     }
     for (const p of [0, 1] as const) act(sim, p, { type: 'talk_next' });
     expect(sim.world.players.map((p) => countHeld(p, 'clarinette'))).toEqual([1, 1]);
+    expect(sim.world.players[1].talk?.node).toBe(DIALOGUES.alreadyDone.node);
+    act(sim, 1, { type: 'talk_next' });
     expect(sim.world.players[1].talk).toBeNull();
     expect(recall(sim.world, `dialogues.aubrune.${dialogue.id}.j1`)?.v).toBe(true);
   });
