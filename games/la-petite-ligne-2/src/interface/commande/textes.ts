@@ -5,8 +5,13 @@ export const ORDER_TEXTS = {
   title: 'Commande de la semaine',
   due: 'À livrer samedi, jour {jour}',
   dueToday: 'À livrer aujourd’hui, avant {heure}',
+  /** Qui reçoit monte à bord avant le départ: les deux heures, pour qui a entendu l'autre. */
+  dueBeforeTrain: 'À livrer aujourd’hui, avant {heure} : le train part à {depart}',
+  dueClosed: 'Livraison finie pour aujourd’hui',
   /** Le guichet ferme pendant que l'écran est ouvert. */
   closing: 'C’est l’heure : on ne prend plus la commande. Le reste attendra samedi prochain.',
+  closingDone: 'C’est l’heure : on ne prend plus la commande. Tout est livré.',
+  rowClosed: 'Samedi prochain',
   pay: {
     chest: 'Payé à la livraison, au coffre commun',
     deliverer: 'Payé à la livraison, dans ta bourse',

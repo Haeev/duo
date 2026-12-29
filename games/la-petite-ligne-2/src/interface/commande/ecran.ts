@@ -22,7 +22,14 @@ import { portraitMarkup } from '../portrait';
 import { formatClock } from '../modeles';
 import { fill } from '../textes';
 import { createKeyReader, type KeysOf } from '../touches';
-import { entryKey, orderScreenModel, type OrderRow, type OrderScreenModel } from './modele';
+import {
+  closedModel,
+  entryKey,
+  orderScreenModel,
+  type OrderRow,
+  type OrderScreenModel,
+} from './modele';
+import { ordersOf } from '../../simulation/commandes/lecture';
 import { ORDER_REFUSALS, ORDER_TEXTS as T } from './textes';
 import './commande.css';
 
@@ -67,6 +74,8 @@ export function createOrderScreen(
   let openedAt = 0;
   let flash: { text: string; until: number } | null = null;
   let closingAt: number | null = null;
+  /** La commande telle qu'elle était guichet ouvert. */
+  let lastOpen: OrderScreenModel | null = null;
   let drawn = '';
   let model: OrderScreenModel | null = null;
 
@@ -90,7 +99,7 @@ export function createOrderScreen(
     return Math.max(0, ready);
   }
 
-  function rowNode(row: OrderRow, focused: boolean): HTMLElement {
+  function rowNode(row: OrderRow, focused: boolean, closed: boolean): HTMLElement {
     const thumb = el('span', { class: 'lpl-order-row__thumb' });
     thumb.innerHTML = itemThumb(row.item, row.name);
     const have = row.bag + row.store;
@@ -109,7 +118,7 @@ export function createOrderScreen(
             ])
           : el('span', {
               class: 'lpl-order-row__state lpl-order-row__state--miss',
-              text: fill(T.nothing, { n: row.left }),
+              text: closed ? T.rowClosed : fill(T.nothing, { n: row.left }),
             });
     const node = el(
       'div',
@@ -194,14 +203,21 @@ export function createOrderScreen(
       { class: 'lpl-order-rows', role: 'list' },
       m.rows.length === 0
         ? [el('p', { class: 'lpl-order-empty', text: T.empty })]
-        : m.rows.map((row) => rowNode(row, current?.kind === 'line' && current.id === row.id)),
+        : m.rows.map((row) =>
+            rowNode(row, current?.kind === 'line' && current.id === row.id, m.closed),
+          ),
     );
     const due =
       m.due === null
         ? ''
-        : m.closesAt !== null
-          ? fill(T.dueToday, { heure: formatClock(m.closesAt) })
-          : fill(T.due, { jour: m.due });
+        : m.closed
+          ? T.dueClosed
+          : m.closesAt !== null
+            ? fill(m.trainAt === null || m.trainAt === m.closesAt ? T.dueToday : T.dueBeforeTrain, {
+                heure: formatClock(m.closesAt),
+                depart: formatClock(m.trainAt ?? m.closesAt),
+              })
+            : fill(T.due, { jour: m.due });
     const main = el('section', { class: 'lpl-order-main' }, [
       el('header', { class: 'lpl-order-head' }, [
         el('div', { class: 'lpl-order-head__title' }, [
@@ -247,8 +263,11 @@ export function createOrderScreen(
       ]),
     ]);
     const mailEntry =
-      m.waiting.length === 0
-        ? el('p', { class: 'lpl-order-mail__none', text: T.mailNone })
+      m.waiting.length === 0 || m.closed
+        ? el('p', {
+            class: 'lpl-order-mail__none',
+            text: m.waiting.length === 0 ? T.mailNone : T.rowClosed,
+          })
         : el(
             'button',
             {
@@ -313,6 +332,7 @@ export function createOrderScreen(
     reading = null;
     flash = null;
     closingAt = null;
+    lastOpen = null;
     openedAt = now;
     drawn = '';
     layer.hidden = false;
@@ -342,7 +362,7 @@ export function createOrderScreen(
         // La première lettre remise s'ouvre tout de suite: on la lit en main propre.
         reading = event.letters[0] ?? null;
         focus = reading === null ? focus : `letter:${reading}`;
-      } else if (event.type === 'refused' && event.player === me) {
+      } else if (event.type === 'refused' && event.player === me && closingAt === null) {
         const text = ORDER_REFUSALS[event.reason];
         if (text !== undefined) flash = { text, until: now + FLASH_MS };
       } else return;
@@ -353,12 +373,19 @@ export function createOrderScreen(
       model = orderScreenModel(content, world, me, place);
       // Le joueur s'est éloigné: l'écran se ferme. Le guichet ferme: l'écran le dit d'abord.
       const gone = model === null || (!model.here && now - openedAt > openGuardMs);
+      if (model?.here === true) lastOpen = model;
       if (gone && model?.closed === true) {
-        if (closingAt === null) {
+        const done = (lastOpen ?? model).rows.every((row) => row.done);
+        const says = ordersOf(content, place)?.desk.says[done ? 'thanks' : 'partial'] ?? '';
+        model = closedModel(lastOpen ?? model, model.letters, says);
+        // Une lettre ouverte se lit jusqu'au bout: l'annonce attend qu'on la repose.
+        if (reading !== null) closingAt = null;
+        else if (closingAt === null) {
           closingAt = now + CLOSING_MS;
-          flash = { text: T.closing, until: closingAt };
+          flash = { text: done ? T.closingDone : T.closing, until: closingAt };
+          drawn = '';
         }
-        if (now < closingAt) {
+        if (closingAt === null || now < closingAt) {
           draw(model, now);
           return;
         }

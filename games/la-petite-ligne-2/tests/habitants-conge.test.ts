@@ -179,9 +179,31 @@ describe('les soirs de fête, elle rentre à pied (AZ02)', () => {
     expect(text('rosalie', 'foot', 27, 120)).toMatch(/Bonne nuit/);
     expect(text('rosalie', 'foot', 6, 881)).not.toMatch(/Bonne nuit/);
     for (const at of [881, 1320]) expect(text('rosalie', 'foot', 13, at)).not.toMatch(/vous deux/);
-    // Le Contrôleur ne redit pas la même phrase deux matins de suite.
-    const mornings = [3, 4, 5].map((day) => text('anatole', 'train', day, 342));
-    expect(new Set(mornings).size).toBe(3);
+    // Le Contrôleur ne redit pas la même phrase deux départs de suite.
+    const turns = [0, 1, 2].map((turn) =>
+      farewellText(content, AUBRUNE, 'anatole', 'train', quietAubrune(content, 342).world, turn),
+    );
+    expect(new Set(turns).size).toBe(3);
+  });
+
+  it('un visiteur de quatorze en quatorze jours ne redit pas la même phrase (BK07)', () => {
+    const sim = beside(SATURDAY, 874);
+    const turns: unknown[] = [];
+    // Deux samedis sans fête, à quatorze jours: un tour lu sur le jour retomberait sur le même.
+    for (const day of [SATURDAY, SATURDAY + 14, SATURDAY + 28]) {
+      sim.world.common.day = day;
+      sim.world.minutes = 700;
+      wait(sim, 30);
+      sim.world.minutes = 874.5;
+      for (const p of [0, 1] as const)
+        Object.assign(sim.world.players[p].body, { x: rosalie(sim).x + p + 1, y: rosalie(sim).y });
+      for (let i = 0; i < 20 * 30 && rosalie(sim).presence !== 'away'; i++) {
+        stepHeld(sim, []);
+        for (const e of sim.events)
+          if (e.type === 'talk_ended' && e.player === 0) turns.push(e.turn ?? 0);
+      }
+    }
+    expect(turns).toEqual([0, 1, 2]);
   });
 
   it('dit au revoir sans parler d’un train', () => {
