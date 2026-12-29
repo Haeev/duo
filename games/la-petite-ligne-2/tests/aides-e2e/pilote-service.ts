@@ -39,7 +39,8 @@ const PILOT = {
   lagRange: [100, 1_500],
   /**
    * Après un mini-jeu, le jeu verrouille Espace un instant exprès (`actReleaseGuardMs`): on attend
-   * ce temps, en plus du retard, comme un joueur qui relève la tête (ms).
+   * ce temps, en plus du retard. Un appui neuf donné là est avalé sans un signe: en attente du lot K
+   * (décision du 2026-12-29: le retenir et le jouer à la fin du verrou), cette attente partira alors.
    */
   afterGame: 600,
   /** Part d'une nouvelle mesure du retard dans l'estimation. */
@@ -183,7 +184,7 @@ export async function playServiceByKeys(
     // Un appui entre deux images longues se perd: tenu, puis on attend que l'hôte réponde.
     const act = async (code: string, name: string, state: ReadonlyService): Promise<void> => {
       const before = signature(state, player);
-      const from = await look();
+      const [from, shownFrom] = await Promise.all([look(), side.aim(player)]);
       await side.press(code, PILOT.press);
       const until = Date.now() + PILOT.answer;
       let answered = false;
@@ -194,14 +195,16 @@ export async function playServiceByKeys(
       }
       if (answered) done[player].push(name);
       else {
-        const to = await look();
+        const [to, shownTo] = await Promise.all([look(), side.aim(player)]);
         const why = from === null || to === null ? 'gone' : whyLost(from, to, player);
         lost[player].push({ offer: name, why });
-        const at = (w: typeof from): string =>
+        const at = (w: typeof from, shown: typeof shownFrom): string =>
           w === null
             ? '?'
-            : `${w.world.players[player].body.x.toFixed(2)},${w.world.players[player].body.y.toFixed(2)} vise ${aimOf(w, player)?.id ?? 'rien'} travail ${serviceOf(w)?.state.work[player]?.kind ?? 'aucun'}`;
-        log(`joueur ${String(player)}, appui perdu: ${name} (${why}), ${at(from)}, puis ${at(to)}`);
+            : `${w.world.players[player].body.x.toFixed(2)},${w.world.players[player].body.y.toFixed(2)} vise ${aimOf(w, player)?.id ?? 'rien'} (son écran: ${shown?.id ?? 'rien'}) travail ${serviceOf(w)?.state.work[player]?.kind ?? 'aucun'}`;
+        log(
+          `joueur ${String(player)}, appui perdu: ${name} (${why}), ${at(from, shownFrom)}, puis ${at(to, shownTo)}`,
+        );
       }
     };
     let goal = '';
