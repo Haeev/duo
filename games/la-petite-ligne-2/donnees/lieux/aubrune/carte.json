@@ -7580,26 +7580,5 @@
       "opens": [{ "type": "remembered", "key": "aubrune.verrou.v10", "equals": true }],
       "says": "La porte de l'escalier de service est fermée. Pas encore: la cachette d'Émile d'abord, au fond, à deux."
     }
-  },
-  "musicZones": [
-    {
-      "name": "riviere",
-      "polygon": [
-        [168, 124],
-        [250, 124],
-        [274, 126],
-        [294, 128.5],
-        [318, 132.8],
-        [322, 148.5],
-        [286, 141.5],
-        [248, 138.5],
-        [204, 138.5],
-        [190, 139.1],
-        [190, 143],
-        [178, 143],
-        [178, 139.7],
-        [168, 140.1]
-      ]
-    }
-  ]
+  }
 }
