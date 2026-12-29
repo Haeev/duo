@@ -2,7 +2,7 @@
 
 Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-2`): ne pas retoucher à la main, un test vérifie qu'il est à jour. Outil C2 de l'Atelier (`docs/production/atelier.md`). Planches à l'échelle: `pnpm atelier catalogue --famille <famille>`, une fiche: `pnpm atelier catalogue --fiche <identifiant>`.
 
-- 379 fiches de `donnees/commun/meubles/`, rangées par famille de pose (`donnees-src/pose/familles.json`).
+- 381 fiches de `donnees/commun/meubles/`, rangées par famille de pose (`donnees-src/pose/familles.json`).
 - Modèle: largeur le long de la façade x profondeur x hauteur, en mètres, mesurées sur le modèle livré (`assets/commun/decors/decors.json`).
 - Emprise: cases de 1 m déclarées par la fiche (largeur x profondeur), façade au sud.
 - Poses: exemplaires posés dans Aubrune (carte, intérieurs, mobilier de départ des logements).
@@ -21,7 +21,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `tabouret-sauge` | Tabouret sauge | siege | 0,34 x 0,36 x 0,46 | 1 x 1 | sit | 0 | 0 |
 | `banc` | Banc | banc | 1,7 x 0,53 x 0,88 | 2 x 1 | perform, sit | 17 | 0 |
 | `banc-d-eglise` | Banc d'église | banc | 2 x 0,86 x 0,97 | 2 x 1 | sit | 14 | 0 |
-| `banc-de-ferme` | Banc de ferme | banc | 1,86 x 0,36 x 0,45 | 2 x 1 | sit | 3 | 0 |
+| `banc-de-ferme` | Banc de ferme | banc | 1,86 x 0,36 x 0,45 | 2 x 1 | sit | 4 | 0 |
 | `banc-de-hall` | Banc de hall | banc | 1,94 x 0,61 x 0,98 | 2 x 1 | sit | 0 | 0 |
 | `banc-de-quai` | Banc de quai | banc | 2,03 x 0,61 x 1,1 | 2 x 1 | wait, sit | 0 | 1 |
 | `banc-de-table` | Banc de table | banc | 1,6 x 0,32 x 0,46 | 2 x 1 | sit | 4 | 0 |
@@ -195,7 +195,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `baratte-a-beurre` | Baratte à beurre | appoint | 0,38 x 0,39 x 0,9 | 1 x 1 | - | 1 | 0 |
 | `buches-d-interieur` | Bûches rangées | appoint | 0,5 x 0,6 x 0,31 | 1 x 1 | - | 13 | 0 |
 | `cagette-de-fruits-taches` | Fruits tachés, pour qui veut | appoint | 0,63 x 0,43 x 0,27 | 1 x 1 | harvest | 0 | 0 |
-| `caisse` | Caisse | appoint | 0,74 x 0,54 x 0,6 | 1 x 1 | - | 19 | 0 |
+| `caisse` | Caisse | appoint | 0,74 x 0,54 x 0,6 | 1 x 1 | - | 20 | 0 |
 | `caisse-a-un-euro` | Caisse à fouiller | appoint | 0,74 x 0,54 x 0,6 | 1 x 1 | harvest | 0 | 0 |
 | `caisse-de-legumes` | Cagette de légumes | appoint | 0,63 x 0,43 x 0,27 | 1 x 1 | - | 13 | 0 |
 | `cartons-d-archives` | Cartons d'archives | appoint | 0,93 x 0,73 x 0,87 | 1 x 1 | - | 0 | 0 |
@@ -211,7 +211,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `seau` | Seau | appoint | 0,31 x 0,3 x 0,41 | 1 x 1 | - | 24 | 0 |
 | `tas-de-bois` | Tas de bois | appoint | 0,85 x 0,46 x 0,78 | 1 x 1 | gather | 3 | 0 |
 | `tas-de-buches` | Tas de bûches | appoint | 0,74 x 0,86 x 0,54 | 1 x 1 | - | 4 | 0 |
-| `tonneau` | Tonneau | appoint | 0,59 x 0,62 x 0,85 | 1 x 1 | - | 7 | 0 |
+| `tonneau` | Tonneau | appoint | 0,59 x 0,62 x 0,85 | 1 x 1 | - | 9 | 0 |
 | `tonneau-de-fins-de-serie` | Fins de série, une par jour | appoint | 0,48 x 0,49 x 0,46 | 1 x 1 | harvest | 0 | 1 |
 | `tonneau-des-quilles` | Tonneau des quilles | appoint | 0,59 x 0,62 x 0,85 | 1 x 1 | skittles | 1 | 0 |
 | `tonnelet` | Tonnelet | appoint | 0,48 x 0,49 x 0,46 | 1 x 1 | - | 16 | 0 |
@@ -244,7 +244,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `angle-de-caisse` | Angle de caisse | structure | 0,14 x 0,14 x 2,15 | 1 x 1 | - | 0 | 0 |
 | `arche-du-porche` | Arche du porche | structure | 7,16 x 0,31 x 6,62 | 8 x 1 | - | 0 | 0 |
 | `ascenseur-a-grille` | Ascenseur à grille | structure | 1,94 x 0,8 x 2,81 | 2 x 1 | - | 0 | 0 |
-| `bordure-de-carre` | Bordure de carré | structure | 1 x 0,07 x 0,18 | 1 x 1 | - | 23 | 0 |
+| `bordure-de-carre` | Bordure de carré | structure | 1 x 0,07 x 0,18 | 1 x 1 | - | 29 | 0 |
 | `bouche-de-tunnel` | Sortie du tunnel | structure | 5 x 0,8 x 1,25 | 5 x 1 | passage | 1 | 0 |
 | `cloche` | Cloche | structure | 1 x 1 x 1,74 | 1 x 1 | - | 1 | 0 |
 | `colonne-de-marbre` | Colonne de marbre | structure | 0,8 x 0,8 x 3,6 | 1 x 1 | - | 0 | 0 |
@@ -269,12 +269,13 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `potelets-a-cordon` | Potelets à cordon | structure | 1,95 x 0,26 x 0,98 | 2 x 1 | - | 0 | 0 |
 | `abreuvoir-de-pierre` | Abreuvoir de pierre | exterieur | 0,96 x 0,81 x 1,17 | 1 x 1 | - | 1 | 0 |
 | `abri-de-tram` | Abri de tram | exterieur | 2,98 x 1,63 x 2,73 | 3 x 2 | wait, sit | 0 | 2 |
-| `arrosoir-de-zinc` | Arrosoir de zinc | exterieur | 0,25 x 0,8 x 0,47 | 1 x 1 | - | 3 | 0 |
+| `arrosoir-de-zinc` | Arrosoir de zinc | exterieur | 0,25 x 0,8 x 0,47 | 1 x 1 | - | 4 | 0 |
 | `beche-plantee` | Bêche plantée | exterieur | 0,33 x 0,23 x 1,1 | 1 x 1 | - | 1 | 0 |
 | `bidon-d-huile` | Bidon d'huile | exterieur | 0,74 x 0,54 x 0,74 | 1 x 1 | - | 0 | 0 |
 | `boite-aux-lettres` | Boîte aux lettres | exterieur | 0,38 x 0,34 x 1,39 | 1 x 1 | - | 2 | 0 |
 | `boite-aux-lettres-de-ville` | Boîte aux lettres | exterieur | 0,42 x 0,27 x 1,45 | 1 x 1 | - | 0 | 0 |
 | `borne-kilometrique` | Borne kilométrique | exterieur | 0,48 x 0,26 x 0,8 | 1 x 1 | - | 1 | 0 |
+| `brasero-eteint` | Brasero éteint | exterieur | 0,79 x 0,8 x 0,91 | 1 x 1 | - | 1 | 0 |
 | `butee-de-quilles` | Fond de piste des quilles | exterieur | 1 x 1,5 x 0,33 | 1 x 2 | - | 1 | 0 |
 | `butoir-de-voie` | Butoir de voie | exterieur | 1,96 x 0,92 x 0,94 | 2 x 1 | - | 0 | 0 |
 | `cabane-a-outils` | Cabane à outils | exterieur | 1,7 x 1,68 x 2 | 2 x 2 | - | 1 | 0 |
@@ -357,12 +358,12 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `poteau-de-guirlande` | Poteau de guirlande | fete | 0,09 x 0,13 x 3,05 | 1 x 1 | - | 1 | 0 |
 | `tonneau-en-perce` | Tonneau en perce | fete | 0,69 x 0,79 x 1,11 | 1 x 1 | - | 2 | 0 |
 | `bois-echoue` | Bois échoué | nature | 0,93 x 0,89 x 0,16 | 1 x 1 | - | 2 | 0 |
-| `bouleau` | Bouleau | nature | 2,6 x 2,31 x 5,98 | 1 x 1 | harvest | 0 | 0 |
-| `branches` | Branches mortes | nature | 0,89 x 0,95 x 0,26 | 1 x 1 | harvest | 2 | 0 |
-| `buisson` | Buisson | nature | 1,16 x 1,12 x 0,78 | 1 x 1 | - | 14 | 0 |
-| `caillou` | Caillou | nature | 0,61 x 0,46 x 0,19 | 1 x 1 | harvest | 10 | 0 |
+| `bouleau` | Bouleau | nature | 2,6 x 2,31 x 5,98 | 1 x 1 | harvest | 2 | 0 |
+| `branches` | Branches mortes | nature | 0,89 x 0,95 x 0,26 | 1 x 1 | harvest | 7 | 0 |
+| `buisson` | Buisson | nature | 1,16 x 1,12 x 0,78 | 1 x 1 | - | 23 | 0 |
+| `caillou` | Caillou | nature | 0,61 x 0,46 x 0,19 | 1 x 1 | harvest | 15 | 0 |
 | `chene` | Chêne | nature | 4,54 x 4,75 x 4,6 | 1 x 1 | harvest | 11 | 0 |
-| `coquelicots` | Coquelicots | nature | 0,59 x 0,68 x 0,54 | 1 x 1 | harvest | 2 | 0 |
+| `coquelicots` | Coquelicots | nature | 0,59 x 0,68 x 0,54 | 1 x 1 | harvest | 5 | 0 |
 | `coquilles-de-greve` | Coquilles sur la grève | nature | 0,68 x 0,63 x 0,09 | 1 x 1 | harvest | 3 | 0 |
 | `frene` | Frêne | nature | 3,59 x 3,82 x 6,64 | 1 x 1 | harvest | 0 | 0 |
 | `fruitier` | Arbre fruitier | nature | 4,26 x 4,3 x 3,17 | 1 x 1 | harvest | 0 | 0 |
@@ -370,21 +371,22 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `girolles` | Girolles | nature | 0,73 x 0,7 x 0,37 | 1 x 1 | harvest | 2 | 0 |
 | `gros-chene` | Gros chêne | nature | 6,29 x 6,59 x 5,81 | 2 x 2 | harvest | 2 | 0 |
 | `gros-rocher` | Gros rocher | nature | 1,42 x 1,42 x 0,96 | 2 x 2 | - | 2 | 0 |
-| `gros-rocher-moussu` | Gros rocher moussu | nature | 1,45 x 1,43 x 0,86 | 2 x 2 | - | 3 | 0 |
-| `herbes-hautes` | Herbes hautes | nature | 0,73 x 0,7 x 0,37 | 1 x 1 | - | 42 | 0 |
+| `gros-rocher-moussu` | Gros rocher moussu | nature | 1,45 x 1,43 x 0,86 | 2 x 2 | - | 4 | 0 |
+| `herbes-hautes` | Herbes hautes | nature | 0,73 x 0,7 x 0,37 | 1 x 1 | - | 61 | 0 |
 | `laisse-de-crue` | Laisse de crue | nature | 0,91 x 0,81 x 0,26 | 1 x 1 | harvest | 3 | 0 |
 | `limnees-de-l-etang` | Escargots d'eau vides | nature | 0,68 x 0,64 x 0,12 | 1 x 1 | harvest | 2 | 0 |
 | `mulettes-du-bief` | Mulettes de l'anse | nature | 0,62 x 0,61 x 0,06 | 1 x 1 | harvest | 2 | 0 |
 | `nenuphars` | Nénuphars | nature | 0,96 x 0,96 x 0,07 | 1 x 1 | - | 3 | 0 |
 | `nenuphars-larges` | Tache de nénuphars | nature | 1,85 x 1,85 x 0,08 | 2 x 2 | - | 2 | 0 |
 | `nenuphars-petits` | Nénuphars épars | nature | 0,88 x 0,82 x 0,03 | 1 x 1 | - | 2 | 0 |
+| `planche-du-cantonnier` | Planche envahie | nature | 0,73 x 0,7 x 0,37 | 1 x 1 | harvest | 1 | 0 |
 | `plumes-de-heron` | Plumes au bord de l'eau | nature | 0,88 x 0,82 x 0,35 | 1 x 1 | harvest | 3 | 0 |
 | `point-de-fouille` | Sol qui scintille | nature | 0,72 x 0,78 x 0,21 | 1 x 1 | harvest | 6 | 0 |
 | `pommier` | Pommier | nature | 4,26 x 4,3 x 3,17 | 1 x 1 | gather | 0 | 0 |
-| `pommier-d-automne` | Pommier | nature | 4,26 x 4,3 x 3,17 | 1 x 1 | harvest | 1 | 0 |
-| `rocher` | Rocher | nature | 0,93 x 0,7 x 0,48 | 1 x 1 | - | 6 | 0 |
-| `rocher-moussu` | Rocher moussu | nature | 0,96 x 0,88 x 0,5 | 1 x 1 | - | 5 | 0 |
-| `ronces` | Ronces à mûres | nature | 1,3 x 1,17 x 0,79 | 1 x 1 | harvest | 5 | 0 |
+| `pommier-d-automne` | Pommier | nature | 4,26 x 4,3 x 3,17 | 1 x 1 | harvest | 2 | 0 |
+| `rocher` | Rocher | nature | 0,93 x 0,7 x 0,48 | 1 x 1 | - | 8 | 0 |
+| `rocher-moussu` | Rocher moussu | nature | 0,96 x 0,88 x 0,5 | 1 x 1 | - | 6 | 0 |
+| `ronces` | Ronces à mûres | nature | 1,3 x 1,17 x 0,79 | 1 x 1 | harvest | 9 | 0 |
 | `ronces-maison` | Ronces | nature | 1,3 x 1,17 x 0,79 | 1 x 1 | harvest | 2 | 0 |
 | `roseaux` | Roseaux | nature | 0,78 x 0,73 x 1,73 | 1 x 1 | - | 4 | 0 |
 | `tessons-du-lavoir` | Tessons au fond de la rigole | nature | 0,78 x 0,58 x 0,03 | 1 x 1 | harvest | 2 | 0 |

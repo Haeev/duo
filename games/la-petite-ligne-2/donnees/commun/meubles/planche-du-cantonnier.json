@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "planche-du-cantonnier",
+  "name": "Planche envahie",
+  "model": "wild-herbs",
+  "pourquoi": "Ce qui repousse tout seul dans une planche de jardin que personne ne tient plus: une chose par saison.",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": false,
+  "placeable": false,
+  "series": null,
+  "bricks": [
+    {
+      "brick": "harvest",
+      "resource": "planche-du-cantonnier"
+    }
+  ],
+  "placement": {
+    "family": "nature"
+  }
+}
