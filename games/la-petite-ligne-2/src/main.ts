@@ -201,6 +201,7 @@ const ui =
   renderer === null
     ? null
     : createInterface({
+        storage,
         root: document.body,
         view: session.view,
         send: (intent) => {
