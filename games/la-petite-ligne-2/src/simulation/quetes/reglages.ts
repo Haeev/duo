@@ -32,6 +32,8 @@ export interface StorySettings {
   readonly maxLineSeconds: number;
   /** Longueur du `doneText`: au-delà, l'avis « À lire au carnet » n'a plus la place de le dire. */
   readonly doneTextMaxChars: number;
+  /** La même, s'il porte un deux-points: l'avis groupé le met sur la ligne de son étape. */
+  readonly doneTextColonMaxChars: number;
   /** Lieux en chantier: un `doneText` absent n'y est qu'une alerte de `pnpm analyser quetes`. */
   readonly doneTextPending: readonly string[];
   /** Vitesse de marche d'un habitant dans une scène (m/s). */
@@ -63,6 +65,7 @@ export const STORY: StorySettings = {
   soloReadSeconds: 8,
   maxLineSeconds: 20,
   doneTextMaxChars: 60,
+  doneTextColonMaxChars: 51,
   doneTextPending: [],
   villagerWalkSpeed: 1.4,
   maxWalkSeconds: 20,
