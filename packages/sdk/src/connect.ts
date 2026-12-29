@@ -591,7 +591,10 @@ function createContext<TAction extends string>(
 
   if (init.role === 'guest') {
     // Object.assign garde les accesseurs de `base` (état, réglages), qu'un étalement figerait.
-    const guestContext: GuestContext<TAction> = Object.assign(base, { role: 'guest' as const });
+    const guestContext: GuestContext<TAction> = Object.assign(base, {
+      role: 'guest' as const,
+      savesGuarded: guarded,
+    });
     return guestContext;
   }
 

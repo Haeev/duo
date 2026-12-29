@@ -103,7 +103,23 @@
       "x": 2.5,
       "y": 35.5,
       "rotation": 2,
-      "pourquoi": "la sortie, dans l'axe des rails: le seuil et ses deux bornes blanches se voient de loin dans le noir"
+      "pourquoi": "la sortie, dans l'axe des rails: son seuil de pierre claire, sur les 3 m où l'on passe"
+    },
+    {
+      "id": "tunnel-borne-o",
+      "type": "borne-de-tunnel",
+      "x": 0.5,
+      "y": 35.5,
+      "rotation": 2,
+      "pourquoi": "à l'ouest de la sortie, contre la paroi: elle borde les 3 m où l'on passe et se voit dans le noir"
+    },
+    {
+      "id": "tunnel-borne-e",
+      "type": "borne-de-tunnel",
+      "x": 4.5,
+      "y": 35.5,
+      "rotation": 2,
+      "pourquoi": "à l'est de la sortie, contre la paroi: elle borde les 3 m où l'on passe et se voit dans le noir"
     },
     {
       "id": "tunnel-plaque",

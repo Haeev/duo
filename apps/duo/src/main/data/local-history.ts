@@ -47,6 +47,11 @@ export const HistoryEntrySchema = v.object({
   outcome: v.nullable(v.picklist(['success', 'failure', 'draw', 'win-host', 'win-guest'])),
   progress: v.nullable(v.pipe(v.number(), v.minValue(0), v.maxValue(1))),
   stats: v.pipe(v.array(HistoryStatSchema), v.maxLength(HISTORY_LIMITS.stats)),
+  /**
+   * Date de l'autre machine, quand les deux horloges ne s'accordaient pas: l'une des deux est fausse,
+   * et rien ne dit laquelle sur le moment.
+   */
+  otherEnd: v.optional(DateSchema),
   /** Machines des deux joueurs; absent: séance inscrite par Duo 0.4. */
   members: v.optional(
     v.pipe(v.array(v.pipe(v.string(), v.minLength(1), v.maxLength(64))), v.maxLength(2)),
@@ -109,7 +114,17 @@ export function resultOf(entry: HistoryEntry): HistoryItemView['result'] {
 /** Ce qu'une entrée dit de la séance, sans la place ni les identifiants: commun aux deux machines. */
 function content(entry: HistoryEntry): string {
   const { endedAt, durationMs, reason, outcome, progress, stats, gameVersion, play } = entry;
-  return JSON.stringify([play, gameVersion, endedAt, durationMs, reason, outcome, progress, stats]);
+  return JSON.stringify([
+    play,
+    gameVersion,
+    endedAt,
+    durationMs,
+    reason,
+    outcome,
+    progress,
+    stats,
+    ...(entry.otherEnd === undefined ? [] : [entry.otherEnd]),
+  ]);
 }
 
 /** Empreinte courte: deux machines qui ont la même n'ont rien à s'envoyer. */
@@ -125,6 +140,9 @@ const REASON_RANK: Readonly<Record<HistoryEntry['reason'], number>> = {
   'guest-gone': 3,
   crash: 4,
 };
+
+/** Au-delà, les deux machines n'avaient pas la même heure. */
+const CLOCKS_AGREE_MS = 6 * 3_600_000;
 
 function first(...orders: readonly (() => number)[]): number {
   for (const order of orders) {
@@ -165,6 +183,10 @@ export function mergeEntries(
   );
   const end = byEnd <= 0 ? mine : theirs;
   const told = bySummary <= 0 ? mine : theirs;
+  const otherEnd = [mine.endedAt, theirs.endedAt, mine.otherEnd, theirs.otherEnd].find(
+    (date) =>
+      date !== undefined && Math.abs(Date.parse(date) - Date.parse(end.endedAt)) > CLOCKS_AGREE_MS,
+  );
   return {
     ...mine,
     gameVersion: end.gameVersion,
@@ -174,6 +196,7 @@ export function mergeEntries(
     outcome: told.outcome,
     progress: told.progress,
     stats: told.stats,
+    ...(otherEnd === undefined ? {} : { otherEnd }),
     ...((mine.members ?? theirs.members) === undefined
       ? {}
       : { members: mine.members ?? theirs.members }),
@@ -185,13 +208,16 @@ function sameEntry(a: HistoryEntry, b: HistoryEntry): boolean {
 }
 
 /**
- * Rang d'une séance. Écrite par une horloge en avance, elle est dans le futur: elle prend la date où
- * cette machine l'a inscrite, sinon elle resterait en tête et cacherait les soirées suivantes.
+ * Rang d'une séance: la plus tardive de ses deux dates qui ne soit pas dans le futur. Une horloge en
+ * retard ne la met pas au fond, une horloge en avance ne la laisse pas en tête, et l'ordre est le
+ * même sur les deux ordinateurs. Aucune date possible: celle où cette machine l'a inscrite.
  */
 function rankOf({ entry, seenAt }: Known, now: number): string {
   const limit = now + 86_400_000;
-  if (Date.parse(entry.endedAt) <= limit) return entry.endedAt;
-  return seenAt !== null && Date.parse(seenAt) <= limit ? seenAt : '';
+  const possible = (date: string | null | undefined): date is string =>
+    date !== null && date !== undefined && Date.parse(date) <= limit;
+  const dates = [entry.endedAt, entry.otherEnd].filter(possible).sort();
+  return dates.at(-1) ?? (possible(seenAt) ? seenAt : '');
 }
 
 /** Fichiers lus en même temps au plus. */

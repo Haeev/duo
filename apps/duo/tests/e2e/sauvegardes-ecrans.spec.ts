@@ -137,6 +137,21 @@ const intentions = (page: Page): Promise<string[]> =>
     () => (globalThis as { __fauxPontIntentions?: string[] }).__fauxPontIntentions ?? [],
   );
 
+/** Entrée est ignorée 300 ms après un changement d'écran (`keyboard.ts`): un joueur lit d'abord. */
+const enter = async (page: Page): Promise<void> => {
+  await page.waitForTimeout(350);
+  await page.keyboard.press('Enter');
+};
+
+/** Arguments envoyés avec cette intention, dans l'ordre. */
+const sentWith = async (page: Page, channel: string): Promise<unknown[]> => {
+  const channels = await intentions(page);
+  const args = await page.evaluate(
+    () => (globalThis as { __fauxPontArguments?: unknown[] }).__fauxPontArguments ?? [],
+  );
+  return args.filter((_, index) => channels[index] === channel);
+};
+
 test('HX03: deux parties sans lien: montrées aux deux, l’hôte choisit au clavier', async () => {
   const page = await open('salon-choix', { width: 1536, height: 1000 });
   await expect(page.getByTestId('sauvegarde-note')).toContainText('deux parties différentes');
@@ -152,16 +167,18 @@ test('HX03: deux parties sans lien: montrées aux deux, l’hôte choisit au cla
   await expect(page.getByTestId('salon-pret')).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page.getByTestId('choix-partie')).toHaveCount(2);
-  for (let step = 0; step < 12; step += 1) {
+  let label: string | null | undefined = null;
+  for (let step = 0; step < 12 && label?.includes('jour 40') !== true; step += 1) {
     await page.keyboard.press('Tab');
-    const label = await page.evaluate(() => document.activeElement?.getAttribute('aria-label'));
-    if (label?.includes('jour 40') === true) break;
+    label = await page.evaluate(() => document.activeElement?.getAttribute('aria-label'));
   }
+  expect(label).toContain('jour 40');
   await page.keyboard.press('Enter');
   await expect(page.getByTestId('choix-parties')).toHaveCount(0);
   await expect(page.getByTestId('salon-pret')).toBeFocused();
   await expect(page.getByTestId('salon-pret')).toBeEnabled();
-  expect(await intentions(page)).toContain('salon:choose-save');
+  // Le jour 40 est la partie de l'autre ordinateur.
+  expect(await sentWith(page, 'salon:choose-save')).toEqual([{ keep: 'there' }]);
   await page.close();
   const guest = await open('salon-choix-invite', { width: 1280, height: 900 });
   await expect(guest.getByTestId('sauvegarde-note')).toContainText('C’est à Sacha de choisir');
@@ -380,4 +397,92 @@ test('ordinateur d’en face remplacé, ou sauvegarde illisible chez lui', async
   await fits(unread);
   await shot(unread, '21-sauvegarde-illisible-en-face');
   await unread.close();
+});
+
+test('HA01, HC04: sauvegarde retrouvée nommée avant « Continuer », reprise confirmée', async () => {
+  const page = await open('salon-sauvegarde-retrouvee', { width: 1280, height: 900 });
+  await expect(page.getByTestId('sauvegarde-note')).toContainText('Aubrune, jour 41');
+  await expect(page.getByTestId('sauvegarde-note')).toContainText('Aubrune, jour 39');
+  await fits(page);
+  await shot(page, '31-sauvegarde-retrouvee');
+  await page.getByTestId('sauvegarde-retrouvee').click();
+  expect(await sentWith(page, 'salon:restore-save')).toEqual([{ id: 'b'.repeat(64) }]);
+  await page.getByTestId('sauvegarde-copies').click();
+  await expect(page.getByTestId('copies-davantage')).toBeVisible();
+  await page.getByTestId('copie-reprendre').first().click();
+  await expect(page.getByTestId('copie-choisie')).toContainText('Avancement');
+  await expect(page.getByTestId('copie-retour')).toBeFocused();
+  // Entrée ne reprend rien par accident.
+  await enter(page);
+  await expect(page.getByTestId('copies-liste')).toBeVisible();
+  expect(await sentWith(page, 'salon:restore-save')).toHaveLength(1);
+  await page.getByTestId('copie-reprendre').first().click();
+  await fits(page);
+  await shot(page, '32-reprendre-confirme-par-son-nom');
+  await page.getByTestId('copie-confirmer').click();
+  expect(await sentWith(page, 'salon:restore-save')).toHaveLength(2);
+  await expect(page.getByTestId('copie-confirmer')).toHaveCount(0);
+  await page.close();
+  const old = await open('salon-parties-anciennes');
+  await old.getByTestId('sauvegarde-copies').click();
+  await expect(old.getByTestId('copies-anciennes')).toBeVisible();
+  await old.close();
+});
+
+test('HA02, HA03, HA05: une fin non enregistrée se dit partout pareil', async () => {
+  for (const [scenario, id, text, name] of [
+    ['fin-perdue', 'fin-perdue', 'ne répond plus', '33-fin-perdue'],
+    ['fin-perdue-en-face', 'fin-perdue', 'sur l’ordinateur de Sacha', '34-fin-perdue-en-face'],
+    ['fin-en-cours', 'fin-en-cours', 'enregistre votre partie', '35-fin-en-cours'],
+    ['fin-sans-sauvegarde', 'fin-derniere', 'Rien n’a été enregistré', '36-rien-enregistre'],
+    ['arret', 'arret-jeu-derniere', 'Dernière sauvegarde', '37-plantage'],
+    ['arret-non-enregistre', 'arret-jeu-non-enregistree', 'plein', '38-plantage-non-enregistre'],
+  ] as const) {
+    const page = await open(scenario);
+    await expect(page.getByTestId(id)).toContainText(text);
+    await expect(page.getByText('Progression enregistrée')).toHaveCount(0);
+    await fits(page);
+    await shot(page, name);
+    await page.close();
+  }
+});
+
+test('HA04, HC02: disque muet: départ gardé, et la perte dite avant de quitter', async () => {
+  const salon = await open('salon-disque-muet', { width: 1280, height: 900 });
+  await expect(salon.getByTestId('salon-pret')).toBeDisabled();
+  await expect(salon.getByTestId('salon-aide')).toContainText('attendez avant de jouer');
+  await shot(salon, '39-salon-disque-muet');
+  await salon.close();
+  const pause = await open('pause-disque-muet');
+  await expect(pause.getByTestId('pause-sauvegarde')).toContainText('vous repartirez de cette');
+  await pause.getByTestId('pause-retour-salon').click();
+  await expect(pause.getByTestId('arret-texte')).toContainText('sera perdu');
+  await expect(pause.getByText('enregistre à l’aube')).toHaveCount(0);
+  await fits(pause);
+  await shot(pause, '40-arreter-disque-muet');
+  await pause.close();
+  const quit = await open('quitter-disque-muet');
+  await expect(quit.getByTestId('quitter-perte')).toContainText('sera perdu');
+  await shot(quit, '41-quitter-disque-muet');
+  await quit.close();
+  const closing = await open('fermeture-disque-muet');
+  await expect(closing.getByTestId('ecran-fermeture')).toContainText('essaie encore');
+  await closing.close();
+});
+
+test('HC07: le focus ne se perd ni en acceptant de jouer sans elle, ni en y renonçant', async () => {
+  const page = await open('salon-partie-pas-recue', { width: 1280, height: 900 });
+  await page.getByTestId('sauvegarde-sans-elle').focus();
+  await enter(page);
+  await expect(page.getByTestId('sans-elle-retour')).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(page.getByTestId('sans-elle-confirmer')).toBeFocused();
+  await enter(page);
+  await expect(page.getByTestId('sauvegarde-attendre')).toBeVisible();
+  await expect(page.getByTestId('salon-pret')).toBeFocused();
+  await page.getByTestId('sauvegarde-attendre').focus();
+  await enter(page);
+  await expect(page.getByTestId('sauvegarde-sans-elle')).toBeVisible();
+  await expect(page.getByTestId('salon-pret')).toBeFocused();
+  await page.close();
 });

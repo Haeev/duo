@@ -10,6 +10,7 @@
   {"id": "boite-jaune", "nom": "la boîte aux lettres jaune (matin)", "type": "histoire", "noeud": "boite-jaune", "x": 99.5, "y": 350.5, "acte": 1},
   {"id": "guichet-badges", "nom": "le guichet des badges (siège)", "type": "histoire", "noeud": "siege", "x": 40, "y": 322, "acte": 1},
   {"id": "brasserie", "nom": "la Brasserie du Terminus", "type": "commerce", "noeud": "brasserie", "x": 143, "y": 370, "acte": 1},
+  {"id": "dortoir", "nom": "le dortoir des cheminots (14 rue de la Lampisterie)", "type": "service", "noeud": "porte-cite-o", "x": 127, "y": 437.5, "acte": 1},
   {"id": "arret-gare", "nom": "l'arrêt « Gare »", "type": "service", "noeud": "arret-gare", "x": 208.5, "y": 366, "acte": 1}
  ],
  "points_nommes": [

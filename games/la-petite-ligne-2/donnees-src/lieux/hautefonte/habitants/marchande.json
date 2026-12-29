@@ -41,13 +41,13 @@
   },
   "stands": "place-so",
   "voice": "bouncy",
-  "pocketsFull": "Tu n'as plus un creux ! Vide-toi, je ne bouge pas avant midi.",
+  "pocketsFull": "Tu n'as plus un creux ! Vide-toi, je ne bouge pas avant ce soir.",
   "life": {
     "home": "cite-o",
     "schedule": [
       {
         "from": 420,
-        "to": 720,
+        "to": 1140,
         "at": {
           "object": "ville-etal-marchande",
           "side": "behind"
@@ -57,7 +57,7 @@
         "shop": "quatre-saisons"
       },
       {
-        "from": 720,
+        "from": 1140,
         "to": 420,
         "at": {
           "indoors": "cite-o"

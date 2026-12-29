@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "dit": "Se croiser dans la rue (outils/lieu/rues.ts): un meuble plein laisse 2 m d'affilée en travers de son trottoir, et rien de plein ne se pose sur un passage piéton, refuge compris. Une exception nomme un meuble (ou un préfixe terminé par un trait d'union) et dit pourquoi. Mètres.",
+  "libre": 2,
+  "passage": {
+    "largeur": 3,
+    "chaussee": 3
+  },
+  "exceptions": {
+    "trottoir": {
+      "hautefonte": [
+        {
+          "meubles": ["ville-palissade-"],
+          "raison": "une palissade ferme le bout de sa rue: c'est son rôle, personne ne passe au-delà"
+        },
+        {
+          "meubles": ["ville-chantier-", "ville-suite-"],
+          "raison": "derrière les palissades, hors du jeu: on les voit, on n'y marche pas"
+        },
+        {
+          "meubles": ["ville-marche-", "ville-abreuvoir-bd-n", "ville-station-fontaine"],
+          "raison": "le terre-plein du boulevard est un marché et une station de fiacres de 3 à 4 m de large, pas un trottoir: on s'y arrête, on marche sous les tilleuls en face"
+        },
+        {
+          "meubles": ["ville-terminus-refuge-colonne"],
+          "raison": "elle tient le bout est du refuge, long de 6 m; on le traverse par l'autre bout, sur le passage piéton"
+        },
+        {
+          "meubles": ["ville-portail-avis"],
+          "raison": "le trottoir de 2 m s'arrête deux pas plus loin contre la palissade: l'avis se lit là où l'on fait demi-tour"
+        }
+      ]
+    },
+    "passage": {}
+  }
+}

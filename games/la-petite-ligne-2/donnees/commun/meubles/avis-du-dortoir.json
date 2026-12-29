@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "id": "avis-du-dortoir",
+  "name": "Avis du dortoir",
+  "model": "chalk-board",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "pourquoi": "Qui débarque sans lit doit savoir où dormir: l'avis se lit à la sortie de la gare et près de la porte, qui ressemble à une porte d'immeuble.",
+  "series": null,
+  "bricks": [
+    {
+      "brick": "read",
+      "verb": "Lire l'avis",
+      "title": "Dortoir des cheminots",
+      "rotation": "season",
+      "texts": [
+        "14, rue de la Lampisterie: la rue au sud de la place, passé la rue du Terminus. Quatre lits, un poêle, une table. C'est gratuit pour les cheminots et les gardes de ligne. On fait son lit en partant."
+      ]
+    }
+  ],
+  "placement": {
+    "family": "panneau"
+  }
+}

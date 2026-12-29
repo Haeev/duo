@@ -354,6 +354,16 @@ describe('la chaîne du plan: le gabarit d’une pièce sans bâtiment', () => {
         escalier.jeu = { opens: [{ type: 'any', conditions: [heures] }], says: 'Fermé la nuit.' };
     });
     expect(await erreurs(horaire)).toBe('');
+    // KY03: un commerce peut rester fermé jour et nuit, tant que son commerçant n'est pas arrivé.
+    const commerce = lieuFactice((p) => {
+      vallonClos(p);
+      deuxNiveaux(p);
+      const [escalier] = p.interieurs.grotte?.escaliers ?? [];
+      if (escalier !== undefined) escalier.jeu = { shop: 'buvette' };
+    });
+    expect(await erreurs(commerce)).toMatch(
+      /l'escalier vers « grotte-basse » suit un commerce.*« time_is »/,
+    );
   });
 
   it('KT03: une cave qui a une porte sur la rue et un passage est une galerie', async () => {

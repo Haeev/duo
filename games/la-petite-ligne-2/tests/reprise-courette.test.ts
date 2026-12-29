@@ -3,7 +3,7 @@
 // close sur un joueur que le déblocage croirait libre.
 import { describe, expect, it } from 'vitest';
 import type { Sim } from '../src/simulation/noyau/pas';
-import { freePlayer } from '../src/simulation/noyau/deblocage';
+import { freeGround, freePlayer } from '../src/simulation/noyau/deblocage';
 import { bodyCollides, isBlockedCell } from '../src/simulation/noyau/grille';
 import { currentBlockers } from '../src/simulation/noyau/obstacles';
 import { createSim } from '../src/simulation/noyau/pas';
@@ -144,6 +144,24 @@ describe('reprise d’une partie enregistrée dans l’ancien tunnel', () => {
     expect(libre).toMatchObject({ x: QUAI.x, y: QUAI.y });
   });
 
+  it('KY06: quatre-vingts objets au sol ne coûtent qu’un parcours de la carte', () => {
+    const charge = (n: number, x: number): number => {
+      const avant = partie(AVANT_LA_SCENE);
+      const place = avant.world.places.aubrune;
+      if (place === undefined) throw new Error('état d’Aubrune absent');
+      for (let i = 0; i < n; i++)
+        place.ground.push({ id: 900 + i, stack: { item: 'bois', count: 1 }, x, y: 14 + i / 4 });
+      const t0 = performance.now();
+      freeGround(avant.content, avant.world);
+      return performance.now() - t0;
+    };
+    charge(1, 364);
+    const un = Math.min(charge(1, 364), charge(1, 364), charge(1, 364));
+    // Un parcours par objet donnait 80 fois le temps d'un seul.
+    expect(charge(80, 364)).toBeLessThan(20 * un + 20);
+    expect(charge(80, QUAI.x)).toBeLessThan(5);
+  });
+
   it('grille de la Compagnie fermée, on ne reparaît pas dans la galerie close', () => {
     const sim = partie(AVANT_LA_SCENE.filter((id) => id !== 'v8'));
     poser(sim, 364, 30.5);
@@ -174,7 +192,8 @@ it('KU02: V10 levé, un corps passe par la baie de l’édicule, jamais à trave
   // Contre l'édicule, devant comme derrière: on se tient là, et la pierre ne sort pas de sa case.
   for (const x of [355.7, 357.3])
     for (const y of [29.4, 30.5, 31.6]) expect(bodyCollides(b, x, y, radius)).toBe(false);
-  expect(DECOR_MANIFEST.models['stair-door-chained']?.size.d).toBeLessThanOrEqual(1.1);
+  for (const model of ['stair-door-chained', 'stair-door-chained-open'])
+    expect(DECOR_MANIFEST.models[model]?.size.d, model).toBeLessThanOrEqual(1.1);
 });
 
 it('KW02: la niche montre la barre en travers avant V10, la barre tirée après, jamais les deux', () => {

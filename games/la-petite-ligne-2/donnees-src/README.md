@@ -22,7 +22,7 @@ Le plan est la source de `donnees/lieux/<lieu>/plan.json` (plan composé), `cart
 2. La pièce: `batiment` et `porte` à `null`, une `annexe` libre, au moins un point qui porte le nom d'un nœud `"dans": "<id>"` (sous terre: sa vraie place dans le plan, celle du point dans le jeu).
 3. Chaque passage: sa case dedans et le `regard` de qui entre; sa case `dehors`, libre, et le regard de qui sort; un `noeud` du dehors à 10 m au plus. Une case dont le dos est un mur donne une porte dans ce mur; en plein sol, une trappe.
 4. Une arête par passage, de son nœud vers un nœud de la pièce. Sans elle, ou sans passage pour elle, le plan est refusé. Plusieurs pièces (une grotte à deux niveaux): un escalier dans chacune vers l'autre, et une arête entre leurs nœuds. La cave d'une maison: une arête du nœud de sa porte vers celui de la pièce.
-5. Passage fermé par l'histoire: `verrou` sur le passage et sur son arête, et sur une arête du dehors où se dresse l'obstacle; `refus`, la phrase dite devant la porte. Jamais de verrou entre deux nœuds souterrains, ni de fait d'histoire en `opens` sur un escalier ou une porte d'une galerie à deux sorties: les contrôles d'accès ne lisent que le `verrou` (des heures d'ouverture sont acceptées). `objet`: le meuble de la pièce montré au passage, à la place d'une porte de maison. Un corps d'avant la pièce, pris dans la roche au-dessus d'elle, reparaît dedans si `jeu` porte `"above"` (le rectangle du dehors qu'elle remplace).
+5. Passage fermé par l'histoire: `verrou` sur le passage et sur son arête, et sur une arête du dehors où se dresse l'obstacle; `refus`, la phrase dite devant la porte. Jamais de verrou entre deux nœuds souterrains, ni de fait d'histoire en `opens` sur un escalier ou une porte d'une galerie à deux sorties: les contrôles d'accès ne lisent que le `verrou` (des heures écrites en `time_is` sont acceptées, un `shop` non). `objet`: le meuble de la pièce montré au passage, à la place d'une porte de maison. Un corps d'avant la pièce, pris dans la roche au-dessus d'elle, reparaît dedans si `jeu` porte `"above"` (le rectangle du dehors qu'elle remplace).
 6. `pnpm lieu <lieu>`, puis regarder: `pnpm atelier voir <lieu>/<id>`, et chaque bouche au dehors. Test court: `tests/lieu-passages.test.ts`.
 
 ### Recette: ajouter un immeuble de ville (ADR 0027)
@@ -60,14 +60,18 @@ Le plan est la source de `donnees/lieux/<lieu>/plan.json` (plan composé), `cart
 
 Le « pourquoi » est obligatoire (`pourquoi`, `raison` ou `note` selon l'élément): pourquoi ici, dans ce sens, à cette taille. Un identifiant ne change jamais: les sauvegardes le citent.
 
+### Contrôle: se croiser dans la rue
+
+Un meuble plein laisse 2 m d'affilée en travers de son trottoir (sur 3 m de large: contre la façade, pas au milieu), rien de plein ne se pose sur un passage piéton, et une lisière repeinte par `rects` doit porter quelque chose de plein à voir (palissade, grille): sinon on bute sur rien. Exceptions avec leur raison dans `pose/rues.json`. Test court: `tests/rues-degagees.test.ts`.
+
 ### Recette: la largeur d'une rue, l'habillage d'une lisière
 
-1. Largeur: dans `dehors/chemins.json`, l'arête reçoit `"largeur": 20` (chaussée en m, 1 à 40; boulevard 20, rue 12 à 14, ruelle 4 à 6) et, au choix, `"trottoir": 3` (m de chaque côté, nature `trottoir`). Sans `largeur`, la classe décide (route 5, rue 4, chemin 3). Avec `"peint": false`, l'arête se marche sans rien peindre: le sol des parcelles reste entier (une porte de l'autre côté du trottoir, une rue dessinée au cordeau par ses parcelles).
+1. Largeur: dans `dehors/chemins.json`, l'arête reçoit `"largeur": 20` (chaussée en m, 1 à 40; boulevard 20, rue 12 à 14, ruelle 4 à 6) et, au choix, `"trottoir": 3` (m de chaque côté, nature `trottoir`). Sans `largeur`, la classe décide (route 5, rue 4, chemin 3). Avec `"peint": false`, l'arête se marche sans rien peindre: le sol des parcelles reste entier (une porte de l'autre côté du trottoir, une rue dessinée au cordeau par ses parcelles); `largeur` et `trottoir` sont alors refusés, la rue s'élargit dans ses parcelles.
 2. Habillage: dans `dehors/zones.json`, `bordures.rendus` liste les habillages que la carte dessine en volumes parmi `grille`, `mur`, `cloture`; ils doivent aussi être dans `habillages`, déclarés dans `regle` ou `exceptions`.
 3. Sans `rendus` (Aubrune), toute lisière reste une haie. Les formes sont des modules livrés relevés (`RUN_SORTS`, `src/rendu/lieu/reglages-files.ts`), en attendant des modèles à eux.
 4. `pnpm lieu <lieu>`, puis regarde: `pnpm atelier planche <lieu>`.
 
-Rien ne se pose sur une voie: `pnpm lieu` refuse un meuble ou un arbre du dehors sur l'emprise d'un rail de train ou de tram. Les largeurs et ce qui fait partie de la voie (butoir, portail), avec sa raison, sont dans `donnees-src/pose/voies.json`.
+Rien ne se pose sur une voie: `pnpm lieu` refuse un meuble ou un arbre du dehors sur l'emprise d'un rail de train ou de tram, et un trottoir qu'une rame survolerait. Les largeurs et ce qui fait partie de la voie (butoir, portail), avec sa raison, sont dans `donnees-src/pose/voies.json`.
 
 ### Les fichiers
 

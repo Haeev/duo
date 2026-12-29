@@ -97,7 +97,7 @@ const PlanSchema = v.looseObject({
       leve: v.string(),
       modele: v.nullable(v.string()),
       modele_ouvert: v.optional(v.nullable(v.string())),
-      efface: v.optional(v.boolean()),
+      efface: v.optional(v.string()),
       emprise: v.looseObject({ largeur: Num, profondeur: Num }),
       pied: v.optional(v.picklist(['limite', 'plan'])),
       pieds: v.optional(
@@ -666,6 +666,8 @@ export interface Report {
   readonly unreachableNodes: string[];
   /** Nœuds posés sur une case pleine. */
   readonly blockedNodes: string[];
+  /** Arêtes à pied qui traversent du plein (mur, eau, lisière): `a - b (mètres dans le plein)`. */
+  readonly blockedEdges: string[];
   /** Nœuds du premier acte hors d'atteinte depuis le quai, verrous fermés: le début du jeu serait coupé. */
   readonly firstActCut: string[];
   /** Passages d'une pièce sans bâtiment qui ne s'ouvrent pas sur un sol atteint: des phrases. */
@@ -725,9 +727,14 @@ export function planToMap(
   const under = (id: string): boolean => plan.noeuds[id]?.dans !== undefined;
   const surface = plan.aretes.filter((e) => !under(e.a) && !under(e.b));
   const sidewalk = new Uint8Array(n);
+  // Une arête non peinte ne change pas le sol, mais elle passe: le tablier d'un ouvrage reste sous elle.
+  const unpainted = new Uint8Array(n);
   for (const e of surface) {
-    if (e.peint === false) continue;
     const width = widthOf(e);
+    if (e.peint === false) {
+      grid.stampSegment(nodeAt(e.a), nodeAt(e.b), width / 2, (i) => (unpainted[i] = 1));
+      continue;
+    }
     if (e.trottoir !== undefined && e.trottoir > 0)
       grid.stampSegment(nodeAt(e.a), nodeAt(e.b), width / 2 + e.trottoir, (i) => (sidewalk[i] = 1));
     // Classe inconnue du terrain (et le tunnel, classé « intérieur » par le plan): dessinée en chemin ou en voie.
@@ -789,7 +796,7 @@ export function planToMap(
     else if (building[i] === 1) g = CODE.batiment;
     else if (path[i] !== 0)
       g = water[i] === 1 ? (crossing[i] === 1 ? CODE.ouvrage : CODE.eau) : (path[i] ?? 0);
-    else if (water[i] === 1) g = CODE.eau;
+    else if (water[i] === 1) g = unpainted[i] === 1 && crossing[i] === 1 ? CODE.ouvrage : CODE.eau;
     else if (rail[i] === 1) g = CODE.voie;
     else if (building[i] === 2) g = CODE.quai;
     else if (sidewalk[i] === 1 && sidewalkCode >= 0) g = sidewalkCode;
@@ -834,7 +841,7 @@ export function planToMap(
       look: {
         model: lock.modele,
         open: openModel(lock.modele, lock.modele_ouvert),
-        ...(lock.efface === true ? { fades: true } : {}),
+        ...(lock.efface !== undefined ? { fades: true } : {}),
         sites: sites.map((s, i) => {
           const pied = s.pied === undefined ? undefined : lock.pieds?.[s.pied];
           const model = pied?.modele;
@@ -957,6 +964,22 @@ export function planToMap(
     else if (actOfNode(id) === 1 && closed[i] !== 1) firstActCut.push(id);
   }
 
+  // Une arête est une ligne droite que l'on suit (habitants, foule): rien de plein dessous. Rasante
+  // (moins d'un demi-mètre), elle passe un coin.
+  const blockedEdges: string[] = [];
+  for (const e of surface) {
+    if (e.classe === 'voie' || e.classe === 'interieur') continue;
+    const [ax, ay] = nodeAt(e.a);
+    const [bx, by] = nodeAt(e.b);
+    const length = Math.hypot(bx - ax, by - ay);
+    const steps = Math.max(1, Math.ceil(length / 0.1));
+    let inside = 0;
+    for (let k = 0; k <= steps; k++)
+      if (solidAt(cellOf(ax + ((bx - ax) * k) / steps, ay + ((by - ay) * k) / steps)))
+        inside += length / (steps + 1);
+    if (inside >= 0.5) blockedEdges.push(`${e.a} - ${e.b} (${inside.toFixed(1)} m dans le plein)`);
+  }
+
   // Un passage s'ouvre sur du sol: sa case, et celle où l'on fait son premier pas dehors.
   const AHEAD = [
     [0, 1],
@@ -1074,6 +1097,7 @@ export function planToMap(
       leaks,
       unreachableNodes,
       blockedNodes,
+      blockedEdges,
       firstActCut,
       badPassages,
     },

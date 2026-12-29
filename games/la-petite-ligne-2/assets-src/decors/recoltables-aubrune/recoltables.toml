@@ -1985,7 +1985,15 @@ famille = "mobilier"
 sorte = "bouche-de-tunnel"
 graine = 2699
 budget = 140
-pourquoi = "la sortie du tunnel vue du dedans: seuil de pierre claire et deux bornes blanchies à la chaux"
+pourquoi = "la sortie du tunnel vue du dedans: seuil de pierre claire en travers des rails"
+
+[[modeles]]
+id = "tunnel-bollard"
+famille = "mobilier"
+sorte = "borne-de-tunnel"
+graine = 2711
+budget = 70
+pourquoi = "chasse-roue blanchi à la chaux, de chaque côté de la sortie du tunnel"
 
 [[modeles]]
 id = "tunnel-mark"

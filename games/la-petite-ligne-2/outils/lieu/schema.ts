@@ -182,19 +182,25 @@ export const CheminsSchema = v.strictObject({
     }),
   ),
   aretes: v.array(
-    v.strictObject({
-      a: Id,
-      b: Id,
-      classe: Texte,
-      nom: v.nullable(Texte),
-      verrou: v.nullable(Id),
-      /** Largeur de la chaussée (m, 1 à 40); absente: celle de la classe (`PATH_WIDTH`). */
-      largeur: v.exactOptional(v.pipe(Num, v.minValue(1), v.maxValue(40))),
-      /** Trottoir de chaque côté de la chaussée (m, 0,5 à 6); absent: pas de trottoir. */
-      trottoir: v.exactOptional(v.pipe(Num, v.minValue(0.5), v.maxValue(6))),
-      /** `false`: l'arête se marche mais ne peint aucun sol; ce que les parcelles ont posé dessous reste (un trottoir devant une porte). */
-      peint: v.exactOptional(v.literal(false)),
-    }),
+    v.pipe(
+      v.strictObject({
+        a: Id,
+        b: Id,
+        classe: Texte,
+        nom: v.nullable(Texte),
+        verrou: v.nullable(Id),
+        /** Largeur de la chaussée (m, 1 à 40); absente: celle de la classe (`PATH_WIDTH`). */
+        largeur: v.exactOptional(v.pipe(Num, v.minValue(1), v.maxValue(40))),
+        /** Trottoir de chaque côté de la chaussée (m, 0,5 à 6); absent: pas de trottoir. */
+        trottoir: v.exactOptional(v.pipe(Num, v.minValue(0.5), v.maxValue(6))),
+        /** `false`: l'arête se marche mais ne peint aucun sol; ce que les parcelles ont posé dessous reste (un trottoir devant une porte). */
+        peint: v.exactOptional(v.boolean()),
+      }),
+      v.check(
+        (e) => e.peint !== false || (e.largeur === undefined && e.trottoir === undefined),
+        'une arête non peinte ("peint": false) n’a ni largeur ni trottoir: ce sont les parcelles de sols.json qui dessinent la rue',
+      ),
+    ),
   ),
   /**
    * Liaisons entre deux arrêts qu'aucun chemin à pied ne relie (le tram d'un quartier à l'autre).
@@ -236,10 +242,11 @@ export const CheminsSchema = v.strictObject({
        */
       modele_ouvert: v.exactOptional(v.nullable(Id)),
       /**
-       * `true`: levé, on passe sous ce qui reste (un édicule), qui s'efface alors devant le joueur
-       * qu'il cache. Un portail ou une barrière ouverts, à côté desquels on passe, restent pleins.
+       * Présent (sa raison): levé, ce qui reste cache le joueur qui passe dessous ou derrière (un édicule, des
+       * vantaux de planches), et s'efface alors devant lui. Une grille ou une perche, où l'on voit
+       * à travers, restent pleines.
        */
-      efface: v.exactOptional(v.literal(true)),
+      efface: v.exactOptional(Pourquoi),
       /**
        * L'obstacle vu de face (m): `largeur` en travers du passage, `profondeur` le long. C'est
        * aussi son emprise de collision fermé: on bute contre ce qu'on voit, pas plus large.

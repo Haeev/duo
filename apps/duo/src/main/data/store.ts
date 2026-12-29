@@ -36,6 +36,25 @@ export const SettingsSchema = v.object({
   uiScale: v.picklist([1, 1.25, 1.5]),
 });
 
+const WriteCauseSchema = v.nullable(
+  v.picklist(['disk-full', 'locked', 'stuck', 'too-large', 'other']),
+);
+
+const UnsavedEndSchema = v.object({
+  matchId: v.pipe(v.string(), v.maxLength(64)),
+  gameId: v.pipe(v.string(), v.maxLength(64)),
+  gameName: v.pipe(v.string(), v.maxLength(200)),
+  where: v.picklist(['here', 'there']),
+  /** `pending`: Duo s'est fermé avant de connaître l'issue. */
+  fate: v.picklist(['pending', 'lost']),
+  cause: WriteCauseSchema,
+  lastSavedAt: v.nullable(v.number()),
+  /** `pending`, hôte: révision en vigueur à la fermeture; une autre, ensuite, prouve l'écriture. */
+  head: v.optional(v.nullable(v.string()), null),
+});
+
+export type UnsavedEnd = v.InferOutput<typeof UnsavedEndSchema>;
+
 const SettingsFileSchema = v.object({
   schema: v.literal(1),
   ...SettingsSchema.entries,
@@ -46,6 +65,22 @@ const SettingsFileSchema = v.object({
   seenGameVersions: v.optional(
     v.record(v.pipe(v.string(), v.maxLength(64)), v.pipe(v.string(), v.maxLength(32))),
     {},
+  ),
+  /** Fin de soirée dont la sauvegarde a échoué (ou n'était pas finie), tant qu'elle n'est pas lue. */
+  unsavedEnd: v.optional(v.nullable(UnsavedEndSchema), null),
+  /**
+   * Hôte: dernière fin perdue, à redire à l'invité qui avait quitté avant de l'apprendre. Survit à la
+   * lecture faite ici.
+   */
+  lastLostExit: v.optional(
+    v.nullable(
+      v.object({
+        matchId: v.pipe(v.string(), v.maxLength(64)),
+        cause: WriteCauseSchema,
+        lastSavedAt: v.nullable(v.number()),
+      }),
+    ),
+    null,
   ),
   /** Dernière partie mise de côté par Duo que le salon de chaque jeu a dite (son rang, `at`). */
   seenConflicts: v.optional(
@@ -65,6 +100,8 @@ export const DEFAULT_SETTINGS: SettingsFile = {
   fullscreen: false,
   seenGameVersions: {},
   seenConflicts: {},
+  unsavedEnd: null,
+  lastLostExit: null,
 };
 
 export interface MachineData {

@@ -44,8 +44,14 @@ const UNCITED_DIR = 'anciennes';
  * suit la révision jusque dans `anciennes/`, et la rend reprenable même sans `head.json`.
  */
 const CARDS_DIR = 'fiches';
-/** Parties rangées ou retrouvées montrées au plus. */
+/**
+ * Révisions reçues de l'autre machine qu'aucune tête d'ici n'a encore citées: seules, sans tête,
+ * elles disent un transfert interrompu, pas une partie perdue.
+ */
+const RECEIVED_DIR = 'recues';
+/** Parties rangées montrées au plus, et sauvegardes ordinaires retrouvées: les plus récentes. */
 const UNLISTED_MAX = 30;
+const UNLISTED_SAVES_MAX = 5;
 /** Taille d'`anciennes/`, par jeu, au-delà de laquelle le journal le signale. */
 export const ARCHIVE_WARN_BYTES = 500_000_000;
 
@@ -107,6 +113,8 @@ export type SaveStatus =
       readonly fallback: boolean;
       /** Tête abîmée, revenue de sa copie: la dernière sauvegarde manque à la partie. */
       readonly recovered: boolean;
+      /** Sauvegarde saine, plus récente que la tête, qui n'a pas pu devenir la courante. */
+      readonly newer: SaveBackup | null;
     };
 
 /** Copie de secours présente sur ce disque, proposée à la reprise. */
@@ -179,7 +187,8 @@ export class LocalSaves {
         unreadable:
           read.status === 'invalid' ||
           (await this.hadHead(gameId)) ||
-          (await this.unlisted(gameId, null)).length > 0,
+          (await this.unlisted(gameId, null)).shown.length > 0 ||
+          (await this.orphaned(gameId)),
       };
     const head = headFromFile(read.value);
     if (head.writtenAt === UNKNOWN_DATE) head.writtenAt = await this.fileDate(gameId, head.sha256);
@@ -195,6 +204,14 @@ export class LocalSaves {
       ],
       unreadable: false,
     };
+  }
+
+  /** Une sauvegarde faite ici est présente, sans tête qui la désigne. */
+  private async orphaned(gameId: string): Promise<boolean> {
+    const dir = this.slotDir(gameId);
+    const received = new Set(await readdir(path.join(dir, RECEIVED_DIR)).catch(() => []));
+    const names = await readdir(dir).catch(() => [] as string[]);
+    return names.some((name) => REVISION_FILE.test(name) && !received.has(name));
   }
 
   /** Une tête abîmée a été mise à part, et aucune autre n'a été écrite depuis. */
@@ -229,16 +246,39 @@ export class LocalSaves {
     const wanted = [...new Set([...open.toArchive, ...evicted])];
     // Copiées, pas déplacées: si la tête ne s'écrit pas, l'ancienne les cite encore. Le ménage qui la
     // suit retire les originaux.
-    const kept = await this.archiveCopies(gameId, wanted, new Set([...cited, ...evicted]));
-    const complete = !open.keepUncited || (await this.archiveUncited(gameId, head));
+    const still =
+      open.head === null ? [] : [open.head.sha256, ...open.head.backups.map((copy) => copy.sha256)];
+    const kept = await this.archiveCopies(gameId, wanted, new Set([...cited, ...still]));
+    // Précédentes ordinaires qui sortent de leur place: les seules que Duo efface.
+    const outdated = this.outdated(open, cited);
+    const complete = await this.archiveUncited(
+      gameId,
+      head,
+      open,
+      new Set([...outdated, ...wanted]),
+    );
     const archived = kept.length === 0 && complete;
     await writeJsonSafe(path.join(this.slotDir(gameId), 'head.json'), {
       ...headToFile(head),
       ...(archived ? {} : { keepUncited: true }),
       ...(kept.length === 0 ? {} : { toArchive: kept }),
     });
-    if (!open.keepUncited && archived) await this.sweep(gameId, head);
+    const copied = wanted.filter((sha256) => !kept.includes(sha256) && !cited.has(sha256));
+    await this.sweep(gameId, outdated, copied, cited);
     if (open.keepUncited || wanted.length > 0) await this.measureArchive(gameId);
+  }
+
+  private outdated(open: OpenHead, cited: ReadonlySet<string>): ReadonlySet<string> {
+    const { head } = open;
+    if (head === null) return new Set();
+    const kept = new Set(open.toArchive);
+    return new Set(
+      [
+        // Rattrapage: la courante d'hier est un ancêtre de celle d'aujourd'hui.
+        head.sha256,
+        ...head.backups.filter((copy) => copy.reason === 'previous').map((copy) => copy.sha256),
+      ].filter((sha256) => !cited.has(sha256) && !kept.has(sha256)),
+    );
   }
 
   private async uncited(gameId: string, head: SaveHead): Promise<string[]> {
@@ -286,11 +326,26 @@ export class LocalSaves {
     return missing;
   }
 
-  /** Range dans `anciennes/` les révisions non citées; vrai seulement si toutes y sont. */
-  private async archiveUncited(gameId: string, head: SaveHead): Promise<boolean> {
+  /**
+   * Range dans `anciennes/` les révisions que la nouvelle tête ne cite pas, sauf celles qui
+   * s'effacent (`outdated`) et les restes d'un transfert. Une soirée dont la tête n'a pas pu
+   * s'écrire est là: rien ne la distingue mieux que sa fiche. Vrai seulement si toutes y sont.
+   */
+  private async archiveUncited(
+    gameId: string,
+    head: SaveHead,
+    open: OpenHead,
+    /** Celles qui s'effacent, et celles qui viennent d'être rangées. */
+    settled: ReadonlySet<string>,
+  ): Promise<boolean> {
     try {
+      const dir = this.slotDir(gameId);
+      const received = new Set(await readdir(path.join(dir, RECEIVED_DIR)).catch(() => []));
       const names = await this.uncited(gameId, head);
-      const shas = names.map((name) => name.replace(/\.json$/, ''));
+      const shas = names
+        .filter((name) => open.keepUncited || !received.has(name))
+        .map((name) => name.replace(/\.json$/, ''))
+        .filter((sha256) => !settled.has(sha256));
       return (await this.archiveCopies(gameId, shas, new Set())).length === 0;
     } catch (error) {
       this.onProblem('uncited-not-moved', gameId, error);
@@ -315,23 +370,48 @@ export class LocalSaves {
     }
   }
 
-  /** Ménage: les révisions que la tête ne cite plus, et les écritures interrompues. */
-  private async sweep(gameId: string, head: SaveHead): Promise<void> {
+  /**
+   * Ménage après l'écriture de la tête: les précédentes sorties de leur place, les écritures et les
+   * transferts interrompus, les fiches sans révision. Un fichier refusé n'arrête pas les suivants.
+   */
+  private async sweep(
+    gameId: string,
+    outdated: ReadonlySet<string>,
+    /** Rangées dans `anciennes/`: l'original n'a plus d'objet, la fiche si. */
+    copied: readonly string[],
+    cited: ReadonlySet<string>,
+  ): Promise<void> {
     const dir = this.slotDir(gameId);
+    const drop = async (file: string): Promise<void> => {
+      try {
+        await removeFile(file);
+      } catch (error) {
+        this.onProblem('sweep-failed', gameId, error);
+      }
+    };
     try {
-      const partial = (await readdir(dir)).filter((name) => name.endsWith('.json.tmp'));
-      for (const name of [...partial, ...(await this.uncited(gameId, head))])
-        await removeFile(path.join(dir, name));
-      const kept = new Set([
-        ...(await readdir(dir)),
-        ...(await readdir(path.join(dir, UNCITED_DIR)).catch((error: unknown) => {
-          // Illisible un instant n'est pas vide: sans leur fiche, ces parties ne se proposent plus.
-          if (errorCode(error) === 'ENOENT') return [];
-          throw error;
-        })),
-      ]);
+      for (const name of await readdir(dir))
+        if (name.endsWith('.json.tmp')) await drop(path.join(dir, name));
+      for (const sha256 of outdated) {
+        // La fiche d'abord: si la révision résiste, elle ne passera pas pour une partie retrouvée.
+        await drop(path.join(dir, CARDS_DIR, `${sha256}.json`));
+        await drop(path.join(dir, `${sha256}.json`));
+      }
+      for (const sha256 of copied) await drop(path.join(dir, `${sha256}.json`));
+      const present = new Set(await readdir(dir));
+      const received = path.join(dir, RECEIVED_DIR);
+      for (const name of await readdir(received).catch(() => [] as string[]))
+        // Pas encore citée: un transfert en cours, ou resté sans suite. L'autre machine l'a.
+        if (!present.has(name) || cited.has(name.replace(/\.json$/, '')))
+          await drop(path.join(received, name));
+      const archived = await readdir(path.join(dir, UNCITED_DIR)).catch((error: unknown) => {
+        // Illisible un instant n'est pas vide: sans leur fiche, ces parties ne se proposent plus.
+        if (errorCode(error) === 'ENOENT') return [];
+        throw error;
+      });
+      const kept = new Set([...present, ...archived]);
       for (const name of await readdir(path.join(dir, CARDS_DIR)).catch(() => [] as string[]))
-        if (!kept.has(name)) await removeFile(path.join(dir, CARDS_DIR, name));
+        if (!kept.has(name)) await drop(path.join(dir, CARDS_DIR, name));
     } catch (error) {
       this.onProblem('sweep-failed', gameId, error);
     }
@@ -403,6 +483,7 @@ export class LocalSaves {
         head,
         fallback: found.fallback,
         recovered: head.rescued === true,
+        newer: await this.newerThan(gameId, head),
       };
     });
   }
@@ -466,6 +547,23 @@ export class LocalSaves {
     });
   }
 
+  /** La plus récente sauvegarde faite ici après cette tête, qui n'a pas pu l'écrire. */
+  private async newerThan(gameId: string, head: SaveHead): Promise<SaveBackup | null> {
+    const { shown } = await this.unlisted(gameId, head);
+    return (
+      shown.find(({ card, place }) => place === 'found' && card.revision > head.revision)?.card ??
+      null
+    );
+  }
+
+  /** Des parties plus anciennes sont gardées ici sans tenir dans la liste. */
+  hasMore(gameId: string): Promise<boolean> {
+    return this.exclusive(
+      gameId,
+      async () => (await this.unlisted(gameId, (await this.openHead(gameId)).head)).more,
+    );
+  }
+
   /**
    * Fiches des révisions de cette tête. Sans danger si l'une manque: seule la reprise d'une partie
    * rangée ou retrouvée s'en sert.
@@ -480,15 +578,17 @@ export class LocalSaves {
     const archived = new Set(open.toArchive);
     const known = open.head === null ? [] : [backupOf(open.head, 'previous', open.head.revision)];
     const cards = [
-      backupOf(head, 'previous', head.revision),
       ...leaving,
+      backupOf(head, 'previous', head.revision),
+      ...head.backups,
       ...[...known, ...(open.head?.backups ?? [])].filter((copy) => archived.has(copy.sha256)),
     ];
     try {
       const have = new Set(await readdir(dir).catch(() => [] as string[]));
       for (const card of cards) {
         const name = `${card.sha256}.json`;
-        if (have.has(name)) continue;
+        // Partie mise de côté: sa fiche, écrite quand elle était la courante, dit maintenant pourquoi.
+        if (have.has(name) && !leaving.includes(card)) continue;
         have.add(name);
         await writeFileSafe(path.join(dir, name), JSON.stringify(card), { backup: false });
       }
@@ -501,27 +601,41 @@ export class LocalSaves {
   private async unlisted(
     gameId: string,
     head: SaveHead | null,
-  ): Promise<{ card: SaveBackup; place: 'archived' | 'found' }[]> {
+  ): Promise<{ shown: { card: SaveBackup; place: 'archived' | 'found' }[]; more: boolean }> {
     const dir = this.slotDir(gameId);
     const cited = new Set([head?.sha256, ...(head?.backups ?? []).map((copy) => copy.sha256)]);
     const found: { card: SaveBackup; place: 'archived' | 'found' }[] = [];
     for (const name of await readdir(path.join(dir, CARDS_DIR)).catch(() => [] as string[])) {
       const sha256 = REVISION_FILE.exec(name)?.[1];
       if (sha256 === undefined || cited.has(sha256)) continue;
-      const text = await readFile(path.join(dir, CARDS_DIR, name), 'utf8').catch(() => '');
+      const text = await withRetries(() => readFile(path.join(dir, CARDS_DIR, name), 'utf8')).catch(
+        (error: unknown) => {
+          this.onProblem('card-held', gameId, error);
+          return '';
+        },
+      );
       const card = parseCard(text);
       if (card?.sha256 !== sha256) continue;
       if (await exists(path.join(dir, name))) found.push({ card, place: 'found' });
       else if (await exists(path.join(dir, UNCITED_DIR, name)))
         found.push({ card, place: 'archived' });
     }
-    return found
-      .sort(
-        (a, b) =>
-          (b.card.writtenAt ?? '').localeCompare(a.card.writtenAt ?? '') ||
-          b.card.revision - a.card.revision,
-      )
-      .slice(0, UNLISTED_MAX);
+    const sorted = found.sort(
+      (a, b) =>
+        (b.card.writtenAt ?? '').localeCompare(a.card.writtenAt ?? '') ||
+        b.card.revision - a.card.revision,
+    );
+    // Une longue soirée de sauvegardes ordinaires ne doit pas chasser une vraie partie.
+    const games = sorted.filter(({ card }) => card.reason !== 'previous');
+    const saves = sorted.filter(({ card }) => card.reason === 'previous');
+    const wanted = new Set([
+      ...games.slice(0, UNLISTED_MAX),
+      ...saves.slice(0, UNLISTED_SAVES_MAX),
+    ]);
+    return {
+      shown: sorted.filter((item) => wanted.has(item)),
+      more: games.length > UNLISTED_MAX,
+    };
   }
 
   private async loadAt(
@@ -541,7 +655,7 @@ export class LocalSaves {
   ): Promise<{ card: SaveBackup; place: AvailableBackup['place'] }[]> {
     return [
       ...(head?.backups ?? []).map((card) => ({ card, place: 'cited' as const })),
-      ...(await this.unlisted(gameId, head)),
+      ...(await this.unlisted(gameId, head)).shown,
     ];
   }
 
@@ -595,7 +709,15 @@ export class LocalSaves {
           members: copy.members,
         },
         // Tête perdue: le numéro de la fiche évite de repartir de 1.
-        { reason: 'replaced', floor: Math.max(floor, copy.revision), restored: true },
+        {
+          reason: 'replaced',
+          floor: Math.max(floor, copy.revision),
+          restored: true,
+          // Personne n'a pu lire celle qu'on quitte: ce choix n'en est pas la suite.
+          unread: head !== null && (await this.damaged(gameId, head.sha256)),
+          // La soirée jouée sans l'autre partie le reste, même revenue une heure plus tôt.
+          ...(head?.over === undefined ? {} : { over: head.over, unsure: head.unsure === true }),
+        },
       );
       await this.writeHead(gameId, restored, open);
       return restored;
@@ -637,12 +759,24 @@ export class LocalSaves {
     });
   }
 
+  /** Révision que rien ne rendra plus lisible ici: absente ou abîmée, et non tenue un instant. */
+  private async damaged(gameId: string, sha256: string): Promise<boolean> {
+    return (await this.loadRevision(gameId, sha256).catch(() => undefined)) === null;
+  }
+
+  isDamaged(gameId: string, sha256: string): Promise<boolean> {
+    return this.exclusive(gameId, () => this.damaged(gameId, sha256));
+  }
+
   /** Range une révision venue de l'autre machine, sans toucher à la tête. */
   storeRevision(gameId: string, sha256: string, data: Uint8Array): Promise<void> {
     if (sha256Of(data) !== sha256) return Promise.reject(new Error('empreinte différente'));
-    return this.exclusive(gameId, () =>
-      writeFileSafe(this.revisionFile(gameId, sha256), data, { backup: false }),
-    );
+    return this.exclusive(gameId, async () => {
+      const mark = path.join(this.slotDir(gameId), RECEIVED_DIR, `${sha256}.json`);
+      if (!(await exists(this.revisionFile(gameId, sha256))))
+        await writeFileSafe(mark, '', { backup: false });
+      await writeFileSafe(this.revisionFile(gameId, sha256), data, { backup: false });
+    });
   }
 
   /**

@@ -5,7 +5,7 @@
  * rejoint le quai d'arrivée; au chargement et à l'arrivée d'un train, qui est pris est dégagé.
  */
 import type { Content, PlaceContent } from '../../donnees/charger';
-import type { PlayerIndex } from '../../donnees/schemas/communs';
+import type { PlayerIndex, Rect } from '../../donnees/schemas/communs';
 import type { WorldState } from '../../etat/monde';
 import {
   bodyCollides,
@@ -108,11 +108,22 @@ export function unstickSpot(
   doors?: Doors,
   shut?: ReadonlySet<string>,
 ): boolean {
+  return nearestOf(connected(b, arrivalX, arrivalY, doors, shut), b.width, x, y, out);
+}
+
+/** Le centre de la case de `reach` la plus proche de (x, y). Faux s'il n'y en a aucune. */
+function nearestOf(
+  reach: ReadonlySet<number>,
+  mapWidth: number,
+  x: number,
+  y: number,
+  out: Vec2,
+): boolean {
   let best = Number.POSITIVE_INFINITY;
   let bestIndex = Number.POSITIVE_INFINITY;
-  for (const i of connected(b, arrivalX, arrivalY, doors, shut)) {
-    const cx = i % b.width;
-    const cy = (i - cx) / b.width;
+  for (const i of reach) {
+    const cx = i % mapWidth;
+    const cy = (i - cx) / mapWidth;
     const d = (cx + 0.5 - x) ** 2 + (cy + 0.5 - y) ** 2;
     if (d < best - 1e-9 || (Math.abs(d - best) <= 1e-9 && i < bestIndex)) {
       best = d;
@@ -126,6 +137,10 @@ export function unstickSpot(
 
 const spot: Vec2 = { x: 0, y: 0 };
 
+function covers(r: Rect, at: Readonly<Vec2>): boolean {
+  return at.x >= r.x && at.y >= r.y && at.x < r.x + r.w && at.y < r.y + r.h;
+}
+
 /**
  * Pris dans la roche au-dessus d'une galerie (`above` de la pièce): `spot` devient la case de la
  * pièce sous lui, aux mêmes proportions. Faux si aucune galerie, ou si l'on n'en sort pas à pied.
@@ -133,20 +148,14 @@ const spot: Vec2 = { x: 0, y: 0 };
 function roomBelow(
   place: PlaceContent,
   at: Readonly<Vec2>,
-  b: Blockers,
-  arrival: Readonly<Vec2>,
-  doors: Doors | undefined,
-  shut: ReadonlySet<string>,
+  reach: ReadonlySet<number>,
+  mapWidth: number,
 ): boolean {
   for (const { id, above: r, at: corner, width, height } of place.interiors) {
-    if (r === undefined || at.x < r.x || at.y < r.y || at.x >= r.x + r.w || at.y >= r.y + r.h)
-      continue;
+    if (r === undefined || !covers(r, at)) continue;
     const x = corner.x + ((at.x - r.x) / r.w) * width;
     const y = corner.y + ((at.y - r.y) / r.h) * height;
-    return (
-      unstickSpot(b, x, y, arrival.x, arrival.y, spot, doors, shut) &&
-      interiorAt(place, spot.x, spot.y) === id
-    );
+    return nearestOf(reach, mapWidth, x, y, spot) && interiorAt(place, spot.x, spot.y) === id;
   }
   return false;
 }
@@ -166,9 +175,14 @@ export function freeGround(content: Content, world: WorldState): void {
   const doors = place.map.doors;
   const shut = closedDoorSet({ content, world }, place, '');
   const { radius } = content.settings.movement;
+  // Un seul parcours de la carte pour tous les objets, et seulement s'il en reste à juger.
+  let reach: Set<number> | null = null;
   for (const item of ground) {
-    if (!isStuck(b, item.x, item.y, radius, arrival.x, arrival.y, doors, shut)) continue;
-    if (!roomBelow(place, item, b, arrival, doors, shut)) continue;
+    if (!place.interiors.some(({ above }) => above !== undefined && covers(above, item))) continue;
+    reach ??= connected(b, arrival.x, arrival.y, doors, shut);
+    const cell = Math.floor(item.y) * b.width + Math.floor(item.x);
+    if (!bodyCollides(b, item.x, item.y, radius) && reach.has(cell)) continue;
+    if (!roomBelow(place, item, reach, b.width)) continue;
     item.x = spot.x;
     item.y = spot.y;
   }
@@ -184,9 +198,11 @@ export function freePlayer(content: Content, world: WorldState, player: PlayerIn
   const radius = content.settings.movement.radius;
   const doors = place.map.doors;
   const shut = closedDoorSet({ content, world }, place, '');
-  if (!isStuck(b, body.x, body.y, radius, arrival.x, arrival.y, doors, shut)) return false;
-  if (!roomBelow(place, body, b, arrival, doors, shut))
-    if (!unstickSpot(b, body.x, body.y, arrival.x, arrival.y, spot, doors, shut)) return false;
+  const reach = connected(b, arrival.x, arrival.y, doors, shut);
+  const cell = Math.floor(body.y) * b.width + Math.floor(body.x);
+  if (!bodyCollides(b, body.x, body.y, radius) && reach.has(cell)) return false;
+  if (!roomBelow(place, body, reach, b.width))
+    if (!nearestOf(reach, b.width, body.x, body.y, spot)) return false;
   body.x = spot.x;
   body.y = spot.y;
   body.speed = 0;

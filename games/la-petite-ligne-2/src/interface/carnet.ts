@@ -61,7 +61,10 @@ export interface Notebook {
   isOpen(): boolean;
   /** Ce qui est ouvert: le carnet ou un rangement (leurs sons diffèrent), `closed`: rien. */
   opened(): Mode['kind'];
-  /** Ouvre le carnet; `tab` choisit l'onglet (identifiant), sinon le dernier ouvert. */
+  /**
+   * Ouvre le carnet; `tab` choisit l'onglet (identifiant), sinon l'onglet Quêtes si un avis vient de
+   * dire « À relire au carnet », sinon le dernier ouvert.
+   */
   open(now: number, tab?: string): void;
   /** Réglages de la machine et suite suivie, tenus par les onglets. */
   readonly tabs: Pick<ReturnType<typeof createCarnetTabs>, 'follow' | 'settings'>;
@@ -630,7 +633,10 @@ export function createNotebook(
     tabs,
     open(now, target) {
       const wanted = TABS.findIndex(([id]) => id === target);
+      const quests = TABS.findIndex(([id]) => id === 'quests');
       if (wanted >= 0) tab = wanted;
+      if ((wanted < 0 || wanted === quests) && last !== null)
+        if (tabs.showAnnounced(last.world, last.local)) tab = quests;
       // L'onglet laissé ouvert n'existe peut-être plus (autre partie, aucun dossier): retour au Sac.
       if (last !== null && hiddenTab(tab, last.world)) tab = 0;
       entering = true;
