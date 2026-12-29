@@ -18,7 +18,7 @@ import type { RuleContext } from '../regles/conditions';
 import { recall, remember } from '../regles/memoire';
 import { STORY } from './reglages';
 import { evaluateStepAll, playersTogether } from './conditions';
-import { authorOf } from './auteurs';
+import { authorsOf, forgetHelpers } from './auteurs';
 import { applyStepEffects, type StoryHooks } from './effets';
 import { deliveryKey, storyOf } from './faits';
 
@@ -83,7 +83,10 @@ function startSteps(
   actor: PlayerIndex,
   hooks: StoryHooks,
 ): void {
-  for (const step of steps) applyStepEffects(sim, actor, step.onStart, hooks);
+  for (const step of steps) {
+    forgetHelpers(sim, step);
+    applyStepEffects(sim, actor, step.onStart, hooks);
+  }
 }
 
 /**
@@ -205,6 +208,7 @@ export function passStep(
   step: QuestStepDef,
   by: PlayerIndex | null,
   hooks: StoryHooks,
+  shared = false,
 ): void {
   const actor = stepActor(sim, step, by);
   const state = sim.world.progress.quests[line.id];
@@ -216,7 +220,13 @@ export function passStep(
   answerGivers(sim, step, givers);
   state.passed = [...(state.passed ?? []), step.id];
   sim.touch('progress');
-  sim.emit({ type: 'quest_step_done', quest: line.id, step: step.id, by });
+  sim.emit({
+    type: 'quest_step_done',
+    quest: line.id,
+    step: step.id,
+    by,
+    ...(shared ? { shared: true } : {}),
+  });
   // Qui a remis: le carnet le lit, même quand l'autre avait ouvert la demande.
   const giver = givers.length === 2 && by === null ? 'duo' : by;
   if (giver !== null && step.done.some((c) => c.type === 'deliver'))
@@ -259,7 +269,10 @@ function giversOf(sim: SimContext, step: QuestStepDef): PlayerIndex[] {
 }
 
 /** Qui a franchi l'étape (`by`, `null`: personne en particulier); `null`: pas encore faite. */
-function stepDoer(sim: SimContext, step: QuestStepDef): { readonly by: PlayerIndex | null } | null {
+function stepDoer(
+  sim: SimContext,
+  step: QuestStepDef,
+): { readonly by: PlayerIndex | null; readonly shared?: boolean } | null {
   if (step.together && !playersTogether(sim.world)) return null;
   const done = (actor: PlayerIndex | null): boolean =>
     evaluateStepAll({ world: sim.world, content: sim.content, actor }, step.done);
@@ -271,7 +284,8 @@ function stepDoer(sim: SimContext, step: QuestStepDef): { readonly by: PlayerInd
   // Une remise est à qui parle à l'habitant, l'objet en poche; à deux ensemble, à personne seul.
   const givers = giversOf(sim, step);
   if (givers.length === 2) return { by: null };
-  return { by: givers[0] ?? authorOf(sim, step) };
+  const giver = givers[0];
+  return giver === undefined ? authorsOf(sim, step) : { by: giver };
 }
 
 /**
@@ -305,7 +319,7 @@ export function checkQuests(sim: SimContext, hooks: StoryHooks): void {
       const actor = stepActor(sim, step, doer.by);
       // Un don d'étape ne tombe jamais au sol: l'étape attend qu'il y ait de la place.
       const refused = stepGiftRefusal(sim, step, actor);
-      if (refused === null) passStep(sim, line, step, doer.by, hooks);
+      if (refused === null) passStep(sim, line, step, doer.by, hooks, doer.shared === true);
       else if (sim.world.tick % STORY.giftReminderTicks < STORY.checkEveryTicks) {
         const target = sim.world.players[actor].talk?.villager ?? null;
         sim.emit({ type: 'refused', player: actor, reason: refused, target });

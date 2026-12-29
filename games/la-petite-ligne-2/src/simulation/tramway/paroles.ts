@@ -18,8 +18,9 @@ import type { Look } from '../briques/types';
 import { calendarOf } from '../monde/calendrier';
 import { RULES } from '../regles/reglages';
 import { isNumbered, rameRank } from './horaires';
-import type { RideView } from './lecture';
-import { sceneryShows, type Stretch } from './parcours';
+import { recall } from '../regles/memoire';
+import { sightKey, type RideView } from './lecture';
+import { sceneryShows, sightWindow, type Stretch } from './parcours';
 import { TRAMWAY } from './reglages';
 
 /** Celle qui conduit cette course: à cette heure, et sur la bonne rame. */
@@ -111,9 +112,32 @@ export function sayable(
   ];
 }
 
+/** Les phrases de départ après lesquelles l'arrivée aura encore autre chose à dire. */
+export function openings<T extends { readonly said: Said }>(
+  start: readonly T[],
+  end: readonly T[],
+): T[] {
+  return start.filter((s) => end.some((e) => e.said !== s.said));
+}
+
 /** Pleut-il ? Une phrase de pluie n'a pas d'autre moment. */
 function raining(look: Look): boolean {
   return RULES.memories.rainWeathers.includes(look.world.common.weather);
+}
+
+/** Un des voyageurs de cette rame n'a pas encore noté le détail de ce tronçon. */
+function unseen(look: Look, ride: DeepReadonly<TramRide>, view: RideView): boolean {
+  const rides = look.world.places[look.world.common.place]?.tramway?.rides ?? [ride, null];
+  return ([0, 1] as const).some((player) => {
+    const other = rides[player];
+    return (
+      other?.line === ride.line &&
+      other.service === ride.service &&
+      other.departure === ride.departure &&
+      other.day === ride.day &&
+      recall(look.world, sightKey(view.stop.id, player)) === null
+    );
+  });
 }
 
 /** La phrase dont c'est le tour en roulant, que son décor soit à l'image ou non. */
@@ -130,15 +154,32 @@ export function turnOf(
   const seconds = (view.minutes * look.content.settings.clock.secondsPerHour) / 60;
   const leg = stretchOf(network, view.service, view.rank, seconds);
   const moment = { leg, minutes: view.at - view.minutes, rain: raining(look) };
-  const at = (rank: number, not: Said | undefined): ReturnType<typeof sayable>[number] | null => {
-    const all = sayable(rank, own, riders, moment);
-    const fresh = all.filter(({ said }) => said !== not);
-    const list = fresh.length > 0 ? fresh : all;
-    return list[(turn + rank) % Math.max(1, list.length)] ?? null;
+  const at = (rank: number, before: readonly Said[]): ReturnType<typeof sayable>[number] | null => {
+    const said = sayable(rank, own, riders, moment);
+    const opening = rank === 0 ? openings(said, sayable(2, own, riders, moment)) : [];
+    const all = opening.length > 0 ? opening : said;
+    const fresh = all.filter(({ said }) => !before.includes(said));
+    const list = fresh.length > 0 ? fresh : all.filter(({ said }) => said !== before[0]);
+    return list[(turn + rank) % Math.max(1, list.length)] ?? all[0] ?? null;
   };
-  const beat = TRAMWAY.talk.until.findIndex((until) => view.progress < until);
-  const first = at(0, undefined);
-  const now = beat === 0 ? first : at(beat < 0 ? 2 : beat, first?.said);
+  // Un détail que l'un des deux n'a pas encore vu passe avant tout: un voyageur le montre.
+  const { until, least } = TRAMWAY.talk;
+  const sight = view.service.calls[view.rank]?.leg?.sight;
+  const window =
+    sight === undefined || !unseen(look, ride, view) ? null : sightWindow(leg, sight.scenery);
+  if (sight !== undefined && window !== null) {
+    // Trop peu de temps avant l'arrivée pour une autre phrase: on le regarde s'éloigner.
+    const rest = (until[1] - window.to) * leg.seconds;
+    const to = rest > 0 && rest < least ? until[1] : window.to;
+    if (view.progress >= Math.max(window.from, least / leg.seconds) && view.progress < to)
+      return { said: sight, rider: true, leg };
+  }
+  const beat = until.findIndex((end) => view.progress < end);
+  const first = at(0, []);
+  if (first === null || beat === 0) return first === null ? null : { ...first, leg };
+  const middle = at(1, [first.said]);
+  const now =
+    beat === 1 ? middle : at(2, middle === null ? [first.said] : [first.said, middle.said]);
   return now === null ? null : { ...now, leg };
 }
 
@@ -169,7 +210,7 @@ export function rideLine(
   const turned = turnOf(look, ride, view, crew);
   if (turned === null) return null;
   const { said, rider, leg } = turned;
-  const tie = tieOf(said);
+  const tie = said === view.service.calls[view.rank]?.leg?.sight ? undefined : tieOf(said);
   if (tie !== undefined && !sceneryShows(leg, tie, view.progress)) return null;
   return { speaker: rider ? null : speaker, text: textOf(said) };
 }

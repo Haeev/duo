@@ -125,7 +125,11 @@
             "text": "Pont. Dévers. Accrochez-vous avant, pas pendant.",
             "scenery": "pont"
           },
-          "Huit minutes. Je ne les arrondis pas."
+          "Huit minutes. Je ne les arrondis pas.",
+          {
+            "text": "Arcades en vue. Direct, j'avais dit.",
+            "scenery": "arcades"
+          }
         ],
         "gare": [
           "Gare dans huit minutes. Sept si vous cessez de me le demander.",

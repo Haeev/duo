@@ -10,6 +10,7 @@
  */
 import type { Content, PlaceContent } from '../../donnees/charger';
 import type { TramDepot, TramLineDef, TramQuay, TramStopDef } from '../../donnees/schemas/tramway';
+import type { TramPause } from '../../etat/tramway';
 import { poseOnTrack, project, trackOf, type TrainPose } from '../monde/trains';
 import { departures, rameRank, visitsAt, type TripCall, type Visit } from './horaires';
 import { TRAMWAY } from './reglages';
@@ -25,6 +26,13 @@ export interface RamePose extends TrainPose {
   speed: number;
   /** Mètres depuis (ou avant) l'arrêt. */
   run: number;
+  /**
+   * Son heure à elle: celle du jeu, ou plus tard quand une scène a figé l'horloge et qu'elle a fini son
+   * mouvement (`rameTime`).
+   */
+  time: number;
+  /** Elle n'attend pas l'horloge pour finir son mouvement: elle n'empêche personne de la figer. */
+  ownClock: true;
   /** À quai: secondes avant le départ (`Infinity` en marche). */
   leavesIn: number;
 }
@@ -206,6 +214,8 @@ export function freshRame(quay: TramQuay, visit: Visit): RamePose {
     speed: 0,
     run: 0,
     leavesIn: Infinity,
+    time: 0,
+    ownClock: true,
   };
 }
 
@@ -243,12 +253,62 @@ function windowOf(line: TramLineDef, quay: TramQuay, spm: number): number {
   return window;
 }
 
+/** Où en est ce séjour quand une scène fige l'horloge à `at`: la minute où sa rame n'a plus rien à finir. */
+function restOf(line: TramLineDef, quay: TramQuay, visit: Visit, at: number, spm: number): number {
+  const { before, after } = visibleAround(line, quay, visit, spm);
+  // Pas encore en vue: elle n'entre pas. Partie: elle s'en va jusqu'au bout.
+  if (at < visit.arrive - before) return at;
+  if (at >= visit.depart) return visit.depart + after + 0.01;
+  // À quai, portes ouvertes: elle ne part pas, elle attend l'heure.
+  const { openAfter, closeBefore, moveMinutes } = TRAMWAY.doors;
+  const open = Math.min(
+    visit.arrive + openAfter + moveMinutes,
+    visit.depart - closeBefore - moveMinutes,
+  );
+  return Math.max(at, open);
+}
+
+/**
+ * L'heure d'une rame quand des scènes ont figé l'horloge: elle finit son mouvement sans elle, puis
+ * l'attend. Jamais en retard sur l'horloge, donc l'horaire affiché reste vrai.
+ */
+export function rameTime(
+  line: TramLineDef,
+  quay: TramQuay,
+  visit: Visit,
+  minutes: number,
+  spm: number,
+  pauses: readonly TramPause[],
+): number {
+  let time = minutes;
+  for (const { at, ran } of pauses)
+    if (minutes >= at)
+      time = Math.max(time, Math.min(at + ran, restOf(line, quay, visit, at, spm)));
+  return time;
+}
+
+/** Une rame a-t-elle encore un mouvement à finir, l'horloge figée à cette pause ? */
+export function pauseRuns(content: Content, placeId: string, { at, ran }: TramPause): boolean {
+  const spm = secondsPerMinute(content);
+  let runs = false;
+  eachQuay(content, placeId, (line, stop, quay) => {
+    const window = windowOf(line, quay, spm);
+    for (const visit of visitsAt(line, stop.id)) {
+      if (runs || visit.arrive - window > at) break;
+      if (visit.depart + window < at) continue;
+      runs = at + ran < restOf(line, quay, visit, at, spm) && at <= visit.depart + window;
+    }
+  });
+  return runs;
+}
+
 /** Les rames en vue du lieu à l'heure `minutes`, écrites dans `pool` (réutilisé); rend leur nombre. */
 export function ramePoses(
   content: Content,
   placeId: string,
   minutes: number,
   pool: RamePose[],
+  pauses: readonly TramPause[] = [],
 ): number {
   const place = content.places[placeId];
   if (place === undefined || content.time.trams[placeId] === undefined) return 0;
@@ -260,7 +320,12 @@ export function ramePoses(
       if (visit.arrive - window > minutes) break;
       if (visit.depart + window < minutes) continue;
       const out = (pool[count] ??= freshRame(quay, visit));
-      if (poseRame(place, line, stop, quay, visit, minutes, spm, out)) count += 1;
+      const time =
+        pauses.length === 0 ? minutes : rameTime(line, quay, visit, minutes, spm, pauses);
+      if (!poseRame(place, line, stop, quay, visit, time, spm, out)) continue;
+      out.time = time;
+      if (!out.moving) out.leavesIn = (visit.depart - minutes) * spm;
+      count += 1;
     }
   });
   return count;

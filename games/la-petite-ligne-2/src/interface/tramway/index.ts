@@ -9,6 +9,7 @@ import type { ReadonlyWorld } from '../../etat/monde';
 import type { GameEvent } from '../../simulation/noyau/evenements';
 import { agreeFor } from '../../simulation/dialogues/accords';
 import { ramesNow } from '../../simulation/monde/trains';
+import { callTime } from '../../simulation/tramway/horaires';
 import { fareOf, parseRameAim, rameAt } from '../../simulation/tramway/cible';
 import {
   boardOf,
@@ -17,6 +18,7 @@ import {
   promenade,
   rideNow,
   sameRame,
+  sightsOf,
   stopOpen,
   type RideView,
 } from '../../simulation/tramway/lecture';
@@ -274,9 +276,16 @@ export function createTramScreen(options: TramScreenOptions): TramScreen {
         return waits(world, me) ? null : about(T.notices.otherHurryAshore);
       }
       if (event.type === 'tram_sight') {
-        const stop = content.time.trams[world?.common.place ?? '']?.stops[event.stop];
-        if (!aboard || stop === undefined) return null;
-        return { text: bound(fill(T.notices.sight, { arret: stop.name })), key: 'tram-sight' };
+        if (!mine || world === null) return null;
+        // L'événement précède l'état: celui qu'on vient de voir compte déjà.
+        const all = sightsOf({ content, world });
+        const seen = all.filter((s) => s.seen[me] || s.stop.id === event.stop).length;
+        const text = fill(T.notices.sight, { vus: seen, n: all.length });
+        return { text: bound(text), key: 'tram-sight' };
+      }
+      if (event.type === 'tram_gift') {
+        const gift = content.time.trams[world?.common.place ?? '']?.lines[event.line]?.gift;
+        return !mine || gift === undefined ? null : { text: bound(gift.said), key: 'tram-gift' };
       }
       if (event.type === 'rendezvous_opened')
         return { text: bound(T.notices.meeting), key: 'rendez-vous' };
@@ -315,7 +324,15 @@ export function createTramScreen(options: TramScreenOptions): TramScreen {
         call.service,
         call.rank,
       );
-      if (tour !== null) return bound(fill(T.aim.tour, { ligne, minutes: tour.minutes, prix }));
+      if (tour !== null)
+        return bound(
+          fill(T.aim.tour, {
+            ligne,
+            minutes: tour.minutes,
+            heure: clock(callTime(call.service, call.departure, call.rank) + tour.minutes),
+            prix,
+          }),
+        );
       return bound(fill(T.aim.to, { ligne, arrets: names.join(', '), prix }));
     },
     frame(world, me, hidden) {

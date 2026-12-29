@@ -48,7 +48,7 @@ import { createRunHint } from './astuce-course';
 import { createDecisionBanner, decisionTitle } from './rappel-decision';
 import { createAgendaHud, formatHour } from './annonce';
 import { findProp } from '../simulation/noyau/obstacles';
-import { fitScale, formatClock, promptModel } from './modeles';
+import { aimRefusal, fitScale, formatClock, promptModel } from './modeles';
 import { createArchiveScreenOnDemand } from './rapprochements/a-la-demande';
 import { createServiceScreenOnDemand } from './service/a-la-demande';
 import { tram as tramDoor } from '../simulation/tramway/porte';
@@ -559,7 +559,10 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       ORDER_REFUSALS[reason] ??
       shopRefusalText(reason) ??
       COOP_REFUSALS[reason] ??
-      refusalText(reason)
+      // Le même texte que la bulle: une prise déjà faite dit celui de sa fiche (`takenText`).
+      (world === null || target === null
+        ? refusalText(reason)
+        : aimRefusal(view.content, world, target, reason))
     );
   }
 
@@ -901,6 +904,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       case 'tram_boarded':
       case 'tram_punched':
       case 'tram_sight':
+      case 'tram_gift':
       case 'tram_alighted':
       case 'tram_board_read':
       case 'tram_hurry':
