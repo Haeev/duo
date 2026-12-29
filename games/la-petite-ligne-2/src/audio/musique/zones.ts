@@ -16,18 +16,6 @@ export function zoneIn(zones: MapDef['zones'], x: number, y: number): string | n
   return null;
 }
 
-/** Zone de musique tracée par le plan (`musicZones` de `carte.json`). */
-export interface MusicZone {
-  /** Le nom que lisent les règles, tel quel. */
-  readonly name: string;
-  readonly polygon: readonly (readonly [number, number])[];
-}
-
-export interface PlaceForMusic {
-  readonly map: Pick<MapDef, 'zones'> & { readonly musicZones?: readonly MusicZone[] | undefined };
-  readonly interiors: PlaceContent['interiors'];
-}
-
 export interface HeardZone {
   /** Nom que la table donne à cet endroit, `null`: aucun. */
   readonly zone: string | null;
@@ -39,7 +27,7 @@ export interface HeardZone {
  * zone du jeu. `names`: les noms que la table donne aux intérieurs et aux zones du jeu de ce lieu.
  */
 export function heardAt(
-  place: PlaceForMusic,
+  place: Pick<PlaceContent, 'map' | 'interiors'>,
   names: Readonly<Record<string, string>>,
   x: number,
   y: number,

@@ -6,7 +6,6 @@
  */
 import type { Content, PlaceContent } from '../../donnees/charger';
 import type { MusicTable, When } from './schemas';
-import type { PlaceForMusic } from './zones';
 
 /** Les fautes, une par ligne; vide: la table suit le contenu. */
 export function checkMusicTable(
@@ -23,10 +22,9 @@ export function checkMusicTable(
 
   /** Noms de zones qu'on peut entendre dans ce lieu: ceux de la table et ceux du plan. */
   const zonesOf = (id: string): ReadonlySet<string> => {
-    const place: PlaceForMusic | undefined = content.places[id];
     return new Set([
       ...Object.values(table.zones[id] ?? {}),
-      ...(place?.map.musicZones ?? []).map((zone) => zone.name),
+      ...(content.places[id]?.map.musicZones ?? []).map((zone) => zone.name),
     ]);
   };
 
@@ -87,7 +85,7 @@ export function checkMusicTable(
     }
   }
   const whens = [...table.rules, ...table.modifiers].map((entry) => entry.when);
-  for (const [id, place] of Object.entries<PlaceForMusic>(content.places))
+  for (const [id, place] of Object.entries(content.places))
     for (const { name } of place.map.musicZones ?? [])
       if (!whens.some((w) => w.zones?.includes(name) && (w.places?.includes(id) ?? true)))
         problems.push(`lieux/${id}/carte.json: musicZones: aucune règle ne lit « ${name} »`);

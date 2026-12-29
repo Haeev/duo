@@ -4,11 +4,13 @@ import { describe, expect, it } from 'vitest';
 import { checkMusicTable } from '../src/audio/musique/contenu';
 import type { MusicTable } from '../src/audio/musique/schemas';
 import { loadMusicTable, parseMusicTable } from '../src/audio/musique/table';
-import type { MusicZone } from '../src/audio/musique/zones';
 import type { Content } from '../src/donnees/charger';
+import type { MapDef } from '../src/donnees/schemas/lieu';
 import { lotPlaces } from '../src/donnees/lots';
 import { gameContent, newSim } from './aides';
 import { machine } from './aides-regie';
+
+type MusicZone = NonNullable<MapDef['musicZones']>[number];
 
 const table = loadMusicTable();
 const loaded = gameContent();
@@ -24,7 +26,7 @@ const square = (name: string, x: number, y: number, side: number): MusicZone => 
 });
 
 /** Aubrune, avec ces zones de musique en plus sur sa carte. */
-function withPlan(musicZones: readonly MusicZone[]): Content {
+function withPlan(musicZones: MusicZone[]): Content {
   const place = loaded.places.aubrune;
   if (place === undefined) throw new Error('Aubrune absente');
   const map = { ...place.map, musicZones };
