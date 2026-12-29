@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "id": "cheminote-de-nuit-quotidien",
+  "villager": "cheminote-de-nuit",
+  "priority": 0,
+  "when": [],
+  "once": null,
+  "start": "tour",
+  "nodes": {
+    "tour": {
+      "kind": "branch",
+      "cases": [
+        {
+          "when": [
+            {
+              "type": "not",
+              "condition": {
+                "type": "need_at_least",
+                "need": "hygiene",
+                "value": 21
+              }
+            }
+          ],
+          "next": "sale"
+        },
+        {
+          "when": [
+            {
+              "type": "remembered",
+              "key": "hautefonte.tour.cheminote-de-nuit",
+              "equals": 1
+            }
+          ],
+          "next": "b1"
+        }
+      ],
+      "otherwise": "b0"
+    },
+    "sale": {
+      "kind": "line",
+      "speaker": "cheminote-de-nuit",
+      "text": "Service de nuit ou charbon de nuit ? Le dortoir a de l'eau chaude, file.",
+      "emote": "surprise",
+      "next": null
+    },
+    "b0": {
+      "kind": "line",
+      "speaker": "cheminote-de-nuit",
+      "text": "Je prends à minuit ou à cinq heures, on ne sait jamais. Alors je reste près du feu, prête pour les deux.",
+      "emote": null,
+      "next": "t0"
+    },
+    "t0": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "remember",
+          "key": "hautefonte.tour.cheminote-de-nuit",
+          "value": 1,
+          "by": "duo"
+        }
+      ],
+      "next": null
+    },
+    "b1": {
+      "kind": "line",
+      "speaker": "cheminote-de-nuit",
+      "text": "Le dortoir est juste là. Les lits grincent en mesure: quand j'y dors, je rêve de trains.",
+      "emote": "joy",
+      "next": "t1"
+    },
+    "t1": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "remember",
+          "key": "hautefonte.tour.cheminote-de-nuit",
+          "value": 0,
+          "by": "duo"
+        }
+      ],
+      "next": null
+    }
+  }
+}

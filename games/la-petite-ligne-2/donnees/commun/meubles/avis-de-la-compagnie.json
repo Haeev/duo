@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "id": "avis-de-la-compagnie",
+  "name": "Avis de la Compagnie",
+  "model": "chalk-board",
+  "pourquoi": "La Compagnie affiche ses règlements au bout de ses quais et sur ses clôtures: une administration sérieuse, donc drôle.",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "metropole",
+  "bricks": [
+    {
+      "brick": "read",
+      "verb": "Lire l'avis",
+      "title": "Avis de la Compagnie",
+      "rotation": "week",
+      "texts": [
+        "Règlement 14 bis. Il est interdit de lire ce règlement en marchant. Il est interdit de s'arrêter devant.",
+        "Règlement 14 ter. Les pigeons ne sont pas des voyageurs. Ils n'ont droit ni au banc ni au retard.",
+        "Tout parapluie oublié trois fois au même endroit sera réputé habiter là.",
+        "Les agents sont priés de ne plus régler la grande horloge sur leur montre.",
+        "On ne traverse pas les voies. Le quai d'en face est aussi bien qu'ici, en moins bien."
+      ]
+    }
+  ],
+  "placement": {
+    "family": "panneau"
+  }
+}

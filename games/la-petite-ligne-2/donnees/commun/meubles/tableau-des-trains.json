@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "id": "tableau-des-trains",
+  "name": "Tableau des trains",
+  "model": "chalk-board",
+  "pourquoi": "Les horaires vrais du quai 9 et du quai 9 bis: ce qui est écrit arrive.",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "metropole",
+  "bricks": [
+    {
+      "brick": "read",
+      "verb": "Lire les horaires",
+      "title": "Gare Centrale, trains du jour",
+      "rotation": "day",
+      "texts": [
+        "Quai 9, banlieue de l'ouest: 6 h 39, 12 h 15 et 17 h 51. Seize minutes d'arrêt: qui court l'attrape.",
+        "Quai 9 bis: autorail d'Aubrune. Pas d'heure affichée. Il arrive quand il arrive, et il est toujours à l'heure.",
+        "Voies 10 et 11, banlieue de l'est: l'accès se fait par l'autre quai. Ne pas traverser les voies, même en s'excusant.",
+        "Grandes lignes: se renseigner aux guichets. Les guichets se renseignent.",
+        "Quai 9, dernière rame: 17 h 51. Après, il reste les bancs, et la buvette jusqu'à 20 h."
+      ]
+    }
+  ],
+  "placement": {
+    "family": "panneau"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "id": "buvette-du-quai-9",
+  "name": "Buvette du quai 9",
+  "keeper": "buvetier",
+  "hours": {
+    "from": 300,
+    "to": 1200
+  },
+  "sells": [
+    {
+      "item": "tasse-de-the",
+      "price": 60,
+      "dailyStock": null
+    },
+    {
+      "item": "sandwich",
+      "price": 250,
+      "dailyStock": 8
+    },
+    {
+      "item": "pomme",
+      "price": 110,
+      "dailyStock": 6
+    }
+  ],
+  "buys": [],
+  "refusal": "Je roule léger. Ce que tu tiens là, ça ne tient pas sur mon comptoir.",
+  "lines": {
+    "bought": "Bois vite, la rame n'attend personne.",
+    "noMoney": "Il manque de quoi. La rame non plus ne fait pas crédit."
+  },
+  "talk": {
+    "open": "Je prends quelque chose.",
+    "leave": "Bon voyage !"
+  }
+}

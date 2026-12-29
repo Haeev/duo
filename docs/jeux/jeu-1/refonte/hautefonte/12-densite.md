@@ -250,7 +250,7 @@ Lecture: les trajets sans rencontre tombent tous sous leur seuil (1.3). Les plus
 | L'emprise des voies | on ne marche pas sur les voies (grille de la Compagnie); on les regarde depuis les grilles |
 | La cour g-aiguilleurs-o | cour privée d'un immeuble bourgeois, porte grillagée: on la voit, on n'y entre pas; elle est au bord ouest, loin des flux, et une cour ouverte de plus diluerait la cour de la loge |
 | La cour du siège | lieu de scène (compter ses pas, étape `fenetre-en-trop`), cachée de la caméra par sa façade (plan, section 9) |
-| La ville après 23 h | la ville dort: réverbères, fenêtres éclairées, la brasserie jusqu'à 23 h, l'autorail de 5 h 12, l'arroseuse de 4 h; le vide nocturne fait le contraste avec la pointe (C5: rapport pointe sur nuit de 5 au moins) |
+| La ville après 23 h | la ville dort peu à peu: la brasserie et l'étal de tourtes jusqu'à 23 h, le café jusqu'à 1 h, puis les feux et leurs veilleurs, la buvette à 5 h; réverbères, fenêtres éclairées, l'autorail de 5 h 12, l'arroseuse de 4 h; le vide nocturne fait le contraste avec la pointe (C5: rapport pointe sur nuit de 5 au moins) |
 | Le passage sous les voies (85 m sur 5 m) | un souterrain se traverse: deux affiches de la Compagnie (E28) et un escalier par quai suffisent; son écho est son intérêt |
 
 ### 4.2 Pièges à éviter
@@ -323,26 +323,53 @@ Ce qui reste: sur la place, quatre cases de creux, un vide de 8,1 m à 22 h (seu
 
 ### Réserve et relevé du 2026-12-29
 
-**Réserve sur les tableaux de `plan.md`, 5.5.** La mesure ne lit pas le champ `quand`: les 70 meubles à horaire comptent à toute heure. Les dix feux de nuit (`ville-feu-*`, comptés VOIR, FAIRE et INTERAGIR parce que le type brasero attend un marchand de marrons) gonflent donc le jour; les cagettes, ardoises, étals et le poste du cireur gonflent la nuit. « Sans les feux » retire les dix feux; « à l'heure vraie » ne garde que ce qui est présent à cette heure, un mardi. La règle de nuit (après 21 h) a ses propres seuils, plus bas: le jour et la nuit ne se comparent pas.
+**Réserve sur les tableaux de `plan.md`, 5.5 (2026-12-29).** La mesure ne se modifie pas sans l'accord du client.
 
-| Part des centres qui tiennent | 8 h 15: tableau | sans les feux | à l'heure vraie | 22 h: tableau | sans les feux | à l'heure vraie |
-|---|---|---|---|---|---|---|
-| place | 7 % | 5 % | 5 % | 20 % | 17 % | 14 % |
-| boulevard | 11 % | 9 % | 9 % | 22 % | 15 % | 9 % |
-| rue commerçante | 4 % | 0 % | 0 % | 11 % | 0 % | 11 % |
-| rue secondaire | 26 % | 24 % | 24 % | 49 % | 47 % | 37 % |
-| cour d'îlot | 11 % | 7 % | 7 % | 51 % | 43 % | 51 % |
-| hall et quai de gare | 6 % | 3 % | 3 % | 12 % | 10 % | 2 % |
+- **Le tableau brut vient de baisser à tort** (place 7 % puis 0 %, rue secondaire 26 % puis 14 %, 15 dépassements puis 22), alors que la ville répond mieux. La mesure compte par nom de type et ne connaît pas la brique « lire »: les panneaux, ardoises et poteaux qui se lisent maintenant ont des types neufs (le texte d'un avis est dans sa fiche, pas sur l'objet posé), donc elle ne les voit plus.
+- **La colonne à lire est « ce qui répond vraiment à la touche »**, calculée à part: seulement les objets présents à cette heure dont une brique répond, commerces à leurs heures, avec les valeurs du jeu (`src/simulation/rue/densite.ts`) et les seuils du cahier. Entre parenthèses, le même calcul avant cette tranche. Des 263 cibles notées « interagir », 112 étaient muettes; il en reste 6 sur 268: quatre au tramway (son lot) et les deux pots du fleuriste.
+- La mesure ne lit pas les heures non plus: « sans les feux » retire les dix feux de nuit, « à l'heure vraie » ne garde que ce qui est présent un mardi à cette heure.
 
-De jour, les autres meubles à horaire ne changent presque rien (rue secondaire: moins d'un point à 8 h 15); de nuit, ils pèsent 6 points sur la place, 13 sur le boulevard, 11 dans la rue secondaire, 10 au quai. C'est « à l'heure vraie » qu'il faut lire.
+| Part des centres qui tiennent | 8 h 15: tableau | sans les feux | à l'heure vraie | ce qui répond vraiment à la touche (avant) | 22 h: tableau | sans les feux | à l'heure vraie | ce qui répond vraiment à la touche (avant) |
+|---|---|---|---|---|---|---|---|---|
+| place | 0 % | 0 % | 0 % | 2 % (0 %) | 6 % | 1 % | 0 % | 8 % (0 %) |
+| boulevard | 5 % | 4 % | 4 % | 7 % (0 %) | 12 % | 6 % | 5 % | 3 % (0 %) |
+| rue commerçante | 3 % | 3 % | 2 % | 0 % (0 %) | 11 % | 9 % | 11 % | 8 % (0 %) |
+| rue secondaire | 14 % | 13 % | 12 % | 17 % (1 %) | 29 % | 27 % | 26 % | 22 % (0 %) |
+| cour d'îlot | 0 % | 0 % | 0 % | 0 % (0 %) | 17 % | 6 % | 17 % | 6 % (0 %) |
+| hall et quai de gare | 1 % | 0 % | 0 % | 10 % (2 %) | 1 % | 0 % | 0 % | 34 % (5 %) |
 
-**La rue commerçante, le jour: un vrai trou.** À 8 h 15 comme à midi, aucun des 224 centres ne tient les trois minimums. Un cadre y trouve en moyenne 1,5 VOIR (il en faut 6), 0,7 FAIRE (2) et 2,6 INTERAGIR (5), foule non comptée. Ce que le plan y met de jour, entre la place et la palissade (64 m):
+Les dépassements, réels ou voulus, un par un: `plan.md`, 5.5.
 
-- à voir: les vitrines peintes (librairie, lampisterie, chapellerie, mercerie, horlogerie, tabac), dont la mesure ne compte que deux; l'étal de la lampisterie, le présentoir de la librairie, l'ardoise du tabac, deux colonnes d'affiches, deux voitures à l'arrêt, la charrette du livreur, l'horloge de la Cité; les passants des couloirs, dont ceux qui s'arrêtent devant quatre vitrines;
-- à faire: fouiller la caisse à un euro, lire l'avis du dortoir, s'asseoir au café (quatre chaises) ou sur deux bancs. **Rien ne s'y achète**: aucun commerce de la rue n'a de fiche ni de marchand.
+**La rue commerçante, à l'heure vraie.** Par cadre, en ne comptant que ce qui répond à la touche, foule non comptée (seuils: VOIR 6, FAIRE 2, INTERAGIR 5):
 
-Ce qui le comblerait: ouvrir une ou deux boutiques de la rue (le tabac et la librairie: une fiche de commerce, une personne qui la tient, son guichet sur le trottoir) et une vraie livraison du matin. Ce sont des habitants et des commerces, pas des meubles: rien n'est ajouté ici pour faire monter le chiffre.
+| Heure | VOIR (avant, après) | FAIRE (avant, après) | INTERAGIR (avant, après) |
+|---|---|---|---|
+| 8 h 15 | 0,4, 1,3 | 0,4, 0,7 | 1,4, 2,8 |
+| 12 h 15 | 0,4, 1,3 | 0,4, 0,8 | 1,4, 2,9 |
+| 22 h | 0,4, 1,3 | 0,4, 0,9 | 1,4, 3,0 |
 
-**Ce qui a baissé, et pourquoi.** Relevé brut d'avant: place 9 %, boulevard 14 %, rue secondaire 27 %, quai 11 %. Sont retirées les cagettes et l'ardoise de boutiques qui n'existent pas (rue de la Compagnie) et les cagettes en double de la marchande; un réverbère qui a glissé a écarté une colonne de la rue de l'Horloge. La buvette du quai 9 et l'étal de la boulangerie se regardent, ils ne donnent plus de tourte: ils ne comptent plus en FAIRE. Ils y reviendront avec quelqu'un pour les tenir.
+Elle répond deux fois plus, elle ne tient toujours pas ses seuils de jour (aucun centre à midi). Le tabac et la librairie n'ont rien à vendre qui existe: leur ardoise et leur présentoir se lisent, et l'ardoise renvoie chez Nanou.
 
 **Rue du Terminus, de la Cité au boulevard.** La rive nord, vue, a une voiture à l'arrêt (172; 417,2), les cagettes de l'épicier (168,5; 413,5) et la table aux vieux journaux, qui se lit de 8 h à 19 h (173; 413,5). Le trottoir sud et la moitié sud de la chaussée restent vides exprès: les façades du sud les cachent à la caméra (4.1).
+
+## 9. La métropole répond (2026-12-29)
+
+Commerces ouverts sur des emplacements déjà posés, chacun avec une fiche et une personne. Le nœud `poste-*` du plan dit où elle se tient.
+
+| Commerce | Où, et pourquoi là | Heures | Vend |
+|---|---|---|---|
+| Lampisterie Quinquet, Isidore | étal (114,5; 401) devant sa vitrine; assis à côté, faute de place derrière | 9 h à 19 h | lampe à pétrole 18 €, lampe de table 16 €, ficelle |
+| Café de la Lampisterie, Suzon | zinc (127,5; 396,5) au coin de la rue des Voyageurs, au bout de ses tables | 7 h à 1 h | thé 0,60 €, tartine, tarte |
+| Boulangerie du Terminus, Eustache | étal (70,5; 413,5) contre sa vitrine | 6 h 30 à 19 h | pain 1,40 €, tarte, corbeille |
+| Marché du terre-plein, Marin | charrette (199,5; 375) le matin, (199,5; 386) dès 13 h | 7 h à 19 h, dimanche 13 h | pomme, poireau, œuf, tomate en saison |
+| Tourtes de Paulette | parvis (129,5; 332,5), puis Lampisterie (127,5; 409,5) | 11 h à 19 h, 20 h à 23 h | tourte 13 € (deux par semaine, comme à Aubrune une), pain perdu, pomme cuite |
+| Buvette du quai 9, Raoul | comptoir (143; 304,5) entre deux bancs | 5 h à 10 h, 17 h à 20 h | thé, sandwich, pomme |
+
+- **Pain et pigeons**: le pain d'Eustache nourrit les cinq postes à pigeons.
+- **Caisse à fouiller** de la mercerie (114,5; 391,5): une fois par jour, de la ficelle, du fil, rarement une vieille pièce.
+- **Feux**: on s'y réchauffe (un peu de repos, chacun son tour ou à deux). Trois sur dix ont quelqu'un: Bastien au parvis (20 h à 23 h 30), Honoré au marché (20 h à 5 h), Yvonne à la Cité (21 h à 5 h).
+- **Rames vraies** au quai 9: 6 h 39, 12 h 15, 17 h 51. Les bancs, les tableaux et les affiches disent ces trois heures et rien d'autre.
+- **Fiacres**: une réplique du cocher, resté au chaud dans la caisse.
+- **À faire plus tard**: le texte par objet posé (la brique `read` le prend dans la fiche du type); la terrasse du café se vide à 23 h avec toutes les autres, la foule n'a qu'une heure de fermeture pour le lieu.
+
+**La nuit, ce qui reste vide et pourquoi.** De 1 h à 5 h, aucun commerce: le café a fermé, la buvette ouvre à 5 h. On trouve encore sept feux où se réchauffer (six après 3 h), deux veilleurs à qui parler, le dortoir gratuit et tout ce qui se lit. La ville dort, et ce creux fait la pointe du matin.

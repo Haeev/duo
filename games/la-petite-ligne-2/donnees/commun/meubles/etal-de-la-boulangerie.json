@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "etal-de-la-boulangerie",
+  "name": "Étal de la boulangerie",
+  "model": "etal",
+  "pourquoi": "Petite table nappée devant la boulangerie: le pain se prend sans entrer, et les pigeons de la ville en vivent.",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "metropole",
+  "bricks": [
+    {
+      "brick": "shop",
+      "shop": "boulangerie-du-terminus",
+      "held": true
+    }
+  ],
+  "placement": {
+    "family": "etal"
+  }
+}

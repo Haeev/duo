@@ -325,7 +325,13 @@ function inkInPage(opts) {
     halo > 0
       ? `<use href="#${P}d" fill="none" stroke="${svg.getAttribute('data-halo-couleur') ?? '#D9CAAE'}" stroke-width="${halo}" stroke-linejoin="round"/>`
       : '';
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}">${defs.length > 0 ? `<defs>${defs.join('')}</defs>` : ''}${haloMarkup}<g id="${P}d">${join(base)}</g>${exprMarkup}</svg>`;
+  const out = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}">${defs.length > 0 ? `<defs>${defs.join('')}</defs>` : ''}${haloMarkup}<g id="${P}d">${join(base)}</g>${exprMarkup}</svg>`;
+  // Écriture serrée: balises vides fermées court, et pas de couleur dans une découpe (elle ne se voit pas).
+  return compact
+    ? out
+        .replace(/><\/(path|ellipse|circle|rect)>/g, '/>')
+        .replace(/(<clipPath[^>]*><[^>]*?) fill="[^"]*"/g, '$1')
+    : out;
 }
 
 /**

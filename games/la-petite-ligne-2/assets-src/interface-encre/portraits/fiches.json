@@ -416,5 +416,317 @@
       "tablier",
       "louche"
     ]
+  },
+  "lampiste": {
+    "note": "Isidore Quinquet, lampiste: vieil homme rêveur, raie blanche, lunettes rondes, pull bouteille et gilet rouille de sa fiche, un peu de suie sur la joue. Peau miel.",
+    "tete": "rond",
+    "corpulence": "moyenne",
+    "age": "age",
+    "peau": 2,
+    "cheveux": {
+      "coupe": "raie",
+      "couleur": "blanc"
+    },
+    "sourcils": {
+      "couleur": "gris",
+      "epais": false
+    },
+    "iris": "gris",
+    "nez": "pointu",
+    "haut": {
+      "type": "pull",
+      "couleur": "bouteille"
+    },
+    "gilet": "rouille",
+    "bonnet": null,
+    "bouche": "coin",
+    "yeux": "ouverts",
+    "content": "clin",
+    "pilosite": null,
+    "lunettes": "rondes",
+    "compact": true,
+    "joues": false,
+    "accessoires": [
+      "suie"
+    ]
+  },
+  "cafetiere": {
+    "note": "Suzon Marc, cafetière de la Lampisterie: rieuse, chignon noir, tee-shirt coquelicot, tablier et créoles. Peau noisette.",
+    "tete": "rond",
+    "corpulence": "moyenne",
+    "age": "adulte",
+    "peau": 4,
+    "cheveux": {
+      "coupe": "chignon",
+      "couleur": "noir"
+    },
+    "sourcils": {
+      "couleur": "noir",
+      "epais": false
+    },
+    "iris": "brun",
+    "nez": "rond",
+    "haut": {
+      "type": "tee",
+      "couleur": "coquelicot"
+    },
+    "gilet": null,
+    "bonnet": null,
+    "bouche": "sourire",
+    "yeux": "ouverts",
+    "content": "rire",
+    "pilosite": null,
+    "lunettes": null,
+    "compact": true,
+    "joues": true,
+    "accessoires": [
+      "tablier",
+      "creoles"
+    ]
+  },
+  "boulanger": {
+    "note": "Eustache Fournier, boulanger du Terminus: large, cheveux noirs courts et moustache, maillot de lin, farine et baguette. Peau cannelle.",
+    "tete": "carre",
+    "corpulence": "ronde",
+    "age": "mur",
+    "peau": 5,
+    "cheveux": {
+      "coupe": "court",
+      "couleur": "noir"
+    },
+    "sourcils": {
+      "couleur": "noir",
+      "epais": true
+    },
+    "iris": "brun",
+    "nez": "fort",
+    "haut": {
+      "type": "tee",
+      "couleur": "lin"
+    },
+    "gilet": null,
+    "bonnet": null,
+    "bouche": "sourire",
+    "yeux": "ouverts",
+    "content": "rire",
+    "pilosite": "moustache",
+    "lunettes": null,
+    "compact": true,
+    "joues": false,
+    "accessoires": [
+      "farine",
+      "baguette"
+    ]
+  },
+  "maraicher": {
+    "note": "Marin Cosse, maraîcher du terre-plein: long et timide, cheveux auburn, barbe de trois jours, pull olive, une carotte à la main. Peau dorée.",
+    "tete": "carre",
+    "corpulence": "mince",
+    "age": "adulte",
+    "peau": 3,
+    "cheveux": {
+      "coupe": "court",
+      "couleur": "auburn"
+    },
+    "sourcils": {
+      "couleur": "auburn",
+      "epais": false
+    },
+    "iris": "vert",
+    "nez": "pointu",
+    "haut": {
+      "type": "pull",
+      "couleur": "olive"
+    },
+    "gilet": null,
+    "bonnet": null,
+    "bouche": "coin",
+    "yeux": "ouverts",
+    "content": "clin",
+    "pilosite": "trois-jours",
+    "lunettes": null,
+    "compact": true,
+    "joues": false,
+    "accessoires": [
+      "carotte"
+    ]
+  },
+  "tourtiere": {
+    "note": "Paulette Feuillet, marchande de tourtes: forte femme bourrue, carré brun, robe moutarde et gilet brique, torchon sur l'épaule. Peau acajou.",
+    "tete": "rond",
+    "corpulence": "ronde",
+    "age": "mur",
+    "peau": 6,
+    "cheveux": {
+      "coupe": "carre",
+      "couleur": "brun"
+    },
+    "sourcils": {
+      "couleur": "noir",
+      "epais": true
+    },
+    "iris": "noisette",
+    "nez": "rond",
+    "haut": {
+      "type": "robe",
+      "couleur": "moutarde",
+      "col": "craie"
+    },
+    "gilet": "brique",
+    "bonnet": null,
+    "bouche": "plat",
+    "yeux": "ouverts",
+    "content": "clin",
+    "pilosite": null,
+    "lunettes": null,
+    "compact": true,
+    "joues": false,
+    "accessoires": [
+      "torchon"
+    ]
+  },
+  "buvetier": {
+    "note": "Raoul Fontanel, buvetier du quai 9: visage carré et gai, casquette marine, pull ciel, torchon de comptoir. Peau pêche.",
+    "tete": "carre",
+    "corpulence": "moyenne",
+    "age": "adulte",
+    "peau": 1,
+    "cheveux": {
+      "coupe": "court",
+      "couleur": "blond_miel"
+    },
+    "sourcils": {
+      "couleur": "blond_miel",
+      "epais": false
+    },
+    "iris": "bleu",
+    "nez": "fort",
+    "haut": {
+      "type": "pull",
+      "couleur": "ciel"
+    },
+    "gilet": null,
+    "bonnet": null,
+    "casquette": {
+      "couleur": "marine",
+      "lisere": "craie",
+      "bas": false
+    },
+    "bouche": "sourire",
+    "yeux": "ouverts",
+    "content": "rire",
+    "pilosite": null,
+    "lunettes": null,
+    "compact": true,
+    "joues": true,
+    "accessoires": [
+      "torchon"
+    ]
+  },
+  "porteur-de-nuit": {
+    "note": "Bastien Sangle, porteur de nuit: épaules larges, casquette chocolat, pull bleu de travail, étiquette de bagage. Peau dorée.",
+    "tete": "carre",
+    "corpulence": "ronde",
+    "age": "adulte",
+    "peau": 3,
+    "cheveux": {
+      "coupe": "court",
+      "couleur": "chatain"
+    },
+    "sourcils": {
+      "couleur": "chatain",
+      "epais": false
+    },
+    "iris": "noisette",
+    "nez": "fort",
+    "haut": {
+      "type": "pull",
+      "couleur": "bleu_de_travail"
+    },
+    "gilet": null,
+    "bonnet": null,
+    "casquette": {
+      "couleur": "chocolat",
+      "lisere": "ocre",
+      "bas": false
+    },
+    "bouche": "sourire",
+    "yeux": "ouverts",
+    "content": "rire",
+    "pilosite": "trois-jours",
+    "lunettes": null,
+    "compact": true,
+    "joues": false,
+    "accessoires": [
+      "etiquette"
+    ]
+  },
+  "veilleur-du-marche": {
+    "note": "Honoré Falot, veilleur du marché: vieux bougon, bonnet canard, sourcils blancs, barbe, pull anthracite. Peau ébène.",
+    "tete": "carre",
+    "corpulence": "moyenne",
+    "age": "age",
+    "peau": 7,
+    "cheveux": {
+      "coupe": "court",
+      "couleur": "blanc"
+    },
+    "sourcils": {
+      "couleur": "blanc",
+      "epais": true
+    },
+    "iris": "brun",
+    "nez": "rond",
+    "haut": {
+      "type": "pull",
+      "couleur": "anthracite"
+    },
+    "gilet": null,
+    "bonnet": {
+      "couleur": "canard",
+      "bas": false
+    },
+    "bouche": "plat",
+    "yeux": "mi-clos",
+    "content": "clin",
+    "pilosite": "barbe",
+    "lunettes": null,
+    "compact": true,
+    "joues": false,
+    "accessoires": []
+  },
+  "cheminote-de-nuit": {
+    "note": "Yvonne Ballast, cheminote de nuit: mince et vive, cheveux roux courts, pull bleu de travail et gilet moutarde. Peau miel.",
+    "tete": "rond",
+    "corpulence": "mince",
+    "age": "adulte",
+    "peau": 2,
+    "cheveux": {
+      "coupe": "court",
+      "couleur": "roux"
+    },
+    "sourcils": {
+      "couleur": "roux",
+      "epais": false
+    },
+    "iris": "vert",
+    "nez": "pointu",
+    "haut": {
+      "type": "pull",
+      "couleur": "bleu_de_travail"
+    },
+    "gilet": "moutarde",
+    "bonnet": null,
+    "bouche": "sourire",
+    "yeux": "ouverts",
+    "content": "clin",
+    "pilosite": null,
+    "lunettes": null,
+    "compact": true,
+    "joues": false,
+    "accessoires": [
+      "rousseur",
+      "insigne"
+    ]
   }
 }

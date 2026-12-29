@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "id": "avis-des-tramways",
+  "name": "Avis des Tramways",
+  "model": "chalk-board",
+  "pourquoi": "Le dépôt et la maison des Tramways: embauche, service et tarifs, sans promettre une rame qui ne roule pas.",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "metropole",
+  "bricks": [
+    {
+      "brick": "read",
+      "verb": "Lire l'avis",
+      "title": "Compagnie des tramways",
+      "rotation": "week",
+      "texts": [
+        "La Ceinture est en révision. Le ticket acheté aujourd'hui vaudra le jour où elle roulera.",
+        "On demande des receveurs. Bonne voix, bons pieds. Savoir rendre la monnaie dans un virage.",
+        "Service du dépôt: halle 1, freins; halle 2, perches; halle 3, on cherche encore la clé.",
+        "Carnet de tickets: le prix du ticket, dix fois. La Compagnie ne fait pas de cadeau, elle fait des carnets."
+      ]
+    }
+  ],
+  "placement": {
+    "family": "panneau"
+  }
+}

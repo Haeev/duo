@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "id": "ardoise-de-cafe",
+  "name": "Ardoise de café",
+  "model": "shop-slate",
+  "pourquoi": "Devant les cafés de la ville: le plat du jour à la craie, que l'on lit en passant.",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "metropole",
+  "bricks": [
+    {
+      "brick": "read",
+      "verb": "Lire l'ardoise",
+      "title": "Plat du jour",
+      "rotation": "day",
+      "texts": [
+        "Petit salé aux lentilles. Complet.",
+        "Potage, omelette, tarte. La salle est pleine: on mange debout ou demain.",
+        "Le chef a changé d'avis. Le plat aussi.",
+        "Hachis de la maison. La maison ne dit pas de quoi.",
+        "Aujourd'hui: ce qu'il reste d'hier, en mieux."
+      ]
+    }
+  ],
+  "placement": {
+    "family": "panneau"
+  }
+}
