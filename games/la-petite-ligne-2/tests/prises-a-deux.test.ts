@@ -141,3 +141,29 @@ describe('dons à deux', () => {
       );
     });
 });
+
+describe('ventes à deux', () => {
+  for (const [villager, key] of [
+    ['odette', 'aubrune.acte1.vendu-odette'],
+    ['achille', 'aubrune.acte1.vendu-achille'],
+  ] as const)
+    it(`trois œufs à ${villager}, les deux au même pas: une vente, une réponse au second (BI02, BM05)`, () => {
+      const sim = aubruneAt(content, {});
+      const ctx = contextOf(sim);
+      forget(ctx, key);
+      const dialogue = content.places.aubrune?.dialogues.find((d) => d.id === `${villager}-vente`);
+      for (const p of [0, 1] as const) {
+        giveItem(ctx, p, 'oeuf', 3);
+        sim.world.players[p].talk = { villager, dialogue: `${villager}-vente`, node: 'choix' };
+      }
+      const eggs = (): number[] => sim.world.players.map((p) => countHeld(p, 'oeuf'));
+      const [before, money] = [eggs(), sim.world.players.map((p) => p.money)];
+      const sell = (player: 0 | 1) =>
+        ({ player, intent: { type: 'talk_choose', option: 'vendre' } }) as const;
+      advance(sim, [idleInput(sim.world.tick), idleInput(sim.world.tick)], [sell(0), sell(1)]);
+      expect(eggs().map((n, i) => n - (before[i] ?? 0))).toEqual([-3, 0]);
+      expect(sim.world.players.map((p, i) => p.money > (money[i] ?? 0))).toEqual([true, false]);
+      expect(sim.world.players[1].talk?.node).toBe('deja');
+      expect(dialogue?.nodes.deja?.kind).toBe('line');
+    });
+});

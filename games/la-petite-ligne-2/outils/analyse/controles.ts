@@ -468,6 +468,9 @@ function regleCible(ctx: Contexte, line: QuestLineDef, step: QuestStepDef, noter
   const cibles: { id: string; quoi: string }[] = [];
   if (step.target !== null && 'point' in step.target)
     cibles.push({ id: step.target.point, quoi: 'le repère' });
+  for (const { target } of step.objectives ?? [])
+    if (target !== undefined && target !== null && 'point' in target)
+      cibles.push({ id: target.point, quoi: "le repère d'une ligne d'objectif" });
   for (const c of deplier(step.done)) {
     if (c.type === 'reach') cibles.push({ id: c.point, quoi: 'le point à atteindre' });
     if (c.type === 'harvested' || c.type === 'sown')
@@ -628,6 +631,9 @@ function regleHabitant(ctx: Contexte, line: QuestLineDef, step: QuestStepDef, no
   const habitants = new Set<string>();
   const dialogues: { id: string; node: string | undefined }[] = [];
   if (step.target !== null && 'villager' in step.target) habitants.add(step.target.villager);
+  for (const { target } of step.objectives ?? [])
+    if (target !== undefined && target !== null && 'villager' in target)
+      habitants.add(target.villager);
   for (const c of deplier(step.done)) {
     if (c.type === 'deliver') habitants.add(c.villager);
     if (c.type === 'talked') {

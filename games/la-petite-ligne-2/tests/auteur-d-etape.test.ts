@@ -7,6 +7,7 @@ import type { Sim } from '../src/simulation/noyau/pas';
 import { stepActor } from '../src/simulation/quetes/moteur';
 import { deliveredBy, deliveryKey } from '../src/simulation/quetes/faits';
 import { countAccepted, removeAccepted } from '../src/simulation/regles/belle-qualite';
+import { forget, remember } from '../src/simulation/regles/memoire';
 import { giveItem } from '../src/simulation/sac/actions';
 import { act, contentWith, contextOf, wait } from './aides-l3';
 import { CELLS, hold, workCell } from './aides-potager';
@@ -181,6 +182,27 @@ describe('l’auteur d’une étape', () => {
       expect(sim.world.players[owner].talk?.node).toBe('a2');
       expect(sim.world.players[other].talk?.node).toBe('sans-hache');
     });
+
+  it.each([
+    ['jamais passé chez Basile', false, 0, 'sans-hache'],
+    ['les outils de Basile déjà reçus, puis perdus', true, 0, 'autre-achat'],
+    ['une hache déjà forgée', true, 1, 'autre-forgee'],
+  ] as const)('Mado dit où trouver une hache: %s (BM04)', (_, received, forged, node) => {
+    const sim = atForge();
+    for (const p of [0, 1] as const)
+      while (removeAccepted(sim.content, sim.world.players[p], 'hache', 1));
+    giveItem(contextOf(sim), 0, 'hache', 1);
+    forget(contextOf(sim), 'aubrune.acte1.outils-recus.j1');
+    if (received) remember(contextOf(sim), 'aubrune.acte1.outils-recus.j1', true, 1);
+    if (forged > 0) giveItem(contextOf(sim), 1, 'hache-forgee', forged);
+    for (const p of [0, 1] as const) open(sim, p, 'mado');
+    giveItem(contextOf(sim), 0, 'pierre', 3);
+    giveItem(contextOf(sim), 1, 'buche', 2);
+    wait(sim, 0.5);
+    expect(passed(sim, ACT_2)).toContain('hache-forgee');
+    act(sim, 1, { type: 'talk_next' });
+    expect(sim.world.players[1].talk?.node).toBe(node);
+  });
 
   it('un don après un geste commun: chacun son jour, et toujours à qui a la place (BW02)', () => {
     const steps = content.places.aubrune?.quests[LETTERS]?.chapters.flatMap((c) => c.steps) ?? [];
