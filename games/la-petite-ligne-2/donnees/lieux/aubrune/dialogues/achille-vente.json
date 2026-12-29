@@ -8,6 +8,13 @@
       "type": "remembered",
       "key": "aubrune.acte1.vente-achille",
       "equals": "ouvert"
+    },
+    {
+      "type": "not",
+      "condition": {
+        "type": "remembered",
+        "key": "aubrune.acte1.vendu-achille"
+      }
     }
   ],
   "once": null,

@@ -358,12 +358,18 @@ export class SaveSync {
     if (this.stranded.delete(key)) this.deps.onStranded?.(key, null);
   }
 
-  /** Seulement quand l'autre garde la partie d'un autre duo: sinon, la comparaison le redira. */
-  private keepStranded(gameId: string): void {
+  /**
+   * Noté dès que l'on sait qu'elle existe, avant même la copie: si l'un des deux Duo s'arrête en
+   * route, et que l'autre passe à la partie d'un autre duo, plus personne ne le redirait.
+   */
+  private expect(gameId: string, head: SaveHead, other: boolean): void {
+    if (this.peerId === null) return;
+    // Sans sa lignée ni ses copies: il n'en reste que de quoi la nommer.
+    const stranded = { head: { ...head, ancestors: [], backups: [] }, other };
     const key = this.strandedKey(gameId);
-    const stranded = this.stranded.get(key);
-    if (stranded !== undefined && this.isForeignThere(gameId))
-      this.deps.onStranded?.(key, stranded);
+    if (this.stranded.get(key)?.head.sha256 === head.sha256) return;
+    this.stranded.set(key, stranded);
+    this.deps.onStranded?.(key, stranded);
   }
 
   /** Ce que l'autre a de plus avancé et qui n'est pas arrivé ici. */
@@ -408,13 +414,7 @@ export class SaveSync {
   /** Retenu pour le salon; si l'hôte l'avait déjà accepté, l'autre le réapprend. */
   private miss(gameId: string, missed: Unreceived): void {
     this.missed.set(gameId, missed);
-    if (missed.head !== null && this.peerId !== null) {
-      const { head, other } = missed;
-      // Sans sa lignée ni ses copies: il n'en reste que de quoi la nommer.
-      const short = { ...head, ancestors: [], backups: [] };
-      this.stranded.set(this.strandedKey(gameId), { head: short, other });
-      this.keepStranded(gameId);
-    }
+    if (missed.head !== null) this.expect(gameId, missed.head, missed.other);
     if (this.accepted.has(gameId) && !this.isAccepted(gameId)) this.withdraw(gameId);
     if (this.isAccepted(gameId)) this.deps.send({ k: 'without', game: gameId, on: true });
   }
@@ -644,7 +644,6 @@ export class SaveSync {
           message.game,
           message.aside ? 'aside' : message.kept === true ? 'kept' : 'current',
         );
-        this.keepStranded(message.game);
         this.changed();
         return;
       case 'slot':
@@ -652,6 +651,7 @@ export class SaveSync {
           stuck: message.stuck,
           found: message.found,
           left: message.left,
+          ...(message.choosing === true ? { choosing: true } : {}),
         });
         this.deps.onSlotState?.(message.game);
         this.changed();
@@ -682,7 +682,6 @@ export class SaveSync {
       case 'head':
         // Une tête ne part que si la partie est aux deux joueurs présents: l'autre n'y est plus.
         if (this.foreignThere.get(message.game) !== 'aside') this.foreignThere.delete(message.game);
-        this.forgetStranded(message.game);
         this.onHead(message.game, message.head);
         return;
       case 'unread':
@@ -894,6 +893,7 @@ export class SaveSync {
         if (own !== null && merge?.head.sha256 === own.sha256 && !needsChoice(own, head)) {
           // La nôtre continue. Leur partie était en retard, ou une autre, qui reste alors chez eux.
           if (merge.relation === 'diverged') this.sayConflict(gameId, own, head, false);
+          this.forgetStranded(gameId);
           return;
         }
         this.deps.onCopyFailure(gameId, error);
@@ -974,6 +974,9 @@ export class SaveSync {
     };
 
     // Tout ce que la nouvelle tête désigne doit être là avant qu'elle ne change.
+    if (this.epoch !== epoch) return;
+    if (goal.sha256 === theirs.sha256 && goal.sha256 !== stored?.sha256)
+      this.expect(gameId, theirs, merge?.relation === 'diverged');
     const found = await this.ensure(gameId, goal.sha256, goal.size, epoch);
     if (found !== 'here') {
       if (this.epoch !== epoch) return;
@@ -996,6 +999,7 @@ export class SaveSync {
       return;
     }
     if (merge?.relation === 'diverged' && mine !== null) {
+      this.expect(gameId, theirs, true);
       const other = await this.ensure(gameId, theirs.sha256, theirs.size, epoch);
       if (this.epoch !== epoch) return;
       if (other !== 'here') {
@@ -1052,6 +1056,7 @@ export class SaveSync {
     theirs: SaveHead,
     epoch: number,
   ): Promise<void> {
+    this.expect(gameId, theirs, true);
     const found = await this.ensure(gameId, theirs.sha256, theirs.size, epoch);
     if (this.epoch !== epoch) return;
     if (found !== 'here') {
@@ -1111,6 +1116,7 @@ export class SaveSync {
     /** Courante lue au début de la réception. */
     expected: string | undefined,
   ): Promise<void> {
+    this.expect(gameId, theirs, true);
     const found = await this.ensure(gameId, theirs.sha256, theirs.size, epoch);
     if (found !== 'here') {
       if (this.epoch === epoch) this.notReceived(gameId, theirs, found, null);

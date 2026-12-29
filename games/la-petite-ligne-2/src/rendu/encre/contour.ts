@@ -20,6 +20,7 @@
 import {
   BufferGeometry,
   Color,
+  DepthStencilFormat,
   DepthTexture,
   Float32BufferAttribute,
   FloatType,
@@ -34,7 +35,7 @@ import {
   Scene,
   type Texture,
   UnsignedByteType,
-  UnsignedIntType,
+  UnsignedInt248Type,
   Vector2,
   Vector3,
   type WebGLRenderer,
@@ -489,7 +490,20 @@ export class InkPass {
   constructor(width: number, height: number, noise: Texture) {
     this.target = new WebGLRenderTarget(width, height, {
       count: 2,
-      depthTexture: new DepthTexture(width, height, UnsignedIntType),
+      // Pochoir à côté de la profondeur (même place en mémoire): le liseré de la cible (`cible.ts`).
+      stencilBuffer: true,
+      depthTexture: new DepthTexture(
+        width,
+        height,
+        UnsignedInt248Type,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        DepthStencilFormat,
+      ),
     });
     const [color, aux] = this.target.textures;
     if (color !== undefined) {

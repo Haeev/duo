@@ -629,11 +629,12 @@ function checkQuest(env: Env, line: QuestLineDef): void {
       }
       if (!opened.has(step.id))
         problems.push(`${where}: étape sans issue, elle ne s'ouvre jamais (\`after\` en boucle)`);
-      if (step.target !== null) {
-        if ('point' in step.target && !(step.target.point in place.map.points))
-          problems.push(`${where}: point inconnu « ${step.target.point} »`);
-        if ('villager' in step.target && !hasVillager(place, step.target.villager))
-          problems.push(`${where}: habitant inconnu « ${step.target.villager} »`);
+      for (const target of [step.target, ...(step.objectives ?? []).map((o) => o.target ?? null)]) {
+        if (target === null) continue;
+        if ('point' in target && !(target.point in place.map.points))
+          problems.push(`${where}: point inconnu « ${target.point} »`);
+        if ('villager' in target && !hasVillager(place, target.villager))
+          problems.push(`${where}: habitant inconnu « ${target.villager} »`);
       }
       const scope: StepScope = { quest: line, before: before.get(step.id) ?? earlier };
       if (step.coming === true) checkComing(env, line, step, where, scope);

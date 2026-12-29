@@ -7,6 +7,7 @@ import type {
   GameSummary,
   MatchView,
   SalonView,
+  SaveCopyView,
   SaveNoteView,
   SaveTroubleView,
 } from '../shared/state';
@@ -51,6 +52,7 @@ const BASE: AppState = {
   end: null,
   notice: null,
   toasts: [],
+  pairing: null,
   quitConfirm: false,
   closing: false,
   closingTrouble: null,
@@ -136,6 +138,7 @@ const SALON: SalonView = {
   saveNote: null,
   saveProgress: 0.35,
   saveSyncing: false,
+  hostChooses: false,
   peerCopy: 'up-to-date',
   saveChoice: 'continue',
   save: GAME.lastSave,
@@ -375,6 +378,59 @@ function scenarioState(name: string | null): AppState {
           saveNote: { ...UNRECEIVED, label: '', writtenAt: null, cause: 'unread' },
         },
       };
+    case 'rattachement':
+    case 'rattachement-inconnu':
+    case 'rattachement-ici':
+    case 'rattachement-attente':
+    case 'rattachement-muet':
+    case 'rattachement-plus-tard':
+      return {
+        ...BASE,
+        peer: { status: 'unknown' },
+        pairing: {
+          kind:
+            name === 'rattachement-inconnu'
+              ? 'unknown'
+              : name === 'rattachement-ici'
+                ? 'asked'
+                : 'known',
+          name: 'Sacha',
+          code: name === 'rattachement-muet' ? null : '482913',
+          accepted: name === 'rattachement-attente',
+          peerAccepted: false,
+          silent: name === 'rattachement-muet',
+          open: name !== 'rattachement-plus-tard',
+        },
+      };
+    // Duo 0.4 n'effaçait rien et ne nommait rien: trente lignes, dont deux sans date.
+    case 'salon-sans-nom':
+      return {
+        ...BASE,
+        salon: {
+          ...SALON,
+          moreCopies: true,
+          setAside: [
+            ...SALON.setAside,
+            {
+              ...SALON.setAside[0],
+              id: 'e'.repeat(64),
+              label: 'Aubrune, jour 12, 8 h 00',
+              clock: true,
+              held: false,
+            } as SaveCopyView,
+            ...Array.from({ length: 30 }, (_, index): SaveCopyView => ({
+              id: String(index).padStart(64, '0'),
+              label: '',
+              writtenAt: index < 28 ? Date.now() - 90_000_000 - index * 300_000 : null,
+              reason: 'archived',
+              held: false,
+              progress: null,
+              elsewhere: false,
+              ahead: false,
+            })),
+          ],
+        },
+      };
     case 'salon-autre-ordinateur':
       return {
         ...BASE,
@@ -470,6 +526,7 @@ function scenarioState(name: string | null): AppState {
         salon: {
           ...SALON,
           role: name === 'salon-choix' ? 'host' : 'guest',
+          hostChooses: name === 'salon-choix-invite',
           setAside: [],
           peerCopy: null,
           saveNote: {
@@ -553,7 +610,9 @@ function scenarioState(name: string | null): AppState {
         salon: {
           ...SALON,
           role: name === 'salon-sauvegarde-retrouvee-invite' ? 'guest' : 'host',
+          hostChooses: name === 'salon-sauvegarde-retrouvee-invite',
           peerCopy: null,
+          save: { label: 'Aubrune, jour 39, 7 h 30', writtenAt: Date.now() - 170_000_000 },
           moreCopies: true,
           saveNote: {
             kind: 'found',
@@ -586,6 +645,7 @@ function scenarioState(name: string | null): AppState {
         salon: {
           ...base.salon,
           role: name.endsWith('-invite') ? 'guest' : 'host',
+          hostChooses: name.endsWith('-invite') && !name.includes('-doute'),
           saveChoice: name.includes('-neuve') ? 'new' : 'continue',
           saveNote: name.startsWith('salon-retrouvee-sans-elle')
             ? {
@@ -892,6 +952,18 @@ export function createFakeBridge(scenario: string | null): DuoApi {
             });
           break;
         case 'salon:restore-save':
+          break;
+        case 'pairing:accept':
+          if (state.pairing !== null)
+            update({ ...state, pairing: { ...state.pairing, accepted: true } });
+          break;
+        case 'pairing:refuse':
+          update({ ...state, pairing: null });
+          break;
+        case 'pairing:later':
+        case 'pairing:open':
+          if (state.pairing !== null)
+            update({ ...state, pairing: { ...state.pairing, open: channel === 'pairing:open' } });
           break;
         case 'salon:keep-save':
           if (state.salon !== null) update({ ...state, salon: { ...state.salon, saveNote: null } });

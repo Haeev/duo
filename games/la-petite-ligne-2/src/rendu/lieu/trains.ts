@@ -224,6 +224,7 @@ export class TrainLayer {
             // Au milieu de la caisse: force et rayon accordés à ceux des lampes du dehors.
             radius: light.radius * INK_SETTINGS.lamps.vehicle.radius,
             shadow: false,
+            vehicle: true,
             share: 0,
             // Allumée avec les premières lampes du dehors (à la nuit tombante), pas au moindre soupçon.
             phase: 0,

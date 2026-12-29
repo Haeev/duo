@@ -372,7 +372,16 @@ describe('dossier de Duo 0.4', () => {
     const shas = await legacy(dirs[0], 6, [A, B]);
     const { a, b, connect } = await two(dirs);
     expect((await a.saves.read(GAME_ID))?.dataSchema).toBe(2);
-    expect((await a.saves.backups(GAME_ID)).map((copy) => copy.sha256)).toEqual(shas.slice(1, 4));
+    // Les trois précédentes d'abord, puis les deux que la tête ne citait plus, sans date.
+    const copies = await a.saves.backups(GAME_ID);
+    expect(copies.slice(0, 3).map((copy) => copy.sha256)).toEqual(shas.slice(1, 4));
+    expect(
+      copies
+        .slice(3)
+        .map((copy) => copy.sha256)
+        .sort(),
+    ).toEqual(shas.slice(4).sort());
+    expect(copies.slice(3).map((copy) => copy.writtenAt)).toEqual([null, null]);
     await connect();
     expect(await label(b)).toBe('Jour 6');
     expect((await a.saves.head(GAME_ID))?.members).toEqual([A, B]);

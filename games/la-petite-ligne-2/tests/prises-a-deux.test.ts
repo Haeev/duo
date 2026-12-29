@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import type { DialogueDef } from '../src/donnees/schemas/dialogue';
 import type { Condition } from '../src/donnees/schemas/regles';
 import { startTalk } from '../src/simulation/dialogues/conversation';
+import { givesSomething } from '../src/simulation/dialogues/dons-uniques';
 import { idleInput } from '../src/simulation/noyau/entrees';
 import { step as advance } from '../src/simulation/noyau/pas';
 import { countHeld } from '../src/simulation/regles/conditions';
@@ -88,5 +89,55 @@ describe('prises à deux', () => {
         advance(sim, [idleInput(sim.world.tick), idleInput(sim.world.tick)], [next(0), next(1)]);
       }
       expect(held()).toEqual(takes.map(({ count }, i) => (before[i] ?? 0) - count));
+    });
+});
+
+/** Les dons faits une fois pour le duo: le bloc donne, et un fait du duo le ferme. */
+function gifts() {
+  return (content.places.aubrune?.dialogues ?? []).flatMap((dialogue) => {
+    if (dialogue.once !== null) return [];
+    return Object.entries(dialogue.nodes).flatMap(([id, node]) => {
+      if (node.kind !== 'effects' || !givesSomething(node.effects)) return [];
+      const keys = node.effects.flatMap((e) =>
+        e.type === 'remember' && e.of === undefined ? [e.key] : [],
+      );
+      const given = node.effects.flatMap((e) => (e.type === 'give_item' ? [e] : []));
+      return keys.length === 0 || given.length === 0 ? [] : [{ dialogue, id, keys, given }];
+    });
+  });
+}
+
+describe('dons à deux', () => {
+  const all = gifts();
+
+  it('les dons du duo cités par la relecture y sont', () => {
+    expect(all.map((g) => g.dialogue.id)).toEqual(
+      expect.arrayContaining([
+        'bruit-firmin-constat',
+        'achille-truite-secours',
+        'odette-graines-encore',
+        'armand-clarinette',
+      ]),
+    );
+  });
+
+  for (const { dialogue, id, keys, given } of all)
+    it(`${dialogue.id}, ${id}: donné une seule fois`, () => {
+      const sim = aubruneAt(content, {});
+      const ctx = contextOf(sim);
+      for (const key of keys) forget(ctx, key);
+      for (const c of dialogue.when.filter(equalsFact))
+        remember(ctx, c.key, c.equals ?? true, 'duo');
+      // Le même bloc pour les deux, comme s'ils y arrivaient au même pas.
+      const straight: DialogueDef = { ...dialogue, start: id };
+      const held = (): number[] =>
+        given.map(({ item }) =>
+          sim.world.players.reduce((n, player) => n + countHeld(player, item), 0),
+        );
+      const before = held();
+      for (const p of [0, 1] as const) startTalk(ctx, p, dialogue.villager, straight);
+      expect(held()).toEqual(
+        given.map(({ count, to }, i) => (before[i] ?? 0) + count * (to === 'duo' ? 2 : 1)),
+      );
     });
 });

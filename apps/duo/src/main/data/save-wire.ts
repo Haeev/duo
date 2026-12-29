@@ -77,6 +77,8 @@ export const SaveMessageSchema = v.variant('k', [
     ),
     /** Hôte: la retrouvée d'en face qu'il a choisi de laisser. */
     left: v.nullable(Sha),
+    /** Hôte: il a une partie à choisir, le départ de l'invité ne tiendrait pas. */
+    choosing: v.optional(v.boolean()),
   }),
   /** L'hôte a choisi de jouer sans la partie d'en face, ou y renonce. */
   v.object({ k: v.literal('without'), game: Game, on: v.boolean() }),
@@ -127,4 +129,7 @@ export const SaveMessageSchema = v.variant('k', [
   }),
 ]);
 export type SaveMessage = v.InferOutput<typeof SaveMessageSchema>;
-export type SlotState = Pick<Extract<SaveMessage, { k: 'slot' }>, 'stuck' | 'found' | 'left'>;
+export type SlotState = Pick<
+  Extract<SaveMessage, { k: 'slot' }>,
+  'stuck' | 'found' | 'left' | 'choosing'
+>;

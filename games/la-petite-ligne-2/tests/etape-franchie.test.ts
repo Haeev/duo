@@ -57,6 +57,7 @@ function screen(page: FakePage, sim: Sim, me: PlayerIndex) {
   page.body.append(root);
   const listeners = new Set<(event: GameEvent) => void>();
   const ui = createInterface({
+    storage: null,
     root: root as unknown as HTMLElement,
     view: {
       content,

@@ -493,6 +493,12 @@ export function createStage(options: StageOptions): StageScreen {
   };
   keyTarget.addEventListener('keydown', onDown);
   keyTarget.addEventListener('keyup', onUp);
+  // Fenêtre quittée: les touches levées iront ailleurs.
+  const onBlur = (): void => {
+    held.fill(false);
+    desk.drop();
+  };
+  keyTarget.addEventListener('blur', onBlur);
 
   return {
     onEvent(event) {
@@ -507,6 +513,7 @@ export function createStage(options: StageOptions): StageScreen {
     dispose() {
       keyTarget.removeEventListener('keydown', onDown);
       keyTarget.removeEventListener('keyup', onUp);
+      keyTarget.removeEventListener('blur', onBlur);
       root.remove();
     },
   };

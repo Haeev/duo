@@ -62,6 +62,15 @@ const ready = async (machine: Machine): Promise<boolean> =>
 const compared = (net: SimNetwork, machine: Machine): Promise<void> =>
   until(net, 'comparées', () => machine.state().salon?.saveSyncing === false);
 
+const sayYes = (machine: Machine): Promise<unknown> =>
+  machine.platform.handleIntent('pairing:accept', { code: machine.state().pairing?.code ?? '' });
+
+/** Un ordinateur inconnu en face d'un partenaire connu: le même code s'affiche des deux côtés. */
+async function sameCode(net: SimNetwork, one: Machine, two: Machine): Promise<void> {
+  const code = (machine: Machine): string | null => machine.state().pairing?.code ?? null;
+  await until(net, 'même code', () => code(one) !== null && code(one) === code(two));
+}
+
 /** Écrit la révision et sa fiche, mais pas la tête: `head.json` est tenu par un autre programme. */
 async function headless(saves: LocalSaves, count: number, members: Members, now?: Date) {
   const held = vi.spyOn(safeWrite, 'writeJsonSafe').mockRejectedValue(failure('EBUSY'));
@@ -185,14 +194,14 @@ describe('une sauvegarde qui n’a que sa date', () => {
     expect((await saves.read(GAME_ID))?.data).toEqual(save(41).data);
   });
 
-  it('LIMITE-2: dossier recopié: dites tout de suite, dans la liste sans date après une soirée', async () => {
+  it('LIMITE-2: dossier recopié: dans la liste, sans date', async () => {
     const dir = await tempDir('A');
     const saves = new LocalSaves(dir);
     await saves.write(GAME_ID, save(1), { ...BOTH, now: new Date(Date.now() - DAY) });
     await as04(dir);
     await orphan(dir, 7, Date.now());
     expect(await saves.status(GAME_ID)).toMatchObject({ kind: 'ok', newer: null });
-    expect(await saves.hasMore(GAME_ID)).toBe(true);
+    expect(await saves.backups(GAME_ID)).toMatchObject([{ label: null, writtenAt: null }]);
     await saves.write(GAME_ID, save(2), BOTH);
     const copy = (await saves.backups(GAME_ID)).find((item) => item.dated === true);
     expect(copy).toMatchObject({ label: null, writtenAt: null, ahead: false });
@@ -245,6 +254,8 @@ describe('LIMITE-1: le manque survit à la fermeture de Duo', () => {
     await other.saves.write(GAME_ID, save(700), { members: [other.machineId, 'ancien-pc'] });
     await other.platform.refreshSaveSummaries();
     running = { net, machines: [other, b] };
+    await sameCode(net, other, b);
+    for (const machine of [other, b]) await sayYes(machine);
     await together(net, other, b);
     await openSalon(net, b, other);
     await compared(net, b);
@@ -260,6 +271,55 @@ describe('LIMITE-1: le manque survit à la fermeture de Duo', () => {
     const loaded = await new MachineStore(b.dir).load();
     const noted = 'settings' in loaded ? Object.values(loaded.settings.strandedSaves) : [];
     expect(noted).toMatchObject([{ head: { label: 'Compteur 3' } }]);
+  });
+
+  it('sans accord, ou codes différents: ni salon, ni sauvegarde, ni séance ne passe', async () => {
+    const { net, a, b } = await kept();
+    await shutdown(net, a);
+    const memory = async (): Promise<unknown> => {
+      const read = JSON.parse(await readFile(path.join(b.dir, 'reseau.json'), 'utf8')) as {
+        pairings: unknown;
+      };
+      return read.pairings;
+    };
+    const key = await memory();
+    const other = await bootMachine(net, 'Camille', await tempDir('C'));
+    await other.saves.write(GAME_ID, save(700), { members: [other.machineId, b.machineId] });
+    await other.platform.refreshSaveSummaries();
+    running = { net, machines: [other, b] };
+    const head = await b.saves.head(GAME_ID);
+    const got: string[] = [];
+    b.liaison.subscribe((event) => {
+      if (['save', 'game', 'connected'].includes(event.type)) got.push(event.type);
+    });
+    await sameCode(net, other, b);
+    got.length = 0;
+    const passed: boolean[] = [];
+    const nothing = async (): Promise<void> => {
+      await settle(net, 3000);
+      passed.push(
+        b.liaison.sendSave({ k: 'compare', n: 1 }),
+        other.liaison.sendSave({ k: 'compare', n: 1 }),
+        b.liaison.sendSave({ k: 'h-list' }),
+        other.liaison.sendSave({ k: 'h-list' }),
+      );
+      expect(passed).not.toContain(true);
+      expect(got).toEqual([]);
+      expect(b.state().peer.status).not.toBe('present');
+      expect(other.state().invitation).toBeNull();
+      expect(await b.saves.head(GAME_ID)).toEqual(head);
+      expect(await memory()).toEqual(key);
+    };
+    await b.platform.handleIntent('salon:open', { gameId: GAME_ID });
+    await nothing();
+    // Un seul des deux dit oui: toujours rien.
+    await sayYes(other);
+    await nothing();
+    // Les codes différaient: tout se ferme, et ne se redemande pas.
+    await b.platform.handleIntent('pairing:refuse', null);
+    await until(net, 'fermé', () => b.state().pairing === null && other.state().pairing === null);
+    await nothing();
+    expect([b.state().pairing, other.state().pairing]).toEqual([null, null]);
   });
 });
 

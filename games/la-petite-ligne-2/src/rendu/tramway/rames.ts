@@ -328,6 +328,7 @@ export class TramLayer {
           z: 0,
           radius: light.radius * INK_SETTINGS.lamps.vehicle.radius * TRAM_LOOK.lampReach,
           shadow: false,
+          vehicle: true,
           share: 0,
           phase: 0,
           gain: (light.gain ?? 1) * INK_SETTINGS.lamps.vehicle.gain,

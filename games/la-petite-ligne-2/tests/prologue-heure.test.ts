@@ -129,4 +129,30 @@ describe('prologue: l’heure à l’arrivée à Aubrune', () => {
     expect(arrival.minutes).toBeGreaterThanOrEqual(8 * 60);
     expect(arrival.minutes).toBeLessThan(8 * 60 + 30);
   });
+
+  // L'heure s'arrête pendant la scène d'accueil (AR25): elle ne mène plus personne à l'ouverture.
+  it('après la scène d’accueil, Firmin reste joignable jusqu’à la lettre', () => {
+    const { sim, beds } = untilBedtime();
+    for (const p of [0, 1] as const) lieDown(sim, p, beds[p] ?? '');
+    for (let i = 0; i < 10 && !passedSleep(sim); i++) wait(sim, 1);
+    const arrival = getOff(sim);
+    for (let i = 0; i < 20 && sim.world.common.story?.scene?.id !== 'firmin-en-pantoufles'; i++)
+      wait(sim, 0.1);
+    expect(sim.world.common.story?.scene?.id).toBe('firmin-en-pantoufles');
+    playScene(sim);
+    expect(sim.world.progress.quests['le-train-de-5h12']?.step).toBe('lettre');
+    expect(sim.world.minutes - arrival.minutes, 'l’accueil ne coûte pas d’heure').toBeLessThan(2);
+    // Deux minutes à flâner: il n'est rentré nulle part, et la lettre se montre encore.
+    for (let i = 0; i < 120; i++) {
+      wait(sim, 1);
+      const firmin = sim.world.places[AUBRUNE]?.villagers.firmin;
+      expect(firmin?.life?.presence, `${String(i)} s après l’accueil`).toBe('here');
+    }
+    const firmin = sim.world.places[AUBRUNE]?.villagers.firmin;
+    if (firmin === undefined) throw new Error('Firmin absent');
+    sim.world.players[0].body.x = firmin.body.x - 0.8;
+    sim.world.players[0].body.y = firmin.body.y;
+    expect(startTalk(contextOf(sim), 0, 'firmin')).toBe(true);
+    expect(sim.world.players[0].talk?.dialogue).toBe('firmin-lettre');
+  });
 });

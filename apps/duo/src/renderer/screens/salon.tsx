@@ -8,7 +8,14 @@ import { durationRange, fr, t } from '../textes';
 import { ActionList, Chip, Dialog, Icon, PlayerCard, Sky, useCountdown } from '../ui/components';
 import { useEscape, useInitialFocus } from '../ui/keyboard';
 import { FullHistoryDialog, HistoryBlock } from './history-block';
-import { CopiesDialog, NewGameDialog, OlderGameDialog, SaveBlock, saveReason } from './save-block';
+import {
+  CopiesDialog,
+  NewGameDialog,
+  OlderGameDialog,
+  SaveBlock,
+  saveReason,
+  launching,
+} from './save-block';
 import { UpdateBanner, gateFor, gateReason } from '../ui/update-banner';
 
 function versionGapText(gap: NonNullable<SalonView['versionGap']>, peer: string): string {
@@ -124,8 +131,9 @@ export function Salon({
   const [saveDialog, setSaveDialog] = useState<'new' | 'copies' | 'older' | null>(null);
   const seconds = useCountdown(salon.countdownEndsAt);
   const gap = salon.versionGap;
-  const reason = gateReason(gateFor(salon.game, state.updateCheck)) ?? saveReason(salon);
+  const reason = gateReason(gateFor(salon.game, state.updateCheck)) ?? saveReason(salon, peerName);
   const blocked = reason !== null || gap !== null;
+  const launch = launching(salon);
   const main = useInitialFocus<HTMLButtonElement>(
     `${salon.game.id}:${seconds === null ? 'salon' : 'decompte'}`,
   );
@@ -276,6 +284,11 @@ export function Salon({
           <p class="texte-second" data-testid="salon-aide">
             {reason ?? (host || !salon.selfReady ? t.salon.aide : t.salon.aideInvite(peerName))}
           </p>
+          {reason === null && launch !== null && (
+            <p class="texte-second" data-testid="salon-partie">
+              {t.salon.lancera(launch)}
+            </p>
+          )}
           <div class="carte">
             <h2 class="surtitre">{t.salon.commandes}</h2>
             <ActionList actions={salon.game.actions} />

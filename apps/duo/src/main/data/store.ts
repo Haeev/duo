@@ -58,6 +58,9 @@ const UnsavedEndSchema = v.object({
 
 export type UnsavedEnd = v.InferOutput<typeof UnsavedEndSchema>;
 
+const StrandedSchema = v.object({ head: SaveHeadSchema, other: v.boolean() });
+type StrandedEntry = v.InferOutput<typeof StrandedSchema>;
+
 const SettingsFileSchema = v.object({
   schema: v.literal(1),
   ...SettingsSchema.entries,
@@ -99,16 +102,20 @@ const SettingsFileSchema = v.object({
    */
   strandedSaves: v.fallback(
     v.optional(
-      v.record(
-        v.pipe(v.string(), v.maxLength(128)),
-        v.object({
-          head: SaveHeadSchema,
-          other: v.boolean(),
+      v.pipe(
+        v.record(v.string(), v.unknown()),
+        // Un simple rappel: une entrée illisible s'écarte seule, sans les autres ni les réglages.
+        v.transform((entries): Record<string, StrandedEntry> => {
+          const kept: Record<string, StrandedEntry> = {};
+          for (const [key, value] of Object.entries(entries)) {
+            const read = v.safeParse(StrandedSchema, value);
+            if (read.success && key.length <= 128) kept[key] = read.output;
+          }
+          return kept;
         }),
       ),
       {},
     ),
-    // Un simple rappel: illisible, il ne doit pas emporter les réglages.
     {},
   ),
   /** Dernière partie mise de côté par Duo que le salon de chaque jeu a dite (son rang, `at`). */

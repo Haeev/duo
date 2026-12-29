@@ -179,7 +179,7 @@ describe('l’auteur d’une étape', () => {
       // Chacun lit ce qui est vrai pour lui: la sienne est faite, ou reste à faire (BG02).
       for (const p of [0, 1] as const) act(sim, p, { type: 'talk_next' });
       expect(sim.world.players[owner].talk?.node).toBe('a2');
-      expect(sim.world.players[other].talk?.node).toBe('autre');
+      expect(sim.world.players[other].talk?.node).toBe('sans-hache');
     });
 
   it('un don après un geste commun: chacun son jour, et toujours à qui a la place (BW02)', () => {
@@ -214,6 +214,29 @@ describe('l’auteur d’une étape', () => {
     const slot = sim.world.players[1].toolbar.findIndex((stack) => stack?.item === 'pierre');
     sim.world.players[1].toolbar[slot] = null;
     expect(stepActor(look, cast, null)).toBe(0);
+  });
+
+  it('Mado ne redemande pas ce que l’autre a déjà sur lui (BI03)', () => {
+    for (const [extra, node] of [
+      [0, 'autre'],
+      [3, 'autre-pret'],
+    ] as const) {
+      const sim = atForge();
+      for (const p of [0, 1] as const)
+        if (countAccepted(sim.content, sim.world.players[p], 'hache') === 0)
+          giveItem(contextOf(sim), p, 'hache', 1);
+      for (const p of [0, 1] as const) open(sim, p, 'mado');
+      giveItem(contextOf(sim), 0, 'pierre', 3);
+      giveItem(contextOf(sim), 1, 'buche', 2);
+      wait(sim, 0.5);
+      const other = countAccepted(sim.content, sim.world.players[0], 'hache-forgee') === 1 ? 1 : 0;
+      if (extra > 0) {
+        giveItem(contextOf(sim), other, 'pierre', 3);
+        giveItem(contextOf(sim), other, 'buche', 2);
+      }
+      act(sim, other, { type: 'talk_next' });
+      expect(sim.world.players[other].talk?.node).toBe(node);
+    }
   });
 
   it('chacun ses objets, un seul devant Mado: rien ne passe', () => {

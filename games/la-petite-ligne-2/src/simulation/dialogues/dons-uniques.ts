@@ -14,13 +14,22 @@ export function givesSomething(effects: readonly Effect[]): boolean {
   );
 }
 
-/** Le bloc prend un objet ou de l'argent sans rien rendre, et le retient pour le duo. */
-export function takesForDuo(effects: readonly Effect[]): boolean {
+/** Le bloc prend un objet ou de l'argent, et tout ce qu'il fait d'autre est de le retenir. */
+export function takesForNothing(effects: readonly Effect[]): boolean {
+  const kept: readonly Effect['type'][] = ['remember', 'bump', 'take_item', 'take_money'];
   return (
     effects.some((e) => e.type === 'take_item' || e.type === 'take_money') &&
-    !effects.some((e) => e.type === 'give_item' || e.type === 'give_money') &&
-    effects.some((e) => e.type === 'remember' && e.of === undefined)
+    effects.every((e) => kept.includes(e.type))
   );
+}
+
+/**
+ * Le bloc retient pour un seul des deux ce qu'il ferme pour le duo (« une moitié chacun »): le
+ * laisser jouer aux deux leur donnerait la même part, et l'autre part à personne.
+ */
+export function claimsForOne(effects: readonly Effect[]): boolean {
+  const kept = effects.filter((e) => e.type === 'remember' || e.type === 'bump');
+  return kept.some((e) => e.of === 'actor') && kept.some((e) => e.of === undefined);
 }
 
 /**

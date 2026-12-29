@@ -93,6 +93,8 @@ export function createSkittlesTable(
   let aim = { aimTenths: 0, spin: 0 };
   let gauge: number | null = null;
   let announced = -1;
+  /** Annonces de ce joueur que l'hôte n'a pas encore redites. */
+  let echoes = 0;
   let show: BallShow | null = null;
   let last: Rolled | null = null;
   let ended: Ended | null = null;
@@ -176,6 +178,7 @@ export function createSkittlesTable(
         aim = { aimTenths: 0, spin: 0 };
         gauge = null;
         announced = -1;
+        echoes = 0;
         show = null;
         last = null;
         ended = null;
@@ -187,9 +190,15 @@ export function createSkittlesTable(
           gauge = event.gauge === null ? null : event.gauge / 1000;
         }
       } else if (event.type === 'skittles_announced') {
+        // L'écho de ses propres choix: seul celui du dernier compte, les autres sont déjà dépassés.
+        if (event.player === localIndex() && echoes > 0) {
+          echoes -= 1;
+          if (echoes > 0) return;
+        }
         if (game !== null) announced = pinIndex(game, event.pin);
       } else if (event.type === 'skittles_rolled') {
         if (started === null) return;
+        echoes = 0;
         last = event;
         total = event.total;
         ballNo = event.ball + 1;
@@ -259,6 +268,7 @@ export function createSkittlesTable(
     },
     setLocalAnnounce(pin) {
       if (game !== null) announced = pinIndex(game, pin);
+      echoes += 1;
     },
     active() {
       return started !== null;

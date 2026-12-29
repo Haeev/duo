@@ -28,10 +28,10 @@ const version = (
   }
 ).version;
 
-function aubruneContent(): ReturnType<typeof contentWith> {
+function aubruneContent(minute = 6 * 60 + 10): ReturnType<typeof contentWith> {
   return contentWith((files) => {
     const settings = files['commun/reglages.json'] as { start: Json };
-    settings.start = { ...settings.start, place: 'aubrune', minute: 6 * 60 + 10 };
+    settings.start = { ...settings.start, place: 'aubrune', minute };
   });
 }
 
@@ -65,8 +65,8 @@ it('fabrique la sauvegarde « essai-gare » (partie neuve à la gare d’essai, 
   );
 });
 
-it('fabrique la sauvegarde « train-de-nuit-porte » (prologue joué jusqu’à la porte du wagon)', () => {
-  // Le vrai départ du jeu (prologue), avancé par la simulation jusqu'à la dernière étape.
+/** Le vrai départ du jeu (prologue), avancé par la simulation jusqu'à la porte du wagon. */
+function atTheDoor(): ReturnType<typeof createSim> {
   const content = loadContent(gameDataFiles());
   const sim = createSim(content, createWorld(content, SEED, MEMBERS));
   wait(sim, 0.5);
@@ -89,7 +89,33 @@ it('fabrique la sauvegarde « train-de-nuit-porte » (prologue joué jusqu’à 
   wait(sim, 0.5);
   expect(sim.world.common.place).toBe('train-de-nuit');
   expect(sim.world.common.story?.departure, 'pas encore de départ').toBeUndefined();
-  write('train-de-nuit-porte', 'Train de nuit, la porte', sim.world);
+  return sim;
+}
+
+/** L'heure où le prologue mène vraiment à Aubrune: les deux descendent, le trajet se joue. */
+function arrivalMinutes(): number {
+  const sim = atTheDoor();
+  const door = sim.content.places['train-de-nuit']?.map.points.porte;
+  if (door === undefined) throw new Error('porte du wagon absente');
+  sim.world.players.forEach((player, i) => {
+    player.body.x = door.x + (i === 0 ? -0.4 : 0.4);
+    player.body.y = door.y;
+  });
+  wait(sim, 0.5);
+  for (let i = 0; i < 60 && !isDayAt(sim.world, 'aubrune'); i++) {
+    for (const p of [0, 1] as const) act(sim, p, { type: 'place_loaded', place: 'aubrune' });
+    wait(sim, 0.2);
+  }
+  expect(isDayAt(sim.world, 'aubrune'), 'arrivés à Aubrune').toBe(true);
+  return Math.floor(sim.world.minutes);
+}
+
+function isDayAt(world: WorldState, place: string): boolean {
+  return world.common.place === place && world.common.phase === 'day';
+}
+
+it('fabrique la sauvegarde « train-de-nuit-porte » (prologue joué jusqu’à la porte du wagon)', () => {
+  write('train-de-nuit-porte', 'Train de nuit, la porte', atTheDoor().world);
 });
 
 it('fabrique la sauvegarde « aubrune » (6 h 10, avant la scène d’accueil)', () => {
@@ -97,7 +123,8 @@ it('fabrique la sauvegarde « aubrune » (6 h 10, avant la scène d’accueil)',
 });
 
 it('fabrique la sauvegarde « aubrune-apres-scene » (scène d’accueil lue, étape « lettre » en cours)', () => {
-  const content = aubruneContent();
+  // À l'heure du vrai jeu: la scène l'arrête, et Firmin n'est à son poste qu'à partir de 7 h.
+  const content = aubruneContent(arrivalMinutes());
   const sim = createSim(content, createWorld(content, SEED, MEMBERS));
   // Les répliques passent au délai (ni l'une ni l'autre machine n'envoie de lecture ici).
   for (let i = 0; i < 40 && (i === 0 || (sim.world.common.story?.scene ?? null) !== null); i++)

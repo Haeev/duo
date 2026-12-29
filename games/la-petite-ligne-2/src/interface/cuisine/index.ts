@@ -301,6 +301,11 @@ export function createKitchen(
   };
   keyTarget.addEventListener('keydown', onDown);
   keyTarget.addEventListener('keyup', onUp);
+  /** Fenêtre quittée ou pause: la touche levée ira ailleurs, le plat ne brûle pas pour autant. */
+  const loseKeys = (): void => {
+    if (screen.kind === 'play') screen.game.drop();
+  };
+  keyTarget.addEventListener('blur', loseKeys);
 
   function onEvent(event: GameEvent): void {
     const me = view.localIndex();
@@ -364,6 +369,9 @@ export function createKitchen(
         break;
       case 'refused':
         break;
+      case 'session_paused':
+        loseKeys();
+        break;
       case 'meal_shared':
         if (event.player === me) mealTime = 0;
         break;
@@ -383,7 +391,6 @@ export function createKitchen(
       case 'music_note':
       case 'music_finished':
       case 'music_closed':
-      case 'session_paused':
       case 'shelter_collected':
       case 'shelter_filled':
       case 'shelter_opened':
@@ -572,6 +579,7 @@ export function createKitchen(
     dispose() {
       keyTarget.removeEventListener('keydown', onDown);
       keyTarget.removeEventListener('keyup', onUp);
+      keyTarget.removeEventListener('blur', loseKeys);
       root.remove();
       meal.remove();
     },
