@@ -13,11 +13,11 @@ import { Journal, seats } from '../aides-e2e/prologue';
 
 test.use({ viewport: { width: 320, height: 180 } });
 
-/** Des avis de cent signes, les plus hauts relevés sur les textes livrés. */
+/** Les avis qui remplissent le plus leur troisième ligne, relevés sur les 4 335 des textes livrés. */
 const LONGEST = [
-  '2 étapes franchies à deux. La Compagnie a volé la minute, dit Honorine. Odette a donné des graines.',
-  '2 étapes franchies par Alix. Basile a le bois du plancher. Firmin a compté\u00a0: il manque cinq âmes.',
-  '2 étapes, dont celle-ci. Mado a reforgé une hache. L’autre attend ses pierres. À\u00a0lire\u00a0au\u00a0carnet\u00a0(C).',
+  '2 étapes franchies, dont celle-ci. Ambroise a son contrepoids\u00a0: 42\u00a0grammes. À\u00a0lire\u00a0au\u00a0carnet\u00a0(C).',
+  "2 étapes\u00a0: Colette a relevé le défi d'Odette. Firmin n'en veut plus à Ambroise, mais à la Compagnie.",
+  '2 étapes franchies par Alix. Firmin a le bois de la commande. Lucie photographiera la voie à 5\u00a0h\u00a012.',
 ];
 
 const PLACES = join(import.meta.dirname, '../../donnees/lieux');
