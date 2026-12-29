@@ -16,6 +16,21 @@ const SRC = path.join(import.meta.dirname, '../src');
 const AT_STARTUP: Readonly<Record<string, readonly string[]>> = {
   tramway: ['porte.ts', 'places.ts', 'evenements.ts'],
   foule: ['porte.ts'],
+  // Fichiers légers, déjà importés avant la porte: visée, geste et registre des briques, intentions,
+  // événements, validateurs, repas, rapprochements. `moteur.ts` et `approche.ts` attendent le lieu.
+  service: [
+    'porte.ts',
+    'briques.ts',
+    'evenements.ts',
+    'faits.ts',
+    'intentions.ts',
+    'lecture.ts',
+    'offres.ts',
+    'plats.ts',
+    'reglages.ts',
+    'valider.ts',
+    'visee.ts',
+  ],
 };
 
 /** Les fichiers importés pour de bon (ni types, ni `import()`), sans ceux de npm. */
