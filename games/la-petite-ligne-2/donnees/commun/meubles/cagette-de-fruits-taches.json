@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "cagette-de-fruits-taches",
   "name": "Fruits tachés, pour qui veut",
-  "model": "vegetable-crate",
+  "model": "spotted-fruit-crate",
   "pourquoi": "La cagette du primeur au coin de la rue: ce qu'il ne peut plus vendre et qui se mange encore.",
   "size": {
     "w": 1,

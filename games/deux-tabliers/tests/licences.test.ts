@@ -36,6 +36,9 @@ describe('licences du paquet construit', () => {
     for (const family of families)
       expect(texts.get(`OFL-${family}.txt`)).toContain('SIL OPEN FONT LICENSE');
     const bank = texts.get('LICENCE-FluidR3_GM.txt');
+    // La notice est celle de ce jeu, avec ses dossiers à lui (il n'a pas de babil).
+    expect(bank).toContain('Deux Tabliers');
+    expect(bank).not.toContain('babil');
     expect(bank).toContain('Frank Wen');
     expect(bank).toContain('Permission is hereby granted, free of charge');
   }, 120_000);
