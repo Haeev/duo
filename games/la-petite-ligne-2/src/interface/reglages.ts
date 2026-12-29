@@ -42,6 +42,8 @@ export interface UiTuning {
   };
   /** Message court sous la bulle (refus) et avis en haut à droite (ms). */
   readonly refusalMs: number;
+  /** Bulle d'action éteinte puis rallumée, quand un appui s'est perdu (ms). */
+  readonly blinkMs: number;
   readonly noticeMs: number;
   /** Temps de lecture de la ligne « Étape franchie » (une phrase entière): `baseMs` plus la longueur. */
   readonly stepLine: {
@@ -135,6 +137,7 @@ export const UI_TUNING: UiTuning = {
   decisionHintMs: 1600,
   worksiteFeel: { almostS: 5, littleS: 20, whileS: 60 },
   refusalMs: 1600,
+  blinkMs: 240,
   noticeMs: 4000,
   stepLine: {
     baseMs: 2000,

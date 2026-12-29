@@ -2,7 +2,7 @@
 
 Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-2`): ne pas retoucher à la main, un test vérifie qu'il est à jour. Outil C2 de l'Atelier (`docs/production/atelier.md`). Planches à l'échelle: `pnpm atelier catalogue --famille <famille>`, une fiche: `pnpm atelier catalogue --fiche <identifiant>`.
 
-- 369 fiches de `donnees/commun/meubles/`, rangées par famille de pose (`donnees-src/pose/familles.json`).
+- 370 fiches de `donnees/commun/meubles/`, rangées par famille de pose (`donnees-src/pose/familles.json`).
 - Modèle: largeur le long de la façade x profondeur x hauteur, en mètres, mesurées sur le modèle livré (`assets/commun/decors/decors.json`).
 - Emprise: cases de 1 m déclarées par la fiche (largeur x profondeur), façade au sud.
 - Poses: exemplaires posés dans Aubrune (carte, intérieurs, mobilier de départ des logements).
@@ -277,6 +277,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `charrette-de-livraison` | Charrette de livraison | exterieur | 2,63 x 1,08 x 1,2 | 3 x 1 | - | 0 | 0 |
 | `cloture` | Clôture | exterieur | 2 x 0,14 x 1,1 | 2 x 1 | - | 38 | 0 |
 | `coeur-de-jambage` | Jambage | exterieur | 0,86 x 0,96 x 1,2 | 1 x 1 | - | 2 | 0 |
+| `coeur-de-muret` | Muret | exterieur | 0,7 x 0,2 x 0,8 | 1 x 1 | - | 2 | 0 |
 | `colonne-d-affiches` | Colonne d'affiches | exterieur | 1,04 x 1,04 x 3,62 | 1 x 1 | read | 0 | 1 |
 | `corde-a-linge` | Corde à linge | exterieur | 3,08 x 0,09 x 1,85 | 4 x 1 | - | 1 | 0 |
 | `croix-de-saint-andre` | Croix de Saint-André | exterieur | 0,99 x 0,31 x 2,75 | 1 x 1 | - | 1 | 0 |

@@ -441,6 +441,37 @@ describe('la chaîne du plan: le gabarit d’une pièce sans bâtiment', () => {
     expect(await erreurs(sansPoint)).toMatch(/grotte-coeur.*point/);
   });
 
+  it('KB06: un verrou qui s’efface nomme ses pieds qui restent pleins', async () => {
+    const pied = (plein: object): PlanSource =>
+      lieuFactice((p) => {
+        deuxActes(p);
+        const V = p.chemins.verrous.V as object;
+        Object.assign(V, {
+          efface: 'on passe dessous',
+          pieds: [
+            { arete: ['nord', 'barre'], modele: 'wicket-mill', raison: 'un autre pied', ...plein },
+          ],
+        });
+        passage(p, 1).verrou = 'V';
+        const arete = p.chemins.aretes.find((a) => a.a === 'grotte-coeur');
+        if (arete !== undefined) arete.verrou = 'V';
+      });
+    expect(await erreurs(pied({}))).toMatch(/pied « barre - nord ».*écris pourquoi dans « plein »/);
+    expect(await erreurs(pied({ plein: 'plus bas que les épaules' }))).toBe('');
+  });
+
+  it('un passage plus large que le mur qui le porte est refusé', async () => {
+    const large = lieuFactice((p) => {
+      passage(p, 1).largeur = 5;
+    });
+    expect(await erreurs(large)).toBe('');
+    const trop = lieuFactice((p) => {
+      passage(p, 1).largeur = 5;
+      passage(p, 1).y = 1.5;
+    });
+    expect(await erreurs(trop)).toMatch(/passage « est », large de 5 m, dépasse du mur/);
+  });
+
   it('KO05: la case du dehors est libre, atteinte, et proche de son nœud', async () => {
     const mur = lieuFactice((p) => {
       p.zones.zones.bourg = { nom: 'Le bourg', acte: 1, couleur: '#E9D9A8', poly: rect(0, 50) };

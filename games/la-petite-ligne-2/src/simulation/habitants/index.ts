@@ -18,13 +18,13 @@ import type { WorldState } from '../../etat/monde';
 import type { Intent } from '../noyau/entrees';
 import type { GameSystem, SimContext } from '../noyau/systemes';
 import { evaluateAll } from '../regles/conditions';
-import { remember } from '../regles/memoire';
+import { recall, remember } from '../regles/memoire';
 import { bodyCollides } from '../noyau/grille';
 import { placeBlockers } from '../noyau/obstacles';
 import { type AvoidSegment, findRoute, type Route } from './chemins';
 import { closedDoorSet, closedLockSet } from '../lieux/chemins';
 import { endTalk } from '../dialogues/conversation';
-import { clockJumped, mustLeave, watchClock } from './depart';
+import { clockJumped, isLeaving, mustLeave, watchClock } from './depart';
 import { listeningTo } from './ecoute';
 import { currentEntry, goalOf, type Goal } from './planning';
 import { attend, giveGift, showEmote, turnToward } from './presence';
@@ -47,6 +47,8 @@ interface Runtime {
   waited: number;
   /** Secondes passées au bord de la voie à attendre qu'un train la libère. */
   trainWait: number;
+  /** Il marche vers une rame à quai: si elle part sans lui, il change de but. */
+  boarding: boolean;
   readonly lastReact: Map<string, number>;
 }
 
@@ -339,7 +341,12 @@ function updatePresence(
     for (const p of [0, 1] as const)
       if (sim.world.players[p].talk?.villager === def.id)
         endTalk(sim, p, train === 'here' || aboard ? 'train' : 'foot');
-  if (state.presence === 'away' || aboard || (snap && (!came || gone))) {
+  // Reprise: qui était là y reste jusqu'à son départ, même si sa rame est repartie (soir de fête).
+  const stayed =
+    snap &&
+    state.presence !== 'away' &&
+    recall(sim.world, `habitants.${def.id}.arrive`) !== null;
+  if (state.presence === 'away' || aboard || (snap && ((!came && !stayed) || gone))) {
     if (!came || gone) {
       if (state.presence !== 'away' || body.x !== VILLAGERS.offstage.x) {
         state.presence = 'away';
@@ -370,7 +377,9 @@ function updatePresence(
     sim.touch('place');
     return true;
   }
-  if (gone && state.presence !== 'leaving') {
+  const stranded = rt.boarding && train === 'gone';
+  if (gone && (state.presence !== 'leaving' || stranded)) {
+    rt.boarding = train === 'here';
     // Son train est à quai: il y remonte; sinon il s'en va par le quai.
     const footboard = footboardNear(sim, content, body.x, body.y);
     const home =
@@ -636,7 +645,15 @@ function liveOne(
   let rt = all.get(def.id);
   const snap = rt === undefined;
   if (rt === undefined) {
-    rt = { route: null, next: 0, goal: null, waited: 0, trainWait: 0, lastReact: new Map() };
+    rt = {
+      route: null,
+      next: 0,
+      goal: null,
+      waited: 0,
+      trainWait: 0,
+      boarding: false,
+      lastReact: new Map(),
+    };
     all.set(def.id, rt);
   }
   if (villager.life === undefined) {
@@ -793,6 +810,10 @@ function onIntent(sim: SimContext, player: PlayerIndex, intent: Intent): void {
   const villager = place?.villagers[intent.villager];
   if (def?.life === undefined || villager?.life === undefined) {
     sim.emit({ type: 'refused', player, reason: 'gone', target: intent.villager });
+    return;
+  }
+  if (isLeaving(villager)) {
+    sim.emit({ type: 'refused', player, reason: 'nothing-to-say', target: intent.villager });
     return;
   }
   giveGift(sim, player, def, def.life, villager, villager.life);
