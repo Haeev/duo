@@ -11,6 +11,7 @@ import {
   aubruneContent,
   both,
   gapTo,
+  obstaclesOnly,
   open,
   playThrough,
   quietAubrune,
@@ -19,7 +20,7 @@ import {
   speakersOf,
 } from './aides-scenes';
 
-const content = aubruneContent();
+const content = obstaclesOnly(aubruneContent());
 function ready(minutes: number, fact: string, point: string, day = 2): Sim {
   const first = quietAubrune(content, minutes, day);
   // Rouverte, la partie pose chacun à son poste: la scène ne trouve personne en chemin.
