@@ -247,6 +247,12 @@ describe('faire connaissance', () => {
     expect(passed(sim, QUEST)).not.toContain('bruit-ambroise-dementi');
     expect(talk(sim, 1, 'ambroise')[0]).toBe('bruit-ambroise-dementi#n1');
     expect(countHeld(sim.world.players[1], CONSTAT)).toBe(0);
+    // Chacun n'a entendu qu'une version, et ne peut raconter que celle-là: il faut les deux.
+    expect(talk(sim, 0, 'jeanne')[0]).toBe('bruit-jeanne-version-honorine#n1');
+    expect(objectiveOf(sim, 'bruit-jeanne-versions')).toMatch(/manque celle d'Ambroise/);
+    expect(talk(sim, 0, 'jeanne')[0]).not.toContain('bruit-');
+    expect(passed(sim, QUEST)).not.toContain('bruit-jeanne-versions');
+    expect(talk(sim, 1, 'jeanne')[0]).toBe('bruit-jeanne-version-ambroise#n1');
     // Le démenti a relancé le bruit: Jeanne fête ce qu'il est devenu.
     expect(talk(sim, 0, 'jeanne')[0]).toBe('bruit-jeanne-gagne#n1');
     expect(sim.world.progress.quests[QUEST]?.done).toBe(true);

@@ -1059,7 +1059,7 @@
         },
         {
           "id": "bruit-ambroise-dementi",
-          "objective": "Un constat chacun: partagez-vous la tournée. Ambroise chronomètre encore le képi avalé, fais-lui lire le tien.",
+          "objective": "Un constat chacun, pour deux lecteurs. L'un va chez Ambroise, qui chronomètre encore le képi avalé: retiens bien ce qu'il en dit.",
           "target": {
             "villager": "ambroise"
           },
@@ -1090,7 +1090,7 @@
         },
         {
           "id": "bruit-honorine-dementi",
-          "objective": "L'autre constat est pour Honorine: elle plaint déjà Firmin à qui veut l'entendre.",
+          "objective": "L'autre constat est pour Honorine, qui plaint déjà Firmin. Retiens bien ce qu'elle en dit: Jeanne voudra les deux versions.",
           "target": {
             "villager": "honorine"
           },
@@ -1120,12 +1120,68 @@
           ]
         },
         {
-          "id": "bruit-jeanne-gagne",
-          "objective": "Le constat n'a rien arrêté, au contraire. Rapporte à Jeanne ce que le bruit est devenu.",
+          "id": "bruit-jeanne-versions",
+          "objective": "Ambroise et Honorine n'ont pas lu la même chose. Chacun de vous en a entendu un: rapporte ta version à Jeanne.",
+          "objectives": [
+            {
+              "when": [
+                {
+                  "type": "remembered",
+                  "key": "aubrune.bruit.version-ambroise-dite"
+                }
+              ],
+              "text": "Jeanne a la version d'Ambroise. Il lui manque celle d'Honorine: à qui l'a entendue de la raconter."
+            },
+            {
+              "when": [
+                {
+                  "type": "remembered",
+                  "key": "aubrune.bruit.version-honorine-dite"
+                }
+              ],
+              "text": "Jeanne a la version d'Honorine. Il lui manque celle d'Ambroise: à qui l'a entendue de la raconter."
+            }
+          ],
+          "doneText": "Jeanne a les deux versions du constat.",
           "target": {
             "villager": "jeanne"
           },
           "after": ["bruit-ambroise-dementi", "bruit-honorine-dementi"],
+          "done": [
+            {
+              "type": "remembered",
+              "key": "aubrune.bruit.version-ambroise-dite"
+            },
+            {
+              "type": "remembered",
+              "key": "aubrune.bruit.version-honorine-dite"
+            }
+          ],
+          "together": false,
+          "onStart": [
+            {
+              "type": "remember",
+              "key": "aubrune.bruit.jeanne-versions",
+              "value": "ouvert",
+              "by": "duo"
+            }
+          ],
+          "onDone": [
+            {
+              "type": "remember",
+              "key": "aubrune.bruit.jeanne-versions",
+              "value": "fait",
+              "by": "duo"
+            }
+          ]
+        },
+        {
+          "id": "bruit-jeanne-gagne",
+          "objective": "Jeanne recolle les deux versions. Va voir ce que le bruit est devenu.",
+          "target": {
+            "villager": "jeanne"
+          },
+          "after": ["bruit-jeanne-versions"],
           "done": [
             {
               "type": "remembered",

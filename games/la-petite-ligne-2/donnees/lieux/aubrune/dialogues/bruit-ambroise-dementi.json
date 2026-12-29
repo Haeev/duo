@@ -45,6 +45,13 @@
           "key": "aubrune.bruit.ambroise-dementi-dit",
           "value": true,
           "by": "duo"
+        },
+        {
+          "type": "remember",
+          "key": "aubrune.bruit.ambroise-entendu",
+          "value": true,
+          "by": "actor",
+          "of": "actor"
         }
       ],
       "next": "n2"

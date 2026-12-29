@@ -45,6 +45,13 @@
           "key": "aubrune.bruit.honorine-dementi-dit",
           "value": true,
           "by": "duo"
+        },
+        {
+          "type": "remember",
+          "key": "aubrune.bruit.honorine-entendu",
+          "value": true,
+          "by": "actor",
+          "of": "actor"
         }
       ],
       "next": "n2"
