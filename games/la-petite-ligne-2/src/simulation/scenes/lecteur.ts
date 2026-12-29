@@ -23,6 +23,7 @@ import { placeBlockers } from '../noyau/obstacles';
 import type { SimContext } from '../noyau/systemes';
 import type { RuleContext } from '../regles/conditions';
 import { remember } from '../regles/memoire';
+import { rideOf } from '../tramway/places';
 import { evaluateStepAll, playersTogether } from '../quetes/conditions';
 import { applyWithGifts } from '../quetes/dons';
 import { applyStepEffects, type StoryHooks } from '../quetes/effets';
@@ -107,8 +108,18 @@ function forget(sim: SimContext, index: number): void {
   sim.touch('common');
 }
 
-/** La place est-elle libre pour une autre scène (vide, ou tenue par une scène qui peut céder) ? */
+/** Quelqu'un voyage en tram: il ne verrait rien de la scène, et la scène ne le verrait pas. */
+function someoneRiding({ world }: SimContext): boolean {
+  const place = world.places[world.common.place];
+  return rideOf(place, 0) !== null || rideOf(place, 1) !== null;
+}
+
+/**
+ * La place est-elle libre pour une autre scène (vide, ou tenue par une scène qui peut céder) ? Elle
+ * attend que chacun soit descendu de sa rame.
+ */
 function stageFree(sim: SimContext): boolean {
+  if (someoneRiding(sim)) return false;
   const run = sim.world.common.story?.scene ?? null;
   if (run === null) return true;
   const def = sceneDef(sim, run);
@@ -688,7 +699,7 @@ export function stepScenes(sim: SimContext, hooks: StoryHooks, checkNow: boolean
     dropMissed(sim);
     if (stageFree(sim)) checkTriggers(sim, hooks);
     // Un départ demandé passe d'abord: une scène rangée le retiendrait jusqu'à ce qu'on y aille.
-    if (story?.paused !== undefined && story.departure === undefined) {
+    if (story?.paused !== undefined && story.departure === undefined && !someoneRiding(sim)) {
       const back = returningScene(sim, (run) => sceneDef(sim, run));
       if (back !== null) resume(sim, back);
     }

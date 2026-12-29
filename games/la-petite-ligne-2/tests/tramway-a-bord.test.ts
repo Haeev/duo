@@ -4,6 +4,9 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import type { Content } from '../src/donnees/charger';
 import type { PlayerIndex } from '../src/donnees/schemas/communs';
 import type { Sim } from '../src/simulation/noyau/pas';
+import { postureOf } from '../src/simulation/briques/postures';
+import { HOOKS } from '../src/simulation/quetes/crochets';
+import { queueScene } from '../src/simulation/scenes/lecteur';
 import { applyEffects } from '../src/simulation/regles/effets';
 import { remember } from '../src/simulation/regles/memoire';
 import { equipBag } from '../src/simulation/sac/actions';
@@ -175,6 +178,46 @@ describe('ce qui arrive pendant le trajet', () => {
     wait(sim, 0.6);
     act(sim, 0, { type: 'act', tick: sim.world.tick });
     expect(rideNow(sim, 0)?.ride.hurry).toBe(false);
+  });
+});
+
+describe('l’histoire et la nuit attendent le voyageur', () => {
+  it('une scène ne commence pas pendant un trajet; elle part à la descente', () => {
+    const sim = inTown(content, h(10, 5));
+    board(sim, 0);
+    until(sim, h(10, 25));
+    queueScene(contextOf(sim), 'le-visa-de-leonce', 0, HOOKS);
+    const events = until(sim, h(10, 50));
+    expect(events.some((e) => e.type === 'scene_started')).toBe(false);
+    expect(sim.world.common.story?.queue).toContain('le-visa-de-leonce');
+    const home = until(sim, h(10, 54.5)).map((e) => e.type);
+    expect(home.indexOf('scene_started')).toBeGreaterThan(home.indexOf('tram_alighted'));
+    expect(home).toContain('tram_alighted');
+  });
+
+  it('on ne se couche pas à bord, et la nuit ne saute pas tant que l’un voyage', () => {
+    const sim = inTown(content, h(22, 58.5));
+    const place = content.places[HAUTEFONTE];
+    const bed = place?.map.objects.find((o) => o.id === 'dortoir-lit-1');
+    if (bed === undefined) throw new Error('lit du dortoir');
+    board(sim, 0);
+    until(sim, h(23, 5));
+    put(sim, 1, bed.x, bed.y + 1.6, Math.PI);
+    act(sim, 1, { type: 'use_brick', target: bed.id, brick: 'sleep' });
+    until(sim, h(23, 6));
+    const posture = (player: PlayerIndex) => {
+      const state = sim.world.places[HAUTEFONTE];
+      return state === undefined ? null : postureOf(state, player);
+    };
+    expect(posture(1)?.kind).toBe('sleep');
+    // Même au pied d'un lit, un voyageur ne s'y couche pas.
+    Object.assign(sim.world.players[0].body, { x: bed.x + 1.5, y: bed.y + 1.6 });
+    act(sim, 0, { type: 'use_brick', target: bed.id, brick: 'sleep' });
+    expect(posture(0)).toBeNull();
+    const { day } = sim.world.common;
+    until(sim, h(23, 38));
+    expect(sim.world.common.day).toBe(day);
+    expect(rideNow(sim, 0)).not.toBeNull();
   });
 });
 

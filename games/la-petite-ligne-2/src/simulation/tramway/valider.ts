@@ -5,7 +5,7 @@
  */
 import { TRAMWAY } from './reglages';
 import type { Content } from '../../donnees/charger';
-import type { Said, TramLineDef } from '../../donnees/schemas/tramway';
+import type { Said, TramLineDef, TramQuay } from '../../donnees/schemas/tramway';
 import type { Condition, Effect } from '../../donnees/schemas/regles';
 import { trackOf } from '../monde/trains';
 import { callTime, departures, visitsAt } from './horaires';
@@ -38,6 +38,30 @@ function neverSaid(line: TramLineDef): string[] {
   return [...all].flatMap((said) =>
     heard.has(said) || typeof said === 'string' ? [] : [said.text],
   );
+}
+
+/** Deux lignes sur la même voie: jamais deux rames au même quai. */
+function sharedTracks(
+  lines: Readonly<Record<string, TramLineDef>>,
+  stop: string,
+  quays: readonly TramQuay[],
+  at: string,
+): string[] {
+  const problems: string[] = [];
+  quays.forEach((quay, i) => {
+    for (const other of quays.slice(i + 1)) {
+      const [a, b] = [lines[quay.line], lines[other.line]];
+      if (other.track !== quay.track || a === undefined || b === undefined) continue;
+      const clash = visitsAt(a, stop).find((mine) =>
+        visitsAt(b, stop).some((its) => its.arrive <= mine.depart && mine.arrive <= its.depart),
+      );
+      if (clash !== undefined)
+        problems.push(
+          `${at}: « ${quay.line} » et « ${other.line} » au même quai à ${String(clash.arrive)}, sur la voie « ${quay.track} »`,
+        );
+    }
+  });
+  return problems;
 }
 
 /** Une habitante ne conduit pas deux rames à la fois. */
@@ -153,6 +177,7 @@ export function validateTrams(content: Content, check: TramCheckers): string[] {
             problems.push(`${at}: on n'attend pas à « ${id} » (brique \`wait\`)`);
         }
       }
+      problems.push(...sharedTracks(network.lines, stop.id, platform.quays, at));
       for (const quay of platform.quays) {
         const where = `${at}, quai ${quay.line}`;
         const line = network.lines[quay.line];

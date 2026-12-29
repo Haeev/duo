@@ -5,7 +5,8 @@
  *
  * Paramètres d'URL: `decors` (liste à virgules, tous par défaut), `minute` (heure du jeu, 735 par
  * défaut), `duree` (s, 21), `bord` (`11`, `10`, `01`, `00`: joueurs à bord), `modeles=0` (rame
- * provisoire), `bande=1` (montre la bande de l'interface), `joue=0` (temps arrêté: la page n'avance
+ * provisoire), `temps` (`clear`, `rain`, `snow`...), `monde` (`night`, `calm`, `rush`), `lettre`
+ * (girouette, `A` par défaut), `bande=1` (montre la bande de l'interface), `joue=0` (temps arrêté: la page n'avance
  * que par `demoTramway.show`).
  */
 import '../tramway/emprunts';
@@ -20,6 +21,9 @@ import { gameDecorModels } from '../lieu/decors';
 import { LATE_DECORS } from '../lieu/decors-manifeste';
 import { gameCharacters } from '../personnages/index';
 import { RENDER_SETTINGS } from '../reglages';
+import { type Load, seatsOf } from '../tramway/equipage';
+import { RIDE_SETTINGS } from '../tramway/voyage-reglages';
+import type { WorldState } from '../../etat/monde';
 import { type RideMoment, RideScene, SCENERY, type Scenery } from '../tramway/voyage-scene';
 
 export interface RideDemoStats {
@@ -103,7 +107,12 @@ const source = params.get('modeles') === '0' ? null : models;
 const began = performance.now();
 const ride = new RideScene(ink.volume, true, source, CONSIST);
 const buildMs = performance.now() - began;
-scene.add(ride.root);
+scene.add(ride.root, ride.shelter);
+ink.setShelterRoots([ride.shelter]);
+ride.showLine(params.get('lettre') ?? 'A');
+const weather = (params.get('temps') ?? 'clear') as WorldState['common']['weather'];
+const load = (params.get('monde') ?? 'calm') as Load;
+const [driver] = RIDE_SETTINGS.riders.uniforms;
 
 const moment: RideMoment = {
   leg: 'A/essai/1',
@@ -115,6 +124,7 @@ const moment: RideMoment = {
   stopName: 'Essai',
   seed: 42,
   aboard: [aboard.startsWith('1'), aboard.endsWith('1')],
+  cast: { key: load, driver, cars: seatsOf('essai', 1, CONSIST.length, load) },
 };
 let minutes = numberParam('minute', 735);
 const toCamera = { x: 0, y: 1, z: 0 };
@@ -161,7 +171,8 @@ function draw(dt: number): void {
     dt,
     minutes,
     sheet: null,
-    weather: 'clear',
+    weather,
+    shelterRevision: ride.shelterRevision,
     indoor: false,
     place: null,
     focusX: pose.x,

@@ -1,0 +1,213 @@
+// L'écran du tramway: chacun apprend où est l'autre, la bulle dit la ligne et le prix, le panneau dit
+// pourquoi une ligne est fermée, un refus reste le temps de se lire.
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Content } from '../src/donnees/charger';
+import type { PlayerIndex } from '../src/donnees/schemas/communs';
+import { createAgendaHud } from '../src/interface/annonce';
+import { refusalTime, UI_TUNING } from '../src/interface/reglages';
+import { createTramScreen, type TramScreen } from '../src/interface/tramway/index';
+import { bound } from '../src/interface/tramway/textes';
+import type { Sim } from '../src/simulation/noyau/pas';
+import { aimOf } from '../src/simulation/briques/visee';
+import { remember } from '../src/simulation/regles/memoire';
+import { installDom, type FakeElement } from './aides-dom';
+import { HAUTEFONTE } from './aides-hautefonte';
+import { act, contextOf, wait } from './aides-l3';
+import { put } from './aides-noyau';
+import { atDoor, inTown, tramContent, until } from './aides-tram';
+
+let content: Content;
+beforeAll(async () => {
+  content = await tramContent();
+}, 60_000);
+const h = (hours: number, minutes = 0): number => hours * 60 + minutes;
+const NAMES = ['Ada', 'Zoé'] as const;
+
+let root: FakeElement;
+beforeEach(() => {
+  const page = installDom();
+  root = document.createElement('div') as unknown as FakeElement;
+  page.body.append(root);
+});
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+interface Seat {
+  readonly screen: TramScreen;
+  readonly notices: string[];
+}
+const plain = (text: string): string => text.replaceAll('\u00a0', ' ');
+
+/** Un écran par joueur, sur la même partie. */
+function screens(sim: Sim): readonly [Seat, Seat] {
+  sim.world.players[0].gender = 'f';
+  sim.world.players[1].gender = 'f';
+  const seat = (): Seat => ({
+    screen: createTramScreen({
+      root: root as unknown as HTMLElement,
+      content,
+      keyLabel: (code) => code,
+      openGuardMs: 0,
+      nameOf: (player) => NAMES[player],
+      world: () => sim.world,
+    }),
+    notices: [],
+  });
+  return [seat(), seat()];
+}
+function play(seats: readonly [Seat, Seat], sim: Sim, events: ReturnType<typeof wait>): void {
+  seats.forEach(({ screen, notices }, i) => {
+    const me = i as PlayerIndex;
+    screen.frame(sim.world, me, false);
+    for (const event of events) {
+      const notice = screen.onEvent(event, me, 0);
+      if (notice !== null) notices.push(plain(notice.text));
+    }
+    screen.frame(sim.world, me, false);
+  });
+}
+function run(seats: readonly [Seat, Seat], sim: Sim, minutes: number): void {
+  while (sim.world.minutes < minutes) play(seats, sim, wait(sim, 0.1));
+}
+const strips = (): string[] =>
+  root.querySelectorAll('.lpl-tram-strip').map((node) => plain(node.textContent));
+
+describe('chacun sait où est l’autre', () => {
+  it('au départ avec un seul à bord: dit à celui du quai et à celui du bord, avec l’heure du retour', () => {
+    const sim = inTown(content, h(10, 5));
+    const seats = screens(sim);
+    atDoor(sim, 1, 1);
+    wait(sim, 0.1);
+    play(seats, sim, act(sim, 1, { type: 'act' }));
+    expect(seats[0].notices).toEqual(['Zoé est dans la rame']);
+    expect(seats[1].notices).toEqual(['Ticket payé à bord, poinçonné : 0,50 €']);
+    expect(strips()[1]).toContain('Ada n’est pas à bord : la rame part à l’heure, sans attendre');
+    run(seats, sim, h(10, 13));
+    expect(seats[0].notices.at(-1)).toBe('Zoé est partie en tram, de retour à 10 h 52');
+    expect(seats[1].notices.at(-1)).toBe('Ada est restée à quai');
+    expect(strips()[1]).toContain('Ada est à quai. De retour à 10 h 52');
+  });
+
+  it('à deux dans la même rame: personne n’est « parti » ni « resté »', () => {
+    const sim = inTown(content, h(10, 5));
+    const seats = screens(sim);
+    for (const p of [0, 1] as const) {
+      atDoor(sim, p, p);
+      wait(sim, 0.1);
+      play(seats, sim, act(sim, p, { type: 'act' }));
+    }
+    expect(strips()[0]).toContain('Zoé est à bord');
+    run(seats, sim, h(10, 14));
+    for (const { notices } of seats)
+      expect(notices.filter((n) => /est (parti|resté)/.test(n))).toEqual([]);
+  });
+
+  it('« faire filer l’heure »: celui du quai apprend quoi faire, et l’annulation a un nom', () => {
+    const sim = inTown(content, h(10, 5));
+    const seats = screens(sim);
+    atDoor(sim, 0);
+    wait(sim, 0.1);
+    play(seats, sim, act(sim, 0, { type: 'act' }));
+    run(seats, sim, h(10, 14));
+    play(seats, sim, act(sim, 0, { type: 'act' }));
+    expect(seats[1].notices.at(-1)).toBe(
+      'Ada veut faire filer l’heure : va attendre sous l’abri du tram',
+    );
+    const mine = strips()[0] ?? '';
+    expect(mine).toContain('ne plus faire filer l’heure');
+    expect(mine).toContain('On attend Zoé : sous l’abri du tram');
+  });
+
+  it('au coup d’œil, chacun lit le tram de SON arrêt', async () => {
+    const two = await tramContent((files) => {
+      const port = files[`lieux/${HAUTEFONTE}/tramway/port.json`];
+      Object.assign(port ?? {}, {
+        closed: null,
+        platform: { point: 'horloge-tour', boards: [], shelter: null, quays: [] },
+      });
+    });
+    const sim = inTown(two, h(10, 5));
+    const tower = two.places[HAUTEFONTE]?.map.points['horloge-tour'];
+    if (tower === undefined) throw new Error('tour');
+    atDoor(sim, 0);
+    put(sim, 1, tower.x, tower.y, 0);
+    const read = (me: PlayerIndex): string => {
+      const hud = createAgendaHud(root as unknown as HTMLElement, two);
+      hud.frame(1000, sim.world, false, true, me);
+      const text = plain(root.textContent);
+      hud.dispose();
+      return text;
+    };
+    expect(read(0)).toContain('10 h 12');
+    expect(read(1)).not.toContain('10 h 12');
+    expect(read(1)).toContain('10 h 10');
+  });
+});
+
+describe('avant de monter', () => {
+  const bubble = (sim: Sim, me: PlayerIndex): string => {
+    const [{ screen }] = screens(sim);
+    const aim = aimOf(sim, me);
+    return plain(screen.verb(aim?.id ?? '', aim?.refusal ?? null, sim.world, me) ?? '');
+  };
+
+  it('la bulle dit la ligne, où elle va et le prix; un ticket en poche le remplace', () => {
+    const sim = inTown(content, h(10, 5));
+    atDoor(sim, 0);
+    wait(sim, 0.1);
+    expect(bubble(sim, 0)).toBe('Monter, la Ceinture vers Port, Arcades, Hauteurs (0,50 €)');
+    sim.world.players[0].toolbar[0] = { item: 'ticket-de-tramway', count: 1 };
+    expect(bubble(sim, 0)).toContain('(1 ticket)');
+    remember(contextOf(sim), 'hautefonte.acte1.visas-complets', 'fait', 'duo');
+    expect(bubble(sim, 0)).toContain('(gratuit)');
+  });
+
+  it('le panneau: le prix, où l’on descend; ligne fermée: la phrase de sa fiche, jamais « réservée »', () => {
+    const read = (open: boolean): string => {
+      const sim = inTown(content, h(10, 5), open);
+      const [{ screen }] = screens(sim);
+      screen.onEvent({ type: 'tram_board_read', player: 0, stop: 'gare' }, 0, 0);
+      screen.frame(sim.world, 0, false);
+      const text = plain(root.querySelector('.lpl-tram-card')?.textContent ?? '');
+      screen.dispose();
+      return text;
+    };
+    expect(read(true)).toContain('Ticket : 0,50 €, au kiosque ou à bord');
+    expect(read(true)).toContain('on ne descend encore qu’à l’arrêt « Gare »');
+    const shut = read(false);
+    expect(shut).toContain('Demande d’abord ton chemin au kiosque de la place.');
+    expect(shut).not.toContain('(réservée)');
+  });
+
+  it('un refus long reste le temps de se lire; un court passe vite', () => {
+    const closed = content.time.trams[HAUTEFONTE]?.lines.ceinture?.closed ?? '';
+    expect(refusalTime(closed.length)).toBeGreaterThan(6000);
+    expect(refusalTime('Pile pleine'.length)).toBe(UI_TUNING.refusalMs);
+  });
+
+  it('la typographie: espace insécable aux deux-points, apostrophe courbe, heures entières', () => {
+    expect(bound("Départ: l'heure est 10 h 12")).toBe(
+      'Départ\u00a0: l’heure est 10\u00a0h\u00a012',
+    );
+    expect(bound('Ticket\u00a0: 1')).toBe('Ticket\u00a0: 1');
+  });
+});
+
+describe('les portes', () => {
+  it('au terminus et avant le départ, on dit où elles en sont au lieu de proposer de descendre', () => {
+    const sim = inTown(content, h(10, 5));
+    const seats = screens(sim);
+    atDoor(sim, 0);
+    wait(sim, 0.1);
+    act(sim, 0, { type: 'act' });
+    seats[0].screen.frame(sim.world, 0, false);
+    expect(strips()[0]).toContain('descendre');
+    until(sim, h(10, 11.7));
+    seats[0].screen.frame(sim.world, 0, false);
+    expect(strips()[0]).toContain('Les portes se ferment');
+    until(sim, h(10, 52.1));
+    seats[0].screen.frame(sim.world, 0, false);
+    expect(strips()[0]).toContain('Les portes s’ouvrent');
+  });
+});

@@ -7,6 +7,7 @@ import { stopOpen } from '../../simulation/tramway/liaisons';
 import { sameRide } from '../../simulation/tramway/places';
 import { rameOfTrip, secondsPerMinute, type RamePose } from '../../simulation/tramway/rames';
 import { TRAMWAY } from '../../simulation/tramway/reglages';
+import { castOf } from './equipage';
 import type { RideMoment } from './voyage-scene';
 
 /** Les rames affichées, et l'heure où elles le sont (`TramLayer`). */
@@ -53,6 +54,13 @@ export function rideMoment(
     doorsOpen: view.phase === 'stopped',
     stopName: view.stop.name,
     seed: world.seed,
+    cast: castOf(
+      content,
+      world.common.place,
+      view.line,
+      { service: view.service, departure: ride.departure },
+      view.rank,
+    ),
     aboard: [local === 0 || together, local === 1 || together],
   };
 }

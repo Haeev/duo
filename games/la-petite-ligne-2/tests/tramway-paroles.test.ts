@@ -1,6 +1,7 @@
 // Ce qui se dit à bord (une annonce ne parle que du décor qui passe), qui conduit, quelle halle, et
 // les fautes de fiches que le chargement refuse.
 import '../src/rendu/tramway/emprunts';
+import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { Content } from '../src/donnees/charger';
 import type { Scenery, TramLineDef } from '../src/donnees/schemas/tramway';
@@ -17,6 +18,7 @@ import {
 import { TALK } from '../src/simulation/tramway/paroles';
 import { depotOf, eachQuay, ramePoses, type RamePose } from '../src/simulation/tramway/rames';
 import { visitsAt } from '../src/simulation/tramway/horaires';
+import { stripComments } from '../outils/nouveau';
 import { inTown, tramContent } from './aides-tram';
 import { HAUTEFONTE } from './aides-hautefonte';
 
@@ -170,6 +172,48 @@ describe('le service fini', () => {
     expect(shelterAsleep(late, 'ville-abri-arret')).toBe(h(6));
     expect(shelterAsleep(inTown(content, h(22, 5)), 'ville-abri-arret')).toBeNull();
     expect(shelterAsleep(late, 'ville-banc-depot')).toBeNull();
+  });
+});
+
+describe('une troisième ligne, à côté des deux autres', () => {
+  /** Le gabarit, tel quel, sur la voie de la Rapide quand elle n'y est pas. */
+  const third =
+    (from: number) =>
+    (files: Record<string, Json>): void => {
+      const at = `lieux/${HAUTEFONTE}/tramway`;
+      const read = (name: string): Json =>
+        JSON.parse(
+          stripComments(
+            readFileSync(new URL(`../donnees/_gabarits/${name}.jsonc`, import.meta.url), 'utf8'),
+          ),
+        ) as Json;
+      const line = read('ligne-de-tram') as Json & { services: Json[] };
+      line.id = 'navette';
+      line.services = line.services.map((s) => ({ ...s, from, to: 1300 + from - 360 }));
+      files[`${at}/navette.json`] = line;
+      files[`${at}/arret-factice.json`] = { ...read('arret'), id: 'arret-factice' };
+      const { quays } = (files[`${at}/gare.json`] as { platform: { quays: Json[] } }).platform;
+      const rapide = quays.find((q) => q.line === 'rapide');
+      quays.push({ ...rapide, line: 'navette' });
+    };
+
+  it('le gabarit suffit: la ligne C est à l’horaire et à quai, sans toucher aux autres ni au code', async () => {
+    const extra = await tramContent(third(365));
+    const sim = inTown(extra, h(10, 4));
+    expect(boardOf(sim, 'gare').map((b) => b.letter)).toEqual(
+      expect.arrayContaining(['A', 'B', 'C']),
+    );
+    const pool: RamePose[] = [];
+    const count = ramePoses(extra, HAUTEFONTE, h(10, 4), pool);
+    const rames = pool.slice(0, count);
+    expect(rames.find((r) => r.line === 'navette')?.phase).toBe('stopped');
+    expect(rames.some((r) => r.line === 'ceinture')).toBe(true);
+  });
+
+  it('deux lignes au même quai à la même heure: refusé, en disant lesquelles et quand', async () => {
+    await expect(tramContent(third(360))).rejects.toThrow(
+      /« rapide » et « navette » au même quai à \d+, sur la voie « tram-rapide »/,
+    );
   });
 });
 
