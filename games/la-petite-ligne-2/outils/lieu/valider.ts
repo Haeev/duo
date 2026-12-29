@@ -16,6 +16,7 @@ import {
   type PlanSource,
 } from './schema.ts';
 import { fautesImmeuble } from './immeubles.ts';
+import { fautesReserves } from './reserves.ts';
 import type { Contexte } from './source.ts';
 import { fautesVoies } from './voies.ts';
 import { fautesVoiesHautes } from './voies-hautes.ts';
@@ -555,6 +556,7 @@ export function validerPlan(src: PlanSource, ctx: Contexte): void {
 
   validerSousTerre(src, dire);
   validerNomsFabriques(src, dire);
+  for (const faute of fautesReserves(src)) dire(faute);
 
   // ---- identifiants uniques dans tout le lieu (le jeu réunit le dehors et les pièces)
   const objets = [
