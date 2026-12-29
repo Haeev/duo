@@ -2,10 +2,12 @@
 // (BO05, CW04), le travail d'avant l'étape ne compte pas, et une remise n'efface pas l'autre (BO03).
 import { describe, expect, it } from 'vitest';
 import type { PlayerIndex } from '../src/donnees/schemas/communs';
-import type { Sim } from '../src/simulation/noyau/pas';
+import { DATA_SCHEMA } from '../src/etat/monde';
+import { restoreWorld, snapshotOf } from '../src/sauvegarde/sauvegarde';
+import { createSim, type Sim } from '../src/simulation/noyau/pas';
 import { remember, signFact } from '../src/simulation/regles/memoire';
 import { giveItem } from '../src/simulation/sac/actions';
-import { newSim } from './aides';
+import { MEMBERS, newSim } from './aides';
 import { act, contextOf, wait } from './aides-l3';
 import { faceObject, strikeUntilHarvested } from './aides-geste';
 import { CELLS, hold, workCell } from './aides-potager';
@@ -88,6 +90,27 @@ describe('l’étape faite à deux', () => {
       });
       expect(seen).toEqual([[last, 'à deux']]);
       expect(workOf(sim, ACT_1)).toBeUndefined();
+    });
+
+    it(`partie enregistrée avant ce champ, J${String(first + 1)} en a semé trois: rien de perdu`, () => {
+      const old = at('potager');
+      sow(old, first, CELLS.slice(0, 3));
+      const saved = JSON.parse(JSON.stringify(snapshotOf(old.world))) as {
+        data: { progress: { quests: Record<string, { work?: unknown }> } };
+      };
+      for (const quest of Object.values(saved.data.progress.quests)) delete quest.work;
+      expect(JSON.stringify(saved.data.progress.quests)).not.toContain('"work"');
+      const back = restoreWorld(content, { dataSchema: DATA_SCHEMA, data: saved.data }, MEMBERS);
+      if (!back.ok) throw new Error(back.reason);
+      const sim = createSim(content, back.world);
+      const progress = (s: Sim) =>
+        Object.entries(s.world.progress.quests).map(([id, q]) => [id, q.step, q.done, q.passed]);
+      expect(progress(sim)).toEqual(progress(old));
+      const seen = announced(sim, 'potager', () => {
+        sow(sim, last, CELLS.slice(3));
+      });
+      expect(seen).toEqual([[last, 'seul']]);
+      expect(passed(sim, ACT_1)).toContain('potager');
     });
 
     it(`le travail de J${String(first + 1)} avant l’ouverture ne compte pas (CW04)`, () => {
