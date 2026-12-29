@@ -660,6 +660,8 @@ describe('relecture de la seconde tranche', () => {
     await a.platform.handleIntent('salon:save-choice', { choice: 'new' });
     // L'invité ne finit jamais de charger.
     b.liaison.reportLoaded = () => undefined;
+    // « C'est parti » vaut pour la partie affichée (HB07): l'invité voit d'abord le nouveau choix.
+    await until(net, 'choix vu', () => b.state().salon?.saveChoice === 'new');
     for (const machine of [a, b])
       await machine.platform.handleIntent('salon:ready', { ready: true });
     await until(net, 'chargement', () => a.game.init !== null && a.state().match !== null);

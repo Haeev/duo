@@ -144,6 +144,78 @@ describe('plan vers lieu: largeur des rues et habillage des lisières', () => {
     const file = (e: unknown): unknown => ({ schema: 1, noeuds: {}, aretes: [e], verrous: {} });
     expect(v.safeParse(CheminsSchema, file(edge)).success).toBe(true);
     expect(v.safeParse(CheminsSchema, file({ ...edge, peint: 'non' })).success).toBe(false);
+    // Copiée telle quelle entre deux nœuds, elle est au graphe et son chemin se voit au sol.
+    const { map: raw } = planToMap(
+      ((): unknown => {
+        const copy = structuredClone(plan) as {
+          aretes: unknown[];
+          noeuds: Record<string, unknown>;
+        };
+        copy.noeuds['porte-exemple'] = { x: 236, y: 176, zone: 'B' };
+        copy.noeuds['rue-exemple'] = { x: 244, y: 176, zone: 'B' };
+        copy.aretes.push(edge);
+        return copy;
+      })(),
+      { place: 'aubrune', annex: 48 },
+    );
+    const parsed = v.parse(MapSchema, JSON.parse(JSON.stringify(raw)));
+    expect(parsed.graph?.edges.some((e) => e.a === 'porte-exemple')).toBe(true);
+    expect(groundAt(240, 176)).toBe('labour');
+    expect(legendAndCells(raw).at(240, 176)).toBe('rue');
+  });
+
+  it('une arête non peinte refuse une largeur ou un trottoir: les parcelles dessinent la rue', () => {
+    const file = (e: object): unknown => ({
+      schema: 1,
+      noeuds: {},
+      aretes: [{ a: 'a', b: 'b', classe: 'rue', nom: null, verrou: null, ...e }],
+      verrous: {},
+    });
+    const accepted = (e: object): boolean => v.safeParse(CheminsSchema, file(e)).success;
+    expect(accepted({ peint: false })).toBe(true);
+    expect(accepted({ largeur: 6, trottoir: 2 })).toBe(true);
+    expect(accepted({ peint: false, largeur: 6 })).toBe(false);
+    expect(accepted({ peint: false, trottoir: 2 })).toBe(false);
+  });
+
+  it('une passerelle non peinte garde son tablier: on la franchit encore', () => {
+    const deck = (edit: (copy: Dressed) => void): (string | undefined)[] => {
+      const { at } = converted(edit);
+      return Array.from({ length: 6 }, (_, k) => at(225.5 + k, 126));
+    };
+    const painted = deck(untouched);
+    expect(painted).toContain('ouvrage');
+    const bare = deck((copy) => {
+      const edge = copy.aretes.find((e) => e.a === 'br_o' && e.b === 'br_e');
+      if (edge === undefined) throw new Error('passerelle absente');
+      edge.peint = false;
+    });
+    expect(bare.filter((n) => n === 'ouvrage')).toEqual(painted.filter((n) => n === 'ouvrage'));
+  });
+
+  it('une arête qui traverse un immeuble est nommée, avec les mètres dans le mur', () => {
+    const ecole = (plan.batiments as { id: string; rect: number[] }[]).find(
+      (b) => b.id === 'ecole',
+    );
+    const [x = NaN, y = NaN, w = NaN, h = NaN] = ecole?.rect ?? [];
+    const report = (peint: boolean): readonly string[] => {
+      const copy = structuredClone(plan) as { aretes: unknown[]; noeuds: Record<string, unknown> };
+      const middle = y + h / 2;
+      copy.noeuds['mur-ouest'] = { x: x - 1, y: middle, zone: 'B' };
+      copy.noeuds['mur-est'] = { x: x + w + 1, y: middle, zone: 'B' };
+      copy.aretes.push({
+        a: 'mur-ouest',
+        b: 'mur-est',
+        classe: 'rue',
+        nom: null,
+        verrou: null,
+        peint,
+      });
+      return planToMap(copy, { place: 'aubrune', annex: 48 }).report.blockedEdges;
+    };
+    expect(planToMap(plan, { place: 'aubrune', annex: 48 }).report.blockedEdges).toEqual([]);
+    for (const peint of [true, false])
+      expect(report(peint).join()).toMatch(/^mur-ouest - mur-est \([78]/);
   });
 
   it('une voie noyée court dans le sol qu’elle traverse, sans ballast', () => {

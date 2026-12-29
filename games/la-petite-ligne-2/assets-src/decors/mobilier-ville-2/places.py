@@ -273,20 +273,26 @@ def charrette_bachee(e, t: Teintes):
 
 
 # --------------------------------------------------------------------------------- arche
+def arche_pile(e, t: Teintes):
+    """Pile ouest de l'arche du porche: la moitié ouest de sa case est dans l'aile, l'autre (0,5 m) se
+    voit et se contourne; tournée d'un demi-tour, c'est la pile est."""
+    s = Atelier(e["graine"])
+    pierre = t.tons("pierre")
+    for demi, y0, y1, p, ton in ((0.25, 0.0, 0.7, 0.45, pierre[1]), (0.21, 0.7, 4.75, 0.38, pierre[0]), (0.25, 4.75, 4.95, 0.45, pierre[1]), (0.21, 4.95, 6.5, 0.32, pierre[0]), (0.25, 6.5, 6.66, 0.4, pierre[1])):
+        # Tous ses étages partent du nu de l'aile, au milieu de la case.
+        boite(s, 0.0, 2 * demi, y0, y1, -p, p, "pierre", ton, tremble=0.0)
+    return s, {}
+
+
 def arche_porche(e, t: Teintes):
-    """Arche du porche: deux piles engagées (0,5 m), arc de fonte ajouré de 7 m au-dessus de 5 m,
-    bandeau « GARE CENTRALE » au sud, horloge à deux cadrans pendue à la clé."""
+    """Arche du porche, sans ses piles (`arche_pile`): arc de fonte ajouré de 7 m au-dessus de 5 m,
+    bandeau « GARE CENTRALE » au sud, horloge à deux cadrans pendue à la clé: le rendu tourne ses
+    aiguilles (`src/rendu/lieu/aiguilles.ts` lit leur place)."""
 
     s = Atelier(e["graine"])
     fonte = t.tons("fonte")
     pierre = t.tons("pierre")
     creme, moutarde, encre = t.un("creme"), t.un("moutarde"), t.un("ardoise")
-    for c in (-1, 1):
-        for demi, y0, y1, p, ton in ((0.25, 0.0, 0.7, 0.45, pierre[1]), (0.21, 0.7, 4.75, 0.38, pierre[0]), (0.25, 4.75, 4.95, 0.45, pierre[1]), (0.21, 4.95, 6.5, 0.32, pierre[0]), (0.25, 6.5, 6.66, 0.4, pierre[1])):
-            # Dos de la pile contre l'aile: tous ses étages s'alignent sur le bout de la case.
-            x = c * (4.0 - demi)
-            boite(s, x - demi, x + demi, y0, y1, -p, p, "pierre", ton, tremble=0.0)
-
     def arc(x):
         return 5.02 + 0.62 * (1 - (x / 3.58) ** 2)
 
@@ -330,6 +336,68 @@ def arche_porche(e, t: Teintes):
     return s, {}
 
 
+# ------------------------------------------------------------------- livraison et petits métiers
+def charrette_livraison(e, t: Teintes):
+    """Charrette à bras du livreur (3 x 1): plateau à ridelles vertes sur deux roues, chargé d'un
+    tonneau, de deux caisses et de deux sacs; brancards posés à l'est, béquille dessous."""
+    s = Atelier(e["graine"])
+    sombre, lattes, vert = t.un("bois_sombre"), t.tons("bois_lattes"), t.un("compagnie")
+    boite(s, -1.2, 0.7, 0.5, 0.6, -0.38, 0.38, "bois", lattes[0], tremble=0.0, sans="")
+    for z in (-0.36, 0.36):
+        boite(s, -1.2, 0.7, 0.68, 0.84, z - 0.02, z + 0.02, "bois", vert, tremble=0.0)
+        for x in (-1.12, -0.25, 0.62):
+            boite(s, x - 0.03, x + 0.03, 0.6, 0.88, z - 0.028, z + 0.028, "bois", sombre, tremble=0.0, sans="y-")
+        barre(s, (0.66, 0.55, z * 0.8), (1.42, 0.3, z * 0.8), 0.03, 5, "bois", sombre)
+        barre(s, (0.5, 0.0, z * 0.8), (0.5, 0.52, z * 0.8), 0.03, 4, "bois", sombre, bouts=(False, False))
+    for z in (-0.46, 0.46):
+        with s.groupe(at(-0.35, 0.0, 0.0, ry=-math.pi / 2)):
+            ville._roue(s, z, 0.42, 0.0, 0.41, 0.05, t)
+    # Le chargement: tonneau debout à l'arrière, caisses au milieu, sacs couchés devant.
+    n = 9
+    anneaux = [(0.6, 0.21), (0.86, 0.27), (1.14, 0.21)]
+    v = [(-0.88 + math.cos(k * math.tau / n) * r, y, math.sin(k * math.tau / n) * r) for y, r in anneaux for k in range(n)]
+    faces = [(i * n + k, i * n + (k + 1) % n, (i + 1) * n + (k + 1) % n, (i + 1) * n + k) for i in range(2) for k in range(n)]
+    faces.append(tuple(range(2 * n, 3 * n)))
+    s.morceau(v, faces, "bois", [t.un("bois_clair")] * (2 * n) + [sombre], coeur=(-0.88, 0.86, 0.0))
+    boite(s, -0.56, -0.06, 0.6, 0.94, -0.3, 0.3, "bois", lattes[1], tremble=0.0, sans="y-")
+    boite(s, -0.5, -0.14, 0.94, 1.2, -0.22, 0.16, "bois", t.un("bois_clair"), tremble=0.0, sans="y-")
+    for x, y, r in ((0.28, 0.72, 0.17), (0.34, 0.92, 0.15)):
+        s.tube([(x, y, -0.3, r * 0.6), (x, y, -0.16, r), (x, y, 0.16, r), (x, y, 0.3, r * 0.6)], 7, "etoffe", t.un("toile_sac"), bouts=(True, True))
+    return s, {}
+
+
+def poste_cireur(e, t: Teintes):
+    """Poste du cireur (2 x 1): le fauteuil du client au milieu, façade au sud, le repose-pied à ses
+    pieds; à l'est le tabouret bas du cireur et sa boîte ouverte, brosses et cirages."""
+    s = Atelier(e["graine"])
+    sombre, lattes, rouge = t.un("bois_sombre"), t.tons("bois_lattes"), t.un("rouge_store")
+    for x in (-0.24, 0.24):
+        boite(s, x - 0.03, x + 0.03, 0.0, 1.12, -0.44, -0.38, "bois", sombre, tremble=0.0, sans="y-")
+        boite(s, x - 0.03, x + 0.03, 0.0, 0.7, 0.0, 0.06, "bois", sombre, tremble=0.0, sans="y-")
+        boite(s, x - 0.045, x + 0.045, 0.7, 0.74, -0.4, 0.09, "bois", lattes[0], tremble=0.0, sans="")
+    boite(s, -0.27, 0.27, 0.38, 0.47, -0.42, 0.08, "etoffe", rouge, tremble=0.0, sans="")
+    boite(s, -0.21, 0.21, 0.6, 1.08, -0.43, -0.37, "etoffe", rouge, tremble=0.0, sans="")
+    boite(s, -0.3, 0.3, 1.1, 1.18, -0.45, -0.36, "bois", lattes[0], tremble=0.0, sans="")
+    # Repose-pied de laiton sur sa caisse basse.
+    boite(s, -0.2, 0.2, 0.0, 0.12, 0.3, 0.48, "bois", lattes[1], tremble=0.0, sans="y-")
+    boite(s, -0.16, 0.16, 0.12, 0.145, 0.33, 0.45, "metal", t.un("laiton"), tremble=0.0, sans="y-")
+    # Tabouret du cireur, à l'est.
+    boite(s, 0.52, 0.82, 0.24, 0.3, 0.1, 0.4, "bois", lattes[0], tremble=0.0, sans="")
+    for x in (0.56, 0.78):
+        for z in (0.14, 0.36):
+            boite(s, x - 0.02, x + 0.02, 0.0, 0.24, z - 0.02, z + 0.02, "bois", sombre, tremble=0.0, sans="y- y+")
+    # Boîte ouverte: anse, deux brosses, trois cirages.
+    boite(s, 0.5, 0.88, 0.0, 0.24, -0.36, -0.08, "bois", lattes[1], tremble=0.0, dessus=sombre)
+    barre(s, (0.5, 0.42, -0.22), (0.88, 0.42, -0.22), 0.018, 5, "bois", sombre)
+    for x in (0.51, 0.87):
+        boite(s, x - 0.012, x + 0.012, 0.24, 0.43, -0.25, -0.19, "bois", sombre, tremble=0.0, sans="y-")
+    for x, ton in ((0.58, t.un("creme")), (0.7, rouge), (0.8, t.un("moutarde"))):
+        boite(s, x - 0.045, x + 0.045, 0.24, 0.29, -0.16, -0.1, "metal", ton, tremble=0.0, sans="y-")
+    for x in (0.6, 0.78):
+        boite(s, x - 0.07, x + 0.07, 0.24, 0.31, -0.34, -0.28, "bois", t.un("bois_clair"), tremble=0.0, sans="y-")
+    return s, {"seat": {"height": 0.47, "front": 0.08}}
+
+
 # --------------------------------------------------------------------------------- portail
 def portail_tram(e, t: Teintes):
     """Portail de la voie du tram, ouvert: deux piliers de pierre au bout de la case, deux vantaux de fer
@@ -367,13 +435,31 @@ def plaque(e, t: Teintes):
     return s, {}
 
 
+# --------------------------------------------------------------------------------- grille de voie
+def grille_de_voie(e, t: Teintes):
+    """Grille à claire-voie entre les piliers du portail (4 x 1): une fosse sombre au ras du pavé, des
+    lames en travers des rails, un cadre clair. Rien ne dépasse de 6 cm: la rame passe dessus."""
+    s = Atelier(e["graine"])
+    fonte = t.tons("fonte")
+    boite(s, -1.62, 1.62, 0.0, 0.012, -0.46, 0.46, "metal", t.un("ardoise"), tremble=0.0, sans="y- x- x+ z- z+")
+    for z in np.linspace(-0.34, 0.34, 4):
+        boite(s, -1.58, 1.58, 0.012, 0.05, z - 0.045, z + 0.045, "metal", fonte[1], tremble=0.0, sans="y- x- x+ z-")
+    for z in (-0.47, 0.47):
+        boite(s, -1.66, 1.66, 0.0, 0.055, z - 0.03, z + 0.03, "metal", t.un("moutarde"), tremble=0.0, sans="y- x- x+")
+    return s, {}
+
+
 SORTES = {
+    "grille-de-voie": grille_de_voie,
     "palissade": palissade,
     "palissade-affiches": palissade_affiches,
     "fontaine-arcades": fontaine_arcades,
     "etal-marche": etal_marche,
     "charrette-bachee": charrette_bachee,
     "arche-porche": arche_porche,
+    "arche-pile": arche_pile,
     "plaque": plaque,
     "portail-tram": portail_tram,
+    "charrette-livraison": charrette_livraison,
+    "poste-cireur": poste_cireur,
 }

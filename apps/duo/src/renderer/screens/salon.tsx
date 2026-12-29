@@ -145,9 +145,10 @@ export function Salon({
 
   // Le bouton qui avait le focus a disparu avec sa note (partie choisie, partie arrivée).
   const noteKind = salon.saveNote?.kind ?? null;
+  const accepted = salon.saveNote?.kind === 'unreceived' && salon.saveNote.accepted;
   useEffect(() => {
     if (document.activeElement === document.body) main.current?.focus();
-  }, [noteKind, saveWindow, salon.saveSyncing]);
+  }, [noteKind, accepted, saveWindow, salon.saveSyncing]);
 
   const leave = (): void => {
     if (host) void send('salon:close', null);

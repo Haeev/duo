@@ -110,7 +110,17 @@ export function sessionToWire(session: HostSession): unknown {
 export const GuestIntentSchema = v.variant('type', [
   v.object({ type: v.literal('join') }),
   v.object({ type: v.literal('leave') }),
-  v.object({ type: v.literal('ready'), ready: v.boolean() }),
+  v.object({
+    type: v.literal('ready'),
+    ready: v.boolean(),
+    seen: v.optional(
+      v.object({
+        picked: v.pipe(v.number(), v.integer(), v.minValue(0)),
+        saveChoice: v.picklist(['continue', 'new']),
+        writtenAt: v.nullable(v.number()),
+      }),
+    ),
+  }),
   v.object({ type: v.literal('loaded') }),
   v.object({ type: v.literal('pause') }),
   v.object({ type: v.literal('resume') }),

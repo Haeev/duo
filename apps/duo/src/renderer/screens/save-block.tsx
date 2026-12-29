@@ -2,7 +2,7 @@
 // la copie chez l'autre joueur (ADR 0030), ce que Duo a trouvé d'anormal (M-20, M-21, M-34), et
 // les copies de secours que l'hôte peut reprendre.
 import type { JSX } from 'preact';
-import { useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import type {
   SaveChoiceView,
   SaveCopyView,
@@ -10,6 +10,7 @@ import type {
   SaveSummary,
   SalonView,
 } from '../../shared/state';
+import { STILL_RUNNING } from '../../shared/ipc';
 import { send } from '../bridge';
 import { percent, playedMinutes, sansEssai, t, when } from '../textes';
 import { Dialog, Icon } from '../ui/components';
@@ -18,6 +19,7 @@ import { Dialog, Icon } from '../ui/components';
 export function saveReason(salon: SalonView): string | null {
   if (salon.role !== 'host') return null;
   if (salon.saveSyncing) return t.sauvegardes.comparaison;
+  if (salon.saveNote?.kind === 'stuck') return t.sauvegardes.disqueMuet;
   if (salon.saveNote?.kind === 'choice') return t.sauvegardes.choix.court;
   if (salon.saveChoice === 'continue' && salon.saveNote?.kind === 'newer')
     return t.sauvegardes.plusRecenteCourt;
@@ -57,6 +59,13 @@ function noteText(note: SaveNoteView, role: SalonView['role'], peerName: string)
     }
     case 'choice':
       return role === 'host' ? t.sauvegardes.choix.hote : t.sauvegardes.choix.invite(peerName);
+    case 'found':
+      return t.sauvegardes.retrouvee(
+        dated(note.label === '' ? t.sauvegardes.sansNom : note.label, note.writtenAt),
+        dated(note.current, note.currentAt),
+      );
+    case 'stuck':
+      return t.sauvegardes.disqueMuet;
     case 'fallback':
       return t.sauvegardes.abimee(note.label);
     case 'unreadable':
@@ -72,6 +81,77 @@ function noteText(note: SaveNoteView, role: SalonView['role'], peerName: string)
         ? missing.laissee(dated(note.label, note.writtenAt), peerName)
         : missing.pasLivree(dated(note.label, note.writtenAt), peerName, note.cause);
   }
+}
+
+/** Un geste que le disque retarde n'est ni fait ni refusé: chaque cas a son texte. */
+type Progress = 'idle' | 'busy' | 'late' | 'failed';
+
+function useSlowGesture(): {
+  readonly progress: Progress;
+  readonly run: (gesture: ReturnType<typeof send>, onDone?: () => void) => void;
+} {
+  const [progress, setProgress] = useState<Progress>('idle');
+  return {
+    progress,
+    run: (gesture, onDone) => {
+      setProgress('busy');
+      void gesture.then((result) => {
+        setProgress(result.ok ? 'idle' : result.error === STILL_RUNNING ? 'late' : 'failed');
+        if (result.ok) onDone?.();
+      });
+    },
+  };
+}
+
+function GestureLine({
+  progress,
+  busy,
+  failed,
+}: {
+  progress: Progress;
+  busy: string;
+  failed: string;
+}): JSX.Element | null {
+  if (progress === 'idle') return null;
+  return (
+    <p
+      class={`petit ${progress === 'failed' ? 'texte-erreur' : 'texte-second'}`}
+      role={progress === 'busy' ? 'status' : 'alert'}
+      data-testid="sauvegarde-geste"
+      data-etat={progress}
+    >
+      <Icon name={progress === 'busy' ? 'info' : 'warning'} size="small" />{' '}
+      {progress === 'busy' ? busy : progress === 'late' ? t.sauvegardes.disqueMuet : failed}
+    </p>
+  );
+}
+
+/** Sauvegarde retrouvée, plus récente que la courante: nommée au-dessus, reprise d'un geste. */
+function FoundActions({ id }: { id: string }): JSX.Element {
+  const { progress, run } = useSlowGesture();
+  const waiting = progress === 'busy' || progress === 'late';
+  return (
+    <>
+      <div class="ligne-actions">
+        <button
+          type="button"
+          class="bouton bouton-secondaire"
+          data-testid="sauvegarde-retrouvee"
+          aria-disabled={waiting}
+          onClick={() => {
+            if (!waiting) run(send('salon:restore-save', { id }));
+          }}
+        >
+          {t.sauvegardes.reprendreRetrouvee}
+        </button>
+      </div>
+      <GestureLine
+        progress={progress}
+        busy={t.sauvegardes.fenetreCopies.enCours}
+        failed={t.sauvegardes.fenetreCopies.echec}
+      />
+    </>
+  );
 }
 
 /** Réessayer (les deux places) et, pour l'hôte, lancer sans la partie de l'autre (confirmé). */
@@ -257,10 +337,12 @@ function ChoiceRow({
   save,
   where,
   onChoose,
+  waiting,
 }: {
   save: SaveChoiceView;
   where: string;
   onChoose: (() => void) | null;
+  waiting: boolean;
 }): JSX.Element {
   const texts = t.sauvegardes.choix;
   const details = [
@@ -285,7 +367,10 @@ function ChoiceRow({
           class="bouton bouton-secondaire"
           aria-label={texts.continuerNom(save.label, where)}
           data-testid="choix-continuer"
-          onClick={onChoose}
+          aria-disabled={waiting}
+          onClick={() => {
+            if (!waiting) onChoose();
+          }}
         >
           {texts.continuer}
         </button>
@@ -306,12 +391,11 @@ function ChoiceList({
   selfName: string;
   peerName: string;
 }): JSX.Element {
-  const [failed, setFailed] = useState(false);
+  const { progress, run } = useSlowGesture();
+  const waiting = progress === 'busy' || progress === 'late';
   const texts = t.sauvegardes.choix;
   const choose = (keep: 'here' | 'there') => (): void => {
-    void send('salon:choose-save', { keep }).then((result) => {
-      setFailed(!result.ok);
-    });
+    run(send('salon:choose-save', { keep }));
   };
   const here = (
     <ChoiceRow
@@ -319,6 +403,7 @@ function ChoiceList({
       save={note.here}
       where={texts.ici(selfName)}
       onChoose={host ? choose('here') : null}
+      waiting={waiting}
     />
   );
   const there = (
@@ -327,16 +412,13 @@ function ChoiceList({
       save={note.there}
       where={texts.enFace(peerName)}
       onChoose={host ? choose('there') : null}
+      waiting={waiting}
     />
   );
   // Celle de l'hôte d'abord, sur les deux écrans: « prends la première » désigne la même.
   return (
     <>
-      {failed && (
-        <p class="petit texte-erreur" role="alert">
-          <Icon name="warning" size="small" /> {texts.echec}
-        </p>
-      )}
+      <GestureLine progress={progress} busy={texts.enCours} failed={texts.echec} />
       <ul class="copies-liste" data-testid="choix-parties">
         {host ? [here, there] : [there, here]}
       </ul>
@@ -375,7 +457,7 @@ export function SaveBlock({
     salon.saveNote === null ? null : (
       <>
         <p
-          class={`petit ligne-icone ${['conflict', 'elsewhere', 'choice'].includes(salon.saveNote.kind) ? '' : 'note-sauvegarde'}`}
+          class={`petit ligne-icone ${['conflict', 'elsewhere', 'choice', 'found'].includes(salon.saveNote.kind) ? '' : 'note-sauvegarde'}`}
           role="status"
           data-testid="sauvegarde-note"
           data-note={salon.saveNote.kind}
@@ -386,6 +468,7 @@ export function SaveBlock({
             ` ${t.sauvegardes.pasRecue.acceptee(peerName)}`}
         </p>
         <MissingActions salon={salon} onAskOlder={onAskOlder} />
+        {salon.saveNote.kind === 'found' && <FoundActions id={salon.saveNote.id} />}
       </>
     );
   if (salon.saveNote?.kind === 'choice')
@@ -506,6 +589,18 @@ export function NewGameDialog({
   );
 }
 
+/** « hier à 21 h 05 · avancement : 62 % · partie mise de côté ». */
+function copyDetails(copy: SaveCopyView): string {
+  const at = copy.writtenAt === null ? t.sauvegardes.sansDate : when(copy.writtenAt);
+  return [
+    at,
+    ...(copy.progress === null ? [] : [t.salon.historique.avancement(percent(copy.progress))]),
+    ...(copy.label === '' ? [] : [t.sauvegardes.raison[copy.reason]]),
+    ...(copy.elsewhere ? [t.sauvegardes.fenetreCopies.ailleurs] : []),
+    ...(copy.held ? [t.sauvegardes.tenue] : []),
+  ].join(' · ');
+}
+
 function CopyRow({
   copy,
   onRestore,
@@ -519,10 +614,7 @@ function CopyRow({
     <li class="copie-ligne" data-testid="copie-ligne" data-raison={copy.reason}>
       <span>
         <span class="libelle">{label}</span>
-        <span class="petit texte-second copie-detail">
-          {copy.label === '' ? at : `${at} · ${t.sauvegardes.raison[copy.reason]}`}
-          {copy.held && ` · ${t.sauvegardes.tenue}`}
-        </span>
+        <span class="petit texte-second copie-detail">{copyDetails(copy)}</span>
       </span>
       <button
         type="button"
@@ -539,7 +631,7 @@ function CopyRow({
   );
 }
 
-/** Copies de secours: reprendre l'une met la partie en cours de côté à son tour. */
+/** Copies de secours: reprendre l'une, confirmée par son nom, met la partie en cours de côté. */
 export function CopiesDialog({
   salon,
   onClose,
@@ -547,33 +639,79 @@ export function CopiesDialog({
   salon: SalonView;
   onClose: () => void;
 }): JSX.Element {
-  const [failed, setFailed] = useState(false);
-  const restore = (copy: SaveCopyView): void => {
-    void send('salon:restore-save', { id: copy.id }).then((result) => {
-      if (result.ok) onClose();
-      else setFailed(true);
-    });
-  };
+  const [chosen, setChosen] = useState<SaveCopyView | null>(null);
+  const { progress, run } = useSlowGesture();
+  const texts = t.sauvegardes.fenetreCopies;
+  const waiting = progress === 'busy' || progress === 'late';
+  // Le disque a fini par répondre: une notification dit la suite, la fenêtre n'a plus rien à dire.
+  const stuck = salon.saveNote?.kind === 'stuck';
+  const wasStuck = useRef(false);
+  useEffect(() => {
+    if (progress === 'late' && wasStuck.current && !stuck) onClose();
+    wasStuck.current = stuck;
+  }, [stuck, progress]);
+  if (chosen !== null) {
+    const label = chosen.label === '' ? t.sauvegardes.sansNom : chosen.label;
+    return (
+      <Dialog
+        key="confirmer"
+        title={texts.confirmer(label)}
+        action={{
+          label: t.sauvegardes.reprendre,
+          testId: 'copie-confirmer',
+          disabled: waiting,
+          onClick: () => {
+            run(send('salon:restore-save', { id: chosen.id }), onClose);
+          },
+        }}
+        back={{
+          // La reprise ira à son terme: revenir à la liste laisserait croire qu'elle s'annule.
+          label: waiting ? texts.fermer : texts.retourListe,
+          testId: 'copie-retour',
+          onClick: waiting
+            ? onClose
+            : () => {
+                setChosen(null);
+              },
+        }}
+        focusBack
+      >
+        <p class="petit texte-second" data-testid="copie-choisie">
+          {copyDetails(chosen)}
+        </p>
+        {salon.save !== null && (
+          <p>{texts.consequence(dated(salon.save.label, salon.save.writtenAt))}</p>
+        )}
+        <GestureLine progress={progress} busy={texts.enCours} failed={texts.echec} />
+      </Dialog>
+    );
+  }
+  const old = (copy: SaveCopyView): boolean => copy.reason === 'archived';
+  const row = (copy: SaveCopyView): JSX.Element => (
+    <CopyRow key={copy.id} copy={copy} onRestore={setChosen} />
+  );
+  const archived = salon.setAside.filter(old);
   return (
     <Dialog
-      title={t.sauvegardes.fenetreCopies.titre}
-      back={{
-        label: t.sauvegardes.fenetreCopies.fermer,
-        testId: 'copies-fermer',
-        onClick: onClose,
-      }}
+      key="liste"
+      title={texts.titre}
+      back={{ label: texts.fermer, testId: 'copies-fermer', onClick: onClose }}
     >
-      <p>{t.sauvegardes.fenetreCopies.texte}</p>
-      {failed && (
-        <p class="texte-erreur" role="alert">
-          <Icon name="warning" /> {t.sauvegardes.fenetreCopies.echec}
+      <p>{texts.texte}</p>
+      <ul class="copies-liste" data-testid="copies-liste">
+        {salon.setAside.filter((copy) => !old(copy)).map(row)}
+        {archived.length > 0 && (
+          <li class="surtitre" data-testid="copies-anciennes">
+            {texts.anciennes}
+          </li>
+        )}
+        {archived.map(row)}
+      </ul>
+      {salon.moreCopies && (
+        <p class="petit texte-second" data-testid="copies-davantage">
+          {texts.davantage}
         </p>
       )}
-      <ul class="copies-liste" data-testid="copies-liste">
-        {salon.setAside.map((copy) => (
-          <CopyRow key={copy.id} copy={copy} onRestore={restore} />
-        ))}
-      </ul>
     </Dialog>
   );
 }

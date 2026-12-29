@@ -44,6 +44,7 @@ import {
   EMPTY_SESSION,
   nextDeadline,
   reduceSession,
+  seenGame,
   type EndSummary,
   type HostSession,
   type SalonGame,
@@ -283,7 +284,11 @@ export class NetworkLiaison implements Liaison {
   }
 
   setReady(ready: boolean): void {
-    this.route({ type: 'ready', seat: 'host', ready }, { type: 'ready', ready });
+    const shown = this.peerSession?.salon?.game;
+    this.route(
+      { type: 'ready', seat: 'host', ready },
+      { type: 'ready', ready, ...(shown === undefined ? {} : { seen: seenGame(shown) }) },
+    );
   }
 
   reportLoaded(): void {
@@ -407,7 +412,7 @@ export class NetworkLiaison implements Liaison {
       case 'leave':
         return { type: 'leave' };
       case 'ready':
-        return { type: 'ready', seat: 'guest', ready: intent.ready };
+        return { type: 'ready', seat: 'guest', ready: intent.ready, seen: intent.seen };
       case 'loaded':
         return { type: 'loaded', seat: 'guest' };
       case 'pause':

@@ -262,7 +262,7 @@ describe('la charrette des quatre-saisons', () => {
 
   const STALL = 'ville-etal-marchande';
 
-  it('ouvre de 7 h à midi: la marchande est derrière son étal, on lui achète de devant', () => {
+  it('ouvre de 7 h à 19 h: la marchande est derrière son étal, on lui achète de devant', () => {
     let sim = toDesk();
     expect(isShopOpen(sim, SHOP)).toBe(true);
     const stall = place.map.objects.find((o) => o.id === STALL);
@@ -270,8 +270,8 @@ describe('la charrette des quatre-saisons', () => {
     expect(keeper?.y).toBeLessThan((stall?.y ?? 0) - 0.5);
     for (const p of BOTH) buyOver(sim, p, STALL, SHOP, 'carotte');
 
-    // Partie, l'étal se regarde encore, et rien ne s'y vend.
-    sim = at(sim, TUESDAY, 12.5);
+    // Avant 7 h, l'étal livré par les Halles se regarde déjà, et rien ne s'y vend.
+    sim = at(sim, TUESDAY, 6.9);
     expect(isShopOpen(sim, SHOP)).toBe(false);
     standAtCounter(sim, 0, STALL);
     expect(aimOf(sim, 0)).toMatchObject({ id: STALL, verb: 'Regarder la vitrine', refusal: null });
@@ -282,8 +282,8 @@ describe('la charrette des quatre-saisons', () => {
     expect(owned(sim, 0, 'carotte')).toBe(had);
   }, 20_000);
 
-  it('l’étal sans sa marchande montre ses légumes, la charrette ne vend que la saison', () => {
-    const sim = at(toDesk(), TUESDAY, 13);
+  it('l’étal avant l’ouverture montre ses légumes, la charrette ne vend que la saison', () => {
+    const sim = at(toDesk(), TUESDAY, 6.9);
     standAtCounter(sim, 0, STALL);
     expect(aimOf(sim, 0)).toMatchObject({ action: 'browse', refusal: null });
     const items = windowView(content, sim.world, 0, SHOP)?.rows.map((row) => row.item) ?? [];

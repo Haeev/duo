@@ -14,7 +14,7 @@ Les changements de l'application Duo, version par version, écrits pour les deux
 - Si la partie la plus avancée n'arrive pas d'un ordinateur à l'autre, le salon le dit aux deux, propose « Réessayer » et demande confirmation avant de jouer sans elle. L'invité est prévenu de ce choix, et l'hôte peut changer d'avis.
 - Si vos deux ordinateurs ont deux parties différentes à la première rencontre, Duo vous les montre et l'hôte choisit laquelle continue. L'autre est mise de côté, jamais effacée.
 - Si l'un des ordinateurs a été remplacé, le salon dit où se trouve votre ancienne partie et qui doit héberger pour la continuer, avant que vous n'en commenciez une autre.
-- Dans le salon, « Reprendre une autre sauvegarde »: les précédentes et les parties mises de côté, même anciennes.
+- Dans le salon, « Reprendre une autre sauvegarde »: les précédentes et les parties mises de côté, même anciennes, avec leur date et leur avancement. Duo demande confirmation avant d'en reprendre une.
 - Dans le salon, « Toutes vos séances réunies »: vos séances, votre temps de jeu ensemble et le total de ce que vous avez fait. « Voir les séances » ouvre tout l'historique, le même sur les deux ordinateurs.
 - Les jeux peuvent garder tes réglages (volume, qualité graphique) d'une séance à l'autre.
 
@@ -29,7 +29,10 @@ Les changements de l'application Duo, version par version, écrits pour les deux
 - Quitter Duo en pleine partie (croix ou Cmd+Q) inscrit la séance chez les deux joueurs, comme « Retour au salon ». Éteindre l'ordinateur fait de même, et après une coupure de courant elle apparaît au lancement suivant.
 - La mise en veille de l'ordinateur ne compte plus comme du temps de jeu.
 - « Nouvelle partie » demande confirmation, et l'ancienne partie est mise de côté au lieu d'être recouverte.
-- Si une sauvegarde ne peut pas s'écrire (disque plein, dossier bloqué), Duo le dit pendant la partie aux deux joueurs, et l'écran de fin n'annonce plus un enregistrement qui n'a pas eu lieu.
+- Si une sauvegarde ne peut pas s'écrire (disque plein, dossier bloqué), Duo le dit pendant la partie aux deux joueurs, et l'écran de fin n'annonce plus un enregistrement qui n'a pas eu lieu. Si la fin de la soirée n'a pas pu s'enregistrer, vous le lisez tous les deux avec l'heure de la dernière sauvegarde, même en relançant Duo.
+- Si une soirée s'est mal enregistrée, ses sauvegardes ne sont plus effacées le lendemain: le salon propose de reprendre la plus récente.
+- Un disque qui ne répond plus ne fige plus le chargement: Duo revient au salon et dit pourquoi.
+- L'invitation dit quelle partie t'attend, et « C'est parti » ne vaut que pour la partie affichée: si elle change, chacun le redit.
 - Une sauvegarde abîmée ne fait plus repartir de zéro sans explication: Duo reprend la sauvegarde précédente ou celle de l'autre ordinateur.
 
 ## [0.4.1] - 2026-12-05
