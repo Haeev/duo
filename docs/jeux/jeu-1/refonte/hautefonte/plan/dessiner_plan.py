@@ -2486,8 +2486,10 @@ PROTO_NOEUDS = {
     # Quatre passages de plus là où la foule coupe déjà la chaussée (5.8). Chacun ne tient qu'à un nœud de la rue (par un
     # bout, ou en boucle): jamais un raccourci, donc aucun couloir de foule ne change de chemin.
     'passage-voyageurs-n': ((126.5, 386.5), 'G', None), 'passage-voyageurs-s': ((126.5, 393.5), 'G', None),
-    'passage-lampisterie-no': ((116.5, 414.5), 'G', None), 'passage-lampisterie-ne': ((125.5, 414.5), 'G', None),
-    'passage-terminus-no': ((115.5, 415.5), 'G', None), 'passage-terminus-so': ((115.5, 424.5), 'G', 'le trottoir sud de la rue du Terminus, au pied du poteau, au bout du passage piéton'),
+    'lamp-carrefour': ((121, 414.5), 'G', None),      # le milieu du passage nord: qui change de trottoir y traverse, sur les bandes
+    'passage-lampisterie-no': ((116, 414.5), 'G', None), 'passage-lampisterie-ne': ((125.5, 414.5), 'G', None),
+    'passage-terminus-no': ((116, 415.5), 'G', None), 'passage-terminus-so': ((116, 424.5), 'G', None),
+    'trottoir-lamp-s': ((116, 441.5), 'G', None),      # contre la bordure: la foule marche entre elle et les étals, tournée vers les vitrines
     'passage-cite-o': ((116.5, 426.5), 'G', None), 'passage-cite-e': ((125.5, 426.5), 'G', None),
     'terminus-e': ((223, 420), 'G', 'la rue du Terminus continue vers la passerelle du halage, hors du prototype: palissade de chantier Belair'),
 }
@@ -2522,9 +2524,11 @@ PROTO_ARETES = [
     ('lamp-404', 'passage-lamp-n', 'rue', 'trottoir nord de la rue du Terminus'), ('passage-lamp-n', 'passage-lamp-s', 'rue', 'passage piéton de la rue du Terminus, à la Lampisterie'),
     ('lamp-voyageurs', 'passage-voyageurs-n', 'rue', 'coin de la rue des Voyageurs'), ('lamp-voyageurs', 'passage-voyageurs-s', 'rue', 'coin de la rue des Voyageurs'),
     ('passage-voyageurs-n', 'passage-voyageurs-s', 'rue', "passage piéton au débouché de la rue des Voyageurs, vers l'arrêt du tram"),
-    ('lamp-404', 'passage-lampisterie-no', 'rue', 'trottoir ouest de la rue de la Lampisterie'), ('lamp-404', 'passage-lampisterie-ne', 'rue', 'trottoir est de la rue de la Lampisterie'),
+    ('lamp-carrefour', 'passage-lampisterie-no', 'rue', 'passage piéton du nord du carrefour'), ('lamp-carrefour', 'passage-lampisterie-ne', 'rue', 'passage piéton du nord du carrefour'),
+    ('passage-lampisterie-ne', 'passage-lamp-n', 'rue', 'coin nord-est du carrefour'), ('passage-lampisterie-no', 'passage-terminus-no', 'rue', 'coin nord-ouest du carrefour'),
+    ('passage-terminus-so', 'passage-cite-o', 'rue', 'coin sud-ouest du carrefour'),
+    ('passage-terminus-so', 'trottoir-lamp-s', 'rue', 'trottoir ouest de la rue de la Lampisterie, au sud du carrefour'),
     ('passage-lampisterie-no', 'passage-lampisterie-ne', 'rue', "passage piéton de la rue de la Lampisterie, au nord du carrefour: d'une vitrine à l'autre"),
-    ('lamp-terminus', 'passage-terminus-no', 'rue', 'coin ouest du carrefour'),
     ('passage-terminus-no', 'passage-terminus-so', 'rue', "passage piéton de la rue du Terminus, à l'ouest du carrefour: vers la boulangerie et la Brasserie"),
     ('lamp-terminus', 'passage-cite-o', 'rue', 'coin sud du carrefour'), ('lamp-terminus', 'passage-cite-e', 'rue', 'coin sud du carrefour'),
     ('passage-cite-o', 'passage-cite-e', 'rue', 'passage piéton de la rue de la Lampisterie, au sud du carrefour: vers la Cité'),
@@ -2583,7 +2587,7 @@ PROTO_ARETES = [
     ('comp-349', 'comp-373', 'route', 'rue de la Compagnie'), ('comp-373', 'comp-terminus', 'route', 'rue de la Compagnie'),
     ('aig-n', 'aig-373', 'route', 'rue des Aiguilleurs'), ('aig-373', 'aig-terminus', 'route', 'rue des Aiguilleurs'),
     ('aig-terminus', 'aig-s', 'route', 'rue des Aiguilleurs'), ('lamp-n', 'lamp-voyageurs', 'route', 'rue de la Lampisterie'),
-    ('lamp-voyageurs', 'lamp-404', 'route', 'rue de la Lampisterie'), ('lamp-404', 'lamp-terminus', 'route', 'rue de la Lampisterie'),
+    ('lamp-voyageurs', 'lamp-404', 'route', 'rue de la Lampisterie'), ('lamp-404', 'lamp-carrefour', 'route', 'rue de la Lampisterie'), ('lamp-404', 'lamp-terminus', 'route', 'rue de la Lampisterie'),
     ('lamp-terminus', 'lamp-cite', 'route', 'rue de la Lampisterie'), ('lamp-cite', 'lamp-s', 'route', 'rue de la Lampisterie'), ('terminus-o', 'terminus-24', 'route', 'rue du Terminus'),
     ('terminus-24', 'aig-terminus', 'route', 'rue du Terminus'), ('aig-terminus', 'comp-terminus', 'route', 'rue du Terminus'),
     ('comp-terminus', 'lamp-terminus', 'route', 'rue du Terminus'), ('lamp-terminus', 'terminus-buffet', 'route', 'rue du Terminus'),

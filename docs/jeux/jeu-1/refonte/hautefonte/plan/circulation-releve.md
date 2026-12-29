@@ -5,8 +5,8 @@ Fabriqué par `dessiner_circulation.py`; décisions dans `plan.md`, 5.7. Vide: d
 | Heure | En route: A, B, C, D | Plus grand vide de la chaussée (y 384 à 425), aujourd'hui | Avec le plan: le plus petit, la médiane, le plus grand | Voiture qui roule dans le cadre, aujourd'hui, au plan | Bout de la rue (y 425 à 447), aujourd'hui, médiane au plan |
 |---|---|---|---|---|---|
 | 7 h | 2, 4, 1, 2 | 16,1 m en (120,5; 386,5) | 10,8, 13,0, 13,0 m | 0 %, 11 % du temps | 11,3, 10,0 m |
-| 12 h | 3, 4, 3, 0 | 14,4 m en (123,5; 389,5) | 10,8, 13,0, 13,0 m | 0 %, 29 % du temps | 10,3, 10,0 m |
-| 18 h | 4, 4, 3, 0 | 14,4 m en (123,5; 389,5) | 10,8, 13,0, 13,0 m | 0 %, 35 % du temps | 10,3, 10,0 m |
+| 12 h | 3, 4, 3, 0 | 14,4 m en (123,5; 389,5) | 10,8, 13,0, 13,0 m | 0 %, 29 % du temps | 11,3, 10,0 m |
+| 18 h | 4, 4, 3, 0 | 14,4 m en (123,5; 389,5) | 10,8, 13,0, 13,0 m | 0 %, 35 % du temps | 11,3, 10,0 m |
 | 22 h | 2, 2, 0, 0 | 16,1 m en (120,5; 386,5) | 10,0, 13,0, 13,0 m | 0 %, 29 % du temps | 11,3, 10,0 m |
 
 Au plus près, il reste 0,6 m libres entre deux voitures (fiacre attelé de 4,9 x 1,7 m, charrette et son livreur de 3,4 x 1,1 m, orientés; en route, garées, à quai ou au repos, seconde par seconde après chaque changement d'heure; 0,5 au moins).

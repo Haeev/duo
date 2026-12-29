@@ -447,11 +447,11 @@ Lecture: les vides et les trajets baissent partout, aucun type ne tient encore s
 | boulevard | 5, 1, 3; 15 m; 9 m | 15 h | 4 % / 0 % | 15,6 m (208; 448) | 107 m² | 15 m |
 | boulevard | 5, 1, 3; 15 m; 9 m | 18 h | 5 % / 0 % | 15,6 m (208; 448) | 107 m² | 14 m |
 | boulevard | 5, 1, 3; 15 m; 9 m | 22 h (nuit) | 12 % / 0 % | 15,6 m (208; 448) | 358 m² | 21 m |
-| rue commerçante | 6, 2, 5; 8 m; 6 m | 8 h 15 | 9 % / 0 % | 4,6 m (116; 396) | 0 m² | 7 m |
-| rue commerçante | 6, 2, 5; 8 m; 6 m | 12 h 15 | 9 % / 0 % | 4,6 m (116; 396) | 0 m² | 7 m |
-| rue commerçante | 6, 2, 5; 8 m; 6 m | 15 h | 9 % / 0 % | 4,6 m (116; 396) | 0 m² | 7 m |
-| rue commerçante | 6, 2, 5; 8 m; 6 m | 18 h | 9 % / 0 % | 4,6 m (116; 396) | 0 m² | 7 m |
-| rue commerçante | 6, 2, 5; 8 m; 6 m | 22 h (nuit) | 30 % / 0 % | 9,2 m (122; 420) | 51 m² | 12 m |
+| rue commerçante | 6, 2, 5; 8 m; 6 m | 8 h 15 | 9 % / 0 % | 5,7 m (120; 434) | 0 m² | 7 m |
+| rue commerçante | 6, 2, 5; 8 m; 6 m | 12 h 15 | 9 % / 0 % | 5,7 m (120; 434) | 0 m² | 7 m |
+| rue commerçante | 6, 2, 5; 8 m; 6 m | 15 h | 9 % / 0 % | 5,7 m (120; 434) | 0 m² | 7 m |
+| rue commerçante | 6, 2, 5; 8 m; 6 m | 18 h | 9 % / 0 % | 5,7 m (120; 434) | 0 m² | 7 m |
+| rue commerçante | 6, 2, 5; 8 m; 6 m | 22 h (nuit) | 31 % / 0 % | 9,2 m (122; 420) | 52 m² | 12 m |
 | rue secondaire | 3, 1, 2; 20 m; 9 m | 8 h 15 | 18 % / 0 % | 16,8 m (210; 448) | 980 m² | 56 m |
 | rue secondaire | 3, 1, 2; 20 m; 9 m | 12 h 15 | 18 % / 0 % | 16,8 m (210; 448) | 980 m² | 56 m |
 | rue secondaire | 3, 1, 2; 20 m; 9 m | 15 h | 15 % / 0 % | 16,8 m (210; 448) | 1254 m² | 56 m |
@@ -746,21 +746,22 @@ Les nombres sont des exemples; le vrai fichier sort de `dessiner_circulation.py`
 
 Avant et après, à la caméra du jeu: `../../captures/2026-12-29-la-lampisterie/chaussee-avant-apres.webp`. Source: `dessiner_chaussee.py`, `dessiner_plan.py` (passages, avancées), Atelier (meubles).
 
-Le plus grand cercle de chaussée vide, à midi: 14,4 m avant, **14,4 m après** avec la mesure d'origine, qui ne compte que les meubles et les voitures; 10,3 m si l'on compte aussi ce qui est au sol. À 7 h et 22 h, la mesure d'origine passe de 15,6 à 16,1 m: le réverbère s'est écarté de l'entrée de la rue. Au bout de la rue, elle descend: 12,8 à 10,3 m à midi, 16,1 à 11,3 m à 7 h. Médianes une fois les voitures en route:
+Le plus grand cercle de chaussée vide, à midi: 14,4 m avant, **14,4 m après** avec la mesure d'origine, qui ne compte que les meubles et les voitures; 10,3 m si l'on compte aussi ce qui est au sol. À 7 h et 22 h, la mesure d'origine passe de 15,6 à 16,1 m: le réverbère s'est écarté de l'entrée de la rue. Au bout de la rue, elle descend: 12,8 à 11,3 m à midi, 16,1 à 11,3 m à 7 h. Médianes une fois les voitures en route:
 
 | Heure | Posé aujourd'hui | Voitures qui roulent | Et ce qui est au sol | Bout de la rue: posé, tout compris |
 |---|---|---|---|---|
 | 7 h | 16,1 | 13,0 | **10,3** | 11,3, 10,0 m |
-| 12 h | 14,4 | 13,0 | **10,3** | 10,3, 10,0 m |
-| 18 h | 14,4 | 13,0 | **10,3** | 10,3, 10,0 m |
+| 12 h | 14,4 | 13,0 | **10,3** | 11,3, 10,0 m |
+| 18 h | 14,4 | 13,0 | **10,3** | 11,3, 10,0 m |
 | 22 h | 16,1 | 13,0 | **10,3** | 11,3, 10,0 m |
 
-- **Quatre passages peints**: débouché de la rue des Voyageurs, bras nord, ouest et sud du carrefour (le bras est l'était déjà). Placés sur la foule d'une journée: elle prend celui des Voyageurs et celui du nord à chaque fois, celui du sud presque toujours. **À l'ouest, un quart seulement**: les autres coupent le carrefour en biais, vers le refuge, parce que leur couloir passe par le milieu de la rue. À corriger avec les couloirs de foule, avant que les voitures roulent.
+- **Quatre passages peints**: débouché de la rue des Voyageurs, bras nord, ouest et sud du carrefour (le bras est l'était déjà). **La foule des quais les prend**: son couloir (`quais-lampisterie`) passe désormais par le passage ouest, où 82 % de ses passants marchent sur les bandes, les autres à moins d'un mètre; il longe ensuite les vitrines du trottoir sud, au lieu de descendre au milieu de la chaussée. Les vitrines où l'on s'arrête sont recalées; plus personne ne s'arrête sur le passage nord. **Reste à faire**: le couloir de la Cité (`cite-gare`) coupe encore le carrefour en biais, par le refuge. Il lui faudrait le trottoir est, que le candélabre et la colonne d'affiches resserrent à un mètre.
 - **Deux avancées de trottoir**, rive ouest: l'une porte un réverbère, l'autre un banc de ville, face à la rue. Elles sont en cases d'un mètre (1 x 4 m et 2 x 4 m). Contrôlé: 0,75 m au moins avec une voiture qui passe, 0,55 m avec une voiture à quai; aucun passant ne les traverse (0,4 m au plus près du banc).
-- **Six bouches d'égout**, à côté des passages. Contre deux d'entre elles (112,5; 416,5) et (117,5; 429,5), on cherche ce que l'eau a poussé, une fois par jour.
+- **Six bouches d'égout**, à côté des passages. Contre deux d'entre elles, en (112,5; 416,5) et (124,5; 429,5), on cherche ce que l'eau a poussé, une fois par jour.
 - **Un poteau des rues** au coin sud-ouest, prévu par le plan de la rue: ce coin était vide.
-- **Ce qui n'a pas bougé**: la foule (mêmes places, au centimètre, sur une journée), les dépassements de densité (19), le poids des décors (aucun modèle neuf).
-- **Reste vide**: le milieu de la file, entre la rue des Voyageurs et le carrefour. C'est là que passeront les voitures.
+- **Les gravats du chantier** sont au pied de la palissade, au milieu de la rue qu'il a ouverte, et non plus sur le trottoir.
+- **Ce qui n'a pas bougé**: les neuf autres couloirs de foule, celui de la Cité compris (mêmes places, au centimètre, sur une journée), les dépassements de densité (19), le poids des décors (aucun modèle neuf).
+- **Vide voulu, sous condition**: le milieu de la chaussée, entre la rue des Voyageurs et le carrefour (14,4 m à midi, mesure d'origine). Raison: c'est la file où rouleront les voitures, et rien ne se pose au milieu d'une chaussée. **La raison ne vaut que le jour où elles roulent**: d'ici là, ce vide reste un défaut ouvert, et la mesure continue de le compter. **Ce qu'un joueur y voit en attendant**: un fiacre à quai devant le café, la charrette du livreur devant le primeur aux heures de livraison, un fiacre au pied de la Cité; sur les bords, le réverbère et le banc des avancées; en bas, les passants sur les bandes. Au milieu, des pavés.
 - **Écarté**: les rails et les aiguilles (le tram ne passe pas ici, et la foule lit les rails comme une voie à ne pas longer); un sol différent pour la station (aucune nature de sol ne convient).
 - **Impossible sans modèle ni dessin neuf**: flaques, crottin, paille des Halles, marquage des stations. À rouvrir avec la question du plafond des décors.
 

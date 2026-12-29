@@ -153,4 +153,18 @@ describe('commerce sans vendeur', () => {
     expect(() => withTrunk({ talk: { open: 'Voyons.', leave: 'Non.' } })).toThrow(/sans talk/);
     expect(() => withTrunk({ unattended: undefined })).toThrow(/ni `keeper`/);
   });
+
+  it('le chargement refuse un comptoir ou un étal tenu (`held`) vers un tronc: personne ne le tient', () => {
+    const load = (brick: string, held?: boolean): Content => {
+      const files = trunkFiles();
+      const table = files['commun/meubles/table-factice.json'];
+      if (table === undefined) throw new Error('table absente');
+      table.bricks = [{ brick, shop: 'tronc-factice', ...(held === undefined ? {} : { held }) }];
+      return loadContent(files);
+    };
+    expect(() => load('shop', true)).toThrow(/objet table.*« tronc-factice ».*held/);
+    expect(() => load('browse', true)).toThrow(/objet table.*« tronc-factice ».*held/);
+    expect(() => load('shop', false)).not.toThrow();
+    expect(() => load('shop')).not.toThrow();
+  });
 });

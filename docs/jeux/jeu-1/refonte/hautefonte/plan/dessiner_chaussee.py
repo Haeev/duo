@@ -20,7 +20,7 @@ spec.loader.exec_module(c)
 PEINT_DEJA = [(124.5, 416, 4, 8, 'h', "bras est du carrefour, déjà peint")]
 PASSAGES = [(125, 387, 3, 6, 'h', "débouché de la rue des Voyageurs: tout ce qui va de la gare au tram traverse là"),
             (117, 413, 8, 3, 'v', "bras nord du carrefour: d'une vitrine à l'autre"),
-            (114, 416, 3, 8, 'h', "bras ouest: vers la boulangerie et la Brasserie"),
+            (114.5, 416, 3, 8, 'h', "bras ouest: vers la boulangerie et la Brasserie"),
             (117, 425, 8, 3, 'v', "bras sud: vers la Cité")]
 # Avancées de trottoir, rive ouest, entre les places de quai: la rue à sens unique n'a plus besoin de 8 m.
 AVANCEES = [(117, 392, 1, 4, "entre deux places de quai: on y descend de voiture au sec"),
@@ -29,7 +29,7 @@ AVANCEES = [(117, 392, 1, 4, "entre deux places de quai: on y descend de voiture
 MEUBLES = [('reverbere', 117.5, 394, "celui de (116,5; 392,5), avancé: il éclaire la chaussée et non la façade"),
            ('banc-de-ville', 117.5, 404, "dos aux vitrines, face à la rue: on y regarde passer les fiacres")]
 # Celles où l'on cherche ce que l'eau a poussé (fiche `caniveau`, une fois par jour), contre leur grille.
-FOUILLES = [(112.5, 416.5), (117.5, 429.5)]
+FOUILLES = [(112.5, 416.5), (124.5, 429.5)]
 EGOUTS = [(117.5, 412.5), (124.5, 412.5), (117.5, 428.5), (124.5, 428.5), (129.5, 416.5), (113.5, 416.5)]
 
 
