@@ -552,6 +552,13 @@ describe('un trajet', () => {
     board(sim, 1, 1);
     until(sim, h(10, 14));
     const tick = sim.world.tick;
+    // Un seul le veut, l'autre à bord sans rien demander: l'heure garde son allure.
+    act(sim, 0, { type: 'act' });
+    const slow = sim.world.minutes;
+    wait(sim, 125 / 60);
+    expect(sim.world.minutes - slow).toBeCloseTo(1, 1);
+    act(sim, 0, { type: 'act' });
+    wait(sim, 0.6);
     // À chaque tronçon, l'accord se redemande: l'arrêt, même fermé, le fait tomber.
     const events: ReturnType<typeof until> = [];
     for (const leg of [12, 22, 32, 42]) {
@@ -563,8 +570,8 @@ describe('un trajet', () => {
       events.push(...until(sim, h(10, leg + 10)));
     }
     const seconds = (sim.world.tick - tick) / 30;
-    // Trois arrêts à l'allure ordinaire (6 s chacun), le reste huit fois plus vite.
-    expect(seconds).toBeLessThan(40);
+    // Avant TZ04, 25 s. S'y ajoutent trois arrêts fermés à l'allure ordinaire (3 minutes, 6,25 s).
+    expect(seconds).toBeLessThan(45);
     expect(sim.world.minutes).toBeLessThan(h(10, 53));
     // L'entrée en gare se voit à l'allure ordinaire, avec ses freins.
     expect(events).toContainEqual(

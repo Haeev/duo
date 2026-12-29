@@ -944,7 +944,7 @@ export class RideDecor {
   private viaduct(m: Mold, variant: number): void {
     const { colors: c, street: t } = this.s;
     const random = seeded(this.s.seed + 503 * (variant + 1));
-    const low = t.below;
+    const low = t.underViaduct;
     m.seamless();
     m.slab(-H, H, -40, t.south, low, c.road, SLAB);
     for (const z of [6, 9])
@@ -958,7 +958,7 @@ export class RideDecor {
       m.box(x - 0.16, x + 0.16, low, this.ground - 1.2, 1.3, 1.62, c.trussDark);
     m.bar(-1.2, low, 1.2, this.ground - 1.2, 1.64, 0.12, c.trussDark);
     m.bar(1.2, low, -1.2, this.ground - 1.2, 1.65, 0.12, c.trussDark);
-    if (variant === 0) this.bowls(m, 5, -6.6);
+    if (variant === 0) this.bowls(m, 5, -1.2);
     // Trois rangs de toits d'ateliers, du plus proche au plus lointain.
     const rows = [
       { z: -11, y: -1.9, d: 4.4 },
@@ -980,13 +980,13 @@ export class RideDecor {
   private bowls(m: Mold, x: number, z: number): void {
     const { colors: c, street: t } = this.s;
     m.seamless();
-    m.slab(x - 2.8, x + 2.8, z - 1.4, z + 1.6, t.below + 0.03, c.pavement);
+    m.slab(x - 2.8, x + 2.8, z - 1.4, z + 1.6, t.underViaduct + 0.03, c.pavement);
     for (const [dx, dz, yaw, look] of [
       [-2, 0, 1.4, 1],
       [-2.4, 0.8, 1.7, 4],
       [2.2, 0.3, -1.5, 9],
     ] as const)
-      this.person(m, x + dx, t.below, z + dz, yaw, look);
+      this.person(m, x + dx, t.underViaduct, z + dz, yaw, look);
     m.piece(0.4);
     for (const [dx, dz] of [
       [0.5, 0.2],
@@ -994,8 +994,8 @@ export class RideDecor {
       [1.2, -0.1],
       [0.2, -0.4],
     ] as const)
-      m.ball(0.13, 0.13, 0.13, x + dx, t.below + 0.15, z + dz, c.zinc, {}, 7, 5);
-    m.ball(0.08, 0.08, 0.08, x + 0.8, t.below + 0.1, z + 0.2, c.awning[0], {}, 6, 4);
+      m.ball(0.13, 0.13, 0.13, x + dx, t.underViaduct + 0.15, z + dz, c.zinc, {}, 7, 5);
+    m.ball(0.08, 0.08, 0.08, x + 0.8, t.underViaduct + 0.1, z + 0.2, c.awning[0], {}, 6, 4);
   }
 
   /** Atelier vu d'en haut: long pan de zinc ou de tuile, verrière, cheminée. */

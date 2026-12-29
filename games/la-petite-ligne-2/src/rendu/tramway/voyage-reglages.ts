@@ -72,7 +72,7 @@ export const RIDE_SETTINGS = {
   /** Vus des Hauteurs, les plans lointains sont en contrebas (m). */
   valley: { mid: 3.4, far: 1.4 },
   /** Tour de l'Horloge: 50 m, le cadre coupe le haut. Place dans son morceau, nu de sa façade. */
-  tower: { x: -3.6, z: -14.6, half: 3.8, height: 50, door: 2.7, dial: 7.4 },
+  tower: { x: -3.6, z: -14.6, half: 5, height: 50, door: 2.7, dial: 7.4 },
 
   /** Rame provisoire et commune: demi-largeur, plancher au-dessus de la rue, hauteurs (m). */
   tram: {
@@ -210,6 +210,8 @@ export const RIDE_SETTINGS = {
     lampZ: -5.95,
     water: -3,
     below: -6,
+    /** Sous le viaduc de la Mirande: ses rails sont à 3,96 m de la rue, comme au plan (`voies_hautes`). */
+    underViaduct: -4.51,
     farBank: -28,
   },
 

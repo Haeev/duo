@@ -6,6 +6,7 @@ import { PlaceStateSchema } from '../src/etat/lieu';
 import * as v from 'valibot';
 import type { Sim } from '../src/simulation/noyau/pas';
 import { ramesNow, type TrainPose } from '../src/simulation/monde/trains';
+import { TRAMWAY } from '../src/simulation/tramway/reglages';
 import { boardOf } from '../src/simulation/tramway/lecture';
 import type { RamePose } from '../src/simulation/tramway/rames';
 import { wait } from './aides-l3';
@@ -159,6 +160,47 @@ describe('l’horloge figée par une scène', () => {
     }
     expect(rames(sim).every((r) => r.phase === 'stopped')).toBe(true);
     until(sim, at + 30);
+    expect(pauses(sim)).toBeUndefined();
+  });
+
+  it('une rame entrée entre deux scènes rapprochées: elle finit son mouvement, sans hériter de l’avance', () => {
+    // Une première scène, puis l'heure reprend juste assez pour qu'une autre rame paraisse.
+    const found = ((): { sim: Sim; fresh: string } => {
+      for (let at = h(9); at < h(11); at += 0.5) {
+        const sim = inTown(content, at);
+        wait(sim, 0.1);
+        freeze(sim, 14);
+        const before = new Set(rames(sim).map((r) => r.key));
+        for (let i = 0; i < 40 && pauses(sim) !== undefined; i += 1) {
+          wait(sim, 0.1);
+          const fresh = rames(sim).find((r) => !before.has(r.key) && r.phase === 'arriving');
+          if (fresh !== undefined && pauses(sim) !== undefined) return { sim, fresh: fresh.key };
+        }
+      }
+      throw new Error('aucune rame entre deux scènes');
+    })();
+    const { sim, fresh } = found;
+    let head = rames(sim).find((r) => r.key === fresh)?.head ?? Number.NaN;
+    for (let i = 0; i < 300; i += 1) {
+      freeze(sim, 0.1);
+      const now = rames(sim).find((r) => r.key === fresh);
+      expect(Math.abs((now?.head ?? Number.NaN) - head)).toBeLessThan(1);
+      head = now?.head ?? Number.NaN;
+    }
+    expect(rames(sim).find((r) => r.key === fresh)?.phase).toBe('stopped');
+  });
+
+  it('dix scènes à la suite: la liste reste courte, puis se vide', () => {
+    const sim = inTown(content, busy());
+    let longest = 0;
+    for (let scene = 0; scene < 10; scene += 1) {
+      freeze(sim, 8);
+      wait(sim, 1.5);
+      longest = Math.max(longest, pauses(sim)?.length ?? 0);
+    }
+    expect(longest).toBeGreaterThan(0);
+    expect(longest).toBeLessThanOrEqual(TRAMWAY.pause.most);
+    until(sim, sim.world.minutes + 30);
     expect(pauses(sim)).toBeUndefined();
   });
 
