@@ -9,6 +9,8 @@ export const FISHING_TEXTS = {
   /** Appât de la ligne, pendant la visée (`{touche}`: la touche pour en changer). */
   bait: 'Appât: {appat} ({touche} pour changer)',
   noBait: 'Sans appât ({touche} pour changer)',
+  /** Clavier parti pendant qu'on tenait la canne ou le moulinet. */
+  dropped: 'Canne lâchée: rappuie pour reprendre.',
   /** Pêche à deux: consignes de chaque rôle (les deux écrans ne montrent pas la même chose). */
   pairRod: 'Tu sens où elle tire, sans la voir. Tiens {espace} quand elle tire, dis de quel côté.',
   pairNet:

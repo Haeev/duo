@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { ContentError, loadContent, type Content } from '../src/donnees/charger';
 import { bondOf } from '../src/simulation/dialogues/amitie';
 import { pickDialogue, startTalk, talkView } from '../src/simulation/dialogues/conversation';
-import { requestKey } from '../src/simulation/demandes/reglages';
+import { REQUESTS, requestKey } from '../src/simulation/demandes/reglages';
 import { openRequest, sceneCast, todaysRequest } from '../src/simulation/demandes/lecture';
 import { allowedSeasons } from '../src/simulation/demandes/valider';
 import { idleInput } from '../src/simulation/noyau/entrees';
@@ -197,6 +197,18 @@ describe('une demande factice', () => {
     expect(talkView(sim.content, sim.world, 1)?.text).toMatch(/^Ta moitié vient de m'apporter/);
     act(sim, 1, { type: 'talk_next' });
     expect(sim.world.players[1].talk).toBeNull();
+  });
+
+  it('une scène met la demande en pause pendant la conversation: le don reste bon (BP06)', () => {
+    const sim = simAt(onlyFake('colette'), 7, 4);
+    expect(addItem(sim.content, sim.world.players[0], 'pomme', 1)).toBe(0);
+    expect(startTalk(contextOf(sim), 0, 'colette')).toBe(true);
+    for (let i = 0; i < 6 && talkView(sim.content, sim.world, 0)?.options.length === 0; i++)
+      act(sim, 0, { type: 'talk_next' });
+    remember(contextOf(sim), requestKey(AUBRUNE, 'etat'), REQUESTS.states.paused, 'duo');
+    act(sim, 0, { type: 'talk_choose', option: 'donner' });
+    expect(countItem(sim.world.players[0], 'pomme')).toBe(0);
+    expect(recall(sim.world, requestKey(AUBRUNE, 'etat'))?.v).toBe('done');
   });
 
   it("sans l'objet en main, on ne peut que remettre à plus tard, et la demande reste ouverte", () => {

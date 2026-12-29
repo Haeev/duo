@@ -21,7 +21,14 @@ import { agreeFor } from './accords';
 import { greet } from './amitie';
 import { faceToFace, shopClosedLine, shopOffered, talkingShop } from './commerce';
 import { exchangeRefusal, type ExchangeRefusal } from './echanges';
-import { claimsForOne, duoFacts, guardsOf } from './dons-uniques';
+import {
+  claimsForOne,
+  closesOpening,
+  duoFacts,
+  giftGuards,
+  guardsAgainst,
+  guardsOf,
+} from './dons-uniques';
 import { DIALOGUES } from './reglages';
 import { answerLeaving, farewellTurn, isLeaving } from '../habitants/depart';
 import { orderOffered } from '../commandes/lecture';
@@ -329,13 +336,23 @@ function alreadyDone(
   // La part d'un seul est prise dès que le duo la retient, même si aucune garde du dialogue ne le dit.
   if (part.length > 0 && guardsOf(dialogue, part).length === 0)
     return part.every((e) => e.type === 'remember' && recall(sim.world, e.key)?.v === e.value);
-  return !evaluateAll(ruleContext(sim, player), guardsOf(dialogue, effects));
+  // Une demande mise en pause par une scène n'est pas honorée: seule compte la valeur que l'échange
+  // aurait écrite.
+  const written = effects.some(
+    (e) =>
+      e.type === 'remember' &&
+      e.of === undefined &&
+      dialogue.when.some((c) => closesOpening(c, e)) &&
+      recall(sim.world, e.key)?.v === e.value,
+  );
+  const guards = giftGuards(dialogue).filter((c) => effects.some((e) => guardsAgainst(c, e)));
+  return written || !evaluateAll(ruleContext(sim, player), guards);
 }
 
-/** L'échange est déjà fait: l'habitant n'a plus rien à ajouter, la conversation se ferme. */
-function closeGiven(sim: SimContext, player: PlayerIndex, dialogue: DialogueDef): void {
-  const villager = sim.world.players[player].talk?.villager ?? null;
-  sim.emit({ type: 'refused', player, reason: 'nothing-to-say', target: villager });
+/** L'échange est déjà fait avec l'autre: l'habitant le dit, puis la conversation se ferme. */
+function sayAlreadyDone(sim: SimContext, player: PlayerIndex, dialogue: DialogueDef): void {
+  const talk = sim.world.players[player].talk;
+  if (talk === null) return;
   // Sans quoi un dialogue `once` reprendrait sans fin à la page d'avant le don.
   if (dialogue.once !== null)
     remember(
@@ -344,7 +361,15 @@ function closeGiven(sim: SimContext, player: PlayerIndex, dialogue: DialogueDef)
       true,
       onceAuthor(dialogue, player),
     );
-  endTalk(sim, player);
+  talk.node = DIALOGUES.alreadyDone.node;
+  sim.touch('players');
+  sim.emit({
+    type: 'talk_page',
+    player,
+    villager: talk.villager,
+    node: talk.node,
+    speaker: talk.villager,
+  });
 }
 
 /** Avance jusqu'à la prochaine réplique ou au prochain choix; `null`: fin du dialogue. */
@@ -365,7 +390,7 @@ function enter(
         continue;
       case 'effects': {
         if (alreadyDone(sim, player, dialogue, node.effects)) {
-          closeGiven(sim, player, dialogue);
+          sayAlreadyDone(sim, player, dialogue);
           return;
         }
         const refused = exchangeRefusal(sim, player, node.effects);
@@ -503,7 +528,8 @@ export function talkNext(sim: SimContext, player: PlayerIndex): void {
   if (
     dialogue === null ||
     talk.node === DIALOGUES.shopClosed.node ||
-    talk.node === DIALOGUES.giftRefused.node
+    talk.node === DIALOGUES.giftRefused.node ||
+    talk.node === DIALOGUES.alreadyDone.node
   ) {
     endTalk(sim, player);
     return;
@@ -543,7 +569,7 @@ export function talkChoose(sim: SimContext, player: PlayerIndex, optionId: strin
   const option = node.options.find((o) => o.id === optionId);
   if (option === undefined || !evaluateAll(ruleContext(sim, player), option.when)) return;
   if (alreadyDone(sim, player, dialogue, option.effects)) {
-    if (option.otherwise === undefined) closeGiven(sim, player, dialogue);
+    if (option.otherwise === undefined) sayAlreadyDone(sim, player, dialogue);
     else enter(sim, player, dialogue, option.otherwise);
     return;
   }
@@ -668,6 +694,16 @@ export function talkView(
       opens: null,
     };
   }
+  if (talk.node === DIALOGUES.alreadyDone.node)
+    return {
+      villager: talk.villager,
+      node: talk.node,
+      speaker: talk.villager,
+      text: agreeFor(world, player, content.settings.dialogue.alreadyDone),
+      emote: null,
+      options: [],
+      opens: null,
+    };
   const dialogue = placeContent(content, world)?.dialogues.find((d) => d.id === talk.dialogue);
   const node = dialogue?.nodes[talk.node];
   if (node === undefined) return null;

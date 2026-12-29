@@ -7,7 +7,7 @@
 import * as v from 'valibot';
 import { issuePath, issueText, type FaultPath } from '../reparation';
 import raw from './donnees/musique.json';
-import { trimmedQuiet } from './rythme';
+import { isMechanical, trimmedQuiet } from './rythme';
 import { MusicTableSchema, type MusicTable, type When } from './schemas';
 
 /** Une faute: le chemin de ce qui est en cause dans la table, et ce qu'on en dit. */
@@ -31,7 +31,11 @@ function pacingFaults(table: MusicTable): readonly MusicFault[] {
       return [{ at, text: `pacings.${id}: bornes à l'envers` }];
     const [low, high] = trimmedQuiet(rhythm);
     const [least, most] = rhythm.quietSeconds;
-    if (low === least && high === most) return [];
+    if (low === least && high === most) {
+      if (!isMechanical(rhythm)) return [];
+      const text = `pacings.${id}: le silence varie autant que le jeu, tous reviendraient au même intervalle: resserre-le`;
+      return [{ at, text, harmless: true }];
+    }
     const text = `pacings.${id}: le silence varie plus que le jeu, il tiendrait de ${String(low)} à ${String(high)} s: écris ces bornes`;
     return [{ at, text, harmless: true }];
   });

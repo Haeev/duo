@@ -12,7 +12,8 @@ import type { ReadonlyWorld } from '../etat/monde';
 import { eventsOn } from '../simulation/monde/agenda';
 import type { PlayerIndex } from '../donnees/schemas/communs';
 import { tram } from '../simulation/tramway/porte';
-import { el, setAttr, setText, show } from './dom';
+import { el, setText, show } from './dom';
+import { createSpokenZone } from './zone-dite';
 import { fill } from './textes';
 import './annonce.css';
 
@@ -38,7 +39,6 @@ export const AGENDA_TEXTS = {
   from: 'à partir de {heure}',
   whereUntil: '{ou}, jusqu’à {heure}',
   until: 'jusqu’à {heure}',
-  label: 'Annonce',
   nextTram: 'Prochain tram',
 } as const;
 
@@ -215,15 +215,15 @@ export function createAgendaHud(root: HTMLElement, content: Content): AgendaHud 
   const lead = el('span', { class: 'annonce__lead' });
   const name = el('b', { class: 'annonce__nom' });
   const detail = el('span', { class: 'annonce__detail' });
-  const card = el(
-    'div',
-    { class: 'annonce', role: 'status', 'aria-live': 'polite', 'aria-label': AGENDA_TEXTS.label },
-    [pennants('annonce__ic'), el('div', { class: 'annonce__corps' }, [lead, name, detail])],
-  );
+  const card = el('div', { class: 'annonce', 'aria-hidden': 'true' }, [
+    pennants('annonce__ic'),
+    el('div', { class: 'annonce__corps' }, [lead, name, detail]),
+  ]);
   card.hidden = true;
   const glance = el('div', { class: 'annonce-coup-d-oeil' });
   glance.hidden = true;
-  root.append(card, glance);
+  const said = createSpokenZone('annonce-dite');
+  root.append(card, said.node, glance);
   const shown = new Set<string>();
   let current: { line: AgendaLine; until: number } | null = null;
   let glanceDrawn = '';
@@ -247,12 +247,13 @@ export function createAgendaHud(root: HTMLElement, content: Content): AgendaHud 
           setText(lead, `${due.lead}${NBSP}:`);
           setText(name, due.name);
           setText(detail, due.detail);
-          setAttr(card, 'aria-label', due.sentence);
           card.classList.toggle('annonce--jour', due.when !== 'tomorrow');
         }
       }
       if (current !== null && now >= current.until) current = null;
       show(card, current !== null && !menu);
+      if (current === null) said.say('');
+      else if (!menu) said.say(current.line.sentence);
 
       const top =
         glancing && !menu
@@ -267,6 +268,7 @@ export function createAgendaHud(root: HTMLElement, content: Content): AgendaHud 
     },
     dispose() {
       card.remove();
+      said.node.remove();
       glance.remove();
     },
   };
