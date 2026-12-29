@@ -19,7 +19,9 @@ export const CORE_INTENTS = [
     type: v.literal('act'),
     tick: v.exactOptional(TickSchema),
     target: v.exactOptional(v.nullable(IdSchema)),
-    verb: v.exactOptional(LabelSchema),
+    // Illisible, il ne vaut aucune proposition: l'appui est refusé, le reste du message (les
+    // commandes du pas) n'est pas perdu avec lui.
+    verb: v.exactOptional(v.fallback(LabelSchema, '?')),
   }),
   /** Case de la barre prise en main, `null`: ranger l'outil. */
   v.strictObject({

@@ -129,7 +129,12 @@ export function createHost(
     progress: { revision: -1, tick: 0 },
     place: { revision: -1, tick: 0 },
   };
-  const pending: AuthoredIntent[] = [];
+  /**
+   * Intentions à jouer. `seq`: la commande de l'invité avec laquelle elle est partie; elle se joue
+   * avec elle (les pas d'avant sont faits), ou dès que cette commande est passée, jouée ou non. -1:
+   * au prochain pas (l'hôte, ou une commande oubliée à la reprise).
+   */
+  let pending: (AuthoredIntent & { readonly seq: number })[] = [];
   const queue = createCommandQueue(settings.input);
   const switchListeners = new Set<(change: PlaceSwitch) => void>();
   const largest: Record<string, number> = {};
@@ -150,7 +155,8 @@ export function createHost(
 
   const unsubscribe = input.onMessage((message) => {
     queue.push(message.inputs);
-    for (const intent of message.intents) pending.push({ player: remote, intent });
+    const seq = message.inputs.at(-1)?.seq ?? -1;
+    for (const intent of message.intents) pending.push({ player: remote, intent, seq });
   });
 
   /**
@@ -279,13 +285,16 @@ export function createHost(
 
   return {
     queueLocal(intent) {
-      pending.push({ player: local, intent });
+      pending.push({ player: local, intent, seq: -1 });
     },
     step(localInput) {
       const guest = queue.next();
       const inputs: [StepInput, StepInput] =
         local === 0 ? [localInput, guest] : [guest, localInput];
-      advance(sim, inputs, pending.splice(0, pending.length));
+      const played = queue.ack();
+      const due = pending.filter((p) => p.seq <= played);
+      if (due.length > 0) pending = pending.filter((p) => p.seq > played);
+      advance(sim, inputs, due);
       const tick = sim.world.tick;
       if (sim.events.length > 0) {
         const message = { tick, events: [...sim.events] };
@@ -313,6 +322,7 @@ export function createHost(
     sendAll,
     resume() {
       queue.reset();
+      pending = pending.map((p) => ({ ...p, seq: -1 }));
       sentProgress = null;
       sentPlace = null;
       sendAll();

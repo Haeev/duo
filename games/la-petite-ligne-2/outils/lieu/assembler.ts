@@ -9,7 +9,7 @@ import * as v from 'valibot';
 import { lockPieces } from '../plan-vers-lieu.ts';
 import { galeriesDuPlan, PAS_DE_PORTE } from './bouches.ts';
 import { dans, debut } from './geometrie.ts';
-import { fautesLargeurs } from './largeurs.ts';
+import { fautesLargeurs, type Solide } from './largeurs.ts';
 import { ErreurPlan, ID_MAX, idJeu, nomsDuPassage, type PlanSource } from './schema.ts';
 import type { Contexte } from './source.ts';
 
@@ -753,12 +753,28 @@ export function assembler(
       ...lisieresNues,
       ...galeriesGardees(src, plan),
       ...eprouverVerrous(src, plan, carte),
-      ...fautesLargeurs('carte.json', v.parse(CarteDesPortes, carte)),
+      ...fautesLargeurs('carte.json', {
+        ...v.parse(CarteDesPortes, carte),
+        solids: solides(objets, ctx),
+      }),
       ...tries.flatMap((room) =>
-        fautesLargeurs(`interieurs/${room.id}.json`, v.parse(CarteDesPortes, room)),
+        fautesLargeurs(`interieurs/${room.id}.json`, {
+          ...v.parse(CarteDesPortes, room),
+          solids: solides(room.objects, ctx),
+        }),
       ),
     ],
   };
+}
+
+/** Emprises au sol des meubles que l'on ne traverse pas. */
+function solides(objets: readonly Objet[], ctx: Contexte): Solide[] {
+  return objets.flatMap((o) => {
+    const fiche = ctx.meubles.get(o.type);
+    if (fiche?.solid !== true) return [];
+    const [w, h] = o.rotation % 2 === 1 ? [fiche.h, fiche.w] : [fiche.w, fiche.h];
+    return [{ id: o.id, x: o.x - w / 2, y: o.y - h / 2, w, h }];
+  });
 }
 
 /** Conditions qui reviennent chaque jour ou chaque semaine: fermée à une heure, ouverte à une autre. */
