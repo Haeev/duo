@@ -290,9 +290,15 @@ export const TEXTS = {
       /** Les deux l'ont faite ensemble: chacun la lit. */
       together: 'Étape franchie à deux dans «\u00a0{suite}\u00a0».',
       togetherFact: 'Étape franchie à deux\u00a0: {fait}',
+      /** Étape à conversation sans texte à elle: qui a parlé à qui. */
+      spoke: '{nom} a parlé {habitant}.',
       /** Plusieurs étapes en une ligne; `...Facts`: chacune a son texte, et tous tiennent. */
       several: '{n} étapes franchies dans {suites}.',
       severalFacts: 'Étapes franchies\u00a0: {faits}',
+      /** Le texte de la dernière qui en a un, et le nombre des autres. */
+      lastFact: '{fait} Et {n} autres étapes franchies.',
+      lastFactOne: '{fait} Et une autre étape franchie.',
+      reread: ' À relire au carnet ({touche}).',
       severalMissed: '{n} étapes franchies. À relire au carnet ({touche})\u00a0: {suites}.',
       severalMissedFacts: '{faits} À relire au carnet ({touche}).',
       /** Un titre de suite dans ces lignes, et ce qui suit les premiers s'il y en a d'autres. */
@@ -415,8 +421,9 @@ export const TEXTS = {
     missed: '{n} conversations entendues sans toi',
     /** Marque d'une suite dans la liste (`{n}` récits). */
     toRead: '{n} à relire',
-    /** Près du numéro de page: il y en a sur d'autres pages de la liste. */
-    toReadElsewhere: '{page}, {n} à relire sur les autres',
+    /** Près du numéro de page: ce qui reste à relire ailleurs, sur une page ou plusieurs. */
+    toReadPage: '{page}, {n} à relire page {autre}',
+    toReadPages: '{page}, {n} à relire, d’abord page {autre}',
     heardBy: 'Entendu par {nom}',
     heardBoth: 'Entendu par vous deux',
     talk: 'Conversation',
