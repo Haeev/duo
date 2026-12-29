@@ -133,10 +133,12 @@ describe('HH02: « Jouer sans elle » ne cache pas la retrouvée d’ici', () =>
     const id = (noteOf(a) as { id: string }).id;
     expect((await a.platform.handleIntent('salon:restore-save', { id })).ok).toBe(true);
     await settle(net, 1000);
-    expect([kind(a), kind(b)]).not.toContain(null);
+    // L'accord donné tient: l'hôte lit ce qu'il laisse, l'invité ce que l'on joue sans lui prendre.
+    expect(noteOf(a)).toMatchObject({ kind: 'unreceived', accepted: true, label: 'Compteur 4' });
+    expect(noteOf(b)).toMatchObject({ kind: 'undelivered', without: true });
+    expect(a.state().salon?.save).toMatchObject({ label: 'Compteur 41' });
     const labels = (await b.saves.backups(GAME_ID)).map((copy) => copy.label);
     expect([...labels, (await b.saves.head(GAME_ID))?.label]).toContain('Compteur 4');
-    if (kind(a) === 'unreceived') await a.platform.handleIntent('salon:accept-older', null);
     await play(net, a, b);
     expect(a.game.count).toBe(41);
   });
@@ -326,7 +328,7 @@ describe('relecture interne', () => {
     await until(net, 'pas reçue', () => kind(a) === 'unreceived');
     await compared(net, a);
     await a.platform.handleIntent('salon:accept-older', null);
-    await until(net, 'dite en face', () => kind(b) === 'found');
+    await until(net, 'dite en face', () => 'missing' in (noteOf(b) ?? {}));
     expect(noteOf(b)).toMatchObject({ where: 'there', label: 'Compteur 41' });
     expect(noteOf(b)).toHaveProperty('missing');
     await a.platform.handleIntent('salon:keep-save', null);
