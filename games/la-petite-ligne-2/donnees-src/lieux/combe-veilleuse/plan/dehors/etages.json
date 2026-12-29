@@ -2,7 +2,7 @@
  "schema": 1,
  "talus": {"pente": 0.66, "pourquoi": "33 degrés: l'herbe tient, et la caméra au plus près (35 degrés) voit toujours le pied"},
  "etages": [
-  {"id": "terminus", "nom": "Le Terminus", "poly": [[0, 182], [30, 182], [30, 183], [160, 183], [160, 224], [0, 224]], "altitude": 0, "pourquoi": "le fond de la combe, où la ligne s'arrête; bord nord à y 183 (180 au plan papier): le pied du talus rejoint le ruisseau et tient sous 35 degrés"},
+  {"id": "terminus", "nom": "Le Terminus", "poly": [[0, 182], [30, 182], [30, 183], [160, 183], [160, 224], [0, 224]], "altitude": 0, "pourquoi": "le fond de la combe, où la ligne s'arrête; bord nord à y 183: le pied du talus rejoint le ruisseau et tient sous 35 degrés"},
   {"id": "grand-rue", "nom": "La Grand-Rue", "poly": [[28, 138], [160, 138], [160, 163], [129, 163], [129, 165], [54, 165], [54, 166], [28, 166]], "altitude": {"axe": "x", "de": [52, 8], "a": [146, 14.4]}, "pourquoi": "la route qui traverse le village à 6,8 %, placette plate au bas; bord sud à y 165, au nu des maisons d'aval que le mur porte, puis à y 163 passé la dernière: là où le mur est le plus haut, il recule pour ne pas cacher qui monte la rampe"}
  ],
  "liaisons": [

@@ -1,0 +1,109 @@
+// Prototype du relief en étages (ADR 0028) sur la vraie carte de Combe-Veilleuse, fabriquée depuis
+// son plan: altitudes (critère 2), montée (3), habitants (4), même grille des deux côtés (8).
+import { beforeAll, describe, expect, it } from 'vitest';
+import type { PlaceContent } from '../src/donnees/charger';
+import { type AltitudeField, altitudeOf } from '../src/donnees/schemas/altitude';
+import { createPlaceState } from '../src/simulation/noyau/monde';
+import { findRoute } from '../src/simulation/habitants/chemins';
+import { type Blockers, reachableCells } from '../src/simulation/noyau/grille';
+import { walkStep } from '../src/simulation/noyau/deplacement';
+import { stairFactor } from '../src/simulation/noyau/marches';
+import { STAIRS } from '../src/simulation/noyau/reglages-marches';
+import { buildCombe, type Combe } from './aides-combe';
+
+let combe: Combe;
+let field: AltitudeField;
+let blockers: Blockers;
+
+/** Cases que la carte bloque (le décor posé ne compte pas ici). */
+function wallsOf({ map }: PlaceContent): Blockers {
+  const fixed = new Uint8Array(map.width * map.height);
+  for (const r of map.blocked)
+    for (let y = r.y; y < r.y + r.h; y++)
+      fixed.fill(1, y * map.width + r.x, y * map.width + r.x + r.w);
+  return { width: map.width, height: map.height, fixed, props: new Uint8Array(fixed.length) };
+}
+
+beforeAll(async () => {
+  combe = await buildCombe();
+  const read = altitudeOf(combe.place.map);
+  if (read === null) throw new Error('carte sans altitude');
+  field = read;
+  blockers = wallsOf(combe.place);
+});
+
+describe('la carte de Combe-Veilleuse', () => {
+  it('se fabrique et se charge sans faute, fermée au jeu', () => {
+    expect(combe.made.rapport.erreurs).toEqual([]);
+    expect(combe.place.def.open).toBe(false);
+  });
+
+  it('porte les altitudes du plan, et deux lectures donnent la même grille', () => {
+    expect(field.standAt(73, 209)).toBe(0);
+    for (let x = 53; x < 146; x += 3)
+      expect(Math.abs(field.standAt(x, 153) - (8 + ((x - 52) / 94) * 6.4))).toBeLessThan(0.05);
+    expect(field.standAt(42, 165.9)).toBeCloseTo(8, 2);
+    const text = combe.made.fichiers.get('carte.json') ?? '';
+    const guest = altitudeOf(JSON.parse(text) as PlaceContent['map']);
+    expect(guest?.fingerprint()).toBe(field.fingerprint());
+  });
+});
+
+describe('marcher dans la pente', () => {
+  it('un joueur monte l’escalier A au pas du réglage, sans toucher les côtés', () => {
+    const { movement } = combe.content.settings;
+    const body = { x: 42, y: 183.6, facing: 0, speed: 0 };
+    const dt = 1 / 20;
+    let [entered, left] = [-1, -1];
+    for (let k = 0; k < 600 && left < 0; k++) {
+      const before = body.y;
+      const factor = stairFactor(combe.place.map, body.x, body.y);
+      walkStep(blockers, body, 0, -1, false, movement, dt, factor);
+      expect(body.x).toBe(42);
+      // L'instant du franchissement, entre deux pas.
+      const crossed = (line: number): number => (k + (before - line) / (before - body.y)) * dt;
+      if (entered < 0 && body.y < 183) entered = crossed(183);
+      if (body.y < 166) left = crossed(166);
+    }
+    const wanted = 19 / (movement.walkSpeed * STAIRS.pace);
+    expect(Math.abs(left - entered - wanted)).toBeLessThan(0.2);
+    expect(field.standAt(body.x, body.y)).toBeCloseTo(8, 2);
+  });
+
+  it('le haut ne se rejoint que par l’escalier et la rampe', () => {
+    const up = 153 * blockers.width + 97;
+    expect(reachableCells(blockers, 73, 209).has(up)).toBe(true);
+    // Escalier et rampe barrés d'une ligne: plus rien ne passe, ni par le talus ni par les murs.
+    const props = blockers.props.slice();
+    for (const x of [41, 42]) props[175 * blockers.width + x] = 1;
+    for (let y = 160; y < 200; y++) props[y * blockers.width + 110] = 1;
+    const cut = reachableCells({ ...blockers, props }, 73, 209);
+    expect(cut.has(200 * blockers.width + 60)).toBe(true);
+    expect(cut.has(up)).toBe(false);
+  });
+
+  it('un habitant va du quai à la placette par l’escalier, et par la rampe s’il est fermé', () => {
+    const { content, place } = combe;
+    const graph = place.map.graph;
+    if (graph === undefined) throw new Error('carte sans graphe');
+    // Un verrou d'essai sur l'arête des marches: le prototype n'en a pas.
+    const edges = graph.edges.map((e) => (e.kind === 'escalier' ? { ...e, lock: 'essai' } : e));
+    const tried = { ...place, map: { ...place.map, graph: { ...graph, edges } } };
+    const state = createPlaceState(content, tried);
+    const go = (closed: readonly string[]): { x: number; y: number }[] => [
+      ...findRoute(content, tried, state, 73, 209, 40, 156, new Set(closed)).points,
+    ];
+    const long = (points: readonly { x: number; y: number }[]): number =>
+      points.reduce((sum, p, k) => {
+        const a = points[k - 1] ?? { x: 73, y: 209 };
+        return sum + Math.hypot(p.x - a.x, p.y - a.y);
+      }, 0);
+    const stairs = go([]);
+    expect(stairs.some((p) => p.x === 42 && p.y === 165.5)).toBe(true);
+    const ramp = go(['essai']);
+    expect(ramp.some((p) => p.x === 96 && p.y === 176)).toBe(true);
+    expect(ramp.some((p) => p.x === 42 && p.y === 165.5)).toBe(false);
+    expect(long(stairs)).toBeLessThan(100);
+    expect(long(ramp)).toBeGreaterThan(200);
+  });
+});
