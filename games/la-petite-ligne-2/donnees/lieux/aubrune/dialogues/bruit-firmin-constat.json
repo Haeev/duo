@@ -23,13 +23,18 @@
     "n1": {
       "kind": "line",
       "speaker": "firmin",
-      "text": "Constat: un képi, présent, non mâché. Signé par deux témoins. ... Gardez-moi un double. On ne sait jamais, avec Jeanne.",
-      "emote": null,
-      "next": "dit"
+      "text": "Constat: un képi, présent, non mâché. En deux exemplaires, un par témoin. Signez. ... Là. Et là.",
+      "next": "donner"
     },
-    "dit": {
+    "donner": {
       "kind": "effects",
       "effects": [
+        {
+          "type": "give_item",
+          "item": "constat-du-kepi",
+          "count": 1,
+          "to": "duo"
+        },
         {
           "type": "remember",
           "key": "aubrune.bruit.firmin-constat-dit",
@@ -37,6 +42,19 @@
           "by": "duo"
         }
       ],
+      "next": "n2",
+      "otherwise": "plein"
+    },
+    "n2": {
+      "kind": "line",
+      "speaker": "firmin",
+      "text": "Faites-le lire à ceux qui me croient le képi dans l'estomac. Un papier signé, ça arrête un bruit. Article 2.",
+      "next": null
+    },
+    "plein": {
+      "kind": "line",
+      "speaker": "firmin",
+      "text": "Vos poches débordent, et un constat ne se plie pas. Faites de la place, je garde l'encre au frais.",
       "next": null
     }
   }

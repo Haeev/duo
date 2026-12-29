@@ -94,7 +94,6 @@
       "kind": "line",
       "speaker": "honorine",
       "text": "Ta moitié me croit toujours. Toi, jamais. À vous deux, vous faites un bon public: je sais sur qui essayer mes histoires.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -113,7 +112,6 @@
       "kind": "line",
       "speaker": "honorine",
       "text": "À mon âge, veiller, c'est simplement ne pas aller se coucher. Mais sur un quai, avec du monde, ça s'appelle une fête.",
-      "emote": null,
       "next": null
     }
   }

@@ -2,8 +2,9 @@
 // tombent pendant le noir, et la lumière remonte sans saut.
 import { describe, expect, it } from 'vitest';
 import { Cut } from '../../src/rendu/voyage/coupure';
+import { TRIP_SETTINGS } from '../../src/rendu/voyage/reglages';
 
-const SETTINGS = { fadeSeconds: 0.35, holdSeconds: 3 };
+const SETTINGS = TRIP_SETTINGS;
 
 describe('coupure au noir', () => {
   it('n’assombrit rien tant qu’elle n’a pas commencé', () => {
@@ -27,14 +28,35 @@ describe('coupure au noir', () => {
     const cut = new Cut(SETTINGS);
     cut.start();
     expect(cut.dark).toBe(true);
-    // Le lieu a mis 3,5 s à se charger: rien n'est encore compilé.
-    expect(cut.step(3.5, false)).toBe(0);
-    // Fenêtre réduite, ou programme très long: une image ne vide pas le délai.
-    expect(cut.step(8, false)).toBe(0);
+    // Le lieu a mis 9 s à se charger: rien n'est encore compilé.
+    expect(cut.step(9, false)).toBe(0);
+    // Fenêtre réduite une minute: une image ne vide pas le délai.
+    expect(cut.step(60, false)).toBe(0);
     for (let i = 0; i < 10; i++) expect(cut.step(0.17, false)).toBe(0);
     expect(cut.dark).toBe(true);
     expect(cut.step(0.016, true)).toBeGreaterThan(0);
     expect(cut.dark).toBe(false);
+  });
+
+  it('ne compte pas l’image du chargement: tout le délai reste après elle', () => {
+    const cut = new Cut(SETTINGS);
+    cut.start();
+    cut.step(2.9, false);
+    for (let t = 1; t < SETTINGS.holdSeconds; t++) expect(cut.step(1, false)).toBe(0);
+    expect(cut.dark).toBe(true);
+  });
+
+  it('borne le noir en temps réel: le délai et une image, jusqu’à cinq secondes par image', () => {
+    for (const image of [0.1, 0.25, 1, 2, 3.5, 5]) {
+      const cut = new Cut(SETTINGS);
+      cut.start();
+      cut.step(4, false);
+      let black = 0;
+      while (cut.step(image, false) === 0) black += image;
+      expect(black, `images de ${String(image)} s`).toBeLessThanOrEqual(
+        SETTINGS.holdSeconds + image,
+      );
+    }
   });
 
   it('ne retient pas l’image plus longtemps que prévu', () => {

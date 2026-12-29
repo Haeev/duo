@@ -47,14 +47,12 @@
       "kind": "line",
       "speaker": "margot",
       "text": "Le panier du concours: une carotte, un poireau, une pomme de terre. Paulin a dit non. C'est lui qui l'a rempli.",
-      "emote": null,
       "next": "a2"
     },
     "a2": {
       "kind": "line",
       "speaker": "margot",
       "text": "La cuisinière de la maison du garde est à deux pas. Honorine attend votre marmite, et elle n'attend pas bien.",
-      "emote": null,
       "next": null
     },
     "prise": {
@@ -90,7 +88,6 @@
       "kind": "line",
       "speaker": "margot",
       "text": "Tes poches débordent. Fais-y trois places: je te garde le panier du concours.",
-      "emote": null,
       "next": null
     },
     "second": {
@@ -126,7 +123,6 @@
       "kind": "line",
       "speaker": "margot",
       "text": "Un second panier, le dernier: Paulin l'a rempli en râlant deux fois plus fort.",
-      "emote": null,
       "next": "a2"
     },
     "debut": {

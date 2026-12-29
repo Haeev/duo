@@ -2,7 +2,7 @@
 
 Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-2`): ne pas retoucher à la main, un test vérifie qu'il est à jour. Outil C2 de l'Atelier (`docs/production/atelier.md`). Planches à l'échelle: `pnpm atelier catalogue --famille <famille>`, une fiche: `pnpm atelier catalogue --fiche <identifiant>`.
 
-- 347 fiches de `donnees/commun/meubles/`, rangées par famille de pose (`donnees-src/pose/familles.json`).
+- 349 fiches de `donnees/commun/meubles/`, rangées par famille de pose (`donnees-src/pose/familles.json`).
 - Modèle: largeur le long de la façade x profondeur x hauteur, en mètres, mesurées sur le modèle livré (`assets/commun/decors/decors.json`).
 - Emprise: cases de 1 m déclarées par la fiche (largeur x profondeur), façade au sud.
 - Poses: exemplaires posés dans Aubrune (carte, intérieurs, mobilier de départ des logements).
@@ -132,6 +132,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `grand-miroir` | Grand miroir de salle | mural | 1,84 x 0,06 x 2,38 | 2 x 1 | - | 0 | 0 |
 | `grande-horloge` | Grande horloge du hall | mural | 1,9 x 0,17 x 3,04 | 2 x 1 | - | 0 | 0 |
 | `horloge-murale` | Horloge murale | mural | 0,36 x 0,13 x 2,25 | 1 x 1 | - | 8 | 0 |
+| `horloge-qui-hesite` | Horloge qui hésite | mural | 0,36 x 0,13 x 2,25 | 1 x 1 | - | 0 | 0 |
 | `hotte-de-forge` | Hotte de forge | mural | 1,5 x 0,8 x 2,55 | 3 x 1 | - | 1 | 0 |
 | `jardiniere-de-fenetre` | Jardinière de fenêtre | mural | 0,9 x 0,26 x 1,46 | 1 x 1 | - | 4 | 0 |
 | `lanterne-de-porte` | Lanterne de porte | mural | 0,38 x 0,53 x 2,62 | 1 x 1 | - | 3 | 0 |
@@ -258,6 +259,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `charrette-de-livraison` | Charrette de livraison | exterieur | 2,63 x 1,08 x 1,2 | 3 x 1 | - | 0 | 0 |
 | `cloture` | Clôture | exterieur | 2 x 0,14 x 1,1 | 2 x 1 | - | 38 | 0 |
 | `coeur-de-jambage` | Jambage | exterieur | 0,86 x 0,96 x 1,2 | 1 x 1 | - | 2 | 0 |
+| `coeur-de-muret` | Muret | exterieur | 0,7 x 0,2 x 0,8 | 1 x 1 | - | 2 | 0 |
 | `colonne-d-affiches` | Colonne d'affiches | exterieur | 1,04 x 1,04 x 3,62 | 1 x 1 | read | 0 | 1 |
 | `corde-a-linge` | Corde à linge | exterieur | 3,08 x 0,09 x 1,85 | 4 x 1 | - | 1 | 0 |
 | `croix-de-saint-andre` | Croix de Saint-André | exterieur | 0,99 x 0,31 x 2,75 | 1 x 1 | - | 1 | 0 |

@@ -17,7 +17,6 @@
       "kind": "line",
       "speaker": "odette",
       "text": "Des œufs ? Je te les prends à soixante centimes pièce. Trois, ça fait un euro quatre-vingts.",
-      "emote": null,
       "next": "choix"
     },
     "choix": {

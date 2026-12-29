@@ -27,6 +27,8 @@ import {
   type BuildingLighting,
 } from '../../donnees/schemas/batiment';
 import { isTrading } from '../../simulation/commerces/prix';
+import { type ClockPace, ClockTimeSchema } from '../../donnees/schemas/horloge';
+import { FactKeySchema } from '../../donnees/schemas/regles';
 import { currentEntry, goalOf, inRange, type Look } from '../../simulation/habitants/planning';
 import { roomAt, roomState } from '../../simulation/logement/pose';
 import { doorRefusal } from '../../simulation/lieux/portes';
@@ -61,6 +63,8 @@ export interface LightSheet {
   readonly activities: ReadonlyMap<string, LitByActivity>;
   /** États où rien n'éclaire (`etats.<nom>.eteint`). */
   readonly darkStates: ReadonlySet<string>;
+  /** Marche de sa pendule (`heure` et `repart` de la pièce); `null`: à l'heure du monde. */
+  readonly clock: ClockPace | null;
   /** Flaque posée au sol devant la baie du foyer quand on y travaille (`lumieres.flaque`). */
   readonly pool: HearthPool | null;
 }
@@ -73,6 +77,15 @@ const SheetSchema = v.object({
   niveaux: v.number(),
   eclairage: v.optional(BuildingLightingSchema),
   lumieres: v.optional(BuildingLightsSchema),
+  options: v.optional(
+    v.array(
+      v.object({
+        piece: v.string(),
+        heure: v.optional(ClockTimeSchema),
+        repart: v.optional(FactKeySchema),
+      }),
+    ),
+  ),
   etats: v.optional(v.record(v.string(), v.object({ eteint: v.optional(v.boolean()) }))),
 });
 
@@ -92,12 +105,21 @@ export function lightSheets(
     if (place === undefined || !parsed.success) continue;
     const sheet = parsed.output;
     const sheets = places.get(place) ?? new Map<string, LightSheet>();
+    const pendule = sheet.options?.find((o) => o.piece === 'pendule' && o.heure !== undefined);
     sheets.set(sheet.id, {
       levels: sheet.niveaux,
       lighting: sheet.eclairage ?? [],
       rooms: new Map(Object.entries(sheet.lumieres?.interieurs ?? {})),
       activities: new Map((sheet.lumieres?.activites ?? []).map((a) => [a.activite, a.allume])),
       pool: sheet.lumieres?.flaque ?? null,
+      clock:
+        pendule?.heure === undefined
+          ? null
+          : {
+              pace: 'stopped',
+              at: pendule.heure,
+              ...(pendule.repart === undefined ? {} : { until: pendule.repart }),
+            },
       darkStates: new Set(
         Object.entries(sheet.etats ?? {}).flatMap(([name, s]) => (s.eteint === true ? [name] : [])),
       ),

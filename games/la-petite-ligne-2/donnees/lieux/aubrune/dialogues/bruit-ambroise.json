@@ -24,7 +24,6 @@
       "kind": "line",
       "speaker": "ambroise",
       "text": "Un képi. Avalé. ... Quatre heures douze, boutons compris. S'il est à l'heure. Il ne l'est jamais.",
-      "emote": null,
       "next": "dit"
     },
     "dit": {

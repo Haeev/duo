@@ -79,7 +79,6 @@
       "kind": "line",
       "speaker": "colette",
       "text": "Ta moitié a faim ou soif ? Dis-lui que le café sort sur la route aujourd'hui: j'ai roulé le tonneau jusqu'ici.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -98,7 +97,6 @@
       "kind": "line",
       "speaker": "colette",
       "text": "Une route fermée par des fleurs, tout le bourg dehors, personne de pressé. Si c'était tous les jours, je fermerais le café.",
-      "emote": null,
       "next": null
     }
   }

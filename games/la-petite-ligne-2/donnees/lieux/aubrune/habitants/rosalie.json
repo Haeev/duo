@@ -201,9 +201,32 @@
     ],
     "leaves": [
       {
-        "type": "remembered",
-        "key": "aubrune.train.en-gare",
-        "equals": false
+        "type": "any",
+        "conditions": [
+          {
+            "type": "remembered",
+            "key": "aubrune.train.en-gare",
+            "equals": false
+          },
+          {
+            "type": "all",
+            "conditions": [
+              {
+                "type": "event_is",
+                "events": ["train-du-samedi"],
+                "when": "begun"
+              },
+              {
+                "type": "not",
+                "condition": {
+                  "type": "time_is",
+                  "from": 600,
+                  "to": 876
+                }
+              }
+            ]
+          }
+        ]
       },
       {
         "type": "not",

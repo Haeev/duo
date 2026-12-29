@@ -79,7 +79,6 @@
       "kind": "line",
       "speaker": "mado",
       "text": "Ta moitié a une bonne descente de soupe ? Ha ! Barnabé en est à sa quatrième assiette. Il chante entre les bouchées.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -98,7 +97,6 @@
       "kind": "line",
       "speaker": "mado",
       "text": "Je vote panade. Non: je vote les mères. Non. Je revote. On a le droit de voter avec la cuillère ? Alors je vote encore.",
-      "emote": null,
       "next": null
     }
   }

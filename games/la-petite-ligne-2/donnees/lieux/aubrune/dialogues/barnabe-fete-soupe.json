@@ -60,7 +60,6 @@
       "kind": "line",
       "speaker": "barnabe",
       "text": "J'ai fendu le bois des deux feux. Même chêne, même taille: pas de jaloux. Une soupe juste, ça commence à la bûche.",
-      "emote": null,
       "next": null
     },
     "e2": {
@@ -79,7 +78,6 @@
       "kind": "line",
       "speaker": "barnabe",
       "text": "Ta moitié chante en mangeant ? Non ? Ça viendra. À la quatrième assiette, tout le monde chante. J'en suis à la quatrième.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -98,7 +96,6 @@
       "kind": "line",
       "speaker": "barnabe",
       "text": "Mado change de vote à chaque cuillère. Je l'ai épousée pour ça: elle n'est jamais d'accord avec elle-même, alors elle écoute.",
-      "emote": null,
       "next": null
     }
   }

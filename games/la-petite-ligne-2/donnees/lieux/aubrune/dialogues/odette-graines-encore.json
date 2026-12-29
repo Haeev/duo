@@ -86,7 +86,6 @@
       "kind": "line",
       "speaker": "odette",
       "text": "Rien dans tes poches ? Regarde dans celles de ta moitié. ... Allez, trois graines de plus. Un potager, ça se sème à deux.",
-      "emote": null,
       "next": "tri"
     },
     "tri": {
@@ -168,14 +167,12 @@
       "kind": "line",
       "speaker": "odette",
       "text": "Ce n'est pas la saison des radis: sème ça à la place. La terre n'est pas regardante, moi non plus.",
-      "emote": null,
       "next": null
     },
     "fin": {
       "kind": "line",
       "speaker": "odette",
       "text": "Repasse demain s'il en manque. Et ne dis rien à Firmin, il me demanderait un reçu.",
-      "emote": null,
       "next": null
     }
   }

@@ -35,14 +35,12 @@
       "kind": "line",
       "speaker": "mado",
       "text": "Tu fumes ! Viens près du foyer: tu vas sécher en deux minutes. Trois si tu arrêtes de gigoter.",
-      "emote": null,
       "next": null
     },
     "moitie": {
       "kind": "line",
       "speaker": "mado",
       "text": "Ta moitié a séché là tout à l'heure. J'ai une forge, pas une buanderie ! ... Allez, approche.",
-      "emote": null,
       "next": null
     }
   }

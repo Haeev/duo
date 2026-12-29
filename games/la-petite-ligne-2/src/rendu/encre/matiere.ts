@@ -199,6 +199,11 @@ export interface WindowLight {
   power?: number;
   /** Baie d'un foyer: sa part suit le foyer du bâtiment (`InkHearth`), pas son rez-de-chaussée. */
   readonly hearth?: boolean;
+  /**
+   * Passage ouvert vu du dedans (`lieu/jour-des-passages.ts`): la lumière du dehors entre le long
+   * de la normale (ici vers le dedans) et s'éteint à cette distance (m); `sill`: haut du vide.
+   */
+  readonly reach?: number;
 }
 
 /** Uniformes communs: une seule instance, partagée par tous les matériaux encrés. */
@@ -413,6 +418,8 @@ export function applyAmbiance(
   ambiance: Readonly<Ambiance>,
   lamps: readonly Lamp[],
   windows: readonly WindowLight[],
+  /** Lumière du dehors qui entre par les passages ouverts d'une pièce; `null`: aucune. */
+  daylight: Rgb | null = null,
 ): void {
   uniforms.uLit.value.set(...ambiance.lit);
   uniforms.uHalf.value.set(...ambiance.half);
@@ -462,20 +469,23 @@ export function applyAmbiance(
       (always ? dayShare(ambiance.lamps) : ambiance.lamps) * power * (lamp.gain ?? 1) * (1 + wave);
     tint?.set(color[0] * force, color[1] * force, color[2] * force, power);
   });
-  const spill = ambiance.windowAmount > 0 && ambiance.spill > 0;
+  const spill = daylight !== null || (ambiance.windowAmount > 0 && ambiance.spill > 0);
   uniforms.uWinA.value.forEach((slot, i) => {
     const w = spill ? windows[i] : undefined;
     const other = uniforms.uWinB.value[i];
     const power = w === undefined ? 0 : (w.power ?? 1);
     if (w !== undefined && power > 0) {
       slot.set(w.x, w.sill, w.z, w.width / 2);
-      other?.set(w.nx, w.nz, w.height, power);
+      // Hauteur négative: un passage ouvert, et sa portée.
+      other?.set(w.nx, w.nz, w.reach === undefined ? w.height : -w.reach, power);
     } else {
       slot.set(0, 0, 0, 0);
       other?.set(0, 0, 0, 0);
     }
   });
-  uniforms.uWinColor.value.set(...ambiance.lampColor, spill ? ambiance.spill : 0);
+  if (daylight === null)
+    uniforms.uWinColor.value.set(...ambiance.lampColor, spill ? ambiance.spill : 0);
+  else uniforms.uWinColor.value.set(...daylight, 1);
   uniforms.uWindowGlow.value.set(...ambiance.windowGlow, ambiance.windowAmount);
   uniforms.uGlint.value.set(...ambiance.glint, ambiance.glintAmount);
   uniforms.uFlameGlow.value.set(1.0, 0.86, 0.5, lit ? 1 : 0);
@@ -585,6 +595,7 @@ float fireBeat(float phase) {
  * 7. Brume au sol: deux voiles à bord net qui dérivent.
  */
 /** Flaques des appliques de pièce (`Lamp.soft`). */
+const RUTS = INK_SETTINGS.ground.ruts;
 const POOL = INK_SETTINGS.roomPool;
 
 function smoothstep(a: number, b: number, x: number): number {
@@ -682,6 +693,15 @@ float windowSpill(vec3 wp, vec3 N, vec2 tremble) {
     vec3 c = uWinA[i].xyz;
     vec2 rel = wp.xz + tremble - c.xz;
     float outward = dot(rel, n);
+    if (uWinB[i].z < 0.0) {
+      // Passage ouvert, vu du dedans: nappe large comme lui, un peu évasée, fondue au bout.
+      float share = outward / -uWinB[i].z;
+      if (outward < -0.6 || share > 1.0 || wp.y > c.y) continue;
+      float aside = abs(dot(rel, vec2(-n.y, n.x))) - uWinA[i].w - outward * 0.12;
+      float turned = max(smoothstep(0.3, 0.8, N.y), 0.5 - 0.5 * dot(N.xz, n));
+      lit = max(lit, (1.0 - smoothstep(0.25, 1.0, share)) * (1.0 - smoothstep(-0.1, 0.25, aside)) * turned * uWinB[i].w);
+      continue;
+    }
     if (outward < 0.03 || outward > ${INK_SETTINGS.lights.windowReach.toFixed(2)} || wp.y > c.y + 0.2) continue;
     float along = dot(rel, vec2(-n.y, n.x));
     float lampY = c.y + uWinB[i].z + 0.55;
@@ -1753,8 +1773,6 @@ void main() {
     float water = step(5.5, kind) * step(kind, 6.5);
     // Fond des joints d'un dallage: relevé à l'ombre (les hachures courtes s'y lisent encore).
     float joint = step(6.5, kind) * step(kind, 7.5);
-    // Sol hors de la carte: une teinte, aucun dessin.
-    float bare = 0.0;
     if (flatGround > 0.5) {
       // Sol: teinte et matière de la case lues dans la carte du lieu, au point décalé par les
       // limites adoucies (la frontière entre deux natures ne suit pas la grille); un léger
@@ -1794,11 +1812,28 @@ void main() {
       code = mod(code, 32.0);
       float grassy = step(15.5, code);
       layer = mod(code, 16.0);
-      // Au-delà de la carte, la case du bord se prolonge sans fin: un dallage y répéterait le même
-      // carreau de texture à perte de vue. Il ne garde que sa teinte.
-      vec2 past = abs(g * uGroundRect.zw + uGroundRect.xy - 0.5);
-      if (uGroundRect.z > 0.0 && abs(layer - ${LAYER.slab.toFixed(1)}) < 0.5) bare = step(0.5, max(past.x, past.y));
       base = cell.rgb;
+      // Au-delà de la carte, la case du bord se prolonge sans fin: un dallage y dessinait un damier
+      // de deux tons coupé net. Derrière la palissade, la terre battue du chantier (un sol dessiné
+      // comme un autre), jusqu'où porte la vue.
+      vec2 past = abs(g * uGroundRect.zw + uGroundRect.xy - 0.5);
+      if (uGroundRect.z > 0.0 && abs(layer - ${LAYER.slab.toFixed(1)}) < 0.5 && max(past.x, past.y) > 0.5) {
+        base = vec3(${hex(INK_SETTINGS.ground.beyond)
+          .map((c) => c.toFixed(4))
+          .join(', ')});
+        // Les ornières des tombereaux, qui longent la palissade; leur bourrelet plus clair.
+        vec2 out2 = (past - 0.5) / uGroundRect.zw;
+        float away2 = max(out2.x, out2.y);
+        float run2 = out2.x > out2.y ? g.y : g.x;
+        float wander = ${RUTS.sway.toFixed(2)} * (sin(run2 * 0.13) + 0.45 * sin(run2 * 0.37 + 1.7));
+        float rut = 9.0;
+        ${RUTS.at.map((at, i) => `rut = min(rut, abs(abs(away2 - ${at.toFixed(2)} - wander * ${i === 0 ? '1.0' : '-1.3'}) - ${(RUTS.gauge / 2).toFixed(2)}));`).join('')}
+        rut += (nA.g - 0.5) * 0.12;
+        base *= mix(${RUTS.shade.toFixed(2)}, mix(1.09, 1.0, step(${(RUTS.width * 1.7).toFixed(3)}, rut)), step(${RUTS.width.toFixed(3)}, rut));
+        layer = ${String(LAYER.dirt)}.0;
+        fine = 0.0;
+        border = 0.0;
+      }
       // Berge: à moins de 80 cm environ de l'eau, l'herbe laisse voir la terre (bord tremblé, l'ourlet
       // d'herbe reste en haut de la pente); plus bas la terre est mouillée, et au ras de l'eau un
       // liseré clair bat lentement.
@@ -1866,8 +1901,6 @@ void main() {
     #else
       vec4 drawn = texture(uLayers, vec3(tuv, layer));
     #endif
-    // Neutre, pas nul: B et A portent la pente du relief, dont le plat vaut 0,5.
-    drawn = mix(drawn, vec4(0.0, 0.0, 0.5, 0.5), bare);
     if (flatGround < 0.5 && water < 0.5) {
       // Saison des volumes: feuillage (deux teintes, choisies par objet d'après son numéro de
       // pièce, qui change d'une place à l'autre) et tiges comme l'herbe; neige sur le dessus des
@@ -2133,6 +2166,7 @@ const FLAT_VERTEX = /* glsl */ `
 #include <skinning_pars_vertex>
 #include <batching_pars_vertex>
 uniform float uPush;
+uniform float uBehind;
 void main() {
   vec3 transformed = position + normalize(normal) * uPush;
   #include <skinbase_vertex>
@@ -2146,7 +2180,9 @@ void main() {
     #include <batching_vertex>
     model = modelMatrix * batchingMatrix;
   #endif
-  gl_Position = projectionMatrix * viewMatrix * model * vec4(transformed, 1.0);
+  vec4 seen = viewMatrix * model * vec4(transformed, 1.0);
+  seen.z -= uBehind;
+  gl_Position = projectionMatrix * seen;
 }
 `;
 
@@ -2394,12 +2430,16 @@ export function createBackdropMaterial(uniforms: InkUniforms): ShaderMaterial {
   });
 }
 
-/** Aplat d'une couleur d'écran, poussé de `push` mètres le long des normales (liseré). */
+/**
+ * Aplat d'une couleur d'écran, poussé de `push` mètres le long des normales (liseré), et reculé de
+ * `behind` mètres dans la profondeur, sans bouger à l'écran: il ne passe jamais devant son objet.
+ */
 export function createFlatMaterial(
   color: string,
   push: number,
   side: ShaderMaterialParameters['side'],
   shared: Pick<InkUniforms, 'uAuxDepth'>,
+  behind = 0,
 ): ShaderMaterial {
   const value = Number.parseInt(color.slice(1), 16);
   return new ShaderMaterial({
@@ -2412,6 +2452,7 @@ export function createFlatMaterial(
         ),
       },
       uPush: { value: push },
+      uBehind: { value: behind },
       uAuxDepth: shared.uAuxDepth,
     },
     glslVersion: GLSL3,

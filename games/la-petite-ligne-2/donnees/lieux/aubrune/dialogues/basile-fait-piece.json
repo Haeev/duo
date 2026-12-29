@@ -16,14 +16,12 @@
       "kind": "line",
       "speaker": "basile",
       "text": "Troisième pièce. Faite.",
-      "emote": null,
       "next": "n2"
     },
     "n2": {
       "kind": "line",
       "speaker": "basile",
       "text": "Reste le dessus.",
-      "emote": null,
       "next": "n3"
     },
     "n3": {
@@ -42,7 +40,6 @@
       "kind": "line",
       "speaker": "basile",
       "text": "Trois pièces, du linge. Un coffre. Voilà le plan.",
-      "emote": null,
       "next": "etal"
     },
     "etal": {

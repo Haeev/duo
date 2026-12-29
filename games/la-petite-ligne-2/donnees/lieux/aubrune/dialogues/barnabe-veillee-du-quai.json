@@ -75,7 +75,6 @@
       "kind": "line",
       "speaker": "barnabe",
       "text": "À la veillée, je chante pour le quai. La semaine, je chante pour les arbres. Les arbres applaudissent moins, mais ils restent jusqu'au bout.",
-      "emote": null,
       "next": null
     },
     "e2": {
@@ -94,7 +93,6 @@
       "kind": "line",
       "speaker": "barnabe",
       "text": "Ta moitié a retenu le refrain avant toi. Ne le prends pas mal: il n'a que trois mots. « Bonsoir, le quai. » Tu l'as, maintenant.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -113,7 +111,6 @@
       "kind": "line",
       "speaker": "barnabe",
       "text": "Mado rit plus fort que je ne chante. Alors je chante entre ses rires. C'est une question de rythme. On appelle ça un mariage.",
-      "emote": null,
       "next": null
     }
   }

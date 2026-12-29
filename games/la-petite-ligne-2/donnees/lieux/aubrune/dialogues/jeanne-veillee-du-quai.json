@@ -94,7 +94,6 @@
       "kind": "line",
       "speaker": "jeanne",
       "text": "Si Solange demande, ta moitié a dit que je pouvais rester jusqu'à la fin. C'est faux. Mais c'est ce que ta moitié a dit.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -113,7 +112,6 @@
       "kind": "line",
       "speaker": "jeanne",
       "text": "À la veillée, j'écris dans mon carnet ce que les grands racontent. Honorine a trois versions du préfet. Je les numérote.",
-      "emote": null,
       "next": null
     }
   }

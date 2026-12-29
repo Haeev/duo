@@ -8,20 +8,24 @@
 import * as v from 'valibot';
 import type { Plugin } from 'vite';
 import { PlanSchema } from '../src/interface/carnet/plan.ts';
+import { emberSheet } from '../src/rendu/lieu/braises.ts';
 
 interface Notes {
   readonly file: RegExp;
   /** Table des modèles dans le manifeste, et champs ôtés de chacune de ses fiches. */
   readonly table: string;
   readonly fields: readonly string[];
+  /** Réduit les comptes par matériau à la braise. */
+  readonly embers?: true;
 }
 
 export const NOTES: readonly Notes[] = [
   {
-    // `trianglesParMateriau` reste: le jeu y reconnaît les modèles à braise (`burnsEmbers`).
+    // De `trianglesParMateriau`, seule la braise reste: le jeu y reconnaît les modèles qui éclairent.
     file: /\/assets\/commun\/decors\/decors\.json$/,
     table: 'models',
     fields: ['pourquoi', 'source', 'budget'],
+    embers: true,
   },
   {
     // `budget` reste: le schéma du jeu l'exige.
@@ -58,10 +62,13 @@ export function stripNotes(file: string, text: string): unknown {
   if (notes === undefined) return null;
   const manifest = JSON.parse(text) as Record<string, unknown>;
   const table = manifest[notes.table] as Record<string, Record<string, unknown>>;
-  const kept = Object.entries(table).map(([id, sheet]) => [
-    id,
-    Object.fromEntries(Object.entries(sheet).filter(([field]) => !notes.fields.includes(field))),
-  ]);
+  const materials = manifest.materials as Parameters<typeof emberSheet>[1];
+  const kept = Object.entries(table).map(([id, sheet]) => {
+    const light = Object.fromEntries(
+      Object.entries(sheet).filter(([field]) => !notes.fields.includes(field)),
+    );
+    return [id, notes.embers === true ? emberSheet(light, materials) : light];
+  });
   return { ...manifest, [notes.table]: Object.fromEntries(kept) as unknown };
 }
 

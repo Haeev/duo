@@ -35,14 +35,12 @@
       "kind": "line",
       "speaker": "colette",
       "text": "Entre, tu dégoulines. Les jours de pluie, mon café fait salle comble: personne n'a soif, tout le monde a froid.",
-      "emote": null,
       "next": null
     },
     "moitie": {
       "kind": "line",
       "speaker": "colette",
       "text": "Ta moitié s'est séchée ici tout à l'heure. Vous devriez acheter un parapluie pour deux. Ou venir plus souvent.",
-      "emote": null,
       "next": null
     }
   }

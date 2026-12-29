@@ -72,21 +72,18 @@
       "kind": "line",
       "speaker": "firmin",
       "text": "Ta moitié m'a déjà dicté son choix. Je l'ai noté au crayon. Le crayon, ça s'efface: à toi.",
-      "emote": null,
       "next": "n1"
     },
     "n1": {
       "kind": "line",
       "speaker": "firmin",
       "text": "Sous la ligne de 5 h 12, il faut une devise. Une halte sans devise, c'est un arrêt de car. Ambroise propose: « À l'heure, ou presque. »",
-      "emote": null,
       "next": "n2"
     },
     "n2": {
       "kind": "line",
       "speaker": "firmin",
       "text": "Odette propose: « On a de la place. » C'est de moi, à l'origine. Je ne vote pas: conflit d'intérêts. Tranchez à deux.",
-      "emote": null,
       "next": "n3"
     },
     "n3": {
@@ -131,7 +128,6 @@
       "kind": "line",
       "speaker": "firmin",
       "text": "Parlez. Une devise, ça engage une halte pour cent ans. Prenez cinq minutes.",
-      "emote": null,
       "next": null
     },
     "accord": {
@@ -176,21 +172,18 @@
       "kind": "line",
       "speaker": "firmin",
       "text": "Une voix. Le règlement en exige deux, concordantes. J'attends ta moitié. Je suis sur le quai, comme toujours.",
-      "emote": null,
       "next": null
     },
     "desaccord": {
       "kind": "line",
       "speaker": "firmin",
       "text": "Deux gardes, deux devises. Une halte n'en porte qu'une. Mettez-vous d'accord, puis revenez me la dicter.",
-      "emote": null,
       "next": null
     },
     "fin": {
       "kind": "line",
       "speaker": "firmin",
       "text": "Je l'écrirai ce soir, à la craie, en capitales. Les capitales tiennent mieux la pluie. Va, la tourte refroidit.",
-      "emote": null,
       "next": null
     },
     "accord-a-l-heure": {
@@ -235,14 +228,12 @@
       "kind": "line",
       "speaker": "firmin",
       "text": "L'an dernier, la halte a pris pour devise « À l'heure, ou presque. » La craie a tenu toute l'année. Le « presque » aussi.",
-      "emote": null,
       "next": "an-invite-a-l-heure"
     },
     "an-invite-a-l-heure": {
       "kind": "line",
       "speaker": "firmin",
       "text": "Article 46: la devise se relit chaque hiver. On la garde, ou on l'efface ? Tranchez à deux. Je tiens la craie.",
-      "emote": null,
       "next": "an-moitie-a-l-heure"
     },
     "an-moitie-a-l-heure": {
@@ -265,7 +256,6 @@
       "kind": "line",
       "speaker": "firmin",
       "text": "Ta moitié m'a déjà dicté son choix. Je l'ai noté au crayon. Le crayon, ça s'efface: à toi.",
-      "emote": null,
       "next": "an-choix-a-l-heure"
     },
     "an-choix-a-l-heure": {
@@ -352,14 +342,12 @@
       "kind": "line",
       "speaker": "firmin",
       "text": "L'an dernier, la halte a pris pour devise « On a de la place. » La craie a tenu toute l'année. Personne n'a contredit.",
-      "emote": null,
       "next": "an-invite-de-la-place"
     },
     "an-invite-de-la-place": {
       "kind": "line",
       "speaker": "firmin",
       "text": "Article 46: la devise se relit chaque hiver. On la garde, ou on l'efface ? Tranchez à deux. Je tiens la craie.",
-      "emote": null,
       "next": "an-moitie-de-la-place"
     },
     "an-moitie-de-la-place": {
@@ -382,7 +370,6 @@
       "kind": "line",
       "speaker": "firmin",
       "text": "Ta moitié m'a déjà dicté son choix. Je l'ai noté au crayon. Le crayon, ça s'efface: à toi.",
-      "emote": null,
       "next": "an-choix-de-la-place"
     },
     "an-choix-de-la-place": {

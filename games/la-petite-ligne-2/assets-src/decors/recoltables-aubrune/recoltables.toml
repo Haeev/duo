@@ -1988,6 +1988,14 @@ budget = 140
 pourquoi = "la sortie du tunnel vue du dedans: les pieds de l'arc du portail, chaulés, et le seuil de pierre claire"
 
 [[modeles]]
+id = "wicket-mill-core"
+famille = "mobilier"
+sorte = "coeur-de-muret"
+graine = 2713
+budget = 20
+pourquoi = "coeur d'un muret du portillon de la berge, tout entier dans la pierre: il arrête"
+
+[[modeles]]
 id = "tunnel-mark"
 famille = "mobilier"
 sorte = "plaque-de-tunnel"

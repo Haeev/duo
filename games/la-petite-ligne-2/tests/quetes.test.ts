@@ -160,6 +160,7 @@ describe('quêtes et scènes', () => {
               {
                 id: 'bois',
                 objective: 'Va au tas de bois.',
+                doneText: 'Le tas de bois est trouvé.',
                 target: { point: 'bois' },
                 after: [],
                 done: [{ type: 'reach', point: 'bois', who: 'one' }],

@@ -61,7 +61,6 @@
       "kind": "line",
       "speaker": "barnabe",
       "text": "Bonjour, bonjour. Je chantais. Je chante toujours en coupant: l'arbre tombe plus volontiers.",
-      "emote": null,
       "next": "t0"
     },
     "t0": {
@@ -80,7 +79,6 @@
       "kind": "line",
       "speaker": "barnabe",
       "text": "Ah, les gardes ! Mado dit que vous êtes « pas trop [[duo:empotées|empotés]] ». Dans sa bouche, c'est une médaille.",
-      "emote": null,
       "next": "t1"
     },
     "t1": {
@@ -99,7 +97,6 @@
       "kind": "line",
       "speaker": "barnabe",
       "text": "Bonjour. Tu sens cette odeur de beurre chaud ? Non ? Moi non plus. Je ne sens rien. Je ne sais pas de quoi tu parles.",
-      "emote": null,
       "next": "t2"
     },
     "t2": {
@@ -118,7 +115,6 @@
       "kind": "line",
       "speaker": "barnabe",
       "text": "Te voilà. J'ai fendu trois stères ce matin, et porté un oisillon sur un kilomètre. Le plus lourd, c'était l'oisillon: il fallait pas le serrer.",
-      "emote": null,
       "next": "t3"
     },
     "t3": {
@@ -225,49 +221,42 @@
       "kind": "line",
       "speaker": "barnabe",
       "text": "Il pleut. Les arbres boivent, je les laisse tranquilles. On ne dérange pas quelqu'un qui boit.",
-      "emote": null,
       "next": null
     },
     "brume": {
       "kind": "line",
       "speaker": "barnabe",
       "text": "La brume dans les bois, c'est comme chanter dans une église: tout résonne doux. J'en profite.",
-      "emote": null,
       "next": null
     },
     "fournil": {
       "kind": "line",
       "speaker": "barnabe",
       "text": "Cinq heures, le fournil. Je pétris, Achille rêve debout. La pâte, c'est comme le bois vert: il ne faut pas la brusquer.",
-      "emote": null,
       "next": null
     },
     "coupe": {
       "kind": "line",
       "speaker": "barnabe",
       "text": "Le jour, je suis à la coupe. Je chante un couplet par arbre. Les gros ont droit au refrain.",
-      "emote": null,
       "next": null
     },
     "soir": {
       "kind": "line",
       "speaker": "barnabe",
       "text": "Le soir, je rentre à la forge. Mado tape encore. Je m'assois, j'écoute. Elle tape en mesure: on s'est mariés pour ça.",
-      "emote": null,
       "next": null
     },
     "nuit": {
       "kind": "line",
       "speaker": "barnabe",
       "text": "La nuit, la forge craque en refroidissant. Mado dit que c'est le métal. Moi, je dis que la maison s'étire.",
-      "emote": null,
       "next": null
     },
     "b2-apres": {
       "kind": "line",
       "speaker": "barnabe",
       "text": "Bonjour. Tu sens cette odeur de beurre chaud ? C'est de la brioche. Je le dis tout haut, maintenant. Ça fait un bien fou.",
-      "emote": null,
       "next": "t2"
     }
   }

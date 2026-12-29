@@ -60,7 +60,6 @@
       "kind": "line",
       "speaker": "armand",
       "text": "J'ai fait réciter l'horaire aux enfants. Une seule ligne: 5 h 12, Hautefonte. Enfin... Léon a ajouté « s'il est à l'heure ». Dix sur dix.",
-      "emote": null,
       "next": null
     },
     "e2": {
@@ -79,7 +78,6 @@
       "kind": "line",
       "speaker": "armand",
       "text": "Ta moitié m'a demandé ce que j'en pensais, du train. Enfin... les tunnels respirent. Je l'ai dit. Je le pense de moins en moins.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -98,7 +96,6 @@
       "kind": "line",
       "speaker": "armand",
       "text": "Devant tout le quai, j'ai répondu « présent » sans bafouiller. Enfin... j'ai dit « présent, enfin ». C'est un progrès.",
-      "emote": null,
       "next": null
     }
   }

@@ -145,3 +145,25 @@ describe('temps `camera` d’une scène (AR10, AR12)', () => {
     expect(sceneView(sim.world, content, 0)).toBeNull();
   });
 });
+
+describe('ce que la scène montre', () => {
+  it.each(['la-maison-en-ruine', 'le-semaphore-manchot', 'le-wagon-oublie'])(
+    '%s montre un lieu: aucun sujet à dégager',
+    (scene) => {
+      const content = aubruneContent();
+      const sim = quietAubrune(content, 703, 3);
+      const def = content.places[AUBRUNE]?.scenes[scene];
+      expect(def?.beats.some((b) => b.do === 'camera' && 'point' in b.focus)).toBe(true);
+      queueScene(contextOf(sim), scene, 0, HOOKS);
+      let shown = 0;
+      for (let i = 0; i < 40; i++) {
+        wait(sim, 0.1);
+        const camera = sceneView(sim.world, content, 0)?.camera ?? null;
+        if (camera === null) continue;
+        shown += 1;
+        expect(camera.person).toBeNull();
+      }
+      expect(shown).toBeGreaterThan(0);
+    },
+  );
+});

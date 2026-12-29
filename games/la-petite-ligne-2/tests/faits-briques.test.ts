@@ -191,6 +191,7 @@ describe('validateur des quêtes: faits du moteur', () => {
                 {
                   id: 'lire',
                   objective: 'Fais quelque chose.',
+                  doneText: 'La chose est faite.',
                   target: null,
                   done,
                   together: false,

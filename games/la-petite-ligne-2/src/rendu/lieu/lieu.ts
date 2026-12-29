@@ -25,7 +25,7 @@ import { burnsEmbers } from '../encre/lumieres';
 import { INK_INNER, INK_SEASONLESS, INNER_SCALED, type InkInner } from '../encre/matiere';
 import { createFloorMap } from '../encre/sol';
 import { Fadable, isMesh } from '../fondu';
-import { Occlusion, type OccluderBox } from '../occultation';
+import { type HeightProfile, Occlusion, type OccluderBox, standingProfile } from '../occultation';
 import { RENDER_SETTINGS } from '../reglages';
 import { ResourceTracker } from '../ressources';
 import { bundleGeometry } from './ballot';
@@ -44,6 +44,7 @@ import { HARVEST_LOOK } from './reglages-recoltes';
 import { type FusedRange, showFused } from './fusion';
 import { fusableShape, fuseShapes, type Shape, squareOf } from './meubles-fusionnes';
 import { floorGeometry } from './sol';
+import { gameClocks } from './aiguilles';
 import type { Eye } from './tri-exemplaires';
 
 /**
@@ -236,6 +237,8 @@ export class PlaceScene {
   private outside = true;
   /** Verre des lampes posées (modèles à lumière déclarée), par identifiant de volume. */
   private readonly glasses = new Map<string, InkInner>();
+  /** Aiguilles propres à un meuble de ce lieu (`clock`), rendues avec lui. */
+  private readonly clocks: BufferGeometry[] = [];
 
   constructor(
     readonly description: PlaceDescription,
@@ -322,6 +325,17 @@ export class PlaceScene {
         if (volume.seasonless === true) child.userData[INK_SEASONLESS] = true;
       }
     });
+    // Une horloge à sa propre marche a ses propres aiguilles: ses sœurs gardent l'heure du monde.
+    const { clock } = volume;
+    if (clock !== undefined && volume.model !== null) {
+      const { model: name } = volume;
+      object.traverse((child) => {
+        if (!isMesh(child)) return;
+        child.geometry = this.tracker.track(child.geometry.clone());
+        gameClocks.add(name, child.geometry, clock);
+        this.clocks.push(child.geometry);
+      });
+    }
     object.name = volume.id;
     // Posé sur le sol tel qu'il est affiché: rien ne flotte ni ne s'enfonce sur un sol en relief
     // (sauf un décor flottant, posé à la surface de l'eau).
@@ -696,8 +710,29 @@ export class PlaceScene {
     this.occlusion.clear();
     this.root.removeFromParent();
     this.root.clear();
+    for (const geometry of this.clocks) gameClocks.remove(geometry);
+    this.clocks.length = 0;
     this.tracker.dispose();
   }
+}
+
+/** Relevé des parties debout d'un modèle posé (repère du monde). */
+function objectProfile(object: Object3D): HeightProfile {
+  const corner = new Vector3();
+  const points: number[] = [];
+  object.updateMatrixWorld(true);
+  object.traverse((child) => {
+    if (!isMesh(child)) return;
+    const position = child.geometry.getAttribute('position');
+    const { index } = child.geometry;
+    const count = index?.count ?? position.count;
+    for (let i = 0; i < count; i++) {
+      corner.fromBufferAttribute(position, index?.getX(i) ?? i).applyMatrix4(child.matrixWorld);
+      points.push(corner.x, corner.y, corner.z);
+    }
+  });
+  const { cell, spread } = RENDER_SETTINGS.occlusion.hollow;
+  return standingProfile(points, cell, spread);
 }
 
 /**
@@ -710,6 +745,7 @@ function modelBox(volume: SceneVolume, object: Object3D): OccluderBox {
   const size = footprint(volume);
   return {
     id: volume.id,
+    ...(volume.hollow === true ? { profile: objectProfile(object) } : {}),
     min: {
       x: Math.min(bounds.min.x, volume.x - size.w / 2),
       y: bounds.min.y,

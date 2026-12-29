@@ -184,11 +184,11 @@ describe('gabarits', () => {
     expect(
       withNew('commerce', 'buvette', 'essai-gare').places['essai-gare']?.shops.buvette?.keeper,
     ).toBe('cheffe-de-gare');
-    expect(
-      withNew('quete', 'pommes-du-quai', 'essai-gare').places['essai-gare']?.quests[
-        'pommes-du-quai'
-      ]?.chapters,
-    ).toHaveLength(1);
+    const quest = withNew('quete', 'pommes-du-quai', 'essai-gare').places['essai-gare']?.quests[
+      'pommes-du-quai'
+    ];
+    expect(quest?.chapters).toHaveLength(1);
+    expect(quest?.chapters[0]?.steps[0]?.doneText).toBe('La cheffe de gare a ses pommes.');
     expect(withNew('piece-de-personnage', 'pull-bleu', null).pieces['pull-bleu']?.slot).toBe('top');
   });
 

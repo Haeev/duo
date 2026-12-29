@@ -2,7 +2,7 @@
 // hauts, grille et mur construits par le moteur, boîte d'occultation d'une tour resserrée au fût.
 import { describe, expect, it } from 'vitest';
 import { CityGround, type CityGroundSource } from '../../src/rendu/lieu/bords-de-ville';
-import { builtRunGeometry, hasPillar } from '../../src/rendu/lieu/files-construites';
+import { builtRunGeometry, hasPillar, standsPillar } from '../../src/rendu/lieu/files-construites';
 import { RunLayout } from '../../src/rendu/lieu/files';
 import { RELIEF_SETTINGS, type ReliefProfile } from '../../src/rendu/lieu/reglages-relief';
 import { RUN_SORTS } from '../../src/rendu/lieu/reglages-files';
@@ -209,6 +209,11 @@ describe('grille et mur construits', () => {
     const box = geometry?.boundingBox;
     expect(box?.max.y).toBeGreaterThan(built.height);
     expect(box?.max.y).toBeLessThan(built.height + 0.5);
+    // Le pilier compté en x = 10 est à 1 m de celui du bout (x = 11): il ne se pose pas.
+    const cells = [...layout.cells.values()];
+    expect(cells.filter((cell) => standsPillar(layout, cell, 5)).map(({ x }) => x)).toEqual([
+      0, 5, 11,
+    ]);
     const wall = RUN_SORTS.mur?.built;
     expect(wall?.kind).toBe('mur');
     expect(wall?.height).toBeCloseTo(2.2, 6);

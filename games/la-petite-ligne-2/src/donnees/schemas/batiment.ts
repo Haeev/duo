@@ -7,7 +7,9 @@
  * (le modèle se pose en rotation 0, au centre de l'emprise).
  */
 import * as v from 'valibot';
+import { ClockTimeSchema } from './horloge';
 import { FileVersionSchema, FiniteSchema, IdSchema, IntSchema } from './communs';
+import { FactKeySchema } from './regles';
 
 export const BUILDING_SIDES = ['nord', 'est', 'sud', 'ouest'] as const;
 const Side = v.picklist(BUILDING_SIDES);
@@ -111,7 +113,9 @@ const Option = v.strictObject({
   longueur: v.exactOptional(Metres),
   diametre: v.exactOptional(Metres),
   /** Horloge (`pendule`) arrêtée: l'heure du cadran, `h:mm`. Absente: une heure de jour tirée. */
-  heure: v.exactOptional(v.pipe(v.string(), v.regex(/^([01]?\d|2[0-3]):[0-5]\d$/))),
+  heure: v.exactOptional(ClockTimeSchema),
+  /** Fait d'histoire qui remet en marche l'horloge arrêtée sur `heure`; absent: elle le reste. */
+  repart: v.exactOptional(FactKeySchema),
   accroche: v.exactOptional(Metres),
   monte: v.exactOptional(Metres),
   sommet: v.exactOptional(Metres),

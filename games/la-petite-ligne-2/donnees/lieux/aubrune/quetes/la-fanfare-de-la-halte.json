@@ -19,6 +19,7 @@
         {
           "id": "idee",
           "objective": "Armand a trouvé un vieux cahier dans les archives de l'école. Il a une idée, et il n'ose pas la dire fort.",
+          "doneText": "Armand veut remonter la fanfare.",
           "target": {
             "villager": "armand"
           },
@@ -50,6 +51,7 @@
         {
           "id": "bugle",
           "objective": "Le bugle: demande-le à Barnabé, à la coupe le jour, à la forge le soir.",
+          "doneText": "Barnabé prête le bugle, et vient avec.",
           "target": {
             "villager": "barnabe"
           },
@@ -82,6 +84,7 @@
         {
           "id": "caisse",
           "objective": "La grosse caisse sert de bac à charbon chez Mado: échange-la contre trois pierres de la grève.",
+          "doneText": "Mado a rendu la grosse caisse.",
           "target": {
             "villager": "mado"
           },
@@ -146,6 +149,7 @@
         {
           "id": "boutons",
           "objective": "Solange recoud la peau de la caisse, et veut des boutons dorés: déterre deux vieilles pièces à la bêche.",
+          "doneText": "Solange a ses boutons dorés.",
           "target": {
             "villager": "solange"
           },
@@ -219,6 +223,7 @@
         {
           "id": "nuit",
           "objective": "Le concert est pour demain: va dormir, les cymbales sous l'oreiller.",
+          "doneText": "La nuit est passée: jour de concert.",
           "target": {
             "point": "maison-lit-g"
           },
@@ -256,6 +261,7 @@
         {
           "id": "trac",
           "objective": "Le train est annoncé et personne n'a vu le chef. Solange fait les cent pas devant la mercerie.",
+          "doneText": "Solange l'a dit: Armand a le trac.",
           "target": {
             "villager": "solange"
           },
@@ -287,6 +293,7 @@
         {
           "id": "lavoir",
           "objective": "Cherche Armand là où il dirige quand il se croit seul: au lavoir, entre la place et la halte.",
+          "doneText": "Armand est retrouvé, au lavoir.",
           "target": {
             "point": "lv"
           },
@@ -390,7 +397,8 @@
             {
               "type": "give_item",
               "item": "graines-oeillet",
-              "count": 3
+              "count": 2,
+              "to": "duo"
             }
           ]
         }

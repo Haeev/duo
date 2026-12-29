@@ -13,12 +13,15 @@ import { activeEvents, announcedFor } from './agenda';
 import { eventDayKey } from './calendrier';
 import { freePlayer, movePlayerTo } from '../noyau/deblocage';
 import { stopPlayer } from '../noyau/deplacement';
+import { settleFacts, writeFacts } from './faits-agenda';
 import { rideOf } from '../tramway/places';
 import { stepBell } from './cloche';
 import { morningWeather, weatherAt } from './meteo';
 import { asideOfRame, crossingBellRinging, touchesTrain, trainsPresent } from './trains';
 
 const PLAYERS = [0, 1] as const;
+/** Écart d'heure entre deux pas (min de jeu) au-delà duquel le temps a sauté. */
+const SKIP_MINUTES = 2;
 
 /**
  * Un joueur surpris sur la voie quand un train d'événement arrive (ou chargé là en plein
@@ -59,12 +62,13 @@ function ringCrossings(sim: SimContext, memo: Seen): void {
 
 /**
  * Ce que le système a vu au pas précédent. Non sauvegardé: après une reprise, les événements en
- * cours repartent (`calendar_started` de nouveau, faits réécrits à l'identique).
+ * cours repartent (`calendar_started` de nouveau, sans récrire leurs faits).
  */
 interface Seen {
   place: string;
   day: number;
   active: Set<string>;
+  minutes: number;
   wateredOn: number;
   /** La sonnerie des passages à niveau sonnait au pas précédent. */
   ringing: boolean;
@@ -98,7 +102,7 @@ function step(sim: SimContext): void {
   // Premier pas d'une partie neuve ou reprise: l'état se met à jour sans rien annoncer.
   const fresh = memo === undefined;
   if (memo === undefined) {
-    memo = { place: '', day: 0, active: new Set(), wateredOn: 0, ringing: false };
+    memo = { place: '', day: 0, active: new Set(), minutes: 0, wateredOn: 0, ringing: false };
     seen.set(world, memo);
   }
 
@@ -113,6 +117,12 @@ function step(sim: SimContext): void {
     sim.emit({ type: 'rain_watered', place, day });
   }
 
+  // Reprise, autre lieu, autre jour ou heure sautée: des événements ont pu passer sans nous.
+  const settle =
+    memo.place !== place ||
+    memo.day !== day ||
+    Math.abs(world.minutes - memo.minutes) > SKIP_MINUTES;
+  memo.minutes = world.minutes;
   if (memo.place !== place || memo.day !== day) {
     if (memo.place !== place) {
       memo.active.clear();
@@ -123,6 +133,7 @@ function step(sim: SimContext): void {
     updateOutlook(sim, !fresh);
   }
 
+  if (settle) settleFacts(sim);
   const active = activeEvents(sim);
   const now = new Set(active.map((e) => e.id));
   for (const id of memo.active)
@@ -131,12 +142,14 @@ function step(sim: SimContext): void {
     // Début de l'occurrence du jour (une fois, même après une reprise): `event_is` le lit, et
     // les décisions rejouables de cet événement se rouvrent.
     const key = eventDayKey(place, event.id);
-    if (world.progress.memory[key]?.v !== day) {
+    const known = world.progress.memory[key]?.v === day;
+    if (!known) {
       for (const decision of decisionsReopenedBy(content, event.id)) reopenDecision(sim, decision);
       remember(sim, key, day, 'duo');
     }
     if (memo.active.has(event.id)) continue;
-    for (const fact of event.activates.facts) remember(sim, fact.key, fact.value, 'duo');
+    // Déjà posés aujourd'hui (reprise, retour dans le lieu): l'histoire a pu les récrire depuis.
+    if (!known) writeFacts(sim, event);
     sim.emit({ type: 'calendar_started', place, event: event.id });
   }
   memo.active = now;

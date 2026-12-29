@@ -60,7 +60,6 @@
       "kind": "line",
       "speaker": "ambroise",
       "text": "Un lumignon de cette taille brûle quatre heures dix. Je l'avais chronométré, autrefois. Je m'en souviens à la minute.",
-      "emote": null,
       "next": null
     },
     "e2": {
@@ -79,7 +78,6 @@
       "kind": "line",
       "speaker": "ambroise",
       "text": "Ta moitié m'a demandé pour qui j'allumais. Je n'ai pas répondu. Redemandez-moi à la nuit: de nuit, je réponds mieux.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -98,7 +96,6 @@
       "kind": "line",
       "speaker": "ambroise",
       "text": "Une flamme, c'est une horloge qui ne sait pas compter. Elle donne la durée, pas l'heure. C'est reposant, une fois l'an.",
-      "emote": null,
       "next": null
     },
     "heure": {
@@ -121,7 +118,6 @@
       "kind": "line",
       "speaker": "ambroise",
       "text": "Sous la pendule. Pour la minute. Celle que j'ai avancée, il y a trente ans. Qu'elle sache qu'on ne lui en veut plus.",
-      "emote": null,
       "next": null
     }
   }

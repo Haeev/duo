@@ -128,6 +128,57 @@ export function heightProfile(
 }
 
 /**
+ * Relevé d'un volume ajouré fait de parties minces et debout (les vantaux d'un portail), que
+ * `heightProfile` manquerait entre deux sommets: chaque triangle est semé de points au pas d'une
+ * demi-case, et chaque point relève les cases à moins de `spread` m. `points`: trois sommets à la
+ * suite par triangle, repère du monde.
+ */
+export function standingProfile(
+  points: ArrayLike<number>,
+  cell: number,
+  spread: number,
+): HeightProfile {
+  let [minX, minZ, maxX, maxZ] = [Infinity, Infinity, -Infinity, -Infinity];
+  for (let i = 0; i + 2 < points.length; i += 3) {
+    minX = Math.min(minX, points[i] ?? 0);
+    maxX = Math.max(maxX, points[i] ?? 0);
+    minZ = Math.min(minZ, points[i + 2] ?? 0);
+    maxZ = Math.max(maxZ, points[i + 2] ?? 0);
+  }
+  if (minX > maxX) return { x0: 0, z0: 0, cell, columns: 0, rows: 0, tops: new Float32Array(0) };
+  const x0 = minX - spread;
+  const z0 = minZ - spread;
+  const columns = Math.max(1, Math.ceil((maxX + spread - x0) / cell));
+  const rows = Math.max(1, Math.ceil((maxZ + spread - z0) / cell));
+  const tops = new Float32Array(columns * rows).fill(Number.NEGATIVE_INFINITY);
+  const raise = (x: number, y: number, z: number): void => {
+    const i1 = Math.min(columns - 1, Math.floor((x + spread - x0) / cell));
+    const j1 = Math.min(rows - 1, Math.floor((z + spread - z0) / cell));
+    for (let j = Math.max(0, Math.floor((z - spread - z0) / cell)); j <= j1; j++)
+      for (let i = Math.max(0, Math.floor((x - spread - x0) / cell)); i <= i1; i++) {
+        const at = j * columns + i;
+        if (y > (tops[at] ?? 0)) tops[at] = y;
+      }
+  };
+  for (let t = 0; t + 8 < points.length; t += 9) {
+    const p = (k: number): number => points[t + k] ?? 0;
+    const side = (a: number, b: number): number =>
+      Math.hypot(p(a) - p(b), p(a + 1) - p(b + 1), p(a + 2) - p(b + 2));
+    const n = Math.max(1, Math.ceil(Math.max(side(0, 3), side(3, 6), side(6, 0)) / (cell / 2)));
+    for (let i = 0; i <= n; i++)
+      for (let j = 0; j <= n - i; j++) {
+        const [u, v, w] = [i / n, j / n, (n - i - j) / n];
+        raise(
+          u * p(0) + v * p(3) + w * p(6),
+          u * p(1) + v * p(4) + w * p(7),
+          u * p(2) + v * p(5) + w * p(8),
+        );
+      }
+  }
+  return { x0, z0, cell, columns, rows, tops };
+}
+
+/**
  * Le rayon `origin + t * direction` (t >= 0) passe-t-il sous le dessus du volume ? Il avance par
  * demi-cases. Les cases plus basses que `floor` ne comptent pas (un muret au pied du coteau ne
  * cache personne); `lower` abaisse le rayon (m): l'hystérésis d'un volume déjà effacé.
@@ -238,6 +289,11 @@ export function occlusionSubject(
 
 export class Occlusion {
   private readonly entries = new Map<string, Entry>();
+  /**
+   * Objet qu'une scène montre (identifiant de la carte): lui seul reste plein, quoi qu'il cache.
+   * Un bâtiment y entre par ses murs et son toit, un repère par son modèle posé.
+   */
+  shown: string | null = null;
 
   constructor(private readonly settings: OcclusionSettings = RENDER_SETTINGS.occlusion) {}
 
@@ -274,13 +330,9 @@ export class Occlusion {
     for (const [id, entry] of this.entries) {
       // Hystérésis: il faut s'écarter davantage pour réapparaître que pour s'effacer.
       const margin = entry.hidden ? s.margin + s.hysteresis : s.margin;
-      entry.hidden = this.blocks(
-        entry.box,
-        subjects,
-        toCamera,
-        margin,
-        entry.hidden ? s.hysteresis : 0,
-      );
+      entry.hidden =
+        !this.isShown(id) &&
+        this.blocks(entry.box, subjects, toCamera, margin, entry.hidden ? s.hysteresis : 0);
       const goal = entry.hidden ? s.fadedOpacity : 1;
       if (entry.opacity === goal) continue;
       const seconds = entry.hidden ? s.fadeOutSeconds : s.fadeInSeconds;
@@ -292,6 +344,14 @@ export class Occlusion {
       changed.push(id);
     }
     return changed;
+  }
+
+  private isShown(id: string): boolean {
+    const { shown } = this;
+    return (
+      shown !== null &&
+      (id === shown || id === `${shown}-murs` || id === `${shown}-toit` || id === `repere-${shown}`)
+    );
   }
 
   private blocks(

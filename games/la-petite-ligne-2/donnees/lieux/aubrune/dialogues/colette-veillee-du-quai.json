@@ -94,7 +94,6 @@
       "kind": "line",
       "speaker": "colette",
       "text": "Ta moitié a pris son bol et le tien. Ou tu as pris les deux. Peu importe: chez vous, quelqu'un pense toujours à l'autre.",
-      "emote": null,
       "next": null
     },
     "e3": {
@@ -113,7 +112,6 @@
       "kind": "line",
       "speaker": "colette",
       "text": "Raconte-moi ta semaine. Pas la version courte. On a jusqu'à dix heures, et la soupe réchauffe très bien.",
-      "emote": null,
       "next": null
     }
   }

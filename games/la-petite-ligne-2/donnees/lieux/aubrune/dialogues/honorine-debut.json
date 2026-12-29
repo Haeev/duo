@@ -24,7 +24,6 @@
       "kind": "line",
       "speaker": "honorine",
       "text": "Je te donne le début. Un soir, un homme descend du train avec une valise vide, et demande le banc de la berge.",
-      "emote": null,
       "next": "dit"
     },
     "dit": {
@@ -50,7 +49,6 @@
       "kind": "line",
       "speaker": "honorine",
       "text": "La fin, je la garde pour ta moitié. À mon âge, on ne raconte plus tout à la même personne.",
-      "emote": null,
       "next": null
     }
   }

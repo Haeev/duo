@@ -93,6 +93,8 @@ export interface Hud {
   frame(f: HudFrame): void;
   glance(now: number): void;
   refusal(now: number, text: string): void;
+  /** L'appui s'est perdu, la cible venait de changer: la bulle clignote une fois. */
+  blink(now: number): void;
   /** `key`: le sujet de l'avis, comme pour `queueNotice`. */
   notice(now: number, iconId: string, text: string, key?: string): void;
   /**
@@ -211,6 +213,7 @@ export function createHud(
   const glance = new GlanceTimer();
   let refusalUntil = -1;
   let refusalText = '';
+  let blinkUntil = -1;
   let noticeUntil = -1;
   /** Sujet de l'avis ordinaire à l'écran, `null`: aucun. */
   let plainKey: string | null = null;
@@ -460,6 +463,7 @@ export function createHud(
             ? project(model.x, model.y, PROMPT_HEIGHT)
             : null;
         toggle(prompt, 'prompt--anchored', at !== null);
+        toggle(prompt, 'prompt--blink', now < blinkUntil);
         promptAt = at;
         if (at !== null) {
           prompt.style.left = `${Math.round(at.x)}px`;
@@ -568,6 +572,9 @@ export function createHud(
     refusal(now, text) {
       refusalText = text;
       refusalUntil = now + UI_TUNING.refusalMs;
+    },
+    blink(now) {
+      blinkUntil = now + UI_TUNING.blinkMs;
     },
     notice(now, iconId, text, key) {
       cutShort();

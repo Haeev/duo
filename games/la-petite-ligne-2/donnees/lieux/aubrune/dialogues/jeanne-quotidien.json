@@ -67,7 +67,6 @@
       "kind": "line",
       "speaker": "jeanne",
       "text": "Salut ! Je parie que tu ne sais pas siffler avec deux doigts. Moi si. Presque.",
-      "emote": null,
       "next": "t0"
     },
     "t0": {
@@ -86,7 +85,6 @@
       "kind": "line",
       "speaker": "jeanne",
       "text": "Te voilà ! Je parie un caramel que Basile dira trois mots aujourd'hui. Pas quatre.",
-      "emote": null,
       "next": "t1"
     },
     "t1": {
@@ -105,7 +103,6 @@
       "kind": "line",
       "speaker": "jeanne",
       "text": "Salut ! J'ai trouvé une cachette. Je ne te dis pas où. Je parie que tu ne trouves pas.",
-      "emote": null,
       "next": "t2"
     },
     "t2": {
@@ -124,7 +121,6 @@
       "kind": "line",
       "speaker": "jeanne",
       "text": "Hé ! Tu savais qu'une poule, ça vole ? Un peu. Je parie que Capucine, oui.",
-      "emote": null,
       "next": "t3"
     },
     "t3": {
@@ -143,7 +139,6 @@
       "kind": "line",
       "speaker": "jeanne",
       "text": "Salut ! Je parie que je cours plus vite que toi. Pas maintenant: j'ai mes bonnes chaussures.",
-      "emote": null,
       "next": "t4"
     },
     "t4": {
@@ -162,7 +157,6 @@
       "kind": "line",
       "speaker": "jeanne",
       "text": "Te voilà ! Solange dit que je parie trop. Je parie que non.",
-      "emote": null,
       "next": "t5"
     },
     "t5": {
@@ -289,49 +283,42 @@
       "kind": "line",
       "speaker": "jeanne",
       "text": "L'école est fermée depuis que la maîtresse est partie. Alors j'apprends toute seule. Les cachettes, surtout.",
-      "emote": null,
       "next": null
     },
     "midi": {
       "kind": "line",
       "speaker": "jeanne",
       "text": "À midi, Solange m'appelle trois fois. Je réponds à la quatrième. C'est un jeu.",
-      "emote": null,
       "next": null
     },
     "soir": {
       "kind": "line",
       "speaker": "jeanne",
       "text": "Le soir, je compte les trains qui ne passent pas. Ça en fait beaucoup.",
-      "emote": null,
       "next": null
     },
     "nuit": {
       "kind": "line",
       "speaker": "jeanne",
       "text": "Chut ! Je ne suis pas là. Si Solange demande, je dors.",
-      "emote": null,
       "next": null
     },
     "x-ecole": {
       "kind": "line",
       "speaker": "jeanne",
       "text": "L'école a rouvert. Là, c'est la récré. Une récré longue. Je parie qu'Armand ose pas traverser la place pour venir me chercher.",
-      "emote": null,
       "next": null
     },
     "pluie": {
       "kind": "line",
       "speaker": "jeanne",
       "text": "Je parie que je saute dans dix flaques sans me mouiller. J'en suis à deux.",
-      "emote": null,
       "next": null
     },
     "brume": {
       "kind": "line",
       "speaker": "jeanne",
       "text": "La brume, c'est le meilleur temps pour les cachettes.",
-      "emote": null,
       "next": null
     }
   }

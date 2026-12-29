@@ -60,14 +60,12 @@
       "kind": "line",
       "speaker": "colette",
       "text": "La louche pend entre nos deux cuisines, pile à mi-chemin. Odette mesure tous les matins, pour vérifier.",
-      "emote": null,
       "next": null
     },
     "a-change": {
       "kind": "line",
       "speaker": "colette",
       "text": "Revoilà la louche. Je l'ai frottée, Odette l'a frottée: elle brille deux fois. Berthe a perdu avec élégance. Plus que nous.",
-      "emote": null,
       "next": null
     },
     "b": {
@@ -91,14 +89,12 @@
       "kind": "line",
       "speaker": "colette",
       "text": "La panade du moulin a gagné. J'ai goûté: c'est juste. Ne le répète pas à Odette, elle me ferait fermer le café.",
-      "emote": null,
       "next": null
     },
     "b-change": {
       "kind": "line",
       "speaker": "colette",
       "text": "La louche nous a quittées pour le moulin. Elle était bien, à notre mur. Elle est mieux là-bas, je crois. Je ne le dirai qu'une fois.",
-      "emote": null,
       "next": null
     }
   }

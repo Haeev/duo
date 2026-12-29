@@ -23,6 +23,7 @@
         {
           "id": "occupation",
           "objective": "Firmin a une idée pour t'occuper. Loin de la voie, de préférence.",
+          "doneText": "Firmin veut faire revenir le train.",
           "target": {
             "villager": "firmin"
           },
@@ -54,6 +55,7 @@
         {
           "id": "cuisine",
           "objective": "Porte six bûches à Basile, à la maison: il refait la cuisine, où dort le règlement.",
+          "doneText": "Basile a son bois pour la cuisine.",
           "target": {
             "villager": "basile"
           },
@@ -90,6 +92,7 @@
         {
           "id": "article-7",
           "objective": "Porte le règlement à Firmin, sur le quai.",
+          "doneText": "Firmin a lu l'article 7: zéro sur quatre.",
           "target": {
             "villager": "firmin"
           },
@@ -137,6 +140,7 @@
         {
           "id": "tranchee",
           "objective": "Dégage la voie vers l'ouest: suis les rails dans la tranchée, après la barrière.",
+          "doneText": "La tranchée est dégagée.",
           "target": {
             "point": "tw2"
           },
@@ -170,6 +174,7 @@
         {
           "id": "wagon",
           "objective": "Un wagon dort sur la voie de garage. Va voir.",
+          "doneText": "Le wagon de la voie de garage est trouvé.",
           "target": {
             "point": "tw3"
           },
@@ -206,6 +211,7 @@
         {
           "id": "frenes",
           "objective": "Trois frênes barrent la voie, trop gros pour ta hache. Mado, à la forge, saura quoi faire.",
+          "doneText": "Mado veut bien reforger la hache.",
           "target": {
             "villager": "mado"
           },
@@ -237,6 +243,7 @@
         {
           "id": "hache-forgee",
           "objective": "Porte à Mado trois pierres des grèves et deux bûches: elle reforge ta hache.",
+          "doneText": "Mado a reforgé la hache pour les frênes.",
           "target": {
             "villager": "mado"
           },
@@ -285,6 +292,7 @@
         {
           "id": "degager",
           "objective": "Hache forgée en main, retourne aux frênes et ouvre la voie.",
+          "doneText": "Les frênes sont coupés, la voie est libre.",
           "target": {
             "point": "tw3"
           },
@@ -333,6 +341,7 @@
         {
           "id": "semaphore",
           "objective": "Au bout de la voie: le poste d'aiguillage et son signal.",
+          "doneText": "Le poste d'aiguillage est atteint.",
           "target": {
             "point": "po"
           },
@@ -369,6 +378,7 @@
         {
           "id": "bras",
           "objective": "Porte le bras du sémaphore à Mado, avec quatre bûches de frêne pour sa forge.",
+          "doneText": "Mado a son bois pour le sémaphore.",
           "target": {
             "villager": "mado"
           },
@@ -435,6 +445,7 @@
         {
           "id": "pendule",
           "objective": "La pendule du quai est arrêtée. Demande à Firmin depuis quand.",
+          "doneText": "La pendule est arrêtée depuis la fermeture.",
           "target": {
             "villager": "firmin"
           },
@@ -467,6 +478,7 @@
         {
           "id": "version-ambroise",
           "objective": "Ambroise, l'ancien régleur, vit au bout de la Grand-Route. Écoute sa version de « la minute ».",
+          "doneText": "Ambroise a donné sa version de la minute.",
           "target": {
             "villager": "ambroise"
           },
@@ -498,6 +510,7 @@
         {
           "id": "version-firmin",
           "objective": "Retourne voir Firmin: il a sa version, lui aussi.",
+          "doneText": "Firmin a donné sa version de la minute.",
           "target": {
             "villager": "firmin"
           },
@@ -529,6 +542,7 @@
         {
           "id": "odette-sait",
           "objective": "Deux têtes de mule, deux versions. Odette sait tout: demande-lui.",
+          "doneText": "Odette l'a dit: Honorine a tout vu.",
           "target": {
             "villager": "odette"
           },
@@ -560,6 +574,7 @@
         {
           "id": "oeuf",
           "objective": "Cuis un œuf au plat sur le réchaud de la maison, jaune entier, et montre-le à Honorine.",
+          "doneText": "Honorine a admiré l'œuf au plat.",
           "target": {
             "villager": "honorine"
           },
@@ -591,6 +606,7 @@
         {
           "id": "marthe-oeuf",
           "objective": "Porte l'œuf au plat à Marthe, « de la part d'Honorine ». Et regarde bien sa tête.",
+          "doneText": "Marthe a reçu l'œuf d'Honorine.",
           "target": {
             "villager": "marthe"
           },
@@ -623,6 +639,7 @@
         {
           "id": "confidence",
           "objective": "Raconte à Honorine la tête de Marthe: elle te doit une minute.",
+          "doneText": "Honorine a dit la vérité sur la minute.",
           "target": {
             "villager": "honorine"
           },
@@ -654,6 +671,7 @@
         {
           "id": "aveu-ambroise",
           "objective": "Dis à Ambroise ce que tu sais de l'ordre de la Compagnie.",
+          "doneText": "Ambroise a avoué l'ordre de la Compagnie.",
           "target": {
             "villager": "ambroise"
           },
@@ -686,6 +704,7 @@
         {
           "id": "aveu-firmin",
           "objective": "Dis à Firmin que la minute venait d'un ordre.",
+          "doneText": "Firmin sait que la minute était un ordre.",
           "target": {
             "villager": "firmin"
           },
@@ -722,6 +741,7 @@
         {
           "id": "lecon",
           "objective": "La commande veut du poisson. Achille pêche à ses heures: demande-lui une leçon, au fournil.",
+          "doneText": "Achille a prêté une canne.",
           "target": {
             "villager": "achille"
           },
@@ -764,6 +784,7 @@
         {
           "id": "saule",
           "objective": "Suis la berge vers l'ouest: le saule est débité, le chemin de l'Île est ouvert.",
+          "doneText": "Le chemin de l'Île est ouvert.",
           "target": {
             "point": "bw2"
           },
@@ -796,6 +817,7 @@
         {
           "id": "fosse",
           "objective": "Passe les planches jusqu'à la fosse du bief, sur l'Île, et sors deux goujons pour Achille.",
+          "doneText": "Achille a ses deux goujons.",
           "target": {
             "villager": "achille"
           },
@@ -827,7 +849,7 @@
         },
         {
           "id": "commande-jardin",
-          "objective": "À Firmin, en une ou deux fois: quatre œufs, et quatre radis. Sans radis au bout de deux jours, ou hors saison: quatre pommes d'Odette.",
+          "objective": "À Firmin: quatre œufs, et quatre radis, chaque lot dans une même poche. Sans radis en deux jours, ou hors saison: quatre pommes d'Odette.",
           "objectives": [
             {
               "when": [
@@ -836,7 +858,7 @@
                   "key": "aubrune.acte2.legumes-donnes"
                 }
               ],
-              "text": "Pour la commande, à Firmin: il ne reste que quatre œufs. Les légumes sont cochés."
+              "text": "Pour la commande, à Firmin: il ne reste que quatre œufs, dans une même poche. Les légumes sont cochés."
             },
             {
               "when": [
@@ -884,6 +906,7 @@
         {
           "id": "commande-riviere",
           "objective": "Pour la commande: trois goujons, à porter à Firmin sur le quai.",
+          "doneText": "Firmin a les trois goujons de la commande.",
           "target": {
             "villager": "firmin"
           },
@@ -917,6 +940,7 @@
         {
           "id": "commande-bois",
           "objective": "Pour la commande: cinq bûches bien fendues, à porter à Firmin sur le quai.",
+          "doneText": "Firmin a le bois de la commande.",
           "target": {
             "villager": "firmin"
           },
@@ -956,6 +980,7 @@
         {
           "id": "telegraphe",
           "objective": "Quatre conditions sur quatre, ou presque: va le dire à Firmin.",
+          "doneText": "Le train est annoncé pour demain.",
           "target": {
             "villager": "firmin"
           },
@@ -987,6 +1012,7 @@
         {
           "id": "veille-du-train",
           "objective": "Le train passe dans la matinée, entre 8 h et 13 h. D'ici là, sois reposé (au lit s'il le faut) et lavé (la pompe suffit).",
+          "doneText": "Toilette et sommeil: tout est prêt.",
           "target": {
             "point": "maison-lit-g"
           },
@@ -1053,6 +1079,7 @@
         {
           "id": "rosalie",
           "objective": "La mécanicienne te fait signe depuis le quai: elle a quelque chose pour toi.",
+          "doneText": "Rosalie a remis une lettre d'É. Lacombe.",
           "target": {
             "villager": "rosalie"
           },
@@ -1081,7 +1108,8 @@
             },
             {
               "type": "give_money",
-              "amount": 2400
+              "amount": 1200,
+              "to": "duo"
             },
             {
               "type": "play_scene",
@@ -1092,6 +1120,7 @@
         {
           "id": "farce",
           "objective": "Une lettre d'É. Lacombe, postée avant-hier. Montre-la à Firmin.",
+          "doneText": "Firmin a empoché la lettre d'É. Lacombe.",
           "target": {
             "villager": "firmin"
           },

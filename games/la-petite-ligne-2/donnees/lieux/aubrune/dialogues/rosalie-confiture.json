@@ -50,7 +50,6 @@
       "kind": "line",
       "speaker": "rosalie",
       "text": "La cantinière du dépôt de Hautefonte en remplit le fourgon. Deux euros le pot: le prix des mûres qu'il y a dedans.",
-      "emote": null,
       "next": "choix"
     },
     "choix": {
@@ -99,7 +98,6 @@
       "kind": "line",
       "speaker": "rosalie",
       "text": "Pas les sous, ou pas la place dans tes poches. Le pot t'attend: Georgette le garde au frais.",
-      "emote": null,
       "next": null
     }
   }

@@ -155,6 +155,11 @@ export const RENDER_SETTINGS = {
      */
     profile: { minSpan: 8, cell: 0.5 },
     /**
+     * Un volume ajouré (portail ouvert): ses parties relevées par cases de `cell` m, élargies de
+     * `spread` m (l'épaisseur d'un personnage à moitié caché).
+     */
+    hollow: { cell: 0.25, spread: 0.25 },
+    /**
      * Poteaux: ces modèles (un fût mince qui porte une plaque ou des bras) ne s'effacent jamais.
      * Ils ne cachent qu'une tranche du personnage, et effacés ils se lisaient en fantôme au
      * milieu du pré (revue du 2026-12-04, défaut 10: `panneau-6`). Les lampes sur fût en sont

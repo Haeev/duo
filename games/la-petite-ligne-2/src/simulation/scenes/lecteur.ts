@@ -29,6 +29,8 @@ import { applyStepEffects, type StoryHooks } from '../quetes/effets';
 import { sceneKey, sceneSeenOn, storyOf } from '../quetes/faits';
 import { STORY } from '../quetes/reglages';
 import type { Spot } from '../voyage/arrivee';
+import { someoneInTheDark } from '../voyage/noir';
+import { SIM_HZ } from '../noyau/constantes';
 import {
   atGesture,
   canYield,
@@ -394,6 +396,8 @@ interface ActKeys {
   fresh: [boolean, boolean];
   /** Depuis quel pas les commandes de ce joueur sont devinées (messages en retard), `null`: reçues. */
   unheard: [number | null, number | null];
+  /** A-t-on déjà reçu une vraie commande de ce joueur ? Avant, on ne sait rien de sa touche. */
+  heard: [boolean, boolean];
 }
 const actKeys = new WeakMap<WorldState, ActKeys>();
 
@@ -407,12 +411,14 @@ export function readActKeys(sim: SimContext): void {
     held: [true, true],
     fresh: [false, false],
     unheard: [null, null],
+    heard: [false, false],
   };
   for (const p of [0, 1] as const) {
     const input = sim.inputs[p];
     const guessed = input.guessed === true;
     const act = guessed ? keys.held[p] : input.act;
     keys.unheard[p] = guessed ? (keys.unheard[p] ?? sim.world.tick) : null;
+    if (!guessed) keys.heard[p] = true;
     keys.fresh[p] = input.pressed === true || (act && !keys.held[p]);
     keys.held[p] = act;
   }
@@ -425,7 +431,7 @@ function holdsAct(sim: SimContext, player: PlayerIndex): boolean {
   const unheard = keys?.unheard[player] ?? null;
   if (unheard === null) return sim.inputs[player].act;
   const silent = (sim.world.tick - unheard) * sim.dt;
-  return keys?.held[player] === true && silent < SCENE_WAITING.unheardSeconds;
+  return keys?.heard[player] === true && keys.held[player] && silent < SCENE_WAITING.unheardSeconds;
 }
 
 /** Relâchée depuis si peu que le geste tenu continue. */
@@ -477,7 +483,10 @@ function followGesture(
   } else if (gesture.type === 'press')
     down = fresh || (g.down && actKeys.get(sim.world)?.held[player] === true);
   else down = holds || stillHeld(sim, g);
-  if (down && holds) delete g.offSince;
+  // Sans nouvelles, le relâchement se date du début du silence: la marge ne s'ajoute pas.
+  const unheard = actKeys.get(sim.world)?.unheard[player] ?? null;
+  if (unheard !== null && down) g.offSince ??= unheard;
+  else if (down && holds) delete g.offSince;
   // Relâchée et réappuyée entre deux commandes jouées: un second appui, daté de maintenant.
   const again = gesture.type === 'press' && fresh && down && g.down;
   if (down !== g.down || again) {
@@ -492,6 +501,9 @@ function followGesture(
   }
   if (g.since === null) return false;
   const elapsed = (tick - g.since) * sim.dt;
+  if (gesture.type === 'hold' && unheard !== null)
+    // Rien ne s'achève sans nouvelles: la prochaine commande dira s'il tenait encore.
+    return run.parts[part] === true;
   if (gesture.type !== 'press') return elapsed >= gesture.seconds;
   if (window !== undefined && elapsed > window) {
     g.since = null;
@@ -589,6 +601,8 @@ function beatDone(sim: SimContext, run: SceneRun, beat: BeatDef, hooks: StoryHoo
 }
 
 function runBeats(sim: SimContext, hooks: StoryHooks): void {
+  // L'histoire attend l'image des deux joueurs.
+  if (someoneInTheDark(sim.world)) return;
   for (let guard = 0; guard < MAX_INSTANT_BEATS; guard++) {
     const run = sim.world.common.story?.scene ?? null;
     if (run === null) return;
@@ -693,7 +707,19 @@ export function stepScenes(sim: SimContext, hooks: StoryHooks, checkNow: boolean
       if (back !== null) resume(sim, back);
     }
   }
-  if ((sim.world.common.story?.scene ?? null) !== null) runBeats(sim, hooks);
+  const run = sim.world.common.story?.scene ?? null;
+  if (run === null) return;
+  if (someoneInTheDark(sim.world)) holdTime(sim, run);
+  runBeats(sim, hooks);
+}
+
+/** Un joueur ne voit pas encore l'image: les minuteries de la scène reculent d'un pas avec le monde. */
+function holdTime(sim: SimContext, run: SceneRun): void {
+  run.since += 1;
+  if (run.readAt !== undefined) run.readAt += 1;
+  if (run.camera !== null) run.camera.until += 1;
+  // L'invité relit ces heures une fois par seconde: assez pour qu'un regard ne finisse pas avant.
+  if (sim.world.tick % SIM_HZ === 0) sim.touch('common');
 }
 
 /** Le temps que montrait l'écran du joueur quand il a appuyé. */
