@@ -14,7 +14,7 @@ it('garde chaque appui, dans l’ordre, à l’heure du clavier; ni répétition
   const target = new EventTarget();
   const journal = createPressJournal(
     { keysOf: (action: GameAction) => KEYS[action] ?? [] },
-    target,
+    { target },
   );
   const down = (code: string, at: number, repeat = false): void => {
     const event = Object.assign(new Event('keydown'), { code, repeat });
@@ -34,6 +34,25 @@ it('garde chaque appui, dans l’ordre, à l’heure du clavier; ni répétition
     { action: 'slot-2', at: 50 },
   ]);
   expect(journal.take()).toEqual([]);
+});
+
+it('l’action tapée pendant le fondu d’une porte visait la vue d’avant: elle ne compte pas (JK03)', () => {
+  const target = new EventTarget();
+  let passing = false;
+  const journal = createPressJournal(
+    { keysOf: (action: GameAction) => KEYS[action] ?? [] },
+    { target, passing: () => passing },
+  );
+  const down = (code: string): void => {
+    target.dispatchEvent(Object.assign(new Event('keydown'), { code, repeat: false }));
+  };
+  down('Space');
+  passing = true;
+  down('Space');
+  down('Digit2');
+  passing = false;
+  // La barre, elle, ne vise rien: la touche est gardée.
+  expect(journal.take().map((press) => press.action)).toEqual(['act', 'slot-2']);
 });
 
 it('chaque action suivie a sa place dans la file', () => {
@@ -57,7 +76,7 @@ it('un champ de saisie garde ses touches: une note écrite au noir ne joue rien'
   const target = new EventTarget();
   const journal = createPressJournal(
     { keysOf: (action: GameAction) => KEYS[action] ?? [] },
-    target,
+    { target },
   );
   const typed = (from: EventTarget): void => {
     const event = Object.assign(new Event('keydown'), { code: 'Space', repeat: false });

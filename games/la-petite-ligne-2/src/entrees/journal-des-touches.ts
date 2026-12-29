@@ -32,7 +32,17 @@ export const JOURNAL_ACTIONS: readonly GameAction[] = [
 
 export function createPressJournal(
   input: Pick<Input<GameAction>, 'keysOf'>,
-  target: Pick<EventTarget, 'addEventListener'> = window,
+  {
+    target = window,
+    passing = () => false,
+  }: {
+    readonly target?: Pick<EventTarget, 'addEventListener'>;
+    /**
+     * La vue change sous le joueur (porte, nuit): l'action tapée là visait ce qu'il voyait avant.
+     * Rejouée à la lumière, elle ferait ressortir par la porte d'en face, ou se recoucher.
+     */
+    readonly passing?: () => boolean;
+  } = {},
 ): PressJournal {
   let presses: Press[] = [];
   target.addEventListener(
@@ -42,7 +52,8 @@ export function createPressJournal(
       // Même filtre que le SDK: ce qu'on écrit dans une note ne joue pas.
       if (repeat || isTypingTarget(event)) return;
       for (const action of JOURNAL_ACTIONS)
-        if (input.keysOf(action).includes(code)) presses.push({ action, at: timeStamp });
+        if (input.keysOf(action).includes(code) && !(action === 'act' && passing()))
+          presses.push({ action, at: timeStamp });
     },
     { capture: true },
   );

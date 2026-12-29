@@ -305,7 +305,13 @@ export interface GameRenderer {
    * marcher, ni agir, ni lire (`main.ts`). Propre à chaque machine.
    */
   veiled(): boolean;
-  /** Le fondu d'après le noir est fini: l'image est éclairée à plein. */
+  /**
+   * Le joueur ne voit pas ce que ses touches viseraient: au noir (`veiled`), ou pendant qu'une porte
+   * ou la nuit change la vue (`passing`). L'interface, elle, ne se ferme que sur `veiled`.
+   */
+  blind(): boolean;
+  passing(): boolean;
+  /** Tout fondu est fini: l'image est éclairée à plein. */
   lit(): boolean;
   /** Lieu construit et affiché (`null`: aucun), pour annoncer `place_loaded` à l'hôte. */
   placeId(): string | null;
@@ -1590,7 +1596,18 @@ class Engine implements GameRenderer {
   }
 
   lit(): boolean {
-    return !this.cut.running && !this.veiled();
+    return !this.cut.running && !this.veiled() && !this.passage.running && this.sleepFade <= 0;
+  }
+
+  passing(): boolean {
+    if (this.passage.blind) return true;
+    const { seconds, holdPart } = RENDER_SETTINGS.sleepFade;
+    // La nuit: jusqu'au milieu de la remontée.
+    return this.sleepFade > (seconds * (1 - holdPart)) / 4;
+  }
+
+  blind(): boolean {
+    return this.veiled() || this.passing();
   }
 
   frame(dt: number, alpha = 0): void {

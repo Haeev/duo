@@ -8,6 +8,7 @@ import { buildWorld, DEFAULT_MOMENT } from '../../src/atelier/monde';
 import { createPlaceState } from '../../src/simulation/noyau/monde';
 import type { TiledPlace } from '../../src/rendu/lieu/grand-lieu';
 import { InkKit } from '../../src/rendu/encre/index';
+import type { GameEvent } from '../../src/simulation/noyau/evenements';
 import type { GameView } from '../../src/session';
 import { defaultPlayerLook } from '../../src/rendu/personnages/apparence';
 import { gameContent } from '../aides';
@@ -35,7 +36,13 @@ const DT = 1 / 30;
 function start(
   place = 'essai-gare',
   style: 'aplats' | 'encre' = 'aplats',
-): { engine: GameRenderer; world: ReturnType<typeof buildWorld>['world'] } {
+): {
+  engine: GameRenderer;
+  world: ReturnType<typeof buildWorld>['world'];
+  /** Donne un événement de la simulation au moteur. */
+  tell: (event: object) => void;
+} {
+  const listeners: ((event: GameEvent) => void)[] = [];
   const { shapes } = content.settings.start;
   const look = (i: 0 | 1): ReturnType<typeof defaultPlayerLook> =>
     defaultPlayerLook(i, null, shapes, '#d9654f', content.catalogue);
@@ -58,7 +65,10 @@ function start(
     aim: () => null,
     localIndex: () => 0,
     send: () => undefined,
-    onEvent: () => () => undefined,
+    onEvent: (listener) => {
+      listeners.push(listener);
+      return () => undefined;
+    },
   };
   const canvas = {
     clientWidth: 320,
@@ -72,7 +82,10 @@ function start(
     style,
   });
   if (engine === null) throw new Error('moteur non créé');
-  return { engine, world };
+  const tell = (event: object): void => {
+    for (const listener of listeners) listener(event as GameEvent);
+  };
+  return { engine, world, tell };
 }
 
 /** Le faux contexte a-t-il les extensions du rendu encré ? */
@@ -129,6 +142,39 @@ describe('le moteur passe au noir', () => {
     engine.frame(DT);
     expect(light(), 'arrivée').toBe(0);
     settle();
+    engine.dispose();
+  });
+
+  it('une porte ou la nuit éteignent la vue pour les touches, sans couper l’interface (JK03)', () => {
+    const { engine, world, tell } = start();
+    for (let i = 0; i < 40; i++) engine.frame(DT);
+    expect([engine.lit(), engine.blind(), engine.passing()]).toEqual([true, false, false]);
+    /** Joue des images jusqu'à la pleine lumière; rend les secondes à l'aveugle, puis en fondu. */
+    const until = (): { blind: number; dim: number } => {
+      const out = { blind: 0, dim: 0 };
+      for (let i = 0; i < 200; i++) {
+        engine.frame(DT);
+        // L'interface, elle, ne se ferme pas à chaque porte.
+        expect(engine.veiled()).toBe(false);
+        expect(engine.passing()).toBe(engine.blind());
+        if (engine.lit()) return out;
+        out[engine.blind() ? 'blind' : 'dim'] += DT;
+      }
+      throw new Error('jamais éclairé');
+    };
+    world.players[0].body.x += 8;
+    const door = until();
+    expect(door.blind).toBeGreaterThan(0.15);
+    expect(door.blind).toBeLessThan(0.4);
+    expect(door.dim).toBeGreaterThan(0);
+    // L'autre joueur passe une porte: rien ne change ici.
+    world.players[1].body.x += 8;
+    engine.frame(DT);
+    expect([engine.lit(), engine.blind()]).toEqual([true, false]);
+    tell({ type: 'day_started', day: 2, slept: true });
+    const night = until();
+    expect(night.blind).toBeGreaterThan(0.6);
+    expect(night.dim).toBeGreaterThan(0);
     engine.dispose();
   });
 
