@@ -69,6 +69,9 @@ export interface Controls {
 type HandKey = number | 'next' | 'stow';
 type Player = ReadonlyWorld['players'][number];
 
+/** Au-delà (ms), l'écart entre deux pas est une image figée, pas de l'attente. */
+const FROZEN_IMAGE_MS = 250;
+
 const SLOTS: readonly GameAction[] = ['slot-1', 'slot-2', 'slot-3', 'slot-4', 'slot-5'];
 
 /**
@@ -150,7 +153,13 @@ export function createControls(options: ControlsOptions): Controls {
   // relâchée et que le délai en temps réel soit passé: un Espace tardif ne rouvre pas la conversation.
   let actLocked = false;
   let unlockAt = 0;
-  /** Dernier appui d'action donné au noir: son heure (ms) et où en était la partie. */
+  /**
+   * Le noir vécu (ms): l'âge d'un appui se compte dessus. Une image figée par le chargement ne le
+   * périme pas, ni le fondu qui suit (le joueur voit l'image venir, et attend sa touche).
+   */
+  let darkMs = 0;
+  let darkSeen = now();
+  /** Dernier appui d'action donné au noir: quand (`darkMs`) et où en était la partie. */
   let held: { readonly at: number; readonly where: string } | null = null;
   /** De même pour la barre: la dernière touche donnée au noir (1 à 5, suivante, ranger). */
   let heldHand: { readonly at: number; readonly where: string; readonly key: HandKey } | null =
@@ -214,8 +223,11 @@ export function createControls(options: ControlsOptions): Controls {
       const confirm = input.wasPressed('confirm');
       const lit = options.lit?.() ?? true;
       const here = moment(world, local);
+      const time = now();
+      if (veiled) darkMs += Math.min(FROZEN_IMAGE_MS, time - darkSeen);
+      darkSeen = time;
       const kept = (press: { readonly at: number; readonly where: string }): boolean =>
-        now() - press.at < (tuning.veiledActMs ?? 0) && press.where === here;
+        darkMs - press.at < (tuning.veiledActMs ?? 0) && press.where === here;
       // Les touches 1 à 4 répondent aussi à un choix de scène: jamais à l'aveugle.
       const choosing =
         world !== null &&
@@ -226,7 +238,7 @@ export function createControls(options: ControlsOptions): Controls {
         heldHand = null;
         handWanted = undefined;
       } else if (veiled) {
-        if (hand !== null) heldHand = { at: now(), where: here, key: hand };
+        if (hand !== null) heldHand = { at: darkMs, where: here, key: hand };
       } else if (hand !== null) {
         heldHand = null;
         if (choosing && !lit) hand = null;
@@ -240,7 +252,7 @@ export function createControls(options: ControlsOptions): Controls {
       // Un écran qui a la touche, ou qui vient de la rendre, l'a déjà prise pour lui.
       if (nowCaptured || screenHeld) held = null;
       else if (veiled) {
-        if (act) held = { at: now(), where: here };
+        if (act) held = { at: darkMs, where: here };
       } else if (act) {
         // Un appui neuf remplace celui du noir: un seul des deux agit. En plein fondu, il ne répond
         // pas non plus à ce qui commence à peine à se voir.

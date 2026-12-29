@@ -93,6 +93,8 @@ export interface ProbePlayer {
   readonly needs: Readonly<Record<Need, number>>;
   readonly tiers: Readonly<Record<Need, string>>;
   readonly toolbar: readonly ({ readonly item: string; readonly count: number } | null)[];
+  /** Case de la barre en main, `null`: rien. */
+  readonly selected: number | null;
   readonly bag: { readonly id: string } | null;
   readonly gesture: { readonly clip: string; readonly target: string | null } | null;
   readonly talk: { readonly villager: string; readonly node: string } | null;

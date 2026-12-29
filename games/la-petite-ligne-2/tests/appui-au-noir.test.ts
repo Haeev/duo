@@ -30,6 +30,8 @@ interface Bench {
   };
   press(...actions: GameAction[]): void;
   light(): void;
+  /** Le noir dure, image après image. */
+  dark(ms: number): void;
 }
 
 function bench(sim = newSim(content)): Bench {
@@ -71,6 +73,12 @@ function bench(sim = newSim(content)): Bench {
     press(...actions) {
       for (const action of actions.length === 0 ? (['act'] as const) : actions) pressed.add(action);
       controls.step();
+    },
+    dark(ms) {
+      for (let past = 0; past < ms; past += 50) {
+        state.time += 50;
+        controls.step();
+      }
     },
     light() {
       state.veiled = false;
@@ -118,13 +126,30 @@ describe('appui retenu au noir', () => {
 
   it('est oublié au-delà d’une seconde, même après une longue attente', () => {
     expect(INPUT_TUNING.veiledActMs).toBe(1000);
-    for (const wait of [1000, 4000, 180_000]) {
+    for (const wait of [1100, 4000, 180_000]) {
       const t = bench();
       t.press();
-      t.state.time = wait;
+      t.dark(wait);
       t.light();
       expect([wait, t.sent]).toEqual([wait, []]);
     }
+  });
+
+  it('survit à une image figée par le chargement, et au fondu qui suit', () => {
+    const t = bench();
+    t.press();
+    // Une seule image de deux secondes, puis un fondu saccadé.
+    t.state.time += 2000;
+    t.controls.step();
+    t.state.veiled = false;
+    for (let i = 0; i < 4; i++) {
+      t.state.time += 600;
+      t.controls.step();
+    }
+    expect(t.sent).toEqual([]);
+    t.state.lit = true;
+    t.controls.step();
+    expect(t.sent).toEqual(['act']);
   });
 
   it('est oublié sur une pause, une reprise ou une fenêtre quittée', () => {
@@ -244,7 +269,7 @@ describe('touches de la barre au noir', () => {
   it('suit les règles de l’action: une seconde, le même moment, pas d’écran, pas de pause', () => {
     const old = bench();
     old.press('slot-1');
-    old.state.time = 1000;
+    old.dark(1100);
     old.light();
     expect(old.hand).toEqual([]);
 
