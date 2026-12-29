@@ -21,13 +21,15 @@ interface Memory {
   readonly picked: [string | null, string | null];
   /** Le dernier pas où chacun était en plein geste. */
   readonly busy: [number, number];
+  /** Le dernier pas où chacun visait quelque chose. */
+  readonly aimed: [number, number];
 }
 const memories = new WeakMap<object, Memory>();
 
 function memoryOf(world: object): Memory {
   let memory = memories.get(world);
   if (memory === undefined) {
-    memory = { taken: [null, null], picked: [null, null], busy: [-1, -1] };
+    memory = { taken: [null, null], picked: [null, null], busy: [-1, -1], aimed: [-1, -1] };
     memories.set(world, memory);
   }
   return memory;
@@ -43,10 +45,11 @@ export function notePicked(look: Look, player: PlayerIndex, id: string): void {
   memoryOf(look.world).picked[player] = id;
 }
 
-/** À chaque pas: ce joueur est en plein geste. */
-export function noteBusy(look: Look, player: PlayerIndex): void {
-  if (look.world.players[player].gesture !== null)
-    memoryOf(look.world).busy[player] = look.world.tick;
+/** À chaque pas: ce joueur est en plein geste, ou vise quelque chose (`aim`). */
+export function noteStep(look: Look, player: PlayerIndex, aim: string | null): void {
+  const { busy, aimed } = memoryOf(look.world);
+  if (look.world.players[player].gesture !== null) busy[player] = look.world.tick;
+  if (aim !== null) aimed[player] = look.world.tick;
 }
 
 /**
@@ -57,12 +60,27 @@ export function pressedWhileBusy(look: Look, player: PlayerIndex, press: Press):
   return press.target === undefined && press.shown <= memoryOf(look.world).busy[player];
 }
 
+/** L'appui est perdu, et cela se voit: la bulle « Manger » clignote, un appui neuf mange. */
+export const NOT_THE_MEAL: Extract<Verdict, { act: false }> = {
+  act: false,
+  refusal: { reason: 'late', target: null },
+};
+
 /**
- * Ce que ce joueur vise, viserait au pas suivant s'il continue, ou visait au pas d'avant: l'appui
- * sans cible lui était peut-être destiné, il ne mange pas le plat tenu.
+ * L'appui sans cible était peut-être pour autre chose que le plat tenu: ce que ce joueur vise,
+ * viserait au pas suivant s'il continue, ou visait il y a moins de `pickGraceSeconds` (le doigt est
+ * encore parti pour elle, comme pour un objet au sol). Un écran qui date son appui sans rien nommer jouait un geste: s'il n'y en a pas eu ici, l'hôte l'a démenti.
  */
-export function aimAround(look: Look, player: PlayerIndex, aim: Aim | null): Verdict | null {
+export function aimAround(
+  look: Look,
+  player: PlayerIndex,
+  press: Press,
+  aim: Aim | null,
+): Verdict | null {
   if (aim !== null) return late(aim);
+  const last = memoryOf(look.world).aimed[player];
+  const grace = look.content.settings.gestures.pickGraceSeconds * SIM_HZ;
+  if (press.target === undefined || (last >= 0 && press.shown < last + grace)) return NOT_THE_MEAL;
   const { world, content } = look;
   const actor = world.players[player];
   const stride = actor.body.speed / SIM_HZ;
@@ -75,7 +93,7 @@ export function aimAround(look: Look, player: PlayerIndex, aim: Aim | null): Ver
     const players = player === 0 ? ([moved, second] as const) : ([first, moved] as const);
     return aimOf({ content, world: { ...world, players } }, player) !== null;
   };
-  return at(1) || at(-1) ? SILENT : null;
+  return at(1) || at(-1) ? NOT_THE_MEAL : null;
 }
 
 /**

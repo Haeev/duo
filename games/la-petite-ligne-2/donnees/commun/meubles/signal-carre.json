@@ -11,7 +11,17 @@
   "placeable": false,
   "series": null,
   "pourquoi": "Il protège l'entrée du tunnel: « on ne passe pas ».",
-  "bricks": [],
+  "bricks": [
+    {
+      "brick": "read",
+      "verb": "Lire la plaque",
+      "title": "Carré fermé",
+      "rotation": "season",
+      "texts": [
+        "« Arrêt absolu. » Dessous, au crayon: « Et le dimanche ? » Dessous encore: « Aussi. »"
+      ]
+    }
+  ],
   "placement": {
     "family": "exterieur"
   }

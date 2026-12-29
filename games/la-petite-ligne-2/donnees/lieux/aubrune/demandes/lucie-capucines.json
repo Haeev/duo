@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "id": "lucie-capucines",
+  "villager": "lucie",
+  "title": "Trois capucines pour une photo",
+  "item": "capucine",
+  "count": 3,
+  "when": [
+    { "type": "season_is", "seasons": ["summer"] },
+    { "type": "remembered", "key": "aubrune.verrou.v8", "equals": true },
+    {
+      "type": "not",
+      "condition": { "type": "event_is", "events": ["nuit-des-lumignons"], "when": "today" }
+    },
+    {
+      "type": "any",
+      "conditions": [
+        { "type": "not", "condition": { "type": "harvested", "objects": ["jardin-planche-1"] } },
+        { "type": "item_owned", "items": ["capucine"], "count": 3 }
+      ]
+    }
+  ],
+  "ask": [
+    "Ha ! Il me faut de l'orange vif pour une photo. En noir et blanc, oui. Trois capucines, et je te dirai si ça se voit."
+  ],
+  "emote": "joy",
+  "thanks": "Ha ! Trois, et bien orange. Je les photographie tout à l'heure: tout sera gris, et moi je saurai. Tiens, une ficelle, j'en ai trop pour le bouquet.",
+  "reward": {
+    "money": 0,
+    "items": [
+      {
+        "item": "ficelle",
+        "count": 1
+      }
+    ],
+    "bond": 6
+  },
+  "pourquoi": "Lucie photographie. Une cueillette de la planche suffit. Invendables: récompense en objets."
+}

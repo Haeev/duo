@@ -72,13 +72,16 @@ export const HISTOIRE_TEXTS = {
       wait: 'L’heure est passée : {nom} doit finir maintenant, sinon {suite}.',
     },
     again: {
+      any: 'il faudra tout recommencer',
       hour: 'il faudra tout recommencer à {heure}',
-      feast: 'il faudra tout recommencer à la prochaine fête',
+      feast: 'il faudra tout recommencer l’an prochain ({fete})',
     },
     /** La même chose pour une scène rangée derrière une autre: sa carte n'est plus à l'écran. */
     pausedCall: {
       /** Aller à son rendez-vous la rouvre. */
-      way: '« {titre} » : l’heure est passée. {consigne} Sinon, {suite}.',
+      mine: '« {titre} » : l’heure est passée. {consigne} Sinon, {suite}.',
+      /** Sa part est faite: tout dépend de l'autre. */
+      other: '« {titre} » : l’heure est passée. Appelle {nom}, la scène l’attend. Sinon, {suite}.',
       /** Rien ne la rouvre à temps. */
       over: '« {titre} » : l’heure est passée, la scène s’arrête bientôt. Ensuite, {suite}.',
     },
@@ -101,11 +104,11 @@ export const HISTOIRE_TEXTS = {
     hour: '« {titre} » : l’heure est passée et vous n’étiez plus là. Reviens avec ta moitié à {heure}, tout recommencera.',
     feast:
       '« {titre} » : l’heure est passée et vous n’étiez plus là. Ça recommencera à la prochaine fête ({fete}), à {heure}.',
-    /** Les joueurs y sont encore, mais le geste n'est pas fait et l'heure est loin. */
+    /** Quelqu'un y est encore, mais elle n'est pas finie et l'heure est loin. */
     lateHour:
-      '« {titre} » : l’heure est passée, et le geste n’est pas fait. Reviens avec ta moitié à {heure}, tout recommencera.',
+      '« {titre} » : l’heure est passée avant la fin. Reviens avec ta moitié à {heure}, tout recommencera.',
     lateFeast:
-      '« {titre} » : l’heure est passée, et le geste n’est pas fait. Ça recommencera à la prochaine fête ({fete}), à {heure}.',
+      '« {titre} » : l’heure est passée avant la fin. Ça recommencera à la prochaine fête ({fete}), à {heure}.',
   },
   /** Répliques des scènes (bandeau bas, même habillage que le dialogue). */
   line: {

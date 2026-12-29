@@ -15,6 +15,7 @@ import { el, setText, show, toggle } from '../dom';
 import type { paginate, Typewriter } from '../modeles';
 import type { portraitMarkup, silhouettePortraitMarkup } from '../portrait';
 import { TEXTS, fill } from '../textes';
+import { createSpokenZone } from '../zone-dite';
 import type { SceneLineModel, SceneScreenModel } from './modele';
 import { HISTOIRE_SETTINGS } from './reglages';
 import { HISTOIRE_TEXTS } from './textes';
@@ -83,7 +84,7 @@ export function createSceneBand(options: SceneLineOptions, tools: SceneBandTools
   root.append(fade);
 
   const titleText = el('b');
-  const title = el('div', { class: 'scene-title', role: 'status' }, [
+  const title = el('div', { class: 'scene-title', 'aria-hidden': 'true' }, [
     el('span', { class: 'scene-title__eyebrow', text: T.sceneEyebrow }),
     titleText,
   ]);
@@ -99,7 +100,10 @@ export function createSceneBand(options: SceneLineOptions, tools: SceneBandTools
   const plate = el('div', { class: 'dlg__plate' }, [plateToken, plateName]);
   const only = el('span', { class: 'scene-line__only', text: T.onlyYou });
   const sound = el('span', { class: 'scene-line__sound' });
-  const text = el('p', { class: 'dlg__text', 'aria-live': 'polite' });
+  // Écrite lettre à lettre: pour un lecteur d'écran, la zone la dit d'un coup.
+  const text = el('p', { class: 'dlg__text' });
+  const said = createSpokenZone('replique-dite');
+  const titleSaid = createSpokenZone('titre-dit');
   const reads = el('ul', { class: 'scene-line__reads' });
   const nextKey = el('span', { class: 'key' });
   const next = el('div', { class: 'dlg__next' }, [nextKey, el('i')]);
@@ -125,7 +129,7 @@ export function createSceneBand(options: SceneLineOptions, tools: SceneBandTools
   ]);
 
   const layer = el('div', { class: 'scene-say' }, [title, otherCard, band]);
-  root.append(layer);
+  root.append(layer, said.node, titleSaid.node);
   band.hidden = true;
   otherCard.hidden = true;
   title.hidden = true;
@@ -153,6 +157,7 @@ export function createSceneBand(options: SceneLineOptions, tools: SceneBandTools
 
   function startPage(): void {
     writer.start(pages[page] ?? '', reduced());
+    said.say(pages[page] ?? '');
     setText(text, writer.visible);
   }
 
@@ -247,7 +252,10 @@ export function createSceneBand(options: SceneLineOptions, tools: SceneBandTools
   });
 
   function hideLine(): void {
-    if (bandShown) band.hidden = true;
+    if (bandShown) {
+      band.hidden = true;
+      said.say('');
+    }
     bandShown = false;
     otherCard.hidden = true;
   }
@@ -261,6 +269,7 @@ export function createSceneBand(options: SceneLineOptions, tools: SceneBandTools
       if (model === null) {
         hideLine();
         title.hidden = true;
+        titleSaid.say('');
         black = false;
         toggle(fade, 'scene-fade--black', false);
         beatKey = '';
@@ -273,6 +282,7 @@ export function createSceneBand(options: SceneLineOptions, tools: SceneBandTools
         setText(titleText, model.title);
       }
       show(title, now < titleUntil && !blocked);
+      titleSaid.say(title.hidden ? '' : title.textContent);
 
       // Fondu: la durée est celle du temps de la scène quand c'en est un.
       black = model.fade === 'black';
@@ -292,7 +302,10 @@ export function createSceneBand(options: SceneLineOptions, tools: SceneBandTools
         return;
       }
       if (line.audience === 'other') {
-        if (bandShown) band.hidden = true;
+        if (bandShown) {
+          band.hidden = true;
+          said.say('');
+        }
         bandShown = false;
         beatKey = key;
         setText(otherTitle, fill(T.otherOnly, { nom: model.otherName }));
@@ -330,6 +343,8 @@ export function createSceneBand(options: SceneLineOptions, tools: SceneBandTools
     dispose() {
       fade.remove();
       layer.remove();
+      said.node.remove();
+      titleSaid.node.remove();
     },
   };
 }

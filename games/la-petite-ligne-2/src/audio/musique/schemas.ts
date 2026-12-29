@@ -59,6 +59,8 @@ export const WhenSchema = v.strictObject({
   afterSeconds: v.exactOptional(v.pipe(FiniteSchema, v.minValue(0), v.maxValue(60))),
   /** Scènes du lieu, dont une au moins a été vécue jusqu'au bout aujourd'hui. */
   seen: v.exactOptional(v.array(IdSchema)),
+  /** L'histoire emmène le duo ailleurs (`travel_to`), ou l'écran de fin de chapitre est ouvert. */
+  ending: v.exactOptional(v.literal(true)),
   /** Événements du calendrier en cours dans le lieu. */
   events: v.exactOptional(v.array(IdSchema)),
 });
@@ -125,6 +127,11 @@ export const MusicTableSchema = v.strictObject({
   timing: v.strictObject({
     /** Fréquence de décodage (Hz): les fichiers sont lus à cette fréquence, la mémoire en dépend. */
     decodeRate: v.picklist([16000, 24000, 32000, 44100, 48000]),
+    /**
+     * Au lancement, la partie attend les thèmes courts au plus ce délai (s): sans eux, elle
+     * commencerait sans son thème d'arrivée. Au-delà, elle s'ouvre quand même.
+     */
+    openingWaitSeconds: v.pipe(FiniteSchema, v.minValue(0), v.maxValue(10)),
     /** Amorce (s) de chaque côté de la boucle dans les fichiers. */
     preroll: v.pipe(FiniteSchema, v.minValue(0), v.maxValue(4)),
     /** Fondu enchaîné entre deux morceaux, fondu d'entrée et de sortie autour d'un silence (s). */

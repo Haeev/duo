@@ -11,9 +11,9 @@ variantes et états qui pointent vers des modèles livrés. Puis les fiches: tou
 culture a un modèle par stade. Enfin les volumes (`controle_volumes.py`), ce que le client voit
 en tournant autour d'un modèle dans sa visionneuse: aucun trou vu de côté ni de dessus, aucune
 pièce qui flotte à plus d'un centimètre de ce qui la porte, aucune pièce qui en traverse une
-autre de part en part. Sortie: `VERIFICATION recoltables: N erreur(s)`.
+autre de part en part. Sortie: `VERIFICATION recoltables: N erreur(s)` (`reperes` pour `--source reperes-communs`).
 
-    python3 verifier.py <dossier> <donnees/commun> [--sans-volumes] [--seuls id,id]
+    python3 verifier.py <dossier> <donnees/commun> [--sans-volumes] [--seuls id,id] [--source <chaîne>]
 """
 
 import json
@@ -76,10 +76,11 @@ def _volumes(travail):
 
 def main():
     dossier, donnees = sys.argv[1], sys.argv[2]
+    source = sys.argv[sys.argv.index("--source") + 1] if "--source" in sys.argv else SOURCE
     erreurs = []
     manifeste = lire_json(os.path.join(dossier, "decors.json"))
     modeles = manifeste["models"]
-    miens = {i: m for i, m in modeles.items() if m.get("source") == SOURCE}
+    miens = {i: m for i, m in modeles.items() if m.get("source") == source}
     materiaux = manifeste.get("materials", {})
     glbs = {}
     for fichier in sorted({m["file"] for m in miens.values()}):
@@ -185,7 +186,7 @@ def main():
         if len(entree["stages"]) != stades + 1 or len(entree["thirsty"]) != stades:
             erreurs.append(f"culture {ident}: {len(entree['stages'])} modèles pour {stades} stades et la maturité (relancer construire.sh)")
         for modele in entree["stages"] + entree["thirsty"]:
-            if modele not in miens:
+            if modele not in modeles:
                 erreurs.append(f"culture {ident}: modèle « {modele} » absent")
     # Meubles récoltables: le modèle, et ce que la ressource laisse une fois récoltée.
     ressources = {}
@@ -240,7 +241,7 @@ def main():
     if a_reprendre:
         print(f"VOLUMES: {len(a_reprendre)} défaut(s) connus dans {len({d.split(':')[0] for d in a_reprendre})} modèle(s) à reprendre ([volumes] de recoltables.toml)")
 
-    print(f"VERIFICATION recoltables: {len(miens)} modèles, {total} triangles, {len(cultures)} cultures, {recoltables} meubles récoltables, {len(erreurs)} erreur(s)")
+    print(f"VERIFICATION {source.split('-')[0]}: {len(miens)} modèles, {total} triangles, {len(cultures)} cultures, {recoltables} meubles récoltables, {len(erreurs)} erreur(s)")
     sys.exit(1 if erreurs else 0)
 
 

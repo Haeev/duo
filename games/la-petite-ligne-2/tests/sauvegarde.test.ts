@@ -51,6 +51,22 @@ describe('format et migrations', () => {
     expect(world.minutes).toBe(14 * 60 + 5);
   });
 
+  it('une sauvegarde à la forme d’avant (version 2) s’ouvre, rien de changé que la version', () => {
+    const old = referenceSave(2);
+    const read = readSave(old);
+    if (!read.ok) throw new Error(read.reason);
+    expect(read.from).toBe(2);
+    const written = old.data as {
+      progress: { quests: unknown; memory: unknown };
+      players: unknown[];
+    };
+    expect(viaJson(read.world.progress.quests)).toEqual(written.progress.quests);
+    expect(viaJson(read.world.progress.memory)).toEqual(written.progress.memory);
+    // Un jeu resté à la version 2 dit « plus récente », pas « abîmée ».
+    const late = readSave({ dataSchema: DATA_SCHEMA, data: viaJson(read.world) }, MIGRATIONS, 2);
+    expect(late).toMatchObject({ ok: false, kind: 'newer' });
+  });
+
   it('enchaîne les migrations dans l’ordre, et refuse proprement quand une manque ou plante', () => {
     const one = (d: unknown): unknown => ({ ...(d as object), a: 1 });
     const seen: unknown[] = [];

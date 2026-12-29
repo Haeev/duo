@@ -44,7 +44,7 @@ export const RequestSettingsSchema = v.strictObject({
   /** Texte du bouton qui remet l'objet, et de celui qui remet à plus tard (communs, 40 caractères). */
   giveText: LabelSchema,
   laterText: LabelSchema,
-  /** Réponse de l'habitant au second, quand les deux remettent l'objet en même temps: il garde le sien. */
+  /** Réponse de l'habitant au second, quand les deux remettent l'objet en même temps. */
   givenText: TextSchema,
   pourquoi: v.exactOptional(Why),
 });
@@ -86,6 +86,8 @@ export const RequestSchema = v.strictObject({
   emote: v.nullable(v.picklist(EMOTES)),
   /** Réplique de remerciement, dite quand l'objet est remis. */
   thanks: TextSchema,
+  /** Réponse au second quand l'autre vient de la remettre; absent: `givenText` des réglages. */
+  given: v.exactOptional(TextSchema),
   reward: RequestRewardSchema,
   /** Pourquoi cet habitant, pourquoi cet objet (obligatoire: une demande sans raison est retirée). */
   pourquoi: Why,

@@ -29,6 +29,7 @@
   "emote": "question",
   // Remerciement, dit quand l'objet est remis (150 caractères au plus).
   "thanks": "Merci ! Elles sentent le verger. Le contrôleur n'aura rien à dire.",
+  // Facultatif, "given": réponse au second si l'autre vient de la remettre (sinon celle des réglages).
   // Récompense modeste: "money" en centimes (0 permis), "items" (0 à 2 objets), "bond" en points
   // d'amitié (100 = un cœur). Au moins de l'argent ou un objet. Plafonds: demandes.json.
   "reward": { "money": 200, "items": [], "bond": 6 },

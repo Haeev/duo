@@ -132,7 +132,6 @@ mousse = ["#7E9A4E", "#6C8A45", "#8FA858"]
 terre_friche = ["#C9B48C", "#C0AA82", "#D1BD97"]
 terre_billon = ["#B08D62", "#A5835B", "#BA986C"]
 terre_billon_dessus = ["#C29F73"]
-creux = ["#5C4531"]
 terre_mouillee = ["#77593F", "#6C5039", "#826347"]
 terre_mouillee_dessus = ["#8A694B"]
 flaque = ["#7C9AA6"]
@@ -572,7 +571,7 @@ corolle = "violette"
 tiges = 5
 hauteur = 0.5
 graine = 277
-pourquoi = "la planche du cantonnier: violettes, capucines et poireaux montés sur leur butte noire; elle ne ressemble pas à l'herbe folle qui l'entoure, on voit qu'elle se cueille"
+pourquoi = "la planche du cantonnier: feuillage de jardin sur sa butte noire, distinct de l'herbe folle"
 
 # ---------------------------------------------------------------- bois à ramasser
 [[modeles]]
@@ -592,13 +591,6 @@ etats = ["bare"]
 # ---------------------------------------------------------------- repères discrets
 # Fouille: terre remuée et éclats clairs. Pêche: touffe de roseaux et piquet au bord de l'eau.
 # Insectes: grandes ombelles où les papillons se posent.
-[[modeles]]
-id = "dig-spot"
-famille = "repere"
-sorte = "fouille"
-graine = 311
-etats = ["bare"]
-
 [[modeles]]
 id = "fishing-spot"
 famille = "repere"
@@ -1882,7 +1874,7 @@ famille = "mobilier"
 sorte = "lorry-au-ballast"
 graine = 2559
 budget = 500
-pourquoi = "lorry de poseurs laissée contre son tas de ballast (3 x 2 m): le chantier de la tranchée s'est arrêté là"
+pourquoi = "lorry de poseurs et son tas de ballast (3 x 2 m)"
 
 [[modeles]]
 id = "stone-wall-3"
