@@ -9,7 +9,10 @@ import { ramesNow, type TrainPose } from '../src/simulation/monde/trains';
 import { TRAMWAY } from '../src/simulation/tramway/reglages';
 import { boardOf } from '../src/simulation/tramway/lecture';
 import type { RamePose } from '../src/simulation/tramway/rames';
-import { wait } from './aides-l3';
+import { HOOKS } from '../src/simulation/quetes/crochets';
+import { queueScene } from '../src/simulation/scenes/lecteur';
+import { clockStands, sceneHolds } from '../src/simulation/scenes/tenue';
+import { contextOf, wait } from './aides-l3';
 import { HAUTEFONTE, resumed } from './aides-hautefonte';
 import { inTown, tramContent, until } from './aides-tram';
 
@@ -18,6 +21,8 @@ beforeAll(async () => {
   content = await tramContent();
 }, 60_000);
 const h = (hours: number, minutes = 0): number => hours * 60 + minutes;
+
+const SCENE = 'quatre-visas';
 
 /** L'heure ne bouge plus pendant `seconds`, le reste du jeu continue (ce que fait une scène). */
 function freeze(sim: Sim, seconds: number): ReturnType<typeof wait> {
@@ -201,6 +206,38 @@ describe('l’horloge figée par une scène', () => {
     expect(longest).toBeGreaterThan(0);
     expect(longest).toBeLessThanOrEqual(TRAMWAY.pause.most);
     until(sim, sim.world.minutes + 30);
+    expect(pauses(sim)).toBeUndefined();
+  });
+
+  it('une vraie scène d’Hautefonte: l’heure s’arrête aussitôt, la rame en route arrive et attend', () => {
+    const at = busy();
+    const sim = inTown(content, at);
+    wait(sim, 0.1);
+    sim.world.minutes = at;
+    const arriving = rames(sim).filter((r) => r.phase === 'arriving');
+    expect(arriving.length).toBeGreaterThan(0);
+    expect(queueScene(contextOf(sim), SCENE, 0, HOOKS)).toBe(true);
+    wait(sim, 0.1);
+    expect(sceneHolds(contextOf(sim))).toBe(true);
+    expect(clockStands(contextOf(sim))).toBe(true);
+    const { minutes } = sim.world;
+    wait(sim, 5);
+    expect(sim.world.common.story?.scene?.id).toBe(SCENE);
+    expect(sim.world.minutes).toBe(minutes);
+    // La scène est courte: on la rejoue aussitôt, le temps que la rame la plus lente soit à quai.
+    for (let i = 0; i < 350; i += 1) {
+      wait(sim, 0.1);
+      if ((sim.world.common.story?.scene ?? null) === null)
+        queueScene(contextOf(sim), SCENE, 0, HOOKS);
+    }
+    expect(sim.world.minutes - minutes).toBeLessThan(0.5);
+    for (const { key } of arriving)
+      expect(rames(sim).find((r) => r.key === key)?.phase, key).toBe('stopped');
+    expect(rames(sim).every((r) => r.phase === 'stopped')).toBe(true);
+    // La scène finie, l'heure repart et rattrape les rames.
+    Object.assign(sim.world.common.story ?? {}, { scene: null, queue: [] });
+    until(sim, minutes + 25);
+    expect(sim.world.minutes).toBeGreaterThan(minutes + 24);
     expect(pauses(sim)).toBeUndefined();
   });
 

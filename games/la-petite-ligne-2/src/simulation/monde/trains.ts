@@ -59,8 +59,6 @@ export interface TrainPose {
   reachFrom: number;
   reachTo: number;
   readonly vehicles: VehiclePose[];
-  /** Elle finit son mouvement même horloge figée (tramway): elle ne la retient pas. */
-  readonly ownClock?: true;
 }
 
 /** Voie prête à parcourir: points et longueurs cumulées. */
