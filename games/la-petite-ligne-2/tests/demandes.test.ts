@@ -7,7 +7,8 @@ import { describe, expect, it } from 'vitest';
 import { ContentError, loadContent, type Content } from '../src/donnees/charger';
 import { bondOf } from '../src/simulation/dialogues/amitie';
 import { pickDialogue, startTalk, talkView } from '../src/simulation/dialogues/conversation';
-import { basePrice } from '../src/simulation/commerces/prix';
+import { basePrice, offerFor } from '../src/simulation/commerces/prix';
+import { SHOP_TUNING } from '../src/simulation/commerces/reglages';
 import { REQUESTS, requestKey } from '../src/simulation/demandes/reglages';
 import { openRequest, sceneCast, todaysRequest } from '../src/simulation/demandes/lecture';
 import { allowedSeasons } from '../src/simulation/demandes/valider';
@@ -269,9 +270,21 @@ describe('une demande factice', () => {
 
   it('aucune récompense sous ce que le meilleur commerce paie pour l’objet demandé (AB05)', () => {
     const shops = Object.values(content.places[AUBRUNE]?.shops ?? {});
+    // Le prix d'un jour ordinaire: un besoin du jour unique se paie tous les jours (AD02).
+    const ordinary = (shop: (typeof shops)[number], item: string): number => {
+      const always = shop.dailyNeeds?.length === 1 && shop.dailyNeeds[0] === item;
+      return (basePrice(content, shop, item) ?? 0) * (always ? SHOP_TUNING.dailyNeedFactor : 1);
+    };
     const best = (item: string): number =>
-      Math.max(0, ...shops.map((shop) => basePrice(content, shop, item) ?? 0));
-    expect(best('buche')).toBeGreaterThan(100);
+      Math.max(0, ...shops.map((shop) => ordinary(shop, item)));
+    // Le vrai rachat de Basile, deux jours de suite, et non un calcul refait ici.
+    const sim = simAt(content, 7, 4);
+    const basile = shops.find((s) => s.id === 'menuiserie-cornu');
+    if (basile === undefined) throw new Error('menuiserie-cornu');
+    for (let day = 4; day < 11; day++) {
+      sim.world.common.day = day;
+      expect(offerFor(sim, basile, 'buche', 0)?.unit, `jour ${String(day)}`).toBe(best('buche'));
+    }
     for (const { id, item, count, reward } of content.places[AUBRUNE]?.requests?.list ?? []) {
       const paid = reward.items.reduce((n, g) => n + g.count * best(g.item), reward.money);
       expect(paid, id).toBeGreaterThanOrEqual(count * best(item));
