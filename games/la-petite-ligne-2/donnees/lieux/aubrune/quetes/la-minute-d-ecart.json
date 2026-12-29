@@ -1108,7 +1108,8 @@
             },
             {
               "type": "give_money",
-              "amount": 2400
+              "amount": 1200,
+              "to": "duo"
             },
             {
               "type": "play_scene",

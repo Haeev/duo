@@ -3,8 +3,9 @@
 import { describe, expect, it } from 'vitest';
 import type { DialogueDef } from '../src/donnees/schemas/dialogue';
 import { checkDialogues, DIALOGUE_EXCEPTIONS } from '../src/simulation/quetes/valider-dialogues';
+import { givesNotice } from '../src/simulation/quetes/valider';
 import { contentWith } from './aides-l3';
-import { gameDataFiles } from './aides';
+import { gameContent, gameDataFiles } from './aides';
 
 type Json = Record<string, unknown>;
 const FOLDER = 'lieux/aubrune/dialogues';
@@ -170,6 +171,15 @@ describe('contrôle des dialogues au chargement', () => {
     expect(load('bruit-mado', 'a'.repeat(61))).toThrow(/`doneText` fait 61 signes, 60 au plus/);
     expect(load('bruit-mado', 'a'.repeat(60))).not.toThrow();
     expect(load('soufflet', null)).not.toThrow();
+  });
+
+  it('toute étape d’Aubrune qui peut donner un avis a son texte d’étape finie (CQ01)', () => {
+    const steps = Object.values(gameContent().places.aubrune?.quests ?? {}).flatMap((q) =>
+      q.chapters.flatMap((c) => c.steps.map((s) => ({ id: `${q.id}/${s.id}`, s }))),
+    );
+    const told = steps.filter(({ s }) => givesNotice(s));
+    expect(told.length).toBeGreaterThanOrEqual(165);
+    expect(told.filter(({ s }) => (s.doneText ?? '') === '').map(({ id }) => id)).toEqual([]);
   });
 
   it('refuse un réveil au choix sans scène d’avant l’aube', () => {
