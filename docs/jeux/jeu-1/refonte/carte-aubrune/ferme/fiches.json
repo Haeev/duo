@@ -126,7 +126,8 @@
     ],
     "placement": {
      "family": "exterieur"
-    }
+    },
+    "neverFades": true
    },
    "essai": {
     "schema": 1,
@@ -185,12 +186,14 @@
        "bond": "duchesse",
        "resource": "traite-cremeuse",
        "favourite": 1
-      }
+      },
+      "duo": "vache-agitee"
      }
     ],
     "placement": {
      "family": "exterieur"
-    }
+    },
+    "neverFades": true
    },
    "essai": {
     "schema": 1,
@@ -253,6 +256,14 @@
     ],
     "placement": {
      "family": "exterieur"
+    },
+    "neverFades": true,
+    "coat": {
+     "#EFE8DA": "#38332F",
+     "#B5602F": "#38332F",
+     "#F1EBDF": "#EFE8DA",
+     "#BA6633": "#EFE8DA",
+     "#D9A394": "#4A3F3C"
     }
    },
    "essai": {
@@ -312,11 +323,20 @@
        "bond": "reglisse",
        "resource": "traite-cremeuse",
        "favourite": 1
-      }
+      },
+      "duo": "vache-agitee"
      }
     ],
     "placement": {
      "family": "exterieur"
+    },
+    "neverFades": true,
+    "coat": {
+     "#EFE8DA": "#38332F",
+     "#B5602F": "#38332F",
+     "#F1EBDF": "#EFE8DA",
+     "#BA6633": "#EFE8DA",
+     "#D9A394": "#4A3F3C"
     }
    },
    "essai": {
@@ -381,6 +401,13 @@
     ],
     "placement": {
      "family": "exterieur"
+    },
+    "neverFades": true,
+    "coat": {
+     "#EFE8DA": "#B9652F",
+     "#B5602F": "#B9652F",
+     "#F1EBDF": "#A25526",
+     "#BA6633": "#A25526"
     }
    },
    "essai": {
@@ -440,11 +467,19 @@
        "bond": "biscotte",
        "resource": "traite-cremeuse",
        "favourite": 1
-      }
+      },
+      "duo": "vache-agitee"
      }
     ],
     "placement": {
      "family": "exterieur"
+    },
+    "neverFades": true,
+    "coat": {
+     "#EFE8DA": "#B9652F",
+     "#B5602F": "#B9652F",
+     "#F1EBDF": "#A25526",
+     "#BA6633": "#A25526"
     }
    },
    "essai": {
@@ -508,6 +543,13 @@
     ],
     "placement": {
      "family": "exterieur"
+    },
+    "neverFades": true,
+    "coat": {
+     "#EFE8DA": "#F2ECDF",
+     "#B5602F": "#F2ECDF",
+     "#F1EBDF": "#F2ECDF",
+     "#BA6633": "#F2ECDF"
     }
    },
    "essai": {
@@ -567,11 +609,19 @@
        "bond": "lune",
        "resource": "traite-cremeuse",
        "favourite": 1
-      }
+      },
+      "duo": "vache-agitee"
      }
     ],
     "placement": {
      "family": "exterieur"
+    },
+    "neverFades": true,
+    "coat": {
+     "#EFE8DA": "#F2ECDF",
+     "#B5602F": "#F2ECDF",
+     "#F1EBDF": "#F2ECDF",
+     "#BA6633": "#F2ECDF"
     }
    },
    "essai": {
@@ -632,6 +682,14 @@
     ],
     "placement": {
      "family": "exterieur"
+    },
+    "neverFades": true,
+    "coat": {
+     "#EFE8DA": "#8E8C86",
+     "#B5602F": "#8E8C86",
+     "#F1EBDF": "#7B7973",
+     "#BA6633": "#7B7973",
+     "#D9A394": "#4A3F3C"
     }
    },
    "essai": {
@@ -704,6 +762,13 @@
     ],
     "placement": {
      "family": "exterieur"
+    },
+    "neverFades": true,
+    "coat": {
+     "#EFE8DA": "#D3AE82",
+     "#B5602F": "#D3AE82",
+     "#F1EBDF": "#C39C6E",
+     "#BA6633": "#C39C6E"
     }
    },
    "essai": {
@@ -776,6 +841,14 @@
     ],
     "placement": {
      "family": "exterieur"
+    },
+    "neverFades": true,
+    "coat": {
+     "#EFE8DA": "#9C9A94",
+     "#B5602F": "#EFE8DA",
+     "#F1EBDF": "#9C9A94",
+     "#BA6633": "#8E8C86",
+     "#D9A394": "#4A3F3C"
     }
    },
    "essai": {
@@ -848,6 +921,13 @@
     ],
     "placement": {
      "family": "exterieur"
+    },
+    "neverFades": true,
+    "coat": {
+     "#EFE8DA": "#B97C4B",
+     "#B5602F": "#EFE8DA",
+     "#F1EBDF": "#A86D3E",
+     "#BA6633": "#A86D3E"
     }
    },
    "essai": {
@@ -920,6 +1000,14 @@
     ],
     "placement": {
      "family": "exterieur"
+    },
+    "neverFades": true,
+    "coat": {
+     "#EFE8DA": "#F2ECDF",
+     "#B5602F": "#38332F",
+     "#F1EBDF": "#F2ECDF",
+     "#BA6633": "#38332F",
+     "#D9A394": "#4A3F3C"
     }
    },
    "essai": {
@@ -992,6 +1080,13 @@
     ],
     "placement": {
      "family": "exterieur"
+    },
+    "neverFades": true,
+    "coat": {
+     "#EFE8DA": "#BC6F3F",
+     "#B5602F": "#EFE8DA",
+     "#F1EBDF": "#A85F32",
+     "#BA6633": "#A85F32"
     }
    },
    "essai": {
@@ -1064,6 +1159,13 @@
     ],
     "placement": {
      "family": "exterieur"
+    },
+    "neverFades": true,
+    "coat": {
+     "#EFE8DA": "#BC6F3F",
+     "#B5602F": "#EFE8DA",
+     "#F1EBDF": "#A85F32",
+     "#BA6633": "#A85F32"
     }
    },
    "essai": {
@@ -1144,6 +1246,39 @@
   "donnees/commun/meubles/banc-de-ruches.json": {
    "tranche": 2,
    "contenu": {
+    "schema": 1,
+    "id": "banc-de-ruches",
+    "name": "Banc de ruches",
+    "model": "beehives",
+    "size": {
+     "w": 3,
+     "h": 1
+    },
+    "solid": true,
+    "placeable": false,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "harvest",
+      "resource": "ruches",
+      "duo": "cadre-de-miel"
+     },
+     {
+      "brick": "read",
+      "verb": "Écouter",
+      "title": "Au rucher",
+      "texts": [
+       "Un ronron, tout bas, derrière la planche. Elles sont là.",
+       "Ça ronfle comme Paulin après la soupe. En plus appliqué."
+      ],
+      "rotation": "day"
+     }
+    ],
+    "placement": {
+     "family": "exterieur"
+    }
+   },
+   "essai": {
     "schema": 1,
     "id": "banc-de-ruches",
     "name": "Banc de ruches",
@@ -2844,7 +2979,7 @@
    }
   },
   "donnees/commun/meubles/pigeons-du-toit.json": {
-   "tranche": 2,
+   "tranche": 1,
    "contenu": {
     "schema": 1,
     "id": "pigeons-du-toit",
@@ -3123,7 +3258,7 @@
    }
   },
   "donnees/commun/meubles/tas-de-fumier.json": {
-   "tranche": 2,
+   "tranche": 1,
    "contenu": {
     "schema": 1,
     "id": "tas-de-fumier",
@@ -3148,7 +3283,7 @@
    }
   },
   "donnees/commun/ressources/tas-de-fumier.json": {
-   "tranche": 2,
+   "tranche": 1,
    "contenu": {
     "schema": 1,
     "id": "tas-de-fumier",
@@ -4787,6 +4922,104 @@
     }
    }
   },
+  "donnees/commun/gestes-a-deux/vache-agitee.json": {
+   "tranche": 1,
+   "pese_seulement": true,
+   "contenu": {
+    "schema": 1,
+    "id": "vache-agitee",
+    "seconds": 10,
+    "calms": 3,
+    "misses": 2,
+    "hold": {
+     "verb": "Calmer",
+     "at": {
+      "side": "head",
+      "distance": 0.7
+     },
+     "clip": "reach",
+     "item": null
+    },
+    "act": {
+     "verb": "Traire",
+     "at": {
+      "side": "flank",
+      "distance": 0.6
+     },
+     "clip": "pick-low",
+     "item": "seau"
+    },
+    "sign": {
+     "kind": "ears",
+     "calm": [
+      1.2,
+      3.2
+     ],
+     "upset": [
+      0.8,
+      1.6
+     ],
+     "for": "hold"
+    },
+    "texts": {
+     "hold": "Tu lui grattes le front. Regarde ses oreilles.",
+     "act": "Tu ne vois que ton seau. Écoute l'autre.",
+     "miss": "Elle fait un pas. On reprend.",
+     "done": "Le seau est plein. Elle n'a presque pas bougé."
+    }
+   }
+  },
+  "donnees/commun/gestes-a-deux/cadre-de-miel.json": {
+   "tranche": 2,
+   "pese_seulement": true,
+   "contenu": {
+    "schema": 1,
+    "id": "cadre-de-miel",
+    "seconds": 15,
+    "calms": 3,
+    "misses": 2,
+    "hold": {
+     "verb": "Enfumer",
+     "at": {
+      "side": "back",
+      "offset": -0.9
+     },
+     "clip": "reach",
+     "item": "enfumoir",
+     "hand": "right"
+    },
+    "act": {
+     "verb": "Lever le cadre",
+     "at": {
+      "side": "back",
+      "offset": 0
+     },
+     "clip": "reach",
+     "item": "cadre",
+     "hand": "both",
+     "moves": "beehives-toit",
+     "pick": "day"
+    },
+    "sign": {
+     "kind": "hum",
+     "calm": [
+      1.5,
+      3.5
+     ],
+     "upset": [
+      0.8,
+      1.6
+     ],
+     "for": "hold"
+    },
+    "texts": {
+     "hold": "Trois bouffées. Tends l'oreille: basses, elles sont calmes.",
+     "act": "Doucement. Tu ne vois que le cadre.",
+     "miss": "Elles montent. Repose le cadre, attends un souffle.",
+     "done": "Le toit est remis. Elles n'ont rien dit."
+    }
+   }
+  },
   "donnees/lieux/aubrune/dialogues/margot-brume.json": {
    "tranche": 3,
    "contenu": {
@@ -4820,6 +5053,18 @@
       "kind": "line",
       "speaker": "margot",
       "text": "L'un reste ici et sonne la cloche. L'autre suit mes rubans jusqu'au dernier. Il sera au bout. Il est toujours au bout.",
+      "next": "c"
+     },
+     "c": {
+      "kind": "effects",
+      "effects": [
+       {
+        "type": "remember",
+        "key": "aubrune.ferme.brume",
+        "value": "perdu",
+        "by": "duo"
+       }
+      ],
       "next": null
      }
     }
@@ -5039,42 +5284,12 @@
       "title": "Les rubans de Margot",
       "steps": [
        {
-        "id": "margot",
-        "objective": "La brume est tombée sur les champs. Margot cherche quelqu'un des yeux.",
-        "doneText": "Paulin est au bout des rubans.",
+        "id": "aller",
+        "objective": "Margot cherche quelqu'un des yeux: parle-lui. Puis l'un sonne la cloche, l'autre suit les rubans jusqu'à Paulin.",
+        "doneText": "Paulin rentre au son de la cloche.",
         "target": {
          "villager": "margot"
         },
-        "done": [
-         {
-          "type": "talked",
-          "dialogue": "margot-brume",
-          "node": "b"
-         }
-        ],
-        "together": false,
-        "onStart": [
-         {
-          "type": "remember",
-          "key": "aubrune.ferme.brume",
-          "value": "ouvert",
-          "by": "duo"
-         }
-        ],
-        "onDone": [
-         {
-          "type": "remember",
-          "key": "aubrune.ferme.brume",
-          "value": "perdu",
-          "by": "duo"
-         }
-        ]
-       },
-       {
-        "id": "cloche",
-        "objective": "L'un sonne la cloche de la cour. L'autre part dans la brume, de ruban en ruban, jusqu'au dernier. Parlez-vous.",
-        "doneText": "La cloche a porté jusqu'au bout des rangs.",
-        "target": null,
         "done": [
          {
           "type": "weather_is",
@@ -5089,37 +5304,24 @@
           "who": "one"
          },
          {
-          "type": "reach",
-          "point": "bout-des-rubans",
-          "radius": 4,
-          "who": "one"
-         }
-        ],
-        "together": false,
-        "onStart": [],
-        "onDone": []
-       },
-       {
-        "id": "paulin",
-        "objective": "Paulin est au dernier ruban. Dis-lui bonsoir, comme si de rien n'était.",
-        "doneText": "Paulin rentre au son de la cloche.",
-        "target": {
-         "villager": "paulin"
-        },
-        "done": [
-         {
           "type": "talked",
-          "dialogue": "paulin-brume",
-          "node": "b"
+          "dialogue": "paulin-brume"
          }
         ],
         "together": false,
-        "onStart": [],
+        "onStart": [
+         {
+          "type": "remember",
+          "key": "aubrune.ferme.brume",
+          "value": "ouvert",
+          "by": "duo"
+         }
+        ],
         "onDone": []
        },
        {
-        "id": "retour",
-        "objective": "Ramène Paulin à la cour, de ruban en ruban.",
+        "id": "cour",
+        "objective": "Ramenez Paulin à la cour, de ruban en ruban.",
         "doneText": "Paulin est rentré. Personne n'en parlera.",
         "target": {
          "point": "pied-de-la-cloche"
@@ -5315,7 +5517,7 @@
   },
   "cow": {
    "tranche": 1,
-   "taille": "2,64 m du mufle à la queue, 1,37 m au garrot; quatre jambes, tête et queue mobiles; une robe = quatre teintes",
+   "taille": "2,80 m du mufle à la queue, 1,37 m au garrot; quatre jambes, tête et queue mobiles; une robe = quatre teintes",
    "octets": 33299,
    "mesure": true,
    "fiche": {
@@ -5324,7 +5526,7 @@
     "family": "mobilier",
     "file": "aubrune-ferme.glb",
     "size": {
-     "d": 2.64,
+     "d": 2.8,
      "h": 1.37,
      "w": 0.75
     },
@@ -5409,7 +5611,7 @@
    }
   },
   "dung-heap": {
-   "tranche": 2,
+   "tranche": 1,
    "taille": "1,9 m, 90 cm de haut, paille sur le dessus, une fourche plantée",
    "octets": 8000,
    "mesure": false,
@@ -5703,15 +5905,15 @@
     },
     {
      "item": "lait-cremeux",
-     "price": 260
+     "price": 300
     },
     {
      "item": "caille-aux-mures",
-     "price": 490
+     "price": 570
     },
     {
      "item": "creme-aux-noisettes",
-     "price": 470
+     "price": 550
     }
    ]
   },
@@ -5721,11 +5923,11 @@
    "lignes": [
     {
      "item": "miel",
-     "price": 300
+     "price": 380
     },
     {
      "item": "gouter",
-     "price": 520
+     "price": 600
     }
    ]
   },
