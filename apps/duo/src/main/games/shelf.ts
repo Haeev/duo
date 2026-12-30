@@ -152,6 +152,11 @@ export class GameShelf {
     return this.held.has(id);
   }
 
+  /** Abîmé en apparence seulement: un autre programme retient ses fichiers, et rien ne dit qu'ils sont faux. */
+  isRetained(id: string): boolean {
+    return this.isBroken(id) && this.held.has(id) && !this.spoilt.has(id);
+  }
+
   private mayBeHeld(id: string): boolean {
     return this.late || this.held.has(id) || this.held.has('*');
   }

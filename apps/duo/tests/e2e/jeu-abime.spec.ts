@@ -488,3 +488,44 @@ test('jeu tombé en pleine partie, abîmé: la fenêtre le dit, avec la raison',
   await fits(page, 'jeu-tombe-abime');
   await page.close();
 });
+
+test('jeu retenu par un autre programme: la fenêtre et la carte ne le disent pas abîmé (GF01)', async () => {
+  const page = await open('jeu-retenu');
+  await expect(page.getByTestId('jeu-trouve-abime')).toHaveText(
+    /Un autre programme retient les fichiers de Jeu témoin, souvent l.antivirus\s: le salon s.est fermé\. Duo réessaie tout seul\. Tes sauvegardes ne sont pas touchées\./,
+  );
+  await expect(page.getByText(/abîmé/i)).toHaveCount(0);
+  await fits(page, 'jeu-retenu');
+  await page.waitForTimeout(350);
+  await page.keyboard.press('Escape');
+  await page.close();
+  const shelf = await open('jeu-retenu-plante');
+  await expect(shelf.getByTestId('arret-jeu-abime')).toContainText(
+    /retient les fichiers.*tout seul/,
+  );
+  await expect(shelf.getByText(/abîmé/i)).toHaveCount(0);
+  await shelf.close();
+});
+
+test('jeu retenu: la carte, la version récente et l’invitation (GF01)', async () => {
+  const page = await open('invitation-jeu-retenu');
+  await expect(page.getByTestId('invitation-bloquee-raison')).toContainText(
+    /retient les fichiers.*Duo réessaie tout seul.*rejoindre Sacha dès que ce sera débloqué/,
+  );
+  await page.waitForTimeout(350);
+  await page.keyboard.press('Escape');
+  await page.getByTestId('onglet-bibliotheque').click();
+  await expect(page.getByTestId('abime-jeu-temoin-texte')).toHaveText(
+    /Duo réessaie d.ouvrir Jeu témoin…/,
+  );
+  await expect(page.getByTestId('abime-jeu-temoin')).toContainText('Retenu par un autre programme');
+  await expect(page.getByText(/abîmé/i)).toHaveCount(0);
+  await fits(page, 'carte-retenue');
+  await page.close();
+  const newer = await library('recente-retenue');
+  await expect(newer.getByTestId('recente-abimee-jeu-temoin')).toContainText(
+    /retient la version plus récente.*En attendant, tu joues à la version 1\.0\.0/,
+  );
+  await expect(newer.getByText(/abîmé/i)).toHaveCount(0);
+  await newer.close();
+});
