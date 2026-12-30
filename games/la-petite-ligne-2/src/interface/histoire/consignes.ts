@@ -133,8 +133,7 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
   const notices = createNotices();
   /**
    * Les scènes rangées dont le dernier appel a paru à l'écran, avec le jour où leur heure a fini.
-   * Jamais vidé: l'invité ne reçoit pas la liste entière, seul ce jour vaut pareil sur les deux
-   * machines.
+   * Jamais vidé: une scène reprise puis rangée de nouveau ne redit pas son appel.
    */
   const called = new Set<string>();
   /** Les scènes que ce joueur a vues commencer, avec le jour. */
@@ -202,8 +201,8 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
 
   /**
    * L'heure d'une ouverture de fête passe sans que la scène se soit lancée: personne d'autre ne le
-   * dirait. Commencée puis abandonnée, c'est l'hôte qui l'annonce (`scene_ended`): l'invité, qui ne
-   * reçoit une scène rangée qu'à son dernier appel, se souvient de l'avoir vue commencer.
+   * dirait. Commencée puis abandonnée, c'est l'hôte qui l'annonce (`scene_ended`): l'invité, à qui
+   * les scènes rangées ne parviennent ni à l'embarquement ni en voyage, se souvient de l'avoir vue.
    */
   function tellFeasts(world: ReadonlyWorld, now: number): void {
     const { content } = options;

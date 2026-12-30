@@ -529,7 +529,10 @@ export function castStays(look: Place, def: SceneDef, run: SceneRun, villager: s
   return v !== undefined && v.life?.pose !== 'walk' && nearStage(look, def, run, v.body);
 }
 
-/** Scènes rangées dont le dernier appel court. Chez l'hôte seul: l'invité ne reçoit que celles-là. */
+/**
+ * Scènes rangées dont le dernier appel court. Chez l'hôte seul : son début renvoie la tranche
+ * « commun ». L'invité reçoit toutes les scènes rangées et calcule l'appel lui-même.
+ */
 const calling = new WeakSet<SceneRun>();
 
 export function isCalling(run: SceneRun): boolean {
