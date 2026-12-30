@@ -17,6 +17,7 @@ import type { GameEvent } from '../../simulation/noyau/evenements';
 import { dbToGain } from '../espace';
 import { changedFields, keepFields } from '../../plateforme/champs-valides';
 import { generalVolumeOf } from '../general';
+import { createSoundReader } from '../lecture';
 import { isCalm, loopPosition } from './calme';
 import {
   choose,
@@ -189,18 +190,21 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
       return decoder.decodeAudioData(await response.arrayBuffer());
     });
 
+  /** Fichiers d'abord ratés, enfin là: le prochain chargement de leur air les prend. */
+  const rescued = new Map<string, AudioBuffer>();
+  const files = createSoundReader({
+    family: 'musique',
+    assetUrl: options.assetUrl,
+    load,
+    warn,
+    recovered,
+  });
+
   async function loadFile(file: string): Promise<AudioBuffer | null> {
-    const url = options.assetUrl(file);
-    if (url === null) {
-      warn(`musique: fichier absent: ${file}`);
-      return null;
-    }
-    try {
-      return await load(url);
-    } catch (error) {
-      warn(`musique: fichier illisible: ${file} (${String(error)})`);
-      return null;
-    }
+    const buffer = rescued.get(file);
+    if (buffer === undefined) return files.read(file);
+    rescued.delete(file);
+    return buffer;
   }
 
   const tracks = new Map<string, Promise<Loaded | null>>();
@@ -225,6 +229,28 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
     });
     tracks.set(id, pending);
     return pending;
+  }
+
+  /** Un fichier raté est enfin là: son air se recharge, et reprend entier s'il joue ou devrait jouer. */
+  function recovered(file: string, buffer: AudioBuffer): void {
+    if (disposed) return;
+    for (const [id, def] of Object.entries(table.jingles))
+      if (def.file === file) jingles.set(id, buffer);
+    for (const [id, def] of Object.entries(table.tracks)) {
+      if (!Object.values(def.stems).some((stem) => stem.file === file)) continue;
+      tracks.delete(id);
+      const index = decoded.indexOf(id);
+      if (index >= 0) decoded.splice(index, 1);
+      if (pacerTrackNow() !== id) continue;
+      rescued.set(file, buffer);
+      if (active?.track === id) {
+        // Il jouait sans cette tige: il repart au même endroit, avec elle.
+        release(active, timing.resyncFadeSeconds);
+        active = null;
+        resyncing = true;
+      }
+      follow(id);
+    }
   }
 
   /** Libère les morceaux décodés les plus anciens (jamais celui qui joue ou s'éteint). */
@@ -446,14 +472,24 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
 
   /** Depuis combien de temps (s) un thème prêt à sonner attend l'image; borné, sinon la musique ne viendrait plus. */
   let darkFor = 0;
+  /** Images de ce noir: la première a chargé le lieu, elle ne compte pas; la première longue, en partie. */
+  let darkFrames: 'none' | 'counted' | 'stalled' = 'none';
   const seen = (): boolean => lit() || darkFor >= LISTENING.table.darkWaitSeconds;
   function countDark(dt: number): void {
-    if (theme === null || lit()) darkFor = 0;
-    else if (!paused() && clock >= theme.at) {
-      const { darkWaitSeconds: most } = LISTENING.table;
-      if (darkFor < most && darkFor + dt >= most)
+    if (theme === null || lit()) {
+      darkFor = 0;
+      darkFrames = 'none';
+      return;
+    }
+    const { darkWaitSeconds: most, longestFrameSeconds: longest } = LISTENING.table;
+    const before = darkFrames;
+    if (before !== 'stalled')
+      darkFrames = before === 'counted' && dt > longest ? 'stalled' : 'counted';
+    if (!paused() && clock >= theme.at) {
+      const counted = before === 'none' ? 0 : before === 'stalled' ? dt : Math.min(dt, longest);
+      if (darkFor < most && darkFor + counted >= most)
         warn(`musique: image noire depuis ${String(most)} s, le thème part quand même`);
-      darkFor += dt;
+      darkFor += counted;
     }
   }
 
@@ -716,6 +752,7 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
   function frame(dt: number): void {
     if (disposed) return;
     clock += dt;
+    files.frame(dt);
     if (paused()) {
       if (view.world() === null) joining = true;
       // À la reprise, l'air du trajet a le temps de s'éteindre avant lui.
