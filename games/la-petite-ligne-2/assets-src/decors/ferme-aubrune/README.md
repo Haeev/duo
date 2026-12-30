@@ -29,19 +29,26 @@ Le veau à part coûte 26 928 octets. Sans lui, la vache réduite à 57 % est gr
 
 ## Les robes
 
-Un seul modèle. Quatre teintes le font changer de nom: `fond`, `tache`, `raie`, `dos` (et le mufle). Le jeu remplacera ces teintes à la création de chaque bête. Une robe de plus est une ligne de `[robes]`.
+Un seul modèle, livré aux teintes de Duchesse. Elles sont toutes différentes, même quand l'œil ne le voit pas (`fond` et `raie`, `tache` et `dos`), pour que chacune se remplace à part. En jeu, une bête est une fiche de meuble avec `coat` (la robe) et `neverFades` (elle ne s'efface pas): recette dans `donnees/commun/meubles/README.md`, « Une bête ». Planche `cinq-robes-un-modele.webp`: cinq vaches d'un seul modèle, rendues par le jeu, Duchesse pleine devant l'habitante.
+
+| Teinte du modèle  | Réglisse  | Biscotte  | Lune      | Comtesse  |
+| ----------------- | --------- | --------- | --------- | --------- |
+| `#EFE8DA` (fond)  | `#38332F` | `#B9652F` | `#F2ECDF` | `#8E8C86` |
+| `#B5602F` (tache) | `#38332F` | `#B9652F` | `#F2ECDF` | `#8E8C86` |
+| `#F1EBDF` (raie)  | `#EFE8DA` | `#A25526` | `#F2ECDF` | `#7B7973` |
+| `#BA6633` (dos)   | `#EFE8DA` | `#A25526` | `#F2ECDF` | `#7B7973` |
+| `#D9A394` (mufle) | `#4A3F3C` |           |           | `#4A3F3C` |
 
 ## La marche
 
 Pas de clip ni de squelette: chaque jambe est un fût à part du ventre, hanche et genou à la même hauteur (`ALLURE`). C'est ce que `src/rendu/circulation/allure.ts` attend: il plie les jambes selon le chemin parcouru, le pied posé ne glisse pas, sans appel de dessin de plus. Le réglage `ground` y dit la part de la foulée où le pied reste au sol: 0,5 au trot (le fiacre), 0,75 au pas. **Aucun lieu du jeu ne s'en sert encore:** seule la page d'essai `src/rendu/demo-circulation/` anime le fiacre. Le brancher sur une bête reste à écrire.
 
 - Foulée de 1,45 m (veau: 0,8 m). À 1,2 m/s, les 44 m de la barrière à l'étable durent 37 s.
-- La tête (`<modèle>-tete`, axe x) se baisse de 74 degrés pour brouter; la queue (`<modèle>-queue`, axe z) se balance. Trois appels de dessin par vache, comme prévu au plan.
+- La tête (`<modèle>-tete`, axe x) se baisse de 74 degrés pour brouter; la queue (`<modèle>-queue`, axe z) se balance (`src/rendu/lieu/betes.ts`, pas encore branché dans le moteur). Trois appels de dessin par vache, comme prévu au plan.
 
 ## À décider ou à faire avant de livrer
 
 - **Sens.** Le modèle regarde le sud (+z), comme toutes les façades. Le plan compte la tête à l'ouest à la rotation 0 et une emprise de 3 x 1: la fiche serait de 1 x 3, et les rotations du plan sont à décaler d'un quart de tour.
-- **Robe en jeu, tête, queue et marche:** codes dans `src/rendu`, non écrits.
-- **L'effacement.** Une bête entre la caméra et le joueur s'efface à 16 %, comme tout décor assez haut (`occultation.ts`): on voit une vache fantôme. Voulu pour un mur, à décider pour une vache.
+- **Tête, queue et marche:** codes dans `src/rendu`, à brancher.
 - La vache mesure 2,80 m du mufle à la queue, pour 2,5 m au plan: encolure allongée pour que le mufle touche l'herbe, tête à 1,40 pour se lire de haut (comparée à 1,18 dans `echelle-tete-118-ou-140.webp`, à côté de la planche).
 - `construire.sh`, l'entrée au manifeste et les fiches de meubles viendront à la livraison.

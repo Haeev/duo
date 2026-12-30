@@ -55,7 +55,9 @@ describe('allure au pas', () => {
     for (const u of [0.75, 1]) {
       const before = legAt(WALK, (u - 1e-6) * WALK.stride, 0);
       const after = legAt(WALK, (u + 1e-6) * WALK.stride, 0);
-      before.forEach((value, i) => expect(after[i]).toBeCloseTo(value, 4));
+      before.forEach((value, i) => {
+        expect(after[i]).toBeCloseTo(value, 4);
+      });
     }
   });
 

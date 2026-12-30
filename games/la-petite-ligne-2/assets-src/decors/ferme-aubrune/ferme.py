@@ -84,7 +84,7 @@ def _jambes(s: Atelier, a: dict, robe: Robe, sabot, rayons):
 def _tete(s: Atelier, t: Teintes, robe: Robe, ident, pivot, e, cornes: bool, oreille):
     """Encolure, crâne en coin et mufle carré, oreilles à l'horizontale; `e`: échelle du crâne."""
     px, py, pz = pivot
-    with s.noeud(f"{ident}-tete", pivot, axe="x", debattement=62):
+    with s.noeud(f"{ident}-tete", pivot, axe="x", baissee=74, levee=0):
         s.tube([(0, py - 0.03 * e, pz - 0.12 * e, 0.2 * e), (0, py + 0.05 * e, pz + 0.2 * e, 0.15 * e), (0, py + 0.09 * e, pz + 0.38 * e, 0.12 * e)], 6, "etoffe", robe.fond, bouts=(True, False))
         zc, yc = pz + 0.34 * e, py + 0.12 * e
         coupes = [(zc - 0.06 * e, 0.11 * e, yc + 0.12 * e, yc - 0.1 * e), (zc + 0.1 * e, 0.12 * e, yc + 0.1 * e, yc - 0.13 * e), (zc + 0.32 * e, 0.075 * e, yc - 0.03 * e, yc - 0.17 * e), (zc + 0.42 * e, 0.09 * e, yc - 0.06 * e, yc - 0.19 * e)]
@@ -103,7 +103,7 @@ def _tete(s: Atelier, t: Teintes, robe: Robe, ident, pivot, e, cornes: bool, ore
         for cote in (-1, 1):
             x, long, large = cote * 0.1 * e, *oreille
             y, z = yc + 0.04 * e, zc - 0.02 * e
-            s.morceau([(x, y, z), (x + cote * long * 0.55, y + 0.01, z + large), (x + cote * long, y - 0.06, z), (x + cote * long * 0.5, y + 0.03, z - large)], [(0, 1, 2, 3)], "etoffe", robe.tache, double=True, envers=t.un("mufle"))
+            s.morceau([(x, y, z), (x + cote * long * 0.55, y + 0.01, z + large), (x + cote * long, y - 0.06, z), (x + cote * long * 0.5, y + 0.03, z - large)], [(0, 1, 2, 3)], "etoffe", robe.tache, double=True, envers=t.un("oreille"))
             oeil = [(cote * 0.121 * e, yc + 0.03 * e, zc + 0.07 * e), (cote * 0.121 * e, yc - 0.015 * e, zc + 0.1 * e), (cote * 0.112 * e, yc + 0.03 * e, zc + 0.14 * e)]
             s.morceau(oeil, [(0, 1, 2)], "etoffe", t.un("oeil"), coeur=(0, yc, zc + 0.1 * e))
             if cornes:
