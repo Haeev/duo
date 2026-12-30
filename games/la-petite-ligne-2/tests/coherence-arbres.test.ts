@@ -525,19 +525,15 @@ describe('quatrième relecture de la règle des arbres', () => {
 });
 
 describe('la recette de l’îlot du README, sur les trois lieux', () => {
+  // L'arbre est factice et sa case choisie dans la carte: un arbre réel finit par être corrigé.
   it.each([
-    ['aubrune', 'cour', 198.5, 111.5],
-    ['hautefonte', 'cour', 189.5, 326.5],
-    ['combe-veilleuse', 'chemin', 32.5, 147.5],
+    ['aubrune', 'cour', 'place'],
+    ['hautefonte', 'cour', 'trottoir'],
+    ['combe-veilleuse', 'chemin', 'place'],
   ] as const)(
-    '%s, parcelle « %s »: l’alerte tombe, aucune autre case ne change',
-    async (lieu, nature, x, y) => {
-      const rect: [number, number, number, number] = [
-        Math.floor(x - 0.4),
-        Math.floor(y - 0.4),
-        2,
-        2,
-      ];
+    '%s, parcelle « %s » sur « %s »: l’alerte tombe, aucune autre case ne change',
+    async (lieu, nature, pavage) => {
+      let rect: [number, number, number, number] = [0, 0, 0, 0];
       const sols = async (ilot: boolean) => {
         const plan = lirePlan(dossierPlan(lieu));
         if (ilot) plan.sols.parcelles.push({ nom: 'ilot-essai', rect, couleur: '#77aa55', nature });
@@ -550,28 +546,31 @@ describe('la recette de l’îlot du README, sur les trois lieux', () => {
         return { c, cases };
       };
       const avant = await sols(false);
+      const juge = (c: CarteArbres, x: number, y: number) =>
+        controlerArbres({ ...c, objects: [arbre(x, y)] }, FICHES).map((d) => d.regle);
+      // La première case pavée, entourée du même pavé, où seul le pavé nu est reproché.
+      const { width } = avant.c;
+      const trouvee = avant.cases.findIndex(
+        (_sol, i) =>
+          [-width - 1, -width, -width + 1, -1, 0, 1, width - 1, width, width + 1].every(
+            (d) => avant.cases[i + d] === pavage,
+          ) &&
+          juge(avant.c, (i % width) + 0.5, Math.floor(i / width) + 0.5).join() === 'arbre-pave',
+      );
+      expect(trouvee).toBeGreaterThanOrEqual(0);
+      const x = (trouvee % width) + 0.5;
+      const y = Math.floor(trouvee / width) + 0.5;
+      rect = [Math.floor(x - 0.4), Math.floor(y - 0.4), 2, 2];
       const apres = await sols(true);
       const ailleurs = apres.cases.filter((sol, i) => {
-        const cx = i % apres.c.width;
-        const cy = Math.floor(i / apres.c.width);
+        const cx = i % width;
+        const cy = Math.floor(i / width);
         const dedans = cx >= rect[0] && cx < rect[0] + 2 && cy >= rect[1] && cy < rect[1] + 2;
         return !dedans && sol !== avant.cases[i];
       });
       expect(ailleurs).toEqual([]);
-      const { fiches } = await carteDuLieu(lieu);
-      // Sans grille d'arbre: c'est l'îlot seul qu'on juge.
-      const juge = (c: CarteArbres) =>
-        controlerArbres(
-          {
-            ...c,
-            objects: c.objects.filter((o) => fiches.get(o.type)?.model !== 'tree-grate'),
-          },
-          fiches,
-        )
-          .filter((d) => d.x === x && d.y === y)
-          .map((d) => d.regle);
-      expect(juge(avant.c)).toContain('arbre-pave');
-      expect(juge(apres.c)).not.toContain('arbre-pave');
+      expect(juge(avant.c, x, y)).toContain('arbre-pave');
+      expect(juge(apres.c, x, y)).not.toContain('arbre-pave');
     },
     180_000,
   );

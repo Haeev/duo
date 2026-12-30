@@ -125,6 +125,19 @@ export function read(
   return events;
 }
 
+/** « Onze portes » sur le palier, jusqu'au bout: l'un compte au fond du couloir, l'autre lit le plan. */
+export function countDoors(sim: Sim): GameEvent[] {
+  const points = sim.content.places[HAUTEFONTE]?.map.points ?? {};
+  const events = read(sim, awaiting(sim));
+  const run = sim.world.common.story?.scene;
+  if (run === null || run === undefined) throw new Error('aucune scène');
+  Object.assign(sim.world.players[run.roleA].body, points['couloir-511']);
+  wait(sim, 0.1);
+  for (const p of BOTH) events.push(...act(sim, p, { type: 'scene_choose', option: 1 }));
+  events.push(...read(sim, () => sim.world.common.story?.scene?.id !== run.id));
+  return events;
+}
+
 export const awaiting = (sim: Sim) => (): boolean =>
   sceneView(sim.world, sim.content, 0)?.beat.kind === 'await';
 

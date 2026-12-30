@@ -12,6 +12,8 @@ import type {
   TramServiceDef,
   TramStopDef,
 } from '../../donnees/schemas/tramway';
+import type { StepCondition } from '../../donnees/schemas/quete';
+import type { SceneDef } from '../../donnees/schemas/scene';
 import type { DeepReadonly } from '../../etat/monde';
 import type { TramRide } from '../../etat/tramway';
 import type { Look } from '../briques/types';
@@ -19,6 +21,7 @@ import { ramesNow } from '../monde/trains';
 import { MINUTES_PER_DAY } from '../noyau/constantes';
 import { evaluateAll } from '../regles/conditions';
 import { evaluateStepAll } from '../quetes/conditions';
+import { activeSteps } from '../quetes/moteur';
 import { sceneSeenOn } from '../quetes/faits';
 import { inWindow } from '../scenes/attente';
 import {
@@ -34,6 +37,7 @@ import { doorRefusal } from '../lieux/portes';
 import { doorChain } from '../lieux/traversee';
 import { stopOpen } from './liaisons';
 import { minutesUntil } from '../rue/lecture';
+import { inTheDark } from '../voyage/noir';
 import { playerFactKey, recall } from '../regles/memoire';
 import { rideOf, sameRide } from './places';
 import { rameOfTrip, secondsPerMinute, visibleAround } from './rames';
@@ -458,6 +462,8 @@ export function awayOf(
 /** Une scène qui attend, là où est ce joueur, que l'autre descende du tram. */
 export interface SceneKept {
   readonly scene: string;
+  /** Une étape ouverte l'attend (`advancesStep`); faux: un moment à deux, et l'histoire avance sans lui. */
+  readonly needed: boolean;
   /** Elle demande les deux sur place: elle ne part que quand l'autre a rejoint celui-ci. */
   readonly both: boolean;
   /** L'heure où l'autre descend du tram: celle où elle part, si elle n'en demande qu'un (`both`). */
@@ -485,6 +491,29 @@ function shutAt(
   return null;
 }
 
+/** Une étape ouverte attend-elle cette scène: sa fin, ou un fait que ses effets écrivent ? */
+function advancesStep({ content, world }: Look, scene: SceneDef): boolean {
+  const effects = scene.beats.flatMap((beat) => (beat.do === 'effects' ? beat.effects : []));
+  const waitsFor = (c: StepCondition): boolean => {
+    if (c.type === 'all' || c.type === 'any') return c.conditions.some(waitsFor);
+    if (c.type === 'scene_seen') return c.scene === scene.id;
+    return (
+      c.type === 'remembered' &&
+      effects.some(
+        (e) =>
+          e.type === 'remember' &&
+          e.key === c.key &&
+          (c.equals === undefined || e.value === c.equals),
+      )
+    );
+  };
+  return Object.values(content.places[world.common.place]?.quests ?? {}).some((line) => {
+    const state = world.progress.quests[line.id];
+    if (state === undefined || state.done) return false;
+    return activeSteps(line, state.passed ?? []).some((step) => step.done.some(waitsFor));
+  });
+}
+
 /**
  * La scène de ce lieu que ce joueur, à pied, déclencherait ici si l'autre n'était pas en tram: elle
  * attend son retour (`scenes/lecteur.ts`), et rien d'autre ne le dit. `at`: l'heure de ce retour.
@@ -499,7 +528,8 @@ export function sceneKept(look: Look, player: PlayerIndex): SceneKept | null {
   if (back === null) return null;
   const { story } = world.common;
   const begun = [story?.scene, ...(story?.paused ?? [])].map((run) => run?.id);
-  for (const { id: scene, trigger, together } of Object.values(content.places[id]?.scenes ?? {})) {
+  for (const def of Object.values(content.places[id]?.scenes ?? {})) {
+    const { id: scene, trigger, together } = def;
     if (!trigger?.when.some((c) => c.type === 'reach')) continue;
     if (begun.includes(scene)) continue;
     const seen = sceneSeenOn(world, id, scene);
@@ -510,6 +540,7 @@ export function sceneKept(look: Look, player: PlayerIndex): SceneKept | null {
     if (evaluateStepAll({ world, content, actor: player }, when))
       return {
         scene,
+        needed: advancesStep(look, def),
         both: together || trigger.when.some((c) => c.type === 'reach' && c.who === 'both'),
         at: back.at,
         shut: shutAt(look, player, other, back.at),
@@ -519,15 +550,23 @@ export function sceneKept(look: Look, player: PlayerIndex): SceneKept | null {
 }
 
 /**
- * Ce qu'il manque à ce joueur pour que l'heure file, l'autre le voulant: son appui (`press`), sa rame qui
- * roule (`roll`), ou attendre sous un abri (`shelter`); `null`: rien. Les deux écrans le lisent ici.
+ * Ce qu'il manque à ce joueur pour que l'heure file, l'autre le voulant: son image, s'il est au noir et ses
+ * touches coupées (`dark`), son appui (`press`), sa rame qui roule (`roll`), un arrêt trop proche à passer
+ * (`near`), ou attendre sous un abri (`shelter`); `null`: rien. Les deux écrans le lisent ici.
  */
-export function hurryNeed(look: Look, player: PlayerIndex): 'press' | 'roll' | 'shelter' | null {
+export type HurryNeed = 'dark' | 'press' | 'roll' | 'near' | 'shelter';
+export function hurryNeed(look: Look, player: PlayerIndex): HurryNeed | null {
+  const need = hurryLack(look, player);
+  return need !== null && inTheDark(look.world, player) ? 'dark' : need;
+}
+
+function hurryLack(look: Look, player: PlayerIndex): HurryNeed | null {
   const now = rideNow(look, player);
   if (now !== null) {
     if (now.ride.hurry) return null;
     const { ride, view } = now;
-    return view.phase === 'rolling' && hurryLeft(look, ride, view) > 0 ? 'press' : 'roll';
+    if (view.phase !== 'rolling') return 'roll';
+    return hurryLeft(look, ride, view) > 0 ? 'press' : 'near';
   }
   const objects = look.world.places[look.world.common.place]?.objects ?? {};
   for (const id in objects) if ((objects[id]?.wait?.[player] ?? null) !== null) return null;

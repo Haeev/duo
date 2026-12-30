@@ -2,7 +2,14 @@
 import * as v from 'valibot';
 import { ToolKindSchema } from './briques';
 import { ToolWorkSchema } from './recolte';
-import { FileVersionSchema, FiniteSchema, IdSchema, IntSchema, LabelSchema } from './communs';
+import {
+  FileVersionSchema,
+  FiniteSchema,
+  IdSchema,
+  IntSchema,
+  LabelSchema,
+  PropIdSchema,
+} from './communs';
 import { FoodStaminaSchema } from './endurance';
 
 export const ITEM_FAMILIES = [
@@ -162,6 +169,6 @@ export const ItemSchema = v.strictObject({
    * devient une fois rangé dans l'inventaire de la maison (dépôt à l'ouverture du mode déco, ou
    * « Ranger à la maison » depuis le sac). Fabriqué, acheté ou reçu comme tout objet.
    */
-  prop: v.exactOptional(IdSchema),
+  prop: v.exactOptional(PropIdSchema),
 });
 export type ItemDef = v.InferOutput<typeof ItemSchema>;

@@ -11,6 +11,7 @@ import { remember } from '../src/simulation/regles/memoire';
 import { journal } from '../src/simulation/quetes/lecture';
 import { closedReason } from '../src/simulation/service/lecture';
 import {
+  countDoors,
   converse,
   HAUTEFONTE,
   openHautefonte,
@@ -155,7 +156,9 @@ describe('étape « visa-brasserie »', () => {
     };
     // À deux sur le palier, elle se joue quand même. Le thé se prend chez lui, il ne reste que les visas.
     together('palier-cinquieme');
-    read(sim, () => recall(sim.world, 'scenes.hautefonte.onze-portes') !== undefined);
+    read(sim, () => sim.world.common.story?.scene?.id === 'onze-portes-apres');
+    countDoors(sim);
+    expect(recall(sim.world, 'scenes.hautefonte.onze-portes-apres')).toBeDefined();
     wait(sim, 1);
     expect(recall(sim.world, 'scenes.hautefonte.le-the-de-corbiere')).toBeUndefined();
     together('couloir-511');

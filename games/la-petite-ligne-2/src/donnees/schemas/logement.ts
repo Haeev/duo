@@ -15,8 +15,10 @@ import {
   FiniteSchema,
   IdSchema,
   IntSchema,
+  ItemIdSchema,
   LabelSchema,
   PointSchema,
+  PropIdSchema,
   RectSchema,
   TextSchema,
 } from './communs';
@@ -36,7 +38,7 @@ export const StageSchema = v.strictObject({
   name: LabelSchema,
   /** Matériaux à apporter (objets du sac), livrables en plusieurs fois et par les deux joueurs. */
   materials: v.pipe(
-    v.array(v.strictObject({ item: IdSchema, count: v.pipe(CountSchema, v.minValue(1)) })),
+    v.array(v.strictObject({ item: ItemIdSchema, count: v.pipe(CountSchema, v.minValue(1)) })),
     v.maxLength(6),
   ),
   /** Prix en centimes, payé par le coffre commun puis, s'il manque, par la bourse de qui paie. */
@@ -87,7 +89,7 @@ export const HousingSchema = v.strictObject({
   /** Dehors décorable autour du logement (décision du client, réponse 53), `null`: aucun. */
   garden: v.nullable(RectSchema),
   /** Meubles déjà possédés à l'arrivée (inventaire de la maison), par type. */
-  stock: v.record(IdSchema, v.pipe(CountSchema, v.minValue(1))),
+  stock: v.record(PropIdSchema, v.pipe(CountSchema, v.minValue(1))),
   /**
    * Meubles des joueurs déjà posés à l'arrivée (coordonnées du lieu, comme une pose du mode déco):
    * ils se déplacent et se rangent comme les autres. Un logement d'une partie déjà commencée reçoit
@@ -97,7 +99,7 @@ export const HousingSchema = v.strictObject({
     v.pipe(
       v.array(
         v.strictObject({
-          prop: IdSchema,
+          prop: PropIdSchema,
           x: FiniteSchema,
           y: FiniteSchema,
           rotation: v.picklist([0, 1, 2, 3]),

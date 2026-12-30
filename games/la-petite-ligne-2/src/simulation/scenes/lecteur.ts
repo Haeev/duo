@@ -685,15 +685,21 @@ function atTrigger(sim: SimContext, scene: SceneDef, actor: PlayerIndex | null):
 /**
  * À qui revient le rôle `a` d'une scène que le monde déclenche: au joueur 1 s'il est déjà au
  * rendez-vous de la première attente (la barrière) ou l'autre au sien (la lanterne); sans attente, s'il
- * est seul au lieu du déclencheur (le palier); sinon au joueur 0. Personne n'a à échanger sa place.
+ * est seul au lieu du déclencheur (le palier). Personne n'a à échanger sa place. Rien ne les départage:
+ * au joueur 0, ou au tirage de la graine, du jour et de la scène si elle le demande (`draw`).
  */
 function fittingRoleA(sim: SimContext, scene: SceneDef): PlayerIndex {
   if (scene.roles === null) return 0;
   const beat = scene.beats.find((b) => b.do === 'await');
-  if (beat?.do !== 'await')
-    return atTrigger(sim, scene, 1) === true && atTrigger(sim, scene, 0) === false ? 1 : 0;
-  const score = (roleA: PlayerIndex): number => peopleThere(sim, { roleA }, beat);
-  return score(1) > score(0) ? 1 : 0;
+  const score = (roleA: PlayerIndex): number =>
+    beat?.do === 'await'
+      ? peopleThere(sim, { roleA }, beat)
+      : Number(atTrigger(sim, scene, roleA) === true);
+  if (score(0) !== score(1)) return score(1) > score(0) ? 1 : 0;
+  if (scene.draw !== true) return 0;
+  let drawn = sim.world.seed + sim.world.common.day;
+  for (const letter of scene.id) drawn += letter.charCodeAt(0);
+  return drawn % 2 === 0 ? 0 : 1;
 }
 
 /**

@@ -67,7 +67,10 @@ export class GameShelf {
   private started = false;
   /** Un jeu a échoué en cours de route: ses joueurs, au salon, doivent savoir pourquoi. */
   private doubtful = false;
-  private tries = 0;
+  /** Relectures de suite où chaque jeu est resté tenu; `*`: le dossier entier. */
+  private readonly tries = new Map<string, number>();
+  /** Présents, et pourtant pas ceux du paquet: leurs empreintes l'ont dit. */
+  private readonly condemned = new Set<string>();
   private shown = new Map<string, GameEntry>();
 
   constructor(private readonly deps: ShelfDeps) {
@@ -82,6 +85,11 @@ export class GameShelf {
   /** Pas encore lu, sans que rien le dise abîmé. */
   isReading(id: string): boolean {
     return this.mayBeHeld(id) && !this.isBroken(id) && !this.isBroken('*');
+  }
+
+  /** Un jeu au moins attend d'être lu, sans que la bibliothèque le montre. */
+  isWaiting(): boolean {
+    return [...this.held].some((id) => id !== '*' && !this.shown.has(id) && !this.isBroken(id));
   }
 
   /** Relit tout au prochain repos: un fichier a pu disparaître pendant que Duo tournait. */
@@ -109,7 +117,34 @@ export class GameShelf {
 
   /** Fichiers qui ne valent rien, ou tenus depuis trop d'essais pour un simple antivirus. */
   isBroken(id: string): boolean {
-    return this.spoilt.has(id) || (this.tries >= BROKEN_AFTER && this.mayBeHeld(id));
+    return this.spoilt.has(id) || this.heldTooLong(id);
+  }
+
+  /** Un compte par jeu: celui d'un autre, ou d'une version d'avant, n'accuse pas celui-ci. */
+  private heldTooLong(id: string): boolean {
+    const count = Math.max(this.tries.get(id) ?? 0, this.tries.get('*') ?? 0);
+    return count >= BROKEN_AFTER && this.mayBeHeld(id);
+  }
+
+  /** Ses fichiers sont là, et ne sont plus ceux du paquet: à réparer comme s'il en manquait. */
+  condemn(id: string): void {
+    this.condemned.add(id);
+  }
+
+  /** Remis en place: ses empreintes viennent d'être contrôlées. */
+  absolve(id: string): void {
+    this.condemned.delete(id);
+  }
+
+  /** Autre version posée: ce qu'on savait des fichiers d'avant ne vaut plus. */
+  renew(id: string): void {
+    this.absolve(id);
+    this.tries.delete(id);
+  }
+
+  /** Tenu à la dernière lecture. */
+  isHeldNow(id: string): boolean {
+    return this.held.has(id);
   }
 
   private mayBeHeld(id: string): boolean {
@@ -137,10 +172,19 @@ export class GameShelf {
   }
 
   /** Relit tout, sans rien publier. Un jeu tenu garde ce que l'on savait de lui: il ne disparaît pas. */
-  async read(): Promise<Catalog> {
-    const catalog = await this.deps.scan();
+  async read(counting = false): Promise<Catalog> {
+    const scanned = await this.deps.scan();
+    const catalog: Catalog = {
+      ...scanned,
+      games: scanned.games.filter(
+        ({ source, manifest }) => source !== 'installed' || !this.condemned.has(manifest.id),
+      ),
+      broken: [...new Set([...(scanned.broken ?? []), ...this.condemned])],
+    };
     const before = this.held.size;
     this.held = new Set(catalog.held);
+    for (const id of [...this.tries.keys()]) if (!this.held.has(id)) this.tries.delete(id);
+    if (counting) for (const id of this.held) this.tries.set(id, (this.tries.get(id) ?? 0) + 1);
     this.spoilt = new Set(catalog.broken ?? []);
     for (const [id, name] of catalog.names ?? []) this.names.set(id, name);
     for (const { manifest } of catalog.games) this.names.set(manifest.id, manifest.name);
@@ -150,7 +194,6 @@ export class GameShelf {
       if (this.started) this.later();
     } else {
       this.delay = this.deps.delayMs ?? REREAD_MS;
-      this.tries = 0;
     }
     const read = new Map(catalog.games.map((game) => [game.manifest.id, game]));
     const kept = [...this.shown].filter(([id, { manifest }]) => {
@@ -163,6 +206,9 @@ export class GameShelf {
       );
     });
     for (const [id, game] of kept) read.set(id, game);
+    // Au lancement, rien de mieux n'a encore été montré: l'ancienne ne se joue pas sans le dire.
+    for (const id of catalog.heldNewer ?? [])
+      if (!this.isBroken(id) && read.get(id)?.source === 'bundled') read.delete(id);
     return { ...catalog, games: [...read.values()] };
   }
 
@@ -187,8 +233,7 @@ export class GameShelf {
   }
 
   private async reread(): Promise<void> {
-    this.tries += 1;
-    const catalog = await this.read();
+    const catalog = await this.read(true);
     // Une partie a pu commencer pendant la lecture: rien ne change sous elle.
     if (!this.mayShow()) {
       this.later();
@@ -270,7 +315,9 @@ export class GameShelf {
       this.unsettled.set(id, id !== '*' && ((await this.deps.repair?.(id)) ?? false));
     }
     if (!this.deps.idle()) {
-      this.later();
+      // Un salon s'est ouvert pendant la réparation: la relire libère le jeu, sans attendre sa fermeture.
+      this.doubtful = true;
+      this.later(0);
       return;
     }
     await this.refresh();
