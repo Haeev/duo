@@ -15510,3 +15510,14 @@ Appliqué à 16 h 01: quatorze sous-sessions actives prévenues (finir ce qui es
 - Entré juste avant: la retouche du pupitre de la question 1 du conseil (a9efff67fa61, documents). **Non essayée**: le quatrième essai à l'aveugle était prêt, il n'est pas lancé. À la reprise: cette seule moitié, neuf lecteurs.
 - Ce qui doit être fini pour un état jouable et publiable: la reprise des sauvegardes de la 0.24.0 (treize scènes, réseau), puis une suite complète verte sur l'ensemble final.
 - Non commencé et reporté à la reprise, sauf si l'équipe l'avait déjà en main: le falot, la bande de sol au bord des cartes, le second jet de la pente de Combe, la bulle « Parler » au-dessus de la tête, le trait du marchepied caché, les corrections de Duo non entamées, le modèle du falot (jamais commandé), la correction de la table des scènes dans le document de l'histoire d'Aubrune, la présence de Rosalie au conseil (recommandation de l'auteur: la garder, une remplaçante le samedi; non tranché).
+
+## Deux lots finis par leurs équipes: prototype S1 de Combe, pente de Combe (16 h 05)
+
+| Lot | Sha | Contrôle fait par la maître |
+|---|---|---|
+| Prototype gris de la première scène de peur de Combe | 91a147619fa0 | Fichiers neufs seulement (`src/simulation/cable/`, `src/interface/cable/`, deux fichiers d'essais, quatre captures, README); aucun import depuis le jeu. Essais rejoués: 20 sur 20; tsc 0. Une capture regardée (le poste qui tient la poignée, le poste qui lit). Mesures de l'équipe, par robots: 128,5 s; rien à percevoir pendant 72,5 s pour qui tient et 69,1 s pour qui lit. À trancher à la reprise: le geste de tenir revient à garder une touche enfoncée, critère de rejet de la fiche. |
+| Pente de Combe entre la Grand-Rue et la gare | 584b0398b924 | 22 objets au plan, chacun avec son pourquoi; deux meubles neufs en données seules (malle qu'on ouvre une fois, poulailler qu'on fouille une fois) et leur essai. Aucun essai existant touché, aucun plafond. Rejoués: dix fichiers d'essais de Combe et du catalogue, 78 sur 78. Cohérence de Combe: 0 erreur, 0 alerte, 0 exception. Planches regardées de près (quatorze vignettes et les six vues refaites): rien devant l'escalier ni sur la chaussée de la rampe, rien qui flotte; l'équipe a d'elle-même retiré deux rochers qui montraient leur dessous sur la pente. |
+
+Vides de la pente, mesure de l'équipe, avant puis après: 9,8 / 6,0 m au bout du quai; 8,5 / 5,0 au sentier; 8,5 / 5,6 au pied de l'escalier; 8,2 / 4,6 au milieu; 8,1 / 5,6 en haut de la rampe; 6,0 / 5,0 en bas. Non remesuré par la maître. Écart dit par l'équipe: poses faites par l'Atelier mais en coordonnées tirées de la mesure, pas en relation.
+
+Restes vus sur les planches, pour la reprise: la chaise de l'aiguilleur est seule dans l'herbe, loin de sa cabine; les vues 4 à 6 n'ont à faire que des ramassages; le mur amont de la rampe est encore en dents de scie tant que le lot du relief (b92d6940c, annoncé) n'est pas entré.
