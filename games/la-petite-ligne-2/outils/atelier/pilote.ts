@@ -30,6 +30,7 @@ import path from 'node:path';
 import { direUneFois } from './dire.ts';
 import type * as Donnees from '../analyse/donnees.ts';
 import type {
+  ApplyReport,
   CameraOptions,
   Corner,
   LayerParams,
@@ -41,6 +42,7 @@ import type {
   PlacesOptions,
   PlancheOptions,
   Side,
+  SourceOperation,
   ViewOptions,
   WitnessOptions,
 } from '../../src/atelier/types';
@@ -1460,6 +1462,43 @@ async function graphe(parsed: Parsed): Promise<number> {
   return 0;
 }
 
+/**
+ * Une opération du dehors que `enregistrer` ne saurait pas écrire (une ressource, un verrou, un
+ * arbre qu'on tourne) est refusée tout de suite: défaite dans la session, dite à l'auteur.
+ */
+async function refuserDehors(
+  geste: string,
+  session: SessionInfo,
+  todo: Plan,
+  resultats: readonly unknown[],
+): Promise<void> {
+  const rang = todo.appels.findIndex((appel) => appel.methode === 'appliquer');
+  const rapport = resultats[rang] as Partial<ApplyReport> | null | undefined;
+  const op = rapport?.appliquees?.at(-1);
+  if (op === undefined || op.op === 'poser') return;
+  const [racine, lieu, fichier] = op.fichier.split('/');
+  if (racine !== 'lieux' || lieu === undefined || fichier !== 'carte.json') return;
+  const { nonEnregistrable } = await import('./enregistrement.ts');
+  const { dossierPlan, lirePlan } = await import('../lieu/source.ts');
+  const refus = nonEnregistrable(op, lirePlan(dossierPlan(lieu)));
+  if (refus === null) return;
+  const appeler = async (methode: string): Promise<unknown> => {
+    const demande = { appels: [{ methode, args: [] }], sortie: null };
+    const reponse = (await send(session.port, '/appel', demande, PILOT.callTimeoutMs)) as {
+      ok?: boolean;
+      erreur?: string;
+      resultat?: unknown;
+    };
+    if (reponse.ok !== true) throw new CommandError(reponse.erreur ?? 'réponse illisible');
+    return reponse.resultat;
+  };
+  // Un meuble posé pendant la session n'est pas encore au plan.
+  const enAttente = (await appeler('operations')) as readonly SourceOperation[];
+  if (enAttente.some((o) => o.op === 'poser' && o.objet.id === op.id)) return;
+  await appeler('annuler');
+  throw new CommandError(`${geste} refusé, rien n'est gardé: ${refus}`);
+}
+
 async function main(): Promise<number> {
   const parsed = parse(process.argv.slice(2));
   const command = parsed.words[0] ?? 'aide';
@@ -1513,6 +1552,7 @@ async function main(): Promise<number> {
   };
   if (reply.ok !== true) throw new CommandError(reply.erreur ?? 'réponse illisible de la session');
   sayOnce(reply.avis);
+  await refuserDehors(command, session, todo, reply.resultats ?? [reply.resultat]);
   const ms = Date.now() - started;
   process.stdout.write(`${todo.print(reply.resultat, reply.image ?? null, ms, reply.resultats)}\n`);
   if (fresh)

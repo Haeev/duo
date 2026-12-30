@@ -5,6 +5,8 @@
  *
  *   - un meuble d'intérieur ou du mobilier du dehors devient une opération du plan
  *     (`outils/lieu/operations.ts`), enregistrée par `enregistrer` (plan réécrit, lieu refabriqué);
+ *   - un arbre du plan (`dehors/nature.json`) se déplace et se retire de même; la règle des arbres
+ *     de `pnpm coherence` le juge (`controle-coherence.ts`);
  *   - un meuble de départ d'un logement (`furnished` de `donnees/lieux/<lieu>/logements/*.json`,
  *     écrit à la main, hors du plan) s'écrit dans son fichier.
  *
@@ -25,8 +27,9 @@ import {
   DEHORS,
   type Operation as OperationPlan,
   type Porte,
+  refusArbre,
 } from '../lieu/operations.ts';
-import { ErreurPlan, type PlanSource } from '../lieu/schema.ts';
+import { ErreurPlan, idJeu, type PlanSource } from '../lieu/schema.ts';
 import { chargerContexte, dossierPlan, lirePlan, PAQUET, textesAEcrire } from '../lieu/source.ts';
 import {
   type CibleControle,
@@ -35,6 +38,7 @@ import {
   type DiagnosticControle,
   lancerControle,
 } from './controle.ts';
+import { controleArbres } from './controle-coherence.ts';
 
 /** Une demande que la source refuse: rien n'est écrit, `fautes` dit pourquoi. */
 export class RefusEnregistrement extends Error {
@@ -76,6 +80,25 @@ function acteAu(plan: PlanSource, x: number, y: number): number | null {
   return null;
 }
 
+/**
+ * Pourquoi cette opération sur un objet du dehors ne peut pas s'écrire dans la source, ou `null`.
+ * Le pilote le demande dès l'opération, `enregistrer` avant d'écrire. Ne juge ni une pose, ni un
+ * intérieur, ni un logement.
+ */
+export function nonEnregistrable(op: SourceOperation, plan: PlanSource): string | null {
+  if (op.op === 'poser' || cibleDe(op.fichier).genre !== 'dehors') return null;
+  const { id } = op;
+  if (plan.mobilier.meubles.some((m) => m.id === id)) return null;
+  if (plan.nature.arbres.some((a) => a.id === id)) {
+    if (op.op === 'retirer') return null;
+    const refus = refusArbre(op.rotation === 0 ? op : { op: 'tourner' });
+    return refus === null ? null : `« ${id} »: ${refus}`;
+  }
+  if (plan.nature.ressources.some((r) => idJeu(r.id) === id))
+    return `« ${id} » est une ressource: l’Atelier ne l’enregistre pas, sa place s’écrit dans dehors/nature.json`;
+  return `« ${id} » n'est pas un meuble du plan du dehors, ni un arbre (verrou, porte?): l’Atelier ne l’enregistre pas`;
+}
+
 export interface Traduction {
   readonly lieu: string;
   /** Opérations du plan, dans l'ordre. */
@@ -106,8 +129,9 @@ export function traduire(
   // Le lieu visé, fixé par la première opération (objet: lu et écrit depuis la boucle).
   const vise: { lieu: string | null } = { lieu: null };
   // Les meubles du plan tels que les opérations déjà traduites les laissent (porteurs compris).
+  const arbres = plan.nature.arbres.map((a) => ({ ...a, rotation: 0 }));
   const etats = new Map<string, readonly Porte[]>([
-    [DEHORS, plan.mobilier.meubles],
+    [DEHORS, [...plan.mobilier.meubles, ...arbres]],
     ...Object.entries(plan.interieurs).map(([id, it]) => [id, it.meubles] as const),
   ]);
   const remplaces: string[] = [];
@@ -283,9 +307,14 @@ export function traduire(
     if (actuelle === undefined) {
       fautes.push(
         cible.genre === 'dehors'
-          ? `${titre}: « ${op.id} » n'est pas un meuble du plan du dehors (arbre, ressource, porte?): hors de l'Atelier pour l'instant`
+          ? `${titre}: ${nonEnregistrable(op, plan) ?? `« ${op.id} » n'est plus là`}`
           : `${titre}: aucun meuble « ${op.id} » au plan de « ${ou} »`,
       );
+      return;
+    }
+    const refus = arbres.some((a) => a.id === op.id) ? nonEnregistrable(op, plan) : null;
+    if (refus !== null) {
+      fautes.push(`${titre}: ${refus}`);
       return;
     }
     noter(op.id);
@@ -296,11 +325,8 @@ export function traduire(
         meubles.filter((m) => m.id !== op.id),
       );
       const liste = ordres.get(ou);
-      if (liste !== undefined)
-        liste.splice(
-          liste.findIndex((m) => m.id === op.id),
-          1,
-        );
+      const rang = liste?.findIndex((m) => m.id === op.id) ?? -1;
+      if (rang >= 0) liste?.splice(rang, 1);
       return;
     }
     const vers = comparerVu(op.id, 'le plan', op, actuelle);
@@ -466,10 +492,19 @@ export async function enregistrerOperations(
     throw error;
   }
   const avis = traduction.remplaces.length > 0 ? { avis: traduction.remplaces } : {};
-  const controle =
-    options.controle === undefined || options.controle === null
+  let arbres: DiagnosticControle[];
+  try {
+    arbres = await controleArbres(avant, apres, traduction.dehors, traduction.lieu, paquet);
+  } catch (error) {
+    if (error instanceof ErreurPlan) return refus(error.fautes);
+    throw error;
+  }
+  const controle = [
+    ...(options.controle === undefined || options.controle === null
       ? []
-      : controleDesChangements(options.controle, avant, apres, traduction, paquet);
+      : controleDesChangements(options.controle, avant, apres, traduction, paquet)),
+    ...arbres,
+  ];
   const erreurs = controle.filter((d) => d.niveau === 'erreur' && d.ancien !== true);
   const malgre = options.malgre?.trim() ?? '';
   if (erreurs.length > 0 && malgre === '')
