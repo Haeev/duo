@@ -20,7 +20,7 @@ import { createSim, type Sim } from '../src/simulation/noyau/pas';
 import { remember } from '../src/simulation/regles/memoire';
 import { contentWith, contextOf, wait } from './aides-l3';
 import { MEMBERS, newSim } from './aides';
-import { quiet } from './aides-scenes';
+import { obstaclesOnly, quiet } from './aides-scenes';
 
 type Json = Record<string, unknown>;
 const AUBRUNE = 'aubrune';
@@ -268,26 +268,37 @@ describe('trains des événements', () => {
   it("garde les habitants hors du chemin d'un train: ils passent ailleurs ou attendent, sans se figer", () => {
     // Un habitant dont le planning traverse la voie par la planche du quai (x 214) juste quand
     // la locomotive du samedi y est à l'arrêt: au nord (n2) jusqu'à 10 h 05, puis au quai est.
-    const crossing = aubrune((files) => {
-      const villager = files['lieux/aubrune/habitants/achille.json'] as { life: Json };
-      const at = (point: string, from: number, to: number): Json => ({
-        from,
-        to,
-        days: ['sat'],
-        at: { point },
-        activity: 'flaner',
-        gesture: null,
-      });
-      // Deux lignes d'abord (la première qui convient l'emporte); le reste de sa vie suit.
-      const schedule = villager.life.schedule as Json[];
-      villager.life.schedule = [at('n2', 540, 605), at('quai-e', 605, 700), ...schedule];
-    });
+    // Les seuls obstacles et postes: mêmes chemins, un pas deux fois moins cher.
+    const crossing = obstaclesOnly(
+      aubrune((files) => {
+        const villager = files['lieux/aubrune/habitants/achille.json'] as { life: Json };
+        const at = (point: string, from: number, to: number): Json => ({
+          from,
+          to,
+          days: ['sat'],
+          at: { point },
+          activity: 'flaner',
+          gesture: null,
+        });
+        // Deux lignes d'abord (la première qui convient l'emporte); le reste de sa vie suit.
+        const schedule = villager.life.schedule as Json[];
+        villager.life.schedule = [at('n2', 540, 605), at('quai-e', 605, 700), ...schedule];
+      }),
+    );
     const place = crossing.places[AUBRUNE];
     if (place === undefined) throw new Error('Aubrune absent');
-    const sim = saturday(604.5, crossing);
+    // Il dort chez lui à cette heure: on le laisse d'abord gagner son poste au nord de la voie.
+    const sim = saturday(560, crossing);
     wait(sim, 1 / 30);
+    const n2 = place.map.points.n2;
     const body = sim.world.places[AUBRUNE]?.villagers.achille?.body;
-    if (body === undefined) throw new Error('habitant absent');
+    if (body === undefined || n2 === undefined) throw new Error('habitant ou poste absent');
+    for (let k = 0; k < 400 && (body.x !== n2.x || body.y !== n2.y); k++) {
+      wait(sim, 0.5);
+      sim.world.minutes = Math.min(sim.world.minutes, 600);
+    }
+    expect([body.x, body.y]).toEqual([n2.x, n2.y]);
+    sim.world.minutes = 604.5;
     expect(body.y).toBeLessThan(TRACK_Y - 2);
     let entered = 0;
     let inside = inTrainWay(sim, place, body.x, body.y, 0);
