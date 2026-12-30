@@ -553,6 +553,15 @@
 <rect x="640.0" y="488.0" width="16.0" height="9.6" fill="#6B7556" stroke="#10181A" stroke-width="0.5"/>
 <rect x="666.4" y="488.0" width="16.0" height="9.6" fill="#6B7556" stroke="#10181A" stroke-width="0.5"/>
 <rect x="692.8" y="488.0" width="16.0" height="9.6" fill="#6B7556" stroke="#10181A" stroke-width="0.5"/>
+<rect x="544.0" y="712.0" width="16.0" height="8.0" fill="none" stroke="#5E3A7E" stroke-width="1.2" stroke-dasharray="3 2"/>
+<rect x="472.0" y="656.0" width="8.0" height="8.0" fill="none" stroke="#5E3A7E" stroke-width="1.2" stroke-dasharray="3 2"/>
+<rect x="696.0" y="656.0" width="8.0" height="8.0" fill="none" stroke="#5E3A7E" stroke-width="1.2" stroke-dasharray="3 2"/>
+<rect x="712.0" y="640.0" width="16.0" height="8.0" fill="none" stroke="#5E3A7E" stroke-width="1.2" stroke-dasharray="3 2"/>
+<rect x="1008.0" y="736.0" width="24.0" height="16.0" fill="none" stroke="#5E3A7E" stroke-width="1.2" stroke-dasharray="3 2"/>
+<rect x="1040.0" y="696.0" width="16.0" height="16.0" fill="none" stroke="#5E3A7E" stroke-width="1.2" stroke-dasharray="3 2"/>
+<rect x="944.0" y="672.0" width="24.0" height="24.0" fill="none" stroke="#5E3A7E" stroke-width="1.2" stroke-dasharray="3 2"/>
+<rect x="1008.0" y="568.0" width="16.0" height="16.0" fill="none" stroke="#5E3A7E" stroke-width="1.2" stroke-dasharray="3 2"/>
+<rect x="416.0" y="280.0" width="8.0" height="8.0" fill="none" stroke="#5E3A7E" stroke-width="1.2" stroke-dasharray="3 2"/>
 <circle cx="252.0" cy="144.0" r="2.6" fill="#FFFDF5" stroke="#10181A" stroke-width="0.5"/>
 <circle cx="260.0" cy="144.0" r="2.6" fill="#FFFDF5" stroke="#10181A" stroke-width="0.5"/>
 <circle cx="272.0" cy="148.0" r="2.6" fill="#FFFDF5" stroke="#10181A" stroke-width="0.5"/>
@@ -565,10 +574,10 @@
 <circle cx="604.0" cy="492.0" r="2.6" fill="#FFFDF5" stroke="#10181A" stroke-width="0.5"/>
 <circle cx="652.0" cy="492.0" r="2.6" fill="#FFFDF5" stroke="#10181A" stroke-width="0.5"/>
 <circle cx="700.0" cy="492.0" r="2.6" fill="#FFFDF5" stroke="#10181A" stroke-width="0.5"/>
-<circle cx="404.0" cy="636.0" r="2.6" fill="#FFFDF5" stroke="#10181A" stroke-width="0.5"/>
-<circle cx="44.0" cy="716.0" r="2.6" fill="#FFFDF5" stroke="#10181A" stroke-width="0.5"/>
-<circle cx="228.0" cy="220.0" r="2.6" fill="#FFFDF5" stroke="#10181A" stroke-width="0.5"/>
-<circle cx="876.0" cy="172.0" r="2.6" fill="#FFFDF5" stroke="#10181A" stroke-width="0.5"/>
+<circle cx="404.0" cy="636.0" r="2.6" fill="#B3402E" stroke="#10181A" stroke-width="0.5"/>
+<circle cx="44.0" cy="716.0" r="2.6" fill="#B3402E" stroke="#10181A" stroke-width="0.5"/>
+<circle cx="228.0" cy="220.0" r="2.6" fill="#B3402E" stroke="#10181A" stroke-width="0.5"/>
+<circle cx="876.0" cy="172.0" r="2.6" fill="#B3402E" stroke="#10181A" stroke-width="0.5"/>
 <circle cx="404.0" cy="668.0" r="2.6" fill="#B3402E" stroke="#10181A" stroke-width="0.5"/>
 <circle cx="740.0" cy="660.0" r="2.6" fill="#B3402E" stroke="#10181A" stroke-width="0.5"/>
 <circle cx="732.0" cy="484.0" r="2.6" fill="#B3402E" stroke="#10181A" stroke-width="0.5"/>
@@ -700,6 +709,7 @@
 <circle cx="1180.0" cy="172.0" r="2.6" fill="#FFFDF5" stroke="#10181A" stroke-width="0.5"/>
 <circle cx="804.0" cy="172.0" r="2.6" fill="#FFFDF5" stroke="#10181A" stroke-width="0.5"/>
 <circle cx="596.0" cy="276.0" r="2.6" fill="#FFFDF5" stroke="#10181A" stroke-width="0.5"/>
+<circle cx="884.0" cy="180.0" r="2.6" fill="#FFFDF5" stroke="#10181A" stroke-width="0.5"/>
 <circle cx="828.0" cy="588.0" r="2.6" fill="#B3402E" stroke="#10181A" stroke-width="0.5"/>
 <circle cx="808.0" cy="600.0" r="2.6" fill="#FFFDF5" stroke="#10181A" stroke-width="0.5"/>
 <circle cx="772.0" cy="572.0" r="2.6" fill="#B3402E" stroke="#10181A" stroke-width="0.5"/>
@@ -857,12 +867,12 @@
 <circle cx="796.0" cy="532.0" r="2.6" fill="#FFFDF5" stroke="#10181A" stroke-width="0.5"/>
 <circle cx="284.0" cy="468.0" r="2.6" fill="#FFFDF5" stroke="#10181A" stroke-width="0.5"/>
 <circle cx="772.0" cy="716.0" r="2.6" fill="#FFFDF5" stroke="#10181A" stroke-width="0.5"/>
-<circle cx="1052.0" cy="708.0" r="2.6" fill="#FFFDF5" stroke="#10181A" stroke-width="0.5"/>
+<circle cx="1060.0" cy="708.0" r="2.6" fill="#FFFDF5" stroke="#10181A" stroke-width="0.5"/>
 <circle cx="1124.0" cy="500.0" r="2.6" fill="#FFFDF5" stroke="#10181A" stroke-width="0.5"/>
 <circle cx="1068.0" cy="172.0" r="2.6" fill="#FFFDF5" stroke="#10181A" stroke-width="0.5"/>
 <circle cx="596.0" cy="476.0" r="2.6" fill="#FFFDF5" stroke="#10181A" stroke-width="0.5"/>
 <circle cx="612.0" cy="172.0" r="2.6" fill="#FFFDF5" stroke="#10181A" stroke-width="0.5"/>
-<circle cx="20.0" cy="716.0" r="2.6" fill="#FFFDF5" stroke="#10181A" stroke-width="0.5"/>
+<circle cx="20.0" cy="716.0" r="2.6" fill="#B3402E" stroke="#10181A" stroke-width="0.5"/>
 <circle cx="8.0" cy="700.0" r="2.6" fill="#FFFDF5" stroke="#10181A" stroke-width="0.5"/>
 <circle cx="24.0" cy="700.0" r="2.6" fill="#FFFDF5" stroke="#10181A" stroke-width="0.5"/>
 <circle cx="48.0" cy="700.0" r="2.6" fill="#FFFDF5" stroke="#10181A" stroke-width="0.5"/>
@@ -870,8 +880,8 @@
 <circle cx="984.0" cy="164.0" r="2.6" fill="#FFFDF5" stroke="#10181A" stroke-width="0.5"/>
 <circle cx="36.0" cy="700.0" r="2.6" fill="#FFFDF5" stroke="#10181A" stroke-width="0.5"/>
 <circle cx="20.0" cy="668.0" r="2.6" fill="#FFFDF5" stroke="#10181A" stroke-width="0.5"/>
-<circle cx="252.0" cy="724.0" r="2.6" fill="#FFFDF5" stroke="#10181A" stroke-width="0.5"/>
-<circle cx="916.0" cy="172.0" r="2.6" fill="#FFFDF5" stroke="#10181A" stroke-width="0.5"/>
+<circle cx="252.0" cy="724.0" r="2.6" fill="#B3402E" stroke="#10181A" stroke-width="0.5"/>
+<circle cx="916.0" cy="172.0" r="2.6" fill="#B3402E" stroke="#10181A" stroke-width="0.5"/>
 <circle cx="300.0" cy="724.0" r="2.6" fill="#FFFDF5" stroke="#10181A" stroke-width="0.5"/>
 <circle cx="292.0" cy="268.0" r="2.6" fill="#FFFDF5" stroke="#10181A" stroke-width="0.5"/>
 <circle cx="460.0" cy="716.0" r="2.6" fill="#FFFDF5" stroke="#10181A" stroke-width="0.5"/>
@@ -1025,112 +1035,113 @@
 <text x="1300.0" y="232.0" font-family="DejaVu Sans" font-size="10" fill="#10181A" text-anchor="start">Veilleuses (points crème) côté amont seulement: côté aval, le toit</text>
 <text x="1300.0" y="245.0" font-family="DejaVu Sans" font-size="10" fill="#10181A" text-anchor="start">des maisons basses les cacherait (contrôle de caméra, plan.md, section 9).</text>
 <text x="1300.0" y="258.0" font-family="DejaVu Sans" font-size="10" fill="#10181A" text-anchor="start">Petits points: posé en jeu (vert, signe d'abandon; blanc, à voir; rouge, un geste).</text>
-<text x="1300.0" y="277.0" font-family="DejaVu Sans" font-size="12" font-weight="bold" fill="#10181A" text-anchor="start">Auberge du Relais (G2), rez-de-chaussée, 17 x 10 m</text>
-<rect x="1300" y="287" width="306" height="180" fill="#E9E1CF" stroke="#10181A" stroke-width="2.5"/>
-<line x1="1318" y1="287" x2="1318" y2="467" stroke="#D8CFBC" stroke-width="0.5"/>
-<line x1="1336" y1="287" x2="1336" y2="467" stroke="#D8CFBC" stroke-width="0.5"/>
-<line x1="1354" y1="287" x2="1354" y2="467" stroke="#D8CFBC" stroke-width="0.5"/>
-<line x1="1372" y1="287" x2="1372" y2="467" stroke="#D8CFBC" stroke-width="0.5"/>
-<line x1="1390" y1="287" x2="1390" y2="467" stroke="#D8CFBC" stroke-width="0.5"/>
-<line x1="1408" y1="287" x2="1408" y2="467" stroke="#D8CFBC" stroke-width="0.5"/>
-<line x1="1426" y1="287" x2="1426" y2="467" stroke="#D8CFBC" stroke-width="0.5"/>
-<line x1="1444" y1="287" x2="1444" y2="467" stroke="#D8CFBC" stroke-width="0.5"/>
-<line x1="1462" y1="287" x2="1462" y2="467" stroke="#D8CFBC" stroke-width="0.5"/>
-<line x1="1480" y1="287" x2="1480" y2="467" stroke="#D8CFBC" stroke-width="0.5"/>
-<line x1="1498" y1="287" x2="1498" y2="467" stroke="#D8CFBC" stroke-width="0.5"/>
-<line x1="1516" y1="287" x2="1516" y2="467" stroke="#D8CFBC" stroke-width="0.5"/>
-<line x1="1534" y1="287" x2="1534" y2="467" stroke="#D8CFBC" stroke-width="0.5"/>
-<line x1="1552" y1="287" x2="1552" y2="467" stroke="#D8CFBC" stroke-width="0.5"/>
-<line x1="1570" y1="287" x2="1570" y2="467" stroke="#D8CFBC" stroke-width="0.5"/>
-<line x1="1588" y1="287" x2="1588" y2="467" stroke="#D8CFBC" stroke-width="0.5"/>
-<line x1="1300" y1="305" x2="1606" y2="305" stroke="#D8CFBC" stroke-width="0.5"/>
-<line x1="1300" y1="323" x2="1606" y2="323" stroke="#D8CFBC" stroke-width="0.5"/>
-<line x1="1300" y1="341" x2="1606" y2="341" stroke="#D8CFBC" stroke-width="0.5"/>
-<line x1="1300" y1="359" x2="1606" y2="359" stroke="#D8CFBC" stroke-width="0.5"/>
-<line x1="1300" y1="377" x2="1606" y2="377" stroke="#D8CFBC" stroke-width="0.5"/>
-<line x1="1300" y1="395" x2="1606" y2="395" stroke="#D8CFBC" stroke-width="0.5"/>
-<line x1="1300" y1="413" x2="1606" y2="413" stroke="#D8CFBC" stroke-width="0.5"/>
-<line x1="1300" y1="431" x2="1606" y2="431" stroke="#D8CFBC" stroke-width="0.5"/>
-<line x1="1300" y1="449" x2="1606" y2="449" stroke="#D8CFBC" stroke-width="0.5"/>
-<line x1="1498" y1="287" x2="1498" y2="467" stroke="#10181A" stroke-width="2.5"/>
-<line x1="1498" y1="359" x2="1606" y2="359" stroke="#10181A" stroke-width="2.5"/>
-<line x1="1498" y1="413" x2="1498" y2="438.2" stroke="#E9E1CF" stroke-width="4"/>
-<line x1="1498" y1="308.6" x2="1498" y2="330.2" stroke="#E9E1CF" stroke-width="4"/>
-<rect x="1334.2" y="305" width="14.4" height="14.4" fill="#8A6E4E" stroke="#10181A"/>
-<circle cx="1341.4" cy="299.6" r="3.96" fill="#C9B590" stroke="#10181A" stroke-width="0.6"/>
-<circle cx="1341.4" cy="324.8" r="3.96" fill="#C9B590" stroke="#10181A" stroke-width="0.6"/>
-<circle cx="1328.8" cy="312.2" r="3.96" fill="#C9B590" stroke="#10181A" stroke-width="0.6"/>
-<circle cx="1354" cy="312.2" r="3.96" fill="#C9B590" stroke="#10181A" stroke-width="0.6"/>
-<rect x="1377.4" y="305" width="14.4" height="14.4" fill="#8A6E4E" stroke="#10181A"/>
-<circle cx="1384.6" cy="299.6" r="3.96" fill="#C9B590" stroke="#10181A" stroke-width="0.6"/>
-<circle cx="1384.6" cy="324.8" r="3.96" fill="#C9B590" stroke="#10181A" stroke-width="0.6"/>
-<circle cx="1372" cy="312.2" r="3.96" fill="#C9B590" stroke="#10181A" stroke-width="0.6"/>
-<circle cx="1397.2" cy="312.2" r="3.96" fill="#C9B590" stroke="#10181A" stroke-width="0.6"/>
-<rect x="1420.6" y="305" width="14.4" height="14.4" fill="#8A6E4E" stroke="#10181A"/>
-<circle cx="1427.8" cy="299.6" r="3.96" fill="#C9B590" stroke="#10181A" stroke-width="0.6"/>
-<circle cx="1427.8" cy="324.8" r="3.96" fill="#C9B590" stroke="#10181A" stroke-width="0.6"/>
-<circle cx="1415.2" cy="312.2" r="3.96" fill="#C9B590" stroke="#10181A" stroke-width="0.6"/>
-<circle cx="1440.4" cy="312.2" r="3.96" fill="#C9B590" stroke="#10181A" stroke-width="0.6"/>
-<rect x="1334.2" y="348.2" width="14.4" height="14.4" fill="#8A6E4E" stroke="#10181A"/>
-<circle cx="1341.4" cy="342.8" r="3.96" fill="#C9B590" stroke="#10181A" stroke-width="0.6"/>
-<circle cx="1341.4" cy="368" r="3.96" fill="#C9B590" stroke="#10181A" stroke-width="0.6"/>
-<circle cx="1328.8" cy="355.4" r="3.96" fill="#C9B590" stroke="#10181A" stroke-width="0.6"/>
-<circle cx="1354" cy="355.4" r="3.96" fill="#C9B590" stroke="#10181A" stroke-width="0.6"/>
-<rect x="1377.4" y="348.2" width="14.4" height="14.4" fill="#8A6E4E" stroke="#10181A"/>
-<circle cx="1384.6" cy="342.8" r="3.96" fill="#C9B590" stroke="#10181A" stroke-width="0.6"/>
-<circle cx="1384.6" cy="368" r="3.96" fill="#C9B590" stroke="#10181A" stroke-width="0.6"/>
-<circle cx="1372" cy="355.4" r="3.96" fill="#C9B590" stroke="#10181A" stroke-width="0.6"/>
-<circle cx="1397.2" cy="355.4" r="3.96" fill="#C9B590" stroke="#10181A" stroke-width="0.6"/>
-<rect x="1420.6" y="348.2" width="14.4" height="14.4" fill="#8A6E4E" stroke="#10181A"/>
-<circle cx="1427.8" cy="342.8" r="3.96" fill="#C9B590" stroke="#10181A" stroke-width="0.6"/>
-<circle cx="1427.8" cy="368" r="3.96" fill="#C9B590" stroke="#10181A" stroke-width="0.6"/>
-<circle cx="1415.2" cy="355.4" r="3.96" fill="#C9B590" stroke="#10181A" stroke-width="0.6"/>
-<circle cx="1440.4" cy="355.4" r="3.96" fill="#C9B590" stroke="#10181A" stroke-width="0.6"/>
-<rect x="1334.2" y="391.4" width="14.4" height="14.4" fill="#8A6E4E" stroke="#10181A"/>
-<circle cx="1341.4" cy="386" r="3.96" fill="#C9B590" stroke="#10181A" stroke-width="0.6"/>
-<circle cx="1341.4" cy="411.2" r="3.96" fill="#C9B590" stroke="#10181A" stroke-width="0.6"/>
-<circle cx="1328.8" cy="398.6" r="3.96" fill="#C9B590" stroke="#10181A" stroke-width="0.6"/>
-<circle cx="1354" cy="398.6" r="3.96" fill="#C9B590" stroke="#10181A" stroke-width="0.6"/>
-<rect x="1377.4" y="391.4" width="14.4" height="14.4" fill="#8A6E4E" stroke="#10181A"/>
-<circle cx="1384.6" cy="386" r="3.96" fill="#C9B590" stroke="#10181A" stroke-width="0.6"/>
-<circle cx="1384.6" cy="411.2" r="3.96" fill="#C9B590" stroke="#10181A" stroke-width="0.6"/>
-<circle cx="1372" cy="398.6" r="3.96" fill="#C9B590" stroke="#10181A" stroke-width="0.6"/>
-<circle cx="1397.2" cy="398.6" r="3.96" fill="#C9B590" stroke="#10181A" stroke-width="0.6"/>
-<rect x="1420.6" y="391.4" width="14.4" height="14.4" fill="#8A6E4E" stroke="#10181A"/>
-<circle cx="1427.8" cy="386" r="3.96" fill="#C9B590" stroke="#10181A" stroke-width="0.6"/>
-<circle cx="1427.8" cy="411.2" r="3.96" fill="#C9B590" stroke="#10181A" stroke-width="0.6"/>
-<circle cx="1415.2" cy="398.6" r="3.96" fill="#C9B590" stroke="#10181A" stroke-width="0.6"/>
-<circle cx="1440.4" cy="398.6" r="3.96" fill="#C9B590" stroke="#10181A" stroke-width="0.6"/>
-<rect x="1334.2" y="434.6" width="14.4" height="14.4" fill="#8A6E4E" stroke="#10181A"/>
-<circle cx="1341.4" cy="429.2" r="3.96" fill="#C9B590" stroke="#10181A" stroke-width="0.6"/>
-<circle cx="1341.4" cy="454.4" r="3.96" fill="#C9B590" stroke="#10181A" stroke-width="0.6"/>
-<circle cx="1328.8" cy="441.8" r="3.96" fill="#C9B590" stroke="#10181A" stroke-width="0.6"/>
-<circle cx="1354" cy="441.8" r="3.96" fill="#C9B590" stroke="#10181A" stroke-width="0.6"/>
-<rect x="1465.6" y="297.8" width="14.4" height="79.2" fill="#6E5A44" stroke="#10181A"/>
-<rect x="1449.2" y="380.2" width="47.2" height="10.3" fill="#E9E1CF" opacity="0.88" rx="2"/><text x="1472.8" y="387.8" font-family="DejaVu Sans" font-size="9" fill="#10181A" text-anchor="middle">comptoir</text>
-<rect x="1562.8" y="369.8" width="36" height="21.6" fill="#4E5560" stroke="#10181A"/>
-<rect x="1557.2" y="396.4" width="47.2" height="10.3" fill="#E9E1CF" opacity="0.88" rx="2"/><text x="1580.8" y="404.0" font-family="DejaVu Sans" font-size="9" fill="#10181A" text-anchor="middle">fourneau</text>
-<rect x="1505.2" y="441.8" width="39.6" height="18" fill="#9AA394" stroke="#10181A"/>
-<rect x="1527.5" y="429.6" width="31.0" height="10.3" fill="#E9E1CF" opacity="0.88" rx="2"/><text x="1543.0" y="437.3" font-family="DejaVu Sans" font-size="9" fill="#10181A" text-anchor="middle">évier</text>
-<rect x="1303.6" y="294.2" width="14.4" height="43.2" fill="#5A5550" stroke="#10181A"/>
-<rect x="1303.4" y="344.2" width="25.6" height="10.3" fill="#E9E1CF" opacity="0.88" rx="2"/><text x="1316.2" y="351.8" font-family="DejaVu Sans" font-size="9" fill="#10181A" text-anchor="middle">cave</text>
-<rect x="1537.6" y="312.2" width="28.8" height="25.2" fill="#8A6E4E" stroke="#10181A"/>
-<rect x="1533.8" y="346.0" width="36.4" height="10.3" fill="#E9E1CF" opacity="0.88" rx="2"/><text x="1552.0" y="353.6" font-family="DejaVu Sans" font-size="9" fill="#10181A" text-anchor="middle">cartes</text>
-<line x1="1303.6" y1="294.2" x2="1318" y2="294.2" stroke="#10181A" stroke-width="0.8"/>
-<line x1="1303.6" y1="301.4" x2="1318" y2="301.4" stroke="#10181A" stroke-width="0.8"/>
-<line x1="1303.6" y1="308.6" x2="1318" y2="308.6" stroke="#10181A" stroke-width="0.8"/>
-<line x1="1303.6" y1="315.8" x2="1318" y2="315.8" stroke="#10181A" stroke-width="0.8"/>
-<line x1="1303.6" y1="323" x2="1318" y2="323" stroke="#10181A" stroke-width="0.8"/>
-<line x1="1303.6" y1="330.2" x2="1318" y2="330.2" stroke="#10181A" stroke-width="0.8"/>
-<rect x="1433.2" y="461.6" width="25.2" height="10.8" fill="#E8B84A" stroke="#10181A"/>
-<text x="1445.8" y="483.0" font-family="DejaVu Sans" font-size="9" fill="#10181A" text-anchor="middle">porte sur la Grand-Rue (sud)</text>
-<rect x="1357.4" y="441.4" width="101.2" height="10.3" fill="#E9E1CF" opacity="0.88" rx="2"/><text x="1408.0" y="449.0" font-family="DejaVu Sans" font-size="9" fill="#10181A" text-anchor="middle">salle, 40 couverts</text>
-<rect x="1516.7" y="380.2" width="41.8" height="10.3" fill="#E9E1CF" opacity="0.88" rx="2"/><text x="1537.6" y="387.8" font-family="DejaVu Sans" font-size="9" fill="#10181A" text-anchor="middle">cuisine</text>
-<rect x="1506.8" y="295.6" width="90.4" height="10.3" fill="#E9E1CF" opacity="0.88" rx="2"/><text x="1552.0" y="303.2" font-family="DejaVu Sans" font-size="9" fill="#10181A" text-anchor="middle">salle des cartes</text>
-<text x="1300.0" y="507.0" font-family="DejaVu Sans" font-size="12" font-weight="bold" fill="#10181A" text-anchor="start">Pourquoi ainsi</text>
-<text x="1300.0" y="523.0" font-family="DejaVu Sans" font-size="10" fill="#10181A" text-anchor="start">Nord en haut: la salle des cartes et la cave sont côté pente (cave creusée</text>
-<text x="1300.0" y="536.0" font-family="DejaVu Sans" font-size="10" fill="#10181A" text-anchor="start">dans le talus, fraîche); la salle a sa porte et ses fenêtres au sud, face</text>
-<text x="1300.0" y="549.0" font-family="DejaVu Sans" font-size="10" fill="#10181A" text-anchor="start">à la caméra. 0,8 m entre dossiers, 1,2 m devant le comptoir. Volets fermés;</text>
-<text x="1300.0" y="562.0" font-family="DejaVu Sans" font-size="10" fill="#10181A" text-anchor="start">fenêtre vert d'eau la nuit (Zénaïde), ambre à l'Éveil de la Grand-Rue (A2.6),</text>
-<text x="1300.0" y="575.0" font-family="DejaVu Sans" font-size="10" fill="#10181A" text-anchor="start">fumée quand Perrine rouvre (murmure de la rue à 2 ou moins).</text>
+<text x="1300.0" y="271.0" font-family="DejaVu Sans" font-size="10" fill="#10181A" text-anchor="start">Tirets violets: place réservée à un modèle à venir, rien n'y est posé.</text>
+<text x="1300.0" y="290.0" font-family="DejaVu Sans" font-size="12" font-weight="bold" fill="#10181A" text-anchor="start">Auberge du Relais (G2), rez-de-chaussée, 17 x 10 m</text>
+<rect x="1300" y="300" width="306" height="180" fill="#E9E1CF" stroke="#10181A" stroke-width="2.5"/>
+<line x1="1318" y1="300" x2="1318" y2="480" stroke="#D8CFBC" stroke-width="0.5"/>
+<line x1="1336" y1="300" x2="1336" y2="480" stroke="#D8CFBC" stroke-width="0.5"/>
+<line x1="1354" y1="300" x2="1354" y2="480" stroke="#D8CFBC" stroke-width="0.5"/>
+<line x1="1372" y1="300" x2="1372" y2="480" stroke="#D8CFBC" stroke-width="0.5"/>
+<line x1="1390" y1="300" x2="1390" y2="480" stroke="#D8CFBC" stroke-width="0.5"/>
+<line x1="1408" y1="300" x2="1408" y2="480" stroke="#D8CFBC" stroke-width="0.5"/>
+<line x1="1426" y1="300" x2="1426" y2="480" stroke="#D8CFBC" stroke-width="0.5"/>
+<line x1="1444" y1="300" x2="1444" y2="480" stroke="#D8CFBC" stroke-width="0.5"/>
+<line x1="1462" y1="300" x2="1462" y2="480" stroke="#D8CFBC" stroke-width="0.5"/>
+<line x1="1480" y1="300" x2="1480" y2="480" stroke="#D8CFBC" stroke-width="0.5"/>
+<line x1="1498" y1="300" x2="1498" y2="480" stroke="#D8CFBC" stroke-width="0.5"/>
+<line x1="1516" y1="300" x2="1516" y2="480" stroke="#D8CFBC" stroke-width="0.5"/>
+<line x1="1534" y1="300" x2="1534" y2="480" stroke="#D8CFBC" stroke-width="0.5"/>
+<line x1="1552" y1="300" x2="1552" y2="480" stroke="#D8CFBC" stroke-width="0.5"/>
+<line x1="1570" y1="300" x2="1570" y2="480" stroke="#D8CFBC" stroke-width="0.5"/>
+<line x1="1588" y1="300" x2="1588" y2="480" stroke="#D8CFBC" stroke-width="0.5"/>
+<line x1="1300" y1="318" x2="1606" y2="318" stroke="#D8CFBC" stroke-width="0.5"/>
+<line x1="1300" y1="336" x2="1606" y2="336" stroke="#D8CFBC" stroke-width="0.5"/>
+<line x1="1300" y1="354" x2="1606" y2="354" stroke="#D8CFBC" stroke-width="0.5"/>
+<line x1="1300" y1="372" x2="1606" y2="372" stroke="#D8CFBC" stroke-width="0.5"/>
+<line x1="1300" y1="390" x2="1606" y2="390" stroke="#D8CFBC" stroke-width="0.5"/>
+<line x1="1300" y1="408" x2="1606" y2="408" stroke="#D8CFBC" stroke-width="0.5"/>
+<line x1="1300" y1="426" x2="1606" y2="426" stroke="#D8CFBC" stroke-width="0.5"/>
+<line x1="1300" y1="444" x2="1606" y2="444" stroke="#D8CFBC" stroke-width="0.5"/>
+<line x1="1300" y1="462" x2="1606" y2="462" stroke="#D8CFBC" stroke-width="0.5"/>
+<line x1="1498" y1="300" x2="1498" y2="480" stroke="#10181A" stroke-width="2.5"/>
+<line x1="1498" y1="372" x2="1606" y2="372" stroke="#10181A" stroke-width="2.5"/>
+<line x1="1498" y1="426" x2="1498" y2="451.2" stroke="#E9E1CF" stroke-width="4"/>
+<line x1="1498" y1="321.6" x2="1498" y2="343.2" stroke="#E9E1CF" stroke-width="4"/>
+<rect x="1334.2" y="318" width="14.4" height="14.4" fill="#8A6E4E" stroke="#10181A"/>
+<circle cx="1341.4" cy="312.6" r="3.96" fill="#C9B590" stroke="#10181A" stroke-width="0.6"/>
+<circle cx="1341.4" cy="337.8" r="3.96" fill="#C9B590" stroke="#10181A" stroke-width="0.6"/>
+<circle cx="1328.8" cy="325.2" r="3.96" fill="#C9B590" stroke="#10181A" stroke-width="0.6"/>
+<circle cx="1354" cy="325.2" r="3.96" fill="#C9B590" stroke="#10181A" stroke-width="0.6"/>
+<rect x="1377.4" y="318" width="14.4" height="14.4" fill="#8A6E4E" stroke="#10181A"/>
+<circle cx="1384.6" cy="312.6" r="3.96" fill="#C9B590" stroke="#10181A" stroke-width="0.6"/>
+<circle cx="1384.6" cy="337.8" r="3.96" fill="#C9B590" stroke="#10181A" stroke-width="0.6"/>
+<circle cx="1372" cy="325.2" r="3.96" fill="#C9B590" stroke="#10181A" stroke-width="0.6"/>
+<circle cx="1397.2" cy="325.2" r="3.96" fill="#C9B590" stroke="#10181A" stroke-width="0.6"/>
+<rect x="1420.6" y="318" width="14.4" height="14.4" fill="#8A6E4E" stroke="#10181A"/>
+<circle cx="1427.8" cy="312.6" r="3.96" fill="#C9B590" stroke="#10181A" stroke-width="0.6"/>
+<circle cx="1427.8" cy="337.8" r="3.96" fill="#C9B590" stroke="#10181A" stroke-width="0.6"/>
+<circle cx="1415.2" cy="325.2" r="3.96" fill="#C9B590" stroke="#10181A" stroke-width="0.6"/>
+<circle cx="1440.4" cy="325.2" r="3.96" fill="#C9B590" stroke="#10181A" stroke-width="0.6"/>
+<rect x="1334.2" y="361.2" width="14.4" height="14.4" fill="#8A6E4E" stroke="#10181A"/>
+<circle cx="1341.4" cy="355.8" r="3.96" fill="#C9B590" stroke="#10181A" stroke-width="0.6"/>
+<circle cx="1341.4" cy="381" r="3.96" fill="#C9B590" stroke="#10181A" stroke-width="0.6"/>
+<circle cx="1328.8" cy="368.4" r="3.96" fill="#C9B590" stroke="#10181A" stroke-width="0.6"/>
+<circle cx="1354" cy="368.4" r="3.96" fill="#C9B590" stroke="#10181A" stroke-width="0.6"/>
+<rect x="1377.4" y="361.2" width="14.4" height="14.4" fill="#8A6E4E" stroke="#10181A"/>
+<circle cx="1384.6" cy="355.8" r="3.96" fill="#C9B590" stroke="#10181A" stroke-width="0.6"/>
+<circle cx="1384.6" cy="381" r="3.96" fill="#C9B590" stroke="#10181A" stroke-width="0.6"/>
+<circle cx="1372" cy="368.4" r="3.96" fill="#C9B590" stroke="#10181A" stroke-width="0.6"/>
+<circle cx="1397.2" cy="368.4" r="3.96" fill="#C9B590" stroke="#10181A" stroke-width="0.6"/>
+<rect x="1420.6" y="361.2" width="14.4" height="14.4" fill="#8A6E4E" stroke="#10181A"/>
+<circle cx="1427.8" cy="355.8" r="3.96" fill="#C9B590" stroke="#10181A" stroke-width="0.6"/>
+<circle cx="1427.8" cy="381" r="3.96" fill="#C9B590" stroke="#10181A" stroke-width="0.6"/>
+<circle cx="1415.2" cy="368.4" r="3.96" fill="#C9B590" stroke="#10181A" stroke-width="0.6"/>
+<circle cx="1440.4" cy="368.4" r="3.96" fill="#C9B590" stroke="#10181A" stroke-width="0.6"/>
+<rect x="1334.2" y="404.4" width="14.4" height="14.4" fill="#8A6E4E" stroke="#10181A"/>
+<circle cx="1341.4" cy="399" r="3.96" fill="#C9B590" stroke="#10181A" stroke-width="0.6"/>
+<circle cx="1341.4" cy="424.2" r="3.96" fill="#C9B590" stroke="#10181A" stroke-width="0.6"/>
+<circle cx="1328.8" cy="411.6" r="3.96" fill="#C9B590" stroke="#10181A" stroke-width="0.6"/>
+<circle cx="1354" cy="411.6" r="3.96" fill="#C9B590" stroke="#10181A" stroke-width="0.6"/>
+<rect x="1377.4" y="404.4" width="14.4" height="14.4" fill="#8A6E4E" stroke="#10181A"/>
+<circle cx="1384.6" cy="399" r="3.96" fill="#C9B590" stroke="#10181A" stroke-width="0.6"/>
+<circle cx="1384.6" cy="424.2" r="3.96" fill="#C9B590" stroke="#10181A" stroke-width="0.6"/>
+<circle cx="1372" cy="411.6" r="3.96" fill="#C9B590" stroke="#10181A" stroke-width="0.6"/>
+<circle cx="1397.2" cy="411.6" r="3.96" fill="#C9B590" stroke="#10181A" stroke-width="0.6"/>
+<rect x="1420.6" y="404.4" width="14.4" height="14.4" fill="#8A6E4E" stroke="#10181A"/>
+<circle cx="1427.8" cy="399" r="3.96" fill="#C9B590" stroke="#10181A" stroke-width="0.6"/>
+<circle cx="1427.8" cy="424.2" r="3.96" fill="#C9B590" stroke="#10181A" stroke-width="0.6"/>
+<circle cx="1415.2" cy="411.6" r="3.96" fill="#C9B590" stroke="#10181A" stroke-width="0.6"/>
+<circle cx="1440.4" cy="411.6" r="3.96" fill="#C9B590" stroke="#10181A" stroke-width="0.6"/>
+<rect x="1334.2" y="447.6" width="14.4" height="14.4" fill="#8A6E4E" stroke="#10181A"/>
+<circle cx="1341.4" cy="442.2" r="3.96" fill="#C9B590" stroke="#10181A" stroke-width="0.6"/>
+<circle cx="1341.4" cy="467.4" r="3.96" fill="#C9B590" stroke="#10181A" stroke-width="0.6"/>
+<circle cx="1328.8" cy="454.8" r="3.96" fill="#C9B590" stroke="#10181A" stroke-width="0.6"/>
+<circle cx="1354" cy="454.8" r="3.96" fill="#C9B590" stroke="#10181A" stroke-width="0.6"/>
+<rect x="1465.6" y="310.8" width="14.4" height="79.2" fill="#6E5A44" stroke="#10181A"/>
+<rect x="1449.2" y="393.2" width="47.2" height="10.3" fill="#E9E1CF" opacity="0.88" rx="2"/><text x="1472.8" y="400.8" font-family="DejaVu Sans" font-size="9" fill="#10181A" text-anchor="middle">comptoir</text>
+<rect x="1562.8" y="382.8" width="36" height="21.6" fill="#4E5560" stroke="#10181A"/>
+<rect x="1557.2" y="409.4" width="47.2" height="10.3" fill="#E9E1CF" opacity="0.88" rx="2"/><text x="1580.8" y="417.0" font-family="DejaVu Sans" font-size="9" fill="#10181A" text-anchor="middle">fourneau</text>
+<rect x="1505.2" y="454.8" width="39.6" height="18" fill="#9AA394" stroke="#10181A"/>
+<rect x="1527.5" y="442.6" width="31.0" height="10.3" fill="#E9E1CF" opacity="0.88" rx="2"/><text x="1543.0" y="450.3" font-family="DejaVu Sans" font-size="9" fill="#10181A" text-anchor="middle">évier</text>
+<rect x="1303.6" y="307.2" width="14.4" height="43.2" fill="#5A5550" stroke="#10181A"/>
+<rect x="1303.4" y="357.2" width="25.6" height="10.3" fill="#E9E1CF" opacity="0.88" rx="2"/><text x="1316.2" y="364.8" font-family="DejaVu Sans" font-size="9" fill="#10181A" text-anchor="middle">cave</text>
+<rect x="1537.6" y="325.2" width="28.8" height="25.2" fill="#8A6E4E" stroke="#10181A"/>
+<rect x="1533.8" y="359.0" width="36.4" height="10.3" fill="#E9E1CF" opacity="0.88" rx="2"/><text x="1552.0" y="366.6" font-family="DejaVu Sans" font-size="9" fill="#10181A" text-anchor="middle">cartes</text>
+<line x1="1303.6" y1="307.2" x2="1318" y2="307.2" stroke="#10181A" stroke-width="0.8"/>
+<line x1="1303.6" y1="314.4" x2="1318" y2="314.4" stroke="#10181A" stroke-width="0.8"/>
+<line x1="1303.6" y1="321.6" x2="1318" y2="321.6" stroke="#10181A" stroke-width="0.8"/>
+<line x1="1303.6" y1="328.8" x2="1318" y2="328.8" stroke="#10181A" stroke-width="0.8"/>
+<line x1="1303.6" y1="336" x2="1318" y2="336" stroke="#10181A" stroke-width="0.8"/>
+<line x1="1303.6" y1="343.2" x2="1318" y2="343.2" stroke="#10181A" stroke-width="0.8"/>
+<rect x="1433.2" y="474.6" width="25.2" height="10.8" fill="#E8B84A" stroke="#10181A"/>
+<text x="1445.8" y="496.0" font-family="DejaVu Sans" font-size="9" fill="#10181A" text-anchor="middle">porte sur la Grand-Rue (sud)</text>
+<rect x="1357.4" y="454.4" width="101.2" height="10.3" fill="#E9E1CF" opacity="0.88" rx="2"/><text x="1408.0" y="462.0" font-family="DejaVu Sans" font-size="9" fill="#10181A" text-anchor="middle">salle, 40 couverts</text>
+<rect x="1516.7" y="393.2" width="41.8" height="10.3" fill="#E9E1CF" opacity="0.88" rx="2"/><text x="1537.6" y="400.8" font-family="DejaVu Sans" font-size="9" fill="#10181A" text-anchor="middle">cuisine</text>
+<rect x="1506.8" y="308.6" width="90.4" height="10.3" fill="#E9E1CF" opacity="0.88" rx="2"/><text x="1552.0" y="316.2" font-family="DejaVu Sans" font-size="9" fill="#10181A" text-anchor="middle">salle des cartes</text>
+<text x="1300.0" y="520.0" font-family="DejaVu Sans" font-size="12" font-weight="bold" fill="#10181A" text-anchor="start">Pourquoi ainsi</text>
+<text x="1300.0" y="536.0" font-family="DejaVu Sans" font-size="10" fill="#10181A" text-anchor="start">Nord en haut: la salle des cartes et la cave sont côté pente (cave creusée</text>
+<text x="1300.0" y="549.0" font-family="DejaVu Sans" font-size="10" fill="#10181A" text-anchor="start">dans le talus, fraîche); la salle a sa porte et ses fenêtres au sud, face</text>
+<text x="1300.0" y="562.0" font-family="DejaVu Sans" font-size="10" fill="#10181A" text-anchor="start">à la caméra. 0,8 m entre dossiers, 1,2 m devant le comptoir. Volets fermés;</text>
+<text x="1300.0" y="575.0" font-family="DejaVu Sans" font-size="10" fill="#10181A" text-anchor="start">fenêtre vert d'eau la nuit (Zénaïde), ambre à l'Éveil de la Grand-Rue (A2.6),</text>
+<text x="1300.0" y="588.0" font-family="DejaVu Sans" font-size="10" fill="#10181A" text-anchor="start">fumée quand Perrine rouvre (murmure de la rue à 2 ou moins).</text>
 </svg>

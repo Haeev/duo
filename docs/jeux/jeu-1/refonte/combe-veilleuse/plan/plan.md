@@ -274,12 +274,12 @@ Mesure de `13-densite.md` (sections 1.1 à 1.4), de jour, village abandonné, su
 <!-- genere:densite:debut -->
 | Type d'endroit | Cadres | Signes posés (plancher) | À voir (plancher) | Interactions (plancher) | À faire (plancher) | Plus grand vide (plafond) | Où | Plus long trajet au-delà de 6 m | Sous le plancher |
 |---|---|---|---|---|---|---|---|---|---|
-| Quai et bout de quai | 90 | 2 / 4 (2) | 4 / 5 (4) | 1 / 3 (1) | 1 / 2 (1) | 5,7 m (7 m) | (54, 206) | 0 m | 0 |
+| Quai et bout de quai | 90 | 2 / 4 (2) | 4 / 5 (4) | 1 / 3 (1) | 1 / 2 (1) | 5,1 m (7 m) | (69, 192) | 0 m | 0 |
 | Grand-Rue et placette | 146 | 3 / 4 (3) | 4 / 5 (4) | 1 / 4 (1) | 1 / 2 (1) | 7,1 m (8 m) | (56, 153) | 4 m | 0 |
 | Ruelle et seuils | 39 | 2 / 3 (2) | 2 / 5 (2) | 1 / 4 (1) | 1 / 2 (1) | 6,5 m (8 m) | (74, 155) | 2 m | 0 |
 | Escalier A | 18 | 2 / 4 (1) | 2 / 3 (2) | 1 / 2 (1) | 1 / 2 (1) | 4,9 m (7 m) | (42, 167) | 0 m | 0 |
 | Ruine (abords) | 35 | 3 / 4 (3) | 3 / 5 (3) | 3 / 4 (2) | 2 / 3 (2) | 5,4 m (6 m) | (130, 156) | 0 m | 0 |
-| Cour, route, rampe et chemins du Terminus | 370 | 1 / 2 (1) | 1 / 2 (1) | 1 / 2 (1) | 0 / 1 (0) | 9,6 m (10 m) | (54, 201) | 8 m | 0 |
+| Cour, route, rampe et chemins du Terminus | 370 | 1 / 2 (1) | 1 / 2 (1) | 1 / 2 (1) | 0 / 1 (0) | 8,3 m (10 m) | (54, 200) | 6 m | 0 |
 | Vide voulu: route le long de la friche | 40 | 0 / 2 (0) | 1 / 3 (1) | 1 / 2 (0) | 1 / 2 (0) | 5,7 m (10 m) | (136, 199) | 0 m | 0 |
 <!-- genere:densite:fin -->
 
@@ -287,11 +287,29 @@ Lecture: aucun cadre n'est sous le plancher de son type; avant les poses, les 73
 
 Planches: `captures/2026-12-30-combe-contenu/` (quai, escalier A, placette, Grand-Rue ouest et est, trouée). Leur nom dit « rendu non entré »: elles viennent d'une copie où le rendu du relief était fusionné pour regarder; elles sont à refaire quand il sera entré.
 
-**Limites, dites.** Les façades comptent dans la grille comme signes d'abandon; ici elles ne comptent pas, parce qu'en jeu les maisons ont encore l'air intactes (modèles à faire). La règle des trois verbes différents dans deux cadres voisins (13-densite 5.4) n'est pas tenue partout: il manque des choses à lire. Certains cadres montrent trois herbes, buissons, pierres ou branches du même modèle, toujours des plantes et des débris, jamais trois meubles, sauf la clôture du chef de gare, qui est une seule clôture.
+**Limites, dites.** Les façades comptent dans la grille comme signes d'abandon; ici elles ne comptent pas, parce qu'en jeu les maisons ont encore l'air intactes (modèles à faire). La règle des trois verbes différents dans deux cadres voisins (13-densite 5.4) n'est pas tenue partout: sept choses se lisent maintenant (horaire, tableau des habitants, affiche, avis, deux boîtes, borne), il en faudrait encore. Certains cadres montrent trois herbes, buissons, pierres ou branches du même modèle, toujours des plantes et des débris, jamais trois meubles, sauf la clôture du chef de gare, qui est une seule clôture.
 
 **Vide voulu: la friche du heurtoir** (x 112 à 160, y 182 à 218). La route la longe avec, à ses bords, l'abri du cantonnier, un lorry et des blocs d'ardoise; l'intérieur reste nu pour que la file des lanternes de la voie de brume se lise d'un trait (section 4.1). Un geste reste toujours à moins de 6 m sur la route.
 
-Ce qui a été posé (387 éléments, chacun avec son « pourquoi » dans `mobilier.json` et `nature.json`), par groupe:
+**Places réservées.** Elles attendent des modèles en préparation. Elles ne comptent dans aucune mesure ci-dessus, et le script refuse qu'on y pose autre chose.
+
+<!-- genere:reserves:debut -->
+| Réservé | Place (x, y, largeur, profondeur) | Pourquoi là |
+|---|---|---|
+| charrette à bras sans roue | (68, 217) 2 x 1 m | le dernier déménagement fait à la main, au bord de la cour où l'on chargeait; à réparer à deux |
+| panneaux de gare au nom de Combe-Veilleuse | (59, 210) 1 x 1 m; (87, 210) 1 x 1 m | un par moitié de quai, dos aux lanternes, lisible du train |
+| samovar et ses deux tasses | (89, 208) 2 x 1 m | la seule chaleur de l'arrivée, au bout du quai |
+| tablier du pont-bascule | (126, 220) 3 x 2 m | dans la chaussée: on pesait l'ardoise à l'entrée de l'ancienne cour |
+| guérite de pesée | (130, 215) 2 x 2 m | à côté du tablier: l'un monte dessus, l'autre lit le cadran |
+| lavoir et sa vanne | (118, 212) 3 x 3 m | au plus bas du village, là où le ruisseau sort vers la vallée; geste à deux |
+| chèvre Cabriole | (126, 199) 2 x 2 m | elle broute la friche, à l'écart de la route et de la file des lanternes |
+| chatte du fournil | (52, 163) 1 x 1 m | devant le four froid, l'endroit le plus abrité de la rue |
+| enseigne « AUBERGE DU REL » | au mur, au-dessus de la porte (83, 149) | le métier de la maison, à demi effacé |
+| enseigne « TAB » | au mur, au-dessus de la porte (97, 149) | le métier de la maison, à demi effacé |
+| enseigne « FRUITI » | au mur, au-dessus de la porte (142, 149) | le métier de la maison, à demi effacé |
+<!-- genere:reserves:fin -->
+
+Ce qui a été posé (388 éléments, chacun avec son « pourquoi » dans `mobilier.json` et `nature.json`), par groupe:
 
 | Groupe (début des identifiants) | Ce qu'on y trouve | Qui l'a laissé, pourquoi ici |
 |---|---|---|

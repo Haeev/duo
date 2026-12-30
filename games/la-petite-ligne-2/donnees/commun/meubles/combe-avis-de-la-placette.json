@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "id": "combe-avis-de-la-placette",
+  "name": "Avis de la placette",
+  "model": "chalk-board",
+  "pourquoi": "Les avis de la commune, tournés vers la place.",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "combe",
+  "bricks": [
+    {
+      "brick": "read",
+      "verb": "Lire les avis",
+      "title": "Avis de la commune",
+      "rotation": "season",
+      "texts": [
+        "M. Gouin allume les veilleuses de la\nGrand-Rue à 20\u00a0h\u00a030. Prière de ne pas\nles souffler en passant.\n\nPunaisé dans un coin, à la main\u00a0:\n« Réunion sur le bruit, vendredi.\nL'affiche est à la poste. »"
+      ]
+    }
+  ],
+  "placement": {
+    "family": "panneau"
+  }
+}

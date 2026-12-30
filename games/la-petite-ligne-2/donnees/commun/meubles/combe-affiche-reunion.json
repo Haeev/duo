@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "id": "combe-affiche-reunion",
+  "name": "Affiche de la réunion publique",
+  "model": "chalk-board",
+  "pourquoi": "La poste affichait les avis de la commune.",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "combe",
+  "bricks": [
+    {
+      "brick": "read",
+      "verb": "Lire l'affiche",
+      "title": "Réunion publique",
+      "rotation": "season",
+      "texts": [
+        "Commune de Combe-Veilleuse\n\nLE BRUIT DE NUIT\n\nVendredi 6 septembre 1991, 20\u00a0h\u00a030,\nsalle des Tilleuls.\nPlusieurs plaintes ont été reçues.\nLa docteure Maury donnera son avis.\n\nMerci de venir reposés."
+      ]
+    }
+  ],
+  "placement": {
+    "family": "panneau"
+  }
+}

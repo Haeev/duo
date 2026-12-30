@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "id": "combe-boite-de-la-poste",
+  "name": "Boîte aux lettres de la poste",
+  "model": "letter-box",
+  "pourquoi": "La boîte de la poste, au droit de son guichet.",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "combe",
+  "bricks": [
+    {
+      "brick": "read",
+      "verb": "Regarder la boîte",
+      "title": "Boîte de la poste",
+      "rotation": "season",
+      "texts": [
+        "Une étiquette jaunie\u00a0:\n« Levée le mardi et le vendredi. »\n\nLes deux jours sont barrés, du même trait."
+      ]
+    }
+  ],
+  "placement": {
+    "family": "exterieur"
+  }
+}

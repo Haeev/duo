@@ -904,6 +904,44 @@ VERBES = {'sit': "s'asseoir", 'read': 'lire', 'store': 'ouvrir', 'relieve': 'se 
 ETATS_ABANDON = {'decor', 'demonter', 'souvenirs', 'ferme'}
 
 
+# Places gardées libres pour des modèles à venir: elles ne comptent dans aucune mesure, et rien ne s'y
+# pose avant eux. (nom, emprises au sol, raison)
+RESERVES = [
+    ('charrette à bras sans roue', [(68, 217, 2, 1)], 'le dernier déménagement fait à la main, au bord de la cour où l\'on chargeait; à réparer à deux'),
+    ('panneaux de gare au nom de Combe-Veilleuse', [(59, 210, 1, 1), (87, 210, 1, 1)], 'un par moitié de quai, dos aux lanternes, lisible du train'),
+    ('samovar et ses deux tasses', [(89, 208, 2, 1)], 'la seule chaleur de l\'arrivée, au bout du quai'),
+    ('tablier du pont-bascule', [(126, 220, 3, 2)], 'dans la chaussée: on pesait l\'ardoise à l\'entrée de l\'ancienne cour'),
+    ('guérite de pesée', [(130, 215, 2, 2)], 'à côté du tablier: l\'un monte dessus, l\'autre lit le cadran'),
+    ('lavoir et sa vanne', [(118, 212, 3, 3)], 'au plus bas du village, là où le ruisseau sort vers la vallée; geste à deux'),
+    ('chèvre Cabriole', [(126, 199, 2, 2)], 'elle broute la friche, à l\'écart de la route et de la file des lanternes'),
+    ('chatte du fournil', [(52, 163, 1, 1)], 'devant le four froid, l\'endroit le plus abrité de la rue'),
+]
+# Enseignes murales à venir: au-dessus des portes, elles ne prennent aucune place au sol.
+ENSEIGNES = (('« AUBERGE DU REL »', 'G2'), ('« TAB »', 'G5'), ('« FRUITI »', 'G6'))
+
+
+def reserves_occupees():
+    """Une place réservée reste vide: ni meuble posé, ni bâtiment."""
+    out = []
+    for nom, rects, _ in RESERVES:
+        for r in rects:
+            for i, p, w, h in emprises_posees():
+                if chevauche((p[0] - w / 2 + 0.01, p[1] - h / 2 + 0.01, w - 0.02, h - 0.02), r):
+                    out.append('place réservée (%s): « %s » est posé dessus' % (nom, i))
+            out += ['place réservée (%s): dans %s' % (nom, b['code']) for b in B if chevauche(b['rect'], r)]
+    return out
+
+
+def tableau_reserves():
+    out = ['| Réservé | Place (x, y, largeur, profondeur) | Pourquoi là |', '|---|---|---|']
+    for nom, rects, raison in RESERVES:
+        out.append('| %s | %s | %s |' % (nom, '; '.join('(%d, %d) %d x %d m' % r for r in rects), raison))
+    for texte, code in ENSEIGNES:
+        x, y = BAT[code]['porte']
+        out.append('| enseigne %s | au mur, au-dessus de la porte (%d, %d) | le métier de la maison, à demi effacé |' % (texte, x, y))
+    return '\n'.join(out)
+
+
 def type_densite(a, b, c):
     """Ligne de la grille d'une arête; None hors de la zone du prototype."""
     if c == 'interieur' or min(N[a][1], N[b][1]) < 140 or {a, b} == {'gr-escB', 'escB-haut'}:
@@ -934,6 +972,19 @@ def altitude_posee(x, y):
     if 165 < y < 183 or (y < 186 and x > 100 and d < 3):
         return alt
     return max(8.0, alt_gr(x)) if y <= 165 else 0.0
+
+
+def emprises_posees():
+    """(identifiant, centre, largeur, profondeur) de chaque meuble posé dehors."""
+    out = []
+    with open(os.path.join(DEHORS, 'mobilier.json'), encoding='utf-8') as f:
+        poses = json.load(f)['meubles']
+    for m in poses:
+        with open(os.path.join(FICHES, 'meubles', m['type'] + '.json'), encoding='utf-8') as f:
+            taille = json.load(f)['size']
+        w, h = (taille['w'], taille['h']) if m['rotation'] % 2 == 0 else (taille['h'], taille['w'])
+        out.append((m['id'], (m['x'], m['y']), w, h))
+    return out
 
 
 def elements_poses():
@@ -1350,6 +1401,10 @@ def dessiner_fond(o, K, ox, oy, w, h, et, prototype=False):
         o.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="#6B7556" stroke="%s" stroke-width="0.5"/>' % (
             (p[0] - 1 - ox) * K, (p[1] - 0.6 - oy) * K, 2 * K, 1.2 * K, ENCRE))
     if prototype:
+        for _, rects, _ in RESERVES:
+            for r in rects:
+                o.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="none" stroke="%s" stroke-width="1.2" stroke-dasharray="3 2"/>' % (
+                    (r[0] - ox) * K, (r[1] - oy) * K, r[2] * K, r[3] * K, '#5E3A7E'))
         # Ce qui est posé (donnees-src): vert, un signe d'abandon; blanc, à voir; rouge, une interaction.
         dessines = {'lanterne-de-quai', 'reverbere', 'brasero', 'puits', 'tilleul'}
         for genre, p, classe, _ in elements_poses():
@@ -1615,7 +1670,8 @@ def dessiner_prototype(m):
            'à 28 m de large); elle se découvre par un travelling (plan.md, section 8).',
            'Pointillé rouge: trajet du premier matin (A1.1 à A1.3) puis A1.7.',
            'Veilleuses (points crème) côté amont seulement: côté aval, le toit',
-           'des maisons basses les cacherait (contrôle de caméra, plan.md, section 9).', 'Petits points: posé en jeu (vert, signe d\'abandon; blanc, à voir; rouge, un geste).']
+           'des maisons basses les cacherait (contrôle de caméra, plan.md, section 9).', 'Petits points: posé en jeu (vert, signe d\'abandon; blanc, à voir; rouge, un geste).',
+           'Tirets violets: place réservée à un modèle à venir, rien n\'y est posé.']
     y = legende_bloc(o, x0, y, 'Lecture', rap, et, 10)
     # Intérieur de l'auberge (rez-de-chaussée), 17 x 10 m, 1 m = 18 px.
     k = 18.0
@@ -1745,6 +1801,7 @@ def tableaux(m):
             nom, round(vs[0][0]), round(vs[-1][0]), br[0], br[1], round(loin), fmt_s(loin / MARCHE)))
     t['veilleuses'] = '\n'.join(lignes)
     t['densite'] = m['densite']
+    t['reserves'] = tableau_reserves()
     return t
 
 
@@ -1771,7 +1828,7 @@ def main():
     densite = mesurer_densite()
     # Un cadre sous le plancher de son type est une erreur du plan (CA-C15).
     maigres = defauts_densite(densite)
-    erreurs += maigres
+    erreurs += maigres + reserves_occupees()
     m = mesures()
     m['densite'] = tableau_densite(densite)
     svg1, c1 = dessiner_ensemble(m)
