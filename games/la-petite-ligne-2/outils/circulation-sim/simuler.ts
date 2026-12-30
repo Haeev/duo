@@ -52,6 +52,8 @@ export interface Fenetre {
   sonnettes: number;
   demandees: number;
   secondes: number;
+  /** Secondes de voiture hors de sa place de repos, toutes voitures additionnées. */
+  enService: number;
   readonly vues: Vue[];
 }
 
@@ -64,8 +66,11 @@ export interface Groupe {
 export interface Releve {
   readonly titre: string;
   readonly fenetres: Fenetre[];
-  /** Attentes de plus de 45 s hors arrêt et repos, et la plus longue par cause. */
+  /** Attentes de plus de 45 s hors arrêt, repos et scène figée, et la plus longue par cause. */
   readonly attentes: string[];
+  /** Celles qu'un joueur occupé, resté sur la file, cause de proche en proche; et la plus longue (s). */
+  readonly occupees: string[];
+  occupeePire: number;
   readonly pires: ReadonlyMap<string, { duree: number; ou: string }>;
   /** Pas où deux voitures se touchent, et où une voiture qui roule touche un joueur sans le pousser. */
   contacts: number;
@@ -247,9 +252,15 @@ export async function simuler(options: Options): Promise<Releve> {
     options.joueurs === 'aucun' ? null : new Joueurs(options.joueurs, lieu.tours, graine, bouche);
   const liste = joueurs?.liste ?? [];
   const r = vierge(options, graine, cas, lieu.groupes, lieu.prevenir);
-  const attentes = new Map<number, { duree: number; texte: string }>();
+  const attentes = new Map<number, { duree: number; texte: string; occupee: boolean }>();
+  /** Arrêt dû à la scène qui fige l'heure: la ville entière s'arrête, ce n'est pas une attente. */
+  const scene = new Map<number, number>();
   const devantJoueur = new Map<number, number>();
   const dernierTour = new Map<number, { t: number; s: number }>();
+  const finie = (longue: { duree: number; texte: string; occupee: boolean }): void => {
+    (longue.occupee ? r.occupees : r.attentes).push(`${longue.texte}, ${fr(longue.duree)} s`);
+    if (longue.occupee) r.occupeePire = Math.max(r.occupeePire, longue.duree);
+  };
   let special = Infinity;
   let faitLe = -1;
   let coups = 0;
@@ -263,6 +274,7 @@ export async function simuler(options: Options): Promise<Releve> {
     }
     const auPas = special === Infinity || c.temps >= special;
     if (auPas) special = Infinity;
+    const fige = !auPas && cas === 'fige';
     minute += (dt / PAR_MINUTE) * (auPas ? 1 : cas === 'fige' ? 0 : 12);
     const fenetre = r.fenetres.find((f) => duJour >= f.de && duJour < f.de + 60);
     if (joueurs !== null) {
@@ -275,7 +287,7 @@ export async function simuler(options: Options): Promise<Releve> {
     const quand = `jour ${String(jour)}, ${heure(duJour)}`;
     if (pas % foulePas === 0) {
       const n = passants(minute, vrais);
-      suivi.releve(vrais, n, (g) => (c.passages[g]?.ferme ?? null) !== null);
+      suivi.releve(vrais, n, (g) => (c.passages[g]?.ferme ?? null) !== null, fige);
       releverFoule(r, fenetre, c, suivi, groupes, dt * foulePas);
       const rames = fenetre === undefined ? [] : lieu.rames(minute);
       CADRES.forEach((cadre, i) => {
@@ -290,19 +302,26 @@ export async function simuler(options: Options): Promise<Releve> {
       r.reposTrop = Math.max(r.reposTrop, o.appelee);
       const pause = o.tour.arrets[o.servi]?.pause ?? 0;
       if (o.arret >= 0) r.arretTrop = Math.max(r.arretTrop, o.arret - pause * REGLAGES.arret.long);
-      if (o.immobile > (r.pires.get(o.cause)?.duree ?? 0))
+      if (o.immobile === 0) scene.delete(o.numero);
+      else if (fige) scene.set(o.numero, (scene.get(o.numero) ?? 0) + dt);
+      const immobile = o.immobile - (scene.get(o.numero) ?? 0);
+      if (immobile > (r.pires.get(o.cause)?.duree ?? 0))
         (r.pires as Map<string, unknown>).set(o.cause, {
-          duree: o.immobile,
+          duree: immobile,
           ou: `${quand}, ${lieuDe(o.x, o.y)}`,
         });
-      if (fenetre !== undefined && o.immobile > fenetre.arret.duree)
-        fenetre.arret = { duree: o.immobile, ou: lieuDe(o.x, o.y), cause: o.cause };
+      if (fenetre !== undefined && immobile > fenetre.arret.duree)
+        fenetre.arret = { duree: immobile, ou: lieuDe(o.x, o.y), cause: o.cause };
       const longue = attentes.get(o.numero);
-      if (o.immobile > LONGUE) {
+      if (immobile > LONGUE) {
         const texte = `${quand}, ${qui}: ${o.cause}, ${lieuDe(o.x, o.y)}`;
-        attentes.set(o.numero, { duree: o.immobile, texte: longue?.texte ?? texte });
+        attentes.set(o.numero, {
+          duree: immobile,
+          texte: longue?.texte ?? texte,
+          occupee: longue?.occupee === true || o.occupee,
+        });
       } else if (longue !== undefined) {
-        r.attentes.push(`${longue.texte}, ${fr(longue.duree)} s`);
+        finie(longue);
         attentes.delete(o.numero);
       }
       // Du premier arrêt devant un joueur jusqu'à ce que la route soit libre.
@@ -339,7 +358,7 @@ export async function simuler(options: Options): Promise<Releve> {
       if (o !== undefined && fenetre !== undefined && entendue(o)) fenetre.demandees++;
     }
   }
-  for (const [, longue] of attentes) r.attentes.push(`${longue.texte}, ${fr(longue.duree)} s`);
+  for (const [, longue] of attentes) finie(longue);
   r.coince = c.coince;
   r.retardPassant = suivi.plusLongRetard;
   r.fermeture = { duree: c.fermeture.duree, ou: groupes[c.fermeture.groupe]?.lieu ?? '' };
@@ -360,8 +379,9 @@ function vierge(
     fenetres: options.heures.map((h) => ({
       ...{ de: h * 60, file: { voitures: 0, ou: '' }, arret: { ...rien, cause: '' } },
       ...{ amas: { nombre: 0, coin: 0, ou: '' }, attentePassant: 0 },
-      ...{ sonnettes: 0, demandees: 0, secondes: 0, vues: CADRES.map(vueVierge) },
+      ...{ sonnettes: 0, demandees: 0, secondes: 0, enService: 0, vues: CADRES.map(vueVierge) },
     })),
+    ...{ occupees: [], occupeePire: 0 },
     ...{ attentes: [], pires: new Map(), contacts: 0, contactsJoueur: 0, plusPres: Infinity },
     ...{ pousse: 0, coince: 0, depasse: { ...rien }, arretTrop: 0, reposTrop: 0, boucles: 0 },
     ...{ file: { voitures: 0, ou: '' }, traverses: 0, traversesArret: 0, retardPassant: 0 },
@@ -511,6 +531,7 @@ function releverFoule(
   if (f !== undefined) f.secondes += dt;
   for (const o of c.voitures) {
     if (o.repos) continue;
+    if (f !== undefined) f.enService += dt;
     for (const s of suivi.suivis.values()) {
       if (Math.abs(s.x - o.x) > 4 || Math.abs(s.y - o.y) > 4) continue;
       if (ecartCorps(o, s.x, s.y, 0) >= 0) continue;
@@ -549,7 +570,6 @@ function releverContacts(
     for (const j of joueurs) {
       if (ecartCorps(a, j.x, j.y, corps.joueur) > -0.02) continue;
       if (a.pousse) r.pousse += dt;
-      else r.contactsJoueur++;
     }
   });
 }
@@ -606,6 +626,11 @@ export function ecrire(r: Releve): string {
     '',
     `- Attentes de plus de 45 s: ${String(r.attentes.length)}. Le plus long arrêt, par cause: ${[...r.pires].map(([cause, p]) => `${cause} ${s(p.duree)} (${p.ou})`).join('; ')}.`,
     ...r.attentes.slice(0, 8).map((a) => `  - ${a}`),
+    ...(r.occupees.length === 0
+      ? []
+      : [
+          `- Dues à un joueur occupé resté sur la file, comptées à part: ${String(r.occupees.length)}, ${s(r.occupeePire)} au pire.`,
+        ]),
     `- Contacts, à chaque pas: ${String(r.contacts)} entre voitures (au plus près ${r.plusPres.toFixed(2)} m), ${String(r.contactsJoueur)} avec un joueur. File la plus longue: ${String(r.file.voitures)}, ${r.file.ou}. Attentes en rond: ${String(r.boucles)}.`,
     `- Devant un joueur: route libre en ${s(r.depasse.duree)} au pire (${r.depasse.ou}); poussé ${s(r.pousse)}, coincé ${s(r.coince)} en tout.`,
     `- Passants traversés: ${s(r.traverses)} par une voiture qui roule, ${s(r.traversesArret)} par une voiture arrêtée. Attente au pire ${s(r.attentePassant)}, retard au pire ${fr(r.retardPassant)} m. Plus longue fermeture: ${s(r.fermeture.duree)}, ${r.fermeture.ou}.`,

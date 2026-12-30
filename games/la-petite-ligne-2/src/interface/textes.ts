@@ -353,6 +353,9 @@ export const TEXTS = {
     turn: 'changer de sens',
     leave: 'descendre',
     alone: 'Il manque ta moitié à bord',
+    /** Pour un lecteur d'écran: le prochain arrêt, sans les mètres qui défilent. */
+    nextSaid: 'Prochain arrêt\u00a0: {nom}',
+    keySaid: '{touche}\u00a0: {verbe}',
     nextAt: '{nom} à {metres} m',
     then: '{ici}, puis {suite}',
     end: 'le bout de la voie',
@@ -473,6 +476,7 @@ export const TEXTS = {
     withdraw: 'Retirer',
     nothing: 'Choisis une case',
     /** Pour un lecteur d'écran: la pile prise attend sa place. */
+    twinSaid: '{nom}, {i} sur {n}',
     heldSaid: '{objet}, en main\u00a0: choisis où le poser',
   },
   /** « Déjà raconté »: relecture des conversations et des scènes, onglet Quêtes (`carnet/recits.ts`). */

@@ -177,6 +177,16 @@ describe.runIf(python)('le vérificateur des décors', () => {
     }, /ERREUR vieux-coffre: au manifeste, mais plus dans recoltables.toml/);
   });
 
+  it('un modèle au-dessus de son budget de triangles est refusé, sur le compte de sa géométrie', () => {
+    const lourd = (m: Manifeste): void => {
+      Object.assign(modele(m, 'barrel'), { budget: 500 });
+    };
+    refuse(lourd, /ERREUR barrel: 524 triangles pour un budget de 500/);
+    refuse((m) => {
+      Object.assign(modele(m, 'barrel'), { triangles: 12 });
+    }, /ERREUR barrel: 524 triangles dans le GLB, 12 au manifeste/);
+  });
+
   it('PQ08: la raison d’être d’un repère passe jusqu’au manifeste', () => {
     const { models } = JSON.parse(readFileSync(path.join(DECORS, 'decors.json'), 'utf8')) as {
       models: Record<string, { pourquoi?: string }>;

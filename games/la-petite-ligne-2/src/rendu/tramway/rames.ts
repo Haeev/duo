@@ -110,6 +110,7 @@ interface TramLamp extends Lamp {
 interface Car {
   readonly key: string;
   readonly object: Object3D;
+  readonly triangles: number;
   readonly fadable: Fadable;
   readonly veil: Veil;
   readonly lightAt: readonly [number, number, number] | null;
@@ -315,7 +316,7 @@ export class TramLayer {
     const cars = line.consist.map((vehicle, i): Car => {
       const key = `${rameAimId(line.id, stop)}-${String(index)}-${String(i)}`;
       const sheet = this.manifest.models[vehicle.model];
-      const { object, delivered } = buildVehicleBody(
+      const { object, delivered, triangles } = buildVehicleBody(
         this.models,
         this.materials,
         this.tracker,
@@ -365,6 +366,7 @@ export class TramLayer {
       return {
         key,
         object,
+        triangles,
         fadable: new Fadable(object, this.glow),
         veil: new Veil(object, this.materials.standIn),
         lightAt: light === undefined ? null : light.at,
@@ -616,7 +618,7 @@ export class TramLayer {
         this.fillInside(car, i, line, pose);
       if (car.inside.visible) this.stats.triangles += (car.inside.geometry.index?.count ?? 0) / 3;
       const sheet = this.manifest.models[vehicle.model];
-      this.stats.triangles += sheet?.triangles ?? 12;
+      this.stats.triangles += car.triangles;
       const ground = this.heightAt(vehicle.x, vehicle.y);
       const { object } = car;
       object.position.set(vehicle.x, ground, vehicle.y);

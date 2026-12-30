@@ -17,6 +17,8 @@ export interface ScreenVoice {
   again(context: string, text: string): void;
   /** À chaque image. */
   tick(): void;
+  /** Un menu passe devant: la zone se vide, mais rien ne se redira en revenant. */
+  pause(): void;
   /** L'écran se ferme. */
   clear(): void;
 }
@@ -51,6 +53,10 @@ export function createScreenVoice(className: string): ScreenVoice {
       if (pending === '') return;
       zone.say(pending);
       pending = '';
+    },
+    pause() {
+      pending = '';
+      zone.say('');
     },
     clear() {
       before = new Map();
