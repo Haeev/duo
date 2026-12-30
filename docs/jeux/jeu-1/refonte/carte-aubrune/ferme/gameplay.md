@@ -1,4 +1,4 @@
-# Ce qu'on fait à la ferme (version 8.1)
+# Ce qu'on fait à la ferme (version 8.2)
 
 Nourrir, traire, cuisiner, et tenir la ferme. Rien n'est obligatoire et rien ne meurt. Trois journées racontées ouvrent `plan.md`.
 
@@ -47,6 +47,16 @@ Une gourmandise donne **un crémeux de plus** le soir. Le jeu ne la dit pas: « 
 | l'épouvantail | Léon | « L'épouvantail tient debout toute la semaine, maintenant. Avant, on se ressemblait. Tiens, des œufs. Il ne les a pas vus partir. » | 3 œufs |
 | le cageot | Margot | « Le laitier ne veut plus repartir sans ton cageot. Il a laissé des carottes du bourg en échange. Il rougit, tu sais. » | 5 carottes |
 | la clôture | Paulin | « La clôture. Droite. ... J'ai cherché un piquet penché, je n'en ai pas trouvé. Prends les noisettes. » | 9 noisettes |
+
+**« Dans la semaine »** veut dire les sept derniers jours, aujourd'hui compris, et depuis le dernier panier. Un jour compte une fois, quel que soit le nombre de soins. C'est le moteur qui le compte, après chaque soin et à 6 h (`rue.soin.jours`). « Jamais deux en sept jours » est tenu, lui, par la réplique du panier (`days_since`, dans sa fiche).
+
+**Qui gagne à égalité ?** C'est le cas normal: la tournée fait les trois soins chaque jour.
+
+1. Le soin fait le plus de jours dans cette semaine.
+2. À égalité, **celui dont le panier a été reçu il y a le plus longtemps;** jamais reçu passe d'abord.
+3. Encore à égalité, au tout début: un tirage par la graine de la partie, le même chez les deux joueurs.
+
+**En chiffres,** les trois soins faits tous les jours: au 4e jour, 4, 4 et 4, aucun panier reçu, le tirage donne par exemple les ornières (Léon). Au 11e jour, 7, 7 et 7: restent le linge et les auges, le tirage donne le linge (Margot). Au 18e, les auges (Paulin). Au 25e, on reprend aux ornières. **Les trois paniers tournent,** un par semaine. Un jour de soins sur trois ne donne jamais de panier: trois jours sur sept, au plus. `panier_ferme.py` rejoue ces cas et refuse une règle qui dépendrait de l'ordre du code.
 
 ### Chacun son rôle: deux moments vraiment à deux
 
@@ -174,12 +184,12 @@ Si la brume se lève, Paulin rentre seul, Margot le dit, et l'histoire reprend �
 |---|---|---|---|
 | 3 | Réglisse, Lune, Duchesse | une recette chacune (Duchesse: à la tranche 2) | 1, 2 |
 | 5 | Noisette et Pâquerette | trois œufs | 2 |
-| 10 | Duchesse | les pots de sa première crème | 1 |
+| 10 | Duchesse | **les pots de sa première crème:** « Pots de Duchesse », avec la craie de Margot et de Paulin dessus | 1 |
 | 15 | Marquise et Grisette | quatre crémeux, « le fond du bidon » | 2 |
 | 15, l'hiver venu | Biscotte | la nouvelle: au printemps, on sera un de plus | 1 |
 | 20, au printemps | Biscotte | **un veau.** Paulin refuse de lui donner un nom. Il l'appelle Grelot | 1 |
 | 40 | Comtesse | **la baratte de la mère de Paulin,** introuvable en boutique | 1 |
-| **60** | Duchesse | **le tabouret de traite de Paulin:** « Celui-là a pris ta forme. » | 1 |
+| **60** | Duchesse | **le tabouret de traite de Paulin:** « Celui-là a pris ta forme. » Un objet à lui, « Tabouret de Paulin », gravé dessous; celui de Basile, à 6 €, ne l'est pas | 1 |
 | **vers 80** | le veau, 30 jours | **Grelot est grand.** Il quitte le flanc de sa mère, et cela se voit au pré | 1 |
 
 ## Les briques
