@@ -265,7 +265,17 @@ Rythme `long` pour les fêtes et veillées. Test: `tests/airs-aubrune.test.ts` (
 
 ## À tester chez le client (son, 29 décembre 2026)
 
-Rien de ce lot n'a été écouté: tout est déduit du code et des essais. Les deux ordinateurs côte à côte, sans casque, dans cet ordre:
+Rien de ce lot n'a été écouté: tout est déduit du code et des essais. Les deux ordinateurs côte à côte, sans casque.
+
+**À écouter en premier**, si la séance est courte:
+
+- Partie neuve, de « L'arrêt » au quai d'Aubrune: rien ne roule après la porte, le thème sonne à la descente sans couvrir Firmin (points 10 et 11).
+- Sur la place, dix minutes à deux: les airs se superposent, se taisent et reviennent ensemble (points 4 et 5).
+- La nuit de la sonnerie, 5 h 12: les coups s'entendent à nu, le mystère entre après (point 1).
+- Première arrivée à Hautefonte: les sons de la rue et de la brasserie sont là dès le premier geste (point 15).
+- Duo relancé chez l'invité en pleine partie: pas de thème chez lui seul, l'air de l'hôte tout de suite (point 16).
+
+La liste entière, dans cet ordre:
 
 1. **Le matin du mystère**, de 5 h à 5 h 45, la nuit de la sonnerie: l'ambiance seule, les deux coups et leur roulement à nu, l'entrée du mystère, puis aucun trou quand la scène finit. Une fois en lisant vite, une fois lentement.
 2. **Le départ d'Aubrune** (« En voiture »): trois coups à nu, puis l'air de la sonnerie jusqu'au fondu au noir et sous l'écran de fin de chapitre, sans trou. Est-ce le bon air pour un adieu ?
@@ -286,3 +296,6 @@ Rien de ce lot n'a été écouté: tout est déduit du code et des essais. Les d
 12. **Une pause de Duo**, 3 minutes puis 20, en soirée: les deux musiques se taisent et reprennent ensemble pendant et après.
 13. **Un petit air coupé par des coups de cloche**: si une étape de quête finit juste avant les coups d'une scène de 5 h 12, son air s'éteint en 0,3 s. Rare; la coupure s'entend-elle comme un accroc ?
 14. **« Écouter » et les lecteurs d'écran**: VoiceOver sur le Mac, le Narrateur sur le PC, carnet ouvert à la page d'un air pendant que l'autre joue d'un instrument tout près. Attendu: le bouton est dit éteint, et la phrase « Ça sonne déjà par ici. Tu pourras écouter juste après. » est lue une fois.
+15. **Hautefonte, les sons chargés avec la ville**: à la première arrivée, puis en rouvrant une partie enregistrée là-bas, nourrir les pigeons, écouter un musicien, attendre sur un banc du quai, regarder un étal, ouvrir un service à la brasserie. Aucun premier son ne doit manquer; à la reprise d'une partie, ils se décodent pendant les premières images.
+16. **L'invité relance Duo** pendant une partie, puis les deux reprennent: l'air de l'hôte revient chez lui sans thème d'arrivée. Essayé ici sur un banc simulé seulement.
+17. **La liaison coupée juste à l'arrivée d'un train** (couper le Wi-Fi du PC pendant l'écran du trajet): à la reprise, le thème sonne chez les deux, avec 2,6 s d'écart au plus. L'écart gêne-t-il ?

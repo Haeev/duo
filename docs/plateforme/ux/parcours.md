@@ -484,7 +484,7 @@ Fonctions: F05, F07, F08, F09.
 | 4a | « Rejouer »: ta puce « Veut rejouer »; quand c'est fait sur les deux ordinateurs, compte à rebours puis chargement. Le jeu peut renommer ce bouton (« Niveau suivant ») | |
 | 4b | « Retour au salon »: retour au salon. L'autre voit « Sacha attend dans le salon. » et son bouton principal devient « Retour au salon ». On n'emmène personne de force: les résultats restent à l'écran aussi longtemps qu'on veut | |
 
-Une partie interrompue (« Arrêter la partie ») n'a pas d'écran de fin. Proposition: elle est notée « interrompue » dans l'historique, sans effet sur le score (décision à prendre, voir le compte rendu).
+Une partie interrompue (« Arrêter la partie ») n'a pas d'écran de fin. Proposition: elle est notée « interrompue » dans l'historique, sans effet sur le score. Pour un jeu sans fin de partie, « Retour au salon » finit la séance normalement, avec son écran de fin, et elle compte dès 5 minutes (question 66 du suivi, décision du client du 29 décembre 2026).
 
 ### 4.2 Touches
 
@@ -561,7 +561,7 @@ Tab: filtre, tableau des jeux, liste des parties, « Afficher plus ». Flèches 
 | titre | Historique et scores |
 | filtre | Jeu : Tous les jeux |
 | bloc | Score cumulé |
-| aide | Jeux en affrontement, toutes parties confondues |
+| aide | Jeux en affrontement, toutes parties confondues. Les séances d'un jeu sans fin de partie ont leur propre total, au salon de ce jeu |
 | égalités | 3 égalités |
 | colonnes | Jeu · Type · Camille · Sacha · Égalités · Dernière partie |
 | ligne coopération | Niveau 4 sur 10 · 12 parties |
@@ -570,7 +570,7 @@ Tab: filtre, tableau des jeux, liste des parties, « Afficher plus ». Flèches 
 | bouton | Afficher 20 parties de plus |
 | vide | Pas encore de partie. Votre historique commencera à la fin de votre première partie. |
 | vide, bouton | Héberger une partie |
-| aucun affrontement | Le score cumulé compte les jeux en affrontement. Vous n'en avez pas encore joué. |
+| aucun affrontement | Ce tableau compte les jeux en affrontement. Vous n'en avez pas encore joué. |
 | fusion | 2 parties jouées pendant une coupure ont été ajoutées depuis l'ordinateur de Sacha. |
 | abîmé, récupéré chez l'autre | L'historique de cet ordinateur était abîmé : Duo l'a récupéré depuis l'ordinateur de Sacha. |
 | abîmé, version précédente | L'historique de cet ordinateur était abîmé : Duo a restauré sa version du 28 octobre. Les parties suivantes reviendront à votre prochaine connexion avec Sacha. |

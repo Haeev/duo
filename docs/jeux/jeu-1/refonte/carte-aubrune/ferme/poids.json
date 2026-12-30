@@ -1,78 +1,86 @@
 {
  "petite": {
-  "elements": 15,
-  "total": 2986,
+  "elements": 14,
+  "total": 2809,
   "detail": {
    "manifeste des modèles": 358,
    "donnees/commun/meubles/banc-de-ruches.json": 324,
    "donnees/commun/meubles/vache.json": 300,
    "donnees/commun/objets/lait.json": 135,
    "donnees/commun/objets/miel.json": 135,
-   "donnees/commun/ressources/ruches.json": 614,
-   "donnees/commun/ressources/vache.json": 514,
-   "carte.json (objets)": 444,
-   "plan.json (objets)": 162
+   "donnees/commun/ressources/ruches.json": 594,
+   "donnees/commun/ressources/vache.json": 643,
+   "carte.json (objets)": 329,
+   "plan.json (objets)": -9
   },
-  "reste_sous_le_plafond": 7806,
+  "reste_sous_le_plafond": 7437,
   "fabrication": [
-   "aubrune: 24 fichiers fabriqués, 2 réécrits, 0 erreur(s), en 1319 ms (valider 56, composer 50, carte brute 168, assembler 158, mettre en forme 767)",
-   "cohérence des intérieurs de aubrune: 0 erreur(s), 6 alerte(s), 23 exception(s) acceptée(s), en 100 ms (détail: pnpm coherence aubrune)"
+   "aubrune: 24 fichiers fabriqués, 2 réécrits, 0 erreur(s), en 2202 ms (valider 89, composer 84, carte brute 357, assembler 292, mettre en forme 1204)",
+   "cohérence des intérieurs de aubrune: 0 erreur(s), 6 alerte(s), 23 exception(s) acceptée(s), en 117 ms (détail: pnpm coherence aubrune)"
   ]
  },
  "petite, sans échange": {
-  "elements": 15,
-  "total": 9428,
+  "elements": 14,
+  "total": 9251,
   "detail": {
    "manifeste des modèles": 358,
    "donnees/commun/meubles/banc-de-ruches.json": 324,
    "donnees/commun/meubles/vache.json": 300,
    "donnees/commun/objets/lait.json": 135,
    "donnees/commun/objets/miel.json": 135,
-   "donnees/commun/ressources/ruches.json": 614,
-   "donnees/commun/ressources/vache.json": 514,
-   "carte.json (objets)": 3021,
-   "plan.json (objets)": 4027
+   "donnees/commun/ressources/ruches.json": 594,
+   "donnees/commun/ressources/vache.json": 643,
+   "carte.json (objets)": 2906,
+   "plan.json (objets)": 3856
   },
-  "reste_sous_le_plafond": 1364,
+  "reste_sous_le_plafond": 995,
   "fabrication": [
-   "aubrune: 24 fichiers fabriqués, 2 réécrits, 0 erreur(s), en 1270 ms (valider 51, composer 47, carte brute 166, assembler 156, mettre en forme 735)",
-   "cohérence des intérieurs de aubrune: 0 erreur(s), 6 alerte(s), 23 exception(s) acceptée(s), en 102 ms (détail: pnpm coherence aubrune)"
+   "aubrune: 24 fichiers fabriqués, 2 réécrits, 0 erreur(s), en 1626 ms (valider 63, composer 56, carte brute 179, assembler 183, mettre en forme 1013)",
+   "cohérence des intérieurs de aubrune: 0 erreur(s), 6 alerte(s), 23 exception(s) acceptée(s), en 114 ms (détail: pnpm coherence aubrune)"
   ]
  },
  "pleine": {
-  "elements": 82,
-  "total": 48394,
+  "elements": 101,
+  "total": 67767,
   "detail": {
-   "manifeste des modèles": 2180,
+   "manifeste des modèles": 2363,
+   "donnees/commun/meubles/ardoise-du-troupeau.json": 711,
    "donnees/commun/meubles/balancoire.json": 332,
-   "donnees/commun/meubles/banc-de-ruches.json": 324,
-   "donnees/commun/meubles/barriere-de-pre.json": 268,
+   "donnees/commun/meubles/banc-de-ruches.json": 604,
+   "donnees/commun/meubles/barriere-de-pre.json": 262,
    "donnees/commun/meubles/charrette-a-foin.json": 341,
-   "donnees/commun/meubles/charrue.json": 452,
    "donnees/commun/meubles/cloture-de-pre.json": 263,
-   "donnees/commun/meubles/croix-de-chemin.json": 537,
+   "donnees/commun/meubles/croix-de-chemin.json": 511,
+   "donnees/commun/meubles/eau-des-abeilles.json": 490,
+   "donnees/commun/meubles/epouvantail-des-delmas.json": 484,
    "donnees/commun/meubles/etable-ouverte.json": 258,
    "donnees/commun/meubles/genisse.json": 310,
+   "donnees/commun/meubles/haie-vive.json": 246,
    "donnees/commun/meubles/meule-de-foin.json": 334,
-   "donnees/commun/meubles/piquet-a-ruban.json": 635,
+   "donnees/commun/meubles/panneau-du-rucher.json": 482,
+   "donnees/commun/meubles/piquet-a-ruban.json": 602,
    "donnees/commun/meubles/rang-a-biner.json": 330,
    "donnees/commun/meubles/vache-au-pre.json": 309,
+   "donnees/commun/meubles/vache-couchee.json": 325,
    "donnees/commun/meubles/vache.json": 300,
    "donnees/commun/objets/lait-chaud-au-miel.json": 208,
    "donnees/commun/objets/lait.json": 135,
    "donnees/commun/objets/miel.json": 135,
    "donnees/commun/recettes/lait-chaud-au-miel.json": 521,
-   "donnees/commun/ressources/caresse.json": 339,
-   "donnees/commun/ressources/rang-a-biner.json": 525,
-   "donnees/commun/ressources/ruches.json": 614,
-   "donnees/commun/ressources/vache.json": 514,
-   "carte.json (objets)": 16265,
-   "plan.json (objets)": 21965
+   "donnees/commun/ressources/caresse.json": 404,
+   "donnees/commun/ressources/rang-a-biner.json": 352,
+   "donnees/commun/ressources/ruches.json": 594,
+   "donnees/commun/ressources/vache.json": 643,
+   "carte.json (objets)": 23170,
+   "donnees/lieux/aubrune/dialogues/margot-souvenir-lait.json": 459,
+   "donnees/lieux/aubrune/dialogues/paulin-souvenir-ardoise.json": 463,
+   "horaires (Léon, Martial, Paulin)": 353,
+   "plan.json (objets)": 30473
   },
-  "reste_sous_le_plafond": -37601,
+  "reste_sous_le_plafond": -57520,
   "fabrication": [
-   "aubrune: 24 fichiers fabriqués, 2 réécrits, 0 erreur(s), en 1292 ms (valider 54, composer 48, carte brute 177, assembler 156, mettre en forme 749)",
-   "cohérence des intérieurs de aubrune: 0 erreur(s), 6 alerte(s), 23 exception(s) acceptée(s), en 101 ms (détail: pnpm coherence aubrune)"
+   "aubrune: 24 fichiers fabriqués, 2 réécrits, 0 erreur(s), en 2258 ms (valider 72, composer 69, carte brute 319, assembler 327, mettre en forme 1311)",
+   "cohérence des intérieurs de aubrune: 0 erreur(s), 6 alerte(s), 23 exception(s) acceptée(s), en 142 ms (détail: pnpm coherence aubrune)"
   ]
  }
 }
