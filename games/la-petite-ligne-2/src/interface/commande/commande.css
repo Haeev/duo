@@ -7,11 +7,13 @@
 .lpl-ui .lpl-order-layer {
   position: absolute;
   inset: 0;
+  /* `cqw`, `cqh`: la place vraie en grande taille d'interface, que `vw` ignore. */
+  container-type: size;
   z-index: 45;
   pointer-events: none;
 }
 .lpl-ui .lpl-order {
-  --order-k: min(1, tan(atan2(100vw - 1.5rem, 73.75rem)), tan(atan2(100vh - 1rem, 38rem)));
+  --order-k: min(1, tan(atan2(100cqw - 1.5rem, 73.75rem)), tan(atan2(100cqh - 1rem, 38rem)));
   position: absolute;
   left: calc(50% - 36.875rem * var(--order-k));
   top: max(0.5rem, min(6.75rem, calc(100% - 38.5rem * var(--order-k))));

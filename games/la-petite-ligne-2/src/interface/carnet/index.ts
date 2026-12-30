@@ -7,20 +7,19 @@ import type { Content } from '../../donnees/charger';
 import type { PlayerIndex } from '../../donnees/schemas/communs';
 import type { ReadonlyWorld } from '../../etat/monde';
 import type { Intent } from '../../simulation/noyau/entrees';
-import { DEFAULT_GRAPHICS_OPTIONS, type GraphicsOptions } from '../../rendu/options';
 import { createCollectionsTab, type ListenPort } from './collections';
 import { createMapTab } from './carte';
 import { dummySources } from './fictif';
 import { createVillagersTab, type SharedTabState } from './habitants';
 import {
-  DEFAULT_UI_SETTINGS,
   worldSources,
   type CarnetSources,
   type SettingsPort,
   type WorldSourcesExtras,
 } from './lectures';
 import type { Tab, TabDeps, TabHint, TabId, TabPages } from './onglet';
-import { createSettingsTab, memorySettings } from './options';
+import { createSettingsTab } from './options';
+import { looseSettings } from './reglages-ui';
 import { createStoryReaderOnDemand } from './recits-a-la-demande';
 import { createQuestsTab, memoryFollow, type FollowStore } from './quetes';
 import { createOutfitsTab } from './tenues';
@@ -60,6 +59,7 @@ export interface CarnetTabs {
   render(tab: TabId, world: ReadonlyWorld, local: PlayerIndex): TabPages;
   signature(tab: TabId, world: ReadonlyWorld, local: PlayerIndex): string;
   key(tab: TabId, code: string, shift: boolean, world: ReadonlyWorld, local: PlayerIndex): boolean;
+  topic(tab: TabId, world: ReadonlyWorld, local: PlayerIndex): string;
   hints(tab: TabId): readonly TabHint[];
   closed(world: ReadonlyWorld, local: PlayerIndex): void;
   /** Une annonce « À lire » attend: l'onglet Quêtes se place dessus (une fois), et l'on rend vrai. */
@@ -75,18 +75,7 @@ export function createCarnetTabs(options: CarnetTabsOptions): CarnetTabs {
   const sources = options.sources ?? worldSources(options.content, options.sourcesExtras);
   const follow = options.follow ?? memoryFollow();
   const shared: SharedTabState = { mapFocus: null };
-  let graphics: GraphicsOptions = DEFAULT_GRAPHICS_OPTIONS;
-  const settings =
-    options.settings ??
-    memorySettings(
-      {
-        get: () => graphics,
-        set(next) {
-          graphics = next;
-        },
-      },
-      DEFAULT_UI_SETTINGS,
-    );
+  const settings = options.settings ?? looseSettings();
   const deps: TabDeps = {
     invalidate: options.invalidate,
     goto: options.goto,
@@ -146,6 +135,7 @@ export function createCarnetTabs(options: CarnetTabsOptions): CarnetTabs {
     render: (tab, w, l) => tabs[tab].render(w, l),
     signature: (tab, w, l) => tabs[tab].signature(w, l),
     key: (tab, code, shift, w, l) => tabs[tab].key(code, shift, w, l),
+    topic: (tab, w, l) => tabs[tab].topic?.(w, l) ?? '',
     hints: (tab) => tabs[tab].hints(),
     closed(w, l) {
       for (const tab of Object.values(tabs)) tab.closed(w, l);
