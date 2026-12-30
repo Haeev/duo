@@ -50,6 +50,8 @@ export interface Voiture {
   seule: number;
   /** À ce pas, un joueur occupé l'arrête, lui-même ou de proche en proche. */
   occupee: boolean;
+  /** À l'arrêt, son temps est fait, mais elle y reste. */
+  retenue: boolean;
   derniereSonnette: number;
   x: number;
   y: number;
@@ -154,7 +156,17 @@ export class Circulation {
             derriere: null,
             derniereSonnette: -99,
           },
-          ...{ patience: 0, pousse: false, seule: 0, occupee: false, x: 0, y: 0, ux: 0, uy: 1 },
+          ...{
+            patience: 0,
+            pousse: false,
+            seule: 0,
+            occupee: false,
+            retenue: false,
+            x: 0,
+            y: 0,
+            ux: 0,
+            uy: 1,
+          },
         };
         if (place !== undefined) voiture.retraits.push(place);
         this.poser(voiture);
@@ -471,14 +483,29 @@ export class Circulation {
     for (let change = this.voitures.some((c) => c.occupee); change;) {
       change = false;
       for (const c of this.voitures) {
-        if (c.occupee || c.immobile === 0 || !this.parRicochet(c)) continue;
+        if (c.occupee || !(c.arret >= 0 ? this.retenueParOccupe(c) : this.parRicochet(c))) continue;
         c.occupee = true;
         change = true;
       }
     }
   }
 
+  /** Son temps d'arrêt est fait: elle repartirait si celle qu'un joueur occupé arrête devant elle, ou devant sa place, bougeait. */
+  private retenueParOccupe(c: Voiture): boolean {
+    if (!c.retenue) return false;
+    pointDe(c.tour, c.s, point);
+    const { x, y } = point;
+    return this.voitures.some(
+      (o) =>
+        o !== c &&
+        o.occupee &&
+        (Math.hypot(o.x - x, o.y - y) < c.tour.longueur + 5 ||
+          (o.tour === c.tour && avantDe(c.tour, c.s, o.s) === this.ecartDevant(c))),
+    );
+  }
+
   private parRicochet(c: Voiture): boolean {
+    if (c.immobile === 0) return false;
     if (c.cause === 'voiture') return c.derriere?.occupee === true;
     if (c.cause !== 'bloc') return false;
     const bloc = this.prochain(c)?.bloc;
@@ -495,26 +522,34 @@ export class Circulation {
   }
 
   /** Rend l'allure la plus vive permise par un joueur devant, ou `null`: elle s'arrête pour lui. */
-  private patienter(c: Voiture, joueur: Joueur | null, nez: number): number | null {
+  private patienter(c: Voiture, joueur: Joueur | null, nez: number, genee: boolean): number | null {
     const { dt, patience: p } = REGLAGES;
     const repart = this.surPassage(c) ? p.surPassage : p.repart;
     const { allure } = c.tour;
     if (joueur === null) {
       c.seule += c.v * dt;
-      if (c.seule > p.oubli) this.calmer(c);
+      // Il s'écarte un instant et revient: l'attente court toujours, mais il garde `preavis` devant lui.
+      if (c.patience > 0 && c.v < 0.05)
+        c.patience = Math.max(
+          c.patience,
+          Math.min(c.patience + dt, c.immobile > p.tour ? repart + p.annonce : repart - p.preavis),
+        );
+      if (c.seule > p.oubli && !(c.pousse && genee)) this.calmer(c);
       return allure;
     }
     c.seule = 0;
     if (joueur.occupe === true) return null;
-    if (c.pousse) return nez < 0.6 ? p.pas : p.approche;
+    if (c.pousse) return nez < 0.6 ? p.pas : nez < p.loin ? p.approche : allure;
     if (c.v < 0.05) {
       const avant = c.patience;
       // Déjà arrêtée pour autre chose, elle a déjà attendu: il lui reste au moins `preavis`.
       if (avant === 0) c.patience = Math.max(0, Math.min(c.immobile, repart - p.preavis));
       c.patience += dt;
       // Un coup à l'arrêt, un autre avant de repartir.
-      if (avant === 0 || (avant < repart && c.patience >= repart)) this.sonner(c, null);
-      c.pousse = c.patience >= repart + p.annonce;
+      const pret = repart + p.annonce;
+      if (avant === 0 || avant >= pret || (avant < repart && c.patience >= repart))
+        this.sonner(c, null);
+      c.pousse = c.patience >= pret;
     }
     return null;
   }
@@ -588,6 +623,7 @@ export class Circulation {
           (c.arret >= pause * arret.court && this.trop(c));
         // Rangée au bord, elle ne reprend la file que si personne n'y passe.
         if (pret && !(this.rangee(c) && this.genee(c))) c.arret = -1;
+        c.retenue = c.arret >= pause;
         if (c.arret >= 0) {
           c.v = 0;
           c.immobile = 0;
@@ -625,7 +661,8 @@ export class Circulation {
       // Un joueur plus loin, dans le bloc ou à sa sortie: elle attend dehors, le bloc reste à tous.
       const dedans =
         pres && c.tient === null
-          ? this.joueurSur(c, joueurs, demi, this.sortie(c, bloc.bloc)).joueur
+          ? this.joueurSur(c, joueurs, demi, this.sortie(c, bloc.bloc) + REGLAGES.passage.aval)
+              .joueur
           : null;
       const barre = dedans !== null && !c.pousse;
       // Un joueur la barre: son tour passe, son rang lui reste. Qui a déjà longtemps attendu garde aussi
@@ -639,17 +676,25 @@ export class Circulation {
         }
       }
       const nez = vu - demi;
-      const permis = this.patienter(c, joueur, nez);
+      // Dans le bloc qu'elle tient ou à sa sortie. Plus loin, il ne l'empêche pas de le libérer.
+      const genee =
+        c.tient !== null &&
+        this.joueurSur(c, joueurs, demi, this.sortie(c, c.tient) + REGLAGES.passage.aval).joueur !==
+          null;
+      const permis = this.patienter(c, joueur, nez, genee);
       if (permis === null && vu < Infinity) jusqua(Math.max(0, nez - r.personne), 'joueur');
+      let rendu = false;
       // Arrêtée par un joueur avant d'entrer: elle rend tout le bloc, une autre peut passer.
       if (
         permis === null &&
+        genee &&
         c.immobile > 1 &&
         c.tient !== null &&
         avantDe(tour, c.s + demi, c.tient.de) < tour.tour / 2
       ) {
         jusqua(Math.max(0, avantDe(tour, c.s + demi, c.tient.de) - 0.5), 'joueur');
         this.abandonner(c);
+        rendu = true;
       }
       if (c.tient !== null)
         for (const p of c.tient.passages) {
@@ -659,7 +704,7 @@ export class Circulation {
           // Déjà dessus: le passage reste fermé, personne ne traverse une voiture.
           if (d > tour.tour / 2) continue;
           // Un joueur l'arrête avant le passage: il revient à la foule, elle le redemandera.
-          if (permis === null && c.immobile > 1) {
+          if (permis === null && genee && c.immobile > 1) {
             if (etat.ferme !== null) this.ouvrir(etat);
             jusqua(Math.max(0, d - 0.5), 'joueur');
             continue;
@@ -701,6 +746,8 @@ export class Circulation {
           jusqua(Math.max(0, bloc.d - 0.5), this.horsPas === null ? 'bloc' : 'heure');
         }
       }
+      // Elle a rendu le bloc, pas son rang: sinon, à chaque passage du joueur, tous la doublent.
+      if (rendu) c.attend = c.immobile;
       if (this.accroche(c)) jusqua(0, 'voiture');
       const max = Math.min(tour.allure, permis ?? tour.allure);
       const voulu = Math.min(max, Math.sqrt(2 * r.freine * Math.max(0, limite)));

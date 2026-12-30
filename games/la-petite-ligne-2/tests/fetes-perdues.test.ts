@@ -26,6 +26,7 @@ import {
   aubruneContent,
   both,
   moveTo,
+  obstaclesOnly,
   playThrough,
   quietAubrune,
   sceneNow,
@@ -285,7 +286,7 @@ describe('rater exprès ne fige pas l’heure sans fin (EL08)', () => {
 
   /** Au geste ensemble du final, un seul essaie, toutes les 80 s, sans que l'autre réponde. */
   function trying(): Sim {
-    const sim = quietAubrune(content, 700, 3);
+    const sim = quietAubrune(obstaclesOnly(content), 700, 3);
     queueScene(contextOf(sim), 'la-draisine', 0, HOOKS);
     both(sim, 'n2');
     playThrough(sim, 'la-draisine', { until: 4 });
@@ -304,7 +305,7 @@ describe('rater exprès ne fige pas l’heure sans fin (EL08)', () => {
   });
 
   it('à leur poste devant un choix, ils gardent tout leur temps', () => {
-    const sim = quietAubrune(whole, 700, 3);
+    const sim = quietAubrune(stationOnly(whole, 'po'), 700, 3);
     both(sim, 'po');
     queueScene(contextOf(sim), 'les-leviers', 0, HOOKS);
     playThrough(sim, 'les-leviers', { until: 4 });

@@ -129,9 +129,18 @@ export function createNotebook(
   /** La case (et l'onglet) dont parle cette réponse: ailleurs, elle cacherait la raison d'une autre. */
   let noteAt = '';
   const aimed = (): string => `${mode.kind}|${String(tab)}|${side}|${String(focus)}`;
+  /** La dernière demande: sa case, et l'objet qu'elle portait. */
+  let asked = { at: '', name: '' };
+  const aimedName = (): string => {
+    if (last === null) return '';
+    if (mode.kind === 'store' && side === 'store')
+      return storeSlots(last.world, mode.target)[focus]?.name ?? '';
+    return focusedModel(last.world, last.local)?.model.name ?? '';
+  };
   /** Une nouvelle demande: la réponse à la précédente s'en va. */
   function send(intent: Intent): void {
     equipNote = null;
+    asked = { at: aimed(), name: aimedName() };
     emit(intent);
   }
   /** Défilement des zones, gardé d'un dessin à l'autre pour la même page. */
@@ -501,8 +510,11 @@ export function createNotebook(
         'div',
         { class: 'needs needs--inline' },
         NEEDS.map((need) => {
-          const low = me.needs[need] < UI_TUNING.lowNeed;
-          const label = `${TEXTS.needs[need]} : ${TEXTS.needs.state[me.tiers[need]]}`;
+          const tier = me.tiers[need];
+          // Les mêmes règles que les médaillons du jeu (`NeedsWatcher`): à zéro, il se barre.
+          const zero = tier === 'blocked';
+          const low = me.needs[need] < UI_TUNING.lowNeed || tier === 'low' || zero;
+          const label = `${TEXTS.needs[need]} : ${TEXTS.needs.state[tier]}`;
           // Le meuble pour se laver est rangé: l'aide de l'hygiène dit de le poser.
           const washer = need === 'hygiene' ? stowedWasher(content, world) : null;
           const hint =
@@ -512,7 +524,7 @@ export function createNotebook(
           const node = el(
             'div',
             {
-              class: `need${low ? ' need--low' : ''}${me.tiers[need] === 'bonus' ? ' need--bonus' : ''}`,
+              class: `need${low ? ' need--low' : ''}${zero ? ' need--zero' : ''}${tier === 'bonus' ? ' need--bonus' : ''}`,
               role: 'img',
               'aria-label': hint,
               title: hint,
@@ -562,7 +574,8 @@ export function createNotebook(
   }
 
   /** Ce que dit la page de gauche quand elle n'a rien à viser, lu une fois à son ouverture. */
-  let emptyPage: { readonly at: string; readonly lines: readonly string[] } = { at: '', lines: [] };
+  const UNREAD: { readonly at: string; readonly lines: readonly string[] } = { at: '', lines: [] };
+  let emptyPage = UNREAD;
 
   /** Le nom de ce qu'on vise et sa place; deux voisins de même nom (« Case vide ») se distinguent. */
   function aimedLabel(focused: HTMLElement | null): { label: string; index: number } {
@@ -600,7 +613,8 @@ export function createNotebook(
               ? world.players[local].toolbar[held.index]
               : world.players[local].bag?.slots[held.index]) ?? null,
           )?.name ?? '');
-    const at = store ? `${side}|${String(focus)}` : `${id}|${String(index)}`;
+    // Au Sac, la barre et le sac sont deux rangées: la place compte de l'une à l'autre.
+    const at = store ? `${side}|${String(focus)}` : `${id}|${String(id === 'bag' ? focus : index)}`;
     const lines: SpokenLine[] = store
       ? [
           ['carnet', TEXTS.store.label],
@@ -614,6 +628,25 @@ export function createNotebook(
     if (heldName !== '') lines.push(['prise', fill(TEXTS.notebook.heldSaid, { objet: heldName })]);
     const note = equipNote?.text ?? '';
     lines.push(['note', note]);
+    // Rien à viser: la page dit pourquoi (aucune quête, pas de carte), une fois en l'ouvrant.
+    if (focused !== null || store) emptyPage = UNREAD;
+    else {
+      const left = layer.querySelector<HTMLElement>('.page--g .page__zone');
+      // L'onglet choisi dans la page (un arrêt de l'Indicateur) est ce qu'elle désigne.
+      const picked = left?.querySelector('[role=tab][aria-selected=true]')?.textContent ?? '';
+      if (picked !== '') lines.push([id, picked]);
+      const shown = tabId();
+      const topic = shown === null ? '' : tabs.topic(shown, world, local);
+      const page = `${id}|${topic}|${picked}`;
+      if (emptyPage.at !== page || emptyPage.lines.length === 0)
+        emptyPage = {
+          at: page,
+          lines: [...(left?.children ?? [])]
+            .filter((child) => child instanceof HTMLElement && !child.classList.contains('who'))
+            .flatMap((child) => spokenLines(child as HTMLElement)),
+        };
+      for (const text of emptyPage.lines) lines.push([`vide|${page}`, text]);
+    }
     const right = store ? null : layer.querySelector<HTMLElement>('.page--d .page__zone');
     // Une page unique (la carte) dit ce qu'elle désigne, pas tout ce qu'elle montre.
     const read = right ?? layer.querySelector<HTMLElement>('[data-dit]');
@@ -629,19 +662,6 @@ export function createNotebook(
         ? [node.getAttribute('aria-label') ?? node.textContent]
         : spokenLines(node))
         lines.push(['page', text]);
-    // Rien à viser: la page dit pourquoi (aucune quête, pas de carte), une fois en l'ouvrant.
-    if (focused !== null || store) emptyPage = { at: '', lines: [] };
-    else {
-      const left = layer.querySelector<HTMLElement>('.page--g .page__zone');
-      if (emptyPage.at !== id || emptyPage.lines.length === 0)
-        emptyPage = {
-          at: id,
-          lines: [...(left?.children ?? [])]
-            .filter((child) => child instanceof HTMLElement && !child.classList.contains('who'))
-            .flatMap((child) => spokenLines(child as HTMLElement)),
-        };
-      for (const text of emptyPage.lines) lines.push([`vide|${id}`, text]);
-    }
     for (const text of spokenKeys(layer)) lines.push(['touches', text]);
     voice.say(lines);
   }
@@ -767,6 +787,7 @@ export function createNotebook(
       equipNote = null;
       openedAt = now;
       keyedSinceOpen = false;
+      emptyPage = UNREAD;
       layer.hidden = false;
       redraw();
     },
@@ -778,6 +799,7 @@ export function createNotebook(
       held = null;
       openedAt = now;
       keyedSinceOpen = false;
+      emptyPage = UNREAD;
       layer.hidden = false;
       redraw();
     },
@@ -789,9 +811,17 @@ export function createNotebook(
         equipNote = { ok: true, text: equippedText(content, event.bag) };
       else if (event.type === 'furniture_stowed' && event.player === local)
         equipNote = { ok: true, text: stowedText(content, event.prop) };
-      else if (event.type === 'refused' && event.player === local)
-        equipNote = { ok: false, text: refusalText(event.reason) };
-      else return false;
+      else if (event.type === 'refused' && event.player === local) {
+        // Chez l'invité, la réponse arrive après un aller-retour: la case a pu changer entre-temps.
+        // Elle dit alors de quel objet elle parle.
+        const text = refusalText(event.reason);
+        const late = asked.at !== '' && asked.at !== aimed() && asked.name !== '';
+        equipNote = {
+          ok: false,
+          text: late ? fill(TEXTS.notebook.lateRefusal, { objet: asked.name, raison: text }) : text,
+        };
+      } else return false;
+      asked = { at: '', name: '' };
       noteAt = aimed();
       voice.again('note', equipNote.text);
       redraw();
@@ -805,6 +835,8 @@ export function createNotebook(
       mode = { kind: 'closed' };
       held = null;
       equipNote = null;
+      emptyPage = UNREAD;
+      asked = { at: '', name: '' };
       shownKey = '';
       layer.hidden = true;
       layer.replaceChildren();
@@ -849,7 +881,8 @@ export function createNotebook(
         tabSignature,
         // Ce qui reste à lire suit les faits, les étapes et le jour: la marque de l'onglet Quêtes.
         world.common.day,
-        factsRevision(world),
+        // L'onglet Quêtes la compte déjà dans la sienne: un seul passage sur la mémoire par image.
+        shown === 'quests' ? '' : factsRevision(world),
         Object.values(world.progress.quests).reduce((n, q) => n + (q.passed?.length ?? 0), 0),
       ]);
       if (signature === drawn) return;

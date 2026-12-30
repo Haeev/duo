@@ -28,7 +28,9 @@ pnpm circulation --delais                        refait `delais.json`, si la fou
 
 - `attentes`: plus de 45 s immobile, sans compter les arrêts, le repos, la scène qui fige l'heure et les secondes dues à un joueur occupé. Ces secondes seules sortent du compte: une fois le joueur parti, l'attente reprend.
 - `occupeePire`: les secondes dues à un joueur occupé, au pire. L'essai les borne à 2 min, le temps qu'il reste au même endroit.
-- **Pas encore tenu (2026-12-30), deux jours, foules 7, 101 et 202**: il reste des attentes de plus de 45 s au carrefour de la Lampisterie quand un joueur marche (51 s au pire), se relaie avec l'autre au même endroit (75 s) ou y reste occupé (51 s, hors ce qui lui est dû).
+- Une voiture que l'arrêt retient au-delà de son temps, parce que celle de devant est arrêtée par un joueur occupé, transmet elle aussi ce temps dû.
+- **Pas encore tenu (2026-12-30)**: deux jours, foules 7, 101 et 202, dix cas sur douze tiennent (aucune attente de plus de 45 s, route libre en moins de 60 s). Restent, foule 202: un joueur qui marche (une attente de 47 s; route libre en 84 s, derrière un joueur qui longe la file à pied: la voiture roule au pas, elle n'est pas bloquée) et deux joueurs occupés (deux attentes, 51 s au pire). `tests/longues/` les marque `it.fails`: ils rougiront le jour où ils tiendront.
+- **Trois foules ne suffisent pas**: en jouer huit de plus a montré une attente de 122 s qu'aucune des trois ne voyait. Après un changement de règle, en essayer d'autres.
 
 ## Ce qu'il ne dit pas
 

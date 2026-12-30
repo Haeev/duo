@@ -147,3 +147,15 @@ Décors: 5 Mo pour la ville entière, trois quartiers de plus compris. Fiches: c
 ## Amendement du 2026-12-30: le garde-fou pèse les fichiers écrits
 
 Le refus de la fabrication pesait les lots avant que Vite les complète (adresses des lots tardifs): environ 3 200 octets de moins que ce que lit la machine du joueur, au démarrage. Il pèse maintenant les fichiers écrits (`outils/budget-code.ts`), et chaque fabrication imprime « démarrage: N octets écrits en M lots, marge X ». Aucun plafond ne change: la règle est plus sévère. Le refus tombe après l'écriture: `dist/` existe alors, mais la commande sort en erreur; le `dist/` d'une fabrication en erreur ne se publie jamais. Les relevés d'avant cette date, dont le relevé d'origine du démarrage (2 676 346), sont pris avant complétion.
+
+## Amendement du 2026-12-30: le carnet à la demande
+
+Le carnet, ses onglets et l'écran de rangement rejoignent le lot des écrans d'activité. Mêmes règles d'attente et d'échec.
+
+- **Créé le premier** quand le lot arrive: c'est l'écran qu'on demande le plus tôt. Pendant l'attente, C, Retour ou Échap y renoncent; jeter, donner et le coffre commun ne sont pas rejoués.
+- **Réglages hors du carnet** (`src/interface/carnet/reglages-ui.ts`): taille, aide et mouvement réduit se lisent dès la première image. Rien du démarrage n'importe `carnet.ts` ni ses onglets (`tests/carnet-tardif.test.ts`).
+
+| Relevé du 2026-12-30 (octets écrits, Hautefonte fermée) | Avant | Après |
+|---|---|---|
+| démarrage | 2 670 574 | 2 597 850 |
+| lot des écrans | 162 376 (relevé du 2026-12-29) | 241 068 |
