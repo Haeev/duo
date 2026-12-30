@@ -2,11 +2,13 @@
 // que ceux de sa chaîne. On lance le vrai script, sans les volumes (moins d'une seconde), sur une copie du manifeste.
 import { spawnSync } from 'node:child_process';
 import {
+  copyFileSync,
   mkdirSync,
   mkdtempSync,
   readdirSync,
   readFileSync,
   rmSync,
+  statSync,
   symlinkSync,
   writeFileSync,
 } from 'node:fs';
@@ -18,6 +20,7 @@ const PAQUET = path.join(import.meta.dirname, '..');
 const DECORS = path.join(PAQUET, 'assets/commun/decors');
 const SCRIPT = path.join(PAQUET, 'assets-src/decors/recoltables-aubrune/verifier.py');
 // `tomllib` arrive avec Python 3.11: sans lui, rien à lancer.
+const SOURCES = path.join(PAQUET, 'assets-src');
 const DONNEES = path.join(PAQUET, 'donnees/commun');
 const python = spawnSync('python3', ['-c', 'import tomllib']).status === 0;
 const dossiers: string[] = [];
@@ -217,38 +220,98 @@ describe.runIf(python)('le vérificateur des décors', () => {
     refuse(rien, /ERREUR meuble porte: .*sans_modele/, [], pourvu);
   });
 
-  it.each([
-    'decors/reperes-communs',
-    'decors/recoltables-aubrune',
-    'decors/mobilier-ville',
-    'decors/batiments-aubrune',
-    'personnages',
-    'objets',
-  ])(
-    'PQ01: %s, une construction qui échoue sort en erreur, sans contrôler les anciens fichiers',
-    (chaine) => {
-      // Un faux `duo-python` qui échoue comme une sorte mal écrite (`SystemExit`).
-      const bin = mkdtempSync(path.join(tmpdir(), 'bin-'));
-      dossiers.push(bin);
-      writeFileSync(
-        path.join(bin, 'duo-python'),
-        '#!/bin/sh\necho "x: sorte de repère inconnue « y »" >&2\nexit 1\n',
-        { mode: 0o755 },
-      );
-      const { status, stdout, stderr } = spawnSync(
-        'bash',
-        [path.join(PAQUET, 'assets-src', chaine, 'construire.sh')],
-        {
-          encoding: 'utf8',
-          timeout: 20_000,
-          env: { ...process.env, PATH: `${bin}:${process.env.PATH ?? ''}` },
-        },
-      );
+  // Toutes les constructions du dépôt, lues sur le disque: une chaîne neuve est éprouvée sans y penser.
+  const constructions = readdirSync(SOURCES, { recursive: true, encoding: 'utf8' })
+    .filter((f) => /(^|[/\\])construire[^/\\]*\.sh$/.test(f) && f !== 'construire-ou-arreter.sh')
+    .sort();
+
+  /** Une copie des scripts, avec des sorties factices et un `duo-python` qui abîme les siennes (les
+   *  dossiers qu'on lui nomme), puis échoue. */
+  function atelierQuiEchoue(panne: string): { paquet: string; env: NodeJS.ProcessEnv } {
+    const racine = mkdtempSync(path.join(tmpdir(), 'essai chaîne '));
+    dossiers.push(racine);
+    const paquet = path.join(racine, 'jeux', 'paquet');
+    for (const f of ['construire-ou-arreter.sh', ...constructions]) {
+      mkdirSync(path.dirname(path.join(paquet, 'assets-src', f)), { recursive: true });
+      copyFileSync(path.join(SOURCES, f), path.join(paquet, 'assets-src', f));
+    }
+    for (const d of [
+      'assets/commun/decors',
+      'assets/commun/objets',
+      'assets/commun/personnages',
+      'assets/commun/textures',
+      'assets/lieux/aubrune/batiments/pieces',
+      'donnees/commun/personnages',
+    ]) {
+      mkdirSync(path.join(paquet, d), { recursive: true });
+      writeFileSync(path.join(paquet, d, 'ancien modèle.glb'), 'ancien');
+    }
+    const bin = path.join(racine, 'bin');
+    mkdirSync(bin);
+    writeFileSync(
+      path.join(bin, 'duo-python'),
+      `#!/bin/bash
+for sortie in "$@"; do
+  [ -d "$sortie" ] || continue
+  find "$sortie" -type f | while IFS= read -r f; do
+    echo abîmé > "$f"; echo neuf > "$(dirname "$f")/neuf.glb"
+  done
+done
+${panne}
+`,
+      { mode: 0o755 },
+    );
+    return { paquet, env: { ...process.env, PATH: `${bin}:${process.env.PATH ?? ''}` } };
+  }
+  const fichiers = (dossier: string): string[] =>
+    ['assets', 'donnees'].flatMap((d) =>
+      readdirSync(path.join(dossier, d), { recursive: true, encoding: 'utf8' })
+        .map((f) => path.join(dossier, d, f))
+        .filter((f) => statSync(f).isFile())
+        .map((f) => `${path.relative(dossier, f)}: ${readFileSync(f, 'utf8')}`),
+    );
+  const lance = (
+    script: string,
+    { paquet, env }: { paquet: string; env: NodeJS.ProcessEnv },
+  ): { status: number | null; stdout: string; stderr: string } =>
+    spawnSync('bash', [path.join(paquet, 'assets-src', script)], {
+      encoding: 'utf8',
+      timeout: 20_000,
+      env,
+    });
+
+  it('PQ01: les scripts de construction se trouvent sur le disque', () => {
+    expect(constructions.length).toBeGreaterThanOrEqual(11);
+    expect(constructions).toContain(path.join('objets', 'construire_en_main.sh'));
+  });
+
+  it.each(constructions)(
+    'PQ01, VJ03: %s, un échec sort en erreur, se montre et remet les fichiers d’avant',
+    (script) => {
+      // Comme une sorte mal écrite: un texte libre, puis le code 1 (`SystemExit`).
+      const essai = atelierQuiEchoue('echo "x: sorte de repère inconnue « y »" >&2; exit 1');
+      const avant = fichiers(essai.paquet);
+      const { status, stdout, stderr } = lance(script, essai);
       expect(status).not.toBe(0);
-      expect(stdout + stderr).toContain('sorte de repère inconnue « y »');
+      expect(stderr).toContain('sorte de repère inconnue « y »');
       expect(stderr).toMatch(/CONSTRUCTION .*: échec, rien n'est contrôlé/);
       // Rien n'est contrôlé derrière: la sortie ordinaire est vide.
       expect(stdout).toBe('');
+      expect(fichiers(essai.paquet)).toEqual(avant);
     },
   );
+
+  it('VJ03: une construction interrompue remet aussi les fichiers, et ne laisse pas de journal', () => {
+    const essai = atelierQuiEchoue('kill -TERM $PPID; sleep 0.2');
+    const temporaire = path.join(path.dirname(essai.paquet), 'tmp');
+    mkdirSync(temporaire);
+    const avant = fichiers(essai.paquet);
+    const { status } = lance('decors/reperes-communs/construire.sh', {
+      ...essai,
+      env: { ...essai.env, TMPDIR: temporaire },
+    });
+    expect(status).toBe(130);
+    expect(fichiers(essai.paquet)).toEqual(avant);
+    expect(readdirSync(temporaire)).toEqual([]);
+  });
 });

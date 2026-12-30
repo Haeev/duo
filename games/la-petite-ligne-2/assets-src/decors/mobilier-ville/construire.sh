@@ -6,5 +6,5 @@ set -euo pipefail
 ICI="$(cd "$(dirname "$0")" && pwd)"
 PAQUET="$(cd "$ICI/../../.." && pwd)"
 source "$ICI/../../construire-ou-arreter.sh"
-construire_ou_arreter mobilier-ville "^VILLE|^FICHIER|^CONSTRUCTION" \
+SORTIES="$PAQUET/assets/commun/decors" construire_ou_arreter mobilier-ville "^VILLE|^FICHIER|^CONSTRUCTION" \
   duo-python "$ICI/construire_ville.py" --sortie "$PAQUET/assets/commun/decors" --meubles "$PAQUET/donnees/commun/meubles"
