@@ -9,6 +9,7 @@ import type { PlaceState } from '../etat/lieu';
 import { DATA_SCHEMA, type WorldState } from '../etat/monde';
 import type { Member } from '../simulation/noyau/monde';
 import { bearsOthers } from './support';
+import { packFacts, type PackedFacts } from './faits';
 import { readSave, type LostService, type ReadFailure } from './format';
 import { dropOutdatedServices, settleLostServices } from './service-perdu';
 import { matchMembers, seatMembers, settleForResume } from './reprise';
@@ -58,7 +59,8 @@ export function labelOf(summary: SaveSummary): string {
 
 /**
  * Instantané à enregistrer. Les données tiennent à l'état lui-même, sans copie profonde: le SDK les
- * sérialise tout de suite (avant le prochain pas). Sans contenu, aucun meuble n'est omis.
+ * sérialise tout de suite (avant le prochain pas). Sans contenu (essais), l'état
+ * garde sa forme de jeu: aucun meuble omis, mémoire des faits entière.
  */
 export function snapshotOf(world: WorldState, content?: Content): SaveSnapshot {
   // Avancement de l'histoire: la plateforme le reprend dans la fiche, l'historique et le score.
@@ -71,12 +73,17 @@ export function snapshotOf(world: WorldState, content?: Content): SaveSnapshot {
   };
 }
 
+/** L'état tel qu'il s'écrit: la mémoire des faits y est compacte, sous `progress.facts`. */
+type SavedWorld = Omit<WorldState, 'progress'> & {
+  readonly progress: Omit<WorldState['progress'], 'memory'> & { readonly facts: PackedFacts };
+};
+
 /**
  * L'état moins ce qui ne tient qu'à la séance: qui est au noir en ce moment (`voyage/noir.ts`) et les
  * silences et le thème annoncés, en heure de session (`ambiance/`); et moins les meubles de la carte sans état,
- * que la reprise refait (`withoutBareProps`). Seuls les objets allégés sont recopiés.
+ * que la reprise refait (`withoutBareProps`). La mémoire des faits s'écrit compacte (`faits.ts`). Seuls les objets allégés sont recopiés.
  */
-function lighter(world: WorldState, content: Content | undefined): WorldState {
+function lighter(world: WorldState, content: Content | undefined): WorldState | SavedWorld {
   const common = { ...world.common };
   delete common.dark;
   const places: WorldState['places'] = {};
@@ -86,7 +93,9 @@ function lighter(world: WorldState, content: Content | undefined): WorldState {
     delete place.theme;
     places[id] = place;
   }
-  return { ...world, common, places };
+  if (content === undefined) return { ...world, common, places };
+  const { memory, ...progress } = world.progress;
+  return { ...world, common, places, progress: { ...progress, facts: packFacts(memory) } };
 }
 
 /**

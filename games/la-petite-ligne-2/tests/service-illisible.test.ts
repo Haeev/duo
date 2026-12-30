@@ -1,24 +1,30 @@
 // Un service de restaurant sauvé que le schéma ne reconnaît plus (relecture GE05): lui seul est
 // perdu, dit aux joueurs et au journal. Avant, toute la sauvegarde était refusée comme abîmée.
 import { startLocalDuo, createMemoryStore } from '@duo/sdk-dev';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import manifest from '../duo-game.json';
 import type { GameAction } from '../src/actions';
+import type { Content } from '../src/donnees/charger';
 import { DATA_SCHEMA } from '../src/etat/monde';
 import { restoreWorld, snapshotOf } from '../src/sauvegarde/sauvegarde';
 import { SAVE_TEXTS } from '../src/sauvegarde/textes';
 import { createSession } from '../src/session';
 import { createPlaceState, createWorld } from '../src/simulation/noyau/monde';
-import { fingerprint } from '../src/simulation/noyau/pas';
+import { idleInput } from '../src/simulation/noyau/entrees';
+import { fingerprint, step } from '../src/simulation/noyau/pas';
 import { serviceOf } from '../src/simulation/service/lecture';
 import { gameContent, MEMBERS } from './aides';
 import { HAUTEFONTE, openHautefonte } from './aides-hautefonte';
 import { brasserieAt, takeAprons } from './aides-midi';
 import { livedWorld } from './aides-sauvegarde';
-import { playService } from './aides-service';
 
 const content = gameContent();
 const HALTE = 'essai-halte';
+let city: Content;
+beforeAll(async () => {
+  city = await openHautefonte();
+}, 30_000);
+
 /** Sans fiche, ou sans lieu dit par elle. */
 const SHORT = SAVE_TEXTS.lostService.replace('{where}', '').replace('{kept}', SAVE_TEXTS.keptRest);
 
@@ -50,8 +56,7 @@ describe('un service sauvé illisible', () => {
     expect(clean.notice).toBeNull();
   });
 
-  it('dit où il se tenait, d’après sa fiche', async () => {
-    const city = await openHautefonte();
+  it('dit où il se tenait, d’après sa fiche', () => {
     const world = createWorld(city, 7, MEMBERS);
     const place = city.places[HAUTEFONTE];
     if (place === undefined) throw new Error(HAUTEFONTE);
@@ -64,7 +69,7 @@ describe('un service sauvé illisible', () => {
     expect(back.notice?.message).toMatch(
       /^Le service en cours à la brasserie n’a pas pu être repris\. Reprenez vos tabliers/,
     );
-  }, 30_000);
+  });
 
   it('s’ajoute au mot sur l’invité différent, sans l’effacer', () => {
     const back = reopen(saved(broken), [MEMBERS[0], { id: 'membre-c', name: 'Cléo' }]);
@@ -103,11 +108,14 @@ describe('un service sauvé illisible', () => {
     }
   });
 
-  it('un service lisible que sa fiche ne permet plus de finir se dit aussi (GT03)', async () => {
-    const city = await openHautefonte();
+  it('un service lisible que sa fiche ne permet plus de finir se dit aussi (GT03)', () => {
     const sim = brasserieAt(city, 720, { seed: 7 });
     takeAprons(sim, 0);
-    playService(sim, undefined, (one) => (serviceOf(one)?.state.tally.tips ?? 0) > 0);
+    // Un service entamé, ses premiers pourboires posés là: le jouer jusque-là prenait des secondes.
+    for (let i = 0; i < 60; i++) step(sim, [idleInput(0), idleInput(0)], []);
+    const running = sim.world.places[HAUTEFONTE]?.service;
+    if (running?.phase !== 'open') throw new Error('service pas ouvert');
+    running.tally.tips = 245;
     const tips = serviceOf(sim)?.state.tally.tips ?? 0;
     expect(tips).toBeGreaterThan(0);
     const data: unknown = JSON.parse(JSON.stringify(snapshotOf(sim.world, city).data));
@@ -144,7 +152,7 @@ describe('un service sauvé illisible', () => {
       const paid = back.world.players.map((p, i) => p.money - (sim.world.players[i]?.money ?? 0));
       expect((paid[0] ?? 0) + (paid[1] ?? 0)).toBe(tips);
     }
-  }, 60_000);
+  });
 
   it('l’hôte le journalise', async () => {
     const store = createMemoryStore();
