@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "id": "lieu-plat",
+  "name": "Lieu plat",
+  "station": {
+    "arrival": "descente",
+    "platform": "quai",
+    "platformRadius": 3
+  },
+  "links": [],
+  "activities": [],
+  "music": null,
+  "pourquoi": "lieu d'essai figé: un lieu sans étage, pour garder la marche et le sol tels quels (ADR 0028)"
+}

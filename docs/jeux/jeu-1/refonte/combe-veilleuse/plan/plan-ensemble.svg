@@ -32,6 +32,9 @@
 <polygon points="112.0,552.0 640.0,552.0 640.0,652.0 516.0,652.0 516.0,660.0 216.0,660.0 216.0,664.0 112.0,664.0" fill="#DCD6C8"/>
 <polygon points="0.0,728.0 120.0,728.0 120.0,732.0 640.0,732.0 640.0,896.0 0.0,896.0" fill="#E2DCCD"/>
 <polyline points="216.0,662.0 514.0,662.0 518.0,654.0 640.0,654.0" fill="none" stroke="#10181A" stroke-width="2.0"/>
+<polyline points="110.0,624.0 110.0,666.0 150.0,666.0" fill="none" stroke="#10181A" stroke-width="2.0"/>
+<polyline points="370.0,554.0 370.0,598.0" fill="none" stroke="#10181A" stroke-width="2.0"/>
+<polyline points="258.0,626.0 258.0,654.0" fill="none" stroke="#10181A" stroke-width="2.0"/>
 <polyline points="288.0,695.6 384.0,715.6 552.0,740.0" fill="none" stroke="#10181A" stroke-width="2.0"/>
 <polygon points="0.0,400.0 88.0,400.0 88.0,424.0 20.0,424.0 20.0,528.0 0.0,528.0" fill="#A9A294" stroke="#10181A" stroke-width="1"/>
 <rect x="112.0" y="576.0" width="96.0" height="88.0" fill="#CBC3B2"/>
@@ -350,7 +353,8 @@
 <rect x="423.2" y="41.2" width="5.6" height="5.6" fill="#E8B84A" stroke="#10181A" stroke-width="0.6"/>
 <circle cx="76.0" cy="336.0" r="18.0" fill="#8A9384" stroke="#10181A" stroke-width="1.2"/>
 <circle cx="152.0" cy="608.0" r="6.0" fill="#8FA6A8" stroke="#10181A" stroke-width="1"/>
-<circle cx="128.0" cy="588.0" r="12.0" fill="#7E8C6A" stroke="#10181A" stroke-width="0.8"/>
+<rect x="124.0" y="584.0" width="12.0" height="12.0" fill="#8A6E4E" stroke="#10181A" stroke-width="0.8" stroke-dasharray="4 2"/>
+<circle cx="130.0" cy="590.0" r="12.0" fill="#7E8C6A" fill-opacity="0.45" stroke="#10181A" stroke-width="0.8"/>
 <rect x="392.0" y="176.0" width="8.0" height="48.0" fill="#8A6E4E" stroke="#10181A" stroke-width="0.8"/>
 <rect x="483.2" y="35.2" width="9.6" height="9.6" fill="#6E7682" stroke="#10181A" stroke-width="1.2"/>
 <line x1="512.0" y1="396.0" x2="576.0" y2="396.0" stroke="#10181A" stroke-width="2"/>
