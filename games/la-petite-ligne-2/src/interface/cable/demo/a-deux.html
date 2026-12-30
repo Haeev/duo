@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Prototype gris à deux</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        background: #0c0c0c;
+        color: #ddd;
+        font: 20px/1.4 sans-serif;
+        user-select: none;
+      }
+      #ecran {
+        position: absolute;
+        inset: 0;
+        transition: opacity 3s;
+      }
+      #ecran.fini {
+        opacity: 0;
+      }
+      .piece {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      .ressenti,
+      .bandeau,
+      .gestes {
+        position: absolute;
+        left: 0;
+        right: 0;
+        text-align: center;
+        transition: opacity 0.25s;
+      }
+      .ressenti {
+        top: 6%;
+        font-size: 28px;
+      }
+      .gestes {
+        top: 16%;
+      }
+      .bandeau {
+        bottom: 6%;
+        padding: 14px 0;
+        background: #000c;
+        font-size: 26px;
+        min-height: 1.4em;
+      }
+      .vide {
+        opacity: 0;
+      }
+      .geste {
+        position: relative;
+        width: max-content;
+        margin: 0 auto 8px;
+        padding: 6px 14px;
+        background: #000c;
+      }
+      .geste i {
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        height: 4px;
+        background: #ddd;
+      }
+      kbd {
+        margin-right: 10px;
+        padding: 1px 8px;
+        border: 1px solid #999;
+        font: inherit;
+        font-size: 17px;
+      }
+      .jauge {
+        position: absolute;
+        right: 8%;
+        bottom: 5%;
+        width: 14px;
+        height: 22%;
+        border: 1px solid #999;
+        background: #000a;
+        transition: opacity 0.25s;
+      }
+      .charge {
+        position: absolute;
+        bottom: 0;
+        width: 100%;
+        background: #ccc;
+      }
+      #accueil {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-content: center;
+        gap: 14px;
+        padding: 24px;
+        background: #0c0c0c;
+        text-align: center;
+      }
+      #accueil[hidden] {
+        display: none;
+      }
+      #accueil p {
+        margin: 0;
+      }
+      button {
+        padding: 10px 18px;
+        border: 1px solid #999;
+        background: #222;
+        color: inherit;
+        font: inherit;
+      }
+      #observateur {
+        position: absolute;
+        inset: auto 24px 24px;
+        margin: 0;
+        font-size: 16px;
+        white-space: pre-line;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="ecran"></div>
+    <div id="accueil">
+      <p id="touches"></p>
+      <p id="son">
+        Son :
+        <label><input type="radio" name="son" value="A" /> A</label>
+        <label><input type="radio" name="son" value="B" /> B</label>
+      </p>
+      <button id="ouvrir" type="button">Ouvrir l’autre fenêtre</button>
+      <button id="commencer" type="button">Commencer</button>
+      <p id="attente" role="status"></p>
+    </div>
+    <p id="observateur" hidden></p>
+    <script type="module" src="./a-deux.ts"></script>
+  </body>
+</html>

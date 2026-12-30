@@ -44,7 +44,7 @@ Les branches sont un modèle brun sombre: éclaircir la nuit pour elles effacera
 - **Toits rouge brun et fontaine à toit de tuiles**: la fiche les éteint, elle ne peut pas en faire de l'ardoise. Il faut les modèles de Combe (`decors-abandon.md`).
 - **Portes**: le poteau de `veilleuse-8` (81,5; 149,5) est contre le seuil de l'auberge (porte en 83; 149) et mord dessus à l'écran. Le défaut est général: section 9.
 - **Placette vide**: entre la fontaine et le brasero, le cadre entier n'est que du pavé (règle « grandes mais jamais vides »).
-- **Le brasero n'est pas sur la placette**: `brasero-bas` (49,5; 160,5) est au bas de la rue, à 14 m de la fontaine.
+- **`brasero-bas` brûle au milieu d'un déménagement abandonné, et c'est voulu**: Émile y met une bûche chaque soir et Barthélemy en veille la braise (05, après A1.7; `plan/placette-proposition.md`). Il est à 14 m de la fontaine.
 - **Lampes de porte allumées sur des maisons vides**: volumes provisoires, section 2.
 - **Rai de lumière en pointe dans la Grand-Rue**: le soleil passe entre deux maisons. Fixe, il ne bouge pas de la journée, et la lune le garde la nuit.
 - **Aucune nappe de brume dans la Grand-Rue ni sur la placette**: le nuanceur compte sa hauteur depuis l'altitude zéro (`matiere.ts:869`) et la rue est à +8 m. Voir la section 7.
@@ -295,10 +295,39 @@ Refusée sur un bâtiment à fiche: ses lumières suivent sa fiche. Rendu: `src/
 - Le **sol de la Grand-Rue**: non. Branches et cailloux s'y perdent, et l'image tombe sous le plancher de 20 du cahier (CA-C05).
 - La **placette**: oui, le brasero et la lune suffisent.
 
-### Proposition: un halo court autour de chaque joueur (non codé)
+### Dette datée: CA-C05 en Grand-Rue
 
-- **Forme**: une flaque ambre, faible, de 2 m de rayon, sans ombre portée, attachée à chaque joueur. La bible le prévoit déjà (4.4, et 10, P3 et P4: elle se resserre à 1,4 m quand les deux s'éloignent).
-- **Moyen**: deux lampes du nuanceur parmi ses six emplacements, jamais un disque posé sur l'image. Aucune passe ni lecture de texture de plus; deux flaques de moins pour le décor quand la rue est rallumée.
-- **Quand**: la nuit, dehors, si le lieu le déclare. Force vers un tiers de celle d'une veilleuse: les flammes à rallumer doivent rester bien plus vives.
-- **Fichiers**: la déclaration dans le schéma du lieu, et `src/rendu/moteur.ts` là où il ajoute déjà les lampes des trains (`refreshLights`).
-- **À éprouver** à deux sur le PC. En attendant, ne pas éclaircir la fiche de nuit: toute la combe perdrait son noir pour un défaut de 2 m.
+- **Ouverte le 2026-12-30.** À 23 h, veilleuses éteintes, la clarté moyenne de la Grand-Rue est de 13, pour un plancher de 20. Acceptée par la maître tant que Combe n'est pas ouverte dans le jeu livré.
+- **Ce n'est pas une exception**: CA-C05 ne bouge pas.
+- **À solder avant l'ouverture du lieu**, par le falot (section 13) et par une décision sur la mesure elle-même.
+
+## 13. Le falot des gardes (décidé, non codé)
+
+**La raison.** Les deux joueurs sont gardes de la ligne: chacun porte un **falot**, une lanterne à main. Il éclaire court, la nuit seulement, et seulement dans un lieu qui le déclare. À ne pas confondre avec la **Veilleuse** d'Émile, objet unique de l'histoire, qui éclaire à 6 m.
+
+**La déclaration**, dans la fiche du lieu, facultative (noms à confirmer): rayon, force, couleur, et une liste de parts selon des conditions, pour qu'une scène puisse le baisser ou l'éteindre par un fait. Aucune scène n'est branchée. Absente: aucun falot, comme aujourd'hui à Aubrune et à Hautefonte.
+
+| Fichier | Changement |
+|---|---|
+| `src/donnees/schemas/lieu.ts` | le champ facultatif de la fiche du lieu |
+| `src/rendu/falots.ts` (neuf) | fonction pure: les deux lampes, d'après la fiche, les places affichées des joueurs et les faits |
+| `src/rendu/moteur.ts` | les ajouter aux lampes de l'image (près de `refreshLights`), et les faire suivre les joueurs à chaque image |
+| `src/rendu/personnages/couche.ts`, `outils-en-main.ts` | montrer le modèle, une fois livré: aujourd'hui, un seul objet tenu par personnage |
+| `donnees/_gabarits/lieu/lieu.jsonc`, `donnees/README.md` | gabarit commenté et recette |
+| `donnees-src/lieux/combe-veilleuse/lieu-du-jeu.json` | la déclaration de Combe |
+
+`grand-lieu.ts`, `terrain-rendu.ts` et le nuanceur ne sont pas touchés.
+
+**Le modèle: une tâche d'artiste.** Aucun modèle livré ne convient (`oil-lamp` est une lampe de table). Il faut une petite lanterne de cheminot, 25 à 30 cm, anse, verre en matériau `flamme`, 200 triangles environ, dans `en-main.glb`. **Port à la ceinture, et non au poing**: les gestes du jeu occupent les mains, et un personnage ne montre qu'un objet à la fois.
+
+**Coût, lu dans le code** (`matiere.ts:803`, `places-de-lampes.ts`):
+
+- lectures de texture par pixel: **0 de plus**. La boucle des lampes ne lit aucune texture à elle;
+- calcul par pixel: deux tours de boucle de plus au pire, sur les six déjà prévus;
+- emplacements: **2 sur 6**. Les falots sont toujours les plus proches du point visé: ils passent devant, et il en reste 4 au décor. À vérifier sur le quai, où les lanternes sont serrées;
+- côte à côte: le nuanceur garde **le plus fort** des deux tons, il ne les additionne pas. Pas de tache brûlée, à montrer sur planche;
+- à mesurer au F9 sur le PC.
+
+**CA-C05 restera en écart.** Deux flaques de 2 m couvrent environ un dixième du cadre de jeu: la moyenne de l'image monterait de quelques points, pas de sept (estimé, à mesurer). Et c'est voulu: le reste de la rue doit rester noir.
+
+**Proposition pour le cahier**: garder la moyenne de 20 pour un lieu habité; pour un lieu déclaré noir, mesurer plutôt **le sol dans un rayon de 1,5 m autour de chaque joueur, 20 de clarté moyenne au moins**, et un écart de 20 points entre le joueur et ce sol. C'est ce dont les joueurs ont besoin pour marcher.
