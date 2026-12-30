@@ -1034,13 +1034,13 @@
   },
   {
    "id": "maison-tramways-o-s-0",
-   "genre": "horlogerie",
+   "genre": "pharmacie",
    "x": 214,
    "y": 358.7
   },
   {
    "id": "maison-tramways-o-s-1",
-   "genre": "cafe",
+   "genre": "librairie",
    "x": 218,
    "y": 358.7
   },
@@ -1052,9 +1052,21 @@
   },
   {
    "id": "maison-tramways-o-o-1",
-   "genre": "cafe",
+   "genre": "bazar",
    "x": 211.3,
    "y": 335.9
+  },
+  {
+   "id": "maison-tramways-o-o-2",
+   "genre": "cafe",
+   "x": 211.3,
+   "y": 339.8
+  },
+  {
+   "id": "maison-tramways-o-o-0",
+   "genre": "primeurs",
+   "x": 211.3,
+   "y": 347.2
   },
   {
    "id": "maison-tramways-o-o-1",
@@ -1070,37 +1082,37 @@
   },
   {
    "id": "maison-tramways-n-s-1",
-   "genre": "chapelier",
+   "genre": "cremerie",
    "x": 216.5,
    "y": 330.7
   },
   {
    "id": "maison-tramways-n-s-2",
-   "genre": "lampisterie",
+   "genre": "fleuriste",
    "x": 219.5,
    "y": 330.7
   },
   {
    "id": "maison-tramways-n-s-3",
-   "genre": "tabac",
+   "genre": "primeurs",
    "x": 222.5,
    "y": 330.7
   },
   {
    "id": "maison-tramways-n-o-0",
-   "genre": "cremerie",
+   "genre": "cafe",
    "x": 211.3,
    "y": 319.5
   },
   {
    "id": "maison-tramways-n-o-1",
-   "genre": "primeurs",
+   "genre": "pharmacie",
    "x": 211.3,
    "y": 322.5
   },
   {
    "id": "maison-tramways-n-o-3",
-   "genre": "bazar",
+   "genre": "journaux",
    "x": 211.3,
    "y": 328.5
   },
@@ -1700,13 +1712,13 @@
   },
   {
    "id": "suite-maison-tramways-e-s-1",
-   "genre": "primeurs",
+   "genre": "boulangerie",
    "x": 229.2,
    "y": 358.7
   },
   {
    "id": "suite-maison-tramways-e-s-2",
-   "genre": "fleuriste",
+   "genre": "bazar",
    "x": 232.3,
    "y": 358.7
   },
@@ -1718,61 +1730,61 @@
   },
   {
    "id": "suite-maison-tramways-e-o-0",
-   "genre": "primeurs",
+   "genre": "chapelier",
    "x": 223.8,
    "y": 319.7
   },
   {
    "id": "suite-maison-tramways-e-o-1",
-   "genre": "librairie",
+   "genre": "primeurs",
    "x": 223.8,
    "y": 323
   },
   {
    "id": "suite-maison-tramways-e-o-2",
-   "genre": "fleuriste",
+   "genre": "cafe",
    "x": 223.8,
    "y": 326.3
   },
   {
    "id": "suite-maison-tramways-e-o-3",
-   "genre": "mercerie",
+   "genre": "librairie",
    "x": 223.8,
    "y": 329.7
   },
   {
    "id": "suite-maison-tramways-e-o-0",
-   "genre": "lampisterie",
+   "genre": "mercerie",
    "x": 223.8,
    "y": 333
   },
   {
    "id": "suite-maison-tramways-e-o-2",
-   "genre": "primeurs",
+   "genre": "tabac",
    "x": 223.8,
    "y": 339.7
   },
   {
    "id": "suite-maison-tramways-e-o-3",
-   "genre": "tabac",
+   "genre": "pharmacie",
    "x": 223.8,
    "y": 343
   },
   {
    "id": "suite-maison-tramways-e-o-0",
-   "genre": "fleuriste",
+   "genre": "bazar",
    "x": 223.8,
    "y": 346.3
   },
   {
    "id": "suite-maison-tramways-e-o-1",
-   "genre": "mercerie",
+   "genre": "chapelier",
    "x": 223.8,
    "y": 349.7
   },
   {
    "id": "suite-maison-tramways-e-o-2",
-   "genre": "pharmacie",
+   "genre": "cafe",
    "x": 223.8,
    "y": 353
   },

@@ -2694,9 +2694,6 @@ INTERIEURS_IMMEUBLES = {    # corps d'îlot dont le rez-de-chaussée se visite (
     'cite-o': "le dortoir des cheminots, 14 rue de la Lampisterie: salle commune et chambrée de quatre lits, 12 x 8 m au rez-de-chaussée",
 }
 COMMERCES_IMMEUBLES = {
-    # La maison des Tramways, du nord au sud: le guichet tient les deux travées de part et d'autre de la porte, les boutiques le
-    # reste. Son plan, ses tarifs et son banc parlaient d'un guichet que la façade ne montrait pas (30 décembre 2026).
-    'maison-tramways-o': ['horlogerie', 'cafe', 'tramways', 'tramways', 'boulangerie', 'cremerie'],
     # La liste repart du début à chaque face, de gauche à droite vue du dehors, en sautant les portes d'immeuble que le
     # rendu tire au sort (face est: du sud au nord; ouest: du nord au sud). On ne la devine pas: `tests/vitrines-hautefonte.test.ts`.
     # Rue de la Lampisterie, côté ouest: le bazar et son tonneau (y 407), la lampisterie derrière son étal (401), la chapellerie
@@ -3032,7 +3029,7 @@ _RAISON_PALISSADE = ("affiche de Belair sur la palissade de chantier de la lisi�
                      "plan 1): une palissade de chantier se couvre d'affiches; tournée vers l'est, donc la caméra, on la lit")
 # Compositions uniques (lieu): id sans préfixe, type, x, y, rotation, pourquoi.
 # Le commerce à qui est la pose (champ « commerce »): devant sa vitrine elle est à sa place.
-COMMERCE_POSES = {'tramways-tarifs': 'tramways', 'tramways-avis': 'tramways'}
+COMMERCE_POSES = {}
 POSES_DENSITE = [
     # La place, côté ouest (capture h0j/3-place-ouest-midi: un banc seul sur 30 m de pavés).
     ('fiacre-1', 'fiacre', 108, 359, 2,
@@ -3247,10 +3244,10 @@ POSES_DENSITE += [
     ('depot-lanterne-2', 'lanterne-de-porte', 211.5, 399.5, 3, "lanterne de la porte de la halle 2 du dépôt, à droite en entrant: on y lave la rame de secours la nuit"),
     ('depot-lanterne-3', 'lanterne-de-porte', 211.5, 410, 3, "lanterne de la porte de la halle 3 du dépôt, à droite en entrant: on y répare la doyenne à toute heure"),
     # La maison des Tramways (la ruelle entre elle et l'atelier est cachée par l'atelier: rien n'y est posé).
-    ('tramways-tarifs', 'panneau-d-affichage', 211.5, 341.4, 3, "tarifs et carnets de tickets, devant le guichet, à côté de la porte de la maison des Tramways (façade ouest, vue)"),
+    ('tramways-tarifs', 'panneau-d-affichage', 209.5, 341.4, 3, "tarifs et carnets de tickets, au bord du trottoir, hors des vitrines, juste avant la porte de la maison des Tramways (façade ouest, vue)"),
     ('tramways-banc', 'banc', 209.5, 349, 3, "banc au bord du trottoir de la maison des Tramways, hors des vitrines: on y attend l'ouverture du guichet"),
     ('tramways-plan', 'poteau-indicateur', 209.5, 331, 3, "plan des lignes A et B au bord du trottoir, hors des vitrines, face à la façade ouest de la maison des Tramways"),
-    ('tramways-avis', 'panneau-d-affichage', 211.5, 347.6, 3, "avis d'embauche des Tramways, devant leur guichet, de l'autre côté de la porte: on demande des receveurs"),
+    ('tramways-avis', 'panneau-d-affichage', 209.5, 346.5, 3, "avis d'embauche des Tramways, au bord du trottoir, de l'autre côté de la porte: on demande des receveurs"),
     # La Lampisterie: la chaussée vue (rive est) et le bout de la rue.
     ('voiture-lamp-2', 'fiacre', 124, 401, 2, _VOITURE % ('est de la rue de la Lampisterie', "un client du café, devant ses tables", '6 m')),
     ('voiture-lamp-3', 'fiacre', 124, 438, 0, _VOITURE % ('est de la rue de la Lampisterie', "on emménage à la Cité, dont la porte est à deux pas", '6 m')),
