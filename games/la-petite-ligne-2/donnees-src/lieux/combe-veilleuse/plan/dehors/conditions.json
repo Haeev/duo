@@ -1,4 +1,9 @@
 {
  "schema": 1,
- "conditions": {}
+ "conditions": {
+  "brasero-milieu-froid": {"pourquoi": "le brasero de la trouée est froid tant que personne ne l'a rallumé aujourd'hui", "when": [{"type": "not", "condition": {"type": "harvested", "objects": ["brasero-milieu"]}}]},
+  "brasero-milieu-rallume": {"pourquoi": "rallumé d'un geste, le brasero de la trouée brûle jusqu'à l'aube; l'activité des veilleuses remplacera ce geste ici, sans autre changement", "when": [{"type": "harvested", "objects": ["brasero-milieu"]}]},
+  "brasero-haut-froid": {"pourquoi": "le brasero du haut de la rue est froid tant que personne ne l'a rallumé aujourd'hui", "when": [{"type": "not", "condition": {"type": "harvested", "objects": ["brasero-haut"]}}]},
+  "brasero-haut-rallume": {"pourquoi": "rallumé d'un geste, le brasero du haut de la rue brûle jusqu'à l'aube; l'activité des veilleuses remplacera ce geste ici, sans autre changement", "when": [{"type": "harvested", "objects": ["brasero-haut"]}]}
+ }
 }

@@ -296,3 +296,132 @@ test('Réglages: le numéro de version de Duo se lit sur chaque ordinateur', asy
   await shoot(page, 'reglages-version');
   await page.close();
 });
+
+test('version en attente, redemandée sans Internet: la carte dit ce qui manque, et le geste reste (LC06)', async () => {
+  const page = await library('recente-en-attente-redemandee');
+  const retry = page.getByTestId('recente-en-attente-jeu-temoin-reessayer');
+  await expect(retry).toHaveAccessibleDescription(/1\.1\.0.*dès qu.il aura Internet.*fichier/);
+  await shoot(page, 'recente-en-attente-redemandee');
+  await page.close();
+});
+
+test('« Réessayer » d’une version en attente, au clavier: le focus reste, puis va au jeu (LC11)', async () => {
+  const page = await library('recente-en-attente');
+  const retry = page.getByTestId('recente-en-attente-jeu-temoin-reessayer');
+  await retry.focus();
+  await page.waitForTimeout(350);
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('progressbar')).toBeVisible();
+  await expect(retry).toBeFocused();
+  await expect(retry).toHaveCount(0);
+  await expect(page.getByTestId('jeu-jeu-temoin')).toBeFocused();
+  await page.close();
+});
+
+for (const [where, join, dismiss] of [
+  ['accueil', 'accueil-rejoindre', true],
+  ['bandeau d’invitation', 'invitation-rejoindre', false],
+] as const)
+  for (const gesture of ['jouer', 'reessayer'])
+    test(`${where}, au clavier: « ${gesture} » rend le focus à « Rejoindre » (LC12)`, async () => {
+      const page = await open('invitation-maj-ratee');
+      await page.waitForTimeout(350);
+      if (dismiss) await page.keyboard.press('Escape');
+      await page.getByTestId(`maj-jeu-temoin-${gesture}`).focus();
+      await page.waitForTimeout(350);
+      await page.keyboard.press('Enter');
+      await expect(page.getByTestId(join)).toBeFocused();
+      await expect(page.getByTestId(join)).toBeEnabled();
+      await expect(page.getByTestId(join)).toBeFocused();
+      await page.close();
+    });
+
+/** Compte les images de suite où plus rien n'a le focus: rendu juste après, il ne s'est pas perdu. */
+const watchFocus = (page: Page): Promise<void> =>
+  page.evaluate(() => {
+    const seen = globalThis as { __sansFocus?: number };
+    seen.__sansFocus = 0;
+    let row = 0;
+    const look = (): void => {
+      row = document.activeElement === document.body ? row + 1 : 0;
+      seen.__sansFocus = Math.max(seen.__sansFocus ?? 0, row);
+      requestAnimationFrame(look);
+    };
+    requestAnimationFrame(look);
+  });
+const framesLost = (page: Page): Promise<number> =>
+  page.evaluate(() => (globalThis as { __sansFocus?: number }).__sansFocus ?? -1);
+
+const RETRY = 'recente-en-attente-jeu-temoin-reessayer';
+const LINE = 'recente-en-attente-jeu-temoin';
+
+test('version en attente, « Réessayer » sans Internet: le parcours entier (LD11)', async () => {
+  const page = await library('recente-en-attente-sans-internet');
+  await expect(page.getByTestId(LINE)).toContainText(/Duo ne la remet plus tout seul/);
+  await page.getByTestId(RETRY).click();
+  await expect(page.getByTestId('maj-injoignable')).toBeVisible();
+  await expect(page.getByTestId(LINE)).toContainText(/dès qu.il aura Internet/);
+  await expect(page.getByTestId(RETRY)).toBeEnabled();
+  await page.close();
+});
+
+test('version en attente: pendant son retour, la carte dit qu’elle revient; ratée, un seul « Réessayer » (LD09)', async () => {
+  const page = await library('recente-en-attente-echec');
+  await page.getByTestId(RETRY).click();
+  await expect(page.getByRole('progressbar')).toBeVisible();
+  await expect(page.getByTestId(LINE)).toContainText(/Duo remet la version 1\.1\.0 de Jeu témoin/);
+  await expect(page.getByTestId(LINE)).not.toContainText(/tout seul/);
+  await expect(page.getByTestId(RETRY)).toHaveAttribute('aria-disabled', 'true');
+  await shoot(page, 'recente-en-attente-revient');
+  await expect(page.getByTestId('maj-jeu-temoin')).toContainText(/n.a pas abouti/);
+  await expect(page.getByRole('button', { name: 'Réessayer' })).toHaveCount(1);
+  await expect(page.getByTestId(LINE)).toHaveCount(0);
+  await page.close();
+});
+
+test('la bibliothèque ne reprend pas un focus que le joueur a quitté (LD12)', async () => {
+  const page = await library('recente-en-attente');
+  await page.getByTestId(RETRY).click();
+  await expect(page.getByRole('progressbar')).toBeVisible();
+  await page.mouse.click(1200, 700);
+  await expect(page.getByTestId(LINE)).toHaveCount(0);
+  await page.waitForTimeout(200);
+  expect(await page.evaluate(() => document.activeElement?.tagName)).toBe('BODY');
+  await page.close();
+});
+
+test('invitation, « Jouer quand même » puis « Réessayer » au clavier: le focus ne se perd pas (LD07)', async () => {
+  const page = await open('invitation-maj-ratee');
+  const join = page.getByTestId('invitation-rejoindre');
+  await page.getByTestId('maj-jeu-temoin-jouer').focus();
+  await page.waitForTimeout(350);
+  await page.keyboard.press('Enter');
+  await expect(join).toBeFocused();
+  await page.getByTestId('maj-jeu-temoin-reessayer').focus();
+  await watchFocus(page);
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('maj-jeu-temoin').first()).toHaveAttribute('data-etat', 'done');
+  await expect(join).toBeFocused();
+  await expect(join).toBeEnabled();
+  expect(await framesLost(page)).toBeLessThanOrEqual(3);
+  await page.close();
+});
+
+test('salon à versions égales, « Réessayer » au clavier: le focus va à « C’est parti » (LD08)', async () => {
+  const page = await open('salon-maj-acceptee');
+  await page.getByTestId('maj-jeu-temoin-reessayer').focus();
+  await page.waitForTimeout(350);
+  await watchFocus(page);
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('maj-jeu-temoin')).toHaveAttribute('data-etat', 'done');
+  await expect(page.getByTestId('salon-pret')).toBeFocused();
+  expect(await framesLost(page)).toBeLessThanOrEqual(3);
+  await page.close();
+});
+
+test('« Rejoindre » inactif dit pourquoi, dans le bandeau et à l’accueil (LD13)', async () => {
+  const page = await open('invitation-maj-ratee');
+  for (const id of ['invitation-rejoindre', 'accueil-rejoindre'])
+    await expect(page.getByTestId(id)).toHaveAccessibleDescription(/Réessaie la mise à jour/);
+  await page.close();
+});

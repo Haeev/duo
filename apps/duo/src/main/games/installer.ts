@@ -66,8 +66,12 @@ export const CurrentPointerSchema = v.object({
 });
 export type CurrentPointer = v.InferOutput<typeof CurrentPointerSchema>;
 
-/** Plus haute version présente à côté du pointeur: dossier ou archive. */
-export async function presentVersion(gameDir: string, patienceMs = 0): Promise<string | null> {
+/** Plus haute version présente à côté du pointeur: dossier ou archive. `except`: ne compte pas. */
+export async function presentVersion(
+  gameDir: string,
+  patienceMs = 0,
+  except: string | null = null,
+): Promise<string | null> {
   const names = await patiently(`dossier ${gameDir}`, () => readdir(gameDir), patienceMs).catch(
     (): string[] => [],
   );
@@ -75,7 +79,7 @@ export async function presentVersion(gameDir: string, patienceMs = 0): Promise<s
     .map((name) =>
       name.endsWith(PACKAGE_EXTENSION) ? name.slice(0, -PACKAGE_EXTENSION.length) : name,
     )
-    .filter((name) => v.is(SemverSchema, name))
+    .filter((name) => v.is(SemverSchema, name) && name !== except)
     .sort(compareVersions);
   return versions.at(-1) ?? null;
 }
@@ -175,6 +179,8 @@ export interface InstallerDeps {
   readonly effectiveVersion: (id: string) => string | null;
   /** Jeu dont les fichiers ne se lisent plus, essai après essai: il peut se remplacer. */
   readonly isBroken?: (id: string) => boolean;
+  /** Version récente que le joueur a remplacée par une plus ancienne: son archive n'est qu'en réserve. */
+  readonly aside?: (id: string) => string | null;
   readonly journal?: Journal;
   /** Faux pendant une partie ou son décompte: les fichiers du jeu ne bougent pas sous elle. */
   readonly mayReplace?: () => boolean;
@@ -283,6 +289,10 @@ export class GameInstaller {
     this.closed = true;
   }
 
+  private aside(id: string): string | null {
+    return this.deps.aside?.(id) ?? null;
+  }
+
   private get stallMs(): number {
     return this.deps.stallMs ?? STALL_MS;
   }
@@ -351,7 +361,7 @@ export class GameInstaller {
       // depuis plusieurs essais, le jeu ne reviendra qu'en se réinstallant.
       if (!(error instanceof InvalidPointer) && !broken) return io(error);
       broken = true;
-      installed = await presentVersion(path.join(this.deps.gamesDir, id));
+      installed = await presentVersion(path.join(this.deps.gamesDir, id), 0, this.aside(id));
     }
     const known = this.deps.effectiveVersion(id);
     const previous =
@@ -582,8 +592,14 @@ export class GameInstaller {
       .filter((version) => above === undefined || compareVersions(version, above) > 0)
       .sort(compareVersions)
       .reverse();
+    // Mise de côté par le joueur: en dernier recours seulement, quand rien d'autre ne se répare.
+    const aside = this.aside(id);
+    if (aside !== null && versions.includes(aside))
+      versions.push(...versions.splice(versions.indexOf(aside), 1));
     let last: InstallOutcome | null = null;
     for (const version of versions) {
+      // L'ancienne a peut-être seulement été tenue: une autre tentative vaut mieux que de la remplacer.
+      if (version === aside && last !== null) return last;
       const archive = path.join(gameDir, `${version}${PACKAGE_EXTENSION}`);
       // Muette, elle bloquerait la file des installations.
       const refused = await patiently(

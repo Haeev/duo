@@ -1,15 +1,24 @@
 // Retours ratés d'une version récente (ADR 0010): le joueur l'a remplacée par une plus ancienne, elle est
 // revenue d'elle-même, et s'est encore abîmée. Le compte passe d'un lancement à l'autre.
-import { readFile, rm } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import * as v from 'valibot';
 import { SemverSchema, compareVersions } from '@duo/paquet';
-import { isAbsent, patiently, writeFileSafe } from '../data/safe-write';
+import {
+  isAbsent,
+  patiently,
+  removeFileSafe,
+  watch,
+  within,
+  writeFileSafe,
+} from '../data/safe-write';
 import type { Journal } from '../journal';
 
 /** Au-delà, elle ne revient plus sans que le joueur le demande. */
 export const MAX_FAILED_RETURNS = 2;
 const READ_PATIENCE_MS = 500;
+/** Au-delà, l'écriture continue sans qu'on l'attende: Duo s'ouvre et les jeux s'installent sans elle. */
+const SAVE_PATIENCE_MS = 1000;
 /** Commence par un point: la bibliothèque n'y cherche pas de jeu. */
 export const RETURNS_FILE = '.retours.json';
 
@@ -70,12 +79,34 @@ export class ReturnLog {
     await this.save();
   }
 
-  /** Lue saine au lancement: revenue la fois d'avant, elle a tenu, et ses échecs s'oublient. */
-  async seenHealthy(id: string, version: string): Promise<void> {
+  /** Lues saines au lancement: revenues la fois d'avant, elles ont tenu, et leurs échecs s'oublient. */
+  async seenHealthy(
+    games: Iterable<{ readonly id: string; readonly version: string }>,
+  ): Promise<void> {
+    let changed = false;
+    for (const { id, version } of games) {
+      const known = this.games.get(id);
+      if (known?.back !== true || known.version !== version) continue;
+      changed = this.games.delete(id);
+    }
+    if (changed) await this.save();
+  }
+
+  /** Version que le joueur a remplacée, et qui n'est pas revenue. */
+  aside(id: string): string | null {
     const known = this.games.get(id);
-    if (known?.back !== true || known.version !== version) return;
-    this.games.delete(id);
-    await this.save();
+    return known === undefined || known.back ? null : known.version;
+  }
+
+  /** Abîmée trop de fois, que le joueur l'ait déjà redemandée ou non. */
+  tired(id: string): string | null {
+    const known = this.games.get(id);
+    return known === undefined || known.failed < MAX_FAILED_RETURNS ? null : known.version;
+  }
+
+  /** « Réessayer » a été demandé, et elle n'est pas encore revenue. */
+  isWaived(id: string): boolean {
+    return this.waived.has(id);
   }
 
   /** Version qui attend « Réessayer »; `null`: rien n'attend. */
@@ -92,13 +123,12 @@ export class ReturnLog {
 
   private async save(): Promise<void> {
     try {
-      if (this.games.size === 0) await rm(this.file, { force: true });
-      else
-        await writeFileSafe(
-          this.file,
-          JSON.stringify({ schema: 1, games: Object.fromEntries(this.games) }),
-          { backup: false },
-        );
+      const text = JSON.stringify({ schema: 1, games: Object.fromEntries(this.games) });
+      const work =
+        this.games.size === 0
+          ? removeFileSafe(this.file)
+          : writeFileSafe(this.file, text, { backup: false });
+      await within(watch(work), SAVE_PATIENCE_MS);
     } catch (error) {
       // Le compte de cette séance reste en mémoire: seul le lancement suivant l'oubliera.
       this.warn('returns-not-written', error);

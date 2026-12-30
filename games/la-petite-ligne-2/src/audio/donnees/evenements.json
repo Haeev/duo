@@ -303,6 +303,55 @@
       "audience": "own"
     },
     {
+      "on": "ate",
+      "sound": "geste-cueillette-main",
+      "placed": true
+    },
+    {
+      "on": "villager_gift",
+      "sound": "poser",
+      "placed": true
+    },
+    {
+      "on": "tool_upgraded",
+      "sound": "reussite",
+      "placed": true
+    },
+    {
+      "on": "room_supplied",
+      "sound": "meuble-poser",
+      "placed": true
+    },
+    {
+      "on": "alarm_set",
+      "where": {
+        "answer": "set"
+      },
+      "sound": "peche-moulinet",
+      "placed": true
+    },
+    {
+      "on": "alarm_set",
+      "where": {
+        "answer": "off"
+      },
+      "sound": "poser",
+      "placed": true
+    },
+    {
+      "on": "alarm_set",
+      "where": {
+        "answer": "rings"
+      },
+      "sound": "reveil",
+      "placed": true
+    },
+    {
+      "on": "bag_changed",
+      "sound": "meuble-ranger",
+      "placed": true
+    },
+    {
       "on": "refused",
       "sound": "refus",
       "audience": "own"

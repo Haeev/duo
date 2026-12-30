@@ -8,6 +8,7 @@
     "b": "À la verticale"
   },
   "draw": true,
+  "optional": true,
   "trigger": {
     "at": null,
     "when": [
@@ -23,7 +24,7 @@
       {
         "type": "time_is",
         "from": 420,
-        "to": 495
+        "to": 510
       },
       {
         "type": "posture",

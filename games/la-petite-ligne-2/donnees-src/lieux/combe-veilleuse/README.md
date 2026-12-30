@@ -1,0 +1,11 @@
+# Combe-Veilleuse: remplir le lieu
+
+La source est dans `plan/`; elle se modifie par l'Atelier, jamais à la main. Le lieu est fermé: `pnpm lieu combe-veilleuse`, puis copier `lieu-du-jeu.json` en `donnees/lieux/combe-veilleuse/lieu.json` pour le regarder, et retirer ce dossier avant de committer.
+
+## Règles propres à Combe
+
+- **Aucune lumière ajoutée.** Au jour 1 n'éclairent que les lanternes du quai et `brasero-bas`; tout feu allumé a sa raison écrite. Les deux autres braseros se rallument d'un geste, jusqu'à l'aube (`tests/combe-braseros.test.ts`).
+- **Trouvailles de nuit: à moins de 5 m d'une flamme allumée** (brasero, lanterne, veilleuse), sinon on ne les voit pas. Branches, cailloux et autres ramassages restent des trouvailles de jour: aucun objectif de nuit ne s'appuie dessus.
+- **Rien devant une porte, une vitrine, une enseigne, ni dans l'axe d'un passage.** `pnpm coherence combe-veilleuse` doit donner « portes et abords: 0 alerte », et `python3 -I dessiner_plan.py` (documentation du plan) aucune erreur.
+- **Pas de meuble d'un autre lot.** Les étals, chariots et charrettes appartiennent à Hautefonte: le jeu ne les chargerait pas ici.
+- **Chaque texte à lire** est écrit dans `textes-a-lire.md`, puis recopié au caractère près dans sa fiche `donnees/commun/meubles/combe-*.json`; `tests/combe-textes.test.ts` le vérifie.

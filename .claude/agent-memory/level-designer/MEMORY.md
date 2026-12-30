@@ -282,3 +282,17 @@ Apprentissages durables (pièges, conventions, astuces vérifiées). Pas d'avanc
 - Le cadre de jeu (18 m de large, 50 degrés) fait 13,2 m de fond au sol, 20,6 m à 28 m: deux étages ne tiennent jamais dans un cadre. Toute « vue sur la pente » d'un dossier est une scène ou un travelling: la calculer par projection orthographique (hauteurs comprises) avant de la promettre.
 - Le rendu des lieux n'a pas d'altitude du sol (aucune trace dans `src/rendu/lieu/` le 2026-12-05): un lieu en étages est d'abord une question à l'architecte.
 - Dans un script de plan, un graphe à pied avec altitude par nœud suffit pour contrôler pentes (route 12 %, rue 10 %, sentier 20 %) et marches (17 cm, 27 à 33 cm de giron, palier toutes les 16); un escalier est une arête dont la longueur est la volée.
+
+## Remplir un lieu en pente et fermé (Combe-Veilleuse, 2026-12-30)
+
+- Regarder un lieu fermé: `pnpm lieu <lieu>`, copier `lieu-du-jeu.json` en `donnees/lieux/<lieu>/lieu.json`, ouvrir l'Atelier; retirer ce dossier avant tout commit. Vérifier d'abord en vue libre que les marches et les talus se voient: une tête sans le rendu du relief montre le lieu à plat, sans aucune alerte.
+- Poser en lot: un fichier d'opérations (`op: poser`) et `pnpm atelier appliquer`, puis `enregistrer`. 390 poses: 25 à 60 s. Le premier refus d'`enregistrer` nomme la faute; `deplacer` suffit ensuite.
+- Le jeu efface la maison qui cache le joueur: ce qui est dans un passage derrière une maison d'aval ne se voit que lorsqu'on y est. La mesure (`dessiner_plan.py`, `volumes_devant`) en tient compte; un objet caché depuis la rue ne remplit pas la rue.
+- À l'ouest et au sud d'un escalier vu du sud-ouest, un arbre cache les marches; à l'est, non.
+- Un `levier-d-aiguille` n'est admis sur une voie que si elle s'appelle `garage`; un `heurtoir`, au bout de n'importe quelle voie.
+- Modèles qui trahissent un village abandonné: `corde-a-linge` (draps), `table-de-banquet` (nappe blanche), `panneau-de-gare` (« AUBRUNE »).
+- Avant de rendre une rue, contrôler aussi ce qui était déjà posé: des lampadaires à pas régulier tombent sur les seuils. Le rendu place une maison ordinaire ainsi: porte de 1,2 m, fenêtres de 0,8 m tous les 2,6 m (`reglages-tuiles.ts`, `building`; formule reprise dans `facades_en_jeu` de `dessiner_plan.py` de Combe). Regarder chaque porte à la caméra du jeu, une image par porte.
+- Un poteau devant une façade se juge aussi contre la maison à venir: ses portes, fenêtres et vitrines changent de place (`FACADES_A_VENIR` de `dessiner_plan.py`). À la caméra du jeu, un poteau posé à 0,5 m du mur cache ce qui est 0,5 m plus à l'est: le mettre à l'angle ou entre deux maisons.
+- `brasero` brûle à toute heure; `brasero-eteint` convient à un lieu abandonné.
+- Des objets semés un par un ne remplissent pas une place: les réunir en scènes (un métier, un jeu, un départ), puis mesurer le plus grand vide sans compter herbes ni cailloux.
+- Avant de promettre un modèle dans un plan, vérifier la série de sa fiche: les séries citées dans le `lot.json` d'un autre lieu sont refusées à l'enregistrement (étals, chariots: Hautefonte). Vérifier aussi ce que montre le modèle: `baquet` est plein d'eau, `butee-de-quilles` seule ressemble à un lit.

@@ -451,6 +451,7 @@ async function start(shown: () => void): Promise<void> {
     offeredVersion: (id) => library.offeredVersion(id),
     settlingVersion: (id) => library.settlingVersion(id),
     parkedVersion: (id) => library.parkedVersion(id),
+    isReturnAsked: (id) => library.isReturnAsked(id),
     gamesFolder: () => library.folder(),
     recheckGames: (id, deep) => {
       library.recheck(id, deep);

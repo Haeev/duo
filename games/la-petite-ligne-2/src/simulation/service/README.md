@@ -7,6 +7,7 @@ Contrat: `docs/jeux/jeu-1/refonte/hautefonte/02-gameplay-exclusif.md`, section 3
 | `porte.ts`              | la porte (ADR 0031): le moteur se charge avec le lieu qui déclare `"systems": ["service"]`                                                                                                                         |
 | `moteur.ts`             | le système de l'hôte: tabliers, arrivées, travaux, pourboires, échange de postes, fermeture                                                                                                                        |
 | `lecture.ts`            | pur: heures, humeur, et `serviceView`: ce que CE poste a le droit de voir (rien d'autre ne va à l'écran)                                                                                                           |
+| `primes.ts`             | pur: les primes et leur partage, pour la fermeture et pour un service perdu à la reprise (`sauvegarde/service-perdu.ts`)                                                                                           |
 | `offres.ts`, `visee.ts` | purs: ce que la touche d'action offre à ce poste devant chaque meuble, et le meuble visé                                                                                                                           |
 | `plats.ts`              | purs: poste, geste raccourci (celui de `cuisine/minijeu.ts`), ticket et vignette d'une recette `service`                                                                                                           |
 | `briques.ts`            | brique `apron`: le crochet où l'on prend son poste                                                                                                                                                                 |
@@ -125,6 +126,7 @@ Deux étoiles est remesuré le 2026-12-30 à 12 clients au lieu de 14. À 14, un
 
 | Date       | Commit    | `service-rythme` | `service-tenue` | Durée  |
 | ---------- | --------- | ---------------- | --------------- | ------ |
+| 2026-12-30 | 5cc84ef21 | 18 sur 18        | 13 sur 13       | 38 min |
 | 2026-12-30 | ff9768dfb | 18 sur 18        | 13 sur 13       | 56 min |
 
 Commande: `npx vitest run --config vitest.longues.config.ts tests/longues/service-rythme.longue.ts tests/longues/service-tenue.longue.ts`.

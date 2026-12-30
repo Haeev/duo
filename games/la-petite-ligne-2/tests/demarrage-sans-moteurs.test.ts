@@ -27,6 +27,7 @@ const AT_STARTUP: Readonly<Record<string, readonly string[]>> = {
     'lecture.ts',
     'offres.ts',
     'plats.ts',
+    'primes.ts',
     'reglages.ts',
     'visee.ts',
   ],

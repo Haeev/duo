@@ -66,15 +66,19 @@ export function addHautefonte(files: Record<string, unknown>, fab: Fabrication):
   files[`lieux/${HAUTEFONTE}/lieu.json`] = readJson(path.join(SOURCE, 'lieu-du-jeu.json'));
 }
 
+/** La ville sort du plan une seule fois par fichier d'essais (4 s): chacun relit ses textes et les retouche. */
+let fabrication: Promise<Fabrication> | null = null;
+
 /** Les fichiers du jeu avec Hautefonte ouvert, au départ d'Aubrune au matin de « En voiture ». */
 export async function hautefonteFiles(): Promise<Record<string, Json>> {
   const files = gameDataFiles() as Record<string, Json>;
-  const fab = await fabriquer(
+  fabrication ??= fabriquer(
     lirePlan(dossierPlan(HAUTEFONTE)),
     chargerContexte(HAUTEFONTE),
     undefined,
     { brut: true },
   );
+  const fab = await fabrication;
   if (fab.rapport.erreurs.length > 0) throw new Error(fab.rapport.erreurs.join('\n'));
   addHautefonte(files, fab);
   const place = `lieux/${HAUTEFONTE}/lieu.json`;

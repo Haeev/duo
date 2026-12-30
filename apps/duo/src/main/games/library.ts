@@ -30,6 +30,8 @@ export interface BrokenGame {
   /** Une réparation locale est en cours ou va se tenter. */
   readonly mending: boolean;
   readonly cause: BrokenCause | null;
+  /** Ses fichiers sont retenus par un autre programme: rien ne dit qu'ils sont abîmés. */
+  readonly held?: true;
 }
 
 /** Jeu que la bibliothèque ne montre pas: ce qu'on en sait. */
@@ -51,7 +53,9 @@ export interface LibraryHost {
   setUpdates(snapshot: UpdatesSnapshot): void;
   announceInstalled(outcome: Installed): void;
   announceRepaired(name: string, version: string): void;
-  announceUnreadable(name: string): void;
+  announceUnreadable(name: string, held?: boolean): void;
+  /** Retenu par un autre programme, il s'ouvre de nouveau. */
+  announceReleased?(id: string, name: string): void;
   /** Un fichier choisi par le joueur se contrôle et se pose. */
   setImporting?(working: boolean): void;
   /** Posé, mais tenu par un autre programme: il se montrera de lui-même. */
@@ -113,6 +117,8 @@ export interface GameLibrary {
   settlingVersion(id: string): string | null;
   /** Version récente abîmée plusieurs fois: elle ne revient que par « Réessayer ». */
   parkedVersion(id: string): string | null;
+  /** « Réessayer » l'a redemandée, et elle n'est pas encore revenue. */
+  isReturnAsked(id: string): boolean;
   /** Le dossier entier des jeux ne se lit pas: pas encore, ou plus du tout. */
   folder(): 'reading' | 'unreadable' | null;
   brokenGames(): ReturnType<GameShelf['brokenGames']>;
@@ -133,9 +139,10 @@ export function createGameLibrary(deps: LibraryDeps): GameLibrary {
     else if (outcome?.reason === 'io') causes.set(id, outcome.cause ?? 'other');
     else if (outcome?.reason === 'invalid') causes.set(id, 'refused');
     else if (outcome?.reason === 'unsupported') causes.set(id, 'unsupported');
-    // Le catalogue ne propose que plus ancien que ce qui est là.
-    else if (outcome?.reason === 'not-newer') causes.set(id, 'not-found');
-    else if (outcome === null && !causes.has(id)) causes.set(id, 'no-copy');
+    // Le catalogue ne propose que plus ancien que ce qui est là. Sain, il n'a besoin de rien.
+    else if (outcome?.reason === 'not-newer') {
+      if (shelf.isBroken(id)) causes.set(id, 'not-found');
+    } else if (outcome === null && !causes.has(id)) causes.set(id, 'no-copy');
   };
   const localCause = (id: string): BrokenCause => causes.get(id) ?? 'no-copy';
   /** Recherches lancées pour réparer: les seules que la carte montre. */
@@ -151,8 +158,8 @@ export function createGameLibrary(deps: LibraryDeps): GameLibrary {
     }
   };
 
-  const scan = async (): Promise<Catalog> => {
-    const scanned = await scanGames(deps.roots, deps.patienceMs, deps.trustedKeys);
+  const scan = async (condemned: ReadonlySet<string>): Promise<Catalog> => {
+    const scanned = await scanGames(deps.roots, deps.patienceMs, deps.trustedKeys, condemned);
     for (const problem of scanned.problems)
       journal.write('warn', 'games', 'manifest-invalid', {
         folder: problem.folder,
@@ -185,6 +192,7 @@ export function createGameLibrary(deps: LibraryDeps): GameLibrary {
     trustedKeys: deps.trustedKeys,
     effectiveVersion: (id) => host().gameVersion(id),
     isBroken: (id) => shelf.isBroken(id),
+    aside: (id) => returns.aside(id),
     mayReplace: () => host().mayReplaceGames(),
     onWork: (id, version, working) => {
       if (working) host().setInstalling(id, version, true);
@@ -225,6 +233,30 @@ export function createGameLibrary(deps: LibraryDeps): GameLibrary {
     }
   };
 
+  /** Jeux dits retenus par un autre programme: leur retour se dit une fois. */
+  const retained = new Set<string>();
+  /** Dits débloqués, et pas abîmés depuis: les remettre en place n'est pas les réparer. */
+  const released = new Set<string>();
+  const announce = (outcome: Installed): void => {
+    if (outcome.previous !== outcome.version || !released.has(outcome.id))
+      host().announceInstalled(outcome);
+  };
+  const tellReleased = (): void => {
+    for (const { id } of shelf.brokenGames()) {
+      if (shelf.isRetained(id)) retained.add(id);
+      // Ses fichiers se lisent, et ne valent rien: il est vraiment abîmé.
+      else if (!shelf.isHeldNow(id)) {
+        retained.delete(id);
+        released.delete(id);
+      }
+    }
+    for (const { manifest } of shelf.healthy()) {
+      if (!retained.delete(manifest.id)) continue;
+      released.add(manifest.id);
+      host().announceReleased?.(manifest.id, manifest.name);
+    }
+  };
+
   const shelf: GameShelf = new GameShelf({
     scan,
     show: (read) => {
@@ -243,24 +275,27 @@ export function createGameLibrary(deps: LibraryDeps): GameLibrary {
       if (outcome?.ok !== true) return outcome === null ? false : 'again';
       // Le compte reste: repris aussitôt, il est abîmé, et non à relire encore une minute et demie.
       shelf.absolve(id);
+      await returns.placed(id, outcome.version);
       journal.write('info', 'games', 'game-repaired', { id, version: outcome.version });
       return { version: outcome.version };
     },
     repaired: ({ manifest }) => {
       mended(manifest.id, manifest.version);
       sweep(manifest.id, manifest.version);
-      host().announceRepaired(manifest.name, manifest.version);
+      // « Débloqué » vient de se dire: rien n'était abîmé.
+      if (!released.has(manifest.id)) host().announceRepaired(manifest.name, manifest.version);
       // Écarté de la recherche en ligne le temps de sa réparation: une version neuve l'attend peut-être.
       void updater?.checkAnew();
     },
     settled: () => {
       release();
+      tellReleased();
       for (const [id, outcome] of [...unshown]) {
         if (!isShown(outcome)) continue;
         unshown.delete(id);
         mended(id, outcome.version);
         sweep(id, outcome.version);
-        host().announceInstalled(outcome);
+        announce(outcome);
       }
       tidy();
     },
@@ -268,7 +303,10 @@ export function createGameLibrary(deps: LibraryDeps): GameLibrary {
       host().publish?.();
     },
     broken: ([name = '']) => {
-      host().announceUnreadable(name);
+      host().announceUnreadable(
+        name,
+        shelf.brokenGames().some(({ id }) => shelf.nameOf(id) === name && shelf.isRetained(id)),
+      );
       void seek(updater?.checkAnew());
     },
     journal,
@@ -317,6 +355,7 @@ export function createGameLibrary(deps: LibraryDeps): GameLibrary {
           // Sans rien d'autre à jouer, elle a sa chance.
           isParked: (id, version) =>
             host().gameVersion(id) !== null && returns.parked(id) === version,
+          localReturns: () => returning,
           isIdle: () => host().canUpdate(),
           isHeld: (id) => shelf.isHeld(id),
           isBroken: (id) => shelf.isBroken(id),
@@ -334,7 +373,7 @@ export function createGameLibrary(deps: LibraryDeps): GameLibrary {
               .brokenGames()
               .some(({ id, mending }) => !mending && NETWORK_ONLY.has(localCause(id))),
           onInstalled: async (outcome) => {
-            if (await afterInstall(outcome)) host().announceInstalled(outcome);
+            if (await afterInstall(outcome)) announce(outcome);
           },
           journal,
         });
@@ -346,12 +385,14 @@ export function createGameLibrary(deps: LibraryDeps): GameLibrary {
   };
 
   /** Archive plus récente gardée ici après un retour en arrière: une tentative par lancement. */
+  let returning: Promise<void> = Promise.resolve();
+  let returned: () => void = () => undefined;
   const bringBack = async (): Promise<void> => {
     for (const { manifest } of shelf.healthy()) {
       if (returns.parked(manifest.id) !== null) continue;
       const outcome = await installer.tryRepair(manifest.id, manifest.version);
       if (outcome?.ok !== true) release(manifest.id);
-      else if (await afterInstall(outcome)) host().announceInstalled(outcome);
+      else if (await afterInstall(outcome)) announce(outcome);
     }
   };
 
@@ -408,17 +449,22 @@ export function createGameLibrary(deps: LibraryDeps): GameLibrary {
     updater,
     first: async (limitMs) => {
       const [catalog] = await Promise.all([shelf.first(limitMs), returns.load()]);
-      for (const { manifest } of shelf.healthy())
-        await returns.seenHealthy(manifest.id, manifest.version);
+      await returns.seenHealthy(shelf.healthy().map(({ manifest }) => manifest));
+      // La recherche en ligne attend: l'archive d'ici peut suffire, sans rien télécharger.
+      if (shelf.healthy().some(({ manifest: { id } }) => returns.aside(id) !== null))
+        returning = new Promise((resolve) => {
+          returned = resolve;
+        });
       serve(catalog);
       return catalog;
     },
     start: () => {
       tidy();
       shelf.start();
-      void bringBack();
+      void bringBack().finally(returned);
     },
     stop: () => {
+      returned();
       shelf.stop();
       updater?.stop();
       installer.close();
@@ -436,9 +482,10 @@ export function createGameLibrary(deps: LibraryDeps): GameLibrary {
       // D'abord: elle oublie les paquets écartés, et laisse de côté ce qui se répare d'ici.
       causes.clear();
       returns.waive();
+      // Elle revient peut-être d'une archive d'ici: la recherche en ligne attend de le savoir.
+      returning = bringBack().catch(() => undefined);
       void seek(updater?.retry());
       shelf.retry();
-      void bringBack();
     },
     recheck: (id, deep = false) => {
       shelf.recheck();
@@ -473,7 +520,8 @@ export function createGameLibrary(deps: LibraryDeps): GameLibrary {
     },
     offeredVersion: (id) => updater?.offer(id)?.version,
     settlingVersion: (id) => unshown.get(id)?.version ?? null,
-    parkedVersion: (id) => returns.parked(id),
+    parkedVersion: (id) => returns.tired(id),
+    isReturnAsked: (id) => returns.isWaived(id),
     folder: () =>
       shelf.isBroken('*')
         ? 'unreadable'
@@ -503,6 +551,7 @@ export function createGameLibrary(deps: LibraryDeps): GameLibrary {
           name: shelf.nameOf(id) === id ? (offer?.name ?? id) : shelf.nameOf(id),
           mending: mending || (seeking > 0 && updater?.snapshot().check.kind === 'checking'),
           cause,
+          ...(shelf.isRetained(id) ? { held: true as const } : {}),
         };
       }),
     causeOf: (id) => causes.get(id) ?? null,

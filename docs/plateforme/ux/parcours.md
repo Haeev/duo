@@ -741,6 +741,8 @@ La carte garde sa place, porte « Abîmé sur cet ordinateur », la raison, puis
 | la récente n'a pas pu revenir (le bandeau dit pourquoi) | Une version plus récente de Jeu témoin est abîmée sur cet ordinateur, et Duo n'a pas pu la remettre en place. Choisis « Jouer quand même » pour jouer à la version 1.0.0 en attendant. Tes sauvegardes ne sont pas touchées. |
 | la même, réparation impossible pour l'instant (suivie de la cause, et de « Réessayer ») | Une version plus récente de Jeu témoin est abîmée sur cet ordinateur, et Duo n'a pas encore pu la réparer. En attendant, tu joues à la version 1.0.0. Tes sauvegardes ne sont pas touchées. |
 | la récente, remplacée par une plus ancienne, est revenue deux fois et s'est abîmée deux fois (avec « Réessayer ») | La version 1.1.0 de Jeu témoin s'est abîmée plusieurs fois sur cet ordinateur : Duo ne la remet plus tout seul. Vérifie ton antivirus, puis choisis « Réessayer ». |
+| la même, redemandée par « Réessayer » sans Internet | Duo remettra la version 1.1.0 de Jeu témoin dès qu'il aura Internet. Tu peux aussi l'installer depuis un fichier. |
+| la même, redemandée par « Réessayer », pendant que Duo la remet (« Réessayer » inactif, sans perdre le focus) | Duo remet la version 1.1.0 de Jeu témoin. Attends un instant. |
 | mise à jour: Internet absent | La mise à jour de Jeu témoin vers 1.1.0 n'a pas pu se faire. Vérifie la connexion à Internet, puis réessaie. |
 | mise à jour: téléchargement raté, Internet présent | Le téléchargement de la mise à jour de Jeu témoin vers 1.1.0 n'a pas abouti. Réessaie dans un moment. |
 | mise à jour: disque plein | La mise à jour de Jeu témoin vers 1.1.0 n'a pas pu se faire : il n'y a plus de place sur le disque. Libère un peu d'espace, puis réessaie. |
@@ -754,6 +756,18 @@ La carte garde sa place, porte « Abîmé sur cet ordinateur », la raison, puis
 |---|---|
 | pas encore lu | Duo relit tes jeux. Attends un instant. |
 | illisible | Duo n'arrive pas à lire le dossier de tes jeux. Tes sauvegardes ne sont pas touchées. Redémarre l'ordinateur, puis relance Duo. Si cela recommence, regarde si ton antivirus bloque Duo. |
+
+**Retenu n'est pas abîmé.** Quand un autre programme retient les fichiers, sans que rien les dise faux, « abîmé » ne s'écrit nulle part:
+
+| Où | Texte |
+|---|---|
+| fenêtre, salon fermé | Un autre programme retient les fichiers de Jeu témoin, souvent l'antivirus : le salon s'est fermé. Duo réessaie tout seul. Tes sauvegardes ne sont pas touchées. |
+| l'autre joueur | Un autre programme retient le jeu sur l'ordinateur de Sacha : Sacha a quitté le salon, le temps que cela se débloque. (ou « le salon s'est fermé », si c'était l'hôte) |
+| carte (« Retenu par un autre programme ») | Duo réessaie d'ouvrir Jeu témoin… |
+| avis | Un autre programme retient les fichiers de Jeu témoin, souvent l'antivirus. Duo réessaie tout seul. Tes sauvegardes ne sont pas touchées. |
+| version récente retenue, l'ancienne se joue | Un autre programme retient la version plus récente de Jeu témoin sur cet ordinateur, souvent l'antivirus. Duo réessaie tout seul. En attendant, tu joues à la version 1.0.0. |
+| invitation | Un autre programme retient les fichiers de Jeu témoin, souvent l'antivirus. Duo réessaie tout seul : tu pourras rejoindre Sacha dès que ce sera débloqué. |
+| au retour | C'est débloqué : Jeu témoin est de nouveau prêt. Tu peux rejoindre le salon. (la seconde phrase, seulement si le salon est ouvert en face) |
 
 Jeu trouvé abîmé alors qu'un salon est ouvert: le salon se ferme, et une fenêtre dit « Jeu témoin est abîmé sur cet ordinateur, et le salon s'est fermé. La bibliothèque dit quoi faire. Tes sauvegardes ne sont pas touchées. » L'autre joueur lit « Le jeu est abîmé sur l'ordinateur de Sacha : Sacha a quitté le salon, le temps de le réparer. », ou « le salon s'est fermé, le temps de le réparer. » si c'était l'hôte.
 

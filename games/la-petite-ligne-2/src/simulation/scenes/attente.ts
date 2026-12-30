@@ -10,6 +10,7 @@ import type { PlayerIndex } from '../../donnees/schemas/communs';
 import type { Look as BrickLook } from '../briques/types';
 import { evaluateStepAll } from '../quetes/conditions';
 import { STORY } from '../quetes/reglages';
+import { interiorAt } from '../lieux/portes';
 import { minutesSinceDawn } from '../monde/calendrier';
 import type { SimContext } from '../noyau/systemes';
 import { SCENE_WAITING } from './reglages';
@@ -630,10 +631,37 @@ export function missedItsHour(
 }
 
 /**
+ * Un moment facultatif (`optional`) laissé en plein geste: plus personne sur place, ni dans la pièce où
+ * il se joue. Il se range sans attendre qu'une autre scène prenne la place.
+ */
+export function leftBehind(look: Look, def: SceneDef, run: SceneRun): boolean {
+  if (def.optional !== true || awaitOf(def, run) === null) return false;
+  const place = look.content.places[run.place];
+  if (place === undefined) return false;
+  const rooms = stageOf(def, run.beat).map((name) => {
+    const at = place.map.points[name];
+    return at === undefined ? null : interiorAt(place, at.x, at.y);
+  });
+  return !([0, 1] as const).some((p) => {
+    const { x, y } = look.world.players[p].body;
+    const room = interiorAt(place, x, y);
+    // Le hall du rez-de-chaussée touche le cinquième sur la carte: la pièce tranche avant la distance.
+    return rooms.includes(room) && (room !== null || onStage(look, def, run, p));
+  });
+}
+
+/** Les joueurs sont-ils revenus là où ce moment facultatif avait commencé, assis s'il le demandait ? */
+function backAtTrigger(look: Look, def: SceneDef): boolean {
+  const spots = (def.trigger?.when ?? []).filter((c) => c.type === 'reach' || c.type === 'posture');
+  return evaluateStepAll({ world: look.world, content: look.content, actor: null }, spots);
+}
+
+/**
  * Rang dans `paused` de la scène à reprendre, `null`: aucune. Place libre: celle où quelqu'un est
  * attendu et présent, sinon la dernière rangée. Place tenue par une scène qui peut céder: seulement
  * une scène où quelqu'un est présent, et si personne ne l'est à celle qui se joue (pas de
- * va-et-vient quand chacun est à un rendez-vous différent).
+ * va-et-vient quand chacun est à un rendez-vous différent). Un moment facultatif n'attend personne: il ne
+ * revient que quand les joueurs sont de nouveau à son déclencheur.
  */
 export function returningScene(
   look: Look,
@@ -645,6 +673,7 @@ export function returningScene(
   const here = (run: SceneRun): boolean => {
     const def = defOf(run);
     const beat = def === null ? null : awaitOf(def, run);
+    if (def?.optional === true) return beat !== null && backAtTrigger(look, def);
     return beat !== null && peopleThere(look, run, beat) > 0;
   };
   if (current !== null) {
@@ -656,22 +685,23 @@ export function returningScene(
     const run = paused[i];
     if (run?.place !== look.world.common.place) continue;
     if (here(run)) return i;
-    last ??= i;
+    if (defOf(run)?.optional !== true) last ??= i;
   }
   return current === null ? last : null;
 }
 
 type Choice = Extract<GestureDef, { type: 'choose' }>;
 
-/** Le choix que cette attente demande à ce joueur, s'il est à son poste; `null`: aucun. */
+/** Le choix que cette attente demande encore à ce joueur, s'il est à son poste; `null`: aucun, ou trouvé. */
 export function choicePart(
   look: Place,
-  run: RoleHolder,
+  run: RoleHolder & Pick<Called, 'parts'>,
   beat: AwaitBeat,
   player: PlayerIndex,
 ): { readonly index: number; readonly gesture: Choice } | null {
   for (const [index, part] of beat.parts.entries()) {
     if (part.gesture?.type !== 'choose' || playerOfRole(run, part.role) !== player) continue;
+    if (run.parts[index] === true) continue;
     if (isThere(look, run, part) !== false) return { index, gesture: part.gesture };
   }
   return null;
@@ -684,7 +714,7 @@ export function choicePart(
 export function thinkingTogether(look: Place, run: SceneRun, beat: AwaitBeat): boolean {
   return ([0, 1] as const).some((p) => {
     const asked = choicePart(look, run, beat, p);
-    if (asked === null || run.parts[asked.index] === true) return false;
+    if (asked === null) return false;
     const other = p === 0 ? 1 : 0;
     return atGesture(look, run, other === run.roleA ? 'a' : 'b', other);
   });

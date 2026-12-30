@@ -22,6 +22,7 @@ import {
 } from './aides-scenes';
 
 const content = obstaclesOnly(stationOnly(aubruneContent()));
+const WORN = 'L’heure repart, mais rien ne presse\u00a0: continuez d’essayer.';
 const LINE = 'L’heure repart. Prenez votre temps, elle s’arrêtera dès que vous essaierez.';
 
 let page: ReturnType<typeof installDom>;
@@ -33,7 +34,12 @@ afterEach(() => {
 });
 
 /** Les deux écrans devant la draisine, où le geste se fait à deux; ce que chacun lit sous la carte. */
-function draisine(): { sim: Sim; play: (seconds: number) => void; said: () => string[] } {
+function draisine(): {
+  sim: Sim;
+  play: (seconds: number) => void;
+  said: () => string[];
+  attempt: () => void;
+} {
   const sim = quietAubrune(content, 700, 3);
   queueScene(contextOf(sim), 'la-draisine', 0, HOOKS);
   both(sim, 'n2');
@@ -51,6 +57,17 @@ function draisine(): { sim: Sim; play: (seconds: number) => void; said: () => st
   let now = 0;
   return {
     sim,
+    /** Le premier appuie et relâche, seul; chaque écran voit l'état et les événements. */
+    attempt() {
+      for (let i = 0; i < 12; i++) {
+        stepHeld(sim, i < 6 ? [0] : []);
+        now += 33;
+        for (const { me, overlay } of roots) {
+          for (const e of sim.events) overlay.onEvent(e, me, now);
+          overlay.frame(sim.world, me, now);
+        }
+      }
+    },
     play(seconds) {
       for (let t = 0; t < seconds; t += 0.5) {
         wait(sim, 0.5);
@@ -87,6 +104,22 @@ it('un essai raté arrête l’heure de nouveau; elle repart 90 s après, et cel
   expect(said()).toEqual(['', '']);
   play(8);
   expect(said()).toEqual([LINE, LINE]);
+});
+
+it('des essais ratés jusqu’au bout: la ligne ne promet pas que le prochain arrêtera l’heure (LB02)', () => {
+  const { sim, play, said, attempt } = draisine();
+  const read = new Set<string>();
+  for (let s = 0; s < SCENE_WAITING.struggleSeconds; s += 30) {
+    expect(clockStands(contextOf(sim)), `${String(s)} s`).toBe(true);
+    attempt();
+    for (let t = 0; t < 29; t++) {
+      play(1);
+      for (const line of said()) read.add(line);
+    }
+  }
+  play(10);
+  expect(said()).toEqual([WORN, WORN]);
+  expect([...read].some((line) => line.includes('elle s’arrêtera'))).toBe(false);
 });
 
 it('l’un des deux n’est pas à son poste: l’heure court, sans la ligne', () => {

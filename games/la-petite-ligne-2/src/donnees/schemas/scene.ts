@@ -200,6 +200,12 @@ export const SceneSchema = v.strictObject({
    */
   draw: v.exactOptional(v.literal(true)),
   /**
+   * Un moment qu'aucune étape n'attend (avec un déclencheur qui a un lieu): laissé en plein geste, il se
+   * range dès que personne n'est plus sur place, carte et touches rendues, et reprend quand les joueurs
+   * reviennent au déclencheur. Quitter le lieu le range aussi, au lieu de le perdre.
+   */
+  optional: v.exactOptional(v.literal(true)),
+  /**
    * Déclencheur de monde, `null`: seulement par l'effet `play_scene`. `at`: heure (minutes depuis
    * minuit) à partir de laquelle elle part, avec le retard permis des réglages; `repeat`: une
    * seule fois ou chaque jour.

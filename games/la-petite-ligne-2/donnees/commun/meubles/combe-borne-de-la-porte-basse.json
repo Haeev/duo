@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "id": "combe-borne-de-la-porte-basse",
+  "name": "Borne de la Porte basse",
+  "model": "kilometre-stone",
+  "pourquoi": "Cinq kilomètres jusqu'à Pied-de-Combe, par où les familles sont parties.",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "combe",
+  "bricks": [
+    {
+      "brick": "read",
+      "verb": "Lire la borne",
+      "title": "Borne",
+      "rotation": "season",
+      "texts": ["5\n\nAucun nom de village.\nIci, tout le monde savait lequel."]
+    }
+  ],
+  "placement": {
+    "family": "exterieur"
+  }
+}

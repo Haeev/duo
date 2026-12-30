@@ -2,7 +2,7 @@
 // s'y tient toute la scène (constat du tramway, 30 décembre 2026).
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as screens from '../src/interface/histoire/ecrans';
-import { placeCard } from '../src/interface/histoire/place-avis';
+import { liftPrompt, placeCard } from '../src/interface/histoire/place-avis';
 import { createSceneOverlay } from '../src/interface/histoire/scene';
 import { HOOKS } from '../src/simulation/quetes/crochets';
 import { storyOf } from '../src/simulation/quetes/faits';
@@ -50,6 +50,58 @@ describe('la place choisie', () => {
     ],
   ])('%s', (_, heads, side) => {
     expect(placed(...heads)).toBe(side);
+  });
+});
+
+describe('la bulle d’action', () => {
+  /** Une bulle de 200 points sur 36 là où le HUD la pose; où elle est après `liftPrompt`. */
+  function moved(x: number, bottom: number, side: string, zoom: number): number[] {
+    const root = document.createElement('div');
+    const prompt = document.createElement('div');
+    prompt.className = 'prompt';
+    root.append(prompt);
+    const card = document.createElement('section');
+    card.dataset.side = side;
+    card.getBoundingClientRect = () => boxOf(card);
+    const shift = (): number[] => {
+      const [dx = 0, dy = 0] = (prompt.style.translate || '0 0').split(' ').map(Number.parseFloat);
+      return [dx * zoom, dy * zoom];
+    };
+    prompt.getBoundingClientRect = () => {
+      const [dx = 0, dy = 0] = shift();
+      const [left, low] = [x + dx, bottom + dy];
+      return { left, right: left + 200, top: low - 36, bottom: low, width: 200 } as DOMRect;
+    };
+    // Plusieurs images: elle ne tremble pas.
+    for (let i = 0; i < 3; i++) liftPrompt(root, card, zoom);
+    return shift();
+  }
+
+  it.each([
+    ['juste sur le bord: elle ne bouge pas', 400, 308, 'centre', 1, [0, 0]],
+    ['à cheval sur le haut: elle remonte', 400, 330, 'centre', 1, [0, -20]],
+    ['derrière la carte au centre: elle remonte', 400, 420, 'centre', 1, [0, -110]],
+    ['en interface agrandie: autant de points à l’écran', 400, 330, 'centre', 1.15, [0, -20]],
+    ['à côté: elle ne bouge pas', 750, 420, 'centre', 1, [0, 0]],
+    ['au-dessus: elle ne bouge pas', 400, 290, 'centre', 1, [0, 0]],
+    ['la frôle de côté: elle ne bouge pas', 692, 420, 'centre', 1, [0, 0]],
+    ['carte à gauche, bas de l’écran: un pas à droite', 360, 480, 'gauche', 1, [30, 0]],
+    ['carte à droite, bas de l’écran: un pas à gauche', 440, 480, 'droite', 1, [-30, 0]],
+    ['plus loin de côté que du haut: elle remonte', 690, 480, 'droite', 1, [0, -170]],
+  ])('%s', (_, x, bottom, side, zoom, expected) => {
+    const [dx = NaN, dy = NaN] = moved(x, bottom, side, zoom);
+    expect(Math.abs(dx - (expected[0] ?? NaN))).toBeLessThan(1);
+    expect(Math.abs(dy - (expected[1] ?? NaN))).toBeLessThan(1);
+  });
+
+  it('la carte partie, elle retrouve sa place', () => {
+    const root = document.createElement('div');
+    const prompt = document.createElement('div');
+    prompt.className = 'prompt';
+    prompt.style.translate = '0 -40px';
+    root.append(prompt);
+    liftPrompt(root, null, 1);
+    expect(prompt.style.translate).toBe('');
   });
 });
 
