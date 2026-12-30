@@ -170,10 +170,15 @@ Relevé des événements du jeu contre la table: le filet à insectes, l'atelier
 | `animal_petted` | `abri-caresse` (fichiers `pas-herbe`) | un froissement doux: des plumes | les deux, placé |
 | `furniture_stowed`; `item_given` | `meuble-ranger`; `poser` | les mêmes gestes, déjà sonorisés ailleurs | les deux, placé |
 | `mail_taken` | `page` | on ouvre une lettre | soi |
+| `ate` | `geste-cueillette-main` | un petit claquement sec et bref: on croque | les deux, placé |
+| `villager_gift` | `poser` | le même geste que donner à l'autre joueur | les deux, placé |
+| `tool_upgraded` | `reussite` | l'outil revient meilleur: une réussite, après les pièces | les deux, placé |
+| `room_supplied` | `meuble-poser` | du bois qu'on dépose, deux appuis; plusieurs matériaux d'un coup ne font qu'un bruit | les deux, placé |
+| `alarm_set` `set`, `off`, `rings` | `peche-moulinet`; `poser`; `reveil` | un cliquet qui accélère: on remonte la mécanique; une tape sur le bouton; la sonnerie du matin, pour un seul dormeur (à deux, `day_started` la joue déjà). Fini 20 s avant les coups de 5 h 12 | les deux, placé |
+| `bag_changed` | `meuble-ranger` | un froissement de toile puis un rabat qui se ferme | les deux, placé |
 
 Restent sans son à eux, relevé du 30 décembre 2026 (la première liste en oubliait):
 
-- **À faire, un fichier existant irait peut-être**: manger (`ate`), le plus fréquent; offrir à un habitant (`villager_gift`); améliorer un outil (`tool_upgraded`); apporter des matériaux à un chantier (`room_supplied`); régler le réveil (`alarm_set`); changer de sac (`bag_changed`).
 - **Il faudrait un fichier neuf, donc de la place**: une poule qui arrive (`animal_arrived`, un gloussement).
 - **Déjà couverts par autre chose**: réparer, acheter, vendre, livrer (les pièces); les coups de récolte et de potager (`work_hit`: le son du geste); une prise ou une étape de quête (leur petit air).
 - **Exprès**: un insecte qui s'enfuit (il se voit); la pluie qui arrose le potager (elle se voit, et son air `bourg-pluie` joue de jour; aucune ambiance de pluie n'existe); les ouvertures d'écran et les allées et venues des habitants.
@@ -324,5 +329,5 @@ La liste entière, dans cet ordre:
 15. **Hautefonte, les sons chargés avec la ville**: à la première arrivée, puis en rouvrant une partie enregistrée là-bas, nourrir les pigeons, écouter un musicien, attendre sur un banc du quai, regarder un étal, ouvrir un service à la brasserie. Aucun premier son ne doit manquer: à la reprise, la première image les attend, 2 s au plus.
 16. **L'invité relance Duo** pendant une partie, puis les deux reprennent: l'air de l'hôte revient chez lui sans thème d'arrivée. Essayé ici sur un banc simulé seulement.
 17. **La liaison coupée juste à l'arrivée d'un train** (couper le Wi-Fi du PC pendant l'écran du trajet): à la reprise, le thème sonne une seule fois, au même instant sur les deux. Essayé ici sur un banc simulé seulement.
-18. **Les gestes qui étaient muets**: un coup de filet dans le vide puis un insecte pris, semer, arroser, trois coups de marteau à l'établi, un tour de meule, la basse-cour (grain, œufs, caresse). Chaque bruit ressemble-t-il au geste ? L'eau de l'arrosoir ne fait-elle pas penser à des pas, et la meule à un frein ?
+18. **Les gestes qui étaient muets**: un coup de filet dans le vide puis un insecte pris, semer, arroser, trois coups de marteau à l'établi, un tour de meule, la basse-cour (grain, œufs, caresse). Chaque bruit ressemble-t-il au geste ? L'eau de l'arrosoir ne fait-elle pas penser à des pas, et la meule à un frein ? Puis manger, un cadeau à un habitant, un outil amélioré, des matériaux portés à un chantier, le réveil remonté, coupé et qui sonne pour un seul dormeur, un nouveau sac. Manger ne fait-il pas penser à une tige qu'on casse, et le réveil à un moulinet de pêche ?
 19. **Le thème d'arrivée sur une machine qui se fige**: si l'image se bloque une seconde ou plus au moment de descendre, le thème reprend-il au même endroit que sur l'autre ordinateur, sans départ en double ? Essayé ici sur un banc simulé seulement.

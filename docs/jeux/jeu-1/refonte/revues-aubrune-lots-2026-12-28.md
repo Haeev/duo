@@ -15270,3 +15270,34 @@ Non vérifié: rien n'a été joué à l'écran ni sur deux machines; les parcou
 **Contrôles rapides sur l'ensemble de la fournée 95** (fin à 13 h 41): les 25 contrôles de Duo et du jeu sont à 0, dont les 61 fichiers d'essais de Duo (870 essais), les types, la fabrication et le contrôle des décors. Poids au démarrage: 2 624 109 octets sur 2 700 000, reste 75 891. Données: 3 336 760 octets sur 3 670 016, reste 333 256.
 
 **Réécriture de l'histoire d'Hautefonte** (reçue à 13 h 34, commit 689a0fc830c6 sur sa branche): lue par la maître et contredite par quatre relecteurs. Notes de 5,5 à 7 sur 10; 56 constats dont 9 bloquants. Elle n'entre pas en l'état; le détail et les décisions sont dans `hautefonte/13-passe-2-contradiction.md`.
+
+## Entrée de la fournée 96 (30 décembre, essais rejoués à 13 h 43)
+
+Deux lots, « SHA CONFIRMÉ » par leur équipe, fusion à blanc sans conflit, aucun lien symbolique, aucun plafond touché.
+
+| Lot | Sha | Ce qui entre | Contrôle de la maître |
+|---|---|---|---|
+| A, scènes | 572bfabc3 | LB01: la bulle d'action passe devant la carte des consignes et s'en écarte, chez l'hôte comme chez l'invité; LB02: après de longues minutes d'essais ratés, une ligne dit « L'heure repart, mais rien ne presse : continuez d'essayer. » | capture à six vues regardée: la bulle « Manger » est lisible à côté ou au-dessus de la carte aux deux tailles, « Se réchauffer » et « Parler » aussi; elle mord de quelques pixels sur le bord de la carte, accepté. Dans la fabrique de sauvegardes, l'affirmation « aucune scène » ne vaut plus que pour le cas qui la concerne, parce qu'un troisième cas est ajouté: pas un assouplissement |
+| C, interface | aef7bbf1 | question 76: « 13 de l'hiver » à l'horloge, « Jour 111 » au carnet; JM01: insister sur C ne referme plus le carnet tardif; JM02: un refus du coffre commun ne cite aucun objet; AB02: le carnet n'envoie se laver que si l'étape finit par un échange | les quatre changements de lignes d'essais annoncés ont été lus: l'essai « hygiène trop basse » est remplacé par une égalité stricte et un essai neuf; l'essai de la draisine donne ses coups au repère de l'écran au lieu d'une horloge fixe, attentes finales inchangées |
+
+**Essais rejoués par la maître**: 6 fichiers, 51 essais sur 51, code 0, le plus long à 5,2 s.
+
+Non vérifié par la maître: les parcours au navigateur des deux lots (avis de scène 9 sur 9, draisine dix passages verts selon les équipes) et tout ce qui se joue sur deux machines.
+
+## Entrée de la fournée 97 (30 décembre, essais rejoués à 14 h 00)
+
+Avant elle, les 25 contrôles rapides ont fini à 0 sur la tête de la fournée 96 (13 h 56; démarrage 2 624 691 octets, reste 75 309).
+
+Cinq lots, « SHA CONFIRMÉ » par leur équipe, fusion à blanc sans conflit, aucun lien symbolique, aucun plafond touché.
+
+| Lot | Sha | Ce qui entre | Contrôle de la maître |
+|---|---|---|---|
+| Tramway | e3a727345 | GV01 à GV07 et JP05: une scène laissée en plein compte se range et se rend; chacun lit l'indice de sa propre erreur; une réponse juste rend les touches; l'écran du tram dit la porte fermée et ne prévient qu'une fois; « trop tard » à 8 h 30 | chaque ligne d'essai retirée lue en contexte: les `toBeDefined` deviennent des égalités sur le jour, l'affirmation « rien n'est annoncé à l'autre » est gardée dans une aide, l'essai des passants garde ses trois affirmations sur une minute de pointe sur six et sa version entière passe aux essais longs (42 s, à la demande) |
+| Petites tâches | f1dab7c75 | l'ardoise du fournil à l'angle ouest de la façade; le lumignon; KI01 | planche à cinq vues regardée: porte et vitres dégagées, à 1,7 m du point de passage, un passant passe à côté. Aubrune: 0 alerte de portes et abords, 1 exception |
+| Midi pile | 228b8ba40 | une ligne au README du service (essais longs: 31 sur 31) | une ligne de documentation |
+| I, sons | f7294d78 | huit gestes muets reçoivent un son déjà présent (manger, offrir, outil amélioré, matériaux, réveil remonté, coupé, qui sonne, sac) | aucun fichier son neuf; les huit libellés relus; aucune ligne d'essai retirée |
+| H, Duo | 3dc685e79c51 | LC01 à LC12, GF05, GF06 | aucune ligne d'essai retirée; un délai neuf d'une seconde (`SAVE_PATIENCE_MS`), aucun délai existant touché; relecture par des tiers lancée |
+
+**Essais rejoués par la maître**: 10 fichiers, 124 essais sur 124, code 0, le plus long à 6,5 s. Hautefonte: 114 alertes de portes et abords, inchangé.
+
+Non vérifié par la maître à cette heure: les essais de Duo (ils passent avec les contrôles rapides, lancés ensuite), les parcours au navigateur, rien à l'oreille.
