@@ -1,5 +1,5 @@
 /**
- * Où poser l'avis d'une scène: la première place qui ne cache aucune tête (joueurs, habitants) ni rien
+ * Où poser l'avis d'une scène et la carte de ses consignes. L'avis: la première place qui ne cache aucune tête (joueurs, habitants) ni rien
  * d'affiché; à défaut, celle qui en cache le moins. Choisie quand l'avis paraît, puis tenue: il ne
  * change pas de place pendant qu'on le lit.
  */
@@ -50,6 +50,28 @@ export function headsOf(world: ReadonlyWorld, project: ProjectToScreen): Box[] {
     const half = ((low.y - high.y) * HEAD.half) / (HEAD.high - HEAD.low);
     return [{ left: high.x - half, right: high.x + half, top: high.y, bottom: low.y }];
   });
+}
+
+/** Les places de la carte des consignes, en bas, dans l'ordre de préférence. */
+const SIDES = ['centre', 'gauche', 'droite'] as const;
+
+/**
+ * Pose la carte des consignes: au centre si elle n'y cache aucune tête, sinon contre le bord qui en cache
+ * le moins. À appeler une fois par scène, carte affichée: elle ne saute pas d'une consigne à l'autre.
+ */
+export function placeCard(card: HTMLElement, heads: readonly Box[]): void {
+  // Mesurée posée, pas dans son mouvement d'entrée.
+  card.style.animation = 'none';
+  let best: { side: string; cost: number } = { side: SIDES[0], cost: Number.POSITIVE_INFINITY };
+  for (const side of SIDES) {
+    card.dataset.side = side;
+    const box = card.getBoundingClientRect();
+    const cost = heads.filter((h) => crosses(box, h)).length;
+    if (cost < best.cost) best = { side, cost };
+    if (cost === 0) break;
+  }
+  card.dataset.side = best.side;
+  card.style.animation = '';
 }
 
 export function placeNotice(

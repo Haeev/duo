@@ -43,6 +43,7 @@ import { MAP_STATES } from './presents';
 import { HARVEST_LOOK } from './reglages-recoltes';
 import { type FusedRange, showFused } from './fusion';
 import { fusableShape, fuseShapes, type Shape, squareOf } from './meubles-fusionnes';
+import { Coats } from './robes';
 import { floorGeometry } from './sol';
 import { gameClocks } from './aiguilles';
 import type { Eye } from './tri-exemplaires';
@@ -209,6 +210,7 @@ export class PlaceScene {
   readonly root = new Group();
   readonly occlusion = new Occlusion();
   private readonly tracker = new ResourceTracker();
+  private readonly coats = new Coats(this.tracker);
   private readonly fixed = new Map<string, VolumeView>();
   private readonly dynamic = new Map<string, VolumeView>();
   private readonly glowColor = new Color(RENDER_SETTINGS.target.rimColor);
@@ -325,6 +327,7 @@ export class PlaceScene {
         if (volume.seasonless === true) child.userData[INK_SEASONLESS] = true;
       }
     });
+    if (volume.coat !== undefined && model !== null) this.coats.dress(object, volume.coat);
     // Une horloge à sa propre marche a ses propres aiguilles: ses sœurs gardent l'heure du monde.
     const { clock } = volume;
     if (clock !== undefined && volume.model !== null) {

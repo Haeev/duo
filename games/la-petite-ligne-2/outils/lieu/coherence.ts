@@ -174,7 +174,7 @@ function rectBoite([x, y, w, h]: readonly [number, number, number, number, ...un
   return { x0: x, y0: y, x1: x + w, y1: y + h };
 }
 
-function aire(a: Boite, b: Boite): number {
+export function aire(a: Boite, b: Boite): number {
   const w = Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0);
   const h = Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0);
   return w > EPS && h > EPS ? w * h : 0;
