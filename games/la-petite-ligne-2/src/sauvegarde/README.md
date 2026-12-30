@@ -2,14 +2,15 @@
 
 L'état complet (tous les lieux) en JSON, un seul emplacement, écrit par l'hôte avec l'API du SDK (`duo.saves`).
 
-| Fichier          | Rôle                                                                                                                   |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `sauvegarde.ts`  | `snapshotOf` (instantané + fiche du salon), `restoreWorld` (relecture complète, ne lève jamais), `summaryOf`/`labelOf` |
-| `format.ts`      | `STAGE_FLOOR`, table `MIGRATIONS`, `readSave` (version, migrations, schéma)                                            |
-| `reprise.ts`     | `matchMembers`/`seatMembers` (règle de l'invité différent), `settleForResume` (remise d'aplomb)                        |
-| `declencheur.ts` | écriture au coucher, à l'aube et à chaque arrivée en train, sur demande; hors du pas, une à la fois                    |
-| `textes.ts`      | textes français de la fiche du salon et des messages de reprise                                                        |
-| `seance.ts`      | avancement de l'histoire (`storyProgress`), relevé et résumé d'une séance (`tallyOf`, `sessionSummary`)                |
+| Fichier          | Rôle                                                                                                                                                                                |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sauvegarde.ts`  | `snapshotOf` (instantané + fiche du salon), `restoreWorld` (relecture complète, ne lève jamais), `summaryOf`/`labelOf`                                                              |
+| `format.ts`      | `STAGE_FLOOR`, table `MIGRATIONS`, `readSave` (version, migrations, schéma)                                                                                                         |
+| `reprise.ts`     | `matchMembers`/`seatMembers` (règle de l'invité différent), `settleForResume` (remise d'aplomb)                                                                                     |
+| `poids.ts`       | `createWeightWatch`: une ligne au journal de l'hôte à 90 % du budget du studio (524 288), puis une autre et un mot aux deux joueurs à 90 % de `saves.maxBytes`, une fois par séance |
+| `declencheur.ts` | écriture au coucher, à l'aube et à chaque arrivée en train, sur demande; hors du pas, une à la fois                                                                                 |
+| `textes.ts`      | textes français de la fiche du salon et des messages de reprise                                                                                                                     |
+| `seance.ts`      | avancement de l'histoire (`storyProgress`), relevé et résumé d'une séance (`tallyOf`, `sessionSummary`)                                                                             |
 
 ## Quand ça s'écrit
 
@@ -37,10 +38,24 @@ L'hôte relit, remet d'aplomb (`settleForResume`: gestes, dialogues et cible oub
 
 - `DATA_SCHEMA` (`src/etat/monde.ts`) est la version courante. La monter oblige à: ajouter `MIGRATIONS[n]` (de `n` à `n + 1`, pure), ranger `tests/donnees/sauvegarde-v<n+1>.json`, et le test `sauvegarde.test.ts` vérifie les deux. Une référence n'est jamais régénérée.
 - Version 2 (2026-11-11): l'apparence d'un joueur se révèle à la photo du prologue (fait `joueurs.apparence.j<n>`). `MIGRATIONS[1]` retient ce fait pour les deux joueurs d'une partie de la version 1 (elle avait commencé par l'éditeur: les personnages restent visibles). Test: `tests/photo-prologue.test.ts`.
-- Version 3 (2026-12-29): une étape ouverte retient qui y a mis la main (`progress.quests.<suite>.work`, `quetes/auteurs.ts`), un fait dit garde son auteur (`who`). `MIGRATIONS[2]` ne change rien d'autre que le numéro; à la reprise (`knowsHands` à faux), `creditOldWork` crédite aux DEUX joueurs la part déjà faite de chaque étape ouverte, plat attendu déjà cuisiné compris (porté, rangé ou au sol; un plat acheté avant y passe aussi), sous la clé `avant:<objet>`, qui ne vaut qu'une remise. Les clés de `work` sont une étape, `plat:`, `duo:` ou `avant:` et un objet; toute autre famille à deux-points est refusée à l'ouverture (`WorkKeySchema`); l'ancienne forme à tiret d'une partie de développement (`plat-<objet>`), jamais publiée, se lit comme une étape inconnue et s'efface. Un plat cuisiné depuis la reprise par le porteur lui-même passe avant `avant:`. Pire cas de la progression, calculé avec ces clés: 31 983 octets sur 32 768 (32 033 si chaque remise attendait `croque-du-terminus`, le plat au nom le plus long). Une partie d'avant ne perd donc rien de son avancement, seulement qui avait commencé: ses étapes entamées se diront faites à deux, une seule fois, à leur franchissement. C'est voulu: qui a commencé ne se sait plus, et créditer les deux ne prive personne, quand en nommer un seul pourrait effacer l'autre. FIGÉE à la première publication: sa forme a pu bouger tant qu'aucune partie publiée ne la portait; ensuite, tout changement de forme demande une version 4 et sa migration. Test: `tests/auteurs-a-deux.test.ts`.
+- Version 3 (2026-12-29): une étape ouverte retient qui y a mis la main (`progress.quests.<suite>.work`, `quetes/auteurs.ts`), un fait dit garde son auteur (`who`). `MIGRATIONS[2]` ne change rien d'autre que le numéro; à la reprise (`knowsHands` à faux), `creditOldWork` crédite aux DEUX joueurs la part déjà faite de chaque étape ouverte, plat attendu déjà cuisiné compris (porté, rangé ou au sol; un plat acheté avant y passe aussi), sous la clé `avant:<objet>`, qui ne vaut qu'une remise. Les clés de `work` sont une étape, `plat:`, `duo:` ou `avant:` et un objet; toute autre famille à deux-points est refusée à l'ouverture (`WorkKeySchema`); l'ancienne forme à tiret d'une partie de développement (`plat-<objet>`), jamais publiée, se lit comme une étape inconnue et s'efface. Un plat cuisiné depuis la reprise par le porteur lui-même passe avant `avant:`. Une partie d'avant ne perd donc rien de son avancement, seulement qui avait commencé: ses étapes entamées se diront faites à deux, une seule fois, à leur franchissement. C'est voulu: qui a commencé ne se sait plus, et créditer les deux ne prive personne, quand en nommer un seul pourrait effacer l'autre. FIGÉE à la première publication: sa forme a pu bouger tant qu'aucune partie publiée ne la portait; ensuite, tout changement de forme demande une version 4 et sa migration. Test: `tests/auteurs-a-deux.test.ts`.
 - Pendant la refonte, `STAGE_FLOOR` est la plus ancienne version reprise. Plus ancienne: refus poli avec message, retour au salon, sauvegarde intacte (ADR 0030, qui remplace sur ce point l'écriture par-dessus de l'ADR 0017). À l'Alpha: `STAGE_FLOOR = 1`, migrations seules.
-- Sauvegarde d'un format plus récent ou abîmée: même refus, message différent. Rien ne plante.
+- Sauvegarde d'un format plus récent ou abîmée: même refus, message différent. Rien ne plante, et le fichier reste identique à l'octet (`tests/sauvegarde-allegee.test.ts`).
+- Un service de restaurant en cours (`place.service`) que le schéma ne reconnaît plus est retiré seul: le reste de la partie s'ouvre, les joueurs le lisent (`SAVE_TEXTS.lostService`) et l'hôte le journalise (`tests/service-illisible.test.ts`).
 
-## Tailles et durées (mesurées, `pnpm test` affiche la ligne)
+## Meubles omis
 
-Départ: moins de 3 Ko. Partie vécue: environ 2,6 Ko. Au pire (sacs pleins, 200 meubles, 80 objets au sol et 20 habitants par lieu, 10 lieux): 234 Ko, soit 22 Ko par lieu au pire; budget 512 Ko, atteint vers 20 lieux visités au pire. Sérialisation 1,6 ms, relecture et contrôle 17 à 22 ms.
+`snapshotOf(world, content)` n'écrit pas les meubles de la carte dont l'état est vide (`{}`): un réverbère, une clôture, une ardoise. `completeMapObjects` (`reprise.ts`) les refait depuis la carte, comme il le faisait déjà pour un meuble ajouté au lieu depuis la sauvegarde. Le format ne change donc pas. Restent toujours écrits: un meuble qui a un état (un coffre vidé garde ses cases vides: son ancien contenu ne revient pas), un meuble posé par les joueurs, un meuble que la carte ou les fiches ne connaissent pas, et tous ceux d'un lieu dont les fiches ne sont pas chargées. Tests: `tests/sauvegarde-allegee.test.ts` (les 16 parties de la 0.24.0 rouvertes puis réécrites rendent le même monde).
+
+## Tailles et durées
+
+Budget d'essai: 524 288 octets. Mur: 1 048 576 (`saves.maxBytes`); au-delà, Duo refuse d'écrire et la suite se perd en quittant. L'hôte journalise à 90 % du budget, puis à 90 % du mur, où les deux joueurs le lisent aussi (`SAVE_TEXTS.heavy`). Le SDK donne les octets de chaque écriture (`weighed`), celles des 300 secondes et de la sortie comprises: rien n'est sérialisé deux fois.
+
+Ce qui pèse au pire, avec Hautefonte: la mémoire des faits (287 711 octets, 58 % du total), le contenu des rangements (68 814), les objets au sol (29 283). Les joueurs ne peuvent alléger que les deux derniers, soit un cinquième. La mémoire est une dette de conception, portée au suivi: la règle d'oubli existe (`src/simulation/regles/oubli.ts`), son seuil ne bouge pas sans le manager.
+
+| Partie (`tests/tailles-reelles.test.ts`)                           | Octets  | Sans l'omission |
+| ------------------------------------------------------------------ | ------- | --------------- |
+| tout fait en trente jours, chaque lieu au plus lourd, lieux livrés | 430 316 | 448 527         |
+| la même, avec Hautefonte montée                                    | 499 098 | 535 380         |
+
+Une vraie partie de la 0.24.0 pèse 36 à 60 Ko écrite en entier; l'omission lui ôte 17 à 18 Ko. Durée d'une écriture (fabriquer, sérialiser, encoder; médiane de 300, machine de développement): 0,2 à 0,4 ms pour une vraie partie, 2,1 à 2,3 ms au pire. Relecture et contrôle d'une partie fabriquée de 10 lieux: environ 26 ms.

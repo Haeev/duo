@@ -85,15 +85,58 @@ export function doorX(settings: TripSettings = TRIP_SETTINGS): number {
   return settings.train.center - settings.train.door;
 }
 
+/** Arrivée: le décor est au bout, on descend sur le quai d'arrivée (`u`: avancement, 0 à 1). */
+function alight(
+  u: number,
+  stageSeconds: number,
+  out: TripFrame,
+  settings: TripSettings,
+): TripFrame {
+  out.stage = 'alight';
+  out.progress = u;
+  out.worldX = -settings.rideDistance;
+  const door = doorX(settings);
+  const s = settings.spots;
+  for (const i of PLAYERS) {
+    const actor = out.players[i];
+    const spot = s.quay[i];
+    const seat = s.inside[i];
+    if (u < settings.alightWait) {
+      actor.where = 'inside';
+      actor.x = door + seat.dx;
+      actor.y = seat.y;
+      actor.facing = SOUTH;
+      actor.speed = 0;
+      continue;
+    }
+    actor.where = 'arrived';
+    actor.facing = SOUTH;
+    walk(
+      actor,
+      u,
+      settings.alightWait,
+      settings.alightWait + settings.alightWalk,
+      door + Math.sign(spot.dx) * s.doorSpread,
+      s.doorstep,
+      door + spot.dx * 1.6,
+      spot.y + 1.2,
+      stageSeconds,
+    );
+  }
+  return out;
+}
+
 /**
  * L'image de la scène à `seconds` secondes d'une scène longue de `total` secondes. Au-delà de la
  * fin, tout reste à l'arrivée (on attend la machine de l'autre). Écrit dans `out`, sans allocation.
+ * `berthed`: le train est déjà à quai, toute la scène est la descente.
  */
 export function tripFrame(
   seconds: number,
   total: number,
   out: TripFrame,
   settings: TripSettings = TRIP_SETTINGS,
+  berthed = false,
 ): TripFrame {
   const { parts } = settings;
   const length = Math.max(0.1, total);
@@ -107,6 +150,7 @@ export function tripFrame(
   out.worldX = 0;
   out.trainSpeed = 0;
   out.cameraWidth = settings.camera.width;
+  if (berthed) return alight(t, length, out, settings);
 
   if (t < endArrive) {
     // Le train entre en gare en freinant (vitesse qui tombe à zéro au quai).
@@ -186,37 +230,5 @@ export function tripFrame(
     return out;
   }
 
-  // Arrivée: le décor est au bout, on descend sur le quai d'arrivée.
-  const u = (t - endRide) / parts.alight;
-  out.stage = 'alight';
-  out.progress = u;
-  out.worldX = -settings.rideDistance;
-  const stageSeconds = parts.alight * length;
-  for (const i of PLAYERS) {
-    const actor = out.players[i];
-    const spot = s.quay[i];
-    const seat = s.inside[i];
-    if (u < settings.alightWait) {
-      actor.where = 'inside';
-      actor.x = door + seat.dx;
-      actor.y = seat.y;
-      actor.facing = SOUTH;
-      actor.speed = 0;
-      continue;
-    }
-    actor.where = 'arrived';
-    actor.facing = SOUTH;
-    walk(
-      actor,
-      u,
-      settings.alightWait,
-      settings.alightWait + settings.alightWalk,
-      door + Math.sign(spot.dx) * s.doorSpread,
-      s.doorstep,
-      door + spot.dx * 1.6,
-      spot.y + 1.2,
-      stageSeconds,
-    );
-  }
-  return out;
+  return alight((t - endRide) / parts.alight, parts.alight * length, out, settings);
 }

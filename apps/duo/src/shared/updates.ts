@@ -6,7 +6,8 @@ export type UpdateCheckView =
   | { readonly kind: 'never' }
   | { readonly kind: 'checking' }
   | { readonly kind: 'ok' }
-  | { readonly kind: 'unreachable' };
+  /** `answered`: le serveur a répondu, mais mal; Internet marche. */
+  | { readonly kind: 'unreachable'; readonly answered?: true };
 
 /**
  * Cause d'un échec, pour le message affiché: `integrity` quand l'archive reçue ne
@@ -16,9 +17,10 @@ export type UpdateFailureCause = 'download' | 'integrity' | 'install';
 
 /**
  * Ce que Duo sait de plus. `held`: fichiers tenus par un autre programme. `refused`: paquet reçu, et
- * mauvais. Absent: rien de plus que `cause`.
+ * mauvais. `stuck`: le disque ne répond pas. Absent: rien de plus que `cause`.
  */
-export type UpdateFailureReason = 'disk-full' | 'held' | 'refused' | 'unsupported' | 'other';
+export type UpdateFailureReason =
+  'disk-full' | 'held' | 'stuck' | 'refused' | 'unsupported' | 'other';
 
 /** Mise à jour d'un jeu installé. */
 export type GameUpdateView =
@@ -59,6 +61,11 @@ export function launchGate(update: GameUpdateView | null, check: UpdateCheckView
     }
   }
   return check.kind === 'checking' ? { kind: 'checking' } : { kind: 'open' };
+}
+
+/** Catalogue sans réponse: c'est Internet qui manque. */
+export function isOffline(check: UpdateCheckView): boolean {
+  return check.kind === 'unreachable' && check.answered !== true;
 }
 
 /** Pourcentage entier affiché, borné à 0..100. */

@@ -10,16 +10,23 @@
   "silenceEntreVariantes": 0.4,
   "nonBranche": "Pas encore branché dans le jeu: rien ne le déclenche pour l'instant.",
   "lieuxEssai": ["essai-gare", "essai-halte"],
-
   "sections": [
-    { "id": "musiques", "titre": "Musiques d'ambiance", "sorte": "morceaux" },
+    {
+      "id": "musiques",
+      "titre": "Musiques d'ambiance",
+      "sorte": "morceaux"
+    },
     {
       "id": "airs",
       "titre": "Airs de la collection",
       "sorte": "airs",
-      "nonBranche": "Pas encore branché dans le jeu: le bouton « Écouter » du carnet n'est pas encore relié, et aucune règle de musique ne le joue."
+      "nonBranche": "Aucune règle de musique ne le joue dans un lieu: il s'écoute au carnet (bouton « Écouter ») et se joue à l'instrument."
     },
-    { "id": "jingles", "titre": "Jingles", "sorte": "jingles" },
+    {
+      "id": "jingles",
+      "titre": "Jingles",
+      "sorte": "jingles"
+    },
     {
       "id": "peche",
       "titre": "Effets: pêche",
@@ -112,6 +119,90 @@
       ]
     },
     {
+      "id": "quilles",
+      "titre": "Effets: quilles",
+      "sorte": "effets",
+      "sons": [
+        "quilles-lache",
+        "quilles-roulement-court",
+        "quilles-rigole",
+        "quilles-hors",
+        "quilles-saut",
+        "quilles-chute-une",
+        "quilles-chute-quelques",
+        "quilles-chute-beaucoup",
+        "quilles-touche",
+        "quilles-chef",
+        "quilles-butee",
+        "quilles-tronc",
+        "quilles-lot",
+        "quilles-record",
+        "quilles-roulement-1",
+        "quilles-roulement-2",
+        "quilles-roulement-3",
+        "quilles-roulement-4",
+        "quilles-roulement-5",
+        "quilles-roulement-6",
+        "quilles-roulement-7",
+        "quilles-roulement-8"
+      ]
+    },
+    {
+      "id": "course",
+      "titre": "Effets: course de draisine",
+      "sorte": "effets",
+      "sons": [
+        "course-prepare",
+        "course-depart",
+        "course-demi-tour",
+        "course-arrivee",
+        "course-record",
+        "course-abandon"
+      ]
+    },
+    {
+      "id": "brasserie",
+      "titre": "Effets: service de la brasserie (Hautefonte)",
+      "sorte": "effets",
+      "sons": [
+        "rue-service-cloche",
+        "rue-service-ticket",
+        "rue-service-assiette",
+        "rue-service-content",
+        "rue-service-impatient",
+        "rue-service-parti",
+        "rue-service-tablier-appel",
+        "rue-service-tablier-fait",
+        "rue-service-tablier-annule",
+        "rue-service-ouverture",
+        "rue-service-pieces",
+        "rue-service-vaisselle"
+      ]
+    },
+    {
+      "id": "tramway",
+      "titre": "Effets: tramway (Hautefonte)",
+      "sorte": "effets",
+      "sons": [
+        "rue-tram-sonnette",
+        "rue-tram-freinage",
+        "rue-tram-depart",
+        "rue-tram-courbe",
+        "rue-tram-portes",
+        "rue-tram-perche",
+        "rue-tram-poincon",
+        "rue-tram-trajet",
+        "rue-tram-rendez-vous",
+        "rue-tram-tableau"
+      ]
+    },
+    {
+      "id": "rue",
+      "titre": "Effets: dans la rue",
+      "sorte": "effets",
+      "sons": ["rue-lire", "rue-ecouter", "rue-nourrir", "rue-attendre", "rue-chiner"]
+    },
+    {
       "id": "gestes",
       "titre": "Effets: gestes et objets",
       "sorte": "effets",
@@ -123,7 +214,13 @@
         "rangement-ouvre",
         "rangement-ferme",
         "eau-pompe",
-        "photo-declic"
+        "photo-declic",
+        "geste-hache",
+        "geste-beche",
+        "geste-cueillette-sol",
+        "geste-cueillette-main",
+        "geste-cueillette-haut",
+        "geste-secoue"
       ]
     },
     {
@@ -144,11 +241,23 @@
         "decision-desaccord"
       ]
     },
-    { "id": "ambiances", "titre": "Ambiances de fond", "sorte": "ambiances" },
-    { "id": "voix", "titre": "Voix des habitants (babil)", "sorte": "voix" },
-    { "id": "autres", "titre": "Autres effets", "sorte": "effets", "sons": [] }
+    {
+      "id": "ambiances",
+      "titre": "Ambiances de fond",
+      "sorte": "ambiances"
+    },
+    {
+      "id": "voix",
+      "titre": "Voix des habitants (babil)",
+      "sorte": "voix"
+    },
+    {
+      "id": "autres",
+      "titre": "Autres effets",
+      "sorte": "effets",
+      "sons": []
+    }
   ],
-
   "noms": {
     "musique-bourg-aube": "Le bourg à l'aube",
     "musique-bourg-matin": "Le bourg le matin",
@@ -243,23 +352,81 @@
     "voix-marimba": "Voix au marimba",
     "voix-basson": "Voix au basson",
     "voix-boite-a-musique": "Voix à la boîte à musique",
-    "voix-ocarina": "Voix à l'ocarina"
+    "voix-ocarina": "Voix à l'ocarina",
+    "effet-geste-hache": "Coup de hache",
+    "effet-geste-beche": "Coup de bêche",
+    "effet-geste-cueillette-sol": "Cueillir au sol",
+    "effet-geste-cueillette-main": "Cueillir à la main",
+    "effet-geste-cueillette-haut": "Cueillir en hauteur",
+    "effet-geste-secoue": "Secouer un arbre",
+    "effet-quilles-lache": "Lâcher la boule",
+    "effet-quilles-roulement-court": "Boule trop faible",
+    "effet-quilles-rigole": "Boule dans la rigole",
+    "effet-quilles-hors": "Boule hors de la piste",
+    "effet-quilles-saut": "Boule qui saute",
+    "effet-quilles-chute-une": "Une quille tombe",
+    "effet-quilles-chute-quelques": "Quelques quilles tombent",
+    "effet-quilles-chute-beaucoup": "Beaucoup de quilles tombent",
+    "effet-quilles-touche": "Quille touchée",
+    "effet-quilles-chef": "Le chef de gare tombe",
+    "effet-quilles-butee": "Boule contre la butée",
+    "effet-quilles-tronc": "Pièce dans le tronc",
+    "effet-quilles-lot": "Lot gagné aux quilles",
+    "effet-quilles-record": "Record aux quilles",
+    "effet-course-prepare": "Course: préparation",
+    "effet-course-depart": "Course: départ",
+    "effet-course-demi-tour": "Course: demi-tour",
+    "effet-course-arrivee": "Course: arrivée",
+    "effet-course-record": "Course: record",
+    "effet-course-abandon": "Course: abandon",
+    "effet-rue-lire": "Lire un panneau",
+    "effet-rue-ecouter": "Écouter un musicien",
+    "effet-rue-nourrir": "Nourrir les pigeons",
+    "effet-rue-attendre": "Attendre ensemble",
+    "effet-rue-chiner": "Regarder un étal",
+    "effet-rue-service-cloche": "Brasserie: cloche du passe-plat",
+    "effet-rue-service-ticket": "Brasserie: ticket",
+    "effet-rue-service-assiette": "Brasserie: assiette",
+    "effet-rue-service-content": "Brasserie: client content",
+    "effet-rue-service-impatient": "Brasserie: client impatient",
+    "effet-rue-service-parti": "Brasserie: client parti",
+    "effet-rue-service-tablier-appel": "Brasserie: proposer l'échange",
+    "effet-rue-service-tablier-fait": "Brasserie: échange fait",
+    "effet-rue-service-tablier-annule": "Brasserie: échange annulé",
+    "effet-rue-service-ouverture": "Brasserie: ouverture",
+    "effet-rue-service-pieces": "Brasserie: pièces",
+    "effet-rue-service-vaisselle": "Brasserie: vaisselle",
+    "effet-rue-tram-sonnette": "Tram: sonnette",
+    "effet-rue-tram-freinage": "Tram: freinage",
+    "effet-rue-tram-depart": "Tram: départ",
+    "effet-rue-tram-courbe": "Tram: courbe",
+    "effet-rue-tram-portes": "Tram: portes",
+    "effet-rue-tram-perche": "Tram: perche",
+    "effet-rue-tram-poincon": "Tram: poinçon",
+    "effet-rue-tram-trajet": "Tram: à bord",
+    "effet-rue-tram-rendez-vous": "Tram: rendez-vous réussi",
+    "effet-rue-tram-tableau": "Tram: tableau de l'arrêt",
+    "effet-quilles-roulement-1": "Roulement de la boule, force 1 sur 8",
+    "effet-quilles-roulement-2": "Roulement de la boule, force 2 sur 8",
+    "effet-quilles-roulement-3": "Roulement de la boule, force 3 sur 8",
+    "effet-quilles-roulement-4": "Roulement de la boule, force 4 sur 8",
+    "effet-quilles-roulement-5": "Roulement de la boule, force 5 sur 8",
+    "effet-quilles-roulement-6": "Roulement de la boule, force 6 sur 8",
+    "effet-quilles-roulement-7": "Roulement de la boule, force 7 sur 8",
+    "effet-quilles-roulement-8": "Roulement de la boule, force 8 sur 8"
   },
-
   "descriptions": {
     "ambiance-jour": "Vent, feuillage et oiseaux, en boucle de 32 s.",
     "ambiance-nuit": "Vent grave et grillons, en boucle de 32 s.",
     "ambiance-trajet": "Les rails sous le wagon, en boucle de 8 s.",
     "voix": "Une seule note de l'instrument. En jeu, elle est rejouée à plusieurs hauteurs, une par lettre écrite: voyelle plus longue, consonne plus brève, la phrase monte à la question."
   },
-
   "audience": {
     "both": "les deux joueurs l'entendent",
     "own": "seul le joueur concerné l'entend",
     "other": "seul l'autre joueur l'entend",
     "signal": "seul le joueur qui agit l'entend"
   },
-
   "evenements": {
     "gesture_started clip=wash": "quand on se lave les mains à la pompe",
     "gesture_done clip=pickup": "quand on ramasse un objet",
@@ -322,9 +489,58 @@
     "collection_found first=true": "quand on trouve une pièce de collection pour la première fois",
     "quest_step_done": "quand une étape de quête est faite",
     "quest_done": "quand une quête est terminée",
-    "collection_completed": "quand une collection est complète"
+    "collection_completed": "quand une collection est complète",
+    "vehicle_joint": "quand la draisine passe un joint de rail",
+    "vehicle_brake on=true speed>0.5": "quand on serre le frein de la draisine lancée",
+    "vehicle_bell": "quand on fait tinter la clochette de la draisine",
+    "gesture_started clip=dresser": "quand on dresse une assiette, au service",
+    "gesture_started clip=laver-assiette": "quand on lave la vaisselle, au service",
+    "race_ready": "quand une course de draisine se prépare",
+    "race_started": "au départ de la course",
+    "race_checkpoint": "au demi-tour de la course",
+    "race_finished": "à l'arrivée de la course",
+    "race_finished record=true": "à l'arrivée de la course, si le record tombe",
+    "race_abandoned": "quand la course est abandonnée",
+    "read_opened": "quand on lit un panneau, une ardoise ou une plaque",
+    "listened": "quand on écoute un musicien de rue",
+    "fed": "quand on nourrit les oiseaux",
+    "fed together=true": "quand vous nourrissez les oiseaux ensemble",
+    "wait_started": "quand on commence à attendre sur un banc",
+    "wait_ended arrived=true": "quand ce qu'on attendait arrive",
+    "browse_opened": "quand on regarde un étal ou une vitrine",
+    "wish_noted": "quand on ajoute ou retire un objet de la liste d'envies",
+    "service_opened": "quand le service ouvre",
+    "service_ready": "quand une assiette est prête au passe-plat",
+    "service_ticket": "quand un ticket part en cuisine",
+    "service_changed": "quand un client change d'avis",
+    "service_rushed": "quand la salle relance la cuisine",
+    "service_bell what=out": "quand l'assiette oubliée ressort au passe-plat",
+    "service_bell what=eaten": "quand quelqu'un mange l'assiette oubliée",
+    "service_served": "quand une assiette est servie",
+    "service_served verdict=good": "quand un client est content de son plat",
+    "service_apron": "quand on prend ou rend un tablier",
+    "service_wrong": "quand on porte l'assiette à la mauvaise table",
+    "service_client what=seated": "quand un client est assis",
+    "service_client what=fidgets": "quand un client s'impatiente",
+    "service_client what=lost": "quand un client part sans être servi",
+    "service_swap what=asked": "quand l'un propose d'échanger les tabliers",
+    "service_swap what=done": "quand vous échangez les tabliers",
+    "service_swap what=cancelled": "quand l'échange est annulé",
+    "service_swap what=expired": "quand la proposition d'échange a trop attendu",
+    "money_changed by=service": "quand le service rapporte des pièces",
+    "tram_moved what=bell": "quand le tram tinte",
+    "tram_moved what=approach": "quand le tram approche de l'arrêt",
+    "tram_moved what=leaves": "quand le tram quitte l'arrêt",
+    "tram_moved what=curve": "quand le tram prend une courbe",
+    "tram_moved what=doors-open": "quand les portes du tram s'ouvrent",
+    "tram_moved what=doors-close": "quand les portes du tram se ferment",
+    "tram_punched": "quand on poinçonne son ticket de tram",
+    "tram_board_read": "quand on lit le tableau d'un arrêt",
+    "rendezvous_met": "quand vous êtes tous les deux au rendez-vous",
+    "skittles_started honor=false": "quand on mise une pièce aux quilles",
+    "skittles_ended prize>0 refund=false": "quand la partie de quilles rapporte un lot",
+    "skittles_ended record=nonnul": "quand un record tombe aux quilles"
   },
-
   "signaux": {
     "carnet-ouvre": "quand on ouvre le carnet",
     "carnet-ferme": "quand on ferme le carnet",
@@ -337,82 +553,166 @@
     "cuisine-heat": "quand on met sur le feu, chez celui qui cuisine",
     "peche-moulinet": "à chaque tour de moulinet pendant la tirée",
     "peche-bouchon": "quand le bouchon remonte, chez celui qui pêche",
-    "meuble-tourner": "quand on tourne un meuble, chez celui qui décore"
+    "meuble-tourner": "quand on tourne un meuble, chez celui qui décore",
+    "quilles-lancer": "quand on lâche la boule aux quilles"
   },
   "signauxConstruits": {
-    "cuisine-chop": { "fichier": "src/interface/index.ts", "motif": "`cuisine-${cue.kind}`" },
-    "cuisine-stir": { "fichier": "src/interface/index.ts", "motif": "`cuisine-${cue.kind}`" },
-    "cuisine-heat": { "fichier": "src/interface/index.ts", "motif": "`cuisine-${cue.kind}`" }
+    "cuisine-chop": {
+      "fichier": "src/interface/index.ts",
+      "motif": "`cuisine-${cue.kind}`"
+    },
+    "cuisine-stir": {
+      "fichier": "src/interface/index.ts",
+      "motif": "`cuisine-${cue.kind}`"
+    },
+    "cuisine-heat": {
+      "fichier": "src/interface/index.ts",
+      "motif": "`cuisine-${cue.kind}`"
+    }
   },
-
   "branchementsDirects": {
     "cible": {
       "phrase": "quand l'objet ou l'habitant visé change",
       "audience": "signal",
-      "preuve": { "fichier": "src/audio/moteur.ts", "motif": "tables.events.aim" }
+      "preuve": {
+        "fichier": "src/audio/moteur.ts",
+        "motif": "tables.events.aim"
+      }
     },
     "pas-herbe": {
       "phrase": "à chaque foulée sur l'herbe (une tous les 0,85 m)",
       "audience": "both",
-      "preuve": { "fichier": "src/main.ts", "motif": "createSurfaceLookup" }
+      "preuve": {
+        "fichier": "src/main.ts",
+        "motif": "createSurfaceLookup"
+      }
     },
     "pas-terre": {
       "phrase": "à chaque foulée sur la terre, le sable, la vase ou au potager",
       "audience": "both",
-      "preuve": { "fichier": "src/main.ts", "motif": "createSurfaceLookup" }
+      "preuve": {
+        "fichier": "src/main.ts",
+        "motif": "createSurfaceLookup"
+      }
     },
     "pas-pave": {
       "phrase": "à chaque foulée sur les pavés",
       "audience": "both",
-      "preuve": { "fichier": "src/main.ts", "motif": "createSurfaceLookup" }
+      "preuve": {
+        "fichier": "src/main.ts",
+        "motif": "createSurfaceLookup"
+      }
     },
     "pas-bois": {
       "phrase": "à chaque foulée sur un plancher",
       "audience": "both",
-      "preuve": { "fichier": "src/main.ts", "motif": "createSurfaceLookup" }
+      "preuve": {
+        "fichier": "src/main.ts",
+        "motif": "createSurfaceLookup"
+      }
     },
     "pas-gravier": {
       "phrase": "à chaque foulée sur les galets ou le ballast de la voie",
       "audience": "both",
-      "preuve": { "fichier": "src/main.ts", "motif": "createSurfaceLookup" }
+      "preuve": {
+        "fichier": "src/main.ts",
+        "motif": "createSurfaceLookup"
+      }
     },
     "pas-eau": {
       "phrase": "à chaque foulée dans l'eau d'un gué",
       "audience": "both",
-      "preuve": { "fichier": "src/main.ts", "motif": "createSurfaceLookup" }
+      "preuve": {
+        "fichier": "src/main.ts",
+        "motif": "createSurfaceLookup"
+      }
     },
     "pas-tapis": {
       "phrase": "à chaque foulée sur un tapis",
       "audience": "both",
-      "preuve": { "fichier": "src/main.ts", "motif": "createSurfaceLookup" }
+      "preuve": {
+        "fichier": "src/main.ts",
+        "motif": "createSurfaceLookup"
+      }
+    },
+    "rue-tram-trajet": {
+      "phrase": "à bord, tant que le tram roule",
+      "audience": "own",
+      "preuve": {
+        "fichier": "src/audio/donnees/reglages.json",
+        "motif": "rue-tram-trajet"
+      }
+    },
+    "draisine-roulement-lente": {
+      "phrase": "tant que la draisine roule au pas",
+      "audience": "both",
+      "preuve": {
+        "fichier": "src/audio/donnees/reglages.json",
+        "motif": "draisine-roulement-lente"
+      }
+    },
+    "draisine-roulement-moyenne": {
+      "phrase": "tant que la draisine roule à allure moyenne",
+      "audience": "both",
+      "preuve": {
+        "fichier": "src/audio/donnees/reglages.json",
+        "motif": "draisine-roulement-moyenne"
+      }
+    },
+    "draisine-roulement-rapide": {
+      "phrase": "tant que la draisine roule à vive allure",
+      "audience": "both",
+      "preuve": {
+        "fichier": "src/audio/donnees/reglages.json",
+        "motif": "draisine-roulement-rapide"
+      }
     }
   },
-
   "voix": {
     "phrase": "quand parle un habitant à la voix {caracteres} ({habitants})",
-    "preuve": { "fichier": "src/main.ts", "motif": "sound.onBabble" }
+    "preuve": {
+      "fichier": "src/main.ts",
+      "motif": "sound.onBabble"
+    }
   },
-
   "ambiances": {
     "day": "de jour, en fond continu; elle se fond avec la nuit de {aube} et de {soir}",
     "night": "la nuit, en fond continu; elle se fond avec le jour de {aube} et de {soir}",
     "travel": "pendant le voyage en train, à la place des ambiances de jour et de nuit"
   },
-
   "musique": {
-    "lieux": { "aubrune": "à Aubrune" },
-    "zones": { "riviere": "au bord de la rivière" },
+    "lieux": {
+      "aubrune": "à Aubrune"
+    },
+    "zones": {
+      "riviere": "au bord de la rivière",
+      "hors-du-bourg": "hors du bourg"
+    },
     "tranches": {
       "cinq-douze": "vers 5 h 12",
       "aube": "à l'aube",
       "matin": "le matin",
       "apres-midi": "l'après-midi",
       "soir": "le soir",
-      "nuit": "la nuit"
+      "nuit": "la nuit",
+      "apres-douze": "après 5 h 12"
     },
-    "meteo": { "rain": "pluie", "storm": "orage", "snow": "neige", "mist": "brume" },
-    "saisons": { "spring": "printemps", "summer": "été", "autumn": "automne", "winter": "hiver" },
-    "phases": { "boarding": "à l'embarquement", "travel": "pendant le voyage en train" },
+    "meteo": {
+      "rain": "pluie",
+      "storm": "orage",
+      "snow": "neige",
+      "mist": "brume"
+    },
+    "saisons": {
+      "spring": "printemps",
+      "summer": "été",
+      "autumn": "automne",
+      "winter": "hiver"
+    },
+    "phases": {
+      "boarding": "à l'embarquement",
+      "travel": "pendant le voyage en train"
+    },
     "evenement": "pendant {event}",
     "scene": "pendant la scène {scene}",
     "essai": "lieu d'essai seulement",
@@ -423,6 +723,39 @@
       "long": "longuement, peu de silences"
     },
     "arrivee": "quand on arrive à {lieu}, ou au début de la partie",
-    "nomsLieux": { "aubrune": "Aubrune" }
+    "nomsLieux": {
+      "aubrune": "Aubrune"
+    },
+    "apresCoups": "une fois les coups de cloche finis",
+    "dejaVecue": "après la scène {scene}",
+    "depuis": "depuis la scène {scene}",
+    "horsDe": "sauf {zone}",
+    "fin": "quand l'histoire emmène le duo ailleurs, jusqu'à la fermeture de l'écran de fin"
+  },
+  "phrasesSons": {
+    "quilles-roulement-court": "quand la boule, lancée trop doucement, s'arrête avant les quilles",
+    "quilles-rigole": "quand la boule tombe dans la rigole",
+    "quilles-hors": "quand la boule sort de la piste",
+    "quilles-saut": "quand la boule saute au joint de la planche",
+    "quilles-chute-une": "au choc, quand une seule quille tombe",
+    "quilles-chute-quelques": "au choc, quand quelques quilles tombent",
+    "quilles-chute-beaucoup": "au choc, quand sept quilles ou plus tombent",
+    "quilles-touche": "au choc, quand une quille branle sans tomber",
+    "quilles-chef": "au choc, quand la quille du chef tombe",
+    "quilles-butee": "quand la boule arrive contre la butée",
+    "quilles-roulement-1": "pendant que la boule roule, selon la force du lancer (tranche 1 sur 8, de la plus douce à la plus forte)",
+    "quilles-roulement-2": "pendant que la boule roule, selon la force du lancer (tranche 2 sur 8, de la plus douce à la plus forte)",
+    "quilles-roulement-3": "pendant que la boule roule, selon la force du lancer (tranche 3 sur 8, de la plus douce à la plus forte)",
+    "quilles-roulement-4": "pendant que la boule roule, selon la force du lancer (tranche 4 sur 8, de la plus douce à la plus forte)",
+    "quilles-roulement-5": "pendant que la boule roule, selon la force du lancer (tranche 5 sur 8, de la plus douce à la plus forte)",
+    "quilles-roulement-6": "pendant que la boule roule, selon la force du lancer (tranche 6 sur 8, de la plus douce à la plus forte)",
+    "quilles-roulement-7": "pendant que la boule roule, selon la force du lancer (tranche 7 sur 8, de la plus douce à la plus forte)",
+    "quilles-roulement-8": "pendant que la boule roule, selon la force du lancer (tranche 8 sur 8, de la plus douce à la plus forte)",
+    "geste-hache": "quand on donne un coup de hache",
+    "geste-beche": "quand on bêche la terre",
+    "geste-cueillette-sol": "quand on cueille au sol",
+    "geste-cueillette-main": "quand on cueille à hauteur de main",
+    "geste-cueillette-haut": "quand on cueille en hauteur",
+    "geste-secoue": "quand on secoue un arbre"
   }
 }

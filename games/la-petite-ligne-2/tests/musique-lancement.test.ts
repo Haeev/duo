@@ -51,7 +51,12 @@ describe('lancement du jeu livré', () => {
     const { table, problems } = open(
       broken((copy) => {
         copy.rules.unshift(
-          { id: 'soir', when: { scenes: ['le-soir-aux-arcades'] }, play: 'fete', pacing: 'long' },
+          {
+            id: 'soir',
+            when: { scenes: ['le-soir-aux-arcades'] },
+            play: 'fete',
+            pacing: 'long',
+          } as never,
           { id: 'bal', when: { events: ['bal-des-arcades'] }, play: 'fete', pacing: 'long' },
         );
       }),

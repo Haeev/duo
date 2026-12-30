@@ -2624,6 +2624,24 @@
     { "nom": "verger", "rect": [302, 112, 12, 16], "couleur": "#B7C98A", "nature": "verger" },
     { "nom": "cimetière", "rect": [272, 67, 18, 13], "couleur": "#C9CDB8", "nature": "cimetiere" },
     { "nom": "place", "rect": [194, 110, 19, 12], "couleur": "#D9CBB4", "nature": "place" },
+    {
+      "nom": "terre du tilleul nord-ouest",
+      "rect": [197, 111, 3, 1],
+      "couleur": "#C9B48C",
+      "nature": "cour"
+    },
+    {
+      "nom": "terre du tilleul nord-est",
+      "rect": [210, 111, 3, 1],
+      "couleur": "#C9B48C",
+      "nature": "cour"
+    },
+    {
+      "nom": "terre du tilleul de la tonnelle",
+      "rect": [199, 118, 3, 3],
+      "couleur": "#C9B48C",
+      "nature": "cour"
+    },
     { "nom": "parvis", "rect": [249, 79, 21, 6], "couleur": "#D9CBB4", "nature": "place" },
     { "nom": "cour de l'école", "rect": [238, 100, 6, 6], "couleur": "#D9CBB4", "nature": "cour" },
     { "nom": "cour", "rect": [192, 153, 14, 16], "couleur": "#D9CBB4", "nature": "cour" },
@@ -3313,7 +3331,10 @@
       "cour du moulin": "terre-battue",
       "potager": "terre-de-jardin",
       "poulailler": "terre-battue",
-      "potager de la ferme": "terre-de-jardin"
+      "potager de la ferme": "terre-de-jardin",
+      "terre du tilleul nord-ouest": "terre-battue",
+      "terre du tilleul nord-est": "terre-battue",
+      "terre du tilleul de la tonnelle": "terre-battue"
     },
     "rects": [
       {
@@ -3802,7 +3823,7 @@
       "x": 248,
       "y": 124.4,
       "rotation": 0,
-      "pourquoi": "face à la rivière, à l'ombre des saules",
+      "pourquoi": "face à la rivière, le saule de la berge sur sa gauche",
       "regarde": [248, 134],
       "acte": 1
     },
@@ -7463,7 +7484,7 @@
       "x": 226.5,
       "y": 128.5,
       "rotation": 0,
-      "pourquoi": "à la bouche de la rigole, où elle rend à l'Aubrune ce qu'on a lavé: les tessons roulés s'arrêtent dans l'angle, sous le saule",
+      "pourquoi": "à la bouche de la rigole, où elle rend à l'Aubrune ce qu'on a lavé: les tessons roulés s'arrêtent dans l'angle",
       "regarde": null,
       "acte": 1
     },
@@ -9677,24 +9698,24 @@
     },
     {
       "id": "saule-berge-1",
-      "type": "chene",
-      "x": 231.5,
-      "y": 128.4,
-      "pourquoi": "saule de la berge, à trois pas de la bouche de la rigole: le tronc dans l'herbe, entre le chemin et l'eau, les branches au-dessus de l'Aubrune (modèle saule à créer)"
+      "type": "saule",
+      "x": 251,
+      "y": 129,
+      "pourquoi": "saule de la berge, là où l'herbe a deux mètres de large entre le chemin et l'eau: le pied au sec, les rameaux au-dessus de l'Aubrune; à gauche de qui s'assoit au banc de la berge"
     },
     {
       "id": "saule-berge-2",
-      "type": "chene",
+      "type": "saule",
       "x": 262,
-      "y": 129.4,
-      "pourquoi": "saule de la berge"
+      "y": 129.9,
+      "pourquoi": "saule de la berge, le pied dans l'herbe entre le chemin et l'eau; le héron pêche sous ses rameaux"
     },
     {
       "id": "saule-berge-3",
-      "type": "chene",
-      "x": 286,
-      "y": 131.6,
-      "pourquoi": "saule de la berge"
+      "type": "saule",
+      "x": 287,
+      "y": 131.9,
+      "pourquoi": "saule de la berge, le pied dans l'herbe entre le chemin et l'eau"
     },
     {
       "id": "chene-lisiere-3",
@@ -9709,6 +9730,27 @@
       "x": 192.5,
       "y": 84,
       "pourquoi": "lisière: second chêne de l'acte 2, hors du chemin forestier"
+    },
+    {
+      "id": "chene-pre-1",
+      "type": "chene",
+      "x": 284,
+      "y": 118,
+      "pourquoi": "chêne à abattre du pré, entre les jardins et le verger: le bois du bourg dès l'acte 1, à deux pas du chemin de la berge"
+    },
+    {
+      "id": "chene-pre-2",
+      "type": "chene",
+      "x": 290.5,
+      "y": 123,
+      "pourquoi": "second chêne du pré, à l'écart du premier: on passe entre les deux couronnes"
+    },
+    {
+      "id": "chene-pre-3",
+      "type": "chene",
+      "x": 298.5,
+      "y": 124,
+      "pourquoi": "troisième chêne du pré, vers la maison et le verger"
     },
     {
       "id": "chene-coupe-1",

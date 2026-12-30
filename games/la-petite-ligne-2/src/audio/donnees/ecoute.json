@@ -1,1 +1,8 @@
-{ "memoryLagSeconds": 2, "townWaitSeconds": 2, "darkWaitSeconds": 10 }
+{
+  "memoryLagSeconds": 2,
+  "townWaitSeconds": 2,
+  "darkWaitSeconds": 10,
+  "longestFrameSeconds": 3,
+  "retrySeconds": [2, 6, 15],
+  "answerSeconds": 10
+}

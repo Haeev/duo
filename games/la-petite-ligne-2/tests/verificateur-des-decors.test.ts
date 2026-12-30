@@ -3,6 +3,7 @@
 import { spawnSync } from 'node:child_process';
 import {
   copyFileSync,
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readdirSync,
@@ -21,6 +22,7 @@ const DECORS = path.join(PAQUET, 'assets/commun/decors');
 const SCRIPT = path.join(PAQUET, 'assets-src/decors/recoltables-aubrune/verifier.py');
 // `tomllib` arrive avec Python 3.11: sans lui, rien à lancer.
 const SOURCES = path.join(PAQUET, 'assets-src');
+const EMPREINTES = 'assets-src/decors/batiments-aubrune/empreintes.json';
 const DONNEES = path.join(PAQUET, 'donnees/commun');
 const python = spawnSync('python3', ['-c', 'import tomllib']).status === 0;
 const dossiers: string[] = [];
@@ -256,12 +258,16 @@ describe.runIf(python)('le vérificateur des décors', () => {
       mkdirSync(path.join(paquet, d), { recursive: true });
       writeFileSync(path.join(paquet, d, 'ancien modèle.glb'), 'ancien');
     }
+    const empreintes = path.join(paquet, EMPREINTES);
+    mkdirSync(path.dirname(empreintes), { recursive: true });
+    writeFileSync(empreintes, 'ancien');
     const bin = path.join(racine, 'bin');
     mkdirSync(bin);
     writeFileSync(
       path.join(bin, 'duo-python'),
       `#!/bin/bash
 for sortie in "$@"; do
+  case "$sortie" in *empreintes.json) echo abîmé > "$sortie" ;; esac
   [ -d "$sortie" ] || continue
   find "$sortie" -type f | while IFS= read -r f; do
     echo abîmé > "$f"; echo neuf > "$(dirname "$f")/neuf.glb"
@@ -274,12 +280,16 @@ ${panne}
     return { paquet, env: { ...process.env, PATH: `${bin}:${process.env.PATH ?? ''}` } };
   }
   const fichiers = (dossier: string): string[] =>
-    ['assets', 'donnees'].flatMap((d) =>
-      readdirSync(path.join(dossier, d), { recursive: true, encoding: 'utf8' })
-        .map((f) => path.join(dossier, d, f))
-        .filter((f) => statSync(f).isFile())
-        .map((f) => `${path.relative(dossier, f)}: ${readFileSync(f, 'utf8')}`),
-    );
+    ['assets', 'donnees', EMPREINTES]
+      .flatMap((d) =>
+        statSync(path.join(dossier, d)).isFile()
+          ? [path.join(dossier, d)]
+          : readdirSync(path.join(dossier, d), { recursive: true, encoding: 'utf8' }).map((f) =>
+              path.join(dossier, d, f),
+            ),
+      )
+      .filter((f) => statSync(f).isFile())
+      .map((f) => `${path.relative(dossier, f)}: ${readFileSync(f, 'utf8')}`);
   const lance = (
     script: string,
     { paquet, env }: { paquet: string; env: NodeJS.ProcessEnv },
@@ -311,17 +321,92 @@ ${panne}
     },
   );
 
-  it('VJ03: une construction interrompue remet aussi les fichiers, et ne laisse pas de journal', () => {
-    const essai = atelierQuiEchoue('kill -TERM $PPID; sleep 0.2');
-    const temporaire = path.join(path.dirname(essai.paquet), 'tmp');
-    mkdirSync(temporaire);
+  it.each(constructions.flatMap((script) => [['INT', script] as const, ['TERM', script] as const]))(
+    'VJ03: interrompue par %s, %s remet les fichiers et ne laisse rien derrière elle',
+    (signal, script) => {
+      const essai = atelierQuiEchoue(`kill -${signal} $PPID; sleep 0.1`);
+      const temporaire = path.join(path.dirname(essai.paquet), 'tmp');
+      mkdirSync(temporaire);
+      const avant = fichiers(essai.paquet);
+      const { status } = lance(script, { ...essai, env: { ...essai.env, TMPDIR: temporaire } });
+      expect(status).toBe(130);
+      expect(fichiers(essai.paquet)).toEqual(avant);
+      expect(readdirSync(temporaire)).toEqual([]);
+      // Le verrou est rendu: une autre construction peut partir.
+      expect(existsSync(path.join(essai.paquet, 'assets-src', '.construction-en-cours'))).toBe(
+        false,
+      );
+    },
+  );
+
+  /** Remplace `cp` par un faux, qui agit à son `rang`-ième appel et copie sinon pour de vrai. */
+  function fauxCp(essai: { paquet: string }, rang: number, geste: string): void {
+    const racine = path.dirname(path.dirname(essai.paquet));
+    writeFileSync(
+      path.join(racine, 'bin', 'cp'),
+      `#!/bin/bash
+n=$(( $(cat "${racine}/appels" 2>/dev/null || echo 0) + 1 )); echo $n > "${racine}/appels"
+if [ $n -eq ${String(rang)} ]; then
+  ${geste}
+fi
+exec /bin/cp "$@"
+`,
+      { mode: 0o755 },
+    );
+  }
+
+  it.each([
+    ['la deuxième copie échoue', 2, 'echo "cp: plus de place" >&2; exit 1'],
+    // Une copie qui s'arrête au milieu sans rien dire: le premier fichier est tronqué.
+    ['une copie est incomplète', 1, 'mkdir -p "${@: -1}"; exit 0'],
+    [
+      'on interrompt pendant la copie',
+      1,
+      'mkdir -p "${@: -1}"; kill -INT $PPID; sleep 0.1; exit 1',
+    ],
+    ['on interrompt pendant la deuxième copie', 2, 'kill -TERM $PPID; sleep 0.1; exit 1'],
+  ])(
+    'la sauvegarde n’est pas finie (%s): rien n’est touché, rien n’est construit',
+    (_quand, rang, geste) => {
+      for (const script of [
+        'decors/batiments-aubrune/construire.sh',
+        'personnages/construire.sh',
+      ]) {
+        const essai = atelierQuiEchoue('echo "construction lancée" >&2; exit 1');
+        fauxCp(essai, rang, geste);
+        const avant = fichiers(essai.paquet);
+        const { status, stderr } = lance(script, essai);
+        expect(status, script).not.toBe(0);
+        expect(stderr, script).not.toContain('construction lancée');
+        expect(fichiers(essai.paquet), script).toEqual(avant);
+      }
+    },
+  );
+
+  it('deux constructions à la fois: la seconde refuse, et ne touche à rien', () => {
+    const essai = atelierQuiEchoue('exit 1');
+    const verrou = path.join(essai.paquet, 'assets-src', '.construction-en-cours');
+    mkdirSync(verrou);
+    // Celle qui tourne: ce processus-ci.
+    writeFileSync(path.join(verrou, 'pid'), `${String(process.pid)} personnages\n`);
     const avant = fichiers(essai.paquet);
-    const { status } = lance('decors/reperes-communs/construire.sh', {
-      ...essai,
-      env: { ...essai.env, TMPDIR: temporaire },
-    });
-    expect(status).toBe(130);
+    const refus = lance('objets/construire.sh', essai);
+    expect(refus.status).not.toBe(0);
+    expect(refus.stderr).toMatch(/une autre construction tourne déjà \(personnages/);
     expect(fichiers(essai.paquet)).toEqual(avant);
-    expect(readdirSync(temporaire)).toEqual([]);
+    expect(existsSync(verrou)).toBe(true);
+    // Le verrou d'une construction tuée net (SIGKILL) ne bloque pas la suivante.
+    writeFileSync(path.join(verrou, 'pid'), '999999999 personnages\n');
+    expect(lance('objets/construire.sh', essai).stderr).toContain('CONSTRUCTION objets: échec');
+    expect(existsSync(verrou)).toBe(false);
+  });
+
+  it('un contrôle qui échoue après une construction réussie: les fichiers neufs restent, et il le dit', () => {
+    const essai = atelierQuiEchoue('echo "OBJETS faits"; exit 0');
+    const { status, stdout, stderr } = lance('objets/construire.sh', essai);
+    expect(status).not.toBe(0);
+    expect(stdout).toContain('OBJETS faits');
+    expect(stderr).toMatch(/CONSTRUCTION objets: construite, puis refusée.*fichiers neufs restent/);
+    expect(fichiers(essai.paquet)).toContain('assets/commun/objets/neuf.glb: neuf\n');
   });
 });

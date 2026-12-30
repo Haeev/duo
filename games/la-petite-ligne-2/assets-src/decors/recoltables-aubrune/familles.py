@@ -472,6 +472,31 @@ def _souche(s: Atelier, e: dict, ctx: Contexte, graine: float, taille: float):
         s.box(0.09, 0.02, 0.05, at(math.cos(a) * min(d, 0.42), 0.012, math.sin(a) * min(d, 0.42), a * 3), "bois", coupe[i % len(coupe)], tremble=0.006, sans="")
 
 
+def _rideaux(s: Atelier, r: dict, masses, taille: float, tons, graine: float):
+    """Les rameaux souples du saule: du bord de chaque masse du pourtour tombe un voile plissé, côté
+    dehors, au bas irrégulier. `plis` par masse, `ouverture` (radians), `bas`: hauteur moyenne du bas."""
+    n = r["plis"]
+    for j, m in enumerate(masses):
+        if m["tete"]:
+            continue
+        haut, milieu, bas = [], [], []
+        for k in range(n + 1):
+            g = graine + j * 3.1 + k * 1.7
+            a = m["a"] + (k / n - 0.5) * r["ouverture"]
+            pli = 1.0 if k % 2 else 0.8
+            y = m["y"]
+            fond = (r["bas"] + penche(g, 0.24) + (0.0 if k % 2 else 0.75)) * taille
+            for rang, rr, yy in ((haut, 0.7, y + m["r"] * 0.12), (milieu, 1.06 * pli, y - m["r"] * 0.28), (bas, 1.12 * pli, fond)):
+                rang.append((m["x"] + math.cos(a) * m["r"] * rr, yy, m["z"] + math.sin(a) * m["r"] * rr))
+        pts = haut + milieu + bas
+        faces, teintes = [], []
+        for rang in (0, n + 1):
+            for k in range(n):
+                faces.append((rang + k, rang + k + 1, rang + n + 2 + k, rang + n + 1 + k))
+                teintes.append(tons[(j + k) % len(tons)])
+        s.morceau(pts, faces, "feuillage", teintes, coeur=(m["x"], m["y"] - m["r"], m["z"]), double=True, envers=ton(tons[1], 0.68))
+
+
 def _un_arbre(e: dict, ctx: Contexte, graine: float, taille: float, etat: str) -> Atelier:
     s = Atelier(graine)
     if etat == "stump":
@@ -515,6 +540,8 @@ def _un_arbre(e: dict, ctx: Contexte, graine: float, taille: float, etat: str) -
         sur.append(dessus)
         for k, (x, y, z, r, g) in enumerate(_festons(m, v)):
             s.masse(x, y, z, r * v["gonfle"], g, tons[(i + k + 1) % len(tons)], segments=v["pans_festons"], dome=h.get("dome", 0.72), dents=h.get("dents", 0.34) * 0.8, rangs=v["rangs_festons"])
+    if "rideaux" in e and etat == "vif":
+        _rideaux(s, e["rideaux"], masses, taille, tons, graine)
     fruits = e.get("fruits")
     if fruits and etat == "vif":
         # Les fruits pendent au bord des masses, du côté du dehors (on les voit de haut), à moitié
@@ -613,15 +640,19 @@ def _ronce(s: Atelier, ctx: Contexte, entree: dict, graine: float, taille: float
     R, H = entree["rayon"] * taille, entree["hauteur"] * taille
     sombre = [ton(c, 0.8) for c in tons]
     # Fourré bas: trois masses de feuilles aplaties, décalées (pas un dôme rond).
+    masses = []
     for i in range(3):
         a = graine + i * 2.2
         d = R * (0.12 if i == 0 else 0.42)
-        s.calotte(math.cos(a) * d, 0.0, math.sin(a) * d, R * entre(0.42, 0.55, graine + i), graine + i * 2.1, sombre[i % len(sombre)], segments=7, dome=0.75, dents=0.3, laches=0, rangs=2)
+        masse = (math.cos(a) * d, 0.0, math.sin(a) * d, R * entre(0.42, 0.55, graine + i), graine + i * 2.1)
+        dessus = s.calotte(*masse, sombre[i % len(sombre)], segments=7, dome=0.75, dents=0.3, laches=0, rangs=2)
+        masses.append((*masse[:4], dessus))
     tige = ctx.tons("tige_ronce")
     epine = ctx.un("epine")
     grappes = []
     lignes = []
     feuilles = []
+    fil: list = []  # points des tiges, pour écarter les mûres
     n = entree.get("tiges", 6)
     for i in range(n):
         a = graine * 1.9 + i / n * math.tau + penche(graine + i, 0.35)
@@ -638,6 +669,7 @@ def _ronce(s: Atelier, ctx: Contexte, entree: dict, graine: float, taille: float
 
         ts = (0.0, 0.2, 0.4, 0.6, 0.8, 1.0)
         pts = [arc(t) for t in ts]
+        fil.extend(np.array(pts[j]) + (np.array(pts[j + 1]) - np.array(pts[j])) * u / 8 for j in range(5) for u in range(9))
 
         # Ce qui pousse sur la tige s'accroche à la ligne brisée du tube (pas à l'arc exact, dont
         # elle s'écarte de 2 cm au sommet): rien ne flotte à côté de la tige.
@@ -727,6 +759,25 @@ def _ronce(s: Atelier, ctx: Contexte, entree: dict, graine: float, taille: float
                 c = noire if (k + g) % 3 else rouge
                 # La grappe pend sur la tige (posée dessus, la tige ne la traverse pas).
                 s.octa(rf, rf * 1.15, rf, at(p[0] + dx * rf * 1.5, p[1] + 0.008 + rf * 1.75 + dy * rf * 1.5, p[2] + dz * rf * 1.5, k + g), "fruit", c, dessus=ton(c, 1.25))
+
+        # Et des mûres sur les masses de feuilles, là où la vue plongeante les montre: les arcs ne
+        # portent qu'une grappe ou deux, qui se perdaient à 18 m de vue (VP03, 2026-12-30).
+        poses: list = [np.array((p[0], p[1] + 0.008 + rf * 1.75, p[2])) for p, _ in grappes]
+        ecarts = [rf * 3.2] * len(poses)
+        for m, (x, y, z, _r, dessus) in enumerate(masses):
+            coeur = np.array((x, y, z))
+            for q, p in enumerate(dessus):
+                c = p - (p - coeur) / np.linalg.norm(p - coeur) * rf * 0.3
+                if any(np.linalg.norm(c - o) < e + rf for o, e in zip(poses, ecarts)):
+                    continue
+                if any(np.linalg.norm(c - np.array(o[:3])) < o[3] * 0.95 for n_, o in enumerate(masses) if n_ != m):
+                    continue
+                if any(np.linalg.norm(c - t_) < rf * 1.25 + 0.02 for t_ in fil):
+                    continue
+                poses.append(c)
+                ecarts.append(rf * 1.1)
+                teinte = noire if len(poses) % 3 else rouge
+                s.octa(rf, rf, rf, at(c[0], c[1], c[2], q), "fruit", teinte, dessus=ton(teinte, 1.25))
 
 
 

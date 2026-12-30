@@ -2,7 +2,7 @@
 import type { Content } from '../donnees/charger';
 import type { GestureRun, SceneRun, StoryState } from '../donnees/schemas/scene';
 import type { CommonState } from '../etat/commun';
-import { slowOf } from '../etat/joueur';
+import { slowOf, withoutFields } from '../etat/joueur';
 import { slowOfPlace } from '../etat/lieu';
 import type { Slice, WorldState } from '../etat/monde';
 import type { CommonWire, FastMessage, SliceMessage } from './canaux';
@@ -41,6 +41,31 @@ function shelvedForGuest({ id, place, beat, roleA, parts }: SceneRun): SceneRun 
   };
 }
 
+/** La scène qui se joue ici: celle d'un lieu quitté ne se montre à personne (AJ07, GK3). */
+function sceneHere(common: Pick<CommonState, 'place' | 'story'>): SceneRun | null {
+  const run = common.story?.scene ?? null;
+  return run?.place === common.place ? run : null;
+}
+
+/**
+ * L'état que l'hôte affiche: le sien, moins la scène du lieu quitté, qu'il ne range qu'au retour de
+ * la lumière chez l'autre. Une copie seulement dans ce cas, une fois par pas.
+ */
+export function createHostView(world: WorldState): () => WorldState {
+  let copy: { readonly tick: number; readonly world: WorldState } | null = null;
+  return () => {
+    const { common, tick } = world;
+    const { story } = common;
+    if (story === undefined || story.scene === null || sceneHere(common) !== null) return world;
+    if (copy?.tick !== tick)
+      copy = {
+        tick,
+        world: { ...world, common: { ...common, story: { ...story, scene: null } } },
+      };
+    return copy.world;
+  };
+}
+
 /**
  * Ce que l'invité lit de l'histoire: la scène qui se joue, la rame et ses heures, les suites
  * suivies, la fin de chapitre, et où mène un départ demandé (chaque machine en charge les lots
@@ -58,9 +83,7 @@ function commonForGuest(state: CommonState): CommonState {
   if (common.phase === 'travel') delete common.outlook;
   if (common.story === undefined) return common;
   const { tracked, train, ending, departure } = common.story;
-  const onTheWay = common.phase === 'travel' || common.phase === 'arrival';
-  const left = onTheWay && common.story.scene?.place !== common.place;
-  const scene = left ? null : common.story.scene;
+  const scene = sceneHere(common);
   const story: StoryState = {
     tracked,
     scene: scene === null ? null : sceneForGuest(scene),
@@ -129,12 +152,12 @@ function unpackPair(bits: number): Pair {
   return [(bits & 1) !== 0, (bits & 2) !== 0];
 }
 
-/** La scène en cours: son rang au lieu courant; ailleurs, ou sans fiche, son nom. */
+/** La scène en cours, toujours du lieu courant: son rang; sans fiche, son nom. */
 function packScene(run: SceneRun, here: string, content: Content): SceneWire {
-  const rank = run.place === here ? sceneRank(content, here, run.id) : null;
+  // Son lieu ne voyage pas: c'est toujours le lieu courant.
   return {
-    ...withoutHere(run, here),
-    id: rank ?? run.id,
+    ...withoutFields(run, ['place']),
+    id: sceneRank(content, here, run.id) ?? run.id,
     read: packPair(run.read),
     parts: packPair(run.parts),
   };
@@ -145,8 +168,8 @@ function unpackScene(wire: SceneWire, here: string, content: Content): SceneRun 
   const id = typeof wire.id === 'number' ? sceneAt(content, here, wire.id) : wire.id;
   if (id === undefined) return null;
   return {
-    place: here,
     ...wire,
+    place: here,
     id,
     read: unpackPair(wire.read),
     parts: unpackPair(wire.parts),

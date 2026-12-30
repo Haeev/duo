@@ -17,14 +17,15 @@
  *
  * Le lieu entier et une cible `dehors:<zone>` contrôlent aussi les arbres du dehors
  * (`controlerArbres`, réglages `ARBRES`), sur la carte fabriquée en mémoire, `--json` compris.
- * Règle `arbre` (erreur): tronc dans l'eau, sur un ouvrage, des marches, dans une clôture, une
- * grille ou un mur, dans un bâtiment ou un mur de soutènement, sur une chaussée ou des rails.
- * Règle `arbre-pied` (alerte): son pied mord l'un d'eux ou un meuble. Règle `arbre-pave` (alerte):
- * pavé sans grille d'arbre; elle se dit même quand le pied est gêné. Les essences sont les modèles de la famille
+ * Règle `arbre` (erreur): tronc hors de la carte, dans l'annexe des intérieurs, dans l'eau, sur un
+ * ouvrage ou des marches, dans une clôture, un muret, une palissade, un portillon, un bâtiment ou un
+ * mur de soutènement, sur une chaussée ou des rails. Règle `arbre-pied` (alerte): son pied mord l'un
+ * d'eux ou un meuble. Règle `arbre-pave` (alerte): tronc ou pied sur le pavé sans grille d'arbre. Les essences sont les modèles de la famille
  * `arbre` du manifeste des décors. Une incohérence voulue s'accepte dans
  * `donnees-src/lieux/<lieu>/plan/dehors/exceptions.json`:
- * `{ "schema": 1, "exceptions": [{ "regle": "arbre", "sujet": "<id>", "raison": "..." }] }`;
- * une exception ne vaut que pour la règle qu'elle nomme.
+ * `{ "schema": 1, "exceptions": [{ "regle": "arbre", "sujet": "<id>", "place": [x, y],
+ * "faute": "<texte du diagnostic>", "raison": "..." }] }`: elle ne vaut que pour cette règle, cet
+ * arbre, à cette place et pour cette faute.
  */
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -39,7 +40,7 @@ import {
   texteReleve,
 } from './lieu/releve-coherence.ts';
 import { calculerEtages, direEtages } from './lieu/etages.ts';
-import { ErreurPlan, ExceptionSchema, type ExceptionCoherence } from './lieu/schema.ts';
+import { ErreurPlan, ExceptionSchema } from './lieu/schema.ts';
 import { chargerContexte, chargerVoies, dossierPlan, lirePlan, PAQUET } from './lieu/source.ts';
 import { direMesure, mesurerVoiesHautes, type MesureHaute } from './lieu/voies-hautes.ts';
 
@@ -52,6 +53,27 @@ export const DEBUT =
 export const FIN = '<!-- relevé produit par pnpm coherence: fin -->';
 
 export const ARBRES = {
+  /**
+   * Les clôtures, murets, palissades et portillons posés en meuble: aucun tronc dedans, et leur
+   * emprise est celle du modèle, pas les cases de la fiche. Liste provisoire: à remplacer par un
+   * champ de la fiche du meuble quand il existera.
+   */
+  clotures: [
+    'fence',
+    'site-hoarding',
+    'site-hoarding-posters',
+    'low-stone-wall',
+    'stone-wall-corner',
+    'stone-wall-3',
+    'stone-wall-5',
+    'garden-gate',
+    'garden-gate-double',
+  ] as readonly string[],
+  /** Ne gênent pas un pied: les fleurs, et tout modèle plus bas que `plat` (m), à fleur du sol. */
+  fleurs: ['poppies'] as readonly string[],
+  plat: 0.4,
+  /** Sols peints qui se marchent: sur une plateforme, c'est le quai qui compte, pas eux. */
+  sousQuai: ['route', 'rue', 'chemin', 'sentier', 'trottoir'] as readonly string[],
   /** La grille d'arbre est le pied lui-même: elle ne le gêne pas. */
   grilles: ['tree-grate'] as readonly string[],
   /** Natures où un tronc est chez lui. Toute nature qui n'est nulle part ici est un sol pavé. */
@@ -62,7 +84,6 @@ export const ARBRES = {
     'chemin',
     'sentier',
     'lisiere',
-    'annexe',
     'labour',
     'pre',
     'verger',
@@ -90,6 +111,7 @@ export const ARBRES = {
     ouvrage: 'sur un ouvrage',
     'passerelle-nue': 'sur un ouvrage',
     batiment: 'dans un bâtiment',
+    annexe: 'dans l’annexe des intérieurs',
     'lisiere-cloture': 'dans une clôture',
     'lisiere-grille': 'dans une grille',
     'lisiere-mur': 'dans un mur',
@@ -158,17 +180,25 @@ function natures(carte: CarteArbres): (x: number, y: number) => string {
     cases.fill(runs[i] ?? 0, at, at + (runs[i + 1] ?? 0));
     at += runs[i + 1] ?? 0;
   }
-  // Une plateforme passe avant le sol peint: un chemin ou une rue la recouvre dans le terrain.
+  // Une plateforme passe avant un chemin ou une rue peints par-dessus; une grille, un mur ou
+  // l'eau qu'elle porte restent.
   const quais = Object.values(carte.buildings ?? {}).filter((b) => b.door === null);
   return (x, y) => {
     if (x < 0 || y < 0 || x >= carte.width || y >= carte.height) return 'hors-jeu';
-    if (quais.some((q) => croise({ x, y, w: 0, h: 0 }, q.rect))) return 'quai';
-    return legend[cases[Math.floor(y) * carte.width + Math.floor(x)] ?? 0] ?? 'hors-jeu';
+    const peint = legend[cases[Math.floor(y) * carte.width + Math.floor(x)] ?? 0] ?? 'hors-jeu';
+    return ARBRES.sousQuai.includes(peint) && quais.some((q) => contient(q.rect, x, y))
+      ? 'quai'
+      : peint;
   };
 }
 
 function croise(a: Rect, b: Rect): boolean {
   return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+}
+
+/** Le point est dans l'emprise, bords nord et ouest compris. */
+function contient(r: Rect, x: number, y: number): boolean {
+  return x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h;
 }
 
 /** La voie ferrée dont l'emprise, élargie de `marge`, couvre ce point. */
@@ -201,22 +231,53 @@ function soutenu(carte: CarteArbres, x: number, y: number): boolean {
   return carte.soutenements?.has(Math.floor(y) * carte.width + Math.floor(x)) === true;
 }
 
-/** Ce que touche le pied d'un arbre posé sur du pavé; vide: il tient. */
+/** Le pied d'un arbre: le carré réglé, ou l'emprise de sa fiche quand elle dépasse une case. */
+function piedDe(fiche: FicheArbre | undefined): Taille {
+  return fiche !== undefined && (fiche.size.w > 1 || fiche.size.h > 1)
+    ? fiche.size
+    : { w: ARBRES.pied, h: ARBRES.pied };
+}
+
+/** L'emprise au sol d'un meuble posé: sa fiche, ou le modèle pour une clôture. */
+function emprise(
+  o: CarteArbres['objects'][number],
+  fiche: FicheArbre,
+  tailles: ReadonlyMap<string, Taille>,
+): Rect {
+  // Un meuble plein occupe ses cases; une clôture ou un mât, ce que son modèle occupe.
+  const fin = ARBRES.clotures.includes(fiche.model) || !fiche.solid;
+  const taille = (fin ? tailles.get(fiche.model) : undefined) ?? fiche.size;
+  const tourne = o.rotation % 2 === 1;
+  const w = tourne ? taille.h : taille.w;
+  const h = tourne ? taille.w : taille.h;
+  return { x: o.x - w / 2, y: o.y - h / 2, w, h };
+}
+
+/** À fleur du sol ou fleuri: un pied d'arbre n'en souffre pas. */
+function sansGene(fiche: FicheArbre, tailles: ReadonlyMap<string, Taille>): boolean {
+  const haut = tailles.get(fiche.model)?.haut;
+  return (
+    ARBRES.grilles.includes(fiche.model) ||
+    ARBRES.fleurs.includes(fiche.model) ||
+    (haut !== undefined && haut < ARBRES.plat)
+  );
+}
+
+/** Ce que touche le pied d'un arbre; vide: il tient. */
 function gene(
   carte: CarteArbres,
   fiches: ReadonlyMap<string, FicheArbre>,
   nature: (x: number, y: number) => string,
   arbre: CarteArbres['objects'][number],
+  tailles: ReadonlyMap<string, Taille>,
 ): string[] {
-  const fiche = fiches.get(arbre.type);
-  const grand = fiche !== undefined && (fiche.size.w > 1 || fiche.size.h > 1);
-  const w = grand ? fiche.size.w : ARBRES.pied;
-  const h = grand ? fiche.size.h : ARBRES.pied;
+  const { w, h } = piedDe(fiches.get(arbre.type));
   const pied = { x: arbre.x - w / 2, y: arbre.y - h / 2, w, h };
   const touche = new Set<string>();
-  for (let j = Math.floor(pied.y); j < pied.y + pied.h - 1e-6; j++)
-    for (let i = Math.floor(pied.x); i < pied.x + pied.w - 1e-6; i++) {
-      const sol = nature(i, j);
+  for (let j = Math.floor(pied.y + 1e-6); j < pied.y + pied.h - 1e-6; j++)
+    for (let i = Math.floor(pied.x + 1e-6); i < pied.x + pied.w - 1e-6; i++) {
+      // La case est jugée en son centre: son coin tombe sur le bord du voisin.
+      const sol = nature(i + 0.5, j + 0.5);
       if (ARBRES.chaussee.includes(sol)) touche.add(`la chaussée (${sol})`);
       else if (ARBRES.interdits[sol] !== undefined)
         touche.add(`ce qui ne porte pas un arbre (${sol})`);
@@ -228,11 +289,8 @@ function gene(
   for (const o of carte.objects) {
     if (o.id === arbre.id) continue;
     const fiche = fiches.get(o.type);
-    if (fiche === undefined || !fiche.solid || ARBRES.grilles.includes(fiche.model)) continue;
-    const tourne = o.rotation % 2 === 1;
-    const w = tourne ? fiche.size.h : fiche.size.w;
-    const h = tourne ? fiche.size.w : fiche.size.h;
-    if (croise(pied, { x: o.x - w / 2, y: o.y - h / 2, w, h })) touche.add(`le meuble « ${o.id} »`);
+    if (fiche === undefined || sansGene(fiche, tailles)) continue;
+    if (croise(pied, emprise(o, fiche, tailles))) touche.add(`le meuble « ${o.id} »`);
   }
   return [...touche];
 }
@@ -241,12 +299,14 @@ function gene(
 interface Taille {
   readonly w: number;
   readonly h: number;
+  /** Hauteur du modèle, quand on la connaît. */
+  readonly haut?: number;
 }
 
 function lireModeles(
   paquet: string,
 ): Readonly<
-  Record<string, { family: string; stateOf?: unknown; size?: { w: number; d: number } }>
+  Record<string, { family: string; stateOf?: unknown; size?: { w: number; d: number; h: number } }>
 > {
   const file = path.join(paquet, 'assets', 'commun', 'decors', 'decors.json');
   return (JSON.parse(readFileSync(file, 'utf8')) as { models: ReturnType<typeof lireModeles> })
@@ -262,14 +322,12 @@ export function lireEssences(paquet: string = PAQUET): ReadonlySet<string> {
   );
 }
 
-/** La fonte de chaque grille d'arbre (m), lue au manifeste: la fiche du meuble compte des cases. */
-export function lireGrilles(paquet: string = PAQUET): ReadonlyMap<string, Taille> {
-  const models = lireModeles(paquet);
+/** La taille de chaque modèle (m), au manifeste: la fiche, elle, compte des cases. */
+export function lireTailles(paquet: string = PAQUET): ReadonlyMap<string, Taille> {
   return new Map(
-    ARBRES.grilles.flatMap((id) => {
-      const size = models[id]?.size;
-      return size === undefined ? [] : [[id, { w: size.w, h: size.d }] as const];
-    }),
+    Object.entries(lireModeles(paquet)).flatMap(([id, { size }]) =>
+      size === undefined ? [] : [[id, { w: size.w, h: size.d, haut: size.h }] as const],
+    ),
   );
 }
 
@@ -277,7 +335,7 @@ export function controlerArbres(
   carte: CarteArbres,
   fiches: ReadonlyMap<string, FicheArbre>,
   essences: ReadonlySet<string> = lireEssences(),
-  grilles: ReadonlyMap<string, Taille> = lireGrilles(),
+  tailles: ReadonlyMap<string, Taille> = lireTailles(),
 ): DiagnosticArbre[] {
   const nature = natures(carte);
   const batis = murs(carte);
@@ -295,14 +353,24 @@ export function controlerArbres(
     const rail = surRails(carte, x, y);
     const bati = batis.find(([, r]) => croise({ x, y, w: 0, h: 0 }, r));
     const interdit = ARBRES.interdits[sol];
-    if (rail !== null) mal(`tronc sur les rails de « ${rail} »`);
+    const cloture = carte.objects.find((c) => {
+      const fiche = fiches.get(c.type);
+      return (
+        fiche !== undefined &&
+        ARBRES.clotures.includes(fiche.model) &&
+        contient(emprise(c, fiche, tailles), x, y)
+      );
+    });
+    if (x < 0 || y < 0 || x >= carte.width || y >= carte.height) mal('tronc hors de la carte');
+    else if (rail !== null) mal(`tronc sur les rails de « ${rail} »`);
     else if (bati !== undefined) mal(`tronc dans le bâtiment « ${bati[0]} »`);
     else if (interdit !== undefined) mal(`tronc ${interdit} (${sol})`);
+    else if (cloture !== undefined) mal(`tronc dans la clôture « ${cloture.id} »`);
     else if (soutenu(carte, x, y)) mal('tronc dans un mur de soutènement');
     else if (ARBRES.chaussee.includes(sol)) mal(`tronc sur la chaussée (${sol})`);
     else {
       const pave = !ARBRES.terre.includes(sol);
-      const touche = gene(carte, fiches, nature, o);
+      const touche = gene(carte, fiches, nature, o, tailles);
       if (touche.length > 0)
         signaler(
           'arbre-pied',
@@ -311,36 +379,77 @@ export function controlerArbres(
         );
       // Décision tri-4: un pavé nu doit devenir une erreur. Il reste en alerte tant que le plan n'a
       // pas posé les grilles des arbres qui tombent. Un pied gêné ne le fait pas taire.
-      if (pave && !grillee(carte, fiches, grilles, x, y))
-        signaler('arbre-pave', 'alerte', `sur pavé (${sol}), sans grille ni îlot de terre`);
+      const mordu = pave ? sol : paveSousLePied(nature, fiches.get(o.type), o);
+      if (mordu !== null && !grillee(carte, fiches, tailles, o))
+        signaler(
+          'arbre-pave',
+          'alerte',
+          pave
+            ? `sur pavé (${sol}), sans grille ni îlot de terre`
+            : `pied à moitié sur le pavé (${mordu}), sans grille`,
+        );
     }
   }
   return out;
+}
+
+/** Le premier sol pavé que mord le pied d'un tronc planté en terre; `null`: aucun. */
+function paveSousLePied(
+  nature: (x: number, y: number) => string,
+  fiche: FicheArbre | undefined,
+  { x, y }: { readonly x: number; readonly y: number },
+): string | null {
+  const { w, h } = piedDe(fiche);
+  for (let j = Math.floor(y - h / 2 + 1e-6); j < y + h / 2 - 1e-6; j++)
+    for (let i = Math.floor(x - w / 2 + 1e-6); i < x + w / 2 - 1e-6; i++) {
+      const sol = nature(i + 0.5, j + 0.5);
+      if (
+        !ARBRES.terre.includes(sol) &&
+        !ARBRES.chaussee.includes(sol) &&
+        ARBRES.interdits[sol] === undefined
+      )
+        return sol;
+    }
+  return null;
 }
 
 /** Le pied entier tient dans la fonte d'une grille d'arbre. */
 function grillee(
   carte: CarteArbres,
   fiches: ReadonlyMap<string, FicheArbre>,
-  grilles: ReadonlyMap<string, Taille>,
-  x: number,
-  y: number,
+  tailles: ReadonlyMap<string, Taille>,
+  arbre: CarteArbres['objects'][number],
 ): boolean {
-  const tient = (ecart: number, fonte: number): boolean =>
-    Math.abs(ecart) <= (fonte - ARBRES.pied) / 2 + 1e-9;
+  const pied = piedDe(fiches.get(arbre.type));
+  const tient = (ecart: number, fonte: number, cote: number): boolean =>
+    Math.abs(ecart) <= (fonte - cote) / 2 + 1e-9;
   return carte.objects.some((o) => {
-    const fonte = grilles.get(fiches.get(o.type)?.model ?? '');
-    return fonte !== undefined && tient(o.x - x, fonte.w) && tient(o.y - y, fonte.h);
+    const model = fiches.get(o.type)?.model ?? '';
+    const fonte = ARBRES.grilles.includes(model) ? tailles.get(model) : undefined;
+    return (
+      fonte !== undefined &&
+      tient(o.x - arbre.x, fonte.w, pied.w) &&
+      tient(o.y - arbre.y, fonte.h, pied.h)
+    );
   });
 }
 
+const ExceptionDehorsSchema = v.strictObject({
+  ...ExceptionSchema.entries,
+  /** Où était l'arbre quand on l'a voulu: déplacé, l'exception ne vaut plus. */
+  place: v.tuple([v.number(), v.number()]),
+  /** Le texte du diagnostic accepté: une autre faute n'est pas couverte. */
+  faute: v.pipe(v.string(), v.minLength(1)),
+});
+export type ExceptionDehors = v.InferOutput<typeof ExceptionDehorsSchema>;
+
 const ExceptionsDehorsSchema = v.strictObject({
   schema: v.literal(1),
-  exceptions: v.array(ExceptionSchema),
+  exceptions: v.array(ExceptionDehorsSchema),
 });
 
 /** Les incohérences voulues du dehors d'un lieu; pas de fichier: aucune. Lève `ErreurPlan`. */
-export function lireExceptions(lieu: string, paquet: string = PAQUET): ExceptionCoherence[] {
+export function lireExceptions(lieu: string, paquet: string = PAQUET): ExceptionDehors[] {
   const file = path.join(dossierPlan(lieu, paquet), 'dehors', 'exceptions.json');
   if (!existsSync(file)) return [];
   const lu = v.safeParse(ExceptionsDehorsSchema, JSON.parse(readFileSync(file, 'utf8')));
@@ -356,12 +465,16 @@ export interface ReleveArbres {
 /** Sépare les diagnostics acceptés au plan; une exception qui ne sert plus est une alerte. */
 export function accepter(
   trouves: readonly DiagnosticArbre[],
-  exceptions: readonly ExceptionCoherence[],
+  exceptions: readonly ExceptionDehors[],
 ): ReleveArbres {
   const diagnostics: DiagnosticArbre[] = [];
   const acceptes: (DiagnosticArbre & { accepte: string })[] = [];
-  const vise = (e: ExceptionCoherence, d: DiagnosticArbre): boolean =>
-    e.regle === d.regle && e.sujet === d.id;
+  const vise = (e: ExceptionDehors, d: DiagnosticArbre): boolean =>
+    e.regle === d.regle &&
+    e.sujet === d.id &&
+    e.place[0] === d.x &&
+    e.place[1] === d.y &&
+    e.faute === d.raison;
   for (const d of trouves) {
     const voulue = exceptions.find((e) => vise(e, d));
     if (voulue === undefined) diagnostics.push(d);
@@ -375,7 +488,7 @@ export function accepter(
         x: 0,
         y: 0,
         gravite: 'alerte',
-        raison: 'exception qui ne sert plus: retire-la du plan',
+        raison: `exception « ${e.regle} » qui ne sert plus: retire-la du plan`,
       });
   return { diagnostics, acceptes };
 }
@@ -449,10 +562,10 @@ function compte(diagnostics: readonly DiagnosticArbre[]): { erreurs: number; ale
   return { erreurs, alertes: diagnostics.length - erreurs };
 }
 
-function texteArbres({ diagnostics, acceptes }: ReleveArbres): string {
+export function texteArbres({ diagnostics, acceptes }: ReleveArbres): string {
   const { erreurs, alertes } = compte(diagnostics);
   const ligne = (d: DiagnosticArbre): string =>
-    `${d.id} (${String(d.x)}; ${String(d.y)}): ${d.raison}`;
+    `${d.regle}  ${d.id} (${String(d.x)}; ${String(d.y)}): ${d.raison}`;
   return [
     `\narbres du dehors: ${String(erreurs)} erreur(s), ${String(alertes)} alerte(s), ${String(acceptes.length)} exception(s) acceptée(s)`,
     ...diagnostics.map((d) => `  ${d.gravite === 'erreur' ? 'ERREUR' : 'alerte'}  ${ligne(d)}`),

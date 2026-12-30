@@ -1,0 +1,470 @@
+{
+ "prix": {
+  "lait": 60,
+  "lait-cremeux": 230,
+  "caille-aux-mures": 430,
+  "creme-aux-noisettes": 410,
+  "miel": 300,
+  "gouter": 470,
+  "noisette": 20,
+  "mures": 50,
+  "farine": 80
+ },
+ "chrono": {
+  "1": {
+   "nom": "la tournée du lait",
+   "joueurs": [
+    {
+     "metres": 245,
+     "marche": 76.6,
+     "gestes": 29.5
+    },
+    {
+     "metres": 268,
+     "marche": 83.7,
+     "gestes": 30.0
+    }
+   ]
+  },
+  "2": {
+   "nom": "le tour des champs, une fois par semaine",
+   "joueurs": [
+    {
+     "metres": 295,
+     "marche": 92.3,
+     "gestes": 16.7
+    },
+    {
+     "metres": 278,
+     "marche": 86.8,
+     "gestes": 15.0
+    }
+   ]
+  }
+ },
+ "depart": {
+  "avant_la_traite": [
+   69,
+   78
+  ],
+  "attente_17h30": [
+   56,
+   47
+  ],
+  "attente_18h": [
+   0,
+   0
+  ],
+  "ideal": [
+   1077,
+   1073
+  ]
+ },
+ "cas": {
+  "une préférence, une fournée (le cas normal)": {
+   "centimes": 2055,
+   "secondes": 252,
+   "par_seconde": 8.2,
+   "rapport": {
+    "tranquille": 89,
+    "médian": 96
+   },
+   "jours": {
+    "tranquille": [
+     25,
+     42
+    ],
+    "médian": [
+     19,
+     32
+    ],
+    "appliqué": [
+     19,
+     30
+    ]
+   }
+  },
+  "aucune préférence": {
+   "centimes": 1825,
+   "secondes": 252,
+   "par_seconde": 7.2,
+   "rapport": {
+    "tranquille": 79,
+    "médian": 90
+   },
+   "jours": {
+    "tranquille": [
+     25,
+     42
+    ],
+    "médian": [
+     19,
+     32
+    ],
+    "appliqué": [
+     19,
+     30
+    ]
+   }
+  },
+  "les quatre premiers jours: ni recette ni préférence": {
+   "centimes": 1440,
+   "secondes": 232,
+   "par_seconde": 6.2,
+   "rapport": {
+    "tranquille": 68,
+    "médian": 83
+   },
+   "jours": {
+    "tranquille": [
+     25,
+     43
+    ],
+    "médian": [
+     19,
+     32
+    ],
+    "appliqué": [
+     19,
+     30
+    ]
+   }
+  },
+  "quatre préférences": {
+   "centimes": 2745,
+   "secondes": 252,
+   "par_seconde": 10.9,
+   "rapport": {
+    "tranquille": 119,
+    "médian": 104
+   },
+   "jours": {
+    "tranquille": [
+     24,
+     40
+    ],
+    "médian": [
+     19,
+     31
+    ],
+    "appliqué": [
+     19,
+     30
+    ]
+   }
+  },
+  "deux fournées": {
+   "centimes": 2440,
+   "secondes": 272,
+   "par_seconde": 9.0,
+   "rapport": {
+    "tranquille": 98,
+    "médian": 99
+   },
+   "jours": {
+    "tranquille": [
+     24,
+     41
+    ],
+    "médian": [
+     19,
+     32
+    ],
+    "appliqué": [
+     19,
+     30
+    ]
+   }
+  },
+  "aucune fournée": {
+   "centimes": 1670,
+   "secondes": 232,
+   "par_seconde": 7.2,
+   "rapport": {
+    "tranquille": 79,
+    "médian": 90
+   },
+   "jours": {
+    "tranquille": [
+     25,
+     42
+    ],
+    "médian": [
+     19,
+     32
+    ],
+    "appliqué": [
+     19,
+     30
+    ]
+   }
+  },
+  "crème aux noisettes": {
+   "centimes": 2005,
+   "secondes": 252,
+   "par_seconde": 8.0,
+   "rapport": {
+    "tranquille": 87,
+    "médian": 94
+   },
+   "jours": {
+    "tranquille": [
+     25,
+     42
+    ],
+    "médian": [
+     19,
+     32
+    ],
+    "appliqué": [
+     19,
+     30
+    ]
+   }
+  },
+  "goûter (tranche 2)": {
+   "centimes": 2385,
+   "secondes": 254,
+   "par_seconde": 9.4,
+   "rapport": {
+    "tranquille": 103,
+    "médian": 101
+   },
+   "jours": {
+    "tranquille": [
+     24,
+     41
+    ],
+    "médian": [
+     19,
+     32
+    ],
+    "appliqué": [
+     19,
+     30
+    ]
+   }
+  },
+  "chacun de son côté, sans traire à deux": {
+   "centimes": 1595,
+   "secondes": 252,
+   "par_seconde": 6.3,
+   "rapport": {
+    "tranquille": 69,
+    "médian": 84
+   },
+   "jours": {
+    "tranquille": [
+     25,
+     43
+    ],
+    "médian": [
+     19,
+     32
+    ],
+    "appliqué": [
+     19,
+     30
+    ]
+   }
+  },
+  "sans nourrir": {
+   "centimes": 420,
+   "secondes": 226,
+   "par_seconde": 1.9,
+   "rapport": {
+    "tranquille": 20,
+    "médian": 35
+   },
+   "jours": {
+    "tranquille": [
+     27,
+     47
+    ],
+    "médian": [
+     20,
+     33
+    ],
+    "appliqué": [
+     19,
+     30
+    ]
+   }
+  },
+  "tranche 3: la file réussie": {
+   "centimes": 2975,
+   "secondes": 342,
+   "par_seconde": 8.7,
+   "rapport": {
+    "tranquille": 95,
+    "médian": 98
+   },
+   "jours": {
+    "tranquille": [
+     24,
+     41
+    ],
+    "médian": [
+     19,
+     32
+    ],
+    "appliqué": [
+     19,
+     30
+    ]
+   }
+  },
+  "en deux voyages": {
+   "centimes": 2055,
+   "secondes": 322,
+   "par_seconde": 6.4,
+   "rapport": {
+    "tranquille": 70,
+    "médian": 84
+   },
+   "jours": {
+    "tranquille": [
+     26,
+     44
+    ],
+    "médian": [
+     19,
+     32
+    ],
+    "appliqué": [
+     19,
+     30
+    ]
+   }
+  },
+  "partis à 17 h 30: on attend la traite": {
+   "centimes": 2055,
+   "secondes": 355,
+   "par_seconde": 5.8,
+   "rapport": {
+    "tranquille": 63,
+    "médian": 79
+   },
+   "jours": {
+    "tranquille": [
+     26,
+     45
+    ],
+    "médian": [
+     20,
+     33
+    ],
+    "appliqué": [
+     19,
+     30
+    ]
+   }
+  },
+  "tranche 2, une semaine: printemps, été": {
+   "centimes": 2342,
+   "secondes": 282,
+   "par_seconde": 8.3,
+   "rapport": {
+    "tranquille": 91,
+    "médian": 96
+   },
+   "jours": {
+    "tranquille": [
+     25,
+     42
+    ],
+    "médian": [
+     19,
+     32
+    ],
+    "appliqué": [
+     19,
+     30
+    ]
+   }
+  },
+  "tranche 2, une semaine: automne, hiver": {
+   "centimes": 2085,
+   "secondes": 282,
+   "par_seconde": 7.4,
+   "rapport": {
+    "tranquille": 81,
+    "médian": 91
+   },
+   "jours": {
+    "tranquille": [
+     25,
+     42
+    ],
+    "médian": [
+     19,
+     32
+    ],
+    "appliqué": [
+     19,
+     30
+    ]
+   }
+  }
+ },
+ "plats": {
+  "caille-aux-mures": {
+   "secondes": 20.0,
+   "cremeux": 3,
+   "vaut": 1075.0,
+   "parfait": 1290,
+   "rate": 860,
+   "nu": 790
+  },
+  "creme-aux-noisettes": {
+   "secondes": 20.0,
+   "cremeux": 3,
+   "vaut": 1025.0,
+   "parfait": 1230,
+   "rate": 820,
+   "nu": 750
+  },
+  "gouter": {
+   "secondes": 22.0,
+   "cremeux": 2,
+   "vaut": 1175.0,
+   "parfait": 1410,
+   "rate": 940,
+   "nu": 840
+  }
+ },
+ "sans_ferme": {
+  "tranquille": [
+   24,
+   41
+  ],
+  "médian": [
+   19,
+   32
+  ],
+  "appliqué": [
+   19,
+   30
+  ]
+ },
+ "ferme_glanee": {
+  "tranquille": [
+   24,
+   41
+  ],
+  "médian": [
+   19,
+   32
+  ],
+  "appliqué": [
+   18,
+   29
+  ]
+ },
+ "carre": {
+  "cases": 6,
+  "secondes_par_jour": 4.2,
+  "betteraves_par_jour": 3,
+  "revente": []
+ }
+}

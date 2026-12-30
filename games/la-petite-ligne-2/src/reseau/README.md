@@ -61,6 +61,7 @@ L'état lent du lieu courant (`PlaceSlow`: meubles, sol, meubles posés, habitan
 
 - **Complète** (`base: -1`) au départ, à la reprise de la liaison, au changement de lieu, quand une liste a changé d'ordre, quand la différence pèse plus de la moitié de l'état, et au filet de sécurité (`NET_SETTINGS.place.fullEveryTicks`, 30 s).
 - **Différence** sinon, au plus tous les 6 pas et seulement si `revisions.place` a changé: seules les entités modifiées, ajoutées ou retirées partent.
+- Midi pile: dès que les mains d'un joueur changent dans le service (`SERVICE_HANDS`: travail, port, choix aux flèches, postes, échange), le lieu part au pas même au lieu d'attendre ses 6 pas. Sans cela, l'invité perdait ses appuis jusqu'à 0,17 s après la fin d'un geste. Sur 90 s de service joué par deux robots: retard au pire 0 pas au lieu de 5, 654 octets par seconde au lieu de 653 (`tests/service-au-pas-meme.test.ts`).
 - Chaque révision est découpée en morceaux d'environ 12 Ko (16 Kio au plus): aucun message ne déborde, quel que soit le lieu.
 - Chez l'invité, l'état n'est publié qu'une fois la révision entière reçue et validée par `PlaceSlowSchema`; un morceau en double ou une révision déjà appliquée est sans effet (idempotent), une différence orpheline attend la prochaine complète.
 
@@ -87,15 +88,18 @@ Préférer un dictionnaire par identifiant à un grand tableau sans `id`: il par
 
 `tests/tailles-reelles.test.ts` (CE03, AA05, IP04) lit les fiches et les schémas, sans liste écrite à la main: un dialogue ou un champ de plus compte de lui-même. Des faits qui s'excluent y sont ensemble: ce sont des bornes hautes, sauf les rangements posés, qui suivent les règles du mode déco (51 armoires dans la maison restaurée et vidée: un cas atteignable, pas un maximum prouvé).
 
-| État au pire                                    | Octets  | Voyage en   | À savoir                                                              |
-| ----------------------------------------------- | ------- | ----------- | --------------------------------------------------------------------- |
-| progression, tout fait en trente jours, Aubrune | 280 667 | 29 morceaux | 4 043 faits écrits, 43 oubliés                                        |
-| la même, avec Hautefonte                        | 288 035 | 30 morceaux | 4 676 faits écrits, 544 oubliés                                       |
-| lieu, Aubrune                                   | 148 872 | 15 morceaux | dont 101 950 de meubles                                               |
-| sauvegarde, lieux livrés, au jour 999           | 448 636 |             | budget d'essai 524 288                                                |
-| la même, avec Hautefonte                        | 525 205 |             | 917 au-dessus du budget d'essai, sous le mur du manifeste (1 048 576) |
+| État au pire                                    | Octets  | Voyage en   | À savoir                                 |
+| ----------------------------------------------- | ------- | ----------- | ---------------------------------------- |
+| progression, tout fait en trente jours, Aubrune | 280 710 | 29 morceaux | 4 075 faits écrits, 75 oubliés           |
+| la même, avec Hautefonte                        | 297 032 | 31 morceaux | 4 746 faits écrits, 477 oubliés          |
+| lieu, Aubrune                                   | 148 743 | 15 morceaux | dont 101 821 de meubles                  |
+| lieu, Hautefonte montée                         | 68 776  | 8 morceaux  | service, tramway et archives compris     |
+| sauvegarde, lieux livrés, au jour 999           | 430 316 |             | budget d'essai 524 288                   |
+| la même, avec Hautefonte                        | 499 098 |             | même budget; mur du manifeste: 1 048 576 |
 
-Mur des 64 morceaux (`MAX_PARTS`): la progression l'atteindrait vers 8 900 faits, près du double du pire d'aujourd'hui. Au-delà, l'invité refuse la révision et garde son dernier état; s'il relance son jeu, il n'est jamais prêt. Il lit une fois l'alerte générale d'un message refusé (`session.ts`), qui n'en dit pas la cause. L'hôte le journalise dès 58 morceaux, puis en erreur au-delà de 64, une fois par séance (`tests/reseau-murs.test.ts`). Rien ne le dit encore au joueur qui héberge.
+Meubles d'un lieu: 400 au plus portent un état (`PLACE_BRICK_OBJECTS_MAX`, contrôlé par `valider.ts`), d'après l'état de départ de leurs briques (`initialBrickStates`), pas d'après une liste. Un siège en porte un: qui y est assis. Hautefonte en a 179, plus 668 sans état. Portée à 400 avec des sièges: 79 716 octets en 9 morceaux, et la sauvegarde tient (`tests/tailles-reelles.test.ts`). Un meuble sans état ne coûte rien à la sauvegarde et environ 34 octets à la première révision du lieu: avec 8 000 de plus, 42 morceaux sur 64. Un rangement plein coûte, lui, environ 1 Ko: 221 armoires de plus feraient déborder la sauvegarde, et c'est l'essai en octets qui le dirait, pas le compte.
+
+Mur des 64 morceaux (`MAX_PARTS`): la progression l'atteindrait vers 8 900 faits, près du double du pire d'aujourd'hui. Au-delà, l'invité refuse la révision et garde son dernier état; s'il relance son jeu, il n'est jamais prêt. Il lit une fois l'alerte générale d'un message refusé (`session.ts`), qui n'en dit pas la cause. L'hôte le journalise dès 58 morceaux, puis en erreur au-delà de 64, une fois par séance pour la progression et pour chaque lieu (`tests/reseau-murs.test.ts`). Rien ne le dit encore au joueur qui héberge.
 
 Le nombre de clés possibles est fini: passé trente jours où tout se fait, la progression ne grossit plus que des chiffres du jour. Les 32 768 octets de `BUDGET_BYTES.progress` et `BUDGET_BYTES.place`, et les 65 536 de `PLACE_OBJECTS_STATE_BYTES`, ne gardent donc que les états fabriqués de `tailles.test.ts` et de `grands-lieux.test.ts`, pas une vraie fin de partie; aucun message n'a cette taille.
 

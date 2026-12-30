@@ -333,6 +333,7 @@ function createContext<TAction extends string>(
       return failedHere(moment, 'write-error');
     }
     const bytes = new TextEncoder().encode(json);
+    snapshot.weighed?.(bytes.byteLength);
     if (bytes.byteLength > manifest.saves.maxBytes) {
       log.error(
         `sauvegarde: ${bytes.byteLength} octets, plus que maxBytes (${manifest.saves.maxBytes})`,

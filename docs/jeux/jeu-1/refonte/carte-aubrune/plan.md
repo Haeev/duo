@@ -1819,7 +1819,7 @@ Mesuré case par case sur la friche marchable, avec un cadre de jeu de 14 m cent
 
 « Après »: trois raisons d'aller à l'ouest toute l'année, le banc, le bois mort sous le premier arbre de la lisière (323,5; 66,5) et une pierre descendue de la Côte, dans l'herbe (314,5; 76,5). Le rendu sème les arbres en évitant les meubles: un meuble posé au pied d'un arbre semé le fait disparaître, il faut regarder l'image après la pose. Pas une fouille: elle avançait la troisième pièce de la maison d'un jour (20 au lieu des 21 du cahier 4.6).
 
-**Aux trois lacets, dans une vue de 14 m (celle du départ) et de 18 m, et après ramassage** (pire saison, lacets 45, 90 et 135 degrés; mesuré le 2026-12-29). « Ramassé »: il ne reste que ce qui est permanent (s'asseoir, lire).
+**Aux trois lacets, dans une vue de 14 m et de 18 m (celle du départ, `INK_SETTINGS.camera.defaultWidth`), et après ramassage** (pire saison, lacets 45, 90 et 135 degrés; mesuré le 2026-12-29). « Ramassé »: il ne reste que ce qui est permanent (s'asseoir, lire).
 
 | Pire des trois lacets | 14 m | 18 m | 14 m, ramassé | 18 m, ramassé |
 |---|---|---|---|---|
@@ -1840,12 +1840,26 @@ Plus grand vide (distance au meuble, à la voie ou à la lisière la plus proche
 |---|---|
 | guérite (323; 88,5) | la voie, au sud, à 6 m |
 | halte des poseurs (351,5; 84,5) | la voie, à l'ouest, le brasero à côté |
-| ouest (326; 75,5) | le jardin du cantonnier, au sud, à 6 m, le dos aux arbres: assis, on le voit aux trois lacets |
+| ouest (326; 75,5) | le jardin du cantonnier, au sud, à 6 m, le dos aux arbres: assis à l'une ou l'autre place, au zoom de départ, on en voit au moins 91 % aux trois lacets; au zoom le plus serré (6 m) il est hors de l'image, limite acceptée: on ne voit pas à 6,5 m quand le cadre en fait 6 |
 | signal (342,5; 76) | la voie, à l'est, à 6 m: on voit les rails |
 | tunnel (365,5; 64) | la voie, à l'ouest, à 7 m, en contrebas du portail: on y regardait passer les trains sortis du tunnel |
 
 Le banc du signal était en (338,5; 75), d'où l'on ne voyait que le bord du ballast; celui du tunnel remplace celui de la Côte (316,5; 75), à 20 m de la voie. L'écart d'hiver accepté pour avancer le premier (55,8 % pour 55) n'a plus lieu d'être depuis que le bord est a reculé.
 
-**La planche du cantonnier** (326,5; 82) est un seul meuble de 3 x 2 m, `planche-de-jardin`: ses bordures et sa terre, pleine jusqu'aux quatre coins. Le rendu rogne une tache de sol d'environ 20 cm et bombe son bord de 3,5 cm: une terre peinte n'atteignait jamais les planches. Le meuble est « sous les autres » (`support: rug`): l'épouvantail, la bêche et la touffe y sont plantés. Le pommier et les ronces ne montrent leurs fruits qu'à la saison où ils en donnent (`tranche23-fruits-de-saison.webp`).
+**La planche du cantonnier** (326,5; 82) est un seul meuble de 3 x 2 m, `planche-de-jardin`: ses bordures et sa terre, pleine jusqu'aux quatre coins. Le rendu rogne une tache de sol d'environ 20 cm et bombe son bord de 3,5 cm: une terre peinte n'atteignait jamais les planches. Le meuble est « sous les autres » (`support: rug`): l'épouvantail, la bêche et la touffe y sont plantés. Elle est à l'abandon: restes de rangs affaissés et mauvaises herbes, dans une terre plus sombre que le gravier (`tranche24-planche-de-jardin.webp`). Le pommier et les ronces ne montrent leurs fruits qu'à la saison où ils en donnent (`tranche23-fruits-de-saison.webp`).
 
 **Le tonneau de la guérite**, ouvert comme les quatre autres tonneaux d'eau (`tonneau-d-eau`), est sous le bec de la gouttière, qui tombe dans son ouverture; le pilier droit de la façade recule de 9 cm pour lui faire place. Sa boîte chevauche celle de la guérite, c'est voulu, les volumes ne se touchent pas.
+
+**Les trois saules de la berge** (251; 129), (262; 129,9) et (287; 131,9) sont d'un type à eux, `saule`, qui ne se coupe pas: ils tiennent la berge et ombragent le chemin. Leur pied est dans l'herbe, entre le chemin et l'eau; leurs rameaux retombent vers la rivière (`tranche25-saule-de-la-berge.webp`). Le banc de la berge a le premier sur sa gauche.
+
+**Les trois chênes du pré** (284; 118), (290,5; 123) et (298,5; 124): trois chênes à couper, en remplacement des arbres de la berge devenus saules; même acte d'ouverture (acte 1). Le script de l'économie compte les chênes de la carte: il en faut 11 pour tenir les jours de la maison (CA-13, CA-40). La coupe de Basile n'ouvre qu'à l'acte 3 et la lisière est déjà serrée; ce pré, entre les jardins et le verger, était vide. Les couronnes ne se touchent pas, on passe entre elles (`tranche26-chenes-du-pre.webp`).
+
+**La terre des tilleuls de la place.** Un arbre de bourg pousse dans la terre, pas dans le pavé: chacun des trois tilleuls a la sienne, en terre battue bordée de pierre (pas de grille de fonte: c'est du mobilier de ville). Ce sont de petites parcelles de `sols.json`, écrites après celle de la place: `rects` et `taches` ne repeignent pas une place.
+
+| Tilleul | Terre (x, y, largeur, profondeur) | Pourquoi cette taille |
+|---|---|---|
+| nord-ouest (198,5; 111,5) | 197, 111, 3 x 1 m | la Grand-Route finit à y 111 et la marmite des mères, le jour de la soupe, commence à y 112 |
+| nord-est (211,5; 111,5) | 210, 111, 3 x 1 m | même forme en face, même rangée; la marmite du moulin commence à y 112 |
+| tonnelle (200,5; 119,5) | 199, 118, 3 x 3 m | un vrai carré: entre la table, le banc adossé au tilleul et la rue du Bourg |
+
+Aucun tilleul n'a bougé. Regardé un jour ordinaire et le jour de la soupe (`tranche27-tilleuls-de-la-place.webp`: avant à gauche, après à droite).

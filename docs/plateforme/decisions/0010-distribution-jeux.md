@@ -81,6 +81,11 @@ Précisions du 2026-12-29 (constats SG01 à SG05):
 - Une erreur du système (disque plein, fichier tenu) n'accuse jamais le paquet: il est gardé et repris. L'archive locale se remplace par une copie entière, jamais par-dessus la bonne; ne pas pouvoir la garder n'est pas un échec d'installation.
 - Un jeu abîmé garde sa carte dans la bibliothèque, sans pouvoir se lancer: elle dit la cause (disque plein, Internet absent, fichiers tenus, remis puis repris, paquet mauvais, Duo trop ancien, rien au catalogue) et propose « Réessayer » et « Installer depuis un fichier », jamais « Jouer quand même ». Invité par l'autre joueur, l'ordinateur dit pourquoi il ne peut pas rejoindre; l'hôte n'en est pas prévenu.
 - La version installée est abîmée et Duo en fournit une plus ancienne: l'ancienne se joue, et sa carte dit que la récente est abîmée et se répare. Une partie écrite par la récente n'est ni lancée, ni remplacée par l'ancienne sans choix (M-34).
+- Un fichier tenu un instant ne ramène pas à la version, plus ancienne, fournie avec Duo; un dossier installé disparu en entier se répare comme un jeu abîmé.
+- Un téléchargement qui ne reçoit plus rien pendant 30 s s'abandonne. Un paquet retiré par un autre programme avant l'installation n'est pas dit mauvais. Un catalogue qui répond mal (erreur du serveur) ne fait pas dire qu'Internet manque.
+- Installer depuis un fichier n'attend que la fin de la partie, du décompte et du salon où l'on est: l'invitation de l'autre joueur ne l'empêche pas.
+- Le ménage interrompu par la fermeture de Duo reprend au lancement suivant, pour chaque jeu lu entier. Les dossiers de passage (`*.tmp`) s'effacent avant toute installation: sur un disque presque plein, leur place compte.
+- Une version posée au salon, mais tenue, se relit sans attendre que le salon se ferme.
 - Une mise à jour ratée d'un jeu sain dit sa cause: Internet seulement si le catalogue ne répond pas; sinon la place, les fichiers tenus, le paquet mauvais, ou un téléchargement qui n'a pas abouti.
 - Quand un jeu abîmé n'attend plus qu'Internet, la recherche recommence chaque minute, sans se montrer ni remplir le journal, et s'arrête dès que le jeu est remis: la carte ne promet que ce que Duo fait.
 - Un jeu qui plante, ou qui ne se charge pas, se fait relire aussitôt, même salon ouvert. S'il est abîmé, le salon se ferme chez les deux.

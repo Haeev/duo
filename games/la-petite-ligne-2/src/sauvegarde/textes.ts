@@ -1,3 +1,5 @@
+export { fill as fillText } from '../elision';
+
 /** Textes de la sauvegarde et de la reprise (français, impersonnels: ils s'adressent aux deux joueurs). */
 export const SAVE_TEXTS = {
   /** Fiche du salon (40 caractères au plus): `{place}`, `{day}`, `{hours}`, `{minutes}`, `{players}`. */
@@ -15,7 +17,7 @@ export const SAVE_TEXTS = {
     olderStage:
       'Cette partie d’essai date d’une étape précédente du jeu et ne peut plus être reprise.',
     newer:
-      'Cette sauvegarde vient d’une version plus récente du jeu. Mets le jeu à jour pour la reprendre.',
+      'Cette partie a été jouée avec une version plus récente du jeu. Mets le jeu à jour sur cet ordinateur pour la reprendre. Rien n’a été effacé.',
     damaged: 'Cette sauvegarde est abîmée et ne peut pas être lue.',
     otherDuo: 'Cette sauvegarde appartient à un autre duo.',
     unknownPlace: 'Cette sauvegarde se déroule dans un lieu que le jeu ne connaît plus.',
@@ -29,25 +31,21 @@ export const SAVE_TEXTS = {
   /** Le jeu n'a pas su préparer la sauvegarde: le disque n'y est pour rien. */
   unprepared:
     'Le jeu n’a pas réussi à préparer la sauvegarde. Ce qui est joué depuis la dernière sauvegarde n’est pas gardé : revenez au salon et relancez la partie.',
+  /** Bientôt trop lourde pour s'écrire. La mémoire de la partie, elle, ne s'allège pas en jouant. */
+  heavy:
+    'La sauvegarde de cette partie devient très lourde. Bientôt, elle ne pourra plus s’écrire : videz des rangements et ramassez ce qui traîne au sol pour gagner un peu de temps, et parlez-en au studio.',
   /** Échec d'écriture, dit par le jeu quand Duo ne sait pas le dire lui-même. */
   failed:
     'La sauvegarde n’a pas pu être écrite sur cet ordinateur. La partie continue, mais vérifie la place libre sur le disque.',
   /** La même, lue par l'invité: rien à vérifier sur son ordinateur. */
   failedAtHost:
     'La sauvegarde n’a pas pu être écrite chez l’hôte ({nom}). La partie continue, mais la place libre est à vérifier sur son disque.',
+  /** Le service en cours n'était plus lisible: lui seul est perdu. `{where}`: « à la brasserie » et son espace, ou rien. */
+  lostService:
+    'Le service en cours{where} n’a pas pu être repris : reprenez vos tabliers pour en commencer un autre. Le reste de la partie est intact.',
   /** Même joueur, ordinateur remplacé ou dossier de Duo refait. */
   newComputer:
     '{name} joue depuis un nouvel ordinateur. Le personnage est à recréer, le reste est repris.',
   replacedGuest:
     '{name} prend la place de {previous}. Le personnage est à recréer, le reste est repris.',
 } as const;
-
-export function fillText(
-  template: string,
-  values: Readonly<Record<string, string | number>>,
-): string {
-  return template.replace(/\{(\w+)\}/g, (whole, key: string) => {
-    const value = values[key];
-    return value === undefined ? whole : String(value);
-  });
-}

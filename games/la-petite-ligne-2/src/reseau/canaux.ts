@@ -72,13 +72,15 @@ export const BUDGET_BYTES = {
  */
 export const PLACE_OBJECTS_STATE_BYTES = 65_536;
 
-/** Une tranche lourde part au plus tous les N pas; « joueurs » et « commun » partent au pas même. */
+/** Une tranche lourde part au plus tous les N pas; « joueurs » et « commun » partent au pas même, le lieu aussi pour `SERVICE_HANDS`. */
 export const SLICE_EVERY_TICKS: Readonly<Record<Slice, number>> = {
   common: 1,
   players: 1,
   progress: 15,
   place: 6,
 };
+/** Champs du service (`etat/service.ts`) qui font partir le lieu au pas même: ce que les mains font. */
+export const SERVICE_HANDS = ['work', 'carry', 'pick', 'posts', 'swap'] as const;
 /** Sans changement, chaque tranche repart quand même tous les N pas (filet de sécurité). */
 export const SLICE_KEEPALIVE_TICKS = 150;
 
@@ -142,10 +144,10 @@ const PairSchema = v.picklist([0, 1, 2, 3]);
  * « commun » tel qu'il voyage (`packCommon`, `tranches.ts`). Les annonces de demain y sont le rang
  * de leur fiche dans le calendrier du lieu, le même des deux côtés, comme les habitants du canal
  * rapide: en toutes lettres, elles prenaient à elles seules le quart du budget. Une annonce sans
- * fiche garde son nom. La scène en cours aussi est un rang, au lieu courant; ailleurs, ou sans fiche,
+ * fiche garde son nom. La scène en cours aussi est un rang; sans fiche,
  * elle garde son nom. La file, toujours vide pour l'invité, ne voyage pas. Ce que
  * la scène a de lu et de fait tient en deux chiffres: la place des scènes rangées (QF01) est prise
- * là. La scène et la rame ne disent leur lieu que s'il n'est pas le lieu courant.
+ * là. La scène ne dit pas son lieu: c'est toujours le lieu courant.
  */
 export const CommonWireSchema = v.strictObject({
   tick: TickSchema,
@@ -163,9 +165,8 @@ export const CommonWireSchema = v.strictObject({
         ...StoryEntries,
         scene: v.nullable(
           v.strictObject({
-            ...SceneRunSchema.entries,
+            ...v.omit(SceneRunSchema, ['place']).entries,
             id: v.union([RankSchema, IdSchema]),
-            place: v.exactOptional(IdSchema),
             read: PairSchema,
             parts: PairSchema,
           }),

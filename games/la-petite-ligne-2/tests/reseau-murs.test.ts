@@ -72,6 +72,30 @@ describe('l’hôte voit venir le mur des 64 morceaux (GB02)', () => {
   });
 });
 
+describe('chaque lieu trop lourd se dit, pas seulement le premier (AJ06)', () => {
+  it('un second lieu au-delà du mur a sa propre erreur', () => {
+    const sim = newSim(content);
+    const { host, told } = hostOf(sim);
+    chests(sim, 960);
+    host.sendAll();
+    expect(told()).toEqual([OVER]);
+    const halte = content.places['essai-halte'];
+    if (halte === undefined) throw new Error('essai-halte');
+    sim.world.places['essai-halte'] = createPlaceState(content, halte);
+    sim.world.common.place = 'essai-halte';
+    host.sendAll();
+    expect(told(), 'léger').toEqual([OVER]);
+    chests(sim, 960);
+    host.sendAll();
+    host.sendAll();
+    expect(told()).toEqual([OVER, OVER]);
+    // Revenir au premier lieu ne le redit pas.
+    sim.world.common.place = 'essai-gare';
+    host.sendAll();
+    expect(told()).toEqual([OVER, OVER]);
+  });
+});
+
 describe('un lieu dont les meubles dépassent leur garde', () => {
   it('Aubrune, 51 armoires pleines: l’invité voit tout, et une pile retirée ne renvoie pas le lieu', () => {
     const aubrune = loadContent(gameDataFiles());

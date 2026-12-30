@@ -91,3 +91,92 @@ for (const [scenario, text] of [
     await shoot(page, scenario);
     await page.close();
   });
+
+test('le serveur répond mal: Internet n’est pas accusé', async () => {
+  const page = await library('maj-serveur');
+  const banner = page.getByTestId('maj-jeu-temoin');
+  await expect(banner).toContainText(/n.a pas abouti\. Réessaie dans un moment/);
+  await expect(banner.getByText(/Internet/)).toHaveCount(0);
+  await page.close();
+});
+
+test('la récente se remet, et le jeu attend: rien ne promet d’y jouer', async () => {
+  const page = await library('recente-abimee-en-route');
+  await expect(page.getByTestId('jeu-jeu-temoin')).toBeDisabled();
+  const line = page.getByTestId('recente-abimee-jeu-temoin');
+  await expect(line).toContainText(/Duo la remet en place\. Tes sauvegardes/);
+  await expect(line).not.toContainText(/tu joues/);
+  await shoot(page, 'recente-abimee-en-route');
+  await page.close();
+});
+
+test('la récente ne se répare pas: la cause, et « Réessayer »', async () => {
+  const page = await library('recente-abimee-attente');
+  await expect(page.getByTestId('recente-abimee-jeu-temoin')).toContainText(/plus de place/);
+  const retry = page.getByTestId('recente-abimee-jeu-temoin-reessayer');
+  await expect(retry).toHaveAccessibleDescription(/plus de place/);
+  await retry.click();
+  expect(
+    await page.evaluate(
+      () => (globalThis as { __fauxPontIntentions?: string[] }).__fauxPontIntentions ?? [],
+    ),
+  ).toContain('update:retry');
+  await shoot(page, 'recente-abimee-attente');
+  await page.close();
+});
+
+test('disque qui ne répond pas: l’antivirus n’est pas accusé', async () => {
+  const page = await library('jeu-abime-muet');
+  const text = page.getByTestId('abime-jeu-temoin-texte');
+  await expect(text).toContainText(/Le disque ne répond pas\s: Duo n.a pas pu réparer/);
+  await expect(text).not.toContainText(/antivirus/);
+  await page.close();
+});
+
+for (const [scenario, text] of [
+  ['jeux-illisibles', /Duo n.arrive pas à lire le dossier de tes jeux\. Tes sauvegardes/],
+  ['jeux-en-lecture', /Duo relit tes jeux\. Attends un instant\./],
+] as const)
+  test(`${scenario}: jamais « aucun jeu »`, async () => {
+    const page = await library(scenario);
+    await expect(page.getByTestId('bibliotheque-vide')).toContainText(text);
+    await expect(page.getByText(/Aucun jeu/)).toHaveCount(0);
+    await shoot(page, scenario);
+    await page.close();
+  });
+
+async function open(scenario: string): Promise<Page> {
+  const page = await browser.newPage({
+    viewport: { width: 1536, height: 864 },
+    deviceScaleFactor: 2,
+  });
+  await page.goto(`${origin}/?scenario=${scenario}`);
+  return page;
+}
+
+test('jeu trouvé abîmé au salon: la fenêtre dit que le salon s’est fermé', async () => {
+  const page = await open('jeu-trouve-abime');
+  await expect(page.getByTestId('jeu-trouve-abime')).toContainText(
+    /est abîmé sur cet ordinateur, et le salon s.est fermé\. .* Tes sauvegardes/,
+  );
+  await expect(page.getByText(/Retour au salon/)).toHaveCount(0);
+  await shoot(page, 'jeu-trouve-abime');
+  await page.close();
+});
+
+test('« Rejoindre » reste actif pendant une recherche', async () => {
+  const page = await open('invitation-recherche');
+  await expect(page.getByTestId('invitation-rejoindre')).toBeEnabled();
+  await page.close();
+});
+
+test('version d’en face trop récente pour ce Duo: c’est Duo qu’il faut mettre à jour', async () => {
+  const page = await open('salon-versions-duo');
+  await expect(page.getByTestId('salon-versions')).toContainText(
+    /demande une version plus récente de Duo\. Mets Duo à jour/,
+  );
+  await expect(page.getByTestId('salon-maj')).toHaveCount(0);
+  await expect(page.getByTestId('salon-pret')).toHaveAccessibleDescription(/Mets Duo à jour/);
+  await shoot(page, 'salon-versions-duo');
+  await page.close();
+});

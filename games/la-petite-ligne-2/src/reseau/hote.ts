@@ -22,6 +22,7 @@ import {
   FastSchema,
   GuestInputSchema,
   SDK_MESSAGE_BYTES,
+  SERVICE_HANDS,
   SLICE_EVERY_TICKS,
   SLICE_KEEPALIVE_TICKS,
   SLICE_SCHEMAS,
@@ -150,8 +151,8 @@ export function createHost(
   let progressFullTick = 0;
   /** Ce que le journal a déjà dit de la mémoire: 0 rien, 1 proche du seuil, 2 au-delà. */
   let memoryTold = 0;
-  /** Ce que le journal a déjà dit des morceaux d'une révision: 0 rien, 1 proche du nombre permis, 2 au-delà. */
-  const partsTold = { progress: 0, place: 0 };
+  /** Ce que le journal a déjà dit des morceaux d'une révision, par cible (la progression, chaque lieu): 1 proche du nombre permis, 2 au-delà. */
+  const partsTold = new Map<string, number>();
   /** État du lieu tel que l'invité le connaît après la dernière révision envoyée, et son lieu. */
   let sentPlace: { readonly id: string; readonly state: PlaceSlow } | null = null;
   let placeRev = -1;
@@ -208,14 +209,14 @@ export function createHost(
 
   /**
    * Au-delà de `MAX_PARTS` morceaux, l'invité refuse la révision et reste figé sans le savoir: une
-   * ligne au journal avant, une erreur après, une fois par séance chacune.
+   * ligne au journal avant, une erreur après, une fois par séance chacune, pour la progression et pour chaque lieu.
    */
-  function watchParts(slice: 'progress' | 'place', target: string, parts: number): void {
+  function watchParts(target: string, parts: number): void {
     const near = Math.ceil(MAX_PARTS * settings.partsWarnShare);
     const reached = parts > MAX_PARTS ? 2 : parts >= near ? 1 : 0;
-    if (reached <= partsTold[slice]) return;
-    partsTold[slice] = reached;
-    const data = { slice, target, parts, max: MAX_PARTS };
+    if (reached <= (partsTold.get(target) ?? 0)) return;
+    partsTold.set(target, reached);
+    const data = { target, parts, max: MAX_PARTS };
     if (reached === 2) log.error('révision en trop de morceaux: l’invité ne la recevra pas', data);
     else log.warn('révision proche de son nombre de morceaux', data);
   }
@@ -237,7 +238,7 @@ export function createHost(
     const revision = keyedParts(base, current, head, settings.progress.partBytes);
     // Une différence vide n'a rien à dire; une révision complète part toujours (reprise, filet).
     if (revision.empty && !revision.full) return true;
-    watchParts('progress', PROGRESS_TARGET, revision.parts.length);
+    watchParts(PROGRESS_TARGET, revision.parts.length);
     for (const part of revision.parts)
       if (!fits('progressPart', part)) {
         // Un morceau refusé casserait la révision: la prochaine part complète.
@@ -261,7 +262,7 @@ export function createHost(
     const head = { target: id, rev: placeRev + 1, baseRev: placeRev, tick: sim.world.tick };
     const revision = keyedParts(base, current, head, settings.place.partBytes);
     if (revision.empty && !revision.full) return true;
-    watchParts('place', id, revision.parts.length);
+    watchParts(id, revision.parts.length);
     for (const part of revision.parts)
       if (!fits('placePart', part)) {
         // Un morceau refusé casserait la révision: la prochaine part complète.
@@ -273,6 +274,16 @@ export function createHost(
     sentPlace = { id, state: cloneDoc(current) };
     if (revision.full) placeFullTick = sim.world.tick;
     return true;
+  }
+
+  /**
+   * Les mains d'un joueur ont changé dans le service (Midi pile) depuis le dernier envoi du lieu: il
+   * part au pas même. L'invité perdait sinon ses appuis jusqu'à 0,17 s après la fin d'un geste.
+   */
+  function handsMoved(): boolean {
+    const now = sim.world.places[sim.world.common.place]?.service;
+    const known = sentPlace?.state.service;
+    return SERVICE_HANDS.some((f) => JSON.stringify(now?.[f]) !== JSON.stringify(known?.[f]));
   }
 
   /** Envoie une tranche; faux: rien n'est parti (message au-delà de la limite du SDK). */
@@ -357,7 +368,11 @@ export function createHost(
         const due = tick - sent[slice].tick;
         const changed = sim.revisions[slice] !== sent[slice].revision;
         if (due >= SLICE_KEEPALIVE_TICKS) sendSlice(slice, fullDue(slice, tick));
-        else if (changed && due >= SLICE_EVERY_TICKS[slice]) sendSlice(slice);
+        else if (
+          changed &&
+          (due >= SLICE_EVERY_TICKS[slice] || (slice === 'place' && handsMoved()))
+        )
+          sendSlice(slice);
       }
       return sim.events;
     },

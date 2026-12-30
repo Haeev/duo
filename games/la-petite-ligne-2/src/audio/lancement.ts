@@ -44,7 +44,6 @@ const SAFE_TUNING: Tuning = {
   steps: { strideMeters: 0.85, minSpeed: 0.4, surfaces: {}, default: 'aucune' },
   maxVoices: 24,
   heldFadeSeconds: 0.4,
-  retrySeconds: [2, 6, 15],
   held: [],
   defaults: { master: 0.8, effects: 1, interface: 0.9, babble: 0.8, ambience: 0.8 },
   storageKey: 'la-petite-ligne-2.son',

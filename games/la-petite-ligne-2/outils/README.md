@@ -10,32 +10,38 @@
 
 **Les arbres du dehors** (`coherence.ts`, réglages `ARBRES`, essai `tests/coherence-arbres.test.ts`). `pnpm coherence <lieu>` et `pnpm coherence <lieu> dehors:<zone>` les contrôlent sur la carte fabriquée en mémoire, `--json` compris (clé `arbres`); `--strict` n'échoue que sur une erreur. Le bilan de `pnpm lieu` ne les compte pas encore. Une essence est un modèle de famille `arbre` dans `assets/commun/decors/decors.json`. `arbre` se dit seule; `arbre-pied` et `arbre-pave` se disent ensemble, chacune avec son exception:
 
-| Règle        | Gravité | Cas                                                                                                                                                                                                              |
-| ------------ | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `arbre`      | erreur  | tronc sur une chaussée (`route`, `rue`, `voie`) ou des rails (hors tunnel), dans l'eau, sur un ouvrage ou des marches, dans une clôture, une grille ou un mur, dans un bâtiment à porte ou un mur de soutènement |
-| `arbre-pied` | alerte  | le pied mord une chaussée, des rails, un meuble plein ou tout ce qui ne porte pas un arbre (ci-dessus), sur la terre comme sur le pavé                                                                           |
-| `arbre-pave` | alerte  | tronc sur un sol pavé sans grille d'arbre qui tienne tout le pied (deviendra une erreur quand les plans auront posé les grilles)                                                                                 |
+| Règle        | Gravité | Cas                                                                                                                                                                                                                                                                                 |
+| ------------ | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `arbre`      | erreur  | tronc hors de la carte, dans l'annexe des intérieurs, sur une chaussée (`route`, `rue`, `voie`) ou des rails (hors tunnel), dans l'eau, sur un ouvrage ou des marches, dans une clôture, un muret, une palissade ou un portillon, dans un bâtiment à porte ou un mur de soutènement |
+| `arbre-pied` | alerte  | le pied mord l'un de ces sols ou un meuble, plein ou non (un mât gêne)                                                                                                                                                                                                              |
+| `arbre-pave` | alerte  | tronc ou bord du pied sur un sol pavé sans grille d'arbre qui tienne tout le pied (deviendra une erreur quand les plans auront posé les grilles)                                                                                                                                    |
 
-Le pied est un carré de 0,8 m de côté centré sur le tronc (ce n'est pas une distance); un arbre dont la fiche dépasse une case a l'emprise de sa fiche. Un quai (bâtiment sans porte, `door: null`) se marche: il ne fait pas mur, et il passe avant le sol peint dessus. La grille vaut si le pied entier tient dans sa fonte (taille au manifeste des décors: à 0,4 m du tronc au plus sur chaque axe).
+Le pied est un carré de 0,8 m de côté centré sur le tronc (ce n'est pas une distance); un arbre dont la fiche dépasse une case a l'emprise de sa fiche. Un quai (bâtiment sans porte, `door: null`) se marche: il ne fait pas mur, et il passe avant les chemins et les rues peints dessus (`ARBRES.sousQuai`); une grille, un mur ou l'eau qu'il porte restent. La grille vaut si le pied entier tient dans sa fonte (taille au manifeste des décors: pour un arbre d'une case, à 0,4 m du tronc au plus sur chaque axe; un gros arbre n'y tient pas). Les clôtures, murets, palissades et portillons (liste `ARBRES.clotures`) et les meubles traversables sont jugés sur la taille de leur modèle, les autres sur les cases de leur fiche. Ne gênent pas un pied: la grille d'arbre, les fleurs (`ARBRES.fleurs`) et tout modèle de moins de 0,4 m de haut. La sortie texte nomme la règle sur chaque ligne.
 
-Une incohérence voulue s'écrit dans `donnees-src/lieux/<lieu>/plan/dehors/exceptions.json` (fichier facultatif). Elle ne vaut que pour la règle qu'elle nomme, sa raison est obligatoire, et une exception qui ne sert plus sort en alerte:
+Une incohérence voulue s'écrit dans `donnees-src/lieux/<lieu>/plan/dehors/exceptions.json` (fichier facultatif). Elle ne vaut que pour la règle qu'elle nomme, pour cet arbre, à cette place et pour cette faute (le texte du diagnostic, recopié de la sortie): l'arbre déplacé ou une autre faute la font tomber. Sa raison est obligatoire, et une exception qui ne sert plus sort en alerte:
 
 ```json
 {
   "schema": 1,
   "exceptions": [
-    { "regle": "arbre-pave", "sujet": "<id de l'arbre>", "raison": "pourquoi c'est voulu" }
+    {
+      "regle": "arbre-pave",
+      "sujet": "<id de l'arbre>",
+      "place": [12.5, 40.5],
+      "faute": "sur pavé (place), sans grille ni îlot de terre",
+      "raison": "pourquoi c'est voulu"
+    }
   ]
 }
 ```
 
-Mon arbre sort en alerte `arbre-pave`, que faire:
+Mon arbre sort en alerte `arbre-pave`, que faire (jamais dans `carte.json`, qui est fabriqué):
 
 1. Relever son identifiant, sa place `(x; y)` et son lieu dans la sortie de `pnpm coherence <lieu>`.
-2. En ville, poser une grille centrée sur le tronc: `pnpm atelier poser <id-grille> grille-d-arbre --dans <lieu> --x <x> --y <y> --libre --pourquoi "..."`.
-3. Ou, s'il doit pousser en pleine terre, lui dessiner un îlot au plan (parcelle de nature `herbe` dans `plan/dehors/sols.json`).
-4. Regarder la planche (`pnpm atelier comparer`), puis `pnpm atelier enregistrer` (la grille) ou `pnpm lieu <lieu>` (l'îlot).
-5. Relancer `pnpm coherence <lieu>`. Ne jamais toucher à `carte.json`, qui est fabriqué.
+2. À Hautefonte, poser une grille centrée sur le tronc: `pnpm atelier poser <id-grille> grille-d-arbre --dans hautefonte --x <x> --y <y> --libre --pourquoi "..."`. La grille est réservée à ce lot: `pnpm lieu` la refuse à Aubrune et à Combe-Veilleuse.
+3. Ailleurs, dessiner un îlot: à la fin de `parcelles` dans `plan/dehors/sols.json`, un rectangle en mètres entiers `[floor(x - 0,4), floor(y - 0,4), 2, 2]`, d'une nature de terre **déjà portée par une autre parcelle du lieu** (Aubrune `cour`, Combe-Veilleuse `chemin`, Hautefonte `cour`). Une nature neuve aux parcelles cesse d'être repeignable dans tout le lieu (`lieu/assembler.ts`): `herbe-rase` à Aubrune rendrait à l'herbe des jardins, de la grève et de la friche. Une parcelle `herbe` prend le sol de sa zone (bon là où ce sol est de la terre). `rects` et `taches` ne couvrent ni une place ni un trottoir.
+4. Grille ou îlot ne doivent mordre ni la chaussée ni les rails.
+5. Comparer les sols de la carte avant et après (seules les cases de la parcelle changent), regarder (`pnpm atelier comparer` puis `enregistrer` pour la grille; `pnpm lieu <lieu>` puis `pnpm atelier voir <lieu>` pour l'îlot), relancer `pnpm coherence <lieu>`.
 
 `changer-type.ts`: remplace la fiche d'un meuble déjà posé dans la source d'un plan, sans toucher à sa place, son sens ni son « pourquoi » (l'Atelier ne sait pas encore le faire). Recette:
 

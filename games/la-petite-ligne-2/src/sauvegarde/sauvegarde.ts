@@ -5,10 +5,11 @@
  */
 import type { LoadedSave, SaveSnapshot } from '@duo/sdk';
 import type { Content } from '../donnees/charger';
+import type { PlaceState } from '../etat/lieu';
 import { DATA_SCHEMA, type WorldState } from '../etat/monde';
 import type { Member } from '../simulation/noyau/monde';
 import { bearsOthers } from './support';
-import { readSave, type ReadFailure } from './format';
+import { readSave, type LostService, type ReadFailure } from './format';
 import { matchMembers, seatMembers, settleForResume } from './reprise';
 import { storyProgress } from './seance';
 import { fillText, SAVE_TEXTS } from './textes';
@@ -55,8 +56,8 @@ export function labelOf(summary: SaveSummary): string {
 }
 
 /**
- * Instantané à enregistrer. Les données sont l'état lui-même, sans copie: le SDK les sérialise
- * tout de suite (avant le prochain pas), et une copie profonde coûterait autant que l'écriture.
+ * Instantané à enregistrer. Les données tiennent à l'état lui-même, sans copie profonde: le SDK les
+ * sérialise tout de suite (avant le prochain pas). Sans contenu, aucun meuble n'est omis.
  */
 export function snapshotOf(world: WorldState, content?: Content): SaveSnapshot {
   // Avancement de l'histoire: la plateforme le reprend dans la fiche, l'historique et le score.
@@ -65,26 +66,44 @@ export function snapshotOf(world: WorldState, content?: Content): SaveSnapshot {
     label: labelOf(summaryOf(world, content)),
     ...(progress === null ? {} : { progress }),
     dataSchema: DATA_SCHEMA,
-    data: withoutSession(world),
+    data: lighter(world, content),
   };
 }
 
 /**
  * L'état moins ce qui ne tient qu'à la séance: qui est au noir en ce moment (`voyage/noir.ts`) et les
- * silences annoncés, en heure de session (`ambiance/`). Seuls les objets allégés sont recopiés.
+ * silences annoncés, en heure de session (`ambiance/`); et moins les meubles de la carte sans état,
+ * que la reprise refait (`withoutBareProps`). Seuls les objets allégés sont recopiés.
  */
-function withoutSession(world: WorldState): WorldState {
-  const calm = Object.values(world.places).some((place) => place.calm !== undefined);
-  if (world.common.dark === undefined && !calm) return world;
+function lighter(world: WorldState, content: Content | undefined): WorldState {
   const common = { ...world.common };
   delete common.dark;
-  if (!calm) return { ...world, common };
   const places: WorldState['places'] = {};
-  for (const [id, place] of Object.entries(world.places)) {
-    places[id] = { ...place };
-    delete places[id].calm;
+  for (const [id, state] of Object.entries(world.places)) {
+    const place = { ...state, objects: withoutBareProps(state.objects, id, content) };
+    delete place.calm;
+    places[id] = place;
   }
   return { ...world, common, places };
+}
+
+/**
+ * Trois quarts des meubles de la carte n'ont rien à retenir (`{}`): `completeMapObjects` les refait
+ * à la reprise. Un meuble qu'elle ne referait pas (posé, disparu de la carte, sans fiche) s'écrit.
+ */
+function withoutBareProps(
+  objects: PlaceState['objects'],
+  place: string,
+  content: Content | undefined,
+): PlaceState['objects'] {
+  const remade = new Set<string>();
+  for (const { id, type } of content?.places[place]?.map.objects ?? [])
+    if (content?.props[type] !== undefined) remade.add(id);
+  if (remade.size === 0) return objects;
+  const kept: PlaceState['objects'] = {};
+  for (const [id, states] of Object.entries(objects))
+    if (!remade.has(id) || Object.keys(states).length > 0) kept[id] = states;
+  return kept;
 }
 
 /** Message à montrer aux joueurs à la reprise: `info` (reprise avec une remarque) ou `refused` (partie neuve). */
@@ -94,7 +113,13 @@ export interface ResumeNotice {
 }
 
 export type RestoreResult =
-  | { readonly ok: true; readonly world: WorldState; readonly notice: ResumeNotice | null }
+  | {
+      readonly ok: true;
+      readonly world: WorldState;
+      readonly notice: ResumeNotice | null;
+      /** Services en cours illisibles, retirés (pour le journal). */
+      readonly lost: readonly LostService[];
+    }
   | { readonly ok: false; readonly reason: string; readonly notice: ResumeNotice };
 
 const REFUSAL_TEXT: Readonly<Record<ReadFailure | 'other-duo' | 'unknown-place', string>> = {
@@ -119,6 +144,14 @@ export function savedPlaces(loaded: Pick<LoadedSave, 'dataSchema' | 'data'>): st
   if (!read.ok) return [];
   const { common, progress, places } = read.world;
   return [...progress.opened, ...Object.keys(places), common.place];
+}
+
+/** Ce que les joueurs lisent d'un service retiré, avec son lieu si sa fiche le dit. */
+function lostText(content: Content, lost: readonly LostService[]): string | null {
+  const [first] = lost;
+  if (first === undefined) return null;
+  const where = content.places[first.place]?.services[first.service ?? '']?.where;
+  return fillText(SAVE_TEXTS.lostService, { where: where === undefined ? '' : ` ${where}` });
 }
 
 /**
@@ -147,9 +180,11 @@ export function restoreWorld(
     return refusal('unknown-place', `lieu inconnu: ${place}`);
   const replaced = seatMembers(world, members, match);
   settleForResume(content, world);
+  const said = [replaced, lostText(content, read.lost)].filter((text) => text !== null);
   return {
     ok: true,
     world,
-    notice: replaced === null ? null : { kind: 'info', message: replaced },
+    notice: said.length === 0 ? null : { kind: 'info', message: said.join(' ') },
+    lost: read.lost,
   };
 }

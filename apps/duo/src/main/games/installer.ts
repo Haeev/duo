@@ -185,6 +185,13 @@ export interface InstallerDeps {
   readonly onNoArchive?: (name: string) => void;
 }
 
+const VANISHED: Extract<InstallOutcome, { reason: 'io' }> = {
+  ok: false,
+  reason: 'io',
+  detail: 'paquet retiré par un autre programme',
+  cause: 'locked',
+};
+
 function io(error: unknown): Extract<InstallOutcome, { reason: 'io' }> {
   return { ok: false, reason: 'io', detail: message(error), cause: writeFailureOf(error) };
 }
@@ -297,8 +304,10 @@ export class GameInstaller {
     } catch (error) {
       return io(error);
     }
-    if (!checked.ok)
+    if (!checked.ok) {
+      if (await this.vanished(request)) return VANISHED;
       return { ok: false, reason: 'invalid', problem: checked.problem, detail: checked.detail };
+    }
     const { id, version, manifest } = checked;
     const expected = request.expected;
     if (expected !== undefined && (expected.id !== id || expected.version !== version)) {
@@ -355,6 +364,13 @@ export class GameInstaller {
     return { ok: true, id, name: manifest.name, version, previous };
   }
 
+  /** Paquet reçu et contrôlé, qui n'est plus là: un autre programme l'a retiré, il n'est pas mauvais. */
+  private vanished(request: InstallRequest): Promise<boolean> {
+    return request.move
+      ? watch(stat(request.archive)).then(() => false, isAbsent)
+      : Promise.resolve(false);
+  }
+
   /** Extrait, pose et désigne la version; `null` si tout y est. */
   private async place(
     request: InstallRequest,
@@ -366,12 +382,14 @@ export class GameInstaller {
     let staging: string | null = null;
     try {
       await mkdir(gameDir, { recursive: true });
+      await this.removePassing(gameDir);
       staging = await passingPlace(gameDir, version);
       const aside = await passingPlace(gameDir, `${version}.ancien`);
       // Seconde lecture: chaque fichier est écrit pendant le contrôle de son empreinte.
       const extracted = await this.verify(request.archive, staging);
       if (!extracted.ok) {
         await rm(staging, { recursive: true, force: true }).catch(() => undefined);
+        if (await this.vanished(request)) return VANISHED;
         return {
           ok: false,
           reason: 'invalid',
@@ -446,6 +464,11 @@ export class GameInstaller {
     await watch(flush(kept));
   }
 
+  /** Au lancement: la version que le pointeur désigne, telle que la bibliothèque vient de la lire. */
+  adopt(id: string, version: string): void {
+    if (!this.pointed.has(id)) this.pointed.set(id, version);
+  }
+
   /** La bibliothèque a relu `version` saine: l'ancienne peut partir. */
   sweep(id: string, version: string): Promise<void> {
     const run = this.queue.then(async () => {
@@ -505,6 +528,19 @@ export class GameInstaller {
       if (outcome.reason === 'io' || outcome.reason === 'busy') last ??= outcome;
     }
     return last;
+  }
+
+  /** Dossiers de passage d'une installation interrompue: sur un disque presque plein, leur place compte. */
+  private async removePassing(gameDir: string): Promise<void> {
+    for (const entry of await readdir(gameDir).catch((): string[] => [])) {
+      if (!entry.endsWith(PASSING)) continue;
+      const rest = path.join(gameDir, entry);
+      await patiently(
+        `ménage ${rest}`,
+        () => rm(rest, { recursive: true, force: true }),
+        SWEEP_PATIENCE_MS,
+      ).catch(() => undefined);
+    }
   }
 
   /** Anciennes versions: aucune partie ne les utilise, puisqu'on n'installe jamais pendant une partie. */

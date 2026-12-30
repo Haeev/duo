@@ -26,6 +26,7 @@ import { ensureVehicle } from '../simulation/vehicules/etat';
 import { lineOf, poseVehicle, seatPlace } from '../simulation/vehicules/voie';
 import type { SimContext } from '../simulation/noyau/systemes';
 import { seasonOf } from '../simulation/outils/saison';
+import { fishingSystem } from '../simulation/peche/index';
 import { markLookRevealed } from '../simulation/regles/apparence';
 import { AtelierError } from './donnees';
 import {
@@ -416,5 +417,7 @@ export function buildWorld(content: Content, options: WorldOptions): BuiltWorld 
       world.tick += 1;
     }
   } else state.villagers = {};
+  // Un pas de la pêche: il tire la graine des ombres, qu'on voit dans l'eau d'un coin.
+  fishingSystem.step?.(sim);
   return { world, state, alerts };
 }
