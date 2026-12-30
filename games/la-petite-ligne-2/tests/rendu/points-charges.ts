@@ -1,0 +1,20 @@
+/** Les vues les plus chargées des 138 points du graphe de la carte (nom, x, y). */
+export const HOT = [
+  ['v1', 32.5, 139.5],
+  ['vn', 26, 142.5],
+  ['tw5', 44, 97.5],
+  ['tw6', 80, 97.5],
+  ['pg0', 34, 100],
+  ['tw3', 63, 97.5],
+  ['d1', 35, 124],
+  ['bois hors jeu', 60, 60],
+  ['gr6', 259.5, 108],
+  ['porte-cafe', 254.5, 106.5],
+  ['gr5', 246.5, 108],
+  ['bj', 259.5, 126.8],
+  ['quai', 204, 102.5],
+  ['n1', 208.5, 92],
+  ['porte-ecole', 247.5, 106.5],
+  ['gr0', 182.5, 108],
+  ['porte-forge', 266.5, 106.5],
+] as const;

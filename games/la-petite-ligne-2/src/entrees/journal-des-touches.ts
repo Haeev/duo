@@ -4,7 +4,7 @@
  * qui a été tapé pendant le gel lui arrive en un seul pas, sans ordre ni nombre. La retenue des
  * touches données au noir (`retenue-au-noir.ts`) lit donc ce journal.
  */
-import type { Input } from '@duo/sdk';
+import { type Input, isTypingTarget } from '@duo/sdk';
 import type { GameAction } from '../actions';
 
 export interface Press {
@@ -32,16 +32,28 @@ export const JOURNAL_ACTIONS: readonly GameAction[] = [
 
 export function createPressJournal(
   input: Pick<Input<GameAction>, 'keysOf'>,
-  target: Pick<EventTarget, 'addEventListener'> = window,
+  {
+    target = window,
+    passing = () => false,
+  }: {
+    readonly target?: Pick<EventTarget, 'addEventListener'>;
+    /**
+     * La vue change sous le joueur (porte, nuit): l'action tapée là visait ce qu'il voyait avant.
+     * Rejouée à la lumière, elle ferait ressortir par la porte d'en face, ou se recoucher.
+     */
+    readonly passing?: () => boolean;
+  } = {},
 ): PressJournal {
   let presses: Press[] = [];
   target.addEventListener(
     'keydown',
     (event) => {
       const { code, repeat, timeStamp } = event as KeyboardEvent;
-      if (repeat) return;
+      // Même filtre que le SDK: ce qu'on écrit dans une note ne joue pas.
+      if (repeat || isTypingTarget(event)) return;
       for (const action of JOURNAL_ACTIONS)
-        if (input.keysOf(action).includes(code)) presses.push({ action, at: timeStamp });
+        if (input.keysOf(action).includes(code) && !(action === 'act' && passing()))
+          presses.push({ action, at: timeStamp });
     },
     { capture: true },
   );

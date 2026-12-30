@@ -172,8 +172,8 @@ export function createControls(options: ControlsOptions): Controls {
   let afterGesture = false;
   let waiting: string | null = null;
   /**
-   * Le noir vécu (ms): l'âge d'un appui se compte dessus. Une image figée par le chargement ne le
-   * périme pas, ni le fondu qui suit (le joueur voit l'image venir, et attend sa touche).
+   * Le noir vécu (ms): l'âge d'un appui se compte dessus. Ni une image figée par le chargement, ni le
+   * fondu qui suit ne le périment, tant que la lumière vient moins de `veiledRealMs` après l'appui.
    */
   let darkMs = 0;
   let livedMs = 0;
@@ -248,7 +248,15 @@ export function createControls(options: ControlsOptions): Controls {
       let act = input.wasPressed('act') && !dropped;
       const confirm = input.wasPressed('confirm') && !dropped;
       const read = pressedHands(input);
-      const hands = dropped ? [] : read;
+      /** Ce qui vient d'être tapé, dans l'ordre: le journal, sinon ce que le SDK dit du pas. */
+      const typed = (journal ?? []).flatMap(({ action, at }) => {
+        const key = handKeyOf(action);
+        return key === null || dropped ? [] : [{ key, at }];
+      });
+      // Une action que le journal a écartée (le fondu d'une porte) ne compte pas non plus ici.
+      if (journal !== undefined && !typed.some(({ key }) => key === 'act')) act = false;
+      const ordered = typed.map(({ key }) => key).filter((key) => key !== 'act');
+      const hands = dropped ? [] : ordered.length > 0 ? ordered : read;
       const lit = options.lit?.() ?? true;
       const here = moment(world, local);
       const time = now();
@@ -265,28 +273,29 @@ export function createControls(options: ControlsOptions): Controls {
       let played: readonly Played[] = [];
       /** La réponse donnée au choix d'une scène (0 à 3). */
       let choice: number | null = null;
-      const hold = (keys: readonly HeldKey[]): void => {
-        for (const key of keys) held.add(key, time, darkMs, here);
+      const holdTyped = (keep: (key: HeldKey) => boolean): void => {
+        if (journal === undefined)
+          for (const key of [...hands, ...(act ? (['act'] as const) : [])])
+            if (keep(key)) held.add(key, time, darkMs, here, veiled);
+        for (const { key, at } of typed) if (keep(key)) held.add(key, at, darkMs, here, veiled);
       };
+      const fresh = act || hands.length > 0;
+      // Une touche neuve suit celles du noir, dans la file: elle les complète. Seule une action qui ne
+      // trouve qu'une action la remplace. De même, l'objet et l'action d'une seule image figée.
+      const joins =
+        fresh &&
+        !choosing &&
+        (held.has('hand') ||
+          (held.has('act') && (lit || hands.length > 0)) ||
+          (act && hands.length > 0));
       // Un écran qui a la touche, ou qui vient de la rendre, l'a déjà prise pour lui.
       if (nowCaptured || screenHeld) held.clear();
       else if (veiled) {
-        if (journal === undefined) hold([...hands, ...(act ? (['act'] as const) : [])]);
-        else if (!dropped)
-          for (const { action, at } of journal) {
-            const key = handKeyOf(action);
-            if (key !== null) held.add(key, at, darkMs, here);
-          }
+        holdTyped(() => true);
         act = false;
-      } else if (!lit && ((act && held.has('hand')) || (hands.length > 0 && held.has('act')))) {
-        // En plein fondu, une touche qui complète celles du noir garde son rang dans la file.
-        hold(choosing ? [] : hands);
-        if (act && !blindAct(view, world, local)) hold(['act']);
-        act = false;
-      } else if (act || hands.length > 0) {
-        // Une touche neuve remplace celles du noir. En plein fondu, elle ne répond pas non plus à ce
-        // qui commence à peine à se voir.
-        held.clear();
+      } else if (fresh && !joins) {
+        held.replace(hands.length > 0);
+        // En plein fondu, elle ne répond pas non plus à ce qui commence à peine à se voir.
         if (act && !lit && blindAct(view, world, local)) act = false;
         const last = hands.at(-1);
         if (choosing && typeof last === 'number') choice = lit ? last : null;
@@ -294,14 +303,24 @@ export function createControls(options: ControlsOptions): Controls {
           const slot = slotAfter(hands, me?.selected ?? null, me?.toolbar.length ?? 0);
           if (slot !== undefined && (lit || !choosing)) played = [slot];
         }
-      } else if (lit) {
-        const bar = { selected: me?.selected ?? null, count: me?.toolbar.length ?? 0 };
-        played = held.play(time, livedMs, darkMs, here, bar, {
-          hands: !choosing,
-          act: () => !blindAct(view, world, local),
-          aimed: target !== null,
-        });
-        act = played.includes('act');
+      } else {
+        const blind = act && !lit && blindAct(view, world, local);
+        if (joins) holdTyped((key) => key !== 'act' || !blind);
+        act = false;
+        if (lit) {
+          const bar = { selected: me?.selected ?? null, count: me?.toolbar.length ?? 0 };
+          played = held.play(time, livedMs, darkMs, here, bar, {
+            hands: !choosing,
+            act: () => !blindAct(view, world, local),
+            target,
+            tool: (slot) => {
+              const item = slot === null ? undefined : me?.toolbar[slot]?.item;
+              return item !== undefined && (view.content.items[item]?.tool ?? null) !== null;
+            },
+            busy: (me?.gesture ?? null) !== null,
+          });
+          act = played.includes('act');
+        }
       }
       // Un geste demandé par une scène prend la touche: elle ne vise plus rien d'autre, le verrou
       // n'a plus de raison d'être. Tenue depuis la réplique, elle commence le maintien; un appui

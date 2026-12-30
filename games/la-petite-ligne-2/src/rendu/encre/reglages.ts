@@ -405,6 +405,8 @@ export const INK_SETTINGS = {
    *   dallage (0,45: des plaques de 2 m environ).
    * - `pavedFine`: mailles par mètre du second bruit qui déchire le bord des plaques (il coupe
    *   les pierres en travers: plus de damier pierre par pierre); `pavedFineShare`: son poids.
+   * - `soilPatch`: mailles par mètre des plaques de neige sur la terre d'un meuble (planche de
+   *   jardin), au grain de celles du sol; sa part est celle de `snowByLayer.dirt`.
    * - `jointLead`: avance de la neige dans les joints d'un dallage et sur les bordures (elle s'y
    *   loge avant de couvrir les pierres).
    * - `stoneSplit`: poids du tirage pierre par pierre, et `stoneFrom`: parts de neige entre
@@ -424,6 +426,7 @@ export const INK_SETTINGS = {
     pavedPatch: 0.45,
     pavedFine: 2.3,
     pavedFineShare: 0.35,
+    soilPatch: 3.2,
     jointLead: 0.3,
     stoneSplit: 0.14,
     stoneFrom: [0.8, 1] as const,
