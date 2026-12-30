@@ -1200,3 +1200,24 @@ describe('partenaire perdu de vue', () => {
     expect(codes).toBeLessThan(20);
   });
 });
+
+describe('DX01: ce qui change pendant la comparaison du code', () => {
+  it('le profil et les jeux neufs se disent aussitôt l’accord donné', async () => {
+    const pair = await reinstalled();
+    advanceUntil(pair.net, () => asked(pair), 8000);
+    const games = [{ id: 'jeu', version: '1.1.0' }];
+    pair.mac.liaison.updateGames(games);
+    pair.mac.liaison.updateProfile({ pseudo: 'Camille B.', color: 'rond' });
+    pair.pc.liaison.updateGames(games);
+    yes(pair.mac);
+    yes(pair.pc);
+    advanceUntil(pair.net, () => isPresent(pair.mac) && isPresent(pair.pc), 8000);
+    pair.net.clock.advance(500);
+    for (const machine of [pair.mac, pair.pc]) {
+      const seen = machine.liaison.partner();
+      expect(seen.kind === 'present' && seen.partner.games).toEqual(games);
+    }
+    const seen = pair.pc.liaison.partner();
+    expect(seen.kind === 'present' && seen.partner.pseudo).toBe('Camille B.');
+  });
+});
