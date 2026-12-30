@@ -1,5 +1,5 @@
 # Combe-Veilleuse: les dialogues
-
+###### L'histoire fait foi dans 14-passe-2-histoire.md (2 quater, 2026-12-30). Ce dossier raconte encore l'ancienne version du cache-cache: ne rien produire à partir de lui sans relire 14.
 Historique: 2026-12-05, game-designer: relecture d'originalité appliquée (12, C16 à C18: « Votre place » au lieu du billet, l'autorail vide et au sol qui disparaît au col, la voie de brume tracée par ses lanternes, la fenêtre rallumée à deux au carnet); en D-42, la dernière réplique d'Anatole passe avant le départ de l'autorail (il parlait « avant de remonter » après le départ); la docteure s'appelle désormais Gilberte et la fille d'Amédée Félicie (12 section 3).
 
 Les conversations écrites, réplique par réplique: toute la suite principale (D-01 à D-48) et les moments forts des huit suites (D-50 à D-90). Aucun fichier de données ici: c'est le texte à mettre en fiches. Le jeu **tutoie chaque joueur**; un personnage qui parle aux deux **dit « vous »** (sans participe accordé: les tournures évitent l'accord, voir cahier 1.5). Un personnage ne tutoie un joueur que dans une ligne balisée (V) ou (C), qui ne s'adresse qu'à lui.
