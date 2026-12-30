@@ -1956,6 +1956,10 @@ export class Platform {
 
   private summary(game: GameEntry): GameSummary {
     const { manifest } = game;
+    const newer =
+      game.source === 'bundled'
+        ? this.deps.brokenGames?.().find(({ id }) => id === manifest.id)
+        : undefined;
     return {
       id: manifest.id,
       name: manifest.name,
@@ -1979,6 +1983,7 @@ export class Platform {
           : { help: manifest.saves.help ?? null, onExit: manifest.saves.moments.includes('exit') },
       lastSave: this.saveSummary(manifest.id),
       update: this.updateOf(manifest.id),
+      ...(newer === undefined ? {} : { newerBroken: newer.mending ? 'mending' : 'waiting' }),
     };
   }
 

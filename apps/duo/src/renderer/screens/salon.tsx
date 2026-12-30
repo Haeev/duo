@@ -261,7 +261,7 @@ export function Salon({
               <Icon name="warning" /> {t.salon.connexionPerdue(peerName)}
             </p>
           )}
-          <UpdateBanner game={salon.game} />
+          <UpdateBanner game={salon.game} check={state.updateCheck} />
           {gap !== null && (
             <p class="texte-erreur" data-testid="salon-versions">
               <Icon name="warning" /> {versionGapText(gap, peerName)}

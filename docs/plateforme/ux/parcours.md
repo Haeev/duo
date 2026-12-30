@@ -733,6 +733,17 @@ La carte garde sa place, porte « Abîmé sur cet ordinateur », la raison, puis
 | rien au catalogue | Il manque des fichiers à Jeu témoin, et Duo n'a rien trouvé pour le réparer. Installe-le depuis un fichier. |
 | autre échec | Duo n'a pas pu réparer Jeu témoin. Réessaie ; si cela recommence, redémarre l'ordinateur. |
 
+| Jeu qui se joue encore | Texte |
+|---|---|
+| la récente est abîmée, celle fournie avec Duo se joue | Une version plus récente de Jeu témoin est abîmée sur cet ordinateur : Duo la répare. En attendant, tu joues à la version 1.0.0. Tes sauvegardes ne sont pas touchées. |
+| la même, réparation impossible pour l'instant | Une version plus récente de Jeu témoin est abîmée sur cet ordinateur, et Duo n'a pas encore pu la réparer. En attendant, tu joues à la version 1.0.0. Tes sauvegardes ne sont pas touchées. |
+| mise à jour: Internet absent | La mise à jour de Jeu témoin vers 1.1.0 n'a pas pu se faire. Vérifie la connexion à Internet, puis réessaie. |
+| mise à jour: téléchargement raté, Internet présent | Le téléchargement de la mise à jour de Jeu témoin vers 1.1.0 n'a pas abouti. Réessaie dans un moment. |
+| mise à jour: disque plein | La mise à jour de Jeu témoin vers 1.1.0 n'a pas pu se faire : il n'y a plus de place sur le disque. Libère un peu d'espace, puis réessaie. |
+| mise à jour: fichiers tenus | La mise à jour de Jeu témoin vers 1.1.0 n'a pas pu se faire : un autre programme retient ses fichiers, souvent l'antivirus. Attends un instant, puis réessaie. |
+| mise à jour: paquet mauvais | La mise à jour de Jeu témoin vers 1.1.0 n'a pas pu se faire : le fichier reçu n'est pas bon. Réessaie plus tard. |
+| mise à jour: autre échec | La mise à jour de Jeu témoin vers 1.1.0 n'a pas pu se faire. Réessaie ; si cela recommence, redémarre l'ordinateur. |
+
 | Invitation (E06) | Texte |
 |---|---|
 | jeux pas encore lus | Duo relit tes jeux. Attends un instant pour rejoindre Sacha. |

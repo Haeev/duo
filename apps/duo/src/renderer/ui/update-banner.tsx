@@ -10,6 +10,7 @@ import {
   type GameUpdateView,
   type LaunchGate,
   type UpdateCheckView,
+  type UpdateFailureReason,
 } from '../../shared/updates';
 
 export const majTextes = {
@@ -27,6 +28,24 @@ export const majTextes = {
   aJour: (game: string, version: string): string => fr`${game} est à jour (version ${version}).`,
   echec: (game: string, version: string): string =>
     fr`La mise à jour ${de(game)} vers ${version} n'a pas pu se faire. Vérifie la connexion à Internet, puis réessaie.`,
+  /** Internet répond: le téléchargement s'est coupé, ou le fichier n'est pas disponible. */
+  echecTelechargement: (game: string, version: string): string =>
+    fr`Le téléchargement de la mise à jour ${de(game)} vers ${version} n'a pas abouti. Réessaie dans un moment.`,
+  echecPourquoi: (game: string, version: string, why: UpdateFailureReason): string => {
+    const what = fr`La mise à jour ${de(game)} vers ${version} n'a pas pu se faire`;
+    switch (why) {
+      case 'disk-full':
+        return fr`${what} : il n'y a plus de place sur le disque. Libère un peu d'espace, puis réessaie.`;
+      case 'held':
+        return fr`${what} : un autre programme retient ses fichiers, souvent l'antivirus. Attends un instant, puis réessaie.`;
+      case 'refused':
+        return fr`${what} : le fichier reçu n'est pas bon. Réessaie plus tard.`;
+      case 'unsupported':
+        return fr`${what} : elle demande une version plus récente de Duo.`;
+      case 'other':
+        return fr`${what}. Réessaie ; si cela recommence, redémarre l'ordinateur.`;
+    }
+  },
   /** L'archive reçue ne correspond pas à l'empreinte du catalogue: rien n'a été installé. */
   echecIntegrite: (game: string, version: string, installed: string): string =>
     fr`Le fichier de la mise à jour ${de(game)} vers ${version} est arrivé abîmé : Duo ne l'a pas installé. Ta version ${installed} reste jouable ; tu peux réessayer le téléchargement.`,
@@ -76,11 +95,28 @@ function progressLabel(
   }
 }
 
+function failureText(
+  game: Pick<GameSummary, 'name' | 'version'>,
+  update: Extract<GameUpdateView, { kind: 'failed' }>,
+  check: UpdateCheckView | null,
+): string {
+  if (update.cause === 'integrity')
+    return majTextes.echecIntegrite(game.name, update.version, game.version);
+  if (update.cause === 'install')
+    return majTextes.echecPourquoi(game.name, update.version, update.why ?? 'other');
+  return check?.kind === 'unreachable'
+    ? majTextes.echec(game.name, update.version)
+    : majTextes.echecTelechargement(game.name, update.version);
+}
+
 export function UpdateBanner({
   game,
+  check = null,
   mends = false,
 }: {
   game: Pick<GameSummary, 'id' | 'name' | 'version' | 'update'>;
+  /** Dernière recherche: elle seule dit si Internet manque. */
+  check?: UpdateCheckView | null;
   mends?: boolean;
 }): JSX.Element | null {
   const update = game.update;
@@ -126,11 +162,7 @@ export function UpdateBanner({
           data-testid={testId}
           data-etat="failed"
         >
-          <p class="petit">
-            {update.cause === 'integrity'
-              ? majTextes.echecIntegrite(game.name, update.version, game.version)
-              : majTextes.echec(game.name, update.version)}
-          </p>
+          <p class="petit">{failureText(game, update, check)}</p>
           <div class="bandeau-maj-actions">
             <button
               type="button"

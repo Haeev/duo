@@ -24,7 +24,7 @@ import {
   parseCatalogueText,
   type CatalogueEntry,
 } from '@duo/paquet';
-import type { GameUpdateView, UpdateCheckView } from '../../shared/updates';
+import type { GameUpdateView, UpdateCheckView, UpdateFailureReason } from '../../shared/updates';
 import {
   HELD_PATIENCE_MS,
   isAbsent,
@@ -118,6 +118,11 @@ function failureOf(error: unknown): DownloadFailure {
   if (error instanceof NotPlaced) return error.failure;
   const failure = writeFailureOf(error);
   return failure === 'disk-full' || failure === 'locked' ? failure : 'download';
+}
+
+function reasonOf(failure: WriteFailure): UpdateFailureReason {
+  if (failure === 'disk-full' || failure === 'other') return failure;
+  return 'held';
 }
 
 function describe(error: unknown): string {
@@ -419,7 +424,13 @@ export class GameUpdater {
         const cause =
           reason === 'refused' ? 'integrity' : reason === 'download' ? 'download' : 'install';
         this.deps.onFailed?.(entry.id, reason);
-        this.setStatus(entry.id, { kind: 'failed', version: entry.version, playAnyway, cause });
+        this.setStatus(entry.id, {
+          kind: 'failed',
+          version: entry.version,
+          playAnyway,
+          cause,
+          ...(reason === 'refused' || reason === 'download' ? {} : { why: reasonOf(reason) }),
+        });
         failure ??= {
           kind: 'failed',
           step: placing ? 'install' : 'download',
@@ -482,6 +493,12 @@ export class GameUpdater {
           version: entry.version,
           playAnyway,
           cause: 'install',
+          why:
+            outcome.reason === 'invalid'
+              ? 'refused'
+              : outcome.reason === 'unsupported'
+                ? 'unsupported'
+                : reasonOf(outcome.cause ?? 'other'),
         });
         failure ??= {
           kind: 'failed',

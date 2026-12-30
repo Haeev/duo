@@ -170,6 +170,8 @@ La 0.4.0 publiée jette en entier un message dont une valeur lui est inconnue, e
 - Elle sort **avant** le jeu qui se sert du pont 1.3, et s'installe sur les deux ordinateurs le même jour.
 - `outils/preparer-release.mjs` refuse de publier ce code sous un numéro inférieur à 0.5.0.
 
+**Règle du studio: un format de sauvegarde neuf vient toujours avec une version du jeu plus haute.** Duo protège une partie écrite par une version plus récente (M-34: ni lancée, ni remplacée sans choix) en comparant les versions du jeu, pas les formats (`dataSchema`): deux formats sous un même numéro de version passeraient au travers.
+
 ### 12. Un ordinateur que Duo ne reconnaît pas
 
 Jusqu'ici, un ordinateur sans la clé du duo (Duo réinstallé, ou un autre ordinateur du réseau qui prend son nom) formait d'office un nouveau duo, et sa sauvegarde remplaçait celle d'ici. Désormais (échange décrit dans `reseau.md`, section 6.3):
@@ -195,6 +197,7 @@ Jusqu'ici, un ordinateur sans la clé du duo (Duo réinstallé, ou un autre ordi
 
 ### À vérifier
 
+- Duo 0.5.0 chez l'hôte et 0.4.0 chez l'invité, avec deux versions du jeu: seul l'invité lit l'écart, la partie part, et c'est le jeu qui l'arrête (ADR 0006). Mettre Duo à jour sur les deux ordinateurs l'évite.
 - Sur les deux vraies machines: durée de la comparaison en Wi-Fi, écriture sous Microsoft Defender, fermeture de Duo juste après la séance, et en pleine partie depuis chaque place.
 - Arrêt de Windows et du Mac en pleine partie, depuis chaque place: la séance s'inscrit et la partie est enregistrée; à défaut, elle apparaît « interrompue » au lancement suivant. Le délai réellement laissé par le système n'a pas pu être mesuré ici.
 - Capot du Mac fermé une heure en pleine partie: la durée inscrite ne compte pas cette heure.

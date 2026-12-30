@@ -270,7 +270,13 @@ function Library({ state }: { state: AppState }): JSX.Element {
                   <span class="petit texte-second">{gameDetail(game)}</span>
                   <span class="petit texte-second vignette-description">{game.description}</span>
                 </button>
-                <UpdateBanner game={game} />
+                <UpdateBanner game={game} check={state.updateCheck} />
+                {game.newerBroken !== undefined && (
+                  <p class="petit" role="status" data-testid={`recente-abimee-${game.id}`}>
+                    {t.abime.recente(game.name, game.version, game.newerBroken === 'mending')}{' '}
+                    {t.abime.sauvegardes}
+                  </p>
+                )}
                 {reason !== null && (
                   <p class="petit texte-second" data-testid={`raison-${game.id}`}>
                     {reason}
@@ -367,7 +373,7 @@ export function InvitationBanner({
           {invitation.game.name} · {gameDetail(invitation.game)}
         </p>
         <p class="petit texte-second">{t.invitation.sauvegarde(saveText)}</p>
-        <UpdateBanner game={invitation.game} />
+        <UpdateBanner game={invitation.game} check={check} />
         {reason !== null && (
           <p class="petit texte-second" data-testid="invitation-raison">
             {reason}

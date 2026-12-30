@@ -308,6 +308,11 @@ export const t = {
   /** Jeu dont il manque des fichiers: sa carte dit pourquoi, et quoi faire. */
   abime: {
     mention: 'Abîmé sur cet ordinateur',
+    /** L'ancienne version, fournie avec Duo, se joue en attendant. */
+    recente: (game: string, version: string, mending: boolean): string =>
+      mending
+        ? fr`Une version plus récente ${de(game)} est abîmée sur cet ordinateur : Duo la répare. En attendant, tu joues à la version ${version}.`
+        : fr`Une version plus récente ${de(game)} est abîmée sur cet ordinateur, et Duo n'a pas encore pu la réparer. En attendant, tu joues à la version ${version}.`,
     repare: (game: string): string => fr`Duo répare ${game}…`,
     /** Dite à chaque état: c'est la première inquiétude. */
     sauvegardes: fr`Tes sauvegardes ne sont pas touchées.`,
@@ -1046,7 +1051,7 @@ export function gameToastText(kind: GameToastKind, game: string, version: string
       return fr`Le jeu ${game} est installé, mais Duo n'a pas pu garder sa copie de secours : s'il s'abîme, il faudra Internet pour le réparer.`;
     case 'game-unreadable':
       return game === ''
-        ? fr`Duo n'arrive pas à lire le dossier de tes jeux, souvent à cause de l'antivirus. ${t.abime.sauvegardes} Redémarre l'ordinateur, puis relance Duo.`
+        ? fr`Duo n'arrive pas à lire le dossier de tes jeux. ${t.abime.sauvegardes} Redémarre l'ordinateur, puis relance Duo. Si cela recommence, regarde si ton antivirus bloque Duo.`
         : fr`Le jeu ${game} est abîmé sur cet ordinateur. ${t.abime.sauvegardes} La bibliothèque dit quoi faire.`;
     case 'game-settings-failed':
       return fr`${game} : tes réglages n'ont pas pu être enregistrés sur cet ordinateur.`;

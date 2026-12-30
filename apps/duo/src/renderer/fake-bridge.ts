@@ -2,6 +2,7 @@
 // des scénarios nommés pour les tests d'interface et les captures. Il ne contient
 // aucune règle de la plateforme: juste assez pour parcourir les écrans.
 import type { DuoApi, IntentResult } from '../shared/ipc';
+import type { UpdateFailureReason } from '../shared/updates';
 import type {
   AppState,
   BlockedInvitationView,
@@ -203,6 +204,13 @@ const BROKEN_WHY: Partial<Record<string, NonNullable<BrokenGameView['why']>>> = 
   'jeu-abime-introuvable': 'not-found',
 };
 
+const UPDATE_WHY: Partial<Record<string, UpdateFailureReason>> = {
+  'maj-disque-plein': 'disk-full',
+  'maj-tenue': 'held',
+  'maj-refusee': 'refused',
+  'maj-echec': 'other',
+};
+
 const BLOCKED: Partial<Record<string, NonNullable<BlockedInvitationView['reason']>>> = {
   'invitation-jeu-abime': 'broken',
   'invitation-jeu-absent': 'absent',
@@ -260,6 +268,33 @@ function scenarioState(name: string | null): AppState {
           },
         ],
       };
+    case 'maj-hors-ligne':
+    case 'maj-coupee':
+    case 'maj-disque-plein':
+    case 'maj-tenue':
+    case 'maj-refusee':
+    case 'maj-echec':
+    case 'recente-abimee':
+    case 'recente-abimee-attente': {
+      const why = UPDATE_WHY[name];
+      const game: GameSummary = name.startsWith('recente')
+        ? { ...GAME, newerBroken: name === 'recente-abimee' ? 'mending' : 'waiting' }
+        : {
+            ...GAME,
+            update: {
+              kind: 'failed',
+              version: '1.1.0',
+              playAnyway: false,
+              cause: why === undefined ? 'download' : 'install',
+              ...(why === undefined ? {} : { why }),
+            },
+          };
+      return {
+        ...BASE,
+        games: [game],
+        updateCheck: { kind: name === 'maj-hors-ligne' ? 'unreachable' : 'ok' },
+      };
+    }
     case 'invitation-jeu-abime':
     case 'invitation-jeu-absent':
     case 'invitation-jeu-repare':

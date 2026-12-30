@@ -47,6 +47,8 @@ export interface GameSummary {
   readonly lastSave: SaveSummary | null;
   /** Mise à jour en vue pour ce jeu (patch 0.3.1), `null` s'il est à jour. */
   readonly update: GameUpdateView | null;
+  /** Version fournie avec Duo, jouée parce que la plus récente, installée, est abîmée. */
+  readonly newerBroken?: 'mending' | 'waiting';
 }
 
 /**
