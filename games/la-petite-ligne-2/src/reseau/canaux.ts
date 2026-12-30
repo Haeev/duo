@@ -66,6 +66,9 @@ export const BUDGET_BYTES = {
  * grand lieu, il ne tient plus dans la tranche « lieu » au pire (59 Ko mesurés pour Aubrune): il
  * part par différences et par morceaux sur le canal 5, comme la progression (lot L1). Ce n'est
  * pas une taille de message: aucun message ne dépasse 32 Kio.
+ *
+ * Garde d'essai, aucun effet en jeu; pire atteignable mesuré: 88 989 octets (Aubrune, 51 armoires
+ * pleines), reçus entiers par l'invité (`tests/reseau-murs.test.ts`).
  */
 export const PLACE_OBJECTS_STATE_BYTES = 65_536;
 
