@@ -1,0 +1,84 @@
+{
+  "schema": 1,
+  "id": "g8b",
+  "nom": "maison vide (les Bonnefoy)",
+  "detail": "partis en 1994: un volet pend au-dessus de la porte, un trou franc dans le pan sur rue, au-dessus de la chambre des enfants",
+  "emprise": {
+    "largeur": 7,
+    "profondeur": 10
+  },
+  "budget": 4800,
+  "niveaux": 2,
+  "finition": "crepi",
+  "couleurs": {
+    "murs": "enduit_gris",
+    "toit": "ardoise",
+    "volets": "bleu_passe",
+    "porte": "bleu_passe"
+  },
+  "toit": {
+    "forme": "deux-pans",
+    "pente": 33,
+    "faitage": "est-ouest"
+  },
+  "porte": {
+    "facade": "sud",
+    "position": 0.5,
+    "modele": "condamnee"
+  },
+  "facades": {
+    "sud": {
+      "rdc": [
+        "fenetre-close",
+        "porte",
+        "fenetre-guingois"
+      ],
+      "etage": [
+        "fenetre-close",
+        "fenetre-pendue"
+      ]
+    },
+    "est": {
+      "rdc": [
+        "fenetre-close"
+      ]
+    },
+    "nord": {
+      "rdc": [
+        "fenetre-close"
+      ]
+    },
+    "ouest": {
+      "rdc": [
+        "fenetre-close",
+        "fenetre-etoile"
+      ],
+      "etage": [
+        "fenetre-etoile",
+        "fenetre-pendue",
+        "fenetre-close"
+      ]
+    }
+  },
+  "options": [
+    {
+      "piece": "cheminee",
+      "forme": "souche",
+      "position": 0.18
+    }
+  ],
+  "abandon": {
+    "trous": [
+      {
+        "pan": "sud",
+        "u": -1.0,
+        "bas": 1.6,
+        "large": 2.6,
+        "haut": 2.6
+      }
+    ],
+    "manque": 0.05,
+    "glisse": 0.1,
+    "creux": 0.12
+  }
+}

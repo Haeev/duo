@@ -487,3 +487,12 @@ Apprentissages durables (pièges, conventions, astuces vérifiées). Pas d'avanc
 - `controle_volumes.py`: une pièce qui en traverse une autre de part en part (broche dans une perche, plaque blanche plus épaisse que son cadre, pictogramme en travers d'un écriteau) est une erreur dès 3 cm entre l'entrée et la sortie: poser les pièces sur chaque face. Une boîte tournée en `rz`/`rx` doit garder toutes ses faces (`sans=""`). Un `morceau` dont le `coeur` sort du volume retourne ses faces.
 - Le rendu du jeu efface un obstacle de verrou quand la caméra vise près de lui (joueur à 2 m): pour le regarder en place, viser à 4 m au sud-est.
 
+
+## Maisons abandonnées et objets de Combe-Veilleuse (vérifié le 2026-12-30)
+
+- Étudier un modèle dans le vrai rendu sans rien livrer: `git worktree` du dépôt dans le bloc-notes, `pnpm install` (3 s), y copier GLB, entrées de `decors.json` et fiches de meubles, `pnpm lieu <lieu>` puis `pnpm atelier`. Après un GLB changé: `pnpm atelier arreter`; les poses en attente reviennent seules.
+- La caméra du jeu voit les façades **sud et ouest** (le nord est en haut à gauche de l'écran, l'est en haut à droite): signes, fenêtres et cadrans se posent là. Sous un toit débordant, un objet au fond d'une baie ne se voit pas: l'avancer au nu du mur.
+- `voir --vue libre --cible`: l'objet visé tombe sous le milieu de l'image; pour le centrer, viser plus près de la caméra (environ 0,13 fois la largeur de vue, divisé par le sinus de la plongée).
+- Un complément au jeu de pièces des bâtiments peut se brancher sans le modifier: `assembleur` appelle `P.fenetre`, `R.toit`, et `toit` retrouve `pan` dans son module; on remplace ces noms le temps d'un assemblage, puis on les remet.
+- Les murs des bâtiments n'ont pas d'envers: un toit ouvert demande un grenier (plancher, envers du pan d'en face, pignons), sinon on voit le sol dehors.
+- `ferme._corps` avec des plaques décale les anneaux de 9 cm: trop pour une petite bête (faces retournées); passer un ensemble vide.

@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "id": "d3",
+  "nom": "maison effondrée",
+  "detail": "deux trous dans le pan sud, de part et d'autre de la souche qui a tenu; ruine de décor, au bord de la rue",
+  "emprise": {
+    "largeur": 6,
+    "profondeur": 7
+  },
+  "budget": 4200,
+  "niveaux": 1,
+  "finition": "crepi",
+  "couleurs": {
+    "murs": "enduit_lichen",
+    "toit": "tuile_eteinte",
+    "volets": "brun_passe",
+    "porte": "brun_passe"
+  },
+  "toit": {
+    "forme": "deux-pans",
+    "pente": 36,
+    "faitage": "est-ouest"
+  },
+  "porte": {
+    "facade": "nord",
+    "position": 0.5,
+    "modele": "condamnee"
+  },
+  "facades": {
+    "nord": {
+      "rdc": [
+        "porte"
+      ]
+    },
+    "sud": {
+      "rdc": [
+        "fenetre-clouee",
+        "fenetre-etoile"
+      ]
+    },
+    "est": {
+      "rdc": [
+        "fenetre-close"
+      ]
+    },
+    "ouest": {
+      "rdc": [
+        "fenetre-guingois"
+      ]
+    }
+  },
+  "options": [
+    {
+      "piece": "cheminee",
+      "forme": "souche",
+      "position": 0.5
+    }
+  ],
+  "abandon": {
+    "trous": [
+      {
+        "pan": "sud",
+        "u": -1.4,
+        "bas": 1.0,
+        "large": 1.8,
+        "haut": 2.6
+      },
+      {
+        "pan": "sud",
+        "u": 1.45,
+        "bas": 1.4,
+        "large": 1.6,
+        "haut": 3.0,
+        "faite": true
+      }
+    ],
+    "manque": 0.12,
+    "glisse": 0.18,
+    "creux": 0.18
+  }
+}

@@ -33,6 +33,15 @@ export function sceneFingerprint(root: Object3D): { meshes: number; hash: string
   return { meshes, hash: hash.digest('hex') };
 }
 
+/** Combien de maillages porte `root`. */
+export function meshCount(root: Object3D): number {
+  let meshes = 0;
+  root.traverse((object) => {
+    if (object instanceof Mesh) meshes += 1;
+  });
+  return meshes;
+}
+
 /** Un lieu monté comme par le moteur, toutes ses tuiles construites. */
 export async function buildEverything(content: Content, id: string): Promise<TiledPlace> {
   const { place } = await buildPlace(content, id);
