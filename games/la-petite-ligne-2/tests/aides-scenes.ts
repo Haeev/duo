@@ -33,12 +33,13 @@ export function aubruneContent(edit?: (files: Record<string, Json>) => void): Co
 /**
  * Aubrune dont il ne reste que les meubles à portée de la gare (45 m): même carte, mêmes habitants,
  * mêmes scènes. Un pas y coûte quatre fois moins: pour un long essai qui ne quitte pas la voie.
+ * `point`: le milieu du cercle gardé, pour une scène jouée ailleurs qu'à la gare.
  */
-export function stationOnly(content: Content): Content {
+export function stationOnly(content: Content, point = 'quai'): Content {
   const place = content.places[AUBRUNE];
-  const quay = place?.map.points.quai;
-  if (place === undefined || quay === undefined) throw new Error('gare absente');
-  const objects = place.map.objects.filter((o) => Math.hypot(o.x - quay.x, o.y - quay.y) < 45);
+  const middle = place?.map.points[point];
+  if (place === undefined || middle === undefined) throw new Error(`${point} absent`);
+  const objects = place.map.objects.filter((o) => Math.hypot(o.x - middle.x, o.y - middle.y) < 45);
   const map = { ...place.map, objects };
   return { ...content, places: { ...content.places, [AUBRUNE]: { ...place, map } } };
 }
