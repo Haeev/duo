@@ -17839,6 +17839,10 @@
 <circle cx="566.0" cy="329.6" r="2" fill="#2E2A26"/>
 <circle cx="570.4" cy="334.0" r="2" fill="#2E2A26"/>
 <circle cx="750.0" cy="509.6" r="2" fill="#2E2A26"/>
+<circle cx="214.0" cy="262.4" r="2" fill="#2E2A26"/>
+<circle cx="510.0" cy="473.6" r="2" fill="#2E2A26"/>
+<circle cx="510.0" cy="498.4" r="2" fill="#2E2A26"/>
+<circle cx="570.4" cy="334.0" r="2" fill="#2E2A26"/>
 <circle cx="584.0" cy="360.0" r="2" fill="#2E2A26"/>
 <circle cx="512.0" cy="630.0" r="2" fill="#2E2A26"/>
 <text x="6.0" y="688.0" font-family="DejaVu Sans" font-size="10" fill="#2E2A26" text-anchor="start">Vides à 12 h 15 (lieu, 4 px par m): vert &lt; 6,6 m de tout élément actif ou couloir de foule, orange au-delà, rouge au-dessus du seuil du type</text>

@@ -503,6 +503,30 @@ Trois lectures côte à côte (part des centres, plus grand vide, plus long traj
 | 22 h | pendant l'étape de l'histoire | 7 %, 8,2 m, 6 m | 27 %, 11,0 m, 21 m | 42 %, 8,1 m, 10 m | 50 %, 15,3 m, 43 m | 51 %, 6,6 m, 3 m | 21 %, 10,0 m, 45 m |
 <!-- genere:densite-variantes:fin -->
 
+D'autres moments, mêmes seuils (part des centres, plus grand vide). « Sans la foule » retire ses couloirs: à 22 h elle est réglée à 0,324 pour un seuil de 0,3. « Après une journée de jeu »: ce qui ne se prend qu'une fois par jour est pris.
+
+<!-- genere:densite-lectures:debut -->
+| Moment | place | boulevard | rue commerçante | rue secondaire | cour d'îlot | hall et quai de gare |
+|---|---|---|---|---|---|---|
+| mardi, 12 h 15 | 9 %, 7,4 m | 8 %, 10,8 m | 54 %, 5,7 m | 30 %, 13,8 m | 2 %, 6,6 m | 1 %, 10,0 m |
+| mardi, 18 h | 9 %, 7,4 m | 8 %, 10,8 m | 53 %, 5,7 m | 31 %, 13,8 m | 2 %, 6,6 m | 7 %, 7,8 m |
+| mardi, 22 h | 7 %, 8,2 m | 27 %, 11,0 m | 42 %, 8,1 m | 50 %, 15,3 m | 51 %, 6,6 m | 21 %, 10,0 m |
+| mardi, après une journée de jeu, 12 h 15 | 6 %, 7,4 m | 6 %, 10,8 m | 25 %, 5,7 m | 26 %, 13,8 m | 2 %, 6,6 m | 1 %, 10,0 m |
+| mardi, après une journée de jeu, 18 h | 6 %, 7,4 m | 6 %, 10,8 m | 25 %, 5,7 m | 27 %, 13,8 m | 2 %, 6,6 m | 7 %, 7,8 m |
+| mardi, après une journée de jeu, 22 h | 2 %, 8,2 m | 27 %, 11,0 m | 24 %, 8,1 m | 49 %, 15,3 m | 51 %, 6,6 m | 21 %, 10,0 m |
+| mardi, sans la foule, 22 h | 5 %, 9,2 m | 19 %, 11,0 m | 31 %, 9,2 m | 37 %, 15,3 m | 51 %, 6,6 m | 20 %, 10,0 m |
+| mardi, 22 h 30 | 5 %, 9,2 m | 13 %, 11,0 m | 31 %, 9,2 m | 36 %, 15,3 m | 51 %, 6,6 m | 20 %, 10,0 m |
+| dimanche, 10 h | 8 %, 8,0 m | 7 %, 10,8 m | 50 %, 5,7 m | 28 %, 13,8 m | 2 %, 6,6 m | 1 %, 10,0 m |
+| dimanche, 15 h | 9 %, 8,0 m | 8 %, 10,8 m | 49 %, 5,7 m | 27 %, 13,8 m | 2 %, 6,6 m | 1 %, 10,0 m |
+| dimanche, 19 h 15 | 9 %, 8,0 m | 1 %, 10,8 m | 53 %, 5,7 m | 23 %, 13,3 m | 2 %, 6,6 m | 7 %, 7,8 m |
+<!-- genere:densite-lectures:fin -->
+
+Ce que ces moments disent:
+
+- **La nuit tient par sa foule.** Sans elle, à 22 h, la rue commerçante passe de 42 à 31 %, la rue secondaire de 50 à 37, le boulevard de 27 à 19. À 22 h 30, la foule est descendue sous le seuil: c'est déjà ce qu'on lit. Restent la cour (51 %) et le hall (20 %), qui n'en dépendent pas.
+- **Après une journée de jeu, la rue de la Lampisterie perd la moitié de ses cadres** (54 à 25 %): son FAIRE est fait de choses à prendre une fois par jour. Il lui faut des gestes qui durent.
+- **Le dimanche ressemble au mardi**: presque aucune boutique n'a d'heures du dimanche, seul le marché ferme plus tôt.
+
 <!-- genere:densite-nuit:debut -->
 | À 22 h | place | boulevard | rue commerçante | rue secondaire | cour d'îlot | hall et quai de gare |
 |---|---|---|---|---|---|---|
@@ -511,7 +535,7 @@ Trois lectures côte à côte (part des centres, plus grand vide, plus long traj
 <!-- genere:densite-nuit:fin -->
 
 <!-- genere:densite-releve:debut -->
-Relevé du jeu: 416 vitrines, dont 104 sur un sol où l'on marche; clients assis: 0 à 7 h, 4 à 8 h 15, 13 à 12 h 15, 2 à 15 h, 12 à 18 h, 9 à 19 h 15, 6 à 20 h 45, 7 à 22 h. Empreinte `8014c428a959`.
+Relevé du jeu: 416 vitrines, dont 104 sur un sol où l'on marche; clients assis: 0 à 7 h, 4 à 8 h 15, 13 à 12 h 15, 2 à 15 h, 12 à 18 h, 9 à 19 h 15, 6 à 20 h 45, 7 à 22 h. Empreinte `f3bdb5eb0eb6`.
 <!-- genere:densite-releve:fin -->
 
 **La mesure a changé le 2026-12-29 (accord du client, question 68), puis s'est durcie le 30** (relecture VH01 à VH08). **Aucun seuil n'a bougé, aucun rayon, aucun cadre.**

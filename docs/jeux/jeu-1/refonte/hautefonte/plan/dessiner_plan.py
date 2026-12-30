@@ -3044,7 +3044,7 @@ POSES_DENSITE = [
      "l'ardoise de la marchande des quatre-saisons, au bord du trottoir, à cinq pas de ses cagettes: on lit les prix du jour de la rue"),
     ('fontaine-place-o', 'fontaine-de-ville', 102, 344.5, 0,
      "borne-fontaine de fonte au coin nord-ouest de la place, entre la boîte jaune et la station de fiacres: cochers et "
-     "voyageurs y boivent (la soif se soulage); à 2 m du chemin des fiacres: qui boit n'est pas dans la file"),
+     "voyageurs s'y débarbouillent; à 2 m du chemin des fiacres: qui s'y arrête n'est pas dans la file"),
     # Le parvis: le kiosque, la colonne de la sortie et les bancs y sont déjà; on ajoute ce qui attend les voyageurs.
     ('colonne-parvis-e', 'colonne-d-affiches', 150.5, 337.5, 0,
      "colonne d'affiches au bout est du parvis, au pied de la tour de l'Horloge, à l'entrée de la rue de l'Horloge: la "
@@ -3594,7 +3594,7 @@ def mobilier_densite(bats, noeuds, occupes_lieu):
                         lieu, rot_banc = _DENS_SANS_MUR[rid]
                         txt = {'banc': "banc de la %s, " + lieu % '' + ": on s'y assoit, on y joue un air; le trottoir garde 2 m libres",
                                'colonne-d-affiches': "colonne d'affiches de la %s, " + lieu % 'e' + ": programme du cabaret, fêtes, avis de la Compagnie, petites annonces (E21); on la lit en passant",
-                               'fontaine-de-ville': "borne-fontaine de fonte de la %s, " + lieu % 'e' + ": on y boit (la soif se soulage), une par rue, comme dans une vraie ville"}[typ] % r['nom']
+                               'fontaine-de-ville': "borne-fontaine de fonte de la %s, " + lieu % 'e' + ": on s'y débarbouille en passant, une par rue, comme dans une vraie ville"}[typ] % r['nom']
                         out.append({'id': 'ville-%s-%s-%d-%d' % (rid, typ.split('-')[0], int(trouve[0]), y_du_nom(trouve[1])),
                                     'type': typ, 'x': trouve[0], 'y': round(trouve[1] - LIEU_DY, 2), 'rotation': rot_banc if typ == 'banc' else 0,
                                     'pourquoi': '%s (%s)' % (txt, raison), 'acte': 1})
@@ -4191,6 +4191,7 @@ def apport_element(typ, briques, ident=''):
 
 
 JOUR_DENSITE = 'tuesday'            # la mesure se fait un mardi: un jour de semaine ordinaire
+_JOUR = [JOUR_DENSITE]              # le jour en cours de mesure: `lectures_densite` le met au dimanche, puis le rend
 
 
 def _vrai_a(condition, minute):
@@ -4200,7 +4201,7 @@ def _vrai_a(condition, minute):
         a, b = condition['from'], condition['to']
         return a <= minute < b if a < b else (minute >= a or minute < b)
     if k == 'weekday_is':
-        return JOUR_DENSITE in condition['weekdays']
+        return _JOUR[0] in condition['weekdays']
     if k == 'not':
         return not _vrai_a(condition['condition'], minute)
     if k in ('any', 'all'):
@@ -4273,7 +4274,7 @@ def elements_densite(proto, etape=False):
         out.append({'id': 'vitrine-' + w['id'], 'type': 'devanture', 'x': w['x'], 'y': w['y'], 'v': 1, 'f': 0, 'i': 0,
                     'etat': 'actif', 'manque': [], 'quand': quand})
     # Clients des terrasses, assis à l'heure mesurée (question 68).
-    for minute, assis in vivant['clients'].items():
+    for minute, assis in vivant['dimanche' if _JOUR[0] == 'sunday' else 'clients'].items():
         for k, c in enumerate(assis):
             out.append({'id': 'client-%s-%d' % (minute, k), 'type': 'client-de-terrasse', 'x': c['x'], 'y': c['y'], 'v': 1, 'f': 0,
                         'i': 0, 'etat': 'actif', 'manque': [], 'quand': [{'type': 'time_is', 'from': int(minute), 'to': int(minute) + 1}]})
@@ -4389,10 +4390,10 @@ def nuit_eclairee(proto):
     return {typ: (t_['ok'], t_['centres']) for typ, t_ in res['heures'][lib][2].items()}
 
 
-def mesurer_densite(proto, seulement_actifs=False, garder=lambda e: True, etape=False):
-    elems = [e for e in elements_densite(proto, etape) if (e['etat'] == 'actif' or not seulement_actifs) and garder(e)]
+def mesurer_densite(proto, seulement_actifs=False, garder=lambda e: True, etape=False, heures=None, avec_foule=True, change=lambda e: e):
+    elems = [change(e) for e in elements_densite(proto, etape) if (e['etat'] == 'actif' or not seulement_actifs) and garder(e)]
     cases = grille_densite(proto)
-    couloirs, zones_foule = couloirs_foule(proto['noeuds'])
+    couloirs, zones_foule = couloirs_foule(proto['noeuds']) if avec_foule else ([], {})
     # bande de chaque couloir, une fois
     bande = {}
     for c in couloirs:
@@ -4422,7 +4423,7 @@ def mesurer_densite(proto, seulement_actifs=False, garder=lambda e: True, etape=
     res = {'heures': {}, 'cases': cases, 'elements': elems}
     graphe_ = proto['aretes']
     noeuds = proto['noeuds']
-    for lib, minute in HEURES_DENSITE:
+    for lib, minute in heures or HEURES_DENSITE:
         nuit = minute >= NUIT_DES
         actifs = [c for c in couloirs if c['zone'] in zones_foule and _densite_foule(zones_foule[c['zone']], minute) >= FOULE_ACTIVE]
         foule = set()
@@ -4664,8 +4665,38 @@ def variantes_densite(res, proto):
     return '\n'.join(l)
 
 
-def tableaux_densite(res, res_moteur, deps, eclairee, variantes):
-    t = {'densite-variantes': variantes}
+# Ce que l'on ne prend qu'une fois par jour (un pour deux, ou un chacun): après une journée de jeu, il n'y a plus rien à y faire.
+BRIQUES_DU_JOUR = {'harvest', 'gather'}
+
+
+def lectures_densite(proto):
+    """D'autres moments que le tableau principal ne montre pas, sans seuil changé: le dimanche, la nuit sans sa foule (réglée à 0,324
+    à 22 h pour un seuil de 0,3), 22 h 30, et la ville quand les ressources du jour sont prises."""
+    fiches = _fiches_meubles()
+
+    def vide_du_jour(e):
+        briques = fiches.get(e['type'], [])
+        if not (e['type'].startswith('ressource-') or set(briques) & BRIQUES_DU_JOUR):
+            return e
+        autres = [b for b in briques if b not in BRIQUES_DU_JOUR]
+        _, f, i, _, _ = apport_element(e['type'], autres)
+        return {**e, 'f': f, 'i': i}
+    jour = [h for h in HEURES_DENSITE if h[0] in ('12 h 15', '18 h', '22 h')]
+    lignes = [('mardi', mesurer_densite(proto, heures=jour)), ('mardi, après une journée de jeu', mesurer_densite(proto, heures=jour, change=vide_du_jour)),
+              ('mardi, sans la foule', mesurer_densite(proto, heures=[('22 h', 1320)], avec_foule=False)), ('mardi', mesurer_densite(proto, heures=[('22 h 30', 1350)]))]
+    _JOUR[0] = 'sunday'
+    lignes.append(('dimanche', mesurer_densite(proto, heures=[('10 h', 600), ('15 h', 900), ('19 h 15', 1155)])))
+    _JOUR[0] = JOUR_DENSITE
+    types = [typ for typ in SEUILS_DENSITE if typ in lignes[0][1]['heures']['22 h'][2]]
+    l = ['| Moment | ' + ' | '.join(NOM_ENDROIT[typ] for typ in types) + ' |', '|---|' + '---|' * len(types)]
+    for nom, r_ in lignes:
+        for lib, h in r_['heures'].items():
+            l.append('| %s, %s | ' % (nom, lib) + ' | '.join('%d %%, %s m' % (round(100 * h[2][typ]['ok'] / max(1, h[2][typ]['centres'])), nombre(h[2][typ]['vide'][0], 1)) for typ in types) + ' |')
+    return '\n'.join(l)
+
+
+def tableaux_densite(res, res_moteur, deps, eclairee, variantes, lectures):
+    t = {'densite-variantes': variantes, 'densite-lectures': lectures}
     l = ['| À 22 h | ' + ' | '.join(NOM_ENDROIT[typ] for typ in SEUILS_DENSITE if typ in eclairee) + ' |', '|---|' + '---|' * sum(typ in eclairee for typ in SEUILS_DENSITE)]
     par_type = res['heures'][HEURES_DENSITE[-1][0]][2]
     for nom, vals in (('règle du cahier', {k: (v['ok'], v['centres']) for k, v in par_type.items()}), ("sans ce qui n'est dans aucune flaque de lumière", eclairee)):
@@ -4767,7 +4798,7 @@ def main():
         f.write(dessiner_chaleur(dens))
     if os.path.exists(os.path.join(ICI, 'plan.md')):
         t_ = tableaux(m)
-        t_.update(tableaux_densite(dens, dens_moteur, deps, nuit_eclairee(proto), variantes_densite(dens, proto)))
+        t_.update(tableaux_densite(dens, dens_moteur, deps, nuit_eclairee(proto), variantes_densite(dens, proto), lectures_densite(proto)))
         injecter(t_)
     for lib, typ, mes, txt in deps:
         print('DÉPASSEMENT (densité, %s, %s, %s): %s' % (lib, NOM_ENDROIT[typ], mes, txt))
