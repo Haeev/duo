@@ -11,7 +11,7 @@ const DATE = 'rendez-vous l’an prochain, le\u00a013 de l’automne (jour\u00a0
 const LONGEST = {
   bloque:
     '«\u00a0La main dans la pâte\u00a0»\u00a0: l’heure est passée. Quitte «\u00a0La répétition de la fanfare\u00a0» et appelle Maximilienne, la scène l’attend\u00a0: «\u00a0Va au portillon de la berge et barre le passage: appuie et tiens.\u00a0» Sinon, rendez-vous à\u00a023\u00a0h.',
-  'après, fête': `«\u00a0Les marmites de la place\u00a0»\u00a0: l’heure est passée. Finissez vite «\u00a0La répétition de la fanfare\u00a0». Sinon, fête manquée\u00a0: ${DATE}.`,
+  'après, fête': `«\u00a0Les marmites de la place\u00a0»\u00a0: l’heure est passée. Finissez «\u00a0La répétition de la fanfare\u00a0» avant 19\u00a0h. Sinon, fête manquée\u00a0: ${DATE}.`,
   arrêt: `«\u00a0Les marmites de la place\u00a0»\u00a0: l’heure est passée avant la fin. Ni vote, ni clôture, ni récompense cette fois\u00a0: ${DATE}.`,
 } as const;
 

@@ -7,10 +7,10 @@ import type { ReadonlyWorld } from '../../etat/monde';
 import { isLeaving } from '../../simulation/habitants/depart';
 import { trainFor } from '../../simulation/monde/marchepied';
 import { evaluateAll } from '../../simulation/regles/conditions';
-import { lastCallRuns, wayBack } from '../../simulation/scenes/attente';
+import { lastCallRuns, waitsUntil, wayBack } from '../../simulation/scenes/attente';
 import { agreeFor } from '../../simulation/dialogues/accords';
 import { fill } from '../textes';
-import { returnOf, returnText, type SceneReturn } from '../../simulation/quetes/retour';
+import { hourText, returnOf, returnText, type SceneReturn } from '../../simulation/quetes/retour';
 import { againKey } from './modele';
 import { HISTOIRE_TEXTS } from './textes';
 
@@ -117,6 +117,7 @@ export function pausedText(
         : '',
     nom: world.players[other].name,
     retour: back === null ? '' : returnText(back),
+    heure: hourText(waitsUntil({ world, content }, def)),
   });
 }
 
