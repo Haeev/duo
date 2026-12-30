@@ -44,7 +44,7 @@ Une fiche par meuble (`<id>.json`, gabarit `donnees/_gabarits/meuble.jsonc`, rec
 1. Duplique la fiche d'une bête du même modèle, ou `pnpm nouveau meuble biscotte`: une fiche par bête, un seul modèle pour toutes.
 2. `"neverFades": true`: elle ne s'efface jamais entre la caméra et un joueur (comme les habitants). Un décor plus haut que les épaules, lui, s'efface.
 3. `"coat": { "#EFE8DA": "#38332F", "#B5602F": "#38332F" }`: sa robe. À gauche une teinte du modèle, à droite celle qui la remplace; une teinte absente de la liste reste celle du modèle. Les teintes d'un modèle sont dans sa source (`assets-src/decors/`, `[robes]` et `[teintes]`).
-4. `"placeable": false`: une bête ne se range pas dans un sac. La robe se lit sur les objets de la carte, pas sur ceux que les joueurs posent.
+4. `"placeable": false`, obligatoire (le gabarit dit `true`): une bête ne se range pas dans un sac. La robe et les gestes se lisent sur les objets de la carte, pas sur ceux que les joueurs posent; une bête posable est refusée au chargement.
 5. Pose-la par l'Atelier, avec son `pourquoi`.
 6. Test court: `tests/bete-gabarit.test.ts` (des bêtes factices tirées du gabarit; il refuse aussi une robe qui nomme une teinte absente du modèle livré).
 

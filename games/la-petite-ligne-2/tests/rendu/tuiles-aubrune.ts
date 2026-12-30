@@ -65,10 +65,11 @@ export async function deliveredBuildings(): Promise<PlaceBuildings> {
   return buildings;
 }
 
-/** Monte un grand lieu de `content`, sans construire encore aucune tuile. */
+/** Monte un grand lieu de `content`, sans construire encore aucune tuile. `season`: l'hiver ou non. */
 export async function buildPlace(
   content: Content,
   id: string,
+  season: { readonly winter: boolean } = { winter: false },
 ): Promise<Pick<AubruneTiles, 'place' | 'models'>> {
   const buildings = await deliveredBuildings();
   const models = new DecorModels(DECOR_MANIFEST, (file) => parseFile(DECORS + file));
@@ -115,7 +116,7 @@ export async function buildPlace(
     place.interiors,
     { place: id, source: buildings },
     obstacles,
-    { geometryOf: (model) => models.geometryOf(model) },
+    { geometryOf: (model) => models.geometryOf(model), winter: () => season.winter },
     fences.length > 0,
     undefined,
     { crowd: place.crowd !== null, houses: tradingHouses(content, place) },

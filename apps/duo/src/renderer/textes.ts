@@ -382,6 +382,8 @@ export const t = {
   reglages: {
     titre: 'Réglages',
     affichage: 'Affichage',
+    aPropos: 'Version',
+    version: (version: string): string => fr`Tu as Duo ${version} sur cet ordinateur.`,
     pleinEcran: 'Plein écran',
     pleinEcranAide: (key: string): string =>
       fr`La touche ${key} fait la même chose à tout moment, même en partie. Duo s'en souvient au prochain lancement.`,
