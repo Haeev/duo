@@ -8,7 +8,7 @@ import { expect, test } from '@playwright/test';
 import { aimAt, placeAt, settle } from '../aides-e2e/contenu';
 import { readToEnd, talkScreen } from '../aides-e2e/conversation';
 import { startDuo, type Side } from '../aides-e2e/duo';
-import { crossings, pin, scaleTo, type Part } from '../aides-e2e/haut-de-lecran';
+import { crossings, longestDate, pin, scaleTo, type Part } from '../aides-e2e/haut-de-lecran';
 import { Journal, seats } from '../aides-e2e/prologue';
 
 test.use({ viewport: { width: 320, height: 180 } });
@@ -205,6 +205,7 @@ test('l’avis tient en trois lignes, et rien ne se croise en haut de l’écran
       if (node !== null) node.textContent = text;
     }
   });
+  await longestDate(guest);
   const all: string[] = [];
   // Au repos comme au plus fort du battement, les médaillons voisins ne se touchent pas.
   for (const width of [960, 1280, 1536])
@@ -389,6 +390,7 @@ test('quilles: l’avis laisse voir le niveau à bulle du lanceur', async ({ bro
       ['guetteur', guest, g],
     ] as const) {
       await expect(side.game().locator('.lpl-ui .need--zero')).toHaveCount(3, { timeout: 20_000 });
+      await longestDate(side);
       await side.game().evaluate(() => {
         const gain = document.querySelector<HTMLElement>('.lpl-ui .purse__gain');
         if (gain === null) throw new Error('pastille');

@@ -125,10 +125,10 @@
   "pourquoi": "au bout du vantail ouvert, côté chemin: c'est de là qu'on lit l'ardoise"
 },
 "indices": [
-  {"mot": "celle au ruban", "signe": "ruban"},
-  {"mot": "celle à la fleur", "signe": "fleur"},
-  {"mot": "celle qui a de la paille sur le dos", "signe": "paille"},
-  {"mot": "celle à la cloche fêlée", "signe": "cloche"}
+  {"mot": "celle au ruban", "signe": "ruban", "voir": "un ruban rouge au cou"},
+  {"mot": "celle à la fleur", "signe": "fleur", "voir": "une grosse fleur jaune derrière une corne"},
+  {"mot": "celle qui a de la paille sur le dos", "signe": "paille", "voir": "une botte de paille en travers du dos"},
+  {"mot": "celle à la cloche fêlée", "signe": "cloche", "voir": "une cloche au cou, et trois traits d'encre au-dessus à chaque tintement"}
 ],
 "fumier": {
   "eau": 15,

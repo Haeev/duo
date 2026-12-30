@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { stripComments } from '../outils/nouveau';
-import type { Content } from '../src/donnees/charger';
+import { loadContent, type Content } from '../src/donnees/charger';
 import type { ServiceDef } from '../src/donnees/schemas/service';
 import type { ServiceState } from '../src/etat/service';
 import { recall } from '../src/simulation/regles/memoire';
@@ -15,18 +15,32 @@ import { arrivalPlan, tipFor } from '../src/simulation/service/moteur';
 import { withClients } from '../src/rendu/service/clients';
 import { closedReason, serviceOf, serviceView } from '../src/simulation/service/lecture';
 import { SERVICE } from '../src/simulation/service/reglages';
-import { HAUTEFONTE, openHautefonte, resumed } from './aides-hautefonte';
+import { HAUTEFONTE, hautefonteFiles, resumed } from './aides-hautefonte';
 import { act, wait } from './aides-l3';
 import { createBench, FAST } from './aides-machine-lente';
-import { brasserieAt, HOOKS, SERVICE_ID, takeAprons } from './aides-midi';
+import { brasserieAt, brasserieOnly, HOOKS, SERVICE_ID, takeAprons } from './aides-midi';
 import { playService, standAt } from './aides-service';
 
 const NOON = 720;
 
+type Files = Awaited<ReturnType<typeof hautefonteFiles>>;
+/** Le lieu ne se fabrique qu'une fois pour tout le fichier; un essai en retouche une copie. */
+let files: Files;
 let content: Content;
+/** La brasserie seule: même service, cinq fois moins de calcul (`service-brasserie-seule`). */
+let alone: Content;
 beforeAll(async () => {
-  content = await openHautefonte();
+  files = await hautefonteFiles();
+  content = loadContent(files);
+  alone = brasserieOnly(content);
 }, 30_000);
+
+/** Le jeu avec Hautefonte ouvert, après cette retouche de ses fiches. */
+function edited(edit: (files: Files) => void): Content {
+  const copy = structuredClone(files);
+  edit(copy);
+  return loadContent(copy);
+}
 
 function def(from: Content = content): ServiceDef {
   const found = from.places[HAUTEFONTE]?.services[SERVICE_ID];
@@ -45,7 +59,7 @@ const refusals = (events: readonly GameEvent[]): string[] =>
   of(events, 'refused').map((e) => e.reason);
 
 function opened(minutes = NOON, salle: 0 | 1 = 0, seed = 7): Sim {
-  const sim = brasserieAt(content, minutes, { seed });
+  const sim = brasserieAt(alone, minutes, { seed });
   takeAprons(sim, salle);
   expect(stateOf(sim).phase).toBe('open');
   return sim;
@@ -359,7 +373,7 @@ describe('règles', () => {
 });
 
 describe('le gabarit d’un type de client', () => {
-  it('copié tel quel dans clients/, il paraît en service sans autre changement', async () => {
+  it('copié tel quel dans clients/, il paraît en service sans autre changement', () => {
     const template = JSON.parse(
       stripComments(
         readFileSync(
@@ -368,10 +382,10 @@ describe('le gabarit d’un type de client', () => {
         ),
       ),
     ) as Record<string, unknown>;
-    const added = await openHautefonte((files) => {
+    const added = edited((files) => {
       files[`lieux/${HAUTEFONTE}/clients/exemple-client.json`] = template;
     });
-    const sim = brasserieAt(added, NOON);
+    const sim = brasserieAt(brasserieOnly(added), NOON);
     takeAprons(sim);
     let seen: string | null = null;
     const { events } = playService(sim, undefined, (s) => {

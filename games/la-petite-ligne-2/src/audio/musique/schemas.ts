@@ -179,6 +179,11 @@ export const MusicTableSchema = v.strictObject({
     /** Descente du train: le thème d'arrivée attend la fin du bruit du train qui s'arrête (s). */
     trainStopSeconds: v.pipe(FiniteSchema, v.minValue(0), v.maxValue(20)),
     /**
+     * Laissé à chaque machine pour dire son noir après l'arrivée, puis à l'heure annoncée du thème
+     * pour lui parvenir (s).
+     */
+    themeNoticeSeconds: v.exactOptional(v.pipe(FiniteSchema, v.minValue(0.1), v.maxValue(5)), 0.5),
+    /**
      * Des jingles nés à moins de cet écart (s), seul le plus important sonne. Les quêtes ne se
      * relisent pas à chaque pas: la fin d'une suite arrive jusqu'à 0,2 s après sa dernière étape.
      */

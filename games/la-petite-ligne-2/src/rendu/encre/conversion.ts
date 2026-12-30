@@ -253,6 +253,9 @@ export function inkTag(geometry: BufferGeometry, options: InkTagOptions = {}): B
   }
   const fire = options.kind === KIND.fire ? fireTongues(position, part, count, min, max) : null;
   if (fire !== null) for (let p = 0; p < count; p++) if (fire[p] !== 1) kinds[p] = KIND.flame;
+  // Pour un sol ou une eau, le quatrième nombre est la distance à la rive (0: loin de toute eau):
+  // un numéro de morceau à sa place y dessinait l'écume d'une berge.
+  const flat = options.kind === KIND.ground || options.kind === KIND.water;
   const ink = new Float32Array(position.count * 4);
   for (let i = 0; i < position.count; i++) {
     const p = part[i] ?? 0;
@@ -261,7 +264,7 @@ export function inkTag(geometry: BufferGeometry, options: InkTagOptions = {}): B
       ink[i * 4] = fireHeight(position.getY(i), min[p * 3 + 1] ?? 0, max[p * 3 + 1] ?? 0);
     ink[i * 4 + 1] = pieceCode;
     ink[i * 4 + 2] = kinds[p] ?? 0;
-    ink[i * 4 + 3] = codes[p] ?? 1;
+    ink[i * 4 + 3] = flat ? 0 : (codes[p] ?? 1);
   }
   geometry.setAttribute('aInk', new Float32BufferAttribute(ink, 4));
   return geometry;

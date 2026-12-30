@@ -11,9 +11,19 @@
  *
  * Un objet à champs fixes (`album`: `f` et `h`) s'aplatit en chemins (`album.f`, `album.h`), lus
  * dans le schéma: sans cela, une prise de plus renverrait tout l'album.
+ *
+ * Dans une suite, les étapes franchies et les mains partent par leur rang dans la fiche. L'invité
+ * garde la forme reçue et ne la déplie qu'une fois les fiches des lieux ouverts chargées.
  */
 import * as v from 'valibot';
-import { ProgressSchema, type ProgressState } from '../etat/progression';
+import type { Content } from '../donnees/charger';
+import { IdSchema, IntSchema } from '../donnees/schemas/communs';
+import {
+  ProgressSchema,
+  QuestSchema,
+  WorkKeySchema,
+  type ProgressState,
+} from '../etat/progression';
 import {
   createKeyedAssembler,
   KeyedPartSchema,
@@ -54,6 +64,107 @@ function shapeOf(schema: unknown): Shape | null {
   return shape;
 }
 
+type Quest = ProgressState['quests'][string];
+type Hands = NonNullable<Quest['work']>[string];
+
+const RankSchema = v.pipe(IntSchema, v.minValue(0));
+/** Une suite qui voyage: ce que la fiche connaît par son rang, le reste par son nom. */
+const QuestWireSchema = v.strictObject({
+  ...QuestSchema.entries,
+  passed: v.exactOptional(v.array(v.union([RankSchema, IdSchema]))),
+  work: v.exactOptional(
+    v.union([
+      // Une étape: son rang et ses mains en un nombre. Un plat, une étape sans fiche: clé et mains.
+      v.array(
+        v.union([
+          RankSchema,
+          v.strictTuple([WorkKeySchema, QuestSchema.entries.work.wrapped.value]),
+        ]),
+      ),
+      QuestSchema.entries.work.wrapped,
+    ]),
+  ),
+});
+type QuestWire = v.InferOutput<typeof QuestWireSchema>;
+const ProgressWireSchema = v.strictObject({
+  ...ProgressSchema.entries,
+  quests: v.record(IdSchema, QuestWireSchema),
+});
+type ProgressWire = v.InferOutput<typeof ProgressWireSchema>;
+
+/** Les mains d'une étape, en un chiffre: l'ordre dit qui a fini en dernier. */
+const HANDS: readonly Hands[] = [[0], [1], [0, 1], [1, 0]];
+
+/**
+ * Les étapes d'une suite dans l'ordre de sa fiche, cherchée dans les lieux ouverts de cette même
+ * progression: l'invité ne montre rien avant d'avoir chargé leurs fiches (`invite.ts`), et les deux
+ * machines ont les mêmes. `null`: pas de fiche ici.
+ */
+function stepsOf(content: Content, opened: readonly string[], quest: string): string[] | null {
+  for (const place of opened) {
+    const line = content.places[place]?.quests[quest];
+    if (line !== undefined) return line.chapters.flatMap((c) => c.steps.map((s) => s.id));
+  }
+  return null;
+}
+
+function packQuest(quest: Quest, steps: readonly string[]): QuestWire {
+  const { passed, work, ...rest } = quest;
+  const rankOf = (step: string): number => steps.indexOf(step);
+  return {
+    ...rest,
+    ...(passed === undefined
+      ? {}
+      : { passed: passed.map((step) => (rankOf(step) < 0 ? step : rankOf(step))) }),
+    ...(work === undefined
+      ? {}
+      : {
+          work: Object.entries(work).map(([key, hands]): number | [string, Hands] => {
+            const code = HANDS.findIndex((h) => h.join() === hands.join());
+            return code < 0 || rankOf(key) < 0 ? [key, hands] : rankOf(key) * HANDS.length + code;
+          }),
+        }),
+  };
+}
+
+/** L'inverse; `null`: un rang que ces fiches n'ont pas (lieu pas encore chargé). */
+function unpackQuest(wire: QuestWire, steps: readonly string[] | null): Quest | null {
+  const { passed, work, ...rest } = wire;
+  const quest: Quest = { ...rest };
+  if (passed !== undefined) {
+    quest.passed = [];
+    for (const one of passed) {
+      const step = typeof one === 'number' ? steps?.[one] : one;
+      if (step === undefined) return null;
+      quest.passed.push(step);
+    }
+  }
+  if (work !== undefined && !Array.isArray(work)) quest.work = work;
+  else if (work !== undefined) {
+    quest.work = {};
+    for (const one of work) {
+      const [key, hands] =
+        typeof one === 'number'
+          ? [steps?.[Math.floor(one / HANDS.length)], HANDS[one % HANDS.length]]
+          : one;
+      if (key === undefined || hands === undefined) return null;
+      quest.work[key] = [...hands];
+    }
+  }
+  return quest;
+}
+
+/** La progression reçue, dépliée; `null` tant qu'une fiche manque. */
+function unpackProgress(wire: ProgressWire, content: Content | undefined): ProgressState | null {
+  const quests: ProgressState['quests'] = {};
+  for (const [id, one] of Object.entries(wire.quests)) {
+    const quest = unpackQuest(one, content ? stepsOf(content, wire.opened, id) : null);
+    if (quest === null) return null;
+    quests[id] = quest;
+  }
+  return { ...wire, quests };
+}
+
 const PROGRESS_SHAPE: Shape = shapeOf(ProgressSchema) ?? {};
 
 function flatten(value: Doc, shape: Shape, prefix: string, out: Doc): void {
@@ -81,10 +192,20 @@ function unflatten(doc: Doc, shape: Shape, prefix: string, used: Set<string>): D
   return out;
 }
 
-/** La progression telle qu'elle part: un champ par chemin, sans copie des valeurs. */
-export function progressDoc(progress: ProgressState): Doc {
+/**
+ * La progression telle qu'elle part: un champ par chemin, sans copie des valeurs. Sans contenu, ou
+ * pour une suite d'un lieu pas chargé, les étapes gardent leurs noms.
+ */
+export function progressDoc(progress: ProgressState, content?: Content): Doc {
   const out: Doc = {};
   flatten(progress, PROGRESS_SHAPE, '', out);
+  if (content !== undefined)
+    out.quests = Object.fromEntries(
+      Object.entries(progress.quests).map(([id, quest]) => {
+        const steps = stepsOf(content, progress.opened, id);
+        return [id, steps === null ? quest : packQuest(quest, steps)];
+      }),
+    );
   return out;
 }
 
@@ -112,10 +233,11 @@ export function progressParts(
   baseRev: number,
   tick: number,
   partBytes: number,
+  content?: Content,
 ): ProgressPart[] {
   return keyedParts(
-    previous === null ? null : progressDoc(previous),
-    progressDoc(current),
+    previous === null ? null : progressDoc(previous, content),
+    progressDoc(current, content),
     { target: PROGRESS_TARGET, rev, baseRev, tick },
     partBytes,
   ).parts;
@@ -123,14 +245,21 @@ export function progressParts(
 
 /** Côté invité: assemble les révisions dans l'ordre; une révision orpheline attend la prochaine complète. */
 export interface ProgressAssembler {
-  /** Renvoie la progression quand une révision vient d'être complétée et validée, sinon `null`. */
+  /**
+   * Renvoie la progression quand une révision vient d'être complétée et validée, sinon `null`; `null`
+   * aussi tant qu'une fiche de ses lieux manque (`current` la rendra une fois chargée).
+   */
   receive(part: ProgressPart): ProgressState | null;
   current(): ProgressState | null;
+  /** Les lieux ouverts de la dernière révision reçue: ceux dont `current` a besoin. `null`: aucune. */
+  opened(): readonly string[] | null;
 }
 
-export function createProgressAssembler(): ProgressAssembler {
+export function createProgressAssembler(content?: Content): ProgressAssembler {
+  let wire: ProgressWire | null = null;
+  let checked: ProgressWire | null = null;
+  /** `wire` dépliée; refaite à chaque révision. */
   let published: ProgressState | null = null;
-  let checked: ProgressState | null = null;
   // L'assembleur garde le document à plat (les différences s'y appliquent) et ne retient une
   // révision que si la progression qu'elle donne passe le schéma entier; le contrôle met de côté
   // la progression validée pour ne pas la valider deux fois.
@@ -138,27 +267,29 @@ export function createProgressAssembler(): ProgressAssembler {
     v.pipe(
       v.record(v.string(), v.unknown()),
       v.check((doc) => {
-        const parsed = v.safeParse(ProgressSchema, progressOfDoc(doc));
+        const parsed = v.safeParse(ProgressWireSchema, progressOfDoc(doc));
         checked = parsed.success ? parsed.output : null;
         return parsed.success;
       }),
     ),
   );
-  const takeChecked = (): ProgressState | null => {
-    const state = checked;
-    checked = null;
-    return state;
+  const current = (): ProgressState | null => {
+    if (published === null && wire !== null) published = unpackProgress(wire, content);
+    return published;
   };
   return {
     receive(part) {
       const done = keyed.receive(part);
-      const state = takeChecked();
-      if (done === null || state === null) return null;
-      published = state;
-      return published;
+      const next = checked;
+      checked = null;
+      if (done === null || next === null) return null;
+      wire = next;
+      published = null;
+      return current();
     },
-    current() {
-      return published;
+    current,
+    opened() {
+      return wire?.opened ?? null;
     },
   };
 }

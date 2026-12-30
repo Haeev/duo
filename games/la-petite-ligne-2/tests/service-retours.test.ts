@@ -219,6 +219,26 @@ it('GD02: la proposition reste abaissée jusqu’à deux réussites de suite, le
   expect(proposedStars(sim, def())).toEqual({ stars: 3, eased: false });
 });
 
+it('JP03: raté plus haut, choisi aux flèches, la proposition abaissée ne remonte pas', () => {
+  const sim = brasserieAt(content, NOON, { wins: STARS_AT[4] });
+  const miss = (choose: number): number => {
+    standAt(sim, 0, HOOKS.salle);
+    standAt(sim, 1, HOOKS.cuisine);
+    act(sim, 0, { type: 'act' });
+    const { stars } = stateOf(sim);
+    for (let i = 0; i < choose; i++) act(sim, 0, { type: 'service_pick', step: 1 });
+    act(sim, 1, { type: 'act' });
+    finish(sim, 0);
+    sim.world.common.day += 1;
+    sim.world.minutes = NOON;
+    return stars;
+  };
+  // Quatre, quatre, puis trois et deux ratés: la proposition descend. À quatre, elle y reste.
+  expect([miss(0), miss(0), miss(0), miss(2)]).toEqual([4, 4, 3, 2]);
+  expect(proposedStars(sim, def()).stars).toBe(2);
+  expect(fact(sim, 'baisse')).toBe(2);
+});
+
 describe('le soir (GD05, GD06)', () => {
   it('l’ouverture dit le créneau puis le niveau, et midi garde son mot', () => {
     const start = (stars: number, session: string | null): string =>
@@ -342,6 +362,81 @@ describe('partie reprise en plein service (GE01)', () => {
     }
     expect((end - start) / planned).toBeGreaterThan(0.99);
   }, 20_000);
+
+  /** L'hôte au travail, l'invité au noir `seconds` s, puis la lumière revient. */
+  function workThrough(seconds: number, start: (sim: Sim) => void): Sim {
+    const sim = calling();
+    start(sim);
+    act(sim, 1, { type: 'picture', ready: false });
+    wait(sim, seconds);
+    return sim;
+  }
+  const light = (sim: Sim): void => {
+    act(sim, 1, { type: 'picture', ready: true });
+    act(sim, 0);
+  };
+
+  it('le travail de celui qui voit attend avec le service, et finit (JP01)', () => {
+    const sim = workThrough(8, (s) => {
+      const table = stateOf(s).clients.find((c) => c.state === 'calling')?.table ?? 0;
+      standAt(s, 0, def().room.tables[table - 1]?.table ?? '');
+      act(s, 0, { type: 'act' });
+      expect(stateOf(s).work[0]?.kind).toBe('order');
+    });
+    expect(sim.world.players[0].gesture?.clip).toBe(SERVICE.work.order.clip);
+    light(sim);
+    const work = stateOf(sim).work[0];
+    expect(work?.kind).toBe('order');
+    expect(sim.world.players[0].gesture?.until).toBe(work?.until);
+    expect(stateOf(sim).tickets).toHaveLength(0);
+    wait(sim, SERVICE.work.order.seconds + 0.1);
+    expect(stateOf(sim).tickets).toHaveLength(1);
+    expect(stateOf(sim).tally.by[0].orders).toBe(1);
+    expect(sim.world.players[0].gesture).toBeNull();
+  });
+
+  /** Un plat à cuire, et l'hôte en cuisine qui en commence le geste. */
+  function cooking(s: Sim): void {
+    const state = stateOf(s);
+    state.posts = ['cuisine', 'salle'];
+    const dish = Object.values(content.recipes).find(
+      (r) => r.service !== undefined && r.station !== 'counter',
+    );
+    state.tickets.push({
+      ...{ id: 30, client: 99, dish: dish?.id ?? '', plain: false, state: 'todo', station: null },
+      ...{ grade: 0, garnished: false, until: 0, orphan: false, changed: false, rushed: false },
+    });
+    standAt(s, 0, def().room.cook[0] ?? '');
+    act(s, 0, { type: 'act' });
+    expect(state.work[0]?.kind).toBe('gesture');
+  }
+
+  it('le mini-jeu commencé garde sa clé: il ne repart pas de zéro (JP01)', () => {
+    let since = 0;
+    const sim = workThrough(DARK_WAIT_SECONDS - 2, (s) => {
+      cooking(s);
+      since = stateOf(s).work[0]?.since ?? 0;
+      // Presque au bout du délai: le geste se lèverait pendant le noir.
+      const work = stateOf(s).work[0];
+      if (work === null) throw new Error('aucun travail');
+      work.until = s.world.tick + 2 * SIM_HZ;
+      Object.assign(s.world.players[0].gesture ?? {}, { until: work.until + 1 });
+    });
+    light(sim);
+    expect(stateOf(sim).work[0]).toMatchObject({ kind: 'gesture', since });
+    expect(stateOf(sim).tickets.find((t) => t.id === 30)?.state).toBe('gesture');
+  });
+
+  it('une note rendue au noir compte, et le plat cuit sa durée une fois la lumière revenue (JP02)', () => {
+    const sim = workThrough(5, cooking);
+    act(sim, 0, { type: 'service_gesture', grade: 3 });
+    wait(sim, 4);
+    const ticket = stateOf(sim).tickets.find((t) => t.id === 30);
+    expect(ticket).toMatchObject({ state: 'cooking', grade: 3 });
+    light(sim);
+    const cook = (ticket?.until ?? 0) - sim.world.tick;
+    expect(cook / SIM_HZ).toBeCloseTo(SERVICE.dish.cook, 0);
+  });
 
   it('l’appui de celui qui voit attend, et le dit', () => {
     const { sim } = darkFor(1);

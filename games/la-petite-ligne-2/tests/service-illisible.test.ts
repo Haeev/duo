@@ -25,8 +25,8 @@ beforeAll(async () => {
   city = await openHautefonte();
 }, 30_000);
 
-/** Sans fiche, ou sans lieu dit par elle. */
-const SHORT = SAVE_TEXTS.lostService.replace('{where}', '').replace('{kept}', SAVE_TEXTS.keptRest);
+/** Sans fiche: ni lieu, ni tabliers à reprendre. */
+const SHORT = `Le service en cours n’a pas pu être repris. ${SAVE_TEXTS.keptRest}`;
 
 interface Raw {
   places: Record<string, Record<string, unknown>>;
@@ -67,7 +67,23 @@ describe('un service sauvé illisible', () => {
     });
     const back = restoreWorld(city, { dataSchema: DATA_SCHEMA, data }, MEMBERS);
     expect(back.notice?.message).toMatch(
-      /^Le service en cours à la brasserie n’a pas pu être repris\. Reprenez vos tabliers/,
+      /^Le service en cours à la brasserie n’a pas pu être repris\. /,
+    );
+  });
+
+  it.each([
+    ['à midi et quart', 735, 0, 'Reprenez vos tabliers pour en commencer un autre.'],
+    ['à 13 h 30, sans le service du soir', 810, 0, 'Revenez demain pour en faire un autre.'],
+    ['à 13 h 30, à quatre étoiles', 810, 7, 'Le prochain commence aujourd’hui à 19 h.'],
+  ])('%s: dit quand en refaire un (GT02, JC05)', (_, minutes, wins, next) => {
+    const { world } = brasserieAt(city, minutes, { wins });
+    const data = JSON.parse(JSON.stringify(snapshotOf(world, city).data)) as Raw;
+    Object.assign(data.places[HAUTEFONTE] ?? {}, {
+      service: { id: 'midi-pile', champ: 'inconnu', tally: { tips: 100 } },
+    });
+    const back = restoreWorld(city, { dataSchema: DATA_SCHEMA, data }, MEMBERS);
+    expect(back.notice?.message.replaceAll('\u00a0', ' ')).toBe(
+      `Le service en cours à la brasserie n’a pas pu être repris. ${next} ${SAVE_TEXTS.keptTips}`,
     );
   });
 
@@ -143,7 +159,13 @@ describe('un service sauvé illisible', () => {
       open({ 'midi-pile': { ...def, room: { ...def.room, tables: [table] } } }),
       open({ 'midi-pile': { ...def, levels: def.levels.filter(({ stars }) => stars === 5) } }),
       open(place.services, { recipes: {} }),
+      // Un horaire changé: il fermerait au premier pas, compté comme raté (JC03).
+      open({ 'midi-pile': { ...def, from: 600, lastStart: 660, to: 700 } }),
     ];
+    // Restaurant disparu: aucun tablier à reprendre, aucun lendemain promis (JC05).
+    expect(cases[0]?.notice?.message).toBe(
+      `Le service en cours n’a pas pu être repris. ${SAVE_TEXTS.keptTips}`,
+    );
     for (const back of cases) {
       expect(back.world.places[HAUTEFONTE]?.service).toBeUndefined();
       expect(back.lost).toEqual([{ place: HAUTEFONTE, service: 'midi-pile', tips }]);

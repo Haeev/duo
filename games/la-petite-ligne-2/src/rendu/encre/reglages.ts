@@ -406,7 +406,9 @@ export const INK_SETTINGS = {
    * - `pavedFine`: mailles par mètre du second bruit qui déchire le bord des plaques (il coupe
    *   les pierres en travers: plus de damier pierre par pierre); `pavedFineShare`: son poids.
    * - `soilPatch`: mailles par mètre des plaques de neige sur la terre d'un meuble (planche de
-   *   jardin), au grain de celles du sol; sa part est celle de `snowByLayer.dirt`.
+   *   jardin), au grain de celles du sol; sa part est celle de la même couche du sol
+   *   (`snowByLayer`); `soilSpread` donne à ces plaques l'écart du bruit du sol, donc la même part
+   *   blanchie qu'au pré voisin.
    * - `shoreTop`: hauteur (m, le pré est à 0) sous laquelle une berge reste sans neige, au bord de
    *   l'eau; la terre nue d'un coteau, peinte comme elle mais plus haute, la prend.
    * - `jointLead`: avance de la neige dans les joints d'un dallage et sur les bordures (elle s'y
@@ -429,6 +431,7 @@ export const INK_SETTINGS = {
     pavedFine: 2.3,
     pavedFineShare: 0.35,
     soilPatch: 3.2,
+    soilSpread: 0.366,
     shoreTop: -0.1,
     jointLead: 0.3,
     stoneSplit: 0.14,

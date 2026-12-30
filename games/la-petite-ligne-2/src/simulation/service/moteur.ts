@@ -20,7 +20,7 @@ import type { ServiceClient, ServiceState, ServiceTicket, ServiceWork } from '..
 import { ASSIST, assistFactor } from '../aide/index';
 import { playerInterior } from '../lieux/portes';
 import { SIM_DT, SIM_HZ } from '../noyau/constantes';
-import { holdInTheDark } from '../voyage/noir';
+import { DARK_WAIT_SECONDS, holdInTheDark } from '../voyage/noir';
 import type { Intent } from '../noyau/entrees';
 import { startGesture } from '../noyau/gestes';
 import type { GameSystem, SimContext } from '../noyau/systemes';
@@ -47,6 +47,7 @@ import {
   recordKey,
   serviceKey,
   servicesPlayed,
+  serviceTick,
   slotKey,
   tableObject,
 } from './lecture';
@@ -573,7 +574,8 @@ function finishGesture(sim: SimContext, run: Running, player: PlayerIndex, grade
           Object.assign(t, {
             state: 'cooking',
             grade: note,
-            until: sim.world.tick + ticks(cookSeconds(run.def, state.stars)),
+            // Note rendue pendant le noir: il cuit quand le service reprend.
+            until: serviceTick(state, sim.world.tick) + ticks(cookSeconds(run.def, state.stars)),
           } satisfies Partial<ServiceTicket>);
     } else plate(sim, run, player, ticket);
   } else if (current.ticket === null)
@@ -586,7 +588,7 @@ function plate(sim: SimContext, run: Running, player: PlayerIndex, ticket: Servi
   run.state.plates.clean = Math.max(0, run.state.plates.clean - 1);
   ticket.state = 'plated';
   ticket.station = null;
-  ticket.until = sim.world.tick + ticks(SERVICE.dish.cold);
+  ticket.until = serviceTick(run.state, sim.world.tick) + ticks(SERVICE.dish.cold);
   run.state.carry[player] = { what: 'plate', ticket: ticket.id };
 }
 
@@ -1114,8 +1116,12 @@ function close(
     } else if (!training) {
       bump(sim, key(m.failed), 'duo');
       remember(sim, key(m.streak), 0, 'duo');
-      if (fails() >= SERVICE.easeAfter)
-        remember(sim, key(m.lowered), Math.max(1, state.stars - 1), 'duo');
+      if (fails() >= SERVICE.easeAfter) {
+        // Raté plus haut, choisi aux flèches: la proposition ne remonte pas sur un échec.
+        const held = recall(world, key(m.lowered))?.v;
+        const most = typeof held === 'number' && held > 0 ? held : state.stars;
+        remember(sim, key(m.lowered), Math.max(1, Math.min(most, state.stars - 1)), 'duo');
+      }
     }
     const forgotten = state.tickets.find((t) => t.state === 'pass');
     if (forgotten !== undefined && recall(world, key(m.bell)) === null) {
@@ -1299,6 +1305,17 @@ function stepSurprises(sim: SimContext, run: Running): boolean {
   return true;
 }
 
+/** Celui qui voit garde son geste tant que le service attend: sinon il se lèverait, travail perdu. */
+function keepWorking(sim: SimContext, state: ServiceState): void {
+  const { tick } = sim.world;
+  for (const p of PLAYERS) {
+    const { gesture } = sim.world.players[p];
+    if (state.work[p] === null || gesture === null || gesture.until > tick + SIM_HZ) continue;
+    gesture.until = tick + ticks(DARK_WAIT_SECONDS);
+    sim.touch('players');
+  }
+}
+
 /**
  * Tant que l'image d'un joueur est au noir (une partie reprise), le service l'attend: personne ne
  * perd patience, rien ne cuit. La lumière revenue, ses échéances partent d'autant plus tard.
@@ -1307,6 +1324,7 @@ function waitForLight(sim: SimContext, state: ServiceState): boolean {
   const before = state.heldAt;
   const { held, shift } = holdInTheDark(sim, state);
   if (state.heldAt !== before) sim.touch('place');
+  if (held) keepWorking(sim, state);
   if (shift === 0) return held;
   state.held = (state.held ?? 0) + shift;
   state.start += shift;
@@ -1316,10 +1334,16 @@ function waitForLight(sim: SimContext, state: ServiceState): boolean {
     c.until += shift;
   }
   for (const t of state.tickets) t.until += shift;
-  for (const w of state.work) {
+  for (const p of PLAYERS) {
+    const w = state.work[p];
     if (w === null) continue;
-    w.since += shift;
+    // Un mini-jeu se reconnaît à son début: déplacé, il repartirait de zéro à l'écran.
+    if (w.kind !== 'gesture') w.since += shift;
     w.until += shift;
+    const { gesture } = sim.world.players[p];
+    if (gesture === null) continue;
+    gesture.until = w.until + (w.kind === 'gesture' ? 1 : 0);
+    sim.touch('players');
   }
   if (state.swap !== null) state.swap.until += shift;
   for (const p of PLAYERS) {

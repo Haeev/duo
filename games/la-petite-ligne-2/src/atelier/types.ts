@@ -476,6 +476,11 @@ export interface ViewOptions {
    * Le canevas ne la contient pas: l'image est une capture de la page (`outils/atelier/serveur.ts`).
    */
   readonly interface?: boolean;
+  /**
+   * L'eau, le vent et les nuages au même instant à chaque fois: deux images du même endroit se
+   * comparent alors point par point. L'horloge part de zéro: la session rouvre sa page d'abord.
+   */
+  readonly fige?: boolean;
 }
 
 /** Un objet dans le cadre, tel que le diagnostic le liste. */
