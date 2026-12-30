@@ -3152,6 +3152,8 @@ POSES_DENSITE += [
      "la manchette du jour, tournée vers le passant (sud), au coin sud-est du kiosque de Nanou, à côté du guichet: on la lit en achetant son journal (E24)"),
     ('pigeons-place', 'poste-a-pigeons', 117, 366.5, 0,
      "pigeons de la place, au pied de la borne-fontaine du terre-plein, là où l'eau goutte: on leur émiette du pain en remplissant sa gourde (E34)"),
+    ('ardoise-terrasse', 'ardoise-de-boutique', 137.5, 361.5, 3,
+     "ardoise de la terrasse de la brasserie, devant ses jardinières, tournée vers la place (ouest): le plat du jour; elle rentre avec les chaises, à 23 h"),
     ('avis-objets-trouves', 'panneau-d-affichage', 155.5, 334.5, 3,
      "avis des objets trouvés contre la face ouest de la tour de l'Horloge (vue): le guichet est derrière, sur le quai 9"),
     ('direction-place-so', 'poteau-indicateur', 117.5, 377.5, 0,
@@ -3199,6 +3201,7 @@ POSES_DENSITE += [
     ('sud-candelabre', 'candelabre', 199.5, 428.5, 0, "candélabre du terre-plein, au sud de la rue du Terminus"),
     ('sud-voiture', 'fiacre', 196, 437, 2, "voiture du chantier Belair, le long du terre-plein, tournée vers la ville (nord): elle a livré les sacs et attend de repartir"),
     ('station-banc-1', 'banc-de-ville', 199.5, 401.5, 3, "banc du terre-plein, tourné vers les tilleuls (ouest), au bout de la traversée du dépôt: on y attend sa voiture"),
+    ('station-banc-2', 'banc-de-ville', 199.5, 407, 3, "second banc du terre-plein, entre la grille du tilleul et la borne-fontaine, tourné vers la station (ouest)"),
     ('sud-banc', 'banc-de-ville', 199.5, 431, 3, "banc du terre-plein sud, tourné vers les tilleuls (ouest)"),
     ('sud-sacs-1', 'sacs-de-farine', 199.5, 439.5, 0, "sacs de plâtre du chantier Belair, déchargés au bout du boulevard barré par la palissade"),
     ('sud-sacs-2', 'sacs-de-farine', 200.5, 439.5, 0, "seconde pile de sacs de plâtre du chantier"),
@@ -3486,7 +3489,7 @@ A_LIRE = {
     'avis-palissade-compagnie': 'avis-de-belair', 'aiguilleurs-avis': 'avis-de-belair', 'bd-n-avis': 'avis-de-la-compagnie',
     'avis-bout-quai': 'avis-de-la-compagnie', 'depot-service': 'avis-des-tramways', 'tramways-tarifs': 'avis-des-tramways',
     'tramways-avis': 'avis-des-tramways', 'avis-remise': 'avis-de-la-cour', 'ardoise-lessive': 'ardoise-de-lessive',
-    'buffet-ardoise': 'ardoise-de-cafe', 'kiosque-ardoise': 'ardoise-de-magasin',
+    'ardoise-terrasse': 'ardoise-de-cafe', 'buffet-ardoise': 'ardoise-de-cafe', 'kiosque-ardoise': 'ardoise-de-magasin',
     'ardoise-marchande': 'ardoise-de-marche', 'gateaux-ardoise': 'ardoise-de-marche', 'marche-ardoise-1': 'ardoise-de-marche',
     'marche-ardoise-2': 'ardoise-de-marche', 'ardoise-buvette': 'ardoise-de-marche', 'compagnie-ardoise-soir': 'ardoise-de-marche',
     'direction-porche': 'poteau-de-rue', 'direction-place-so': 'poteau-de-rue', 'direction-lampisterie': 'poteau-de-rue',
@@ -3500,7 +3503,7 @@ QUAND |= {pid: 'etals-ouverts' for pid in (
 QUAND |= {pid: 'buvette-ouverte' for pid in ('buvette-quai-9', 'cagette-buvette', 'ardoise-buvette')}
 QUAND['caisse-bd'] = 'boutiques-ouvertes'
 QUAND['kiosque-ardoise'] = 'kiosque-ouvert'
-QUAND['buffet-ardoise'] = 'terrasses-servies'
+QUAND |= {pid: 'terrasses-servies' for pid in ('buffet-ardoise', 'ardoise-terrasse')}
 QUAND |= {pid: 'marche-ouvert' for pid in (
     'marche-tonneau', 'marche-caisse', 'marche-etal-1', 'marche-cagette-1', 'marche-cagette-2', 'marche-cagette-5',
     'marche-sacs-1', 'marche-ardoise-1', 'marche-cagette-3', 'marche-etal-2', 'marche-cagette-4', 'marche-cagette-6', 'marche-ardoise-2')}
