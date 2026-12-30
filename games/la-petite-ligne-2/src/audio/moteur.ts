@@ -13,7 +13,7 @@ import type { RandomSource } from '@duo/sdk/sim';
 import type { GameView } from '../session';
 import type { BabbleInfo } from '../interface/dialogue';
 import type { GameEvent } from '../simulation/noyau/evenements';
-import { systemHere } from './arrivees';
+import { systemAt, systemHere } from './arrivees';
 import { aboardLayer, layerGains, onlyLayer } from './ambiance';
 import { Babbler } from './babil';
 import { dbToGain, place, type Placement } from './espace';
@@ -25,7 +25,7 @@ import { heldPick, heldValue, JointTracker, type JointHit } from './tenus';
 import { CATEGORIES, type Category, type SoundDef } from './schemas';
 import type { AudioTables } from './table';
 import { generalVolumeOf } from './general';
-import { Whereabouts } from './musique/contexte';
+import { LISTENING, Whereabouts } from './musique/contexte';
 import { changedFields, keepFields } from '../plateforme/champs-valides';
 
 /** Ce que le moteur demande à la plateforme audio (le module `audio` du SDK le fournit). */
@@ -69,9 +69,15 @@ export interface AudioEngine {
   };
   /** Résolu quand les fichiers de départ sont décodés. */
   ready(): Promise<void>;
+  /**
+   * À attendre avant la première image: partie reprise en ville, le premier geste n'y est pas muet.
+   * Borné par `townWaitSeconds` (`donnees/ecoute.json`); ailleurs, résolu tout de suite.
+   */
+  readyToOpen(): Promise<void>;
   dispose(): void;
 }
 
+const DONE = Promise.resolve();
 const ZERO_PLACEMENT: Placement = { gain: 1, pan: 0, audible: true };
 
 interface ActiveVoice {
@@ -127,7 +133,7 @@ export function createAudioEngine(options: AudioEngineOptions): AudioEngine {
       return ctx.decodeAudioData(await response.arrayBuffer());
     });
   const wanted = new Set<string>();
-  /** Fichiers des sons tardifs, par système (`arrivees.ts`): chargés à son arrivée. */
+  /** Fichiers des sons tardifs, par système (`arrivees.ts`): chargés là où ils servent, rendus au départ. */
   const late = new Map<string, Set<string>>();
   for (const { files, system } of Object.values(tables.sounds)) {
     if (system === undefined) for (const file of files) wanted.add(file);
@@ -154,13 +160,35 @@ export function createAudioEngine(options: AudioEngineOptions): AudioEngine {
     ).then(() => undefined);
   const loading = fetchAll(wanted);
 
-  /** Les sons tardifs dont le système vient d'arriver. */
-  function fetchLate(): void {
+  /** Sons tardifs déjà demandés: en cours de décodage, ou là. */
+  const lateState = new Map<string, 'loading' | 'loaded'>();
+
+  /** Servent-ils là où l'on est, ou là où un joueur monte en train pour aller ? */
+  function lateWanted(system: string): boolean {
+    const common = view.world()?.common;
+    if (common === undefined) return systemHere(system, view.content);
+    const to = common.travel?.to;
+    return (
+      systemAt(system, view.content, common.place) ||
+      (to !== undefined && systemAt(system, view.content, to))
+    );
+  }
+
+  /** Demande les sons tardifs du lieu, rend ceux du lieu quitté (ce qui sonne encore finit seul). */
+  function followPlace(): Promise<void> {
+    const coming: Promise<void>[] = [];
     for (const [system, files] of late) {
-      if (!systemHere(system, view.content)) continue;
-      late.delete(system);
-      void fetchAll(files);
+      const state = lateState.get(system);
+      if (lateWanted(system)) {
+        if (state !== undefined) continue;
+        lateState.set(system, 'loading');
+        coming.push(fetchAll(files).then(() => void lateState.set(system, 'loaded')));
+      } else if (state === 'loaded') {
+        lateState.delete(system);
+        for (const file of files) if (!wanted.has(file)) buffers.delete(file);
+      }
     }
+    return coming.length === 0 ? DONE : Promise.all(coming).then(() => undefined);
   }
 
   // --- Lecture ----------------------------------------------------------------------------
@@ -472,7 +500,7 @@ export function createAudioEngine(options: AudioEngineOptions): AudioEngine {
     if (disposed) return;
     const world = view.world();
     const local = view.localIndex();
-    if (late.size > 0) fetchLate();
+    void followPlace();
     updateHeld(world);
     if (world === null || local === null) return;
     if (world.common.phase === 'day') {
@@ -521,6 +549,24 @@ export function createAudioEngine(options: AudioEngineOptions): AudioEngine {
     },
     stats: () => ({ loaded: buffers.size, missing, voices: active.size }),
     ready: () => loading,
+    async readyToOpen() {
+      const place = view.world()?.common.place;
+      if (place === undefined) return;
+      if (![...late.keys()].some((system) => systemAt(system, view.content, place))) return;
+      const wait = LISTENING.table.townWaitSeconds;
+      const first = await Promise.race([
+        followPlace().then(() => true),
+        new Promise<boolean>((resolve) => {
+          setTimeout(() => {
+            resolve(false);
+          }, wait * 1000);
+        }),
+      ]);
+      if (!first)
+        warn(
+          `audio: sons de la ville pas prêts après ${String(wait)} s, la partie s’ouvre sans eux`,
+        );
+    },
     dispose() {
       disposed = true;
       unsubscribe();
