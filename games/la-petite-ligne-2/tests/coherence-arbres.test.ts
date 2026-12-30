@@ -2,6 +2,8 @@
 // logique »): un tronc sur une terre, ou sur un pavé où son pied tient; jamais sur une chaussée ni
 // sur des rails. La carte est factice: une bande par nature, un arbre posé par cas.
 import { describe, expect, it } from 'vitest';
+import { fabriquer } from '../outils/lieu/chaine';
+import { chargerContexte, dossierPlan, lirePlan } from '../outils/lieu/source';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -175,5 +177,16 @@ describe('arbres de la vraie carte d’Aubrune', () => {
     const { arbres, diagnostics } = await arbresDuLieu('aubrune');
     expect(arbres).toBeGreaterThan(10);
     expect(diagnostics.filter((d) => d.gravite === 'erreur')).toEqual([]);
+  }, 60_000);
+});
+
+describe('le saule de la berge, sur la vraie carte d’Aubrune', () => {
+  it('dans l’eau à son ancienne place, au sec à la nouvelle', async () => {
+    const fab = await fabriquer(lirePlan(dossierPlan('aubrune')), chargerContexte('aubrune'));
+    const vraie = JSON.parse(fab.fichiers.get('carte.json') ?? '{}') as CarteArbres;
+    const saule = (x: number, y: number) =>
+      controlerArbres({ ...vraie, objects: [arbre(x, y)] }, FICHES).map((d) => d.raison);
+    expect(saule(228, 128.6)).toEqual(['tronc dans l’eau (eau)']);
+    expect(saule(231.5, 128.4)).toEqual([]);
   }, 60_000);
 });
