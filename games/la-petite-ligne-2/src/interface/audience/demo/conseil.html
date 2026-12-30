@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>La Petite Ligne (refonte): prototype gris du conseil à deux postes</title>
+    <style>
+      body {
+        margin: 0;
+        height: 100vh;
+        overflow: hidden;
+        background: #bbb;
+        color: #222;
+        font: 16px/1.35 sans-serif;
+      }
+      #salle {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 62%;
+        height: 100%;
+      }
+      #poste {
+        position: absolute;
+        right: 0;
+        top: 0;
+        width: 38%;
+        height: 100%;
+        box-sizing: border-box;
+        padding: 16px;
+        background: #ddd;
+        overflow: auto;
+      }
+      #salle > * {
+        position: absolute;
+        transform: translate(-50%, -50%);
+        box-sizing: border-box;
+        text-align: center;
+      }
+      .siege {
+        width: 104px;
+        padding: 10px 4px;
+        border: 2px solid #666;
+        background: #e6e6e6;
+        font-size: 13px;
+      }
+      .siege.demande {
+        border-color: #000;
+        background: #fff;
+        font-weight: bold;
+      }
+      .siege.cornet {
+        outline: 4px dashed #000;
+      }
+      .meuble {
+        width: 170px;
+        padding: 12px 4px;
+        border: 2px dashed #666;
+        font-size: 13px;
+      }
+      .corps {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: #8a8a8a;
+      }
+      .corps.moi {
+        background: #111;
+      }
+      .boite {
+        margin: 0 0 12px;
+        padding: 10px 12px;
+        border: 2px solid #444;
+        background: #fff;
+      }
+      .boite b {
+        display: block;
+        font-size: 13px;
+      }
+      .choix {
+        padding: 4px 8px;
+      }
+      .choix.ici {
+        background: #222;
+        color: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="salle"></div>
+    <div id="poste"></div>
+    <script type="module" src="./conseil.ts"></script>
+  </body>
+</html>
