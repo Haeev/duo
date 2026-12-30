@@ -305,7 +305,10 @@ export interface GameRenderer {
    * marcher, ni agir, ni lire (`main.ts`). Propre à chaque machine.
    */
   veiled(): boolean;
-  /** Le lot du tram n'a pas pu être lu: un voyageur ne verra pas sa rame tant qu'il ne se lit pas. */
+  /**
+   * Le lot de code du tram n'a pas pu être lu: un voyageur ne verra pas sa rame tant qu'il ne se lit
+   * pas. Un modèle de rame manquant ne compte pas: la rame se montre alors en forme simple.
+   */
   rideFailed(): boolean;
   /**
    * Le joueur ne voit pas ce que ses touches viseraient: au noir (`veiled`), ou pendant qu'une porte

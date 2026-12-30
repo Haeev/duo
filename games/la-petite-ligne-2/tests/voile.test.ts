@@ -11,17 +11,17 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-it('retient l’interface tant que l’image est au noir, et n’en dit mot qu’au bout d’une seconde', () => {
+it('retient l’interface tant que l’image est au noir, et n’en dit mot qu’au bout d’un instant', () => {
   const veil = createVeil(document.body);
   const sign = document.body.lastElementChild as HTMLElement;
-  expect(veil.frame(true, 0.4)).toBe(true);
+  expect(veil.frame(true, 0.3)).toBe(true);
   expect(sign.hidden).toBe(true);
-  veil.frame(true, 0.7);
+  veil.frame(true, 0.2);
   expect(sign.hidden).toBe(false);
   expect(sign.textContent).toContain('décor');
   expect(veil.frame(false, 0.1)).toBe(false);
   expect(sign.hidden).toBe(true);
-  veil.frame(true, 0.4);
+  veil.frame(true, 0.3);
   expect(sign.hidden).toBe(true);
 });
 
