@@ -140,6 +140,8 @@ Le cycle: chaque `poser`, `deplacer`, `tourner` ou `retirer` s'applique **en mé
 
 Une place se décrit en coordonnées (`--x --y --rotation`) ou en relations, combinables; la commande rend la position trouvée et le chemin suivi (`resolutions[].explication`).
 
+**Regarder autour avant de poser** (demande du client, 2026-12-30): rien devant une porte, une fenêtre, une vitrine ou un passage, rien qui coupe une enseigne; `voir --cible x,y` avant, `comparer` après. Dehors, `comparer` signale ce qui gêne la porte d'un bâtiment (règle `porte-batiment`).
+
 | Option                                                     | Effet                                                                                                    |
 | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
 | `--contre-mur nord\|est\|sud\|ouest [--le-long m\|milieu]` | dos au mur; le long du mur, à `m` du bout ouest (ou nord), au milieu sinon                               |

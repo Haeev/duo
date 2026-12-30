@@ -10,6 +10,7 @@
 import * as v from 'valibot';
 import { PLACED_MAX } from '../etat/lieu';
 import { CentsSchema } from '../donnees/schemas/communs';
+import { unpackFacts } from './faits';
 import { ServiceStateSchema } from '../etat/service';
 import { DATA_SCHEMA, WorldSchema, type WorldState } from '../etat/monde';
 
@@ -150,6 +151,18 @@ function withoutBrokenServices(data: unknown): { data: unknown; lost: LostServic
   return lost.length === 0 ? { data, lost } : { data: { ...data, places }, lost };
 }
 
+/**
+ * Rend à la mémoire des faits sa forme de jeu; `null` si elle est abîmée. Une sauvegarde sans
+ * `facts` porte `memory` telle quelle: toutes celles d'avant le format 3, et les premières du
+ * format 3, jamais publiées.
+ */
+function withFacts(data: unknown): unknown {
+  if (!isRecord(data) || !isRecord(data.progress) || !('facts' in data.progress)) return data;
+  const { facts, ...progress } = data.progress;
+  const memory = unpackFacts(facts);
+  return memory === null ? null : { ...data, progress: { ...progress, memory } };
+}
+
 /** Première version où une étape ouverte retient qui y a mis la main. */
 const HANDS_SINCE = 3;
 /** Les parties lues d'une version qui ne le retenait pas. Rien n'en est écrit dans l'état. */
@@ -212,7 +225,9 @@ export function readSave(
       };
     }
   }
-  const { data: cleared, lost } = withoutBrokenServices(stowSurplus(data, bears));
+  const whole = withFacts(data);
+  if (whole === null) return { ok: false, kind: 'damaged', reason: 'progress.facts: illisible' };
+  const { data: cleared, lost } = withoutBrokenServices(stowSurplus(whole, bears));
   const parsed = v.safeParse(WorldSchema, cleared);
   if (!parsed.success) {
     const issue = parsed.issues[0];

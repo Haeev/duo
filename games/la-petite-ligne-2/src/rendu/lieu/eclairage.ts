@@ -551,10 +551,12 @@ export function hearthLamp(
   pool: HearthPool,
   seatX: number,
   seatZ: number,
+  /** Sol du bâtiment (m). */
+  base = 0,
 ): HearthLamp {
   return {
     x: window.x + window.nx * pool.recul,
-    y: pool.hauteur,
+    y: pool.hauteur + base,
     z: window.z + window.nz * pool.recul,
     radius: pool.rayon,
     full: pool.rayon,

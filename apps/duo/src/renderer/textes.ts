@@ -1096,7 +1096,7 @@ export function gameToastText(kind: GameToastKind, game: string, version: string
     case 'install-unsupported':
       return fr`${game} demande une version plus récente de Duo.`;
     case 'install-busy':
-      return fr`Ferme le salon ou termine la partie avant d'installer un jeu.`;
+      return fr`Sors du salon ou termine la partie avant d'installer un jeu.`;
     case 'install-failed':
       return fr`L'installation n'a pas abouti. Vérifie la place sur le disque, puis réessaie.`;
     case 'install-settling':
