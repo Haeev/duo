@@ -15458,3 +15458,95 @@ Rejoués sur le résultat fusionné: huit fichiers d'essais (flammes de Combe, a
 **Non mesuré encore**: le poids de démarrage après le lot I (l'équipe annonce 2 184 octets de plus). Les contrôles rapides 101 partent sur cette tête.
 
 **Décisions prises**: le trait du marchepied du tramway se cache quand la caisse s'efface devant le joueur (défaut vu par l'équipe sur sa planche 49); la bulle « Parler » se posera au-dessus de la tête d'un habitant et non sur son visage (constat du lot A, tranche à part); dans l'histoire de Combe, un geste à deux remplit le creux de douze minutes relevé par l'équipe.
+
+## Contrôles rapides 101, second essai à l'aveugle du conseil, trois lots de Combe (15 h 54)
+
+**Contrôles rapides 101** sur 9857087ba1a9 (fin 15 h 48): 25 sur 25 à 0. Démarrage: 2 629 971 octets en 49 lots, reste 70 029 (plafond 2 700 000 inchangé). Données: 3 345 486 octets, marge 324 530. Ils ne couvrent pas les trois lots ci-dessous.
+
+**Second essai à l'aveugle de la fiche du conseil d'Hautefonte** (fiche récrite 952c858cee25; seize lecteurs, tous des modèles, aucun du premier essai; glossaire refait sans lire la scène). Réussite d'un joueur seul, sur six:
+
+| Question | 1 | 2 | 3 | 4 | 5 | 6 | 8 |
+|---|---|---|---|---|---|---|---|
+| Pupitre seul | 3 | 1 | 0 | 0 | 4 | 0 | 0 |
+| Salle seule | 0 | 5 | 3 | 0 | 0 | 0 | 0 |
+| Les deux moitiés (sur 4) | 4 | 4 | 4 | 4 | 4 | 4 | 4 |
+
+Dix moitiés sur quatorze passent la règle de la fiche (ratée plus d'une fois sur deux), deux sont à la limite (pupitre 1, salle 3), deux tombent encore (pupitre 5, salle 2). Avec les deux moitiés, la bonne paire sort 28 fois sur 28. Renvoyé à l'auteur pour une retouche étroite; transmis au prototype. Limite: cela mesure ce qui se devine, pas ce qui amuse. Détail: résultats gardés hors dépôt par la maître.
+
+**Trois lots entrés** (fusions à blanc: 0 conflit, 0 lien, aucun plafond):
+
+| Lot | Sha | Contrôle fait par la maître |
+|---|---|---|
+| Histoire de Combe: huitième veilleuse, Noël d'Aglaé, date reportée dans les dossiers 02, 04, 06, 07 | 00e439dbb19b | 5 documents. Les dossiers 04, 06 et 07 racontent encore l'ancienne version: une ligne d'avertissement en tête est demandée. |
+| Lampes de porte éteintes à Combe, déclarées dans le plan | 227de4c61e6e | 14 fichiers, aucun essai existant touché. Essai neuf rejoué vert. |
+| Relief: calcul du talus allégé, chemin de l'annexe | 0f6a1948882c | 8 fichiers. Une ligne retirée de `tests/aides-combe.ts` (la fabrication de Combe faite une fois par fichier d'essais, le contenu reste neuf à chaque appel): acceptée. Deux valeurs de `plan/dehors/chemins.json` changées à la main: l'Atelier n'enregistre pas les chemins, manque de l'outil à combler. |
+
+Rejoués sur le résultat fusionné: onze fichiers d'essais (lampes de porte, flammes, étages, relief, Combe), 79 sur 79. Portes, abords, arbres et intérieurs de Combe: 0 erreur, 0 alerte. `lieu aubrune --verifier`: 0 erreur. verifier-depot: 7 861 fichiers, aucun problème.
+
+**Écart constaté**: l'équipe du relief annonce le cas « un lieu plat est prêt tout de suite » ramené à 5,5 s chez elle. Chez la maître, joué seul: 9,1 s, et « son sol reste au ras du plan » d'Aubrune: 8,3 s, pour une règle de 8 s par cas. Pas pire qu'avant le lot (9,2 s), mais pas réglé: renvoyé.
+
+**Photos de nuit de Combe faites par la maître sur l'ensemble** (23 h, `outils/planche-relief.ts`): la Grand-Rue et la placette sont noires, les deux joueurs se lisent, le sol se lit mal (gris moyen de l'image 40 et 44 sur 255). Le quai est éclairé par les lanternes d'Émile et un brasero brûle sur la placette: les deux sont voulus et leur raison est écrite au plan (`plan/dehors/mobilier.json`: « une des douze lanternes d'Émile », « le seul feu du village ») et dans `ambiance.md` (section 9 et tableau des lumières). J'avais d'abord cru à un oubli: vérifié dans le plan avant de renvoyer quoi que ce soit. Reste un défaut d'image: une lanterne du quai allumée garde un globe gris terne alors qu'elle éclaire.
+
+**Décisions**: de nuit à Combe, chaque joueur portera un falot de garde (lumière courte, visible sur le personnage, déclarée par lieu), plutôt qu'un halo sans cause; l'écart au plancher de clarté CA-C05 en Grand-Rue est une dette datée tant que Combe est fermée, le critère ne bouge pas. Au bord des cartes, une bande de sol en pente remplacera le trait fin (la table du fond passe sous la carte: la remonter recouvre la rivière). Avant de publier le format 3 des sauvegardes: la table de reprise des cinq scènes qui ont changé de longueur depuis la 0.24.0, confiée au réseau, avant `hush`.
+
+## Troisième essai à l'aveugle du conseil, quatre lots de documents, treize scènes à reporter (15 h 59)
+
+**Entrés** (documents seuls, fusions à blanc 0 conflit): fiche du conseil retouchée (636e08ddd4eb), relevé des vides de la pente de Combe (08dbbd77a267), histoire de Combe avec l'avertissement en tête des anciens dossiers (3746909f6a3f), fiche du falot et dette de clarté datée (5f02345cf7ea). verifier-depot: 7 862 fichiers, aucun problème. Tête poussée: de19ca08382f.
+
+**Troisième essai à l'aveugle** (questions 1, 2, 3 et 5 retouchées; seize lecteurs, des modèles, encore différents). Réussite d'un joueur seul, sur six: pupitre 5, 0, 0, 0; salle 0, 0, 2, 0. Avec les deux moitiés: 16 sur 16. Sept moitiés sur huit passent. Le pupitre de la 1 tombe (5 sur 6): en retournant la bonne phrase, l'auteur a retourné le défaut; le couple sait d'où vient « levée à 22 h 15 » et la prend par association avec un papier. Renvoyé pour une retouche étroite; cette seule moitié sera réessayée.
+
+**Sauvegardes de la 0.24.0: treize scènes et non cinq.** L'équipe du réseau, chargée de vérifier le constat de l'histoire d'Aubrune contre le tag publié, trouve treize scènes de longueur changée, et deux pièges que la longueur ne montre pas (par lecture, à prouver par essai): dans « la pendule repart », un effet a changé de place, et reprendre au même texte le sauterait (la pendule resterait arrêtée); dans « le concert du quai », la version publiée écrit « train en gare » au début et l'efface à la fin, la nouvelle n'y touche plus: une partie arrêtée au milieu le garderait vrai pour toujours. Consigne donnée: la comparaison fait foi et non la table du document, les deux pièges prouvés rouge d'abord sur des parties fabriquées avec le code publié, recherche des autres effets déplacés dans toutes les scènes. Rien n'est publié avant que ce lot soit entré et rejoué par la maître.
+
+**Vides de la pente de Combe** (relevé de l'équipe, six vues regardées par la maître): 9,8 m au bout du quai, 8,5 m au sentier et au pied de l'escalier, pour 6,9 m sur la place d'Aubrune déjà jugée trop vide. Neuf objets proposés ramènent le pire à 7,2 m: accord donné, avec un objectif de 6 m et d'une chose à faire dans chaque vue, donc un second jet.
+
+**Décisions**: le falot se porte à la ceinture; sa lumière se code et se prouve sur un lieu factice, et ne se déclare à Combe qu'avec son modèle (sinon c'est un halo sans cause); la nouvelle mesure de clarté pour un lieu noir reste une proposition datée, le critère du cahier ne bouge pas tant que la preuve n'est pas faite.
+
+## Demande du client: finir l'en-cours, ne rien commencer, s'arrêter au prochain état jouable (16 h 02)
+
+Mots du client: « laisse chaque agent finir ce qu'il fait, et au prochain checkpoint où le jeu est jouable arrête-toi, donc tu finis uniquement ce qui doit être fini mais ne commence rien de nouveau, on va économiser des tokens ».
+
+Appliqué à 16 h 01: quatorze sous-sessions actives prévenues (finir ce qui est déjà écrit au plus petit état cohérent et vert, confirmer, lister le non commencé, veille; pas de sous-agent). Les sous-sessions en veille ne sont pas réveillées.
+
+- Entré juste avant: la retouche du pupitre de la question 1 du conseil (a9efff67fa61, documents). **Non essayée**: le quatrième essai à l'aveugle était prêt, il n'est pas lancé. À la reprise: cette seule moitié, neuf lecteurs.
+- Ce qui doit être fini pour un état jouable et publiable: la reprise des sauvegardes de la 0.24.0 (treize scènes, réseau), puis une suite complète verte sur l'ensemble final.
+- Non commencé et reporté à la reprise, sauf si l'équipe l'avait déjà en main: le falot, la bande de sol au bord des cartes, le second jet de la pente de Combe, la bulle « Parler » au-dessus de la tête, le trait du marchepied caché, les corrections de Duo non entamées, le modèle du falot (jamais commandé), la correction de la table des scènes dans le document de l'histoire d'Aubrune, la présence de Rosalie au conseil (recommandation de l'auteur: la garder, une remplaçante le samedi; non tranché).
+
+## Deux lots finis par leurs équipes: prototype S1 de Combe, pente de Combe (16 h 05)
+
+| Lot | Sha | Contrôle fait par la maître |
+|---|---|---|
+| Prototype gris de la première scène de peur de Combe | 91a147619fa0 | Fichiers neufs seulement (`src/simulation/cable/`, `src/interface/cable/`, deux fichiers d'essais, quatre captures, README); aucun import depuis le jeu. Essais rejoués: 20 sur 20; tsc 0. Une capture regardée (le poste qui tient la poignée, le poste qui lit). Mesures de l'équipe, par robots: 128,5 s; rien à percevoir pendant 72,5 s pour qui tient et 69,1 s pour qui lit. À trancher à la reprise: le geste de tenir revient à garder une touche enfoncée, critère de rejet de la fiche. |
+| Pente de Combe entre la Grand-Rue et la gare | 584b0398b924 | 22 objets au plan, chacun avec son pourquoi; deux meubles neufs en données seules (malle qu'on ouvre une fois, poulailler qu'on fouille une fois) et leur essai. Aucun essai existant touché, aucun plafond. Rejoués: dix fichiers d'essais de Combe et du catalogue, 78 sur 78. Cohérence de Combe: 0 erreur, 0 alerte, 0 exception. Planches regardées de près (quatorze vignettes et les six vues refaites): rien devant l'escalier ni sur la chaussée de la rampe, rien qui flotte; l'équipe a d'elle-même retiré deux rochers qui montraient leur dessous sur la pente. |
+
+Vides de la pente, mesure de l'équipe, avant puis après: 9,8 / 6,0 m au bout du quai; 8,5 / 5,0 au sentier; 8,5 / 5,6 au pied de l'escalier; 8,2 / 4,6 au milieu; 8,1 / 5,6 en haut de la rampe; 6,0 / 5,0 en bas. Non remesuré par la maître. Écart dit par l'équipe: poses faites par l'Atelier mais en coordonnées tirées de la mesure, pas en relation.
+
+Restes vus sur les planches, pour la reprise: la chaise de l'aiguilleur est seule dans l'herbe, loin de sa cabine; les vues 4 à 6 n'ont à faire que des ramassages; le mur amont de la rampe est encore en dents de scie tant que le lot du relief (b92d6940c, annoncé) n'est pas entré.
+
+## Trois lots finis: tramway entré, place d'Aubrune renvoyée, falot gardé sur sa branche (16 h 07)
+
+- **Tramway 5a9320157: entré.** Le trait du marchepied ne se montre que si la caisse de la portière est pleine; un cas de plus dans l'essai « la rame visée », aucune ligne d'essai existante changée. Essai rejoué: 14 sur 14. Planche 50 regardée: quand le tram s'efface devant le joueur, plus de cadre vide. Non rejoué par l'équipe sur ce sha: la suite entière, le contrôle du lieu, les huit parcours à deux navigateurs.
+- **Place d'Aubrune 5a97e1efa (petites tâches): pas entré.** Planche de près regardée et propre (abreuvoir, panneau d'affichage, étal sous condition), vide annoncé de 6,9 à 5,6 m. Fusion à blanc: un conflit dans `docs/production/atelier/catalogue.md`. Renvoyé à l'équipe pour fusion de la tête et nouvelle confirmation. Son compte rendu signale un rouge sous charge dans sa suite (`circulation-sim`, délai de 20 s dépassé, vert joué seul): à surveiller dans la suite finale.
+- **Falot, tranche 1, 3c2b3fa339b0 (ambiance de Combe): confirmé par essais ciblés, gardé sur sa branche.** Aucun lieu ne le déclare; il touche `src/rendu/moteur.ts` en quatre endroits, son branchement n'est prouvé que par une planche, un défaut est connu au quai, et il pèse 1 249 octets au démarrage. Rien de cela ne sert l'état jouable de cette étape: il entrera à la reprise, avec son modèle (noeud `held-lantern` dans `en-main.glb`, origine au crochet, couleurs par sommets) et sa tranche 2. Mesure de l'équipe à 23 h: sol à 1,5 m du joueur de 12,6 à 24 en Grand-Rue.
+
+## Lot H: corrections de la revue de Duo, entré (16 h 09)
+
+- **032b6a4f5a83: entré, en avance rapide** (le lot avait fusionné la tête b92cabdab4ed). 18 fichiers, tous dans `apps/duo` et `docs/`; rien dans `games/`, `packages/` ni `outils/`.
+- **Lignes retirées d'essais existants, lues une par une.** `revue-lot-h-15`: les deux lignes convenues (le fichier tenu est désigné par son chemin entier et plus par son seul nom). `revue-lot-h-37`: l'attente fixe de 300 ms remplacée par une affirmation (une relecture du catalogue a bien eu lieu), et l'appel `duo({...})` déplié pour compter ces relectures. Cette dernière ligne n'était pas annoncée avant; l'équipe l'a dite après. Acceptée: même appel, un essai plus strict. Aucun plafond ni délai changé (`testTimeout` de 20 s déjà en place, repris tel quel dans le fichier neuf `revue-lot-h-38`).
+- **Rejoué par la maître:** les trois fichiers d'essais touchés ou neufs, 34 sur 34 en 24 s; `pnpm typecheck` de l'application à 0; contrôle du dépôt et tirets à 0.
+- **Annoncé par l'équipe, non rejoué par la maître:** série complète verte sur 8b1134b88 (application 903 sur 903, bout en bout 195 sur 195, face à une vraie 0.4.0 7 sur 7); non rejouée sur le sha final, qui n'ajoute que la fusion de la tête.
+- **Non commencé, pour la reprise:** GP04 et GF03 (deux essais de bout en bout), la limite de LE05 (si la version récente retombe, Duo ne propose pas encore de lui-même l'ancienne gardée: à trancher, un choix proposé au joueur et jamais un retour automatique), la relecture de cette tranche par des tiers. Duo 0.5.0 n'est donc pas prête à publier.
+
+## Place d'Aubrune (petites tâches, tâche 39): entrée (16 h 11)
+
+- **34151afa989f: entré.** L'équipe a fusionné la tête et refabriqué `catalogue.md` par sa commande: fusion à blanc sans conflit. Trois objets au plan, chacun avec son pourquoi: l'abreuvoir des bêtes à un mètre de la pompe (le bac de la pompe reste aux seaux des habitants), le panneau des avis du bourg au bord nord (sorti du feuillage qui le cachait), l'étal de l'épicerie sous la condition « café rouvert ». Deux fiches de meubles neuves sur des modèles existants. Aucun essai touché, aucun plafond.
+- **Rejoué par la maître:** essais du catalogue et des gabarits 42 sur 42; cohérence d'Aubrune 0 erreur, portes et abords 0 alerte (les 6 alertes d'intérieurs sont antérieures, le lot ne touche que le dehors); `lieu aubrune --verifier` 0 erreur; contrôle du dépôt et tirets à 0.
+- **Planches regardées:** les trois objets de près, et six vues de la place à 8 h, 12 h et 18 h, au printemps et en hiver. Rien devant une porte ni sur une allée. Vide annoncé de 6,9 à 5,6 m (au sud-est, vers le banc), non remesuré.
+- **Signalé par l'équipe, pour la reprise:** constat du catalogue « haut non déclaré » sur `etal-de-l-epicerie` (hérité de l'étal dont il reprend le modèle); la fête de la soupe non vue avec ces objets (dégagements calculés seulement).
+
+## Relief: mur aval de Combe entré; un défaut visible au bord sud d'Aubrune, constaté et reporté (16 h 21)
+
+- **011caa81dfaa: entré.** Le mur aval de la rampe de Combe d'un seul tenant (`src/rendu/lieu/etages.ts`, `reglages-etages.ts`), le README du relief avec la reprise en cinq points, deux planches. L'essai provisoire `tests/zz.test.ts` parti par erreur dans b92d6940c est retiré dans ce sha (vérifié: absent de l'arbre). Aucun code de la bande de sol.
+- **Essais existants, lus ligne par ligne.** `aubrune-sans-etages` et `etages-branches`: la préparation (`gameContent()`, `buildCombe()`) passe dans un `beforeAll`; un `async` devenu inutile retiré. Même nombre de cas (2 et 4) et d'affirmations (11 et 17) avant et après. À dire: le `beforeAll` d'`etages-branches` a un délai de 60 s (241 délais de ce genre existent déjà dans les essais, jusqu'à 300 s); ce n'est pas un délai de cas.
+- **Rejoué par la maître:** cinq fichiers d'essais du rendu en étages, 26 sur 26; tsc 0; cohérence de Combe 0 erreur, 0 alerte; contrôle du dépôt et tirets à 0. Les deux cas lents passent de 9,1 s et 8,3 s à 6,2 s chacun sur la machine de la maître: la préparation est sortie du temps du cas, elle n'est pas supprimée.
+- **Planche du mur regardée:** six vues, le pied du mur suit la pente sans dents de scie; les deux joueurs devant donnent l'échelle.
+- **Défaut constaté par la maître, pas corrigé.** L'équipe signale du noir et des planchers d'intérieurs visibles au bord sud d'Aubrune. Vérifié par une image de l'Atelier à la caméra du jeu, largeur 18 m, depuis la case (183 ; 203) qu'elle dit atteignable: le coin bas de l'image est noir et montre un plancher. L'équipe le croit plus ancien que ses lots (lecture du nuanceur), sans l'avoir vérifié sur une version d'avant; la maître non plus. Même noir annoncé au bord sud d'Hautefonte, non vérifié. Le jeu reste jouable. La correction (bande de sol hors carte, et dire au nuanceur où finit le dehors: `encre/matiere.ts`, `encre/index.ts`) est un travail neuf: selon la demande d'arrêt du client, elle est reportée et proposée en premier à la reprise.

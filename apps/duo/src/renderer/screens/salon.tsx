@@ -6,7 +6,7 @@ import type { AppState, Profile, SalonNews, SalonView } from '../../shared/state
 import { send } from '../bridge';
 import { durationRange, fr, t } from '../textes';
 import { ActionList, Chip, Dialog, Icon, PlayerCard, Sky, useCountdown } from '../ui/components';
-import { useEscape, useFocusKeeper, useInitialFocus } from '../ui/keyboard';
+import { markScreenChange, useEscape, useFocusKeeper } from '../ui/keyboard';
 import { FullHistoryDialog, HistoryBlock } from './history-block';
 import { ClockGap } from './clock-gap';
 import {
@@ -176,9 +176,14 @@ export function Salon({
   const reason = gateReason(gateFor(salon.game, state.updateCheck)) ?? saveReason(salon, peerName);
   const blocked = reason !== null || gap !== null;
   const launch = launching(salon);
-  const main = useInitialFocus<HTMLButtonElement>(
-    `${salon.game.id}:${seconds === null ? 'salon' : 'decompte'}`,
-  );
+  const main = useRef<HTMLButtonElement>(null);
+  /** « Pas encore » du décompte: sa propre référence, sinon son retrait viderait celle du salon. */
+  const wait = useRef<HTMLButtonElement>(null);
+  const counting = seconds !== null;
+  useEffect(() => {
+    markScreenChange();
+    (wait.current ?? main.current)?.focus();
+  }, [salon.game.id, counting]);
 
   // Fenêtre vraiment à l'écran: sa raison d'être peut disparaître sans que personne ne la ferme
   // (l'autre joueur réessaie, le compte à rebours part). Échap doit alors répondre au salon.
@@ -401,7 +406,7 @@ export function Salon({
           <button
             type="button"
             class="bouton bouton-secondaire"
-            ref={main}
+            ref={wait}
             data-testid="decompte-pas-encore"
             onClick={() => {
               void send('salon:ready', { ready: false });

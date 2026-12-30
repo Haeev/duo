@@ -42,6 +42,7 @@ import {
   isAbsent,
   patiently,
   readWhole,
+  removeFileSafe,
   watch,
   withRetries,
   writeFailureOf,
@@ -566,6 +567,31 @@ export class GameInstaller {
   }
 
   /**
+   * Copie installée reconnue fausse, que rien ici ne répare, et dont Duo fournit une version au moins aussi
+   * récente (`served`): son pointeur s'efface, sinon elle serait resservie au lancement suivant. Faux: pas
+   * maintenant.
+   */
+  retire(id: string, served: string): Promise<boolean> {
+    const run = this.queue.then(async () => {
+      if (!this.mayStart()) return false;
+      const gameDir = path.join(this.deps.gamesDir, id);
+      const pointer = await readCurrentPointer(gameDir);
+      if (pointer === null || compareVersions(pointer.version, served) > 0) return true;
+      await removeFileSafe(path.join(gameDir, CURRENT_FILE));
+      this.pointed.delete(id);
+      const old = path.join(gameDir, pointer.version);
+      await patiently(
+        `ménage ${old}`,
+        () => rm(old, { recursive: true, force: true }),
+        SWEEP_PATIENCE_MS,
+      ).catch(() => undefined);
+      return true;
+    });
+    this.queue = run.catch(() => undefined);
+    return run;
+  }
+
+  /**
    * Jeu abîmé: le réinstalle depuis l'archive gardée à côté de lui, contrôlée comme à l'arrivée, sans
    * réseau. `null` si elle manque ou ne vaut pas mieux.
    */
@@ -576,9 +602,9 @@ export class GameInstaller {
 
   /**
    * Comme `repair`, et dit pourquoi: `io` ou `busy`, une nouvelle tentative peut aboutir. `above`: seules
-   * comptent les archives plus récentes que cette version.
+   * comptent les archives plus récentes que cette version. `final`: aucune autre tentative ne suivra.
    */
-  async tryRepair(id: string, above?: string): Promise<InstallOutcome | null> {
+  async tryRepair(id: string, above?: string, final = false): Promise<InstallOutcome | null> {
     const gameDir = path.join(this.deps.gamesDir, id);
     const names = await patiently(
       `dossier ${gameDir}`,
@@ -599,7 +625,8 @@ export class GameInstaller {
     let last: InstallOutcome | null = null;
     for (const version of versions) {
       // L'ancienne a peut-être seulement été tenue: une autre tentative vaut mieux que de la remplacer.
-      if (version === aside && last !== null) return last;
+      // Sans autre tentative, une version qui marche vaut mieux qu'aucune.
+      if (version === aside && last !== null && !final) return last;
       const archive = path.join(gameDir, `${version}${PACKAGE_EXTENSION}`);
       // Muette, elle bloquerait la file des installations.
       const refused = await patiently(

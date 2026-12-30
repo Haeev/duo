@@ -3,10 +3,11 @@
 // (`outils/comparer-sans-etages.sh`).
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { fabriquer } from '../../outils/lieu/chaine';
 import { chargerContexte, dossierLieu, dossierPlan, lirePlan } from '../../outils/lieu/source';
 import { decodeTerrain } from '../../src/donnees/carte';
+import type { Content } from '../../src/donnees/charger';
 import type { MapDef } from '../../src/donnees/schemas/lieu';
 import { wallTest } from '../../src/donnees/seuils';
 import { LANDMARK_LOOKS } from '../../src/rendu/lieu/reglages-files';
@@ -47,6 +48,11 @@ function hillTest(map: MapDef): (x: number, y: number) => number {
 }
 
 describe('Aubrune sans étage', () => {
+  let content: Content;
+  beforeAll(() => {
+    content = gameContent();
+  });
+
   it('sa carte fabriquée est celle du jeu, octet pour octet, sans altitude ni marche', async () => {
     expect(existsSync(path.join(dossierPlan(AUBRUNE), 'dehors', 'etages.json'))).toBe(false);
     const made = await fabriquer(lirePlan(dossierPlan(AUBRUNE)), chargerContexte(AUBRUNE));
@@ -64,7 +70,7 @@ describe('Aubrune sans étage', () => {
 
   it('son sol reste au ras du plan de la simulation, et ses tuiles se construisent autour de la gare', async () => {
     // Toutes les tuiles: `tests/longues/sans-etages.longue.ts` (8 s à elles seules).
-    const { place } = await buildPlace(gameContent(), AUBRUNE);
+    const { place } = await buildPlace(content, AUBRUNE);
     const { map } = place;
     const station = map.points.quai;
     if (station === undefined) throw new Error('point « quai » absent');

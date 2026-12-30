@@ -274,12 +274,12 @@ Mesure de `13-densite.md` (sections 1.1 à 1.4), de jour, village abandonné, su
 <!-- genere:densite:debut -->
 | Type d'endroit | Cadres | Signes posés (plancher) | À voir (plancher) | Interactions (plancher) | À faire (plancher) | Plus grand vide (plafond) | Où | Plus long trajet au-delà de 6 m | Sous le plancher |
 |---|---|---|---|---|---|---|---|---|---|
-| Quai et bout de quai | 90 | 2 / 3 (2) | 4 / 5 (4) | 1 / 3 (1) | 1 / 2 (1) | 5,1 m (7 m) | (69, 192) | 0 m | 0 |
+| Quai et bout de quai | 90 | 2 / 3 (2) | 4 / 6 (4) | 2 / 4 (1) | 1 / 2 (1) | 5,1 m (7 m) | (69, 192) | 0 m | 0 |
 | Grand-Rue et placette | 146 | 3 / 4 (3) | 4 / 6 (4) | 2 / 4 (1) | 1 / 2 (1) | 6,5 m (8 m) | (57, 153) | 1 m | 0 |
 | Ruelle et seuils | 39 | 2 / 4 (2) | 2 / 5 (2) | 1 / 5 (1) | 1 / 2 (1) | 6,5 m (8 m) | (74, 155) | 2 m | 0 |
-| Escalier A | 18 | 2 / 3 (1) | 2 / 2 (2) | 1 / 2 (1) | 1 / 2 (1) | 4,9 m (7 m) | (42, 167) | 0 m | 0 |
+| Escalier A | 18 | 3 / 5 (1) | 2 / 3 (2) | 1 / 2 (1) | 1 / 2 (1) | 4,9 m (7 m) | (42, 167) | 0 m | 0 |
 | Ruine (abords) | 35 | 3 / 5 (3) | 3 / 5 (3) | 3 / 4 (2) | 2 / 3 (2) | 5,5 m (6 m) | (121, 153) | 0 m | 0 |
-| Cour, route, rampe et chemins du Terminus | 370 | 1 / 2 (1) | 1 / 2 (1) | 1 / 2 (1) | 0 / 1 (0) | 8,2 m (10 m) | (55, 167) | 5 m | 0 |
+| Cour, route, rampe et chemins du Terminus | 370 | 1 / 3 (1) | 1 / 2 (1) | 1 / 2 (1) | 0 / 2 (0) | 8,2 m (10 m) | (55, 167) | 5 m | 0 |
 | Vide voulu: route le long de la friche | 40 | 0 / 2 (0) | 1 / 3 (1) | 1 / 2 (0) | 1 / 2 (0) | 5,7 m (10 m) | (136, 199) | 0 m | 0 |
 <!-- genere:densite:fin -->
 
@@ -320,7 +320,7 @@ Planches: `captures/2026-12-30-combe-contenu/`, sur le sol en étages: quai, esc
 | enseigne « FRUITI » | au mur, au-dessus de la vitrine à venir (143,3, 149); rien devant l'une ni l'autre | le métier de la maison, à demi effacé |
 <!-- genere:reserves:fin -->
 
-Ce qui a été posé (417 éléments, dont 14 flammes qui n'apparaissent qu'une fois allumées, chacun avec son « pourquoi » dans `mobilier.json` et `nature.json`), par groupe:
+Ce qui a été posé (439 éléments, dont 14 flammes qui n'apparaissent qu'une fois allumées, chacun avec son « pourquoi » dans `mobilier.json` et `nature.json`), par groupe:
 
 | Groupe (début des identifiants) | Ce qu'on y trouve | Qui l'a laissé, pourquoi ici |
 |---|---|---|
@@ -336,6 +336,7 @@ Ce qui a été posé (417 éléments, dont 14 flammes qui n'apparaissent qu'une 
 | Passages des ruines (`ruine-d-`, `ruine-f-`, `annexe-`, `oscar-`, `aurele-`) | jardinet, panier, lattes, pierres | les familles parties (Vernet, Rouvière); on ne les voit que lorsque le jeu efface la maison devant le joueur |
 | Trouée (`trouee-`) | chaise, banc, brasero froid et ses bûches, caisse, pierres | la maison tombée; quelqu'un y regardait la combe chaque soir, près du feu |
 | Haut de la rue (`haut-`, `lacet-`) | bancs du feu, poteau indicateur, rochers | la rue finit, la route des Écailles commence |
+| Pente, de la Grand-Rue à la gare (`talus-`, `sentier-`, `potager-epouvantail`, `esca-malle`, `cabine-chaise`...) | épouvantail, poulailler vide, malle qui s'ouvre, chaise, ronces, buissons, bouleaux | ce qu'on a laissé en partant et ce qui a poussé depuis; plus aucun vide de plus de 6 m à la caméra du jeu (`captures/2026-12-30-combe-pente/releve.md`) |
 | Arbres (`talus-`, `bouleau-`, `saule-`, `pommier-`) | bouleaux et frênes sur le talus, saule au ruisseau, pommier de la gare | la forêt redescend; aucun tronc sur un pavé, aucun ne cache l'escalier A ni la file des lanternes |
 
 ## 9. Ce que voit la caméra par défaut

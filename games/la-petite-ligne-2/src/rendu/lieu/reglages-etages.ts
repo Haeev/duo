@@ -29,6 +29,21 @@ export const STOREY_LOOK = {
     coping: 0.06,
     /** Le bas de la face passe sous le sol (m). */
     bury: 0.15,
+    /**
+     * Mur d'une route en biais, tendu sur un fil: un point tous les `step` m, un tronçon d'au moins
+     * `least` m; largeur du couronnement et avancée du pied depuis la route (m), et où se lit le sol
+     * devant lui (m).
+     */
+    thread: {
+      step: 0.4,
+      least: 3,
+      cope: 0.3,
+      foot: 1,
+      reach: [1, 1.3, 1.6],
+      /** Sol au pied: ses lignes depuis la route (m), et de combien il passe sous l'herbe (m). */
+      band: [0.7, 1, 1.3, 1.6, 1.9, 2.2],
+      under: 0.03,
+    },
     /** Sous cet écart (m), deux coins sont du même côté du mur. */
     flat: 0.35,
   },
@@ -41,6 +56,8 @@ export const STOREY_LOOK = {
     natures: ['route', 'rue'] as readonly string[],
     /** Part des cases d'un mur qui touchent la route, à partir de laquelle il la borde. */
     along: 0.3,
+    /** Écart (m) entre les deux diagonales d'une case à partir duquel son sol se plie. */
+    bent: 0.02,
     /** Herbe prise entre ce mur et la route: à tant de cases du mur au plus. */
     gap: 2,
     edges: {
