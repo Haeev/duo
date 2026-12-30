@@ -49,6 +49,7 @@ import {
 import { assisesDe, calculerEtages, direEtages } from './lieu/etages.ts';
 import { ErreurPlan, ExceptionSchema } from './lieu/schema.ts';
 import { controlerAbords, REGLES_ABORDS, type Vitrage } from './lieu/coherence-abords.ts';
+import { devanturesDeLaCarte } from './lieu/travees.ts';
 import { controlerPortes, REGLE_PORTE } from './lieu/coherence-portes.ts';
 import { chargerDonneesPose } from './lieu/source-pose.ts';
 import {
@@ -656,13 +657,40 @@ export function vitragesDuLieu(
   });
 }
 
+/** Les devantures peintes des immeubles de ville, telles que le rendu les répartit. */
+export async function devanturesDuLieu(carte: CarteArbres, appui: number): Promise<Vitrage[]> {
+  // La carte sort de la chaîne, déjà validée par le schéma du jeu.
+  const { pans, bandeau } = await devanturesDeLaCarte(
+    carte as unknown as Parameters<typeof devanturesDeLaCarte>[0],
+  );
+  return pans.flatMap((p) => {
+    const longueur = Math.hypot(p.x1 - p.x0, p.y1 - p.y0);
+    return p.travees.flatMap(({ genre, milieu, largeur }) =>
+      genre === null
+        ? []
+        : [
+            {
+              batiment: p.batiment,
+              x: p.x0 + ((p.x1 - p.x0) * milieu) / longueur,
+              y: p.y0 + ((p.y1 - p.y0) * milieu) / longueur,
+              nx: p.nx,
+              ny: p.ny,
+              largeur,
+              appui,
+              enseigne: bandeau * p.rez,
+            },
+          ],
+    );
+  });
+}
+
 /** Portes et abords d'une carte fabriquée, avant les exceptions du lieu. */
-export function controlerDegagements(
+export async function controlerDegagements(
   carte: CarteArbres,
   fiches: ReadonlyMap<string, FicheArbre>,
   lieu: string,
   paquet: string = PAQUET,
-): DiagnosticArbre[] {
+): Promise<DiagnosticArbre[]> {
   const donnees = chargerDonneesPose(paquet);
   const passage = chargerRues(paquet)?.passage;
   return [
@@ -671,7 +699,10 @@ export function controlerDegagements(
       donnees,
       fiches,
       tailles: lireTailles(paquet),
-      vitrages: vitragesDuLieu(lieu, carte, paquet),
+      vitrages: [
+        ...vitragesDuLieu(lieu, carte, paquet),
+        ...(await devanturesDuLieu(carte, donnees.regles.abords_dehors.devanture.appui)),
+      ],
       ...(passage === undefined ? {} : { passage }),
     }),
   ];
@@ -701,7 +732,7 @@ export async function portesDuLieu(
   const poly = zone === null ? undefined : plan.zones.zones[zone]?.poly;
   const ici = (o: { x: number; y: number }): boolean =>
     poly === undefined || dansPolygone(poly, o.x, o.y);
-  const trouves = controlerDegagements(carte, fiches, lieu).filter(ici);
+  const trouves = (await controlerDegagements(carte, fiches, lieu)).filter(ici);
   const exceptions = lireExceptions(lieu).filter(
     (e) => REGLES_DEGAGEES.includes(e.regle) && ici({ x: e.place[0], y: e.place[1] }),
   );

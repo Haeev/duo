@@ -27,6 +27,8 @@ export interface Gait {
   readonly knee: number;
   /** Route parcourue par une foulée entière (m); le pied posé ne glisse donc pas. */
   readonly stride: number;
+  /** Part de la foulée où chaque pied reste au sol: la moitié au trot, les trois quarts au pas. */
+  readonly ground: number;
   /** Pli du genou en l'air (radians). */
   readonly fold: number;
 }
@@ -48,6 +50,7 @@ export const CAB_GAIT: Gait = {
   hip: 1.15,
   knee: 0.62,
   stride: 1.9,
+  ground: 0.5,
   fold: 0.9,
 };
 
@@ -121,7 +124,7 @@ export function poseGait(rig: GaitRig, distance: number, trot: number): void {
     wheels[at++] = Math.cos(distance / wheel.radius);
     wheels[at++] = Math.sin(distance / wheel.radius);
   }
-  const half = gait.stride / 4;
+  const half = (gait.stride * gait.ground) / 2;
   at = 0;
   for (const leg of gait.legs) {
     const turns = distance / gait.stride + leg.phase;
@@ -129,10 +132,10 @@ export function poseGait(rig: GaitRig, distance: number, trot: number): void {
     let hip: number;
     let knee = 0;
     // Au sol: le pied recule exactement de ce que le véhicule avance.
-    if (u < 0.5) hip = Math.atan2(half * (1 - 4 * u), gait.hip) * trot;
+    if (u < gait.ground) hip = Math.atan2(half * (1 - (2 * u) / gait.ground), gait.hip) * trot;
     else {
       // En l'air: la jambe revient devant, le genou plié.
-      const t = (u - 0.5) * 2;
+      const t = (u - gait.ground) / (1 - gait.ground);
       hip = Math.atan2(half, gait.hip) * (2 * t * t * (3 - 2 * t) - 1) * trot;
       knee = -gait.fold * Math.sin(Math.PI * t) * trot;
     }
