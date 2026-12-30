@@ -15266,3 +15266,7 @@ Resté dehors: le contenu du prototype de Combe (b5d77758f449), en conflit dans 
 **Histoire et quêtes**: la critique demandée par le client est dans `critique-histoire-2026-12-30.md` (notes de 6 à 6,5 sur 10 après contradiction). Trois réécritures sont lancées, une par chapitre, chacune dans un fichier à part.
 
 Non vérifié: rien n'a été joué à l'écran ni sur deux machines; les parcours e2e de Duo n'ont pas été rejoués par la maître; la suite complète n'a pas encore été rejouée sur cet ensemble.
+
+**Contrôles rapides sur l'ensemble de la fournée 95** (fin à 13 h 41): les 25 contrôles de Duo et du jeu sont à 0, dont les 61 fichiers d'essais de Duo (870 essais), les types, la fabrication et le contrôle des décors. Poids au démarrage: 2 624 109 octets sur 2 700 000, reste 75 891. Données: 3 336 760 octets sur 3 670 016, reste 333 256.
+
+**Réécriture de l'histoire d'Hautefonte** (reçue à 13 h 34, commit 689a0fc830c6 sur sa branche): lue par la maître et contredite par quatre relecteurs. Notes de 5,5 à 7 sur 10; 56 constats dont 9 bloquants. Elle n'entre pas en l'état; le détail et les décisions sont dans `hautefonte/13-passe-2-contradiction.md`.
