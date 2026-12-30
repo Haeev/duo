@@ -451,6 +451,23 @@ export function storeyGeometry(
   return builder.build();
 }
 
+/** Altitude (m) du sol d'un bâtiment: celle de sa porte, ou de son milieu s'il n'en a pas. */
+function seatOf(
+  building: {
+    readonly rect: {
+      readonly x: number;
+      readonly y: number;
+      readonly w: number;
+      readonly h: number;
+    };
+    readonly door: { readonly x: number; readonly y: number } | null;
+  },
+  field: AltitudeField,
+): number {
+  const { rect, door } = building;
+  return field.groundAt(door?.x ?? rect.x + rect.w / 2, door?.y ?? rect.y + rect.h / 2);
+}
+
 /**
  * Une maison du plan posée à son étage: tout monte à l'altitude de sa porte, et un soubassement
  * descend jusqu'au plus bas du sol de son emprise (sa rue est en pente).
@@ -467,7 +484,7 @@ export function raiseBuilding(
   for (let y = Math.floor(rect.y); y <= Math.ceil(y1); y++)
     for (let x = Math.floor(rect.x); x <= Math.ceil(x1); x++)
       foot = Math.min(foot, field.corner(x, y));
-  const base = field.groundAt(door?.x ?? rect.x + rect.w / 2, door?.y ?? rect.y + rect.h / 2);
+  const base = seatOf({ rect, door }, field);
   if (base === 0 && foot === 0) return shape;
   const up = (box: BoxItem): BoxItem => ({ ...box, base: box.base + base });
   // Une façade peinte compte ses étages depuis l'altitude 0: `pnpm lieu` refuse un immeuble plus
@@ -514,6 +531,10 @@ export function storeysFor(map: StoreyMap): Storeys {
     walled: (x, y) => wallCells(field).has(Math.floor(y) * field.width + Math.floor(x)),
     lift: (geometry) => void liftGround(geometry, field),
     parts: (builder, tint, rect) => storeyGeometry(builder, tint, field, rect),
+    seat: (id) => {
+      const building = map.buildings?.[id];
+      return building === undefined ? 0 : seatOf(building, field);
+    },
     raise: (shape) => raiseBuilding(shape, map.buildings?.[shape.id]?.door ?? null, field),
     focus: (dt, x, y) => rise.update(dt, field.standAt(x, y)),
   };

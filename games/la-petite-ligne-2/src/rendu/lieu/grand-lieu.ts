@@ -261,12 +261,13 @@ interface LitBuilding {
 /** Ouvertures du manifeste, du repère du bâtiment à celui du lieu. */
 function placeWindows(
   windows: readonly WindowLight[],
-  rect: { readonly x: number; readonly y: number; readonly w: number; readonly h: number },
+  { rect, base }: Pick<ModeledBuilding, 'rect' | 'base'>,
 ): WindowLight[] {
   return windows.map((w) => ({
     ...w,
     x: w.x + rect.x + rect.w / 2,
     z: w.z + rect.y + rect.h / 2,
+    sill: w.sill + base,
     power: 0,
   }));
 }
@@ -459,18 +460,20 @@ export class TiledPlace {
             kept.push(shape);
             continue;
           }
-          heights.set(shape.id, model.height);
+          const base = this.relief?.base?.seat(shape.id) ?? 0;
+          heights.set(shape.id, base + model.height);
           const { rect } = shape;
           const tileModels = models.get(tile) ?? [];
           // Éteint tant que rien ne l'éclaire; l'étage commence au-dessus du rez-de-chaussée
           // (un bâtiment d'un seul niveau n'en a pas: ses grandes baies sont au rez-de-chaussée).
           const levels = sheets?.get(shape.id)?.levels ?? 2;
-          const split = levels < 2 ? 1e6 : INK_SETTINGS.buildingLights.upperFrom;
+          const split = levels < 2 ? 1e6 : INK_SETTINGS.buildingLights.upperFrom + base;
           const inner = new Vector4(1, 0, 0, split);
           const hearth: InkHearth = { value: 0 };
           const modeled: ModeledBuilding = {
             id: shape.id,
             geometry: model.geometry,
+            base,
             height: model.height,
             rect,
             inner,
@@ -478,7 +481,7 @@ export class TiledPlace {
           };
           tileModels.push(modeled);
           models.set(tile, tileModels);
-          const windows = placeWindows(model.windows, rect);
+          const windows = placeWindows(model.windows, modeled);
           // Flaque du foyer devant sa baie, déclarée par la fiche: une lampe du dehors de plus,
           // éteinte tant qu'on n'y travaille pas (aucun emplacement de lampe pris).
           const pool = sheets?.get(shape.id)?.pool ?? null;
@@ -487,7 +490,7 @@ export class TiledPlace {
               ? []
               : windows
                   .filter((w) => w.hearth === true)
-                  .map((w) => hearthLamp(w, pool, rect.x + rect.w / 2, rect.y + rect.h / 2));
+                  .map((w) => hearthLamp(w, pool, rect.x + rect.w / 2, rect.y + rect.h / 2, base));
           this.outdoorLamps.push(...pools);
           // La baie du foyer: le nuanceur peint l'atelier derrière elle (`hearthRoom`).
           const bay = windows.find((w) => w.hearth === true);
@@ -1138,7 +1141,7 @@ export class TiledPlace {
       entry.state = state;
       entry.dark = shown.dark;
       entry.modeled.geometry = shown.geometry;
-      entry.windows = placeWindows(shown.windows, entry.modeled.rect);
+      entry.windows = placeWindows(shown.windows, entry.modeled);
       // L'éclairage repart de la part déjà atteinte: le fondu continue sans saut.
       for (const w of entry.windows)
         w.power = w.hearth === true ? entry.hearth.value : entry.inner.y;
@@ -1203,9 +1206,9 @@ export class TiledPlace {
   }[] {
     const out: { id: string; x: number; y: number; z: number }[] = [];
     for (const [id, entry] of this.lit) {
-      const { rect } = entry.modeled;
+      const { rect, base } = entry.modeled;
       for (const c of entry.model.chimneys)
-        out.push({ id, x: c.x + rect.x + rect.w / 2, y: c.y, z: c.z + rect.y + rect.h / 2 });
+        out.push({ id, x: c.x + rect.x + rect.w / 2, y: c.y + base, z: c.z + rect.y + rect.h / 2 });
     }
     return out;
   }
