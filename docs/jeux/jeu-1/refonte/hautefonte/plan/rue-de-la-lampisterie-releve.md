@@ -59,7 +59,7 @@ Fabriqué par `dessiner_lampisterie.py`; raisons et décisions dans `plan.md`, 5
 | 20 | poteau du carrefour | 115,5; 424,9 | toujours | lire | au coin sud-ouest, au bord du trottoir: quatre rues, quatre flèches, lues avant de traverser |
 | 21 | dernier horaire de l'omnibus | 133,3; 413,6 | toujours | lire | à côté de la borne-fontaine, où l'omnibus attendait: « Départ toutes les vingt minutes, chevaux permettant » |
 | 22 | borne-fontaine de l'omnibus (posé) | 131,5; 413,5 | toujours | se rafraîchir | au coin nord-est, contre la façade: les cochers y remplissent encore leur seau, et le trop-plein court au caniveau d'à côté |
-| 23 | dépôt de pain d'Eustache (posé) | 127,5; 431 | 6 h 30 à 19 h | acheter du pain (deux par personne) | au pied de la Cité, entre le feu des livreurs et l'horloge, à sept mètres de sa porte: tous ceux qui en partent passent devant, avant l'ouverture des boutiques; une table sans vendeur, deux corbeilles et un tronc |
+| 23 | dépôt de pain d'Eustache (posé) | 127,5; 431 | 6 h 30 à 20 h | acheter du pain (deux par personne) | au pied de la Cité, entre le feu des livreurs et l'horloge, à sept mètres de sa porte: tous ceux qui en partent passent devant, avant l'ouverture des boutiques; une table sans vendeur, deux corbeilles et un tronc |
 | 24 | plaque de la rue | 112,7; 426,4 | toujours | lire | angle sud-ouest, au mur: pourquoi la rue s'appelle Terminus |
 | 25 | pièce au caniveau (posé) | 131,5; 415,4 | toujours | chercher | angle nord-est: la rue descend vers le carrefour, l'eau y pousse ce que les passants perdent |
 | 26 | ardoise du primeur | 135,5; 413,6 | toujours | lire | devant sa seconde vitrine, rue du Terminus: « Fruits tachés, pour qui veut », et les prix des beaux |

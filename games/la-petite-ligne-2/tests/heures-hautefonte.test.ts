@@ -230,7 +230,8 @@ describe('ce que la rue rentre et sort', () => {
     },
   );
 
-  it('Paulette arrive à pied à son étal du soir, et l’ouvre en arrivant', () => {
+  // Reprise à 18 h 54: elle est posée à son poste. Le trajet à pied: `tests/longues/soir-hautefonte.longue.ts`.
+  it('Paulette ouvre son étal du soir à 19 h', () => {
     set(TUESDAY, 18.9);
     const live = resumed(sim);
     while (live.world.minutes < 1146) wait(live, 0.5);

@@ -2991,8 +2991,8 @@ _DENS_POURQUOI = {
                           "avis de la Compagnie, petites annonces (E21); on la lit en passant",
     'caisse-de-legumes': "cagettes de l'épicier du rez-de-chaussée, sorties devant sa vitrine sur le trottoir %s de la %s: "
                          "la rue d'habitation a son commerce de coin",
-    'fontaine-de-ville': "borne-fontaine de fonte de la %s, sur le trottoir %s contre la façade vue: on y boit (la soif se "
-                         "soulage), une par rue, comme dans une vraie ville",
+    'fontaine-de-ville': "borne-fontaine de fonte de la %s, sur le trottoir %s contre la façade vue: on s'y rafraîchit, "
+                         "une par rue, comme dans une vraie ville",
     'ardoise-de-boutique': "ardoise du café ou de la boutique, posée devant sa vitrine sur le trottoir %s de la %s: le plat "
                            "ou l'arrivage du jour",
 }
@@ -3056,7 +3056,7 @@ POSES_DENSITE = [
      "colonne d'affiches à la sortie du porche, côté ouest: la première chose qu'on lit en arrivant à Hautefonte"),
     # Le boulevard: le terre-plein des tilleuls (trottoir est de la contre-allée, vu de face) et le trottoir est.
     ('fontaine-bd', 'fontaine-de-ville', 187.5, 357.5, 0,
-     "borne-fontaine du terre-plein des tilleuls, au débouché de la rue de l'Horloge: on y boit en allant au tram"),
+     "borne-fontaine du terre-plein des tilleuls, au débouché de la rue de l'Horloge: on s'y rafraîchit le visage en allant au tram"),
     ('colonne-bd', 'colonne-d-affiches', 187.5, 370.5, 0,
      "colonne d'affiches du terre-plein, face à l'arrêt du tram: on lit le programme en attendant la Ceinture"),
     ('caisse-bd', 'caisse-de-legumes', 189.5, 414.5, 0,
@@ -3096,7 +3096,7 @@ POSES_DENSITE += [
     # Le parvis, moitié est: l'îlot entre les trois allées (porche, guichets, rue de l'Horloge), qui restent libres.
     ('fontaine-parvis-e', 'fontaine-de-ville', 137, 343, 0,
      "borne-fontaine du parvis est, dans le triangle que laissent libre les allées du porche, des guichets et de la rue de "
-     "l'Horloge: on y remplit sa gourde avant le train"),
+     "l'Horloge: on s'y débarbouille avant le train"),
     ('pigeons-parvis-e', 'poste-a-pigeons', 137, 340.5, 0,
      "pigeons du parvis, au pied de la borne-fontaine: l'eau et les miettes des voyageurs; on leur émiette du pain, on marche au travers"),
     # La dépose: une file de voitures le long du parvis, tête à l'ouest vers la sortie du porche, et l'allée de 3 m entre
@@ -3151,7 +3151,7 @@ POSES_DENSITE += [
     ('manchette-kiosque', 'manchette-du-kiosque', 139.5, 370.5, 0,
      "la manchette du jour, tournée vers le passant (sud), au coin sud-est du kiosque de Nanou, à côté du guichet: on la lit en achetant son journal (E24)"),
     ('pigeons-place', 'poste-a-pigeons', 117, 366.5, 0,
-     "pigeons de la place, au pied de la borne-fontaine du terre-plein, là où l'eau goutte: on leur émiette du pain en remplissant sa gourde (E34)"),
+     "pigeons de la place, au pied de la borne-fontaine du terre-plein, là où l'eau goutte: on leur émiette du pain (E34)"),
     ('ardoise-terrasse', 'ardoise-de-boutique', 137.5, 361.5, 3,
      "ardoise de la terrasse de la brasserie, devant ses jardinières, tournée vers la place (ouest): le plat du jour; elle rentre avec les chaises, à 23 h"),
     ('avis-objets-trouves', 'panneau-d-affichage', 155.5, 334.5, 3,
@@ -3195,7 +3195,7 @@ POSES_DENSITE += [
     ('marche-candelabre-s', 'candelabre', 199.5, 392.5, 0, "candélabre du terre-plein, au nord de la traversée du dépôt: il borne le marché au sud"),
     ('station-candelabre-n', 'candelabre', 199.5, 399.5, 0, "candélabre de tête de la station de voitures, au sud de la traversée du dépôt"),
     ('station-voiture', 'fiacre', 196, 405, 0, "voiture de la station du boulevard, le long du terre-plein, tournée vers la rue du Terminus (sud): on la prend en descendant du tram"),
-    ('station-fontaine', 'fontaine-de-ville', 199, 410, 0, "borne-fontaine du terre-plein, à hauteur du cheval de tête: cochers et passants y boivent"),
+    ('station-fontaine', 'fontaine-de-ville', 199, 410, 0, "borne-fontaine du terre-plein, à hauteur du cheval de tête: cochers et passants s'y débarbouillent"),
     ('station-candelabre-s', 'candelabre', 199.5, 413.5, 0, "candélabre du terre-plein, au bord de la rue du Terminus: il borne la station et éclaire le carrefour"),
     ('musicien-pupitre', 'pupitre', 190.5, 407.5, 1, "pupitre dans la file des tilleuls et des réverbères (le trottoir reste libre), tourné vers la station (est), près des tables du Buffet: on y joue son air pour les consommateurs"),
     ('sud-candelabre', 'candelabre', 199.5, 428.5, 0, "candélabre du terre-plein, au sud de la rue du Terminus"),
@@ -3384,7 +3384,7 @@ POSES_DENSITE += [
 ]
 # Le milieu des grands cadres (relecture PS08): l'eau et la lumière au débouché de la place, un refuge au carrefour.
 POSES_DENSITE += [
-    ('place-s-fontaine', 'fontaine-de-ville', 127, 381, 0, "fontaine au débouché de la place sur la Lampisterie, à l'est du flot: on y boit en attendant de traverser, elle s'entend quand la place se tait"),
+    ('place-s-fontaine', 'fontaine-de-ville', 127, 381, 0, "fontaine au débouché de la place sur la Lampisterie, à l'est du flot: on s'y rafraîchit en attendant de traverser, elle s'entend quand la place se tait"),
     ('place-s-candelabre', 'candelabre', 128.5, 382.5, 0, "candélabre de la fontaine, au coin est de la Lampisterie: le bas de la place, noir la nuit, a son point de lumière; il répond au réverbère du coin ouest"),
     ('refuge-lamp-candelabre', 'candelabre', 121, 420, 0, "candélabre à trois lanternes au milieu du carrefour, sur son refuge: les voitures tournent autour, il reste 3 m de chaque côté; comme tous les candélabres et réverbères de la ville, il ne bloque pas les pas: plein, il ne laisserait rien des 2 m qu'il faut pour se croiser sur ce refuge"),
     ('palissade-est-316', 'palissade-de-chantier', 224.5, 317, 1, "palissade au bout du trottoir nord de la maison des Tramways: sans elle, on butait sur rien"),
@@ -3448,6 +3448,8 @@ CONDITIONS = {
         'when': [{'type': 'time_is', 'from': 1200, 'to': 1380}]},
     'feu-des-balayeurs': {'pourquoi': "les balayeurs passent de 23 h à 5 h, quand la rue est vide",
         'when': [{'type': 'time_is', 'from': 1380, 'to': 300}]},
+    'feu-des-livreurs': {'pourquoi': "les livreurs se chauffent de 6 h à 9 h, le temps que les boutiques ouvrent et prennent leurs caisses, pas le dimanche; après, ils roulent",
+        'when': [{'type': 'time_is', 'from': 360, 'to': 540}, {'type': 'weekday_is', 'weekdays': ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']}]},
     'feu-des-services': {'pourquoi': "les services de nuit se relaient au feu de 21 h à 5 h (Cité, quai 9)",
         'when': [{'type': 'time_is', 'from': 1260, 'to': 300}]},
     'soir-des-tourtes': {'pourquoi': "la marchande de tourtes quitte le parvis à 18 h 15, soupe sur un banc, et vend rue de la Lampisterie de 19 h à 23 h: les boutiques ferment, on a faim en rentrant",
@@ -4154,6 +4156,8 @@ DENSITE_POINT = {'commerce': (1, 1, 1, 'un commerce de Hautefonte'), 'histoire':
 # puis une ou plusieurs plages. Le guichet des badges: ce que dit l'objectif de quête (`le-bureau-512`), 8 h 30 à 18 h, pause de 12 h à 13 h.
 HORAIRES_DENSITE = {'kiosque': [(330, 1260)], 'brasserie': [(420, 1380)], 'terrasse-': [(420, 1380)],
                     'arret-': [(300, 1440)], 'guichet-badges': [(510, 720), (780, 1080)]}
+# Le dimanche, Nanou ferme à 13 h (habitants/nanou.json).
+DIMANCHE_DENSITE = {'kiosque': [(360, 780)]}
 
 
 def _fiches_meubles():
@@ -4235,7 +4239,7 @@ def _actif_a(e, minute):
     """Là et ouvert à cette minute (cahier 1.2, règle 1): son `quand`, les heures de son commerce, ou les siennes."""
     if any(not _vrai_a(c, minute) for c in e.get('quand', ())):
         return False
-    for cle, plages in HORAIRES_DENSITE.items():
+    for cle, plages in {**HORAIRES_DENSITE, **(DIMANCHE_DENSITE if _JOUR[0] == 'sunday' else {})}.items():
         if e['id'] == cle or (cle.endswith('-') and e['id'].startswith(cle)):
             return any(h0 <= minute < h1 for h0, h1 in plages)
     return True
@@ -4404,6 +4408,8 @@ def nuit_eclairee(proto):
 
 def mesurer_densite(proto, seulement_actifs=False, garder=lambda e: True, etape=False, heures=None, avec_foule=True, change=lambda e: e):
     elems = [change(e) for e in elements_densite(proto, etape) if (e['etat'] == 'actif' or not seulement_actifs) and garder(e)]
+    # Ce qui n'a plus rien à voir ni à faire (déjà pris) ne comble pas un vide.
+    elems = [e for e in elems if e['v'] or e['f'] or e['i']]
     cases = grille_densite(proto)
     couloirs, zones_foule = couloirs_foule(proto['noeuds']) if avec_foule else ([], {})
     # bande de chaque couloir, une fois

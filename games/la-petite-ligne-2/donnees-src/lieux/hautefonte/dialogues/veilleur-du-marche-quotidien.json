@@ -28,6 +28,16 @@
             {
               "type": "time_is",
               "from": 1100,
+              "to": 1140
+            }
+          ],
+          "next": "avant-le-feu"
+        },
+        {
+          "when": [
+            {
+              "type": "time_is",
+              "from": 1140,
               "to": 1270
             }
           ],
@@ -57,6 +67,13 @@
       "kind": "line",
       "speaker": "veilleur-du-marche",
       "text": "Jusqu'à neuf heures, je garde les vitrines. Elles ont plus peur que les choux. Chauffe-toi, le feu est à tout le monde.",
+      "emote": null,
+      "next": null
+    },
+    "avant-le-feu": {
+      "kind": "line",
+      "speaker": "veilleur-du-marche",
+      "text": "Le feu, c'est à sept heures. Avant, la rue a du monde, et le monde tient chaud. Reviens.",
       "emote": null,
       "next": null
     },

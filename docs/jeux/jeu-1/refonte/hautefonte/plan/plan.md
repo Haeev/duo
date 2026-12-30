@@ -455,9 +455,9 @@ Lecture: les vides et les trajets baissent partout, aucun type ne tient encore s
 | boulevard | 5, 1, 3; 15 m; 9 m | 22 h (nuit) | 27 % / 5 % | 11,0 m (204; 420) | 159 m² | 21 m |
 | rue commerçante | 6, 2, 5; 8 m; 6 m | 7 h | 23 % / 1 % | 7,1 m (116; 396) | 4 m² | 4 m |
 | rue commerçante | 6, 2, 5; 8 m; 6 m | 8 h 15 | 47 % / 13 % | 5,7 m (120; 434) | 0 m² | 4 m |
-| rue commerçante | 6, 2, 5; 8 m; 6 m | 12 h 15 | 54 % / 17 % | 5,7 m (120; 434) | 0 m² | 4 m |
-| rue commerçante | 6, 2, 5; 8 m; 6 m | 15 h | 53 % / 15 % | 5,7 m (120; 434) | 0 m² | 4 m |
-| rue commerçante | 6, 2, 5; 8 m; 6 m | 18 h | 53 % / 17 % | 5,7 m (120; 434) | 0 m² | 4 m |
+| rue commerçante | 6, 2, 5; 8 m; 6 m | 12 h 15 | 52 % / 17 % | 5,7 m (120; 434) | 0 m² | 4 m |
+| rue commerçante | 6, 2, 5; 8 m; 6 m | 15 h | 51 % / 15 % | 5,7 m (120; 434) | 0 m² | 4 m |
+| rue commerçante | 6, 2, 5; 8 m; 6 m | 18 h | 51 % / 17 % | 5,7 m (120; 434) | 0 m² | 4 m |
 | rue commerçante | 6, 2, 5; 8 m; 6 m | 19 h 15 | 52 % / 14 % | 5,7 m (120; 434) | 0 m² | 4 m |
 | rue commerçante | 6, 2, 5; 8 m; 6 m | 20 h 45 | 22 % / 0 % | 8,0 m (120; 416) | 10 m² | 5 m |
 | rue commerçante | 6, 2, 5; 8 m; 6 m | 22 h (nuit) | 42 % / 11 % | 8,1 m (118; 394) | 35 m² | 10 m |
@@ -492,9 +492,9 @@ Trois lectures côte à côte (part des centres, plus grand vide, plus long traj
 <!-- genere:densite-variantes:debut -->
 | Heure | Mesure | place | boulevard | rue commerçante | rue secondaire | cour d'îlot | hall et quai de gare |
 |---|---|---|---|---|---|---|---|
-| 12 h 15 | aujourd'hui | 9 %, 7,4 m, 3 m | 8 %, 10,8 m, 9 m | 54 %, 5,7 m, 4 m | 30 %, 13,8 m, 20 m | 2 %, 6,6 m, 3 m | 1 %, 10,0 m, 15 m |
-| 12 h 15 | après branchement, sans les 14 véhicules à lever ni leurs remplaçants | 9 %, 7,4 m, 3 m | 7 %, 10,8 m, 15 m | 50 %, 6,1 m, 4 m | 26 %, 13,8 m, 49 m | 2 %, 6,6 m, 3 m | 1 %, 10,0 m, 15 m |
-| 12 h 15 | pendant l'étape de l'histoire | 9 %, 6,7 m, 3 m | 8 %, 10,8 m, 9 m | 54 %, 5,7 m, 4 m | 30 %, 13,8 m, 20 m | 2 %, 6,6 m, 3 m | 1 %, 10,0 m, 15 m |
+| 12 h 15 | aujourd'hui | 9 %, 7,4 m, 3 m | 8 %, 10,8 m, 9 m | 52 %, 5,7 m, 4 m | 30 %, 13,8 m, 20 m | 2 %, 6,6 m, 3 m | 1 %, 10,0 m, 15 m |
+| 12 h 15 | après branchement, sans les 14 véhicules à lever ni leurs remplaçants | 9 %, 7,4 m, 3 m | 7 %, 10,8 m, 15 m | 47 %, 6,1 m, 4 m | 25 %, 13,8 m, 49 m | 2 %, 6,6 m, 3 m | 1 %, 10,0 m, 15 m |
+| 12 h 15 | pendant l'étape de l'histoire | 9 %, 6,7 m, 3 m | 8 %, 10,8 m, 9 m | 52 %, 5,7 m, 4 m | 30 %, 13,8 m, 20 m | 2 %, 6,6 m, 3 m | 1 %, 10,0 m, 15 m |
 | 19 h 15 | aujourd'hui | 9 %, 7,4 m, 6 m | 3 %, 10,8 m, 24 m | 52 %, 5,7 m, 4 m | 23 %, 13,3 m, 35 m | 2 %, 6,6 m, 3 m | 7 %, 7,8 m, 11 m |
 | 19 h 15 | après branchement, sans les 14 véhicules à lever ni leurs remplaçants | 9 %, 7,4 m, 6 m | 3 %, 10,8 m, 24 m | 47 %, 6,1 m, 4 m | 18 %, 13,5 m, 49 m | 2 %, 6,6 m, 3 m | 7 %, 7,8 m, 11 m |
 | 19 h 15 | pendant l'étape de l'histoire | 9 %, 7,1 m, 6 m | 3 %, 10,8 m, 24 m | 52 %, 5,7 m, 4 m | 23 %, 13,3 m, 35 m | 2 %, 6,6 m, 3 m | 7 %, 7,8 m, 11 m |
@@ -508,17 +508,17 @@ D'autres moments, mêmes seuils (part des centres, plus grand vide). « Sans la 
 <!-- genere:densite-lectures:debut -->
 | Moment | place | boulevard | rue commerçante | rue secondaire | cour d'îlot | hall et quai de gare |
 |---|---|---|---|---|---|---|
-| mardi, 12 h 15 | 9 %, 7,4 m | 8 %, 10,8 m | 54 %, 5,7 m | 30 %, 13,8 m | 2 %, 6,6 m | 1 %, 10,0 m |
-| mardi, 18 h | 9 %, 7,4 m | 8 %, 10,8 m | 53 %, 5,7 m | 31 %, 13,8 m | 2 %, 6,6 m | 7 %, 7,8 m |
+| mardi, 12 h 15 | 9 %, 7,4 m | 8 %, 10,8 m | 52 %, 5,7 m | 30 %, 13,8 m | 2 %, 6,6 m | 1 %, 10,0 m |
+| mardi, 18 h | 9 %, 7,4 m | 8 %, 10,8 m | 51 %, 5,7 m | 31 %, 13,8 m | 2 %, 6,6 m | 7 %, 7,8 m |
 | mardi, 22 h | 7 %, 8,2 m | 27 %, 11,0 m | 42 %, 8,1 m | 50 %, 15,3 m | 51 %, 6,6 m | 21 %, 10,0 m |
-| mardi, après une journée de jeu, 12 h 15 | 6 %, 7,4 m | 6 %, 10,8 m | 25 %, 5,7 m | 26 %, 13,8 m | 2 %, 6,6 m | 1 %, 10,0 m |
-| mardi, après une journée de jeu, 18 h | 6 %, 7,4 m | 6 %, 10,8 m | 25 %, 5,7 m | 27 %, 13,8 m | 2 %, 6,6 m | 7 %, 7,8 m |
-| mardi, après une journée de jeu, 22 h | 2 %, 8,2 m | 27 %, 11,0 m | 24 %, 8,1 m | 49 %, 15,3 m | 51 %, 6,6 m | 21 %, 10,0 m |
+| mardi, après une journée de jeu, 12 h 15 | 6 %, 7,4 m | 6 %, 10,8 m | 24 %, 6,8 m | 26 %, 13,8 m | 2 %, 10,2 m | 1 %, 10,0 m |
+| mardi, après une journée de jeu, 18 h | 6 %, 7,4 m | 6 %, 10,8 m | 23 %, 6,8 m | 27 %, 13,8 m | 2 %, 10,2 m | 7 %, 7,8 m |
+| mardi, après une journée de jeu, 22 h | 2 %, 8,2 m | 27 %, 11,0 m | 24 %, 10,0 m | 49 %, 15,3 m | 51 %, 10,2 m | 21 %, 10,0 m |
 | mardi, sans la foule, 22 h | 5 %, 9,2 m | 19 %, 11,0 m | 31 %, 9,2 m | 37 %, 15,3 m | 51 %, 6,6 m | 20 %, 10,0 m |
 | mardi, 22 h 30 | 5 %, 9,2 m | 13 %, 11,0 m | 31 %, 9,2 m | 36 %, 15,3 m | 51 %, 6,6 m | 20 %, 10,0 m |
 | dimanche, 10 h | 8 %, 7,4 m | 7 %, 10,8 m | 50 %, 5,7 m | 28 %, 13,8 m | 2 %, 6,6 m | 1 %, 10,0 m |
-| dimanche, 15 h | 9 %, 7,4 m | 8 %, 10,8 m | 49 %, 5,7 m | 28 %, 13,8 m | 2 %, 6,6 m | 1 %, 10,0 m |
-| dimanche, 19 h 15 | 9 %, 7,4 m | 1 %, 10,8 m | 52 %, 5,7 m | 23 %, 13,3 m | 2 %, 6,6 m | 7 %, 7,8 m |
+| dimanche, 15 h | 5 %, 7,4 m | 8 %, 10,8 m | 49 %, 5,7 m | 28 %, 13,8 m | 2 %, 6,6 m | 1 %, 10,0 m |
+| dimanche, 19 h 15 | 5 %, 7,4 m | 1 %, 10,8 m | 52 %, 5,7 m | 23 %, 13,3 m | 2 %, 6,6 m | 7 %, 7,8 m |
 <!-- genere:densite-lectures:fin -->
 
 Ce que ces moments disent:

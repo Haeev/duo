@@ -7,7 +7,7 @@
 1. **La rue s'épuise en un jour.** Rue de la Lampisterie, à midi: 54 % des cadres tiennent le matin d'un premier jour, 25 % quand les joueurs ont tout pris une fois. Presque tout ce qu'on y fait est un ramassage quotidien. *Proposition*: des gestes qui reviennent dans la journée, portés par des gens et non par des meubles: le crieur change de une à midi et à 18 h (lire), le fleuriste rapporte des fleurs à 14 h (cueillir une seconde fois), un joueur d'orgue passe de rue en rue toutes les deux heures (écouter, jouer avec), un passant perdu demande son chemin à chaque pointe (E03 du cahier).
 2. **Le dimanche ressemble au mardi.** Seul le marché ferme plus tôt; presque aucune boutique n'a d'heures du dimanche. *Proposition*: un dimanche qui a sa vie propre. Le matin, le marché déborde sur la place jusqu'à 13 h; les boutiques de la Lampisterie ferment, sauf le tabac, la boulangerie jusqu'à midi et le café; de 15 h à 18 h, un kiosque à musique au bord de l'eau (le pupitre et les bancs y sont déjà) et une foule qui se promène au lieu de se presser, sur le boulevard et le halage; le soir, la brasserie seule.
 3. **Le porche se vide de 18 h 15 à 19 h** (JA02), en pleine pointe: Paulette est partie, Bastien n'a pas encore allumé. *Proposition*: un crieur des dernières éditions, debout sous le porche de 17 h 30 à 19 h, qu'on lit et à qui l'on achète; il passe la place à Bastien.
-4. **Neuf feux de garde sans gardien** (JA03, GM05): le tableau plus bas dit qui manque. Le feu du marché et celui de la Lampisterie ne sont plus seuls (Honoré).
+4. **Dix feux sans gardien** (JA03, GM05, JY03): le tableau plus bas dit qui manque. Le feu du marché et celui de la Lampisterie ne sont plus seuls (Honoré).
 5. **Hors de la rue de la Lampisterie, les rideaux tombent encore ensemble à 19 h** (JA04). *Proposition*: rue de l'Horloge et rue des Voyageurs, une pharmacie jusqu'à 20 h et un café jusqu'à minuit, chacun avec son commerçant dehors.
 6. **Le creux de 20 h 45**, rue de la Lampisterie: voir plus bas.
 
@@ -16,6 +16,7 @@
 | Identifiant | Qui | Place | Tourné vers | Heures | Geste | Pourquoi |
 | --- | --- | --- | --- | --- | --- | --- |
 | `nuit-porteur-2` | second porteur | debout, (130,7; 332,5) | feu (129,5; 332,5) | 19 h à 23 h 30 | se chauffe les mains | ils attendent les derniers voyageurs; la dernière banlieue arrive vers 23 h |
+| `matin-livreur-1`, `matin-livreur-2` | deux livreurs, leur charrette à côté | debout, (126,4; 429), (127,5; 427,9) | feu (127,5; 429) | 6 h à 9 h, pas le dimanche | parle, se chauffe | ils attendent que les boutiques ouvrent; à 9 h ils roulent, et le feu s'éteint |
 | `nuit-cocher-1`, `nuit-cocher-2` | deux cochers | debout, (199,5; 339,7), (198,3; 338,5) | feu (199,5; 338,5) | 21 h à 3 h | parle, se chauffe | leurs voitures sont à côté; après 23 h il n'y a plus de tram |
 | `nuit-gardien-chantier` | gardien de Belair | debout, (198,3; 434) | feu (199,5; 434) | 19 h à 5 h | se chauffe les mains | Belair craint pour ses planches |
 | `nuit-veilleur-siege` | veilleur du siège | debout, (37,7; 320,5) | la porte du siège (40; 320), feu à côté | 19 h à 5 h | debout, sa lanterne à la main | dix étages de dossiers, un seul homme; du feu il ne voit pas le quai 9 bis, caché par le siège |
@@ -26,7 +27,7 @@
 | `nuit-chasseur` | chasseur de la Brasserie, en livrée | debout, (168,3; 353,5) | feu (169,5; 353,5), la chaussée devant lui | 19 h à 23 h 30 | lève le bras vers les fiacres | il appelle les voitures pour ceux qui sortent de table |
 | `nuit-receveur` | receveur des tramways | debout, (197,5; 362,7) | feu (197,5; 361,5) | 20 h à 23 h 30 | se chauffe les mains, regarde sa montre | les rames s'espacent: il dit aux derniers voyageurs combien il reste à attendre |
 
-**Dette du lot Foule: neuf feux brûlent encore seuls** (`GM05`). Leur figure est au tableau, pas encore en jeu: cochers, chantier de Belair, siège, rempailleur, cour de la loge, balayeurs, chef de manœuvre du quai 9, chasseur de la Brasserie, receveur des tramways. Les quatre autres ont la leur (Bastien, Honoré à deux feux, Yvonne). De jour, le marchand de marrons de la place manque aussi à son brasero: il ne brûle plus que de 8 h à 20 h, ses heures. Si une figure ne vient pas, son feu s'en va.
+**Dette du lot Foule: dix feux brûlent encore seuls** (`GM05`). Leur figure est au tableau, pas encore en jeu: cochers, chantier de Belair, siège, rempailleur, cour de la loge, balayeurs, chef de manœuvre du quai 9, chasseur de la Brasserie, receveur des tramways, et le matin les livreurs de la Lampisterie (JY03: leur feu brûlait de 6 h à 19 h, il s'éteint maintenant à 9 h). Les quatre autres ont la leur (Bastien, Honoré à deux feux, Yvonne). De jour, le marchand de marrons de la place manque aussi à son brasero: il ne brûle plus que de 8 h à 20 h, ses heures. Si une figure ne vient pas, son feu s'en va.
 
 **Autre dette du lot Foule: 20 h 45.** Rue de la Lampisterie, 22 % seulement des cadres tiennent, entre le dernier rideau (20 h 30) et la nuit: il y manque des gens arrêtés, pas des meubles.
 

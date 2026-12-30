@@ -17,6 +17,7 @@
   "feu-de-la-ronde": {"pourquoi": "Honoré garde d'abord la rue: son feu de la Lampisterie brûle de 19 h à 21 h 10, tant qu'il est là, puis il l'étouffe et part au marché", "when": [{"type": "time_is", "from": 1140, "to": 1270}]},
   "feu-des-balayeurs": {"pourquoi": "les balayeurs passent de 23 h à 5 h, quand la rue est vide", "when": [{"type": "time_is", "from": 1380, "to": 300}]},
   "feu-des-cochers": {"pourquoi": "les cochers attendent de 21 h à 3 h ceux qui n'ont plus de tram", "when": [{"type": "time_is", "from": 1260, "to": 180}]},
+  "feu-des-livreurs": {"pourquoi": "les livreurs se chauffent de 6 h à 9 h, le temps que les boutiques ouvrent et prennent leurs caisses, pas le dimanche; après, ils roulent", "when": [{"type": "time_is", "from": 360, "to": 540}, {"type": "weekday_is", "weekdays": ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday"]}]},
   "feu-des-porteurs": {"pourquoi": "les porteurs se chauffent de 19 h à 23 h 30: la pointe est passée, les voyageurs s'espacent jusqu'au dernier train", "when": [{"type": "time_is", "from": 1140, "to": 1410}]},
   "feu-des-services": {"pourquoi": "les services de nuit se relaient au feu de 21 h à 5 h (Cité, quai 9)", "when": [{"type": "time_is", "from": 1260, "to": 300}]},
   "feu-du-chasseur": {"pourquoi": "le chasseur de la brasserie se tient dehors de 19 h à 23 h 30: il appelle les fiacres pour ceux qui sortent de table", "when": [{"type": "time_is", "from": 1140, "to": 1410}]},

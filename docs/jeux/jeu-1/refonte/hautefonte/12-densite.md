@@ -372,9 +372,9 @@ Commerces ouverts sur des emplacements déjà posés, chacun avec une fiche et u
 
 | Commerce | Où, et pourquoi là | Heures | Vend |
 |---|---|---|---|
-| Lampisterie Quinquet, Isidore | étal (114,5; 401) devant sa vitrine; assis à côté, faute de place derrière | 9 h à 19 h | lampe à pétrole 18 €, lampe de table 16 €, ficelle |
+| Lampisterie Quinquet, Isidore | étal (114,5; 401) devant sa vitrine; assis à côté, faute de place derrière | 9 h à 19 h 45 | lampe à pétrole 18 €, lampe de table 16 €, ficelle |
 | Café de la Lampisterie, Suzon | zinc (127,5; 396,5) au coin de la rue des Voyageurs, au bout de ses tables | 7 h à 1 h | thé 0,60 €, tartine, tarte |
-| Boulangerie du Terminus, Eustache | étal (70,5; 413,5) contre sa vitrine | 6 h 30 à 19 h | pain 1,40 €, tarte, corbeille |
+| Boulangerie du Terminus, Eustache | étal (70,5; 413,5) contre sa vitrine | 6 h 30 à 20 h | pain 1,40 €, tarte, corbeille |
 | Marché du terre-plein, Marin | charrette (199,5; 375) le matin, (199,5; 386) dès 13 h | 7 h à 19 h, dimanche 13 h | pomme, poireau, œuf, tomate en saison |
 | Tourtes de Paulette | parvis (129,5; 332,5), puis Lampisterie (127,5; 409,5) | 11 h à 18 h 15, 19 h à 23 h | tourte 13 € (deux par semaine, comme à Aubrune une), pain perdu, pomme cuite |
 | Buvette du quai 9, Raoul | comptoir (143; 304,5) entre deux bancs | 5 h à 10 h, 17 h à 20 h | thé, sandwich, pomme |
