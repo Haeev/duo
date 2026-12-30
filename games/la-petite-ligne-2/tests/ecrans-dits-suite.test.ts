@@ -17,7 +17,7 @@ import { refusalText } from '../src/interface/textes';
 import { dataFiles } from './aides';
 import { installDom } from './aides-dom';
 import { afterStory, aubruneContent } from './aides-fetes';
-import { inTown, tramContent } from './aides-tram';
+import { inTown, sansFoule, tramContent } from './aides-tram';
 
 let page: ReturnType<typeof installDom>;
 beforeEach(() => {
@@ -237,7 +237,7 @@ describe('carnet', () => {
 
 describe('Indicateur des trams (PU04, AK02)', () => {
   it('dit son titre, l’arrêt et ses heures; Q et D disent l’arrêt suivant', async () => {
-    const content = await tramContent();
+    const content = await tramContent(sansFoule);
     const { world } = inTown(content, 600);
     const { book, frame, open, key } = openBook(content, world);
     open('map');

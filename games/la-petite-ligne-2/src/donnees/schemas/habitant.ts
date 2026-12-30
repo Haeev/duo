@@ -21,6 +21,11 @@ export const VillagerSchema = v.strictObject({
    * pour plus tard). Absent: `dialogue.pocketsFull` de `commun/reglages.json`.
    */
   pocketsFull: v.exactOptional(v.pipe(v.string(), v.minLength(1), v.maxLength(150))),
+  /**
+   * Ce qu'il dit à qui est trop sale pour lui donner ou recevoir quelque chose: pourquoi, et où se
+   * laver. Absent: sa remarque d'hygiène, suivie de `dialogue.cleanFirst` de `commun/reglages.json`.
+   */
+  tooDirty: v.exactOptional(v.pipe(v.string(), v.minLength(1), v.maxLength(150))),
   /** Sa vie au fil des heures (`vie-habitant.ts`); absent: il reste à `stands`. */
   life: v.exactOptional(VillagerLifeSchema),
 });

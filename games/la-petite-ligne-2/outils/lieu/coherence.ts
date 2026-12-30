@@ -162,7 +162,7 @@ function direction(rotation: Quart, cote: PlacementSide): Quart {
   return quart(rotation + tour);
 }
 
-function boite(x: number, y: number, w: number, h: number, rotation: Quart): Boite {
+export function boite(x: number, y: number, w: number, h: number, rotation: Quart): Boite {
   const tourne = rotation === 1 || rotation === 3;
   const lw = tourne ? h : w;
   const lh = tourne ? w : h;
@@ -180,7 +180,7 @@ function aire(a: Boite, b: Boite): number {
   return w > EPS && h > EPS ? w * h : 0;
 }
 
-function chevauche(a: Boite, b: Boite): boolean {
+export function chevauche(a: Boite, b: Boite): boolean {
   return aire(a, b) > 0;
 }
 
@@ -198,7 +198,7 @@ function pointDans(b: Boite, x: number, y: number): boolean {
 }
 
 /** Bande de profondeur `d` le long d'un côté de la boîte, dehors. */
-function bande(b: Boite, dir: Quart, d: number): Boite {
+export function bande(b: Boite, dir: Quart, d: number): Boite {
   switch (dir) {
     case 0:
       return { x0: b.x0, y0: b.y1, x1: b.x1, y1: b.y1 + d };
@@ -1931,7 +1931,8 @@ function dansPolygone(poly: readonly (readonly [number, number])[], x: number, y
 /**
  * Contrôle la cohérence du mobilier d'une zone du dehors: ce qui se juge sans murs ni portes
  * (chevauchements, objets sur leur plateau, sièges tournés vers leur table ou vers ce qu'ils
- * regardent, meubles qui n'ont rien à faire dehors). Rend `null` si la zone n'existe pas.
+ * regardent, meubles qui n'ont rien à faire dehors). Les portes des bâtiments se jugent sur la carte:
+ * `coherence-portes.ts`. Rend `null` si la zone n'existe pas.
  */
 export function controlerDehors(
   plan: PlanSource,

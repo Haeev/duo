@@ -3860,8 +3860,9 @@ export class Platform {
     const { id } = running.game.manifest;
     const failures = reason === 'load-failed' ? (this.loadFailures.get(id) ?? 0) + 1 : 0;
     this.loadFailures.set(id, failures);
-    // Deux démarrages ratés: des fichiers à la bonne taille peuvent encore être faux.
-    this.deps.recheckGames?.(id, failures >= LOAD_FAILURES);
+    // Un plantage en pleine partie, ou deux démarrages ratés: des fichiers à la bonne taille peuvent
+    // encore être faux, et le jeu tomberait à chaque fois au même endroit.
+    this.deps.recheckGames?.(id, reason === 'crash' || failures >= LOAD_FAILURES);
     void this.settleFailure(running);
     this.tellHostExit(running.matchId);
     this.publish();
