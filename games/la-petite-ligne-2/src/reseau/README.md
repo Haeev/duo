@@ -39,6 +39,10 @@ Règle: l'état connu de l'invité (`guest.world()`) est égal à celui de l'hô
 | `progress` (mémoire, amitiés, quêtes, album, prix...)         | canal 8, différences par clé | 15 pas au plus après le changement; complète: départ, reprise, filet        |
 | lieu courant (meubles, logement, pêche, véhicules, commerces) | canal 5, différences par clé | 6 pas au plus après le changement; complète: départ, reprise, voyage, filet |
 
+Pendant un trajet, « commun » ne dit rien du lieu quitté (QF02): ni les annonces de demain (recalculées au pas de la descente), ni la scène, ni la rame, qui partiraient en toutes lettres. Le pire d'un trajet passe de 1 189 à 514 octets (`tests/tailles.test.ts`), et l'invité retrouve l'état de l'hôte à l'arrivée (`tests/reseau-trajet.test.ts`).
+
+Les scènes rangées du lieu partent toutes, un nombre chacune (QF01): le carnet de l'invité dit la même chose que celui de l'hôte, et « commun » reste à 855 octets au pire. Limite acceptée: elles ne partent ni sur le quai une fois que l'un est monté, ni pendant le trajet; l'écart de carnet demeure jusqu'à l'arrivée ou à la descente du marchepied. Une scène rangée dans un autre lieu ne part pas non plus.
+
 Aucune de ces étapes ne nomme les champs: un champ ajouté à un schéma de `src/etat/` est transmis sans rien coder ici (`slowOf` et `slowOfPlace` retirent seulement ce qui part sur le canal rapide; `progression.ts` lit la forme de `ProgressSchema`). Le test `reseau-etat-partage` le garantit de deux façons: l'égalité après un scénario qui touche chaque sous-système, et la couverture (tout champ déclaré dans `WorldSchema` doit recevoir une valeur dans `fillEverything`, sinon le test échoue et nomme le champ).
 
 Trois trous fermés ce jour-là, à ne pas rouvrir:
@@ -78,6 +82,22 @@ Rien à coder dans le réseau. Le système:
 | tout le reste (nombre, texte, tableau sans `id`)  | la valeur entière quand elle change                          |
 
 Préférer un dictionnaire par identifiant à un grand tableau sans `id`: il part entité par entité. Une seule entité doit rester petite (un coffre plein fait 1,2 Ko). Le test « système factice » de `tests/etat-lieu.test.ts` ajoute un dictionnaire, une liste et une valeur sans une ligne de réseau.
+
+## Pires cas, calculés depuis le contenu
+
+`tests/tailles-reelles.test.ts` (CE03, AA05, IP04) lit les fiches et les schémas, sans liste écrite à la main: un dialogue ou un champ de plus compte de lui-même. Des faits qui s'excluent y sont ensemble: ce sont des bornes hautes, sauf les rangements posés, qui suivent les règles du mode déco (51 armoires dans la maison restaurée et vidée: un cas atteignable, pas un maximum prouvé).
+
+| État au pire                                    | Octets  | Voyage en   | À savoir                                                              |
+| ----------------------------------------------- | ------- | ----------- | --------------------------------------------------------------------- |
+| progression, tout fait en trente jours, Aubrune | 280 667 | 29 morceaux | 4 043 faits écrits, 43 oubliés                                        |
+| la même, avec Hautefonte                        | 288 035 | 30 morceaux | 4 676 faits écrits, 544 oubliés                                       |
+| lieu, Aubrune                                   | 148 872 | 15 morceaux | dont 101 950 de meubles                                               |
+| sauvegarde, lieux livrés, au jour 999           | 448 636 |             | budget d'essai 524 288                                                |
+| la même, avec Hautefonte                        | 525 205 |             | 917 au-dessus du budget d'essai, sous le mur du manifeste (1 048 576) |
+
+Mur des 64 morceaux (`MAX_PARTS`): la progression l'atteindrait vers 8 900 faits, près du double du pire d'aujourd'hui. Au-delà, l'invité refuse la révision et garde son dernier état; s'il relance son jeu, il n'est jamais prêt. Il lit une fois l'alerte générale d'un message refusé (`session.ts`), qui n'en dit pas la cause. L'hôte le journalise dès 58 morceaux, puis en erreur au-delà de 64, une fois par séance (`tests/reseau-murs.test.ts`). Rien ne le dit encore au joueur qui héberge.
+
+Le nombre de clés possibles est fini: passé trente jours où tout se fait, la progression ne grossit plus que des chiffres du jour. Les 32 768 octets de `BUDGET_BYTES.progress` et `BUDGET_BYTES.place`, et les 65 536 de `PLACE_OBJECTS_STATE_BYTES`, ne gardent donc que les états fabriqués de `tailles.test.ts` et de `grands-lieux.test.ts`, pas une vraie fin de partie; aucun message n'a cette taille.
 
 ## Débit
 

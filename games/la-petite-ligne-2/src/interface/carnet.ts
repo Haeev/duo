@@ -26,6 +26,7 @@ import {
 } from './modeles';
 import { createCarnetTabs, type CarnetTabsOptions, type TabId } from './carnet/index';
 import { CLOSE_KEYS, swallowedAtOpening } from './carnet/onglet';
+import { factsRevision } from './carnet/revision-faits';
 import { hasBoard } from './carnet/enquete';
 import { MUSIC_TEXTS } from './musique/textes';
 import { itemThumb } from './pictos';
@@ -84,7 +85,7 @@ export interface Notebook {
 export function createNotebook(
   root: HTMLElement,
   content: Content,
-  send: (intent: Intent) => void,
+  emit: (intent: Intent) => void,
   keyLabel: (code: string) => string,
   openGuardMs: number,
   extras: NotebookExtras = {},
@@ -125,6 +126,14 @@ export function createNotebook(
   let drawn = '';
   /** Réponse à la dernière demande « Équiper »; s'efface dès qu'on change de case. */
   let equipNote: { readonly ok: boolean; readonly text: string } | null = null;
+  /** La case (et l'onglet) dont parle cette réponse: ailleurs, elle cacherait la raison d'une autre. */
+  let noteAt = '';
+  const aimed = (): string => `${mode.kind}|${String(tab)}|${side}|${String(focus)}`;
+  /** Une nouvelle demande: la réponse à la précédente s'en va. */
+  function send(intent: Intent): void {
+    equipNote = null;
+    emit(intent);
+  }
   /** Défilement des zones, gardé d'un dessin à l'autre pour la même page. */
   let scrolls: {
     readonly key: string;
@@ -332,14 +341,16 @@ export function createNotebook(
     // la cacherait, et le HUD ne la redit pas.
     const kept = keptNote === null ? null : { ok: true, text: keptNote };
     const reason = equipNote ?? (refusedNote === null ? kept : { ok: false, text: refusedNote });
-    if (reason !== null)
-      page.append(
-        el('div', { class: `equip-note equip-note--${reason.ok ? 'ok' : 'refus'}` }, [
-          icon(reason.ok ? 'sac' : 'refus'),
-          el('span', { text: reason.text }),
-        ]),
-      );
+    if (reason !== null) page.append(noteNode(reason));
     return page;
+  }
+
+  /** La réponse à un bouton, ou ce qui l'empêche. */
+  function noteNode(note: { readonly ok: boolean; readonly text: string }): HTMLElement {
+    return el('div', { class: `equip-note equip-note--${note.ok ? 'ok' : 'refus'}` }, [
+      icon(note.ok ? 'sac' : 'refus'),
+      el('span', { text: note.text }),
+    ]);
   }
 
   function chestBox(world: ReadonlyWorld, local: PlayerIndex): HTMLElement {
@@ -434,7 +445,11 @@ export function createNotebook(
                 ]),
               ]),
               el('section', { class: 'page page--d' }, [
-                zone([el('h2', { class: 'page__title', text: TEXTS.store.furniture }), furniture]),
+                zone([
+                  el('h2', { class: 'page__title', text: TEXTS.store.furniture }),
+                  furniture,
+                  equipNote === null ? null : noteNode(equipNote),
+                ]),
                 el('div', { class: 'foot' }, [keys([first('act')], TEXTS.store.take)]),
               ]),
             ]),
@@ -546,6 +561,27 @@ export function createNotebook(
     settleScroll();
   }
 
+  /** Ce que dit la page de gauche quand elle n'a rien à viser, lu une fois à son ouverture. */
+  let emptyPage: { readonly at: string; readonly lines: readonly string[] } = { at: '', lines: [] };
+
+  /** Le nom de ce qu'on vise et sa place; deux voisins de même nom (« Case vide ») se distinguent. */
+  function aimedLabel(focused: HTMLElement | null): { label: string; index: number } {
+    if (focused === null) return { label: '', index: -1 };
+    const named = (node: HTMLElement): string =>
+      node.getAttribute('aria-label') ?? node.textContent.replace(/\s+/gu, ' ').trim();
+    const row = [...(focused.parentElement?.children ?? [])].filter(
+      (node): node is HTMLElement =>
+        node instanceof HTMLElement && node.tagName === focused.tagName,
+    );
+    const index = row.indexOf(focused);
+    const own = named(focused);
+    const twin = row.some((node, i) => i !== index && named(node) === own);
+    return {
+      label: twin ? fill(TEXTS.notebook.twinSaid, { nom: own, i: index + 1, n: row.length }) : own,
+      index,
+    };
+  }
+
   /**
    * Ce qu'entend un lecteur d'écran: l'onglet, la case ou la carte visée, puis la page de droite;
    * les touches, quand elles changent.
@@ -553,10 +589,7 @@ export function createNotebook(
   function speak(world: ReadonlyWorld, local: PlayerIndex): void {
     const store = mode.kind === 'store';
     const focused = layer.querySelector<HTMLElement>('.page .focus');
-    const label =
-      focused === null
-        ? ''
-        : (focused.getAttribute('aria-label') ?? focused.textContent.replace(/\s+/gu, ' ').trim());
+    const { label, index } = aimedLabel(focused);
     const id = TABS[tab]?.[0] ?? 'bag';
     const heldName =
       held === null
@@ -567,7 +600,7 @@ export function createNotebook(
               ? world.players[local].toolbar[held.index]
               : world.players[local].bag?.slots[held.index]) ?? null,
           )?.name ?? '');
-    const at = store ? `${side}|${String(focus)}` : `${id}|${label}`;
+    const at = store ? `${side}|${String(focus)}` : `${id}|${String(index)}`;
     const lines: SpokenLine[] = store
       ? [
           ['carnet', TEXTS.store.label],
@@ -577,16 +610,38 @@ export function createNotebook(
           ['carnet', TEXTS.notebook.label],
           ['onglet', TEXTS.notebook.tabs[id]],
         ];
-    lines.push([id === 'bag' || store ? `${side}|${String(focus)}` : id, label]);
+    lines.push([at, label]);
     if (heldName !== '') lines.push(['prise', fill(TEXTS.notebook.heldSaid, { objet: heldName })]);
-    const note = store ? '' : (equipNote?.text ?? '');
+    const note = equipNote?.text ?? '';
     lines.push(['note', note]);
-    const right = store ? null : layer.querySelector<HTMLElement>('.page--d');
+    const right = store ? null : layer.querySelector<HTMLElement>('.page--d .page__zone');
     // Une page unique (la carte) dit ce qu'elle désigne, pas tout ce qu'elle montre.
     const read = right ?? layer.querySelector<HTMLElement>('[data-dit]');
     if (read !== null)
       for (const text of spokenLines(read))
         if (!label.includes(text) && text !== note) lines.push([at, text]);
+    // Ce qui ne dépend pas de la case: le coffre et la bourse, le sac qui manque, une décision
+    // ouverte, la famille choisie.
+    for (const node of layer.querySelectorAll<HTMLElement>(
+      '.chest, .nobag, .decision-rappel--carnet, .famille--ouverte',
+    ))
+      for (const text of node.tagName === 'BUTTON'
+        ? [node.getAttribute('aria-label') ?? node.textContent]
+        : spokenLines(node))
+        lines.push(['page', text]);
+    // Rien à viser: la page dit pourquoi (aucune quête, pas de carte), une fois en l'ouvrant.
+    if (focused !== null || store) emptyPage = { at: '', lines: [] };
+    else {
+      const left = layer.querySelector<HTMLElement>('.page--g .page__zone');
+      if (emptyPage.at !== id || emptyPage.lines.length === 0)
+        emptyPage = {
+          at: id,
+          lines: [...(left?.children ?? [])]
+            .filter((child) => child instanceof HTMLElement && !child.classList.contains('who'))
+            .flatMap((child) => spokenLines(child as HTMLElement)),
+        };
+      for (const text of emptyPage.lines) lines.push([`vide|${id}`, text]);
+    }
     for (const text of spokenKeys(layer)) lines.push(['touches', text]);
     voice.say(lines);
   }
@@ -727,7 +782,9 @@ export function createNotebook(
       redraw();
     },
     onEvent(event, local) {
-      if (mode.kind !== 'notebook' || tab !== 0) return false;
+      if (mode.kind === 'closed' || (mode.kind === 'notebook' && tab !== 0)) return false;
+      // Au rangement, le carnet couvre le HUD: lui seul peut dire qu'un appui n'a rien fait.
+      if (mode.kind === 'store' && event.type !== 'refused') return false;
       if (event.type === 'bag_changed' && event.player === local)
         equipNote = { ok: true, text: equippedText(content, event.bag) };
       else if (event.type === 'furniture_stowed' && event.player === local)
@@ -735,6 +792,7 @@ export function createNotebook(
       else if (event.type === 'refused' && event.player === local)
         equipNote = { ok: false, text: refusalText(event.reason) };
       else return false;
+      noteAt = aimed();
       voice.again('note', equipNote.text);
       redraw();
       return true;
@@ -756,6 +814,7 @@ export function createNotebook(
     frame(world, local) {
       last = { world, local };
       if (mode.kind === 'closed') return;
+      if (noteAt !== aimed()) equipNote = null;
       voice.tick();
       const me = world.players[local];
       const store =
@@ -790,7 +849,7 @@ export function createNotebook(
         tabSignature,
         // Ce qui reste à lire suit les faits, les étapes et le jour: la marque de l'onglet Quêtes.
         world.common.day,
-        Object.keys(world.progress.memory).length,
+        factsRevision(world),
         Object.values(world.progress.quests).reduce((n, q) => n + (q.passed?.length ?? 0), 0),
       ]);
       if (signature === drawn) return;
