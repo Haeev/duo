@@ -12,7 +12,8 @@ import { TILE_SETTINGS } from '../../src/rendu/lieu/reglages-tuiles';
 import { buildingsByTile, type BuildingShape } from '../../src/rendu/lieu/terrain-rendu';
 import { MapSchema, type MapDef } from '../../src/donnees/schemas/lieu';
 import { fabriquer } from '../../outils/lieu/chaine';
-import { chargerContexte, lirePlan, PAQUET } from '../../outils/lieu/source';
+import { chargerContexte, dossierPlan, lirePlan, PAQUET } from '../../outils/lieu/source';
+import { validerPlan } from '../../outils/lieu/valider';
 import { gameContent } from '../aides';
 import { buildCombe, type Combe } from '../aides-combe';
 
@@ -127,4 +128,22 @@ describe('lampes de porte', () => {
     delete said.doorLamps;
     expect(said).toEqual(silent);
   }, 30_000);
+
+  it('refusée sur un bâtiment à fiche: le message dit où régler ses lumières', () => {
+    const plan = lirePlan(dossierPlan('aubrune'));
+    const batiments = plan.batiments.batiments.map((b, i) =>
+      i === plan.batiments.batiments.findIndex((x) => x.gabarit.base === 'fiche')
+        ? { ...b, lampe_de_porte: { allumee: false, pourquoi: 'essai: un bâtiment livré' } }
+        : b,
+    );
+    expect(() => {
+      validerPlan(
+        { ...plan, batiments: { ...plan.batiments, batiments } },
+        chargerContexte('aubrune'),
+      );
+    }).toThrow(/lampe de porte: un bâtiment à fiche s'éclaire par elle \(« eclairage »/);
+    expect(() => {
+      validerPlan(plan, chargerContexte('aubrune'));
+    }).not.toThrow();
+  });
 });

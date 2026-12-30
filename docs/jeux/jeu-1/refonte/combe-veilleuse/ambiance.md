@@ -281,7 +281,7 @@ Le défaut vu à l'auberge est général: six poteaux sur douze sont à 50 cm ou
 
 Refusée sur un bâtiment à fiche: ses lumières suivent sa fiche. Rendu: `src/rendu/lieu/lampes-de-porte.ts`, appelé par `grand-lieu.ts`. Essai: `tests/rendu/lampes-de-porte.test.ts`.
 
-**Planche**: `lampes-de-porte.webp`, à 18 h 30 et 23 h, avec les veilleuses éteintes de l'équipe du contenu.
+**Planche**: `lampes-de-porte.webp`, à 18 h 30 et 23 h, avec les veilleuses éteintes de l'équipe du contenu. Leur lot (44ce2f928) n'était pas encore fusionné le 2026-12-30: ses données ont été empruntées pour la photo. Sans lui, les veilleuses brûlent et la Grand-Rue reste à 26 à 23 h.
 
 | Clarté moyenne (L*) | 18 h 30 avant | 18 h 30 après | 23 h avant | 23 h après |
 | ------------------- | ------------- | ------------- | ---------- | ---------- |
