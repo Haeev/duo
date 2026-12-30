@@ -414,7 +414,7 @@ Chaque message attendu par un critère a un identifiant. Son texte exact est cel
 **CA-PF-038. Arrêter une partie en cours**
 - Étant donné une partie en pause,
 - quand un joueur choisit « Retour au salon » dans le menu de pause et confirme,
-- alors les deux machines reviennent au salon en moins de 3 s, et l'autre joueur en est prévenu par une notification; si le jeu déclare une sauvegarde à la sortie, elle est écrite sur les deux machines avant ce retour; la partie est inscrite à l'historique comme interrompue.
+- alors les deux machines reviennent au salon en moins de 3 s, et l'autre joueur en est prévenu par une notification; si le jeu déclare une sauvegarde à la sortie, elle est écrite sur les deux machines avant ce retour; pour un jeu avec fin de partie, la partie est inscrite à l'historique comme interrompue; pour un jeu sans fin de partie, la séance y est inscrite comme une séance ordinaire, sans mention (H-11, CA-PF-062).
 - Vérification: EL. Jalon: alpha. Hypothèse: H-11.
 
 **CA-PF-039. Un jeu qui plante ne ferme pas Duo**
@@ -626,7 +626,7 @@ Chaque message attendu par un critère a un identifiant. Son texte exact est cel
 **CA-PF-068. Progression commune en coopération**
 - Étant donné un jeu de coopération qui déclare sa progression à chaque sauvegarde (par exemple « Niveau 4 sur 10 »),
 - quand on ouvre le salon de ce jeu,
-- alors la progression de la partie proposée s'affiche à côté d'elle, identique sur les deux machines; elle ne figure pas dans le score cumulé, car ce n'est pas un total (ADR 0030, point 6).
+- alors la progression de la partie proposée s'affiche à côté d'elle, identique sur les deux machines; elle ne figure pas dans le score cumulé, car ce n'est pas un total (ADR 0030, point 6; proposé par le studio, question 77 au suivi, en attente de la réponse du client).
 - Vérification: E. Jalon: alpha. Hypothèse: H-21.
 
 ### F10 Réglages
@@ -1103,4 +1103,4 @@ Les autres critères à vérifier chez le client (pare-feu et autorisations refu
 |---|---|---|---|
 | 2026-10-30 | 0.1 | Première version, d'après le cahier des charges v0.1 (décisions Q2 et Q3 incluses) | qa-testeur |
 | 2026-10-30 | 0.2 | Alignement sur le cahier v0.2 (F02, F06, F13, section 6, Q5, Q6), sur l'architecture v0.1 (compatibilité, copie des jeux, chaîne de révisions, budgets) et sur la spécification UX v0.1 (reprise des deux côtés, fin de partie, échange de touches, présence, tailles d'écran); critères CA-PF-118 à CA-PF-132 ajoutés; hypothèses H-32 à H-35 ajoutées | qa-testeur |
-| 2026-12-30 | 0.3 | H-11 et CA-PF-062: séances comptées dès 5 minutes (question 66 du suivi, décision du client du 29 décembre 2026) et fins qui disent « interrompue »; CA-PF-068: progression dite au salon, hors du score (ADR 0030, point 6) | client (question 66), manager |
+| 2026-12-30 | 0.3 | H-11 et CA-PF-062: séances comptées dès 5 minutes (question 66 du suivi, décision du client du 29 décembre 2026) et fins qui disent « interrompue »; CA-PF-038 accordé à H-11. CA-PF-068: progression dite au salon, hors du score: proposé par le studio, question 77 au suivi, en attente de la réponse du client | client (question 66), studio (question 77) |

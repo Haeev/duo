@@ -43,6 +43,8 @@ export interface GameEntry {
 export interface CatalogProblem {
   readonly folder: string;
   readonly problems: readonly string[];
+  /** Nom du jeu, quand son manifeste se lit encore. */
+  readonly name?: string;
 }
 
 export interface Catalog {
@@ -52,6 +54,8 @@ export interface Catalog {
   readonly held: readonly string[];
   /** Jeux installés dont les fichiers se lisent, et ne valent rien: à réinstaller. */
   readonly broken?: readonly string[];
+  /** Leurs noms, quand ils se lisent encore. */
+  readonly names?: ReadonlyMap<string, string>;
 }
 
 /** Patience devant un fichier tenu au lancement, commune à tous les jeux. */
@@ -227,6 +231,7 @@ async function readEntry(
     return {
       folder: label,
       problems: [`page d'entrée absente: ${manifest.entry} (jeu construit ?)`],
+      name: manifest.name,
     };
   }
   if (root.source === 'installed') {
@@ -237,7 +242,8 @@ async function readEntry(
       list === null
         ? null
         : await patiently(`fichiers ${served}`, () => firstDamaged(served, list.files), patience());
-    if (damaged !== null) return { folder: label, problems: [`fichier abîmé: ${damaged}`] };
+    if (damaged !== null)
+      return { folder: label, problems: [`fichier abîmé: ${damaged}`], name: manifest.name };
     // Une fois suffit: les lancements suivants ne rouvrent plus l'archive.
     if (own === null && list !== null)
       await writeFileSafe(path.join(served, FILE_LIST_NAME), JSON.stringify(list), {
@@ -265,6 +271,7 @@ export async function scanGames(
   const patience = sharedPatience(patienceMs);
   const held: string[] = [];
   const broken: string[] = [];
+  const names = new Map<string, string>();
   const games = new Map<string, GameEntry>();
   const problems: CatalogProblem[] = [];
   for (const root of roots) {
@@ -276,16 +283,19 @@ export async function scanGames(
     for (const folder of folders) {
       const known = games.get(folder);
       if (known !== undefined && (known.source === 'extra' || known.source === 'dev')) continue;
-      const entry = await readEntry(root, folder, patience, trustedKeys).catch((error: unknown) => {
-        if (error instanceof InvalidPointer)
-          return { folder: path.join(root.dir, folder), problems: [error.message] };
-        held.push(folder);
-        return null;
-      });
+      const entry = await readEntry(root, folder, patience, trustedKeys).catch(
+        (error: unknown): CatalogProblem | null => {
+          if (error instanceof InvalidPointer)
+            return { folder: path.join(root.dir, folder), problems: [error.message] };
+          held.push(folder);
+          return null;
+        },
+      );
       if (entry === null) continue;
       if (!('manifest' in entry)) {
         problems.push(entry);
         if (root.source === 'installed') broken.push(folder);
+        if (entry.name !== undefined) names.set(folder, entry.name);
         continue;
       }
       if (
@@ -312,6 +322,6 @@ export async function scanGames(
     games: [...games.values()],
     problems,
     held,
-    ...(missing.length > 0 ? { broken: missing } : {}),
+    ...(missing.length > 0 ? { broken: missing, names } : {}),
   };
 }

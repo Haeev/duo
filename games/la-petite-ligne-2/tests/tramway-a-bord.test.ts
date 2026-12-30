@@ -323,10 +323,10 @@ describe('l’histoire et la nuit attendent le voyageur', () => {
     const sim = inTown(content, h(10, 5));
     board(sim, 0);
     until(sim, h(10, 25));
-    queueScene(contextOf(sim), 'le-visa-de-leonce', 0, HOOKS);
+    queueScene(contextOf(sim), 'quatre-visas', 0, HOOKS);
     const events = until(sim, h(10, 50));
     expect(events.some((e) => e.type === 'scene_started')).toBe(false);
-    expect(sim.world.common.story?.queue).toContain('le-visa-de-leonce');
+    expect(sim.world.common.story?.queue).toContain('quatre-visas');
     const home = until(sim, h(10, 54.5)).map((e) => e.type);
     expect(home.indexOf('scene_started')).toBeGreaterThan(home.indexOf('tram_alighted'));
     expect(home).toContain('tram_alighted');

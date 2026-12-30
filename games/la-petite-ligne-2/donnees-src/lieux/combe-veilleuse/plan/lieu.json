@@ -1,0 +1,16 @@
+{
+ "schema": 1,
+ "id": "combe-veilleuse",
+ "nom": "Combe-Veilleuse",
+ "revision": 1,
+ "statut": "prototype du relief en étages (ADR 0028): Terminus et Grand-Rue seulement; tout le reste de la pente attend, le lieu est fermé dans le jeu",
+ "echelle": "1 unité = 1 m; x vers l’est, y vers le sud; altitudes en mètres au-dessus du quai (dehors/etages.json)",
+ "taille": {"largeur": 160, "hauteur": 224},
+ "vitesses": {"marche": 1.5, "course": 3.2},
+ "annexe": 16,
+ "annotations": {
+  "repere": {"note": "le repère du plan papier (docs/jeux/jeu-1/refonte/combe-veilleuse/plan, dessiner_plan.py): mêmes x et y, pour que les étages du haut se posent sans rien décaler"}
+ },
+ "interieurs": [],
+ "outils": {"documents": null, "controles": [], "dessins": null}
+}

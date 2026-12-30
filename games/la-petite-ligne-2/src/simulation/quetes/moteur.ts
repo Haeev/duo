@@ -19,11 +19,12 @@ import type { RuleContext } from '../regles/conditions';
 import { recall, remember } from '../regles/memoire';
 import { STORY } from './reglages';
 import { evaluateStepAll, playersTogether } from './conditions';
-import { authorsOf, forgetWork } from './auteurs';
+import { authorsOf, forgetWork, noteReadyDishes } from './auteurs';
 import { applyStepEffects, type StoryHooks } from './effets';
 import { deliveryKey, storyOf } from './faits';
 
 type Chapter = QuestLineDef['chapters'][number];
+type QuestState = ProgressState['quests'][string];
 
 /** La suite et son lieu, cherchée dans tous les lieux (les identifiants de suite sont uniques). */
 export function findQuest(
@@ -80,10 +81,12 @@ function syncHeadline(sim: SimContext, line: QuestLineDef): void {
 
 function startSteps(
   sim: SimContext,
+  state: QuestState,
   steps: readonly QuestStepDef[],
   actor: PlayerIndex,
   hooks: StoryHooks,
 ): void {
+  noteReadyDishes(sim, state, steps);
   for (const step of steps) applyStepEffects(sim, actor, step.onStart, hooks);
 }
 
@@ -102,12 +105,13 @@ export function openQuest(
   const first = found?.line.chapters[0];
   const firstStep = first?.steps[0];
   if (found === null || first === undefined || firstStep === undefined) return false;
-  sim.world.progress.quests[quest] = {
+  const opened: QuestState = {
     chapter: first.id,
     step: firstStep.id,
     done: false,
     passed: [],
   };
+  sim.world.progress.quests[quest] = opened;
   syncHeadline(sim, found.line);
   sim.touch('progress');
   const story = storyOf(sim.world);
@@ -118,7 +122,7 @@ export function openQuest(
   }
   sim.touch('common');
   sim.emit({ type: 'quest_opened', quest });
-  startSteps(sim, activeSteps(found.line, []), actor, hooks);
+  startSteps(sim, opened, activeSteps(found.line, []), actor, hooks);
   return true;
 }
 
@@ -243,6 +247,7 @@ export function passStep(
   syncHeadline(sim, line);
   startSteps(
     sim,
+    state,
     after.filter((s) => !before.includes(s.id)),
     actor,
     hooks,
