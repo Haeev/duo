@@ -15,7 +15,9 @@ import { sceneSeenOn } from '../../simulation/quetes/faits';
 import { minutesSinceDawn } from '../../simulation/monde/calendrier';
 import { postureOf } from '../../simulation/briques/postures';
 import { feastOfScene, feastSceneLeft, type FeastScene } from '../../simulation/quetes/fetes';
+import { canSkipNight } from '../../simulation/noyau/horloge';
 import { sceneIsOpen } from '../../simulation/quetes/lecture';
+import { allAtGesture, gestureInReach } from '../../simulation/scenes/portee';
 import { dayItClosed, sceneIsStale } from '../../simulation/scenes/attente';
 import { watchKeys } from '../clavier-perdu';
 import { el, setAttr, setText, toggle } from '../dom';
@@ -26,7 +28,7 @@ import { closed, createSpokenZone } from '../zone-dite';
 import { sideWord } from '../cote';
 import type { SceneCardModel, RowState, SceneRowModel } from './modele';
 import { createNotices } from './annonces';
-import { headsOf, placeNotice } from './place-avis';
+import { headsOf, placeCard, placeNotice } from './place-avis';
 import { answers, shownProgress, shownState } from './echo';
 import {
   bedText,
@@ -152,22 +154,32 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
    * Jamais vidé: une scène reprise puis rangée de nouveau ne redit pas son appel.
    */
   const called = new Set<string>();
-  /** Les fêtes dont une scène a commencé, avec leur jour. */
+  /** Les scènes de fête commencées, avec leur jour: l'ouverture jouée ne fait pas taire la clôture. */
   const begun = new Set<string>();
-  /** Les fêtes déjà dites perdues, avec leur jour: une seule fois, d'ici ou de l'hôte. */
+  /** Les scènes de fête déjà dites perdues, avec leur jour: une seule fois, d'ici ou de l'hôte. */
   const told = new Set<string>();
   /** Au dernier contrôle, le jour et ce que chaque fête avait encore à jouer. */
   let hoped = { minute: -1, day: -1, place: '', feasts: new Map<string, FeastScene>() };
   /** Les scènes en cours ou rangées à l'image précédente. */
   let openRuns = '';
-  /** Quelqu'un est au lit, et la question de la fête s'est posée pour ce coucher. */
-  let inBed = false;
+  /** Combien sont au lit, quand la question de la fête s'est posée. */
+  let inBed = 0;
   const doneBy = new Set<PlayerIndex>();
   let visible = false;
+  /** La scène dont la carte a déjà sa place (`placeCard`), `null`: à choisir. */
+  let seated: string | null = null;
+  /** L'heure du jeu, et depuis quand elle ne bouge pas, chacun à son geste; `null`: pas ce cas. */
+  let stood: { readonly minutes: number; readonly at: number } | null = null;
+  /** L'heure repart: à dire dès qu'aucun écran ne couvre la carte. */
+  let clockRuns = false;
   /** Un raté vient d'arriver: la zone reste vide une image, sinon le même texte ne s'entendrait pas. */
   let hush = false;
   /** Le chemin dit au début de ce temps. */
   let way = { key: '', text: '' };
+
+  function heads(world: ReadonlyWorld): ReturnType<typeof headsOf> {
+    return projectToScreen === undefined ? [] : headsOf(world, projectToScreen);
+  }
 
   function showNotice(now: number): void {
     const text = notices.frame(now);
@@ -175,8 +187,7 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
     missed.hidden = text === null;
     if (text !== null && missed.textContent !== text) missed.replaceChildren(...unbroken(text));
     if (fresh && latest !== null) {
-      const heads = projectToScreen === undefined ? [] : headsOf(latest.world, projectToScreen);
-      placeNotice(missed, root, heads, playing() !== null);
+      placeNotice(missed, root, heads(latest.world), playing() !== null);
     }
     missedSaid.say(text ?? '');
   }
@@ -223,7 +234,7 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
     }
   }
 
-  const feastKey = (feast: string, day: number): string => `fete:${feast}:${String(day)}`;
+  const feastKey = (scene: string, day: number): string => `fete:${scene}:${String(day)}`;
 
   /** Le jour où les heures de cette scène ont fini: au petit matin, c'est encore la veille. */
   function runDay(world: ReadonlyWorld, place: string, scene: string): number {
@@ -242,8 +253,8 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
     if (now === openRuns) return;
     openRuns = now;
     for (const { id, place } of runs) {
-      const feast = feastOfScene(options.content, place, id);
-      if (feast !== null) begun.add(feastKey(feast.id, runDay(world, place, id)));
+      if (feastOfScene(options.content, place, id) !== null)
+        begun.add(feastKey(id, runDay(world, place, id)));
     }
   }
 
@@ -267,7 +278,7 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
       if (was === undefined || held < day - 1 || (held === day && left !== null)) continue;
       // Vue avant de dormir: rien n'est perdu.
       if (sceneSeenOn(world, place, was.scene.id) === held) continue;
-      const key = feastKey(event.id, held);
+      const key = feastKey(was.scene.id, held);
       if (begun.has(key) || told.has(key) || notices.waits(key)) continue;
       const text = lostText(content, place, was, held, held < day);
       const lost = (): boolean => {
@@ -289,29 +300,47 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
     }
   }
 
-  function someoneLies(world: ReadonlyWorld): boolean {
-    const state = world.places[world.common.place];
-    return (
-      state !== undefined && ([0, 1] as const).some((p) => postureOf(state, p)?.kind === 'sleep')
-    );
-  }
-
-  /** Quelqu'un se couche et la fête n'est pas finie: les deux lisent ce que dormir ferait manquer. */
-  function tellBed(world: ReadonlyWorld, now: number): void {
-    if (!someoneLies(world)) {
-      inBed = false;
+  /**
+   * Chacun est à son geste, l'heure était arrêtée et elle avance: personne n'essayait plus. Lu de
+   * l'heure elle-même, donc pareil chez l'hôte et l'invité.
+   */
+  function watchClock(world: ReadonlyWorld, now: number): void {
+    if (world.common.phase !== 'day' || !allAtGesture({ world, content: options.content })) {
+      stood = null;
+      clockRuns = false;
       return;
     }
-    if (inBed) return;
-    inBed = true;
+    if (stood?.minutes === world.minutes) return;
+    if (stood !== null && now - stood.at >= HISTOIRE_SETTINGS.clockStoodMs) clockRuns = true;
+    stood = { minutes: world.minutes, at: now };
+  }
+
+  /** Combien sont au lit à une heure où la nuit peut passer; avant, c'est une sieste. */
+  function lyingForNight(world: ReadonlyWorld): number {
+    const state = world.places[world.common.place];
+    if (state === undefined || !canSkipNight(options.content.settings.clock, world.minutes))
+      return 0;
+    return ([0, 1] as const).filter((p) => postureOf(state, p)?.kind === 'sleep').length;
+  }
+
+  /**
+   * Quelqu'un se couche et la fête n'est pas finie: les deux lisent ce que dormir ferait manquer. Au
+   * second coucher, de nouveau, si l'avis n'est plus à l'écran: c'est là que la nuit va passer.
+   */
+  function tellBed(world: ReadonlyWorld, now: number): void {
+    const lying = lyingForNight(world);
+    const more = lying > inBed;
+    inBed = lying;
+    if (!more) return;
     const { day } = world.common;
+    const key = `lit:${String(day)}`;
     const text = (): string | null => {
       const at = latest?.world;
-      if (at?.common.day !== day || !someoneLies(at)) return null;
+      if (at?.common.day !== day || lyingForNight(at) === 0) return null;
       return bedText(at, options.content);
     };
-    if (text() === null) return;
-    notices.push({ text, ms: HISTOIRE_SETTINGS.bedMs, held: covered }, now);
+    if (notices.waits(key) || text() === null) return;
+    notices.push({ text, ms: HISTOIRE_SETTINGS.bedMs, held: covered, key }, now);
   }
 
   function heldMs(): number | null {
@@ -577,8 +606,10 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
       callShelved(world, me, now);
       tellFeasts(world, now);
       tellBed(world, now);
+      watchClock(world, now);
       showNotice(now);
       model = read(world, me);
+      if (playing() === null) seated = null;
       const holding = model === null && frozen !== null && now < successUntil;
       if (model === null && !holding) {
         if (visible) {
@@ -600,7 +631,12 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
         shown.beat,
         shown.together ?? '-',
         shown.roleName ?? '-',
-        shown.rows.map((r) => `${r.who}:${r.name}:${r.text}:${r.gesture?.type ?? '-'}`).join('|'),
+        shown.rows
+          .map(
+            (r) =>
+              `${r.who}:${r.name}:${r.text}:${r.gesture?.type ?? '-'}:${String(r.gesture?.options.length ?? 0)}`,
+          )
+          .join('|'),
       ].join('#');
       if (model !== null) {
         const key = `${model.scene}:${String(model.beat)}`;
@@ -619,6 +655,11 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
           heldAt = mine.gesture?.type === 'hold' ? performance.now() : null;
         wasThere = there;
         frozen = model;
+        if (clockRuns && !busy()) {
+          clockRuns = false;
+          message.textContent = T.events.clockRuns;
+          messageUntil = now + HISTOIRE_SETTINGS.clockLineMs;
+        }
       }
       if (next !== signature || !visible) {
         signature = next;
@@ -627,6 +668,10 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
       visible = true;
       layer.hidden = false;
       update(shown, now, model === null);
+      if (seated !== shown.scene) {
+        seated = shown.scene;
+        placeCard(card, heads(world));
+      }
       hush = false;
       placePin(shown, model === null);
     },
@@ -668,7 +713,7 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
         const why = slept ? 'slept' : event.missed;
         const text = missedText(content, place, event.scene, why, slept ? held : day, world);
         const feast = feastOfScene(content, place, event.scene);
-        const key = feast === null ? null : feastKey(feast.id, held);
+        const key = feast === null ? null : feastKey(event.scene, held);
         // Une ouverture qui attendait dans la file de l'hôte: ce joueur l'a peut-être déjà lu d'ici.
         if (key === null || (!told.has(key) && !notices.waits(key))) {
           if (key !== null) told.add(key);
@@ -712,7 +757,8 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
       }
     },
     active() {
-      return visible && (model?.hasGesture ?? false);
+      if (!visible || latest === null || model?.hasGesture !== true) return false;
+      return gestureInReach({ world: latest.world, content: options.content }, latest.me);
     },
     dispose() {
       keyTarget.removeEventListener('keydown', onDown);
