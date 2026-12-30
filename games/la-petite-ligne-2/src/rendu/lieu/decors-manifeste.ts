@@ -34,7 +34,8 @@ export type DecorNode = v.InferOutput<typeof DecorNodeSchema>;
 const DecorModelSchema = v.object({
   file: v.string(),
   family: v.string(),
-  triangles: v.number(),
+  /** Pour le studio et ses essais: ôté du jeu livré (`outils/notes-de-production.ts`), qui compte la géométrie. */
+  triangles: v.optional(v.number()),
   size: Size,
   /** Dessus de l'assise (m) et bord avant depuis le centre de l'emprise (m). */
   seat: v.optional(v.object({ height: v.number(), front: v.number() })),
