@@ -483,6 +483,7 @@ export function createKitchen(
       case 'skittles_rolled':
       case 'skittles_started':
       case 'door_passed':
+      case 'fish_away':
       case 'fish_cast':
       case 'fish_caught':
       case 'fish_hooked':
