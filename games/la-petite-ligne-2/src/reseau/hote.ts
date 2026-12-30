@@ -11,6 +11,7 @@ import type { PlayerIndex } from '../donnees/schemas/communs';
 import type { PlaceSlow } from '../etat/lieu';
 import { SLICES, type Slice } from '../etat/monde';
 import type { Intent, StepInput } from '../simulation/noyau/entrees';
+import { RULES } from '../simulation/regles/reglages';
 import type { GameEvent } from '../simulation/noyau/evenements';
 import { interruptForPause, step, type AuthoredIntent, type Sim } from '../simulation/noyau/pas';
 import {
@@ -147,6 +148,8 @@ export function createHost(
   let sentProgress: Record<string, unknown> | null = null;
   let progressRev = -1;
   let progressFullTick = 0;
+  /** Ce que le journal a déjà dit de la mémoire: 0 rien, 1 proche du seuil, 2 au-delà. */
+  let memoryTold = 0;
   /** État du lieu tel que l'invité le connaît après la dernière révision envoyée, et son lieu. */
   let sentPlace: { readonly id: string; readonly state: PlaceSlow } | null = null;
   let placeRev = -1;
@@ -182,10 +185,31 @@ export function createHost(
   }
 
   /**
+   * La mémoire approche de son seuil d'oubli, puis le dépasse: une ligne au journal pour chacun, une
+   * fois par séance, avec le compte par famille de faits.
+   */
+  function watchMemory(): void {
+    const { maxFacts, warnShare } = RULES.memory;
+    const keys = Object.keys(sim.world.progress.memory);
+    const reached = keys.length > maxFacts ? 2 : keys.length >= maxFacts * warnShare ? 1 : 0;
+    if (reached <= memoryTold) return;
+    memoryTold = reached;
+    const families: Record<string, number> = {};
+    for (const key of keys) {
+      const family = key.split('.')[0] ?? key;
+      families[family] = (families[family] ?? 0) + 1;
+    }
+    const data = { facts: keys.length, threshold: maxFacts, families };
+    if (reached === 2) log.warn('mémoire des faits au-delà de son seuil', data);
+    else log.warn('mémoire des faits proche de son seuil', data);
+  }
+
+  /**
    * Progression: différence depuis la dernière révision, ou complète (`full`, premier envoi,
    * reprise, filet). Tous ses champs partent, sans liste écrite ici (`progression.ts`).
    */
   function sendProgress(full: boolean): boolean {
+    watchMemory();
     const current = progressDoc(sim.world.progress);
     const base = full ? null : sentProgress;
     const head = {

@@ -11,6 +11,7 @@ import {
   errorCode,
   readJsonSafe,
   removeFile,
+  watch,
   withRetries,
   writeFileSafe,
   writeFailureOf,
@@ -193,8 +194,8 @@ export class LocalSaves {
   /** Une partie, lisible ou non, existe déjà ici: un partenaire aussi. */
   async any(): Promise<boolean> {
     const root = path.join(this.dir, 'sauvegardes-locales');
-    for (const game of await readdir(root).catch(() => [] as string[])) {
-      const names = await readdir(path.join(root, game, '1')).catch(() => [] as string[]);
+    for (const game of await watch(readdir(root)).catch(() => [] as string[])) {
+      const names = await watch(readdir(path.join(root, game, '1'))).catch(() => [] as string[]);
       if (names.some((name) => name.startsWith('head.json') || REVISION_FILE.test(name)))
         return true;
     }

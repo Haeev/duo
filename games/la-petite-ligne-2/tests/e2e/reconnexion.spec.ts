@@ -67,10 +67,7 @@ test('reconnexion de l’invité: coupure, retour, même état chez les deux', a
 
     // Pause de l'hôte: la sauvegarde est écrite; on lit l'état figé.
     await first.host.press('Escape', 200);
-    await first.host
-      .game()
-      .getByRole('button', { name: /^Pause/ })
-      .click();
+    await first.host.game().getByRole('button', { name: /^Pause/ }).click();
     await expect(first.host.page.getByRole('button', { name: 'Quitter la partie' })).toBeVisible({
       timeout: 20_000,
     });
@@ -123,8 +120,9 @@ test('reconnexion de l’invité: coupure, retour, même état chez les deux', a
       essentials(after),
     );
     expect(Math.abs(seen.minutes - after.minutes)).toBeLessThan(2);
-    // L'horloge attend l'image, comme le reste de l'affichage.
+    // Au noir de l'ouverture, l'interface est cachée (JW01, JT03): l'horloge se lit à la lumière.
     await second.host.untilLit();
+    await second.guest.untilLit();
     const clocks = [
       await uiText(second.host, '.lpl-ui .hud-clock'),
       await uiText(second.guest, '.lpl-ui .hud-clock'),

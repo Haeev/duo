@@ -5,6 +5,6 @@
 set -euo pipefail
 ICI="$(cd "$(dirname "$0")" && pwd)"
 PAQUET="$(cd "$ICI/../../.." && pwd)"
-duo-python "$ICI/construire_ville.py" --sortie "$PAQUET/assets/commun/decors" --meubles "$PAQUET/donnees/commun/meubles" 2>&1 \
-  | grep -E "^VILLE|^FICHIER|^CONSTRUCTION|Error|Traceback|^  File|SystemExit|inconnue" || true
-test -f "$PAQUET/assets/commun/decors/ville-mobilier.glb"
+source "$ICI/../../construire-ou-arreter.sh"
+SORTIES="$PAQUET/assets/commun/decors" construire_ou_arreter mobilier-ville "^VILLE|^FICHIER|^CONSTRUCTION" \
+  duo-python "$ICI/construire_ville.py" --sortie "$PAQUET/assets/commun/decors" --meubles "$PAQUET/donnees/commun/meubles"

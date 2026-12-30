@@ -417,7 +417,7 @@
   color: var(--stamp);
   animation:
     encre-pose var(--d-base) steps(3, end) both,
-    bat 1.6s steps(4, end) 0.3s infinite;
+    besoin-bat 1.6s steps(4, end) 0.3s infinite;
 }
 [data-lpl-style='encre'] .lpl-ui .needs--inline .need {
   animation: none;

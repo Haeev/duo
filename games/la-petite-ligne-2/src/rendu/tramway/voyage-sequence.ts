@@ -288,22 +288,15 @@ export function walkerShare(
 }
 
 /**
- * Présence (0 à 1) d'un passant de rang `rank` à cette minute du jour: la nuit, les premiers seuls sont
- * dehors; les autres rentrent un par un le soir et ressortent de même au matin.
+ * Un passant de rang `rank` est-il dehors à cette minute du jour ? La nuit, les premiers seuls le sont;
+ * les autres rentrent un par un le soir, et ressortent de même au matin.
  */
-export function outdoorShare(
-  minutes: number,
-  rank: number,
-  s: RideSettings = RIDE_SETTINGS,
-): number {
+export function outdoors(minutes: number, rank: number, s: RideSettings = RIDE_SETTINGS): boolean {
   const { nightShare, nightFrom, nightTo, turn } = s.walkers;
-  if (rank <= nightShare) return 1;
-  const wait = ((rank - nightShare) / (1 - nightShare)) * (turn.span - turn.each);
+  if (rank <= nightShare) return true;
+  const wait = ((rank - nightShare) / (1 - nightShare)) * turn.span;
   // Les derniers rangs rentrent les premiers, et ressortent les derniers.
-  const home = nightFrom + turn.span - turn.each - wait;
-  const back = nightTo + wait;
-  if (minutes >= home) return Math.max(0, 1 - (minutes - home) / turn.each);
-  return Math.min(1, Math.max(0, (minutes - back) / turn.each));
+  return minutes >= nightTo + wait && minutes < nightFrom + turn.span - wait;
 }
 
 export interface RideActor {

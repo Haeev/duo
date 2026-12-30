@@ -10,6 +10,8 @@ Tout ce que le jeu dessine dehors et dans les pièces sort de trois chaînes enc
 
 Chacune a son README (recette d'ajout sans code, contrôle, planche sur le rendu du jeu).
 
+Toutes les constructions passent par `assets-src/construire-ou-arreter.sh`: si l'une échoue ou s'interrompt, elle montre tout ce qu'elle a dit, remet les fichiers d'avant et sort en erreur. Une chaîne neuve fait pareil (`SORTIES` nomme ce qu'elle écrit, un chemin par ligne): `tests/verificateur-des-decors.test.ts` lit les `construire*.sh` sur le disque et éprouve chacun.
+
 `reperes-communs/` est une petite chaîne à part, pour ce que **plusieurs lieux** montrent: le point à fouiller et le creux déjà fouillé (`dig-spot`, `dig-spot-bare`), et le tronc à fente des commerces sans vendeur (`coin-box`, meuble `tronc-a-fente`), dans `assets/commun/decors/commun-reperes.glb`. Aucune chaîne de lieu ne réécrit ce fichier, et elle ne réécrit celui de personne.
 
 ### Ajouter un repère commun

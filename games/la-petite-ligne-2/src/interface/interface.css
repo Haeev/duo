@@ -303,13 +303,15 @@
     conic-gradient(var(--ring) calc(var(--val) * 1%), var(--paper-shade) 0);
   animation:
     pop var(--d-base) var(--ease-bounce) both,
-    bat 1.6s ease-in-out 0.3s infinite;
+    besoin-bat 1.6s ease-in-out 0.3s infinite;
 }
 /* Grossi sur place: les trois à zéro ne poussent ni vers le rappel ni vers l'avis. */
 .lpl-ui .need--zero {
   width: 3.375rem;
   height: 3.375rem;
   margin: -0.1875rem;
+  /* Déjà grossi: il bat moins fort, sans toucher ses voisins. */
+  --battement: 1.025;
 }
 .lpl-ui .need--zero::after {
   content: '';
@@ -340,13 +342,14 @@
     opacity: 1;
   }
 }
-@keyframes bat {
+/* Nom à part: le carnet a sa propre animation « bat », plus ample, qui l'emportait. */
+@keyframes besoin-bat {
   0%,
   100% {
     transform: scale(1);
   }
   50% {
-    transform: scale(1.1);
+    transform: scale(var(--battement, 1.1));
   }
 }
 
