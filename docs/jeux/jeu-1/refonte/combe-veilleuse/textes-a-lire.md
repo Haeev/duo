@@ -15,17 +15,17 @@ Fil commun : on lit une ligne qui s'arrête (A), des noms qui manquent (B), la r
 Compagnie de la Petite Ligne
 Combe-Veilleuse, départs
 
-7 h 05 : Aubrune, Hautefonte
-12 h 40 : Aubrune
-17 h 50 : Aubrune, Hautefonte
+7 h 05 : Aubrune, Hautefonte
+12 h 40 : Aubrune
+17 h 50 : Aubrune, Hautefonte
 
 Se présenter cinq minutes avant.
 
-Collé de travers, par-dessus le bas :
-SERVICE SUSPENDU LE 14 OCTOBRE 1987
+Une bande de papier, collée de travers :
+« SERVICE SUSPENDU LE 14 OCTOBRE 1987 »
 ```
 
-- Ce que les joueurs apprennent : La ligne allait à Aubrune et à Hautefonte. Elle s'est arrêtée un jour précis. Rien ne parle de 5 h 12 : c'est le manque que le joueur découvrira la nuit.
+- Ce que les joueurs apprennent : La ligne allait à Aubrune et à Hautefonte. Elle s'est arrêtée un jour précis. Le 5 h 12, par lequel les joueurs viennent d'arriver, n'y figure pas : à eux de le remarquer.
 - Source : 13-densite §2.1 n° 01 (dernière ligne collée de travers) ; 04 §0, chronologie du bruit (fermeture le 14 octobre 1987) ; 13 §4.2 (à l'acte 5, Émile ajoute « 5 h 12 : arrêt »).
 - Proposition : les trois heures de départ et la consigne « cinq minutes avant ».
 
@@ -35,20 +35,19 @@ SERVICE SUSPENDU LE 14 OCTOBRE 1987
 - Titre de la carte : « Nos habitants ».
 
 ```
-Trente et une plaques émaillées.
-Vingt-sept manquent : à leur place,
-les trous des vis.
+Trente et un emplacements.
+Quatre plaques d'émail encore vissées :
 
-Il reste :
-ARNAUD, facteur
-BASTIDE, tabac
-MERCIER, chef de gare
-ROCHE, contremaître
+« ARNAUD, facteur »
+« BASTIDE, tabac »
+Deux autres, illisibles : l'émail a sauté.
+
+Partout ailleurs, des trous de vis.
 ```
 
-- Ce que les joueurs apprennent : Presque tout le monde est parti en emportant son nom. Les quatre noms restés sont ceux de gens qui ne sont jamais partis : les joueurs les retrouveront la nuit (tabac, poste, gare, carrière). Invite à aller à la poste à deux.
-- Source : 13-densite §2.1 n° 02 (31 plaques, 27 dévissées) et §4.2 ; 04 §1 (Aurèle Arnaud facteur, Oscar Bastide buraliste, Théophile Mercier chef de gare, Gaétan Roche contremaître) et §2.9 (Gaétan, ensuite ouvrier seul).
-- Proposition : le choix des quatre noms, qu'aucun document ne fixe (voir section 3).
+- Ce que les joueurs apprennent : Presque tous les noms manquent. Les deux encore lisibles mènent à la poste et au tabac, où les joueurs les retrouveront la nuit.
+- Source : 13-densite §2.1 n° 02 (31 plaques, 27 dévissées) et §4.2 ; 04 §1 (Aurèle Arnaud facteur, Oscar Bastide buraliste) ; 05, A2.3 (départ de Mme Josette Arnaud et de Lucie).
+- Proposition : les deux noms restés et les deux plaques illisibles (voir section 3). Modèle `chalk-board` provisoire : un vrai tableau à 31 emplacements est demandé à l'artiste.
 
 ### C. Affiche de la poste
 
@@ -60,17 +59,17 @@ Commune de Combe-Veilleuse
 
 LE BRUIT DE NUIT
 
-Vendredi 6 septembre 1991, 20 h 30,
-à la poste.
-Neuf plaintes reçues depuis 1987.
+Vendredi 6 septembre 1991, 20 h 30,
+salle des Tilleuls.
+Plusieurs plaintes ont été reçues.
 La docteure Maury donnera son avis.
 
 Merci de venir reposés.
 ```
 
-- Ce que les joueurs apprennent : Le village se plaignait d'un bruit, la nuit, depuis 1987. La dernière ligne dit l'épuisement sans le nommer.
-- Source : 13-densite §2.1 n° 03 ; 10 (« Écrits » : affiche « Réunion publique : le bruit de nuit ») ; 07, réplique de Gilberte (neuf plaintes depuis 1987, septembre 1991) ; 04 §2.8 (docteure Maury).
-- Proposition : le jour et l'heure (le 6 septembre 1991 est bien un vendredi), le lieu, l'avis annoncé de la docteure. La conclusion du rapport n'est pas dite : elle reste la pièce n° 1 (05, A2.2).
+- Ce que les joueurs apprennent : Le village se plaignait d'un bruit, la nuit. L'affiche envoie plus haut, aux Tilleuls, et la dernière ligne dit l'épuisement sans le nommer.
+- Source : 13-densite §2.1 n° 03 ; 10 (« Écrits » : affiche « Réunion publique : le bruit de nuit ») ; 03 §5, L2 (salle des Tilleuls, salle des fêtes) ; 04 §2.8 (docteure Maury).
+- Proposition : le jour et l'heure (le 6 septembre 1991 est bien un vendredi), le lieu, l'avis annoncé de la docteure. Ni le nombre de plaintes ni la conclusion du rapport ne sont dits : ils restent la pièce n° 1 (05, A2.2).
 
 ### D1. Panneau de la placette
 
@@ -79,17 +78,17 @@ Merci de venir reposés.
 
 ```
 M. Gouin allume les veilleuses de la
-Grand-Rue à 20 h 30. Prière de ne pas
-les souffler en rentrant.
+Grand-Rue à 20 h 30. Prière de ne pas
+les souffler en passant.
 
-Punaisé par-dessus :
-Réunion sur le bruit : voir l'affiche
-à la poste. Inutile de se coucher avant.
+Punaisé dans un coin, à la main :
+« Réunion sur le bruit, vendredi.
+L'affiche est à la poste. »
 ```
 
 - Ce que les joueurs apprennent : Quelqu'un allumait les veilleuses chaque soir. La réunion renvoie à la poste : raison d'y monter à deux.
 - Source : 04 §2.7 (Barthélemy Gouin, allumeur des veilleuses de la Grand-Rue) ; 13-densite §2.1 n° 03 ; « pourquoi » du plan préparé (le dernier avis est celui d'une réunion).
-- Proposition : la consigne sur les veilleuses et la phrase sur le coucher.
+- Proposition : la consigne sur les veilleuses et le mot punaisé.
 
 ### D2. Boîte aux lettres de la gare
 
@@ -97,15 +96,15 @@ Réunion sur le bruit : voir l'affiche
 - Titre de la carte : « Boîte de la gare ».
 
 ```
-LEVÉE TOUS LES JOURS À 14 H
+DERNIÈRE LEVÉE : 14 H
 Le courrier part par le train.
 
-Par la fente, on devine le coin d'une carte postale.
+Coincé dans la fente, le coin d'une carte postale dépasse.
 ```
 
 - Ce que les joueurs apprennent : Le courrier voyageait par le train. Une carte n'est jamais partie.
 - Source : 13-densite §2.1 n° 15 (« Dernière levée : 14 h », carte de 1986 jamais levée) ; 04 §2.4 (dernier sac remis au train le 14 octobre 1987).
-- La carte elle-même reste à ramasser (brique `pickup`), hors de ce texte.
+- La carte elle-même reste à ramasser (brique `pickup`), hors de ce texte. Le modèle `letter-box` montre une lettre qui dépasse.
 
 ### D3. Boîte aux lettres de la poste
 
@@ -113,15 +112,14 @@ Par la fente, on devine le coin d'une carte postale.
 - Titre de la carte : « Boîte de la poste ».
 
 ```
-Une étiquette jaunie :
-« Depuis 1999, levée le mardi et le vendredi par le facteur de Pied-de-Combe. »
+Une étiquette jaunie :
+« Levée le mardi et le vendredi. »
 
-« mardi » est barré.
-Plus bas, « vendredi » aussi.
+Les deux jours sont barrés, du même trait.
 ```
 
-- Ce que les joueurs apprennent : Après le facteur du village, un autre montait de la vallée, puis de moins en moins.
-- Source : 05, A2.3 (de 1999 à 2004, le facteur de Pied-de-Combe montait deux fois par semaine).
+- Ce que les joueurs apprennent : Le courrier a été levé deux jours par semaine, puis plus du tout. Qui montait le lever se découvrira dans le registre.
+- Source : 05, A2.3 (un facteur montait deux fois par semaine ; son nom et ses dates restent à découvrir au registre).
 - Proposition : les jours (mardi et vendredi) et les ratures.
 
 ### D4. Borne de la Porte basse
@@ -130,50 +128,50 @@ Plus bas, « vendredi » aussi.
 - Titre de la carte : « Borne ».
 
 ```
-PIED-DE-COMBE 5 km
+5
 
-Le chiffre a été repeint avec soin.
-Le nom du village d'ici, au dos, ne l'a pas été.
+Aucun nom de village.
+Ici, tout le monde savait lequel.
 ```
 
-- Ce que les joueurs apprennent : La route mène à un seul endroit, celui où les familles sont allées. Quelqu'un a soigné le chemin du départ, pas le nom d'ici.
-- Source : 03 §8 (Pied-de-Combe à 5 km, familles parties par la route).
-- Proposition : la peinture du chiffre et le dos de la borne (à vérifier à la planche : si le modèle ne montre pas de dos lisible, couper la dernière phrase).
+- Ce que les joueurs apprennent : La route mène quelque part, à 5 km : la plupart des familles y sont allées, et la borne ne le dit pas.
+- Source : 03 §8 (Pied-de-Combe à 5 km, la plupart des familles) ; 13-densite §3 (la Porte basse : on y lit d'où l'on vient et où sont partis les autres).
+- Proposition : la ligne sur le nom absent. Le modèle `kilometre-stone` ne porte qu'un « 5 ».
 
 ### D5. Enseigne « FRUITI »
 
-- Lieu : fruitière (place à décider).
-- Titre de la carte : « Enseigne ».
+- Lieu : fruitière. Texte retenu, sans fiche pour l'instant : une ardoise sur chevalet n'est pas une enseigne. Les modèles viendront de l'artiste, les fiches seront dupliquées d'`enseigne-de-forge.json`.
 
 ```
-« FRUITI » : la fruitière. On y faisait le fromage de tout le village.
+« FRUITI »
+La fin du mot est partie avec la peinture.
 ```
 
-- Ce que les joueurs apprennent : Il y avait une fromagerie commune.
+- Ce que les joueurs apprennent : Une fin de mot manque : la nuit, la Veilleuse lit les lettres.
 - Source : 13-densite §2.1 n° 06 ; 03 §3, G6.
 
 ### D6. Enseigne « TAB »
 
-- Lieu : tabac-café (place à décider).
-- Titre de la carte : « Enseigne ».
+- Lieu : tabac-café. Texte retenu, sans fiche pour l'instant : une ardoise sur chevalet n'est pas une enseigne. Les modèles viendront de l'artiste, les fiches seront dupliquées d'`enseigne-de-forge.json`.
 
 ```
-« TAB » : le tabac-café. Il manque des lettres, et quelqu'un pour les remettre.
+« TAB »
+Le reste du mot a laissé sa trace, plus claire que le mur.
 ```
 
-- Ce que les joueurs apprennent : Il y avait un tabac-café, et plus personne pour l'entretenir.
+- Ce que les joueurs apprennent : Le mot a été plus long, et personne ne l'a repeint.
 - Source : 13-densite §2.1 n° 06 ; 03 §3, G5.
 
 ### D7. Enseigne « AUBERGE DU REL »
 
-- Lieu : auberge (place à décider).
-- Titre de la carte : « Enseigne ».
+- Lieu : auberge. Texte retenu, sans fiche pour l'instant : une ardoise sur chevalet n'est pas une enseigne. Les modèles viendront de l'artiste, les fiches seront dupliquées d'`enseigne-de-forge.json`.
 
 ```
-« AUBERGE DU REL » : l'auberge du Relais. On y attendait du monde.
+« AUBERGE DU REL »
+Elle ne tient plus que par un crochet.
 ```
 
-- Ce que les joueurs apprennent : L'auberge recevait du monde.
+- Ce que les joueurs apprennent : Plus personne n'entretient la façade ; le geste à deux viendra (raccrocher).
 - Source : 13-densite §2.1 n° 06 et §2.3 n° 22 ; 03 §3, G2.
 
 ## 2. Note de branchement
@@ -181,14 +179,15 @@ Le nom du village d'ici, au dos, ne l'a pas été.
 ### 2.1 Comment un meuble porte un texte aujourd'hui
 
 - La brique `read` existe (`src/donnees/schemas/rue-briques.ts`). Elle se déclare dans la **fiche du meuble** (`donnees/commun/meubles/<id>.json`, champ `bricks`), pas dans le plan : `verb` (facultatif, 2 à 20 caractères), `title` (1 à 60), `texts` (1 à 60 textes de 400 caractères au plus), `rotation` (`day`, `week` ou `season`), `notebook` (facultatif, fait inscrit au carnet).
-- Exemple en jeu : `donnees/commun/meubles/tableau-des-services.json` (un seul texte fixe). Les panneaux d'Aubrune cités en exemple (`panneau-d-affichage` du quai et de l'école) sont des décors sans texte : la brique sert aux éléments de ville.
+- Exemple en jeu : `donnees/commun/meubles/tableau-des-services.json` (un seul texte fixe).
+- Un objet posé n'a aucun champ de texte (`MapObjectSchema`, `src/donnees/schemas/lieu.ts` : ses champs facultatifs sont `group`, `when`, `resource`, `shop`, `on`). Il faut donc **une fiche par texte**.
 - Écran (`src/interface/rue/rue.css`) : carte de 30 rem de large, texte de 17 px, sauts de ligne `\n` respectés (`white-space: pre-line`), défilement seulement si la carte dépasse la hauteur de la fenêtre moins 4 rem. Le texte le plus long ici compte 11 lignes : il tient sans défiler à 1536 x 864 (calcul, pas vu en jeu).
-- Le plan ne sait pas surcharger une brique par exemplaire (le champ `jeu` ne recopie que `when`, `group`, `opens`, `says`, `style` : `donnees-src/README.md`, recette 5). Il faut donc **une fiche par texte**.
 
 ### 2.2 Ce qu'il faut écrire
 
-1. Créer les fiches ci-dessous, une par fichier `games/la-petite-ligne-2/donnees/commun/meubles/<id>.json`.
-2. Dans le plan de Combe (`donnees-src/lieux/combe-veilleuse/plan/dehors/mobilier.json`, ou d'abord `docs/jeux/jeu-1/refonte/combe-veilleuse/plan/poses-preparees.json`, branche `claude/combe-contenu-prototype-1`), remplacer le `type` de chaque pose :
+1. Créer chaque fiche par `pnpm nouveau meuble <id>` (depuis `games/la-petite-ligne-2`), puis y recopier le contenu ci-dessous.
+2. `pnpm atelier catalogue --index`, puis `pnpm atelier catalogue --controle` (un essai compare l'index à l'octet).
+3. Une fois les poses au plan de Combe (aujourd'hui préparées dans `plan/poses-preparees.json`, branche `claude/combe-contenu-prototype-1`), changer les types par `node outils/changer-type.ts combe-veilleuse <id>=<type> ... --ecrire` :
 
 | Objet posé | `type` actuel | `type` à mettre |
 |---|---|---|
@@ -200,8 +199,7 @@ Le nom du village d'ici, au dos, ne l'a pas été.
 | `poste-boite` | `boite-aux-lettres` | `combe-boite-de-la-poste` |
 | `porte-borne` | `borne-kilometrique` | `combe-borne-de-la-porte-basse` |
 
-3. Les trois enseignes n'ont pas d'objet dans les poses préparées : le level designer les pose à l'Atelier devant leur façade (ou les laisse pour plus tard).
-4. Puis `pnpm lieu combe-veilleuse`, `pnpm coherence combe-veilleuse`, et un regard en jeu sur chaque carte.
+4. `pnpm lieu combe-veilleuse --verifier` et `pnpm coherence combe-veilleuse`. Le lieu n'est pas monté : le regard en jeu sur chaque carte attend.
 
 Les fiches :
 
@@ -220,15 +218,15 @@ Les fiches :
   },
   "solid": true,
   "placeable": false,
-  "series": null,
+  "series": "combe",
   "bricks": [
     {
       "brick": "read",
       "verb": "Lire l'horaire",
       "title": "Horaire des trains",
-      "rotation": "day",
+      "rotation": "season",
       "texts": [
-        "Compagnie de la Petite Ligne\nCombe-Veilleuse, départs\n\n7 h 05 : Aubrune, Hautefonte\n12 h 40 : Aubrune\n17 h 50 : Aubrune, Hautefonte\n\nSe présenter cinq minutes avant.\n\nCollé de travers, par-dessus le bas :\nSERVICE SUSPENDU LE 14 OCTOBRE 1987"
+        "Compagnie de la Petite Ligne\nCombe-Veilleuse, départs\n\n7\u00a0h\u00a005\u00a0: Aubrune, Hautefonte\n12\u00a0h\u00a040\u00a0: Aubrune\n17\u00a0h\u00a050\u00a0: Aubrune, Hautefonte\n\nSe présenter cinq minutes avant.\n\nUne bande de papier, collée de travers\u00a0:\n« SERVICE SUSPENDU LE 14 OCTOBRE 1987 »"
       ]
     }
   ],
@@ -253,15 +251,15 @@ Les fiches :
   },
   "solid": true,
   "placeable": false,
-  "series": null,
+  "series": "combe",
   "bricks": [
     {
       "brick": "read",
       "verb": "Lire les plaques",
       "title": "Nos habitants",
-      "rotation": "day",
+      "rotation": "season",
       "texts": [
-        "Trente et une plaques émaillées.\nVingt-sept manquent : à leur place,\nles trous des vis.\n\nIl reste :\nARNAUD, facteur\nBASTIDE, tabac\nMERCIER, chef de gare\nROCHE, contremaître"
+        "Trente et un emplacements.\nQuatre plaques d'émail encore vissées\u00a0:\n\n« ARNAUD, facteur »\n« BASTIDE, tabac »\nDeux autres, illisibles\u00a0: l'émail a sauté.\n\nPartout ailleurs, des trous de vis."
       ]
     }
   ],
@@ -286,15 +284,15 @@ Les fiches :
   },
   "solid": true,
   "placeable": false,
-  "series": null,
+  "series": "combe",
   "bricks": [
     {
       "brick": "read",
       "verb": "Lire l'affiche",
       "title": "Réunion publique",
-      "rotation": "day",
+      "rotation": "season",
       "texts": [
-        "Commune de Combe-Veilleuse\n\nLE BRUIT DE NUIT\n\nVendredi 6 septembre 1991, 20 h 30,\nà la poste.\nNeuf plaintes reçues depuis 1987.\nLa docteure Maury donnera son avis.\n\nMerci de venir reposés."
+        "Commune de Combe-Veilleuse\n\nLE BRUIT DE NUIT\n\nVendredi 6 septembre 1991, 20\u00a0h\u00a030,\nsalle des Tilleuls.\nPlusieurs plaintes ont été reçues.\nLa docteure Maury donnera son avis.\n\nMerci de venir reposés."
       ]
     }
   ],
@@ -319,15 +317,15 @@ Les fiches :
   },
   "solid": true,
   "placeable": false,
-  "series": null,
+  "series": "combe",
   "bricks": [
     {
       "brick": "read",
       "verb": "Lire les avis",
       "title": "Avis de la commune",
-      "rotation": "day",
+      "rotation": "season",
       "texts": [
-        "M. Gouin allume les veilleuses de la\nGrand-Rue à 20 h 30. Prière de ne pas\nles souffler en rentrant.\n\nPunaisé par-dessus :\nRéunion sur le bruit : voir l'affiche\nà la poste. Inutile de se coucher avant."
+        "M. Gouin allume les veilleuses de la\nGrand-Rue à 20\u00a0h\u00a030. Prière de ne pas\nles souffler en passant.\n\nPunaisé dans un coin, à la main\u00a0:\n« Réunion sur le bruit, vendredi.\nL'affiche est à la poste. »"
       ]
     }
   ],
@@ -352,15 +350,15 @@ Les fiches :
   },
   "solid": true,
   "placeable": false,
-  "series": null,
+  "series": "combe",
   "bricks": [
     {
       "brick": "read",
       "verb": "Regarder la boîte",
       "title": "Boîte de la gare",
-      "rotation": "day",
+      "rotation": "season",
       "texts": [
-        "LEVÉE TOUS LES JOURS À 14 H\nLe courrier part par le train.\n\nPar la fente, on devine le coin d'une carte postale."
+        "DERNIÈRE LEVÉE\u00a0: 14\u00a0H\nLe courrier part par le train.\n\nCoincé dans la fente, le coin d'une carte postale dépasse."
       ]
     }
   ],
@@ -385,15 +383,15 @@ Les fiches :
   },
   "solid": true,
   "placeable": false,
-  "series": null,
+  "series": "combe",
   "bricks": [
     {
       "brick": "read",
       "verb": "Regarder la boîte",
       "title": "Boîte de la poste",
-      "rotation": "day",
+      "rotation": "season",
       "texts": [
-        "Une étiquette jaunie :\n« Depuis 1999, levée le mardi et le vendredi par le facteur de Pied-de-Combe. »\n\n« mardi » est barré.\nPlus bas, « vendredi » aussi."
+        "Une étiquette jaunie\u00a0:\n« Levée le mardi et le vendredi. »\n\nLes deux jours sont barrés, du même trait."
       ]
     }
   ],
@@ -418,15 +416,15 @@ Les fiches :
   },
   "solid": true,
   "placeable": false,
-  "series": null,
+  "series": "combe",
   "bricks": [
     {
       "brick": "read",
       "verb": "Lire la borne",
       "title": "Borne",
-      "rotation": "day",
+      "rotation": "season",
       "texts": [
-        "PIED-DE-COMBE 5 km\n\nLe chiffre a été repeint avec soin.\nLe nom du village d'ici, au dos, ne l'a pas été."
+        "5\n\nAucun nom de village.\nIci, tout le monde savait lequel."
       ]
     }
   ],
@@ -436,110 +434,12 @@ Les fiches :
 }
 ```
 
-`combe-enseigne-fruitiere.json`
-
-```json
-{
-  "schema": 1,
-  "id": "combe-enseigne-fruitiere",
-  "name": "Enseigne de la fruitière",
-  "model": "chalk-board",
-  "pourquoi": "Le commerce d'avant, à moitié effacé.",
-  "size": {
-    "w": 1,
-    "h": 1
-  },
-  "solid": true,
-  "placeable": false,
-  "series": null,
-  "bricks": [
-    {
-      "brick": "read",
-      "verb": "Regarder",
-      "title": "Enseigne",
-      "rotation": "day",
-      "texts": [
-        "« FRUITI » : la fruitière. On y faisait le fromage de tout le village."
-      ]
-    }
-  ],
-  "placement": {
-    "family": "panneau"
-  }
-}
-```
-
-`combe-enseigne-tabac.json`
-
-```json
-{
-  "schema": 1,
-  "id": "combe-enseigne-tabac",
-  "name": "Enseigne du tabac",
-  "model": "chalk-board",
-  "pourquoi": "Le commerce d'avant, à moitié effacé.",
-  "size": {
-    "w": 1,
-    "h": 1
-  },
-  "solid": true,
-  "placeable": false,
-  "series": null,
-  "bricks": [
-    {
-      "brick": "read",
-      "verb": "Regarder",
-      "title": "Enseigne",
-      "rotation": "day",
-      "texts": [
-        "« TAB » : le tabac-café. Il manque des lettres, et quelqu'un pour les remettre."
-      ]
-    }
-  ],
-  "placement": {
-    "family": "panneau"
-  }
-}
-```
-
-`combe-enseigne-auberge.json`
-
-```json
-{
-  "schema": 1,
-  "id": "combe-enseigne-auberge",
-  "name": "Enseigne de l'auberge",
-  "model": "chalk-board",
-  "pourquoi": "Le commerce d'avant, à moitié effacé.",
-  "size": {
-    "w": 1,
-    "h": 1
-  },
-  "solid": true,
-  "placeable": false,
-  "series": null,
-  "bricks": [
-    {
-      "brick": "read",
-      "verb": "Regarder",
-      "title": "Enseigne",
-      "rotation": "day",
-      "texts": [
-        "« AUBERGE DU REL » : l'auberge du Relais. On y attendait du monde."
-      ]
-    }
-  ],
-  "placement": {
-    "family": "panneau"
-  }
-}
-```
-
 ### 2.3 Ce que la brique ne sait pas faire
 
-- **La nuit** : 13-densite prévoit sur l'horaire une annotation d'Aglaé (vue à la Veilleuse, entendue au Cornet) et des lettres pâles sur les enseignes. `read` ne connaît ni l'heure ni le rôle : rien n'est écrit pour cela ici, c'est à demander à l'architecte.
+- **L'heure** se règle sans code : deux objets à la même place, aux conditions `time_is` complémentaires, chacun avec sa fiche.
+- **La différence Veilleuse ou Cornet** (l'annotation d'Aglaé vue par l'un, entendue par l'autre ; les lettres pâles des enseignes) demande le moteur : `read` ignore le rôle.
 - **L'après** (affiche du Bal, plaques revissées, « 5 h 12 : arrêt ») : une seconde fiche et un second objet, chacun avec sa condition `when` (13-densite §4.1, règle 5).
 
 ## 3. Points à trancher
 
-- **Les quatre noms restés.** 13-densite donne 31 plaques et 27 dévissées, 05 (A2.3) donne 31 familles et 31 départs, sans dire à qui sont les quatre restantes. Proposition : ce sont les maisons où il n'est resté personne pour les dévisser (Arnaud, Bastide, Mercier, Roche). Conséquence : les 31 plaques ne recouvrent pas exactement les 31 familles parties, et le retour de Jacqueline Mercier et de Hugo Roche ne fait revisser aucune plaque (13 §4.2). Recommandation : garder.
+- **Les plaques restées.** 13-densite (n° 02 et §4.2) revisse une plaque par famille retrouvée et par vivant installé : aucun nom resté ne peut être celui d'un vivant qui s'installe (04 §3) ni d'une famille à retrouver. Restent « ARNAUD, facteur » (Aurèle est resté facteur alors que sa femme et sa fille sont parties, 05 A2.3) et « BASTIDE, tabac » (Oscar est resté derrière son comptoir), plus deux plaques à l'émail sauté, illisibles.
