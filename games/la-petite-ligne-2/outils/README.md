@@ -10,18 +10,23 @@
 
 **Les arbres du dehors** (`coherence.ts`, réglages `ARBRES`, essai `tests/coherence-arbres.test.ts`). `pnpm coherence <lieu>` et `pnpm coherence <lieu> dehors:<zone>` les contrôlent sur la carte fabriquée en mémoire, `--json` compris (clé `arbres`); `--strict` n'échoue que sur une erreur. Le bilan de `pnpm lieu` ne les compte pas encore. Une essence est un modèle de famille `arbre` dans `assets/commun/decors/decors.json`. Un arbre reçoit un seul diagnostic:
 
-| Règle | Gravité | Cas |
-|---|---|---|
-| `arbre` | erreur | tronc sur une chaussée (`route`, `rue`, `voie`) ou des rails (hors tunnel), dans l'eau, sur un ouvrage, dans un bâtiment à porte ou un mur de soutènement |
-| `arbre-pied` | alerte | le pied mord une chaussée, des rails, un mur ou un meuble plein, sur la terre comme sur le pavé |
-| `arbre-pave` | alerte | tronc sur un sol pavé, pied dégagé, sans grille d'arbre dessous (deviendra une erreur quand les plans auront posé les grilles) |
+| Règle        | Gravité | Cas                                                                                                                                                       |
+| ------------ | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `arbre`      | erreur  | tronc sur une chaussée (`route`, `rue`, `voie`) ou des rails (hors tunnel), dans l'eau, sur un ouvrage, dans un bâtiment à porte ou un mur de soutènement |
+| `arbre-pied` | alerte  | le pied mord une chaussée, des rails, un mur ou un meuble plein, sur la terre comme sur le pavé                                                           |
+| `arbre-pave` | alerte  | tronc sur un sol pavé, pied dégagé, sans grille d'arbre dessous (deviendra une erreur quand les plans auront posé les grilles)                            |
 
 Le pied est un carré de 0,8 m de côté centré sur le tronc (ce n'est pas une distance); un arbre dont la fiche dépasse une case a l'emprise de sa fiche. Un quai (bâtiment sans porte, `door: null`) se marche: il ne fait pas mur.
 
 Une incohérence voulue s'écrit dans `donnees-src/lieux/<lieu>/plan/dehors/exceptions.json` (fichier facultatif). Elle ne vaut que pour la règle qu'elle nomme, sa raison est obligatoire, et une exception qui ne sert plus sort en alerte:
 
 ```json
-{ "schema": 1, "exceptions": [{ "regle": "arbre-pave", "sujet": "<id de l'arbre>", "raison": "pourquoi c'est voulu" }] }
+{
+  "schema": 1,
+  "exceptions": [
+    { "regle": "arbre-pave", "sujet": "<id de l'arbre>", "raison": "pourquoi c'est voulu" }
+  ]
+}
 ```
 
 Mon arbre sort en alerte `arbre-pave`, que faire:
