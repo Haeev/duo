@@ -2,7 +2,7 @@
  * Départs de l'avis des scènes (`avis-de-scene.spec.ts`), le soir de la Veillée du premier train, sur le
  * quai où tout le bourg attend: `avis-rangee`, l'appel du registre rangé derrière les leviers, un peu
  * avant 19 h; `avis-manquee`, l'appel jamais commencé, un peu avant 19 h; `geste-au-loin`, la draisine à
- * son geste, le premier joueur au rendez-vous, le second au portail, affamé, du pain en main (LB01).
+ * son geste, les deux joueurs près du portail, affamés, du pain en main (LB01).
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -69,21 +69,23 @@ it.each([
     const run = sceneNow(sim);
     if (run === null) throw new Error('pas de scène');
     Object.assign(run, { beat: 4, parts: [false, false] });
-    both(sim, 'n2');
-    // Un endroit d'où rien ne se vise: la bulle « Manger » n'a pas d'objet où s'accrocher.
-    const far = sim.world.players[1];
+    // Deux endroits d'où rien ne se vise: la bulle « Manger » n'a pas d'objet où s'accrocher.
     const gate = content.places.aubrune?.map.points.portail;
     if (gate === undefined) throw new Error('portail');
-    let free = false;
-    for (let i = 0; i < 400 && !free; i++) {
-      Object.assign(far.body, { x: gate.x + (i % 20) - 10, y: gate.y + Math.floor(i / 20) - 10 });
-      wait(sim, 0.1);
-      free = aimOf(sim, 1) === null && sceneNow(sim)?.beat === 4;
+    for (const p of [0, 1] as const) {
+      const far = sim.world.players[p];
+      let free = false;
+      for (let i = 0; i < 400 && !free; i++) {
+        const y = gate.y + Math.floor(i / 20) - 10 + p * 3;
+        Object.assign(far.body, { x: gate.x + (i % 20) - 10, y });
+        wait(sim, 0.1);
+        free = aimOf(sim, p) === null && sceneNow(sim)?.beat === 4;
+      }
+      expect(free, `joueur ${String(p)}: une place sans cible`).toBe(true);
+      far.toolbar[0] = { item: 'pain', count: 2 };
+      far.selected = 0;
+      far.needs.hunger = 30;
     }
-    expect(free, 'une place sans cible').toBe(true);
-    far.toolbar[0] = { item: 'pain', count: 2 };
-    far.selected = 0;
-    for (const p of sim.world.players) p.needs.hunger = 30;
   }
   sim.world.minutes = end;
   for (const p of [0, 1] as const) markLookRevealed(sim.world, p);

@@ -299,7 +299,7 @@ test('la carte des consignes ne cache aucune tête', async ({ browser }) => {
   await duo.close();
 });
 
-// L'un au geste, l'autre au loin, affamé, du pain en main: sa touche mange, et la bulle qui le dit, sans
+// Les deux loin du geste, affamés, du pain en main: leur touche mange, et la bulle qui le dit, sans
 // objet où s'accrocher, ne reste pas derrière la carte (LB01). Au PC de référence, et en petite fenêtre.
 for (const width of [1536, 960])
   test(`loin du geste, « Manger » se lit devant la carte, ${String(width)} points`, async ({
@@ -313,12 +313,16 @@ for (const width of [1536, 960])
       onHostPage: size,
       onGuestPage: size,
     });
-    await duo.guest.untilLit();
-    const layer = duo.guest.game().locator('.lpl-ui > .scene-layer');
-    await expect(layer).toBeVisible({ timeout: 40_000 });
-    await expect(duo.guest.game().locator('.lpl-ui > .prompt')).toContainText('Manger');
-    await duo.guest.shot(`loin-${String(width)}`);
-    expect(await bubbleOver(duo.guest)).toBe('lisible');
+    await Promise.all([duo.host.untilLit(), duo.guest.untilLit()]);
+    for (const [side, who] of [
+      [duo.host, 'hote'],
+      [duo.guest, 'invite'],
+    ] as const) {
+      await expect(side.game().locator('.lpl-ui > .scene-layer')).toBeVisible({ timeout: 40_000 });
+      await expect(side.game().locator('.lpl-ui > .prompt')).toContainText('Manger');
+      await side.shot(`loin-${String(width)}-${who}`);
+      expect(await bubbleOver(side), who).toBe('lisible');
+    }
     expect(duo.errors).toEqual([]);
     await duo.close();
   });
