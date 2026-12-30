@@ -488,6 +488,27 @@ test('bibliothèque: grisé pendant qu’on est ailleurs, le jeu ne reprend pas 
   await page.close();
 });
 
+test('bibliothèque: grisé à l’instant du clic ailleurs, le jeu ne reprend pas le focus (LE06)', async () => {
+  const page = await library('bibliotheque-verifiee');
+  await expect(page.getByTestId(GAME_CARD)).toBeFocused();
+  await byHand(page);
+  // La vérification part dans le même instant que la perte du focus.
+  await page.evaluate(() => {
+    document.addEventListener(
+      'focusout',
+      () => void (globalThis as Hand).__fauxPontInvoquer?.('update:retry', null),
+      { once: true },
+    );
+  });
+  await page.mouse.click(1200, 700);
+  await expect(page.getByTestId(GAME_CARD)).toBeDisabled();
+  await finish(page);
+  await expect(page.getByTestId(GAME_CARD)).toBeEnabled();
+  await page.waitForTimeout(100);
+  expect(await page.evaluate(() => document.activeElement?.tagName)).toBe('BODY');
+  await page.close();
+});
+
 test('décompte annulé, puis « Réessayer » au clavier: le focus va à « C’est parti » (LE07)', async () => {
   const page = await open('salon-maj-acceptee-decompte');
   await expect(page.getByTestId('decompte-pas-encore')).toBeFocused();

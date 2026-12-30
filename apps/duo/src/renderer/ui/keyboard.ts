@@ -110,7 +110,13 @@ export function useFocusKeeper(
     };
     // Donné à l'ouverture de l'écran, avant cette écoute.
     follow(document.activeElement);
+    let pressing = false;
     const onBlur = (): void => {
+      // Un clic ailleurs: le joueur s'en va, même si le bouton se grise au même instant.
+      if (pressing) {
+        last.current = null;
+        return;
+      }
       // Le retrait se lit une fois fait: sur le moment, l'élément est parfois encore là.
       setTimeout(() => {
         if (document.activeElement !== document.body) return;
@@ -120,15 +126,23 @@ export function useFocusKeeper(
       }, 0);
     };
     const onPress = (): void => {
+      pressing = true;
       if (document.activeElement === document.body) last.current = null;
+    };
+    const onRelease = (): void => {
+      pressing = false;
     };
     document.addEventListener('focusin', onFocus);
     document.addEventListener('focusout', onBlur);
     document.addEventListener('pointerdown', onPress);
+    document.addEventListener('pointerup', onRelease);
+    document.addEventListener('pointercancel', onRelease);
     return () => {
       document.removeEventListener('focusin', onFocus);
       document.removeEventListener('focusout', onBlur);
       document.removeEventListener('pointerdown', onPress);
+      document.removeEventListener('pointerup', onRelease);
+      document.removeEventListener('pointercancel', onRelease);
     };
   }, []);
   useEffect(() => {
