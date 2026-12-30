@@ -35,7 +35,7 @@ def copie():
     for d in ('donnees', 'donnees-src', 'outils', 'src', 'tests'):
         shutil.copytree(os.path.join(RACINE, JEU, d), os.path.join(jeu, d))
     shutil.copytree(os.path.join(RACINE, JEU, 'assets'), os.path.join(jeu, 'assets'),
-                    ignore=lambda d, fs: [f for f in fs if os.path.isfile(os.path.join(d, f)) and not f.endswith(('.json', '.glb'))])
+                    ignore=lambda d, fs: [f for f in fs if os.path.isfile(os.path.join(d, f)) and not f.endswith(('.json', '.glb', '.svg'))])
     for f in ('package.json', 'tsconfig.json', 'vitest.config.ts', 'vite.config.ts'):
         shutil.copy(os.path.join(RACINE, JEU, f), jeu)
     for f in ('package.json', '.editorconfig', '.prettierignore'):
@@ -80,10 +80,34 @@ def ecrire(chemin, data, jeu):
         f.write('\n')
 
 
+def horaires(jeu):
+    """Les postes changés (Léon, Martial, Paulin) et leurs points nommés."""
+    points = os.path.join(jeu, PLAN, 'reperes.json')
+    with open(points, encoding='utf-8') as f:
+        t = f.read()
+    ligne = ' "points_nommes": [\n'
+    assert t.count(ligne) == 1
+    t = t.replace(ligne, ligne + ''.join('  %s,\n' % json.dumps(p, ensure_ascii=False) for p in FICHES['points']))
+    with open(points, 'w', encoding='utf-8', newline='\n') as f:
+        f.write(t)
+    for qui, lignes in FICHES['horaires'].items():
+        chemin = os.path.join('donnees', 'lieux', 'aubrune', 'habitants', qui + '.json')
+        d = lire(jeu, chemin)
+        neuf = []
+        for s in d['life']['schedule']:
+            neuf += lignes['par'] if s['activity'] == lignes['remplace'] and 'when' not in s else [s]
+        assert len(neuf) >= len(d['life']['schedule'])
+        d['life']['schedule'] = neuf
+        ecrire(chemin, d, jeu)
+        subprocess.run(['node_modules/.bin/prettier', '--write', '--log-level', 'silent', chemin], cwd=jeu, check=True)
+
+
 def appliquer(jeu, version, echanges=True):
-    neufs = [chemin for chemin, f in FICHES['fichiers'].items() if version in f['versions']]
-    for chemin in neufs:
-        ecrire(chemin, FICHES['fichiers'][chemin]['contenu'], jeu)
+    neufs = []
+    for chemin, f in FICHES['fichiers'].items():
+        if version in f['versions']:
+            neufs.append(chemin.removeprefix('pleine:'))
+            ecrire(neufs[-1], f['contenu'], jeu)
     if neufs:
         subprocess.run(['node_modules/.bin/prettier', '--write', '--log-level', 'silent'] + neufs, cwd=jeu, check=True)
     decors = os.path.join(jeu, 'assets', 'commun', 'decors', 'decors.json')
@@ -95,11 +119,10 @@ def appliquer(jeu, version, echanges=True):
     with open(decors, 'w', encoding='utf-8', newline='\n') as f:
         f.write(t.replace(ligne, plus + ligne))
     otes = FERME['echanges'][version] if echanges else []
-    els = [e for e in FERME['elements'] if version == 'pleine' or e['petite']]
+    els = [e for e in FERME['elements'] if version in e['versions']]
     lignes = []
     for e in els:
-        t = FICHES['type_en_petite'].get(e['type'], e['type']) if version == 'petite' else e['type']
-        o = dict(id=e['id'], type=t, x=e['x'], y=e['y'], rotation=e['rotation'], pourquoi=e['pourquoi'], acte=3)
+        o = dict(id=e['id'], type=e['type'], x=e['x'], y=e['y'], rotation=e['rotation'], pourquoi=e['pourquoi'], acte=3)
         if e.get('quand'):
             o['quand'] = e['quand']
         lignes.append('  ' + json.dumps(o, ensure_ascii=False))
@@ -115,10 +138,17 @@ def appliquer(jeu, version, echanges=True):
         t = f.read()
     for nom in sorted({e['quand'] for e in els if e.get('quand')}):
         q = FERME['conditions'][nom]
-        bloc = json.dumps({'pourquoi': q['pourquoi'], 'when': [{'type': 'time_is', 'from': q['heures'][0], 'to': q['heures'][1]}]}, ensure_ascii=False)
+        quand = list(q.get('histoire', []))
+        if 'heures' in q:
+            quand.append({'type': 'time_is', 'from': q['heures'][0], 'to': q['heures'][1]})
+        if 'saisons' in q:
+            quand.append({'type': 'season_is', 'seasons': q['saisons']})
+        bloc = json.dumps({'pourquoi': q['pourquoi'], 'when': quand}, ensure_ascii=False)
         t = t.replace(' "conditions": {\n', ' "conditions": {\n  "%s": %s,\n' % (nom, bloc), 1)
     with open(c, 'w', encoding='utf-8', newline='\n') as f:
         f.write(t)
+    if version == 'pleine':
+        horaires(jeu)
     r = subprocess.run(['node', 'outils/lieu.ts', 'aubrune'], cwd=jeu, capture_output=True, text=True)
     return [l for l in (r.stdout + r.stderr).split('\n') if 'fichiers fabriqués' in l or 'erreur' in l.lower() or 'refus' in l.lower() or 'inconnu' in l]
 
@@ -128,6 +158,8 @@ def famille(p):
         return 'plan.json (objets)'
     if p.endswith('aubrune/carte.json'):
         return 'carte.json (objets)'
+    if '/habitants/' in p:
+        return 'horaires (Léon, Martial, Paulin)'
     if p.endswith('decors.json'):
         return 'manifeste des modèles'
     return p
@@ -140,9 +172,12 @@ if __name__ == '__main__':
         avant = poids(jeu)
         dit = appliquer(jeu, version, ech)
         apres = poids(jeu)
-        ecarts = {famille(p): apres.get(p, 0) - avant.get(p, 0) for p in sorted(set(avant) | set(apres)) if apres.get(p, 0) != avant.get(p, 0)}
+        ecarts = {}
+        for p in sorted(set(avant) | set(apres)):
+            if apres.get(p, 0) != avant.get(p, 0):
+                ecarts[famille(p)] = ecarts.get(famille(p), 0) + apres.get(p, 0) - avant.get(p, 0)
         nom = version if ech else version + ', sans échange'
-        out[nom] = {'elements': sum(1 for e in FERME['elements'] if version == 'pleine' or e['petite']),
+        out[nom] = {'elements': sum(version in e['versions'] for e in FERME['elements']),
                     'total': sum(ecarts.values()), 'detail': ecarts,
                     'reste_sous_le_plafond': int(PLAFOND - sum(apres.values())), 'fabrication': dit}
         print(nom, json.dumps(out[nom], ensure_ascii=False, indent=1))
