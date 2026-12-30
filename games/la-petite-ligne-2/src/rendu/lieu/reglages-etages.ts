@@ -41,6 +41,8 @@ export const STOREY_LOOK = {
     natures: ['route', 'rue'] as readonly string[],
     /** Part des cases d'un mur qui touchent la route, à partir de laquelle il la borde. */
     along: 0.3,
+    /** Écart (m) entre les deux diagonales d'une case à partir duquel son sol se plie. */
+    bent: 0.02,
     /** Herbe prise entre ce mur et la route: à tant de cases du mur au plus. */
     gap: 2,
     edges: {
