@@ -132,6 +132,13 @@ def appliquer(jeu, tranche):
         neufs = json.loads(json.dumps(neufs).replace(', "betterave"', ''))
     for c, f in neufs.items():
         ecrire(c, f['contenu'], jeu)
+    # Une sorte de fiche que le chargeur ne connaît pas encore: pesée une fois mise en forme, puis retirée.
+    a_part = [c for c, f in neufs.items() if f.get('pese_seulement')]
+    joli(jeu, a_part)
+    plus_tard = taille(jeu, a_part)
+    for c in a_part:
+        os.remove(os.path.join(jeu, c))
+        del neufs[c]
     a_coder = [c for c, f in neufs.items() if 'essai' in f or f.get('essai_seulement')]
     joli(jeu, list(neufs))
     vrai = taille(jeu, [c for c in a_coder if 'essai' in neufs[c]])
@@ -139,7 +146,7 @@ def appliquer(jeu, tranche):
         if 'essai' in neufs[c]:
             ecrire(c, neufs[c]['essai'], jeu)
     joli(jeu, a_coder)
-    ecart = vrai - taille(jeu, a_coder)
+    ecart = vrai - taille(jeu, a_coder) + plus_tard
     decors = os.path.join(jeu, 'assets', 'commun', 'decors', 'decors.json')
     with open(decors, encoding='utf-8') as f:
         t = f.read()
