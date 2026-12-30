@@ -125,7 +125,7 @@
     "refus": {
       "kind": "line",
       "speaker": "colette",
-      "text": "Trois euros, et tu ne les as pas. Je ne fais pas crédit, mais je rachète ta pêche: reviens les mains pleines.",
+      "text": "Il te manque {manque}. Je ne fais pas crédit, mais je rachète ta pêche: reviens les mains pleines.",
       "next": null
     }
   }
