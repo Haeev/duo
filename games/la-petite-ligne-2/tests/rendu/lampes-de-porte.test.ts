@@ -1,6 +1,8 @@
 // Lampes de porte des maisons provisoires: allumées partout où rien n'est dit, éteintes (flaque et
 // globe) dans un lieu qui le déclare, avec l'exception d'un bâtiment habité.
+import path from 'node:path';
 import { MeshStandardMaterial, Vector4 } from 'three';
+import * as v from 'valibot';
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { InkKit } from '../../src/rendu/encre/index';
 import { TiledPlace } from '../../src/rendu/lieu/grand-lieu';
@@ -8,11 +10,11 @@ import { withDoorLamps } from '../../src/rendu/lieu/lampes-de-porte';
 import { loadStoreys } from '../../src/rendu/lieu/porte-etages';
 import { TILE_SETTINGS } from '../../src/rendu/lieu/reglages-tuiles';
 import { buildingsByTile, type BuildingShape } from '../../src/rendu/lieu/terrain-rendu';
-import type { MapDef } from '../../src/donnees/schemas/lieu';
+import { MapSchema, type MapDef } from '../../src/donnees/schemas/lieu';
 import { fabriquer } from '../../outils/lieu/chaine';
-import { chargerContexte, dossierPlan, lirePlan } from '../../outils/lieu/source';
+import { chargerContexte, lirePlan, PAQUET } from '../../outils/lieu/source';
 import { gameContent } from '../aides';
-import { buildCombe, COMBE, type Combe } from '../aides-combe';
+import { buildCombe, type Combe } from '../aides-combe';
 
 const ink = {
   material: () => new MeshStandardMaterial(),
@@ -76,20 +78,53 @@ describe('lampes de porte', () => {
     expect(pools(dark)).toBe(pools(empty) - 1);
   });
 
-  it('gabarit: le plan suffit à les déclarer, pour le lieu et pour un bâtiment', async () => {
-    const plan = lirePlan(dossierPlan(COMBE));
-    const batiments = plan.batiments.batiments.map((b) =>
-      b.id === 'G2'
-        ? { ...b, lampe_de_porte: { allumee: true, pourquoi: 'essai: quelqu’un y habite' } }
-        : b,
-    );
-    const made = await fabriquer(
-      { ...plan, batiments: { ...plan.batiments, batiments } },
-      chargerContexte(COMBE),
-    );
-    const map = JSON.parse(made.fichiers.get('carte.json') ?? '{}') as MapDef;
-    expect(map.doorLamps).toBe(false);
-    expect(map.buildings?.g2?.doorLamp).toBe(true);
-    expect(map.buildings?.g3).not.toHaveProperty('doorLamp');
+  it('gabarit: un lieu factice les déclare éteintes, une maison y fait exception, sans autre changement', async () => {
+    const template = lirePlan(path.join(PAQUET, 'donnees-src', '_gabarits', 'plan'));
+    const house = (id: string, x: number): (typeof template.batiments.batiments)[number] => ({
+      id,
+      nom: `maison ${id}`,
+      rect: [x, 14, 8, 8],
+      porte: [x + 4, 22],
+      noeud: 'quai',
+      qui: 'essai',
+      raison: 'essai: une maison sans modèle livré',
+      acte: 1,
+      ancien: null,
+      interieur: null,
+      sur_rail: null,
+      gabarit: { base: 'maison' },
+    });
+    const make = async (lamps: boolean, lived: boolean): Promise<MapDef> => {
+      const pourquoi = 'essai: personne, ou quelqu’un, y habite';
+      const lit = house('B', 34);
+      const made = await fabriquer(
+        {
+          ...template,
+          lieu: {
+            ...template.lieu,
+            ...(lamps ? {} : { lampes_de_porte: { allumees: false, pourquoi } }),
+          },
+          batiments: {
+            ...template.batiments,
+            batiments: [
+              house('A', 20),
+              lived ? { ...lit, lampe_de_porte: { allumee: true, pourquoi } } : lit,
+            ],
+          },
+        },
+        chargerContexte(template.lieu.id),
+      );
+      expect(made.rapport.erreurs).toEqual([]);
+      return v.parse(MapSchema, JSON.parse(made.fichiers.get('carte.json') ?? '{}'));
+    };
+    const [said, lived, silent] = [
+      await make(false, false),
+      await make(false, true),
+      await make(true, false),
+    ];
+    expect([pools(silent), pools(said), pools(lived)]).toEqual([2, 0, 1]);
+    // Rien d'autre ne bouge dans la carte fabriquée.
+    delete said.doorLamps;
+    expect(said).toEqual(silent);
   }, 30_000);
 });

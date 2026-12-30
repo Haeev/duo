@@ -9,3 +9,7 @@ La source est dans `plan/`; elle se modifie par l'Atelier, jamais à la main. Le
 - **Rien devant une porte, une vitrine, une enseigne, ni dans l'axe d'un passage.** `pnpm coherence combe-veilleuse` doit donner « portes et abords: 0 alerte », et `python3 -I dessiner_plan.py` (documentation du plan) aucune erreur.
 - **Pas de meuble d'un autre lot.** Les étals, chariots et charrettes appartiennent à Hautefonte: le jeu ne les chargerait pas ici.
 - **Chaque texte à lire** est écrit dans `textes-a-lire.md`, puis recopié au caractère près dans sa fiche `donnees/commun/meubles/combe-*.json`; `tests/combe-textes.test.ts` le vérifie.
+
+## Les lampes de porte
+
+Éteintes dans tout le lieu (`lampes_de_porte` de `plan/lieu.json`): personne n'y habite. Pour rallumer une maison: `lampe_de_porte` dans `plan/dehors/batiments.json` (recette: `donnees-src/README.md`).

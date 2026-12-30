@@ -69,6 +69,10 @@ Le « pourquoi » est obligatoire (`pourquoi`, `raison` ou `note` selon l'élém
 4. Le talus se fait seul. Là où il resterait plus raide que 35 degrés, `pnpm lieu <lieu>` refuse et dit les cases: élargir la bande, ou déclarer un mur dans `murs`.
 5. `pnpm coherence <lieu>` donne les pentes, la hauteur des murs et les marches. Mesures permises: `outils/lieu/reglages-etages.ts`. Test court: `pnpm vitest run tests/etages.test.ts`.
 
+### Recette: éteindre les lampes de porte d'un lieu, rallumer une maison
+
+Dans `lieu.json`, `"lampes_de_porte": { "allumees": false, "pourquoi": "..." }`; pour une maison qui fait exception, `"lampe_de_porte": { "allumee": true, "pourquoi": "..." }` dans `dehors/batiments.json`, puis `pnpm lieu <lieu>`. Sans rien dire, elles sont allumées. Un bâtiment à fiche n'est pas concerné: ses lumières suivent sa fiche.
+
 ### Contrôle: se croiser dans la rue
 
 Un meuble plein laisse 2 m d'affilée en travers de son trottoir (sur 3 m de large: contre la façade, pas au milieu), rien de plein ne se pose sur un passage piéton, et une lisière repeinte par `rects` doit porter quelque chose de plein à voir (palissade, grille): sinon on bute sur rien. Exceptions avec leur raison dans `pose/rues.json`. Test court: `tests/rues-degagees.test.ts`.
