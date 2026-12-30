@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "etal-de-l-epicerie",
+  "name": "Étal de l'épicerie",
+  "model": "market-barrow",
+  "size": {
+    "w": 2,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "pourquoi": "La charrette à bras qu'Odette sort sur la place quand le bourg reprend vie: des légumes à regarder en passant, sans commerce à elle (on achète à l'épicerie).",
+  "series": null,
+  "bricks": [],
+  "placement": {
+    "family": "etal"
+  }
+}

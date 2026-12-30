@@ -2,7 +2,7 @@
 
 Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-2`): ne pas retoucher à la main, un test vérifie qu'il est à jour. Outil C2 de l'Atelier (`docs/production/atelier.md`). Planches à l'échelle: `pnpm atelier catalogue --famille <famille>`, une fiche: `pnpm atelier catalogue --fiche <identifiant>`.
 
-- 404 fiches de `donnees/commun/meubles/`, rangées par famille de pose (`donnees-src/pose/familles.json`).
+- 406 fiches de `donnees/commun/meubles/`, rangées par famille de pose (`donnees-src/pose/familles.json`).
 - Modèle: largeur le long de la façade x profondeur x hauteur, en mètres, mesurées sur le modèle livré (`assets/commun/decors/decors.json`).
 - Emprise: cases de 1 m déclarées par la fiche (largeur x profondeur), façade au sud.
 - Poses: exemplaires posés dans Aubrune (carte, intérieurs, mobilier de départ des logements).
@@ -109,6 +109,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `etal-bache` | Étal bâché | etal | 1,82 x 1,04 x 1,12 | 2 x 1 | - | 0 | 0 |
 | `etal-de-haches` | Râtelier de haches | etal | 0,93 x 0,43 x 1,45 | 1 x 1 | gather | 2 | 0 |
 | `etal-de-haches-forgees` | Râtelier de haches forgées | etal | 0,93 x 0,43 x 1,45 | 1 x 1 | gather | 0 | 0 |
+| `etal-de-l-epicerie` | Étal de l'épicerie | etal | 1,85 x 1,04 x 1,68 | 2 x 1 | - | 1 | 1 |
 | `etal-de-la-boulangerie` | Étal de la boulangerie | etal | 0,84 x 0,65 x 0,99 | 1 x 1 | shop | 0 | 0 |
 | `etal-de-soupe` | Marmite de soupe | etal | 0,69 x 0,66 x 0,87 | 1 x 1 | gather | 0 | 0 |
 | `etal-de-tourte` | Étal de tourte | etal | 0,84 x 0,65 x 0,99 | 1 x 1 | gather | 0 | 0 |
@@ -235,6 +236,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `avis-de-la-derniere-rame` | Avis de la dernière rame | avis | 0,76 x 0,69 x 1,47 | 1 x 1 | read | 0 | 0 |
 | `avis-de-la-ville` | Avis de la ville | avis | 0,76 x 0,69 x 1,47 | 1 x 1 | read | 0 | 0 |
 | `avis-des-tramways` | Avis des Tramways | avis | 0,76 x 0,69 x 1,47 | 1 x 1 | read | 0 | 0 |
+| `avis-du-bourg` | Avis du bourg | avis | 0,76 x 0,69 x 1,47 | 1 x 1 | read | 1 | 0 |
 | `avis-du-dortoir` | Avis du dortoir | avis | 0,76 x 0,69 x 1,47 | 1 x 1 | read | 0 | 0 |
 | `avis-du-tram` | Avis de la voie du tram | avis | 0,76 x 0,69 x 1,47 | 1 x 1 | read | 0 | 0 |
 | `buste-du-fondateur` | Buste du fondateur | avis | 0,68 x 0,68 x 1,82 | 1 x 1 | read | 0 | 0 |
@@ -276,7 +278,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `porte-de-voiture` | Porte de voiture | structure | 1 x 0,14 x 2,15 | 1 x 1 | - | 0 | 0 |
 | `poste-pneumatique` | Poste pneumatique | structure | 0,9 x 0,56 x 3,6 | 1 x 1 | read | 0 | 0 |
 | `potelets-a-cordon` | Potelets à cordon | structure | 1,95 x 0,26 x 0,98 | 2 x 1 | - | 0 | 0 |
-| `abreuvoir-de-pierre` | Abreuvoir de pierre | exterieur | 0,96 x 0,81 x 1,17 | 1 x 1 | - | 1 | 0 |
+| `abreuvoir-de-pierre` | Abreuvoir de pierre | exterieur | 0,96 x 0,81 x 1,17 | 1 x 1 | - | 2 | 0 |
 | `abri-de-tram` | Abri de tram | exterieur | 2,98 x 1,63 x 2,73 | 3 x 2 | wait, sit | 0 | 2 |
 | `arrosoir-de-zinc` | Arrosoir de zinc | exterieur | 0,25 x 0,8 x 0,47 | 1 x 1 | - | 4 | 0 |
 | `beche-plantee` | Bêche plantée | exterieur | 0,33 x 0,23 x 1,1 | 1 x 1 | - | 2 | 0 |
