@@ -130,6 +130,8 @@ function turnBetween(from: number, to: number): number {
 /** Format d'écran supposé pour borner le regard d'une scène (l'anneau, lui, lit le vrai). */
 const SCENE_ASPECT = 16 / 9;
 
+const NO_INPUT: CameraInput = {};
+
 export class CameraRig {
   private yaw: number;
   private yawRate = 0;
@@ -144,9 +146,16 @@ export class CameraRig {
   private lookAt: FocusPoint = { x: 0, y: 0 };
   /** La vue suit un plan. */
   private watching = false;
-  /** Cadrage d'un plan (lacet en radians, largeur en m) et part du chemin faite vers lui. */
-  private framing = { yaw: 0, width: 0 };
-  private framed = 0;
+  /**
+   * Cadrage d'un plan: ce que l'image a de plus que la vue du joueur (lacet en radians, largeur en
+   * m). Un écart, et non un mélange de deux lacets: le joueur peut tourner sa vue pendant qu'il
+   * fond, l'image ne change jamais de côté d'un coup (JL01).
+   */
+  private readonly extra = { yaw: 0, width: 0 };
+  /** Un plan cadré est à l'écran: la vue du joueur attend, ses commandes de caméra aussi. */
+  private framing = false;
+  /** Touches de marche au pas précédent (droite, haut), et lacet qui oriente ce pas. */
+  private pushed = { right: 0, up: 0, yaw: 0 };
   /** Le joueur quitte un plan en marchant: le cadrage lui revient vite. */
   private leaving = false;
   /** Vibration: dernière demande vue, temps restant, durée totale, horloge des secousses. */
@@ -155,7 +164,11 @@ export class CameraRig {
   private shakeTotal = 0;
   private shakeClock = 0;
 
-  constructor(private readonly settings: CameraSettings = RENDER_SETTINGS.camera) {
+  constructor(
+    private readonly settings: CameraSettings = RENDER_SETTINGS.camera,
+    /** Mouvement réduit: un plan cadré se pose et se quitte d'un coup, la vue ne tourne pas. */
+    private readonly reduced = false,
+  ) {
     this.yaw = wrapAngle(settings.defaultYawDeg * DEG);
     this.wantedWidth = settings.defaultWidth;
     this.width = settings.defaultWidth;
@@ -182,8 +195,10 @@ export class CameraRig {
     this.width = this.wantedWidth;
   }
 
-  update(dt: number, input: CameraInput, target: CameraTarget, bounds: MapBounds): void {
+  update(dt: number, given: CameraInput, target: CameraTarget, bounds: MapBounds): void {
     const s = this.settings;
+    // Pendant un plan cadré, tourner ou zoomer changerait une vue qu'on ne voit pas (JL02).
+    const input = this.framing ? NO_INPUT : given;
     if (!this.placed) this.snapTo(target, bounds);
     if (this.shakeSeen !== shakeRequests.serial) {
       this.shakeSeen = shakeRequests.serial;
@@ -260,18 +275,21 @@ export class CameraRig {
     wanted: { readonly yaw: number; readonly width: number } | null,
     walking: boolean,
   ): void {
-    this.leaving = wanted === null && this.framed > 0 && (walking || this.leaving);
-    const k = approach(dt, this.leaving ? SCENE_LOOK.leaveHalfLife : SCENE_LOOK.halfLife);
-    if (wanted !== null) {
-      const yaw = wanted.yaw * DEG;
-      const { framing } = this;
-      // D'un cadrage à l'autre sans saut; le premier est pris tel quel (il ne pèse encore rien).
-      const share = this.framed === 0 ? 1 : k;
-      framing.yaw += turnBetween(framing.yaw, yaw) * share;
-      framing.width += (wanted.width - framing.width) * share;
-    }
-    this.framed += ((wanted === null ? 0 : 1) - this.framed) * k;
-    if (wanted === null && this.framed < 1e-3) this.framed = 0;
+    const { extra } = this;
+    this.framing = wanted !== null;
+    const away = extra.yaw !== 0 || extra.width !== 0;
+    this.leaving = wanted === null && away && (walking || this.leaving);
+    if (wanted === null && !away) return;
+    const yaw = wanted === null ? -extra.yaw : turnBetween(this.yaw + extra.yaw, wanted.yaw * DEG);
+    const width = wanted === null ? -extra.width : wanted.width - this.width - extra.width;
+    let k = approach(dt, this.leaving ? SCENE_LOOK.leaveHalfLife : SCENE_LOOK.halfLife);
+    if (this.reduced) k = 1;
+    else if (Math.abs(yaw) * k > SCENE_LOOK.leaveMaxTurnDeg * DEG)
+      k = (SCENE_LOOK.leaveMaxTurnDeg * DEG) / Math.abs(yaw);
+    extra.yaw += yaw * k;
+    extra.width += width * k;
+    if (wanted === null && Math.abs(extra.yaw) < 1e-4 && Math.abs(extra.width) < 1e-3)
+      extra.yaw = extra.width = 0;
   }
 
   private goal(target: CameraTarget, bounds: MapBounds): { x: number; y: number } {
@@ -297,9 +315,7 @@ export class CameraRig {
 
   /** Lacet affiché (radians): le déplacement, l'audio et les panneaux le lisent. */
   yawAngle(): number {
-    return this.framed === 0
-      ? this.yaw
-      : wrapAngle(this.yaw + turnBetween(this.yaw, this.framing.yaw) * this.framed);
+    return this.extra.yaw === 0 ? this.yaw : wrapAngle(this.yaw + this.extra.yaw);
   }
 
   /**
@@ -310,9 +326,23 @@ export class CameraRig {
     return this.yawAngle();
   }
 
+  /**
+   * Direction du monde d'un pas demandé à l'écran (droite, haut). Une touche déjà tenue quand un
+   * plan commence garde son cap tant que la vue tourne: qui poussait un mur partirait de côté, et
+   * quitterait le plan sans avoir rien changé (JL05).
+   */
+  steer(right: number, up: number): { x: number; y: number } {
+    const { pushed } = this;
+    const same = pushed.right === right && pushed.up === up && (right !== 0 || up !== 0);
+    if (!same || !this.framing) pushed.yaw = this.walkYaw();
+    pushed.right = right;
+    pushed.up = up;
+    return screenToWorld(pushed.yaw, right, up);
+  }
+
   /** Largeur affichée (m): celle du joueur, ou celle du plan d'une scène. */
   private shownWidth(): number {
-    return this.width + (this.framing.width - this.width) * this.framed;
+    return this.width + this.extra.width;
   }
 
   pose(): CameraPose {

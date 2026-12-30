@@ -3,12 +3,21 @@ import type { Tour } from './plan.ts';
 import { REGLAGES } from './reglages.ts';
 import { ecartCorps, type Joueur, type Voiture } from './voitures.ts';
 
-export const SORTES = ['aucun', 'plantes', 'relais', 'marchent', 'parlent', 'occupes'] as const;
+export const SORTES = [
+  'aucun',
+  'plantes',
+  'relais',
+  'marchent',
+  'parlent',
+  'occupes',
+  'dedans',
+] as const;
 /**
  * `plantes`: chacun se plante sur une file, 1 à 2 min, puis ailleurs. `relais`: au même endroit, l'un
  * remplace l'autre toutes les 15 s, 4 min durant. `marchent`: ils longent les files et les coupent en
  * courant. `parlent`: chacun ouvre un dialogue sur une file; il est d'abord posé au bord.
  * `occupes`: comme `plantes`, mais en dialogue et restés sur la file, au pire cas: rien ne les touche.
+ * `dedans`: posés de force dans une voiture qui roule. Aucun jeu ne le fait: cela prouve que le relevé voit un contact.
  */
 export type Sorte = (typeof SORTES)[number];
 
@@ -81,6 +90,14 @@ export class Joueurs {
 
   bouge(t: number, voitures: readonly Voiture[]): void {
     const { dt } = REGLAGES;
+    if (this.sorte === 'dedans') {
+      const roulent = voitures.filter((o) => o.v > 0.5);
+      this.liste.forEach((j, k) => {
+        const o = roulent[k];
+        if (o !== undefined) Object.assign(j, { x: o.x, y: o.y });
+      });
+      return;
+    }
     this.liste.forEach((j, k) => {
       const but = this.buts[k];
       if (but === undefined) return;

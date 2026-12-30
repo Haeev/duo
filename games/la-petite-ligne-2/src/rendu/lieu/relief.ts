@@ -15,6 +15,7 @@
  * point p + décalage(p). Berges, talus de chemin et sillons suivent ainsi la même frontière
  * lissée que la teinte du sol; le décalage est nul dans et contre tout sol rigide.
  */
+import { Hillsides } from './coteau';
 import type { MapDef } from '../../donnees/schemas/lieu';
 import { EdgeField } from './lisieres';
 import {
@@ -40,7 +41,8 @@ import { drain } from './etapes';
 export type ReliefMap = Pick<
   MapDef,
   'width' | 'height' | 'buildings' | 'doors' | 'rails' | 'graph'
->;
+> &
+  Partial<Pick<MapDef, 'landmarks' | 'blocked'>>;
 
 /** Côté d'une case: nord (y moins), sud, ouest (x moins), est. */
 export const SIDES = [
@@ -304,6 +306,8 @@ export class Relief {
    * manquent, 2 si la brèche est refermée (verrou levé, `openBreach`), 0 ailleurs.
    */
   private readonly breach: Uint8Array;
+  /** Coteau des ouvrages (`coteau.ts`), `null` si le lieu n'en a pas. */
+  readonly hills: Hillsides | null;
   /** Sol de ville (`bords-de-ville.ts`), `null` hors d'une ville. */
   readonly city: CityGround | null;
 
@@ -317,6 +321,7 @@ export class Relief {
     this.width = field.width;
     this.height = field.height;
     this.spans = settings.noise;
+    this.hills = Hillsides.of(field, map);
     const n = this.width * this.height;
     const names = [...field.names];
     const looks = [...field.looks];
@@ -746,7 +751,9 @@ export class Relief {
     const own = this.profiles[ownId];
     if (own === undefined) return 0;
     const n = this.noise(x, y);
-    if (this.modes[i] === PLAIN) return own.level + (own.bumps ?? 0) * n + furrowAt(own, x, y);
+    const hill = this.hills?.heightAt(x, y) ?? 0;
+    if (this.modes[i] === PLAIN)
+      return own.level + (own.bumps ?? 0) * n + furrowAt(own, x, y) + hill;
 
     // Distance du point à chaque nature voisine (la plus proche de ses cases).
     let count = 0;
@@ -791,7 +798,7 @@ export class Relief {
         lift += q.rim.height * s * s;
       }
     }
-    let h = (level + bumps * n + ridge) / weight + lift;
+    let h = (level + bumps * n + ridge) / weight + lift + hill;
     // Sols rigides voisins, dans l'ordre des profils (le même d'une case à l'autre: le résultat
     // ne dépend pas de la case d'où l'on calcule).
     const kinds = this.profiles.length;

@@ -168,7 +168,13 @@ describe('la rue de la Lampisterie', () => {
 
   it('les boutiques rentrent leurs étals la nuit, la pompe reste', () => {
     const sim = at(21);
-    for (const [id] of FREE) expect(presentIn(sim, id), id).toBe(false);
+    // Ce qui se vend rentre; ce qui se donne reste jusqu'à minuit.
+    const GIVEN: readonly string[] = [
+      ...['fleuriste-lamp-1', 'fleuriste-lamp-2', 'invendus-lampisterie', 'mercerie-sud-bobines'],
+    ];
+    for (const [id] of FREE) expect(presentIn(sim, id), id).toBe(GIVEN.includes(id));
+    const late = at(0.5);
+    for (const [id] of FREE) expect(presentIn(late, id), id).toBe(false);
     expect(presentIn(sim, 'feu-livreurs-lampisterie')).toBe(false);
     expect(presentIn(sim, 'pompe-cite-lampisterie')).toBe(true);
   });

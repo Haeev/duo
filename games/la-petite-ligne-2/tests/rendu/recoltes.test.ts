@@ -122,18 +122,20 @@ describe('état montré d’un meuble', () => {
         const donne =
           resource.loot.length === 0 ||
           resource.loot.some((l) => l.seasons.length === 0 || l.seasons.includes(season));
-        const attendu = resource.after === 'bare' && !donne ? 'bare' : null;
+        // L'hiver, l'arbre qui a ses branches nues les montre (VP06).
+        const nu = season === 'winter' && stateModel(p.model, 'winter') !== null;
+        const attendu = resource.after !== 'bare' || donne ? null : nu ? 'winter' : 'bare';
         const vu = objectState({ content, world: then }, p.bricks, undefined, undefined, p.model);
         expect(vu, `${p.id}, ${season}`).toBe(attendu);
         if (vu !== null) {
           expect(stateModel(p.model, vu), p.id).not.toBeNull();
-          nus.set(p.id, [...(nus.get(p.id) ?? []), season]);
+          nus.set(p.id, [...(nus.get(p.id) ?? []), `${season}: ${vu}`]);
         }
       }
     }
     expect(Object.fromEntries(nus)).toEqual({
-      'pommier-d-automne': ['spring', 'summer', 'winter'],
-      ronces: ['spring', 'winter'],
+      'pommier-d-automne': ['spring: bare', 'summer: bare', 'winter: winter'],
+      ronces: ['spring: bare', 'winter: bare'],
     });
   });
 
