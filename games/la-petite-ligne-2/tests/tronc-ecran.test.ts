@@ -8,7 +8,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Stack } from '../src/etat/joueur';
 import { loadContent } from '../src/donnees/charger';
 import { newSim } from './aides';
-import { trunkFiles } from './aides-tronc';
+import { TRUNK, trunkFiles } from './aides-tronc';
 
 const preinstalled = '/opt/pw-browsers/chromium';
 const executablePath =
@@ -135,5 +135,72 @@ describe.skipIf(!available)('écran de boutique: tronc et sac plein', () => {
     const read = await press('tronc-factice', ['achat', 'attente'], 100, 'vide');
     expect(read.said).toBe('Personne ne surveille: prends, et paie au tronc.');
     expect(read.read).toBe('La une du premier jour.');
+  });
+
+  it('fenêtre de 960, la une longue laisse la raison d’un refus dans le panneau', async () => {
+    // Aussi longue que la plus longue des fiches livrées (166 signes).
+    const pages = [
+      'Le Petit Rail, à la une : « Un pigeon prend la banlieue de huit heures. » Il descend à l’arrêt suivant. Les contrôleurs hésitent encore sur le tarif, et le chef aussi.',
+    ];
+    const files = trunkFiles({
+      unattended: { ...TRUNK.unattended, pages: [...pages, 'La suite.'] },
+    });
+    const { world } = newSim(loadContent(files));
+    world.players[0].money = 10;
+    await page.setViewportSize({ width: 960, height: 540 });
+    for (const zoom of [1, 1.15]) {
+      const cut = await page.evaluate(
+        async ({ files, world, zoom }) => {
+          const { charge: load } = globalThis as unknown as {
+            charge: (file: string) => Promise<Record<string, CallableFunction>>;
+          };
+          const { loadContent: read } = await load('/src/donnees/charger.ts');
+          const { createShopScreen } = await load('/src/interface/boutique/ecran.ts');
+          // Toutes les feuilles de style du jeu, dans leur ordre.
+          await load('/src/interface/index.ts');
+          document.documentElement.dataset.lplStyle = 'encre';
+          const layer = document.createElement('div');
+          layer.className = 'lpl-ui';
+          layer.style.zoom = String(zoom);
+          document.body.replaceChildren(layer);
+          const screen = createShopScreen?.(
+            layer,
+            read?.(files),
+            () => undefined,
+            (code: string) => code,
+            0,
+            () => true,
+          ) as {
+            open(shop: string, now: number): void;
+            onEvent(event: object, me: number, now: number): void;
+            frame(world: unknown, me: number, now: number): void;
+          };
+          screen.open('tronc-factice', 0);
+          screen.frame(world, 0, 1);
+          screen.onEvent(
+            { type: 'shop_bought', player: 0, shop: 'tronc-factice', item: 'pomme', count: 1 },
+            0,
+            10,
+          );
+          screen.frame(world, 0, 11);
+          await document.fonts.ready;
+          for (const a of document.getAnimations()) if (a.playState !== 'finished') a.finish();
+          const side = document.querySelector('.shop-side')?.getBoundingClientRect();
+          if (side === undefined) return ['panneau absent'];
+          return ['.shop-page', '.shop-btn', '.shop-why'].filter((query) => {
+            const box = document.querySelector(query)?.getBoundingClientRect();
+            return (
+              box === undefined ||
+              box.height === 0 ||
+              box.top < side.top ||
+              box.right > innerWidth ||
+              box.bottom > Math.min(side.bottom, innerHeight)
+            );
+          });
+        },
+        { files, world, zoom },
+      );
+      expect(cut, `taille ${String(zoom)}`).toEqual([]);
+    }
   });
 });

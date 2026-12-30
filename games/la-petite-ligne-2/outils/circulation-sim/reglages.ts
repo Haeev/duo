@@ -24,7 +24,7 @@ export const REGLAGES = {
      */
     prevenir: 5,
     marge: 1,
-    plafond: 8,
+    plafond: 10,
     /** Après une voiture, les piétons ont le passage au moins tant de secondes. */
     pietons: 5,
     /** Une voiture suit dans la même fermeture, si elle dure depuis moins (s). */
@@ -39,14 +39,16 @@ export const REGLAGES = {
    * Un seul compte par voiture, tous joueurs confondus. `repart`: elle sonne, attend `annonce`, puis
    * avance: `approche` tant que le joueur est loin, `pas` quand elle le touche. Le compte s'efface
    * quand elle a roulé `oubli` mètres sans personne devant, ou à un arrêt. Déjà sur un passage, elle
-   * n'attend que `surPassage`: la foule est au bord.
+   * n'attend que `surPassage`: la foule est au bord. Le temps déjà passé à
+   * l'arrêt, quelle qu'en soit la cause, compte; le joueur garde `preavis` et un coup de sonnette.
    */
   patience: {
     parle: 5,
-    repart: 20,
+    repart: 12,
     surPassage: 8,
     annonce: 0.5,
-    approche: 1,
+    approche: 1.5,
+    preavis: 4,
     pas: 0.4,
     pousse: 0.5,
     oubli: 4,
