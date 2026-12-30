@@ -68,8 +68,8 @@ describe('Aubrune sans étage', () => {
     const { map } = place;
     const station = map.points.quai;
     if (station === undefined) throw new Error('point « quai » absent');
-    // Les tuiles se bâtissent quelques-unes par image.
-    for (let i = 0; i < 20 && (i === 0 || place.stats().pending > 0); i++)
+    // Celles qui se voient se bâtissent d’un bloc, les autres quelques millisecondes par image.
+    for (let i = 0; i < 2000 && (i === 0 || place.stats().pending > 0); i++)
       place.update(0.016, station.x, station.y, 40, 0, [], { x: 0, y: 1, z: 0 });
     expect(place.stats().pending).toBe(0);
     expect(meshCount(place.root)).toBeGreaterThan(100);
