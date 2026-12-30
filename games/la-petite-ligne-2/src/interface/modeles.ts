@@ -215,12 +215,7 @@ export type PromptModel =
     };
 
 /** Le texte d'un refus; une ressource prise dit le sien (`takenText`) si sa fiche en a un. */
-export function aimRefusal(
-  content: Content,
-  world: ReadonlyWorld,
-  id: string,
-  refusal: string,
-): string {
+export function aimRefusal(content: Content, world: ReadonlyWorld, id: string, refusal: string): string {
   const fallback = refusalText(refusal);
   if (refusal !== 'not-yet-back') return fallback;
   const place = content.places[world.common.place];
@@ -229,10 +224,7 @@ export function aimRefusal(
   const prop = findProp(place, state, id);
   const brick = content.props[prop?.type ?? '']?.bricks.find((b) => b.brick === 'harvest');
   if (prop === null || brick === undefined) return fallback;
-  const resource = resourceOf(
-    { content, world },
-    { ...brickView(state, prop, brick), params: brick },
-  );
+  const resource = resourceOf({ content, world }, { ...brickView(state, prop, brick), params: brick });
   return resource?.takenText ?? fallback;
 }
 
