@@ -67,6 +67,21 @@ export interface CrowdPlan {
   readonly settings: CrowdSettings;
 }
 
+/**
+ * Quand les passants ne marchent pas à l'heure du jeu (une scène la fige, pas la rue): ce qu'elle
+ * disait à une minute montrée, et la minute montrée où elle est arrivée à une heure. Qui monte dans un
+ * tram ou en descend le fait à l'heure du jeu, et la densité s'y lit.
+ */
+export interface CrowdClock {
+  gameAt(shown: number): number;
+  shownAt(game: number): number;
+  /** L'avance la plus grande encore en mémoire (minutes). */
+  readonly slack: number;
+}
+
+/** Les passants marchent à l'heure du jeu. */
+const ON_TIME: CrowdClock = { gameAt: (t) => t, shownAt: (t) => t, slack: 0 };
+
 /** Un passant à l'heure demandée, en coordonnées de la carte (x est, y sud). */
 export interface CrowdWalker {
   /** Identifiant stable tant qu'il marche: couloir, sens et numéro de départ. */
@@ -391,7 +406,8 @@ export function crowdAt(
 /**
  * Comme `crowdAt`, l'heure en minutes depuis le début de la partie (continue à minuit). `limit`:
  * le plafond du compte (par défaut `cap` du lieu); le rendu en demande plus et garde les plus
- * proches du milieu de la vue, pour que le plafond ne coupe jamais un couloir entier.
+ * proches du milieu de la vue, pour que le plafond ne coupe jamais un couloir entier. `clock`: ce que
+ * dit l'heure du jeu quand `time` n'est pas la sienne.
  */
 export function crowdAtTime(
   plan: CrowdPlan,
@@ -399,6 +415,7 @@ export function crowdAtTime(
   rect: CrowdRect,
   out: CrowdWalker[],
   limit: number = plan.cap,
+  clock: CrowdClock = ON_TIME,
 ): number {
   const s = plan.settings;
   const jitter = s.departureJitter;
@@ -414,7 +431,7 @@ export function crowdAtTime(
     )
       continue;
     if (corridor.lanes !== null) {
-      count = laneWalkers(plan, corridor, corridor.lanes, time, rect, out, count, limit);
+      count = laneWalkers(plan, corridor, corridor.lanes, time, rect, out, count, limit, clock);
       if (count >= limit) return count;
       continue;
     }
@@ -436,7 +453,7 @@ export function crowdAtTime(
         const walked = speed * plan.secondsPerMinute * (time - start);
         if (walked >= corridor.length) continue;
         // La densité se lit à l'heure du départ: il est parti ou pas, il ne s'efface pas en route.
-        if (unit(mixHash(own + 2)) >= densityAt(corridor.keys, start)) continue;
+        if (unit(mixHash(own + 2)) >= densityAt(corridor.keys, clock.gameAt(start))) continue;
         if (count >= limit) return count;
         const walker = (out[count] ??= freshWalker());
         const sAxis = dir === 0 ? walked : corridor.length - walked;
@@ -601,7 +618,9 @@ function laneWalkers(
   out: CrowdWalker[],
   first: number,
   limit: number,
+  clock: CrowdClock,
 ): number {
+  const game = clock.gameAt(time);
   const s = plan.settings;
   const walk = s.walk;
   const spm = plan.secondsPerMinute;
@@ -623,17 +642,23 @@ function laneWalkers(
       (startStop === null ? 0 : waitOf(startStop, walk.tram.patience) + startStop.spread);
     const stream = combine(corridor.salt, dir + 1);
     const phase = unit(combine(stream, 0x51ed));
-    const from = Math.floor((time - longest) / h - phase - jitter);
-    const to = Math.floor(time / h - phase + jitter);
+    // Descendu d'un tram: il part à l'heure du jeu. Les autres, à la leur.
+    const leaves = startStop?.passages ?? null;
+    const now = leaves === null ? time : game;
+    const from = Math.floor((now - longest - clock.slack) / h - phase - jitter);
+    const to = Math.floor(now / h - phase + jitter);
     for (let j = from; j <= to; j++) {
       const own = combine(stream, j);
       const natural = (j + phase + jitter * (2 * unit(own) - 1)) * h;
-      if (natural > time) continue;
+      if (natural > now) continue;
       // La densité se lit à l'heure où il se décide: il part ou pas, il ne s'efface pas en route.
-      if (unit(mixHash(own + 2)) >= densityAt(corridor.keys, natural)) continue;
+      if (
+        unit(mixHash(own + 2)) >=
+        densityAt(corridor.keys, leaves === null ? clock.gameAt(natural) : natural)
+      )
+        continue;
       // Descendu d'un tram: il part au passage, un peu après les autres. Les écarts suivent son
       // numéro de départ (suite de Weyl): deux voisins de départ ne sortent jamais ensemble.
-      const leaves = startStop?.passages ?? null;
       let start =
         startStop === null || leaves !== null
           ? natural
@@ -689,8 +714,8 @@ function laneWalkers(
           )
         )
           continue;
-        start = BOARDING.at;
-        if (start > time) continue;
+        if (BOARDING.at > game) continue;
+        start = clock.shownAt(BOARDING.at);
         const { door } = BOARDING;
         vertices = addDoor(lanes, vertices, dir === 0 ? 'from' : 'to', door.x, door.y);
         total = lanes.vc[vertices - 1] ?? 0;
@@ -701,11 +726,14 @@ function laneWalkers(
         const [px, py] = [lanes.vx[to] ?? 0, lanes.vy[to] ?? 0];
         const arrived = start + total / v + pausesOf(lanes, own, browse);
         const { patience, boardSpread } = walk.tram;
-        if (
-          !boardingAfter(
+        // Il vient ou pas selon l'heure prévue; arrivé, il prend le premier tram de l'heure du jeu.
+        const there = clock.gameAt(arrived);
+        let comes = false;
+        for (let k = arrived <= time && there < arrived ? 0 : 1; k < 2 && !comes; k++)
+          comes = boardingAfter(
             arrives,
             'boards',
-            arrived,
+            k === 0 ? there : arrived,
             px,
             py,
             v,
@@ -713,11 +741,10 @@ function laneWalkers(
             weyl(j, phase),
             patience,
             BOARDING,
-          )
-        )
-          continue;
+          );
+        if (!comes) continue;
         boardsAt = BOARDING.at;
-        if (time >= boardsAt + BOARDING.walk / v) continue;
+        if (game >= boardsAt + BOARDING.walk / v) continue;
         const { door } = BOARDING;
         vertices = addDoor(lanes, vertices, dir === 0 ? 'to' : 'from', door.x, door.y);
       }
@@ -726,9 +753,9 @@ function laneWalkers(
       const slots = walk.windowSlots;
       const slot = (((j + corridor.index) % slots) + slots) % slots;
       const shift = (slot - (slots - 1) / 2) * walk.windowGap;
-      const boarding = time >= boardsAt;
+      const boarding = game >= boardsAt;
       if (boarding) {
-        progress.walked = total + v * (time - boardsAt);
+        progress.walked = total + v * (game - boardsAt);
         progress.paused = -1;
         progress.waiting = -1;
         progress.lastStop = total;
