@@ -8,7 +8,7 @@
 // par la sonde, et les joueurs posés au point de pose (marcher du poste à la halte n'est pas le
 // sujet). Sortir la draisine, monter, préparer, pomper se jouent aux touches.
 import { expect, test } from '@playwright/test';
-import { startDuo, type Duo } from '../aides-e2e/duo';
+import { startDuo, type Duo, type Side } from '../aides-e2e/duo';
 import { agreedAim, placeAt, probeCall, settle, shot, uiText } from '../aides-e2e/contenu';
 import { Journal, seats, type Seat } from '../aides-e2e/prologue';
 
@@ -41,6 +41,21 @@ async function pressAt(
     .toMatchObject(target);
   journal.log(`joueur ${String(seat.index)}: vise ${target.id} (${target.verb})`);
   await seat.side.press('Space');
+}
+
+/** Attend que l'écran de ce joueur dise « à toi »; un coup s'est perdu: au bout d'une seconde, il repart. */
+async function myTurn(side: Side): Promise<void> {
+  await side.game().evaluate(
+    () =>
+      new Promise<void>((done) => {
+        const until = performance.now() + 1000;
+        const look = (): void => {
+          if (document.querySelector('.rail--mine') !== null || performance.now() > until) done();
+          else requestAnimationFrame(look);
+        };
+        look();
+      }),
+  );
 }
 
 test('course de draisine à deux: sortir, monter, préparer, pomper à tour de rôle, même temps final', async ({
@@ -82,26 +97,24 @@ test('course de draisine à deux: sortir, monter, préparer, pomper à tour de r
         .toContain('Prêts');
     await shot(guest, '3-prets-invite');
 
-    // Chacun pompe à son tour, au rythme du balancier (un coup toutes les 0,45 s, l'hôte puis
-    // l'invité): le chrono part et la draisine file jusqu'au portail et revient à la halte.
+    // Chacun pompe à son tour, comme un joueur: au repère de son propre écran (`rail--mine`). Le
+    // chrono part et la draisine file jusqu'au portail et revient à la halte. Donnés à heures fixes,
+    // les coups tombaient à côté du balancier, selon le retard de chaque machine.
     const t0 = Date.now();
     let n = 0;
     let record: number | null = null;
-    let shown = false;
     while (record === null && Date.now() - t0 < 200_000) {
       const side = n % 2 === 0 ? host : guest;
+      if (n > 0) await myTurn(side);
       await side.page.keyboard.down(' ');
       await side.page.waitForTimeout(40);
       await side.page.keyboard.up(' ');
       n += 1;
-      if (n === 40 && !shown) {
-        shown = true;
+      if (n === 40) {
         await shot(host, '4-en-course-hote');
         await shot(guest, '4-en-course-invite');
       }
-      const wait = t0 + n * 450 - Date.now();
-      if (wait > 0) await host.page.waitForTimeout(wait);
-      if (n % 5 === 0) {
+      if (n % 10 === 0) {
         const w = await host.world();
         const value = w?.progress?.memory?.[RECORD]?.v;
         if (typeof value === 'number') record = value;
