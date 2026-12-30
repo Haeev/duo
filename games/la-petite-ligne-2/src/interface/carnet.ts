@@ -84,7 +84,7 @@ export interface Notebook {
 export function createNotebook(
   root: HTMLElement,
   content: Content,
-  send: (intent: Intent) => void,
+  emit: (intent: Intent) => void,
   keyLabel: (code: string) => string,
   openGuardMs: number,
   extras: NotebookExtras = {},
@@ -125,6 +125,14 @@ export function createNotebook(
   let drawn = '';
   /** Réponse à la dernière demande « Équiper »; s'efface dès qu'on change de case. */
   let equipNote: { readonly ok: boolean; readonly text: string } | null = null;
+  /** La case (et l'onglet) dont parle cette réponse: ailleurs, elle cacherait la raison d'une autre. */
+  let noteAt = '';
+  const aimed = (): string => `${mode.kind}|${String(tab)}|${side}|${String(focus)}`;
+  /** Une nouvelle demande: la réponse à la précédente s'en va. */
+  function send(intent: Intent): void {
+    equipNote = null;
+    emit(intent);
+  }
   /** Défilement des zones, gardé d'un dessin à l'autre pour la même page. */
   let scrolls: {
     readonly key: string;
@@ -735,6 +743,7 @@ export function createNotebook(
       else if (event.type === 'refused' && event.player === local)
         equipNote = { ok: false, text: refusalText(event.reason) };
       else return false;
+      noteAt = aimed();
       voice.again('note', equipNote.text);
       redraw();
       return true;
@@ -756,6 +765,7 @@ export function createNotebook(
     frame(world, local) {
       last = { world, local };
       if (mode.kind === 'closed') return;
+      if (noteAt !== aimed()) equipNote = null;
       voice.tick();
       const me = world.players[local];
       const store =

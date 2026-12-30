@@ -237,6 +237,53 @@ describe('carnet et atelier', () => {
     book.dispose();
   });
 
+  it('un refus s’efface dès que la case visée change, survol, clic ou onglet, et à une nouvelle demande (CH01)', () => {
+    const { world } = afterStory(content, []);
+    const me = world.players[0];
+    me.needs.hunger = 100;
+    me.toolbar[0] = { item: 'pain', count: 2 };
+    me.toolbar[1] = { item: 'pomme', count: 1 };
+    const book = createNotebook(root(), content, () => undefined, azertyLabel, 0);
+    const frame = (): void => {
+      book.frame(world, 0);
+    };
+    const tile = (i: number): FakeElement => {
+      const node = page.body.querySelectorAll('.rack .tile')[i];
+      if (node === undefined) throw new Error('case');
+      return node;
+    };
+    const note = (): string => page.body.querySelector('.equip-note')?.textContent ?? '';
+    frame();
+    book.open(0, 'bag');
+    frame();
+    const own = note();
+    expect(own).not.toBe('');
+    const refuse = (): void => {
+      book.onEvent({ type: 'refused', player: 0, reason: 'too-far', target: null }, 0);
+      frame();
+      expect(note()).toBe('Trop loin');
+    };
+    refuse();
+    tile(1).dispatchEvent(Object.assign(new Event('mousemove'), { movementX: 1, movementY: 0 }));
+    frame();
+    expect(tile(1).className).toContain('focus');
+    expect(note(), 'survol').toBe(own);
+    refuse();
+    tile(0).dispatchEvent(new Event('click'));
+    frame();
+    expect(note(), 'clic').toBe(own);
+    refuse();
+    book.key('KeyT', false, 1e6);
+    frame();
+    expect(note(), 'nouvelle demande').toBe(own);
+    refuse();
+    book.key('KeyE', false, 1e6);
+    book.open(0, 'bag');
+    frame();
+    expect(note(), 'onglet').toBe(own);
+    book.dispose();
+  });
+
   it('l’atelier dit le poste, l’ouvrage, ce qui manque, puis le refus une seule fois', () => {
     const { world } = afterStory(content, []);
     const bench = (content.places.aubrune?.map.objects ?? []).find((o) => o.type === 'etabli');
