@@ -6,11 +6,12 @@
 import type { Content, PlaceContent } from '../../donnees/charger';
 import type { ServiceDef } from '../../donnees/schemas/service';
 import type { Condition, Effect } from '../../donnees/schemas/regles';
+import { MENU_MAX } from '../../etat/service';
 import { stepSeconds } from '../cuisine/recettes';
 import { interiorAt } from '../lieux/portes';
 import { closedDoor } from '../noyau/systeme-de-lieu';
 import { admittedTypes } from './lecture';
-import { dishGesture } from './plats';
+import { cookSeconds, dishGesture } from './plats';
 import { restaurant } from './porte';
 import { SERVICE } from './reglages';
 
@@ -122,6 +123,22 @@ export function validateServices(content: Content, check: ServiceCheckers): stri
         problems.push(`${at}: créneau impossible (from, lastStart, to)`);
       if (def.tip.min > def.tip.max) problems.push(`${at}: pourboire, min au-delà de max`);
       for (const id of [...def.house, ...(def.impose ?? [])]) recipe(id, at);
+      for (const level of def.levels) {
+        const most = level.dishes + (level.imposed === true ? 1 : 0);
+        if (most > MENU_MAX)
+          problems.push(
+            `${at}, ${String(level.stars)} étoile(s): ${String(most)} plats à l'ardoise avec le plat imposé, ${String(MENU_MAX)} au plus`,
+          );
+      }
+      // Un niveau qui cuit plus longtemps que le précédent le dit aux deux postes.
+      def.levels.forEach((level, i) => {
+        const before = def.levels[i - 1];
+        if (before === undefined || level.card !== undefined) return;
+        if (cookSeconds(def, level.stars) > cookSeconds(def, before.stars))
+          problems.push(
+            `${at}, ${String(level.stars)} étoile(s): cuisson plus longue qu'au niveau d'avant, sans \`card\` pour le dire`,
+          );
+      });
       if (def.levels.some((l) => l.imposed === true) && def.impose === undefined)
         problems.push(`${at}: un niveau impose un plat, \`impose\` n'en donne aucun`);
       if (def.levels.some((l, i) => i > 0 && l.stars <= (def.levels[i - 1]?.stars ?? 0)))

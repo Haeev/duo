@@ -12,7 +12,8 @@ export const SERVICE = {
     done: 'faits',
     day: 'jour',
     served: 'servis',
-    record: 'record',
+    /** Meilleurs pourboires, un par étoile (`record-<étoiles>`). */
+    record: 'record-',
     reward: 'don-',
     /**
      * Services réussis (`success`) à la plus haute étoile ouverte, tous créneaux: ce sont eux qui
@@ -23,6 +24,9 @@ export const SERVICE = {
     played: 'jouee',
     won: 'reussie',
     failed: 'rates',
+    /** Étoiles de la proposition abaissée (0: elle ne l'est pas), et réussites de suite à ce niveau. */
+    lowered: 'baisse',
+    streak: 'suite',
     /** Plat oublié au passe-plat, et le nombre de services joués alors. */
     bell: 'cloche',
     bellAt: 'cloche-au',
@@ -31,13 +35,15 @@ export const SERVICE = {
   success: 0.75,
   /** Après tant de services ratés de suite, le patron propose une étoile de moins. */
   easeAfter: 2,
+  /** Et il s'y tient jusqu'à tant de réussites de suite à ce niveau. */
+  riseAfter: 2,
   /**
    * L'assiette oubliée au passe-plat à la fermeture: elle ressort tant de services plus tard, passé
    * cette part du service. Qui n'a rien commandé la mange.
    */
   bell: { after: 2, at: 0.3 },
-  /** Le patron annonce le plat imposé tant de secondes après l'ouverture. */
-  imposedAt: 5,
+  /** Le patron annonce le plat imposé tant de secondes après l'ouverture, une fois celle-ci lue. */
+  imposedAt: 8,
   /** Part du service où le patron porte son toast (créneaux `toast`). */
   toastAt: 0.7,
   /**

@@ -375,9 +375,12 @@ describe('aller-retour par le faux hôte du SDK', () => {
       sim.world.players[0].money = 900;
       expect(await host.saveNow()).toBe('ok');
       expect((await store.read(manifest.id, 1))?.moment).toBe('manual');
-      // Les silences annoncés sont une donnée de séance: rien d'autre ne doit manquer à la reprise.
+      // Les silences et le thème annoncés sont des données de séance: rien d'autre ne doit manquer.
       const lasting = structuredClone(sim.world);
-      for (const place of Object.values(lasting.places)) delete place.calm;
+      for (const place of Object.values(lasting.places)) {
+        delete place.calm;
+        delete place.theme;
+      }
       kept.fingerprint = fingerprint(lasting);
       host.dispose();
     } finally {
@@ -393,7 +396,10 @@ describe('aller-retour par le faux hôte du SDK', () => {
       if (sim === null) throw new Error('hôte sans simulation');
       expect(sim.world.players[0].money).toBe(900);
       expect(sim.world.common.day).toBe(2);
-      for (const place of Object.values(sim.world.places)) expect(place.calm).toBeUndefined();
+      for (const place of Object.values(sim.world.places)) {
+        expect(place.calm).toBeUndefined();
+        expect(place.theme).toBeUndefined();
+      }
       expect(fingerprint(sim.world)).toBe(kept.fingerprint);
       for (let i = 1; i <= 30; i++) {
         host.step(idleInput(i));

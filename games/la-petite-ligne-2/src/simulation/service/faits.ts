@@ -1,7 +1,7 @@
 /** Faits de mémoire qu'un service écrit (`services.<id>.<clé>`): lus par les quêtes, contrôlés au chargement. */
 import type { FactValue } from '../../donnees/schemas/regles';
 import type { ServiceDef } from '../../donnees/schemas/service';
-import { serviceKey } from './lecture';
+import { recordKey, serviceKey } from './lecture';
 import { SERVICE } from './reglages';
 
 export const SERVICE_FACT_HEAD: string = SERVICE.memory.head;
@@ -14,13 +14,15 @@ export function serviceFacts(def: ServiceDef): [string, ReadonlySet<FactValue> |
     m.done,
     m.day,
     m.served,
-    m.record,
     m.success,
     m.played,
     m.won,
     m.failed,
+    m.lowered,
+    m.streak,
     m.bellAt,
     ...slots,
+    ...def.levels.map((l) => recordKey(l.stars)),
   ];
   const counters = names.map((key): [string, null] => [serviceKey(def.id, key), null]);
   return [
