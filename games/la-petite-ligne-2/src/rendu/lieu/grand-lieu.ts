@@ -65,7 +65,7 @@ import {
   type LightSheet,
   type TradingHouse,
 } from './eclairage';
-import { type Footprint, KeepOut } from './emprises';
+import { doorstep, type Footprint, KeepOut } from './emprises';
 import { type LandmarkPose, landmarkPoses, layRuns, sortAvailable } from './files';
 import { layTrackBeds } from './lits-de-voie';
 import { RUN_SORTS } from './reglages-files';
@@ -589,7 +589,8 @@ export class TiledPlace {
       runs,
       beds,
       eye: this.eye,
-      // Rien ne se sème dans un meuble (un potager en est un), un repère ou un bâtiment.
+      // Rien ne se sème dans un meuble (un potager en est un), un repère ou un bâtiment, ni au
+      // pas d'une porte.
       keepOut:
         ink === null
           ? null
@@ -604,6 +605,9 @@ export class TiledPlace {
                   x1: rect.x + rect.w,
                   z1: rect.y + rect.h,
                 })),
+                ...Object.values(map.buildings ?? {}).flatMap(({ door }) =>
+                  door === null ? [] : [doorstep(door, settings.semis.doorstep)],
+                ),
               ],
               Math.max(...Object.values(settings.semis.clear)),
             ),

@@ -28,6 +28,9 @@ function lookIn(season: (typeof SEASONS)[number]): Parameters<typeof objectState
 const aubrune = content.places.aubrune;
 if (aubrune === undefined) throw new Error('aubrune absente');
 
+/** Nombre de tuiles de la carte. */
+const count = Math.ceil(aubrune.map.width / 32) * Math.ceil(aubrune.map.height / 32);
+
 describe('arbres posés en hiver', () => {
   const winter = lookIn('winter');
   const state = (
@@ -84,7 +87,6 @@ describe('arbres semés en hiver', () => {
   const field = groundField(map);
   const beyond = HARVEST_LOOK.semis.light?.beyond ?? 0;
   /** Une tuile de lisière: des arbres près du chemin et d'autres au fond du bois. */
-  const count = Math.ceil(map.width / 32) * Math.ceil(map.height / 32);
   const edge = Array.from({ length: count }, (_, tile) => tile).find((tile) => {
     const trees = tileDecor(field, map, tile).trees.filter((t) => t.stump !== true);
     const deep = trees.filter((t) => (t.away ?? 0) > beyond).length;
@@ -171,6 +173,26 @@ describe('Aubrune en hiver, à la caméra du jeu', () => {
     }
     for (const { triangles } of view.spin(44, 97.5, 28, 450)) check('tw5 en tournant', triangles);
     expect(over).toEqual([]);
+  });
+
+  it('aucun arbre semé ne pousse devant la porte d’un bâtiment', () => {
+    const { kit } = view.tiled as unknown as { kit: TileKit };
+    const doors = Object.entries(kit.map.buildings ?? {}).flatMap(([id, { door }]) =>
+      door === null ? [] : [{ id, ...door }],
+    );
+    expect(doors.length).toBeGreaterThan(10);
+    const blocked: string[] = [];
+    let trees = 0;
+    for (let tile = 0; tile < count; tile++) {
+      const decor = tileDecor(kit.field, kit.map, tile, kit.settings, kit.keepOut ?? null);
+      trees += decor.trees.length;
+      for (const { x, z } of decor.trees)
+        for (const door of doors)
+          if (Math.abs(x - door.x) < 3 && Math.abs(z - door.y) < 3)
+            blocked.push(`${door.id}: arbre en ${x.toFixed(1)}, ${z.toFixed(1)}`);
+    }
+    expect(trees).toBeGreaterThan(1000);
+    expect(blocked).toEqual([]);
   });
 
   it('refait les tuiles déjà montrées quand la saison change, sans les retirer d’abord', () => {
