@@ -1,7 +1,9 @@
-// La marche d'un lieu sans escalier ne change pas d'un millimètre (ADR 0028, règle 6): à Aubrune et
-// à Hautefonte, chez l'hôte et dans la prédiction, les mêmes commandes donnent les mêmes pas que la
-// référence versionnée (`tests/aides-reference.ts` dit comment la refaire).
-import { describe, expect, it } from 'vitest';
+/**
+ * Relevés de marche d'un lieu (ADR 0028, règle 6): chaque pas des deux joueurs, du corps prédit et
+ * des habitants, au dernier bit près. Le lieu figé (`lieu-sans-etage.test.ts`) les compare à sa
+ * référence; les vrais lieux, à la demande (`longues/sans-etages.longue.ts`).
+ */
+import { expect } from 'vitest';
 import { decodeTerrain } from '../src/donnees/carte';
 import type { Content, PlaceContent } from '../src/donnees/charger';
 import { idleInput, type StepInput } from '../src/simulation/noyau/entrees';
@@ -11,8 +13,7 @@ import { currentBlockers } from '../src/simulation/noyau/obstacles';
 import { step } from '../src/simulation/noyau/pas';
 import { createPredictor } from '../src/simulation/noyau/prediction';
 import { newSim } from './aides';
-import { HAUTEFONTE, openHautefonte } from './aides-hautefonte';
-import { confront, digest } from './aides-reference';
+import { digest } from './aides-reference';
 
 interface Course {
   readonly from: readonly [number, number];
@@ -81,6 +82,7 @@ interface Trail {
   readonly metres: number;
 }
 
+/** Les trajets des deux joueurs, et celui que prédit la machine de l'invité, dans un lieu. */
 function trails(content: Content, id: string): Record<string, Trail> {
   const sim = newSim(content);
   const { world } = sim;
@@ -131,24 +133,63 @@ function trails(content: Content, id: string): Record<string, Trail> {
   return out;
 }
 
-describe('marche des lieux sans escalier', () => {
-  it('chaque pas des deux joueurs est celui de la référence, à Aubrune et à Hautefonte', async () => {
-    const content = await openHautefonte();
-    const sheet: Record<string, unknown> = {};
-    for (const id of ['aubrune', HAUTEFONTE])
-      for (const [name, { points, end, metres }] of Object.entries(trails(content, id))) {
-        expect(metres, `${id}, ${name}`).toBeGreaterThan(1);
-        // Un repère lisible toutes les deux secondes, et l'empreinte de tous les pas.
-        const marks = points.filter((_, i) => Math.floor(i / 9) % 40 === 39 && i % 9 < 2);
-        sheet[`${id}/${name}`] = {
-          pas: points.length / 9,
-          metres,
-          end,
-          marks,
-          tous: digest(points),
-        };
-      }
-    expect(Object.keys(sheet)).toContain('aubrune/eau');
-    confront('marche-joueurs', sheet);
-  }, 60_000);
-});
+/** L'horloge saute d'une heure à l'autre: chacun quitte son poste pour le suivant, à pied. */
+const HOURS = [390, 480, 735, 900, 1020, 1145, 1300];
+const STEPS = 300;
+
+interface VillagerTrail {
+  /** Nom, position, cap et vitesse de chaque habitant, à chaque pas. */
+  readonly points: (string | number)[];
+  readonly metres: number;
+}
+
+function villagerTrail(content: Content, id: string): VillagerTrail {
+  const points: (string | number)[] = [];
+  let metres = 0;
+  const sim = newSim(content);
+  const { world } = sim;
+  const place = content.places[id];
+  const from = place?.map.points[place.def.station.arrival];
+  if (place === undefined || from === undefined) throw new Error(`${id} absent`);
+  world.places[id] = createPlaceState(content, place);
+  world.common.place = id;
+  world.common.phase = 'day';
+  world.common.travel = null;
+  world.players.forEach((player, k) => {
+    player.body = { x: from.x + k, y: from.y, facing: 0, speed: 0 };
+  });
+  const before = new Map<string, { x: number; y: number }>();
+  for (let k = 0; k < STEPS * HOURS.length; k++) {
+    if (k % STEPS === 0) world.minutes = HOURS[k / STEPS] ?? world.minutes;
+    step(sim, [idleInput(k), idleInput(k)], []);
+    for (const [name, { body }] of Object.entries(world.places[id].villagers)) {
+      const was = before.get(name);
+      const d = was === undefined ? 0 : Math.hypot(body.x - was.x, body.y - was.y);
+      // Une porte se passe d'un saut: ce n'est pas de la marche.
+      if (d < 1) metres += d;
+      before.set(name, { x: body.x, y: body.y });
+      points.push(name, body.x, body.y, body.facing, body.speed);
+    }
+  }
+  return { points, metres };
+}
+
+/** Le relevé des joueurs, prêt pour `confront`: repères lisibles et empreinte de tous les pas. */
+export function playersSheet(content: Content, id: string): Record<string, unknown> {
+  const sheet: Record<string, unknown> = {};
+  for (const [name, { points, end, metres }] of Object.entries(trails(content, id))) {
+    expect(metres, `${id}, ${name}`).toBeGreaterThan(1);
+    // Un repère lisible toutes les deux secondes.
+    const marks = points.filter((_, i) => Math.floor(i / 9) % 40 === 39 && i % 9 < 2);
+    sheet[`${id}/${name}`] = { pas: points.length / 9, metres, end, marks, tous: digest(points) };
+  }
+  return sheet;
+}
+
+/** Le relevé des habitants, prêt pour `confront`: où finit chacun, et l'empreinte. */
+export function villagersSheet(content: Content, id: string, leastMetres: number): unknown {
+  const { points, metres } = villagerTrail(content, id);
+  expect(metres, id).toBeGreaterThan(leastMetres);
+  const people = new Set(points.filter((value) => typeof value === 'string')).size;
+  return { habitants: people, metres, fin: points.slice(-5 * people), tous: digest(points) };
+}
