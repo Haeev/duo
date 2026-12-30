@@ -84,7 +84,7 @@ def geste(type_):
     return b.get('seconds', 0) * b.get('work', 1)
 
 
-def chrono(tournee, vitesse):
+def chrono(tournee, vitesse, retour=True):
     """Secondes de chaque joueur: marche, gestes."""
     els, out = {e['id']: e for e in MF.FERME['elements']}, []
     for etapes in tournee:
@@ -96,7 +96,7 @@ def chrono(tournee, vitesse):
             d, ici = pas(ici, (e['x'], e['y'], max(w, h) / 2 + 1.0), 1200 if soir else 1050)
             metres += d
             gestes += VISER + geste(e['type'])
-        d, _ = pas(ici, (*MAISON, 1.5), 1200)
+        d = pas(ici, (*MAISON, 1.5), 1200)[0] if retour else 0
         out.append({'metres': round(metres + d), 'marche': round((metres + d) / vitesse, 1), 'gestes': round(gestes, 1)})
     return out
 
@@ -187,15 +187,23 @@ if __name__ == '__main__':
     for c in out['chrono'].values():
         print(c['nom'], c['joueurs'])
     fois = json.loads(json.dumps(MF.FERME['rentree']))
-    cas = {'une préférence, une fournée (le cas normal)': (1, 1, {}), 'aucune préférence': (0, 1, {}), 'quatre préférences': (4, 1, {}), 'deux fournées': (1, 2, {}), 'aucune fournée': (1, 0, {}),
+    cas = {'une préférence, une fournée (le cas normal)': (1, 1, {}), 'aucune préférence': (0, 1, {}), 'les quatre premiers jours: ni recette ni préférence': (0, 0, {}), 'quatre préférences': (4, 1, {}), 'deux fournées': (1, 2, {}), 'aucune fournée': (1, 0, {}),
            'crème aux noisettes': (1, 1, {'plat': 'creme-aux-noisettes'}), 'goûter (tranche 2)': (1, 1, {'plat': 'gouter'}), 'chacun de son côté, sans traire à deux': (1, 1, {'seul': True}),
-           'sans nourrir': (0, 0, {'a_jeun': True}), 'tranche 3: la file réussie': (1, 1, {'file': True}), 'en deux voyages': (1, 1, {'voyages': 2})}
+           'sans nourrir': (0, 0, {'a_jeun': True}), 'tranche 3: la file réussie': (1, 1, {'file': True}), 'en deux voyages': (1, 1, {'voyages': 2}), 'partis à 17 h 30: on attend la traite': (1, 1, {'attente': True})}
     grenier = next(e for e in MF.FERME['elements'] if e['id'] == 'foin-de-la-grange')
     voyage = 2 * 2 * pas(MAISON, (grenier['x'], grenier['y'], 2.0), 1050)[0] / vitesse  # aller et retour, à deux
+    # De la porte de la maison au premier flanc de l'étable, puis l'attente jusqu'à 18 h 30 (125 s réelles par heure).
+    heure = m.REGLAGES['clock']['secondsPerHour']
+    avant = [c['marche'] + c['gestes'] for c in chrono([q[:-len(TRAITE) + 1] for q in TOURNEES[1][1]], vitesse, retour=False)]
+    attentes = {d: [max(0.0, (1110 - d) / 60 * heure - a) for a in avant] for d in (1050, 1080)}
+    attente = sum(attentes[1050])
+    out['depart'] = {'avant_la_traite': [round(a) for a in avant], 'attente_17h30': [round(a) for a in attentes[1050]], 'attente_18h': [round(a) for a in attentes[1080]],
+                     'ideal': [round(1110 - a / heure * 60) for a in avant]}
+    print('Avant la traite', out['depart'])
     out['cas'] = {}
     for nom, (pref, f, k) in cas.items():
-        c, s = soir(pref, f, **{a: b for a, b in k.items() if a != 'voyages'})
-        s += dehors[1] + (voyage if k.get('voyages') else 0) + (2 * fois['secondes'] if k.get('file') else 0)
+        c, s = soir(pref, f, **{a: b for a, b in k.items() if a not in ('voyages', 'attente')})
+        s += dehors[1] + (voyage if k.get('voyages') else 0) + (attente if k.get('attente') else 0) + (2 * fois['secondes'] if k.get('file') else 0)
         out['cas'][nom] = {'centimes': round(c), 'secondes': round(s), 'par_seconde': round(c / s, 1), 'rapport': {n.split()[1]: round(100 * rapport(m, part, s, c)) for n, part in m.PROFILS[:2]}, 'jours': jours(m, s, c)}
         print('%-46s %5.2f € en %3d s de joueur, %4.1f c/s, %s, %s' % (nom, c / 100, s, c / s, out['cas'][nom]['rapport'], out['cas'][nom]['jours']))
     # La semaine de la tranche 2: sept tournées, et un tour des champs (le miel des deux bancs, le panier).

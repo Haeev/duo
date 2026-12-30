@@ -5,6 +5,7 @@ import * as v from 'valibot';
 import { describe, expect, it } from 'vitest';
 import manifest from '../duo-game.json';
 import type { GameAction } from '../src/actions';
+import { fill } from '../src/elision';
 import { CHANNEL } from '../src/reseau/canaux';
 import {
   COMPAT_TEXTS,
@@ -145,7 +146,7 @@ describe('vérification à la jonction', () => {
       for (let i = 0; i < 60 && !(host.blocked() && guest.blocked()); i++)
         await play([host, guest], 1);
       expect(guestAlerts.map((alert) => alert.text)).toEqual([
-        COMPAT_TEXTS.selfOlder.replaceAll('{nom}', 'Alex'),
+        fill(COMPAT_TEXTS.selfOlder, { nom: 'Alex' }),
       ]);
       expect(hostAlerts.map((alert) => alert.text)).toEqual([
         COMPAT_TEXTS.peerOlder.replaceAll('{nom}', 'Sacha'),
@@ -167,7 +168,7 @@ describe('vérification à la jonction', () => {
       await play([guest], 1);
       expect(guest.blocked()).toBe(true);
       expect(alerts.map((alert) => alert.text)).toEqual([
-        COMPAT_TEXTS.peerOlder.replaceAll('{nom}', 'Alex'),
+        fill(COMPAT_TEXTS.peerOlder, { nom: 'Alex' }),
       ]);
       guest.dispose();
     } finally {
@@ -194,7 +195,7 @@ describe('messages refusés', () => {
       }
       expect(check.verdict().kind).toBe('ok');
       expect(alerts).toEqual([
-        { kind: 'rejected', text: COMPAT_TEXTS.rejected.replaceAll('{nom}', 'Alex') },
+        { kind: 'rejected', text: fill(COMPAT_TEXTS.rejected, { nom: 'Alex' }) },
       ]);
       const warned = duo.logs.filter((entry) => entry.message.includes('refusé par son schéma'));
       expect(warned).toHaveLength(1);
