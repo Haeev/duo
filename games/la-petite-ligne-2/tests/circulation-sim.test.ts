@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { CADRES } from '../outils/circulation-sim/cadres';
 import { obstacles } from '../outils/circulation-sim/gabarit';
-import { lirePlanDesTours, preparer } from '../outils/circulation-sim/plan';
+import { lierBlocs, lirePlanDesTours, preparer } from '../outils/circulation-sim/plan';
 import { charger, simuler } from '../outils/circulation-sim/simuler';
 
 // 7 h 10 à 9 h: les voitures partent de leur place de repos, comme après un chargement.
@@ -17,6 +17,20 @@ describe('simulateur de circulation', () => {
       (o) => !plan.aLever.includes(o.id),
     );
     expect(genants.map((o) => `${o.id}, tour ${o.tour}: ${o.libre.toFixed(2)} m`)).toEqual([]);
+  });
+
+  it('la file est une boucle: deux blocs trop proches de part et d’autre du départ n’en font qu’un', () => {
+    // Séparés, une voiture s'arrête entre eux et attend l'un sans jamais rendre l'autre.
+    const tour = { longueur: 5, tour: 200 };
+    const passage = { de: 190, a: 195, groupe: 3 };
+    const [bloc, ...reste] = lierBlocs(tour, [{ de: -1, a: 8, id: 1 }], [passage]);
+    expect(reste).toEqual([]);
+    expect(bloc).toEqual({
+      ...{ de: -10, a: 8, zones: [{ id: 1, a: 8 }] },
+      passages: [{ de: -10, a: -5, groupe: 3 }],
+    });
+    // Une voiture tient entre eux: ils restent deux.
+    expect(lierBlocs(tour, [{ de: 4, a: 8, id: 1 }], [passage])).toHaveLength(2);
   });
 
   it('à la pointe, personne ne se bloque ni ne se touche, et la foule n’attend pas longtemps', async () => {
@@ -48,14 +62,13 @@ describe('simulateur de circulation', () => {
       expect(r.depasse.duree).toBeLessThan(60);
       expect(r.minuteSonnettes).toBeLessThanOrEqual(3);
     },
-    60_000,
   );
 
   // Sans lui, « jamais touché » serait vrai quoi qu'il arrive: le 30 décembre, le compteur était muet.
   it('un joueur posé de force dans une voiture qui roule est compté comme touché', async () => {
     const r = await simuler({ ...pointe, duree: 20, joueurs: 'dedans' });
     expect(r.contactsJoueur).toBeGreaterThan(100);
-  }, 60_000);
+  });
 
   // Tout état « occupé » pose d'abord le joueur au bord (essai « parlent »); ici, le pire: il y est resté.
   it('deux joueurs occupés, restés sur la file: jamais touchés, et eux seuls font attendre', async () => {
@@ -66,7 +79,7 @@ describe('simulateur de circulation', () => {
     // Chacun reste au plus 2 min au même endroit: personne ne lui doit davantage.
     expect(r.occupeePire).toBeLessThan(120);
     expect([r.contacts, r.contactsJoueur, r.pousse, r.traverses]).toEqual([0, 0, 0, 0]);
-  }, 60_000);
+  });
 
   // Le 30 décembre, une voiture y gardait le carrefour devant un joueur et en bloquait deux autres 83 s;
   // une autre y perdait son tour à chaque passage du joueur, 48 s. Les 24 heures: `tests/longues/`.

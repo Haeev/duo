@@ -172,10 +172,11 @@ async function preparerLieu(
   readonly rames: Awaited<ReturnType<typeof lireRames>>['rames'];
 }> {
   const place = await charger();
-  const [{ prepareCrowd, crowdAtTime }, { crowdGround, groundAt, GROUND }] = await Promise.all([
-    import('../../src/simulation/foule/index.ts'),
-    import('../../src/simulation/foule/carte.ts'),
-  ]);
+  const [{ prepareCrowd, crowdAtTime }, { crowdGround, crowdSolids, groundAt, GROUND }] =
+    await Promise.all([
+      import('../../src/simulation/foule/index.ts'),
+      import('../../src/simulation/foule/carte.ts'),
+    ]);
   const { rames, passages } = await lireRames(place, SECONDES_PAR_HEURE);
   const partout = { minX: -1e4, minY: -1e4, maxX: 1e4, maxY: 1e4 };
   const foule = (graine: number) => {
@@ -186,9 +187,17 @@ async function preparerLieu(
   };
   const sol = crowdGround(place.map, place.crowdSolids);
   const route = (x: number, y: number): boolean => (groundAt(sol, x, y) & GROUND.road) !== 0;
-  const bouche = (x: number, y: number): boolean =>
-    (groundAt(sol, x, y) & (GROUND.wall | GROUND.solid)) !== 0;
   const plan = lirePlanDesTours();
+  // Les joueurs marchent dans la ville où les voitures roulent: celles que le plan lève n'y sont plus.
+  const aLever = new Set(plan.aLever);
+  const { meubles } = chargerContexte(LIEU);
+  const solides = crowdSolids(
+    { objects: place.map.objects.filter((o) => !aLever.has(o.id)) },
+    (type) => meubles.get(type),
+  );
+  const libre = crowdGround(place.map, solides);
+  const bouche = (x: number, y: number): boolean =>
+    (groundAt(libre, x, y) & (GROUND.wall | GROUND.solid)) !== 0;
   const tours = preparer(plan);
   const vrais: PlaceVraie[] = [];
   const duPlan = foule(GRAINE_DU_PLAN);

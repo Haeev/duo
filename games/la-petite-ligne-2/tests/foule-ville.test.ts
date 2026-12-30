@@ -2,7 +2,7 @@
 // `pnpm lieu` depuis `donnees-src/lieux/hautefonte/foule.json`, posée sur la carte du prototype.
 // Le lieu n'est pas livré: le test le fabrique en mémoire, comme la chaîne.
 import { readFileSync } from 'node:fs';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { fabriquer, type Fabrication } from '../outils/lieu/chaine';
 import {
   chargerContexte,
@@ -21,6 +21,7 @@ import {
   type CrowdRect,
   type CrowdWalker,
 } from '../src/simulation/foule';
+import type * as Foule from '../src/simulation/foule';
 import { CROWD } from '../src/simulation/foule/reglages';
 import { dataFiles, SEED } from './aides';
 import { addHautefonte } from './aides-hautefonte';
@@ -374,6 +375,49 @@ describe('foule d’Hautefonte: passants', () => {
       expect(w.speed).toBeGreaterThanOrEqual(1.3);
     }
     expect(CROWD.walk.curb).toBeGreaterThan(0);
+  });
+});
+
+describe('foule d’Hautefonte: les raccourcis de calcul', () => {
+  it('la même foule, au bit près, que si chaque point mesurait tous les rails de la ville', async () => {
+    const releve = (from: Pick<typeof Foule, 'prepareCrowd' | 'crowdAtTime'>): string => {
+      const plan = from.prepareCrowd(placeOf(content), SEED, content.settings.clock.secondsPerHour);
+      if (plan === null) throw new Error('foule absente');
+      const out: CrowdWalker[] = [];
+      return Array.from({ length: 48 }, (_, k) => {
+        const n = from.crowdAtTime(plan, DAY * 1440 + k * 30, EVERYWHERE, out, 400);
+        return JSON.stringify(out.slice(0, n));
+      }).join('\n');
+    };
+    const vite = releve({ prepareCrowd, crowdAtTime });
+    // Le même code, où `railGap` ignore le tri des rails et n'écarte aucun segment.
+    const carte = await import('../src/simulation/foule/carte');
+    const place = placeOf(content);
+    const { rails } = carte.crowdGround(place.map, place.crowdSolids);
+    let mesures = 0;
+    vi.resetModules();
+    vi.doMock('../src/simulation/foule/carte', () => ({
+      ...carte,
+      railGap: (_: unknown, x: number, y: number, railway: boolean): number => {
+        mesures++;
+        let best = Infinity;
+        for (const rail of rails)
+          if (rail.railway === railway)
+            rail.points.slice(1).forEach(([bx, by], i) => {
+              const [ax, ay] = rail.points[i] ?? [bx, by];
+              const [dx, dy] = [bx - ax, by - ay];
+              const span = dx * dx + dy * dy;
+              const t =
+                span === 0 ? 0 : Math.min(1, Math.max(0, ((x - ax) * dx + (y - ay) * dy) / span));
+              best = Math.min(best, Math.hypot(x - (ax + dx * t), y - (ay + dy * t)));
+            });
+        return best;
+      },
+    }));
+    const lent = releve(await import('../src/simulation/foule'));
+    vi.doUnmock('../src/simulation/foule/carte');
+    expect(mesures).toBeGreaterThan(10_000);
+    expect(vite === lent).toBe(true);
   });
 });
 

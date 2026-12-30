@@ -139,7 +139,7 @@ export function morceaux(
 
 /** Regroupe zones et passages trop proches pour qu'une voiture s'arrête entre eux. */
 export function lierBlocs(
-  t: Tour,
+  t: Pick<Tour, 'longueur' | 'tour'>,
   zones: readonly (Morceau & { id: number })[],
   passages: readonly Passage[],
 ): Bloc[] {
@@ -164,5 +164,18 @@ export function lierBlocs(
     if (m.zone !== undefined) bloc.zones.push({ id: m.zone, a: m.a });
     if (m.passage !== undefined) bloc.passages.push(m.passage);
   }
+  // Le tour est une boucle: le dernier et le premier se touchent aussi. Séparés, une voiture s'arrête
+  // entre eux, l'arrière sur l'un, et attend l'autre sans jamais rendre le sien.
+  const [premier] = blocs;
+  const dernier = blocs[blocs.length - 1];
+  if (premier !== undefined && dernier !== undefined && premier !== dernier)
+    if (premier.de + t.tour - dernier.a < place) {
+      premier.de = dernier.de - t.tour;
+      premier.zones.unshift(...dernier.zones.map((z) => ({ id: z.id, a: z.a - t.tour })));
+      premier.passages.unshift(
+        ...dernier.passages.map((p) => ({ ...p, de: p.de - t.tour, a: p.a - t.tour })),
+      );
+      blocs.pop();
+    }
   return blocs;
 }
