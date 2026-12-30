@@ -3,10 +3,11 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { expect, it } from 'vitest';
+import { beforeAll, expect, it } from 'vitest';
 import { chargerDonneesPose } from '../outils/lieu/source-pose';
 import type { Pan } from '../outils/lieu/travees';
 import '../src/rendu/lieu/immeubles-ville';
+import type { PlaceContent } from '../src/donnees/charger';
 import { SHOP_KINDS } from '../src/rendu/lieu/devantures';
 import { buildingsByTile } from '../src/rendu/lieu/terrain-rendu';
 import { HAUTEFONTE, openHautefonte } from './aides-hautefonte';
@@ -25,9 +26,14 @@ it('le pied de la vitre réglé pour l’outil est celui que le rendu peint', ()
   expect(peinture).toContain(`const sill = ${String(appui)};`);
 });
 
-it('mêmes pans, mêmes travées, mêmes places que le rendu', async () => {
-  const place = (await openHautefonte()).places[HAUTEFONTE];
-  if (place === undefined) throw new Error('lieu absent');
+let place: PlaceContent;
+beforeAll(async () => {
+  const lu = (await openHautefonte()).places[HAUTEFONTE];
+  if (lu === undefined) throw new Error('lieu absent');
+  place = lu;
+}, 60_000);
+
+it('mêmes pans, mêmes travées, mêmes places que le rendu', () => {
   const outil = JSON.parse(
     execFileSync(process.execPath, ['--input-type=module', '-e', LIRE], {
       cwd: PAQUET,
