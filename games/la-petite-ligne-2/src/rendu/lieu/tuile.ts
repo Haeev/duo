@@ -112,6 +112,8 @@ export interface TileShapes {
  */
 export interface TilePlants {
   geometryOf(model: string): BufferGeometry | null;
+  /** Vrai en hiver, relu à chaque image: les arbres semés montrent leurs branches nues. */
+  winter?(): boolean;
 }
 
 /** Une place de la végétation semée: le modèle tiré, sa pose, et l'arbre qu'elle montre. */
@@ -1841,6 +1843,8 @@ function pick<T>(list: readonly T[], t: number): T | undefined {
  * même forme à chaque chargement de la tuile et chez les deux joueurs. Rangée par morceau de
  * tuile (`semis.chunk`) et par modèle. Loin du couloir de jeu (`semis.light.beyond`), un arbre prend
  * sa version allégée; l'ombre de tous est portée par cette version (`casters`, `shadowChunk`).
+ * L'hiver, tous montrent leurs branches nues: elles portent leur propre ombre là où l'on marche, et
+ * la forme d'ombre de l'essence, réduite, au fond du bois (trois fois moins de triangles).
  * `null`: une essence manque au manifeste ou à la source (le moteur garde troncs et boules).
  */
 function plantings(kit: TileKit, decor: TileDecor, tile: number): Plantings | null {
@@ -1850,6 +1854,12 @@ function plantings(kit: TileKit, decor: TileDecor, tile: number): Plantings | nu
   const side = look.semis.chunk;
   const out: Plantings = { shown: new Map(), casters: new Map() };
   const light = look.semis.light;
+  const winter = kit.plants?.winter?.() === true;
+  /** Les branches nues de cette forme en hiver, si elles sont livrées et chargées. */
+  const nakedOf = (model: string): string | null => {
+    const naked = winter ? stateModel(model, 'winter', manifest) : null;
+    return naked !== null && kit.plants?.geometryOf(naked) !== null ? naked : null;
+  };
   const chunkOf = (x: number, z: number, size: number): string =>
     `${String(Math.floor((x - x0) / size))}:${String(Math.floor((z - y0) / size))}`;
   const place = (
@@ -1886,13 +1896,15 @@ function plantings(kit: TileKit, decor: TileDecor, tile: number): Plantings | nu
     const base =
       light === null || light.variants ? null : stateModel(essence, light.state, manifest);
     const deep = base !== null && kit.plants?.geometryOf(base) !== null ? base : slim;
-    const model = deep !== null && light !== null && away > light.beyond ? deep : whole;
+    const inDepth = deep !== null && light !== null && away > light.beyond;
+    const naked = nakedOf(inDepth && !light.variants ? essence : whole);
+    const model = naked ?? (inDepth ? deep : whole);
     // Qui porte son ombre: près du couloir, sa version allégée (un peu rétrécie sous l'arbre
-    // entier); au fond du bois, la forme d'ombre de l'essence, sinon lui-même.
+    // entier) ou ses branches nues; au fond du bois, la forme d'ombre de l'essence, sinon lui-même.
     const shadeState = light?.deepShadow ?? null;
     const shade = shadeState === null ? null : stateModel(essence, shadeState, manifest);
     const deepCaster = shade !== null && kit.plants?.geometryOf(shade) !== null ? shade : model;
-    const caster = light?.shadow !== true ? null : model === whole ? slim : deepCaster;
+    const caster = light?.shadow !== true ? null : inDepth ? deepCaster : (naked ?? slim);
     const { yaw, scale } = jitterOf(essence, key, manifest);
     const posed = { x, y, z, yaw, scale: scale * size, tree };
     const shownKey = `${chunkOf(x, z, side)}|${model}`;
@@ -1902,9 +1914,13 @@ function plantings(kit: TileKit, decor: TileDecor, tile: number): Plantings | nu
     if (caster !== null && light !== null) {
       const casterKey = `${chunkOf(x, z, light.shadowChunk)}|${caster}`;
       const twins = out.casters.get(casterKey) ?? { model: caster, list: [] };
-      twins.list.push(
-        model === whole ? { ...posed, scale: posed.scale * light.shadowShrink } : posed,
-      );
+      const shrink =
+        naked !== null && inDepth
+          ? (light.nakedShrink ?? 1)
+          : caster === slim && !inDepth
+            ? light.shadowShrink
+            : 1;
+      twins.list.push({ ...posed, scale: posed.scale * shrink });
       out.casters.set(casterKey, twins);
     }
     return true;
