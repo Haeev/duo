@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "id": "avis-de-la-derniere-rame",
+  "name": "Avis de la dernière rame",
+  "model": "chalk-board",
+  "pourquoi": "À l'arrêt « Gare », avant de traverser: l'heure de la dernière rame d'abord, toujours; la nouvelle de la semaine ensuite.",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "metropole",
+  "bricks": [
+    {
+      "brick": "read",
+      "verb": "Lire l'avis",
+      "title": "Dernière rame",
+      "rotation": "week",
+      "texts": [
+        "Dernière Ceinture: 23 h. Dernière Rapide: 21 h 40. Ce soir comme les autres soirs. Après, il reste les fiacres, ou les jambes.",
+        "Dernière Ceinture: 23 h. Dernière Rapide: 21 h 40. Celle de 21 h 12 est supprimée: le pont tournant s'ouvre. Les bateaux ne savent pas attendre.",
+        "Dernière Ceinture: 23 h. Dernière Rapide: 21 h 40. On ne court pas après une rame. On la regarde partir, et on apprend l'horaire.",
+        "Dernière Ceinture: 23 h. Dernière Rapide: 21 h 40. Un gant de laine grise attend au dépôt, halle 1. Il est tout seul, lui aussi.",
+        "Dernière Ceinture: 23 h. Dernière Rapide: 21 h 40. Le feu de l'arrêt brûle jusqu'à 23 h 30. S'il est éteint, c'est qu'il ne vient plus personne."
+      ]
+    }
+  ],
+  "placement": {
+    "family": "panneau"
+  }
+}

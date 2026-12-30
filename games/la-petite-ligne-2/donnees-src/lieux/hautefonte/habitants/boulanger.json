@@ -62,7 +62,7 @@
       },
       {
         "from": 390,
-        "to": 1140,
+        "to": 1200,
         "at": {
           "object": "ville-boulangerie-terminus",
           "side": "behind"
@@ -72,7 +72,7 @@
         "shop": "boulangerie-du-terminus"
       },
       {
-        "from": 1140,
+        "from": 1200,
         "to": 380,
         "at": {
           "indoors": "g-aiguilleurs-e-s"

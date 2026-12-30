@@ -138,6 +138,16 @@ function needsOn(look: ShopLook, shop: ShopDef, day: number): string[] {
   });
 }
 
+/** Dernier jour avant `day` où la liste a pu changer: le premier de sa saison, ou l'entrée d'un `after`. */
+function listStart(look: ShopLook, shop: ShopDef, day: number): number {
+  let start = day - calendarOf(look.content, day).dayOfSeason + 1;
+  for (const { after } of Object.values(shop.needRules ?? {})) {
+    const entry = after === undefined ? 0 : (look.world.progress.memory[after]?.day ?? 0) + 1;
+    if (entry <= day) start = Math.max(start, entry);
+  }
+  return start;
+}
+
 /** Jours de fête déjà lus, par fiche: le tour les recompte depuis le début de la saison. */
 const FESTIVE = new WeakMap<ShopDef, Map<number, boolean>>();
 
@@ -172,12 +182,13 @@ function needOn(look: ShopLook, shop: ShopDef, day: number): string | null {
   const draw = (of: string | number): number =>
     hash(`${String(look.world.seed)}:${String(of)}:${shop.id}`);
   // Le tour court depuis le premier jour de cette liste, et ne répète pas le besoin de la veille.
-  let from = day;
-  while (from > 1 && needsOn(look, shop, from - 1).join() === needs.join()) from -= 1;
-  const before = from > 1 ? needOn(look, shop, from - 1) : null;
+  let from = listStart(look, shop, day);
+  while (from > 1 && needsOn(look, shop, from - 1).join() === needs.join())
+    from = listStart(look, shop, from - 1);
+  const before = (): string | null => (from > 1 ? needOn(look, shop, from - 1) : null);
   if (count === 2) {
     const start = draw(0) + from;
-    const shift = needs[start % 2] === before ? 1 : 0;
+    const shift = needs[start % 2] === before() ? 1 : 0;
     return needs[(draw(0) + day + shift) % 2] ?? null;
   }
   const shuffled = (cycle: number): string[] =>
@@ -191,7 +202,7 @@ function needOn(look: ShopLook, shop: ShopDef, day: number): string | null {
   const order = shuffled(cycle);
   // Le dernier du cycle d'avant n'ouvre pas celui-ci: les deux premiers s'échangent, jamais le dernier.
   const [first = '', second = ''] = order;
-  if (first === (cycle > 0 ? shuffled(cycle - 1).at(-1) : before))
+  if (first === (cycle > 0 ? shuffled(cycle - 1).at(-1) : before()))
     order.splice(0, 2, second, first);
   const need = order[turn % count] ?? null;
   if (!festive(look, shop, day)) return need;

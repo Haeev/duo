@@ -6,6 +6,8 @@
 .lpl-ui .lpl-ed {
   position: absolute;
   inset: 0;
+  /* `cqh`: la hauteur vraie, marges ôtées, en grande taille d'interface aussi (`vh` l'ignore). */
+  container-type: size;
   z-index: 100;
   pointer-events: auto;
   display: grid;
@@ -18,7 +20,7 @@
 .lpl-ui .lpl-ed__stage {
   position: relative;
   align-self: center;
-  height: min(37.5rem, calc(100vh - 2.5rem));
+  height: min(37.5rem, 100cqh);
   border: 0.1875rem solid var(--ink);
   border-radius: 0.75rem;
   overflow: hidden;
@@ -274,11 +276,14 @@
   display: flex;
   flex-direction: column;
   flex: 1 1 auto;
+  /* Le prénom cède la place: les deux boutons restent dans le panneau. */
+  min-width: 0;
   font-size: 0.8125rem;
   font-weight: 800;
   position: relative;
 }
 .lpl-ui .lpl-ed__name {
+  min-width: 0;
   height: 2.75rem;
   padding: 0 0.75rem;
   border: 0.125rem solid var(--ink);

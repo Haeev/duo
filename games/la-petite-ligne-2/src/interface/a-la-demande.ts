@@ -260,7 +260,10 @@ export function createLateGroup<T>(options: LateGroupOptions<T>): LateGroup<T> {
       }
 
       members.push({
-        name: spec.name,
+        // Lu au moment de l'avis: un même écran peut répondre à deux demandes (carnet, rangement).
+        get name() {
+          return spec.name;
+        },
         created: () => screen !== null || disposed,
         since: () => kept.find((k) => k.kind === 'open')?.at ?? null,
         wanted: () => isWaiting() || has('need'),

@@ -70,6 +70,8 @@ export interface GestureModel {
     readonly y: number;
     readonly radius: number;
     readonly distance: number;
+    /** La porte à prendre d'abord, quand le vrai but est dans une autre pièce: laquelle. */
+    readonly door?: string;
   } | null;
   /** `choose`: les options, dans l'ordre des touches 1 à 4; vide chez l'autre joueur, une fois trouvé, et ailleurs. */
   readonly options: readonly string[];
@@ -129,7 +131,14 @@ function wayTo(
   const x = hop?.fromX ?? at.x;
   const y = hop?.fromY ?? at.y;
   const radius = hop === undefined ? meeting.radius : DOOR_RADIUS;
-  return { x, y, radius, distance: Math.hypot(body.x - x, body.y - y) };
+  const distance = Math.hypot(body.x - x, body.y - y);
+  return {
+    x,
+    y,
+    radius,
+    distance,
+    ...(hop === undefined ? {} : { door: `${String(x)};${String(y)}` }),
+  };
 }
 
 /** Les parties d'une attente qui visent ce joueur, dans l'ordre où `sceneView` les liste. */
