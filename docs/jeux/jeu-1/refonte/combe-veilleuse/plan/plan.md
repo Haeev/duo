@@ -91,7 +91,7 @@ Coordonnées en mètres (x, y), coin nord-ouest. Les codes sont ceux de CV/03 et
 
 | Élément | Où | Pourquoi |
 |---|---|---|
-| Placette de la Fontaine (G1) | x 28 à 52, y 144 à 166; puits (en attendant une fontaine de village, section 4.6), tilleul, bancs, brasero bas | Le bas de la rue, au débouché de l'escalier A et de la rampe: le premier lieu du village qu'on atteint |
+| Placette de la Fontaine (G1) | x 28 à 52, y 144 à 166; puits (en attendant une fontaine de village, section 4.6), tilleul mourant dans son carré de terre défoncé (3 m, planches de bordure en partie arrachées, pas de grille), bancs, brasero bas | Le bas de la rue, au débouché de l'escalier A et de la rampe: le premier lieu du village qu'on atteint |
 | Grand-Rue | axe y 153, 7 m, de x 52 (+8) à x 146 (+14,4): pente de 6,8 % | La route qui traverse le village, en pente douce le long de la courbe de niveau |
 | Côté amont (nord), portes au sud | G8a, G8b, auberge G2 (x 75 à 92), tabac G5, ruine D1, poste G3, dispensaire G4, fruitière G6 | Les commerces sont du côté amont, face à la caméra et au soleil. L'auberge ferme le tronçon bas, la poste le tronçon du milieu, l'escalier B le haut (08 section 6). La fruitière, au haut, garde sa cave d'affinage creusée dans la pente (fraîche toute l'année) et touche l'étage des Écailles (CV/03 l.177) |
 | Côté aval (sud) | fournil G7, D2, G8c, G8d, trouée, G8e, D3, G8f, G7b | Maisons basses qui descendent vers la gare. La trouée (x 94 à 104) est une maison tombée il y a longtemps: un banc y regarde la combe, le brasero du milieu y est posé |

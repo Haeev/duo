@@ -353,7 +353,8 @@
 <rect x="423.2" y="41.2" width="5.6" height="5.6" fill="#E8B84A" stroke="#10181A" stroke-width="0.6"/>
 <circle cx="76.0" cy="336.0" r="18.0" fill="#8A9384" stroke="#10181A" stroke-width="1.2"/>
 <circle cx="152.0" cy="608.0" r="6.0" fill="#8FA6A8" stroke="#10181A" stroke-width="1"/>
-<circle cx="128.0" cy="588.0" r="12.0" fill="#7E8C6A" stroke="#10181A" stroke-width="0.8"/>
+<rect x="124.0" y="584.0" width="12.0" height="12.0" fill="#8A6E4E" stroke="#10181A" stroke-width="0.8" stroke-dasharray="4 2"/>
+<circle cx="130.0" cy="590.0" r="12.0" fill="#7E8C6A" fill-opacity="0.45" stroke="#10181A" stroke-width="0.8"/>
 <rect x="392.0" y="176.0" width="8.0" height="48.0" fill="#8A6E4E" stroke="#10181A" stroke-width="0.8"/>
 <rect x="483.2" y="35.2" width="9.6" height="9.6" fill="#6E7682" stroke="#10181A" stroke-width="1.2"/>
 <line x1="512.0" y1="396.0" x2="576.0" y2="396.0" stroke="#10181A" stroke-width="2"/>
