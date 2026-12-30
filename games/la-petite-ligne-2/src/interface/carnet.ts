@@ -132,8 +132,17 @@ export function createNotebook(
   const aimed = (): string => `${mode.kind}|${String(tab)}|${side}|${String(focus)}`;
   /** La dernière demande: sa case, et l'objet qu'elle portait. */
   let asked = { at: '', name: '' };
-  const aimedName = (): string => {
-    if (last === null) return '';
+  const askedName = (intent: Intent): string => {
+    // Le coffre commun ne porte sur aucune case.
+    if (last === null || intent.type === 'chest_deposit' || intent.type === 'chest_withdraw')
+      return '';
+    // Un déplacement parle de ce qu'on tenait, pas de la case d'arrivée.
+    if (intent.type === 'move_stack') {
+      const { toolbar, bag } = last.world.players[last.local];
+      const { area, index } = intent.from;
+      const stack = area === 'toolbar' ? toolbar[index] : bag?.slots[index];
+      return slotModel(content, stack ?? null)?.name ?? '';
+    }
     if (mode.kind === 'store' && side === 'store')
       return storeSlots(last.world, mode.target)[focus]?.name ?? '';
     return focusedModel(last.world, last.local)?.model.name ?? '';
@@ -141,7 +150,7 @@ export function createNotebook(
   /** Une nouvelle demande: la réponse à la précédente s'en va. */
   function send(intent: Intent): void {
     equipNote = null;
-    asked = { at: aimed(), name: aimedName() };
+    asked = { at: aimed(), name: askedName(intent) };
     emit(intent);
   }
   /** Défilement des zones, gardé d'un dessin à l'autre pour la même page. */

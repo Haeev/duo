@@ -13,6 +13,7 @@ import { mapModel } from '../src/interface/carnet/carte';
 import { worldSources } from '../src/interface/carnet/lectures';
 import { plansOf } from '../src/interface/carnet/plan';
 import { azertyLabel } from '../src/interface/index';
+import { refusalText } from '../src/interface/textes';
 import { dataFiles } from './aides';
 import { installDom } from './aides-dom';
 import { afterStory, aubruneContent } from './aides-fetes';
@@ -183,6 +184,35 @@ describe('carnet', () => {
     expect(refuse()).toBe('Pain : Trop loin');
     // La demande est réglée: le refus suivant ne la cite plus.
     expect(refuse()).toBe('Trop loin');
+    book.dispose();
+  });
+
+  it('un refus tardif du coffre commun ne cite aucun objet du sac (JM02)', () => {
+    const { world } = afterStory(content, []);
+    const me = world.players[0];
+    me.toolbar[0] = { item: 'pain', count: 2 };
+    me.toolbar[1] = { item: 'pomme', count: 1 };
+    me.toolbar[2] = null;
+    const { book, frame, open, key } = openBook(content, world);
+    const refuse = (): string => {
+      book.onEvent({ type: 'refused', player: 0, reason: 'not-enough-money', target: null }, 0);
+      frame();
+      return plain(page.body.querySelector('.equip-note')?.textContent ?? '');
+    };
+    open('bag');
+    const said = plain(refusalText('not-enough-money'));
+    for (const code of ['KeyV', 'KeyR']) {
+      key(code);
+      key('ArrowRight');
+      expect(refuse(), code).toBe(said);
+      key('ArrowLeft');
+    }
+    // Un déplacement parle de ce qu'on tenait, pas de la case d'arrivée.
+    key('Space');
+    key('ArrowRight');
+    key('Space');
+    key('ArrowRight');
+    expect(refuse()).toBe(`Pain : ${said}`);
     book.dispose();
   });
 
