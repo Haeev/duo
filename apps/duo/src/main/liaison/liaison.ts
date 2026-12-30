@@ -13,12 +13,20 @@ export interface LocalIdentity {
   readonly profile: Profile;
 }
 
+/** Jeu qu'une machine peut lancer, et sa version. */
+export interface PlayableGame {
+  readonly id: string;
+  readonly version: string;
+}
+
 export interface PeerInfo {
   readonly machineId: string;
   /** Change à chaque lancement de Duo chez l'autre: une reprise est alors impossible. */
   readonly instanceId: string;
   readonly appVersion: string;
   readonly profile: Profile;
+  /** Jeux annoncés; absent ou vide: un Duo 0.4, qui n'en dit rien. */
+  readonly games?: readonly PlayableGame[];
 }
 
 /**
@@ -94,10 +102,14 @@ export interface Liaison {
   /** Prévient l'autre (fermeture propre), puis ferme tout. */
   stop(): Promise<void>;
   setProfile(profile: Profile): void;
+  /** Jeux qui se lancent ici, dits à l'autre: chacun peut alors voir un écart de version. */
+  setGames(games: readonly PlayableGame[]): void;
 
   /** Ouvre un salon hébergé ici; l'invitation part aussitôt chez l'autre. */
   openSalon(game: SalonGame): void;
   closeSalon(): void;
+  /** Le jeu du salon hébergé ici vient de changer de version. */
+  selectVersion(version: string): void;
   /** Choix de la sauvegarde au salon, avec le résumé de celle que l'hôte reprendrait. */
   /** `picked`: geste de l'hôte, dit à l'autre joueur. */
   selectSave(choice: SalonGame['saveChoice'], save: SalonGame['save'], picked?: boolean): void;
