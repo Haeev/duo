@@ -69,6 +69,8 @@ export interface UpdaterDeps {
   readonly isIdle: () => boolean;
   /** Adresses de paquets admises (https seulement dans les versions publiées). */
   readonly allowUrl: (url: string) => boolean;
+  /** Versions qui reviennent d'une archive d'ici, au lancement: les télécharger ne servirait à rien. */
+  readonly localReturns?: () => Promise<void>;
   /** Jeu présent mais dont un fichier est tenu: le retélécharger ne servirait à rien. */
   readonly isHeld?: (id: string) => boolean;
   /** Cette version s'est abîmée trop de fois: elle attend que le joueur la redemande. */
@@ -415,6 +417,8 @@ export class GameUpdater {
     this.lastCheckAt = this.now();
     this.catalogue = entries;
     this.reached = true;
+    await this.deps.localReturns?.();
+    if (this.isStopped()) return { kind: 'deferred' };
     const wanted = entries.filter((entry) => {
       const current = this.deps.effectiveVersion(entry.id);
       const order = current === null ? 1 : compareVersions(entry.version, current);

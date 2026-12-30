@@ -51,6 +51,8 @@ export interface GameSummary {
   readonly newerBroken?: 'mending' | 'waiting';
   /** Version plus récente, abîmée plusieurs fois ici: elle attend « Réessayer ». */
   readonly parkedVersion?: string;
+  /** Le joueur l'a redemandée, et elle n'est pas encore revenue. */
+  readonly returnAsked?: true;
   /** Pourquoi elle ne se répare pas, avec `waiting`. */
   readonly newerView?: BrokenGameView;
 }
@@ -487,6 +489,8 @@ export type NoticeView =
       readonly broken: string;
       /** Version saine en face, `null` si on ne la connaît pas: deux versions ne jouent pas ensemble. */
       readonly peer: { readonly name: string; readonly version: string } | null;
+      /** Version qui se joue ici en ce moment, fournie avec Duo; `null`: aucune. */
+      readonly playing: string | null;
     }
   /** Jeu trouvé abîmé ici: le salon s'est fermé. */
   | { readonly kind: 'game-broken'; readonly gameName: string };

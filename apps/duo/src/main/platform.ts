@@ -245,6 +245,8 @@ export interface PlatformDeps {
   readonly settlingVersion?: (id: string) => string | null;
   /** Version récente abîmée plusieurs fois ici: elle attend « Réessayer ». */
   readonly parkedVersion?: (id: string) => string | null;
+  /** « Réessayer » l'a redemandée, et elle n'est pas encore revenue. */
+  readonly isReturnAsked?: (id: string) => boolean;
   readonly gamesFolder?: () => 'reading' | 'unreadable' | null;
   /** Avis de nouvelle version de Duo (M-35); `null` sans fichier de version (versions de test). */
   readonly appUpdate: AppUpdateControls | null;
@@ -1462,6 +1464,7 @@ export class Platform {
             version: outcome.offered,
             broken: outcome.version,
             peer: this.peerCopy(outcome.id),
+            playing: served?.manifest.version ?? null,
           };
           this.publish();
           break;
@@ -2153,7 +2156,11 @@ export class Platform {
 
   private parkedOf(id: string, version: string): Partial<GameSummary> {
     const parked = this.deps.parkedVersion?.(id) ?? null;
-    return parked !== null && compareVersions(version, parked) < 0 ? { parkedVersion: parked } : {};
+    if (parked === null || compareVersions(version, parked) >= 0) return {};
+    return {
+      parkedVersion: parked,
+      ...(this.deps.isReturnAsked?.(id) === true ? { returnAsked: true as const } : {}),
+    };
   }
 
   private newerOf(newer: BrokenGame | undefined): Partial<GameSummary> {
