@@ -97,7 +97,7 @@
           "value": 2
         }
       ],
-      "clients": 14,
+      "clients": 12,
       "covers": 4,
       "dishes": 3,
       "minPatience": 40,
@@ -115,7 +115,7 @@
       "help": {
         "tables": 9
       },
-      "start": "Midi ! Quatre couverts, et la dame au chapeau ! Saluez le chapeau d'abord !"
+      "start": "Quatre couverts, et la dame au chapeau ! Saluez le chapeau d'abord !"
     },
     {
       "stars": 3,
@@ -148,7 +148,7 @@
         "garnishes": 16,
         "orders": 8
       },
-      "start": "Midi ! J'ai engagé deux serveurs de trop. Ils ne servent pas, mais ils rangent !",
+      "start": "J'ai engagé deux serveurs de trop. Ils ne servent pas, mais ils rangent !",
       "batch": true,
       "rush": true
     },
@@ -184,7 +184,8 @@
         "orders": 4,
         "spare": true
       },
-      "start": "Midi ! Vingt bouches ! Tout le monde sur le pont, et le pont, c'est vous !",
+      "prime": 100,
+      "start": "Vingt bouches ! Tout le monde sur le pont, et le pont, c'est vous !",
       "batch": true,
       "cook": 4,
       "rush": true
@@ -221,13 +222,16 @@
         "orders": 3,
         "spare": true
       },
-      "start": "Midi ! Cinq étoiles, la carte du grand jour ! Ça mijote plus longtemps: lancez vos plats tôt !",
+      "prime": 550,
+      "start": "Cinq étoiles, la carte du grand jour ! Ça mijote plus longtemps: lancez vos plats tôt !",
       "card": "Carte du grand jour: les plats mijotent plus longtemps.",
       "batch": true,
       "cook": 6.5,
       "rush": true
     }
   ],
+  "tricks": 3,
+  "patience": 45,
   "tip": {
     "min": 20,
     "max": 100
@@ -284,6 +288,7 @@
     }
   ],
   "lines": {
+    "hello": "Midi !",
     "start": "Midi ! Trois couverts, et que ça fume !",
     "order": [
       "Ça marche ! Un de plus, un !",

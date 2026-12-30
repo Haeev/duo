@@ -252,6 +252,14 @@ export function tripLength(
   return arrival?.berthed === true ? travel.berthedSeconds : travel.minSeconds;
 }
 
+/** Quand dire que l'autre charge encore (s): après la scène, d'autant que pour un trajet ordinaire. */
+function slowLoadAfter(
+  travel: Content['settings']['travel'],
+  arrival: TripArrival | undefined,
+): number {
+  return tripLength(travel, arrival) + travel.slowLoadSeconds - travel.minSeconds;
+}
+
 /** Secondes écoulées dans la scène du trajet (0 hors du trajet). Pur: le rendu s'en sert aussi. */
 export function tripSeconds(look: Pick<Look, 'world'>): number {
   const { common, tick } = look.world;
@@ -355,7 +363,7 @@ export const travelSystem: GameSystem = {
       else if (
         !ready &&
         world.tick - (travel.since ?? world.tick) ===
-          Math.round(content.settings.travel.slowLoadSeconds * SIM_HZ)
+          Math.round(slowLoadAfter(content.settings.travel, travel.arrival) * SIM_HZ)
       )
         sim.emit({ type: 'train_waiting', loaded: [travel.loaded[0], travel.loaded[1]] });
       return;

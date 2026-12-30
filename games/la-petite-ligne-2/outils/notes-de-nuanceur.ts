@@ -7,8 +7,18 @@ import { parseSync } from 'vite';
 
 /** À quoi se reconnaît un morceau de programme, dans un texte entre accents graves. */
 const SHADER = /\b(?:void main|vec[234]|float|uniform|mediump|highp)\b/;
-/** Un commentaire, jusqu'au bout de sa ligne; sans fin de ligne ici, il finit dans une expression: on le laisse. */
-const NOTE = /[ \t]*\/\/[^\n]*(?=\n)/g;
+/**
+ * Un commentaire. Un bloc se lit d'un trait, même s'il contient deux barres; il vaut une espace, comme
+ * le veut le langage. Une ligne va jusqu'à sa fin; sans fin ici, elle finit dans une expression, et un
+ * bloc sans fin aussi: on les laisse, avec tout ce qui les suit.
+ */
+const NOTE = /\/\*[^]*?(?:\*\/|$)|[ \t]*\/\/[^\n]*(?:\n|$)/g;
+/** Ce qui reste d'un commentaire: ses fins de ligne tiennent les directives (`#define`) à leur place. */
+function leftOf(note: string): string {
+  if (note.startsWith('/*'))
+    return note.endsWith('*/') && note.length > 3 ? (note.includes('\n') ? '\n' : ' ') : note;
+  return note.endsWith('\n') ? '\n' : note;
+}
 
 interface Quasi {
   readonly start: number;
@@ -28,7 +38,7 @@ function collect(node: unknown, found: Quasi[][]): void {
 
 /** Le module JavaScript `code`, ses programmes sans leurs commentaires; `null` s'il n'y en a pas. */
 export function stripShaderNotes(code: string): string | null {
-  if (!code.includes('//') || !SHADER.test(code)) return null;
+  if (!/\/[/*]/.test(code) || !SHADER.test(code)) return null;
   const templates: Quasi[][] = [];
   collect(parseSync('module.js', code).program, templates);
   const cuts: { start: number; end: number; text: string }[] = [];
@@ -36,7 +46,7 @@ export function stripShaderNotes(code: string): string | null {
     if (!SHADER.test(quasis.map((q) => code.slice(q.start, q.end)).join(' '))) continue;
     for (const { start, end } of quasis) {
       const text = code.slice(start, end);
-      const light = text.replace(NOTE, '').replace(/\n(?:[ \t]*\n)+/g, '\n');
+      const light = text.replace(NOTE, leftOf).replace(/\n(?:[ \t]*\n)+/g, '\n');
       if (light !== text) cuts.push({ start, end, text: light });
     }
   }

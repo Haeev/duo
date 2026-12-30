@@ -321,3 +321,36 @@ test('« Onze portes » à deux: l’un compte le couloir, l’autre lit le plan
     await duo.close();
   }
 });
+
+test('« En attendant la demie »: deux mots à la fois, chacun garde sa grille et sa définition', async ({
+  browser,
+}) => {
+  test.setTimeout(300_000);
+  const duo = await open(browser, 'cafe');
+  const { host, guest } = duo;
+  try {
+    const card = (side: Side): Promise<string> => uiText(side, '.scene-card');
+    for (const side of [host, guest]) await side.press('Space');
+    for (const side of [host, guest])
+      await pressUntil(side, 'Space', async () => (await card(side)).includes('Ta grille'));
+    const five = (await card(host)).includes('cinq cases') ? host : guest;
+    const seven = five === host ? guest : host;
+    // Une erreur: rien ne disparaît de l'écran, un mot s'ajoute.
+    await pressUntil(five, 'Digit1', async () => (await card(five)).includes("pas d'accord"));
+    for (const [side, kept] of [
+      [five, 'On y attend son tour'],
+      [seven, 'entre deux heures'],
+    ] as const)
+      expect(await card(side)).toContain(kept);
+    await shot(five, 'cafe-cinq-cases');
+    await shot(seven, 'cafe-sept-cases');
+    await five.press('Digit2');
+    const done = async (): Promise<boolean> =>
+      (await uiText(seven, '.lpl-ui')).includes('Le thé est pour moi');
+    await pressUntil(seven, 'Digit3', done);
+    await shot(seven, 'cafe-suzon');
+    expect(duo.errors).toEqual([]);
+  } finally {
+    await duo.close();
+  }
+});
