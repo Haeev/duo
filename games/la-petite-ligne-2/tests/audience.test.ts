@@ -1,5 +1,5 @@
 // Prototype du conseil à deux postes (manche 1): la fiche tient, une manche se joue à deux robots
-// dans les trois variantes, chacun ne reçoit que sa vue, et le système reste hors du jeu.
+// dans les quatre variantes, chacun ne reçoit que sa vue, et le système reste hors du jeu.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import gabarit from '../donnees/_gabarits/audience.jsonc?raw';
@@ -25,7 +25,7 @@ import {
   type Council,
   type CouncilInput,
 } from '../src/simulation/audience/moteur';
-import { HELP, VARIANTS, type Variant } from '../src/simulation/audience/reglages';
+import { HELP, ROOM, VARIANTS, type Variant } from '../src/simulation/audience/reglages';
 import { SIM_DT } from '../src/simulation/noyau/constantes';
 import { PLACE_SYSTEMS } from '../src/simulation/noyau/systemes-de-lieu';
 
@@ -42,19 +42,19 @@ interface Played {
 }
 
 /**
- * Essai à l'aveugle du 2026-12-30, fait par la session principale: douze lecteurs neufs (des modèles,
- * pas des humains), chacun avec sa seule moitié. Réussites sur six.
+ * Second essai à l'aveugle du 2026-12-30, fait par la session principale sur ces textes: des lecteurs
+ * neufs (des modèles, pas des humains), chacun avec sa seule moitié. Réussites sur six.
  */
 const READERS = new Map(
   Object.entries({
-    'un.phrase': 1 / 6,
-    'deux.phrase': 6 / 6,
-    'quatre.phrase': 1 / 6,
-    'six.phrase': 6 / 6,
-    'un.chose': 3 / 6,
-    'deux.chose': 0 / 6,
-    'quatre.chose': 6 / 6,
-    'six.chose': 6 / 6,
+    'un.phrase': 3 / 6,
+    'deux.phrase': 1 / 6,
+    'quatre.phrase': 0 / 6,
+    'six.phrase': 0 / 6,
+    'un.chose': 0 / 6,
+    'deux.chose': 5 / 6,
+    'quatre.chose': 0 / 6,
+    'six.chose': 0 / 6,
   }),
 );
 
@@ -63,8 +63,9 @@ function play(
   who: readonly [Player, Player],
   variant: Variant,
   style: Style,
+  tries = 2,
 ): Played {
-  const council = createCouncil(sheet, variant, seed);
+  const council = createCouncil(sheet, variant, seed, tries);
   const talk = quiet();
   const random = dice(seed + 7000);
   const robots = [
@@ -138,11 +139,11 @@ describe('audience (prototype)', () => {
     expect(validateCouncil({ ...sheet, questions: [odd, ...rest] })).toHaveLength(1);
   });
 
-  it('les trois variantes se jouent jusqu’au vote, et chacun a dit son indice à chaque question', () => {
+  it('les quatre variantes se jouent jusqu’au vote, et chacun a dit son indice à chaque question', () => {
     for (const variant of VARIANTS)
       for (const seed of [1, 2, 3]) {
         const { council, talk } = play(seed, [ORDINARY, ORDINARY], variant, 'entraide');
-        expect(council.phase).toBe('fin');
+        expect(council.phase, `${variant} ${String(seed)}`).toBe('fin');
         expect(council.vote.results).toHaveLength(7);
         for (const q of sheet.questions) {
           const said = talk.said.filter((s) => s.question === q.id);
@@ -201,6 +202,21 @@ describe('audience (prototype)', () => {
         }
       }
       console.table(each);
+      // Allers et retours: on laisse rejouer jusqu'à la bonne paire (la fiche n'accorde qu'une reprise).
+      const trips: Record<string, unknown> = {};
+      for (const variant of ['une', 'paire'] as const)
+        for (const style of ['entraide', 'muet'] as const) {
+          const runs = LONG.map((seed) => play(seed, [ORDINARY, ORDINARY], variant, style, 60));
+          const tries = sheet.questions.map(({ id }) =>
+            runs.map((r) => r.council.answers[id]?.tries ?? 0),
+          );
+          trips[`${variant}, ${style}`] = {
+            ...Object.fromEntries(sheet.questions.map(({ id }, i) => [id, mean(tries[i] ?? [])])),
+            'pire question': Math.max(...tries.flat()),
+            'manche (s)': mean(runs.map((r) => r.council.time)),
+          };
+        }
+      console.table(trips);
       const { talk: one } = play(3, [ORDINARY, ORDINARY], 'une', 'entraide');
       console.table(one.said.map((s) => ({ ...s, seconds: mean([s.seconds]) })));
     }
@@ -222,7 +238,10 @@ describe('audience (prototype)', () => {
     expect([hall.lines.length, hall.things.length, hall.horn]).toEqual([0, 1, null]);
     for (const text of [...(sheet.questions[0]?.horn ?? []), ...(sheet.questions[0]?.lines ?? [])])
       expect(JSON.stringify(hall)).not.toContain(text);
-    for (const text of [...(sheet.questions[0]?.note ?? []), ...(sheet.questions[0]?.things ?? [])])
+    for (const text of [
+      ...(sheet.questions[0]?.note ?? []),
+      ...(sheet.questions[0]?.things.flatMap((t) => [t.name, t.read]) ?? []),
+    ])
       expect(JSON.stringify(desk)).not.toContain(text);
   });
 
@@ -234,6 +253,24 @@ describe('audience (prototype)', () => {
     stepCouncil(council, [{ ...STILL, pick: 1 }, STILL], SIM_DT);
     stepCouncil(council, [{ ...STILL, confirm: true }, STILL], SIM_DT);
     expect(viewOf(council, 0).lines[0]).toMatchObject({ ready: true });
+  });
+
+  it('un papier qui sert à deux questions n’est qu’une fois sur la table, et les deux sièges le prennent', () => {
+    const [un, deux] = sheet.questions;
+    const shared = un?.things.find((t) => deux?.things.some((o) => o.name === t.name))?.name;
+    if (shared === undefined) throw new Error('aucun papier commun');
+    for (const seat of [0, 1]) {
+      const council = createCouncil(sheet, 'deux', 1);
+      council.phase = 'questions';
+      stepCouncil(council, [STILL, STILL], SIM_DT);
+      Object.assign(council.bodies[1], ROOM.table);
+      const names = viewOf(council, 1).offered.map((o) => o.text);
+      expect(names.filter((name) => name === shared)).toHaveLength(1);
+      council.held[1] = shared;
+      Object.assign(council.bodies[1], ROOM.seats[seat]);
+      stepCouncil(council, [STILL, { ...STILL, act: true }], SIM_DT);
+      expect(council.open[seat]?.halves.thing.ready).toBe(true);
+    }
   });
 
   it('sans geste, le conseiller redit, puis écarte un faux, jamais le juste', () => {

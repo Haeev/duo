@@ -129,7 +129,10 @@ function drawPost(view: CouncilView, said: string): void {
   if (view.opening.mustBlow !== null && view.phase === 'ouverture')
     box(root, 'Cette fois', name(view.opening.mustBlow));
   if (view.speech !== null) box(root, `${name(view.speech.seat)} répond`, view.speech.text);
-  for (const q of view.loud) box(root, `${name(q.seat)}, tout haut`, q.text);
+  for (const q of view.loud) {
+    box(root, `${name(q.seat)}, tout haut`, q.text);
+    if (q.reply !== null) box(root, `${name(q.seat)} t’avait répondu`, q.reply);
+  }
   if (view.horn !== null) box(root, `Au cornet : ${name(view.dial)}`, view.horn);
   if (view.note !== null) box(root, `Sur la feuille : ${name(view.note.seat)}`, view.note.text);
   for (const half of view.lines) {
@@ -140,7 +143,7 @@ function drawPost(view: CouncilView, said: string): void {
     const node = box(root, 'Devant toi');
     for (const c of view.offered) put(node, `choix ${c.here ? 'ici' : ''}`, c.text);
   }
-  if (view.held !== null) box(root, 'En main', view.held.text);
+  if (view.held !== null) box(root, `En main : ${view.held.text}`, view.held.read);
   for (const half of [...view.lines, ...view.things])
     if (half.ready && !half.otherReady)
       box(root, 'Ta moitié est prête', 'L’autre cherche encore. F : lui faire signe.');
@@ -218,7 +221,7 @@ function startHost(): void {
       `Fini en ${String(Math.round(council.time))} s.`,
       ...council.sheet.questions.map((q) => {
         const a = council.answers[q.id];
-        return `Question ${q.id} : phrase ${a?.line === true ? 'juste' : 'manquée'}, chose ${a?.thing === true ? 'juste' : 'manquée'}${a?.retried === true ? ', reprise' : ''}.`;
+        return `Question ${q.id} : phrase ${a?.line === true ? 'juste' : 'manquée'}, chose ${a?.thing === true ? 'juste' : 'manquée'}${(a?.tries ?? 0) > 1 ? ', reprise' : ''}.`;
       }),
       ...council.vote.results.map((r, i) => `${name(i)} : ${r.yes ? 'pour' : 'contre'}.`),
       ...([0, 1] as const).map(

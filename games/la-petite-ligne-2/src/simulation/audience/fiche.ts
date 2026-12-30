@@ -7,6 +7,9 @@ const Line = v.pipe(v.string(), v.minLength(2), v.maxLength(120));
 /** Trois choix, le juste d'abord; le moteur les mélange. */
 const Three = v.tuple([Line, Line, Line]);
 
+/** Une chose à apporter, et ce qu'on lit dessus une fois en main. */
+const Thing = v.strictObject({ name: Line, read: Line });
+
 export const CouncilSheetSchema = v.strictObject({
   schema: FileVersionSchema,
   pourquoi: v.string(),
@@ -38,7 +41,7 @@ export const CouncilSheetSchema = v.strictObject({
         /** Sur sa feuille, pour la salle seule: quoi répondre. Puis la même chose, autrement. */
         note: v.tuple([Line, Line]),
         lines: Three,
-        things: Three,
+        things: v.tuple([Thing, Thing, Thing]),
         /** Des papiers sur la table, ou des gens sur le banc. */
         from: v.picklist(['table', 'bench']),
         replies: v.strictObject({ both: Line, thing: Line, line: Line, none: Line }),
@@ -68,7 +71,7 @@ export function validateCouncil(sheet: CouncilSheet): string[] {
       if (!questions.has(id)) errors.push(`${seat.id}: question inconnue « ${id} »`);
   for (const q of sheet.questions) {
     if (!seats.has(q.seat)) errors.push(`${q.id}: siège inconnu « ${q.seat} »`);
-    for (const three of [q.lines, q.things]) {
+    for (const three of [q.lines, q.things.map((t) => t.name)]) {
       if (new Set(three).size < 3) errors.push(`${q.id}: deux choix identiques`);
       const sizes = three.map((t) => t.length);
       if (three === q.lines && Math.max(...sizes) > SPREAD * Math.min(...sizes))

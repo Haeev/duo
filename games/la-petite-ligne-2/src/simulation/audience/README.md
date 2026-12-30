@@ -1,8 +1,9 @@
 # L'audience: prototype gris du conseil, manche 1 (2026-12-30)
 
-**Verdict: la forme tient à deux; ce n'est pas encore un jeu de mains.** Les deux postes travaillent
-et ont besoin l'un de l'autre, sauf sur la question 6. Mais on y lit la moitié du temps, et un joueur
-lent fait attendre l'autre plus de 30 s dans les quatre variantes. Le prototype s'arrête là.
+**Verdict: la forme tient à deux; ce n'est pas encore un jeu de mains.** Avec les questions refaites,
+chacun a besoin de l'autre et les deux postes travaillent. Mais on y lit la moitié du temps, et un
+joueur très lent fait attendre l'autre 47 à 74 s selon la variante, au lieu de 30. Le prototype
+s'arrête là: le reste se juge à deux, avec de vraies personnes.
 
 Hors du jeu: sa porte n'est dans aucun registre, aucun lieu ne le déclare, aucune quête ne s'en sert.
 Cahier: `docs/jeux/jeu-1/refonte/hautefonte/13-fiche-prototype-conseil.md` (elle fait foi, et
@@ -32,52 +33,65 @@ toucher au code. Le contrôle refuse deux choix identiques et une phrase qui se 
 
 ## Ce qui est mesuré
 
-Par des robots, jamais par des humains: 24 manches par ligne, vitesses de lecture et de parole
-supposées. Refaire les tableaux: `AUDIENCE_TABLE=1 pnpm vitest run tests/audience.test.ts
---testTimeout 90000 --disable-console-intercept`.
+Par des robots, jamais par des humains. Supposés: les vitesses de lecture et de parole, et 12 % de
+choix ratés malgré l'indice. Refaire les tableaux (quelques minutes): `AUDIENCE_TABLE=1 pnpm vitest
+run tests/audience.test.ts --testTimeout 390000 --disable-console-intercept`.
 
-Plus longue attente d'affilée sans rien d'utile à faire (écouter un autre siège compte comme une
-attente), en secondes, pire des 24 manches: joueur 1 / joueur 2.
+**Plus longue attente d'affilée** sans rien d'utile à faire, en secondes, pire de 24 manches,
+joueur 1 / joueur 2. Écouter un autre siège compte comme une attente. Seuil de la fiche: 30.
 
 | Variante | Deux ordinaires | Joueur 2 très lent | Joueur 1 dicte tout |
 | -------- | --------------- | ------------------ | ------------------- |
-| une      | 13 / 14         | **35** / 7         | 8 / 16              |
-| deux     | 13 / 13         | **38** / 7         | 8 / 15              |
-| apartes  | 12 / 12         | **48** / 10        | 7 / 14              |
-| paire    | 4 / 5           | **35** / 4         | 4 / 7               |
+| une      | 15 / 18         | **47** / 9         | 10 / 23             |
+| deux     | 15 / 18         | **74** / 9         | 10 / 23             |
+| apartes  | 14 / 18         | **51** / 14        | 9 / 22              |
+| paire    | 8 / 7           | **47** / 6         | 6 / 5               |
 
-Où passe le temps, deux joueurs ordinaires, une question à la fois:
+**Où passe le temps**, question ouverte, deux joueurs ordinaires, variante `une`:
 
-| Poste   | Lit  | Parle | Réfléchit | Marche | Attend |
-| ------- | ---- | ----- | --------- | ------ | ------ |
-| pupitre | 54 % | 15 %  | 9 %       | 2 %    | 20 %   |
-| salle   | 46 % | 12 %  | 9 %       | 24 %   | 10 %   |
+| Poste   | Lit  | Parle | Réfléchit | Marche ou tourne la molette | Attend |
+| ------- | ---- | ----- | --------- | --------------------------- | ------ |
+| pupitre | 47 % | 16 %  | 7 %       | 4 %                         | 25 %   |
+| salle   | 50 % | 10 %  | 7 %       | 20 %                        | 13 %   |
 
-Chacun a-t-il besoin de l'autre ? « Seul » devine avec les taux des douze lecteurs neufs de la session
-principale (des modèles, pas des humains); « à deux » reçoit l'indice et se trompe 12 % du temps
-(supposé). 200 manches, `une`. L'attente est le temps entre la fin de ses propres lectures et l'indice.
+**Chacun a-t-il besoin de l'autre ?** « Seuls »: chaque moitié devine au taux du second essai à
+l'aveugle de la session principale (des modèles, pas des humains). 200 manches, `une`. L'attente va de
+la fin de ses propres lectures à l'arrivée de l'indice.
 
-| Question | Juste du premier coup, seuls | À deux | Le pupitre attend l'indice | La salle attend l'indice |
-| -------- | ---------------------------- | ------ | -------------------------- | ------------------------ |
-| 1        | 10 %                         | 81 %   | 0,2 s                      | 8 s                      |
-| 2        | 0 %                          | 86 %   | 7,7 s                      | 3,4 s                    |
-| 4        | 21 %                         | 91 %   | 6,4 s                      | 2,4 s                    |
-| 6        | **100 %**                    | 100 %  | 7,9 s                      | 1,8 s                    |
+| Question | Paire juste du premier coup, seuls | À deux | Le pupitre attend l'indice | La salle attend l'indice |
+| -------- | ---------------------------------- | ------ | -------------------------- | ------------------------ |
+| 1        | 0 %                                | 81 %   | 0,7 s                      | 9,4 s                    |
+| 2        | 15 %                               | 75 %   | 10,9 s                     | 3,8 s                    |
+| 4        | 0 %                                | 81 %   | 11 s                       | 2,3 s                    |
+| 6        | 0 %                                | 80 %   | 1,9 s                      | 6,9 s                    |
+
+**Allers et retours jusqu'à la bonne paire**, si on laisse rejouer sans limite (la fiche n'accorde
+qu'une reprise), 200 manches:
+
+|                                           | Duo qui se parle           | Duo muet                    |
+| ----------------------------------------- | -------------------------- | --------------------------- |
+| le siège dit quelle moitié manque (`une`) | 1,2 à 1,3 essai, 4 au pire | 2,7 à 3,1 essais, 4 au pire |
+| le siège juge la paire (`paire`)          | 1,2 à 1,3 essai, 5 au pire | 9 à 10 essais, 56 au pire   |
+
+Le duo muet de `paire` retire au sort: un duo méthodique épuiserait les neuf paires en neuf essais.
 
 ## Ce qu'on en retient
 
 - À chaque question, chacun dit une chose utile à l'autre: 3 à 6 s de parole par indice.
-- La question 6 se joue seul: ses textes sont à récrire (ceux d'une moitié au moins).
-- Joueur lent: l'autre dépasse le seuil de 30 s partout, surtout en apartés. Écouter les autres sièges
-  ne suffit pas: une phrase chacun, et tout est entendu dès la première question.
-- `deux` et `apartes` ne raccourcissent presque pas la manche et allongent l'attente du premier indice.
-- `paire` a les attentes les plus courtes entre joueurs égaux: à la minute libre, les deux moitiés sont
-  à refaire. Dans les autres, seul celui qui s'est trompé de moitié a du travail.
-- L'aide à 40 et 80 s compte aussi pour celui qui attend l'indice: elle peut lui écarter un faux alors
-  que c'est l'autre qui cherche. À préciser dans la fiche.
-- Un joueur peut dicter: l'autre lui lit ses choix à voix haute et obéit. Rien dans la forme ne
-  l'empêche, et la manche se gagne aussi bien (166 s au lieu de 147).
+- Dire quelle moitié manque aide beaucoup le duo muet: trois essais suffisent. Avec une seule reprise,
+  il échoue quand même le plus souvent. Ne pas en accorder davantage.
+- Pour un duo qui se parle, `paire` ne coûte presque rien de plus et raccourcit l'attente: à la
+  minute libre, les deux moitiés sont à refaire. Dans les autres, un seul des deux a du travail.
+- Joueur très lent: le seuil est dépassé partout, surtout avec `deux`. Écouter les autres sièges ne
+  suffit pas: une phrase chacun, tout est entendu dès la première question.
+- `deux` et `apartes` ne raccourcissent presque pas la manche et retardent des indices.
+- L'aide à 80 s vise la moitié qui n'a pas bougé, même si elle n'attend que l'indice de l'autre: elle
+  peut donc aider le mauvais joueur. À préciser dans la fiche.
+- Un joueur peut dicter: l'autre lui lit ses choix et obéit. Rien ne l'empêche, et la manche se gagne
+  aussi bien (190 s au lieu de 176).
 - Au pupitre, les mains font peu: la molette et trois phrases.
+- L'Indicateur et le registre servent aux questions 1 et 2: ouvertes ensemble, chaque papier n'est
+  qu'une fois sur la table et vaut pour les deux sièges.
 
 ## Le témoin
 

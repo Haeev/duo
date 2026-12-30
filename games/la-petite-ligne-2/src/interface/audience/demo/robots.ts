@@ -89,7 +89,6 @@ export function createRobot(
   const voice = queue();
   const did = new Set<string>();
   const wanted = new Map<string, number>();
-  let round = '';
   const once = (key: string, run: () => void): boolean => {
     if (did.has(key)) return false;
     did.add(key);
@@ -125,18 +124,35 @@ export function createRobot(
     marks.seen ??= time;
     if (talk.clue.has(key)) marks.clue ??= time;
   };
-  /** Choisir parmi ce qu'on voit: avec l'indice, juste sauf maladresse; sans, à vue de nez. */
-  const choose = (key: string, ranks: readonly number[], informed: boolean): void => {
-    once(`choix ${key}`, () => {
+  /** Ses propres choix que le conseiller a refusés, par moitié. */
+  const refused = new Map<string, Set<number>>();
+  /**
+   * Choisir parmi ce qu'on voit: avec l'indice, juste sauf maladresse; sans, à vue de nez. À la
+   * reprise, on ne refait pas l'erreur que le conseiller a nommée; s'il ne l'a pas nommée, on retire
+   * au sort.
+   */
+  const choose = (
+    key: string,
+    ranks: readonly number[],
+    informed: boolean,
+    { attempt, missed }: { readonly attempt: number; readonly missed: boolean },
+  ): void => {
+    const now = `${key}#${String(attempt)}`;
+    once(`choix ${now}`, () => {
+      const wrongs = refused.get(key) ?? new Set<number>();
+      refused.set(key, wrongs);
+      const before = wanted.get(`${key}#${String(attempt - 1)}`);
+      if (missed && before !== undefined) wrongs.add(before);
       head.push({
         doing: 'réfléchit',
         left: who.think,
         then: () => {
-          const wrong = ranks.filter((r) => r !== 0);
-          const blind = 1 - (guess.get(key) ?? 1 / 3);
-          const miss = informed ? Math.min(who.slip, blind) : blind;
-          const from = random() < miss ? wrong : [0];
-          wanted.set(key, from[Math.floor(random() * from.length)] ?? ranks[0] ?? 0);
+          const left = ranks.filter((r) => !wrongs.has(r));
+          const bad = left.filter((r) => r !== 0);
+          const alone = attempt === 0 ? (guess.get(key) ?? 1 / 3) : 1 / Math.max(1, left.length);
+          const miss = informed ? Math.min(who.slip, 1 - alone) : 1 - alone;
+          const from = bad.length > 0 && random() < miss ? bad : [0];
+          wanted.set(now, from[Math.floor(random() * from.length)] ?? 0);
         },
       });
     });
@@ -157,7 +173,9 @@ export function createRobot(
         const far = Math.hypot(dx, dy);
         if (far <= close) return null;
         robot.doing = 'marche';
-        return { ...STILL, mx: dx / far, my: dy / far };
+        // Le dernier pas se raccourcit: sans cela on dépasse une case étroite, et l'on revient.
+        const pace = Math.min(1, far / (ROOM.speed * dt));
+        return { ...STILL, mx: (dx / far) * pace, my: (dy / far) * pace };
       };
       const tune = (seat: number): CouncilInput | null => {
         if (view.dial === seat) return null;
@@ -198,20 +216,14 @@ export function createRobot(
         return { ...STILL, pick: random() < 0.6 ? -1 : 1 };
       }
 
-      // La minute libre repose les mêmes questions: ce qu'on en savait reste su, on rechoisit.
       const boss = style === 'dicte' && me === 0;
       const servant = style === 'dicte' && me === 1;
-      if (view.phase !== round) {
-        round = view.phase;
-        for (const key of [...did]) if (/^(choix|ordre|dit)/.test(key)) did.delete(key);
-        wanted.clear();
-        talk.order.clear();
-      }
       for (const q of view.loud) if (read(`${q.id} haut`, q.text)) return STILL;
 
       for (const half of view.lines) {
         if (half.ready) continue;
         const key = `${half.id}.phrase`;
+        const again = `#${String(half.attempt)}`;
         if (!did.has(`lu ${half.id} cornet`)) {
           const turn = tune(half.seat);
           if (turn !== null) return turn;
@@ -219,26 +231,28 @@ export function createRobot(
           return STILL;
         }
         if (style !== 'muet')
-          once(`dit ${half.id} cornet`, () => {
+          once(`dit ${half.id} cornet${again}`, () => {
             const heard = `Il veut : ${view.horn ?? ''}`;
             speak(me, half.id, 'cornet', heard, () => talk.clue.add(`${half.id}.chose`));
           });
         const texts = half.choices.map((c) => c.text).join(' ');
         if (read(`${half.id} phrases`, texts)) return STILL;
         if (servant)
-          once(`dit ${half.id} phrases`, () => {
+          once(`dit ${half.id} phrases${again}`, () => {
             speak(me, half.id, 'choix lus', texts, () => talk.clue.add(`${half.id}.lu`));
           });
         mark(key, view.time);
         const ranks = half.choices.map((c) => c.rank);
-        const order = talk.order.get(key);
+        const order = talk.order.get(key + again);
         if (servant) {
           if (order === undefined) continue;
-          wanted.set(key, order);
-        } else if (style === 'muet') choose(key, ranks, false);
-        else if (talk.clue.has(key)) choose(key, ranks, true);
-        const want = wanted.get(key);
+          wanted.set(key + again, order);
+        } else if (style === 'muet') choose(key, ranks, false, half);
+        else if (talk.clue.has(key)) choose(key, ranks, true, half);
+        const want = wanted.get(key + again);
         if (want === undefined) continue;
+        // Le conseiller vient d'écarter ce qu'il allait choisir.
+        if (!ranks.includes(want)) wanted.set(key + again, 0);
         const turn = tune(half.seat);
         if (turn !== null) return turn;
         if (!clock(view.time)) return STILL;
@@ -247,19 +261,20 @@ export function createRobot(
 
       for (const half of view.things) {
         const key = `${half.id}.chose`;
+        const again = `#${String(half.attempt)}`;
         // Celui qui dicte choisit aussi la phrase de l'autre, dès qu'on la lui a lue.
         if (
           boss &&
-          !did.has(`ordre ${half.id}`) &&
+          !did.has(`ordre ${half.id}${again}`) &&
           talk.clue.has(`${half.id}.lu`) &&
           (did.has(`lu ${half.id} feuille`) || view.phase === 'libre')
         ) {
-          choose(`${half.id}.phrase`, [0, 1, 2], true);
-          const line = wanted.get(`${half.id}.phrase`);
+          choose(`${half.id}.phrase`, [0, 1, 2], true, half);
+          const line = wanted.get(`${half.id}.phrase${again}`);
           if (line === undefined) return STILL;
-          once(`ordre ${half.id}`, () => {
+          once(`ordre ${half.id}${again}`, () => {
             speak(me, half.id, 'ordre', 'Dis la deuxième.', () =>
-              talk.order.set(`${half.id}.phrase`, line),
+              talk.order.set(`${half.id}.phrase${again}`, line),
             );
           });
         }
@@ -271,58 +286,69 @@ export function createRobot(
           return STILL;
         }
         if (style !== 'muet')
-          once(`dit ${half.id} feuille`, () => {
+          once(`dit ${half.id} feuille${again}`, () => {
             // Le texte exact est parti avec la lecture; à voix haute, on le redit en entier.
             speak(me, half.id, 'feuille', `Sur sa feuille : ${view.note?.text ?? ''}`, () =>
               talk.clue.add(`${half.id}.phrase`),
             );
           });
-        if (view.held?.question === half.id) {
+        const inHand = view.held?.ranks[half.id];
+        if (view.held !== null && inHand !== undefined && inHand === wanted.get(key + again)) {
+          if (read(`${half.id} ${view.held.text}`, view.held.read)) return STILL;
           const move = reach(seatAt(half.seat), 0.5);
           return move ?? { ...STILL, act: true };
         }
         const move = reach(ROOM[half.from], 0.7);
         if (move !== null && !did.has(`lu ${half.id} choses`)) return move;
-        const all = view.offered.filter((o) => o.id === half.id);
+        const all = view.offered.flatMap((o) => {
+          const rank = o.ranks[half.id];
+          return rank === undefined ? [] : [{ text: o.text, rank }];
+        });
         const names = all.map((o) => o.text).join(', ');
         if (all.length > 0 && read(`${half.id} choses`, names)) return STILL;
         if (servant)
-          once(`dit ${half.id} choses`, () => {
+          once(`dit ${half.id} choses${again}`, () => {
             speak(me, half.id, 'choix lus', names, () => talk.clue.add(`${half.id}.lu`));
           });
         if (did.has(`lu ${half.id} choses`)) mark(key, view.time);
         if (servant) {
-          const order = talk.order.get(key);
+          const order = talk.order.get(key + again);
           if (order === undefined) continue;
-          wanted.set(key, order);
+          wanted.set(key + again, order);
         } else if (style === 'muet')
-          choose(key, all.length > 0 ? all.map((o) => o.rank) : [0, 1, 2], false);
+          choose(key, all.length > 0 ? all.map((o) => o.rank) : [0, 1, 2], false, half);
         else if (talk.clue.has(key))
-          choose(key, all.length > 0 ? all.map((o) => o.rank) : [0, 1, 2], true);
-        const want = wanted.get(key);
+          choose(key, all.length > 0 ? all.map((o) => o.rank) : [0, 1, 2], true, half);
+        const want = wanted.get(key + again);
         if (want === undefined) continue;
+        if (all.length > 0 && !all.some((o) => o.rank === want)) {
+          wanted.set(key + again, 0);
+          return STILL;
+        }
         if (move !== null) return move;
-        if (view.offered.some((o) => o.id === half.id && o.rank === want && o.here))
+        if (view.offered.some((o) => o.ranks[half.id] === want && o.here))
           return { ...STILL, act: true };
         // Devant la table: on glisse d'une chose à la voisine.
-        const at = view.offered.findIndex((o) => o.id === half.id && o.rank === want);
+        const at = view.offered.findIndex((o) => o.ranks[half.id] === want);
         const x =
           ROOM[half.from].x - ROOM.reach + ((at + 0.5) * 2 * ROOM.reach) / view.offered.length;
         return reach({ x, y: ROOM[half.from].y }, 0.04) ?? STILL;
       }
       // Celui qui dicte au pupitre ordonne aussi la chose à prendre.
       if (boss)
-        for (const half of view.lines)
-          if (talk.clue.has(`${half.id}.lu`) && !did.has(`ordre ${half.id}`)) {
-            choose(`${half.id}.chose`, [0, 1, 2], true);
-            const thing = wanted.get(`${half.id}.chose`);
+        for (const half of view.lines) {
+          const again = `#${String(half.attempt)}`;
+          if (talk.clue.has(`${half.id}.lu`) && !did.has(`ordre ${half.id}${again}`)) {
+            choose(`${half.id}.chose`, [0, 1, 2], true, half);
+            const thing = wanted.get(`${half.id}.chose${again}`);
             if (thing === undefined) return STILL;
-            once(`ordre ${half.id}`, () => {
+            once(`ordre ${half.id}${again}`, () => {
               speak(me, half.id, 'ordre', 'Prends le deuxième.', () =>
-                talk.order.set(`${half.id}.chose`, thing),
+                talk.order.set(`${half.id}.chose${again}`, thing),
               );
             });
           }
+        }
 
       // Rien à faire: écouter un autre cornet, ou aller lire une autre feuille.
       if (robot.doing !== 'attend' || view.loud.length === 0) return STILL;

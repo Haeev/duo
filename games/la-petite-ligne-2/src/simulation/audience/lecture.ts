@@ -3,12 +3,17 @@
  * lisent l'écran et les robots. Le cornet n'arrive qu'au pupitre, la feuille et les choses qu'à la salle.
  */
 import type { PlayerIndex } from '../../donnees/schemas/communs';
-import { thingAt, walks, type Council, type Held, type Phase, type Point } from './moteur';
+import { rankOf, thingAt, thingsOn, walks, type Council, type Phase, type Point } from './moteur';
 import { HELP, ROOM } from './reglages';
 
 export interface Choice {
   readonly rank: number;
   readonly text: string;
+}
+/** Une chose, et son rang pour chacune de mes questions à qui elle peut servir. */
+export interface Thing {
+  readonly text: string;
+  readonly ranks: Readonly<Record<string, number>>;
 }
 export interface CouncilView {
   readonly me: PlayerIndex;
@@ -20,7 +25,13 @@ export interface CouncilView {
   readonly calledByOther: boolean;
   readonly speech: { readonly seat: number; readonly text: string } | null;
   /** Questions ouvertes, telles que dites tout haut. */
-  readonly loud: readonly { readonly id: string; readonly seat: number; readonly text: string }[];
+  readonly loud: readonly {
+    readonly id: string;
+    readonly seat: number;
+    readonly text: string;
+    /** À la reprise, ce qu'il avait répondu; `null` la première fois. */
+    readonly reply: string | null;
+  }[];
   readonly dial: number;
   /** Ce qu'on entend dans le cornet choisi; `null` si l'on n'est pas à un pupitre. */
   readonly horn: string | null;
@@ -28,6 +39,10 @@ export interface CouncilView {
   readonly lines: readonly {
     readonly id: string;
     readonly seat: number;
+    /** Fois où cette question a déjà été jouée. */
+    readonly attempt: number;
+    /** À la reprise: le conseiller a dit que c'était cette moitié. */
+    readonly missed: boolean;
     readonly choices: readonly Choice[];
     readonly choice: number | null;
     readonly ready: boolean;
@@ -37,6 +52,8 @@ export interface CouncilView {
   readonly things: readonly {
     readonly id: string;
     readonly seat: number;
+    readonly attempt: number;
+    readonly missed: boolean;
     readonly from: 'table' | 'bench';
     readonly ready: boolean;
     readonly otherReady: boolean;
@@ -44,8 +61,8 @@ export interface CouncilView {
   /** La feuille du siège le plus proche, si je suis dans la salle et tout près. */
   readonly note: { readonly seat: number; readonly text: string } | null;
   /** Les choses de la table ou du banc devant moi. */
-  readonly offered: readonly (Choice & { readonly id: string; readonly here: boolean })[];
-  readonly held: (Held & { readonly text: string }) | null;
+  readonly offered: readonly (Thing & { readonly here: boolean })[];
+  readonly held: (Thing & { readonly read: string }) | null;
   /** Ouverture: tours faits, et si le cornet que j'écoute souffle. */
   readonly opening: { readonly done: number; readonly mustBlow: number | null };
   readonly swapped: boolean;
@@ -83,6 +100,14 @@ export function viewOf(council: Council, me: PlayerIndex): CouncilView {
   );
   const front = thingAt(council, me);
   const held = council.held[me];
+  const ranks = (thing: string): Record<string, number> =>
+    Object.fromEntries(
+      council.open.flatMap((o) => {
+        const rank = o.halves.thing.player === me ? rankOf(o, thing) : null;
+        return rank === null ? [] : [[o.question.id, rank]];
+      }),
+    );
+  const inHand = sheet.questions.flatMap((q) => q.things).find((t) => t.name === held);
   const last = sheet.seats.findIndex((s) => s.id === sheet.opening.last);
   return {
     me,
@@ -96,12 +121,19 @@ export function viewOf(council: Council, me: PlayerIndex): CouncilView {
       council.speech !== null && council.speech.until > time
         ? { seat: council.speech.seat, text: council.speech.text }
         : null,
-    loud: council.open.map((o) => ({ id: o.question.id, seat: o.seat, text: o.question.loud })),
+    loud: council.open.map((o) => ({
+      id: o.question.id,
+      seat: o.seat,
+      text: o.question.loud,
+      reply: council.answers[o.question.id]?.reply ?? null,
+    })),
     dial,
     horn,
     lines: mine.map((o) => ({
       id: o.question.id,
       seat: o.seat,
+      attempt: council.answers[o.question.id]?.tries ?? 0,
+      missed: council.variant !== 'paire' && council.answers[o.question.id] !== undefined,
       choices: o.halves.line.order
         .filter((rank) => rank !== o.halves.line.struck)
         .map((rank) => ({ rank, text: o.question.lines[rank] ?? '' })),
@@ -114,6 +146,8 @@ export function viewOf(council: Council, me: PlayerIndex): CouncilView {
       .map((o) => ({
         id: o.question.id,
         seat: o.seat,
+        attempt: council.answers[o.question.id]?.tries ?? 0,
+        missed: council.variant !== 'paire' && council.answers[o.question.id] !== undefined,
         from: o.question.from,
         ready: o.halves.thing.ready,
         otherReady: o.halves.line.ready,
@@ -131,25 +165,12 @@ export function viewOf(council: Council, me: PlayerIndex): CouncilView {
     offered:
       place === undefined
         ? []
-        : council.open
-            .filter((o) => o.question.from === place && o.halves.thing.player === me)
-            .flatMap((o) =>
-              o.halves.thing.order
-                .filter((rank) => rank !== o.halves.thing.struck)
-                .map((rank) => ({
-                  id: o.question.id,
-                  rank,
-                  text: o.question.things[rank] ?? '',
-                  here: front?.question === o.question.id && front.thing === rank,
-                })),
-            ),
-    held:
-      held === null
-        ? null
-        : {
-            ...held,
-            text: sheet.questions.find((q) => q.id === held.question)?.things[held.thing] ?? '',
-          },
+        : thingsOn(council, me, place).map((text) => ({
+            text,
+            ranks: ranks(text),
+            here: front === text,
+          })),
+    held: held === null ? null : { text: held, ranks: ranks(held), read: inHand?.read ?? '' },
     opening: {
       done: council.opening.done,
       mustBlow: !atDesk && council.opening.done === 2 ? last : null,

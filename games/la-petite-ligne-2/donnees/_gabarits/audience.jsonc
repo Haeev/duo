@@ -32,21 +32,28 @@
     {
       "id": "un",
       "seat": "quesnel",
-      // Tout haut: les deux l'entendent. Ne doit suffire à aucune des deux moitiés.
+      // Tout haut: les deux l'entendent. Pose un sujet; ne désigne ni la phrase ni l'apport.
       "loud": "« Non votée. » C'est l'auteur qui l'écrit. Cela ne me suffit pas.",
-      // Au cornet, pour le pupitre: quoi APPORTER. Puis redit autrement après 40 s sans geste.
-      "horn": ["Un papier qui ne soit pas de sa main.", "Quelqu'un d'autre a dû l'écrire aussi."],
-      // Sur sa feuille, pour la salle: quoi RÉPONDRE. Puis redit autrement.
+      // Au cornet, pour le pupitre: quoi APPORTER, par sa forme. Puis redit autrement après 40 s.
+      "horn": [
+        "Un imprimé. Rien d'écrit à la main : j'en ai vu de trop belles.",
+        "De l'encre d'imprimerie, rien d'autre.",
+      ],
+      // Sur sa feuille, pour la salle: quoi RÉPONDRE, par un aspect. Puis redit autrement.
       "note": ["« l'ordre : arrivé quand ? »", "Il a dessiné une pendule sur l'ordre."],
       // Le juste d'abord; le jeu les mélange. Trois phrases vraies, polies, de même longueur.
       "lines": ["L'ordre est arrivé à 23 h 40.", "La séance a été levée à 22 h 15.", "La séance a ouvert à 20 h 30."],
-      // Trois choses de la même famille.
-      "things": ["les procès-verbaux", "le carnet gris", "l'ordre 87/512"],
+      // Le juste d'abord. `read`: ce qu'on lit dessus une fois en main.
+      "things": [
+        { "name": "l'Indicateur de 1987", "read": "Horaire imprimé : « Ligne N, 5 h 12. Hautefonte. S'il est à l'heure. »" },
+        { "name": "les procès-verbaux de 1987", "read": "À la plume, de la main du secrétaire." },
+        { "name": "le registre de la halte d'Aubrune", "read": "À la main : « 5 h 12, passé », chaque nuit." },
+      ],
       // "table": des papiers; "bench": des gens, sur le banc de la galerie.
       "from": "table",
-      // Il dit quelle moitié manque.
+      // Il dit quelle moitié manque, sans souffler l'indice de l'autre.
       "replies": {
-        "both": "Une heure et vingt-cinq minutes trop tard. Bien.",
+        "both": "Trop tard pour un vote, donc. Bien.",
         "thing": "Le papier, oui. L'heure, non.",
         "line": "L'heure, oui. Le papier, non.",
         "none": "Ni le papier, ni l'heure.",
@@ -56,52 +63,67 @@
       "id": "deux",
       "seat": "melinand",
       "loud": "Votre photo, c'est peut-être la Marée.",
-      "horn": ["La liste officielle des trains, avec leurs voitures.", "Je veux voir de quoi chaque train est fait."],
-      "note": ["Des wagons dessinés, un point d'interrogation à chaque vitre.", "« des vitres : combien ? »"],
-      "lines": ["On compte neuf fenêtres.", "Il passe à 5 h 12.", "Il est crème."],
-      "things": ["la nomenclature", "l'Indicateur", "le bordereau"],
+      "horn": [
+        "Un papier percé par un contrôleur. Un trou, cela ne se recopie pas.",
+        "Je veux passer le doigt sur le trou.",
+      ],
+      "note": ["Des wagons dessinés, sans couleur : « quelle teinte ? »", "Elle a sorti trois crayons, et n'en choisit aucun."],
+      "lines": ["Il est crème.", "On compte neuf fenêtres.", "Il passe à 5 h 12."],
+      "things": [
+        { "name": "vos deux cartes de ligne", "read": "Vos deux noms, un trou chacune." },
+        { "name": "l'Indicateur de 1987", "read": "Horaire imprimé : « Ligne N, 5 h 12. Hautefonte. S'il est à l'heure. »" },
+        { "name": "le registre de la halte d'Aubrune", "read": "À la main : « 5 h 12, passé », chaque nuit." },
+      ],
       "from": "table",
       "replies": {
-        "both": "La Marée n'a pas de fenêtre. Je retire.",
-        "thing": "La liste, oui. Le détail, non.",
-        "line": "Le détail, oui. La liste, non.",
-        "none": "Ni la liste, ni le détail.",
+        "both": "La Marée n'est pas crème. Je retire.",
+        "thing": "Le papier, oui. Le détail, non.",
+        "line": "Le détail, oui. Le papier, non.",
+        "none": "Ni le papier, ni le détail.",
       },
     },
     {
       "id": "quatre",
       "seat": "fernande",
       "loud": "Lundi, je fais comment ?",
-      "horn": ["Et c'est qui, qui me les donne ?", "Il y aura bien une main pour me les tendre."],
-      "note": ["Un torchon : « g. 4, 8 h », barré quarante fois.", "« 4 » et « 8 », et encore « 4 » et « 8 »."],
-      "lines": ["Guichet 4, à huit heures.", "Guichet 4, à midi.", "Au guichet des badges, à huit heures."],
-      "things": ["Prudence", "Valcourt", "Corbière"],
+      "horn": ["Fais-moi venir celui qui a écrit « néant ».", "Un seul mot, il a mis. Qu'il vienne me le lire."],
+      "note": ["Son torchon : « g. 4 », barré quarante fois, puis « plus jamais le 4 ».", "Le « 4 » est rayé si fort que la feuille a cédé."],
+      "lines": ["Au guichet des badges, à huit heures.", "Guichet 4, à huit heures.", "Guichet 4, à midi."],
+      "things": [
+        { "name": "Vaucelle", "read": "Il a signé le bilan : « Retraites : néant »." },
+        { "name": "Prudence", "read": "Elle tient un guichet." },
+        { "name": "Valcourt", "read": "Il préside." },
+      ],
       "from": "bench",
       "replies": {
         "both": "Bon. À lundi, alors.",
-        "thing": "Elle, je la connais. L'heure, non.",
-        "line": "L'heure, oui. Mais qui ?",
-        "none": "Ni qui, ni quand.",
+        "thing": "Lui, oui. Le guichet, non.",
+        "line": "Le guichet, oui. Mais pas cette personne-là.",
+        "none": "Ni la personne, ni le guichet.",
       },
     },
     {
       "id": "six",
       "seat": "vaucelle",
-      "loud": "Vendons, et versons ce reste en plus. Qu'est-ce qui m'en empêche ?",
-      "horn": ["Un texte que la Ville a signé.", "Il faudrait la signature de la Ville, en bas."],
-      "note": ["Mélinand lui a passé : « fermée, art. 4 : à nous. Et ouverte ? »", "« et si elle est ouverte ? », souligné."],
+      "loud": "Vendons, et versons cette caisse en plus. Qu'est-ce qui m'en empêche ?",
+      "horn": ["Les articles, je les connais. Apportez-moi des noms.", "Des gens, pas des règles. La liste."],
+      "note": ["Chez Mélinand : « et si elle reste ouverte ? »", "Elle a souligné « ouverte » deux fois."],
       "lines": [
-        "Ouverte, l'article 3 couvre ceux qui l'ont servie.",
-        "La suppression n'a jamais été votée.",
-        "La Ville a versé trente fois.",
+        "Ouverte, la ligne a le droit de payer.",
+        "Fermée, la ligne doit tout rendre.",
+        "Sa fermeture n'a jamais été votée.",
       ],
-      "things": ["la convention de 1951", "les procès-verbaux", "le rôle des pensions"],
+      "things": [
+        { "name": "le rôle des pensions", "read": "312 noms." },
+        { "name": "la convention de 1951", "read": "Articles 1 à 6." },
+        { "name": "le bilan de la Compagnie", "read": "Une page de chiffres." },
+      ],
       "from": "table",
       "replies": {
-        "both": "L'article 3. Je ne l'avais pas compté.",
-        "thing": "Le texte, oui. L'article, non.",
-        "line": "L'article, oui. Le texte, non.",
-        "none": "Ni le texte, ni l'article.",
+        "both": "Trois cent douze. Je ne les avais pas comptés ainsi.",
+        "thing": "Le papier, oui. La réponse, non.",
+        "line": "La réponse, oui. Le papier, non.",
+        "none": "Ni le papier, ni la réponse.",
       },
     },
   ],
