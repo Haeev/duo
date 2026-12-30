@@ -15301,3 +15301,29 @@ Cinq lots, « SHA CONFIRMÉ » par leur équipe, fusion à blanc sans conflit, a
 **Essais rejoués par la maître**: 10 fichiers, 124 essais sur 124, code 0, le plus long à 6,5 s. Hautefonte: 114 alertes de portes et abords, inchangé.
 
 Non vérifié par la maître à cette heure: les essais de Duo (ils passent avec les contrôles rapides, lancés ensuite), les parcours au navigateur, rien à l'oreille.
+
+### Contrôles rapides sur la fournée 97, et relecture de Duo par des tiers
+
+Les 25 contrôles rapides ont fini à 0 sur la tête 2bab72445b4c (14 h 15; Duo: 62 fichiers, 878 essais; démarrage 2 625 915 octets, reste 74 085).
+
+Relecture de la tranche du lot H (3dc685e79c51) par trois relecteurs tiers, chaque constat repris par un vérificateur qui a cherché à le réfuter en lisant le code: 13 constats, 12 confirmés, 1 incertain. La maître a lu elle-même la ligne du seul constat important. Duo 0.5.0 n'est pas prête.
+
+| N° | Gravité | Verdict | Où | Constat |
+|---|---|---|---|---|
+| LD04 | important | confirmé | platform.ts:1376 | après un plantage en partie, si une version fournie avec Duo prend le relais, le salon ne se ferme plus et la réparation ne part jamais; deux versions différentes chez les deux joueurs |
+| LD01 | moyen | confirmé | installer.ts:618 | un échec passager sur l'archive de l'ancienne version fait passer à l'archive mise de côté, puis le ménage efface l'ancienne (LC01 revient) |
+| LD05 | moyen | confirmé | platform.ts:1467 | un jeu installé, abîmé et injouable est annoncé comme joué « en ce moment » |
+| LD09 | moyen | confirmé | home.tsx:283 | la carte de la version en attente dit faux dès que « Réessayer » agit avec Internet |
+| LD07 | moyen | confirmé | home.tsx:475 | « Jouer quand même » puis « Réessayer »: le focus clavier se perd |
+| LD08 | moyen | confirmé | salon.tsx:202 | le même focus perdu au salon quand les deux versions sont égales |
+| LD02 | mineur | confirmé | library.ts:454 | « Réessayer » télécharge le jeu entier pour rien pendant la remise locale |
+| LD06 | mineur | confirmé | shelf.ts:187 | annonce à tort « une version plus récente est abîmée » quand la version fournie est la même |
+| LD10 | mineur | confirmé | fake-bridge.ts:1285 | le faux pont des essais ne garde pas l'accord « jouer quand même »: un essai y passerait vert à tort |
+| LD11 | mineur | confirmé | mise-a-jour-ratee.spec.ts:300 | l'essai de LC06 ne clique jamais « Réessayer » |
+| LD12 | mineur | confirmé | home.tsx:312 | régression: la bibliothèque reprend le focus que le joueur a quitté |
+| LD13 | mineur | confirmé | home.tsx:517 | « Rejoindre » inactif prend le focus sans dire pourquoi au lecteur d'écran |
+| LD03 | mineur | incertain | returns.ts:122 | un effacement lancé hors de la file d'écriture peut croiser l'écriture suivante |
+
+Les treize sont renvoyés au lot H (tranche 35), LD04 d'abord.
+
+Histoire d'Hautefonte, passe 2 bis (1d1b814b80d6): second contrôle par trois relecteurs, notes 7, 6,5 et 6,5; script des votes rejoué par la maître, sortie identique. Trente constats K01 à K30 et dix décisions dans `hautefonte/13-passe-2-bis-contradiction.md`. Une passe 2 ter est demandée.
