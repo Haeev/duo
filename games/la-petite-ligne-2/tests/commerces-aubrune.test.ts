@@ -2,21 +2,29 @@
 // commerce s'ouvre, vend chaque article et rachète chaque objet de sa liste; aucune boucle
 // d'argent (acheter puis revendre, cuisiner puis revendre, fabriquer puis revendre), au pire des
 // bonus (besoin du jour, amitié, repas); la maison se paie aux prix du cahier.
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import type { Content, PlaceContent } from '../src/donnees/charger';
 import type { ShopDef } from '../src/donnees/schemas/commerce';
 import type { PlayerIndex } from '../src/donnees/schemas/communs';
+import { DATA_SCHEMA, type ReadonlyWorld } from '../src/etat/monde';
+import { createHost } from '../src/reseau/hote';
+import { createGuest } from '../src/reseau/invite';
+import { restoreWorld, snapshotOf } from '../src/sauvegarde/sauvegarde';
 import { nearShop } from '../src/simulation/commerces';
 import { basePrice, dailyNeed, isOpen, offerFor } from '../src/simulation/commerces/prix';
 import { SHOP_TUNING } from '../src/simulation/commerces/reglages';
-import type { Sim } from '../src/simulation/noyau/pas';
+import { idleInput } from '../src/simulation/noyau/entrees';
+import { createSim, type Sim } from '../src/simulation/noyau/pas';
 import { applyEffect } from '../src/simulation/regles/effets';
 import { forget, recall, remember } from '../src/simulation/regles/memoire';
 import { RULES } from '../src/simulation/regles/reglages';
 import { addItem, countItem } from '../src/simulation/sac/inventaire';
 import { act, contentWith, contextOf, wait } from './aides-l3';
 import { visit, visitObject } from './aides-visite';
-import { newSim } from './aides';
+import { MEMBERS, newSim } from './aides';
+import { createVirtualLink, memoryLog } from './aides-reseau';
 
 type Json = Record<string, unknown>;
 
@@ -270,6 +278,42 @@ describe('besoin du jour', () => {
         expect(again, `${shop.id}, graine ${String(seed)}`).toEqual([]);
         expect(new Set(needs), shop.id).toEqual(new Set(shop.dailyNeeds));
       }
+    }
+  });
+
+  it('la même ardoise chez l’hôte et l’invité, et après une reprise en pleine journée', () => {
+    const boards = (world: ReadonlyWorld): (string | null)[] =>
+      Object.values(aubrune().shops).map((shop) => dailyNeed({ world, content }, shop));
+    const file = new URL('./donnees/sauvegardes-0.24.0/commande-pendant.json', import.meta.url);
+    const saved: unknown = JSON.parse(readFileSync(fileURLToPath(file), 'utf8'));
+    const old = restoreWorld(content, { dataSchema: 2, data: saved }, MEMBERS);
+    if (!old.ok) throw new Error(old.reason);
+    const sim = createSim(content, old.world);
+    let now = 0;
+    const link = createVirtualLink({ latencyMs: 20, jitterMs: 0, lossPercent: 0 }, 3, () => now);
+    const host = createHost(sim, link.host, memoryLog(), 0);
+    const guest = createGuest(content, link.guest, MEMBERS[1].id, { now: () => now });
+    host.sendAll();
+    for (const day of [5, 6, 7]) {
+      sim.world.common.day = day;
+      contextOf(sim).touch('common');
+      const morning = boards(sim.world);
+      for (let i = 0; i < 40; i++) {
+        now += 1000 / 30;
+        link.deliver(now);
+        host.step(idleInput(0));
+        guest.step(idleInput(day * 100 + i));
+        link.deliver(now);
+      }
+      const seen = guest.world();
+      if (seen === null) throw new Error('invité sans état');
+      expect(seen.common.day).toBe(day);
+      expect(boards(seen), `jour ${String(day)}`).toEqual(morning);
+      const data: unknown = JSON.parse(JSON.stringify(snapshotOf(sim.world).data));
+      const back = restoreWorld(content, { dataSchema: DATA_SCHEMA, data }, MEMBERS);
+      if (!back.ok) throw new Error(back.reason);
+      expect(back.world.common.day).toBe(day);
+      expect(boards(back.world), `jour ${String(day)}, reprise`).toEqual(morning);
     }
   });
 
