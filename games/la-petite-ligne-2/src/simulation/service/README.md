@@ -108,3 +108,13 @@ Deux étoiles est remesuré le 2026-12-30 à 12 clients au lieu de 14. À 14, un
 - Temps mort: rien d'utile à faire, où que soit le joueur. Il est nul dès deux étoiles parce qu'il reste toujours une serviette à plier ou une assiette à laver.
 - **Ce qui rend cinq étoiles plus dur que quatre**: un duo rodé réussit 22 services sur 28 au lieu de 28, un duo lent 7 au lieu de 25. Cinq clients poussent la porte en douze secondes au lieu de trois, ils sont 21 au lieu de 20, et les plats restent 6,5 s sur le feu au lieu de 4. C'est la cuisson qui règle la difficulté: elle pèse autant sur tous les duos. Ajouter des clients écarte les duos lents bien avant de gêner les autres (à 24, aucun n'y arrive).
 - Toucher à `SERVICE.arrivals`, `client.eat`, `tip` ou au rythme d'un niveau demande de relancer les essais longs `service-rythme` et `service-tenue` (`tests/longues`): la suite rapide ne joue que l'ouverture.
+
+### Dernier passage vert des essais longs
+
+À remplir à chaque passage: date, commit joué, résultats. Un rouge se corrige dans le jeu ou dans la fiche, jamais en desserrant une borne.
+
+| Date       | Commit    | `service-rythme` | `service-tenue` | Durée  |
+| ---------- | --------- | ---------------- | --------------- | ------ |
+| 2026-12-30 | ff9768dfb | 18 sur 18        | 13 sur 13       | 56 min |
+
+Commande: `npx vitest run --config vitest.longues.config.ts tests/longues/service-rythme.longue.ts tests/longues/service-tenue.longue.ts`.
