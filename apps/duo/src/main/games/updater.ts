@@ -11,7 +11,7 @@
 // l'interface, et le téléchargement continue dans un salon (seule une partie
 // l'interrompt) pour que le salon montre la progression.
 import { createHash, type Hash } from 'node:crypto';
-import { createReadStream, createWriteStream, type WriteStream } from 'node:fs';
+import { createWriteStream, type WriteStream } from 'node:fs';
 import { mkdir, readdir, rename, rm, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { Readable, Transform } from 'node:stream';
@@ -30,6 +30,7 @@ import {
   isAbsent,
   noAnswer,
   patiently,
+  readWhole,
   watch,
   withRetries,
   writeFailureOf,
@@ -176,6 +177,10 @@ export class GameUpdater {
   private quiet = false;
 
   constructor(private readonly deps: UpdaterDeps) {}
+
+  private get stallMs(): number {
+    return this.deps.downloadStallMs ?? UPDATE_CONFIG.downloadStallMs;
+  }
 
   snapshot(): UpdatesSnapshot {
     return { check: this.checkView, games: new Map(this.statuses) };
@@ -604,34 +609,13 @@ export class GameUpdater {
     }
   }
 
-  /** Relit `file` en entier. Une lecture muette ne finit pas d'elle-même; lente, elle a tout son temps. */
-  private async reread(file: string, take: (chunk: Buffer) => void): Promise<void> {
-    const stream = createReadStream(file);
-    const stuck = Promise.withResolvers<never>();
-    const timer = setTimeout(() => {
-      stuck.reject(noAnswer());
-      stream.destroy();
-    }, this.deps.downloadStallMs ?? UPDATE_CONFIG.downloadStallMs);
-    const read = async (): Promise<void> => {
-      for await (const chunk of stream) {
-        timer.refresh();
-        take(chunk as Buffer);
-      }
-    };
-    try {
-      await Promise.race([stuck.promise, watch(read())]);
-    } finally {
-      clearTimeout(timer);
-    }
-  }
-
   /** Déjà reçu, entier, et resté là faute d'avoir pu s'installer. */
   private async received(entry: CatalogueEntry, file: string): Promise<boolean> {
     if (entry.sha256 === undefined) return false;
     if ((await this.sizeOf(file)) !== entry.taille) return false;
     const read = async (): Promise<boolean> => {
       const hash = createHash('sha256');
-      await this.reread(file, (chunk) => hash.update(chunk));
+      await readWhole(file, this.stallMs, (chunk) => hash.update(chunk));
       return hash.digest('hex') === entry.sha256;
     };
     try {
@@ -662,7 +646,7 @@ export class GameUpdater {
       const size = (await this.sizeOf(partial)) ?? 0;
       if (size === 0 || size >= entry.taille) return 0;
       let read = 0;
-      await this.reread(partial, (chunk) => {
+      await readWhole(partial, this.stallMs, (chunk) => {
         read += chunk.length;
         hash.update(chunk);
       });
@@ -699,7 +683,7 @@ export class GameUpdater {
       const reason = (sink?.writableLength ?? 0) > 0 ? noAnswer() : stall;
       controller.abort(reason);
       if (reason !== stall) stuck.reject(reason);
-    }, this.deps.downloadStallMs ?? UPDATE_CONFIG.downloadStallMs);
+    }, this.stallMs);
     try {
       const response = await this.deps.fetch(entry.url, {
         signal: controller.signal,

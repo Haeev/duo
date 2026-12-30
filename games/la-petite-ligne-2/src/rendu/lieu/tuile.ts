@@ -299,6 +299,8 @@ export interface ModeledBuilding {
   readonly id: string;
   /** Géométrie de l'état montré: le lieu la remplace quand l'histoire change l'état (`setBuildingStates`). */
   geometry: BufferGeometry;
+  /** Son sol (m): 0, ou l'altitude de sa porte dans un lieu en étages. Son toit est à `base + height`. */
+  readonly base: number;
   readonly height: number;
   readonly rect: { x: number; y: number; w: number; h: number };
   /** Lumière propre du bâtiment (rendu encré): ses vitres s'allument selon la vie du lieu. */
@@ -1480,7 +1482,7 @@ function* tileSteps(kit: TileKit, view: TileView, tile: number): Generator<void,
     // Posé au milieu de son emprise, rotation 0 (convention du manifeste des bâtiments).
     const mesh = new Mesh(b.geometry, materials.ground);
     mesh.name = b.id;
-    mesh.position.set(b.rect.x + b.rect.w / 2, 0, b.rect.y + b.rect.h / 2);
+    mesh.position.set(b.rect.x + b.rect.w / 2, b.base, b.rect.y + b.rect.h / 2);
     mesh.receiveShadow = true;
     if (b.inner !== undefined) mesh.userData[INK_INNER] = b.inner;
     if (b.hearth !== undefined) mesh.userData[INK_HEARTH] = b.hearth;
@@ -1497,7 +1499,7 @@ function* tileSteps(kit: TileKit, view: TileView, tile: number): Generator<void,
     view.occluders.push({
       id: wallId,
       min: { x: b.rect.x, y: 0, z: b.rect.y },
-      max: { x: b.rect.x + b.rect.w, y: b.height, z: b.rect.y + b.rect.h },
+      max: { x: b.rect.x + b.rect.w, y: b.base + b.height, z: b.rect.y + b.rect.h },
     });
   }
 

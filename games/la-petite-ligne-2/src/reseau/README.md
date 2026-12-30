@@ -90,12 +90,12 @@ Préférer un dictionnaire par identifiant à un grand tableau sans `id`: il par
 
 | État au pire                                    | Octets  | Voyage en   | À savoir                                 |
 | ----------------------------------------------- | ------- | ----------- | ---------------------------------------- |
-| progression, tout fait en trente jours, Aubrune | 280 710 | 29 morceaux | 4 075 faits écrits, 75 oubliés           |
-| la même, avec Hautefonte                        | 297 032 | 31 morceaux | 4 746 faits écrits, 477 oubliés          |
+| progression, tout fait en trente jours, Aubrune | 280 749 | 29 morceaux | 4 084 faits écrits, 84 oubliés           |
+| la même, avec Hautefonte                        | 298 540 | 31 morceaux | 4 766 faits écrits, 475 oubliés          |
 | lieu, Aubrune                                   | 148 743 | 15 morceaux | dont 101 821 de meubles                  |
 | lieu, Hautefonte montée                         | 68 776  | 8 morceaux  | service, tramway et archives compris     |
-| sauvegarde, lieux livrés, au jour 999           | 430 316 |             | budget d'essai 524 288                   |
-| la même, avec Hautefonte                        | 499 098 |             | même budget; mur du manifeste: 1 048 576 |
+| sauvegarde, lieux livrés, au jour 999           | 304 452 |             | budget d'essai 524 288                   |
+| la même, avec Hautefonte                        | 364 579 |             | même budget; mur du manifeste: 1 048 576 |
 
 Meubles d'un lieu: 400 au plus portent un état (`PLACE_BRICK_OBJECTS_MAX`, contrôlé par `valider.ts`), d'après l'état de départ de leurs briques (`initialBrickStates`), pas d'après une liste. Un siège en porte un: qui y est assis. Hautefonte en a 179, plus 668 sans état. Portée à 400 avec des sièges: 79 716 octets en 9 morceaux, et la sauvegarde tient (`tests/tailles-reelles.test.ts`). Un meuble sans état ne coûte rien à la sauvegarde et environ 34 octets à la première révision du lieu: avec 8 000 de plus, 42 morceaux sur 64. Un rangement plein coûte, lui, environ 1 Ko: 221 armoires de plus feraient déborder la sauvegarde, et c'est l'essai en octets qui le dirait, pas le compte.
 
