@@ -1,11 +1,12 @@
 // Garde de l'ADR 0028: Aubrune n'a pas d'étage, le relief en étages ne la change pas.
-// `LPL2_EMPREINTE=<fichier>` écrit l'empreinte de ses tuiles, pour la comparer d'un commit à l'autre.
+// L'empreinte de ses maillages est comparée à la référence versionnée (`tests/aides-reference.ts`).
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { fabriquer } from '../../outils/lieu/chaine';
 import { chargerContexte, dossierLieu, dossierPlan, lirePlan } from '../../outils/lieu/source';
+import { confront } from '../aides-reference';
 import { sceneFingerprint } from './aides-empreinte';
 import { buildAubrune } from './tuiles-aubrune';
 
@@ -38,17 +39,13 @@ describe('Aubrune sans étage', () => {
         highest = Math.max(highest, Math.abs(place.heightAt(x, y)));
     // Relief fin seul: aucun profil ne dépasse 2 m (`relief.ts`, `check`).
     expect(highest).toBeLessThan(2);
-    const file = process.env.LPL2_EMPREINTE;
-    if (file !== undefined && file !== '') {
-      const carte = readFileSync(path.join(dossierLieu(AUBRUNE), 'carte.json'));
-      const { triangles, calls } = stats;
-      const sheet = {
-        carte: createHash('sha256').update(carte).digest('hex'),
-        ...made,
-        triangles,
-        calls,
-      };
-      writeFileSync(file, `${JSON.stringify(sheet, null, 1)}\n`);
-    }
+    const carte = readFileSync(path.join(dossierLieu(AUBRUNE), 'carte.json'));
+    const { triangles, calls } = stats;
+    confront('maillages-aubrune', {
+      carte: createHash('sha256').update(carte).digest('hex'),
+      ...made,
+      triangles,
+      calls,
+    });
   });
 });
