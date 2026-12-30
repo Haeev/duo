@@ -445,6 +445,10 @@ async function start(shown: () => void): Promise<void> {
     games: catalog.games,
     installFromFile,
     brokenGames: () => library.brokenDetails(),
+    missingGame: (id) => library.missing(id),
+    recheckGames: () => {
+      library.recheck();
+    },
     updates: {
       checkIfStale: () => {
         updater?.checkIfStale();

@@ -43,7 +43,7 @@ import type {
   PairingRequestView,
 } from '../shared/state';
 import type { GameStorageFiles } from './data/game-storage';
-import type { BrokenGame } from './games/library';
+import type { BrokenGame, MissingGame } from './games/library';
 import { PLAY_CLOCK, TIMINGS, type Timings } from './config/delais';
 import { HistorySync } from './data/history-sync';
 import { resultOf, type HistoryEntry, type LocalHistory } from './data/local-history';
@@ -227,6 +227,10 @@ export interface PlatformDeps {
   readonly updates: UpdateControls | null;
   /** Jeux installés auxquels il manque des fichiers; absent: aucun. */
   readonly brokenGames?: () => readonly BrokenGame[];
+  /** Ce que la bibliothèque sait d'un jeu qu'elle ne montre pas. */
+  readonly missingGame?: (id: string) => MissingGame;
+  /** Un jeu a échoué en cours de route: ses fichiers sont à relire. */
+  readonly recheckGames?: () => void;
   /** Avis de nouvelle version de Duo (M-35); `null` sans fichier de version (versions de test). */
   readonly appUpdate: AppUpdateControls | null;
   /** Quitter Duo après confirmation (M-15). */
@@ -446,6 +450,8 @@ export class Platform {
   /** « C'est parti » retiré par l'installation de ce jeu: rendu si elle n'a rien changé. */
   private readyAside: { readonly gameId: string; readonly version: string } | null = null;
   private updates: UpdatesSnapshot = { check: { kind: 'never' }, games: new Map() };
+  /** Résultat de la dernière recherche finie: une nouvelle ne dit encore rien. */
+  private lastCheck: 'never' | 'ok' | 'unreachable' = 'never';
   private appUpdate: AppUpdateView | null = null;
   private hintTimer: ReturnType<typeof setTimeout> | null = null;
   private autosaveTimer: ReturnType<typeof setInterval> | null = null;
@@ -1246,6 +1252,7 @@ export class Platform {
   /** État des mises à jour publié par la recherche. */
   setUpdates(snapshot: UpdatesSnapshot): void {
     this.updates = snapshot;
+    if (snapshot.check.kind !== 'checking') this.lastCheck = snapshot.check.kind;
     this.publish();
   }
 
@@ -1269,6 +1276,7 @@ export class Platform {
   async setGames(games: readonly GameEntry[]): Promise<void> {
     const before = this.games;
     this.games = new Map(games.map((game) => [game.manifest.id, game]));
+    this.leaveBrokenSalon();
     await this.refreshSaveSummaries();
     // Un jeu arrivé ou mis à jour depuis la connexion n'a pas été comparé (ou pas avec le plafond
     // de cette version): l'autre machine a peut-être sa partie.
@@ -1291,6 +1299,16 @@ export class Platform {
       this.deps.liaison.openSalon({ ...salon.game, version: installed.manifest.version });
     }
     this.publish();
+  }
+
+  /** Son jeu ne peut plus se lancer ici: le salon se ferme chez les deux, et la réparation peut commencer. */
+  private leaveBrokenSalon(): void {
+    const active = this.active();
+    const id = active?.session.salon?.game.id;
+    if (active === null || id === undefined || active.session.match !== null) return;
+    if (this.games.has(id) && this.brokenGame(id) === null) return;
+    if (active.role === 'host') this.deps.liaison.closeSalon();
+    else this.deps.liaison.leaveSalon();
   }
 
   /** Réglages d'un jeu qui n'ont pas pu s'écrire (M-22). */
@@ -1328,7 +1346,11 @@ export class Platform {
         this.gameToast('install-invalid', '', '');
         break;
       case 'not-newer':
-        this.gameToast('install-not-newer', outcome.name, outcome.version);
+        this.gameToast(
+          this.brokenGame(outcome.id) === null ? 'install-not-newer' : 'install-older',
+          outcome.name,
+          outcome.version,
+        );
         break;
       case 'unsupported':
         this.gameToast('install-unsupported', outcome.name, '');
@@ -2231,16 +2253,30 @@ export class Platform {
 
   private brokenView({ id, name, mending, cause }: BrokenGame): BrokenGameView {
     const update = this.updateOf(id);
-    const { check } = this.updates;
-    const coming = update !== null && (update.kind !== 'failed' ? update.kind !== 'done' : false);
-    // Le téléchargement a échoué, ou le catalogue ne répond pas: la recherche recommencera d'elle-même.
-    const unreachable =
-      check.kind === 'unreachable' || (update?.kind === 'failed' && update.cause === 'download');
-    let state: BrokenGameView['state'] = 'failed';
-    if (mending || coming || check.kind === 'checking') state = 'mending';
-    else if (cause === 'disk-full') state = 'disk-full';
-    else if (unreachable && (cause === null || cause === 'no-copy')) state = 'offline';
-    return { id, name, state, update: coming ? update : null };
+    const coming = update !== null && update.kind !== 'failed' && update.kind !== 'done';
+    // Toute première recherche: on ne sait pas encore ce qui manque.
+    const first = this.updates.check.kind === 'checking' && this.lastCheck === 'never';
+    const view = { id, name, update: coming ? update : null };
+    if (mending || coming || first) return { ...view, state: 'mending' };
+    switch (cause) {
+      case 'disk-full':
+        return { ...view, state: 'disk-full' };
+      case 'locked':
+      case 'stuck':
+        return { ...view, state: 'failed', why: 'held' };
+      case 'taken':
+      case 'refused':
+      case 'unsupported':
+      case 'not-found':
+        return { ...view, state: 'failed', why: cause };
+      case null:
+      case 'no-copy':
+      case 'download':
+        // Internet n'est promis que s'il manque: la recherche recommence alors chaque minute.
+        return { ...view, state: this.lastCheck === 'unreachable' ? 'offline' : 'failed' };
+      case 'other':
+        return { ...view, state: 'failed' };
+    }
   }
 
   /** Salon d'en face que cet ordinateur ne peut pas rejoindre: le jeu y est abîmé, ou absent. */
@@ -2249,12 +2285,26 @@ export class Platform {
     if (salon === null || salon.guestJoined || this.peer === null) return null;
     const broken = this.brokenGame(salon.game.id);
     if (broken === null && this.games.has(salon.game.id)) return null;
+    const missing = this.deps.missingGame?.(salon.game.id);
     return {
       from: this.peer.profile,
       gameId: salon.game.id,
-      gameName: broken?.name ?? null,
+      gameName: broken?.name ?? missing?.name ?? null,
       broken: broken !== null,
+      reason: this.blockedReason(salon.game.id, broken, missing),
     };
+  }
+
+  private blockedReason(
+    id: string,
+    broken: BrokenGame | null,
+    missing: MissingGame | undefined,
+  ): NonNullable<BlockedInvitationView['reason']> {
+    if (broken !== null) return this.brokenView(broken).state === 'mending' ? 'mending' : 'broken';
+    const update = this.updateOf(id);
+    if (update !== null && update.kind !== 'failed') return 'downloading';
+    if (missing?.reading === true) return 'reading';
+    return missing?.unavailable === true ? 'unavailable' : 'absent';
   }
 
   private invitationView(): InvitationView | null {
@@ -3488,6 +3538,7 @@ export class Platform {
     this.stopTimers();
     this.gameHost?.destroy();
     this.deps.liaison.stopMatch(reason);
+    this.deps.recheckGames?.();
     void this.settleFailure(running);
     this.tellHostExit(running.matchId);
     this.publish();

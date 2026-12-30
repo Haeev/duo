@@ -13,9 +13,15 @@ type Installed = Extract<InstallOutcome, { ok: true }>;
 
 /**
  * Pourquoi un jeu abîmé l'est encore. `no-copy`: aucune archive ici. `taken`: remis en place, et aussitôt
- * repris. Le reste: ce que le système a répondu.
+ * repris. `refused`: paquet reçu, et mauvais. `unsupported`: il faut un Duo plus récent. `not-found`:
+ * le catalogue n'a rien pour lui. `download`: connexion perdue en route. Le reste: ce que le système a
+ * répondu.
  */
-export type BrokenCause = WriteFailure | 'no-copy' | 'taken';
+export type BrokenCause =
+  WriteFailure | 'no-copy' | 'taken' | 'refused' | 'unsupported' | 'not-found' | 'download';
+
+/** Jeu qu'Internet seul peut remettre. */
+const NETWORK_ONLY: ReadonlySet<BrokenCause> = new Set(['no-copy', 'download']);
 
 export interface BrokenGame {
   readonly id: string;
@@ -23,6 +29,16 @@ export interface BrokenGame {
   /** Une réparation locale est en cours ou va se tenter. */
   readonly mending: boolean;
   readonly cause: BrokenCause | null;
+}
+
+/** Jeu que la bibliothèque ne montre pas: ce qu'on en sait. */
+export interface MissingGame {
+  /** Ses fichiers, ou ceux de la bibliothèque, ne se sont pas encore lus. */
+  readonly reading: boolean;
+  /** Nom au catalogue, ou celui sous lequel il s'est déjà montré. */
+  readonly name: string | null;
+  /** Le catalogue, lu, ne permet pas de l'installer. */
+  readonly unavailable: boolean;
 }
 
 /** Ce que la bibliothèque attend de la plateforme. */
@@ -56,7 +72,7 @@ export interface LibraryDeps {
   /** `null`: aucune recherche en ligne. */
   readonly online: Pick<
     UpdaterDeps,
-    'catalogueUrl' | 'fetch' | 'allowUrl' | 'retryDelaysMs'
+    'catalogueUrl' | 'fetch' | 'allowUrl' | 'retryDelaysMs' | 'awaitingMs'
   > | null;
   /** Relectures et réparations (essais). */
   readonly delayMs?: number;
@@ -79,6 +95,9 @@ export interface GameLibrary {
   resume(): void;
   /** « Réessayer »: réparation locale, puis en ligne. */
   retry(): void;
+  /** Un jeu a échoué en cours de route: ses fichiers se relisent dès que Duo est au repos. */
+  recheck(): void;
+  missing(id: string): MissingGame;
   brokenGames(): ReturnType<GameShelf['brokenGames']>;
   /** Les mêmes, avec de quoi le dire au joueur. */
   brokenDetails(): readonly BrokenGame[];
@@ -94,7 +113,24 @@ export function createGameLibrary(deps: LibraryDeps): GameLibrary {
     // Relu sain, il n'est plus abîmé: cette cause-là ne se montre jamais.
     if (outcome?.ok === true) causes.set(id, 'taken');
     else if (outcome?.reason === 'io') causes.set(id, outcome.cause ?? 'other');
+    else if (outcome?.reason === 'invalid') causes.set(id, 'refused');
+    else if (outcome?.reason === 'unsupported') causes.set(id, 'unsupported');
+    // Le catalogue ne propose que plus ancien que ce qui est là.
+    else if (outcome?.reason === 'not-newer') causes.set(id, 'not-found');
     else if (outcome === null && !causes.has(id)) causes.set(id, 'no-copy');
+  };
+  const localCause = (id: string): BrokenCause => causes.get(id) ?? 'no-copy';
+  /** Recherches lancées pour réparer: les seules que la carte montre. */
+  let seeking = 0;
+  const seek = async (search: Promise<unknown> | undefined): Promise<void> => {
+    if (search === undefined) return;
+    seeking += 1;
+    try {
+      await search;
+    } finally {
+      seeking -= 1;
+      host().publish?.();
+    }
   };
 
   const scan = async (): Promise<Catalog> => {
@@ -144,6 +180,14 @@ export function createGameLibrary(deps: LibraryDeps): GameLibrary {
     journal,
   });
   const unswept = new Map<string, string>();
+  /** Posés, et pas encore montrés: un antivirus peut tenir un fichier neuf plusieurs relectures. */
+  const unshown = new Map<string, Installed>();
+  const isShown = ({ id, version }: Installed): boolean =>
+    !shelf.isBroken(id) && host().gameVersion(id) === version;
+  const mended = (id: string, version: string): void => {
+    causes.delete(id);
+    updater?.settled(id, version);
+  };
   /** Rien n'efface le jeu qui marchait avant que le neuf soit relu sain. */
   const sweep = (id: string, version: string): void => {
     if (shelf.isBroken(id) || host().gameVersion(id) !== version) return;
@@ -160,7 +204,9 @@ export function createGameLibrary(deps: LibraryDeps): GameLibrary {
     },
     // Salon ouvert, un jeu retiré le fermerait sous les joueurs.
     idle: () => host().canRereadGames(),
+    unplayed: () => host().canUpdate(),
     repair: async (id) => {
+      unshown.delete(id);
       const outcome = await installer.tryRepair(id);
       if (outcome?.ok !== true) release(id);
       note(id, outcome);
@@ -169,6 +215,7 @@ export function createGameLibrary(deps: LibraryDeps): GameLibrary {
       return true;
     },
     repaired: ({ manifest }) => {
+      mended(manifest.id, manifest.version);
       sweep(manifest.id, manifest.version);
       host().announceRepaired(manifest.name, manifest.version);
       // Écarté de la recherche en ligne le temps de sa réparation: une version neuve l'attend peut-être.
@@ -176,23 +223,37 @@ export function createGameLibrary(deps: LibraryDeps): GameLibrary {
     },
     settled: () => {
       release();
+      for (const [id, outcome] of [...unshown]) {
+        if (!isShown(outcome)) continue;
+        unshown.delete(id);
+        mended(id, outcome.version);
+        sweep(id, outcome.version);
+        host().announceInstalled(outcome);
+      }
     },
     changed: () => {
       host().publish?.();
     },
     broken: ([name = '']) => {
       host().announceUnreadable(name);
-      void updater?.checkAnew();
+      void seek(updater?.checkAnew());
     },
     journal,
     ...(deps.delayMs === undefined ? {} : { delayMs: deps.delayMs }),
   });
 
-  const afterInstall = async (outcome: InstallOutcome): Promise<void> => {
+  /** Vrai si la bibliothèque montre ce qui vient d'être posé. */
+  const afterInstall = async (outcome: InstallOutcome): Promise<boolean> => {
     if (outcome.ok) {
       await shelf.refresh();
-      sweep(outcome.id, outcome.version);
+      if (isShown(outcome)) {
+        mended(outcome.id, outcome.version);
+        sweep(outcome.id, outcome.version);
+        return true;
+      }
+      if (!shelf.isBroken(outcome.id)) unshown.set(outcome.id, outcome);
     } else if (outcome.reason === 'not-newer') await shelf.present(outcome.id, outcome.version);
+    return false;
   };
 
   const updater =
@@ -215,9 +276,16 @@ export function createGameLibrary(deps: LibraryDeps): GameLibrary {
           onStatus: (snapshot) => {
             host().setUpdates(snapshot);
           },
+          onFailed: (id, cause) => {
+            // Coupé en route, il reste ce qui empêche la réparation d'ici.
+            if (cause !== 'download' || NETWORK_ONLY.has(localCause(id))) causes.set(id, cause);
+          },
+          awaitsNetwork: () =>
+            shelf
+              .brokenGames()
+              .some(({ id, mending }) => !mending && NETWORK_ONLY.has(localCause(id))),
           onInstalled: async (outcome) => {
-            await afterInstall(outcome);
-            if (!shelf.isBroken(outcome.id)) host().announceInstalled(outcome);
+            if (await afterInstall(outcome)) host().announceInstalled(outcome);
           },
           journal,
         });
@@ -249,8 +317,8 @@ export function createGameLibrary(deps: LibraryDeps): GameLibrary {
       });
       // Une nouvelle pose vaut une nouvelle chance, et un nouvel avis si l'antivirus la reprend.
       if (outcome.ok) shelf.forget(outcome.id);
-      await afterInstall(outcome);
-      return outcome.ok && shelf.isBroken(outcome.id) ? null : outcome;
+      const seen = await afterInstall(outcome);
+      return outcome.ok && !seen ? null : outcome;
     },
     resume: () => {
       for (const [id, version] of [...unswept]) {
@@ -262,17 +330,44 @@ export function createGameLibrary(deps: LibraryDeps): GameLibrary {
     retry: () => {
       // D'abord: elle oublie les paquets écartés, et laisse de côté ce qui se répare d'ici.
       causes.clear();
-      void updater?.retry();
+      void seek(updater?.retry());
       shelf.retry();
+    },
+    recheck: () => {
+      shelf.recheck();
+    },
+    missing: (id) => {
+      const offer = updater?.offer(id) ?? null;
+      const known = shelf.nameOf(id);
+      return {
+        reading: shelf.isReading(id),
+        name: known === id ? (offer?.name ?? null) : known,
+        unavailable:
+          offer !== null && (!offer.usable || (causes.has(id) && causes.get(id) !== 'download')),
+      };
     },
     brokenGames: () => shelf.brokenGames(),
     brokenDetails: () =>
-      shelf.brokenGames().map(({ id, mending }) => ({
-        id,
-        name: shelf.nameOf(id),
-        mending,
-        cause: causes.get(id) ?? null,
-      })),
+      shelf.brokenGames().map(({ id, mending }) => {
+        const online = updater?.isOnline() === true;
+        const offer = updater?.offer(id) ?? null;
+        const local = causes.get(id) ?? null;
+        // Le catalogue a répondu: ce n'est plus Internet qui manque.
+        const cause: BrokenCause | null =
+          !online || !NETWORK_ONLY.has(local ?? 'no-copy')
+            ? local
+            : offer?.name === null
+              ? 'not-found'
+              : offer?.usable === false
+                ? 'unsupported'
+                : local;
+        return {
+          id,
+          name: shelf.nameOf(id) === id ? (offer?.name ?? id) : shelf.nameOf(id),
+          mending: mending || (seeking > 0 && updater?.snapshot().check.kind === 'checking'),
+          cause,
+        };
+      }),
     causeOf: (id) => causes.get(id) ?? null,
   };
 }

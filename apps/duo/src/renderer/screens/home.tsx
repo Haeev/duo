@@ -196,6 +196,15 @@ function Library({ state }: { state: AppState }): JSX.Element {
     void send('library:opened', null);
   }, []);
   const grid = useRef<HTMLDivElement>(null);
+  /** Carte abîmée qui a le focus: réparée, elle le passe à la carte saine du même jeu. */
+  const watched = useRef<string | null>(null);
+  useEffect(() => {
+    if (watched.current === null || document.activeElement !== document.body) return;
+    // Encore grisée par une vérification, elle ne le prend pas: nouvel essai à l'état suivant.
+    grid.current
+      ?.querySelector<HTMLElement>(`[data-testid="jeu-${CSS.escape(watched.current)}"]`)
+      ?.focus();
+  });
   useEscape(() => {
     markScreenChange();
     tab.value = 'home';
@@ -223,14 +232,24 @@ function Library({ state }: { state: AppState }): JSX.Element {
   return (
     <section class="bibliotheque" data-testid="ecran-bibliotheque">
       <h1 class="titre-1">{t.bibliotheque.titre}</h1>
-      <p class="corps-grand texte-second">{subtitle}</p>
+      {(state.games.length > 0 || broken.length === 0) && (
+        <p class="corps-grand texte-second">{subtitle}</p>
+      )}
       <AppUpdateBanner update={state.appUpdate} />
       {state.games.length === 0 && broken.length === 0 ? (
         <p class="carte" data-testid="bibliotheque-vide">
           {t.bibliotheque.vide}
         </p>
       ) : (
-        <div class="grille-jeux" ref={grid} onKeyDown={onArrow}>
+        <div
+          class="grille-jeux"
+          ref={grid}
+          onKeyDown={onArrow}
+          onFocusIn={(event) => {
+            const card = (event.target as HTMLElement).closest<HTMLElement>('[data-abime]');
+            watched.current = card?.dataset.abime ?? null;
+          }}
+        >
           {state.games.map((game, index) => {
             const reason = gateReason(gateFor(game, state.updateCheck));
             return (
@@ -401,6 +420,7 @@ function BlockedInvitationBanner({
       class="bandeau-invitation bandeau-bloque panneau"
       role="dialog"
       aria-labelledby="invitation-titre"
+      aria-describedby="invitation-raison"
       data-testid="invitation-bloquee"
     >
       <PlayerSymbol color={invitation.from.color} size={48} />
@@ -408,7 +428,9 @@ function BlockedInvitationBanner({
         <h2 id="invitation-titre" class="titre-3">
           {t.invitation.titre(invitation.from.pseudo)}
         </h2>
-        <p data-testid="invitation-bloquee-raison">{blockedReason(invitation)}</p>
+        <p id="invitation-raison" data-testid="invitation-bloquee-raison">
+          {blockedReason(invitation)}
+        </p>
       </div>
       <div class="bandeau-actions">
         <button
@@ -445,8 +467,25 @@ function BlockedInvitationBanner({
   );
 }
 
-function blockedReason({ broken, gameName, from }: BlockedInvitationView): string {
-  return broken && gameName !== null ? t.abime.invitation(gameName, from.pseudo) : t.abime.absent;
+function blockedReason({ broken, reason, gameName, from }: BlockedInvitationView): string {
+  if (broken && gameName !== null) {
+    const text = reason === 'mending' ? t.abime.invitationRepare : t.abime.invitation;
+    return `${text(gameName, from.pseudo)} ${t.abime.sauvegardes}`;
+  }
+  switch (reason) {
+    case 'reading':
+      return t.abime.enLecture(from.pseudo);
+    case 'downloading':
+      return t.abime.enRoute(gameName, from.pseudo);
+    case 'unavailable':
+      return t.abime.indisponible;
+    case 'absent':
+    case 'broken':
+    case 'mending':
+    case undefined:
+      break;
+  }
+  return t.abime.absent;
 }
 
 export function Launcher({ state, profile }: { state: AppState; profile: Profile }): JSX.Element {

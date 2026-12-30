@@ -5,7 +5,12 @@ import type { JSX } from 'preact';
 import { send } from '../bridge';
 import { de, fr, percent } from '../textes';
 import type { GameSummary } from '../../shared/state';
-import { launchGate, type LaunchGate, type UpdateCheckView } from '../../shared/updates';
+import {
+  launchGate,
+  type GameUpdateView,
+  type LaunchGate,
+  type UpdateCheckView,
+} from '../../shared/updates';
 
 export const majTextes = {
   progression: (game: string, version: string, value: number): string =>
@@ -14,6 +19,11 @@ export const majTextes = {
     fr`Mise à jour ${de(game)} vers ${version} : en attente`,
   installation: (game: string, version: string): string =>
     fr`Mise à jour ${de(game)} vers ${version} : installation`,
+  /** Jeu abîmé: la même version revient, ce n'est pas une mise à jour. */
+  remise: (game: string, value: number): string =>
+    fr`Téléchargement ${de(game)} : ${percent(value)}`,
+  remiseAttente: (game: string): string => fr`Téléchargement ${de(game)} : en attente`,
+  remiseInstallation: (game: string): string => fr`Installation ${de(game)}`,
   aJour: (game: string, version: string): string => fr`${game} est à jour (version ${version}).`,
   echec: (game: string, version: string): string =>
     fr`La mise à jour ${de(game)} vers ${version} n'a pas pu se faire. Vérifie la connexion à Internet, puis réessaie.`,
@@ -46,10 +56,32 @@ export function gateReason(gate: LaunchGate): string | null {
   }
 }
 
+/** Ce que fait Duo, en une ligne. */
+function progressLabel(
+  name: string,
+  update: Extract<GameUpdateView, { kind: 'available' | 'downloading' | 'installing' }>,
+  mends: boolean,
+): string {
+  switch (update.kind) {
+    case 'downloading':
+      return mends
+        ? majTextes.remise(name, update.progress)
+        : majTextes.progression(name, update.version, update.progress);
+    case 'installing':
+      return mends
+        ? majTextes.remiseInstallation(name)
+        : majTextes.installation(name, update.version);
+    case 'available':
+      return mends ? majTextes.remiseAttente(name) : majTextes.attente(name, update.version);
+  }
+}
+
 export function UpdateBanner({
   game,
+  mends = false,
 }: {
   game: Pick<GameSummary, 'id' | 'name' | 'version' | 'update'>;
+  mends?: boolean;
 }): JSX.Element | null {
   const update = game.update;
   if (update === null) return null;
@@ -60,12 +92,7 @@ export function UpdateBanner({
     case 'installing': {
       const value =
         update.kind === 'downloading' ? update.progress : update.kind === 'installing' ? 1 : 0;
-      const label =
-        update.kind === 'downloading'
-          ? majTextes.progression(game.name, update.version, value)
-          : update.kind === 'installing'
-            ? majTextes.installation(game.name, update.version)
-            : majTextes.attente(game.name, update.version);
+      const label = progressLabel(game.name, update, mends);
       return (
         <div class="bandeau-maj" role="status" data-testid={testId} data-etat={update.kind}>
           <p class="petit">{label}</p>

@@ -59,6 +59,12 @@ export interface BrokenGameView {
   /** Identifiant du jeu quand son manifeste est perdu. */
   readonly name: string;
   readonly state: 'mending' | 'disk-full' | 'offline' | 'failed';
+  /**
+   * Avec `failed`, ce que Duo sait de la cause. `held`: fichiers tenus par un autre programme. `taken`:
+   * remis, et repris aussitôt. `refused`: paquet reçu, et mauvais. `unsupported`: il faut un Duo plus
+   * récent. `not-found`: rien au catalogue ne le répare.
+   */
+  readonly why?: 'held' | 'taken' | 'refused' | 'unsupported' | 'not-found';
   readonly update: GameUpdateView | null;
 }
 
@@ -69,6 +75,11 @@ export interface BlockedInvitationView {
   /** `null`: jeu absent d'ici, dont le nom est inconnu. */
   readonly gameName: string | null;
   readonly broken: boolean;
+  /**
+   * `reading`: Duo n'a pas fini de lire ses jeux. `downloading`: il arrive. `absent`: il viendra avec
+   * Internet. `unavailable`: Duo ne peut pas le télécharger. `mending`, `broken`: voir sa carte.
+   */
+  readonly reason?: 'reading' | 'downloading' | 'absent' | 'unavailable' | 'mending' | 'broken';
 }
 
 export type PeerView =
@@ -480,6 +491,8 @@ export type GameToastKind =
   | 'game-installed'
   | 'install-invalid'
   | 'install-not-newer'
+  /** Jeu abîmé: le fichier choisi est plus ancien que lui. */
+  | 'install-older'
   | 'install-unsupported'
   | 'install-busy'
   | 'install-failed'
