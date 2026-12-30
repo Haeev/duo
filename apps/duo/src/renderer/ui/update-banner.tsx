@@ -59,6 +59,11 @@ export const majTextes = {
   /** L'archive reçue ne correspond pas à l'empreinte du catalogue: rien n'a été installé. */
   echecIntegrite: (game: string, version: string, installed: string): string =>
     fr`Le fichier de la mise à jour ${de(game)} vers ${version} est arrivé abîmé : Duo ne l'a pas installé. Ta version ${installed} reste jouable ; tu peux réessayer le téléchargement.`,
+  /** Au salon entre deux versions: celle d'ici ne permet pas de jouer avec l'autre. */
+  maintenantAbime: (game: string, version: string, host: boolean): string =>
+    host
+      ? fr`Le fichier de la mise à jour ${de(game)} vers ${version} est arrivé abîmé : Duo ne l'a pas installé. Réessaie, ou installe le jeu depuis un fichier : ferme le salon, puis ouvre la bibliothèque.`
+      : fr`Le fichier de la mise à jour ${de(game)} vers ${version} est arrivé abîmé : Duo ne l'a pas installé. Réessaie, ou installe le jeu depuis un fichier : quitte le salon, puis ouvre la bibliothèque.`,
   reessayer: 'Réessayer',
   maintenant: 'Mettre à jour maintenant',
   maintenantHorsLigne: (host: boolean): string =>
@@ -149,6 +154,8 @@ function nowReason(
 ): string | null {
   if (gap.settling === true) return majTextes.maintenantTenue(gap.peerVersion);
   if (isOffline(check)) return majTextes.maintenantHorsLigne(host);
+  if (game.update?.kind === 'failed' && game.update.cause === 'integrity')
+    return majTextes.maintenantAbime(game.name, game.update.version, host);
   if (game.update?.kind === 'failed') return failureText(game, game.update, check);
   if (check.kind === 'unreachable') return majTextes.maintenantServeur(host);
   if (gap.notFound === true) return majTextes.maintenantIntrouvable(gap.peerVersion, host);

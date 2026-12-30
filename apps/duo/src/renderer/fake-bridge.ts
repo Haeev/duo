@@ -418,6 +418,9 @@ function scenarioState(name: string | null): AppState {
     case 'salon-versions-introuvable':
     case 'salon-versions-refus':
     case 'salon-versions-refus-hors-ligne':
+    case 'salon-versions-fichier-abime':
+    case 'salon-versions-fichier-abime-hote':
+    case 'salon-versions-aboutit':
       return {
         ...BASE,
         updateCheck:
@@ -428,6 +431,20 @@ function scenarioState(name: string | null): AppState {
         ...(name === 'salon-versions-duo-dernier' ? { duoIsLatest: true } : {}),
         salon: {
           ...SALON,
+          ...(name === 'salon-versions-fichier-abime-hote' ? { role: 'host' as const } : {}),
+          ...(name.startsWith('salon-versions-fichier-abime')
+            ? {
+                game: {
+                  ...GAME,
+                  update: {
+                    kind: 'failed',
+                    version: '1.1.0',
+                    playAnyway: false,
+                    cause: 'integrity',
+                  },
+                },
+              }
+            : {}),
           ...(name === 'salon-versions-echec' || name.startsWith('salon-versions-refus')
             ? {
                 game: {
@@ -1248,6 +1265,21 @@ export function createFakeBridge(scenario: string | null): DuoApi {
       (globalThis as { __fauxPontArguments?: unknown[] }).__fauxPontArguments?.push(arg);
       switch (channel) {
         case 'update:retry':
+          // Au salon, la mise à jour demandée passe par ses trois états, puis l'écart se referme.
+          if (scenario === 'salon-versions-aboutit' && state.salon !== null) {
+            const { salon } = state;
+            const step = (game: GameSummary, more: Partial<SalonView> = {}): void => {
+              if (state.salon !== null) update({ ...state, salon: { ...salon, ...more, game } });
+            };
+            step({ ...GAME, update: { kind: 'downloading', version: '1.1.0', progress: 0.4 } });
+            setTimeout(() => {
+              step({ ...GAME, update: { kind: 'installing', version: '1.1.0' } });
+            }, 200);
+            setTimeout(() => {
+              const update = { kind: 'done', version: '1.1.0' } as const;
+              step({ ...GAME, version: '1.1.0', update }, { versionGap: null });
+            }, 400);
+          }
           // Premier essai raté, second réussi: ce qu'un joueur voit défiler sur la carte.
           if (scenario === 'jeu-abime-retenu' && state.brokenGames?.[0] !== undefined) {
             const game = state.brokenGames[0];
