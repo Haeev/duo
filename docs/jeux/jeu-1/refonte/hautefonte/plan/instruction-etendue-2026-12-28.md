@@ -341,7 +341,7 @@ NON VÉRIFIÉ: lecture seule, donc ni test, ni fabrication, ni image. Poids, dur
 - Découpage du lot par quartier chargé à l'approche: possible, mais il remplace PlaceContent en cours de partie, vide tous les caches, refait TiledPlace et demande un accord des deux machines avant d'ouvrir le quartier. 6 à 8 jours et des pannes à deux difficiles à reproduire. À ne pas faire sans mesure qui l'impose.
 - Relief: un quartier bâti à plat puis relevé de 24 à 30 m plus tard redemandera les planches, l'occultation et les murs. Les Escaliers sont le seul endroit où deux niveaux se rejoignent à pied; les tunnels du tram passent sous des maisons, donc en décor ou en scène seulement (règle « un seul sol praticable par case », ADR 0028).
 - Un plan unique pour quatre quartiers: deux sous-sessions ne peuvent pas modifier mobilier.json en même temps. Construire un quartier à la fois, ou découper les fichiers source par quartier.
-- Budget des décors d'Hautefonte (2,5 Mo, 6 fichiers): dépassé d'environ 1,9 Mo par les 99 modèles neufs, quelle que soit l'option (plan/quartiers/README.md, section 4).
+- Budget des décors d'Hautefonte: porté à 5 Mo pour la ville entière (décision du client du 2026-12-29, ADR 0029 amendé). Les 99 modèles neufs y tiendraient de justesse, quelle que soit l'option (plan/quartiers/README.md, section 4).
 
 ### Coût sur la machine
 

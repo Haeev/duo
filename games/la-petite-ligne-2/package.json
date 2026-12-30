@@ -18,6 +18,7 @@
     "coherence": "node outils/coherence.ts",
     "analyser": "node outils/analyser.ts",
     "circulation": "node outils/circulation-sim.ts",
+    "densite:vivante": "vitest run tests/densite-vivante.test.ts -u",
     "pourquoi": "node outils/controle-pourquoi.ts",
     "partition": "node outils/partition-air.ts",
     "verifier-carnet": "node outils/verifier-carnet.ts",

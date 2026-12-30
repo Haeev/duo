@@ -41,7 +41,7 @@ import type {
   PairingRequestView,
 } from '../shared/state';
 import type { GameStorageFiles } from './data/game-storage';
-import { TIMINGS, type Timings } from './config/delais';
+import { PLAY_CLOCK, TIMINGS, type Timings } from './config/delais';
 import { HistorySync } from './data/history-sync';
 import { resultOf, type HistoryEntry, type LocalHistory } from './data/local-history';
 import {
@@ -120,6 +120,9 @@ const PLATFORM_MAX_SAVE_BYTES = 33_554_432;
 const HISTORY_SHOWN = 3;
 /** Entrées de la fenêtre de tout l'historique, au plus. */
 const HISTORY_FULL = 500;
+/** Relectures d'une séance tenue par un autre programme, de plus en plus espacées. */
+const HISTORY_RETRY_MS = 2000;
+const HISTORY_RETRY_MAX_MS = 60_000;
 /** Première version, après la 0.4.0 publiée, qui tient la même partie sur les deux ordinateurs. */
 const SHARES_SAVES_SINCE = '0.4.1';
 type FoundNote = Extract<SaveNoteView, { kind: 'found' }>;
@@ -415,6 +418,7 @@ export class Platform {
   private blocked: { next: (() => Promise<unknown>) | null } | null = null;
   /** Historique demandé pendant une lecture: à relire ensuite. */
   private readonly historyStale = new Set<string>();
+  private readonly historyRetries = new Map<string, number>();
   private lastLayer: PlatformLayer['kind'] | null = null;
   private liaisonStarted = false;
   private window: AppWindow | null = null;
@@ -2477,8 +2481,9 @@ export class Platform {
     }
   }
 
+  /** Horloge du temps joué: celle du processus, qu'une remise à l'heure du système ne recule pas. */
   private now(): number {
-    return (this.deps.now ?? Date.now)();
+    return this.deps.now?.() ?? performance.timeOrigin + performance.now();
   }
 
   private playedMs(running: RunningMatch): number {
@@ -2959,8 +2964,12 @@ export class Platform {
     void this.deps.history
       .all(gameId)
       .then(
-        (all) => {
-          const entries = all;
+        (entries) => {
+          if (this.deps.history.isPartial(gameId)) {
+            this.retryHistory(gameId);
+            // Un total complet vaut mieux qu'une lecture où il manque une séance.
+            if (this.historyCache.has(gameId)) return;
+          } else this.historyRetries.delete(gameId);
           const elsewhere = (entry: HistoryEntry): boolean => !this.together(entry);
           this.historyCache.set(gameId, {
             items: entries
@@ -2982,6 +2991,18 @@ export class Platform {
         if (this.historyStale.delete(gameId)) this.loadHistory(gameId);
         this.publish();
       });
+  }
+
+  /** Fichier de séance tenu par un autre programme: le total se refait dès qu'il se libère. */
+  private retryHistory(gameId: string): void {
+    const tries = this.historyRetries.get(gameId) ?? 0;
+    this.historyRetries.set(gameId, tries + 1);
+    setTimeout(
+      () => {
+        if (this.closing === null) this.loadHistory(gameId);
+      },
+      Math.min(HISTORY_RETRY_MAX_MS, HISTORY_RETRY_MS * 2 ** tries),
+    ).unref();
   }
 
   /**
@@ -3023,6 +3044,7 @@ export class Platform {
       role: running.role,
       endedAt: new Date().toISOString(),
       durationMs: Math.max(0, end.durationMs),
+      measured: true,
       reason: end.reason,
       outcome: end.summary?.outcome ?? null,
       progress: end.summary?.progress ?? null,
@@ -3128,7 +3150,16 @@ export class Platform {
     };
   }
 
-  private finishRunning(running: RunningMatch, end: MatchEnd | null): void {
+  /** Invité: la durée dite par l'hôte, sauf si elle compte une veille ou une coupure (Duo 0.4). */
+  private measuredEnd(running: RunningMatch, end: MatchEnd): MatchEnd {
+    const here = this.playedMs(running);
+    return running.role === 'guest' && end.durationMs > here + PLAY_CLOCK.hostMarginMs
+      ? { ...end, durationMs: here }
+      : end;
+  }
+
+  private finishRunning(running: RunningMatch, told: MatchEnd | null): void {
+    const end = told === null ? null : this.measuredEnd(running, told);
     this.running = null;
     this.pendingStop = null;
     this.beginEvening(running);
