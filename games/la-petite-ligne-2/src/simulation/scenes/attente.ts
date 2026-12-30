@@ -386,6 +386,8 @@ export type WayBack =
       readonly hint: string;
       /** La scène en cours, que l'autre tient à son poste: tant qu'il y est, rien ne reprend. */
       readonly heldBy: SceneDef | null;
+      /** La scène en cours, que ce joueur-ci tient à son poste. */
+      readonly holding: SceneDef | null;
     }
   | {
       readonly kind: 'other';
@@ -406,8 +408,14 @@ export function wayBack(look: Place, def: SceneDef, run: Called, me: PlayerIndex
   if (!canCutIn(look, run, beat))
     return playing === undefined ? { kind: 'over' } : { kind: 'after', current: playing };
   const mine = pendingParts(run, beat, me)[0];
-  if (mine !== undefined) return { kind: 'mine', hint: mine.hint, heldBy: heldByOther(look, me) };
   const other = me === 0 ? 1 : 0;
+  if (mine !== undefined)
+    return {
+      kind: 'mine',
+      hint: mine.hint,
+      heldBy: heldByOther(look, me),
+      holding: heldByOther(look, other),
+    };
   const theirs = pendingParts(run, beat, other)[0];
   return theirs === undefined
     ? { kind: 'over' }

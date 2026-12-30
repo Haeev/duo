@@ -92,13 +92,22 @@ export function pausedText(
   const way = wayBack({ world, content }, def, run, me);
   const other = me === 0 ? 1 : 0;
   const texts = HISTOIRE_TEXTS.scene.pausedCall;
-  const held = way.kind === 'mine' ? way.heldBy : way.kind === 'other' ? way.holding : null;
+  const heldBy = way.kind === 'mine' ? way.heldBy : null;
+  const holding = way.kind === 'mine' || way.kind === 'other' ? way.holding : null;
+  const held = heldBy ?? holding;
   const back = returnOf(content, place, scene, world.common.day, world);
   let call: string = texts[way.kind];
-  if (held !== null) call = way.kind === 'other' ? texts.otherHeld : texts.mineHeld;
+  if (holding !== null)
+    call =
+      way.kind === 'other'
+        ? texts.otherHeld
+        : heldBy === null
+          ? texts.mineHolding
+          : texts.bothHolding;
+  else if (heldBy !== null) call = texts.mineHeld;
   if (way.kind === 'after' && back !== null && back.date !== null) call = texts.afterFeast;
   // Une consigne finit déjà par son point, entre guillemets aussi.
-  const stop = way.kind === 'other' || (way.kind === 'mine' && held === null) ? '' : '.';
+  const stop = /\{consigne\}(\u00a0»)?$/u.test(call) ? '' : '.';
   return fill(call + stop + HISTOIRE_TEXTS.scene.pausedAgain[againKey(back)], {
     autre: (way.kind === 'after' ? way.current : held)?.title ?? '',
     titre: def.title,

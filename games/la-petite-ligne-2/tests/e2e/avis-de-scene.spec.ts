@@ -1,0 +1,95 @@
+// L'avis d'une scène (`.scene-missed`) dans le vrai jeu: trois lignes au plus à toute largeur, et il ne
+// croise ni l'horloge, ni les besoins, ni le souffle, ni le rappel, ni la fête, ni la carte des consignes,
+// ni la barre, ni le personnage (QE07, VN03, VN04). Avec les plus longs textes que le jeu compose.
+import { expect, test } from '@playwright/test';
+import { settle } from '../aides-e2e/contenu';
+import { startDuo } from '../aides-e2e/duo';
+import { crossings, pin, scaleTo, type Part } from '../aides-e2e/haut-de-lecran';
+
+const DATE = 'rendez-vous l’an prochain, le\u00a013 de l’automne (jour\u00a0111), à\u00a010\u00a0h';
+/** Les titres et consignes les plus longs des scènes à heure, et un prénom de douze lettres. */
+const LONGEST = {
+  bloque:
+    '«\u00a0La main dans la pâte\u00a0»\u00a0: l’heure est passée. Quitte «\u00a0La répétition de la fanfare\u00a0» et appelle Maximilienne, la scène l’attend\u00a0: «\u00a0Va au portillon de la berge et barre le passage: appuie et tiens.\u00a0» Sinon, rendez-vous à\u00a023\u00a0h.',
+  'après, fête': `«\u00a0Les marmites de la place\u00a0»\u00a0: l’heure est passée. Finissez vite «\u00a0La répétition de la fanfare\u00a0». Sinon, fête manquée\u00a0: ${DATE}.`,
+  arrêt: `«\u00a0Les marmites de la place\u00a0»\u00a0: l’heure est passée avant la fin. Ni vote, ni clôture, ni récompense cette fois\u00a0: ${DATE}.`,
+} as const;
+
+test('l’avis d’une scène tient en trois lignes et ne couvre rien', async ({ browser }) => {
+  test.setTimeout(400_000);
+  const duo = await startDuo(browser, 'avis-de-scene', { save: 'aubrune-recette' });
+  const { guest } = duo;
+  await settle(duo, 'aubrune');
+  const gi = await guest.local();
+  for (const need of ['hunger', 'sleep', 'hygiene'] as const) await duo.setNeed(gi, need, 0);
+  await expect(guest.game().locator('.lpl-ui .need--zero')).toHaveCount(3, { timeout: 20_000 });
+  // La couche des scènes naît avec la première: posée ici, avec les mêmes classes.
+  await guest.game().evaluate(() => {
+    const layer = document.querySelector('.lpl-ui');
+    if (layer?.querySelector(':scope > .scene-missed') === null)
+      layer.insertAdjacentHTML('beforeend', '<p class="scene-missed" hidden></p>');
+    layer?.insertAdjacentHTML(
+      'beforeend',
+      // Haute comme celle des leviers, deux rôles sur deux lignes, relevée en jeu.
+      '<div class="scene-layer"><section class="scene-card" style="height: 11.125rem"></section></div>',
+    );
+    const parts = {
+      lead: 'En ce moment :',
+      nom: 'Fête des barrières fleuries',
+      detail: 'Au passage à niveau, jusqu’à 22 h',
+    };
+    for (const [name, text] of Object.entries(parts)) {
+      const node = document.querySelector(`.lpl-ui .annonce__${name}`);
+      if (node !== null) node.textContent = text;
+    }
+  });
+  const all: string[] = [];
+  for (const scene of [false, true])
+    for (const width of [960, 1280, 1536])
+      for (const zoom of [1, 1.15]) {
+        await guest.page.setViewportSize({ width, height: Math.round((width * 9) / 16) });
+        await scaleTo(guest, zoom);
+        // Pendant une scène, le rappel et la fête attendent (`screenTaken`).
+        await pin(guest, { rappel: !scene, fête: !scene, endurance: true, barre: true });
+        await pin(guest, { 'avis de scène': true });
+        await pin(guest, { consignes: scene });
+        for (const [name, text] of Object.entries(LONGEST)) {
+          const lines = await guest.game().evaluate(
+            ([said, on]) => {
+              const layer = document.querySelector<HTMLElement>('.lpl-ui');
+              const node = layer?.querySelector<HTMLElement>(':scope > .scene-missed');
+              if (layer === null || node === null || node === undefined) return 99;
+              // `index.ts` pose cette classe à chaque image: on la tient.
+              Reflect.deleteProperty(layer.classList, 'toggle');
+              const toggle = layer.classList.toggle.bind(layer.classList);
+              toggle('lpl-ui--scene', on);
+              Object.defineProperty(layer.classList, 'toggle', {
+                configurable: true,
+                value: (c: string, force?: boolean) =>
+                  c === 'lpl-ui--scene' ? on : toggle(c, force),
+              });
+              node.textContent = said;
+              const style = getComputedStyle(node);
+              const inner =
+                node.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+              const line = parseFloat(style.lineHeight) || parseFloat(style.fontSize) * 1.4;
+              return Math.round(inner / line);
+            },
+            [text, scene] as const,
+          );
+          const at = `${scene ? 'en scène' : 'hors scène'} ${String(width)} x${String(zoom)} ${name}`;
+          if (lines > 3) all.push(`${at}: ${String(lines)} lignes`);
+          const parts: Part[] = ['avis de scène', 'horloge', 'besoins', 'endurance', 'personnage'];
+          parts.push(
+            ...(scene ? (['consignes'] as const) : (['rappel', 'fête', 'barre'] as const)),
+          );
+          for (const pair of await crossings(guest, gi, parts))
+            if (pair.includes('avis de scène')) all.push(`${at}: ${pair}`);
+          if (name === 'bloque')
+            await guest.shot(`${scene ? 'scene' : 'libre'}-${String(width)}-${String(zoom)}`);
+        }
+      }
+  expect(all).toEqual([]);
+  expect(duo.errors).toEqual([]);
+  await duo.close();
+});

@@ -86,6 +86,9 @@ export const HISTOIRE_TEXTS = {
     pausedCall: {
       /** Aller à son rendez-vous la rouvre. */
       mine: '« {titre} » : l’heure est passée. {consigne}',
+      /** De même, mais c'est lui, ou eux deux, qui tiennent la scène en cours à leur poste. */
+      mineHolding: '« {titre} » : l’heure est passée. Quitte « {autre} ». {consigne}',
+      bothHolding: '« {titre} » : l’heure est passée. Quittez « {autre} ». {consigne}',
       /** De même, mais l'autre tient la scène en cours. */
       mineHeld: '« {titre} » : l’heure est passée. {consigne} {nom} doit quitter « {autre} »',
       /** Sa part est faite: tout dépend de l'autre, et de sa consigne. */
