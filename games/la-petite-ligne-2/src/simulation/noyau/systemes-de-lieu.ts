@@ -4,11 +4,12 @@
  * s'exécute alors à chaque pas avec les autres (`placeSystems`, à son rang dans `SYSTEMS`).
  */
 import { crowdSystem } from '../foule/porte';
+import { restaurant } from '../service/porte';
 import { tram } from '../tramway/porte';
 import type { PlaceSystem } from './systeme-de-lieu';
 import type { GameSystem } from './systemes';
 
-const DOORS: readonly PlaceSystem[] = [crowdSystem, tram];
+const DOORS: readonly PlaceSystem[] = [crowdSystem, tram, restaurant];
 
 const registry = new Map(DOORS.map((door) => [door.id, door]));
 

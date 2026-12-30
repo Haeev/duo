@@ -173,6 +173,7 @@ it('fabrique « etoiles-couple »: la dame, le petit garçon qui la copie, les d
           s.clients.some((m) => m.id === c.copies && m.table !== null && m.state !== 'gone'),
       ),
     beside('amoureux', 40),
+    { seed: 3 },
   );
 }, 60_000);
 
@@ -182,10 +183,18 @@ it('fabrique « etoiles-presse »: le pressé et le critique à table, un ticket
     (s) =>
       seated(s, 'presse') &&
       s.clients.some((c) => c.type === 'critique' && c.table !== null && c.state !== 'gone') &&
-      s.tickets.some((t) => t.changed && t.state === 'todo') &&
-      s.tickets.length >= 3,
-    beside('presse', 10),
-    { seed: 9 },
+      s.tickets.some((t) => t.state === 'todo') &&
+      s.tickets.length >= 2,
+    (sim) => {
+      beside('presse', 10)(sim);
+      // Un client vient de changer d'avis: la coïncidence des trois est trop rare pour l'attendre.
+      const state = sim.world.places.hautefonte?.service;
+      const ticket = state?.tickets.find((t) => t.state === 'todo');
+      const client = state?.clients.find((c) => c.id === ticket?.client);
+      if (ticket === undefined || client === undefined) throw new Error('aucun ticket à corriger');
+      client.plain = !client.plain;
+      Object.assign(ticket, { plain: client.plain, changed: true });
+    },
   );
 }, 60_000);
 
@@ -258,6 +267,8 @@ it('fabrique « etoiles-double »: deux tickets du même plat à cuire, la cuisi
           c.since += later;
         }
     },
+    // Relevé du 2026-12-29: les cinq premières graines n'ont pas ce moment.
+    { seed: 6 },
   );
   // Le temps de charger la partie, le cuisinier se voit toujours offrir les deux.
   for (let second = 0; second < 20; second++) {

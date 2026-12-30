@@ -77,7 +77,7 @@ export const TicketSchema = v.strictObject({
   orphan: v.boolean(),
   /** Son client a changé d'avis (une fois au plus): la cuisine le voit sur le papier. */
   changed: v.boolean(),
-  /** La salle l'a relancé: il passe avant les autres. */
+  /** La salle l'a relancé: la cuisine le voit marqué. */
   rushed: v.boolean(),
 });
 export type ServiceTicket = v.InferOutput<typeof TicketSchema>;
@@ -126,11 +126,16 @@ export const ServiceStateSchema = v.strictObject({
   phase: v.picklist(['gathering', 'open']),
   posts: Pair(v.nullable(PostSchema)),
   stars: v.pipe(IntSchema, v.minValue(1), v.maxValue(5)),
+  /** Joué à la plus haute étoile ouverte: réussi, il compte pour la suivante. */
+  ranked: v.boolean(),
   /** Pas de l'ouverture et de la fermeture prévue, moitié du service comprise entre les deux. */
   start: TickSchema,
   end: TickSchema,
   /** Le patron a crié la mi-service. */
   halfTold: v.boolean(),
+  /** Le patron a crié la dernière demi-minute, et ce qu'on y a rangé. */
+  closing: v.boolean(),
+  tidied: Count,
   /** Le toast du patron est porté (créneaux `toast`). */
   toasted: v.boolean(),
   /** L'ardoise du jour (recettes). */
@@ -143,7 +148,11 @@ export const ServiceStateSchema = v.strictObject({
   ),
   clients: v.pipe(v.array(ClientSchema), v.maxLength(24)),
   tickets: v.pipe(v.array(TicketSchema), v.maxLength(24)),
+  /** Le prochain numéro crié, et ceux qui restent dans le paquet mélangé: rien n'y suit l'ordre des commandes. */
   nextTicket: Number_,
+  deck: v.pipe(v.array(Number_), v.maxLength(60)),
+  /** Ce que chacun a choisi aux flèches: un ticket à cuire, une assiette à prendre; `null`: le premier. */
+  pick: Pair(v.nullable(Number_)),
   plates: v.strictObject({ clean: Count, dirty: Count }),
   /** Garnitures coupées d'avance, prêtes à poser. */
   garnishes: Count,
@@ -163,11 +172,27 @@ export const ServiceStateSchema = v.strictObject({
     calm: Count,
     tips: CentsSchema,
     swaps: Count,
+    /** Ce que chacun a fait de bien, pour sa ligne de la carte de fin. */
+    by: Pair(
+      v.strictObject({
+        orders: Count,
+        served: Count,
+        smiles: Count,
+        dishes: Count,
+        perfect: Count,
+        washed: Count,
+      }),
+    ),
   }),
   /** L'assiette oubliée qui ressort aujourd'hui. */
   bell: v.nullable(v.strictObject({ dish: IdSchema, state: v.picklist(BELL_STATES) })),
   /** Pas où chaque coup de main (serveurs de trop, patron) finit ce qu'il fait, 0: rien à faire. */
-  help: v.strictObject({ tables: TickSchema, dishes: TickSchema, garnishes: TickSchema }),
+  help: v.strictObject({
+    tables: TickSchema,
+    dishes: TickSchema,
+    garnishes: TickSchema,
+    orders: TickSchema,
+  }),
   /** Le client qui écrit sur le service a été servi, et tout était parfait ou non. */
   review: v.nullable(v.strictObject({ type: IdSchema, good: v.boolean() })),
   /** Facteur de patience de l'aide partagée (le plus haut réglage des deux), figé à l'ouverture. */

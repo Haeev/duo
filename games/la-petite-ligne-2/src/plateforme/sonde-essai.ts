@@ -23,6 +23,8 @@ export interface TestProbe {
   local(): number | null;
   /** Cible et verbe de la touche d'action d'un joueur, vus de cette machine. */
   aim(player: number): unknown;
+  /** Où cette machine montre ce joueur: chez l'invité, lui-même à la place prédite. */
+  body(player: number): unknown;
   phase(): string | null;
   /** Lieu construit par le rendu (`null`: aucun). */
   placeId(): string | null;
@@ -92,6 +94,10 @@ export function installTestProbe(options: ProbeOptions): TestProbe {
     },
     local: () => view.localIndex(),
     aim: (player) => (player === 0 || player === 1 ? view.aim(player) : null),
+    body: (player) => {
+      const body = view.look?.()?.players[player === 0 ? 0 : 1].body;
+      return body === undefined ? null : { x: body.x, y: body.y, facing: body.facing };
+    },
     phase: () => view.world()?.common.phase ?? null,
     placeId: () => renderer?.placeId() ?? null,
     lit: () => renderer?.lit() ?? true,
