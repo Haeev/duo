@@ -7,7 +7,10 @@ Deux mesures, à chaque case où l'on marche dans la zone de la ferme (tous verr
 1. « Rien à faire »: la méthode de l'essai QC01 (`tests/friche-du-tunnel.test.ts`). Un cadre de 14 m sur
    10,28 m, tourné de 45 degrés, centré sur le joueur; il est vide s'il ne contient aucun meuble qui a une
    brique, une récolte sans butin dans la saison ne comptant pas. La ferme est coupée en quatre quarts.
-   Donnée aussi sans petits gestes (piquets, liseron, choses à lire) et sans sièges (bancs, meule, charrettes).
+   Une touffe qui met deux jours ou plus à revenir est tenue pour cueillie: elle ne compte pas. Ce qui ne paraît
+   qu'une fois (le veau) non plus. Donnée aussi sans petits gestes (piquets, choses à lire), sans sièges (bancs,
+   meule de Léon), et sans fourrage (trèfle, liseron, meules à foin) ni sièges: c'est
+   cette dernière que l'on vise. La plus dure retire aussi tout ce qui ne fait que se lire ou se regarder.
    La version pleine se mesure à sa première livraison: ce qui attend l'étape 2 ou 3 ne compte pas.
 2. « Rien à voir ni à faire »: la méthode de `../ajouts-2026-12-28/mesurer_vides.py`. Le cadre par défaut du
    jeu (18 m sur 13,2 m) ne contient ni objet, ni bâtiment, ni repère, ni eau; plus grande surface d'un
@@ -37,6 +40,7 @@ SAISONS = ('spring', 'summer', 'autumn', 'winter')
 NOMS = {'spring': 'printemps', 'summer': 'été', 'autumn': 'automne', 'winter': 'hiver'}
 MIDI, SOIR = 720, 1260
 PETITS = [k for k, f in FERME['fiches_neuves'].items() if f.get('famille') == 'petit']
+FOURRAGE = [k for k, f in FERME['fiches_neuves'].items() if f.get('famille') == 'fourrage']
 X0, X1, Y0, Y1 = 130, 334, 138, 204
 COUPE_X, COUPE_Y = 214, 172
 
@@ -62,6 +66,11 @@ def present(e, saison, minute):
     if not any(a <= minute < b if a <= b else minute >= a or minute < b for a, b in plages):
         return False
     return saison in q.get('saisons', SAISONS)
+
+
+def rare(e):
+    """Ce qui ne paraît qu'une fois, plus tard dans l'histoire (le veau)."""
+    return bool(FERME['conditions'].get(e.get('quand') or '', {}).get('rare'))
 
 
 def elements(version, etape=1):
@@ -113,10 +122,15 @@ def siege(type_):
     return bool(b) and all(k['brick'] == 'sit' for k in b)
 
 
+def cueillie(type_):
+    """Cueillie, elle met deux jours ou plus à revenir: elle ne compte pas."""
+    return FERME['fiches_neuves'].get(type_, {}).get('repousse', 1) > 1
+
+
 def buts(version, saison, minute=MIDI, sans=(), sieges=True):
     pts = [(o['x'], o['y']) for o in anciens(version) if saison in modele(o['type'])[2] and (sieges or not siege(o['type']))]
     pts += [(e['x'], e['y']) for e in elements(version)
-            if e['type'] not in sans and present(e, saison, minute) and saison in modele(e['type'])[2] and (sieges or not siege(e['type']))]
+            if e['type'] not in sans and not cueillie(e['type']) and not rare(e) and present(e, saison, minute) and saison in modele(e['type'])[2] and (sieges or not siege(e['type']))]
     return np.array(pts, float)
 
 
@@ -156,7 +170,7 @@ FIXES = fixes()
 def a_voir(version, saison, minute):
     pts = [(o['x'], o['y']) for o in anciens(version) if not o.get('when') and o['type'] != 'terre-cultivable'] + FIXES
     for e in elements(version):
-        if present(e, saison, minute):
+        if present(e, saison, minute) and not rare(e):
             w, h, _ = emprise(e)
             pts += [(e['x'] - w / 2 + 0.5 + i, e['y'] - h / 2 + 0.5 + j) for i in range(max(1, int(w))) for j in range(max(1, int(h)))]
     return np.array(pts, float)
@@ -173,12 +187,17 @@ def mesurer(version, minute=MIDI):
         vide = cadre(cases, buts(version, s, minute), 14, 10.28)
         seche = cadre(cases, buts(version, s, minute, PETITS), 14, 10.28)
         debout = cadre(cases, buts(version, s, minute, (), False), 14, 10.28)
+        nu = cadre(cases, buts(version, s, minute, FOURRAGE, False), 14, 10.28)
+        muet = [k for k, f in FERME['fiches_neuves'].items() if s in f.get('lecture', [])]
+        prise = cadre(cases, buts(version, s, minute, FOURRAGE + PETITS + muet, False), 14, 10.28)
         voir = cadre(cases, a_voir(version, s, minute), MV.LARGE, MV.PROFOND)
-        cartes[s] = vide
+        cartes[s] = nu
         faire, vu = MV.morceaux(vide) or [(0, 0, 0)], MV.morceaux(voir) or [(0, 0, 0)]
         out[s] = {'praticable': int(cases.sum()),
                   'rien_a_faire': dict({q: part(vide, m) for q, m in quarts(cases).items()}, toute=part(vide, cases),
-                                       sans_petits_gestes=part(seche, cases), sans_sieges=part(debout, cases), plus_grand_vide=list(faire[0])),
+                                       sans_petits_gestes=part(seche, cases), sans_sieges=part(debout, cases),
+                                       sans_fourrage_ni_sieges=part(nu, cases), sans_lecture_non_plus=part(prise, cases), plus_grand_vide=list(faire[0]),
+                                       plus_grand_vide_sans_fourrage_ni_sieges=list((MV.morceaux(nu) or [(0, 0, 0)])[0])),
                   'rien_a_voir_ni_a_faire': {'plus_grand_vide': list(vu[0]), 'total': int(voir.sum()), 'part': part(voir, cases)}}
     return out, cartes
 

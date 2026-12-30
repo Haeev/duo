@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Éprouve controler_ferme.py: chaque erreur volontaire, posée sur une copie du plan, doit être refusée.
 
-Usage: python3 -I eprouver_ferme.py     (une demi-minute; code 1 si une erreur passe)
+Usage: python3 -I eprouver_ferme.py     (une minute et demie; code 1 si une erreur passe)
 """
 import copy
 import json
@@ -31,30 +31,50 @@ def condition(nom, **k):
 ERREURS = [
     ('barrière retirée', ote('barriere-fermee', 'barriere-ouverte'), 'il faut une barrière'),
     ('pan de clôture retiré', ote('cloture-1'), 'ne ferme pas'),
-    ('vantail loin de son gond', bouge('barriere-ouverte', y=164), 'gond'),
-    ('vantail en travers', bouge('barriere-ouverte', rotation=0), 'gond'),
+    ('vantail loin de son gond', bouge('barriere-ouverte', y=164.5), 'gond'),
+    ('vantail en travers', bouge('barriere-ouverte', x=161, y=169.5), 'bouche le passage'),
     ('barrière ouverte la nuit', condition('barriere-ouverte', plages=[[465, 510], [1095, 465]]), 'la barrière ouverte'),
     ('barrière fermée au passage', lambda d, e: (d['conditions']['barriere-ouverte'].update(plages=[[600, 615]]), d['conditions']['barriere-fermee'].update(plages=[[615, 600]])), 'les bêtes passent'),
     ('pré sans eau', ote('pompe-du-pre'), "pas de point d'eau"),
     ('étable sans eau', ote('auge-de-l-etable-2'), "à l'étable, son mufle"),
     ('bête qui boit de loin', bouge('reglisse-au-pre', x=151.5), 'elle boirait'),
-    ('corde trop courte', bouge('pompe-pre-bas', y=175.5), 'la corde fait'),
-    ('vaches côte à côte', lambda d, e: [e[n + '-a-l-etable'].update(x=186.5 + k) for k, n in enumerate(('duchesse', 'reglisse', 'biscotte', 'lune'))], 'aucun flanc'),
-    ("poteau dans l'allée", lambda d, e: e['etable']['poteaux'].append([189.5, 176.8]), "milieu d'une allée"),
-    ('poteau devant une stalle', lambda d, e: e['etable']['poteaux'].append([188.5, 176.8]), "barre l'entrée"),
+    ('corde trop courte', bouge('pompe-pre-bas', y=172.5), 'la corde fait'),
+    ('vaches côte à côte', lambda d, e: [e[n + '-a-l-etable'].update(x=185.5 + k) for k, n in enumerate(('duchesse', 'reglisse', 'biscotte', 'lune'))], 'aucun flanc'),
+    ("poteau dans l'allée", lambda d, e: e['etable']['poteaux'].append([188.5, 176.4]), "milieu d'une allée"),
+    ('poteau devant une stalle', lambda d, e: e['etable']['poteaux'].append([187.9, 177.9]), "barre l'entrée"),
     ('tabouret dehors', bouge('tabouret-de-traite', y=179.5), 'hors du toit'),
     ('Paulin à côté de son siège', lambda d, e: d['habitants'][3].update(y=177.5), 'siège'),
     ("Margot loin de l'étal", lambda d, e: d['habitants'][2].update(x=198, y=159), 'trop loin'),
-    ('banc devant une meule de saison', bouge('banc-des-champs', regarde='foin-des-champs'), "partie de l'année"),
+    ('banc devant une meule de saison', bouge('banc-du-noyer', regarde='biscotte-au-pre'), "partie de l'année"),
     ('banc de dos', bouge('banc-du-rucher', rotation=1), 'droit devant'),
-    ('banc derrière la haie', bouge('banc-du-rucher', x=267.5, y=172, rotation=1), 'droit devant'),
+    ('banc derrière la haie', bouge('banc-du-rucher', x=267, y=176, rotation=1), 'droit devant'),
     ('panneau de dos', bouge('panneau-du-rucher', rotation=0), 'tourne le dos'),
     ('piquet égaré', bouge('piquet-4', x=300.5, y=172.5), 'on ne voit pas'),
     ('file loin de la cour', ote('piquet-1'), 'ne ramène pas'),
     ('deux robes pareilles', lambda d, e: d['fiches_neuves']['biscotte'].update(d['fiches_neuves']['duchesse']), 'même robe'),
     ('touffe oubliée', ote('rang-3'), 'le dessin dit'),
-    ('objet sur le chemin', bouge('foin-rive-1', y=159), 'sur le chemin'),
+    ('objet sur le chemin', bouge('trefle-rive-1', y=157.5), 'sur le chemin'),
     ("objet dans l'eau", bouge('banc-rive-1', y=136), 'case prise'),
+    # Version 4: portes, trajets, vol, cordes, liens, heures, vides.
+    ('étal devant la porte du logis', bouge('etal-de-margot', x=204, y=154.5), 'devant la porte (logis)'),
+    ('tas devant la porte de la grange', bouge('tas-de-fumier', x=193, y=167), 'devant la porte (grange)'),
+    ('meule sur le trajet des vaches', bouge('foin-de-la-grange', x=176, y=183), 'sur le trajet'),
+    ('meule dans le couloir de vol', bouge('foin-pre-bas-1', x=277, y=178), 'couloir de vol'),
+    ('ruches tournées vers la haie', bouge('ruches-1', rotation=3), 'sud-est'),
+    ('laitière hors du pré à midi', bouge('duchesse-au-pre', x=170.5, y=176.5), 'hors du pré'),
+    ('piquet oublié', ote('piquet-de-marquise'), "n'est pas posé"),
+    ('cordes croisées', lambda d, e: (e['marquise'].update(piquet=[305.5, 168.5]), e['piquet-de-marquise'].update(x=305.5, y=168.5)), 'se croisent'),
+    ('nichoir dans le cercle de corde', bouge('nichoir-du-pre-bas', x=303.5, y=163.5), "s'enroule"),
+    ('un lien pour deux bêtes', lambda d, e: d['fiches_neuves']['paquerette'].update(lien='noisette'), 'deux par jour'),
+    ('heure hors de la table', condition('laitieres-au-pre', plages=[[500, 1110]]), 'celles de la table'),
+    ("poste d'un habitant à une autre heure", lambda d, e: next(h for h in d['horaires'] if h['id'] == 'paulin-soir').update(de=1080), 'paulin'),
+    ('étable plus large que la grange', bouge('etable', x=189.5), 'dépasse du bâtiment'),
+    ('ardoise devant un portillon', bouge('ardoise-du-troupeau', y=162.5), 'bouche portillon-nord'),
+    ('étable loin de la grange', bouge('etable', y=178), "n'est pas contre la grange"),
+    ('ruches au bord du chemin', bouge('ruches-1', y=165.5), "d'un chemin"),
+    ('Margot du côté des clients', lambda d, e: next(h for h in d['habitants'] if h['qui'] == 'Margot').update(y=160.6), 'côté des clients'),
+    ('laitière de la petite version sans piquet', lambda d, e: e['laitiere-1'].pop('piquet'), 'ni close ni attachée'),
+    ('ferme vidée de ses noisetiers et de ses pierres', lambda d, e: d.update(elements=[x for x in d['elements'] if x['type'] not in ('noisetier', 'tas-de-pierres', 'taupinieres')]), 'sans rien à faire'),
 ]
 
 

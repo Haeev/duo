@@ -1,83 +1,106 @@
-# Ce qu'on fait à la ferme (version 3)
+# Ce qu'on fait à la ferme (version 4)
 
-Nourrir, traire, récolter le miel, et un vrai moment à deux, **la rentrée des vaches**. Rien n'est obligatoire et rien ne meurt.
+Nourrir, traire, récolter, une soirée de brume, et plus tard **la rentrée des vaches**. Rien n'est obligatoire et rien ne meurt.
 
-## La boucle
+## La boucle, chaque jour
 
-1. **On cueille** du trèfle ou l'on prend du foin.
-2. **On nourrit** une bête. Chacun peut nourrir chaque bête une fois par jour; à deux ou seul, le lien monte d'un par jour.
-3. **La bête mène à quelqu'un.** Paulin, Margot et Léon le remarquent, et donnent quelque chose.
-4. **On trait le soir, on récolte au rucher,** et l'on cuisine ou l'on vend au café.
+1. **On cueille** au trèfle, au saule ou à la meule.
+2. **On nourrit** une bête. Chacun peut nourrir chaque bête une fois par jour; le lien monte d'un par jour, seul ou à deux. À deux dans les dix secondes, elle meugle et secoue sa cloche.
+3. **Le soir, elle rend.** Nourrie la veille ou le jour même, une laitière donne un **lait crémeux**; sinon, du lait. Le goûter ne se fait qu'au lait crémeux: c'est la raison de revenir.
+4. **On cuisine ou l'on vend** au café.
 
-## Chaque geste, son gain, sa suite
+Il faut 9 poignées par jour pour nourrir tout le monde une fois, 18 à deux. La ferme en donne une vingtaine: 5 de trèfle, 4 de saule, 2 de liseron, 12 de foin. La version 3 en donnait 52 à 76.
+
+## Les cadeaux, étalés
+
+| Jours nourris | Qui | Qui le remarque | Cadeau |
+|---|---|---|---|
+| 3 | Comtesse | Paulin | la recette du goûter de sa mère |
+| 5 | Noisette et Pâquerette | Léon | trois œufs |
+| 10 | Duchesse | Margot | **la cloche de Duchesse**, à poser chez soi; introuvable en boutique |
+| 15 | Marquise et Grisette | Margot | quatre laits crémeux, « du fond du bidon » |
+| 20 | Biscotte, puis le printemps | Margot | **un veau.** Il reste au pré, on le nourrit aussi |
+| 40 | Comtesse | Paulin | **la baratte de sa mère**, à poser chez soi; introuvable en boutique |
+
+Le veau est la surprise: il ne peut naître qu'au deuxième printemps, si l'on s'est occupé de Biscotte, et une seule fois. Paulin refuse de lui donner un nom. Il l'appelle Grelot.
+
+## Un soir de brume: la petite histoire, à deux
+
+Le jeu a déjà le secret de Paulin: il se perd dans ses champs par temps de brume, et Margot noue les rubans sans jamais en parler. La ferme le fait jouer.
+
+- **Quand:** une fois, entre 15 h et 18 h, un jour de brume, quand Paulin vous a dit son secret. Sur la partie essayée, 10 jours sur 56 avaient de la brume à 16 h.
+1. **Margot attend à son étal.** « Paulin n'est pas rentré. Avec cette brume. ... Il ne faut pas dire que je te l'ai dit. »
+2. **L'un reste à la cloche de la cour, l'autre suit les rubans** jusqu'au dernier piquet. Il faut les deux, au même moment, à 58 m l'un de l'autre.
+3. **Paulin est au bout.** « Je ne suis pas perdu. Je regarde le champ. ... On ne le voit pas, non. »
+4. **On le ramène** à la cloche, et l'on n'en parle pas.
+5. **Margot:** « Il a dit qu'il était allé voir le champ. J'ai dit: il est beau, ton champ. »
+
+Écrite avec les quêtes du jeu, sans code, et jouée jusqu'au bout à deux sur une copie. Seul le son de la cloche manque: rester auprès d'elle suffit.
+
+## Les autres gestes
 
 | Geste | Où, quand | Comment | Ce que ça donne | Et ensuite |
 |---|---|---|---|---|
-| **Cueillir du trèfle** | 25 touffes, toute l'année | 1 coup, tous les 2 jours | 2 herbes; l'hiver, 1 foin | nourrir |
-| **Prendre du foin** | 11 meules, dont 6 après la fenaison | 1 coup | 4 foins par meule et par jour | nourrir |
-| **Biner le liseron** | 10 touffes dans le labour, sauf l'hiver | 3 coups, tous les 3 jours | 2 herbes, et un rang propre | nourrir |
-| **Nourrir Comtesse** | au pré, jour et nuit | herbe, foin, carotte, pomme ou radis | un lien | **3 jours:** Paulin donne la recette du goûter |
-| **Nourrir les quatre laitières** | au pré, le jour; à l'étable, une fois traites | pareil | un lien chacune | **4 jours chacune:** Margot donne un tabouret à poser chez soi |
-| **Nourrir les génisses** | au pré bas | pareil | un lien | **5 jours:** Léon donne trois œufs |
-| Nourrir les vaches sans lait | au pré bas | pareil | un lien | rien de plus: pour le plaisir |
-| **Traire** | pleine: à l'étable, 18 h 30 à 8 h. Petite: au pré, toute heure | 6 coups au flanc, une fois par jour et par vache | 1 lait | 0,60 € au café, ou le goûter |
-| **Récolter le miel** | printemps et été | 8 coups, tous les 7 jours et par banc | 2 miels | 3,00 € au café, ou le goûter |
-| **Cuisiner le goûter de la ferme** | à la maison | 2 laits, 1 miel, 1 farine, 18 secondes à deux gestes | 2 goûters: tout le souffle, et moitié plus pendant 8 minutes | 3,50 € pièce au café |
-| Écouter les ruches | l'automne et l'hiver, ou déjà récoltées | un appui | une phrase | |
-| Lire | piquets, panneau, épouvantail, croix, eau des abeilles | un appui | une phrase | |
-| S'asseoir | 16 places | on y reste | du repos et une vue nommée | |
+| **Traire** | à l'étable, 18 h 30 à 8 h. Petite: au pré, toute heure | 6 coups au flanc, une fois par jour et par vache | 1 lait, crémeux si elle a été nourrie | 0,60 € ou 0,90 € au café, ou le goûter |
+| **Récolter le miel** | au rucher, printemps et été | 8 coups, tous les 7 jours et par banc | 2 miels, qui se gardent pour l'hiver | 3,00 € au café, ou le goûter |
+| **Cuisiner le goûter** | à la maison | 2 laits crémeux, 1 miel, 1 farine | 2 goûters: tout le souffle, et moitié plus pendant 8 minutes | 3,50 € pièce au café |
+| **Couper au saule** | l'oseraie | 4 coups par jour et par arbre | l'hiver 1 osier, sinon 1 poignée de feuillée | 8 osiers et un établi: un panier. Margot montre, l'hiver |
+| **Secouer un noisetier** | 11 noisetiers, l'automne | 2 coups | 2 noisettes | 0,20 € chez Margot. Le reste de l'année, on regarde les chatons |
+| **Cueillir les mûres** | trois trouées, été et automne | 1 coup | 2 ou 3 mûres | les recettes et les ventes du jeu |
+| **Retourner le fumier** | derrière l'étable | 4 coups par jour | 3 grains | les poules |
+| **Fouiller les taupinières** | six, à la main | 3 coups par jour | 2 grains, parfois un tesson | 1,00 € le tesson |
+| **Ramasser une pierre** | huit tas | 1 coup par jour | 1 pierre | la forge, ou la demande de Margot |
+| **Biner le liseron** | trois touffes, sauf l'hiver | 3 coups, tous les 3 jours | 2 herbes | nourrir |
+| Écouter, lire, sonner | ruches, quai, piquets, nichoirs, panneau, herse, croix, cloche | un appui | une phrase | |
+| S'asseoir | 13 places | on y reste | du repos et une vue nommée | |
 
-Traire et récolter vont plus vite à deux: les coups s'additionnent, et finir ensemble multiplie la récolte par 1,5.
-
-**Pas de demande d'habitant.** Le jeu en admet 12 à Aubrune et la liste est pleine. Trois sont prêtes en idée si le manager relève cette borne: Achille et du lait, Marthe et du miel, Léon et de l'herbe pour les génisses.
+**Une demande tournée vers les bêtes.** `leon-herbe` prend la place de `leon-goujon`: Léon veut trois poignées d'herbe pour Noisette, contre les mêmes trois œufs. La liste reste à douze; la borne n'a pas à bouger. On y perd une raison d'aller pêcher un goujon: au manager de dire si l'échange lui va.
 
 ## La rentrée des vaches: le geste à deux (étape 2)
 
-Le soir, de 15 h 30 à 18 h 30: **6 min 15 réelles**. Le matin, la même chose dans l'autre sens, de 6 h 30 à 8 h 30: 4 min 10.
+De 15 h 30 à 18 h 15, soit **5 min 44 réelles**.
 
-1. **L'un tient la barrière.** Elle retombe s'il la lâche, et l'ordre change. Il lit l'ardoise, que lui seul peut lire: « Ce soir: Lune en dernier. Celle qui porte le ruban passe avant la rousse. »
-2. **L'autre est au pré.** Il voit les quatre vaches. L'une porte un ruban ce soir, une autre est couchée. L'ardoise ne dit pas lesquelles.
-3. **Aucun des deux n'a la réponse.** L'un a la règle, l'autre a les vaches. « Qui a le ruban ? » « Réglisse. » « Alors Réglisse avant Biscotte. Et Lune, elle est couchée ? »
-4. **La vache appelée vient se ranger près de la barrière,** dans l'écran de celui qui tient. Il voit la file se former et peut dire: « Non, pas elle ! » Il voit donc quelque chose, jamais tout.
-5. **Mauvaise file:** au moment d'ouvrir, la première vache mal placée s'arrête, regarde les deux joueurs, et retourne brouter. On change et l'on recommence.
-6. **Bonne file:** chaque vache a une cloche d'une note. Elles jouent un petit air en marchant vers l'étable.
+1. **L'un tient la barrière.** Elle s'ouvre quand il la tient, retombe s'il la lâche. Lui seul peut lire l'ardoise, et seulement en la tenant.
+2. **L'ardoise donne des règles, pas la réponse:** « Biscotte avant Lune; la première: celle au ruban; celle qui est couchée juste avant Réglisse. »
+3. **L'autre est au pré.** Il voit qui porte le ruban et qui est couchée. L'ardoise ne le dit pas.
+4. **Aucun des deux n'a la réponse:** « Qui a le ruban ? » « Duchesse. Et c'est elle qui est couchée. » « Alors Duchesse, Réglisse, Biscotte, Lune. »
+5. **La vache appelée se range près de la barrière,** dans l'écran de celui qui tient: il voit la file se former et peut dire non.
+6. **Mauvaise file:** la première mal placée s'arrête, vous regarde, retourne brouter. On recommence. **Bonne file:** chacune a une cloche d'une note, et elles jouent un petit air jusqu'à l'étable.
 
-**Ce qu'on gagne:** ce soir-là, un lait de plus chacun, et l'air. **Pourquoi c'est plaisant:** on se décrit des vaches à voix haute, on se trompe, et la réussite s'entend. Le ruban, la vache couchée et la règle changent chaque soir. Si personne ne vient, elles rentrent seules à 18 h 30, sans perte.
+**Ce qu'on gagne:** la traite s'ouvre tout de suite, et les quatre laits sont crémeux, nourries ou non. Si personne ne vient, elles rentrent seules à 18 h 30.
 
-**C'est du code neuf** (`couts.md`). L'ardoise et la réplique de Paulin arrivent avec lui, pas avant.
+**Toujours une solution, et une seule.** `ardoise.py` essaie les 384 soirs possibles (24 ordres, 4 rubans, 4 vaches couchées). Chaque phrase gardée laisse un seul ordre à qui voit le pré, et au moins six à qui ne le voit pas.
 
 ## Ce qui peut rester immobile
 
 | Situation | Immobile ? | Pourquoi |
 |---|---|---|
-| vache couchée | **oui** | une vache qui rumine bouge à peine: quatre bêtes sur neuf sont couchées dehors |
+| vache couchée | **oui** | une vache qui rumine bouge à peine: quatre bêtes sur neuf |
 | vache debout, vue en passant | une ou deux par écran | on la croise en quelques secondes |
 | vache que l'on trait ou nourrit | **non** | elle doit répondre |
-| vache regardée depuis un banc | **non**, sauf couchée | le banc du noyer regarde Comtesse, couchée |
 | changement de place sous les yeux | **non** | elles marchent, ou un fondu |
 | ruches | oui | mais avec des abeilles |
-| Léon et Paulin | oui, faute d'animation | aucun texte n'annonce un saut ou une traite |
+| Léon et Paulin | oui, faute d'animation | aucun texte neuf n'annonce un saut ou une traite |
 
 ## Ce que ça rapporte, et la maison
 
-| Cueillette comprise | Troisième pièce | Étage |
+Simulateur du jeu, cueillette comprise, avec toute la ferme.
+
+| Jours | Troisième pièce | Étage |
 |---|---|---|
-| Duo médian, aujourd'hui | 19 | 32 |
-| Duo médian, avec la petite | 19 | 32 |
-| Duo médian, avec la pleine | 19 | 32 |
-| Duo tranquille, avec ou sans | 24 | 41 |
-| Duo appliqué, avec ou sans | 19 | 30 |
+| **Duo médian,** aujourd'hui | 19 | 32 |
+| **Duo médian,** avec la petite ou la pleine | 19 | 32 |
+| **Duo médian,** pleine, tout récolté à deux et vendu en goûters | 19 | 32 |
+| Duo appliqué, aujourd'hui, puis pleine, puis le cas le plus fort | 19, 19, 19 | 30, 30, 29 |
+| Duo tranquille, les mêmes cas | 24, 24, 24 | 41, 41, 40 |
 
-**Pourquoi rien ne bouge.** Le lait et le miel ne se vendent qu'au café, avec les autres ventes du jour. Le simulateur donne un gain de 0 € pour le lait comme pour le miel: la place au café et le temps sont déjà pris par mieux.
+**Le bonus à deux est compté.** Finir un geste ensemble multiplie la récolte par 1,5. Le cas le plus fort l'applique au lait et au miel, vend tout le lait au prix crémeux, et met dans le prix du miel ce que le goûter ajoute. Le duo médian ne bouge pas, parce que la caisse du café et le temps sont déjà pris par mieux. Les deux autres gagnent au plus un jour sur l'étage.
 
-**Le goûter** n'est pas dans le simulateur. Calcul à la main: 4 miels tous les 7 jours donnent au plus 1,1 goûter par jour, soit 4 € au printemps et en été, dont 1,60 € environ de plus que le lait et le miel vendus seuls, farine non déduite. Épreuve plus dure, passée dans le simulateur: 14 laits par jour à 1,75 €, soit 24,50 € à vendre. Le duo médian reste à 19 et 32, l'appliqué à 19 et 30; le tranquille gagne un jour sur l'étage (40).
+**La limite connue.** Si 1,15 € par jour s'ajoutait vraiment à tout le reste, l'étage médian passerait au jour 31. Ne pas ouvrir la vente du lait, du miel ou du goûter ailleurs qu'au café sans refaire ce calcul.
 
-**La limite connue.** Si 1,15 € par jour s'ajoutait vraiment à tout le reste, l'étage médian passerait au jour 31. **Ne pas ouvrir la vente ailleurs qu'au café** sans refaire ce calcul.
-
-**Le pain économisé.** Le lait vaut 1 point de faim, le miel 2, le goûter 8, un pain 25. Tout mangé chaque jour, lait de la rentrée compris, la ferme épargne moins de 0,6 pain à deux: rien ne bouge jusque-là; à 0,7, l'étage passe au jour 31.
+**Le pain économisé, bonus compris.** À deux: 6 laits par jour, dont 1,7 pour le goûter, et 1,7 goûter à 4 points de faim. Cela fait 11 points, moins de la moitié d'un pain (25). Le seuil est à 0,7 pain par jour. Le goûter est passé de 8 à 4 points pour cela. Les noisettes ne se mangent pas. Les trois ronces ajoutent des mûres: le bourg en donne déjà bien plus qu'un duo n'en mange.
 
 ## Les briques
 
-- **Existantes:** `harvest`, `gather`, `feed`, `read`, `sit`, `relieve`, et les conditions d'heure, de saison et d'histoire. Les fiches écrites avec elles se chargent sans erreur.
-- **Manquantes:** les robes, la réaction et le mouvement des bêtes, leur trajet, la volée « aucun », la barrière tenue, la balançoire, les abeilles, la bouffée de fumée. Détail et taille dans `couts.md`.
-- **Pas la brique `shelter`** du poulailler: ses bêtes vivent dans un écran, rien ne se verrait au pré.
+- **Existantes:** `harvest`, `gather`, `feed`, `read`, `sit`, `relieve`, les quêtes, les plans d'établi, les conditions d'heure, de saison, de météo et de lien.
+- **Manquantes:** dans `couts.md`, avec leur taille.

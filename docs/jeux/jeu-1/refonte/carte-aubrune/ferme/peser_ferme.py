@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Pèse le plan de la ferme: ce qu'il ajouterait, à l'octet, à la famille « données » du jeu.
 
-Usage: python3 -I peser_ferme.py [--garder]     (écrit poids.json; une dizaine de secondes)
+Usage: python3 -I peser_ferme.py [--garder] [--json]     (écrit poids.json avec --json; une vingtaine de secondes)
 Travaille sur une COPIE des données dans un dossier temporaire: rien ne change dans le dépôt. On y ajoute les
 fiches de `fiches.json` et les éléments de `ferme.json`, la vraie chaîne du jeu (`outils/lieu.ts`) y refabrique
 Aubrune, puis on compte les JSON comme le fait `tests/poids-paquet.test.ts`.
@@ -111,6 +111,9 @@ def appliquer(jeu, version, echanges=True, etape=1):
             ecrire(neufs[-1], f['contenu'], jeu)
     if neufs:
         subprocess.run(['node_modules/.bin/prettier', '--write', '--log-level', 'silent'] + neufs, cwd=jeu, check=True)
+    if version == 'pleine':
+        for chemin in FICHES['retires']:
+            os.remove(os.path.join(jeu, chemin))
     decors = os.path.join(jeu, 'assets', 'commun', 'decors', 'decors.json')
     with open(decors, encoding='utf-8') as f:
         t = f.read()
@@ -151,10 +154,11 @@ def appliquer(jeu, version, echanges=True, etape=1):
     if version == 'pleine':
         horaires(jeu)
     r = FICHES['rachats']
-    d = lire(jeu, r['fichier'])
-    d['buys'] += r['lignes'] + r.get(version, [])
-    ecrire(r['fichier'], d, jeu)
-    subprocess.run(['node_modules/.bin/prettier', '--write', '--log-level', 'silent', r['fichier']], cwd=jeu, check=True)
+    for q in [r] + ([r['cour']] if version == 'pleine' else []):
+        d = lire(jeu, q['fichier'])
+        d['buys'] += q['lignes'] + q.get(version, [])
+        ecrire(q['fichier'], d, jeu)
+        subprocess.run(['node_modules/.bin/prettier', '--write', '--log-level', 'silent', q['fichier']], cwd=jeu, check=True)
     r = subprocess.run(['node', 'outils/lieu.ts', 'aubrune'], cwd=jeu, capture_output=True, text=True)
     return [l for l in (r.stdout + r.stderr).split('\n') if 'fichiers fabriqués' in l or 'erreur' in l.lower() or 'refus' in l.lower() or 'inconnu' in l]
 
@@ -191,6 +195,7 @@ if __name__ == '__main__':
             print('copie:', jeu)
         else:
             shutil.rmtree(base)
-    with open(os.path.join(ICI, 'poids.json'), 'w', encoding='utf-8', newline='\n') as f:
-        json.dump(out, f, ensure_ascii=False, indent=1)
-        f.write('\n')
+    if '--json' in sys.argv:
+        with open(os.path.join(ICI, 'poids.json'), 'w', encoding='utf-8', newline='\n') as f:
+            json.dump(out, f, ensure_ascii=False, indent=1)
+            f.write('\n')
