@@ -32,6 +32,17 @@ export const RetainingWallSchema = v.strictObject({
   rows: v.pipe(v.array(v.tuple([IntSchema, IntSchema, IntSchema])), v.minLength(1)),
   /** Parapet au-dessus du sol de l'étage (m); 0: à fleur. */
   parapet: v.pipe(FiniteSchema, v.minValue(0), v.maxValue(1.2)),
+  /**
+   * Au bord d'une rampe en biais: où l'on s'arrête (m), en traits x, y, x, y, le mur à leur droite.
+   * Le muret s'y dessine sur un fil et non sur ses cases.
+   */
+  stops: v.exactOptional(
+    v.pipe(
+      v.array(v.tuple([FiniteSchema, FiniteSchema, FiniteSchema, FiniteSchema])),
+      v.minLength(1),
+      v.maxLength(16),
+    ),
+  ),
 });
 export type RetainingWallDef = v.InferOutput<typeof RetainingWallSchema>;
 

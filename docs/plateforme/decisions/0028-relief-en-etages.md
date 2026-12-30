@@ -156,6 +156,10 @@ Tout reste à y = 0. Les étages sont séparés par des bandes de talus peintes 
 1. Dès que ce code est livré, à Aubrune: quai et place, 18 m de large, jour et nuit, sur la version d'avant et celle d'après. Attendu: les mêmes appels, triangles et programmes.
 2. Quand Combe s'ouvrira, ou dans une version d'essai: du pied de l'escalier A (42; 185) vers la placette; de la placette (40; 160) vers le quai, vue tournée de 180 degrés. 18 et 28 m, jour et nuit. Attendu: scène et contour au plus 5 % au-dessus du quai d'Aubrune à la même largeur, 30 images par seconde au moins, appels au plus +4 par tuile à talus.
 
+### Route en biais (ajout du 2026-12-30)
+
+Une route en biais suivait les marches des cases. Décision: son bord et le mur qui la borde se dessinent sur un fil tendu, à 45 cm au plus des cases; les pavés restent droits, taillés au bord. La marche reste sur les cases, sauf contre ce mur: la carte y porte des traits (`stops`), que l'hôte et la prédiction de l'invité lisent de la même façon. Les autres murs ne bougent pas, et un lieu sans étage n'en lit rien. Reste visible: des redans au pied du mur, une chaîne de cases qui ne se touchent que par les coins.
+
 ## Lots de mise en oeuvre
 
 Taille en jours de travail. Rang: senior (Opus), junior (Sonnet). P: dans le prototype.

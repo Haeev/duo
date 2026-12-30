@@ -2,7 +2,7 @@
 
 Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-2`): ne pas retoucher à la main, un test vérifie qu'il est à jour. Outil C2 de l'Atelier (`docs/production/atelier.md`). Planches à l'échelle: `pnpm atelier catalogue --famille <famille>`, une fiche: `pnpm atelier catalogue --fiche <identifiant>`.
 
-- 400 fiches de `donnees/commun/meubles/`, rangées par famille de pose (`donnees-src/pose/familles.json`).
+- 401 fiches de `donnees/commun/meubles/`, rangées par famille de pose (`donnees-src/pose/familles.json`).
 - Modèle: largeur le long de la façade x profondeur x hauteur, en mètres, mesurées sur le modèle livré (`assets/commun/decors/decors.json`).
 - Emprise: cases de 1 m déclarées par la fiche (largeur x profondeur), façade au sud.
 - Poses: exemplaires posés dans Aubrune (carte, intérieurs, mobilier de départ des logements).
@@ -144,7 +144,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `horloge-qui-hesite` | Horloge qui hésite | mural | 0,36 x 0,13 x 2,25 | 1 x 1 | - | 0 | 0 |
 | `hotte-de-forge` | Hotte de forge | mural | 1,5 x 0,8 x 2,55 | 3 x 1 | - | 1 | 0 |
 | `jardiniere-de-fenetre` | Jardinière de fenêtre | mural | 0,9 x 0,26 x 1,46 | 1 x 1 | - | 4 | 0 |
-| `lanterne-de-porte` | Lanterne de porte | mural | 0,38 x 0,53 x 2,62 | 1 x 1 | - | 3 | 0 |
+| `lanterne-de-porte` | Lanterne de porte | mural | 0,38 x 0,53 x 2,62 | 1 x 1 | - | 4 | 0 |
 | `patere` | Patère et manteaux | mural | 0,94 x 0,32 x 1,75 | 1 x 1 | - | 13 | 0 |
 | `pateres-de-salle` | Patères de salle | mural | 0,94 x 0,25 x 1,83 | 1 x 1 | - | 0 | 0 |
 | `pilastre-de-marbre` | Pilastre de marbre | mural | 0,62 x 0,18 x 3,6 | 1 x 1 | - | 0 | 0 |
@@ -301,6 +301,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `combe-boite-de-la-gare` | Boîte aux lettres de la gare | exterieur | 0,38 x 0,34 x 1,39 | 1 x 1 | read | 0 | 0 |
 | `combe-boite-de-la-poste` | Boîte aux lettres de la poste | exterieur | 0,38 x 0,34 x 1,39 | 1 x 1 | read | 0 | 0 |
 | `combe-borne-de-la-porte-basse` | Borne de la Porte basse | exterieur | 0,48 x 0,26 x 0,8 | 1 x 1 | read | 0 | 0 |
+| `combe-brasero-froid` | Brasero froid | exterieur | 0,79 x 0,8 x 0,91 | 1 x 1 | harvest | 0 | 0 |
 | `corde-a-linge` | Corde à linge | exterieur | 3,08 x 0,09 x 1,85 | 4 x 1 | - | 1 | 0 |
 | `croix-de-saint-andre` | Croix de Saint-André | exterieur | 0,99 x 0,31 x 2,75 | 1 x 1 | - | 1 | 0 |
 | `dallage-de-courette` | Marches de pierre | exterieur | 1,1 x 2,68 x 0,06 | 3 x 3 | - | 1 | 2 |

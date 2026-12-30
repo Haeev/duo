@@ -106,7 +106,10 @@ describe('étages dans le rendu', () => {
           );
           if (x >= x0 && x < x0 + n && under.length > 0)
             above.push(`${wall.id} (${String(x)}; ${String(y)}): du sol dessous`);
-          if (top > counted(x + 0.5, y + 0.5) + 0.2)
+          // Le mur d'une route en biais glisse avec elle: le calcul se lit là où le sol le montre.
+          const road = built.relief?.roads?.field;
+          road?.sample(x + 0.5, y + 0.5);
+          if (top > counted(x + 0.5 + (road?.sx ?? 0), y + 0.5 + (road?.sy ?? 0)) + 0.2)
             above.push(`${wall.id} (${String(x)}; ${String(y)}): ${top.toFixed(2)} m`);
         }
     expect(above).toEqual([]);

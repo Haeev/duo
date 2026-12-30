@@ -1083,11 +1083,16 @@ def altitude_posee(x, y):
     return max(8.0, alt_gr(x)) if y <= 165 else 0.0
 
 
+def au_debut(poses):
+    """Sans ce qui n'existe qu'après un geste des joueurs (un brasero rallumé)."""
+    return [m for m in poses if not m.get('quand', '').endswith('-rallume')]
+
+
 def emprises_posees():
     """(identifiant, centre, largeur, profondeur) de chaque meuble posé dehors."""
     out = []
     with open(os.path.join(DEHORS, 'mobilier.json'), encoding='utf-8') as f:
-        poses = json.load(f)['meubles']
+        poses = au_debut(json.load(f)['meubles'])
     for m in poses:
         with open(os.path.join(FICHES, 'meubles', m['type'] + '.json'), encoding='utf-8') as f:
             taille = json.load(f)['size']
@@ -1102,7 +1107,7 @@ def elements_poses():
         with open(os.path.join(*bouts), encoding='utf-8') as f:
             return json.load(f)
     out = []
-    poses = lire(DEHORS, 'mobilier.json')['meubles'] + lire(DEHORS, 'nature.json')['arbres']
+    poses = au_debut(lire(DEHORS, 'mobilier.json')['meubles']) + lire(DEHORS, 'nature.json')['arbres']
     for m in poses:
         classe, verbe = ('signe' if m['type'] in SIGNES else 'voir'), None
         for brique in lire(FICHES, 'meubles', m['type'] + '.json')['bricks']:

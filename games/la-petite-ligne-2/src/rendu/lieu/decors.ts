@@ -10,6 +10,7 @@ import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { inkTag } from '../encre/conversion';
 import { inkCode, KIND, LAYER } from '../encre/couches';
+import { INK_RISE } from '../encre/matiere';
 import { gamePlaceBuildings } from './batiments';
 import type { ModelSource } from './lieu';
 import { isMesh } from '../fondu';
@@ -214,6 +215,7 @@ export function mergeNamed(
         parent === root ? undo.clone() : parent.matrixWorld.clone().invert()
       ).multiply(owner.matrixWorld);
       relative.decompose(made.position, made.quaternion, made.scale);
+      made.userData[INK_RISE] = undo.clone().multiply(owner.matrixWorld).elements[13];
       built.get(parent)?.add(made);
     }
     built.set(owner, made);

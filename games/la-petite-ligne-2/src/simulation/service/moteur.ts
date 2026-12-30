@@ -57,6 +57,7 @@ import { offerAt, type Offer } from './offres';
 import { stepSeconds } from '../cuisine/recettes';
 import { dishSeconds, dishStation, cookSeconds, gestureAim, knownDishes, MISE } from './plats';
 import type { Feat } from './evenements';
+import { halves, primesOf } from './primes';
 import { SERVICE } from './reglages';
 import { serviceAim } from './visee';
 
@@ -1083,15 +1084,9 @@ function close(
   const training = state.clients.length < needed;
   const success = finished && state.tally.served >= needed;
   const before = levelOf(sim, def).stars;
-  const calm = Math.floor(state.tally.calm / def.calm.every) * def.calm.cents;
-  const tidyCents = state.tidied * SERVICE.closing.cents;
-  const both = state.tally.by.every((b) => b.served > 0 && b.dishes > 0);
-  const hands = both ? SERVICE.swap.hands : 0;
-  const prime = success ? (level?.prime ?? 0) : 0;
-  const bonus = calm + tidyCents + hands + prime;
+  const { tidy, hands, prime, bonus } = primesOf(def, state, success ? (level?.prime ?? 0) : 0);
   const tips = state.tally.tips + bonus;
-  const half = Math.floor(tips / 2);
-  const shares: [number, number] = [tips - half, half];
+  const shares = halves(tips);
   for (const p of PLAYERS) if (shares[p] > 0) earn(sim, p, shares[p], 'service');
   const m = SERVICE.memory;
   const key = (name: string): string => serviceKey(def.id, name);
@@ -1151,7 +1146,7 @@ function close(
     expected: state.clients.length,
     tips,
     bonus,
-    tidy: tidyCents,
+    tidy,
     hands,
     prime,
     shares,
