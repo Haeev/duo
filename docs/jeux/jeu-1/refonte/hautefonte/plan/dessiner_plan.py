@@ -3410,6 +3410,15 @@ POSES_DENSITE += [('carrefour-' + i, 'candelabre', x, y, 0, 'candélabre ' + pq)
 # Présences selon l'heure (dehors/conditions.json): un étal ne reste pas garni quand sa marchande est partie (S39).
 _MARCHE = {'type': 'any', 'conditions': [{'type': 'all', 'conditions': [{'type': 'weekday_is', 'weekdays': ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']}, {'type': 'time_is', 'from': 420, 'to': 1140}]},
                                           {'type': 'all', 'conditions': [{'type': 'weekday_is', 'weekdays': ['sunday']}, {'type': 'time_is', 'from': 420, 'to': 780}]}]}
+
+
+def _avec_nanou(debut):
+    """Ce que Nanou sort et rentre: 21 h en semaine, 13 h le dimanche, quand elle ferme (habitants/nanou.json)."""
+    semaine = {'type': 'weekday_is', 'weekdays': ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']}
+    return {'type': 'any', 'conditions': [{'type': 'all', 'conditions': [semaine, {'type': 'time_is', 'from': debut, 'to': 1260}]},
+                                          {'type': 'all', 'conditions': [{'type': 'weekday_is', 'weekdays': ['sunday']}, {'type': 'time_is', 'from': 360, 'to': 780}]}]}
+
+
 CONDITIONS = {
     'etals-ouverts': {'pourquoi': "l'étal de tourtes du parvis est là de 11 h à 18 h 15, comme Paulette, dimanche compris: une gare a toujours des voyageurs; puis elle suit ses clients rue de la Lampisterie",
                       'when': [{'type': 'time_is', 'from': 650, 'to': 1095}]},
@@ -3455,8 +3464,8 @@ CONDITIONS = {
                    'when': [{'type': 'time_is', 'from': 360, 'to': 1140}, {'type': 'weekday_is', 'weekdays': ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']}]},
     'etal-du-soir': {'pourquoi': "l'étal des invendus s'installe à 14 h et remballe à 19 h, du lundi au vendredi: il couvre la sortie des bureaux, sur le chemin de ceux qui ne passent pas par la place",
                      'when': [{'type': 'time_is', 'from': 840, 'to': 1140}, {'type': 'weekday_is', 'weekdays': ['monday', 'tuesday', 'wednesday', 'thursday', 'friday']}]},
-    'depot-de-presse-ouvert': {'pourquoi': "la table de Nanou sort avec le jour nouveau, à 6 h: plus tôt, on y lirait la une de la veille; on la rentre à 21 h",
-                               'when': [{'type': 'time_is', 'from': 360, 'to': 1260}]},
+    'depot-de-presse-ouvert': {'pourquoi': "la table de Nanou sort avec le jour nouveau, à 6 h: plus tôt, on y lirait la une de la veille; on la rentre à 21 h, et à 13 h le dimanche, avec le kiosque",
+                               'when': [_avec_nanou(360)]},
     'depot-de-pain-ouvert': {'pourquoi': "la table d'Eustache sort garnie à 6 h 30, avec la première fournée, et rentre à 20 h avec la boulangerie: posée, elle vend",
                              'when': [{'type': 'time_is', 'from': 390, 'to': 1200}]},
     'a-qui-veut': {'pourquoi': "ce qui se vend rentre le soir avec sa boutique; ce qui se donne reste dehors de 6 h 30 à minuit, pour ceux du premier train, puis de la brasserie et du dernier tram: les fleurs d'hier, la ficelle que le chiffonnier n'a pas prise",
@@ -3465,11 +3474,11 @@ CONDITIONS = {
                         'when': [{'type': 'time_is', 'from': 1140, 'to': 1410}]},
     'feu-du-dernier-tram': {'pourquoi': "les tramways laissent un feu à l'arrêt de 20 h à 23 h 30: les rames s'espacent, on attend plus longtemps",
                             'when': [{'type': 'time_is', 'from': 1200, 'to': 1410}]},
-    'kiosque-ouvert': {'pourquoi': "Nanou sort son ardoise en ouvrant le kiosque, à 5 h 30, et la rentre à 21 h",
-                       'when': [{'type': 'time_is', 'from': 330, 'to': 1260}]},
+    'kiosque-ouvert': {'pourquoi': "Nanou sort son ardoise en ouvrant le kiosque, à 5 h 30, et la rentre à 21 h; le dimanche, de 6 h à 13 h: l'ardoise ne reste pas dehors sans elle",
+                       'when': [_avec_nanou(330)]},
     'terrasses-servies': {'pourquoi': "l'ardoise d'un café sort et rentre avec ses chaises: de 7 h à 23 h, comme toutes les terrasses de la ville",
                           'when': [{'type': 'time_is', 'from': 420, 'to': 1380}]},
-    'tabac-ouvert': {'pourquoi': "le tabac ouvre à 6 h 30, avec les premiers journaux, et ferme à 20 h 30, quand le dernier employé est rentré: c'est le premier et le dernier rideau de la rue",
+    'tabac-ouvert': {'pourquoi': "le tabac ouvre à 6 h 30, avec les premiers journaux, et ferme à 20 h 30, quand le dernier employé est rentré: après lui, seuls le café et l'étal de Paulette tiennent la rue",
                      'when': [{'type': 'time_is', 'from': 390, 'to': 1230}]},
     'cremerie-ouverte': {'pourquoi': "le crémier sort ses bidons à 6 h 30, à l'heure du lait, et les rentre à 19 h",
                          'when': [{'type': 'time_is', 'from': 390, 'to': 1140}]},

@@ -130,6 +130,14 @@ describe('ce que la rue rentre et sort', () => {
     expect(present(SUNDAY, 10, ['ville-buffet-cireur'])).toEqual([]);
   });
 
+  it('l’ardoise et la table de presse rentrent avec Nanou: 21 h, et 13 h le dimanche', () => {
+    const hers = ['ville-kiosque-ardoise', 'depot-presse-lampisterie'];
+    expect(present(TUESDAY, 20.9, hers)).toEqual(hers);
+    expect(present(TUESDAY, 21.1, hers)).toEqual([]);
+    expect(present(SUNDAY, 12.9, hers)).toEqual(hers);
+    expect(present(SUNDAY, 13.1, hers)).toEqual([]);
+  });
+
   it('au parvis, les tourtes le jour, le feu des porteurs le soir, à la même place', () => {
     const spot = ['ville-gateaux-parvis', 'ville-feu-parvis'];
     expect(present(TUESDAY, 12, spot)).toEqual(['ville-gateaux-parvis']);
@@ -222,10 +230,10 @@ describe('ce que la rue rentre et sort', () => {
     },
   );
 
-  it('Paulette tient ses deux étals dans la même journée, à pied, sans reprise', () => {
+  it('Paulette arrive à pied à son étal du soir, et l’ouvre en arrivant', () => {
     set(TUESDAY, 18.9);
     const live = resumed(sim);
-    while (live.world.minutes < 1206) wait(live, 0.5);
+    while (live.world.minutes < 1146) wait(live, 0.5);
     expect(isShopOpen(live, 'tourtes-de-paulette')).toBe(true);
     const body = live.world.places[HAUTEFONTE]?.villagers.tourtiere?.body;
     expect(Math.hypot((body?.x ?? 0) - 127.5, (body?.y ?? 0) - 408.6)).toBeLessThan(0.5);
@@ -251,26 +259,35 @@ describe('ce que la rue rentre et sort', () => {
     expect(content.props.brasero?.bricks.map((b) => b.brick)).toEqual(['relieve']);
   });
 
-  it('le feu de la Lampisterie et celui du marché ne brûlent que si Honoré est là, à pied', () => {
-    set(TUESDAY, 18.5);
-    const live = resumed(sim);
+  // La soirée entière, d'une traite et à pied: `tests/longues/soir-hautefonte.longue.ts`.
+  it('le feu de la Lampisterie et celui du marché ne brûlent que si Honoré est là', () => {
     const alone: string[] = [];
-    let seen = 0;
-    while (live.world.minutes < 1330) {
-      wait(live, 1);
-      const body = live.world.places[HAUTEFONTE]?.villagers['veilleur-du-marche']?.body;
-      for (const id of ['feu-veilleur-lampisterie', 'ville-feu-marche']) {
-        const fire = place.map.objects.find((o) => o.id === id);
-        if (fire === undefined) throw new Error(`feu absent: ${id}`);
-        if (!isObjectPresent({ content, world: live.world }, fire)) continue;
-        seen++;
-        if (Math.hypot((body?.x ?? 0) - fire.x, (body?.y ?? 0) - fire.y) > 1.7)
-          alone.push(`${id} à ${live.world.minutes.toFixed(0)}`);
+    const seen = { 'feu-veilleur-lampisterie': 0, 'ville-feu-marche': 0 };
+    // Il allume rue de la Lampisterie; il l'étouffe et s'en va; il arrive au marché.
+    for (const [from, to] of [
+      [1136, 1144],
+      [1266, 1274],
+      [1311, 1319],
+    ] as const) {
+      set(TUESDAY, from / 60);
+      const live = resumed(sim);
+      while (live.world.minutes < to) {
+        wait(live, 1);
+        const body = live.world.places[HAUTEFONTE]?.villagers['veilleur-du-marche']?.body;
+        for (const id of ['feu-veilleur-lampisterie', 'ville-feu-marche'] as const) {
+          const fire = place.map.objects.find((o) => o.id === id);
+          if (fire === undefined) throw new Error(`feu absent: ${id}`);
+          if (!isObjectPresent({ content, world: live.world }, fire)) continue;
+          seen[id]++;
+          if (Math.hypot((body?.x ?? 0) - fire.x, (body?.y ?? 0) - fire.y) > 1.7)
+            alone.push(`${id} à ${live.world.minutes.toFixed(0)}`);
+        }
       }
     }
     expect(alone).toEqual([]);
-    expect(seen).toBeGreaterThan(200);
-  }, 60_000);
+    expect(seen['feu-veilleur-lampisterie']).toBeGreaterThan(10);
+    expect(seen['ville-feu-marche']).toBeGreaterThan(5);
+  });
 
   it('les bancs du quai 9 n’annoncent que des rames qui viennent', () => {
     const wait9 = content.props['banc-de-quai']?.bricks.find((b) => b.brick === 'wait');

@@ -2,6 +2,15 @@
 
 `foule.json` ne connaît que des couloirs et des terrasses: le plan ne peut pas encore y poser quelqu'un qui reste sur place. Ce tableau dit qui garde chaque feu (`FEUX_DE_NUIT` de `dessiner_plan.py`). Chaque feu brûle exactement aux heures de sa figure (`dehors/conditions.json`): aucun ne reste seul une fois les figures posées. D'ici là, les feux brûlent sans gardien. Repère du lieu, en mètres.
 
+## La dette du lot Foule, par ordre d'importance
+
+1. **La rue s'épuise en un jour.** Rue de la Lampisterie, à midi: 54 % des cadres tiennent le matin d'un premier jour, 25 % quand les joueurs ont tout pris une fois. Presque tout ce qu'on y fait est un ramassage quotidien. *Proposition*: des gestes qui reviennent dans la journée, portés par des gens et non par des meubles: le crieur change de une à midi et à 18 h (lire), le fleuriste rapporte des fleurs à 14 h (cueillir une seconde fois), un joueur d'orgue passe de rue en rue toutes les deux heures (écouter, jouer avec), un passant perdu demande son chemin à chaque pointe (E03 du cahier).
+2. **Le dimanche ressemble au mardi.** Seul le marché ferme plus tôt; presque aucune boutique n'a d'heures du dimanche. *Proposition*: un dimanche qui a sa vie propre. Le matin, le marché déborde sur la place jusqu'à 13 h; les boutiques de la Lampisterie ferment, sauf le tabac, la boulangerie jusqu'à midi et le café; de 15 h à 18 h, un kiosque à musique au bord de l'eau (le pupitre et les bancs y sont déjà) et une foule qui se promène au lieu de se presser, sur le boulevard et le halage; le soir, la brasserie seule.
+3. **Le porche se vide de 18 h 15 à 19 h** (JA02), en pleine pointe: Paulette est partie, Bastien n'a pas encore allumé. *Proposition*: un crieur des dernières éditions, debout sous le porche de 17 h 30 à 19 h, qu'on lit et à qui l'on achète; il passe la place à Bastien.
+4. **Neuf feux de garde sans gardien** (JA03, GM05): le tableau plus bas dit qui manque. Le feu du marché et celui de la Lampisterie ne sont plus seuls (Honoré).
+5. **Hors de la rue de la Lampisterie, les rideaux tombent encore ensemble à 19 h** (JA04). *Proposition*: rue de l'Horloge et rue des Voyageurs, une pharmacie jusqu'à 20 h et un café jusqu'à minuit, chacun avec son commerçant dehors.
+6. **Le creux de 20 h 45**, rue de la Lampisterie: voir plus bas.
+
 **Déjà là (2026-12-29)**, comme habitants du lieu (`habitants/`): Bastien au feu des porteurs (`porteur-de-nuit`), Honoré au feu de la Lampisterie de 19 h à 21 h 10, puis au feu du marché de 21 h 55 à 5 h (`veilleur-du-marche`): entre les deux il marche, et aucun des deux ne brûle, Yvonne au feu de la Cité (`cheminote-de-nuit`), Paulette à son étal du soir (`tourtiere`). Le tableau dit ceux qui manquent encore.
 
 | Identifiant | Qui | Place | Tourné vers | Heures | Geste | Pourquoi |

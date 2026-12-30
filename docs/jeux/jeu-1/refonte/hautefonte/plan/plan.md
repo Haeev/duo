@@ -518,7 +518,7 @@ D'autres moments, mêmes seuils (part des centres, plus grand vide). « Sans la 
 | mardi, 22 h 30 | 5 %, 9,2 m | 13 %, 11,0 m | 31 %, 9,2 m | 36 %, 15,3 m | 51 %, 6,6 m | 20 %, 10,0 m |
 | dimanche, 10 h | 8 %, 7,4 m | 7 %, 10,8 m | 50 %, 5,7 m | 28 %, 13,8 m | 2 %, 6,6 m | 1 %, 10,0 m |
 | dimanche, 15 h | 9 %, 7,4 m | 8 %, 10,8 m | 49 %, 5,7 m | 28 %, 13,8 m | 2 %, 6,6 m | 1 %, 10,0 m |
-| dimanche, 19 h 15 | 9 %, 7,4 m | 1 %, 10,8 m | 53 %, 5,7 m | 23 %, 13,3 m | 2 %, 6,6 m | 7 %, 7,8 m |
+| dimanche, 19 h 15 | 9 %, 7,4 m | 1 %, 10,8 m | 52 %, 5,7 m | 23 %, 13,3 m | 2 %, 6,6 m | 7 %, 7,8 m |
 <!-- genere:densite-lectures:fin -->
 
 Ce que ces moments disent:
