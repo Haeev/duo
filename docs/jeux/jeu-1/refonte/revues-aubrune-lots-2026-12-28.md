@@ -15354,3 +15354,11 @@ Trois écarts au plan de la placette, jugés: pas de charrette bâchée (accept�
 Les 25 contrôles rapides ont fini à 0 sur la tête 356bd7950ef8 (14 h 31; Duo: 63 fichiers, 886 essais; démarrage 2 625 915 octets, reste 74 085).
 
 Second contrôle des passes 2 bis par six relecteurs: Combe-Veilleuse 7, 7 et 6,5 (30 constats M01 à M30, 5 bloquants, dans `combe-veilleuse/14-passe-2-bis-contradiction.md`); Aubrune 6, 7 et 7 (30 constats B01 à B30, 1 bloquant, dans `histoire-aubrune-passe-2-bis-contradiction.md`). Une passe 2 ter est demandée aux deux équipes.
+
+### Entrée du lot K (pied des pièces mobiles) et troisième contrôle de l'histoire d'Hautefonte
+
+Lot K, fa4e103383ee: fusion à blanc sans conflit, 4 fichiers, aucun plafond touché. Le liseré du pied d'une pièce mobile se compte maintenant depuis le bas de son modèle (`INK_RISE`). Planche avant et après regardée: la barrière du passage à niveau retrouve ses bandes rouges et blanches, et elle barre la route, pas la voie; la draisine, l'ardoise du marché et la rame de tramway ne changent pas. Essai neuf `tests/rendu/pied-des-pieces.test.ts` (3 cas) et `tests/rendu/tramway-rames.test.ts` (13 cas) rejoués: 16 sur 16, plus long 4,9 s.
+
+Garde interne élargie, par décision de la maître: `tests/demarrage-sans-moteurs.test.ts` admettra `primes.ts` au démarrage (fichier pur de 35 lignes, 432 octets, annoncé par le réseau avant d'y toucher; le plafond de démarrage reste 2 700 000). Deux autres lignes d'essais existants accordées, la spécification ayant changé par décision: `tests/rendu/gare-et-voirie.test.ts` l. 241 (seuls le heurtoir et les traverses ont droit au fichier commun, et doivent y être) et `tests/rendu/tramway-rames.test.ts` l. 83 à 135 (le liseré entoure la portière visée et son marchepied). Une ligne ajoutée accordée dans `tests/reseau-etat-partage.test.ts` (valeur du champ neuf `hush`).
+
+Histoire d'Hautefonte, passe 2 ter (b4d0f9e29ac2, proposition): script des votes extrait et relancé, sortie identique au document. Deux relecteurs: 7 et 6,5; 24 constats T01 à T24, 3 bloquants, dans `hautefonte/13-passe-2-ter-contradiction.md`.
