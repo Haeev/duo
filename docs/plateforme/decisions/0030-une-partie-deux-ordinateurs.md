@@ -129,9 +129,17 @@ L'hôte dit à l'invité ce qu'est devenue la sauvegarde de sortie (`exit`, apr�
 - **Plafond.** La fermeture dure 20 s au plus, quoi que fasse le disque; l'écran l'annonce. Les délais sont dans `config/delais.ts`.
 - **Arrêt du système.** Windows prévient la fenêtre (`query-session-end`), macOS l'application (`shutdown`): s'il reste quelque chose à ranger, Duo demande un délai et tente la même fin, sans question, en 4,5 s au plus. Windows propose de forcer l'arrêt d'une application qui le retient plus de 5 s.
 - **Veille.** Le capot fermé n'est pas du jeu: le compteur s'arrête et la partie se met en pause à la mise en veille. En filet, un battement toutes les 30 s: un écart de plus de 90 s entre deux battements ne compte pas, chez l'hôte comme chez l'invité.
-- **Durée jouée.** Elle se mesure sur l'horloge du processus, qu'une remise à l'heure du système ne recule pas, sans les pauses, les coupures ni les veilles. L'invité garde sa propre mesure quand celle de l'hôte la dépasse de plus de 5 s: un hôte en Duo 0.4.0 compte ses veilles. À la réunion de deux inscriptions de la même séance, la durée est celle de la fin retenue, sauf dans deux cas: une durée mesurée ainsi (`measured`) l'emporte sur celle d'un Duo 0.4.0; et de deux arrêts brutaux, la plus longue l'emporte, car chaque marqueur date de son dernier battement (30 s au plus).
-- **Tolérance.** Une coupure ne se voit qu'après environ 2 s de silence en partie: ces secondes comptent comme du jeu.
-- **Résumés.** De deux résumés de la même séance, le plus complet l'emporte (statistiques, puis avancement, puis issue); à égalité, celui d'une vraie fin plutôt que d'un arrêt brutal, puis celui de la séance la plus longue.
+- **Durée jouée.** Elle se mesure sur l'horloge du processus, qu'une remise à l'heure du système ne recule pas, sans les pauses, les coupures ni les veilles. L'invité garde sa propre mesure quand celle de l'hôte la dépasse de plus de 5 s: un hôte en Duo 0.4.0 compte ses veilles. À la réunion de deux inscriptions de la même séance:
+  1. Marge de 5 s, ou de 35 s si l'une des fins est un arrêt brutal, dont le marqueur peut dater de 30 s.
+  2. Écart dans la marge: les deux se valent. La durée est celle de la vraie fin, même venue d'un Duo 0.4.0; de deux arrêts brutaux, la plus longue.
+  3. Au-delà, une seule mesurée (`measured`): la mesurée.
+  4. Au-delà, deux mesurées: la plus courte, quels que soient la place et la raison; l'autre a compté une attente ou une veille.
+  5. Aucune mesurée: la durée de la fin retenue, comme avant.
+
+  Une mesure faussement courte l'emporte donc aussi: mieux vaut ne pas compter une séance que la compter à tort. La fiche garde la raison de fin et dit si la durée retenue est mesurée: refondre le résultat avec l'un des originaux redonne le même résultat.
+
+- **Tolérance.** Une coupure ne se voit qu'après environ 2 s de silence en partie: ces secondes comptent comme du jeu, à chaque coupure. Dix coupures dans une soirée ajoutent donc environ 20 s.
+- **Résumés.** De deux résumés de la même séance, le plus complet l'emporte (statistiques, puis avancement, puis issue); à égalité, celui d'une vraie fin plutôt que d'un arrêt brutal, puis le plus avancé (avancement, puis nombres des statistiques).
 
 ### 8. Réglages gardés par un jeu
 
@@ -162,6 +170,8 @@ La 0.4.0 publiée jette en entier un message dont une valeur lui est inconnue, e
 - Elle sort **avant** le jeu qui se sert du pont 1.3, et s'installe sur les deux ordinateurs le même jour.
 - `outils/preparer-release.mjs` refuse de publier ce code sous un numéro inférieur à 0.5.0.
 
+**Règle du studio: un format de sauvegarde neuf vient toujours avec une version du jeu plus haute.** Duo protège une partie écrite par une version plus récente (M-34: ni lancée, ni remplacée sans choix) en comparant les versions du jeu, pas les formats (`dataSchema`): deux formats sous un même numéro de version passeraient au travers.
+
 ### 12. Un ordinateur que Duo ne reconnaît pas
 
 Jusqu'ici, un ordinateur sans la clé du duo (Duo réinstallé, ou un autre ordinateur du réseau qui prend son nom) formait d'office un nouveau duo, et sa sauvegarde remplaçait celle d'ici. Désormais (échange décrit dans `reseau.md`, section 6.3):
@@ -187,6 +197,7 @@ Jusqu'ici, un ordinateur sans la clé du duo (Duo réinstallé, ou un autre ordi
 
 ### À vérifier
 
+- Duo 0.5.0 chez l'hôte et 0.4.0 chez l'invité, avec deux versions du jeu: seul l'invité lit l'écart, la partie part, et c'est le jeu qui l'arrête (ADR 0006). Mettre Duo à jour sur les deux ordinateurs l'évite.
 - Sur les deux vraies machines: durée de la comparaison en Wi-Fi, écriture sous Microsoft Defender, fermeture de Duo juste après la séance, et en pleine partie depuis chaque place.
 - Arrêt de Windows et du Mac en pleine partie, depuis chaque place: la séance s'inscrit et la partie est enregistrée; à défaut, elle apparaît « interrompue » au lancement suivant. Le délai réellement laissé par le système n'a pas pu être mesuré ici.
 - Capot du Mac fermé une heure en pleine partie: la durée inscrite ne compte pas cette heure.

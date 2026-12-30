@@ -31,50 +31,40 @@
         "clip": "laver-assiette"
       },
       "sound": "rue-service-vaisselle",
-      "audience": "both",
       "placed": true
     },
     {
       "on": "service_opened",
-      "sound": "rue-service-ouverture",
-      "audience": "both",
-      "placed": false
+      "sound": "rue-service-ouverture"
     },
     {
       "on": "service_ready",
-      "sound": "rue-service-cloche",
-      "audience": "both",
-      "placed": false
+      "sound": "rue-service-cloche"
     },
     {
       "on": "service_ticket",
       "sound": "rue-service-ticket",
       "actor": "to",
-      "audience": "own",
-      "placed": false
+      "audience": "own"
     },
     {
       "on": "service_changed",
       "sound": "rue-service-ticket",
       "actor": "to",
-      "audience": "own",
-      "placed": false
+      "audience": "own"
     },
     {
       "on": "service_rushed",
       "sound": "rue-service-ticket",
       "actor": "to",
-      "audience": "own",
-      "placed": false
+      "audience": "own"
     },
     {
       "on": "service_bell",
       "where": {
         "what": "out"
       },
-      "sound": "rue-service-cloche",
-      "audience": "both",
-      "placed": false
+      "sound": "rue-service-cloche"
     },
     {
       "on": "service_bell",
@@ -83,15 +73,13 @@
       },
       "sound": "rue-service-assiette",
       "actor": "to",
-      "audience": "own",
-      "placed": false
+      "audience": "own"
     },
     {
       "on": "service_served",
       "sound": "rue-service-assiette",
       "actor": "to",
       "audience": "own",
-      "placed": false,
       "also": true
     },
     {
@@ -102,21 +90,17 @@
       "sound": "rue-service-content",
       "actor": "to",
       "audience": "own",
-      "placed": false,
       "delay": 0.3
     },
     {
       "on": "service_apron",
-      "sound": "poser",
-      "audience": "both",
-      "placed": false
+      "sound": "poser"
     },
     {
       "on": "service_wrong",
       "sound": "refus",
       "actor": "to",
-      "audience": "own",
-      "placed": false
+      "audience": "own"
     },
     {
       "on": "service_client",
@@ -125,8 +109,7 @@
       },
       "sound": "porte",
       "actor": "to",
-      "audience": "own",
-      "placed": false
+      "audience": "own"
     },
     {
       "on": "service_client",
@@ -135,8 +118,7 @@
       },
       "sound": "rue-service-impatient",
       "actor": "to",
-      "audience": "own",
-      "placed": false
+      "audience": "own"
     },
     {
       "on": "service_client",
@@ -145,44 +127,35 @@
       },
       "sound": "rue-service-parti",
       "actor": "to",
-      "audience": "own",
-      "placed": false
+      "audience": "own"
     },
     {
       "on": "service_swap",
       "where": {
         "what": "asked"
       },
-      "sound": "rue-service-tablier-appel",
-      "audience": "both",
-      "placed": false
+      "sound": "rue-service-tablier-appel"
     },
     {
       "on": "service_swap",
       "where": {
         "what": "done"
       },
-      "sound": "rue-service-tablier-fait",
-      "audience": "both",
-      "placed": false
+      "sound": "rue-service-tablier-fait"
     },
     {
       "on": "service_swap",
       "where": {
         "what": "cancelled"
       },
-      "sound": "rue-service-tablier-annule",
-      "audience": "both",
-      "placed": false
+      "sound": "rue-service-tablier-annule"
     },
     {
       "on": "service_swap",
       "where": {
         "what": "expired"
       },
-      "sound": "rue-service-tablier-annule",
-      "audience": "both",
-      "placed": false
+      "sound": "rue-service-tablier-annule"
     },
     {
       "on": "gesture_started",
@@ -190,7 +163,6 @@
         "clip": "wash"
       },
       "sound": "eau-pompe",
-      "audience": "both",
       "placed": true
     },
     {
@@ -199,7 +171,6 @@
         "clip": "pickup"
       },
       "sound": "ramasser",
-      "audience": "both",
       "placed": true
     },
     {
@@ -208,7 +179,6 @@
         "clip": "chop"
       },
       "sound": "geste-hache",
-      "audience": "both",
       "placed": true
     },
     {
@@ -217,7 +187,6 @@
         "clip": "dig"
       },
       "sound": "geste-beche",
-      "audience": "both",
       "placed": true
     },
     {
@@ -226,7 +195,6 @@
         "clip": "pick-low"
       },
       "sound": "geste-cueillette-sol",
-      "audience": "both",
       "placed": true
     },
     {
@@ -235,7 +203,6 @@
         "clip": "reach"
       },
       "sound": "geste-cueillette-main",
-      "audience": "both",
       "placed": true
     },
     {
@@ -244,7 +211,6 @@
         "clip": "reach-up"
       },
       "sound": "geste-cueillette-haut",
-      "audience": "both",
       "placed": true
     },
     {
@@ -253,20 +219,17 @@
         "clip": "shake"
       },
       "sound": "geste-secoue",
-      "audience": "both",
       "placed": true
     },
     {
       "on": "gesture_done",
       "sound": "reussite",
-      "audience": "both",
       "placed": true
     },
     {
       "on": "refused",
       "sound": "refus",
-      "audience": "own",
-      "placed": false
+      "audience": "own"
     },
     {
       "on": "brick_used",
@@ -274,13 +237,11 @@
         "brick": "sit"
       },
       "sound": "asseoir",
-      "audience": "both",
       "placed": true
     },
     {
       "on": "store_opened",
       "sound": "rangement-ouvre",
-      "audience": "both",
       "placed": true
     },
     {
@@ -292,25 +253,21 @@
     {
       "on": "browse_opened",
       "sound": "rue-chiner",
-      "audience": "both",
       "placed": true
     },
     {
       "on": "wish_noted",
       "sound": "choix",
-      "audience": "own",
-      "placed": false
+      "audience": "own"
     },
     {
       "on": "listened",
       "sound": "rue-ecouter",
-      "audience": "both",
       "placed": true
     },
     {
       "on": "fed",
       "sound": "rue-nourrir",
-      "audience": "both",
       "placed": true,
       "also": true
     },
@@ -318,33 +275,28 @@
       "on": "fed",
       "where": { "together": true },
       "sound": "reussite",
-      "audience": "both",
       "placed": true
     },
     {
       "on": "wait_started",
       "sound": "rue-attendre",
-      "audience": "own",
-      "placed": false
+      "audience": "own"
     },
     {
       "on": "wait_ended",
       "where": { "arrived": true },
       "sound": "cible",
-      "audience": "own",
-      "placed": false
+      "audience": "own"
     },
     {
       "on": "pockets_full",
       "sound": "sac-plein",
-      "audience": "own",
-      "placed": false
+      "audience": "own"
     },
     {
       "on": "tool_blunt",
       "sound": "refus",
-      "audience": "own",
-      "placed": false
+      "audience": "own"
     },
     {
       "on": "money_changed",
@@ -353,8 +305,7 @@
       },
       "sound": "rue-service-pieces",
       "actor": "who",
-      "audience": "own",
-      "placed": false
+      "audience": "own"
     },
     {
       "on": "money_changed",
@@ -365,8 +316,7 @@
       },
       "sound": "pieces-vente",
       "actor": "who",
-      "audience": "own",
-      "placed": false
+      "audience": "own"
     },
     {
       "on": "money_changed",
@@ -377,38 +327,32 @@
       },
       "sound": "pieces-achat",
       "actor": "who",
-      "audience": "own",
-      "placed": false
+      "audience": "own"
     },
     {
       "on": "fish_cast",
       "sound": "peche-lancer",
-      "audience": "both",
       "placed": true
     },
     {
       "on": "fish_hooked",
       "sound": "peche-touche",
-      "audience": "both",
       "placed": true
     },
     {
       "on": "fish_caught",
       "where": { "together": true },
       "sound": "epuisette-plonge",
-      "audience": "both",
       "placed": true
     },
     {
       "on": "fish_caught",
       "sound": "peche-prise",
-      "audience": "both",
       "placed": true
     },
     {
       "on": "fish_net_missed",
       "sound": "epuisette-rate",
-      "audience": "both",
       "placed": true
     },
     {
@@ -417,7 +361,6 @@
         "reason": "escaped"
       },
       "sound": "peche-casse",
-      "audience": "both",
       "placed": true
     },
     {
@@ -426,7 +369,6 @@
         "reason": "missed"
       },
       "sound": "peche-bouchon",
-      "audience": "both",
       "placed": true
     },
     {
@@ -435,7 +377,6 @@
         "reason": "cancelled"
       },
       "sound": "peche-moulinet",
-      "audience": "both",
       "placed": true
     },
     {
@@ -444,13 +385,11 @@
         "quality": 1
       },
       "sound": "plat-rate",
-      "audience": "both",
       "placed": true
     },
     {
       "on": "dish_cooked",
       "sound": "plat-reussi",
-      "audience": "both",
       "placed": true
     },
     {
@@ -459,7 +398,6 @@
         "action": "rotate"
       },
       "sound": "meuble-tourner",
-      "audience": "both",
       "placed": true
     },
     {
@@ -468,7 +406,6 @@
         "action": "drop"
       },
       "sound": "meuble-poser",
-      "audience": "both",
       "placed": true
     },
     {
@@ -477,7 +414,6 @@
         "action": "cancel"
       },
       "sound": "meuble-poser",
-      "audience": "both",
       "placed": true
     },
     {
@@ -486,13 +422,11 @@
         "action": "store"
       },
       "sound": "meuble-ranger",
-      "audience": "both",
       "placed": true
     },
     {
       "on": "deco_changed",
       "sound": "meuble-soulever",
-      "audience": "both",
       "placed": true
     },
     {
@@ -527,9 +461,7 @@
       "where": {
         "ringing": true
       },
-      "sound": "passage-a-niveau",
-      "audience": "both",
-      "placed": false
+      "sound": "passage-a-niveau"
     },
     {
       "on": "crossing_bell",
@@ -537,26 +469,20 @@
         "ringing": false
       },
       "sound": "passage-a-niveau",
-      "audience": "both",
-      "placed": false,
       "stop": true
     },
     {
       "on": "clock_struck",
-      "sound": "cloche-marthe-coup",
-      "audience": "both",
-      "placed": false
+      "sound": "cloche-marthe-coup"
     },
     {
       "on": "door_passed",
       "sound": "porte",
-      "audience": "both",
       "placed": true
     },
     {
       "on": "shop_opened",
       "sound": "clochette-boutique",
-      "audience": "both",
       "placed": true
     },
     {
@@ -564,23 +490,18 @@
       "where": {
         "state": "agreed"
       },
-      "sound": "decision-accord",
-      "audience": "both",
-      "placed": false
+      "sound": "decision-accord"
     },
     {
       "on": "decision_changed",
       "where": {
         "state": "split"
       },
-      "sound": "decision-desaccord",
-      "audience": "both",
-      "placed": false
+      "sound": "decision-desaccord"
     },
     {
       "on": "photo_taken",
       "sound": "photo-declic",
-      "audience": "both",
       "placed": true
     },
     {
@@ -589,9 +510,7 @@
         "scene": "la-sonnerie-de-5h12",
         "beat": 1
       },
-      "sound": "cinq-douze",
-      "audience": "both",
-      "placed": false
+      "sound": "cinq-douze"
     },
     {
       "on": "scene_beat",
@@ -599,9 +518,7 @@
         "scene": "la-pose-longue",
         "beat": 2
       },
-      "sound": "cinq-douze",
-      "audience": "both",
-      "placed": false
+      "sound": "cinq-douze"
     },
     {
       "on": "scene_beat",
@@ -609,9 +526,7 @@
         "scene": "la-felee-sonne",
         "beat": 0
       },
-      "sound": "cloche-felee",
-      "audience": "both",
-      "placed": false
+      "sound": "cloche-felee"
     },
     {
       "on": "scene_beat",
@@ -619,9 +534,7 @@
         "scene": "en-voiture",
         "beat": 1
       },
-      "sound": "cloche-marthe",
-      "audience": "both",
-      "placed": false
+      "sound": "cloche-marthe"
     },
     {
       "on": "scene_beat",
@@ -629,9 +542,7 @@
         "scene": "l-autorail-creme",
         "beat": 1
       },
-      "sound": "cloche-marthe",
-      "audience": "both",
-      "placed": false
+      "sound": "cloche-marthe"
     },
     {
       "on": "need_tier",
@@ -639,8 +550,7 @@
         "state": "low"
       },
       "sound": "palier-bas",
-      "audience": "own",
-      "placed": false
+      "audience": "own"
     },
     {
       "on": "need_tier",
@@ -648,8 +558,7 @@
         "state": "blocked"
       },
       "sound": "palier-bas",
-      "audience": "own",
-      "placed": false
+      "audience": "own"
     },
     {
       "on": "need_tier",
@@ -657,29 +566,24 @@
         "state": "bonus"
       },
       "sound": "palier-bonus",
-      "audience": "own",
-      "placed": false
+      "audience": "own"
     },
     {
       "on": "meal_shared",
       "sound": "palier-bonus",
-      "audience": "own",
-      "placed": false
+      "audience": "own"
     },
     {
       "on": "talk_page",
       "sound": "page",
-      "audience": "own",
-      "placed": false
+      "audience": "own"
     },
     {
       "on": "day_started",
       "where": {
         "slept": true
       },
-      "sound": "reveil",
-      "audience": "both",
-      "placed": false
+      "sound": "reveil"
     },
     {
       "on": "train_boarded",
@@ -688,18 +592,14 @@
           "notNull": true
         }
       },
-      "sound": "embarquement",
-      "audience": "both",
-      "placed": false
+      "sound": "embarquement"
     },
     {
       "on": "train_arrived",
       "where": {
         "berthed": false
       },
-      "sound": "train-arrive",
-      "audience": "both",
-      "placed": false
+      "sound": "train-arrive"
     },
     {
       "on": "music_finished",
@@ -709,9 +609,7 @@
         },
         "rating": 3
       },
-      "sound": "applaudissements-enthousiastes",
-      "audience": "both",
-      "placed": false
+      "sound": "applaudissements-enthousiastes"
     },
     {
       "on": "music_finished",
@@ -721,9 +619,7 @@
         },
         "rating": 2
       },
-      "sound": "applaudissements-chaleureux",
-      "audience": "both",
-      "placed": false
+      "sound": "applaudissements-chaleureux"
     },
     {
       "on": "music_finished",
@@ -732,9 +628,7 @@
           "gt": 0
         }
       },
-      "sound": "applaudissements-polis",
-      "audience": "both",
-      "placed": false
+      "sound": "applaudissements-polis"
     },
     {
       "on": "vehicle_stroke",
@@ -742,13 +636,11 @@
         "kind": "jam"
       },
       "sound": "draisine-bloque",
-      "audience": "both",
       "placed": true
     },
     {
       "on": "vehicle_stroke",
       "sound": "draisine-balancier",
-      "audience": "both",
       "placed": true
     },
     {
@@ -756,9 +648,7 @@
       "where": {
         "end": true
       },
-      "sound": "draisine-butee",
-      "audience": "both",
-      "placed": false
+      "sound": "draisine-butee"
     },
     {
       "on": "vehicle_brake",
@@ -769,14 +659,11 @@
         }
       },
       "sound": "draisine-frein",
-      "audience": "both",
       "placed": true
     },
     {
       "on": "vehicle_joint",
-      "sound": "draisine-joint",
-      "audience": "both",
-      "placed": false
+      "sound": "draisine-joint"
     },
     {
       "on": "vehicle_seat",
@@ -786,13 +673,11 @@
         }
       },
       "sound": "asseoir",
-      "audience": "both",
       "placed": true
     },
     {
       "on": "vehicle_out",
       "sound": "porte",
-      "audience": "both",
       "placed": true
     },
     {
@@ -800,81 +685,59 @@
       "where": {
         "reason": "player"
       },
-      "sound": "porte",
-      "audience": "both",
-      "placed": false
+      "sound": "porte"
     },
     {
       "on": "vehicle_warning",
-      "sound": "draisine-avertissement",
-      "audience": "both",
-      "placed": false
+      "sound": "draisine-avertissement"
     },
     {
       "on": "vehicle_bell",
-      "sound": "clochette-boutique",
-      "audience": "both",
-      "placed": false
+      "sound": "clochette-boutique"
     },
     {
       "on": "race_ready",
-      "sound": "course-prepare",
-      "audience": "both",
-      "placed": false
+      "sound": "course-prepare"
     },
     {
       "on": "race_started",
-      "sound": "course-depart",
-      "audience": "both",
-      "placed": false
+      "sound": "course-depart"
     },
     {
       "on": "race_checkpoint",
-      "sound": "course-demi-tour",
-      "audience": "both",
-      "placed": false
+      "sound": "course-demi-tour"
     },
     {
       "on": "race_finished",
       "sound": "course-record",
       "where": {
         "record": true
-      },
-      "audience": "both",
-      "placed": false
+      }
     },
     {
       "on": "race_finished",
-      "sound": "course-arrivee",
-      "audience": "both",
-      "placed": false
+      "sound": "course-arrivee"
     },
     {
       "on": "race_abandoned",
       "sound": "course-abandon",
       "where": {
         "reason": "cancel"
-      },
-      "audience": "both",
-      "placed": false
+      }
     },
     {
       "on": "race_abandoned",
       "sound": "course-abandon",
       "where": {
         "reason": "left"
-      },
-      "audience": "both",
-      "placed": false
+      }
     },
     {
       "on": "race_abandoned",
       "sound": "course-abandon",
       "where": {
         "reason": "limit"
-      },
-      "audience": "both",
-      "placed": false
+      }
     },
     {
       "on": "skittles_rolled",
@@ -883,9 +746,7 @@
         "special": {
           "has": "jump"
         }
-      },
-      "audience": "both",
-      "placed": false
+      }
     },
     {
       "on": "skittles_rolled",
@@ -894,9 +755,7 @@
         "special": {
           "has": "gutter"
         }
-      },
-      "audience": "both",
-      "placed": false
+      }
     },
     {
       "on": "skittles_rolled",
@@ -905,9 +764,7 @@
         "special": {
           "has": "soft"
         }
-      },
-      "audience": "both",
-      "placed": false
+      }
     },
     {
       "on": "skittles_rolled",
@@ -918,8 +775,6 @@
           "lt": 270
         }
       },
-      "audience": "both",
-      "placed": false,
       "also": true
     },
     {
@@ -934,8 +789,6 @@
           "has": "chief"
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 3.15,
       "also": true
     },
@@ -951,8 +804,6 @@
           "has": "out"
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 3.45,
       "also": true
     },
@@ -968,8 +819,6 @@
           "has": "butt"
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 4.05,
       "also": true
     },
@@ -985,8 +834,6 @@
           "has": "big"
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 3.15
     },
     {
@@ -1004,8 +851,6 @@
           "lt": 11
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 3.15
     },
     {
@@ -1023,8 +868,6 @@
           "lt": 12
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 3.15
     },
     {
@@ -1039,8 +882,6 @@
           "has": "chief"
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 3.15
     },
     {
@@ -1058,8 +899,6 @@
           "lt": 4
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 3.15
     },
     {
@@ -1077,8 +916,6 @@
           "lt": 5
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 3.15
     },
     {
@@ -1093,8 +930,6 @@
           "gt": 1
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 3.15
     },
     {
@@ -1109,8 +944,6 @@
           "gt": 0
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 3.15
     },
     {
@@ -1122,8 +955,6 @@
           "lt": 270
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 3.15
     },
     {
@@ -1135,8 +966,6 @@
           "lt": 330
         }
       },
-      "audience": "both",
-      "placed": false,
       "also": true
     },
     {
@@ -1151,8 +980,6 @@
           "has": "chief"
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 2.5,
       "also": true
     },
@@ -1168,8 +995,6 @@
           "has": "out"
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 2.8,
       "also": true
     },
@@ -1185,8 +1010,6 @@
           "has": "butt"
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 4.56,
       "also": true
     },
@@ -1202,8 +1025,6 @@
           "has": "big"
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 2.5
     },
     {
@@ -1221,8 +1042,6 @@
           "lt": 11
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 2.5
     },
     {
@@ -1240,8 +1059,6 @@
           "lt": 12
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 2.5
     },
     {
@@ -1256,8 +1073,6 @@
           "has": "chief"
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 2.5
     },
     {
@@ -1275,8 +1090,6 @@
           "lt": 4
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 2.5
     },
     {
@@ -1294,8 +1107,6 @@
           "lt": 5
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 2.5
     },
     {
@@ -1310,8 +1121,6 @@
           "gt": 1
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 2.5
     },
     {
@@ -1326,8 +1135,6 @@
           "gt": 0
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 2.5
     },
     {
@@ -1339,8 +1146,6 @@
           "lt": 330
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 2.5
     },
     {
@@ -1352,8 +1157,6 @@
           "lt": 400
         }
       },
-      "audience": "both",
-      "placed": false,
       "also": true
     },
     {
@@ -1368,8 +1171,6 @@
           "has": "chief"
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 2.16,
       "also": true
     },
@@ -1385,8 +1186,6 @@
           "has": "out"
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 2.46,
       "also": true
     },
@@ -1402,8 +1201,6 @@
           "has": "butt"
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 3.25,
       "also": true
     },
@@ -1419,8 +1216,6 @@
           "has": "big"
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 2.16
     },
     {
@@ -1438,8 +1233,6 @@
           "lt": 11
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 2.16
     },
     {
@@ -1457,8 +1250,6 @@
           "lt": 12
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 2.16
     },
     {
@@ -1473,8 +1264,6 @@
           "has": "chief"
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 2.16
     },
     {
@@ -1492,8 +1281,6 @@
           "lt": 4
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 2.16
     },
     {
@@ -1511,8 +1298,6 @@
           "lt": 5
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 2.16
     },
     {
@@ -1527,8 +1312,6 @@
           "gt": 1
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 2.16
     },
     {
@@ -1543,8 +1326,6 @@
           "gt": 0
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 2.16
     },
     {
@@ -1556,8 +1337,6 @@
           "lt": 400
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 2.16
     },
     {
@@ -1569,8 +1348,6 @@
           "lt": 480
         }
       },
-      "audience": "both",
-      "placed": false,
       "also": true
     },
     {
@@ -1585,8 +1362,6 @@
           "has": "chief"
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 1.9,
       "also": true
     },
@@ -1602,8 +1377,6 @@
           "has": "out"
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 2.2,
       "also": true
     },
@@ -1619,8 +1392,6 @@
           "has": "butt"
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 2.73,
       "also": true
     },
@@ -1636,8 +1407,6 @@
           "has": "big"
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 1.9
     },
     {
@@ -1655,8 +1424,6 @@
           "lt": 11
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 1.9
     },
     {
@@ -1674,8 +1441,6 @@
           "lt": 12
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 1.9
     },
     {
@@ -1690,8 +1455,6 @@
           "has": "chief"
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 1.9
     },
     {
@@ -1709,8 +1472,6 @@
           "lt": 4
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 1.9
     },
     {
@@ -1728,8 +1489,6 @@
           "lt": 5
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 1.9
     },
     {
@@ -1744,8 +1503,6 @@
           "gt": 1
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 1.9
     },
     {
@@ -1760,8 +1517,6 @@
           "gt": 0
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 1.9
     },
     {
@@ -1773,8 +1528,6 @@
           "lt": 480
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 1.9
     },
     {
@@ -1786,8 +1539,6 @@
           "lt": 570
         }
       },
-      "audience": "both",
-      "placed": false,
       "also": true
     },
     {
@@ -1802,8 +1553,6 @@
           "has": "chief"
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 1.68,
       "also": true
     },
@@ -1819,8 +1568,6 @@
           "has": "out"
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 1.98,
       "also": true
     },
@@ -1836,8 +1583,6 @@
           "has": "butt"
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 2.36,
       "also": true
     },
@@ -1853,8 +1598,6 @@
           "has": "big"
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 1.68
     },
     {
@@ -1872,8 +1615,6 @@
           "lt": 11
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 1.68
     },
     {
@@ -1891,8 +1632,6 @@
           "lt": 12
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 1.68
     },
     {
@@ -1907,8 +1646,6 @@
           "has": "chief"
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 1.68
     },
     {
@@ -1926,8 +1663,6 @@
           "lt": 4
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 1.68
     },
     {
@@ -1945,8 +1680,6 @@
           "lt": 5
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 1.68
     },
     {
@@ -1961,8 +1694,6 @@
           "gt": 1
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 1.68
     },
     {
@@ -1977,8 +1708,6 @@
           "gt": 0
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 1.68
     },
     {
@@ -1990,8 +1719,6 @@
           "lt": 570
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 1.68
     },
     {
@@ -2003,8 +1730,6 @@
           "lt": 670
         }
       },
-      "audience": "both",
-      "placed": false,
       "also": true
     },
     {
@@ -2019,8 +1744,6 @@
           "has": "chief"
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 1.5,
       "also": true
     },
@@ -2036,8 +1759,6 @@
           "has": "out"
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 1.8,
       "also": true
     },
@@ -2053,8 +1774,6 @@
           "has": "butt"
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 2.08,
       "also": true
     },
@@ -2070,8 +1789,6 @@
           "has": "big"
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 1.5
     },
     {
@@ -2089,8 +1806,6 @@
           "lt": 11
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 1.5
     },
     {
@@ -2108,8 +1823,6 @@
           "lt": 12
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 1.5
     },
     {
@@ -2124,8 +1837,6 @@
           "has": "chief"
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 1.5
     },
     {
@@ -2143,8 +1854,6 @@
           "lt": 4
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 1.5
     },
     {
@@ -2162,8 +1871,6 @@
           "lt": 5
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 1.5
     },
     {
@@ -2178,8 +1885,6 @@
           "gt": 1
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 1.5
     },
     {
@@ -2194,8 +1899,6 @@
           "gt": 0
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 1.5
     },
     {
@@ -2207,8 +1910,6 @@
           "lt": 670
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 1.5
     },
     {
@@ -2220,8 +1921,6 @@
           "lt": 780
         }
       },
-      "audience": "both",
-      "placed": false,
       "also": true
     },
     {
@@ -2236,8 +1935,6 @@
           "has": "chief"
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 1.35,
       "also": true
     },
@@ -2253,8 +1950,6 @@
           "has": "out"
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 1.65,
       "also": true
     },
@@ -2270,8 +1965,6 @@
           "has": "butt"
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 1.85,
       "also": true
     },
@@ -2287,8 +1980,6 @@
           "has": "big"
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 1.35
     },
     {
@@ -2306,8 +1997,6 @@
           "lt": 11
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 1.35
     },
     {
@@ -2325,8 +2014,6 @@
           "lt": 12
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 1.35
     },
     {
@@ -2341,8 +2028,6 @@
           "has": "chief"
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 1.35
     },
     {
@@ -2360,8 +2045,6 @@
           "lt": 4
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 1.35
     },
     {
@@ -2379,8 +2062,6 @@
           "lt": 5
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 1.35
     },
     {
@@ -2395,8 +2076,6 @@
           "gt": 1
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 1.35
     },
     {
@@ -2411,8 +2090,6 @@
           "gt": 0
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 1.35
     },
     {
@@ -2424,8 +2101,6 @@
           "lt": 780
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 1.35
     },
     {
@@ -2437,8 +2112,6 @@
           "lt": 901
         }
       },
-      "audience": "both",
-      "placed": false,
       "also": true
     },
     {
@@ -2453,8 +2126,6 @@
           "has": "chief"
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 1.21,
       "also": true
     },
@@ -2470,8 +2141,6 @@
           "has": "out"
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 1.51,
       "also": true
     },
@@ -2487,8 +2156,6 @@
           "has": "butt"
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 1.65,
       "also": true
     },
@@ -2504,8 +2171,6 @@
           "has": "big"
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 1.21
     },
     {
@@ -2523,8 +2188,6 @@
           "lt": 11
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 1.21
     },
     {
@@ -2542,8 +2205,6 @@
           "lt": 12
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 1.21
     },
     {
@@ -2558,8 +2219,6 @@
           "has": "chief"
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 1.21
     },
     {
@@ -2577,8 +2236,6 @@
           "lt": 4
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 1.21
     },
     {
@@ -2596,8 +2253,6 @@
           "lt": 5
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 1.21
     },
     {
@@ -2612,8 +2267,6 @@
           "gt": 1
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 1.21
     },
     {
@@ -2628,8 +2281,6 @@
           "gt": 0
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 1.21
     },
     {
@@ -2641,15 +2292,11 @@
           "lt": 901
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 1.21
     },
     {
       "on": "skittles_rolled",
-      "sound": "quilles-roulement-court",
-      "audience": "both",
-      "placed": false
+      "sound": "quilles-roulement-court"
     },
     {
       "on": "skittles_started",
@@ -2657,8 +2304,6 @@
       "where": {
         "honor": false
       },
-      "audience": "both",
-      "placed": false,
       "delay": 0.3
     },
     {
@@ -2670,8 +2315,6 @@
         },
         "refund": false
       },
-      "audience": "both",
-      "placed": false,
       "delay": 0.2,
       "also": true
     },
@@ -2683,8 +2326,6 @@
           "notNull": true
         }
       },
-      "audience": "both",
-      "placed": false,
       "delay": 2.0
     },
     {
@@ -2693,7 +2334,6 @@
         "what": "approach"
       },
       "sound": "rue-tram-freinage",
-      "audience": "both",
       "placed": true
     },
     {
@@ -2702,7 +2342,6 @@
         "what": "doors-open"
       },
       "sound": "rue-tram-portes",
-      "audience": "both",
       "placed": true
     },
     {
@@ -2711,7 +2350,6 @@
         "what": "doors-close"
       },
       "sound": "rue-tram-portes",
-      "audience": "both",
       "placed": true
     },
     {
@@ -2720,7 +2358,6 @@
         "what": "bell"
       },
       "sound": "rue-tram-sonnette",
-      "audience": "both",
       "placed": true
     },
     {
@@ -2729,7 +2366,6 @@
         "what": "leaves"
       },
       "sound": "rue-tram-depart",
-      "audience": "both",
       "placed": true,
       "also": true
     },
@@ -2739,7 +2375,6 @@
         "what": "leaves"
       },
       "sound": "rue-tram-perche",
-      "audience": "both",
       "placed": true
     },
     {
@@ -2748,26 +2383,21 @@
         "what": "curve"
       },
       "sound": "rue-tram-courbe",
-      "audience": "both",
       "placed": true
     },
     {
       "on": "tram_punched",
       "sound": "rue-tram-poincon",
-      "audience": "both",
       "placed": true
     },
     {
       "on": "tram_board_read",
       "sound": "rue-tram-tableau",
-      "audience": "own",
-      "placed": false
+      "audience": "own"
     },
     {
       "on": "rendezvous_met",
-      "sound": "rue-tram-rendez-vous",
-      "audience": "both",
-      "placed": false
+      "sound": "rue-tram-rendez-vous"
     }
   ]
 }

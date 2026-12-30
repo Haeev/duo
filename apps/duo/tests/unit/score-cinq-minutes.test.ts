@@ -2,7 +2,8 @@
 // quelle que soit sa fin, avec le même historique et le même total sur les deux ordinateurs. Joué
 // par deux plateformes complètes, à la règle active: aucun réglage du score n'est passé ici.
 import { SimNetwork } from '@duo/liaison/sim';
-import { expect, it } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
+import { HistorySync } from '../../src/main/data/history-sync';
 import type { ScoreView } from '../../src/shared/state';
 import {
   GAME_ID,
@@ -82,6 +83,11 @@ async function agree(
         list.every((entry) => (entry as { told: number }).told === 1),
     ),
   );
+  // L'échange des séances finit après leur écriture: on attend l'accord avant de le lire.
+  await eventually(net, 'historiques accordés', async () => {
+    const [x, y] = await lists();
+    return JSON.stringify(x) === JSON.stringify(y);
+  });
   const [mine, theirs] = await lists();
   expect(mine).toMatchObject(expected);
   expect(mine).toEqual(theirs);
@@ -90,6 +96,10 @@ async function agree(
   await until(net, 'séances comptées aux deux salons', () =>
     totals().every((seen) => (seen?.sessions ?? 0) + (seen?.ignored ?? 0) === reasons.length),
   );
+  await until(net, 'totaux accordés', () => {
+    const [x, y] = totals();
+    return JSON.stringify(x) === JSON.stringify(y);
+  });
   const [here, there] = totals();
   expect(here).toMatchObject({
     sessions: total.sessions,
@@ -132,5 +142,30 @@ it('plus de 5 minutes finies en quittant Duo comptent; pareil chez les deux', as
   await openSalon(net, again, b);
   await agree(net, [again, b], ['stopped'], { sessions: 1, ignored: 0, days: 2 });
   await shutdown(net, again);
+  await shutdown(net, b);
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
+// Même partie, l'échange des séances ralenti: les deux ordinateurs finissent quand même d'accord.
+it.each([150, 400])('échange des séances retardé de %i ms: pareil chez les deux', async (late) => {
+  const announce = Reflect.get(HistorySync.prototype, 'announce');
+  vi.spyOn(HistorySync.prototype, 'announce').mockImplementation(function (
+    this: HistorySync,
+    entry,
+  ) {
+    setTimeout(() => {
+      announce.call(this, entry);
+    }, late);
+  });
+  const { net, a, b } = await salonOfTwo();
+  await play(net, a, b);
+  await playFor(net, 6);
+  a.game.stats = days('3');
+  await backToSalon(net, a, b);
+  await agree(net, [a, b], ['stopped'], { sessions: 1, ignored: 0, days: 3 });
+  await shutdown(net, a);
   await shutdown(net, b);
 });

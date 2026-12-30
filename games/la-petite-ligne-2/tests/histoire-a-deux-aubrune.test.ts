@@ -72,7 +72,7 @@ describe('l’histoire d’Aubrune à deux', () => {
       .flatMap((c) => c.steps)
       .find((s) => s.id === 'veille-du-train')?.doneText;
     // Un propre et un reposé suffisent, le même ou non: l'avis dit à chacun ce qu'il lui reste à voir.
-    expect(text).toBe('Un bon somme et une toilette\u00a0: le train peut venir.');
+    expect(text).toBe('Repos et toilette\u00a0: à vous deux, le compte y est.');
     const { players } = sim.world;
     const both =
       players.some((p) => p.needs.sleep >= 80) && players.some((p) => p.needs.hygiene >= 55);
