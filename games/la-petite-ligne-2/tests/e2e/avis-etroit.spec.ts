@@ -206,21 +206,37 @@ test('l’avis tient en trois lignes, et rien ne se croise en haut de l’écran
     }
   });
   const all: string[] = [];
-  // Au plus fort du battement, les médaillons voisins ne se touchent pas.
-  const gaps = await guest.game().evaluate(() => {
-    const nodes = [...document.querySelectorAll<HTMLElement>('.lpl-ui > .needs > .need')];
-    for (const node of nodes)
-      for (const beat of node.getAnimations())
-        if (beat instanceof CSSAnimation && beat.animationName === 'besoin-bat') {
-          beat.pause();
-          beat.currentTime = 300 + 800;
-        } else beat.finish();
-    const boxes = nodes.map((node) => node.getBoundingClientRect());
-    for (const node of nodes) for (const beat of node.getAnimations()) beat.play();
-    return boxes.slice(1).map((b, i) => b.left - (boxes[i]?.right ?? 0));
-  });
-  expect(gaps).toHaveLength(2);
-  expect(Math.min(...gaps), 'entre deux médaillons').toBeGreaterThan(0);
+  // Au repos comme au plus fort du battement, les médaillons voisins ne se touchent pas.
+  for (const width of [960, 1280, 1536])
+    for (const zoom of [1, 1.15]) {
+      const at = `${String(width)} x${String(zoom)}`;
+      await guest.page.setViewportSize({ width, height: Math.round((width * 9) / 16) });
+      await scaleTo(guest, zoom);
+      const { beating, gaps } = await guest.game().evaluate(() => {
+        const nodes = [...document.querySelectorAll<HTMLElement>('.lpl-ui > .needs > .need')];
+        const beats = nodes.flatMap((node) =>
+          node.getAnimations().filter((a) => {
+            if (a instanceof CSSAnimation && a.animationName === 'besoin-bat') return true;
+            a.finish();
+            return false;
+          }),
+        );
+        const gaps = [300, 300 + 800].flatMap((time) => {
+          for (const beat of beats) {
+            beat.pause();
+            beat.currentTime = time;
+          }
+          const boxes = nodes.map((node) => node.getBoundingClientRect());
+          return boxes.slice(1).map((b, i) => b.left - (boxes[i]?.right ?? 0));
+        });
+        for (const beat of beats) beat.play();
+        return { beating: beats.length, gaps };
+      });
+      // Sans le battement attendu (renommé, retiré), l'écart serait celui d'un instant quelconque.
+      expect(beating, `${at}: médaillons qui battent`).toBe(3);
+      expect(gaps, at).toHaveLength(4);
+      expect(Math.min(...gaps), `${at}: entre deux médaillons`).toBeGreaterThan(0);
+    }
   const measure = async (shown: boolean): Promise<void> => {
     for (const width of [960, 1280, 1536])
       for (const zoom of [1, 1.15])
