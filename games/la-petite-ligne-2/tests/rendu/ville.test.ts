@@ -7,6 +7,7 @@ import type { PlaceContent } from '../../src/donnees/charger';
 import { Spaces } from '../../src/rendu/lieu/espaces';
 import { outdoorExits } from '../../src/rendu/lieu/sorties';
 import { openHautefonte } from '../aides-hautefonte';
+import { expectShortSteps } from './duree-etapes';
 import { DECOR_CALLS, DECOR_CEILING } from './plafonds';
 import { buildPlaceView, type PlaceView } from './vue-aubrune';
 
@@ -33,6 +34,15 @@ beforeAll(async () => {
   place = found;
   city = await buildPlaceView(content, 'hautefonte');
 }, 20_000);
+
+/** Tuiles aux plus longues étapes d'avant (`etapes-tuiles.test.ts` mesure celles d'Aubrune). */
+const HEAVY = [133, 148, 150, 178, 181, 241];
+
+describe('Hautefonte: étapes de fabrication d’une tuile', () => {
+  it('aucune ne dépasse la limite d’une image', () => {
+    expectShortSteps(city.tiled, HEAVY);
+  }, 20_000);
+});
 
 describe('Hautefonte: budget par vue', () => {
   it('tient les plafonds du décor: triangles, appels et écrans calculés', () => {
