@@ -5,7 +5,14 @@ import { expect, test, type Page } from '@playwright/test';
 import { settle } from '../aides-e2e/contenu';
 import { startDuo, type Side } from '../aides-e2e/duo';
 import { prepareNoticeSaves } from '../aides-e2e/preparer';
-import { crossings, hiddenBy, pin, scaleTo, type Part } from '../aides-e2e/haut-de-lecran';
+import {
+  crossings,
+  hiddenBy,
+  longestDate,
+  pin,
+  scaleTo,
+  type Part,
+} from '../aides-e2e/haut-de-lecran';
 
 const DATE = 'rendez-vous l’an prochain, le\u00a013 de l’automne, à\u00a010\u00a0h';
 test.beforeAll(prepareNoticeSaves);
@@ -26,6 +33,7 @@ test('l’avis d’une scène tient en trois lignes et ne couvre rien', async ({
   const gi = await guest.local();
   for (const need of ['hunger', 'sleep', 'hygiene'] as const) await duo.setNeed(gi, need, 0);
   await expect(guest.game().locator('.lpl-ui .need--zero')).toHaveCount(3, { timeout: 20_000 });
+  await longestDate(guest);
   // La couche des scènes naît avec la première: posée ici, avec les mêmes classes.
   await guest.game().evaluate(() => {
     const layer = document.querySelector('.lpl-ui');
@@ -109,6 +117,7 @@ test('les plus longs avis tiennent à toutes les places d’une scène', async (
   const gi = await guest.local();
   for (const need of ['hunger', 'sleep', 'hygiene'] as const) await duo.setNeed(gi, need, 0);
   await expect(guest.game().locator('.lpl-ui .need--zero')).toHaveCount(3, { timeout: 20_000 });
+  await longestDate(guest);
   await guest.game().evaluate(() => {
     const layer = document.querySelector('.lpl-ui');
     if (layer?.querySelector(':scope > .scene-missed') === null)

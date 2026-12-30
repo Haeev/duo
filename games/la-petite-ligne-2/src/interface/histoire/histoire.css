@@ -451,9 +451,11 @@
 .lpl-ui .scene-missed[data-place='haut'] {
   top: 4rem;
   bottom: auto;
-  left: 14.5rem;
+  /* Passé l'horloge avec sa plus longue date (15,3 rem); à 960 points en texte agrandi, trois lignes. */
+  left: 15.625rem;
   right: 0.75rem;
   width: auto;
+  padding-inline: 0.75rem;
   max-width: 42rem;
   margin-inline: auto;
   transform: none;
