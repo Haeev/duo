@@ -27,17 +27,6 @@ from ferme import ALLURE, SORTES, Robe  # noqa: E402
 from ville import Teintes  # noqa: E402
 
 
-def porter(ob, s):
-    """Accroche chaque partie qui a un `porteur` (une oreille) à cette partie (la tête): elle la suit."""
-    enfants, pivots = {c.name: c for c in ob.children}, {n[0]: n[3] for n in s.noeuds}
-    for nom, _, _, pivot, reglages in s.noeuds:
-        if "porteur" in reglages:
-            x, y, z = (a - b for a, b in zip(pivot, pivots[reglages["porteur"]]))
-            enfants[nom].parent = enfants[reglages["porteur"]]
-            enfants[nom].location = (x, -z, y)
-    return ob
-
-
 def poser(s, sorte: str, foulee: float | None, tete: float, queue: float = 0.0):
     """Cuit une pose dans les triangles, pour la planche: la tête et la queue tournent à leur pivot, les
     jambes suivent la même loi que `poseGait` (`src/rendu/circulation/allure.ts`), allure établie.
@@ -45,10 +34,6 @@ def poser(s, sorte: str, foulee: float | None, tete: float, queue: float = 0.0):
     a = ALLURE[sorte]
     dans = {}
     for nom, debut, fin, pivot, reglages in s.noeuds:
-        # Les oreilles suivent la tête qui les porte.
-        porteur = next((n for n in s.noeuds if n[0] == reglages.get("porteur")), None)
-        if porteur is not None:
-            nom, _, _, pivot, reglages = porteur
         angle = math.radians(tete if nom.endswith("tete") else queue)
         for i in range(debut, fin):
             dans[i] = (pivot, reglages["axe"], angle)
@@ -111,12 +96,37 @@ def en_x(degres):
     return [[1, 0, 0], [0, c, -s], [0, s, c]]
 
 
-def coucher_oreilles(s):
-    """Oreilles en arrière: elle va bouger."""
-    for nom, debut, fin, pivot, _ in s.noeuds:
-        if "-oreille-" in nom:
-            tourner(s, debut, fin, pivot, en_y(55 if nom.endswith("-g") else -55))
+# Oreilles couchées: l'angle vers l'arrière (degrés), `EAR_BACK` de `src/rendu/lieu/oreilles.ts`, et
+# jusqu'où l'oreille peut rester plantée dans la tête (m). Au-delà de 80 degrés, son bout la retraverse.
+COUCHEES, PLANTEE = 45, 0.035
+
+
+def traverse(a, b):
+    """Le triangle `a` coupe-t-il le triangle `b` ? Une arête de l'un perce l'autre."""
+    for p, q in ((a, b), (b, a)):
+        n = np.cross(q[1] - q[0], q[2] - q[0])
+        for k in range(3):
+            d0, d1 = np.dot(p[k] - q[0], n), np.dot(p[(k + 1) % 3] - q[0], n)
+            if d0 * d1 >= 0:
+                continue
+            x = p[k] + (p[(k + 1) % 3] - p[k]) * d0 / (d0 - d1)
+            if all(np.dot(np.cross(q[(i + 1) % 3] - q[i], x - q[i]), n) >= 0 for i in range(3)):
+                yield x
+
+
+def coucher_oreilles(s, angle=COUCHEES):
+    """Oreilles en arrière: elle va bouger. Rend jusqu'où une oreille entre dans la tête (m, depuis sa
+    racine): elle y est plantée, elle ne doit pas la retraverser plus loin."""
+    dans = {i for debut, fin, _, _ in s.oreilles for i in range(debut, fin)}
+    pire = 0.0
+    for debut, fin, racine, cote in s.oreilles:
+        tourner(s, debut, fin, racine, en_y(angle * cote))
+        for i in range(debut, fin):
+            for j, (_, p, _, _) in enumerate(s.tris):
+                if j not in dans:
+                    pire = max([pire, *(float(np.linalg.norm(x - np.array(racine))) for x in traverse(s.tris[i][1], p))])
     s.noeuds = []
+    return pire
 
 
 def ouvrir_ruche(s):
@@ -156,10 +166,10 @@ def main():
             erreurs += bool(fautes)
             taille = {"w": round(float(haut[0] - bas[0]), 3), "d": round(float(haut[2] - bas[2]), 3), "h": round(float(haut[1] - (bas[1] if e.get("tenu") else 0.0)), 3)}
             print(f"FERME {ident:<16} {s.triangles:>4} tri (budget {e['budget']})  {taille}  {'; '.join(fautes) or 'ok'}")
-            objets.append(porter(objet(s, ident), s))
+            objets.append(objet(s, ident))
             fiche = {"file": "aubrune-ferme.glb", "family": "mobilier", "size": taille, "bottom": 0.0, "triangles": s.triangles, "budget": e["budget"], "trianglesParMateriau": s.triangles_par_materiau(), "source": "ferme-aubrune", "pourquoi": e["pourquoi"]}
             if s.noeuds:
-                fiche["nodes"] = {nom: {"pivot": [round(c, 4) for c in pivot], **{k: v for k, v in reglages.items() if k != "porteur"}} for nom, _, _, pivot, reglages in s.noeuds}
+                fiche["nodes"] = {nom: {"pivot": [round(c, 4) for c in pivot], **reglages} for nom, _, _, pivot, reglages in s.noeuds}
             fiches[ident] = fiche
             if "--poses" in args and r is not None:
                 for nom, foulee, tete, queue in POSES:
@@ -171,13 +181,15 @@ def main():
             if "--poses" in args and autre is not None:
                 nom, changer = autre
                 pose = SORTES[e["sorte"]]({**e, "ident": f"{ident}-{nom}"}, t, None if r is None else Robe(robes[r], t))
-                changer(pose)
+                entre = changer(pose)
+                if entre is not None:
+                    print(f"OREILLES {ident}: plantées dans la tête jusqu'à {entre * 100:.1f} cm de leur racine")
+                    erreurs += entre > PLANTEE
                 objets.append(objet(pose, f"{ident}-{nom}"))
                 fiches[f"{ident}-{nom}"] = {k: v for k, v in fiche.items() if k != "nodes"}
     os.makedirs(sortie, exist_ok=True)
     chemin = os.path.join(sortie, "aubrune-ferme.glb")
-    # Les têtes aussi: l'export ne prend que les enfants directs de ce qu'on lui donne.
-    exporter(objets + [c for ob in objets for c in ob.children], chemin)
+    exporter(objets, chemin)
     with open(os.path.join(sortie, "ferme.json"), "w", encoding="utf8") as f:
         json.dump({"models": fiches, "allure": ALLURE}, f, ensure_ascii=False, indent=1)
     print(f"ETUDE ferme-aubrune: {len(fiches)} modèles, {os.path.getsize(chemin)} octets, {erreurs} erreur(s)")

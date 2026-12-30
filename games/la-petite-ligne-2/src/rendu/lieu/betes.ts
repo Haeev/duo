@@ -63,7 +63,7 @@ export class BeastLayer {
     for (const { id, type } of place.map.objects) {
       const prop = content.props[type];
       if (prop?.neverFades !== true) continue;
-      // Une partie sans angle ni débattement (une oreille) est laissée au geste qui la bouge.
+      // Une partie sans angle ni débattement est laissée au geste qui la bouge.
       const parts = Object.entries(manifest.models[prop.model]?.nodes ?? {})
         .filter(([, node]) => node.debattement !== undefined || node.baissee !== undefined)
         .map(([name, node]): Part => ({ name, node, angle: null, object: null }));

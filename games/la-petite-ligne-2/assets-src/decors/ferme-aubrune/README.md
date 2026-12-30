@@ -24,7 +24,7 @@ duo-python assets-src/decors/ferme-aubrune/etude_ferme.py --sortie <dossier> --l
 | `bee-smoker` | 108       | 120    | 108           | 8 840  | 7 816                       | tenu en main                                                                                   |
 | `hive-frame` | 24        | 40     | 24            | 1 680  | 1 488                       | tenu à deux mains                                                                              |
 
-Octets des données de sommets et d'index; le fichier des cinq pèse 101 760 octets, en-têtes compris (14 080 de JSON), ou 91 600 avec les normales en 16 bits. Chaque pièce mobile ajoute environ 750 octets d'en-tête: les oreilles de la vache en coûtent 1 500, et aucun triangle. Une vache coûte 84 octets par triangle: ses facettes ont chacune leurs sommets.
+Octets des données de sommets et d'index; le fichier des cinq pèse 99 908 octets, en-têtes compris (12 228 de JSON), ou 89 748 avec les normales en 16 bits. Chaque pièce mobile ajoute environ 750 octets d'en-tête. Une vache coûte 84 octets par triangle: ses facettes ont chacune leurs sommets.
 
 Le veau à part coûte 26 928 octets. Sans lui, la vache réduite à 57 % est gratuite, mais elle se lit comme une vache lointaine: tête petite, pattes courtes, cornes et pis.
 
@@ -45,18 +45,18 @@ Un seul modèle, livré aux teintes de Duchesse. Elles sont toutes différentes,
 Pas de clip ni de squelette: chaque jambe est un fût à part du ventre, hanche et genou à la même hauteur (`ALLURE`). C'est ce que `src/rendu/circulation/allure.ts` attend: il plie les jambes selon le chemin parcouru, le pied posé ne glisse pas, sans appel de dessin de plus. Le réglage `ground` y dit la part de la foulée où le pied reste au sol: 0,5 au trot (le fiacre), 0,75 au pas. **Aucun lieu du jeu ne s'en sert encore:** seule la page d'essai `src/rendu/demo-circulation/` anime le fiacre. Le brancher sur une bête reste à écrire.
 
 - Foulée de 1,45 m (veau: 0,8 m). À 1,2 m/s, les 44 m de la barrière à l'étable durent 37 s.
-- La tête (`<modèle>-tete`, axe x) se baisse de 74 degrés pour brouter; la queue (`<modèle>-queue`, axe z) se balance (`src/rendu/lieu/betes.ts`). Chaque pièce compte deux appels de dessin, un pour l'image et un pour l'ombre: six par vache pour le corps, la tête et la queue, **dix avec les deux oreilles**.
+- La tête (`<modèle>-tete`, axe x) se baisse de 74 degrés pour brouter; la queue (`<modèle>-queue`, axe z) se balance (`src/rendu/lieu/betes.ts`). Chaque pièce compte deux appels de dessin, un pour l'image et un pour l'ombre: six par vache (corps, tête, queue).
 
 ## Les pièces des gestes à deux
 
 Demandées par `gameplay.md` du plan. Origine de chaque pièce: là où elle tourne, ou là où la main la prend.
 
-| Pièce                                    | Où                                                               | Pour quoi                                                                                                                                                |
-| ---------------------------------------- | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `cow-…-oreille-g`, `-d`                  | à la racine, portées par la tête (axe y)                         | la vache agitée: en avant, tranquille; en arrière, elle va bouger. `betes.ts` n'y touche pas, le geste les bouge. Celles du veau font corps avec sa tête |
-| `beehives-toit-1` à `-3`, d'ouest en est | au milieu du dessous du toit                                     | il se soulève et s'appuie contre le banc; dessous, un creux sombre et trois têtes de cadre                                                               |
-| `hive-frame`                             | au milieu de la barre du haut                                    | tiré à deux mains, une à chaque bout                                                                                                                     |
-| `bee-smoker`                             | au milieu du soufflet, pouce en haut (+y), bec vers l'avant (+z) | main droite, le repère des outils en main (`assets-src/objets/en_main.py`)                                                                               |
+| Pièce                                    | Où                                                               | Pour quoi                                                                                                                                                                                                                                     |
+| ---------------------------------------- | ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| les oreilles de la vache                 | dans la tête, sans pièce à part                                  | la vache agitée: dressées, elle est tranquille; couchées de 45 degrés, elle va bouger. `src/rendu/lieu/oreilles.ts` tourne leurs sommets autour de leur racine; l'étude vérifie qu'elles ne retraversent pas la tête. Le geste reste à écrire |
+| `beehives-toit-1` à `-3`, d'ouest en est | au milieu du dessous du toit                                     | il se soulève et s'appuie contre le banc; dessous, un creux sombre et trois têtes de cadre                                                                                                                                                    |
+| `hive-frame`                             | au milieu de la barre du haut                                    | tiré à deux mains, une à chaque bout                                                                                                                                                                                                          |
+| `bee-smoker`                             | au milieu du soufflet, pouce en haut (+y), bec vers l'avant (+z) | main droite, le repère des outils en main (`assets-src/objets/en_main.py`)                                                                                                                                                                    |
 
 L'enfumoir et le cadre se tiennent en main: à la livraison ils iront avec les objets, pas avec les décors.
 

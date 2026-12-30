@@ -86,14 +86,17 @@ def _jambes(s: Atelier, a: dict, robe: Robe, sabot, rayons):
 def _oreille(s: Atelier, t: Teintes, robe: Robe, pivot, e, cote, oreille):
     """Une oreille, `oreille`: longueur et demi-largeur."""
     long, large = oreille
+    debut = len(s.tris)
     x, y, z = (cote * 0.1 * e, pivot[1] + 0.16 * e, pivot[2] + 0.32 * e)
     s.morceau([(x, y, z), (x + cote * long * 0.55, y + 0.01, z + large), (x + cote * long, y - 0.06, z), (x + cote * long * 0.5, y + 0.03, z - large)], [(0, 1, 2, 3)], "etoffe", robe.tache, double=True, envers=t.un("oreille"))
+    # Pour l'étude: où est l'oreille, et sa racine.
+    s.oreilles = [*getattr(s, "oreilles", []), (debut, len(s.tris), (x, y, z), cote)]
 
 
-def _tete(s: Atelier, t: Teintes, robe: Robe, ident, pivot, e, cornes: bool, oreille, mobiles: bool):
-    """Encolure, crâne en coin et mufle carré; `e`: échelle du crâne. `mobiles`: chaque oreille est une
-    pièce portée par la tête, qui tourne à sa racine (axe y): en avant, la bête est tranquille; en arrière,
-    elle va bouger. Sinon elles font corps avec la tête."""
+def _tete(s: Atelier, t: Teintes, robe: Robe, ident, pivot, e, cornes: bool, oreille):
+    """Encolure, crâne en coin et mufle carré; `e`: échelle du crâne. Les oreilles font corps avec la tête (deux
+    pièces de plus seraient quatre appels de dessin par vache): le geste tourne leurs sommets
+    (`src/rendu/lieu/oreilles.ts`), qui les reconnaît à ce qu'elles vont plus loin de côté que les cornes."""
     px, py, pz = pivot
     with s.noeud(f"{ident}-tete", pivot, axe="x", baissee=74, levee=0):
         s.tube([(0, py - 0.03 * e, pz - 0.12 * e, 0.2 * e), (0, py + 0.05 * e, pz + 0.2 * e, 0.15 * e), (0, py + 0.09 * e, pz + 0.38 * e, 0.12 * e)], 6, "etoffe", robe.fond, bouts=(True, False))
@@ -112,8 +115,7 @@ def _tete(s: Atelier, t: Teintes, robe: Robe, ident, pivot, e, cornes: bool, ore
         teintes += [robe.tache, robe.mufle]
         s.morceau(pts, faces, "etoffe", teintes, coeur=(0, yc - 0.04 * e, zc + 0.15 * e))
         for cote in (-1, 1):
-            if not mobiles:
-                _oreille(s, t, robe, pivot, e, cote, oreille)
+            _oreille(s, t, robe, pivot, e, cote, oreille)
             oeil = [(cote * 0.121 * e, yc + 0.03 * e, zc + 0.07 * e), (cote * 0.121 * e, yc - 0.015 * e, zc + 0.1 * e), (cote * 0.112 * e, yc + 0.03 * e, zc + 0.14 * e)]
             s.morceau(oeil, [(0, 1, 2)], "etoffe", t.un("oeil"), coeur=(0, yc, zc + 0.1 * e))
             if cornes:
@@ -122,10 +124,6 @@ def _tete(s: Atelier, t: Teintes, robe: Robe, ident, pivot, e, cornes: bool, ore
                 m = (b[0] + cote * 0.13, b[1] + 0.05, b[2] + 0.03)
                 s.tube([(*b, 0.03), (*m, 0.024)], 4, "etoffe", clair, bouts=(False, False))
                 s.tube([(*m, 0.024), (m[0] + cote * 0.03, m[1] + 0.11, m[2] + 0.04, 0.005)], 4, "etoffe", fonce, bouts=(False, False))
-    for cote, nom in ((1, "g"), (-1, "d")) if mobiles else ():
-        racine = (cote * 0.1 * e, py + 0.16 * e, pz + 0.32 * e)
-        with s.noeud(f"{ident}-oreille-{nom}", racine, axe="y", porteur=f"{ident}-tete"):
-            _oreille(s, t, robe, pivot, e, cote, oreille)
 
 
 def _queue(s: Atelier, robe: Robe, ident, y, z, long):
@@ -149,7 +147,7 @@ def vache(e: dict, t: Teintes, robe: Robe):
     for x in (-0.055, 0.055):
         for z in (-0.29, -0.42):
             s.morceau([(x - 0.018, 0.49, z - 0.015), (x + 0.018, 0.49, z - 0.015), (x, 0.49, z + 0.02), (x, 0.41, z)], [(0, 1, 3), (1, 2, 3), (2, 0, 3)], "etoffe", fonce)
-    _tete(s, t, robe, e["ident"], (0.0, 1.1, 0.7), 1.4, True, (0.27, 0.085), True)
+    _tete(s, t, robe, e["ident"], (0.0, 1.1, 0.7), 1.4, True, (0.27, 0.085))
     _queue(s, robe, e["ident"], 1.26, -0.9, 0.75)
     return s
 
@@ -161,7 +159,7 @@ def veau(e: dict, t: Teintes, robe: Robe):
     coupes = [(-0.45, 0.1, 0.78, 0.58), (-0.36, 0.17, 0.83, 0.48), (-0.05, 0.19, 0.82, 0.45), (0.24, 0.17, 0.84, 0.47), (0.38, 0.1, 0.81, 0.55)]
     _corps(s, coupes, robe, set(), set())
     _jambes(s, a, robe, t.un("sabot"), (0.07, 0.045, 0.034))
-    _tete(s, t, robe, e["ident"], (0.0, 0.72, 0.32), 0.8, False, (0.2, 0.07), False)
+    _tete(s, t, robe, e["ident"], (0.0, 0.72, 0.32), 0.8, False, (0.2, 0.07))
     _queue(s, robe, e["ident"], 0.77, -0.43, 0.38)
     return s
 
