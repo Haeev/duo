@@ -6,6 +6,7 @@
 import type { ReadonlyWorld } from '../../etat/monde';
 import type { PlayerIndex } from '../../donnees/schemas/communs';
 import { isOffstage } from '../../etat/habitants';
+import { crosses, headBox, type Box } from '../bulle-action';
 import type { ProjectToScreen } from '../hud';
 
 /** Les places (`histoire.css`): hors scène, puis pendant une scène, dans l'ordre de préférence. */
@@ -25,19 +26,6 @@ const SHOWN = [
   '.annonce-coup-d-oeil',
 ].join(', ');
 
-/** Une tête (m): du menton au chapeau, et sa demi-largeur. */
-const HEAD = { low: 1.35, high: 1.95, half: 0.25 } as const;
-
-interface Box {
-  readonly left: number;
-  readonly right: number;
-  readonly top: number;
-  readonly bottom: number;
-}
-
-const crosses = (a: Box, b: Box): boolean =>
-  a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
-
 /** Les têtes à l'écran, en pixels de la page: de qui regarde, de l'autre joueur, des habitants. */
 export interface Heads {
   readonly me: Box | null;
@@ -47,16 +35,12 @@ export interface Heads {
 
 export function headsOf(world: ReadonlyWorld, project: ProjectToScreen, me: PlayerIndex): Heads {
   const villagers = Object.values(world.places[world.common.place]?.villagers ?? {});
-  const head = ({ x, y }: { readonly x: number; readonly y: number }): Box[] => {
-    const [low, high] = [project(x, y, HEAD.low), project(x, y, HEAD.high)];
-    if (low === null || high === null) return [];
-    const half = ((low.y - high.y) * HEAD.half) / (HEAD.high - HEAD.low);
-    return [{ left: high.x - half, right: high.x + half, top: high.y, bottom: low.y }];
-  };
   return {
-    me: head(world.players[me].body)[0] ?? null,
-    mate: head(world.players[me === 0 ? 1 : 0].body)[0] ?? null,
-    others: villagers.filter((v) => !isOffstage(v.life?.presence)).flatMap((v) => head(v.body)),
+    me: headBox(project, world.players[me].body),
+    mate: headBox(project, world.players[me === 0 ? 1 : 0].body),
+    others: villagers
+      .filter((v) => !isOffstage(v.life?.presence))
+      .flatMap((v) => headBox(project, v.body) ?? []),
   };
 }
 
@@ -146,20 +130,37 @@ export function createSeat(card: HTMLElement): {
 
 /** La bulle peut mordre d'autant (px) sur la carte: sa bordure et sa marge, jamais ses mots. */
 const PROMPT_BITE = 10;
+/** Pour ne pas couvrir la tête du joueur, elle va jusqu'à cela (px) plus loin, pas à l'autre bout. */
+const HEAD_COST = 200;
 
-/** Le plus court déplacement (px) qui dégage les mots de la carte: vers le haut, ou de côté sans sortir. */
-function stepAside(own: Box, over: Box, width: number): readonly [number, number] {
+/**
+ * Le plus court déplacement (px) qui dégage les mots de la carte: vers le haut, ou de côté sans sortir;
+ * de préférence un qui ne mène pas sur la tête du joueur (`head`).
+ */
+function stepAside(
+  own: Box,
+  over: Box,
+  width: number,
+  head: Box | null,
+): readonly [number, number] {
   const up = own.bottom - over.top - PROMPT_BITE;
   const right = over.right - PROMPT_BITE - own.left;
   const left = own.right - over.left - PROMPT_BITE;
-  const shortest = Math.min(
-    up,
-    own.right + right <= width ? right : Number.POSITIVE_INFINITY,
-    own.left - left >= 0 ? left : Number.POSITIVE_INFINITY,
-  );
-  if (shortest <= 0) return [0, 0];
-  if (shortest === up) return [0, -up];
-  return [shortest === right ? right : -left, 0];
+  if (Math.min(up, left, right) <= 0) return [0, 0];
+  const steps: (readonly [number, number])[] = [[0, -up]];
+  if (own.right + right <= width) steps.push([right, 0]);
+  if (own.left - left >= 0) steps.push([-left, 0]);
+  const cost = ([dx, dy]: readonly [number, number]): number => {
+    const there = {
+      left: own.left + dx,
+      right: own.right + dx,
+      top: own.top + dy,
+      bottom: own.bottom + dy,
+    };
+    const hides = head !== null && crosses(there, head);
+    return Math.abs(dx) + Math.abs(dy) + (hides ? HEAD_COST : 0);
+  };
+  return steps.reduce((a, b) => (cost(b) < cost(a) ? b : a));
 }
 
 /**
@@ -167,7 +168,12 @@ function stepAside(own: Box, over: Box, width: number): readonly [number, number
  * juste assez pour ne couvrir aucun mot. À chaque image, la bulle suit ce que le joueur vise; `null`: plus
  * de carte.
  */
-export function liftPrompt(root: HTMLElement, card: HTMLElement | null, zoom: number): void {
+export function liftPrompt(
+  root: HTMLElement,
+  card: HTMLElement | null,
+  zoom: number,
+  head: Box | null = null,
+): void {
   const prompt = root.querySelector<HTMLElement>('.prompt');
   if (prompt === null) return;
   const translate = prompt.style.translate || '';
@@ -180,7 +186,7 @@ export function liftPrompt(root: HTMLElement, card: HTMLElement | null, zoom: nu
     const own = { left: left - dx, right: right - dx, top: top - dy, bottom: bottom - dy };
     front = crosses(over, own);
     if (front) {
-      const [x, y] = stepAside(own, over, window.innerWidth).map((v) => Math.round(v / zoom));
+      const [x, y] = stepAside(own, over, window.innerWidth, head).map((v) => Math.round(v / zoom));
       if (x !== 0 || y !== 0) wanted = `${String(x)}px ${String(y)}px`;
     }
   }

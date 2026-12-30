@@ -413,7 +413,8 @@
 .lpl-ui .prompt::after {
   content: '';
   position: absolute;
-  left: 50%;
+  /* `--pointe`: écartée de la tête du joueur, elle montre toujours l'objet (`placePrompt`). */
+  left: calc(50% + var(--pointe, 0px));
   bottom: -0.4375rem;
   width: 0.625rem;
   height: 0.625rem;
@@ -421,6 +422,28 @@
   border: solid var(--ink);
   border-width: 0 0.125rem 0.125rem 0;
   transform: translateX(-50%) rotate(45deg);
+}
+/* Une ligne: comme si le rang n'existait pas. Deux: le détail dessous, plus petit. */
+.lpl-ui .prompt__ligne {
+  display: contents;
+}
+.lpl-ui .prompt.prompt--detail {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.125rem;
+  height: auto;
+}
+.lpl-ui .prompt--detail .prompt__ligne {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4375rem;
+}
+.lpl-ui .prompt__detail {
+  max-width: 24rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: normal;
 }
 .lpl-ui .prompt--no .prompt__verb {
   color: var(--ink-muted);

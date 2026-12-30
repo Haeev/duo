@@ -7,7 +7,9 @@ import type { PlayerIndex } from '../donnees/schemas/communs';
 import type { ReadonlyWorld } from '../etat/monde';
 import { openRequest } from '../simulation/demandes/lecture';
 import { lookRevealed } from '../simulation/regles/apparence';
+import { postureOf } from '../simulation/briques/postures';
 import { isSeen } from './avis-visible';
+import { headBox, stepOffHead, type Box, type Side } from './bulle-action';
 import { el, icon, setAttr, setText, show, toggle } from './dom';
 import { createStaminaGauge } from './endurance';
 import {
@@ -173,6 +175,7 @@ export function createHud(
   const promptKey = el('span', { class: 'key' });
   const promptVerb = el('span', { class: 'prompt__verb' });
   const promptWhy = el('span', { class: 'prompt__why' });
+  const promptDetail = el('span', { class: 'prompt__detail' });
   const secondKey = el('span', { class: 'key' });
   const secondVerb = el('span', { class: 'prompt__verb' });
   const promptSaid = createSpokenZone('bulle-dite');
@@ -180,13 +183,21 @@ export function createHud(
   const glanceSaid = createSpokenZone('coup-d-oeil-dit');
   const heldSaid = createSpokenZone('en-main-dit');
   const prompt = el('div', { class: 'prompt', 'aria-hidden': 'true' }, [
-    promptKey,
-    promptVerb,
-    secondKey,
-    secondVerb,
-    promptWhy,
+    el('span', { class: 'prompt__ligne' }, [
+      promptKey,
+      promptVerb,
+      secondKey,
+      secondVerb,
+      promptWhy,
+    ]),
+    promptDetail,
   ]);
   prompt.hidden = true;
+  promptDetail.hidden = true;
+  /** Sa taille (px), relue quand ses mots ou la taille du texte changent, pas à chaque image. */
+  let promptSize = { of: '', width: 0, height: 0 };
+  /** Le côté où elle s'écarte de la tête du joueur, et pour quel objet. */
+  let promptSide: { target: string; side: Side } | null = null;
 
   // Avis (haut droite, un seul à la fois) et coup d'œil.
   const noticeText = el('span');
@@ -356,6 +367,8 @@ export function createHud(
       .map((text, i) => (i === 0 && target !== undefined ? `${text}, ${target}` : text))
       .join('. ');
     const why = promptWhy.hidden ? '' : promptWhy.textContent;
+    // Une heure qui avance dans le détail ne fait pas redire l'invite.
+    const detail = promptDetail.hidden ? '' : promptDetail.textContent;
     if (prompt.hidden) {
       promptVoice = { invite: '', why: '', refusals, since: now };
       promptTold = { invite: '', why: '' };
@@ -374,9 +387,56 @@ export function createHud(
     if (now - promptVoice.since < UI_TUNING.promptSayMs) return;
     if (gameMenuUp(root) || !isSeen(prompt, root)) return;
     const reason = why === '' || /[.!?…]$/u.test(why) ? why : `${why}.`;
-    if (invite !== promptTold.invite) promptSaid.say(`${reason} ${invite}`.trim());
+    const whole = detail === '' ? invite : `${invite}. ${detail}`;
+    if (invite !== promptTold.invite) promptSaid.say(`${reason} ${whole}`.trim());
     else if (why !== '') promptSaid.say(reason);
     promptTold = { invite, why };
+  }
+
+  function uiZoom(): number {
+    return Number.parseFloat(root.style.zoom) || 1;
+  }
+
+  /** Un point du monde en px de l'interface: en texte agrandi, elle ne compte pas comme la page. */
+  function pinned(x: number, y: number, height: number): { x: number; y: number } | null {
+    const at = project?.(x, y, height) ?? null;
+    const zoom = uiZoom();
+    return at === null ? null : { x: at.x / zoom, y: at.y / zoom };
+  }
+
+  /**
+   * Le bas et le milieu de la bulle (px de l'interface): au-dessus de l'objet, écartée de la tête du
+   * joueur. La pointe reste sur l'objet.
+   */
+  function placePrompt(
+    at: { readonly x: number; readonly y: number },
+    target: string,
+    head: Box | null,
+  ): { x: number; y: number } {
+    const zoom = uiZoom();
+    const of = `${prompt.className}|${prompt.textContent}|${String(zoom)}`;
+    if (of !== promptSize.of)
+      promptSize = { of, width: prompt.offsetWidth, height: prompt.offsetHeight };
+    const width = promptSize.width * zoom;
+    const step =
+      head === null || width === 0
+        ? null
+        : stepOffHead(
+            {
+              left: at.x - width / 2,
+              right: at.x + width / 2,
+              top: at.y - promptSize.height * zoom,
+              bottom: at.y,
+            },
+            head,
+            window.innerWidth,
+            promptSide?.target === target ? promptSide.side : null,
+          );
+    promptSide = step === null ? null : { target, side: step.side };
+    const point = step === null ? '' : `${String(Math.round(-step.dx / zoom))}px`;
+    if (prompt.style.getPropertyValue('--pointe') !== point)
+      prompt.style.setProperty('--pointe', point);
+    return { x: (at.x + (step?.dx ?? 0)) / zoom, y: (at.y + (step?.dy ?? 0)) / zoom };
   }
 
   /** Un jeton du coup d'œil tombé sur un texte se range dessous: on lit les deux. */
@@ -550,9 +610,7 @@ export function createHud(
         const player: PlayerIndex = i === 0 ? local : local === 0 ? 1 : 0;
         const body = world.players[player].body;
         const at =
-          menu || lookRevealed(world, player)
-            ? null
-            : (project?.(body.x, body.y, SHADOW_TOKEN_HEIGHT) ?? null);
+          menu || lookRevealed(world, player) ? null : pinned(body.x, body.y, SHADOW_TOKEN_HEIGHT);
         show(token, at !== null);
         if (at === null) return;
         token.style.left = `${String(Math.round(at.x))}px`;
@@ -600,6 +658,10 @@ export function createHud(
         setText(secondVerb, second?.verb ?? '');
         show(secondKey, second !== undefined);
         show(secondVerb, second !== undefined);
+        const detail = model?.kind === 'act' ? model.detail : undefined;
+        setText(promptDetail, detail ?? '');
+        show(promptDetail, detail !== undefined);
+        toggle(prompt, 'prompt--detail', detail !== undefined);
         const why = refusing
           ? refusalText
           : (model?.refusal ?? (model?.kind === 'board' ? model.waiting : null));
@@ -613,10 +675,13 @@ export function createHud(
             : null;
         toggle(prompt, 'prompt--anchored', at !== null);
         toggle(prompt, 'prompt--blink', now < blinkUntil);
-        promptAt = at;
-        if (at !== null) {
-          prompt.style.left = `${Math.round(at.x)}px`;
-          prompt.style.top = `${Math.round(at.y)}px`;
+        if (at !== null && project !== undefined) {
+          const place = world.places[world.common.place];
+          const stance = (place && postureOf(place, local)?.kind) ?? 'stand';
+          const target = model?.kind === 'act' ? (model.target ?? model.verb) : '';
+          promptAt = placePrompt(at, target, headBox(project, me.body, stance));
+          prompt.style.left = `${Math.round(promptAt.x)}px`;
+          prompt.style.top = `${Math.round(promptAt.y)}px`;
         } else {
           prompt.style.left = '';
           prompt.style.top = '';
@@ -630,12 +695,12 @@ export function createHud(
       const asker =
         asked === null ? undefined : world.places[world.common.place]?.villagers[asked.villager];
       const bubbleAt =
-        asked === null || asker === undefined || project === undefined
+        asked === null || asker === undefined
           ? null
           : Math.hypot(asker.body.x - me.body.x, asker.body.y - me.body.y) >
               UI_TUNING.requestBubble.range
             ? null
-            : project(asker.body.x, asker.body.y, UI_TUNING.requestBubble.height);
+            : pinned(asker.body.x, asker.body.y, UI_TUNING.requestBubble.height);
       show(requestBubble, bubbleAt !== null);
       // Dite à la première approche; elle ne se redit pas chaque fois qu'on repasse.
       if (asked === null && !menu) requestSaid.say('');
@@ -696,7 +761,7 @@ export function createHud(
         const away = f.otherAway ?? null;
         const at = away ?? other.body;
         const dir = otherDirection(me.body, at, yaw);
-        const projected = project?.(at.x, at.y, TOKEN_HEIGHT) ?? null;
+        const projected = pinned(at.x, at.y, TOKEN_HEIGHT);
         const label = otherToken.lastElementChild;
         if (label !== null)
           setText(
@@ -727,7 +792,7 @@ export function createHud(
             cote: sideWord(qDir.angle),
             n: Math.round(qDir.distance),
           });
-          const onScreen = project?.(target.x, target.y, TOKEN_HEIGHT) ?? null;
+          const onScreen = pinned(target.x, target.y, TOKEN_HEIGHT);
           if (onScreen !== null) {
             quest.style.left = `${Math.round(onScreen.x)}px`;
             quest.style.top = `${Math.round(onScreen.y)}px`;

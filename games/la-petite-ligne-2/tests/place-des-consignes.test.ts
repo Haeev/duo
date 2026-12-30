@@ -55,7 +55,13 @@ describe('la place choisie', () => {
 
 describe('la bulle d’action', () => {
   /** Une bulle de 200 points sur 36 là où le HUD la pose; où elle est après `liftPrompt`. */
-  function moved(x: number, bottom: number, side: string, zoom: number): number[] {
+  function moved(
+    x: number,
+    bottom: number,
+    side: string,
+    zoom: number,
+    seen: ReturnType<typeof head> | null = null,
+  ): number[] {
     const root = document.createElement('div');
     const prompt = document.createElement('div');
     prompt.className = 'prompt';
@@ -73,7 +79,7 @@ describe('la bulle d’action', () => {
       return { left, right: left + 200, top: low - 36, bottom: low, width: 200 } as DOMRect;
     };
     // Plusieurs images: elle ne tremble pas.
-    for (let i = 0; i < 3; i++) liftPrompt(root, card, zoom);
+    for (let i = 0; i < 3; i++) liftPrompt(root, card, zoom, seen);
     return shift();
   }
 
@@ -92,6 +98,12 @@ describe('la bulle d’action', () => {
     const [dx = NaN, dy = NaN] = moved(x, bottom, side, zoom);
     expect(Math.abs(dx - (expected[0] ?? NaN))).toBeLessThan(1);
     expect(Math.abs(dy - (expected[1] ?? NaN))).toBeLessThan(1);
+  });
+
+  it('la tête du joueur au-dessus: plutôt un pas de côté, même plus long', () => {
+    expect(moved(440, 330, 'droite', 1)[0], 'sans tête').toBe(0);
+    const [dx = NaN, dy = NaN] = moved(440, 330, 'droite', 1, head(630, 290));
+    expect([Math.round(dx), Math.round(dy)]).toEqual([-30, 0]);
   });
 
   it('la carte partie, elle retrouve sa place', () => {

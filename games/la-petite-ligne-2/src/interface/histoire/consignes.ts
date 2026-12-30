@@ -29,6 +29,7 @@ import { closed, createSpokenZone } from '../zone-dite';
 import { sideWord } from '../cote';
 import type { SceneCardModel, RowState, SceneRowModel } from './modele';
 import { createNotices } from './annonces';
+import { headBox } from '../bulle-action';
 import {
   allHeads,
   createSeat,
@@ -692,7 +693,9 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
       layer.hidden = false;
       update(shown, now, model === null);
       seat.frame(shown.scene, uiZoom(), now, () => heads(world, me));
-      liftPrompt(root, card, uiZoom());
+      const { body } = world.players[me];
+      const own = projectToScreen === undefined ? null : headBox(projectToScreen, body);
+      liftPrompt(root, card, uiZoom(), own);
       hush = false;
       placePin(shown, model === null);
     },

@@ -1,0 +1,171 @@
+// La bulle d'action: une seconde ligne facultative, plus petite; jamais sur la tête du joueur; les deux
+// lignes dites au lecteur d'écran (constat du tramway, 30 décembre 2026).
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { crosses, stepOffHead, type Box } from '../src/interface/bulle-action';
+import { createHud } from '../src/interface/hud';
+import { azertyLabel } from '../src/interface/index';
+import type { PromptModel } from '../src/interface/modeles';
+import { UI_TUNING } from '../src/interface/reglages';
+import { installDom } from './aides-dom';
+import { aubruneContent, quietAubrune, stationOnly } from './aides-scenes';
+
+const content = stationOnly(aubruneContent());
+
+let page: ReturnType<typeof installDom>;
+beforeEach(() => {
+  page = installDom();
+});
+afterEach(() => {
+  page.body.replaceChildren();
+});
+
+describe('elle s’écarte de la tête', () => {
+  const bubble = (x: number, bottom: number, width = 200, height = 44): Box => ({
+    left: x - width / 2,
+    right: x + width / 2,
+    top: bottom - height,
+    bottom,
+  });
+  const head = (x: number, y: number): Box => ({
+    left: x - 15,
+    right: x + 15,
+    top: y - 20,
+    bottom: y + 20,
+  });
+  const moved = (b: Box, { dx, dy }: { dx: number; dy: number }): Box => ({
+    left: b.left + dx,
+    right: b.right + dx,
+    top: b.top + dy,
+    bottom: b.bottom + dy,
+  });
+
+  it.each([
+    ['tête sous elle', bubble(500, 300), head(500, 340), null],
+    ['tête au milieu: elle monte', bubble(500, 300), head(500, 300), 'up'],
+    ['mordue à gauche: un pas à droite', bubble(500, 300), head(410, 270), 'right'],
+    ['mordue à droite: un pas à gauche', bubble(500, 300), head(590, 270), 'left'],
+    ['mordue à droite, au bord de l’écran: elle monte', bubble(105, 300), head(195, 270), 'up'],
+  ])('%s', (_, at, seen, side) => {
+    const step = stepOffHead(at, seen, 1000, null);
+    expect(step?.side ?? null).toBe(side);
+    if (step !== null) expect(crosses(moved(at, step), seen)).toBe(false);
+  });
+
+  it('elle garde son côté quand un autre devient à peine plus court', () => {
+    const at = bubble(500, 300);
+    const seen = head(418, 291);
+    const best = stepOffHead(at, seen, 1000, null);
+    const other = best?.side === 'up' ? 'right' : 'up';
+    expect(stepOffHead(at, seen, 1000, other)?.side).toBe(other);
+  });
+});
+
+describe('dans le HUD', () => {
+  const sim = quietAubrune(content, 700, 3);
+  const act: Extract<PromptModel, { kind: 'act' }> = {
+    kind: 'act',
+    key: 'Espace',
+    verb: 'Monter',
+    target: 'la Ceinture',
+    refusal: null,
+    x: 0,
+    y: 0,
+  };
+
+  /** Le HUD, l'objet visé à (500, 300) et la tête du joueur à `headX`; chaque bulle fait 200 sur 44. */
+  function screen(headX: number, zoom = 1) {
+    const root = document.createElement('div');
+    page.body.append(root as never);
+    root.style.zoom = String(zoom);
+    const body = sim.world.players[0].body;
+    const hud = createHud(root, content, azertyLabel, (x, _y, height = 0) =>
+      x === body.x ? { x: headX, y: 380 - height * 60 } : { x: 500, y: 300 },
+    );
+    const prompt = root.querySelector<HTMLElement>('.prompt');
+    if (prompt === null) throw new Error('bulle');
+    Object.assign(prompt, { offsetWidth: 200, offsetHeight: 44 });
+    let now = 0;
+    return {
+      root,
+      prompt,
+      glance: (): void => {
+        hud.glance(now);
+        hud.frame({
+          now: (now += 100),
+          world: sim.world,
+          local: 0,
+          prompt: null,
+          menu: false,
+          yaw: 0,
+        });
+      },
+      frame: (model: PromptModel | null, ms = 100): void => {
+        for (let t = 0; t < ms; t += 100)
+          hud.frame({
+            now: (now += 100),
+            world: sim.world,
+            local: 0,
+            prompt: model,
+            menu: false,
+            yaw: 0,
+          });
+      },
+      at: () => ({
+        x: Number.parseFloat(prompt.style.left) * zoom,
+        y: Number.parseFloat(prompt.style.top) * zoom,
+      }),
+    };
+  }
+
+  it.each([1, 1.15, 1.3])(
+    'texte x%s: loin de la tête, au-dessus de l’objet; dessus, elle s’écarte',
+    (zoom) => {
+      const far = screen(900, zoom);
+      far.frame(act);
+      expect(Math.abs(far.at().x - 500)).toBeLessThan(1);
+      expect(Math.abs(far.at().y - 300)).toBeLessThan(1);
+      const near = screen(420, zoom);
+      near.frame(act);
+      const { x, y } = near.at();
+      const [w, h] = [200 * zoom, 44 * zoom];
+      const box = { left: x - w / 2, right: x + w / 2, top: y - h, bottom: y };
+      // La tête: de 1,35 à 1,95 m, un demi-quart de mètre de chaque côté.
+      expect(crosses(box, { left: 405, right: 435, top: 263, bottom: 299 })).toBe(false);
+      expect(near.prompt.style.getPropertyValue('--pointe')).not.toBe('');
+    },
+  );
+
+  it('texte agrandi: le jeton de l’autre joueur reste sur lui, au coup d’œil', () => {
+    const { root, glance } = screen(900, 1.3);
+    glance();
+    const token = root.querySelector<HTMLElement>('.glance-other');
+    expect(Math.abs(Number.parseFloat(token?.style.left ?? '') * 1.3 - 500)).toBeLessThan(1);
+  });
+
+  it('sans détail, rien ne change; avec, une seconde ligne, dite aussi', () => {
+    const { root, prompt, frame } = screen(900);
+    frame(act, UI_TUNING.promptSayMs + 300);
+    const detail = prompt.querySelector<HTMLElement>('.prompt__detail');
+    expect(detail?.hidden).toBe(true);
+    expect(prompt.classList.contains('prompt--detail')).toBe(false);
+    const said = (): string => root.querySelector('.bulle-dite')?.textContent ?? '';
+    expect(said()).toBe('Espace\u00a0: Monter, la Ceinture');
+    frame(null);
+    frame({ ...act, detail: 'Tour de la ville, 40 min de jeu' }, UI_TUNING.promptSayMs + 300);
+    expect(detail?.hidden).toBe(false);
+    expect(detail?.textContent).toBe('Tour de la ville, 40 min de jeu');
+    expect(prompt.classList.contains('prompt--detail')).toBe(true);
+    expect(said()).toBe('Espace\u00a0: Monter, la Ceinture. Tour de la ville, 40 min de jeu');
+    frame(act);
+    expect(prompt.classList.contains('prompt--detail')).toBe(false);
+  });
+
+  it('l’heure du détail avance: l’invite ne se redit pas', () => {
+    const { root, frame } = screen(900);
+    frame({ ...act, detail: 'retour à 10 h 52' }, UI_TUNING.promptSayMs + 300);
+    const zone = root.querySelector('.bulle-dite');
+    const before = zone?.textContent;
+    frame({ ...act, detail: 'retour à 10 h 53' }, UI_TUNING.promptSayMs + 300);
+    expect(zone?.textContent).toBe(before);
+  });
+});
