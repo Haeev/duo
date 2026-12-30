@@ -62,10 +62,20 @@ function withoutReasons(node: unknown): unknown {
   );
 }
 
+/** Règles du contrôle de cohérence: le jeu livré n'en garde que ces champs, ceux qu'il lit. */
+const POSE_FILE = '/donnees-src/pose/regles.json';
+export const POSE_RULES: readonly string[] = ['portes'];
+
 /** Le fichier sans ses notes, `null` si ce fichier n'en a pas à ôter. */
 export function stripNotes(file: string, text: string): unknown {
   if (PLACE_PLAN.test(file)) return v.parse(PlanSchema, JSON.parse(text));
   if (PLACE_MAP.test(file)) return withoutReasons(JSON.parse(text));
+  if (file.endsWith(POSE_FILE))
+    return Object.fromEntries(
+      Object.entries(JSON.parse(text) as Record<string, unknown>).filter(([field]) =>
+        POSE_RULES.includes(field),
+      ),
+    );
   const notes = NOTES.find((entry) => entry.file.test(file));
   if (notes === undefined) return null;
   const manifest = JSON.parse(text) as Record<string, unknown>;

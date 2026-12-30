@@ -204,8 +204,7 @@ Aucun plafond ne bouge. Ce poids n'est pas dans la ligne « démarrage », qui c
 
 Le jeu et le contrôle de cohérence lisent les mêmes fichiers de `donnees-src/pose/`. Le jeu livré les emportait en entier: chaque règle ajoutée au studio pesait au démarrage.
 
-- `regles.json` s'importe par le nom du champ lu (`import { portes }`): la fabrication laisse le reste dehors. Le jeu qui a besoin d'un autre champ l'importe de même, jamais le fichier entier.
-- `familles.json` perd ses phrases (`dit`) à la fabrication (`outils/notes-de-production.ts`); les outils les exigent toujours.
-- `tests/pose-embarquee.test.ts`: mêmes mesures des deux côtés, même règle résolue pour chaque famille, aucune phrase dans le jeu fabriqué.
+- À la fabrication seulement (`outils/notes-de-production.ts`), `regles.json` ne garde que les champs lus par le jeu (`POSE_RULES`) et `familles.json` perd ses phrases (`dit`). Les outils, qui lancent les mêmes modules sous Node, lisent les fichiers entiers. Un champ de plus lu par le jeu s'ajoute à `POSE_RULES`.
+- `tests/pose-embarquee.test.ts`: mêmes mesures des deux côtés, même règle résolue pour chaque famille, aucune phrase dans le jeu fabriqué, et des réglages fabriqués égaux à ceux de la source.
 
 Démarrage: 2 624 449 octets avant, 2 616 583 après. Aucun plafond ne bouge.

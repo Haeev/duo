@@ -1,5 +1,6 @@
 // Le jeu et le contrôle de cohérence lisent les mêmes mesures de pose, mais le jeu livré n'embarque que
 // ce qu'il lit (`donnees-src/pose/`, ADR 0029): une règle de plus au studio ne pèse pas au démarrage.
+import { spawnSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import * as v from 'valibot';
@@ -59,21 +60,37 @@ describe('mesures de pose embarquées', () => {
     for (const { dit } of Object.values(v.parse(FamillesSchema, lire(FAMILLES)).familles))
       expect(familles).not.toContain(dit);
     const reglages = await fabrique(path.join(logement, 'reglages.ts'));
-    expect(reglages).toContain('doorClearance');
     const { regles } = lire(REGLES) as { regles: Record<string, { dit: string }> };
     for (const { dit } of Object.values(regles)) expect(reglages).not.toContain(dit);
+    // Fabriqué, le module vaut ce qu'il vaut à la source: un champ lu mais laissé dehors
+    // (`POSE_RULES`) manquerait ici.
+    const livre = (await import(
+      /* @vite-ignore */ `data:text/javascript;base64,${Buffer.from(reglages).toString('base64')}`
+    )) as { HOUSING_TUNING: unknown };
+    expect(livre.HOUSING_TUNING).toStrictEqual(HOUSING_TUNING);
   });
 
-  it('aucun module du jeu n’importe un fichier de pose en entier, sauf les familles', () => {
+  it('les outils lancent les modules du jeu sous Node: ils lisent ces fichiers en entier', () => {
+    const done = spawnSync(process.execPath, [path.join(POSE, '../../outils/faits-connus.ts')], {
+      encoding: 'utf8',
+    });
+    expect(done.stderr).not.toContain('SyntaxError');
+    expect(done.status).toBe(0);
+  });
+
+  it('seuls ces deux modules du jeu lisent un fichier de pose', () => {
     const src = path.join(import.meta.dirname, '../src');
-    const entiers = readdirSync(src, { recursive: true, encoding: 'utf8' })
+    const lecteurs = readdirSync(src, { recursive: true, encoding: 'utf8' })
       .filter((file) => file.endsWith('.ts') && !file.startsWith('atelier'))
-      .flatMap((file) => {
-        const text = readFileSync(path.join(src, file), 'utf8');
-        return [
-          ...text.matchAll(/^import (\w+) from '[^']*donnees-src\/pose\/([\w-]+\.json)'/gm),
-        ].map((m) => m[2] ?? '');
-      });
-    expect(entiers).toEqual(['familles.json']);
+      .filter((file) =>
+        /^import .*donnees-src\/pose\/[\w-]+\.json'/m.test(
+          readFileSync(path.join(src, file), 'utf8'),
+        ),
+      )
+      .map((file) => file.split(path.sep).join('/'));
+    expect(lecteurs.sort()).toEqual([
+      'simulation/logement/familles.ts',
+      'simulation/logement/reglages.ts',
+    ]);
   });
 });

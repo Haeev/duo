@@ -1,5 +1,6 @@
-// Par son nom: seul ce champ entre dans le jeu, les règles du studio restent dehors (ADR 0029).
-import { portes } from '../../../donnees-src/pose/regles.json';
+// Le jeu livré n'en garde que les champs de `POSE_RULES` (`outils/notes-de-production.ts`): en lire
+// un de plus demande de l'y ajouter (`tests/pose-embarquee.test.ts` le dit).
+import reglesPose from '../../../donnees-src/pose/regles.json';
 
 /**
  * Réglages du logement et du mode déco, typés et réunis ici pour le game designer. Ils migreront
@@ -91,7 +92,7 @@ export interface HousingTuning {
 
 export const HOUSING_TUNING: HousingTuning = {
   gridStep: 0.5,
-  doorClearance: portes.degagement,
+  doorClearance: reglesPose.portes.degagement,
   reach: 2,
   pathStep: 0.25,
   duoWorkRate: 2.5,
