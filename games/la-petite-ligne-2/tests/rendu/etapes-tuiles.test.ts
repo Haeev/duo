@@ -3,6 +3,9 @@
 // lourdes des deux grands lieux. Les durées sont ramenées à la vitesse de la machine par un travail
 // étalon, et chaque étape garde son meilleur temps de plusieurs passages (ni compilation ni ramassage
 // de la mémoire).
+// Ce qu'il ne juge donc pas: en jeu, la toute première découpe d'un bâtiment se fait à froid (3,6 ms
+// relevées une fois, isolée, le 2026-12-30). À regarder chez le client, touche F9, à la première
+// arrivée près de la halte ou du lavoir.
 import { BufferAttribute, BufferGeometry } from 'three';
 import { describe, expect, it } from 'vitest';
 import { boundsSteps, drain, joinSteps, Numbers } from '../../src/rendu/lieu/etapes';
