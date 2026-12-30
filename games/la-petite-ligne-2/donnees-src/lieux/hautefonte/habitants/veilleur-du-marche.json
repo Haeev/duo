@@ -46,7 +46,7 @@
     "home": "poste-veilleur",
     "schedule": [
       {
-        "from": 1200,
+        "from": 1140,
         "to": 1315,
         "at": {
           "point": "poste-ronde",
@@ -67,7 +67,7 @@
       },
       {
         "from": 300,
-        "to": 1200,
+        "to": 1140,
         "at": {
           "indoors": "g-voyageurs-e"
         },

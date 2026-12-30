@@ -21,6 +21,9 @@ Durci en version 4:
 - un grand vide sans décision écrite, ou une décision qui ne tombe plus dans aucun vide;
 - (version 5) une chose que l'on n'atteint pas à pied, un objet dans l'ouverture ou devant une stalle, un portillon hors
   de l'axe, un identifiant en double, un meuble solide dont la récolte disparaît;
+- (version 7) un poste d'habitant sur un chemin ou contre un soin; une raison d'être fausse (ombre, piquet sans clôture, pan
+  isolé); un fumier près d'un point d'eau ou au vent de lui; plus de 1,6 m libre au bout du vantail ouvert; un trajet hors
+  du chemin; un indice de l'ardoise qu'une bête porte déjà;
 - (version 6) une tranche qui a besoin d'une fiche ou d'un objet livré plus tard; une ornière hors d'un chemin; un linge à
   l'ombre; un soin qui ne se voit pas, ou qui passe par la brique « feed »; celui qui tient la barrière sans l'ardoise à
   portée; une vache sans préférence, ou deux qui ont la même; un identifiant de soin inconnu du panier.
@@ -348,13 +351,15 @@ def chemins_et_soins(version, els):
                     faute(version, '%s: sa récolte arrive à la tranche %d' % (e['id'], r['tranche']))
                 if b['brick'] == 'harvest' and r and not r['contenu']['loot']:
                     faute(version, '%s: un geste sans objet ni image' % e['id'])
-    if version >= 2:
-        dits = {c['equals'] for k, f in par.items() if '-panier-' in k for c in f['contenu']['when'] if c.get('key') == 'rue.soin.favori'}
+    if True:
+        dits = {c['equals'] for k, f in par.items() if '-panier-' in k and f['tranche'] <= version for c in f['contenu']['when'] if c.get('key') == 'rue.soin.favori'}
         for c in comptes ^ dits:
             faute(version, 'le soin « %s » et les paniers ne se répondent pas' % c)
     gouts = {t: tuple(f['contenu']['bricks'][0].get('favourite', ())) for t, f in posables.items() if t in {e['type'] for e in els if e.get('quand') == 'laitieres-au-pre'}}
     if any(not g for g in gouts.values()) or len({x for g in gouts.values() for x in g}) != sum(len(g) for g in gouts.values()):
         faute(version, 'chaque laitière a sa préférence, et pas celle d\'une autre')
+    postes(version, els, axes, posables, fiches)
+    raisons(version, els)
     ouverte = next((e for e in els if e.get('quand') == 'barriere-ouverte'), None)
     ardoise = next((e for e in els if e['type'] == 'ardoise-du-troupeau'), None)
     if ardoise and ouverte:
@@ -367,6 +372,64 @@ def chemins_et_soins(version, els):
             faute(version, 'celui qui tient ne peut pas lire l\'ardoise')
         if not MF.libre(version, 'winter', MF.MIDI)[math.floor(t['y']), math.floor(t['x'])]:
             faute(version, 'celui qui tient est sur une case prise')
+
+
+def postes(version, els, axes, posables, fiches):
+    """Un habitant ne se tient ni sur un chemin, ni contre ce que le duo doit soigner."""
+    soins = [e for e in els if e['type'] in posables and any(b['brick'] == 'care' for b in posables[e['type']]['contenu']['bricks'])]
+    for p in fiches['points']:
+        if p['tranche'] > version:
+            continue
+        q = (p['x'], p['y'])
+        if min(au_segment(q, a, b) - l for a, b, l in axes) < 0:
+            faute(version, '%s: le poste de %s est sur un chemin' % (p['id'], p['qui']))
+        for e in soins:
+            if math.hypot(q[0] - e['x'], q[1] - e['y']) < 1.5:
+                faute(version, '%s: à moins de 1,5 m de %s' % (p['id'], e['id']))
+    noms = {p['id'] for p in fiches['points'] if p['tranche'] <= version}
+    for qui, l in fiches['horaires'].items():
+        for h in l['par']:
+            if 'point' in h['at'] and h['at']['point'] not in noms:
+                faute(version, '%s: posté sur un nœud de chemin (%s)' % (qui, h['at']['point']))
+
+
+def raisons(version, els):
+    """Ce que la raison d'être affirme se vérifie: ombre, eau, vent, clôture, passage."""
+    n = F['noyer']
+    for e in els:
+        if "à l'ombre" in e['pourquoi'] and min([math.hypot(e['x'] - n['x'], e['y'] - n['y']) - n['houppier']] + [math.hypot(e['x'] - x, e['y'] - y) - 2 for x, y in F['arbres_semes']]) > 0:
+            faute(version, "%s: dit à l'ombre, et n'est sous aucun houppier" % e['id'])
+        if e['type'] == 'cloture-a-relier' and not any(o['type'] in ('cloture', 'cloture-de-pre') and au_rect((e['x'], e['y']), rect(o)) < 1 for o in els):
+            faute(version, '%s: un piquet sans clôture' % e['id'])
+        if e['type'] in ('cloture', 'cloture-de-pre') and not any(o is not e and o['type'] in ('cloture', 'cloture-de-pre', 'barriere-de-pre', 'portillon-de-jardin') and croise((rect(e)[0] - 0.6, rect(e)[1] - 0.6, rect(e)[2] + 0.6, rect(e)[3] + 0.6), rect(o)) for o in els):
+            faute(version, '%s: un pan de clôture isolé' % e['id'])
+    eaux = [(o['x'], o['y'], o['id']) for o in els if o['type'] in ('pompe', 'auge-a-remplir', 'eau-des-abeilles', 'mare')] + [(o['x'], o['y'], o['id']) for o in MV.CARTE['objects'] if o['type'] == 'pompe']
+    vx, vy = F['fumier']['vent']
+    for e in els:
+        if e['type'] == 'tas-de-fumier':
+            for x, y, nom in eaux:
+                d = math.hypot(x - e['x'], y - e['y'])
+                if d < F['fumier']['eau']:
+                    faute(version, "%s: à %.0f m d'un point d'eau (%s)" % (e['id'], d, nom))
+                if d < 30 and ((x - e['x']) * vx + (y - e['y']) * vy) / d > math.cos(math.radians(30)):
+                    faute(version, '%s: %s est sous son vent' % (e['id'], nom))
+    ouverte = next((e for e in els if e.get('quand') == 'barriere-ouverte'), None)
+    if ouverte is None:
+        return  # dit par pre_ferme
+    bout = ouverte['x'] + F['fiches_neuves']['barriere-ouverte']['decal'][0] + 2
+    pan = min((rect(e)[0] for e in els if e['type'] == 'cloture' and e['rotation'] % 2 == 0 and abs(e['y'] - ouverte['y']) < 0.6 and rect(e)[0] >= bout), default=999)
+    if not 1.2 <= pan - bout <= 1.6:
+        faute(version, 'au bout du vantail ouvert, il reste %.1f m de libre: 1,5 m, pas plus' % (pan - bout))
+    for t in F['trajets']:
+        axes = [[(MV.PLAN['noeuds'][a[k]]['x'], MV.PLAN['noeuds'][a[k]]['y']) for k in 'ab'] + [LARGEURS.get(a['classe'], 2) / 2] for a in MV.PLAN['aretes']]
+        for p in t['points'][1:-1]:
+            if min(au_segment(p, a, b) - l for a, b, l in axes) > 0:
+                faute(version, 'le trajet des laitières sort du chemin en (%g ; %g)' % tuple(p))
+    pre = {e['type'] for e in els if e['lieu'] == 'pre'}
+    for i in F['indices']:
+        for t in pre:
+            if F['fiches_neuves'].get(t, {}).get(i['signe']):
+                faute(version, "l'indice « %s »: %s le porte déjà tous les jours" % (i['mot'], t))
 
 
 def a_pied(version, els):
@@ -448,10 +511,12 @@ def vues(version, els):
             faute(version, '%s: « %s » manque une partie de l\'année ou du jour' % (e['id'], r))
     if True:
         for h in F['habitants']:
+            if h.get('tranche', 1) > version:
+                continue
             o = par.get(h['objet'])
             if o is None or not MF.dans_le_cadre(h['x'], h['y'], o['x'], o['y'], MV.LARGE, MV.PROFOND):
                 faute(version, '%s: %s, sans %s' % (h['qui'], h['quoi'], h['objet']))
-            elif au_rect((h['x'], h['y']), rect(o)) > (8 if h['objet'] == 'croix' else 1.5):
+            elif au_rect((h['x'], h['y']), rect(o)) > h.get('portee', 1.5):
                 faute(version, '%s est trop loin de %s' % (h['qui'], h['objet']))
             if h['qui'] == 'Margot' and (h['y'] - o['y']) * (159 - o['y']) > 0:
                 faute(version, 'Margot est du côté des clients')

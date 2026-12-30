@@ -1,4 +1,4 @@
-# Ce qu'on fait à la ferme (version 6)
+# Ce qu'on fait à la ferme (version 7)
 
 Nourrir, traire, cuisiner, et tenir la ferme. Rien n'est obligatoire et rien ne meurt. Trois journées racontées ouvrent `plan.md`.
 
@@ -7,7 +7,7 @@ Nourrir, traire, cuisiner, et tenir la ferme. Rien n'est obligatoire et rien ne 
 1. **On nourrit** une vache avant le soir: herbe, foin, carotte, pomme, radis (et betterave à la tranche 2). Chacun une fois par jour et par bête.
 2. **Le soir même, elle rend.** « Bol crémeux: elle a bien mangé. » Sinon: « Bol maigre: elle a le ventre creux. » Seul le repas du jour compte. À deux au même flanc, la traite donne une fois et demie, en moyenne.
 3. **On cuisine le crémeux.** Une fournée par soir est le cas normal.
-4. **On tient la ferme:** le linge, l'auge, l'ornière. Chacun change de tête une fois fait, jusqu'au lendemain.
+4. **On tient la ferme:** le linge, l'auge, l'ornière. Chacun change de tête une fois fait, jusqu'au lendemain. Quatre jours de soins dans la semaine, et un petit panier attend.
 
 ### Chaque vache a sa gourmandise
 
@@ -32,29 +32,62 @@ Une gourmandise donne **un crémeux de plus** le soir. Le jeu ne la dit pas: « 
 
 « Vendu tel quel »: le crémeux à 2,30 €, et les autres ingrédients à leur meilleur prix. Même une fournée ordinaire vaut mieux que la vente. Une fournée parfaite donne un plat de plus, comme les autres plats du jeu. Au premier printemps, il n'y a ni mûres ni noisettes: on vend le crémeux les quatre premiers jours. Le calcul ci-dessous, lui, compte une fournée dès le premier jour: il avantage la ferme de quelques euros au départ. Ensuite, le coffre fait le lien d'une saison à l'autre.
 
+### Le panier de la semaine
+
+**Quatre jours de soins** dans la semaine, et un panier attend. Celui qui le tend nomme le soin que vous avez le plus fait. Jamais deux paniers en sept jours. À la tranche 1, trois paniers: le linge, les auges, les ornières. Les cinq autres, et l'eau des abeilles qui compte avec les auges, arrivent à la tranche 2.
+
+| Le soin le plus fait | Qui | Ce qu'il dit | Le panier |
+|---|---|---|---|
+| le linge | Margot | « Le linge, presque toute la semaine ! Mes draps n'ont jamais été aussi droits. Tiens, des œufs. Le panier, tu le ramènes. » | 4 œufs |
+| les auges | Paulin | « L'auge était pleine. Presque tous les soirs. Je l'ai noté. ... Des noisettes. Elles étaient là. Prends le panier. » | 9 noisettes |
+| les ornières | Léon | « J'ai pris le chemin sans me casser une dent. Les ornières, c'est toi. Enfin, c'est plus elles. Tiens, des œufs. J'en ai cassé un. Deux. » | 3 œufs |
+| les rubans | Margot | « Mes rubans tiennent. Tu fais un double nœud, j'ai vu. Il ne faut pas le dire à Paulin. Tiens, pour les goûters. » | 1 miel |
+| les poireaux | Paulin | « Les poireaux sont buttés. Bien. ... Trois pour toi. Ils ont le pied blanc. C'est tout ce que je dirai. » | 3 poireaux |
+| l'épouvantail | Léon | « L'épouvantail tient debout toute la semaine, maintenant. Avant, on se ressemblait. Tiens, des œufs. Il ne les a pas vus partir. » | 3 œufs |
+| le cageot | Margot | « Le laitier ne veut plus repartir sans ton cageot. Il a laissé des carottes du bourg en échange. Il rougit, tu sais. » | 5 carottes |
+| la clôture | Paulin | « La clôture. Droite. ... J'ai cherché un piquet penché, je n'en ai pas trouvé. Prends les noisettes. » | 9 noisettes |
+
+### Proposition: la vache agitée, un moment vraiment à deux
+
+*À décider. Chiffrée dans `couts.md`, non comptée dans la tranche 1.*
+
+Chaque soir, le jeu tire une des quatre laitières: elle ne tient pas en place.
+
+1. **L'un la calme, à la tête.** Lui seul voit ses oreilles: le jeu ne les fait bouger que sur son écran. En avant, elle est tranquille; en arrière, elle va bouger.
+2. **L'autre trait.** Il ne voit que son seau.
+3. **Ils se parlent.** « Vas-y. ... Attends, attends. ... Vas-y. » Trois temps calmes, et le seau est plein.
+4. **Un raté** ne casse rien: elle fait un pas, et l'on reprend. Après deux ratés, elle donne un seul bol, sans la moitié en plus de la traite à deux.
+5. **Seul,** on la trait comme les autres, avec un seul bol.
+
+**Mon avis: oui,** c'est ce qui manque à la tranche 1. Le geste dure une dizaine de secondes, ne rapporte rien de plus que la traite à deux d'aujourd'hui, donc l'économie ne bouge pas. Il fait exister l'écran de l'autre dès le premier soir, et il prépare l'ardoise de la tranche 3, qui repose sur la même règle.
+
 ## La ferme paie son temps
 
-`economie_ferme.py` chronomètre la tournée sur la grille du plan: de la porte de la maison et retour, à la course, au plus court. Pour chacun, 244 et 266 m, 29,5 et 30,0 s de gestes; plus une fournée et la vente. Elle comprend les ronces, le quai, le foin, les quatre vaches, les trois soins et la traite. Puis le simulateur du jeu, inchangé, refait la journée avec ce temps en moins **et la caisse du café déjà entamée.** Le rapport est ce que rapporte la ferme, sur ce que ce temps et cette caisse auraient rapporté ailleurs.
+`economie_ferme.py` chronomètre la tournée sur la grille du plan: de la porte de la maison et retour, à la course, au plus court. Pour chacun, 245 et 268 m, 29,5 et 30,0 s de gestes; plus une fournée et la vente. Elle comprend les ronces, le quai, le foin, les quatre vaches, les trois soins et la traite. Puis le simulateur du jeu, inchangé, refait la journée avec ce temps en moins **et la caisse du café déjà entamée.** Le rapport est ce que rapporte la ferme, sur ce que ce temps et cette caisse auraient rapporté ailleurs.
 
 | La tournée | Par jour | Temps, à deux | Rapport, médian | Tranquille: pièce, étage | Médian | Appliqué |
 |---|---|---|---|---|---|---|
 | **sans la ferme** | | | | 24 et 41 | 19 et 32 | 19 et 30 |
 | **une gourmandise, une fournée (le cas normal)** | 20,55 € | 126 s | 96 % | 25 et 42 | 19 et 32 | 19 et 30 |
+| les quatre premiers jours: ni recette ni gourmandise | 14,40 € | 116 s | 83 % | 25 et 43 | 19 et 32 | 19 et 30 |
+| partis à 17 h 30: on attend la traite | 20,55 € | 178 s | 79 % | 26 et 45 | 20 et 33 | 19 et 30 |
 | aucune gourmandise | 18,25 € | 126 s | 90 % | 25 et 42 | 19 et 32 | 19 et 30 |
 | quatre gourmandises | 27,45 € | 126 s | 104 % | 24 et 40 | 19 et 31 | 19 et 30 |
 | aucune fournée | 16,70 € | 116 s | 90 % | 25 et 42 | 19 et 32 | 19 et 30 |
 | deux fournées | 24,40 € | 136 s | 99 % | 24 et 41 | 19 et 32 | 19 et 30 |
-| crème aux noisettes | 20,05 € | 126 s | 95 % | 25 et 42 | 19 et 32 | 19 et 30 |
-| goûter (tranche 2) | 23,85 € | 126 s | 101 % | 24 et 41 | 19 et 32 | 19 et 30 |
+| crème aux noisettes | 20,05 € | 126 s | 94 % | 25 et 42 | 19 et 32 | 19 et 30 |
+| goûter (tranche 2) | 23,85 € | 127 s | 101 % | 24 et 41 | 19 et 32 | 19 et 30 |
 | chacun de son côté, sans traire à deux | 15,95 € | 126 s | 84 % | 25 et 43 | 19 et 32 | 19 et 30 |
 | en deux voyages | 20,55 € | 161 s | 84 % | 26 et 44 | 19 et 32 | 19 et 30 |
-| sans nourrir | 4,20 € | 112 s | 35 % | 27 et 47 | 20 et 33 | 19 et 30 |
-| tranche 2, une semaine: printemps, été | 23,42 € | 140 s | 96 % | 25 et 42 | 19 et 32 | 19 et 30 |
-| tranche 2, une semaine: automne, hiver | 20,85 € | 140 s | 91 % | 25 et 42 | 19 et 32 | 19 et 30 |
-| tranche 3: la file réussie | 29,75 € | 170 s | 98 % | 24 et 41 | 19 et 32 | 19 et 30 |
+| sans nourrir | 4,20 € | 113 s | 35 % | 27 et 47 | 20 et 33 | 19 et 30 |
+| tranche 2, une semaine: printemps, été | 23,42 € | 141 s | 96 % | 25 et 42 | 19 et 32 | 19 et 30 |
+| tranche 2, une semaine: automne, hiver | 20,85 € | 141 s | 91 % | 25 et 42 | 19 et 32 | 19 et 30 |
+| tranche 3: la file réussie | 29,75 € | 171 s | 98 % | 24 et 41 | 19 et 32 | 19 et 30 |
 | glanée en passant, ni nourrie ni traite avec soin | | | | 24 et 41 | 19 et 32 | 18 et 29 |
 
 **Lecture.**
+- **Les quatre premiers jours** (du 11e au 14e jour de la partie), il n'y a ni recette, ni gourmandise connue, ni mûres: 14,40 €, soit 83 % pour le duo médian et 68 % pour le tranquille. Le premier soir, sans avoir nourri, 35 %.
+- **Partir vers 18 h.** Avant la traite, il faut 69 et 78 s; à 18 h, vous arrivez quand elle s'ouvre, sans attendre. Partis à 17 h 30, vous attendez 56 et 47 s: 79 %.
 - **La cible est tenue** pour le duo médian: entre 90 et 110 % dans chaque tranche. La pêche rapporte 9,2 centimes par seconde de joueur, vente comprise; la tournée normale, 8,2.
 - **Aucun prix existant n'a bougé.** Les leviers sont le lait crémeux (2,30 € au lieu de 0,90), les trois plats et la portion de plus d'une fournée parfaite. Aucune durée de geste n'a été raccourcie.
 - **Ce qui ne paie pas:** traire sans avoir nourri (35 %, et la maison attend un jour chez le médian, trois à six chez le tranquille). C'est voulu: le jeu l'enseigne dès le premier soir. Deux voyages au lieu d'un non plus (84 %).
@@ -68,22 +101,7 @@ Une gourmandise donne **un crémeux de plus** le soir. Le jeu ne la dit pas: « 
 - **Quatre bêtes sans lait** au pré bas: Noisette, Pâquerette, Marquise, Grisette.
 - **Le carré prêté:** de la betterave, pour les bêtes. Paulin donne la graine.
 - **L'osier,** l'hiver, aux saules: huit brins et un établi font un panier à poser chez soi.
-- **Six soins de plus:** rubans, poireaux, épouvantail, clôture, cageot, eau des abeilles. Ils se répondent: le ruban donne la ficelle, la ficelle relie la clôture; le fumier et l'épouvantail donnent le grain des nichoirs et des pigeons.
-
-### Le panier de la semaine
-
-**Quatre jours de soins** dans la semaine, et un panier attend. Celui qui le tend nomme le soin que vous avez le plus fait. Jamais deux paniers en sept jours. L'eau des abeilles compte avec les auges.
-
-| Le soin le plus fait | Qui | Ce qu'il dit | Le panier |
-|---|---|---|---|
-| le linge | Margot | « Le linge, presque toute la semaine ! Mes draps n'ont jamais été aussi droits. Tiens, des œufs. Le panier, tu le ramènes. » | 4 œufs |
-| les auges | Paulin | « L'auge était pleine. Presque tous les soirs. Je l'ai noté. ... Des noisettes. Elles étaient là. Prends le panier. » | 9 noisettes |
-| les ornières | Léon | « J'ai pris le chemin sans me casser une dent. Les ornières, c'est toi. Enfin, c'est plus elles. Tiens, des œufs. J'en ai cassé un. Deux. » | 3 œufs |
-| les rubans | Margot | « Mes rubans tiennent. Tu fais un double nœud, j'ai vu. Il ne faut pas le dire à Paulin. Tiens, pour les goûters. » | 1 miel |
-| les poireaux | Paulin | « Les poireaux sont buttés. Bien. ... Trois pour toi. Ils ont le pied blanc. C'est tout ce que je dirai. » | 3 poireaux |
-| l'épouvantail | Léon | « L'épouvantail tient debout toute la semaine, maintenant. Avant, on se ressemblait. Tiens, des œufs. Il ne les a pas vus partir. » | 3 œufs |
-| le cageot | Margot | « Le laitier ne veut plus repartir sans ton cageot. Il a laissé des carottes du bourg en échange. Il rougit, tu sais. » | 5 carottes |
-| la clôture | Paulin | « La clôture. Droite. ... J'ai cherché un piquet penché, je n'en ai pas trouvé. Prends les noisettes. » | 9 noisettes |
+- **Six soins de plus,** qui donnent leurs propres paniers: rubans, poireaux, épouvantail, clôture, cageot, eau des abeilles. Ils se répondent: le ruban donne la ficelle, la ficelle relie la clôture; le fumier et l'épouvantail donnent le grain des nichoirs et des pigeons.
 
 ## Tranche 3: le soir
 
@@ -93,7 +111,7 @@ De 15 h 30 à 18 h 15, soit 5 min 44 réelles.
 
 1. **L'un tient le vantail ouvert,** à son bout, côté chemin. L'ardoise est à un pas. Lâché, le vantail retombe. De là, il ne voit aucune laitière au pré, à aucun zoom.
 2. **L'autre est au pré.** Il voit les vaches et entend leurs cloches; l'ardoise ne lui est pas lisible.
-3. **Deux indices sur quatre, tirés chaque soir:** un ruban au cou, une fleur à l'oreille, une vache couchée, une cloche fêlée. « La première: celle à la fleur. Réglisse avant Duchesse. Celle à la cloche fêlée juste avant Biscotte. »
+3. **Deux indices sur quatre, tirés chaque soir:** un ruban au cou, une fleur à l'oreille, de la paille sur le dos, une cloche fêlée. Aucune bête ne porte l'un d'eux d'office. « Des quatre laitières. La première: celle à la fleur. Réglisse avant Duchesse. Celle à la cloche fêlée juste avant Biscotte. »
 4. **Aucun des deux n'a la réponse.** `ardoise.py` essaie les 2 304 soirs possibles: une solution, une seule.
 5. **La vache appelée se range près de la barrière,** dans l'écran de celui qui tient. Mauvaise file: la première mal placée retourne brouter.
 6. **Bonne file:** la traite s'ouvre tout de suite, et chaque vache nourrie donne **un crémeux de plus.** À jeun, la file n'ouvre que la traite: elle ne remplace pas le repas.
