@@ -14504,3 +14504,22 @@ Tête 61adfc15, suite lancée à 6 h 51, seule sur la machine, finie à 7 h 20 :
 - Le rouge : `tests/rendu/etapes-tuiles.test.ts`, cas « aucune ne dépasse la limite d'une image : aubrune » : la tuile 42, étape 262, a pris 5,8 ms pour une limite de 5,6 ms (limite étalonnée sur la machine, inchangée). Rejoué seul trois fois à 7 h 22 sur la même tête : 5 sur 5 les trois fois.
 - Ce que cela dit : c'est un essai d'horloge, et une étape de fabrication de la tuile 42 d'Aubrune est assez près de la limite pour la passer quand quatre fichiers d'essais tournent ensemble. La limite ne bouge pas. Renvoyé au lot du rendu : dire quelle est l'étape 262 de la tuile 42, ce qu'elle pèse seule, et la couper en deux si elle dépasse les trois quarts de la limite.
 - Deux suites de rang finissent ainsi sur un seul rouge de durée, chaque fois un essai différent, chaque fois vert seul. Aucune des deux n'est comptée verte. La prochaine tourne sur l'ensemble suivant ; avant toute publication, il en faudra une verte d'un seul tenant.
+
+## Entrée de la fournée 85 (30 décembre, 7 h 45)
+
+Sept lots entrés sur 61adfc15, tous fusionnés à blanc en chaîne avant d'entrer (0 conflit, 0 lien symbolique), chaque ligne retirée d'un essai ou d'un outil existant lue par la maître.
+
+| Lot | Commit | Ce qui entre | Lignes d'essais existants changées |
+|---|---|---|---|
+| Réseau | b7f5c021, puis 70c4eb25 | la ligne des 400 ne compte plus que les meubles à état ; l'élision des prénoms ; la reprise d'un service illisible (GE02, GE05, avec le champ `where` du service) ; le poids de la sauvegarde dit aux deux joueurs à 90 % du mur (GK01), pesé sans seconde sérialisation (GK02) ; la vue de l'hôte (GK03) | `compatibilite.test.ts` : trois `replaceAll` deviennent `fill` ; `sauvegarde-allegee.test.ts` : les deux cas GB02 sont remplacés par deux cas plus stricts (journal à 90 % du budget, joueurs à 90 % du mur, une fois chacun) ; `tailles-reelles.test.ts` : la table `WRITERS` gagne le nombre d'écritures de chaque fichier |
+| Lot K | 455c662e | la terre battue bordée de pierre des trois tilleuls de la place | aucune ; 15 cases de sol changées, toutes de `place` à `cour`, comptées par la maître |
+| Lot I | a4cefc41 | six points de la relecture des sons ; l'essai de décalage raccourci (cinq graines dans la suite rapide, les quarante-cinq dans les longues) | `musique-decalage`, `musique-a-quai`, `musique-lancement`, `sons-tardifs`, lues et acceptées à la fournée précédente |
+| Plans | baa1831f | les horaires du soir d'Hautefonte (la lampisterie et la tourtière) | `heures-hautefonte.test.ts` : deux lignes suivent les nouveaux horaires |
+| Petites tâches | 052a5422 | tâche 26 : la recette sûre de l'îlot d'un arbre, le tronc dans un muret ou un mât en erreur, les exceptions qui nomment la place et la faute | `coherence-arbres.test.ts` : six jeux d'exception gagnent `place` et `faute` (durcissement) |
+| Ferme | ec1040e0 | le plan de la ferme, version 7 (dossier du plan seul, rien de construit) | aucune |
+
+Contrôles rapides de l'ensemble (tête 67bd80bc), tous à 0 : installation, types de la racine, liaison 130 sur 130, paquet 17 sur 17, Duo (types, lint, 785 essais sur 785, 7 sur 7), types et lint du jeu, fabrication et cohérence des trois lieux (Combe garde son alerte du tilleul de la placette, attendue avec le relief), deux builds (3 738 et 3 608 modules), poids, sons, décors, économie. Démarrage : 2 667 400 octets en 48 lots, reste 32 600 sur 2 700 000. Données : 3 348 104 octets, marge 7 339 sur 3 355 443. Jours d'achat inchangés.
+
+N'entre pas : le relief 883ea3d4, confirmé par son équipe mais en conflit avec la tâche 26 dans `outils/coherence.ts` ; renvoyé à son équipe, qui fusionne la nouvelle tête et reconfirme.
+
+Correction de la section précédente : le rouge de la suite 84 ne disait pas une étape lourde. D'après le lot du rendu, l'étape 262 de la tuile 42 est la découpe d'un bâtiment, gardée en mémoire après le premier passage : l'essai ne la voyait qu'une fois, à froid, compilation comprise, alors qu'il juge « le meilleur de six passages ». Mesurée à neuf dix fois : de 0,08 à 0,54 ms. L'essai sera corrigé pour refaire les bâtiments à chaque passage et échouer si une étape n'est pas vue six fois, limite inchangée ; accepté par la maître, non encore entré. Reste vrai en jeu : la toute première découpe se fait à froid (3,6 ms relevés une fois), à regarder sur le PC.
