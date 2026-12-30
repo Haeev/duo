@@ -205,9 +205,24 @@ const BROKEN_WHY: Partial<Record<string, NonNullable<BrokenGameView['why']>>> = 
   'jeu-abime-introuvable': 'not-found',
 };
 
+const DUO_UPDATE: NonNullable<AppState['appUpdate']> = {
+  kind: 'download',
+  version: '0.6.0',
+  summary: 'Une version de Duo plus récente.',
+  file: 'Duo-Windows.exe',
+};
+
+const BLOCKED_WHY: Partial<Record<string, NonNullable<BlockedInvitationView['why']>>> = {
+  'invitation-jeu-sans-place': 'disk-full',
+  'invitation-jeu-tenu': 'held',
+  'invitation-jeu-muet': 'stuck',
+  'invitation-jeu-duo': 'unsupported',
+};
+
 const UPDATE_WHY: Partial<Record<string, UpdateFailureReason>> = {
   'maj-disque-plein': 'disk-full',
   'maj-tenue': 'held',
+  'maj-lente': 'slow',
   'maj-refusee': 'refused',
   'maj-echec': 'other',
 };
@@ -219,6 +234,10 @@ const BLOCKED: Partial<Record<string, NonNullable<BlockedInvitationView['reason'
   'invitation-jeu-en-lecture': 'reading',
   'invitation-jeu-en-route': 'downloading',
   'invitation-jeu-indisponible': 'unavailable',
+  'invitation-jeu-sans-place': 'unavailable',
+  'invitation-jeu-tenu': 'unavailable',
+  'invitation-jeu-muet': 'unavailable',
+  'invitation-jeu-duo': 'unavailable',
 };
 
 function scenarioState(name: string | null): AppState {
@@ -278,7 +297,11 @@ function scenarioState(name: string | null): AppState {
     case 'maj-echec':
     case 'recente-abimee':
     case 'recente-abimee-attente':
-    case 'recente-abimee-en-route': {
+    case 'recente-abimee-en-route':
+    case 'recente-abimee-manquee':
+    case 'maj-acceptee':
+    case 'maj-acceptee-en-route':
+    case 'maj-lente': {
       const why = UPDATE_WHY[name];
       const game: GameSummary = name.startsWith('recente')
         ? {
@@ -289,19 +312,32 @@ function scenarioState(name: string | null): AppState {
                   newerView: { id: GAME.id, name: GAME.name, state: 'disk-full', update: null },
                 }
               : { newerBroken: 'mending' }),
+            ...(name === 'recente-abimee-manquee'
+              ? {
+                  update: {
+                    kind: 'failed',
+                    version: '1.1.0',
+                    playAnyway: false,
+                    cause: 'download',
+                  },
+                }
+              : {}),
             ...(name === 'recente-abimee-en-route'
               ? { update: { kind: 'downloading', version: '1.1.0', progress: 0.4 } }
               : {}),
           }
         : {
             ...GAME,
-            update: {
-              kind: 'failed',
-              version: '1.1.0',
-              playAnyway: false,
-              cause: why === undefined ? 'download' : 'install',
-              ...(why === undefined ? {} : { why }),
-            },
+            update:
+              name === 'maj-acceptee-en-route'
+                ? { kind: 'downloading', version: '1.1.0', progress: 0.4, playAnyway: true }
+                : {
+                    kind: 'failed',
+                    version: '1.1.0',
+                    playAnyway: name === 'maj-acceptee',
+                    cause: why === undefined || why === 'slow' ? 'download' : 'install',
+                    ...(why === undefined ? {} : { why }),
+                  },
           };
       return {
         ...BASE,
@@ -314,6 +350,10 @@ function scenarioState(name: string | null): AppState {
     case 'invitation-jeu-repare':
     case 'invitation-jeu-en-lecture':
     case 'invitation-jeu-en-route':
+    case 'invitation-jeu-sans-place':
+    case 'invitation-jeu-tenu':
+    case 'invitation-jeu-muet':
+    case 'invitation-jeu-duo':
     case 'invitation-jeu-indisponible': {
       const reason = BLOCKED[name] ?? 'absent';
       const broken = reason === 'broken' || reason === 'mending';
@@ -336,6 +376,7 @@ function scenarioState(name: string | null): AppState {
           gameName: broken || reason === 'downloading' ? GAME.name : null,
           broken,
           reason,
+          ...(BLOCKED_WHY[name] === undefined ? {} : { why: BLOCKED_WHY[name] }),
         },
       };
     }
@@ -354,13 +395,19 @@ function scenarioState(name: string | null): AppState {
     case 'salon-versions-hors-ligne':
     case 'salon-versions-echec':
     case 'salon-versions-duo':
+    case 'salon-versions-duo-trouve':
     case 'salon-versions-tenue':
+    case 'salon-versions-serveur':
     case 'salon-versions-introuvable':
     case 'salon-versions-refus':
     case 'salon-versions-refus-hors-ligne':
       return {
         ...BASE,
-        updateCheck: { kind: name.endsWith('hors-ligne') ? 'unreachable' : 'ok' },
+        updateCheck:
+          name === 'salon-versions-serveur'
+            ? { kind: 'unreachable', answered: true }
+            : { kind: name.endsWith('hors-ligne') ? 'unreachable' : 'ok' },
+        ...(name === 'salon-versions-duo-trouve' ? { appUpdate: DUO_UPDATE } : {}),
         salon: {
           ...SALON,
           ...(name === 'salon-versions-echec' || name.startsWith('salon-versions-refus')
@@ -387,10 +434,41 @@ function scenarioState(name: string | null): AppState {
                   kind: 'self-older',
                   peerVersion: '1.1.0',
                   selfVersion: '1.0.0',
-                  ...(name === 'salon-versions-duo' ? { needsDuo: true } : {}),
+                  ...(name.startsWith('salon-versions-duo') ? { needsDuo: true } : {}),
                   ...(name === 'salon-versions-tenue' ? { settling: true } : {}),
                   ...(name === 'salon-versions-introuvable' ? { notFound: true } : {}),
                 },
+        },
+      };
+    case 'import-en-cours':
+      return { ...BASE, importing: true };
+    case 'fichier-plus-ancien':
+      return {
+        ...BASE,
+        games: [],
+        brokenGames: [{ id: GAME.id, name: GAME.name, state: 'offline', update: null }],
+        notice: {
+          kind: 'older-package',
+          gameName: GAME.name,
+          version: '1.0.0',
+          broken: '1.1.0',
+        },
+      };
+    case 'jeu-tombe-abime':
+      return {
+        ...BASE,
+        games: [],
+        brokenGames: [
+          { id: GAME.id, name: GAME.name, state: 'failed', why: 'taken', update: null },
+        ],
+        notice: {
+          kind: 'game-crashed',
+          gameName: GAME.name,
+          where: 'self',
+          salonClosed: true,
+          fate: 'lost',
+          saveTrouble: null,
+          lastSavedAt: TROUBLE.lastSavedAt,
         },
       };
     case 'jeu-erreur-nommee':
@@ -409,10 +487,11 @@ function scenarioState(name: string | null): AppState {
       };
     case 'jeux-illisibles':
     case 'jeux-en-lecture':
+    case 'jeux-illisibles-fourni':
       return {
         ...BASE,
-        games: [],
-        gamesFolder: name === 'jeux-illisibles' ? 'unreadable' : 'reading',
+        games: name === 'jeux-illisibles-fourni' ? [GAME] : [],
+        gamesFolder: name !== 'jeux-en-lecture' ? 'unreadable' : 'reading',
       };
     case 'jeu-trouve-abime':
       return {
@@ -1290,6 +1369,9 @@ export function createFakeBridge(scenario: string | null): DuoApi {
           update({ ...state, fullscreen: (arg as { fullscreen: boolean }).fullscreen });
           break;
         case 'window:toggle-fullscreen':
+        case 'library:install-older':
+          update({ ...state, notice: null });
+          break;
         case 'library:install-file':
         case 'library:opened':
         case 'update:play-anyway':

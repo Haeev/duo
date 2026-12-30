@@ -164,7 +164,10 @@ describe('celui qui bloque la reprise l’apprend, même sa part faite (AO02, AP
     if (run === undefined) throw new Error('rien de rangé');
     run.parts = run.roleA === 0 ? [true, false] : [false, true];
     const text = plain(pausedText(content, sim.world, 0, 'la-main-dans-la-pate'));
-    expect(text).toMatch(/l’attend : « (?:Reste à la cachette|Colle-toi au mur)[^»]*\. » Sinon, /);
+    // Le joueur 0 a fait sa part: c'est la consigne du rôle de l'autre qu'on cite.
+    const theirs = run.roleA === 0 ? 'Reste à la cachette' : 'Colle-toi au mur';
+    expect(text).toContain(`l’attend : « ${theirs}`);
+    expect(text).toMatch(/[^»]\. » Sinon, /);
     expect(text).not.toMatch(/\. »\./);
   });
 });
@@ -322,7 +325,7 @@ describe('une scène qui n’attend que la fin d’une autre a le temps de reven
   it('l’heure dite est celle où elle s’arrête: là une minute avant, plus une minute après', () => {
     const sim = waiting();
     const text = plain(pausedText(content, sim.world, 0, 'la-lanterne-et-la-cloche'));
-    expect(text).toContain('avant 0 h');
+    expect(text).toContain('avant minuit');
     // Le dernier geste est loin, comme en jeu: deux heures s'écoulent en plus de quatre minutes.
     expect(untilDropped(sim, SCENE_WAITING.untriedSeconds + 5)).toBeNull();
     sim.world.minutes = 1439;
@@ -364,11 +367,11 @@ describe('une scène qui n’attend que la fin d’une autre a le temps de reven
     const said = (): string => plain(pausedText(content, sim.world, 0, run.id));
     // Une fête: sa date prend la place, l'avis reste court.
     expect(said()).toContain(
-      'Finissez « Les leviers » avant 0 h. Sinon, rendez-vous l’an prochain',
+      'Finissez « Les leviers » avant minuit. Sinon, rendez-vous l’an prochain',
     );
     Object.assign(run, { id: 'la-veillee-du-quai', beat: 5 });
     expect(said()).toContain(
-      'Finissez « Les leviers » avant 0 h, elle reprendra ensuite. Sinon, rendez-vous à 18 h 30.',
+      'Finissez « Les leviers » avant minuit, elle reprendra ensuite. Sinon, rendez-vous à 18 h 30.',
     );
     expect(said()).not.toContain('aussitôt');
   });

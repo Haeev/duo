@@ -24,6 +24,11 @@ export function setPicture(sim: SimContext, player: PlayerIndex, ready: boolean)
   sim.touch('common');
 }
 
+/** Ce joueur est-il au noir en ce moment, si longtemps que ce soit ? */
+export function inTheDark(world: Pick<ReadonlyWorld, 'common'>, player: PlayerIndex): boolean {
+  return (world.common.dark?.[player] ?? null) !== null;
+}
+
 /** L'un des deux joueurs est-il au noir en ce moment (et depuis moins que le plafond) ? */
 export function someoneInTheDark(world: Pick<ReadonlyWorld, 'common' | 'tick'>): boolean {
   const { dark } = world.common;

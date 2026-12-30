@@ -130,9 +130,27 @@ export const HISTOIRE_TEXTS = {
     late: '« {titre} » : l’heure est passée avant la fin. {suite}',
     /** L'ouverture d'une fête n'a pas été jouée: ses heures sont passées sans le duo. */
     never: '{nom} : l’heure est passée. {suite}',
+    /** De même pour sa clôture: l'ouverture a été vue, la récompense part. */
+    closing: '{nom} : l’heure de la clôture est passée. {suite}',
+    noReward: 'Pas de récompense cette fois : {retour}.',
+    /** Au réveil: ce que la nuit dormie a fait perdre. */
+    slept: {
+      opening: 'Hier, {nom} : vous avez dormi sans voir l’ouverture. {suite}',
+      closing: 'Hier, {nom} : vous avez dormi sans voir la clôture. {suite}',
+      scene: 'Hier, « {titre} » : vous avez dormi avant la fin. {suite}',
+    },
     /** `{Retour}`: la même formule, en début de phrase. */
     again: '{Retour}, pour tout recommencer.',
     opening: 'Ni vote, ni clôture, ni récompense cette fois : {retour}.',
+  },
+  /** Un joueur se couche un jour de fête: ce que dormir à deux ferait perdre. */
+  bed: {
+    opening:
+      '{nom} : ce n’est pas fini. L’ouverture se joue avant {fin}. Dormir à deux, c’est la manquer.',
+    closingLater:
+      '{nom} : ce n’est pas fini. La clôture commence à {debut}. Dormir à deux, c’est la manquer.',
+    closing:
+      '{nom} : ce n’est pas fini. La clôture se joue avant {fin}. Dormir à deux, c’est la manquer.',
   },
   /** Répliques des scènes (bandeau bas, même habillage que le dialogue). */
   line: {

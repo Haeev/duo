@@ -10,11 +10,12 @@ import {
   FiniteSchema,
   IdSchema,
   IntSchema,
+  ItemIdSchema,
   LabelSchema,
   TextSchema,
 } from './communs';
 import { ITEM_FAMILIES } from './objets';
-import { ConditionSchema } from './regles';
+import { ConditionSchema, FactKeySchema } from './regles';
 import { SeasonSchema, WeekdaySchema } from './temps';
 
 /** Prix en centimes, multiple de 10 centimes, 0,10 € au moins. */
@@ -34,7 +35,7 @@ export const PAYMENTS = ['purse', 'purse-or-chest', 'household'] as const;
 export type Payment = (typeof PAYMENTS)[number];
 
 export const ShopSellSchema = v.strictObject({
-  item: IdSchema,
+  item: ItemIdSchema,
   price: Price,
   /** Exemplaires disponibles par réassort, ou `null` (sans limite). */
   dailyStock: v.nullable(v.pipe(IntSchema, v.minValue(1), v.maxValue(999))),
@@ -54,7 +55,7 @@ export type ShopSell = v.InferOutput<typeof ShopSellSchema>;
  * le rayon tournant ne vend que des petites choses, de la bourse.
  */
 export const RotatingLineSchema = v.strictObject({
-  item: IdSchema,
+  item: ItemIdSchema,
   price: Price,
   /** Exemplaires du jour, ou `null` (sans limite). */
   dailyStock: v.nullable(v.pipe(IntSchema, v.minValue(1), v.maxValue(99))),
@@ -97,10 +98,10 @@ const BuyUnlock = { unlock: v.exactOptional(ConditionSchema) } as const;
 
 /** Rachats: par objet précis (prix, ou coefficient du prix de sa famille ici) ou par famille. */
 export const ShopBuySchema = v.union([
-  v.strictObject({ item: IdSchema, price: Price, ...BuyUnlock }),
+  v.strictObject({ item: ItemIdSchema, price: Price, ...BuyUnlock }),
   /** Coefficient du prix de la famille de l'objet dans ce même commerce (ligne `family` requise). */
   v.strictObject({
-    item: IdSchema,
+    item: ItemIdSchema,
     factor: v.pipe(FiniteSchema, v.minValue(0.1), v.maxValue(5)),
     ...BuyUnlock,
   }),
@@ -149,17 +150,18 @@ export const ShopSchema = v.strictObject({
   /** Ce que le commerçant dépense au plus par jour en rachats, en centimes. Absent: sans plafond. */
   dailyBuyCap: v.exactOptional(v.pipe(CentsSchema, v.minValue(10))),
   /** Candidats au besoin du jour (payé plus cher, cahier 4.6). Absent: les objets de `buys`. */
-  dailyNeeds: v.exactOptional(v.pipe(v.array(IdSchema), v.minLength(1))),
+  dailyNeeds: v.exactOptional(v.pipe(v.array(ItemIdSchema), v.minLength(1))),
   /**
    * Précisions par candidat de `dailyNeeds`: ses saisons (absent: toutes), le fait qui le fait entrer
    * au tour le lendemain (`after`), et ce que le commerçant en dit à la fin d'une conversation.
    */
   needRules: v.exactOptional(
     v.record(
+      // Pas `ItemIdSchema`: la règle des réserves lit déjà ces objets dans `dailyNeeds`, exigé au chargement.
       IdSchema,
       v.strictObject({
         seasons: v.exactOptional(v.pipe(v.array(SeasonSchema), v.minLength(1), v.maxLength(4))),
-        after: v.exactOptional(TextSchema),
+        after: v.exactOptional(FactKeySchema),
         says: v.exactOptional(TextSchema),
       }),
     ),
