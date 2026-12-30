@@ -81,7 +81,11 @@ const intentions = (page: Page): Promise<string[]> =>
 for (const [scenario, state, text] of [
   ['jeu-abime-disque-plein', 'disk-full', /il n.y a plus de place sur le disque\. Libère/],
   ['jeu-abime-hors-ligne', 'offline', /Duo le réinstallera dès qu.il aura Internet\./],
-  ['jeu-abime-retenu', 'failed', /Ton antivirus les retient peut-être\s: autorise Duo/],
+  [
+    'jeu-abime-retenu',
+    'failed',
+    /Duo n.a pas pu réparer Jeu témoin\. Réessaie\s; si cela recommence/,
+  ],
 ] as const)
   test(`${scenario}: la carte reste, dit pourquoi, et propose les deux gestes`, async () => {
     const page = await library(scenario);
@@ -103,15 +107,28 @@ for (const [scenario, state, text] of [
     await page.close();
   });
 
-test('pendant la réparation: aucun bouton, et la progression en ligne', async () => {
+test('pendant la réparation: les deux boutons sans effet, et la progression en ligne', async () => {
   const page = await library('jeu-abime-repare');
   await expect(page.locator('.vignette-abimee')).toHaveAttribute('data-etat', 'mending');
   await expect(page.getByText(/Tes sauvegardes ne sont pas touchées/)).toBeVisible();
-  await expect(page.locator('.vignette-cadre button')).toHaveCount(0);
+  const actions = page.locator('.vignette-cadre button');
+  await expect(actions).toHaveCount(2);
+  for (const action of await actions.all()) {
+    await expect(action).toHaveAttribute('aria-disabled', 'true');
+    await expect(action).toHaveAccessibleDescription(/Duo répare Jeu témoin/);
+    await action.focus();
+    await page.keyboard.press('Enter');
+    await expect(action).toBeFocused();
+  }
+  const sent = await intentions(page);
+  expect(sent).not.toContain('update:retry');
+  expect(sent).not.toContain('library:install-file');
   await fits(page, 'jeu-abime-repare');
   await page.close();
   const online = await library('jeu-abime-telecharge');
   await expect(online.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '40');
+  await expect(online.getByText(/Téléchargement du? ?.*Jeu témoin\s: 40\s%/)).toBeVisible();
+  await expect(online.getByText(/Mise à jour/)).toHaveCount(0);
   await fits(online, 'jeu-abime-telecharge');
   await online.close();
 });
@@ -150,3 +167,106 @@ for (const [scenario, text] of [
     expect(await intentions(page)).not.toContain('salon:join');
     await page.close();
   });
+
+const SAFE = 'Tes sauvegardes ne sont pas touchées.';
+
+for (const [scenario, text] of [
+  ['jeu-abime-tenu', /Un autre programme retient les fichiers/],
+  ['jeu-abime-repris', /les a retirés aussitôt, souvent l.antivirus/],
+  ['jeu-abime-refuse', /Le fichier reçu pour Jeu témoin n.est pas bon/],
+  ['jeu-abime-duo-ancien', /demande une version plus récente de Duo/],
+  ['jeu-abime-introuvable', /Duo n.a rien trouvé pour le réparer/],
+] as const)
+  test(`${scenario}: sa propre raison`, async () => {
+    const page = await library(scenario);
+    await expect(page.getByTestId('abime-jeu-temoin-texte')).toContainText(text);
+    await fits(page, scenario);
+    await page.close();
+  });
+
+for (const scenario of [
+  'jeu-abime-repare',
+  'jeu-abime-disque-plein',
+  'jeu-abime-hors-ligne',
+  'jeu-abime-retenu',
+])
+  test(`${scenario}: les sauvegardes sont dites intactes, et rien n’invite à héberger`, async () => {
+    const page = await library(scenario);
+    await expect(page.getByText(SAFE)).toHaveCount(1);
+    await expect(page.locator('.vignette-abimee')).toHaveAccessibleDescription(
+      /Tes sauvegardes ne sont pas touchées/,
+    );
+    await expect(page.getByText(/Choisis un jeu/)).toHaveCount(0);
+    await page.close();
+  });
+
+test('« Réessayer » au clavier: le focus reste, puis passe au jeu réparé', async () => {
+  const page = await library('jeu-abime-retenu');
+  const card = page.locator('.vignette-abimee');
+  const retry = page.getByTestId('abime-jeu-temoin-reessayer');
+  await page.waitForTimeout(350);
+  await retry.focus();
+  await page.keyboard.press('Enter');
+  await expect(card).toHaveAttribute('data-etat', 'mending');
+  await expect(retry).toBeFocused();
+  await expect(card).toHaveAttribute('data-etat', 'failed');
+  await expect(retry).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(card).toHaveCount(0);
+  await expect(page.getByTestId('jeu-jeu-temoin')).toBeFocused();
+  await page.close();
+});
+
+for (const [scenario, text] of [
+  ['invitation-jeu-abime', /répare-le .* Tes sauvegardes ne sont pas touchées\./],
+  ['invitation-jeu-repare', /Duo répare Jeu témoin\s: tu pourras rejoindre Sacha/],
+  ['invitation-jeu-en-lecture', /Duo relit tes jeux\. Attends un instant pour rejoindre Sacha/],
+  ['invitation-jeu-en-route', /Duo télécharge Jeu témoin\s: tu pourras rejoindre Sacha/],
+  ['invitation-jeu-absent', /Duo le télécharge dès qu.il a Internet/],
+  ['invitation-jeu-indisponible', /Duo ne peut pas le télécharger\. Installe-le depuis un fichier/],
+] as const)
+  test(`${scenario}: la raison se lit, et se dit avec le bandeau`, async () => {
+    const page = await open(scenario);
+    await expect(page.getByTestId('invitation-bloquee')).toHaveAccessibleDescription(text);
+    await fits(page, `bandeau-${scenario}`);
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('invitation-bloquee')).toHaveCount(0);
+    await page.close();
+  });
+
+test('à la taille du PC, texte agrandi: la carte tient', async () => {
+  const page = await library('jeu-abime-repris');
+  await page.setViewportSize({ width: 1536, height: 864 });
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = '150%';
+  });
+  await fits(page, 'jeu-abime-texte-agrandi');
+  await page.close();
+});
+
+for (const [scenario, text] of [
+  [
+    'salon-versions-hote',
+    /Tu as la version 1\.1\.0, Sacha a la version 1\.0\.0\. Sacha doit mettre/,
+  ],
+  ['salon-versions-invite', /Tu as la version 1\.0\.0, Sacha a la version 1\.1\.0\. Mets ton jeu/],
+] as const)
+  test(`${scenario}: l’écart se lit, et « C’est parti » ne part pas`, async () => {
+    const page = await open(scenario);
+    await expect(page.getByTestId('salon-versions')).toContainText(text);
+    await expect(page.getByTestId('salon-pret')).toHaveAttribute('aria-disabled', 'true');
+    await page.getByTestId('salon-pret').click({ force: true });
+    expect(await intentions(page)).not.toContain('salon:ready');
+    await fits(page, scenario);
+    await page.close();
+  });
+
+test('partie refusée entre deux versions: la raison, sans parler d’un jeu en panne', async () => {
+  const page = await open('versions-refusees');
+  await expect(page.getByTestId('versions-differentes')).toContainText(
+    /Vous n.avez pas la même version du jeu\s: la partie n.a pas commencé\./,
+  );
+  await expect(page.getByText(/s.est arrêté/)).toHaveCount(0);
+  await fits(page, 'versions-refusees');
+  await page.close();
+});

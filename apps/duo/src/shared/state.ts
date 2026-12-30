@@ -47,6 +47,8 @@ export interface GameSummary {
   readonly lastSave: SaveSummary | null;
   /** Mise à jour en vue pour ce jeu (patch 0.3.1), `null` s'il est à jour. */
   readonly update: GameUpdateView | null;
+  /** Version fournie avec Duo, jouée parce que la plus récente, installée, est abîmée. */
+  readonly newerBroken?: 'mending' | 'waiting';
 }
 
 /**
@@ -59,6 +61,12 @@ export interface BrokenGameView {
   /** Identifiant du jeu quand son manifeste est perdu. */
   readonly name: string;
   readonly state: 'mending' | 'disk-full' | 'offline' | 'failed';
+  /**
+   * Avec `failed`, ce que Duo sait de la cause. `held`: fichiers tenus par un autre programme. `taken`:
+   * remis, et repris aussitôt. `refused`: paquet reçu, et mauvais. `unsupported`: il faut un Duo plus
+   * récent. `not-found`: rien au catalogue ne le répare.
+   */
+  readonly why?: 'held' | 'taken' | 'refused' | 'unsupported' | 'not-found';
   readonly update: GameUpdateView | null;
 }
 
@@ -69,6 +77,11 @@ export interface BlockedInvitationView {
   /** `null`: jeu absent d'ici, dont le nom est inconnu. */
   readonly gameName: string | null;
   readonly broken: boolean;
+  /**
+   * `reading`: Duo n'a pas fini de lire ses jeux. `downloading`: il arrive. `absent`: il viendra avec
+   * Internet. `unavailable`: Duo ne peut pas le télécharger. `mending`, `broken`: voir sa carte.
+   */
+  readonly reason?: 'reading' | 'downloading' | 'absent' | 'unavailable' | 'mending' | 'broken';
 }
 
 export type PeerView =
@@ -315,13 +328,12 @@ export interface SalonView {
   readonly peerSeat: PeerSeatState;
   readonly countdownEndsAt: number | null;
   /**
-   * Versions différentes entre l'hôte et cette machine, `null` si identiques.
-   * `host-stale`: l'hôte a installé une version plus récente depuis l'ouverture du salon.
-   * `self-older` et `host-older`: vu de l'invité.
+   * Versions différentes du jeu entre les deux machines; `null` si identiques, ou si l'autre Duo, trop
+   * ancien, n'annonce pas la sienne.
    */
   readonly versionGap: {
-    readonly kind: 'host-stale' | 'self-older' | 'host-older';
-    readonly hostVersion: string;
+    readonly kind: 'self-older' | 'peer-older';
+    readonly peerVersion: string;
     readonly selfVersion: string;
   } | null;
 }
@@ -442,7 +454,9 @@ export type NoticeView =
       /** Son disque ne répond pas: il n'a rien à choisir. */
       readonly stuck: boolean;
     }
-  | { readonly kind: 'load-failed'; readonly gameName: string; readonly where: 'self' | 'peer' };
+  | { readonly kind: 'load-failed'; readonly gameName: string; readonly where: 'self' | 'peer' }
+  /** Refusée au départ: les deux ordinateurs n'ont pas la même version du jeu. */
+  | { readonly kind: 'versions-differ'; readonly gameName: string };
 
 /** Notification: le texte est choisi par l'interface (fichier de textes unique, ADR 0012). */
 export type ToastKind =
@@ -480,6 +494,8 @@ export type GameToastKind =
   | 'game-installed'
   | 'install-invalid'
   | 'install-not-newer'
+  /** Jeu abîmé: le fichier choisi est plus ancien que lui. */
+  | 'install-older'
   | 'install-unsupported'
   | 'install-busy'
   | 'install-failed'
@@ -487,6 +503,8 @@ export type GameToastKind =
   | 'game-repaired'
   /** Jeu abîmé, que rien sur cet ordinateur ne permet de réparer. */
   | 'game-unreadable'
+  /** Installé, sans que sa copie de secours ait pu se garder. */
+  | 'archive-not-kept'
   /** Réglages du jeu non enregistrés sur cette machine (M-22). */
   | 'game-settings-failed';
 

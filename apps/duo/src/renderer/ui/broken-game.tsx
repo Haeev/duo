@@ -6,7 +6,8 @@ import { t } from '../textes';
 import { Icon } from './components';
 import { UpdateBanner } from './update-banner';
 
-function explain({ state, name }: BrokenGameView): string {
+function explain(game: BrokenGameView): string {
+  const { state, name } = game;
   switch (state) {
     case 'mending':
       return t.abime.repare(name);
@@ -15,8 +16,58 @@ function explain({ state, name }: BrokenGameView): string {
     case 'offline':
       return t.abime.horsLigne(name);
     case 'failed':
-      return t.abime.retenu(name);
+      return explainFailure(game);
   }
+}
+
+function explainFailure({ why, name }: BrokenGameView): string {
+  switch (why) {
+    case 'held':
+      return t.abime.tenu(name);
+    case 'taken':
+      return t.abime.repris(name);
+    case 'refused':
+      return t.abime.refuse(name);
+    case 'unsupported':
+      return t.abime.duoTropAncien(name);
+    case 'not-found':
+      return t.abime.introuvable(name);
+    case undefined:
+      break;
+  }
+  return t.abime.echec(name);
+}
+
+/** Reste en place pendant la réparation, sans effet: démonté, il perdrait le focus. */
+function Action({
+  label,
+  kind,
+  testId,
+  reason,
+  waiting,
+  onClick,
+}: {
+  label: string;
+  kind: 'principal' | 'secondaire';
+  testId: string;
+  reason: string;
+  waiting: boolean;
+  onClick: () => void;
+}): JSX.Element {
+  return (
+    <button
+      type="button"
+      class={`bouton bouton-${kind}`}
+      data-testid={testId}
+      aria-disabled={waiting}
+      aria-describedby={reason}
+      onClick={() => {
+        if (!waiting) onClick();
+      }}
+    >
+      {label}
+    </button>
+  );
 }
 
 export function BrokenGameCard({
@@ -28,15 +79,17 @@ export function BrokenGameCard({
 }): JSX.Element {
   const testId = `abime-${game.id}`;
   const text = `${testId}-texte`;
+  const safe = `${testId}-sauvegardes`;
+  const waiting = game.state === 'mending';
   return (
-    <div class="vignette-cadre">
+    <div class="vignette-cadre" data-abime={game.id}>
       <div
         class="vignette vignette-abimee"
         role="group"
         tabIndex={0}
         ref={focusRef as Ref<HTMLDivElement>}
         aria-label={`${game.name}, ${t.abime.mention}`}
-        aria-describedby={text}
+        aria-describedby={`${text} ${safe}`}
         data-testid={testId}
         data-etat={game.state}
       >
@@ -49,31 +102,32 @@ export function BrokenGameCard({
       <p id={text} class="petit" role="status" data-testid={text}>
         {explain(game)}
       </p>
-      <UpdateBanner game={{ ...game, version: '' }} />
-      {game.state !== 'mending' && (
-        <div class="bandeau-maj-actions">
-          <button
-            type="button"
-            class="bouton bouton-principal"
-            data-testid={`${testId}-reessayer`}
-            onClick={() => {
-              void send('update:retry', null);
-            }}
-          >
-            {t.abime.reessayer}
-          </button>
-          <button
-            type="button"
-            class="bouton bouton-secondaire"
-            data-testid={`${testId}-fichier`}
-            onClick={() => {
-              void send('library:install-file', null);
-            }}
-          >
-            {t.abime.installerFichier}
-          </button>
-        </div>
-      )}
+      <p id={safe} class="petit texte-second" data-testid={safe}>
+        {t.abime.sauvegardes}
+      </p>
+      <UpdateBanner game={{ ...game, version: '' }} mends />
+      <div class="bandeau-maj-actions">
+        <Action
+          label={t.abime.reessayer}
+          kind="principal"
+          testId={`${testId}-reessayer`}
+          reason={text}
+          waiting={waiting}
+          onClick={() => {
+            void send('update:retry', null);
+          }}
+        />
+        <Action
+          label={t.abime.installerFichier}
+          kind="secondaire"
+          testId={`${testId}-fichier`}
+          reason={text}
+          waiting={waiting}
+          onClick={() => {
+            void send('library:install-file', null);
+          }}
+        />
+      </div>
     </div>
   );
 }
