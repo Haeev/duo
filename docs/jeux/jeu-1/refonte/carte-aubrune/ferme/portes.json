@@ -1,0 +1,245 @@
+{
+ "portes": [
+  {
+   "nom": "logis",
+   "batiment": "le logis",
+   "quoi": "porte au sud, sur la cour",
+   "x": 204.5,
+   "y": 153,
+   "vers": [
+    0,
+    1
+   ],
+   "large": 1,
+   "devant": []
+  },
+  {
+   "nom": "grange",
+   "batiment": "la grange",
+   "quoi": "porte charretière de 3,5 m, à l'est, sur la cour",
+   "x": 192,
+   "y": 167,
+   "vers": [
+    1,
+    0
+   ],
+   "large": 1.75,
+   "devant": []
+  },
+  {
+   "nom": "pigeonnier",
+   "batiment": "le pigeonnier",
+   "quoi": "porte basse au sud",
+   "x": 213,
+   "y": 152.2,
+   "vers": [
+    0,
+    1
+   ],
+   "large": 0.5,
+   "devant": []
+  },
+  {
+   "nom": "étable, au sud",
+   "batiment": "l'étable",
+   "quoi": "ouverte au sud, entre deux poteaux: les vaches entrent là",
+   "x": 188.5,
+   "y": 178,
+   "vers": [
+    0,
+    1
+   ],
+   "large": 3.5,
+   "tranche": 1,
+   "devant": []
+  },
+  {
+   "nom": "étable, à l'est",
+   "batiment": "l'étable",
+   "quoi": "ouverte à l'est",
+   "x": 192,
+   "y": 175,
+   "vers": [
+    1,
+    0
+   ],
+   "large": 3,
+   "tranche": 1,
+   "devant": []
+  },
+  {
+   "nom": "étable, à l'ouest",
+   "batiment": "l'étable",
+   "quoi": "ouverte à l'ouest",
+   "x": 185,
+   "y": 175,
+   "vers": [
+    -1,
+    0
+   ],
+   "large": 3,
+   "tranche": 1,
+   "devant": []
+  },
+  {
+   "nom": "cabane",
+   "batiment": "la cabane du rucher",
+   "quoi": "porte au sud, vers les ruches",
+   "x": 274,
+   "y": 170,
+   "vers": [
+    0,
+    1
+   ],
+   "large": 1,
+   "tranche": 2,
+   "devant": []
+  }
+ ],
+ "passages": [
+  {
+   "nom": "portillon-de-la-rive",
+   "devant": []
+  },
+  {
+   "nom": "portillon-nord",
+   "devant": []
+  },
+  {
+   "nom": "portillon-sud",
+   "devant": []
+  },
+  {
+   "nom": "la barrière du pré",
+   "devant": []
+  }
+ ],
+ "nommes": [
+  {
+   "id": "duchesse-au-pre",
+   "bete": true,
+   "metres": 14.0,
+   "de": "la barrière du pré"
+  },
+  {
+   "id": "reglisse-au-pre",
+   "bete": true,
+   "metres": 5.8,
+   "de": "portillon-de-la-rive"
+  },
+  {
+   "id": "lune-au-pre",
+   "bete": true,
+   "metres": 19.0,
+   "de": "la barrière du pré"
+  },
+  {
+   "id": "biscotte-au-pre",
+   "bete": true,
+   "metres": 12.5,
+   "de": "portillon-sud"
+  },
+  {
+   "id": "grelot-grand",
+   "bete": true,
+   "metres": 5.0,
+   "de": "portillon-sud"
+  },
+  {
+   "id": "veau",
+   "bete": true,
+   "metres": 9.2,
+   "de": "portillon-sud"
+  },
+  {
+   "id": "comtesse",
+   "bete": true,
+   "metres": 7.0,
+   "de": "portillon-sud"
+  },
+  {
+   "id": "auge-du-passage",
+   "bete": false,
+   "metres": 3.0,
+   "de": "la barrière du pré"
+  },
+  {
+   "id": "duchesse-a-l-etable",
+   "bete": true,
+   "metres": 0.0,
+   "de": "étable, à l'ouest"
+  },
+  {
+   "id": "reglisse-a-l-etable",
+   "bete": true,
+   "metres": 2.0,
+   "de": "étable, au sud"
+  },
+  {
+   "id": "biscotte-a-l-etable",
+   "bete": true,
+   "metres": 2.0,
+   "de": "étable, au sud"
+  },
+  {
+   "id": "lune-a-l-etable",
+   "bete": true,
+   "metres": 0.0,
+   "de": "étable, à l'est"
+  },
+  {
+   "id": "auge-de-l-etable-1",
+   "bete": false,
+   "metres": 1.0,
+   "de": "étable, à l'ouest"
+  },
+  {
+   "id": "auge-de-l-etable-2",
+   "bete": false,
+   "metres": 1.0,
+   "de": "étable, à l'est"
+  },
+  {
+   "id": "tas-de-fumier",
+   "bete": false,
+   "metres": 16.5,
+   "de": "étable, au sud"
+  },
+  {
+   "id": "quai-aux-bidons",
+   "bete": false,
+   "metres": 13.2,
+   "de": "portillon-de-la-rive"
+  },
+  {
+   "id": "noisette",
+   "bete": true,
+   "metres": 25.1,
+   "de": "cabane"
+  },
+  {
+   "id": "marquise",
+   "bete": true,
+   "metres": 34.5,
+   "de": "cabane"
+  },
+  {
+   "id": "auge-du-sud",
+   "bete": false,
+   "metres": 30.2,
+   "de": "cabane"
+  },
+  {
+   "id": "paquerette",
+   "bete": true,
+   "metres": 27.6,
+   "de": "cabane"
+  },
+  {
+   "id": "grisette",
+   "bete": true,
+   "metres": 34.0,
+   "de": "cabane"
+  }
+ ]
+}

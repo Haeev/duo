@@ -4,7 +4,7 @@ Quatre gestes, l'image ne change pas:
 - noms: Blender refuse deux objets du même nom. Les parties mobiles s'exportent en
   `<modèle>@<partie>`; ici chaque nœud reprend son nom exact (`portes-gauche` dans les DEUX
   caisses), et chaque maillage garde le nom long (il ne prend ainsi la place d'aucun nœud);
-- normales: des flottants aux octets signés (12 octets ramenés à 4 par sommet). Les faces d'une
+- normales: des flottants (ou des entiers de 16 bits) aux octets signés (4 octets par sommet). Les faces d'une
   caisse regardent presque toutes le long d'un axe: exactes; les autres à moins d'un demi-degré;
 - places: des flottants aux entiers de 16 bits, au pas de 1/4096 m (12 octets ramenés à 8, écart
   d'un huitième de millimètre). L'échelle qui les ramène en mètres est portée par un nœud sans nom
@@ -25,6 +25,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 from quantifier_couleurs import _ecrire, _lire  # noqa: E402
 
 BYTE, SHORT, FLOAT = 5120, 5122, 5126
+SOURCES = {FLOAT: ("<f4", 4), SHORT: ("<i2", 2)}  # `quantifier_couleurs.py` a pu passer avant
 PAS = 1 / 4096
 TAILLES = {5120: 1, 5121: 1, 5122: 2, 5123: 2, 5125: 4, 5126: 4}
 NOMBRES = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4}
@@ -47,8 +48,9 @@ def compacter(chemin: str) -> None:
         debut = vue.get("byteOffset", 0) + acc.get("byteOffset", 0)
         brut = binaire[debut:debut + pas * (acc["count"] - 1) + element]
         acc = {k: v for k, v in acc.items() if k not in ("bufferView", "byteOffset")}
-        if i in normales and acc["componentType"] == FLOAT:
-            n = np.ndarray((acc["count"], 3), "<f4", brut, strides=(pas, 4)).astype(float)
+        if i in normales and acc["componentType"] in SOURCES:
+            genre_lu, large = SOURCES[acc["componentType"]]
+            n = np.ndarray((acc["count"], 3), genre_lu, brut, strides=(pas, large)).astype(float)
             n /= np.linalg.norm(n, axis=1, keepdims=True)
             octets = np.zeros((acc["count"], 4), np.int8)
             octets[:, :3] = np.round(n * 127)
