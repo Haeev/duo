@@ -10,6 +10,7 @@ import { remember } from '../../src/simulation/regles/memoire';
 import type { Sim } from '../../src/simulation/noyau/pas';
 import { act, contextOf, wait } from '../aides-l3';
 import { atDoor, atStep, inTown, putByStop, tramContent, until } from '../aides-tram';
+import { visitObject } from '../aides-visite';
 import { FIXTURES } from './serveur';
 
 const version = (
@@ -91,4 +92,13 @@ it('fabrique « cinquieme »: les deux dans le couloir, à huit mètres du palie
     Object.assign(sim.world.players[p].body, { x: landing.x + 8 + p, y: landing.y });
   wait(sim, 0.5);
   write('cinquieme', sim.world);
+});
+
+it('fabrique « cafe »: chacun devant sa chaise, au café de la Lampisterie, le guichet pas encore ouvert', () => {
+  const sim = inTown(content, h(7, 20));
+  remember(contextOf(sim), 'hautefonte.acte1.guichet', 'ouvert', 'duo');
+  for (const p of [0, 1] as const)
+    visitObject(sim, p, `cafe-lampisterie-chaise-1${p === 0 ? 'n' : 's'}`);
+  wait(sim, 0.2);
+  write('cafe', sim.world);
 });

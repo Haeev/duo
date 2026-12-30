@@ -197,6 +197,40 @@ describe('le poids de la sauvegarde se voit venir (GB02, GK01, GK02)', () => {
     expect(told).toEqual(['sauvegarde proche du budget du studio']);
   });
 
+  it('un avis qui échoue ne lève jamais: la sauvegarde part, et l’autre avis se donne', () => {
+    const told: string[] = [];
+    const broken = (what: string) => (): never => {
+      told.push(what);
+      throw new Error(what);
+    };
+    // Le bandeau casse: le journal dit pourquoi.
+    const screen = createWeightWatch({
+      ...{ max: 2000, budget: 1000 },
+      warn: (message) => told.push(message),
+      tell: broken('joueurs'),
+    });
+    expect(() => {
+      screen(1900);
+    }).not.toThrow();
+    expect(told).toEqual([
+      'sauvegarde proche du budget du studio',
+      'sauvegarde proche de sa taille maximale',
+      'joueurs',
+      'avis de poids en échec',
+    ]);
+    // Le journal casse: les joueurs sont prévenus quand même.
+    told.length = 0;
+    const journal = createWeightWatch({
+      ...{ max: 2000, budget: 1000 },
+      warn: broken('journal'),
+      tell: () => told.push('joueurs'),
+    });
+    expect(() => {
+      journal(1900);
+    }).not.toThrow();
+    expect(told).toContain('joueurs');
+  });
+
   it('la séance pèse aussi les écritures que Duo demande, et les deux joueurs le lisent', async () => {
     const trial = gameContent();
     const small = { ...manifest, saves: { ...manifest.saves, maxBytes: 4000 } };

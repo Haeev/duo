@@ -17,9 +17,10 @@ import type {
 } from '../../donnees/schemas/service';
 import type { PlaceState } from '../../etat/lieu';
 import type { ServiceClient, ServiceState, ServiceTicket, ServiceWork } from '../../etat/service';
-import { assistFactor } from '../aide/index';
+import { ASSIST, assistFactor } from '../aide/index';
 import { playerInterior } from '../lieux/portes';
 import { SIM_DT, SIM_HZ } from '../noyau/constantes';
+import { holdInTheDark } from '../voyage/noir';
 import type { Intent } from '../noyau/entrees';
 import { startGesture } from '../noyau/gestes';
 import type { GameSystem, SimContext } from '../noyau/systemes';
@@ -33,6 +34,7 @@ import {
   halfTick,
   currentSlot,
   levelOf,
+  laterToday,
   linesOf,
   moodOf,
   chosenOf,
@@ -42,12 +44,14 @@ import {
   proposedStars,
   ticketsToStart,
   quirksOf,
+  recordKey,
   serviceKey,
   servicesPlayed,
   slotKey,
   tableObject,
 } from './lecture';
 import { approach } from './approche';
+import { arrivalPlan, neededAt } from './arrivees';
 import { offerAt, type Offer } from './offres';
 import { stepSeconds } from '../cuisine/recettes';
 import { dishSeconds, dishStation, cookSeconds, gestureAim, knownDishes, MISE } from './plats';
@@ -55,6 +59,7 @@ import type { Feat } from './evenements';
 import { SERVICE } from './reglages';
 import { serviceAim } from './visee';
 
+export { arrivalPlan } from './arrivees';
 export { validateServices } from './valider';
 
 const PLAYERS = [0, 1] as const;
@@ -98,7 +103,7 @@ function refuse(sim: SimContext, player: PlayerIndex, reason: string, target: st
 function shout(
   sim: SimContext,
   run: Pick<Running, 'state' | 'def'>,
-  moment: keyof ServiceLines,
+  moment: Exclude<keyof ServiceLines, 'hello'>,
 ): void {
   const { state, def } = run;
   const lines = linesOf(def, state.stars, state.session)[moment];
@@ -219,20 +224,9 @@ function wakeBell(sim: SimContext, def: ServiceDef): ServiceState['bell'] {
     : null;
 }
 
-/** Combien de clients tiennent dans ce qui reste du créneau, et l'écart entre deux (s). */
-export function arrivalPlan(
-  clients: number,
-  seconds: number,
-  pace: NonNullable<ServiceLevelDef['pace']> = SERVICE.arrivals,
-): { readonly count: number; readonly every: number } {
-  const { first, waveGap } = SERVICE.arrivals;
-  const { every, atLeast, tail } = pace;
-  const early = Math.min(clients, pace.wave ?? 1) - 1;
-  const span = Math.max(0, seconds - first - tail - early * waveGap);
-  let gaps = clients - 1 - early;
-  while (gaps > 0 && span / gaps < atLeast) gaps -= 1;
-  const count = 1 + early + gaps;
-  return { count, every: gaps <= 0 ? every : Math.min(every, span / gaps) };
+/** L'aide partagée: le plus haut réglage des deux joueurs. */
+function sharedHelp(world: SimContext['world']): number {
+  return Math.max(assistFactor(world, 0), assistFactor(world, 1));
 }
 
 function open(sim: SimContext, state: ServiceState, def: ServiceDef): void {
@@ -246,7 +240,7 @@ function open(sim: SimContext, state: ServiceState, def: ServiceDef): void {
   state.ranked = level.stars >= levelOf(sim, def).stars;
   state.start = world.tick;
   state.end = world.tick + ticks(seconds);
-  state.patience = Math.max(assistFactor(world, 0), assistFactor(world, 1));
+  state.patience = sharedHelp(world);
   state.menu = drawMenu(sim, def, level);
   state.imposed = drawImposed(sim, def, level, state.menu);
   if (state.imposed !== null) state.menu.push(state.imposed);
@@ -328,7 +322,7 @@ function setTable(run: Running, id: number, state: ServiceState['tables'][number
 
 function patienceTicks(sim: SimContext, run: Running, client: ServiceClient): number {
   const type = sim.content.places[sim.world.common.place]?.clients[client.type];
-  return ticks((type?.patience ?? 45) * run.state.patience);
+  return ticks((type?.patience ?? run.def.patience) * run.state.patience);
 }
 
 function enter(
@@ -1057,6 +1051,21 @@ function featsOf(state: ServiceState): [Feat, Feat] {
   return [first, best(1, first.what)];
 }
 
+/** Réussi: la proposition abaissée remonte après assez de réussites de suite, ou si l'on a fait mieux. */
+function climb(sim: SimContext, def: ServiceDef, stars: number): void {
+  const m = SERVICE.memory;
+  const read = (name: string): number => {
+    const v = recall(sim.world, serviceKey(def.id, name))?.v;
+    return typeof v === 'number' ? v : 0;
+  };
+  const lowered = read(m.lowered);
+  if (lowered === 0 || stars < lowered) return;
+  const streak = read(m.streak) + 1;
+  const back = stars > lowered || streak >= SERVICE.riseAfter;
+  remember(sim, serviceKey(def.id, m.streak), back ? 0 : streak, 'duo');
+  if (back) remember(sim, serviceKey(def.id, m.lowered), 0, 'duo');
+}
+
 function close(
   sim: SimContext,
   run: Running,
@@ -1066,36 +1075,48 @@ function close(
   const { state, def, place } = run;
   const { world } = sim;
   for (const p of PLAYERS) if (state.work[p] !== null) release(sim, run, p);
-  const planned = def.levels.find((l) => l.stars === state.stars)?.clients ?? state.clients.length;
-  const needed = Math.ceil(SERVICE.success * planned);
+  const level = def.levels.find((l) => l.stars === state.stars);
+  const needed = neededAt(level ?? { clients: state.clients.length });
+  // Pris trop tard, il ne pouvait pas réussir: un entraînement, ni réussi ni raté.
+  const training = state.clients.length < needed;
   const success = finished && state.tally.served >= needed;
   const before = levelOf(sim, def).stars;
   const calm = Math.floor(state.tally.calm / def.calm.every) * def.calm.cents;
   const tidyCents = state.tidied * SERVICE.closing.cents;
   const both = state.tally.by.every((b) => b.served > 0 && b.dishes > 0);
   const hands = both ? SERVICE.swap.hands : 0;
-  const bonus = calm + tidyCents + hands;
+  const prime = success ? (level?.prime ?? 0) : 0;
+  const bonus = calm + tidyCents + hands + prime;
   const tips = state.tally.tips + bonus;
   const half = Math.floor(tips / 2);
   const shares: [number, number] = [tips - half, half];
   for (const p of PLAYERS) if (shares[p] > 0) earn(sim, p, shares[p], 'service');
   const m = SERVICE.memory;
   const key = (name: string): string => serviceKey(def.id, name);
-  const best = recall(world, key(m.record))?.v;
+  const best = recall(world, key(recordKey(state.stars)))?.v;
+  const fails = (): number => {
+    const n = recall(world, key(m.failed))?.v;
+    return typeof n === 'number' ? n : 0;
+  };
   const record = tips > 0 && tips > (typeof best === 'number' ? best : 0);
-  if (record) remember(sim, key(m.record), tips, 'duo');
+  if (record) remember(sim, key(recordKey(state.stars)), tips, 'duo');
   if (finished) {
     bump(sim, slotKey(def.id, m.done, state.session), 'duo');
     remember(sim, slotKey(def.id, m.day, state.session), world.common.day, 'duo');
     remember(sim, key(m.served), state.tally.served, 'duo');
-    remember(sim, key(m.played), state.stars, 'duo');
+    if (!training) remember(sim, key(m.played), state.stars, 'duo');
     if (success) {
       // Une étoile se gagne à son niveau: rejouer plus bas entraîne, et ne débloque rien.
       if (state.ranked) bump(sim, key(m.success), 'duo');
       remember(sim, key(m.won), state.stars, 'duo');
       remember(sim, key(m.failed), 0, 'duo');
-      // Pris trop tard, il ne pouvait pas réussir: il ne compte pas comme raté.
-    } else if (state.clients.length >= needed) bump(sim, key(m.failed), 'duo');
+      climb(sim, def, state.stars);
+    } else if (!training) {
+      bump(sim, key(m.failed), 'duo');
+      remember(sim, key(m.streak), 0, 'duo');
+      if (fails() >= SERVICE.easeAfter)
+        remember(sim, key(m.lowered), Math.max(1, state.stars - 1), 'duo');
+    }
     const forgotten = state.tickets.find((t) => t.state === 'pass');
     if (forgotten !== undefined && recall(world, key(m.bell)) === null) {
       remember(sim, key(m.bell), forgotten.dish, 'duo');
@@ -1126,6 +1147,7 @@ function close(
     bonus,
     tidy: tidyCents,
     hands,
+    prime,
     shares,
     record,
     stars: state.stars,
@@ -1138,6 +1160,13 @@ function close(
     feats: featsOf(state),
     leaver,
     again: closedReason(sim, def) === null,
+    later: laterToday(sim, def),
+    nudge:
+      finished &&
+      !success &&
+      !training &&
+      fails() >= SERVICE.easeAfter &&
+      state.patience < ASSIST.factor.big,
   });
   delete place.service;
   sim.touch('place');
@@ -1270,6 +1299,38 @@ function stepSurprises(sim: SimContext, run: Running): boolean {
   return true;
 }
 
+/**
+ * Tant que l'image d'un joueur est au noir (une partie reprise), le service l'attend: personne ne
+ * perd patience, rien ne cuit. La lumière revenue, ses échéances partent d'autant plus tard.
+ */
+function waitForLight(sim: SimContext, state: ServiceState): boolean {
+  const before = state.heldAt;
+  const { held, shift } = holdInTheDark(sim, state);
+  if (state.heldAt !== before) sim.touch('place');
+  if (shift === 0) return held;
+  state.held = (state.held ?? 0) + shift;
+  state.start += shift;
+  state.end += shift;
+  for (const c of state.clients) {
+    c.since += shift;
+    c.until += shift;
+  }
+  for (const t of state.tickets) t.until += shift;
+  for (const w of state.work) {
+    if (w === null) continue;
+    w.since += shift;
+    w.until += shift;
+  }
+  if (state.swap !== null) state.swap.until += shift;
+  for (const p of PLAYERS) {
+    const since = state.outSince[p];
+    if (since !== null) state.outSince[p] = since + shift;
+  }
+  for (const kind of ['tables', 'dishes', 'garnishes', 'orders'] as const)
+    if (state.help[kind] !== 0) state.help[kind] += shift;
+  return held;
+}
+
 function step(sim: SimContext): void {
   if (sim.world.common.phase !== 'day') return;
   const run = running(sim);
@@ -1278,6 +1339,12 @@ function step(sim: SimContext): void {
   if (state.phase === 'gathering') {
     gather(sim, run);
     return;
+  }
+  if (waitForLight(sim, state)) return;
+  const help = sharedHelp(sim.world);
+  if (help !== state.patience) {
+    state.patience = help;
+    sim.touch('place');
   }
   const { tick, minutes } = sim.world;
   for (const p of PLAYERS) {
@@ -1310,7 +1377,10 @@ function step(sim: SimContext): void {
   if (leaver !== null) close(sim, run, false, leaver);
   else {
     const slot = sessionOf(run) ?? def;
-    if (tick >= state.end || minutes >= slot.to || minutes < slot.from) close(sim, run, true);
+    // L'heure du bourg court pendant le noir, pas le service.
+    const late = ((state.held ?? 0) / SIM_HZ) * (60 / sim.content.settings.clock.secondsPerHour);
+    if (tick >= state.end || minutes >= slot.to + late || minutes < slot.from)
+      close(sim, run, true);
   }
 }
 

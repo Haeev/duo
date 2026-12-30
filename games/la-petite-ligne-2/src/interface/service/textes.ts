@@ -24,6 +24,11 @@ export const SERVICE_TEXTS = {
     cuisine:
       'Deux tickets du même plat partent ensemble sur un feu. Demande à la salle qui presse !',
   },
+  /** Tablier pris trop tard: dit avant de commencer. */
+  training: {
+    one: 'Il est tard : il viendra 1 client. Service d’entraînement, il ne compte pas pour l’étoile.',
+    many: 'Il est tard : il viendra {n} clients. Service d’entraînement, il ne compte pas pour l’étoile.',
+  },
   /** Taille unique: elle ne va jamais aux deux. */
   tooBig: 'Il est trop grand pour toi. Léonce dit: « Tu grandiras. »',
   board: 'Ardoise',
@@ -136,7 +141,14 @@ export const SERVICE_TEXTS = {
     leftOne: '1 attendait encore à la fermeture',
     won: 'Service réussi !',
     /** Le seuil, toujours dit; ce n'est jamais une faute. */
-    missed: 'Il fallait servir {n} clients. Rien n’est perdu: on recommence demain.',
+    missed: 'Il fallait servir {n} clients. Rien n’est perdu : on recommence {quand}.',
+    tomorrow: 'demain',
+    tonight: 'ce soir à {h} h',
+    /** Pris trop tard pour le seuil: rien à reprocher. */
+    training: 'C’était un service d’entraînement : il ne compte pas pour l’étoile.',
+    /** Deux ratés de suite, l'aide n'étant pas au plus haut. */
+    nudge:
+      'Envie de souffler ? Dans le carnet, aux Réglages, un coup de pouce rend les clients plus patients pour vous deux.',
     next: 'Encore {n} services réussis à {niveau} pour la {etoile} étoile.',
     nextOne: 'Encore 1 service réussi à {niveau} pour la {etoile} étoile.',
     level: { one: '1 étoile', many: '{n} étoiles' },
@@ -144,7 +156,12 @@ export const SERVICE_TEXTS = {
     tips: 'Pourboires',
     /** Les primes, et de quoi elles sont faites. */
     bonus: 'dont {sous} de primes: {quoi}',
-    primes: { calm: 'rapidité', tidy: 'rangement', hands: 'à quatre mains' },
+    primes: {
+      calm: 'rapidité',
+      tidy: 'rangement',
+      hands: 'à quatre mains',
+      level: 'service à {niveau}',
+    },
     share: 'Ta part',
     record: { won: 'Votre meilleur service !', tips: 'Record de pourboires' },
     /** Une ligne pour chacun: ce qu'il a fait de bien, jamais un classement. */

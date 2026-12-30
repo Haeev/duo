@@ -1,0 +1,86 @@
+{
+  "schema": 1,
+  "id": "marcheur",
+  "name": "Marcheur",
+  "temper": "dreamy",
+  "look": null,
+  "stands": "seuil",
+  "voice": "low",
+  "life": {
+    "home": "bicoque-bas",
+    "schedule": [
+      {
+        "from": 1320,
+        "to": 360,
+        "at": {
+          "point": "bicoque-bas"
+        },
+        "activity": "dormir",
+        "gesture": null
+      },
+      {
+        "from": 360,
+        "to": 480,
+        "at": {
+          "point": "rive"
+        },
+        "activity": "marcher",
+        "gesture": null
+      },
+      {
+        "from": 480,
+        "to": 735,
+        "at": {
+          "point": "coin"
+        },
+        "activity": "marcher",
+        "gesture": null
+      },
+      {
+        "from": 735,
+        "to": 900,
+        "at": {
+          "point": "seuil"
+        },
+        "activity": "marcher",
+        "gesture": null
+      },
+      {
+        "from": 900,
+        "to": 1020,
+        "at": {
+          "point": "bicoque-bas"
+        },
+        "activity": "marcher",
+        "gesture": null
+      },
+      {
+        "from": 1020,
+        "to": 1140,
+        "at": {
+          "point": "quai"
+        },
+        "activity": "marcher",
+        "gesture": null
+      },
+      {
+        "from": 1140,
+        "to": 1320,
+        "at": {
+          "point": "coin"
+        },
+        "activity": "marcher",
+        "gesture": null
+      }
+    ],
+    "greeting": "joy",
+    "reactions": [],
+    "gifts": {
+      "loved": [],
+      "liked": [],
+      "disliked": []
+    },
+    "arrives": null,
+    "leaves": null
+  }
+}

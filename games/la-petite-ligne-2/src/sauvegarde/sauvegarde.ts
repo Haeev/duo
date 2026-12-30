@@ -72,7 +72,7 @@ export function snapshotOf(world: WorldState, content?: Content): SaveSnapshot {
 
 /**
  * L'état moins ce qui ne tient qu'à la séance: qui est au noir en ce moment (`voyage/noir.ts`) et les
- * silences annoncés, en heure de session (`ambiance/`); et moins les meubles de la carte sans état,
+ * silences et le thème annoncés, en heure de session (`ambiance/`); et moins les meubles de la carte sans état,
  * que la reprise refait (`withoutBareProps`). Seuls les objets allégés sont recopiés.
  */
 function lighter(world: WorldState, content: Content | undefined): WorldState {
@@ -82,6 +82,7 @@ function lighter(world: WorldState, content: Content | undefined): WorldState {
   for (const [id, state] of Object.entries(world.places)) {
     const place = { ...state, objects: withoutBareProps(state.objects, id, content) };
     delete place.calm;
+    delete place.theme;
     places[id] = place;
   }
   return { ...world, common, places };
@@ -169,8 +170,11 @@ export function restoreWorld(
   );
   if (!read.ok) return refusal(read.kind, read.reason);
   const world = read.world;
-  // Des silences d'une autre séance: leur heure ne veut plus rien dire, l'hôte annoncera les siens.
-  for (const place of Object.values(world.places)) delete place.calm;
+  // Silences et thème d'une autre séance: leur heure ne veut plus rien dire, l'hôte dira les siens.
+  for (const place of Object.values(world.places)) {
+    delete place.calm;
+    delete place.theme;
+  }
   const match = matchMembers(world, members);
   if (match.kind === 'other-duo') return refusal('other-duo', 'sauvegarde d’un autre duo');
   const place = world.common.place;
