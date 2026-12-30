@@ -133,14 +133,19 @@ function noteDish(sim: SimContext, player: PlayerIndex, item: string, shared: bo
 
 /**
  * Un plat vient d'être remis et d'autres étapes l'attendent encore. Le crédit d'une partie d'avant ne
- * vaut que cette remise. Le porteur qui n'en a plus, quand l'autre en a cuisiné aussi, a donné le
+ * vaut que cette remise, sauf si le porteur en avait cuisiné un lui-même: il a donné celui-là. Le porteur qui n'en a plus, quand l'autre en a cuisiné aussi, a donné le
  * sien: ce qui reste vient de l'autre.
  */
 function takeDish(sim: SimContext, item: string, giver: PlayerIndex | null): void {
   for (const state of awaiting(sim, item))
     if (state.work?.[oldDishKey(item)] !== undefined) {
-      dropWork(state, (key) => key === oldDishKey(item));
-      sim.touch('progress');
+      const own = giver !== null && state.work[cooksKey(item)]?.includes(giver) === true;
+      // Il a donné le sien: ce qu'il lui reste est le plat d'avant.
+      if (own) dropCook(sim, state, item, giver);
+      else {
+        dropWork(state, (key) => key === oldDishKey(item));
+        sim.touch('progress');
+      }
     } else if (giver !== null && state.work?.[cooksKey(item)]?.length === 2)
       leaveCooks(sim, state, item, giver);
 }
@@ -152,9 +157,12 @@ function awaiting(sim: SimContext, item: string): Set<QuestState> {
 
 /** Ce joueur n'a plus de ce plat sur lui: il quitte ses cuisiniers. */
 function leaveCooks(sim: SimContext, state: QuestState, item: string, player: PlayerIndex): void {
-  const cooks = state.work?.[cooksKey(item)];
-  if (cooks?.includes(player) !== true || countItem(sim.world.players[player], item) > 0) return;
-  const rest = cooks.filter((p) => p !== player);
+  if (state.work?.[cooksKey(item)]?.includes(player) !== true) return;
+  if (countItem(sim.world.players[player], item) === 0) dropCook(sim, state, item, player);
+}
+
+function dropCook(sim: SimContext, state: QuestState, item: string, player: PlayerIndex): void {
+  const rest = (state.work?.[cooksKey(item)] ?? []).filter((p) => p !== player);
   if (rest.length === 0) dropWork(state, (key) => key === cooksKey(item));
   else state.work = { ...state.work, [cooksKey(item)]: rest };
   sim.touch('progress');
@@ -262,8 +270,10 @@ function cookedByOther(
   return flat(step.done).some((c) => {
     if (c.type !== 'deliver') return false;
     const { item } = c;
-    if (state.work?.[duoCooksKey(item)] ?? state.work?.[oldDishKey(item)]) return true;
+    if (state.work?.[duoCooksKey(item)] !== undefined) return true;
     const cooks = state.work?.[cooksKey(item)] ?? [];
+    // Celui qu'il vient de cuisiner passe avant le plat d'une partie d'avant.
+    if (state.work?.[oldDishKey(item)] !== undefined && !cooks.includes(giver)) return true;
     if (!cooks.includes(other)) return false;
     if (!cooks.includes(giver)) return true;
     const last = countItem(sim.world.players[giver], item) <= c.count;
@@ -303,7 +313,10 @@ function recipesOf(content: Pick<Content, 'recipes'>, item: string): string[] {
   );
 }
 
-const isDish = (content: Content, item: string): boolean => recipesOf(content, item).length > 0;
+/** Cet objet sort-il d'une recette ? */
+export function isDish(content: Pick<Content, 'recipes'>, item: string): boolean {
+  return recipesOf(content, item).length > 0;
+}
 
 /** Ce que cette condition attend a-t-il commencé dans cette partie ? */
 function begun(world: WorldState, content: Content, place: string, c: StepCondition): boolean {

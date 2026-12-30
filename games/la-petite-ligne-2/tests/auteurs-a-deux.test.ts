@@ -892,6 +892,47 @@ describe('une partie de la version 2, chantier et potager entamés', () => {
       expect(open(key), key).toBe(false);
   });
 
+  it('un plat au nom de 40 signes: ses trois clés s’ouvrent et arrivent chez l’invité (AA06)', () => {
+    const item = 'p'.repeat(40);
+    const sim = at('potager');
+    const quest = sim.world.progress.quests[ACT_1];
+    if (quest === undefined) throw new Error(ACT_1);
+    const work = { [`plat:${item}`]: [1], [`duo:${item}`]: [0, 1], [`avant:${item}`]: [0, 1] };
+    Object.assign(quest, { work });
+    const data: unknown = JSON.parse(JSON.stringify(sim.world));
+    const back = restoreWorld(content, { dataSchema: DATA_SCHEMA, data }, MEMBERS);
+    if (!back.ok) throw new Error(back.reason);
+    expect(back.world.progress.quests[ACT_1]?.work).toEqual(work);
+    const guest = createProgressAssembler();
+    const got = progressParts(null, back.world.progress, 1, 0, 1, 512).map((p) => guest.receive(p));
+    expect(got.at(-1)?.quests[ACT_1]?.work).toEqual(work);
+  });
+
+  it('le plat que le porteur vient de cuisiner passe avant celui d’une partie d’avant (QH01)', () => {
+    const quest = 'la-guerre-de-la-soupe';
+    const steps = stepsOf(quest);
+    const old = aubruneAt(content, { [quest]: steps.slice(0, steps.indexOf('soupe-colette')) });
+    old.world.minutes = 660;
+    for (const id of ['soupe-colette', 'soupe-odette']) openStep(old, `aubrune.soupe.${id}`);
+    giveItem(contextOf(old), 0, SOUP, 1);
+    const sim = fromVersion2(old);
+    giveItem(contextOf(sim), 0, SOUP, 1);
+    const dish = { type: 'dish_cooked', recipe: SOUP, quality: 2, item: SOUP, count: 1 } as const;
+    noteWork({
+      ...contextOf(sim),
+      events: [{ ...dish, player: 0, first: false, shared: false }],
+    });
+    const bring = (villager: string): unknown[] =>
+      announced(sim, `soupe-${villager}`, () => {
+        open(sim, 0, villager);
+        wait(sim, 0.5);
+        act(sim, 0, { type: 'talk_close' });
+      });
+    // La sienne d'abord, puis celle d'avant: une seule fois « à deux ».
+    expect(bring('colette')).toEqual([[0, 'seul']]);
+    expect(bring('odette')).toEqual([[0, 'à deux']]);
+  });
+
   it.each([
     ['cuisiné, pas encore remis', false, 'à deux'],
     ['mangé avant de fermer', true, 'seul'],
