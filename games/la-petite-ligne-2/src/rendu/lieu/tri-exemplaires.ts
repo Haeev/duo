@@ -508,8 +508,9 @@ export function trimSown(mesh: InstancedMesh, eye: Eye): PassSorter {
   };
   const sorter = new PassSorter((camera) => {
     const view = eye.camera;
-    // La passe du soleil ne le dessine pas (sans ombre): elle n'a pas à défaire le choix de la vue.
-    if (view !== null && camera !== view && camera.layers.isEnabled(SUN_LAYER)) return;
+    // Une passe qui ne le dessine pas (soleil: il est sans ombre; carte d'abri: trop menu) n'a pas à
+    // défaire le choix de la vue.
+    if (view !== null && camera !== view && !mesh.layers.test(camera.layers)) return;
     if (view === null || camera !== view) {
       if (mesh.count !== count) show(() => true);
       views.valid = false;
