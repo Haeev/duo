@@ -243,6 +243,8 @@ export interface PlatformDeps {
   readonly offeredVersion?: (id: string) => string | null | undefined;
   /** Version posée, qu'un autre programme tient encore: elle ne se montre pas. */
   readonly settlingVersion?: (id: string) => string | null;
+  /** Version récente abîmée plusieurs fois ici: elle attend « Réessayer ». */
+  readonly parkedVersion?: (id: string) => string | null;
   readonly gamesFolder?: () => 'reading' | 'unreadable' | null;
   /** Avis de nouvelle version de Duo (M-35); `null` sans fichier de version (versions de test). */
   readonly appUpdate: AppUpdateControls | null;
@@ -488,6 +490,8 @@ export class Platform {
   /** Résultat de la dernière recherche finie: une nouvelle ne dit encore rien. */
   private lastCheck: 'never' | 'ok' | 'unreachable' = 'never';
   private appUpdate: AppUpdateView | null = null;
+  /** Lu en ligne: aucun Duo plus récent n'est publié. */
+  private duoIsLatest = false;
   private hintTimer: ReturnType<typeof setTimeout> | null = null;
   private autosaveTimer: ReturnType<typeof setInterval> | null = null;
   /** Pastille « Nouveau » figée à l'entrée dans le salon, jusqu'à sa fermeture. */
@@ -1011,6 +1015,7 @@ export class Platform {
       updateCheck: this.updates.check,
       // Jamais pendant une partie (ADR 0011): l'avis revient au retour au salon.
       appUpdate: this.canUpdate() ? this.appUpdate : null,
+      ...(this.duoIsLatest ? { duoIsLatest: true as const } : {}),
     };
   }
 
@@ -1289,16 +1294,19 @@ export class Platform {
   }
 
   /** Avis de nouvelle version de Duo, ou `null` pour le retirer. */
-  setAppUpdate(view: AppUpdateView | null): void {
+  setAppUpdate(view: AppUpdateView | null, latest = false): void {
     this.appUpdate = view;
+    this.duoIsLatest = latest;
     this.publish();
   }
 
   /** État des mises à jour publié par la recherche. */
   setUpdates(snapshot: UpdatesSnapshot): void {
+    const before = this.updates.check;
     this.updates = snapshot;
     const { check } = snapshot;
-    if (check.kind !== 'checking' && this.updates.check.kind === 'checking') this.checksDone += 1;
+    // Chaque recherche finie rend un nouvel objet, même silencieuse; une progression garde le même.
+    if (check.kind !== 'checking' && check !== before) this.checksDone += 1;
     // Un serveur qui répond mal prouve qu'Internet marche.
     if (check.kind !== 'checking')
       this.lastCheck = check.kind === 'unreachable' && !isOffline(check) ? 'ok' : check.kind;
@@ -1390,8 +1398,16 @@ export class Platform {
       this.announceRepaired(outcome.name, outcome.version);
       return;
     }
+    const older =
+      outcome.previous !== null && compareVersions(outcome.version, outcome.previous) < 0;
     this.gameToast(
-      outcome.previous === null ? 'game-installed' : 'game-updated',
+      older
+        ? (this.deps.parkedVersion?.(outcome.id) ?? null) === null
+          ? 'game-older'
+          : 'game-older-parked'
+        : outcome.previous === null
+          ? 'game-installed'
+          : 'game-updated',
       outcome.name,
       outcome.version,
     );
@@ -1422,6 +1438,9 @@ export class Platform {
       this.announceInstalled(outcome);
       return { ok: true };
     }
+    const about = outcome.reason === 'not-newer' ? outcome.id : null;
+    const served = about === null ? undefined : this.games.get(about);
+    const damaged = this.deps.brokenGames?.().some(({ id }) => id === about) === true;
     switch (outcome.reason) {
       case 'invalid':
         this.gameToast('install-invalid', '', '');
@@ -1432,19 +1451,23 @@ export class Platform {
           this.deps.installOlder !== undefined &&
           outcome.offered !== undefined &&
           compareVersions(outcome.offered, outcome.version) < 0 &&
-          this.deps.brokenGames?.().some(({ id }) => id === outcome.id) === true
+          // Celle fournie avec Duo se joue déjà, et l'emporterait sur le fichier.
+          (served?.source !== 'bundled' ||
+            compareVersions(outcome.offered, served.manifest.version) > 0) &&
+          damaged
         ) {
           this.notice = {
             kind: 'older-package',
             gameName: outcome.name,
             version: outcome.offered,
             broken: outcome.version,
+            peer: this.peerCopy(outcome.id),
           };
           this.publish();
           break;
         }
         this.gameToast(
-          this.brokenGame(outcome.id) === null ? 'install-not-newer' : 'install-older',
+          damaged || this.brokenGame(outcome.id) !== null ? 'install-older' : 'install-not-newer',
           outcome.name,
           outcome.version,
         );
@@ -1468,6 +1491,13 @@ export class Platform {
         break;
     }
     return { ok: true };
+  }
+
+  /** Version de ce jeu chez l'autre joueur, si son Duo la dit. */
+  private peerCopy(id: string): { readonly name: string; readonly version: string } | null {
+    const version = this.peer?.games?.find((game) => game.id === id)?.version;
+    const name = this.peer?.profile.pseudo;
+    return version === undefined || name === undefined ? null : { name, version };
   }
 
   setImporting(working: boolean): void {
@@ -2117,7 +2147,13 @@ export class Platform {
       lastSave: this.saveSummary(manifest.id),
       update: this.updateOf(manifest.id),
       ...this.newerOf(newer),
+      ...this.parkedOf(manifest.id, manifest.version),
     };
+  }
+
+  private parkedOf(id: string, version: string): Partial<GameSummary> {
+    const parked = this.deps.parkedVersion?.(id) ?? null;
+    return parked !== null && compareVersions(version, parked) < 0 ? { parkedVersion: parked } : {};
   }
 
   private newerOf(newer: BrokenGame | undefined): Partial<GameSummary> {
@@ -2356,7 +2392,11 @@ export class Platform {
         compareVersions(offered, peerVersion) < 0 ||
         // Le catalogue a dépassé la version d'en face: rien ne dit qu'elle, demande un autre Duo.
         (offered !== peerVersion && this.deps.needsNewerDuo?.(salonGame.id) === true));
-    const needsDuo = !missing && this.deps.needsNewerDuo?.(salonGame.id) === true;
+    // Le catalogue ne dit ce qu'il faut que pour la version qu'il propose, et non pour celle d'en face.
+    const needsDuo =
+      !missing &&
+      (offered === undefined || offered === peerVersion) &&
+      this.deps.needsNewerDuo?.(salonGame.id) === true;
     return {
       kind,
       peerVersion,

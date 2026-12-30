@@ -140,7 +140,7 @@ export interface Projection {
   readonly pitch: number;
   /** Point de la carte (m) à la hauteur `h` au-dessus du sol affiché, vers l'image. */
   toScreen(x: number, y: number, h?: number): { x: number; y: number };
-  /** Point de l'image vers le sol plan (hauteur 0); `null` si la vue rase l'horizon. */
+  /** Point de l'image vers le sol plan (hauteur 0, ou celle du sol visé en étages); `null` si la vue rase l'horizon. */
   toGround(px: number, py: number): Point | null;
 }
 
@@ -150,12 +150,14 @@ export function projection(
   width: number,
   height: number,
   groundAt: (x: number, y: number) => number,
+  /** Altitude du sol visé (lieu en étages, ADR 0028): le moteur y monte sa caméra. */
+  base = 0,
 ): Projection {
   const cosY = Math.cos(pose.yaw);
   const sinY = Math.sin(pose.yaw);
   const cosP = Math.cos(pose.pitch);
   const sinP = Math.sin(pose.pitch);
-  const focus = pose.focusHeight ?? defaultFocusHeight;
+  const focus = (pose.focusHeight ?? defaultFocusHeight) + base;
   const scale = width / pose.width;
   // Repère Three.js (X est, Y haut, Z sud): droite et haut de l'écran, et direction vers la caméra.
   const right = { x: cosY, z: sinY };
@@ -180,8 +182,8 @@ export function projection(
       if (sinP < 0.05) return null;
       const a = (px - width / 2) / scale;
       const b = (height / 2 - py) / scale;
-      // Le point de l'écran, reculé le long de l'axe de vue jusqu'au sol (hauteur 0).
-      const t = (-focus - b * up.y) / back.y;
+      // Le point de l'écran, reculé le long de l'axe de vue jusqu'au sol visé.
+      const t = (base - focus - b * up.y) / back.y;
       return {
         x: pose.x + a * right.x + b * up.x + t * back.x,
         y: pose.y + a * right.z + b * up.z + t * back.z,

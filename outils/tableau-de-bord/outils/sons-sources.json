@@ -220,7 +220,12 @@
         "geste-cueillette-sol",
         "geste-cueillette-main",
         "geste-cueillette-haut",
-        "geste-secoue"
+        "geste-secoue",
+        "geste-filet",
+        "geste-arroser",
+        "atelier-coup",
+        "abri-grain",
+        "abri-caresse"
       ]
     },
     {
@@ -359,6 +364,11 @@
     "effet-geste-cueillette-main": "Cueillir à la main",
     "effet-geste-cueillette-haut": "Cueillir en hauteur",
     "effet-geste-secoue": "Secouer un arbre",
+    "effet-geste-filet": "Coup de filet",
+    "effet-geste-arroser": "Arroser",
+    "effet-atelier-coup": "Coup de marteau à l'atelier",
+    "effet-abri-grain": "Verser le grain",
+    "effet-abri-caresse": "Caresser une poule",
     "effet-quilles-lache": "Lâcher la boule",
     "effet-quilles-roulement-court": "Boule trop faible",
     "effet-quilles-rigole": "Boule dans la rigole",
@@ -431,6 +441,13 @@
     "gesture_started clip=wash": "quand on se lave les mains à la pompe",
     "gesture_done clip=pickup": "quand on ramasse un objet",
     "gesture_done": "quand un geste aboutit et n'a pas de son à lui",
+    "net_swung insect=nonnul": "quand on attrape un insecte au filet",
+    "crafted": "quand un objet est fini à l'atelier",
+    "tool_sharpened": "quand on aiguise un outil à la meule",
+    "shelter_collected": "quand on ramasse les œufs au nid",
+    "furniture_stowed": "quand on range chez soi un meuble du sac",
+    "item_given": "quand on donne un objet à l'autre joueur",
+    "mail_taken": "quand on prend son courrier",
     "refused": "quand une action est refusée",
     "brick_used brick=sit": "quand on s'assoit",
     "store_opened": "quand on ouvre un rangement",
@@ -756,6 +773,11 @@
     "geste-cueillette-sol": "quand on cueille au sol",
     "geste-cueillette-main": "quand on cueille à hauteur de main",
     "geste-cueillette-haut": "quand on cueille en hauteur",
-    "geste-secoue": "quand on secoue un arbre"
+    "geste-secoue": "quand on secoue un arbre",
+    "geste-filet": "quand on donne un coup de filet à insectes",
+    "geste-arroser": "quand on arrose le potager",
+    "atelier-coup": "à chaque coup de marteau sur l'ouvrage",
+    "abri-grain": "quand on remplit la mangeoire des poules",
+    "abri-caresse": "quand on caresse une poule"
   }
 }
