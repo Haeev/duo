@@ -1942,7 +1942,7 @@ void main() {
           + joint * ${S.jointLead.toFixed(3)};
       // Sur la terre, des plaques plus menues, au grain de celles du sol voisin; la tache
       // de la texture, trop large pour une planche, n'y compte pas.
-      if (snowy > 0.001 && soil > 0.0)
+      if (snowy > 0.001 && soil > 0.0 && N.y > 0.7)
         each = (valueNoise(vWorld.xz * ${S.soilPatch.toFixed(3)}) + valueNoise(vWorld.xz * ${(S.soilPatch * 2.3).toFixed(3)} + 17.0) - 1.0) * 0.9;
       float cap = step(0.001, snowy) * step(0.5, up * snowy * ${S.capGain.toFixed(3)} + (drawn.g - 0.5) * 0.6 * step(soil, 0.0) + each);
       // Sous la pluie, toute face tournée vers le ciel d'une pierre, d'une dalle, d'une bordure ou

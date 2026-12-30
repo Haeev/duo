@@ -17,8 +17,10 @@ it('la terre d’un meuble compte dans ce que la neige couvre, à la part du sol
   expect(shader).toMatch(/\+ \(stone \+ soil\) \* step\(0\.7, N\.y\);/);
 });
 
-it('ses plaques viennent d’un bruit calculé, pas d’une texture', () => {
-  const patches = /if \(snowy > 0\.001 && soil > 0\.0\)\s+each = ([^;]+);/.exec(shader)?.[1];
+it('ses plaques viennent d’un bruit calculé, pas d’une texture, et ne prennent que sur le dessus', () => {
+  const patches = /if \(snowy > 0\.001 && soil > 0\.0 && N\.y > 0\.7\)\s+each = ([^;]+);/.exec(
+    shader,
+  )?.[1];
   expect(patches).toContain('valueNoise');
   expect(patches).not.toContain('texture');
 });
