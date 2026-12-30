@@ -33,7 +33,7 @@ Un seul modèle. Quatre teintes le font changer de nom: `fond`, `tache`, `raie`,
 
 ## La marche
 
-Pas de clip ni de squelette: chaque jambe est un fût à part du ventre, hanche et genou à la même hauteur (`ALLURE`). C'est ce que `src/rendu/circulation/allure.ts` attend déjà pour le cheval de fiacre: il plie les jambes selon le chemin parcouru, le pied posé ne glisse pas, sans appel de dessin de plus. Il manque un réglage: au trot, un pied touche le sol la moitié du temps; au pas, les trois quarts. La loi du pas est écrite dans `poser` (`etude_ferme.py`).
+Pas de clip ni de squelette: chaque jambe est un fût à part du ventre, hanche et genou à la même hauteur (`ALLURE`). C'est ce que `src/rendu/circulation/allure.ts` attend: il plie les jambes selon le chemin parcouru, le pied posé ne glisse pas, sans appel de dessin de plus. Le réglage `ground` y dit la part de la foulée où le pied reste au sol: 0,5 au trot (le fiacre), 0,75 au pas. **Aucun lieu du jeu ne s'en sert encore:** seule la page d'essai `src/rendu/demo-circulation/` anime le fiacre. Le brancher sur une bête reste à écrire.
 
 - Foulée de 1,45 m (veau: 0,8 m). À 1,2 m/s, les 44 m de la barrière à l'étable durent 37 s.
 - La tête (`<modèle>-tete`, axe x) se baisse de 74 degrés pour brouter; la queue (`<modèle>-queue`, axe z) se balance. Trois appels de dessin par vache, comme prévu au plan.
@@ -41,6 +41,8 @@ Pas de clip ni de squelette: chaque jambe est un fût à part du ventre, hanche 
 ## À décider ou à faire avant de livrer
 
 - **Sens.** Le modèle regarde le sud (+z), comme toutes les façades. Le plan compte la tête à l'ouest à la rotation 0 et une emprise de 3 x 1: la fiche serait de 1 x 3, et les rotations du plan sont à décaler d'un quart de tour.
-- **Robe en jeu, allure au pas, tête et queue:** trois petits codes dans `src/rendu`, non écrits.
+- **Robe en jeu, tête, queue et marche:** codes dans `src/rendu`, non écrits.
+- **L'effacement.** Une bête entre la caméra et le joueur s'efface à 16 %, comme tout décor assez haut (`occultation.ts`): on voit une vache fantôme. Voulu pour un mur, à décider pour une vache.
+- **La tête.** `echelle-tete-118-ou-140.webp`, à côté de la planche: à gauche la tête actuelle, à droite plus grosse (1,40), à côté d'un habitant et d'une clôture.
 - La vache mesure 2,64 m du mufle à la queue, pour 2,5 m au plan: l'encolure a été allongée pour que le mufle touche l'herbe.
 - `construire.sh`, l'entrée au manifeste et les fiches de meubles viendront à la livraison.
