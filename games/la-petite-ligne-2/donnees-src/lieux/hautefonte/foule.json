@@ -333,7 +333,7 @@
           "node": "lamp-voyageurs",
           "offset": 7,
           "minutes": [1.2, 4],
-          "pourquoi": "Le café des employés côté est, l'affiche et la caisse du chapelier côté ouest, après la rue des Voyageurs: jamais au milieu de sa chaussée."
+          "pourquoi": "Le café de la Lampisterie côté est, l'affiche et la caisse du chapelier côté ouest, après la rue des Voyageurs: jamais au milieu de sa chaussée."
         },
         {
           "node": "lamp-404",
