@@ -115,7 +115,7 @@ Règles communes:
 
 **Durée.** 3 à 6 minutes par partie.
 
-**Progression.** 10 cachettes dans chacun des quatre quartiers où l'on joue à cache-cache (le Terminus, la Grand-Rue, les Écailles, les Tilleuls), soit 40, débloquées en parcourant le village (on ne peut se cacher que là où on est allé). La grande cachette de 1991 (sous l'escalier de l'école; voir 06, « Le dernier cache-cache ») est la 41e et dernière.
+**Progression.** 10 cachettes dans chacun des quatre quartiers où l'on joue à cache-cache (le Terminus, la Grand-Rue, les Écailles, les Tilleuls), soit 40, débloquées en parcourant le village (on ne peut se cacher que là où on est allé). La grande cachette de 1990 (sous l'escalier de l'école; voir 06, « Le dernier cache-cache ») est la 41e et dernière.
 
 **Récompenses.** Billes de verre (objet de collection, 6 couleurs), de la ficelle, un jeton de bal retrouvé (trésor), l'amitié des enfants, et le geste final: « Trouvé! » à Roland (06).
 

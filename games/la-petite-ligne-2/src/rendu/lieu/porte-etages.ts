@@ -31,6 +31,8 @@ export interface SmoothRoads {
 export interface Storeys {
   /** Altitude (m) de ce qui est posé en (x, y), marches comprises. */
   standAt(x: number, y: number): number;
+  /** Le sol de cette case se plie-t-il ? Un carré d'un seul tenant n'en suivrait pas l'altitude. */
+  bent(cx: number, cy: number): boolean;
   /** Ce point est-il dans un mur de soutènement ? Rien n'y pousse. */
   walled(x: number, y: number): boolean;
   /** Lève sur place une géométrie construite à plat. */

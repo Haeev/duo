@@ -47,6 +47,7 @@ Le client veut au réveil une **démo d'environ une heure de La Petite Ligne**, 
 | Rapport de diagnostic en un clic: validé par le client le 2026-10-30 (Q6), absent de l'application. Le journal, lui, s'écrit; en attendant, le fichier du jour s'envoie à la main | F14 du cahier de Duo, ADR 0015 | après la 0.5.0 |
 | Une version récente d'un jeu peut tarder à revenir après un retour en arrière et une relance sans Internet; ouvrir la bibliothèque ou un salon relance la recherche | GX05, ADR 0010 | après la 0.5.0 |
 | Deux jeux abîmés réparés à la suite, salon ouvert au milieu: le premier reste en installation; fermer le salon le libère | GL01 (reste), `shelf.ts` | après la 0.5.0 |
+| Quand Duo fournit une version plus récente que celle installée, l'ancien dossier installé n'est pas nettoyé: de la place perdue, sans effet sur le jeu ni sur les sauvegardes | GF04, `installer.ts` | après la 0.5.0 |
 
 ## Phase 3 et suivantes: les jeux
 

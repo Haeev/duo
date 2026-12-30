@@ -133,7 +133,7 @@ La règle de ton « aucun méchant » devient, si le client l'accepte: « Aucun 
 - *On fait:* lire les quatre cases. *Chacun:* idem. *Peut rater:* rien. *Change:* la page du carnet.
 
 **7. `visa-brasserie`** (modifiée, 14 min)
-- *On fait:* le service de midi, inchangé. Une plongeuse lave derrière. *Chacun:* les postes s'échangent à mi-service, donc les deux la voient: le premier voit son dos et entend « Chaud. »; le second, au même endroit, voit au mur une feuille couverte de traits, par paquets de cinq. Il y en a quarante.
+- *On fait:* le service de midi, inchangé: Léonce tend l'ardoise du jour, on sert. Une plongeuse lave derrière. *Chacun:* les postes s'échangent à mi-service, donc les deux la voient: le premier voit son dos et entend « Chaud. »; le second, au même endroit, voit au mur une feuille couverte de traits, par paquets de cinq. Il y en a quarante.
 - *Peut rater:* le service (il se rejoue). *Change:* le visa de Léonce. Après le vol, il dit: « Ils étaient dans ma cuisine à midi. Moi, je réponds d'eux. »
 
 **8. `paie`** (gardée, 6 min)
@@ -252,7 +252,7 @@ La règle de ton « aucun méchant » devient, si le client l'accepte: « Aucun 
 
 **38. `divers`** (neuve, 16 min, jouée) [à deux]
 - *On fait:* relever le courrier du matin, puis le Rapprochement central, au 511 et au 503. 613 200 €. Scène 4.7.
-- *Le courrier (deux lettres, une par joueur; ce n'est plus une étape):* la photo de Lucie et son mot, selon ce qu'elle a photographié à Aubrune; un télégramme de Firmin: « Affiche vue. Stop. Colette demande si le café est dans un lot. Stop. La maison était à mon oncle. Elle est à vous. Je ne sais pas comment on écrit les deux. Stop. »
+- *Le courrier (deux lettres, une par joueur; ce n'est plus une étape):* la photo de Lucie, un agrandissement en couleurs, et son mot, selon ce qu'elle a photographié à Aubrune; un télégramme de Firmin: « Affiche vue. Stop. Colette demande si le café est dans un lot. Stop. La maison était à mon oncle. Elle est à vous. Je ne sais pas comment on écrit les deux. Stop. »
 - *Chacun:* ce que coûte un lundi, ou ce qui reste. *Peut rater:* les essais; après trois indices, Corbière fait le dernier rapprochement lui-même. *Change:* une réponse chiffrée; et les articles 3 et 4 de la convention, que l'on a lus sans en voir l'usage.
 
 **39. `depot`** (modifiée, 12 min; réunit `dossier`, `decision-corbiere` et `depot`) [à deux]
@@ -518,7 +518,7 @@ Par rapport à la première version de cette passe, `loyers` disparaît: il tien
 | A | Convention avec la Ville, 1951 | « Art. 3: pour la ligne et pour ceux qui l'ont servie. » « Art. 4: {si la ligne est fermée, le solde revient à la Ville}. » | `fermee` |
 | A | Fiche de paie des gardes | « Rubrique: {Divers}. » | `rubrique` |
 | B | Carnet gris | « 512/D. Reçu: {20 500 €}, trente fois. Dépensé en tout: 1 800 €. Reste: {613 200 €}. » | `recu`, `reste` |
-| B | Procès-verbaux du conseil, 1987 | « Chauffage. Moquette. Papiers gras. {Néant pour le train de nuit}. Séance levée à 22 h 15. » | `votes` |
+| B | Procès-verbaux du conseil, 1987 | « Chauffage. Moquette. Papiers gras. {Néant pour le train de nuit}. Séance ouverte à 20 h 30, levée à 22 h 15. Ordre 87/512: reçu à 23 h 40, non lu. » | `votes` |
 | B | Reçus des annonces du 15 mars | « Réglé: {caisse 512/D}. » | `caisse` |
 
 | N° | A | B | Relation | Ce que dit le carnet |
@@ -603,11 +603,11 @@ Par rapport à la première version de cette passe, `loyers` disparaît: il tien
 
 | N° | Qui | Au cornet, pupitre seul | Apport: **juste** / faux / faux | Note, salle seule | Phrase: **juste** / faux / faux |
 |---|---|---|---|---|---|
-| **1** | Quesnel | « Un imprimé. Rien d'écrit à la main: j'en ai vu de trop belles. » | **l'Indicateur de 1987** / procès-verbaux de 1987 / registre de la halte d'Aubrune | « l'ordre: arrivé quand ? » | **« L'ordre est arrivé à 23 h 40. »** / « La séance a été levée à 22 h 15. » / « La séance a ouvert à 20 h 30. » |
-| **2** | Mélinand | « Un papier percé par un contrôleur. Un trou, cela ne se recopie pas. » | **vos deux cartes de ligne** / Indicateur de 1987 / registre de la halte d'Aubrune | des wagons dessinés, sans couleur: « quelle teinte ? » | **« Il est crème. »** / « On compte neuf fenêtres. » / « Il passe à 5 h 12. » |
-| **3** | Mélinand | « Pas un témoin. Quelqu'un qui signe. » | **Casimir** / Lucie / Rosalie | « en quel état ? » | **« Nous avons refait le toit et le quai. »** / « Le Service des haltes l'a rouverte. » / « Le train du samedi s'y arrête. » |
+| **1** | Quesnel | « Un imprimé. Rien d'écrit à la main: j'en ai vu de trop belles. » | **l'Indicateur de 1987** / procès-verbaux de 1987 / registre de la halte d'Aubrune | « la séance: ouverte à quelle heure ? » | **« La séance a ouvert à 20 h 30. »** / « La séance a été levée à 22 h 15. » / « L'ordre est arrivé à 23 h 40. » |
+| **2** | Mélinand | « Un papier percé par un contrôleur. Un trou, cela ne se recopie pas. » | **vos deux cartes de ligne** / agrandissement en couleurs de Lucie / Indicateur de 1987 | des wagons dessinés, sans couleur: « quelle teinte ? » | **« Il est crème. »** / « On compte neuf fenêtres. » / « Il passe à 5 h 12. » |
+| **3** | Mélinand | « Pas un témoin. Quelqu'un qui signe. » | **Casimir** / Lucie / Rosalie | « toit, quai: en quel état ? » | **« Nous avons refait le toit et le quai. »** / « Le Service des haltes l'a rouverte. » / « Le train du samedi s'y arrête. » |
 | **4** *(assise)* | Fernande | « Fais-moi venir celui qui a écrit "néant". » | **Vaucelle** / Prudence / Valcourt | son torchon: « g. 4 », barré quarante fois, puis « plus jamais le 4 » | **« Au guichet des badges, à huit heures. »** / « Guichet 4, à huit heures. » / « Guichet 4, à midi. » |
-| **5** *(assise)* | Fernande | « Écris-le-moi sur ce qu'on m'apporte le matin. Ma feuille, elle est pour compter. » | **le journal** / sa feuille aux traits / ardoise de Léonce | en marge de sa feuille: « pas d'un coup: la dernière fois, Simone a tout prêté à son neveu » | **« Un de plus chaque lundi. »** / « Tous ensemble, lundi. » / « Tous ensemble, le mois prochain. » |
+| **5** *(assise)* | Fernande | « Écris-le-moi sur ce qu'on m'apporte le matin. Ma feuille, elle est pour compter. » | **le journal** / sa feuille aux traits / ardoise du jour, chez Léonce | en marge de sa feuille: « pas d'un coup: la dernière fois, Simone a tout prêté à son neveu » | **« Un de plus chaque lundi. »** / « Tous ensemble, lundi. » / « Tous ensemble, le mois prochain. » |
 | **6** | Vaucelle | « Les articles, je les connais. Apportez-moi des noms. » | **le rôle des pensions** / convention de 1951 / bilan de la Compagnie | chez Mélinand: « et si elle reste ouverte ? » | **« Ouverte, la ligne a le droit de payer. »** / « Fermée, la ligne doit tout rendre. » / « Sa fermeture n'a jamais été votée. » |
 | **7** | Fernande, ou Simone | D5: ni juste ni faux | s'asseoir à côté de Corbière | son visage | se taire, ou la phrase, sur trois tons |
 | **8** | Hortense | « Quelque chose qui vienne de chez moi. Le reste, c'est de la réclame. » | **la fiche de paie de Ninon** / grille des loyers / étiquette de la chambre témoin | carnet de bal: « elles paieraient quand ? » | **« Le premier loyer se paie d'avance. »** / « Le loyer est de quinze euros. » / « Il y en aura quarante. » |
@@ -618,7 +618,7 @@ Par rapport à la première version de cette passe, `loyers` disparaît: il tien
 
 - **La caisse dépend de la question 6, et d'elle seule.** Gagnée: la caisse paie. Manquée, puis manquée encore à la minute libre: la Ville la **gèle**. Il n'y a pas de troisième état.
 - Les questions 4 et 5 décident de la voix de Fernande (une des deux suffit). La 1, de Quesnel. Les 2 et 3, de Mélinand. La 8, d'Hortense.
-- Une question se joue une fois, sans minuterie, quand les deux ont confirmé. Fausse, le conseiller dit quelle moitié manque.
+- Une question se joue une fois, sans minuterie, quand les deux ont confirmé. Fausse, le conseiller dit quelle moitié manque et ce qu'il attendait: **les répliques d'erreur sont dans la fiche, partie 2**, une par moitié. Seules restent ici celles qui dépendent de l'histoire.
 - **D6 vient après la minute libre**: on ne partage que ce qu'on a gagné.
 - **Aucune décision prise à deux n'est refermée par un seul**: enveloppe, D6 et demande à la Ville attendent l'accord (cahier 4.10).
 
@@ -655,10 +655,9 @@ Par rapport à la première version de cette passe, `loyers` disparaît: il tien
 
 - QUESNEL: « Non votée. » C'est l'auteur qui l'écrit. Cela ne me suffit pas.
 - [pupitre] QUESNEL (au cornet): Un imprimé. Rien d'écrit à la main: j'en ai vu de trop belles.
-- [salle] NARRATION: Sur sa feuille: « l'ordre: arrivé quand ? »
-  - *(gagnée)* QUESNEL: Reçu à 23 h 40. La salle était vide depuis plus d'une heure. Et l'horaire imprimé donne encore le train. *(il débouche son stylo)*
+- [salle] NARRATION: Sur sa feuille: « la séance: ouverte à quelle heure ? »
+  - *(gagnée)* QUESNEL: Ouverte à 20 h 30. Ce qui arrive après l'ouverture ne se vote pas. L'ordre porte 23 h 40. Et l'horaire imprimé donne encore le train. *(il débouche son stylo)*
   - *(gagnée, Éléonore éveillée)* ÉLÉONORE: J'y étais. On a voté la moquette.
-  - *(l'apport manque)* QUESNEL: L'heure, oui. Mais c'est encore de l'écriture. / *(la phrase manque)* QUESNEL: L'imprimé, oui. L'heure, non.
 - *(registre en retard)* QUESNEL: Votre liste annonce un registre. / VAUCELLE: Les gardes le déposeront demain. C'est convenu entre nous.
   - > **Choix à deux**: « On nous a proposé une maison. » / « Il arrivera demain. »
   - *(la maison, Fernande assise)* FERNANDE: Et vous l'avez dit. *(elle laisse son torchon ouvert sur la table: la note de la 4 se lit de loin)*
@@ -670,13 +669,12 @@ Par rapport à la première version de cette passe, `loyers` disparaît: il tien
 - [salle] NARRATION: Elle a dessiné des wagons en marge, sans les colorier. « Quelle teinte ? »
   - *(gagnée)* MÉLINAND: Percées toutes les deux. Et crème. *(elle colorie un wagon, en tirant un peu la langue)*
   - *(gagnée)* ISMA (galerie): En fait, crème, il n'y en a qu'un. / MÉLINAND: Merci, jeune homme. / ISMA: En fait, de rien.
-  - *(l'apport manque)* MÉLINAND: Crème, d'accord. Mais rien ne me dit que vous y êtes montés. / *(la phrase manque)* MÉLINAND: Percées, oui. Et la teinte ?
 
 **Question 3**
 
 - MÉLINAND: Cette halte, je ne l'ai jamais vue.
 - [pupitre] MÉLINAND (au cornet): Pas un témoin. Quelqu'un qui signe.
-- [salle] NARRATION: Elle a noté: « en quel état ? »
+- [salle] NARRATION: Elle a noté: « toit, quai: en quel état ? »
 - [salle] NARRATION: En galerie, Lucie a son appareil sur les genoux. Rosalie attend son train. Casimir tient ses lettres.
 - *(D2: dit)* CASIMIR: Le service. Il a apporté les trois lettres, au cas où l'une serait timide.
 - *(D2: tu, si l'on va chercher Casimir)* VAUCELLE: M. Lebon est suspendu. Il ne peut répondre de rien.
@@ -696,14 +694,12 @@ Par rapport à la première version de cette passe, `loyers` disparaît: il tien
 - [salle] NARRATION: Son torchon est plié. Au crayon à bois: « g. 4 », barré quarante fois. Dessous: « plus jamais le 4 ».
   - *(gagnée)* VAUCELLE (debout devant elle): Au guichet des badges. À huit heures. / FERNANDE: Vous y serez ? / VAUCELLE: ... J'y serai.
   - *(gagnée)* FERNANDE (à Prudence): Il y aura une chaise ? / PRUDENCE: Il y en aura.
-  - *(l'apport manque)* FERNANDE: Toi, tu n'as rien écrit. / *(la phrase manque)* FERNANDE: Le quatre, je l'ai assez vu.
   - *(manquée, on a promis à l'étape 34)* FERNANDE: Tu me l'as déjà dit à table. Il y avait de la soupe.
   - *(manquée, rien n'a été promis)* FERNANDE: On me l'a déjà dit, ça. Un monsieur. Il y avait de la soupe.
-- FERNANDE: Et les quarante d'avant ?
+- FERNANDE: Et les quarante d'avant ? La caisse peut les payer d'un coup, j'ai compté.
 - [pupitre] FERNANDE (au cornet): Écris-le-moi sur ce qu'on m'apporte le matin. Ma feuille, elle est pour compter.
 - [salle] NARRATION: Dans la marge de sa feuille: « Pas d'un coup: la dernière fois, Simone a tout prêté à son neveu. »
   - *(gagnée)* FERNANDE: Un de plus chaque lundi. *(elle plie le journal en quatre)* Simone, tu as entendu ? / SIMONE (galerie): Il me l'a rendu, tu sais. Presque.
-  - *(manquée)* FERNANDE: Tu n'as pas demandé à Simone. *(elle reprend sa feuille et la retourne)*
 
 **On échange les postes.** PRUDENCE: Celui qui parle va marcher. Celui qui marche va parler. C'est le règlement. ... Non, c'est moi, mais faites-le.
 
@@ -746,7 +742,6 @@ Par rapport à la première version de cette passe, `loyers` disparaît: il tien
   - PRUDENCE: Cette carte, il faudra me la rendre. *(elle écrit)* Je vous en fais une autre. À votre nom. « Logée, provisoire. »
 - *(Ninon absente)* [salle] NARRATION: Une enveloppe est tombée du tube, sans nom. Dedans, une fiche de paie. Rayon: gants. *(c'est l'un des trois apports)*
   - *(gagnée)* HORTENSE: D'avance ? Quinze, sur vingt-deux... *(elle compte sur ses gants)* Sept. J'ai signé ces fiches et je n'ai jamais fait la soustraction.
-  - *(manquée)* HORTENSE: Je vous crois. Je ne vois pas encore ce que cela change à mon vote.
 
 **La minute libre**
 
@@ -1442,7 +1437,7 @@ Chance supposée par essai: 50%. Parts en %, puis caisse gelée
 | T09 | corrigé | verdict 3: le balcon est scellé pour trois lundis; silence d'une trentaine de secondes; l'offre contient un banc de la maison, introuvable ailleurs |
 | T10 | corrigé | 4.13: anonymat (1), administration (19), hauteur (33), nombre (35); la foule n'appelle plus par les prénoms, elle recommence à ne pas vous voir |
 | T11 | corrigé | étapes 1 et 2 jouées à deux: première action à deux vers la troisième minute; plus jamais deux étapes de suite sans besoin de l'autre. Coût en 7.4 |
-| T12 | corrigé | réplique de Fernande en deux variantes; D2 a un prix humain; Lazare s'arrête à « Bonne chance pour demain. »; Hortense récrite |
+| T12 | corrigé | réplique de Fernande en deux variantes; D2 a un prix humain; Lazare s'arrête à « Bonne chance pour demain. »; Hortense récrite (ses répliques d'erreur sont dans la fiche) |
 | T13 | corrigé | comme T01; le script ne connaît D6 que si la caisse est gagnée |
 | T14 | corrigé | comme T04; un seul mot, « gelée » |
 | T15 | corrigé | Mélinand prévient et laisse la convention ouverte; la reprise de la 6 ne compte pas dans les deux autres |
@@ -1450,7 +1445,7 @@ Chance supposée par essai: 50%. Parts en %, puis caisse gelée
 | T17 | corrigé | étape 37 et verdict 3: il connaissait la règle, il le dit si on le lui demande |
 | T18 | corrigé | 5.3: la ligne « entretien » dépend de D6 |
 | T19 | corrigé | la question 5 ne promet que les arriérés, un de plus chaque lundi, comptés dans les deux partages; Fernande écrit 89 elle-même |
-| T20 | corrigé | étape 26: au dos de l'ordre 87/512, le tampon de la gare, « Reçu 23 h 40 »; rappelé au carnet à l'étape 32 |
+| T20 | corrigé | étape 26: au dos de l'ordre 87/512, le tampon de la gare, « Reçu 23 h 40 »; rappelé au carnet à l'étape 32. Depuis le second essai, la bonne phrase est l'heure d'ouverture, 20 h 30; les trois heures se lisent ensemble sur les procès-verbaux (étape 38), et 23 h 40 sert à Quesnel pour conclure |
 | T21 | corrigé, avec une réserve | « il parle » est le chemin le plus sûr vers « classée » (75 contre 70). Pour seulement éviter le pire, la procuration avec « on parle » reste devant d'un point: 5.2 le dit |
 | T22 | corrigé, à éprouver | comme T02; sept questions refaites après l'essai à l'aveugle (fiche, parties 0 et 2) |
 | T23 | corrigé | l'enveloppe est un choix à deux, qui attend l'accord |

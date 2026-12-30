@@ -12,7 +12,7 @@ import {
 } from '../../donnees/schemas/altitude-champ';
 import type { StairDef } from '../../donnees/schemas/etages';
 import { FocusRise } from '../hauteur-visee';
-import { inkCode, KEEP_INK, LAYER } from '../encre/couches';
+import { inkCode, KEEP_INK, KIND, LAYER } from '../encre/couches';
 import type { GeometryBuilder } from './geometrie';
 import type { EdgeField, EdgeSource } from './lisieres';
 import type { SmoothRoads, StoreyMap, Storeys } from './porte-etages';
@@ -38,8 +38,10 @@ export function liftGround(
   geometry: BufferGeometry,
   field: AltitudeField,
   roads: EdgeField | null = null,
+  walls: RoadWalls | null = null,
 ): BufferGeometry {
   clearWalls(geometry, field);
+  const feet = walls === null ? null : feetOf(geometry, walls);
   const position = geometry.getAttribute('position');
   const normal = geometry.getAttribute('normal');
   const e = STOREY_LOOK.slopeSpan;
@@ -52,7 +54,7 @@ export function liftGround(
       x += roads.sx;
       z += roads.sy;
     }
-    position.setY(i, position.getY(i) + field.groundAt(x, z));
+    position.setY(i, position.getY(i) + (feet?.get(i) ?? field.groundAt(x, z)));
     const gx = (field.groundAt(x + e, z) - field.groundAt(x - e, z)) / (2 * e);
     const gz = (field.groundAt(x, z + e) - field.groundAt(x, z - e)) / (2 * e);
     if (gx === 0 && gz === 0) continue;
@@ -69,6 +71,26 @@ export function liftGround(
   geometry.computeBoundingBox();
   geometry.computeBoundingSphere();
   return geometry;
+}
+
+/** Altitude des sommets du sol dans les cases au pied d'un mur de route, par sommet. */
+function feetOf(geometry: BufferGeometry, walls: RoadWalls): ReadonlyMap<number, number> {
+  const out = new Map<number, number>();
+  const { index } = geometry;
+  const position = geometry.getAttribute('position');
+  const ink = geometry.getAttribute('aInk');
+  for (let k = 0; index !== null && k + 2 < index.count; k += 3) {
+    const corners = [index.getX(k), index.getX(k + 1), index.getX(k + 2)];
+    const [a = 0, b = 0, c = 0] = corners;
+    if (ink.getZ(a) !== KIND.ground) continue;
+    const cx = Math.floor((position.getX(a) + position.getX(b) + position.getX(c)) / 3);
+    const cz = Math.floor((position.getZ(a) + position.getZ(b) + position.getZ(c)) / 3);
+    for (const i of corners) {
+      const y = walls.foot(cx, cz, position.getX(i), position.getZ(i));
+      if (y !== null) out.set(i, y);
+    }
+  }
+  return out;
 }
 
 /**
@@ -446,6 +468,8 @@ function wallCell(
   cy: number,
   parapet: number,
   isWall: (x: number, y: number) => boolean,
+  /** Place dessinée d'un point de la grille (le mur d'une route en biais glisse avec elle). */
+  move: (p: Point3) => Point3,
 ): void {
   const w = STOREY_LOOK.wall;
   const spots = [
@@ -489,14 +513,14 @@ function wallCell(
   builder.part(null);
   polygon(
     builder,
-    crest.map((p) => [p.x, p.y, p.z] as const),
+    crest.map((p) => move([p.x, p.y, p.z])),
     color,
   );
   color.set(w.copingColor);
   builder.setInk(LAYER.face);
   polygon(
     builder,
-    top.map((p) => [p.x, p.y + lift, p.z] as const),
+    top.map((p) => move([p.x, p.y + lift, p.z])),
     color,
   );
   // Chant du couronnement: sur la crête, et au bord de ce qui n'est pas du mur.
@@ -506,10 +530,10 @@ function wallCell(
     polygon(
       builder,
       [
-        [p.x, p.y + lift, p.z],
-        [p.x, below, p.z],
-        [q.x, beyond, q.z],
-        [q.x, q.y + lift, q.z],
+        move([p.x, p.y + lift, p.z]),
+        move([p.x, below, p.z]),
+        move([q.x, beyond, q.z]),
+        move([q.x, q.y + lift, q.z]),
       ],
       color,
     );
@@ -533,13 +557,231 @@ function wallCell(
     polygon(
       builder,
       [
-        [p.x, p.y, p.z],
-        [p.x, p.ground - w.bury, p.z],
-        [q.x, q.ground - w.bury, q.z],
-        [q.x, q.y, q.z],
+        move([p.x, p.y, p.z]),
+        move([p.x, p.ground - w.bury, p.z]),
+        move([q.x, q.ground - w.bury, q.z]),
+        move([q.x, q.y, q.z]),
       ],
       color,
     );
+  });
+}
+
+/** Un point du fil d'un mur de route: sa place dessinée, son altitude, et le sens du dehors. */
+interface ThreadPoint {
+  readonly x: number;
+  readonly z: number;
+  readonly y: number;
+  readonly nx: number;
+  readonly nz: number;
+}
+
+/** Les murs qui bordent une route en biais: un fil continu au lieu d'une chaîne de cases. */
+export interface RoadWalls {
+  readonly move: (p: Point3) => Point3;
+  /** Fils de chaque mur, par identifiant. */
+  readonly threads: ReadonlyMap<string, readonly (readonly ThreadPoint[])[]>;
+  /** Altitude du sol montré en (x, z), au pied du mur compris. */
+  readonly ground: (x: number, z: number) => number;
+  /**
+   * Altitude en (x, z) de la grille dans la case (cx, cz) au pied d'un tel mur, ses coins de route
+   * rabaissés: sans cela l'herbe y remonterait au travers du mur. `null`: une autre case.
+   */
+  readonly foot: (cx: number, cz: number, x: number, z: number) => number | null;
+}
+
+/**
+ * Le fil de chaque mur qui porte des traits (`stops`): les noeuds du bord de la chaussée, à leur
+ * place dessinée, dans l'ordre du trait. Coupé là où le bord s'interrompt (un pont).
+ */
+export function roadWalls(road: EdgeSource, edges: EdgeField, field: AltitudeField): RoadWalls {
+  const { width: w } = road;
+  const move = ([x, y, z]: Point3): Point3 =>
+    edges.sample(x, z) ? [x - edges.sx, y, z - edges.sy] : [x, y, z];
+  // Les cases au pied: le mur et ses voisines, hors de la route.
+  const feet = new Set<number>();
+  for (const { rows, stops } of field.def.walls ?? [])
+    if (stops !== undefined)
+      for (const [x0, y, n] of rows)
+        for (let x = x0 - 1; x <= x0 + n; x++)
+          for (const i of [(y - 1) * w + x, y * w + x, (y + 1) * w + x])
+            if (road.cells[i] !== 1) feet.add(i);
+  const onRoad = (x: number, z: number): boolean =>
+    [z * w + x, z * w + x - 1, (z - 1) * w + x, (z - 1) * w + x - 1].some(
+      (i) => road.cells[i] === 1,
+    );
+  const foot = (cx: number, cz: number, x: number, z: number): number | null => {
+    if (!feet.has(cz * w + cx)) return null;
+    const corners = [
+      [cx, cz],
+      [cx + 1, cz],
+      [cx, cz + 1],
+      [cx + 1, cz + 1],
+    ] as const;
+    const heights = corners.map(([u, v]) => field.corner(u, v));
+    const free = heights.filter((_, k) => !onRoad(...(corners[k] ?? corners[0])));
+    const low = free.length === 0 ? Math.min(...heights) : Math.min(...free);
+    const [nw = 0, ne = 0, sw = 0, se = 0] = heights.map((h, k) =>
+      onRoad(...(corners[k] ?? corners[0])) ? low : h,
+    );
+    const [fx, fz] = [Math.min(1, Math.max(0, x - cx)), Math.min(1, Math.max(0, z - cz))];
+    return (nw * (1 - fx) + ne * fx) * (1 - fz) + (sw * (1 - fx) + se * fx) * fz;
+  };
+  const ground = (x: number, z: number): number => {
+    const moved = edges.sample(x, z);
+    const [u, v] = moved ? [x + edges.sx, z + edges.sy] : [x, z];
+    return foot(Math.floor(u), Math.floor(v), u, v) ?? field.groundAt(u, v);
+  };
+  const { step, least } = STOREY_LOOK.wall.thread;
+  const threads = new Map<string, ThreadPoint[][]>();
+  for (const { id, rows, stops = [] } of field.def.walls ?? []) {
+    const out: ThreadPoint[][] = [];
+    for (const [ax, az, bx, bz] of stops) {
+      const long = Math.hypot(bx - ax, bz - az);
+      const [ux, uz] = [(bx - ax) / long, (bz - az) / long];
+      const nodes = new Map<string, { t: number; at: Point3 }>();
+      const add = (x: number, z: number): void => {
+        const at = move([x, field.groundAt(x, z), z]);
+        const t = (at[0] - ax) * ux + (at[2] - az) * uz;
+        if (t >= -step && t <= long + step) nodes.set(`${String(x)} ${String(z)}`, { t, at });
+      };
+      const near = new Set(
+        rows.flatMap(([x0, y, n]) =>
+          Array.from({ length: n + 2 }, (_, k) => x0 - 1 + k).flatMap((x) => [
+            (y - 1) * w + x,
+            y * w + x,
+          ]),
+        ),
+      );
+      for (const i of near) {
+        if (road.cells[i] !== 2) continue;
+        const [x, y] = [i % w, Math.floor(i / w)];
+        for (const [k, x0, z0, dx, dz] of [
+          [i - 1, x, y, 0, 1],
+          [i + 1, x + 1, y, 0, 1],
+          [i - w, x, y, 1, 0],
+          [i + w, x, y + 1, 1, 0],
+        ] as const)
+          if (road.cells[k] === 1) for (const t of [0, 0.5, 1]) add(x0 + dx * t, z0 + dz * t);
+      }
+      const ordered = [...nodes.values()].sort((p, q) => p.t - q.t);
+      let line: ThreadPoint[] = [];
+      let last = Number.NEGATIVE_INFINITY;
+      const close = (): void => {
+        if (line.length * step >= least) out.push(line);
+        line = [];
+      };
+      for (const { t, at } of ordered) {
+        if (t - last < step) continue;
+        if (t - last > 3) close();
+        last = t;
+        line.push({ x: at[0], y: at[1], z: at[2], nx: -uz, nz: ux });
+      }
+      close();
+    }
+    // Deux traits qui se suivent (la route plie): un seul fil.
+    const joined: ThreadPoint[][] = [];
+    for (const line of out.sort((p, q) => (p[0]?.x ?? 0) - (q[0]?.x ?? 0))) {
+      const before = joined.at(-1);
+      const [a, b] = [before?.at(-1), line[0]];
+      if (before === undefined || a === undefined || b === undefined) joined.push([...line]);
+      else if (Math.hypot(a.x - b.x, a.z - b.z) < 3)
+        before.push(...line.filter((p) => (p.x - a.x) * a.nz - (p.z - a.z) * a.nx > 0));
+      else joined.push([...line]);
+    }
+    if (joined.length > 0) threads.set(id, joined);
+  }
+  return { move, threads, ground, foot };
+}
+
+/** Une face plane tournée vers `toward`, quel que soit l'ordre de ses points. */
+function facing(
+  builder: GeometryBuilder,
+  points: readonly [Point3, Point3, Point3, Point3],
+  toward: Point3,
+  tint: Color,
+): void {
+  const n = faceNormal(points[0], points[1], points[2]);
+  const right = n[0] * toward[0] + n[1] * toward[1] + n[2] * toward[2] > 0;
+  polygon(builder, right ? points : [...points].reverse(), tint);
+}
+
+/** Le mur d'un fil, tronçon par tronçon: couronnement, face en fruit, chant du côté de la route. */
+function threadWall(
+  builder: GeometryBuilder,
+  color: Color,
+  line: readonly ThreadPoint[],
+  parapet: number,
+  ground: RoadWalls['ground'],
+  inside: (x: number, y: number) => boolean,
+): void {
+  const w = STOREY_LOOK.wall;
+  const { cope, foot, reach } = w.thread;
+  const lift = Math.max(w.coping, parapet);
+  const cuts = line.map((p) => {
+    const out = (d: number, y: number): Point3 => [p.x + p.nx * d, y, p.z + p.nz * d];
+    // Le pied descend jusqu'au plus bas du sol devant lui.
+    const low = Math.min(...reach.map((d) => ground(p.x + p.nx * d, p.z + p.nz * d)), p.y);
+    return {
+      inner: out(0, p.y + lift),
+      under: out(0, p.y - w.bury),
+      crest: out(cope, p.y + lift),
+      lip: out(cope, p.y),
+      foot: out(foot, low - w.bury),
+      back: out(0, low - w.bury),
+    };
+  });
+  line.forEach((p, k) => {
+    const [a, b, q] = [cuts[k], cuts[k + 1], line[k + 1]];
+    const toward: Point3 = [p.nx, 0, p.nz];
+    // Les deux bouts se ferment d'une joue.
+    for (const [end, sign] of [
+      [k === 0, -1],
+      [k === line.length - 1, 1],
+    ] as const)
+      if (end && a !== undefined && inside(p.x, p.z)) {
+        builder.setInk(LAYER.wall);
+        color.set(w.color);
+        const side: Point3 = [p.nz * sign, 0, -p.nx * sign];
+        facing(builder, [a.inner, a.crest, a.foot, a.back], side, color);
+      }
+    if (a === undefined || b === undefined || q === undefined) return;
+    if (!inside((p.x + q.x) / 2, (p.z + q.z) / 2)) return;
+    builder.setInk(LAYER.face);
+    color.set(w.copingColor);
+    facing(builder, [a.inner, b.inner, b.crest, a.crest], [0, 1, 0], color);
+    facing(builder, [a.inner, b.inner, b.under, a.under], [-p.nx, 0, -p.nz], color);
+    facing(builder, [a.crest, b.crest, b.lip, a.lip], toward, color);
+    builder.setInk(LAYER.wall);
+    color.set(w.color);
+    facing(builder, [a.lip, b.lip, b.foot, a.foot], toward, color);
+  });
+}
+
+/**
+ * Le sol au pied d'un mur de route: une bande tendue sur le même fil, qui part de sous le mur et
+ * passe juste sous l'herbe voisine. Les cases du mur n'ont pas de sol à elles.
+ */
+function footBand(
+  builder: GeometryBuilder,
+  color: Color,
+  line: readonly ThreadPoint[],
+  ground: RoadWalls['ground'],
+  inside: (x: number, y: number) => boolean,
+): void {
+  const { band, under } = STOREY_LOOK.wall.thread;
+  color.set('#ffffff');
+  const at = (p: ThreadPoint, d: number): Point3 => {
+    const [x, z] = [p.x + p.nx * d, p.z + p.nz * d];
+    return [x, ground(x, z) - under, z];
+  };
+  line.forEach((p, k) => {
+    const q = line[k + 1];
+    if (q === undefined || !inside((p.x + q.x) / 2, (p.z + q.z) / 2)) return;
+    for (let n = 0; n + 1 < band.length; n++) {
+      const [d, e] = [band[n] ?? 0, band[n + 1] ?? 0];
+      facing(builder, [at(p, d), at(q, d), at(q, e), at(p, e)], [0, 1, 0], color);
+    }
   });
 }
 
@@ -553,6 +795,8 @@ export function storeyGeometry(
   color: Color,
   field: AltitudeField,
   rect: CellRect,
+  /** Murs des routes en biais; absent: chaque mur sur ses cases. */
+  road: RoadWalls | null = null,
 ): BufferGeometry | null {
   const inside = (x: number, y: number): boolean =>
     x >= rect.x0 && x < rect.x1 && y >= rect.y0 && y < rect.y1;
@@ -564,15 +808,26 @@ export function storeyGeometry(
     const cells = new Set<number>();
     for (const [x0, y, n] of wall.rows)
       for (let x = x0; x < x0 + n; x++) cells.add(y * field.width + x);
+    const lines = road?.threads.get(wall.id) ?? [];
+    const move = road?.move ?? ((p: Point3): Point3 => p);
+    const threaded = (x: number): boolean =>
+      lines.some((l) => x + 1 > (l[0]?.x ?? 0) && x < (l.at(-1)?.x ?? 0));
+    const own = [...cells].filter((i) => inside(i % field.width, Math.floor(i / field.width)));
+    builder.setInk(LAYER.grass, KIND.ground);
+    if (road !== null)
+      for (const line of lines) footBand(builder, color, line, road.ground, inside);
     builder.piece(inkCode(11 + k, 4));
-    for (const i of cells) {
+    for (const i of own) {
       const x = i % field.width;
       const y = (i - x) / field.width;
-      if (inside(x, y))
-        wallCell(builder, color, field, x, y, wall.parapet, (nx, ny) =>
-          cells.has(ny * field.width + nx),
-        );
+      if (threaded(x)) continue;
+      const isWall = (nx: number, ny: number): boolean =>
+        cells.has(ny * field.width + nx) && !threaded(nx);
+      wallCell(builder, color, field, x, y, wall.parapet, isWall, move);
     }
+    builder.part(null);
+    if (road !== null)
+      for (const line of lines) threadWall(builder, color, line, wall.parapet, road.ground, inside);
   });
   builder.piece(0);
   return builder.build();
@@ -654,26 +909,32 @@ export function storeysFor(map: StoreyMap): Storeys {
   const field = new AltitudeField(map.altitude, map);
   const rise = new FocusRise();
   let roads: EdgeField | null = null;
+  let walls: RoadWalls | null = null;
   // Ce qui est posé lit le point de la grille que montre le sol à cet endroit.
   const shown = <T>(read: (x: number, y: number) => T, x: number, y: number): T =>
     roads?.sample(x, y) === true ? read(x + roads.sx, y + roads.sy) : read(x, y);
-  const standAt = (x: number, y: number): number => shown((u, v) => field.standAt(u, v), x, y);
+  const standAt = (x: number, y: number): number =>
+    shown((u, v) => walls?.foot(Math.floor(u), Math.floor(v), u, v) ?? field.standAt(u, v), x, y);
   return {
     standAt,
+    bent: (x, y) =>
+      Math.abs(
+        field.corner(x, y) +
+          field.corner(x + 1, y + 1) -
+          field.corner(x + 1, y) -
+          field.corner(x, y + 1),
+      ) > STOREY_LOOK.roads.bent,
     walled: (x, y) =>
       shown((u, v) => wallCells(field).has(Math.floor(v) * field.width + Math.floor(u)), x, y),
     roads: (source, paved, build) => {
       const road = roadSource(source, field);
       const edges = build(road, STOREY_LOOK.roads.edges);
       roads = edges;
+      walls = roadWalls(road, edges, field);
       return { field: edges, ...roadPaving(road, edges, paved) };
     },
-    lift: (geometry) => void liftGround(geometry, field, roads),
-    parts: (builder, tint, rect) => {
-      const parts = storeyGeometry(builder, tint, field, rect);
-      if (parts !== null && roads !== null) slideAlong(parts, roads);
-      return parts;
-    },
+    lift: (geometry) => void liftGround(geometry, field, roads, walls),
+    parts: (builder, tint, rect) => storeyGeometry(builder, tint, field, rect, walls),
     seat: (id) => {
       const building = map.buildings?.[id];
       return building === undefined ? 0 : seatOf(building, field);

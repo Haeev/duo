@@ -126,6 +126,53 @@ describe('la rame visée', () => {
     layer.dispose();
   });
 
+  it('le trait se cache tant que la caisse de cette portière est effacée, même à demi, et revient avec elle', () => {
+    const sim = inTown(content, h(10, 18));
+    const layer = layerOf();
+    show(layer, sim, h(10, 18));
+    const quay = layer.current().find((r) => r.line === 'ceinture' && r.phase === 'stopped');
+    const line = content.time.trams[HAUTEFONTE]?.lines.ceinture;
+    if (quay === undefined || line === undefined) throw new Error('rame');
+    const doors: DoorSpot[] = [];
+    eachDoor(line, quay, TRAMWAY.doorSide, (door) => doors.push({ ...door }));
+    let rim: Object3D | undefined;
+    layer.aimable('tram-ceinture-gare')?.object.traverse((o) => (rim = o));
+    // Une portière de chaque caisse: c'est la sienne qui compte.
+    for (const door of [doors[0], doors[3]]) {
+      if (door === undefined) throw new Error('portière');
+      const at = [{ x: door.x + door.nx, y: 0, z: door.y + door.ny }];
+      const hull = quay.vehicles.find((v) => Math.abs(v.y - door.y) < v.front);
+      const car = near(layer, hull?.y ?? 0);
+      const opacity = (): number => {
+        let least = 1;
+        car?.traverse((o) => {
+          if (isMesh(o) && !Array.isArray(o.material) && o.material.colorWrite)
+            least = Math.min(least, o.material.transparent ? o.material.opacity : 1);
+        });
+        return least;
+      };
+      const full = opacity();
+      const seen: boolean[] = [];
+      const halves: number[] = [];
+      // La caméra fait lentement le tour, du quai (180 images) à l'autre côté de la rame, et revient.
+      for (let i = 0; i <= 360; i += 1) {
+        const turn = (Math.PI * (i <= 180 ? i : 360 - i)) / 180;
+        const look = { x: 0.64 * Math.cos(turn) * door.nx, y: 0.77, z: 0.64 * Math.sin(turn) };
+        layer.update(1 / 60, at, look);
+        const now = opacity();
+        if (now < full) halves.push(now);
+        expect(rim?.visible, `image ${String(i)}`).toBe(now >= full);
+        seen.push(rim?.visible === true);
+      }
+      expect(halves.length).toBeGreaterThan(0);
+      // Il s'en va une fois et revient une fois: aucun clignotement.
+      expect(seen[0]).toBe(true);
+      expect(seen.at(-1)).toBe(true);
+      expect(seen.filter((v, i) => i > 0 && v !== seen[i - 1])).toHaveLength(2);
+    }
+    layer.dispose();
+  });
+
   it('une rame garde son exemplaire tant qu’elle se voit, quand l’autre disparaît', () => {
     const sim = inTown(content, h(10, 17));
     const layer = layerOf();
