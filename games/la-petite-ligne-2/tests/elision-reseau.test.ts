@@ -2,9 +2,14 @@
 // d'incompatibilité et reprise d'une sauvegarde partagent la règle de `src/elision.ts`.
 import { describe, expect, it } from 'vitest';
 import { fill } from '../src/elision';
+import { DATA_SCHEMA } from '../src/etat/monde';
+import { fill as fillInterface } from '../src/interface/textes';
 import { COMPAT_TEXTS, compatText } from '../src/reseau/compatibilite';
-import { fillText, SAVE_TEXTS } from '../src/sauvegarde/textes';
+import { restoreWorld } from '../src/sauvegarde/sauvegarde';
+import { gameContent, MEMBERS } from './aides';
+import { livedWorld } from './aides-sauvegarde';
 
+const content = gameContent();
 const NAMES = [
   ['Ada', 'd’Ada'],
   ['Élise', 'd’Élise'],
@@ -23,9 +28,15 @@ describe('le prénom de l’autre après « de »', () => {
   });
 
   it.each(NAMES)('%s: place reprise dans une sauvegarde', (previous, said) => {
-    expect(fillText(SAVE_TEXTS.replacedGuest, { name: 'Zoé', previous })).toContain(
-      `Zoé prend la place ${said}.`,
-    );
+    const world = livedWorld(content);
+    world.players[1].name = previous;
+    const loaded = { dataSchema: DATA_SCHEMA, data: JSON.parse(JSON.stringify(world)) as unknown };
+    const back = restoreWorld(content, loaded, [MEMBERS[0], { id: 'membre-c', name: 'Zoé' }]);
+    expect(back.notice?.message).toContain(`Zoé prend la place ${said}.`);
+  });
+
+  it('l’interface remplit ses textes par la même fonction', () => {
+    expect(fillInterface).toBe(fill);
   });
 
   it('un prénom s’écrit tel quel, une clé sans valeur reste', () => {

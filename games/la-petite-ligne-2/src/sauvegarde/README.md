@@ -53,6 +53,6 @@ Budget d'essai: 524 288 octets. Mur: 1 048 576 (`saves.maxBytes`); au-delà, Duo
 | Partie (`tests/tailles-reelles.test.ts`)                           | Octets  | Sans l'omission |
 | ------------------------------------------------------------------ | ------- | --------------- |
 | tout fait en trente jours, chaque lieu au plus lourd, lieux livrés | 430 322 | 448 476         |
-| la même, avec Hautefonte montée                                    | 498 463 | 533 764         |
+| la même, avec Hautefonte montée                                    | 499 336 | 534 637         |
 
 Une vraie partie de la 0.24.0 pèse 36 à 60 Ko écrite en entier; l'omission lui ôte 17 à 18 Ko. Durée d'une écriture (fabriquer, sérialiser, encoder; médiane de 300, machine de développement): 0,2 à 0,4 ms pour une vraie partie, 2,1 à 2,3 ms au pire, 4,2 ms avec la pesée. Relecture et contrôle d'une partie fabriquée de 10 lieux: environ 26 ms.

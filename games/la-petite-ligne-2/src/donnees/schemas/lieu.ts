@@ -39,8 +39,10 @@ export const TILE_SIZE = 32;
 /** Côté maximal d'un intérieur, en cases (ADR 0022). */
 export const INTERIOR_MAX_SIDE = 64;
 /**
- * Meubles à briques posés par la carte d'un lieu, intérieurs compris (ADR 0022): leur état part
- * dans la tranche « lieu », dont ce plafond tient le budget (`tests/grands-lieux.test.ts`).
+ * Meubles à état posés par la carte d'un lieu, intérieurs compris (ADR 0022). Il tenait la tranche
+ * « lieu » en un seul message; elle part par morceaux depuis M3. Il borne ce qui grossit vraiment en
+ * jeu: les morceaux d'une révision et la sauvegarde, mesurés lieu par lieu avec le vrai contenu
+ * (`tests/tailles-reelles.test.ts`). Un meuble sans état ne compte pas: la sauvegarde l'omet.
  */
 export const PLACE_BRICK_OBJECTS_MAX = 400;
 import { FishingSpotSchema } from './peche';
