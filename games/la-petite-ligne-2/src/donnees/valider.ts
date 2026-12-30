@@ -23,6 +23,7 @@ import { validateFarmContent } from '../simulation/elevage/valider';
 import type { Condition, Effect } from './schemas/regles';
 import type { RailVehicleDef } from './schemas/vehicule';
 import { lineOf } from '../simulation/vehicules/voie';
+import { initialBrickStates } from '../etat/briques';
 import { BOND_KEY_PREFIX_LENGTH } from '../etat/progression';
 import { validateDialogueTexts } from '../simulation/dialogues/valider';
 import { validateVillagerLives } from '../simulation/habitants/valider';
@@ -721,10 +722,12 @@ function checkLargePlace(content: Content, place: PlaceContent, problems: string
     for (const c of door.opens ?? []) checkCondition(content, c, where, problems);
   }
   const objectIds = new Set(map.objects.map((o) => o.id));
-  const withBricks = map.objects.filter((o) => (content.props[o.type]?.bricks.length ?? 0) > 0);
-  if (withBricks.length > PLACE_BRICK_OBJECTS_MAX)
+  const withState = map.objects.filter(
+    (o) => Object.keys(initialBrickStates(content.props[o.type]?.bricks ?? [])).length > 0,
+  );
+  if (withState.length > PLACE_BRICK_OBJECTS_MAX)
     problems.push(
-      `${at}: ${String(withBricks.length)} meubles à briques, ${String(PLACE_BRICK_OBJECTS_MAX)} au plus (budget de la tranche « lieu »)`,
+      `${at}: ${String(withState.length)} meubles à état, ${String(PLACE_BRICK_OBJECTS_MAX)} au plus (ils voyagent et se sauvegardent)`,
     );
   const locks = map.locks ?? {};
   for (const [id, lock] of Object.entries(locks)) {

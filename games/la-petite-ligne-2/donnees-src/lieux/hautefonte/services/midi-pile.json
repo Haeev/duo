@@ -2,6 +2,7 @@
   "schema": 1,
   "id": "midi-pile",
   "name": "Midi pile",
+  "where": "à la brasserie",
   "keeper": "leonce",
   "interior": "brasserie",
   "from": 720,

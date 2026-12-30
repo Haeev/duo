@@ -22,6 +22,7 @@ import {
   FastSchema,
   GuestInputSchema,
   SDK_MESSAGE_BYTES,
+  SERVICE_HANDS,
   SLICE_EVERY_TICKS,
   SLICE_KEEPALIVE_TICKS,
   SLICE_SCHEMAS,
@@ -275,6 +276,16 @@ export function createHost(
     return true;
   }
 
+  /**
+   * Les mains d'un joueur ont changé dans le service (Midi pile) depuis le dernier envoi du lieu: il
+   * part au pas même. L'invité perdait sinon ses appuis jusqu'à 0,17 s après la fin d'un geste.
+   */
+  function handsMoved(): boolean {
+    const now = sim.world.places[sim.world.common.place]?.service;
+    const known = sentPlace?.state.service;
+    return SERVICE_HANDS.some((f) => JSON.stringify(now?.[f]) !== JSON.stringify(known?.[f]));
+  }
+
   /** Envoie une tranche; faux: rien n'est parti (message au-delà de la limite du SDK). */
   function trySlice(slice: Slice, full: boolean): boolean {
     // Un cas par tranche: chaque canal garde le type exact de son message.
@@ -357,7 +368,11 @@ export function createHost(
         const due = tick - sent[slice].tick;
         const changed = sim.revisions[slice] !== sent[slice].revision;
         if (due >= SLICE_KEEPALIVE_TICKS) sendSlice(slice, fullDue(slice, tick));
-        else if (changed && due >= SLICE_EVERY_TICKS[slice]) sendSlice(slice);
+        else if (
+          changed &&
+          (due >= SLICE_EVERY_TICKS[slice] || (slice === 'place' && handsMoved()))
+        )
+          sendSlice(slice);
       }
       return sim.events;
     },
