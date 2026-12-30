@@ -5,24 +5,10 @@
   "title": "La veille du toit",
   "giver": "basile",
   "requires": [
-    {
-      "type": "quest_step",
-      "quest": "faire-connaissance",
-      "step": "recolle"
-    },
-    {
-      "type": "quest_step",
-      "quest": "le-train-de-5h12",
-      "step": "debroussailler"
-    }
+    { "type": "quest_step", "quest": "faire-connaissance", "step": "recolle" },
+    { "type": "quest_step", "quest": "le-train-de-5h12", "step": "debroussailler" }
   ],
-  "until": [
-    {
-      "type": "quest_step",
-      "quest": "le-train-de-5h12",
-      "step": "nuit-pension"
-    }
-  ],
+  "until": [{ "type": "quest_step", "quest": "le-train-de-5h12", "step": "nuit-pension" }],
   "chapters": [
     {
       "id": "onze-noeuds",
@@ -32,151 +18,59 @@
           "id": "corde",
           "objective": "Basile pose votre toit demain, et il lui manque les mesures: passe à son atelier.",
           "doneText": "Basile a confié sa corde à nœuds.",
-          "target": {
-            "villager": "basile"
-          },
+          "target": { "villager": "basile" },
           "after": [],
-          "done": [
-            {
-              "type": "talked",
-              "dialogue": "basile-corde",
-              "node": "fin"
-            }
-          ],
+          "done": [{ "type": "talked", "dialogue": "basile-corde", "node": "fin" }],
           "together": false,
           "onStart": [
-            {
-              "type": "remember",
-              "key": "aubrune.veille.corde",
-              "value": "ouvert",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.veille.corde", "value": "ouvert", "by": "duo" }
           ],
           "onDone": [
-            {
-              "type": "remember",
-              "key": "aubrune.veille.corde",
-              "value": "fait",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.veille.corde", "value": "fait", "by": "duo" }
           ]
         },
         {
           "id": "longueur",
           "objective": "La corde a deux bouts: l'un au coin de la maison près de la porte, côté jardin, l'autre au bout du même mur.",
           "doneText": "Le mur du jardin fait onze nœuds.",
-          "target": {
-            "point": "jd"
-          },
+          "target": { "point": "jd" },
           "after": ["corde"],
           "done": [
-            {
-              "type": "reach",
-              "point": "jd",
-              "radius": 1.5,
-              "who": "one"
-            },
-            {
-              "type": "reach",
-              "point": "maison-coin-so",
-              "radius": 1.5,
-              "who": "one"
-            }
+            { "type": "reach", "point": "jd", "radius": 1.5, "who": "one" },
+            { "type": "reach", "point": "maison-coin-so", "radius": 1.5, "who": "one" }
           ],
           "together": false,
-          "onStart": [
-            {
-              "type": "remember",
-              "key": "aubrune.veille.longueur",
-              "value": "ouvert",
-              "by": "duo"
-            }
-          ],
-          "onDone": [
-            {
-              "type": "remember",
-              "key": "aubrune.veille.longueur",
-              "value": "fait",
-              "by": "duo"
-            }
-          ]
+          "onStart": [],
+          "onDone": []
         },
         {
           "id": "pignon",
           "objective": "Au pignon maintenant: l'un reste au coin du jardin, l'autre tend la corde jusqu'au coin de la Grand-Route.",
           "doneText": "Le pignon fait huit nœuds.",
-          "target": {
-            "point": "maison-coin-ne"
-          },
+          "target": { "point": "maison-coin-ne" },
           "after": ["longueur"],
           "done": [
-            {
-              "type": "reach",
-              "point": "jd",
-              "radius": 1.5,
-              "who": "one"
-            },
-            {
-              "type": "reach",
-              "point": "maison-coin-ne",
-              "radius": 1.5,
-              "who": "one"
-            }
+            { "type": "reach", "point": "jd", "radius": 1.5, "who": "one" },
+            { "type": "reach", "point": "maison-coin-ne", "radius": 1.5, "who": "one" }
           ],
           "together": false,
-          "onStart": [
-            {
-              "type": "remember",
-              "key": "aubrune.veille.pignon",
-              "value": "ouvert",
-              "by": "duo"
-            }
-          ],
-          "onDone": [
-            {
-              "type": "remember",
-              "key": "aubrune.veille.pignon",
-              "value": "fait",
-              "by": "duo"
-            }
-          ]
+          "onStart": [],
+          "onDone": []
         },
         {
           "id": "mesures",
           "objective": "Rapporte les deux mesures à Basile: le mur du jardin, puis le pignon.",
           "doneText": "Basile a ses mesures, le toit sera droit.",
-          "target": {
-            "villager": "basile"
-          },
+          "target": { "villager": "basile" },
           "after": ["pignon"],
-          "done": [
-            {
-              "type": "remembered",
-              "key": "aubrune.veille.mesures-dites"
-            }
-          ],
+          "done": [{ "type": "remembered", "key": "aubrune.veille.mesures-dites" }],
           "together": false,
           "onStart": [
-            {
-              "type": "remember",
-              "key": "aubrune.veille.mesures",
-              "value": "ouvert",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.veille.mesures", "value": "ouvert", "by": "duo" }
           ],
           "onDone": [
-            {
-              "type": "remember",
-              "key": "aubrune.veille.mesures",
-              "value": "fait",
-              "by": "duo"
-            },
-            {
-              "type": "change_bond",
-              "villager": "basile",
-              "points": 10,
-              "to": "duo"
-            }
+            { "type": "remember", "key": "aubrune.veille.mesures", "value": "fait", "by": "duo" },
+            { "type": "change_bond", "villager": "basile", "points": 10, "to": "duo" }
           ]
         }
       ]
@@ -189,33 +83,15 @@
           "id": "paniers",
           "objective": "Achille a deux pains en retard et un seul Achille: passe au fournil.",
           "doneText": "Achille a confié deux pains à livrer.",
-          "target": {
-            "villager": "achille"
-          },
+          "target": { "villager": "achille" },
           "after": [],
-          "done": [
-            {
-              "type": "talked",
-              "dialogue": "achille-paniers",
-              "node": "fin"
-            }
-          ],
+          "done": [{ "type": "talked", "dialogue": "achille-paniers", "node": "fin" }],
           "together": false,
           "onStart": [
-            {
-              "type": "remember",
-              "key": "aubrune.veille.paniers",
-              "value": "ouvert",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.veille.paniers", "value": "ouvert", "by": "duo" }
           ],
           "onDone": [
-            {
-              "type": "remember",
-              "key": "aubrune.veille.paniers",
-              "value": "fait",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.veille.paniers", "value": "fait", "by": "duo" }
           ]
         },
         {
@@ -224,11 +100,7 @@
           "objectives": [
             {
               "when": [
-                {
-                  "type": "remembered",
-                  "key": "aubrune.veille.porte-ambroise",
-                  "of": "actor"
-                }
+                { "type": "remembered", "key": "aubrune.veille.porte-ambroise", "of": "actor" }
               ],
               "text": "Tu as servi Ambroise. Le pain de Firmin est pour ta moitié.",
               "target": null
@@ -236,16 +108,9 @@
           ],
           "doneText": "Firmin a son pain, et une réponse pour Achille.",
           "readHint": false,
-          "target": {
-            "villager": "firmin"
-          },
+          "target": { "villager": "firmin" },
           "after": ["paniers"],
-          "done": [
-            {
-              "type": "remembered",
-              "key": "aubrune.veille.pain-firmin-livre"
-            }
-          ],
+          "done": [{ "type": "remembered", "key": "aubrune.veille.pain-firmin-livre" }],
           "together": false,
           "onStart": [
             {
@@ -270,11 +135,7 @@
           "objectives": [
             {
               "when": [
-                {
-                  "type": "remembered",
-                  "key": "aubrune.veille.porte-firmin",
-                  "of": "actor"
-                }
+                { "type": "remembered", "key": "aubrune.veille.porte-firmin", "of": "actor" }
               ],
               "text": "Tu as servi Firmin. Le pain d'Ambroise est pour ta moitié.",
               "target": null
@@ -282,16 +143,9 @@
           ],
           "doneText": "Ambroise a son pain, et une réponse pour Achille.",
           "readHint": false,
-          "target": {
-            "villager": "ambroise"
-          },
+          "target": { "villager": "ambroise" },
           "after": ["paniers"],
-          "done": [
-            {
-              "type": "remembered",
-              "key": "aubrune.veille.pain-ambroise-livre"
-            }
-          ],
+          "done": [{ "type": "remembered", "key": "aubrune.veille.pain-ambroise-livre" }],
           "together": false,
           "onStart": [
             {
@@ -316,49 +170,27 @@
           "objectives": [
             {
               "when": [
-                {
-                  "type": "remembered",
-                  "key": "aubrune.veille.porte-firmin",
-                  "of": "actor"
-                },
-                {
-                  "type": "remembered",
-                  "key": "aubrune.veille.reponse-firmin"
-                }
+                { "type": "remembered", "key": "aubrune.veille.porte-firmin", "of": "actor" },
+                { "type": "remembered", "key": "aubrune.veille.reponse-firmin" }
               ],
               "text": "Achille a la réponse de Firmin. Celle d'Ambroise, c'est à ta moitié de la répéter.",
               "target": null
             },
             {
               "when": [
-                {
-                  "type": "remembered",
-                  "key": "aubrune.veille.porte-ambroise",
-                  "of": "actor"
-                },
-                {
-                  "type": "remembered",
-                  "key": "aubrune.veille.reponse-ambroise"
-                }
+                { "type": "remembered", "key": "aubrune.veille.porte-ambroise", "of": "actor" },
+                { "type": "remembered", "key": "aubrune.veille.reponse-ambroise" }
               ],
               "text": "Achille a la réponse d'Ambroise. Celle de Firmin, c'est à ta moitié de la répéter.",
               "target": null
             }
           ],
           "doneText": "Achille a ses deux réponses, et la tête haute.",
-          "target": {
-            "villager": "achille"
-          },
+          "target": { "villager": "achille" },
           "after": ["pain-firmin", "pain-ambroise"],
           "done": [
-            {
-              "type": "remembered",
-              "key": "aubrune.veille.reponse-firmin"
-            },
-            {
-              "type": "remembered",
-              "key": "aubrune.veille.reponse-ambroise"
-            }
+            { "type": "remembered", "key": "aubrune.veille.reponse-firmin" },
+            { "type": "remembered", "key": "aubrune.veille.reponse-ambroise" }
           ],
           "together": false,
           "onStart": [
@@ -370,18 +202,8 @@
             }
           ],
           "onDone": [
-            {
-              "type": "remember",
-              "key": "aubrune.veille.reponses",
-              "value": "fait",
-              "by": "duo"
-            },
-            {
-              "type": "change_bond",
-              "villager": "achille",
-              "points": 10,
-              "to": "duo"
-            }
+            { "type": "remember", "key": "aubrune.veille.reponses", "value": "fait", "by": "duo" },
+            { "type": "change_bond", "villager": "achille", "points": 10, "to": "duo" }
           ]
         }
       ]

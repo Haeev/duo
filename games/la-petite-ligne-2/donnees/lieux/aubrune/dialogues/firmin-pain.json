@@ -4,25 +4,14 @@
   "villager": "firmin",
   "priority": 62,
   "when": [
+    { "type": "remembered", "key": "aubrune.veille.pain-firmin", "equals": "ouvert" },
     {
-      "type": "remembered",
-      "key": "aubrune.veille.pain-firmin",
-      "equals": "ouvert"
+      "type": "not",
+      "condition": { "type": "remembered", "key": "aubrune.veille.pain-firmin-livre" }
     },
     {
       "type": "not",
-      "condition": {
-        "type": "remembered",
-        "key": "aubrune.veille.pain-firmin-livre"
-      }
-    },
-    {
-      "type": "not",
-      "condition": {
-        "type": "remembered",
-        "key": "aubrune.veille.porte-ambroise",
-        "of": "actor"
-      }
+      "condition": { "type": "remembered", "key": "aubrune.veille.porte-ambroise", "of": "actor" }
     }
   ],
   "once": null,

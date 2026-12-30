@@ -4,26 +4,15 @@
   "villager": "achille",
   "priority": 62,
   "when": [
-    {
-      "type": "remembered",
-      "key": "aubrune.veille.reponses",
-      "equals": "ouvert"
-    },
+    { "type": "remembered", "key": "aubrune.veille.reponses", "equals": "ouvert" },
     {
       "type": "not",
-      "condition": {
-        "type": "remembered",
-        "key": "aubrune.veille.reponse-ambroise"
-      }
+      "condition": { "type": "remembered", "key": "aubrune.veille.reponse-ambroise" }
     },
     {
       "type": "any",
       "conditions": [
-        {
-          "type": "remembered",
-          "key": "aubrune.veille.porte-ambroise",
-          "of": "actor"
-        },
+        { "type": "remembered", "key": "aubrune.veille.porte-ambroise", "of": "actor" },
         {
           "type": "not",
           "condition": {
@@ -47,11 +36,7 @@
     "don": {
       "kind": "effects",
       "effects": [
-        {
-          "type": "give_item",
-          "item": "pain",
-          "count": 1
-        },
+        { "type": "give_item", "item": "pain", "count": 1 },
         {
           "type": "remember",
           "key": "aubrune.veille.reponse-ambroise",

@@ -3,13 +3,7 @@
   "id": "achille-paniers",
   "villager": "achille",
   "priority": 62,
-  "when": [
-    {
-      "type": "remembered",
-      "key": "aubrune.veille.paniers",
-      "equals": "ouvert"
-    }
-  ],
+  "when": [{ "type": "remembered", "key": "aubrune.veille.paniers", "equals": "ouvert" }],
   "once": null,
   "start": "n1",
   "nodes": {

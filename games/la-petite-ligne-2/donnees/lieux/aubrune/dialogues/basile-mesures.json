@@ -4,18 +4,8 @@
   "villager": "basile",
   "priority": 62,
   "when": [
-    {
-      "type": "remembered",
-      "key": "aubrune.veille.mesures",
-      "equals": "ouvert"
-    },
-    {
-      "type": "not",
-      "condition": {
-        "type": "remembered",
-        "key": "aubrune.veille.mesures-dites"
-      }
-    }
+    { "type": "remembered", "key": "aubrune.veille.mesures", "equals": "ouvert" },
+    { "type": "not", "condition": { "type": "remembered", "key": "aubrune.veille.mesures-dites" } }
   ],
   "once": null,
   "start": "n1",
@@ -62,17 +52,8 @@
     "don": {
       "kind": "effects",
       "effects": [
-        {
-          "type": "give_item",
-          "item": "planche",
-          "count": 2
-        },
-        {
-          "type": "remember",
-          "key": "aubrune.veille.mesures-dites",
-          "value": true,
-          "by": "duo"
-        }
+        { "type": "give_item", "item": "planche", "count": 2 },
+        { "type": "remember", "key": "aubrune.veille.mesures-dites", "value": true, "by": "duo" }
       ],
       "next": "fin",
       "already": "deja"

@@ -4,25 +4,14 @@
   "villager": "ambroise",
   "priority": 62,
   "when": [
+    { "type": "remembered", "key": "aubrune.veille.pain-ambroise", "equals": "ouvert" },
     {
-      "type": "remembered",
-      "key": "aubrune.veille.pain-ambroise",
-      "equals": "ouvert"
+      "type": "not",
+      "condition": { "type": "remembered", "key": "aubrune.veille.pain-ambroise-livre" }
     },
     {
       "type": "not",
-      "condition": {
-        "type": "remembered",
-        "key": "aubrune.veille.pain-ambroise-livre"
-      }
-    },
-    {
-      "type": "not",
-      "condition": {
-        "type": "remembered",
-        "key": "aubrune.veille.porte-firmin",
-        "of": "actor"
-      }
+      "condition": { "type": "remembered", "key": "aubrune.veille.porte-firmin", "of": "actor" }
     }
   ],
   "once": null,

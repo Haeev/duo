@@ -4,26 +4,15 @@
   "villager": "achille",
   "priority": 62,
   "when": [
-    {
-      "type": "remembered",
-      "key": "aubrune.veille.reponses",
-      "equals": "ouvert"
-    },
+    { "type": "remembered", "key": "aubrune.veille.reponses", "equals": "ouvert" },
     {
       "type": "not",
-      "condition": {
-        "type": "remembered",
-        "key": "aubrune.veille.reponse-firmin"
-      }
+      "condition": { "type": "remembered", "key": "aubrune.veille.reponse-firmin" }
     },
     {
       "type": "any",
       "conditions": [
-        {
-          "type": "remembered",
-          "key": "aubrune.veille.porte-firmin",
-          "of": "actor"
-        },
+        { "type": "remembered", "key": "aubrune.veille.porte-firmin", "of": "actor" },
         {
           "type": "not",
           "condition": {
@@ -47,17 +36,8 @@
     "don": {
       "kind": "effects",
       "effects": [
-        {
-          "type": "give_item",
-          "item": "pain",
-          "count": 1
-        },
-        {
-          "type": "remember",
-          "key": "aubrune.veille.reponse-firmin",
-          "value": true,
-          "by": "duo"
-        }
+        { "type": "give_item", "item": "pain", "count": 1 },
+        { "type": "remember", "key": "aubrune.veille.reponse-firmin", "value": true, "by": "duo" }
       ],
       "next": "fin",
       "already": "deja"

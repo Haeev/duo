@@ -3,13 +3,7 @@
   "id": "basile-corde",
   "villager": "basile",
   "priority": 62,
-  "when": [
-    {
-      "type": "remembered",
-      "key": "aubrune.veille.corde",
-      "equals": "ouvert"
-    }
-  ],
+  "when": [{ "type": "remembered", "key": "aubrune.veille.corde", "equals": "ouvert" }],
   "once": null,
   "start": "n1",
   "nodes": {
