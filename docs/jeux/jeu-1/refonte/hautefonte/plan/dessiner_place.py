@@ -26,7 +26,9 @@ CENTRE = (121, 363)
 BANDES = [(111, 354, 3, 18), (128, 354, 3, 18)]
 # id: (type, x, y, rotation, voir, faire, toucher, à remettre, pourquoi)
 POSES = {
-    'monument': ('monument', 121, 363, 0, 1, 1, 1, '', "le centre de la place: une fontaine de 6 m, une figure de bronze qui lève une lanterne allumée la nuit; on se donne rendez-vous dessous"),
+    'monument': ('monument', 121, 363, 0, 1, 1, 1, '', "le centre de la place, où l'on se donne rendez-vous. GESTE 1, brique `relieve` (« Se débarbouiller », celle des autres fontaines): on sort du train, on se lave les mains et la figure"),
+    'colonne-centre': ('colonne-d-affiches', 114.5, 352, 0, 1, 0, 1, '', "brique `read`: on lit ce qui se joue ce soir; à gauche en sortant du porche, elle tient avec l'horloge la porte de la place, hors des deux flux"),
+    'horloge-centre': ('horloge-sur-pied', 127.5, 351.5, 0, 1, 0, 0, '', "l'heure à quatre cadrans et ses globes allumés: à droite en sortant du porche, elle éclaire la moitié nord et ferme son vide de la nuit"),
     'banc-centre-n': ('banc-de-ville', 121, 356.5, 2, 0, 0, 1, '', "tourné vers le porche: on y attend celui qui descend du train"),
     'banc-centre-s': ('banc-de-ville', 121, 369.5, 0, 0, 0, 1, '', "tourné vers la rue de la Lampisterie: on y attend quelqu'un qui en vient"),
     'banc-bande-e-1': ('banc', 128.5, 359.5, 3, 0, 0, 1, 'banc-terre-plein-ne, déplacé', "dans une échancrure de la bande plantée, tourné vers l'eau: l'allée garde ses 4 m"),
@@ -34,13 +36,15 @@ POSES = {
     'banc-bande-o-1': ('banc', 113.5, 367, 1, 0, 0, 1, 'banc-terre-plein-s', "en face, tourné vers l'eau; plus au nord, l'abreuvoir garde sa place"),
     'lampe-ne': ('candelabre', 124.5, 357.5, 0, 0, 0, 0, '', "quatre lampes en carré autour de l'eau, au lieu de deux en biais"),
     'lampe-so': ('candelabre', 117.5, 368.5, 0, 0, 0, 0, '', "la quatrième"),
-    'banc-parvis-0': ('banc', 111, 330.5, 0, 0, 0, 1, 'banc-parvis-0', "au pied de la gare, dos à l'aile des bagages"),
-    'banc-parvis-1': ('banc', 134, 330.5, 0, 0, 0, 1, 'banc-parvis-1', "au pied de la gare, à côté des guichets"),
-    'banc-parvis-2': ('banc', 148, 330.5, 0, 0, 0, 1, 'banc-parvis-2', "au pied de la gare, près de la tour"),
-    'banc-place-1': ('banc', 104, 381.5, 2, 0, 0, 1, 'banc-place-1', "au bord sud, tourné vers le hall"),
-    'banc-place-2': ('banc', 136, 381.5, 2, 0, 0, 1, 'banc-place-2', "au bord sud, tourné vers le hall"),
 }
-DEPLACES = {'ville-terre-plein-candelabre-n': (117.5, 357.5), 'ville-terre-plein-candelabre-s': (124.5, 368.5), 'ville-pigeons-place': (121, 374)}
+DEPLACES = {
+    # GESTE 2, brique `shop`: la marchande des quatre-saisons quitte le bord ouest pour le coin de l'eau, où la foule se rejoint.
+    'ville-etal-marchande': (129, 374.5), 'ville-nuit-etal-marchande': (129, 374.5), 'ville-marchande-1': (130.5, 374.5), 'ville-marchande-2': (130.5, 375.5), 'ville-ardoise-marchande': (127, 373.5),
+    # La colonne d'affiches du parvis est déjà à gauche du porche: le plan du quartier vient à droite, face à elle.
+    'ville-plan-place': (127.5, 340),
+    # GESTE 3, brique `perform`: le pupitre quitte le bord ouest pour l'eau; les bancs autour deviennent ceux du public.
+    'pupitre-place-ouest': (117.5, 373.5),
+    'ville-terre-plein-candelabre-n': (117.5, 357.5), 'ville-terre-plein-candelabre-s': (124.5, 368.5), 'ville-pigeons-place': (121, 353)}
 RETIRES = {'borne-fontaine': 'la pompe à bras du milieu: on boit au monument', 'banc-terre-plein-ne': 'déplacé', 'banc-terre-plein-se': 'déplacé'}
 # Foule: les mêmes personnes, d'autres chemins. (id, zone, places aujourd'hui, places proposées, tracé, ce que c'est)
 OUEST, EST = [(116, 355), (116, 371)], [(126, 355), (126, 371)]
@@ -56,7 +60,7 @@ ATTENTES = [
     (105.5, 360, 3, 'la station de fiacres: arrêt de 1 à 4 min sur le chemin neuf (`windows` de foule.json, déjà au moteur)'),
     (104.5, 356.2, 2, 'le brasero du marchand de marrons: le même arrêt, de 8 h à 20 h'),
     (129.5, 334.3, 2, 'le feu des porteurs, le soir: figure `nuit-porteur-2`, dette du lot Foule'),
-    (121, 353.2, 2, 'sous la fontaine, face au porche: ceux qui attendent un train'),
+    (123.6, 354.6, 2, 'au pied de l\'horloge, face au porche: ceux qui attendent un train'),
 ]
 
 
@@ -75,7 +79,7 @@ ELEMENTS, COULOIRS = m.elements_densite, m.couloirs_foule
 
 def elements(proto, etape=False):
     return ELEMENTS(proto, etape) + [
-        {'id': i, 'type': t, 'x': x, 'y': y, 'v': v, 'f': f, 'i': a, 'etat': 'actif', 'manque': [], 'quand': []}
+        {'id': i, 'type': 'fontaine-de-ville' if t == 'monument' else t, 'x': x, 'y': y, 'v': v, 'f': f, 'i': a, 'etat': 'actif', 'manque': [], 'quand': []}
         for i, (t, x, y, _, v, f, a, _, _) in POSES.items() if v or f or a]
 
 
@@ -93,6 +97,29 @@ def couloirs(noeuds):
     return garde, zones
 
 
+CADRES_NORD = [(115, 336), (121, 336), (127, 336), (115, 343), (121, 343), (127, 343), (115, 350), (121, 350), (127, 350)]
+
+
+def moitie_nord(proto, elems):
+    """Entre le porche et l'eau: ce qu'on voit de fixe dans chaque cadre de la caméra du jeu, et le plus grand vide sans la foule."""
+    l = ['| Cadre centré en | ' + ' | '.join(h[0] for h in (('7 h', 420), ('22 h', 1320))) + ' |', '|---|---|---|']
+    for cx, cy in CADRES_NORD:
+        cel = []
+        for minute in (420, 1320):
+            vus = [e for e in elems if (e['v'] or e['f'] or e['i']) and m._actif_a(e, minute) and abs((e['x'] - cx + e['y'] - cy) * 0.7071) <= m.CADRE_TRAVERS and abs((e['x'] - cx - e['y'] + cy) * 0.7071) <= m.CADRE_PROF]
+            noms = {}
+            for e in vus:
+                noms[e['type']] = noms.get(e['type'], 0) + 1
+            cel.append(', '.join('%s%s' % (n.replace('-', ' '), ' x%d' % k if k > 1 else '') for n, k in sorted(noms.items())) or 'rien')
+        l.append('| (%d; %d) | %s |' % (cx, cy, ' | '.join(cel)))
+    pire = []
+    for minute in (420, 1320):
+        la = [e for e in elems if (e['v'] or e['f'] or e['i']) and m._actif_a(e, minute)]
+        pire.append(max((min(math.hypot(e['x'] - x - 0.5, e['y'] - y - 0.5) for e in la), x, y) for x in range(108, 134) for y in range(331, 357)))
+    l.append('| plus grand vide, foule non comptée | ' + ' | '.join('%s m en (%d; %d)' % (m.nombre(d, 1), x, y) for d, x, y in pire) + ' |')
+    return l
+
+
 def mesures():
     avant = m.mesurer_densite(PROTO)
     m.elements_densite, m.couloirs_foule = elements, couloirs
@@ -101,12 +128,17 @@ def mesures():
     l = ['| Place de la Gare | Centres qui tiennent, aujourd\'hui → proposé | Plus grand vide |', '|---|---|---|']
     for lib, _ in m.HEURES_DENSITE:
         a, b = avant['heures'][lib][2]['place'], apres['heures'][lib][2]['place']
-        l.append('| %s | %d → %d %% | %s → %s m |' % (lib, round(100 * a['ok'] / a['centres']), round(100 * b['ok'] / b['centres']), m.nombre(a['vide'][0], 1), m.nombre(b['vide'][0], 1)))
+        l.append('| %s | %d → %d %% | %s → %s m en (%d; %d) |' % (lib, round(100 * a['ok'] / a['centres']), round(100 * b['ok'] / b['centres']), m.nombre(a['vide'][0], 1), m.nombre(b['vide'][0], 1), *b['vide'][1]))
+    a, b = ELEMENTS(PROTO), None
+    m.elements_densite = elements
+    b = m.elements_densite(propose())
+    m.elements_densite = ELEMENTS
+    l += ['', '**La moitié nord aujourd\'hui**, entre le porche et l\'eau:', ''] + moitie_nord(PROTO, a) + ['', '**La moitié nord proposée**:', ''] + moitie_nord(propose(), b)
     return '\n'.join(l)
 
 
 K = 11
-TEINTES = {'fiacre': '#3B2F2A', 'banc': '#8C5A2B', 'candelabre': '#E0A526', 'reverbere': '#E0A526', 'fontaine': '#4F8FA8', 'pompe': '#4F8FA8', 'abreuvoir': '#4F8FA8', 'brasero': '#C0432B'}
+TEINTES = {'fiacre': '#3B2F2A', 'banc': '#8C5A2B', 'candelabre': '#E0A526', 'reverbere': '#E0A526', 'fontaine': '#4F8FA8', 'pompe': '#4F8FA8', 'abreuvoir': '#4F8FA8', 'colonne-d-affiches': '#2F6B4F', 'horloge': '#2B2420', 'etal': '#B5452F', 'pupitre': '#6B4F8A', 'brasero': '#C0432B'}
 TAILLES = {'fiacre': (2, 6), 'banc': (2, 0.8), 'fontaine': (1.7, 1.7)}
 
 
@@ -181,10 +213,13 @@ def panneau(proto, neuf, dx):
             for k in range(n):
                 px, py = P(x - 0.45 * (n - 1) + 0.9 * k, y)
                 o.append('<circle cx="%.1f" cy="%.1f" r="4" fill="#2F4A6B" stroke="#F6F0E2"/>' % (px, py))
+    if neuf:
+        for x, y, t in ((114.5, 350.6, 'affiches'), (128.6, 338.8, 'plan'), (128.5, 350.2, 'horloge'), (130.5, 378, '2. acheter'), (116.5, 375.9, '3. jouer un air'), (121, 363.4, '1')):
+            texte(x, y, t, 12, 'middle', '#9A3F0C')
     for x, y, t in ((121, 329.2, 'porche'), (143, 329.2, 'guichets'), (136, 368.6, 'kiosque'), (152, 371, 'Brasserie'), (89.7, 340, 'rue de la Compagnie'), (152, 351, "rue de l'Horloge"), (150, 388.5, 'rue des Voyageurs'), (108, 369.7, 'fiacres'), (143.5, 378.6, 'terrasse')):
         texte(x, y, t, 12)
     if neuf:
-        texte(121, 368.2, 'monument, 6 m', 12)
+        texte(121, 367.3, '1. se débarbouiller', 11, 'middle', '#9A3F0C')
         texte(103, 348, 'chemin neuf', 12, 'middle', '#9A3F0C')
         texte(100.5, 365, "le long de l'ouest", 12, 'middle', '#5A3A20')
     else:
