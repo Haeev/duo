@@ -17,7 +17,7 @@ import { MINUTES_PER_DAY } from '../../simulation/noyau/constantes';
 import { rameAimId } from '../../simulation/tramway/cible';
 import { isNumbered } from '../../simulation/tramway/horaires';
 import { rideOf } from '../../simulation/tramway/places';
-import { ramePoses, serves, type RamePose } from '../../simulation/tramway/rames';
+import { eachDoor, ramePoses, serves, type RamePose } from '../../simulation/tramway/rames';
 import { TRAMWAY } from '../../simulation/tramway/reglages';
 import type { Visit } from '../../simulation/tramway/horaires';
 import type { Aimable } from '../cible';
@@ -77,10 +77,11 @@ export const TRAM_LOOK = {
    */
   faded: { aboard: 0.42, beside: 0.8 },
   /**
-   * Liseré de visée: écart à la tôle (au moins le recul du liseré, `cible.ts`), nez de la caisse
-   * (longueur du pan coupé, demi-largeur), épaisseur, et sa hauteur (m): une ligne au bas de caisse.
+   * Liseré de visée: le tour du marchepied sorti, mesuré au modèle livré (m; `sheet` et `out` depuis l'axe
+   * de la caisse). `gap`: écart au bois; `radius`: épaisseur. Pas d'encadrement autour de la portière:
+   * vu d'en haut, il se tasse en un trait noir contre la tôle.
    */
-  rim: { gap: 0.16, nose: { length: 0.62, half: 0.72 }, radius: 0.055, heights: [0.3] },
+  rim: { gap: 0.08, radius: 0.03, half: 0.47, sheet: 1.21, out: 1.87, height: 0.28 },
   /** Part de la lueur de visée: sur 13 m de tôle crème, la lueur entière éblouit. */
   glow: 0.35,
   /** Une seule lampe pour les deux caisses: sa flaque est plus longue d'autant. */
@@ -146,6 +147,12 @@ interface RameView {
   phase: RamePose['phase'];
   /** Poignée de la visée: porte l'échelle du rebond, que la rame ne suit pas. */
   readonly handle: Object3D;
+  /** Liseré du marchepied de la portière visée: il sort et rentre avec lui. */
+  readonly rim: Mesh;
+  /** La caisse de chaque portière, dans l'ordre d'`eachDoor`. */
+  readonly doorCars: readonly Car[];
+  /** La caisse de cette portière, `null`: aucune rame à quai. */
+  rimCar: Car | null;
 }
 
 type WirePath = readonly (readonly [number, number, number])[];
@@ -169,27 +176,17 @@ function tube(a: readonly number[], b: readonly number[], radius: number): Buffe
   return geometry;
 }
 
-/** Le contour d'une caisse (l'avant vers +z), ouvert du côté de l'attelage: à deux, une seule ligne. */
-function rimOf(front: number, back: number, first: boolean, last: boolean): BufferGeometry {
-  const { gap, nose, radius, heights } = TRAM_LOOK.rim;
-  const side = TRAM_LOOK.halfWidth + gap;
-  const tip = nose.half + gap;
-  const [north, south] = [front + (first ? gap : 0), -back - (last ? gap : 0)];
-  const [bow, stern] = [front - nose.length, nose.length - back];
-  const path: (readonly [number, number])[] = [];
-  if (first) path.push([-side, bow], [-tip, north], [tip, north], [side, bow]);
-  else path.push([side, north]);
-  if (last) path.push([side, stern], [tip, south], [-tip, south], [-side, stern]);
-  else path.push([side, south]);
-  const parts: BufferGeometry[] = [];
-  const line = (a: readonly [number, number], b: readonly [number, number]): void => {
-    for (const y of heights) parts.push(tube([a[0], a[1], y], [b[0], b[1], y], radius));
-  };
-  path.slice(1).forEach((b, i) => {
-    line(path[i] ?? b, b);
-  });
-  // Le flanc ouest, d'un bout à l'autre: il referme le tour.
-  line([-side, last ? stern : south], [-side, first ? bow : north]);
+/** Les trois bords libres d'un marchepied sorti (vers le quai: +x); le quatrième est sous la caisse. */
+function stepRim(): BufferGeometry {
+  const { gap, radius, sheet, height, ...step } = TRAM_LOOK.rim;
+  const [out, half] = [step.out + gap, step.half + gap];
+  const near = [sheet, -half, height];
+  const far = [sheet, half, height];
+  const [a, b] = [
+    [out, -half, height],
+    [out, half, height],
+  ];
+  const parts = [tube(near, a, radius), tube(a, b, radius), tube(b, far, radius)];
   const geometry = mergeGeometries(parts);
   for (const part of parts) part.dispose();
   return geometry;
@@ -385,22 +382,17 @@ export class TramLayer {
     });
     const made = lamp as TramLamp | null;
     if (made !== null) this.lamps.push(made);
-    // Le liseré est une ligne autour de la rame entière, au toit et au bas de caisse. Une coque de la
-    // tôle, comme pour un meuble, blanchirait l'intérieur dès que la rame s'efface devant un joueur.
+    // Le liseré est une ligne autour du marchepied. Une coque de la tôle, comme pour un meuble,
+    // blanchirait l'intérieur dès que la rame s'efface devant un joueur.
     const unseen = this.tracker.track(this.materials.standIn.clone());
     unseen.visible = false;
-    const rims = cars.map((car, i) => {
-      const { front = 0, back = 0 } = line.consist[i] ?? {};
-      const last = i === cars.length - 1;
-      const rim = new Mesh(this.tracker.track(rimOf(front, back, i === 0, last)), unseen);
-      rim.name = 'lisere';
-      rim.castShadow = false;
-      car.object.add(rim);
-      return rim;
-    });
+    const rim = new Mesh(this.tracker.track(stepRim()), unseen);
+    rim.name = 'lisere';
+    rim.castShadow = false;
+    this.root.add(rim);
     const handle = new Group();
     handle.traverse = (visit): void => {
-      rims.forEach(visit);
+      visit(rim);
     };
     this.root.add(handle);
     return {
@@ -413,6 +405,9 @@ export class TramLayer {
       visit: null,
       phase: 'stopped',
       handle,
+      rim,
+      doorCars: cars.flatMap((car, i) => (line.consist[i]?.doors ?? []).map(() => car)),
+      rimCar: null,
     };
   }
 
@@ -533,7 +528,10 @@ export class TramLayer {
         this.pool.slice(0, this.count).some((p) => p.visit === v.visit);
       const view =
         mine.find((v) => v.visit === pose.visit) ?? mine.find((v) => !v.shown && !held(v));
-      if (view !== undefined) this.poseRame(view, pose);
+      if (view === undefined) continue;
+      this.poseRame(view, pose);
+      // Le premier sujet est le joueur de cet écran (`occlusionSubjects`).
+      this.poseRim(view, pose, subjects[0]);
     }
     for (const view of this.views) {
       if (!view.shown) view.visit = null;
@@ -556,6 +554,10 @@ export class TramLayer {
       for (const view of this.views)
         for (const car of view.cars)
           if (car.key === id) car.fadable.apply(this.opacityOf(car, view), 0);
+    // À travers une caisse même à peine effacée, le liseré est un cadre vide: on ne le montre que devant
+    // une caisse pleine. L'effacement a déjà sa marge: le liseré ne clignote pas plus que lui.
+    for (const { rim, rimCar, shown } of this.views)
+      rim.visible = shown && rimCar !== null && this.occlusion.opacity(rimCar.key) >= 1;
   }
 
   /** Il ne pleut pas dans une caisse dont on voit l'intérieur; son toit suit la rame, par petits pas. */
@@ -597,6 +599,31 @@ export class TramLayer {
     geometry.rotateY(-Math.PI / 2);
     geometry.translate(0, TRAMWAY.seat.floor, (vehicle.front - vehicle.back) / 2);
     car.inside.geometry = geometry;
+  }
+
+  /** Le liseré suit le joueur d'une portière du quai à l'autre: celle où il monterait, comme la visée. */
+  private poseRim(view: RameView, pose: RamePose, player: Vec3 | undefined): void {
+    const line = this.content.time.trams[this.place.def.id]?.lines[pose.line];
+    const { rim } = view;
+    view.rimCar = null;
+    if (line === undefined || pose.phase !== 'stopped') return;
+    // À demi rentré, le marchepied garde son liseré au bord.
+    const { doors } = pose.quay;
+    const node = doors === 'left' ? 'marchepied-gauche' : 'marchepied-droite';
+    const model = pose.vehicles[0]?.model ?? '';
+    const course = Math.abs(this.manifest.models[model]?.nodes?.[node]?.course ?? 0);
+    const back = course - Math.abs(view.cars[0]?.steps[doors]?.position.x ?? course);
+    const { doorSide } = TRAMWAY;
+    let best = Number.POSITIVE_INFINITY;
+    eachDoor(line, pose, doorSide, ({ x, y, nx, ny }, index) => {
+      const far = player === undefined ? 0 : Math.hypot(x - player.x, y - player.z);
+      if (far >= best) return;
+      best = far;
+      view.rimCar = view.doorCars[index] ?? null;
+      const [ax, ay] = [x - nx * doorSide, y - ny * doorSide];
+      rim.position.set(ax - nx * back, this.heightAt(ax, ay), ay - ny * back);
+      rim.rotation.y = Math.atan2(-ny, nx);
+    });
   }
 
   private poseRame(view: RameView, pose: RamePose): void {
@@ -671,7 +698,7 @@ export class TramLayer {
     return car.occluding ? Math.max(least, this.occlusion.opacity(car.key)) : 1;
   }
 
-  /** La rame à quai visée: le liseré et la lueur sur ses deux caisses, sans rebond. */
+  /** La rame à quai visée: la lueur sur ses caisses, le liseré au marchepied le plus proche, sans rebond. */
   aimable(id: string): Aimable | null {
     for (const view of this.views)
       // Celle d'avant s'éloigne encore sous le même nom: seule celle qui est à quai répond.

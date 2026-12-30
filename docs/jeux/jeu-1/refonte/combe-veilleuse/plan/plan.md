@@ -274,12 +274,12 @@ Mesure de `13-densite.md` (sections 1.1 à 1.4), de jour, village abandonné, su
 <!-- genere:densite:debut -->
 | Type d'endroit | Cadres | Signes posés (plancher) | À voir (plancher) | Interactions (plancher) | À faire (plancher) | Plus grand vide (plafond) | Où | Plus long trajet au-delà de 6 m | Sous le plancher |
 |---|---|---|---|---|---|---|---|---|---|
-| Quai et bout de quai | 90 | 2 / 3 (2) | 4 / 5 (4) | 1 / 3 (1) | 1 / 2 (1) | 5,1 m (7 m) | (69, 192) | 0 m | 0 |
+| Quai et bout de quai | 90 | 2 / 3 (2) | 4 / 6 (4) | 2 / 4 (1) | 1 / 2 (1) | 5,1 m (7 m) | (69, 192) | 0 m | 0 |
 | Grand-Rue et placette | 146 | 3 / 4 (3) | 4 / 6 (4) | 2 / 4 (1) | 1 / 2 (1) | 6,5 m (8 m) | (57, 153) | 1 m | 0 |
 | Ruelle et seuils | 39 | 2 / 4 (2) | 2 / 5 (2) | 1 / 5 (1) | 1 / 2 (1) | 6,5 m (8 m) | (74, 155) | 2 m | 0 |
-| Escalier A | 18 | 2 / 3 (1) | 2 / 2 (2) | 1 / 2 (1) | 1 / 2 (1) | 4,9 m (7 m) | (42, 167) | 0 m | 0 |
+| Escalier A | 18 | 3 / 5 (1) | 2 / 3 (2) | 1 / 2 (1) | 1 / 2 (1) | 4,9 m (7 m) | (42, 167) | 0 m | 0 |
 | Ruine (abords) | 35 | 3 / 5 (3) | 3 / 5 (3) | 3 / 4 (2) | 2 / 3 (2) | 5,5 m (6 m) | (121, 153) | 0 m | 0 |
-| Cour, route, rampe et chemins du Terminus | 370 | 1 / 2 (1) | 1 / 2 (1) | 1 / 2 (1) | 0 / 1 (0) | 8,2 m (10 m) | (55, 167) | 5 m | 0 |
+| Cour, route, rampe et chemins du Terminus | 370 | 1 / 3 (1) | 1 / 2 (1) | 1 / 2 (1) | 0 / 2 (0) | 8,2 m (10 m) | (55, 167) | 5 m | 0 |
 | Vide voulu: route le long de la friche | 40 | 0 / 2 (0) | 1 / 3 (1) | 1 / 2 (0) | 1 / 2 (0) | 5,7 m (10 m) | (136, 199) | 0 m | 0 |
 <!-- genere:densite:fin -->
 
@@ -288,6 +288,10 @@ Lecture: aucun cadre n'est sous le plancher de son type; avant les poses, les 73
 Planches: `captures/2026-12-30-combe-contenu/`, sur le sol en étages: quai, escalier A, placette, Grand-Rue ouest et est, trouée, rampe; auberge, tabac et fruitière (et `enseignes-jour-et-23h`); les lieux à 20 h 30; la rue porte par porte, de jour et à 23 h; le haut de la rue; la placette à 14 h, 18 h 30 et 23 h (`placette-14h-18h30-23h`, `placette-ensemble`), la rue aux mêmes heures (`rue-portes-jour`, `-soir`, `-nuit`), les autres portes (`autres-portes`), toutes avec l'ambiance de Combe sauf les vues à ras du sol; dix vues à ras du sol pour juger les hauteurs.
 
 **Limites, dites.** Les façades comptent dans la grille comme signes d'abandon; ici elles ne comptent pas, parce qu'en jeu les maisons ont encore l'air intactes (modèles à faire). La règle des trois verbes différents dans deux cadres voisins (13-densite 5.4) n'est pas tenue partout: sept choses se lisent maintenant (horaire, tableau des habitants, affiche, avis, deux boîtes, borne), il en faudrait encore. Certains cadres montrent trois herbes, buissons, pierres ou branches du même modèle, toujours des plantes et des débris, jamais trois meubles, sauf la clôture du chef de gare, qui est une seule clôture.
+
+**À savoir en regardant les planches.** Une tache pâle près de la table du déménagement: c'est l'armoire, que le jeu efface quand elle cache le joueur. Le bloc gris entre l'auberge et le tabac: le petit mur qui rattrape la différence de niveau; il ferme un interstice de 1 m, sans marche ni passage, et l'objet couché à côté est un tonnelet. `nuit-noire-avant-fait-apercu`: la troisième colonne est un aperçu sans les lampes de porte des maisons provisoires, qui dépendent du rendu; ce n'est pas l'état du jeu.
+
+**La nuit est noire.** Les douze veilleuses sont éteintes au début: un poteau nu en attendant le modèle du réverbère éteint (`ambiance.md`, section 9). On les allume une à une, jusqu'à l'aube (`rallumer-d-un-geste`).
 
 **Vide voulu: la friche du heurtoir** (x 112 à 160, y 182 à 218). La route la longe avec, à ses bords, l'abri du cantonnier, un lorry et des blocs d'ardoise; l'intérieur reste nu pour que la file des lanternes de la voie de brume se lise d'un trait (section 4.1). Un geste reste toujours à moins de 6 m sur la route.
 
@@ -316,7 +320,7 @@ Planches: `captures/2026-12-30-combe-contenu/`, sur le sol en étages: quai, esc
 | enseigne « FRUITI » | au mur, au-dessus de la vitrine à venir (143,3, 149); rien devant l'une ni l'autre | le métier de la maison, à demi effacé |
 <!-- genere:reserves:fin -->
 
-Ce qui a été posé (405 éléments, chacun avec son « pourquoi » dans `mobilier.json` et `nature.json`), par groupe:
+Ce qui a été posé (439 éléments, dont 14 flammes qui n'apparaissent qu'une fois allumées, chacun avec son « pourquoi » dans `mobilier.json` et `nature.json`), par groupe:
 
 | Groupe (début des identifiants) | Ce qu'on y trouve | Qui l'a laissé, pourquoi ici |
 |---|---|---|
@@ -332,6 +336,7 @@ Ce qui a été posé (405 éléments, chacun avec son « pourquoi » dans `mobil
 | Passages des ruines (`ruine-d-`, `ruine-f-`, `annexe-`, `oscar-`, `aurele-`) | jardinet, panier, lattes, pierres | les familles parties (Vernet, Rouvière); on ne les voit que lorsque le jeu efface la maison devant le joueur |
 | Trouée (`trouee-`) | chaise, banc, brasero froid et ses bûches, caisse, pierres | la maison tombée; quelqu'un y regardait la combe chaque soir, près du feu |
 | Haut de la rue (`haut-`, `lacet-`) | bancs du feu, poteau indicateur, rochers | la rue finit, la route des Écailles commence |
+| Pente, de la Grand-Rue à la gare (`talus-`, `sentier-`, `potager-epouvantail`, `esca-malle`, `cabine-chaise`...) | épouvantail, poulailler vide, malle qui s'ouvre, chaise, ronces, buissons, bouleaux | ce qu'on a laissé en partant et ce qui a poussé depuis; plus aucun vide de plus de 6 m à la caméra du jeu (`captures/2026-12-30-combe-pente/releve.md`) |
 | Arbres (`talus-`, `bouleau-`, `saule-`, `pommier-`) | bouleaux et frênes sur le talus, saule au ruisseau, pommier de la gare | la forêt redescend; aucun tronc sur un pavé, aucun ne cache l'escalier A ni la file des lanternes |
 
 ## 9. Ce que voit la caméra par défaut

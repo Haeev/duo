@@ -380,6 +380,9 @@ export function composer(src: PlanSource, ctx: Contexte): PlanCompose {
     echelle: src.lieu.echelle,
     taille: src.lieu.taille,
     vitesses: src.lieu.vitesses,
+    ...(src.lieu.lampes_de_porte === undefined
+      ? {}
+      : { lampes_de_porte: src.lieu.lampes_de_porte }),
     ...src.lieu.annotations,
     zones: Object.fromEntries(
       Object.entries(src.zones.zones).map(([id, z]) => [

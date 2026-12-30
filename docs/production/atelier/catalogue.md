@@ -2,7 +2,7 @@
 
 Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-2`): ne pas retoucher à la main, un test vérifie qu'il est à jour. Outil C2 de l'Atelier (`docs/production/atelier.md`). Planches à l'échelle: `pnpm atelier catalogue --famille <famille>`, une fiche: `pnpm atelier catalogue --fiche <identifiant>`.
 
-- 403 fiches de `donnees/commun/meubles/`, rangées par famille de pose (`donnees-src/pose/familles.json`).
+- 406 fiches de `donnees/commun/meubles/`, rangées par famille de pose (`donnees-src/pose/familles.json`).
 - Modèle: largeur le long de la façade x profondeur x hauteur, en mètres, mesurées sur le modèle livré (`assets/commun/decors/decors.json`).
 - Emprise: cases de 1 m déclarées par la fiche (largeur x profondeur), façade au sud.
 - Poses: exemplaires posés dans Aubrune (carte, intérieurs, mobilier de départ des logements).
@@ -304,6 +304,9 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `combe-boite-de-la-poste` | Boîte aux lettres de la poste | exterieur | 0,38 x 0,34 x 1,39 | 1 x 1 | read | 0 | 0 |
 | `combe-borne-de-la-porte-basse` | Borne de la Porte basse | exterieur | 0,48 x 0,26 x 0,8 | 1 x 1 | read | 0 | 0 |
 | `combe-brasero-froid` | Brasero froid | exterieur | 0,79 x 0,8 x 0,91 | 1 x 1 | harvest | 0 | 0 |
+| `combe-malle-du-depart` | Malle du départ | exterieur | 0,97 x 0,55 x 0,51 | 1 x 1 | harvest | 0 | 0 |
+| `combe-poulailler-vide` | Poulailler vide | exterieur | 2,97 x 1,95 x 1,52 | 3 x 2 | harvest | 0 | 0 |
+| `combe-veilleuse-eteinte` | Veilleuse éteinte | exterieur | 0,09 x 0,13 x 3,05 | 1 x 1 | harvest | 0 | 1 |
 | `corde-a-linge` | Corde à linge | exterieur | 3,08 x 0,09 x 1,85 | 4 x 1 | - | 1 | 0 |
 | `croix-de-saint-andre` | Croix de Saint-André | exterieur | 0,99 x 0,31 x 2,75 | 1 x 1 | - | 1 | 0 |
 | `dallage-de-courette` | Marches de pierre | exterieur | 1,1 x 2,68 x 0,06 | 3 x 3 | - | 1 | 2 |
