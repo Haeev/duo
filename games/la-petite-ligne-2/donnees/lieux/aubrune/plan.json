@@ -9482,17 +9482,6 @@
       "acte": 3
     },
     {
-      "id": "jardin-pommier",
-      "type": "pommier-d-automne",
-      "modele": "apple-tree",
-      "x": 330.5,
-      "y": 80.5,
-      "rotation": 0,
-      "pourquoi": "le pommier du cantonnier, retourné au sauvage: il ne donne plus qu'à l'automne",
-      "regarde": null,
-      "acte": 3
-    },
-    {
       "id": "poseurs-brasero",
       "type": "brasero-eteint",
       "modele": "brazier-dead",
@@ -9500,17 +9489,6 @@
       "y": 85.5,
       "rotation": 0,
       "pourquoi": "le brasero des poseurs, entre le banc et la voie, froid depuis la fermeture",
-      "regarde": null,
-      "acte": 3
-    },
-    {
-      "id": "friche-bouleau-n",
-      "type": "bouleau",
-      "modele": "birch-tree",
-      "x": 367.5,
-      "y": 84.5,
-      "rotation": 0,
-      "pourquoi": "un bouleau dans l'herbe du creux: le premier arbre à prendre là où l'on ne passe plus",
       "regarde": null,
       "acte": 3
     },
@@ -9779,6 +9757,20 @@
       "x": 171,
       "y": 60,
       "pourquoi": "la coupe de Basile, vers le carrefour du bas"
+    },
+    {
+      "id": "jardin-pommier",
+      "type": "pommier-d-automne",
+      "x": 330.5,
+      "y": 80.5,
+      "pourquoi": "le pommier du cantonnier, retourné au sauvage: il ne donne plus qu'à l'automne"
+    },
+    {
+      "id": "friche-bouleau-n",
+      "type": "bouleau",
+      "x": 367.5,
+      "y": 84.5,
+      "pourquoi": "un bouleau dans l'herbe du creux: le premier arbre à prendre là où l'on ne passe plus"
     },
     {
       "id": "pommier-verger",

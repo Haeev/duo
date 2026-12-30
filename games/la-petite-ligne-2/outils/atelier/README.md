@@ -156,15 +156,11 @@ Aimantation par défaut: bords à la demi-case, dos contre un mur à moins de 26
 
 ### Les arbres du dehors
 
-Un arbre du plan (`arbres` de `dehors/nature.json`) se déplace (`deplacer`, `--pourquoi` compris) et se retire (`retirer`) comme un meuble; `enregistrer` ne réécrit que sa ligne. Il ne se tourne pas et n'a pas de `--quand`: le plan n'a pas ces champs. Ce que l'Atelier ne sait pas enregistrer (tourner un arbre, bouger une ressource) est refusé dès la commande: l'opération est défaite, code 1.
+Un arbre du plan (`arbres` de `dehors/nature.json`) se pose, se déplace (`deplacer`, `--pourquoi` compris) et se retire (`retirer`) comme un meuble; `enregistrer` ne réécrit que sa ligne. Il ne se tourne pas et n'a pas de `--quand`: le plan n'a pas ces champs. Ce que l'Atelier ne sait pas enregistrer (tourner un arbre, bouger une ressource) est refusé dès la commande: l'opération est défaite, code 1.
 
 `comparer` et `enregistrer` lui appliquent la règle des arbres de `pnpm coherence` (`controlerArbres`, `outils/coherence.ts`), sur la carte fabriquée en mémoire: un tronc sur une chaussée, des rails, dans l'eau ou dans un mur est une erreur et bloque; un pied gêné, par un meuble qu'on vient de poser aussi, ou un pavé nu est une alerte. `places` ne juge que les intérieurs.
 
-**Un arbre neuf** ne se pose pas encore d'ici (point à suivre AA01): `poser` l'écrirait dans `mobilier.json`, avec les meubles. Ajoute sa ligne à `arbres` de `donnees-src/lieux/<lieu>/plan/dehors/nature.json`, puis `pnpm lieu <lieu>`, `pnpm coherence <lieu>`, et regarde la planche:
-
-```json
-{ "id": "chene-pre-4", "type": "chene", "x": 304, "y": 125, "pourquoi": "pourquoi cet arbre, ici" }
-```
+**Un arbre neuf** se pose comme un meuble (`poser <id> <type> --dans <lieu> --x --y --pourquoi "..."`): un type dont le modèle est un arbre (famille `arbre` de `decors.json`) s'écrit dans `arbres` de `nature.json`, jamais dans `mobilier.json` (point AA01). Un arbre resté au mobilier y passe en le retirant puis en le posant sous le même identifiant, à la même place, dans le même enregistrement.
 
 ### Places possibles
 

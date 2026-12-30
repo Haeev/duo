@@ -5,7 +5,7 @@
  *
  *   - un meuble d'intérieur ou du mobilier du dehors devient une opération du plan
  *     (`outils/lieu/operations.ts`), enregistrée par `enregistrer` (plan réécrit, lieu refabriqué);
- *   - un arbre du plan (`dehors/nature.json`) se déplace et se retire de même; la règle des arbres
+ *   - un arbre se pose, se déplace et se retire de même dans `dehors/nature.json`; la règle des arbres
  *     de `pnpm coherence` le juge (`controle-coherence.ts`);
  *   - un meuble de départ d'un logement (`furnished` de `donnees/lieux/<lieu>/logements/*.json`,
  *     écrit à la main, hors du plan) s'écrit dans son fichier.
@@ -38,7 +38,7 @@ import {
   type DiagnosticControle,
   lancerControle,
 } from './controle.ts';
-import { controleArbres } from './controle-coherence.ts';
+import { controleArbres, typesDArbres } from './controle-coherence.ts';
 
 /** Une demande que la source refuse: rien n'est écrit, `fautes` dit pourquoi. */
 export class RefusEnregistrement extends Error {
@@ -162,6 +162,10 @@ export function traduire(
     ),
   ]);
 
+  const ARBRES_DU_PLAN = 'dehors/arbres';
+  ordres.set(ARBRES_DU_PLAN, [...plan.nature.arbres]);
+  const essences = typesDArbres(paquet);
+
   /**
    * Où insérer une pose: après le dernier meuble du même type (les chaises ensemble), mais jamais
    * en fin de liste: la ligne d'avant garderait sa virgule, et le diff ne montre que la pose.
@@ -282,6 +286,17 @@ export function traduire(
         pourquoi: o.pourquoi,
         ...(o.group === undefined ? {} : { jeu: { group: o.group } }),
       };
+      const arbre = cible.genre === 'dehors' && essences.has(o.type);
+      if (arbre) {
+        const refus =
+          o.on === undefined
+            ? refusArbre(o.rotation === 0 ? { op: 'planter', quand } : { op: 'tourner' })
+            : 'c’est un arbre: il ne se pose pas sur un meuble';
+        if (refus !== null) {
+          fautes.push(`${titre}: ${refus}`);
+          return;
+        }
+      }
       if (cible.genre === 'dehors') {
         const acte = acteAu(plan, o.x, o.y);
         if (acte === null) {
@@ -290,12 +305,20 @@ export function traduire(
           );
           return;
         }
-        sortie.push({
-          op: 'poser',
-          dans: ou,
-          meuble: { ...commun, acte, ...(quand === undefined ? {} : { quand }) },
-          ...apresPour(ou, o),
-        });
+        if (arbre)
+          sortie.push({
+            op: 'planter',
+            dans: DEHORS,
+            arbre: { id: o.id, type: o.type, x: o.x, y: o.y, pourquoi: o.pourquoi },
+            ...apresPour(ARBRES_DU_PLAN, o),
+          });
+        else
+          sortie.push({
+            op: 'poser',
+            dans: ou,
+            meuble: { ...commun, acte, ...(quand === undefined ? {} : { quand }) },
+            ...apresPour(ou, o),
+          });
       } else sortie.push({ op: 'poser', dans: ou, meuble: commun, ...apresPour(ou, o) });
       const pose: Porte = { ...o, on: typeof o.on === 'string' ? o.on : undefined };
       etats.set(ou, [...(etats.get(ou) ?? []), pose]);
@@ -324,9 +347,10 @@ export function traduire(
         ou,
         meubles.filter((m) => m.id !== op.id),
       );
-      const liste = ordres.get(ou);
-      const rang = liste?.findIndex((m) => m.id === op.id) ?? -1;
-      if (rang >= 0) liste?.splice(rang, 1);
+      for (const liste of [ordres.get(ou), ordres.get(ARBRES_DU_PLAN)]) {
+        const rang = liste?.findIndex((m) => m.id === op.id) ?? -1;
+        if (rang >= 0) liste?.splice(rang, 1);
+      }
       return;
     }
     const vers = comparerVu(op.id, 'le plan', op, actuelle);

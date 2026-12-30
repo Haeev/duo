@@ -173,6 +173,75 @@ describe('l’Atelier et un arbre du plan', () => {
     expect(dit).toMatchObject({ enregistre: true, controle: [{ niveau: 'erreur', ancien: true }] });
   });
 
+  const planter = (objet: object = {}): SourceOperation => ({
+    op: 'poser',
+    fichier: base.fichier,
+    liste: 'objects',
+    objet: {
+      ...{ id: 'chene-neuf', type: 'chene', x: 24.5, y: 20.5, rotation: 0 },
+      pourquoi: 'de l’ombre au bord du pré',
+      ...objet,
+    },
+  });
+  const MOBILIER = 'donnees-src/lieux/essai/plan/dehors/mobilier.json';
+
+  it('AA01: un arbre posé s’écrit dans nature.json, pas au mobilier, et se déplace aussitôt', async () => {
+    const avant = lire(NATURE).split('\n');
+    const mobilier = lire(MOBILIER);
+    const suite = vers(26.5, 20.5, { id: 'chene-neuf' });
+    const fait = await enregistrerOperations([planter(), suite], { paquet });
+    expect(fait).toMatchObject({ enregistre: true, source: [NATURE], controle: [] });
+    const { arbres } = lirePlan(dossierPlan('essai', paquet)).nature;
+    expect(arbres.find((a) => a.id === 'chene-neuf')).toEqual({
+      ...{ id: 'chene-neuf', type: 'chene', x: 26.5, y: 20.5 },
+      pourquoi: 'de l’ombre au bord du pré',
+    });
+    expect(lire(MOBILIER)).toBe(mobilier);
+    // Rien d'autre ne bouge dans le fichier: ses lignes d'avant y sont toutes, dans l'ordre.
+    const apres = lire(NATURE).split('\n');
+    let rang = -1;
+    for (const ligne of avant) {
+      rang = apres.indexOf(ligne, rang + 1);
+      expect(rang, ligne).toBeGreaterThanOrEqual(0);
+    }
+  });
+
+  it('AA01: un arbre posé est jugé comme les autres, et refusé tourné ou sous condition', async () => {
+    const route = await enregistrerOperations([planter({ x: 42.5, y: 10.5 })], { paquet });
+    expect(route).toMatchObject({ enregistre: false, raison: 'controle' });
+    for (const [objet, dit] of [
+      [{ rotation: 1 }, /arbre.*ne se tourne pas/],
+      [{ quand: 'fete' }, /arbre.*condition/],
+      [{ pourquoi: '' }, /pourquoi.*obligatoire/],
+      [{ id: CHENE.id }, /existe déjà/],
+    ] as const) {
+      const juge = await enregistrerOperations([planter(objet)], { paquet });
+      expect(juge.enregistre ? '' : juge.fautes.join('\n')).toMatch(dit);
+    }
+  });
+
+  it('AA01: un arbre rangé au mobilier passe chez les arbres en le retirant puis en le posant', async () => {
+    const meubles = JSON.parse(lire(MOBILIER)) as { meubles: object[] };
+    const mal = { ...CHENE, id: 'chene-mal-range', x: 30.5, rotation: 0, acte: 1 };
+    ecrire(MOBILIER, { ...meubles, meubles: [mal] });
+    await fabriquerLieu('essai', { paquet });
+    const carte = lire('donnees/lieux/essai/carte.json');
+    const fait = await enregistrerOperations(
+      [
+        { op: 'retirer', ...base, id: mal.id },
+        planter({ id: mal.id, x: mal.x, y: mal.y, pourquoi: mal.pourquoi }),
+      ],
+      { paquet },
+    );
+    expect(fait).toMatchObject({ enregistre: true, controle: [] });
+    const plan = lirePlan(dossierPlan('essai', paquet));
+    expect(plan.mobilier.meubles).toEqual([]);
+    expect(plan.nature.arbres.map((a) => a.id)).toContain(mal.id);
+    const objets = (texte: string): unknown[] =>
+      (JSON.parse(texte) as CarteArbres).objects.filter((o) => o.id === mal.id);
+    expect(objets(lire('donnees/lieux/essai/carte.json'))).toEqual(objets(carte));
+  });
+
   it('refuse dès la demande ce que le plan ne sait pas écrire', async () => {
     const plan = lirePlan(dossierPlan('essai', paquet));
     const cas: [SourceOperation, RegExp][] = [

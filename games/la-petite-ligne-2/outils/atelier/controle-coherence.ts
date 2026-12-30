@@ -97,6 +97,23 @@ export function controleAtelier(
   return out;
 }
 
+/** Les modèles d'arbres du paquet; aucun sans manifeste des décors (paquets d'essai). */
+function essencesDe(paquet: string): ReadonlySet<string> {
+  return existsSync(path.join(paquet, 'assets/commun/decors/decors.json'))
+    ? lireEssences(paquet)
+    : new Set();
+}
+
+/** Les types de meubles du jeu qui sont des arbres. */
+export function typesDArbres(paquet: string): ReadonlySet<string> {
+  const essences = essencesDe(paquet);
+  return new Set(
+    [...chargerFiches(paquet)].flatMap(([type, { model }]) =>
+      typeof model === 'string' && essences.has(model) ? [type] : [],
+    ),
+  );
+}
+
 /** Les diagnostics de la règle des arbres pour ce plan, exceptions du lieu ôtées. */
 async function arbresDuPlan(
   plan: PlanSource,
@@ -136,8 +153,7 @@ export async function controleArbres(
   lieu: string,
   paquet: string,
 ): Promise<DiagnosticControle[]> {
-  if (touches.length === 0 || !existsSync(path.join(paquet, 'assets/commun/decors/decors.json')))
-    return [];
+  if (touches.length === 0 || essencesDe(paquet).size === 0) return [];
   const cite = (d: DiagnosticArbre): boolean =>
     touches.some((id) => d.id === id || d.raison.includes(`« ${id} »`));
   const trouves = (await arbresDuPlan(apres, lieu, paquet)).filter(cite);
