@@ -35,6 +35,7 @@ interface Seats {
  * Les meubles à places de chaque état de lieu: les trouver à chaque appel coûtait près d'un cinquième
  * du pas à Hautefonte. Hors de l'état (ni sauvegardé, ni envoyé): un état relu ou reçu est un objet
  * neuf, et un meuble posé ou rangé en cours de partie change `nextPlacedId` ou `placed`.
+ * Limite: un siège ajouté à la main dans un état déjà lu, sans toucher `placed`, n'est pas vu.
  */
 const seatIndex = new WeakMap<ReadPlace['objects'], Seats>();
 

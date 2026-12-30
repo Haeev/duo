@@ -20,7 +20,7 @@ import { remember } from '../src/simulation/regles/memoire';
 import { afterStory, aubruneContent, dayAt } from './aides-fetes';
 import { put } from './aides-noyau';
 import { aubruneAt } from './aides-suites-aubrune';
-import { atDoor, inTown, tramContent } from './aides-tram';
+import { atDoor, inTown, sansFoule, tramContent } from './aides-tram';
 
 const content = aubruneContent();
 const raisons = (events: readonly GameEvent[]): string[] =>
@@ -388,7 +388,7 @@ describe('KK06: la rame qui part', () => {
     ['filet', 'geste'],
     ['tartine', 'refus'],
   ] as const)('%s en main, sans bulle: %s', async (item, attendu) => {
-    const ville = await tramContent();
+    const ville = await tramContent(sansFoule);
     const sim = inTown(ville, 605);
     enMain(sim, item);
     atDoor(sim, 0);
