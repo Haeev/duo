@@ -200,7 +200,7 @@ Ce que les données déclarent déjà: la condition de présence d'un meuble (`q
 | 12 lanternes du quai                                              | **allumées** la nuit                  | Émile les entretient depuis trente ans. Selon 03 (2.1), elles ne s'allument d'elles-mêmes qu'après le premier soir: exception d'une soirée, à écrire par la quête |
 | 12 veilleuses sur poteau (`veilleuse-2` à `veilleuse-24`, paires) | **éteintes**                          | A1.7: Barthélemy montre « la Grand-Rue sans lumière »; il ne peut plus tenir une flamme                                                                           |
 | 12 veilleuses en niche ou à une fenêtre (impaires)                | éteintes, **pas encore posées**       | la rue en compte 24 (02, mécanique 2); le plan en données n'a que les poteaux                                                                                     |
-| `brasero-bas`                                                     | **allumé**                            | l'allumoir y prend sa flamme dès l'acte 1. C'est Émile qui le nourrit (décidé)                                                 |
+| `brasero-bas`                                                     | **allumé**                            | l'allumoir y prend sa flamme dès l'acte 1. C'est Émile qui le nourrit (décidé)                                                                                    |
 | `brasero-milieu`, `brasero-haut`                                  | **éteints** (`brasero-eteint` existe) | personne ne monte jusque-là. Ils se rallument pour A2.6, où chaque tronçon a besoin du sien                                                                       |
 | Lampes de porte                                                   | **éteintes**                          | maisons vides; elles suivront l'état `endormi` une fois les modèles livrés (section 3)                                                                            |
 
@@ -269,3 +269,36 @@ Le défaut vu à l'auberge est général: six poteaux sur douze sont à 50 cm ou
 - **Essai rouge prévu**: un lieu factice à lots apporte sa fiche; avant son arrivée elle est absente du livre, après elle s'applique; une fiche du même nom qu'une fiche commune est refusée.
 - **Gain**: un peu moins de 4 Ko, moins le code ajouté (quelques centaines d'octets, estimé), et tout ce que pèseront les fiches réveillées (environ 2 Ko, estimé). Chaque lieu suivant ne coûterait plus rien au démarrage.
 - **Recommandation**: oui, **dans la même tranche que D5** (section 8), qui touche déjà ces fichiers et ajoute des fiches. Pas avant: il reste 80 388 octets, et l'équipe du relief a `src/rendu/encre` ouvert.
+
+## 12. Lampes de porte éteintes, et la nuit qui en résulte (2026-12-30)
+
+**Fait.** Les maisons provisoires n'allument plus leur lampe de porte: ni flaque, ni globe (il reste au mur, en verre terni). C'est une donnée du lieu, pas un cas « Combe ».
+
+| Où                           | Ce qui se déclare                                                                                        |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `plan/lieu.json`             | `lampes_de_porte`: `allumees` et `pourquoi`. Absent: allumées, comme à Aubrune et à Hautefonte           |
+| `plan/dehors/batiments.json` | `lampe_de_porte` d'un bâtiment: `allumee` et `pourquoi`. Elle l'emporte sur le lieu (une maison habitée) |
+
+Refusée sur un bâtiment à fiche: ses lumières suivent sa fiche. Rendu: `src/rendu/lieu/lampes-de-porte.ts`, appelé par `grand-lieu.ts`. Essai: `tests/rendu/lampes-de-porte.test.ts`.
+
+**Planche**: `lampes-de-porte.webp`, à 18 h 30 et 23 h, avec les veilleuses éteintes de l'équipe du contenu.
+
+| Clarté moyenne (L*) | 18 h 30 avant | 18 h 30 après | 23 h avant | 23 h après |
+| ------------------- | ------------- | ------------- | ---------- | ---------- |
+| Grand-Rue           | 26            | 23            | 23         | **13**     |
+| Placette            | 33            | 32            | 23         | 21         |
+
+**Les joueurs voient-ils où ils marchent ?**
+
+- Les **personnages**: oui, à l'arrêt comme en pleine foulée, grâce au liseré clair et aux couleurs du corps.
+- Les **murs, les portes et les gros meubles**: oui.
+- Le **sol de la Grand-Rue**: non. Branches et cailloux s'y perdent, et l'image tombe sous le plancher de 20 du cahier (CA-C05).
+- La **placette**: oui, le brasero et la lune suffisent.
+
+### Proposition: un halo court autour de chaque joueur (non codé)
+
+- **Forme**: une flaque ambre, faible, de 2 m de rayon, sans ombre portée, attachée à chaque joueur. La bible le prévoit déjà (4.4, et 10, P3 et P4: elle se resserre à 1,4 m quand les deux s'éloignent).
+- **Moyen**: deux lampes du nuanceur parmi ses six emplacements, jamais un disque posé sur l'image. Aucune passe ni lecture de texture de plus; deux flaques de moins pour le décor quand la rue est rallumée.
+- **Quand**: la nuit, dehors, si le lieu le déclare. Force vers un tiers de celle d'une veilleuse: les flammes à rallumer doivent rester bien plus vives.
+- **Fichiers**: la déclaration dans le schéma du lieu, et `src/rendu/moteur.ts` là où il ajoute déjà les lampes des trains (`refreshLights`).
+- **À éprouver** à deux sur le PC. En attendant, ne pas éclaircir la fiche de nuit: toute la combe perdrait son noir pour un défaut de 2 m.
