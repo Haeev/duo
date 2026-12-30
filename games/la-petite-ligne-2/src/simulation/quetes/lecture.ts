@@ -21,11 +21,10 @@ import { eventsOn } from '../monde/agenda';
 import { eventDayKey, minutesSinceDawn } from '../monde/calendrier';
 import { recall } from '../regles/memoire';
 import { formatEuros } from '../sac/argent';
-import { lastCallRuns } from '../scenes/attente';
 import { evaluateStepAll } from './conditions';
 import { choiceOf, decisionState } from './decisions';
 import { sceneSeenOn } from './faits';
-import { dateText, openingOf, returnOf, returnText } from './retour';
+import { dateText, hourText, openingOf, returnOf, returnText } from './retour';
 import { activeSteps, currentChapter, findQuest } from './moteur';
 import { STORY } from './reglages';
 
@@ -133,14 +132,6 @@ export const OBJECTIVE_TOKENS: Readonly<Record<string, ObjectiveToken>> = {
   },
 };
 
-/** « 15 h », « 15 h 30 » (espaces insécables). */
-function hourText(minutes: number): string {
-  const nbsp = String.fromCharCode(0xa0);
-  const h = `${String(Math.floor(minutes / 60))}${nbsp}h`;
-  const m = minutes % 60;
-  return m === 0 ? h : `${h}${nbsp}${String(m).padStart(2, '0')}`;
-}
-
 /** L'objectif de l'étape là où elle en est (`objectives`), avant remplacement de ses mots. */
 function currentObjective(
   world: ReadonlyWorld,
@@ -216,7 +207,7 @@ function checklistOf(
 const RESTING_TEXT = '{nom}\u00a0: c’est fini pour cette fois. {retour}.';
 /** Le matin de la fête, avant qu'elle commence. */
 const TODAY_TEXT = '{nom}\u00a0: c’est aujourd’hui, {date}. {retour}.';
-/** Le dernier appel de l'ouverture court: son heure limite est passée. */
+/** L'ouverture se joue ou attend, son heure limite passée. */
 const OVERTIME_TEXT =
   '«\u00a0{titre}\u00a0»\u00a0: l’heure est passée, finissez vite ce qui est commencé.';
 
@@ -343,7 +334,7 @@ type FeastSteps =
   | {
       readonly kind: 'open';
       readonly steps: readonly QuestStepDef[];
-      /** Le dernier appel de son ouverture court: l'objectif écrit donne une limite déjà passée. */
+      /** Son ouverture se finit après l'heure: l'objectif écrit donne une limite déjà passée. */
       readonly overtime?: { readonly step: string; readonly scene: SceneDef };
     };
 
@@ -380,7 +371,7 @@ function feastSteps(
     opening !== undefined &&
     scene !== undefined &&
     run !== undefined &&
-    lastCallRuns({ world, content }, scene, run)
+    hoursOver(world, content, scene)
       ? { overtime: { step: opening.id, scene } }
       : {};
   // Les scènes lancées qui attendent encore, même si une étape d'avant elles manque.
