@@ -19,7 +19,7 @@
         448.5
       ],
       "faute": "(palissade-de-chantier) devant une ouverture vitrée de « suite-g-terminus-1-e-s » (42; 449,5), dont l'appui est à 0,42 m",
-      "raison": "la palissade ferme la rue d’un mur à l’autre: la vitrine est celle d’un immeuble de la ville à venir, derrière, où personne ne va"
+      "raison": "la rue des Aiguilleurs s’arrête ici: au-delà, les logements que Belair élève et que le jeu n’ouvre pas encore. On y lit ses affiches et son avis; la vitrine cachée est celle d’un immeuble derrière la palissade"
     },
     {
       "regle": "vitrine",
@@ -29,7 +29,7 @@
         448.5
       ],
       "faute": "(palissade-aux-affiches) devant une ouverture vitrée de « suite-g-terminus-2-o-s » (54; 450), dont l'appui est à 0,42 m",
-      "raison": "la palissade ferme la rue d’un mur à l’autre: la vitrine est celle d’un immeuble de la ville à venir, derrière, où personne ne va"
+      "raison": "la rue des Aiguilleurs s’arrête ici: au-delà, les logements que Belair élève et que le jeu n’ouvre pas encore. On y lit ses affiches et son avis; la vitrine cachée est celle d’un immeuble derrière la palissade"
     },
     {
       "regle": "vitrine",
@@ -39,7 +39,7 @@
         448.5
       ],
       "faute": "(palissade-de-chantier) devant une ouverture vitrée de « suite-g-terminus-2-e-s » (114; 450), dont l'appui est à 0,42 m",
-      "raison": "la palissade ferme la rue d’un mur à l’autre: la vitrine est celle d’un immeuble de la ville à venir, derrière, où personne ne va"
+      "raison": "le bout de la Lampisterie: le chantier Belair déborde devant (sacs, caisse, avis à lire) et la pompe est au pied. La vitrine cachée est derrière la palissade, où l’on ne va pas"
     },
     {
       "regle": "vitrine",
@@ -49,7 +49,7 @@
         448.5
       ],
       "faute": "(palissade-de-chantier) devant une ouverture vitrée de « suite-cite-o-s » (128; 449,5), dont l'appui est à 0,42 m",
-      "raison": "la palissade ferme la rue d’un mur à l’autre: la vitrine est celle d’un immeuble de la ville à venir, derrière, où personne ne va"
+      "raison": "le bout de la Lampisterie: le chantier Belair déborde devant (sacs, caisse, avis à lire) et la pompe est au pied. La vitrine cachée est derrière la palissade, où l’on ne va pas"
     },
     {
       "regle": "vitrine",
@@ -59,7 +59,7 @@
         448.5
       ],
       "faute": "(palissade-de-chantier) devant une ouverture vitrée de « suite-g-terminus-3-e-s » (188; 450), dont l'appui est à 0,42 m",
-      "raison": "la palissade ferme la rue d’un mur à l’autre: la vitrine est celle d’un immeuble de la ville à venir, derrière, où personne ne va"
+      "raison": "le boulevard s’arrête à la palissade, le tram seul la franchit par son portail: traverses, sacs de plâtre et avis disent que la ligne se prolonge. La vitrine cachée est derrière, où l’on ne va pas"
     },
     {
       "regle": "vitrine",
@@ -69,7 +69,7 @@
         448.5
       ],
       "faute": "(palissade-de-chantier) devant une ouverture vitrée de « suite-g-terminus-4-o-s » (210; 449,65), dont l'appui est à 0,42 m",
-      "raison": "la palissade ferme la rue d’un mur à l’autre: la vitrine est celle d’un immeuble de la ville à venir, derrière, où personne ne va"
+      "raison": "le boulevard s’arrête à la palissade, le tram seul la franchit par son portail: traverses, sacs de plâtre et avis disent que la ligne se prolonge. La vitrine cachée est derrière, où l’on ne va pas"
     },
     {
       "regle": "vitrine",
@@ -79,7 +79,7 @@
         426
       ],
       "faute": "(palissade-de-chantier) devant une ouverture vitrée de « suite-g-terminus-4-n-e » (225,63; 427), dont l'appui est à 0,42 m",
-      "raison": "la palissade ferme la rue d’un mur à l’autre: la vitrine est celle d’un immeuble de la ville à venir, derrière, où personne ne va"
+      "raison": "la rue du Terminus s’arrête à la limite du quartier de la Gare, vers les quais qu’on n’ouvre pas encore: affiches de Belair. La vitrine cachée est derrière, où l’on ne va pas"
     },
     {
       "regle": "vitrine",
@@ -118,8 +118,8 @@
         224.5,
         317
       ],
-      "faute": "(palissade-de-chantier) devant une ouverture vitrée de « suite-maison-tramways-e » (226,06; 318), dont l'appui est à 0,42 m",
-      "raison": "la palissade ferme la rue d’un mur à l’autre: la vitrine est celle d’un immeuble de la ville à venir, derrière, où personne ne va"
+      "faute": "(palissade-aux-affiches) devant une ouverture vitrée de « suite-maison-tramways-e » (226,06; 318), dont l'appui est à 0,42 m",
+      "raison": "le passage au nord de la maison des Tramways bute sur le mur des voies: une palissade à affiches ferme ce que la ville n’ouvre pas encore"
     },
     {
       "regle": "vitrine",
@@ -128,8 +128,8 @@
         224.5,
         359
       ],
-      "faute": "(palissade-de-chantier) devant une ouverture vitrée de « suite-maison-tramways-e » (226,06; 358), dont l'appui est à 0,42 m",
-      "raison": "la palissade ferme la rue d’un mur à l’autre: la vitrine est celle d’un immeuble de la ville à venir, derrière, où personne ne va"
+      "faute": "(palissade-aux-affiches) devant une ouverture vitrée de « suite-maison-tramways-e » (226,06; 358), dont l'appui est à 0,42 m",
+      "raison": "le passage entre la maison des Tramways et l’atelier du dépôt: Belair l’a fermé et y colle ses affiches. La vitrine cachée est derrière, où l’on ne va pas"
     }
   ]
 }

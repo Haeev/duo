@@ -1033,6 +1033,42 @@
    "y": 323
   },
   {
+   "id": "maison-tramways-o-s-0",
+   "genre": "horlogerie",
+   "x": 214,
+   "y": 358.7
+  },
+  {
+   "id": "maison-tramways-o-s-1",
+   "genre": "cafe",
+   "x": 218,
+   "y": 358.7
+  },
+  {
+   "id": "maison-tramways-o-o-0",
+   "genre": "horlogerie",
+   "x": 211.3,
+   "y": 332
+  },
+  {
+   "id": "maison-tramways-o-o-1",
+   "genre": "cafe",
+   "x": 211.3,
+   "y": 335.9
+  },
+  {
+   "id": "maison-tramways-o-o-1",
+   "genre": "boulangerie",
+   "x": 211.3,
+   "y": 350.3
+  },
+  {
+   "id": "maison-tramways-o-o-2",
+   "genre": "cremerie",
+   "x": 211.3,
+   "y": 353.4
+  },
+  {
    "id": "maison-tramways-n-s-1",
    "genre": "chapelier",
    "x": 216.5,
@@ -1052,7 +1088,7 @@
   },
   {
    "id": "maison-tramways-n-o-0",
-   "genre": "cafe",
+   "genre": "cremerie",
    "x": 211.3,
    "y": 319.5
   },
@@ -1064,7 +1100,7 @@
   },
   {
    "id": "maison-tramways-n-o-3",
-   "genre": "mercerie",
+   "genre": "bazar",
    "x": 211.3,
    "y": 328.5
   },
@@ -1658,7 +1694,7 @@
   },
   {
    "id": "suite-maison-tramways-e-s-0",
-   "genre": "boulangerie",
+   "genre": "chapelier",
    "x": 226.1,
    "y": 358.7
   },
@@ -1682,61 +1718,61 @@
   },
   {
    "id": "suite-maison-tramways-e-o-0",
-   "genre": "bazar",
+   "genre": "primeurs",
    "x": 223.8,
    "y": 319.7
   },
   {
    "id": "suite-maison-tramways-e-o-1",
-   "genre": "chapelier",
+   "genre": "librairie",
    "x": 223.8,
    "y": 323
   },
   {
    "id": "suite-maison-tramways-e-o-2",
-   "genre": "librairie",
+   "genre": "fleuriste",
    "x": 223.8,
    "y": 326.3
   },
   {
    "id": "suite-maison-tramways-e-o-3",
-   "genre": "fleuriste",
+   "genre": "mercerie",
    "x": 223.8,
    "y": 329.7
   },
   {
    "id": "suite-maison-tramways-e-o-0",
-   "genre": "boulangerie",
+   "genre": "lampisterie",
    "x": 223.8,
    "y": 333
   },
   {
    "id": "suite-maison-tramways-e-o-2",
-   "genre": "cafe",
+   "genre": "primeurs",
    "x": 223.8,
    "y": 339.7
   },
   {
    "id": "suite-maison-tramways-e-o-3",
-   "genre": "bazar",
+   "genre": "tabac",
    "x": 223.8,
    "y": 343
   },
   {
    "id": "suite-maison-tramways-e-o-0",
-   "genre": "mercerie",
+   "genre": "fleuriste",
    "x": 223.8,
    "y": 346.3
   },
   {
    "id": "suite-maison-tramways-e-o-1",
-   "genre": "lampisterie",
+   "genre": "mercerie",
    "x": 223.8,
    "y": 349.7
   },
   {
    "id": "suite-maison-tramways-e-o-2",
-   "genre": "cremerie",
+   "genre": "pharmacie",
    "x": 223.8,
    "y": 353
   },

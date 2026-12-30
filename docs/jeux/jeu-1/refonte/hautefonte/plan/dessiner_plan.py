@@ -2694,6 +2694,9 @@ INTERIEURS_IMMEUBLES = {    # corps d'îlot dont le rez-de-chaussée se visite (
     'cite-o': "le dortoir des cheminots, 14 rue de la Lampisterie: salle commune et chambrée de quatre lits, 12 x 8 m au rez-de-chaussée",
 }
 COMMERCES_IMMEUBLES = {
+    # La maison des Tramways, du nord au sud: le guichet tient les deux travées de part et d'autre de la porte, les boutiques le
+    # reste. Son plan, ses tarifs et son banc parlaient d'un guichet que la façade ne montrait pas (30 décembre 2026).
+    'maison-tramways-o': ['horlogerie', 'cafe', 'tramways', 'tramways', 'boulangerie', 'cremerie'],
     # La liste repart du début à chaque face, de gauche à droite vue du dehors, en sautant les portes d'immeuble que le
     # rendu tire au sort (face est: du sud au nord; ouest: du nord au sud). On ne la devine pas: `tests/vitrines-hautefonte.test.ts`.
     # Rue de la Lampisterie, côté ouest: le bazar et son tonneau (y 407), la lampisterie derrière son étal (401), la chapellerie
@@ -2716,9 +2719,6 @@ COMMERCES_IMMEUBLES = {
     'g-terminus-2-n': ['librairie', 'pharmacie', 'mercerie', 'bazar', 'cremerie'],
     'g-terminus-2-e': ['tabac', 'cremerie', 'bazar', 'horlogerie', 'fleuriste'],          # la crémerie et ses bidons (y 440)
 }
-# Le corps de la maison des Tramways où l'on vend les tickets: des bureaux ouverts au public, de grandes baies et une porte, pas des
-# boutiques. Son plan des lignes, ses tarifs et son banc parlaient déjà d'un guichet que la façade ne montrait pas (30 décembre).
-CORPS_EDIFICES = {'maison-tramways-o'}
 # Les faces qui donnent sur la cour de la loge (question 68): on ne tient pas boutique dans une cour de logements.
 COTES_SUR_COUR = {'g-aiguilleurs-e-n': ['sud'], 'g-aiguilleurs-e-o': ['est'], 'g-aiguilleurs-e-e': ['sud', 'ouest'], 'g-aiguilleurs-e-e2': ['ouest']}
 _HALLE = {'base': 'immeuble', 'niveaux': 1, 'corniche': 6, 'toit': 'deux-pans', 'rdc': 'edifice', 'facades': ['brique'],
@@ -3031,6 +3031,8 @@ _DENS_TAILLE = {'banc': (2, 1), 'fontaine-de-ville': (2, 2)}
 _RAISON_PALISSADE = ("affiche de Belair sur la palissade de chantier de la lisière ouest (la ville continue derrière, "
                      "plan 1): une palissade de chantier se couvre d'affiches; tournée vers l'est, donc la caméra, on la lit")
 # Compositions uniques (lieu): id sans préfixe, type, x, y, rotation, pourquoi.
+# Le commerce à qui est la pose (champ « commerce »): devant sa vitrine elle est à sa place.
+COMMERCE_POSES = {'tramways-tarifs': 'tramways', 'tramways-avis': 'tramways'}
 POSES_DENSITE = [
     # La place, côté ouest (capture h0j/3-place-ouest-midi: un banc seul sur 30 m de pavés).
     ('fiacre-1', 'fiacre', 108, 359, 2,
@@ -3068,8 +3070,7 @@ POSES_DENSITE = [
      "cagettes du primeur du coin de la rue du Terminus, sorties sur le terre-plein à côté des seaux du fleuriste"),
     ('abri-arret', 'abri-de-tram', 210, 363.5, 3,
      "l'abri de l'arrêt « Gare », sur le quai du tram, entre le poteau et le banc: on y attend la Ceinture à couvert"),
-    ('banc-depot', 'banc', 208.5, 390, 3,
-     "banc au bord du trottoir du dépôt, entre la première et la deuxième halle, hors des vantaux: on y regarde tourner les rames qui rentrent à la halle 1, juste au nord"),
+    ('banc-depot', 'banc', 210.6, 375.6, 3, "banc des conducteurs, un pas devant l'atelier, entre l'établi et la porte, tourné vers les voies: on y attend sa rame, à 3 m du premier rail"),
     ('colonne-bd-s', 'colonne-d-affiches', 190.5, 440.5, 0,
      "colonne d'affiches du terre-plein des tilleuls, au sud de la rue du Terminus, entre deux arbres"),
     ('colonne-depot', 'colonne-d-affiches', 209.5, 412.5, 0,
@@ -3086,6 +3087,20 @@ POSES_DENSITE = [
     ('horaires-quai-9', 'panneau-d-affichage', 172.5, 304.5, 2,
      "tableau des horaires de la banlieue sur le quai 9, côté voie: on y lit l'heure de la rame"),
     # La cour de la loge: un usage (linge, quilles, bois); on y ajoute de quoi s'y poser.
+    # La cour de la loge, le jour: chacun y a son coin. L'eau à l'ouest, le jardin à l'est au soleil, le linge au milieu, le bois au nord.
+    ('caniveau-cour-loge', 'caniveau', 65.5, 362.5, 0, "la rigole de la pompe: tout ce que la cour laisse tomber y finit, un bouton, une pièce; on y fouille"),
+    ('linge-cour-loge-pompe', 'corde-a-linge', 69, 363.5, 0, "la corde de la pompe: le linge s'y égoutte au-dessus de la rigole"),
+    ('linge-cour-loge-nord', 'corde-a-linge', 68, 346.5, 0, "la corde du fond nord, celle des draps: il y a de la place et personne n'y passe"),
+    ('potager-loge-1', 'caisse-de-legumes', 74.5, 355.5, 3, "le potager en caisses de la cour, contre le mur que le soleil touche l'après-midi: première caisse"),
+    ('potager-loge-2', 'caisse-de-legumes', 74.5, 357, 3, "seconde caisse du potager, en rang avec la première"),
+    ('potager-loge-arrosoir', 'arrosoir-de-zinc', 74.5, 358.5, 3, "l'arrosoir du potager, au bout de ses caisses, à dix pas de la pompe"),
+    ('salades-loge-o', 'caisse-de-legumes', 63.5, 366.5, 1, "les salades du locataire du premier, près de la pompe: il n'a qu'à tendre l'arrosoir"),
+    ('salades-loge-passage', 'caisse-de-legumes', 63.5, 372.3, 1, "les herbes de la concierge, en face du passage: elle les coupe en surveillant qui entre"),
+    ('cagette-lessive', 'caisse-de-legumes', 63.5, 377.5, 1, "la cagette du marché posée le temps d'étendre, près de l'ardoise de lessive"),
+    ('epluchures-loge', 'caisse-de-legumes', 74.5, 395, 3, "la cagette à éplucher, à côté de la table: on y prépare la soupe à plusieurs"),
+    ('baquet-cour-loge', 'baquet-de-lessive', 66, 380.5, 0, "le baquet du jour de lessive, à côté de l'ardoise qui dit à qui le tour"),
+    ('panier-cour-loge', 'panier-a-linge', 67, 382.5, 0, "le panier de linge, entre le baquet et la corde"),
+    ('chevalet-cour-loge', 'chevalet-de-sciage', 66.5, 345, 0, "le chevalet où l'on scie le bois de la remise, à côté du tas"),
     ('banc-cour-loge-s', 'banc', 74.5, 375, 3,
      "banc contre le mur est de la cour (face vue), au sud des sonnettes, à côté du passage et sans fenêtre derrière: les voisins s'y assoient le soir"),
     ('linge-cour-loge-n', 'corde-a-linge', 69, 370.5, 0,
@@ -3212,7 +3227,7 @@ POSES_DENSITE += [
     ('sud-sacs-2', 'sacs-de-farine', 200.5, 439.5, 0, "seconde pile de sacs de plâtre du chantier"),
     ('sud-caisse-1', 'caisse', 199.5, 441, 0, "caisse d'outils du chantier Belair"),
     ('sud-tonneau', 'tonneau', 200.5, 441, 0, "tonneau d'eau du chantier: on y gâche le plâtre"),
-    ('sud-avis', 'panneau-d-affichage', 200, 444, 0, "avis de Belair devant la palissade du bout du boulevard, tourné vers la caméra: le boulevard sera prolongé"),
+    ('sud-avis', 'panneau-d-affichage', 200, 443, 0, "avis de Belair devant la palissade du bout du boulevard, tourné vers la caméra: le boulevard sera prolongé"),
     # La contre-allée du Buffet: seule sa rive est se voit (4 m sur 12), c'est là qu'on s'arrête.
     ('voiture-buffet-1', 'fiacre', 184, 362, 2, _VOITURE % ('est de la contre-allée', "un client du Buffet, sur la rive que la caméra voit", '4 m')),
     ('voiture-buffet-2', 'fiacre', 184, 378, 2, _VOITURE % ('est de la contre-allée', "la voiture d'un voyageur qui dîne au Buffet", '4 m')),
@@ -3223,7 +3238,7 @@ POSES_DENSITE += [
      "établi de l'atelier sorti contre sa façade, au jour, entre deux baies et tout près de la porte: on y redresse une perche ou un frein sans faire rentrer la voiture"),
     ('depot-bidon', 'bidon-d-huile', 211.5, 382.7, 0, "bidon d'huile des essieux et des aiguilles, entre la porte de l'atelier et le tableau de service: on y remplit la burette avant la tournée"),
     ('depot-cales', 'cales-de-roue', 211.5, 390.5, 3, "cales de roue à côté de la porte de la première halle: on les glisse sous la voiture qui attend devant"),
-    ('depot-traverses', 'pile-de-traverses', 200, 425.5, 1, "traverses de rechange du gril, sur le terre-plein au bord des voies, au sud de la traversée, sans porte ni vitrine derrière: les aiguilles s'usent, on les reprend par petits bouts"),
+    ('depot-traverses', 'pile-de-traverses', 200, 446, 1, "traverses neuves au bout du terre-plein, contre la palissade, à côté du portail du tram: la ligne se prolonge derrière, on les y porte par petits bouts; personne ne traverse là"),
     ('butoir-rapide', 'butoir-de-voie', 202, 363, 0,
      "butoir au bout de la voie de la Rapide, qui rebrousse au pied de la rampe: il arrête la voiture avant la traversée des piétons"),
     ('depot-commande', 'leviers-d-aiguillage', 210.6, 392, 3,
@@ -3232,10 +3247,10 @@ POSES_DENSITE += [
     ('depot-lanterne-2', 'lanterne-de-porte', 211.5, 399.5, 3, "lanterne de la porte de la halle 2 du dépôt, à droite en entrant: on y lave la rame de secours la nuit"),
     ('depot-lanterne-3', 'lanterne-de-porte', 211.5, 410, 3, "lanterne de la porte de la halle 3 du dépôt, à droite en entrant: on y répare la doyenne à toute heure"),
     # La maison des Tramways (la ruelle entre elle et l'atelier est cachée par l'atelier: rien n'y est posé).
-    ('tramways-tarifs', 'panneau-d-affichage', 211.5, 342.4, 3, "tarifs et carnets de tickets, sur le trumeau à côté de la porte de la maison des Tramways (façade ouest, vue)"),
+    ('tramways-tarifs', 'panneau-d-affichage', 211.5, 341.4, 3, "tarifs et carnets de tickets, devant le guichet, à côté de la porte de la maison des Tramways (façade ouest, vue)"),
     ('tramways-banc', 'banc', 209.5, 349, 3, "banc au bord du trottoir de la maison des Tramways, hors des vitrines: on y attend l'ouverture du guichet"),
     ('tramways-plan', 'poteau-indicateur', 209.5, 331, 3, "plan des lignes A et B au bord du trottoir, hors des vitrines, face à la façade ouest de la maison des Tramways"),
-    ('tramways-avis', 'panneau-d-affichage', 211.5, 336.2, 3, "avis d'embauche des Tramways, entre deux baies de leurs bureaux: on demande des receveurs"),
+    ('tramways-avis', 'panneau-d-affichage', 211.5, 347.6, 3, "avis d'embauche des Tramways, devant leur guichet, de l'autre côté de la porte: on demande des receveurs"),
     # La Lampisterie: la chaussée vue (rive est) et le bout de la rue.
     ('voiture-lamp-2', 'fiacre', 124, 401, 2, _VOITURE % ('est de la rue de la Lampisterie', "un client du café, devant ses tables", '6 m')),
     ('voiture-lamp-3', 'fiacre', 124, 438, 0, _VOITURE % ('est de la rue de la Lampisterie', "on emménage à la Cité, dont la porte est à deux pas", '6 m')),
@@ -3395,8 +3410,8 @@ POSES_DENSITE += [
     ('place-s-fontaine', 'fontaine-de-ville', 127, 381, 0, "fontaine au débouché de la place sur la Lampisterie, à l'est du flot: on s'y rafraîchit en attendant de traverser, elle s'entend quand la place se tait"),
     ('place-s-candelabre', 'candelabre', 128.5, 382.5, 0, "candélabre de la fontaine, au coin est de la Lampisterie: le bas de la place, noir la nuit, a son point de lumière; il répond au réverbère du coin ouest"),
     ('refuge-lamp-candelabre', 'candelabre', 121, 420, 0, "candélabre à trois lanternes au milieu du carrefour, sur son refuge: les voitures tournent autour, il reste 3 m de chaque côté; comme tous les candélabres et réverbères de la ville, il ne bloque pas les pas: plein, il ne laisserait rien des 2 m qu'il faut pour se croiser sur ce refuge"),
-    ('palissade-est-316', 'palissade-de-chantier', 224.5, 317, 1, "palissade au bout du trottoir nord de la maison des Tramways: sans elle, on butait sur rien"),
-    ('palissade-est-358', 'palissade-de-chantier', 224.5, 359, 1, "palissade au fond du passage entre la maison des Tramways et l'atelier du dépôt: Belair l'a fermé"),
+    ('palissade-est-316', 'palissade-aux-affiches', 224.5, 317, 1, "palissade au bout du trottoir nord de la maison des Tramways: sans elle, on butait sur rien"),
+    ('palissade-est-358', 'palissade-aux-affiches', 224.5, 359, 1, "palissade au fond du passage entre la maison des Tramways et l'atelier du dépôt: Belair l'a fermé"),
     ('palissade-est-360', 'palissade-de-chantier', 224.5, 361, 1, "seconde travée de la palissade du passage, jusqu'au mur de l'atelier"),
     ('portail-grille', 'grille-anti-pietons', 206, 448.5, 0, "grille à claire-voie sous les rails, entre les piliers du portail: la rame roule dessus, un piéton n'y met pas le pied; elle montre où l'on s'arrête"),
 ]
@@ -3667,6 +3682,7 @@ def mobilier_densite(bats, noeuds, occupes_lieu, pleins_lieu):
             continue
         quand = quand or [QUAND[pid]] if pid in QUAND else quand
         out.append({'id': 'ville-' + pid, 'type': typ, 'x': x, 'y': y, 'rotation': rot, 'pourquoi': pourquoi, 'acte': 1,
+                    **({'commerce': COMMERCE_POSES[pid]} if pid in COMMERCE_POSES else {}),
                     **({'quand': quand[0]} if quand else {})})
     return out
 
@@ -3761,7 +3777,6 @@ def exporter_prototype(ecrire=True):
         bats.append({'id': bid, 'nom': nom, 'rect': rr, 'porte': _lieu(porte) if porte else None, 'noeud': noeud,
                      'qui': qui, 'raison': raison, 'acte': 1, 'ancien': None, 'interieur': interieur or INTERIEURS_IMMEUBLES.get(bid), 'sur_rail': None,
                      'gabarit': dict(gab, **({'commerces': COMMERCES_IMMEUBLES[bid]} if bid in COMMERCES_IMMEUBLES else {}),
-                                     **({'rdc': 'edifice'} if bid in CORPS_EDIFICES else {}),
                                      **({'cour': COTES_SUR_COUR[bid]} if bid in COTES_SUR_COUR else {}))})
 
     ajouter('siege', "l'Hôtel de la Compagnie (siège)", (8, 281, 37, 39), (40, 320), 'siege',

@@ -1,0 +1,32 @@
+{
+  "id": "tramways",
+  "nom": "Guichet des Tramways",
+  "enseigne": "TRAMWAYS",
+  "frequence": 0,
+  "indices": [],
+  "couleurs": {
+    "bois": "#2F5A4A",
+    "lettres": "#F2E2B4",
+    "fond": "#EAD9AE"
+  },
+  "store": ["#2F6B52", "#F1E8CC"],
+  "porte": "droite",
+  "etageres": [
+    {
+      "motif": "horloge",
+      "nombre": 1,
+      "couleurs": ["#C99A44"]
+    },
+    {
+      "motif": "journal",
+      "nombre": 5,
+      "couleurs": ["#F4EAD2", "#CFE0D2", "#E9C98A"]
+    },
+    {
+      "motif": "boite",
+      "nombre": 6,
+      "couleurs": ["#B5533F", "#2F6B52", "#D4A33E"]
+    }
+  ],
+  "pourquoi": "Le guichet de la Compagnie sur le boulevard: l'heure en haut, les plans de lignes, les carnets de tickets. Le vert des rames, pour qu'on le trouve de loin. Fréquence 0: jamais tiré au sort, il n'est que là où le plan le met."
+}
