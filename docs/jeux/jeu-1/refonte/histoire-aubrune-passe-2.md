@@ -1036,6 +1036,14 @@ Une partie d'essai par ligne, fabriquée avec le code de la 0.24.0 (commit `a8a2
 
 **Tranche 1, « Deux récits », réduite.** Aucune étape ajoutée ni retirée, même format de sauvegarde. Le billet, le premier souper, la première nuit, la minute partagée, Honorine et les aveux, le narrateur qui se tait, 8 bûches de moins. Moteur: M0, M1, M6, M10. **Elle ne promet pas moins de conversations** (39 deviennent 38): elle promet qu'elles demandent quelque chose. Fiche d'une page: `histoire-aubrune-fiche-tranche-1.md`. Avant elle: publier le code actuel, seul.
 
+**Avant la séance: ce qu'on dit au client, ce qu'on tait.**
+
+1. *À dire, mot pour mot*: « Deux moments de l'histoire d'Aubrune se jouent autrement. Prévoyez une heure, à deux, sur deux parties préparées exprès: la vôtre n'est pas touchée. »
+2. *À dire, mot pour mot*: « Par moments, vous ne lirez pas la même chose. Parlez-vous, et essayez de ne pas regarder l'écran de l'autre. Se tromper ne fait rien perdre. »
+3. *À dire, mot pour mot*: « Si un habitant vous renvoie, si vous êtes perdus ou si c'est long, ne nous demandez pas: notez-le. C'est ce qu'on veut savoir. Après, racontez-nous l'histoire avec vos mots. »
+4. *À taire*: qui dit quoi et à qui, les indices, les réponses, le nombre d'essais, ce que l'un voit la première nuit, et le mot « ordre ». S'il demande quels moments: « un soir, et un matin ».
+5. *À taire aussi*: les cinq questions de la fiche, avant la fin de la séance. Ne lui donner à lire ni la fiche, ni ce fichier; s'il l'a déjà fait, le noter: la question sur la minute ne prouve alors plus rien.
+
 **Tranche 2, « Une nuit qui peut hésiter ».** Le geste « signal » et tout ce qui s'en sert, le registre et son vote, la nuit complète, les quatre décisions, « chacun sa course ». S'y ajoutent les morceaux retirés de la tranche 1: l'échange des lettres et la logique du train, les frênes, la guérite, les deux ventes, les réconciliations. Moteur: M1 bis, M2, M4, M7 (format 4), M8, et la copie durable dans Duo.
 
 **Tranche 3, « Moins de courses ».** Les sept étapes retirées, la besace facultative, le gué, les six situations. Moteur: M5, M7 (format 5). C'est la plus risquée pour les sauvegardes, et c'est elle qui retire l'essentiel des conversations et des bûches: si l'on s'arrête avant, ce gain-là n'existe pas.
