@@ -4,89 +4,31 @@
   "name": "Mercerie Mérigot",
   "keeper": "solange",
   "icon": "sac",
-  "hours": {
-    "from": 420,
-    "to": 1170
-  },
+  "hours": { "from": 420, "to": 1170 },
   "sells": [
     {
       "item": "sac-de-toile",
       "price": 3500,
       "dailyStock": null,
-      "unlock": {
-        "type": "remembered",
-        "key": "aubrune.acte1.besaces",
-        "equals": "fait"
-      }
+      "unlock": { "type": "remembered", "key": "aubrune.acte1.besaces", "equals": "fait" }
     },
-    {
-      "item": "filet",
-      "price": 600,
-      "dailyStock": 2,
-      "restockDays": 7
-    },
-    {
-      "item": "ficelle",
-      "price": 100,
-      "dailyStock": 6
-    },
-    {
-      "item": "savon-parfume",
-      "price": 150,
-      "dailyStock": 4
-    },
-    {
-      "item": "tapis-rond",
-      "price": 1800,
-      "dailyStock": 1,
-      "payment": "purse-or-chest"
-    },
-    {
-      "item": "tapis-long",
-      "price": 1400,
-      "dailyStock": 1,
-      "payment": "purse-or-chest"
-    },
-    {
-      "item": "rideau-de-porte",
-      "price": 1000,
-      "dailyStock": 2,
-      "payment": "purse-or-chest"
-    },
-    {
-      "item": "panier-a-linge",
-      "price": 700,
-      "dailyStock": 1,
-      "payment": "purse-or-chest"
-    },
-    {
-      "item": "bouquet",
-      "price": 400,
-      "dailyStock": 2,
-      "payment": "purse-or-chest"
-    }
+    { "item": "filet", "price": 600, "dailyStock": 2, "restockDays": 7 },
+    { "item": "ficelle", "price": 100, "dailyStock": 6 },
+    { "item": "savon-parfume", "price": 150, "dailyStock": 4 },
+    { "item": "tapis-rond", "price": 1800, "dailyStock": 1, "payment": "purse-or-chest" },
+    { "item": "tapis-long", "price": 1400, "dailyStock": 1, "payment": "purse-or-chest" },
+    { "item": "rideau-de-porte", "price": 1000, "dailyStock": 2, "payment": "purse-or-chest" },
+    { "item": "panier-a-linge", "price": 700, "dailyStock": 1, "payment": "purse-or-chest" },
+    { "item": "bouquet", "price": 400, "dailyStock": 2, "payment": "purse-or-chest" }
   ],
   "rotating": {
     "name": "La vitrine de Solange",
     "pourquoi": "La vitrine de la mercerie change avec la lumière de la saison: des cadres clairs au printemps et en été, une lampe de table l'hiver, toujours une bobine de fil.",
     "count": 2,
     "lines": [
-      {
-        "item": "bobine-de-fil",
-        "price": 280,
-        "dailyStock": 4
-      },
-      {
-        "item": "cadre-ovale",
-        "price": 900,
-        "dailyStock": 1
-      },
-      {
-        "item": "cadre-paysage",
-        "price": 1100,
-        "dailyStock": 1,
-        "seasons": ["spring", "summer"]
-      },
+      { "item": "bobine-de-fil", "price": 280, "dailyStock": 4 },
+      { "item": "cadre-ovale", "price": 900, "dailyStock": 1 },
+      { "item": "cadre-paysage", "price": 1100, "dailyStock": 1, "seasons": ["spring", "summer"] },
       {
         "item": "lampe-de-table",
         "price": 1500,
@@ -96,68 +38,23 @@
     ]
   },
   "pieces": [
-    {
-      "piece": "top-cardigan",
-      "price": 2800
-    },
-    {
-      "piece": "bottom-corduroy",
-      "price": 2400
-    },
-    {
-      "piece": "bottom-long-skirt",
-      "price": 2200
-    },
-    {
-      "piece": "shoes-clogs",
-      "price": 1600
-    },
-    {
-      "piece": "accessory-scarf",
-      "price": 1200
-    },
-    {
-      "piece": "hat-cap",
-      "price": 900
-    }
+    { "piece": "top-cardigan", "price": 2800 },
+    { "piece": "bottom-corduroy", "price": 2400 },
+    { "piece": "bottom-long-skirt", "price": 2200 },
+    { "piece": "shoes-clogs", "price": 1600 },
+    { "piece": "accessory-scarf", "price": 1200 },
+    { "piece": "hat-cap", "price": 900 }
   ],
   "buys": [
-    {
-      "item": "coquelicot",
-      "price": 60
-    },
-    {
-      "item": "vieille-piece",
-      "price": 200
-    },
-    {
-      "item": "coquille-de-riviere",
-      "price": 120
-    },
-    {
-      "item": "coquille-de-limnee",
-      "price": 40
-    },
-    {
-      "item": "galet-veine",
-      "price": 90
-    },
-    {
-      "item": "bois-flotte",
-      "price": 70
-    },
-    {
-      "item": "plume-de-heron",
-      "price": 80
-    },
-    {
-      "item": "plume-de-martin-pecheur",
-      "price": 240
-    },
-    {
-      "item": "perle-de-riviere",
-      "price": 600
-    }
+    { "item": "coquelicot", "price": 60 },
+    { "item": "vieille-piece", "price": 200 },
+    { "item": "coquille-de-riviere", "price": 120 },
+    { "item": "coquille-de-limnee", "price": 40 },
+    { "item": "galet-veine", "price": 90 },
+    { "item": "bois-flotte", "price": 70 },
+    { "item": "plume-de-heron", "price": 80 },
+    { "item": "plume-de-martin-pecheur", "price": 240 },
+    { "item": "perle-de-riviere", "price": 600 }
   ],
   "dailyBuyCap": 1000,
   "dailyNeeds": ["coquelicot", "coquille-de-riviere", "plume-de-heron"],
@@ -173,12 +70,7 @@
       "says": "Aujourd'hui, je cherche des plumes de héron, je les paie mieux. Un chapeau attend son entrée."
     }
   },
-  "friendship": [
-    {
-      "hearts": 3,
-      "factor": 1.1
-    }
-  ],
+  "friendship": [{ "hearts": 3, "factor": 1.1 }],
   "refusal": "Ça ? Ça sent la vase, ou la sciure. Pas de ça dans mon répertoire.",
   "lines": {
     "bought": "Et voilà ! Porte-le comme un premier rôle, pas comme un figurant.",
@@ -186,8 +78,5 @@
     "noMoney": "Ta bourse sonne creux, mon public. Reviens après la recette, je te garde la place.",
     "closed": "Relâche ! La mercerie fait relâche, mon public: toute la troupe est dehors. Reviens après la fête, le rideau se relèvera."
   },
-  "talk": {
-    "open": "Je regarde tes rayons.",
-    "leave": "Je ne fais que passer."
-  }
+  "talk": { "open": "Je regarde tes rayons.", "leave": "Je ne fais que passer." }
 }

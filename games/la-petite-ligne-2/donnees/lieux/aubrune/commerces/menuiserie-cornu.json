@@ -4,35 +4,12 @@
   "name": "Menuiserie Cornu",
   "keeper": "basile",
   "icon": "coffre",
-  "hours": {
-    "from": 420,
-    "to": 1200
-  },
+  "hours": { "from": 420, "to": 1200 },
   "sells": [
-    {
-      "item": "planche",
-      "price": 160,
-      "dailyStock": 12,
-      "payment": "purse-or-chest"
-    },
-    {
-      "item": "marteau",
-      "price": 500,
-      "dailyStock": 1,
-      "restockDays": 7
-    },
-    {
-      "item": "chaise",
-      "price": 900,
-      "dailyStock": 2,
-      "payment": "purse-or-chest"
-    },
-    {
-      "item": "tabouret-de-ferme",
-      "price": 600,
-      "dailyStock": 2,
-      "payment": "purse-or-chest"
-    },
+    { "item": "planche", "price": 160, "dailyStock": 12, "payment": "purse-or-chest" },
+    { "item": "marteau", "price": 500, "dailyStock": 1, "restockDays": 7 },
+    { "item": "chaise", "price": 900, "dailyStock": 2, "payment": "purse-or-chest" },
+    { "item": "tabouret-de-ferme", "price": 600, "dailyStock": 2, "payment": "purse-or-chest" },
     {
       "item": "table-a-manger",
       "price": 3400,
@@ -40,42 +17,12 @@
       "restockDays": 7,
       "payment": "purse-or-chest"
     },
-    {
-      "item": "coffre",
-      "price": 1800,
-      "dailyStock": 1,
-      "payment": "purse-or-chest"
-    },
-    {
-      "item": "banc-de-table",
-      "price": 1600,
-      "dailyStock": 1,
-      "payment": "purse-or-chest"
-    },
-    {
-      "item": "tonnelet",
-      "price": 1400,
-      "dailyStock": 1,
-      "payment": "purse-or-chest"
-    },
-    {
-      "item": "cadre-paysage",
-      "price": 1000,
-      "dailyStock": 1,
-      "payment": "purse-or-chest"
-    },
-    {
-      "item": "cadre-ovale",
-      "price": 800,
-      "dailyStock": 1,
-      "payment": "purse-or-chest"
-    },
-    {
-      "item": "etagere-murale",
-      "price": 1200,
-      "dailyStock": 1,
-      "payment": "purse-or-chest"
-    },
+    { "item": "coffre", "price": 1800, "dailyStock": 1, "payment": "purse-or-chest" },
+    { "item": "banc-de-table", "price": 1600, "dailyStock": 1, "payment": "purse-or-chest" },
+    { "item": "tonnelet", "price": 1400, "dailyStock": 1, "payment": "purse-or-chest" },
+    { "item": "cadre-paysage", "price": 1000, "dailyStock": 1, "payment": "purse-or-chest" },
+    { "item": "cadre-ovale", "price": 800, "dailyStock": 1, "payment": "purse-or-chest" },
+    { "item": "etagere-murale", "price": 1200, "dailyStock": 1, "payment": "purse-or-chest" },
     {
       "item": "miroir",
       "price": 2600,
@@ -95,10 +42,7 @@
       "price": 2600,
       "dailyStock": 1,
       "restockDays": 7,
-      "unlock": {
-        "type": "remembered",
-        "key": "aubrune.acte2.train"
-      },
+      "unlock": { "type": "remembered", "key": "aubrune.acte2.train" },
       "payment": "purse-or-chest"
     },
     {
@@ -106,10 +50,7 @@
       "price": 2200,
       "dailyStock": 1,
       "restockDays": 7,
-      "unlock": {
-        "type": "remembered",
-        "key": "aubrune.acte2.train"
-      },
+      "unlock": { "type": "remembered", "key": "aubrune.acte2.train" },
       "payment": "purse-or-chest"
     },
     {
@@ -117,10 +58,7 @@
       "price": 5800,
       "dailyStock": 1,
       "restockDays": 7,
-      "unlock": {
-        "type": "remembered",
-        "key": "aubrune.acte3.repas"
-      },
+      "unlock": { "type": "remembered", "key": "aubrune.acte3.repas" },
       "payment": "purse-or-chest"
     },
     {
@@ -128,10 +66,7 @@
       "price": 5200,
       "dailyStock": 1,
       "restockDays": 7,
-      "unlock": {
-        "type": "remembered",
-        "key": "aubrune.acte3.repas"
-      },
+      "unlock": { "type": "remembered", "key": "aubrune.acte3.repas" },
       "payment": "purse-or-chest"
     },
     {
@@ -139,10 +74,7 @@
       "price": 4800,
       "dailyStock": 1,
       "restockDays": 7,
-      "unlock": {
-        "type": "remembered",
-        "key": "aubrune.acte3.repas"
-      },
+      "unlock": { "type": "remembered", "key": "aubrune.acte3.repas" },
       "payment": "purse-or-chest"
     }
   ],
@@ -151,61 +83,25 @@
     "pourquoi": "Basile fait de petits ouvrages avec les chutes de ses grandes pièces: une patère, des boîtes, un panier, un seau cerclé.",
     "count": 2,
     "lines": [
-      {
-        "item": "patere",
-        "price": 950,
-        "dailyStock": 1
-      },
-      {
-        "item": "boites-a-provisions",
-        "price": 850,
-        "dailyStock": 1
-      },
-      {
-        "item": "panier-a-linge",
-        "price": 750,
-        "dailyStock": 1
-      },
-      {
-        "item": "seau",
-        "price": 450,
-        "dailyStock": 1
-      }
+      { "item": "patere", "price": 950, "dailyStock": 1 },
+      { "item": "boites-a-provisions", "price": 850, "dailyStock": 1 },
+      { "item": "panier-a-linge", "price": 750, "dailyStock": 1 },
+      { "item": "seau", "price": 450, "dailyStock": 1 }
     ]
   },
   "buys": [
-    {
-      "item": "buche",
-      "price": 140
-    },
-    {
-      "item": "bois-flotte",
-      "price": 60
-    },
-    {
-      "item": "pierre",
-      "price": 50
-    }
+    { "item": "buche", "price": 140 },
+    { "item": "bois-flotte", "price": 60 },
+    { "item": "pierre", "price": 50 }
   ],
   "dailyBuyCap": 3500,
   "dailyNeeds": ["buche", "bois-flotte", "pierre"],
   "needRules": {
-    "buche": {
-      "says": "Aujourd'hui: des bûches. Je paie mieux."
-    },
-    "bois-flotte": {
-      "says": "Aujourd'hui: du bois flotté. Je paie mieux."
-    },
-    "pierre": {
-      "says": "Aujourd'hui: de la pierre. Je paie mieux."
-    }
+    "buche": { "says": "Aujourd'hui: des bûches. Je paie mieux." },
+    "bois-flotte": { "says": "Aujourd'hui: du bois flotté. Je paie mieux." },
+    "pierre": { "says": "Aujourd'hui: de la pierre. Je paie mieux." }
   },
-  "friendship": [
-    {
-      "hearts": 3,
-      "factor": 1.1
-    }
-  ],
+  "friendship": [{ "hearts": 3, "factor": 1.1 }],
   "refusal": "Pas pour l'atelier.",
   "lines": {
     "bought": "Bien. Ça tiendra.",
@@ -213,8 +109,5 @@
     "noMoney": "Pas les sous. Reviens.",
     "closed": "Atelier fermé. C'est la fête. Reviens après."
   },
-  "talk": {
-    "open": "Je regarde ton bois.",
-    "leave": "Rien. Bonne journée."
-  }
+  "talk": { "open": "Je regarde ton bois.", "leave": "Rien. Bonne journée." }
 }

@@ -4,216 +4,77 @@
   "name": "Épicerie Ferrand",
   "keeper": "odette",
   "icon": "piece",
-  "hours": {
-    "from": 420,
-    "to": 1260
-  },
+  "hours": { "from": 420, "to": 1260 },
   "sells": [
-    {
-      "item": "pomme",
-      "price": 90,
-      "dailyStock": 10
-    },
-    {
-      "item": "farine",
-      "price": 80,
-      "dailyStock": 6
-    },
-    {
-      "item": "grain",
-      "price": 20,
-      "dailyStock": null
-    },
-    {
-      "item": "graines-radis",
-      "price": 20,
-      "dailyStock": null
-    },
-    {
-      "item": "graines-tomate",
-      "price": 80,
-      "dailyStock": null
-    },
-    {
-      "item": "graines-carotte",
-      "price": 40,
-      "dailyStock": null
-    },
-    {
-      "item": "graines-poireau",
-      "price": 50,
-      "dailyStock": null
-    },
-    {
-      "item": "plants-de-pomme-de-terre",
-      "price": 50,
-      "dailyStock": null
-    },
+    { "item": "pomme", "price": 90, "dailyStock": 10 },
+    { "item": "farine", "price": 80, "dailyStock": 6 },
+    { "item": "grain", "price": 20, "dailyStock": null },
+    { "item": "graines-radis", "price": 20, "dailyStock": null },
+    { "item": "graines-tomate", "price": 80, "dailyStock": null },
+    { "item": "graines-carotte", "price": 40, "dailyStock": null },
+    { "item": "graines-poireau", "price": 50, "dailyStock": null },
+    { "item": "plants-de-pomme-de-terre", "price": 50, "dailyStock": null },
     {
       "item": "livre-de-cuisine",
       "price": 1200,
       "dailyStock": 1,
       "restockDays": 7,
-      "unlock": {
-        "type": "remembered",
-        "key": "aubrune.maison.rechaud"
-      }
+      "unlock": { "type": "remembered", "key": "aubrune.maison.rechaud" }
     },
     {
       "item": "boeuf",
       "price": 350,
       "dailyStock": 2,
-      "unlock": {
-        "type": "remembered",
-        "key": "aubrune.acte3.repas"
-      }
+      "unlock": { "type": "remembered", "key": "aubrune.acte3.repas" }
     },
     {
       "item": "tourte-du-quai",
       "price": 1200,
       "dailyStock": 1,
       "restockDays": 7,
-      "unlock": {
-        "type": "remembered",
-        "key": "aubrune.acte2.train"
-      }
+      "unlock": { "type": "remembered", "key": "aubrune.acte2.train" }
     },
-    {
-      "item": "graines-capucine",
-      "price": 30,
-      "dailyStock": 5
-    },
-    {
-      "item": "graines-souci",
-      "price": 30,
-      "dailyStock": 5
-    },
-    {
-      "item": "graines-pensee",
-      "price": 40,
-      "dailyStock": 5
-    },
-    {
-      "item": "graines-giroflee",
-      "price": 40,
-      "dailyStock": 5
-    },
-    {
-      "item": "bobine-de-fil",
-      "price": 250,
-      "dailyStock": 4
-    },
-    {
-      "item": "bocaux-de-confiture",
-      "price": 500,
-      "dailyStock": 2,
-      "payment": "purse-or-chest"
-    },
-    {
-      "item": "pots-de-gres",
-      "price": 600,
-      "dailyStock": 2,
-      "payment": "purse-or-chest"
-    },
-    {
-      "item": "balai",
-      "price": 400,
-      "dailyStock": 1,
-      "payment": "purse-or-chest"
-    }
+    { "item": "graines-capucine", "price": 30, "dailyStock": 5 },
+    { "item": "graines-souci", "price": 30, "dailyStock": 5 },
+    { "item": "graines-pensee", "price": 40, "dailyStock": 5 },
+    { "item": "graines-giroflee", "price": 40, "dailyStock": 5 },
+    { "item": "bobine-de-fil", "price": 250, "dailyStock": 4 },
+    { "item": "bocaux-de-confiture", "price": 500, "dailyStock": 2, "payment": "purse-or-chest" },
+    { "item": "pots-de-gres", "price": 600, "dailyStock": 2, "payment": "purse-or-chest" },
+    { "item": "balai", "price": 400, "dailyStock": 1, "payment": "purse-or-chest" }
   ],
   "rotating": {
     "name": "Le panier d'Odette",
     "pourquoi": "L'épicière dépanne de tout un peu: une pelote de ficelle, une corbeille, la lampe à pétrole quand les jours raccourcissent, les graines des fleurs d'été au printemps.",
     "count": 2,
     "lines": [
-      {
-        "item": "ficelle",
-        "price": 110,
-        "dailyStock": 4
-      },
-      {
-        "item": "corbeille-de-pain",
-        "price": 450,
-        "dailyStock": 1
-      },
+      { "item": "ficelle", "price": 110, "dailyStock": 4 },
+      { "item": "corbeille-de-pain", "price": 450, "dailyStock": 1 },
       {
         "item": "lampe-a-petrole",
         "price": 1700,
         "dailyStock": 1,
         "seasons": ["autumn", "winter"]
       },
-      {
-        "item": "graines-bleuet",
-        "price": 40,
-        "dailyStock": 5,
-        "seasons": ["spring", "summer"]
-      },
-      {
-        "item": "graines-tournesol",
-        "price": 60,
-        "dailyStock": 5,
-        "seasons": ["summer"]
-      }
+      { "item": "graines-bleuet", "price": 40, "dailyStock": 5, "seasons": ["spring", "summer"] },
+      { "item": "graines-tournesol", "price": 60, "dailyStock": 5, "seasons": ["summer"] }
     ]
   },
   "buys": [
-    {
-      "item": "oeuf",
-      "price": 60
-    },
-    {
-      "item": "oeuf-roux",
-      "price": 100
-    },
-    {
-      "item": "radis",
-      "price": 50
-    },
-    {
-      "item": "radis-croquant",
-      "price": 140
-    },
-    {
-      "item": "tomate",
-      "price": 60
-    },
-    {
-      "item": "carotte",
-      "price": 80
-    },
-    {
-      "item": "poireau",
-      "price": 90
-    },
-    {
-      "item": "pomme-de-terre",
-      "price": 60
-    },
-    {
-      "item": "mures",
-      "price": 30
-    },
-    {
-      "item": "coquelicot",
-      "price": 40
-    },
-    {
-      "item": "truite",
-      "price": 200
-    },
-    {
-      "item": "goujon",
-      "price": 80
-    },
-    {
-      "item": "soupe-de-legumes",
-      "price": 150
-    },
-    {
-      "item": "girolle",
-      "price": 100
-    }
+    { "item": "oeuf", "price": 60 },
+    { "item": "oeuf-roux", "price": 100 },
+    { "item": "radis", "price": 50 },
+    { "item": "radis-croquant", "price": 140 },
+    { "item": "tomate", "price": 60 },
+    { "item": "carotte", "price": 80 },
+    { "item": "poireau", "price": 90 },
+    { "item": "pomme-de-terre", "price": 60 },
+    { "item": "mures", "price": 30 },
+    { "item": "coquelicot", "price": 40 },
+    { "item": "truite", "price": 200 },
+    { "item": "goujon", "price": 80 },
+    { "item": "soupe-de-legumes", "price": 150 },
+    { "item": "girolle", "price": 100 }
   ],
   "dailyBuyCap": 2000,
   "dailyNeeds": ["oeuf", "radis", "tomate", "mures", "goujon"],
@@ -239,12 +100,7 @@
       "says": "Aujourd'hui, je cherche du goujon, je le paie mieux. L'hiver, le bourg veut sa soupe de poisson."
     }
   },
-  "friendship": [
-    {
-      "hearts": 3,
-      "factor": 1.1
-    }
-  ],
+  "friendship": [{ "hearts": 3, "factor": 1.1 }],
   "refusal": "Ça ? Ça ne se mange pas, ça ne se raconte pas: je n'en fais rien. Va voir qui en a l'usage.",
   "lines": {
     "bought": "Bon choix ! Si on te demande d'où ça vient, dis chez Odette, et dis-le fort.",
@@ -252,8 +108,5 @@
     "noMoney": "Ta bourse est plus légère que mes nouvelles. Apporte-moi des œufs, et on en reparle.",
     "closed": "L'épicerie a tiré son volet. Jour de fête: les nouvelles sont gratuites, et elles sont toutes ici. Le reste se vend un autre jour."
   },
-  "talk": {
-    "open": "Je regarde ton épicerie.",
-    "leave": "Je passais dire bonjour."
-  }
+  "talk": { "open": "Je regarde ton épicerie.", "leave": "Je passais dire bonjour." }
 }
