@@ -27,8 +27,8 @@
           "when": [
             {
               "type": "time_is",
-              "from": 1200,
-              "to": 1315
+              "from": 1100,
+              "to": 1270
             }
           ],
           "next": "rue"
@@ -56,7 +56,7 @@
     "rue": {
       "kind": "line",
       "speaker": "veilleur-du-marche",
-      "text": "Jusqu'à dix heures, je garde les vitrines. Elles ont plus peur que les choux. Chauffe-toi, le feu est à tout le monde.",
+      "text": "Jusqu'à neuf heures, je garde les vitrines. Elles ont plus peur que les choux. Chauffe-toi, le feu est à tout le monde.",
       "emote": null,
       "next": null
     },

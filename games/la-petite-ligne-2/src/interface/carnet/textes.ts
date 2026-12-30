@@ -109,6 +109,8 @@ export const CARNET_TEXTS = {
   },
   map: {
     label: 'Carte de {lieu}',
+    /** Pour un lecteur d'écran, à l'ouverture: les lieux se disent ensuite un par un, au curseur. */
+    places: '{n} lieux. Tu es près de\u00a0: {lieu}',
     none: 'Pas encore de plan pour ce lieu',
     you: 'Toi',
     other: 'L’autre joueur',
@@ -152,6 +154,13 @@ export const CARNET_TEXTS = {
       normal: 'la pêche, la cuisine et le filet tels quels.',
       nudge: 'un quart de marge en plus à la pêche, à la cuisine et au filet.',
       big: 'moitié plus de marge à la pêche, à la cuisine et au filet.',
+    },
+    /** À la suite de la note, une fois un service de restaurant connu de la partie. */
+    assistServed: {
+      normal: '',
+      nudge:
+        '; quand vous servez à table, les clients patientent un quart de temps de plus, pour vous deux.',
+      big: '; quand vous servez à table, les clients patientent moitié plus longtemps, pour vous deux.',
     },
     on: 'Oui',
     off: 'Non',
