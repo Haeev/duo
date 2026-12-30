@@ -17,6 +17,9 @@ export const PARTS = {
   'titre de scène': '.scene-say > .scene-title',
   tronc: '.lpl-quilles .lpl-quilles-tronc',
   réplique: '.lpl-quilles .lpl-quilles-replique',
+  'avis de scène': '.scene-missed',
+  consignes: '.scene-layer > .scene-card',
+  barre: '.toolbar',
   consigne: '.lpl-quilles .lpl-quilles-consigne',
   jauge: '.lpl-quilles .lpl-quilles-jauge',
 } as const;

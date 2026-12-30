@@ -119,16 +119,34 @@ def regles() -> list[dict]:
     ]
 
 
+# Valeurs par défaut des schémas (src/audio/schemas.ts): elles ne s'écrivent pas dans les tables.
+DEFAUTS_SON = {
+    "category": "effects",
+    "pitchVariation": 0,
+    "gainVariationDb": 0.5,
+    "priority": 2,
+    "maxVoices": 1,
+    "minIntervalMs": 0,
+}
+DEFAUTS_REGLE = {"audience": "both", "placed": False}
+
+
+def sans_defauts(entree, defauts):
+    return {k: v for k, v in entree.items() if k not in defauts or v != defauts[k]}
+
+
 def main() -> int:
     chemin_sons = DONNEES / "sons.json"
     table = {k: v for k, v in json.loads(chemin_sons.read_text(encoding="utf-8")).items() if not k.startswith("quilles-")}
     table.update(sons())
+    table = {k: sans_defauts(v, DEFAUTS_SON) for k, v in table.items()}
     chemin_sons.write_text(json.dumps(table, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     chemin_ev = DONNEES / "evenements.json"
     ev = json.loads(chemin_ev.read_text(encoding="utf-8"))
     ev["rules"] = [r for r in ev["rules"] if not r["sound"].startswith("quilles-")] + regles()
     ev["cues"]["quilles-lancer"] = "quilles-lache"
+    ev["rules"] = [sans_defauts(r, DEFAUTS_REGLE) for r in ev["rules"]]
     chemin_ev.write_text(json.dumps(ev, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     subprocess.run(["pnpm", "exec", "prettier", "--write", str(chemin_sons), str(chemin_ev)], cwd=RACINE, check=True,
                    capture_output=True)
