@@ -238,3 +238,37 @@ describe('résumé de la séance avec chaque sauvegarde (HR13)', () => {
     }
   });
 });
+
+describe('le poids d’une sauvegarde (`weighed`)', () => {
+  const snapshot = { label: 'Jour 3', dataSchema: 1, data: { nom: 'Élise' } };
+  const bytes = new TextEncoder().encode(JSON.stringify(snapshot.data)).byteLength;
+
+  it('dit les octets de chaque écriture, demandée par le jeu ou par Duo, même refusée', async () => {
+    const { duo, send, last } = await open(init('host'));
+    const told: number[] = [];
+    const weighed = (n: number): void => void told.push(n);
+    void asHost(duo).saves.write('auto', { ...snapshot, weighed });
+    expect(told).toEqual([bytes]);
+    asHost(duo).saves.provide(() => ({ ...snapshot, weighed }));
+    send({ type: 'saveRequest', moment: 'exit' });
+    await settle();
+    expect(told).toEqual([bytes, bytes]);
+    expect(last('saveWrite')?.moment).toBe('exit');
+    const heavy = { ...snapshot, data: 'x'.repeat(100), weighed };
+    expect(await asHost(duo).saves.write('auto', heavy)).toBe('too-large');
+    expect(told.at(-1)).toBe(102);
+  });
+
+  it('rien ne change pour Duo: le même message part, avec ou sans lui', async () => {
+    const messages: unknown[] = [];
+    for (const more of [{}, { weighed: () => undefined }]) {
+      const { duo, last } = await open(init('host'));
+      void asHost(duo).saves.write('auto', { ...snapshot, ...more });
+      await settle();
+      const sent = last('saveWrite');
+      expect(sent).toBeDefined();
+      messages.push(sent);
+    }
+    expect(messages[1]).toEqual(messages[0]);
+  });
+});

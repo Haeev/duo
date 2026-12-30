@@ -9,6 +9,7 @@
  */
 import * as v from 'valibot';
 import { PLACED_MAX } from '../etat/lieu';
+import { ServiceStateSchema } from '../etat/service';
 import { DATA_SCHEMA, WorldSchema, type WorldState } from '../etat/monde';
 
 /** Plus ancien format encore repris, dans l'étape en cours de la refonte. */
@@ -115,6 +116,32 @@ function stowSurplus(data: unknown, bears: BearsOthers): unknown {
   return changed ? { ...data, places } : data;
 }
 
+/** Un service retiré: son lieu, et son identifiant s'il se lisait encore. */
+export interface LostService {
+  readonly place: string;
+  readonly service: string | null;
+}
+
+/**
+ * Un service de restaurant ne dure que quelques minutes: écrit par une autre fabrication et refusé
+ * par le schéma, il se perd seul, sans emporter toute la partie. Ne modifie pas `data`.
+ */
+function withoutBrokenServices(data: unknown): { data: unknown; lost: LostService[] } {
+  const lost: LostService[] = [];
+  if (!isRecord(data) || !isRecord(data.places)) return { data, lost };
+  const places: Record<string, unknown> = { ...data.places };
+  for (const [id, place] of Object.entries(data.places)) {
+    if (!isRecord(place) || !('service' in place)) continue;
+    if (v.is(ServiceStateSchema, place.service)) continue;
+    const rest = { ...place };
+    delete rest.service;
+    places[id] = rest;
+    const service = isRecord(place.service) ? place.service.id : null;
+    lost.push({ place: id, service: typeof service === 'string' ? service : null });
+  }
+  return lost.length === 0 ? { data, lost } : { data: { ...data, places }, lost };
+}
+
 /** Première version où une étape ouverte retient qui y a mis la main. */
 const HANDS_SINCE = 3;
 /** Les parties lues d'une version qui ne le retenait pas. Rien n'en est écrit dans l'état. */
@@ -127,7 +154,13 @@ export function knowsHands(world: WorldState): boolean {
 
 export type ReadFailure = 'older-stage' | 'newer' | 'damaged';
 export type ReadResult =
-  | { readonly ok: true; readonly world: WorldState; readonly from: number }
+  | {
+      readonly ok: true;
+      readonly world: WorldState;
+      readonly from: number;
+      /** Services en cours illisibles, qui ne sont pas repris. */
+      readonly lost: readonly LostService[];
+    }
   | { readonly ok: false; readonly kind: ReadFailure; readonly reason: string };
 
 /**
@@ -171,7 +204,8 @@ export function readSave(
       };
     }
   }
-  const parsed = v.safeParse(WorldSchema, stowSurplus(data, bears));
+  const { data: cleared, lost } = withoutBrokenServices(stowSurplus(data, bears));
+  const parsed = v.safeParse(WorldSchema, cleared);
   if (!parsed.success) {
     const issue = parsed.issues[0];
     return {
@@ -181,5 +215,5 @@ export function readSave(
     };
   }
   if (from < HANDS_SINCE) withoutHands.add(parsed.output);
-  return { ok: true, world: parsed.output, from };
+  return { ok: true, world: parsed.output, from, lost };
 }
